@@ -161,7 +161,10 @@ function episodeCard(grid, e, pic) {
   }
   const tx = el('div', 'ep-text', art);
   const top = el('div', 'ep-top', tx);
-  el('span', 'ep-n', top, `Folge ${fmtNum(e.n)}` + (e.w ? ' · unterwegs' : '') + (e.f ? ' · 🏆 Staffelfinale' : '') + (e.v ? ' · 🏆 Der definitive Brunnen' : ''));
+  // (bricht um, der Punkt bleibt beim Teil davor: Mit der Schrift der CI ragten „Folge 4.978 · unterwegs“, „Folge 301 ·
+  // 🏆 Staffelfinale“ und „· 🏆 Der definitive Brunnen“ in einer Zeile rechts aus der Karte – Code-Audit 11 R48-T1)
+  const teile = [`Folge\u00a0${fmtNum(e.n)}`, e.w && 'unterwegs', e.f && '🏆\u00a0Staffelfinale', e.v && '🏆 Der definitive Brunnen'];
+  el('span', 'ep-n', top, teile.filter(Boolean).join('\u00a0· '));
   // (das Datum des Tags, auf dem die Reiseuhr stand – nach ihrer Mitternacht der nächste; Audit 9, Befund ZT6)
   const when = [fmtStreamDate(e.t, e.u), Number.isFinite(e.u) ? fmtClock(e.u) + ' Uhr' : ''].filter(Boolean).join(' · ');
   if (when) el('span', 'ep-when', top, when);

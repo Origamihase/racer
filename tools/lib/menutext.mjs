@@ -113,6 +113,39 @@ export async function abspannLang() {
 }
 
 /**
+ * Ein Spielstand mit den längsten Texten, die Album und große Karte tragen (Code-Audit 11 R48-T1/T2, 20.12.2026: Mit der
+ * Schrift der CI ragte im Folgen-Album „Folge 4.978 · unterwegs“ rechts aus seiner Karte, „Heinzelmännchenbrunnen“
+ * daneben ebenso; die Ortskarte von „Krausnick (Tropical Islands)“ lag in 360 × 640 auf den Zoomknöpfen): Folgen mit
+ * vierstelliger Nummer an den Orten mit den längsten Namen und den längsten Brunnen, unterwegs, Staffelfinale,
+ * Comeback in Valletta, jeder Zustand, Fanclub und Kaugummi-Heft mit großen Zahlen. Liefert { save, lang } (lang:
+ * Ortsindex mit dem längsten Namen, für die Ortskarte).
+ */
+export async function albumLang() {
+  const { places } = await import('../../src/map/graph.js');
+  const { fountainName } = await import('../../src/world/kit/layout.js');
+  const { DEFAULT_SAVE } = await import('../../src/save.js');
+  const { addEpisode } = await import('../../src/game/album.js');
+  const orte = places.map((p, i) => (p && p.name ? i : -1)).filter((i) => i >= 0);
+  const laengste = (f, n) => [...orte].sort((a, b) => f(places[b]).length - f(places[a]).length).slice(0, n);
+  const brunnen = new Map();
+  for (const i of laengste((p) => p.name, orte.length)) if (!brunnen.has(fountainName(places[i]))) brunnen.set(fountainName(places[i]), i);
+  const ids = [...new Set([...laengste((p) => p.name, 4), ...[...brunnen].sort((a, b) => b[0].length - a[0].length).slice(0, 4).map((x) => x[1])])];
+  const save = structuredClone(DEFAULT_SAVE);
+  // (vierstellige Nummern: das Album behält die jüngsten 1.000, gezählt wird weiter)
+  save.album.n = 9989;
+  const zustaende = ['aus', 'leer', 'gefroren', 'kaputt', 'zaun', 'an'];
+  const t = new Date(2026, 11, 20, 18, 0).getTime();
+  ids.forEach((place, i) => {
+    const e = addEpisode(save, { place, t, clock: 23 * 60 + 59.5, way: i % 2 === 0, zustand: zustaende[i % zustaende.length], finale: i === 1, roll: 0 });
+    if (i === 2) e.v = 1;
+  });
+  save.stats.reiseKm = 999_999;
+  save.fanclub = { m: 99_999, seit: 9_999, namen: [] };
+  save.kaugummi = { z: 99_999, s: 9_999, r: 999, w: 9_999, d: 99, f: {}, o: {} };
+  return { save, lang: laengste((p) => p.name, 1)[0] };
+}
+
+/**
  * Browser-Probe: jedes Menü aus MENUS in jedem Format aus FORMATE, mit Touch (die Steuerung zeigt dann die Spalte der
  * Touch-Knöpfe, der Titel steht wie auf dem Handy); Ergebnis: Liste der Befunde (leer = gut) und was gemessen wurde. Danach in allen Formaten
  * der Abspann eines Streams mit den längsten Texten (abspannLang).
@@ -137,6 +170,21 @@ export async function menuTextProbe(browser, seite, { NAV = { waitUntil: 'commit
         for (const x of p) befunde.push(`${w} × ${h} ${x}`);
       }
       if (m !== 'title') await page.evaluate(() => __MA.menus.back());
+      await page.waitForFunction(() => __MA.menus.current === 'title', null, { timeout: 30_000 });
+    }
+    // das Album mit den längsten Texten in jedem Reiter (albumLang)
+    const al = await albumLang();
+    for (const tab of ['folgen', 'fehlen', 'kaugummi']) {
+      await page.evaluate(([save, tab]) => __MA.menus.push('album', { save, pics: new Map(), tab }), [al.save, tab]);
+      await page.waitForFunction(() => __MA.menus.current === 'album', null, { timeout: 30_000 });
+      for (const [w, h] of FORMATE) {
+        await page.setViewportSize({ width: w, height: h });
+        await page.waitForTimeout(300);
+        const p = await page.evaluate(menuTextMessen);
+        gemessen.push(`album/${tab} (lang) ${w} × ${h}`);
+        for (const x of p) befunde.push(`${w} × ${h} ${x}`);
+      }
+      await page.evaluate(() => __MA.menus.back());
       await page.waitForFunction(() => __MA.menus.current === 'title', null, { timeout: 30_000 });
     }
     // der Abspann eines Streams mit den längsten Texten, die er tragen muss (abspannLang)
