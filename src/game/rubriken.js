@@ -130,7 +130,7 @@ export const WUNSCH = {
   raidGap: 300,
   raidSoon: 600,
   // was der Chat sagt, wenn sich nichts erfüllt ({ort}: wo die Münze liegt)
-  nicht: ['Der Wunschbrunnen in {ort} hat wohl geschlafen 😴', 'Meine Münze in {ort} war wohl zu klein 😢', 'Wunschbrunnen {ort}: 0 von 1 Wünschen erfüllt 😂'],
+  nicht: ['Der Wunschbrunnen in {ort} hat wohl geschlafen 😴', 'Meine Münze in {ort} war wohl zu klein 😢', 'Wunschbrunnen {ort}: 0 von 1 Wunsch erfüllt 😂'],
   // OMI, wenn er sich erfüllt ({wunsch} kurz, {ort})
   omi: ['Der Wunschbrunnen in {ort} hat geliefert: {wunsch}.', 'Wunsch erfüllt: {wunsch}. Danke, Brunnen in {ort}!'],
 };
