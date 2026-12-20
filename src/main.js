@@ -24,6 +24,7 @@ import { Scenery } from './world/scenery.js';
 import { CurveSigns, gridBusy, profileLayout } from './world/kit/curvesigns.js';
 import { naviLayout } from './world/xxl/towns.js';
 import { PopStand, POP_STAND } from './world/xxl/popstand.js';
+import { BUCHT } from './world/xxl/charge.js';
 import { Traffic } from './world/traffic.js';
 import { prewarmVehicles } from './models/vehicles.js';
 import { buildTesla } from './models/tesla.js';
@@ -563,6 +564,9 @@ function spiegelTick() {
   // Prüfstand: __MA.spiegel = false zeigt auch im Linksverkehr die Welt der Simulation (ungespiegelt), true zeichnet
   // überall wie im Linksverkehr (tools/browser-smoke.mjs: Nebenkameras und Scheibe ohne Fahrt nach Großbritannien)
   const zwang = DEBUG && window.__MA ? window.__MA.spiegel : undefined;
+  // (die Bucht des Ladestopps ebenso: im Linksverkehr die Nachbarbucht, charge.js linksBucht – für Orte und Parks, die
+  // danach geplant werden)
+  BUCHT.zwang = typeof zwang === 'boolean' ? zwang : null;
   const on = typeof zwang === 'boolean' ? zwang : secLinks(tr.section);
   if (on !== SPIEGEL.on) setSpiegel(on);
   spiegelFade = abblende(tr);
@@ -827,7 +831,11 @@ function startRun() {
   stateT = 0;
   view = 'cockpit';
   ui.show(false);
-  fxState.fade = 1;
+  // die Bildeffekte des alten Streams sind vorbei: Funkloch-Störung, Frosch, Blitz und Kofferraum-Kamera (in der Pause
+  // stehen sie still). (Code-Audit 11 R52-K1, 20.12.2026: Nach „Neustart“ aus der Pause mitten in einem Funkloch zeigte
+  // die Startszene des neuen Streams seine Bildstörung weiter, ohne 📡-Schild, und der Mittelbildschirm die
+  // Kofferraum-Kamera.) Die Startszene blendet auf.
+  Object.assign(fxState, { flash: 0, glitch: 0, green: 0, greenDur: 0, trunk: 0, fade: 1, fadeTarget: 0 });
   cockpit.shake = 0;
   chassis.reset();
   fahrbahn.reset();
@@ -868,6 +876,9 @@ function resume() {
 function pause() {
   if (state !== 'drive' || paused || game.over) return;
   paused = true;
+  // die Bewegungen des HUD, die enden (Gutschrift, Rahmen, Mysterybox), stehen mit der Spielzeit – sofort, auch im
+  // verborgenen Tab, in dem kein Bild mehr kommt (ui.js anhalten, R52-P1; weiter im ersten Schritt ohne Pause, step)
+  ui.anhalten(true);
   // gehaltene Tasten und Daumen loslassen: nach dem Weiterfahren lenkt nichts von allein
   input.releaseAll();
   speech.pause(true);
@@ -1160,6 +1171,8 @@ function step(dt, { render = true, t } = {}) {
   let adamWave = 0;
   let adamLook = 0;
   let adamMegafon = 0;
+  // (durch welches Fenster das Megafon ruft: 1 Fahrer, −1 Beifahrer – BrunnenTV mit dem Brunnen dort, scenes/tv.js)
+  let adamMegaSeite = 1;
   // OMIs Gruß, wenn Mini Adam ausgeredet hat (auch erst nach der Übergabe; auf der Weltuhr: nicht mitten in der Pause)
   if (worldT >= chargeRun.greetT) chargeGreet();
 
@@ -1459,6 +1472,7 @@ function step(dt, { render = true, t } = {}) {
       cockpitOn = a.inside;
       adamLook = a.look;
       adamMegafon = a.megafon;
+      adamMegaSeite = a.megaSeite;
     }
     // Kaugummiautomat: Kamera, Figur, Griff und Klappe der Ziehung
     if (kgRun.on) cockpitOn = kgPlace(dt).inside;
@@ -1531,7 +1545,7 @@ function step(dt, { render = true, t } = {}) {
     // (Rückfahrlicht und Rückfahrkamera vom Wagen der Szene nur, solange sie läuft, wie Tempo, Bremslicht und Gang –
     // Audit 9, Befund ZS2)
     tesla.setReverse(p.gear === 'R' || (stopRun.on && stopRun.rev));
-    const adamOpts = adamFrame(dt, { steer: wheelV, wave: adamWave, look: adamLook, megafon: adamMegafon });
+    const adamOpts = adamFrame(dt, { steer: wheelV, wave: adamWave, look: adamLook, megafon: adamMegafon, megaSeite: adamMegaSeite });
     tesla.adam.animate(worldT, adamOpts);
     facecam.adam.animate(worldT, adamOpts);
     // so viel Sonne kommt gerade am Wagen an (Wolkenschatten): Innenraum und Facecam gehen mit
@@ -1623,6 +1637,8 @@ function step(dt, { render = true, t } = {}) {
 
   if (DEBUG && window.__MA && window.__MA.camHook) window.__MA.camHook(camera, carMatrix);
   document.body.classList.toggle('playing', state === 'drive' && !paused);
+  // (ohne Pause – nach „Weiter“, Neustart, Ende aus der Pause – laufen die angehaltenen Bewegungen des HUD weiter: R52-P1)
+  if (!paused) ui.anhalten(false);
   // Speichern scheitert, auf Touch: kurz oben als Hinweis, sobald gefahren wird – höchstens einmal je Stream (seine
   // Kennung tabs.since; src/ui/speicherhinweis.js speicherToast). Im Menü steht die Zeile.
   if (IS_TOUCH && state === 'drive' && !paused && !menus.open) speicherToast(tabs.since, (text) => ui.toast(text, 'warn', 'speicher'));

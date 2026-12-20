@@ -65,6 +65,17 @@ export function nachbar(btns, idx, dir) {
   return btns[(((idx + dir) % n) + n) % n];
 }
 
+/**
+ * Die Knöpfe (Regler, Links) eines Menüs, die Pfeiltasten und Gamepad wählen können: nur, was zu sehen ist. Ein
+ * ausgeblendeter Knopf nimmt keinen Fokus – stand er in der Reihe, blieb die Wahl vor ihm stehen. (Code-Audit 11 R49-D1,
+ * 20.12.2026: Seit R48-T2 sind in der großen Karte bis 600 px Breite die Zoomknöpfe aus, solange eine Ortskarte offen ist;
+ * am Gamepad blieb ↓ auf „← Zurück“ stehen und ↑ auf „📍 Nächsten Stream hier starten“.) Ohne Layout (Prüfstände ohne
+ * Browser) zählt jeder.
+ */
+export function waehlbar(s, sel) {
+  return [...s.querySelectorAll(sel)].filter((b) => typeof b.getClientRects !== 'function' || b.getClientRects().length > 0);
+}
+
 /** Tasten der Menüs, die je Druck einmal wirken (onKey): Ihre Wiederholungen beim Halten zählen nicht. */
 export const ONCE_KEYS = new Set(['Escape', 'Backspace', 'KeyP', 'Enter', 'NumpadEnter', 'Space']);
 
@@ -595,7 +606,7 @@ export class Menus {
     if (e.target && /input/i.test(e.target.tagName) && e.target.type !== 'range' && e.code !== 'Escape') return;
     const s = this.screens[this.current];
     // (Links stehen mit in der Reihe: Mit den Pfeiltasten angesteuert, öffnet Enter sie wie einen Knopf)
-    const btns = [...s.querySelectorAll('.btn:not([disabled]), input[type=range], a.link')];
+    const btns = waehlbar(s, '.btn:not([disabled]), input[type=range], a.link');
     const idx = btns.indexOf(document.activeElement);
     if (e.code === 'ArrowDown' || e.code === 'ArrowRight' || e.code === 'KeyS' || e.code === 'KeyD') {
       if (e.target.type === 'range' && (e.code === 'ArrowRight' || e.code === 'KeyD')) {
@@ -656,7 +667,7 @@ export class Menus {
       else confirm = true;
     }
     const s = this.screens[this.current];
-    const btns = [...s.querySelectorAll('.btn:not([disabled]), input[type=range]')];
+    const btns = waehlbar(s, '.btn:not([disabled]), input[type=range]');
     const idx = btns.indexOf(document.activeElement);
     if (dir) nachbar(btns, idx, dir)?.focus();
     const r = document.activeElement;

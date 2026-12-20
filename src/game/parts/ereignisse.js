@@ -131,6 +131,19 @@ export const FACTS = {
   folge2: (g) => !!g.tv && g.tv.n >= 2,
   wende: (g) => !!g.navi.wende,
   siegen: (g) => !!g.navi.target && g.navi.target.special === 'siegen',
+  // (nichtsiegen: Siegen steht nicht im Navi – „Da kann noch jemand Siegen bieten“ hieße sonst mit Siegen als Ziel „Bis
+  // Siegen ist es noch weit. Da kann noch jemand Siegen bieten.“, Code-Audit 11 R53-T1, 20.12.2026)
+  // (… und Siegen ist noch zu haben: nicht der Startort und nicht schon erreicht – auf beide bietet in diesem Stream
+  // niemand mehr, navi.js candidates. Code-Audit 11 R54-Z1, 20.12.2026: Ab Siegen gestartet hieß es „Bis Erlangen ist
+  // es noch weit. Da kann noch jemand Siegen bieten.“, Simulator Keim 5)
+  nichtsiegen: (g) => {
+    const nv = g.navi;
+    if (nv.target && nv.target.special === 'siegen') return false;
+    const s = nv.targets && nv.targets.find((t) => t.special === 'siegen');
+    if (!s) return true;
+    const tr = g.world && g.world.trip ? g.world.trip() : null;
+    return !(nv.been && nv.been.has(s.place)) && !(tr && tr.home === s.place);
+  },
   gifhorn: (g) => !!g.navi.target && g.navi.target.special === 'gifhorn',
   akku: (g) => g.player.battery < 25,
   party: (g) => g.eco.level >= 4,

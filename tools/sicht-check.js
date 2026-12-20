@@ -280,6 +280,72 @@
       }
     }
     clear();
+
+    // 6) Touch-Knöpfe: Jede Aufschrift bleibt in ihrem Knopf – beide Bedienungen (Wischen, Tasten), „Strom“ mit und ohne
+    // Tempomat, jede Pille der Reihe mit jeder Aufschrift (touch.js TOUCH_BUTTONS, TOUCH_LABELS). (Code-Audit 11 R49-M1:
+    // In 667 × 375 stieß „Bremse“ in DejaVu Sans an den Rand des Kreises, „⛲ BrunnenTV hier“ stand oben und unten über
+    // der Pille – keine Prüfung zeigte die Pillen, sie stehen nur, wenn das Spiel sie anbietet)
+    const tc = $('.touch');
+    if (touch && tc && shown(tc)) {
+      const gasEl = $('.t-gas', tc);
+      const stopEl = $('.t-stop', tc);
+      const pillen = [['.t-stop', ['Ladestopp einplanen', 'Jetzt laden']], ['.t-way', [null]], ['.t-kg', [null]]].filter(([s]) => $(s, tc));
+      const vorher = { tasten: tc.classList.contains('tc-tasten'), cruise: tc.classList.contains('tc-cruise'), gas: gasEl.textContent, stop: stopEl && stopEl.lastChild.textContent, show: pillen.map(([s]) => $(s, tc).classList.contains('show')) };
+      const zu = [];
+      // („Strom +“ mit dem Tempomat, wie touch.js ihn zeigt: mit der Klasse tc-cruise – deren Schrift soll kleiner sein,
+      // nicht größer; hochkant überstimmte sie die kleinere Schrift der schmalen Handys, und die Aufschrift wuchs beim
+      // Einschalten des Tempomats von 13 auf 15 px. Code-Audit 11 R50-D1)
+      const schrift = {};
+      for (const tasten of [false, true]) {
+        tc.classList.toggle('tc-tasten', tasten);
+        for (const gas of ['Strom', 'Strom +']) {
+          gasEl.textContent = gas;
+          tc.classList.toggle('tc-cruise', gas !== 'Strom');
+          schrift[gas] = parseFloat(getComputedStyle(gasEl).fontSize);
+          for (const [sel, labels] of pillen) {
+            for (const label of labels) {
+              for (const [s] of pillen) $(s, tc).classList.toggle('show', s === sel);
+              if (label) $(sel, tc).lastChild.textContent = ' ' + label;
+              for (const b of tc.querySelectorAll('button')) {
+                if (!shown(b)) continue;
+                if (b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1) zu.push(`„${b.textContent.trim()}“ (${tasten ? 'Tasten' : 'Wischen'}): Schrift ${b.scrollWidth} × ${b.scrollHeight} im Knopf ${b.clientWidth} × ${b.clientHeight}`);
+              }
+            }
+          }
+        }
+      }
+      if (schrift['Strom +'] > schrift.Strom) zu.push(`„Strom +“ (Tempomat) in ${schrift['Strom +']} px größer als „Strom“ in ${schrift.Strom} px`);
+      tc.classList.toggle('tc-tasten', vorher.tasten);
+      tc.classList.toggle('tc-cruise', vorher.cruise);
+      gasEl.textContent = vorher.gas;
+      if (stopEl) stopEl.lastChild.textContent = vorher.stop;
+      pillen.forEach(([s], i) => $(s, tc).classList.toggle('show', vorher.show[i]));
+      const okKnopf = !zu.length;
+      if (!okKnopf) fehler++;
+      rows.push({ szene: 'Touch-Knöpfe', was: 'Aufschrift bleibt im Knopf', platz: 'Rand', kasten: '', frei: true, andere: [...new Set(zu)], instrumente: [], ok: okKnopf });
+    }
+    // 7) Herrn Schönnbruns Wertung (steht nur in der Folge, der Wagen steht): Ihre Schrift bleibt in der Karte, mit den
+    // längsten Werten aus game/wertung.js. (Code-Audit 11 R49-M2: Auf Handys hochkant stand „spiegelgleich“ bis 27 px
+    // rechts neben der Karte und wurde am Bildrand angeschnitten.) Wo die Karte liegt, misst diese Zeile nicht.
+    if (ui.wertung) {
+      const zeilen = [['💦', 'Spritzhöhe', 'kein Strahl', 0.5], ['⛲', 'Strahlen', 'keine', null], ['🔁', 'Symmetrie', '', 0.8], ['☀️', 'Licht', 'Schönes Licht!', 0.7], ['🌈', 'Regenbogen', 'nein', null], ['✨', 'Gold', 'Figur vergoldet', null], ['📏', 'Größe', '12,5 m · in Wirklichkeit 34,5 m', null]].map(([icon, name, wert, punkte]) => ({ icon, name, wert, punkte }));
+      const raus = [];
+      let box = null;
+      for (const sym of ['rundum, 360 Grad', 'spiegelgleich', 'fast symmetrisch', 'ganz eigen']) {
+        zeilen[2].wert = sym;
+        box = ui.wertung({ zeilen, stufe: { key: 'gut' }, zustand: 'an', gesamt: '7,5', titel: 'Ein ordentlicher Brunnen', regenbogen: true }, 0);
+        settle();
+        const r = box.getBoundingClientRect();
+        const t = ragt(box);
+        if (t) raus.push(`„${t}“`);
+        if (r.left < -0.5 || r.right > W + 0.5) raus.push(`Karte bei ${fmt(r)} aus dem Bild`);
+      }
+      const kasten = box ? fmt(box.getBoundingClientRect()) : '';
+      ui.wertung(null);
+      const okW = !raus.length && !!box;
+      if (!okW) fehler++;
+      rows.push({ szene: 'Wertung', was: 'Herrn Schönnbruns Wertung: Schrift bleibt in der Karte', platz: 'rechter Rand', kasten, frei: true, andere: [...new Set(raus)], instrumente: [], ok: okW });
+    }
     if (hint) ui.hintEl.classList.remove('hidden');
     return { format: W + '×' + H + (touch ? ' Touch' : ''), view: drone ? 'Drohne' : 'Cockpit', narrow, free: fmt(free), rows, fehler };
   };

@@ -151,7 +151,11 @@ export function dingName(kammer, f) {
   if (kammer === 'spielzeug') return FARBE[f];
   if (kammer === 'cola') return K.ding;
   const adj = { rot: 'rot', weiss: 'weiß', gelb: 'gelb', gruen: 'grün', blau: 'blau', orange: 'orange', rosa: 'rosa', lila: 'lila' }[f] || f;
-  return kammer === 'glibber' ? `${adj}es ${K.ding}` : `${adj}er ${K.ding}`;
+  // rosa und lila bleiben, wie sie sind („rosa Kaugummi“); auf -e nur noch r bzw. s („oranger Kaugummi“). (Code-Audit 11
+  // R50-K1, 20.12.2026: Im Heft hießen sie „rosaer Kaugummi“, „lilaes Glibber-Spielzeug“ und „orangeer Kaugummi“.)
+  if (adj.endsWith('a')) return `${adj} ${K.ding}`;
+  const end = adj.endsWith('e') ? '' : 'e';
+  return kammer === 'glibber' ? `${adj}${end}s ${K.ding}` : `${adj}${end}r ${K.ding}`;
 }
 
 /** Farbe nach Gewichten (r: Zufallszahl 0 … 1). */
@@ -322,6 +326,11 @@ export class Kaugummi {
     // im Minus (gespeichertes Guthaben samt Kasse dieses Streams) bleibt er zu; im Plus reicht es vielleicht nicht für
     // die Wette – dann sagt der Rand nur „Kein Kleingeld“, nicht „Im Minus“ (das wäre falsch)
     const konto = kontoStand(g.save?.wallet, g.money);
+    // der Hinweis „🍬 Kaugummiautomat: Taste K“ ist hier erledigt (beide Zweige nehmen ihn weg): offerHint darf im
+    // nächsten Bild nicht noch einmal alles mit dem Schlüssel 'kaugummi' wegnehmen. (Code-Audit 11 R50-K3, 20.12.2026:
+    // So verschwand „🍬 Kein Kleingeld“ im Bild nach K, der Spieler sah den Hinweis nur gehen; nach der Runde ebenso die
+    // Abrechnung am Rand, wenn sie noch stand.)
+    this.hint = false;
     if (!canBuy(konto, cost)) {
       this.done.add(sec);
       g.ui.dropKey('kaugummi');
@@ -433,7 +442,9 @@ export class Kaugummi {
       if (n && typeof n === 'object') n.t = n.hold = KG.angebot;
       this.say(fillTemplate(this.pick(KG_TEXT.angebot), { frage: w.frage, betrag: fmtEuro(R.stake) }), R.name);
     } else if (p === 'ziehen') {
-      g.ui.dropKey('kaugummiWette');
+      // (das Angebot geht weg; hat die Hupe es angenommen, hat horn es schon durch „🤝 Wette gilt“ ersetzt – das bleibt
+      // stehen. Code-Audit 11 R50-K2, 20.12.2026: Hier ging auch die Bestätigung weg, sie stand kein einziges Bild.)
+      if (!R.accepted) g.ui.dropKey('kaugummiWette');
       // im Geschicklichkeitsspiel: sagen, was zu tun ist (ohne K zieht Mini Adam zu gemächlich)
       if (R.w.mash) g.ui.toast(`🍬 Schnell! Jedes ${g.touchUI ? 'Tippen auf den Knopf' : hinweisTaste('kaugummi', g.device, true)} eine Ziehung · ${R.w.kurz}`, 'info', 'kaugummiWette');
       g.ui.wette(this.row());

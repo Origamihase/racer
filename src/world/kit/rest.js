@@ -1117,8 +1117,9 @@ export function parkedPorts(x) {
 }
 defs.ladepark = {
   kind: 'rest', far: true,
-  // heroFree: an der Säule der Heldenbucht hängt auf deren Seite nur der Halter (ladepark_start, siehe unten)
-  make(b, lod, heroFree = false) {
+  // heroFree: an der Säule der Heldenbucht hängt auf deren Seite nur der Halter (ladepark_start, siehe unten); −1 die
+  // Seite der Heldenbucht 3, +1 die der Nachbarbucht 4 (Linksverkehr, ladepark_start_links)
+  make(b, lod, heroFree = 0) {
     const { F, G, L } = b;
     const near = !b.lod;
     F.box(0, 0, -4, 24, 0.05, 8, C.yard, { skip: 'b' });
@@ -1138,7 +1139,7 @@ defs.ladepark = {
     }
     // Säulen (DC zwischen je zwei Buchten, AC an den Enden mit dem Kabel zur Bucht hin) mit Poller davor
     for (const [x, kind] of POSTS) {
-      const bare = heroFree && x === POSTS[1][0] ? -1 : 0;
+      const bare = heroFree && x === POSTS[1][0] ? heroFree : 0;
       const body = (y, w, hh, d, seg) => F.rbox(0, y, 0, w, hh, d, 0.07, C.body, { seg });
       b.at(x, ROW.y, ROW.z, 0, () => chargePost(b, kind, near, body, bare, parkedPorts(x), x < 0 ? 1 : -1));
       F.cyl(x, 0.05, -4.6, 0.14, 0.14, 0.85, C.mustard, { seg: near ? 10 : 5 });
@@ -1179,7 +1180,9 @@ defs.ladepark = {
 };
 // Der Ladepark in Erlensee, an dem jede Fahrt beginnt, und die Ladeparks der Reise: Stecker und Kabel der Heldenbucht
 // gehören der Startszene und dem Ladestopp (xxl/chargerig.js)
-defs.ladepark_start = { ...defs.ladepark, make: (b, lod) => defs.ladepark.make(b, lod, true) };
+defs.ladepark_start = { ...defs.ladepark, make: (b, lod) => defs.ladepark.make(b, lod, -1) };
+// im Linksverkehr parkt der Wagen in der Nachbarbucht 4 (xxl/charge.js linksBucht): Stecker und Kabel an deren Seite
+defs.ladepark_start_links = { ...defs.ladepark, make: (b, lod) => defs.ladepark.make(b, lod, 1) };
 
 /**
  * Der Preis auf den Bildschirmen der Säulen (Besitzer, 25.11.2026: „Der Preis könnte auf der leeren Tafel, die sich auf

@@ -394,6 +394,21 @@ const STILL = { bisMuenze: 5.5, luecke: 0.3, runde: 30 };
   ok(bad.z === 0 && bad.s === 0 && bad.f['bunt:rot'] === 3 && !('x' in bad.f) && Object.keys(bad.o).length === 0, `Heft: Unsinn fällt weg ${JSON.stringify(bad)}`);
   ok(JSON.stringify(cleanHeft(null)) === JSON.stringify({ z: 0, s: 0, r: 0, w: 0, d: 0, f: {}, o: {} }), 'leeres Heft');
   ok(dingName('bunt', 'rot') === 'roter Kaugummi' && dingName('glibber', 'gelb') === 'gelbes Glibber-Spielzeug' && dingName('spielzeug', 'flummi') === 'Flummi', 'Namen der Dinge');
+  // jedes Ding jeder Kammer, wie es im Heft beim Darüberfahren heißt (Code-Audit 11 R50-K1, 20.12.2026: „orangeer
+  // Kaugummi“, „rosaer Kaugummi“, „lilaes Glibber-Spielzeug“ – die Endung hing auch an Farben auf -e und an den
+  // unveränderlichen auf -a). Die ganze Klasse: alle Kammern, alle Farben, gegen die Grammatik der Farbwörter.
+  const DINGE = {
+    'bunt:rot': 'roter Kaugummi', 'bunt:weiss': 'weißer Kaugummi', 'bunt:gelb': 'gelber Kaugummi', 'bunt:gruen': 'grüner Kaugummi',
+    'bunt:blau': 'blauer Kaugummi', 'bunt:orange': 'oranger Kaugummi', 'bunt:rosa': 'rosa Kaugummi',
+    'glibber:gelb': 'gelbes Glibber-Spielzeug', 'glibber:gruen': 'grünes Glibber-Spielzeug', 'glibber:rot': 'rotes Glibber-Spielzeug',
+    'glibber:blau': 'blaues Glibber-Spielzeug', 'glibber:lila': 'lila Glibber-Spielzeug',
+  };
+  for (const [k, K] of Object.entries(KAMMER)) {
+    for (const f of Object.keys(K.farben)) {
+      const name = dingName(k, f);
+      ok(!/(?:e|a)e[rs]? /.test(name) && (!DINGE[k + ':' + f] || DINGE[k + ':' + f] === name), `Name im Heft: ${k}:${f} heißt „${name}“${DINGE[k + ':' + f] ? ` statt „${DINGE[k + ':' + f]}“` : ''}`);
+    }
+  }
   // gleiche Saat, gleiche Runde
   const A = runde(4, { seed: 11 });
   const B = runde(4, { seed: 11 });
@@ -681,6 +696,57 @@ function anfahrt({ name = 'Borken (Hessen)', d0 = 260, v = 13.9, wallet = 0, dev
   const leer = node('section');
   renderAlbum(leer, { save: {}, tab: 'kaugummi' });
   ok(leer.textContent.includes('Noch leer'), 'leeres Heft: Hinweis, wo es Automaten gibt');
+}
+// --- 9. Was die Runde am Rand oben sagt, steht dort auch (Code-Audit 11 R50-K2, 20.12.2026: Nahm die Hupe die Wette an,
+// stellte `horn` „🤝 Wette gilt: …“ an den Rand, und gleich danach nahm `phase('ziehen')` alles mit dem Schlüssel
+// 'kaugummiWette' weg – auch diese Bestätigung; sie stand kein einziges Bild). Mit dem echten HUD (ui.js toast, dropKey,
+// tickNotices), jede Wette, mit und ohne Hupe, ohne K: Jeder Hinweis der Runde steht mindestens eine Sekunde, außer ein
+// neuerer der Runde mit demselben Schlüssel löst ihn ab (im Geschicklichkeitsspiel „Schnell! …“) oder er wartete aufs
+// Angebot (das Angebot selbst endet mit dem Ziehen). Ebenso, wenn der Automat zu bleibt (im Minus, im Plus unter den
+// Kosten): R50-K3 – stand der Wagen schon mit „🍬 Kaugummiautomat: Taste K“ daneben, nahm offerHint im nächsten Bild
+// alles mit dem Schlüssel 'kaugummi' weg, auch „🍬 Kein Kleingeld“, das start eben hingestellt hatte. Der Wagen steht
+// darum in jedem Fall erst 1,5 s mit dem Hinweis daneben, dann kommt K.
+{
+  const { installHud } = await import('./lib/fakedom.mjs');
+  installHud();
+  const { UI } = await import('../src/ui/ui.js');
+  for (const w of KG_WETTEN) {
+    for (const [hupe, wallet, money] of [[false, 0, 50], [true, 0, 50], [false, 0, 0.05], [false, -5, 0]]) {
+      const H = runde(w.nr, { wallet, money });
+      const hud = new UI(document.createElement('div'));
+      const posted = [];
+      H.g.ui.toast = (text, kind, key) => {
+        const n = hud.toast(text, kind, key);
+        posted.push({ n, text, key, at: H.g.t, shown: null, gone: null, nach: null });
+        return n;
+      };
+      H.g.ui.dropKey = (key) => hud.dropKey(key);
+      const tick = () => {
+        hud.tickNotices(1 / 30);
+        for (const p of posted) {
+          if (p.shown === null && hud.notice === p.n) p.shown = H.g.t;
+          if (p.gone === null && p.n.gone) p.gone = H.g.t;
+        }
+      };
+      for (let i = 0; i < 45; i++) {
+        H.step(1 / 30);
+        tick();
+      }
+      H.kg.press();
+      for (let i = 0; i < 90 * 30 && (H.kg.on || posted.some((p) => p.gone === null)); i++) {
+        if (hupe && H.kg.run && H.kg.run.phase === 'angebot' && H.g.t - H.kg.run.phaseT > 1) H.kg.horn();
+        H.step(1 / 30);
+        tick();
+      }
+      for (const p of posted) {
+        const abgeloest = posted.some((q, j) => j > posted.indexOf(p) && q.key === p.key && q.at <= (p.gone ?? Infinity));
+        const angebot = p.text.startsWith('🎲 ') && p.text.includes('Annehmen');
+        const stand = p.shown === null ? 0 : (p.gone ?? H.g.t) - p.shown;
+        ok(stand >= 1 - 1e-6 || abgeloest || angebot, `Wette ${w.nr}${hupe ? ' mit Hupe' : ''}, Konto ${wallet + money}: „${p.text.slice(0, 60)}“ stand ${stand.toFixed(2)} s am Rand`);
+      }
+      if (wallet + money < Kaugummi.kosten(w)) ok(posted.some((p) => p.text.startsWith('🍬 Kein Kleingeld')), `Wette ${w.nr}, Konto ${wallet + money}: „Kein Kleingeld“ gesagt`);
+    }
+  }
 }
 // alle Texte haben Bezug: Datum oder Ort der echten Streams stehen dabei
 ok(KG_TEXT.echt.gifhorn.some((t) => t.includes('06.02.2022')) && KG_TEXT.echt.dillich.some((t) => /Sieben/.test(t)), 'Chat kennt die echten Automaten');

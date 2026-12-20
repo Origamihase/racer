@@ -293,12 +293,15 @@ body { font-family: var(--font); color: var(--text); user-select: none; -webkit-
 .wertung { position: absolute; right: 14px; top: calc(max(98px, 23vh) + 10px); width: min(272px, 34vw); z-index: 3; padding: 8px 10px 9px; border-radius: 14px;
   background: linear-gradient(180deg, rgba(10, 40, 80, 0.9), rgba(6, 22, 46, 0.9)); border: 2px solid rgba(190, 236, 255, 0.8); box-shadow: 0 4px 18px rgba(0, 20, 60, 0.45);
   font-size: 13px; line-height: 1.25; color: #e8f6ff; animation: wertungin 0.45s cubic-bezier(.2,1.3,.4,1); }
-.wertung-head { font-weight: 900; font-size: 14px; letter-spacing: 0.01em; color: #fff; margin-bottom: 4px; white-space: nowrap; text-shadow: 0 1px 0 rgba(0, 40, 80, 0.6); }
+.wertung-head { font-weight: 900; font-size: 14px; letter-spacing: 0.01em; color: #fff; margin-bottom: 4px; text-shadow: 0 1px 0 rgba(0, 40, 80, 0.6); }
 .wertung-rows { display: grid; gap: 2px; }
-.wertung-row { display: grid; grid-template-columns: 20px auto 1fr; grid-template-rows: auto auto; column-gap: 6px; align-items: baseline; opacity: 0; animation: wertungin 0.35s ease-out forwards; }
+.wertung-row { display: grid; grid-template-columns: 20px auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 6px; align-items: baseline; opacity: 0; animation: wertungin 0.35s ease-out forwards; }
 .wertung-icon { grid-row: 1 / span 2; text-align: center; }
 .wertung-name { font-weight: 700; color: #bfe3ff; white-space: nowrap; }
-.wertung-wert { text-align: right; font-weight: 700; min-width: 0; }
+.wertung-wert { text-align: right; font-weight: 700; min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+/* (ein Wert aus einem langen Wort bricht in der schmalen Karte um, statt rechts aus ihr hinaus über den Bildrand zu
+   ragen: Auf Handys hochkant stand „spiegelgleich“ bis 27 px rechts neben der Karte, angeschnitten; ebenso bricht die
+   Überschrift um, wo die Karte schmaler ist als sie – in 481 × 854 stand „Wertung“ neben der Karte. Code-Audit 11 R49-M2) */
 .wertung-bar { grid-column: 2 / span 2; height: 4px; margin: 1px 0 2px; border-radius: 2px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
 .wertung-bar > i { display: block; height: 100%; background: linear-gradient(90deg, #5fc8ff, #9cf0ff); }
 .wertung-row.bogen .wertung-wert { background: linear-gradient(90deg, #ff5a5a, #ffb347, #ffe66a, #6fe08a, #5fb8ff, #a98bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -621,7 +624,7 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
   .touch .t-brake { width: 76px; height: 76px; right: 104px; }
   .touch .t-small { width: 44px; height: 44px; font-size: 19px; bottom: 100px; }
   .touch .t-pause { left: 64px; } .touch .t-megafon { left: 114px; } .touch .t-wiper { right: auto; left: 164px; }
-  .touch .t-stop, .touch .t-way, .touch .t-kg { left: 214px; bottom: 100px; height: 44px; }
+  .touch .t-stop, .touch .t-way, .touch .t-kg { left: 214px; bottom: 100px; height: 44px; font-size: 11px; }
 }
 
 /* --- Touch-Lenkung (src/ui/touch.js) ------------------------------------------ */
@@ -649,6 +652,9 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
   .tc-hint { left: 12px; bottom: 30px; width: calc(var(--tb) * 2 + 10px); height: 52px; font-size: 13px; }
   .touch .t-brake.tc-pedal { right: calc(22px + var(--tb)); width: calc(var(--tb) * 1.14); height: calc(var(--tb) * 1.14); font-size: 15px; }
   .touch .t-gas.tc-pedal { width: var(--tb); height: var(--tb); font-size: 13px; }
+  /* (mit dem Tempomat „Strom +“ eine Spur kleiner, wie überall – die Regel .tc-cruise oben überstimmte hier die 13 px, und
+     die Aufschrift wuchs beim Einschalten auf 15 px. Code-Audit 11 R50-D1) */
+  .touch.tc-cruise .t-gas.tc-pedal { font-size: 12px; }
 }
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
   .tc-hint { left: 14px; bottom: 22px; width: 168px; height: 52px; font-size: 14px; }
@@ -657,7 +663,10 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 }
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (max-aspect-ratio: 2.08/1) {
   .tc-hint { width: 160px; height: 48px; }
-  .touch .t-brake.tc-pedal { right: 100px; width: 80px; height: 80px; }
+  /* („Bremse“ in 17 px stieß in DejaVu Sans links und rechts an den Rand des Kreises, 72 px Schrift im 76 px weiten
+     Kreis; ebenso brach „⛲ BrunnenTV hier“ in 12 px dreizeilig um und stand oben und unten über der 44 px hohen Pille,
+     darum dort oben 11 px – Code-Audit 11 R49-M1) */
+  .touch .t-brake.tc-pedal { right: 100px; width: 80px; height: 80px; font-size: 15px; }
   .touch .t-gas.tc-pedal { width: 76px; height: 76px; }
 }
 

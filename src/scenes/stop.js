@@ -1,6 +1,6 @@
 // Ladestopp im Park: Einparken, Laden, Ausparken mit eigener Kamera – aus main.js gelöst. Was er vom Spiel braucht,
 // holt er über den Szenen-Kontext m (scenes/context.js).
-import { CHARGE, DOCK, ROLL_T, SCENE, STOP, groundAt, rollPose } from '../world/xxl/charge.js';
+import { CHARGE, DOCK, ROLL_T, SCENE, STOP, bayU, groundAt, rollPose } from '../world/xxl/charge.js';
 import { POPPING_AT, POPPING_YAW, buildPopping, windowAim } from '../world/xxl/popping.js';
 import * as THREE from 'three';
 import { clamp, smoothstep } from '../util.js';
@@ -31,6 +31,25 @@ export const STOP_KEYS = [
 export const STOP_DRONE = { pos: [3.0, 5.4, 10], blend: 1.2, bay: 0.35 };
 // Drohne beim Ausparken: Erlensees Schlüssel, bis der Wagen in der Spur ist, dann hinter ihn wie die Verfolgerdrohne
 export const STOP_ROLL_DRONE = [...CHARGE_KEYS.slice(0, 4), { t: SCENE.end, pos: [0, 3.3, 9.2], look: [0, 1.0, -14] }];
+// Im Linksverkehr steht der Wagen in der Nachbarbucht (charge.js linksBucht): Säule, Ladeklappe und Fahrerfenster liegen
+// in der Simulation rechts, die Schlüssel im Rahmen des Wagens sind seitenverkehrt (gezeichnet wird die Welt gespiegelt:
+// im Bild dieselben Einstellungen wie zu Hause)
+const quer = (keys) => keys.map((k) => ({ t: k.t, pos: [-k.pos[0], k.pos[1], k.pos[2]], look: [-k.look[0], k.look[1], k.look[2]] }));
+export const STOP_KEYS_LINKS = quer(STOP_KEYS);
+export const CHARGE_KEYS_LINKS = quer(CHARGE_KEYS);
+export const STOP_ROLL_DRONE_LINKS = quer(STOP_ROLL_DRONE);
+
+/**
+ * Spiegelt obj (Kind der Gruppe des Parks, Ortskoordinaten: z längs der Straße) im Linksverkehr an der Ebene quer zur
+ * Straße durch z = z0 (die Heldensäule): Lage, Drehung um die Senkrechte und Maßstab. Nicht gespiegelt bleibt es, wie es ist.
+ */
+export function anSaeule(obj, z0, links) {
+  if (!links) return obj;
+  obj.position.z = 2 * z0 - obj.position.z;
+  obj.rotation.y = -obj.rotation.y;
+  obj.scale.z = -obj.scale.z;
+  return obj;
+}
 export const STOP_CTL = { steer: 0, throttle: 0, brake: 0, reverse: false, horn: false, wiper: false, megafon: false, ladestopp: false, device: null, kappa: 0, grade: 0 };
 export const STOP_FADE = 0.35; // Aufblenden in der Spur nach dem Überspringen
 // c: game.charging (Fahrplan plan), town: der Park (Towns.of), rig: Stecker und Kabel seiner Heldensäule, pop: Popcorn
@@ -58,7 +77,7 @@ export function stopBegin(c) {
   const creep = c.plan.creep;
   Object.assign(r, { on: true, c, town, rig: town.charge, port: m.tesla.port(), v: 0, rev: !creep, brake: !creep, gear: creep ? 'D' : 'R', skipT: -1, fadeT: 0, done: {} });
   // die Buchse des Wagens in der Bucht im Rahmen der Säule (wie chargePlug): dorthin führt der Stecker
-  stopPose(rollPose(c.plan.u, 0, r.q));
+  stopPose(rollPose(c.plan.u, 0, r.q, c.plan.links));
   m.tesla.root.updateWorldMatrix(true, false);
   r.rig.group.updateWorldMatrix(true, false);
   chargeM.copy(r.rig.group.matrixWorld).invert();
@@ -74,10 +93,22 @@ export function stopBegin(c) {
     r.pop = r.pop || buildPopping();
     r.pop.group.position.fromArray(POPPING_AT).applyAxisAngle(m.UP_AXIS, st.ry).add(m.tmpV.set(st.x, st.y, st.z));
     r.pop.group.rotation.y = st.ry + POPPING_YAW;
+    r.pop.group.scale.set(1, 1, 1);
+    // im Linksverkehr (Nachbarbucht) mit dem ganzen Stand an der Säule gespiegelt
+    anSaeule(r.pop.group, st.z, c.plan.links);
     town.group.add(r.pop.group);
     r.pop.group.updateWorldMatrix(true, false);
     windowAim(m.tesla.windowOpening(), r.aim).applyMatrix4(m.tesla.root.matrixWorld).applyMatrix4(chargeM.copy(r.pop.group.matrixWorld).invert());
     r.along.set(0, 0, 1).transformDirection(m.tesla.root.matrixWorld).transformDirection(chargeM);
+  }
+  // Maschine und Eimer (city.js group.popcornStand): an der Säule gespiegelt, wenn der Wagen in der Nachbarbucht lädt
+  const stand = town.group.popcornStand;
+  if (st && stand) {
+    if (stand.userData.z0 === undefined) stand.userData.z0 = stand.position.z;
+    stand.position.z = stand.userData.z0;
+    stand.rotation.y = 0;
+    stand.scale.z = 1;
+    anSaeule(stand, st.z, c.plan.links);
   }
   stopPose(creep ? creep.pose(0, r.q) : c.plan.dock.pose(0, r.q));
   // die Drohne fliegt von dort los, wo sie gerade ist
@@ -114,7 +145,7 @@ export function stopTick() {
   // Szene still, denn game.update läuft nicht mehr, und game.charging bliebe gesetzt
   if (!m.game.charging || m.game.over) {
     // Übergabe: der Wagen steht da, wo das Ausparken endet, mit dessen Tempo; Stecker im Halter, Klappe zu
-    const e = rollPose(P.u, ROLL_T, r.q);
+    const e = rollPose(P.u, ROLL_T, r.q, P.links);
     Object.assign(p, { s: c.sec.s0 + e.u, x: e.x, speed: e.v, wheel: 0, throttle: 0, braking: 0, yaw: 0, vx: 0 });
     r.rig.set(1);
     r.port.set(0, 0);
@@ -143,7 +174,7 @@ export function stopTick() {
   // steht sie an der Säule, beim Einparken noch nicht (world/xxl/popstand.js)
   if (t >= P.d0) m.popStand.show(r.town.group.popcornStand || null);
   // (an der Säule eines Orts vor dem Haltepunkt angehalten: erst vorrollen, P.creep, dann R)
-  const q = t < P.c ? P.creep.pose(t, r.q) : t < P.d0 ? P.dock.pose(t - P.c - STOP.shift, r.q) : rollPose(P.u, clamp(te - SCENE.roll, 0, ROLL_T), r.q);
+  const q = t < P.c ? P.creep.pose(t, r.q) : t < P.d0 ? P.dock.pose(t - P.c - STOP.shift, r.q) : rollPose(P.u, clamp(te - SCENE.roll, 0, ROLL_T), r.q, P.links);
   r.v = q.v;
   r.rev = t >= P.c && t < P.d0;
   r.gear = t < P.c ? 'D' : r.rev ? 'R' : t < P.roll ? 'P' : 'D';
@@ -227,7 +258,7 @@ export function stopPlace(dt) {
       inside = true;
     } else {
       const k = smoothstep(0, STOP_DRONE.blend, t);
-      const yb = P.u - CHARGE.bay[0] + CHARGE.off;
+      const yb = bayU(P.u, P.links);
       const g = r.town.group.matrix;
       m.tmpV.set(STOP_DRONE.pos[0], STOP_DRONE.pos[1], -(yb + STOP_DRONE.pos[2])).applyMatrix4(g);
       r.cam.lerpVectors(r.from, m.tmpV, k);
@@ -241,7 +272,7 @@ export function stopPlace(dt) {
     if (t > P.d0 - 0.25) fade = (t - (P.d0 - 0.25)) / 0.25;
   } else if (te < 0) {
     // in der Bucht: nah an Buchse, Säule und Popcorn-Stand
-    const { pos, look } = m.lerpKeys(tb, STOP_KEYS);
+    const { pos, look } = m.lerpKeys(tb, P.links ? STOP_KEYS_LINKS : STOP_KEYS);
     m.camera.position.copy(pos.applyMatrix4(m.carMatrix));
     m.camera.lookAt(look.applyMatrix4(m.carMatrix));
     m.setFov(44);
@@ -249,7 +280,8 @@ export function stopPlace(dt) {
   } else {
     // ausparken wie in Erlensee: im Cockpit-Blick am Ende hinein, sonst hinter den Wagen
     const ck = m.view === 'cockpit';
-    inside = m.placeScene(dt, ck ? CHARGE_KEYS : STOP_ROLL_DRONE, te, ck ? SCENE.inside : Infinity, SCENE.end) === 'inside';
+    const keys = P.links ? (ck ? CHARGE_KEYS_LINKS : STOP_ROLL_DRONE_LINKS) : ck ? CHARGE_KEYS : STOP_ROLL_DRONE;
+    inside = m.placeScene(dt, keys, te, ck ? SCENE.inside : Infinity, SCENE.end, P.links) === 'inside';
     const sw = SCENE.inside;
     if (ck) fade = te > sw - 0.25 && te < sw ? (te - (sw - 0.25)) / 0.25 : te >= sw && te < sw + STOP_FADE ? 1 - (te - sw) / STOP_FADE : 0;
   }

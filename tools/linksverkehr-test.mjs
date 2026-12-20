@@ -23,6 +23,8 @@ import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { FACTS } from '../src/game/parts/ereignisse.js';
 import { installDom, installHud } from './lib/fakedom.mjs';
 import { NavModel } from '../src/map/navroute.js';
+import * as WAVE_JS from '../src/game/wave.js';
+import { STREET } from '../src/world/kit/layout.js';
 
 let fails = 0;
 let checks = 0;
@@ -630,6 +632,268 @@ await loadLandscape();
   SPIEGEL.on = false;
   globalThis.window = alt.window;
   globalThis.SpeechSynthesisUtterance = alt.U;
+}
+
+// --- 9. Mini Adam winkt aus seinem Fenster dem Menschen am Gehweg davor ------------------------------------------
+// (Code-Audit 11 R49-L1, 20.12.2026) Der Gruß „gehsteig“ (game/wave.js) suchte den Menschen immer auf der linken Seite
+// der Simulation, und Mini Adam schaute und winkte zum Fenster. Im Linksverkehr ist die Simulation seitenverkehrt und
+// wird gespiegelt gezeichnet, der eigene Wagen aber zurückgespiegelt (main.js setSpiegel): Das Fenster ist im Bild links,
+// der Mensch stand im Bild rechts – er winkte zum leeren Gehweg. Geprüft je Fahrseite mit einem Menschen auf jedem
+// Gehweg: Wem er winkt, der steht im Bild auf der Seite seines Fensters; dazu die Verdrahtung in main/mimik.js.
+console.log('9. Gruß zum Gehweg vor dem Fenster:');
+{
+  const u = 100;
+  const at = (name, x, d) => ({ name, x, y: 0, z: -(u + d), ry: x < STREET.lane ? Math.PI / 2 : -Math.PI / 2 });
+  const links = at('frau_wave', STREET.curbL - STREET.strip - 1, 15);
+  const rechts = at('mann_wave', STREET.curbR + STREET.strip + 1, 15);
+  // Fahrerfenster am Wagen (models/tesla.js, Wagenkoordinaten: x < 0 links); der Wagen trägt scale.x wie setSpiegel, das
+  // Bild spiegelt die Welt (world/spiegel.js) – Bildseite = Seite in der Simulation × (spiegel ? −1 : 1)
+  const FENSTER_X = -0.75;
+  const { WaveRule, walkerToWave, WAVE } = WAVE_JS;
+  // (ohne winkSeite: die eine Seite WAVE.side für beide Fahrseiten, wie bis R49-L1)
+  const winkSeite = WAVE_JS.winkSeite || (() => WAVE.side);
+  for (const spiegel of [false, true]) {
+    const bild = (simSeite) => simSeite * (spiegel ? -1 : 1);
+    const fenster = Math.sign(bild(FENSTER_X * (spiegel ? -1 : 1)));
+    const who = walkerToWave(new WaveRule(), 1000, 3, [links, rechts], u, 'A', winkSeite(spiegel));
+    ok(!!who, `${spiegel ? 'Linksverkehr' : 'Rechtsverkehr'}: winkt niemandem`);
+    if (who) ok(bild(who.side) === fenster, `${spiegel ? 'Linksverkehr' : 'Rechtsverkehr'}: winkt ${who.name} im Bild ${bild(who.side) < 0 ? 'links' : 'rechts'}, sein Fenster ist ${fenster < 0 ? 'links' : 'rechts'}`);
+  }
+  const mimik = readFileSync(new URL('../src/main/mimik.js', import.meta.url), 'utf8');
+  const call = (mimik.match(/walkerToWave\(([^;]*)\)/) || [])[1] || '';
+  ok(/winkSeite\(SPIEGEL\.on\)/.test(call), `main/mimik.js: walkerToWave ohne die Seite der Fahrt (winkSeite(SPIEGEL.on)): ${call}`);
+  ok(/waveAt\('gehsteig', \{ look: 'window'/.test(mimik), 'main/mimik.js: Gruß zum Gehweg schaut nicht zum Fenster');
+}
+
+// --- 10. Ladestopp in der Nachbarbucht: Säule, Ladeklappe, Stecker, Fenster und Popcorn wie zu Hause --------------
+// (Besitzer, 20.12.2026, „Nachbarbucht, Säule richtig“; Code-Audit 11 R48-L1, R51-Antwort-L1) Im Linksverkehr ist der
+// eigene Wagen zurückgespiegelt (main.js setSpiegel: scale.x = −1): Ladeklappe und Fahrerfenster sitzen in der
+// Simulation rechts. Er parkte trotzdem in der Heldenbucht 3, die Säule stand an der anderen Seite – das Kabel lief quer
+// durchs Heck zur Buchse drüben, Mini Adam saß hinter der geschlossenen Scheibe auf der fernen Seite, das Popcorn flog
+// über den Wagen. Seitdem setzt er in die Nachbarbucht 4, Kabel, Popcorn-Stand und Kameras sind an der Säule gespiegelt.
+// Geprüft mit dem echten Wagen (models/tesla.js) im Park eines Abschnitts in Deutschland und in Großbritannien: Im Bild
+// (Welt gespiegelt, Wagen zurückgespiegelt) liegt dieselbe Szene wie zu Hause – im Rahmen des Wagens die Säule, im
+// Rahmen der Säule (Kabel) die Buchse, im Rahmen der Maschine das offene Fenster und im Rahmen der Säule jede Kamera
+// genau dort, wo sie zu Hause liegen; der Weg in die Bucht und hinaus kreuzt den Bordstein nur an der Einfahrt.
+console.log('10. Ladestopp in der Nachbarbucht:');
+{
+  const canvas = new Proxy({}, { get: (t, k) => (k === 'measureText' ? (x) => ({ width: String(x).length * 10 }) : k === 'getImageData' ? (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }) : k === 'createImageData' ? (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }) : k.startsWith?.('create') ? () => ({ addColorStop() {} }) : k in t ? t[k] : () => {}), set: (t, k, v) => ((t[k] = v), true) });
+  globalThis.document ??= { createElement: () => ({ width: 0, height: 0, getContext: () => canvas, style: {} }) };
+  const THREE = await import('three');
+  const CH = await import('../src/world/xxl/charge.js');
+  const ST = await import('../src/scenes/stop.js');
+  const TW = await import('../src/world/xxl/towns.js');
+  const { buildTesla } = await import('../src/models/tesla.js');
+  const { windowAim, POPPING_AT, POPPING_YAW } = await import('../src/world/xxl/popping.js');
+  const { CHARGE_KEYS } = await import('../src/scenes/start.js');
+  const { CHARGE, ROLL_T } = CH;
+  // (ohne die Nachbarbucht: alles wie zu Hause, so wie bis R51-Antwort-L1)
+  const anSaeule = ST.anSaeule || ((o) => o);
+  const rigAn = TW.rigAnSaeule || ((g, c, y) => (g.position.set(c.x - CHARGE.post[1], y, -(c.u - CHARGE.post[0])), (g.rotation.y = -Math.PI / 2), g));
+  const tesla = buildTesla();
+  tesla.setWindow(1);
+  const portPos = tesla.port().pos.clone();
+  const win = windowAim(tesla.windowOpening(), new THREE.Vector3());
+  const Y = new THREE.Vector3(0, 1, 0);
+  const FACE = -Math.PI / 2;
+  const nodeIn = (cc) => G.nodes.findIndex((n) => n.cc === cc);
+  const r3 = (v) => `(${v.x.toFixed(2)}, ${v.y.toFixed(2)}, ${v.z.toFixed(2)})`;
+  const szene = (cc) => {
+    const sec = { kind: 'park', node: nodeIn(cc), s0: 5000, s1: 5000 + 400, park: 0 };
+    const c = CH.chargeOf(sec);
+    const links = !!c.links;
+    // Halt in der Spur wie im Spiel (PARK.halt = dockHalt(PARK.u)), Stand in der Bucht am Ende des Einparkens
+    const plan = CH.stopPlan(sec, sec.s0 + CH.dockHalt(c.u), STREET.lane);
+    const q = plan.dock.pose(plan.dock.T, {});
+    tesla.root.position.set(q.x, 0.05, -q.u);
+    tesla.root.quaternion.setFromEuler(new THREE.Euler(0, -q.yaw, 0, 'YXZ'));
+    tesla.root.scale.set(secLinks(sec) ? -1 : 1, 1, 1);
+    tesla.root.updateMatrixWorld(true);
+    const carM = tesla.root.matrixWorld.clone();
+    // Rahmen des Wagens ohne Maßstab (carMatrix der Szene: die Schlüssel der Kameras)
+    const carU = new THREE.Matrix4().compose(tesla.root.position, tesla.root.quaternion, new THREE.Vector3(1, 1, 1));
+    const kind = links ? CHARGE.kindStartLinks : CHARGE.kindStart;
+    const rig = rigAn(new THREE.Group(), { u: c.u, x: CHARGE.front, kind }, 0.05);
+    rig.updateMatrixWorld(true);
+    const rigInv = rig.matrixWorld.clone().invert();
+    // Maschine auf der Säule (planPark: popcorn_post an der Säule, FACE), wie stopBegin sie stellt
+    const st = { x: CHARGE.front - CHARGE.post[1], y: 0.05, z: -(c.u - CHARGE.post[0]), ry: FACE };
+    const mach = new THREE.Group();
+    mach.position.fromArray(POPPING_AT).applyAxisAngle(Y, st.ry).add(new THREE.Vector3(st.x, st.y, st.z));
+    mach.rotation.y = st.ry + POPPING_YAW;
+    anSaeule(mach, st.z, plan.links);
+    mach.updateMatrixWorld(true);
+    const machInv = mach.matrixWorld.clone().invert();
+    const post = new THREE.Vector3(st.x, 0.05, st.z);
+    const keys = (plan.links ? ST.STOP_KEYS_LINKS : ST.STOP_KEYS) || ST.STOP_KEYS;
+    const roll = (plan.links ? ST.CHARGE_KEYS_LINKS : CHARGE_KEYS) || CHARGE_KEYS;
+    return {
+      sec, c, plan, links,
+      // die Säule im Rahmen des Wagens (mit seinem Maßstab: so liegt sie im Bild zu Klappe und Fenster)
+      post: post.clone().applyMatrix4(carM.clone().invert()),
+      port: portPos.clone().applyMatrix4(carM).applyMatrix4(rigInv),
+      aim: win.clone().applyMatrix4(carM).applyMatrix4(machInv),
+      cams: [...keys, ...roll].map((k) => new THREE.Vector3(...k.pos).applyMatrix4(carU).applyMatrix4(rigInv)),
+      looks: [...keys, ...roll].map((k) => new THREE.Vector3(...k.look).applyMatrix4(carU).applyMatrix4(rigInv)),
+    };
+  };
+  const de = szene('DE');
+  const gb = szene('GB');
+  ok(!de.links && gb.links, `Nachbarbucht: Deutschland ${de.links}, Großbritannien ${gb.links}`);
+  const gleich = (a, b, eps = 1e-6) => a.distanceTo(b) < eps;
+  const near = (a, b, eps) => Math.abs(a - b) <= eps;
+  ok(gleich(de.post, gb.post), `Säule im Rahmen des Wagens: zu Hause ${r3(de.post)}, im Linksverkehr ${r3(gb.post)}`);
+  ok(gb.post.x < 0 && Math.abs(gb.post.x - portPos.x) < 0.7 && Math.abs(gb.post.z - portPos.z) < 0.3, `Linksverkehr: Säule ${r3(gb.post)} nicht an der Ladeklappe ${r3(portPos)}`);
+  ok(gleich(de.port, gb.port), `Buchse im Rahmen der Säule (Kabel): zu Hause ${r3(de.port)}, im Linksverkehr ${r3(gb.port)}`);
+  ok(gb.port.x < -0.225, `Linksverkehr: Buchse ${r3(gb.port)} hinter der Wand der Säule (das Kabel liefe hindurch)`);
+  ok(gleich(de.aim, gb.aim), `offenes Fenster im Rahmen der Popcorn-Maschine: zu Hause ${r3(de.aim)}, im Linksverkehr ${r3(gb.aim)}`);
+  ok(de.cams.every((p, i) => gleich(p, gb.cams[i]) && gleich(de.looks[i], gb.looks[i])), 'Kameras der Szene im Rahmen der Säule anders als zu Hause');
+  // der Weg: Halt in der Spur wie zu Hause, Übergabe in der Spur vor dem Halt, Räder auf dem Bordstein nur an der Einfahrt
+  ok(near(de.plan.dock.pose(0, {}).u, gb.plan.dock.pose(0, {}).u, 1e-9), 'Linksverkehr: Einparken beginnt nicht am Halt');
+  const ende = CH.rollPose(gb.c.u, ROLL_T, {}, gb.plan.links);
+  ok(ende.x === STREET.lane && ende.yaw === 0 && ende.u > CH.dockHalt(gb.c.u), `Linksverkehr: Übergabe bei u ${ende.u.toFixed(2)}, x ${ende.x}`);
+  for (const S of [de, gb]) {
+    const dw = { u0: S.c.drive.s0 - S.sec.s0, u1: S.c.drive.s1 - S.sec.s0 };
+    let bad = 0;
+    const rad = (q) => {
+      const fx = Math.sin(q.yaw);
+      const fu = Math.cos(q.yaw);
+      for (const [a, sd] of [[-1.37, -1], [-1.37, 1], [1.505, -1], [1.505, 1]]) {
+        const x = q.x + fx * a + fu * sd * 0.79;
+        const u = q.u + fu * a - fx * sd * 0.79;
+        if (x > STREET.curbR - 0.2 && x < CHARGE.front && !(u > dw.u0 && u < dw.u1)) bad++;
+      }
+    };
+    for (let t = 0; t <= S.plan.dock.T; t += 0.02) rad(S.plan.dock.pose(t, {}));
+    for (let t = 0; t <= ROLL_T; t += 0.02) rad(CH.rollPose(S.c.u, t, {}, S.plan.links));
+    ok(bad === 0, `${S.links ? 'Linksverkehr' : 'Rechtsverkehr'}: ${bad}-mal ein Rad auf dem Bordstein außerhalb der Einfahrt`);
+  }
+  // (Code-Audit 11 R52-K2) Ausparken im Cockpit-Blick: Nach dem Schnitt ins Cockpit schaut der Kopf zum Fenster, durch
+  // das die Kamera eben hereinkam (dem des Fahrers, im Linksverkehr in der Simulation rechts), und dreht dann nach vorn
+  {
+    const K = await import('../src/main/kameras.js');
+    const { setSceneContext } = await import('../src/scenes/context.js');
+    const { SCENE } = CH;
+    globalThis.window ??= {};
+    globalThis.window.innerWidth ??= 1280;
+    globalThis.window.innerHeight ??= 720;
+    const camera = new THREE.PerspectiveCamera(58, 16 / 9, 0.25, 3200);
+    // der Kopf im Cockpit: am Fahrersitz, geradeaus (cockpit.placeCamera ohne Fahrwerk)
+    const cockpit = { placeCamera: (c, M) => c.position.set(0, 1.2, 0).applyMatrix4(M) && c.quaternion.setFromRotationMatrix(M) };
+    setSceneContext({ camera, cockpit, game: { player: { speed: 0 } } });
+    K.carMatrix.identity();
+    const dir = new THREE.Vector3();
+    for (const [links, keys] of [[false, CHARGE_KEYS], [true, ST.CHARGE_KEYS_LINKS || CHARGE_KEYS.map((k) => ({ ...k, pos: [-k.pos[0], k.pos[1], k.pos[2]], look: [-k.look[0], k.look[1], k.look[2]] }))]]) {
+      const fenster = Math.sign(keys[keys.length - 1].pos[0]);
+      const wo = K.placeScene(1 / 30, keys, SCENE.inside + 0.05, SCENE.inside, SCENE.end, links);
+      camera.getWorldDirection(dir);
+      ok(wo === 'inside' && Math.sign(dir.x) === fenster && Math.abs(dir.x) > 0.5, `${links ? 'Linksverkehr' : 'Rechtsverkehr'}: Nach dem Schnitt ins Cockpit schaut der Kopf (x ${dir.x.toFixed(2)}) nicht zum Fenster, durch das die Kamera kam (x ${fenster})`);
+    }
+  }
+  ok(/m\.placeScene\([^;]*, P\.links\)/.test(readFileSync(new URL('../src/scenes/stop.js', import.meta.url), 'utf8')), 'scenes/stop.js: Das Ausparken gibt placeScene die Nachbarbucht (P.links) nicht mit');
+  // Verdrahtung: Park mit der freien Seite der Nachbarbucht, Stand und Maschine an der Säule gespiegelt, Bucht im Prüfstand
+  const towns = readFileSync(new URL('../src/world/xxl/towns.js', import.meta.url), 'utf8');
+  const stop = readFileSync(new URL('../src/scenes/stop.js', import.meta.url), 'utf8');
+  const rest = readFileSync(new URL('../src/world/kit/rest.js', import.meta.url), 'utf8');
+  ok(/charge\.links \? CHARGE\.kindStartLinks/.test(towns) && /linksBucht\(sec\) \? CHARGE\.kindStartLinks/.test(towns), 'towns.js: Ort oder Park ohne die Nachbarbucht im Linksverkehr');
+  ok(/defs\.ladepark_start_links = \{ \.\.\.defs\.ladepark, make: \(b, lod\) => defs\.ladepark\.make\(b, lod, 1\) \}/.test(rest), 'rest.js: ladepark_start_links ohne freie Seite der Nachbarbucht');
+  ok(/anSaeule\(r\.pop\.group, st\.z, c\.plan\.links\)/.test(stop) && /anSaeule\(stand, st\.z, c\.plan\.links\)/.test(stop), 'scenes/stop.js: Popcorn-Stand oder Maschine nicht an der Säule gespiegelt');
+  ok((stop.match(/P\.links/g) || []).length >= 5, 'scenes/stop.js: Weg oder Kameras ohne die Nachbarbucht');
+  console.log(`  Säule im Rahmen des Wagens ${r3(gb.post)}, Ladeklappe ${r3(portPos)}, Buchse im Rahmen der Säule ${r3(gb.port)}`);
+}
+
+// --- 11. BrunnenTV: Fenster und Megafon auf der Seite des Brunnens ------------------------------------------------
+// (Besitzer, 20.12.2026, zur Frage R51 F1 „So lassen“: „Wenn der Brunnen auf der Seite des Beifahrers ist, muss das
+// Fenster auf der Beifahrerseite runter und Mini Adam ruft mit dem Megafon aus der Beifahrerseite raus.“) Der Brunnen
+// steht auf der Insel links in der Simulation; im Linksverkehr ist der eigene Wagen zurückgespiegelt (main.js setSpiegel),
+// sein Fahrerfenster liegt dann rechts – bis R52 ging trotzdem das Fahrerfenster herunter, und Mini Adam rief mit dem
+// Megafon vom Brunnen weg. Geprüft mit dem echten Wagen und der echten Figur (models/tesla.js, Maßstab wie setSpiegel)
+// am Brunnenplatz eines Orts in Deutschland und einem in Großbritannien, im Bild (Welt und Wagen gleich gespiegelt = in der
+// Simulation): das offene Fenster, das Megafon, sein Trichter und Mini Adams Blick liegen auf der Seite des Brunnens, die
+// Kameras „Fenster“ und „Profil“ haben ihn im Bild; nach der Folge alles zu und wie vorher; Verdrahtung in scenes/tv.js
+// und main.js.
+console.log('11. BrunnenTV durchs Fenster auf der Seite des Brunnens:');
+{
+  const THREE = await import('three');
+  const { buildTesla } = await import('../src/models/tesla.js');
+  const { buildHandMegaphone } = await import('../src/models/megaphone.js');
+  const BTV = await import('../src/world/xxl/brunnentv.js');
+  const { squareOf } = await import('../src/world/xxl/plan.js');
+  // (ohne die Seite: immer das Fahrerfenster, wie bis R52)
+  const brunnenSeite = BTV.brunnenSeite || (() => 1);
+  const tesla = buildTesla();
+  const adam = tesla.adam;
+  const prop = buildHandMegaphone();
+  adam.holdMegaphone(prop);
+  const winMesh = () => {
+    let o = null;
+    tesla.root.traverse((c) => {
+      if (c.isMesh && c.material && c.material.userData && c.material.userData.win) o = c;
+    });
+    return o;
+  };
+  const angle = (pos, look, p) => {
+    let d = Math.atan2(p.x - pos[0], -(p.z - pos[2])) - Math.atan2(look[0] - pos[0], -(look[2] - pos[2]));
+    d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI;
+    return Math.abs((d * 180) / Math.PI);
+  };
+  for (const cc of ['DE', 'GB']) {
+    const p = G.places.find((q) => G.nodes[q.node] && G.nodes[q.node].cc === cc && q.pop >= 20000);
+    const len = G.townLen(p.pop);
+    const sec = { kind: 'stadt', place: p.i, node: p.node, s0: 1000, s1: 1000 + len, spotS: 1000 + Math.round(len * 0.6) };
+    const sq = squareOf(sec);
+    const f = { x: sq.x - J.L0, z: -(sq.s - sq.stop) };
+    const links = secLinks(sec);
+    const wo = `${p.name} (${links ? 'Linksverkehr' : 'Rechtsverkehr'})`;
+    ok(links === (cc === 'GB') && f.x < 0, `${wo}: Brunnen nicht links in der Simulation (${f.x.toFixed(2)}) oder Fahrseite falsch`);
+    // der Wagen am Brunnen, wie die Szene ihn stellt: Rahmen der Simulation = carMatrix (ohne Maßstab), dazu scale.x
+    tesla.root.position.set(0, 0, 0);
+    tesla.root.quaternion.identity();
+    tesla.root.scale.set(links ? -1 : 1, 1, 1);
+    const seite = brunnenSeite(f.x, tesla.root.scale.x);
+    ok(seite === (links ? -1 : 1), `${wo}: Folge durchs ${seite < 0 ? 'Beifahrer' : 'Fahrer'}fenster`);
+    // Fenster: Das Glas fällt auf der Seite uWinA.w des Wagenmodells weg (x · sign(w) > |w|)
+    tesla.setWindow(1, seite);
+    const wm = winMesh();
+    const w = wm ? wm.material.userData.win.uWinA.value.w : 0;
+    ok(!!wm && Math.sign(w * tesla.root.scale.x) === Math.sign(f.x), `${wo}: Das offene Fenster liegt in der Simulation ${w * tesla.root.scale.x < 0 ? 'links' : 'rechts'}, der Brunnen ${f.x < 0 ? 'links' : 'rechts'}`);
+    // Mini Adam: Blick zum Brunnen (wie tvBegin), Megafon gehoben, Kopf zum Fenster (wie tvPlace)
+    const fx = f.x * Math.sign(tesla.root.scale.x);
+    adam.lookAt([-fx, 0.85, -f.z], 20);
+    for (let t = 0; t <= 3; t += 1 / 30) adam.animate(t, { megafon: BTV.megaphoneAt(Math.min(t + 1.2, 2.5)), megaSeite: seite, look: seite });
+    tesla.root.updateMatrixWorld(true);
+    const sitz = new THREE.Vector3().setFromMatrixPosition(adam.root.matrixWorld);
+    const mp = new THREE.Vector3().setFromMatrixPosition(prop.matrixWorld);
+    const trichter = new THREE.Vector3(0, 1, 0).applyMatrix4(prop.matrixWorld).sub(mp).normalize();
+    const zumBrunnen = new THREE.Vector3(f.x, mp.y, f.z).sub(mp).normalize();
+    const kopf = new THREE.Vector3().setFromMatrixPosition(adam.head.matrixWorld);
+    const blick = new THREE.Vector3(0, 0, 1).applyMatrix4(adam.head.matrixWorld).sub(kopf);
+    ok(prop.visible && Math.sign(mp.x - sitz.x) === Math.sign(f.x), `${wo}: Das Megafon liegt ${mp.x - sitz.x < 0 ? 'links' : 'rechts'} von Mini Adam, der Brunnen ${f.x < 0 ? 'links' : 'rechts'}`);
+    ok(trichter.dot(zumBrunnen) > 0.6, `${wo}: Der Trichter zeigt nicht zum Brunnen (${trichter.dot(zumBrunnen).toFixed(2)})`);
+    ok(Math.sign(blick.x) === Math.sign(f.x) && Math.abs(blick.x) > 0.3, `${wo}: Mini Adam schaut zur Seite ${blick.x < 0 ? 'links' : 'rechts'} (${blick.x.toFixed(2)}), der Brunnen liegt ${f.x < 0 ? 'links' : 'rechts'}`);
+    // die Kameras am offenen Fenster haben ihn im Bild (Blickrichtung höchstens 10° neben seinem Kopf)
+    const S = BTV.tvShots(f, sq.r, { seite }, { a: 'fenster', b: 'heran', c: 'schwenk', d: 'schwenk' });
+    const P = BTV.tvShots(f, sq.r, { seite }, { a: 'profil', b: 'heran', c: 'schwenk', d: 'schwenk' });
+    for (const [name, sh] of [['Fenster', S.fenster], ['Profil', P.profil]]) {
+      for (const t of [sh.t[0], sh.t[1]]) {
+        const ps = BTV.shotPose(sh, t);
+        const a = angle(ps.pos, ps.look, kopf);
+        ok(a < 10 && Math.sign(ps.pos[0]) === Math.sign(f.x), `${wo}: Kamera ${name} bei ${t} s schaut ${a.toFixed(0)}° an Mini Adams Kopf vorbei oder steht nicht vor dem offenen Fenster`);
+      }
+    }
+    // nach der Folge (tvStop): Fenster zu, Megafon weg, er sitzt wieder gerade
+    tesla.setWindow(0);
+    for (let t = 3; t <= 4; t += 1 / 30) adam.animate(t, { megafon: 0, megaSeite: 1, look: 0 });
+    ok(!winMesh() && !prop.visible && adam.body.rotation.z === 0 && adam.body.position.x === 0, `${wo}: Nach der Folge ist ein Fenster offen, das Megafon in der Hand oder Mini Adam lehnt noch`);
+  }
+  // Verdrahtung: tvBegin wählt die Seite mit dem Maßstab des Wagens, tvPlace gibt sie an Fenster und Figur, main.js an
+  // beide Figuren
+  const tvSrc = readFileSync(new URL('../src/scenes/tv.js', import.meta.url), 'utf8');
+  const mainSrc = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  ok(/r\.seite = brunnenSeite\(r\.f\.x, m\.tesla\.root\.scale\.x\)/.test(tvSrc) && /seite: r\.seite/.test(tvSrc), 'scenes/tv.js: tvBegin wählt das Fenster nicht nach der Seite des Brunnens oder gibt sie den Kameras nicht');
+  ok(/m\.tesla\.setWindow\(windowAt\(t\), r\.seite\)/.test(tvSrc) && /megaSeite: r\.seite/.test(tvSrc) && /look: tvLookAt\(t\) \* r\.seite/.test(tvSrc), 'scenes/tv.js: tvPlace öffnet nicht das Fenster auf der Seite des Brunnens oder dreht Kopf und Megafon nicht dorthin');
+  ok(/a\.lookAt\(\[-fx, 0\.85, -r\.f\.z\]/.test(tvSrc) && /Math\.sign\(m\.tesla\.root\.scale\.x\)/.test(tvSrc), 'scenes/tv.js: Mini Adam schaut nicht im Rahmen seines (zurückgespiegelten) Wagens zum Brunnen');
+  ok(/adamMegaSeite = a\.megaSeite/.test(mainSrc) && /megaSeite: adamMegaSeite/.test(mainSrc), 'main.js: Die Figuren bekommen die Seite des Megafons nicht');
 }
 
 console.log(`${checks - fails}/${checks} Prüfungen bestanden`);

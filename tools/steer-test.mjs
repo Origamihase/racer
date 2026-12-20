@@ -14,7 +14,8 @@ import { Chassis, CHASSIS } from '../src/game/chassis.js';
 import { ROAD } from '../src/textures.js';
 import { SHOP } from '../src/data.js';
 import { Trip, J, PROFILES } from '../src/game/trip.js';
-import { limitsFor } from '../src/world/xxl/plan.js';
+import { limitsFor, autoDrive, autoTarget } from '../src/world/xxl/plan.js';
+import { places } from '../src/map/graph.js';
 import { mulberry32 } from '../src/util.js';
 import { Baustelle } from '../src/game/baustelle.js';
 import { BAU, BAU_LEN, bauShift, bauShiftRate } from '../src/world/baustelle-plan.js';
@@ -583,6 +584,96 @@ section('Baustelle: Spuren der Gasse');
   };
   scan('');
   check('jedes setLimits mit verschobenen Grenzen gibt die Spuren mit', ohne.length === 0, ohne.join(' · '));
+}
+
+// --- 4c. Spurwechsel in eine Spur, die es nicht mehr gibt ---------------------------------------------------------------
+// Ein Spurwechsel per Wischen oder Tipp läuft, bis der Wagen in der Zielspur steht. Verschwindet sie unterwegs – die
+// Ausfahrt ist genommen, die Baustelle sperrt sie –, ist er vorbei, und der Spurhalteassistent führt in eine Spur, die
+// es gibt (Audit 11 R50-F1, 20.12.2026: Wer kurz vor der Gabelung doch nach links wischte, fuhr auf der Rampe 12 s
+// freihändig an der Leitplanke entlang, 22 Schrammen; schmolz die Zielspur in einer Verengung weg, lehnte der Wagen an
+// der Grenze, bis es sie wieder gab).
+section('Spurwechsel in eine Spur, die es nicht mehr gibt');
+{
+  // echte Fahrt: Der Autopilot fährt auf den Ausfädelstreifen der geplanten Ausfahrt, d Meter vor der Gabelung wischt
+  // der Fahrer nach links bzw. tippt die Lenktaste nach links (Tipp-Spurwechsel an, 0,075 s) und lässt dann los (Strom
+  // hält das Tempo, wie der Spieler ohne Tempomat). (Code-Audit 11 R52-D1: geprüft war nur das Wischen – der Tipp setzt
+  // seinen Spurwechsel auf einem eigenen Weg, beim Loslassen der Taste, SteerControl.setKey)
+  const reue = (d, how = 'wischen') => {
+    const trip = new Trip({ rng: mulberry32(7) });
+    trip.setTarget(places.findIndex((q) => q.name === 'Fulda'));
+    const p = new Player();
+    p.reset({});
+    if (how === 'tipp') p.configure({ tip: true });
+    p.speed = 60 * KMH;
+    p.x = trip.x;
+    const lim = {};
+    let frei = false;
+    let gabel = null;
+    let rails = 0;
+    let seit = 0;
+    let lcAus = null;
+    let key = 0;
+    let lcAn = false;
+    for (let i = 0; i < 60 * 400 && seit < 15; i++) {
+      p.setLimits(limitsFor(trip, lim));
+      const ctl = { steer: 0, steerKey: 0, steerLog: [], analog: 0, throttle: 0, brake: 0, lane: 0 };
+      const f = trip.section.fork;
+      if (!frei && f && !f.taken && trip.planFor(f) === 'exit' && p.x > 8 && trip.s >= f.s - d) {
+        frei = true;
+        if (how === 'tipp') ctl.steerLog.push([0, (key = -1)]);
+        else ctl.lane = -1;
+      } else if (key && seit >= 0.075) ctl.steerLog.push([0, (key = 0)]);
+      ctl.steer = ctl.steerKey = key;
+      if (!frei) autoDrive(ctl, p, autoTarget(trip), Math.min(lim.vmax, 100 * KMH), 0);
+      else {
+        ctl.throttle = p.speed < 70 * KMH ? 0.5 : 0;
+        seit += 1 / 60;
+      }
+      p.update(1 / 60, ctl, {});
+      if (frei) rails += p.events.filter((e) => e.type === 'rail').length;
+      trip.update(p.s, p.x);
+      for (const e of trip.events) if (e.type === 'fork' && frei && !gabel) gabel = e.taken;
+      if (p.laneChanging) lcAn = true;
+      if (gabel === 'exit' && lcAus === null && !p.laneChanging) lcAus = seit;
+    }
+    return { gabel, rails, lcAus, lcAn, x: p.x, kind: trip.section.kind };
+  };
+  for (const how of ['wischen', 'tipp']) {
+    const wie = how === 'tipp' ? 'die Lenktaste nach links getippt' : 'nach links gewischt';
+    for (const d of [2, 4]) {
+      const r = reue(d, how);
+      check(`${d} m vor der Gabelung ${wie}: ein Spurwechsel beginnt, Ausfahrt genommen (der Wagen war noch auf dem Streifen)`, r.lcAn && r.gabel === 'exit', `Spurwechsel ${r.lcAn ? 'begann' : 'begann nie'}, Gabelung ${r.gabel}`);
+      check(`… danach keine Schramme an der Leitplanke der Rampe, der Spurwechsel endet gleich`, r.rails <= 1 && r.lcAus !== null && r.lcAus < 1, `${r.rails} Schrammen, Spurwechsel vorbei nach ${r.lcAus === null ? '–' : f3(r.lcAus)} s`);
+      // (nach dem Tipp hat die gehaltene Taste den Wagen schon ein Stück gelenkt: Er steht in der Spur, so mittig, wie der
+      // sanfte Assistent ihn lässt – seine Totzone)
+      const tol = how === 'tipp' ? LANE_ASSIST.sanft.dead : 0.3;
+      check(`… und der Assistent führt in die Spur der Rampe bzw. Straße (x = ${J.L0} ± ${String(tol).replace('.', ',')} m)`, Math.abs(r.x - J.L0) < tol, `${r.kind} x = ${f3(r.x)}`);
+    }
+  }
+  // Verengung: Mitten im Wischen bzw. Tipp nach links schließen die beiden linken Spuren (Grenze 1,7 m links der dritten)
+  for (const how of ['wischen', 'tipp']) {
+    const p = new Player();
+    p.reset({});
+    p.configure({ laneAssist: 'sanft', tip: how === 'tipp' });
+    p.speed = 100 * KMH;
+    p.x = LANE(2);
+    const tipp = how === 'tipp';
+    p.update(1 / 60, { steer: tipp ? -1 : 0, steerKey: tipp ? -1 : 0, steerLog: tipp ? [[0, -1]] : [], analog: 0, throttle: 0, brake: 0, lane: tipp ? 0 : -1 }, {});
+    const ctl = { steer: 0, steerKey: 0, steerLog: [], analog: 0, throttle: 0, brake: 0, lane: 0 };
+    // (der Tipp: nach 5 Bildern, 0,083 s, losgelassen – erst dann beginnt sein Spurwechsel)
+    for (let i = 0; i < 12; i++) {
+      const los = tipp && i === 4;
+      p.update(1 / 60, los ? { ...ctl, steerLog: [[0, 0]] } : tipp && i < 4 ? { ...ctl, steer: -1, steerKey: -1 } : ctl, {});
+    }
+    const lief = p.laneChanging;
+    p.setLimits({ left: LANE(2) - 1.7, lanes: [LANE(2), LANE(3)] });
+    let rails = 0;
+    for (let i = 0; i < 60 * 6; i++) {
+      p.update(1 / 60, ctl, {});
+      rails += p.events.filter((e) => e.type === 'rail').length;
+    }
+    check(`Verengung mitten im Spurwechsel (${how === 'tipp' ? 'Tipp' : 'Wischen'}): höchstens eine Schramme, nach 6 s mitten in der dritten Spur`, lief && rails <= 1 && Math.abs(p.x - LANE(2)) < 0.05 && !p.laneChanging, `Spurwechsel ${lief ? 'lief' : 'lief nicht'}, ${rails} Schrammen, x = ${f3(p.x)}, Spurwechsel ${p.laneChanging ? 'läuft noch' : 'vorbei'}`);
+  }
 }
 
 // --- 5. Kurven ----------------------------------------------------------------------------------------------------

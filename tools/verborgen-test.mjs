@@ -146,7 +146,7 @@ if (hoerer && pauseFn) {
       ok(engine.cur?.text === 'Bananensaft Boost, von Origamihase.' && radio.status === 'ansage', `${state}: Ausgangslage (spricht „${engine.cur?.text}“, Radio ${radio.status})`);
       const scope = {
         document: { hidden: true }, state, paused: false, audio, radio, speech,
-        input: { releaseAll() {} }, menus: { show() {} }, game: {},
+        input: { releaseAll() {} }, menus: { show() {} }, game: {}, ui: { anhalten() {} },
         leaveShot() {}, storeInterim() {}, verenaPruefen() {},
       };
       engine.hidden = true;
@@ -205,7 +205,7 @@ if (hoerer && pauseFn) {
       } };
       const scope = {
         document: { hidden: true }, state, paused: false, audio, radio, speech, game, ctxLost: false,
-        input: { releaseAll() {}, endFrame() {} }, menus: { show() {}, hide() {} },
+        input: { releaseAll() {}, endFrame() {} }, menus: { show() {}, hide() {} }, ui: { anhalten() {} },
         leaveShot() {}, storeInterim() {}, bookRun() {}, grafikHinweis() {}, verenaPruefen() {},
       };
       scope.resume = new Function('scope', `with (scope) { ${resumeFn[1]} }`).bind(null, scope);
@@ -229,7 +229,7 @@ if (hoerer && pauseFn) {
         for (const over of [null, { reason: 'quit' }]) {
           for (const paused of [false, true]) {
             let gezeigt = 0;
-            const scope = { state, paused, game: { over }, input: { releaseAll() {} }, speech: { pause() {} }, menus: { show: (n) => n === 'pause' && gezeigt++ } };
+            const scope = { state, paused, game: { over }, ui: { anhalten() {} }, input: { releaseAll() {} }, speech: { pause() {} }, menus: { show: (n) => n === 'pause' && gezeigt++ } };
             new Function('scope', `with (scope) { ${pauseFn[1]} }`)(scope);
             const soll = state === 'drive' && !over && !paused;
             ok(gezeigt === (soll ? 1 : 0) && scope.paused === (soll || paused), `pause() in ${state}${over ? ', Stream beendet' : ''}${paused ? ', schon in der Pause' : ''}: ${gezeigt}-mal geöffnet, paused ${scope.paused} (soll ${soll ? 'öffnen' : 'nichts tun'})`);
@@ -245,7 +245,7 @@ if (hoerer && pauseFn) {
       const engine = { getVoices: () => [{ name: 'Anna', lang: 'de-DE' }], speak: (u) => (gesprochen++, u), cancel() {}, pause() {}, resume() {} };
       globalThis.window = { speechSynthesis: engine };
       const speech = new Speech();
-      const scope = { document: { hidden: true }, state: 'over', paused: false, audio: new Audio(() => null), radio: new Radio(() => null), speech, input: { releaseAll() {} }, menus: { show() {} }, leaveShot() {}, storeInterim() {} };
+      const scope = { document: { hidden: true }, state: 'over', paused: false, audio: new Audio(() => null), radio: new Radio(() => null), speech, input: { releaseAll() {} }, menus: { show() {} }, ui: { anhalten() {} }, leaveShot() {}, storeInterim() {} };
       scope.pause = new Function('scope', `with (scope) { ${pauseFn[1]} }`).bind(null, scope);
       new Function('scope', `with (scope) { ${alt} }`)(scope);
       speech.say('Satz im Abspann.', 'board');

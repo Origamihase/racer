@@ -12,7 +12,7 @@ import { applyZustand } from '../kit/brunnen-zustand.js';
 import { zustandFor } from '../../game/zustand.js';
 import { XXL_BEHIND, squareOf, squareWeight, secSeedKey } from './plan.js';
 import { ISLAND_H } from './roadkit.js';
-import { CHARGE, chargeOf, steleOf } from './charge.js';
+import { CHARGE, chargeOf, linksBucht, steleOf } from './charge.js';
 import { buildChargeRig } from './chargerig.js';
 import { SCHRANKE, schrankeOf, buildSchranke } from './schranke.js';
 import { camerasOf } from './blitzer.js';
@@ -95,7 +95,8 @@ export function townPlan(K, sec, budget = Infinity) {
     // Kabel bringt der Ort mit (Towns.lay, chargerig.js), auf der Ortsdurchfahrt steht die Popcorn-Maschine auf der Säule
     // und vor dem Park die Stele (der Plan hält ihr Platz und Sichtlinie frei); die Bildschirme der Säulen zeigen den
     // Preis der Säule des Orts (map/ladepreis.js, derselbe, den der Ladestopp dort bucht)
-    ...(charge ? { charge: { u: charge.u, kind: CHARGE.kindStart, stop: !charge.start, stele: steleOf(sec), price: ladePreis({ post: sec.place }) } } : {}),
+    // (im Linksverkehr parkt der Wagen in der Nachbarbucht: charge.js linksBucht)
+    ...(charge ? { charge: { u: charge.u, kind: charge.links ? CHARGE.kindStartLinks : CHARGE.kindStart, stop: !charge.start, stele: steleOf(sec), price: ladePreis({ post: sec.place }) } } : {}),
     // der Blitzer des Orts (blitzer.js) und die Tafel einer Säule hinter dem Brunnen (die stellt der Schilderplan): ihr
     // Platz im Streifen bleibt frei
     ...(poles.length ? { poles } : {}),
@@ -104,12 +105,24 @@ export function townPlan(K, sec, budget = Infinity) {
 }
 
 /**
+ * Stecker und Kabel der Heldensäule (chargerig.js, group) an ihre Säule im Ort: charge = plan.charge ({ u, x, kind }),
+ * ground: Hof des Parks. Im Linksverkehr (kind CHARGE.kindStartLinks) hängen sie an der Seite der Nachbarbucht, in der
+ * der Wagen dort lädt (charge.js linksBucht): an der Säule gespiegelt (im Rahmen der Säule zeigt −x zur Heldenbucht).
+ */
+export function rigAnSaeule(group, charge, ground) {
+  group.position.set(charge.x - CHARGE.post[1], ground, -(charge.u - CHARGE.post[0]));
+  group.rotation.y = -Math.PI / 2;
+  group.scale.x = charge.kind === CHARGE.kindStartLinks ? -1 : 1;
+  return group;
+}
+
+/**
  * Plan des Ladeparks eines Abschnitts 'park' (kit/layout.js planPark): derselbe für denselben Park, benannt wie seine
  * Schilder, der Ladepark mit der Mitte bei PARK.u (dort hält der Wagen neben der freien Heldenbucht, PARK.halt), auf
  * den Bildschirmen seiner Säulen sein Preis (map/ladepreis.js).
  */
 export function parkPlan(K, sec) {
-  return K.planPark({ title: PARKS[sec.park].name, len: sec.s1 - sec.s0, u: PARK.u, kind: CHARGE.kindStart, price: ladePreis({ park: sec.park }) });
+  return K.planPark({ title: PARKS[sec.park].name, len: sec.s1 - sec.s0, u: PARK.u, kind: linksBucht(sec) ? CHARGE.kindStartLinks : CHARGE.kindStart, price: ladePreis({ park: sec.park }) });
 }
 
 /**
@@ -268,10 +281,9 @@ export class Towns {
     it.group = group;
     // an jeder Ladesäule (Startort, Orte auf dem Weg, Ladeparks): Stecker und Kabel an der Heldensäule (die Startszene
     // zieht sie aus dem Wagen, der Ladestopp steckt sie hinein und wieder zurück)
-    if (plan.charge?.kind === CHARGE.kindStart) {
+    if (plan.charge?.kind === CHARGE.kindStart || plan.charge?.kind === CHARGE.kindStartLinks) {
       it.charge = buildChargeRig();
-      it.charge.group.position.set(plan.charge.x - CHARGE.post[1], this.kit.info(plan.charge.kind).ground, -(plan.charge.u - CHARGE.post[0]));
-      it.charge.group.rotation.y = -Math.PI / 2;
+      rigAnSaeule(it.charge.group, plan.charge, this.kit.info(plan.charge.kind).ground);
       group.add(it.charge.group);
     }
     // die Bezahlschranke hinter der Ortstafel (schranke.js): offen, bis das Spiel sie schließt (gate)

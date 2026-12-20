@@ -255,6 +255,42 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
       }
     }
     ok(n > 10000 && !falsch.size, `Durchsagen mit Zielen der Karte: ${[...falsch].slice(0, 4).join(' · ')}`);
+    // eine Durchsage, die einen Ort als Gebot ins Spiel bringt („Da kann noch jemand Siegen bieten“), kommt nie, während
+    // genau dieser Ort das Navi-Ziel ist: Ihre Stichworte gelten dann nicht (Code-Audit 11 R53-T1, 20.12.2026: „Bis
+    // Siegen ist es noch weit. Da kann noch jemand Siegen bieten.“ mit Siegen im Navi, Simulator Keim 9 ab Amsterdam)
+    const { INSIDER_ORTE } = await import('../src/data.js');
+    // (… und ebenso nie, solange auf diesen Ort in diesem Stream niemand mehr bieten kann: Er ist der Startort oder
+    // schon erreicht, navi.js candidates. Code-Audit 11 R54-Z1, 20.12.2026: ab Siegen gestartet „Bis Erlangen ist es
+    // noch weit. Da kann noch jemand Siegen bieten.“, Simulator Keim 5. Gegenprobe: mit einem anderen Ziel, Startort
+    // und Besuch gilt die Durchsage.)
+    const bieten = ALL.filter((d) => /\S (zu )?biet/.test(d.text.replace(/\{\w+\}/g, '')));
+    const zielVon = (q) => ({ name: q.name, goal: goalName(q), place: places.indexOf(q), special: INSIDER_ORTE[q.name]?.special });
+    const alleZiele = places.map(zielVon);
+    const anderer = places.find((q) => q.name === 'Erlangen');
+    let geprueft = 0;
+    for (const d of bieten) {
+      for (const p of places.filter((q) => new RegExp(`\\b${q.name} (zu )?biet`).test(d.text))) {
+        const pi = places.indexOf(p);
+        const gilt = (target, home, been) => {
+          const sg = { navi: { target, targets: alleZiele, been: new Set(been), driveSecs: () => 700, clockSecs: () => 900 }, world: { trip: () => ({ home }) }, auction: { phase: 'offen' } };
+          return (d.when ? d.when.split(' ') : []).every((k) => {
+            try {
+              return FACTS[k](sg);
+            } catch {
+              return true;
+            }
+          });
+        };
+        const text = (ziel) => `„${fillTemplate(d.text, { ...D.vars(), ziel })}“`;
+        const weg = places.indexOf(anderer);
+        geprueft++;
+        ok(gilt(zielVon(anderer), weg, [weg]), `Gegenprobe: ${text(anderer.name)} gilt nicht, obwohl ${p.name} zu haben ist`);
+        ok(!gilt(zielVon(p), weg, [weg]), `Durchsage bietet das Ziel, das schon im Navi steht (${p.name}): ${text(p.name)}`);
+        ok(!gilt(zielVon(anderer), pi, [weg]), `Durchsage bietet den Startort (${p.name}): ${text(anderer.name)}`);
+        ok(!gilt(zielVon(anderer), weg, [weg, pi]), `Durchsage bietet einen schon erreichten Ort (${p.name}): ${text(anderer.name)}`);
+      }
+    }
+    ok(geprueft >= 1, `Durchsagen, die einen Ort als Gebot nennen: nur ${geprueft} geprüft`);
     g.navi.target = { name: 'Dreieich', goal: 'Bärenbrunnen, Dreieich' };
   }
   // im Stream (20 Minuten, Simulator): öfter als vorher (29 je 20 min), im Schnitt alle 25 bis 45 s beim Fahren, nie

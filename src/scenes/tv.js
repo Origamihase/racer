@@ -1,7 +1,7 @@
 // BrunnenTV am Navi-Ziel: Einstellungen, Megafon, Album-Standbild – aus main.js gelöst. Was die Folge vom Spiel
 // braucht, holt sie über den Szenen-Kontext m (scenes/context.js).
 import * as THREE from 'three';
-import { TV, ONE_SIDED, FINALE_PLAN, dollyFor, megaphoneAt, schnittFolgen, shotAt, shotPose, lookAt as tvLookAt, tvShots, tvPlan, windowAt } from '../world/xxl/brunnentv.js';
+import { TV, ONE_SIDED, FINALE_PLAN, brunnenSeite, dollyFor, megaphoneAt, schnittFolgen, shotAt, shotPose, lookAt as tvLookAt, tvShots, tvPlan, windowAt } from '../world/xxl/brunnentv.js';
 import { goalKind } from '../world/kit/layout.js';
 import { places } from '../map/graph.js';
 import { buildHandMegaphone } from '../models/megaphone.js';
@@ -27,9 +27,10 @@ const FINALE_CAMS = [...new Set(ERZAEHLUNG.map((s) => s.cam))];
 // nicht (brunnentv.js): Tasten, Tipps aufs Bild und Gamepad-Knöpfe ändern an ihr nichts, sie endet bei TV.end, und der
 // Spieler fährt los, wo er steht (Fenster zu, Megafon zurück).
 // tv: game.tv, f: Mitte des Brunnens im Rahmen des Wagens, shots: die drei Kameras, prop: das Megafon in der Hand,
-// inside: Kamera im Cockpit, from / fromLook: Kamera beim Halt
+// inside: Kamera im Cockpit, from / fromLook: Kamera beim Halt, seite: durch welches Fenster (1 Fahrer, −1 Beifahrer:
+// der Brunnen liegt auf dessen Seite, im Linksverkehr – brunnenSeite)
 export const tvRun = {
-  on: false, tv: null, plan: null, f: new THREE.Vector3(), shots: null, prop: null, inside: false,
+  on: false, tv: null, plan: null, f: new THREE.Vector3(), shots: null, prop: null, inside: false, seite: 1,
   from: new THREE.Vector3(), fromLook: new THREE.Vector3(), pose: { pos: [0, 0, 0], look: [0, 0, 0] },
 };
 export const tvM = new THREE.Matrix4();
@@ -71,7 +72,8 @@ export function tvBegin(e) {
   if (fin) r.plan = { ...FINALE_PLAN };
   // (Laternen und Pfosten der Zierden: Der Schwenk fährt an ihnen vorbei, nicht hinter ihnen her)
   const posts = fi && fi.pass ? zierPlan(fi.pass) : null;
-  r.shots = tvShots({ x: r.f.x, z: r.f.z }, q.r, fi && fi.r > 0 ? { r: fi.r, h: fi.h, oneSided, posts } : { oneSided, posts }, r.plan, fin ? FINALE_CAMS : []);
+  r.seite = brunnenSeite(r.f.x, m.tesla.root.scale.x);
+  r.shots = tvShots({ x: r.f.x, z: r.f.z }, q.r, fi && fi.r > 0 ? { r: fi.r, h: fi.h, oneSided, posts, seite: r.seite } : { oneSided, posts, seite: r.seite }, r.plan, fin ? FINALE_CAMS : []);
   Object.assign(r, { on: true, tv: e, inside: m.view === 'cockpit', picDone: false, isl: q.r, fi });
   r.from.copy(m.camera.position);
   m.camera.getWorldDirection(r.fromLook).multiplyScalar(20).add(m.camera.position);
@@ -81,8 +83,15 @@ export function tvBegin(e) {
     // die Figur der Facecam hält ihr eigenes (gerades) Megafon: Beide zeigen dasselbe
     m.facecam.adam.holdMegaphone(buildHandMegaphone({ curved: false }));
   }
-  // Mini Adam schaut zum Brunnen (Körperkoordinaten: +x zum Fenster, +z nach vorn)
-  m.adamDo((a) => a.lookAt([-r.f.x, 0.85, -r.f.z], TV.look.off[0]));
+  // Auf welcher Seite des Wagens liegt der Brunnen? Der Wagen hat sein Fahrerfenster links (−x), im Linksverkehr ist er
+  // zurückgespiegelt (main.js setSpiegel, scale.x = −1) und sein Fahrerfenster liegt in der Simulation rechts – der
+  // Brunnen auf der Insel links steht dann auf der Seite des Beifahrers. Dann geht dessen Fenster herunter, und Mini
+  // Adam ruft mit dem Megafon dort hinaus (r.seite −1; sonst 1, das Fahrerfenster). (Der Besitzer, 20.12.2026: „Wenn der
+  // Brunnen auf der Seite des Beifahrers ist, muss das Fenster auf der Beifahrerseite runter und Mini Adam ruft mit dem
+  // Megafon aus der Beifahrerseite raus.“ – R51 F1: der Brunnenplatz bleibt, wo er ist.)
+  // Mini Adam schaut zum Brunnen (Körperkoordinaten: +x zum Fahrerfenster, +z nach vorn; im Rahmen seines Wagens)
+  const fx = r.f.x * Math.sign(m.tesla.root.scale.x);
+  m.adamDo((a) => a.lookAt([-fx, 0.85, -r.f.z], TV.look.off[0]));
   // Wo ist Walte? (memes.js folgeStart): Heute steht er halb hinter dem Brunnen (city.js group.walte)
   r.walte = (e.walte && e.town && e.town.group && e.town.group.walte) || null;
   if (r.walte) r.walte.visible = true;
@@ -127,7 +136,7 @@ export function tvHorn() {
 export function tvStop() {
   // (die Folge, ihre Kameras und die Kamera im Cockpit auch – wie nach dem Laden; der Plan bleibt: die nächste Folge
   // wählt andere Fahrten als diese, tvPlan. Audit 9, Befund ZS2, 16.12.2026)
-  Object.assign(tvRun, { on: false, tv: null, shots: null, inside: false });
+  Object.assign(tvRun, { on: false, tv: null, shots: null, inside: false, seite: 1 });
   spezialFxStop();
   bogenWeg();
   if (tvRun.walte) tvRun.walte.visible = false;
@@ -145,7 +154,7 @@ export function tvPlace(dt) {
   const t = m.game.tvVisT();
   const fc = m.game.finaleCam();
   m.updateCarMatrix();
-  m.tesla.setWindow(windowAt(t));
+  m.tesla.setWindow(windowAt(t), r.seite);
   const mk = megaphoneAt(t);
   const ck = m.view === 'cockpit';
   let fade = 0;
@@ -227,5 +236,6 @@ export function tvPlace(dt) {
     r.picDone = true;
     m.takeAlbumShot(r);
   }
-  return { inside, look: tvLookAt(t), megafon: mk };
+  // (Kopf zum offenen Fenster: zum des Beifahrers andersherum, das Megafon in der Hand zu dieser Seite)
+  return { inside, look: tvLookAt(t) * r.seite, megafon: mk, megaSeite: r.seite };
 }

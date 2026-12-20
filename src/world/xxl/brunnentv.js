@@ -147,6 +147,18 @@ export function tvPlan(n, key = '', prev = null) {
   return { a: 'profil', b: 'aufblick', c: 'gegenschwenk', d: 'gegenschwenk' };
 }
 
+/**
+ * Durch welches Fenster die Folge geht: 1 das des Fahrers, −1 das des Beifahrers. fx: Mitte des Brunnens quer im Rahmen
+ * des haltenden Wagens (Simulation, x rechts), spiegel: Maßstab x des gezeichneten Wagens (−1: im Linksverkehr
+ * zurückgespiegelt, main.js setSpiegel – sein Fahrerfenster liegt dann in der Simulation rechts). Das Fahrerfenster
+ * liegt im Rahmen des Wagenmodells links (−x). (Der Besitzer, 20.12.2026: „Wenn der Brunnen auf der Seite des
+ * Beifahrers ist, muss das Fenster auf der Beifahrerseite runter und Mini Adam ruft mit dem Megafon aus der
+ * Beifahrerseite raus.“)
+ */
+export function brunnenSeite(fx, spiegel = 1) {
+  return fx * Math.sign(spiegel || 1) > 0 ? -1 : 1;
+}
+
 // Fahrerfenster und Mund von Mini Adam im Rahmen des Wagens (x rechts, y oben, vorn −z; models/tesla.js, Adam sitzt
 // bei x −0,3 und dreht den Kopf zum Fenster)
 const WINDOW = [-0.86, 1.12, 0.05];
@@ -215,7 +227,8 @@ function besideCar(pos) {
 
 /**
  * Die Kameras der Folge im Rahmen des haltenden Wagens: f = Mitte des Brunnens am Boden ({x, z}, links vor dem Wagen),
- * r = Radius seiner Insel, fi = Maße des Brunnens ({ r, h } seines Bausteins; ohne sie aus der Insel geschätzt), plan =
+ * r = Radius seiner Insel, fi = Maße des Brunnens ({ r, h } seines Bausteins; ohne sie aus der Insel geschätzt; seite:
+ * durch welches Fenster, brunnenSeite – −1: Mini Adam ruft quer über den Beifahrersitz hinaus), plan =
  * welche Einstellung in welchem Abschnitt läuft (tvPlan; ohne ihn die klassische Folge). Jede Kamera fährt in ihrer Zeit
  * langsam von a nach b (oder auf einem Bogen um den Brunnen, orbit) und schaut dabei auf look:
  * „Totale“ schräg von hinten links über die Flanke mit dem Fenster zum Brunnen, „Fenster“ von der Brunnenseite nah
@@ -242,6 +255,10 @@ export function tvShots(f, r, fi = null, plan = CLASSIC, extra = []) {
   // darunter läuft sie aus keiner Kamerahöhe: Sie liegt nur gut 10 cm vor dem Trichter, dessen Rand unter ihre Höhe
   // reicht; frei wäre er erst bei knapp 2 m, und schon ab 1,4 m schiebt sich die A-Säule vor Mini Adams Auge.
   const fenster = [MOUTH[0] - 1.3, MOUTH[1] + 0.3, MOUTH[2] - 1.0];
+  // Mini Adams Mund: geht die Folge durchs Fenster des Beifahrers (fi.seite −1, brunnenSeite), sitzt er auf der anderen
+  // Seite des Wagens und ruft quer über den Beifahrersitz hinaus – Fenster und Profil stehen weiter vor dem offenen
+  // Fenster zum Brunnen, schauen aber hinein auf ihn und das Megafon
+  const mund = fi && fi.seite < 0 ? [-MOUTH[0], MOUTH[1], MOUTH[2]] : MOUTH;
   const dreiv = [f.x * 0.4 - 0.6, 3.6 + 0.25 * r, f.z - 7.5 - 0.6 * r];
   // Maße des Brunnens und sein eigener Rahmen (+z: seine Vorderseite, zum Wagen) wie beim Standbild (stillShot)
   const fr = fi && fi.r > 0 ? fi.r : Math.max(1.5, r - 0.8);
@@ -255,7 +272,7 @@ export function tvShots(f, r, fi = null, plan = CLASSIC, extra = []) {
   // (Heran, Gegenkreis und Aufblick bauen auf Brunnen, Kreis und Nah auf)
   for (const [x, y] of [['heran', 'brunnen'], ['gegenkreis', 'kreis'], ['aufblick', 'nah']]) if (need.has(x)) need.add(y);
   const all = {
-    fenster: { a: fenster, b: [fenster[0] + 0.22, fenster[1] + 0.02, fenster[2] + 0.18], look: [MOUTH[0] - 0.28, MOUTH[1] + 0.02, MOUTH[2] - 0.08], fov: 44, dolly: 1, sees: 'fenster' },
+    fenster: { a: fenster, b: [fenster[0] + 0.22, fenster[1] + 0.02, fenster[2] + 0.18], look: [mund[0] - 0.28, mund[1] + 0.02, mund[2] - 0.08], fov: 44, dolly: 1, sees: 'fenster' },
     dreiviertel: { a: dreiv, b: [dreiv[0] - 0.9, dreiv[1] + 0.3, dreiv[2] + 0.4], look: [f.x * 0.55 + 0.1, 1.0 + 0.06 * r, f.z * 0.5 + 0.3], fov: 46, dolly: 1.8, sees: 'beide' },
   };
   // --- nur der Brunnen, auf Augenhöhe (NUR_BRUNNEN): Winkel th um ihn (0: zum Wagen, +: auf der Straße voraus), so
@@ -439,7 +456,7 @@ export function tvShots(f, r, fi = null, plan = CLASSIC, extra = []) {
     // quer vor dem offenen Fenster auf Augenhöhe: Mini Adam dreht sich mit dem Megafon zum Brunnen und damit fast zur
     // Kamera; sie gleitet langsam etwas nach vorn, der Blick bleibt auf seinem Mund
     const a = [-2.45, 1.4, 0.55];
-    all.profil = { a, b: [a[0] + 0.25, a[1] + 0.02, a[2] - 0.45], look: [MOUTH[0] - 0.12, MOUTH[1] + 0.03, MOUTH[2] - 0.02], fov: 40, dolly: 1, sees: 'fenster' };
+    all.profil = { a, b: [a[0] + 0.25, a[1] + 0.02, a[2] - 0.45], look: [mund[0] - 0.12, mund[1] + 0.03, mund[2] - 0.02], fov: 40, dolly: 1, sees: 'fenster' };
   }
   // die Abschnitte: gleiche Einstellung in c und d wird eine lange Fahrt
   const seq = [];

@@ -645,6 +645,30 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
     }
     ok(nachbar([], -1, 1) === undefined && nachbar([], 0, -1) === undefined, 'nachbar ohne Knöpfe');
   }
+  // Ein ausgeblendeter Knopf (kein Layout-Kasten; er nimmt wie im Browser keinen Fokus) steht nicht in der Reihe: Pfeile
+  // und Gamepad gehen über ihn hinweg (Code-Audit 11 R49-D1, 20.12.2026: In der großen Karte bis 600 px Breite sind die
+  // Zoomknöpfe aus, solange eine Ortskarte offen ist – R48-T2 –, und das Gamepad blieb vor ihnen stehen: ↓ auf
+  // „← Zurück“, ↑ auf „📍 Nächsten Stream hier starten“). Die Karte am Gamepad, die Tasten in einem Menü ohne Karte.
+  {
+    const zu = (name) => ({ tagName: 'BUTTON', name, getClientRects: () => [], focus() {}, click() {} });
+    const da = (name) => ({ ...btn(name), getClientRects: () => [{}] });
+    const reihe = [da('Zurück'), zu('+'), zu('−'), zu('⌖'), da('Startort')];
+    const sc = { querySelectorAll: () => reihe, querySelector: () => reihe[0] };
+    const alt = { ...m.screens };
+    Object.assign(m.screens, { karte: sc, settings: sc });
+    for (const [von, d, soll] of [[0, 1, 'Startort'], [4, -1, 'Zurück'], [4, 1, 'Zurück'], [0, -1, 'Startort']]) {
+      log.length = 0;
+      m.current = 'karte';
+      globalThis.document.activeElement = reihe[von];
+      m.pad(d, false, false);
+      const ist = log.find((x) => x.startsWith('Fokus')) || 'nichts';
+      ok(ist === 'Fokus ' + soll, `Karte mit ausgeblendeten Zoomknöpfen, gewählt ${reihe[von].name}: Gamepad ${d > 0 ? '↓' : '↑'} ergibt ${ist}, erwartet Fokus ${soll}`);
+      m.gedrueckt.clear();
+      const k = press('settings', key(d > 0 ? 'ArrowDown' : 'ArrowUp'), { focus: reihe[von] }).find((x) => x.startsWith('Fokus')) || 'nichts';
+      ok(k === 'Fokus ' + soll, `Menü mit ausgeblendeten Knöpfen, gewählt ${reihe[von].name}: ${d > 0 ? '↓' : '↑'} ergibt ${k}, erwartet Fokus ${soll}`);
+    }
+    Object.assign(m.screens, alt);
+  }
   press('karte', key('Equal'));
   press('karte', key('ArrowLeft'));
   ok(press('karte', key('Equal', { repeat: true })).some((x) => x.startsWith('Zoom')) && (press('karte', key('ArrowLeft', { repeat: true })), map.keys.has('ArrowLeft')), 'Karte: gehaltenes + oder ← wirkt nicht weiter');

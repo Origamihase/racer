@@ -575,12 +575,16 @@ export class Memes {
       if (r.k >= r.steps || !open) {
         this.rad = null;
         if (open) this.radWin(r);
-        else g.ui.dropKey('auktion');
+        // (nur der eigene Hinweis des Rads geht: Hat der Zuschlag ihn unter demselben Schlüssel durch „🔨 Zuschlag: …“
+        // ersetzt, bleibt der stehen. Code-Audit 11 R51-D1, 20.12.2026: Fiel der Zuschlag, während das Rad drehte – die
+        // Ausfahrt zum Ziel genommen, das Ende der Runde nah –, nahm der nächste Schritt des Rads alles mit dem Schlüssel
+        // 'auktion' weg, und der Zuschlag stand zwei Bilder)
+        else if (r.n && typeof r.n === 'object') r.n.drop();
         return;
       }
       r.k++;
       const name = r.k >= r.steps ? r.win.name : r.list[(r.start + r.k) % r.list.length].name;
-      g.ui.toast(`🎡 Glücksrad: ${name}`, 'info', 'auktion', [['🎡', r.k >= r.steps ? 'rad' : 'rad rad-spin'], [' Glücksrad: '], [name, 'rad-name']]);
+      r.n = g.ui.toast(`🎡 Glücksrad: ${name}`, 'info', 'auktion', [['🎡', r.k >= r.steps ? 'rad' : 'rad rad-spin'], [' Glücksrad: '], [name, 'rad-name']]);
       g.audio.tick?.(r.k >= r.steps ? 1400 : 900, 0.04);
       const q = r.k / r.steps;
       r.at = g.t + RAD.step0 + (RAD.step1 - RAD.step0) * q * q;
@@ -629,7 +633,7 @@ export class Memes {
     }
     // bis das Rad steht, wartet das nächste Gebot
     g.T.bid = Math.max(g.T.bid, 8);
-    this.rad = { list, start: Math.floor(this.rnd() * list.length), k: 0, steps: RAD.steps, at: g.t + 1, win: this.pick(list), name };
+    this.rad = { list, start: Math.floor(this.rnd() * list.length), k: 0, steps: RAD.steps, at: g.t + 1, win: this.pick(list), name, n: null };
   }
 
   /** Das Rad steht: Sein Ort ist das neue Ziel – mit der Navi-Durchsage wie bei jedem Gebot (ziel.js wheelTarget). */
