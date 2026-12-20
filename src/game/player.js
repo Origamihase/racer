@@ -326,7 +326,7 @@ export class Player {
     const brakeT = PEDAL.brakeT * (1 - PEDAL.brakePer * this.brakeLevel);
     const gas = gasKey ? gasIn * pedalRamp(this.gasHold - dt / 2, PEDAL.gas0, PEDAL.gasT) : gasIn;
     const brake = brakeKey ? brakeIn * pedalRamp(this.brakeHold - dt / 2, PEDAL.brake0, brakeT) : brakeIn;
-    this.pedalGas = this.empty ? 0 : Math.max(ctl.gasTrigger || 0, gas);
+    const strom = Math.max(ctl.gasTrigger || 0, gas);
     this.pedalBrake = Math.max(ctl.brakeTrigger || 0, brake);
     // Auch ein Tipp mit zwei gleichen Zeitstempeln schaltet den Tempomaten aus (COMMON.md §10).
     if (this.pedalBrake > 0.02) this.cruiseSet = null;
@@ -335,6 +335,10 @@ export class Player {
       this.revHold = hold ? this.revHold + dt : 0;
       if (this.revHold >= REVERSE.hold) this.shift('R');
     } else if (this.speed < REVERSE.still && (gasIn > 0.02 || ctl.gasTrigger > 0.02 || !this.mayR)) this.shift('D');
+    // Leer zieht das Strompedal nicht mehr – im Rückwärtsgang bremst es aber weiter, wie jede Bremse ohne Akku.
+    // (Code-Audit 11 R57-F1: Mit leerem Akku rollte der Wagen in R trotz vollem Strom 3,5 s statt 0,7 s aus, ohne
+    // Bremslicht.)
+    this.pedalGas = this.empty && this.gear !== 'R' ? 0 : strom;
     // Im Rückwärtsgang bremst das Strompedal.
     this.braking = this.gear === 'R' ? (this.mayR ? this.pedalGas : 1) : this.pedalBrake;
   }

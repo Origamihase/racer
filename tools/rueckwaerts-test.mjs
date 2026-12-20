@@ -137,6 +137,27 @@ const gears = (r) => r.ev.filter((e) => e.type === 'gear').map((e) => e.gear);
   const ra = drive(a, 3, { brake: 0.5 }, {});
   ok(a.gear === 'D' && ra.trace.every((q) => q.v <= 1e-9 || q.gear === 'D') && a.s <= sA, 'Ohne Erlaubnis fährt R weiter oder springt vorwärts');
   ok(ra.trace.findIndex((q) => q.gear === 'D') <= Math.ceil(1 / DT), 'Ohne Erlaubnis steht R nicht binnen einer Sekunde');
+  // Strom bremst in R auch mit leerem Akku – wie die Bremse vorwärts, über Trigger und Taste, mit Bremslicht
+  // (Code-Audit 11 R57-F1, 20.12.2026: leer zog das Strompedal gar nichts mehr, der Wagen rollte in R 3,5 s statt 0,7 s
+  // aus, ohne Bremslicht)
+  for (const gasKey of [false, true]) {
+    const zeiten = [];
+    for (const leer of [false, true]) {
+      const q = car();
+      drive(q, 4, { brake: 1 });
+      if (leer) q.battery = 0;
+      let licht = true;
+      let t = 0;
+      while (q.gear === 'R' && q.speed > 0.05 && t < 10) {
+        q.update(DT, { steer: 0, throttle: 1, brake: 0, gasKey }, { reverse: true });
+        if (q.gear === 'R' && q.speed > 0.05 && q.braking < 0.3) licht = false;
+        t += DT;
+      }
+      zeiten.push(t);
+      ok(licht, `Strom in R ${leer ? 'mit leerem Akku' : ''} (${gasKey ? 'Taste' : 'Trigger'}): kein Bremslicht`);
+    }
+    ok(zeiten[1] <= zeiten[0] + 1e-9, `Strom in R mit leerem Akku (${gasKey ? 'Taste' : 'Trigger'}): steht nach ${zeiten[1].toFixed(2)} s statt nach ${zeiten[0].toFixed(2)} s`);
+  }
 }
 
 {
