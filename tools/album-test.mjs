@@ -343,6 +343,24 @@ const pic = (n, len) => 'data:image/webp;base64,' + String(n % 10).repeat(len - 
   resetSave();
   ok(!box.has(PIC_KEY) && loadPictures().size === 0, 'Zurücksetzen lässt Bilder übrig');
 }
+// Das Kodieren und das Warten auf freie Zeit überdauern ein Zurücksetzen (auch in einem anderen Tab).
+// Bis das Bild ankommt, kann sogar schon wieder eine andere Folge dieselbe Nummer tragen.
+{
+  box.clear();
+  const alt = structuredClone(DEFAULT_SAVE);
+  const folge = (s, t) => addEpisode(s, { place: idx('Hanau'), t, clock: 60, roll: 1 });
+  const a = folge(alt, 1000);
+  const spaet = () => storePicture(a.n, pic(1, 500), a);
+  storeSave(alt);
+  ok(spaet() && loadPictures().has(a.n), 'Das Bild der aktuellen Folge fehlt');
+  const neu = resetSave(alt);
+  storeSave(neu);
+  ok(!spaet() && !box.has(PIC_KEY), 'Ein nach dem Zurücksetzen fertiges Bild ist wieder im Speicher');
+  const b = folge(neu, 2000);
+  storeSave(neu);
+  ok(a.n === b.n && storePicture(b.n, pic(2, 500), b), 'Eine neue Folge mit derselben Nummer bekommt kein Bild');
+  ok(!spaet() && loadPictures().get(b.n) === pic(2, 500), 'Das alte Bild überschreibt die neue Folge derselben Nummer');
+}
 
 // --- Route --------------------------------------------------------------------------------------------------------------------
 {

@@ -401,6 +401,8 @@ export function takeAlbumShot(r, { sofort = false } = {}) {
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(renderer.domElement, 0, 0, renderer.domElement.width, renderer.domElement.height, 0, 0, P.w, P.h);
   const shot = { n: r.tv.n, pose: pose.kind, chars: 0, type: null, stored: null, ms: Math.round(performance.now() - t0) };
+  // r.tv gehört beim Schreiben womöglich schon zur nächsten Folge. Den Eintrag dieser Aufnahme festhalten.
+  const entry = r.tv.entry;
   albumLast = shot;
   // sofort: Die Seite endet jetzt (main.js leaveShot) – nichts Späteres läuft mehr, also gleich kodiert und gespeichert
   if (sofort) {
@@ -412,7 +414,7 @@ export function takeAlbumShot(r, { sofort = false } = {}) {
     if (url && url.length > PIC_MAX) url = null;
     shot.chars = url ? url.length : 0;
     shot.type = url ? url.slice(5, url.indexOf(';')) : null;
-    shot.stored = !!url && storePicture(shot.n, url);
+    shot.stored = !!url && storePicture(shot.n, url, entry);
     return;
   }
   // kodiert wird abseits des Bildes (Audit 3, Befund 13), gespeichert, sobald der Browser Luft hat (alle Bilder lesen
@@ -427,7 +429,7 @@ export function takeAlbumShot(r, { sofort = false } = {}) {
     shot.chars = url ? url.length : 0;
     shot.type = url ? url.slice(5, url.indexOf(';')) : null;
     if (!url) return void (shot.stored = false);
-    const keep = () => (shot.stored = storePicture(shot.n, url));
+    const keep = () => (shot.stored = storePicture(shot.n, url, entry));
     if (window.requestIdleCallback) requestIdleCallback(keep, { timeout: 1500 });
     else setTimeout(keep, 0);
   })();
