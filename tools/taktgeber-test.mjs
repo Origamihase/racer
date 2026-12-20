@@ -15,8 +15,9 @@
 //    Trolle schreiben eine ähnliche oder andere Zahl, nie den Code.
 // 5. Genug Material (der Eigentümer: „Wenn es so viele Wiederholungen gibt, brauchen wir mehr Material aus dem
 //    Wissensarchiv.“): Das Sprachstudio schweigt höchstens einmal je Stunde, weil jeder Satz eines Topfs eben erst dran
-//    war; die Töpfe, die am häufigsten gebraucht werden, haben ihre Mindestgröße, und jede ihrer neuen Zeilen trägt im
-//    Quelltext ihren Beleg (Video-Kennung); denselben Anlass nennt es höchstens alle ANSAGE.grund Sekunden.
+//    war; die Töpfe, die am häufigsten gebraucht werden, haben ihre Mindestgröße (auch der Umschwung, STUDIO.turn), und
+//    jede ihrer neuen Zeilen trägt im Quelltext ihren Beleg (Video-Kennung, je Zeile eine Fundstelle); denselben Anlass
+//    nennt es höchstens alle ANSAGE.grund Sekunden.
 // 6. Der Sync-Code nach einem Funkloch kommt nie in eine Szene und nicht, während der Wagen am Brunnen zum Halt bremst
 //    (Code-Audit 11 R21-D1): Dort wartet Mini Adam, beginnt die Folge, entfällt er.
 import { readFileSync } from 'node:fs';
@@ -139,6 +140,8 @@ console.log('5. Töpfe des Sprachstudios:');
 {
   const groesse = [
     ['short (je Stufe außer der Mitte)', Math.min(...[0, 1, 3, 4].map((i) => STUDIO.short[i].length)), 6],
+    // (die Stimmung kippt zur Mitte: bis zu neunmal je Stunde, der Eigentümer 20.12.2026 – mehr Sätze statt Schweigen)
+    ['Umschwung (turn je Richtung)', Math.min(STUDIO.turn.up.length, STUDIO.turn.down.length), 8],
     ['Anlass Tempo', STUDIO.why.up.tempo.length, 8],
     ['Anlass langsam', STUDIO.why.down.langsam.length, 8],
     ['Gruß', STUDIO.greet.length, 8],
@@ -151,7 +154,18 @@ console.log('5. Töpfe des Sprachstudios:');
   const belege = [...block.matchAll(/\/\/ belegt(?=[: ])[^\n]*(?:\n\s*\/\/[^\n]*)*/g)].map((m) => m[0]);
   ok(belege.length >= 6, `nur ${belege.length} Beleg-Kommentare im Sprachstudio`);
   for (const b of belege) ok(/[\w-]{11} \(/.test(b), `Beleg ohne Video-Kennung: ${b.slice(0, 80)}`);
-  console.log(`  ${groesse.map(([w, n]) => `${w} ${n}`).join(', ')}; ${belege.length} Beleg-Kommentare`);
+  // … und jede belegte Zeile hat ihren eigenen Beleg: Hinter dem Kommentar stehen höchstens so viele Sätze, wie er
+  // Fundstellen (Minute im Video) nennt – eine Zeile ohne Fundstelle ist eine erfundene (Code-Audit 11 R33-Antwort-a)
+  let belegt = 0;
+  for (const m of block.matchAll(/\/\/ belegt(?=[: ])[^\n]*(?:\n\s*\/\/[^\n]*)*/g)) {
+    const stellen = (m[0].match(/\b\d{1,2}(?::\d{2}){1,2}\b/g) || []).length;
+    let rest = block.slice(m.index + m[0].length);
+    let saetze = 0;
+    for (let z; (z = rest.match(/^\s*'(?:[^'\\]|\\.)*',?/)); rest = rest.slice(z[0].length)) saetze++;
+    belegt += saetze;
+    ok(saetze >= 1 && saetze <= stellen, `${saetze} Sätze hinter einem Beleg mit ${stellen} Fundstellen: ${m[0].slice(0, 80)}`);
+  }
+  console.log(`  ${groesse.map(([w, n]) => `${w} ${n}`).join(', ')}; ${belege.length} Beleg-Kommentare für ${belegt} Sätze`);
 }
 
 // --- 3. Im Spiel: der Code mit dem Gruß --------------------------------------------------------------------------------

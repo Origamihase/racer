@@ -1207,10 +1207,32 @@ export const STUDIO = {
       'Volle Eskalation heute im Chat.', 'Der ganze Chat geht ab.', 'Wie immer: Der Chat ist begeistert.'],
   ],
   // die Stimmung ist gerade in die Mitte zurückgekommen: von unten (up) oder von oben (down)
+  // (wie short: Ein Anlass kann folgen, also passt jeder Satz vor jeden Grund seiner Richtung. Der Eigentümer,
+  // 20.12.2026: mehr Sätze aus dem Wissensarchiv, „passend zur Situation“ – mit drei Sätzen schwieg das Studio hier bis
+  // zu zweimal je Stunde, taktgeber-test Punkt 5)
   turn: {
-    up: ['Der Chat fängt sich wieder.', 'Im Chat hellt es sich auf.', 'Die Stimmung im Chat erholt sich.'],
+    up: ['Der Chat fängt sich wieder.', 'Im Chat hellt es sich auf.', 'Die Stimmung im Chat erholt sich.',
+      // belegt: N8Bt2GhCdHg (Kieler Woche 2025) 40:37 „Chat, ihr müsst auch schreiben, dass ihr gegruselt seid, ihr
+      // müsst mitmachen, das ist alles eine Stimmungssache“ · JntdW7LG-h4 (Köln 09.11.2017) 1:29:57: Jemand schickt ein
+      // schwarzes Herz, Adam: „Ich nehme nur rote an eigentlich.“ · uhSYD9Nwb7w (Saarbrücken 04.01.2018) 0:41:38: Der
+      // Chat droht mit „Daumen nach unten“, wenn es keinen Brunnen und keine Eskalation gibt, Adam: „Ja, wartet ab.“ ·
+      // raFqj8-ygZ0 (Dresden 13.04.2017) 3:08:17: Ein Zuschauer schreibt „Hallo Adam, ich bin wieder da.“ ·
+      // ms02yf1GnKk (Flughafen Weeze 2023) 11:18 „Der ganze Chat ist sehr zufrieden mit dir“
+      'Die Stimmung kommt zurück. Ist ja alles eine Stimmungssache.', 'Im Chat tauchen wieder Herzen auf. Angenommen werden nur rote.',
+      'Eben drohten sie noch mit Daumen runter. Jetzt warten sie doch lieber ab.',
+      'Einer schreibt: Hallo, ich bin wieder da. Die gute Laune offenbar auch.', 'Der ganze Chat ist wieder zufrieden mit dir.'],
     down: ['Die Stimmung im Chat hat einen kleinen Dämpfer bekommen.', 'Im Chat ist es etwas ruhiger geworden.',
-      'Der Chat war eben noch besser gelaunt.'],
+      'Der Chat war eben noch besser gelaunt.',
+      // belegt: wJGwctgE_lU (Social Eating 2017) 2:37:19 „Chat ist ein bisschen ruhig, das ist vollkommen okay“ ·
+      // uhSYD9Nwb7w (Saarbrücken 04.01.2018) 0:41:48 „das Konzept ist ja gar nicht, dass in jeder Folge eskaliert wird“ ·
+      // AFPJAWJTuzs (Jadebusen 07.09.2017) 4:32:44: Erst will der Chat den Käse aufs Steak, dann nicht mehr – „sag mal,
+      // könnt ihr euch mal entscheiden“ · QtIUi7hYbXo (TwitchCon Rotterdam 2024) 12:40 „Chat, kommen bestimmt auch
+      // wieder bessere Streams“ · 8L9Rw61VUUk (Graz 14.09.2017) 3:38:44 „Der Herz-Counter rastet aus.“
+      'Der Chat ist ein bisschen ruhiger geworden. Das ist vollkommen okay.',
+      'Die Eskalation macht Pause. Das Konzept ist ja nicht, dass dauernd eskaliert wird.',
+      'Eben waren sie noch begeistert. Der Chat sollte sich wirklich mal entscheiden.',
+      'Etwas Ernüchterung im Chat. Es kommen bestimmt auch wieder bessere Streams.',
+      'Der Herz-Counter rastet gerade nicht mehr ganz so aus.'],
   },
   // gelungene Manöver (Game.onNearMiss, speedMark; Studio.praise): knapp ein haarscharfes Überholen, serie mehrere kurz
   // hintereinander ({n}: als Wort), tempo eine neue Höchstgeschwindigkeit ({kmh})
