@@ -768,6 +768,29 @@ console.log('10. Ladestopp in der Nachbarbucht:');
     for (let t = 0; t <= ROLL_T; t += 0.02) rad(CH.rollPose(S.c.u, t, {}, S.plan.links));
     ok(bad === 0, `${S.links ? 'Linksverkehr' : 'Rechtsverkehr'}: ${bad}-mal ein Rad auf dem Bordstein außerhalb der Einfahrt`);
   }
+  // (Code-Audit 11 R52-K2) Ausparken im Cockpit-Blick: Nach dem Schnitt ins Cockpit schaut der Kopf zum Fenster, durch
+  // das die Kamera eben hereinkam (dem des Fahrers, im Linksverkehr in der Simulation rechts), und dreht dann nach vorn
+  {
+    const K = await import('../src/main/kameras.js');
+    const { setSceneContext } = await import('../src/scenes/context.js');
+    const { SCENE } = CH;
+    globalThis.window ??= {};
+    globalThis.window.innerWidth ??= 1280;
+    globalThis.window.innerHeight ??= 720;
+    const camera = new THREE.PerspectiveCamera(58, 16 / 9, 0.25, 3200);
+    // der Kopf im Cockpit: am Fahrersitz, geradeaus (cockpit.placeCamera ohne Fahrwerk)
+    const cockpit = { placeCamera: (c, M) => c.position.set(0, 1.2, 0).applyMatrix4(M) && c.quaternion.setFromRotationMatrix(M) };
+    setSceneContext({ camera, cockpit, game: { player: { speed: 0 } } });
+    K.carMatrix.identity();
+    const dir = new THREE.Vector3();
+    for (const [links, keys] of [[false, CHARGE_KEYS], [true, ST.CHARGE_KEYS_LINKS || CHARGE_KEYS.map((k) => ({ ...k, pos: [-k.pos[0], k.pos[1], k.pos[2]], look: [-k.look[0], k.look[1], k.look[2]] }))]]) {
+      const fenster = Math.sign(keys[keys.length - 1].pos[0]);
+      const wo = K.placeScene(1 / 30, keys, SCENE.inside + 0.05, SCENE.inside, SCENE.end, links);
+      camera.getWorldDirection(dir);
+      ok(wo === 'inside' && Math.sign(dir.x) === fenster && Math.abs(dir.x) > 0.5, `${links ? 'Linksverkehr' : 'Rechtsverkehr'}: Nach dem Schnitt ins Cockpit schaut der Kopf (x ${dir.x.toFixed(2)}) nicht zum Fenster, durch das die Kamera kam (x ${fenster})`);
+    }
+  }
+  ok(/m\.placeScene\([^;]*, P\.links\)/.test(readFileSync(new URL('../src/scenes/stop.js', import.meta.url), 'utf8')), 'scenes/stop.js: Das Ausparken gibt placeScene die Nachbarbucht (P.links) nicht mit');
   // Verdrahtung: Park mit der freien Seite der Nachbarbucht, Stand und Maschine an der Säule gespiegelt, Bucht im Prüfstand
   const towns = readFileSync(new URL('../src/world/xxl/towns.js', import.meta.url), 'utf8');
   const stop = readFileSync(new URL('../src/scenes/stop.js', import.meta.url), 'utf8');

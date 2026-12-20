@@ -262,8 +262,14 @@ export function lerpKeys(t, keys) {
   return keyCam;
 }
 
-/** Kamera einer Szene: Schlüssel im Rahmen des Wagens bis inside, danach im Cockpit (Kopf dreht nach vorne bis end). */
-export function placeScene(dt, keys, t, inside, end) {
+/**
+ * Kamera einer Szene: Schlüssel im Rahmen des Wagens bis inside, danach im Cockpit (Kopf dreht vom Seitenfenster nach
+ * vorne bis end). links: Szene des Linksverkehrs (Schlüssel seitenverkehrt, scenes/stop.js STOP_KEYS_LINKS …): Der
+ * zurückgespiegelte Wagen hat sein Fahrerfenster in der Simulation rechts, dorthin schaut auch der Kopf. (Code-Audit 11
+ * R52-K2, 20.12.2026: Er drehte sich nach links, im gespiegelten Bild zum Beifahrerfenster – die Kamera kam durchs
+ * Fahrerfenster herein und schaute nach dem Schnitt quer über den Beifahrersitz hinaus.)
+ */
+export function placeScene(dt, keys, t, inside, end, links = false) {
   const camera = m.camera;
   if (t < inside) {
     const { pos, look } = lerpKeys(t, keys);
@@ -277,7 +283,7 @@ export function placeScene(dt, keys, t, inside, end) {
   // im Cockpit: Kopf dreht vom Seitenfenster nach vorne
   m.cockpit.placeCamera(camera, carMatrix, t, m.game.player.speed, 0, dt);
   const k = easeInOut(clamp((t - inside) / (end - inside), 0, 1));
-  camera.rotateOnWorldAxis(tmpV2.set(0, 1, 0), (1 - k) * 1.05);
+  camera.rotateOnWorldAxis(tmpV2.set(0, 1, 0), (links ? -1 : 1) * (1 - k) * 1.05);
   setFov(58);
   return 'inside';
 }

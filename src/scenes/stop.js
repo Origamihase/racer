@@ -281,7 +281,7 @@ export function stopPlace(dt) {
     // ausparken wie in Erlensee: im Cockpit-Blick am Ende hinein, sonst hinter den Wagen
     const ck = m.view === 'cockpit';
     const keys = P.links ? (ck ? CHARGE_KEYS_LINKS : STOP_ROLL_DRONE_LINKS) : ck ? CHARGE_KEYS : STOP_ROLL_DRONE;
-    inside = m.placeScene(dt, keys, te, ck ? SCENE.inside : Infinity, SCENE.end) === 'inside';
+    inside = m.placeScene(dt, keys, te, ck ? SCENE.inside : Infinity, SCENE.end, P.links) === 'inside';
     const sw = SCENE.inside;
     if (ck) fade = te > sw - 0.25 && te < sw ? (te - (sw - 0.25)) / 0.25 : te >= sw && te < sw + STOP_FADE ? 1 - (te - sw) / STOP_FADE : 0;
   }
