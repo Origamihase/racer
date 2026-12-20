@@ -1489,7 +1489,8 @@ function step(dt, { render = true, t } = {}) {
     popStand.tick(standCams(cockpitOn));
     // die Hügelkette am Horizont steigt und sinkt mit der Straße, wo sie im Dunst verschwindet
     skyView.hillY = clamp(curveAt(1500).y * 0.7, -90, 90);
-    cockpit.scene.environmentRotation.copy(sky.envRotation);
+    // (das Cockpit wird im Linksverkehr nicht mitgespiegelt: Sonne und Umgebungsbild, wie das Bild sie zeigt – R44-D1)
+    cockpit.scene.environmentRotation.copy(sky.bildEnvRotation);
     const L = game.left || { glow: 0 };
     road.update(s, dt, worldT, L.glow || 0, L.open && L.timer < 10 ? 1 : 0);
     curveSigns.update(course, s, xxlSignShear);
@@ -1572,7 +1573,7 @@ function step(dt, { render = true, t } = {}) {
     }
     cockpit.update({
       dt, t: worldT, steer: wheelV, latAcc: SPIEGEL.on ? -p.latAccSm : p.latAccSm, grip: state === 'drive' ? chassis.grip : 0, wiperAngles: windshield.angles, wiperFlex: windshield.flex,
-      sunDir: sky.sunDir, overcast: cloud, sun: sunHere, adam: adamOpts, gesture: tesla.adam.pose === 'drive' ? tesla.adam.gestures : null,
+      sunDir: sky.bildSonne, overcast: cloud, sun: sunHere, adam: adamOpts, gesture: tesla.adam.pose === 'drive' ? tesla.adam.gestures : null,
       screen: scr, radar: game.radarAlarm, rear: cockpitOn && (p.gear === 'R' || (stopRun.on && stopRun.rev)), visible: cockpitOn,
     });
     if (fxState.trunk > 0) fxState.trunk = Math.max(0, fxState.trunk - dt);

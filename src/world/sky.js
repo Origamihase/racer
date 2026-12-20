@@ -537,8 +537,12 @@ export class Sky {
     this.sunDirMap = new THREE.Vector3(0.52, 0.6, 0.6).normalize();
     this.sunDir = this.sunDirMap.clone();
     this.psi = 0;
-    // Drehung der Umgebungsreflexion (für Szenen, die sie benutzen: auch das Cockpit)
+    // Drehung der Umgebungsreflexion der Welt (in der Simulation)
     this.envRotation = new THREE.Euler();
+    // … und Sonne und Umgebungsreflexion, wie das Bild sie zeigt: für Szenen, die nicht mitgespiegelt werden (das
+    // Cockpit). Ohne Linksverkehr dieselben wie die der Welt (turn)
+    this.bildSonne = this.sunDir.clone();
+    this.bildEnvRotation = new THREE.Euler();
     this.fogClear = new THREE.Color(...SKY.haze);
     this.fogRain = new THREE.Color(...SKY.rainFog);
     this.fogColor = this.fogClear.clone();
@@ -1231,8 +1235,19 @@ export class Sky {
     this.sunDir.copy(this.sunDirMap);
     if (this.mirror) this.sunDir.x = -this.sunDir.x;
     this.sunDir.applyAxisAngle(UP, -psi);
-    this.envRotation.set(0, -psi, 0);
+    // Das Umgebungsbild ist im Kartenrahmen gebacken (Sonne sunDirMap). Außer der Sonne ist es um die Hochachse gleich,
+    // darum genügt im Linksverkehr eine andere Drehung: Die gespiegelte Sonne der Simulation erreicht es mit −psi − 2·phi
+    // (phi: Richtung von sunDirMap um die Hochachse); das Bild – und das Cockpit darin – dreht mit dem Kurs der Karte,
+    // dort −psi (psiBild). (Code-Audit 11 R44-D1,
+    // 20.12.2026: Die Welt drehte das Umgebungsbild auch im Linksverkehr um −psi, und das Cockpit – es wird nicht
+    // mitgespiegelt – nahm Sonne und Drehung der Simulation: Die Sonne spiegelte sich in Lack und Glas vorn, wo sie
+    // hinten stand, und das Licht im Cockpit fiel von der anderen Seite als die Schatten draußen.)
+    const phi = Math.atan2(this.sunDirMap.x, this.sunDirMap.z);
+    this.envRotation.set(0, this.mirror ? -psi - 2 * phi : -psi, 0);
     this.scene.environmentRotation.copy(this.envRotation);
+    const psiBild = this.mirror ? -psi : psi;
+    (this.bildSonne ??= new THREE.Vector3()).copy(this.sunDirMap).applyAxisAngle(UP, -psiBild);
+    (this.bildEnvRotation ??= new THREE.Euler()).set(0, -psiBild, 0);
   }
 
   setOvercast(v) {
