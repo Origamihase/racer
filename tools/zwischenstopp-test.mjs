@@ -33,7 +33,9 @@ const { UI } = await import('../src/ui/ui.js');
 const N = Number(process.argv[2]) || 8;
 const MIN = Number(process.argv[3]) || 60;
 const KEIM = Number(process.env.KEIM) || 700;
-// Grenzen (gemessen 19.12.2026: 1,6 je Stunde, längste Runde mit Zwischenstopp zügig/mittel 17,9 min)
+// Grenzen (gemessen 19.12.2026: 1,6 je Stunde, längste Runde mit Zwischenstopp zügig/mittel 17,9 min; 20.12.2026 nach
+// R39-Z1 0,9 je Stunde, mit ZWISCHEN.chance 1 – Code-Audit 11 R40-D1 – 1,3 je Stunde, längste Runde 17,6 min. Über 64
+// Streams, Keime 700–763: vor R39-Z1 0,95/h, danach 0,83/h, mit chance 1 1,22/h – die 1,6/h waren der Zufall der acht Keime)
 // (nach: Mit wenigen Streams hängen Rate und Anteil langer Runden am Keim – 19.12.2026 nach G7: 0,6/h und eine von
 // vier Runden bei 20,0 min, mit 24 Streams 0,8/h und 7 %. Fällt eins aus den Grenzen, legt der Prüfstand bis zu so
 // viele Streams nach, bevor er urteilt.)

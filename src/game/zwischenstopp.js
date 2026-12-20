@@ -33,7 +33,14 @@ import { J } from './trip.js';
 export const ZWISCHEN = {
   ab: 540,
   runde: 150,
-  chance: 0.7,
+  // (1: Seit R39-Z1 steht ein Brunnen nur zur Wahl, wenn sein Weg bis zur Wahl offen bleibt – das kostete Abstimmungen.
+  // Die Häufigkeit soll bleiben (Entscheidung der Projektkoordination 20.12.2026, R39-Frage 1, Code-Audit 11 R40-D1):
+  // gemessen über 64 Streams zu 60 min (Keime 700–763, vier Fahrer) vor R39-Z1 mit 0,7 0,95/h, nach R39-Z1 mit 0,7
+  // 0,83/h, mit 1 1,22/h – die gewünschten 1,5/h erreicht auch 1 nicht. Was sonst begrenzt: Je Runde wird nur einmal
+  // versucht (zwEtappe), etwa 2,7-mal je Stunde passt alles (Ziel weit genug, Zeit der Runde, Akku, kein Ladestopp, keine
+  // Überfahrt, kein Duell), und dann finden sich in gut der Hälfte keine zwei Brunnen auf dem Weg (zwischenOrte: 174
+  // Versuche, 80 Abstimmungen). Bis dahin 0,7)
+  chance: 1,
   anteil: [0.3, 0.65],
   umweg: 240,
   optionen: 3,
