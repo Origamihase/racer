@@ -664,6 +664,8 @@ const menus = new Menus(app, {
       Object.assign(save, fresh);
     });
     settings = save.settings;
+    // (im Titel: der Startort des neuen Spielstands, der Wagen in dessen Ladepark – titelStart, R36-M1)
+    titelStart();
     applyCosmetics();
     applySettings();
   },
@@ -1748,18 +1750,28 @@ function nachAnderemTab(vorher) {
   // (der Shop ist auch aus dem Abspann offen, und der Abspann zeigt das Guthaben: Audit 11 R14-Z2, 19.12.2026 – dort
   // blieb beides beim alten Stand, „0,00 €“ im Shop bei 77 € im Speicher)
   if (state !== 'title' && state !== 'over') return;
-  if (state === 'title') {
-    const zuvor = save.startNext;
-    const k = upcomingStart(save);
-    if (save.startNext !== zuvor) tabs.write();
-    if (k !== startId) {
-      startId = k;
-      xxlStart(true);
-    }
-  }
+  titelStart();
   if (gezeigt() === vorher) return;
   applyCosmetics();
   for (const name of ['title', 'shop', 'over']) menus.refresh(name);
+}
+
+/**
+ * Steht der Titel, beginnt der nächste Stream dort, wo der Spielstand jetzt sagt (zieht einen, wenn er keinen nennt, und
+ * schreibt nur dann), und der Wagen steht in dessen Ladepark – nach jedem Ersetzen des Spielstands: ein anderer Tab hat
+ * ihn geschrieben (nachAnderemTab) oder „Spielstand zurücksetzen“ hier. (Code-Audit 11 R36-M1, 20.12.2026: Nach dem
+ * Zurücksetzen im Titel sagte er „Start Erlensee“, der Wagen stand weiter im Ladepark des alten Startorts, die Karte
+ * nannte diesen „Hier startet der nächste Stream“ – „Losfahren“ begann in Erlensee.)
+ */
+function titelStart() {
+  if (state !== 'title') return;
+  const zuvor = save.startNext;
+  const k = upcomingStart(save);
+  if (save.startNext !== zuvor) tabs.write();
+  if (k !== startId) {
+    startId = k;
+    xxlStart(true);
+  }
 }
 
 /** Start: Welt der Titelfahrt, Shader, Titel (die Marken ma:… messen die Ladezeit). */
