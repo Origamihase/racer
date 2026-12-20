@@ -24,6 +24,11 @@ import { fillTemplate } from '../src/data.js';
 import { places } from '../src/map/graph.js';
 import { WETTEN, WETTE } from '../src/game/wetten.js';
 import { WETTEN_LINES } from '../src/data.js';
+import { installHud } from './lib/fakedom.mjs';
+
+// (das echte HUD für die Navi-Zeile, Abschnitt 4: ui.js mit einer Attrappe des DOM)
+installHud();
+const { UI } = await import('../src/ui/ui.js');
 
 const N = Number(process.argv[2]) || 8;
 const MIN = Number(process.argv[3]) || 60;
@@ -129,8 +134,23 @@ function stream(driver, seed, verpassen = false) {
   // alle Abstimmungen, auch die, die vor dem Ruf ausfallen
   const rufe = new Map();
   let vorher = null;
+  // die Navi-Zeile des echten HUD (ui.js): „📍 Neues Ziel: …“ steht nur für das Ziel, das das Navi gerade ansteuert –
+  // nicht am Brunnen des Zwischenstopps für das Ziel der Runde (Code-Audit 11 R35-N1: dort hieß es mit der Ankunft am
+  // Brunnen 3,6 s lang „📍 Neues Ziel: <Ziel der Runde>“, während die Folge begann). Jeder Weg, der naviNews ruft
+  // (Gebot, Zuschlag, Glücksrad, Wahl, Ankunft am Brunnen, weiter zum Ziel, verpasst), läuft hier durch.
+  const hud = new UI(document.createElement('div'));
+  g.ui.naviNews = () => hud.naviNews();
+  out.neuesZiel = 0;
   for (let s = 0; s < MIN * 60; s++) {
     if (!S.step(1)) break;
+    hud.update(1, g);
+    const zeile = hud.naviTarget.textContent;
+    if (zeile.startsWith('📍 Neues Ziel: ')) {
+      out.neuesZiel++;
+      const t = nv.target;
+      const name = zeile.slice('📍 Neues Ziel: '.length);
+      ok(!!t && (name === t.goal || name === t.name), `Keim ${seed}: Navi-Zeile „${zeile}“, das Navi steuert ${t ? t.goal : 'kein Ziel'} an${g.zwischen && g.zwischen.folge ? ' (Folge am Zwischenstopp in ' + g.zwischen.t.name + ')' : ''} (${fmt(g.t)} s)`);
+    }
     const V = g.zwVote;
     if (V && V !== vorher) rufe.set(V, { t0: g.t });
     vorher = V;
@@ -278,6 +298,10 @@ for (const r of runs) {
   }
 }
 console.log(`  Umweg: gefahren höchstens ${fmt(umwegMax)} s mehr als zur Wahl genannt`);
+// (die Prüfung der Navi-Zeile oben, R35-N1, hat auch etwas gesehen: Sekunden mit „📍 Neues Ziel: …“)
+const neu = runs.reduce((n, r) => n + r.neuesZiel, 0);
+ok(neu > 0, 'Navi-Zeile: nie „📍 Neues Ziel: …“ gesehen – die Prüfung liest das HUD nicht');
+console.log(`  Navi-Zeile: ${neu} Sekunden „📍 Neues Ziel: …“ gegen das Ziel des Navis geprüft`);
 const flott = flotte();
 const lang = langAnteil();
 ok(lang <= GRENZEN.lang, `${fmt(100 * lang)} % der Runden mit Zwischenstopp (zügig, mittel) über 20 Minuten`);
