@@ -239,7 +239,9 @@ export class MapScreen {
     // (… und die Zahlen oben: besuchte Orte, Länder, Kilometer – Code-Audit 11 R39-D1)
     this.chips(d);
     this.need = true;
-    if (this.sel >= 0) this.select(this.sel);
+    // (ruhig: Ist der Ort der offenen Ortskarte aus dem Bild geschoben, flog die Karte sonst mit jedem Schreiben des
+    // anderen Tabs zu ihm zurück – Code-Audit 11 R39-D2)
+    if (this.sel >= 0) this.select(this.sel, true);
   }
 
   /**
@@ -487,11 +489,15 @@ export class MapScreen {
   }
 
   // --- Ortskarte ---------------------------------------------------------------------------
-  select(i) {
+  /**
+   * Ortskarte von Ort i zeigen (-1: keine). ruhig: nur ihren Inhalt neu schreiben (stand, ein neuer Spielstand) – die
+   * Karte fliegt dann nicht zum Ort, und die Auswahl pulsiert nicht noch einmal.
+   */
+  select(i, ruhig = false) {
     // nur ein gültiger Ortsindex oder -1 (keine Auswahl): sonst zeichnete jedes Bild die Auswahl an einem Ort ohne Lage
     if (!Number.isInteger(i) || !places[i]) i = -1;
+    if (!ruhig || i !== this.sel) this.selT = 0;
     this.sel = i;
-    this.selT = 0;
     this.need = true;
     const card = this.card;
     card.textContent = '';
@@ -538,7 +544,9 @@ export class MapScreen {
         });
       }
     }
-    // Ort nicht unter der Karte verstecken
+    // Ort nicht unter der Karte verstecken (nicht beim neuen Stand aus einem anderen Tab: Dort bleibt der Ausschnitt, den
+    // der Spieler gewählt hat – Code-Audit 11 R39-D2)
+    if (ruhig) return;
     requestAnimationFrame(() => {
       const r = card.getBoundingClientRect();
       const R = this.root.getBoundingClientRect();

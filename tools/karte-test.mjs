@@ -253,6 +253,21 @@ const weg = { orte: 0, ueber: 0, zahlen: 0, flug: 0 };
   save.stats.reiseKm = 1234;
   k.stand({ save, home: 'Erlensee', pick });
   ok(chipText()[2] === fmtOdo(1234) + ' gefahren', `Karte: Kilometer oben nach dem neuen Stand „${chipText()[2]}“ statt „${fmtOdo(1234)} gefahren“`);
+  // der Ausschnitt bleibt auch mit offener Ortskarte, deren Ort aus dem Bild geschoben ist: kein Flug zu ihm (Code-Audit
+  // 11 R39-D2, 20.12.2026: stand rief select, und das ließ die Karte nach dem nächsten Bild zum Ort fliegen – mit jedem
+  // Schreiben des anderen Tabs, etwa bei jeder Ankunft seines Streams)
+  {
+    const rafAlt = globalThis.requestAnimationFrame;
+    const bilder = [];
+    globalThis.requestAnimationFrame = (f) => (bilder.push(f), 1);
+    k.root.getBoundingClientRect = () => ({ left: 0, top: 0, width: 800, height: 600 });
+    k.card.getBoundingClientRect = () => ({ left: 14, top: 300, width: 320, height: 286 });
+    k.fly = null;
+    k.stand({ save, home: 'Erlensee', pick });
+    for (const f of bilder.splice(0)) f(0);
+    globalThis.requestAnimationFrame = rafAlt;
+    ok(!k.fly && k.x === 123 && k.y === 456 && k.scale === 77 && k.sel === erlensee, `Karte: neuer Stand mit offener Ortskarte fliegt zum Ort (${JSON.stringify(k.fly && { x: k.fly.x, y: k.fly.y, s: k.fly.s })})`);
+  }
   ok(chipText().length === all(k.root).filter((n) => n.className === 'map-chips')[0].kids.length && all(k.root).filter((n) => n.className === 'map-chips').length === 1, 'Karte: Zahlen oben nach dem neuen Stand doppelt');
   k.stop();
   // menus.js: refresh('karte') hängt nicht neu ein, sondern gibt der offenen Karte den neuen Stand
