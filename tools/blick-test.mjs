@@ -10,6 +10,8 @@
 // 3. Neuer Stream (R11-K3): Was kameras.js zwischen den Bildern hält (Tempo-Gefühl, Blick in die Kurve, Drohne), steht
 //    nach startRun wie nach dem Laden der Seite (resetKameras, dazu jolt.reset); jede neue Variable auf oberster Ebene
 //    von kameras.js gehört dorthin oder mit Grund in BLEIBT_KAMERA. Das Tempo-Gefühl folgt dem Tempo auch in der Drohne.
+//    Jeder Bildeffekt in main.js fxState (Funkloch-Störung, Frosch, Blitz, Kofferraum-Kamera) beginnt mit 0, die
+//    Abblende mit 1 (R52-K1).
 //
 //   node tools/blick-test.mjs
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -133,6 +135,22 @@ const main = ohneKommentare(src('main.js'));
   for (const k of ['lookAhead.yaw', 'lookAhead.pitch', 'drone.init']) ok(reset.includes(`\n  ${k} = `), `kameras.js: resetKameras setzt ${k} nicht`);
   const start = main.match(/\nfunction startRun\(\) \{([\s\S]*?)\n\}/);
   ok(!!start && /\n {2}resetKameras\(\);/.test(start[1]) && /\n {2}jolt\.reset\(\);/.test(start[1]) && /\n {2}chassis\.reset\(\);/.test(start[1]), 'main.js: startRun setzt Kameras, Kopfruck oder Fahrwerk nicht zurück');
+  // (R52-K1) die Bildeffekte (main.js fxState: Funkloch-Störung, Frosch, Blitz, Kofferraum-Kamera …) stehen in der Pause
+  // still – jeder davon beginnt den neuen Stream wie nach dem Laden (0), nur die Abblende (fade) mit 1: Die Startszene
+  // blendet auf
+  const fxDef = main.match(/\nconst fxState = \{([^}]*)\};/);
+  ok(!!fxDef, 'main.js: keine Zeile const fxState = { … }');
+  const fxKeys = fxDef ? [...fxDef[1].matchAll(/(\w+):/g)].map((x) => x[1]) : [];
+  ok(fxKeys.length >= 6 && fxKeys.includes('glitch') && fxKeys.includes('trunk'), `main.js fxState: nur ${fxKeys.join(', ')} gelesen`);
+  const body = start ? start[1] : '';
+  const zuweisung = body.match(/Object\.assign\(fxState, \{([^}]*)\}\)/);
+  const neu = {};
+  if (zuweisung) for (const x of zuweisung[1].matchAll(/(\w+): ([\w.]+)/g)) neu[x[1]] = x[2];
+  for (const x of body.matchAll(/\n {2}fxState\.(\w+) = ([\w.]+);/g)) neu[x[1]] = x[2];
+  for (const k of fxKeys) {
+    const soll = k === 'fade' ? '1' : '0';
+    ok(neu[k] === soll, `main.js startRun: fxState.${k} ${k in neu ? `= ${neu[k]}` : 'bleibt vom alten Stream'} statt ${soll} – nach „Neustart“ aus der Pause liefe der Effekt im neuen Stream weiter`);
+  }
   // das Tempo-Gefühl läuft in jedem Bild der Fahrt, auch in der Drohne
   const drohne = main.match(/\} else \{\s*(?:\/\/[^\n]*\s*)*speedFov\(p\.kmh, dt\);\s*placeDrone\(dt, 'follow'\);\s*\}\s*if \(game\.over\)/);
   ok(!!drohne, "main.js: In der Drohne läuft das Tempo-Gefühl nicht mit (else { speedFov(p.kmh, dt); placeDrone(dt, 'follow'); } vor if (game.over))");

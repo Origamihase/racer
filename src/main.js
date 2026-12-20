@@ -831,7 +831,11 @@ function startRun() {
   stateT = 0;
   view = 'cockpit';
   ui.show(false);
-  fxState.fade = 1;
+  // die Bildeffekte des alten Streams sind vorbei: Funkloch-Störung, Frosch, Blitz und Kofferraum-Kamera (in der Pause
+  // stehen sie still). (Code-Audit 11 R52-K1, 20.12.2026: Nach „Neustart“ aus der Pause mitten in einem Funkloch zeigte
+  // die Startszene des neuen Streams seine Bildstörung weiter, ohne 📡-Schild, und der Mittelbildschirm die
+  // Kofferraum-Kamera.) Die Startszene blendet auf.
+  Object.assign(fxState, { flash: 0, glitch: 0, green: 0, greenDur: 0, trunk: 0, fade: 1, fadeTarget: 0 });
   cockpit.shake = 0;
   chassis.reset();
   fahrbahn.reset();
