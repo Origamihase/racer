@@ -201,6 +201,10 @@ export class UI {
     const logo = el('div', 'brunnentv-logo', tv);
     // (der Name der Sendung: in einer Sprachversion ihr eigener, „FountainTV“ – game/spezialfolgen.js)
     this.tvLogo = el('span', '', logo, 'BrunnenTV');
+    // (ein Leerzeichen zwischen beiden: Auf kleinen Handys quer bricht „mit Herrn Schönnbrun“ dort in die zweite Zeile
+    // um, style.css .brunnentv-logo. Ohne lag zwischen den beiden Teilen keine Stelle zum Umbrechen, und in 667 × 375
+    // und 640 × 360 mit Touch ragte der Schriftzug rechts aus der Bauchbinde – Code-Audit 11 R38-R1)
+    logo.append(' ');
     el('span', 'brunnentv-host', logo, SCHOENNBRUN.host);
     const line = el('div', 'brunnentv-line', tv);
     this.tvEpisode = el('span', 'brunnentv-episode', line, '');
