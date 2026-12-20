@@ -162,6 +162,8 @@ export class Input {
     // bis zur ersten Eingabe: Handy und Tablet spielen mit Touch
     this.lastDevice = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? 'touch' : 'keyboard';
     this.map = ACTIONS;
+    this.pads = []; // ein gemeinsamer Stand für Fahrt, Menü und Rütteln
+    this.padsBlocked = false;
     this.padPrev = {};
     this.padSteer = {};
     this.padSeen = new Set(); // Pads dieses poll (Index als Text)
@@ -275,6 +277,18 @@ export class Input {
     el.addEventListener('touchend', (e) => e.preventDefault(), { passive: false });
   }
 
+  /** Eine Seite kann die Gamepad-API haben, aber laut Permissions Policy nicht benutzen. Ein SecurityError
+   * gilt für dieses Dokument. Nach anderen, vorübergehenden Fehlern beim nächsten Schritt erneut versuchen. */
+  readGamepads() {
+    if (this.padsBlocked || typeof navigator === 'undefined') return [];
+    try {
+      return navigator.getGamepads?.() ?? [];
+    } catch (e) {
+      if (e?.name === 'SecurityError') this.padsBlocked = true;
+      return [];
+    }
+  }
+
   /**
    * Einmal je Schritt vor der Fahrphysik. t: Zeitpunkt des Schritts (ms, wie performance.now(); main.js stepTimes) –
    * Lenkkanten nach t bleiben für den nächsten Schritt liegen.
@@ -289,10 +303,10 @@ export class Input {
     let gasAn = 0;
     let brakeAn = 0;
     let analog = this.touch.analog || 0;
-    const pads = typeof navigator !== 'undefined' && navigator.getGamepads ? navigator.getGamepads() : [];
+    this.pads = this.readGamepads();
     const seen = this.padSeen;
     seen.clear();
-    for (const p of pads) {
+    for (const p of this.pads) {
       if (!p || !p.connected) continue;
       seen.add(String(p.index));
       // Stick: Totzone und sanfte Kennlinie; der Stick hat Vorrang vor dem Touch-Zug
@@ -363,8 +377,8 @@ export class Input {
   rumble(strength = 0.5, ms = 120) {
     if (!this.vibration) return;
     try {
-      if (this.lastDevice === 'gamepad' && navigator.getGamepads) {
-        for (const p of navigator.getGamepads()) {
+      if (this.lastDevice === 'gamepad') {
+        for (const p of this.pads) {
           const va = p && p.vibrationActuator;
           if (va && va.playEffect) {
             va.playEffect('dual-rumble', { duration: ms, strongMagnitude: Math.min(1, strength), weakMagnitude: Math.min(1, strength * 0.6 + 0.2) }).catch(() => {});

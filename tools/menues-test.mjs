@@ -189,7 +189,33 @@ for (const device of ['keyboard', 'gamepad']) {
   pads[0].axes[3] = 0.3;
   pads[2].axes[3] = -0.8;
   ok(menuPadState(pads).ry === -0.8 && menuPadState([]).ry === 0, 'Menü-Gamepad: der rechte Stick des zweiten Pads scrollt nicht');
-  ok(/const now = menuPadState\(navigator\.getGamepads \? navigator\.getGamepads\(\) : \[\]\);/.test(mainSource()) && !/function pollMenuPad[^]*?\n}\n/.exec(mainSource())?.[0].includes('for ('), 'main.js pollMenuPad: liest die Pads nicht über menuPadState');
+  ok(!/function pollMenuPad[^]*?\n}\n/.exec(mainSource())?.[0].includes('for ('), 'main.js pollMenuPad: liest die Pads außerhalb von menuPadState');
+  ok(mainSource().includes('const now = menuPadState(input.pads);') && !mainSource().includes('getGamepads'), 'Menü und Fahrt müssen dieselbe Gamepad-Abfrage verwenden');
+}
+// Ein gesperrtes Gamepad darf weder die Fahrt noch das Menü anhalten. Fällt die Abfrage während der Fahrt
+// aus, muss ein gehaltener Knopf loslassen. Die Tastatur bleibt bedienbar.
+{
+  const input = new Input();
+  const pad = { index: 0, connected: true, axes: [], buttons: [] };
+  pad.buttons[PAD_DRIVE.left] = { pressed: true };
+  let calls = 0;
+  Object.defineProperty(navigator, 'getGamepads', { configurable: true, value() {
+    if (++calls === 1) return [pad];
+    if (calls === 2) throw new DOMException('Gerät nicht verfügbar', 'InvalidStateError');
+    if (calls === 3) return [pad];
+    throw new DOMException('Gamepad gesperrt', 'SecurityError');
+  } });
+  try {
+    input.onKey({ code: 'KeyW', preventDefault() {} }, true);
+    for (const left of [true, false, true, false, false]) {
+      input.poll();
+      ok(input.steer === (left ? -1 : 0) && menuPadState(input.pads).left === left, 'Gamepad fehlt oder bleibt im Menü oder am Steuer hängen');
+      ok(input.throttle === 1, 'Gamepad-Fehler unterbricht die Tastatur');
+    }
+    ok(calls === 4, 'Gamepad trotz dauerhafter Sperre jedes Bild erneut abgefragt');
+  } finally {
+    delete navigator.getGamepads;
+  }
 }
 // Back schaltet die Tipps der ersten Minuten ab wie Enter (main.js: take('confirm')); die Übersicht, „So steuerst du“
 // und der Tipp in der Steuerung nennen den Knopf
