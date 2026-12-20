@@ -241,7 +241,12 @@ export class MapScreen {
     this.need = true;
     // (ruhig: Ist der Ort der offenen Ortskarte aus dem Bild geschoben, flog die Karte sonst mit jedem Schreiben des
     // anderen Tabs zu ihm zurück – Code-Audit 11 R39-D2)
+    // (der Fokus bleibt auf dem Knopf der Ortskarte, auf dem er stand – „Nächsten Stream hier starten“ oder ×; gibt es
+    // den Startknopf nicht mehr, auf × –, sonst stünde er nach dem neuen Inhalt nirgends: Code-Audit 11 R39-D3)
+    const a = typeof document !== 'undefined' ? document.activeElement : null;
+    const fokus = a && a.parentNode === this.card ? (a.classList.contains('mc-pick') ? '.mc-pick' : '.map-card-x') : null;
     if (this.sel >= 0) this.select(this.sel, true);
+    if (fokus) (this.card.querySelector(fokus) || this.card.querySelector('.map-card-x'))?.focus({ preventScroll: true });
   }
 
   /**

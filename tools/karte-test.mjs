@@ -270,6 +270,37 @@ const weg = { orte: 0, ueber: 0, zahlen: 0, flug: 0 };
   }
   ok(chipText().length === all(k.root).filter((n) => n.className === 'map-chips')[0].kids.length && all(k.root).filter((n) => n.className === 'map-chips').length === 1, 'Karte: Zahlen oben nach dem neuen Stand doppelt');
   k.stop();
+  // der Fokus auf einem Knopf der Ortskarte bleibt dort (Code-Audit 11 R39-D3, 20.12.2026: stand schreibt die
+  // Ortskarte neu, und der Fokus auf „Nächsten Stream hier starten“ oder × stand danach nirgends – Enter tat nichts)
+  {
+    const mk = document.createElement;
+    document.createElement = (tag) => {
+      const n = mk(tag);
+      const ap = n.appendChild;
+      n.appendChild = (c) => ((c.parentNode = n), ap(c));
+      n.focus = () => (document.activeElement = n);
+      n.querySelector = (sel) => all(n).find((x) => x !== n && x.classList.contains(sel.slice(1))) || null;
+      return n;
+    };
+    const f = new MapScreen();
+    f.mount(lauscht(node('section')), { save, home: 'Erlensee', pick });
+    Object.assign(f, { w: 800, h: 600, ps: 1 });
+    f.select(fulda);
+    const knopf = (cls) => all(f.card).find((n) => n.className.split(' ').includes(cls));
+    knopf('mc-pick').focus();
+    f.stand({ save, home: 'Erlensee', pick });
+    ok(document.activeElement === knopf('mc-pick'), 'Karte: nach dem neuen Stand steht der Fokus nicht mehr auf „Nächsten Stream hier starten“');
+    knopf('map-card-x').focus();
+    f.stand({ save, home: 'Erlensee', pick });
+    ok(document.activeElement === knopf('map-card-x'), 'Karte: nach dem neuen Stand steht der Fokus nicht mehr auf ×');
+    // Fulda wird im anderen Tab Startort: Den Startknopf gibt es nicht mehr, der Fokus geht auf ×
+    knopf('mc-pick').focus();
+    f.stand({ save, home: 'Fulda', pick });
+    ok(!knopf('mc-pick') && document.activeElement === knopf('map-card-x'), 'Karte: Startknopf weg, der Fokus steht nicht auf ×');
+    f.stop();
+    document.activeElement = null;
+    document.createElement = mk;
+  }
   // menus.js: refresh('karte') hängt nicht neu ein, sondern gibt der offenen Karte den neuen Stand
   const { Menus } = await import('../src/ui/menus.js');
   const D = { save, home: 'Erlensee', pick };
