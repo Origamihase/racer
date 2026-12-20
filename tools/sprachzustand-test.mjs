@@ -10,6 +10,9 @@
 //   ohne begonnen zu haben oder entfallen zu sein; ist alles frei, hängt nichts und wartet nichts mehr.
 // Code-Audit 11 R35-D2 (20.12.2026): stopAll brach einen Satz in seinem Gong ab, ohne onDrop – er hatte nie gesprochen,
 // sein Aufrufer erfuhr nichts (OMIs Akku-Warnung galt als gegeben, akku.js warned, und kam bis zur nächsten Stufe nicht).
+// - In der Pause geschieht von selbst nichts: Während nur die Zeit vergeht, beginnt, endet und entfällt kein Satz.
+// Code-Audit 11 R36-D1 (20.12.2026, R35-D3): Begann eine Folge in den letzten EPISODE.polite Sekunden eines Satzes und
+// kam gleich die Pause, brach der höfliche Abbruch (politeTimer) den angehaltenen Satz in der Pause ab.
 import { Speech } from '../src/speech.js';
 
 let fails = 0;
@@ -126,6 +129,7 @@ function lauf(run, mitStimme) {
     if (art === 'szene') o.scene = true;
     if (art === 'ds') o.ds = true;
     if (rnd() < 0.15) o.wortlaut = () => (rnd() < 0.7 ? text : null);
+    const still = (was) => ok(!inPause, `In der Pause ${was} ein Satz von selbst`, wo());
     o.onStart = () => {
       ok(!sp.paused, 'Ein Satz beginnt in der Pause', wo());
       ok(!sp.inEpisode || o.episode, 'Ein Satz beginnt in einer Folge', wo());
@@ -136,10 +140,12 @@ function lauf(run, mitStimme) {
     };
     o.onEnd = () => {
       ok(sprechen.has(id) || lage.get(id) === 'weg', `Ein Satz endet (onEnd), ohne begonnen zu haben oder entfallen zu sein (${lage.get(id)})`, wo());
+      still('endet');
       sprechen.delete(id);
       if (lage.get(id) === 'spricht') lage.set(id, 'fertig');
     };
     o.onDrop = () => {
+      still('entfällt');
       sprechen.delete(id);
       lage.set(id, 'weg');
     };
@@ -147,8 +153,11 @@ function lauf(run, mitStimme) {
     if (!sp.say(text, art === 'folge' ? 'adam' : art === 'studio' ? 'sprachstudio' : 'board', o)) lage.delete(id);
     ops.push(`say ${art}${o.wortlaut ? '+wortlaut' : ''}${o.gong && !o.gong.warte ? '+gong ohne warte' : ''}`);
   };
+  // (während in der Pause nur die Zeit vergeht: still)
+  let inPause = false;
   const zeit = (ms) => {
     const ende = now + ms;
+    inPause = pausiert;
     while (now < ende) {
       const st = Math.min(16, ende - now);
       if (!pausiert) {
@@ -162,6 +171,7 @@ function lauf(run, mitStimme) {
       }
       bis(now + st);
     }
+    inPause = false;
   };
   const schritte = 60 + Math.floor(rnd() * 60);
   for (let s = 0; s < schritte; s++) {
@@ -216,9 +226,45 @@ function lauf(run, mitStimme) {
   for (const [, l] of lage) ok(l === 'fertig' || l === 'weg', `Ein Satz bleibt „${l}“: weder gesprochen noch entfallen (onDrop)`, wo());
 }
 
+// R36-D1 als fester Fall: Die Folge beginnt 0,3 s vor dem (geschätzten) Ende einer Navi-Durchsage (sie darf ausreden),
+// gleich danach kommt die Pause – oder die Folge beginnt erst in ihr. In der Pause endet die Durchsage nicht, und danach
+// geht es genau so weiter wie ganz ohne Pause.
+function hoeflich(mitStimme, wie) {
+  timers = [];
+  const sp = new Speech();
+  const log = [];
+  const t0 = now;
+  const o = { priority: true, stale: Infinity };
+  o.onStart = () => log.push('an');
+  o.onEnd = () => log.push('ende');
+  o.onDrop = () => log.push('weg');
+  sp.say(`Neues Ziel ${'·'.repeat(40)}`, 'board', o);
+  bis(now + sp.current.dur * 1000 - 300);
+  if (wie !== 'Folge in der Pause') sp.episode(true);
+  if (wie !== 'ohne Pause') {
+    sp.pause(true);
+    if (wie === 'Folge in der Pause') sp.episode(true);
+    const vor = log.length;
+    bis(now + 5000);
+    ok(log.length === vor, 'Höflicher Abbruch: Die Durchsage endet in der Pause', `${mitStimme ? 'mit' : 'ohne'} Stimme, ${wie}: ${log.join(' ')}`);
+    sp.pause(false);
+  }
+  bis(now + 20000);
+  sp.episode(false);
+  bis(now + 20000);
+  ok(!sp.busy && !sp.queue.length, 'Höflicher Abbruch: Die Sprachausgabe hängt danach', `${mitStimme ? 'mit' : 'ohne'} Stimme, ${wie}`);
+  now = Math.max(now, t0 + 100_000);
+  return log.join(' ');
+}
+
 for (const mitStimme of [false, true]) {
   if (mitStimme) attrappe();
   for (let run = 0; run < 400; run++) lauf(run, mitStimme);
+  const ohne = hoeflich(mitStimme, 'ohne Pause');
+  for (const wie of ['Folge vor der Pause', 'Folge in der Pause']) {
+    const mit = hoeflich(mitStimme, wie);
+    ok(mit === ohne, 'Höflicher Abbruch: Mit Pause anders als ohne', `${mitStimme ? 'mit' : 'ohne'} Stimme, ${wie}: ${mit} – ohne Pause: ${ohne}`);
+  }
 }
 for (const [msg, b] of arten) console.error(`FEHLER: ${msg}\n   ${b}`);
 console.log(fails ? `sprachzustand-test: ${fails} von ${checks} Prüfungen durchgefallen` : `sprachzustand-test: alles gut (${checks} Prüfungen, 800 zufällige Abläufe)`);

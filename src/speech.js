@@ -332,14 +332,7 @@ export class Speech {
         this.nachGong(c);
         return;
       }
-      const left = (c.start ?? jetzt()) + c.dur * 1000 - jetzt();
-      if (left > EPISODE.polite * 1000) this.cutForEpisode(c);
-      else {
-        this.politeTimer = setTimeout(() => {
-          this.politeTimer = null;
-          if (this.current === c) this.cutForEpisode(c);
-        }, Math.max(0, left));
-      }
+      this.hoeflich(c);
       return;
     }
     for (const q of this.queue) {
@@ -349,6 +342,27 @@ export class Speech {
     }
     this.prune();
     this.pump();
+  }
+
+  /**
+   * In einer Folge spricht noch Satz c, der nicht zu ihr gehört (episode): Bleiben ihm mehr als EPISODE.polite Sekunden,
+   * endet er jetzt, sonst darf er ausreden – und endet spätestens dann (politeTimer). In der Pause steht diese Uhr wie
+   * sein Sicherheitsnetz (pause entscheidet nach „Weiter“ neu, aus start, das die Pause verschiebt). (Code-Audit 11
+   * R35-D3, 20.12.2026: Der politeTimer lief in der Pause weiter und brach den angehaltenen Satz in ihr ab – eine
+   * Navi-Durchsage, die ohne Pause 0,3 s später fertig gewesen wäre, kam nach der Folge noch einmal ganz.)
+   */
+  hoeflich(c) {
+    clearTimeout(this.politeTimer);
+    this.politeTimer = null;
+    const now = this.paused ? this.pausedAt : jetzt();
+    const left = (c.start ?? now) + c.dur * 1000 - now;
+    if (left > EPISODE.polite * 1000) this.cutForEpisode(c);
+    else if (!this.paused) {
+      this.politeTimer = setTimeout(() => {
+        this.politeTimer = null;
+        if (this.current === c) this.cutForEpisode(c);
+      }, Math.max(0, left));
+    }
   }
 
   /**
@@ -691,6 +705,11 @@ export class Speech {
       if (p) c.left = Math.max(0, c.due - jetzt()) / 1000;
       else this.arm(c, c.done, c.left ?? 0);
     }
+    // (ein Satz, der in einer Folge noch ausreden darf: Seine Frist steht in der Pause still, hoeflich)
+    if (p) {
+      clearTimeout(this.politeTimer);
+      this.politeTimer = null;
+    } else if (this.inEpisode && c && !c.opts.episode && !c.imGong) this.hoeflich(c);
     if (!p) this.pump();
     if (!this.supported) return;
     try {
