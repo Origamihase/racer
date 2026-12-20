@@ -211,6 +211,9 @@ export const FACTS = {
   // Sattelitenschüssel hoffentlich dicht hält macht nur Sinn, wenn die Sattelitenschüssel schon gekauft wurde.“)
   starlink: (g) => !!g.up?.starlink,
   konfetti: (g) => !!g.up?.konfetti,
+  // … und für den Chat der Zwischenstopp-Abstimmung (zwischenstopp.js ZWISCHEN_TEXT.chat): uneinig – im Chat hat schon
+  // für mindestens zwei Brunnen jemand gestimmt (Code-Audit 11 R40-C2)
+  uneinig: (g) => !!g.zwVote && g.zwVote.stimmen.filter((k) => k > 0).length >= 2,
 };
 /**
  * Das Ortsgedächtnis des Chats (EreignissePart.ortChat): Ist der Chat gerade dran, erinnert er sich mit dem Anteil

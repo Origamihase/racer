@@ -59,8 +59,10 @@ export const ZWISCHEN_TEXT = {
   ruf: ['Zwischenstopp! Eins in den Chat für {a}, zwei für {b}.', 'Zwischenstopp! Eins in den Chat für {a}, zwei für {b}, drei für {c}.'],
   // (wer abstimmt, schreibt nur die Zahl – manchmal mit Nachdruck)
   stimme: ['{n}', '{n}', '{n}', '{n}', '{n}!', '{n} {n} {n}', '{n}!!!'],
-  // nach dem Ruf, vor dem Ergebnis (Belege: ul7OBS7nqoM 1:37:42, der Chat ist sich nicht einig)
-  chat: ['Zwischenstopp? Sehr gut 👍', 'Endlich BrunnenTV unterwegs', 'Der Chat ist sich wieder nicht einig 😂'],
+  // nach dem Ruf, vor dem Ergebnis (Belege: ul7OBS7nqoM 1:37:42, der Chat ist sich nicht einig) – „nicht einig“ nur,
+  // wenn schon für zwei Brunnen gestimmt wurde (Stichwort uneinig, FACTS; Code-Audit 11 R40-C2, 20.12.2026: Die Zeile
+  // kam zur Halbzeit auch, wenn bis dahin alle dieselbe Zahl geschrieben hatten)
+  chat: ['Zwischenstopp? Sehr gut 👍', 'Endlich BrunnenTV unterwegs', '[uneinig] Der Chat ist sich wieder nicht einig 😂'],
   // knapp: Gleichstand, die letzte Nachricht entscheidet (ul7OBS7nqoM 1:37:42)
   knapp: 'Gleichstand im Chat! Die letzte Nachricht entscheidet: {ort}.',
   ergebnis: 'Der Chat hat gewählt: {ort} mit {n} Stimmen.',

@@ -220,6 +220,9 @@ console.log(`  ${alle} Zwischenstopps in ${runs.length} Streams zu ${MIN} min ($
 // --- 2. und 3. Die Wahl und die Stimmen ----------------------------------------------------------------------------
 console.log('2./3. Wahl und Stimmen:');
 let stimmen = 0;
+let uneinig = 0;
+// (die Zeilen des Chats während der Abstimmung, die sagen, dass er sich nicht einig ist – ohne ihre Stichworte)
+const UNEINIG = ZWISCHEN_TEXT.chat.filter((l) => /nicht einig/.test(l)).map((l) => (l[0] === '[' ? l.slice(l.indexOf(']') + 2) : l));
 for (const r of runs) {
   ok(!r.log.chat.some((c) => /mini adam/i.test(c.name || '')), `Keim ${r.seed}: Mini Adam schreibt im Chat`);
   for (const z of r.stops) {
@@ -251,6 +254,14 @@ for (const r of runs) {
     ok(st.every((c) => c.t >= frueh), `Keim ${r.seed}: Stimme schon ${fmt(Math.min(...st.map((c) => c.t)) - said.t, 1)} s nach dem Ruf`);
     const n = V.stimmen.reduce((a, b) => a + b, 0);
     ok(n === st.length, `Keim ${r.seed}: ${n} Stimmen gezählt, ${st.length} im Chat`);
+    // „Der Chat ist sich wieder nicht einig“ nur, wenn im Chat schon für zwei Brunnen gestimmt wurde (Code-Audit 11
+    // R40-C2, 20.12.2026: Die Zeile kam auch, wenn bis dahin alle dieselbe Zahl geschrieben hatten – „2“, „2!“, „2 2 2“)
+    for (const c of r.log.chat.filter((x) => x.t >= said.t && x.t <= z.t + 0.5 && UNEINIG.includes(x.text))) {
+      const i = r.log.chat.indexOf(c);
+      const zahlen = new Set(st.filter((x) => r.log.chat.indexOf(x) < i).map((x) => x.text[0]));
+      uneinig++;
+      ok(zahlen.size >= 2, `Keim ${r.seed}: „${c.text}“ bei ${fmt(c.t)} s, bis dahin nur Stimmen für ${[...zahlen].join(', ') || 'niemanden'}`);
+    }
   }
   // Abstimmungen ohne Ergebnis: nur, wenn sie ausfielen, bevor Mini Adam sie ausrief
   for (const [V] of r.rufe) {
@@ -262,7 +273,22 @@ for (const r of runs) {
     ok(!said || ende, `Keim ${r.seed}: Mini Adam rief die Abstimmung bei ${fmt(said && said.t)} s aus, ein Ergebnis kam nie`);
   }
 }
-console.log(`  ${stimmen} Stimmen, ${runs.reduce((s, r) => s + r.rufe.size, 0)} Abstimmungen begonnen, ${alle} mit Ergebnis`);
+ok(UNEINIG.length >= 1, 'keine Zeile „nicht einig“ in ZWISCHEN_TEXT.chat – sucht die Prüfung noch richtig?');
+// (… und gezielt, weil die Streams oben nur wenige Abstimmungen haben: die Zeile zur Halbzeit, wie ziel.js
+// zwischenStimmen sie zieht, je 300-mal bei einstimmigem Stand – nie „nicht einig“ – und bei zwei Brunnen mit Stimmen)
+{
+  const g = makeStream({ driver: DRIVERS.mittel, seed: 5, endless: true }).game;
+  const halbzeit = (stimmen) => {
+    g.zwVote = { opt: stimmen.map(() => ({})), stimmen, letzte: -1, ende: Infinity, t0: g.t };
+    let n = 0;
+    for (let k = 0; k < 300; k++) if (UNEINIG.includes(g.chatLine(ZWISCHEN_TEXT.chat))) n++;
+    g.zwVote = null;
+    return n;
+  };
+  for (const st of [[5, 0], [0, 4], [0, 0, 6], [0, 0]]) ok(!halbzeit(st), `Halbzeit bei ${st.join('/')} Stimmen: „${UNEINIG[0]}“`);
+  ok(halbzeit([4, 2]) > 0 && halbzeit([1, 0, 3]) > 0, `Gegenprobe: bei 4/2 und 1/0/3 Stimmen nie „${UNEINIG[0]}“`);
+}
+console.log(`  ${stimmen} Stimmen, ${runs.reduce((s, r) => s + r.rufe.size, 0)} Abstimmungen begonnen, ${alle} mit Ergebnis; „nicht einig“ ${uneinig}× gegen die Stimmen davor geprüft`);
 
 // --- 4. Die Runde ----------------------------------------------------------------------------------------------------
 console.log('4. Die Runde:');
