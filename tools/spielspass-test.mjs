@@ -15,7 +15,7 @@ import { MANOEUVRE } from '../src/game/game.js';
 import { Stammgaeste, cleanStamm, STAMM_CFG } from '../src/game/stamm.js';
 import { PRAISE } from '../src/game/studio.js';
 import { startMemory, episodeMemory, rekordMemory } from '../src/game/gedaechtnis.js';
-import { WETTE } from '../src/game/wetten.js';
+import { WETTE, WETTEN } from '../src/game/wetten.js';
 import { BAU, BAU_LEN, bauGasse, bauShift, bauLaneClosed, bakenBetween, GELB, gelbRand, gelbLeit, gelbPhase, gelbDecke, bauStil, bauStilName, bauGeraet, bauSchildArt } from '../src/world/baustelle-plan.js';
 import { tempoArt, tempoZahl } from '../src/world/tempo-land.js';
 import { ROAD } from '../src/textures.js';
@@ -517,6 +517,56 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     ok(g.muster.stats.gruss === 1 && S.log.toast.some((x) => x.key === 'schwer'), `Gruß an den reisenden Brunnen: ${g.muster.stats.gruss}`);
     S.step(3);
     ok(S.log.chat.some((c) => MUSTER_LINES.schwer.includes(c.text)) && S.log.chat.some((c) => MUSTER_LINES.gruss.includes(c.text)), 'Chat sieht den reisenden Brunnen nicht');
+  }
+
+  // Die Hupe hat mehrere Empfänger: Der reisende Brunnen, der noch gegrüßt werden will, geht einem Wettangebot vor wie
+  // ein Brunnen am Rand (Code-Audit 11 R46-W3, 20.12.2026: Stand ein Angebot, nahm die Hupe die Wette an, der Brunnen
+  // auf dem Tieflader blieb ungegrüßt – auch der Five-Jobs-Job „Den Brunnen auf Reisen anhupen“). Solange er wartet,
+  // bietet niemand eine Wette an; stand das Angebot schon, grüßt die erste Hupe ihn, die zweite nimmt die Wette an.
+  {
+    const tr = new Traffic({ add() {} }, { emit() {} });
+    const S = makeStream({ driver: DRIVERS.mittel, seed: 3, endless: true, traffic: tr });
+    const g = S.game;
+    for (let i = 0; i < 400 && g.world.trip().section.kind !== 'ab'; i++) S.step(1);
+    S.step(5);
+    tr.reset();
+    ok(g.muster.start('schwer'), 'Schwertransport (Hupe und Wette) kommt nicht');
+    S.step(8);
+    ok(!g.wetten.quiet(), 'Ein Wettangebot ist möglich, während der reisende Brunnen auf seinen Gruß wartet');
+    g.muster.schwer.car.s = g.player.s + 60;
+    g.wetten.offer = { kind: 'sauber', w: WETTEN.sauber.make(g, () => 0), name: 'Prüfer', text: 'Eine Minute ohne Kratzer', until: g.t + 12 };
+    g.honk();
+    ok(g.muster.stats.gruss === 1 && !g.wetten.bet, `Erste Hupe mit Angebot neben dem reisenden Brunnen: Gruß ${g.muster.stats.gruss}, Wette ${g.wetten.bet ? 'angenommen' : 'offen'}`);
+    g.honk();
+    ok(g.muster.stats.gruss === 1 && !!g.wetten.bet, `Zweite Hupe: Gruß ${g.muster.stats.gruss}, Wette ${g.wetten.bet ? 'angenommen' : 'nicht angenommen'}`);
+  }
+
+  // … ebenso der Übertragungswagen am Rand („Hupen bringt Adam ins Fernsehen“, memes.js). Code-Audit 11 R47-D1,
+  // 20.12.2026: Stand ein Angebot, nahm die Hupe neben ihm die Wette an, Mini Adam kam nicht ins Fernsehen, und beim
+  // Vorbeifahren schrieb der Chat „Nicht gehupt? Kein Fernsehen 😅“. Und die Klasse: Jeder Empfänger der Hupe, den
+  // Game.honk nach der Wette fragt, hat in Wetten.horn seine Abwägung (sonst nimmt die Wette ihm die Hupe weg).
+  {
+    const S = makeStream({ driver: DRIVERS.mittel, seed: 3, endless: true });
+    const g = S.game;
+    for (let i = 0; i < 400 && g.world.trip().section.kind !== 'ab'; i++) S.step(1);
+    S.step(5);
+    g.memes.wagen = { s: g.player.s + 80, id: null, seen: true, honked: false };
+    ok(!g.wetten.quiet(), 'Ein Wettangebot ist möglich, während der Übertragungswagen auf die Hupe wartet');
+    g.wetten.offer = { kind: 'sauber', w: WETTEN.sauber.make(g, () => 0), name: 'Prüfer', text: 'Eine Minute ohne Kratzer', until: g.t + 12 };
+    g.honk();
+    ok(g.memes.tvAuftritte === 1 && !g.wetten.bet, `Erste Hupe mit Angebot neben dem Übertragungswagen: Fernsehen ${g.memes.tvAuftritte}, Wette ${g.wetten.bet ? 'angenommen' : 'offen'}`);
+    g.honk();
+    ok(g.memes.tvAuftritte === 1 && !!g.wetten.bet, `Zweite Hupe am Übertragungswagen: Fernsehen ${g.memes.tvAuftritte}, Wette ${g.wetten.bet ? 'angenommen' : 'nicht angenommen'}`);
+    const n0 = S.log.chat.length;
+    for (let i = 0; i < 20 && g.memes.wagen; i++) S.step(0.5);
+    const { UEWAGEN } = await import('../src/data-memes.js');
+    ok(!S.log.chat.slice(n0).some((c) => UEWAGEN.vorbei.includes(c.text)), 'Nach dem Hupen am Übertragungswagen: „nicht gehupt“ im Chat');
+    const honk = /\n  honk\(byChat = false\) \{([\s\S]*?)\n  \}/.exec(src('game/game.js'))?.[1] || '';
+    const nach = honk.slice(honk.indexOf('this.wetten.horn()'));
+    const empf = [...nach.matchAll(/this\.(\w+)\.(?:horn|honk)\(\)/g)].map((m) => m[1]).filter((k) => k !== 'wetten');
+    const horn = /\n  horn\(\) \{([\s\S]*?)\n  \}/.exec(src('game/wetten.js'))?.[1] || '';
+    ok(honk && empf.length >= 2, `Game.honk: Empfänger der Hupe nach der Wette nicht gefunden (${empf})`);
+    for (const k of empf) ok(new RegExp(`g\\.${k}\\??\\.`).test(horn), `Wetten.horn wägt den Empfänger der Hupe „${k}“ nicht ab (Game.honk fragt ihn nach der Wette)`);
   }
 
   // von selbst: Muster kommen, und keines kurz vor einer Ausfahrt, die der Plan nimmt (man sähe es nie)

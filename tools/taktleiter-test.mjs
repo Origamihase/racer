@@ -17,6 +17,7 @@
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { CHAT } from '../src/data.js';
 import { untag } from '../src/game/game.js';
+import { places } from '../src/map/graph.js';
 
 let fails = 0;
 let checks = 0;
@@ -190,6 +191,40 @@ console.log(`1. Takt-Leiter: Zuschlag+vorbei ${vorbeiN}, Rennen endet ${rennenN}
   }
   ok(lagen === 5, `2. nur ${lagen} von 5 Lagen`);
   console.log(`2. Rennen, die der Zuschlag beendet, nach dem Vorbeirollen: ${lagen} Lagen`);
+}
+
+// --- 3. Der Chat zum Zuschlag behauptet nur, was stimmt (Code-Audit 11 R46-G1) ---------------------------------------
+// „Schon wieder derselbe Ort?“ und „Da war Adam doch schon!“ (CHAT.zuschlag) kamen bei jedem Zuschlag, auch an einem
+// Ort, an dem Mini Adam noch nie war (ohne Album: bei etwa jedem zwölften Zuschlag eine der beiden). Seitdem tragen sie
+// das Stichwort wieder (FACTS): Am Ziel der Runde steht schon eine Folge im Album. Jede Zeile des Chats, die sagt, dass
+// er schon dort war, trägt es; und gezogen wie im Spiel (chatLine) kommen sie ohne Album nie, mit dem Ziel im Album ja.
+{
+  const zeilen = new Set();
+  const sammle = (o) => (Array.isArray(o) ? o.forEach(sammle) : o && typeof o === 'object' ? Object.values(o).forEach(sammle) : typeof o === 'string' && zeilen.add(o));
+  sammle(CHAT);
+  const SCHON = /derselbe Ort|da war \S+( \S+)? doch schon|waren wir doch schon|schon mal hier gewesen/i;
+  const tag = (l) => (l[0] === '[' ? l.slice(1, l.indexOf(']')).split(' ') : []);
+  const behaupten = [...zeilen].filter((l) => SCHON.test(l));
+  const ohne = behaupten.filter((l) => !tag(l).includes('wieder'));
+  ok(behaupten.length >= 2 && !ohne.length, `3. ${ohne.length} von ${behaupten.length} Zeilen sagen „schon dort gewesen“ ohne Stichwort wieder, etwa „${ohne[0]}“`);
+  const zieh = (album) => {
+    const S = makeStream({ driver: DRIVERS.mittel, seed: 3, endless: true, album });
+    const g = S.game;
+    for (let k = 0; k < 120 && !g.navi.target; k++) S.step(1);
+    ok(!!g.navi.target, '3. kein Ziel nach 120 s');
+    if (!g.navi.target) return { n: 0, ort: '' };
+    if (g.auction.phase === 'offen') g.zuschlag();
+    const schon = CHAT.zuschlag.filter((l) => SCHON.test(l)).map(untag);
+    let n = 0;
+    for (let k = 0; k < 400; k++) if (schon.includes(g.chatLine(CHAT.zuschlag))) n++;
+    return { n, ort: g.navi.target.name, key: places[g.navi.target.place].key };
+  };
+  // (mit einer Folge an jedem Ort der Karte im Album steht auch das Ziel darin)
+  const neu = zieh(null);
+  const dort = zieh(places.map((p) => ({ p: p.key })));
+  ok(neu.n === 0, `3. Zuschlag für ${neu.ort} ohne Album: „schon dort gewesen“ ${neu.n}× von 400`);
+  ok(dort.n > 0, `3. Zuschlag für ${dort.ort} mit seiner Folge im Album: „schon dort gewesen“ ${dort.n}× von 400`);
+  console.log(`3. Zuschlag-Chat „schon dort gewesen“: ${behaupten.length} Zeilen; ${neu.ort} ohne Album ${neu.n}×, mit Album ${dort.n}× von 400`);
 }
 
 console.log(`taktleiter-test: ${checks} Prüfungen, ${fails} Fehler`);

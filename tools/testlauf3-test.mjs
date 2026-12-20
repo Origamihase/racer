@@ -709,6 +709,62 @@ let stream12;
   ok(builtCockpit >= 14 && builtCockpit <= 15 && builtHud >= 14 && builtHud <= 15 && builtNone === 0 && !scr.live, `Zustand des Mittelbildschirms je Sekunde: Cockpit ${builtCockpit}, Kärtchen ${builtHud}, ohne beides ${builtNone}`);
   ok(/const scr = game\.screenState && cockpit\.screen\.due\(dt, cockpitOn\) \? safeScreen\(\) : null;/.test(mainSource()), 'main.js baut den Zustand des Mittelbildschirms in jedem Bild');
 
+  // Was das Kärtchen aus dem Mittelbildschirm holt, zeigt nichts, was erst ein Bild aus dem Cockpit füllt (Code-Audit 11
+  // R45-A1, 20.12.2026: In R malte der Bildschirm auch für das Kärtchen das ruhige Feld und den schwarzen Rahmen der
+  // Rückfahrkamera über die Karte – deren Bild zeichnet aber nur das Cockpit, rearcam.js. In der Drohnenansicht war beim
+  // Zurücksetzen am Brunnen 65 % der Navi-Karte ein leerer schwarzer Kasten.) Gezeichnet in einen Kontext, der jede
+  // Fläche, jedes Bild und jede Schrift mit ihrem Umriss mitschreibt: Im Ausschnitt der Karte zeichnet der Bildschirm
+  // ohne Cockpit in jedem Gang dasselbe wie in D; im Cockpit kommt in R der Rahmen der Kamera dazu.
+  {
+    const { Damage } = await import('../src/game/damage.js');
+    const malt = (gear, live) => {
+      const ops = [];
+      let box = null;
+      let fill = '';
+      const pt = (x, y) => {
+        box = box ? [Math.min(box[0], x), Math.min(box[1], y), Math.max(box[2], x), Math.max(box[3], y)] : [x, y, x, y];
+      };
+      const ctx = new Proxy({}, {
+        get(o, k) {
+          if (k === 'fillStyle') return fill;
+          if (k === 'beginPath') return () => void (box = null);
+          if (k === 'moveTo' || k === 'lineTo') return (x, y) => pt(x, y);
+          if (k === 'arcTo') return (x1, y1, x2, y2) => (pt(x1, y1), pt(x2, y2));
+          if (k === 'quadraticCurveTo' || k === 'bezierCurveTo') return (...a) => { for (let i = 0; i + 1 < a.length; i += 2) pt(a[i], a[i + 1]); };
+          if (k === 'rect' || k === 'roundRect') return (x, y, w, h) => (pt(x, y), pt(x + w, y + h));
+          if (k === 'arc' || k === 'ellipse') return (x, y, r) => (pt(x - r, y - r), pt(x + r, y + r));
+          if (k === 'fill') return () => box && ops.push(['fill', fill, ...box]);
+          if (k === 'fillRect') return (x, y, w, h) => ops.push(['fillRect', fill, x, y, x + w, y + h]);
+          if (k === 'drawImage') return (img, ...a) => ops.push(['drawImage', ...(a.length >= 8 ? a.slice(4, 8) : a.slice(0, 4))]);
+          if (k === 'fillText') return (s, x, y) => ops.push(['fillText', String(s), x, y, x, y]);
+          if (k === 'measureText') return (s) => ({ width: String(s).length * 10 });
+          if (k === 'createLinearGradient' || k === 'createRadialGradient' || k === 'createPattern') return () => ({ addColorStop() {} });
+          if (k === 'getImageData' || k === 'createImageData') return (x, y, w, h) => ({ data: new Uint8ClampedArray(4 * (w || 1) * (h || 1)), width: w, height: h });
+          return k in o ? o[k] : () => {};
+        },
+        set(o, k, v) {
+          if (k === 'fillStyle') fill = typeof v === 'string' ? v : '[verlauf]';
+          else o[k] = v;
+          return true;
+        },
+      });
+      const scr = Object.create(CenterScreen.prototype);
+      Object.assign(scr, { ctx, live, hudOut: !live, spin: 1.2, step: 1 / 15, edges: [], navi: { draw() {} } });
+      const dmg = new Damage(3);
+      scr.draw({ dark: false, battery: 64, gear, speedKmh: 6, limit: 0, playerX: 9, leftLane: 0, cars: [], s: 0, clock: '12:00', temp: 17, funkloch: 0, wiperOn: false, heizung: false, damage: dmg, lowBattery: null, konfetti: false, trunk: 0, nav: { visible: live } });
+      const M = MAP_SRC;
+      return ops.filter((q) => q[0] === 'drawImage' ? true : q[q.length - 2] > M.x && q[q.length - 4] < M.x + M.w && q[q.length - 1] > M.y && q[q.length - 3] < M.y + M.h).map((q) => JSON.stringify(q));
+    };
+    const d = malt('D', false);
+    for (const g of ['R', 'P', 'N']) {
+      const x = malt(g, false);
+      const neu = x.filter((q) => !d.includes(q));
+      ok(neu.length === 0 && x.length === d.length, `Kärtchen der Drohne in ${g}: Der Bildschirm zeichnet über die Karte, was in D nicht dort steht: ${neu.slice(0, 3).join(' ')}`);
+    }
+    const imCockpit = malt('R', true).filter((q) => !malt('D', true).includes(q));
+    ok(imCockpit.some((q) => q.includes('#0b0c0e')), 'Cockpit in R: kein Rahmen für das Bild der Rückfahrkamera');
+  }
+
   // nur in der Drohnenansicht während der Fahrt (main.js), im Cockpit nie (style.css); HUD und Kärtchen nennen dieselbe Zahl
   const main = mainSource();
   const css = readFileSync(new URL('../docs/style.css', import.meta.url), 'utf8');

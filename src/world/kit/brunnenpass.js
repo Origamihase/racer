@@ -80,27 +80,45 @@ export const REAL = {
   Rom: { name: 'Trevi-Brunnen', kinds: ['fountainDolphin'], fig: 'neptun', stone: 'travertin', mat: 'stein' },
 };
 
-// Was der Ort ist (Steckbrief-Zeile, Name) → Figuren mit Gewicht
-const RULES = [
-  [/Zeche|Bergbau|Bergmann|Bergstadt|\bErz|Kohle|Silber|Kupfer|Revier|Schacht|Saline|Salz/, { bergmann: 6, schmied: 1.5, zahnrad: 1 }],
+// Was der Ort ist (Steckbrief-Zeile, Name) → Figuren mit Gewicht. Ein Wortteil gilt nicht, wo er etwas anderes meint:
+// der Erzbischof (Narbonne) ist kein Erz, Kupferdächer und Kupfertürme (Stockholm, Kopenhagen) sind kein Kupferbergbau
+// (Audit 11 R44-P2; tools/brunnentexte-test.mjs prüft die Wörter aller Steckbriefe gegen FALSCHE_FREUNDE). Ebenso sind
+// Glasbauten, Glastürme und Glaserker (Eschborn, Vancouver, Houston, Bilbao) Bauweise, keine Glashütte, der Autohof
+// (Geiselwind) ist keine Autoindustrie, Burg Stahleck (Bacharach) kein Stahlwerk, die Waldenser (Walldorf) kein Wald,
+// die Main Street (Bay Lake) nicht der Main, die Art-déco-Türme (Detroit) keine Stadtbefestigung, „südlich von Bergen“
+// (Halhjem) sind keine Berge und die „Königin der Hanse“ (Lübeck) keine Königin (Code-Audit 11 R45-D1, 20.12.2026:
+// Eschborn bekam einen Zahnradbrunnen, Vancouver und Geiselwind einen Schmied, Walldorf den Bären, Halhjem den Hirsch)
+// Was nur der Text davor ausnimmt, steht in NICHT_GEMEINT, nicht als Rückblick (?<!…) in RULES.
+export const RULES = [
+  [/Zeche|Bergbau|Bergmann|Bergstadt|\bErz(?!bisch)|Kohle|Silber|Kupfer(?!dach|dächer|türm)|Revier|Schacht|Saline|Salz/, { bergmann: 6, schmied: 1.5, zahnrad: 1 }],
   [/Wein|Winzer|Reben|Riesling|Sekt/, { winzer: 6, engel: 1 }],
   [/Hanse|Kogge/, { kogge: 6, anker: 2 }],
   [/Hafen|Schiff|Werft|Küste|Meer|Ostsee|Nordsee|Insel|Strand|Leuchtturm/, { anker: 3, fischer: 2.5, kogge: 1.5, fisch: 1.5, neptun: 1 }],
-  [/Fluss|Ufer|Fähre|\bMain\b|Rhein|Donau|Elbe|Mosel|Lahn|Neckar|Weser|Fulda|Kinzig|Saale|Ruhr|Isar|\bInn\b|Havel|Spree|Oder|\bSee\b/, { fischer: 1.6, waescherin: 1.4, fisch: 1.2, neptun: 0.6 }],
+  [/Fluss|Ufer|Fähre|\bMain\b(?! Street)|Rhein|Donau|Elbe|Mosel|Lahn|Neckar|Weser|Fulda|Kinzig|Saale|Ruhr|Isar|\bInn\b|Havel|Spree|Oder|\bSee\b/, { fischer: 1.6, waescherin: 1.4, fisch: 1.2, neptun: 0.6 }],
   [/Burg|Ritter|Festung|Stadtmauer|Wehr|Türme|Tore|Zitadelle/, { ritter: 3, loewe: 1, adler: 1 }],
   [/Kloster|Abtei|\bDom\b|Bischof|Stift|Wallfahrt|Mönch|Bonifatius|Kirche|Kathedrale/, { moench: 3, madonna: 2.5, engel: 1.5 }],
-  [/Kaiser|König|Pfalz|Residenz|Schloss|Fürst|Herzog|Graf|Krönung/, { kaiser: 3, krone: 2, loewe: 1.5, adler: 1.5, pferd: 1 }],
+  [/Kaiser|König(?!in der)|Pfalz|Residenz|Schloss|Fürst|Herzog|Graf|Krönung/, { kaiser: 3, krone: 2, loewe: 1.5, adler: 1.5, pferd: 1 }],
   [/Reichsstadt|Rathaus|Gericht|Recht/, { justitia: 2.5, adler: 1 }],
   [/Universit|Gelehrt|Hochschule|Studenten/, { gelehrter: 5, globus: 1.5 }],
   [/\bKur|Heilbad|Therm|Quelle|Sole|Bäder|\bBad\b/, { nymphe: 4, engel: 1 }],
   [/Markt|Handel|Messe|Kaufleute|Händler|Krämer/, { marktfrau: 2.5, justitia: 1, globus: 1 }],
-  [/Industrie|Fabrik|Stahl|Textil|\bGlas|Porzellan|\bAuto|\bWerke?\b|Hütte|Chemie|Weber/, { zahnrad: 3, schmied: 2.5 }],
+  [/Industrie|Fabrik|Stahl(?!eck)|Textil|\bGlas(?!bau|türm|erker)|Porzellan|\bAuto(?!hof|bahn)|\bWerke?\b|Hütte|Chemie|Weber/, { zahnrad: 3, schmied: 2.5 }],
   [/Bauern|Dorf|Obst|Felder|Börde|Landwirtschaft|Höfe|Acker|Weiden|Wiesen|\bHof\b/, { bauer: 2, hahn: 2, ochse: 1.2, gans: 1.2, storch: 1 }],
-  [/Wald|Spessart|Vogelsberg|Rhön|Harz|Gebirge|Taunus|Odenwald|Eifel|Hunsrück|Schwarzwald|Alpen|Berge|Jagd/, { hirsch: 3, baer: 1.5 }],
+  [/Wald(?!enser)|Spessart|Vogelsberg|Rhön|Harz|Gebirge|Taunus|Odenwald|Eifel|Hunsrück|Schwarzwald|Alpen|Berge|Jagd/, { hirsch: 3, baer: 1.5 }],
   [/Grimm|Märchen|Rotkäppchen|Schwalm|Dornröschen/, { rotkaeppchen: 6 }],
   [/Fasnacht|Fastnacht|Karneval|Narr|Eulenspiegel/, { narr: 5 }],
   [/Storch/, { storch: 5 }],
 ];
+/**
+ * Wendungen, in denen ein Regelwort nur wegen des Texts davor etwas anderes meint („südlich von Bergen“: die Stadt;
+ * die Art-déco-Türme: Hochhäuser). Sie werden vor den Regeln gleich lang mit Leerzeichen überschrieben (regelText).
+ * Ein Rückblick (?<!…) in RULES ginge auch, aber den versteht Safari erst ab 16.4 – das Spiel läuft ab Safari 16.0
+ * (build.mjs target), und esbuild macht daraus ein new RegExp(…), das dort beim Laden wirft: Kein Modul lief, das
+ * Ladebild stand für immer (Code-Audit 11 R46-D1, 20.12.2026; tools/mindestbrowser-test.mjs).
+ */
+export const NICHT_GEMEINT = /von Berge|Art-déco-Türme/g;
+/** Der Text, auf den die Regeln schauen: t ohne die Wendungen aus NICHT_GEMEINT (gleich lang, Stellen bleiben). */
+export const regelText = (t) => t.replace(NICHT_GEMEINT, (m) => ' '.repeat(m.length));
 // was jeder Ort bekommen kann, je Größe (wenig Gewicht: die Regeln des Steckbriefs gehen vor)
 const POOL = {
   dorf: { hahn: 1, gans: 1, storch: 0.8, bauer: 1, ochse: 0.7, baer: 0.8, fisch: 0.6, marktfrau: 0.4, heinzel: 0.4 },
@@ -121,7 +139,8 @@ const ABROAD = {
   kolonial: { fisch: 1, anker: 1, engel: 1, globus: 0.8 },
   altstadt: { loewe: 1, adler: 1, ritter: 0.8, madonna: 0.8, kaiser: 0.6 },
 };
-const NOT_ABROAD = new Set(['bergmann', 'heinzel', 'rotkaeppchen', 'narr', 'storch', 'gelehrter']);
+/** Figuren, die im Ausland nur stehen, wenn der Steckbrief sie nennt. */
+export const NOT_ABROAD = new Set(['bergmann', 'heinzel', 'rotkaeppchen', 'narr', 'storch', 'gelehrter']);
 
 // Steine nach den Fassadenfarben des Orts (Paletten aus steckbrief.js WALLS) und nach der Bauweise
 const WALL_STONE = [
@@ -152,7 +171,7 @@ function figureWeights(place) {
   const size = sizeOf(place.pop ?? 0);
   const home = (place.cc ?? 'DE') === 'DE';
   // die Zeile des Steckbriefs (der Ortsname nur, wenn er „Bad …“ heißt: Fulda heißt nach dem Fluss, ist aber keine Fischerstadt)
-  const text = `${pr.note}${/^Bad /.test(place.name) ? ' Bad' : ''}`;
+  const text = regelText(`${pr.note}${/^Bad /.test(place.name) ? ' Bad' : ''}`);
   const w = new Map();
   for (const [re, figs] of RULES) if (re.test(text)) for (const [f, v] of Object.entries(figs)) bump(w, f, v);
   for (const [f, v] of Object.entries(POOL[size])) bump(w, f, v * 0.6);
@@ -160,7 +179,7 @@ function figureWeights(place) {
     // Japan: nur, was dort hingehört (Karpfen, die Hirsche von Nara, Hahn, Kugel)
     if (pr.looks[0][0] === 'japanese') return new Map(Object.entries(ABROAD.japanese).map(([f, v]) => [f, v * v]));
     for (const [look, share] of pr.looks) for (const [f, v] of Object.entries(ABROAD[look] ?? {})) bump(w, f, v * share * 2);
-    for (const f of NOT_ABROAD) if (!RULES.some(([re, figs]) => figs[f] && re.test(pr.note))) w.delete(f);
+    for (const f of NOT_ABROAD) if (!RULES.some(([re, figs]) => figs[f] && re.test(regelText(pr.note)))) w.delete(f);
   }
   // Hessen und die Schwalm: Grimms Märchen
   if (home && (place.lat ?? 0) > 50.2 && (place.lat ?? 0) < 51.4 && (place.lon ?? 0) > 8.3 && (place.lon ?? 0) < 10 && size !== 'gross') bump(w, 'rotkaeppchen', 0.35);

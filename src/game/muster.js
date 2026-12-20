@@ -135,13 +135,22 @@ export class Verkehrsmuster {
     }
   }
 
-  /** Die Hupe: Ist der reisende Brunnen nah, ist es ein Gruß wie an einen am Rand (einmal je Transport). */
-  horn() {
+  /**
+   * Wartet der reisende Brunnen auf seinen Gruß – ungegrüßt und noch nicht überholt (nah: gerade in Grußweite, die
+   * Hupe gälte ihm)? Wie ein Brunnen am Rand geht er einem Wettangebot vor (wetten.js quiet, horn).
+   */
+  grussOffen(nah = false) {
     const S = this.schwer;
     if (!S || S.greeted) return false;
+    const ds = S.car.s - this.g.player.s;
+    return ds >= -30 && (!nah || ds <= MUSTER.schwer.greet);
+  }
+
+  /** Die Hupe: Ist der reisende Brunnen nah, ist es ein Gruß wie an einen am Rand (einmal je Transport). */
+  horn() {
+    if (!this.grussOffen(true)) return false;
+    const S = this.schwer;
     const g = this.g;
-    const ds = S.car.s - g.player.s;
-    if (ds < -30 || ds > MUSTER.schwer.greet) return false;
     S.greeted = true;
     this.stats.gruss++;
     g.ui.toast('⛲ Gruß an den reisenden Brunnen!', 'good', 'schwer');

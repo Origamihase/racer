@@ -556,7 +556,8 @@ console.log('5. Intro: erst Wir sind live, dann Partypeople beim Winken:');
   ok(PARTYPEOPLE.say === 'Partypeople!' && !('wave' in PARTYPEOPLE), `Gruß: ${PARTYPEOPLE.say}`);
   // die Stellen aus main.js: der Beginn des Streams, sein Aufruf in der Szene und beim Losfahren, das Winken danach
   const fn = main.match(/function streamStart\(\) \{[\s\S]*?\n\}/);
-  const scene = main.match(/^\s*if \(t >= S\.live && !run\.hello\) streamStart\(\);$/m);
+  // (nach dem Ende des Streams – ein anderer Tab beginnt einen, endHere – geht er in der Szene nicht mehr live: R46-D3)
+  const scene = main.match(/^\s*if \(t >= S\.live && !run\.hello && !game\.over\) streamStart\(\);$/m);
   const drive = main.match(/^\s*if \(!chargeRun\.hello\) streamStart\(\);$/m);
   const late = main.match(/^\s*if \(chargeRun\.said && chargeRun\.waveT < 0\) game\.waveAt\('intro'\);$/m);
   const lines = main.match(/const CHARGE_LINES = \{[^\n]*\};/);
@@ -583,7 +584,7 @@ console.log('5. Intro: erst Wir sind live, dann Partypeople beim Winken:');
         game: { t: 0, studio: { voice: () => 'sprachstudio' }, syncStart: () => 'Partypeople! Gebt mir eine 3482.', greet: (d, still = 0) => log.push({ t: env.stateT, what: 'greet', d, still, inScene: env.state === 'charge' }), waves: { ask: () => log.push({ t: env.stateT, what: 'wave-scene' }) }, waveAt: () => log.push({ t: env.stateT, what: 'wave-drive' }) },
       };
       const streamStart = new Function('env', `with (env) { ${fn[0]}; return streamStart; }`)(env);
-      const tick = new Function('t', 'S', 'run', 'streamStart', scene[0]);
+      const tick = new Function('t', 'S', 'run', 'streamStart', 'game', scene[0]);
       const toDrive = new Function('chargeRun', 'streamStart', 'game', drive[0] + '\n' + late[0]);
       const pump = (t) => {
         if (cur && t >= cur.t0 + cur.dur) {
@@ -600,7 +601,7 @@ console.log('5. Intro: erst Wir sind live, dann Partypeople beim Winken:');
       let t = 0;
       for (; t < Math.min(skipAt, SCENE.end); t += 1 / 30) {
         env.stateT = env.simT = env.worldT = t;
-        tick(t, SCENE, env.chargeRun, streamStart);
+        tick(t, SCENE, env.chargeRun, streamStart, env.game);
         pump(t);
       }
       env.state = 'drive';

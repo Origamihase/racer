@@ -232,5 +232,48 @@ for (const S of STREAMS) {
   console.log(`3. Geld nach dem Ende: ${dateien.length} Dateien, ${spaeter} Spenden und ${abzuege} Abzug über later (Ausnahmen mit Grund); ${geprueft} Streams endeten mit ausstehenden Ortsspenden; Ende und Zahlung im selben Bild`);
 }
 
+// --- 4. Neu VIP und ein eigenes Abo (neu oder verlängert): jeder Name höchstens einmal je Stream, Statistik und „Danke an“ gleich
+// (Code-Audit 11 R47-E2, 20.12.2026: Seit R20-D2 gaben die Discord-Fans beides nur einmal, ein gewürfelter Zuschauername
+// konnte es zweimal – Keim 1037, 40 min: „Neuer VIP im Live-Bereich: Erdbeerkuchen“ nach 495 und 1637 s, und der Abspann
+// nannte in der Statistik „neue VIPs 40“, unter „Danke an“ „Neue VIPs · 39 VIPs“; „frikadellenfreund hat ein Abo
+// abgeschlossen“ zweimal, Keim 1000. Gezählt wird, was James schreibt.)
+{
+  const extra = [
+    { seed: 1037, driver: DRIVERS.zuegig, endless: false },
+    { seed: 1000, driver: DRIVERS.mittel, endless: true, charge: true },
+  ];
+  const ext = [];
+  for (const S of extra) {
+    const sim = makeStream({ driver: S.driver, seed: S.seed, live: true, endless: S.endless, charge: !!S.charge });
+    sim.step(2400);
+    if (!sim.game.over) sim.game.end('quit');
+    ext.push({ seed: S.seed, sim, o: sim.game.over });
+  }
+  let vips = 0;
+  let abos = 0;
+  for (const R of [...runs, ...ext]) {
+    const W = `Keim ${R.seed}`;
+    const namen = (re) => R.sim.log.chat.filter((m) => m.bot === 'james').map((m) => re.exec(m.text)?.[1]).filter(Boolean);
+    const vip = namen(/^Neuer VIP im Live-Bereich: (.+?)(?: – | \()/);
+    const abo = namen(/^(.+) hat ein Abo abgeschlossen/);
+    // (… und wer ein Abo abschließt oder verlängert, tut das nur einmal – nicht beides, nicht zweimal verlängern.
+    // Code-Audit 11 R48-D1, 20.12.2026: Stammgäste verlängerten bis zu achtmal in 40 Minuten, „ElsaEdith verlängert das
+    // Abo – schon 5 Monate dabei!“, in allen zehn Streams der Probe; Keim 845 „zugfaelltaus“ verlängerte und schloss
+    // danach ab)
+    const verl = namen(/^(.+) verlängert das Abo/);
+    vips += vip.length;
+    abos += abo.length + verl.length;
+    for (const [art, l] of [['neu VIP', vip], ['Abo abgeschlossen oder verlängert', [...abo, ...verl]]]) {
+      const doppelt = [...new Set(l.filter((n, i) => l.indexOf(n) !== i))];
+      ok(!doppelt.length, `${W}: ${art} mehrfach: ${doppelt.map((n) => `${n} ${l.filter((x) => x === n).length}×`).join(', ')}`);
+    }
+    const row = renderAbspann(R.o).rows.find(([k]) => k === 'Unterstützt · Abos · neue VIPs');
+    const danke = thanksGroups(R.o.fans).find((x) => x.id === 'vips');
+    const n = danke ? danke.names.length : 0;
+    ok(row && row[1].endsWith(' · ' + fmtNum(n)) && R.o.stats.vips === vip.length, `${W}: Statistik „${row && row[1]}“, unter „Danke an“ ${n} neue VIPs, James meldete ${vip.length}`);
+  }
+  console.log(`4. Neu VIP und Abo einmal je Name: ${vips} neue VIPs und ${abos} Abos (neu und verlängert) in ${runs.length + ext.length} Streams, Statistik wie „Danke an“`);
+}
+
 console.log(`${checks - fails}/${checks} Prüfungen bestanden`);
 if (fails) process.exit(1);

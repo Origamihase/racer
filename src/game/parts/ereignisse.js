@@ -221,6 +221,14 @@ export const FACTS = {
   // nur darunter. (Code-Audit 11 R41-D1, 20.12.2026: Der erste Rekord kommt bei 600 bis 1.000 Zuschauern, jeder spätere
   // erst über der Spitze eines Raids, rund 50.000 – beide Male stimmte eine der Zeilen nicht)
   ueber6500: (g) => g.viewers > 6500,
+  // … und für den Chat zum Zuschlag (CHAT.zuschlag): wieder – am Ziel der Runde (auch hinter einem Zwischenstopp, haupt)
+  // steht schon eine Folge im Album, Mini Adam war also schon dort. (Code-Audit 11 R46-G1, 20.12.2026: „Schon wieder
+  // derselbe Ort?“ und „Da war Adam doch schon!“ kamen bei etwa jedem zwölften Zuschlag, auch an Orten, an denen er nie war;
+  // in diesem Stream besuchte Orte bietet niemand, ETAPPEN)
+  wieder: (g) => {
+    const t = g.navi.haupt || g.navi.target;
+    return !!t && g.navi.albumOrte.has(placeKey(t.place));
+  },
   unter16174: (g) => g.viewers < 16174,
   unter30995: (g) => g.viewers < 30995,
 };

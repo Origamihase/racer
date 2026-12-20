@@ -528,11 +528,21 @@ export class Memes {
     else if (kind === 'tombola' && this.chance(0.4)) this.say(this.pick(TOMBOLA));
   }
 
+  /**
+   * Wartet ein Übertragungswagen auf die Hupe – eingeplant und noch nicht angehupt (nah: in Sicht und nah genug, die
+   * Hupe gälte ihm)? Wie ein Brunnen am Rand geht er einem Wettangebot vor (wetten.js quiet, horn; Code-Audit 11 R47-D1).
+   */
+  wagenOffen(nah = false) {
+    const w = this.wagen;
+    if (!this.active || !w || w.honked) return false;
+    return !nah || (w.seen && Math.abs(w.s - this.g.player.s) <= WAGEN_RULE.near);
+  }
+
   /** Gehupt (Game.honk): Steht ein Übertragungswagen nah genug, ist Mini Adam kurz im Fernsehen. */
   honk() {
     const w = this.wagen;
     const g = this.g;
-    if (!this.active || !w || !w.seen || w.honked || Math.abs(w.s - g.player.s) > WAGEN_RULE.near) return false;
+    if (!this.wagenOffen(true)) return false;
     w.honked = true;
     this.tvAuftritte++;
     g.ui.dropKey?.('uewagen');

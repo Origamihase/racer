@@ -17,6 +17,7 @@ import { ASPHALT, RAIL, wetAsphalt, wetRail } from '../road.js';
 import { LAYER, blendGround, meadowTexture } from './ground.js';
 import { STREET, profileOf } from '../kit/layout.js';
 import { PAVES } from '../kit/steckbrief.js';
+import { TROCKEN_MAX } from '../dach.js';
 import { places } from '../../map/graph.js';
 import { PAVEMENT } from '../kit/street.js';
 import { squareOf, squareWeight, kitTown } from './plan.js';
@@ -461,6 +462,59 @@ export function markMaterial(layer) {
   return m;
 }
 
+/**
+ * Trocken unter großen Dächern (world/dach.js TROCKEN_MAX; Entscheidung des Eigentümers 20.12.2026: „Ja, unter großen
+ * Dächern trocken“): Unter den Kästen uTrocken (Meter voraus d0, d1 und seitlich x0, x1 in der ungebogenen Welt, wie
+ * der Spieler) nimmt das Material seine trockenen Werte uDry = (Rauheit, Faktor der Farbe, Faktor der Spiegelung) – über
+ * TROCKEN_RAND Meter weich, wie der Regen unter dem Dach (dach.js DACH_RAND). Leer: weit weg.
+ */
+export const TROCKEN_RAND = 1.0;
+export function trockenAnteil(boxes, d, x) {
+  let k = 0;
+  for (const b of boxes) {
+    const e = Math.min(d - b.x, b.y - d, x - b.z, b.w - x);
+    const t = Math.min(1, Math.max(0, (e + TROCKEN_RAND / 2) / TROCKEN_RAND));
+    k = Math.max(k, t * t * (3 - 2 * t));
+  }
+  return k;
+}
+export function trockenPatch(m, shared, key) {
+  const base = m.onBeforeCompile;
+  const dry = { uDry: { value: new THREE.Vector3(m.roughness, 1, 1) } };
+  m.userData.trocken = dry.uDry;
+  m.userData.trockenKaesten = shared.uTrocken; // (für Prüfungen: die Kästen relativ zum Wagen)
+  m.onBeforeCompile = (sh, renderer) => {
+    base(sh, renderer);
+    Object.assign(sh.uniforms, shared, dry);
+    sh.vertexShader = 'varying vec2 vTrocken;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+  #ifdef USE_INSTANCING
+    vec4 trockenW = modelMatrix * instanceMatrix * vec4(transformed, 1.0);
+  #else
+    vec4 trockenW = modelMatrix * vec4(transformed, 1.0);
+  #endif
+  vTrocken = vec2(-trockenW.z, trockenW.x);`);
+    const env = THREE.ShaderChunk.envmap_physical_pars_fragment.replaceAll('* envMapIntensity;', '* envMapIntensity * trockenEnv;');
+    sh.fragmentShader = `uniform vec4 uTrocken[${TROCKEN_MAX}];\nuniform vec3 uDry;\nvarying vec2 vTrocken;\nfloat trockenEnv = 1.0;\n` + sh.fragmentShader
+      .replace('#include <envmap_physical_pars_fragment>', env)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+  float trockenK = 0.0;
+  for (int i = 0; i < ${TROCKEN_MAX}; i++) {
+    vec4 b = uTrocken[i];
+    float e = min(min(vTrocken.x - b.x, b.y - vTrocken.x), min(vTrocken.y - b.z, b.w - vTrocken.y));
+    trockenK = max(trockenK, smoothstep(${(-TROCKEN_RAND / 2).toFixed(2)}, ${(TROCKEN_RAND / 2).toFixed(2)}, e));
+  }
+  roughnessFactor = mix(roughnessFactor, uDry.x, trockenK);
+  diffuseColor.rgb *= mix(1.0, uDry.y, trockenK);
+  trockenEnv = mix(1.0, uDry.z, trockenK);`);
+  };
+  m.customProgramCacheKey = () => key + '-trocken';
+  return m;
+}
+
+// (Asphalt bei Nässe w und trocken, für die Werte unter großen Dächern: dieselbe Rechnung wie road.js wetAsphalt)
+const NASS = { roughness: 0, envMapIntensity: 0, color: new THREE.Color() };
+const TROCKEN = { roughness: 0, envMapIntensity: 0, color: new THREE.Color() };
+
 export class RoadMaterials {
   constructor() {
     this.asphaltTex = asphaltTexture();
@@ -486,6 +540,28 @@ export class RoadMaterials {
     // Äcker (fieldplan.js): Farbe der Feldfrucht je Ecke, Reihen aus der Textur
     this.field = W.lambert({ map: fieldTexture(), vertexColors: true, side: THREE.DoubleSide, ...LAYER.patch });
     this.wet = 0;
+    // trocken unter großen Dächern (trockenPatch, setTrocken): Asphalt und Markierung, die beiden einzigen Flächen
+    // der Fahrbahn, die im Regen glänzen (Gehweg und Pflaster der Terminals sind matt)
+    this.trockenU = { uTrocken: { value: Array.from({ length: TROCKEN_MAX }, () => new THREE.Vector4(1e5, 1e5, 0, 0)) } };
+    trockenPatch(this.asphalt, this.trockenU, 'curved-world-asphalt');
+    trockenPatch(this.asphaltUnder, this.trockenU, 'curved-world-asphalt');
+    trockenPatch(this.mark, this.trockenU, 'curved-world-xxl-mark');
+    trockenPatch(this.mark2, this.trockenU, 'curved-world-xxl-mark');
+  }
+
+  /**
+   * Bild für Bild: die großen Dächer (world/dach.js Daecher.trocken, Meter der Fahrt) relativ zum Wagen bei s an den
+   * Shader von Asphalt und Markierung; ohne roofs ist die Fahrbahn überall so nass wie das Wetter.
+   */
+  setTrocken(roofs, s) {
+    const B = this.trockenU.uTrocken.value;
+    const n = roofs ? roofs.nDry : 0;
+    for (let i = 0; i < TROCKEN_MAX; i++) {
+      if (i < n) {
+        const b = roofs.dry[i];
+        B[i].set(b.s0 - s, b.s1 - s, b.x0, b.x1);
+      } else B[i].set(1e5, 1e5, 0, 0);
+    }
   }
 
   /** Pflasterstreifen und Plattenweg im Pflaster key (PAVES), z. B. Klinker im Norden, Basalt in der Eifel. */
@@ -512,6 +588,13 @@ export class RoadMaterials {
     this.grass.color.setScalar(1 - w * 0.25);
     this.field.color.setScalar(1 - w * 0.3);
     this.mark.roughness = this.mark2.roughness = 0.62 - w * 0.4;
+    // die trockenen Werte unter großen Dächern (trockenPatch): Rauheit, Farbe und Spiegelung wie bei Nässe 0
+    wetAsphalt(NASS, w);
+    wetAsphalt(TROCKEN, 0);
+    this.asphalt.userData.trocken.value.set(TROCKEN.roughness, TROCKEN.color.r / NASS.color.r, TROCKEN.envMapIntensity / NASS.envMapIntensity);
+    this.asphaltUnder.userData.trocken.value.copy(this.asphalt.userData.trocken.value);
+    this.mark.userData.trocken.value.set(0.62, 1, 1);
+    this.mark2.userData.trocken.value.set(0.62, 1, 1);
   }
 }
 

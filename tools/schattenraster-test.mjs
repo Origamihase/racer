@@ -290,6 +290,39 @@ for (const [name, weg] of [['Gerade', GERADE], ['Steigung 6 %', HANG], ['Kurve R
   }
 }
 
+// Die Sonne im Umgebungsbild (Spiegelungen in Lack und Glas) steht dort, wo das Licht herkommt – auch im Linksverkehr
+// (world/spiegel.js: Die Simulation ist seitenverkehrt, das Bild wird zurückgespiegelt). Die Welt dreht das im
+// Kartenrahmen gebackene Bild mit envRotation (three.js: die Sonne sunDirMap erscheint bei R_y(Winkel) · sunDirMap) und
+// muss die Sonne der Simulation treffen; das Cockpit wird nicht mitgespiegelt und braucht Sonne und Drehung, wie das
+// Bild sie zeigt (bildSonne, bildEnvRotation). Code-Audit 11 R44-D1, 20.12.2026: Im Linksverkehr stand die Sonne im
+// Umgebungsbild vorn, wo sie hinten stand, und das Licht im Cockpit fiel von der anderen Seite. Gegenprobe ohne den Fix:
+// rot im Linksverkehr.
+{
+  const Y = new THREE.Vector3(0, 1, 0);
+  const nah = (a, b) => !!a && !!b && a.distanceTo(b) < 1e-6;
+  const fmt = (v) => (v ? `(${v.x.toFixed(3)}, ${v.y.toFixed(3)}, ${v.z.toFixed(3)})` : String(v));
+  for (const mirror of [false, true]) {
+    const sky = neuerHimmel(2048, mirror);
+    for (let i = 0; i < 64; i++) {
+      const psi = -Math.PI + (i * 2 * Math.PI) / 64 + 0.013;
+      sky.turn(psi);
+      const lage = `${mirror ? 'Linksverkehr' : 'Rechtsverkehr'}, Kurs ${psi.toFixed(2)}`;
+      const welt = sky.sunDirMap.clone().applyAxisAngle(Y, sky.scene.environmentRotation.y);
+      ok(nah(welt, sky.sunDir), `${lage}: Sonne im Umgebungsbild der Welt ${fmt(welt)}, Licht ${fmt(sky.sunDir)}`);
+      const bild = mirror ? sky.sunDir.clone().setX(-sky.sunDir.x) : sky.sunDir.clone();
+      ok(nah(sky.bildSonne, bild), `${lage}: Sonne fürs Cockpit ${fmt(sky.bildSonne)}, im Bild ${fmt(bild)}`);
+      const cockpit = sky.bildEnvRotation ? sky.sunDirMap.clone().applyAxisAngle(Y, sky.bildEnvRotation.y) : null;
+      ok(nah(cockpit, bild), `${lage}: Sonne im Umgebungsbild des Cockpits ${fmt(cockpit)}, im Bild ${fmt(bild)}`);
+    }
+  }
+  // main.js gibt dem Cockpit beides so, wie das Bild es zeigt
+  const { readFileSync } = await import('node:fs');
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  ok(/cockpit\.scene\.environmentRotation\.copy\(sky\.bildEnvRotation\)/.test(main) && !/sky\.envRotation/.test(main), 'main.js: das Cockpit dreht sein Umgebungsbild nicht mit sky.bildEnvRotation');
+  ok(/sunDir: sky\.bildSonne\b/.test(main) && !/sky\.sunDir\b/.test(main), 'main.js: das Cockpit bekommt nicht sky.bildSonne als Sonne');
+  bericht.push('Sonne im Umgebungsbild: Welt und Cockpit in Rechts- und Linksverkehr je 64 Kurse');
+}
+
 for (const z of bericht) console.log('  ' + z);
 console.log(fails ? `${fails} Fehler (${checks} Prüfungen)` : `✓ ${checks} Prüfungen`);
 process.exit(fails ? 1 : 0);

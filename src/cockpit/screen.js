@@ -107,13 +107,17 @@ export class CenterScreen {
     this.drawCarPanel(ctx, st, T);
     if (st.trunk > 0) this.drawTrunkCam(ctx, st);
     // in R: über der Karte ein ruhiges Feld bis zur Unterkante des Kamerabilds (auch unter der halb durchsichtigen
-    // oberen Leiste), damit neben dem Bild kein Rest der Route und der Straßen blitzt
-    if (st.gear === 'R') {
+    // oberen Leiste), damit neben dem Bild kein Rest der Route und der Straßen blitzt. Nur, solange das Cockpit zu sehen
+    // ist: Nur dann zeichnet die Rückfahrkamera ihr Bild in den Rahmen (main.js rear, rearcam.js). Für das Kärtchen der
+    // Drohne (hudOut) bleibt die Karte stehen. (Code-Audit 11 R45-A1: In der Drohnenansicht deckte beim Zurücksetzen
+    // ein leerer schwarzer Rahmen 65 % der Navi-Karte zu.)
+    const rueck = st.gear === 'R' && this.live;
+    if (rueck) {
       ctx.fillStyle = T.panel;
       ctx.fillRect(SPLIT, 0, CW - SPLIT, REAR_RECT.y + REAR_RECT.h + 4);
     }
     this.drawTopBar(ctx, st, T);
-    if (st.gear === 'R') this.drawRearFrame(ctx);
+    if (rueck) this.drawRearFrame(ctx);
     this.drawDock(ctx, st, T);
     if (st.lowBattery) this.drawLowBattery(ctx, st.lowBattery);
     if (st.funkloch > 0) {

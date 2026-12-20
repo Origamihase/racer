@@ -824,7 +824,9 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 .abspann-tag { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.2em; background: rgba(255,255,255,0.1); padding: 3px 8px; border-radius: 4px; margin-bottom: 8px; }
 .over-big { display: flex; flex-wrap: wrap; gap: 18px; margin: 10px 0 4px; }
 .over-dist, .over-money { background: rgba(255,255,255,0.05); border-radius: 14px; padding: 12px 18px; display: flex; flex-direction: column; min-width: 240px; }
-.over-dist .num, .over-money .num { font-size: 40px; font-weight: 800; font-variant-numeric: tabular-nums; }
+/* (hochkant schmaler: In 360 px ragte „+27.496,45 €“ – das Geld eines Streams von 40 Minuten – rechts aus seinem Kasten;
+   9vw lässt fünf Stellen vor dem Komma in 360 px Platz. Code-Audit 11 R47-E2, 20.12.2026) */
+.over-dist .num, .over-money .num { font-size: min(40px, 9vw); font-weight: 800; font-variant-numeric: tabular-nums; }
 .over-money .num { color: #6dff9c; }
 .over-money.minus .num { color: var(--bad); }
 /* das Guthaben im Minus (Schäden, Bußgelder und Ladestrom dürfen es unter null ziehen): Titel, Shop, Abspann, HUD */
@@ -1028,6 +1030,10 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   .map-back .btn { padding: 9px 12px; font-size: 15px; }
   .map-zoom { right: 10px; }
   .map-card { left: 10px; bottom: 10px; width: calc(100% - 20px); }
+  /* (die Ortskarte geht hier über die ganze Breite: Eine hohe – „Krausnick (Tropical Islands)“ – lag in 360 × 640 auf den
+     Zoomknöpfen, ihr × auf „−“. Solange sie offen ist, zoomen zwei Finger, × bringt die Knöpfe zurück.
+     Code-Audit 11 R48-T2, 20.12.2026) */
+  .screen-karte:has(.map-card:not(.hidden)) .map-zoom { display: none; }
 }
 @media (max-height: 500px) {
   .map-top { padding: 10px; }
@@ -1195,12 +1201,15 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 .ep-card { width: 100%; height: 100%; display: block; }
 .ep-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .ep-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
-.ep-n { font-size: 14px; font-weight: 800; color: #5fd0ff; white-space: nowrap; }
+/* (Nummer und Marken brechen um, der Brunnen auch mitten im Wort wie der Ort darüber: Mit der Schrift der CI ragten
+   „Folge 4.978 · unterwegs“, „Folge 301 · 🏆 Staffelfinale“ und „Heinzelmännchenbrunnen“ rechts aus der Karte.
+   Code-Audit 11 R48-T1, 20.12.2026) */
+.ep-n { font-size: 14px; font-weight: 800; color: #5fd0ff; }
 .ep-when { font-size: 12px; color: var(--sub); white-space: nowrap; font-variant-numeric: tabular-nums; }
 /* lange Ortsnamen brechen um („Bad Homburg vor der Höhe“, „Krausnick (Tropical Islands)“), etwas kleiner gesetzt */
 .ep-place { font-size: 17px; font-weight: 800; line-height: 1.22; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .ep-place.long { font-size: 15.5px; }
-.ep-kind { font-size: 13px; color: #cfd5e2; }
+.ep-kind { font-size: 13px; color: #cfd5e2; overflow-wrap: anywhere; }
 .ep-intl { margin-left: 6px; color: #9fe0ff; white-space: nowrap; }
 .ep-chat { grid-column: 1 / -1; font-size: 13px; line-height: 1.38; color: #e3e8f0; background: rgba(95, 208, 255, 0.08);
   border-left: 3px solid rgba(95, 208, 255, 0.7); border-radius: 6px; padding: 5px 9px; }
@@ -1261,7 +1270,9 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 .eps-tile figcaption { display: flex; flex-direction: column; gap: 1px; margin-top: 5px; min-width: 0; }
 .eps-n { font-size: 12px; font-weight: 800; color: #5fd0ff; }
 .eps-place { font-size: 14px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
-.eps-kind { font-size: 12px; color: #cfd5e2; }
+/* (bricht um wie der Ort darüber: „Heinzelmännchenbrunnen“ – Köln – und „Gerechtigkeitsbrunnen“ ragten mit der Schrift der
+   CI aus ihrer Kachel. Code-Audit 11 R47-E1, 20.12.2026) */
+.eps-kind { font-size: 12px; color: #cfd5e2; overflow-wrap: anywhere; }
 /* Einschaltquote (src/ui/quotechart.js): niedriger als die Karte, die Linie wie die Route */
 .quote-wrap { height: 170px; background: #ebe8e1; }
 .lg-quote { width: 18px !important; height: 5px !important; border-radius: 3px !important; background: #2f6fe4; box-shadow: 0 0 0 1.5px #1e4fb0; }

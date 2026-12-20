@@ -25,7 +25,10 @@ import { J } from './trip.js';
  * am Zwischenstopp höchstens (am Ziel sind es bis zu acht) · akku: darunter (Prozent) kein Umweg ·
  * takt: so lange darf die ganze Runde samt Zwischenstopp höchstens dauern, im Tempo des Navis gerechnet (der Eigentümer am
  * 19.12.2026: „Über 20min sollte eine Fahrt zum nächsten Ziel nicht dauern“; 18 Minuten, weil der Wagen meist
- * langsamer fährt als das Navi rechnet) · halt: so viele Sekunden kostet der Halt am Brunnen samt Folge ·
+ * langsamer fährt als das Navi rechnet; ein Ladestopp in derselben Runde darf sie länger machen – Entscheidung des
+ * Eigentümers 20.12.2026 zu Code-Audit 11 R33, Frage 1, „Runde darf länger werden“: Der Zwischenstopp prüft nur den Akku
+ * (akku), keine Reserve für einen Ladestopp; tools/zwischenstopp-test.mjs zählt Runden mit Ladestopp nicht gegen die
+ * 20 Minuten) · halt: so viele Sekunden kostet der Halt am Brunnen samt Folge ·
  * blick: so viele Sekunden fährt der Wagen vom Ruf bis zur Wahl weiter zum Ziel der Runde (Ruf etwa 6 s,
  * SYNC_CODE.delay höchstens 13 s und bis 1,5 s, abstimmung, 1 s, dazu Luft für einen Wagen, der schneller fährt als das
  * Navi rechnet): Bis dahin muss der Weg zum Brunnen noch offen sein (zwischenFrei).

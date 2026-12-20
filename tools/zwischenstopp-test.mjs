@@ -10,11 +10,14 @@
 //    höchstens ZWISCHEN.umweg Sekunden Umweg. Mini Adam ruft sie mit seiner Stimme aus und schreibt nie in den Chat.
 // 3. Die Stimmen: frühestens mit dem Delay des Streams (SYNC_CODE.delay) nach dem Ruf, jeder Zuschauer einmal, nur die
 //    Zahlen der Brunnen; es gewinnt der Brunnen mit den meisten Stimmen (bei Gleichstand die letzte Nachricht).
-// 4. Die Runde: Nach der Wahl nennt das Navi den Brunnen des Zwischenstopps und plant dorthin, danach wieder das Ziel
+// 4. Die Runde: Nach der Wahl nennt das Navi den Brunnen des Zwischenstopps (in der Navi-Zeile mit „Zwischenstopp“
+//    statt des Gebots) und plant dorthin, danach wieder das Ziel
 //    der Runde. Während der Abstimmung und bis zur Ankunft am Ziel bietet niemand; nach der Folge am Zwischenstopp (im
 //    Album als Folge unterwegs) sagt OMI „Weiter zum Ziel“, und das Ziel der Runde wird erreicht. Die Runde samt
 //    Zwischenstopp dauert beim zügigen und mittleren Fahrer höchstens 20 Minuten (der Eigentümer am 19.12.2026: „Über
-//    20min sollte eine Fahrt zum nächsten Ziel nicht dauern - außer man verfahrt sich :)“), kaum eine länger.
+//    20min sollte eine Fahrt zum nächsten Ziel nicht dauern - außer man verfahrt sich :)“), kaum eine länger. Runden,
+//    in denen ein Ladestopp lief, zählen dabei nicht: Er darf die Runde länger machen (Entscheidung des Eigentümers
+//    20.12.2026 zu Code-Audit 11 R33, Frage 1: „Runde darf länger werden“); alle anderen Runden bleiben in der Prüfung.
 // 5. Verpasst: Rollt der Wagen am Brunnen des Zwischenstopps vorbei, sagt OMI es, und es geht weiter zum Ziel.
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { Speech } from '../src/speech.js';
@@ -28,7 +31,7 @@ import { installHud } from './lib/fakedom.mjs';
 
 // (das echte HUD für die Navi-Zeile, Abschnitt 4: ui.js mit einer Attrappe des DOM)
 installHud();
-const { UI } = await import('../src/ui/ui.js');
+const { UI, ZWISCHEN_ZEILE } = await import('../src/ui/ui.js');
 
 const N = Number(process.argv[2]) || 8;
 const MIN = Number(process.argv[3]) || 60;
@@ -61,6 +64,7 @@ function stream(driver, seed, verpassen = false) {
   let cur = null; // die laufende Abstimmung bzw. der Zwischenstopp bis zur Ankunft am Ziel
   let rundeT0 = 0;
   let mitZw = false;
+  let mitLaden = false; // lief in dieser Runde ein Ladestopp (g.charging)?
   // Gebote während der Abstimmung und bis zur Ankunft am Ziel
   const overbid = nv.overbid.bind(nv);
   nv.overbid = (...a) => {
@@ -117,9 +121,10 @@ function stream(driver, seed, verpassen = false) {
       cur.an = g.t;
       cur = null;
     }
-    out.runden.push({ min: (g.t - rundeT0) / 60, zw: mitZw });
+    out.runden.push({ min: (g.t - rundeT0) / 60, zw: mitZw, laden: mitLaden });
     rundeT0 = g.t;
     mitZw = false;
+    mitLaden = false;
     return arrive(e);
   };
   if (verpassen) {
@@ -143,8 +148,10 @@ function stream(driver, seed, verpassen = false) {
   const hud = new UI(document.createElement('div'));
   g.ui.naviNews = () => hud.naviNews();
   out.neuesZiel = 0;
+  out.zumBrunnen = 0;
   for (let s = 0; s < MIN * 60; s++) {
     if (!S.step(1)) break;
+    if (g.charging) mitLaden = true;
     hud.update(1, g);
     const zeile = hud.naviTarget.textContent;
     if (zeile.startsWith('📍 Neues Ziel: ')) {
@@ -152,6 +159,14 @@ function stream(driver, seed, verpassen = false) {
       const t = nv.target;
       const name = zeile.slice('📍 Neues Ziel: '.length);
       ok(!!t && (name === t.goal || name === t.name), `Keim ${seed}: Navi-Zeile „${zeile}“, das Navi steuert ${t ? t.goal : 'kein Ziel'} an${g.zwischen && g.zwischen.folge ? ' (Folge am Zwischenstopp in ' + g.zwischen.t.name + ')' : ''} (${fmt(g.t)} s)`);
+    }
+    // auf dem Weg zum Brunnen des Zwischenstopps steht statt des Gebots „Zwischenstopp“ (das Gebot gilt dem Ziel der
+    // Runde; Entscheidung des Eigentümers 20.12.2026 zu Code-Audit 11 R35, Frage 2), sonst bei jedem Ziel das Gebot
+    if (nv.shown && nv.shown === nv.target) {
+      const gebot = hud.naviBid.textContent;
+      const zum = !!g.zwischen && nv.target === g.zwischen.t;
+      if (zum) out.zumBrunnen++;
+      ok(zum ? gebot.endsWith(ZWISCHEN_ZEILE) && !/Gebot/.test(gebot) : /Gebot /.test(gebot), `Keim ${seed}: Navi-Zeile „${zeile}${hud.naviKm.textContent}${gebot}“ ${zum ? 'auf dem Weg zum Zwischenstopp' : 'zum Ziel ' + nv.target.name} (${fmt(g.t)} s)`);
     }
     const V = g.zwVote;
     if (V && V !== vorher) rufe.set(V, { t0: g.t });
@@ -200,7 +215,10 @@ const t0 = Date.now();
 const runs = [];
 for (let n = 0; n < N; n++) runs.push({ seed: KEIM + n, ...stream(fahrer[n % 4], KEIM + n) });
 const rate = () => runs.reduce((s, r) => s + r.stops.length, 0) / runs.length / (MIN / 60);
-const flotte = () => runs.filter((r) => r.fahrer === DRIVERS.zuegig.name || r.fahrer === DRIVERS.mittel.name).flatMap((r) => r.runden.slice(1).filter((x) => x.zw));
+// (Runden mit Ladestopp zählen nicht: Der Ladestopp darf eine Runde mit Zwischenstopp über 20 Minuten ziehen –
+// Entscheidung des Eigentümers 20.12.2026, „Runde darf länger werden“; flotteAlle zählt sie zum Vergleich mit)
+const flotteAlle = () => runs.filter((r) => r.fahrer === DRIVERS.zuegig.name || r.fahrer === DRIVERS.mittel.name).flatMap((r) => r.runden.slice(1).filter((x) => x.zw));
+const flotte = () => flotteAlle().filter((x) => !x.laden);
 const langAnteil = () => flotte().filter((x) => x.min > 20).length / Math.max(1, flotte().length);
 const nachN = runs.length;
 while (runs.length < Math.max(N, GRENZEN.nach) && (rate() < GRENZEN.proStunde[0] || langAnteil() > GRENZEN.lang)) {
@@ -336,10 +354,20 @@ console.log(`  Umweg: gefahren höchstens ${fmt(umwegMax)} s mehr als zur Wahl g
 const neu = runs.reduce((n, r) => n + r.neuesZiel, 0);
 ok(neu > 0, 'Navi-Zeile: nie „📍 Neues Ziel: …“ gesehen – die Prüfung liest das HUD nicht');
 console.log(`  Navi-Zeile: ${neu} Sekunden „📍 Neues Ziel: …“ gegen das Ziel des Navis geprüft`);
+const zumBrunnen = runs.reduce((n, r) => n + r.zumBrunnen, 0);
+ok(zumBrunnen > 0, 'Navi-Zeile: nie auf dem Weg zu einem Zwischenstopp gelesen');
+console.log(`  Navi-Zeile: ${zumBrunnen} Sekunden auf dem Weg zum Zwischenstopp „· ${ZWISCHEN_ZEILE}“ statt des Gebots`);
 const flott = flotte();
 const lang = langAnteil();
 ok(lang <= GRENZEN.lang, `${fmt(100 * lang)} % der Runden mit Zwischenstopp (zügig, mittel) über 20 Minuten`);
 const alleZw = runs.flatMap((r) => r.runden.slice(1).filter((x) => x.zw));
+{
+  const mitL = flotteAlle().filter((x) => x.laden);
+  // (die Ausnahme sieht Ladestopps: Im Prüfstand laden zügige und mittlere Fahrer fast in jeder Runde)
+  ok(runs.some((r) => r.runden.some((x) => x.laden)), 'keine Runde mit Ladestopp gesehen – die Ausnahme der 20 Minuten liest g.charging nicht');
+  const langMitL = flotteAlle().filter((x) => x.min > 20).length / Math.max(1, flotteAlle().length);
+  console.log(`  Runden mit Zwischenstopp und Ladestopp (zügig, mittel; zählen nicht): ${mitL.length}${mitL.length ? `, längste ${fmt(Math.max(...mitL.map((x) => x.min)), 1)} min` : ''} · mitgezählt wären ${fmt(100 * langMitL)} % über 20 min`);
+}
 console.log(
   `  ${folgen} Folgen am Zwischenstopp · Runden mit Zwischenstopp zügig/mittel: ${flott.length}, längste ${fmt(Math.max(...flott.map((x) => x.min)), 1)} min, über 20 min ${fmt(100 * lang)} % · alle Fahrer längste ${fmt(Math.max(...alleZw.map((x) => x.min)), 1)} min`,
 );

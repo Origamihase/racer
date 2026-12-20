@@ -50,7 +50,7 @@ const STILL = [
   ['src/save.js', 'localStorage.setItem(KEY, json)', 'Speicher voll: erst weichen Bilder (trimPictures), dann gibt storeSave false zurück'],
   ['src/save.js', '{ localStorage.removeItem(PIC_KEY); }', 'Speicher gesperrt: keine Bilder zu löschen (resetSave)'],
   ['src/speech.js', 'window.speechSynthesis.cancel()', 'Browser: Sprachausgabe verweigert'],
-  ['src/speech.js', 'new SpeechSynthesisUtterance(item.text)', '* Browser: ohne Stimme weiter als Untertitel (der try-Block umschließt auch pickVoice, pitchFor, arm)'],
+  ['src/speech.js', 'new SpeechSynthesisUtterance(gesagt)', '* Browser: ohne Stimme weiter als Untertitel (der try-Block umschließt auch pickVoice, pitchFor, arm)'],
   ['src/speech.js', 'window.speechSynthesis.pause()', 'Browser: Sprachausgabe verweigert'],
   ['src/speech.js', "new SpeechSynthesisUtterance('')", 'Browser: Sprachausgabe verweigert die Freigabe (unlock) – die nächste Geste versucht es wieder'],
   ['src/ui/drive-hint.js', 'localStorage.getItem(SEEN)', 'Speicher gesperrt (privates Fenster): einmal je Sitzung'],

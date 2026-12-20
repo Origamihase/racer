@@ -116,6 +116,13 @@ export class Speech {
     // in wie vielen Sekunden (etwa) eine Folge beginnt – setzt das Spiel (Game.folgeIn); fehlt es, wartet niemand darauf
     this.folgeIn = null;
     this.haltTimer = null;
+    // wort(text): so klingt ein Satz, wenn er beginnt (beginne) – main.js setzt seiten (Linksverkehr: Seiten getauscht,
+    // wie im Untertitel). Der Satz selbst bleibt in der Warteschlange, was der Aufrufer sagte: Sein Untertitel (onStart
+    // bekommt ihn) tauscht die Oberfläche selbst, und opts.wortlaut gibt ihn ebenso ungetauscht. (Code-Audit 11 R44-O1,
+    // 20.12.2026: main.js tauschte beim Einreihen – der Wortlaut eines Satzes kam ungetauscht aus der Stimme, „Die linke
+    // Fahrspur ist freigeschaltet.“ unter dem Untertitel „Die rechte …“, und OMIs übrige Untertitel tauschten doppelt:
+    // „Leitplanke links gestreift.“ unter der Stimme „… rechts …“.)
+    this.wort = null;
     // freigegeben (unlock, iPhone): true, oder seit wann (jetzt) der leere Satz unterwegs ist, oder null
     this.frei = null;
     this.freiU = null;
@@ -602,8 +609,10 @@ export class Speech {
       setTimeout(() => this.pump(), this.queue[0]?.opts.episode ? 0 : SATZ_PAUSE * 1000);
     };
     if (this.supported && this.enabled && this.voices.length) {
+      // (so klingt er: im Linksverkehr mit getauschten Seiten, wort)
+      const gesagt = (this.wort && rufe(this.wort, 'Sprache', item.text)) || item.text;
       try {
-        const u = new SpeechSynthesisUtterance(item.text);
+        const u = new SpeechSynthesisUtterance(gesagt);
         u.lang = 'de-DE';
         const voice = this.pickVoice(item.voiceKey);
         if (voice) u.voice = voice;

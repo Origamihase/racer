@@ -15,6 +15,7 @@ import { places } from '../map/graph.js';
 import { heftOf, heftCounts, dingName } from '../game/kaugummi.js';
 import { KAMMER, FARBE, BALL, ECHT } from '../world/xxl/kaugummi.js';
 import { keysOf } from './controls.js';
+import { fmtOdo } from '../map/navroute.js';
 
 function el(tag, cls, parent, text) {
   const e = document.createElement(tag);
@@ -87,14 +88,16 @@ export const ZUSTAND_MARKE = { aus: '🔌 war aus', leer: '🕳️ war leer', ge
  */
 export function sucheLines(album, save) {
   const S = suche(album);
-  const km = Math.round((save && save.stats && save.stats.reiseKm) || 0);
+  // (wie Titel und große Karte: abgerundet wie ein Kilometerzähler, unter 10 km mit Komma – gerundet stand hier
+  // „123.457 km gereist“ neben „123.456 km gefahren“, Code-Audit 11 R48-T3)
+  const km = fmtOdo((save && save.stats && save.stats.reiseKm) || 0);
   const z = S.z;
   const teile = [[z.an, 'an'], [z.aus, 'aus'], [z.leer, 'leer'], [z.kaputt, 'kaputt'], [z.zaun, 'mit Zaun'], [z.gefroren, 'zugefroren']].filter(([v]) => v > 0).map(([v, t]) => `${fmtNum(v)} ${t}`);
   // wie viele Brunnen: verschiedene (albumCounts), nicht Folgen; die Zustände zählen je Folge – sind es mehr Folgen als
   // Brunnen, steht ihre Zahl davor (der Eigentümer, 19.12.2026: „wenn die Anzahl von Brunnen genannt wird, soll auch die
   // Anzahl an Brunnen gezählt werden. Wenn die Anzahl an Folgen genannt wird, soll die Anzahl an Folgen gezählt werden.“)
   const b = albumCounts(album).fountains;
-  const weg = `${fmtNum(km)} km gereist, ${b === 1 ? 'einen Brunnen' : fmtNum(b) + ' Brunnen'} gesehen` + (S.n > b ? `, in ${folgen(S.n)}` : '') + (teile.length ? `: ${teile.join(', ')}.` : '.');
+  const weg = `${km} gereist, ${b === 1 ? 'einen Brunnen' : fmtNum(b) + ' Brunnen'} gesehen` + (S.n > b ? `, in ${folgen(S.n)}` : '') + (teile.length ? `: ${teile.join(', ')}.` : '.');
   const fund = S.fin
     ? `Den schönen Brunnen hat er gefunden: am ${fmtStreamDate(S.fin.t, S.fin.u)} in Nürnberg, Folge ${fmtNum(S.fin.n)}. Staffel 1 ist vorbei, jetzt läuft Staffel 2.`
     : 'Den schönen Brunnen, der ihn verzaubert, sucht er noch.';
@@ -161,7 +164,10 @@ function episodeCard(grid, e, pic) {
   }
   const tx = el('div', 'ep-text', art);
   const top = el('div', 'ep-top', tx);
-  el('span', 'ep-n', top, `Folge ${fmtNum(e.n)}` + (e.w ? ' · unterwegs' : '') + (e.f ? ' · 🏆 Staffelfinale' : '') + (e.v ? ' · 🏆 Der definitive Brunnen' : ''));
+  // (bricht um, der Punkt bleibt beim Teil davor: Mit der Schrift der CI ragten „Folge 4.978 · unterwegs“, „Folge 301 ·
+  // 🏆 Staffelfinale“ und „· 🏆 Der definitive Brunnen“ in einer Zeile rechts aus der Karte – Code-Audit 11 R48-T1)
+  const teile = [`Folge\u00a0${fmtNum(e.n)}`, e.w && 'unterwegs', e.f && '🏆\u00a0Staffelfinale', e.v && '🏆 Der definitive Brunnen'];
+  el('span', 'ep-n', top, teile.filter(Boolean).join('\u00a0· '));
   // (das Datum des Tags, auf dem die Reiseuhr stand – nach ihrer Mitternacht der nächste; Audit 9, Befund ZT6)
   const when = [fmtStreamDate(e.t, e.u), Number.isFinite(e.u) ? fmtClock(e.u) + ' Uhr' : ''].filter(Boolean).join(' · ');
   if (when) el('span', 'ep-when', top, when);

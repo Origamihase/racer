@@ -32,7 +32,7 @@ import { Facecam } from './cockpit/facecam.js';
 import { AutoViews, AUTO_MIRROR } from './autoquality.js';
 import { Windshield, createCompositeMaterial } from './fx/windshield.js';
 import { Rain } from './fx/rain.js';
-import { Daecher } from './world/dach.js';
+import { Daecher, TROCKEN_SICHT } from './world/dach.js';
 import { Audio } from './audio.js';
 import { Speech } from './speech.js';
 import { Input, stepTimes, menuPadState } from './input.js';
@@ -380,11 +380,10 @@ audio.enabled = settings.sound;
 audio.volume = settings.volume;
 audio.effects = settings.effectsVolume;
 const speech = new Speech();
-{
-  // gesprochen wie gezeigt: im Linksverkehr mit getauschten Seiten (siehe uiFacade)
-  const say = speech.say.bind(speech);
-  speech.say = (text, ...rest) => say(seiten(text), ...rest);
-}
+// gesprochen wie gezeigt: im Linksverkehr mit getauschten Seiten (siehe uiFacade) – getauscht, wenn der Satz beginnt
+// (speech.js wort), nicht beim Einreihen: Sein Wortlaut (opts.wortlaut) und sein Untertitel kommen ungetauscht, die
+// Oberfläche tauscht sie selbst (Code-Audit 11 R44-O1)
+speech.wort = seiten;
 speech.enabled = settings.speech;
 speech.volume = settings.speechVolume * settings.volume;
 const input = new Input();
@@ -913,6 +912,9 @@ createOrbit(traffic);
 function toDrive() {
   state = 'drive';
   stateT = 0;
+  // (endete der Stream schon in der Startszene – ein anderer Tab beginnt einen, endHere –, kommt gleich der Abspann:
+  // kein Beginn des Streams, kein Gruß, keine Tipps mehr – chargeStep, Code-Audit 11 R46-D3)
+  if (game.over) return;
   ui.show(true);
   // ohne Startszene (übersprungen, ehe „Wir sind live.“ kam, oder kein Ladepark): der Beginn des Streams jetzt
   if (!chargeRun.hello) streamStart();
@@ -1489,7 +1491,8 @@ function step(dt, { render = true, t } = {}) {
     popStand.tick(standCams(cockpitOn));
     // die Hügelkette am Horizont steigt und sinkt mit der Straße, wo sie im Dunst verschwindet
     skyView.hillY = clamp(curveAt(1500).y * 0.7, -90, 90);
-    cockpit.scene.environmentRotation.copy(sky.envRotation);
+    // (das Cockpit wird im Linksverkehr nicht mitgespiegelt: Sonne und Umgebungsbild, wie das Bild sie zeigt – R44-D1)
+    cockpit.scene.environmentRotation.copy(sky.bildEnvRotation);
     const L = game.left || { glow: 0 };
     road.update(s, dt, worldT, L.glow || 0, L.open && L.timer < 10 ? 1 : 0);
     curveSigns.update(course, s, xxlSignShear);
@@ -1506,6 +1509,10 @@ function step(dt, { render = true, t } = {}) {
     Q.lo = s - 30;
     Q.hi = s + 70;
     daecher.collect(Q);
+    // (unter den großen Dächern der Terminals bleibt die Fahrbahn trocken, unter Brücken nicht: world/dach.js trocken,
+    // Entscheidung des Eigentümers 20.12.2026)
+    daecher.trocken(Q.sections, s - TROCKEN_SICHT.hinter, s + TROCKEN_SICHT.voraus);
+    xxl.mats.setTrocken(daecher, s);
     // (beim Ladestopp steht der Wagen der Szene rückwärts in der Bucht unter dem Ladedach: dessen Lage im Park zählt)
     const amPark = stopRun.on && stopRun.town && stopRun.town.sec;
     dachCover = daecher.cover(amPark ? stopRun.town.sec.s0 + stopRun.q.u : s, amPark ? stopRun.q.x : p.x);
@@ -1572,7 +1579,7 @@ function step(dt, { render = true, t } = {}) {
     }
     cockpit.update({
       dt, t: worldT, steer: wheelV, latAcc: SPIEGEL.on ? -p.latAccSm : p.latAccSm, grip: state === 'drive' ? chassis.grip : 0, wiperAngles: windshield.angles, wiperFlex: windshield.flex,
-      sunDir: sky.sunDir, overcast: cloud, sun: sunHere, adam: adamOpts, gesture: tesla.adam.pose === 'drive' ? tesla.adam.gestures : null,
+      sunDir: sky.bildSonne, overcast: cloud, sun: sunHere, adam: adamOpts, gesture: tesla.adam.pose === 'drive' ? tesla.adam.gestures : null,
       screen: scr, radar: game.radarAlarm, rear: cockpitOn && (p.gear === 'R' || (stopRun.on && stopRun.rev)), visible: cockpitOn,
     });
     if (fxState.trunk > 0) fxState.trunk = Math.max(0, fxState.trunk - dt);

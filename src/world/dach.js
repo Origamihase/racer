@@ -18,6 +18,19 @@ import { deRoad } from '../map/graph.js';
 import { OVERPASS } from './scenery.js';
 import { LADEDACH } from './kit/rest.js';
 
+/**
+ * Trocken unter großen Dächern: Entscheidung des Eigentümers 20.12.2026 (Karte „Soll die Fahrbahn unter großen Dächern
+ * (Autodeck, Frachthalle) trocken aussehen?“, Code-Audit 11 R32, Frage 1): „Ja, unter großen Dächern trocken“. Unter
+ * den Dächern der Terminals (Abfertigungsdach, Autodeck der Fähre, Frachthalle, Verladedach des Autozugs, Röhre im
+ * Portal des Eurotunnels: terminalDaecher) glänzt die Fahrbahn im Regen nicht nass (xxl/roadkit.js trockenPatch), und
+ * hinter Autos spritzt dort keine Gischt (fx/rain.js emit). Unter Brücken (Anschlussstellen, Überführungen der Szenerie)
+ * bleibt sie nass, mit Gischt: Die Reifen tragen das Wasser hinein. Gesammelt weiter voraus als die Dächer des Regens
+ * (die Fahrbahn sieht man von weit her): TROCKEN_SICHT Meter hinter und vor dem Wagen, höchstens TROCKEN_MAX Kästen
+ * (Abfertigungsdach und Fahrzeug der Abfahrt, Fahrzeug der Ankunft).
+ */
+export const TROCKEN_MAX = 4;
+export const TROCKEN_SICHT = { hinter: 150, voraus: 900 };
+
 /** So viele Dächer nimmt der Regen auf einmal (fx/rain.js: Uniform-Feld). */
 export const DACH_MAX = 6;
 /** Rand (m), über den das Dach an seinen Kanten einsetzt: kein Umspringen am Rand. */
@@ -80,6 +93,9 @@ export class Daecher {
   constructor() {
     this.n = 0;
     this.box = Array.from({ length: DACH_MAX }, () => ({ s0: 0, s1: 0, x0: 0, x1: 0, y: 0 }));
+    // die großen Dächer, unter denen die Fahrbahn trocken bleibt (trocken; TROCKEN_MAX)
+    this.nDry = 0;
+    this.dry = Array.from({ length: TROCKEN_MAX }, () => ({ s0: 0, s1: 0, x0: 0, x1: 0, y: 0 }));
     this.ov = [];
     this.lo = 0;
     this.hi = 0;
@@ -134,6 +150,37 @@ export class Daecher {
       for (let i = 0; i < ov.length && this.n < DACH_MAX; i++) overpassBox(ov[i], this.box[this.n++]);
     }
     return this;
+  }
+
+  /**
+   * Die großen Dächer, unter denen die Fahrbahn trocken bleibt (Terminals der Überfahrten, nicht Brücken und Ladedächer;
+   * Entscheidung des Eigentümers 20.12.2026, TROCKEN_MAX), die [lo, hi] berühren, aus den Abschnitten der Fahrt.
+   */
+  trocken(sections = [], lo, hi) {
+    this.nDry = 0;
+    for (let i = 0; i < sections.length; i++) {
+      const c = sections[i];
+      if (c.kind !== 'term' || c.s1 < lo || c.s0 > hi) continue;
+      const list = terminalBoxes(c);
+      for (let k = 0; k < list.length && this.nDry < TROCKEN_MAX; k++) {
+        const b = list[k];
+        if (b.s1 <= lo || b.s0 >= hi) continue;
+        const o = this.dry[this.nDry++];
+        o.s0 = b.s0;
+        o.s1 = b.s1;
+        o.x0 = b.x0;
+        o.x1 = b.x1;
+        o.y = b.y;
+      }
+    }
+    return this;
+  }
+
+  /** Wie trocken ist die Fahrbahn bei (s, x) unter einem großen Dach (0 … 1, Rand wie cover)? */
+  trockenCover(s, x) {
+    let c = 0;
+    for (let i = 0; i < this.nDry; i++) c = Math.max(c, coverBox(this.dry[i], s, x));
+    return c;
   }
 
   /** Wie sehr liegt (s, x) unter einem Dach (0 … 1)? */

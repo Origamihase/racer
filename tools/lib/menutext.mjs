@@ -80,8 +80,75 @@ export const MENUS = ['title', 'karte', 'shop', 'about', 'settings', 'controls',
 export const FORMATE = [[360, 640], [390, 844], [667, 375], [844, 390], [1024, 768], [1366, 768]];
 
 /**
+ * Was der Abspann im längsten Fall trägt (Code-Audit 11 R47-E1/E2, 20.12.2026: Mit der Schrift der CI ragte
+ * „Heinzelmännchenbrunnen“ – eine Folge in Köln – aus seiner Kachel unter „Folgen dieses Streams“, und in 360 px ragte
+ * das Geld eines Streams von 40 Minuten, „+27.496,45 €“, rechts aus seinem Kasten): je eine Folge an den Orten mit
+ * den längsten Namen und den längsten Brunnen, das Geld mit fünf Stellen vor dem Komma, die längsten Namen des Chats
+ * unter „Danke an“, Schäden und Ladestrom mit ihren Zahlen. Liefert { marks, over } für Menus.render_over.
+ */
+export async function abspannLang() {
+  const { places } = await import('../../src/map/graph.js');
+  const { fountainName } = await import('../../src/world/kit/layout.js');
+  const { nickZu } = await import('../../src/data-nicks.js');
+  const { DISCORD_HERZEN } = await import('../../src/data-discord.js');
+  const orte = places.map((p, i) => (p && p.name ? i : -1)).filter((i) => i >= 0);
+  const laengste = (f, n) => [...orte].sort((a, b) => f(places[b]).length - f(places[a]).length).slice(0, n);
+  // (je Brunnen der Ort mit dem längsten Namen: verschiedene Brunnen, nicht viermal derselbe)
+  const brunnen = new Map();
+  for (const i of laengste((p) => p.name, orte.length)) if (!brunnen.has(fountainName(places[i]))) brunnen.set(fountainName(places[i]), i);
+  const ids = [...new Set([...laengste((p) => p.name, 4), ...[...brunnen].sort((a, b) => b[0].length - a[0].length).slice(0, 4).map((x) => x[1])])];
+  const marks = ids.map((place, i) => ({ type: 'brunnen', n: 1000 + i, place, way: i % 2 === 0, km: 10 * i }));
+  const nicks = new Set();
+  for (let n = 0; n < 200_000; n += 7) nicks.add(nickZu(n));
+  const namen = [...[...nicks].sort((a, b) => b.length - a.length).slice(0, 6), ...[...DISCORD_HERZEN].sort((a, b) => b.length - a.length).slice(0, 2)];
+  const fans = { donors: namen.map((name, i) => ({ name, sum: 9999.99 - i, n: 3 })), bidders: namen.map((name, i) => ({ name, sum: 9999.99 - i, n: 3 })), gifters: namen.map((name, i) => ({ name, count: 99 - i })), vips: namen, raids: [{ name: namen[0], sum: 9999, n: 2 }], verein: null };
+  const over = {
+    money: 99999.99, wallet: 999999.99, distance: 999_999, best: 999_999, fans,
+    breakdown: { Spenden: 49999.99, 'Navi-Gebote': 49999.99, Abos: 9999.99, 'VIP-Abos': 9999.99, Schäden: -9999.99, Ladestrom: -999.99 },
+    damage: { hits: 99, marks: 99, front: 9 }, laden: { n: 9, kwh: 999.9, amount: 999.99, preis: '' },
+    stats: { brunnenTV: marks.length, donations: 9999, subs: 999, vips: 999, naviChanges: 999, topBid: 9999.99 },
+    troedel: { n: 99, titel: true },
+  };
+  return { marks, over };
+}
+
+/**
+ * Ein Spielstand mit den längsten Texten, die Album und große Karte tragen (Code-Audit 11 R48-T1/T2, 20.12.2026: Mit der
+ * Schrift der CI ragte im Folgen-Album „Folge 4.978 · unterwegs“ rechts aus seiner Karte, „Heinzelmännchenbrunnen“
+ * daneben ebenso; die Ortskarte von „Krausnick (Tropical Islands)“ lag in 360 × 640 auf den Zoomknöpfen): Folgen mit
+ * vierstelliger Nummer an den Orten mit den längsten Namen und den längsten Brunnen, unterwegs, Staffelfinale,
+ * Comeback in Valletta, jeder Zustand, Fanclub und Kaugummi-Heft mit großen Zahlen. Liefert { save, lang } (lang:
+ * Ortsindex mit dem längsten Namen, für die Ortskarte).
+ */
+export async function albumLang() {
+  const { places } = await import('../../src/map/graph.js');
+  const { fountainName } = await import('../../src/world/kit/layout.js');
+  const { DEFAULT_SAVE } = await import('../../src/save.js');
+  const { addEpisode } = await import('../../src/game/album.js');
+  const orte = places.map((p, i) => (p && p.name ? i : -1)).filter((i) => i >= 0);
+  const laengste = (f, n) => [...orte].sort((a, b) => f(places[b]).length - f(places[a]).length).slice(0, n);
+  const brunnen = new Map();
+  for (const i of laengste((p) => p.name, orte.length)) if (!brunnen.has(fountainName(places[i]))) brunnen.set(fountainName(places[i]), i);
+  const ids = [...new Set([...laengste((p) => p.name, 4), ...[...brunnen].sort((a, b) => b[0].length - a[0].length).slice(0, 4).map((x) => x[1])])];
+  const save = structuredClone(DEFAULT_SAVE);
+  // (vierstellige Nummern: das Album behält die jüngsten 1.000, gezählt wird weiter)
+  save.album.n = 9989;
+  const zustaende = ['aus', 'leer', 'gefroren', 'kaputt', 'zaun', 'an'];
+  const t = new Date(2026, 11, 20, 18, 0).getTime();
+  ids.forEach((place, i) => {
+    const e = addEpisode(save, { place, t, clock: 23 * 60 + 59.5, way: i % 2 === 0, zustand: zustaende[i % zustaende.length], finale: i === 1, roll: 0 });
+    if (i === 2) e.v = 1;
+  });
+  save.stats.reiseKm = 999_999;
+  save.fanclub = { m: 99_999, seit: 9_999, namen: [] };
+  save.kaugummi = { z: 99_999, s: 9_999, r: 999, w: 9_999, d: 99, f: {}, o: {} };
+  return { save, lang: laengste((p) => p.name, 1)[0] };
+}
+
+/**
  * Browser-Probe: jedes Menü aus MENUS in jedem Format aus FORMATE, mit Touch (die Steuerung zeigt dann die Spalte der
- * Touch-Knöpfe, der Titel steht wie auf dem Handy); Ergebnis: Liste der Befunde (leer = gut) und was gemessen wurde.
+ * Touch-Knöpfe, der Titel steht wie auf dem Handy); Ergebnis: Liste der Befunde (leer = gut) und was gemessen wurde. Danach in allen Formaten
+ * der Abspann eines Streams mit den längsten Texten (abspannLang).
  */
 export async function menuTextProbe(browser, seite, { NAV = { waitUntil: 'commit', timeout: 90_000 }, fehler = [] } = {}) {
   const befunde = [];
@@ -104,6 +171,53 @@ export async function menuTextProbe(browser, seite, { NAV = { waitUntil: 'commit
       }
       if (m !== 'title') await page.evaluate(() => __MA.menus.back());
       await page.waitForFunction(() => __MA.menus.current === 'title', null, { timeout: 30_000 });
+    }
+    // das Album mit den längsten Texten in jedem Reiter, die Ortskarte des Orts mit dem längsten Namen (albumLang)
+    const al = await albumLang();
+    for (const tab of ['folgen', 'fehlen', 'kaugummi']) {
+      await page.evaluate(([save, tab]) => __MA.menus.push('album', { save, pics: new Map(), tab }), [al.save, tab]);
+      await page.waitForFunction(() => __MA.menus.current === 'album', null, { timeout: 30_000 });
+      for (const [w, h] of FORMATE) {
+        await page.setViewportSize({ width: w, height: h });
+        await page.waitForTimeout(300);
+        const p = await page.evaluate(menuTextMessen);
+        gemessen.push(`album/${tab} (lang) ${w} × ${h}`);
+        for (const x of p) befunde.push(`${w} × ${h} ${x}`);
+      }
+      await page.evaluate(() => __MA.menus.back());
+      await page.waitForFunction(() => __MA.menus.current === 'title', null, { timeout: 30_000 });
+    }
+    await page.evaluate(() => __MA.menus.action('karte', null));
+    await page.waitForFunction(() => __MA.menus.current === 'karte', null, { timeout: 30_000 });
+    for (const [w, h] of FORMATE) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.waitForTimeout(300);
+      await page.evaluate((i) => __MA.menus.mapScreen.select(i, true), al.lang);
+      const p = await page.evaluate(menuTextMessen);
+      gemessen.push(`karte (Ortskarte) ${w} × ${h}`);
+      for (const x of p) befunde.push(`${w} × ${h} ${x}`);
+    }
+    await page.evaluate(() => __MA.menus.back());
+    await page.waitForFunction(() => __MA.menus.current === 'title', null, { timeout: 30_000 });
+    // der Abspann eines Streams mit den längsten Texten, die er tragen muss (abspannLang)
+    const lang = await abspannLang();
+    await page.evaluate(() => __MA.menus.action('start', null));
+    await page.evaluate(() => __MA.skipIntro());
+    for (let i = 0; i < 120 && (await page.evaluate(() => __MA.state)) !== 'drive'; i++) await page.evaluate(() => __MA.step(0.2));
+    await page.evaluate(() => __MA.game.end('quit'));
+    for (let i = 0; i < 120 && (await page.evaluate(() => __MA.menus.current)) !== 'over'; i++) await page.evaluate(() => __MA.step(0.2));
+    await page.evaluate((L) => {
+      const d = { ...__MA.menus.data, ...L.over, stats: { ...__MA.menus.data.stats, ...L.over.stats } };
+      d.route = { ...d.route, marks: L.marks };
+      __MA.menus.show('over', d);
+    }, lang);
+    await page.waitForFunction(() => __MA.menus.current === 'over', null, { timeout: 30_000 });
+    for (const [w, h] of FORMATE) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.waitForTimeout(300);
+      const p = await page.evaluate(menuTextMessen);
+      gemessen.push(`over ${w} × ${h}`);
+      for (const x of p) befunde.push(`${w} × ${h} ${x}`);
     }
   } finally {
     await ctx.close();

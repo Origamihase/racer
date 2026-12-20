@@ -377,8 +377,9 @@ export class Game {
     this.zwischen = null;
     this.zwEtappe = -1;
     // für den Abspann: die größte Spende, wer wie viel gespendet und geboten hat (Summe und Anzahl je Name), wer wie
-    // viele Abos verschenkt hat, wer neu VIP geworden ist und wer mit wie vielen Leuten geraidet hat
-    this.fans = { gifts: {}, vips: [], donors: {}, bids: {}, raids: {} };
+    // viele Abos verschenkt hat, wer neu VIP geworden ist und wer mit wie vielen Leuten geraidet hat (abos: wer ein
+    // eigenes Abo abgeschlossen oder verlängert hat – das tut jeder nur einmal je Stream, stream.js einmalig)
+    this.fans = { gifts: {}, vips: [], abos: [], donors: {}, bids: {}, raids: {} };
     this.stats = {
       leftLaneTime: 0, naviReached: 0, nearMisses: 0, maxSpeedKmh: 0, bananas: 0, cleanDistance: 0, naviChanges: 0,
       maxViewers: 0, distance: 0, blitzerClean: 0, rainDistance: 0, crashes: 0, koriander: 0, fines: 0,
@@ -413,7 +414,7 @@ export class Game {
     this.allJobsPaid = false;
     // (eigener Zufall für Wette und Chat des Formats: Der übrige Stream bleibt derselbe)
     const fiveSeed = ((this.stammSeed ?? this.streamT) ^ 0x5f10b6) >>> 0;
-    Object.assign(this.five, { offen: false, ruf: null, ja: 0, over: false, missT: -Infinity, missN: 0, zaehlt: 0, meckern: false });
+    Object.assign(this.five, { offen: false, ruf: null, dank: null, ja: 0, over: false, missT: -Infinity, missN: 0, zaehlt: 0, meckern: false });
     this.five.rnd = folge(fiveSeed);
 
     // Linke Spur (dur: so lange bleibt sie nach einer Freischaltung offen · freq: Faktor für die Pause danach – so
@@ -1464,6 +1465,11 @@ export class Game {
       beruf: berufFor(km),
       clock: fmtClock(this.clock),
     };
+    // ein Blitz, der gerade leuchtet, geht aus: passCamera schaltet ihn erst 0,15 s danach über later ab, und nach dem
+    // Ende läuft keine Uhr der Fahrt mehr (Code-Audit 11 R45-P1, 20.12.2026: Endete der Stream in diesem Moment – der
+    // letzte Rempler am Blitzer, Esc und „Stream beenden“ –, leuchtete die Blitzlinse neben dem Wagen den ganzen Abspann)
+    this.scenery?.flashBlitzer?.(false);
+    this.world?.flashCamera?.(false);
     this.speech.stopAll();
     this.radioFrei();
     // (die Musik einer Folge, in der der Stream endet, spielt nicht in den Abspann – Audit 9, Befund ZS4, 16.12.2026)

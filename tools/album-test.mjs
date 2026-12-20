@@ -644,6 +644,25 @@ console.log(`Album und Route: ${checks} Prüfungen`);
   console.log(`  Album mit ${ALBUM_MAX} Folgen: beim Öffnen keine Karte gezeichnet, im Bild 5 von 5`);
 }
 
+// --- Herrn Schönnbruns Suche nennt die Kilometer der Reise wie Titel und große Karte (Code-Audit 11 R48-T3) --------------
+// Die Suche rundete stats.reiseKm (Math.round), Titel und Karte zeigen sie wie ein Kilometerzähler (fmtOdo, abgerundet,
+// unter 10 km mit Komma): „123.457 km gereist“ neben „123.456 km gefahren“, „1 km gereist“ neben „0,6 km gesamt“.
+{
+  const { sucheLines } = await import('../src/ui/album.js');
+  const { fmtOdo } = await import('../src/map/navroute.js');
+  const { readFileSync, readdirSync } = await import('node:fs');
+  for (const km of [0, 0.6, 7.96, 9.99, 10.5, 123.45, 999.5, 123456.7]) {
+    const weg = sucheLines({ n: 0, list: [], orte: {}, ziele: {}, z: {} }, { stats: { reiseKm: km } }).weg;
+    ok(weg.startsWith(fmtOdo(km) + ' gereist'), `Suche bei ${km} km: „${weg.split(',')[0]}“, Titel und Karte „${fmtOdo(km)}“`);
+  }
+  // jede Anzeige der Kilometer der ganzen Reise in src/ui geht durch fmtOdo (auf derselben Zeile)
+  for (const f of readdirSync(new URL('../src/ui/', import.meta.url)).filter((f) => f.endsWith('.js'))) {
+    readFileSync(new URL('../src/ui/' + f, import.meta.url), 'utf8').split('\n').forEach((l, i) => {
+      if (/reiseKm/.test(l) && !/^\s*(\/\/|\*)/.test(l)) ok(/fmtOdo\(/.test(l), `src/ui/${f}:${i + 1}: Kilometer der Reise ohne fmtOdo – ${l.trim()}`);
+    });
+  }
+}
+
 if (fails) {
   console.log(`${fails} Fehler`);
   process.exit(1);

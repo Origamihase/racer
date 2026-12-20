@@ -89,6 +89,15 @@ export function chargePose(t) {
 export function chargeStep(dt) {
   const S = SCENE;
   const run = chargeRun;
+  // Endet der Stream schon in der Startszene (ein anderer Tab beginnt einen: main.js endHere, auch im verborgenen Tab),
+  // ist sie gleich vorbei: Er geht nicht mehr live, und es kommt der Abspann. (Code-Audit 11 R46-D3, 20.12.2026: Die
+  // Szene lief weiter – vor SCENE.live sagte das Studio „Wir sind live.“ und Mini Adam seinen Sync-Code an einen
+  // Stream, der schon gebucht war, und brach end() seinen Gruß ab, grüßte OMI danach (greetT aus onEnd) –, dann
+  // „Tipp: …“ und erst danach der Abspann.)
+  if (m.game.over && m.stateT < S.end) {
+    liveOff();
+    m.stateT = S.end;
+  }
   const t = m.stateT;
   const q = chargePose(t);
   const p = m.game.player;
@@ -115,7 +124,7 @@ export function chargeStep(dt) {
     m.audio.nomiChime();
   }
   // der Stream geht live (das Sprachstudio), danach grüßt Mini Adam und winkt dabei aus dem Fenster (streamStart)
-  if (t >= S.live && !run.hello) streamStart();
+  if (t >= S.live && !run.hello && !m.game.over) streamStart();
   const where = m.placeScene(dt, CHARGE_KEYS, t, S.inside, S.end);
   const sw = S.inside;
   const fade = t < 0.6 ? 1 - t / 0.6 : t > sw - 0.25 && t < sw ? (t - (sw - 0.25)) / 0.25 : t >= sw && t < sw + 0.35 ? 1 - (t - sw) / 0.35 : 0;

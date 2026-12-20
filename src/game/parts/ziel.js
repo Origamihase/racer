@@ -2,7 +2,7 @@
 // Rechnung und BrunnenTV.
 // Die Methoden stehen hier, gehören aber zu Game – game.js hängt sie an (attachParts); this ist das Spiel.
 import { CHAT, CREW, BOARD, HYMNE, VOICES, REISE_AKKU, damageCost, damageCount, fmtBetrag, ladeKosten, viewerName, viewerNameAt, fillTemplate, BRUNNEN_MEGAFON, BRUNNEN_NOMI, BRUNNEN_DEBATTE, SCHOENER_BRUNNEN, SCHOENNBRUN, STUDIO } from '../../data.js';
-import { rand, chance, pick, mulberry32, fmtCent, fmtEuro, fmtNum, fmtKwh, fmtKonto, kontoMinus } from '../../util.js';
+import { rand, chance, pick, mulberry32, fmtCent, fmtEuro, fmtNum, fmtKwh, fmtKonto, kontoMinus, fmtClock } from '../../util.js';
 import { damageLine } from '../damage.js';
 import { BONTANA } from '../economy.js';
 import { ZUFRIEDEN } from '../satisfaction.js';
@@ -85,10 +85,23 @@ export const TOWN_HOLD = 75;
 export const AUKTION = { lock: 5, window: 25, warn: 10 };
 /**
  * Fernziel (navi.js FERNZIEL): Der Chat feiert es mit seinen Sprüchen über weite Ziele aus dem Archiv (alle Zeilen der
- * Töpfe mit dem Stichwort [weit], data-chat.js), OMI sagt nach der Navi-Durchsage, wie weit es ist ({ort}, {min}).
+ * Töpfe mit dem Stichwort [weit], data-chat.js), OMI sagt nach der Navi-Durchsage, wann es dort ankommt ({ort}, {uhr}).
+ * Entscheidung des Eigentümers 20.12.2026 (Karte „Welche Zeit soll OMI beim Fernziel nennen?“, Code-Audit 11 R35,
+ * Frage 1): „Ankunft auf der Reiseuhr“ – dieselbe Minute wie das Kärtchen des Navis („Ankunft 04:30“, navview.js
+ * drawBottom: Uhr plus Reisezeit des Rests, auf die Minute abgerundet; fernAnkunft). Vorher sagte OMI die Minuten echter
+ * Fahrt („etwa 49 Minuten“), daneben stand auf der Reiseuhr eine Ankunft zehn Stunden später. Gesprochen als „gegen
+ * 4:30 Uhr“: Stunde ohne führende Null, wie die Uhrzeiten der Chatzeilen („Um 3:20 Uhr im Zug …“) – so lesen die
+ * Stimmen sie als „vier Uhr dreißig“ (nicht „null vier“); „halb fünf“ ginge nur mit gerundeter Minute und wiche dann
+ * vom Kärtchen ab.
  */
 const FERN_CHAT = [...new Set(Object.values(CHAT).filter(Array.isArray).flat().filter((l) => typeof l === 'string' && l.startsWith('[weit]')))];
-const FERN_DURCHSAGE = 'Fernziel: {ort}. Bis dorthin sind es etwa {min} Minuten. Wir gehen auf große Fahrt.';
+const FERN_DURCHSAGE = 'Fernziel: {ort}. Ankunft gegen {uhr} Uhr. Wir gehen auf große Fahrt.';
+/** Minute des Tages (0 … 1439), zu der das Navi die Ankunft am Ziel zeigt: Reiseuhr plus Reisezeit des Rests, abgerundet. */
+export function fernAnkunft(clockMin, clockSecs) {
+  return ((Math.floor(clockMin + clockSecs / 60) % 1440) + 1440) % 1440;
+}
+/** Die Minute des Tages gesprochen: „4:30“ (Stunde ohne führende Null). */
+export const fernUhr = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
 /**
  * BrunnenTV unterwegs (Game.wayOffer): Steht der Wagen in einem Ort auf dem Weg neben der Insel seines Brunnens –
  * höchstens before Meter vor bis after Meter hinter dem Halt, wo er am Ziel hält, auf seiner Spur (lane Meter
@@ -510,7 +523,7 @@ export class ZielPart {
   /**
    * Ein Fernziel ist geboten (navi.js FERNZIEL): Es wird besonders angekündigt und gefeiert – Fanfare und Zuschlag
    * gleich (das hohe Gebot kauft die ganze Fahrt), groß am Rand, James, der Chat mit seinen Sprüchen über weite Ziele
-   * aus dem Archiv, und nach der Navi-Durchsage sagt OMI, wie weit es ist. Gefeiert wird auch die Ankunft (onArrive).
+   * aus dem Archiv, und nach der Navi-Durchsage sagt OMI, wann es dort ankommt (Reiseuhr). Gefeiert wird auch die Ankunft (onArrive).
    */
   fernziel(t, bidder, secs) {
     const nv = this.navi;
@@ -518,22 +531,23 @@ export class ZielPart {
     const min = Math.round(secs / 60);
     this.fern = { t, bidder, bid: nv.bid, t0: this.t, min };
     this.eco.cheer('bidBig');
-    this.ui.toast(`🌍 Fernziel! ${bidder} bietet ${fmtEuro(nv.bid)} für ${t.name} · etwa ${min} Minuten Fahrt`, 'good', 'fern');
+    // (Rand und OMI nennen die Ankunft auf der Reiseuhr wie das Kärtchen des Navis: Entscheidung des Eigentümers
+    // 20.12.2026, siehe FERN_DURCHSAGE)
+    const an = fernAnkunft(this.clock, nv.clockSecs());
+    this.ui.toast(`🌍 Fernziel! ${bidder} bietet ${fmtEuro(nv.bid)} für ${t.name} · Ankunft ${fmtClock(an)}`, 'good', 'fern');
     this.bot('james', `🌍 FERNZIEL! ${bidder} bietet ${fmtEuro(nv.bid)} für ${t.name}. Das ist kein Gebot, das ist eine Reise!`);
     this.audio.naviAlert();
     this.burst(FERN_CHAT, 4, 4);
     this.later(2.2, () => this.burst(CHAT.zehnerGross, 2, 2.5));
     this.zuschlag(false, true);
-    // (lautet, wie es ist, wenn OMI spricht – nach einer Folge, die sie abbrach, mit den Minuten von dann, im Verhältnis
-    // der Fahrzeit des Navis; steht ein anderes Ziel im Navi, entfällt sie. R29-Antwort-13, Game.say wortlaut)
-    const d0 = nv.driveSecs();
+    // (lautet, wie es ist, wenn OMI spricht – nach einer Folge, die sie abbrach, mit der Ankunft, die das Navi dann
+    // zeigt; steht ein anderes Ziel im Navi, entfällt sie. R29-Antwort-13, Game.say wortlaut)
     const wortlaut = () => {
       if (nv.target !== t || this.fern?.t !== t) return null;
-      const d = nv.driveSecs();
-      const m = d0 > 0 && Number.isFinite(d0) && Number.isFinite(d) ? Math.max(1, Math.round((secs * d) / d0 / 60)) : min;
-      return fillTemplate(FERN_DURCHSAGE, { ort: t.name, min: m });
+      const s = nv.clockSecs();
+      return fillTemplate(FERN_DURCHSAGE, { ort: t.name, uhr: fernUhr(Number.isFinite(s) ? fernAnkunft(this.clock, s) : an) });
     };
-    this.say(fillTemplate(FERN_DURCHSAGE, { ort: t.name, min }), 'happy', { navi: true, wortlaut });
+    this.say(fillTemplate(FERN_DURCHSAGE, { ort: t.name, uhr: fernUhr(an) }), 'happy', { navi: true, wortlaut });
     this.onMood('curious', 1);
   }
 

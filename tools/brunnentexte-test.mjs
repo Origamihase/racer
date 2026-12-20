@@ -3,11 +3,11 @@
 // zur Figur, und kein Platzhalter bleibt stehen. Jede Figur des Brunnenpasses und jeder berühmte Brunnen hat Sätze.
 import { places } from '../src/map/graph.js';
 import { FIGUR, ECHT, FAKT, ART, STOFF, folgeTexte, fuelle } from '../src/game/brunnentexte.js';
-import { FIG_NAMES, REAL, STONES, allPasses, passOf } from '../src/world/kit/brunnenpass.js';
+import { FIG_NAMES, REAL, STONES, RULES, NOT_ABROAD, allPasses, passOf, regelText } from '../src/world/kit/brunnenpass.js';
 import * as BRUNNENTEXTE from '../src/game/brunnentexte.js';
 import * as RUBRIKEN from '../src/game/rubriken.js';
 import * as SPEZIALFOLGEN from '../src/game/spezialfolgen.js';
-import { SPECIAL } from '../src/world/kit/layout.js';
+import { SPECIAL, profileOf } from '../src/world/kit/layout.js';
 import { TV } from '../src/world/xxl/brunnentv.js';
 import { VOICES } from '../src/data.js';
 import { estimateSpeech } from '../src/speech.js';
@@ -89,6 +89,72 @@ ok(FAKT.chance > 0 && FAKT.chance < 1, 'Anteil der Ortszeilen');
     const f = fuelle(l, { stoff: s, brunnen: 'Brunnen', ort: 'Fulda' }, 3);
     ok(!fehler(f, s), `Stein im Satz ${fehler(f, s)}: „${f}“`);
   }
+}
+// Die Figur folgt dem, was der Steckbrief über den Ort sagt (brunnenpass.js RULES): Ein Wortteil zählt nicht, wo das
+// Wort etwas anderes meint (Audit 11 R44-P2: Narbonne bekam für seinen „Erzbischofspalast“ einen Bergmannsbrunnen mit
+// „Glück auf!“ – im Ausland, wo der Bergmann sonst nie steht). Jedes Wort jedes Steckbriefs, das eine Regel trifft,
+// wird gegen die bekannten falschen Freunde geprüft, und jede deutsche Figur im Ausland (NOT_ABROAD) braucht ein Wort,
+// das keiner ist.
+const FALSCHE_FREUNDE = [
+  /^Erzbisch/, /^Kupfer(dach|dächer|türm)/,
+  // (Code-Audit 11 R45-D1: Glas als Bauweise, der Autohof, Burg Stahleck, die Waldenser, Hochhäuser)
+  /^Glas(bau|türm|erker)/, /^Autohof/, /^Stahleck/, /^Waldenser/, /^Art-déco-Türme/,
+];
+// … und Wendungen, deren Wort anderswo stimmt (die Berge, der Main, der König), hier aber nicht: Keine Regel trifft das
+// Wort in ihnen (R45-D1; was nur der Text davor ausnimmt, nimmt regelText heraus – R46-D1)
+const FALSCHE_STELLEN = [['südlich von Bergen', 'Bergen'], ['Main Street', 'Main'], ['Königin der Hanse', 'Königin'], ['Art-déco-Türme', 'Türme']];
+for (const [st, w] of FALSCHE_STELLEN) {
+  for (const [re] of RULES) for (const m of regelText(st).matchAll(new RegExp(re.source, 'g'))) ok(m.index !== st.indexOf(w), `„${w}“ in „${st}“ zählt als Hinweis für eine Brunnenfigur`);
+}
+// (… und die Regeln selbst ohne Rückblick (?<!…): Den kennt Safari erst ab 16.4, das Spiel läuft ab 16.0 – R46-D1)
+for (const [re] of RULES) ok(!/\(\?<[=!]/.test(re.source), `Regel der Brunnenfigur mit Rückblick (Safari bis 16.3 lädt das Spiel nicht): /${re.source}/`);
+// Jedes Wort, das heute eine Regel trifft, ist von Hand angesehen (Code-Audit 11 R45-D1): Ein neues – aus einem neuen
+// oder geänderten Steckbrief, oder weil eine Regel ein Wort dazubekommt – fällt hier auf und will angesehen werden.
+// Ist es ein falscher Freund, gehört es in FALSCHE_FREUNDE und die Regel nimmt es aus; sonst hierher.
+const GEPRUEFT = new Set([
+  '(Oder)', 'Alpen', 'Alpenstadt', 'Autos', 'Autostadt', 'Bäder', 'Bäderarchitektur', 'Balthasar-Schloss',
+  'Bauernhöfe', 'Bauernhöfen', 'Bergbaudorf', 'Bergbaumuseum', 'Bergbaustadt', 'Berge', 'Bergen', 'Bergstadt',
+  'Börde', 'Brüder-Grimm-Stadt', 'Burg', 'Burgenstadt', 'Burgplatz', 'Burgruine', 'Burgstadt', 'Chemiestadt',
+  'Chemiestandort', 'Dom', 'Dom-', 'Donau', 'Dorf', 'Eifeldorf', 'Elbe', 'Erzgebirgsvorland-Dorf',
+  'Fachwerk-Marktplatz', 'Fastnacht', 'Festung', 'Festungsstadt', 'Fluss', 'Flusskieseln', 'Fulda', 'Fuldaer',
+  'Fürstbischöfliche', 'Fürsten', 'Glasbläser', 'Goitzsche-See', 'Hafen', 'Hafen-', 'Hafenort', 'Hafenstadt',
+  'Hanse', 'Hansestadt', 'Harz', 'Harzdorf', 'Harzrand', 'Havel', 'Heilbad', 'Höfe', 'Höfen', 'Hunsrückdorf',
+  'Hunsrückstadt', 'Industrieort', 'Industriestadt', 'Inn-Salzach-Häuser', 'Inseln', 'Inselstädtchen', 'Jagdschloss',
+  'Kaiser-Wilhelm-Brücke', 'Kaiserburg', 'Kaiserdom', 'Kaiserlicher', 'Kaiserpfalz', 'Kaiserstadt', 'Karneval',
+  'Kathedrale', 'Kinzigtal', 'Kirchen', 'Kloster', 'Klosterstadt', 'Königswinkel', 'Krämerbrücke', 'Kurbad',
+  'Kurhaus', 'Kurort', 'Kurpark', 'Kurstadt', 'Lahn', 'Lahn-Dill-Bergland', 'Lahneck', 'Lahnmündung', 'Leuchtturm',
+  'Main', 'Markt', 'Marktgemeinde', 'Markthal', 'Marktkirche', 'Marktplatz', 'Mas-Höfen', 'Meer', 'Messestadt',
+  'Mosel', 'Moselstädtchen', 'Neckar', 'Nordseebad', 'Nordseeheilbad', 'Obstwiesen', 'Odenwalddorf', 'Oderstadt',
+  'Ostseebad', 'Pader-Quellen', 'Quellen-', 'Rathaus', 'Rathausfassade', 'Reichsstadt', 'Renaissance-Rathaus',
+  'Residenz', 'Residenzschloss', 'Residenzstadt', 'Revier', 'Rhein', 'Rheinebene-Gemeinde', 'Rheinfels', 'Rheingau',
+  'Rheinisches', 'Rheinkieselpflaster', 'Rheinknie', 'Rheinstadt', 'Rheinstädtchen', 'Rheinufer', 'Rhön', 'Rhöndorf',
+  'Rhönstädtchen', 'Ruhrgebiet', 'Ruhrgebietsstadt', 'Ruhrmetropole', 'Salinen', 'Salzstadt', 'Schloss',
+  'Schlossgarten', 'Schlosspark', 'Schlossplatz', 'Schlossruine', 'Schlossstadt', 'Schönenberg-Wallfahrtskirche',
+  'Schwarzwald', 'Schwarzwalds', 'See', 'Sekt-', 'Sole-', 'Soleheilbad', 'Spessart', 'Spessart-Kurstadt',
+  'Spessart-Therme', 'Spreewaldrand', 'Stadtmauer', 'Stadtmauertürmen', 'Stahlwerk', 'Stiftsruine', 'Strand',
+  'Strandhäusern', 'Strandkörben', 'Strandpromenade', 'Taunus', 'Textilstadt', 'Thermalort', 'Tore', 'Türme',
+  'Türmen', 'Uferpromenade', 'Universitäts-', 'Universitätsstadt', 'Vogelsberg', 'VW-Werk', 'Wald', 'Waldeck',
+  'Waldecker', 'Waldgemeinde', 'Wallfahrt', 'Wallfahrtskirche', 'Wallfahrtsstadt', 'Wein-', 'Weinbau', 'Weinberge',
+  'Weinbergen', 'Weinhändlervillen', 'Weinort', 'Weinstädtchen', 'Weinterrassen', 'Weserbergland', 'Weserdeich',
+  'Weserrenaissance', 'Weserstadt', 'Zeche', 'Zechensiedlungen', 'Zechenstadt', 'Zitadelle',
+]);
+const wortBei = (t, i) => t.slice(t.lastIndexOf(' ', i) + 1).split(/[\s,.:;]/)[0];
+const treffer = (t, figur) => {
+  const out = [];
+  for (const [re, figs] of RULES) {
+    if (figur && !figs[figur]) continue;
+    for (const m of t.matchAll(new RegExp(re.source, 'g'))) out.push(wortBei(t, m.index));
+  }
+  return out;
+};
+for (const p of places) {
+  const t = regelText(profileOf(p).note);
+  for (const w of treffer(t)) {
+    ok(!FALSCHE_FREUNDE.some((re) => re.test(w)), `${p.name}: „${w}“ zählt als Hinweis für eine Brunnenfigur`);
+    ok(GEPRUEFT.has(w), `${p.name}: „${w}“ trifft eine Regel der Brunnenfigur und ist nicht angesehen (GEPRUEFT oder FALSCHE_FREUNDE)`);
+  }
+  const fig = passOf(p).fig;
+  if (p.cc !== 'DE' && NOT_ABROAD.has(fig)) ok(treffer(t, fig).some((w) => !FALSCHE_FREUNDE.some((re) => re.test(w))), `${p.name}: ${fig} im Ausland ohne Grund im Steckbrief („${t}“)`);
 }
 console.log(`Brunnentexte: ${Object.keys(FIGUR).length} Figuren, ${Object.keys(ECHT).length} berühmte Brunnen; an jedem der ${places.length} Orte mindestens ${minOwn} eigene Grüße (${minAt}), ${kinds.size} verschiedene Grüße insgesamt, ${withFakt} Orte mit Wissen für den Chat`);
 console.log(fails ? `${fails} Fehler (${checks} Prüfungen)` : `✓ ${checks} Prüfungen`);

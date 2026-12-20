@@ -194,8 +194,10 @@ export class StreamPart {
         break;
       case 'sub': {
         let name = viewerName();
-        // eine Verlängerung kommt gern von einem Stammgast, mit seinen echten Monaten (stamm.js)
-        const regular = e.kind === 'resub' ? this.stamm.resub() : null;
+        // eine Verlängerung kommt gern von einem Stammgast, mit seinen echten Monaten (stamm.js) – nur, wenn er in diesem
+        // Stream noch kein Abo verlängert hat (gewürfelt wird trotzdem, damit der Zufall gleich bleibt; einmalig unten)
+        let regular = e.kind === 'resub' ? this.stamm.resub() : null;
+        if (regular && this.fans.abos.includes(regular.name)) regular = null;
         if (regular) {
           name = regular.name;
           e.months = regular.months;
@@ -205,12 +207,17 @@ export class StreamPart {
         // seit wann sie abonniert haben, weiß das Spiel nicht)
         const fan = e.kind === 'resub' ? null : this.discord?.gibt(gift ? 'gift' : 'sub');
         if (fan) name = fan;
+        // (ein eigenes Abo schließt jeder höchstens einmal je Stream ab oder verlängert es – auch ein gewürfelter Name:
+        // einmalig. Code-Audit 11 R48-D1, 20.12.2026: Ein Stammgast verlängerte bis zu achtmal in 40 Minuten, „ElsaEdith
+        // verlängert das Abo – schon 5 Monate dabei!“, und wer eben „ein Abo abgeschlossen“ hatte, verlängerte es später)
+        if (!gift) name = this.einmalig(name, this.fans.abos);
         const tier = e.tier > 1 ? ` (Stufe ${e.tier})` : '';
         // (ein Stammgast im ersten Stream hat einen Monat: Audit 11 R4-Q1, „schon 1 Monate dabei“)
         const monate = e.months === 1 ? 'einen Monat' : `${e.months} Monate`;
         this.bot('james', gift ? `${name} verschenkt ${e.count === 1 ? 'ein Abo' : e.count + ' Abos'} an den Chat! 🎁`
           : e.kind === 'resub' ? `${name} verlängert das Abo${tier} – schon ${monate} dabei! 🎉`
             : `${name} hat ein Abo abgeschlossen${tier}! 🎉`);
+        if (!gift) this.fans.abos.push(name);
         this.earn(e.amount, 'Abos');
         this.audio.coin();
         this.stats.subs += gift ? e.count : 1;
@@ -222,7 +229,8 @@ export class StreamPart {
       case 'vip': {
         // (der Name wird trotzdem gewürfelt, damit der Zufall gleich bleibt; ein Discord-Fan wird gern VIP)
         const roll = viewerName();
-        const name = this.discord?.gibt('vip') || roll;
+        // (neu VIP wird jeder höchstens einmal je Stream – auch ein gewürfelter Name, einmalig: Code-Audit 11 R47-E2)
+        const name = this.einmalig(this.discord?.gibt('vip') || roll, this.fans.vips);
         this.bot('james', e.amount > 7.99 ? `Neuer VIP im Live-Bereich: ${name} – und legt freiwillig ${fmtCent(e.amount)} hin! 👑`
           : `Neuer VIP im Live-Bereich: ${name} (${fmtCent(e.amount)} im Monat) 👑`);
         this.earn(e.amount, 'VIP-Abos');
@@ -381,6 +389,19 @@ export class StreamPart {
       this.verenaHerz = true;
       this.chat(CREW.verenaLive);
     }
+  }
+
+  /**
+   * Ein Name für etwas, das jeder nur einmal je Stream tut (neu VIP werden, ein eigenes Abo abschließen): name, wenn er
+   * noch nicht in schon steht, sonst ein anderer aus der festen Folge der Namen (viewerNameAt, zieht nichts aus
+   * Math.random – der übrige Stream bleibt, wie er war). (Code-Audit 11 R47-E2, 20.12.2026: Die Discord-Fans gaben das
+   * seit R20-D2 nur einmal, ein gewürfelter Name konnte es zweimal – Keim 1037, 40 min: „Neuer VIP im Live-Bereich:
+   * Erdbeerkuchen“ nach 495 und 1637 s, und der Abspann nannte „neue VIPs 40“ in der Statistik, „Neue VIPs · 39 VIPs“
+   * unter „Danke an“.)
+   */
+  einmalig(name, schon) {
+    for (let k = 0; schon.includes(name) && k < 100; k++) name = viewerNameAt(schon.length * 7919 + k);
+    return name;
   }
 
   /**
@@ -561,7 +582,7 @@ export class StreamPart {
         this.ui.jobDone();
         // die Kanalpunkte-Wette: Ja gewinnt, und Mini Adam bedankt sich (0V_p1Y-0-hQ 27:24)
         this.ui.toast(FIVE_JOBS_TEXT.jaGewinnt, 'good', 'five');
-        this.later(4, () => this.adamRuf(FIVE_JOBS_TEXT.geschafft));
+        this.later(4, () => this.fiveDank());
         this.ui.jobs(this.jobs, this.fiveStand());
       });
     }
@@ -617,6 +638,30 @@ export class StreamPart {
         this.later(1, () => this.fiveRuf());
       },
     );
+  }
+
+  /**
+   * Alle fünf sind geschafft: Mini Adam dankt allen, die Kanalpunkte auf ihn gesetzt haben (0V_p1Y-0-hQ 27:24). Entfällt
+   * der Satz, sagt er ihn, sobald es wieder ruhig ist – wie den Ausruf (fiveRuf, R27-G-Antwort-d). F.dank: der Dank, der
+   * gerade auf seinen Satz wartet (nur er gilt; ein neuer Stream setzt ihn zurück). Code-Audit 11 R46-W2, 20.12.2026: Der
+   * letzte Job wird oft in einer Szene fertig – mit der Ankunft am Brunnen (Folge), der Folge unterwegs, am
+   * Kaugummiautomaten –, und 4 s danach (am Ziel 7,6 s) lief sie noch: Der Dank entfiel jedes Mal, die Wette ging still
+   * an „Ja“.
+   */
+  fiveDank() {
+    const F = this.five;
+    if (this.over || !this.allJobsPaid) return;
+    if (this.tv || this.charging || this.automat || this.funkloch > 0) {
+      this.later(1, () => this.fiveDank());
+      return;
+    }
+    const ruf = {};
+    F.dank = ruf;
+    this.adamRuf(FIVE_JOBS_TEXT.geschafft, () => F.dank === ruf && (F.dank = null), 0, () => {
+      if (F.dank !== ruf) return;
+      F.dank = null;
+      this.later(1, () => this.fiveDank());
+    });
   }
 
   /**

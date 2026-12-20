@@ -17,6 +17,7 @@ import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { FIVE_JOBS, FIVE_JOBS_TEXT, AKTIV_JOBS, waehleJobs } from '../src/game/fivejobs.js';
 import { JOB_TEMPLATES } from '../src/data.js';
 import { SYNC_CODE } from '../src/game/synccode.js';
+import { WETTEN } from '../src/game/wetten.js';
 import { readFileSync } from 'node:fs';
 
 let fails = 0;
@@ -325,6 +326,109 @@ console.log('7. Der Ausruf entfällt:');
     const r = fall(art, 8);
     for (const f of r.fehler) ok(false, `${art}: ${f}`);
     console.log(`  ${art}: Ausruf bei ${r.beginn === null ? '–' : fmtT(r.beginn)}${r.fehler.length ? ', ' + r.fehler[0] : ', gut'}`);
+  }
+}
+
+// --- 8. „Ohne Berührung“ heißt ohne Rempler ---------------------------------------------------------------------------
+// (Code-Audit 11 R46-W1, 20.12.2026: Die Baustelle zählte nur die Baken. Wer in der Gasse einem Wagen auffuhr, bekam die
+// Missbilligung für den Rempler und gleich danach „🚧 Baustelle ohne Kratzer!“, das Lob des Studios und den Job „Eine
+// Baustelle ohne Berührung“.) Die Klasse: Was „ohne Berührung“ oder „ohne Kratzer“ verspricht – die Baustelle (Job und
+// Feier) und die Spontan-Wette „sauber“ –, gilt nach einem echten Rempler (Game.onCrash) nicht. Gegenprobe ohne Rempler.
+console.log('8. Ohne Berührung:');
+{
+  const crash = { car: { oncoming: false }, headOn: false, closing: 4 };
+  const baustelle = (seed, rempeln) => {
+    const S = makeStream({ driver: DRIVERS.mittel, seed, endless: true });
+    const g = S.game;
+    for (let i = 0; i < 24000 && !(g.bau.zone && g.bau.zone.entered); i++) S.step(0.25);
+    const Z = g.bau.zone;
+    if (!Z) return null;
+    const job = { ...AKTIV_JOBS.find((j) => j.id === 'baustelle'), done: false, failed: false, progress: 0, pledger: 'Prüfer', pledge: 5 };
+    g.jobs[0] = job;
+    const t0 = g.t;
+    if (rempeln) {
+      S.step(2);
+      const collide = g.player.collide;
+      g.player.collide = () => true;
+      g.onCrash(crash);
+      g.player.collide = collide;
+    }
+    for (let i = 0; i < 600 && !Z.done; i++) S.step(0.25);
+    S.step(2);
+    const feier = S.log.toast.some((x) => x.t >= t0 && /Baustelle ohne Kratzer/.test(x.text));
+    return { done: Z.done, clean: g.bau.stats.clean, job: job.done, feier, t: t0 };
+  };
+  for (const seed of [11, 12]) {
+    const mit = baustelle(seed, true);
+    ok(mit && mit.done, `Keim ${seed}: keine Baustelle durchfahren`);
+    if (mit) ok(!mit.clean && !mit.job && !mit.feier, `Keim ${seed}: Rempler in der Gasse bei ${mit.t.toFixed(0)} s – trotzdem sauber (clean ${mit.clean}, Job ${mit.job}, „ohne Kratzer“ ${mit.feier})`);
+    const ohne = baustelle(seed, false);
+    if (ohne) ok(ohne.clean === 1 && ohne.job && ohne.feier, `Keim ${seed}, Gegenprobe ohne Rempler: clean ${ohne.clean}, Job ${ohne.job}, „ohne Kratzer“ ${ohne.feier}`);
+  }
+  // die Spontan-Wette „Ohne Kratzer“ (wetten.js sauber) verliert mit dem Rempler
+  const { S, g } = lauf(9);
+  S.step(60);
+  const W = g.wetten;
+  W.offer = { kind: 'sauber', w: WETTEN.sauber.make(g, () => 0), name: 'Prüfer', text: 'Eine Minute ohne Kratzer', until: g.t + 12 };
+  ok(W.horn(), 'Die Spontan-Wette „sauber“ ließ sich nicht annehmen');
+  const collide = g.player.collide;
+  g.player.collide = () => true;
+  g.onCrash(crash);
+  g.player.collide = collide;
+  S.step(1);
+  ok(W.stats.lost === 1 && W.stats.won === 0, `Spontan-Wette „sauber“ nach dem Rempler: gewonnen ${W.stats.won}, verloren ${W.stats.lost}`);
+  console.log('  Baustelle mit und ohne Rempler (Keime 11, 12), Spontan-Wette „sauber“ mit Rempler');
+}
+
+// --- 9. Der letzte Job in einer Szene: Mini Adams Dank kommt danach ---------------------------------------------------
+// (Code-Audit 11 R46-W2, 20.12.2026: Der Dank an die Kanalpunkte kam 4 s nach der Feier über adamRuf, das in einer
+// Szene schweigt. Der letzte Job wird oft in einer fertig – mit der Ankunft am Brunnen beginnt die Folge (Feier 3,6 s
+// später, Dank nach 7,6 s), die Folge unterwegs, eine Ziehung am Kaugummiautomaten: Der Dank entfiel jedes Mal.) Wie der
+// Ausruf (Abschnitt 7) kommt er nach, sobald es ruhig ist – genau einmal, nie in der Szene.
+console.log('9. Der letzte Job in einer Szene:');
+{
+  for (const szene of ['automat', 'charging', 'ankunft']) {
+    const { S, g } = lauf(4);
+    S.step(200);
+    const [letzter, ...rest] = g.jobs;
+    for (const j of rest) j.wert = () => j.goal;
+    S.step(30);
+    let an = false;
+    let inSzene = 0;
+    const say = g.speech.say;
+    g.speech.say = (text, voice, o) => {
+      if (voice === 'adam' && text === FIVE_JOBS_TEXT.geschafft) {
+        const start = o && o.onStart;
+        o = { ...o, onStart: (d) => (g.tv || g.charging || g.automat ? inSzene++ : 0, start && start(d)) };
+      }
+      return say(text, voice, o);
+    };
+    let ende = null;
+    if (szene === 'ankunft') {
+      const base = g.stats.naviReached;
+      letzter.stat = 'naviReached';
+      letzter.wert = (gg) => gg.stats.naviReached - base;
+      for (let s = 0; s < 1800 && !letzter.done; s++) S.step(1);
+      ok(letzter.done && !!g.tv, `${szene}: der letzte Job kam nicht mit der Folge (done ${letzter.done}, Folge ${!!g.tv})`);
+    } else {
+      const proto = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(g), szene).get;
+      Object.defineProperty(g, szene, { get: () => an || proto.call(g), configurable: true });
+      an = true;
+      letzter.wert = () => letzter.goal;
+      g.later(30, () => (an = false));
+      S.step(1);
+    }
+    const t0 = g.t;
+    for (let s = 0; s < 300 && ende === null; s++) {
+      S.step(0.5);
+      if (!g.tv && !g.charging && !g.automat) ende = g.t;
+    }
+    S.step(90);
+    const dank = adam(S, FIVE_JOBS_TEXT.geschafft);
+    ok(g.jobs.every((j) => j.done) && S.log.toast.some((x) => x.text === FIVE_JOBS_TEXT.jaGewinnt), `${szene}: nicht alle fünf oder kein „Ja gewinnt“`);
+    ok(dank.length === 1, `${szene}: Mini Adam dankt ${dank.length}× für die Kanalpunkte (letzter Job bei ${t0.toFixed(0)} s, Szene bis ${ende && ende.toFixed(0)} s)`);
+    ok(!inSzene, `${szene}: Dank in der Szene`);
+    console.log(`  ${szene}: letzter Job bei ${t0.toFixed(0)} s, Szene bis ${ende && ende.toFixed(0)} s, Dank ${dank.map((d) => d.t.toFixed(0) + ' s').join(', ') || '–'}`);
   }
 }
 
