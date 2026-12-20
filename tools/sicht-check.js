@@ -316,6 +316,28 @@
       if (!okKnopf) fehler++;
       rows.push({ szene: 'Touch-Knöpfe', was: 'Aufschrift bleibt im Knopf', platz: 'Rand', kasten: '', frei: true, andere: [...new Set(zu)], instrumente: [], ok: okKnopf });
     }
+    // 7) Herrn Schönnbruns Wertung (steht nur in der Folge, der Wagen steht): Ihre Schrift bleibt in der Karte, mit den
+    // längsten Werten aus game/wertung.js. (Code-Audit 11 R49-M2: Auf Handys hochkant stand „spiegelgleich“ bis 27 px
+    // rechts neben der Karte und wurde am Bildrand angeschnitten.) Wo die Karte liegt, misst diese Zeile nicht.
+    if (ui.wertung) {
+      const zeilen = [['💦', 'Spritzhöhe', 'kein Strahl', 0.5], ['⛲', 'Strahlen', 'keine', null], ['🔁', 'Symmetrie', '', 0.8], ['☀️', 'Licht', 'Schönes Licht!', 0.7], ['🌈', 'Regenbogen', 'nein', null], ['✨', 'Gold', 'Figur vergoldet', null], ['📏', 'Größe', '12,5 m · in Wirklichkeit 34,5 m', null]].map(([icon, name, wert, punkte]) => ({ icon, name, wert, punkte }));
+      const raus = [];
+      let box = null;
+      for (const sym of ['rundum, 360 Grad', 'spiegelgleich', 'fast symmetrisch', 'ganz eigen']) {
+        zeilen[2].wert = sym;
+        box = ui.wertung({ zeilen, stufe: { key: 'gut' }, zustand: 'an', gesamt: '7,5', titel: 'Ein ordentlicher Brunnen', regenbogen: true }, 0);
+        settle();
+        const r = box.getBoundingClientRect();
+        const t = ragt(box);
+        if (t) raus.push(`„${t}“`);
+        if (r.left < -0.5 || r.right > W + 0.5) raus.push(`Karte bei ${fmt(r)} aus dem Bild`);
+      }
+      const kasten = box ? fmt(box.getBoundingClientRect()) : '';
+      ui.wertung(null);
+      const okW = !raus.length && !!box;
+      if (!okW) fehler++;
+      rows.push({ szene: 'Wertung', was: 'Herrn Schönnbruns Wertung: Schrift bleibt in der Karte', platz: 'rechter Rand', kasten, frei: true, andere: [...new Set(raus)], instrumente: [], ok: okW });
+    }
     if (hint) ui.hintEl.classList.remove('hidden');
     return { format: W + '×' + H + (touch ? ' Touch' : ''), view: drone ? 'Drohne' : 'Cockpit', narrow, free: fmt(free), rows, fehler };
   };
