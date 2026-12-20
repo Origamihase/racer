@@ -99,7 +99,7 @@ export function driveAccel(v, vmax, mul = 1) {
  * Wagen nach dem Strom aus wie ohne Tempomat: So lässt er sich an Brunnen, Ladesäule und Kaugummi-Automat mit kurzem
  * Gastipp fein setzen (Besitzer nach seiner Testfahrt, 16.12.2026: „Erst ab 30 km/h“).
  */
-export const CRUISE = { min: 30 * KMH };
+export const CRUISE = { min: 30 * KMH, luft: 3 * KMH };
 
 export const RECOIL = { k: 0.08, min: 1.5, max: 4, decel: 7, hard: 90 };
 
@@ -554,6 +554,11 @@ export class Player {
     // ist aus – sein Schild neben dem Tempo (ui.js CruiseBadge) geht weg. (Audit 11 R50-F2: Es zeigte beim Ausrollen
     // bis zum Ende des Streams „Tempomat 130“, gut 20 s lang, als hielte er das Tempo)
     if (this.empty) this.cruiseSet = null;
+    // Unter CRUISE.min hält er nichts (Besitzer, 16.12.2026: „Erst ab 30 km/h“) – auch nicht, wenn das Tempo ohne
+    // Bremse dorthin fiel: Wer auf ein Stauende auffährt, steht danach fast (collide), und der Tempomat fuhr ihn ohne
+    // Pedal wieder auf sein Tempo und gleich noch einmal in den Wagen davor (Code-Audit 11 R56-R1). Er ist dann aus,
+    // bis der Spieler wieder Strom gibt; die Luft darunter (CRUISE.luft) fängt kleine Schwankungen um 30 km/h ab.
+    if (this.cruiseSet !== null && v < CRUISE.min - CRUISE.luft) this.cruiseSet = null;
     const cruise = this.cruiseSet !== null && brake <= 0.02 && throttle <= 0.02;
     // Obergrenze: Wer fährt, bestimmt der Spieler (plan/COMMON.md). Sein Pedal und sein Tempomat kennen nur das
     // Höchsttempo des Wagens – kein Tempolimit, keinen Halt, keinen Blitzer (Code-Audit 7, Besitzer 14.12.2026: der
