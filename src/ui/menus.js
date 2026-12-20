@@ -276,6 +276,8 @@ export class Menus {
   /** Offenen Bildschirm neu zeichnen (z. B. nach M/C-Tastenkürzeln); Scrollstand und Fokus bleiben. */
   refresh(name) {
     if (this.current !== name) return;
+    // (die große Karte an Ort und Stelle: Neu eingehängt sprängen Zoom und Ausschnitt zurück – Code-Audit 11 R38-D2)
+    if (name === 'karte') return void this.mapScreen?.stand(this.h.dataFor ? this.h.dataFor(name, this.data) : this.data);
     const s = this.screens[name];
     const a = document.activeElement;
     // (die Knöpfe einer Auswahl tragen beide: dann genau dieser, nicht der erste der Reihe; sonst der Knopf mit derselben

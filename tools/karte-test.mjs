@@ -71,6 +71,7 @@ ok(JSON.stringify(stand()) === JSON.stringify(aus), 'Karte: ein zweites stop() w
 // erschien nie. Geprüft aus dem Titel und aus der Pause: Tipp auf Fulda öffnet seine Karte, die Marken darüber zeichnen ohne Fehler, der Knopf
 // ruft den Wähler mit dem Ortsnamen, ein Tipp ins Leere schließt.
 const { places } = await import('../src/map/graph.js');
+const { startName: startNameVon } = await import('../src/game/starts.js');
 const { PLACE_BY_INDEX, THEMES } = await import('../src/map/mapview.js');
 // nur die Zeichen über der Karte (Herzen, Auswahl): die Kacheln brauchen Path2D, das es ohne Browser nicht gibt
 const marken = (k) => k.drawMarks(ctx2d(), k.viewNow(), THEMES.light);
@@ -210,8 +211,51 @@ const weg = { orte: 0, ueber: 0, zahlen: 0, flug: 0 };
   ok(weg.ueber >= 20 && weg.flug >= 10 && weg.zahlen >= 60, `Weg: Prüfstand ohne Überfahrten, ohne Flüge oder ohne Orte (${JSON.stringify(weg)})`);
 }
 
+// Ein anderer Tab ändert den Startort, während die Karte über dem Titel offen ist (main.js nachAnderemTab → menus.js
+// refresh('karte') → MapScreen.stand): Die Karte übernimmt Startort, Navi und Besuche an Ort und Stelle – Zoom und
+// Ausschnitt bleiben, die offene Ortskarte nennt den neuen Startort. (Code-Audit 11 R38-D2, 20.12.2026: Bis zum Schließen
+// stand beim alten Ort „Hier startet der nächste Stream“, der Weg „ab <alter Ort>“.)
+{
+  const save = structuredClone(DEFAULT_SAVE);
+  save.visits = { Fulda: 2, Erlensee: 1 };
+  const erlensee = places.findIndex((p) => p.key === 'Erlensee');
+  const pick = () => null;
+  const k = new MapScreen();
+  k.mount(lauscht(node('section')), { save, home: 'Fulda', pick });
+  k.w = 800;
+  k.h = 600;
+  k.ps = 1;
+  k.x = 123;
+  k.y = 456;
+  k.scale = 77;
+  const zeilen = () => all(k.card).filter((n) => /^mc-row\b/.test(n.className)).map((n) => n.kids[1].textContent);
+  k.select(fulda);
+  ok(zeilen().includes('Hier startet der nächste Stream'), `Karte: Fulda als Startort ohne „Hier startet …“ (${zeilen().join(' | ')})`);
+  // der andere Tab schreibt: Startort Erlensee, Hanau besucht (Spielstand an Ort und Stelle neu gelesen, tabs.js reload)
+  save.visits.Hanau = 1;
+  const ok2 = typeof k.stand === 'function';
+  ok(ok2, 'Karte: MapScreen.stand fehlt – ein neuer Stand des Spielstands käme nur mit einem neuen Einhängen (Zoom zurück)');
+  if (ok2) k.stand({ save, home: 'Erlensee', pick });
+  ok(k.x === 123 && k.y === 456 && k.scale === 77, `Karte: neuer Stand setzt den Ausschnitt zurück (${k.x}, ${k.y}, ${k.scale})`);
+  ok(k.sel === fulda && !zeilen().includes('Hier startet der nächste Stream'), `Karte: Ortskarte von Fulda nennt nach dem Wechsel noch „Hier startet …“ (${zeilen().join(' | ')})`);
+  ok(all(k.card).some((n) => n.tag === 'button' && n.className.includes('mc-pick')), 'Karte: Fulda ist nach dem Wechsel kein wählbarer Startort');
+  ok(zeilen().some((z) => z.endsWith('ab ' + startNameVon('Erlensee'))), `Karte: Weg nach Fulda nicht ab Erlensee (${zeilen().join(' | ')})`);
+  k.select(erlensee);
+  ok(zeilen().includes('Hier startet der nächste Stream'), `Karte: Erlensee nach dem Wechsel ohne „Hier startet …“ (${zeilen().join(' | ')})`);
+  const hanau = places.findIndex((p) => p.key === 'Hanau');
+  ok(k.visited.includes(hanau), 'Karte: der neue Besuch (Hanau) fehlt nach dem neuen Stand');
+  k.stop();
+  // menus.js: refresh('karte') hängt nicht neu ein, sondern gibt der offenen Karte den neuen Stand
+  const { Menus } = await import('../src/ui/menus.js');
+  const D = { save, home: 'Erlensee', pick };
+  const got = [];
+  let eingehaengt = 0;
+  Menus.prototype.refresh.call({ current: 'karte', screens: { karte: node('section') }, data: null, h: { dataFor: () => D }, mapScreen: { stand: (d) => got.push(d) }, render_karte: () => eingehaengt++, watchScroll: () => {} }, 'karte');
+  ok(got.length === 1 && got[0] === D && eingehaengt === 0, `menus.refresh('karte'): ${got.length}× stand, ${eingehaengt}× neu eingehängt (Zoom zurück)`);
+}
+
 if (fails) {
   console.error(`karte-test: ${fails} von ${checks} Prüfungen fehlgeschlagen`);
   process.exit(1);
 }
-console.log(`karte-test: ok (${checks} Prüfungen: einhängen ${JSON.stringify(eins)}, zweimal eingehängt gleich, ausgehängt nichts übrig, Antippen aus Titel und Pause; Weg wie im Navi an ${weg.orte} Ortskarten, ${weg.ueber} mit Überfahrt, ${weg.flug} davon mit Flug)`);
+console.log(`karte-test: ok (${checks} Prüfungen: einhängen ${JSON.stringify(eins)}, zweimal eingehängt gleich, ausgehängt nichts übrig, Antippen aus Titel und Pause; neuer Startort an Ort und Stelle; Weg wie im Navi an ${weg.orte} Ortskarten, ${weg.ueber} mit Überfahrt, ${weg.flug} davon mit Flug)`);

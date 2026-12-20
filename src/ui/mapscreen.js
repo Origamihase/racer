@@ -211,6 +211,25 @@ export class MapScreen {
   }
 
   /**
+   * Der Spielstand wurde neu gelesen, während die Karte offen ist (menus.js refresh – main.js nachAnderemTab: ein anderer
+   * Tab hat geschrieben): Startort, Navi des Titels (der Wagen steht jetzt vielleicht in einem anderen Ladepark) und
+   * Besuche an Ort und Stelle übernehmen; Zoom, Ausschnitt und die gewählte Ortskarte bleiben, die zeigt den neuen Stand.
+   * d wie bei mount. (Code-Audit 11 R38-D2, 20.12.2026: Änderte ein anderer Tab den Startort, nannte die offene Karte im
+   * Titel bis zum Schließen den alten Ort „Hier startet der nächste Stream“, Auto und Weg „ab …“ standen dort.)
+   */
+  stand(d) {
+    if (!this.root) return;
+    if (d.save) this.save = d.save;
+    this.nav = d.nav || null;
+    this.start = d.home || HOME;
+    this.pickStart = d.pick || null;
+    this.homeTrip = null;
+    this.visited = visitSummary(this.save.visits).idx;
+    this.need = true;
+    if (this.sel >= 0) this.select(this.sel);
+  }
+
+  /**
    * Aushängen: Schleife und Horcher beenden und die Kacheln freigeben (sie lägen sonst neben dem Spiel im Speicher,
    * auf großen Bildschirmen bis 64 MB; beim nächsten Öffnen entstehen sie in wenigen Bildern neu).
    */

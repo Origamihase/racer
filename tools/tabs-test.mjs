@@ -1902,7 +1902,12 @@ const titelStartVon = (state, save, upcomingStart, tabs, xxlStart, box) =>
   ok(shopVon.includes('title') && shopVon.includes('over'), `menus.js: der Shop öffnet sich aus ${shopVon.join(', ') || 'keinem Menü'} (Prüfung leer?)`);
   // der Zustand von main.js, in dem ein Menü der obersten Ebene steht
   const zustandVon = { title: 'title', over: 'over', pause: 'drive' };
-  const offen = [{ name: 'title', state: 'title' }, { name: 'over', state: 'over' }, ...shopVon.map((v) => ({ name: 'shop', state: zustandVon[v] }))];
+  // (… und die große Karte, die der Titel öffnet: Sie nennt den Startort des nächsten Streams, „Hier startet der nächste
+  // Stream“, und zeigt dort den Wagen – Code-Audit 11 R38-D2, 20.12.2026: bis zum Schließen der alte Ort; menus.js gibt
+  // ihr den neuen Stand an Ort und Stelle, MapScreen.stand, karte-test)
+  const karteVon = [...menusSrc.matchAll(/\n {2}render_(\w+)\(\w+, \w+\) \{([\s\S]*?)\n {2}\}\n/g)].filter((r) => /button\([^)]*'karte'\)/.test(r[2])).map((r) => r[1]);
+  ok(karteVon.includes('title'), `menus.js: die Karte öffnet sich aus ${karteVon.join(', ') || 'keinem Menü'} (Prüfung leer?)`);
+  const offen = [{ name: 'title', state: 'title' }, { name: 'over', state: 'over' }, ...shopVon.map((v) => ({ name: 'shop', state: zustandVon[v] })), ...karteVon.filter((v) => zustandVon[v] !== 'drive').map((v) => ({ name: 'karte', state: zustandVon[v] }))];
   const lauf = (state, calls, gezeigt) => {
     const box = { startId: 'X' };
     const save = { startNext: 'X' };

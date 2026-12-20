@@ -1755,7 +1755,8 @@ function nachAnderemTab(vorher) {
   titelStart();
   if (gezeigt() === vorher) return;
   applyCosmetics();
-  for (const name of ['title', 'shop', 'over']) menus.refresh(name);
+  // (… und die große Karte, offen über dem Titel oder dem Abspann: Startort, Wagen und Besuche – Code-Audit 11 R38-D2)
+  for (const name of ['title', 'shop', 'over', 'karte']) menus.refresh(name);
 }
 
 /**
