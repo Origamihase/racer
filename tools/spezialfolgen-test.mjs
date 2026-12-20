@@ -163,10 +163,12 @@ function episodes(sim, n, secs = 2400) {
   for (let t = 0; t < secs && out.length < n; t += 0.5) {
     sim.step(0.5);
     const g = sim.game.tv;
-    if (g && !tv) tv = { t0: g.t0, t1: Infinity, n: g.n, spezial: g.spezial, sprache: g.sprache, fanclub: g.fanclub, eroeffnung: g.eroeffnung };
+    if (g && !tv) tv = { t0: g.t0, t1: Infinity, n: g.n, finale: !!g.finale, spezial: g.spezial, sprache: g.sprache, fanclub: g.fanclub, eroeffnung: g.eroeffnung };
     if (!g && tv) {
       tv.t1 = sim.game.t;
-      out.push(tv);
+      // (das Staffelfinale hat sein eigenes Format und seinen Ruf erst nach der Erzählung – schoennbrun-test prüft es;
+      // es kam hier nur, wenn der Zufall nach Nürnberg führte, wie seit PR 277 mit Keim 3)
+      if (!tv.finale) out.push(tv);
       tv = null;
     }
   }

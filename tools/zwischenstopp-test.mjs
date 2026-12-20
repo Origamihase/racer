@@ -297,7 +297,9 @@ console.log('5. Verpasst:');
     const z = r.stops[0];
     const text = fillTemplate(ZWISCHEN_TEXT.verpasst, { ziel: z.haupt.name });
     ok(r.log.say.some((x) => x.t >= z.t && x.text === text), `verpasst: OMI sagt nicht „${text}“`);
-    ok(!r.log.tv.some((e) => e.t >= z.t && e.name === z.ort.name), `verpasst: trotzdem BrunnenTV in ${z.ort.name}`);
+    // (bis zur Ankunft am Ziel der Runde: Danach darf der Ort wie jeder andere wieder Navi-Ziel werden – mit dem Zufall
+    // von PR 277 bot der Chat eine Runde später auf Volkmarsen, und die Folge dort war eine ganz normale)
+    ok(!r.log.tv.some((e) => e.t >= z.t && e.t <= (z.an ?? Infinity) && e.name === z.ort.name), `verpasst: trotzdem BrunnenTV in ${z.ort.name}`);
     ok(z.weiter && (z.an > 0 || z === r.offen), `verpasst: ${z.haupt.name} danach nicht angesteuert oder nicht erreicht`);
     console.log(`  Keim ${KEIM + 100 + k}: an ${z.ort.name} vorbei, weiter nach ${z.haupt.name}`);
   }
@@ -827,7 +829,9 @@ function nachDuell(seed) {
 }
 {
   let gebaut = 0;
-  for (let k = 0; k < 8 && gebaut < 3; k++) {
+  // (die Lage entsteht nur, wenn die Abstimmung nicht schon vorher von selbst kam: auf main mit 2 von 8 Keimen, mit dem
+  // Zufall von PR 277 mit keinem der ersten 8 – darum bis zu 20)
+  for (let k = 0; k < 20 && gebaut < 3; k++) {
     const r = nachDuell(KEIM + k);
     if (!r.gebaut) continue;
     gebaut++;
@@ -903,7 +907,8 @@ function centImVote(seed, wann) {
 }
 for (const wann of ['memes', 'sofort', 'ausgerufen']) {
   let gebaut = 0;
-  for (let k = 0; k < 8 && gebaut < 2; k++) {
+  // (wie bei 11.: Ob die Lage entsteht, hängt am Zufall der Runde – bis zu 20 Keime)
+  for (let k = 0; k < 20 && gebaut < 2; k++) {
     const r = centImVote(KEIM + k, wann);
     if (!r.gebaut) continue;
     gebaut++;

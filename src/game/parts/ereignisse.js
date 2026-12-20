@@ -16,12 +16,18 @@ import { secLinks, seiten } from '../../map/linksverkehr.js';
 import { ORT_CHAT, LAND_CHAT } from '../../data-orte-chat.js';
 import { untag } from './stream.js';
 import { SYNC_CODE } from '../synccode.js';
+import { estimateSpeech, FOLGE_HALTEN } from '../../speech.js';
 
 /**
  * Funklöcher: das erste nach first Sekunden, danach je gap Sekunden (mit Starlink bleibt das Bild stabil, der Takt ist
  * derselbe). Der Eigentümer, 19.12.2026: „Funklöcher soll es maximal 3x pro Stunde geben.“ (bis dahin alle 2 bis 3,7
  * Minuten, gemessen etwa 21 je Stunde). Nach jedem ruft Mini Adam den Sync-Code aus (synccode.js).
  */
+/**
+ * Beginnt in weniger als so vielen Sekunden eine Folge BrunnenTV (Game.folgeIn), kauft niemand die Hymne: Bis sie nach
+ * DS.speak spräche und zu Ende wäre, hätte die Folge begonnen, und sie verfiele bezahlt und ungehört.
+ */
+export const HYMNE_VOR_FOLGE = 30;
 export const FUNKLOCH = { first: [420, 900], gap: [1200, 1500] };
 
 /** Wer bei „Hey OMI“ die Bitte vorliest: die erwachsenen Stimmen der Sprachdurchsagen (VOICES). */
@@ -409,6 +415,12 @@ export class EreignissePart {
     D.pending = null;
     if (!d) return;
     const text = fillTemplate(d.text, D.vars());
+    // (gleich beginnt eine Folge BrunnenTV und die Durchsage käme nicht mehr zu Ende: Sie wartet bis nach der Folge –
+    // bezahlt ist sie, verfallen darf sie nicht, und hineinsprechen auch nicht; speech.js FOLGE_HALTEN)
+    if (this.folgeIn() < estimateSpeech(text, VOICES[d.voice]?.rate) + FOLGE_HALTEN.vorlauf) {
+      D.pending = P;
+      return;
+    }
     const name = P.name;
     // die Karte nur zu einer Durchsage, die auch zu hören ist: Sie kommt, wenn sie spricht, und geht, wenn OMI oder eine
     // Folge BrunnenTV sie abbricht
@@ -458,6 +470,9 @@ export class EreignissePart {
     };
     const go = () => {
       if (this.t > until || this.tv || this.charging || this.automat || !still()) return void release();
+      // (gleich beginnt eine Folge, und sie käme nicht mehr zu Ende: Sie wartet, statt hineinzusprechen; speech.js
+      // FOLGE_HALTEN – in der Warteschlange verfiele sie bezahlt)
+      if (this.folgeIn() < estimateSpeech(text, VOICES[voice]?.rate) + FOLGE_HALTEN.vorlauf) return void this.later(0.5, go);
       // (hält eine andere die Lücke frei, etwa Lava für ihre Brücke, wartet sie dahinter)
       const fremd = this.t < (this.dsHold || 0) && this.dsHold !== held;
       if (fremd || !ready() || !this.dsQuiet(this.voiceUntil > H ? this.voiceUntil : before, goal, !held, quiet)) return void this.later(0.5, go);
@@ -546,6 +561,8 @@ export class EreignissePart {
     // ebenso, solange eine andere außer der Reihe gekauft ist, D.extra: Bis 08.12.2026 kaufte nach der Fähre jemand
     // gleich am Ortsschild die zweite, die zuerst sprach, und die erste verfiel bezahlt und ungehört – CI-Gegenprobe)
     if (D.pending || D.extra || this.tv || this.charging || this.automat || this.t < (this.dsHold || 0)) return;
+    // (und nicht kurz vor einer Folge BrunnenTV: Bis sie spräche, hätte die Folge begonnen, und sie verfiele bezahlt)
+    if (this.folgeIn() < HYMNE_VOR_FOLGE) return;
     const list = HYMNE[kind];
     const d = list[Math.floor(D.rnd() * list.length)];
     const name = D.buyer();

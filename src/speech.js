@@ -60,6 +60,14 @@ export const STALE = { wichtig: 20, sonst: EPISODE.stale };
 /** Höchstens so viele Sätze ohne Vorrang warten; wer dann noch kommt, wird gar nicht erst eingereiht (say gibt 0). */
 export const QUEUE_MAX = 3;
 /**
+ * Gleich beginnt eine Folge BrunnenTV (folgeIn, das Spiel sagt, in wie vielen Sekunden etwa): Ein Satz, der bis dahin
+ * nicht fertig wäre, beginnt gar nicht erst, sondern wartet – sonst spräche er in „Willkommen bei BrunnenTV“ hinein und
+ * würde abgeschnitten (der Eigentümer, 19.12.2026: „OMI hat auch wieder in den Anfang von Brunnen TV rein gesprochen,
+ * anstatt mit der Ansage zu warten.“). vorlauf: so viele Sekunden Luft zwischen Satzende und Folge; max: so lange
+ * (Sekunden) hält ein Satz höchstens an (hält der Wagen am Ziel und bleibt doch nicht am Brunnen stehen).
+ */
+export const FOLGE_HALTEN = { vorlauf: 3, max: 30 };
+/**
  * So viele Sekunden Pause liegen zwischen dem Ende eines Satzes und dem Beginn des nächsten (pump nach done; in einer
  * Folge BrunnenTV keine). Wer einen Satz hinter einem anderen einplant, rechnet sie mit (ziel.js exitZuSpaet).
  */
@@ -98,6 +106,9 @@ export class Speech {
     // eine andere Szene läuft (Ladestopp, Kaugummiautomat: szene): nur ihre Sätze (opts.scene) beginnen
     this.inSzene = false;
     this.politeTimer = null;
+    // in wie vielen Sekunden (etwa) eine Folge beginnt – setzt das Spiel (Game.folgeIn); fehlt es, wartet niemand darauf
+    this.folgeIn = null;
+    this.haltTimer = null;
     // freigegeben (unlock, iPhone): true, oder seit wann (jetzt) der leere Satz unterwegs ist, oder null
     this.frei = null;
     this.freiU = null;
@@ -364,11 +375,31 @@ export class Speech {
    */
   cutForEpisode(c) {
     this.cancelCurrent(true);
-    if (this.staleOf(c) !== Infinity && !(c.opts.priority && c.opts.stale === undefined)) return;
+    if (!this.nachFolge(c)) return;
     let i = 0;
     while (i < this.queue.length && this.queue[i].opts.episode) i++;
     // (again: Seine Wartezeit beginnt erst, wenn die Folge vorbei ist)
     this.queue.splice(i, 0, { text: c.text, voiceKey: c.voiceKey, opts: c.opts, dur: c.dur, at: jetzt(), again: true });
+  }
+
+  /** Gilt Satz q auch nach einer Folge noch (muss immer kommen, oder wichtig ohne eigene Frist)? */
+  nachFolge(q) {
+    return this.staleOf(q) === Infinity || (!!q.opts.priority && q.opts.stale === undefined);
+  }
+
+  /**
+   * Soll der nächste Satz q noch warten, weil gleich eine Folge beginnt und er bis dahin nicht fertig wäre (FOLGE_HALTEN)?
+   * Ein Satz der Folge selbst wartet nie.
+   */
+  vorFolge(q) {
+    if (q.opts.episode || !this.folgeIn) return false;
+    const now = this.paused ? this.pausedAt : jetzt();
+    q.haltAb ??= now;
+    if (now - q.haltAb > FOLGE_HALTEN.max * 1000) return false;
+    const bis = rufe(this.folgeIn, 'Sprache');
+    // (ein Satz mit Gong braucht dessen Vorlauf dazu: opts.gong, Code-Audit 11 Antwort-s)
+    const gong = q.opts.gong && !q.gongt ? q.opts.gong.sec || 0 : 0;
+    return Number.isFinite(bis) && bis < q.dur + gong + FOLGE_HALTEN.vorlauf;
   }
 
   /** Der laufende Satz endet jetzt (dropped: nicht zu Ende gesprochen – sein Untertitel geht mit, onDrop). */
@@ -411,6 +442,16 @@ export class Speech {
     // (in einer anderen Szene beginnt nur ein Satz von ihr, auch wenn andere vor ihm warten: szene)
     const i = this.inSzene && !this.inEpisode ? this.queue.findIndex((q) => q.opts.scene) : 0;
     if (i < 0) return;
+    // gleich beginnt eine Folge: Wer bis dahin nicht fertig wäre, wartet (und verfällt, wenn er zu lange wartet)
+    if (this.vorFolge(this.queue[i])) {
+      if (!this.haltTimer) {
+        this.haltTimer = setTimeout(() => {
+          this.haltTimer = null;
+          this.pump();
+        }, 250);
+      }
+      return;
+    }
     const item = this.queue.splice(i, 1)[0];
     // (ein Satz mit opts.wortlaut steht erst jetzt fest; gilt er nicht mehr, entfällt er – vor seinem Gong –, und der
     // nächste ist dran)
