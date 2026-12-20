@@ -170,10 +170,11 @@ const NB = ' ';
   S.step(90);
   ok(g.running && !g.over && g.odometer > 500, `Stream im Minus nach 90 s: läuft ${g.running}, ${Math.round(g.odometer)} m`);
   ok(g.save.wallet === -500, 'Der Stream ändert das gespeicherte Guthaben vor seinem Ende');
-  // nirgends prüft der Start das Guthaben: main.js (samt src/main/) liest es nur für Shop, Kauf und Abspann
+  // nirgends prüft der Start das Guthaben: main.js (samt src/main/) liest es nur für Shop, Kauf und Abspann (und für das
+  // HUD im Ausklang davor, finishRun: ui.konto – Code-Audit 11 R57-A1)
   const main = mainSource();
   const reads = main.split('\n').filter((l) => /save\.wallet/.test(l)).map((l) => l.trim());
-  ok(reads.every((l) => /name === 'shop'|name === 'over'|wallet: save\.wallet|save\.wallet = Math\.round\(\(save\.wallet - price\)|save\.wallet < price|canBuy\(save\.wallet/.test(l)), `main.js liest das Guthaben außerhalb von Shop und Abspann: ${reads.join(' | ')}`);
+  ok(reads.every((l) => /name === 'shop'|name === 'over'|wallet: save\.wallet|save\.wallet = Math\.round\(\(save\.wallet - price\)|save\.wallet < price|canBuy\(save\.wallet|^ui\.konto\(save\.wallet\);$/.test(l)), `main.js liest das Guthaben außerhalb von Shop und Abspann: ${reads.join(' | ')}`);
 }
 
 // --- 1d. Anzeige: Minuszeichen, Farbe der Abzüge, nie 0 ---------------------------------------------------------------
@@ -225,7 +226,8 @@ const NB = ' ';
   // HUD: das Guthaben, gespeichert und Kasse dieses Streams zusammen, mit fmtKonto und der Klasse minus; die Regeln dazu
   // stehen im Stylesheet
   const ui = src('src/ui/ui.js');
-  ok(/const konto = kontoStand\(g\.save\.wallet, g\.money\);\s+const money = fmtKonto\(konto\);[\s\S]{0,200}this\.moneyRow\.classList\.toggle\('minus', kontoMinus\(konto\)\)/.test(ui), 'HUD: Guthaben nicht gespeichert + Kasse, ohne fmtKonto oder ohne Klasse minus');
+  // (die Zeile schreibt konto(v), in der Fahrt mit gespeichertem Guthaben und Kasse, R57-A1)
+  ok(/this\.konto\(kontoStand\(g\.save\.wallet, g\.money\)\);/.test(ui) && /\n {2}konto\(konto\) \{\n\s+const money = fmtKonto\(konto\);[\s\S]{0,200}this\.moneyRow\.classList\.toggle\('minus', kontoMinus\(konto\)\)/.test(ui), 'HUD: Guthaben nicht gespeichert + Kasse, ohne fmtKonto oder ohne Klasse minus');
   ok(/state === 'drive' \|\| state === 'charge' \? game : null/.test(src('src/main.js')), 'HUD: rechnet nach dem Ende des Streams weiter (Kasse doppelt im Guthaben)');
   const css = src('docs/style.css');
   for (const rule of ['.stat-val.minus', '.title-stats .minus', '.wallet.minus', '.over-money .konto.minus', '.sum .v.minus']) ok(css.includes(rule), `style.css: Regel ${rule} fehlt`);
