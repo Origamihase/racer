@@ -289,7 +289,10 @@ for (const r of runs) {
 // Fahrt vom Brunnen zum Ziel der Runde, weniger der Fahrt zum Ziel der Runde vor der Wahl – im Tempo des Navis, ohne
 // geplanten Ladestopp; UMWEG_LUFT für die Rampen am Brunnen, die die Karte nicht kennt, gemessen +11 bis +35 s.
 // Code-Audit 11 R33-Z1: Keim 721 hatte eben an der Ladesäule in Fulda geladen, Kirchheim stand mit 136 s Umweg zur
-// Wahl, gefahren waren es 372 s – die Karte rechnete ab dem Knoten des Orts in jede Richtung, die Fahrt nicht)
+// Wahl, gefahren waren es 372 s – die Karte rechnete ab dem Knoten des Orts in jede Richtung, die Fahrt nicht.
+// Code-Audit 11 R39-Z1: Keim 704 (mittel, seit R36-V1 den Verkehr anders würfelt) verließ einen Ladepark bei Bamberg,
+// Coburg stand mit 184 s Umweg zur Wahl; 18 s nach dem Ruf legte die Fahrt am Knoten hinter dem Zubringer die
+// Weiterfahrt zum Ziel fest, gefahren waren es 523 s – der Umweg galt beim Ruf, nicht bei der Wahl)
 const UMWEG_LUFT = 60;
 let umwegMax = -Infinity;
 for (const r of runs) {
