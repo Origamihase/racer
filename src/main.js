@@ -1877,7 +1877,7 @@ function abspannAnsage(id, done = null, tuned = radio.tuned) {
       fertig = true;
       done?.();
     };
-    const dur = speech.say(text, 'sprachstudio', { priority: true, stale: 8, gong: zweiklang({ audio }), onDrop: end, onEnd: end });
+    const dur = speech.say(text, 'sprachstudio', { priority: true, stale: 8, gong: zweiklang(audio), onDrop: end, onEnd: end });
     if (!dur) return void end();
     abspannText = text;
     abspannBis = performance.now() + (dur + 0.8) * 1000;

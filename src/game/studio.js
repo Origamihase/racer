@@ -50,12 +50,14 @@ export const ANSAGE = { sperre: 720, grund: 300 };
  * (Entscheidung des Eigentümers 20.12.2026, Code-Audit 11 R32-Antwort-s). (Code-Audit 11 R42-T2, 20.12.2026: Er klang
  * beim Einreihen – mit R während einer Sprachdurchsage oder eines Satzes von OMI mitten in deren Satz, und verfiel die
  * Liedansage dahinter nach 8 s, blieb er ein Gong ohne Satz.) Auch der Abspann (main.js abspannAnsage) nimmt ihn.
+ * audio: die Töne (das Studio gibt g.audio – das Spiel selbst reicht es nicht weiter, STUDIO_HOST; Code-Audit 11 R43-D2:
+ * zweiklang(g) ließ ansagen-test durchfallen).
  */
-export const zweiklang = (g) => ({
+export const zweiklang = (audio) => ({
   sec: 0,
   ton: () => {
-    g.audio.tone?.(659.25, 0.16, 'sine', 0.05);
-    g.audio.tone?.(523.25, 0.24, 'sine', 0.05, 0.13);
+    audio.tone?.(659.25, 0.16, 'sine', 0.05);
+    audio.tone?.(523.25, 0.24, 'sine', 0.05, 0.13);
   },
 });
 
@@ -270,7 +272,7 @@ export class Studio {
     // wortlaut prüft den Grund, wenn der Satz dran ist – der Eigentümer, 19.12.2026: „Solche Meldungen sollen in der
     // Warteschlange verfallen, wenn sie nicht mehr gültig sind.“)
     const wortlaut = grundWhy ? () => (g.causeTrue(grundWhy) ? said : null) : undefined;
-    const dur = g.speech.say(said, this.voice(), { ...(wortlaut ? { wortlaut } : {}), gong: zweiklang(g), onStart: (d) => (line = g.ui.studio(text, d + 0.8)), onDrop: () => line && (line.t = 0) });
+    const dur = g.speech.say(said, this.voice(), { ...(wortlaut ? { wortlaut } : {}), gong: zweiklang(g.audio), onStart: (d) => (line = g.ui.studio(text, d + 0.8)), onDrop: () => line && (line.t = 0) });
     this.last = g.t;
     this.until = g.t + dur + 0.8;
   }
@@ -285,7 +287,7 @@ export class Studio {
     let line = null;
     // (scene: Sie spricht auch in einem Ladestopp oder am Automaten – lief das Bieterfenster dort ab, endet mit dem
     // Stream auch die Szene, und sie wartete sonst bis zum Abspann vergeblich, speech.js szene, Code-Audit 11 R28-S1)
-    const dur = g.speech.say(text, this.voice(), { priority: true, stale: Infinity, scene: true, gong: zweiklang(g), onStart: (d) => (line = g.ui.studioDurchsage(text, d + 1.5)), onDrop: () => line && (line.t = 0) });
+    const dur = g.speech.say(text, this.voice(), { priority: true, stale: Infinity, scene: true, gong: zweiklang(g.audio), onStart: (d) => (line = g.ui.studioDurchsage(text, d + 1.5)), onDrop: () => line && (line.t = 0) });
     this.last = g.t;
     this.until = g.t + dur + 0.8;
     return dur;
@@ -307,7 +309,7 @@ export class Studio {
     // auf, er passt nur in eine Lücke
     if (this.due < 10 || this.cheer || this.greet || this.extra) return 0;
     let line = null;
-    const dur = g.speech.say(text.replace(/_/g, ' '), this.voice(), { stale: TIPP_STALE, gong: zweiklang(g), onStart: (d) => (line = g.ui.studio(text, d + 0.8)), onDrop: () => line && (line.t = 0) });
+    const dur = g.speech.say(text.replace(/_/g, ' '), this.voice(), { stale: TIPP_STALE, gong: zweiklang(g.audio), onStart: (d) => (line = g.ui.studio(text, d + 0.8)), onDrop: () => line && (line.t = 0) });
     this.last = g.t;
     this.until = g.t + dur + 0.8;
     return dur;
@@ -329,7 +331,7 @@ export class Studio {
       fertig = true;
       done?.();
     };
-    const dur = g.speech.say(text, this.voice(), { priority: true, stale: 8, gong: zweiklang(g), onStart: (d) => (line = g.ui.studio(text, d + 0.8)), onDrop: () => (line && (line.t = 0), end()), onEnd: end });
+    const dur = g.speech.say(text, this.voice(), { priority: true, stale: 8, gong: zweiklang(g.audio), onStart: (d) => (line = g.ui.studio(text, d + 0.8)), onDrop: () => (line && (line.t = 0), end()), onEnd: end });
     if (!dur) return 0;
     this.last = g.t;
     this.until = g.t + dur + 0.8;
