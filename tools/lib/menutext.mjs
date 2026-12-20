@@ -172,7 +172,7 @@ export async function menuTextProbe(browser, seite, { NAV = { waitUntil: 'commit
       if (m !== 'title') await page.evaluate(() => __MA.menus.back());
       await page.waitForFunction(() => __MA.menus.current === 'title', null, { timeout: 30_000 });
     }
-    // das Album mit den längsten Texten in jedem Reiter (albumLang)
+    // das Album mit den längsten Texten in jedem Reiter, die Ortskarte des Orts mit dem längsten Namen (albumLang)
     const al = await albumLang();
     for (const tab of ['folgen', 'fehlen', 'kaugummi']) {
       await page.evaluate(([save, tab]) => __MA.menus.push('album', { save, pics: new Map(), tab }), [al.save, tab]);
@@ -187,6 +187,18 @@ export async function menuTextProbe(browser, seite, { NAV = { waitUntil: 'commit
       await page.evaluate(() => __MA.menus.back());
       await page.waitForFunction(() => __MA.menus.current === 'title', null, { timeout: 30_000 });
     }
+    await page.evaluate(() => __MA.menus.action('karte', null));
+    await page.waitForFunction(() => __MA.menus.current === 'karte', null, { timeout: 30_000 });
+    for (const [w, h] of FORMATE) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.waitForTimeout(300);
+      await page.evaluate((i) => __MA.menus.mapScreen.select(i, true), al.lang);
+      const p = await page.evaluate(menuTextMessen);
+      gemessen.push(`karte (Ortskarte) ${w} × ${h}`);
+      for (const x of p) befunde.push(`${w} × ${h} ${x}`);
+    }
+    await page.evaluate(() => __MA.menus.back());
+    await page.waitForFunction(() => __MA.menus.current === 'title', null, { timeout: 30_000 });
     // der Abspann eines Streams mit den längsten Texten, die er tragen muss (abspannLang)
     const lang = await abspannLang();
     await page.evaluate(() => __MA.menus.action('start', null));

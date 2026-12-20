@@ -1030,6 +1030,10 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   .map-back .btn { padding: 9px 12px; font-size: 15px; }
   .map-zoom { right: 10px; }
   .map-card { left: 10px; bottom: 10px; width: calc(100% - 20px); }
+  /* (die Ortskarte geht hier über die ganze Breite: Eine hohe – „Krausnick (Tropical Islands)“ – lag in 360 × 640 auf den
+     Zoomknöpfen, ihr × auf „−“. Solange sie offen ist, zoomen zwei Finger, × bringt die Knöpfe zurück.
+     Code-Audit 11 R48-T2, 20.12.2026) */
+  .screen-karte:has(.map-card:not(.hidden)) .map-zoom { display: none; }
 }
 @media (max-height: 500px) {
   .map-top { padding: 10px; }
