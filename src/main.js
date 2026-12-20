@@ -51,6 +51,7 @@ import { CHASSIS } from './game/chassis.js';
 import { Fahrbahn } from './game/fahrbahn.js';
 import { bridgesOf } from './world/xxl/bridges.js';
 import { Pickups } from './game/pickups.js';
+import { zweiklang } from './game/studio.js';
 import { UI, hudTacho } from './ui/ui.js';
 import { Menus } from './ui/menus.js';
 import { bindFullscreenKey, onFullscreenChange } from './ui/fullscreen.js';
@@ -1869,8 +1870,6 @@ function abspannAnsage(id, done = null, tuned = radio.tuned) {
   if (!list) return void done?.();
   setTimeout(() => {
     if (!imAbspann() || radio.tuned !== tuned) return void done?.();
-    audio.tone?.(659.25, 0.16, 'sine', 0.05);
-    audio.tone?.(523.25, 0.24, 'sine', 0.05, 0.13);
     const text = list[Math.floor(Math.random() * list.length)];
     let fertig = false;
     const end = () => {
@@ -1878,7 +1877,7 @@ function abspannAnsage(id, done = null, tuned = radio.tuned) {
       fertig = true;
       done?.();
     };
-    const dur = speech.say(text, 'sprachstudio', { priority: true, stale: 8, onDrop: end, onEnd: end });
+    const dur = speech.say(text, 'sprachstudio', { priority: true, stale: 8, gong: zweiklang({ audio }), onDrop: end, onEnd: end });
     if (!dur) return void end();
     abspannText = text;
     abspannBis = performance.now() + (dur + 0.8) * 1000;
