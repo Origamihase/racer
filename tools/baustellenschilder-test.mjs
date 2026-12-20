@@ -57,6 +57,8 @@ for (const keim of KEIME) {
     audio: { scrape: noop }, fx: { shake: noop }, eco: { cheer: noop }, ui: { toast: noop }, studio: { praise: noop },
     player: p, offAutobahn: false, world: { trip: () => T }, left: null, traffic: { work: null, passive: false }, tv: null, blitzer: null,
     navi: null, landmark: null, scenery: W.scenery, S: { blitzer: 0, landmark: 0, elefant: 0 }, t: 0,
+    // (die Rempler des Streams wie Game.stats: Die Baustelle merkt sich beim Einfahren, wie viele es schon gab – R46-W1)
+    stats: { crashes: 0 },
     say: noop, sayFrisch: () => true, later: noop, burst: noop, chat: noop, chatLine: (x) => String(x), onMood: noop, thrill: noop,
   };
   const bau = new Baustelle(g);
