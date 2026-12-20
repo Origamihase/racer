@@ -3,7 +3,7 @@
 // zur Figur, und kein Platzhalter bleibt stehen. Jede Figur des Brunnenpasses und jeder berühmte Brunnen hat Sätze.
 import { places } from '../src/map/graph.js';
 import { FIGUR, ECHT, FAKT, ART, STOFF, folgeTexte, fuelle } from '../src/game/brunnentexte.js';
-import { FIG_NAMES, REAL, STONES, RULES, NOT_ABROAD, allPasses, passOf } from '../src/world/kit/brunnenpass.js';
+import { FIG_NAMES, REAL, STONES, RULES, NOT_ABROAD, allPasses, passOf, regelText } from '../src/world/kit/brunnenpass.js';
 import * as BRUNNENTEXTE from '../src/game/brunnentexte.js';
 import * as RUBRIKEN from '../src/game/rubriken.js';
 import * as SPEZIALFOLGEN from '../src/game/spezialfolgen.js';
@@ -101,11 +101,13 @@ const FALSCHE_FREUNDE = [
   /^Glas(bau|türm|erker)/, /^Autohof/, /^Stahleck/, /^Waldenser/, /^Art-déco-Türme/,
 ];
 // … und Wendungen, deren Wort anderswo stimmt (die Berge, der Main, der König), hier aber nicht: Keine Regel trifft das
-// Wort in ihnen (R45-D1)
-const FALSCHE_STELLEN = [['südlich von Bergen', 'Bergen'], ['Main Street', 'Main'], ['Königin der Hanse', 'Königin']];
+// Wort in ihnen (R45-D1; was nur der Text davor ausnimmt, nimmt regelText heraus – R46-D1)
+const FALSCHE_STELLEN = [['südlich von Bergen', 'Bergen'], ['Main Street', 'Main'], ['Königin der Hanse', 'Königin'], ['Art-déco-Türme', 'Türme']];
 for (const [st, w] of FALSCHE_STELLEN) {
-  for (const [re] of RULES) for (const m of st.matchAll(new RegExp(re.source, 'g'))) ok(m.index !== st.indexOf(w), `„${w}“ in „${st}“ zählt als Hinweis für eine Brunnenfigur`);
+  for (const [re] of RULES) for (const m of regelText(st).matchAll(new RegExp(re.source, 'g'))) ok(m.index !== st.indexOf(w), `„${w}“ in „${st}“ zählt als Hinweis für eine Brunnenfigur`);
 }
+// (… und die Regeln selbst ohne Rückblick (?<!…): Den kennt Safari erst ab 16.4, das Spiel läuft ab 16.0 – R46-D1)
+for (const [re] of RULES) ok(!/\(\?<[=!]/.test(re.source), `Regel der Brunnenfigur mit Rückblick (Safari bis 16.3 lädt das Spiel nicht): /${re.source}/`);
 // Jedes Wort, das heute eine Regel trifft, ist von Hand angesehen (Code-Audit 11 R45-D1): Ein neues – aus einem neuen
 // oder geänderten Steckbrief, oder weil eine Regel ein Wort dazubekommt – fällt hier auf und will angesehen werden.
 // Ist es ein falscher Freund, gehört es in FALSCHE_FREUNDE und die Regel nimmt es aus; sonst hierher.
@@ -146,7 +148,7 @@ const treffer = (t, figur) => {
   return out;
 };
 for (const p of places) {
-  const t = profileOf(p).note;
+  const t = regelText(profileOf(p).note);
   for (const w of treffer(t)) {
     ok(!FALSCHE_FREUNDE.some((re) => re.test(w)), `${p.name}: „${w}“ zählt als Hinweis für eine Brunnenfigur`);
     ok(GEPRUEFT.has(w), `${p.name}: „${w}“ trifft eine Regel der Brunnenfigur und ist nicht angesehen (GEPRUEFT oder FALSCHE_FREUNDE)`);

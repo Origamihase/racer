@@ -75,8 +75,11 @@ const regexp = (code) => (code.match(/\bnew RegExp\(/g) || []).length;
 // [Muster, Grund]. Ein neuer fällt durch, bis jemand nachsieht, ab wann die Browser seine Schreibweise kennen.
 const ERLAUBT = [['^\\p{L}$', 'src/ui/menus.js, Tastennamen: Unicode-Eigenschaft \\p{L} gibt es ab Chrome 64 und Safari 11.1 – esbuild schreibt jeden Ausdruck mit \\p{…} unterhalb von esnext so']];
 {
-  // (die Muster der Aufrufe new RegExp("…") eines Bundles; esbuild schreibt sie mit doppelten Anführungszeichen)
-  const muster = (code) => [...code.matchAll(/\bnew RegExp\("((?:[^"\\]|\\.)*)"/g)].map((m) => JSON.parse(`"${m[1]}"`));
+  // (die Muster der Aufrufe new RegExp("…") eines Bundles; esbuild schreibt sie mit doppelten Anführungszeichen und
+  // Zeichen jenseits von ASCII als \xE9 – das kennt JSON nicht: Code-Audit 11 R46-D1, „(?<!Art-déco-)Türme“ ließ die
+  // Prüfung mit einem SyntaxError abbrechen, statt den Ausdruck zu nennen)
+  const json = (s) => JSON.parse(`"${s.replace(/\\(x([0-9a-fA-F]{2})|[\s\S])/g, (e, _, h) => (h ? '\\u00' + h : e))}"`);
+  const muster = (code) => [...code.matchAll(/\bnew RegExp\("((?:[^"\\]|\\.)*)"/g)].map((m) => json(m[1]));
   const rest = muster(roh);
   const verwandelt = muster(bundle).filter((m) => {
     const i = rest.indexOf(m);
