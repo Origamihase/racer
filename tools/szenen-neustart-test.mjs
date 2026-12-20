@@ -161,6 +161,24 @@ for (const title of [false, true]) {
   }
 }
 
+// … und in der Startszene (Code-Audit 11 R46-D3, 20.12.2026): Sie gehört zum Zustand 'charge', nicht zur Fahrt, und lief
+// nach dem Ende weiter – „Wir sind live.“, Mini Adams Sync-Code und OMIs Gruß an einen gebuchten Stream, dann „Tipp: …“.
+// Endet der Stream in ihr, ist sie gleich vorbei (chargeStep), niemand geht mehr live (streamStart), und toDrive zeigt
+// weder HUD noch Tipps.
+{
+  const { readFileSync } = await import('node:fs');
+  const start = readFileSync(new URL('../src/scenes/start.js', import.meta.url), 'utf8');
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const schritt = /export function chargeStep\(dt\) \{\n([\s\S]*?)\n\}/.exec(start)?.[1] ?? '';
+  const vorher = schritt.slice(0, schritt.indexOf('const t = m.stateT'));
+  ok(/if \(m\.game\.over[^\n]*\) \{[\s\S]*liveOff\(\);[\s\S]*m\.stateT = S\.end;/.test(vorher), 'scenes/start.js chargeStep: Endet der Stream in der Startszene, ist sie nicht gleich vorbei (liveOff, stateT = SCENE.end)');
+  for (const [wo, text] of [['chargeStep', schritt], ['toDrive', /\nfunction toDrive\(\) \{\n([\s\S]*?)\n\}/.exec(main)?.[1] ?? '']]) {
+    for (const z of text.split('\n').filter((l) => /streamStart\(\)/.test(l))) ok(/game\.over/.test(z) || wo === 'toDrive', `${wo}: „${z.trim()}“ beginnt den Stream auch nach seinem Ende`);
+  }
+  const td = /\nfunction toDrive\(\) \{\n([\s\S]*?)\n\}/.exec(main)?.[1] ?? '';
+  ok(td && td.indexOf('if (game.over) return;') >= 0 && td.indexOf('if (game.over) return;') < td.indexOf('ui.show(true)'), 'main.js toDrive: Nach dem Ende des Streams gehen HUD, Beginn des Streams und Tipps trotzdem an');
+}
+
 const felder = Object.entries(RUNS).map(([n, r]) => `${n} ${Object.keys(r).length - Object.keys(BLEIBT[n]).length} von ${Object.keys(r).length}`).join(', ');
 console.log(fails ? `szenen-neustart-test: ${fails} von ${checks} Prüfungen FEHLGESCHLAGEN` : `szenen-neustart-test: alles gut (${checks} Prüfungen; nach Neustart und Titel wie nach dem Laden: ${felder} Feldern)`);
 process.exit(fails ? 1 : 0);

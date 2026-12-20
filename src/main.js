@@ -912,6 +912,9 @@ createOrbit(traffic);
 function toDrive() {
   state = 'drive';
   stateT = 0;
+  // (endete der Stream schon in der Startszene – ein anderer Tab beginnt einen, endHere –, kommt gleich der Abspann:
+  // kein Beginn des Streams, kein Gruß, keine Tipps mehr – chargeStep, Code-Audit 11 R46-D3)
+  if (game.over) return;
   ui.show(true);
   // ohne Startszene (übersprungen, ehe „Wir sind live.“ kam, oder kein Ladepark): der Beginn des Streams jetzt
   if (!chargeRun.hello) streamStart();
