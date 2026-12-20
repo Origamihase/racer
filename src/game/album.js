@@ -51,7 +51,10 @@ export function debateFor(key, kinds = [], roll = Math.random()) {
 export function addEpisode(save, { place, t, clock, kinds = [], roll = Math.random(), way = false, zustand = 'an', finale = false }) {
   const a = albumOf(save);
   const p = places[place];
-  const e = { n: a.n + 1, p: p.key, k: goalKind(p), t: Math.round(t), u: Math.round(clock) };
+  // (u: die Minute der Reiseuhr, abgerundet wie das HUD und der Mittelbildschirm sie zeigen, fmtClock – Code-Audit 11
+  // R41-Z1, 20.12.2026: gerundet stand im Album in jeder zweiten Folge eine Minute später als am Schirm, „19:21 Uhr“ zu
+  // „19:20 Uhr“, und in der letzten halben Minute vor Mitternacht der nächste Tag, „21.11.2026 · 00:00 Uhr“ zu 23:59)
+  const e = { n: a.n + 1, p: p.key, k: goalKind(p), t: Math.round(t), u: Math.floor(clock) };
   const d = debateFor(p.key, kinds, roll);
   if (d) e.d = d;
   if (way) e.w = 1;

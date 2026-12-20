@@ -94,7 +94,7 @@ const T2 = T1 + 3 * 3600e3;
 const TRIP = [['Würzburg', T1, 1094.4], ['Hanau', T1, 1121], ['Würzburg', T1, 1160.6], ['Hamburg', T2, 1100], ['Ravensburg', T2, 1188]];
 const made = TRIP.map(([key, t, clock]) => addEpisode(save, { place: idx(key), t, clock, kinds: ['fountainMarket', 'fountainDrink'], roll: 0.9 }));
 ok(made.map((e) => e.n).join() === '1,2,3,4,5' && save.album.n === 5, `Folgen zählen nicht über Streams: ${made.map((e) => e.n)}`);
-ok(made.every((e, i) => e.p === TRIP[i][0] && e.t === TRIP[i][1] && e.u === Math.round(TRIP[i][2])), 'Ort, Stream oder Uhr der Folgen stimmen nicht');
+ok(made.every((e, i) => e.p === TRIP[i][0] && e.t === TRIP[i][1] && e.u === Math.floor(TRIP[i][2])), 'Ort, Stream oder Uhr der Folgen stimmen nicht');
 ok(made[3].d === 'alster' && made[4].d === 'kanal' && !made[0].d && !made[1].d, `Streitfragen: ${made.map((e) => e.d || '–')}`);
 ok(storeSave(save), 'Speichern schlägt fehl');
 {
@@ -120,6 +120,22 @@ ok(storeSave(save), 'Speichern schlägt fehl');
   const e = save.album.list[0];
   ok(fmtStreamDate(new Date(2026, 10, 20, 19, 5).getTime()) === '20.11.2026' && fmtStreamDate(NaN) === '', 'Datum des Streams');
   ok(fmtClock(e.u) === '18:14', `Uhr der Folge ${fmtClock(e.u)}`);
+  // Uhr und Tag der Folge sind die, die das HUD in diesem Augenblick zeigt (fmtClock(game.clock), abgerundet), auch in
+  // der letzten halben Minute einer Stunde und vor Mitternacht (Code-Audit 11 R41-Z1: gerundet eine Minute später, und
+  // um 23:59 schon der nächste Tag)
+  for (const clock of [1094.4, 1160.6, 1199.5, 1439.5, 1439.97, 1440, 2879.8]) {
+    const f = addEpisode(loadSave(), { place: idx('Hanau'), t: T1, clock, kinds: [] });
+    const hudTag = fmtStreamDate(T1, 1440 * Math.floor(clock / 1440));
+    ok(fmtClock(f.u) === fmtClock(clock) && fmtStreamDate(f.t, f.u) === hudTag, `Folge bei Reiseuhr ${clock}: Album „${fmtStreamDate(f.t, f.u)} · ${fmtClock(f.u)} Uhr“, HUD ${hudTag} · ${fmtClock(clock)} Uhr`);
+  }
+  // … und die ganze Art: Nirgends in src/ rundet etwas die Reiseuhr (game.clock, Minuten) zu einer Minute, die
+  // irgendwo steht – wie das HUD wird abgerundet (fmtClock, Math.floor)
+  const { readdirSync, readFileSync } = await import('node:fs');
+  const src = new URL('../src/', import.meta.url);
+  const gerundet = readdirSync(src, { recursive: true }).filter((f) => f.endsWith('.js'))
+    .flatMap((f) => readFileSync(new URL(f, src), 'utf8').split('\n').map((z, i) => [f, i + 1, z]))
+    .filter(([, , z]) => !/^\s*\/\//.test(z) && /Math\.(round|ceil)\([^()]*\bclock\b/.test(z));
+  ok(!gerundet.length, `Reiseuhr gerundet statt abgerundet: ${gerundet.map(([f, n]) => f + ':' + n).join(', ')}`);
   ok(kindTitle(e.k) === FOUNTAIN_TITLE[e.k] && kindTitle('gibtsnicht') === 'Brunnen', 'Name der Brunnenart');
   ok(placeOf('Würzburg') === places[idx('Würzburg')] && placeOf('Atlantis') === null, 'Ort zum Schlüssel');
 }
