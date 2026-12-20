@@ -83,7 +83,7 @@ const jobTalk = (game, e) => JOB_CALLS.has(e.call) || (e.call === 'chat' && game
  * radar: Stufe des Artikels im Spielstand · kmh: so schnell fährt der Wagen die ganze Zeit · cameras: so viele Blitzer.
  * Liefert das Spiel, das Protokoll, die Zonen ({ limitS, camS, endS, bornS }) und wann das Lämpchen an war.
  */
-function stream({ radar = 0, kmh, cameras = 1, seed = 7, exitAt = null, leaveAt = null, steps = 40000, landmark = false, blocked = null }) {
+function stream({ radar = 0, kmh, cameras = 1, seed = 7, exitAt = null, leaveAt = null, steps = 40000, landmark = false, blocked = null, endeImBlitz = null }) {
   Math.random = mulberry32(seed);
   const log = [];
   let game = null;
@@ -151,6 +151,8 @@ function stream({ radar = 0, kmh, cameras = 1, seed = 7, exitAt = null, leaveAt 
     p.speed = kmh / 3.6;
     p.battery = 100;
     game.update(DT, ctl, null);
+    // endeImBlitz: Der Stream endet im Bild, in dem der Blitzer aufleuchtet (Grund wie Game.end)
+    if (endeImBlitz && log.some((e) => e.who === 'scenery' && e.call === 'flashBlitzer' && e.args[0] === true)) game.end(endeImBlitz);
     if (game.over) break;
     const b = game.blitzer;
     if (b && !zone) {
@@ -385,6 +387,31 @@ ok(slowPlain.game.stats.blitzerClean === 1 && slowRadar.game.stats.blitzerClean 
   ok(flashes(lost) === 0 && h.stats.fines === 0 && spoken(lost).length === 0 && lost.limitShown === 0, 'Blitzer, den die Welt nicht aufstellen kann: Es blitzt, piept oder zeigt 120');
   ok(calls(lost, 'ui', 'toast').every((e) => !/Ein Brunnen!|Elsa!/.test(e.args[0])), 'Brunnen oder Elsa, die die Welt nicht aufstellen kann, werden gemeldet');
   console.log(`  Ausfahrt: Blitzer erst hinter der Ausfahrt bestellt (bei ${near.zones[0] && near.zones[0].bornS.toFixed(0)} m), nach dem Verlassen der Autobahn verworfen`);
+}
+
+// --- 8. Der Stream endet mitten im Blitz ----------------------------------------------------------------------------------
+// Code-Audit 11 R45-P1: passCamera schaltet die Blitzlinse 0,15 s nach dem Blitz über later wieder ab – nach dem Ende
+// läuft keine Uhr der Fahrt mehr. Endete der Stream in diesem Moment (der letzte Rempler am Blitzer, Esc und „Stream
+// beenden“, die Verhaftung), leuchtete die Linse den ganzen Abspann. Die Klasse: Was ein Blitz anschaltet, ist nach
+// Game.end aus – am Blitzer der Autobahn (scenery.flashBlitzer) und an denen im Ort und auf der Landstraße
+// (world.flashCamera).
+{
+  const an = (log, who, call) => {
+    const l = log.filter((e) => e.who === who && e.call === call);
+    return l.length > 0 && l[l.length - 1].args[0] === true;
+  };
+  for (const grund of ['quit', 'werkstatt', 'verhaftet']) {
+    const r = stream({ kmh: 150, endeImBlitz: grund });
+    ok(r.game.over && r.game.over.reason === grund && calls(r, 'scenery', 'flashBlitzer').some((e) => e.args[0] === true), `Ende im Blitz (${grund}): Der Prüfstand blitzt nicht oder endet nicht`);
+    ok(!an(r.log, 'scenery', 'flashBlitzer'), `Ende im Blitz (${grund}): Die Blitzlinse an der Autobahn leuchtet nach dem Ende weiter`);
+    // derselbe Blitz an einem Blitzer im Ort (roadCameras: world.flashCamera)
+    const s = stream({ kmh: 60, steps: 30 });
+    const g = s.game;
+    g.world.flashCamera = (on) => s.log.push({ who: 'world', call: 'flashCamera', args: [on], s: g.player.s, t: g.t });
+    g.passCamera(true, (on) => g.world.flashCamera(on), 50);
+    g.end(grund);
+    ok(calls(s, 'world', 'flashCamera').some((e) => e.args[0] === true) && !an(s.log, 'world', 'flashCamera'), `Ende im Blitz (${grund}): Die Blitzlinse im Ort leuchtet nach dem Ende weiter`);
+  }
 }
 
 // --- 6. Der Artikel und der Spielstand ---------------------------------------------------------------------------------------

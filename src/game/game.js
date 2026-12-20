@@ -1464,6 +1464,11 @@ export class Game {
       beruf: berufFor(km),
       clock: fmtClock(this.clock),
     };
+    // ein Blitz, der gerade leuchtet, geht aus: passCamera schaltet ihn erst 0,15 s danach über later ab, und nach dem
+    // Ende läuft keine Uhr der Fahrt mehr (Code-Audit 11 R45-P1, 20.12.2026: Endete der Stream in diesem Moment – der
+    // letzte Rempler am Blitzer, Esc und „Stream beenden“ –, leuchtete die Blitzlinse neben dem Wagen den ganzen Abspann)
+    this.scenery?.flashBlitzer?.(false);
+    this.world?.flashCamera?.(false);
     this.speech.stopAll();
     this.radioFrei();
     // (die Musik einer Folge, in der der Stream endet, spielt nicht in den Abspann – Audit 9, Befund ZS4, 16.12.2026)
