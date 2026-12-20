@@ -45,7 +45,7 @@
   // OMIs Gruß beim Losfahren (scenes/start.js CHARGE_LINES.greet), der in den ersten Sekunden neben „So steuerst du“ steht
   const GRUSS = 'Hallo Mini Adam! Akku voll, gute Fahrt!';
   const TIPP = '🤑 Bieterduell: Bananensaftkönig gegen Satelliten_FFM';
-  const RAHMEN = { rosen: 9, pappkarton: 8, haelfte: 3.5, elsa: 6, kuerbis: 8, lego: 8 };
+  const RAHMEN = { rosen: 9, pappkarton: 8, haelfte: 3.5, elsa: 6, kuerbis: 8, lego: 8, keinerechte: 8 };
 
   window.__sichtCheck = () => {
     const W = innerWidth;
@@ -203,6 +203,41 @@
       for (const e of ui.rahmenEl.querySelectorAll('.strip')) if (!e.closest('.corner-only') || e.classList.contains('strip-bottom')) list.push(['Rahmen ' + id + ' ' + e.className.replace(/strip |lego /g, ''), 'Rand', e, { edge: true }]);
       for (const e of ui.rahmenEl.querySelectorAll('.half, .elsa-fly, .boxes')) list.push(['Abdeckung ' + id, 'gekauft, ' + dur + ' s', e, { cover: id }]);
       measure('Rahmen ' + id, list);
+      // die Schrift des Rahmens weicht dem HUD aus: Über keinem Schriftzug „© Keine Rechte“, der dasteht, liegt ein Feld
+      // des HUD (Navi-Zeile, Live-Chat, Info-Feld …) – gemessen an der Malreihenfolge (elementsFromPoint mit
+      // pointer-events für alles) an fünf Punkten je Schriftzug; und es steht noch Schrift da. (Entscheidung des
+      // Eigentümers 20.12.2026, Code-Audit 11 R32-Antwort-v: Navi-Zeile und Chat lagen über dem oberen Streifen.)
+      if (id === 'keinerechte') {
+        settle();
+        ui.rahmenFrei?.();
+        const pe = document.createElement('style');
+        pe.textContent = '* { pointer-events: auto !important; }';
+        document.head.append(pe);
+        const zu = [];
+        let da = 0;
+        const deckt = (e) => {
+          const cs = getComputedStyle(e);
+          return !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(cs.backgroundColor) || e.tagName === 'CANVAS' || e.tagName === 'IMG' || [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+        };
+        for (const sp of ui.rahmenEl.querySelectorAll('.strip.norights > span')) {
+          if (!shown(sp)) continue;
+          da++;
+          const r = sp.getBoundingClientRect();
+          for (const [fx, fy] of [[0.06, 0.2], [0.94, 0.2], [0.5, 0.5], [0.06, 0.8], [0.94, 0.8]]) {
+            for (const e of document.elementsFromPoint(r.left + fx * r.width, r.top + fy * r.height)) {
+              if (e === sp || ui.rahmenEl.contains(e)) break;
+              if (deckt(e)) {
+                zu.push(`„${sp.textContent}“ bei ${fmt(box(sp))} unter ${e.className || e.tagName}`);
+                break;
+              }
+            }
+          }
+        }
+        pe.remove();
+        const okSchrift = !zu.length && da >= 2;
+        if (!okSchrift) fehler++;
+        rows.push({ szene: 'Rahmen keinerechte Schrift', was: `Rahmen keinerechte: ${da} Schriftzüge zu sehen, keiner unter dem HUD`, platz: 'Rand', kasten: '', frei: true, andere: [...new Set(zu)], instrumente: [], ok: okSchrift });
+      }
       if (id === 'rosen') {
         ui.durchsage('Fräulein Kassandra', LONG.durchsage, 9, 'Bananensaftkönig');
         // (in Fenstern unter 1240 px Breite oder bis 560 px Höhe macht die Facecam dem Untertitel Platz, solange ein

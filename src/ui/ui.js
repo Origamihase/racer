@@ -61,6 +61,12 @@ export function splitWait(line) {
 }
 
 // Ein Rahmen-Streifen zeigt nur so viele Teile, wie ganz hineinpassen – sonst sind sie an den Enden angeschnitten
+/**
+ * Die Felder des HUD, denen die Schrift eines Rahmens ausweicht (UI.rahmenFrei), und wie oft sie nachsieht (Sekunden).
+ */
+const RAHMEN_DECKT = '.hud .hud-info, .hud .navi-line, .hud .top-row > *, .hud .notice > *, .hud .chat, .hud .wertung, .hud .bottom-strip > *, .hud .hint-card, .hud .photo, .hud .facecam, .touch button, .touch .tc-hint';
+const RAHMEN_FREI_DT = 0.25;
+
 function fitStrip(strip) {
   const first = strip.firstElementChild;
   if (!first) return;
@@ -1045,6 +1051,33 @@ export class UI {
     // Lego-Steine dehnen sich selbst auf die Streifenlänge, der Kürbis steht allein in der Ecke
     if (!layer.classList.contains('corner-only')) for (const s of layer.querySelectorAll('.strip:not(.lego)')) fitStrip(s);
     this.rahmenList.push({ el: layer, t: r.dur });
+    this.rahmenFrei();
+  }
+
+  /**
+   * Die Schrift eines Rahmens („© Keine Rechte“) weicht dem HUD aus: Ein Schriftzug, den ein Feld des HUD (Info-Feld,
+   * Navi-Zeile, Live-Chat, Wertung, Untertitel, Facecam, die Knöpfe auf dem Handy …, RAHMEN_DECKT) auch nur teilweise
+   * verdecken würde, steht
+   * nicht da – der Streifen bleibt dort schwarz. In jedem Bild nachgesehen, höchstens alle RAHMEN_FREI_DT Sekunden: Der
+   * Chat wächst, die Navi-Zeile ändert ihren Text. (Entscheidung des Eigentümers 20.12.2026, Code-Audit 11
+   * R32-Antwort-v, auf R30-welt Frage 2: Navi-Zeile und Live-Chat lagen über dem oberen Streifen, zu lesen war
+   * „Keine Recht“.)
+   */
+  rahmenFrei() {
+    this.rahmenFreiT = RAHMEN_FREI_DT;
+    const spans = this.rahmenEl.querySelectorAll('.strip.norights > span');
+    if (!spans.length) return;
+    const boxes = [];
+    for (const e of document.querySelectorAll(RAHMEN_DECKT)) {
+      if (e.closest('.hidden') || this.rahmenEl.contains(e)) continue;
+      const b = e.getBoundingClientRect();
+      if (b.width > 0 && b.height > 0) boxes.push(b);
+    }
+    for (const s of spans) {
+      s.classList.remove('verdeckt');
+      const r = s.getBoundingClientRect();
+      s.classList.toggle('verdeckt', boxes.some((b) => b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top));
+    }
   }
 
   /** Blitzerfoto als Polaroid einblenden. */
@@ -1108,6 +1141,7 @@ export class UI {
       if (r.t <= 0) r.el.remove();
     }
     if (this.rahmenList.length) this.rahmenList = this.rahmenList.filter((r) => r.t > 0);
+    if (this.rahmenList.length && (this.rahmenFreiT -= dt) <= 0) this.rahmenFrei();
 
     // Die Uhr der Reise neben LIVE: dieselbe wie auf dem Mittelbildschirm (Game.clock) – an ihr hängen die Ankunftszeit und „Sendezeit … (bis … Uhr)“ am Ende. Sie springt in jedem Bild
     // mit um, nicht erst mit den übrigen Zahlen: Auf geraffter Straße läuft sie schnell, und zwei Uhren, die eine

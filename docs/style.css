@@ -554,6 +554,8 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 .stamp-frame::before { content: ''; position: absolute; inset: -4.2vh; border: 1.4vh dotted #2b2b2b; border-radius: 2px; opacity: 0.55; }
 .strip.norights { background: #0d0d0f; font-family: inherit; font-size: 2.1vh; font-weight: 800; color: #fff; letter-spacing: 0.05em; white-space: nowrap; filter: none; }
 .strip.norights span { text-shadow: 0 0 6px rgba(255,255,255,0.4); }
+/* ein Schriftzug, über dem ein Feld des HUD läge, steht nicht da (ui.js rahmenFrei; Code-Audit 11 R32-Antwort-v) */
+.strip.norights span.verdeckt { visibility: hidden; }
 .strip-left.norights span, .strip-right.norights span { writing-mode: vertical-rl; }
 .strip-left.norights span { transform: rotate(180deg); }
 
