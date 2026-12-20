@@ -3,6 +3,7 @@
 // Geld kommt nur vom Publikum: Die Stream-Kasse und die heimliche Chat-Stimmung rechnet economy.js.
 // Hier stehen Aufbau, Schritt, Hilfen und Ende; die Themen Spur und Wetter, Ziel, Ereignisse und Stream stehen in parts/
 // und hängen ihre Methoden an Game an (attachParts, unten). Der Akku ist eine eigene Klasse (akku.js, this.akku).
+import { GONG } from '../speech.js';
 import {
   CHAT, BOTS, BOARD, JOB_TEMPLATES, REPARATUR, CREW, INCOME, viewerName, fillTemplate, alterReaction, berufFor, fmtBetrag, PARTYPEOPLE,
   frontalCost, damageCost, BUSSGELD, RADIO_LINES, RADIO_ANSAGE, CHAT_CITIES, VERHAFTET, upgradeStufen,
@@ -40,7 +41,7 @@ import { waehleJobs, FIVE_JOBS } from './fivejobs.js';
 import { StreamPart, LAGE_SHARE, QUOTE_DT, TROEDEL, untag } from './parts/stream.js';
 import { SpezialPart } from './parts/spezial.js';
 import { aussenTemp } from './zustand.js';
-import { reportError } from '../ui/errorbox.js';
+import { reportError, rufe } from '../ui/errorbox.js';
 // (Konstanten der Teile, wie bisher auch über game.js erreichbar)
 export { AKKU_CARD, akkuLevel } from './akku.js';
 export { fountainIn, EXIT_CALL, exitLine, TOWN_HOLD, AUKTION, WAY } from './parts/ziel.js';
@@ -56,11 +57,8 @@ export { QUOTE_DT, TROEDEL, untag } from './parts/stream.js';
  */
 /** So viele Sekunden darf Mini Adams Megafon (Taste H) warten, bis ein laufender Satz fertig ist; danach entfällt es. */
 export const MEGAFON_STALE = 5;
-/**
- * So viele Sekunden nach ihrem Gong beginnt OMIs Satz (Game.say): omi ihr Satz, navi die Navi-Durchsage. Früher kann
- * auch eine Richtigstellung der Ausfahrt (ziel.js exitFix) nicht beginnen.
- */
-export const GONG = { omi: 0.35, navi: 1.3 };
+// (GONG: wie lange OMIs Gong ihrem Satz vorausgeht – steht bei der Sprachausgabe, die ihn spielt, speech.js)
+export { GONG };
 export const MANOEUVRE = { window: 25, serie: 3, rumble: [0.45, 110], second: 0.35, praiseKmh: 220 };
 /**
  * Ein Stream, der von selbst endet (Game.endNach), wartet auf seinen Abschiedssatz: alle poll Sekunden nachsehen, ob er
@@ -414,7 +412,7 @@ export class Game {
     this.allJobsPaid = false;
     // (eigener Zufall für Wette und Chat des Formats: Der übrige Stream bleibt derselbe)
     const fiveSeed = ((this.stammSeed ?? this.streamT) ^ 0x5f10b6) >>> 0;
-    Object.assign(this.five, { offen: false, ja: 0, over: false, missT: -Infinity, missN: 0, zaehlt: 0, meckern: false });
+    Object.assign(this.five, { offen: false, ruf: null, ja: 0, over: false, missT: -Infinity, missN: 0, zaehlt: 0, meckern: false });
     this.five.rnd = folge(fiveSeed);
 
     // Linke Spur (dur: so lange bleibt sie nach einer Freischaltung offen · freq: Faktor für die Pause danach – so
@@ -797,52 +795,80 @@ export class Game {
   say(text, mood = 'talk', { priority = true, scene = false, navi = false, vorn = false, stale, wortlaut, ersetzt, gesagt, onStart, onDrop } = {}) {
     // eine Szene (Ladestopp, BrunnenTV) hat genau einen Satz OMIs, ihren eigenen (scene): Zufälliges Geplauder
     // (priority false) entfällt dort, Wichtiges wartet bis zum Ende der Szene (sayHeld)
-    if (!scene && (this.charging || this.tv || this.automat)) {
+    // (… solange der Stream läuft: Nach dem Ende – end, ihr Abschied – endet keine Szene mehr, der Ladestopp läuft in den
+    // Abspann, und der Satz käme nie. Entscheidung des Eigentümers 19.12.2026, Code-Audit 11 R30-Antwort-q: Endet der
+    // Stream in einem Ladestopp oder wird Mini Adam dort verhaftet, verabschiedet OMI sich wie am Kaugummiautomaten)
+    const halten = () => !scene && this.running && (this.charging || this.tv || this.automat);
+    if (halten()) {
       if (priority && !this.heldSay.some((h) => h[0] === text)) this.heldSay.push([text, mood, navi, { onStart, onDrop, wortlaut, ersetzt, gesagt }]);
       return;
     }
-    if (navi) this.audio.naviGong();
-    else this.audio.nomiChime();
+    // Gilt der Satz schon jetzt nicht mehr (wortlaut null – meist einer, der eine Szene abgewartet hat, sayHeld: die
+    // Navi-Durchsage zu einem Ziel, das inzwischen überboten ist, die Akku-Warnung nach dem Laden), entfällt er hier,
+    // vor Gong und Miene, wie er in speech.js pump entfiele (onDrop). Code-Audit 11 R30-D1, 19.12.2026: Seit
+    // R29-Antwort-13 prüfte erst die Sprachausgabe nach dem Gong – nach einem Ladestopp kam der große Navi-Gong, und
+    // kein Satz folgte (Keim 905: Gebot auf Augsburg, Ladestopp, das Glücksrad stellte auf Karlsruhe)
+    if (wortlaut && !rufe(wortlaut, 'Sprache')) {
+      rufe(onDrop, 'Sprache');
+      return;
+    }
+    // Gong (Navi-Gong oder OMIs Glocke) und Miene kommen erst, wenn der Satz in der Sprachausgabe dran ist, direkt vor
+    // ihm (speech.js gong): erst der Gong, GONG Sekunden später der Satz. (Entscheidung des Eigentümers 20.12.2026,
+    // Code-Audit 11 R32-Antwort-s: Bis dahin klang der Gong hier beim Sagen, und der Satz stellte sich erst danach an –
+    // wartete er hinter einem anderen und galt dann nicht mehr (wortlaut, ein Gebot im Rennen), blieb ein Gong ohne Satz.)
     const nomi = this.cockpit.nomi;
-    nomi.setMood(mood, 3.2);
-    const go = () => {
-      // (beginnt zwischen Gong und Satz eine Szene, gilt dasselbe wie oben: Wichtiges wartet bis nach ihr, Geplauder
-      // entfällt. Bis 08.12.2026 sprach OMI dann in die Folge hinein, etwa „Regen erkannt“ zu „Willkommen bei
-      // BrunnenTV“; gefunden von der Gegenprobe der CI-Prüfung)
-      if (!scene && (this.charging || this.tv || this.automat)) {
-        if (priority && !this.heldSay.some((h) => h[0] === text)) this.heldSay.push([text, mood, navi, { onStart, onDrop, wortlaut, ersetzt, gesagt }]);
-        return;
-      }
+    const sec = this.running ? (navi ? GONG.navi : GONG.omi) : 0;
+    let line = null;
+    const dur = this.speech.say(text, 'board', {
+      priority: priority || vorn,
+      episode: scene && !!this.tv,
+      // (ihr Satz im Ladestopp gehört zur Szene: Er darf dort beginnen, anderes wartet – speech.js szene)
+      ...(scene ? { scene: true } : {}),
+      ...(navi ? { stale: Infinity } : stale !== undefined ? { stale } : {}),
+      ...(wortlaut ? { wortlaut } : {}),
+      ...(ersetzt ? { ersetzt } : {}),
+      gong: {
+        sec,
+        ton: () => {
+          if (navi) this.audio.naviGong();
+          else this.audio.nomiChime();
+          nomi.setMood(mood, 3.2);
+          // OMI hat das Wort: Das Sprachstudio sagt nichts Neues mehr, bis sie fertig ist
+          this.voiceUntil = Math.max(this.voiceUntil, this.t + sec + 1.2);
+          this.studio.hush();
+        },
+        // (auf der Spielzeit, wie bisher: Die Pause hält den Gong an)
+        warte: (s, fertig) => this.later(s, fertig),
+        // (beginnt zwischen Gong und Satz eine Szene, gilt dasselbe wie oben: Wichtiges wartet bis nach ihr, Geplauder
+        // entfällt. Bis 08.12.2026 sprach OMI dann in die Folge hinein, etwa „Regen erkannt“ zu „Willkommen bei
+        // BrunnenTV“; gefunden von der Gegenprobe der CI-Prüfung)
+        weiter: () => {
+          if (!halten()) return true;
+          if (priority && !this.heldSay.some((h) => h[0] === text)) this.heldSay.push([text, mood, navi, { onStart, onDrop, wortlaut, ersetzt, gesagt }]);
+          return false;
+        },
+      },
       // ihr Satz in einer Folge BrunnenTV gehört zur Folge (episode: der Reihe nach, nie unterbrochen); ihr Untertitel
       // steht, sobald sie wirklich spricht, und geht mit, wenn der Satz entfällt
-      let line = null;
-      const dur = this.speech.say(text, 'board', {
-        priority: priority || vorn,
-        episode: scene && !!this.tv,
-        ...(navi ? { stale: Infinity } : stale !== undefined ? { stale } : {}),
-        ...(wortlaut ? { wortlaut } : {}),
-        ...(ersetzt ? { ersetzt } : {}),
-        onStart: (d, said = text) => {
-          nomi.speak(d);
-          line = navi ? this.ui.naviDurchsage(said, d + 1.5) : this.ui.nomi(said, d + 0.8);
-          gesagt?.(said, line, d);
-          onStart?.(d);
-        },
-        onDrop: () => {
-          // (erst der Aufrufer – sein Angebot am Rand geht mit dem Satz, akku.js –, dann der Untertitel)
-          onDrop?.();
-          if (line) line.t = 0;
-        },
-      });
-      this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + 0.8);
-    };
+      onStart: (d, said = text) => {
+        nomi.speak(d);
+        this.voiceUntil = Math.max(this.voiceUntil, this.t + d + 0.8);
+        line = navi ? this.ui.naviDurchsage(said, d + 1.5) : this.ui.nomi(said, d + 0.8);
+        gesagt?.(said, line, d);
+        onStart?.(d);
+      },
+      onDrop: () => {
+        // (erst der Aufrufer – sein Angebot am Rand geht mit dem Satz, akku.js –, dann der Untertitel)
+        onDrop?.();
+        if (line) line.t = 0;
+      },
+    });
     // OMI hat das Wort: Das Sprachstudio sagt nichts Neues mehr, bis sie fertig ist (ein Satz, den es gerade spricht,
     // redet aus – OMI kommt gleich danach, speech.js say)
-    this.voiceUntil = Math.max(this.voiceUntil, this.t + 1.2);
-    this.studio.hush();
-    // (die Navi-Durchsage beginnt nach ihrem Gong)
-    if (this.running) this.later(navi ? GONG.navi : GONG.omi, go);
-    else go();
+    if (dur > 0) {
+      this.voiceUntil = Math.max(this.voiceUntil, this.t + 1.2);
+      this.studio.hush();
+    }
   }
 
   /**
@@ -855,6 +881,15 @@ export class Game {
     this.omiGesagt.set(text, this.t);
     this.say(text, mood, opts);
     return true;
+  }
+
+  /**
+   * Sagt der Sprachausgabe, ob gerade eine Szene außer BrunnenTV läuft (Ladestopp, Kaugummiautomat; die Folge hat
+   * speech.episode): Dann beginnt dort nur ein Satz der Szene, was schon wartete, kommt danach oder verfällt (speech.js
+   * szene; Code-Audit 11 R28-S1). In jedem Bild (update) und gleich beim Beginn und Ende einer Szene.
+   */
+  szeneTon() {
+    this.speech.szene?.(!!(this.charging || this.automat));
   }
 
   /** Nach einer Szene: was OMI darin Wichtiges sagen wollte (say hielt es zurück), der Reihe nach. */
@@ -961,6 +996,8 @@ export class Game {
   update(dt, ctl, camera) {
     if (!this.running) return;
     this.t += dt;
+    // (ob ein Ladestopp oder der Kaugummiautomat läuft, weiß die Sprachausgabe in jedem Bild: szeneTon)
+    this.szeneTon();
     // (die Sprachausgabe fragt, ob gleich eine Folge beginnt: folgeIn)
     if (this.speech && this.speech.folgeIn !== this.folgeInFn) this.speech.folgeIn = this.folgeInFn;
     const p = this.player;
@@ -975,12 +1012,18 @@ export class Game {
       for (const q of this.queue) if (q.at <= now) any = true;
       if (any) {
         const due = this.queue.filter((q) => q.at <= now);
-        this.queue = this.queue.filter((q) => q.at > now);
-        // jede kommt dran, auch wenn eine davor wirft – sie sind schon aus der Liste (Audit 9, Befund LF1, 16.12.2026:
-        // Die übrigen dieses Bilds gingen verloren). Den ersten Fehler wirft es danach weiter wie bisher (Fehlerkasten
-        // „Bild“, in den Prüfständen laut), jeden weiteren meldet es selbst.
+        // jede kommt dran, auch wenn eine davor wirft – sie geht aus der Liste, bevor sie läuft (Audit 9, Befund LF1,
+        // 16.12.2026: Die übrigen dieses Bilds gingen verloren). Den ersten Fehler wirft es danach weiter wie bisher
+        // (Fehlerkasten „Bild“, in den Prüfständen laut), jeden weiteren meldet es selbst.
+        // Die übrigen fälligen bleiben bis dahin in der Liste: Endet der Stream in einer davon (endNach), bucht end() das
+        // Geld der übrigen (zahltAus), und hier läuft es nicht noch einmal. (Code-Audit 11 R27-D1, 19.12.2026: Sie
+        // standen schon außerhalb der Liste – eine gewonnene Wette, fällig im selben Bild wie das Ende, kam erst nach
+        // dem Abspann in die Kasse, und der buchte sie nie.)
         let first = null;
         for (const q of due) {
+          const i = this.queue.indexOf(q);
+          if (i < 0) continue;
+          this.queue.splice(i, 1);
           try {
             q.fn();
           } catch (e) {
@@ -1121,7 +1164,8 @@ export class Game {
     // Standstreifen
     if (p.shoulderTime > 1.2 && !this.shoulderWarned) {
       this.shoulderWarned = true;
-      this.say(BOARD.shoulder, 'worried');
+      // (nur, solange der Wagen noch auf dem Standstreifen ist: wortlaut, R29-Antwort-13)
+      this.say(BOARD.shoulder, 'worried', { wortlaut: () => (p.shoulderTime > 0 ? BOARD.shoulder : null) });
       this.burst(CHAT.shoulder, 2, 1.5);
     }
     if (p.shoulderTime > 4.5) {
@@ -1540,6 +1584,8 @@ export class Game {
       heizung: this.heizung,
       damage: p.damage,
       lowBattery: this.akku.card(),
+      // die Konfetti-Kiste der Kofferraum-Kamera (screen.js drawTrunkCam) gibt es nur mit gekaufter Konfetti-Kanone
+      konfetti: !!this.up?.konfetti,
     };
   }
 }

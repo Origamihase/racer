@@ -2488,6 +2488,12 @@ export class NaviScreen {
 /** Überfahrten in der Ansage: so heißt es in der Zeile („auf die Fähre nach …“). */
 const HOP_INTO = { faehre: 'auf die ', zug: 'auf den ', flug: 'zur ' };
 const HOP_HEAD = { faehre: 'Überfahrt mit der Fähre', zug: 'Mit dem Autozug', flug: 'Im Frachtflieger' };
+/**
+ * Überfahrten mit eigenem Namen (hop.name, der Name der Verbindung der Karte): Der Shuttle durch den Ärmelkanal ist
+ * ein Autozug, heißt aber auf HUD und Tafeln „Eurotunnel“. (Entscheidung des Eigentümers 20.12.2026, Code-Audit 11
+ * R32-Antwort-w: Das Kärtchen sagte dort „Mit dem Autozug – gleich geht es weiter“.)
+ */
+export const HOP_HEAD_NAME = { Eurotunnel: 'Durch den Eurotunnel' };
 
 /**
  * Die Ansage als ein Satz für die Zeile über der Karte (Besitzer, 26.11.2026: „zB in Xm (oder km) bei Ausfahrt Y
@@ -2504,7 +2510,7 @@ export function naviLine(ins, hop) {
 
 function naviLineSim(ins, hop) {
   if (hop) {
-    const head = ins.head && ins.turn === hop.kind ? ins.head : HOP_HEAD[hop.kind];
+    const head = ins.head && ins.turn === hop.kind ? ins.head : HOP_HEAD_NAME[hop.name] || HOP_HEAD[hop.kind];
     return { lead: '', forms: [[{ t: head, name: true }, { t: '– gleich geht es weiter' }], [{ t: head, name: true }]] };
   }
   const act = ins.dist > 0 && ins.turn !== 'none' && ins.turn !== 'straight' && ins.turn !== 'merge';

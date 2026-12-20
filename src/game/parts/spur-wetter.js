@@ -84,7 +84,9 @@ export class SpurWetterPart {
     this.eco.laneOpened();
     // (OMI sagt es höchstens alle zwölf Minuten, studio.js ANSAGE; dazwischen meldet es der Rand, und der Balken oben
     // läuft wie immer)
-    if (!this.sayFrisch(BOARD.leftLane, 'happy')) this.ui.toast('🟢 Linke Spur freigeschaltet', 'good', 'spur');
+    // (nur, solange sie frei ist: wortlaut – nach einer Folge oder Szene, in der der Satz wartete, kann sie schon wieder
+    // zu sein, R29-Antwort-13)
+    if (!this.sayFrisch(BOARD.leftLane, 'happy', { wortlaut: () => (L.open ? BOARD.leftLane : null) })) this.ui.toast('🟢 Linke Spur freigeschaltet', 'good', 'spur');
     this.audio.chime();
     // (der Betrag steht erst mit der Zahlung fest – kein laterGeld, Game.laterGeld)
     this.later(0.2, () => this.donate(L.donor, this.eco.laneDonation(), 'Linke Spur freischalten', { label: 'Aktionen' }));
@@ -146,7 +148,8 @@ export class SpurWetterPart {
     W.sky += clamp(sky - W.sky, -dt / 12, dt / 6);
     if (W.active && !W.announced && W.level > 0.12) {
       W.announced = true;
-      this.say(BOARD.rain, 'worried');
+      // (nur, solange es regnet: wortlaut, R29-Antwort-13)
+      this.say(BOARD.rain, 'worried', { wortlaut: () => (W.active ? BOARD.rain : null) });
       this.onMood('rain', 1);
       // Regen ist Unterhaltung: Der Chat wird wach (Geld gibt es dafür nicht)
       this.eco.cheer('rainStart');

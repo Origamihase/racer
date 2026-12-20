@@ -282,6 +282,90 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
   console.log(`  Duell beim angesagten Ziel: ${done.length} Duelle, jedes Ende mit der Durchsage von Gewinner und Betrag, keine doppelt (${done.join(' · ')})`);
 }
 
+// --- Glücksrad und Zuschlag: Es bleibt beim letzten echten Bieter ------------------------------------------------------
+// Das Glücksrad setzt ein Ziel ohne Gebot; das führende Gebot bleibt mit seinem Bieter und Betrag. Navi-Zeile und
+// Mittelbildschirm (navi.bidder, gebotText), der Zuschlag am Rand und bei James nennen danach den letzten echten Bieter
+// mit seinem Betrag (samt einem Cent mehr), nie den Spender des Rads; OMI nennt den Spender nur in der Durchsage des
+// Rads, ohne Betrag, und sagt beim Zuschlag nichts mehr an (Entscheidung des Eigentümers 19.12.2026 auf Code-Audit 11
+// R26, Frage 1: „der letzte echte Bieter mit seinem Betrag“ – R27-G-Antwort-f; bis dahin „🔨 Zuschlag: <Spender> ·
+// 110 €“, obwohl er nur fürs Rad gespendet hatte).
+// Gebaut im echten Stream: Sobald ein Ziel angesagt ist und frei gefahren wird, dreht das echte Glücksrad (memes.js
+// updateRad, bis zum Stehen vorgespult), in jedem zweiten Stream nach einem Cent mehr des Bieters; dann der Zuschlag.
+{
+  const { RAD } = await import('../src/game/memes.js');
+  const done = [];
+  let tried = 0;
+  for (let seed = 21; seed <= 34 && done.length < 4; seed++) {
+    const sim = makeStream({ driver: DRIVERS.zuegig, seed, endless: true });
+    const { game, log } = sim;
+    const nv = game.navi;
+    const m = game.memes;
+    const ansagen = () => log.speak.filter((x) => x.who === 'navi' && x.text.startsWith('Das Naviziel wurde vo'));
+    const ready = () => game.auction.phase === 'offen' && nv.target && !nv.stopping && !nv.crossingLocked && !game.crossWas && !game.tv && !game.charging && !game.automat && !game.zwVote && !game.siegenGegen
+      && !game.duellLaeuft() && nv.bid >= RAD.minBid && nv.km > AUKTION.lock + 3 && nv.driveSecs() >= RAD.drive && game.t > game.naviSaidT + 8 && game.bidTargets().filter((t) => t !== nv.target).length >= 3;
+    for (let t = 0; t < 900 && !ready(); t++) sim.step(1);
+    if (!ready()) continue;
+    tried++;
+    // (bis zum Zuschlag bietet niemand mehr: kein Rennen, das nächste Gebot ruht – geprüft wird, was das Rad hinterlässt)
+    game.eco.bids.chaos = 0;
+    game.eco.bids.duel = 0;
+    game.eco.bids.bontana = 0;
+    game.bidPlan = { ...game.bidPlan, kind: 'step', first: false };
+    game.T.bid = 999;
+    const cent = done.length % 2 === 1;
+    if (cent) {
+      ok(game.centMehr(nv.bidder, nv.target), `Glücksrad (Keim ${seed}): kein Cent mehr möglich`);
+      sim.step(9);
+      if (!ready()) continue;
+    }
+    const wer = nv.bidder;
+    const betrag = nv.gebotText;
+    // (das Gebot des Bieters steht so bei James: „<wer> bietet <betrag> – neues Ziel: …“)
+    const geboten = log.chat.filter((c) => c.bot === 'james' && / bietet .* – neues Ziel: /.test(c.text)).pop();
+    ok(geboten && geboten.text.startsWith(`${wer} bietet ${betrag} – `), `Glücksrad (Keim ${seed}): Das führende Gebot ist nicht das letzte bei James (${wer} ${betrag}; James: ${geboten && geboten.text})`);
+    // das echte Rad: fällig (das nächste Gebot nicht gleich), es beginnt, dann bis zum Stehen vorgespult
+    game.T.bid = 30;
+    m.live = true;
+    m.radT = 0;
+    m.updateRad();
+    const r = m.rad;
+    ok(!!r, `Glücksrad (Keim ${seed}): Das Rad beginnt nicht`);
+    if (!r) continue;
+    const spender = r.name;
+    const vorher = ansagen().length;
+    r.k = r.steps;
+    r.at = 0;
+    m.updateRad();
+    m.live = false;
+    game.T.bid = 999;
+    const ziel = nv.target;
+    ok(ziel === r.win && spender !== wer, `Glücksrad (Keim ${seed}): Das Rad setzte ${ziel && ziel.name} statt ${r.win.name} (Spender ${spender}, Bieter ${wer})`);
+    // Navi-Zeile und Mittelbildschirm: der letzte echte Bieter mit seinem Betrag
+    ok(nv.bidder === wer && nv.gebotText === betrag && nv.screen().bidder === wer && nv.screen().bid === betrag, `Glücksrad (Keim ${seed}): Navi nennt nach dem Rad „Gebot ${nv.gebotText} von ${nv.bidder}“ (Mittelbildschirm ${nv.screen().bidder}), zuletzt geboten hatte ${wer} ${betrag}`);
+    sim.step(6);
+    // OMI: die Durchsage des Rads mit dem Spender, ohne Betrag
+    const radAnsage = DATA.fillTemplate(DATA.BOARD.neuesZielOhneBetrag, { wer: spender, ort: ziel.name });
+    const neu = ansagen().slice(vorher);
+    ok(neu.length === 1 && neu[0].text === radAnsage, `Glücksrad (Keim ${seed}): OMI sagte ${neu.map((x) => '„' + x.text + '“').join(', ') || 'nichts'}, erwartet „${radAnsage}“`);
+    // der Zuschlag: am Rand und bei James der letzte echte Bieter mit seinem Betrag; OMI sagt nichts mehr an
+    const t0 = game.t;
+    const bisher = ansagen().length;
+    game.zuschlag();
+    sim.step(6);
+    const z = log.toast.filter((x) => x.key === 'auktion' && x.t >= t0 && x.text.startsWith('🔨 Zuschlag: ')).pop();
+    const j = log.chat.filter((c) => c.bot === 'james' && c.t >= t0 && c.text.startsWith('Zuschlag für ')).pop();
+    ok(z && z.text === `🔨 Zuschlag: ${wer} · ${betrag} · ${ziel.name}`, `Glücksrad (Keim ${seed}): Zuschlag am Rand „${z && z.text}“, erwartet ${wer} · ${betrag}`);
+    ok(j && j.text.startsWith(`Zuschlag für ${wer}: ${betrag}!`), `Glücksrad (Keim ${seed}): James „${j && j.text}“, erwartet „Zuschlag für ${wer}: ${betrag}!“`);
+    ok(ansagen().length === bisher, `Glücksrad (Keim ${seed}): Der Zuschlag sagte noch einmal an: ${ansagen().slice(bisher).map((x) => x.text).join(' | ')}`);
+    // nirgends (Rand, Chat, Sprache) steht der Spender als Bieter oder mit einem Gebot
+    const alsBieter = [...log.toast, ...log.chat, ...log.speak].filter((x) => x.t >= t0 - 12 && x.text.includes(spender) && /Zuschlag|Gebot|bietet|umgestellt für/.test(x.text));
+    ok(!alsBieter.length, `Glücksrad (Keim ${seed}): Der Spender ${spender} steht als Bieter da: ${alsBieter.map((x) => x.text).join(' | ')}`);
+    done.push(`Keim ${seed}: Rad von ${spender} → ${ziel.name}, Zuschlag ${wer} ${betrag}`);
+  }
+  ok(done.length >= 4 && done.some((d) => /,\d\d\s€$/.test(d)), `Glücksrad und Zuschlag zu wenig geprüft: ${tried} Streams (${done.join(' · ')})`);
+  console.log(`  Glücksrad und Zuschlag: ${done.join(' · ')}`);
+}
+
 // --- „Das Rennen ist entschieden“ nur über ein Rennen, das schon lief -----------------------------------------------
 // Der Zuschlag beendet ein laufendes Rennen (Chaos, Duell, BontanaBack), und James sagt es. bidPlan ist das nächste
 // Gebot: Steht ein Rennen erst bevor (first), war noch kein Gebot davon zu sehen – dann kein Wort von einem Rennen
@@ -898,7 +982,8 @@ function folgenMitschreiben(game, log, seed, episodes) {
   const holdsAt = (k, at, t, funk) => (holds[k] ? holds[k](at, t, funk) : at.facts.includes(k));
   // Der kurze Einstieg vor dem Grund passt zu jedem Grund: kein Gähnen oder Schlafen vor „Die Rempler haben sie
   // erschreckt.“ (Michael, 16.12.2026: „Wieso gähnt der Chat, wenn die Rempler sie erschrecken?“)
-  for (const l of STUDIO.short.flat()) ok(!/gähn|schläf|schlaf|langweil|ungeduld/i.test(l), `Einstieg vor dem Grund passt nicht zu jedem Anlass: ${l}`);
+  // (ebenso der Satz zum Umschwung in die Mitte, STUDIO.turn: Auch hinter ihm kann der Grund folgen)
+  for (const l of [...STUDIO.short.flat(), ...STUDIO.turn.up, ...STUDIO.turn.down]) ok(!/gähn|schläf|schlaf|langweil|ungeduld/i.test(l), `Einstieg vor dem Grund passt nicht zu jedem Anlass: ${l}`);
   // Der Anlass sagt, was geschah (Audit 11 R13-C2, 19.12.2026: Nach einer sauberen Baustelle sagte das Sprachstudio
   // „So knapp überholt, das lieben sie.“ – die Baustelle trug den Anlass der Überholmanöver): Die Sätze zu manoever
   // reden vom Überholen, also tragen ihn nur Ereignisse, bei denen jemand überholt wurde; und in den Streams unten
@@ -1380,8 +1465,9 @@ function folgenMitschreiben(game, log, seed, episodes) {
 // - An jeder Gabelung, über die der Wagen fährt, passt das Letzte, was OMI über sie gesagt hat (begonnen und nicht
 //   zurückgenommen), zum Plan der Route dort – außer keine Richtigstellung konnte mehr vor EXIT_CALL.fix beginnen
 //   (exitWording: danach entfällt sie): Die Route drehte sich zuletzt so spät, dass der Wagen nach OMIs Gong (GONG.omi,
-//   game.js say) schon hinter EXIT_CALL.fix war (spaet), oder beim Drehen sprach eine andere Stimme, und nach ihrem
-//   Satz und der Pause danach (SATZ_PAUSE, speech.js; niemand fällt einem anderen ins Wort) war er es (besetzt).
+//   speech.js) schon hinter EXIT_CALL.fix war (spaet), oder beim Drehen sprach eine andere Stimme, und nach ihrem
+//   Satz, der Pause danach (SATZ_PAUSE, speech.js; niemand fällt einem anderen ins Wort) und OMIs Gong, der erst dann
+//   klingt (GONG.omi; Code-Audit 11 R32-Antwort-s), war er es (besetzt).
 //   (Code-Audit 11, R22-A1, 19.12.2026: Bis dahin galt nur die Drehung hinter EXIT_CALL.fix selbst als zu spät, und die
 //   andere Stimme musste bis dorthin sprechen. Unter RUETTEL=1 drehte die Route bei Bad Orb 258 m davor – 0,35 s Gong
 //   später war der Wagen bei 244 m –, unter RUETTEL=2 endete das Sprachstudio vor Schlüchtern bei 256 m, die Pause
@@ -1393,8 +1479,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
   const { J } = await import('../src/game/trip.js');
   const { routeTo } = await import('../src/map/graph.js');
   const { EXIT_CALL } = await import('../src/game/parts/ziel.js');
-  const { GONG } = await import('../src/game/game.js');
-  const { SATZ_PAUSE } = await import('../src/speech.js');
+  const { SATZ_PAUSE, GONG } = await import('../src/speech.js');
   ok(EXIT_CALL.fix === J.decel && EXIT_CALL.fix < J.lock && EXIT_CALL.late > J.lock, `Ausfahrt-Ansage: EXIT_CALL.fix ${EXIT_CALL.fix} m ist nicht der Beginn des Verzögerungsstreifens (J.decel ${J.decel}) vor J.lock ${J.lock}`);
   const T = DATA.BOARD.exit;
   const planIn = (text) => (text.includes(T.take) ? 'exit' : text.includes(T.stay.split('{')[0]) ? 'stay' : null);
@@ -1500,7 +1585,8 @@ function folgenMitschreiben(game, log, seed, episodes) {
       for (let i = 0; i < 1500 * 30 && !g.over; i++) {
         // wie sich der Plan an der nächsten Gabelung dreht: wann, wo, und ob gerade eine andere Stimme spricht (keine
         // Ansage OMIs dazu); wo der Wagen ist, wenn eine Richtigstellung frühestens beginnen kann (frueh): GONG.omi nach
-        // der Drehung, und spricht eine andere Stimme, SATZ_PAUSE nach ihrem Satz (ende) – je ein Schritt früher, so
+        // der Drehung, und spricht eine andere Stimme, SATZ_PAUSE und GONG.omi nach ihrem Satz (ende; der Gong klingt
+        // erst, wenn die Richtigstellung dran ist, speech.js) – je ein Schritt früher, so
         // genau sieht die Prüfung den Moment der Drehung und des Satzendes
         const nx0 = trip.nextExit();
         if (nx0) {
@@ -1514,7 +1600,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
           if (w.andere && w.ende === null && sp.current !== w.cur) w.ende = g.t;
           if (!w.frueh) {
             const gong = w.t + GONG.omi;
-            const frei = !w.andere ? -Infinity : w.ende === null ? Infinity : w.ende + SATZ_PAUSE;
+            const frei = !w.andere ? -Infinity : w.ende === null ? Infinity : w.ende + SATZ_PAUSE + GONG.omi;
             if (g.t >= Math.max(gong, frei) - S.DT) w.frueh = { dist: nx0.dist, wegen: frei > gong ? 'besetzt' : 'spaet' };
           }
           // hinter EXIT_CALL.fix: kein Satz OMIs zu dieser Gabelung, der nicht mehr stimmt, spricht weiter oder steht noch

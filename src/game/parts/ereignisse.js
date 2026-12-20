@@ -1,7 +1,7 @@
 // Teil der Regie einer Fahrt (Game, game.js): Ereignisse unterwegs: Blitzer, Polizei Gifhorn, Durchsagen, Rahmen, Elsa,
 // Funkloch, Elefantenrennen.
 // Die Methoden stehen hier, gehören aber zu Game – game.js hängt sie an (attachParts); this ist das Spiel.
-import { CHAT, BOARD, RAHMEN, RAHMEN_GAP, VOICES, CREW, CREW_LINES, AKTIONEN, HEY_OMI, HYMNE, MEGAFON_WUENSCHE, SAMMELAKTIONEN, BUSSGELD, viewerName, fillTemplate } from '../../data.js';
+import { CHAT, BOARD, RAHMEN, RAHMEN_GAP, VOICES, CREW, CREW_LINES, AKTIONEN, HEY_OMI, HYMNE, MEGAFON_WUENSCHE, SAMMELAKTIONEN, BUSSGELD, SCHOENNBRUN, viewerName, fillTemplate } from '../../data.js';
 import { clamp, rand, chance, pick, fmtEuro, fmtClock, fmtNum } from '../../util.js';
 import { Vector3 } from 'three';
 import { elephantPair } from '../../world/traffic.js';
@@ -799,7 +799,14 @@ export class EreignissePart {
         if (lm.type === 'brunnen') {
           this.audio.brunnenJingle();
           this.voiceUntil = Math.max(this.voiceUntil, this.t + 4);
-          this.later(0.5, () => this.speech.say('Ein sehr schöner Brunnen.', 'schoennbrun'));
+          // (seine Zeile am Rand kommt mit dem Satz – wie bei seinen anderen Sätzen, R28-S2 –, nicht beim Einreihen;
+          // entfällt der Satz, geht sie mit. Entscheidung des Eigentümers 19.12.2026 auf Code-Audit 11 R28, Frage 2,
+          // R29-Antwort-n: Bis dahin sprach er ohne Zeile)
+          this.later(0.5, () => {
+            const text = 'Ein sehr schöner Brunnen.';
+            let line = null;
+            this.speech.say(text, 'schoennbrun', { onStart: (dur) => (line = this.ui.adam(text, dur + 0.8, SCHOENNBRUN.name)), onDrop: () => line && (line.t = 0) });
+          });
           this.ui.toast('⛲ Neue Folge BrunnenTV! Der Chat freut sich', 'good');
         } else {
           this.cockpit.nomi.setMood('love', 2.5);

@@ -5,6 +5,7 @@ import { CURVE_GLSL, curveUniforms } from '../curve.js';
 import { softDotTexture } from '../textures.js';
 import { smoothstep } from '../util.js';
 import { zufall } from '../zufall.js';
+import { DACH_MAX } from '../world/dach.js';
 
 // eigener Zufall (zufall.js): was nur das Bild oder den Klang ausschmückt, zieht nicht aus Math.random
 const OPTIK = zufall('optik');
@@ -39,15 +40,23 @@ export class Rain {
       uS: { value: 0 },
       uCam: { value: new THREE.Vector3() },
       uOpacity: { value: 0 },
+      uCurve: curveUniforms.uCurve,
+      // Dächer über der Fahrbahn (world/dach.js): (d0, d1, x0, x1) in Metern vor dem Wagen in der ungebogenen Welt,
+      // seitlich wie der Spieler; darunter bis zur Höhe uRoofY über der Straße fällt kein Regen. Leer: weit weg.
+      uRoof: { value: Array.from({ length: DACH_MAX }, () => new THREE.Vector4(1e5, 1e5, 0, 0)) },
+      uRoofY: { value: new Array(DACH_MAX).fill(-100) },
     };
     const mat = new THREE.ShaderMaterial({
       uniforms: this.uniforms,
-      vertexShader: /* glsl */ `
+      vertexShader: CURVE_GLSL + /* glsl */ `
+        #define DACH_MAX ${DACH_MAX}
         attribute float aEnd;
         uniform float uTime;
         uniform float uSpeed;
         uniform float uS;
         uniform vec3 uCam;
+        uniform vec4 uRoof[DACH_MAX];
+        uniform float uRoofY[DACH_MAX];
         varying float vA;
         void main() {
           vec3 p = position;
@@ -58,6 +67,22 @@ export class Rain {
           vec3 vel = vec3(0.0, -fall, uSpeed);
           p += normalize(vel) * aEnd * (0.35 + uSpeed * 0.012);
           vA = 1.0 - smoothstep(10.0, 24.0, abs(p.z + 10.0));
+          // unter einem Dach: Lage des Strichs in der ungebogenen Welt (Meter voraus d, seitlich f, Höhe über der Straße
+          // h) aus der Bahn der Straße, die Länge einmal nachgebessert
+          vec2 Q; float th; float Y; float k; float dk; float xr; float g;
+          float d = -p.z;
+          cwSample(d, Q, th, Y, k, dk, xr, g);
+          d += dot(p.xz - Q, vec2(-sin(th), -cos(th)));
+          cwSample(d, Q, th, Y, k, dk, xr, g);
+          float f = dot(p.xz - Q, vec2(cos(th), -sin(th)));
+          float h = p.y - Y;
+          float roof = 0.0;
+          for (int i = 0; i < DACH_MAX; i++) {
+            vec4 r = uRoof[i];
+            float e = min(min(d - r.x, r.y - d), min(f - r.z, r.w - f));
+            roof = max(roof, smoothstep(-0.3, 0.3, e) * (1.0 - smoothstep(uRoofY[i] - 0.3, uRoofY[i], h)));
+          }
+          vA *= 1.0 - roof;
           gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
         }`,
       fragmentShader: /* glsl */ `
@@ -169,9 +194,26 @@ export class Rain {
     }
   }
 
-  update(dt, t, { speed, s, camX, intensity }) {
+  /**
+   * Bild für Bild: roofs (world/dach.js Daecher, die Kästen in Metern der Fahrt) gehen relativ zum Wagen bei s an den
+   * Shader; ohne roofs regnet es überall.
+   */
+  update(dt, t, { speed, s, camX, intensity, roofs = null }) {
     this.intensity = intensity;
     const u = this.uniforms;
+    const R = u.uRoof.value;
+    const RY = u.uRoofY.value;
+    const n = roofs ? roofs.n : 0;
+    for (let i = 0; i < DACH_MAX; i++) {
+      if (i < n) {
+        const b = roofs.box[i];
+        R[i].set(b.s0 - s, b.s1 - s, b.x0, b.x1);
+        RY[i] = b.y;
+      } else {
+        R[i].set(1e5, 1e5, 0, 0);
+        RY[i] = -100;
+      }
+    }
     u.uTime.value = t;
     u.uSpeed.value = speed;
     u.uS.value = s % 70;

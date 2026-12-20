@@ -10,7 +10,7 @@
 // - Im simulierten Stream (sprache-probe.mjs messen) bricht der Beginn einer Folge keinen Satz mehr ab.
 import { messen } from './sprache-probe.mjs';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
-import { Speech, FOLGE_HALTEN } from '../src/speech.js';
+import { Speech, FOLGE_HALTEN, STALE } from '../src/speech.js';
 import { TEMPO_GRUND, FOLGE_ANHALTEN } from '../src/game/game.js';
 import { PACE } from '../src/game/economy.js';
 import { STUDIO } from '../src/data.js';
@@ -63,6 +63,67 @@ function ok(cond, msg) {
   sp3.stopAll();
   clearTimeout(sp.haltTimer);
   clearTimeout(sp3.haltTimer);
+}
+
+// --- gehalten auf echter Uhr: die Folge dauert (R34-D2), die Pause zählt nicht (R34-D3) -------------------------
+// Wer vor der Folge wartet, weil er nicht mehr fertig würde, hätte sonst gesprochen und wäre von ihr abgebrochen worden:
+// Was danach noch gilt (speech.js nachFolge – OMIs Akku-Warnung, die Navi-Durchsage), kommt nach ihr ganz, auch wenn
+// sie länger dauert als seine Frist; was nur jetzt gilt (Studio, Ausfahrt), verfällt. Eine Pause beim Halten zählt
+// nicht als Warten (FOLGE_HALTEN.max): Nach ihr wartet der Satz weiter, statt in die Folge hineinzusprechen.
+{
+  const saved = { perf: performance.now, setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout };
+  let now = 0;
+  let timers = [];
+  let tid = 0;
+  performance.now = () => now;
+  globalThis.setTimeout = (fn, ms = 0) => (timers.push({ id: ++tid, at: now + Math.max(0, ms), fn }), tid);
+  globalThis.clearTimeout = (id) => (timers = timers.filter((x) => x.id !== id));
+  const bis = (ms) => {
+    for (;;) {
+      timers.sort((a, b) => a.at - b.at || a.id - b.id);
+      if (!timers.length || timers[0].at > ms) break;
+      const x = timers.shift();
+      now = Math.max(now, x.at);
+      x.fn();
+    }
+    now = ms;
+  };
+  try {
+    const sp = new Speech();
+    const log = [];
+    const o = (k, extra = {}) => ({ ...extra, onStart: () => log.push(`${k} an`), onDrop: () => log.push(`${k} weg`) });
+    let bald = 2;
+    sp.folgeIn = () => bald;
+    sp.say('Akku 30 Prozent. Der nächste Ladepark kommt in zwölf Kilometern.', 'board', o('Akku', { priority: true }));
+    sp.say('Im Chat wird gelacht und fleißig geschrieben.', 'sprachstudio', o('Studio'));
+    ok(!sp.current && sp.queue.length === 2, `Vor der Folge beginnt ein Satz: ${sp.current?.text}`);
+    bis(2000);
+    bald = 0;
+    sp.episode(true);
+    sp.say('Willkommen bei BrunnenTV!', 'adam', { episode: true });
+    bis(2000 + (STALE.wichtig + 50) * 1000);
+    bald = Infinity;
+    sp.episode(false);
+    bis(now + 1000);
+    ok(log.join(' | ') === 'Studio weg | Akku an', `Nach einer Folge von ${STALE.wichtig + 50} s: ${log.join(' | ')} (erwartet: Studio weg | Akku an)`);
+    sp.stopAll();
+    log.length = 0;
+    bald = 2;
+    sp.say('Neues Ziel: Hanau.', 'board', o('Navi', { priority: true, stale: Infinity }));
+    bis(now + 1000);
+    sp.pause(true);
+    bis(now + (FOLGE_HALTEN.max + 30) * 1000);
+    sp.pause(false);
+    bis(now + 500);
+    ok(!sp.current && !log.length, `Nach ${FOLGE_HALTEN.max + 30} s Pause am Zielpunkt beginnt der Satz vor der Folge: ${log.join(' | ')}`);
+    bis(now + (FOLGE_HALTEN.max + 1) * 1000);
+    ok(log.join(' | ') === 'Navi an', `Nach der Pause wartet die Navi-Durchsage länger als ${FOLGE_HALTEN.max} s: ${log.join(' | ')}`);
+    sp.stopAll();
+  } finally {
+    performance.now = saved.perf;
+    globalThis.setTimeout = saved.setTimeout;
+    globalThis.clearTimeout = saved.clearTimeout;
+  }
 }
 
 // --- das Spiel: Gründe nach Tempo, folgeIn, Studio --------------------------------------------------------------------

@@ -791,6 +791,21 @@ try {
         pruefe(view !== 'drone' || r.some((x) => x.was === 'Tacho und Karte' && x.kasten), `${wo}: Tacho und Karte nicht gemessen`);
         for (const x of r.filter((y) => !y.ok)) karte.push(`${wo}: ${x.was} bei ${x.kasten}${x.frei === false ? ' in der freien Sicht' : ''}${x.andere.length ? ' über ' + x.andere.join(', ') : ''}`);
       }
+      // quer auch die Schrift des Rahmens „© Keine Rechte“ in der Drohnenansicht: Dort liegen Tacho und Karte in der
+      // Spalte des Chats über dem rechten Streifen (Code-Audit 11 R33-D1, 20.12.2026: in 1280 × 720, 1024 × 600 und
+      // 667 × 375 stand ein Schriftzug unter ihnen – RAHMEN_DECKT kannte das Kärtchen nicht)
+      if (w > h) {
+        const r = await pH.evaluate(() => {
+          __MA.view = 'drone';
+          __MA.step(1 / 30);
+          const rows = window.__sichtCheck().rows.filter((x) => x.szene === 'Rahmen keinerechte Schrift' || x.szene === 'Tacho und Karte');
+          __MA.view = 'cockpit';
+          return rows;
+        });
+        const wo = `${w} × ${h}${touch ? ' Touch' : ''} Drohne`;
+        pruefe(r.some((x) => x.szene === 'Rahmen keinerechte Schrift') && r.some((x) => x.was === 'Tacho und Karte' && x.kasten), `${wo}: Schrift des Rahmens „keinerechte“ oder Tacho und Karte nicht gemessen`);
+        for (const x of r.filter((y) => !y.ok && y.szene === 'Rahmen keinerechte Schrift')) karte.push(`${wo}: ${x.was} – ${x.andere.join(', ')}`);
+      }
     }
     await pH.evaluate(() => (__MA.view = 'cockpit'));
     await ctxH.close();

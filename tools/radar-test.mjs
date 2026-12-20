@@ -100,7 +100,24 @@ function stream({ radar = 0, kmh, cameras = 1, seed = 7, exitAt = null, leaveAt 
     windshield: witness('windshield', log, now, { firmware: 0, manual: () => 'wipe' }),
     cockpit: witness('cockpit', log, now, { nomi: witness('nomi', log, now) }),
     audio: witness('audio', log, now),
-    speech: witness('speech', log, now, { say: (t, v, o) => (o && o.onStart && o.onStart(2.5), 2.5), busy: false, queue: NONE, current: null }),
+    // (ohne Warteschlange; ein Satz OMIs mit Gong, opts.gong, beginnt nach seinem Gong: ton, sec Sekunden, weiter)
+    speech: witness('speech', log, now, {
+      say: (t, v, o) => {
+        const g = o && o.gong;
+        const sprich = () => o && o.onStart && o.onStart(2.5);
+        if (!g) sprich();
+        else {
+          g.ton?.();
+          const weiter = () => (!g.weiter || g.weiter() !== false) && sprich();
+          if (g.sec > 0) game.later(g.sec, weiter);
+          else weiter();
+        }
+        return 2.5;
+      },
+      busy: false,
+      queue: NONE,
+      current: null,
+    }),
     ui: witness('ui', log, now),
     fx: witness('fx', log, now),
     pickups: witness('pickups', log, now, { update: () => NONE }),
@@ -240,9 +257,11 @@ function announced(r, what) {
     ok(e && e.args[1] === 'board' && e.s > from && e.s < z.limitS, `${what}: Ansage ${i + 1} nicht zwischen ${from} und dem Schild bei ${z.limitS} (${e ? e.s.toFixed(1) : 'fehlt'})`);
     const beep = beeps[i];
     ok(beep && beep.s > from && beep.s <= from + r.step + 1e-6, `${what}: Das Piepen kommt nicht ${AHEAD} m vor dem Schild (${beep ? beep.s.toFixed(1) : 'fehlt'} statt ${from})`);
-    // die Reihenfolge fürs Ohr: Piepen, dann OMIs Gong, dann ihr Satz – alles binnen gut einer Sekunde
-    const gong = beep && e && gongs.find((x) => x.t > beep.t && x.t < e.t);
-    ok(!!gong && gong.t - beep.t >= 0.4 && e.t - beep.t < 1.2, `${what}: Piepen, Gong und Satz kommen nicht in dieser Reihenfolge`);
+    // die Reihenfolge fürs Ohr: Piepen, dann OMIs Gong, dann ihr Satz (sein Untertitel: Er beginnt) – alles binnen gut
+    // einer Sekunde (der Gong klingt erst, wenn der Satz dran ist, Code-Audit 11 R32-Antwort-s)
+    const sub = subs[i];
+    const gong = beep && sub && gongs.find((x) => x.t > beep.t && x.t < sub.t);
+    ok(!!gong && gong.t - beep.t >= 0.4 && sub.t - beep.t < 1.2, `${what}: Piepen, Gong und Satz kommen nicht in dieser Reihenfolge`);
     const l = r.lamp[i];
     ok(l && beep && l.on === beep.s, `${what}: Das Lämpchen geht nicht mit dem Piepen an (${l ? l.on.toFixed(1) : 'nie'} statt ${from})`);
     ok(l && l.off !== null && l.off > z.camS && l.off <= z.camS + r.step + 1e-6, `${what}: Das Lämpchen geht nicht am Blitzer aus (${l ? l.off : 'nie'})`);

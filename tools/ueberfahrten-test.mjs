@@ -24,6 +24,7 @@ import { Trip, J } from '../src/game/trip.js';
 import { WorldNavi } from '../src/game/navi.js';
 import { PARKS } from '../src/map/parks.js';
 import { NavModel } from '../src/map/navroute.js';
+import { naviLine } from '../src/map/navview.js';
 import { abblende, FADE } from '../src/world/spiegel.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { RAD } from '../src/game/memes.js';
@@ -633,7 +634,12 @@ const zubringer = (t) => t.cur.sections.find((c) => c.kind === 'zub' && c.transi
   // (Durchsicht DA4, L3: Strich die Ansage der Überfahrt oder hieß der Eurotunnel „Autozug nach Folkestone“ oder blieb
   // das Land der Abfahrt hinter dem Ankunftsterminal stehen – Blitzer- und Baustellenschilder, Landfarbe im Navi –,
   // merkte es kein Prüfstand)
+  // (dazu das Kärtchen des Navis während der Überfahrt, naviLine: „Durch den Eurotunnel – gleich geht es weiter“, die
+  // anderen wie bisher – Entscheidung des Eigentümers 20.12.2026, Code-Audit 11 R32-Antwort-w; bis dahin stand auf dem
+  // Eurotunnel „Mit dem Autozug“, HUD und Tafeln sagten „Eurotunnel“)
+  const KARTE = { 'Fähre nach Helgoland': 'Überfahrt mit der Fähre', 'Autozug nach Sylt': 'Mit dem Autozug', 'Eurotunnel nach Folkestone': 'Durch den Eurotunnel', 'Luftfracht nach New York City': 'Im Frachtflieger' };
   for (const [von, nach, kind, head] of [['Bremerhaven', 'Helgoland', 'faehre', 'Fähre nach Helgoland'], ['Büsum', 'Sylt', 'zug', 'Autozug nach Sylt'], ['Erlensee', 'London', 'zug', 'Eurotunnel nach Folkestone'], ['Erlensee', 'New York City', 'flug', 'Luftfracht nach New York City']]) {
+    const karten = new Set();
     const trip = tripAb(von);
     trip.setTarget(name(nach), false);
     const nav = new NavModel(trip);
@@ -656,6 +662,15 @@ const zubringer = (t) => t.cur.sections.find((c) => c.kind === 'zub' && c.transi
         if (e.type === 'transit' && !gefahren) gefahren = e;
         if (e.type === 'country') wechsel = { ...e, s: t.s }; // (der letzte vor dem Ankunftsterminal)
       }
+      // (das Navi im Bild um die Überfahrt: Sein Sprung hinüber, hop, zeigt das Kärtchen)
+      if (sec.kind === 'term' || (z && z.s1 - t.s < 200)) {
+        nav.update(0.05);
+        const hop = nav.hopPose();
+        if (hop) {
+          const L = naviLine(nav.instruction(), hop);
+          karten.add(L.forms[0].map((x) => x.t).join(' '));
+        }
+      }
       if (sec.kind === 'term' && sec.arrival && t.s > sec.s0 + FADE) {
         drueben = { cc: t.country, soll: G.nodes[sec.node].cc, from: G.nodes[sec.de & 1 ? G.edges[sec.de >> 1].b : G.edges[sec.de >> 1].a].cc, s0: sec.s0 };
         return true;
@@ -669,6 +684,8 @@ const zubringer = (t) => t.cur.sections.find((c) => c.kind === 'zub' && c.transi
       return false;
     });
     ok(angesagt >= 10 && !falsch, `${von} → ${nach}: ${angesagt}× „${head}“ angesagt${falsch ? `, auch „${falsch}“` : ''}`);
+    const karte = `${KARTE[head]} – gleich geht es weiter`;
+    ok(karten.size === 1 && karten.has(karte), `${von} → ${nach}: das Kärtchen des Navis in der Überfahrt sagt ${[...karten].map((x) => '„' + x + '“').join(', ') || 'nichts'} statt „${karte}“`);
     ok(schwarz > 0.9 && fern === 0, `${von} → ${nach}: Abblende am Übergang höchstens ${schwarz.toFixed(2)}, fern davon ${fern.toFixed(2)}`);
     ok(gefahren && gefahren.kind === kind && G.nodes[gefahren.to].name === head.split(' nach ')[1], `${von} → ${nach}: gefahren ${gefahren ? gefahren.kind + ' nach ' + G.nodes[gefahren.to].name : 'nichts'}`);
     ok(drueben && drueben.cc === drueben.soll, `${von} → ${nach}: auf dem Ankunftsterminal gilt das Land ${drueben && drueben.cc}, es ist ${drueben && drueben.soll}`);

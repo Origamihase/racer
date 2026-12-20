@@ -22,22 +22,26 @@ const cx = (STREET.curbL + STREET.curbR) / 2;
 /**
  * Maße (Meter). cx: Straßenmitte · inner: halbe lichte Weite über der Straße (Fahrbahn und Gehwege reichen 8,55 m) ·
  * ship: halbe Fähre je Terminal (len), halbe Breite außen (beam), Autodeck bis zur Decke (deck), Oberkante des
- * Hauptdecks (top), Kiel (keel), Klappe auf dem Kai (ramp) · sea: Wasserspiegel (y), Fuß der Kaimauer (wall), so weit
+ * Hauptdecks (top), Kiel (keel), Klappe auf dem Kai (ramp), hochgeklapptes Bugvisier (visor: Länge, Winkel, Unterkante
+ * an der Stirn über dem Wasser; terminal.js) · sea: Wasserspiegel (y), Fuß der Kaimauer (wall), so weit
  * reicht das Becken zu jeder Seite (reach), so weit greift es unter die Kante des Kais (over) · apron: Höhe des
  * Vorfelds (y), Reichweite zu jeder Seite je Art, Abstand vom Anfang bzw. Ende des Abschnitts · hall, shed, portal: Länge der
  * Frachthalle, des Verladedachs und des Tunnels bis zum Übergang, x: wie weit Dach bzw. Hügel zu beiden Seiten der
  * Straßenmitte reichen (sie liegen schief zu ihr: das Gleis liegt links; der Baustein hat seine Mitte in der Mitte
- * dazwischen) · track: Gleis links der Straßenmitte · wagon: Wagen samt Lücke.
+ * dazwischen); w, h: Breite und Höhe der Halle, y: Höhe des Verladedachs, road: lichte Höhe der Röhre der Straße ·
+ * dach: Abfertigungsdach (Mitte bei u, Tiefe d längs, Unterkante y, Breite w um die Straßenmitte) · track: Gleis links
+ * der Straßenmitte · wagon: Wagen samt Lücke.
  */
 export const TERM = {
   cx,
   inner: 9.4,
-  ship: { len: 74, beam: 10.5, deck: 5.6, top: 6.2, keel: -3.4, ramp: 7 },
+  ship: { len: 74, beam: 10.5, deck: 5.6, top: 6.2, keel: -3.4, ramp: 7, visor: { len: 12, ang: 1.4, bot: 0.4 } },
   sea: { y: -1.6, wall: -3.2, reach: 1500, over: 0.3 },
   apron: { y: 0.03, reach: { faehre: 160, zug: 100, tunnel: 120, flug: 200 }, start: 12, end: 10 },
-  hall: { len: 46 },
-  shed: { len: 46, x: [-29, 11.5] },
-  portal: { len: 36, x: [-56, 30] },
+  hall: { len: 46, w: 44, h: 12.5 },
+  shed: { len: 46, x: [-29, 11.5], y: 7.8 },
+  portal: { len: 36, x: [-56, 30], road: 6.8 },
+  dach: { u: 52, d: 12, y: 5.6, w: 2 * (9.4 + 1.0) },
   track: -24,
   wagon: 26.5,
 };
@@ -50,6 +54,35 @@ export function terminalArt(transit, label) {
 /** So lang ist, was am Übergang steht (Fähre, Halle, Dach, Tunnel), in Metern längs der Straße. */
 export function vehicleLen(art) {
   return art === 'faehre' ? TERM.ship.len : art === 'tunnel' ? TERM.portal.len : art === 'zug' ? TERM.shed.len : TERM.hall.len;
+}
+
+/**
+ * Was am Terminal über der Straße ein Dach hat, als Kästen { u0, u1 (Meter ab Abschnittsbeginn), x0, x1 (seitlich wie
+ * die Straße), y (Unterkante bzw. Decke) }: an der Abfahrt das Abfertigungsdach, dann Autodeck der Fähre, Frachthalle,
+ * Verladedach bzw. die Röhre der Straße im Portal bis zum Übergang; drüben dasselbe vom Anfang bis front. Darunter
+ * regnet es nicht (world/dach.js; Besitzer, 20.12.2026: „Das seh ich als Fehler in der Spielwelt und sollte behoben
+ * werden“ – zum Regen im Autodeck, in der Halle, im Portal und unter den Brücken). Der Raum dazwischen zählt nur, wo
+ * man innen fährt: In Wand, Rumpf und Hügel verdeckt die Tiefe die Regenstriche ohnehin.
+ */
+export function terminalDaecher(art, arrival, len) {
+  const out = [];
+  const V = vehicleLen(art);
+  if (!arrival) {
+    const D = TERM.dach;
+    out.push({ u0: D.u - D.d / 2, u1: D.u + D.d / 2, x0: cx - D.w / 2, x1: cx + D.w / 2, y: D.y });
+  }
+  const u0 = arrival ? 0 : len - V;
+  const u1 = arrival ? V : len;
+  if (art === 'faehre') {
+    // drüben ragt das hochgeklappte Bugvisier über den Kai: seine Unterkante an der Stirn (bot) steht so weit vor
+    const V2 = TERM.ship.visor;
+    const reach = arrival ? (TERM.ship.top - V2.bot) * Math.sin(V2.ang) : 0;
+    out.push({ u0, u1: u1 + reach, x0: cx - TERM.ship.beam, x1: cx + TERM.ship.beam, y: TERM.ship.deck });
+  }
+  else if (art === 'flug') out.push({ u0, u1, x0: cx - TERM.hall.w / 2, x1: cx + TERM.hall.w / 2, y: TERM.hall.h });
+  else if (art === 'tunnel') out.push({ u0, u1, x0: cx - TERM.inner, x1: cx + TERM.inner, y: TERM.portal.road });
+  else out.push({ u0, u1, x0: cx + TERM.shed.x[0], x1: cx + TERM.shed.x[1], y: TERM.shed.y });
+  return out;
 }
 
 /** Name des Gebäudes am Terminal (Tafel über dem Eingang). */
@@ -138,7 +171,7 @@ export function planTerminal(opts = {}) {
   if (!arrival) {
     // Einfahrt: blaue Tafel mit Ziel und Zeichen, dann die Abfertigung unter einem Dach mit je einer Kabine am Gehweg
     add('autobahn_schild', xR + 2.2, 0, -16, 0, { extras: { title, icons: [ICON[art]] } });
-    const uC = 52;
+    const uC = TERM.dach.u;
     add('checkin_dach', cx, 0, -uC, 0, { tint: DACH_FARBE[art], extras: { title: 'Abfertigung', col: DACH_FARBE[art] } });
     add('checkin_kabine', STREET.curbR + 2.5, top, -uC, 0);
     add('checkin_kabine', STREET.curbL - 2.5, top, -uC, Math.PI);

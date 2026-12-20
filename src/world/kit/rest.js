@@ -1086,6 +1086,11 @@ defs.lade_dach_3 = {
 // blaue Tafel mit Stecker vorn links. Startplatz des Spielers: dritte Bucht (BAYS[2]).
 // =================================================================================================================
 const BAY = 2.6;
+/**
+ * Die beiden Ladedächer im Park (Rahmen des Parks): Mitten cx, Mitte z, Breite w längs der Reihe, Tiefe d, Unterkante
+ * y. Darunter regnet es nicht (world/dach.js).
+ */
+export const LADEDACH = { cx: [-4.15, 4.15], z: -3.75, w: 8.2, d: 6.5, y: 4.15 };
 const BAYS = Array.from({ length: 8 }, (_, i) => -9.1 + i * BAY);
 const POSTS = [[-5.2, 'dc'], [0, 'dc'], [5.2, 'dc'], [-10.7, 'ac'], [10.7, 'ac']];
 // die Reihe der Säulen: Tiefe z im Park, Hof y (darauf stehen sie)
@@ -1122,9 +1127,10 @@ defs.ladepark = {
     flat(G, -10.46, -0.92, 10.46, -0.8, 0.052, C.white);
     for (let i = 1; i <= 6; i++) flat(G, BAYS[i] - 0.95, -5.4, BAYS[i] + 0.95, -1.4, 0.053, C.ev);
     // Dächer (wie lade_dach_3)
-    for (const cx of [-4.15, 4.15]) {
-      F.rbox(cx, 4.15, -3.75, 8.2, 0.35, 6.5, 0.15, C.cream, { seg: near ? 2 : 1, ks: [0.86, 1] });
-      soffit(L, cx, 4.15, -3.75, 8.2, 6.5, 0.15, near ? 2 : 1);
+    const D = LADEDACH;
+    for (const cx of D.cx) {
+      F.rbox(cx, D.y, D.z, D.w, 0.35, D.d, 0.15, C.cream, { seg: near ? 2 : 1, ks: [0.86, 1] });
+      soffit(L, cx, D.y, D.z, D.w, D.d, 0.15, near ? 2 : 1);
       solar(b, cx, 4.5, -3.75, 7.6, 5.9, 4, 3, near);
       L.box(cx, 4.22, -0.5, 7.9, 0.15, 0.04, C.teal);
       for (const z of [-2.4, -5.1]) flat(L, cx - 3.6, z - 0.18, cx + 3.6, z + 0.18, 4.13, C.warm, true);

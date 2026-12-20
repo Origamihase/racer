@@ -557,10 +557,11 @@ export class WorldNavi {
 
   /**
    * Entfernung zum Ziel in Worten, genau wie auf dem Kärtchen im Auto und in der Ansage (fmtDistance: Reisekilometer,
-   * und Meter, sobald bis zum Brunnen nur noch echte Straße liegt).
+   * und Meter, sobald bis zum Brunnen nur noch echte Straße liegt). Ohne Ziel und Halt (am Brunnen eines Zwischenstopps
+   * plant die Fahrt noch zu ihm, nicht zum Ziel der Runde) keine: ''.
    */
   get distance() {
-    return this.stopping ? fmtRoad(0) : fmtDistance(this.trip.reach());
+    return this.stopping ? fmtRoad(0) : this.target ? fmtDistance(this.trip.reach()) : '';
   }
 
   /**
@@ -603,10 +604,12 @@ export class WorldNavi {
 
   /**
    * Das Ziel, das HUD-Zeile, Pause-Karte und roter Balken nennen: das Ziel der Runde – auch noch auf den letzten
-   * Metern vom Zielpunkt bis zum Halt. Erreicht ist es für die Bieter erst, wenn der Wagen am Brunnen steht.
+   * Metern vom Zielpunkt bis zum Halt. Erreicht ist es für die Bieter erst, wenn der Wagen am Brunnen steht. Am Brunnen
+   * eines Zwischenstopps (zwischenAn bis weiterZumZiel: Halt und Folge) bleibt es das Ziel der Runde, haupt (Code-Audit
+   * 11 R30-W1: dort stand „Wohin geht die Reise? Gleich kommt das erste Gebot …“, Pause-Karte „noch offen“).
    */
   get shown() {
-    return this.target || this.stopping;
+    return this.target || this.stopping || this.haupt;
   }
 
   /** Das führende Gebot, wie es angesagt wird: mit dem Cent mehr, falls jemand ihn draufgelegt hat. */

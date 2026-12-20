@@ -12,10 +12,13 @@
 // - Die Navi-Durchsage kommt immer (Besitzer, 26.11.2026), gekaufte Durchsagen verfallen nie und werden nie abgebrochen.
 // - Vorrang nach Frist: Wer zu einem Ereignis gehört, steht vor den anderen, wer am wenigsten Zeit hat, zuerst.
 import { messen } from './sprache-probe.mjs';
-import { Speech, STALE } from '../src/speech.js';
+import { Speech, STALE, GONG } from '../src/speech.js';
 import { EXIT_CALL } from '../src/game/parts/ziel.js';
 import { RADAR } from '../src/game/parts/ereignisse.js';
 import { MEGAFON_STALE } from '../src/game/game.js';
+import { makeStream, DRIVERS } from './stream-sim.mjs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { STUDIO } from '../src/data.js';
 
 let fails = 0;
 let checks = 0;
@@ -69,6 +72,889 @@ function ok(cond, msg) {
   sp.stopAll();
 }
 
+// --- OMIs Gong in der Warteschlange (Entscheidung des Eigentümers 20.12.2026, Code-Audit 11 R32-Antwort-s) ----------
+// Der Gong (opts.gong) klingt erst, wenn der Satz dran ist und gilt: Wartet er hinter einem anderen, klingt nichts; wird
+// er dabei ungültig (wortlaut null), entfällt er ohne Gong. Danach gehört die Sprachausgabe ihm, bis er sec Sekunden
+// später beginnt – auf der Uhr des Aufrufers (warte), einmal, auch wenn warte und das Sicherheitsnetz beide rufen, und
+// mit dem Netz, wenn warte nie ruft. Die Pause hält ihn an; beginnt eine Folge im Gong, kommt, was immer kommen muss,
+// nach ihr mit neuem Gong, das andere entfällt.
+{
+  const saved = { perf: performance.now, setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout };
+  let now = 0;
+  let timers = [];
+  let tid = 0;
+  performance.now = () => now;
+  globalThis.setTimeout = (fn, ms = 0) => (timers.push({ id: ++tid, at: now + Math.max(0, ms), fn }), tid);
+  globalThis.clearTimeout = (id) => (timers = timers.filter((x) => x.id !== id));
+  const bis = (ms) => {
+    for (;;) {
+      timers.sort((a, b) => a.at - b.at || a.id - b.id);
+      if (!timers.length || timers[0].at > ms) break;
+      const x = timers.shift();
+      now = Math.max(now, x.at);
+      x.fn();
+    }
+    now = ms;
+  };
+  try {
+    const sp = new Speech();
+    const log = [];
+    const o = (k, sec, extra = {}) => ({ priority: true, ...extra, gong: { sec, ton: () => log.push(`${k} Gong ${now}`), ...(extra.gong || {}) }, onStart: () => log.push(`${k} an ${now}`), onDrop: () => log.push(`${k} weg ${now}`) });
+    const d = sp.say('Eine gekaufte Durchsage spricht.', 'karla', { ds: true });
+    let gilt = true;
+    sp.say('OMI eins.', 'board', o('A', GONG.omi));
+    sp.say('OMI zwei.', 'board', o('B', GONG.navi, { stale: Infinity, wortlaut: () => (gilt ? 'OMI zwei.' : null) }));
+    ok(!log.length, `Gong schon beim Einreihen hinter einem anderen Satz: ${log.join(' | ')}`);
+    gilt = false;
+    bis(d * 1000 + 5000);
+    const ende = Math.round(d * 1000);
+    const a = log.find((x) => x.startsWith('A Gong'));
+    const aAn = log.find((x) => x.startsWith('A an'));
+    ok(a && Number(a.split(' ')[2]) >= ende && aAn && Math.abs(Number(aAn.split(' ')[2]) - Number(a.split(' ')[2]) - GONG.omi * 1000) < 1 && !log.some((x) => x.startsWith('B Gong')) && log.includes(log.find((x) => x.startsWith('B weg'))), `Gong vor dem Satz: ${log.join(' | ')} (Durchsage bis ${ende} ms)`);
+    sp.stopAll();
+    // warte (die Uhr des Aufrufers): einmal, auch wenn warte und das Netz beide rufen; ruft warte nie, beginnt er mit
+    // dem Netz
+    log.length = 0;
+    const fertige = [];
+    sp.say('OMI drei.', 'board', o('C', 0.35, { gong: { warte: (sec, f) => fertige.push(f) } }));
+    ok(log.length === 1 && sp.busy && sp.current?.text === 'OMI drei.', `Gong mit warte: ${log.join(' | ')}`);
+    fertige[0]?.();
+    fertige[0]?.();
+    bis(now + 3000);
+    ok(log.filter((x) => x.startsWith('C an')).length === 1, `warte und Netz: ${log.join(' | ')}`);
+    sp.stopAll();
+    log.length = 0;
+    const t0 = now;
+    sp.say('OMI vier.', 'board', o('E', 0.35, { gong: { warte: () => {} } }));
+    bis(now + 1000);
+    ok(!log.some((x) => x.startsWith('E an')), `vor dem Netz begonnen: ${log.join(' | ')}`);
+    bis(now + 1000);
+    ok(log.some((x) => x.startsWith('E an')), `ohne warte nie begonnen (Netz): ${log.join(' | ')} seit ${t0}`);
+    sp.stopAll();
+    // die Pause hält den Gong an
+    log.length = 0;
+    sp.say('OMI fünf.', 'board', o('P', 1.3));
+    bis(now + 500);
+    sp.pause(true);
+    bis(now + 5000);
+    const inPause = log.some((x) => x.startsWith('P an'));
+    sp.pause(false);
+    bis(now + 900);
+    ok(!inPause && log.some((x) => x.startsWith('P an')), `Pause im Gong: ${log.join(' | ')}`);
+    sp.stopAll();
+    // eine Folge beginnt im Gong: die Navi-Durchsage (stale ∞) kommt nach ihr mit neuem Gong, die Ausfahrt (4 s) entfällt
+    for (const [k, stale, kommt] of [['N', Infinity, true], ['X', 4, false]]) {
+      log.length = 0;
+      sp.say('OMI im Gong.', 'board', o(k, 1.3, { stale }));
+      bis(now + 300);
+      sp.episode(true);
+      sp.say('Willkommen bei BrunnenTV', 'adam', { episode: true });
+      bis(now + 8000);
+      const drin = log.filter((x) => x.startsWith(`${k} an`)).length;
+      sp.episode(false);
+      bis(now + 4000);
+      const gongs = log.filter((x) => x.startsWith(`${k} Gong`)).length;
+      const an = log.filter((x) => x.startsWith(`${k} an`)).length;
+      ok(!drin && (kommt ? gongs === 2 && an === 1 : gongs === 1 && !an && log.some((x) => x.startsWith(`${k} weg`))), `Folge im Gong (stale ${stale}): ${log.join(' | ')}`);
+      sp.stopAll();
+    }
+  } finally {
+    performance.now = saved.perf;
+    globalThis.setTimeout = saved.setTimeout;
+    globalThis.clearTimeout = saved.clearTimeout;
+  }
+}
+
+// --- Szenen außer BrunnenTV (Code-Audit 11 R28-S1) ------------------------------------------------------------------
+// Ladestopp und Kaugummiautomat gehören sich allein wie eine Folge: Was beim Beginn der Szene in der Warteschlange wartet
+// (OMI, die Navi-Durchsage, eine gekaufte Durchsage, Mini Adams Megafon, das Studio), beginnt nicht in ihr; nur ihr
+// eigener Satz (OMIs „Ladestopp: …“, Herr Schönnbrun am Automaten) spricht. Was immer kommen muss, kommt danach ganz.
+// Echtes Spiel (stream-sim) und echte Sprachausgabe auf der Spielzeit; die Szene steht über die Getter des Spiels.
+{
+  const saved = { perf: performance.now, setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout };
+  let uhr = null;
+  let timers = [];
+  let tid = 0;
+  const nowMs = () => (uhr ? uhr.t * 1000 : 0);
+  performance.now = nowMs;
+  globalThis.setTimeout = (fn, ms = 0) => (timers.push({ id: ++tid, at: nowMs() + Math.max(0, ms), fn }), tid);
+  globalThis.clearTimeout = (id) => (timers = timers.filter((x) => x.id !== id));
+  const drain = () => {
+    for (let k = 0; k < 100; k++) {
+      timers.sort((a, b) => a.at - b.at || a.id - b.id);
+      if (!timers.length || timers[0].at > nowMs()) return;
+      timers.shift().fn();
+    }
+  };
+  let lagen = 0;
+  const KEINE = STUDIO.keineGebote;
+  try {
+    for (const art of ['charging', 'automat']) {
+      for (const seed of [3, 7]) {
+        timers = [];
+        const sim = makeStream({ driver: DRIVERS.mittel, seed });
+        const g = sim.game;
+        uhr = g;
+        const sp = new Speech();
+        g.speech = sp;
+        // (die Szene: über den Getter des Spiels, wie ein Ladestopp oder eine Runde am Automaten)
+        let szene = null;
+        const proto = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(g), art).get;
+        Object.defineProperty(g, art, { get: () => szene || proto.call(g), configurable: true });
+        const imSzene = () => !!(g.tv || g.charging || g.automat);
+        const log = [];
+        const say = sp.say.bind(sp);
+        sp.say = (text, voice, o = {}) => {
+          const rec = { text, starts: [], ended: false };
+          log.push(rec);
+          return say(text, voice, { ...o, onStart: (d, x) => (rec.starts.push({ t: g.t, szene: imSzene() }), o.onStart?.(d, x)), onEnd: () => ((rec.ended = true), o.onEnd?.()) });
+        };
+        const lauf = (sek) => {
+          for (let i = 0; i < Math.round(sek / sim.DT); i++) {
+            sim.step(sim.DT);
+            drain();
+          }
+        };
+        lauf(30);
+        // ein langer Satz spricht, dahinter warten: OMI wichtig, die Navi-Durchsage, eine gekaufte Durchsage, das
+        // Megafon, das Studio
+        sp.say('Ein langer Satz des Sprachstudios, der noch eine ganze Weile weiterspricht, bis er endlich fertig ist.', 'sprachstudio', {});
+        g.say('Ladestopp eingeplant: Ladesäule in Alsfeld, in 0,2 Kilometern.', 'happy');
+        g.say('Das Naviziel wurde von Probe umgestellt für 40 €. Das neue Ziel lautet Fulda.', 'happy', { navi: true });
+        sp.say('Eine gekaufte Durchsage wartet.', 'karla', { ds: true });
+        sp.say('Achtung, Achtung! Bitte machen Sie die Spur frei!', 'adam', { priority: true, stale: MEGAFON_STALE });
+        sp.say('Das Studio wartet auch.', 'sprachstudioM', {});
+        lauf(1.5);
+        // die Szene beginnt, ihr eigener Satz kommt kurz danach
+        szene = { probe: true };
+        lauf(1);
+        const eigen = art === 'charging' ? 'Ladestopp: Ladepark Probe. Ich lade den Akku voll.' : 'Schöner Automat. Automaten-TV?';
+        if (art === 'charging') g.say(eigen, 'happy', { scene: true });
+        else sp.say(eigen, 'schoennbrun', { scene: true });
+        // (läuft das Bieterfenster in der Szene ab, endet der Stream – „Keine Gebote mehr“ spricht dann auch in ihr,
+        // sonst wartete sie bis zum Abspann vergeblich: studio.announce)
+        g.studio.announce(KEINE);
+        lauf(25);
+        szene = null;
+        lauf(30);
+        lagen++;
+        const was = `${art}/${seed}`;
+        for (const r of log) {
+          if (r.text === KEINE) ok(r.starts.length === 1 && r.starts[0].szene && r.ended, `${was}: „Keine Gebote mehr“ spricht nicht in der Szene: ${JSON.stringify(r)}`);
+          else if (r.text === eigen) ok(r.starts.length === 1 && r.starts[0].szene, `${was}: der Satz der Szene beginnt nicht in ihr: ${JSON.stringify(r.starts)}`);
+          else ok(!r.starts.some((s) => s.szene && s.t > 0), `${was}: „${r.text.slice(0, 50)}“ beginnt in der Szene (${r.starts.map((s) => s.t.toFixed(1)).join(', ')})`);
+        }
+        const navi = log.find((r) => r.text.startsWith('Das Naviziel'));
+        ok(navi && navi.ended && navi.starts.length === 1, `${was}: Die Navi-Durchsage kommt nach der Szene nicht ganz: ${JSON.stringify(navi)}`);
+        sp.stopAll();
+      }
+    }
+  } finally {
+    performance.now = saved.perf;
+    globalThis.setTimeout = saved.setTimeout;
+    globalThis.clearTimeout = saved.clearTimeout;
+  }
+  ok(lagen === 4, `Szenen: nur ${lagen} von 4 Lagen gefahren`);
+}
+
+// --- Abschied in einer Szene (R30-Antwort-q) ---------------------------------------------------------------------------
+// Endet der Stream in einem Ladestopp, am Kaugummiautomaten oder in einer Folge – das Bieterfenster läuft ab, Mini Adam
+// wird verhaftet, der Akku ist leer, die Karosserie hin, der Chat hat den Stream abgebrochen –, verabschiedet OMI sich
+// trotzdem: Ihr Satz zum Ende kommt ganz. Die Szene endet nicht mehr (der Ladestopp läuft in den Abspann), also darf
+// Game.say ihn nicht bis nach ihr zurückhalten (Entscheidung des Eigentümers 19.12.2026, Code-Audit 11 R30-Antwort-q:
+// „wie am Kaugummiautomaten“). Der Abbruch sagt seinen Satz vor dem Ende (Game.endNach): Er gehört wie „Keine Gebote
+// mehr“ zur Szene, in der er fällt. Echtes Spiel (stream-sim) mit echtem Ladestopp und echter Folge, der Automat als
+// laufende Runde des Spiels; echte Sprachausgabe auf einer eigenen Uhr, die nach dem Ende weiterläuft.
+{
+  const { VERHAFTET } = await import('../src/data.js');
+  const { ABBRUCH } = await import('../src/data-memes.js');
+  const { automatOf } = await import('../src/world/xxl/kaugummi.js');
+  const SATZ = { stream: 'Gute Nacht, Chat!', akku: 'Akku leer. Die Stream-Technik verabschiedet sich.', werkstatt: 'Bitte einen Werkstatttermin vereinbaren.', verhaftet: VERHAFTET.omi, abbruch: ABBRUCH.omi };
+  const saved = { perf: performance.now, setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout };
+  let jetzt = 0;
+  let timers = [];
+  let tid = 0;
+  const nowMs = () => jetzt * 1000;
+  performance.now = nowMs;
+  globalThis.setTimeout = (fn, ms = 0) => (timers.push({ id: ++tid, at: nowMs() + Math.max(0, ms), fn }), tid);
+  globalThis.clearTimeout = (id) => (timers = timers.filter((x) => x.id !== id));
+  const drain = () => {
+    for (let k = 0; k < 100; k++) {
+      timers.sort((a, b) => a.at - b.at || a.id - b.id);
+      if (!timers.length || timers[0].at > nowMs()) return;
+      timers.shift().fn();
+    }
+  };
+  const gefahren = [];
+  try {
+    let lage = 0;
+    for (const art of ['charging', 'automat', 'tv']) {
+      for (const reason of ['stream', 'akku', 'werkstatt', 'verhaftet', 'abbruch']) {
+        // (je Lage ein Keim – kommt die Szene mit ihm in 40 min nicht, der nächste: Nach dem gewürfelten Auftakt der
+        // Bieterrunden, economy.js AUFTAKT, führte Keim 2 an keinem Ort mit Kaugummiautomaten vorbei, und drei Lagen am
+        // Automaten fehlten. Code-Audit 11 R31-D1)
+        const keime = [1 + (lage % 3), ...[1, 2, 3, 4, 5, 6].filter((k) => k !== 1 + (lage % 3))];
+        lage++;
+        let sim, g, sp, lauf, log;
+        for (const seed of keime) {
+          timers = [];
+          jetzt = 0;
+          sim = makeStream({ driver: DRIVERS.mittel, seed, endless: true, charge: art === 'charging' });
+          g = sim.game;
+          sp = new Speech();
+          g.speech = sp;
+          lauf = (sek) => {
+            for (let i = 0; i < Math.round(sek / sim.DT) && g.running; i++) {
+              sim.step(sim.DT);
+              jetzt = g.t;
+              drain();
+            }
+          };
+          log = [];
+          const say = sp.say.bind(sp);
+          const rec0 = log;
+          sp.say = (text, voice, o = {}) => {
+            const rec = { text, start: null, ended: false };
+            rec0.push(rec);
+            return say(text, voice, { ...o, onStart: (d, x) => ((rec.start = jetzt), o.onStart?.(d, x)), onEnd: () => ((rec.ended = true), o.onEnd?.()) });
+          };
+          // die Szene: ein echter Ladestopp (der Akku wird knapp), eine echte Folge am ersten Ziel, eine Runde am Automaten
+          if (art === 'charging') for (let i = 0; i < 40 * 60 && !g.charging; i++) lauf(1);
+          else if (art === 'tv') for (let i = 0; i < 40 * 60 && !g.tv; i++) lauf(1);
+          else {
+            // (am ersten Automaten des Weges angehalten, wie kaugummi-test 7)
+            for (let i = 0; i < 40 * 60 && !g.automat; i++) {
+              lauf(1);
+              const sec = g.world.trip().cur.sections.find((c) => c.kind === 'stadt' && automatOf(c));
+              if (!sec || i < 30) continue;
+              g.world.hold = () => {};
+              g.money = Math.max(g.money, 100);
+              g.kaugummi.start({ a: automatOf(sec), sec });
+            }
+          }
+          if (g[art]) break;
+          sp.stopAll();
+        }
+        if (!g[art]) continue;
+        lauf(3);
+        const t0 = g.t;
+        // (nur, was ab dem Ende gesagt wird: Fräulein Kassandras Satz ist auch eine gekaufte Durchsage, DURCHSAGEN – kam
+        // er schon im Stream, fand die Prüfung ihn statt des Abschieds. Code-Audit 11 R34-D1)
+        const ab = log.length;
+        if (reason === 'abbruch') {
+          // (die Sammelaktion Streamabbruch wird in der Szene voll: OMIs Satz, dann der Abspann – Game.endNach)
+          g.finishSammel({ id: 'abbruch', name: ABBRUCH.name }, 400);
+          lauf(30);
+        } else g.end(reason);
+        ok(!g.running && g.over && g.over.reason === reason, `Abschied ${art}/${reason}: Der Stream endet nicht (${g.over && g.over.reason})`);
+        // nach dem Ende: Die Spielzeit steht, die Sprachausgabe spricht weiter
+        for (let i = 0; i < 30 * 15; i++) {
+          jetzt += sim.DT;
+          drain();
+        }
+        const r = log.slice(ab).find((x) => x.text === SATZ[reason]);
+        ok(r && r.start !== null && r.ended, `Abschied ${art}/${reason}: OMIs „${SATZ[reason].slice(0, 40)}“ ${!r ? 'nie an die Sprachausgabe' : r.start === null ? 'nie begonnen' : 'nicht zu Ende'} (Szene seit ${(t0 - 3).toFixed(0)} s)`);
+        if (reason === 'verhaftet') {
+          const k = log.slice(ab).find((x) => x.text === VERHAFTET.durchsage);
+          ok(k && k.ended && r && r.start !== null && k.start > r.start, `Abschied ${art}/verhaftet: Fräulein Kassandras Durchsage nicht nach OMIs Satz`);
+        }
+        gefahren.push(`${art}/${reason}`);
+        sp.stopAll();
+      }
+    }
+  } finally {
+    performance.now = saved.perf;
+    globalThis.setTimeout = saved.setTimeout;
+    globalThis.clearTimeout = saved.clearTimeout;
+  }
+  ok(gefahren.length === 15, `Abschied in einer Szene: nur ${gefahren.length} von 15 Lagen gefahren (${gefahren.join(' · ')})`);
+  console.log(`  Abschied in einer Szene: ${gefahren.length} Lagen`);
+}
+
+// --- Frist in einer Szene (Code-Audit 11 R29-D1) -------------------------------------------------------------------
+// Was beim Beginn eines Ladestopps oder einer Runde am Automaten wartet, verfällt in ihr, sobald seine Frist um ist –
+// nicht erst, wenn wieder jemand spricht oder die Szene endet: sein onDrop gibt etwa ein Lied im Autoradio frei, das auf
+// seine Ansage wartet (Game.onRadio, studio.radio). Echtes Spiel und echte Sprachausgabe auf der Spielzeit; die Szene
+// steht über die Getter des Spiels, 40 s lang ohne eigenen Satz (am Automaten ohne Herrn Schönnbrun).
+{
+  const saved = { perf: performance.now, setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout };
+  let uhr = null;
+  let timers = [];
+  let tid = 0;
+  const nowMs = () => (uhr ? uhr.t * 1000 : 0);
+  performance.now = nowMs;
+  globalThis.setTimeout = (fn, ms = 0) => (timers.push({ id: ++tid, at: nowMs() + Math.max(0, ms), fn }), tid);
+  globalThis.clearTimeout = (id) => (timers = timers.filter((x) => x.id !== id));
+  const drain = () => {
+    for (let k = 0; k < 100; k++) {
+      timers.sort((a, b) => a.at - b.at || a.id - b.id);
+      if (!timers.length || timers[0].at > nowMs()) return;
+      timers.shift().fn();
+    }
+  };
+  let lagen = 0;
+  try {
+    for (const art of ['charging', 'automat']) {
+      for (const seed of [3, 7]) {
+        timers = [];
+        const sim = makeStream({ driver: DRIVERS.mittel, seed });
+        const g = sim.game;
+        uhr = g;
+        const sp = new Speech();
+        g.speech = sp;
+        let szene = null;
+        const proto = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(g), art).get;
+        Object.defineProperty(g, art, { get: () => szene || proto.call(g), configurable: true });
+        const lauf = (sek) => {
+          for (let i = 0; i < Math.round(sek / sim.DT); i++) {
+            sim.step(sim.DT);
+            drain();
+          }
+        };
+        lauf(30);
+        while (sp.busy || sp.queue.length) lauf(0.5);
+        // ein langer Satz spricht; dahinter warten Sätze mit verschiedenen Fristen und die Ansage eines Liedes
+        const saetze = [];
+        const warte = (text, voice, o) => {
+          const s = { text, at: g.t, stale: sp.staleOf({ opts: o }), weg: null };
+          saetze.push(s);
+          sp.say(text, voice, { ...o, onDrop: () => (s.weg = g.t) });
+        };
+        sp.say('Ein langer Satz des Sprachstudios, der noch eine ganze Weile weiterspricht, bis er endlich fertig ist.', 'sprachstudio', {});
+        warte('Das Studio wartet.', 'sprachstudioM', {});
+        warte('OMI wartet mit Vorrang.', 'board', { priority: true });
+        warte('Ein Megafon-Wunsch wartet.', 'adam', { stale: 30 });
+        let lied = null;
+        const an = g.t;
+        g.onRadio('bananensaft', () => lied === null && (lied = g.t), { ansage: true });
+        lauf(1.5);
+        szene = { probe: true };
+        lauf(40);
+        szene = null;
+        lauf(5);
+        lagen++;
+        const was = `${art}/${seed}`;
+        // (höchstens ein Bild zu spät, wie ohne Szene)
+        for (const s of saetze) ok(s.weg !== null && s.weg <= s.at + s.stale + 2 * sim.DT, `${was}: „${s.text}“ (Frist ${s.stale} s) verfällt erst nach ${s.weg === null ? '–' : (s.weg - s.at).toFixed(1)} s`);
+        ok(lied !== null && lied - an <= 0.6 + 8 + 2 * sim.DT + 0.1, `${was}: Das Lied wartet ${lied === null ? '–' : (lied - an).toFixed(1)} s auf seine Ansage (Frist 8 s)`);
+        sp.stopAll();
+      }
+    }
+  } finally {
+    performance.now = saved.perf;
+    globalThis.setTimeout = saved.setTimeout;
+    globalThis.clearTimeout = saved.clearTimeout;
+  }
+  ok(lagen === 4, `Frist in Szenen: nur ${lagen} von 4 Lagen gefahren`);
+}
+
+// --- Untertitel mit dem Satz (Code-Audit 11 R28-S2) ----------------------------------------------------------------
+// Wer spricht, zeigt seinen Untertitel, wenn der Satz wirklich beginnt (onStart), nicht beim Einreihen: Wartet er hinter
+// einem anderen, stünde die Zeile sonst vor ihm und wäre weg, wenn er spricht (Herr Schönnbrun am Automaten: „Schöner
+// Automat. Automaten-TV?“ hinter einer Durchsage). Quelltext: Keine Untertitel-Zeile bekommt die Dauer, die say beim
+// Einreihen zurückgibt. Die Lage selbst prüft kaugummi-test (7b).
+{
+  const dir = new URL('../src/', import.meta.url);
+  const files = readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.js'));
+  let saetze = 0;
+  for (const f of files) {
+    const lines = readFileSync(new URL(f, dir), 'utf8').split('\n');
+    lines.forEach((line, i) => {
+      const m = line.match(/(?:const|let)\s+(\w+)\s*=\s*[\w.?]*speech\??\.say\??\.?\(/);
+      if (!m) return;
+      saetze++;
+      const v = m[1];
+      const danach = lines.slice(i + 1, i + 5).join('\n');
+      const re = new RegExp(`ui\\.(adam|megafon|nomi|studio|studioDurchsage|durchsage|naviDurchsage|brunnenAntwort)\\([^;]*\\b${v}\\b`);
+      ok(!re.test(danach), `src/${f}:${i + 1}: Untertitel mit der Dauer aus say (beim Einreihen statt in onStart)`);
+    });
+  }
+  ok(saetze >= 15, `Untertitel: nur ${saetze} Sätze mit Dauer gefunden`);
+}
+
+// --- Herrn Schönnbruns Sätze haben eine Zeile am Rand (R29-Antwort-n) ------------------------------------------------
+// (Entscheidung des Eigentümers 19.12.2026 auf Code-Audit 11 R28, Frage 2: „Ein sehr schöner Brunnen.“ beim Hupen an
+// einem Brunnen am Straßenrand bekommt eine Zeile wie seine anderen Sätze, mit dem Satz – bis dahin sprach er ohne.)
+// Quelltext: Jeder Satz mit seiner Stimme (schoennbrun) zeigt in onStart eine Zeile. Im Stream: echtes Spiel, echte
+// Sprachausgabe auf der Spielzeit; ein langer Satz spricht noch, als am Brunnen gehupt wird – die Zeile kommt, wenn er
+// spricht, nicht beim Einreihen.
+{
+  const dir = new URL('../src/', import.meta.url);
+  const files = readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.js'));
+  let seine = 0;
+  for (const f of files) {
+    const code = readFileSync(new URL(f, dir), 'utf8');
+    for (const m of code.matchAll(/speech\??\.say\??\.?\(/g)) {
+      // (der Aufruf bis zu seiner schließenden Klammer)
+      let tiefe = 0;
+      let j = m.index + m[0].length - 1;
+      for (; j < code.length; j++) {
+        if (code[j] === '(') tiefe++;
+        else if (code[j] === ')' && --tiefe === 0) break;
+      }
+      const aufruf = code.slice(m.index, j + 1);
+      if (!/,\s*'schoennbrun'/.test(aufruf)) continue;
+      seine++;
+      // (die Zeile in onStart selbst oder in der Funktion, die onStart ruft und die gleich davor steht: kaugummi.js sagt)
+      const davor = code.slice(Math.max(0, m.index - 600), m.index);
+      ok(/onStart:/.test(aufruf) && (/onStart:[^]*ui\.(adam|megafon)\(/.test(aufruf) || /ui\.(adam|megafon)\(/.test(davor)), `src/${f}:${code.slice(0, m.index).split('\n').length}: Herr Schönnbrun spricht ohne Zeile am Rand (onStart)`);
+    }
+  }
+  ok(seine >= 2, `Herr Schönnbrun: nur ${seine} Sätze mit seiner Stimme gefunden`);
+}
+{
+  const { SCHOENNBRUN } = await import('../src/data.js');
+  const TEXT = 'Ein sehr schöner Brunnen.';
+  const saved = { perf: performance.now, setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout };
+  let uhr = null;
+  let timers = [];
+  let tid = 0;
+  const nowMs = () => (uhr ? uhr.t * 1000 : 0);
+  performance.now = nowMs;
+  globalThis.setTimeout = (fn, ms = 0) => (timers.push({ id: ++tid, at: nowMs() + Math.max(0, ms), fn }), tid);
+  globalThis.clearTimeout = (id) => (timers = timers.filter((x) => x.id !== id));
+  const drain = () => {
+    for (let k = 0; k < 100; k++) {
+      timers.sort((a, b) => a.at - b.at || a.id - b.id);
+      if (!timers.length || timers[0].at > nowMs()) return;
+      timers.shift().fn();
+    }
+  };
+  let lagen = 0;
+  try {
+    for (const seed of [2, 5, 9]) {
+      timers = [];
+      const sim = makeStream({ driver: DRIVERS.mittel, seed });
+      const g = sim.game;
+      uhr = g;
+      const sp = new Speech();
+      g.speech = sp;
+      const zeilen = [];
+      const adam = g.ui.adam?.bind(g.ui);
+      g.ui.adam = (text, dur, name) => {
+        const z = adam ? adam(text, dur, name) : {};
+        const line = z && typeof z === 'object' ? z : {};
+        zeilen.push({ text, name, t: g.t, line });
+        return line;
+      };
+      let start = null;
+      const say = sp.say.bind(sp);
+      sp.say = (text, v, o = {}) => say(text, v, { ...o, onStart: (d, x) => (text === TEXT && start === null && (start = g.t), o.onStart?.(d, x)) });
+      const lauf = (sek) => {
+        for (let i = 0; i < Math.round(sek / sim.DT); i++) {
+          sim.step(sim.DT);
+          drain();
+        }
+      };
+      // ein Brunnen am Straßenrand, 150 m voraus, schon gesehen (wie updateEvents ihn bestellt; in der Prüffahrt kommt
+      // oft lange keiner, weil eine Ausfahrt davor liegt); es spricht noch ein langer Satz, dann wird gehupt
+      lauf(20);
+      for (let t = 0; t < 600 && (g.offAutobahn || g.tv || g.charging || g.automat || g.navi.stopping); t++) lauf(1);
+      while (sp.busy || sp.queue.length) lauf(0.2);
+      if (g.offAutobahn) continue;
+      const s0 = g.player.s + 150;
+      g.landmark = { type: 'brunnen', s: s0, seen: true, seenT: g.t, greeted: false, id: g.scenery.request('brunnen', s0) };
+      sp.say('Ein langer Satz des Sprachstudios, der noch eine ganze Weile weiterspricht, bis er endlich fertig ist.', 'sprachstudio', {});
+      lauf(0.2);
+      g.honk();
+      const gehupt = g.t;
+      lauf(0.2);
+      if (!g.landmark?.greeted) continue;
+      lauf(25);
+      const z = zeilen.filter((x) => x.text === TEXT);
+      if (start === null && !z.length) continue;
+      lagen++;
+      ok(start !== null && start > gehupt + 3, `Brunnen am Rand, Keim ${seed}: Der Satz wartete nicht hinter dem langen (gehupt ${gehupt.toFixed(1)} s, gesprochen ab ${start?.toFixed(1)} s)`);
+      ok(z.length === 1 && z[0].name === SCHOENNBRUN.name && start !== null && Math.abs(z[0].t - start) < 0.05,
+        `Brunnen am Rand, Keim ${seed}: Zeile ${z.map((x) => `„${x.text}“ (${x.name}) ab ${x.t.toFixed(1)} s`).join(', ') || 'keine'}, gesprochen ab ${start?.toFixed(1)} s`);
+      sp.stopAll();
+    }
+  } finally {
+    performance.now = saved.perf;
+    globalThis.setTimeout = saved.setTimeout;
+    globalThis.clearTimeout = saved.clearTimeout;
+  }
+  ok(lagen >= 2, `Brunnen am Rand: nur ${lagen} von 3 Lagen`);
+}
+
+// --- Ansagen nach einer Unterbrechung passen zur Lage von dann (R29-Antwort-13) ----------------------------------------
+// (Regel des Eigentümers 19.12.2026, „Es ist wichtig, dass die Ansagen zur aktuellen Situation passen“, auf Code-Audit 11
+// R28, Frage 1: Bricht eine Folge BrunnenTV einen wichtigen Satz OMIs ab und kommt er danach noch einmal
+// (speech.js cutForEpisode), oder wartet er eine Szene ab (Game.say heldSay), lautet er wie dann – „Ladestopp
+// eingeplant: … in 1,2 Kilometern“ mit der Entfernung von dann –, und passt er gar nicht mehr, entfällt er. Bis dahin
+// kam er mit den Zahlen von vorher.) Weg dafür: wortlaut (Game.say → speech.js pump, bei jedem Beginn).
+// Quelltext: Jeder Satz OMIs, der nach einer Unterbrechung wiederkommen kann (wichtig, ohne eigene Frist, nicht der
+// Szene), und jeder Satz der Sprachausgabe mit Vorrang ohne Frist oder mit Frist ∞ trägt wortlaut – außer Sätzen, die
+// immer stimmen (FEST, mit Grund).
+{
+  const FEST = new Map([
+    ["'Akku leer. Die Stream-Technik verabschiedet sich.'", 'Streamende: danach keine Folge'],
+    ["'Bitte einen Werkstatttermin vereinbaren.'", 'Streamende'],
+    ["'Gute Nacht, Chat!'", 'Streamende'],
+    ['VERHAFTET.omi', 'Streamende'],
+    ['VERHAFTET.durchsage', 'Streamende'],
+    ['ABBRUCH.omi', 'Streamabbruch: Ende'],
+    ['v.omi', 'Hey OMI: die Heizung ist an, bleibt wahr'],
+    ['text.replace(/_/g', 'Studio'],
+    ['CHARGE_LINES.live', 'Startszene'],
+    ['CHARGE_LINES.greet', 'Startszene: Gruß vor dem Stream'],
+    ['q.antwort', 'Abspann: Antwort der Stadtpolizei'],
+    ['text', 'Game.sayFrisch/studio.announce: reichen weiter bzw. „Keine Gebote mehr“, stimmt bis zum Ende'],
+  ]);
+  const dir = new URL('../src/', import.meta.url);
+  const files = readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.js'));
+  let geprueft = 0;
+  const aufrufe = (code, re) =>
+    [...code.matchAll(re)].map((m) => {
+      let tiefe = 0;
+      let j = m.index + m[0].length - 1;
+      for (; j < code.length; j++) {
+        if (code[j] === '(') tiefe++;
+        else if (code[j] === ')' && --tiefe === 0) break;
+      }
+      return { at: m.index, text: code.slice(m.index + m[0].length, j) };
+    });
+  for (const f of files) {
+    const code = readFileSync(new URL(f, dir), 'utf8');
+    const zeile = (at) => code.slice(0, at).split('\n').length;
+    const omi = f === 'game/game.js' || f.startsWith('game/parts/') ? /\bthis\.(say|sayFrisch)\(/g : /\b(?:this\.g|g|game)\.say\(/g;
+    const sprache = /speech\??\.say\??\.?\(/g;
+    for (const [art, re] of [['omi', omi], ['sprache', sprache]]) {
+      if (art === 'omi' && !/^game\//.test(f)) continue;
+      for (const a of aufrufe(code, re)) {
+        const erstes = (/^'[^']*'/.exec(a.text.trim())?.[0] ?? a.text.split(/,\s*(?![^(]*\))/)[0]).trim();
+        if (art === 'omi') {
+          if (/priority:\s*false|scene:\s*true/.test(a.text) || (f === 'game/game.js' && /^text, mood, (opts|\{ navi)/.test(a.text))) continue;
+        } else {
+          const vorrang = /priority:\s*(true|priority)/.test(a.text);
+          const frist = /stale:\s*([^,}]+)/.exec(a.text)?.[1]?.trim();
+          if (/episode:\s*true/.test(a.text) || !(frist === 'Infinity' || (vorrang && !frist))) continue;
+        }
+        geprueft++;
+        if (/\bwortlaut\b/.test(a.text) || FEST.has(erstes)) continue;
+        ok(false, `src/${f}:${zeile(a.at)}: „${erstes}“ kann nach einer Folge oder Szene wiederkommen und lautet dann wie vorher (kein wortlaut)`);
+      }
+    }
+  }
+  ok(geprueft >= 15, `Ansagen nach einer Unterbrechung: nur ${geprueft} Sätze geprüft`);
+}
+{
+  const { REISE_AKKU, BOARD, fillTemplate } = await import('../src/data.js');
+  const saved = { perf: performance.now, setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout };
+  let uhr = null;
+  let timers = [];
+  let tid = 0;
+  const nowMs = () => (uhr ? uhr.t * 1000 : 0);
+  performance.now = nowMs;
+  globalThis.setTimeout = (fn, ms = 0) => (timers.push({ id: ++tid, at: nowMs() + Math.max(0, ms), fn }), tid);
+  globalThis.clearTimeout = (id) => (timers = timers.filter((x) => x.id !== id));
+  const drain = () => {
+    for (let k = 0; k < 100; k++) {
+      timers.sort((a, b) => a.at - b.at || a.id - b.id);
+      if (!timers.length || timers[0].at > nowMs()) return;
+      timers.shift().fn();
+    }
+  };
+  const gefahren = [];
+  // Ein Stream bis zur freien Fahrt auf der Autobahn, echte Sprachausgabe; jeder Satz mit seinen Beginnen (gesprochener
+  // Wortlaut) und ob er entfiel
+  const stream = (seed) => {
+    timers = [];
+    const sim = makeStream({ driver: DRIVERS.mittel, seed, endless: true, charge: true });
+    const g = sim.game;
+    uhr = g;
+    const sp = new Speech();
+    g.speech = sp;
+    const log = [];
+    const say = sp.say.bind(sp);
+    sp.say = (text, voice, o = {}) => {
+      const rec = { text, starts: [], weg: false };
+      log.push(rec);
+      return say(text, voice, { ...o, onStart: (d, x) => (rec.starts.push({ t: g.t, text: x, pct: Math.round(g.player.battery) }), o.onStart?.(d, x)), onDrop: () => ((rec.weg = true), (rec.wegT ??= g.t), o.onDrop?.()) });
+    };
+    const lauf = (sek) => {
+      for (let i = 0; i < Math.round(sek / sim.DT); i++) {
+        sim.step(sim.DT);
+        drain();
+      }
+    };
+    lauf(20);
+    for (let t = 0; t < 900 && (g.offAutobahn || g.tv || g.charging || g.automat || g.navi.stopping || g.halt || sp.busy || sp.queue.length); t++) lauf(1);
+    return g.offAutobahn || g.tv || g.charging ? null : { sim, g, sp, log, lauf };
+  };
+  // der Satz beginnt, gleich darauf beginnt eine Folge (sie bricht ihn ab), während ihr ändert sich die Lage (aendern),
+  // dann endet sie
+  const folge = (S, rec, aendern, dauer = 45) => {
+    for (let i = 0; i < 300 && !rec.starts.length; i++) S.lauf(0.1);
+    if (!rec.starts.length) return false;
+    S.lauf(0.3);
+    S.sp.episode(true);
+    aendern();
+    S.lauf(dauer);
+    S.sp.episode(false);
+    S.lauf(15);
+    return true;
+  };
+  const neu = (S, n) => S.log.slice(n);
+  // (Game.say reiht erst nach dem Gong ein: warten, bis der Satz in der Sprachausgabe steht)
+  const warte = (S, n, pred, sek = 6) => {
+    let rec = neu(S, n).find(pred);
+    for (let i = 0; i < sek * 5 && !rec; i++) {
+      S.lauf(0.2);
+      rec = neu(S, n).find(pred);
+    }
+    return rec;
+  };
+  const km = (text) => Number((/in ([\d,]+) Kilometern?/.exec(text)?.[1] ?? 'NaN').replace(',', '.'));
+  try {
+    for (const seed of [4, 6]) {
+      // 1. „Ladestopp eingeplant: … in X Kilometern.“ – nach der Folge mit den Kilometern von dann
+      let S = stream(seed);
+      if (S) {
+        const n = S.log.length;
+        S.g.akku.planStop();
+        const rec = warte(S, n, (r) => r.text.startsWith('Ladestopp eingeplant: '));
+        if (rec && folge(S, rec, () => {})) {
+          const [a, b] = rec.starts;
+          ok(rec.starts.length === 2 && km(b.text) < km(a.text) - 0.3, `Keim ${seed}: „Ladestopp eingeplant“ nach der Folge: ${rec.starts.map((x) => '„' + x.text + '“').join(' → ')}`);
+          gefahren.push(`Ladestopp km ${seed}: ${a && km(a.text)} → ${b && km(b.text)}`);
+        } else ok(false, `Keim ${seed}: Lage „Ladestopp eingeplant“ nicht gebaut`);
+      }
+      // 2. … und entfällt, wenn der Stopp während der Folge gestrichen wurde
+      S = stream(seed);
+      if (S) {
+        const n = S.log.length;
+        S.g.akku.planStop();
+        const rec = warte(S, n, (r) => r.text.startsWith('Ladestopp eingeplant: '));
+        const trip = S.g.world.trip();
+        if (rec && folge(S, rec, () => (trip.setStop(-1), trip.setPost(-1)))) {
+          ok(rec.starts.length === 1 && rec.weg, `Keim ${seed}: „Ladestopp eingeplant“ kommt nach der Folge, obwohl der Stopp gestrichen ist: ${rec.starts.map((x) => '„' + x.text + '“').join(' → ')}`);
+          gefahren.push(`Ladestopp gestrichen ${seed}`);
+        } else ok(false, `Keim ${seed}: Lage „Ladestopp gestrichen“ nicht gebaut`);
+      }
+      // 3. Die Navi-Durchsage zu einem Ziel, das während der Folge überboten wurde, entfällt; bleibt es, kommt sie ganz
+      for (const ueberboten of [true, false]) {
+        S = stream(seed);
+        if (!S) continue;
+        const { g } = S;
+        const nv = g.navi;
+        if (!nv.target || g.auction.phase !== 'offen') continue;
+        g.T.bid = 999;
+        const t = nv.target;
+        g.auction.said = null;
+        const n = S.log.length;
+        g.announceTarget(t);
+        const rec2 = warte(S, n, (r) => r.text.startsWith('Das Naviziel wurde'));
+        const anders = g.bidTargets().find((x) => x !== t);
+        if (rec2 && anders && folge(S, rec2, () => ueberboten && nv.overbid(g.player.s, 'Prüfstand', 10, anders))) {
+          if (ueberboten) ok(rec2.starts.length === 1 && rec2.weg, `Keim ${seed}: Navi-Durchsage für ${t.name} kommt nach der Folge, obwohl ${anders.name} im Navi steht`);
+          else ok(rec2.starts.length === 2 && rec2.starts[1].text === rec2.text, `Keim ${seed}: Navi-Durchsage nach der Folge (Ziel unverändert): ${rec2.starts.map((x) => '„' + x.text + '“').join(' → ')}`);
+          gefahren.push(`Navi ${ueberboten ? 'überboten' : 'gleich'} ${seed}`);
+        } else ok(false, `Keim ${seed}: Lage Navi-Durchsage (${ueberboten}) nicht gebaut`);
+      }
+      // 4. Akku-Warnung: nach der Folge mit den Prozent von dann; geladen, entfällt sie
+      for (const geladen of [false, true]) {
+        S = stream(seed);
+        if (!S) continue;
+        const { g } = S;
+        const p = g.player;
+        const n = S.log.length;
+        // (der Prüffahrer plant den Stopp nicht ein: Sonst passte „Einplanen?“ nicht mehr, und die Warnung entfiele)
+        g.akku.planStop = () => {};
+        p.battery = 22;
+        g.akku.warned = 0;
+        let rec = null;
+        for (let i = 0; i < 100 && !rec; i++) {
+          S.lauf(0.2);
+          p.battery = Math.min(p.battery, 22);
+          rec = neu(S, n).find((r) => r.text.startsWith('Akku '));
+        }
+        if (rec && folge(S, rec, () => (p.battery = geladen ? 90 : 18), 20)) {
+          if (geladen) ok(rec.starts.length === 1 && rec.weg, `Keim ${seed}: Akku-Warnung kommt nach der Folge bei ${Math.round(p.battery)} %: ${rec.starts.map((x) => '„' + x.text + '“').join(' → ')}`);
+          else ok(rec.starts.length === 2 && rec.starts[1].text.startsWith(`Akku ${rec.starts[1].pct} Prozent`) && rec.starts[1].pct < rec.starts[0].pct && km(rec.starts[1].text) < km(rec.starts[0].text), `Keim ${seed}: Akku-Warnung nach der Folge: ${rec.starts.map((x) => '„' + x.text + '“').join(' → ')}`);
+          gefahren.push(`Akku ${geladen ? 'geladen' : '18 %'} ${seed}`);
+        } else ok(false, `Keim ${seed}: Lage Akku-Warnung (${geladen}) nicht gebaut: ${neu(S, n).map((r) => r.text.slice(0, 40)).join(' | ')} warned ${g.akku.warned} Akku ${p.battery.toFixed(1)}`);
+      }
+      // 5. heldSay: „Regen erkannt“ wartet eine Szene ab – hört der Regen in ihr auf, entfällt der Satz
+      for (const vorbei of [true, false]) {
+        S = stream(seed);
+        if (!S) continue;
+        const { g } = S;
+        let szene = null;
+        const proto = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(g), 'charging').get;
+        Object.defineProperty(g, 'charging', { get: () => szene || proto.call(g), configurable: true });
+        szene = { probe: true };
+        const W = g.weather;
+        Object.assign(W, { active: true, level: 0.2, target: 0.6, announced: false, dur: 60, front: 0 });
+        S.lauf(2);
+        const gehalten = g.heldSay.some((h) => h[0] === BOARD.rain);
+        if (vorbei) Object.assign(W, { active: false, target: 0 });
+        szene = null;
+        const n = S.log.length;
+        g.sayHeld();
+        S.lauf(12);
+        const rec = neu(S, n).find((r) => r.text === BOARD.rain);
+        ok(gehalten, `Keim ${seed}: „Regen erkannt“ wartete nicht auf das Ende der Szene`);
+        if (vorbei) ok(!rec || !rec.starts.length, `Keim ${seed}: „Regen erkannt“ nach der Szene, obwohl es nicht mehr regnet`);
+        else ok(rec && rec.starts.length === 1, `Keim ${seed}: „Regen erkannt“ nach der Szene fehlt, obwohl es regnet`);
+        gefahren.push(`Regen ${vorbei ? 'vorbei' : 'weiter'} ${seed}`);
+      }
+      // 6. Ein Satz, der schon beim Sagen nicht mehr gilt, entfällt vor Gong und Miene (Code-Audit 11 R30-D1): zwei
+      // Navi-Durchsagen warten eine Szene ab, das Ziel der ersten ist in ihr überboten – nach der Szene genau ein
+      // Navi-Gong, und nur die zweite spricht. (Bis dahin prüfte erst die Sprachausgabe nach dem Gong: Keim 905 im
+      // Prüffahrer, Gebot auf Augsburg, Ladestopp, das Glücksrad stellte auf Karlsruhe – ein Gong ohne Satz.) Dazu jeder
+      // Weg durch Game.say: navi oder nicht, wortlaut null – kein Gong, keine Glocke, keine Miene, onDrop genau einmal.
+      S = stream(seed);
+      if (S && S.g.navi.target && S.g.auction.phase === 'offen') {
+        const { g } = S;
+        const nv = g.navi;
+        g.T.bid = 999;
+        let szene = null;
+        const proto = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(g), 'charging').get;
+        Object.defineProperty(g, 'charging', { get: () => szene || proto.call(g), configurable: true });
+        let gongs = 0;
+        let toene = 0;
+        let mienen = 0;
+        g.audio.naviGong = () => (gongs++, toene++);
+        g.audio.nomiChime = () => toene++;
+        const setMood = g.cockpit.nomi.setMood?.bind(g.cockpit.nomi);
+        g.cockpit.nomi.setMood = (...a) => (mienen++, setMood?.(...a));
+        const t = nv.target;
+        const anders = g.bidTargets().find((x) => x !== t);
+        szene = { probe: true };
+        g.auction.said = null;
+        g.announceTarget(t);
+        nv.overbid(g.player.s, 'Prüfstand', 10, anders);
+        g.announceTarget(anders);
+        S.lauf(2);
+        const gehalten = g.heldSay.filter((h) => h[2]).length;
+        szene = null;
+        const n = S.log.length;
+        gongs = 0;
+        g.sayHeld();
+        S.lauf(12);
+        // (ihr Gong klingt erst, wenn sie dran ist – wartet sie hinter anderen Sätzen, bis dahin, R32-Antwort-s)
+        const naviNeu = () => neu(S, n).filter((r) => r.text.startsWith('Das Naviziel wurde'));
+        for (let i = 0; i < 40 && naviNeu().some((r) => !r.starts.length && !r.weg); i++) S.lauf(1);
+        const navi = naviNeu();
+        ok(gehalten === 2, `Keim ${seed}: ${gehalten} statt 2 Navi-Durchsagen warteten die Szene ab`);
+        ok(gongs === 1 && navi.length === 1 && navi[0].text.includes(anders.name) && navi[0].starts.length === 1, `Keim ${seed}: nach der Szene ${gongs} Navi-Gong(s) für ${navi.length} Navi-Durchsage(n) (${navi.map((r) => '„' + r.text + '“').join(', ')}), erwartet einer für ${anders.name}`);
+        for (const navi2 of [true, false]) {
+          toene = 0;
+          mienen = 0;
+          let weg = 0;
+          const m = S.log.length;
+          g.say('Prüfstand: gilt nicht mehr.', 'happy', { navi: navi2, wortlaut: () => null, onDrop: () => weg++ });
+          const sofort = [toene, mienen];
+          S.lauf(3);
+          const gesagt = neu(S, m).filter((r) => r.text === 'Prüfstand: gilt nicht mehr.').length;
+          ok(sofort[0] === 0 && sofort[1] === 0 && weg === 1 && !gesagt, `Keim ${seed}: Game.say (navi ${navi2}) mit wortlaut null: ${sofort[0]} Gong/Glocke, ${sofort[1]} Miene, onDrop ${weg}×, ${gesagt}× in der Sprachausgabe`);
+        }
+        gefahren.push(`Gong ohne Satz ${seed}`);
+      } else ok(false, `Keim ${seed}: Lage „Gong ohne Satz“ nicht gebaut`);
+      // 7. Der Gong kommt erst direkt vor dem Satz (Entscheidung des Eigentümers 20.12.2026, Code-Audit 11
+      // R32-Antwort-s): Eine Navi-Durchsage wartet hinter einer gekauften Durchsage – kein Gong, keine Miene, solange sie
+      // wartet. Wird ihr Ziel dabei überboten (ein Gebot im Rennen, das nicht angesagt wird), entfällt sie ganz ohne Gong;
+      // sonst klingt ihr Gong nach dem Ende der anderen (und der Pause), und GONG.navi später beginnt sie. Dasselbe für
+      // einen Satz OMIs mit ihrer Glocke (GONG.omi). (Bis dahin klang der Gong beim Sagen: R30-durchsicht Frage 1.)
+      for (const fall of ['überboten', 'navi', 'omi']) {
+        S = stream(seed);
+        if (!S || !S.g.navi.target || S.g.auction.phase !== 'offen') {
+          ok(false, `Keim ${seed}: Lage „Gong vor dem Satz“ (${fall}) nicht gebaut`);
+          continue;
+        }
+        const { g, sp } = S;
+        const nv = g.navi;
+        g.T.bid = 999;
+        const toene = [];
+        let mienen = 0;
+        g.audio.naviGong = () => toene.push({ t: g.t, navi: true });
+        g.audio.nomiChime = () => toene.push({ t: g.t, navi: false });
+        const setMood = g.cockpit.nomi.setMood?.bind(g.cockpit.nomi);
+        g.cockpit.nomi.setMood = (...a) => (mienen++, setMood?.(...a));
+        const n = S.log.length;
+        const DS_TEXT = 'Prüfstand: Eine lange gekaufte Durchsage, die gut acht Sekunden dauert, damit OMI hinter ihr wartet.';
+        sp.say(DS_TEXT, 'karla', { ds: true });
+        const t = nv.target;
+        const anders = g.bidTargets().find((x) => x !== t);
+        const OMI_TEXT = 'Prüfstand: OMI wartet hinter der Durchsage.';
+        if (fall === 'omi') g.say(OMI_TEXT, 'talk');
+        else {
+          g.auction.said = null;
+          g.announceTarget(t);
+        }
+        const sofort = [toene.length, mienen];
+        if (fall === 'überboten') {
+          S.lauf(1);
+          nv.overbid(g.player.s, 'Prüfstand', 10, anders);
+        }
+        const ds = neu(S, n).find((r) => r.text === DS_TEXT);
+        for (let i = 0; i < 300 && (!ds?.starts.length || sp.current?.text === DS_TEXT); i++) S.lauf(0.1);
+        const ende = g.t;
+        // (vor ihr können noch andere warten – eine Ausfahrt hat weniger Zeit: bis sie entschieden ist)
+        const finde = () => neu(S, n).find((r) => (fall === 'omi' ? r.text === OMI_TEXT : r.text.startsWith('Das Naviziel wurde')));
+        for (let i = 0; i < 300 && !(finde()?.starts.length || finde()?.weg); i++) S.lauf(0.2);
+        S.lauf(0.5);
+        const rec = finde();
+        const eigen = toene.filter((x) => x.navi === (fall !== 'omi'));
+        ok(eigen.every((x) => x.t >= ende - 1e-6), `Keim ${seed} (${fall}): ${fall === 'omi' ? 'Glocke' : 'Navi-Gong'} bei ${eigen.map((x) => x.t.toFixed(2)).join(', ')}, während die Durchsage bis ${ende.toFixed(2)} sprach`);
+        ok(sofort[0] === 0 && sofort[1] === 0, `Keim ${seed} (${fall}): Gong/Miene schon beim Einreihen hinter der Durchsage: ${sofort[0]} Gong(s), ${sofort[1]} Miene(n)`);
+        if (fall === 'überboten') ok(!eigen.some((x) => x.t <= rec?.wegT) && rec?.weg && !rec.starts.length, `Keim ${seed}: überbotene Navi-Durchsage hinter der Durchsage: ${eigen.length} Navi-Gong(s), ${rec ? (rec.weg ? 'entfallen' : rec.starts.length + '× begonnen') : 'nie eingereiht'}`);
+        else {
+          const sec = fall === 'omi' ? GONG.omi : GONG.navi;
+          const st = rec?.starts[0];
+          const gg = st && eigen.find((x) => Math.abs(st.t - x.t - sec) <= 2 * S.sim.DT + 1e-6);
+          ok(rec?.starts.length === 1 && gg && gg.t >= ende - 1e-6, `Keim ${seed} (${fall}): Gong ${eigen.map((x) => x.t.toFixed(2)).join(', ') || 'keiner'}, Durchsage zu Ende ${ende.toFixed(2)}, Satz begann ${st ? st.t.toFixed(2) : 'nie'} (erwartet: Gong nach dem Ende, Satz ${sec} s danach)`);
+        }
+        gefahren.push(`Gong vor dem Satz ${fall} ${seed}`);
+      }
+    }
+  } finally {
+    performance.now = saved.perf;
+    globalThis.setTimeout = saved.setTimeout;
+    globalThis.clearTimeout = saved.clearTimeout;
+  }
+  ok(gefahren.length >= 22, `Ansagen nach einer Unterbrechung: nur ${gefahren.length} Lagen (${gefahren.join(' · ')})`);
+  console.log(`  Ansagen nach einer Unterbrechung: ${gefahren.join(' · ')}`);
+  void REISE_AKKU;
+  void fillTemplate;
+}
+
+// --- Ein Satz mit wortlaut gilt, wenn er gesagt wird (Code-Audit 11 R30-D2) ----------------------------------------
+// (wortlaut lässt einen Satz entfallen, der nicht mehr passt – nicht einen, der eben erst entstand. Bis R30-D2 fand die
+// Prüfung von „Ladestopp eingeplant“ (akku.js planStop) einen Stopp hinter dem Ziel nicht – L im Zielort, der nächste Park
+// liegt dahinter –, und der Satz entfiel schon beim Einplanen: L plante, OMI schwieg. Keim 1105 in San Francisco,
+// „Ladepark Suisun“.) Prüffahrer: Jeder Satz mit wortlaut, den Game.say außerhalb einer Szene neu bekommt (nicht der
+// Rest einer Szene, sayHeld), gilt in diesem Augenblick.
+{
+  let geprueft = 0;
+  let eingeplant = 0;
+  for (const [seed, sek] of [[1105, 2480], [1100, 900], [1102, 900]]) {
+    const drv = Object.values(DRIVERS)[(seed - 1100) % 4];
+    const sim = makeStream({ driver: drv, seed, endless: true, charge: true, live: true });
+    const g = sim.game;
+    // (derselbe wortlaut kommt nach einer Szene noch einmal durch Game.say, sayHeld – auch wenn die Szene erst zwischen
+    // Gong und Satz begann: geprüft wird nur sein erstes Mal, und nur außerhalb einer Szene)
+    const gesehen = new WeakSet();
+    const say = g.say.bind(g);
+    g.say = (text, mood, o = {}) => {
+      const w = o.wortlaut;
+      const neu = w && !gesehen.has(w);
+      if (w) gesehen.add(w);
+      if (neu && (o.scene || !(g.charging || g.tv || g.automat))) {
+        geprueft++;
+        if (text.startsWith('Ladestopp eingeplant')) eingeplant++;
+        const jetzt = w();
+        ok(!!jetzt, `Keim ${seed} ${g.t.toFixed(1)} s: „${text}“ entfällt schon, während er gesagt wird (wortlaut null)`);
+      }
+      return say(text, mood, o);
+    };
+    for (let i = 0; i < sek / sim.DT; i++) sim.step(sim.DT);
+  }
+  ok(geprueft >= 50 && eingeplant >= 3, `Sätze mit wortlaut beim Sagen: nur ${geprueft} geprüft, ${eingeplant}× „Ladestopp eingeplant“`);
+  console.log(`  Sätze mit wortlaut beim Sagen: ${geprueft} geprüft, davon ${eingeplant}× „Ladestopp eingeplant“`);
+}
+
 // --- im Stream -----------------------------------------------------------------------------------------------------
 const { sum, saetze } = messen({ min: 15, laeufe: [['mittel', 11], ['zuegig', 14], ['gemuetlich', 12], ['troedler', 13]] });
 const DT = 1 / 30;
@@ -80,7 +966,28 @@ for (const s of saetze.filter((x) => !x.ended && !x.cutBy && x.dropped === undef
 const ANSAGE = /^(Nächste Ausfahrt|Als Nächstes): /;
 const selbst = (s) => ANSAGE.test(s.text) && (s.cutBy === 'OMI nimmt die Ausfahrt zurück' || (/^OMI/.test(s.cutBy) && ANSAGE.test(s.cutByText || '')));
 for (const s of saetze.filter((x) => x.cutBy)) ok(s.cutBy === 'Beginn BrunnenTV' || s.cutBy === 'Ladestopp beginnt' || selbst(s), `${s.lauf} ${s.t0.toFixed(0)} s: „${s.text.slice(0, 50)}“ (${s.k}) nach ${s.cutAfter.toFixed(1)} s abgebrochen von ${s.cutBy}`);
-for (const s of saetze.filter((x) => x.started !== null)) ok(s.wait <= s.stale + DT + 0.3, `${s.lauf}: „${s.text.slice(0, 50)}“ (${s.k}) begann erst nach ${s.wait.toFixed(1)} s (Frist ${s.stale} s)`);
+// (die Frist zählt bis zu OMIs Gong, der Satz beginnt GONG danach: gongSec, R32-Antwort-s – vom Sagen bis zum Satz wie
+// vorher, als der Gong beim Sagen klang und der Satz sich erst danach anstellte)
+for (const s of saetze.filter((x) => x.started !== null)) ok(s.wait <= s.stale + (s.gongSec ?? 0) + DT + 0.3, `${s.lauf}: „${s.text.slice(0, 50)}“ (${s.k}) begann erst nach ${s.wait.toFixed(1)} s (Frist ${s.stale} s)`);
+// OMIs Gong kommt direkt vor ihrem Satz (Entscheidung des Eigentümers 20.12.2026, Code-Audit 11 R32-Antwort-s): Er klingt
+// erst, wenn ihr Satz dran ist – dann spricht niemand sonst –, und GONG Sekunden später beginnt genau dieser Satz.
+// Ein Gong ohne Satz darf nur bleiben, wo eine Szene in dieser kurzen Zeit begann (dann kommt er nach ihr mit neuem
+// Gong) oder der Satz in ihr ungültig wurde. (Bis dahin klang der Gong beim Sagen in Game.say, auch wenn der Satz dann
+// hinter einem anderen wartete und dort entfiel: Code-Audit 11 R30-durchsicht Frage 1, 3 Gongs ohne Satz in 8 Stunden.)
+let gongs = 0;
+let ohneSatz = 0;
+for (const s of saetze.filter((x) => x.gongs)) {
+  for (const gg of s.gongs) {
+    gongs++;
+    ok(gg.frei, `${s.lauf} ${gg.t.toFixed(1)} s: OMIs Gong zu „${s.text.slice(0, 50)}“ klingt, während ein anderer Satz spricht`);
+    const satz = s.starts.some((t) => Math.abs(t - (gg.t + s.gongSec)) <= 2 * DT + 1e-6);
+    const weg = (s.drops || []).some((t) => t >= gg.t - 1e-6 && t <= gg.t + s.gongSec + 2 * DT);
+    if (!satz) ohneSatz++;
+    ok(satz || weg, `${s.lauf} ${gg.t.toFixed(1)} s: OMIs Gong zu „${s.text.slice(0, 50)}“ (${s.k}), aber der Satz beginnt nicht ${s.gongSec} s danach (Beginne ${s.starts.map((t) => t.toFixed(1)).join(', ') || 'keine'})`);
+  }
+  ok(s.starts.length <= s.gongs.length, `${s.lauf} ${s.t0.toFixed(0)} s: „${s.text.slice(0, 50)}“ (${s.k}) beginnt ${s.starts.length}-mal nach ${s.gongs.length} Gong(s)`);
+}
+ok(gongs >= 50 && ohneSatz <= 2, `OMIs Gongs: ${gongs} gezählt, ${ohneSatz} ohne ihren Satz`);
 for (const s of saetze.filter((x) => x.k === 'Navi-Durchsage')) ok(s.ended, `${s.lauf} ${s.t0.toFixed(0)} s: Navi-Durchsage „${s.text.slice(0, 50)}“ nicht ganz gesprochen`);
 for (const s of saetze.filter((x) => x.k === 'Sprachdurchsage (gekauft)')) ok(s.ended || (s.cutBy && s.cutBy !== '?' && !/OMI|Navi|Megafon/.test(s.cutBy)), `${s.lauf} ${s.t0.toFixed(0)} s: gekaufte Durchsage „${s.text.slice(0, 50)}“ ${s.dropped !== undefined ? 'verfallen' : s.rejected ? 'abgewiesen' : 'abgebrochen von ' + s.cutBy}`);
 const zahl = (k) => sum.get(k)?.n || 0;
@@ -88,6 +995,7 @@ ok(zahl('OMI (Ausfahrt, Blitzer)') >= 10 && zahl('Navi-Durchsage') >= 8 && zahl(
 const cut = saetze.filter((x) => x.cutBy).length;
 const eigen = saetze.filter((x) => x.cutBy && selbst(x)).length;
 const drop = saetze.filter((x) => x.dropped !== undefined).length;
+console.log(`  OMIs Gongs: ${gongs}, davon ${ohneSatz} ohne ihren Satz (im Gong ungültig geworden oder eine Szene begann)`);
 console.log(`  ${n} Sätze in 4 Streams zu 15 min: ${cut} abgebrochen (${cut - eigen} durch den Beginn einer Szene, ${eigen} Ansagen einer Ausfahrt, die OMI berichtigte), ${drop} verfallen, Navi-Durchsagen ${zahl('Navi-Durchsage')} ganz, gekaufte Durchsagen ${zahl('Sprachdurchsage (gekauft)')} ganz`);
 console.log(fails ? `sprache-test: ${fails} Fehler (${checks} Prüfungen)` : `sprache-test: alles gut (${checks} Prüfungen)`);
 process.exit(fails ? 1 : 0);

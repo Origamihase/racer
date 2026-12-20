@@ -240,5 +240,93 @@ console.log('6. Szene, während Mini Adams Ruf wartet:');
   console.log(`  Five Jobs, Das zählt, Sync-Code je mit Automat und Ladestopp; ${geprueft} Sätze mit Szenen-Abbruch im Quelltext geprüft`);
 }
 
+// --- 7. Der Ausruf entfällt: Die Wette öffnet erst mit dem Satz, der Ausruf kommt nach -------------------------------
+// (Entscheidung des Eigentümers 19.12.2026, auf Code-Audit 11 R25, Frage 3 – R27-G-Antwort-d: „Die Kanalpunkte-Wette
+// öffnet erst mit Mini Adams Satz (in adamRufs onStart). Entfällt der Satz (Szene, Funkloch), ruft fiveRuf ihn nach,
+// sobald es wieder ruhig ist, bis er gesprochen ist. Vorher kein ‚🎲 x %‘ am Rand.“ Bis dahin öffnete fiveRuf die Wette
+// vor dem Satz: Entfiel er, stand „🎲 35 %“ am Rand, ohne Ausruf, ohne Hinweis, ohne Einsätze im Chat.)
+// Gebaut je Fall: Bei FIVE_JOBS.ruf läuft eine Szene (Automat, Laden, 30 s), ein Funkloch (3 s), oder der Satz wartet in
+// der Sprachausgabe (wie speech.js pump, Abschnitt 6) und eine Szene beginnt 1 s nach dem Einreihen, oder er verfällt
+// dort (stale, onDrop ohne onStart). Geprüft: Bis Mini Adam „Five Jobs!“ zu sprechen beginnt, ist die Wette zu (kein
+// Stand mit wette am Rand, kein Hinweis, kein Einsatz, keine Missbilligung); danach spricht er ihn genau einmal, nicht in
+// der Szene, und die Wette öffnet mit ihm (Hinweis, Stand am Rand, drei Einsätze nach dem Delay).
+console.log('7. Der Ausruf entfällt:');
+{
+  const fall = (art, seed) => {
+    const { S, g } = lauf(seed);
+    const r = { fehler: [] };
+    const stand = [];
+    const jobs = g.ui.jobs;
+    g.ui.jobs = (j, st) => (stand.push({ t: g.t, wette: !!(st && st.wette) }), jobs && jobs(j, st));
+    let an = false;
+    const szene = art === 'automat' || art === 'charging' || art === 'warten' ? (art === 'warten' ? 'automat' : art) : null;
+    if (szene) {
+      const proto = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(g), szene).get;
+      Object.defineProperty(g, szene, { get: () => an || proto.call(g), configurable: true });
+    }
+    // (der Satz „Five Jobs!“: wann er zu sprechen beginnt; warten/stale: der erste wartet 4 s in der Sprachausgabe)
+    let beginn = null;
+    let erster = true;
+    const say = g.speech.say;
+    g.speech.say = (text, voice, o) => {
+      if (voice !== 'adam' || text !== FIVE_JOBS_TEXT.ruf) return say(text, voice, o);
+      const d = Math.max(1.2, text.length / 14);
+      const sprich = () => {
+        if (o.wortlaut && !o.wortlaut()) return void (o.onDrop && o.onDrop());
+        if (an) r.fehler.push(`Mini Adam spricht „Five Jobs!“ in der Szene (${fmtT(g.t)})`);
+        S.log.say.push({ t: g.t, text, voice });
+        if (beginn === null) beginn = g.t;
+        o.onStart && o.onStart(d);
+      };
+      if (erster && (art === 'warten' || art === 'stale')) {
+        erster = false;
+        if (art === 'warten') {
+          g.later(1, () => (an = true));
+          g.later(31, () => (an = false));
+          g.later(4, sprich);
+        } else g.later(SYNC_CODE.stale, () => o.onDrop && o.onDrop());
+        return d;
+      }
+      sprich();
+      return d;
+    };
+    S.step(FIVE_JOBS.ruf - 3);
+    if (art === 'automat' || art === 'charging') {
+      an = true;
+      g.later(33, () => (an = false));
+    } else if (art === 'funkloch') g.later(2.5, () => (g.funkloch = 3));
+    // bis Mini Adam spricht: Die Wette ist zu
+    const missb = () => S.log.toast.filter((x) => x.text === FIVE_JOBS_TEXT.missbilligung).length;
+    for (let s = 0; s < 240 && beginn === null; s++) {
+      S.step(0.5);
+      if (beginn !== null) break;
+      if (g.five.offen) {
+        r.fehler.push(`die Wette ist offen, ohne dass Mini Adam ausgerufen hat (${fmtT(g.t)})`);
+        break;
+      }
+      if (s === 20) g.fiveMissbilligung();
+    }
+    if (stand.some((x) => x.wette && (beginn === null || x.t < beginn))) r.fehler.push('„🎲 x %“ am Rand vor dem Ausruf');
+    if (S.log.toast.some((x) => x.text === FIVE_JOBS_TEXT.wette && (beginn === null || x.t < beginn))) r.fehler.push('Hinweis auf die Kanalpunkte-Wette vor dem Ausruf');
+    if (missb()) r.fehler.push('Missbilligung vor dem Ausruf');
+    S.step(30);
+    const rufe = adam(S, FIVE_JOBS_TEXT.ruf);
+    r.beginn = beginn;
+    if (rufe.length !== 1) r.fehler.push(`„Five Jobs!“ ${rufe.length}× gesprochen`);
+    if (!g.five.offen) r.fehler.push('die Wette ist nach dem Ausruf nicht offen');
+    if (!S.log.toast.some((x) => x.text === FIVE_JOBS_TEXT.wette && x.t >= beginn)) r.fehler.push('kein Hinweis auf die Kanalpunkte-Wette mit dem Ausruf');
+    if (!stand.some((x) => x.wette && x.t >= beginn)) r.fehler.push('kein Stand der Wette am Rand nach dem Ausruf');
+    const setzt = S.log.chat.filter((c) => [...FIVE_JOBS_TEXT.gegen, ...FIVE_JOBS_TEXT.fuer].includes(c.text));
+    if (setzt.length !== 3 || !setzt.every((c) => beginn !== null && c.t >= beginn + SYNC_CODE.delay[0])) r.fehler.push(`der Chat setzt ${setzt.length}× (vor dem Ausruf oder Delay: ${setzt.filter((c) => !(beginn !== null && c.t >= beginn + SYNC_CODE.delay[0])).length})`);
+    return r;
+  };
+  const fmtT = (t) => `${t.toFixed(1)} s`;
+  for (const art of ['automat', 'charging', 'funkloch', 'warten', 'stale']) {
+    const r = fall(art, 8);
+    for (const f of r.fehler) ok(false, `${art}: ${f}`);
+    console.log(`  ${art}: Ausruf bei ${r.beginn === null ? '–' : fmtT(r.beginn)}${r.fehler.length ? ', ' + r.fehler[0] : ', gut'}`);
+  }
+}
+
 console.log(fails ? `fivejobs-test: ${fails} von ${checks} Prüfungen FEHLGESCHLAGEN` : `fivejobs-test: alle ${checks} Prüfungen bestanden`);
 process.exit(fails ? 1 : 0);

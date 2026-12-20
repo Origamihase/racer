@@ -105,7 +105,7 @@ export class CenterScreen {
     // rechts die Karte mit Navi (src/map/navview.js)
     (this.navi || (this.navi = new NaviScreen())).draw(ctx, SPLIT, 0, CW - SPLIT, CH - 64, st, this.step);
     this.drawCarPanel(ctx, st, T);
-    if (st.trunk > 0) this.drawTrunkCam(ctx);
+    if (st.trunk > 0) this.drawTrunkCam(ctx, st);
     // in R: über der Karte ein ruhiges Feld bis zur Unterkante des Kamerabilds (auch unter der halb durchsichtigen
     // oberen Leiste), damit neben dem Bild kein Rest der Route und der Straßen blitzt
     if (st.gear === 'R') {
@@ -137,9 +137,12 @@ export class CenterScreen {
    * Das Bild schaut von der offenen Klappe schräg von oben in den Kofferraum: hinten die Rückbank, vorn die Ladekante,
    * dazwischen die Stream-Technik als Kisten mit Tiefe. Alles ist so groß gezeichnet, dass man es auf dem Bildschirm im
    * Cockpit noch erkennt (die Fläche erscheint dort nur etwa halb so groß): wenige Dinge, große Schrift, klare Formen.
-   * Die LEDs blinken, Konfetti stiebt aus der Kiste, und das Bild zittert leicht mit der Fahrt.
+   * Die LEDs blinken, und das Bild zittert leicht mit der Fahrt. Die Konfetti-Kiste – offen, Konfetti stiebt heraus,
+   * „KONFETTI“ darauf – fährt nur mit gekaufter Konfetti-Kanone mit (st.konfetti); sonst steht dort eine geschlossene
+   * Pappkiste ohne Aufschrift. Entscheidung des Eigentümers 19.12.2026 (auf Code-Audit 11 R27, Frage 2;
+   * R29-G-Antwort-k): „Konfetti nur aus der Kanone“ gilt auch hier – bis dahin stob es in jedem Stream aus der Kiste.
    */
-  drawTrunkCam(ctx) {
+  drawTrunkCam(ctx, st = {}) {
     const x = 14;
     const y = 262;
     const w = SPLIT - 28;
@@ -338,42 +341,10 @@ export class CenterScreen {
     ctx.arc(261, 32, 6, 0, Math.PI * 2);
     ctx.fill();
 
-    // vorn links: die offene Konfetti-Kiste aus Pappe, Konfetti stiebt heraus
-    box(16, 166, 146, 76, 0.1, '#b9854a', '#8a5f30', '#9c6d3b');
-    // Klappen der offenen Kiste
-    ctx.fillStyle = '#c99659';
-    ctx.beginPath();
-    ctx.moveTo(16, 166);
-    ctx.lineTo(0, 148);
-    ctx.lineTo(26, 140);
-    ctx.lineTo(38, 158);
-    ctx.closePath();
-    ctx.moveTo(162, 166);
-    ctx.lineTo(180, 150);
-    ctx.lineTo(160, 138);
-    ctx.lineTo(142, 156);
-    ctx.closePath();
-    ctx.fill();
-    // Konfetti in der Kiste und in der Luft
-    const CONF = ['#ff4d6d', '#ffd23f', '#3bceac', '#4d8dff', '#c86bfa', '#ff8c42'];
-    for (let i = 0; i < 26; i++) {
-      const ph = (i * 0.6180339) % 1;
-      const life = (t * (0.55 + ph * 0.5) + ph) % 1;
-      const cx = 89 + Math.sin(i * 12.9898) * 52 + Math.sin(t * 3 + i) * 10 * life;
-      const cy = 162 - life * 62 + life * life * 26;
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(t * (2 + ph * 4) + i);
-      ctx.fillStyle = CONF[i % CONF.length];
-      ctx.fillRect(-4, -2.5, 8, 5);
-      ctx.restore();
-    }
-    // Aufschrift wie mit dickem Filzstift
-    ctx.save();
-    ctx.translate(89, 206);
-    ctx.rotate(-0.05);
-    label('KONFETTI', 0, 0, 27, '#5a1f12');
-    ctx.restore();
+    // vorn links: die offene Konfetti-Kiste aus Pappe, Konfetti stiebt heraus (ohne Kanone: geschlossen, Deckel in
+    // Pappfarbe, sonst nichts)
+    box(16, 166, 146, 76, 0.1, '#b9854a', st.konfetti ? '#8a5f30' : '#c99659', '#9c6d3b');
+    if (st.konfetti) this.drawKonfetti(ctx, label, t);
 
     // vorn rechts: drei LTE-Sticks auf einem Block, je mit Empfangsbalken
     box(186, 194, 146, 48, 0.08, '#1e3a5c', '#2b4d75', '#173049');
@@ -413,6 +384,44 @@ export class CenterScreen {
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillText('Kofferraum-Kamera', x + 38, y + 21);
+    ctx.restore();
+  }
+
+  /** Die offene Konfetti-Kiste der Kofferraum-Kamera: Klappen, Konfetti, Aufschrift (nur mit Kanone, drawTrunkCam). */
+  drawKonfetti(ctx, label, t) {
+    // Klappen der offenen Kiste
+    ctx.fillStyle = '#c99659';
+    ctx.beginPath();
+    ctx.moveTo(16, 166);
+    ctx.lineTo(0, 148);
+    ctx.lineTo(26, 140);
+    ctx.lineTo(38, 158);
+    ctx.closePath();
+    ctx.moveTo(162, 166);
+    ctx.lineTo(180, 150);
+    ctx.lineTo(160, 138);
+    ctx.lineTo(142, 156);
+    ctx.closePath();
+    ctx.fill();
+    // Konfetti in der Kiste und in der Luft
+    const CONF = ['#ff4d6d', '#ffd23f', '#3bceac', '#4d8dff', '#c86bfa', '#ff8c42'];
+    for (let i = 0; i < 26; i++) {
+      const ph = (i * 0.6180339) % 1;
+      const life = (t * (0.55 + ph * 0.5) + ph) % 1;
+      const cx = 89 + Math.sin(i * 12.9898) * 52 + Math.sin(t * 3 + i) * 10 * life;
+      const cy = 162 - life * 62 + life * life * 26;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(t * (2 + ph * 4) + i);
+      ctx.fillStyle = CONF[i % CONF.length];
+      ctx.fillRect(-4, -2.5, 8, 5);
+      ctx.restore();
+    }
+    // Aufschrift wie mit dickem Filzstift
+    ctx.save();
+    ctx.translate(89, 206);
+    ctx.rotate(-0.05);
+    label('KONFETTI', 0, 0, 27, '#5a1f12');
     ctx.restore();
   }
 

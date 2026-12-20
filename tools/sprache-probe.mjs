@@ -95,7 +95,16 @@ export function messen({ min = 20, laeufe = LAEUFE } = {}) {
         const rec = { lauf: `${drv}/${seed}`, k, text, t0: game.t, started: null, stale: sp.staleOf({ opts }) };
         saetze.push(rec);
         const o = { ...opts };
+        // OMIs Gong (opts.gong, Game.say): wann er klang und wer da gerade sprach (frei: niemand außer ihr)
+        if (opts.gong) {
+          const g = opts.gong;
+          rec.gongSec = g.sec;
+          rec.gongs = [];
+          o.gong = { ...g, ton: () => (rec.gongs.push({ t: game.t, frei: !sp.current || sp.current.opts === o }), g.ton?.()) };
+        }
+        rec.starts = [];
         o.onStart = (d) => {
+          rec.starts.push(game.t);
           if (rec.started === null) {
             rec.started = game.t;
             rec.wait = game.t - rec.t0;
@@ -103,6 +112,7 @@ export function messen({ min = 20, laeufe = LAEUFE } = {}) {
           opts.onStart?.(d);
         };
         o.onDrop = () => {
+          (rec.drops ||= []).push(game.t);
           if (rec.started !== null && !rec.ended) {
             r.cut++;
             const by = wer || '?';

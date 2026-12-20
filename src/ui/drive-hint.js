@@ -2,7 +2,7 @@
 // auf dem Handy die Daumen-Bedienung, mit Gamepad dessen Knöpfe. Danach nur noch der kurze Tipp wie bisher. Auf
 // derselben Karte stehen danach die Tipps der ersten Minuten (first-tips.js, showTip).
 import { TIPS } from './first-tips.js';
-import { deviceKey } from './controls.js';
+import { deviceKey, keyName } from './controls.js';
 
 const SEEN = 'mini-adam-so-steuerst-du';
 
@@ -32,10 +32,14 @@ export function hintRows(device, ds) {
       [[], pedal],
     ];
   }
+  // (die Tasten mit dem Zeichen, das auf ihnen steht – keyName mit der Belegung des Systems wie Übersicht, Tipps und
+  // Titelhinweis; Code-Audit 11 R29-E3, 19.12.2026: Hier standen die US-Namen fest, auf AZERTY „A D“ und „W“ an den
+  // Tasten Q und Z, während der Titel „ZQSD“ sagte)
+  const k = keyName;
   return [
-    [['←', '→', 'oder', 'A', 'D'], 'lenken', lenk],
-    [['↑', '/', 'W'], 'Strom', null, [['↓', '/', 'S'], 'Bremse']],
-    [['V'], 'Kamera', null, [['P'], 'Pause'], [['Leertaste'], 'Hupe']],
+    [[k('ArrowLeft'), k('ArrowRight'), 'oder', k('KeyA'), k('KeyD')], 'lenken', lenk],
+    [[k('ArrowUp'), '/', k('KeyW')], 'Strom', null, [[k('ArrowDown'), '/', k('KeyS')], 'Bremse']],
+    [[k('KeyV')], 'Kamera', null, [[k('KeyP')], 'Pause'], [[k('Space')], 'Hupe']],
   ];
 }
 

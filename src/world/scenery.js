@@ -102,6 +102,11 @@ const TREE_ROOM = 6;
 // Seite). Alle Längen ab der Wandvorderseite nach außen.
 const BRIDGE = { face: 34, wall: 0.9, top: 6.9, crown: 5.9, plateau: 3, ramp: 42, road: 4.1, path: 1.75, way: 26, cross: 40 };
 BRIDGE.foot = BRIDGE.wall + BRIDGE.plateau + BRIDGE.ramp;
+/**
+ * Das Dach der Überführung über der Autobahn (world/dach.js): Platte von Widerlager zu Widerlager (x0 … x1), längs half
+ * zu jeder Seite der Mitte (Kappe mit Geländer 5,58 m, makeBridge), Oberkante y.
+ */
+export const OVERPASS = { half: 5.6, x0: ONCOMING(BRIDGE.face), x1: BRIDGE.face, y: BRIDGE.top };
 BRIDGE.join = BRIDGE.foot + BRIDGE.way;
 BRIDGE.end = BRIDGE.join + BRIDGE.path;
 /** Höhe der Dammkrone u Meter hinter der Wandvorderseite (Plateau 5 cm unter der Wandkrone, dann die Rampe). */
@@ -258,7 +263,8 @@ export class Scenery {
     this.track = new THREE.Group();
     this.track.name = 'Scenery';
     scene.add(this.track);
-    this.slots = Array.from({ length: NSLOTS }, () => ({ k: -1, items: [] }));
+    // overpass: Mitte der Überführung des Abschnitts (Meter der Fahrt) oder null (overpasses, world/dach.js)
+    this.slots = Array.from({ length: NSLOTS }, () => ({ k: -1, items: [], overpass: null }));
     this.requests = [];
     this.pools = new Map();
     this.animated = new Set();
@@ -531,6 +537,7 @@ export class Scenery {
     for (const it of slot.items) this.release(it);
     slot.items = [];
     slot.k = k;
+    slot.overpass = null;
     for (let q = 0; q < SUB; q++) this.slotRows.clearRow(slotIdx * SUB + q);
     const rnd = mulberry32(k * 7919 + 17);
     const s0 = k * SEG;
@@ -721,6 +728,7 @@ export class Scenery {
       this.labelBridge(b, rnd);
       b.position.set(0, 0, zb);
       slot.items.push(b);
+      slot.overpass = -zb;
       // keine Bäume unter der Platte, auf Dämmen und Wegen, keine Häuser darauf (Häuser sind bis 15 m groß; die
       // im Dorf halten schon beim Bauen Abstand)
       this.clearPlants((x, z) => (x > -70 && x < 52 && Math.abs(z - zb) < 20) || onBridgeLand(x, z - zb, 3.8), slotIdx);
@@ -908,6 +916,21 @@ export class Scenery {
     if (k % 37 === 5 || k % 37 === 6) return 1;
     if (k % 53 === 20 || k % 53 === 21) return -1;
     return 0;
+  }
+
+  /**
+   * Die Überführungen der gebauten Abschnitte, deren Mitte zwischen lo und hi liegt (Meter der Fahrt), nach out (ohne
+   * neue Felder je Bild). Nur, solange die Szenerie zu sehen ist: Ihre Abschnitte bleiben gebaut, wenn die gezeichnete
+   * Autobahn verschwindet. Für das Dach über der Fahrbahn (world/dach.js, Maße in OVERPASS).
+   */
+  overpasses(lo, hi, out) {
+    out.length = 0;
+    if (!this.track.visible) return out;
+    for (let i = 0; i < this.slots.length; i++) {
+      const v = this.slots[i].overpass;
+      if (v !== null && v > lo && v < hi) out.push(v);
+    }
+    return out;
   }
 
   /** Was im Abschnitt k über die Fahrbahn reicht: Schilderbrücke, Brücke (oder nichts). */

@@ -71,6 +71,228 @@ const ok = (c, msg) => {
   console.log(`  Streamabbruch: ${ABBRUCH_RULE.goal} € in ${(dauer / 60).toFixed(1)} min gesammelt`);
 }
 
+// --- Glücksrad nach einem entschiedenen Bieterduell in derselben Runde ------------------------------------------------
+// (Entscheidung des Eigentümers 19.12.2026, Code-Audit 11 R27-G-Antwort-a: Nur ein laufendes Bieterduell oder
+// BontanaBack hält das Glücksrad auf; ist es entschieden, darf das Rad in derselben Runde wieder drehen – dieselbe Regel
+// wie für die Zwischenstopp-Abstimmung, ziel.js duellLaeuft. g.duel bleibt nach dem Duell bis zum Zuschlag gesetzt,
+// und bis dahin drehte danach kein Rad mehr.)
+// Gebaut im echten Stream: Sobald das Rad drehen dürfte, setzt der Prüfstand ein Duell mit zwei Geboten an, wie
+// economy.js nextBid es plant (der Herausforderer, dann wer vorn lag). Geprüft: Solange es läuft, beginnt kein Rad (fällig
+// gemacht mit radT = 0); danach, mit g.duel noch gesetzt, beginnt es, sobald sonst alles passt.
+{
+  const { RAD } = await import('../src/game/memes.js');
+  // alles, was updateRad sonst verlangt (ohne Duell und ohne seine Uhr radT; mit plan auch ohne das geplante Gebot)
+  const radBereit = (g, plan = true) => {
+    const nv = g.navi;
+    const P = g.bidPlan;
+    if (g.memes.rad || g.auction.phase !== 'offen' || !nv.target || nv.stopping || nv.bid < RAD.minBid || nv.crossingLocked || g.crossWas) return false;
+    if (g.memes.scene() || g.zwVote || g.siegenGegen) return false;
+    if (plan && (g.T.bid > 90 || P.kind === 'chaos' || (P.first && P.kind !== 'step'))) return false;
+    return nv.driveSecs() >= RAD.drive && g.bidTargets().filter((t) => t !== nv.target).length >= 3;
+  };
+  const nachDuell = (seed) => {
+    const sim = makeStream({ driver: DRIVERS.mittel, seed, endless: true, live: true });
+    const g = sim.game;
+    const m = g.memes;
+    const r = { gebaut: false, lief: 0, faellig: 0, fehler: [] };
+    const rad = m.updateRad.bind(m);
+    // (fällig gemacht: radT = 0; dreht es nicht, gilt die alte Uhr weiter)
+    const faellig = () => {
+      const radT = m.radT;
+      m.radT = 0;
+      rad();
+      if (!m.rad) m.radT = radT;
+    };
+    let phase = 0;
+    let ende = 0;
+    m.updateRad = () => {
+      if (phase === 0) {
+        if (g.t < 300 || g.duel || !radBereit(g, false)) return rad();
+        // ein Duell mit zwei Geboten, sein erstes fällt jetzt (changeNavi legt g.duel an)
+        g.eco.bids.duel = 1;
+        g.bidPlan = { kind: 'duel', first: true, increment: 10, delay: 0 };
+        g.T.bid = 0;
+        phase = 1;
+        return;
+      }
+      if (phase === 1) {
+        if (g.duel && g.duellLaeuft()) {
+          r.lief++;
+          if (radBereit(g)) {
+            r.faellig++;
+            faellig();
+          }
+          if (m.rad) {
+            r.fehler.push(`Glücksrad, während das Duell läuft (${g.duel.n} Gebote)`);
+            phase = 3;
+          }
+          return;
+        }
+        if (!g.duel || !r.lief) return rad();
+        phase = 2;
+        ende = g.t;
+      }
+      if (phase === 2) {
+        // (entschieden, g.duel steht noch: Sobald sonst alles passt, dreht das Rad. Das nächste Gebot ist hier ein
+        // ruhiges, bald fälliges – ein geplantes Rennen und lange Pausen prüft der nächste Abschnitt)
+        if (g.t - ende > 120 || !g.duel) phase = 3;
+        if (phase === 3 || !radBereit(g, false)) return;
+        g.bidPlan = { ...g.bidPlan, kind: 'step', first: false };
+        g.T.bid = Math.min(g.T.bid, 60);
+        r.gebaut = true;
+        phase = 3;
+        faellig();
+        if (!m.rad) r.fehler.push(`nach dem entschiedenen Duell (${g.duel.n} Gebote, g.duel gesetzt) dreht kein Glücksrad`);
+        return;
+      }
+      return rad();
+    };
+    for (let s = 0; s < 3600 && phase < 3; s++) if (!sim.step(1)) break;
+    if (phase === 3 && r.fehler.length) r.gebaut = true;
+    return r;
+  };
+  let gebaut = 0;
+  let faelligImDuell = 0;
+  const zeilen = [];
+  for (let k = 0; k < 10 && gebaut < 3; k++) {
+    const r = nachDuell(40 + k);
+    if (!r.gebaut) continue;
+    gebaut++;
+    for (const f of r.fehler) ok(false, `Glücksrad nach dem Duell, Keim ${40 + k}: ${f}`);
+    zeilen.push(`Keim ${40 + k}: ${r.lief} Bilder mit laufendem Duell, ${r.faellig} davon fällig, ${r.fehler.length ? r.fehler[0] : 'gut'}`);
+    faelligImDuell += r.faellig;
+  }
+  ok(gebaut > 0, 'Glücksrad nach dem Duell: Lage nie gebaut');
+  ok(faelligImDuell > 0, 'Glücksrad nach dem Duell: im laufenden Duell war das Rad nie fällig (der Fall prüft nichts)');
+  console.log(`  Glücksrad nach dem entschiedenen Duell: ${zeilen.join(' · ')}`);
+}
+
+// --- Glücksrad in einer langen Pause und vor einem geplanten Rennen ---------------------------------------------------
+// (Entscheidung des Eigentümers 19.12.2026, Code-Audit 11 R29-G-Antwort-j: Das Rad darf auch drehen, wenn das nächste
+// Gebot mehr als 90 s auf sich warten lässt, und wenn ein Rennen bevorsteht – Bieterduell, BontanaBacks Auftritt,
+// Bieter-Chaos, dessen erstes Gebot noch aussteht, bidPlan.first. Das Rennen beginnt nach dem Rad und entfällt nicht:
+// wheelTarget lässt den Plan stehen. Bis dahin hielten beide das Rad auf – `T.bid > 90` war für das feste Gegengebot auf
+// Siegen gedacht (T.bid = 99) und galt seit dem Ziel-Takt fast immer; in einer halben Stunde drehte oft kein Rad.)
+// Natürliche Räder in echten Streams (Keime 40–47, je 30 min, live): Bei keinem läuft ein Rennen oder steht das
+// Siegen-Gegengebot aus; welche mit langer Pause und welche vor einem geplanten Rennen kommen vor. Vor einem Rennen:
+// Plan danach unverändert, und sein erstes Gebot (Pause vorgespult) kommt nach dem Rad mit seinem Auftakt – wer vorn lag,
+// verteidigt das Ziel des Rads. Dazu im echten Stream gebaut: das Siegen-Gegengebot steht aus – kein Rad.
+{
+  const { RAD } = await import('../src/game/memes.js');
+  const { ZWISCHEN } = await import('../src/game/zwischenstopp.js');
+  const n = { rad: 0, lang: 0, rennen: 0, auftakt: 0, siegen: 0, zwWarten: 0, zwDanach: 0 };
+  const zeilen = [];
+  // (Kann in dieser Runde noch eine Zwischenstopp-Abstimmung kommen? Die Bedingungen von ziel.js zwischenTick, die nicht
+  // vorübergehen – hier eigens nachgerechnet. In einer ruhigen Pause wartet das Rad darauf: Entscheidung des
+  // Eigentümers 19.12.2026, Code-Audit 11 R30-G-Antwort-p; mit j allein fielen die Zwischenstopps auf 0,5 je Stunde)
+  // (ruhig: mehr als so viele Sekunden bis zum nächsten Gebot, RAD.ruhig)
+  const RUHIG = 90;
+  ok(RAD.ruhig === RUHIG, `Glücksrad: RAD.ruhig ist ${RAD.ruhig}, nicht ${RUHIG} s`);
+  const zwKommt = (g) => {
+    const nv = g.navi;
+    if (!nv.target || nv.opening || g.zwischen || g.zwEtappe === nv.etappe || nv.driveSecs() < ZWISCHEN.ab) return false;
+    return Math.min(ZWISCHEN.umweg, ZWISCHEN.takt - ZWISCHEN.halt - g.eco.sinceArrival - nv.driveSecs()) >= 30;
+  };
+  for (let seed = 40; seed < 48; seed++) {
+    const sim = makeStream({ driver: DRIVERS.mittel, seed, endless: true, live: true });
+    const g = sim.game;
+    const m = g.memes;
+    const rad = m.updateRad.bind(m);
+    let cur = null;
+    let siegenGebaut = false;
+    let zwGebaut = false;
+    m.updateRad = () => {
+      const vorher = !!m.rad;
+      const P = g.bidPlan;
+      const tb = g.T.bid;
+      // (einmal je Stream gebaut: Das Rad wäre fällig und dürfte drehen, aber die Pause ist ruhig und in der Runde kann
+      // noch eine Zwischenstopp-Abstimmung kommen – kein Rad; ist sie gewürfelt, dreht es)
+      if (!vorher && !zwGebaut && !g.siegenGegen && !g.rennenLaeuft() && g.T.bid > RUHIG && zwKommt(g) && g.auction.phase === 'offen'
+        && g.navi.bid >= RAD.minBid && !g.navi.stopping && !g.navi.crossingLocked && !g.crossWas && !m.scene() && !g.zwVote && g.navi.driveSecs() >= RAD.drive
+        && g.bidTargets().filter((t) => t !== g.navi.target).length >= 3) {
+        zwGebaut = true;
+        const radT = m.radT;
+        const et = g.zwEtappe;
+        m.radT = 0;
+        rad();
+        n.zwWarten++;
+        if (m.rad) {
+          ok(false, `Glücksrad (Keim ${seed}, ${g.t.toFixed(0)} s): dreht in einer ruhigen Pause (${g.T.bid.toFixed(0)} s bis zum Gebot), obwohl noch eine Zwischenstopp-Abstimmung kommen kann`);
+          m.rad = null;
+        }
+        g.zwEtappe = g.navi.etappe;
+        rad();
+        if (m.rad) n.zwDanach++;
+        else ok(false, `Glücksrad (Keim ${seed}, ${g.t.toFixed(0)} s): dreht in der ruhigen Pause auch nicht, nachdem der Zwischenstopp der Runde gewürfelt ist`);
+        m.rad = null;
+        g.zwEtappe = et;
+        m.radT = radT;
+      }
+      // (einmal je Stream gebaut: Das Rad wäre fällig und dürfte drehen, aber das Gegengebot auf Siegen steht aus)
+      if (!vorher && !siegenGebaut && g.t > 300 && !g.siegenGegen && P.kind === 'step' && g.auction.phase === 'offen' && g.navi.bid >= RAD.minBid
+        && !g.navi.stopping && !g.navi.crossingLocked && !g.crossWas && !m.scene() && !g.zwVote && g.navi.driveSecs() >= RAD.drive) {
+        siegenGebaut = true;
+        const radT = m.radT;
+        const T = g.T.bid;
+        g.siegenGegen = true;
+        g.T.bid = 99;
+        m.radT = 0;
+        rad();
+        n.siegen++;
+        if (m.rad) {
+          ok(false, `Glücksrad (Keim ${seed}, ${g.t.toFixed(0)} s): dreht, während das Gegengebot auf Siegen aussteht`);
+          m.rad = null;
+        }
+        g.siegenGegen = false;
+        g.T.bid = T;
+        m.radT = radT;
+      }
+      rad();
+      if (!vorher && m.rad) {
+        n.rad++;
+        cur = { t: g.t, plan: P, rennen: !!P.first && P.kind !== 'step' && P.kind !== 'big', bieter: g.navi.bidder };
+        ok(!g.siegenGegen && !g.rennenLaeuft(), `Glücksrad (Keim ${seed}, ${g.t.toFixed(0)} s): dreht im laufenden Rennen (${P.kind}) oder vor dem Gegengebot auf Siegen`);
+        if (tb > 90) n.lang++;
+        ok(!(tb > RUHIG && zwKommt(g)), `Glücksrad (Keim ${seed}, ${g.t.toFixed(0)} s): dreht in einer ruhigen Pause (${tb.toFixed(0)} s bis zum Gebot), obwohl in der Runde noch eine Zwischenstopp-Abstimmung kommen kann`);
+        if (cur.rennen) n.rennen++;
+      }
+      if (vorher && !m.rad && cur) {
+        // das Rad steht: Ein geplantes Rennen bleibt geplant
+        const c = cur;
+        cur = null;
+        if (!c.rennen) return;
+        const ziel = g.navi.target;
+        ok(g.bidPlan === c.plan, `Glücksrad (Keim ${seed}, ${g.t.toFixed(0)} s): Das geplante Rennen (${c.plan.kind}) wurde neu geplant: ${g.bidPlan.kind}${g.bidPlan.first ? ' (erstes)' : ''}`);
+        if (g.bidPlan !== c.plan || g.auction.phase !== 'offen') return;
+        // (seine Pause vorgespult, damit es vor der Ankunft fällt; nicht früher als vier Sekunden nach dem Rad)
+        g.T.bid = Math.min(g.T.bid, 15);
+        const stand = g.t;
+        const gebote = g.stats.naviChanges;
+        const toasts = sim.log.toast.length;
+        for (let i = 0; i < 40 && g.stats.naviChanges === gebote; i++) sim.step(1);
+        if (g.stats.naviChanges === gebote || g.navi.target === ziel) return;
+        const neu = sim.log.toast.slice(toasts);
+        const auftakt = c.plan.kind === 'duel' ? neu.find((x) => x.text.startsWith('🤑 Bieterduell: ')) : c.plan.kind === 'bontana' ? neu.find((x) => / steigt ein: /.test(x.text)) : neu.find((x) => x.text.startsWith('🤑 Bieter-Chaos'));
+        ok(auftakt && auftakt.t > stand, `Glücksrad (Keim ${seed}): Nach dem Rad begann das geplante Rennen (${c.plan.kind}) ohne seinen Auftakt: ${neu.map((x) => x.text).join(' | ')}`);
+        if (c.plan.kind !== 'chaos') {
+          const d = g.duel;
+          ok(d && d.n === 1 && d.who[1].target === ziel && d.who[1].name === (c.bieter === 'Mini Adam' ? d.who[1].name : c.bieter),
+            `Glücksrad (Keim ${seed}): Im Rennen nach dem Rad verteidigt nicht der letzte Bieter (${c.bieter}) das Ziel des Rads (${ziel.name}): ${d && d.who.map((w) => w.name + '→' + w.target.name).join(', ')}`);
+        }
+        n.auftakt++;
+        zeilen.push(`Keim ${seed}: ${c.plan.kind} ${auftakt ? (auftakt.t - stand).toFixed(0) + " s nach dem Rad" : "ohne Auftakt"}`);
+      }
+    };
+    while (sim.step(1) && g.t < 1800);
+  }
+  ok(n.lang > 0, 'Glücksrad: Keins drehte in einer Pause von mehr als 90 s bis zum nächsten Gebot');
+  ok(n.rennen > 0, 'Glücksrad: Keins drehte vor einem geplanten Rennen');
+  ok(n.auftakt > 0, 'Glücksrad: Kein geplantes Rennen begann nach dem Rad (der Fall prüft nichts)');
+  ok(n.siegen > 0, 'Glücksrad: Lage „Gegengebot auf Siegen steht aus“ nie gebaut');
+  ok(n.zwWarten > 0 && n.zwDanach > 0, `Glücksrad: Lage „ruhige Pause, Zwischenstopp kann noch kommen“ ${n.zwWarten}× gebaut, danach ${n.zwDanach}× gedreht`);
+  console.log(`  Glücksrad in langer Pause und vor Rennen: ${n.rad} Räder in 8 × 30 min, ${n.lang} in langer Pause, ${n.rennen} vor einem Rennen (${zeilen.join(' · ')}), Siegen-Gegengebot ${n.siegen}× gebaut, ruhige Pause vor dem Zwischenstopp ${n.zwWarten}× gebaut`);
+}
+
 // --- Lange Streams mit allen Live-Memes ----------------------------------------------------------------------------
 const BAD = /undefined|NaN|\[object|\{[a-z]+\}/;
 const sum = { rad: 0, knoellchen: 0, wagen: 0, abbruch: 0 };

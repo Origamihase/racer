@@ -176,5 +176,19 @@ for (const art of ['0x', '#']) {
   ok(palettenAnteil(neu(0x93c75f))['0x'].anteil <= pa['0x'].anteil, 'Sperrklinke der Palette: ein Wert der Palette (PAL.grass[0]) zählt als fremd');
 }
 
+// tools/PRUEFEN.md: jede Klasse steht einmal in der Tabelle. Wo zwei Zweige dieselbe Zeile verschieden geändert hatten,
+// ließ das Zusammenführen beide Fassungen stehen – eine ältere beschrieb eine Prüfung, die es nicht mehr gibt
+// (`STILL_MAX`, R32-T1), oder ließ aus, was später dazukam (Code-Audit 11 R34-D4: sechs solche Zeilen).
+{
+  const zeilen = readFileSync(new URL('./PRUEFEN.md', import.meta.url), 'utf8').split('\n').filter((z) => /^\| (?!-)/.test(z));
+  const titel = new Map();
+  for (const z of zeilen) {
+    const t = z.split('|')[1].trim();
+    titel.set(t, (titel.get(t) || 0) + 1);
+  }
+  const doppelt = [...titel].filter(([, n]) => n > 1);
+  ok(!doppelt.length, `tools/PRUEFEN.md: dieselbe Klasse mehrmals in der Tabelle (Reste eines Zusammenführens?): ${doppelt.map(([t, n]) => `„${t}“ ${n}×`).join(', ')}`);
+}
+
 console.log(failed ? `\n${failed} von ${checks} Prüfungen durchgefallen` : `Regeln der Texte: ${REGELN.length} Regeln über ${texte.length} Zeichenketten aus src/ und ${seiten.length} Seiten; Palette: ${proz(pa['0x'].anteil)} der Werte 0xRRGGBB außerhalb (Stand ${proz(STAND['0x'].ausserhalb / STAND['0x'].von)}); ${checks} Prüfungen grün`);
 process.exit(failed ? 1 : 0);

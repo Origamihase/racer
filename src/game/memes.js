@@ -30,9 +30,11 @@ export const MEMES = {
  * Glücksrad (GLUECKSRAD): frühestens first Sekunden nach Streambeginn, danach alle every; nur während einer offenen
  * Runde mit einem Gebot von mindestens minBid Euro und einem Ziel, das noch mindestens drive Sekunden entfernt ist.
  * Gespendet wird share × Gebot (mindestens die Hälfte, wie im Live-Bereich). Das Rad läuft über slots Orte, steps
- * Schritte lang, jeder Schritt etwas langsamer (step0 … step1 Sekunden).
+ * Schritte lang, jeder Schritt etwas langsamer (step0 … step1 Sekunden). In einer ruhigen Pause – das nächste Gebot
+ * kommt erst in mehr als ruhig Sekunden – wartet es, solange in der Runde noch eine Zwischenstopp-Abstimmung kommen
+ * kann (ziel.js zwischenOffen).
  */
-export const RAD = { first: 420, every: [600, 1080], minBid: 20, drive: 90, share: [0.5, 0.8], slots: 6, steps: 14, step0: 0.09, step1: 0.42 };
+export const RAD = { first: 420, every: [600, 1080], minBid: 20, drive: 90, share: [0.5, 0.8], slots: 6, steps: 14, step0: 0.09, step1: 0.42, ruhig: 90 };
 
 /**
  * Wo ist Walte? (WALTE): in einer Folge mit der Wahrscheinlichkeit chance; der Chat fragt nach ask Sekunden, der
@@ -579,12 +581,25 @@ export class Memes {
     // (g.crossWas: Die Sperre einer Überfahrt fiel eben erst – ziel.js updateNavi läuft nach den Memes und setzt dann
     // auch dem Glücksrad die frische Pause drüben, Audit 11 R13-U1)
     if (g.auction.phase !== 'offen' || !nv.target || nv.stopping || nv.bid < RAD.minBid || nv.crossingLocked || g.crossWas || this.scene()) return;
-    // (nicht mitten in einem Rennen: Chaos, Duell, BontanaBack)
-    // (auch nicht, wenn gleich ein festes Gegengebot kommt: Siegen hält das nächste Gebot mit T.bid = 99 an)
-    if (g.duel || ['chaos', 'duel', 'bontana'].includes(g.bidPlan?.kind) || g.T.bid > 90) return;
+    // (nicht mitten in einem Rennen, ziel.js rennenLaeuft: Bieter-Chaos; ein Bieterduell oder BontanaBack nur, solange es
+    // läuft – g.duel bleibt nach dem Duell bis zum Zuschlag gesetzt, ist es entschieden, darf das Rad in derselben Runde
+    // wieder drehen: für Duelle dieselbe Regel wie für die Zwischenstopp-Abstimmung, ziel.js duellLaeuft. Entscheidung
+    // des Eigentümers 19.12.2026, Code-Audit 11 R27-G-Antwort-a)
+    // (Ein Rennen, das erst bevorsteht – bidPlan.first –, hält das Rad nicht auf: Es beginnt nach dem Rad, wheelTarget
+    // lässt es stehen. Eine lange Pause bis zum nächsten Gebot auch nicht. Entscheidung des Eigentümers 19.12.2026,
+    // Code-Audit 11 R29-G-Antwort-j; bis dahin hielten beide das Rad auf – seit dem Ziel-Takt fast immer, T.bid > 90 –
+    // und in einer halben Stunde drehte kein Rad)
+    // (nicht, solange das feste Gegengebot auf Siegen aussteht: ziel.js updateNavi, siegenGegen)
+    if (g.rennenLaeuft() || g.siegenGegen) return;
     // (auch nicht, während der Chat über einen Zwischenstopp abstimmt: Das Ziel der Runde bleibt, bis er gewählt hat –
     // ziel.js zwischenTick, Code-Audit 11 R23-D2)
     if (g.zwVote) return;
+    // (… und in einer ruhigen Pause nicht, solange in dieser Runde noch eine Zwischenstopp-Abstimmung kommen kann – das
+    // Ziel des Rads bleibt bis zur Ankunft und ließ oft keinen Platz mehr für einen Umweg. Erst wenn der Zwischenstopp
+    // gewürfelt ist oder nicht mehr kommen kann, dreht es auch dort, wie G-Antwort-j es will. Entscheidung des
+    // Eigentümers 19.12.2026, Code-Audit 11 R30-G-Antwort-p: „das Rad in ruhigen Pausen seltener drehen lassen“; mit j
+    // allein fielen die Zwischenstopps von 1,0 auf 0,5 je Stunde, tools/zwischenstopp-test.mjs)
+    if (g.T.bid > RAD.ruhig && g.zwischenOffen()) return;
     if (nv.driveSecs() < RAD.drive) return;
     const pool = g.bidTargets().filter((t) => t !== nv.target);
     if (pool.length < 3) return;

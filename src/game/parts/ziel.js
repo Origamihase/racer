@@ -1,7 +1,7 @@
 // Teil der Regie einer Fahrt (Game, game.js): Navi-Ziel: Ausfahrten, die Auktion ums Ziel, Ankunft, Halt am Brunnen,
 // Rechnung und BrunnenTV.
 // Die Methoden stehen hier, gehören aber zu Game – game.js hängt sie an (attachParts); this ist das Spiel.
-import { CHAT, CREW, BOARD, HYMNE, VOICES, REISE_AKKU, damageCost, damageCount, ladeKosten, viewerName, viewerNameAt, fillTemplate, BRUNNEN_MEGAFON, BRUNNEN_NOMI, BRUNNEN_DEBATTE, SCHOENER_BRUNNEN, SCHOENNBRUN, STUDIO } from '../../data.js';
+import { CHAT, CREW, BOARD, HYMNE, VOICES, REISE_AKKU, damageCost, damageCount, fmtBetrag, ladeKosten, viewerName, viewerNameAt, fillTemplate, BRUNNEN_MEGAFON, BRUNNEN_NOMI, BRUNNEN_DEBATTE, SCHOENER_BRUNNEN, SCHOENNBRUN, STUDIO } from '../../data.js';
 import { rand, chance, pick, mulberry32, fmtCent, fmtEuro, fmtNum, fmtKwh, fmtKonto, kontoMinus } from '../../util.js';
 import { damageLine } from '../damage.js';
 import { BONTANA } from '../economy.js';
@@ -16,7 +16,7 @@ import { DS } from '../durchsagen.js';
 import { SYNC_CODE } from '../synccode.js';
 import { fmtWaehrung } from '../../map/ladepreis.js';
 import { goalName } from '../../world/kit/layout.js';
-import { estimateSpeech, SATZ_PAUSE } from '../../speech.js';
+import { estimateSpeech, SATZ_PAUSE, GONG } from '../../speech.js';
 import { TROEDEL } from './stream.js';
 import { folgeTexte, fuelle, ANTEIL, FAKT } from '../brunnentexte.js';
 import { MEGAFON_AUSLAND } from '../../data-memes.js';
@@ -202,12 +202,13 @@ export class ZielPart {
 
   /**
    * Redete OMI ihren Satz a zu Ende (geschätzte Dauer, echte Stimmen bis SPEECH_SLACK langsamer, dann die Pause der
-   * Sprachausgabe), wäre der Wagen schon bei EXIT_CALL.fix – keine Richtigstellung begänne mehr rechtzeitig.
+   * Sprachausgabe und der Gong der Richtigstellung, der erst danach klingt: GONG.omi, Code-Audit 11 R32-Antwort-s), wäre
+   * der Wagen schon bei EXIT_CALL.fix – keine Richtigstellung begänne mehr rechtzeitig.
    */
   exitZuSpaet(a) {
     const nx = this.world.trip().nextExit();
     if (!nx || nx.fork !== a.fork) return false;
-    return a.t0 + a.dur * SPEECH_SLACK + SATZ_PAUSE - this.t >= (nx.dist - EXIT_CALL.fix) / Math.max(this.player.speed, 1);
+    return a.t0 + a.dur * SPEECH_SLACK + SATZ_PAUSE + GONG.omi - this.t >= (nx.dist - EXIT_CALL.fix) / Math.max(this.player.speed, 1);
   }
 
   /**
@@ -367,6 +368,19 @@ export class ZielPart {
   }
 
   /**
+   * Läuft ein Bieterduell oder BontanaBacks Auftritt? Sein nächstes Gebot steht an (bidPlan) und ist nicht sein erstes.
+   * Game.duel sagt das nicht: Es bleibt nach dem Duell bis zum Zuschlag gesetzt. Nur ein laufendes Duell sperrt die
+   * Zwischenstopp-Abstimmung (zwischenTick) und das Glücksrad (memes.js updateRad); ist es entschieden, darf in
+   * derselben Runde wieder abgestimmt werden und das Rad wieder drehen. Entscheidungen des Eigentümers 19.12.2026: G5 für
+   * die Abstimmung (Code-Audit 11 R25-G5-Antwort-3), dieselbe Regel fürs Glücksrad (R27-G-Antwort-a; bis dahin drehte
+   * nach einem entschiedenen Duell bis zum Zuschlag kein Rad mehr).
+   */
+  duellLaeuft() {
+    const p = this.bidPlan;
+    return (p.kind === 'duel' || p.kind === 'bontana') && !p.first;
+  }
+
+  /**
    * Ein Rennen endet an der Überfahrt (updateNavi, sobald sie feststeht): Der Rest seiner Gebote entfällt wie beim
    * Zuschlag (eco.cutRace), die beiden Ziele des Duells sind vergessen, und das nächste Gebot plant sich neu wie nach
    * dem Ende eines Rennens – drüben kommt es erst nach dieser Pause (die frische Pause in updateNavi). Wer vorn lag,
@@ -510,7 +524,16 @@ export class ZielPart {
     this.burst(FERN_CHAT, 4, 4);
     this.later(2.2, () => this.burst(CHAT.zehnerGross, 2, 2.5));
     this.zuschlag(false, true);
-    this.say(fillTemplate(FERN_DURCHSAGE, { ort: t.name, min }), 'happy', { navi: true });
+    // (lautet, wie es ist, wenn OMI spricht – nach einer Folge, die sie abbrach, mit den Minuten von dann, im Verhältnis
+    // der Fahrzeit des Navis; steht ein anderes Ziel im Navi, entfällt sie. R29-Antwort-13, Game.say wortlaut)
+    const d0 = nv.driveSecs();
+    const wortlaut = () => {
+      if (nv.target !== t || this.fern?.t !== t) return null;
+      const d = nv.driveSecs();
+      const m = d0 > 0 && Number.isFinite(d0) && Number.isFinite(d) ? Math.max(1, Math.round((secs * d) / d0 / 60)) : min;
+      return fillTemplate(FERN_DURCHSAGE, { ort: t.name, min: m });
+    };
+    this.say(fillTemplate(FERN_DURCHSAGE, { ort: t.name, min }), 'happy', { navi: true, wortlaut });
     this.onMood('curious', 1);
   }
 
@@ -590,22 +613,38 @@ export class ZielPart {
   /**
    * Das Glücksrad hat gewählt (memes.js): Wer gespendet hat, setzt das Ziel t – ohne Gebot (das führende bleibt, wie es
    * ist), aber mit allem, was zu einem neuen Ziel gehört: Navi-Durchsage, Hinweis zum Ort, „Bitte wenden“.
+   * Das führende Gebot bleibt mit seinem Bieter und Betrag (samt einem Cent mehr): Navi-Zeile, Mittelbildschirm und der
+   * Zuschlag nennen danach den letzten echten Bieter, nicht den Spender des Rads – der hat nie geboten. Die Durchsage
+   * des Rads nennt den Spender ohne Betrag (er hat das Ziel umgestellt). Entscheidung des Eigentümers 19.12.2026 auf
+   * Code-Audit 11 R26, Frage 1, „der letzte echte Bieter mit seinem Betrag“ (R27-G-Antwort-f; bis dahin hieß es danach
+   * „Gebot 110 € von <Spender>“, „🔨 Zuschlag: <Spender> · 110 €“, „Zuschlag für <Spender>: 110 €!“). Ein Rad ohne
+   * echten Bieter gibt es nicht: Es dreht nur in der offenen Auktion mit mindestens RAD.minBid, und offen wird sie nur
+   * mit einem Gebot (changeNavi; nach dem Vorbeirollen läuft dieselbe Runde weiter, tickHalt).
    */
   wheelTarget(name, t) {
     const nv = this.navi;
     if (this.auction.phase !== 'offen' || nv.stopping || t === nv.target || nv.crossingLocked) return;
-    nv.overbid(this.player.s, name, 0, t);
+    const { bidder, cent } = nv;
+    nv.overbid(this.player.s, bidder, 0, t);
+    nv.cent = cent;
     // (kein Navi-Gebot: stats.naviChanges zählt die Gebote – Abspann „Navi-Gebote · höchstes“, Pause „Navi-Gebote“,
     // Job „25 Navi-Gebote überstehen“ – wie „Danke an · Navi-Gebote · N Gebote“ darunter. Code-Audit 11 R26-Z1,
     // 19.12.2026: Das Rad zählte mit, und der Abspann nannte nach jedem Rad ein Gebot mehr als die Liste der Bieter)
     this.ui.toast(`🎡 Glücksrad: ${t.name}`, 'good', 'auktion');
     this.audio.naviAlert();
-    this.announceTarget(t, false);
+    this.announceTarget(t, false, name);
     this.onMood('curious', 1);
     if (t.note) this.ui.toast('📍 ' + t.note, 'info', 'navi');
     if (nv.wende) this.later(3.5, () => nv.target === t && this.ui.toast('↩️ Navi: „Bitte wenden“ – über die nächste Ausfahrt', 'warn', 'navi'));
-    // die nächste Bieterrunde plant sich neu: mit der Fahrzeit zum neuen Ziel (das geplante Gebot entfällt, es fiel nie:
-    // Die Takt-Leiter steigt nicht um seine Stufe – Code-Audit 11 R22-D1)
+    // Ein Rennen, das erst bevorsteht (bidPlan.first: Bieterduell, BontanaBacks Auftritt, Bieter-Chaos), bleibt geplant
+    // und beginnt nach dem Rad, wenn seine Pause um ist (updateRad hielt sie mindestens bis zum Stehen an) – mit seinem
+    // Auftakt, und wer vorn lag, verteidigt das Ziel des Rads. Entscheidung des Eigentümers 19.12.2026, Code-Audit 11
+    // R29-G-Antwort-j („beginnt danach, entfällt nicht“). Ein neuer Plan ließe es ohne Auftakt weiterlaufen: economy.js
+    // hat seine Gebote schon gezählt (bids.duel, bids.bontana), und ein alter g.duel stellte die Bieter.
+    const plan = this.bidPlan;
+    if (plan.first && (plan.kind === 'duel' || plan.kind === 'bontana' || plan.kind === 'chaos')) return;
+    // sonst plant sich die nächste Bieterrunde neu: mit der Fahrzeit zum neuen Ziel (das geplante Gebot entfällt, es fiel
+    // nie: Die Takt-Leiter steigt nicht um seine Stufe – Code-Audit 11 R22-D1)
     this.bidPlan = this.eco.nextBid({ bid: nv.bid, drive: nv.driveSecs(), opening: nv.opening, entfaellt: true });
     this.T.bid = this.bidPlan.delay;
   }
@@ -664,17 +703,31 @@ export class ZielPart {
    * (Entscheidung des Eigentümers 19.12.2026: „Ja, mit neuem Bieter und Betrag“; bis dahin merkte sich said nur das
    * Ziel, und die letzte Durchsage nannte den alten Bieter und Betrag. Audit 11 R12, Frage F1).
    */
-  announceTarget(t, betrag = true) {
+  announceTarget(t, betrag = true, rad = '') {
     const nv = this.navi;
     const s = this.auction.said;
     if (s && s.t === t && s.wer === nv.bidder && s.gebot === nv.gebot) return;
     // (gesagt: OMI spricht die Durchsage schon – erst dann warnt sie für dieses Ziel noch einmal früh, akku.js
     // journeyBattery, Code-Audit 11 R18-D1)
+    // (said merkt sich das führende Gebot, auch nach dem Glücksrad: Der Zuschlag darauf sagt das Ziel nicht noch einmal
+    // an – mit dem letzten echten Bieter und seinem Betrag für ein Ziel, das er nie geboten hat. R27-G-Antwort-f)
     const said = (this.auction.said = { t, wer: nv.bidder, gebot: nv.gebot, gesagt: false });
     this.naviSaidT = this.t;
-    // (der echte Wortlaut von 2024 mit Betrag; das Glücksrad setzt ein Ziel ohne Gebot, betrag = false)
-    const text = !nv.bidder ? BOARD.neuesZielChat : betrag && nv.bid > 0 ? BOARD.neuesZiel : BOARD.neuesZielOhneBetrag;
-    this.say(fillTemplate(text, { wer: nv.bidder, betrag: fmtEuro(nv.gebot, nv.gebot % 1 ? 2 : 0), ort: t.name }), 'happy', { navi: true, gesagt: () => (said.gesagt = true) });
+    // (der echte Wortlaut von 2024 mit Betrag; das Glücksrad setzt ein Ziel ohne Gebot, betrag = false: Umgestellt hat
+    // es sein Spender, rad)
+    const wer = rad || nv.bidder;
+    const text = !wer ? BOARD.neuesZielChat : betrag && nv.bid > 0 ? BOARD.neuesZiel : BOARD.neuesZielOhneBetrag;
+    // (sie gilt, solange dieses Ziel im Navi steht und sie die letzte Durchsage dazu ist – nach einer Folge, die sie
+    // abbrach, oder einer Szene, in der sie wartete, entfällt sie sonst: Ein neues Ziel oder ein neuer Bieter hat seine
+    // eigene. Regel des Eigentümers 19.12.2026, „Es ist wichtig, dass die Ansagen zur aktuellen Situation passen“,
+    // Code-Audit 11 R29-Antwort-13; bis dahin kam nach der Folge die Durchsage eines Ziels, das längst überboten war)
+    const satz = fillTemplate(text, { wer, betrag: fmtEuro(nv.gebot, nv.gebot % 1 ? 2 : 0), ort: t.name });
+    // (steuert das Navi erst einen Zwischenstopp an, bleibt t das Ziel der Runde, nv.haupt: Die Durchsage gilt weiter –
+    // OMI sagt beides, das Ziel der Runde und den Zwischenstopp. Entscheidung des Eigentümers 20.12.2026, Code-Audit 11
+    // R32-Antwort-t: zwischenWahl ruft zuschlag und gleich danach zwischenZiel, und die eben bestellte Durchsage
+    // entfiel, weil jetzt der Zwischenstopp im Navi stand)
+    const wortlaut = () => ((nv.target === t || nv.haupt === t) && this.auction.said === said ? satz : null);
+    this.say(satz, 'happy', { navi: true, wortlaut, gesagt: () => (said.gesagt = true) });
     this.ui.naviNews();
     // das Münchner Herz (data.js CREW): einmal je Stream, wenn München im Navi steht
     if (t.name === 'München' && !this.herzMuenchen) {
@@ -1021,7 +1074,11 @@ export class ZielPart {
     // Teile mit Klasse bleiben beisammen, umbrochen wird nur an den Trennern ohne Klasse (auf dem Handy hochkant) – und
     // nie vor einem „·“ (geschütztes Leerzeichen davor); die Schäden stehen in einer eigenen Zeile (schaden)
     const dot = '\u00a0· ';
-    const parts = [[`🧾 Runde ${b.n}`, 'runde'], [dot], [`Einnahmen +${fmtEuro(b.income)}`, 'plus']];
+    // (die Einnahmen auf den Cent, mit Cent nur, wo es welche gibt – geschrieben wie „höchstes“ im Abspann und die
+    // Summen unter „Danke an“, fmtBetrag: „+347 €“, „+347,50 €“. Entscheidung des Eigentümers 19.12.2026 auf Code-Audit 11
+    // R26, Frage 2 – R27-G-Antwort-g; bis dahin auf den Euro gerundet, „+347 €“ für 346,66 €)
+    const income = Math.round(b.income * 100) / 100;
+    const parts = [[`🧾 Runde ${b.n}`, 'runde'], [dot], [`Einnahmen +${fmtBetrag(income)}`, 'plus']];
     if (!paid) parts.push([dot], ['keine Schäden ✨', 'plus']);
     else parts.push([' '], [`Schäden −${fmtEuro(paid)} (${damageCount(b.hits, b.marks, b.front)})`, 'minus schaden']);
     // der Ladestrom der Runde (schon beim Laden gebucht, payCharge) in einer eigenen Zeile darunter
@@ -1741,6 +1798,9 @@ export class ZielPart {
       // ausgerufene Abstimmung wird danach gewertet (zwischenWahl mit ihren Prüfungen). Hängen bleibt sie so nicht:
       // Jede Szene endet, und danach gilt dasselbe wie ohne Szene – Code-Audit 11 R24-D1, R25-G5-Antwort-1)
       if (this.tv || this.charging || this.automat) {
+        // (szene: Die Abstimmung hat auf eine Szene gewartet – zwischenWahl prüft dann, ob der Umweg noch in die Runde
+        // passt, R27-G-Antwort-i)
+        V.szene = true;
         // (wartet der Ruf schon in der Sprachausgabe, nimmt das Spiel ihn dort heraus: Hinter der Szene verfiele er als
         // veraltet, oder er käme, und nach der Szene noch einmal)
         const ruf = V.ende === Infinity ? V.ruf : null;
@@ -1764,8 +1824,8 @@ export class ZielPart {
     // erstes. Entscheidung des Eigentümers 19.12.2026, G5: this.duel blockiert nur, solange das Duell läuft; ist es
     // entschieden, darf in derselben Runde wieder abgestimmt werden – this.duel bleibt bis zum Zuschlag gesetzt, und
     // bis dahin gab es nach einem Duell in der offenen Auktion keine Abstimmung mehr. R25-G5-Antwort-3)
-    const duell = (this.bidPlan.kind === 'duel' || this.bidPlan.kind === 'bontana') && !this.bidPlan.first;
-    if (!(A.phase === 'fest' || (A.phase === 'offen' && !duell && this.bidPlan.kind !== 'chaos'))) return;
+    // (dieselbe Regel gilt für das Glücksrad: duellLaeuft)
+    if (!(A.phase === 'fest' || (A.phase === 'offen' && !this.duellLaeuft() && this.bidPlan.kind !== 'chaos'))) return;
     // (… und nichts, was das Ziel gleich ändert: ein Glücksrad, das schon dreht, ein ausstehendes Gegengebot auf Siegen.
     // Code-Audit 11 R23-D2, 19.12.2026: Es stellte das Navi mitten in der Abstimmung um, und die endete ohne Ergebnis –
     // nachdem Mini Adam sie ausgerufen und der Chat abgestimmt hatte)
@@ -1776,7 +1836,7 @@ export class ZielPart {
     // (abgestimmt wird unterwegs, nicht im Stehen: Steht der Wagen, hält er oft gerade irgendwo an)
     if (this.player.speed < 8) return;
     // (die ganze Runde samt Umweg und Halt bleibt in ZWISCHEN.takt; reicht die Zeit für keinen Umweg, gibt es keinen)
-    const umweg = Math.min(ZWISCHEN.umweg, ZWISCHEN.takt - ZWISCHEN.halt - this.eco.sinceArrival - nv.driveSecs());
+    const umweg = Math.min(ZWISCHEN.umweg, this.zwischenRest());
     if (umweg < 30) return;
     this.zwEtappe = nv.etappe;
     if (!chance(ZWISCHEN.chance)) return;
@@ -1791,8 +1851,9 @@ export class ZielPart {
   /**
    * Mini Adam ruft die Abstimmung aus (seine Stimme, wie den Sync-Code): sobald niemand spricht, höchstens
    * SYNC_CODE.warten Sekunden gewartet. Beginnt vorher eine Szene, wartet der Ruf, bis sie vorbei ist (nachSzene,
-   * zwischenTick); fällt er sonst aus (ein anderes Ziel, ein Ladestopp, Funkloch, Halt am Ziel, zu lange gewartet),
-   * entfällt die Abstimmung still – ausgerufen war sie noch nicht.
+   * zwischenTick); fällt er sonst aus (ein anderes Ziel, ein Ladestopp, Funkloch, Halt am Ziel, zu lange gewartet,
+   * nach einer Szene keine Zeit mehr für einen der Umwege), entfällt die Abstimmung still – ausgerufen war sie noch
+   * nicht.
    */
   zwischenRuf(warten) {
     const V = this.zwVote;
@@ -1803,6 +1864,15 @@ export class ZielPart {
       return;
     }
     if (this.funkloch > 0 || this.halt || this.navi.target !== V.haupt || trip.stop >= 0 || trip.post >= 0) {
+      this.zwVote = null;
+      return;
+    }
+    // (hat der Ruf eine Szene abgewartet – etwa einen Ladestopp von ein paar Minuten – und passt danach keiner der Umwege
+    // mehr in ZWISCHEN.takt, fiele die Abstimmung, was der Chat auch wählt, mit „keine Zeit mehr“ aus (zwischenWahl,
+    // R27-G-Antwort-i): Sie entfällt still, ausgerufen war sie noch nicht – wie zwischenTick keine beginnt, wenn die Zeit
+    // für keinen Umweg reicht. Code-Audit 11 R28-D1, 19.12.2026: Mini Adam rief sie nach der Szene aus, der Chat stimmte
+    // ab, und eine halbe Minute später fiel sie aus)
+    if (V.szene && V.opt.every((o) => Math.max(0, o.umweg) > this.zwischenRest())) {
       this.zwVote = null;
       return;
     }
@@ -1888,7 +1958,8 @@ export class ZielPart {
    * Die Abstimmung ist vorbei (nach einer Szene erst, wenn sie vorbei ist: zwischenTick): Der Brunnen mit den meisten
    * Stimmen wird Zwischenziel (bei Gleichstand entscheidet die letzte Nachricht). Lief die Auktion noch, fällt jetzt der
    * Zuschlag fürs Ziel der Runde; das Navi steuert erst den Brunnen an, OMI sagt beides. Fällt der Zwischenstopp aus
-   * – der Wagen hält schon am Ziel, ein anderes Ziel steht im Navi, ein Ladestopp ist geplant –, sagt es nur der Rand.
+   * – der Wagen hält schon am Ziel, ein anderes Ziel steht im Navi, ein Ladestopp ist geplant, nach einer Szene passt der
+   * Umweg nicht mehr in die Runde –, sagt es nur der Rand.
    */
   zwischenWahl() {
     const V = this.zwVote;
@@ -1901,28 +1972,59 @@ export class ZielPart {
     // ein Ladestopp, eingeplant mit L, während abgestimmt wurde, blieb neben dem Umweg stehen, den zwischenTick vor einem
     // Ladestopp nie beginnt. R25-G5-Antwort-1)
     const trip = nv.trip;
-    const aus = nv.stopping || this.halt || nv.etappe !== this.zwEtappe ? 'ziel' : nv.target !== V.haupt ? 'neu' : trip.stop >= 0 || trip.post >= 0 ? 'laden' : !(max > 0) ? 'still' : null;
-    if (aus) {
-      this.ui.toast('🛑 ' + fillTemplate(ZWISCHEN_TEXT.aus, { grund: ZWISCHEN_TEXT.grund[aus] }), 'info', 'zwischen');
-      return;
-    }
+    let aus = nv.stopping || this.halt || nv.etappe !== this.zwEtappe ? 'ziel' : nv.target !== V.haupt ? 'neu' : trip.stop >= 0 || trip.post >= 0 ? 'laden' : !(max > 0) ? 'still' : null;
     const top = V.stimmen.map((k, i) => (k === max ? i : -1)).filter((i) => i >= 0);
     const knapp = top.length > 1;
     const i = knapp && top.includes(V.letzte) ? V.letzte : top[0];
     const o = V.opt[i];
+    // (hat die Abstimmung eine Szene abgewartet – etwa einen Ladestopp von ein paar Minuten –, passt der Umweg samt Halt
+    // vielleicht nicht mehr in ZWISCHEN.takt, so wie zwischenTick es zu Beginn verlangt hat: Dann fällt er aus.
+    // Entscheidung des Eigentümers 19.12.2026, auf Code-Audit 11 R26, Frage 2 – R27-G-Antwort-i; bis dahin konnte die
+    // Runde so über 20 Minuten dauern)
+    if (!aus && V.szene && Math.max(0, o.umweg) > this.zwischenRest()) aus = 'zeit';
+    if (aus) {
+      this.ui.toast('🛑 ' + fillTemplate(ZWISCHEN_TEXT.aus, { grund: ZWISCHEN_TEXT.grund[aus] }), 'info', 'zwischen');
+      return;
+    }
     if (this.auction.phase === 'offen') this.zuschlag();
-    // (eine Wette aufs Ziel der Runde läuft weiter, ihre Frist wächst um Umweg und Halt – Entscheidung des Eigentümers
+    // (eine Wette aufs Ziel der Runde läuft weiter, ihre Frist wächst um den Umweg – Entscheidung des Eigentümers
     // 19.12.2026, G5, R25-G5-Antwort-2. Der Umweg ist in Fahrsekunden des Navis gerechnet, zwischenOrte; eine Wette in
-    // der Uhr des Spiels bekommt ihn im Maß der Uhr auf dem Weg zum Ziel, clockSecs je driveSecs, den Halt wie im Stand)
+    // der Uhr des Spiels bekommt ihn im Maß der Uhr auf dem Weg zum Ziel, clockSecs je driveSecs. Den Halt nicht: Ihre
+    // Uhr steht während des Halts und der Folge ohnehin – R27-G-Antwort-h. Ein Angebot darauf, das noch niemand
+    // angenommen hat, verfällt – R27-G-Antwort-b)
     const fahrt = nv.driveSecs();
     const uhr = fahrt > 0 && Number.isFinite(fahrt) ? nv.clockSecs() / fahrt : 1;
-    this.wetten.zwischenstopp(V.haupt, Math.max(0, o.umweg), ZWISCHEN.halt, uhr);
+    this.wetten.zwischenstopp(V.haupt, Math.max(0, o.umweg), uhr);
     this.zwischen = { t: o.t, haupt: V.haupt, folge: false, t0: this.t, umweg: o.umweg };
     this.stats.zwischen = (this.stats.zwischen || 0) + 1;
     nv.zwischenZiel(o.t);
     this.ui.toast('🛑 ' + fillTemplate(knapp ? ZWISCHEN_TEXT.knapp : ZWISCHEN_TEXT.ergebnis, { ort: o.t.name, n: max }), 'good', 'zwischen');
-    this.later(0.6, () => this.say(fillTemplate(ZWISCHEN_TEXT.omi, { ort: o.t.name, ziel: V.haupt.name }), 'happy', { navi: true }));
+    // (gilt, solange dieser Zwischenstopp vor dem Wagen liegt – R29-Antwort-13)
+    const zw = this.zwischen;
+    const omi = fillTemplate(ZWISCHEN_TEXT.omi, { ort: o.t.name, ziel: V.haupt.name });
+    this.later(0.6, () => this.say(omi, 'happy', { navi: true, wortlaut: () => (this.zwischen === zw && !zw.folge && nv.target === o.t ? omi : null) }));
     this.ui.naviNews();
+  }
+
+  /**
+   * So viele Sekunden bleiben der Runde noch für den Umweg eines Zwischenstopps: ZWISCHEN.takt ohne den Halt, die Zeit
+   * seit der Ankunft und die Fahrt zum Ziel. Dieselbe Rechnung beim Beginn (zwischenTick), beim Ruf nach einer Szene
+   * (zwischenRuf) und bei der Wahl nach einer Szene (zwischenWahl).
+   */
+  zwischenRest() {
+    return ZWISCHEN.takt - ZWISCHEN.halt - this.eco.sinceArrival - this.navi.driveSecs();
+  }
+
+  /**
+   * Kann in dieser Runde noch eine Zwischenstopp-Abstimmung kommen? Nicht in der ersten Runde, nicht, wenn sie schon
+   * gewürfelt ist (zwEtappe) oder ein Zwischenstopp läuft, nicht, wenn das Ziel schon näher ist als ZWISCHEN.ab oder die
+   * Zeit der Runde für keinen Umweg mehr reicht – beides wird nur knapper (die Bedingungen von zwischenTick, die nicht
+   * vorübergehen). Das Glücksrad wartet in einer ruhigen Pause darauf (memes.js updateRad, R30-G-Antwort-p).
+   */
+  zwischenOffen() {
+    const nv = this.navi;
+    if (!nv.target || nv.opening || this.zwischen || this.zwEtappe === nv.etappe) return false;
+    return nv.driveSecs() >= ZWISCHEN.ab && Math.min(ZWISCHEN.umweg, this.zwischenRest()) >= 30;
   }
 
   /** Hält der Wagen gerade am Brunnen des Zwischenstopps (statt am Ziel)? */
@@ -1952,7 +2054,9 @@ export class ZielPart {
     this.zwischen = null;
     const t = this.navi.weiterZumZiel();
     if (!t) return;
-    this.later(verpasst ? 1.5 : 0.4, () => this.say(fillTemplate(verpasst ? ZWISCHEN_TEXT.verpasst : ZWISCHEN_TEXT.weiter, { ziel: t.name }), 'happy', { navi: true }));
+    // (gilt, solange dieses Ziel im Navi steht – R29-Antwort-13)
+    const text = fillTemplate(verpasst ? ZWISCHEN_TEXT.verpasst : ZWISCHEN_TEXT.weiter, { ziel: t.name });
+    this.later(verpasst ? 1.5 : 0.4, () => this.say(text, 'happy', { navi: true, wortlaut: () => (this.navi.target === t && !this.zwischen ? text : null) }));
     this.ui.naviNews();
   }
 }

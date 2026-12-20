@@ -696,6 +696,42 @@ ok(![...RADIO_ANSAGE.pushdontblush, ...RADIO_ANSAGE.pushdontblushEnde, ...RADIO_
   ok(/st\.radio/.test(readFileSync(new URL('../src/cockpit/screen.js', import.meta.url), 'utf8')), 'Mittelbildschirm zeigt das Radio nicht');
 }
 
+// Der Knopf „📻 …“ in der Pause sagt den Sender, der läuft – nach jedem Wechsel, gleich von wo (Code-Audit 11 R29-E1,
+// 19.12.2026: Taste R in der Pause schaltete weiter, der Knopf blieb bei „📻 Radio aus“; nur der Klick auf ihn und das
+// Ende eines Lieds schrieben ihn neu). Die ganze Art: (1) Jeder Wechsel des Radios meldet sich über onChange, und
+// danach ist radio.station der neue Sender – Weiterschalten durch alle Sender bis aus, Ende eines Lieds (auch mit
+// Ansage des nächsten), eine Adresse ohne Empfang; (2) main.js schreibt den Knopf in onChange vor jeder Bedingung, und
+// sonst nirgends (kein Weg, der einen eigenen Stand vom Knopf führt).
+{
+  const gemeldet = [];
+  let el;
+  const r = new Radio(() => (el = fakeAudio()));
+  r.onChange = (x) => gemeldet.push(x.station ? x.station.id : 'aus');
+  const wechsel = (was, f) => {
+    gemeldet.length = 0;
+    f();
+    const jetzt = r.station ? r.station.id : 'aus';
+    ok(gemeldet.length >= 1 && gemeldet[gemeldet.length - 1] === jetzt, `Radio: ${was} – onChange ${gemeldet.length ? 'meldet ' + gemeldet.join(', ') : 'meldet nichts'}, es läuft ${jetzt}`);
+  };
+  for (let i = 0; i <= RADIO.stations.length; i++) wechsel(`Weiterschalten ${i + 1}`, () => r.cycle({ cue: i % 2 === 1 }));
+  const lied = RADIO.stations.findIndex((s) => s.song);
+  r.tune(lied);
+  r.cueNext = true;
+  wechsel('Ende eines Lieds', () => el.emit('ended'));
+  const tot = new Radio(() => (el = fakeAudio(() => true)));
+  tot.onChange = (x) => gemeldet.push(x.status === 'kein Empfang' ? 'kein Empfang' : x.station ? x.station.id : 'aus');
+  gemeldet.length = 0;
+  tot.cycle();
+  for (let i = 0; i < 6; i++) el.emit('error');
+  ok(gemeldet.includes('kein Empfang'), `Radio ohne Empfang: onChange meldet ${gemeldet.join(', ')}`);
+  const m = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const i0 = m.indexOf('radio.onChange = (r) => {');
+  const vorBedingung = i0 < 0 ? '' : m.slice(i0, m.indexOf('if (', i0));
+  ok(/querySelectorAll\('\.radio-btn'\)\) b\.textContent = radioButtonLabel\(\)/.test(vorBedingung), 'main.js radio.onChange: schreibt den Knopf „📻 …“ nicht bei jedem Wechsel (vor jeder Bedingung)');
+  const schreiber = [...mainSource().matchAll(/(?<!function )radioButtonLabel\(\)/g)].length;
+  ok(schreiber === 2, `main.js: radioButtonLabel() an ${schreiber} Stellen statt 2 (radioLabel fürs Zeichnen, radio.onChange) – ein eigener Weg zum Knopf?`);
+}
+
 // main.js: Was in jedem Bild auch in der Pause läuft (nach dem Block if (!frozen) in step), weiß von der Pause – es bekommt
 // paused/frozen oder dt = 0. Sonst zählt eine Frist, die auf ein Ereignis der Spielzeit wartet, die Pause mit (Audit 9,
 // Befund ZT4: radio.update bekam nur dt, die Frist der Ansage lief weiter).

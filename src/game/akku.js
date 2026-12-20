@@ -47,7 +47,7 @@ const NOWHERE = { m: Infinity, realM: 0 };
  */
 export const AKKU_HOST = [
   'player', 'world', 't', 'running', 'over', 'tv', 'halt', 'offAutobahn', 'up', 'touchUI', 'ui', 'audio', 'eco', 'stats',
-  'say', 'sayHeld', 'chat', 'burst', 'thrill', 'routeMark', 'onCharge', 'payCharge', 'memes', 'automat', 'navi', 'auction',
+  'say', 'sayHeld', 'szeneTon', 'chat', 'burst', 'thrill', 'routeMark', 'onCharge', 'payCharge', 'memes', 'automat', 'navi', 'auction',
 ];
 
 export class Akku {
@@ -244,14 +244,28 @@ export class Akku {
       if (frueh) this.named.add(platz);
       this.earlyTarget = ziel;
     }
-    const vars = { pct: Math.round(p.battery), park: r ? r.name : '', km: r ? kmWords(r.km) : '' };
-    const text = !r ? A.none : r.planned ? A.planned : lvl === 3 ? A.veryLow : lvl || !fits(r) ? A.low : A.last;
+    const satz = (q) => fillTemplate(!q ? A.none : q.planned ? A.planned : lvl === 3 ? A.veryLow : lvl || !fits(q) ? A.low : A.last, { pct: Math.round(p.battery), park: q ? q.name : '', km: q ? kmWords(q.km) : '' });
+    const text = satz(r);
+    // Die Warnung lautet, wie es ist, wenn OMI sie spricht – auch nach einer Folge, die sie abbrach, oder nach einer
+    // Szene, in der sie wartete (speech.js wortlaut): Prozent und Kilometer von dann. Passt sie nicht mehr – der Akku
+    // ist über ihrer Stufe (geladen), der Platz liegt hinter dem Wagen, er wurde inzwischen eingeplant oder gestrichen,
+    // jetzt liegt doch einer am Weg –, entfällt sie (onDrop: der nächste Durchlauf warnt neu, falls nötig). Regel des
+    // Eigentümers 19.12.2026 (Code-Audit 11 R29-Antwort-13): „Es ist wichtig, dass die Ansagen zur aktuellen Situation
+    // passen.“ Bis dahin kam nach einer Folge „Akku 20 Prozent. … in 3,1 Kilometern.“ mit den Zahlen von vorher.
+    const schwelle = lvl === 3 ? A.warn[1] : lvl ? A.warn[0] : A.early;
+    const wortlaut = () => {
+      if (lvl ? p.battery >= schwelle : p.battery > schwelle) return null;
+      if (!r) return trip.restsAhead(1, fits).length ? null : satz(null);
+      const q = trip.restsAhead(lvl ? 2 : A.look, fits).find((x) => x.park === r.park && x.post === r.post);
+      return q && q.planned === r.planned ? satz(q) : null;
+    };
     // das Angebot am Rand und der Chat kommen mit OMIs Satz, nicht schon, wenn er sich anstellt: Beginnt eine Folge
     // mitten in ihm, geht das Angebot mit ihm (onDrop) und kommt mit ihm nach der Folge wieder (speech.js cutForEpisode)
     const offer = r && !r.planned;
     const chat = pick(['Akku! 🔋', r && r.post >= 0 ? 'Ab an die Ladesäule!' : 'Ab in den Ladepark!', 'Popcorn-Pause? 🍿', 'Lade-Pause!']);
     let chatted = false;
-    this.g.say(fillTemplate(text, vars), 'worried', {
+    this.g.say(text, 'worried', {
+      wortlaut,
       onStart: () => {
         if (offer) this.g.ui.toast(this.g.touchUI ? '🔌 Ladestopp einplanen: Knopf unten' : '🔌 Ladestopp einplanen: Taste L', 'info', 'ladestopp');
         if (!chatted) this.g.chat(chat);
@@ -404,7 +418,19 @@ export class Akku {
     else trip.setStop(r.park);
     this.g.ui.dropKey('ladestopp');
     this.g.stats.stopsPlanned++;
-    this.g.say(fillTemplate(A.set, { park: r.name, km: kmWords(r.km) }), 'happy');
+    // (lautet, wie es ist, wenn OMI spricht: die Kilometer von dann; ist der Stopp inzwischen erreicht, gestrichen oder
+    // ein anderer eingeplant, entfällt der Satz – R29-Antwort-13, wie bei der Warnung oben)
+    // (Ob er noch gilt, sagt der Plan der Fahrt – trip.stop/post –, nicht nextRest: Liegt der Stopp hinter dem Ziel –
+    // L im Zielort, der nächste Park liegt dahinter –, kennt nextRest ihn erst nach der Ankunft und fand nichts, und der
+    // Satz entfiel schon beim Einplanen: L plante, OMI schwieg. Dann bleiben die Kilometer vom Einplanen. Code-Audit 11
+    // R30-D2, 19.12.2026, Prüffahrer Keim 1105 in San Francisco: „Ladestopp eingeplant: Ladepark Suisun …“ kam nie)
+    const satz = fillTemplate(A.set, { park: r.name, km: kmWords(r.km) });
+    const wortlaut = () => {
+      if (this.charging || trip.stop !== r.park || trip.post !== r.post) return null;
+      const q = trip.nextRest();
+      return q && q.planned && q.park === r.park && q.post === r.post ? fillTemplate(A.set, { park: q.name, km: kmWords(q.km) }) : satz;
+    };
+    this.g.say(satz, 'happy', { wortlaut });
   }
 
   /**
@@ -422,6 +448,8 @@ export class Akku {
     const plan = stopPlan(e.sec, p.s, p.x);
     const post = e.post ?? -1;
     this.charging = { t0: this.g.t, from: p.battery, park: e.park, post, name: e.name, sec: e.sec, plan, said: 0, price: ladePreis({ park: e.park, post }) };
+    // (ab jetzt beginnt in der Sprachausgabe nur der Satz der Szene: Game.szeneTon)
+    this.g.szeneTon?.();
     this.g.routeMark('laden', e.post >= 0 ? { post: e.post } : { park: e.park });
     this.g.onCharge(this.charging);
     // im Ladepark: Pizzaautomat (defekt), Wischwasser nachfüllen (memes.js)
@@ -518,6 +546,7 @@ export class Akku {
       const parts = [['🔋 Akku voll', 'plus'], ['\u00a0· '], [`${fmtKwh(bill.kwh)} Ladestrom −${fmtCent(bill.euro)}`, 'minus']];
       this.g.ui.toast(parts.map((x) => x[0]).join(''), 'good', 'ladestrom', parts);
     } else this.g.ui.toast('🔋 Akku voll', 'good');
+    this.g.szeneTon?.();
     this.g.sayHeld();
     // selten ein Knöllchen unter dem Wischer (memes.js)
     this.g.memes.chargeEnd();

@@ -5,7 +5,7 @@
 // vor der Ausfahrt, der Tempomat am Blitzer) und die Grundregel aller Gags: Sie würfeln mit eigenem Zufall – ein
 // Stream verläuft mit ihnen genauso wie ohne sie.
 import { gameSource } from './lib/main-source.mjs';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { fmtNum, fmtCent } from '../src/util.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { SCHOENNBRUN, ABSPANN_REISE, GAGS, SHOP, shopPrice } from '../src/data.js';
@@ -952,6 +952,32 @@ function fakeGame(secs, { gate = true } = {}) {
   ok(mesh.count === 0 && ck.confettiNext === 0, 'Konfetti: Leeren setzt den Ring nicht zurück');
 }
 
+// Die Kofferraum-Kamera (screen.js drawTrunkCam) in einen Kontext gezeichnet, der Schrift und Konfetti-Schnipsel zählt
+const { CenterScreen } = await import('../src/cockpit/screen.js');
+function kofferraum(st, spin) {
+  const out = { text: [], schnipsel: 0 };
+  let fill = '';
+  const CONF = /^#(ff4d6d|ffd23f|3bceac|4d8dff|c86bfa|ff8c42)$/i;
+  const ctx = new Proxy({}, {
+    get(o, k) {
+      if (k === 'fillStyle') return fill;
+      if (k === 'fillText') return (s) => out.text.push(s);
+      if (k === 'fillRect') return (x, y, w, h) => void (w === 8 && h === 5 && CONF.test(fill) && out.schnipsel++);
+      if (k === 'createLinearGradient' || k === 'createRadialGradient') return () => ({ addColorStop() {} });
+      return k in o ? o[k] : () => {};
+    },
+    set(o, k, v) {
+      if (k === 'fillStyle') fill = v;
+      else o[k] = v;
+      return true;
+    },
+  });
+  const scr = Object.create(CenterScreen.prototype);
+  scr.spin = spin;
+  scr.drawTrunkCam(ctx, st);
+  return out;
+}
+
 // --- Konfetti nur aus der gekauften Kanone, an erreichten Navi-Zielen ------------------------------------------------
 // (der Eigentümer, 19.12.2026: „Konfetti wird aktuell sehr random und ohne ersichtlichen Grund eingesetzt. Auch, wenn gar
 // keine Konfetti-Kanone gekauft wurde.“ – vorher regnete es auch aus der Mysterybox, nach der Sammelaktion
@@ -961,6 +987,32 @@ function fakeGame(secs, { gate = true } = {}) {
     .map((f) => [f, readFileSync(new URL('../' + f, import.meta.url), 'utf8')]);
   const calls = srcs.flatMap(([f, t]) => [...t.matchAll(/addConfetti\(/g)].map((m) => f + ':' + t.slice(0, m.index).split('\n').length));
   ok(calls.length === 1 && calls[0].startsWith('src/game/parts/ziel.js'), `Konfetti wird ausgelöst in ${calls.join(', ')}`);
+  // (… und sonst gibt es nirgends Konfetti im Bild: Code-Audit 11 R27-G-Antwort-e, 19.12.2026 – bei klemmender
+  // Kofferraumklappe (Heck Stufe 3) rieselte es aus dem Spalt, auch ohne Kanone, damage-fx.js ConfettiTrail. Im Code
+  // (ohne Kommentare) steht „confetti“ nur in der Scheibe der Kanone, ihrem Klang, ihrem Auslöser und dem Leeren beim
+  // Start; ausgelöst wird es nur über cockpit.addConfetti, und das nur in ziel.js)
+  {
+    const ERLAUBT = ['src/cockpit/cockpit.js', 'src/audio.js', 'src/game/parts/ziel.js', 'src/game/game.js'];
+    const alle = [];
+    const walk = (dir) => {
+      for (const e of readdirSync(new URL('../' + dir, import.meta.url), { withFileTypes: true })) {
+        if (e.isDirectory()) walk(dir + e.name + '/');
+        else if (e.name.endsWith('.js')) alle.push(dir + e.name);
+      }
+    };
+    walk('src/');
+    const fremd = [];
+    const ausloeser = [];
+    for (const f of alle) {
+      const code = readFileSync(new URL('../' + f, import.meta.url), 'utf8').split('\n').map((z) => z.replace(/(^|[^:'"`])\/\/.*$/, '$1').replace(/^\s*\*.*$/, ''));
+      code.forEach((z, i) => {
+        if (/confetti/i.test(z) && !ERLAUBT.includes(f)) fremd.push(`${f}:${i + 1}`);
+        if (/\.addConfetti\(/.test(z) && f !== 'src/game/parts/ziel.js') ausloeser.push(`${f}:${i + 1}`);
+      });
+    }
+    ok(alle.length > 50 && !fremd.length, `Konfetti außerhalb der Kanone im Code: ${fremd.join(', ')}`);
+    ok(!ausloeser.length, `Konfetti an der Scheibe ausgelöst in ${ausloeser.join(', ')}`);
+  }
   const reasons = [];
   for (const [konfetti, seed] of [[false, 3], [true, 3], [false, 8]]) {
     const sim = makeStream({ driver: DRIVERS.zuegig, seed, endless: true, upgrades: konfetti ? { konfetti: 1 } : {} });
@@ -972,8 +1024,21 @@ function fakeGame(secs, { gate = true } = {}) {
     if (!konfetti) ok(shots.length === 0, `Keim ${seed}: ${shots.length}× Konfetti ohne Kanone`);
     else ok(shots.length === arrivals && arrivals > 0 && shots.every((x) => x.arrive), `Keim ${seed}: ${shots.length}× Konfetti mit Kanone bei ${arrivals} Ankünften`);
     reasons.push(`${konfetti ? 'mit' : 'ohne'} Kanone: ${shots.length}× bei ${arrivals} Zielen`);
+    // (… auch im Bild der Kofferraum-Kamera, Bitspende „Kofferraum öffnen“: Entscheidung des Eigentümers 19.12.2026
+    // auf Code-Audit 11 R27, Frage 2 – R29-G-Antwort-k. Ohne Kanone fliegen keine Schnipsel aus der Kiste, und sie trägt
+    // keine Aufschrift „KONFETTI“; mit Kanone bleibt es, wie es war. Der Zustand des Mittelbildschirms aus dem echten
+    // Stream, gezeichnet in einen Kontext, der Schrift und Schnipsel (8 × 5 in den Konfettifarben) mitschreibt, zu
+    // mehreren Zeiten)
+    const st = { ...game.screenState(), trunk: 5 };
+    ok(st.konfetti === konfetti, `Keim ${seed}: Mittelbildschirm meldet konfetti ${st.konfetti} ${konfetti ? 'mit' : 'ohne'} Kanone`);
+    for (const spin of [0.3, 1.7, 4.2]) {
+      const k = kofferraum(st, spin);
+      if (konfetti) ok(k.schnipsel === 26 && k.text.includes('KONFETTI'), `Keim ${seed}: Kofferraum-Kamera mit Kanone: ${k.schnipsel} Schnipsel, Schrift ${k.text.join(', ')}`);
+      else ok(k.schnipsel === 0 && !k.text.some((x) => /konfetti/i.test(x)) && k.text.includes('ROUTER'), `Keim ${seed}: Kofferraum-Kamera ohne Kanone: ${k.schnipsel} Konfetti-Schnipsel, Schrift ${k.text.join(', ')}`);
+    }
   }
-  console.log(`  Konfetti nur aus der Kanone am Ziel: ${reasons.join(' · ')}`);
+  ok(/this\.drawTrunkCam\(ctx, st\)/.test(read('src/cockpit/screen.js')), 'Kofferraum-Kamera: draw gibt ihr den Zustand des Bildschirms nicht mit');
+  console.log(`  Konfetti nur aus der Kanone am Ziel und in der Kofferraum-Kamera: ${reasons.join(' · ')}`);
 }
 
 // --- 10d. OMI zeichnet nur, wenn man sie sieht und sich etwas ändert --------------------------------------------------

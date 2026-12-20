@@ -180,7 +180,29 @@ for (const S of STREAMS) {
     ok(toast && g.over.breakdown.Wetten === 10, `Wette: „${toast && toast.text}“, im Abspann unter Wetten ${g.over.breakdown.Wetten ?? 0} €`);
     ok(Math.round(zw.money * 100) === Math.round(g.over.money * 100), `Wette: Zwischenstand ${zw.money} €, Abspann ${g.over.money} €`);
   }
-  console.log(`3. Geld nach dem Ende: ${dateien.length} Dateien, ${spaeter} Spenden über later (Ausnahmen mit Grund); ${geprueft} Streams endeten mit ausstehenden Ortsspenden`);
+  // d) Das Ende kommt aus der Warteschlange (endNach: der Abschied, dann end), und im selben Bild ist dort Geld fällig,
+  //    das nach ihm an der Reihe ist (Code-Audit 11 R27-D1, 19.12.2026: Die fälligen standen schon außerhalb der Liste,
+  //    end() buchte sie nicht, und sie kamen erst nach dem Abspann in die Kasse – in jedem dieser Streams 10 € zu wenig)
+  for (const reason of ['stream', 'abbruch']) {
+    const sim = makeStream({ driver: DRIVERS.mittel, seed: 6, endless: true });
+    const g = sim.game;
+    sim.step(60);
+    let gezahlt = 0;
+    g.endNach(reason, 'Prüfstand', 1.5);
+    g.laterGeld(1.5, 10, () => {
+      gezahlt++;
+      g.donate('Prüfstand', 10, '', { label: 'Wetten' });
+    });
+    const zw = g.interim();
+    sim.step(3);
+    const o = g.over;
+    ok(o && o.reason === reason, `Ende im selben Bild (${reason}): Der Stream endete nicht`);
+    if (!o) continue;
+    ok(gezahlt === 1 && o.breakdown.Wetten === 10, `Ende im selben Bild (${reason}): ${gezahlt}× gezahlt, im Abspann unter Wetten ${o.breakdown.Wetten ?? 0} €`);
+    ok(Math.round(o.money * 100) === Math.round(g.money * 100), `Ende im selben Bild (${reason}): Abspann ${o.money} €, Kasse danach ${Math.round(g.money * 100) / 100} €`);
+    ok(Math.round(zw.money * 100) === Math.round(o.money * 100), `Ende im selben Bild (${reason}): Zwischenstand ${zw.money} €, Abspann ${o.money} €`);
+  }
+  console.log(`3. Geld nach dem Ende: ${dateien.length} Dateien, ${spaeter} Spenden über later (Ausnahmen mit Grund); ${geprueft} Streams endeten mit ausstehenden Ortsspenden; Ende und Zahlung im selben Bild`);
 }
 
 console.log(`${checks - fails}/${checks} Prüfungen bestanden`);

@@ -246,6 +246,27 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
       ok(r.length > 0 && r.every((x) => chips(x.keys).includes(ctl.keyName(c))), `${name}: Übersicht „${r.map((x) => x.text).join(', ')}“ nennt ${c} nicht als „${ctl.keyName(c)}“ (${r.map((x) => x.keys.join(' | ')).join(' / ')})`);
       ok(ctl.deviceKey(a, 'keyboard') === ctl.keysOf(a)[0], `${name}: Tipp zu ${a} nennt „${ctl.deviceKey(a, 'keyboard')}“`);
     }
+    // „So steuerst du“ mit Tastatur (drive-hint.js hintRows): jede Tastenkappe ist der Name einer Taste, die die Aktion
+    // ihrer Zeile auslöst, in dieser Belegung (Code-Audit 11 R29-E3, 19.12.2026: dort standen die US-Namen fest – auf
+    // AZERTY „A D“ und „W“, während der Titel „ZQSD“ sagte)
+    {
+      const { hintRows } = await import('../src/ui/drive-hint.js');
+      const AKTION = { lenken: ['left', 'right'], Strom: ['gas'], Bremse: ['brake'], Kamera: ['camera'], Pause: ['pause'], Hupe: ['horn'] };
+      let kappen = 0;
+      for (const ds of [{ tipLane: false }, { tipLane: true }]) {
+        for (const [k, text, , ...more] of hintRows('keyboard', ds)) {
+          for (const [kk, tt] of [[k, text], ...more]) {
+            const akt = AKTION[tt];
+            const namen = new Set(Object.keys(ACTIONS).filter((c) => akt?.includes(ACTIONS[c])).map(ctl.keyName));
+            for (const kap of kk.filter((x) => x !== '/' && x !== 'oder')) {
+              kappen++;
+              ok(akt && namen.has(kap), `${name}: „So steuerst du“, Zeile „${tt}“: Taste „${kap}“ löst ${akt ? akt.join('/') : 'nichts Bekanntes'} nicht aus (dort: ${[...namen].join(' ')})`);
+            }
+          }
+        }
+      }
+      ok(kappen >= 20, `„So steuerst du“: nur ${kappen} Tastenkappen geprüft`);
+    }
     const hinweis = titelHinweis();
     // (vier Buchstaben am Stück wie „WASD“, sonst mit Abstand: „, A O E“)
     const vier = ['KeyW', 'KeyA', 'KeyS', 'KeyD'].map((c) => L[c].toUpperCase());
@@ -510,6 +531,37 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
   m.gedrueckt.clear();
   press('settings', key('ArrowDown'), { focus: btns[0] });
   ok(press('settings', key('ArrowDown', { repeat: true }), { focus: btns[0] }).includes('Fokus Neustart'), 'Menü: gehaltenes ↓ wandert nicht weiter');
+  // Richtungstasten und Gamepad wählen den Nachbarn rundherum; ohne Wahl (Klick daneben, das erste Bild noch nicht da)
+  // ↓ den ersten und ↑ den letzten Knopf (Code-Audit 11 R29-E2, 19.12.2026: ↑ ohne Wahl rechnete vom Index −1 aus und
+  // wählte den vorletzten – im Titel „Feedback“ statt „Vollbild“, in den Einstellungen „Spielstand zurücksetzen“ statt
+  // „← Zurück“). Jede Lage, jede Taste der Richtung, auch das Gamepad (pad), und nachbar für 1 bis 4 Knöpfe.
+  {
+    const namen = btns.map((b) => b.name);
+    for (const fokus of [null, ...btns]) {
+      const i = btns.indexOf(fokus);
+      for (const [code, d] of [['ArrowDown', 1], ['KeyS', 1], ['ArrowRight', 1], ['KeyD', 1], ['ArrowUp', -1], ['KeyW', -1], ['ArrowLeft', -1], ['KeyA', -1]]) {
+        m.gedrueckt.clear();
+        const soll = 'Fokus ' + (i < 0 ? namen[d > 0 ? 0 : namen.length - 1] : namen[(i + d + namen.length) % namen.length]);
+        const ist = press('settings', key(code), { focus: fokus }).find((x) => x.startsWith('Fokus')) || 'nichts';
+        ok(ist === soll, `Menü, gewählt ${fokus ? fokus.name : 'nichts'}: ${code} ergibt ${ist}, erwartet ${soll}`);
+      }
+      for (const d of [1, -1]) {
+        log.length = 0;
+        m.current = 'settings';
+        globalThis.document.activeElement = fokus;
+        m.pad(d, false, false);
+        const soll = 'Fokus ' + (i < 0 ? namen[d > 0 ? 0 : namen.length - 1] : namen[(i + d + namen.length) % namen.length]);
+        const ist = log.find((x) => x.startsWith('Fokus')) || 'nichts';
+        ok(ist === soll, `Gamepad, gewählt ${fokus ? fokus.name : 'nichts'}: ${d > 0 ? '↓' : '↑'} ergibt ${ist}, erwartet ${soll}`);
+      }
+    }
+    const { nachbar } = await import('../src/ui/menus.js');
+    for (let n = 1; n <= 4; n++) {
+      const l = Array.from({ length: n }, (_, k) => k);
+      ok(nachbar(l, -1, 1) === 0 && nachbar(l, -1, -1) === n - 1 && l.every((k) => nachbar(l, k, 1) === (k + 1) % n && nachbar(l, k, -1) === (k + n - 1) % n), `nachbar mit ${n} Knöpfen rechnet falsch`);
+    }
+    ok(nachbar([], -1, 1) === undefined && nachbar([], 0, -1) === undefined, 'nachbar ohne Knöpfe');
+  }
   press('karte', key('Equal'));
   press('karte', key('ArrowLeft'));
   ok(press('karte', key('Equal', { repeat: true })).some((x) => x.startsWith('Zoom')) && (press('karte', key('ArrowLeft', { repeat: true })), map.keys.has('ArrowLeft')), 'Karte: gehaltenes + oder ← wirkt nicht weiter');
@@ -962,6 +1014,111 @@ let credits;
     ok(tat.join() === 'radio,radio', `Pause: Doppelklick aufs Radio wirkt ${tat.length}× (${tat.join(', ')})`);
   } finally {
     fd.Knoten.prototype.addEventListener = keep.ael;
+    Object.assign(globalThis, { document: keep.document, window: keep.window, ResizeObserver: keep.RO, requestAnimationFrame: keep.raf, cancelAnimationFrame: keep.caf, getComputedStyle: keep.gcs });
+  }
+}
+
+// ---------- Start am Gamepad: in der Pause und ihren Untermenüs weiterfahren ----------
+// (Entscheidung des Eigentümers 19.12.2026, Code-Audit 11 R30-Antwort-r: Start in einem Untermenü der Pause –
+// Karte, Folgen, Steuerung, Einstellungen – fährt gleich weiter wie Start in der Pause selbst. Bis dahin wirkte er dort
+// wie A und klickte den gewählten Knopf, in den Einstellungen etwa „Geräusche An/Aus“.) Das echte Menü im Seiten-DOM:
+// Aus der Pause jedes Untermenü mit seinem Knopf geöffnet, jeder seiner Knöpfe gewählt (und keiner), dann Start: nur
+// „Weiterfahren“, nichts geklickt. In der Pause selbst wie B (eine offene Rückfrage nimmt er zurück); im Titel, im
+// Abspann und in ihren Untermenüs wie A. main.js reicht den Start-Knopf so an die Menüs.
+{
+  const fd = await import('./lib/fakedom.mjs');
+  const keep = { document: globalThis.document, window: globalThis.window, RO: globalThis.ResizeObserver, raf: globalThis.requestAnimationFrame, caf: globalThis.cancelAnimationFrame, gcs: globalThis.getComputedStyle, ael: fd.Knoten.prototype.addEventListener, focus: fd.Knoten.prototype.focus, click: fd.Knoten.prototype.click, perf: Object.getOwnPropertyDescriptor(globalThis, 'performance') };
+  const body = fd.installHud();
+  globalThis.document.addEventListener = () => {};
+  globalThis.requestAnimationFrame = () => 0;
+  globalThis.cancelAnimationFrame = () => {};
+  let klickHoerer = null;
+  fd.Knoten.prototype.addEventListener = function (t, f) {
+    if (t === 'click' && this.className === 'screens') klickHoerer = f;
+  };
+  fd.Knoten.prototype.focus = function () {
+    globalThis.document.activeElement = this;
+  };
+  // (ein Klick des Gamepads – A – geht wie im Browser an den Klick-Hörer des Menüs, unecht)
+  let jetzt = 2e9;
+  fd.Knoten.prototype.click = function () {
+    klickHoerer?.({ target: { closest: () => this }, detail: 0, isTrusted: false, timeStamp: jetzt });
+  };
+  Object.defineProperty(globalThis, 'performance', { value: { now: () => jetzt }, configurable: true, writable: true });
+  try {
+    const { Menus } = await import('../src/ui/menus.js');
+    const { DEFAULT_SAVE } = await import('../src/save.js');
+    const sim = makeStream({ seed: 4 });
+    const g = sim.game;
+    sim.step(5);
+    const save = structuredClone(DEFAULT_SAVE);
+    const tat = [];
+    const daten = (n) => ({ shop: { wallet: 5000, upgrades: {} }, settings: { ...save.settings, speechSupported: true }, title: save, pause: g, over: g.over, album: { save, pics: {}, tab: 'folgen' } })[n] ?? null;
+    const m = new Menus(body, {
+      action: (a) => tat.push(a), buy: (id) => (tat.push('buy ' + id), true), setting: (k) => tat.push('setting ' + k), resetSave: () => tat.push('reset'),
+      dataFor: daten, radioLabel: () => '📻 Radio',
+    });
+    // (die Karte braucht eine Zeichenfläche: Hier bleibt ihr Bildschirm leer)
+    m.mapScreen = { mount: () => {}, stop: () => {}, onKey: () => false };
+    const knoepfe = (s) => fd.all(m.screens[s]).filter((n) => (n.dataset?.action || n.type === 'range') && !n.disabled);
+    const oeffne = (von, ziel) => {
+      m.hide();
+      m.show(von, daten(von));
+      jetzt += 5000;
+      const b = knoepfe(von).find((x) => x.dataset.action === ziel);
+      if (b) klickHoerer({ target: { closest: () => b }, detail: 1, isTrusted: true, timeStamp: jetzt });
+      jetzt += 5000;
+      tat.length = 0;
+      return m.current === ziel;
+    };
+    const PAUSE_UNTER = ['karte', 'album', 'controls', 'settings'];
+    let n = 0;
+    for (const ziel of PAUSE_UNTER) {
+      ok(oeffne('pause', ziel), `Pause → ${ziel}: Bildschirm ${m.current}`);
+      const wahl = [null, ...knoepfe(ziel)];
+      for (let i = 0; i < wahl.length; i++) {
+        oeffne('pause', ziel);
+        const b = wahl[i] && knoepfe(ziel)[i - 1];
+        globalThis.document.activeElement = b || null;
+        m.pad(0, false, false, 0, true);
+        n++;
+        ok(tat.join() === 'resume', `Pause → ${ziel}, gewählt ${b ? b.dataset.action || b.type : 'nichts'}: Start wirkt ${tat.join(', ') || 'nichts'} statt Weiterfahren (Menü ${m.current})`);
+      }
+    }
+    ok(n >= 12, `Start in den Untermenüs der Pause: nur ${n} Lagen`);
+    console.log(`  Start in den Untermenüs der Pause: ${n} Lagen (${PAUSE_UNTER.join(', ')}, jeder Knopf gewählt und keiner)`);
+    // in der Pause selbst wie B: weiterfahren, eine offene Rückfrage zurücknehmen
+    m.hide();
+    m.show('pause', g);
+    tat.length = 0;
+    m.pad(0, false, false, 0, true);
+    ok(tat.join() === 'resume', `Pause: Start wirkt ${tat.join(', ') || 'nichts'} statt Weiterfahren`);
+    m.frage('quit');
+    tat.length = 0;
+    m.pad(0, false, false, 0, true);
+    ok(!tat.length && m.current === 'pause' && !m.rueckfrage, `Pause mit Rückfrage: Start wirkt ${tat.join(', ') || 'nichts'}, Rückfrage ${m.rueckfrage}`);
+    // im Titel und seinen Untermenüs wie A: Der gewählte Knopf wirkt (die Einstellungen: der erste Schalter)
+    ok(oeffne('title', 'settings'), `Titel → Einstellungen: Bildschirm ${m.current}`);
+    const schalter = knoepfe('settings').find((x) => x.dataset.action === 'toggle');
+    globalThis.document.activeElement = schalter;
+    m.pad(0, false, false, 0, true);
+    ok(schalter && tat.length === 1 && tat[0].startsWith('setting ') && m.current === 'settings', `Titel → Einstellungen: Start auf einem Schalter wirkt ${tat.join(', ') || 'nichts'} statt wie A`);
+    m.hide();
+    m.show('title', save);
+    tat.length = 0;
+    globalThis.document.activeElement = null;
+    m.pad(0, false, false, 0, true);
+    ok(tat.join() === 'start', `Titel: Start ohne Wahl wirkt ${tat.join(', ') || 'nichts'} statt „Losfahren“`);
+    // main.js: Start geht als eigener Knopf an die Menüs, nicht als A oder B
+    const poll = /function pollMenuPad[^]*?\n}\n/.exec(mainSource())?.[0] || '';
+    ok(/menus\.pad\(dir, edge\('a'\), edge\('b'\), side, edge\('start'\)\)/.test(poll), 'main.js pollMenuPad: reicht Start nicht als eigenen Knopf an menus.pad');
+  } finally {
+    fd.Knoten.prototype.addEventListener = keep.ael;
+    if (keep.focus) fd.Knoten.prototype.focus = keep.focus;
+    else delete fd.Knoten.prototype.focus;
+    if (keep.click) fd.Knoten.prototype.click = keep.click;
+    else delete fd.Knoten.prototype.click;
+    Object.defineProperty(globalThis, 'performance', keep.perf);
     Object.assign(globalThis, { document: keep.document, window: keep.window, ResizeObserver: keep.RO, requestAnimationFrame: keep.raf, cancelAnimationFrame: keep.caf, getComputedStyle: keep.gcs });
   }
 }

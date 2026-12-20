@@ -15,8 +15,9 @@
 //    Trolle schreiben eine ähnliche oder andere Zahl, nie den Code.
 // 5. Genug Material (der Eigentümer: „Wenn es so viele Wiederholungen gibt, brauchen wir mehr Material aus dem
 //    Wissensarchiv.“): Das Sprachstudio schweigt höchstens einmal je Stunde, weil jeder Satz eines Topfs eben erst dran
-//    war; die Töpfe, die am häufigsten gebraucht werden, haben ihre Mindestgröße, und jede ihrer neuen Zeilen trägt im
-//    Quelltext ihren Beleg (Video-Kennung); denselben Anlass nennt es höchstens alle ANSAGE.grund Sekunden.
+//    war; die Töpfe, die am häufigsten gebraucht werden, haben ihre Mindestgröße (auch der Umschwung, STUDIO.turn), und
+//    jede ihrer neuen Zeilen trägt im Quelltext ihren Beleg (Video-Kennung, je Zeile eine Fundstelle); denselben Anlass
+//    nennt es höchstens alle ANSAGE.grund Sekunden.
 // 6. Der Sync-Code nach einem Funkloch kommt nie in eine Szene und nicht, während der Wagen am Brunnen zum Halt bremst
 //    (Code-Audit 11 R21-D1): Dort wartet Mini Adam, beginnt die Folge, entfällt er.
 import { readFileSync } from 'node:fs';
@@ -111,11 +112,16 @@ for (const [drv, seed] of [['zuegig', 1], ['zuegig', 2], ['mittel', 3], ['mittel
     ok(f && a.t - f.end >= SYNC_CODE.nachFunkloch - 1.1 && a.t - f.end <= SYNC_CODE.nachFunkloch + SYNC_CODE.warten + SYNC_CODE.stale, `${name}: Code um ${a.t.toFixed(0)} s, Funkloch endete ${f ? f.end.toFixed(0) : '–'} s`);
   }
   codes.forEach((code, i) => {
-    const mine = L.chat.filter((m) => m.text === code);
+    // (die Antworten auf diesen Ruf: Sie kommen binnen SYNC_CODE.spread nach der ersten – später schreibt ein Troll beim
+    // nächsten Ruf mitunter den alten Code, synccode.js trollCode 'alt', gewollt. Bis 20.12.2026 zählte der Prüfstand
+    // ihn zu den Antworten auf den alten und meldete einen Zuschauer doppelt: mittel 4, „Code 7913: 15 Zeilen von 14
+    // Zuschauern“, Rührei_um_drei um 15,5 s und als Troll um 709,7 s. Code-Audit 11 R34-D6)
+    const alle = L.chat.filter((m) => m.text === code);
+    const first = alle.length ? alle[0].t : Infinity;
+    const mine = alle.filter((m) => m.t <= first + SYNC_CODE.spread + 0.5);
     const names = new Set(mine.map((m) => m.name));
     const ruf = i === 0 ? null : adam[i - 1];
     const t0 = i === 0 ? 0 : ruf ? ruf.t : -1;
-    const first = mine.length ? mine[0].t : Infinity;
     // (ein Ruf in den letzten Sekunden: Die Antworten kämen erst nach dem Ende der Messung)
     if (t0 > MIN * 60 - SYNC_CODE.delay[1] - SYNC_CODE.spread - 4) return;
     ok(mine.length >= SYNC_CODE.chatter[0] && names.size === mine.length && mine.every((m) => !m.bot), `${name}: Code ${code}: ${mine.length} Zeilen von ${names.size} Zuschauern`);
@@ -139,6 +145,8 @@ console.log('5. Töpfe des Sprachstudios:');
 {
   const groesse = [
     ['short (je Stufe außer der Mitte)', Math.min(...[0, 1, 3, 4].map((i) => STUDIO.short[i].length)), 6],
+    // (die Stimmung kippt zur Mitte: bis zu neunmal je Stunde, der Eigentümer 20.12.2026 – mehr Sätze statt Schweigen)
+    ['Umschwung (turn je Richtung)', Math.min(STUDIO.turn.up.length, STUDIO.turn.down.length), 8],
     ['Anlass Tempo', STUDIO.why.up.tempo.length, 8],
     ['Anlass langsam', STUDIO.why.down.langsam.length, 8],
     ['Gruß', STUDIO.greet.length, 8],
@@ -151,7 +159,18 @@ console.log('5. Töpfe des Sprachstudios:');
   const belege = [...block.matchAll(/\/\/ belegt(?=[: ])[^\n]*(?:\n\s*\/\/[^\n]*)*/g)].map((m) => m[0]);
   ok(belege.length >= 6, `nur ${belege.length} Beleg-Kommentare im Sprachstudio`);
   for (const b of belege) ok(/[\w-]{11} \(/.test(b), `Beleg ohne Video-Kennung: ${b.slice(0, 80)}`);
-  console.log(`  ${groesse.map(([w, n]) => `${w} ${n}`).join(', ')}; ${belege.length} Beleg-Kommentare`);
+  // … und jede belegte Zeile hat ihren eigenen Beleg: Hinter dem Kommentar stehen höchstens so viele Sätze, wie er
+  // Fundstellen (Minute im Video) nennt – eine Zeile ohne Fundstelle ist eine erfundene (Code-Audit 11 R33-Antwort-a)
+  let belegt = 0;
+  for (const m of block.matchAll(/\/\/ belegt(?=[: ])[^\n]*(?:\n\s*\/\/[^\n]*)*/g)) {
+    const stellen = (m[0].match(/\b\d{1,2}(?::\d{2}){1,2}\b/g) || []).length;
+    let rest = block.slice(m.index + m[0].length);
+    let saetze = 0;
+    for (let z; (z = rest.match(/^\s*'(?:[^'\\]|\\.)*',?/)); rest = rest.slice(z[0].length)) saetze++;
+    belegt += saetze;
+    ok(saetze >= 1 && saetze <= stellen, `${saetze} Sätze hinter einem Beleg mit ${stellen} Fundstellen: ${m[0].slice(0, 80)}`);
+  }
+  console.log(`  ${groesse.map(([w, n]) => `${w} ${n}`).join(', ')}; ${belege.length} Beleg-Kommentare für ${belegt} Sätze`);
 }
 
 // --- 3. Im Spiel: der Code mit dem Gruß --------------------------------------------------------------------------------
@@ -188,13 +207,19 @@ console.log('6. Sync-Code nicht beim Halt am Brunnen:');
     const n0 = S.log.say.length;
     g.syncRuf();
     let folge = false;
-    for (let i = 0; i < 2 * (SYNC_CODE.warten + 10); i++) {
+    // (beginnt im Fenster ein echtes Funkloch, ruft Mini Adam danach zu Recht seinen eigenen Code: Gezählt wird nur bis
+    // dahin – bis 20.12.2026 zählte der Prüfstand diesen Ruf mit und fiel unter RUETTEL=1 bei Keim 2 durch, obwohl der
+    // Ruf vom Halt mit der Folge entfallen war; Code-Audit 11 R33-T1)
+    let n1 = null;
+    for (let i = 0; i < 2 * (SYNC_CODE.warten + 10) && n1 === null; i++) {
       S.step(0.5);
       folge ||= !!g.tv;
+      if (g.funkloch > 0) n1 = S.log.say.length;
     }
     if (folge) faelle++;
-    const r = rufe(S, n0);
-    ok(r.length === 0, `Keim ${seed}: Mini Adam ruft „${r[0]?.text}“ um ${r[0]?.t.toFixed(1)} s (Halt am Brunnen ${r[0]?.at.stopping}, Folge ${r[0]?.at.tv})`);
+    const r = rufe(S, n0).filter((x) => n1 === null || S.log.say.indexOf(x) < n1);
+    // mit Folge entfällt der Ruf ganz; ohne Folge (am Brunnen vorbeigerollt) darf er danach kommen, nie aber im Halt (b)
+    ok(folge ? r.length === 0 : r.every((x) => !x.at.stopping && !x.at.tv), `Keim ${seed}: Mini Adam ruft „${r[0]?.text}“ um ${r[0]?.t.toFixed(1)} s (Halt am Brunnen ${r[0]?.at.stopping}, Folge ${r[0]?.at.tv}, Folge im Fenster ${folge})`);
   }
   ok(faelle >= 3, `nur ${faelle} von 4 Streams mit Halt am Brunnen und Folge danach (der Fall prüft nichts)`);
   // (b) Halt ohne Folge (am Brunnen vorbeigerollt): Er wartet und ruft danach; dauert der Halt länger als
