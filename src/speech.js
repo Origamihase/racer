@@ -316,6 +316,15 @@ export class Speech {
     clearTimeout(this.politeTimer);
     this.politeTimer = null;
     if (on) {
+      // (wer vor ihr gewartet hat, weil er nicht mehr fertig geworden wäre – vorFolge –, hätte sonst gesprochen, und die
+      // Folge hätte ihn abgebrochen: Was danach noch gilt (nachFolge), kommt auch nach ihr ganz, seine Wartezeit beginnt
+      // erst dann – wie cutForEpisode. Code-Audit 11 R34-D2: Bis dahin verfiel OMIs Akku-Warnung, die vor der Folge
+      // wartete, in ihr nach STALE.wichtig Sekunden)
+      for (const q of this.queue) {
+        if (q.haltAb === undefined || q.opts.episode || !this.nachFolge(q)) continue;
+        q.again = true;
+        q.at = jetzt();
+      }
       const c = this.current;
       if (!c || c.opts.episode) return;
       // (klingt gerade erst sein Gong, beginnt er nicht mehr: nachGong entscheidet jetzt, wie nach dem Gong)
