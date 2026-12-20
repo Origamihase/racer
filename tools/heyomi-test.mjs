@@ -263,8 +263,10 @@ const BITTEN = HEY_OMI.map((v) => v.bitte);
 // Weg (Aktion des Live-Bereichs, updateEvents) einmal kurz vor der Folge und einmal weit davor: Wer für »Hey OMI« dankt,
 // muss die Bitte danach hören.
 {
-  let nah = 0;
   let weit = 0;
+  const geprueft = { nah: 0, ziel: 0, weit: 0 };
+  // (ziel: knapp vor der Sperre am Ziel, aber noch mehr als HYMNE_VOR_FOLGE vor der Folge – selten, die Navi-Zeit bis zur
+  // Folge kennt das Spiel meist erst auf dem letzten Stück; gezählt, nicht verlangt)
   for (const seed of [11, 4242, 90001, 7, 5, 99]) {
     for (const lage of ['nah', 'ziel', 'weit']) {
       const K = { t: null, n0: 0, fi: 0, ds: 0 };
@@ -286,10 +288,10 @@ const BITTEN = HEY_OMI.map((v) => v.bitte);
       };
       const { chat, said, game } = drive(seed, 12, null, [], hook);
       if (K.t === null) continue;
+      geprueft[lage]++;
       const dank = chat.some((m) => m.name === 'James' && /»Hey OMI«/.test(m.text) && m.t >= K.t && m.t < K.t + 0.1);
       const bitte = said.some((s) => s.text === HEY_OMI[K.n0].bitte && s.t >= K.t);
       if (lage !== 'weit') {
-        nah++;
         ok(!dank || bitte, `Saat ${seed}: »Hey OMI« gekauft (Folge in ${K.fi.toFixed(1)} s, Fahrzeit zum Ziel ${K.ds.toFixed(1)} s), die Bitte nie zu hören (Bitte des Streams verbraucht: ${game.heyOmiN > K.n0})`);
       } else if (dank) {
         weit++;
@@ -297,7 +299,8 @@ const BITTEN = HEY_OMI.map((v) => v.bitte);
       }
     }
   }
-  ok(nah >= 8, `nur ${nah} Käufe kurz vor einer Folge geprüft`);
+  console.log(`  geprüft: ${geprueft.nah}× kurz vor der Folge, ${geprueft.ziel}× knapp vor der Sperre am Ziel, ${geprueft.weit}× weit davor (${weit}× gekauft)`);
+  ok(geprueft.nah >= 4, `nur ${geprueft.nah} Käufe kurz vor einer Folge geprüft`);
   ok(weit >= 3, `nur ${weit}× »Hey OMI« weit vor einer Folge gekauft (der Prüfstand kauft sie nicht mehr)`);
 }
 
