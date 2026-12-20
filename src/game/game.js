@@ -710,6 +710,13 @@ export class Game {
     const rnd = this.chatRnd;
     let line = fits[Math.floor(rnd() * fits.length)];
     for (let i = 0; i < 4 && seen.includes(line); i++) line = fits[Math.floor(rnd() * fits.length)];
+    // (trafen alle fünf Würfe eine eben gesagte Zeile, kommt eine frische, wenn es eine gibt. Code-Audit 11 R55-Z1,
+    // 20.12.2026: Steht der Vorrat fast ganz im Gedächtnis, treffen fünf Würfe oft nur Gesagtes – in acht simulierten
+    // Streams zu 40 Minuten dreimal, „Die Minute hätte ich auch gern gehabt“ zweimal untereinander, Simulator Keim 7)
+    if (seen.includes(line)) {
+      const frisch = fits.filter((l) => !seen.includes(l));
+      if (frisch.length) line = frisch[Math.floor(rnd() * frisch.length)];
+    }
     if (line.length > 3) {
       seen.push(line);
       if (seen.length > 14) seen.shift();
