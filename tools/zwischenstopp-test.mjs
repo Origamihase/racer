@@ -10,7 +10,8 @@
 //    höchstens ZWISCHEN.umweg Sekunden Umweg. Mini Adam ruft sie mit seiner Stimme aus und schreibt nie in den Chat.
 // 3. Die Stimmen: frühestens mit dem Delay des Streams (SYNC_CODE.delay) nach dem Ruf, jeder Zuschauer einmal, nur die
 //    Zahlen der Brunnen; es gewinnt der Brunnen mit den meisten Stimmen (bei Gleichstand die letzte Nachricht).
-// 4. Die Runde: Nach der Wahl nennt das Navi den Brunnen des Zwischenstopps und plant dorthin, danach wieder das Ziel
+// 4. Die Runde: Nach der Wahl nennt das Navi den Brunnen des Zwischenstopps (in der Navi-Zeile mit „Zwischenstopp“
+//    statt des Gebots) und plant dorthin, danach wieder das Ziel
 //    der Runde. Während der Abstimmung und bis zur Ankunft am Ziel bietet niemand; nach der Folge am Zwischenstopp (im
 //    Album als Folge unterwegs) sagt OMI „Weiter zum Ziel“, und das Ziel der Runde wird erreicht. Die Runde samt
 //    Zwischenstopp dauert beim zügigen und mittleren Fahrer höchstens 20 Minuten (der Eigentümer am 19.12.2026: „Über
@@ -30,7 +31,7 @@ import { installHud } from './lib/fakedom.mjs';
 
 // (das echte HUD für die Navi-Zeile, Abschnitt 4: ui.js mit einer Attrappe des DOM)
 installHud();
-const { UI } = await import('../src/ui/ui.js');
+const { UI, ZWISCHEN_ZEILE } = await import('../src/ui/ui.js');
 
 const N = Number(process.argv[2]) || 8;
 const MIN = Number(process.argv[3]) || 60;
@@ -147,6 +148,7 @@ function stream(driver, seed, verpassen = false) {
   const hud = new UI(document.createElement('div'));
   g.ui.naviNews = () => hud.naviNews();
   out.neuesZiel = 0;
+  out.zumBrunnen = 0;
   for (let s = 0; s < MIN * 60; s++) {
     if (!S.step(1)) break;
     if (g.charging) mitLaden = true;
@@ -157,6 +159,14 @@ function stream(driver, seed, verpassen = false) {
       const t = nv.target;
       const name = zeile.slice('📍 Neues Ziel: '.length);
       ok(!!t && (name === t.goal || name === t.name), `Keim ${seed}: Navi-Zeile „${zeile}“, das Navi steuert ${t ? t.goal : 'kein Ziel'} an${g.zwischen && g.zwischen.folge ? ' (Folge am Zwischenstopp in ' + g.zwischen.t.name + ')' : ''} (${fmt(g.t)} s)`);
+    }
+    // auf dem Weg zum Brunnen des Zwischenstopps steht statt des Gebots „Zwischenstopp“ (das Gebot gilt dem Ziel der
+    // Runde; Entscheidung des Eigentümers 20.12.2026 zu Code-Audit 11 R35, Frage 2), sonst bei jedem Ziel das Gebot
+    if (nv.shown && nv.shown === nv.target) {
+      const gebot = hud.naviBid.textContent;
+      const zum = !!g.zwischen && nv.target === g.zwischen.t;
+      if (zum) out.zumBrunnen++;
+      ok(zum ? gebot.endsWith(ZWISCHEN_ZEILE) && !/Gebot/.test(gebot) : /Gebot /.test(gebot), `Keim ${seed}: Navi-Zeile „${zeile}${hud.naviKm.textContent}${gebot}“ ${zum ? 'auf dem Weg zum Zwischenstopp' : 'zum Ziel ' + nv.target.name} (${fmt(g.t)} s)`);
     }
     const V = g.zwVote;
     if (V && V !== vorher) rufe.set(V, { t0: g.t });
@@ -344,6 +354,9 @@ console.log(`  Umweg: gefahren höchstens ${fmt(umwegMax)} s mehr als zur Wahl g
 const neu = runs.reduce((n, r) => n + r.neuesZiel, 0);
 ok(neu > 0, 'Navi-Zeile: nie „📍 Neues Ziel: …“ gesehen – die Prüfung liest das HUD nicht');
 console.log(`  Navi-Zeile: ${neu} Sekunden „📍 Neues Ziel: …“ gegen das Ziel des Navis geprüft`);
+const zumBrunnen = runs.reduce((n, r) => n + r.zumBrunnen, 0);
+ok(zumBrunnen > 0, 'Navi-Zeile: nie auf dem Weg zu einem Zwischenstopp gelesen');
+console.log(`  Navi-Zeile: ${zumBrunnen} Sekunden auf dem Weg zum Zwischenstopp „· ${ZWISCHEN_ZEILE}“ statt des Gebots`);
 const flott = flotte();
 const lang = langAnteil();
 ok(lang <= GRENZEN.lang, `${fmt(100 * lang)} % der Runden mit Zwischenstopp (zügig, mittel) über 20 Minuten`);

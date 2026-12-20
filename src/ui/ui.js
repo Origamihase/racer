@@ -45,6 +45,8 @@ const FUNKLOCH = 'Verbindung verloren – alle Handynetze werden neu gebündelt 
 const NEWS = 3.6;
 // Bis zu dieser Länge ist ein Satz ohne Kopfzeile „kurz“: Neben ihm bleibt die Bauchbinde von BrunnenTV stehen
 const SHORT_LINE = 32;
+/** Navi-Zeile auf dem Weg zum Brunnen eines Zwischenstopps: statt des Gebots (Entscheidung des Eigentümers 20.12.2026). */
+export const ZWISCHEN_ZEILE = 'Zwischenstopp';
 
 /**
  * Die Navi-Zeile ohne Ziel („Ziel erreicht: … – warte auf das nächste Gebot …“) in ihren zwei Hälften samt dem, was
@@ -1238,6 +1240,11 @@ export class UI {
       // (geboten wird in Zehnern: ganze Euro, „Gebot 1.250 € von …“; nach einem Cent mehr mit Cent wie auf dem
       // Mittelbildschirm: navi.gebotText)
       bid = `Gebot ${nv.gebotText} von ${nv.bidder}`;
+      // (auf dem Weg zum Brunnen eines Zwischenstopps steht statt des Gebots „Zwischenstopp“: Den Brunnen hat der Chat
+      // gewählt, das Gebot gilt dem Ziel der Runde – „📍 Engelsbrunnen, Fulda · 164 km · Gebot 330,01 € von vera.y“ las
+      // sich, als hätte vera.y für Fulda geboten. Entscheidung des Eigentümers 20.12.2026 zu Code-Audit 11 R35, Frage 2:
+      // „‚Zwischenstopp‘ statt Gebot“. Am Brunnen selbst nennt die Zeile wieder das Ziel der Runde samt Gebot, R30-W1.)
+      if (g.zwischen && t === g.zwischen.t && t === nv.target) bid = ZWISCHEN_ZEILE;
       // (das Ziel ist ein Brunnen, „Marktbrunnen, Würzburg“; wo das nicht passt, steht nur der Ort da – mit seinem
       // ganzen Namen: „Frankfurt“ ist nicht „Frankfurt (Oder)“)
       [km, short] = [nv.distance, pin + t.name];
