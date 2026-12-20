@@ -3,7 +3,8 @@
 // (.gitignore): Für GitHub Pages baut die CI es bei jedem Stand von main selbst.
 import * as esbuild from 'esbuild';
 import { execSync } from 'node:child_process';
-import { realpathSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 // Stand des Builds (Fehlerkasten, src/ui/errorbox.js): in der CI der Commit, sonst der lokale, sonst „dev“
@@ -43,15 +44,36 @@ export const options = {
 };
 
 /**
- * Baut einmal (opts: die Optionen von esbuild, Standard die oben). Jede Warnung von esbuild ist ein Fehler (Code-Audit 11,
+ * Jede Warnung von esbuild ist ein Fehler (Code-Audit 11,
  * Befund D5, 19.12.2026): esbuild meldet etwa einen Namen, den three.js nicht (mehr) hat – `THREE.GibtEsNicht`, nach
  * einem Update oder vertippt –, nur als Warnung „Import … will always be undefined“ und schrieb game.js trotzdem; der
  * Schritt „Spiel bauen“ der CI blieb grün, und erst der Spieler sah „… is not a constructor“ im Fehlerkasten. Wirft
- * dann (game.js ist schon geschrieben, die CI bricht aber hier ab). tools/auslieferung-test.mjs prüft beides.
+ * vor dem Schreiben, auch bei npm run dev: Nach einem Fehler soll der Browser weiter die letzte gelungene game.js
+ * laden können. tools/auslieferung-test.mjs prüft das mit und ohne eine vorhandene Datei.
  */
-export async function bauen(opts = options) {
-  const r = await esbuild.build(opts);
+function ausgeben(r, opts) {
+  if (r.errors.length) return;
   if (r.warnings.length) throw new Error(`esbuild meldet ${r.warnings.length} Warnung(en) – jede Warnung ist hier ein Fehler: ${r.warnings.map((w) => w.text).join(' | ')}`);
+  if (opts.write === false) return;
+  for (const datei of r.outputFiles) {
+    // Erst die vollständige Datei an ihren Platz schieben, auch wenn gerade jemand neu lädt.
+    const dir = dirname(datei.path);
+    mkdirSync(dir, { recursive: true });
+    const tmp = mkdtempSync(join(dir, '.bau-'));
+    try {
+      const neu = join(tmp, 'neu');
+      writeFileSync(neu, datei.contents);
+      renameSync(neu, datei.path);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  }
+}
+
+/** Baut einmal (opts: die Optionen von esbuild, Standard die oben). */
+export async function bauen(opts = options) {
+  const r = await esbuild.build({ ...opts, write: false });
+  ausgeben(r, opts);
   return r;
 }
 
@@ -59,7 +81,10 @@ export async function bauen(opts = options) {
 // Node lädt das Hauptmodul über seinen echten Pfad, argv[1] ist der Pfad wie aufgerufen, etwa über einen Link)
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   if (watch) {
-    const ctx = await esbuild.context(options);
+    const ctx = await esbuild.context({
+      ...options, write: false,
+      plugins: [{ name: 'auslieferung', setup(b) { b.onEnd((r) => ausgeben(r, options)); } }],
+    });
     await ctx.watch();
     console.log('Beobachte src/ … (Strg+C zum Beenden)');
   } else {

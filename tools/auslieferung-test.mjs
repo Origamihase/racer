@@ -11,7 +11,8 @@
 // - D2: „Über das Spiel“ behauptete „ohne Bilder- oder Tondateien“, in docs/audio liegen drei MP3. Die ganze Art: Jede
 //   Datei in docs/ außer dem Code (index.html, style.css, game.js) steht in MEDIA (src/ui/nachweise.js) mit Herkunft,
 //   jede Mediendatei, die src/ lädt, auch; „Über das Spiel“ zeigt jeden Eintrag und sagt nicht „ohne Tondateien“.
-import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { options, bauen } from '../build.mjs';
@@ -41,16 +42,38 @@ try {
 ok(!!r && r.warnings.length === 0, `build.mjs: esbuild meldet ${r?.warnings.length} Warnung(en)`);
 {
   const { entryPoints: _, ...ohneEingang } = leise;
+  const fehlt = { contents: "import * as THREE from 'three';\nconsole.warn(new THREE.GibtEsNicht());\n", resolveDir: ROOT, sourcefile: 'gegenprobe.js' };
   let geworfen = null;
   try {
-    await bauen({
-      ...ohneEingang,
-      stdin: { contents: "import * as THREE from 'three';\nconsole.warn(new THREE.GibtEsNicht());\n", resolveDir: ROOT, sourcefile: 'gegenprobe.js' },
-    });
+    await bauen({ ...ohneEingang, stdin: fehlt });
   } catch (e) {
     geworfen = e;
   }
   ok(geworfen && /will always be undefined/.test(geworfen.message), `Gegenprobe: bauen() wirft bei „THREE.GibtEsNicht“ nicht (${geworfen?.message ?? 'kein Fehler'})`);
+
+  // Auch auf der Platte zählt nur der letzte gelungene Bau. Im eigenen Verzeichnis, nie im docs/ der Auslieferung.
+  const dir = mkdtempSync(join(tmpdir(), 'auslieferung-'));
+  try {
+    const outfile = join(dir, 'game.js');
+    const disk = { ...ohneEingang, write: true, outfile };
+    const gueltig = (wort) => bauen({ ...disk, stdin: { contents: `console.log('${wort}')` } });
+    for (const vorhanden of [false, true]) {
+      if (vorhanden) await gueltig('vorher');
+      const vorher = vorhanden && readFileSync(outfile);
+      let fehler;
+      try {
+        await bauen({ ...disk, stdin: fehlt });
+      } catch (e) {
+        fehler = e;
+      }
+      ok(/will always be undefined/.test(fehler?.message), 'Die Warnung muss auch beim Schreiben den Bau abbrechen');
+      ok(vorhanden ? vorher.equals(readFileSync(outfile)) : !existsSync(outfile), 'Trotz Warnung wurde game.js geschrieben');
+    }
+    await gueltig('nachher');
+    ok(readFileSync(outfile, 'utf8').includes('nachher'), 'Die Korrektur nach einer Warnung kommt nicht an');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 // ---------- D1: Bibliotheken im Bundle mit Vermerk und Lizenztext ----------
