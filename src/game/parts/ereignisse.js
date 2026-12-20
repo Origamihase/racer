@@ -530,6 +530,20 @@ export class EreignissePart {
   }
 
   /**
+   * Darf ein Zuschauer jetzt „Hey OMI“ kaufen (AKTIONEN heyomi)? Die drei Bitten kommen je einmal im Stream, danach
+   * bittet niemand mehr; keine, solange eine gekaufte Durchsage noch wartet (zwei bezahlte in derselben Lücke, und eine
+   * verfällt ungehört) – und keine kurz vor einer Folge BrunnenTV: Die Bitte spricht wie jede Durchsage nicht kurz vor
+   * dem Brunnen (dsQuiet, DS.goal) und nie in die Folge, beginnt die, entfällt sie (extraDurchsage). Wie die Hymne
+   * bekommt sie mindestens HYMNE_VOR_FOLGE Sekunden dafür. (Code-Audit 11 R42-S1, 20.12.2026: Zwölf Sekunden vor der
+   * Folge gekauft, dankte James für »Hey OMI«, die Bitte des Streams war verbraucht – und sie war nie zu hören.)
+   */
+  heyOmiKaufbar() {
+    if (this.heyOmiN >= HEY_OMI.length || this.ds.pending || this.ds.extra) return false;
+    if (this.folgeIn() < HYMNE_VOR_FOLGE) return false;
+    return !this.navi.target || this.navi.driveSecs() >= DS.goal + HYMNE_VOR_FOLGE;
+  }
+
+  /**
    * „Hey OMI“ (AKTIONEN heyomi, HEY_OMI; Besitzer, 08.12.2026): Eine Sprachdurchsage bittet OMI um Wärme, und OMI hört
    * aufs Wort wie Nomi im NIO 2024. Die Bitte ist eine Durchsage außer der Reihe (extraDurchsage), OMI antwortet, sobald
    * sie verklungen ist (nie mitten hinein; verdrängt, gar nicht), und danach ist es auf dem Mittelbildschirm warm
@@ -669,9 +683,8 @@ export class EreignissePart {
     // 4242 des Wololo-Prüfstands, 19.12.2026)
     if (T.trunk <= 0 && p.s > 2000 && !this.tv && !this.charging && !this.automat && !this.halt && !this.navi.stopping) {
       T.trunk = rand(140, 220);
-      // („Hey OMI“ hat drei Bitten, jede einmal im Stream: Danach bittet niemand mehr; und keine, solange eine gekaufte
-      // Durchsage noch wartet – zwei bezahlte in derselben Lücke, und eine verfällt ungehört)
-      const a = pick(AKTIONEN.filter((x) => (!x.needs || this.up[x.needs]) && (x.id !== 'heyomi' || (this.heyOmiN < HEY_OMI.length && !this.ds.pending && !this.ds.extra))));
+      // („Hey OMI“ nur, wenn die Bitte noch sprechen kann: heyOmiKaufbar)
+      const a = pick(AKTIONEN.filter((x) => (!x.needs || this.up[x.needs]) && (x.id !== 'heyomi' || this.heyOmiKaufbar())));
       const name = viewerName();
       this.donate(name, a.price, a.name, { label: 'Aktionen' });
       this.eco.cheer('funny');
