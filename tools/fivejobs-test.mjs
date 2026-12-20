@@ -380,5 +380,57 @@ console.log('8. Ohne Berührung:');
   console.log('  Baustelle mit und ohne Rempler (Keime 11, 12), Spontan-Wette „sauber“ mit Rempler');
 }
 
+// --- 9. Der letzte Job in einer Szene: Mini Adams Dank kommt danach ---------------------------------------------------
+// (Code-Audit 11 R46-W2, 20.12.2026: Der Dank an die Kanalpunkte kam 4 s nach der Feier über adamRuf, das in einer
+// Szene schweigt. Der letzte Job wird oft in einer fertig – mit der Ankunft am Brunnen beginnt die Folge (Feier 3,6 s
+// später, Dank nach 7,6 s), die Folge unterwegs, eine Ziehung am Kaugummiautomaten: Der Dank entfiel jedes Mal.) Wie der
+// Ausruf (Abschnitt 7) kommt er nach, sobald es ruhig ist – genau einmal, nie in der Szene.
+console.log('9. Der letzte Job in einer Szene:');
+{
+  for (const szene of ['automat', 'charging', 'ankunft']) {
+    const { S, g } = lauf(4);
+    S.step(200);
+    const [letzter, ...rest] = g.jobs;
+    for (const j of rest) j.wert = () => j.goal;
+    S.step(30);
+    let an = false;
+    let inSzene = 0;
+    const say = g.speech.say;
+    g.speech.say = (text, voice, o) => {
+      if (voice === 'adam' && text === FIVE_JOBS_TEXT.geschafft) {
+        const start = o && o.onStart;
+        o = { ...o, onStart: (d) => (g.tv || g.charging || g.automat ? inSzene++ : 0, start && start(d)) };
+      }
+      return say(text, voice, o);
+    };
+    let ende = null;
+    if (szene === 'ankunft') {
+      const base = g.stats.naviReached;
+      letzter.stat = 'naviReached';
+      letzter.wert = (gg) => gg.stats.naviReached - base;
+      for (let s = 0; s < 1800 && !letzter.done; s++) S.step(1);
+      ok(letzter.done && !!g.tv, `${szene}: der letzte Job kam nicht mit der Folge (done ${letzter.done}, Folge ${!!g.tv})`);
+    } else {
+      const proto = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(g), szene).get;
+      Object.defineProperty(g, szene, { get: () => an || proto.call(g), configurable: true });
+      an = true;
+      letzter.wert = () => letzter.goal;
+      g.later(30, () => (an = false));
+      S.step(1);
+    }
+    const t0 = g.t;
+    for (let s = 0; s < 300 && ende === null; s++) {
+      S.step(0.5);
+      if (!g.tv && !g.charging && !g.automat) ende = g.t;
+    }
+    S.step(90);
+    const dank = adam(S, FIVE_JOBS_TEXT.geschafft);
+    ok(g.jobs.every((j) => j.done) && S.log.toast.some((x) => x.text === FIVE_JOBS_TEXT.jaGewinnt), `${szene}: nicht alle fünf oder kein „Ja gewinnt“`);
+    ok(dank.length === 1, `${szene}: Mini Adam dankt ${dank.length}× für die Kanalpunkte (letzter Job bei ${t0.toFixed(0)} s, Szene bis ${ende && ende.toFixed(0)} s)`);
+    ok(!inSzene, `${szene}: Dank in der Szene`);
+    console.log(`  ${szene}: letzter Job bei ${t0.toFixed(0)} s, Szene bis ${ende && ende.toFixed(0)} s, Dank ${dank.map((d) => d.t.toFixed(0) + ' s').join(', ') || '–'}`);
+  }
+}
+
 console.log(fails ? `fivejobs-test: ${fails} von ${checks} Prüfungen FEHLGESCHLAGEN` : `fivejobs-test: alle ${checks} Prüfungen bestanden`);
 process.exit(fails ? 1 : 0);

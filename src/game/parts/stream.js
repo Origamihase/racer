@@ -561,7 +561,7 @@ export class StreamPart {
         this.ui.jobDone();
         // die Kanalpunkte-Wette: Ja gewinnt, und Mini Adam bedankt sich (0V_p1Y-0-hQ 27:24)
         this.ui.toast(FIVE_JOBS_TEXT.jaGewinnt, 'good', 'five');
-        this.later(4, () => this.adamRuf(FIVE_JOBS_TEXT.geschafft));
+        this.later(4, () => this.fiveDank());
         this.ui.jobs(this.jobs, this.fiveStand());
       });
     }
@@ -617,6 +617,30 @@ export class StreamPart {
         this.later(1, () => this.fiveRuf());
       },
     );
+  }
+
+  /**
+   * Alle fünf sind geschafft: Mini Adam dankt allen, die Kanalpunkte auf ihn gesetzt haben (0V_p1Y-0-hQ 27:24). Entfällt
+   * der Satz, sagt er ihn, sobald es wieder ruhig ist – wie den Ausruf (fiveRuf, R27-G-Antwort-d). F.dank: der Dank, der
+   * gerade auf seinen Satz wartet (nur er gilt; ein neuer Stream setzt ihn zurück). Code-Audit 11 R46-W2, 20.12.2026: Der
+   * letzte Job wird oft in einer Szene fertig – mit der Ankunft am Brunnen (Folge), der Folge unterwegs, am
+   * Kaugummiautomaten –, und 4 s danach (am Ziel 7,6 s) lief sie noch: Der Dank entfiel jedes Mal, die Wette ging still
+   * an „Ja“.
+   */
+  fiveDank() {
+    const F = this.five;
+    if (this.over || !this.allJobsPaid) return;
+    if (this.tv || this.charging || this.automat || this.funkloch > 0) {
+      this.later(1, () => this.fiveDank());
+      return;
+    }
+    const ruf = {};
+    F.dank = ruf;
+    this.adamRuf(FIVE_JOBS_TEXT.geschafft, () => F.dank === ruf && (F.dank = null), 0, () => {
+      if (F.dank !== ruf) return;
+      F.dank = null;
+      this.later(1, () => this.fiveDank());
+    });
   }
 
   /**
