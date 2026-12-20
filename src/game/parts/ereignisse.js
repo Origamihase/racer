@@ -714,11 +714,14 @@ export class EreignissePart {
         this.later(Math.max(1, this.said.end + DS.quiet - this.t), () => {
           // hat inzwischen eine Szene begonnen (Folge, Ladestopp), entfällt er: Dort spricht nur die Szene
           if (this.tv || this.charging || this.automat) return;
-          this.audio.megafon();
           // Mini Adam ruft den Wunsch durchs Megafon – mit seiner Stimme
           let line = null;
-          // (gekauft: Er wartet länger als das Übliche, STALE.sonst, bevor er verfällt)
-          const dur = this.speech.say(text, 'adam', { stale: 30, onStart: (dd) => (line = this.ui.megafon(text, dd + 1, name)), onDrop: () => line && (line.t = 0) });
+          // (gekauft: Er wartet länger als das Übliche, STALE.sonst, bevor er verfällt. Das Megafon klingt mit dem Satz,
+          // wenn er dran ist – opts.gong, wie OMIs Gong und der Zweiklang des Studios. Code-Audit 11 R43-D3, 20.12.2026:
+          // Es klang beim Einreihen, mitten in einen Satz von OMI oder dem Studio, und kurz vor einer Folge gekauft gut
+          // 25 s vor dem Wunsch, der hinter der Folge wartete – oder ganz ohne ihn, wenn er dort verfiel.)
+          const gong = { sec: 0, ton: () => this.audio.megafon() };
+          const dur = this.speech.say(text, 'adam', { stale: 30, gong, onStart: (dd) => (line = this.ui.megafon(text, dd + 1, name)), onDrop: () => line && (line.t = 0) });
           if (!dur) return;
           this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + 0.6);
         });

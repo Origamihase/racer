@@ -18,7 +18,7 @@ import { RADAR } from '../src/game/parts/ereignisse.js';
 import { MEGAFON_STALE } from '../src/game/game.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { readdirSync, readFileSync } from 'node:fs';
-import { STUDIO } from '../src/data.js';
+import { STUDIO, AKTIONEN, MEGAFON_WUENSCHE } from '../src/data.js';
 
 let fails = 0;
 let checks = 0;
@@ -993,6 +993,89 @@ function ok(cond, msg) {
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   ok(/speech\.say\(text, 'sprachstudio', \{[^}]*gong: zweiklang\(/.test(main), 'main.js abspannAnsage: Die Liedansage im Abspann trägt den Zweiklang nicht als gong');
   console.log('  Zweiklang des Studios: erst mit seinem Satz – hinter einer Durchsage nicht, für eine verfallene Liedansage nie');
+}
+
+// --- Das Megafon des Megafon-Wunschs klingt mit seinem Satz (Code-Audit 11 R43-D3) ---------------------------------
+// Der Wunsch aus dem Live-Bereich (AKTIONEN megafon) ruft Mini Adam durchs Megafon: Das Megafon (audio.megafon) gehört zu
+// seinem Satz wie OMIs Gong. Es klang beim Einreihen – mitten in einen Satz des Studios oder OMIs, und kurz vor einer
+// Folge gekauft gut 25 s vor dem Wunsch, der hinter der Folge wartete, oder ganz ohne ihn. Echtes Spiel (stream-sim) und
+// echte Sprachausgabe auf der Spielzeit; der Chat kauft auf dem echten Weg (updateEvents, Wurf auf den Megafon-Wunsch):
+// hinter einem langen Satz des Studios und kurz vor einer Folge. Jedes Megafon außerhalb einer Folge klingt, wenn sein
+// Wunsch beginnt, und dann spricht niemand sonst.
+{
+  const saved = { perf: performance.now, setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout };
+  let uhr = null;
+  let timers = [];
+  let tid = 0;
+  const nowMs = () => (uhr ? uhr.t * 1000 : 0);
+  performance.now = nowMs;
+  globalThis.setTimeout = (fn, ms = 0) => (timers.push({ id: ++tid, at: nowMs() + Math.max(0, ms), fn }), tid);
+  globalThis.clearTimeout = (id) => (timers = timers.filter((x) => x.id !== id));
+  const drain = () => {
+    for (let k = 0; k < 100; k++) {
+      timers.sort((a, b) => a.at - b.at || a.id - b.id);
+      if (!timers.length || timers[0].at > nowMs()) return;
+      timers.shift().fn();
+    }
+  };
+  const gezaehlt = { hinter: 0, folge: 0 };
+  try {
+    for (const lage of ['hinter', 'folge']) {
+      for (const seed of [3, 7, 11, 4242]) {
+        timers = [];
+        const sim = makeStream({ driver: DRIVERS.mittel, seed, endless: true });
+        const g = sim.game;
+        uhr = g;
+        const sp = new Speech();
+        g.speech = sp;
+        const wuensche = [];
+        const say = sp.say.bind(sp);
+        sp.say = (text, voice, o = {}) => {
+          if (!MEGAFON_WUENSCHE.includes(text)) return say(text, voice, o);
+          const r = { t0: g.t, starts: [], drops: [] };
+          wuensche.push(r);
+          return say(text, voice, { ...o, onStart: (d, x) => (r.starts.push(g.t), o.onStart?.(d, x)), onDrop: () => (r.drops.push(g.t), o.onDrop?.()) });
+        };
+        const toene = [];
+        const audio = g.audio;
+        g.audio = new Proxy(audio, { get: (t, k) => (k === 'megafon' ? () => toene.push({ t: g.t, tv: !!g.tv, wer: sp.current ? sp.current.text : null }) : t[k]) });
+        let kauf = null;
+        for (let i = 0; i < (30 * 60) / sim.DT && !g.over; i++) {
+          let zufall = null;
+          const frei = g.t > 60 && g.player.s > 2500 && !g.tv && !g.charging && !g.automat && !g.halt && !g.navi.stopping;
+          const passt = lage === 'hinter' ? !sp.current && !sp.queue.length && g.folgeIn() > 60 : g.navi.target && g.folgeIn() < 7;
+          if (!kauf && frei && passt) {
+            kauf = g.t;
+            if (lage === 'hinter') sp.say('Ein langer Satz des Sprachstudios, der noch eine ganze Weile weiterspricht, bis er endlich fertig ist.', 'sprachstudio', {});
+            g.T.trunk = 0;
+            const erlaubt = AKTIONEN.filter((x) => (!x.needs || g.up[x.needs]) && (x.id !== 'heyomi' || g.heyOmiKaufbar()));
+            const k = erlaubt.findIndex((x) => x.id === 'megafon');
+            zufall = Math.random;
+            if (k >= 0) Math.random = () => (k + 0.5) / erlaubt.length;
+          }
+          sim.step(sim.DT);
+          if (zufall) Math.random = zufall;
+          drain();
+          if (kauf !== null && g.t > kauf + 90) break;
+        }
+        const was = `${lage}/${seed}`;
+        const w = wuensche.filter((r) => r.t0 >= (kauf ?? Infinity));
+        if (kauf !== null && w.length) gezaehlt[lage]++;
+        for (const ton of toene.filter((x) => !x.tv)) {
+          const r = wuensche.find((q) => q.starts.some((t) => Math.abs(t - ton.t) < 1e-6));
+          ok(r && (ton.wer === null || MEGAFON_WUENSCHE.includes(ton.wer)), `${was}: Megafon bei ${ton.t.toFixed(1)} s ${r ? '' : 'ohne Beginn eines Wunschs '}${ton.wer && !MEGAFON_WUENSCHE.includes(ton.wer) ? '– es spricht gerade „' + ton.wer.slice(0, 40) + '“' : ''} (Wünsche: ${wuensche.map((q) => `${q.t0.toFixed(1)} → ${q.starts.map((t) => t.toFixed(1)).join(',') || (q.drops.length ? 'entfallen' : '–')}`).join('; ')})`);
+        }
+        for (const r of w) ok(r.starts.length <= toene.filter((x) => !x.tv && r.starts.includes(x.t)).length, `${was}: Wunsch ab ${r.starts.map((t) => t.toFixed(1)).join(',')} ohne sein Megafon`);
+        sp.stopAll();
+      }
+    }
+  } finally {
+    performance.now = saved.perf;
+    globalThis.setTimeout = saved.setTimeout;
+    globalThis.clearTimeout = saved.clearTimeout;
+  }
+  ok(gezaehlt.hinter >= 3, `Megafon-Wunsch hinter einem Satz des Studios nur ${gezaehlt.hinter}× gekauft`);
+  console.log(`  Megafon-Wunsch: das Megafon mit dem Satz (${gezaehlt.hinter}× hinter dem Studio, ${gezaehlt.folge}× kurz vor einer Folge gekauft)`);
 }
 
 // --- Ein Satz mit wortlaut gilt, wenn er gesagt wird (Code-Audit 11 R30-D2) ----------------------------------------
