@@ -152,16 +152,22 @@ export class Input {
     this.steer = 0;
     this.steerKey = 0;
     this.steerLog = [];
+    this.steerCancelled = false;
     this.analog = 0;
     this.lane = 0;
     this.throttle = 0;
     this.brake = 0;
+    this.pedalEdges = []; // Zeitpunkt und Tastenstand unmittelbar vor der Änderung (Tastatur und Touch)
+    this.pedalLog = []; // Abschnitte dieses Schritts bis zur letzten Änderung
+    this.digitalGas = this.digitalBrake = false;
     this.anyKey = false;
     this.lastPoll = now();
     this.vibration = true; // Einstellung „Vibration“ (Handy und Gamepad)
     // bis zur ersten Eingabe: Handy und Tablet spielen mit Touch
     this.lastDevice = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? 'touch' : 'keyboard';
     this.map = ACTIONS;
+    this.pads = []; // ein gemeinsamer Stand für Fahrt, Menü und Rütteln
+    this.padsBlocked = false;
     this.padPrev = {};
     this.padSteer = {};
     this.padSeen = new Set(); // Pads dieses poll (Index als Text)
@@ -202,7 +208,7 @@ export class Input {
       if (!this.codes.has(e.code)) return;
       this.codes.delete(e.code);
       if (a in STEER_DIR) this.sk.release(e.code, t);
-      this.syncKeys();
+      this.syncKeys(t);
       return;
     }
     // Wiederholungen zählen nicht – nur, ob die Taste gehalten wird. Eine Wiederholung ohne vorheriges Drücken
@@ -221,14 +227,46 @@ export class Input {
     this.codes.add(e.code);
     if (!this.keys.has(a)) this.pressed.add(a);
     if (a in STEER_DIR) this.sk.press(e.code, STEER_DIR[a], t);
-    this.syncKeys();
+    this.syncKeys(t);
   }
 
-  syncKeys() {
-    this.keys.forEach((a) => {
-      if (![...this.codes].some((c) => ACTIONS[c] === a)) this.keys.delete(a);
-    });
+  syncKeys(t) {
+    this.keys.clear();
     for (const c of this.codes) this.keys.add(ACTIONS[c]);
+    this.recordPedals(t);
+  }
+
+  touchPedal(key, down, t = now()) {
+    this.touch[key] = down;
+    this.recordPedals(t);
+  }
+
+  // Nur Änderungen des gemeinsamen Pedals zählen. Wer W hält und ↑ dazunimmt, beginnt keine neue Rampe.
+  recordPedals(t) {
+    const gas = this.keys.has('gas') || this.touch.gas;
+    const brake = this.keys.has('brake') || this.touch.brake;
+    if (gas === this.digitalGas && brake === this.digitalBrake) return;
+    // Verspätete Ereignisse bleiben in der Reihenfolge, in der der Browser sie zugestellt hat.
+    const last = this.pedalEdges.at(-1);
+    this.pedalEdges.push({ t: last ? Math.max(last.t, t) : t, gas: this.digitalGas, brake: this.digitalBrake });
+    this.digitalGas = gas;
+    this.digitalBrake = brake;
+  }
+
+  /** Wie bei der Lenkung bleibt ein kurzer Tipp zwischen zwei Bildern erhalten. Jeder Eintrag gilt bis zum
+   * angegebenen Anteil des Schritts. Danach gilt der Stand am Schrittende, auch vor einer noch wartenden Kante. */
+  takePedals(t, padGas, padBrake) {
+    const span = t - this.lastPoll;
+    this.pedalLog.length = 0;
+    for (const e of this.pedalEdges) {
+      if (e.t > t) break;
+      const until = span > 0 ? Math.max(0, (e.t - this.lastPoll) / span) : 0;
+      this.pedalLog.push({ until, gas: padGas || e.gas, brake: padBrake || e.brake });
+    }
+    if (this.pedalLog.length) this.pedalEdges.splice(0, this.pedalLog.length);
+    const next = this.pedalEdges[0];
+    this.gasKey = padGas || (next ? next.gas : this.digitalGas);
+    this.brakeKey = padBrake || (next ? next.brake : this.digitalBrake);
   }
 
   /** Alle Tasten loslassen (Fokusverlust, Menü zu). */
@@ -236,12 +274,32 @@ export class Input {
     this.codes.clear();
     this.keys.clear();
     this.sk.releaseAll(t);
+    this.discardSteering();
     // das Steuerkreuz ist damit auch los (noch gehalten, lenkt es beim nächsten poll wieder); padPrev bleibt, sonst
     // zählte ein gehaltener Knopf als neuer Druck
     this.padSteer = {};
     this.touch.left = this.touch.right = this.touch.gas = this.touch.brake = false;
-    this.touch.analog = 0;
+    this.touch.analog = this.touch.lane = 0;
+    this.pedalEdges.length = this.pedalLog.length = 0;
+    this.digitalGas = this.digitalBrake = false;
+    this.gasKey = this.brakeKey = false;
+    this.throttle = this.brake = this.gasTrigger = this.brakeTrigger = 0;
     if (this.onReleaseAll) this.onReleaseAll();
+  }
+
+  /** Eine erzwungene Freigabe ist kein kurzer Tipp. Auch ein noch nicht abgeholter Druck darf nach der
+   * Rückkehr keinen Spurwechsel auslösen. Bereits laufende Spurwechsel bleiben in der Fahrphysik erhalten. */
+  discardSteering() {
+    this.sk.edges.length = this.steerLog.length = 0;
+    this.sk.taken = this.steerKey = this.steer = this.sk.dir;
+    this.lane = this.analog = 0;
+    this.steerCancelled = true;
+  }
+
+  cancelSteer(id, t = now()) {
+    const active = this.sk.down.at(-1)?.id === id;
+    this.sk.release(id, t);
+    if (active) this.discardSteering();
   }
 
   /** Touch-Tasten (Bedienung „Tasten“) lenken wie die Tastatur, mit Zeitstempel. */
@@ -257,12 +315,14 @@ export class Input {
     const on = (e) => {
       e.preventDefault();
       this.lastDevice = 'touch';
-      if (action in this.touch) this.touch[action] = true;
+      if (action === 'gas' || action === 'brake') this.touchPedal(action, true, eventTime(e));
+      else if (action in this.touch) this.touch[action] = true;
       else this.pressed.add(action);
     };
     const off = (e) => {
       e.preventDefault();
-      if (action in this.touch) this.touch[action] = false;
+      if (action === 'gas' || action === 'brake') this.touchPedal(action, false, eventTime(e));
+      else if (action in this.touch) this.touch[action] = false;
     };
     el.addEventListener('pointerdown', on);
     el.addEventListener('pointerup', off);
@@ -272,7 +332,19 @@ export class Input {
     // geöffnet, trifft dieser click, was jetzt dort liegt: Am Handy hochkant lag unter ⏸ im Pausenmenü „Karte“, und
     // jedes Antippen von ⏸ öffnete die Karte (gefunden von der Safari-Probe am 08.12.2026). preventDefault auf
     // pointerdown verhindert diesen click nicht, auf touchend schon.
-    el.addEventListener('touchend', (e) => e.preventDefault(), { passive: false });
+    el.addEventListener('touchend', (e) => e.cancelable && e.preventDefault(), { passive: false });
+  }
+
+  /** Eine Seite kann die Gamepad-API haben, aber laut Permissions Policy nicht benutzen. Ein SecurityError
+   * gilt für dieses Dokument. Nach anderen, vorübergehenden Fehlern beim nächsten Schritt erneut versuchen. */
+  readGamepads() {
+    if (this.padsBlocked || typeof navigator === 'undefined') return [];
+    try {
+      return navigator.getGamepads?.() ?? [];
+    } catch (e) {
+      if (e?.name === 'SecurityError') this.padsBlocked = true;
+      return [];
+    }
   }
 
   /**
@@ -282,17 +354,17 @@ export class Input {
   poll(t = now()) {
     if (t < this.lastPoll) t = this.lastPoll;
     const tNow = Math.max(t, now());
-    let gas = this.keys.has('gas') || this.touch.gas ? 1 : 0;
-    let brake = this.keys.has('brake') || this.touch.brake ? 1 : 0;
+    let padGas = false;
+    let padBrake = false;
     // Pedal-Analog: Trigger am Gamepad (stufenlos). Ohne ihn kommt das Pedal von einer Taste, einem Knopf oder vom
     // Touch – das baut sich in der Fahrphysik beim Halten auf (Player PEDAL), der Trigger wirkt direkt
     let gasAn = 0;
     let brakeAn = 0;
     let analog = this.touch.analog || 0;
-    const pads = typeof navigator !== 'undefined' && navigator.getGamepads ? navigator.getGamepads() : [];
+    this.pads = this.readGamepads();
     const seen = this.padSeen;
     seen.clear();
-    for (const p of pads) {
+    for (const p of this.pads) {
       if (!p || !p.connected) continue;
       seen.add(String(p.index));
       // Stick: Totzone und sanfte Kennlinie; der Stick hat Vorrang vor dem Touch-Zug
@@ -305,8 +377,8 @@ export class Input {
       const lt = p.buttons[PAD_DRIVE.brake[0]]?.value || 0;
       if (rt > 0.05) gasAn = Math.max(gasAn, Math.min(1, (rt - 0.05) / 0.9));
       if (lt > 0.05) brakeAn = Math.max(brakeAn, Math.min(1, (lt - 0.05) / 0.9));
-      if (p.buttons[PAD_DRIVE.gas[1]]?.pressed) gas = 1;
-      if (p.buttons[PAD_DRIVE.brake[1]]?.pressed) brake = 1;
+      if (p.buttons[PAD_DRIVE.gas[1]]?.pressed) padGas = true;
+      if (p.buttons[PAD_DRIVE.brake[1]]?.pressed) padBrake = true;
       if (rt > 0.05 || lt > 0.05) this.lastDevice = 'gamepad';
       // Steuerkreuz: digital wie die Pfeiltasten (Zeitpunkt: letzte Meldung des Pads; nach t wartet die Kante wie eine
       // Taste auf ihren Teilschritt)
@@ -340,11 +412,12 @@ export class Input {
     // lenkt ein gehaltenes Steuerkreuz für immer weiter
     for (const id in this.padSteer) {
       if (seen.has(id.slice(3, id.indexOf(':')))) continue;
-      if (this.padSteer[id]) this.sk.release(id, t);
+      if (this.padSteer[id]) this.cancelSteer(id, t);
       delete this.padSteer[id];
     }
     for (const key in this.padPrev) if (!seen.has(key.slice(0, key.indexOf(':')))) delete this.padPrev[key];
     this.sk.take(this.lastPoll, t, this.steerLog);
+    this.takePedals(t, padGas, padBrake);
     this.lastPoll = t;
     this.analog = Math.max(-1, Math.min(1, analog));
     // steerKey: Lenktasten am Ende des Schritts (zu steerLog); steer: mit Taste deren Richtung, sonst der stufenlose Wert
@@ -352,19 +425,19 @@ export class Input {
     this.steer = this.steerKey !== 0 ? this.steerKey : this.analog;
     this.lane = this.touch.lane;
     this.touch.lane = 0;
-    // gasKey/brakeKey: das Pedal kommt von einer Taste (digital) und nicht von einem weiter gedrückten Trigger
-    this.gasKey = gas > 0 && gas > gasAn;
-    this.brakeKey = brake > 0 && brake > brakeAn;
-    this.throttle = Math.max(gas, gasAn);
-    this.brake = Math.max(brake, brakeAn);
+    // Den Trigger erst in Player mit der aufgebauten Kraft der Taste vergleichen.
+    this.gasTrigger = gasAn;
+    this.brakeTrigger = brakeAn;
+    this.throttle = this.gasKey ? 1 : gasAn;
+    this.brake = this.brakeKey ? 1 : brakeAn;
   }
 
   /** Rütteln: Gamepad (wo der Browser es kann) und Handy (Einstellung „Vibration“). */
   rumble(strength = 0.5, ms = 120) {
     if (!this.vibration) return;
     try {
-      if (this.lastDevice === 'gamepad' && navigator.getGamepads) {
-        for (const p of navigator.getGamepads()) {
+      if (this.lastDevice === 'gamepad') {
+        for (const p of this.pads) {
           const va = p && p.vibrationActuator;
           if (va && va.playEffect) {
             va.playEffect('dual-rumble', { duration: ms, strongMagnitude: Math.min(1, strength), weakMagnitude: Math.min(1, strength * 0.6 + 0.2) }).catch(() => {});
@@ -388,5 +461,6 @@ export class Input {
   endFrame() {
     this.pressed.clear();
     this.anyKey = false;
+    this.steerCancelled = false;
   }
 }

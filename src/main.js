@@ -1105,7 +1105,7 @@ const menuPad = { prev: {} };
  * (sonst schließt der Start-Knopf, der gerade pausiert hat, das Pausenmenü im nächsten Bild wieder). */
 function pollMenuPad(active) {
   // (alle verbundenen Pads zusammen, wie in der Fahrt – input.js menuPadState, Audit 11 R9-I1)
-  const now = menuPadState(navigator.getGamepads ? navigator.getGamepads() : []);
+  const now = menuPadState(input.pads);
   // (← →: Steuerkreuz oder linker Stick, je Druck ein Schritt am gewählten Regler – Audit 8, Befund UT-5, 16.12.2026)
   const edge = (k) => now[k] && !menuPad.prev[k];
   let dir = 0;
@@ -1333,6 +1333,7 @@ function step(dt, { render = true, t } = {}) {
         steer: SPIEGEL.on ? -input.steer : input.steer,
         steerKey: SPIEGEL.on ? -input.steerKey : input.steerKey,
         steerLog: SPIEGEL.on ? spiegelLog(input.steerLog) : input.steerLog,
+        steerCancelled: input.steerCancelled,
         analog: SPIEGEL.on ? -input.analog : input.analog,
         lane: SPIEGEL.on ? -input.lane : input.lane,
         throttle: input.throttle,
@@ -1340,6 +1341,9 @@ function step(dt, { render = true, t } = {}) {
         // Pedale von Tasten, Knöpfen oder Touch bauen sich beim Halten auf (Player PEDAL), Trigger wirken direkt
         gasKey: input.gasKey,
         brakeKey: input.brakeKey,
+        gasTrigger: input.gasTrigger,
+        brakeTrigger: input.brakeTrigger,
+        pedalLog: input.pedalLog,
         // nur diese Steuerung (die eigenen Eingaben des Spielers) darf den Rückwärtsgang einlegen
         reverse: true,
         horn: input.take('horn'),
