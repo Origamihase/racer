@@ -14,7 +14,8 @@ import { Chassis, CHASSIS } from '../src/game/chassis.js';
 import { ROAD } from '../src/textures.js';
 import { SHOP } from '../src/data.js';
 import { Trip, J, PROFILES } from '../src/game/trip.js';
-import { limitsFor } from '../src/world/xxl/plan.js';
+import { limitsFor, autoDrive, autoTarget } from '../src/world/xxl/plan.js';
+import { places } from '../src/map/graph.js';
 import { mulberry32 } from '../src/util.js';
 import { Baustelle } from '../src/game/baustelle.js';
 import { BAU, BAU_LEN, bauShift, bauShiftRate } from '../src/world/baustelle-plan.js';
@@ -583,6 +584,75 @@ section('Baustelle: Spuren der Gasse');
   };
   scan('');
   check('jedes setLimits mit verschobenen Grenzen gibt die Spuren mit', ohne.length === 0, ohne.join(' · '));
+}
+
+// --- 4c. Spurwechsel in eine Spur, die es nicht mehr gibt ---------------------------------------------------------------
+// Ein Spurwechsel per Wischen oder Tipp läuft, bis der Wagen in der Zielspur steht. Verschwindet sie unterwegs – die
+// Ausfahrt ist genommen, die Baustelle sperrt sie –, ist er vorbei, und der Spurhalteassistent führt in eine Spur, die
+// es gibt (Audit 11 R50-F1, 20.12.2026: Wer kurz vor der Gabelung doch nach links wischte, fuhr auf der Rampe 12 s
+// freihändig an der Leitplanke entlang, 22 Schrammen; schmolz die Zielspur in einer Verengung weg, lehnte der Wagen an
+// der Grenze, bis es sie wieder gab).
+section('Spurwechsel in eine Spur, die es nicht mehr gibt');
+{
+  // echte Fahrt: Der Autopilot fährt auf den Ausfädelstreifen der geplanten Ausfahrt, d Meter vor der Gabelung wischt
+  // der Fahrer nach links und lässt dann los (Strom hält das Tempo, wie der Spieler ohne Tempomat)
+  const reue = (d) => {
+    const trip = new Trip({ rng: mulberry32(7) });
+    trip.setTarget(places.findIndex((q) => q.name === 'Fulda'));
+    const p = new Player();
+    p.reset({});
+    p.speed = 60 * KMH;
+    p.x = trip.x;
+    const lim = {};
+    let frei = false;
+    let gabel = null;
+    let rails = 0;
+    let seit = 0;
+    let lcAus = null;
+    for (let i = 0; i < 60 * 400 && seit < 15; i++) {
+      p.setLimits(limitsFor(trip, lim));
+      const ctl = { steer: 0, steerKey: 0, steerLog: [], analog: 0, throttle: 0, brake: 0, lane: 0 };
+      const f = trip.section.fork;
+      if (!frei && f && !f.taken && trip.planFor(f) === 'exit' && p.x > 8 && trip.s >= f.s - d) {
+        frei = true;
+        ctl.lane = -1;
+      }
+      if (!frei) autoDrive(ctl, p, autoTarget(trip), Math.min(lim.vmax, 100 * KMH), 0);
+      else {
+        ctl.throttle = p.speed < 70 * KMH ? 0.5 : 0;
+        seit += 1 / 60;
+      }
+      p.update(1 / 60, ctl, {});
+      if (frei) rails += p.events.filter((e) => e.type === 'rail').length;
+      trip.update(p.s, p.x);
+      for (const e of trip.events) if (e.type === 'fork' && frei && !gabel) gabel = e.taken;
+      if (gabel === 'exit' && lcAus === null && !p.laneChanging) lcAus = seit;
+    }
+    return { gabel, rails, lcAus, x: p.x, kind: trip.section.kind };
+  };
+  for (const d of [2, 4]) {
+    const r = reue(d);
+    check(`${d} m vor der Gabelung nach links gewischt: Ausfahrt genommen (der Wagen war noch auf dem Streifen)`, r.gabel === 'exit', String(r.gabel));
+    check(`… danach keine Schramme an der Leitplanke der Rampe, der Spurwechsel endet gleich`, r.rails <= 1 && r.lcAus !== null && r.lcAus < 1, `${r.rails} Schrammen, Spurwechsel vorbei nach ${r.lcAus === null ? '–' : f3(r.lcAus)} s`);
+    check(`… und der Assistent führt in die Spur der Rampe bzw. Straße (x = ${J.L0} ± 0,3 m)`, Math.abs(r.x - J.L0) < 0.3, `${r.kind} x = ${f3(r.x)}`);
+  }
+  // Verengung: Mitten im Wischen nach links schließen die beiden linken Spuren (Grenze 1,7 m links der dritten)
+  const p = new Player();
+  p.reset({});
+  p.configure({ laneAssist: 'sanft' });
+  p.speed = 100 * KMH;
+  p.x = LANE(2);
+  const ctl = { steer: 0, steerKey: 0, steerLog: [], analog: 0, throttle: 0, brake: 0, lane: -1 };
+  p.update(1 / 60, ctl, {});
+  ctl.lane = 0;
+  for (let i = 0; i < 12; i++) p.update(1 / 60, ctl, {});
+  p.setLimits({ left: LANE(2) - 1.7, lanes: [LANE(2), LANE(3)] });
+  let rails = 0;
+  for (let i = 0; i < 60 * 6; i++) {
+    p.update(1 / 60, ctl, {});
+    rails += p.events.filter((e) => e.type === 'rail').length;
+  }
+  check('Verengung mitten im Spurwechsel: höchstens eine Schramme, nach 6 s mitten in der dritten Spur', rails <= 1 && Math.abs(p.x - LANE(2)) < 0.05 && !p.laneChanging, `${rails} Schrammen, x = ${f3(p.x)}, Spurwechsel ${p.laneChanging ? 'läuft noch' : 'vorbei'}`);
 }
 
 // --- 5. Kurven ----------------------------------------------------------------------------------------------------

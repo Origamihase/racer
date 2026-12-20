@@ -295,6 +295,14 @@ export class SteerControl {
       this.lc.to += lv * opts.h;
       this.lc.from += lv * opts.h;
     }
+    // gibt es die Zielspur nicht mehr (die Ausfahrt ist genommen, die Baustelle sperrt sie, das Autobahnende drängt
+    // die Spuren zusammen), ist der Spurwechsel vorbei: Der Spurhalteassistent führt in eine Spur, die es gibt. (Audit
+    // 11 R50-F1: Wer 2 bis 6 m vor der Gabelung nach links wischte, fuhr auf der Rampe 12 s lang freihändig an der
+    // Leitplanke entlang – 22 Schrammen –, die Zielspur der Autobahn neben sich, und erreichte sie erst dahinter)
+    if (this.lc && !laneNear(opts.lanes, this.lc.to)) {
+      this.lc = null;
+      this.chain = null;
+    }
     // Querfahrt, mit der Assistent und Spurwechsel der wandernden Spur folgen: um die Verzögerung der drei Glieder
     // (je 1/up beim Zunehmen, 1/down beim Abnehmen) vorausgeschätzt. Sonst hinkt der Wagen ihr nach – bei kleiner
     // Lenkempfindlichkeit (langsamere Glieder) bis 0,36 m neben der Mitte der Gassenspur (Code-Audit 10, W4)
@@ -411,6 +419,12 @@ export function nearestLane(lanes, x) {
   let best = lanes[0];
   for (const c of lanes) if (Math.abs(c - x) < Math.abs(best - x)) best = c;
   return best;
+}
+
+/** Liegt eine der Spurmitten höchstens 0,5 m von x? (Die Zielspur eines Spurwechsels gibt es noch.) */
+export function laneNear(lanes, x) {
+  for (const c of lanes) if (Math.abs(c - x) <= 0.5) return true;
+  return false;
 }
 
 /** Nächste Spurmitte in Richtung dir, mindestens 0,9 m entfernt (sonst wäre es nur ein Zurechtrücken). */
