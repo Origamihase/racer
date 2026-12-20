@@ -483,7 +483,9 @@ const uiFacade = {
   jobDone: (text) => ui.jobDone(text),
   wette: (row) => ui.wette(row),
   photo: (kmh, clock, limit) => requestPhoto({ kmh, clock, limit }),
-  brunnenTV: (n, name, rubrik) => ui.brunnenTV(n, name, rubrik),
+  // (logo: der Name der Sendung in einer Sprachversion, „FountainTV“ – Code-Audit 11 R37-B1: Die Fassade reichte ihn
+  // nicht weiter, die Bauchbinde sagte in den USA, England, Irland und Kanada immer „BrunnenTV“)
+  brunnenTV: (n, name, rubrik, logo) => ui.brunnenTV(n, name, rubrik, logo),
   brunnenAntwort: (t, d, l) => ui.brunnenAntwort(t, d, l),
   wertung: (w, t) => ui.wertung(w, t),
 };
