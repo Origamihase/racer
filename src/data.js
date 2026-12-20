@@ -628,7 +628,7 @@ export const CHAT = {
     '[langsam] Trödel-Adam 🐌', 'Chat schläft. Der Schlaf-Stream ist doch samstags 💤',
     'Weckt mich, wenn ein Brunnen kommt', 'Hab nebenbei den Müll getrennt. Rechts Plastik, links Restmüll ♻️',
     'Ich wusste, dass das eskaliert … tut es aber nicht 😴', 'zzz',
-    'Ich bin einfach mit der Gesamtsituation unzufrieden 😤', '[ziel] Hauptsache ankommen. Notfalls in Siegen 😂',
+    'Ich bin einfach mit der Gesamtsituation unzufrieden 😤', '[ziel sonstwo] Hauptsache ankommen. Notfalls in Siegen 😂',
     '[langsam] Schneller, beim Drive-in werden die Pommes kalt 🍟'],
   // Running Gags aus dem Stream (Recherche memes-A, die stärksten zuerst), jede Zeile nur, wenn sie zum Moment passt
   // (Stichworte: game.js FACTS) – sonst plaudert der Chat wie immer (Game.updateChat, MEME_SHARE)

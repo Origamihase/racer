@@ -291,6 +291,29 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
       }
     }
     ok(geprueft >= 1, `Durchsagen, die einen Ort als Gebot nennen: nur ${geprueft} geprüft`);
+    // ebenso eine Chatzeile über das Navi-Ziel ([ziel]), die einen Ort als Ausweichziel nennt („Hauptsache ankommen.
+    // Notfalls in Siegen 😂“): nie, während genau dieser Ort das Navi-Ziel ist (Code-Audit 11 R54-T2, 20.12.2026, nach
+    // Michaels Regel „Ansagen müssen zur aktuellen Situation passen“). Gegenprobe mit einem anderen Ziel.
+    const { CHAT } = await import('../src/data.js');
+    const zeilen = Object.values(CHAT).flatMap((v) => (Array.isArray(v) ? v : [])).filter((l) => typeof l === 'string' && /^\[[^\]]*\bziel\b/.test(l));
+    let chatGeprueft = 0;
+    for (const l of zeilen) {
+      const tags = l.slice(1, l.indexOf(']')).split(' ');
+      for (const p of places.filter((q) => INSIDER_ORTE[q.name]?.special && new RegExp(`\\b(in|nach) ${q.name}\\b`).test(l))) {
+        const gilt = (target) => tags.every((k) => {
+          const sg = { navi: { target, targets: alleZiele, been: new Set(), driveSecs: () => 700, clockSecs: () => 900 }, world: { trip: () => ({ home: -1 }) }, auction: { phase: 'offen' } };
+          try {
+            return FACTS[k](sg);
+          } catch {
+            return true;
+          }
+        });
+        chatGeprueft++;
+        ok(gilt(zielVon(anderer)), `Gegenprobe Chat: ${l} gilt nicht mit Ziel ${anderer.name}`);
+        ok(!gilt(zielVon(p)), `Chatzeile nennt ${p.name} als Ausweichziel, obwohl ${p.name} schon im Navi steht: ${l}`);
+      }
+    }
+    ok(chatGeprueft >= 1, `Chatzeilen mit Ausweichziel: nur ${chatGeprueft} geprüft`);
     g.navi.target = { name: 'Dreieich', goal: 'Bärenbrunnen, Dreieich' };
   }
   // im Stream (20 Minuten, Simulator): öfter als vorher (29 je 20 min), im Schnitt alle 25 bis 45 s beim Fahren, nie

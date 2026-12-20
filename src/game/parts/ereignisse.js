@@ -144,6 +144,9 @@ export const FACTS = {
     const tr = g.world && g.world.trip ? g.world.trip() : null;
     return !(nv.been && nv.been.has(s.place)) && !(tr && tr.home === s.place);
   },
+  // (sonstwo: Siegen steht nicht als Navi-Ziel im Navi – „Hauptsache ankommen. Notfalls in Siegen 😂“ wäre mit Siegen als
+  // Ziel kein Ausweichziel mehr. Code-Audit 11 R54-T2, 20.12.2026)
+  sonstwo: (g) => !(g.navi.target && g.navi.target.special === 'siegen'),
   gifhorn: (g) => !!g.navi.target && g.navi.target.special === 'gifhorn',
   akku: (g) => g.player.battery < 25,
   party: (g) => g.eco.level >= 4,
