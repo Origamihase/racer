@@ -683,8 +683,10 @@ export class EreignissePart {
     // 4242 des Wololo-Prüfstands, 19.12.2026)
     if (T.trunk <= 0 && p.s > 2000 && !this.tv && !this.charging && !this.automat && !this.halt && !this.navi.stopping) {
       T.trunk = rand(140, 220);
-      // („Hey OMI“ nur, wenn die Bitte noch sprechen kann: heyOmiKaufbar)
-      const a = pick(AKTIONEN.filter((x) => (!x.needs || this.up[x.needs]) && (x.id !== 'heyomi' || this.heyOmiKaufbar())));
+      // („Hey OMI“ nur, wenn die Bitte noch sprechen kann: heyOmiKaufbar. Der Megafon-Wunsch ebenso nicht kurz vor einer
+      // Folge – wie die Hymne mindestens HYMNE_VOR_FOLGE Sekunden davor: Er spricht nie in sie, wartet hinter ihr und
+      // verfiel dort nach seiner Frist bezahlt und ungehört. Code-Audit 11 R43-D4, 20.12.2026)
+      const a = pick(AKTIONEN.filter((x) => (!x.needs || this.up[x.needs]) && (x.id !== 'heyomi' || this.heyOmiKaufbar()) && (x.id !== 'megafon' || this.folgeIn() >= HYMNE_VOR_FOLGE)));
       const name = viewerName();
       this.donate(name, a.price, a.name, { label: 'Aktionen' });
       this.eco.cheer('funny');

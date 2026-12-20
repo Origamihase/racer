@@ -1019,9 +1019,10 @@ function ok(cond, msg) {
     }
   };
   const gezaehlt = { hinter: 0, folge: 0 };
+  let versucht = 0;
   try {
     for (const lage of ['hinter', 'folge']) {
-      for (const seed of [3, 7, 11, 4242]) {
+      for (const seed of lage === 'hinter' ? [3, 7, 11, 4242] : [3, 7, 11, 4242, 12, 1]) {
         timers = [];
         const sim = makeStream({ driver: DRIVERS.mittel, seed, endless: true });
         const g = sim.game;
@@ -1061,6 +1062,13 @@ function ok(cond, msg) {
         const was = `${lage}/${seed}`;
         const w = wuensche.filter((r) => r.t0 >= (kauf ?? Infinity));
         if (kauf !== null && w.length) gezaehlt[lage]++;
+        // (R43-D4: Wer kurz vor der Folge den Wunsch kauft, hört ihn – sonst kauft dort niemand den Megafon-Wunsch;
+        // er verfiel hinter der Folge bezahlt und ungehört)
+        if (lage === 'folge' && kauf !== null) {
+          versucht++;
+          const dank = sim.log.chat.some((m) => /»Megafon-Wunsch«/.test(m.text) && m.t >= kauf && m.t < kauf + 0.1);
+          if (dank) ok(w.some((r) => r.starts.length), `${was}: Megafon-Wunsch kurz vor der Folge gekauft (${kauf.toFixed(1)} s), nie zu hören (${w.map((r) => (r.drops.length ? 'entfallen ' + r.drops[0].toFixed(1) : '–')).join(', ')})`);
+        }
         for (const ton of toene.filter((x) => !x.tv)) {
           const r = wuensche.find((q) => q.starts.some((t) => Math.abs(t - ton.t) < 1e-6));
           ok(r && (ton.wer === null || MEGAFON_WUENSCHE.includes(ton.wer)), `${was}: Megafon bei ${ton.t.toFixed(1)} s ${r ? '' : 'ohne Beginn eines Wunschs '}${ton.wer && !MEGAFON_WUENSCHE.includes(ton.wer) ? '– es spricht gerade „' + ton.wer.slice(0, 40) + '“' : ''} (Wünsche: ${wuensche.map((q) => `${q.t0.toFixed(1)} → ${q.starts.map((t) => t.toFixed(1)).join(',') || (q.drops.length ? 'entfallen' : '–')}`).join('; ')})`);
@@ -1075,6 +1083,7 @@ function ok(cond, msg) {
     globalThis.clearTimeout = saved.clearTimeout;
   }
   ok(gezaehlt.hinter >= 3, `Megafon-Wunsch hinter einem Satz des Studios nur ${gezaehlt.hinter}× gekauft`);
+  ok(versucht >= 6, `kurz vor einer Folge nur ${versucht}× gewürfelt`);
   console.log(`  Megafon-Wunsch: das Megafon mit dem Satz (${gezaehlt.hinter}× hinter dem Studio, ${gezaehlt.folge}× kurz vor einer Folge gekauft)`);
 }
 
