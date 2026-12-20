@@ -290,12 +290,18 @@
       const gasEl = $('.t-gas', tc);
       const stopEl = $('.t-stop', tc);
       const pillen = [['.t-stop', ['Ladestopp einplanen', 'Jetzt laden']], ['.t-way', [null]], ['.t-kg', [null]]].filter(([s]) => $(s, tc));
-      const vorher = { tasten: tc.classList.contains('tc-tasten'), gas: gasEl.textContent, stop: stopEl && stopEl.lastChild.textContent, show: pillen.map(([s]) => $(s, tc).classList.contains('show')) };
+      const vorher = { tasten: tc.classList.contains('tc-tasten'), cruise: tc.classList.contains('tc-cruise'), gas: gasEl.textContent, stop: stopEl && stopEl.lastChild.textContent, show: pillen.map(([s]) => $(s, tc).classList.contains('show')) };
       const zu = [];
+      // („Strom +“ mit dem Tempomat, wie touch.js ihn zeigt: mit der Klasse tc-cruise – deren Schrift soll kleiner sein,
+      // nicht größer; hochkant überstimmte sie die kleinere Schrift der schmalen Handys, und die Aufschrift wuchs beim
+      // Einschalten des Tempomats von 13 auf 15 px. Code-Audit 11 R50-D1)
+      const schrift = {};
       for (const tasten of [false, true]) {
         tc.classList.toggle('tc-tasten', tasten);
         for (const gas of ['Strom', 'Strom +']) {
           gasEl.textContent = gas;
+          tc.classList.toggle('tc-cruise', gas !== 'Strom');
+          schrift[gas] = parseFloat(getComputedStyle(gasEl).fontSize);
           for (const [sel, labels] of pillen) {
             for (const label of labels) {
               for (const [s] of pillen) $(s, tc).classList.toggle('show', s === sel);
@@ -308,7 +314,9 @@
           }
         }
       }
+      if (schrift['Strom +'] > schrift.Strom) zu.push(`„Strom +“ (Tempomat) in ${schrift['Strom +']} px größer als „Strom“ in ${schrift.Strom} px`);
       tc.classList.toggle('tc-tasten', vorher.tasten);
+      tc.classList.toggle('tc-cruise', vorher.cruise);
       gasEl.textContent = vorher.gas;
       if (stopEl) stopEl.lastChild.textContent = vorher.stop;
       pillen.forEach(([s], i) => $(s, tc).classList.toggle('show', vorher.show[i]));

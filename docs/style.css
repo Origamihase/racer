@@ -652,6 +652,9 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
   .tc-hint { left: 12px; bottom: 30px; width: calc(var(--tb) * 2 + 10px); height: 52px; font-size: 13px; }
   .touch .t-brake.tc-pedal { right: calc(22px + var(--tb)); width: calc(var(--tb) * 1.14); height: calc(var(--tb) * 1.14); font-size: 15px; }
   .touch .t-gas.tc-pedal { width: var(--tb); height: var(--tb); font-size: 13px; }
+  /* (mit dem Tempomat „Strom +“ eine Spur kleiner, wie überall – die Regel .tc-cruise oben überstimmte hier die 13 px, und
+     die Aufschrift wuchs beim Einschalten auf 15 px. Code-Audit 11 R50-D1) */
+  .touch.tc-cruise .t-gas.tc-pedal { font-size: 12px; }
 }
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
   .tc-hint { left: 14px; bottom: 22px; width: 168px; height: 52px; font-size: 14px; }
