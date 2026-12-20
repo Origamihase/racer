@@ -210,6 +210,37 @@ const weg = { orte: 0, ueber: 0, zahlen: 0, flug: 0 };
   k.mount(lauscht(node('section')), { save: structuredClone(DEFAULT_SAVE), nav: { trip } });
   vergleiche('Pause, unterwegs nach Würzburg', k, -1, (i) => (trip.setTarget(i, false), { km: trip.reach().km, ueber: trip.ueberfahrten() }), 'von hier');
   k.stop();
+  // … und kurz vor dem Navi-Ziel, noch nicht im Ort (Rampe, Zubringer): die Zahl des Navis, nicht „Du bist hier“ (Code-Audit
+  // 11 R41-W2: Unter 1 km hieß es dort schon „Du bist hier“, auf der Rampe der Ausfahrt Hanau neben „1000 m“ im Navi)
+  {
+    const t = new Trip({ start: startNode('Erlensee'), place: startPlace('Erlensee') });
+    const hanau = name('Hanau');
+    t.setTarget(hanau, false);
+    let vx = J.L0;
+    const falsch = [];
+    let n = 0;
+    const kk = new MapScreen();
+    kk.mount(lauscht(node('section')), { save: structuredClone(DEFAULT_SAVE), nav: { trip: t } });
+    while (t.target === hanau && t.s < 40000) {
+      const s = t.s + 5;
+      const sec = t.section;
+      if (sec.kind === 'ab') {
+        const f = sec.fork;
+        if (f && !f.taken && f.s - s < J.decel - 20) vx = f.forced || t.planFor(f) === 'exit' ? J.L0 : 5.625;
+        else if (s - sec.s0 > J.accel) vx = 5.625;
+      } else vx = J.L0;
+      const p0 = t.profile(s);
+      t.update(s, Math.min(Math.max(vx, p0.xmin), p0.xmax));
+      const c = t.section;
+      if (t.target !== hanau || (c.kind === 'stadt' && c.place === hanau) || t.reach().km > 2 || Math.round(t.s) % 50 > 4) continue;
+      n++;
+      const ist = zeile(kk, hanau);
+      const s2 = `${fmtKm(t.reach().km)} Straßenweg von hier`;
+      if (ist !== s2) falsch.push(`${c.kind} bei ${Math.round(t.s)} m: „${ist}“ statt „${s2}“`);
+    }
+    kk.stop();
+    ok(n >= 10 && !falsch.length, `Weg kurz vor dem Ziel Hanau (${n} Stellen): ${falsch.slice(0, 4).join('; ')}`);
+  }
   ok(weg.ueber >= 20 && weg.flug >= 10 && weg.zahlen >= 60, `Weg: Prüfstand ohne Überfahrten, ohne Flüge oder ohne Orte (${JSON.stringify(weg)})`);
 }
 

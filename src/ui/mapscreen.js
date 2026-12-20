@@ -116,7 +116,9 @@ const UEBER_TEXT = { Fähre: 'mit der Fähre', Autozug: 'mit dem Autozug', Eurot
  * „7.162 km ab Erlensee, per Luftfracht“ (jede Art einmal, der Reihe nach).
  */
 export function wegText(w, ab) {
-  if (w.km < 1) return 'Du bist hier';
+  // (nur im Ort selbst, MapScreen.weg: km 0. Code-Audit 11 R41-W2: Mit „unter 1 km“ stand beim Navi-Ziel schon auf der
+  // Rampe der Ausfahrt „Du bist hier“, das Navi sagte „1000 m“)
+  if (w.km === 0) return 'Du bist hier';
   if (!Number.isFinite(w.km)) return `Kein Weg ${ab}`;
   if (!w.ueber.length) return `${fmtKm(w.km)} Straßenweg ${ab}`;
   const arten = [...new Set(w.ueber.map((sec) => deRoad(sec.de).label))];
