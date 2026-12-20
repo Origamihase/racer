@@ -15,7 +15,7 @@ import { MANOEUVRE } from '../src/game/game.js';
 import { Stammgaeste, cleanStamm, STAMM_CFG } from '../src/game/stamm.js';
 import { PRAISE } from '../src/game/studio.js';
 import { startMemory, episodeMemory, rekordMemory } from '../src/game/gedaechtnis.js';
-import { WETTE } from '../src/game/wetten.js';
+import { WETTE, WETTEN } from '../src/game/wetten.js';
 import { BAU, BAU_LEN, bauGasse, bauShift, bauLaneClosed, bakenBetween, GELB, gelbRand, gelbLeit, gelbPhase, gelbDecke, bauStil, bauStilName, bauGeraet, bauSchildArt } from '../src/world/baustelle-plan.js';
 import { tempoArt, tempoZahl } from '../src/world/tempo-land.js';
 import { ROAD } from '../src/textures.js';
@@ -517,6 +517,28 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     ok(g.muster.stats.gruss === 1 && S.log.toast.some((x) => x.key === 'schwer'), `Gruß an den reisenden Brunnen: ${g.muster.stats.gruss}`);
     S.step(3);
     ok(S.log.chat.some((c) => MUSTER_LINES.schwer.includes(c.text)) && S.log.chat.some((c) => MUSTER_LINES.gruss.includes(c.text)), 'Chat sieht den reisenden Brunnen nicht');
+  }
+
+  // Die Hupe hat mehrere Empfänger: Der reisende Brunnen, der noch gegrüßt werden will, geht einem Wettangebot vor wie
+  // ein Brunnen am Rand (Code-Audit 11 R46-W3, 20.12.2026: Stand ein Angebot, nahm die Hupe die Wette an, der Brunnen
+  // auf dem Tieflader blieb ungegrüßt – auch der Five-Jobs-Job „Den Brunnen auf Reisen anhupen“). Solange er wartet,
+  // bietet niemand eine Wette an; stand das Angebot schon, grüßt die erste Hupe ihn, die zweite nimmt die Wette an.
+  {
+    const tr = new Traffic({ add() {} }, { emit() {} });
+    const S = makeStream({ driver: DRIVERS.mittel, seed: 3, endless: true, traffic: tr });
+    const g = S.game;
+    for (let i = 0; i < 400 && g.world.trip().section.kind !== 'ab'; i++) S.step(1);
+    S.step(5);
+    tr.reset();
+    ok(g.muster.start('schwer'), 'Schwertransport (Hupe und Wette) kommt nicht');
+    S.step(8);
+    ok(!g.wetten.quiet(), 'Ein Wettangebot ist möglich, während der reisende Brunnen auf seinen Gruß wartet');
+    g.muster.schwer.car.s = g.player.s + 60;
+    g.wetten.offer = { kind: 'sauber', w: WETTEN.sauber.make(g, () => 0), name: 'Prüfer', text: 'Eine Minute ohne Kratzer', until: g.t + 12 };
+    g.honk();
+    ok(g.muster.stats.gruss === 1 && !g.wetten.bet, `Erste Hupe mit Angebot neben dem reisenden Brunnen: Gruß ${g.muster.stats.gruss}, Wette ${g.wetten.bet ? 'angenommen' : 'offen'}`);
+    g.honk();
+    ok(g.muster.stats.gruss === 1 && !!g.wetten.bet, `Zweite Hupe: Gruß ${g.muster.stats.gruss}, Wette ${g.wetten.bet ? 'angenommen' : 'nicht angenommen'}`);
   }
 
   // von selbst: Muster kommen, und keines kurz vor einer Ausfahrt, die der Plan nimmt (man sähe es nie)

@@ -119,8 +119,9 @@ export class Wetten {
   /** Passt gerade ein Angebot (nichts anderes läuft, das die Hupe oder die Aufmerksamkeit braucht)? */
   quiet() {
     const g = this.g;
-    // (läuft der Lava-Countdown, gehört ihm die Zeile am Rand: lava.js)
-    return !g.tv && !g.charging && !g.automat && !(g.funkloch > 0) && !g.stuck && !g.navi.stopping && !(g.landmark && !g.landmark.greeted) && g.player.kmh > 40 && !(g.lava && (g.lava.on || g.lava.waiting));
+    // (läuft der Lava-Countdown, gehört ihm die Zeile am Rand: lava.js; der reisende Brunnen, der noch gegrüßt werden
+    // will, braucht die Hupe wie einer am Rand: muster.js grussOffen, R46-W3)
+    return !g.tv && !g.muster?.grussOffen?.() && !g.charging && !g.automat && !(g.funkloch > 0) && !g.stuck && !g.navi.stopping && !(g.landmark && !g.landmark.greeted) && g.player.kmh > 40 && !(g.lava && (g.lava.on || g.lava.waiting));
   }
 
   /**
@@ -178,8 +179,10 @@ export class Wetten {
   horn() {
     const g = this.g;
     const o = this.offer;
-    // (ein Brunnen oder Elsa, die gerade gegrüßt werden wollen, gehen vor: Die Hupe gilt ihnen)
-    if (!o || this.bet || (g.landmark && g.landmark.seen && !g.landmark.greeted)) return false;
+    // (ein Brunnen oder Elsa, die gerade gegrüßt werden wollen, gehen vor: Die Hupe gilt ihnen – auch der Brunnen auf dem
+    // Tieflader in Grußweite, muster.js grussOffen. Code-Audit 11 R46-W3, 20.12.2026: Stand ein Angebot, nahm die Hupe
+    // die Wette an, und der reisende Brunnen blieb ungegrüßt – auch der Five-Jobs-Job „Den Brunnen auf Reisen anhupen“)
+    if (!o || this.bet || (g.landmark && g.landmark.seen && !g.landmark.greeted) || g.muster?.grussOffen?.(true)) return false;
     this.offer = null;
     const t0 = this.now(o.w);
     this.bet = { ...o, ...o.w, t0, end: t0 + o.w.secs, seen: t0 };
