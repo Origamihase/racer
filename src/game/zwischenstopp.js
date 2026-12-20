@@ -84,6 +84,11 @@ const RASTHOF = /\(Rasthof\)/;
  * besucht, nicht das Ziel und nicht der Ort, in dem der Wagen gerade ist. Gerechnet auf der Karte (graph.js): vom Wagen
  * zum Ort (D, trip.distances), dort hinein und wieder heraus, vom Ort zum Ziel (routeTo). Liefert bis zu
  * ZWISCHEN.optionen Ziele (navi.targets) mit Gewicht, verschieden weit auf dem Weg, oder weniger.
+ * Der Weg zum Ort zählt, wie die Fahrt ihn fährt (trip.whatIf, wie bei den Geboten: Game.pickBidTarget): Die Karte
+ * rechnet ab dem Knoten des Abschnitts und in jede Richtung – steht der Wagen in einem Ort oder hinter einer Gabelung,
+ * kann die Fahrt dorthin viel weiter sein. Code-Audit 11 R33-Z1, 20.12.2026: Keim 721 (zügig) hatte eben an der Ladesäule
+ * in Fulda geladen; die Karte nannte Kirchheim 205 s entfernt, die Fahrt 471 s, zur Wahl stand es mit „136 s Umweg“ – es
+ * waren 372 s, und die Runde dauerte 21,9 Minuten.
  * @param {object} nv das Navi (navi.js) · @param {object} D trip.distances(true) · @param {()=>number} rnd
  * @param {Set<string>|null} album Orte im Album (navi.albumOrte) · @param {number} umwegMax so viele Sekunden Umweg
  * höchstens (die Zeit, die der Runde bleibt; ZWISCHEN.takt)
@@ -113,8 +118,11 @@ export function zwischenOrte(nv, D, rnd = Math.random, album = null, umwegMax = 
     const umweg = hin.secs + excursion(p).secs + weiter - direkt.secs;
     if (umweg > umwegMax) continue;
     const neu = album && album.has(places[p].key) ? ZWISCHEN.album : 1;
-    cand.push({ t, anteil, umweg, w: neu * (1 + Math.log2(places[p].n || 1)) * (1 - (0.5 * Math.max(0, umweg)) / ZWISCHEN.umweg) });
+    cand.push({ t, anteil, umweg, hin: hin.secs, w: neu * (1 + Math.log2(places[p].n || 1)) * (1 - (0.5 * Math.max(0, umweg)) / ZWISCHEN.umweg) });
   }
+  // (die Fahrt zum Ziel der Runde, wie die Fahrt sie rechnet: ihr Vorlauf gegenüber der Karte – Rest des Abschnitts, Weg
+  // aus dem Ort – steckt auch im Weg zum Brunnen; nur was der Weg zum Brunnen darüber hinaus länger ist, ist Umweg)
+  const vorlauf = cand.length ? nv.trip.whatIf(ziel.place, true).secs - direkt.secs : 0;
   // gewürfelt nach Gewicht, die Orte nicht zu nah beieinander (verschiedene Stellen auf dem Weg)
   const out = [];
   while (out.length < ZWISCHEN.optionen && cand.length) {
@@ -123,6 +131,12 @@ export function zwischenOrte(nv, D, rnd = Math.random, album = null, umwegMax = 
     let i = 0;
     while (i < cand.length - 1 && (r -= cand[i].w) > 0) i++;
     const c = cand.splice(i, 1)[0];
+    // (fährt die Fahrt weiter zum Brunnen, als die Karte meint, ist der Umweg um so viel länger – passt er dann nicht
+    // mehr, steht der Ort nicht zur Wahl; kürzer rechnet ihn die Fahrt nie, die Karte bleibt die vorsichtige Schätzung)
+    const mehr = nv.trip.whatIf(c.t.place, true).secs - c.hin - vorlauf;
+    if (mehr > 0) c.umweg += mehr;
+    if (!(c.umweg <= umwegMax)) continue;
+    delete c.hin;
     out.push(c);
     for (let k = cand.length - 1; k >= 0; k--) if (Math.abs(cand[k].anteil - c.anteil) < 0.04) cand.splice(k, 1);
   }

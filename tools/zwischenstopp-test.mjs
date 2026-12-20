@@ -69,8 +69,12 @@ function stream(driver, seed, verpassen = false) {
   };
   // die Wahl: was zur Wahl stand und wie gezählt wurde
   const wahl = g.zwischenWahl.bind(g);
+  // (geplanter Ladestopp: Dann führt die Fahrt durch den Park, und ihre Zeit misst nicht den Umweg zum Brunnen)
+  const laden = () => nv.trip.stop >= 0 || nv.trip.post >= 0;
   g.zwischenWahl = () => {
     const V = g.zwVote;
+    // (die Fahrt zum Ziel der Runde, bevor der Brunnen ins Navi kommt – für den Umweg, Abschnitt 4)
+    const vorher = V && !laden() ? nv.driveSecs() : NaN;
     wahl();
     if (!V) return;
     out.votes++;
@@ -87,8 +91,15 @@ function stream(driver, seed, verpassen = false) {
     const z = g.zwischen.t;
     ok(nv.target === z && nv.trip.target === z.place && nv.label === z.goal && /^[\d.,]+ (km|m)$/.test(nv.distance), `Keim ${seed}: nach der Wahl zeigt das Navi „${nv.label} · ${nv.distance}“ statt ${z.goal}`);
     ok(nv.haupt === V.haupt && g.auction.phase === 'fest', `Keim ${seed}: nach der Wahl ist das Ziel der Runde nicht gemerkt oder nicht fest (${g.auction.phase})`);
-    cur = { V, t: g.t, ort: z, haupt: V.haupt, folge: false, weiter: false };
+    cur = { V, t: g.t, ort: z, haupt: V.haupt, folge: false, weiter: false, umweg: g.zwischen.umweg, vorher, zum: laden() ? NaN : nv.driveSecs() };
     out.stops.push(cur);
+  };
+  // nach dem Halt am Brunnen: die Fahrt zum Ziel der Runde (Abschnitt 4, Umweg)
+  const weiter = g.zwischenWeiter.bind(g);
+  g.zwischenWeiter = (verpasst) => {
+    const z = cur;
+    weiter(verpasst);
+    if (z && !verpasst && !laden()) z.danach = nv.driveSecs();
   };
   // Ankunft am Ziel der Runde
   const arrive = g.onArrive.bind(g);
@@ -251,6 +262,22 @@ for (const r of runs) {
     ok(album.some((e) => e.p === key && e.w === 1), `Keim ${r.seed}: ${z.ort.name} nicht als Folge unterwegs im Album`);
   }
 }
+// (der Umweg, mit dem der Brunnen zur Wahl stand, ist der, den die Fahrt fährt: Fahrt zum Brunnen bei der Wahl plus
+// Fahrt vom Brunnen zum Ziel der Runde, weniger der Fahrt zum Ziel der Runde vor der Wahl – im Tempo des Navis, ohne
+// geplanten Ladestopp; UMWEG_LUFT für die Rampen am Brunnen, die die Karte nicht kennt, gemessen +11 bis +35 s.
+// Code-Audit 11 R33-Z1: Keim 721 hatte eben an der Ladesäule in Fulda geladen, Kirchheim stand mit 136 s Umweg zur
+// Wahl, gefahren waren es 372 s – die Karte rechnete ab dem Knoten des Orts in jede Richtung, die Fahrt nicht)
+const UMWEG_LUFT = 60;
+let umwegMax = -Infinity;
+for (const r of runs) {
+  for (const z of r.stops) {
+    if (!Number.isFinite(z.vorher) || !Number.isFinite(z.zum) || !Number.isFinite(z.danach)) continue;
+    const echt = z.zum + z.danach - z.vorher;
+    umwegMax = Math.max(umwegMax, echt - Math.max(0, z.umweg));
+    ok(echt <= Math.max(0, z.umweg) + UMWEG_LUFT, `Keim ${r.seed}: ${z.ort.name} stand mit ${fmt(z.umweg)} s Umweg zur Wahl, gefahren ${fmt(echt)} s (${fmt(z.vorher)} s zum Ziel vorher, ${fmt(z.zum)} s zum Brunnen, ${fmt(z.danach)} s danach)`);
+  }
+}
+console.log(`  Umweg: gefahren höchstens ${fmt(umwegMax)} s mehr als zur Wahl genannt`);
 const flott = flotte();
 const lang = langAnteil();
 ok(lang <= GRENZEN.lang, `${fmt(100 * lang)} % der Runden mit Zwischenstopp (zügig, mittel) über 20 Minuten`);
