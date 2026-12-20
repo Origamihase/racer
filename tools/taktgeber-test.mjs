@@ -202,13 +202,19 @@ console.log('6. Sync-Code nicht beim Halt am Brunnen:');
     const n0 = S.log.say.length;
     g.syncRuf();
     let folge = false;
-    for (let i = 0; i < 2 * (SYNC_CODE.warten + 10); i++) {
+    // (beginnt im Fenster ein echtes Funkloch, ruft Mini Adam danach zu Recht seinen eigenen Code: Gezählt wird nur bis
+    // dahin – bis 20.12.2026 zählte der Prüfstand diesen Ruf mit und fiel unter RUETTEL=1 bei Keim 2 durch, obwohl der
+    // Ruf vom Halt mit der Folge entfallen war; Code-Audit 11 R33-T1)
+    let n1 = null;
+    for (let i = 0; i < 2 * (SYNC_CODE.warten + 10) && n1 === null; i++) {
       S.step(0.5);
       folge ||= !!g.tv;
+      if (g.funkloch > 0) n1 = S.log.say.length;
     }
     if (folge) faelle++;
-    const r = rufe(S, n0);
-    ok(r.length === 0, `Keim ${seed}: Mini Adam ruft „${r[0]?.text}“ um ${r[0]?.t.toFixed(1)} s (Halt am Brunnen ${r[0]?.at.stopping}, Folge ${r[0]?.at.tv})`);
+    const r = rufe(S, n0).filter((x) => n1 === null || S.log.say.indexOf(x) < n1);
+    // mit Folge entfällt der Ruf ganz; ohne Folge (am Brunnen vorbeigerollt) darf er danach kommen, nie aber im Halt (b)
+    ok(folge ? r.length === 0 : r.every((x) => !x.at.stopping && !x.at.tv), `Keim ${seed}: Mini Adam ruft „${r[0]?.text}“ um ${r[0]?.t.toFixed(1)} s (Halt am Brunnen ${r[0]?.at.stopping}, Folge ${r[0]?.at.tv}, Folge im Fenster ${folge})`);
   }
   ok(faelle >= 3, `nur ${faelle} von 4 Streams mit Halt am Brunnen und Folge danach (der Fall prüft nichts)`);
   // (b) Halt ohne Folge (am Brunnen vorbeigerollt): Er wartet und ruft danach; dauert der Halt länger als
