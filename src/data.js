@@ -706,7 +706,8 @@ export const CHAT = {
   bontanaSchluss: ['Mein letztes Gebot. Gute Fahrt, Mini Adam! 😎', 'So, und jetzt ab dahin 💸'],
   bontanaEnde: ['BONTANA ESKALIERT 🔥🔥🔥', 'Gekauft. Das Ziel gehört ihm.', 'Das war’s, Leute 😂', 'Legendär',
     'Danke BontanaBack! 💸', 'Ich hab Gänsehaut', 'Das Navi braucht jetzt eine Pause',
-    'Und das ist nicht mal Donnerstag 😂'],
+    // (keindonnerstag: Donnerstags stimmt der Satz nicht – Code-Audit 11 R40-C3, 20.12.2026)
+    '[keindonnerstag] Und das ist nicht mal Donnerstag 😂'],
   // Zufriedenheit des Chats (Reise, satisfaction.js): zufrieden klingt er flott, unzufrieden ruft er nach Tempo – nie
   // gemein
   flott: ['Das geht ja zack zack 🏎️', 'Pünktlicher als die Bahn 🚆', 'Mini Adam liefert!', 'Ziel um Ziel, sehr stark',

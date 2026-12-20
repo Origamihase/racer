@@ -303,13 +303,37 @@ console.log('BontanaBack (Reise):');
       const edge = r.toasts.filter((m) => m.key === 'bontana' && m.t >= t0 - 0.01 && m.t <= t1 + 0.01);
       const own = r.chat.some((m) => m.name === BONTANA.name && m.t >= t0 && m.t <= t1 + 3);
       const said = r.chat.some((m) => m.name === BONTANA.name && CHAT.bontanaSchluss.includes(m.text) && m.t >= t1 && m.t <= t1 + 2);
-      const wild = r.chat.filter((m) => m.t >= t0 && m.t <= t1 + 4 && (CHAT.bontana.includes(m.text) || CHAT.bontanaEnde.includes(m.text))).length;
+      const wild = r.chat.filter((m) => m.t >= t0 && m.t <= t1 + 4 && [...CHAT.bontana, ...CHAT.bontanaEnde].some((l) => l === m.text || (l[0] === '[' && l.slice(l.indexOf(']') + 2) === m.text))).length;
       const james = r.chat.filter((m) => m.name === 'James' && m.t >= t0 - 0.01 && m.t <= t1 + 0.01 && m.text.includes(' bietet ')).length;
       ok(edge.length === 2 && /steigt ein/.test(edge[0].text) && /ESKALIERT: [\d.]+\s€ für /.test(edge[1].text) && own && said && wild >= 3 && james >= x.length, `${where}: Eskalation zeigt Rand ${edge.map((m) => m.text).join(' | ')}, er selbst ${own}, Schlusswort ${said}, Chat ${wild} Zeilen, James ${james}`);
       shown++;
     }
   }
   ok(complete >= 3, `Spiel: nur ${complete} vollständige Eskalationen geprüft`);
+  // der Wochentag: Was der Chat über den heutigen Tag sagt, stimmt (Stichworte donnerstag/keindonnerstag, FACTS). Code-Audit
+  // 11 R40-C3, 20.12.2026: „Und das ist nicht mal Donnerstag 😂“ (CHAT.bontanaEnde) kam auch donnerstags. Jede Zeile des
+  // Chats mit „Donnerstag“ trägt ein Stichwort zum Wochentag – außer denen, die nicht sagen, welcher Tag heute ist.
+  {
+    const OHNE_TAG = ['[nah] Gleich BrunnenTV, wie früher am Donnerstag ⛲', '[start] Pünktlich? Adam sagte selbst: „immer donnerstags mit einer Stunde Verspätung“ 😅', 'Nächsten Donnerstag 18 Uhr, pünktlich wie immer. Also so ungefähr 😂'];
+    const zeilen = new Set();
+    const sammle = (o) => (Array.isArray(o) ? o.forEach(sammle) : o && typeof o === 'object' ? Object.values(o).forEach(sammle) : typeof o === 'string' && zeilen.add(o));
+    sammle(CHAT);
+    const tag = (l) => (l[0] === '[' ? l.slice(1, l.indexOf(']')).split(' ') : []);
+    const ohne = [...zeilen].filter((l) => /donnerstag/i.test(l) && !OHNE_TAG.includes(l) && !tag(l).some((k) => k === 'donnerstag' || k === 'keindonnerstag'));
+    ok(!ohne.length, `Wochentag: ${ohne.length} Zeilen mit „Donnerstag“ ohne Stichwort, etwa „${ohne[0]}“`);
+    // … und gezogen wie im Spiel (chatLine): am Samstag der Prüfuhr kommt die Zeile vor, an einem Donnerstag nie
+    const g = journey(DRIVERS[0], 0.05, 77).game;
+    const nichtMal = CHAT.bontanaEnde.filter((l) => /nicht mal Donnerstag/.test(l)).map((l) => (l[0] === '[' ? l.slice(l.indexOf(']') + 2) : l));
+    const zieh = (t) => {
+      g.streamT = t;
+      let n = 0;
+      for (let k = 0; k < 400; k++) if (nichtMal.includes(g.chatLine(CHAT.bontanaEnde))) n++;
+      return n;
+    };
+    const sa = zieh(PRUEF_UHR());
+    const don = zieh(Date.UTC(2026, 10, 19, 18, 0, 0));
+    ok(nichtMal.length === 1 && sa > 0 && don === 0, `Wochentag: „Und das ist nicht mal Donnerstag“ am Samstag ${sa}×, am Donnerstag ${don}× von 400`);
+  }
   console.log(`  im Spiel: ${count} Auftritte in ${streams.length + long} Streams (die von oben und ${long} × 90 min zügig), ${complete} vollständig, ${shown} mit Rand, Chat und James · Endstand ${tops.join(', ')} €`);
 }
 
