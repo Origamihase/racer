@@ -174,7 +174,16 @@ function spot(sec, p) {
     const u = a + frac(h + k * 7919) * (b - a);
     if (free(u)) return Math.round(u * 10) / 10;
   }
-  return null;
+  // Kein Zufallsplatz frei (kurze Orte mit Ladepark, Blitzer und Brunnenplatz, etwa Dassow und Torfhaus): die Mitte
+  // der längsten freien Lücke. Sonst zählte das Heft einen Automaten (hatAutomat), der nirgends steht, und „x von N
+  // Automaten“ ließe sich nie füllen (Audit 11 R44-O1).
+  const cuts = [a, b, ...out.flat()].filter((u) => u >= a && u <= b).sort((x, y) => x - y);
+  let best = null;
+  for (let i = 0; i + 1 < cuts.length; i++) {
+    const m = (cuts[i] + cuts[i + 1]) / 2;
+    if (free(m) && (!best || cuts[i + 1] - cuts[i] > best[1])) best = [m, cuts[i + 1] - cuts[i]];
+  }
+  return best ? Math.round(best[0] * 10) / 10 : null;
 }
 
 const cache = new WeakMap();

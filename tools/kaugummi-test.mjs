@@ -10,7 +10,8 @@
 //   7. Im Spiel: Taste, Knopf, Rechnung, Abspann, Szenen ruhen
 import { readFileSync } from 'node:fs';
 import { Trip, PROFILES } from '../src/game/trip.js';
-import { findPlace, places } from '../src/map/graph.js';
+import { findPlace, places, townLen, spotIn } from '../src/map/graph.js';
+import { postAt, PARK_STOP_AFTER } from '../src/map/parks.js';
 import { autoTarget, squareOf } from '../src/world/xxl/plan.js';
 import { chargeOf } from '../src/world/xxl/charge.js';
 import { camerasOf } from '../src/world/xxl/blitzer.js';
@@ -98,6 +99,33 @@ for (const name of ['Gifhorn', 'Alsfeld', 'Borken (Hessen)']) {
     ok(automatFrei(a).length > 6, 'der Ortsplan hält Platz um den Automaten frei');
   }
   ok(n >= 3, `unterwegs genug Automaten gesehen: ${n}`);
+}
+{
+  // Jeder Ort, den das Heft als Automaten zählt („x von N Automaten“), hat in seiner Ortsdurchfahrt auch einen Platz
+  // dafür (Audit 11 R44-O1: in Dassow und Torfhaus, 300 m lang, fanden 16 Zufallsplätze zwischen Ladepark, Blitzer und
+  // Brunnenplatz keine Lücke, das Heft ließ sich nie füllen). Der Abschnitt wie in trip.js addVisits.
+  const sec = (p) => {
+    const tl = townLen(p.pop);
+    const s = { kind: 'stadt', place: p.i, node: p.node, s0: 1000, s1: 1000 + tl, id: 'kg' + p.i, spotS: 1000 + spotIn(tl) };
+    s.postAt = postAt(p.i, tl, spotIn(tl));
+    s.postS = s.s0 + s.postAt.halt - PARK_STOP_AFTER;
+    return s;
+  };
+  const ohne = orte.filter((p) => !automatOf(sec(p))).map((p) => p.name);
+  ok(!ohne.length, `Orte mit Automat im Heft, aber ohne Platz im Ort: ${ohne.join(', ')}`);
+  for (const p of orte) {
+    const s = sec(p);
+    const a = automatOf(s);
+    if (!a) continue;
+    const q = squareOf(s);
+    if (q) ok(a.u < q.s0 - s.s0 - AUTOMAT.keep + 0.01 || a.u > q.s1 - s.s0 + AUTOMAT.keep - 0.01, `${p.name}: Automat am Brunnenplatz`);
+    const c = chargeOf(s);
+    if (c) ok(Math.abs(a.u - c.u) > AUTOMAT.keep, `${p.name}: Automat im Ladepark`);
+    for (const cam of camerasOf(s)) ok(Math.abs(a.u - cam.u) >= AUTOMAT.keep, `${p.name}: Automat am Blitzer`);
+    ok(a.u >= AUTOMAT.from && a.u <= s.s1 - s.s0 - AUTOMAT.end, `${p.name}: Automat am Ortsrand (u ${a.u})`);
+  }
+  // so gebaut wie unterwegs: Gifhorn steht an derselben Stelle wie in der Reise oben
+  ok(automatOf(sec(places[findPlace('Gifhorn')])).u === echt.Gifhorn.a.u, 'Gifhorn: Abschnitt wie auf der Reise');
 }
 {
   const a = echt['Borken (Hessen)'].a;
