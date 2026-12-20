@@ -231,6 +231,31 @@ function folge(S, name) {
 }
 
 {
+  // An einem Brunnen, der nicht an ist, schreibt der Chat in keiner Folge von Wasser – auch nicht, wenn er auf Mini
+  // Adams Frage „Was ist das für ein Brunnen?“ antwortet (Code-Audit 11 R37-B2, 20.12.2026: „Was das für ein Brunnen
+  // ist? Ein schöner! 💦“ am zugefrorenen, leeren, ausgeschalteten Brunnen; der Zufall der Folge hängt an ihrer Nummer
+  // und ihrem Ort, darum viele von beiden)
+  const NASS = /plätscher|💦|Wasser läuft|spritz|geglänzt|fontän|\bstrahl\b/i;
+  const nass = [];
+  let gefragt = 0;
+  let folgen = 0;
+  for (const z of ['aus', 'leer', 'gefroren', 'kaputt']) {
+    for (let i = 0; i < 10; i++) {
+      for (const name of ['Fulda', 'Kassel', 'Hanau', 'Würzburg']) {
+        const S = stream(60 + i, z, { upgrades: {}, best: {}, album: { n: 3 + i * 7, list: [], orte: {}, ziele: {}, z: {} } });
+        const r = folge(S, name);
+        folgen++;
+        if (r.tv.fragte) gefragt++;
+        for (const e of r.log) if (e.k === 'chat' && e.text !== 'BRUNNENTV! 💦' && NASS.test(e.text)) nass.push(`${z}, ${name}, Folge ${r.tv.n}: ${e.text}`);
+      }
+    }
+  }
+  ok(gefragt >= 5, `Brunnen, die nicht an sind: nur ${gefragt} von ${folgen} Folgen mit der Frage – prüft nichts`);
+  ok(nass.length === 0, `Chat redet vom Wasser an Brunnen, die nicht an sind (${nass.length} von ${folgen} Folgen):\n    ${nass.slice(0, 6).join('\n    ')}`);
+  console.log(`  Brunnen, die nicht an sind: ${folgen} Folgen (${gefragt} mit der Frage), kein Wasser im Chat`);
+}
+
+{
   // die Suche zählt, was er gesehen hat, und das Finale erzählt es nach
   const save = { upgrades: {}, best: {} };
   for (const [i, z] of ['aus', 'kaputt', 'zaun', 'aus'].entries()) {

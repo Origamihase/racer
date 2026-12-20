@@ -1367,8 +1367,12 @@ export class ZielPart {
       }],
       [TV.call, () => {
         this.brunnenCall();
-        // hat Mini Adam gefragt, was das für ein Brunnen ist, antwortet der Chat mit seinem Ruf (eroeffnung.js)
-        if (tv.fragte) this.later(1.8, () => this.chat(ANTWORT_CHAT[Math.floor(tv.rng() * ANTWORT_CHAT.length)], viewerNameAt(Math.floor(tv.rng() * 9973))));
+        // hat Mini Adam gefragt, was das für ein Brunnen ist, antwortet der Chat mit seinem Ruf (eroeffnung.js) – an einem
+        // Brunnen, der nicht an ist, ohne Wasser (tvTrocken; Code-Audit 11 R37-B2: „Ein schöner! 💦“ am zugefrorenen)
+        if (tv.fragte) {
+          const antwort = this.tvTrocken(ANTWORT_CHAT);
+          this.later(1.8, () => this.chat(antwort[Math.floor(tv.rng() * antwort.length)], viewerNameAt(Math.floor(tv.rng() * 9973))));
+        }
       }],
       // die Karte der Wertung am Rand (Note und Stufe erscheinen mit dem Fazit)
       [TV.karte, () => this.ui.wertung?.(tv.wertung, TV.fazit - TV.karte)],
