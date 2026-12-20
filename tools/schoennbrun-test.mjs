@@ -8,19 +8,20 @@
 // - Das Staffelfinale am Schönen Brunnen: alle Sätze der Erzählung der Reihe nach (aus dem Video), der Chat sagt ja,
 //   danach der Ruf, das Lachen und OMIs Satz; die sichtbare Zeit steht während der Erzählung still und läuft danach
 //   weiter; das Album merkt sich den Fund (Staffel 2), die nächste Folge in Nürnberg ist kein Finale mehr.
+// - Folgen unterwegs und am Zwischenstopp: Der Chat schreibt nicht „Ziel erreicht“ (am Ziel darf er es).
 import { PRUEF_UHR } from './lib/pruefuhr.mjs';
 import { STICKSTOFF } from '../src/game/spezialfolgen.js';
-import { EROEFFNUNG } from '../src/game/eroeffnung.js';
+import { EROEFFNUNG, ANTWORT_CHAT } from '../src/game/eroeffnung.js';
 import { ZUSTAND } from '../src/game/wertung.js';
 import { PerspectiveCamera } from 'three';
 import { Trip } from '../src/game/trip.js';
-import { Game } from '../src/game/game.js';
+import { Game, FACTS, untag } from '../src/game/game.js';
 import { TV } from '../src/world/xxl/brunnentv.js';
 import { albumOf, suche } from '../src/game/album.js';
 import { readFileSync } from 'node:fs';
 import { zustandFor, ZUSTAND_CHANCE, ZUSTAND_TEXTE, isWinter, aussenTemp, SOMMER_TEMP } from '../src/game/zustand.js';
 import { ERZAEHLUNG, FINALE_GRUSS, FINALE_OMI, FINALE_LACHEN, FINALE_CHAT, visT, isFinale, sucheZeile } from '../src/game/finale.js';
-import { SCHOENER_BRUNNEN, VOICES } from '../src/data.js';
+import { SCHOENER_BRUNNEN, VOICES, CHAT, SCHOENNBRUN } from '../src/data.js';
 import { estimateSpeech } from '../src/speech.js';
 import { sucheLines } from '../src/ui/album.js';
 
@@ -164,6 +165,17 @@ function folge(S, name) {
   }
   return { tv, log: log.slice(from), len, vis, game };
 }
+/** Eine Folge unterwegs in place (Name): wie wayEpisode und zwischenFolge (way), nicht am Navi-Ziel. */
+function folgeUnterwegs(S, name) {
+  const { game, log, camera } = S;
+  const target = game.navi.targets.find((t) => t.name === name);
+  const sec = { kind: 'stadt', place: target.place, s0: 0, s1: 800, spotS: 480 };
+  const from = log.length;
+  game.startBrunnenTV({ place: target.place, name: target.name, goal: target.goal }, sec, { way: true });
+  const tv = game.tv;
+  for (let i = 0; i < 120 * 30 && game.tv; i++) game.update(DT, ctl, camera);
+  return { tv, log: log.slice(from), game };
+}
 
 {
   const S = stream(11, 'aus');
@@ -253,6 +265,47 @@ function folge(S, name) {
   ok(gefragt >= 5, `Brunnen, die nicht an sind: nur ${gefragt} von ${folgen} Folgen mit der Frage – prüft nichts`);
   ok(nass.length === 0, `Chat redet vom Wasser an Brunnen, die nicht an sind (${nass.length} von ${folgen} Folgen):\n    ${nass.slice(0, 6).join('\n    ')}`);
   console.log(`  Brunnen, die nicht an sind: ${folgen} Folgen (${gefragt} mit der Frage), kein Wasser im Chat`);
+}
+
+{
+  // Folgen unterwegs (Taste B, wayEpisode) und am Brunnen des Zwischenstopps (zwischenFolge) – beide way: Die Runde läuft
+  // weiter, das Ziel steht noch im Navi. Dort schreibt der Chat nicht, das Ziel sei erreicht; am Ziel darf er es. (Code-
+  // Audit 11 R38-D1, 20.12.2026: „Brunnen gesichtet, Ziel erreicht, alles richtig gemacht“ aus CHAT.brunnenTV kam in rund
+  // jeder fünften Folge unterwegs.)
+  // a) Klasse in den Töpfen der Folge: Wer vom Ziel spricht, trägt das Stichwort amziel (game.js FACTS)
+  const toepfe = { 'CHAT.brunnenTV': CHAT.brunnenTV, 'SCHOENER_BRUNNEN.chat': SCHOENER_BRUNNEN.chat, 'CHAT.brunnenJubel': CHAT.brunnenJubel, ANTWORT_CHAT, 'SCHOENNBRUN.gruss': SCHOENNBRUN.gruss };
+  let ziel = 0;
+  for (const [name, pool] of Object.entries(toepfe)) {
+    for (const l of pool) {
+      if (!/\bZiel/.test(l)) continue;
+      ziel++;
+      ok(/^\[[^\]]*\bamziel\b[^\]]*\]/.test(l), `${name}: „${l}“ spricht vom Ziel ohne Stichwort amziel – kommt auch unterwegs und am Zwischenstopp`);
+    }
+  }
+  ok(ziel >= 1 && 'amziel' in FACTS, `Töpfe der Folge: ${ziel} Zeilen vom Ziel (prüft nichts) oder kein Stichwort amziel`);
+  // b) im Spiel: viele Folgen am Ziel und unterwegs, derselbe Ablauf, nur way anders
+  // (nur die Zeilen der Folge: „Ziel erreicht“ einer Sammelaktion oder der Ankunft gehört nicht hierher)
+  const zielZeilen = new Set(Object.values(toepfe).flat().filter((l) => /\bZiel/.test(l)).map(untag));
+  let amZiel = 0;
+  const falsch = [];
+  let folgen = 0;
+  for (let i = 0; i < 40; i++) {
+    for (const name of ['Fulda', 'Kassel', 'Hanau', 'Würzburg']) {
+      for (const way of [false, true]) {
+        const S = stream(400 + i, 'an', { upgrades: {}, best: {}, album: { n: 3 + i * 3, list: [], orte: {}, ziele: {}, z: {} } });
+        // (der Zufall des Chats hängt an der Startzeit des Streams, die hier fest ist: je Lauf ein anderer)
+        S.game.chatRnd = mulberry32(900 + i);
+        const r = way ? folgeUnterwegs(S, name) : folge(S, name);
+        folgen++;
+        const z = r.log.filter((e) => e.k === 'chat' && zielZeilen.has(e.text));
+        if (way) for (const e of z) falsch.push(`${name}, Folge ${r.tv.n}: ${e.text}`);
+        else if (z.length) amZiel++;
+      }
+    }
+  }
+  ok(amZiel >= 3, `Folgen am Ziel: nur ${amZiel} mit „Ziel erreicht“ im Chat – prüft nichts`);
+  ok(falsch.length === 0, `Chat schreibt in einer Folge unterwegs „Ziel erreicht“ (${falsch.length} von ${folgen / 2} Folgen):\n    ${falsch.slice(0, 6).join('\n    ')}`);
+  console.log(`  Folgen unterwegs: ${folgen / 2} ohne „Ziel erreicht“ im Chat (am Ziel in ${amZiel} von ${folgen / 2})`);
 }
 
 {

@@ -124,6 +124,10 @@ export const FACTS = {
   steht: (g) => g.player.kmh < 3 && !g.tv && !g.charging && !g.automat,
   laden: (g) => !!g.charging,
   tv: (g) => !!g.tv,
+  // amziel: die Folge läuft am erreichten Navi-Ziel – nicht unterwegs (Taste B) und nicht am Brunnen des Zwischenstopps
+  // (beide way: Die Runde läuft weiter, das Ziel steht noch im Navi). (Code-Audit 11 R38-D1, 20.12.2026: „Brunnen
+  // gesichtet, Ziel erreicht, alles richtig gemacht“ kam in rund jeder fünften Folge unterwegs.)
+  amziel: (g) => !!g.tv && !g.tv.way,
   folge2: (g) => !!g.tv && g.tv.n >= 2,
   wende: (g) => !!g.navi.wende,
   siegen: (g) => !!g.navi.target && g.navi.target.special === 'siegen',
