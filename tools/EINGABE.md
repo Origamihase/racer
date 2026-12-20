@@ -40,7 +40,10 @@ Hinweis zum Überspringen von BrunnenTV ist entfernt. Die Szenenlogik bleibt unv
 
 Pro Schritt lesen Fahrt, Menü und Vibration dieselbe Gamepad-Liste. `Input.readGamepads` merkt sich eine Sperre
 durch `SecurityError` für die Lebensdauer der Eingabeinstanz. Nach anderen Ausnahmen versucht es die Abfrage im nächsten
-Schritt erneut. Ein ausgefallenes Gerät hält keine Taste fest. Der Browser liefert Gamepads als Momentaufnahme.
+Schritt erneut. Ein ausgefallenes Gerät hält keine Taste fest. Die Abfrage ist optional und bleibt wie eine fehlende
+Schnittstelle ohne Fehlerkasten. Der Eintrag in `STILL` in [`fehlerkasten-test.mjs`](fehlerkasten-test.mjs) umfasst
+genau diesen Browseraufruf. Die Auswertung der Knöpfe und die Fahrphysik liegen außerhalb des `try`-Blocks.
+Der Browser liefert Gamepads als Momentaufnahme.
 Ein vollständig zwischen zwei Abfragen liegender Gamepad-Druck kann deshalb weiterhin unbemerkt bleiben.
 
 ## Prüfung und Gegenprobe
@@ -50,7 +53,7 @@ Vom Projektstamm aus mit Node.js 22 wie in der CI oder mit Node.js 24 ausführen
 ```sh
 npm ci
 npm run build
-npm test -- pedale steer touch menues fahrgefuehl rueckwaerts mindestbrowser
+npm test -- pedale steer touch menues fahrgefuehl rueckwaerts mindestbrowser fehlerkasten
 npm run lint
 ```
 

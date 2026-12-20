@@ -33,6 +33,7 @@ const STILL = [
   ['src/audio.js', 'this.wololoEl = this.makeClip()', 'Browser: ohne <audio> bleibt das Wololo stumm'],
   ['src/audio.js', '{ el.currentTime = 0; }', 'Browser: Klang noch nicht geladen, er beginnt ohnehin vorn'],
   ['src/audio.js', 'this.ctx?.close?.()', 'Browser: ein halb aufgebauter Audio-Kontext ist schon zu; der Fehler davor ist gemeldet (Audit 11, B3)'],
+  ['src/input.js', '{ return navigator.getGamepads?.() ?? []; }', 'Browser: Eine Einbettung darf das Gamepad sperren. Wie bei fehlender API bleiben Tastatur und Touch spielbar. menues-test prüft Ausfall und Rückkehr.'],
   ['src/input.js', 'vibrationActuator', 'Browser: Rütteln ist Beiwerk'],
   ['src/main/aufwaermen.js', 'renderer.compile(cockpit.scene, camera)', 'Aufwärmen ist Beiwerk: Was hier nicht übersetzt, übersetzt das erste Bild, und ein Fehler dort geht an reportError (frame)'],
   ['src/main/bild.js', 'canvas.toBlob(', 'Browser: kein Bild aus der Zeichenfläche, das Album zeichnet seine Karte'],
