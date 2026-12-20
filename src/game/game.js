@@ -3,6 +3,7 @@
 // Geld kommt nur vom Publikum: Die Stream-Kasse und die heimliche Chat-Stimmung rechnet economy.js.
 // Hier stehen Aufbau, Schritt, Hilfen und Ende; die Themen Spur und Wetter, Ziel, Ereignisse und Stream stehen in parts/
 // und hängen ihre Methoden an Game an (attachParts, unten). Der Akku ist eine eigene Klasse (akku.js, this.akku).
+import { GONG } from '../speech.js';
 import {
   CHAT, BOTS, BOARD, JOB_TEMPLATES, REPARATUR, CREW, INCOME, viewerName, fillTemplate, alterReaction, berufFor, fmtBetrag, PARTYPEOPLE,
   frontalCost, damageCost, BUSSGELD, RADIO_LINES, RADIO_ANSAGE, CHAT_CITIES, VERHAFTET, upgradeStufen,
@@ -56,11 +57,8 @@ export { QUOTE_DT, TROEDEL, untag } from './parts/stream.js';
  */
 /** So viele Sekunden darf Mini Adams Megafon (Taste H) warten, bis ein laufender Satz fertig ist; danach entfällt es. */
 export const MEGAFON_STALE = 5;
-/**
- * So viele Sekunden nach ihrem Gong beginnt OMIs Satz (Game.say): omi ihr Satz, navi die Navi-Durchsage. Früher kann
- * auch eine Richtigstellung der Ausfahrt (ziel.js exitFix) nicht beginnen.
- */
-export const GONG = { omi: 0.35, navi: 1.3 };
+// (GONG: wie lange OMIs Gong ihrem Satz vorausgeht – steht bei der Sprachausgabe, die ihn spielt, speech.js)
+export { GONG };
 export const MANOEUVRE = { window: 25, serie: 3, rumble: [0.45, 110], second: 0.35, praiseKmh: 220 };
 /**
  * Ein Stream, der von selbst endet (Game.endNach), wartet auf seinen Abschiedssatz: alle poll Sekunden nachsehen, ob er
@@ -789,50 +787,63 @@ export class Game {
       rufe(onDrop, 'Sprache');
       return;
     }
-    if (navi) this.audio.naviGong();
-    else this.audio.nomiChime();
+    // Gong (Navi-Gong oder OMIs Glocke) und Miene kommen erst, wenn der Satz in der Sprachausgabe dran ist, direkt vor
+    // ihm (speech.js gong): erst der Gong, GONG Sekunden später der Satz. (Entscheidung des Eigentümers 20.12.2026,
+    // Code-Audit 11 R32-Antwort-s: Bis dahin klang der Gong hier beim Sagen, und der Satz stellte sich erst danach an –
+    // wartete er hinter einem anderen und galt dann nicht mehr (wortlaut, ein Gebot im Rennen), blieb ein Gong ohne Satz.)
     const nomi = this.cockpit.nomi;
-    nomi.setMood(mood, 3.2);
-    const go = () => {
-      // (beginnt zwischen Gong und Satz eine Szene, gilt dasselbe wie oben: Wichtiges wartet bis nach ihr, Geplauder
-      // entfällt. Bis 08.12.2026 sprach OMI dann in die Folge hinein, etwa „Regen erkannt“ zu „Willkommen bei
-      // BrunnenTV“; gefunden von der Gegenprobe der CI-Prüfung)
-      if (halten()) {
-        if (priority && !this.heldSay.some((h) => h[0] === text)) this.heldSay.push([text, mood, navi, { onStart, onDrop, wortlaut, ersetzt, gesagt }]);
-        return;
-      }
+    const sec = this.running ? (navi ? GONG.navi : GONG.omi) : 0;
+    let line = null;
+    const dur = this.speech.say(text, 'board', {
+      priority: priority || vorn,
+      episode: scene && !!this.tv,
+      // (ihr Satz im Ladestopp gehört zur Szene: Er darf dort beginnen, anderes wartet – speech.js szene)
+      ...(scene ? { scene: true } : {}),
+      ...(navi ? { stale: Infinity } : stale !== undefined ? { stale } : {}),
+      ...(wortlaut ? { wortlaut } : {}),
+      ...(ersetzt ? { ersetzt } : {}),
+      gong: {
+        sec,
+        ton: () => {
+          if (navi) this.audio.naviGong();
+          else this.audio.nomiChime();
+          nomi.setMood(mood, 3.2);
+          // OMI hat das Wort: Das Sprachstudio sagt nichts Neues mehr, bis sie fertig ist
+          this.voiceUntil = Math.max(this.voiceUntil, this.t + sec + 1.2);
+          this.studio.hush();
+        },
+        // (auf der Spielzeit, wie bisher: Die Pause hält den Gong an)
+        warte: (s, fertig) => this.later(s, fertig),
+        // (beginnt zwischen Gong und Satz eine Szene, gilt dasselbe wie oben: Wichtiges wartet bis nach ihr, Geplauder
+        // entfällt. Bis 08.12.2026 sprach OMI dann in die Folge hinein, etwa „Regen erkannt“ zu „Willkommen bei
+        // BrunnenTV“; gefunden von der Gegenprobe der CI-Prüfung)
+        weiter: () => {
+          if (!halten()) return true;
+          if (priority && !this.heldSay.some((h) => h[0] === text)) this.heldSay.push([text, mood, navi, { onStart, onDrop, wortlaut, ersetzt, gesagt }]);
+          return false;
+        },
+      },
       // ihr Satz in einer Folge BrunnenTV gehört zur Folge (episode: der Reihe nach, nie unterbrochen); ihr Untertitel
       // steht, sobald sie wirklich spricht, und geht mit, wenn der Satz entfällt
-      let line = null;
-      const dur = this.speech.say(text, 'board', {
-        priority: priority || vorn,
-        episode: scene && !!this.tv,
-        // (ihr Satz im Ladestopp gehört zur Szene: Er darf dort beginnen, anderes wartet – speech.js szene)
-        ...(scene ? { scene: true } : {}),
-        ...(navi ? { stale: Infinity } : stale !== undefined ? { stale } : {}),
-        ...(wortlaut ? { wortlaut } : {}),
-        ...(ersetzt ? { ersetzt } : {}),
-        onStart: (d, said = text) => {
-          nomi.speak(d);
-          line = navi ? this.ui.naviDurchsage(said, d + 1.5) : this.ui.nomi(said, d + 0.8);
-          gesagt?.(said, line, d);
-          onStart?.(d);
-        },
-        onDrop: () => {
-          // (erst der Aufrufer – sein Angebot am Rand geht mit dem Satz, akku.js –, dann der Untertitel)
-          onDrop?.();
-          if (line) line.t = 0;
-        },
-      });
-      this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + 0.8);
-    };
+      onStart: (d, said = text) => {
+        nomi.speak(d);
+        this.voiceUntil = Math.max(this.voiceUntil, this.t + d + 0.8);
+        line = navi ? this.ui.naviDurchsage(said, d + 1.5) : this.ui.nomi(said, d + 0.8);
+        gesagt?.(said, line, d);
+        onStart?.(d);
+      },
+      onDrop: () => {
+        // (erst der Aufrufer – sein Angebot am Rand geht mit dem Satz, akku.js –, dann der Untertitel)
+        onDrop?.();
+        if (line) line.t = 0;
+      },
+    });
     // OMI hat das Wort: Das Sprachstudio sagt nichts Neues mehr, bis sie fertig ist (ein Satz, den es gerade spricht,
     // redet aus – OMI kommt gleich danach, speech.js say)
-    this.voiceUntil = Math.max(this.voiceUntil, this.t + 1.2);
-    this.studio.hush();
-    // (die Navi-Durchsage beginnt nach ihrem Gong)
-    if (this.running) this.later(navi ? GONG.navi : GONG.omi, go);
-    else go();
+    if (dur > 0) {
+      this.voiceUntil = Math.max(this.voiceUntil, this.t + 1.2);
+      this.studio.hush();
+    }
   }
 
   /**

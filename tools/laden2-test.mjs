@@ -367,7 +367,7 @@ console.log('2. Eine Ladesäule in jedem Ort, von weitem zu sehen:');
 console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
 {
   const { makeStream, DRIVERS } = await import('./stream-sim.mjs');
-  const { Speech, estimateSpeech, EPISODE, STALE } = await import('../src/speech.js');
+  const { Speech, estimateSpeech, EPISODE, STALE, SATZ_PAUSE, GONG } = await import('../src/speech.js');
   const { MEGAFON_STALE } = await import('../src/game/game.js');
   const { UI } = await import('../src/ui/ui.js');
   const { TV } = await import('../src/world/xxl/brunnentv.js');
@@ -496,9 +496,11 @@ console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
           if (!R.marks[k] && dt >= at) R.marks[k] = { text: sub.subText.textContent, speaking: engine.speaking ? engine.speaking.text : null };
         }
         // (bietet gleich nach der Folge jemand ein neues Ziel, spricht zuerst die Navi-Durchsage – sie hat Vorrang –, und
-        // was gewartet hat, kommt danach: so lange läuft die Probe weiter, höchstens 30 s über das Ende der Folge)
+        // was gewartet hat, kommt danach: so lange läuft die Probe weiter, höchstens 40 s über das Ende der Folge – vor
+        // jedem Satz OMIs klingt ihr Gong in der Warteschlange, GONG.omi, Code-Audit 11 R32-Antwort-s; mit 30 s fehlte
+        // „Achtung, gleich wird es eng.“ hinter drei Sätzen OMIs um eine halbe Sekunde)
         const spoke = (re) => engine.log.some((e) => e.start >= R.t0 + offset + TV.end - 1 && re.test(e.text));
-        if (!g.tv && dt > TV.end + 12 && (dt > TV.end + 30 || spoke(/^Achtung, gleich wird es eng\.$/))) break;
+        if (!g.tv && dt > TV.end + 12 && (dt > TV.end + 40 || spoke(/^Achtung, gleich wird es eng\.$/))) break;
       }
     }
     const t0 = R.t0 + offset;
@@ -624,7 +626,9 @@ console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
     const studioBis = seen.filter((s) => s.dt < Math.min(endDt, 1) - 0.05).every((s) => s.studio);
     ok(asked !== null, '3 Studio: Das Sprachstudio sprach in 150 s nie');
     ok(st && st.done && st.cut === undefined && studioBis, `3 Studio: Satz des Studios ${st ? (st.done ? 'ganz' : 'abgebrochen') : 'fehlt'}, Untertitel ${studioBis ? 'steht' : 'fehlt'} bis zum Ende`);
-    ok(omiAt && said && said.done && said.start >= st.end - 1e-6 && said.start - st.end <= 0.4, `3 Studio: OMI ${said ? `ab ${(said.start - st.end).toFixed(2)} s nach dem Studio, ${said.done ? 'ganz' : 'abgebrochen'}` : 'nie'} (Studio: ${studioText && studioText.slice(0, 30)})`);
+    // (ihre Glocke klingt erst nach dem Satz des Studios und der Pause, SATZ_PAUSE, ihr Satz GONG.omi danach – nicht
+    // schon, während das Studio spricht: Code-Audit 11 R32-Antwort-s)
+    ok(omiAt && said && said.done && said.start >= st.end + SATZ_PAUSE + GONG.omi - 0.05 && said.start - st.end <= SATZ_PAUSE + GONG.omi + 0.15, `3 Studio: OMI ${said ? `ab ${(said.start - st.end).toFixed(2)} s nach dem Studio, ${said.done ? 'ganz' : 'abgebrochen'}` : 'nie'} (Studio: ${studioText && studioText.slice(0, 30)})`);
     speech.stopAll();
   }
   Object.assign(globalThis, { setTimeout: saved.setTimeout, clearTimeout: saved.clearTimeout, window: saved.window, SpeechSynthesisUtterance: saved.utt });

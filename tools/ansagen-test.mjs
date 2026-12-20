@@ -1461,8 +1461,9 @@ function folgenMitschreiben(game, log, seed, episodes) {
 // - An jeder Gabelung, über die der Wagen fährt, passt das Letzte, was OMI über sie gesagt hat (begonnen und nicht
 //   zurückgenommen), zum Plan der Route dort – außer keine Richtigstellung konnte mehr vor EXIT_CALL.fix beginnen
 //   (exitWording: danach entfällt sie): Die Route drehte sich zuletzt so spät, dass der Wagen nach OMIs Gong (GONG.omi,
-//   game.js say) schon hinter EXIT_CALL.fix war (spaet), oder beim Drehen sprach eine andere Stimme, und nach ihrem
-//   Satz und der Pause danach (SATZ_PAUSE, speech.js; niemand fällt einem anderen ins Wort) war er es (besetzt).
+//   speech.js) schon hinter EXIT_CALL.fix war (spaet), oder beim Drehen sprach eine andere Stimme, und nach ihrem
+//   Satz, der Pause danach (SATZ_PAUSE, speech.js; niemand fällt einem anderen ins Wort) und OMIs Gong, der erst dann
+//   klingt (GONG.omi; Code-Audit 11 R32-Antwort-s), war er es (besetzt).
 //   (Code-Audit 11, R22-A1, 19.12.2026: Bis dahin galt nur die Drehung hinter EXIT_CALL.fix selbst als zu spät, und die
 //   andere Stimme musste bis dorthin sprechen. Unter RUETTEL=1 drehte die Route bei Bad Orb 258 m davor – 0,35 s Gong
 //   später war der Wagen bei 244 m –, unter RUETTEL=2 endete das Sprachstudio vor Schlüchtern bei 256 m, die Pause
@@ -1474,8 +1475,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
   const { J } = await import('../src/game/trip.js');
   const { routeTo } = await import('../src/map/graph.js');
   const { EXIT_CALL } = await import('../src/game/parts/ziel.js');
-  const { GONG } = await import('../src/game/game.js');
-  const { SATZ_PAUSE } = await import('../src/speech.js');
+  const { SATZ_PAUSE, GONG } = await import('../src/speech.js');
   ok(EXIT_CALL.fix === J.decel && EXIT_CALL.fix < J.lock && EXIT_CALL.late > J.lock, `Ausfahrt-Ansage: EXIT_CALL.fix ${EXIT_CALL.fix} m ist nicht der Beginn des Verzögerungsstreifens (J.decel ${J.decel}) vor J.lock ${J.lock}`);
   const T = DATA.BOARD.exit;
   const planIn = (text) => (text.includes(T.take) ? 'exit' : text.includes(T.stay.split('{')[0]) ? 'stay' : null);
@@ -1581,7 +1581,8 @@ function folgenMitschreiben(game, log, seed, episodes) {
       for (let i = 0; i < 1500 * 30 && !g.over; i++) {
         // wie sich der Plan an der nächsten Gabelung dreht: wann, wo, und ob gerade eine andere Stimme spricht (keine
         // Ansage OMIs dazu); wo der Wagen ist, wenn eine Richtigstellung frühestens beginnen kann (frueh): GONG.omi nach
-        // der Drehung, und spricht eine andere Stimme, SATZ_PAUSE nach ihrem Satz (ende) – je ein Schritt früher, so
+        // der Drehung, und spricht eine andere Stimme, SATZ_PAUSE und GONG.omi nach ihrem Satz (ende; der Gong klingt
+        // erst, wenn die Richtigstellung dran ist, speech.js) – je ein Schritt früher, so
         // genau sieht die Prüfung den Moment der Drehung und des Satzendes
         const nx0 = trip.nextExit();
         if (nx0) {
@@ -1595,7 +1596,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
           if (w.andere && w.ende === null && sp.current !== w.cur) w.ende = g.t;
           if (!w.frueh) {
             const gong = w.t + GONG.omi;
-            const frei = !w.andere ? -Infinity : w.ende === null ? Infinity : w.ende + SATZ_PAUSE;
+            const frei = !w.andere ? -Infinity : w.ende === null ? Infinity : w.ende + SATZ_PAUSE + GONG.omi;
             if (g.t >= Math.max(gong, frei) - S.DT) w.frueh = { dist: nx0.dist, wegen: frei > gong ? 'besetzt' : 'spaet' };
           }
           // hinter EXIT_CALL.fix: kein Satz OMIs zu dieser Gabelung, der nicht mehr stimmt, spricht weiter oder steht noch

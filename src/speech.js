@@ -64,6 +64,15 @@ export const QUEUE_MAX = 3;
  * Folge BrunnenTV keine). Wer einen Satz hinter einem anderen einplant, rechnet sie mit (ziel.js exitZuSpaet).
  */
 export const SATZ_PAUSE = 0.25;
+/**
+ * So viele Sekunden nach ihrem Gong beginnt OMIs Satz (Game.say, opts.gong): omi ihr Satz, navi die Navi-Durchsage. Der
+ * Gong klingt erst, wenn der Satz dran ist (pump) – wer einen Satz OMIs hinter einem anderen einplant, rechnet ihn mit
+ * (ziel.js exitZuSpaet); früher als GONG.omi nach dem Einreihen kann auch eine Richtigstellung der Ausfahrt nicht
+ * beginnen.
+ */
+export const GONG = { omi: 0.35, navi: 1.3 };
+/** So viele Sekunden nach dem Ende seines Gongs beginnt ein Satz spätestens, auch wenn opts.gong.warte nie zurückruft. */
+const GONG_NETZ = 1;
 /** Tonhöhe der Studio-Stimmen, wenn das Gerät für eine von beiden keine passende Stimme hat: deutlich höher und tiefer. */
 export const STUDIO_PITCH = { f: 1.0, m: 0.7 };
 
@@ -192,7 +201,7 @@ export class Speech {
   }
 
   /**
-   * Text sprechen. opts: { episode, scene, priority, stale, wortlaut, ersetzt, onStart, onEnd, onDrop }
+   * Text sprechen. opts: { episode, scene, priority, stale, wortlaut, ersetzt, gong, onStart, onEnd, onDrop }
    * Gibt die geschätzte Dauer zurück, 0, wenn der Satz gar nicht erst in die Warteschlange kommt (QUEUE_MAX). Untertitel
    * zeigt der Aufrufer mit onStart(dur, text) (dann spricht der Satz wirklich) und nimmt sie mit onDrop wieder weg: Der
    * Satz wird nie oder nicht zu Ende gesprochen (verfallen, beim Beginn einer Folge abgebrochen, stopAll).
@@ -203,6 +212,13 @@ export class Speech {
    * Niemand fällt einem anderen ins Wort: Ein neuer Satz wartet, bis der laufende fertig ist – nur eine Folge BrunnenTV
    * beginnt sofort (episode(true), höflich), ihre Sätze (episode) kommen vor allen anderen und der Reihe nach. scene: der
    * Satz gehört zur laufenden Szene (Ladestopp, Automat) und darf in ihr beginnen (szene).
+   * gong: { sec, ton, warte, weiter } – OMIs Gong (Game.say): Ist der Satz dran und gilt er (wortlaut), klingt ton (Gong,
+   * Glocke, Miene), sec Sekunden später beginnt der Satz (warte(sec, fertig): auf der Uhr des Aufrufers, der Spielzeit);
+   * so lange spricht niemand sonst. weiter() (falls da) entscheidet dann,
+   * ob er noch beginnen darf – false: der Aufrufer hat ihn zurückgenommen (eine Szene begann, Game.say sayHeld), er
+   * entfällt ohne onDrop. (Entscheidung des Eigentümers 20.12.2026, Code-Audit 11 R32-Antwort-s: Der Gong kommt erst
+   * direkt vor dem Satz, nicht schon beim Einreihen – ein Satz, der beim Warten hinter einem anderen ungültig wird,
+   * hinterlässt keinen Gong ohne Satz. Bis dahin klang der Gong in Game.say, und der Satz stellte sich erst danach an.)
    * priority: gehört zu einem Ereignis (OMI, die Navi-Durchsage, Mini Adams Megafon) – vor alle ohne Vorrang, unter sich
    * nach ihrer Frist (stale): wer am wenigsten Zeit hat, zuerst. stale: so viele Sekunden darf er warten, sonst verfällt er (STALE; Infinity: kommt immer).
    * (Bis 09.12.2026 brach jeder Satz OMIs den laufenden ab – eine gekaufte Durchsage, das Sprachstudio, eine Ausfahrt –
@@ -291,6 +307,11 @@ export class Speech {
     if (on) {
       const c = this.current;
       if (!c || c.opts.episode) return;
+      // (klingt gerade erst sein Gong, beginnt er nicht mehr: nachGong entscheidet jetzt, wie nach dem Gong)
+      if (c.imGong) {
+        this.nachGong(c);
+        return;
+      }
       const left = (c.start ?? jetzt()) + c.dur * 1000 - jetzt();
       if (left > EPISODE.polite * 1000) this.cutForEpisode(c);
       else {
@@ -391,18 +412,103 @@ export class Speech {
     const i = this.inSzene && !this.inEpisode ? this.queue.findIndex((q) => q.opts.scene) : 0;
     if (i < 0) return;
     const item = this.queue.splice(i, 1)[0];
-    const v = VOICES[item.voiceKey] || VOICES.board;
-    // (ein Satz mit opts.wortlaut steht erst jetzt fest; gilt er nicht mehr, entfällt er, und der nächste ist dran)
-    if (item.opts.wortlaut) {
-      const text = rufe(item.opts.wortlaut, 'Sprache');
-      if (!text) {
-        rufe(item.opts.onDrop, 'Sprache');
+    // (ein Satz mit opts.wortlaut steht erst jetzt fest; gilt er nicht mehr, entfällt er – vor seinem Gong –, und der
+    // nächste ist dran)
+    if (!this.fassen(item)) {
+      this.pump();
+      return;
+    }
+    // OMIs Gong klingt jetzt, direkt vor ihrem Satz (opts.gong); bis der Satz beginnt, gehört die Sprachausgabe ihm
+    const g = item.opts.gong;
+    if (g && !item.gongt) {
+      item.gongt = true;
+      rufe(g.ton, 'Sprache');
+      if (g.sec > 0) {
+        this.busy = true;
+        this.current = item;
+        item.imGong = true;
+        // (die Spielzeit des Aufrufers, warte – Game.later, wie der Gong vorher –, sonst die eigene Uhr; dazu ein
+        // Sicherheitsnetz, falls die Spielzeit steht: Nach dem Ende des Streams läuft game.later nicht mehr)
+        const fertig = () => this.nachGong(item);
+        if (g.warte) rufe(g.warte, 'Sprache', g.sec, fertig);
+        this.arm(item, fertig, g.warte ? g.sec + GONG_NETZ : g.sec);
+        return;
+      }
+      if (g.weiter && rufe(g.weiter, 'Sprache') === false) {
         this.pump();
         return;
       }
-      item.text = text;
-      item.dur = estimateSpeech(text, v.rate);
     }
+    this.beginne(item);
+  }
+
+  /**
+   * Der Satz item ist dran: Mit opts.wortlaut bekommt er jetzt seinen Wortlaut. Gibt false zurück, wenn er nicht mehr
+   * gilt – dann ist er entfallen (onDrop).
+   */
+  fassen(item) {
+    if (!item.opts.wortlaut) return true;
+    const text = rufe(item.opts.wortlaut, 'Sprache');
+    if (!text) {
+      rufe(item.opts.onDrop, 'Sprache');
+      return false;
+    }
+    const v = VOICES[item.voiceKey] || VOICES.board;
+    item.text = text;
+    item.dur = estimateSpeech(text, v.rate);
+    return true;
+  }
+
+  /**
+   * Der Gong des Satzes item ist verklungen (opts.gong): Jetzt beginnt er – mit dem Wortlaut von jetzt (die Meter einer
+   * Ausfahrt). Hat der Aufrufer ihn zurückgenommen (weiter), entfällt er still; beginnt gerade eine Szene, in der er
+   * nicht sprechen darf, stellt er sich vorn wieder an und bekommt nach ihr einen neuen Gong.
+   */
+  nachGong(item) {
+    // (nur einmal: warte und das Sicherheitsnetz rufen beide)
+    if (this.current !== item || !item.imGong) return;
+    item.imGong = false;
+    if (item.timer) clearTimeout(item.timer);
+    item.timer = null;
+    this.current = null;
+    this.busy = false;
+    const g = item.opts.gong;
+    if (g.weiter && rufe(g.weiter, 'Sprache') === false) {
+      this.pump();
+      return;
+    }
+    // (eine Folge begann: wie ein Satz, den sie abbricht – was immer kommen muss, kommt nach ihr, cutForEpisode; eine
+    // andere Szene: Er wartet vorn hinter ihr, nach seiner Frist, szene)
+    if (this.inEpisode && !item.opts.episode) {
+      if (this.staleOf(item) !== Infinity && !(item.opts.priority && item.opts.stale === undefined)) rufe(item.opts.onDrop, 'Sprache');
+      else this.nochmal(item, true);
+      this.pump();
+      return;
+    }
+    if (this.inSzene && !this.inEpisode && !item.opts.scene) {
+      this.nochmal(item, false);
+      this.pump();
+      return;
+    }
+    if (!this.fassen(item)) {
+      this.pump();
+      return;
+    }
+    this.beginne(item);
+  }
+
+  /** Der Satz item stellt sich vorn wieder an (hinter die Sätze einer Folge), mit neuem Gong; again: wie cutForEpisode. */
+  nochmal(item, again) {
+    let i = 0;
+    while (i < this.queue.length && this.queue[i].opts.episode) i++;
+    const neu = { text: item.text, voiceKey: item.voiceKey, opts: item.opts, dur: item.dur, at: again ? jetzt() : item.at };
+    if (again) neu.again = true;
+    this.queue.splice(i, 0, neu);
+  }
+
+  /** Der Satz item beginnt jetzt zu sprechen (Untertitel: onStart), bis er fertig ist (done) oder abgebrochen wird. */
+  beginne(item) {
+    const v = VOICES[item.voiceKey] || VOICES.board;
     this.busy = true;
     this.current = item;
     item.start = jetzt();

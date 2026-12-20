@@ -104,7 +104,26 @@ export function makeStream({ driver = DRIVERS.mittel, seed = 1, upgrades = {}, t
     windshield: loose({ firmware: 0, manual: () => 'wipe' }),
     cockpit: loose({ nomi: loose() }),
     audio: loose(),
-    speech: loose({ say: (text, voice, o) => (log.say.push({ t: game.t, text, voice, at: state() }), o && o.onStart && o.onStart(Math.max(1.2, text.length / 14)), Math.max(1.2, text.length / 14)), busy: false, queue: NONE, current: null }),
+    // (ohne Warteschlange: Jeder Satz spricht sofort – ein Satz OMIs mit Gong, opts.gong, nach seinem Gong: ton, sec
+    // Sekunden Spielzeit, weiter –, wie Game.say vor Code-Audit 11 R32-Antwort-s)
+    speech: loose({
+      say: (text, voice, o) => {
+        const d = Math.max(1.2, text.length / 14);
+        const sprich = () => (log.say.push({ t: game.t, text, voice, at: state() }), o && o.onStart && o.onStart(d));
+        const g = o && o.gong;
+        if (!g) sprich();
+        else {
+          g.ton?.();
+          const weiter = () => (!g.weiter || g.weiter() !== false) && sprich();
+          if (g.sec > 0) game.later(g.sec, weiter);
+          else weiter();
+        }
+        return d;
+      },
+      busy: false,
+      queue: NONE,
+      current: null,
+    }),
     ui,
     fx: loose(),
     pickups: loose({ update: () => NONE }),

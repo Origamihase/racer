@@ -12,7 +12,7 @@
 // - Die Navi-Durchsage kommt immer (Besitzer, 26.11.2026), gekaufte Durchsagen verfallen nie und werden nie abgebrochen.
 // - Vorrang nach Frist: Wer zu einem Ereignis gehört, steht vor den anderen, wer am wenigsten Zeit hat, zuerst.
 import { messen } from './sprache-probe.mjs';
-import { Speech, STALE } from '../src/speech.js';
+import { Speech, STALE, GONG } from '../src/speech.js';
 import { EXIT_CALL } from '../src/game/parts/ziel.js';
 import { RADAR } from '../src/game/parts/ereignisse.js';
 import { MEGAFON_STALE } from '../src/game/game.js';
@@ -70,6 +70,99 @@ function ok(cond, msg) {
   sp.cancelCurrent();
   ok(log.join(' | ') === 'D: Eine gekaufte Durchsage spricht. | B weg | C: Akku 20 Prozent.', `wortlaut null: ${log.join(' | ')}`);
   sp.stopAll();
+}
+
+// --- OMIs Gong in der Warteschlange (Entscheidung des Eigentümers 20.12.2026, Code-Audit 11 R32-Antwort-s) ----------
+// Der Gong (opts.gong) klingt erst, wenn der Satz dran ist und gilt: Wartet er hinter einem anderen, klingt nichts; wird
+// er dabei ungültig (wortlaut null), entfällt er ohne Gong. Danach gehört die Sprachausgabe ihm, bis er sec Sekunden
+// später beginnt – auf der Uhr des Aufrufers (warte), einmal, auch wenn warte und das Sicherheitsnetz beide rufen, und
+// mit dem Netz, wenn warte nie ruft. Die Pause hält ihn an; beginnt eine Folge im Gong, kommt, was immer kommen muss,
+// nach ihr mit neuem Gong, das andere entfällt.
+{
+  const saved = { perf: performance.now, setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout };
+  let now = 0;
+  let timers = [];
+  let tid = 0;
+  performance.now = () => now;
+  globalThis.setTimeout = (fn, ms = 0) => (timers.push({ id: ++tid, at: now + Math.max(0, ms), fn }), tid);
+  globalThis.clearTimeout = (id) => (timers = timers.filter((x) => x.id !== id));
+  const bis = (ms) => {
+    for (;;) {
+      timers.sort((a, b) => a.at - b.at || a.id - b.id);
+      if (!timers.length || timers[0].at > ms) break;
+      const x = timers.shift();
+      now = Math.max(now, x.at);
+      x.fn();
+    }
+    now = ms;
+  };
+  try {
+    const sp = new Speech();
+    const log = [];
+    const o = (k, sec, extra = {}) => ({ priority: true, ...extra, gong: { sec, ton: () => log.push(`${k} Gong ${now}`), ...(extra.gong || {}) }, onStart: () => log.push(`${k} an ${now}`), onDrop: () => log.push(`${k} weg ${now}`) });
+    const d = sp.say('Eine gekaufte Durchsage spricht.', 'karla', { ds: true });
+    let gilt = true;
+    sp.say('OMI eins.', 'board', o('A', GONG.omi));
+    sp.say('OMI zwei.', 'board', o('B', GONG.navi, { stale: Infinity, wortlaut: () => (gilt ? 'OMI zwei.' : null) }));
+    ok(!log.length, `Gong schon beim Einreihen hinter einem anderen Satz: ${log.join(' | ')}`);
+    gilt = false;
+    bis(d * 1000 + 5000);
+    const ende = Math.round(d * 1000);
+    const a = log.find((x) => x.startsWith('A Gong'));
+    const aAn = log.find((x) => x.startsWith('A an'));
+    ok(a && Number(a.split(' ')[2]) >= ende && aAn && Math.abs(Number(aAn.split(' ')[2]) - Number(a.split(' ')[2]) - GONG.omi * 1000) < 1 && !log.some((x) => x.startsWith('B Gong')) && log.includes(log.find((x) => x.startsWith('B weg'))), `Gong vor dem Satz: ${log.join(' | ')} (Durchsage bis ${ende} ms)`);
+    sp.stopAll();
+    // warte (die Uhr des Aufrufers): einmal, auch wenn warte und das Netz beide rufen; ruft warte nie, beginnt er mit
+    // dem Netz
+    log.length = 0;
+    const fertige = [];
+    sp.say('OMI drei.', 'board', o('C', 0.35, { gong: { warte: (sec, f) => fertige.push(f) } }));
+    ok(log.length === 1 && sp.busy && sp.current?.text === 'OMI drei.', `Gong mit warte: ${log.join(' | ')}`);
+    fertige[0]?.();
+    fertige[0]?.();
+    bis(now + 3000);
+    ok(log.filter((x) => x.startsWith('C an')).length === 1, `warte und Netz: ${log.join(' | ')}`);
+    sp.stopAll();
+    log.length = 0;
+    const t0 = now;
+    sp.say('OMI vier.', 'board', o('E', 0.35, { gong: { warte: () => {} } }));
+    bis(now + 1000);
+    ok(!log.some((x) => x.startsWith('E an')), `vor dem Netz begonnen: ${log.join(' | ')}`);
+    bis(now + 1000);
+    ok(log.some((x) => x.startsWith('E an')), `ohne warte nie begonnen (Netz): ${log.join(' | ')} seit ${t0}`);
+    sp.stopAll();
+    // die Pause hält den Gong an
+    log.length = 0;
+    sp.say('OMI fünf.', 'board', o('P', 1.3));
+    bis(now + 500);
+    sp.pause(true);
+    bis(now + 5000);
+    const inPause = log.some((x) => x.startsWith('P an'));
+    sp.pause(false);
+    bis(now + 900);
+    ok(!inPause && log.some((x) => x.startsWith('P an')), `Pause im Gong: ${log.join(' | ')}`);
+    sp.stopAll();
+    // eine Folge beginnt im Gong: die Navi-Durchsage (stale ∞) kommt nach ihr mit neuem Gong, die Ausfahrt (4 s) entfällt
+    for (const [k, stale, kommt] of [['N', Infinity, true], ['X', 4, false]]) {
+      log.length = 0;
+      sp.say('OMI im Gong.', 'board', o(k, 1.3, { stale }));
+      bis(now + 300);
+      sp.episode(true);
+      sp.say('Willkommen bei BrunnenTV', 'adam', { episode: true });
+      bis(now + 8000);
+      const drin = log.filter((x) => x.startsWith(`${k} an`)).length;
+      sp.episode(false);
+      bis(now + 4000);
+      const gongs = log.filter((x) => x.startsWith(`${k} Gong`)).length;
+      const an = log.filter((x) => x.startsWith(`${k} an`)).length;
+      ok(!drin && (kommt ? gongs === 2 && an === 1 : gongs === 1 && !an && log.some((x) => x.startsWith(`${k} weg`))), `Folge im Gong (stale ${stale}): ${log.join(' | ')}`);
+      sp.stopAll();
+    }
+  } finally {
+    performance.now = saved.perf;
+    globalThis.setTimeout = saved.setTimeout;
+    globalThis.clearTimeout = saved.clearTimeout;
+  }
 }
 
 // --- Szenen außer BrunnenTV (Code-Audit 11 R28-S1) ------------------------------------------------------------------
@@ -574,7 +667,7 @@ function ok(cond, msg) {
     sp.say = (text, voice, o = {}) => {
       const rec = { text, starts: [], weg: false };
       log.push(rec);
-      return say(text, voice, { ...o, onStart: (d, x) => (rec.starts.push({ t: g.t, text: x, pct: Math.round(g.player.battery) }), o.onStart?.(d, x)), onDrop: () => ((rec.weg = true), o.onDrop?.()) });
+      return say(text, voice, { ...o, onStart: (d, x) => (rec.starts.push({ t: g.t, text: x, pct: Math.round(g.player.battery) }), o.onStart?.(d, x)), onDrop: () => ((rec.weg = true), (rec.wegT ??= g.t), o.onDrop?.()) });
     };
     const lauf = (sek) => {
       for (let i = 0; i < Math.round(sek / sim.DT); i++) {
@@ -737,7 +830,10 @@ function ok(cond, msg) {
         gongs = 0;
         g.sayHeld();
         S.lauf(12);
-        const navi = neu(S, n).filter((r) => r.text.startsWith('Das Naviziel wurde'));
+        // (ihr Gong klingt erst, wenn sie dran ist – wartet sie hinter anderen Sätzen, bis dahin, R32-Antwort-s)
+        const naviNeu = () => neu(S, n).filter((r) => r.text.startsWith('Das Naviziel wurde'));
+        for (let i = 0; i < 40 && naviNeu().some((r) => !r.starts.length && !r.weg); i++) S.lauf(1);
+        const navi = naviNeu();
         ok(gehalten === 2, `Keim ${seed}: ${gehalten} statt 2 Navi-Durchsagen warteten die Szene ab`);
         ok(gongs === 1 && navi.length === 1 && navi[0].text.includes(anders.name) && navi[0].starts.length === 1, `Keim ${seed}: nach der Szene ${gongs} Navi-Gong(s) für ${navi.length} Navi-Durchsage(n) (${navi.map((r) => '„' + r.text + '“').join(', ')}), erwartet einer für ${anders.name}`);
         for (const navi2 of [true, false]) {
@@ -753,13 +849,69 @@ function ok(cond, msg) {
         }
         gefahren.push(`Gong ohne Satz ${seed}`);
       } else ok(false, `Keim ${seed}: Lage „Gong ohne Satz“ nicht gebaut`);
+      // 7. Der Gong kommt erst direkt vor dem Satz (Entscheidung des Eigentümers 20.12.2026, Code-Audit 11
+      // R32-Antwort-s): Eine Navi-Durchsage wartet hinter einer gekauften Durchsage – kein Gong, keine Miene, solange sie
+      // wartet. Wird ihr Ziel dabei überboten (ein Gebot im Rennen, das nicht angesagt wird), entfällt sie ganz ohne Gong;
+      // sonst klingt ihr Gong nach dem Ende der anderen (und der Pause), und GONG.navi später beginnt sie. Dasselbe für
+      // einen Satz OMIs mit ihrer Glocke (GONG.omi). (Bis dahin klang der Gong beim Sagen: R30-durchsicht Frage 1.)
+      for (const fall of ['überboten', 'navi', 'omi']) {
+        S = stream(seed);
+        if (!S || !S.g.navi.target || S.g.auction.phase !== 'offen') {
+          ok(false, `Keim ${seed}: Lage „Gong vor dem Satz“ (${fall}) nicht gebaut`);
+          continue;
+        }
+        const { g, sp } = S;
+        const nv = g.navi;
+        g.T.bid = 999;
+        const toene = [];
+        let mienen = 0;
+        g.audio.naviGong = () => toene.push({ t: g.t, navi: true });
+        g.audio.nomiChime = () => toene.push({ t: g.t, navi: false });
+        const setMood = g.cockpit.nomi.setMood?.bind(g.cockpit.nomi);
+        g.cockpit.nomi.setMood = (...a) => (mienen++, setMood?.(...a));
+        const n = S.log.length;
+        const DS_TEXT = 'Prüfstand: Eine lange gekaufte Durchsage, die gut acht Sekunden dauert, damit OMI hinter ihr wartet.';
+        sp.say(DS_TEXT, 'karla', { ds: true });
+        const t = nv.target;
+        const anders = g.bidTargets().find((x) => x !== t);
+        const OMI_TEXT = 'Prüfstand: OMI wartet hinter der Durchsage.';
+        if (fall === 'omi') g.say(OMI_TEXT, 'talk');
+        else {
+          g.auction.said = null;
+          g.announceTarget(t);
+        }
+        const sofort = [toene.length, mienen];
+        if (fall === 'überboten') {
+          S.lauf(1);
+          nv.overbid(g.player.s, 'Prüfstand', 10, anders);
+        }
+        const ds = neu(S, n).find((r) => r.text === DS_TEXT);
+        for (let i = 0; i < 300 && (!ds?.starts.length || sp.current?.text === DS_TEXT); i++) S.lauf(0.1);
+        const ende = g.t;
+        // (vor ihr können noch andere warten – eine Ausfahrt hat weniger Zeit: bis sie entschieden ist)
+        const finde = () => neu(S, n).find((r) => (fall === 'omi' ? r.text === OMI_TEXT : r.text.startsWith('Das Naviziel wurde')));
+        for (let i = 0; i < 300 && !(finde()?.starts.length || finde()?.weg); i++) S.lauf(0.2);
+        S.lauf(0.5);
+        const rec = finde();
+        const eigen = toene.filter((x) => x.navi === (fall !== 'omi'));
+        ok(eigen.every((x) => x.t >= ende - 1e-6), `Keim ${seed} (${fall}): ${fall === 'omi' ? 'Glocke' : 'Navi-Gong'} bei ${eigen.map((x) => x.t.toFixed(2)).join(', ')}, während die Durchsage bis ${ende.toFixed(2)} sprach`);
+        ok(sofort[0] === 0 && sofort[1] === 0, `Keim ${seed} (${fall}): Gong/Miene schon beim Einreihen hinter der Durchsage: ${sofort[0]} Gong(s), ${sofort[1]} Miene(n)`);
+        if (fall === 'überboten') ok(!eigen.some((x) => x.t <= rec?.wegT) && rec?.weg && !rec.starts.length, `Keim ${seed}: überbotene Navi-Durchsage hinter der Durchsage: ${eigen.length} Navi-Gong(s), ${rec ? (rec.weg ? 'entfallen' : rec.starts.length + '× begonnen') : 'nie eingereiht'}`);
+        else {
+          const sec = fall === 'omi' ? GONG.omi : GONG.navi;
+          const st = rec?.starts[0];
+          const gg = st && eigen.find((x) => Math.abs(st.t - x.t - sec) <= 2 * S.sim.DT + 1e-6);
+          ok(rec?.starts.length === 1 && gg && gg.t >= ende - 1e-6, `Keim ${seed} (${fall}): Gong ${eigen.map((x) => x.t.toFixed(2)).join(', ') || 'keiner'}, Durchsage zu Ende ${ende.toFixed(2)}, Satz begann ${st ? st.t.toFixed(2) : 'nie'} (erwartet: Gong nach dem Ende, Satz ${sec} s danach)`);
+        }
+        gefahren.push(`Gong vor dem Satz ${fall} ${seed}`);
+      }
     }
   } finally {
     performance.now = saved.perf;
     globalThis.setTimeout = saved.setTimeout;
     globalThis.clearTimeout = saved.clearTimeout;
   }
-  ok(gefahren.length >= 16, `Ansagen nach einer Unterbrechung: nur ${gefahren.length} Lagen (${gefahren.join(' · ')})`);
+  ok(gefahren.length >= 22, `Ansagen nach einer Unterbrechung: nur ${gefahren.length} Lagen (${gefahren.join(' · ')})`);
   console.log(`  Ansagen nach einer Unterbrechung: ${gefahren.join(' · ')}`);
   void REISE_AKKU;
   void fillTemplate;
@@ -811,7 +963,28 @@ for (const s of saetze.filter((x) => !x.ended && !x.cutBy && x.dropped === undef
 const ANSAGE = /^(Nächste Ausfahrt|Als Nächstes): /;
 const selbst = (s) => ANSAGE.test(s.text) && (s.cutBy === 'OMI nimmt die Ausfahrt zurück' || (/^OMI/.test(s.cutBy) && ANSAGE.test(s.cutByText || '')));
 for (const s of saetze.filter((x) => x.cutBy)) ok(s.cutBy === 'Beginn BrunnenTV' || s.cutBy === 'Ladestopp beginnt' || selbst(s), `${s.lauf} ${s.t0.toFixed(0)} s: „${s.text.slice(0, 50)}“ (${s.k}) nach ${s.cutAfter.toFixed(1)} s abgebrochen von ${s.cutBy}`);
-for (const s of saetze.filter((x) => x.started !== null)) ok(s.wait <= s.stale + DT + 0.3, `${s.lauf}: „${s.text.slice(0, 50)}“ (${s.k}) begann erst nach ${s.wait.toFixed(1)} s (Frist ${s.stale} s)`);
+// (die Frist zählt bis zu OMIs Gong, der Satz beginnt GONG danach: gongSec, R32-Antwort-s – vom Sagen bis zum Satz wie
+// vorher, als der Gong beim Sagen klang und der Satz sich erst danach anstellte)
+for (const s of saetze.filter((x) => x.started !== null)) ok(s.wait <= s.stale + (s.gongSec ?? 0) + DT + 0.3, `${s.lauf}: „${s.text.slice(0, 50)}“ (${s.k}) begann erst nach ${s.wait.toFixed(1)} s (Frist ${s.stale} s)`);
+// OMIs Gong kommt direkt vor ihrem Satz (Entscheidung des Eigentümers 20.12.2026, Code-Audit 11 R32-Antwort-s): Er klingt
+// erst, wenn ihr Satz dran ist – dann spricht niemand sonst –, und GONG Sekunden später beginnt genau dieser Satz.
+// Ein Gong ohne Satz darf nur bleiben, wo eine Szene in dieser kurzen Zeit begann (dann kommt er nach ihr mit neuem
+// Gong) oder der Satz in ihr ungültig wurde. (Bis dahin klang der Gong beim Sagen in Game.say, auch wenn der Satz dann
+// hinter einem anderen wartete und dort entfiel: Code-Audit 11 R30-durchsicht Frage 1, 3 Gongs ohne Satz in 8 Stunden.)
+let gongs = 0;
+let ohneSatz = 0;
+for (const s of saetze.filter((x) => x.gongs)) {
+  for (const gg of s.gongs) {
+    gongs++;
+    ok(gg.frei, `${s.lauf} ${gg.t.toFixed(1)} s: OMIs Gong zu „${s.text.slice(0, 50)}“ klingt, während ein anderer Satz spricht`);
+    const satz = s.starts.some((t) => Math.abs(t - (gg.t + s.gongSec)) <= 2 * DT + 1e-6);
+    const weg = (s.drops || []).some((t) => t >= gg.t - 1e-6 && t <= gg.t + s.gongSec + 2 * DT);
+    if (!satz) ohneSatz++;
+    ok(satz || weg, `${s.lauf} ${gg.t.toFixed(1)} s: OMIs Gong zu „${s.text.slice(0, 50)}“ (${s.k}), aber der Satz beginnt nicht ${s.gongSec} s danach (Beginne ${s.starts.map((t) => t.toFixed(1)).join(', ') || 'keine'})`);
+  }
+  ok(s.starts.length <= s.gongs.length, `${s.lauf} ${s.t0.toFixed(0)} s: „${s.text.slice(0, 50)}“ (${s.k}) beginnt ${s.starts.length}-mal nach ${s.gongs.length} Gong(s)`);
+}
+ok(gongs >= 50 && ohneSatz <= 2, `OMIs Gongs: ${gongs} gezählt, ${ohneSatz} ohne ihren Satz`);
 for (const s of saetze.filter((x) => x.k === 'Navi-Durchsage')) ok(s.ended, `${s.lauf} ${s.t0.toFixed(0)} s: Navi-Durchsage „${s.text.slice(0, 50)}“ nicht ganz gesprochen`);
 for (const s of saetze.filter((x) => x.k === 'Sprachdurchsage (gekauft)')) ok(s.ended || (s.cutBy && s.cutBy !== '?' && !/OMI|Navi|Megafon/.test(s.cutBy)), `${s.lauf} ${s.t0.toFixed(0)} s: gekaufte Durchsage „${s.text.slice(0, 50)}“ ${s.dropped !== undefined ? 'verfallen' : s.rejected ? 'abgewiesen' : 'abgebrochen von ' + s.cutBy}`);
 const zahl = (k) => sum.get(k)?.n || 0;
@@ -819,6 +992,7 @@ ok(zahl('OMI (Ausfahrt, Blitzer)') >= 10 && zahl('Navi-Durchsage') >= 8 && zahl(
 const cut = saetze.filter((x) => x.cutBy).length;
 const eigen = saetze.filter((x) => x.cutBy && selbst(x)).length;
 const drop = saetze.filter((x) => x.dropped !== undefined).length;
+console.log(`  OMIs Gongs: ${gongs}, davon ${ohneSatz} ohne ihren Satz (im Gong ungültig geworden oder eine Szene begann)`);
 console.log(`  ${n} Sätze in 4 Streams zu 15 min: ${cut} abgebrochen (${cut - eigen} durch den Beginn einer Szene, ${eigen} Ansagen einer Ausfahrt, die OMI berichtigte), ${drop} verfallen, Navi-Durchsagen ${zahl('Navi-Durchsage')} ganz, gekaufte Durchsagen ${zahl('Sprachdurchsage (gekauft)')} ganz`);
 console.log(fails ? `sprache-test: ${fails} Fehler (${checks} Prüfungen)` : `sprache-test: alles gut (${checks} Prüfungen)`);
 process.exit(fails ? 1 : 0);

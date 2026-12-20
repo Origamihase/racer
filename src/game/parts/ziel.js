@@ -16,7 +16,7 @@ import { DS } from '../durchsagen.js';
 import { SYNC_CODE } from '../synccode.js';
 import { fmtWaehrung } from '../../map/ladepreis.js';
 import { goalName } from '../../world/kit/layout.js';
-import { estimateSpeech, SATZ_PAUSE } from '../../speech.js';
+import { estimateSpeech, SATZ_PAUSE, GONG } from '../../speech.js';
 import { TROEDEL } from './stream.js';
 import { folgeTexte, fuelle, ANTEIL, FAKT } from '../brunnentexte.js';
 import { MEGAFON_AUSLAND } from '../../data-memes.js';
@@ -202,12 +202,13 @@ export class ZielPart {
 
   /**
    * Redete OMI ihren Satz a zu Ende (geschätzte Dauer, echte Stimmen bis SPEECH_SLACK langsamer, dann die Pause der
-   * Sprachausgabe), wäre der Wagen schon bei EXIT_CALL.fix – keine Richtigstellung begänne mehr rechtzeitig.
+   * Sprachausgabe und der Gong der Richtigstellung, der erst danach klingt: GONG.omi, Code-Audit 11 R32-Antwort-s), wäre
+   * der Wagen schon bei EXIT_CALL.fix – keine Richtigstellung begänne mehr rechtzeitig.
    */
   exitZuSpaet(a) {
     const nx = this.world.trip().nextExit();
     if (!nx || nx.fork !== a.fork) return false;
-    return a.t0 + a.dur * SPEECH_SLACK + SATZ_PAUSE - this.t >= (nx.dist - EXIT_CALL.fix) / Math.max(this.player.speed, 1);
+    return a.t0 + a.dur * SPEECH_SLACK + SATZ_PAUSE + GONG.omi - this.t >= (nx.dist - EXIT_CALL.fix) / Math.max(this.player.speed, 1);
   }
 
   /**
