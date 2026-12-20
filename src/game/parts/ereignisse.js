@@ -216,6 +216,13 @@ export const FACTS = {
   // … und für den Chat der Zwischenstopp-Abstimmung (zwischenstopp.js ZWISCHEN_TEXT.chat): uneinig – im Chat hat schon
   // für mindestens zwei Brunnen jemand gestimmt (Code-Audit 11 R40-C2)
   uneinig: (g) => !!g.zwVote && g.zwVote.stimmen.filter((k) => k > 0).length >= 2,
+  // … und für den Jubel über den Zuschauerrekord (CHAT.record), der die Zahl von heute mit einer früheren vergleicht:
+  // „Heute mehr!“ als 6.500 nur darüber, „Knacken wir das?“ (16.174, Gamescom) und „Da geht noch was“ (30.995, Rastatt)
+  // nur darunter. (Code-Audit 11 R41-D1, 20.12.2026: Der erste Rekord kommt bei 600 bis 1.000 Zuschauern, jeder spätere
+  // erst über der Spitze eines Raids, rund 50.000 – beide Male stimmte eine der Zeilen nicht)
+  ueber6500: (g) => g.viewers > 6500,
+  unter16174: (g) => g.viewers < 16174,
+  unter30995: (g) => g.viewers < 30995,
 };
 /**
  * Das Ortsgedächtnis des Chats (EreignissePart.ortChat): Ist der Chat gerade dran, erinnert er sich mit dem Anteil
