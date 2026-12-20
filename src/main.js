@@ -380,11 +380,10 @@ audio.enabled = settings.sound;
 audio.volume = settings.volume;
 audio.effects = settings.effectsVolume;
 const speech = new Speech();
-{
-  // gesprochen wie gezeigt: im Linksverkehr mit getauschten Seiten (siehe uiFacade)
-  const say = speech.say.bind(speech);
-  speech.say = (text, ...rest) => say(seiten(text), ...rest);
-}
+// gesprochen wie gezeigt: im Linksverkehr mit getauschten Seiten (siehe uiFacade) – getauscht, wenn der Satz beginnt
+// (speech.js wort), nicht beim Einreihen: Sein Wortlaut (opts.wortlaut) und sein Untertitel kommen ungetauscht, die
+// Oberfläche tauscht sie selbst (Code-Audit 11 R44-O1)
+speech.wort = seiten;
 speech.enabled = settings.speech;
 speech.volume = settings.speechVolume * settings.volume;
 const input = new Input();

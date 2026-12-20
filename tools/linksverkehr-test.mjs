@@ -556,5 +556,81 @@ await loadLandscape();
   console.log(`  HUD-Pfeil: ${takte} Takte mit Ausfahrt oder Einfädeln über den Ärmelkanal, ${wechsel} Seitenwechsel`);
 }
 
+// --- 8. OMIs Stimme und ihr Untertitel im Linksverkehr -----------------------------------------------------------
+// (Code-Audit 11 R44-O1, 20.12.2026) main.js tauschte die Seiten eines Satzes beim Einreihen (speech.say). Ein Satz mit
+// Wortlaut (opts.wortlaut, seit R29-Antwort-13 auch „Die linke Fahrspur ist freigeschaltet.“) bekam seinen Text erst,
+// wenn er dran war – ungetauscht: Die Stimme sagte „linke“, der Untertitel „rechte“. OMIs übrige Sätze tauschte die
+// Oberfläche ein zweites Mal (Game.say gibt dem Untertitel den Text der Sprachausgabe): „Leitplanke links gestreift.“
+// unter der Stimme „… rechts …“. Und ein Satz, der in Frankreich eingereiht wurde und in England begann, klang mit den
+// Seiten vom Einreihen. Seitdem tauscht die Sprachausgabe, wenn der Satz beginnt (speech.js wort = seiten, main.js).
+// Geprüft mit der Verdrahtung aus main.js (Sprachausgabe samt wort, Oberfläche wie uiFacade): Stimme = Untertitel.
+{
+  const { Speech } = await import('../src/speech.js');
+  const { BOARD } = await import('../src/data.js');
+  const { damageLine } = await import('../src/game/damage.js');
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const a = main.indexOf('const speech = new Speech();');
+  const b = main.indexOf('speech.enabled = settings.speech;');
+  ok(a >= 0 && b > a, 'main.js: Aufbau der Sprachausgabe nicht gefunden');
+  // die Oberfläche (uiFacade): OMI, Navi-Durchsage und Mini Adam tauschen ihre Untertitel selbst
+  for (const k of ['nomi', 'naviDurchsage', 'adam']) ok(new RegExp(`\\n  ${k}: \\([^)]*\\) => ui\\.${k}\\(seiten\\(t\\)`).test(main), `main.js uiFacade: ${k} tauscht die Seiten nicht`);
+  const gesprochen = [];
+  const alt = { window: globalThis.window, U: globalThis.SpeechSynthesisUtterance };
+  globalThis.window = { speechSynthesis: { getVoices: () => [{ name: 'Anna', lang: 'de-DE' }, { name: 'Markus', lang: 'de-DE' }], speak: (u) => gesprochen.push(u), cancel() {}, pause() {}, resume() {} } };
+  globalThis.SpeechSynthesisUtterance = class {
+    constructor(text) {
+      this.text = text;
+    }
+  };
+  const speech = new Function('Speech', 'seiten', main.slice(a, b) + '\nreturn speech;')(Speech, seiten);
+  const sim = makeStream({ driver: DRIVERS.mittel, seed: 11, endless: true });
+  const g = sim.game;
+  sim.step(30);
+  g.speech = speech;
+  const untertitel = [];
+  for (const k of ['nomi', 'naviDurchsage', 'adam']) g.ui[k] = (t, d) => (untertitel.push(seiten(t)), { t: d });
+  const ctl = { steer: 0, throttle: 0, brake: 0, kappa: 0, grade: 0 };
+  const warte = (n = 120) => {
+    for (let i = 0; i < n; i++) g.update(1 / 30, ctl, null);
+  };
+  const fall = async (name, roh, sag, { vorher = null } = {}) => {
+    speech.stopAll();
+    await new Promise((r) => setTimeout(r, 80));
+    gesprochen.length = 0;
+    untertitel.length = 0;
+    SPIEGEL.on = vorher === null;
+    sag();
+    warte();
+    if (vorher !== null) {
+      // eingereiht in Frankreich hinter einem anderen Satz, der zu Ende spricht, nachdem die Welt gekippt ist
+      SPIEGEL.on = true;
+      gesprochen.find((u) => u.text === vorher)?.onend?.();
+      await new Promise((r) => setTimeout(r, 400));
+      warte();
+    }
+    // (nur dieser Satz, in welcher Seite auch immer – was das Spiel nebenher sagt, zählt nicht)
+    const r = roh.replace(FEST, '');
+    const dieser = (t) => typeof t === 'string' && [r, seitenTausch(r)].includes(t.replace(FEST, ''));
+    const u = gesprochen.find((x) => dieser(x.text));
+    const z = untertitel.find(dieser);
+    ok(!!u && !!z, `${name}: nicht gesprochen (${gesprochen.map((x) => x.text).join(' | ')})`);
+    if (u && z) {
+      ok(u.text === z, `${name}: Stimme „${u.text}“, Untertitel „${z}“`);
+      ok(u.text === seiten(roh), `${name}: Stimme „${u.text}“ statt „${seiten(roh)}“`);
+    }
+  };
+  const schramme = damageLine('scrape', 'left', () => 0);
+  await fall('Schramme (Satz ohne Wortlaut)', schramme, () => g.say(schramme, 'talk', { priority: false }));
+  await fall('Linke Spur frei (Satz mit Wortlaut)', BOARD.leftLane, () => g.say(BOARD.leftLane, 'happy', { wortlaut: () => BOARD.leftLane }));
+  await fall('Eingereiht vor der Überfahrt, gesprochen dahinter', schramme, () => (speech.say('Platzhalter.', 'kassandra'), g.say(schramme, 'talk')), { vorher: 'Platzhalter.' });
+  // Mini Adams erste Fahrt links nennt die Seite schon, wie man sie sieht (FEST): Stimme und Untertitel ohne Tausch
+  const fest = LINKSFAHRT.saetze.find((z) => z.adam && /links/.test(z.adam)).adam;
+  await fall('Erste Fahrt links (FEST)', FEST + fest, () => g.linksfahrt.adam(fest));
+  speech.stopAll();
+  SPIEGEL.on = false;
+  globalThis.window = alt.window;
+  globalThis.SpeechSynthesisUtterance = alt.U;
+}
+
 console.log(`${checks - fails}/${checks} Prüfungen bestanden`);
 if (fails) process.exit(1);
