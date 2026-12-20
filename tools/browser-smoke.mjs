@@ -851,6 +851,22 @@ try {
         for (const x of r.filter((y) => !y.ok && y.szene === 'Rahmen keinerechte Schrift')) karte.push(`${wo}: ${x.was} – ${x.andere.join(', ')}`);
       }
     }
+    // die Navi-Ansage der Drohne zwischen Info-Feld und Chat, neben dem Balken der linken Spur, in jeder Breite zwischen
+    // „unter die Felder“ (NARROW_MID) und den breiten Fenstern: Code-Audit 11 R55-G1 (20.12.2026) – in 722 bis 850 px
+    // Breite bekam sie neben dem Balken 84 bis 132 px und stand als Säule aus Buchstaben bis in die Bildmitte
+    // („Ausfahrt Frankfurt am Main-Höchst“ in 800 × 600: 97 × 484 px)
+    if (!touch) {
+      for (const w of [722, 760, 800, 850, 900, 1000, 1100, 1239]) {
+        await pH.setViewportSize({ width: w, height: 600 });
+        const r = await pH.evaluate(() => {
+          __MA.view = 'drone';
+          __MA.step(1 / 30);
+          return window.__sichtCheck().rows.filter((x) => x.was === 'Navi-Ansage');
+        });
+        pruefe(r.length >= 3, `${w} × 600 Drohne: Navi-Ansage nicht gemessen`);
+        for (const x of r.filter((y) => !y.ok)) karte.push(`${w} × 600 Drohne: ${x.szene} · Navi-Ansage bei ${x.kasten}${x.frei === false ? ' in der freien Sicht' : ''}${x.andere.length ? ' über ' + x.andere.join(', ') : ''}`);
+      }
+    }
     await pH.evaluate(() => (__MA.view = 'cockpit'));
     await ctxH.close();
   }
