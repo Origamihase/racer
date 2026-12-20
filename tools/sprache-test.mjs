@@ -338,6 +338,9 @@ function ok(cond, msg) {
         if (!g[art]) continue;
         lauf(3);
         const t0 = g.t;
+        // (nur, was ab dem Ende gesagt wird: Fräulein Kassandras Satz ist auch eine gekaufte Durchsage, DURCHSAGEN – kam
+        // er schon im Stream, fand die Prüfung ihn statt des Abschieds. Code-Audit 11 R34-D1)
+        const ab = log.length;
         if (reason === 'abbruch') {
           // (die Sammelaktion Streamabbruch wird in der Szene voll: OMIs Satz, dann der Abspann – Game.endNach)
           g.finishSammel({ id: 'abbruch', name: ABBRUCH.name }, 400);
@@ -349,10 +352,10 @@ function ok(cond, msg) {
           jetzt += sim.DT;
           drain();
         }
-        const r = log.find((x) => x.text === SATZ[reason]);
+        const r = log.slice(ab).find((x) => x.text === SATZ[reason]);
         ok(r && r.start !== null && r.ended, `Abschied ${art}/${reason}: OMIs „${SATZ[reason].slice(0, 40)}“ ${!r ? 'nie an die Sprachausgabe' : r.start === null ? 'nie begonnen' : 'nicht zu Ende'} (Szene seit ${(t0 - 3).toFixed(0)} s)`);
         if (reason === 'verhaftet') {
-          const k = log.find((x) => x.text === VERHAFTET.durchsage);
+          const k = log.slice(ab).find((x) => x.text === VERHAFTET.durchsage);
           ok(k && k.ended && r && r.start !== null && k.start > r.start, `Abschied ${art}/verhaftet: Fräulein Kassandras Durchsage nicht nach OMIs Satz`);
         }
         gefahren.push(`${art}/${reason}`);
