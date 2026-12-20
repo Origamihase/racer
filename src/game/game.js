@@ -633,23 +633,27 @@ export class Game {
    * (interim) zählt es mit. (Code-Audit 11 R26-Z3, 19.12.2026: Nach end() läuft die Warteschlange nicht mehr – die
    * Rundenzeile hatte „Einnahmen +3.034 €“ samt Ortsspenden gezeigt, der Rand „Wette gewonnen! … zahlt 10 €“, der
    * Abspann buchte sie nie.)
+   * Ebenso ein Abzug, den das Bild schon gezeigt hat (euro negativ): das Bußgeld nach dem Blitz (ereignisse.js
+   * passCamera). (Code-Audit 11 R37-G1, 20.12.2026: Blitz, Klick und „Geblitzt“ im Chat, das Bußgeld kam 0,6 s später
+   * über later – „Stream beenden“ aus der Pause gleich nach dem Blitz oder der letzte Rempler dahinter, und der Abspann
+   * buchte keine 100 € Bußgeld, der Zwischenstand ebenso.)
    */
   laterGeld(delay, euro, fn) {
     this.queue.push({ at: this.t + delay, fn, geld: euro });
   }
 
-  /** Was laterGeld noch zahlen wird (Euro). */
+  /** Was laterGeld noch bucht (Euro; ein Abzug zählt negativ). */
   get geldOffen() {
     let sum = 0;
-    for (const q of this.queue) if (q.geld > 0) sum += q.geld;
+    for (const q of this.queue) if (q.geld) sum += q.geld;
     return sum;
   }
 
   /** Das Geld der Warteschlange jetzt buchen (end): jede Zahlung kommt dran, auch wenn eine davor wirft. */
   zahltAus() {
-    for (let k = 0; k < 4 && this.queue.some((q) => q.geld > 0); k++) {
-      const due = this.queue.filter((q) => q.geld > 0);
-      this.queue = this.queue.filter((q) => !(q.geld > 0));
+    for (let k = 0; k < 4 && this.queue.some((q) => q.geld); k++) {
+      const due = this.queue.filter((q) => q.geld);
+      this.queue = this.queue.filter((q) => !q.geld);
       for (const q of due) {
         try {
           q.fn();

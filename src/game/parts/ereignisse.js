@@ -288,7 +288,9 @@ export class EreignissePart {
       // Tempo und Uhrzeit im Moment des Blitzes festhalten (danach wird meist gebremst)
       const kmh = Math.round(p.kmh);
       const clock = fmtClock(this.clock);
-      this.later(0.6, () => {
+      // (das Bußgeld steht mit dem Blitz fest: Endet der Stream in den 0,6 s – aus der Pause, mit dem letzten Rempler –,
+      // bucht end() es noch, und der Zwischenstand zählt es mit, Game.laterGeld; Code-Audit 11 R37-G1)
+      this.laterGeld(0.6, -BUSSGELD.blitzer, () => {
         this.fine(BUSSGELD.blitzer, 'Bußgeld');
         this.ui.photo(kmh, clock, limit);
       });
