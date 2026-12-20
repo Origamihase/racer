@@ -702,14 +702,17 @@ function anfahrt({ name = 'Borken (Hessen)', d0 = 260, v = 13.9, wallet = 0, dev
 // 'kaugummiWette' weg – auch diese Bestätigung; sie stand kein einziges Bild). Mit dem echten HUD (ui.js toast, dropKey,
 // tickNotices), jede Wette, mit und ohne Hupe, ohne K: Jeder Hinweis der Runde steht mindestens eine Sekunde, außer ein
 // neuerer der Runde mit demselben Schlüssel löst ihn ab (im Geschicklichkeitsspiel „Schnell! …“) oder er wartete aufs
-// Angebot (das Angebot selbst endet mit dem Ziehen).
+// Angebot (das Angebot selbst endet mit dem Ziehen). Ebenso, wenn der Automat zu bleibt (im Minus, im Plus unter den
+// Kosten): R50-K3 – stand der Wagen schon mit „🍬 Kaugummiautomat: Taste K“ daneben, nahm offerHint im nächsten Bild
+// alles mit dem Schlüssel 'kaugummi' weg, auch „🍬 Kein Kleingeld“, das start eben hingestellt hatte. Der Wagen steht
+// darum in jedem Fall erst 1,5 s mit dem Hinweis daneben, dann kommt K.
 {
   const { installHud } = await import('./lib/fakedom.mjs');
   installHud();
   const { UI } = await import('../src/ui/ui.js');
   for (const w of KG_WETTEN) {
-    for (const hupe of [false, true]) {
-      const H = runde(w.nr, { money: 50 });
+    for (const [hupe, wallet, money] of [[false, 0, 50], [true, 0, 50], [false, 0, 0.05], [false, -5, 0]]) {
+      const H = runde(w.nr, { wallet, money });
       const hud = new UI(document.createElement('div'));
       const posted = [];
       H.g.ui.toast = (text, kind, key) => {
@@ -718,7 +721,6 @@ function anfahrt({ name = 'Borken (Hessen)', d0 = 260, v = 13.9, wallet = 0, dev
         return n;
       };
       H.g.ui.dropKey = (key) => hud.dropKey(key);
-      H.kg.press();
       const tick = () => {
         hud.tickNotices(1 / 30);
         for (const p of posted) {
@@ -726,6 +728,11 @@ function anfahrt({ name = 'Borken (Hessen)', d0 = 260, v = 13.9, wallet = 0, dev
           if (p.gone === null && p.n.gone) p.gone = H.g.t;
         }
       };
+      for (let i = 0; i < 45; i++) {
+        H.step(1 / 30);
+        tick();
+      }
+      H.kg.press();
       for (let i = 0; i < 90 * 30 && (H.kg.on || posted.some((p) => p.gone === null)); i++) {
         if (hupe && H.kg.run && H.kg.run.phase === 'angebot' && H.g.t - H.kg.run.phaseT > 1) H.kg.horn();
         H.step(1 / 30);
@@ -735,8 +742,9 @@ function anfahrt({ name = 'Borken (Hessen)', d0 = 260, v = 13.9, wallet = 0, dev
         const abgeloest = posted.some((q, j) => j > posted.indexOf(p) && q.key === p.key && q.at <= (p.gone ?? Infinity));
         const angebot = p.text.startsWith('🎲 ') && p.text.includes('Annehmen');
         const stand = p.shown === null ? 0 : (p.gone ?? H.g.t) - p.shown;
-        ok(stand >= 1 - 1e-6 || abgeloest || angebot, `Wette ${w.nr}${hupe ? ' mit Hupe' : ''}: „${p.text.slice(0, 60)}“ stand ${stand.toFixed(2)} s am Rand`);
+        ok(stand >= 1 - 1e-6 || abgeloest || angebot, `Wette ${w.nr}${hupe ? ' mit Hupe' : ''}, Konto ${wallet + money}: „${p.text.slice(0, 60)}“ stand ${stand.toFixed(2)} s am Rand`);
       }
+      if (wallet + money < Kaugummi.kosten(w)) ok(posted.some((p) => p.text.startsWith('🍬 Kein Kleingeld')), `Wette ${w.nr}, Konto ${wallet + money}: „Kein Kleingeld“ gesagt`);
     }
   }
 }

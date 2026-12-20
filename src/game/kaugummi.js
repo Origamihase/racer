@@ -326,6 +326,11 @@ export class Kaugummi {
     // im Minus (gespeichertes Guthaben samt Kasse dieses Streams) bleibt er zu; im Plus reicht es vielleicht nicht für
     // die Wette – dann sagt der Rand nur „Kein Kleingeld“, nicht „Im Minus“ (das wäre falsch)
     const konto = kontoStand(g.save?.wallet, g.money);
+    // der Hinweis „🍬 Kaugummiautomat: Taste K“ ist hier erledigt (beide Zweige nehmen ihn weg): offerHint darf im
+    // nächsten Bild nicht noch einmal alles mit dem Schlüssel 'kaugummi' wegnehmen. (Code-Audit 11 R50-K3, 20.12.2026:
+    // So verschwand „🍬 Kein Kleingeld“ im Bild nach K, der Spieler sah den Hinweis nur gehen; nach der Runde ebenso die
+    // Abrechnung am Rand, wenn sie noch stand.)
+    this.hint = false;
     if (!canBuy(konto, cost)) {
       this.done.add(sec);
       g.ui.dropKey('kaugummi');
