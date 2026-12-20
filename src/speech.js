@@ -16,10 +16,17 @@ export function estimateSpeech(text, rate = 1) {
 /**
  * Mini Adam (BrunnenTV): die tiefste deutsche Männerstimme, die das Gerät hat – zuerst die bekannten tiefen
  * (Edge/Windows, macOS), dann jede, die sich männlich nennt; sonst die erste deutsche (tief gestimmt, VOICES).
+ * (Code-Audit 11 R42-T1, 20.12.2026: Martin – die Männerstimme von iPhone, iPad und Mac neben Anna und Helena –, die
+ * Windows-Stimmen aus Österreich und der Schweiz (Michael, Karsten, Edge: Jan) und die Männerstimmen von ChromeOS und
+ * Android (Deutsch 3 und 4, de-de-x-deb/-deg) fehlten: Auf einem iPhone mit Anna, Helena und Martin sprach BrunnenTV
+ * mit Helena, und Martin war die Studio-Frau. Herkunft der Namen und ihres Geschlechts: Stimmenliste von Readium Speech,
+ * json/de.json – tools/testlauf3-test.mjs STIMMEN.)
  */
+/** Männerstimmen, die nicht in DEEP_MALE vorn stehen (iPhone/Mac, Windows AT/CH, ChromeOS, Android): R42-T1. */
+const WEITERE_MAENNER = [/Martin/i, /\bMichael\b/i, /Karsten/i, /\bJan\b/i, /Chrome OS Deutsch [34]\b/i, /de-de-x-de[bg]-/i];
 const DEEP_MALE = [
   /Conrad/i, /Stefan/i, /Markus/i, /Christoph/i, /Bernd/i, /Ralf/i, /Klaus/i, /Killian/i, /Florian/i, /Yannick/i, /Viktor/i,
-  /Kasper/i, /Jonas/i, /\bmale\b/i, /männlich/i,
+  /Kasper/i, /Jonas/i, ...WEITERE_MAENNER, /\bmale\b/i, /männlich/i,
 ];
 
 /**
@@ -28,7 +35,7 @@ const DEEP_MALE = [
  * (Edge/Windows, macOS, Android, Chrome), dann jede, die sich so nennt.
  */
 const FEMALE = [/Katja/i, /Amala/i, /Seraphina/i, /Petra/i, /Marlene/i, /Vicki/i, /Hedda/i, /Helena/i, /Anna/i, /Google Deutsch/i, /\bfemale\b/i, /weiblich/i];
-const MALE = [/Killian/i, /Florian/i, /Conrad/i, /Stefan/i, /Markus/i, /Yannick/i, /Bernd/i, /Ralf/i, /Klaus/i, /Christoph/i, /Viktor/i, /Kasper/i, /Jonas/i, /\bmale\b/i, /männlich/i];
+const MALE = [/Killian/i, /Florian/i, /Conrad/i, /Stefan/i, /Markus/i, /Yannick/i, /Bernd/i, /Ralf/i, /Klaus/i, /Christoph/i, /Viktor/i, /Kasper/i, /Jonas/i, ...WEITERE_MAENNER, /\bmale\b/i, /männlich/i];
 const isMale = (v) => MALE.some((re) => re.test(v.name));
 /** Wer mit der Stimme von BrunnenTV spricht (VOICES): Mini Adam, sein Ruf „Schöner Brunnen!“, Herr Schönnbrun. */
 export const BRUNNENTV = new Set(['adam', 'brunnen', 'schoennbrun']);
