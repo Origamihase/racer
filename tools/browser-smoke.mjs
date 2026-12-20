@@ -794,7 +794,9 @@ try {
           // (und die Bauchbinde von BrunnenTV: In 667 × 375 mit Touch ragte „mit Herrn Schönnbrun“ aus ihr heraus, und in
           // 360 × 740 mit Tastatur „Hupe“ aus dieser Karte – sicht-check misst seitdem auch Schrift, die aus ihrem Kasten
           // ragt; Code-Audit 11 R38-R1, R38-R2)
-          return window.__sichtCheck().rows.filter((x) => x.szene === 'erster Start' || x.szene.startsWith('Untertitel') || x.szene.startsWith('Rahmen') || x.szene === 'Blitzerfoto' || x.szene === 'Tacho und Karte' || x.szene === 'BrunnenTV');
+          // (und mit Touch jede Aufschrift der Knöpfe: In 667 × 375 stieß „Bremse“ an den Rand des Kreises, „⛲ BrunnenTV
+          // hier“ stand über der Pille; Code-Audit 11 R49-M1)
+          return window.__sichtCheck().rows.filter((x) => x.szene === 'erster Start' || x.szene.startsWith('Untertitel') || x.szene.startsWith('Rahmen') || x.szene === 'Blitzerfoto' || x.szene === 'Tacho und Karte' || x.szene === 'BrunnenTV' || x.szene === 'Touch-Knöpfe');
         }, view);
         const wo = `${w} × ${h}${touch ? ' Touch' : ''}${view === 'drone' ? ' Drohne' : ''}`;
         pruefe(r.filter((x) => x.szene === 'erster Start').length >= 2, `${wo}: „erster Start“ nicht gemessen`);
@@ -803,6 +805,7 @@ try {
         pruefe(r.some((x) => x.was === 'Blitzerfoto' && x.kasten) && r.some((x) => x.was === 'Rahmen kuerbis strip-bottom'), `${wo}: Blitzerfoto oder Kürbis-Rahmen nicht gemessen`);
         pruefe(view !== 'drone' || r.some((x) => x.was === 'Tacho und Karte' && x.kasten), `${wo}: Tacho und Karte nicht gemessen`);
         pruefe(r.some((x) => x.szene === 'BrunnenTV' && x.kasten), `${wo}: Bauchbinde von BrunnenTV nicht gemessen`);
+        pruefe(!touch || r.some((x) => x.szene === 'Touch-Knöpfe'), `${wo}: Aufschriften der Touch-Knöpfe nicht gemessen`);
         for (const x of r.filter((y) => !y.ok)) karte.push(`${wo}: ${x.was} bei ${x.kasten}${x.frei === false ? ' in der freien Sicht' : ''}${x.andere.length ? ' über ' + x.andere.join(', ') : ''}`);
       }
       // quer auch die Schrift des Rahmens „© Keine Rechte“ in der Drohnenansicht: Dort liegen Tacho und Karte in der

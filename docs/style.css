@@ -621,7 +621,7 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
   .touch .t-brake { width: 76px; height: 76px; right: 104px; }
   .touch .t-small { width: 44px; height: 44px; font-size: 19px; bottom: 100px; }
   .touch .t-pause { left: 64px; } .touch .t-megafon { left: 114px; } .touch .t-wiper { right: auto; left: 164px; }
-  .touch .t-stop, .touch .t-way, .touch .t-kg { left: 214px; bottom: 100px; height: 44px; }
+  .touch .t-stop, .touch .t-way, .touch .t-kg { left: 214px; bottom: 100px; height: 44px; font-size: 11px; }
 }
 
 /* --- Touch-Lenkung (src/ui/touch.js) ------------------------------------------ */
@@ -657,7 +657,10 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 }
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (max-aspect-ratio: 2.08/1) {
   .tc-hint { width: 160px; height: 48px; }
-  .touch .t-brake.tc-pedal { right: 100px; width: 80px; height: 80px; }
+  /* („Bremse“ in 17 px stieß in DejaVu Sans links und rechts an den Rand des Kreises, 72 px Schrift im 76 px weiten
+     Kreis; ebenso brach „⛲ BrunnenTV hier“ in 12 px dreizeilig um und stand oben und unten über der 44 px hohen Pille,
+     darum dort oben 11 px – Code-Audit 11 R49-M1) */
+  .touch .t-brake.tc-pedal { right: 100px; width: 80px; height: 80px; font-size: 15px; }
   .touch .t-gas.tc-pedal { width: 76px; height: 76px; }
 }
 

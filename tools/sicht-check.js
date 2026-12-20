@@ -280,6 +280,42 @@
       }
     }
     clear();
+
+    // 6) Touch-Knöpfe: Jede Aufschrift bleibt in ihrem Knopf – beide Bedienungen (Wischen, Tasten), „Strom“ mit und ohne
+    // Tempomat, jede Pille der Reihe mit jeder Aufschrift (touch.js TOUCH_BUTTONS, TOUCH_LABELS). (Code-Audit 11 R49-M1:
+    // In 667 × 375 stieß „Bremse“ in DejaVu Sans an den Rand des Kreises, „⛲ BrunnenTV hier“ stand oben und unten über
+    // der Pille – keine Prüfung zeigte die Pillen, sie stehen nur, wenn das Spiel sie anbietet)
+    const tc = $('.touch');
+    if (touch && tc && shown(tc)) {
+      const gasEl = $('.t-gas', tc);
+      const stopEl = $('.t-stop', tc);
+      const pillen = [['.t-stop', ['Ladestopp einplanen', 'Jetzt laden']], ['.t-way', [null]], ['.t-kg', [null]]].filter(([s]) => $(s, tc));
+      const vorher = { tasten: tc.classList.contains('tc-tasten'), gas: gasEl.textContent, stop: stopEl && stopEl.lastChild.textContent, show: pillen.map(([s]) => $(s, tc).classList.contains('show')) };
+      const zu = [];
+      for (const tasten of [false, true]) {
+        tc.classList.toggle('tc-tasten', tasten);
+        for (const gas of ['Strom', 'Strom +']) {
+          gasEl.textContent = gas;
+          for (const [sel, labels] of pillen) {
+            for (const label of labels) {
+              for (const [s] of pillen) $(s, tc).classList.toggle('show', s === sel);
+              if (label) $(sel, tc).lastChild.textContent = ' ' + label;
+              for (const b of tc.querySelectorAll('button')) {
+                if (!shown(b)) continue;
+                if (b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1) zu.push(`„${b.textContent.trim()}“ (${tasten ? 'Tasten' : 'Wischen'}): Schrift ${b.scrollWidth} × ${b.scrollHeight} im Knopf ${b.clientWidth} × ${b.clientHeight}`);
+              }
+            }
+          }
+        }
+      }
+      tc.classList.toggle('tc-tasten', vorher.tasten);
+      gasEl.textContent = vorher.gas;
+      if (stopEl) stopEl.lastChild.textContent = vorher.stop;
+      pillen.forEach(([s], i) => $(s, tc).classList.toggle('show', vorher.show[i]));
+      const okKnopf = !zu.length;
+      if (!okKnopf) fehler++;
+      rows.push({ szene: 'Touch-Knöpfe', was: 'Aufschrift bleibt im Knopf', platz: 'Rand', kasten: '', frei: true, andere: [...new Set(zu)], instrumente: [], ok: okKnopf });
+    }
     if (hint) ui.hintEl.classList.remove('hidden');
     return { format: W + '×' + H + (touch ? ' Touch' : ''), view: drone ? 'Drohne' : 'Cockpit', narrow, free: fmt(free), rows, fehler };
   };
