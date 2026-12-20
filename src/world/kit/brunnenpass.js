@@ -82,7 +82,7 @@ export const REAL = {
 
 // Was der Ort ist (Steckbrief-Zeile, Name) → Figuren mit Gewicht. Ein Wortteil gilt nicht, wo er etwas anderes meint:
 // der Erzbischof (Narbonne) ist kein Erz, Kupferdächer und Kupfertürme (Stockholm, Kopenhagen) sind kein Kupferbergbau
-// (Audit 11 R44-O2; tools/brunnentexte-test.mjs prüft die Wörter aller Steckbriefe gegen FALSCHE_FREUNDE). Ebenso sind
+// (Audit 11 R44-P2; tools/brunnentexte-test.mjs prüft die Wörter aller Steckbriefe gegen FALSCHE_FREUNDE). Ebenso sind
 // Glasbauten, Glastürme und Glaserker (Eschborn, Vancouver, Houston, Bilbao) Bauweise, keine Glashütte, der Autohof
 // (Geiselwind) ist keine Autoindustrie, Burg Stahleck (Bacharach) kein Stahlwerk, die Waldenser (Walldorf) kein Wald,
 // die Main Street (Bay Lake) nicht der Main, die Art-déco-Türme (Detroit) keine Stadtbefestigung, „südlich von Bergen“

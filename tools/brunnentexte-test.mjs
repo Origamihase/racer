@@ -91,7 +91,7 @@ ok(FAKT.chance > 0 && FAKT.chance < 1, 'Anteil der Ortszeilen');
   }
 }
 // Die Figur folgt dem, was der Steckbrief über den Ort sagt (brunnenpass.js RULES): Ein Wortteil zählt nicht, wo das
-// Wort etwas anderes meint (Audit 11 R44-O2: Narbonne bekam für seinen „Erzbischofspalast“ einen Bergmannsbrunnen mit
+// Wort etwas anderes meint (Audit 11 R44-P2: Narbonne bekam für seinen „Erzbischofspalast“ einen Bergmannsbrunnen mit
 // „Glück auf!“ – im Ausland, wo der Bergmann sonst nie steht). Jedes Wort jedes Steckbriefs, das eine Regel trifft,
 // wird gegen die bekannten falschen Freunde geprüft, und jede deutsche Figur im Ausland (NOT_ABROAD) braucht ein Wort,
 // das keiner ist.

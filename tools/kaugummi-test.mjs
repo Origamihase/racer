@@ -102,7 +102,7 @@ for (const name of ['Gifhorn', 'Alsfeld', 'Borken (Hessen)']) {
 }
 {
   // Jeder Ort, den das Heft als Automaten zählt („x von N Automaten“), hat in seiner Ortsdurchfahrt auch einen Platz
-  // dafür (Audit 11 R44-O1: in Dassow und Torfhaus, 300 m lang, fanden 16 Zufallsplätze zwischen Ladepark, Blitzer und
+  // dafür (Audit 11 R44-P1: in Dassow und Torfhaus, 300 m lang, fanden 16 Zufallsplätze zwischen Ladepark, Blitzer und
   // Brunnenplatz keine Lücke, das Heft ließ sich nie füllen). Der Abschnitt wie in trip.js addVisits.
   const sec = (p) => {
     const tl = townLen(p.pop);
