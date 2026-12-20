@@ -1577,7 +1577,7 @@ function step(dt, { render = true, t } = {}) {
   // ohne Ton stumm; in der Pause spielt es weiter, ein Lied, das noch vor der Pause auf seine Ansage wartete, wartet
   // mit ihr: radio.js update – eins, das in der Pause gewählt wird, beginnt gleich: radioCycle)
   radio.cueNext = (game.running && !paused) || imAbspann();
-  radio.update(dt, { sound: settings.sound, duck: game.radioDuck || (imAbspann() && performance.now() < abspannBis), gain: settings.radioVolume * settings.volume, paused: frozen });
+  radio.update(dt, { sound: settings.sound, duck: radioLeise(), gain: settings.radioVolume * settings.volume, paused: frozen });
   audio.update(dt, {
     // (unter einem Dach trommelt kein Regen auf den Wagen)
     speed: p.speed, throttle: p.throttle, rain: w * (1 - dachCover), sirenLevel: game.sirenLevel || 0, inCabin: cockpitOn, paused: frozen || state === 'over',
@@ -1847,6 +1847,16 @@ function imAbspann() {
 }
 let abspannText = null;
 let abspannBis = 0;
+/**
+ * Leiser mit dem Autoradio (radio.update duck): im Stream Game.radioDuck; im Abspann, solange die Sprachausgabe spricht
+ * – die Liedansage, die Antwort der Stadtpolizei nach einer Verhaftung –, und kurz nach einer Liedansage (abspannBis),
+ * wie im Stream (Audit 11 R5-U1: speech.busy). (Code-Audit 11 R41-Z2, 20.12.2026: Im Abspann galt nur abspannBis, eine
+ * Frist auf der Wanduhr ab dem Einreihen einer Liedansage: Die Antwort der Stadtpolizei lief über das Radio in voller
+ * Lautstärke.)
+ */
+function radioLeise() {
+  return game.radioDuck || (imAbspann() && (!!speech.busy || performance.now() < abspannBis));
+}
 function abspannAnsage(id, done = null, tuned = radio.tuned) {
   // (aus einem älteren Umschalten – done der Abschlussansage, die das Weiterschalten gerade zurückzieht: nichts mehr
   // ansagen, Game.onRadio)
