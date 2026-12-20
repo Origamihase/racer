@@ -293,6 +293,84 @@ const ok = (c, msg) => {
   console.log(`  Glücksrad in langer Pause und vor Rennen: ${n.rad} Räder in 8 × 30 min, ${n.lang} in langer Pause, ${n.rennen} vor einem Rennen (${zeilen.join(' · ')}), Siegen-Gegengebot ${n.siegen}× gebaut, ruhige Pause vor dem Zwischenstopp ${n.zwWarten}× gebaut`);
 }
 
+// --- Was das Glücksrad am Rand räumt, ist nur sein eigener Hinweis ----------------------------------------------------
+// (Code-Audit 11 R51-D1, 20.12.2026: Endete die offene Runde, während das Rad noch drehte – Zuschlag, weil die Ausfahrt
+// zum Ziel genommen war oder die Runde ihrem Ende nahe kam –, ersetzte „🔨 Zuschlag: …“ den Hinweis des Rads (Schlüssel
+// 'auktion'), und der nächste Schritt des Rads nahm alles mit dem Schlüssel weg: Der Zuschlag stand zwei Bilder.)
+// Mit dem echten HUD (ui.js toast, dropKey, tickNotices): Im echten Stream dreht ein Rad, nach 1 bis 4 Schritten fällt
+// der Zuschlag (wie zuschlag(true) an der Ausfahrt) – er steht mindestens eine Sekunde; das Rad zieht keinen Ort mehr.
+// Gegenstück: Bricht eine Folge BrunnenTV das Rad ab, geht sein eigener Hinweis mit.
+{
+  const { installHud } = await import('./lib/fakedom.mjs');
+  installHud();
+  const { UI } = await import('../src/ui/ui.js');
+  let gebaut = 0;
+  for (const [seed, schritte] of [[1, 1], [3, 2], [4, 4], [6, 3]]) {
+    const sim = makeStream({ driver: DRIVERS.mittel, seed, live: true });
+    const g = sim.game;
+    while (!g.memes.rad && g.t < 1800) sim.step(0.5);
+    if (!g.memes.rad) continue;
+    const hud = new UI(document.createElement('div'));
+    const posted = [];
+    g.ui.toast = (text, kind, key, parts) => {
+      const n = hud.toast(text, kind, key, parts);
+      posted.push({ n, text, key, shown: null, gone: null });
+      return n;
+    };
+    g.ui.dropKey = (key) => hud.dropKey(key);
+    const tick = (dt) => {
+      hud.tickNotices(dt);
+      for (const q of posted) {
+        if (q.shown === null && hud.notice === q.n) q.shown = g.t;
+        if (q.gone === null && q.n.gone) q.gone = g.t;
+      }
+    };
+    const r = g.memes.rad;
+    const ziel = g.navi.target;
+    let zu = false;
+    for (let i = 0; i < 30 * 8; i++) {
+      if (!zu && r.k >= schritte && g.auction.phase === 'offen') {
+        g.zuschlag(true);
+        zu = true;
+      }
+      sim.step(1 / 30);
+      tick(1 / 30);
+    }
+    if (!zu) continue;
+    gebaut++;
+    const z = posted.find((q) => q.text.startsWith('🔨 Zuschlag'));
+    const stand = z && z.shown !== null ? (z.gone ?? g.t) - z.shown : 0;
+    ok(z && stand >= 1, `Glücksrad (Keim ${seed}): Zuschlag nach ${schritte} Schritten des Rads stand ${stand.toFixed(2)} s am Rand`);
+    ok(g.navi.target === ziel && !g.memes.rad, `Glücksrad (Keim ${seed}): Nach dem Zuschlag zog das Rad noch einen Ort`);
+  }
+  ok(gebaut >= 3, `Glücksrad: Zuschlag im drehenden Rad nur ${gebaut}× gebaut`);
+  {
+    const sim = makeStream({ driver: DRIVERS.mittel, seed: 1, live: true });
+    const g = sim.game;
+    while (!g.memes.rad && g.t < 1800) sim.step(0.5);
+    const hud = new UI(document.createElement('div'));
+    const mine = [];
+    g.ui.toast = (text, kind, key, parts) => {
+      const n = hud.toast(text, kind, key, parts);
+      if (text.startsWith('🎡')) mine.push(n);
+      return n;
+    };
+    g.ui.dropKey = (key) => hud.dropKey(key);
+    for (let i = 0; i < 45; i++) {
+      sim.step(1 / 30);
+      hud.tickNotices(1 / 30);
+    }
+    const vor = mine.length;
+    g.tv = g.tv || { n: 0 };
+    for (let i = 0; i < 15; i++) {
+      g.memes.updateRad();
+      hud.tickNotices(1 / 30);
+      g.t += 1 / 30;
+    }
+    ok(vor > 0 && !g.memes.rad && mine.every((n) => n.gone), `Glücksrad: Abgebrochen (Folge) blieb sein Hinweis stehen (${vor} Schritte vorher)`);
+  }
+}
+
 // --- Lange Streams mit allen Live-Memes ----------------------------------------------------------------------------
 const BAD = /undefined|NaN|\[object|\{[a-z]+\}/;
 const sum = { rad: 0, knoellchen: 0, wagen: 0, abbruch: 0 };
