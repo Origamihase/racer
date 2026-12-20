@@ -75,7 +75,8 @@ const elsaTmp = new Vector3();
 /**
  * Elefantenrennen (zwei Lkw nebeneinander): bestellt wird es frühestens first, dann alle every Meter Straße (bei Tempo
  * 130 gut vier bis sechs Minuten), nur mit room Metern Autobahn ohne Ausfahrt voraus; OMI sagt es höchstens alle
- * cool Sekunden an, und nur, wenn es wirklich vor dem Wagen fährt (traffic.js elephantPair).
+ * cool Sekunden an, und nur, wenn es wirklich vor dem Wagen fährt (traffic.js elephantPair). Fährt an seinem Platz
+ * gerade ein anderes Muster (traffic.js clearAt), kommt es retry Meter später.
  */
 /** Blitzer: Zonenende so weit hinter der Bestellung. */
 const BLITZER_END = 1300;
@@ -84,7 +85,7 @@ const BLITZER_END = 1300;
  * Meter später noch einmal versucht.
  */
 export const ROADSIDE = { after: 100, retry: 400 };
-export const ELEFANT = { first: [6000, 9000], every: [9000, 14000], room: 1500, cool: 240 };
+export const ELEFANT = { first: [6000, 9000], every: [9000, 14000], room: 1500, cool: 240, retry: 500 };
 /** Die rechteste befahrbare Spur unserer Richtung (Mitte, m), ohne Ein- und Ausfädelstreifen. */
 function rechteSpur(p) {
   let r = -Infinity;
@@ -763,7 +764,8 @@ export class EreignissePart {
     const ab = !this.offAutobahn && this.world.trip().section.kind === 'ab' && (!nx || nx.dist > ELEFANT.room);
     if (ab && p.s > this.S.elefant) {
       this.S.elefant = p.s + rand(ELEFANT.every[0], ELEFANT.every[1]);
-      this.traffic.elefantenrennen(p.s);
+      // (fährt dort gerade ein anderes Muster, kommen sie etwas später: traffic.js clearAt, Audit 11, R36-V1)
+      if (!this.traffic.elefantenrennen(p.s)) this.S.elefant = p.s + ELEFANT.retry;
     }
     if (ab && this.t >= this.elefantT && elephantPair(this.traffic.cars, p.s)) {
       this.elefantT = this.t + ELEFANT.cool;
