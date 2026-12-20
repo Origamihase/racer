@@ -205,12 +205,15 @@ export class StreamPart {
         // seit wann sie abonniert haben, weiß das Spiel nicht)
         const fan = e.kind === 'resub' ? null : this.discord?.gibt(gift ? 'gift' : 'sub');
         if (fan) name = fan;
+        // (ein eigenes Abo schließt jeder höchstens einmal je Stream ab – auch ein gewürfelter Name: einmalig)
+        if (e.kind === 'new') name = this.einmalig(name, this.fans.abos);
         const tier = e.tier > 1 ? ` (Stufe ${e.tier})` : '';
         // (ein Stammgast im ersten Stream hat einen Monat: Audit 11 R4-Q1, „schon 1 Monate dabei“)
         const monate = e.months === 1 ? 'einen Monat' : `${e.months} Monate`;
         this.bot('james', gift ? `${name} verschenkt ${e.count === 1 ? 'ein Abo' : e.count + ' Abos'} an den Chat! 🎁`
           : e.kind === 'resub' ? `${name} verlängert das Abo${tier} – schon ${monate} dabei! 🎉`
             : `${name} hat ein Abo abgeschlossen${tier}! 🎉`);
+        if (e.kind === 'new') this.fans.abos.push(name);
         this.earn(e.amount, 'Abos');
         this.audio.coin();
         this.stats.subs += gift ? e.count : 1;
@@ -222,7 +225,8 @@ export class StreamPart {
       case 'vip': {
         // (der Name wird trotzdem gewürfelt, damit der Zufall gleich bleibt; ein Discord-Fan wird gern VIP)
         const roll = viewerName();
-        const name = this.discord?.gibt('vip') || roll;
+        // (neu VIP wird jeder höchstens einmal je Stream – auch ein gewürfelter Name, einmalig: Code-Audit 11 R47-E2)
+        const name = this.einmalig(this.discord?.gibt('vip') || roll, this.fans.vips);
         this.bot('james', e.amount > 7.99 ? `Neuer VIP im Live-Bereich: ${name} – und legt freiwillig ${fmtCent(e.amount)} hin! 👑`
           : `Neuer VIP im Live-Bereich: ${name} (${fmtCent(e.amount)} im Monat) 👑`);
         this.earn(e.amount, 'VIP-Abos');
@@ -381,6 +385,19 @@ export class StreamPart {
       this.verenaHerz = true;
       this.chat(CREW.verenaLive);
     }
+  }
+
+  /**
+   * Ein Name für etwas, das jeder nur einmal je Stream tut (neu VIP werden, ein eigenes Abo abschließen): name, wenn er
+   * noch nicht in schon steht, sonst ein anderer aus der festen Folge der Namen (viewerNameAt, zieht nichts aus
+   * Math.random – der übrige Stream bleibt, wie er war). (Code-Audit 11 R47-E2, 20.12.2026: Die Discord-Fans gaben das
+   * seit R20-D2 nur einmal, ein gewürfelter Name konnte es zweimal – Keim 1037, 40 min: „Neuer VIP im Live-Bereich:
+   * Erdbeerkuchen“ nach 495 und 1637 s, und der Abspann nannte „neue VIPs 40“ in der Statistik, „Neue VIPs · 39 VIPs“
+   * unter „Danke an“.)
+   */
+  einmalig(name, schon) {
+    for (let k = 0; schon.includes(name) && k < 100; k++) name = viewerNameAt(schon.length * 7919 + k);
+    return name;
   }
 
   /**
