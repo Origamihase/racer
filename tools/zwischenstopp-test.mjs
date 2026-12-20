@@ -171,10 +171,13 @@ function stream(driver, seed, verpassen = false) {
     // (geprüft je Zwischenstopp einmal in der Folge, und in jeder Sekunde davor, ob es schon fehlt)
     if (nv.haupt && cur && !cur.zeile) {
       const sc = nv.screen();
-      const gut = !!nv.shown && (nv.target || nv.stopping || nv.shown === nv.haupt) && nv.label !== 'noch offen' && !!sc.bidder;
+      // (… und das Kärtchen unten auf dem Mittelbildschirm, das ohne Ziel der Fahrt sc.wait zeigt, navview.js drawBottom:
+      // nicht „⏳ Gleich kommt das erste Gebot …“ – Code-Audit 11 R35-N2)
+      const karte = nv.trip.target >= 0 || sc.wait === '⛲ ' + nv.haupt.goal || (!!nv.stopping && sc.wait === '⛲ Ziel erreicht: ' + nv.stopping.goal);
+      const gut = !!nv.shown && (nv.target || nv.stopping || nv.shown === nv.haupt) && nv.label !== 'noch offen' && !!sc.bidder && karte;
       if (!gut || (g.zwischen && g.zwischen.folge)) {
         cur.zeile = true;
-        ok(gut, `Keim ${seed}: während des Zwischenstopps in ${g.zwischen && g.zwischen.t.name} (${g.zwischen && g.zwischen.folge ? 'Folge' : 'unterwegs'}) zeigt die Navi-Zeile „${nv.shown ? nv.label : nv.waitLine}“ ohne das Ziel der Runde ${nv.haupt.name} (${fmt(g.t)} s)`);
+        ok(gut, `Keim ${seed}: während des Zwischenstopps in ${g.zwischen && g.zwischen.t.name} (${g.zwischen && g.zwischen.folge ? 'Folge' : 'unterwegs'}) zeigt die Navi-Zeile „${nv.shown ? nv.label : nv.waitLine}“${karte ? '' : `, das Kärtchen „${sc.wait}“`} ohne das Ziel der Runde ${nv.haupt.name} (${fmt(g.t)} s)`);
       }
     }
     if (cur && !cur.weiter && !g.zwischen && nv.target === cur.haupt) {

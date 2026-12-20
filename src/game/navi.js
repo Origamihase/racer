@@ -656,7 +656,10 @@ export class WorldNavi {
     // (das Navi selbst meldet „Ziel erreicht“ schon am Zielpunkt, wie jedes Navi – darum gilt das Kärtchen ab dort)
     const r = this.stopping || this.reached;
     S.bar = r ? (this.window > 0 ? `📡 Neue Runde: noch ${this.window} s für Gebote` : '📡 Neue Runde: Gebote ab 10 €') : this.missed ? '📡 Der Chat bietet weiter …' : '📡 Der Chat bietet: Gebote ab 10 €';
-    S.wait = r ? '⛲ Ziel erreicht: ' + r.goal : this.missed ? '⏳ Vorbeigerollt – gleich kommt das nächste Gebot …' : '⏳ Gleich kommt das erste Gebot …';
+    // (am Brunnen eines Zwischenstopps – zwischenAn bis weiterZumZiel – wie die Navi-Zeile das Ziel der Runde, ohne
+    // Entfernung: Code-Audit 11 R35-N2, das Kärtchen sagte dort „⏳ Gleich kommt das erste Gebot …“, R30-W1 hatte nur
+    // HUD-Zeile, Pause-Karte und Balken umgestellt)
+    S.wait = r ? '⛲ Ziel erreicht: ' + r.goal : this.haupt ? '⛲ ' + this.haupt.goal : this.missed ? '⏳ Vorbeigerollt – gleich kommt das nächste Gebot …' : '⏳ Gleich kommt das erste Gebot …';
     return S;
   }
 }
