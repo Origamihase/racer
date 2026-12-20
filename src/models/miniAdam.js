@@ -145,31 +145,49 @@ function megaQuat(dir, out) {
   return out.setFromRotationMatrix(m.makeBasis(x, y, z));
 }
 /**
- * Megafon in der Hand bei k (0 … 1, siehe MEGA): Ziel der Hand am Griff (out.pos, Ellbogen out.pole, Handfläche
- * out.palm) und, ab MEGA.show, Lage des Megafons (mp: Position, mq: Drehung; sonst mp = null).
+ * Megafon zum Fenster der Beifahrerseite (seite −1, BrunnenTV, wenn der Brunnen dort liegt – im Linksverkehr): dieselbe
+ * Haltung an der Mitte des Körpers gespiegelt, mit der anderen Hand (der zur Beifahrerseite), der Trichter zeigt quer
+ * über den Beifahrersitz durchs offene Fenster dort hinaus. (Der Besitzer, 20.12.2026: „Wenn der Brunnen auf der
+ * Seite des Beifahrers ist, muss das Fenster auf der Beifahrerseite runter und Mini Adam ruft mit dem Megafon aus der
+ * Beifahrerseite raus.“)
  */
-export function megaphoneHold(k, from, out, mp, mq) {
+const MEGA_B = Object.fromEntries(['low', 'via', 'at', 'dir', 'carry', 'pole'].map((k) => [k, MEGA[k].clone().setX(-MEGA[k].x)]));
+// Zum Fenster des Beifahrers lehnt er sich mit dem Megafon zur Wagenmitte hinüber (bei ganz gehobenem Megafon): der
+// Körper um x Meter seitwärts und um roll (rad) gekippt, die Hand am Lenkrad bleibt dort
+export const MEGA_LEHNE = { x: -0.12, roll: 0.12 };
+/** Haltung des Megafons für die Seite seite (1 Fahrerfenster, −1 Beifahrerfenster): MEGA oder gespiegelt MEGA_B. */
+export const megaHaltung = (seite = 1) => (seite < 0 ? MEGA_B : MEGA);
+/** Welche Hand das Megafon hält: die zum Fenster der Folge (1 Fensterhand, −1 die andere, siehe megaHaltung). */
+export const megaHand = (seite = 1) => (seite < 0 ? -1 : 1);
+
+/**
+ * Megafon in der Hand bei k (0 … 1, siehe MEGA): Ziel der Hand am Griff (out.pos, Ellbogen out.pole, Handfläche
+ * out.palm) und, ab MEGA.show, Lage des Megafons (mp: Position, mq: Drehung; sonst mp = null). seite: zu welchem
+ * Fenster (1 Fahrer, −1 Beifahrer: megaHaltung).
+ */
+export function megaphoneHold(k, from, out, mp, mq, seite = 1) {
   const { g, a, b, q0, q1 } = megaTmp;
+  const H = megaHaltung(seite);
   const show = MEGA.show;
   if (k < show) {
     // die Hand geht vom Lenkrad (oder vom Jubeln) hinunter neben den Sitz
     const u = smooth(0, show, k);
-    out.pos.copy(from).lerp(MEGA.low, u);
-    out.pole.lerp(MEGA.pole, u).normalize();
-    out.palm.lerp(MEGA.dir, u).normalize();
+    out.pos.copy(from).lerp(H.low, u);
+    out.pole.lerp(H.pole, u).normalize();
+    out.palm.lerp(H.dir, u).normalize();
     return false;
   }
   // von dort mit dem Megafon (quadratische Bézierkurve) hoch vor den Mund, dabei dreht es sich zum Fenster
   const u = smooth(show, 1, k);
-  megaQuat(MEGA.carry, q0);
-  megaQuat(MEGA.dir, q1);
+  megaQuat(H.carry, q0);
+  megaQuat(H.dir, q1);
   mq.copy(q0).slerp(q1, u);
   g.copy(MEGA.grip).multiplyScalar(MEGA.s).applyQuaternion(q1);
-  const end = b.copy(MEGA.at).add(g);
-  a.copy(MEGA.low).multiplyScalar((1 - u) * (1 - u)).addScaledVector(MEGA.via, 2 * u * (1 - u)).addScaledVector(end, u * u);
+  const end = b.copy(H.at).add(g);
+  a.copy(H.low).multiplyScalar((1 - u) * (1 - u)).addScaledVector(H.via, 2 * u * (1 - u)).addScaledVector(end, u * u);
   out.pos.copy(a);
-  out.pole.copy(MEGA.pole);
-  out.palm.copy(MEGA.dir);
+  out.pole.copy(H.pole);
+  out.palm.copy(H.dir);
   mp.copy(MEGA.grip).multiplyScalar(MEGA.s).applyQuaternion(mq).negate().add(a);
   return true;
 }
@@ -359,26 +377,41 @@ export function buildMiniAdam({ curved = true, seed = 7 } = {}) {
   // Lenkrad (von außen gesehen): wird vom Auto gesetzt, Standard: vor der Brust
   const wheel = { m: new THREE.Matrix4().makeRotationX(0.35).setPosition(0, 0.44, 0.22), r: 0.17 };
   const targets = [{ pos: V(), pole: V(), palm: V() }, { pos: V(), pole: V(), palm: V() }];
-  const gest = { steer: 0, wave: 0, cheer: 0, t: 0, megafon: 0, bottle: false, to: null, reach: null };
+  const gest = { steer: 0, wave: 0, cheer: 0, t: 0, megafon: 0, megaSeite: 1, bottle: false, to: null, reach: null };
   const reachTmp = { pos: V(), pole: V(), palm: V() };
   const waveTo = V();
   // Megafon in der Fensterhand (BrunnenTV): das Modell hängt der Aufrufer an (holdMegaphone), sonst gibt es keins
   let prop = null;
   const megaFrom = V();
+  const lehneInv = new THREE.Matrix4();
+  const lehneQ = new THREE.Quaternion();
   const poseArms = () => {
     const drive = api.pose === 'drive';
+    // lehnt er sich hinüber (Megafon zum Beifahrerfenster), rechnen die Ziele der Hände aus dem Sitz in den Körper um
+    const lehnt = drive && body.rotation.z !== 0;
+    if (lehnt) {
+      body.updateMatrix();
+      lehneInv.copy(body.matrix).invert();
+      lehneQ.copy(body.quaternion).invert();
+    }
     for (const [arm, side, tg] of [[armL, -1, targets[0]], [armR, 1, targets[1]]]) {
       handTarget(side, drive ? wheel : null, gest, tg);
       // hüpft er auf dem Sitz, bleiben die Hände trotzdem am Lenkrad
-      if (drive) tg.pos.y -= body.position.y;
-      // das Megafon hält er vor dem Körper (es hüpft mit ihm)
-      const mega = drive && side === waveSide(wheel) && gest.megafon > 0;
+      if (lehnt) {
+        tg.pos.applyMatrix4(lehneInv);
+        tg.pole.applyQuaternion(lehneQ);
+        tg.palm.applyQuaternion(lehneQ);
+      } else if (drive) tg.pos.y -= body.position.y;
+      // das Megafon hält er vor dem Körper (es hüpft mit ihm) – in der Hand zum Fenster der Folge (megaHand: liegt der
+      // Brunnen auf der Beifahrerseite, in der anderen, gest.megaSeite)
+      const megaSide = megaHand(gest.megaSeite) * waveSide(wheel);
+      const mega = drive && side === megaSide && gest.megafon > 0;
       if (mega) {
         megaFrom.copy(tg.pos);
-        const shown = megaphoneHold(gest.megafon, megaFrom, tg, prop ? prop.position : megaFrom, prop ? prop.quaternion : megaTmp.q0);
+        const shown = megaphoneHold(gest.megafon, megaFrom, tg, prop ? prop.position : megaFrom, prop ? prop.quaternion : megaTmp.q0, gest.megaSeite);
         if (prop) prop.visible = shown;
       }
-      if (side === waveSide(wheel) && prop && !mega) prop.visible = false;
+      if (side === megaSide && prop && !mega) prop.visible = false;
       // greift er nach etwas (der Griff des Kaugummiautomaten: scenes/kaugummi.js), zieht die Hand dorthin
       const rc = gest.reach;
       if (rc && rc.side === side && rc.k > 0) {
@@ -520,14 +553,19 @@ export function buildMiniAdam({ curved = true, seed = 7 } = {}) {
     },
     /**
      * @param {number} t Zeit in Sekunden
-     * @param {{wave?: number, steer?: number, talk?: number, look?: number, sleepy?: number, megafon?: number}} s
+     * @param {{wave?: number, steer?: number, talk?: number, look?: number, sleepy?: number, megafon?: number, megaSeite?: number}} s
      *   wave 0 … 1 (Winken von außen, zusätzlich zu den Gesten), steer −1 … 1, talk 0 … 1 (spricht gerade), look −1 … 1
-     *   (Kopf zur Fensterseite +), sleepy 0 … 1, megafon 0 … 1 (Megafon an den Mund, nur im Auto, siehe MEGA), reach:
+     *   (Kopf zur Fensterseite +), sleepy 0 … 1, megafon 0 … 1 (Megafon an den Mund, nur im Auto, siehe MEGA), megaSeite
+     *   1 / −1: durchs Fenster des Fahrers / des Beifahrers (megaHaltung, BrunnenTV mit dem Brunnen dort), reach:
    *   { side, pos, k, palm? } – die Hand der Seite side greift zu pos (Körperkoordinaten), k 0 … 1 wie weit
      */
     animate(t, s = {}) {
       const f = mimic.update(t, s);
       body.position.y = f.lift;
+      // zum Fenster des Beifahrers lehnt er sich mit dem Megafon hinüber (MEGA_LEHNE; zur Seite −x seines Körpers)
+      const lehne = api.pose === 'drive' && s.megaSeite < 0 ? smooth(MEGA.show, 1, s.megafon || 0) : 0;
+      body.position.x = MEGA_LEHNE.x * lehne;
+      body.rotation.z = MEGA_LEHNE.roll * lehne;
       applyFace(f, s.look || 0);
       gest.steer = s.steer || 0;
       gest.wave = Math.max(s.wave || 0, f.wave);
@@ -536,6 +574,7 @@ export function buildMiniAdam({ curved = true, seed = 7 } = {}) {
       gest.cheer = f.cheer;
       gest.t = t;
       gest.megafon = s.megafon || 0;
+      gest.megaSeite = s.megaSeite < 0 ? -1 : 1;
       gest.bottle = t < bottleUntil;
       gest.reach = s.reach || null;
       if (bottle) bottle.visible = gest.bottle && f.cheer > 0.25;

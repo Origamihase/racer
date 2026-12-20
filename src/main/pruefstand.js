@@ -83,7 +83,7 @@ export function installPruefstand() {
     get tv() {
       const t = game.tvVisT();
       const fc = game.finaleCam();
-      return { on: tvRun.on, t: +t.toFixed(2), raw: +game.brunnenT().toFixed(2), fin: fc ? fc.name : null, zustand: game.tv ? game.tv.zustand : null, shot: tvRun.on ? (fc ? fc.name : shotAt(t, tvRun.shots)) : null, plan: tvRun.on && tvRun.shots ? tvRun.shots.plan : null, window: +windowAt(t).toFixed(2), megafon: tesla.adam.megaphoneShown, seat: !tesla.adam.megaphoneShown, game: game.tv ? { n: game.tv.n, goal: game.tv.goal, said: game.tv.said } : null, released: !xxl.arrival.held, walteView: !!tvRun.walteView };
+      return { on: tvRun.on, t: +t.toFixed(2), raw: +game.brunnenT().toFixed(2), fin: fc ? fc.name : null, zustand: game.tv ? game.tv.zustand : null, shot: tvRun.on ? (fc ? fc.name : shotAt(t, tvRun.shots)) : null, plan: tvRun.on && tvRun.shots ? tvRun.shots.plan : null, window: +windowAt(t).toFixed(2), seite: tvRun.seite, fensterSeite: tesla.fensterSeite, megafon: tesla.adam.megaphoneShown, seat: !tesla.adam.megaphoneShown, game: game.tv ? { n: game.tv.n, goal: game.tv.goal, said: game.tv.said } : null, released: !xxl.arrival.held, walteView: !!tvRun.walteView };
     },
     /** BrunnenTV-Folge, wie die Szene sie hält (scenes/tv.js tvRun): Brunnenplatz (tv.fountain), Kameras, Regenbogen. */
     get tvLauf() {

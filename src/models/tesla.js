@@ -658,6 +658,7 @@ export function buildTesla() {
   // eigenes Material (erst bei der ersten Folge gebaut) ihren Teil oberhalb der Oberkante y verwirft – zwischen
   // A-Säule (Mitte ihrer Leiste) und B-Säule, von der Fensterleiste bis zum Dach. Die Leisten liegen darüber.
   let winMat = null;
+  let fensterSeite = 0;
   const WIN = (() => {
     const p = new THREE.Vector3();
     const a0 = glassPoint(1.55, sidePhi(-1, -0.74), p).clone();
@@ -670,6 +671,7 @@ export function buildTesla() {
   function windowGlass() {
     const m = W.phys(GLASS_MAT);
     const curved = m.onBeforeCompile;
+    // (uWinA.w: Seite des Fensters, −0,3 links = Fahrer, +0,3 rechts = Beifahrer – setWindow)
     const u = { uWinA: { value: new THREE.Vector4(WIN.top, WIN.top, WIN.zB, -0.3) }, uWinB: { value: new THREE.Vector4(WIN.a0.y, WIN.a0.z, WIN.a1.y, WIN.a1.z) } };
     m.userData.win = u;
     m.onBeforeCompile = (shader) => {
@@ -679,7 +681,7 @@ export function buildTesla() {
       shader.fragmentShader = 'uniform vec4 uWinA;\nuniform vec4 uWinB;\nvarying vec3 vWinP;\n' + shader.fragmentShader.replace(
         'void main() {',
         'void main() {\n  float winZ = mix(uWinB.y, uWinB.w, clamp((vWinP.y - uWinB.x) / (uWinB.z - uWinB.x), 0.0, 1.0));\n' +
-          '  if (vWinP.x < uWinA.w && vWinP.y > uWinA.x && vWinP.y < uWinA.y && vWinP.z < uWinA.z && vWinP.z > winZ) discard;',
+          '  if (vWinP.x * sign(uWinA.w) > abs(uWinA.w) && vWinP.y > uWinA.x && vWinP.y < uWinA.y && vWinP.z < uWinA.z && vWinP.z > winZ) discard;',
       );
     };
     m.customProgramCacheKey = () => 'curved-world-window';
@@ -715,10 +717,23 @@ export function buildTesla() {
       adam.setVest(v);
     },
     /** Fahrerfenster: 0 zu … 1 ganz offen (BrunnenTV; das Material dafür entsteht beim ersten Öffnen). */
-    setWindow(k) {
+    /**
+     * Seitenfenster herunter (k 0 zu … 1 ganz unten): seite 1 das des Fahrers (links), −1 das des Beifahrers (rechts;
+     * BrunnenTV, wenn der Brunnen dort liegt – Besitzer 20.12.2026, scenes/tv.js). Das Glas ist symmetrisch, das
+     * Beifahrerfenster ist dieselbe Öffnung gespiegelt. Mit k = 0 sind beide zu.
+     */
+    setWindow(k, seite = 1) {
       if (k > 0 && !winMat) winMat = windowGlass();
       glassMesh.material = k > 0 ? winMat : glass;
-      if (winMat) winMat.userData.win.uWinA.value.x = lerp(WIN.top, WIN.bottom, Math.min(1, Math.max(0, k)));
+      if (winMat) {
+        winMat.userData.win.uWinA.value.x = lerp(WIN.top, WIN.bottom, Math.min(1, Math.max(0, k)));
+        winMat.userData.win.uWinA.value.w = seite < 0 ? 0.3 : -0.3;
+      }
+      fensterSeite = k > 0 ? (seite < 0 ? -1 : 1) : 0;
+    },
+    /** Welches Fenster gerade offen ist: 1 Fahrer, −1 Beifahrer, 0 keins (setWindow; Prüfstände). */
+    get fensterSeite() {
+      return fensterSeite;
     },
     /**
      * Öffnung des Fahrerfensters im Rahmen des Wagens (vorn −z, links −x): a0 / a1 Punkte auf dem Glas an der A-Säule

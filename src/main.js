@@ -1171,6 +1171,8 @@ function step(dt, { render = true, t } = {}) {
   let adamWave = 0;
   let adamLook = 0;
   let adamMegafon = 0;
+  // (durch welches Fenster das Megafon ruft: 1 Fahrer, −1 Beifahrer – BrunnenTV mit dem Brunnen dort, scenes/tv.js)
+  let adamMegaSeite = 1;
   // OMIs Gruß, wenn Mini Adam ausgeredet hat (auch erst nach der Übergabe; auf der Weltuhr: nicht mitten in der Pause)
   if (worldT >= chargeRun.greetT) chargeGreet();
 
@@ -1470,6 +1472,7 @@ function step(dt, { render = true, t } = {}) {
       cockpitOn = a.inside;
       adamLook = a.look;
       adamMegafon = a.megafon;
+      adamMegaSeite = a.megaSeite;
     }
     // Kaugummiautomat: Kamera, Figur, Griff und Klappe der Ziehung
     if (kgRun.on) cockpitOn = kgPlace(dt).inside;
@@ -1542,7 +1545,7 @@ function step(dt, { render = true, t } = {}) {
     // (Rückfahrlicht und Rückfahrkamera vom Wagen der Szene nur, solange sie läuft, wie Tempo, Bremslicht und Gang –
     // Audit 9, Befund ZS2)
     tesla.setReverse(p.gear === 'R' || (stopRun.on && stopRun.rev));
-    const adamOpts = adamFrame(dt, { steer: wheelV, wave: adamWave, look: adamLook, megafon: adamMegafon });
+    const adamOpts = adamFrame(dt, { steer: wheelV, wave: adamWave, look: adamLook, megafon: adamMegafon, megaSeite: adamMegaSeite });
     tesla.adam.animate(worldT, adamOpts);
     facecam.adam.animate(worldT, adamOpts);
     // so viel Sonne kommt gerade am Wagen an (Wolkenschatten): Innenraum und Facecam gehen mit

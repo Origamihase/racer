@@ -802,5 +802,99 @@ console.log('10. Ladestopp in der Nachbarbucht:');
   console.log(`  Säule im Rahmen des Wagens ${r3(gb.post)}, Ladeklappe ${r3(portPos)}, Buchse im Rahmen der Säule ${r3(gb.port)}`);
 }
 
+// --- 11. BrunnenTV: Fenster und Megafon auf der Seite des Brunnens ------------------------------------------------
+// (Besitzer, 20.12.2026, zur Frage R51 F1 „So lassen“: „Wenn der Brunnen auf der Seite des Beifahrers ist, muss das
+// Fenster auf der Beifahrerseite runter und Mini Adam ruft mit dem Megafon aus der Beifahrerseite raus.“) Der Brunnen
+// steht auf der Insel links in der Simulation; im Linksverkehr ist der eigene Wagen zurückgespiegelt (main.js setSpiegel),
+// sein Fahrerfenster liegt dann rechts – bis R52 ging trotzdem das Fahrerfenster herunter, und Mini Adam rief mit dem
+// Megafon vom Brunnen weg. Geprüft mit dem echten Wagen und der echten Figur (models/tesla.js, Maßstab wie setSpiegel)
+// am Brunnenplatz eines Orts in Deutschland und einem in Großbritannien, im Bild (Welt und Wagen gleich gespiegelt = in der
+// Simulation): das offene Fenster, das Megafon, sein Trichter und Mini Adams Blick liegen auf der Seite des Brunnens, die
+// Kameras „Fenster“ und „Profil“ haben ihn im Bild; nach der Folge alles zu und wie vorher; Verdrahtung in scenes/tv.js
+// und main.js.
+console.log('11. BrunnenTV durchs Fenster auf der Seite des Brunnens:');
+{
+  const THREE = await import('three');
+  const { buildTesla } = await import('../src/models/tesla.js');
+  const { buildHandMegaphone } = await import('../src/models/megaphone.js');
+  const BTV = await import('../src/world/xxl/brunnentv.js');
+  const { squareOf } = await import('../src/world/xxl/plan.js');
+  // (ohne die Seite: immer das Fahrerfenster, wie bis R52)
+  const brunnenSeite = BTV.brunnenSeite || (() => 1);
+  const tesla = buildTesla();
+  const adam = tesla.adam;
+  const prop = buildHandMegaphone();
+  adam.holdMegaphone(prop);
+  const winMesh = () => {
+    let o = null;
+    tesla.root.traverse((c) => {
+      if (c.isMesh && c.material && c.material.userData && c.material.userData.win) o = c;
+    });
+    return o;
+  };
+  const angle = (pos, look, p) => {
+    let d = Math.atan2(p.x - pos[0], -(p.z - pos[2])) - Math.atan2(look[0] - pos[0], -(look[2] - pos[2]));
+    d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI;
+    return Math.abs((d * 180) / Math.PI);
+  };
+  for (const cc of ['DE', 'GB']) {
+    const p = G.places.find((q) => G.nodes[q.node] && G.nodes[q.node].cc === cc && q.pop >= 20000);
+    const len = G.townLen(p.pop);
+    const sec = { kind: 'stadt', place: p.i, node: p.node, s0: 1000, s1: 1000 + len, spotS: 1000 + Math.round(len * 0.6) };
+    const sq = squareOf(sec);
+    const f = { x: sq.x - J.L0, z: -(sq.s - sq.stop) };
+    const links = secLinks(sec);
+    const wo = `${p.name} (${links ? 'Linksverkehr' : 'Rechtsverkehr'})`;
+    ok(links === (cc === 'GB') && f.x < 0, `${wo}: Brunnen nicht links in der Simulation (${f.x.toFixed(2)}) oder Fahrseite falsch`);
+    // der Wagen am Brunnen, wie die Szene ihn stellt: Rahmen der Simulation = carMatrix (ohne Maßstab), dazu scale.x
+    tesla.root.position.set(0, 0, 0);
+    tesla.root.quaternion.identity();
+    tesla.root.scale.set(links ? -1 : 1, 1, 1);
+    const seite = brunnenSeite(f.x, tesla.root.scale.x);
+    ok(seite === (links ? -1 : 1), `${wo}: Folge durchs ${seite < 0 ? 'Beifahrer' : 'Fahrer'}fenster`);
+    // Fenster: Das Glas fällt auf der Seite uWinA.w des Wagenmodells weg (x · sign(w) > |w|)
+    tesla.setWindow(1, seite);
+    const wm = winMesh();
+    const w = wm ? wm.material.userData.win.uWinA.value.w : 0;
+    ok(!!wm && Math.sign(w * tesla.root.scale.x) === Math.sign(f.x), `${wo}: Das offene Fenster liegt in der Simulation ${w * tesla.root.scale.x < 0 ? 'links' : 'rechts'}, der Brunnen ${f.x < 0 ? 'links' : 'rechts'}`);
+    // Mini Adam: Blick zum Brunnen (wie tvBegin), Megafon gehoben, Kopf zum Fenster (wie tvPlace)
+    const fx = f.x * Math.sign(tesla.root.scale.x);
+    adam.lookAt([-fx, 0.85, -f.z], 20);
+    for (let t = 0; t <= 3; t += 1 / 30) adam.animate(t, { megafon: BTV.megaphoneAt(Math.min(t + 1.2, 2.5)), megaSeite: seite, look: seite });
+    tesla.root.updateMatrixWorld(true);
+    const sitz = new THREE.Vector3().setFromMatrixPosition(adam.root.matrixWorld);
+    const mp = new THREE.Vector3().setFromMatrixPosition(prop.matrixWorld);
+    const trichter = new THREE.Vector3(0, 1, 0).applyMatrix4(prop.matrixWorld).sub(mp).normalize();
+    const zumBrunnen = new THREE.Vector3(f.x, mp.y, f.z).sub(mp).normalize();
+    const kopf = new THREE.Vector3().setFromMatrixPosition(adam.head.matrixWorld);
+    const blick = new THREE.Vector3(0, 0, 1).applyMatrix4(adam.head.matrixWorld).sub(kopf);
+    ok(prop.visible && Math.sign(mp.x - sitz.x) === Math.sign(f.x), `${wo}: Das Megafon liegt ${mp.x - sitz.x < 0 ? 'links' : 'rechts'} von Mini Adam, der Brunnen ${f.x < 0 ? 'links' : 'rechts'}`);
+    ok(trichter.dot(zumBrunnen) > 0.6, `${wo}: Der Trichter zeigt nicht zum Brunnen (${trichter.dot(zumBrunnen).toFixed(2)})`);
+    ok(Math.sign(blick.x) === Math.sign(f.x) && Math.abs(blick.x) > 0.3, `${wo}: Mini Adam schaut zur Seite ${blick.x < 0 ? 'links' : 'rechts'} (${blick.x.toFixed(2)}), der Brunnen liegt ${f.x < 0 ? 'links' : 'rechts'}`);
+    // die Kameras am offenen Fenster haben ihn im Bild (Blickrichtung höchstens 10° neben seinem Kopf)
+    const S = BTV.tvShots(f, sq.r, { seite }, { a: 'fenster', b: 'heran', c: 'schwenk', d: 'schwenk' });
+    const P = BTV.tvShots(f, sq.r, { seite }, { a: 'profil', b: 'heran', c: 'schwenk', d: 'schwenk' });
+    for (const [name, sh] of [['Fenster', S.fenster], ['Profil', P.profil]]) {
+      for (const t of [sh.t[0], sh.t[1]]) {
+        const ps = BTV.shotPose(sh, t);
+        const a = angle(ps.pos, ps.look, kopf);
+        ok(a < 10 && Math.sign(ps.pos[0]) === Math.sign(f.x), `${wo}: Kamera ${name} bei ${t} s schaut ${a.toFixed(0)}° an Mini Adams Kopf vorbei oder steht nicht vor dem offenen Fenster`);
+      }
+    }
+    // nach der Folge (tvStop): Fenster zu, Megafon weg, er sitzt wieder gerade
+    tesla.setWindow(0);
+    for (let t = 3; t <= 4; t += 1 / 30) adam.animate(t, { megafon: 0, megaSeite: 1, look: 0 });
+    ok(!winMesh() && !prop.visible && adam.body.rotation.z === 0 && adam.body.position.x === 0, `${wo}: Nach der Folge ist ein Fenster offen, das Megafon in der Hand oder Mini Adam lehnt noch`);
+  }
+  // Verdrahtung: tvBegin wählt die Seite mit dem Maßstab des Wagens, tvPlace gibt sie an Fenster und Figur, main.js an
+  // beide Figuren
+  const tvSrc = readFileSync(new URL('../src/scenes/tv.js', import.meta.url), 'utf8');
+  const mainSrc = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  ok(/r\.seite = brunnenSeite\(r\.f\.x, m\.tesla\.root\.scale\.x\)/.test(tvSrc) && /seite: r\.seite/.test(tvSrc), 'scenes/tv.js: tvBegin wählt das Fenster nicht nach der Seite des Brunnens oder gibt sie den Kameras nicht');
+  ok(/m\.tesla\.setWindow\(windowAt\(t\), r\.seite\)/.test(tvSrc) && /megaSeite: r\.seite/.test(tvSrc) && /look: tvLookAt\(t\) \* r\.seite/.test(tvSrc), 'scenes/tv.js: tvPlace öffnet nicht das Fenster auf der Seite des Brunnens oder dreht Kopf und Megafon nicht dorthin');
+  ok(/a\.lookAt\(\[-fx, 0\.85, -r\.f\.z\]/.test(tvSrc) && /Math\.sign\(m\.tesla\.root\.scale\.x\)/.test(tvSrc), 'scenes/tv.js: Mini Adam schaut nicht im Rahmen seines (zurückgespiegelten) Wagens zum Brunnen');
+  ok(/adamMegaSeite = a\.megaSeite/.test(mainSrc) && /megaSeite: adamMegaSeite/.test(mainSrc), 'main.js: Die Figuren bekommen die Seite des Megafons nicht');
+}
+
 console.log(`${checks - fails}/${checks} Prüfungen bestanden`);
 if (fails) process.exit(1);
