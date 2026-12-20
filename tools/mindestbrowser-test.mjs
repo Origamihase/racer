@@ -16,6 +16,7 @@
 // Ladebild es jetzt (docs/index.html, s.onload; Schritt „Ladebild, wenn game.js nicht läuft“ der Browser-Probe).
 import { readFileSync } from 'node:fs';
 import * as esbuild from 'esbuild';
+import * as espree from 'espree';
 import { splitWait } from '../src/ui/ui.js';
 
 let checks = 0;
@@ -95,6 +96,52 @@ const ERLAUBT = [['^\\p{L}$', 'src/ui/menus.js, Tastennamen: Unicode-Eigenschaft
   const alt = (await esbuild.transform('export const r = /^(.+?)( – |(?<=\\?) )(.+)$/;', { target: MINDEST, logLevel: 'silent' })).code;
   ok(muster(alt).length === 1 && !ERLAUBT.some(([e]) => e === muster(alt)[0]) && /\(\?<[=!]/.test(alt), `Prüfung: der alte Ausdruck aus ui.js fiele nicht auf: ${alt.trim()}`);
   console.log(`2. reguläre Ausdrücke: ${verwandelt.length} von esbuild als new RegExp geschrieben (${verwandelt.map((m) => `/${m}/`).join(', ')}), ${rueck ? 'mit' : 'kein'} Rückblick`);
+
+  // 2b. Was esbuild unverändert durchreicht, obwohl MINDEST es nicht kennt: Modifikatoren (?i:…) und doppelte Namen
+  // von Gruppen (beide Chrome 125, Safari erst ab 17/26) – sie stünden wörtlich im Bundle, und Safari 16 verwürfe
+  // game.js beim Lesen. Geprüft an jedem Ausdruck im Bundle (espree liest ihn) und an jedem Muster von new RegExp("…").
+  // (Code-Audit 11 R47-D2, 20.12.2026: Bis dahin fing die Prüfung nur Rückblicke und, was esbuild in new RegExp
+  // verwandelt)
+  const fremd = (pat) => {
+    const namen = [];
+    const out = [];
+    let klasse = false;
+    for (let i = 0; i < pat.length; i++) {
+      const c = pat[i];
+      if (c === '\\') {
+        i++;
+        continue;
+      }
+      if (klasse) {
+        if (c === ']') klasse = false;
+        continue;
+      }
+      if (c === '[') klasse = true;
+      else if (c === '(' && pat[i + 1] === '?') {
+        const rest = pat.slice(i + 2);
+        if (/^<[=!]/.test(rest)) out.push('Rückblick');
+        else if (/^[a-z]*-?[a-z]+:/.test(rest) || /^[a-z]+-?[a-z]*:/.test(rest)) out.push('Modifikator ' + /^[a-z-]+:/.exec(rest)[0]);
+        const n = /^<([A-Za-z_$][\w$]*)>/.exec(rest);
+        if (n) {
+          if (namen.includes(n[1])) out.push(`doppelter Gruppenname <${n[1]}>`);
+          namen.push(n[1]);
+        }
+      }
+    }
+    return out;
+  };
+  const ausdruecke = espree
+    .tokenize(bundle, { ecmaVersion: 'latest', sourceType: 'script' })
+    .filter((x) => x.type === 'RegularExpression')
+    .map((x) => x.regex);
+  const pruefe = (pat, flags) => [...fremd(pat), ...(/v/.test(flags) ? ['Flag v'] : [])];
+  const boese = [...ausdruecke.map((r) => [r.pattern, pruefe(r.pattern, r.flags)]), ...muster(bundle).map((m) => [m, pruefe(m, '')])].filter(([, f]) => f.length);
+  ok(ausdruecke.length > 100, `Bundle: nur ${ausdruecke.length} reguläre Ausdrücke gelesen`);
+  for (const [m, f] of boese) ok(false, `/${m.slice(0, 80)}/ in game.js: ${f.join(', ')} – kennt ${MINDEST.join('/')} nicht, und esbuild reicht es unverändert durch`);
+  // (die Prüfung selbst: jede der Schreibweisen fiele auf)
+  for (const [pat, flags] of [['(?<a>x)|(?<a>y)', ''], ['(?i:a)b', ''], ['a(?-i:b)', ''], ['(?<=a)b', ''], ['[a--b]', 'v']]) ok(pruefe(pat, flags).length, `Prüfung: /${pat}/${flags} fiele nicht auf`);
+  for (const pat of ['(?:a)', '(?<n>a)(?<m>b)', '[(?i:]', '\\(?i:']) ok(!pruefe(pat, '').length, `Prüfung: /${pat}/ fiele fälschlich auf: ${pruefe(pat, '')}`);
+  console.log(`2b. ${ausdruecke.length} Ausdrücke im Bundle: ${boese.length ? boese.length + ' mit' : 'keiner mit'} Modifikator, doppeltem Gruppennamen, Rückblick oder Flag v`);
 }
 
 // ---------- 3. splitWait teilt wie der alte Ausdruck mit Rückblick ----------
