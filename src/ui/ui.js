@@ -63,8 +63,11 @@ export function splitWait(line) {
 // Ein Rahmen-Streifen zeigt nur so viele Teile, wie ganz hineinpassen – sonst sind sie an den Enden angeschnitten
 /**
  * Die Felder des HUD, denen die Schrift eines Rahmens ausweicht (UI.rahmenFrei), und wie oft sie nachsieht (Sekunden).
+ * (Auch Tacho und Karte der Drohnenansicht, drone-hud: Quer liegen sie in der Spalte des Chats über dem rechten
+ * Streifen – Code-Audit 11 R33-D1, 20.12.2026: In 1366 × 768, 1280 × 720, 1024 × 600 und 667 × 375 stand „© Keine
+ * Rechte“ unter ihnen, zu lesen war ein „R“ über dem Tacho.)
  */
-const RAHMEN_DECKT = '.hud .hud-info, .hud .navi-line, .hud .top-row > *, .hud .notice > *, .hud .chat, .hud .wertung, .hud .bottom-strip > *, .hud .hint-card, .hud .photo, .hud .facecam, .touch button, .touch .tc-hint';
+const RAHMEN_DECKT = '.hud .hud-info, .hud .navi-line, .hud .top-row > *, .hud .notice > *, .hud .chat, .hud .wertung, .hud .bottom-strip > *, .hud .hint-card, .hud .photo, .hud .facecam, .hud .drone-hud, .touch button, .touch .tc-hint';
 const RAHMEN_FREI_DT = 0.25;
 
 function fitStrip(strip) {
