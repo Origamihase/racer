@@ -24,6 +24,7 @@ import { Scenery } from './world/scenery.js';
 import { CurveSigns, gridBusy, profileLayout } from './world/kit/curvesigns.js';
 import { naviLayout } from './world/xxl/towns.js';
 import { PopStand, POP_STAND } from './world/xxl/popstand.js';
+import { BUCHT } from './world/xxl/charge.js';
 import { Traffic } from './world/traffic.js';
 import { prewarmVehicles } from './models/vehicles.js';
 import { buildTesla } from './models/tesla.js';
@@ -563,6 +564,9 @@ function spiegelTick() {
   // Prüfstand: __MA.spiegel = false zeigt auch im Linksverkehr die Welt der Simulation (ungespiegelt), true zeichnet
   // überall wie im Linksverkehr (tools/browser-smoke.mjs: Nebenkameras und Scheibe ohne Fahrt nach Großbritannien)
   const zwang = DEBUG && window.__MA ? window.__MA.spiegel : undefined;
+  // (die Bucht des Ladestopps ebenso: im Linksverkehr die Nachbarbucht, charge.js linksBucht – für Orte und Parks, die
+  // danach geplant werden)
+  BUCHT.zwang = typeof zwang === 'boolean' ? zwang : null;
   const on = typeof zwang === 'boolean' ? zwang : secLinks(tr.section);
   if (on !== SPIEGEL.on) setSpiegel(on);
   spiegelFade = abblende(tr);

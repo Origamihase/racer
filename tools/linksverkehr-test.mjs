@@ -665,5 +665,119 @@ console.log('9. Gruß zum Gehweg vor dem Fenster:');
   ok(/waveAt\('gehsteig', \{ look: 'window'/.test(mimik), 'main/mimik.js: Gruß zum Gehweg schaut nicht zum Fenster');
 }
 
+// --- 10. Ladestopp in der Nachbarbucht: Säule, Ladeklappe, Stecker, Fenster und Popcorn wie zu Hause --------------
+// (Besitzer, 20.12.2026, „Nachbarbucht, Säule richtig“; Code-Audit 11 R48-L1, R51-Antwort-L1) Im Linksverkehr ist der
+// eigene Wagen zurückgespiegelt (main.js setSpiegel: scale.x = −1): Ladeklappe und Fahrerfenster sitzen in der
+// Simulation rechts. Er parkte trotzdem in der Heldenbucht 3, die Säule stand an der anderen Seite – das Kabel lief quer
+// durchs Heck zur Buchse drüben, Mini Adam saß hinter der geschlossenen Scheibe auf der fernen Seite, das Popcorn flog
+// über den Wagen. Seitdem setzt er in die Nachbarbucht 4, Kabel, Popcorn-Stand und Kameras sind an der Säule gespiegelt.
+// Geprüft mit dem echten Wagen (models/tesla.js) im Park eines Abschnitts in Deutschland und in Großbritannien: Im Bild
+// (Welt gespiegelt, Wagen zurückgespiegelt) liegt dieselbe Szene wie zu Hause – im Rahmen des Wagens die Säule, im
+// Rahmen der Säule (Kabel) die Buchse, im Rahmen der Maschine das offene Fenster und im Rahmen der Säule jede Kamera
+// genau dort, wo sie zu Hause liegen; der Weg in die Bucht und hinaus kreuzt den Bordstein nur an der Einfahrt.
+console.log('10. Ladestopp in der Nachbarbucht:');
+{
+  const canvas = new Proxy({}, { get: (t, k) => (k === 'measureText' ? (x) => ({ width: String(x).length * 10 }) : k === 'getImageData' ? (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }) : k === 'createImageData' ? (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }) : k.startsWith?.('create') ? () => ({ addColorStop() {} }) : k in t ? t[k] : () => {}), set: (t, k, v) => ((t[k] = v), true) });
+  globalThis.document ??= { createElement: () => ({ width: 0, height: 0, getContext: () => canvas, style: {} }) };
+  const THREE = await import('three');
+  const CH = await import('../src/world/xxl/charge.js');
+  const ST = await import('../src/scenes/stop.js');
+  const TW = await import('../src/world/xxl/towns.js');
+  const { buildTesla } = await import('../src/models/tesla.js');
+  const { windowAim, POPPING_AT, POPPING_YAW } = await import('../src/world/xxl/popping.js');
+  const { CHARGE_KEYS } = await import('../src/scenes/start.js');
+  const { CHARGE, ROLL_T } = CH;
+  // (ohne die Nachbarbucht: alles wie zu Hause, so wie bis R51-Antwort-L1)
+  const anSaeule = ST.anSaeule || ((o) => o);
+  const rigAn = TW.rigAnSaeule || ((g, c, y) => (g.position.set(c.x - CHARGE.post[1], y, -(c.u - CHARGE.post[0])), (g.rotation.y = -Math.PI / 2), g));
+  const tesla = buildTesla();
+  tesla.setWindow(1);
+  const portPos = tesla.port().pos.clone();
+  const win = windowAim(tesla.windowOpening(), new THREE.Vector3());
+  const Y = new THREE.Vector3(0, 1, 0);
+  const FACE = -Math.PI / 2;
+  const nodeIn = (cc) => G.nodes.findIndex((n) => n.cc === cc);
+  const r3 = (v) => `(${v.x.toFixed(2)}, ${v.y.toFixed(2)}, ${v.z.toFixed(2)})`;
+  const szene = (cc) => {
+    const sec = { kind: 'park', node: nodeIn(cc), s0: 5000, s1: 5000 + 400, park: 0 };
+    const c = CH.chargeOf(sec);
+    const links = !!c.links;
+    // Halt in der Spur wie im Spiel (PARK.halt = dockHalt(PARK.u)), Stand in der Bucht am Ende des Einparkens
+    const plan = CH.stopPlan(sec, sec.s0 + CH.dockHalt(c.u), STREET.lane);
+    const q = plan.dock.pose(plan.dock.T, {});
+    tesla.root.position.set(q.x, 0.05, -q.u);
+    tesla.root.quaternion.setFromEuler(new THREE.Euler(0, -q.yaw, 0, 'YXZ'));
+    tesla.root.scale.set(secLinks(sec) ? -1 : 1, 1, 1);
+    tesla.root.updateMatrixWorld(true);
+    const carM = tesla.root.matrixWorld.clone();
+    // Rahmen des Wagens ohne Maßstab (carMatrix der Szene: die Schlüssel der Kameras)
+    const carU = new THREE.Matrix4().compose(tesla.root.position, tesla.root.quaternion, new THREE.Vector3(1, 1, 1));
+    const kind = links ? CHARGE.kindStartLinks : CHARGE.kindStart;
+    const rig = rigAn(new THREE.Group(), { u: c.u, x: CHARGE.front, kind }, 0.05);
+    rig.updateMatrixWorld(true);
+    const rigInv = rig.matrixWorld.clone().invert();
+    // Maschine auf der Säule (planPark: popcorn_post an der Säule, FACE), wie stopBegin sie stellt
+    const st = { x: CHARGE.front - CHARGE.post[1], y: 0.05, z: -(c.u - CHARGE.post[0]), ry: FACE };
+    const mach = new THREE.Group();
+    mach.position.fromArray(POPPING_AT).applyAxisAngle(Y, st.ry).add(new THREE.Vector3(st.x, st.y, st.z));
+    mach.rotation.y = st.ry + POPPING_YAW;
+    anSaeule(mach, st.z, plan.links);
+    mach.updateMatrixWorld(true);
+    const machInv = mach.matrixWorld.clone().invert();
+    const post = new THREE.Vector3(st.x, 0.05, st.z);
+    const keys = (plan.links ? ST.STOP_KEYS_LINKS : ST.STOP_KEYS) || ST.STOP_KEYS;
+    const roll = (plan.links ? ST.CHARGE_KEYS_LINKS : CHARGE_KEYS) || CHARGE_KEYS;
+    return {
+      sec, c, plan, links,
+      // die Säule im Rahmen des Wagens (mit seinem Maßstab: so liegt sie im Bild zu Klappe und Fenster)
+      post: post.clone().applyMatrix4(carM.clone().invert()),
+      port: portPos.clone().applyMatrix4(carM).applyMatrix4(rigInv),
+      aim: win.clone().applyMatrix4(carM).applyMatrix4(machInv),
+      cams: [...keys, ...roll].map((k) => new THREE.Vector3(...k.pos).applyMatrix4(carU).applyMatrix4(rigInv)),
+      looks: [...keys, ...roll].map((k) => new THREE.Vector3(...k.look).applyMatrix4(carU).applyMatrix4(rigInv)),
+    };
+  };
+  const de = szene('DE');
+  const gb = szene('GB');
+  ok(!de.links && gb.links, `Nachbarbucht: Deutschland ${de.links}, Großbritannien ${gb.links}`);
+  const gleich = (a, b, eps = 1e-6) => a.distanceTo(b) < eps;
+  const near = (a, b, eps) => Math.abs(a - b) <= eps;
+  ok(gleich(de.post, gb.post), `Säule im Rahmen des Wagens: zu Hause ${r3(de.post)}, im Linksverkehr ${r3(gb.post)}`);
+  ok(gb.post.x < 0 && Math.abs(gb.post.x - portPos.x) < 0.7 && Math.abs(gb.post.z - portPos.z) < 0.3, `Linksverkehr: Säule ${r3(gb.post)} nicht an der Ladeklappe ${r3(portPos)}`);
+  ok(gleich(de.port, gb.port), `Buchse im Rahmen der Säule (Kabel): zu Hause ${r3(de.port)}, im Linksverkehr ${r3(gb.port)}`);
+  ok(gb.port.x < -0.225, `Linksverkehr: Buchse ${r3(gb.port)} hinter der Wand der Säule (das Kabel liefe hindurch)`);
+  ok(gleich(de.aim, gb.aim), `offenes Fenster im Rahmen der Popcorn-Maschine: zu Hause ${r3(de.aim)}, im Linksverkehr ${r3(gb.aim)}`);
+  ok(de.cams.every((p, i) => gleich(p, gb.cams[i]) && gleich(de.looks[i], gb.looks[i])), 'Kameras der Szene im Rahmen der Säule anders als zu Hause');
+  // der Weg: Halt in der Spur wie zu Hause, Übergabe in der Spur vor dem Halt, Räder auf dem Bordstein nur an der Einfahrt
+  ok(near(de.plan.dock.pose(0, {}).u, gb.plan.dock.pose(0, {}).u, 1e-9), 'Linksverkehr: Einparken beginnt nicht am Halt');
+  const ende = CH.rollPose(gb.c.u, ROLL_T, {}, gb.plan.links);
+  ok(ende.x === STREET.lane && ende.yaw === 0 && ende.u > CH.dockHalt(gb.c.u), `Linksverkehr: Übergabe bei u ${ende.u.toFixed(2)}, x ${ende.x}`);
+  for (const S of [de, gb]) {
+    const dw = { u0: S.c.drive.s0 - S.sec.s0, u1: S.c.drive.s1 - S.sec.s0 };
+    let bad = 0;
+    const rad = (q) => {
+      const fx = Math.sin(q.yaw);
+      const fu = Math.cos(q.yaw);
+      for (const [a, sd] of [[-1.37, -1], [-1.37, 1], [1.505, -1], [1.505, 1]]) {
+        const x = q.x + fx * a + fu * sd * 0.79;
+        const u = q.u + fu * a - fx * sd * 0.79;
+        if (x > STREET.curbR - 0.2 && x < CHARGE.front && !(u > dw.u0 && u < dw.u1)) bad++;
+      }
+    };
+    for (let t = 0; t <= S.plan.dock.T; t += 0.02) rad(S.plan.dock.pose(t, {}));
+    for (let t = 0; t <= ROLL_T; t += 0.02) rad(CH.rollPose(S.c.u, t, {}, S.plan.links));
+    ok(bad === 0, `${S.links ? 'Linksverkehr' : 'Rechtsverkehr'}: ${bad}-mal ein Rad auf dem Bordstein außerhalb der Einfahrt`);
+  }
+  // Verdrahtung: Park mit der freien Seite der Nachbarbucht, Stand und Maschine an der Säule gespiegelt, Bucht im Prüfstand
+  const towns = readFileSync(new URL('../src/world/xxl/towns.js', import.meta.url), 'utf8');
+  const stop = readFileSync(new URL('../src/scenes/stop.js', import.meta.url), 'utf8');
+  const rest = readFileSync(new URL('../src/world/kit/rest.js', import.meta.url), 'utf8');
+  ok(/charge\.links \? CHARGE\.kindStartLinks/.test(towns) && /linksBucht\(sec\) \? CHARGE\.kindStartLinks/.test(towns), 'towns.js: Ort oder Park ohne die Nachbarbucht im Linksverkehr');
+  ok(/defs\.ladepark_start_links = \{ \.\.\.defs\.ladepark, make: \(b, lod\) => defs\.ladepark\.make\(b, lod, 1\) \}/.test(rest), 'rest.js: ladepark_start_links ohne freie Seite der Nachbarbucht');
+  ok(/anSaeule\(r\.pop\.group, st\.z, c\.plan\.links\)/.test(stop) && /anSaeule\(stand, st\.z, c\.plan\.links\)/.test(stop), 'scenes/stop.js: Popcorn-Stand oder Maschine nicht an der Säule gespiegelt');
+  ok((stop.match(/P\.links/g) || []).length >= 5, 'scenes/stop.js: Weg oder Kameras ohne die Nachbarbucht');
+  console.log(`  Säule im Rahmen des Wagens ${r3(gb.post)}, Ladeklappe ${r3(portPos)}, Buchse im Rahmen der Säule ${r3(gb.port)}`);
+}
+
 console.log(`${checks - fails}/${checks} Prüfungen bestanden`);
 if (fails) process.exit(1);

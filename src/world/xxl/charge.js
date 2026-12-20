@@ -11,6 +11,7 @@
 import { STREET } from '../kit/layout.js';
 import { places } from '../../map/graph.js';
 import { PARK, POST } from '../../map/parks.js';
+import { secLinks } from '../../map/linksverkehr.js';
 
 export const CHARGE = {
   kind: 'ladepark',
@@ -39,7 +40,31 @@ export const CHARGE = {
   // Stecker oben (signplan.js 'ladestele', gebaut von signs.js); auf ihrem Platz und in der Sichtlinie bis 150 m davor
   // steht nichts Hohes (kit/layout.js steleBlockers)
   stele: { d: 14, x: 12.35, w: 1.0, y: 0.4, h: 3.6 },
+  kindStartLinks: 'ladepark_start_links', // dasselbe im Linksverkehr: frei ist die Seite der Nachbarbucht (linksBucht)
 };
+
+// --- Linksverkehr: die Nachbarbucht -------------------------------------------------------------------------------
+// (Besitzer, 20.12.2026, Entscheidungskarte „Wie soll der Ladestopp im Linksverkehr aussehen?“ → „Nachbarbucht, Säule
+// richtig“: „Mini Adam parkt in GB, IE, MT, JP und ZA so ein, dass Säule, Ladeklappe und Fenster wie zu Hause
+// zusammenpassen.“; Code-Audit 11 R48-L1, R51-Antwort-L1) Im Linksverkehr rechnet die Simulation eine Welt mit
+// Rechtsverkehr und zeichnet sie gespiegelt, der eigene Wagen wird zurückgespiegelt (main.js setSpiegel): Ladeklappe
+// und Fahrerfenster sitzen dann in der Simulation rechts. Er setzt deshalb dort in die Nachbarbucht 4 auf der anderen
+// Seite der Heldensäule 1 (rest.js BAYS[4], Mitte bei −CHARGE.bay[0]); die Säule steht so an seiner rechten hinteren
+// Ecke – im Bild an der linken, an Klappe und Fenster. Der Halt in der Spur bleibt derselbe (das Stück rückwärts in der
+// Spur wird um zwei Buchten länger), Kabel, Popcorn-Stand und Kameras der Szene sind an der Säule gespiegelt
+// (scenes/stop.js), der Bordstein ist vor der Nachbarbucht abgesenkt (chargeOf).
+/** Prüfstand (main.js, nur ?debug): true/false zwingt die Bucht wie __MA.spiegel die Zeichnung, sonst null. */
+export const BUCHT = { zwang: null };
+
+/** Parkt der Wagen im Park des Abschnitts sec in der Nachbarbucht (Linksverkehr)? */
+export function linksBucht(sec) {
+  return typeof BUCHT.zwang === 'boolean' ? BUCHT.zwang : secLinks(sec);
+}
+
+/** Längs der Straße (u, Ortskoordinaten) die Mitte des Wagens in der Bucht eines Parks mit Mitte u, links: Nachbarbucht. */
+export function bayU(u, links = false) {
+  return links ? u + CHARGE.bay[0] - CHARGE.off : u - CHARGE.bay[0] + CHARGE.off;
+}
 
 /**
  * Stele vor dem Park einer Ortsdurchfahrt (Ortskoordinaten: u längs, x quer, w Breite der Tafel) oder null: am Start
@@ -98,11 +123,13 @@ export function chargeOf(sec) {
   const park = sec.kind === 'park';
   if (!park && (sec.kind !== 'stadt' || !places[sec.place])) return null;
   const u = park ? PARK.u : sec.start ? -sec.s0 + PARK_FROM_START : sec.postAt ? sec.postAt.u : CHARGE.pass;
-  // Einfahrt: über die Räder hinaus, die den Bordstein beim Ausparken kreuzen (Bucht bis Ende des Bogens, je 1,2 m Rand)
-  const y = u - CHARGE.bay[0] + CHARGE.off;
+  // Einfahrt: über die Räder hinaus, die den Bordstein beim Ausparken kreuzen (Bucht bis Ende des Bogens, je 1,2 m Rand);
+  // im Linksverkehr vor der Nachbarbucht (links; am Start nie: dort gibt es keinen Linksverkehr)
+  const links = !sec.start && linksBucht(sec);
+  const y = bayU(u, links);
   const d0 = y - 0.79 - 1.2;
   const d1 = y + CHARGE.R - Math.sqrt((CHARGE.R - 0.79) ** 2 - (XS - STREET.curbR) ** 2) + 1.2;
-  return { u, start: !!sec.start, drive: { s0: sec.s0 + d0, s1: sec.s0 + d1, ramp: CHARGE.ramp } };
+  return { u, start: !!sec.start, links, drive: { s0: sec.s0 + d0, s1: sec.s0 + d1, ramp: CHARGE.ramp } };
 }
 
 /** Höhe des Bordsteins rechts bei s vor einer Einfahrt dw (chargeOf().drive): h außerhalb, CHARGE.drop darin. */
@@ -114,10 +141,10 @@ export function kerbAt(dw, s, h) {
 /**
  * Lage des Wagens beim Ausparken t Sekunden nach dem Anfahren (0 … ROLL_T), in Ortskoordinaten des Parks mit Mitte u:
  * { x, u (Wagenmitte), yaw (0 = in Fahrtrichtung, −π/2 = zur Straße), v (m/s), steer (Lenkwinkel vorne, rad) }.
- * out wird gefüllt und zurückgegeben.
+ * out wird gefüllt und zurückgegeben. links: aus der Nachbarbucht (Linksverkehr, linksBucht).
  */
-export function rollPose(u, t, out = {}) {
-  const yb = u - CHARGE.bay[0] + CHARGE.off;
+export function rollPose(u, t, out = {}, links = false) {
+  const yb = bayU(u, links);
   const R = CHARGE.R;
   let x;
   let y;
@@ -179,10 +206,10 @@ export const dockHalt = (u) => u - CHARGE.bay[0] + CHARGE.off + CHARGE.R + DOCK.
  * (der Begrenzer hält ihn auf einige Zentimeter genau an): das Stück in der Spur wird um den Unterschied länger oder
  * kürzer, und die seitliche Abweichung von der Spurmitte läuft auf ihm aus. Ergebnis: { T (Sekunden bis zum Stand in der
  * Bucht), len (Meter der Hinterachse), pose(t, out) } mit pose wie rollPose ({ x, u, yaw, v, steer }; v ist negativ:
- * rückwärts).
+ * rückwärts). links: in die Nachbarbucht (Linksverkehr; der Halt bleibt, das Stück in der Spur wird länger).
  */
-export function dockPath(u, u0, x0 = lane) {
-  const yb = u - CHARGE.bay[0] + CHARGE.off;
+export function dockPath(u, u0, x0 = lane, links = false) {
+  const yb = bayU(u, links);
   const R = CHARGE.R;
   const S = Math.atan(CHARGE.wheelbase / R);
   const lead = Math.max(0, u0 - CHARGE.rear - (yb + R));
@@ -254,20 +281,21 @@ STOP.end = STOP.unplug + SCENE.end;
 
 /**
  * Fahrplan eines Ladestopps (Akku.start, main.js): Der Wagen steht in der Spur des Parks sec mit seiner Mitte bei
- * s (Meter der Fahrt) und x. Ergebnis: { u (Mitte des Parks im Abschnitt), creep (creepPath oder null), c (seine Dauer
- * oder 0), dock (dockPath), d0 (Sekunden bis zum Stand in der Bucht: vorrollen, R einlegen und einparken), at(k)
- * (Zeitpunkt k aus STOP in Sekunden ab dem Halt), roll, end (Ausparken und Übergabe in der Spur) }.
+ * s (Meter der Fahrt) und x. Ergebnis: { u (Mitte des Parks im Abschnitt), links (Nachbarbucht, Linksverkehr), creep
+ * (creepPath oder null), c (seine Dauer oder 0), dock (dockPath), d0 (Sekunden bis zum Stand in der Bucht: vorrollen,
+ * R einlegen und einparken), at(k) (Zeitpunkt k aus STOP in Sekunden ab dem Halt), roll, end (Ausparken und Übergabe
+ * in der Spur) }.
  */
 export function stopPlan(sec, s, x) {
-  const u = chargeOf(sec).u;
+  const { u, links } = chargeOf(sec);
   const u0 = s - sec.s0;
   const h = dockHalt(u);
   // steht er vor dem Haltepunkt (an der Säule eines Orts angehalten, ohne Plan), rollt er erst bis dorthin vor
   const creep = u0 < h - CREEP.min ? creepPath(u0, h, x) : null;
-  const dock = dockPath(u, creep ? h : u0, x);
+  const dock = dockPath(u, creep ? h : u0, x, links);
   const c = creep ? creep.T : 0;
   const d0 = c + STOP.shift + dock.T;
-  return { u, creep, c, dock, d0, at: (k) => d0 + k, roll: d0 + STOP.roll, end: d0 + STOP.end };
+  return { u, links, creep, c, dock, d0, at: (k) => d0 + k, roll: d0 + STOP.roll, end: d0 + STOP.end };
 }
 
 /**
@@ -299,8 +327,8 @@ export function creepPath(u0, u1, x) {
 }
 
 /** Übergabe am Ende des Stopps (Park mit Mitte u): Wagenmitte (u, x) in der Spur und Tempo, wie rollPose sie verlässt. */
-export function stopEnd(u) {
-  return rollPose(u, ROLL_T, {});
+export function stopEnd(u, links = false) {
+  return rollPose(u, ROLL_T, {}, links);
 }
 
 function smooth(k) {
