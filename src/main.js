@@ -700,7 +700,12 @@ function applySettings(key) {
   audio.setEnabled(settings.sound);
   speech.enabled = settings.speech;
   speech.volume = settings.speechVolume * settings.volume;
-  if (!settings.speech) speech.stopAll();
+  // (nur, wenn die Sprachausgabe gerade ausgeschaltet wird – oder alle Einstellungen gelten, key fehlt –, nicht bei jeder
+  // anderen Einstellung, solange sie aus ist: Ohne Stimme läuft die Warteschlange mit Untertiteln weiter, speech.js.
+  // Code-Audit 11 R35-D1, 20.12.2026: Mit Sprache aus warf die Taste C (Chat) oder M (Ton) in der Fahrt, und jeder
+  // Regler in der Pause, die ganze Warteschlange weg – die Navi-Durchsage, die immer kommt, OMIs Akku-Warnung samt
+  // Angebot – und mitten in einer Folge BrunnenTV galt die Sprachausgabe als frei)
+  if (!settings.speech && (!key || key === 'speech')) speech.stopAll();
   ui.setChat(settings.chat);
   ui.setFacecam(settings.facecam !== false);
   if (!key || key === 'quality') {

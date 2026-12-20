@@ -277,6 +277,8 @@ async function bisFahrt(was) {
  *   UT-4  Ändert sich die Punktdichte (Zoom, anderer Bildschirm), zeichnet das Spiel so scharf wie frisch geladen.
  *   UT-1  Grafik-Kontext verloren in der Startszene: Die Fahrt beginnt angehalten, „Weiter“ wartet auf den Kontext.
  *   UT-7  Wirft der Mittelbildschirm, steht der Fehler im Fehlerkasten (einmal, danach gezählt).
+ *   R35-D1 (Code-Audit 11) Mit Sprache aus lassen die Tasten C und M in der Fahrt die Sprachausgabe in Ruhe (Warteschlange,
+ *         laufende Folge); nur der Schalter „Sprachausgabe“ leert sie.
  *   BR2   (Audit 9) Die Sprachausgabe und jedes <audio>-Element bekommen ihren ersten Aufruf in einer echten Geste
  *         (iPhone/iPad: sonst stumm) – mitgeschrieben über die ganzen Zustände (GESTE_SPION).
  */
@@ -540,6 +542,30 @@ async function zustaende() {
   befund(/Bildschirm: Klick-Probe: Mittelbildschirm wirft ×\d+/.test(kasten) && gewollt.length === 1, `UT-7: Ein Fehler des Mittelbildschirms steht nicht im Fehlerkasten (Kasten „${kasten}“, ${gewollt.length}× in der Konsole)`);
   await fahre(6);
 
+  // R35-D1 (Code-Audit 11): Sprache aus (über den Schalter der Einstellungen), dann in der Fahrt C (Chat) und M (Ton) –
+  // je zweimal, danach steht alles wie vorher. Eine Folge läuft (speech.episode), dahinter wartet die Navi-Durchsage: Die
+  // Warteschlange bleibt, wie sie ist (ohne Stimme läuft sie mit Untertiteln weiter); nur der Schalter „Sprachausgabe“
+  // selbst leert sie
+  schritt = 'Zustände (R35-D1): Sprache aus, Tasten C und M';
+  await page.evaluate(() => {
+    __MA.menus.h.setting('speech', false);
+    const sp = __MA.game.speech;
+    window.__kpWeg = [];
+    sp.episode(true);
+    sp.say('Willkommen bei BrunnenTV! Heute am schönsten Brunnen der Stadt. '.repeat(20), 'adam', { episode: true });
+    sp.say('Neues Ziel: Hanau. Dreihundert Kilometer.', 'board', { priority: true, stale: Infinity, onDrop: () => window.__kpWeg.push('Navi') });
+  });
+  for (const t of ['KeyC', 'KeyC', 'KeyM', 'KeyM']) await taste(t);
+  const ausD1 = await page.evaluate(() => {
+    const sp = __MA.game.speech;
+    const r = { folge: sp.inEpisode, spricht: sp.current?.text.slice(0, 22) ?? null, wartet: sp.queue.map((q) => q.text.slice(0, 22)), weg: window.__kpWeg };
+    sp.episode(false);
+    __MA.menus.h.setting('speech', true);
+    return r;
+  });
+  befund(ausD1.folge && ausD1.spricht === 'Willkommen bei Brunnen' && ausD1.wartet.includes('Neues Ziel: Hanau. Dre') && !ausD1.weg.length, `R35-D1: Mit Sprache aus leeren C und M in der Fahrt die Sprachausgabe (${JSON.stringify(ausD1)})`);
+  await fahre(6);
+
   // BR2 (Audit 9): Was das Spiel ohne Geste spricht und spielt (Spielschleife, Zeitgeber, Chat), hat seine Freigabe
   // vorher in einer echten Geste bekommen – die Sprachausgabe und jedes <audio>-Element (Radio, Wololo)
   schritt = 'Zustände (BR2): Ton in einer Geste freigegeben';
@@ -552,7 +578,7 @@ async function zustaende() {
 
   schritt = 'Zustände';
   for (const o of offen) console.error(`  ✗ ${o}`);
-  pruefe(!offen.length, `${offen.length} von 9 Zuständen halten nicht (oben)`);
+  pruefe(!offen.length, `${offen.length} von 10 Zuständen halten nicht (oben)`);
 }
 // (KLICK_AB=zustand: nur die Zustände, dann ist die Probe fertig)
 const NUR_ZUSTAENDE = new Error('nur die Zustände');
