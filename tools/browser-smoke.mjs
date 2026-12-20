@@ -67,7 +67,11 @@ try {
     // die Shader-Programme genau am Ende des Aufwärmens (Marke ma:compiled in main.js boot), vor dem ersten Bild
     const mark = performance.mark.bind(performance);
     performance.mark = (n, ...a) => {
-      if (n === 'ma:compiled' && window.__MA) window.__programmeGeladen = __MA.renderer.info.programs.map((p) => p.cacheKey);
+      if (n === 'ma:compiled' && window.__MA) {
+        window.__programmeGeladen = __MA.renderer.info.programs.map((p) => p.cacheKey);
+        // … und welche Szenen dabei das Umgebungsbild des Himmels hatten (Code-Audit 11 R43-L1)
+        window.__umgebungGeladen = { cockpit: !!__MA.cockpit.scene.environment, facecam: !!__MA.facecam.scene.environment };
+      }
       return mark(n, ...a);
     };
   });
@@ -85,6 +89,12 @@ try {
   const beimLaden = await page.evaluate(() => window.__programmeGeladen);
   pruefe(Array.isArray(beimLaden) && beimLaden.length > 0, 'Prüfung: kein Stand der Shader-Programme am Ende des Aufwärmens (Marke ma:compiled)');
   const geladen = new Set(beimLaden);
+  // Cockpit und Facecam übersetzen mit dem Umgebungsbild des Himmels, wenn es eins gibt – beide schon beim Aufwärmen
+  // (Code-Audit 11 R43-L1, 20.12.2026: Die Facecam bekam es erst beim ersten Wetterwechsel, sky.updateEnv, und three.js
+  // übersetzte ihren Mini Adam dann mitten in der Fahrt neu. Nur je nach Wetter beim Laden sichtbar, darum hier der Stand
+  // vom Ende des Aufwärmens)
+  const umgebung = await page.evaluate(() => window.__umgebungGeladen);
+  pruefe(umgebung && umgebung.cockpit === umgebung.facecam, `Beim Aufwärmen hat nicht jede Szene das Umgebungsbild des Himmels: ${JSON.stringify(umgebung)}`);
 
   schritt = 'Fahrt starten';
   await page.evaluate(() => {

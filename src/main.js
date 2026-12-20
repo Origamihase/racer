@@ -255,12 +255,16 @@ const cabinDamage = new CabinDamage(cockpit, tesla.damageHooks);
 // Facecam (unten links in der Cockpit-Ansicht): eigenes kleines Studio mit eigenem Mini Adam am gleichen Lenkrad
 const facecam = new Facecam();
 facecam.setWheel(tesla.adam.wheel.m, tesla.adam.wheel.r);
+// Cockpit und Facecam nehmen das Umgebungsbild des Himmels, vom ersten Bild an und nach jedem Wetterwechsel – beide über
+// denselben Weg. (Code-Audit 11 R43-L1, 20.12.2026: Anfangs bekam es nur das Cockpit; die Facecam erst beim ersten
+// Wetterwechsel, sky.updateEnv. Bis dahin fehlte ihrem Mini Adam das Himmelslicht auf Augen und Plüsch, und dann
+// übersetzte three.js mitten in der Fahrt fünf Programme neu – ein Ruckler, den das Aufwärmen verhindern soll.)
 // (ohne Farbpuffer in Gleitkomma gibt es kein Umgebungsbild: world/sky.js updateEnv)
-cockpit.scene.environment = sky.envTarget ? sky.envTarget.texture : null;
 sky.onEnv = (tex) => {
   cockpit.scene.environment = tex;
   facecam.scene.environment = tex;
 };
+sky.onEnv(sky.envTarget ? sky.envTarget.texture : null);
 // Verlauf der Straße: Die Welt entwirft ihn aus der Karte (MapPlanner) für die Abschnitte ihrer Fahrt (courseTrip =
 // xxl.trip, siehe xxlStart): Autobahn, Landstraße und Ortszufahrt biegen und steigen, wie die Karte sie zeigt; rund um
 // Ausfahrten, Einfädelpunkte und Enden bleibt es gerade.
