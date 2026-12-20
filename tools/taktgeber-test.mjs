@@ -112,11 +112,16 @@ for (const [drv, seed] of [['zuegig', 1], ['zuegig', 2], ['mittel', 3], ['mittel
     ok(f && a.t - f.end >= SYNC_CODE.nachFunkloch - 1.1 && a.t - f.end <= SYNC_CODE.nachFunkloch + SYNC_CODE.warten + SYNC_CODE.stale, `${name}: Code um ${a.t.toFixed(0)} s, Funkloch endete ${f ? f.end.toFixed(0) : '–'} s`);
   }
   codes.forEach((code, i) => {
-    const mine = L.chat.filter((m) => m.text === code);
+    // (die Antworten auf diesen Ruf: Sie kommen binnen SYNC_CODE.spread nach der ersten – später schreibt ein Troll beim
+    // nächsten Ruf mitunter den alten Code, synccode.js trollCode 'alt', gewollt. Bis 20.12.2026 zählte der Prüfstand
+    // ihn zu den Antworten auf den alten und meldete einen Zuschauer doppelt: mittel 4, „Code 7913: 15 Zeilen von 14
+    // Zuschauern“, Rührei_um_drei um 15,5 s und als Troll um 709,7 s. Code-Audit 11 R34-D6)
+    const alle = L.chat.filter((m) => m.text === code);
+    const first = alle.length ? alle[0].t : Infinity;
+    const mine = alle.filter((m) => m.t <= first + SYNC_CODE.spread + 0.5);
     const names = new Set(mine.map((m) => m.name));
     const ruf = i === 0 ? null : adam[i - 1];
     const t0 = i === 0 ? 0 : ruf ? ruf.t : -1;
-    const first = mine.length ? mine[0].t : Infinity;
     // (ein Ruf in den letzten Sekunden: Die Antworten kämen erst nach dem Ende der Messung)
     if (t0 > MIN * 60 - SYNC_CODE.delay[1] - SYNC_CODE.spread - 4) return;
     ok(mine.length >= SYNC_CODE.chatter[0] && names.size === mine.length && mine.every((m) => !m.bot), `${name}: Code ${code}: ${mine.length} Zeilen von ${names.size} Zuschauern`);
