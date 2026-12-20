@@ -824,7 +824,9 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 .abspann-tag { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.2em; background: rgba(255,255,255,0.1); padding: 3px 8px; border-radius: 4px; margin-bottom: 8px; }
 .over-big { display: flex; flex-wrap: wrap; gap: 18px; margin: 10px 0 4px; }
 .over-dist, .over-money { background: rgba(255,255,255,0.05); border-radius: 14px; padding: 12px 18px; display: flex; flex-direction: column; min-width: 240px; }
-.over-dist .num, .over-money .num { font-size: 40px; font-weight: 800; font-variant-numeric: tabular-nums; }
+/* (hochkant schmaler: In 360 px ragte „+27.496,45 €“ – das Geld eines Streams von 40 Minuten – rechts aus seinem Kasten;
+   9vw lässt fünf Stellen vor dem Komma in 360 px Platz. Code-Audit 11 R47-E2, 20.12.2026) */
+.over-dist .num, .over-money .num { font-size: min(40px, 9vw); font-weight: 800; font-variant-numeric: tabular-nums; }
 .over-money .num { color: #6dff9c; }
 .over-money.minus .num { color: var(--bad); }
 /* das Guthaben im Minus (Schäden, Bußgelder und Ladestrom dürfen es unter null ziehen): Titel, Shop, Abspann, HUD */
@@ -1261,7 +1263,9 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 .eps-tile figcaption { display: flex; flex-direction: column; gap: 1px; margin-top: 5px; min-width: 0; }
 .eps-n { font-size: 12px; font-weight: 800; color: #5fd0ff; }
 .eps-place { font-size: 14px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
-.eps-kind { font-size: 12px; color: #cfd5e2; }
+/* (bricht um wie der Ort darüber: „Heinzelmännchenbrunnen“ – Köln – und „Gerechtigkeitsbrunnen“ ragten mit der Schrift der
+   CI aus ihrer Kachel. Code-Audit 11 R47-E1, 20.12.2026) */
+.eps-kind { font-size: 12px; color: #cfd5e2; overflow-wrap: anywhere; }
 /* Einschaltquote (src/ui/quotechart.js): niedriger als die Karte, die Linie wie die Route */
 .quote-wrap { height: 170px; background: #ebe8e1; }
 .lg-quote { width: 18px !important; height: 5px !important; border-radius: 3px !important; background: #2f6fe4; box-shadow: 0 0 0 1.5px #1e4fb0; }
