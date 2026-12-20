@@ -1252,6 +1252,82 @@ function zuschlagBeiWahl(seed) {
   ok(gebaut > 0, 'Zuschlag bei der Wahl: Lage nie gebaut');
 }
 
+// --- 17. Nach einer Szene passt einer der Umwege nicht mehr, die anderen schon ---------------------------------------
+// (Code-Audit 11 R40-D2, 20.12.2026: Abschnitt 15 prüft den Ruf nach einer Szene, wenn keiner der Umwege mehr in die Zeit
+// der Runde passt (R28-D1). Passte nur einer nicht mehr, stand er trotzdem zur Wahl – Keim 700: Der Runde blieben 154 s,
+// Darmstadt mit 164 s Umweg neben Langen und Pfungstadt (136 s). Gewann er, fiel der Zwischenstopp nach der Abstimmung
+// mit „keine Zeit mehr“ aus; das stand schon beim Ruf fest. Seit R39-Z1 nimmt zwischenRuf einzelne Brunnen heraus,
+// deren Umweg nicht mehr passt – bis dahin nur einen, dessen Umweg gewachsen war.)
+// Gebaut wie Abschnitt 15 (der Ruf wartet in der Sprachausgabe, 1 s danach beginnt ein Ladestopp, 30 s), die Szene
+// dauert so lange, dass danach der größte Umweg nicht mehr passt, der nächstkleinere schon (Mitte zwischen beiden). Der
+// Chat wählt den größten Umweg, der ausgerufen wird. Geprüft: Ausgerufen wird nur, was noch in die Zeit der Runde passt,
+// und die Abstimmung endet mit einem Zwischenstopp (oder entfällt still, bleiben keine zwei).
+console.log('17. Nach einer Szene passt einer der Umwege nicht mehr:');
+function einerPasstNicht(seed) {
+  const S = makeStream({ driver: DRIVERS.mittel, seed, endless: true, charge: true, live: true });
+  const g = S.game;
+  const r = { gebaut: false, fehler: [] };
+  let an = false;
+  const proto = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(g), 'charging').get;
+  Object.defineProperty(g, 'charging', { get: () => an || proto.call(g), configurable: true });
+  let V = null;
+  const say = g.speech.say;
+  g.speech.say = (text, voice, o) => {
+    if (!text.startsWith('Zwischenstopp!')) return say(text, voice, o);
+    if (V) {
+      // der Ruf nach der Szene: Was zur Wahl steht, passt in die Zeit der Runde
+      r.ruf = text;
+      for (const x of g.zwVote.opt) if (Math.max(0, x.umweg) > g.zwischenRest()) r.fehler.push(`${x.t.name} steht mit ${fmt(x.umweg)} s Umweg zur Wahl, der Runde bleiben ${fmt(g.zwischenRest())} s`);
+      return say(text, voice, o);
+    }
+    V = g.zwVote;
+    r.t = g.t;
+    const um = V.opt.map((x) => Math.max(0, x.umweg)).sort((a, b) => b - a);
+    if (um[0] - um[1] < 10) return Math.max(1.2, text.length / 14); // (kein Abstand: hier nicht zu bauen)
+    r.gebaut = true;
+    g.later(1, () => {
+      an = true;
+      g.eco.sinceArrival += Math.max(0, g.zwischenRest() - (um[0] + um[1]) / 2);
+    });
+    g.later(31, () => (an = false));
+    g.later(4, () => {
+      if (o.wortlaut && !o.wortlaut()) return void (o.onDrop && o.onDrop());
+      o.onStart(Math.max(1.2, text.length / 14));
+    });
+    return Math.max(1.2, text.length / 14);
+  };
+  const wahl = g.zwischenWahl.bind(g);
+  g.zwischenWahl = () => {
+    const v = g.zwVote;
+    if (v && v === V) {
+      let i = 0;
+      v.opt.forEach((x, k) => x.umweg > v.opt[i].umweg && (i = k));
+      v.stimmen = v.opt.map((x, k) => (k === i ? 9 : 1));
+    }
+    wahl();
+  };
+  for (let s = 0; s < 3600 && !V; s++) if (!S.step(1)) return r;
+  if (!r.gebaut) return r;
+  g.memes.radT = Infinity;
+  S.step(100);
+  const aus = S.log.toast.filter((x) => x.t > r.t + 30.5 && /^🛑 Zwischenstopp fällt aus/.test(x.text));
+  if (aus.length) r.fehler.push(`„${aus[0].text}“ nach der Abstimmung`);
+  if (r.ruf && !g.zwischen && !aus.length) r.fehler.push('ausgerufen, aber kein Zwischenstopp');
+  r.ergebnis = g.zwischen ? g.zwischen.t.name : '–';
+  return r;
+}
+{
+  let gebaut = 0;
+  for (let k = 0; k < 8 && gebaut < 2; k++) {
+    const r = einerPasstNicht(KEIM + k);
+    if (!r.gebaut) continue;
+    gebaut++;
+    for (const f of r.fehler) ok(false, `Keim ${KEIM + k}: ${f}`);
+    console.log(`  Keim ${KEIM + k}: ${r.ruf ? r.ruf.replace(/^Zwischenstopp! /, '') : 'entfällt still'} → ${r.ergebnis}, ${r.fehler.length ? r.fehler[0] : 'gut'}`);
+  }
+  ok(gebaut > 0, 'einer passt nicht mehr: Lage nie gebaut');
+}
+
 console.log(`  (${fmt((Date.now() - t0) / 1000)} s)`);
 console.log(fails ? `zwischenstopp-test: ${fails} von ${checks} Prüfungen FEHLGESCHLAGEN` : `zwischenstopp-test: alle ${checks} Prüfungen bestanden`);
 process.exit(fails ? 1 : 0);

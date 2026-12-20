@@ -1889,9 +1889,14 @@ export class ZielPart {
     // Umweg jetzt länger, und passt er nicht mehr (wie bei zwischenTick: ZWISCHEN.umweg und die Zeit der Runde) – oder
     // legt sie die bis zur Wahl fest (zwischenFrei) –, steht der Brunnen nicht zur Wahl; bleibt keine Wahl, entfällt die
     // Abstimmung still, ausgerufen war sie noch nicht. Code-Audit 11 R39-Z1)
+    // (ebenso ein Brunnen, dessen Umweg nach einer Szene nicht mehr in die Zeit der Runde passt – dieselbe Prüfung wie in
+    // zwischenWahl: Gewönne er, fiele der Zwischenstopp nach der Abstimmung mit „keine Zeit mehr“ aus. Code-Audit 11
+    // R40-D2: Keim 700, nach einer Szene blieben der Runde 154 s, Darmstadt mit 164 s Umweg stand neben Langen und
+    // Pfungstadt (136 s) zur Wahl; die R28-D1-Prüfung oben griff nur, wenn keiner mehr passte)
     const rest = Math.min(ZWISCHEN.umweg, this.zwischenRest());
     const zumZiel = trip.whatIf(V.haupt.place, true);
     const opt = V.opt.filter((o) => {
+      if (V.szene && Math.max(0, o.umweg) > this.zwischenRest()) return false;
       const zum = trip.whatIf(o.t.place, true);
       const mehr = zum.secs - zumZiel.secs - o.abstand;
       return !(mehr > 1 && o.umweg + mehr > rest) && zwischenFrei(this.navi, zumZiel, zum);
