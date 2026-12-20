@@ -311,8 +311,9 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
     for (const f of readdirSync(new URL('../' + dir, import.meta.url)).filter((x) => x.endsWith('.js'))) {
       const code = src(dir + f).replace(/\/\*[\s\S]*?\*\//g, '').split('\n').map((z) => z.replace(/(^|[^:'"`\\])\/\/.*$/, '$1'));
       code.forEach((z, i) => {
-        // (auch „Taste L“ und „dann K“ in Hinweisen am Rand: Code-Audit 11 R40-E1 – sie gehören zu controls.js hinweisTaste)
-        for (const m of z.matchAll(/(['"`])((?:\\.|(?!\1).)*)\1/g)) if (/\bWASD\b|(^|[\s·(„])[A-Z](?:: | = )|\b(?:Taste|dann|Jedes) [A-Z](?![\p{L}\d])/u.test(m[2])) fest.push(`${dir}${f}:${i + 1} „${m[2].slice(0, 70)}“`);
+        // (auch „Taste L“ und „dann K“ in Hinweisen am Rand: Code-Audit 11 R40-E1 – sie gehören zu controls.js hinweisTaste;
+        // und „V Kamera“ im kurzen Tipp beim Losfahren, R40-E2 – drive-hint.js kurzTipp)
+        for (const m of z.matchAll(/(['"`])((?:\\.|(?!\1).)*)\1/g)) if (/\bWASD\b|(^|[\s·(„])[A-Z](?:: | = )|\b(?:Taste|dann|Jedes) [A-Z](?![\p{L}\d])|(^|[\s·(„])[A-Z] (?:lenken|Strom|Bremse|Kamera|Pause|Hupe|Chat|Ton|Radio|Megafon|BrunnenTV|Laden)\b/u.test(m[2])) fest.push(`${dir}${f}:${i + 1} „${m[2].slice(0, 70)}“`);
       });
     }
   }
@@ -365,6 +366,39 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
   }
   setKeyLayout(null);
   ok(n === 18, `Hinweise am Rand: nur ${n} geprüft`);
+}
+
+// ---------- Der kurze Tipp beim Losfahren nennt die Tasten des Geräts (Code-Audit 11 R40-E2, 20.12.2026) ----------
+// Nach dem ersten Start zeigt main.js toDrive statt „So steuerst du“ einen kurzen Tipp; dort stand „V Kamera“ fest – am
+// Gamepad schaltet B die Kamera, auf Dvorak heißt die Taste K. Jede Kappe des Tipps löst am Gerät aus, was daneben steht.
+{
+  const { kurzTipp } = await import('../src/ui/drive-hint.js');
+  const { setKeyLayout } = await import('../src/ui/controls.js');
+  const AZ = { KeyV: 'v', KeyW: 'z', KeyA: 'q' };
+  const DV = { KeyV: 'k', KeyW: ',', KeyA: 'a' };
+  const AKT = { lenken: ['left', 'right'], Strom: ['gas'], Bremse: ['brake'], Kamera: ['camera'] };
+  const padKappen = (a) => [...Object.keys(PAD_BUTTONS).filter((i) => PAD_BUTTONS[i] === a), ...Object.entries(PAD_DRIVE).filter(([k]) => k === a).flatMap(([, v]) => [].concat(v))].map((i) => padName(+i).replace(/^✚ /, ''));
+  let geprueft = 0;
+  for (const [lay, L] of [['US', null], ['AZERTY', AZ], ['Dvorak', DV]]) {
+    setKeyLayout(L && new Map(Object.entries(L)));
+    for (const device of ['keyboard', 'gamepad']) {
+      const t = typeof kurzTipp === 'function' ? kurzTipp(device) : '';
+      const teile = t.replace(/^Tipp: /, '').split(' · ');
+      ok(teile.length === 4, `${lay}, ${device}: kurzer Tipp „${t}“`);
+      for (const teil of teile) {
+        const w = teil.split(' ');
+        const wort = w.pop();
+        const namen = new Set(AKT[wort]?.flatMap((a) => (device === 'gamepad' ? padKappen(a) : Object.keys(ACTIONS).filter((c) => ACTIONS[c] === a).map(keyName))));
+        for (const kap of w) {
+          geprueft++;
+          ok(namen.has(kap), `${lay}, ${device}: kurzer Tipp „${teil}“ – ${kap} löst ${wort} nicht aus (dort: ${[...namen].join(' ')})`);
+        }
+      }
+    }
+  }
+  setKeyLayout(null);
+  ok(geprueft >= 24, `kurzer Tipp: nur ${geprueft} Kappen geprüft`);
+  ok(/kurzTipp\(input\.lastDevice\)/.test(src('src/main.js')), 'main.js toDrive: der kurze Tipp kommt nicht aus kurzTipp(input.lastDevice)');
 }
 
 // ---------- Feedback ----------

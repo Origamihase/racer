@@ -39,7 +39,7 @@ import { Input, stepTimes, menuPadState } from './input.js';
 import { TouchControls, TOUCH_BUTTONS } from './ui/touch.js';
 import { driveSettings, playerOptions, IS_TOUCH } from './ui/drive-settings.js';
 import { speicherAnzeige, speicherToast } from './ui/speicherhinweis.js';
-import { showDriveHint, driveHintTick } from './ui/drive-hint.js';
+import { showDriveHint, driveHintTick, kurzTipp } from './ui/drive-hint.js';
 import { Jolt } from './fx/jolt.js';
 import { TeslaDamage } from './models/damage-fx.js';
 import { CabinDamage } from './cockpit/damage-cabin.js';
@@ -918,7 +918,7 @@ function toDrive() {
   restartTips();
   // beim ersten Start auf diesem Gerät „So steuerst du“, danach der kurze Tipp
   if (!showDriveHint(ui, input.lastDevice, driveSettings(settings))) {
-    ui.toast(matchMedia('(pointer: coarse)').matches ? 'Tipp: ◀ ▶ lenken · Strom und Bremse rechts · 🎥 Kamera' : 'Tipp: ← → lenken · ↑ Strom · ↓ Bremse · V Kamera', 'info');
+    ui.toast(matchMedia('(pointer: coarse)').matches ? 'Tipp: ◀ ▶ lenken · Strom und Bremse rechts · 🎥 Kamera' : kurzTipp(input.lastDevice), 'info');
   }
   // ging der Grafik-Kontext in der Startszene verloren, fährt der Spieler nicht ohne Bild los (ctxLost)
   if (ctxLost) pause();
