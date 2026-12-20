@@ -672,7 +672,13 @@ export class Speech {
     else {
       const from = this.pausedAt ?? now;
       this.pausedAt = null;
-      for (const q of this.queue) q.at += now - Math.max(q.at, from);
+      for (const q of this.queue) {
+        q.at += now - Math.max(q.at, from);
+        // (… und wie lange er schon vor einer Folge wartet, vorFolge: Die Pause zählt nicht als Warten auf sie.
+        // Code-Audit 11 R34-D3: Nach einer langen Pause am Zielpunkt galt FOLGE_HALTEN.max als um, und der Satz sprach
+        // in „Willkommen bei BrunnenTV“ hinein)
+        if (q.haltAb !== undefined) q.haltAb += now - Math.max(q.haltAb, from);
+      }
       // (auch der Beginn des laufenden Satzes: Wie viel von ihm noch bleibt, rechnet episode aus start)
       if (this.current && this.current.start !== undefined) this.current.start += now - from;
     }

@@ -65,10 +65,11 @@ function ok(cond, msg) {
   clearTimeout(sp3.haltTimer);
 }
 
-// --- gehalten auf echter Uhr: die Folge dauert (Code-Audit 11 R34-D2) ------------------------------------------------
+// --- gehalten auf echter Uhr: die Folge dauert (R34-D2), die Pause zählt nicht (R34-D3) -------------------------
 // Wer vor der Folge wartet, weil er nicht mehr fertig würde, hätte sonst gesprochen und wäre von ihr abgebrochen worden:
 // Was danach noch gilt (speech.js nachFolge – OMIs Akku-Warnung, die Navi-Durchsage), kommt nach ihr ganz, auch wenn
-// sie länger dauert als seine Frist; was nur jetzt gilt (Studio, Ausfahrt), verfällt.
+// sie länger dauert als seine Frist; was nur jetzt gilt (Studio, Ausfahrt), verfällt. Eine Pause beim Halten zählt
+// nicht als Warten (FOLGE_HALTEN.max): Nach ihr wartet der Satz weiter, statt in die Folge hineinzusprechen.
 {
   const saved = { perf: performance.now, setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout };
   let now = 0;
@@ -105,6 +106,18 @@ function ok(cond, msg) {
     sp.episode(false);
     bis(now + 1000);
     ok(log.join(' | ') === 'Studio weg | Akku an', `Nach einer Folge von ${STALE.wichtig + 50} s: ${log.join(' | ')} (erwartet: Studio weg | Akku an)`);
+    sp.stopAll();
+    log.length = 0;
+    bald = 2;
+    sp.say('Neues Ziel: Hanau.', 'board', o('Navi', { priority: true, stale: Infinity }));
+    bis(now + 1000);
+    sp.pause(true);
+    bis(now + (FOLGE_HALTEN.max + 30) * 1000);
+    sp.pause(false);
+    bis(now + 500);
+    ok(!sp.current && !log.length, `Nach ${FOLGE_HALTEN.max + 30} s Pause am Zielpunkt beginnt der Satz vor der Folge: ${log.join(' | ')}`);
+    bis(now + (FOLGE_HALTEN.max + 1) * 1000);
+    ok(log.join(' | ') === 'Navi an', `Nach der Pause wartet die Navi-Durchsage länger als ${FOLGE_HALTEN.max} s: ${log.join(' | ')}`);
     sp.stopAll();
   } finally {
     performance.now = saved.perf;
