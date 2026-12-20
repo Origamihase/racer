@@ -151,7 +151,11 @@ export function dingName(kammer, f) {
   if (kammer === 'spielzeug') return FARBE[f];
   if (kammer === 'cola') return K.ding;
   const adj = { rot: 'rot', weiss: 'weiß', gelb: 'gelb', gruen: 'grün', blau: 'blau', orange: 'orange', rosa: 'rosa', lila: 'lila' }[f] || f;
-  return kammer === 'glibber' ? `${adj}es ${K.ding}` : `${adj}er ${K.ding}`;
+  // rosa und lila bleiben, wie sie sind („rosa Kaugummi“); auf -e nur noch r bzw. s („oranger Kaugummi“). (Code-Audit 11
+  // R50-K1, 20.12.2026: Im Heft hießen sie „rosaer Kaugummi“, „lilaes Glibber-Spielzeug“ und „orangeer Kaugummi“.)
+  if (adj.endsWith('a')) return `${adj} ${K.ding}`;
+  const end = adj.endsWith('e') ? '' : 'e';
+  return kammer === 'glibber' ? `${adj}${end}s ${K.ding}` : `${adj}${end}r ${K.ding}`;
 }
 
 /** Farbe nach Gewichten (r: Zufallszahl 0 … 1). */

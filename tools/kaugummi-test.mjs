@@ -394,6 +394,21 @@ const STILL = { bisMuenze: 5.5, luecke: 0.3, runde: 30 };
   ok(bad.z === 0 && bad.s === 0 && bad.f['bunt:rot'] === 3 && !('x' in bad.f) && Object.keys(bad.o).length === 0, `Heft: Unsinn fällt weg ${JSON.stringify(bad)}`);
   ok(JSON.stringify(cleanHeft(null)) === JSON.stringify({ z: 0, s: 0, r: 0, w: 0, d: 0, f: {}, o: {} }), 'leeres Heft');
   ok(dingName('bunt', 'rot') === 'roter Kaugummi' && dingName('glibber', 'gelb') === 'gelbes Glibber-Spielzeug' && dingName('spielzeug', 'flummi') === 'Flummi', 'Namen der Dinge');
+  // jedes Ding jeder Kammer, wie es im Heft beim Darüberfahren heißt (Code-Audit 11 R50-K1, 20.12.2026: „orangeer
+  // Kaugummi“, „rosaer Kaugummi“, „lilaes Glibber-Spielzeug“ – die Endung hing auch an Farben auf -e und an den
+  // unveränderlichen auf -a). Die ganze Klasse: alle Kammern, alle Farben, gegen die Grammatik der Farbwörter.
+  const DINGE = {
+    'bunt:rot': 'roter Kaugummi', 'bunt:weiss': 'weißer Kaugummi', 'bunt:gelb': 'gelber Kaugummi', 'bunt:gruen': 'grüner Kaugummi',
+    'bunt:blau': 'blauer Kaugummi', 'bunt:orange': 'oranger Kaugummi', 'bunt:rosa': 'rosa Kaugummi',
+    'glibber:gelb': 'gelbes Glibber-Spielzeug', 'glibber:gruen': 'grünes Glibber-Spielzeug', 'glibber:rot': 'rotes Glibber-Spielzeug',
+    'glibber:blau': 'blaues Glibber-Spielzeug', 'glibber:lila': 'lila Glibber-Spielzeug',
+  };
+  for (const [k, K] of Object.entries(KAMMER)) {
+    for (const f of Object.keys(K.farben)) {
+      const name = dingName(k, f);
+      ok(!/(?:e|a)e[rs]? /.test(name) && (!DINGE[k + ':' + f] || DINGE[k + ':' + f] === name), `Name im Heft: ${k}:${f} heißt „${name}“${DINGE[k + ':' + f] ? ` statt „${DINGE[k + ':' + f]}“` : ''}`);
+    }
+  }
   // gleiche Saat, gleiche Runde
   const A = runde(4, { seed: 11 });
   const B = runde(4, { seed: 11 });
