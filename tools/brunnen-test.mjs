@@ -31,7 +31,7 @@ import { EROEFFNUNG, RUF_FRUEH } from '../src/game/eroeffnung.js';
 import { ERZAEHLUNG } from '../src/game/finale.js';
 import { passOf } from '../src/world/kit/brunnenpass.js';
 import { SHOP, UPGRADE_LIMITS, AKTIONEN, GAME_NAME, GAME_TITLE, GAME_SUBTITLE, GAME_XXL, BOARD, BRUNNEN_NOMI, BRUNNEN_MEGAFON, SCHOENER_BRUNNEN, SCHOENNBRUN, VOICES, ABSPANN_REISE, fillTemplate } from '../src/data.js';
-import { estimateSpeech } from '../src/speech.js';
+import { estimateSpeech, GONG } from '../src/speech.js';
 import { folgeTexte, fuelle } from '../src/game/brunnentexte.js';
 import { readFileSync } from 'node:fs';
 import { loadSave, storeSave, refundMegafon, megafonNoteSeen, MEGAFON_PRICE, DEFAULT_SAVE } from '../src/save.js';
@@ -332,7 +332,24 @@ function episode(seed, during = null) {
     windshield: loose({ firmware: 0, manual: () => 'wipe' }),
     cockpit: loose({ nomi: loose() }),
     audio: loose({ megafon: () => log.push({ k: 'horn', t: at() }), brunnenJingle: () => log.push({ k: 'jingle', t: at() }) }),
-    speech: loose({ say: (text, voice, o) => (log.push({ k: 'say', voice, text, t: at(), g: game.t }), o && o.onStart && o.onStart(2.5), 2.5), busy: false, queue: NONE, current: null }),
+    // (OMIs Gong reist mit ihrem Satz, speech.js opts.gong: erst der Gong, sec Sekunden später – auf der Uhr des Spiels,
+    // warte – der Satz. Code-Audit 11 R34-D5: Seit R32-Antwort-s rief Game.say die Sprachausgabe sofort, und diese
+    // Attrappe begann OMIs Satz ohne den Gong – die Prüfung „OMI bei TV.nomi + 0,35 s“ fiel durch)
+    speech: loose({
+      say: (text, voice, o) => {
+        log.push({ k: 'say', voice, text, t: at(), g: game.t });
+        const gong = o && o.gong;
+        const los = () => o && o.onStart && o.onStart(2.5);
+        if (gong && gong.sec > 0 && gong.warte) {
+          gong.ton?.();
+          gong.warte(gong.sec, () => (!gong.weiter || gong.weiter() !== false) && los());
+        } else los();
+        return 2.5;
+      },
+      busy: false,
+      queue: NONE,
+      current: null,
+    }),
     ui: loose({
       brunnenTV: (n, name) => log.push({ k: 'card', n, name, t: at() }),
       megafon: (text, dur, buyer, label) => log.push({ k: 'sub', text, label, t: at() }),
@@ -428,8 +445,8 @@ for (const [name, skipAt] of [['none', null]]) {
   const gap = echo.length && call.length ? echo[0].g - call[0].g : NaN;
   ok(echo.length === 1 && gap >= 0.6 - 1e-9 && gap <= 0.6 + 3 * DT, `${name}: „${S.chat[0]}“ im Chat ${echo.length}× (${gap.toFixed(3)} s nach dem Ruf)`);
   once(cheer, TV.chat, '„BRUNNENTV! 💦“ im Chat');
-  // (OMI gongt erst, ihr Satz kommt 0,35 s danach: Game.say)
-  once(nomi, TV.nomi + 0.35, 'OMI');
+  // (OMI gongt erst, ihr Satz kommt GONG.omi Sekunden danach: Game.say, speech.js opts.gong)
+  once(nomi, TV.nomi + GONG.omi, 'OMI');
   if (end > TV.card) ok(card[0].name === 'Würzburg', `${name}: Bauchbinde „${card[0].name}“`);
   if (end > TV.line) {
     ok(subs[0].label === SCHOENNBRUN.label, `${name}: Untertitel des Megafons „${subs[0].label}“`);
