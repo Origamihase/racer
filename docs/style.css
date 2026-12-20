@@ -282,7 +282,11 @@ body { font-family: var(--font); color: var(--text); user-select: none; -webkit-
 @keyframes tvin { from { transform: translateY(120%); opacity: 0; } }
 /* das Logo von Herrn Schönnbrun (ui/schoennbrun.js), daneben „BrunnenTV mit Herrn Schönnbrun“, darunter Folge und Ort */
 .brunnentv-badge { flex: none; display: block; width: 46px; height: 46px; filter: drop-shadow(0 2px 3px rgba(0, 24, 60, 0.45)); }
-.brunnentv-logo { font-size: 22px; font-weight: 900; letter-spacing: 0.01em; line-height: 1.1; color: #fff; text-shadow: 0 2px 0 rgba(0, 40, 80, 0.6); white-space: nowrap; }
+/* die Zeile bricht nur zwischen „BrunnenTV“ und „mit Herrn Schönnbrun“ um, wo sie nicht passt (Code-Audit 11 R55-G2,
+   20.12.2026: Ganz ohne Umbruch ragte „mit Herrn Schönnbrun“ in 700 bis 740 px Breite bis 12 px rechts aus der Bauchbinde;
+   R38-R1 hatte es nur für die kleinen Formate gelöst) */
+.brunnentv-logo { font-size: 22px; font-weight: 900; letter-spacing: 0.01em; line-height: 1.1; color: #fff; text-shadow: 0 2px 0 rgba(0, 40, 80, 0.6); }
+.brunnentv-logo > span { white-space: nowrap; }
 .brunnentv-host { font-size: 15px; font-weight: 700; letter-spacing: 0; color: #dff3ff; text-shadow: 0 1px 0 rgba(0, 40, 80, 0.6); }
 .brunnentv-words { min-width: 0; }
 .brunnentv-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin-top: 2px; }
@@ -1170,8 +1174,7 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   /* die Bauchbinde kompakt: kleineres Logo, die Zeilen brechen nur zwischen ihren Teilen um */
   .brunnentv { padding: 3px 11px 3px 5px; gap: 7px; border-radius: 12px; }
   .brunnentv-badge { width: 32px; height: 32px; }
-  .brunnentv-logo { font-size: 16px; white-space: normal; }
-  .brunnentv-logo > span { white-space: nowrap; }
+  .brunnentv-logo { font-size: 16px; }
   .brunnentv-host { font-size: 12px; }
   .brunnentv-line { gap: 0 6px; margin-top: 0; }
   .brunnentv-episode { font-size: 10px; }
