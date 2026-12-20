@@ -161,6 +161,27 @@ const gears = (r) => r.ev.filter((e) => e.type === 'gear').map((e) => e.gear);
 }
 
 {
+  // frontal in den Gegenverkehr, während der Wagen rückwärts fährt (oder gerade R einlegt): Kein Zurückfedern bleibt
+  // liegen, das erst beim nächsten D käme (Code-Audit 11 R57-F2, 20.12.2026: Sekunden später stand der Wagen trotz Strom
+  // 0,2 s und rutschte 0,16 m zurück)
+  for (const art of ['rueckwaerts', 'R im Federn']) {
+    const p = car();
+    if (art === 'rueckwaerts') drive(p, 3, { brake: 1 });
+    const c = { s: p.s + 4.7, len: 4.6, w: 1.9, speed: -15, oncoming: true };
+    // (vorwärts stehend mit 60 m/s Annäherung: das längste Federn, RECOIL.max – länger, als R zum Einlegen braucht)
+    p.collide({ car: c, ds: 4.65, dx: 0, latOverlap: 1.5, lonOverlap: 0.05, headOn: true, closing: art === 'rueckwaerts' ? 15 : 60 }, true);
+    if (art !== 'rueckwaerts') drive(p, 1, { brake: 1 });
+    ok(p.gear === 'R', `${art}: kein R nach dem Stoß (${p.gear})`);
+    drive(p, 4, {});
+    const s0 = p.s;
+    const w = drive(p, 1, { throttle: 1 });
+    const zurueck = Math.max(0, ...w.trace.map((q) => s0 - q.s));
+    const steht = w.trace.filter((q) => q.gear === 'D' && q.speed === 0).length;
+    ok(zurueck < 1e-6 && steht === 0, `${art}: Sekunden nach dem Frontal-Rempler mit Strom ${zurueck.toFixed(2)} m zurück, ${steht} Bilder Stillstand in D`);
+  }
+}
+
+{
   // Lenken rückwärts: links gelenkt geht das Heck nach links (x fällt), die Nase dreht nach rechts
   const f = car({ speed: 4.2 });
   f.x = 1.875;

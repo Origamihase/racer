@@ -649,13 +649,17 @@ export class Player {
     } else this.s = s1;
   }
 
-  /** Gang wechseln (REVERSE) und den Spielregeln melden. Jeder Wechsel schaltet den Tempomaten aus, bis wieder Strom kommt. */
+  /**
+   * Gang wechseln (REVERSE) und den Spielregeln melden. Jeder Wechsel schaltet den Tempomaten aus, bis wieder Strom kommt,
+   * und beendet ein Zurückfedern (RECOIL).
+   */
   shift(gear) {
     this.gear = gear;
     this.revHold = 0;
     this.revEnd = false;
     this.speed = 0;
     this.aAuto = 0;
+    this.recoil = 0;
     this.cruiseSet = null;
     this.events.push({ type: 'gear', gear });
   }
@@ -706,7 +710,10 @@ export class Player {
       this.speed = 0;
       this.aAuto = 0;
       this.cruiseSet = null;
-      if (counts) this.recoil = clamp(RECOIL.k * ev.closing, RECOIL.min, RECOIL.max);
+      // (das Zurückfedern gibt es nur vorwärts: longStep federt nur in D, rückwärts fährt der Wagen ohnehin vom anderen weg.
+      // Code-Audit 11 R57-F2: Im Rückwärtsgang blieb es liegen und kam erst beim nächsten D, Sekunden später – der Wagen
+      // stand trotz Strom und rutschte zurück)
+      if (counts && this.gear === 'D') this.recoil = clamp(RECOIL.k * ev.closing, RECOIL.min, RECOIL.max);
     } else if (!sideHit && ev.ds > 0) {
       // Auffahren: hinter dem Fahrzeug bleiben
       ev.zone = 'front';
