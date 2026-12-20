@@ -1374,7 +1374,9 @@ export class NavModel {
     // Überfahrt: das Auto springt auf dem Band von Terminal zu Terminal, auf der Karte hüpft es hinüber
     const m = line.map.find((q) => q.kind === 'transit' && q.s0 > this.lastS && q.s0 <= trip.s);
     if (m && !this.hop && this.lastS > -Infinity) {
-      this.hop = { a0: m.a0, a1: m.a1, t: 0, dur: clamp(1.6 + Math.log2(1 + (m.a1 - m.a0) * 20) * 0.45, 2, 4), kind: this.secKindAt(m) };
+      const sec = this.termAt(m);
+      // (name: der Name der Verbindung der Karte, transitName – der Autozug durch den Ärmelkanal heißt „Eurotunnel“)
+      this.hop = { a0: m.a0, a1: m.a1, t: 0, dur: clamp(1.6 + Math.log2(1 + (m.a1 - m.a0) * 20) * 0.45, 2, 4), kind: sec ? sec.transit : 'faehre', name: sec ? transitName(sec.transit, sec.de ?? -1) : '' };
       ev.push({ type: 'hop', kind: this.hop.kind });
     }
     if (this.hop) {
@@ -1429,9 +1431,9 @@ export class NavModel {
     if (!this.hop) this.addTrail(p[0], p[1]);
     return ev;
   }
-  secKindAt(m) {
-    const sec = this.trip.cur.sections.find((c) => c.s0 === m.s0 && c.kind === 'term' && c.arrival);
-    return sec ? sec.transit : 'faehre';
+  /** Das Ankunftsterminal der Überfahrt m (Stück der Karte, kind 'transit') oder null. */
+  termAt(m) {
+    return this.trip.cur.sections.find((c) => c.s0 === m.s0 && c.kind === 'term' && c.arrival) || null;
   }
   /**
    * Der Punkt des gefahrenen Wegs, der (längs des Wegs) dist Einheiten hinter (x, y) liegt; null, wenn der Weg bis
@@ -1510,7 +1512,7 @@ export class NavModel {
     this.cur.at(a, p);
     const d = [0, 0];
     this.cur.dirAt(a, Math.max((h.a1 - h.a0) * 0.02, 1e-4), d);
-    return { x: p[0], y: p[1], dx: d[0], dy: d[1], f, kind: h.kind, a0: h.a0, a1: h.a1 };
+    return { x: p[0], y: p[1], dx: d[0], dy: d[1], f, kind: h.kind, name: h.name, a0: h.a0, a1: h.a1 };
   }
 
   /** Bogenlänge des Autos auf der Route (Route beginnt mit dem eigenen Weg, also gleiche Zählung) oder −1. */
