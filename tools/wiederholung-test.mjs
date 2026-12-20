@@ -12,6 +12,8 @@
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { Stammgaeste } from '../src/game/stamm.js';
 import { STAMM_LINES } from '../src/data.js';
+import { FANCLUB } from '../src/game/spezialfolgen.js';
+import { GLUECKSRAD } from '../src/data-memes.js';
 import { mulberry32 } from '../src/util.js';
 
 let fails = 0;
@@ -72,6 +74,113 @@ const ok = (cond, msg) => {
   ok(doppelt === 0, `Stammgäste: in ${doppelt} von 800 Streams grüßen zwei mit demselben Satz (${beispiel})`);
   // (still bleibt nur, wer keinen freien Satz mehr hätte: höchstens einer je Stream, und nur, wenn mehr kommen als Sätze)
   ok(still > 0 && still < 400, `Stammgäste: ${still} Streams mit einem stillen Stammgast – erwartet nur die mit mehr Erstbesuchern als Sätzen (${STAMM_LINES.hallo.erst.length})`);
+}
+
+// --- 3. Glücksrad, Fanclub, gekaufte Hupe -------------------------------------------------------------------------
+{
+  // Glücksrad: im echten Stream, das Rad darf immer wieder drehen
+  const S = makeStream({ seed: 5, endless: true, live: true, driver: DRIVERS.zuegig });
+  const g = S.game;
+  const rufe = new Set(GLUECKSRAD.chat);
+  let raeder = 0;
+  let gleich = 0;
+  let lauf = null;
+  for (let k = 0; k < 2400 && raeder < 25; k++) {
+    if (!g.memes.rad) g.memes.radT = Math.min(g.memes.radT, g.t);
+    const vor = S.log.chat.length;
+    S.step(1);
+    if (g.memes.rad && g.memes.rad !== lauf) {
+      lauf = g.memes.rad;
+      raeder++;
+      for (let j = 0; j < 3; j++) S.step(1);
+      const r = S.log.chat.slice(vor).filter((l) => rufe.has(l.text)).map((l) => l.text);
+      if (r.length >= 2 && r[0] === r[1]) gleich++;
+    }
+  }
+  ok(raeder >= 10, `Glücksrad: nur ${raeder} Räder gedreht – prüft der Abschnitt noch?`);
+  ok(gleich === 0, `Glücksrad: in ${gleich} von ${raeder} Rädern schrieben zwei Zuschauer denselben Ruf`);
+
+  // Fanclub-Beitritte: jede Fanclub-Folge, mit dem echten fanclubBeitritt (seine Zeilen gleich, ohne den Stream weiterlaufen
+  // zu lassen – dort könnte gerade eine echte Fanclub-Folge laufen)
+  const F = makeStream({ seed: 4, endless: true, driver: DRIVERS.mittel });
+  const h = F.game;
+  let folgen = 0;
+  let doppelt = 0;
+  let beitritte = 0;
+  const later = h.later;
+  try {
+    for (let n = 1; n <= 300; n++) {
+      h.save.fanclub = undefined;
+      const vor = F.log.chat.length;
+      const spaeter = [];
+      h.later = (at, fn) => spaeter.push(fn);
+      h.fanclubBeitritt({ n }, mulberry32(n * 7919));
+      h.later = later;
+      for (const fn of spaeter) fn();
+      const t = F.log.chat.slice(vor).filter((l) => FANCLUB.beitritt.includes(l.text)).map((l) => l.text);
+      folgen++;
+      beitritte += t.length;
+      if (new Set(t).size < Math.min(t.length, FANCLUB.beitritt.length)) doppelt++;
+    }
+  } finally {
+    h.later = later;
+  }
+  ok(beitritte >= folgen * FANCLUB.neu[0], `Fanclub: nur ${beitritte} Beitritte in ${folgen} Folgen – prüft der Abschnitt noch?`);
+  console.log(`Glücksrad: ${raeder} Räder · Fanclub: ${beitritte} Beitritte in ${folgen} Folgen`);
+  ok(doppelt === 0, `Fanclub: in ${doppelt} von ${folgen} Folgen traten zwei mit demselben Satz bei`);
+
+  // gekaufte Hupe: Die Aktion schreibt „Bimmel hurra! 📯“, die Reaktion auf die Hupe nicht noch einmal dasselbe
+  let hup = 0;
+  const merk = Math.random;
+  try {
+    for (let k = 0; k < 200; k++) {
+      Math.random = () => 0; // jede Reaktion kommt, und zwar die erste des Vorrats
+      const vor = F.log.chat.length;
+      h.honk(true);
+      Math.random = merk;
+      if (F.log.chat.slice(vor).some((l) => l.text === 'Bimmel hurra! 📯')) hup++;
+    }
+  } finally {
+    Math.random = merk;
+  }
+  ok(hup === 0, `gekaufte Hupe: ${hup}× reagierte der Chat mit „Bimmel hurra! 📯“, das die Aktion selbst schreibt`);
+}
+
+// --- 4. simulierte Streams ----------------------------------------------------------------------------------------
+{
+  // (Chöre und Abstimmungen wiederholen sich mit Absicht: „Schöner Brunnen!“ in der Folge, der Fanclub-Chor, Zahlen zum
+  // Sync-Code und zur Abstimmung, kurze Rufe bis drei Zeichen wie im Gedächtnis des Chats)
+  const CHOR = /^(Schö+ner Brunnen!|SCHÖNER BRUNNEN!)/;
+  const erlaubt = (t) => t.length <= 3 || /^[\d\s!]+$/.test(t) || CHOR.test(t) || FANCLUB.chor.includes(t);
+  let zeilen = 0;
+  const funde = [];
+  for (const seed of [1, 2, 5, 7, 9]) {
+    const S = makeStream({ seed, endless: true, live: true, driver: DRIVERS.zuegig });
+    // (steht der ganze passende Vorrat schon im Gedächtnis, wiederholt chatLine mit Absicht – zwei Spenden über genau
+    // 4 € kurz nacheinander, zwei Sätze dazu: Diese Zeilen zählen nicht)
+    const g = S.game;
+    const chatLine = g.chatLine.bind(g);
+    const erschoepft = new Set();
+    g.chatLine = (pool) => {
+      const fits = pool.filter((l) => g.fits(l));
+      const voll = fits.every((l) => g.chatSeen.includes(l));
+      const line = chatLine(pool);
+      if (voll) erschoepft.add(line);
+      return line;
+    };
+    for (let k = 0; k < 2400; k++) S.step(1);
+    const zuschauer = S.log.chat.filter((l) => !l.bot && !erschoepft.has(l.text));
+    const zuletzt = new Map();
+    zuschauer.forEach((l, i) => {
+      zeilen++;
+      if (erlaubt(l.text)) return;
+      const j = zuletzt.get(l.text);
+      if (j !== undefined && i - j <= 14) funde.push(`Keim ${seed}, ${Math.round(zuschauer[j].t)} s und ${Math.round(l.t)} s: „${l.text}“`);
+      zuletzt.set(l.text, i);
+    });
+  }
+  ok(!funde.length, `simulierte Streams: ${funde.length} Sätze zweimal innerhalb von 14 Zeilen (${funde.slice(0, 4).join(' · ')})`);
+  console.log(`Simulierte Streams: ${zeilen} Zeilen von Zuschauern, ${funde.length} Wiederholungen`);
 }
 
 console.log(`${checks} Prüfungen, ${fails} Fehler`);

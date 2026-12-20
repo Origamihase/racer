@@ -129,9 +129,14 @@ export class SpezialPart {
   /** Fanclub-Folge: Zuschauer treten bei (je mit Abzeichen), die Zahl steht im Spielstand. */
   fanclubBeitritt(tv, R) {
     const k = FANCLUB.neu[0] + Math.floor(R() * (FANCLUB.neu[1] - FANCLUB.neu[0] + 1));
+    // (jeder mit einem anderen Satz, solange der Vorrat reicht: Code-Audit 11 R55-Z3, 20.12.2026 – je für sich gewürfelt,
+    // traten in drei von vier Fanclub-Folgen zwei mit demselben Satz bei, „Wo unterschreibe ich? ⛲“, Simulator Keim 2)
+    const gesagt = [];
     for (let i = 0; i < k; i++) {
       const name = viewerNameAt(Math.floor(R() * 9973));
-      const line = pickR(FANCLUB.beitritt, R);
+      const frei = FANCLUB.beitritt.filter((l) => !gesagt.includes(l));
+      const line = pickR(frei.length ? frei : FANCLUB.beitritt, R);
+      gesagt.push(line);
       this.later(1.0 + i * 0.9 + R() * 0.4, () => {
         const fc = fanclubOf(this.save);
         const vor = fc.m;
