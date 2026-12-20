@@ -32,6 +32,7 @@ import { Facecam } from './cockpit/facecam.js';
 import { AutoViews, AUTO_MIRROR } from './autoquality.js';
 import { Windshield, createCompositeMaterial } from './fx/windshield.js';
 import { Rain } from './fx/rain.js';
+import { Daecher } from './world/dach.js';
 import { Audio } from './audio.js';
 import { Speech } from './speech.js';
 import { Input, stepTimes, menuPadState } from './input.js';
@@ -225,6 +226,14 @@ const xxl = new XxlWorld({ scene, road, scenery });
 // die große Karte der Reise zeigt die BrunnenTV-Folgen des Albums als Abzeichen (goldene Ringe, Zähler)
 albumBadges(save);
 const rain = new Rain(scene);
+// Dächer über der Fahrbahn (world/dach.js): Darunter fällt kein Regen, und auf die Scheiben kommen keine neuen Tropfen.
+// dachCover: wie sehr der Wagen gerade darunter steht (0 … 1), seitenRegen: Regen auf den Seitenscheiben der Facecam
+// (folgt dem weich: Die Tropfen dort trocknen ab bzw. kommen wieder, statt zu verschwinden)
+const daecher = new Daecher();
+// (ein Auftrag für alle Bilder: ohne neue Felder je Bild)
+const dachQuellen = { sections: undefined, anschluesse: undefined, scenery, towns: null, path: null, lo: 0, hi: 0 };
+let dachCover = 0;
+let seitenRegen = 0;
 const traffic = new Traffic(scene, rain);
 // Gegenverkehr auf Orts- und Landstraßen (eigener kleiner Vorrat und eigener Zufall – der Bereich „gegenverkehr“, mit dem
 // Stream gesät –, gesetzt wie der Verkehr: xxlStep)
@@ -1474,7 +1483,22 @@ function step(dt, { render = true, t } = {}) {
     scenery.setWet(w);
     scenery.update(s, dt);
     sky.setOvercast(cloud * 0.95);
-    rain.update(dt, worldT, { speed: p.speed, s, camX: camera.position.x, intensity: w });
+    const tr = xxl.trip;
+    const Q = dachQuellen;
+    Q.sections = tr ? tr.cur.sections : undefined;
+    Q.anschluesse = xxl.anschluesse.list;
+    Q.towns = xxl.towns.items;
+    Q.path = tr ? tr.cur : null;
+    Q.lo = s - 30;
+    Q.hi = s + 70;
+    daecher.collect(Q);
+    // (beim Ladestopp steht der Wagen der Szene rückwärts in der Bucht unter dem Ladedach: dessen Lage im Park zählt)
+    const amPark = stopRun.on && stopRun.town && stopRun.town.sec;
+    dachCover = daecher.cover(amPark ? stopRun.town.sec.s0 + stopRun.q.u : s, amPark ? stopRun.q.x : p.x);
+    const seitenZiel = w * (1 - dachCover);
+    seitenRegen += (seitenZiel - seitenRegen) * (1 - Math.exp(-dt / (seitenZiel < seitenRegen ? 1.5 : 2.5)));
+    windshield.setCover(dachCover);
+    rain.update(dt, worldT, { speed: p.speed, s, camX: camera.position.x, intensity: w, roofs: daecher });
     // Lenkrad, Hände und Vorderräder zeigen die Lenkung des Bilds (Linksverkehr: die Simulation lenkt seitenverkehrt)
     const wheelV = SPIEGEL.on ? -p.wheel : p.wheel;
     tesla.update(dt, stopRun.on ? stopRun.v : p.v, wheelV, worldT); // rückwärts drehen die Räder rückwärts
@@ -1491,7 +1515,7 @@ function step(dt, { render = true, t } = {}) {
     facecam.adam.animate(worldT, adamOpts);
     // so viel Sonne kommt gerade am Wagen an (Wolkenschatten): Innenraum und Facecam gehen mit
     const sunHere = cloudSunAt(p.x, 0);
-    facecam.update({ t: worldT, dt, steer: wheelV, overcast: cloud, sun: sunHere, speed: p.speed, shake: cockpit.shake, rain: w, world: sideOn() });
+    facecam.update({ t: worldT, dt, steer: wheelV, overcast: cloud, sun: sunHere, speed: p.speed, shake: cockpit.shake, rain: seitenRegen, world: sideOn() });
     const showcase = stopRun.on || tvRun.on || (kgRun.on && !kgRun.inside) || state === 'title' || state === 'charge' || state === 'ending' || state === 'over';
     tesla.cabinLight.intensity = cockpitOn ? 0 : showcase ? 3.2 : 0.9;
     sky.cloudShade = showcase ? 0 : 1;
@@ -1546,7 +1570,8 @@ function step(dt, { render = true, t } = {}) {
   radio.cueNext = (game.running && !paused) || imAbspann();
   radio.update(dt, { sound: settings.sound, duck: game.radioDuck || (imAbspann() && performance.now() < abspannBis), gain: settings.radioVolume * settings.volume, paused: frozen });
   audio.update(dt, {
-    speed: p.speed, throttle: p.throttle, rain: w, sirenLevel: game.sirenLevel || 0, inCabin: cockpitOn, paused: frozen || state === 'over',
+    // (unter einem Dach trommelt kein Regen auf den Wagen)
+    speed: p.speed, throttle: p.throttle, rain: w * (1 - dachCover), sirenLevel: game.sirenLevel || 0, inCabin: cockpitOn, paused: frozen || state === 'over',
     // Quietschen an der Haftgrenze; Klappern wächst mit den verbrauchten Karosserie-Punkten (0 … 3)
     squeal: state === 'drive' ? p.squeal : 0, rattle: state === 'drive' ? (3 * p.hits) / p.maxHits : 0,
     abs: state === 'drive' ? p.abs : 0,

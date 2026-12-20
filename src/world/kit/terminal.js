@@ -151,13 +151,13 @@ function ramp(b, zQ, dQ, near) {
 
 /** Bugvisier, hochgeklappt um das Scharnier an der Oberkante des Bugs (Stirn bei zQ, nach −z). */
 // (ang 1,40 rad: Die Unterkante hängt 5,2 m über dem Kai, über der Orbit-Kamera, die bis 4,8 m steigt; mit 1,22 waren es 4,2)
-const VISOR = { len: 12, ang: 1.4 };
+const VISOR = S.visor;
 function visor(b, zQ, near) {
   const { F } = b;
   const top = S.top;
   const secs = near ? [0, 0.28, 0.52, 0.72, 0.87, 1] : [0, 0.5, 1];
   const half = (t) => S.beam * (1 - 0.86 * Math.pow(t, 1.7));
-  const bot = (t) => 0.4 + 3.4 * t * t;
+  const bot = (t) => VISOR.bot + 3.4 * t * t;
   const bands = [[-9, 1.0, C.hull], [1.0, 1.45, C.stripe], [1.45, top, C.white]];
   b.xf([0, top, zQ], [VISOR.ang, 0, 0], 1, () => {
     // Punkt (x, Höhe y über dem Wasser … wie am Rumpf, t längs von der Stirn zur Spitze) im Rahmen des Scharniers
@@ -370,7 +370,7 @@ function laneSignal(b, x, y, z, frei) {
     }
   });
 }
-const DACH = { w: 2 * (IN + 1.0), d: 12, y: 5.6, post: 10.0 };
+const DACH = { w: TERM.dach.w, d: TERM.dach.d, y: TERM.dach.y, post: 10.0 };
 defs.checkin_dach = {
   kind: 'terminal', far: true, tints: [0xffffff],
   make(b) {
@@ -550,7 +550,7 @@ defs.rettungsring = {
 // 5. Luftfracht: Frachthalle über der Straße, Frachtflugzeug mit hochgeklappter Nase, Hochlader, Containerzug,
 // Schlepper, Tower. Ohne Namen, Zeichen oder Farben einer Fluglinie; das Leitwerk in einer unserer Farben.
 // =================================================================================================================
-const HALLE = { w: 44, h: 12.5, gate: 7.4 };
+const HALLE = { w: TERM.hall.w, h: TERM.hall.h, gate: 7.4 };
 /** Frachtflugzeug: Rumpf (Radius r, Mitte in Höhe y), Scharnier der Nase (z), Nase, Rumpf bis zum Heck, halbe
  * Spannweite, Pfeilung, Höhe der Flügelwurzel, Winkel der hochgeklappten Nase, Kante des Laderaums (deck). */
 const PLANE = { r: 3.2, y: 5.6, hinge: -8, nose: 8, len: 55, span: 31, sweep: 0.62, wingY: 3.7, nase: -1.15, deck: 3.96 };
@@ -948,7 +948,7 @@ defs.verladerampe = {
 };
 
 /** Lage des Gleises und der Pfeiler (x um die Straßenmitte). */
-const SHED = { x0: TERM.shed.x[0], x1: TERM.shed.x[1], mid: TERM.track + 7.5, y: 7.8 };
+const SHED = { x0: TERM.shed.x[0], x1: TERM.shed.x[1], mid: TERM.track + 7.5, y: TERM.shed.y };
 /** Verladedach über Straße und Gleis (rote Binder, helles Dach); end: 'k' (Übergang hinten) oder 'f' (vorn). */
 function shed(b, end) {
   // gebaut um die Straßenmitte, verschoben in die Mitte des Dachs (dort steht der Baustein, terminalplan.js)
@@ -980,7 +980,7 @@ defs.verladehalle_an = { kind: 'terminal', far: true, make: (b) => shed(b, 'f') 
  * zum Boden ab, über dem Betonkörper steht eine Stirnmauer bis zum Kamm. end: 'f' (Einfahrt vorn bei z = 0, der
  * Übergang hinten) oder 'b' (Übergang vorn, Ausfahrt bei z = −len).
  */
-const PORTAL = { road: 6.8, rail: 7.2, railW: 3.2, block: [TERM.track - 6, IN + 4], top: 9.5, hill: [...TERM.portal.x, 12.5], setback: 15 };
+const PORTAL = { road: TERM.portal.road, rail: 7.2, railW: 3.2, block: [TERM.track - 6, IN + 4], top: 9.5, hill: [...TERM.portal.x, 12.5], setback: 15 };
 function portal(b, end) {
   // gebaut um die Straßenmitte, verschoben in die Mitte des Hügels (dort steht der Baustein, terminalplan.js)
   const [hx0, hx1, hh] = PORTAL.hill;

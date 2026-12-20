@@ -129,6 +129,9 @@ export class Windshield {
     this.uniforms = null;
 
     this.intensity = 0;
+    // unter einem Dach (0 … 1, world/dach.js): keine neuen Tropfen, die Scheibe trocknet wie nach dem Schauer; der
+    // Regensensor und die Wischer gehen weiter nach dem Wetter (intensity)
+    this.cover = 0;
     this.firmware = 0;
     this.auto = true;
     this.onEvent = null; // (type) => {}
@@ -204,6 +207,16 @@ export class Windshield {
 
   setRain(v) {
     this.intensity = clamp(v, 0, 1);
+  }
+
+  /** Wie sehr die Scheibe unter einem Dach ist (0 … 1, weich an dessen Rand: world/dach.js coverBox). */
+  setCover(v) {
+    this.cover = clamp(v, 0, 1);
+  }
+
+  /** Regen, der gerade auf die Scheibe fällt: das Wetter, unter einem Dach nichts. */
+  get rainHere() {
+    return this.intensity * (1 - this.cover);
   }
 
   setFirmware(level) {
@@ -716,7 +729,7 @@ export class Windshield {
     this.updateWiper(dt);
 
     // Nässe der Scheibe: baut sich im Regen in gut 10 s auf, trocknet danach in wenigen Sekunden ab
-    const target = clamp(this.intensity / 0.85, 0, 1);
+    const target = clamp(this.rainHere / 0.85, 0, 1);
     const tau = target > this.wet ? 4.2 : 1.5;
     this.wet += (target - this.wet) * (1 - Math.exp(-dt / tau));
     if (target === 0 && this.wet < 0.003) this.wet = 0;
@@ -825,7 +838,7 @@ export class Windshield {
 
   stepDrops(dt, speed) {
     const drops = this.drops;
-    const rain = this.intensity;
+    const rain = this.rainHere;
     if (drops.length === 0 && rain <= 0.02) return;
     // Ab rc wandert ein Tropfen – im Fahrtwind schon mittlere, im Stand nur große (die rutschen dann langsam nach
     // unten).
@@ -1082,7 +1095,7 @@ export class Windshield {
     if (!this.filmBlank && this.filmAcc >= 0.2) {
       const step = this.filmAcc;
       this.filmAcc = 0;
-      const rain = this.intensity;
+      const rain = this.rainHere;
       const kr = Math.exp(-step * (0.25 + 0.25 * rain));
       const ks = Math.exp(-step / (this.smear ? 9 : rain > 0.02 ? 6 : 2));
       const F = this.filmF;
