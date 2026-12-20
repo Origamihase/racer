@@ -10,6 +10,8 @@
 //      außer Chören und Abstimmungen, bei denen sich Rufe wiederholen sollen.
 //   node tools/wiederholung-test.mjs
 import { makeStream, DRIVERS } from './stream-sim.mjs';
+import { Stammgaeste } from '../src/game/stamm.js';
+import { STAMM_LINES } from '../src/data.js';
 import { mulberry32 } from '../src/util.js';
 
 let fails = 0;
@@ -44,6 +46,32 @@ const ok = (cond, msg) => {
     if (seen.includes(g.chatLine(vorrat))) wieder++;
   }
   ok(wieder === 0, `chatLine: ${wieder} von 3000 Zeilen standen eben schon im Chat, obwohl eine frische passte`);
+}
+
+// --- 2. Stammgäste ------------------------------------------------------------------------------------------------
+{
+  let doppelt = 0;
+  let still = 0;
+  let beispiel = null;
+  for (const spaeter of [false, true]) {
+    let save = { stamm: {} };
+    for (let seed = 1; seed <= 400; seed++) {
+      if (!spaeter) save = { stamm: {} };
+      const said = [];
+      const st = new Stammgaeste({ save, t: 0, later: (at, f) => f(), chat: (text, name) => said.push({ text, name }) });
+      st.reset((seed * 2654435761) >>> 0);
+      if (spaeter) for (const s of st.here) save.stamm[s.name].towns.push('Ort ' + (seed % 7));
+      const gruesse = said.filter((s) => s.text);
+      if (new Set(gruesse.map((s) => s.text)).size < gruesse.length) {
+        doppelt++;
+        beispiel ??= gruesse.map((s) => `${s.name}: ${s.text}`).join(' · ');
+      }
+      if (gruesse.length < st.here.length) still++;
+    }
+  }
+  ok(doppelt === 0, `Stammgäste: in ${doppelt} von 800 Streams grüßen zwei mit demselben Satz (${beispiel})`);
+  // (still bleibt nur, wer keinen freien Satz mehr hätte: höchstens einer je Stream, und nur, wenn mehr kommen als Sätze)
+  ok(still > 0 && still < 400, `Stammgäste: ${still} Streams mit einem stillen Stammgast – erwartet nur die mit mehr Erstbesuchern als Sätzen (${STAMM_LINES.hallo.erst.length})`);
 }
 
 console.log(`${checks} Prüfungen, ${fails} Fehler`);

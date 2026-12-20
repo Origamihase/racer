@@ -75,6 +75,11 @@ export class Stammgaeste {
       this.here.push(pool.splice(i, 1)[0].s);
     }
     let at = STAMM_CFG.first;
+    // (zwei Stammgäste grüßen nie mit demselben Satz: je Gruß einer, den in diesem Stream noch keiner sagte; ist keiner
+    // mehr frei – fünf zum ersten Mal da, vier Sätze –, grüßt er nicht: lieber still als dasselbe noch einmal. Code-Audit
+    // 11 R55-Z2, 20.12.2026: Im ersten Stream grüßten so in 85 % der Streams zwei mit demselben Satz, oft drei, vier:
+    // „Hab gerade abonniert. Was ist BrunnenTV?? 😄“)
+    const gesagt = new Set();
     for (const s of this.here) {
       const e = save.stamm[s.name] || (save.stamm[s.name] = { n: 0, m: 0, b: 0, towns: [], brunnen: [] });
       // ein Stream mehr, und das Abo läuft einen Monat länger (wer zum ersten Mal da ist, hat gerade erst abonniert)
@@ -84,8 +89,13 @@ export class Stammgaeste {
       const vars = { n: e.n, m: e.m, last: e.towns[e.towns.length - 1] || '', ort: this.pick(e.towns) || '' };
       const pools = first ? ['erst'] : e.towns.length ? ['wieder', 'letzter', 'orte', 'eigen'] : ['wieder', 'eigen'];
       const kind = this.pick(pools);
-      const line = kind === 'eigen' ? s.spruch : this.pick(STAMM_LINES.hallo[kind]);
-      g.later(at, () => this.say(s.name, line, vars));
+      const frei = kind === 'eigen' ? [s.spruch] : STAMM_LINES.hallo[kind].filter((l) => !gesagt.has(l));
+      // (ein Wurf wie bisher, auch wenn keiner frei ist: Die Folge der Stammgäste bleibt sonst dieselbe)
+      const line = frei[Math.floor(this.rnd() * frei.length)];
+      if (line) {
+        gesagt.add(line);
+        g.later(at, () => this.say(s.name, line, vars));
+      }
       at += this.between(STAMM_CFG.gap[0], STAMM_CFG.gap[1]);
     }
   }
