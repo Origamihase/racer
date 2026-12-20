@@ -1515,6 +1515,8 @@ export class Game {
     if (this.billDue) open += cost(this.billDue.hits, this.billDue.marks, this.billDue.extra);
     // der Strom eines laufenden Ladestopps (end bucht ihn so, Akku.cutShort)
     open += this.akku.openCharge();
+    // … und die Wette am Kaugummiautomaten, die die laufende Ziehung entscheidet (end bucht sie so, Kaugummi.cutShort)
+    open -= this.kaugummi.offenGeld();
     return {
       // (… und dazu das Geld, das schon feststeht und end noch bucht: laterGeld)
       money: Math.round((this.money - open + this.geldOffen) * 100) / 100,
