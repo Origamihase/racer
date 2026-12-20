@@ -876,6 +876,9 @@ function resume() {
 function pause() {
   if (state !== 'drive' || paused || game.over) return;
   paused = true;
+  // die Bewegungen des HUD, die enden (Gutschrift, Rahmen, Mysterybox), stehen mit der Spielzeit – sofort, auch im
+  // verborgenen Tab, in dem kein Bild mehr kommt (ui.js anhalten, R52-P1; weiter im ersten Schritt ohne Pause, step)
+  ui.anhalten(true);
   // gehaltene Tasten und Daumen loslassen: nach dem Weiterfahren lenkt nichts von allein
   input.releaseAll();
   speech.pause(true);
@@ -1631,6 +1634,8 @@ function step(dt, { render = true, t } = {}) {
 
   if (DEBUG && window.__MA && window.__MA.camHook) window.__MA.camHook(camera, carMatrix);
   document.body.classList.toggle('playing', state === 'drive' && !paused);
+  // (ohne Pause – nach „Weiter“, Neustart, Ende aus der Pause – laufen die angehaltenen Bewegungen des HUD weiter: R52-P1)
+  if (!paused) ui.anhalten(false);
   // Speichern scheitert, auf Touch: kurz oben als Hinweis, sobald gefahren wird – höchstens einmal je Stream (seine
   // Kennung tabs.since; src/ui/speicherhinweis.js speicherToast). Im Menü steht die Zeile.
   if (IS_TOUCH && state === 'drive' && !paused && !menus.open) speicherToast(tabs.since, (text) => ui.toast(text, 'warn', 'speicher'));

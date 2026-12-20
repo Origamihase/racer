@@ -258,6 +258,8 @@ export class UI {
     this.camT = 0;
     this.rahmenList = [];
     this.photos = [];
+    // die Animationen des HUD, die die Pause angehalten hat (anhalten)
+    this.angehalten = [];
 
     // Der obere Streifen liegt zwischen den Feldern links und rechts. Ist dort kein Platz (Handy hochkant), steht er
     // unter den Feldern, statt sie zu überdecken.
@@ -869,6 +871,33 @@ export class UI {
     this.moneyT = 0;
     this.moneyPops.textContent = '';
     this.moneySlot.classList.remove('popping');
+  }
+
+  /**
+   * Pause (on) oder weiter: Die Bewegungen des HUD, die enden (CSS-Animationen mit Dauer: Gutschrift, Elsa und die
+   * übrigen Rahmen, die Mysterybox, die vor ihrem Pling aufspringt), stehen wie ihre Restzeit in Spielzeit (update, in
+   * der Pause mit 0) – sonst liefen sie auf der Wanduhr hinter dem Pausenmenü zu Ende. Was in der Pause erst beginnt
+   * (der Hinweis zum Radio) und was nie endet (LIVE, Blinken), läuft weiter. (Code-Audit 11 R52-P1, 20.12.2026: Nach
+   * 3 s Pause war die Gutschrift schon ausgeblendet, die gekaufte Elsa über den Bildschirm geflogen und die Mysterybox
+   * offen – nach „Weiter“ standen ein leeres Feld statt „Guthaben“ und ein leerer Elsa-Rahmen noch ihre Restzeit da.)
+   */
+  anhalten(on) {
+    if (on) {
+      const alle = typeof this.hud.getAnimations === 'function' ? this.hud.getAnimations({ subtree: true }) : [];
+      for (const a of alle) {
+        if (a.playState !== 'running' || this.angehalten.includes(a)) continue;
+        const ende = a.effect && typeof a.effect.getComputedTiming === 'function' ? a.effect.getComputedTiming().endTime : Infinity;
+        if (!Number.isFinite(ende)) continue;
+        a.pause();
+        this.angehalten.push(a);
+      }
+      return;
+    }
+    if (!this.angehalten.length) return;
+    // (nur, was noch angehalten ist: Ein Element, das in der Pause wegging, hat seine Animation verloren – play() finge
+    // sie von vorn an)
+    for (const a of this.angehalten) if (a.playState === 'paused') a.play();
+    this.angehalten = [];
   }
 
   /** Eine gekaufte Sprachdurchsage: Mikrofon, Stimme und Spender über dem vorgelesenen Satz. */

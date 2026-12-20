@@ -193,6 +193,74 @@ console.log('3. HUD: Gutschrift und Kameraname stehen in der Pause');
   }
 }
 
+// --- 4. HUD: CSS-Animationen, die enden, stehen in der Pause ------------------------------------------------------------
+// (Code-Audit 11 R52-P1, 20.12.2026: Die Restzeit von Gutschrift, Rahmen und Mysterybox stand in der Pause, ihre
+// CSS-Animation lief auf der Wanduhr weiter – nach 3 s Pause war die Gutschrift ausgeblendet, die gekaufte Elsa über den
+// Bildschirm geflogen, die Box vor ihrem Pling offen; danach standen ein leeres Feld und ein leerer Rahmen da.)
+console.log('4. HUD: Animationen mit Ende stehen in der Pause, alles andere läuft');
+{
+  installHud();
+  const { UI } = await import('../src/ui/ui.js');
+  const hud = new UI(document.createElement('div'));
+  ok(typeof hud.anhalten === 'function', 'HUD: kein ui.anhalten – die CSS-Animationen des HUD laufen in der Pause weiter');
+  if (typeof hud.anhalten === 'function') {
+    // Attrappen wie der Browser (Web Animations): playState, pause(), play(), effect.getComputedTiming().endTime
+    const anim = (name, endTime, playState = 'running') => ({
+      name, playState, gespielt: 0,
+      effect: { getComputedTiming: () => ({ endTime }) },
+      pause() {
+        this.playState = 'paused';
+      },
+      play() {
+        this.gespielt++;
+        this.playState = 'running';
+      },
+    });
+    const gutschrift = anim('moneypop', 1900);
+    const elsa = anim('elsafly', 6000);
+    const box = anim('mystery-in', 2050);
+    const live = anim('livepulse', Infinity);
+    const vorbei = anim('toastin', 300, 'finished');
+    const weg = anim('rahmenin', 500);
+    let gefragt = null;
+    hud.hud.getAnimations = (o) => ((gefragt = o), [gutschrift, elsa, box, live, vorbei, weg]);
+    hud.anhalten(true);
+    ok(gefragt && gefragt.subtree === true, 'HUD: anhalten fragt nicht alle Animationen unter dem HUD (subtree)');
+    for (const a of [gutschrift, elsa, box, weg]) ok(a.playState === 'paused', `HUD: ${a.name} (endet) läuft in der Pause weiter`);
+    ok(live.playState === 'running', 'HUD: eine Animation ohne Ende (LIVE) wird angehalten');
+    ok(vorbei.playState === 'finished', 'HUD: eine beendete Animation wird angefasst');
+    // in der Pause: ein Hinweis beginnt (Radio) – er läuft; ein Rahmen geht weg (seine Animation ist dann 'idle')
+    const neu = anim('toastin', 300);
+    hud.hud.getAnimations = () => [gutschrift, elsa, box, live, vorbei, weg, neu];
+    weg.playState = 'idle';
+    ok(neu.playState === 'running', 'HUD: was in der Pause beginnt, steht');
+    // weiter (main.js ruft das in jedem Schritt ohne Pause): genau die angehaltenen, die es noch gibt, laufen weiter
+    hud.anhalten(false);
+    hud.anhalten(false);
+    for (const a of [gutschrift, elsa, box]) ok(a.playState === 'running' && a.gespielt === 1, `HUD: ${a.name} läuft nach „Weiter“ nicht genau einmal weiter (${a.playState}, ${a.gespielt}×)`);
+    ok(weg.gespielt === 0 && weg.playState === 'idle', 'HUD: eine Animation, deren Element in der Pause wegging, beginnt nach „Weiter“ von vorn');
+    ok(live.gespielt === 0 && neu.gespielt === 0, 'HUD: „Weiter“ fasst Animationen an, die die Pause nicht angehalten hat');
+    // ohne Web Animations (alte Browser, Prüfstände): nichts wirft
+    delete hud.hud.getAnimations;
+    let wirft = null;
+    try {
+      hud.anhalten(true);
+      hud.anhalten(false);
+    } catch (e) {
+      wirft = e;
+    }
+    ok(!wirft, `HUD: anhalten wirft ohne getAnimations: ${wirft && wirft.message}`);
+  }
+  // main.js: Die Pause hält sie an (jeder Weg in die Pause geht über pause() – Taste, Tab verborgen, Vollbild, Grafik),
+  // jeder Schritt ohne Pause lässt sie weiterlaufen (Weiter, Neustart, Ende aus der Pause)
+  const kopf = main.indexOf('function pause() {');
+  const zu = kopf < 0 ? -1 : blockEnde(main, main.indexOf('{', kopf));
+  const pauseFn = zu > kopf ? main.slice(kopf, zu) : '';
+  ok(/\bpaused = true;[\s\S]*\bui\.anhalten\(true\);/.test(pauseFn), 'main.js: pause() hält die Animationen des HUD nicht an (ui.anhalten(true))');
+  ok((main.match(/ui\.anhalten\(true\)/g) || []).length === 1, 'main.js: ui.anhalten(true) außerhalb von pause()');
+  ok(/^\s*if \(!paused\) ui\.anhalten\(false\);$/m.test(main), 'main.js: kein Schritt lässt die Animationen des HUD nach der Pause weiterlaufen (if (!paused) ui.anhalten(false);)');
+}
+
 if (fails) {
   console.error(`weltuhr-test: ${fails} von ${checks} Prüfungen FEHLGESCHLAGEN`);
   process.exit(1);
