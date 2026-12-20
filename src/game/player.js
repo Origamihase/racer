@@ -521,8 +521,11 @@ export class Player {
     // die Bremse gewinnt immer: wer beide Pedale tritt, bremst
     let throttle = brake > 0.02 ? 0 : throttleIn;
     let acc = 0;
-    // mit leerem Akku hält der Tempomat nichts mehr: Der Wagen rollt aus wie ohne Pedal (das Tempo folgt ihm)
-    const cruise = this.cruiseSet !== null && !this.empty && brake <= 0.02 && throttle <= 0.02;
+    // mit leerem Akku hält der Tempomat nichts mehr: Der Wagen rollt aus wie ohne Pedal (das Tempo folgt ihm), und er
+    // ist aus – sein Schild neben dem Tempo (ui.js CruiseBadge) geht weg. (Audit 11 R50-F2: Es zeigte beim Ausrollen
+    // bis zum Ende des Streams „Tempomat 130“, gut 20 s lang, als hielte er das Tempo)
+    if (this.empty) this.cruiseSet = null;
+    const cruise = this.cruiseSet !== null && brake <= 0.02 && throttle <= 0.02;
     // Obergrenze: Wer fährt, bestimmt der Spieler (plan/COMMON.md). Sein Pedal und sein Tempomat kennen nur das
     // Höchsttempo des Wagens – kein Tempolimit, keinen Halt, keinen Blitzer (Code-Audit 7, Besitzer 14.12.2026: der
     // Tempomat „darf das Tempo automatisch halten“, mehr nicht). Nur der brave Fahrer (lawful: Autopilot, Prüfstände)

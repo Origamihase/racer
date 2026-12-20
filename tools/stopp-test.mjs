@@ -700,7 +700,7 @@ function emptyRun({ target = null, battery = 10.6, reach = null, secs = 600, ped
   const trip = new Trip({ rng: Math.random });
   const arrival = new Arrival();
   const camera = new PerspectiveCamera(60, 16 / 9, 0.1, 3000);
-  const out = { cards: [], toasts: [], said: [], emptyAt: null, stopT: null, faster: 0, reason: null, vEmpty: 0, onRoute: null };
+  const out = { cards: [], toasts: [], said: [], emptyAt: null, stopT: null, faster: 0, schild: 0, reason: null, vEmpty: 0, onRoute: null };
   let ids = 0;
   const game = new Game({
     uhr: PRUEF_UHR,
@@ -746,6 +746,8 @@ function emptyRun({ target = null, battery = 10.6, reach = null, secs = 600, ped
       out.emptyAt = game.t;
       out.vEmpty = v0;
     } else if (out.emptyAt !== null && p.speed > v0 + 1e-9) out.faster++;
+    // (das Tempomat-Schild neben dem Tempo, ui.js CruiseBadge: sichtbar, solange cruiseSet steht)
+    if (out.emptyAt !== null && p.cruiseSet !== null) out.schild += DT;
     if (game.over) break;
     const c = game.screenState().lowBattery;
     if (c && !last) out.onRoute = (trip.restsAhead(1)[0] || { name: '' }).name;
@@ -772,6 +774,9 @@ if (c1 && c2 && c3) {
 }
 ok(E.toasts.filter((t) => t.key === 'akku').length === 1, `HUD meldet den leeren Akku ${E.toasts.filter((t) => t.key === 'akku').length}×`);
 ok(E.emptyAt !== null && E.vEmpty > 30 && E.faster === 0, `leer bei ${E.vEmpty.toFixed(1)} m/s, danach ${E.faster}× schneller geworden (Tempomat)`);
+// leer ist der Tempomat aus: Das Schild „Tempomat 130“ verschwindet, solange der Wagen ausrollt (Audit 11 R50-F2: Es
+// stand bis zum Ende des Streams, gut 20 s, als hielte er das Tempo)
+ok(E.schild === 0, `Tempomat-Schild nach dem leeren Akku noch ${E.schild.toFixed(1)} s sichtbar`);
 ok(E.reason === 'akku' && E.stopT - E.emptyAt < 40, `leer: Ende ${E.reason} nach ${E.stopT !== null ? (E.stopT - E.emptyAt).toFixed(1) : '–'} s Ausrollen`);
 // dasselbe mit voll getretenem Strompedal statt Tempomat, über jeden Weg des Pedals (Trigger direkt, Taste mit Anstieg):
 // ab dem leeren Akku nie schneller, und das Ende „akku“ kommt nach dem Ausrollen wie ohne Pedal (Befund WT1)
