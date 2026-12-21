@@ -15,6 +15,7 @@
 // Hier: die Wahrzeichen der Teile wahrzeichen-*.js (in dieser Reihenfolge angemeldet), die Wahrzeichen im Ausland
 // (abroad.js) und die zweite Runde in Deutschland (heimat.js), und die Auswahl je Ort. Werkzeuge: wahrzeichen-formen.js,
 // Anmeldung: wahrzeichen-liste.js.
+import { ortsbilder } from './ortsbilder.js';
 import { makeKit } from './citycore.js';
 import { sizeOf, regionOf, hashKey } from './layout.js';
 import { registerAbroad } from './abroad.js';
@@ -36,6 +37,7 @@ registerAbroad({
 });
 // die zweite Runde für Orte in Deutschland steht in heimat.js
 registerHeimat({ landmark, loft, prism, spire, chamfer, rrect, ngon, circle, lancet, flatArch, goldDial, baroqueHelm, voluteGable, roundTower, terrain, gridLines });
+ortsbilder();
 // Schwangau: erst das Schloss auf seinem Fels (nah hinter der Zeile, mit Sichtlücke), dann die Alpen dahinter; in der
 // Reihenfolge der Anmeldung käme der Berg zuerst und schöbe das Schloss in eine Reihe hinter sich
 BY_PLACE.set('Schwangau', ['neuschwanstein', 'alpenGipfel']);
@@ -43,39 +45,31 @@ BY_PLACE.set('Schwangau', ['neuschwanstein', 'alpenGipfel']);
 // =============================================================================================================
 // Auswahl je Ort
 // =============================================================================================================
-// Orte ohne eigenes Wahrzeichen: viel besuchte bekommen ein passendes Stück aus den Sammelsätzen, das Ausland eines
-// nach Land, die Berge einen Gipfel mit Kreuz; kleine Orte kommen mit Kirche, Rathaus und Brunnen aus.
-const EXTRA = {
-  // Burg oder Festung auf dem Berg über der Stadt
-  Salzburg: ['burgBerg'], Graz: ['burgBerg'], Vaduz: ['burgBerg'], Feldkirch: ['burgBerg'], 'Reutte (Österreich)': ['burgBerg'],
-  Rattenberg: ['burgBerg'], 'Neuhausen am Rheinfall': ['burgBerg'], Luxemburg: ['burgBerg'], Vilnius: ['burgBerg'],
-  'Perth (Schottland)': ['burgBerg'], Marburg: ['burgBerg'], Passau: ['burgBerg'], Landshut: ['burgBerg'], Koblenz: ['burgBerg'],
-  Siegen: ['burgBerg'], Bacharach: ['burgBerg'], 'St. Goar': ['burgBerg'], 'St. Goarshausen': ['burgBerg'], 'Bingen am Rhein': ['burgBerg'],
-  Lahnstein: ['burgBerg'], 'Traben-Trarbach': ['burgBerg'], 'Eltville am Rhein': ['burgBerg'], 'Rüdesheim': ['burgBerg'],
-  Eisenach: ['burgBerg'], Coburg: ['burgBerg'], 'Königstein im Taunus': ['burgBerg'],
-  'Singen (Hohentwiel)': ['burgBerg'], 'Staufen im Breisgau': ['burgBerg'], 'Lörrach': ['burgBerg'], Kleve: ['burgBerg'],
-  Edertal: ['burgBerg'], Schriesheim: ['burgBerg'], Hilpoltstein: ['burgBerg'], Ellwangen: ['burgBerg'], 'Bad Godesberg': ['burgBerg'],
-  // Residenzschloss mit Garten
-  // (Mannheim, Hanau und Darmstadt: das Schloss steht dort neben ihrem eigenen Wahrzeichen, siehe abroad.js schloss)
-  Potsdam: ['schloss'], Ludwigsburg: ['schloss'], Karlsruhe: ['schloss'], Celle: ['schloss'],
-  Braunschweig: ['schloss'], Bayreuth: ['schloss'], Aschaffenburg: ['schloss'], Wolfsburg: ['schloss'],
-  Erlangen: ['schloss'], 'Saarbrücken': ['schloss'], 'Münster': ['schloss'], Bonn: ['schloss'],
-  Weimar: ['schloss'], 'Osnabrück': ['schloss'], Schwetzingen: ['schloss'], Bruchsal: ['schloss'], Rastatt: ['schloss'],
-  'Bad Arolsen': ['schloss'], 'Jüchen': ['schloss'], Eichenzell: ['schloss'], 'Wächtersbach': ['schloss'], 'Prien am Chiemsee': ['schloss'],
-  // Kurhaus, römische Arena, Hafen, Leuchtturm, Zeche, Rummel, Skyline, Karibik, Küste
-  'Baden-Baden': ['kurhaus'], 'Bad Kreuznach': ['kurhaus'], 'Verwaltungsgemeinschaft Bad Mergentheim': ['kurhaus'],
-  'Bad Homburg vor der Höhe': ['kurhaus'], Teplice: ['kurhaus'], 'Nîmes': ['kolosseum'], Arles: ['kolosseum'],
-  Kreuzlingen: ['konstanzHafen'], Romanshorn: ['kielFaehre'], Friedrichshafen: ['kielFaehre'], Laboe: ['kielFaehre'],
-  Danzig: ['nyhavn'], Flensburg: ['nyhavn'], Stade: ['nyhavn'], Cuxhaven: ['syltLeuchtturm'], Rostock: ['syltLeuchtturm'],
-  Wilhelmshaven: ['syltLeuchtturm'], 'Büsum': ['syltLeuchtturm'], 'Wurster Nordseeküste': ['syltLeuchtturm'],
-  Bremerhaven: ['syltLeuchtturm', 'containerCrane'], Katowice: ['zeche'], Ahlen: ['zeche'], Alsdorf: ['zeche'],
-  'Clausthal-Zellerfeld': ['zeche'], 'Bochum - Wattenscheid': ['zeche'], 'Mülheim an der Ruhr': ['zeche'],
-  Rust: ['kirmes'], Soltau: ['kirmes'], Geiselwind: ['kirmes'], 'Großpösna': ['kirmes'], 'Göteborg': ['kirmes'],
-  Hodenhagen: ['zooEingang'], Stuer: ['zooEingang'], Warder: ['zooEingang'], Warschau: ['chicagoSkyline'],
-  'Santo Domingo Este': ['miamiDeco'], Palermo: ['mittelmeerDorf'], Marseille: ['mittelmeerDorf'], Nizza: ['mittelmeerDorf'],
-  // bewusst nichts: kein Hochgebirge in Sicht
-  'Büsingen am Hochrhein': [],
+// Ergänzungen zum Hauptplatz, etwa Berge hinter der Häuserzeile oder die
+// Containerbrücke am Hafen. Ein Platz hat immer nur eine Rückwand.
+const HINTERGRUND = {
+  burgBerg: ['Salzburg', 'Graz', 'Vaduz', 'Feldkirch', 'Reutte (Österreich)', 'Rattenberg', 'Luxemburg', 'Marburg',
+    'Passau', 'Landshut', 'Koblenz', 'Siegen', 'Bacharach', 'St. Goar', 'St. Goarshausen', 'Bingen am Rhein', 'Lahnstein',
+    'Traben-Trarbach', 'Rüdesheim', 'Eisenach', 'Coburg', 'Königstein im Taunus', 'Singen (Hohentwiel)', 'Staufen im Breisgau',
+    'Lörrach', 'Edertal', 'Schriesheim', 'Hilpoltstein', 'Ellwangen'],
+  schloss: ['Potsdam', 'Ludwigsburg', 'Karlsruhe', 'Celle', 'Braunschweig', 'Bayreuth', 'Wolfsburg', 'Erlangen',
+    'Saarbrücken', 'Münster', 'Bonn', 'Weimar', 'Osnabrück', 'Schwetzingen', 'Prien am Chiemsee'],
+  alpenGipfel: ['Bad Hindelang', 'Berchtesgaden', 'Bludenz', 'Davos', 'Genf', 'Gmund am Tegernsee', 'Grindelwald',
+    'Großarl', 'Jakobsbad', 'Lauterbrunnen', 'Pfronten', 'Seefeld in Tirol', 'Zernez', 'Überlingen'],
+  kirmes: ['Rust', 'Soltau', 'Geiselwind', 'Großpösna', 'Göteborg'],
+  zeche: ['Ahlen', 'Alsdorf', 'Bochum - Wattenscheid', 'Mülheim an der Ruhr'],
+  containerCrane: ['Bremerhaven'],
+  kielFaehre: ['Romanshorn', 'Friedrichshafen', 'Laboe'],
+  mittelmeerDorf: ['Palermo', 'Marseille', 'Nizza', 'Béziers', 'Montpellier', 'Narbonne'],
+  saunaSee: ['Jämsän seutukunta', 'Kajaanin seutukunta', 'Lahden seutukunta', 'Sisä-Savon seutukunta', 'Stor-Elvdal'],
+  stadion: ['Liverpool', 'Mailand', 'Inglewood'],
+  syltLeuchtturm: ['Büsum', 'Rostock'],
+  zooEingang: ['Hodenhagen'],
 };
+for (const [name, keys] of Object.entries(HINTERGRUND)) {
+  for (const key of keys) BY_PLACE.set(key, [...(BY_PLACE.get(key) ?? []), name]);
+}
+
 // je Land (nicht Deutschland): nach Größe oder 'all'; eine leere Liste heißt bewusst nichts
 const BY_COUNTRY = {
   AT: { dorf: ['alpenGipfel'], klein: ['alpenGipfel'], stadt: ['burgBerg'], gross: ['burgBerg'] },
@@ -108,7 +102,7 @@ const BY_SIZE = { gross: ['stadion'] };
 
 /**
  * Wahrzeichen für einen Ort: place = { key, name, cc, pop, n, lat }. Die erste Quelle, die etwas sagt, gilt: die
- * eigenen Stücke des Orts (Wiki-Name der Karte), EXTRA (Sammelstücke für bestimmte Orte), das Land (BY_COUNTRY, nach
+ * eigenen Stücke des Orts (Wiki-Name der Karte), das Land (BY_COUNTRY, nach
  * Größe oder 'all'), die Gegend (BY_REGION) und zuletzt die Größe (BY_SIZE, nach dem Namen gewählt, damit es bei
  * jedem Besuch dasselbe ist). Eine leere Liste in einer Tabelle heißt bewusst nichts.
  * Ergebnis: [{ name, slot, far, title }]; leer heißt: keins.
@@ -118,7 +112,7 @@ export function landmarkFor(place) {
   const size = sizeOf(place.pop ?? 0);
   const country = place.cc && place.cc !== 'DE' ? BY_COUNTRY[place.cc] : null;
   const generic = BY_SIZE[size] ? [BY_SIZE[size][hashKey(key) % BY_SIZE[size].length]] : [];
-  const names = BY_PLACE.get(key) ?? BY_PLACE.get(place.name) ?? EXTRA[key] ?? country?.[size] ?? country?.all ?? BY_REGION[regionOf(place)]?.[size] ?? generic;
+  const names = BY_PLACE.get(key) ?? BY_PLACE.get(place.name) ?? country?.[size] ?? country?.all ?? BY_REGION[regionOf(place)]?.[size] ?? generic;
   return names.filter((n) => defs[n]).map((name) => ({ name, ...META[name] }));
 }
 

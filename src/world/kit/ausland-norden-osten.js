@@ -31,7 +31,7 @@ export function registerNordenOsten(T) {
       if (near) F.rod([mx, y + 0.75 + mh, z], [x + len * 0.48, y + 1.0, z], 0.035, C.mast, { seg: 3 });
     }
   }
-  landmark('nyhavn', { places: ['Kopenhagen', 'Hirtshals', 'Halsskov'], slot: 'square', title: 'Bunte Hafenhäuser' }, (b) => {
+  landmark('nyhavn', { places: ['Kopenhagen'], slot: 'square', title: 'Bunte Hafenhäuser' }, (b) => {
     const { F } = b;
     const C = NYH;
     waterFront(b, 64, -20, C);
@@ -221,7 +221,7 @@ export function registerNordenOsten(T) {
     }
   }
   landmark('polarkreis', {
-    places: ['Rovaniemi', 'Lappland'], slot: 'square', title: 'Polarkreis',
+    places: ['Rovaniemi'], slot: 'square', title: 'Polarkreis',
     extras: (kit) => {
       const m = textPanel(kit.core, 'sign:polarkreis', 3.6, 1.2, 512, (ctx, cw, ch) => {
         ctx.fillStyle = '#fdfbf5';
@@ -285,7 +285,7 @@ export function registerNordenOsten(T) {
   // Valletta (Bastionen am Hafen), Dublin (bunte Türen), Krakau, Prag, Brüssel (Atomium)
   // ===========================================================================================================
   const MAL = { stone: 0xe2c992, stoneDark: 0xc9ac72, stoneLight: 0xf0deb2, dome: 0xa7b0b3, water: 0x5fa8c8, bed: 0x3f88a8, quay: 0xd9c49a, pane: 0x5a5f66, dark: 0x6a5a48, balcony: [0x3f7a5a, 0x2f5f8a, 0xb5443a, 0x4c8f8a, 0xe2a63a], luzzu: [0x3f6fa8, 0xf2c94a, 0xd2453a, 0x5f9a5a] };
-  landmark('valletta', { places: ['Valletta', 'Mdina', 'Mellieha'], slot: 'skyline', far: true, title: 'Bastionen am Hafen' }, (b) => {
+  landmark('valletta', { places: ['Valletta'], slot: 'skyline', far: true, title: 'Bastionen am Hafen' }, (b) => {
     const { F, G } = b;
     const near = !b.lod;
     const C = MAL;
@@ -552,7 +552,7 @@ export function registerNordenOsten(T) {
   // Amman/Petra (Säulen auf dem Burgberg), Jerewan und Teneriffa (Vulkane), Kapstadt (Tafelberg)
   // ===========================================================================================================
   const AMM = { lime: 0xe8dcc0, limeDark: 0xcfc0a0, rock: 0xd6b88e, rock2: 0xc9a77a, olive: 0x8c9a5a, dome: 0xd9cdb6, white: 0xf3efe6, pane: 0x6a6258, tank: 0xe6e8ea };
-  landmark('zitadelle', { places: ['Amman', 'Petra'], slot: 'skyline', far: true, title: 'Säulen auf dem Burgberg' }, (b) => {
+  landmark('zitadelle', { places: ['Amman'], slot: 'skyline', far: true, title: 'Säulen auf dem Burgberg' }, (b) => {
     const { F, G } = b;
     const near = !b.lod;
     const C = AMM;
@@ -619,7 +619,7 @@ export function registerNordenOsten(T) {
     if (near) for (let i = 0; i < 8; i++) ballTree(b, -80 + i * 22 + (i % 2) * 6, 0.08, -4, 1.8, 4.4, i % 3 ? PAL.crown[0] : 0x9cb85a);
     return { w: 360, d: 330, h: 146 };
   });
-  landmark('teide', { places: ['Adeje', 'Arona', 'São Vicente'], slot: 'skyline', far: true, title: 'Vulkan' }, (b) => {
+  landmark('teide', { places: ['Adeje', 'Arona'], slot: 'skyline', far: true, title: 'Vulkan' }, (b) => {
     const C = VUL;
     const near = !b.lod;
     b.F.box(0, 0, -15, 360, 0.08, 30, C.ground, { skip: 'b' });
