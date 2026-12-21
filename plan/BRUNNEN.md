@@ -2,15 +2,17 @@
 
 Die Miniaturen passen auf die vorhandenen Verkehrsinseln. Silhouette, Aufbau und Wasserbild orientieren sich an den Vorbildern. Steinfarben, Höhen, Strahlzahlen und Figurengruppen sind für die Spielwelt vereinfacht. Die Wertung misst das Modell. Historische Angaben im Chat beziehen sich auf das Original.
 
-Von den 427 Orten haben 403 ein bekanntes Vorbild oder ein in BrunnenTV beschriebenes Motiv. 380 davon sind neu. Bei 285 Anlagen ist der Aufbau näher bekannt, bei 118 nur ein Teil. Bei knappen Reiseberichten ist nur das beschriebene Detail belegt. So sind in Funchal die beiden Brunnen, in Konstanz der Pinguin und in Zürich die Rosen überliefert. Die restliche Gestaltung und teils auch die Namen sind frei ergänzt.
+Von den 427 Orten haben 405 ein bekanntes Vorbild oder ein in BrunnenTV beschriebenes Motiv. 382 davon sind neu. Bei 287 Anlagen ist der Aufbau näher bekannt, bei 118 nur ein Teil. Bei knappen Reiseberichten ist nur das beschriebene Detail belegt. So sind in Funchal die beiden Brunnen, in Konstanz der Pinguin und in Zürich die Rosen überliefert. Die restliche Gestaltung und teils auch die Namen sind frei ergänzt.
 
-Die übrigen 24 Orte haben eigene Entwürfe. Der [Brunnenpass](../src/world/kit/brunnenpass.js) hält Figur, Bauform und [Titel](../src/world/kit/brunnen-namen.js) zusammen. Beim Hinzufügen eines Vorbilds bleiben die anderen Namen an ihre Motive gebunden. Die SkylineTV-LIVE-Stadt behält ihre eigene Sonderregel ohne Figur. Die Einfassung nimmt bei den freien Entwürfen die beiden Farben aus dem Spielwappen auf.
+Die übrigen 22 Orte haben eigene Entwürfe. Der [Brunnenpass](../src/world/kit/brunnenpass.js) hält Figur, Bauform und [Titel](../src/world/kit/brunnen-namen.js) zusammen. Beim Hinzufügen eines Vorbilds bleiben die anderen Namen an ihre Motive gebunden. Die SkylineTV-LIVE-Stadt behält ihre eigene Sonderregel ohne Figur. Die Einfassung nimmt bei den freien Entwürfen die beiden Farben aus dem Spielwappen auf.
 
 ## Vierte Recherche
 
-Diese Runde ersetzt 197 freie Entwürfe. Bei 136 Anlagen geben Fotos, Pläne oder Texte die Form genauer vor. In Wolfsburg liegt das Rad des Pfaus als Mosaik auf dem Boden. In Meldorf tragen beide Pumpen die bunten Strickhüllen vom Foto. Für die übrigen 61 gibt es Teilvorlagen. In Suonenjoki ist zum Beispiel das Dach des früheren öffentlichen Brunnens erhalten. Der Schacht darunter ist im Spiel ergänzt. Der Lagunenbrunnen in Krausnick vereint die Hütten, Felsen und Wasserfälle eines Badebeckens auf einer Verkehrsinsel.
+Diese Runde ersetzt 199 freie Entwürfe. Bei 138 Anlagen geben Fotos, Pläne oder Texte die Form genauer vor. In Wolfsburg liegt das Rad des Pfaus als Mosaik auf dem Boden. In Meldorf tragen beide Pumpen die bunten Strickhüllen vom Foto. Für die übrigen 61 gibt es Teilvorlagen. In Suonenjoki ist zum Beispiel das Dach des früheren öffentlichen Brunnens erhalten. Der Schacht darunter ist im Spiel ergänzt. Der Lagunenbrunnen in Krausnick vereint die Hütten, Felsen und Wasserfälle eines Badebeckens auf einer Verkehrsinsel.
 
 Die [Erinnerungen aus Zilshausen](https://www.zilshausen.de/seite/469627/erinnerungen.html) nennen zwei oder drei steinerne Tröge am alten Backhaus. Die Miniatur zeigt die beiden mit überlieferter Funktion. Eimer und Rübenkorb ergänzen die Szene. Großarl verbindet einen Hinweis aus dem heutigen Ortsrundgang mit dem Motiv aus Carl Goebels Dorfansicht. Ob der heutige Brunnen so aussieht, ist offen.
+
+Zwei historische Fotografien zeigen Details bis hin zum Verlauf der Fliesen und der Neigung der Wasserrinne. Für Netzschkau diente die Aufnahme von Siegfried Bregulla vom Februar 1998 als Vorlage. Die Farben der Fliesen sind frei gewählt. Für das Kartenziel Lappland steht der Ziehbrunnen in Lokka in der Gemeinde Sodankylä. Samuli Paulaharju fotografierte ihn 1937 vor dem Stall (Finnish Heritage Agency, KK3490:7130).
 
 Für Dinxperlo ist die Fontäne im Teich des Welinkbos zu sehen. Bei Fuldabrück ist von oben eine achteckige Fläche erkennbar. Der Rost ist eine freie Ergänzung. In Hemmoor und Kehrig zeigen Luftbilder am eingetragenen Standort eine längliche Anlage bzw. ein kleines Rechteck am Platz. Die Miniaturen deuten diese Umrisse als Wasserlauf im Steinbett und als schmalen Trog. Ausläufe, Höhen und Materialien sind dort frei gewählt.
 
@@ -129,6 +131,7 @@ Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/cop
 | Lake Buena Vista | Wasserkrone | [Foto](https://commons.wikimedia.org/wiki/File:Disney_Springs_%2823251296616%29.jpg) |
 | Lampertheim | Friedensschalen | [Foto](https://commons.wikimedia.org/wiki/File:Friedensbrunnen_Lampertheim.jpg) |
 | Langgöns | Kolbenpumpe † | [OpenStreetMap](https://www.openstreetmap.org/node/10116012719) |
+| Lappland | Ziehbrunnen von Lokka | [Finnish Heritage Agency auf Europeana](https://www.europeana.eu/de/item/2021009/_269049D61081CD390F87EA232423E9AA) |
 | Lauterbrunnen | Daubentrog † | [OpenStreetMap](https://www.openstreetmap.org/node/473719563) |
 | Leuna | Keramikbrunnen | [saalekreis.im-bild.org](https://saalekreis.im-bild.org/fotos/brunnen-wasserspiele/keramikbrunnen-leunawerke) |
 | Lügde | Lügder Ziegenbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Ziegenbrunnen,_1,_L%C3%BCgde,_Landkreis_Lippe.jpg) |
@@ -146,6 +149,7 @@ Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/cop
 | Mülheim an der Ruhr | Reiherbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:M%C3%BClheim_Reiherbrunnen_%28Herbert_K%C3%BChn%29.jpg) |
 | Münster | St.-Michaels-Brunnen | [Foto](https://commons.wikimedia.org/wiki/File:M%C3%BCnster,_Michaelisplatz,_Michaelisbrunnen_--_2022_--_0208.jpg) |
 | Narbonne | Fontaine du Forum | [Foto](https://commons.wikimedia.org/wiki/File:Narbonne_-_Place_du_Forum_-_R%C3%A9plique_de_la_fontaine_du_XVII.jpg) |
+| Netzschkau | Wandbrunnen der Badeanstalt | [Deutsche Fotothek](https://www.deutschefotothek.de/documents/obj/33092380) |
 | Neuhausen am Rheinfall | Burgunwiese † | [OpenStreetMap](https://www.openstreetmap.org/way/1172568686) |
 | Neuhof | Brunnen am Dallesplatz | [neuhof-fulda.de](https://www.neuhof-fulda.de/freizeit-vereine/freizeit/) · [OpenStreetMap](https://www.openstreetmap.org/node/8286134535) |
 | Neuwied | Neuwieder Marktbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Neuwied_088.jpg) |
@@ -225,12 +229,12 @@ Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/cop
 
 ### Wo noch eine Vorlage fehlt
 
-Bei 23 realen Zielen reichen die Hinweise für einen Nachbau bisher nicht aus. Geprüft wurden unter anderem Ortschroniken, Denkmalverzeichnisse, Bilder auf Wikimedia Commons und die Umgebung auf OpenStreetMap. Ein kartierter Umriss kann schon die Form des Beckens belegen. Ein Punkt allein verrät darüber nichts.
+Bei 21 realen Zielen reichen die Hinweise für einen Nachbau bisher nicht aus. Geprüft wurden unter anderem Ortschroniken, Denkmalverzeichnisse, Bilder auf Wikimedia Commons und die Umgebung auf OpenStreetMap. Ein kartierter Umriss kann schon die Form des Beckens belegen. Ein Punkt allein verrät darüber nichts.
 
 - In [Auerswalde](https://www.openstreetmap.org/node/10155310169) ist ein Brunnen zur Wassergewinnung eingetragen. Sein Aufbau blieb auch im Luftbild unklar.
-- In Bröllin, Dassow, Elend, Helgoland, Hodenhagen, Köckern (Rasthof), Laboe, Lutterberg, Netzschkau, Neustadt-Glewe, Prora, Rex bei Fulda, Torfhaus, Warder, Wieda und Zinnwald-Georgenfeld blieb es ebenfalls bei eigenen Entwürfen. Der kartierte Brunnen bei Rex liegt in Steinhaus.
-- Außerhalb Deutschlands betrifft das Halhjem, Hellesylt, Lappland, Pont-de-l'Isère, Röttle und Volente (Texas). Der Wasserfall in Hellesylt ist natürlich.
-- Als 24. freier Entwurf kommt die erfundene SkylineTV-LIVE-Stadt hinzu.
+- In Bröllin, Dassow, Elend, Helgoland, Hodenhagen, Köckern (Rasthof), Laboe, Lutterberg, Neustadt-Glewe, Prora, Rex bei Fulda, Torfhaus, Warder, Wieda und Zinnwald-Georgenfeld blieb es ebenfalls bei eigenen Entwürfen. Der kartierte Brunnen bei Rex liegt in Steinhaus.
+- Außerhalb Deutschlands betrifft das Halhjem, Hellesylt, Pont-de-l'Isère, Röttle und Volente (Texas). Der Wasserfall in Hellesylt ist natürlich.
+- Als 22. freier Entwurf kommt die erfundene SkylineTV-LIVE-Stadt hinzu.
 
 ## Dritte Recherche
 

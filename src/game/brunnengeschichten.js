@@ -624,6 +624,12 @@ export const GESCHICHTEN = {
     omi: ['Mit dem langen Hebel geht das Pumpen leichter. Mir gefällt das tiefe Blau.'],
     fakt: 'In Lang-Göns ist bei der Jakobuskirche ein handbetriebener Kolbenbrunnen erfasst.',
   },
+  'Lappland': {
+    mega: ['Hei, Lappland!', 'Hallo, Ziehbrunnen von Lokka!'],
+    chat: ['Am langen Hebel hängt der Eimer'],
+    omi: ['Ein Holzsteg bis zum Brunnen. Auf der Rinne daneben reist nur das Wasser.'],
+    fakt: 'Samuli Paulaharju fotografierte 1937 in Lokka in der Gemeinde Sodankylä einen Ziehbrunnen mit Wasserleitung zum Stall.',
+  },
   'Lauterbrunnen': {
     mega: ['Grüezi, Lauterbrunnen!', 'Hallo, Daubentrog!'],
     chat: ['Das Messingrohr über den Holzdauben'],
@@ -725,6 +731,12 @@ export const GESCHICHTEN = {
     chat: ['Die Kugel auf der Spitze'],
     omi: ['Der kleine Trog steht vor einem hohen Obelisken. Oben balanciert eine Kugel.'],
     fakt: 'Die Brunnenstele in Narbonne steht auf der Place du Forum.',
+  },
+  'Netzschkau': {
+    mega: ['Grüße aus der Badehalle!', 'Hallo, Wandbrunnen der Badeanstalt!'],
+    chat: ['Der kleine Putto zwischen den Fliesen'],
+    omi: ['Der dunkle Rand folgt den Fliesen bis über den Kopf des kleinen Putto.'],
+    fakt: 'Ein Foto von 1998 zeigt den Wandbrunnen in der Eingangshalle der ehemaligen Netzschkauer Badeanstalt.',
   },
   'Neuhausen am Rheinfall': {
     mega: ['Grüße von der Burgunwiese!', 'Hallo, Burgunwiese!'],

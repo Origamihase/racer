@@ -19,6 +19,21 @@ function vierbeiner(F, h) {
   }
 }
 export const SKULPTUREN = {
+  putto: form('Putto', 1, ({ F }) => {
+    // Flaches Relief mit Locken und einem Gefäß vor der Brust.
+    F.ball(0, 0.53, 0, 0.166, stone, { sy: 1.48, sz: 0.53 });
+    F.ball(0, 0.82, 0.012, 0.142, stone, { sz: 0.73 });
+    for (let j = -3; j <= 3; j++) F.ball(0.13 * Math.sin(j * 0.46), 0.81 + 0.13 * Math.cos(j * 0.46), 0.039, 0.057, stone, { k: 0.81 });
+    for (const k of seiten) {
+      F.ball(k * 0.051, 0.82, 0.112, 0.014, eisen);
+      F.rod([k * 0.079, 0.36, 0], [k * 0.17, 0.052, 0.012], 0.074, stone, { r1: 0.04 });
+      F.ball(k * 0.174, 0.047, 0.031, 0.047, stone, { sz: 1.35 });
+      F.rod([k * 0.118, 0.67, 0], [k * 0.177, 0.46, 0.081], 0.059, stone);
+      F.rod([k * 0.177, 0.46, 0.081], [k * 0.058, 0.48, 0.187], 0.053, stone);
+    }
+    F.ball(0, 0.49, 0.134, 0.108, eisen);
+    F.rod([0, 0.49, 0.16], [0, 0.46, 0.278], 0.053, gold);
+  }),
   rost: form('Schachtrost', 0.1, ({ F }) => {
     F.torus(0, 0.05, 0, 0.61, 0.05, eisen);
     for (let i = -3; i <= 3; i++) {

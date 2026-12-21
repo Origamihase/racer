@@ -278,7 +278,40 @@ function goebel(b) {
   return [0.84, 3.27, true];
 }
 
+// Vinttikaivo in Lokka. Baumstamm als Hebel, Zugstange über der Öffnung, Rinne zum Stall.
+function lokka(b) {
+  const { F } = b;
+  const holz = 0x855634;
+  const hell = 0xbb8850;
+  for (const k of paar) for (let j = 0; j < 4; j++) {
+    const y = 0.21 + j * 0.196;
+    F.rod([-1.26, y, k * 0.73], [0.68, y, k * 0.73], 0.107, holz, { seg: 8 });
+    F.rod([k * 0.81 - 0.29, y + 0.063, -0.91], [k * 0.81 - 0.29, y + 0.063, 0.91], 0.105, holz, { seg: 8 });
+  }
+  b.W.poolRect(-0.29, 0.34, 0, 1.49, 1.33, SURF);
+  for (let i = -4; i <= 4; i++) {
+    const x = -0.29 + 0.206 * i;
+    const offen = Math.abs(i) < 3;
+    for (const k of paar) F.box(x, 0.96, k * (offen ? 0.63 : 0.441), 0.203, 0.089, offen ? 0.51 : 0.882, hell, { k: 0.96 + 0.03 * (i % 3) });
+  }
+  F.rod([-1.36, 0.11, 0], [-1.36, 3.03, 0], 0.123, holz, { r1: 0.094 });
+  F.rod([-2.03, 2.26, 0], [-0.038, 3.96, 0], 0.113, hell, { r1: 0.067 });
+  F.rod([-1.36, 2.83, -0.17], [-1.36, 2.83, 0.17], 0.071, IRON);
+  F.rod([-0.16, 1.52, 0], [-0.16, 3.86, 0], 0.039, holz);
+  figureAt(b, -0.16, 0.75, 0, 0, 0.78);
+  b.xf([0.38, 1, 0.85], [0.63, 0, 0], 1, () => {
+    for (const k of paar) F.box(k * 0.158, -0.073, 0.69, 0.31, 0.086, 1.38, hell);
+    for (let i = 1; i < 5; i++) F.box(0, 0.012, i * 0.27, 0.62, 0.044, 0.068, holz);
+  });
+  for (const x of [0.47, 1.63]) F.cyl(x, 0.1, -0.42, 0.117, 0.111, 1.25 - x * 0.11, holz);
+  b.xf([0.29, 1.31, -0.42], [0, 0, -0.11], 1, () => {
+    F.box(0.85, 0, 0, 1.7, 0.088, 0.37, holz);
+    for (const k of paar) F.box(0.85, 0.08, k * 0.149, 1.7, 0.17, 0.071, hell);
+  });
+  return [0.34, 4.03, true];
+}
+
 export const WASSERSTELLEN = {
-  backes, welinkbos, bergshausen, steinbett, kehrig, goebel,
+  backes, welinkbos, bergshausen, steinbett, kehrig, goebel, lokka,
   dalles, foerder, parkquelle, hundebad, handpumpe, paarfontaenen, tanzwasser, schluck, alp, doppelwerk, waldpumpe, flut,
 };

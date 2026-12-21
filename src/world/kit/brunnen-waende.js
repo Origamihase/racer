@@ -1,7 +1,7 @@
 // Quellen am Hang, Wand- und Laufbrunnen. Das Rohr sitzt jeweils vor der Wand.
 import { CITY } from './citycore.js';
 import { STONE, IRON, spout, figureAt } from './brunnen-formen.js';
-import { becken, kreis, figur, sockel } from './brunnen-bauteile.js';
+import { becken, kreis, figur, sockel, bogen } from './brunnen-bauteile.js';
 import { trog } from './brunnen-quellen.js';
 import { tub } from './parts.js';
 
@@ -178,4 +178,29 @@ function salz(b) {
   b.at(0, 0, -0.81, 0, () => spout(b, 0, 0.12, 1.41, 0.82, { len: 0.73 }));
   return [0.82, 4.05, true];
 }
-export const WÄNDE = { wand, guss, dreieck, moench, salz };
+// Netzschkau. Die Aufnahme der Fotothek ist schwarzweiß. Die kühlen Glasurfarben sind frei gewählt.
+function badehalle(b) {
+  const { F } = b;
+  const band = 0x233d49;
+  const fliese = 0x89b6ad;
+  for (let i = -4; i <= 4; i++) for (let j = 0; j < 5; j++) {
+    F.box(i * 0.39, 0.105, j * 0.39 - 0.65, 0.39, 0.044, 0.39, (i + j) % 2 ? STONE : band);
+  }
+  F.box(0, 0.13, -0.81, 3.51, 3.87, 0.32, STONE);
+  for (let j = 0; j < 10; j++) for (let i = -4; i <= 4; i++) {
+    const rahmen = Math.abs(i) === 3 && j < 9 || j === 8 && Math.abs(i) < 3;
+    const feld = Math.abs(i) < 3 && j < 8;
+    const glasur = rahmen ? band : feld ? fliese : STONE;
+    F.box(i * 0.39, 0.14 + j * 0.386, -0.631, 0.382, 0.378, 0.055, glasur, { k: 0.951 + 0.04 * ((i + j + 4) % 3) });
+  }
+  for (const k of [-1, 1]) F.box(k * 1.55, 2.46, -0.594, 0.39, 0.096, 0.05, band);
+  F.box(0, 1.63, -0.55, 0.61, 1.21, 0.151, band);
+  figureAt(b, 0, 1.69, -0.46, 0, 1.06);
+  trog(b, 0, 0.016, 2.35, 1.21, 1.06);
+  for (let i = -3; i <= 3; i++) for (let j = 0; j < 3; j++) {
+    F.box(i * 0.334, 0.22 + 0.277 * j, 0.633, 0.326, 0.269, 0.062, Math.abs(i) === 3 && j === 1 ? band : fliese);
+  }
+  bogen(b, [0, 2.18, -0.166], [0, -0.16, 0.96], 1.06);
+  return [1.06, 4, true];
+}
+export const WÄNDE = { wand, guss, dreieck, moench, salz, badehalle };
