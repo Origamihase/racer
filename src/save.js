@@ -537,8 +537,12 @@ export function loadPictures() {
  * gehen weitere alte. Passt nicht einmal das neue allein, bleibt alles, wie es war. Ergebnis: true, wenn das Bild
  * gespeichert ist (sonst zeigt das Album für diese Folge die gezeichnete Karte).
  */
-export function storePicture(n, url) {
+export function storePicture(n, url, entry) {
   if (!Number.isInteger(n) || !isPicture(url) || url.length > PIC_MAX) return false;
+  // Die Folge steht schon vor der Aufnahme im Speicher (scenes/tv.js hookTv). Während das Bild kodiert wird,
+  // kann auch ein anderer Tab zurücksetzen. Dann beginnt die Zählung von vorn. Unmittelbar vor dem Schreiben
+  // im gespeicherten Album nachsehen, ob Nummer, Stream, Ort und Minute der Reise noch zusammengehören.
+  if (entry && !parseSave(savedText())?.album.list.some((e) => e.n === n && e.t === entry.t && e.p === entry.p && e.u === entry.u)) return false;
   const pics = loadPictures();
   pics.set(n, url);
   const keys = [...pics.keys()].sort((a, b) => a - b);
