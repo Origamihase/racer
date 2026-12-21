@@ -16,7 +16,7 @@ Braucht eine Aufgabe beides, etwa ein neues Bauwerk mit einem Insider, baut Code
 3. Fehler im Bereich des anderen melden, nicht selbst beheben. Ausnahme: Der Eigentümer hat eine Durchsicht oder ein Audit beauftragt. Auch dann gilt Regel 1.
 4. Kleine PRs mit einem Thema, einer nach dem anderen gemergt. Danach zuerst `main` holen, dann weiterarbeiten.
 5. Bei Konflikten in `README.md`, `tools/PRUEFEN.md` und `plan/CODEX_HANDOFF.md` bleiben die Einträge beider Seiten stehen.
-6. Codex trägt jeden seiner PRs kurz in [plan/CODEX_HANDOFF.md](plan/CODEX_HANDOFF.md) ein: Ursache, Änderung, Prüfung und was offen bleibt.
+6. Codex trägt jeden seiner PRs kurz in [plan/CODEX_HANDOFF.md](plan/CODEX_HANDOFF.md) ein: Ursache, Änderung, Prüfung und was offen bleibt. Ist die Datei gerade durch einen fremden offenen PR belegt, steht die Notiz so lange im Text des eigenen PRs und kommt nach dem Merge des fremden PRs in die Datei.
 
 ## Für beide
 
