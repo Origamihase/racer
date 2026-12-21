@@ -179,8 +179,8 @@ const CENTRE_R = 2;
 
 
 /**
- * Name des Hauptbrunnens eines Orts: aus seiner Kennung (dem Ort) gezogen unter den Namen der Arten, die zur Größe des
- * Orts passen und auf die Insel seines Platzes passen; der Ursprung und der Schöne Brunnen heißen, wie sie heißen.
+ * Der Name des Hauptbrunnens steht im Brunnenpass. Die Sonderbrunnen behalten ihren festen Titel,
+ * Brunnen ohne eigenen Titel bekommen einen Namen passend zur Bauform.
  */
 
 export function fountainName(place, size = sizeOf(place.pop ?? 0)) {
@@ -220,7 +220,7 @@ export function islandRadius(place) {
 }
 
 /**
- * Name des Navi-Ziels in einem Ort: sein Hauptbrunnen und der Ort, „Gänselieselbrunnen, Würzburg“.
+ * Name des Navi-Ziels in einem Ort: sein Hauptbrunnen und der Ort, „Frankoniabrunnen, Würzburg“.
  * name: der Ort, wie das Navi ihn schreibt (Standard: place.name).
  */
 export function goalName(place, name = place.name) {

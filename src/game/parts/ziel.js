@@ -42,7 +42,7 @@ const SPEECH_SLACK = 1.35;
 const FIN_WAIT = 8;
 // BrunnenTV am Navi-Ziel (Reise): Fahrplan der Folge in world/xxl/brunnentv.js (TV); das erste Gebot der nächsten
 // Runde kommt frühestens TV.pause Sekunden, nachdem der Wagen fahren darf.
-/** Das Ziel für OMI: „Marktbrunnen, Würzburg“ → „Marktbrunnen in Würzburg“ (ohne eigenen Namen „Brunnen in …“). */
+/** Das Ziel für OMI: „Frankoniabrunnen, Würzburg“ → „Frankoniabrunnen in Würzburg“ (ohne eigenen Namen „Brunnen in …“). */
 export function fountainIn(t) {
   const tail = ', ' + t.name;
   const g = t.goal || 'Brunnen in ' + t.name;

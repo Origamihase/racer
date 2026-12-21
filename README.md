@@ -36,10 +36,13 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
   nachts leuchten Scheinwerfer, Laternen und Fenster. Ab 5 Uhr wird es heller, um 7 Uhr ist wieder Tag.
   Der Bildschirm schaltet automatisch auf das dunkle Farbschema.
 - **BrunnenTV XXL:** Jedes Navi-Ziel ist der Hauptbrunnen eines Orts, und das Navi nennt ihn
-  („Marktbrunnen, Würzburg“). Am Ziel hält Mini Adam neben dem Brunnen, kurbelt das Fahrerfenster herunter und
+  („Frankoniabrunnen, Würzburg“). Am Ziel hält Mini Adam neben dem Brunnen, kurbelt das Fahrerfenster herunter und
   macht mit dem Megafon BrunnenTV aus dem Auto: In jeder Folge ruft er tief und langgezogen „Schöner Brunnen!“,
   der Chat jubelt, OMI lobt den Brunnen, und die Folge kommt ins Album. Jede Taste überspringt sie (den Ruf gibt es
   dann beim Losfahren), und die nächste Navi-Runde geht los.
+  Jeder der 427 Orte hat seinen [eigenen Brunnen](plan/BRUNNEN.md). In Düsseldorf schlagen zwei Kinder Rad,
+  in Zürich schwimmen Rosen im Becken und in Seattle springen die Strahlen aus einer Kuppel.
+  Herr Schönnbrun bewertet unter anderem die Spritzhöhe, die Zahl der Strahlen und die Symmetrie des sichtbaren Brunnens.
 - **Losfahren am Supercharger:** Der Stecker springt aus der Buchse, die Klappe schließt, der Tesla rollt aus dem
   Ladepark des Startorts (der Titel nennt ihn), und die Kamera geht ins Cockpit. In den ersten Minuten erklären kurze Tipps am Bildrand,
   was gerade dran ist (Ausfahrt nehmen, Spurpfeile im Navi, BrunnenTV mit <kbd>B</kbd>, Laden mit <kbd>L</kbd>,

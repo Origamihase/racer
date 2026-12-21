@@ -1274,7 +1274,7 @@ export class UI {
       // sich, als hätte vera.y für Fulda geboten. Entscheidung des Eigentümers 20.12.2026 zu Code-Audit 11 R35, Frage 2:
       // „‚Zwischenstopp‘ statt Gebot“. Am Brunnen selbst nennt die Zeile wieder das Ziel der Runde samt Gebot, R30-W1.)
       if (g.zwischen && t === g.zwischen.t && t === nv.target) bid = ZWISCHEN_ZEILE;
-      // (das Ziel ist ein Brunnen, „Marktbrunnen, Würzburg“; wo das nicht passt, steht nur der Ort da – mit seinem
+      // (das Ziel ist ein Brunnen, „Frankoniabrunnen, Würzburg“; wo das nicht passt, steht nur der Ort da – mit seinem
       // ganzen Namen: „Frankfurt“ ist nicht „Frankfurt (Oder)“)
       [km, short] = [nv.distance, pin + t.name];
     } else {
