@@ -405,7 +405,7 @@ Kurzinhalt: Adam nimmt an der Warsteiner Internationalen Montgolfiade teil und f
 - [Gag] 9:07 – „meine Streams sind schon fast tödlich, aber sicher“; „ich fühle mich wie in so einem Nachrichten-Network aus Amerika“ (9:29).
 - [Person] 10:05 – Nico (Fireworks and Balloons) macht auf seinen Kanal aufmerksam.
 - [Fakt] 10:13 – Adam würde zur Feier sogar „was mit Kohlensäure“ trinken (sonst Abneigung).
-- [Fakt] 10:29 – Brenner 2 x 2000 PS – „einfach sehr Sportwagen“; Sinkrate 3 m/s, „ich habe da kein gutes Gefühl“ (11:38).
+- [Fakt] 10:29 – Brenner mit 4.000 PS, zwei davon an Bord: „Zwei haben wir, 8.000 PS … sind einfach der Sportwagen“ (mit Whisper geprüft); Sinkrate 3 m/s, „ich habe da kein gutes Gefühl“ (11:38).
 - [Gag] 11:11 – „unter uns einfach nur eine kleine Holzplatte, oh nein“.
 - [Gag] 12:26 – Chat: „schade, dauernd Adam zu zeigen bei so einem schönen Anblick“; Lisa-Simpson-Ballon „aus lizenzrechtlichen Gründen … eh nur eine Parodie“.
 - [Fakt] 13:46 – Landen bis 20 Uhr, bevor es dunkel ist.

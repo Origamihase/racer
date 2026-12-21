@@ -109,7 +109,7 @@ Kurzinhalt: TV-Studiotour durch Köln mit Julian Schlichting als Guide: WDR-Stud
 - [Ort] 6:15 – Legendärer TV-Total-Kiosk bzw. Galerie mit Eistüte auf dem Dach; Fahrt durch frühere Drehorte (Harald-Schmidt-Show-Umfeld).
 - [Fakt] 6:40 – Regionale Spezialität "Leberwurst Osnabrück" (Hörfehler, unklar).
 - [Gag] 8:07 – Adam und Julian tun so, als wären sie gerade bei TV Total angekommen und völlig erstaunt.
-- [Gag] 9:55 – Zuschauer schicken immer wieder Pakete, obwohl Adam sie nicht mitschleppen kann: „wie soll ich denn diesen ganzen Ultra-HD-Fernseher mit nach Hause nehmen?“
+- [Gag] 9:55 – Zuschauer schicken immer wieder Pakete, obwohl Adam sie nicht mitschleppen kann: „Wie soll ich denn diesen ganzen Ultra-HDTV-Fernseher denn jetzt mit nach Hause nehmen?“ (mit Whisper geprüft)
 - [Ort] 10:18 – Schanzenstraße, ab 2003 TV-Total-Studio; Brainpool-Gelände, Schlag-den-Star-Studio (20 Meter links vom Haupteingang); im alten TV-Total-Studio jetzt Luke Mockridge.
 - [Fakt] 10:44 – Gerade 68 Zuschauer live.
 - [Gag] 11:00 – Idee, "Brötchen 2.0" zu machen (Anspielung auf früheren Gag), zwei leere Dönerläden.
