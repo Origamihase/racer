@@ -197,35 +197,57 @@ for (const S of STREAMS) {
     const g = sim.game;
     sim.step(60);
     let gezahlt = 0;
+    let danach = false;
+    let zw;
+    let ort;
+    // In den 1,5 s bis zum Abschied können weitere Spenden kommen (Rüttel 3: 55,55 €). Den Zwischenstand
+    // im selben Schritt wie das Ende nehmen, unmittelbar davor. Das Versprechen zählt schon jetzt.
+    const vorher = g.interim();
+    g.later(1.5, () => {
+      zw = g.interim();
+      ort = g.player.s;
+      g.player.events.push({ type: 'rail' }); // noch vom Bild davor
+    });
     g.endNach(reason, 'Prüfstand', 1.5);
     g.laterGeld(1.5, 10, () => {
       gezahlt++;
       g.donate('Prüfstand', 10, '', { label: 'Wetten' });
     });
-    const zw = g.interim();
+    g.later(1.5, () => { danach = true; });
+    ok(Math.round(g.interim().money * 100) === Math.round(vorher.money * 100) + 1000, `Ende im selben Bild (${reason}): die zugesagten 10 € fehlen`);
     sim.step(3);
     const o = g.over;
     ok(o && o.reason === reason, `Ende im selben Bild (${reason}): Der Stream endete nicht`);
     if (!o) continue;
+    ok(!danach, `Ende im selben Bild (${reason}): Nach der Abrechnung lief noch ein Auftrag der Fahrt`);
+    ok(!g.player.events.length, `Ende im selben Bild (${reason}): Ereignisse des vorherigen Bilds geblieben`);
+    ok(g.player.s === ort, `Ende im selben Bild (${reason}): Nach der Abrechnung fuhr der Wagen noch ${g.player.s - ort} m`);
     ok(gezahlt === 1 && o.breakdown.Wetten === 10, `Ende im selben Bild (${reason}): ${gezahlt}× gezahlt, im Abspann unter Wetten ${o.breakdown.Wetten ?? 0} €`);
     ok(Math.round(o.money * 100) === Math.round(g.money * 100), `Ende im selben Bild (${reason}): Abspann ${o.money} €, Kasse danach ${Math.round(g.money * 100) / 100} €`);
     ok(Math.round(zw.money * 100) === Math.round(o.money * 100), `Ende im selben Bild (${reason}): Zwischenstand ${zw.money} €, Abspann ${o.money} €`);
   }
   // e) geblitzt, gleich danach endet der Stream – aus der Pause („Stream beenden“) oder mit dem letzten Rempler (Code-Audit
   //    11 R37-G1, 20.12.2026: Das Bußgeld kam 0,6 s nach dem Blitz über later, und der Abspann buchte es nie)
+  const ohneBussgeld = (buch) => Object.entries(buch).reduce((sum, [k, v]) => k === 'Bußgeld' ? sum : sum + Math.round(v * 100), 0);
   for (const [reason, nach] of [['quit', 0], ['quit', 0.3], ['werkstatt', 0.5]]) {
     const sim = makeStream({ driver: DRIVERS.mittel, seed: 7, endless: true });
     const g = sim.game;
     sim.step(60);
-    const vorher = Math.round(g.money * 100);
+    const kasse = Math.round(g.money * 100);
+    const gebucht = ohneBussgeld(g.breakdown);
+    const vorher = Math.round(g.interim().money * 100);
     g.passCamera(true, () => {}, 120);
+    // Die 100 € stehen mit dem Blitz fest. Bis zum Ende kommt auch hier mitunter Geld dazu.
+    const sofort = Math.round(g.interim().money * 100);
     if (nach) sim.step(nach);
     const zw = g.interim();
     g.end(reason);
     const o = g.over;
     const k = `Blitz, ${nach} s danach Ende (${reason})`;
     ok(o.stats.photos === 1 && o.breakdown['Bußgeld'] === -100, `${k}: ${o.stats.photos} Blitz, im Abspann unter Bußgeld ${o.breakdown['Bußgeld'] ?? 0} €`);
-    ok(Math.round(o.money * 100) === vorher - 10000, `${k}: Abspann ${o.money} €, vor dem Blitz ${vorher / 100} €`);
+    ok(sofort === vorher - 10000, `${k}: Zwischenstand beim Blitz ${sofort / 100} €, vor dem Blitz ${vorher / 100} €`);
+    const dazu = ohneBussgeld(o.breakdown) - gebucht;
+    ok(Math.round(o.money * 100) === kasse + dazu - 10000, `${k}: Abspann ${o.money} €, vor dem Blitz ${kasse / 100} €, sonstige Buchungen ${dazu / 100} €`);
     ok(Math.round(zw.money * 100) === Math.round(o.money * 100), `${k}: Zwischenstand ${zw.money} €, Abspann ${o.money} €`);
     ok(!g.queue.some((q) => q.geld), `${k}: Nach dem Ende steht noch Geld in der Warteschlange`);
   }

@@ -1036,8 +1036,15 @@ export class Game {
             if (first) reportError(e, 'Bild');
             else first = { e };
           }
+          // endNach hat die Fahrt abgerechnet und über zahltAus auch das übrige Geld gebucht. Kein
+          // weiterer Auftrag und kein Schritt am Steuer mehr hinter dem Abspann (abspannzahlen-test).
+          if (this.over) {
+            p.events.length = 0; // sonst liest main.js die Rempler an der Leitplanke vom Bild davor noch einmal
+            break;
+          }
         }
         if (first) throw first.e;
+        if (this.over) return;
       }
     }
 
