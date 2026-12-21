@@ -59,7 +59,9 @@ export class Verkehrsmuster {
     if (g.offAutobahn || trip.section.kind !== 'ab' || g.traffic.passive === true || g.tv || (g.navi && g.navi.stopping) || g.bau.active || s <= this.quietUntil) return false;
     const end = s + (MUSTER.clear[kind] ?? 1500);
     // (Gabelungen, an denen der Plan geradeaus fährt, stören nicht: s0 = end)
-    return !forkBetween(trip, end, end, s);
+    // Der Wagen ist schon gefahren, Trip entscheidet erst nach Game.update über die Ausfahrt. Auch
+    // die Gabelung im eben gefahrenen Stück zählt noch (spielspass-test).
+    return !forkBetween(trip, end, end, Math.min(trip.s, s));
   }
 
   update() {
