@@ -35,13 +35,16 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
 const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const L = await import('../src/world/kit/layout.js');
+const { ENTWUERFE } = await import('../src/world/kit/brunnen-namen.js');
 const BP = await import('../src/world/kit/brunnenpass.js');
 // der Name sagt den Brunnen: mit Figur oder als echter Brunnen nach dem Pass (Bergmannsbrunnen, Gerechtigkeitsbrunnen),
 // sonst nach der Art (Gänseliesel → Figur, Markt → Säule, Löwe → Löwen …)
 const nameFits = (place, kind) => {
   const pass = BP.passOf(place);
   const name = L.fountainName(place);
-  return pass.name ? name === pass.name && (pass.real || BP.FIG_NAMES[pass.fig] === name) : L.kindOfName(name) === kind;
+  if (!pass.name) return !pass.fig && L.kindOfName(name) === kind;
+  const [fig, art, titel] = ENTWUERFE[place.key] ?? [];
+  return name === pass.name && (pass.real || (name === titel && fig === pass.fig && 'fountain' + art === kind));
 };
 const L_ = L;
 const dataPath = process.argv[2] ? pathToFileURL(resolve(process.argv[2])).href : new URL('../src/map/data.js', import.meta.url).href;
@@ -368,7 +371,11 @@ for (const row of PLACES) {
   const THIRD = ['fountainGothic', 'fountainPump', 'fountainSphere', 'fountainCascade', 'fountainObelisk', 'fountainPilz', 'fountainWood', 'fountainTempel', 'fountainWallace', 'fountainDolphin', 'fountainStar', 'fountainBamboo'];
   const count = new Map();
   const byLook = new Map();
+  const namen = new Set();
   for (const p of all) {
+    const name = L.fountainName(p);
+    ok(!namen.has(name), `${p.name}: den Namen „${name}“ trägt schon ein anderer Hauptbrunnen`);
+    namen.add(name);
     const k = L.goalKind(p);
     count.set(k, (count.get(k) ?? 0) + 1);
     const looks = L.profileOf(p).looks.map(([l]) => l);
@@ -378,7 +385,7 @@ for (const row of PLACES) {
     }
     if (k === 'fountainOrigin' || k === 'fountainBoss') continue;
     const choices = L.fountainChoices(p).map(([c]) => c);
-    const own = ['Rom', 'Tokio', 'Osaka', 'Baden-Baden'].includes(p.key);
+    const own = L.ownKind(p) === k || BP.REAL[p.key]?.kinds.includes(k);
     ok(own || choices.includes(k), `${p.name}: ${k} gehört weder zu seiner Bauweise noch zu seiner Größe`);
     ok(L.FOUNTAIN_R[k] <= L.islandRadius(p) - L.ISLAND.kerb + 1e-9, `${p.name}: ${k} passt nicht auf seine Insel`);
     if (p.cc !== 'DE') ok(!GERMAN.has(k) || looks.some((l) => L.STYLE_KINDS[l]?.includes(k)), `${p.name} (${p.cc}): deutscher Brunnen ${k} im Ausland`);

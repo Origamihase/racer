@@ -13,6 +13,7 @@
 // Platzhalter: {brunnen} der Name des Brunnens, {ort} der Ort, {stein} der Stein, {n} die Folge.
 // Reine Daten und Logik ohne Grafik (läuft unter Node).
 import { places } from '../map/graph.js';
+import { JETS_V } from '../world/kit/nebenbrunnen.js';
 import { passOf, STONES } from '../world/kit/brunnenpass.js';
 import { profileOf, fountainName, SPECIAL } from '../world/kit/layout.js';
 
@@ -40,7 +41,7 @@ export const FIGUR = {
   },
   kaiser: {
     mega: ['Majestät, hier ist BrunnenTV!', 'Ein Hoch auf den Kaiser! Und Brunnen!', 'Ehre, wem Ehre gebührt: dem Brunnen!'],
-    chat: ['Majestät 👑', 'Der Kaiser lässt grüßen', 'Kaiserwetter am Brunnen 👑☀️', 'Verbeugung vor dem Kaiser 🙇'],
+    chat: ['Majestät 👑', 'Der Kaiser lässt grüßen', 'Kaiserlicher Auftritt 👑', 'Verbeugung vor dem Kaiser 🙇'],
     omi: ['Ein Kaiser auf dem Brunnen. Ich habe ihm unseren Stream als Audienz eingetragen.', 'Majestät steht trocken, das Becken ist voll. So soll es sein.'],
   },
   justitia: {
@@ -76,7 +77,7 @@ export const FIGUR = {
   narr: {
     mega: ['Helau und Alaaf! BrunnenTV!', 'Hallo, lieber Narr! Schöne Kappe!', 'Narrenfreiheit am Brunnen!'],
     chat: ['Helau! 🤡', 'Der Narr ist auf Sendung 😂', 'Narrenkappe am Brunnen 🎭', 'Konfetti für den Narren! 🎉'],
-    omi: ['Ein Narr auf dem Brunnen. Ich glaube, er macht sich über das Becken lustig.', 'Der Narr läutet mit seiner Schelle. Ich habe zurückgeklingelt.'],
+    omi: ['Ein Narr auf dem Brunnen. Ich glaube, er macht sich über das Becken lustig.', 'An den Zipfeln der Kappe hängen Schellen. Da klingelt es bei mir.'],
   },
   rotkaeppchen: {
     mega: ['Hallo Rotkäppchen! Wo ist der Wolf?', 'Es war einmal ein schöner Brunnen!', 'Rotkäppchen, hier ist BrunnenTV!'],
@@ -121,7 +122,7 @@ export const FIGUR = {
   baer: {
     mega: ['Hallo, lieber Bär! Brummbrumm!', 'Ein Bär am Brunnen! BrunnenTV!', 'Bärenstark, dieser Brunnen!'],
     chat: ['BÄÄÄR 🐻', 'Bärenstark 🐻💪', 'Der Bär hat Durst 🐻💦', 'Kuschelbär am Brunnen ❤'],
-    omi: ['Der Bär sitzt am Becken und schaut zu. Ich glaube, im Herzen ist er aus Plüsch.', 'Ein Bär am Brunnen. Bitte nicht füttern, er ist nur eine Figur.'],
+    omi: ['Der Bär sitzt am Brunnen und schaut zu. Ich glaube, im Herzen ist er aus Plüsch.', 'Ein Bär am Brunnen. Bitte nicht füttern, er ist nur eine Figur.'],
   },
   loewe: {
     mega: ['Hallo, stolzer Löwe!', 'Brüllend schöner Brunnen!', 'Der Löwe brüllt: BrunnenTV!'],
@@ -136,7 +137,7 @@ export const FIGUR = {
   pferd: {
     mega: ['Hallo, schönes Pferd!', 'Hü hott! Hier ist BrunnenTV!', 'Pferdestärken treffen Plätschern!'],
     chat: ['Pferdchen 🐴', 'Mehr PS als der Tesla? 🐴😂', 'Das Pferd hat Durst 🐴💦', 'Wiiiehhh 🐴'],
-    omi: ['Ein Pferd am Brunnen. Früher wurden hier Pferde getränkt, heute Zuschauer.', 'Eine einzige Pferdestärke. Der Tesla hat ein paar mehr.'],
+    omi: ['Ein Pferd am Brunnen. Eine Pferdestärke auf dem Parkplatz.', 'Eine einzige Pferdestärke. Der Tesla hat ein paar mehr.'],
   },
   hirsch: {
     mega: ['Hallo, stolzer Hirsch!', 'Ein Hirsch am Brunnen! BrunnenTV!', 'Was für ein Geweih!'],
@@ -149,7 +150,7 @@ export const FIGUR = {
     omi: ['Der Hahn kräht nicht. Ich habe es für ihn erledigt: Kikeriki.', 'Ein Gockel am Brunnen. Er ist hier eindeutig der Chef.'],
   },
   fisch: {
-    mega: ['Blubb blubb! Hier ist BrunnenTV!', 'Hallo, lieber Fisch!', 'Ein Fisch springt aus den Wellen!'],
+    mega: ['Blubb blubb! Hier ist BrunnenTV!', 'Hallo, lieber Fisch!', 'Wer hat hier Flossen? Hallo!'],
     chat: ['Blubb 🐟', 'Der Fisch macht einen Sprung 😂🐟', 'Fischbrunnen ❤', 'Fischbrötchen wann? 🐟🥖'],
     omi: ['Der Fisch springt aus den Wellen. Er hat sich den Platz gut ausgesucht.', 'Ein Fisch am Brunnen. Endlich hat er genug Wasser.'],
   },
@@ -166,7 +167,7 @@ export const FIGUR = {
   gans: {
     mega: ['Hallo, liebe Gans! Schnatter!', 'Gänse und Brunnen! BrunnenTV!', 'Schnatter schnatter! Hallo!'],
     chat: ['Schnatter 🪿', 'Gänseliesel? 🪿❤', 'Die Gans wackelt bestimmt 😂', 'Gänsebrunnen 😍'],
-    omi: ['Die Gans schnattert nicht. Sie ist eine Figur. Ich schnattere für sie.', 'Ich habe die Gans gezählt. Es ist eine. Genau richtig für einen Brunnen.'],
+    omi: ['Die Gans schnattert nicht. Sie ist eine Figur. Ich schnattere für sie.', 'Ich habe der Gans die Vorfahrt gelassen. Wir stehen immer noch hier.'],
   },
   anker: {
     mega: ['Ahoi! Anker gesetzt! BrunnenTV!', 'Ahoi, ihr Landratten!', 'Leinen los für BrunnenTV!'],
@@ -186,7 +187,7 @@ export const FIGUR = {
   },
   globus: {
     mega: ['Hallo Welt! Hier ist BrunnenTV!', 'Die ganze Welt auf einem Brunnen!', 'Weltkugel, wir grüßen dich!'],
-    chat: ['Hallo Welt 🌍', 'Wo sind wir auf dem Globus? 🌍', 'Weltreise am Brunnen 😂🌍', 'Die Erde ist rund, der Brunnen auch'],
+    chat: ['Hallo Welt 🌍', 'Wo sind wir auf dem Globus? 🌍', 'Weltreise am Brunnen 😂🌍', 'Eine ganze Erde am Brunnen'],
     omi: ['Auf der Weltkugel habe ich unseren Standort gesucht. Wir sind genau hier.', 'Die ganze Welt auf einem Brunnen. Ich habe sie einmal gedreht. Sie dreht sich nicht.'],
   },
   zahnrad: {
@@ -195,9 +196,9 @@ export const FIGUR = {
     omi: ['Das Zahnrad greift in nichts. Aber es sieht sehr fleißig aus.', 'Ein Zahnrad am Brunnen. Als Maschine fühle ich mich hier verstanden.'],
   },
   zirbel: {
-    mega: ['Eine Zirbelnuss! Hallo!', 'Hallo Zirbel! Was für ein Zapfen!', 'Zirbel obenauf! BrunnenTV!'],
+    mega: ['Eine Zirbelnuss! Hallo!', 'Hallo Zirbel! Was für ein Zapfen!', 'Zirbel gesichtet! BrunnenTV!'],
     chat: ['Die Zirbelnuss ✨', 'Ist das ein Tannenzapfen? 🌲😂', 'Zirbel! Wie in Augsburg'],
-    omi: ['Die Zirbelnuss ist kein Tannenzapfen. Ich wurde dazu mehrfach korrigiert.', 'Eine Zirbelnuss ganz oben. Ich habe die Schuppen gezählt und mich verzählt.'],
+    omi: ['Die Zirbelnuss ist kein Tannenzapfen. Ich wurde dazu mehrfach korrigiert.', 'Eine Zirbelnuss am Brunnen. Ich habe die Schuppen gezählt und mich verzählt.'],
     fassung: {
       gold: {
         mega: ['Eine goldene Zirbelnuss! Hallo!', 'Gold am Brunnen! BrunnenTV!'],
@@ -218,6 +219,372 @@ export const FIGUR = {
  * dazu fakt (ein Zuschauer weiß etwas darüber; nur, was sicher stimmt). Sie gehen den Sätzen der Figur vor.
  */
 export const ECHT = {
+  'Berchtesgaden': {
+    mega: ['Grüß Gott, Berchtesgaden!', 'Hallo, Mutter mit dem Krug!'],
+    chat: ['Den Krug hält sie schräg 🏺'],
+    omi: ['Die Frau kippt ihren Krug aus. Bis zur letzten Runde hält sie bestimmt noch durch.'],
+    fakt: 'In Berchtesgaden blieb Adam eine Mutter in Erinnerung, die Wasser ausschüttet.',
+  },
+  'Funchal': {
+    mega: ['Olá, Funchal!', 'Hallo, Doppelbrunnen!'],
+    chat: ['Zwei Brunnen für eine Folge 😍'],
+    omi: ['Zwei Becken nebeneinander. Beide haben eine eigene Schale und eine Fontäne.'],
+    fakt: 'In Funchal hieß es 2024 bei BrunnenTV „schöner Doppelbrunnen“.',
+  },
+  'Konstanz': {
+    mega: ['Hallo, kleiner Pinguin!', 'Hallo, Pinguinbrunnen!'],
+    chat: ['Ein Pinguin am Bodensee 🐧'],
+    omi: ['Der kleine Pinguin steht auf einem Felsen. Ich habe ihm den Weg zum Südpol berechnet.'],
+    fakt: 'In Konstanz hat Adam bei BrunnenTV nach dem Brunnen mit der Pinguinfigur gesucht.',
+  },
+  'Magdeburg': {
+    mega: ['Grüße vom Ulrichsplatz!', 'Hallo, Lichterbrunnen am Ulrichsplatz!'],
+    chat: ['Platz zum Durchlaufen 🏃'],
+    omi: ['Die Düsen lassen eine Bahn frei. Bestens geeignet für BrunnenTV Sport.'],
+    fakt: 'In Magdeburg kommentierte 2018 ein Stadtführer Adams Sprint durch den Brunnen.',
+  },
+  'Miami': {
+    mega: ['Hello, Miami!', 'Hallo, Hundebrunnen!'],
+    chat: ['Der Napf ganz unten 🐶'],
+    omi: ['Ganz unten steht ein Napf. Für meine Bodenfreiheit ist das genau die richtige Höhe.'],
+    fakt: 'In Miami hat Adam den schönen Hundebrunnen gleich zweimal besungen.',
+  },
+  'Monaco': {
+    mega: ['Bonjour, Monaco!', 'Hallo, Wasserspiel der Einkaufspassage!'],
+    chat: ['Eine Gasse aus Bögen 🛍️'],
+    omi: ['Die Bögen überspannen den schmalen Streifen in der Mitte. Durchfahren würde ich nicht.'],
+    fakt: 'In Monaco filmte BrunnenTV 2022 ein Wasserspiel in der Einkaufsmeile.',
+  },
+  'Ravensburg': {
+    mega: ['Ganz subtil, Ravensburg!', 'Hallo, Der subtile Kanal!'],
+    chat: ['Gilt der Kanal als Brunnen? 🤔'],
+    omi: ['Kaum höher als der Straßenrand und schön lang. Der subtile Brunnen von Ravensburg.'],
+    fakt: 'Schon in Folge fünf von BrunnenTV wurde ein Wasserlauf zum Brunnen erklärt.',
+  },
+  'Santa Monica': {
+    mega: ['Hello, Santa Monica!', 'Hallo, Trinkbrunnen am Pier!'],
+    chat: ['Nur ein Schluck am Pier 🚰'],
+    omi: ['Ein kleines Trinkbecken auf einer Säule. Für meinen Wischwassertank reicht es nicht.'],
+    fakt: 'Am Pier von Santa Monica ging es 2022 um die Frage, ob ein Trinkbrunnen zählt.',
+  },
+  'Wilhelmshaven': {
+    mega: ['Moin, Wilhelmshaven!', 'Hallo, Gezeitenbrunnen!'],
+    chat: ['Wo steht der Pegel? 🌊'],
+    omi: ['Am Pegel kann ich die Höhe ablesen. Für Ebbe und Flut muss ich länger warten.'],
+    fakt: 'Der Gezeitenbrunnen in Wilhelmshaven soll Ebbe und Flut zeigen.',
+  },
+  'Zürich': {
+    mega: ['Grüezi, Zürich!', 'Hallo, Rosenbrunnen!'],
+    chat: ['Ein Meer aus Rosen 🌹'],
+    omi: ['Auf dem Wasser schwimmen Rosen in drei Farben. Ich würde sie nur ungern zählen.'],
+    fakt: 'In Zürich staunte Adam über einen Brunnen voller Rosen.',
+  },
+  'Arona': {
+    mega: ['Hola, Las Américas!', 'Hallo, Wassermusik von Las Américas!'],
+    chat: ['Wie eine Welle vor der Bühne 🎶'],
+    omi: ['Die Bögen stehen wie die Tasten eines Klaviers nebeneinander. Wer spielt mit?'],
+    fakt: 'Auf Teneriffa gab es bei BrunnenTV eine Spezialfolge mit Musik.',
+  },
+  'Rostock': {
+    mega: ['Moin, Rostock!', 'Hallo, Brunnen der Lebensfreude!'],
+    chat: ['Die Pyramide aus Menschen!'],
+    omi: ['Vier in der Mitte und rundherum Tiere. Das nenne ich einen Familienausflug.'],
+    fakt: 'Das Rostocker Vorbild auf dem Universitätsplatz zeigt 16 Skulpturen.',
+  },
+  'Detroit': {
+    mega: ['Hello, Belle Isle!', 'Hallo, James Scott Memorial Fountain!'],
+    chat: ['Kleine Becken im großen 😍'],
+    omi: ['Acht kleine Becken um die Mitte. Den Löwen habe ich beim Zählen entdeckt.'],
+    fakt: 'Der Marmorbrunnen im Belle Isle Park wurde 1925 fertiggestellt.',
+  },
+  'Palermo': {
+    mega: ['Buongiorno, Palermo!', 'Hallo, Fontana Pretoria!'],
+    chat: ['Die vier Treppen 😍'],
+    omi: ['Vier Treppen führen zum inneren Kreis. Die Figuren nehmen mir die Parkplatzsuche ab.'],
+    fakt: 'Die Fontana Pretoria kam in Einzelteilen aus Florenz nach Palermo.',
+  },
+  'Dublin': {
+    mega: ['Hello, Anna Livia!', 'Hallo, Anna Livia!'],
+    chat: ['Die liegende Frau am Wasser 💚'],
+    omi: ['Anna Livia ruht sich im langen Becken aus. Ich aktiviere den Ruhemodus.'],
+    fakt: 'Anna Livia verkörpert den Fluss Liffey. Das Vorbild stand früher in der O’Connell Street.',
+  },
+  'Valencia': {
+    mega: ['Hola, Valencia!', 'Hallo, Fuente del Turia!'],
+    chat: ['Acht Frauen um den Turia 👀'],
+    omi: ['Acht Frauen säumen das ovale Becken. In der Mitte ruht der Flussgott.'],
+    fakt: 'Die acht Frauen am Original stehen für die Bewässerungskanäle der Region.',
+  },
+  Erlensee: {
+    mega: ['Hallo Langendiebach!', 'Zwei Pfeiler, ein Brunnen!'],
+    chat: ['Die steinernen Locken 😍'],
+    omi: ['Zwei rote Pfeiler tragen den Querbalken. Oben kringelt sich der Stein.'],
+    fakt: 'Der Dorfbrunnen in Langendiebach trägt die Jahreszahl 1699.',
+  },
+  'Bad Vilbel': {
+    mega: ['Grüße in den Kurpark!', 'Was für ein Dach!'],
+    chat: ['Die roten Blüten unter den Säulen 🌺'],
+    omi: ['Unter dem flachen grünen Dach hat die Figur den besten Platz im Kurpark.'],
+    fakt: 'Der Friedrich-Karl-Sprudel steht im Kurpark von Bad Vilbel.',
+  },
+  Hamburg: {
+    mega: ['Moin, Binnenalster!', 'Ein Strahl für Hamburg!'],
+    chat: ['Die Alsterfontäne gehört einfach dazu ⚓'],
+    omi: ['Eine einzige Düse. Für diesen Auftritt braucht Hamburg keine zweite.'],
+    fakt: 'Die Idee für die Alsterfontäne kam beim Blick auf den Jet d’eau in Genf.',
+  },
+  'Halle an der Saale': {
+    mega: ['Grüße an die Saale!', 'Hallo Ziegelwiese!'],
+    chat: ['Der ovale Teich von oben 👀'],
+    omi: ['Der Teich ist oval. Meine Sensoren bleiben vorsichtshalber am Ufer.'],
+    fakt: 'Der Fontänenteich auf der Ziegelwiese war einmal eine Lehmgrube.',
+  },
+  Paris: {
+    mega: ['Bonjour, Paris!', 'Salut, les quatre dames!'],
+    chat: ['Die vier Pariserinnen 💚'],
+    omi: ['Vier Frauen tragen das Dach. Eine fünfte Person müsste nur den Becher halten.'],
+    fakt: 'Die grünen Wallace-Brunnen verdanken ihren Namen Richard Wallace.',
+  },
+  Koblenz: {
+    mega: ['Hallo Schängel!', 'Vorsicht, der spuckt!'],
+    chat: ['Fenster hoch, der Schängel kommt 😂'],
+    omi: ['Der Junge steht auf einer Säule über dem Achteck. Ich kenne seine Reichweite.'],
+    fakt: 'Der echte Schängel spuckt in Abständen sogar über den Beckenrand hinaus.',
+  },
+  Heidelberg: {
+    mega: ['Herkules, grüß den Neckar!', 'Hallo Heidelberger Markt!'],
+    chat: ['Starke Säule, starker Kerl 💪'],
+    omi: ['Herkules steht auf der Säule. Ob er sie wohl auch tragen könnte?'],
+    fakt: 'Herkules erinnert auf dem Marktplatz an den Wiederaufbau Heidelbergs.',
+  },
+  'Freiburg im Breisgau': {
+    mega: ['Grüße vom Münsterplatz!', 'Freiburg, so viele Figuren!'],
+    chat: ['Das Achteck am Münster 😍'],
+    omi: ['Die Figuren verteilen sich auf den Turm. Mein Aufzug endet am Beckenrand.'],
+    fakt: 'Der Freiburger Fischbrunnen steht heute vor dem Kornhaus am Münsterplatz.',
+  },
+  Danzig: {
+    mega: ['Dzień dobry, Neptun!', 'Grüße vom Langen Markt!'],
+    chat: ['Der Dreizack vor dem Artushof 🔱'],
+    omi: ['Neptun hat seinen Dreizack dabei. Diesmal fahren wir nicht an ihm vorbei.'],
+    fakt: 'Der Danziger Neptun steht auf dem Langen Markt vor dem Artushof.',
+  },
+  Görlitz: {
+    mega: ['Hallo Görlitz!', 'Neptun, grüß den Untermarkt!'],
+    chat: ['Der Wächter am Untermarkt 🔱'],
+    omi: ['Der Dreizack gehört Neptun. Die drei Zinken würde ich gern als Antenne testen.'],
+    fakt: 'Auf dem Görlitzer Untermarkt steht der Neptunbrunnen von Johann Georg Mattausch.',
+  },
+  Flensburg: {
+    mega: ['Moin, Nordermarkt!', 'Hej, Neptun!'],
+    chat: ['Danske version wann? 🇩🇰'],
+    omi: ['Neptun wacht über den Brunnen. Ich übernehme die Parkplatzsuche.'],
+    fakt: 'In Flensburg gab es am Neptunbrunnen eine dänische Ausgabe von BrunnenTV.',
+  },
+  Bremen: {
+    mega: ['Moin vom Domshof!', 'Neptun, Ahoi!'],
+    chat: ['Neptun auf seinem Wagen 🔱'],
+    omi: ['Vor Neptuns Wagen stehen zwei Pferde. Meine Reifendruckanzeige bleibt leer.'],
+    fakt: 'Der Neptun auf dem Bremer Domshof ist ein Werk von Waldemar Otto.',
+  },
+  Wuppertal: {
+    mega: ['Grüße nach Elberfeld!', 'Was für ein Jubiläum!'],
+    chat: ['Der rote Neptun 😍'],
+    omi: ['Bei so vielen Etagen möchte ich den Wasserdruck unten nicht bezahlen.'],
+    fakt: 'Der Jubiläumsbrunnen am Neumarkt hat ein Vorbild im italienischen Trient.',
+  },
+  Erfurt: {
+    mega: ['Salve, Minerva!', 'Grüße vom Domplatz!'],
+    chat: ['Helm und Schild, sicher ist sicher 🛡️'],
+    omi: ['Minerva hat Speer, Helm und Schild. Ihr fehlt nur noch die Warnweste.'],
+    fakt: 'Minerva steht seit dem 18. Jahrhundert auf dem Brunnen am Erfurter Domplatz.',
+  },
+  Dresden: {
+    mega: ['Hallo Bellona!', 'Frieden am Brunnen!'],
+    chat: ['Acht Ecken und eine Maske 👀'],
+    omi: ['Bellona wacht oben auf der Säule. Unten hat die Maske den Mund offen.'],
+    fakt: 'Auf dem Dresdner Friedensbrunnen steht ausgerechnet die Kriegsgöttin Bellona.',
+  },
+  Würzburg: {
+    mega: ['Grüß dich, Frankonia!', 'Grüße an die Residenz!'],
+    chat: ['Das Fähnchen über den Köpfen 🚩'],
+    omi: ['Oben hält Frankonia das Fähnlein. Die drei Herren darunter bleiben gelassen.'],
+    fakt: 'Der Frankoniabrunnen steht vor der Würzburger Residenz.',
+  },
+  Trier: {
+    mega: ['Petrus, hast du den Schlüssel?', 'Hallo Trierer Hauptmarkt!'],
+    chat: ['Sechs Ecken für Petrus 🔑'],
+    omi: ['Sechs Ecken, vier Figuren und darüber Petrus. Das ist eine eigene Sitzordnung.'],
+    fakt: 'Die vier Gestalten unter Petrus stehen für die vier Kardinaltugenden.',
+  },
+  Eisenach: {
+    mega: ['Georg, wo ist der Drache?', 'Grüße an die Wartburg!'],
+    chat: ['Der Ritter mit dem Schwert ⚔️'],
+    omi: ['Ritter Georg hat das Schwert schon gezogen. Der Drache darf gern zu Hause bleiben.'],
+    fakt: 'Der Georgsbrunnen auf dem Markt erinnert an den Drachentöter Georg.',
+  },
+  Bayreuth: {
+    mega: ['Hoch zu Ross in Bayreuth!', 'Grüße vom Residenzplatz!'],
+    chat: ['Eine Pferdestärke für Bayreuth 🐴'],
+    omi: ['Der Markgraf sitzt hoch zu Ross. Die vier Gruppen darunter stehen für Flüsse.'],
+    fakt: 'Die vier Flüsse am Markgrafenbrunnen entspringen im Fichtelgebirge.',
+  },
+  Leipzig: {
+    mega: ['Hallo Augustusplatz!', 'Was für ein Obelisk!'],
+    chat: ['Die Pferde am Obelisken 🐴'],
+    omi: ['Über den Pferden ragt der Obelisk auf. Den findet sogar mein altes Navi.'],
+    fakt: 'Die Pferde des Leipziger Mendebrunnens sind eigentlich Fabelwesen mit Fischschwanz.',
+  },
+  Düsseldorf: {
+    mega: ['Helau, Radschläger!', 'Handstand am Rhein!'],
+    chat: ['Beide kopfüber 🤸'],
+    omi: ['Bei den beiden Radschlägern sind die Füße ganz oben. Meine Kamera stimmt also.'],
+    fakt: 'Der Radschlägerbrunnen steht am Düsseldorfer Burgplatz.',
+  },
+  Basel: {
+    mega: ['Salü, Basel!', 'Hallo Wasserwerkstatt!'],
+    chat: ['Das ist ja ein ganzes Orchester ⚙️'],
+    omi: ['Räder, Schaufeln und Rohre. Mein Diagnosegerät möchte mitspielen.'],
+    fakt: 'Jean Tinguely baute den Fasnachtsbrunnen am ehemaligen Basler Stadttheater.',
+  },
+  Helsinki: {
+    mega: ['Moi, Manta!', 'Grüße vom Markt in Helsinki!'],
+    chat: ['Die Seelöwen am Rand 😍'],
+    omi: ['Vier Seelöwen schauen zur Mitte. Da steht Amanda und hat den besten Überblick.'],
+    fakt: 'Zum ersten Mai bekommt Havis Amanda traditionell eine Studentenmütze.',
+  },
+  'New York City': {
+    mega: ['Hello, Central Park!', 'Hallo Wasserengel!'],
+    chat: ['Die Flügel über der Schale 🪽'],
+    omi: ['Ein Engel über zwei Schalen. Den Platz im Central Park habe ich gespeichert.'],
+    fakt: 'Emma Stebbins schuf den Wasserengel der Bethesda Fountain.',
+  },
+  London: {
+    mega: ['Hello, Trafalgar Square!', 'London, what a fountain!'],
+    chat: ['Die breiten Schalen 😍'],
+    omi: ['Die flachen Schalen werden nach oben kleiner. Der Strahl hat noch Platz.'],
+    fakt: 'Am Trafalgar Square stehen zwei große Springbrunnen.',
+  },
+  Vatikanstadt: {
+    mega: ['Buongiorno, San Pietro!', 'Eine Schale verkehrt herum!'],
+    chat: ['Der steinerne Regenschirm ☂️'],
+    omi: ['Die obere Schale ist umgedreht. So verteilt sie das Wasser wie ein Schirm.'],
+    fakt: 'Madernos Brunnen auf dem Petersplatz hat einen fast identischen Zwilling.',
+  },
+  Seattle: {
+    mega: ['Hello, Seattle Center!', 'Eine Kuppel voller Düsen!'],
+    chat: ['Der halbe Silberball 🪩'],
+    omi: ['Die Düsen sitzen auf einer silbernen Halbkugel. Ich zähle lieber von hier.'],
+    fakt: 'Die International Fountain entstand zur Weltausstellung 1962 in Seattle.',
+  },
+  Barcelona: {
+    mega: ['Hola, Montjuïc!', 'Magie am Brunnen!'],
+    chat: ['Der innere Kranz ist höher 😍'],
+    omi: ['Zwei Kränze um die Mitte. Von außen nach innen wächst die Wasserkrone.'],
+    fakt: 'Die Font Màgica am Montjuïc wurde für die Weltausstellung 1929 gebaut.',
+  },
+  Jerewan: {
+    mega: ['Barew, Jerewan!', 'Grüße vom Platz der Republik!'],
+    chat: ['Die Welle aus Düsen 🎶'],
+    omi: ['Die Düsen stehen in Reihen. Für die Melodie ist heute das Radio zuständig.'],
+    fakt: 'Das Vorbild auf dem Platz der Republik verbindet Wasser mit Musik.',
+  },
+  'Los Angeles': {
+    mega: ['Hello, Los Angeles!', 'Let’s dance!'],
+    chat: ['Die Bögen kreuzen sich 💃'],
+    omi: ['Die Wasserbögen tanzen paarweise. Ich übernehme den Takt mit dem Blinker.'],
+    fakt: 'In Los Angeles gab es 2022 BrunnenTV auf Englisch an der Dancing Fountain.',
+  },
+  Mannheim: {
+    mega: ['Grüße vom Friedrichsplatz!', 'Hallo Wasserturm!'],
+    chat: ['Der hohe Strahl in der Mitte ⛲'],
+    omi: ['Um die Mitteldüse stehen die kleinen Düsen Spalier. Sehr ordentlich.'],
+    fakt: 'Am Mannheimer Friedrichsplatz gehören die Wasserspiele zum Ensemble am Wasserturm.',
+  },
+  Mailand: {
+    mega: ['Ciao, Milano!', 'Alle Fontanellen!'],
+    chat: ['Die vielen kleinen Fontänen ⛲'],
+    omi: ['Erst die kleinen Bögen, dann die hohen Strahlen. Alle Fontanellen sind da.'],
+    fakt: 'Die Mailänder nennen den Brunnen vor dem Castello auch Hochzeitstorte.',
+  },
+  Nizza: {
+    mega: ['Bonjour, Apollon!', 'Salut, Place Masséna!'],
+    chat: ['Die Sonne vor der Riviera ☀️'],
+    omi: ['Apollo steht in der Mitte. Fünf kleinere Gruppen umgeben ihn wie Planeten.'],
+    fakt: 'Die fünf Bronzegruppen am Sonnenbrunnen in Nizza stehen für Planeten.',
+  },
+  Montpellier: {
+    mega: ['Bonjour, les trois Grâces!', 'Drei Grazien auf Sendung!'],
+    chat: ['Drei Rücken an Rücken 😍'],
+    omi: ['Die drei Grazien schauen in verschiedene Richtungen. Eine sieht uns bestimmt.'],
+    fakt: 'Die drei Grazien sind das Wahrzeichen der Place de la Comédie in Montpellier.',
+  },
+  'San Francisco': {
+    mega: ['Hello, Embarcadero!', 'Ecken statt Kurven!'],
+    chat: ['Ein Labyrinth aus Beton 🧩'],
+    omi: ['Die dicken Rohre haben lauter rechte Winkel. Mein Routenplaner gibt auf.'],
+    fakt: 'Die Vaillancourt Fountain steht an der Embarcadero Plaza in San Francisco.',
+  },
+  Houston: {
+    mega: ['Howdy, Houston!', 'Was für eine Wasserwand!'],
+    chat: ['Die Wand macht eine Kurve 👀'],
+    omi: ['Die Wand ist halbkreisförmig. Für meine Scheibenwischer ist sie viel zu breit.'],
+    fakt: 'Die halbkreisförmige Waterwall steht im Uptown District von Houston.',
+  },
+  'Fort Worth': {
+    mega: ['Texas, Stufe für Stufe!', 'Hallo Water Gardens!'],
+    chat: ['Die Stufen runter ins Wasser 😱'],
+    omi: ['Die Terrassen führen zur Mitte hinab. Ich parke lieber oben.'],
+    fakt: 'Der Active Pool ist eines von drei Becken in den Fort Worth Water Gardens.',
+  },
+  Portland: {
+    mega: ['Grüße nach Portland!', 'Felsen mitten in der Stadt!'],
+    chat: ['Die versetzten Blöcke 😍'],
+    omi: ['Die eckigen Terrassen wirken wie Felsen. Eine davon hat sogar einen Überhang.'],
+    fakt: 'Die Keller Fountain erinnert an Wasserfälle der Columbia River Gorge.',
+  },
+  Stockholm: {
+    mega: ['Hej, Stockholm!', 'Ein Turm aus Glas!'],
+    chat: ['Die Säule funkelt 💎'],
+    omi: ['Die hohe Säule steht mitten im Wasser. Fensterputzen wäre hier ein Vollzeitjob.'],
+    fakt: 'Auf dem Sergels torg steht ein gläserner Obelisk im Brunnen.',
+  },
+  Bensheim: {
+    mega: ['Grüß dich, Georg!', 'Grüße an die Bergstraße!'],
+    chat: ['Ein Ritter für die Bergstraße 🛡️'],
+    omi: ['Der Brunnenstock ist eckig, das Becken rund. Georg steht auf beiden sicher.'],
+    fakt: 'Seit 1895 krönt der heilige Georg den Marktbrunnen in Bensheim.',
+  },
+  Darmstadt: {
+    mega: ['Hallo Darmstädter Markt!', 'Vier Kugeln für die Spitze!'],
+    chat: ['Wie hält das auf vier Kugeln? 😮'],
+    omi: ['Der rote Obelisk steht auf vier Kugeln. Ich habe die Handbremse gesucht.'],
+    fakt: 'Der Darmstädter Marktbrunnen wurde 1780 aus rotem Sandstein gebaut.',
+  },
+  Ludwigsburg: {
+    mega: ['Guten Tag, Herr Herzog!', 'Hallo Ludwigsburg!'],
+    chat: ['Der Stadtgründer höchstpersönlich 👋'],
+    omi: ['Der Herzog grüßt von seiner Säule. Bitte einmal zurückwinken.'],
+    fakt: 'Auf dem Marktbrunnen steht der Stadtgründer Eberhard Ludwig.',
+  },
+  Hannover: {
+    mega: ['Hallo Herrenhausen!', 'Eine Düse reicht!'],
+    chat: ['Runder geht’s kaum ⭕'],
+    omi: ['Das Sandsteinbecken ist ein Kreis. Mein Kompass findet keinen Anfang.'],
+    fakt: 'In Herrenhausen kommt das Wasser aus einem ringförmigen Schlitz.',
+  },
+  Potsdam: {
+    mega: ['Bonjour, Sanssouci!', 'Hallo Schlosspark!'],
+    chat: ['Die Figuren ringsum 😍'],
+    omi: ['Die Figuren stehen im Kreis um den Strahl. Alle haben einen Platz am Wasser.'],
+    fakt: 'Im Park Sanssouci rahmen Skulpturen das große Wasserbecken ein.',
+  },
+  Weimar: {
+    mega: ['Grüße nach Belvedere!', 'Hallo Weimar!'],
+    chat: ['Das kleine Becken davor 😍'],
+    omi: ['Im kleinen Becken vorn sammelt sich, was oben über den Rand läuft.'],
+    fakt: 'Der Schirmteich liefert den Wasserdruck für die Große Fontäne im Park Belvedere.',
+  },
   'Frankfurt am Main': {
     mega: ['Hallo Justitia! Hallo Frankfurt!', 'Römerberg, hier ist BrunnenTV!'],
     chat: ['Der Gerechtigkeitsbrunnen 😍⚖️', 'Römerberg! Heimspiel! 🏙️', 'Skyline-Stadt, Skyline-Brunnen'],
@@ -233,19 +600,19 @@ export const ECHT = {
   'Brüssel': {
     mega: ['Bonjour, Manneken! BrunnenTV!', 'Hallo Brüssel! Hallo kleiner Mann!'],
     chat: ['MANNEKEN PIS 😂', 'Der Kleine kennt keine Scham 😂', 'Bonjour Bruxelles! 🇧🇪'],
-    omi: ['Das Manneken Pis steht ganz oben auf der Säule. Heute im schlichten Wams.'],
+    omi: ['In der steinernen Nische steht ein kleiner Mann mit einem großen Publikum.'],
     fakt: 'Das Manneken Pis hat einen ganzen Kleiderschrank: über 1000 Kostüme 👕',
   },
   Genf: {
     mega: ['Bonjour Genf! Was für ein Strahl!', 'Jet d’eau, hier ist BrunnenTV!'],
     chat: ['Der Strahl ist RIESIG 😱💦', 'Bis in die Wolken ☁️💦', 'Höher als der Chat-Rekord'],
-    omi: ['Der Jet d’eau spritzt etwa 140 Meter hoch. Ich bleibe lieber im Wagen.'],
-    fakt: 'Der Jet d’eau in Genf schießt rund 140 Meter hoch 💦',
+    omi: ['Ein einzelner Strahl hoch über dem Wasser. Ich bleibe lieber im Wagen.'],
+    fakt: 'Das Vorbild am Genfersee schafft rund 140 Meter 💦',
   },
   Wien: {
     mega: ['Servus Wien! Hier ist BrunnenTV!', 'Hochstrahlbrunnen, servus!'],
     chat: ['Servus! 🇦🇹', 'Wir sammeln die tragikomischsten Brunnen 😂', 'Wien hat schöne Brunnen ⛲'],
-    omi: ['Der Hochstrahlbrunnen leuchtet abends bunt. Am Tag reicht ihm das Wasser.'],
+    omi: ['Zwölf hohe und vierundzwanzig kleine Strahlen umringen den großen in der Mitte.'],
     fakt: 'Abends wird der Hochstrahlbrunnen in Wien bunt beleuchtet 🌈',
   },
   Wiesbaden: {
@@ -281,31 +648,31 @@ export const ECHT = {
   Berlin: {
     mega: ['Hallo Berlin! Hallo Neptun!', 'Hauptstadt, hier ist BrunnenTV!'],
     chat: ['Berlin, Berlin! 🐻', 'Neptun ganz oben 🔱', 'Hauptstadtbrunnen 😍'],
-    omi: ['Neptun thront ganz oben auf der Schale. Die Frösche am Rand spucken für ihn.'],
+    omi: ['Vier Figuren stehen am Beckenrand. Jede steht für einen Fluss.'],
     fakt: 'Der Neptunbrunnen in Berlin wurde 1891 eingeweiht 🔱',
   },
   Braunschweig: {
     mega: ['Hallo Till Eulenspiegel!', 'Braunschweig, hier ist BrunnenTV!'],
     chat: ['Eulenspiegel 🦉🪞', 'Der hat bestimmt was ausgeheckt 😂', 'Narrenbrunnen ❤'],
-    omi: ['Till Eulenspiegel sitzt hier mit Eule und Spiegel. Ich halte meine Kamera lieber fest.'],
-    fakt: 'Till Eulenspiegel sitzt auf dem Brunnen mit Eule und Spiegel 🦉🪞',
+    omi: ['Till Eulenspiegel hat Eule und Spiegel dabei. Ich halte meine Kamera lieber fest.'],
+    fakt: 'Beim Original sitzt Till Eulenspiegel mit Eule und Spiegel am Brunnen 🦉🪞',
   },
   'Köln': {
     mega: ['Alaaf, Heinzelmännchen!', 'Köln, hier ist BrunnenTV!'],
     chat: ['Kölle Alaaf! 🎉', 'Die Erbsen! 😂', 'Heinzelmännchen ❤'],
-    omi: ['Die Heinzelmännchen gingen, als jemand Erbsen auf die Treppe streute. Ich streue nichts.'],
+    omi: ['Die kleinen Helfer haben die Treppe ganz für sich. Vorsicht vor den Erbsen!', 'Die Heinzelmännchen gingen, als jemand Erbsen auf die Treppe streute. Ich streue nichts.'],
     fakt: 'Laut Sage verschwanden die Kölner Heinzelmännchen wegen der Erbsen auf der Treppe 🫛',
   },
   Mainz: {
     mega: ['Helau, Mainz! Hier ist BrunnenTV!', 'Mainzer Marktbrunnen, hallo!'],
     chat: ['Helau! 🎭', 'Fastnacht am Brunnen 😄', 'Was für ein alter Brunnen 😍'],
-    omi: ['Der Mainzer Marktbrunnen ist einer der ältesten Renaissancebrunnen in Deutschland.'],
+    omi: ['Drei Pfeiler, drei Seiten und oben Maria. Mainz kann Geometrie.', 'Der Mainzer Marktbrunnen ist einer der ältesten Renaissancebrunnen in Deutschland.'],
     fakt: 'Der Mainzer Marktbrunnen gehört zu den ältesten Renaissancebrunnen Deutschlands ⛲',
   },
   'München': {
     mega: ['Servus München! BrunnenTV!', 'Marienplatz, hier ist BrunnenTV!'],
     chat: ['Servus! 🥨', 'Marienplatz ❤', 'Geldbeutel waschen! 💶💦'],
-    omi: ['Am Aschermittwoch waschen die Münchner hier ihren Geldbeutel. Unserer bleibt trocken.'],
+    omi: ['Unter dem Fisch leeren drei Burschen ihre Eimer aus. Sehr gründlich.', 'Am Aschermittwoch waschen die Münchner hier ihren Geldbeutel. Unserer bleibt trocken.'],
     fakt: 'Am Fischbrunnen in München wäscht man am Aschermittwoch den Geldbeutel 💶💦',
   },
   Stuttgart: {
@@ -316,7 +683,7 @@ export const ECHT = {
   },
   Salzburg: {
     mega: ['Servus Salzburg! BrunnenTV!', 'Residenzbrunnen, servus!'],
-    chat: ['Servus! 🇦🇹', 'Das Pferd! 🐴😍', 'BrunnenTV ist ein seriöses Format 🧐'],
+    chat: ['Servus! 🇦🇹', 'Vier Pferde rund um die Schale! 🐴', 'BrunnenTV ist ein seriöses Format 🧐'],
     omi: ['Der Residenzbrunnen ist einer der größten Barockbrunnen nördlich der Alpen.'],
     fakt: 'Der Residenzbrunnen gilt als größter Barockbrunnen nördlich der Alpen 🐴',
   },
@@ -336,14 +703,14 @@ export const ECHT = {
   },
   Kopenhagen: {
     mega: ['Hej Kopenhagen! BrunnenTV!', 'Hallo Gefion! BrunnenTV!'],
-    chat: ['Hej! 🇩🇰', 'Der Ochse! 🐂💦', 'Wikinger-Brunnen 😄'],
-    omi: ['Ganz oben liegt ein Ochse. Mit seinesgleichen hat Gefion laut Sage eine Insel gepflügt.'],
+    chat: ['Hej! 🇩🇰', 'Vier Ochsen auf einmal! 🐂', 'Wikinger-Brunnen 😄'],
+    omi: ['Vier Ochsen ziehen vor Gefion den Pflug. Mein Navi zählt acht Hörner.'],
     fakt: 'Laut Sage hat Gefion mit vier Ochsen die Insel Seeland aus dem Land gepflügt 🐂',
   },
   Rom: {
     mega: ['Ciao Roma! Hier ist BrunnenTV!', 'Trevi, hier ist BrunnenTV!'],
     chat: ['Münze werfen! 🪙', 'Über die Schulter, nicht vergessen 🪙', 'Ciao! 🇮🇹', 'Dolce Vita ⛲'],
-    omi: ['Wer eine Münze über die Schulter in den Trevi-Brunnen wirft, kommt zurück. Ich werfe eine.'],
+    omi: ['Oceanus steht unter dem großen Bogen. Seine beiden Pferde sind schon im Wasser.', 'Wer eine Münze über die Schulter in den Trevi-Brunnen wirft, kommt zurück. Ich werfe eine.'],
     fakt: 'Wer eine Münze in den Trevi-Brunnen wirft, kommt nach Rom zurück 🪙',
   },
   Augsburg: {
@@ -373,12 +740,12 @@ export const ART = {
   fountainTrough: {
     mega: ['Hallo Dorfbrunnen! Schöner Trog!', 'Ein Trog, ein Rohr: BrunnenTV!'],
     chat: ['Klassischer Trog 😍', 'Der Blumenkasten am Trog ❤🌸'],
-    omi: ['Aus dem Brunnenstock läuft Wasser in den langen Trog. Früher haben hier Kühe getrunken.'],
+    omi: ['Das Wasser läuft in den langen Trog. Eine ganze Kuhfamilie hätte hier Platz.'],
   },
   fountainMarket: {
     mega: ['Hallo Marktbrunnen! Schöne Säule!', 'Säule, Röhren, Becken: BrunnenTV!'],
     chat: ['Die Säule in der Mitte 😍', 'Aus den Röhren plätschert es 💦'],
-    omi: ['Aus der Säule laufen Röhren ins Becken. Ich habe jede einzeln gezählt.'],
+    omi: ['Die Rohre ragen aus der Säule. Darunter zieht das Wasser Kreise.'],
   },
   fountainBowls: {
     mega: ['Hallo Schalen! Schön übereinander!', 'Von Schale zu Schale: BrunnenTV!'],
@@ -387,8 +754,8 @@ export const ART = {
   },
   fountainGrand: {
     mega: ['Was für ein Prachtbrunnen! Hallo!', 'Hallo Frösche! Hier ist BrunnenTV!'],
-    chat: ['Die Frösche am Rand 🐸💦', 'Riesige Fontäne 😱', 'Das ist ein Prachtstück 😍'],
-    omi: ['In der Mitte steigt eine hohe Fontäne, am Rand spucken vier Frösche mit.'],
+    chat: ['Die Frösche am Rand 🐸💦', 'Das ist ein Prachtstück 😍'],
+    omi: ['Vier Frösche am Rand. Die große Schale in der Mitte haben sie fest im Blick.'],
   },
   fountainOrigin: {
     mega: ['Hallo Zirbelnuss! Hallo Ursprung!'],
@@ -431,9 +798,9 @@ export const ART = {
     omi: ['Über die Kanten des Granittischs läuft ein Wasserfilm. Bitte nichts abstellen.'],
   },
   fountainRing: {
-    mega: ['Hallo Rundbecken! Was für Bögen!', 'Zwölf Bögen für BrunnenTV!'],
+    mega: ['Hallo Rundbecken! Was für Bögen!', 'Ein Kranz für BrunnenTV!'],
     chat: ['Die Wasserbögen 😍💦', 'Alles springt zur Mitte 💦', 'Was für ein Kreis ⭕'],
-    omi: ['Vom Rand springen die Wasserbögen zur Mitte. Ich habe zwölf gezählt.'],
+    omi: ['Die Bögen springen vom Rand zur Mitte. Ich bleibe außerhalb ihrer Reichweite.'],
   },
   fountainGothic: {
     mega: ['Hallo gotischer Turm! So bunt!', 'Was für Türmchen! BrunnenTV!'],
@@ -447,8 +814,8 @@ export const ART = {
   },
   fountainSphere: {
     mega: ['Hallo Kugel! Schön rund!', 'Eine Kugel auf Wasser! BrunnenTV!'],
-    chat: ['Die Kugel dreht sich 😱', 'Eine Kugel auf Wasser 🤯', 'So rund ⚪'],
-    omi: ['Die große Granitkugel liegt auf Wasser und dreht sich. Ich habe sie nicht angeschubst.'],
+    chat: ['Die Kugel ist riesig 😱', 'Eine Kugel auf Wasser 🤯', 'So rund ⚪'],
+    omi: ['Die große Granitkugel sitzt auf einem dünnen Wasserfilm. Ich habe sie nicht angeschubst.'],
   },
   fountainCascade: {
     mega: ['Hallo Wassertreppe! Stufe für Stufe!', 'Treppab für BrunnenTV!'],
@@ -497,8 +864,8 @@ export const ART = {
   },
   fountainBamboo: {
     mega: ['Konnichiwa! Hier ist BrunnenTV!', 'Hallo Bambus! Klack!'],
-    chat: ['Das Bambusrohr klackt 🎋', 'So ruhig hier 🍁', 'Die Steinlaterne 😍'],
-    omi: ['Das Bambusrohr füllt sich, kippt und klackt. Ein sehr geduldiger Brunnen.'],
+    chat: ['Das Bambusrohr 🎋', 'So ruhig hier 🍁', 'Die Steinlaterne 😍'],
+    omi: ['Bambusrohr und Steinlaterne. Ich schalte für einen Moment auf lautlos.'],
   },
 };
 
@@ -565,6 +932,21 @@ export const ZIER = {
     chat: ['Die Messingrohre glänzen ✨', 'Wer poliert die Röhren? 🧽'],
     omi: ['Die Röhren sind aus Messing und glänzen. Hier poliert jemand fleißig.'],
   },
+  rauten: {
+    mega: ['Die Rauten am Rand! Hallo!'],
+    chat: ['Rauten im Pflaster 💎', 'Die bunten Rauten außen 😍'],
+    omi: ['Am Rand des Pflasters wechseln die Rauten bei jedem Stein die Farbe.'],
+  },
+  zacken: {
+    mega: ['Das Zackenmuster am Rand!'],
+    chat: ['Die kleinen Dreiecke am Rand 😍', 'Zickzack im Pflaster 🔺'],
+    omi: ['Die Dreiecke außen im Pflaster ergeben einen gezackten Kranz.'],
+  },
+  streifen: {
+    mega: ['Gestreifter Rand, schöner Brunnen!'],
+    chat: ['Zwei Farben im Wechsel 😍', 'Die Streifen außen im Pflaster 👀'],
+    omi: ['Streifen in zwei Farben laufen einmal um das Pflaster herum.'],
+  },
   achteck: {
     mega: ['Acht Ecken, ein schöner Brunnen!'],
     chat: ['Achteckiges Becken 😍', 'Acht Ecken, ich hab gezählt 🧐'],
@@ -575,6 +957,7 @@ export const ZIER = {
 export function zierKeys(pass) {
   if (!pass) return [];
   const out = [...(pass.zier ?? [])];
+  if (pass.mosaik) out.push(pass.mosaik);
   if (pass.form?.speier === 'loewe') out.push('speierLoewe');
   if (pass.form?.speier === 'messing') out.push('speierMessing');
   if (pass.form?.oct && (pass.kind === 'fountainMarket' || pass.kind === 'fountainBowls') && !pass.extra) out.push('achteck');
@@ -592,9 +975,17 @@ export const STOFF = {
   fountainWood: 'Holz', fountainBamboo: 'Bambus und Stein', fountainJets: 'Pflaster und Wasser', fountainOrigin: 'Sandstein', fountainBoss: 'Sandstein',
 };
 
+// Werkstoff der Sonderanfertigung, unabhängig davon, welche Grundfläche sie belegt.
+export const STOFF_EXTRA = {
+  pier: 'Edelstahl', hund: 'Granit und Bronze', passage: 'Naturstein', scott: 'Marmor', pretoria: 'Marmor',
+  livia: 'Stein und Bronze', turia: 'Stein und Bronze', lichter: 'Stein und Glas', tide: 'Stein und Metall',
+  kuppel: 'Edelstahl', glas: 'Glas und Stahl', maschinen: 'Eisen', rohre: 'Beton',
+  keller: 'Beton', stufen: 'Beton', wand: 'Beton', tritonen: 'Travertin und Bronze',
+};
+
 /** OMI über den Stein ({stein}), wenn der Brunnen umgefärbt ist. */
 export const STEIN_OMI = [
-  'Ich habe den Stein gescannt: {stein}. Er stammt aus der Gegend.',
+  'Ich habe den Stein gescannt: {stein}. Das passt gut zur Form.',
   'Dieser Brunnen ist aus {stein}. Der Chat findet, er steht ihm gut.',
   '{stein}, sauber gearbeitet. Meine Steinanalyse vergibt fünf von fünf Tropfen.',
 ];
@@ -603,7 +994,7 @@ export const STEIN_OMI = [
 export const FASSUNG_OMI = {
   gold: ['Die Figur ist vergoldet. Ich habe den Glanz gemessen und musste kurz die Augen schließen.', 'Gold am Brunnen. Bitte nicht in die Stream-Kasse einzahlen.'],
   bunt: ['Die Figur ist bunt bemalt. Jemand hat hier mit sehr viel Liebe gepinselt.', 'So bunt wie der Chat. Ich mag diese Figur.'],
-  bronze: ['Die Figur ist aus Bronze. Sie glänzt warm in der Sonne.', 'Bronze, frisch poliert. Ich sehe mich fast darin.'],
+  bronze: ['Die Figur ist aus Bronze. Ihr warmer Farbton steht ihr gut.', 'Bronze, frisch poliert. Ich sehe mich fast darin.'],
   dunkel: ['Die Figur ist grün angelaufen. Das ist kein Schmutz, das ist Patina. Und Würde.', 'Die Figur ist dunkel gefasst. Sehr elegant.'],
   stein: ['Die Figur ist aus Stein gehauen. Ich habe großen Respekt vor dem Steinmetz.'],
 };
@@ -651,7 +1042,7 @@ export function folgeTexte(at) {
   const pass = passOf(place);
   out.brunnen = fountainName(place);
   const real = ECHT[key];
-  const fig = pass && pass.fig ? FIGUR[pass.fig] : null;
+  const fig = pass && !real && pass.fig ? FIGUR[pass.fig] : null;
   if (real) {
     out.echt = true;
     out.mega.push(...real.mega);
@@ -662,32 +1053,59 @@ export function folgeTexte(at) {
   if (fig) {
     out.mega.push(...fig.mega);
     out.chat.push(...fig.chat);
-    // (ein echter Brunnen hat seinen eigenen OMI-Satz; die der Figur kommen dazu)
     out.omi.push(...fig.omi);
     // (was nur in einer Fassung stimmt, „die goldene Zirbelnuss“, nur in ihr)
     const f = fig.fassung?.[pass.mat];
     if (f) for (const k of ['mega', 'chat', 'omi']) out[k].push(...(f[k] ?? []));
   }
   // was die Art selbst zeigt (Frösche, Delfine, Löwenköpfe …; der Tritonenbrunnen das Seine)
-  const art = pass && ((pass.extra && ART_EXTRA[pass.extra]) || ART[pass.kind]);
+  const art = pass && (pass.extra ? ART_EXTRA[pass.extra] : ART[pass.kind]);
   if (art) for (const k of ['mega', 'chat', 'omi']) out[k].push(...art[k]);
+  const blickStart = out.chat.length;
+  // Die gleiche Form steuert Düsen und Kommentar. Die Mitteldüse zählt getrennt von den Randbögen.
+  const form = pass?.form;
+  if (form?.rund) {
+    out.chat.push('Die zwei Messingringe an der Säule ✨');
+    out.omi.push('Am runden Brunnenstock glänzen zwei Ringe aus Messing.');
+  }
+  if (form?.boegen) {
+    out.mega.push(`${form.boegen} Bögen für BrunnenTV!`);
+    out.chat.push(`${form.boegen} Bögen und ein Sprudler in der Mitte ⛲`);
+    out.omi.push(form.versetzt
+      ? `Ich zähle ${form.boegen} Bögen. Immer abwechselnd ein hoher und ein niedriger.`
+      : `${form.boegen} Bögen, alle gleich hoch. In der Mitte sprudelt es noch einmal.`);
+  }
+  if (form?.faeden) {
+    out.omi.push(`Oben fallen ${form.faeden} Wasserfäden über den Rand, unten sind es ${form.faeden * 2}.`);
+    out.chat.push('Unten doppelt so viele Wasserfäden wie oben 👀');
+  }
+  if (form?.spouts) out.omi.push(`An der Säule zähle ich ${form.spouts} Rohre. Keines zeigt zum Himmel.`);
+  if (form?.muster != null) {
+    const pat = JETS_V[form.muster].pat;
+    const muster = { ring: 'einen Kreis', doppel: 'zwei Kreise', raster: 'ein Raster', kreuz: 'ein Kreuz', spirale: 'eine Spirale' }[pat];
+    out.omi.push(`Die Düsen bilden ${muster} im Pflaster. Von oben sehe ich das besonders gut.`);
+  }
+  // Im ersten Chat der normalen Folge erkennt man den Ort an seinem Vorbild oder einem konkreten Detail.
+  out.blick = real ? [...real.chat] : [...(art?.chat ?? []), ...(fig?.chat ?? []), ...out.chat.slice(blickStart)];
   // (dazu immer die echten Sätze aus BrunnenTV)
   out.mega.push(...ECHT_SAETZE.mega);
   out.chat.push(...ECHT_SAETZE.chat);
   out.omi.push(...ECHT_SAETZE.omi);
   if (!SPECIAL[key]) out.mega.push(...NAME_MEGA);
   const st = pass && STONES[pass.stone];
-  if (st && st.hex !== null && !SPECIAL[key]) {
+  const werkstoff = STOFF_EXTRA[pass?.extra];
+  if (!werkstoff && st && st.hex !== null && !SPECIAL[key]) {
     out.stein = st.name;
     out.omi.push(...STEIN_OMI);
   }
   // woraus er ist (das Interview fragt danach): eigener Werkstoff der Art, sonst sein Stein (wie gebaut: Sandstein)
-  out.stoff = (pass && STOFF[pass.kind]) ?? out.stein ?? (st ? st.name : null);
-  if (pass && pass.fig && FASSUNG_OMI[pass.mat]) out.omi.push(...FASSUNG_OMI[pass.mat]);
+  out.stoff = werkstoff ?? (pass && STOFF[pass.kind]) ?? out.stein ?? (st ? st.name : null);
+  if (pass && !pass.extra && pass.fig && FASSUNG_OMI[pass.mat]) out.omi.push(...FASSUNG_OMI[pass.mat]);
   // die Zierden (Gitter, Laternen, Tafel …): so oft in der Liste, dass etwa ZIER_ANTEIL der Ziehungen auf sie fällt
   const zk = zierKeys(pass).filter((z) => ZIER[z]);
   if (zk.length) {
     out.zier = zk;
+    if (!real) out.blick.push(...zk.flatMap((z) => ZIER[z].chat));
     for (const k of ['mega', 'chat', 'omi']) {
       const own = zk.flatMap((z) => ZIER[z][k]);
       const times = Math.max(1, Math.round((ZIER_ANTEIL * out[k].length) / ((1 - ZIER_ANTEIL) * own.length)));
@@ -696,7 +1114,7 @@ export function folgeTexte(at) {
   }
   // Was der Brunnen nicht hat, sagt keiner: Der Ziehbrunnen hat einen Schacht statt eines Beckens (Michael,
   // 13.12.2026: „alle Beschreibungen der Brunnen müssen zum zu sehenden Brunnen passen“; tools/brunnentexte-test.mjs)
-  if (pass && OHNE_BECKEN.has(pass.kind)) for (const k of ['mega', 'chat', 'omi']) out[k] = out[k].filter((l) => !BECKEN_WORT.test(l));
+  if (pass && OHNE_BECKEN.has(pass.kind) && pass.extra !== 'kuppel') for (const k of ['mega', 'chat', 'omi', 'blick']) out[k] = out[k].filter((l) => !BECKEN_WORT.test(l));
   if (!out.fakt) {
     const t = profileOf(place).note;
     if (t) out.fakt = { tpl: FAKT.zeile, t };
@@ -705,7 +1123,7 @@ export function folgeTexte(at) {
 }
 
 /** Arten ohne Becken (das Wasser steht im Schacht) und die Wörter, die eins voraussetzen. */
-export const OHNE_BECKEN = new Set(['fountainWell']);
+export const OHNE_BECKEN = new Set(['fountainWell', 'fountainJets']);
 export const BECKEN_WORT = /becken|schale/i;
 
 /**

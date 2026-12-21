@@ -13,11 +13,12 @@ import { pigeon, bench, flowerBed, BLOOM } from './parts.js';
 import { STILL_LOW } from './layout.js';
 import { shieldPts } from './brunnenfiguren.js';
 import { STONES } from './brunnenpass.js';
-import { STONE, TAU, figureAt, fountainJet, segs, statueRecol, stoneRecol, setDeco } from './brunnen-formen.js';
+import { STONE, TAU, figureAt, segs, statueRecol, stoneRecol, setDeco } from './brunnen-formen.js';
 import { BRUNNEN_1 } from './brunnen-familie1.js';
 import { BRUNNEN_2 } from './brunnen-familie2.js';
 import { BRUNNEN_3 } from './brunnen-familie3.js';
 import { buildZier, zierExtras } from './brunnen-zier.js';
+import { vorbild } from './brunnen-vorbilder.js';
 import { tritonFountain } from './brunnen-tritonen.js';
 import { places } from '../../map/graph.js';
 
@@ -89,12 +90,16 @@ function makeTownFountain(b, lod, pass) {
   const stone = STONES[pass.stone]?.hex ?? null;
   const robe = mix(pass.crest[0], 0xffffff, 0.15);
   b.recol = stone ? stoneRecol(stone) : null;
-  const DECO = { fig: pass.fig, figOpt: pass.figOpt, statue: statueRecol(pass.mat, stone, robe), placed: false, form: pass.form };
+  const DECO = { fig: pass.fig, figOpt: pass.figOpt, statue: statueRecol(pass.mat, stone, robe), placed: false, form: pass.form, mosaik: pass.mosaik, farben: pass.crest, statur: pass.statur };
   setDeco(DECO);
   let info;
   try {
-    // (Valletta: der Tritonenbrunnen auf der Grundfläche seiner Art, brunnen-tritonen.js)
-    info = pass.extra === 'tritonen' ? tritonFountain(b, lod) : defs[kind].make(b, lod);
+    if (pass.extra) {
+      // Eigenständige Aufbauten bringen ihre Figuren, Wasserläufe und Verzierungen selbst mit.
+      info = pass.extra === 'tritonen' ? tritonFountain(b, lod) : vorbild(b, pass);
+      return { ...info, title: pass.name, place: true };
+    }
+    info = defs[kind].make(b, lod);
     const rim = RIM[kind];
     if (DECO.fig && !DECO.placed && rim) {
       const [x, y, z, ry, ph] = rim;
@@ -102,23 +107,16 @@ function makeTownFountain(b, lod, pass) {
       figureAt(b, x, y + ph, z, ry, ph > 0.3 ? 0.9 : pass.real ? 1.15 : 0.82); // ein berühmter Brunnen zeigt seine Figur größer
       if (ph > 0.3 && !CREST[kind]) crestAt(b, x + Math.sin(ry) * 0.215, y + ph * 0.52, z + Math.cos(ry) * 0.215, ry, Math.min(0.3, ph * 0.6), pass.crest);
     }
-    const cr = pass.extra === 'tritonen' ? null : CREST[kind];
+    const cr = CREST[kind];
     // (am achteckigen Becken liegt die vordere Seite um cos 22,5° näher)
     if (cr) crestAt(b, cr[0], cr[1], cr[2] * (pass.form?.oct ? Math.cos(Math.PI / 8) : 1) + 0.012, 0, cr[3], pass.crest);
     // Zierden am Becken und auf dem Pflaster (brunnen-zier.js)
     buildZier(b, pass, stone);
-    if (pass.extra === 'hochstrahl') {
-      // ein Strahl weit über die Dächer (Jet d’eau in Genf, Hochstrahlbrunnen in Wien)
-      const rnd = rng(301);
-      const wy = info.water ?? 0.5;
-      fountainJet(b, 0, wy + 0.05, 0, 24, wy, rnd, { r: 0.14, drops: b.lod ? 20 : 60, spread: 1.2, size: 0.055 });
-      b.F.cyl(0, wy - 0.1, 0, 0.22, 0.18, 0.16, PAL.steel, { seg: 12 });
-    }
   } finally {
     b.recol = null;
     setDeco(null);
   }
-  return { ...info, h: Math.max(info.h, pass.extra === 'hochstrahl' ? 25 : info.h), title: pass.name ?? info.title, place: true };
+  return { ...info, title: pass.name ?? info.title, place: true };
 }
 
 // Garten um einen Brunnen, der kleiner ist als seine Insel (die Insel richtet sich nach dem Platz des Orts, layout.js
@@ -198,7 +196,7 @@ export function createFountainKit(F) {
    * Figur, Wappen. Er bleibt im Cache, solange ein Stück von ihm in der Welt steht (release gibt ihn wieder frei).
    */
   kit.forPlace = (pass, key, r) => {
-    const plain = !pass.fig && !pass.extra && !STONES[pass.stone]?.hex && !CREST[pass.kind] && !pass.zier?.length;
+    const plain = !pass.name && !pass.fig && !pass.extra && !STONES[pass.stone]?.hex && !CREST[pass.kind] && !pass.zier?.length;
     if (plain) return kit.onIsland(pass.kind, r);
     const def = 'Ort:' + key;
     if (!defs[def]) {

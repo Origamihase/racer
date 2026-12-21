@@ -11,9 +11,10 @@
 // Fassaden und Gegend (roter Mainsandstein, Blaustein, Basalt, Backstein …). Damit keiner dem anderen gleicht, werden
 // alle Orte der Karte einmal gemeinsam verteilt: kein Paar aus Art, Figur und Stein kommt zweimal vor, und Nachbarorte
 // meiden dieselbe Figur. Wo ein Ort einen berühmten Brunnen hat, steht der (REAL).
+import { ENTWUERFE } from './brunnen-namen.js';
 import { places } from '../../map/graph.js';
 import { WALLS } from './steckbrief.js';
-import { profileOf, fountainChoices, sizeOf, hashKey, ownKind, SPECIAL, isModellstadt } from './ortsprofil.js';
+import { profileOf, fountainChoices, sizeOf, hashKey, ownKind, FOUNTAIN_R, slotKind, SPECIAL, isModellstadt } from './ortsprofil.js';
 
 /** Steine (sRGB; sand = wie gebaut). Der Brunnen färbt seine Steinflächen danach um (fountains.js). */
 export const STONES = {
@@ -54,30 +55,91 @@ const ONLY_REAL = new Set(['manneken']);
  * Vereinfacht wie alles in der Miniaturwelt, aber zu erkennen.
  */
 export const REAL = {
-  'Frankfurt am Main': { name: 'Gerechtigkeitsbrunnen', kinds: ['fountainMarket'], fig: 'justitia', stone: 'rot', mat: 'bronze', figOpt: { binde: false } }, // ohne Augenbinde wie das Original
-  Bern: { name: 'Gerechtigkeitsbrunnen', kinds: ['fountainMarket'], fig: 'justitia', stone: 'grau', mat: 'bunt' },
-  'Brüssel': { name: 'Manneken Pis', kinds: ['fountainMarket'], fig: 'manneken', stone: 'grau', mat: 'bronze' },
+  'Berchtesgaden': { name: 'Mutter mit dem Krug', kinds: ['fountainMarket'], fig: 'quelle', stone: 'grau', mat: 'dunkel', extra: 'krug' },
+  'Funchal': { name: 'Doppelbrunnen', kinds: ['fountainBowls'], fig: null, stone: 'blaustein', extra: 'zwilling' },
+  'Konstanz': { name: 'Pinguinbrunnen', kinds: ['fountainFrog'], fig: 'pinguin', stone: 'grau', mat: 'dunkel', extra: 'pinguin' },
+  'Magdeburg': { name: 'Lichterbrunnen am Ulrichsplatz', kinds: ['fountainRing'], fig: null, stone: 'rot', extra: 'lichter' },
+  'Miami': { name: 'Hundebrunnen', kinds: ['fountainSphere'], fig: 'hund', stone: 'sand', mat: 'bronze', extra: 'hund' },
+  'Monaco': { name: 'Wasserspiel der Einkaufspassage', kinds: ['fountainCube'], fig: null, stone: 'grau', extra: 'passage' },
+  'Ravensburg': { name: 'Der subtile Kanal', kinds: ['fountainTrough'], fig: null, stone: 'grau', extra: 'kanal' },
+  'Santa Monica': { name: 'Trinkbrunnen am Pier', kinds: ['fountainPump'], fig: null, stone: 'sand', extra: 'pier' },
+  'Wilhelmshaven': { name: 'Gezeitenbrunnen', kinds: ['fountainRing'], fig: null, stone: 'backstein', extra: 'tide' },
+  'Zürich': { name: 'Rosenbrunnen', kinds: ['fountainMarket'], fig: null, stone: 'gelb', extra: 'rosen' },
+  'Arona': { name: 'Wassermusik von Las Américas', kinds: ['fountainRing'], fig: null, stone: 'weiss', extra: 'musikinsel' },
+  'Rostock': { name: 'Brunnen der Lebensfreude', kinds: ['fountainRing'], fig: 'familie', stone: 'grau', mat: 'dunkel', extra: 'freude' },
+  'Detroit': { name: 'James Scott Memorial Fountain', kinds: ['fountainBowls'], fig: 'loewe', stone: 'weiss', mat: 'stein', extra: 'scott' },
+  'Palermo': { name: 'Fontana Pretoria', kinds: ['fountainGrand'], fig: 'herzog', stone: 'weiss', mat: 'stein', extra: 'pretoria' },
+  'Dublin': { name: 'Anna Livia', kinds: ['fountainRing'], fig: 'livia', stone: 'muschel', mat: 'dunkel', extra: 'livia' },
+  'Valencia': { name: 'Fuente del Turia', kinds: ['fountainMarket'], fig: 'turia', stone: 'travertin', mat: 'dunkel', extra: 'turia' },
+  Erlensee: { name: 'Dorfbrunnen von 1699', kinds: ['fountainWell'], fig: null, stone: 'rot', extra: 'langendiebach' },
+  'Bad Vilbel': { name: 'Friedrich-Karl-Sprudel', kinds: ['fountainTempel'], fig: 'quelle', stone: 'weiss', mat: 'stein', extra: 'vilbel' },
+  Hamburg: { name: 'Alsterfontäne', kinds: ['fountainRing'], fig: null, stone: 'blaustein', extra: 'hochstrahl' },
+  'Halle an der Saale': { name: 'Fontäne auf der Ziegelwiese', kinds: ['fountainRing'], fig: null, stone: 'basalt', extra: 'hochstrahl' },
+  Paris: { name: 'Wallace-Brunnen', kinds: ['fountainWallace'], fig: null, stone: 'sand' },
+  Koblenz: { name: 'Schängelbrunnen', kinds: ['fountainMarket'], fig: 'schaengel', stone: 'basalt', mat: 'bronze', extra: 'schaengel' },
+  Heidelberg: { name: 'Herkulesbrunnen am Markt', kinds: ['fountainMarket'], fig: 'herkules', stone: 'rot', mat: 'stein' },
+  'Freiburg im Breisgau': { name: 'Fischbrunnen am Münster', kinds: ['fountainGothic'], fig: null, stone: 'rot' },
+  Danzig: { name: 'Neptun am Langen Markt', kinds: ['fountainBowls'], fig: 'neptun', stone: 'grau', mat: 'dunkel', extra: 'neptun' },
+  Görlitz: { name: 'Neptun vom Untermarkt', kinds: ['fountainMarket'], fig: 'neptun', stone: 'muschel', mat: 'stein' },
+  Flensburg: { name: 'Neptun vom Nordermarkt', kinds: ['fountainMarket'], fig: 'neptun', stone: 'grau', mat: 'dunkel' },
+  Bremen: { name: 'Neptun am Domshof', kinds: ['fountainRing'], fig: 'neptun', stone: 'grau', mat: 'dunkel', extra: 'domshof' },
+  Wuppertal: { name: 'Jubiläumsbrunnen', kinds: ['fountainBowls'], fig: 'neptun', stone: 'rot', mat: 'stein' },
+  Erfurt: { name: 'Minervabrunnen', kinds: ['fountainMarket'], fig: 'minerva', stone: 'sand', mat: 'stein', extra: 'saeule' },
+  Dresden: { name: 'Friedensbrunnen', kinds: ['fountainMarket'], fig: 'bellona', stone: 'gelb', mat: 'stein', extra: 'saeule' },
+  Würzburg: { name: 'Frankoniabrunnen', kinds: ['fountainMarket'], fig: 'frankonia', stone: 'weiss', mat: 'dunkel', extra: 'saeule' },
+  Trier: { name: 'Petrusbrunnen', kinds: ['fountainMarket'], fig: 'petrus', stone: 'rosa', mat: 'bunt', extra: 'saeule' },
+  Eisenach: { name: 'Georgsbrunnen', kinds: ['fountainFrog'], fig: 'ritter', stone: 'sand', mat: 'bunt', extra: 'saeule' },
+  Bayreuth: { name: 'Markgrafenbrunnen', kinds: ['fountainMarket'], fig: 'pferd', stone: 'sand', mat: 'stein', extra: 'saeule' },
+  Leipzig: { name: 'Mendebrunnen', kinds: ['fountainObelisk'], fig: 'pferd', stone: 'rosa', mat: 'dunkel', extra: 'mende' },
+  Düsseldorf: { name: 'Radschlägerbrunnen', kinds: ['fountainRing'], fig: 'radschlaeger', stone: 'weiss', extra: 'rad' },
+  Basel: { name: 'Fasnachtsbrunnen', kinds: ['fountainRing'], fig: 'zahnrad', stone: 'sand', mat: 'dunkel', extra: 'maschinen' },
+  Helsinki: { name: 'Havis Amanda', kinds: ['fountainMarket'], fig: 'grazie', stone: 'grau', mat: 'bronze', extra: 'amanda' },
+  'New York City': { name: 'Bethesda Fountain', kinds: ['fountainBowls'], fig: 'engel', stone: 'muschel', mat: 'dunkel', extra: 'bethesda' },
+  London: { name: 'Trafalgar Fountain', kinds: ['fountainBowls'], fig: null, stone: 'grau', extra: 'trafalgar' },
+  Vatikanstadt: { name: 'Madernos Brunnen', kinds: ['fountainFish'], fig: null, stone: 'travertin', extra: 'petersplatz' },
+  Seattle: { name: 'International Fountain', kinds: ['fountainJets'], fig: null, stone: 'sand', extra: 'kuppel' },
+  Barcelona: { name: 'Font Màgica', kinds: ['fountainRing'], fig: null, stone: 'travertin', extra: 'magica' },
+  Jerewan: { name: 'Singende Fontänen', kinds: ['fountainRing'], fig: null, stone: 'rosa', extra: 'musik' },
+  'Los Angeles': { name: 'Dancing Fountain', kinds: ['fountainRing'], fig: null, stone: 'muschel', extra: 'tanz' },
+  Mannheim: { name: 'Fontänen am Wasserturm', kinds: ['fountainRing'], fig: null, stone: 'gelb', extra: 'friedrich' },
+  Mailand: { name: 'Fontana del Castello', kinds: ['fountainBowls'], fig: null, stone: 'basalt', extra: 'castello' },
+  Nizza: { name: 'Fontaine du Soleil', kinds: ['fountainMarket'], fig: 'apollo', stone: 'weiss', mat: 'stein', extra: 'saeule' },
+  Montpellier: { name: 'Les Trois Grâces', kinds: ['fountainMarket'], fig: 'grazie', stone: 'travertin', mat: 'stein', extra: 'graces' },
+  'San Francisco': { name: 'Vaillancourt Fountain', kinds: ['fountainCube'], fig: null, stone: 'sand', extra: 'rohre' },
+  Houston: { name: 'Waterwall', kinds: ['fountainCascade'], fig: null, stone: 'weiss', extra: 'wand' },
+  'Fort Worth': { name: 'Active Pool', kinds: ['fountainCascade'], fig: null, stone: 'grau', extra: 'stufen' },
+  Portland: { name: 'Keller Fountain', kinds: ['fountainCascade'], fig: null, stone: 'sand', extra: 'keller' },
+  Stockholm: { name: 'Sergelfontänen', kinds: ['fountainObelisk'], fig: null, stone: 'grau', extra: 'glas' },
+  Bensheim: { name: 'Georg am Markt', kinds: ['fountainFrog'], fig: 'ritter', stone: 'rot', mat: 'stein', extra: 'saeule' },
+  Darmstadt: { name: 'Obelisk am Markt', kinds: ['fountainObelisk'], fig: null, stone: 'rot', extra: 'kugeln' },
+  Ludwigsburg: { name: 'Herzogsbrunnen', kinds: ['fountainMarket'], fig: 'herzog', stone: 'gelb', mat: 'stein', extra: 'saeule' },
+  Hannover: { name: 'Große Fontäne Herrenhausen', kinds: ['fountainRing'], fig: null, stone: 'sand', extra: 'hochstrahl' },
+  Potsdam: { name: 'Große Fontäne Sanssouci', kinds: ['fountainRing'], fig: 'nymphe', stone: 'weiss', mat: 'stein', extra: 'sanssouci' },
+  Weimar: { name: 'Fontäne am Belvedere', kinds: ['fountainBowls'], fig: null, stone: 'weiss', extra: 'belvedere' },
+  'Frankfurt am Main': { name: 'Gerechtigkeitsbrunnen', kinds: ['fountainMarket'], form: { oct: true, ch: 3.1, spouts: 4 }, fig: 'justitia', stone: 'rot', mat: 'bronze', figOpt: { binde: false } }, // ohne Augenbinde wie das Original
+  Bern: { name: 'Berner Gerechtigkeitsbrunnen', kinds: ['fountainMarket'], form: { oct: true, ch: 3.6, spouts: 4 }, fig: 'justitia', stone: 'grau', mat: 'bunt' },
+  'Brüssel': { name: 'Manneken Pis', kinds: ['fountainMarket'], fig: 'manneken', stone: 'grau', mat: 'bronze', extra: 'nische', figOpt: { end: -0.68 / 0.84 } },
   Genf: { name: 'Jet d’eau', kinds: ['fountainRing'], fig: null, stone: 'grau', extra: 'hochstrahl' },
-  Wien: { name: 'Hochstrahlbrunnen', kinds: ['fountainGrand', 'fountainRing'], fig: null, stone: 'grau', extra: 'hochstrahl' },
-  Wiesbaden: { name: 'Kochbrunnen', kinds: ['fountainTempel'], fig: 'nymphe', stone: 'weiss', mat: 'stein' },
+  Wien: { name: 'Hochstrahlbrunnen', kinds: ['fountainGrand', 'fountainRing'], fig: null, stone: 'grau', extra: 'kalender' },
+  Wiesbaden: { name: 'Kochbrunnen', kinds: ['fountainTempel'], fig: null, stone: 'weiss', mat: 'stein' },
   Kassel: { name: 'Herkulesbrunnen', kinds: ['fountainMarket'], fig: 'herkules', stone: 'basalt', mat: 'bronze' },
-  Chicago: { name: 'Buckingham-Brunnen', kinds: ['fountainBowls'], fig: null, stone: 'rosa' },
+  Chicago: { name: 'Buckingham-Brunnen', kinds: ['fountainBowls'], fig: null, stone: 'rosa', extra: 'buckingham' },
   Aachen: { name: 'Karlsbrunnen', kinds: ['fountainBowls', 'fountainMarket'], fig: 'kaiser', stone: 'blaustein', mat: 'bronze' },
   Bamberg: { name: 'Gabelmann', kinds: ['fountainMarket'], fig: 'neptun', stone: 'gelb', mat: 'bronze' },
-  Berlin: { name: 'Neptunbrunnen', kinds: ['fountainGrand'], fig: 'neptun', stone: 'rosa', mat: 'dunkel' },
+  Berlin: { name: 'Neptunbrunnen', kinds: ['fountainGrand'], fig: 'neptun', stone: 'rosa', mat: 'dunkel', extra: 'berlin' },
   Braunschweig: { name: 'Eulenspiegelbrunnen', kinds: ['fountainMarket'], fig: 'narr', stone: 'sand', mat: 'bronze' },
-  'Köln': { name: 'Heinzelmännchenbrunnen', kinds: ['fountainMarket', 'fountainBowls'], fig: 'heinzel', stone: 'grau', mat: 'bunt' },
-  Mainz: { name: 'Marktbrunnen', kinds: ['fountainGothic', 'fountainMarket'], fig: 'madonna', stone: 'rot', mat: 'bunt' },
-  'München': { name: 'Fischbrunnen', kinds: ['fountainMarket', 'fountainBowls'], fig: 'fischer', stone: 'grau', mat: 'dunkel' },
+  'Köln': { name: 'Heinzelmännchenbrunnen', kinds: ['fountainMarket', 'fountainBowls'], fig: 'heinzel', stone: 'grau', mat: 'bunt', extra: 'treppe' },
+  Mainz: { name: 'Marktbrunnen', kinds: ['fountainGothic', 'fountainMarket'], fig: 'madonna', stone: 'rot', mat: 'bunt', extra: 'marktdach' },
+  'München': { name: 'Fischbrunnen', kinds: ['fountainMarket', 'fountainBowls'], fig: 'fisch', stone: 'grau', mat: 'dunkel', extra: 'fisch' },
   Stuttgart: { name: 'Galateabrunnen', kinds: ['fountainMarket', 'fountainBowls'], fig: 'nymphe', stone: 'weiss', mat: 'stein' },
-  Salzburg: { name: 'Residenzbrunnen', kinds: ['fountainDolphin'], fig: 'pferd', stone: 'weiss', mat: 'stein' },
+  Salzburg: { name: 'Residenzbrunnen', kinds: ['fountainDolphin'], fig: 'pferd', stone: 'weiss', mat: 'stein', extra: 'residenz' },
   // Valletta: drei Tritonen aus Bronze (zwei sitzen, einer kniet) tragen auf einem Sockel aus Seetang eine große runde
   // Schale, darunter konzentrische Becken aus Travertin (Vincent Apap, 1959; https://en.wikipedia.org/wiki/Tritons%27_Fountain).
   // Gebaut auf der Grundfläche des Schalenbrunnens (extra, fountains.js), ohne Ortsfigur: die Tritonen sind die Figuren
   Valletta: { name: 'Tritonenbrunnen', kinds: ['fountainBowls'], fig: null, stone: 'travertin', mat: 'bronze', extra: 'tritonen' },
   Hanau: { name: 'Märchenbrunnen', kinds: ['fountainMarket'], fig: 'rotkaeppchen', stone: 'rot', mat: 'bunt', crest: [0xc8322d, 0xf2c230] }, // Wappen: rote Sparren auf Gold
-  Kopenhagen: { name: 'Gefionbrunnen', kinds: ['fountainBowls', 'fountainRing'], fig: 'ochse', stone: 'grau', mat: 'bronze' },
-  Rom: { name: 'Trevi-Brunnen', kinds: ['fountainDolphin'], fig: 'neptun', stone: 'travertin', mat: 'stein' },
+  Kopenhagen: { name: 'Gefionbrunnen', kinds: ['fountainBowls', 'fountainRing'], fig: 'ochse', stone: 'grau', mat: 'bronze', extra: 'gefion' },
+  Rom: { name: 'Trevi-Brunnen', kinds: ['fountainDolphin'], fig: 'oceanus', stone: 'travertin', mat: 'stein', extra: 'trevi' },
 };
 
 // Was der Ort ist (Steckbrief-Zeile, Name) → Figuren mit Gewicht. Ein Wortteil gilt nicht, wo er etwas anderes meint:
@@ -243,8 +305,10 @@ function formOf(key, kind, real = false) {
     if (!real) form.speier = SPEIER[Math.floor(u('speier') * SPEIER.length)];
     return form;
   }
-  // der Schalenbrunnen auch mit achteckigem Becken
-  if (kind === 'fountainBowls' && !real) return { oct: u('eck') < 0.4 };
+  if (real) return null;
+  if (kind === 'fountainBowls') return { oct: u('eck') < 0.4, faeden: [5, 6, 8, 10][Math.floor(u('fall') * 4)] };
+  if (kind === 'fountainRing') return { boegen: [6, 8, 10, 12, 16][Math.floor(u('bogen') * 5)], versetzt: u('hoch') < 0.5 };
+  if (kind === 'fountainJets') return { muster: Math.floor(u('feld') * 7) };
   return null;
 }
 /** Woraus die Röhren des Marktbrunnens kommen (brunnen-familie1.js marketFountain). */
@@ -265,7 +329,7 @@ export const SPEIER = ['rohr', 'messing', 'loewe', 'loewe'];
  */
 const BECKEN = ['fountainMarket', 'fountainBowls', 'fountainGothic', 'fountainObelisk', 'fountainDolphin', 'fountainFrog', 'fountainGoose', 'fountainFish', 'fountainRing'];
 const PLATZ = ['fountainMarket', 'fountainBowls', 'fountainGothic', 'fountainObelisk', 'fountainDolphin', 'fountainFrog', 'fountainGoose', 'fountainFish', 'fountainRing', 'fountainWell', 'fountainCube', 'fountainLion', 'fountainSphere', 'fountainWood', 'fountainPump', 'fountainCascade'];
-const SCHILD = [...PLATZ, 'fountainTrough'];
+const SCHILD = [...PLATZ, 'fountainGrand', 'fountainWallace', 'fountainJets', 'fountainBamboo', 'fountainTrough', 'fountainTempel', 'fountainStar', 'fountainPilz'];
 export const ZIERDEN = {
   gitter: { kinds: [...BECKEN, 'fountainWell'], w: 1 },
   blumen: { kinds: BECKEN.filter((k) => k !== 'fountainRing'), w: 1.2 },
@@ -325,7 +389,7 @@ function build() {
   const used = new Set();
   const near = neighbours();
   // die echten Brunnen zuerst (ihr Paar aus Art, Figur und Stein ist vergeben), dann die großen Orte vor den kleinen
-  const first = (p) => (REAL[p.key] ? 0 : 1);
+  const first = (p) => REAL[p.key] ? 0 : 1;
   const order = VERTEILT().sort((a, b) => first(a) - first(b) || (b.pop ?? 0) - (a.pop ?? 0) || (a.key < b.key ? -1 : 1));
   for (const p of order) table.set(p.key, choose(p, used, near, table));
   // zuletzt die SkylineTV-LIVE-Stadt: Art und Stein für sich gewählt, ohne Figur (Adam hat keine genannt, und eine
@@ -343,9 +407,12 @@ function choose(place, used = null, near = null, table = null) {
   const kinds = kindWeights(place, size);
   const real = REAL[key];
   if (real) {
-    const kind = real.kinds.find((k) => kinds.has(k)) ?? [...kinds.entries()].sort((a, b) => b[1] - a[1])[0][0];
-    const stone = NATIVE.has(kind) ? 'sand' : real.stone;
-    const pass = { kind, fig: real.fig, stone, mat: real.mat ?? 'bronze', crest: real.crest ?? crest, name: real.name, extra: real.extra ?? null, real: true, form: formOf(key, kind, true), zier: [] };
+    // Bei einem Vorbild zählt seine Grundfläche, auch wenn der Baustil in der Stadt sonst selten ist.
+    const slot = FOUNTAIN_R[slotKind(place, size)];
+    const kind = real.kinds.find((k) => FOUNTAIN_R[k] <= slot) ?? real.kinds[0];
+    const stone = !real.extra && NATIVE.has(kind) ? 'sand' : real.stone;
+    const pass = { kind, fig: real.fig, stone, mat: real.mat ?? 'bronze', crest: real.crest ?? crest, name: real.name, extra: real.extra ?? null, real: true, form: real.form ?? (real.extra ? null : formOf(key, kind, true)), zier: [] };
+    if (real.extra) pass.ort = key;
     if (real.figOpt) pass.figOpt = real.figOpt;
     if (used) used.add(`${kind}|${real.fig}|${stone}`);
     return pass;
@@ -372,10 +439,17 @@ function choose(place, used = null, near = null, table = null) {
     }
   }
   cand.sort((a, b) => b[0] - a[0]);
-  const pick = cand.find(([, k, f, s]) => !used || !used.has(`${k}|${f}|${s}`)) ?? cand[0];
+  // Vergebene Namen bleiben bei ihrer Kombination, auch wenn anderswo ein Vorbild dazukommt.
+  // Nur falls der Entwurf nicht mehr passt, wählt der Ort wie ein neuer Karteneintrag.
+  const [motiv, art, titel] = ENTWUERFE[key] ?? [];
+  const entwurf = cand.find(([, k, f, s]) => f === motiv && k === 'fountain' + art && !used?.has(`${k}|${f}|${s}`));
+  const pick = entwurf ?? cand.find(([, k, f, s]) => !used || !used.has(`${k}|${f}|${s}`)) ?? cand[0];
   const [, kind, fig, stone] = pick;
   if (used) used.add(`${kind}|${fig}|${stone}`);
-  return { kind, fig, stone, mat: matOf(place, fig), crest, name: FIG_NAMES[fig], extra: null, real: false, form: formOf(key, kind), zier: zierOf(place, kind, false) };
+  const name = entwurf ? titel : FIG_NAMES[fig];
+  const statur = [0.86, 0.96, 1.06, 1.16][hashKey('Statue ' + key) % 4];
+  const mosaik = ['rauten', 'zacken', 'streifen'][hashKey('Pflaster ' + key) % 3];
+  return { kind, fig, stone, mat: matOf(place, fig), crest, name, mosaik, statur, extra: null, real: false, form: kind === 'fountainTrough' ? { rund: stone === 'rot' } : formOf(key, kind), zier: zierOf(place, kind, false) };
 }
 
 /** Pass des Hauptbrunnens eines Orts (für Orte der Karte aus der gemeinsamen Verteilung, sonst für sich gewählt). */

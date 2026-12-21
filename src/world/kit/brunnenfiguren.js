@@ -234,7 +234,7 @@ FIG.ritter = {
       bb.F.box(P.head[0], P.head[1] + 0.04 * s, P.head[2] + P.hr * 1.0, P.hr * 1.2, 0.03 * s, 0.03 * s, INK);
       bb.F.ball(P.head[0], P.head[1] + P.hr * 1.15, P.head[2] - 0.04 * s, 0.09 * s, PAL.red, { ws: 8, hs: 5, sy: 1.6, sz: 1.4 });
       inHand(bb, P, 0, () => {
-        bb.F.box(0, 0.36 * s, 0, 0.04 * s, 0.6 * s, 0.014 * s, 0xd8dde2);
+        bb.F.box(0, 0.06 * s, 0, 0.04 * s, 0.6 * s, 0.014 * s, 0xd8dde2);
         bb.F.box(0, 0.05 * s, 0, 0.2 * s, 0.03 * s, 0.035 * s, GOLD);
         bb.F.rod([0, -0.08 * s, 0], [0, 0.05 * s, 0], 0.02 * s, WOOD, { seg: 5 });
       });
@@ -796,15 +796,150 @@ FIG.zirbel = {
 
 FIG.manneken = {
   name: 'Manneken Pis', h: 1.0,
-  draw(b) {
+  draw(b, opt = {}) {
     // kleiner Junge (in Brüssel trägt er oft ein Kostüm: hier ein Wams in der Gewandfarbe), der in hohem Bogen ins Becken
     // pinkelt; der Strahl fällt bis knapp unter seine Standfläche
     person(b, { s: 0.6, pose: 'stand', hair: { style: 'curly', col: 0x8a6a3a }, pants: SKIN, shoe: SKIN }, (bb, P) => {
       const s = P.s;
-      bb.W.jet([0, 0.5 * s, 0.12 * s], [0, 0.9, 1.4], -0.25, 0.022, 0xe2f3ff, { n: bb.lod ? 4 : 9, seg: bb.lod ? 3 : 5, r1: 0.03 });
+      bb.W.jet([0, 0.5 * s, 0.12 * s], [0, 0.9, 1.4], opt.end ?? -0.25, 0.022, 0xe2f3ff, { n: bb.lod ? 4 : 9, seg: bb.lod ? 3 : 5, r1: 0.03 });
     });
   },
 };
+
+// Figuren einzelner Vorbilder. Für sie gelten die Ortstexte aus ECHT, die allgemeine Verteilung zieht sie nie.
+FIG.schaengel = {
+  name: 'Schängel', h: 1.6,
+  draw(b) {
+    person(b, { pose: 'stand', hair: { style: 'curly', col: HAIR } }, (bb, P) => {
+      const y = P.head[1] - 0.075;
+      bb.F.ball(0, y, 0.25, 0.045, INK, { ws: 8, hs: 4 });
+      bb.W.jet([0, y, 0.28], [0, 0.6, 2.45], -0.98, 0.034, PAL.frame, { n: bb.lod ? 5 : 14, pulse: 0.3 });
+    });
+  },
+};
+
+FIG.radschlaeger = {
+  name: 'Radschläger', h: 1.6,
+  draw(b) {
+    // Hände auf dem Sockel, die Beine weit auseinander
+    b.xf([0, 1.72, 0], [0, 0, Math.PI], 1, () => person(b, { arms: false, pose: {
+      ar: [0.2, 1, 0], al: [-0.2, 1, 0], fr: [0.56, 0.12, 0], fl: [-0.51, 0.08, 0],
+    } }, (bb, P) => {
+      for (const q of P.shoulders) {
+        const hand = [q[0] * 1.82, 1.66, 0];
+        bb.F.rod(q, hand, 0.069, SKIN);
+        bb.F.ball(...hand, 0.086, SKIN);
+      }
+    }));
+  },
+};
+
+FIG.pinguin = {
+  name: 'Pinguin', h: 1.08,
+  draw(b) {
+    const { F } = b;
+    F.ball(0, 0.47, 0, 0.27, INK, { sy: 1.57 });
+    F.ball(0, 0.43, 0.115, 0.211, WHITE, { sy: 1.49 });
+    F.ball(0, 0.871, 0.04, 0.208, INK);
+    F.frust(0, 0.805, 0.26, 0.15, 0.26, 0.09, 0.12, 0.081, GOLD);
+    for (const k of [-1, 1]) {
+      F.ball(k * 0.25, 0.51, 0, 0.084, INK, { sy: 2.9 });
+      F.ball(k * 0.112, 0.911, 0.196, 0.038, WHITE);
+      F.ball(k * 0.1, 0.06, 0.06, 0.095, GOLD, { sy: 0.63, sz: 1.64 });
+    }
+  },
+};
+
+FIG.hund = {
+  name: 'Hund', h: 1.05,
+  draw(b) {
+    const { F } = b;
+    F.ball(0, 0.43, -0.07, 0.24, WOOD, { sy: 1.44, sz: 1.12 });
+    F.ball(0, 0.79, 0.04, 0.26, WOOD);
+    F.ball(0, 0.72, 0.27, 0.154, WHITE, { sy: 0.8 });
+    F.ball(0, 0.78, 0.394, 0.059, INK);
+    for (const k of [-1, 1]) {
+      F.ball(k * 0.239, 0.76, 0.03, 0.112, HAIR, { sy: 1.65 });
+      F.ball(k * 0.101, 0.86, 0.271, 0.031, INK);
+      F.rod([k * 0.127, 0.53, 0.053], [k * 0.131, 0.088, 0.13], 0.069, WOOD);
+      F.ball(k * 0.131, 0.07, 0.16, 0.09, WHITE, { sy: 0.77 });
+      F.ball(k * 0.131, 0.147, -0.133, 0.15, WOOD);
+    }
+    F.rod([0.11, 0.22, -0.19], [0.42, 0.46, -0.32], 0.051, WOOD);
+  },
+};
+
+FIG.familie = {
+  name: 'Familie', h: 2.03,
+  draw(b) {
+    for (const k of [-1, 1]) {
+      b.at(k * 0.326, 0, 0, k * 0.34, () => person(b, { s: 0.85, pose: 'cheer' }));
+      b.at(k * 0.252, 1.22, -0.01, -k * 0.29, () => person(b, { s: 0.51, pose: 'sit' }));
+    }
+  },
+};
+
+function flussfigur(name, gott) {
+  return {
+    name, h: 1.82,
+    draw(b) {
+      // Die Füße liegen am Beckenrand, der Oberkörper lehnt am Felsen.
+      b.xf([0, -0.02, 0], [0, 0, 1.04], 1, () => person(b, {
+        pose: { ar: [0.1, -0.92, 0.28], al: [-0.74, 0.51, 0.1], fr: [0.59, -0.41, 0.06], fl: [0.55, -0.51, -0.14] },
+        hair: { style: gott ? 'curly' : 'bun', col: HAIR },
+      }, (bb, P) => { if (gott) beard(bb, P.head, P.hr, HAIR); }));
+    },
+  };
+}
+FIG.livia = flussfigur('Anna Livia', false);
+FIG.turia = flussfigur('Turia', true);
+
+function standbild(name, opt, detail) {
+  return { name, h: 1.65, draw: (b) => person(b, opt, detail) };
+}
+const gewand = { dress: true, pose: 'stand', hair: { style: 'bun', col: HAIR } };
+FIG.schoepfer = standbild('Metzgerbursche', { pose: 'stand' });
+FIG.grazie = standbild('Grazie', gewand);
+FIG.quelle = standbild('Quellfigur', { ...gewand, pose: 'wave' });
+FIG.oceanus = standbild('Oceanus', { pose: 'wave', hair: { style: 'curly', col: HAIR } }, (b, P) => {
+  beard(b, P.head, P.hr, HAIR);
+  cape(b, P, WHITE);
+});
+FIG.apollo = standbild('Apollo', { hair: { style: 'curly', col: GOLD } }, (b, P) => {
+  crown(b, 0, P.head[1] + P.hr * 0.6, 0, 0.21, GOLD, 5);
+});
+FIG.herzog = standbild('Herzog', { pose: 'wave', hair: { style: 'curly', col: WHITE } }, (b, P) => cape(b, P, PAL.red));
+FIG.petrus = standbild('Petrus', { ...gewand, pose: 'wave' }, (b, P) => {
+  beard(b, P.head, P.hr, PAL.frame);
+  inHand(b, P, 0, () => {
+    b.xf([0, 0.18, 0], [Math.PI / 2, 0, 0], 1, () => b.F.torus(0, 0, 0, 0.095, 0.026, GOLD));
+    b.F.cyl(0, -0.26, 0, 0.025, 0.025, 0.36, GOLD);
+    for (const y of [-0.26, -0.18]) b.F.box(0.06, y, 0, 0.12, 0.04, 0.04, GOLD);
+  });
+});
+FIG.frankonia = standbild('Frankonia', gewand, (b, P) => {
+  crown(b, 0, P.head[1] + P.hr * 0.6, 0, 0.22);
+  cape(b, P, PAL.red);
+  inHand(b, P, 1, () => {
+    b.F.cyl(0, -0.52, 0, 0.019, 0.019, 1.86, GOLD);
+    b.F.extrude([[0, 1.31], [-0.59, 1.24], [-0.42, 1.1], [-0.59, 0.94], [0, 1]], -0.02, 0.02, PAL.red);
+  });
+});
+function kriegerin(name) {
+  return standbild(name, { ...gewand, hair: null, hat: helmet(GOLD) }, (b, P) => {
+    cape(b, P, PAL.red);
+    inHand(b, P, 0, () => {
+      b.F.cyl(0, -0.53, 0, 0.018, 0.018, 1.79, IRON);
+      b.F.cyl(0, 1.26, 0, 0.055, 0, 0.23, GOLD);
+    });
+    inHand(b, P, 1, () => {
+      b.F.ball(0, 0.08, 0.06, 0.29, IRON, { sz: 0.28 });
+      b.F.ball(0, 0.08, 0.12, 0.105, GOLD, { sz: 0.55 });
+    });
+  });
+}
+FIG.minerva = kriegerin('Minerva');
+FIG.bellona = kriegerin('Bellona');
 
 export const FIGURES = FIG;
 

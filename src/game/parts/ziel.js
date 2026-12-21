@@ -21,7 +21,7 @@ import { TROEDEL } from './stream.js';
 import { folgeTexte, fuelle, ANTEIL, FAKT } from '../brunnentexte.js';
 import { MEGAFON_AUSLAND } from '../../data-memes.js';
 import { rubrikFor, ANTWORT_T, INTERVIEW, WUNSCHBRUNNEN, SPORT, WUENSCHE, WUNSCH } from '../rubriken.js';
-import { wertungFor, WERTUNG_CHAT } from '../wertung.js';
+import { meter, wertungFor, WERTUNG_CHAT } from '../wertung.js';
 import { EROEFFNUNG, FRAGE, FRAGE_ANTEIL, ANTWORT_CHAT, KAMERA, RUF_FRUEH } from '../eroeffnung.js';
 import { ZUSTAND_TEXTE } from '../zustand.js';
 import { FINALE, FINALE_AT, ERZAEHLUNG, FINALE_GRUSS, FINALE_CHAT, FINALE_LACHEN, LACHEN_NACH, FINALE_OMI, isFinale, sucheZeile, visT } from '../finale.js';
@@ -31,7 +31,7 @@ import { FINALE, FINALE_AT, ERZAEHLUNG, FINALE_GRUSS, FINALE_CHAT, FINALE_LACHEN
  * auch, wer seine Strahlen und Fontänen rühmt (die zeigt er dann nicht; Audit 11, Befund R7-N2, 19.12.2026: „Bonjour
  * Genf! Was für ein Strahl!“ am Jet d’eau, der aus war, „Fontänen aus dem Boden!“ an Bodendüsen ohne Wasser).
  */
-const NASS = /plätscher|💦|Wasser läuft|spritz|geglänzt|fontän|\bstrahl\b/i;
+const NASS = /plätscher|💦|wasser|spritz|geglänzt|fontän|strahl|sprudel|sprüh|düse|speit|spuck|bögen|riesel|tropf|schäum|fließt/i;
 
 /** Kratzer von der Leitplanke bisher: jede Schramme (damage.js scraped; gezeichnet sind höchstens drei je Seite). */
 export const scratchMarks = (damage) => damage.scraped || 0;
@@ -1304,7 +1304,7 @@ export class ZielPart {
     const z = this.tv && this.tv.zustand;
     if (!z || z === 'an' || z === 'zaun') return list;
     const dry = list.filter((l) => !NASS.test(l));
-    return dry.length ? dry : list;
+    return dry.length ? dry : ['Schöner Brunnen!'];
   }
 
   /**
@@ -1368,7 +1368,7 @@ export class ZielPart {
           return;
         }
         if (T && T.chat.length) {
-          const line = fuelle(this.tvFresh(T.chat, R, (this.tvChatSeen ??= [])), T, tv.n);
+          const line = fuelle(this.tvFresh(T.blick?.length ? T.blick : T.chat, R, (this.tvChatSeen ??= [])), T, tv.n);
           this.later(1.2 + R(), () => this.chat(line, viewerNameAt(Math.floor(R() * 9973))));
         }
         // passt eine Streitfrage des Wikis (Trinkbrunnen, Kanal, Alsterfontäne), kommt sie nach dem Jubel
@@ -1566,7 +1566,7 @@ export class ZielPart {
     if (w.regenbogen) this.later(2.6, () => this.chat(one(w.gesamt >= 10 ? C.zuSchoen : C.regenbogen), name()));
     else if (w.zeilen.some((z) => z.name === 'Licht' && z.wert === 'Regen')) this.later(2.6, () => this.chat(one(C.regen), name()));
     else if (R() < 0.35) {
-      const m = w.zeilen.find((z) => z.name === 'Größe').wert.split('in Wirklichkeit ')[1];
+      const m = meter(w.fantasie);
       this.later(2.8, () => this.chat(one(C.fantasie).replace('{m}', m), name()));
     }
   }

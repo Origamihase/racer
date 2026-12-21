@@ -10,6 +10,8 @@
 // was es mit anderen teilt, bleibt. Vorher blieben die Bodenflecken der Gehenden jedes Orts im Speicher und auf der
 // Grafikkarte, ein Netz je durchfahrenem Ort.
 //   node tools/bausteine-test.mjs
+import { createHash } from 'node:crypto';
+
 const ctx = new Proxy({}, {
   get(t, k) {
     if (k === 'measureText') return (s) => ({ width: String(s).length * 10 });
@@ -133,6 +135,7 @@ ok(zahl.bausteine > 1000 && zahl.geos > 3000, `nur ${zahl.bausteine} Bausteine m
 
 // --- 2. jeder Ortsbrunnen, nah (mit Garten und Zierden) und fern ----------------------------------------------------
 const F = city.fountains;
+const modelle = new Map();
 for (const p of places) {
   const pass = passOf(p);
   let grp;
@@ -144,6 +147,15 @@ for (const p of places) {
     ok(false, `${p.name} (${pass.kind}): Bau wirft (${e.message})`);
     continue;
   }
+  // Nur die Positionen, ohne Name, Farben, Texttafeln und den eventuell angebauten Inselgarten.
+  const g = F.geo(grp.userData.info.def || pass.kind);
+  const summe = createHash('sha256');
+  for (const k of ['fixed', 'gloss', 'tint', 'roof', 'water']) {
+    if (g[k]) summe.update(g[k].attributes.position.array);
+  }
+  const id = summe.digest('hex');
+  ok(!modelle.has(id), `${p.name}: gleicher Brunnen wie in ${modelle.get(id)}`);
+  modelle.set(id, p.name);
   zahl.orte++;
   zahl.ortGeos += gebaut(`${p.name} (${pass.kind})`, grp);
   zahl.ortGeos += teile(`${p.name} (${pass.kind}, fern)`, fern);

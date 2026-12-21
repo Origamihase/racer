@@ -4,6 +4,7 @@
 // erzwingt den VIP-Brunnen, und jeder Satz passt in seinen Platz der Folge.
 import { execFileSync } from 'node:child_process';
 import { places } from '../src/map/graph.js';
+import { passOf } from '../src/world/kit/brunnenpass.js';
 import { MASSE } from '../src/game/brunnenmasse.js';
 import { STUFEN, ZUSTAND, WERTUNG_CHAT, wertungFor, lichtAus, spritzPunkte, stufeZu, meter } from '../src/game/wertung.js';
 import { EROEFFNUNG, FRAGE, ANTWORT_CHAT } from '../src/game/eroeffnung.js';
@@ -57,6 +58,18 @@ ok(lichtAus(SONNE).key === 'sonne' && lichtAus(REGEN).key === 'regen' && lichtAu
 const zaehl = {};
 let bogenSonne = 0;
 for (const [i, p] of places.entries()) {
+  const [top, n, breite, tiefe] = MASSE[p.key];
+  const pass = passOf(p);
+  const an = wertungFor(p, { R: mulberry32(i) });
+  ok(an.spritz === top && an.strahlen === n, `${p.name}: falsches Wasserbild`);
+  ok(an.zeilen.some((z) => z.wert === `${meter(breite)} × ${meter(tiefe)}`), `${p.name}: Maße der Anlage fehlen`);
+  ok(an.zeilen.some((z) => z.name === 'Gold') === (!!pass.fig && pass.mat === 'gold'), `${p.name}: Gold falsch bewertet`);
+  if (pass.form?.boegen) ok(n === pass.form.boegen + 1, `${p.name}: Bögen plus Mitteldüse`);
+  if (pass.form?.faeden) ok(n === pass.form.faeden * 3 + (pass.fig ? 0 : 1), `${p.name}: obere und untere Wasserfäden`);
+  for (const [zustand, z] of Object.entries(ZUSTAND)) {
+    const w = wertungFor(p, { zustand, R: mulberry32(i) });
+    ok(w.strahlen === (z.strahlen ? n : 0) && w.spritz === (z.strahlen ? top : 0), `${p.name}: Wasser bei Zustand ${zustand}`);
+  }
   for (let k = 0; k < 4; k++) {
     const R = mulberry32(i * 31 + k);
     const w = wertungFor(p, { R, weather: SONNE });
@@ -67,7 +80,6 @@ for (const [i, p] of places.entries()) {
       bogenSonne++;
       ok(w.spritz >= 1.5, `${p.name}: Regenbogen ohne Sprühnebel`);
     }
-    if (w.zeilen.some((z) => z.name === 'Gold')) ok(!!w.zeilen.length, '');
     // 4. Regen und Wolken: kein Regenbogen
     const r = wertungFor(p, { R: mulberry32(i * 31 + k), weather: REGEN, nachRegen: true });
     ok(!r.regenbogen, `${p.name}: Regenbogen im Regen`);

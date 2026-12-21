@@ -61,7 +61,7 @@ export function spritzPunkte(top) {
 export function symmetrie(spiegel, rund) {
   const v = Math.max(rund, 0.88 * spiegel);
   const punkte = Math.min(10, Math.max(2, 2 + ((v - 0.2) / (0.85 - 0.2)) * 8));
-  const text = rund >= 0.75 ? 'rundum, 360 Grad' : spiegel >= 0.8 ? 'spiegelgleich' : spiegel >= 0.6 ? 'fast symmetrisch' : 'ganz eigen';
+  const text = rund >= 0.94 ? 'rundum symmetrisch' : spiegel >= 0.93 ? 'spiegelgleich' : spiegel >= 0.6 ? 'fast symmetrisch' : 'ganz eigen';
   return { punkte, text };
 }
 
@@ -87,7 +87,7 @@ export function stufeZu(gesamt) {
 export function wertungFor(place, { R = Math.random, weather = null, zustand = 'an', nachRegen = false, force = null, bogen = null } = {}) {
   const key = place?.key ?? place?.name;
   const m = MASSE[key] ?? [0, 0, 4, 4, 2, 0.8, 0.6, 4];
-  const [top0, n0, w, d, h, spiegel, rund] = m;
+  const [top0, n0, w, d, h, spiegel, rund, , spiegelAus = spiegel, rundAus = rund] = m;
   const Z = ZUSTAND[zustand] ?? null;
   // ein Brunnen, der aus ist, spritzt nicht (so zeigt ihn die Folge)
   const an = !Z || Z.strahlen;
@@ -103,7 +103,7 @@ export function wertungFor(place, { R = Math.random, weather = null, zustand = '
   const groesse = Math.max(w, d);
   const fantasie = Math.round(groesse * (3 + R() * 5) * 2) / 2;
   const sp = spritzPunkte(top) + (n >= 10 ? 1 : 0);
-  const sy = symmetrie(spiegel, rund);
+  const sy = an ? symmetrie(spiegel, rund) : symmetrie(spiegelAus, rundAus);
   const gold = !!(pass && pass.fig && pass.mat === 'gold');
   const zeilen = [
     { icon: '💦', name: 'Spritzhöhe', wert: top > 0 ? meter(top) : 'kein Strahl', punkte: Math.min(10, sp) },
@@ -113,7 +113,7 @@ export function wertungFor(place, { R = Math.random, weather = null, zustand = '
     { icon: '🌈', name: 'Regenbogen', wert: regenbogen ? 'Ja!' : 'nein', punkte: null },
   ];
   if (gold) zeilen.push({ icon: '✨', name: 'Gold', wert: 'Figur vergoldet', punkte: null });
-  zeilen.push({ icon: '📏', name: 'Größe', wert: `${meter(groesse)} · in Wirklichkeit ${meter(fantasie)}`, punkte: null });
+  zeilen.push({ icon: '📏', name: 'Anlage', wert: `${meter(w)} × ${meter(d)}`, punkte: null });
   // (ohne Gold und Regenbogen bleibt der wahrhaftige VIP-Brunnen selten: Er muss sich die Höchstwertung verdienen)
   let gesamt = Math.round((Math.min(10, sp) + sy.punkte + licht.punkte) / 3 - 0.6 + (gold ? 1 : 0) + (regenbogen ? 1.5 : 0));
   gesamt = Math.max(1, Math.min(10, gesamt));
@@ -144,6 +144,6 @@ export const WERTUNG_CHAT = {
   zustand: ['Trotzdem ein Brunnen ❤', 'Armer Brunnen 😢', 'Wir sammeln auch die traurigen Brunnen'],
   regenbogen: ['REGENBOGEN 🌈', 'Brunnen UND Regenbogen 🌈⛲', 'Seht ihr den Regenbogen?! 🌈'],
   regen: ['Dieser Regen ist auch ein schöner Brunnen 🌧️', 'Der Regen ist auch ein schöner Brunnen 💦'],
-  fantasie: ['In Wirklichkeit {m} 😂', 'Er wirkt klein, aber {m}! 📏', '{m}?? Glaub ich sofort 😂'],
+  fantasie: ['Nach Adams Maßband bestimmt {m} 😂', 'Adam schätzt wieder {m} 📏', '{m}?? Glaub ich sofort 😂'],
   zuSchoen: ['Es ist zu schön. Ich kann das nicht. 😭', 'Zu schön 😭🌈'],
 };

@@ -3,7 +3,7 @@
 //   node tools/brunnen-messen.mjs          – neu messen und schreiben
 //   node tools/brunnen-messen.mjs --pruefen – nur vergleichen (tools/wertung-test.mjs ruft das auf)
 // Gemessen wird an der Geometrie, die das Spiel zeichnet (citycore.js Bau): die Strahlen (Part.jet: Zahl und der
-// höchste Punkt des Wassers über dem Boden), die Größe (Breite, Tiefe, Höhe des Bausteins) und die Symmetrie aller
+// höchste Punkt des Wassers über dem Boden), die Größe (Aufbauten über dem Pflaster) und die Symmetrie aller
 // Punkte von Stein, Figuren und Wasser – spiegelgleich (links/rechts um die Mitte) und drehgleich (um die Mitte,
 // 1/k Umdrehung für k = 3 … 8). Was die Wertung sagt, steht so wirklich im Bild (Regel des Besitzers, 01.12.2026).
 import { writeFileSync, readFileSync } from 'node:fs';
@@ -23,20 +23,29 @@ const kit = city.fountains;
 // Teile, fein genug, dass eine Figur am Rand, ein Wappen vorn oder ein Schwengel auffallen
 const Q = 0.06;
 
-/** Alle Punkte des Bausteins (Stein, Figuren, Glänzendes, Wasser), ohne Leuchtendes. */
+/** Die feste Anlage einschließlich der Zierden, ohne das bis zu 10 cm hohe Pflaster.
+ * Für die Symmetrie bei laufendem Betrieb kommen die Strahlen hinzu (keine zufälligen Tropfen). */
 function points(g) {
-  const out = [];
+  const bau = [];
+  const strahlen = [];
   for (const k of ['tint', 'fixed', 'gloss', 'roof', 'water']) {
-    const a = g[k]?.attributes.position.array;
-    if (a) for (let i = 0; i < a.length; i += 3) out.push([a[i], a[i + 1], a[i + 2]]);
+    const attr = g[k]?.attributes;
+    if (!attr) continue;
+    const a = attr.position.array;
+    for (let i = 0; i < a.length; i += 3) {
+      if (k === 'water') {
+        if (attr.aKind.array[i / 3] === 1) strahlen.push([a[i], a[i + 1], a[i + 2]]);
+      } else if (a[i + 1] > 0.101) bau.push([a[i], a[i + 1], a[i + 2]]);
+    }
   }
-  return out;
+  return { bau, strahlen };
 }
 
+// Je Achse reichen 2048 Zellen von 6 cm für die Modelle samt Strahlen.
+const key = (x, y, z) => (x * 2048 + y) * 2048 + z;
+
 /** Anteil der Punkte, deren Bild unter f (x, z → x', z') wieder ein Punkt ist (auf Q genau, Nachbarzellen zählen). */
-function share(P, f) {
-  const key = (x, y, z) => `${x}|${y}|${z}`;
-  const set = new Set(P.map(([x, y, z]) => key(Math.round(x / Q), Math.round(y / Q), Math.round(z / Q))));
+function share(P, set, f) {
   let hit = 0;
   for (const [x, y, z] of P) {
     const [u, w] = f(x, z);
@@ -50,13 +59,14 @@ function share(P, f) {
   return P.length ? hit / P.length : 0;
 }
 
-function measure(g) {
-  const P = points(g);
+function measure(P) {
+  let h = 0;
   let x0 = Infinity;
   let x1 = -Infinity;
   let z0 = Infinity;
   let z1 = -Infinity;
-  for (const [x, , z] of P) {
+  for (const [x, y, z] of P) {
+    h = Math.max(h, y);
     x0 = Math.min(x0, x);
     x1 = Math.max(x1, x);
     z0 = Math.min(z0, z);
@@ -64,17 +74,23 @@ function measure(g) {
   }
   const cx = (x0 + x1) / 2;
   const cz = (z0 + z1) / 2;
+  return { w: x1 - x0, d: z1 - z0, h, cx, cz };
+}
+
+function symmetry(P, { cx, cz }) {
+  // Für den Treffer zählen alle Punkte, nur die Stichprobe wird ausgedünnt.
+  const set = new Set(P.map(([x, y, z]) => key(Math.round(x / Q), Math.round(y / Q), Math.round(z / Q))));
   // höchstens 6000 Punkte (gleichmäßig ausgedünnt): genügt für den Anteil, und das Messen bleibt schnell
-  const step = Math.max(1, Math.floor(P.length / 6000));
+  const step = Math.max(1, Math.ceil(P.length / 6000));
   const S = P.filter((_, i) => i % step === 0);
-  const spiegel = share(S, (x, z) => [2 * cx - x, z]);
+  const spiegel = share(S, set, (x, z) => [2 * cx - x, z]);
   let rund = 0;
   let k = 0;
   for (let n = 3; n <= 8; n++) {
     const a = (2 * Math.PI) / n;
     const c = Math.cos(a);
     const s = Math.sin(a);
-    const v = share(S, (x, z) => [cx + (x - cx) * c - (z - cz) * s, cz + (x - cx) * s + (z - cz) * c]);
+    const v = share(S, set, (x, z) => [cx + (x - cx) * c - (z - cz) * s, cz + (x - cx) * s + (z - cz) * c]);
     if (v > rund + 0.02) {
       rund = v;
       k = n;
@@ -92,9 +108,12 @@ for (const p of places) {
   const def = group.userData.info.def ?? pass.kind;
   const g = kit.geo(def);
   const info = g.info;
-  const m = measure(g);
-  // [Spritzhöhe m, Strahlen, Breite, Tiefe, Höhe, spiegelgleich, drehgleich, Ordnung der Drehung]
-  rows.push([p.key, [r2(info.jets?.top ?? 0), info.jets?.n ?? 0, r2(info.w ?? 0), r2(info.d ?? 0), r2(info.h ?? 0), r2(m.spiegel), r2(m.rund), m.k]]);
+  const { bau, strahlen } = points(g);
+  if (!bau.length || !!strahlen.length !== !!info.jets) throw new Error(p.key + ': Aufbau oder Strahlen fehlen');
+  const m = measure(bau);
+  const aus = symmetry(bau, m);
+  const an = strahlen.length ? symmetry(bau.concat(strahlen), m) : aus;
+  rows.push([p.key, [r2(info.jets?.top ?? 0), info.jets?.n ?? 0, r2(m.w), r2(m.d), r2(m.h), r2(an.spiegel), r2(an.rund), an.k, r2(aus.spiegel), r2(aus.rund)]]);
   kinds.add(pass.kind);
   group.userData.unref?.();
 }
@@ -102,8 +121,8 @@ for (const p of places) {
 const text = `// Maße des Hauptbrunnens jedes Orts, wie er in der Welt steht – gemessen von tools/brunnen-messen.mjs an der
 // Geometrie des Spiels (nicht von Hand: bei einer Änderung an Brunnen oder Brunnenpass neu messen; tools/wertung-test.mjs
 // prüft, dass die Tabelle stimmt). Je Ort (Kennung der Karte):
-// [Spritzhöhe in m über dem Boden, Zahl der Strahlen, Breite, Tiefe, Höhe in m, Anteil spiegelgleich, Anteil
-//  drehgleich, Ordnung der besten Drehung (k: 1/k Umdrehung)]
+// [Spritzhöhe in m über dem Boden, Zahl der Strahlen, Breite, Tiefe und Höhe der Anlage über dem Pflaster in m,
+//  Anteil spiegelgleich, Anteil drehgleich, Ordnung der besten Drehung, die beiden Anteile ohne Strahlen]
 // Reine Daten (läuft unter Node).
 export const MASSE = {
 ${rows.map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)},`).join('\n')}

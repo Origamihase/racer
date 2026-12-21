@@ -934,7 +934,7 @@ export class UI {
 
   /**
    * Herr Schönnbruns Wertung (game/wertung.js) am rechten Rand unter dem Chat, solange die Folge läuft (der Wagen
-   * steht): Zeile für Zeile Spritzhöhe, Strahlen, Symmetrie, Licht, Regenbogen, Gold, Größe mit Fantasiemaß, nach
+   * steht): Zeile für Zeile Spritzhöhe, Strahlen, Symmetrie, Licht, Regenbogen, Gold, Breite und Tiefe der Anlage, nach
    * titelIn Sekunden die Gesamtwertung „x von 10“ und die Stufe. w = null blendet sie aus.
    */
   wertung(w, titelIn = 1.4) {

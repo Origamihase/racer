@@ -190,7 +190,7 @@ for (const k of KINDS) {
   const proben = KINDS.map((k) => [k, null, null]);
   const gesehen = new Set();
   for (const [key, pass] of allPasses()) {
-    const id = [pass.kind, !!pass.fig, JSON.stringify(pass.form), pass.extra].join('|');
+    const id = [pass.kind, !!pass.fig, JSON.stringify(pass.form), pass.extra, pass.ort].join('|');
     if (gesehen.has(id)) continue;
     gesehen.add(id);
     proben.push([pass.kind, pass, key]);
@@ -248,7 +248,7 @@ for (const p of places) {
   const m = MASSE[p.key];
   for (const k of ['mega', 'chat', 'omi']) {
     for (const l of T[k]) {
-      if (OHNE_BECKEN.has(pass.kind)) ok(!BECKEN_WORT.test(l), `${p.name} (${pass.kind}): „${l}“ – der Brunnen hat kein Becken`);
+      if (OHNE_BECKEN.has(pass.kind) && pass.extra !== 'kuppel') ok(!BECKEN_WORT.test(l), `${p.name} (${pass.kind}): „${l}“ – der Brunnen hat kein Becken`);
       if (m && m[1] === 0) ok(!STRAHL.test(l), `${p.name} (${pass.kind}): „${l}“ – der Brunnen hat keinen Strahl`);
     }
   }

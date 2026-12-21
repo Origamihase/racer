@@ -359,6 +359,11 @@ export function rinnsal(geo0, wy, stone = null) {
       dz = q[2];
       d = Math.hypot(dx, dz);
     }
+    // Auch eine senkrechte Mitteldüse kann über die vordere Lippe tröpfeln.
+    if (d < 1e-3 && dy > 0.5) {
+      dz = 1;
+      d = 1;
+    }
     if (d < 1e-3) {
       // auf der Achse: nur ein Strahl, der nach unten fällt (Wallace-Brunnen), tropft gerade hinunter
       if (dy > -0.5) continue;
@@ -371,7 +376,8 @@ export function rinnsal(geo0, wy, stone = null) {
     // (2 cm vor der Mündung: aus dem Rohr heraus, nicht durch seine Lippe; wo der Rand im Weg ist, etwas kräftiger)
     const p = [q[0] + dx * 0.02, q[1], q[2] + dz * 0.02];
     for (const sp of TEMPO) {
-      const v = [dx * sp, 0.08, dz * sp];
+      // Bei einem Steigrohr noch wenige Zentimeter aufwärts, damit der Bogen über den Rand kommt.
+      const v = [dx * sp, dy > 0.9 ? 0.85 : 0.08, dz * sp];
       const r = { p, v, yEnd: landung(pool, p, v, wy) };
       if (!stone) return r;
       if (frei(stone, r)) return r;

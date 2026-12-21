@@ -2,7 +2,7 @@
 // Ruf „Schöner Brunnen!“ zu Ende gesprochen sind, OMI-Sätze, die so kurz sind wie ihr längster Bordsatz, Chatzeilen
 // zur Figur, und kein Platzhalter bleibt stehen. Jede Figur des Brunnenpasses und jeder berühmte Brunnen hat Sätze.
 import { places } from '../src/map/graph.js';
-import { FIGUR, ECHT, FAKT, ART, STOFF, folgeTexte, fuelle } from '../src/game/brunnentexte.js';
+import { FIGUR, ECHT, FAKT, ART, STOFF, STOFF_EXTRA, folgeTexte, fuelle } from '../src/game/brunnentexte.js';
 import { FIG_NAMES, REAL, STONES, RULES, NOT_ABROAD, allPasses, passOf, regelText } from '../src/world/kit/brunnenpass.js';
 import * as BRUNNENTEXTE from '../src/game/brunnentexte.js';
 import * as RUBRIKEN from '../src/game/rubriken.js';
@@ -57,6 +57,12 @@ for (const p of places) {
   for (const l of [...T.mega, ...T.omi, ...T.chat].map((x) => fuelle(x, T, 12))) ok(!/[{}]/.test(l), `${p.name}: Platzhalter übrig in „${l}“`);
   for (const l of T.omi.map((x) => fuelle(x, T, '9.999'))) ok(l.length <= OMI_MAX, `${p.name}: OMI-Satz mit ${l.length} Zeichen: „${l}“`);
   ok(T.stoff, `${p.name}: weiß nicht, woraus der Brunnen ist`);
+  const pass = passOf(p);
+  ok(T.blick.length > 0 && T.blick.every((l) => T.chat.includes(l)), `${p.name}: kein passender Kommentar zum Brunnen`);
+  if (pass.real) ok(T.blick.every((l) => ECHT[p.key].chat.includes(l)), `${p.name}: fremde Beschreibung des Vorbilds`);
+  if (pass.form?.boegen) ok(T.omi.some((l) => l.includes(pass.form.boegen + ' Bögen')), `${p.name}: falsche Zahl von Bögen`);
+  if (pass.form?.faeden) ok(T.omi.some((l) => l.includes(pass.form.faeden + ' Wasserfäden')), `${p.name}: falsche Zahl von Wasserfäden`);
+  if (STOFF_EXTRA[pass.extra]) ok(T.stoff === STOFF_EXTRA[pass.extra], `${p.name}: falsches Material`);
   if (T.fakt) withFakt++;
   for (const l of mega) kinds.set(l, (kinds.get(l) ?? 0) + 1);
 }
@@ -75,7 +81,7 @@ ok(FAKT.chance > 0 && FAKT.chance < 1, 'Anteil der Ortszeilen');
   };
   sammle([BRUNNENTEXTE, RUBRIKEN, SPEZIALFOLGEN].map((m) => ({ ...m })));
   ok(saetze.size >= 5, `Sätze mit {stein}: nur ${saetze.size} gefunden`);
-  const steine = [...new Set([...Object.values(STONES).map((s) => s.name), ...Object.values(STOFF)])];
+  const steine = [...new Set([...Object.values(STONES).map((s) => s.name), ...Object.values(STOFF), ...Object.values(STOFF_EXTRA)])];
   const fehler = (l, s) => {
     if (/\b[Aa]us [a-zäöüß]{2,}er [A-ZÄÖÜ]/.test(l)) return 'nach „aus“ nicht im Dativ';
     const gross = s[0].toUpperCase() + s.slice(1);
