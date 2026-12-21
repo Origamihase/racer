@@ -4,6 +4,8 @@
 // erzwingt den VIP-Brunnen, und jeder Satz passt in seinen Platz der Folge.
 import { execFileSync } from 'node:child_process';
 import { places } from '../src/map/graph.js';
+import { passOf } from '../src/world/kit/brunnenpass.js';
+import { ZielPart } from '../src/game/parts/ziel.js';
 import { MASSE } from '../src/game/brunnenmasse.js';
 import { STUFEN, ZUSTAND, WERTUNG_CHAT, wertungFor, lichtAus, spritzPunkte, stufeZu, meter } from '../src/game/wertung.js';
 import { EROEFFNUNG, FRAGE, ANTWORT_CHAT } from '../src/game/eroeffnung.js';
@@ -33,6 +35,12 @@ try {
 }
 ok(places.every((p) => MASSE[p.key ?? p.name]), 'ein Ort ohne Brunnenmaße');
 
+// Wo Namen oder Kommentare eine Zahl nennen, müssen auch genau so viele Strahlen im Modell ankommen.
+// In Bergen steht eine Mittelfontäne im Kranz aus zwanzig Düsen. Ein Ziehbrunnen kommt ganz ohne aus.
+for (const [ort, n] of Object.entries({ Langen: 4, Céret: 9, Essen: 4, Warder: 1, Luxemburg: 3, Bergen: 21, Amsterdam: 42, Malmö: 5, Aschaffenburg: 0, Friedrichstadt: 0 })) {
+  ok(MASSE[ort]?.[1] === n, `${ort}: die Vorlage hat ${n} Strahlen, gemessen wurden ${MASSE[ort]?.[1]}`);
+}
+
 // 2. Sätze passen in die Folge: Eröffnung + zweiter Satz vor der Wertung (TV.gruss), Fazit vor dem Ruf am Schluss
 const gruss = (TV.gruss - TV.line - 0.3) / SLACK;
 for (const e of EROEFFNUNG) for (const f of FRAGE) ok(estimateSpeech(e, rate) + estimateSpeech(f, rate) <= gruss, `Eröffnung + Frage zu lang: „${e} ${f}“`);
@@ -54,9 +62,34 @@ ok(spritzPunkte(0) === 1 && spritzPunkte(30) === 10 && spritzPunkte(1) < spritzP
 const SONNE = { level: 0, sky: 0 };
 const REGEN = { level: 0.6, sky: 1 };
 ok(lichtAus(SONNE).key === 'sonne' && lichtAus(REGEN).key === 'regen' && lichtAus({ level: 0, sky: 0.5 }).key === 'wolken', 'Licht aus dem Wetter');
+// Genfs hoher Strahl liefert in klarer Sonne bei R = 0 immer einen Regenbogen. Abends und nachts
+// muss ihn die Reiseuhr ausschließen, auch nach Mitternacht und bei der echten Übergabe der Folge.
+const genf = places.findIndex((p) => p.key === 'Genf');
+for (const [stunde, licht, bogen] of [
+  [10, 'Schönes Licht!', true], [19, 'Warmes Licht', true], [19.75, 'Dämmerung', false],
+  [22, 'Nacht', false], [25, 'Nacht', false], [29.25, 'Dämmerung', false], [31, 'Schönes Licht!', true],
+]) {
+  const clock = stunde * 60;
+  const w = wertungFor(places[genf], { clock, weather: SONNE, R: () => 0 });
+  ok(w.regenbogen === bogen, `Regenbogen um ${stunde} Uhr`);
+  const folge = ZielPart.prototype.brunnenWertung.call({ clock, weather: SONNE, t: 0 }, { place: genf, n: 1 });
+  ok(folge.zeilen.some((z) => z.name === 'Licht' && z.wert === licht), `BrunnenTV um ${stunde} Uhr ohne ${licht}`);
+}
 const zaehl = {};
 let bogenSonne = 0;
 for (const [i, p] of places.entries()) {
+  const [top, n, breite, tiefe] = MASSE[p.key];
+  const pass = passOf(p);
+  const an = wertungFor(p, { R: mulberry32(i) });
+  ok(an.spritz === top && an.strahlen === n, `${p.name}: falsches Wasserbild`);
+  ok(an.zeilen.some((z) => z.wert === `${meter(breite)} × ${meter(tiefe)}`), `${p.name}: Maße der Anlage fehlen`);
+  ok(an.zeilen.some((z) => z.name === 'Gold') === (!!pass.fig && pass.mat === 'gold'), `${p.name}: Gold falsch bewertet`);
+  if (pass.form?.boegen) ok(n === pass.form.boegen + 1, `${p.name}: Bögen plus Mitteldüse`);
+  if (pass.form?.faeden) ok(n === pass.form.faeden * 3 + (pass.fig ? 0 : 1), `${p.name}: obere und untere Wasserfäden`);
+  for (const [zustand, z] of Object.entries(ZUSTAND)) {
+    const w = wertungFor(p, { zustand, R: mulberry32(i) });
+    ok(w.strahlen === (z.strahlen ? n : 0) && w.spritz === (z.strahlen ? top : 0), `${p.name}: Wasser bei Zustand ${zustand}`);
+  }
   for (let k = 0; k < 4; k++) {
     const R = mulberry32(i * 31 + k);
     const w = wertungFor(p, { R, weather: SONNE });
@@ -67,7 +100,6 @@ for (const [i, p] of places.entries()) {
       bogenSonne++;
       ok(w.spritz >= 1.5, `${p.name}: Regenbogen ohne Sprühnebel`);
     }
-    if (w.zeilen.some((z) => z.name === 'Gold')) ok(!!w.zeilen.length, '');
     // 4. Regen und Wolken: kein Regenbogen
     const r = wertungFor(p, { R: mulberry32(i * 31 + k), weather: REGEN, nachRegen: true });
     ok(!r.regenbogen, `${p.name}: Regenbogen im Regen`);
@@ -80,8 +112,13 @@ ok(bogenSonne > 0, 'in der Sonne nie ein Regenbogen');
 
 // 5. Zustände deckeln die Wertung, ausgeschaltete Brunnen spritzen nicht und haben keinen Regenbogen
 const hanau = places.find((p) => p.name === 'Hanau');
+const trocken = wertungFor(hanau, { R: mulberry32(5), weather: SONNE, zustand: 'an', bogen: true });
+ok(trocken.strahlen === 0 && trocken.spritz === 0 && !trocken.regenbogen, 'Hanau: Regenbogen oder Strahl am Ziehbrunnen');
+const gelnhausen = places.find((p) => p.name === 'Gelnhausen');
+const nass = wertungFor(gelnhausen, { R: mulberry32(5), weather: SONNE, zustand: 'an', bogen: true });
+ok(nass.strahlen === 1 && nass.spritz > 0 && nass.regenbogen, 'Gelnhausen: kein Strahl oder Regenbogen in der Szenen-Probe');
 for (const [k, z] of Object.entries(ZUSTAND)) {
-  const w = wertungFor(hanau, { R: mulberry32(5), weather: SONNE, zustand: k, bogen: true });
+  const w = wertungFor(gelnhausen, { R: mulberry32(5), weather: SONNE, zustand: k, bogen: true });
   ok(w.gesamt <= z.deckel && w.titel === z.titel && w.zustand === k, `Zustand ${k}: Wertung nicht gedeckelt`);
   if (!z.strahlen) ok(w.spritz === 0 && !w.regenbogen && w.zeilen[0].wert === 'kein Strahl', `Zustand ${k}: Brunnen spritzt trotzdem`);
 }

@@ -3,7 +3,7 @@
 // Aus fountains.js gelöst; dieselben Regeln wie dort (Kopf von fountains.js).
 import { PAL, CITY, mix, rng } from './citycore.js';
 import { tub, moss, pigeon, blossom, bench, BLOOM } from './parts.js';
-import { FLOOR, GRANITE, IRON, JET, SAND, SURF, TAU, basin, bowl, fountainJet, frog, paving, segs, topFig } from './brunnen-formen.js';
+import { FLOOR, GRANITE, IRON, JET, SAND, SURF, TAU, basin, bowl, currentDeco, fountainJet, frog, paving, segs, topFig } from './brunnen-formen.js';
 
 /** Die Arten dieser Familie, in der Reihenfolge der Anmeldung (fountains.js setzt die Familien zusammen). */
 const defs = {};
@@ -426,14 +426,17 @@ defs.fountainRing = {
     F.lathe(0, by, 0, [[0.55, 0], [0.55, 0.36], [0.46, 0.52], [0.26, 0.66], [0.06, 0.7]], mix(LIME, PAL.stone, 0.35), { seg: near ? 20 : 10, ks: [0.75, 0.9, 1, 1.05, 1.08] });
     fountainJet(b, 0, by + 0.7, 0, 0.6, wy, rnd, { r: 0.05, drops: 10, spread: 0.3 });
     W.splash(0, wy + 0.012, 0, 0.56, 1.0, SURF, { T: 1.6, w: 0.035, seg: 16 });
-    // zwölf Düsen auf dem Rand, Bögen zur Mitte
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * TAU;
+    // Die Figur links vorn (RIM) steht genau zwischen zwei Düsen.
+    const form = currentDeco()?.form;
+    const n = form?.boegen ?? 12;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * TAU + (form ? -0.8 + Math.PI / n : 0);
+      const vy = form?.versetzt ? (i % 2 ? 4.3 : 2.7) : 3.3;
       const s = Math.sin(a);
       const c = Math.cos(a);
       const rr = R - 0.16;
       F.cyl(s * rr, by + 0.5, c * rr, 0.06, 0.045, 0.1, mix(CITY.gold, IRON, 0.3), { seg: 8 });
-      const hit = W.jet([s * rr, by + 0.62, c * rr], [-s * 2.55, 3.3, -c * 2.55], wy, 0.032, JET, { n: near ? 10 : 4, seg: near ? 5 : 3, r1: 0.042, ph: i * 0.9 });
+      const hit = W.jet([s * rr, by + 0.62, c * rr], [-s * 2.55, vy, -c * 2.55], wy, 0.032, JET, { n: near ? 10 : 4, seg: near ? 5 : 3, r1: 0.042, ph: i * 0.9 });
       W.splash(hit[0], wy + 0.012, hit[2], 0.05, 0.42, SURF, { T: 1.2, ph: i * 0.23 });
     }
     if (near) {

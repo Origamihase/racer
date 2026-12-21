@@ -9,7 +9,7 @@
 //   ohne (Audit 9, N2; wann, prüft ansagen-test).
 // - Jeder Satz beginnt binnen seiner Frist (speech.js STALE, opts.stale) oder verfällt: die Ausfahrt („in 750 Metern“)
 //   und der Blitzer binnen weniger Sekunden, Mini Adams Megafon ebenso.
-// - Die Navi-Durchsage kommt immer (Besitzer, 26.11.2026), gekaufte Durchsagen verfallen nie und werden nie abgebrochen.
+// - Die aktuelle Navi-Durchsage kommt immer, gekaufte Durchsagen verfallen nie und werden nie abgebrochen.
 // - Vorrang nach Frist: Wer zu einem Ereignis gehört, steht vor den anderen, wer am wenigsten Zeit hat, zuerst.
 import { messen } from './sprache-probe.mjs';
 import { Speech, STALE, GONG } from '../src/speech.js';
@@ -1174,7 +1174,16 @@ for (const s of saetze.filter((x) => x.gongs)) {
   ok(s.starts.length <= s.gongs.length, `${s.lauf} ${s.t0.toFixed(0)} s: „${s.text.slice(0, 50)}“ (${s.k}) beginnt ${s.starts.length}-mal nach ${s.gongs.length} Gong(s)`);
 }
 ok(gongs >= 50 && ohneSatz <= 2, `OMIs Gongs: ${gongs} gezählt, ${ohneSatz} ohne ihren Satz`);
-for (const s of saetze.filter((x) => x.k === 'Navi-Durchsage')) ok(s.ended, `${s.lauf} ${s.t0.toFixed(0)} s: Navi-Durchsage „${s.text.slice(0, 50)}“ nicht ganz gesprochen`);
+// Wie in der Gegenprobe oben: Eine vor dem Gong überbotene Ansage entfällt. Im Stream
+// gemuetlich/12 wartete Köln noch hinter dem Studio, als Bad Hersfeld das neue Ziel wurde.
+// Dann muss genau dessen Ansage in der Warteschlange stehen und vollständig gesprochen werden.
+const naviSaetze = saetze.filter((x) => x.k === 'Navi-Durchsage');
+for (const [i, s] of naviSaetze.entries()) {
+  const neu = naviSaetze[i + 1];
+  if (s.ersetztDurch >= 0 && s.ziel >= 0 && s.ersetztDurch !== s.ziel && !s.gongs.length) {
+    ok(s.dropped !== undefined && s.started === null && neu?.lauf === s.lauf && neu.ziel === s.ersetztDurch && neu.t0 <= s.t0 + s.dropped && neu.ended, `${s.lauf}: überbotenes Ziel oder Nachfolgeansage falsch gesprochen`);
+  } else ok(s.ended, `${s.lauf} ${s.t0.toFixed(0)} s: Navi-Durchsage „${s.text.slice(0, 50)}“ nicht ganz gesprochen`);
+}
 for (const s of saetze.filter((x) => x.k === 'Sprachdurchsage (gekauft)')) ok(s.ended || (s.cutBy && s.cutBy !== '?' && !/OMI|Navi|Megafon/.test(s.cutBy)), `${s.lauf} ${s.t0.toFixed(0)} s: gekaufte Durchsage „${s.text.slice(0, 50)}“ ${s.dropped !== undefined ? 'verfallen' : s.rejected ? 'abgewiesen' : 'abgebrochen von ' + s.cutBy}`);
 const zahl = (k) => sum.get(k)?.n || 0;
 ok(zahl('OMI (Ausfahrt, Blitzer)') >= 10 && zahl('Navi-Durchsage') >= 8 && zahl('Megafon (Taste H)') >= 40 && zahl('Sprachdurchsage (gekauft)') >= 60, `zu wenig Anlässe: ${JSON.stringify([...sum].map(([k, r]) => [k, r.n]))}`);

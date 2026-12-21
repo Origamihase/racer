@@ -1592,7 +1592,7 @@ export class NavModel {
       out.dist = g.dist;
       out.km = this.kmAhead(g.dist);
       out.say = out.toTarget;
-      // das Ziel ist der Brunnen des Orts („Marktbrunnen, Würzburg“); passt das nicht, steht der Ort allein da (short)
+      // das Ziel ist der Brunnen des Orts („Frankoniabrunnen, Würzburg“); passt das nicht, steht der Ort allein da (short)
       out.head = goalName(places[trip.target]);
       out.short = places[trip.target].name;
       // (anhalten muss der Spieler selbst: das Spiel bremst nie für ihn, plan.js ZIEL_FENSTER)

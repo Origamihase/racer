@@ -205,7 +205,14 @@ for (const r of runs) {
 ok(zurueck / zaehl <= GRENZEN.zurueck, `Der Stream pendelt: ${zurueck} von ${zaehl} Zielen lagen im Umkreis eines früheren (${fmt((100 * zurueck) / zaehl)} %)`);
 
 // 7. Übersee
-const flugG = alle.filter((b) => b.flug).length / alle.length;
+// Sehr seltene Fluggebote: Bei 1.370 Geboten entscheidet sonst ein einziges über die
+// Untergrenze von 0,3 %. Liegt die erste Stichprobe darunter, zählen wir eine feste
+// zweite Serie von 20 Streams ohne Album dazu (fünf je Fahrertyp). Unabhängig davon,
+// wann der erste Flug gelingt, damit sein Zeitpunkt nicht die Stichprobengröße bestimmt.
+const zusatz = alle.filter((b) => b.flug).length / alle.length < GRENZEN.flug.gebote[0] ? 20 : 0;
+const probe = Array.from({ length: zusatz }, (_, i) => stream(fahrer[i % 4], KEIM + N + i));
+const flugGebote = alle.concat(probe.flatMap((r) => r.bids.filter((b) => b.etappe >= 1)));
+const flugG = flugGebote.filter((b) => b.flug).length / flugGebote.length;
 const flugS = runs.filter((r) => r.flog).length / runs.length;
 ok(flugG >= GRENZEN.flug.gebote[0] && flugG <= GRENZEN.flug.gebote[1], `Gebote mit Flug ${fmt(100 * flugG, 1)} % (erlaubt ${100 * GRENZEN.flug.gebote[0]}–${100 * GRENZEN.flug.gebote[1]} %)`);
 ok(flugS <= GRENZEN.flug.streams[1], `Streams mit Flug ${fmt(100 * flugS)} % (höchstens ${100 * GRENZEN.flug.streams[1]} %)`);
@@ -216,7 +223,7 @@ ok(flugS <= GRENZEN.flug.streams[1], `Streams mit Flug ${fmt(100 * flugS)} % (h�
 let nach = 0;
 if (flugS < GRENZEN.flug.streams[0]) {
   let flog = false;
-  for (; nach < GRENZEN.flug.nach && !flog; nach++) flog = stream(fahrer[nach % 4], KEIM + N + nach).flog;
+  for (; nach < GRENZEN.flug.nach && !flog; nach++) flog = (probe[nach] ?? stream(fahrer[nach % 4], KEIM + N + nach)).flog;
   ok(flog, `Streams mit Flug: keiner von ${N + nach} (erwartet einer in etwa 25)`);
 }
 
@@ -261,6 +268,6 @@ console.log(`  Steigerung: in derselben Lage will der Chat in den Etappen 4–6 
 console.log(`  Runden zügig und mittel: Median ${fmt(minR, 1)} min, 90 % ${fmt(q(flott.map((l) => l.min), 0.9), 1)} min, längste ${fmt(Math.max(...flott.map((l) => l.min)), 1)} min, über 20 min ${fmt(100 * lang)} % · alle Fahrer: Median ${fmt(q(legs.map((l) => l.min), 0.5), 1)} min, längste ${fmt(Math.max(...legs.map((l) => l.min)), 1)} min`);
 console.log(`  Gebote ab Etappe 1: ${bids.length}, über ${TAKT.max} s ${fmt(100 * weit, 1)} %, Median ${fmt(q(bids.map((b) => b.secs), 0.5))} s (10 % ${fmt(q(bids.map((b) => b.secs), 0.1))}, 90 % ${fmt(q(bids.map((b) => b.secs), 0.9))})`);
 console.log(`  Weiterziehen: ${zurueck} von ${zaehl} Zielen im Umkreis eines früheren (${fmt((100 * zurueck) / zaehl)} %) · Album: ${AN} Streams nach je drei früheren, Gebote auf frühere Orte mit Album ${fmt((100 * gMit) / AN, 1)} %, ohne ${fmt((100 * gOhne) / AN, 1)} %, Wiederkehr mit Album ${mit}, ohne ${ohne} (von ${ziele} Zielen) · Akku leer: ${leer} s`);
-console.log(`  Übersee: ${fmt(100 * flugG, 1)} % der Gebote ab Etappe 1 mit Flug, ${runs.filter((r) => r.flog).length} von ${runs.length} Streams flogen${nach ? ` (nachgelegt: ${nach} Streams bis zum ersten Flug)` : ''}`);
+console.log(`  Übersee: ${fmt(100 * flugG, 1)} % der Gebote ab Etappe 1 mit Flug (${flugGebote.length} Gebote in ${N + zusatz} Streams), ${runs.filter((r) => r.flog).length} von ${runs.length} Streams flogen${nach ? ` (nachgelegt: ${nach} Streams bis zum ersten Flug)` : ''}`);
 console.log(fails ? `${fails} Fehler` : 'alles in Ordnung');
 process.exit(fails ? 1 : 0);

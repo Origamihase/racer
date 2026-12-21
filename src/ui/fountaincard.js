@@ -3,6 +3,8 @@
 // (world/kit/layout.js, gebaut in world/kit/fountains.js) –, unten der Ort, oben rechts die Nummer der Folge. Zwei
 // Karten sehen nur gleich aus, wenn Art, Ort und Nummer gleich sind.
 
+import { MODELLSTADT } from '../world/kit/ortsprofil.js';
+
 export const CARD = { w: 288, h: 162 };
 
 const WATER = '#45bdda';
@@ -33,7 +35,7 @@ const LOOK = {
   fountainJets: { stone: '#d3cbbd', shape: 'jets' },
   fountainPond: { stone: '#bdb3a2', shape: 'pond' },
   fountainGrand: { stone: '#efddbc', shape: 'grand' },
-  fountainOrigin: { stone: '#e8cfa0', shape: 'origin' },
+  fountainOrigin: { stone: '#e4dfd4', shape: 'origin' },
   fountainBoss: { stone: '#eed9b8', shape: 'boss' },
   fountainGothic: { stone: '#efdcb4', shape: 'gothic' },
   fountainPump: { stone: '#8f959b', shape: 'pump' },
@@ -325,6 +327,33 @@ function drawFountain(ctx, shape, cx, gy, stone) {
       for (const dx of [-18, 4, 20]) jetUp(ctx, cx + dx, gy - 41, 10 + ((dx + 30) % 7), 1.6);
       break;
     }
+    case 'mikrofon': {
+      const wy = basin(ctx, cx, gy, 142, 20, stone);
+      column(ctx, cx, wy, wy - 48, 10, WOOD);
+      ellipse(ctx, cx, wy - 47, 14, 6, WOOD);
+      ellipse(ctx, cx, wy - 49, 13, 3, WATER);
+      rect(ctx, cx - 5, wy - 73, 10, 25, '#2a2a30', 3);
+      rect(ctx, cx - 12, wy - 94, 24, 30, '#2a2a30', 7);
+      ctx.fillStyle = '#f4efe4';
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 7px ' + FONT;
+      ctx.fillText('LIVE', cx, wy - 75);
+      for (const k of [-1, 1]) {
+        for (let j = 0; j < 3; j++) arc(ctx, cx + 7 * k, wy - 49, cx + k * (12 + j * 7), wy - 12, 12 + j * 4, 1.6);
+        for (let j = 0; j < 4; j++) {
+          const x = cx + k * (10 + 9 * j);
+          const h = [12, 28, 19, 34][k < 0 ? j : 3 - j];
+          rect(ctx, x - 4, wy - 8 - h, 8, h, [TERRA, INK, WOOD, PATINA][j]);
+          for (let y = 5; y < h; y += 5) rect(ctx, x - 2, wy - 8 - y, 4, 1, '#f4efe4');
+        }
+        arc(ctx, cx + k * 36, wy - 6, cx + k * 56, wy - 1, 11);
+        rect(ctx, cx + k * 23 - 4, wy - 8, 8, 11, JET, 2);
+      }
+      rect(ctx, cx - 15, gy - 15, 30, 12, WOOD, 3);
+      ctx.fillStyle = GOLD;
+      ctx.fillText('ON AIR', cx, gy - 6);
+      break;
+    }
     case 'bowls': {
       const wy = basin(ctx, cx, gy, 104, 22, stone);
       column(ctx, cx, wy - 2, wy - 50, 7, stone);
@@ -374,14 +403,24 @@ function drawFountain(ctx, shape, cx, gy, stone) {
       jetUp(ctx, cx, wy - 70, 14);
       break;
     }
-    case 'origin':
+    case 'origin': {
+      const wy = basin(ctx, cx, gy, 112, 22, stone, { oct: true });
+      column(ctx, cx, wy - 2, wy - 46, 11, stone);
+      rect(ctx, cx - 3, wy - 39, 6, 14, GOLD, 1);
+      rect(ctx, cx - 4, wy - 63, 8, 17, CAST, 3);
+      ellipse(ctx, cx, wy - 67, 5, 5, CAST);
+      for (let i = 0; i < 4; i++) ellipse(ctx, cx + 4 + i * 1.7, wy - 60 - i * 2.6, 1.9, 2.2, CAST);
+      for (const k of [-1, 1]) {
+        arc(ctx, cx + k * 6, wy - 24, cx + k * 35, wy - 1, 4);
+        for (const y of [wy - 7, wy + 4]) ellipse(ctx, cx + k * 44, y, 7, 3.5, CAST);
+      }
+      break;
+    }
     case 'boss': {
-      const big = shape === 'boss';
-      const wy = basin(ctx, cx, gy, big ? 150 : 112, big ? 26 : 22, stone);
-      column(ctx, cx, wy - 2, wy - (big ? 60 : 46), big ? 16 : 11, stone);
-      ellipse(ctx, cx, wy - (big ? 64 : 50), big ? 9 : 7, big ? 9 : 7, GOLD);
-      if (big) for (const k of [-1, 1]) arc(ctx, cx + k * 8, wy - 52, cx + k * 60, wy - 1, 14, 2.6);
-      else arc(ctx, cx + 6, wy - 34, cx + 40, wy - 1, 8);
+      const wy = basin(ctx, cx, gy, 150, 26, stone);
+      column(ctx, cx, wy - 2, wy - 60, 16, stone);
+      ellipse(ctx, cx, wy - 64, 9, 9, GOLD);
+      for (const k of [-1, 1]) arc(ctx, cx + k * 8, wy - 52, cx + k * 60, wy - 1, 14, 2.6);
       break;
     }
     case 'gothic': {
@@ -800,7 +839,7 @@ export function drawFountainCard(canvas, { kind, place = '', n = 0, plain = fals
   ctx.shadowOffsetY = 2 * scale;
   ctx.shadowBlur = 3 * scale;
   ctx.shadowColor = '#40301b40';
-  drawFountain(ctx, look.shape, CARD.w / 2, 132, look.stone);
+  drawFountain(ctx, place === MODELLSTADT && kind === 'fountainBowls' ? 'mikrofon' : look.shape, CARD.w / 2, 132, look.stone);
   ctx.restore();
   if (plain) return canvas;
   // der Ort unten links, die Nummer oben rechts

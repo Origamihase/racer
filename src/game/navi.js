@@ -191,7 +191,7 @@ export class WorldNavi {
   constructor(world) {
     this.world = world;
     // je Ort ein festes Ziel-Objekt (economy.pickTarget vergleicht Objekte): Name wie auf der Ortstafel, goal: das
-    // Ziel selbst, der Hauptbrunnen des Orts („Marktbrunnen, Würzburg“, kit/layout.js goalName), dazu der Insider des
+    // Ziel selbst, der Hauptbrunnen des Orts („Frankoniabrunnen, Würzburg“, kit/layout.js goalName), dazu der Insider des
     // Orts (special: besondere Ankunft, note: Zeile unter dem Hinweis aufs neue Ziel)
     this.targets = places.map((p) => ({ place: p.i, name: p.name, goal: goalName(p), weight: 0, ...INSIDER_ORTE[p.key] }));
     this.list = [];

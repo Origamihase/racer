@@ -7,6 +7,9 @@
 // in ihren eigenen Farben; als Standbild färbt der Brunnen sie danach ein (fountains.js: Bronze, Gold, Stein oder
 // bemalt), darum zählen hier vor allem die Helligkeiten. Stil wie die ganze Miniaturwelt: rund, weich, freundlich.
 import { PAL, CITY, mix } from './citycore.js';
+import { SKULPTUREN } from './brunnen-skulpturen.js';
+import { MOTIVE } from './brunnen-motive.js';
+import { PLASTIK } from './brunnen-plastiken.js';
 import { plushFigure, helmet, strawHat, facing } from './people.js';
 
 const TAU = Math.PI * 2;
@@ -89,7 +92,7 @@ function person(b, p, more) {
   return plushFigure(b, { skin: SKIN, hair: { style: 'short', col: HAIR }, lean: true, ...p, extra: (bb, P) => more && more(bb, P) });
 }
 
-const FIG = {};
+const FIG = { ...PLASTIK, ...MOTIVE, ...SKULPTUREN };
 
 FIG.bergmann = {
   name: 'Bergmann', h: 1.62,
@@ -234,7 +237,7 @@ FIG.ritter = {
       bb.F.box(P.head[0], P.head[1] + 0.04 * s, P.head[2] + P.hr * 1.0, P.hr * 1.2, 0.03 * s, 0.03 * s, INK);
       bb.F.ball(P.head[0], P.head[1] + P.hr * 1.15, P.head[2] - 0.04 * s, 0.09 * s, PAL.red, { ws: 8, hs: 5, sy: 1.6, sz: 1.4 });
       inHand(bb, P, 0, () => {
-        bb.F.box(0, 0.36 * s, 0, 0.04 * s, 0.6 * s, 0.014 * s, 0xd8dde2);
+        bb.F.box(0, 0.06 * s, 0, 0.04 * s, 0.6 * s, 0.014 * s, 0xd8dde2);
         bb.F.box(0, 0.05 * s, 0, 0.2 * s, 0.03 * s, 0.035 * s, GOLD);
         bb.F.rod([0, -0.08 * s, 0], [0, 0.05 * s, 0], 0.02 * s, WOOD, { seg: 5 });
       });
@@ -796,16 +799,489 @@ FIG.zirbel = {
 
 FIG.manneken = {
   name: 'Manneken Pis', h: 1.0,
-  draw(b) {
+  draw(b, opt = {}) {
     // kleiner Junge (in Brüssel trägt er oft ein Kostüm: hier ein Wams in der Gewandfarbe), der in hohem Bogen ins Becken
     // pinkelt; der Strahl fällt bis knapp unter seine Standfläche
     person(b, { s: 0.6, pose: 'stand', hair: { style: 'curly', col: 0x8a6a3a }, pants: SKIN, shoe: SKIN }, (bb, P) => {
       const s = P.s;
-      bb.W.jet([0, 0.5 * s, 0.12 * s], [0, 0.9, 1.4], -0.25, 0.022, 0xe2f3ff, { n: bb.lod ? 4 : 9, seg: bb.lod ? 3 : 5, r1: 0.03 });
+      bb.W.jet([0, 0.5 * s, 0.12 * s], [0, 0.9, 1.4], opt.end ?? -0.25, 0.022, 0xe2f3ff, { n: bb.lod ? 4 : 9, seg: bb.lod ? 3 : 5, r1: 0.03 });
     });
   },
 };
 
+// Figuren einzelner Vorbilder. Für sie gelten die Ortstexte aus ECHT, die allgemeine Verteilung zieht sie nie.
+FIG.schaengel = {
+  name: 'Schängel', h: 1.6,
+  draw(b) {
+    person(b, { pose: 'stand', hair: { style: 'curly', col: HAIR } }, (bb, P) => {
+      const y = P.head[1] - 0.075;
+      bb.F.ball(0, y, 0.25, 0.045, INK, { ws: 8, hs: 4 });
+      bb.W.jet([0, y, 0.28], [0, 0.6, 2.45], -0.98, 0.034, PAL.frame, { n: bb.lod ? 5 : 14, pulse: 0.3 });
+    });
+  },
+};
+
+FIG.radschlaeger = {
+  name: 'Radschläger', h: 1.6,
+  draw(b) {
+    // Hände auf dem Sockel, die Beine weit auseinander
+    b.xf([0, 1.72, 0], [0, 0, Math.PI], 1, () => person(b, { arms: false, pose: {
+      ar: [0.2, 1, 0], al: [-0.2, 1, 0], fr: [0.56, 0.12, 0], fl: [-0.51, 0.08, 0],
+    } }, (bb, P) => {
+      for (const q of P.shoulders) {
+        const hand = [q[0] * 1.82, 1.66, 0];
+        bb.F.rod(q, hand, 0.069, SKIN);
+        bb.F.ball(...hand, 0.086, SKIN);
+      }
+    }));
+  },
+};
+
+FIG.pinguin = {
+  name: 'Pinguin', h: 1.08,
+  draw(b) {
+    const { F } = b;
+    F.ball(0, 0.47, 0, 0.27, INK, { sy: 1.57 });
+    F.ball(0, 0.43, 0.115, 0.211, WHITE, { sy: 1.49 });
+    F.ball(0, 0.871, 0.04, 0.208, INK);
+    F.frust(0, 0.805, 0.26, 0.15, 0.26, 0.09, 0.12, 0.081, GOLD);
+    for (const k of [-1, 1]) {
+      F.ball(k * 0.25, 0.51, 0, 0.084, INK, { sy: 2.9 });
+      F.ball(k * 0.112, 0.911, 0.196, 0.038, WHITE);
+      F.ball(k * 0.1, 0.06, 0.06, 0.095, GOLD, { sy: 0.63, sz: 1.64 });
+    }
+  },
+};
+
+FIG.hund = {
+  name: 'Hund', h: 1.05,
+  draw(b) {
+    const { F } = b;
+    F.ball(0, 0.43, -0.07, 0.24, WOOD, { sy: 1.44, sz: 1.12 });
+    F.ball(0, 0.79, 0.04, 0.26, WOOD);
+    F.ball(0, 0.72, 0.27, 0.154, WHITE, { sy: 0.8 });
+    F.ball(0, 0.78, 0.394, 0.059, INK);
+    for (const k of [-1, 1]) {
+      F.ball(k * 0.239, 0.76, 0.03, 0.112, HAIR, { sy: 1.65 });
+      F.ball(k * 0.101, 0.86, 0.271, 0.031, INK);
+      F.rod([k * 0.127, 0.53, 0.053], [k * 0.131, 0.088, 0.13], 0.069, WOOD);
+      F.ball(k * 0.131, 0.07, 0.16, 0.09, WHITE, { sy: 0.77 });
+      F.ball(k * 0.131, 0.147, -0.133, 0.15, WOOD);
+    }
+    F.rod([0.11, 0.22, -0.19], [0.42, 0.46, -0.32], 0.051, WOOD);
+  },
+};
+
+FIG.familie = {
+  name: 'Familie', h: 2.03,
+  draw(b) {
+    for (const k of [-1, 1]) {
+      b.at(k * 0.326, 0, 0, k * 0.34, () => person(b, { s: 0.85, pose: 'cheer' }));
+      b.at(k * 0.252, 1.22, -0.01, -k * 0.29, () => person(b, { s: 0.51, pose: 'sit' }));
+    }
+  },
+};
+
+function flussfigur(name, gott) {
+  return {
+    name, h: 1.82,
+    draw(b) {
+      // Die Füße liegen am Beckenrand, der Oberkörper lehnt am Felsen.
+      b.xf([0, -0.02, 0], [0, 0, 1.04], 1, () => person(b, {
+        pose: { ar: [0.1, -0.92, 0.28], al: [-0.74, 0.51, 0.1], fr: [0.59, -0.41, 0.06], fl: [0.55, -0.51, -0.14] },
+        hair: { style: gott ? 'curly' : 'bun', col: HAIR },
+      }, (bb, P) => { if (gott) beard(bb, P.head, P.hr, HAIR); }));
+    },
+  };
+}
+FIG.livia = flussfigur('Anna Livia', false);
+FIG.turia = flussfigur('Turia', true);
+
+function standbild(name, opt, detail) {
+  return { name, h: 1.65, draw: (b) => person(b, opt, detail) };
+}
+const gewand = { dress: true, pose: 'stand', hair: { style: 'bun', col: HAIR } };
+FIG.schoepfer = standbild('Metzgerbursche', { pose: 'stand' });
+FIG.grazie = standbild('Grazie', gewand);
+FIG.quelle = standbild('Quellfigur', { ...gewand, pose: 'wave' });
+FIG.oceanus = standbild('Oceanus', { pose: 'wave', hair: { style: 'curly', col: HAIR } }, (b, P) => {
+  beard(b, P.head, P.hr, HAIR);
+  cape(b, P, WHITE);
+});
+FIG.apollo = standbild('Apollo', { hair: { style: 'curly', col: GOLD } }, (b, P) => {
+  crown(b, 0, P.head[1] + P.hr * 0.6, 0, 0.21, GOLD, 5);
+});
+FIG.augustus = standbild('Augustus', { pose: 'wave', hair: { style: 'short', col: HAIR } }, (b, P) => {
+  cape(b, P, WHITE);
+  b.F.lathe(0, 0.39, 0, [[0.263, 0], [0.222, 0.29], [0.195, 0.35], [0.239, 0.56]], GOLD, { seg: 12, facet: true });
+  b.F.torus(0, 0.71, 0, 0.206, 0.035, IRON);
+  b.F.torus(P.head[0], P.head[1] + P.hr * 0.48, P.head[2], P.hr * 0.94, 0.033, GOLD);
+});
+FIG.rutenkind = standbild('Rutenkind', { pose: 'cheer', dress: true }, (b, P) => {
+  for (const [x, y, z] of P.hands) {
+    b.F.rod([x, y, z], [x * 1.24, y + 0.58, z], 0.029, WOOD);
+    for (let i = 0; i < 4; i++) b.F.ball(x * (1.09 + i * 0.05) + (i % 2 ? 0.075 : -0.075), y + 0.23 + i * 0.106, z, 0.086, i % 2 ? WHITE : GOLD, { sy: 1.31, sz: 0.58 });
+  }
+});
+FIG.herzog = standbild('Herzog', { pose: 'wave', hair: { style: 'curly', col: WHITE } }, (b, P) => cape(b, P, PAL.red));
+FIG.petrus = standbild('Petrus', { ...gewand, pose: 'wave' }, (b, P) => {
+  beard(b, P.head, P.hr, PAL.frame);
+  inHand(b, P, 0, () => {
+    b.xf([0, 0.18, 0], [Math.PI / 2, 0, 0], 1, () => b.F.torus(0, 0, 0, 0.095, 0.026, GOLD));
+    b.F.cyl(0, -0.26, 0, 0.025, 0.025, 0.36, GOLD);
+    for (const y of [-0.26, -0.18]) b.F.box(0.06, y, 0, 0.12, 0.04, 0.04, GOLD);
+  });
+});
+FIG.frankonia = standbild('Frankonia', gewand, (b, P) => {
+  crown(b, 0, P.head[1] + P.hr * 0.6, 0, 0.22);
+  cape(b, P, PAL.red);
+  inHand(b, P, 1, () => {
+    b.F.cyl(0, -0.52, 0, 0.019, 0.019, 1.86, GOLD);
+    b.F.extrude([[0, 1.31], [-0.59, 1.24], [-0.42, 1.1], [-0.59, 0.94], [0, 1]], -0.02, 0.02, PAL.red);
+  });
+});
+function kriegerin(name) {
+  return standbild(name, { ...gewand, hair: null, hat: helmet(GOLD) }, (b, P) => {
+    cape(b, P, PAL.red);
+    inHand(b, P, 0, () => {
+      b.F.cyl(0, -0.53, 0, 0.018, 0.018, 1.79, IRON);
+      b.F.cyl(0, 1.26, 0, 0.055, 0, 0.23, GOLD);
+    });
+    inHand(b, P, 1, () => {
+      b.F.ball(0, 0.08, 0.06, 0.29, IRON, { sz: 0.28 });
+      b.F.ball(0, 0.08, 0.12, 0.105, GOLD, { sz: 0.55 });
+    });
+  });
+}
+FIG.minerva = kriegerin('Minerva');
+FIG.bellona = kriegerin('Bellona');
+
+// Figuren der Ortsbrunnen. Zubehör an den Händen folgt der Pose auch im kleinen Maßstab.
+function schild(b, P, i, farbe) {
+  inHand(b, P, i, () => {
+    b.F.extrude(shieldPts(0.39, 0.47).map(([x, y]) => [x, y + 0.19]), 0.02, 0.09, farbe);
+    b.F.box(0, -0.15, 0.1, 0.05, 0.33, 0.02, GOLD);
+    b.F.box(0, 0.02, 0.1, 0.3, 0.047, 0.02, GOLD);
+  });
+}
+FIG.fahnentrager = standbild('Bannerträger', { pose: 'stand' }, (b, P) => {
+  schild(b, P, 1, PAL.red);
+  inHand(b, P, 0, () => {
+    b.F.cyl(0, -0.57, 0, 0.023, 0.018, 2.04, IRON);
+    b.F.ball(0, 1.48, 0, 0.047, GOLD);
+    b.F.extrude([[0, 1.4], [0.62, 1.32], [0.47, 1.15], [0.58, 0.99], [0, 1.06]], -0.018, 0.018, PAL.red);
+  });
+});
+FIG.schildmann = standbild('Wappenträger', { pose: 'stand' }, (b, P) => {
+  schild(b, P, 0, PAL.red);
+  schild(b, P, 1, IRON);
+  crown(b, 0, P.head[1] + P.hr * 0.7, P.head[2], 0.18);
+});
+FIG.andreas = standbild('Andreas', gewand, (b, P) => {
+  beard(b, P.head, P.hr, HAIR);
+  for (const k of [-1, 1]) b.F.rod([-0.42 * k, 0.06, 0.29], [0.42 * k, 1.17, 0.29], 0.059, WOOD, { seg: 4 });
+});
+FIG.barbara = standbild('Barbara', gewand, (b, P) => {
+  inHand(b, P, 0, () => {
+    b.F.cyl(0, 0, 0.06, 0.13, 0.13, 0.53, WHITE, { seg: 8 });
+    b.F.cyl(0, 0.53, 0.06, 0.16, 0.008, 0.22, PAL.red, { seg: 8 });
+    for (const x of [-0.06, 0, 0.06]) b.F.box(x, 0.3, 0.18, 0.026, 0.13, 0.02, INK);
+  });
+});
+FIG.luna = standbild('Luna', gewand, (b, P) => {
+  const y = P.head[1] + P.hr * 0.91;
+  for (const k of [-1, 1]) b.F.extrude([[0, y - 0.02], [k * 0.16, y + 0.04], [k * 0.25, y + 0.25], [k * 0.09, y + 0.11], [0, y + 0.1]], 0, 0.08, GOLD);
+});
+FIG.bischof = standbild('Lullus', gewand, (b, P) => {
+  const y = P.head[1] + 0.17;
+  b.F.extrude([[-0.21, y], [-0.21, y + 0.17], [0, y + 0.4], [0.21, y + 0.17], [0.21, y]], -0.14, 0.17, WHITE);
+  b.F.box(0, y, 0.18, 0.047, 0.33, 0.025, GOLD);
+  inHand(b, P, 0, () => {
+    b.F.cyl(0, -0.66, 0, 0.021, 0.021, 1.64, GOLD);
+    b.xf([0.128, 0.98, 0], [Math.PI / 2, 0, 0], 1, () => b.F.torus(0, 0, 0, 0.128, 0.023, GOLD));
+  });
+});
+FIG.blaeser = standbild('Bläser', { pose: 'stand', arms: false }, (b, P) => {
+  const y = P.head[1] - 0.078;
+  b.F.rod([0, y, 0.16], [0.19, y + 0.09, 0.95], 0.042, GOLD, { r1: 0.12 });
+  b.F.rod([0.19, y + 0.09, 0.95], [0.22, y + 0.11, 1.09], 0.12, GOLD, { r1: 0.22 });
+  b.F.rod([0.22, y + 0.11, 1.09], [0.22, y + 0.11, 1.1], 0.17, INK);
+  for (const [i, sh] of P.shoulders.entries()) {
+    const hand = [0.1 + i * 0.05, y + 0.02, 0.51 + i * 0.14];
+    b.F.rod(sh, hand, 0.064, WHITE);
+    b.F.ball(...hand, 0.076, SKIN);
+  }
+});
+FIG.simson = standbild('Simson', { hair: { style: 'curly', col: HAIR } }, (b, P) => {
+  beard(b, P.head, P.hr, HAIR);
+  placeFigure(b, 'loewe', 0, 0, 0.4, 0.44, 0.83);
+});
+FIG.saxonia = standbild('Saxonia', gewand, (b, P) => {
+  crown(b, 0, P.head[1] + P.hr * 0.75, P.head[2], 0.17);
+  schild(b, P, 1, PAL.red);
+});
+FIG.wappenloewe = { name: 'Wappenlöwe', h: 1.04, draw(b) {
+  placeFigure(b, 'loewe', 0, 0, 0, 0, 1);
+  b.F.extrude(shieldPts(0.48, 0.52).map(([x, y]) => [x, y + 0.58]), 0.36, 0.42, PAL.red);
+  for (const y of [0.28, 0.4, 0.52]) b.F.box(0, y, 0.43, 0.34, 0.044, 0.02, WHITE);
+} };
+
+function leser(name, opt) {
+  return standbild(name, opt, (b, P) => {
+    for (const k of [-1, 1]) b.at(0, 0.86, 0.4, -0.34 * k, () => {
+      b.F.box(0.19 * k, -0.16, 0, 0.38, 0.36, 0.063, WOOD);
+      b.F.box(0.19 * k, -0.13, -0.036, 0.33, 0.31, 0.034, WHITE);
+    });
+    for (const h of P.hands) b.F.rod(h, [h[0], 0.77, 0.4], 0.047, SKIN);
+  });
+}
+FIG.vorleser = leser('Vorleser', { hair: { style: 'short', col: WHITE } });
+FIG.student = leser('Student', { dress: true, hair: { style: 'curly', col: HAIR } });
+FIG.luther = leser('Reformator', { dress: true, hat: (b, c, r) => b.F.ball(c[0], c[1] + r, c[2], 1.25 * r, INK, { sy: 0.36 }) });
+FIG.merkur = standbild('Merkur', { pose: 'wave' }, (b, P) => {
+  const y = P.head[1] + P.hr;
+  b.F.ball(0, y - 0.09, 0, 0.27, IRON, { sy: 0.57 });
+  for (const k of [-1, 1]) b.F.extrude([[k * 0.18, y - 0.12], [k * 0.53, y + 0.24], [k * 0.46, y], [k * 0.3, y - 0.12]], -0.05, 0.06, WHITE);
+});
+FIG.martin = standbild('Martin', { pose: 'wave' }, (b, P) => cape(b, P, PAL.red));
+FIG.nimes = standbild('Stadtgöttin von Nîmes', gewand, (b, P) => {
+  const y = P.head[1] + P.hr * 0.87;
+  b.F.box(0, y, 0, 0.59, 0.06, 0.52, WHITE);
+  for (const x of [-0.22, -0.075, 0.075, 0.22]) for (const z of [-0.2, 0.2]) b.F.cyl(x, y + 0.06, z, 0.039, 0.036, 0.23, WHITE);
+  b.F.extrude([[-0.35, y + 0.29], [0, y + 0.45], [0.35, y + 0.29]], -0.3, 0.3, WHITE);
+});
+FIG.poseidon = standbild('Poseidon', { hair: { style: 'curly', col: HAIR } }, (b, P) => {
+  beard(b, P.head, P.hr, HAIR);
+  inHand(b, P, 0, () => {
+    b.F.ball(0, 0.06, 0.12, 0.14, CITY.leaf, { sz: 2.5 });
+    for (const k of [-1, 1]) b.F.rod([0, 0.06, -0.13], [0, 0.06 + 0.13 * k, -0.33], 0.048, CITY.leaf, { r1: 0.08 });
+    eyes(b, [0, 0.06, 0.33], 0.103, [0, 0, 1], 0.75, 0.019);
+  });
+});
+FIG.arion = standbild('Arion', { pose: 'stand' }, (b, P) => {
+  inHand(b, P, 0, () => {
+    b.xf([0, 0.23, 0.1], [Math.PI / 2, 0, 0], 1, () => b.F.torus(0, 0, 0, 0.26, 0.046, GOLD));
+    for (let i = -2; i <= 2; i++) b.F.cyl(i * 0.072, 0, 0.1, 0.011, 0.011, 0.45, GOLD);
+  });
+});
+FIG.traeger = standbild('Träger', { pose: 'stand', arms: false }, (b, P) => {
+  for (const k of [-1, 1]) {
+    const elbow = [k * 0.44, 1.36, 0];
+    b.F.rod([k * 0.16, 1.04, 0], elbow, 0.089, WHITE);
+    b.F.rod(elbow, [0.28 * k, 1.82, -0.08], 0.08, WHITE);
+  }
+  beard(b, P.head, P.hr, WHITE);
+});
+FIG.kind = standbild('Kind', { pose: 'wave' });
+FIG.reiter = standbild('Reiter', { pose: 'sit' });
+FIG.sitzend = standbild('Sitzende Figur', { pose: 'sit', dress: true });
+FIG.spinnerin = standbild('Spinnerin', gewand, (b, P) => inHand(b, P, 0, () => {
+  b.F.cyl(0, -0.24, 0, 0.017, 0.014, 0.82, WOOD);
+  b.F.ball(0, 0.32, 0, 0.092, WHITE, { sy: 2.2 });
+}));
+FIG.akkordeon = standbild('Akkordeonspieler', { pose: 'stand' }, (b) => {
+  for (let i = -4; i <= 4; i++) b.F.box(i * 0.066, 0.6, 0.222, 0.06, 0.38, i % 2 ? 0.22 : 0.28, i % 2 ? IRON : WHITE);
+  for (let i = 0; i < 6; i++) b.F.box(-0.26, 0.61 + i * 0.06, 0.37, 0.09, 0.046, 0.034, i % 2 ? INK : WHITE);
+});
+function wasserfrau(wehrhaft) {
+  return { name: 'Meerjungfrau', h: 1.65, draw(b) {
+    person(b, { pose: wehrhaft ? 'wave' : 'stand', hair: { style: 'bob', col: HAIR } }, (bb, P) => {
+      // Der geschwungene Fischleib umschließt den unteren Teil der kleinen Figur.
+      bb.F.lathe(0, 0, 0, [[0.28, 0], [0.24, 0.18], [0.27, 0.42], [0.21, 0.68]], PAL.steel, { seg: 12 });
+      bb.F.rod([0, 0.2, 0], [-0.5, 0.14, 0.22], 0.18, PAL.steel, { r1: 0.1 });
+      bb.F.rod([-0.5, 0.14, 0.22], [-0.65, 0.37, 0.28], 0.1, PAL.steel, { r1: 0.05 });
+      for (const k of [-1, 1]) bb.F.rod([-0.65, 0.36, 0.28], [-0.69 + k * 0.18, 0.59, 0.28], 0.09, PAL.steel, { r1: 0.022 });
+      if (wehrhaft) {
+        inHand(bb, P, 0, () => {
+          bb.F.rod([0, -0.1, 0], [0, 0.16, 0], 0.024, WOOD);
+          bb.F.box(0, 0.11, 0, 0.27, 0.043, 0.06, GOLD);
+          bb.F.extrude([[-0.043, 0.14], [0.07, 0.8], [0.11, 0.98], [0.15, 0.8], [0.043, 0.14]], -0.019, 0.019, WHITE);
+        });
+        inHand(bb, P, 1, () => {
+          bb.F.ball(0, 0.25, 0.19, 0.34, IRON, { sz: 0.28 });
+          bb.F.ball(0, 0.25, 0.28, 0.081, GOLD);
+        });
+      } else inHand(bb, P, 0, () => bb.F.rod([0, 0, 0], [0.18, 0.62, 0.2], 0.04, GOLD, { r1: 0.2 }));
+    });
+  } };
+}
+FIG.syrenka = wasserfrau(true);
+FIG.meerfrau = wasserfrau(false);
+
+// Kleine Attribute sind aus dem Auto am Umriss zu erkennen.
+FIG.nepomuk = standbild('Nepomuk', { ...gewand, hair: null }, (b, P) => {
+  const y = P.head[1];
+  b.F.cyl(0, y + 0.19, 0, 0.23, 0.27, 0.16, INK, { seg: 4 });
+  for (let i = -2; i <= 2; i++) b.F.ball(0.47 * Math.sin(i * 0.72), y + 0.5 * Math.cos(i * 0.72), -0.02, 0.061, GOLD, { ws: 5, hs: 3 });
+  b.xf([0, 0.91, 0.31], [0, 0, 0.74], 1, () => {
+    b.F.box(0, -0.51, 0, 0.066, 0.99, 0.061, WOOD);
+    b.F.box(0, 0.21, 0, 0.43, 0.063, 0.067, WOOD);
+  });
+  beard(b, P.head, P.hr, HAIR);
+});
+FIG.katharina = standbild('Katharina', gewand, (b, P) => {
+  crown(b, 0, P.head[1] + P.hr * 0.77, 0, 0.2);
+  b.xf([0.33, 0.37, 0.23], [Math.PI / 2, 0, 0], 1, () => {
+    b.F.torus(0, 0, 0, 0.33, 0.044, WOOD);
+    for (let i = 0; i < 4; i++) b.at(0, 0, 0, i * Math.PI / 4, () => b.F.box(0, -0.024, 0, 0.68, 0.048, 0.039, WOOD));
+  });
+});
+FIG.notburga = standbild('Notburga', gewand, (b, P) => {
+  inHand(b, P, 0, () => {
+    b.F.cyl(0, -0.18, 0, 0.03, 0.03, 0.44, WOOD);
+    for (let i = 0; i < 10; i++) {
+      const punkt = (a) => [0.2 * (1 - Math.cos(a)), 0.26 + 0.21 * Math.sin(a), 0];
+      b.F.rod(punkt(i * 0.38), punkt((i + 1) * 0.38), 0.049 - i * 0.004, PAL.steel);
+    }
+  });
+  inHand(b, P, 1, () => {
+    for (let i = -2; i <= 2; i++) {
+      const x = i * 0.075;
+      const y = 0.56 - Math.abs(x);
+      b.F.rod([0, -0.21, 0], [x, y, 0], 0.014, GOLD);
+      b.F.ball(x, y, 0, 0.041, GOLD, { sy: 3.4 });
+    }
+  });
+});
+FIG.brezelbub = standbild('Brezelbub', { arms: false }, (b) => {
+  const F = b.F;
+  for (const k of [-1, 1]) {
+    F.rod([k * 0.21, 1.03, 0], [k * 0.44, 0.9, 0.41], 0.076, WHITE);
+    F.ball(k * 0.44, 0.9, 0.41, 0.097, SKIN);
+    b.xf([0.216 * k, 0.95, 0.46], [Math.PI / 2, 0, 0], 1, () => F.torus(0, 0, 0, 0.23, 0.054, WOOD));
+    F.rod([-k * 0.21, 0.72, 0.46], [k * 0.26, 1.12, 0.52], 0.046, WOOD);
+  }
+  F.rod([-0.21, 0.72, 0.46], [0.21, 0.72, 0.46], 0.054, WOOD);
+});
+FIG.wallenstein = standbild('Wallenstein', { pose: 'stand' }, (b, P) => {
+  const h = P.head[1] + 0.17;
+  b.F.cyl(0, h, 0, 0.44, 0.44, 0.053, INK);
+  b.F.cyl(0, h, 0, 0.25, 0.22, 0.28, INK);
+  b.F.rod([0.22, h + 0.06, 0], [0.58, h + 0.63, 0], 0.045, WHITE);
+  b.F.rod([0.3, h + 0.19, 0], [0.69, h + 0.64, 0], 0.096, WHITE, { r1: 0.012 });
+  b.F.cyl(0, P.neckY - 0.08, 0, 0.32, 0.36, 0.087, WHITE, { seg: 12 });
+  cape(b, P, PAL.red);
+});
+FIG.florian = standbild('Florian', { pose: 'stand', hat: helmet(IRON) }, (b, P) => {
+  cape(b, P, PAL.red);
+  inHand(b, P, 0, () => {
+    b.xf([0.07, 0.09, 0.18], [0.42, 0, -1.32], 1, () => b.F.cyl(0, 0, 0, 0.13, 0.17, 0.27, WOOD));
+  });
+  const x = P.hands[0][0] + 0.43;
+  b.F.box(x, 0, 0.16, 0.42, 0.27, 0.32, WHITE);
+  b.F.frust(x, 0.27, 0.16, 0.54, 0.41, 0.05, 0.4, 0.16, PAL.red);
+  b.F.box(x, 0, 0.324, 0.106, 0.18, 0.02, WOOD);
+  for (let i = -1; i <= 1; i++) b.F.cyl(x + i * 0.1, 0.36, 0.19, 0.087, 0.002, i ? 0.21 : 0.31, i ? PAL.red : GOLD, { seg: 5 });
+});
+FIG.matrose = standbild('Matrose', { pose: 'wave', shirt: WHITE }, (b, P) => {
+  b.F.cyl(0, P.head[1] + 0.14, 0, 0.22, 0.34, 0.14, INK);
+  b.F.cyl(0, P.head[1] + 0.28, 0, 0.34, 0.24, 0.074, WHITE);
+  for (let j = 0; j < 4; j++) b.F.cyl(0, 0.68 + j * 0.097, 0, 0.253, 0.253, 0.046, INK, { sz: 0.91 });
+});
+FIG.graf = standbild('Graf', { arms: false }, (b, P) => {
+  crown(b, 0, P.head[1] + 0.18, 0, 0.21);
+  cape(b, P, PAL.red);
+  b.F.box(0, 0.61, 0.31, 0.73, 0.5, 0.035, WHITE);
+  for (const k of [-1, 1]) {
+    b.F.cyl(k * 0.36, 0.58, 0.33, 0.055, 0.055, 0.56, WHITE);
+    b.F.rod([k * 0.23, 1, 0], [k * 0.39, 0.82, 0.37], 0.08, SKIN);
+  }
+  for (let i = 0; i < 3; i++) b.F.box(0, 0.86 + i * 0.07, 0.34, 0.43, 0.019, 0.02, WOOD);
+  b.F.ball(0.18, 0.71, 0.34, 0.072, PAL.red, { sz: 0.41 });
+});
+FIG.soldat = standbild('Verwundeter', { hat: helmet(IRON), arms: false }, (b) => {
+  const F = b.F;
+  for (const k of [-1, 1]) F.rod([0.19 * k, 1.05, 0], [0.33 * k, 0.76, 0.22], 0.09, IRON);
+  F.rod([-0.33, 0.76, 0.22], [0.22, 0.9, 0.35], 0.072, SKIN);
+  F.rod([-0.22, 0.79, 0.25], [0.02, 0.85, 0.3], 0.094, WHITE);
+  F.rod([0.33, 0.76, 0.22], [-0.08, 0.88, 0.4], 0.077, SKIN);
+});
+FIG.atlas = { name: 'Atlas', h: 2.92, draw(b) {
+  placeFigure(b, 'traeger', 0, 0, 0, 0, 1.65);
+  b.F.ball(0, 2.32, -0.06, 0.59, 0x5683a6, { ws: 18, hs: 12 });
+  b.F.torus(0, 2.32, -0.06, 0.58, 0.021, GOLD);
+  b.xf([0, 2.32, -0.06], [1.32, 0, 0.38], 1, () => b.F.torus(0, 0, 0, 0.58, 0.021, GOLD));
+} };
+FIG.skier = { name: 'Skifahrer', h: 2.28, draw(b) {
+  b.xf([0, 1.19, 0], [0.17, 0, -2.52], 1, () => person(b, { pose: 'wave', hat: helmet(IRON) }));
+  for (const k of [-1, 1]) b.xf([0.14 * k, 1.18, 0], [0.67, 0.29 * k, -0.57 + k * 0.33], 1, () => {
+    b.F.rbox(0, 0, 0, 0.13, 0.067, 2.39, 0.03, PAL.red);
+    b.F.rod([0, 0.02, -1.15], [0, 0.23, -1.38], 0.063, PAL.red);
+  });
+} };
+
+const hut = { hat: strawHat, hatH: 0.21 };
+FIG.hutmann = standbild('Jüngling mit Hut', hut);
+FIG.liesel = standbild('Gänseliesel', { ...gewand, pose: 'wave' });
+FIG.traegerin = standbild('Wasserträgerin', gewand, (b, P) => {
+  inHand(b, P, 0, () => placeFigure(b, 'eimer', 0, -0.44, 0.12, 0, 0.47));
+});
+FIG.bundschuh = standbild('Joß Fritz', { ...hut, pose: 'wave' }, (b, P) => {
+  inHand(b, P, 1, () => {
+    b.F.cyl(0, -0.55, 0, 0.026, 0.021, 2.26, WOOD);
+    b.F.extrude([[0, 1.65], [-0.71, 1.51], [-0.53, 1.29], [-0.73, 1.1], [0, 1.21]], -0.022, 0.022, PAL.red);
+  });
+});
+FIG.mutter = standbild('Mutter mit Kind', { ...gewand, arms: false }, (b) => {
+  b.xf([0, 0.79, 0.35], [0, 0, -0.81], 0.41, () => person(b, { pose: 'sit', hair: null }));
+  for (const k of [-1, 1]) b.F.rod([k * 0.18, 1.13, 0], [k * 0.09, 0.94, 0.47], 0.077, WHITE, { caps: true });
+});
+FIG.uhrmacher = standbild('Uhrmacher', hut, (b) => {
+  b.F.ball(0, 0.88, 0.29, 0.37, WOOD, { sz: 0.35 });
+  b.F.ball(0, 0.88, 0.38, 0.317, 0xf6e9c2, { sz: 0.2 });
+  for (let j = 0; j < 12; j++) b.F.ball(Math.sin(j * TAU / 12) * 0.26, 0.88 + Math.cos(j * TAU / 12) * 0.26, 0.42, 0.022, INK);
+  for (const x of [-0.12, 0.21]) b.F.rod([0, 0.88, 0.45], [x, 1.01, 0.45], 0.021, INK);
+});
+FIG.pfeifer = standbild('Rattenfänger', { ...hut, arms: false }, (b, P) => {
+  const y = P.head[1] - 0.09;
+  b.F.rod([0, y, 0.24], [0, y - 0.28, 1], 0.038, GOLD, { r1: 0.062, caps: true });
+  for (const k of [-1, 1]) {
+    const hand = [0, y - 0.14 - k * 0.032, 0.58 + 0.096 * k];
+    const ell = [0.35 * k, 0.94, 0.27];
+    b.F.rod([k * 0.18, 1.12, 0], ell, 0.088, WHITE);
+    b.F.rod(ell, hand, 0.077, WHITE);
+    b.F.ball(...hand, 0.093, SKIN);
+  }
+});
+FIG.hexe = standbild('Hexe', gewand, (b, P) => {
+  for (const k of [-1, 1]) b.F.rod([k * 0.16, P.head[1] + 0.11, 0.08], [k * 0.29, P.head[1] + 0.51, 0.14], 0.136, PAL.red, { r1: 0.004 });
+  b.F.rod([0, P.head[1], 0.21], [0, P.head[1] - 0.11, 0.52], 0.086, SKIN, { r1: 0.021 });
+  inHand(b, P, 0, () => {
+    b.F.cyl(0, -0.51, 0, 0.035, 0.031, 1.92, WOOD);
+    b.F.cyl(0, -0.63, 0, 0.162, 0.058, 0.43, GOLD);
+    b.F.torus(0, -0.29, 0, 0.081, 0.028, INK);
+  });
+});
+FIG.georg = standbild('Georg', { hat: helmet(IRON), pose: 'wave' }, (b, P) => {
+  cape(b, P, PAL.red);
+  const a = P.hands[0];
+  b.F.rod([a[0] - 0.29, a[1] + 0.64, a[2] - 0.11], [0.45, -0.13, 0.48], 0.031, IRON, { caps: true });
+});
+
+FIG.michael = standbild('Erzengel Michael', { hat: helmet(IRON), pose: 'wave' }, (b, P) => {
+  for (const k of [-1, 1]) for (let i = 0; i < 6; i++) b.F.rod([0, 0.91, -0.19], [k * (0.53 + 0.069 * i), 1.27 + i * 0.16, -0.37], 0.14, WHITE, { r1: 0.011 });
+  schild(b, P, 1, IRON);
+});
+FIG.polizist = standbild('Schutzmann', { pose: 'wave', hat: helmet(IRON) }, (b, P) => {
+  b.F.cyl(0, P.head[1] + P.hr * 0.87, 0, 0.067, 0.008, 0.21, GOLD);
+});
+FIG.segel = { name: 'Bronzesegel', h: 1.41, draw({ F }) {
+  F.extrude([[-0.34, 0], [0.32, 0], [0.24, 0.57], [0.38, 1.07], [0.24, 1.41], [-0.29, 1.26], [-0.2, 0.74], [-0.41, 0.49]], -0.14, 0.14, WOOD);
+  F.ball(0, 0.97, 0.11, 0.19, WHITE, { sy: 1.43 });
+} };
+FIG.relief = { name: 'Bildtafel', h: 1, draw(b) {
+  b.F.box(0, 0, -0.11, 0.77, 1, 0.23, IRON);
+  b.F.box(0, 0.053, 0, 0.68, 0.89, 0.037, WOOD);
+  placeFigure(b, 'bueste', 0, 0.16, 0.021, 0, 0.68);
+} };
+
+FIG.rosenmaedchen = standbild('Rosenmädchen', gewand, (b) => {
+  for (let i = -3; i <= 3; i++) {
+    b.F.rod([-0.29, 0.74, 0.31], [i * 0.11, 0.99, 0.39], 0.021, CITY.leaf);
+    b.F.ball(i * 0.11, 0.98 + (i % 2) * 0.049, 0.39, 0.091, PAL.red);
+  }
+});
+FIG.taenzer = standbild('Tänzer', { pose: 'wave' });
 export const FIGURES = FIG;
 
 /** Figur id auf (x, y, z), gedreht um ry, so hoch wie h Meter (ohne h: Maßstab 1); opt: Spielart der Figur (Justitia ohne Augenbinde). */

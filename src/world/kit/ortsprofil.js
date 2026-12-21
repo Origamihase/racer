@@ -155,7 +155,7 @@ export const STYLE_KINDS = {
 const STYLE_W = { DE: 0.8, abroad: 0.95 };
 // was im Ausland neben den Brunnen der Bauweise in Frage kommt: nichts typisch Deutsches
 // Orte, deren Brunnen jeder kennt: die Art steht fest (wenn sie auf den Platz passt)
-export const OWN_KIND = { Rom: 'fountainDolphin', Tokio: 'fountainBamboo', Osaka: 'fountainBamboo', 'Baden-Baden': 'fountainTempel' };
+export const OWN_KIND = { Rom: 'fountainDolphin', Tokio: 'fountainGrand', Osaka: 'fountainBamboo', 'Baden-Baden': 'fountainTempel' };
 // Arten, die nur in ihre Gegend gehören (Länder): Kacheln dorthin, wo die Mauren und ihre Erben bauten, Bambus nach Japan
 const ONLY_IN = {
   fountainStar: new Set(['ES', 'PT', 'MT', 'JO', 'MX', 'DO', 'CV']),
