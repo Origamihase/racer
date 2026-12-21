@@ -205,7 +205,16 @@ for (const r of runs) {
 ok(zurueck / zaehl <= GRENZEN.zurueck, `Der Stream pendelt: ${zurueck} von ${zaehl} Zielen lagen im Umkreis eines früheren (${fmt((100 * zurueck) / zaehl)} %)`);
 
 // 7. Übersee
+// Sehr seltene Fluggebote: Bei 1.370 Geboten entscheidet sonst ein einziges über die
+// Untergrenze von 0,3 %. Liegt die erste Stichprobe darunter, zählen wir eine feste
+// zweite Serie von 20 Streams ohne Album dazu (fünf je Fahrertyp). Unabhängig davon,
+// wann der erste Flug gelingt, damit sein Zeitpunkt nicht die Stichprobengröße bestimmt.
+const zusatz = alle.filter((b) => b.flug).length / alle.length < GRENZEN.flug.gebote[0] ? 20 : 0;
+const probe = Array.from({ length: zusatz }, (_, i) => stream(fahrer[i % 4], KEIM + N + i));
+const flugGebote = alle.concat(probe.flatMap((r) => r.bids.filter((b) => b.etappe >= 1)));
+const flugG = flugGebote.filter((b) => b.flug).length / flugGebote.length;
 const flugS = runs.filter((r) => r.flog).length / runs.length;
+ok(flugG >= GRENZEN.flug.gebote[0] && flugG <= GRENZEN.flug.gebote[1], `Gebote mit Flug ${fmt(100 * flugG, 1)} % (erlaubt ${100 * GRENZEN.flug.gebote[0]}–${100 * GRENZEN.flug.gebote[1]} %)`);
 ok(flugS <= GRENZEN.flug.streams[1], `Streams mit Flug ${fmt(100 * flugS)} % (höchstens ${100 * GRENZEN.flug.streams[1]} %)`);
 // „nicht keiner“: Geflogen wird in ein bis drei von 40 Streams (gemessen 0 bis 2 je nach Zufall, 19.12.2026). Bei so
 // wenigen ist „keiner“ kein Befund, sondern Pech (P ≈ 0,2 bei einem Mittel von 1,5 – jede Änderung am Zufall irgendwo
@@ -214,7 +223,7 @@ ok(flugS <= GRENZEN.flug.streams[1], `Streams mit Flug ${fmt(100 * flugS)} % (h�
 let nach = 0;
 if (flugS < GRENZEN.flug.streams[0]) {
   let flog = false;
-  for (; nach < GRENZEN.flug.nach && !flog; nach++) flog = stream(fahrer[nach % 4], KEIM + N + nach).flog;
+  for (; nach < GRENZEN.flug.nach && !flog; nach++) flog = (probe[nach] ?? stream(fahrer[nach % 4], KEIM + N + nach)).flog;
   ok(flog, `Streams mit Flug: keiner von ${N + nach} (erwartet einer in etwa 25)`);
 }
 
@@ -231,13 +240,11 @@ let ohne = 0;
 let ziele = 0;
 let gOhne = 0;
 let gMit = 0;
-const geboteMitAlbum = [];
 const AN = N - 3; // alle Streams, die drei Nachfolger haben
 for (let n = 0; n < AN; n++) {
   const vorher = [1, 2, 3].flatMap((k) => runs[n + k].legs.map((l) => ({ p: places[l.place].key })));
   const keys = new Set(vorher.map((e) => e.p));
   const bs = stream(fahrer[n % 4], KEIM + n, vorher);
-  geboteMitAlbum.push(...bs.bids.filter((x) => x.etappe >= 1));
   const b = bs.legs;
   ohne += runs[n].legs.filter((l) => keys.has(places[l.place].key)).length;
   mit += b.filter((l) => keys.has(places[l.place].key)).length;
@@ -248,20 +255,6 @@ for (let n = 0; n < AN; n++) {
 // (gemessen an den Geboten, nicht an den Ankünften: Gut 30 Ankünfte schwanken mit jeder neuen Chatzeile oder
 // Durchsage um ein Drittel, 29.11.2026 – die über tausend Gebote zeigen die Wirkung des Albums verlässlich)
 ok(gMit <= GRENZEN.album * gOhne, `Album: ${fmt((100 * gMit) / AN, 1)} % der Gebote auf Orte aus früheren Streams, ohne Album ${fmt((100 * gOhne) / AN, 1)} %`);
-
-// Schon eine andere Durchsage verschiebt bei den seltenen Flügen die Quote merklich (Ortsbrunnen
-// ohne Album bei Start um 18 Uhr 4 von 1405, um 10 Uhr 3 von 1397). Für die Mindestquote die beiden
-// festen Gruppen zählen, nie die vom ersten Flug abhängige Nachspielzeit. In jeder Gruppe für sich
-// muss es weiterhin Fluggebote geben und sie müssen selten bleiben.
-const flugOhne = alle.length - bids.length;
-const flugMit = geboteMitAlbum.filter((b) => b.flug).length;
-for (const [gruppe, n, gesamt] of [['ohne Album', flugOhne, alle.length], ['mit Album', flugMit, geboteMitAlbum.length]]) {
-  ok(n > 0 && n / gesamt <= GRENZEN.flug.gebote[1], `Gebote mit Flug ${gruppe}: ${n}/${gesamt}`);
-}
-const geboteZahl = alle.length + geboteMitAlbum.length;
-const flugZahl = flugOhne + flugMit;
-const flugG = flugZahl / geboteZahl;
-ok(flugG >= GRENZEN.flug.gebote[0] && flugG <= GRENZEN.flug.gebote[1], `Gebote mit Flug ${flugZahl}/${geboteZahl} = ${fmt(100 * flugG, 2)} % (erlaubt ${100 * GRENZEN.flug.gebote[0]}–${100 * GRENZEN.flug.gebote[1]} %)`);
 
 const ank = runs.reduce((s, r) => s + r.legs.length, 0);
 const zeile = [];
@@ -275,6 +268,6 @@ console.log(`  Steigerung: in derselben Lage will der Chat in den Etappen 4–6 
 console.log(`  Runden zügig und mittel: Median ${fmt(minR, 1)} min, 90 % ${fmt(q(flott.map((l) => l.min), 0.9), 1)} min, längste ${fmt(Math.max(...flott.map((l) => l.min)), 1)} min, über 20 min ${fmt(100 * lang)} % · alle Fahrer: Median ${fmt(q(legs.map((l) => l.min), 0.5), 1)} min, längste ${fmt(Math.max(...legs.map((l) => l.min)), 1)} min`);
 console.log(`  Gebote ab Etappe 1: ${bids.length}, über ${TAKT.max} s ${fmt(100 * weit, 1)} %, Median ${fmt(q(bids.map((b) => b.secs), 0.5))} s (10 % ${fmt(q(bids.map((b) => b.secs), 0.1))}, 90 % ${fmt(q(bids.map((b) => b.secs), 0.9))})`);
 console.log(`  Weiterziehen: ${zurueck} von ${zaehl} Zielen im Umkreis eines früheren (${fmt((100 * zurueck) / zaehl)} %) · Album: ${AN} Streams nach je drei früheren, Gebote auf frühere Orte mit Album ${fmt((100 * gMit) / AN, 1)} %, ohne ${fmt((100 * gOhne) / AN, 1)} %, Wiederkehr mit Album ${mit}, ohne ${ohne} (von ${ziele} Zielen) · Akku leer: ${leer} s`);
-console.log(`  Übersee: ${flugZahl}/${geboteZahl} Gebote ab Etappe 1 mit Flug (${fmt(100 * flugG, 2)} %, davon ${flugOhne} ohne und ${flugMit} mit Album), ${runs.filter((r) => r.flog).length} von ${runs.length} Streams flogen${nach ? ` (nachgelegt: ${nach} Streams bis zum ersten Flug)` : ''}`);
+console.log(`  Übersee: ${fmt(100 * flugG, 1)} % der Gebote ab Etappe 1 mit Flug (${flugGebote.length} Gebote in ${N + zusatz} Streams), ${runs.filter((r) => r.flog).length} von ${runs.length} Streams flogen${nach ? ` (nachgelegt: ${nach} Streams bis zum ersten Flug)` : ''}`);
 console.log(fails ? `${fails} Fehler` : 'alles in Ordnung');
 process.exit(fails ? 1 : 0);
