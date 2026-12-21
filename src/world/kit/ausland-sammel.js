@@ -13,7 +13,7 @@ export function registerAuslandSammel(T) {
   // ===========================================================================================================
   const BRY = { water: 0x5f9fba, bed: 0x3f7f9a, quay: 0x8a7a68, plank: 0xb08a62, pile: 0x6b5442, white: 0xf4efe4, pane: 0x4c5562, roofDark: 0x5a4a44, roofRed: 0xa8473a };
   const BRY_ROW = [[7, 9, 0xb5443a, 'z', BRY.roofDark], [6.5, 10.5, 0xe9c46a, 'z', BRY.roofRed], [7.5, 9.5, 0xf4efe4, 'z', BRY.roofDark], [6, 11, 0xc96a3a, 'z', BRY.roofRed], [7, 10, 0x9a3a32, 'z', BRY.roofDark], [6.5, 9, 0xe9c46a, 'z', BRY.roofRed], [7, 10.8, 0xf4efe4, 'z', BRY.roofDark], [6.5, 9.6, 0xb5443a, 'z', BRY.roofRed]];
-  landmark('bryggen', { places: ['Bergen', 'Trondheim', 'Stavanger', 'Molde', 'Hellesylt', 'Halhjem'], slot: 'square', title: 'Holzhäuser am Kai' }, (b) => {
+  landmark('bryggen', { places: ['Bergen'], slot: 'square', title: 'Holzhäuser am Kai' }, (b) => {
     const { F } = b;
     const near = !b.lod;
     const C = BRY;

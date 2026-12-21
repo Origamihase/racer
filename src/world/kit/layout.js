@@ -60,7 +60,8 @@ export const LOOKS = {
   med: { title: 'Mittelmeer', cars: 0.5, old: true },
   nordic: { title: 'Skandinavien', cars: 0.45, old: false },
   british: { title: 'Britisch', cars: 0.6, old: true, blocks: 0.3 },
-  american: { title: 'Amerika', cars: 0.85, old: false },
+  // Zwischen Hotels und Kaufhäusern Platz für Brownstones und die Läden der Main Street lassen.
+  american: { title: 'Amerika', cars: 0.85, old: false, blocks: 0.4 },
   japanese: { title: 'Japan', cars: 0.4, old: false, blocks: 0.4 },
   haussmann: { title: 'Haussmann', cars: 0.7, old: true, blocks: 0.15 },
   laube: { title: 'Lauben', cars: 0.3, old: true, blocks: 0 },
@@ -1240,7 +1241,10 @@ export function planTown(place, opts = {}) {
       const r = info.r ?? Math.max(info.w, info.d) / 2;
       const w2 = Math.ceil((2 * r + 6) / 8) * 8;
       const d2 = Math.ceil((2 * r + 4) / 8) * 8;
-      const u0 = at[side];
+      // Der Platzrand allein reicht bei kleinen Trinkbrunnen nicht aus. Auch nach
+      // dem Ausweichen an einem Wahrzeichen müssen die Brunnenmitten 40 m trennen.
+      const zuNah = isl && Math.abs(at[side] + w2 / 2 - isl.u) < 40;
+      const u0 = zuNah ? Math.ceil(isl.u + 40 - w2 / 2) : at[side];
       const u1 = u0 + w2;
       if (u1 > len - P.end) {
         open[side] = false;

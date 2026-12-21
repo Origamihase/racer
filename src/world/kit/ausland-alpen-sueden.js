@@ -254,7 +254,7 @@ export function registerAlpenSueden(T) {
       }
     });
   }
-  landmark('zytglogge', { places: ['Bern', 'Thun'], slot: 'square', title: 'Zeitglockenturm' }, (b) => {
+  landmark('zytglogge', { places: ['Bern'], slot: 'square', title: 'Zeitglockenturm' }, (b) => {
     const { F, G } = b;
     const near = !b.lod;
     const C = BERN;
@@ -505,7 +505,7 @@ export function registerAlpenSueden(T) {
     });
     F.rod([x - 1.4, 3.5, z], [x + 2.2, 6.15, z], 0.05, C.pole, { seg: 4 });
   }
-  landmark('tramHuegel', { places: ['Lissabon', 'Funchal'], slot: 'skyline', title: 'Gelbe Tram am Hang' }, (b) => {
+  landmark('tramHuegel', { places: ['Lissabon'], slot: 'skyline', title: 'Gelbe Tram am Hang' }, (b) => {
     const { F } = b;
     const near = !b.lod;
     const C = LIS;

@@ -188,7 +188,7 @@ export function registerTuermeLondonAmsterdam(T) {
       F.ball(0, y + 9.9, 0, 0.45, C.bronze, { ws: 6, hs: 4 });
     });
   }
-  landmark('tokioTurm', { places: ['Tokio', 'Osaka'], slot: 'skyline', far: true, title: 'Tokio-Turm' }, (b) => {
+  landmark('tokioTurm', { places: ['Tokio'], slot: 'skyline', far: true, title: 'Tokio-Turm' }, (b) => {
     const { F, G, L } = b;
     const near = !b.lod;
     const C = TOK;
@@ -486,7 +486,7 @@ export function registerTuermeLondonAmsterdam(T) {
   });
 
   landmark('hollaenderMuehle', {
-    places: ['Enschede', 'Rotterdam', 'Arnhem', 'Dinxperlo'], slot: 'skyline', title: 'Windmühle',
+    places: ['Dinxperlo'], slot: 'skyline', title: 'Windmühle',
     spins: [{ at: [0, 15.9, -16 + 3.4], speed: 0.3, make: (b) => millSails(b, 10) }],
   }, (b) => {
     const { F, W } = b;

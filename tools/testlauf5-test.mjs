@@ -523,9 +523,15 @@ console.log('5. Ortsbilder:');
   // die Pläne: die Häuser tragen die Kleidung ihres Ortsbilds, ein Ort bleibt bei seinen Häusern
   const isHouse = (it) => ['village', 'shop', 'town', 'city'].includes(K.info(it.name).kind) && !K.info(it.name).centre;
   const rows = [];
+  // Die Sichtlücken der Wahrzeichen verschieben die Häuserzeile. In mehreren amerikanischen
+  // Städten verdrängten Wohnblöcke und Büros die regionalen Fassaden (zuerst in Anaheim aufgefallen).
+  const proben = new Set(byLook.get('american'));
   for (const look of Object.keys(LOOKS)) {
     const p = (byLook.get(look) || []).filter((q) => q.cc === 'DE' || look === 'alpine').sort((a, b) => a.pop - b.pop)[Math.floor(((byLook.get(look) || []).length - 1) / 2)] || (byLook.get(look) || [])[0];
-    if (!p) continue;
+    if (p) proben.add(p);
+  }
+  for (const p of proben) {
+    const look = lookOf(p);
     const plan = K.planTown(p, { len: townLen(p.pop), mainKind: goalKind(p), pavement: false, signs: false });
     // (die schlanken Hinterhäuser der Stadttiefe, it.tiefe, tragen keine Kleidung: gezählt wird die Zeile an der Straße)
     const houses = plan.items.filter((it) => isHouse(it) && !it.tiefe);
