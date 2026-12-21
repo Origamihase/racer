@@ -165,6 +165,7 @@ export function streamStart() {
   m.speech.say(text, 'adam', {
     priority: true,
     stale: Infinity,
+    ziffernEinzeln: true,
     onStart: (d) => {
       if (!now()) return;
       run.said = true;

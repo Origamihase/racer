@@ -1,0 +1,48 @@
+// Der Sync-Code bleibt in Untertitel und Chat eine Zahl. Die Web Speech API bekommt jede Ziffer als Wort.
+import assert from 'node:assert/strict';
+import { makeStream } from './stream-sim.mjs';
+import { setSceneContext } from '../src/scenes/context.js';
+import { streamStart } from '../src/scenes/start.js';
+import { Speech } from '../src/speech.js';
+
+let ansage;
+globalThis.window = {
+  speechSynthesis: {
+    getVoices: () => [{ lang: 'de-DE', name: 'Stefan' }],
+    speak: (u) => { ansage = u; },
+  },
+};
+globalThis.SpeechSynthesisUtterance = class {
+  constructor(text) {
+    this.text = text;
+  }
+};
+
+const ziffern = 'null eins zwei drei vier fünf sechs sieben acht neun'.split(' ');
+for (let seed = 1; seed <= 20; seed++) {
+  const { game } = makeStream({ seed });
+  const speech = new Speech();
+  game.speech = speech;
+  let untertitel;
+  game.ui.adam = (text) => { untertitel = text; };
+  setSceneContext({ game, speech, ui: game.ui, state: 'charge', stateT: 0, worldT: 0 });
+
+  streamStart();
+  ansage.onend(); // „Wir sind live.“
+  speech.pump();
+  const pruefeCode = (gruss) => {
+    const { code } = game.sync.plan;
+    assert.match(code, /^\d{4}$/);
+    assert.equal(untertitel, `${gruss}Gebt mir eine ${code}.`);
+    assert.equal(ansage.text, `${gruss}Gebt mir eine ${[...code].map((z) => ziffern[z]).join(' ')}.`);
+    ansage.onend();
+  };
+  pruefeCode('Partypeople! ');
+  game.syncRuf(); // nach einem Funkloch
+  pruefeCode('');
+
+  const satz = 'Noch 1500 Meter.';
+  speech.say(satz, 'adam');
+  assert.equal(ansage.text, satz);
+  ansage.onend();
+}
