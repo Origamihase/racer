@@ -269,7 +269,7 @@ function ok(cond, msg) {
   const { VERHAFTET } = await import('../src/data.js');
   const { ABBRUCH } = await import('../src/data-memes.js');
   const { automatOf } = await import('../src/world/xxl/kaugummi.js');
-  const SATZ = { stream: 'Gute Nacht, Chat!', akku: 'Akku leer. Die Stream-Technik verabschiedet sich.', werkstatt: 'Bitte einen Werkstatttermin vereinbaren.', verhaftet: VERHAFTET.omi, abbruch: ABBRUCH.omi };
+  const SATZ = { stream: 'Tschüss, Chat!', akku: 'Akku leer. Die Stream-Technik verabschiedet sich.', werkstatt: 'Bitte einen Werkstatttermin vereinbaren.', verhaftet: VERHAFTET.omi, abbruch: ABBRUCH.omi };
   const saved = { perf: performance.now, setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout };
   let jetzt = 0;
   let timers = [];
@@ -590,7 +590,7 @@ function ok(cond, msg) {
   const FEST = new Map([
     ["'Akku leer. Die Stream-Technik verabschiedet sich.'", 'Streamende: danach keine Folge'],
     ["'Bitte einen Werkstatttermin vereinbaren.'", 'Streamende'],
-    ["'Gute Nacht, Chat!'", 'Streamende'],
+    ["istNacht(this.clock) ? 'Gute Nacht, Chat!' : 'Tschüss, Chat!'", 'Streamende'],
     ['VERHAFTET.omi', 'Streamende'],
     ['VERHAFTET.durchsage', 'Streamende'],
     ['ABBRUCH.omi', 'Streamabbruch: Ende'],

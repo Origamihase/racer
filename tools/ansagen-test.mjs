@@ -485,7 +485,7 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
   // das Sprachstudio sagt es durch, groß wie die Navi-Durchsage (Besitzer, 29.11.2026), und der Abspann wartet darauf
   const durch = log.speak.find((x) => x.label === 'Sprachstudio-Durchsage' && x.text === DATA.STUDIO.keineGebote);
   ok(durch && game.t - durch.t >= DATA.STUDIO.keineGebote.length / 14, `Das Sprachstudio sagt „Keine Gebote mehr“ nicht durch, oder der Abspann kommt vorher (${durch && (game.t - durch.t).toFixed(1)} s)`);
-  ok(log.speak.some((x) => x.who === 'nomi' && x.text === 'Gute Nacht, Chat!'), 'OMI sagt zum Streamende nichts');
+  ok(log.speak.some((x) => x.who === 'nomi' && /^(Gute Nacht|Tschüss), Chat!$/.test(x.text)), 'OMI sagt zum Streamende nichts');
 
   // … und wenn jemand nach 7 s bietet, geht die Runde weiter
   const sim2 = makeStream({ driver: DRIVERS.zuegig, seed: 1 });
