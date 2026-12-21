@@ -549,8 +549,8 @@ export const BRUNNEN_DEBATTE = {
     'Zählt der Trinkbrunnen mit? Der Chat stimmt ab: Becken ja, Hahn nein 😄',
   ],
   kanal: [
-    'Und der Kanal? Ein subtiler, horizontal geteilter Brunnen! 🤓',
-    'Der Kanal zählt mit: subtiler, horizontal geteilter Brunnen 💦',
+    'Damals am Kanal in Folge fünf: Ein subtiler, horizontal geteilter Brunnen! 🤓',
+    'Zählt der Kanal aus Folge fünf noch mit? Subtiler, horizontal geteilter Brunnen 💦',
   ],
   alster: [
     'Und die Alsterfontäne? Die zählt doch auch! ⛲',

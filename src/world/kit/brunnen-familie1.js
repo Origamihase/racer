@@ -3,6 +3,7 @@
 // Aus fountains.js gelöst; dieselben Regeln wie dort (Kopf von fountains.js).
 import { PAL, CITY, mix, rng } from './citycore.js';
 import { tub, moss, pigeon, duck, blossom, bench, BLOOM } from './parts.js';
+import { figur, kreis } from './brunnen-bauteile.js';
 import { placeFigure } from './brunnenfiguren.js';
 import { DRINK_V, POND_V, JETS_V, variantName } from './nebenbrunnen.js';
 import { FLOOR, GRANITE, IRON, JET, SAND, STONE, SURF, TAU, basin, bear, bowl, fountainJet, frog, mask, paving, plaque, plaqueRim, segs, spout, statueRecol, topFig, currentDeco } from './brunnen-formen.js';
@@ -26,8 +27,13 @@ defs.fountainTrough = {
     const wy = y0 + th - 0.1;
     W.poolRect(0.38, wy, 0, 2.2, 0.74, SURF, { c: [-0.68, 0], rings: 0.9 });
     // Brunnenstock mit Kappe und Kugel
-    F.rbox(-1.3, y0, 0, 0.46, 1.5, 0.46, 0.08, STONE, { prof: [[0.02, 0], [0, 0.1], [0, 1.38], [-0.05, 1.42], [-0.05, 1.5]], ks: [0.8, 0.9, 1, 1, 1.03] });
-    F.frust(-1.3, y0 + 1.5, 0, 0.5, 0.5, 0.2, 0.2, 0.2, STONE, { skip: 'b' });
+    if (currentDeco()?.form?.rund) {
+      F.lathe(-1.3, y0, 0, [[0.33, 0], [0.33, 0.19], [0.24, 0.26], [0.21, 1.34], [0.31, 1.42], [0.31, 1.5], [0.15, 1.7]], STONE, { seg: near ? 18 : 10 });
+      for (const y of [0.31, 1.31]) F.torus(-1.3, y0 + y, 0, 0.228, 0.034, BRASS);
+    } else {
+      F.rbox(-1.3, y0, 0, 0.46, 1.5, 0.46, 0.08, STONE, { prof: [[0.02, 0], [0, 0.1], [0, 1.38], [-0.05, 1.42], [-0.05, 1.5]], ks: [0.8, 0.9, 1, 1, 1.03] });
+      F.frust(-1.3, y0 + 1.5, 0, 0.5, 0.5, 0.2, 0.2, 0.2, STONE, { skip: 'b' });
+    }
     topFig(b, -1.3, y0 + 1.7, 0, 0.66, () => F.ball(-1.3, y0 + 1.84, 0, 0.16, STONE, { ws: near ? 12 : 8, hs: near ? 7 : 5 }));
     // Auslauf
     F.rod([-1.1, 1.2, 0], [-0.6, 1.2, 0], 0.042, IRON, { seg: 8 });
@@ -142,8 +148,9 @@ defs.fountainBowls = {
         if (i % 2 === 0) W.splash(hit[0], yEnd + 0.012, hit[2], 0.04, 0.34, SURF, { T: 1.1, ph: i * 0.31 });
       }
     };
-    strands(near ? 8 : 6, 0.84, 3.25, w1, 0.3, 0.2);
-    strands(near ? 14 : 8, 1.49, 2.22, wy, 0.5, 0);
+    const faeden = currentDeco()?.form?.faeden;
+    strands(faeden ?? (near ? 8 : 6), 0.84, 3.25, w1, 0.3, 0.2);
+    strands(faeden ? 2 * faeden : near ? 14 : 8, 1.49, 2.22, wy, 0.5, 0);
     if (near) {
       moss(b, 2.1, 0.1, -2.0, 0.26);
       moss(b, -2.6, 0.1, 1.2, 0.22);
@@ -222,7 +229,7 @@ function jetsInfo(v, h = v.centre === 'kugel' ? 1.8 : 3.6) {
   const top = Math.max(h, ...jetPattern(v.pat).map(([, , jh]) => jh));
   return { w: 9.2, d: 9.2, h: Math.max(3.6, top), r: 4.6, title: v.t, size: 'stadt', water: 0.085, flat: true, cam: { pos: [1.4, 1.2, 4.6], look: [0, 1.3, 0] } };
 }
-defs.fountainJets = { kind: 'fountain', far: true, fade: 1.2, low: 0.88, make: (b) => jetsFountain(b, JETS_V[0]) };
+defs.fountainJets = { kind: 'fountain', far: true, fade: 1.2, low: 0.88, make: (b) => jetsFountain(b, JETS_V[currentDeco()?.form?.muster ?? 0]) };
 
 // --- 5. Prachtbrunnen: zwei Becken, Schale, hohe Mittelfontäne, Bogenstrahlen und vier Frösche -------------------
 function grandBase(b, R, stone, rim, o = {}) {
@@ -584,7 +591,7 @@ for (const [kind, list, fn, dims] of [['fountainDrink', DRINK_V, drinkFountain, 
   });
 }
 
-// --- 9. Der Ursprung (Augsburg): achteckiger Marktbrunnen mit goldener Zirbelnuss und Emailleschild -----------------
+// --- 9. Der Ursprung (Augsburg): Augustusbrunnen vom Rathausplatz mit der BrunnenTV-Tafel -----------------
 // Das Schild sitzt auf der vorderen Seite des achteckigen Beckens: flach auf flach, nichts schwebt.
 const ORIGIN_R = 2.7;
 const ORIGIN_PLAQUE = { w: 0.92, h: 0.32, y: 0.27, z: ORIGIN_R * Math.cos(Math.PI / 8) };
@@ -593,14 +600,29 @@ defs.fountainOrigin = {
   make(b) {
     const { F } = b;
     const near = b.lod === 0;
-    const m = marketFountain(b, { stone: mix(SAND, CITY.redStone, 0.3), oct: true, R: ORIGIN_R, ch: 3.5, spoutCol: mix(CITY.gold, 0x8a5a1c, 0.2) });
-    // Zirbelnuss auf grünem Fuß: geschuppt (kantig), golden
-    F.lathe(0, m.ch, 0, [[0.2, 0], [0.26, 0.08], [0.14, 0.2]], 0x3f7d55, { seg: 8, ks: [0.9, 1, 1] });
-    F.lathe(0, m.ch + 0.18, 0, [[0.14, 0], [0.34, 0.22], [0.4, 0.46], [0.33, 0.72], [0.2, 0.94], [0.04, 1.08]], CITY.gold, { seg: 8, facet: true, ks: [0.86, 0.95, 1.05, 1.05, 1, 1] });
-    if (near) for (let k = 0; k < 3; k++) F.lathe(0, m.ch + 0.38 + k * 0.24, 0, [[0.41 - k * 0.07, 0], [0.37 - k * 0.07, 0.035]], mix(CITY.gold, 0x8a5a1c, 0.35), { seg: 8, facet: true, top: false });
+    const m = marketFountain(b, { stone: PAL.chalk, oct: true, R: ORIGIN_R, ch: 3.5, speier: 'loewe', spoutCol: IRON });
+    figur(b, 'augustus', 0, m.ch, 0, 0, 1.52);
+    // Auf den vier Seiten des Randes lagern Lech, Wertach, Singold und Brunnenbach.
+    kreis(4, 2.37, (x, z, a, i) => b.at(x, 0, z, a, () => {
+      F.box(0, 1.05, 0, 1.26, 0.09, 0.4, PAL.chalk);
+      F.ball(-0.33, 1.17, 0, 0.22, IRON, { sy: 0.77 });
+      figur(b, i % 2 ? 'livia' : 'turia', 0.41, 1.17, 0, 0, 1.04);
+      F.box(0, 2.29, -2.078, 0.218, 0.81, 0.048, CITY.gold);
+      F.ball(0, 3.09, -2.081, 0.11, CITY.gold, { sz: 0.29 });
+    }));
+    // Das Gitter lässt die Sicht auf die Gedenktafel frei.
+    const n = near ? 48 : 24;
+    kreis(n, 3.21, (x, z, a, i) => {
+      if (!i) return;
+      F.cyl(x, 0.1, z, 0.026, 0.026, 1.04, IRON, { seg: 6 });
+      F.ball(x, 1.15, z, 0.049, IRON, { sy: 1.7 });
+      if (i === n - 1) return;
+      const t = a + TAU / n;
+      for (const y of [0.27, 1.03]) F.rod([x, y, z], [Math.sin(t) * 3.21, y, Math.cos(t) * 3.21], 0.027, IRON, { seg: 5 });
+    });
     const P = ORIGIN_PLAQUE;
     plaqueRim(b, 0, m.by + P.y, P.z, P.w, P.h);
-    return { w: 9, d: 9, h: m.ch + 1.26, r: 4.5, title: 'Der Ursprung', size: 'besonders', water: m.wy, special: 'ursprung', place: 'Augsburg', cam: { pos: [0.9, 1.2, 5.4], look: [0, 1.6, 0] } };
+    return { w: 9, d: 9, h: m.ch + 1.6, r: 4.5, title: 'Der Ursprung', size: 'besonders', water: m.wy, special: 'ursprung', place: 'Augsburg', cam: { pos: [0.9, 1.2, 5.4], look: [0, 1.6, 0] } };
   },
   extras: (kit) => [plaque(kit, 'ursprung', ['Hier begann BrunnenTV', '04.05.2017'], 0, 0.24 + ORIGIN_PLAQUE.y, ORIGIN_PLAQUE.z, ORIGIN_PLAQUE.w, ORIGIN_PLAQUE.h)],
 };

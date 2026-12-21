@@ -36,6 +36,16 @@ export const PAL = {
   stone: 0xbdb3a2,
   steel: 0xaab3bb,
   darkMetal: 0x4a4f57,
+  // Stein, Metall und Anstriche der Ortsbrunnen
+  marine: 0x244773,
+  granite: 0x91908b,
+  rust: 0xa33e28,
+  chalk: 0xf4efe4,
+  brass: 0xffdc8c,
+  fir: 0x205439,
+  patina: 0x237665,
+  walnut: 0x493c32,
+  petrol: 0x204650,
   // Straßen
   asphalt: 0x777471,
   asphaltTown: 0x827f7c,

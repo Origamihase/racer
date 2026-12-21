@@ -136,7 +136,7 @@ export const WUNSCH = {
 };
 
 // BrunnenTV Sport (Besitzer, 08.12.2026, Idee 8 aus dem Wissensarchiv): Magdeburg, 03.05.2018, am Brunnen am
-// Ulrichsplatz (https://youtu.be/CcC1Kzms8r4?t=2559). Adam watet barfuß durch den Brunnen, der Stadtführer nimmt das
+// Ulrichplatz (https://youtu.be/CcC1Kzms8r4?t=2559). Adam watet barfuß durch den Brunnen, der Stadtführer nimmt das
 // Mikrofon und wird zum Sportreporter: „Hier sehen Sie einen Adam, der sich gerade bereit macht für seinen
 // 50-Meter-Sprint durch den Brunnen“, „Wie bereiten Sie sich auf Ihren täglichen Sportmarathon vor?“ – Adam: „Training,
 // Training, Training. Das ist alles.“ – „Sie haben ein sehr erfolgreiches Zweitformat namens BrunnenTV. Wird das jetzt

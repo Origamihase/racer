@@ -62,7 +62,7 @@ export function tvBegin(e) {
   const fi = q.object ? q.object.userData.info : null;
   const pl = places[e.place];
   const key = pl ? pl.key : '';
-  const oneSided = !!pl && ONE_SIDED.has(goalKind(pl));
+  const oneSided = !!fi?.oneSided || (!!pl && ONE_SIDED.has(goalKind(pl)));
   // die Kamerafahrten dieser Folge (fest für Folge und Ort, nie fast dieselben wie eben)
   r.plan = tvPlan(e.n, key, r.plan);
   // Wo ist Walte? Er steht am Rand der Brunnen-Kamera (city.js group.walte): in seiner Folge läuft sie ab dem Ruf

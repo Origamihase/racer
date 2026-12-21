@@ -2,15 +2,15 @@
 // src/game/brunnentexte.js ZIER). Der Besitzer am 08.12.2026: „Sorge bitte für noch mehr Details und Varianz bei den
 // Brunnen. Bau diese Details auch in die Beschreibungen bei BrunnenTV ein.“ Geprüft wird:
 // - Jeder Ort trägt nur Zierden, die zu seiner Art passen, nie zwei, die sich stören (ZIER_PAAR), deutsche Schilder nur
-//   in deutschsprachigen Orten; berühmte und besondere Brunnen bekommen nichts angedichtet; jede Zierde kommt an vielen
-//   Orten vor, und die meisten Orte haben welche.
+//   in deutschsprachigen Orten; berühmte und besondere Brunnen bekommen nichts angedichtet; alle Zierden werden auch an einer
+//   zweiten Karte mit freien Entwürfen vollständig geprüft. Jeder freie Entwurf hat Zierden.
 // - Was BrunnenTV sagt, steht da: Zu jeder Zierde gibt es Grüße, die vor den Ruf passen, Chat und OMI; an jedem Ort mit
 //   Zierden sind die Sätze über sie in den Listen der Folge (und machen dort einen guten Teil aus), an Orten ohne nicht.
 // - Wo es steht: zwei Laternen an jedem Brunnen mit Laternen, Tafel und Schild auf dem Pflaster, nicht im Brunnen und
 //   nicht auf Kübeln oder Bänken; die Tafel nennt den Namen, den BrunnenTV vorliest.
 // - Valletta: der Tritonenbrunnen (drei Tritonen tragen die Schale) statt eines Neptuns, und die Texte sagen das.
 import { places } from '../src/map/graph.js';
-import { ZIERDEN, SPEIER, REAL, allPasses, passOf } from '../src/world/kit/brunnenpass.js';
+import { ZIERDEN, SPEIER, REAL, passOf } from '../src/world/kit/brunnenpass.js';
 import { SPECIAL } from '../src/world/kit/layout.js';
 import { ZIER, ECHT, ART_EXTRA, zierKeys, folgeTexte, fuelle } from '../src/game/brunnentexte.js';
 import { TV } from '../src/world/xxl/brunnentv.js';
@@ -37,11 +37,16 @@ const DEUTSCH = new Set(['DE', 'AT', 'CH', 'LI', 'LU']);
 
 // --- Verteilung -----------------------------------------------------------------------------------------------------
 const count = {};
+// Alle realen Kartenziele haben inzwischen eine Vorlage. Dieselben Orte unter neuen
+// Schlüsseln testen die Auswahl, die Geometrie und die Texte für künftige freie Entwürfe.
+const muster = places.map((p) => ({ ...p, key: 'Entwurf ' + p.key }));
+const prueforte = [...places, ...muster];
 let mit = 0;
-for (const p of places) {
+for (const p of prueforte) {
   const pass = passOf(p);
   const z = pass.zier ?? [];
-  if (z.length) mit++;
+  if (z.length && places.includes(p)) mit++;
+  if (!REAL[p.key] && !SPECIAL[p.key]) ok(z.length > 0, p.key + ' ohne Zierde');
   for (const k of z) count[k] = (count[k] ?? 0) + 1;
   ok(new Set(z).size === z.length, `${p.name}: eine Zierde doppelt`);
   for (const k of z) {
@@ -57,8 +62,12 @@ for (const p of places) {
   }
   if (pass.form?.speier) ok(SPEIER.includes(pass.form.speier), `${p.name}: unbekannter Speier`);
 }
-for (const k of Object.keys(ZIERDEN)) ok((count[k] ?? 0) >= 20, `Zierde ${k} nur an ${count[k] ?? 0} Orten`);
-ok(mit >= places.length * 0.8, `nur ${mit} von ${places.length} Orten haben Zierden`);
+for (const k of Object.keys(ZIERDEN)) {
+  const n = muster.filter((p) => passOf(p).zier.includes(k)).length;
+  ok(n >= 20, `Zierde ${k} nur an ${n} von ${muster.length} Entwürfen`);
+}
+const freie = places.filter((p) => !REAL[p.key] && !SPECIAL[p.key]);
+ok(mit === freie.length, `nur ${mit} von ${freie.length} freien Entwürfen haben Zierden`);
 
 // --- Texte ------------------------------------------------------------------------------------------------------------
 for (const k of [...Object.keys(ZIERDEN), 'speierLoewe', 'speierMessing', 'achteck']) {
@@ -66,7 +75,7 @@ for (const k of [...Object.keys(ZIERDEN), 'speierLoewe', 'speierMessing', 'achte
   ok(t && t.mega.length >= 1 && t.chat.length >= 2 && t.omi.length >= 1, `Zierde ${k}: zu wenige Sätze`);
 }
 const anteil = { mega: [], omi: [] };
-for (const p of places) {
+for (const p of prueforte) {
   const pass = passOf(p);
   const T = folgeTexte(p);
   const keys = zierKeys(pass);
@@ -93,7 +102,7 @@ for (const part of ['mega', 'omi']) {
 }
 
 // --- Plätze -----------------------------------------------------------------------------------------------------------
-for (const p of places) {
+for (const p of prueforte) {
   const pass = passOf(p);
   const z = pass.zier ?? [];
   const plan = zierPlan(pass);
@@ -125,11 +134,11 @@ for (const p of places) {
   ok(ART_EXTRA.tritonen.omi.every((l) => T.omi.includes(l)) && ECHT.Valletta.omi.some((l) => /Tritonen/.test(l)), 'Valletta: OMI spricht nicht über die Tritonen');
   ok(!/Schale zu Schale|Schale über Schale/.test(alle), 'Valletta: Sätze des Schalenbrunnens am Tritonenbrunnen');
 }
-ok([...allPasses().values()].some((p) => p.form?.oct && p.kind === 'fountainBowls'), 'kein achteckiger Schalenbrunnen');
+ok(muster.map(passOf).some((p) => p.form?.oct && p.kind === 'fountainBowls'), 'kein achteckiger Schalenbrunnen');
 
 if (fails) {
   console.error(`✗ ${fails} von ${checks} Prüfungen fehlgeschlagen`);
   process.exit(1);
 }
-console.log(`Zierden: ${mit} von ${places.length} Orten, ${Object.entries(count).map(([k, n]) => `${k} ${n}`).join(', ')}`);
+console.log(`Zierden: ${mit} von ${places.length} Orten, mit Entwürfen ${Object.entries(count).map(([k, n]) => `${k} ${n}`).join(', ')}`);
 console.log(`✓ ${checks} Prüfungen`);

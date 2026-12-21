@@ -420,7 +420,8 @@ export class Memes {
       const l = lines.splice(k, 1)[0];
       g.later(1.6 + i * this.between(0.9, 1.6), () => this.say(l));
     }
-    g.studio.remember(CENT_MEHR.studio, 45);
+    // Ein späteres „Der Chat lacht“ soll Adams Zitat nicht aus der Warteschlange verdrängen.
+    g.studio.remember(CENT_MEHR.studio, 45, 1.75);
   }
 
   /** Ein Navi-Ziel ist erreicht (ziel.js onArrive): Trier merkt sich der Abspann. */

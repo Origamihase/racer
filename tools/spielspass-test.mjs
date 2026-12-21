@@ -569,6 +569,25 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     for (const k of empf) ok(new RegExp(`g\\.${k}\\??\\.`).test(horn), `Wetten.horn wägt den Empfänger der Hupe „${k}“ nicht ab (Game.honk fragt ihn nach der Wette)`);
   }
 
+  // Im Schritt über die Gabelung: Der Wagen ist schon dort, Trip entscheidet erst nach Game.update.
+  // Rüttel 3: Bei 14 950,02 m kam ein Schwertransport auf die Autobahn, die der Wagen bei 14 950 m verließ.
+  {
+    const { Verkehrsmuster, MUSTER } = await import('../src/game/muster.js');
+    const fork = { s: 100, taken: null };
+    const trip = { s: 99.5, section: { kind: 'ab' }, cur: { sections: [{ fork, s1: fork.s }, { s1: 5000 }] }, planFor: () => 'exit' };
+    const player = { s: fork.s };
+    const m = new Verkehrsmuster({ world: { trip: () => trip }, player, traffic: {}, bau: {} });
+    for (const k of Object.keys(MUSTER.clear)) {
+      for (const s of [fork.s, fork.s + 0.02]) {
+        player.s = s;
+        trip.planFor = () => 'exit';
+        ok(!m.free(k), `${k}: Ausfahrt im selben Schritt bei ${s} m übersehen`);
+        trip.planFor = () => 'stay';
+        ok(m.free(k), `${k}: Geradeausfahrt bei ${s} m gesperrt`);
+      }
+    }
+  }
+
   // von selbst: Muster kommen, und keines kurz vor einer Ausfahrt, die der Plan nimmt (man sähe es nie)
   {
     const tr = new Traffic({ add() {} }, { emit() {} });
@@ -577,6 +596,9 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     const { MUSTER } = await import('../src/game/muster.js');
     // (der Fahrer der Prüfstände sieht echten Verkehr nicht und rempelt: Die Werkstatt soll die Fahrt hier nicht beenden)
     g.end = () => {};
+    // Wie in der Dauerfahrt auch keine Festnahme: Sonst bleibt der Streifenwagen stehen, während der
+    // Fahrer immer weiter dagegen fährt (Rüttel 2, ab Minute 12 in der Baustelle).
+    g.verhaftbar = false;
     const offen = [];
     const start = g.muster.start.bind(g.muster);
     g.muster.start = (k) => {

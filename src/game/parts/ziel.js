@@ -21,7 +21,7 @@ import { TROEDEL } from './stream.js';
 import { folgeTexte, fuelle, ANTEIL, FAKT } from '../brunnentexte.js';
 import { MEGAFON_AUSLAND } from '../../data-memes.js';
 import { rubrikFor, ANTWORT_T, INTERVIEW, WUNSCHBRUNNEN, SPORT, WUENSCHE, WUNSCH } from '../rubriken.js';
-import { wertungFor, WERTUNG_CHAT } from '../wertung.js';
+import { meter, wertungFor, WERTUNG_CHAT } from '../wertung.js';
 import { EROEFFNUNG, FRAGE, FRAGE_ANTEIL, ANTWORT_CHAT, KAMERA, RUF_FRUEH } from '../eroeffnung.js';
 import { ZUSTAND_TEXTE } from '../zustand.js';
 import { FINALE, FINALE_AT, ERZAEHLUNG, FINALE_GRUSS, FINALE_CHAT, FINALE_LACHEN, LACHEN_NACH, FINALE_OMI, isFinale, sucheZeile, visT } from '../finale.js';
@@ -31,7 +31,7 @@ import { FINALE, FINALE_AT, ERZAEHLUNG, FINALE_GRUSS, FINALE_CHAT, FINALE_LACHEN
  * auch, wer seine Strahlen und Fontänen rühmt (die zeigt er dann nicht; Audit 11, Befund R7-N2, 19.12.2026: „Bonjour
  * Genf! Was für ein Strahl!“ am Jet d’eau, der aus war, „Fontänen aus dem Boden!“ an Bodendüsen ohne Wasser).
  */
-const NASS = /plätscher|💦|Wasser läuft|spritz|geglänzt|fontän|\bstrahl\b/i;
+const NASS = /plätscher|💦|wasser|spritz|geglänzt|fontän|strahl|sprudel|sprüh|düse|speit|spuck|bögen|riesel|tropf|schäum|fließt/i;
 
 /** Kratzer von der Leitplanke bisher: jede Schramme (damage.js scraped; gezeichnet sind höchstens drei je Seite). */
 export const scratchMarks = (damage) => damage.scraped || 0;
@@ -42,7 +42,7 @@ const SPEECH_SLACK = 1.35;
 const FIN_WAIT = 8;
 // BrunnenTV am Navi-Ziel (Reise): Fahrplan der Folge in world/xxl/brunnentv.js (TV); das erste Gebot der nächsten
 // Runde kommt frühestens TV.pause Sekunden, nachdem der Wagen fahren darf.
-/** Das Ziel für OMI: „Marktbrunnen, Würzburg“ → „Marktbrunnen in Würzburg“ (ohne eigenen Namen „Brunnen in …“). */
+/** Das Ziel für OMI: „Frankoniabrunnen, Würzburg“ → „Frankoniabrunnen in Würzburg“ (ohne eigenen Namen „Brunnen in …“). */
 export function fountainIn(t) {
   const tail = ', ' + t.name;
   const g = t.goal || 'Brunnen in ' + t.name;
@@ -1304,7 +1304,7 @@ export class ZielPart {
     const z = this.tv && this.tv.zustand;
     if (!z || z === 'an' || z === 'zaun') return list;
     const dry = list.filter((l) => !NASS.test(l));
-    return dry.length ? dry : list;
+    return dry.length ? dry : ['Schöner Brunnen!'];
   }
 
   /**
@@ -1368,13 +1368,14 @@ export class ZielPart {
           return;
         }
         if (T && T.chat.length) {
-          const line = fuelle(this.tvFresh(T.chat, R, (this.tvChatSeen ??= [])), T, tv.n);
+          const line = fuelle(this.tvFresh(T.blick?.length ? T.blick : T.chat, R, (this.tvChatSeen ??= [])), T, tv.n);
           this.later(1.2 + R(), () => this.chat(line, viewerNameAt(Math.floor(R() * 9973))));
         }
         // passt eine Streitfrage des Wikis (Trinkbrunnen, Kanal, Alsterfontäne), kommt sie nach dem Jubel
         if (tv.debate) this.later(3.2, () => this.chat(this.chatLine(BRUNNEN_DEBATTE[tv.debate])));
         // … und ab und zu weiß ein Zuschauer etwas über den Ort (bei berühmten Brunnen immer)
-        else if (T && T.fakt && (T.echt || R() < FAKT.chance)) {
+        // In Rex verrät erst OMI, wo der Brunnen sonst steht.
+        else if (T && T.fakt && !T.omiPointe && (T.echt || R() < FAKT.chance)) {
           const line = this.brunnenFakt(T, R);
           this.later(5.6, () => this.chat(line, viewerNameAt(Math.floor(R() * 9973))));
         }
@@ -1527,7 +1528,7 @@ export class ZielPart {
 
   /**
    * Herr Schönnbruns Wertung der Folge (wertung.js): Spritzhöhe, Strahlen, Symmetrie und Größe des Brunnens, wie er
-   * gebaut ist, das Licht des Wetters jetzt, ein Regenbogen in der Sonne (nach einem Schauer öfter), der Zustand des
+   * gebaut ist, das Licht nach Wetter und Reiseuhr, ein Regenbogen in der Sonne (nach einem Schauer öfter), der Zustand des
    * Brunnens (tv.zustand, wenn die Folge einen hat), im Finale die Höchstwertung (tv.wertungForce).
    */
   brunnenWertung(tv) {
@@ -1535,7 +1536,7 @@ export class ZielPart {
     const R = mulberry32((Math.imul(tv.n, 2654435761) ^ Math.imul(tv.place + 7, 40503)) >>> 0);
     const nachRegen = W.endT !== undefined && this.t - W.endT < 150;
     // (forceRegenbogen: Prüfbilder und Debug)
-    return wertungFor(places[tv.place], { R, weather: W, zustand: tv.zustand ?? 'an', nachRegen, force: tv.wertungForce ?? null, bogen: this.forceRegenbogen ?? null });
+    return wertungFor(places[tv.place], { R, weather: W, clock: this.clock, zustand: tv.zustand ?? 'an', nachRegen, force: tv.wertungForce ?? null, bogen: this.forceRegenbogen ?? null });
   }
 
   /**
@@ -1566,7 +1567,7 @@ export class ZielPart {
     if (w.regenbogen) this.later(2.6, () => this.chat(one(w.gesamt >= 10 ? C.zuSchoen : C.regenbogen), name()));
     else if (w.zeilen.some((z) => z.name === 'Licht' && z.wert === 'Regen')) this.later(2.6, () => this.chat(one(C.regen), name()));
     else if (R() < 0.35) {
-      const m = w.zeilen.find((z) => z.name === 'Größe').wert.split('in Wirklichkeit ')[1];
+      const m = meter(w.fantasie);
       this.later(2.8, () => this.chat(one(C.fantasie).replace('{m}', m), name()));
     }
   }
@@ -1593,6 +1594,7 @@ export class ZielPart {
     if (besonders) return besonders;
     const Z = ZUSTAND_TEXTE[tv.zustand];
     if (Z) return fuelle(this.tvFresh(Z.omi, tv.rng), tv.texte || {}, fmtNum(tv.n));
+    if (tv.texte?.omiPointe) return tv.texte.omiPointe;
     const generic = fillTemplate(pick(BRUNNEN_NOMI), { n: fmtNum(tv.n) });
     const T = tv.texte;
     const own = T ? T.omi.map((l) => fuelle(l, T, fmtNum(tv.n))) : [];

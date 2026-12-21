@@ -37,6 +37,7 @@ export const IMMER_AN = new Set(['Augsburg', 'Nürnberg']);
  * Liste gegen die Geometrie: Rinnsal, Wasserfläche).
  *   Ziehbrunnen  das Wasser steht tief im Schacht: aus, kaputt, leer und Eis lägen außer Sicht
  *   Wallace      die kleine Schale sitzt zwischen den Karyatiden: leer und Eis sieht man nicht
+ *   Bambus       der Boden der kleinen Steinmulde liegt hinter ihrem Rand: leer sieht man nicht
  *   Tröge        (Trog, Pumpe, Holzbrunnen) in den Trog sieht man nicht hinein: leer nicht
  *   Tempel, Würfel, Bodendüsen: keine Düse sitzt hoch genug für das Rinnsal (kaputt), und den leeren Boden verdeckt
  *                der Rand (Tempel, Würfel) oder er läge unter dem Pflaster (Bodendüsen)
@@ -44,6 +45,7 @@ export const IMMER_AN = new Set(['Augsburg', 'Nürnberg']);
 export const UNSICHTBAR = {
   fountainWell: ['aus', 'kaputt', 'leer', 'gefroren'],
   fountainWallace: ['leer', 'gefroren'],
+  fountainBamboo: ['leer'],
   fountainTrough: ['leer'],
   fountainPump: ['leer'],
   fountainWood: ['leer'],
@@ -102,13 +104,13 @@ export const ZUSTAND_TEXTE = {
     name: 'aus',
     mega: ['Schöner Brunnen, aber er ist aus!', 'Heute leider außer Betrieb!', 'Der ist gar nicht eingeschaltet!'],
     chat: ['Aus, aus, aus 😢', 'Wer hat den Brunnen ausgemacht? 😂', 'Außer Betrieb, aber trotzdem ein Brunnen ✊', 'Wie in Wilhelmshaven 😂'],
-    omi: ['Der Brunnen ist aus. Außer Betrieb, aber trotzdem ist es ein Brunnen.', 'Kein Strahl heute. Das Wasser im Becken steht ganz still.'],
+    omi: ['Der Brunnen ist aus. Außer Betrieb, aber trotzdem ist es ein Brunnen.', 'Kein Strahl heute. Hier ist es ganz still.'],
   },
   leer: {
     name: 'leer',
     mega: ['Heute ist ein ausgelaufener Brunnen!', 'Hier ist kein Wasser drin!', 'Das Loch ist ausgelaufen!'],
     chat: ['Das Loch ist ausgelaufen 😂', 'Stadtverwaltung anrufen! ☎️', 'Kein Wasser drin 😭', 'Wie in Solingen 😂'],
-    omi: ['Ich habe bei der Stadtverwaltung angerufen: Füllen Sie nach! Antwort: Besser ist so.', 'Das Becken ist leer. Messwert Wasser: nichts.'],
+    omi: ['Ich habe bei der Stadtverwaltung angerufen: Füllen Sie nach! Antwort: Besser ist so.', 'Der Brunnen ist leer. Ich messe keinen Tropfen Wasser.'],
   },
   gefroren: {
     name: 'gefroren',
