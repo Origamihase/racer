@@ -106,8 +106,9 @@ jobs:
   browser:
     name: Browser-Probe
     runs-on: ubuntu-latest
-    # (bis 10.12.2026 rund 5 Minuten bei einer Frist von 20; seitdem fährt hier die Facecam-Meldung eine zweite Rundfahrt)
-    timeout-minutes: 30
+    # Mit Softwaregrafik brauchten Fahrt und Fangboden schon 22 Minuten. Die 34 Halte der Facecam-Runde
+    # müssen danach noch vollständig laufen können (PR 295 brach nach 30 Minuten bei Halt 27 ab).
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
 

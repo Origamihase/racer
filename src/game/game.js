@@ -4,6 +4,7 @@
 // Hier stehen Aufbau, Schritt, Hilfen und Ende; die Themen Spur und Wetter, Ziel, Ereignisse und Stream stehen in parts/
 // und hängen ihre Methoden an Game an (attachParts, unten). Der Akku ist eine eigene Klasse (akku.js, this.akku).
 import { GONG } from '../speech.js';
+import { START_MINUTEN, dunklesDisplay } from './tageszeit.js';
 import {
   CHAT, BOTS, BOARD, JOB_TEMPLATES, REPARATUR, CREW, INCOME, viewerName, fillTemplate, alterReaction, berufFor, fmtBetrag, PARTYPEOPLE,
   frontalCost, damageCost, BUSSGELD, RADIO_LINES, RADIO_ANSAGE, CHAT_CITIES, VERHAFTET, upgradeStufen,
@@ -242,7 +243,7 @@ export class Game {
     this.over = null;
     this.running = true;
     this.queue = [];
-    this.clock = 18 * 60;
+    this.clock = START_MINUTEN;
     // Reise: Beginn des Streams (Datum im BrunnenTV-Album) und seine Route für den Abspann (routelog.js)
     // (die Uhr: im Spiel die echte; Prüfstände geben eine feste mit, ctx.uhr – Audit 4, Befund 3)
     this.streamT = this.uhr ? this.uhr() : Date.now();
@@ -1559,9 +1560,9 @@ export class Game {
     return this.world.trip().km * 1000;
   }
 
-  /** Sendezeit in Sekunden: die Reisezeit seit 18 Uhr (start). */
+  /** Sendezeit in Sekunden: die Reisezeit seit dem Start. */
   get airtime() {
-    return (this.clock - 18 * 60) * 60;
+    return (this.clock - START_MINUTEN) * 60;
   }
 
   /**
@@ -1584,7 +1585,7 @@ export class Game {
     const W = this.weather;
     const limit = this.limitHier();
     return {
-      dark: W.level > 0.45,
+      dark: W.level > 0.45 || dunklesDisplay(this.clock),
       battery: p.battery,
       gear: p.gear,
       speedKmh: p.kmh,

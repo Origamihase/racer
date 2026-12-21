@@ -862,7 +862,7 @@ function stream(driver, hours, seed, firstRound = false, mehr = null) {
   ok(tvMarks.length === game.stats.brunnenTV && tvMarks.every((k, i) => k.n === i + 1 && R.secs.some((c) => c.kind === 'stadt' && c.place === k.place)), `Route: ${tvMarks.length} Folgen-Marken für ${game.stats.brunnenTV} Folgen`);
   ok(R.marks.filter((k) => k.type === 'laden').length === m.charges && R.marks.every((k, i) => k.km <= R.km + 1e-9 && (!i || k.km >= R.marks[i - 1].km)), `Route: ${R.marks.filter((k) => k.type === 'laden').length} Lade-Marken für ${m.charges} Ladestopps, Zählerstände ${R.marks.map((k) => k.km.toFixed(1))}`);
   const A = game.save.album || { n: 0, list: [] };
-  ok(A.n === game.stats.brunnenTV && A.list.length === A.n && A.list.every((e, i) => e.n === i + 1 && e.p === places[tvMarks[i].place].key && e.t === game.streamT && e.u >= 18 * 60), `Album: ${A.n} Folgen, ${A.list.length} Einträge für ${game.stats.brunnenTV} Folgen`);
+  ok(A.n === game.stats.brunnenTV && A.list.length === A.n && A.list.every((e, i) => e.n === i + 1 && e.p === places[tvMarks[i].place].key && e.t === game.streamT && e.u >= 10 * 60), `Album: ${A.n} Folgen, ${A.list.length} Einträge für ${game.stats.brunnenTV} Folgen`);
   m.routeSecs = R.secs.length;
   m.hours = game.t / 3600;
   m.km = (p.s - trip.cur.s0) / 1000;

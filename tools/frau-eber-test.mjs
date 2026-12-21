@@ -55,16 +55,24 @@ const ok = (c, msg) => {
   ok(echo.every((m) => antwort && m.t > antwort.t), 'geschimpft wird erst nach der Antwort');
   console.log(`  Frage nach ${Math.round(fragen[0].t)} s: „${fragen[0].text}“ → „${antwort && antwort.text}“ → ${echo.map((m) => '„' + m.text + '“').join(', ')}`);
 
-  // --- die Durchsage: danach antwortet Mini Adam im Chat --------------------------------------------------------------
+  // --- die Durchsage: danach antwortet ein Zuschauer mit Adams Worten --------------------------------------------------------------
   const k = ALL.findIndex((d) => d.adam === 'eber');
   const n0 = chat.length;
+  const s0 = sim.log.speak.length;
   g.ds.draw = () => (g.ds.count++, k);
   g.T.durchsage = 0;
-  sim.step(90);
-  const gesagt = sim.log.speak.find((s) => s.who === 'durchsage' && s.text === ALL[k].text);
+  // Erst auf die neue Durchsage warten. Dieselbe Zeile kann im langen Stream schon einmal gelaufen sein.
+  // Eine Szene kann den Beginn bis ans Ende der 90 Sekunden verschieben. Der Chat reagiert erst nach dem Satz.
+  let gesagt;
+  for (let sek = 0; sek < 90 && !gesagt; sek++) {
+    sim.step(1);
+    gesagt = sim.log.speak.slice(s0).find((s) => s.who === 'durchsage' && s.text === ALL[k].text);
+  }
   ok(!!gesagt, 'Durchsage von Meister Pünktlich nicht gesprochen');
+  const ende = g.said.end;
+  if (gesagt) sim.step(Math.max(0, ende - g.t) + 2);
   const ant = chat.slice(n0).find((m) => DURCHSAGE_ANTWORT.eber.includes(m.text));
-  ok(ant && gesagt && ant.t > gesagt.t, 'die Antwort auf die Durchsage fehlt');
+  ok(gesagt && ant && ant.t > ende && ant.t <= ende + 2, 'die Antwort fehlt oder kommt nicht kurz nach Ende der Durchsage');
   // Mini Adam schreibt nicht in den Chat (Besitzer, 08.12.2026)
   const selbst = chat.filter((m) => m.name === 'Mini Adam' || m.badge === 'STREAMER');
   ok(!selbst.length, `Mini Adam schreibt in den Chat: ${selbst.slice(0, 3).map((m) => m.text).join(' | ')}`);

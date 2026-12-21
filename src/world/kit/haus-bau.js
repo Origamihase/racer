@@ -16,12 +16,13 @@ export function hangIcon(b, x, y, kind, side = 1) {
   if (b.lod > 0) return;
   const { F } = b;
   const L = 0.95;
-  F.rod([x, y, 0], [x, y, L], 0.03, PAL.darkMetal);
-  F.rod([x, y - 0.42, 0], [x, y - 0.03, L * 0.62], 0.022, PAL.darkMetal);
-  F.ball(x, y, L, 0.05, PAL.darkMetal, { ws: 6, hs: 4 });
+  // Vierkantstahl für den schmalen Ausleger. Die kleine Endkugel ist nur 10 cm breit.
+  F.rod([x, y, 0], [x, y, L], 0.03, PAL.darkMetal, { seg: 4 });
+  F.rod([x, y - 0.42, 0], [x, y - 0.03, L * 0.62], 0.022, PAL.darkMetal, { seg: 4 });
+  F.ball(x, y, L, 0.05, PAL.darkMetal, { ws: 4, hs: 3 });
   const z = L * 0.66;
   const top = y - 0.12;
-  F.rod([x, y, z], [x, top, z], 0.015, PAL.darkMetal);
+  F.rod([x, y, z], [x, top, z], 0.015, PAL.darkMetal, { seg: 4 });
   b.at(x, top, z, (side * Math.PI) / 2, () => icon3d(b, kind));
 }
 
@@ -455,18 +456,18 @@ export function house(b, p) {
 
   // Sockel und Wandkörper
   F.rbox(0, 0, -d / 2, w + 0.1, base, d + 0.1, R, p.baseCol ?? PAL.stone);
-  const wallKs = [0.9, 1, 1, 0.88];
+  const wallKs = [0.68, 0.97, 1.06, 0.65];
   const body = (y0, y1, depth, z) => T.rbox(0, y0, z, w, y1 - y0, depth, R, wand, {
     prof: [[0, 0], [0, 0.5], [0, y1 - y0 - 0.5], [0, y1 - y0]], ks: wallKs, top: false,
   });
   if (jet > 0) {
     body(base, base + gh, d, -d / 2);
-    T.rbox(0, base + gh, zc, w, H - base - gh, dd, R, wand, { prof: [[0, 0], [0, H - base - gh - 0.5], [0, H - base - gh]], ks: [0.94, 1, 0.88], top: false, bottom: true });
+    T.rbox(0, base + gh, zc, w, H - base - gh, dd, R, wand, { prof: [[0, 0], [0, H - base - gh - 0.5], [0, H - base - gh]], ks: [0.82, 1.06, 0.65], top: false, bottom: true });
     if (near) for (let i = 0; i <= cols; i++) F.box(-w / 2 + 0.2 + ((w - 0.4) * i) / cols, base + gh - 0.3, jet / 2, 0.16, 0.3, jet, PAL.timber, { skip: 'k' });
   } else if (p.lowerCol !== undefined && floors > 1) {
     // Erdgeschoss fest gefärbt (Putz, dunkles Holz), darüber die Tönung (Holz, Putz)
     F.rbox(0, base, -d / 2, w, gh, d, R, p.lowerCol, { prof: [[0, 0], [0, gh]], ks: [0.9, 1], top: false });
-    T.rbox(0, base + gh, -d / 2, w + 0.04, H + par - base - gh, d + 0.04, R, wand, { prof: [[0, 0], [0, H + par - base - gh - 0.5], [0, H + par - base - gh]], ks: [0.94, 1, 0.88], top: false, bottom: near });
+    T.rbox(0, base + gh, -d / 2, w + 0.04, H + par - base - gh, d + 0.04, R, wand, { prof: [[0, 0], [0, H + par - base - gh - 0.5], [0, H + par - base - gh]], ks: [0.82, 1.06, 0.65], top: false, bottom: near });
   } else body(base, H + par, d, -d / 2);
 
   // Nahform (Stylized 3D, B8/B9): Sockel 55 cm in dunklerem Stein als Spritzwasserband, Gurtgesims zwischen den Geschossen,
@@ -481,7 +482,7 @@ export function house(b, p) {
       const gesims = mix(frame, wand === 0xffffff ? PAL.stone : wand, 0.35);
       for (let f = 1; f < floors; f++) {
         const y = base + gh + (f - 1) * fh - 0.16;
-        b.sides(w, d, (len, side) => F.box(0, y, (side === 'f' ? jet : 0) + 0.035, len + 0.06, 0.14, 0.07, gesims, { skip: 'k', g: [0.9, 1.04] }), p.terrace ? 'f' : 'frl');
+        b.sides(w, d, (len, side) => F.box(0, y, (side === 'f' ? jet : 0) + 0.035, len + 0.06, 0.14, 0.07, gesims, { skip: 'k', g: [0.65, 1.12] }), p.terrace ? 'f' : 'frl');
       }
     }
     if (w > 9 && !p.terrace && style !== 'timber') {
@@ -501,6 +502,10 @@ export function house(b, p) {
       b.sides(w, d, (len, side) => {
         T.box(len * 0.18, base + 0.55, 0.06, 0.75, oben - base - 0.55, 0.12, wand, { skip: roof === 'side' ? 'kb' : 'kbt', k: 0.95 });
         const tx = -len * 0.22;
+        // Kleine Keramiksonne an den fensterlosen Brandwänden über dem Rankgitter.
+        if (shop && H > 6 && len > 7 && (side === 'r') === !!p.doorLeft) {
+          G.sign(tx, 3.65, 0.045, 1.85, 'sonne');
+        }
         const holz = CITY.woodDark;
         for (let i = 0; i < 4; i++) G.rect(tx - 0.6 + i * 0.4, base + 0.6, 0.02, 0.04, 1.9, holz);
         for (let j = 0; j < 4; j++) G.rect(tx, base + 0.75 + j * 0.5, 0.022, 1.3, 0.04, holz);
@@ -605,10 +610,14 @@ export function house(b, p) {
   }
 
   // Straßenseite: Obergeschosse
+  // An breiten Ladenfronten sitzen lackierte Fensterläden. Sie gehören nur zur Nahform.
+  // Nur im freien Achsabstand. Holzstreben, Erker und schmale Reihen bleiben unverändert.
+  const laden = near && shop && style === 'plaster' && !p.flatWin && w / cols >= 2 * ww + 0.32
+    ? PAL.door[((SHOPS[p.shop]?.awn ?? 0) + 2) % 3] : undefined;
   const winOpt = (f, i) => ({
     frame,
     cross: p.cross ?? 2,
-    shutter: p.shutter,
+    shutter: p.shutter ?? laden,
     flowers: p.flowers && near && (p.flowersAll || (i + f) % 2 === 0) ? p.flowers[(i + f) % p.flowers.length] : 0,
     sillCol: p.sillCol,
     // große Häuser: bündige Fenster (flacher Rahmen), sonst sprengen 50 Fenster das Dreiecksbudget

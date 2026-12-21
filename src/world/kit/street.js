@@ -400,7 +400,7 @@ prop('lampGas', 'lamp', (b) => {
   F.box(0, 3.46, 0, 0.42, 0.03, 0.42, iron);
   // jede Scheibe nach außen gedreht (G.rect schaut nach +z, von hinten unsichtbar)
   for (const [x, z, ry] of [[0, 0.2, 0], [0, -0.2, Math.PI], [0.2, 0, Math.PI / 2], [-0.2, 0, -Math.PI / 2]]) {
-    b.at(x, 0, z, ry, () => G.rect(0, 3.48, 0, 0.36, 0.62, LATERNE, { k: 1.15 }));
+    b.at(x, 0, z, ry, () => G.rect(0, 3.48, 0, 0.36, 0.62, LATERNE, { k: 1.15, licht: true }));
   }
   for (const [x, z] of [[0.2, 0.2], [-0.2, 0.2], [0.2, -0.2], [-0.2, -0.2]]) F.box(x, 3.48, z, 0.035, 0.62, 0.035, iron);
   F.frust(0, 4.1, 0, 0.27, 0.27, 0.04, 0.04, 0.34, iron);
@@ -422,7 +422,7 @@ prop('lampDdr', 'lamp', (b) => {
   pts.push([0, 7.7, 2.0]);
   for (let i = 0; i < pts.length - 1; i++) F.rod(pts[i], pts[i + 1], 0.06, con, { seg: near ? 6 : 4, caps: i === pts.length - 2 });
   F.box(0, 7.46, 2.2, 0.36, 0.18, 0.8, mix(con, CITY.ink, 0.25));
-  G.box(0, 7.44, 2.2, 0.3, 0.02, 0.7, LIT.warm, { skip: 'k' });
+  G.box(0, 7.44, 2.2, 0.3, 0.02, 0.7, LIT.warm, { licht: true, skip: 'k' });
   return { w: 0.5, d: 2.6, h: 7.9, over: 2.5 };
 });
 // Fahne in den Stadtfarben an einer Laterne (eigener Baustein am Platz der Laterne, Ausleger zum Gehweg hin): die
@@ -463,7 +463,7 @@ prop('lampModern', 'lamp', (b) => {
   for (let i = 0; i < pts.length - 1; i++) F.rod(pts[i], pts[i + 1], 0.075 - i * 0.003, POLE, { seg: near ? 8 : 5, caps: i === pts.length - 2 });
   // flacher, runder Leuchtenkopf mit heller Unterseite
   F.lathe(0, 6.72, 1.75, [[0.05, 0], [0.34, 0.06], [0.36, 0.14], [0.2, 0.24], [0.04, 0.26]], POLE, { seg: near ? 14 : 8, ks: [0.9, 1, 1.04, 1, 1] });
-  G.disc(0, 6.715, 1.75, 0.3, LIT.warm, { up: true, seg: near ? 14 : 8, flat: true });
+  G.disc(0, 6.715, 1.75, 0.3, LIT.warm, { licht: true, up: true, seg: near ? 14 : 8, flat: true });
   return { w: 0.5, d: 2.2, h: 7.0, over: 2.1 };
 });
 

@@ -615,8 +615,13 @@ export class Scenery {
       for (let i = 0; i < nNear; i++) {
         const x = side * (xMin - 1 + rnd() * 10);
         const z = z0 - rnd() * SEG;
-        if (rnd() < 0.55) put('bush', x, 0, z, 0.7 + rnd() * 0.9, rnd() * 6, 0xffffff);
-        else put('decid', x, 0, z, 0.55 + rnd() * 0.5, rnd() * 6, 0xffffff);
+        // Ein Teil der blühenden Büsche steht flacher am Saum. Dieselbe Zahl von
+        // Pflanzen und Würfen. put berücksichtigt weiterhin Rampen, Felder und Brücken.
+        if (rnd() < 0.55) {
+          const s = 0.7 + rnd() * 0.9;
+          const saum = i % 2 === 0;
+          put('bush', saum ? side * (xMin - 3 + i * 0.23) : x, 0, z, s, rnd() * 6, 0xffffff, s, saum ? s * 0.52 : s, s);
+        } else put('decid', x, 0, z, 0.55 + rnd() * 0.5, rnd() * 6, 0xffffff);
       }
       // einzelne Bäume in den Feldern
       if (forest < 0.3) {

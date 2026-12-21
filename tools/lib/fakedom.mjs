@@ -14,6 +14,7 @@ export function ctx2d() {
       if (k === 'stroke' || k === 'strokeRect') return () => calls.stroke++;
       if (k === 'fillText') return (s, ...a) => (num(...a), calls.text++);
       if (k === 'measureText') return (s) => ({ width: String(s).length * 7 });
+      if (k === 'getImageData') return (x, y, w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) });
       if (k === 'createLinearGradient' || k === 'createRadialGradient') return (...a) => (num(...a), grad);
       return (...a) => num(...a);
     },

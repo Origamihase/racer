@@ -141,7 +141,6 @@ function renderWorld(cam, { cockpitOn, drops }) {
   tesla.root.visible = !cockpitOn;
   // Ist der Wagen von außen zu sehen (Drohne, Titel, Blitzerfoto), stehen seine Wischer wie im Cockpit
   if (!cockpitOn) tesla.setWipers(m.windshield.angles[0], m.windshield.angles[1]);
-  renderer.shadowMap.needsUpdate = m.quality.shadows;
   renderer.setRenderTarget(m.worldRT);
   renderer.render(m.scene, cam);
   renderer.setRenderTarget(null);
@@ -185,8 +184,10 @@ export function renderFrame(cockpitOn) {
   m.gegen.formen(camera.position.x, camera.position.z, zoom);
   // die weite Schattenkarte (Schatten der Landschaft) gilt für alle Durchgänge dieses Bilds
   m.sky.far.render(renderer, scene, tesla.root);
-  // (__MA.redraw: Rückspiegel und Rückfahrkamera laufen vor renderWorld und läsen sonst die Schattenkarte des Bilds davor)
-  if (redrawAll) renderer.shadowMap.needsUpdate = m.quality.shadows;
+  // Die erste Kamera dieses Bilds zeichnet die feine Karte. Three setzt needsUpdate danach
+  // zurück. Spiegel, Rückfahrkamera und Frontscheibe sehen so dieselben aktuellen Schatten,
+  // auch wenn in diesem Bild nur eine der beiden Kameras nach hinten an der Reihe ist.
+  renderer.shadowMap.needsUpdate = m.quality.shadows;
   // Innen- und Außenspiegel: immer das Spiegelbild der Straße (die Kofferraum-Kamera zeigt der Mittelbildschirm)
   if (cockpitOn && (redrawAll || frameNo % m.mirrorEvery() === 0)) {
     const rearCam = m.rearCam;
@@ -205,6 +206,8 @@ export function renderFrame(cockpitOn) {
   if (photoRequest) {
     takePhoto(photoRequest);
     photoRequest = null;
+    // Beim Blitzerfoto wirft der eigene Wagen Schatten, im Cockpit ist er ausgeblendet.
+    if (cockpitOn) renderer.shadowMap.needsUpdate = m.quality.shadows;
   }
   // Linksverkehr (world/spiegel.js): Die Welt wird gespiegelt gezeichnet, das Cockpit nicht. Damit das Auge auf dem
   // Fahrersitz links bleibt und Kopf und Innenraum zur echten Kurve drehen, sitzt die Kamera der Welt in der
@@ -316,6 +319,7 @@ function takePhoto({ kmh, clock, limit = 120 }) {
   // nur ein Hauch Blitz über dem ganzen Bild (mehr macht das Foto grau und flau)
   const fl = U.uFlash.value;
   U.uFlash.value = 0.01;
+  renderer.shadowMap.needsUpdate = m.quality.shadows;
   renderWorld(photoCam, { cockpitOn: false, drops: false });
   U.uFlash.value = fl;
   tesla.cabinLight.intensity = light;
@@ -395,6 +399,7 @@ export function takeAlbumShot(r, { sofort = false } = {}) {
   albumCam.lookAt(tmpV2.fromArray(pose.look).applyMatrix4(carMatrix));
   const fade = U.uFade.value;
   U.uFade.value = 0;
+  renderer.shadowMap.needsUpdate = m.quality.shadows;
   renderWorld(albumCam, { cockpitOn: false, drops: false });
   U.uFade.value = fade;
   const ctx = albumCanvas.getContext('2d');

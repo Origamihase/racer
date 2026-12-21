@@ -55,17 +55,17 @@ Math.random = random;
 
 const NAMEN = { decid: 'Laubbaum', conifer: 'Nadelbaum', bush: 'Busch' };
 const FORM = ['nah', 'mittel', 'fern'];
-// Dreiecke je Form (seit Paket B5). Die Nahformen sind die von Gate 1 (B4 Runde 3b, geteilte Ecken); mittel und fern
+// Dreiecke je Form (seit Paket B5). Laubbaum mit acht runden Büscheln im Diorama, sonst B5; mittel und fern
 // entstehen aus denselben Polstern und Quirlen mit weniger Ringen und sind mit ihnen abgeglichen (baeume.js ANGLEICH,
 // siehe unten). Wer hier etwas ändert, ändert die Last (tools/welt-probe.mjs) und das Bild an den Schwellen
-const DREIECKE = { decid: [424, 136, 70], conifer: [154, 106, 46], bush: [226, 57, 19] };
+const DREIECKE = { decid: [408, 136, 70], conifer: [154, 106, 46], bush: [226, 57, 19] };
 // Prüfsumme der Nahform nach windGeo: ihr Index und alle Attribute ihrer Ecken (Lage, Normale, Farbe, Wind). Laubbaum:
-// Stand des Prototyps hinter __MA.baeume, wie ihn Gate 1 freigegeben hat (main d26eac4, dort mit demselben Verfahren
+// Referenz fürs Diorama 804267d7ecbadde3. Vorheriger Stand hinter __MA.baeume, wie ihn Gate 1 freigegeben hat (main d26eac4, dort mit demselben Verfahren
 // gerechnet: 3c2f0eb3cca256ef). Zwei Abweichungen davon aus B5: Der Nadelbaum wendet die Dreiecke seiner Quirle richtig
 // herum (sie zeigten die Innenseite der hinteren Hälfte; Gate 1: 3c9ed38c30adb386), und die Blüten des Buschs sind
 // flache Kuppeln statt Oktaeder (Michael: an der Außenkante etwas spitz; Gate 1: debdb2f3600d545b); die Polster beider
 // sind dieselben. cwForm (seit Paket B3) zählt nicht mit und hat unten eine eigene Prüfung.
-const NAHFORM = { decid: '3c2f0eb3cca256ef', conifer: 'df236626cbb0a5cd', bush: 'bae28173fcc6e8da' };
+const NAHFORM = { decid: '804267d7ecbadde3', conifer: 'df236626cbb0a5cd', bush: 'bae28173fcc6e8da' };
 // Zahlen aus Math.random beim Bau: keine (baeume.js baut in ohneWurf)
 const WUERFE = { decid: 0, conifer: 0, bush: 0 };
 
@@ -122,7 +122,7 @@ for (const name of Object.keys(GEO)) {
     h.update(Buffer.from(new Float32Array(a.array.subarray(0, nv * a.itemSize)).buffer));
   }
   const sum = h.digest('hex').slice(0, 16);
-  check(sum === NAHFORM[name] && keys.join() === 'color,cwWind,normal,position', `… die Nahform ist Bit für Bit die von Gate 1 (Index und ${keys.join(', ')} ihrer ${nv} Ecken: ${sum})`);
+  check(sum === NAHFORM[name] && keys.join() === 'color,cwWind,normal,position', `… die Nahform ist Bit für Bit die Referenzform (Index und ${keys.join(', ')} ihrer ${nv} Ecken: ${sum})`);
   check(draws[name] === WUERFE[name], `… und der Bau zieht ${draws[name]} Zahlen aus Math.random (gebaut in ohneWurf)`);
   // Maße: gröber heißt etwas praller (weniger Buchten bei gleicher Fläche), aber nicht sichtbar größer
   const M = F.map((f) => masse(g, f));
@@ -281,7 +281,7 @@ console.log('Netze mit Formen');
   };
   const got = TYPES.map((name, t) => (ps.meshes[t] && forms(ps.meshes[t]) ? `${name} ${forms(ps.meshes[t])}` : '')).filter(Boolean).join(', ');
   const fern = ps.meshes[PROP.fern].geometry.userData.formen;
-  check(got === 'conifer 154/106/46, decid 424/136/70, bush 226/57/19, fern 56/56/0' && fern[0] === fern[1] && fern[2] === null, `Bewuchs (xxl/forest.js): ${got}; der Farn ist nah und mittel derselbe Bereich, fern gibt es ihn nicht`);
+  check(got === 'conifer 154/106/46, decid 408/136/70, bush 226/57/19, fern 56/56/0' && fern[0] === fern[1] && fern[2] === null, `Bewuchs (xxl/forest.js): ${got}; der Farn ist nah und mittel derselbe Bereich, fern gibt es ihn nicht`);
   check(ps.meshes[PROP.decid].geometry === GEO.decid && ps.meshes[PROP.conifer].geometry === GEO.conifer && ps.meshes[PROP.bush].geometry === GEO.bush, '… Bäume und Busch sind dieselben Geometrien wie oben geprüft');
   // Rand der Autobahn
   const sc = new Scenery(new THREE.Group());

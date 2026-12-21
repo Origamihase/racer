@@ -490,6 +490,39 @@ const ATLAS_FIXED = [
   ['s:markthalle', 0, 960, 256, 64, S('MARKTHALLE', '#fff3d6', '#b5523b')],
   ['s:zoo', 256, 960, 128, 64, S('ZOO', '#4fae6a', '#fdfbf5')],
   ['s:hafen', 384, 960, 256, 64, S('HAFEN', '#34466b', '#fdfbf5')],
+  // Kleine Sonnenkachel im letzten freien Quadrat neben dem Hafenschild.
+  ['sonne', 640, 960, 64, 64, (ctx, x, y, w, h) => {
+    ctx.translate(x + w / 2, y + h / 2);
+    ctx.fillStyle = 'rgb(246,219,153)';
+    ctx.fillRect(-32, -32, 64, 64);
+    ctx.fillStyle = 'rgb(44,94,119)';
+    ctx.fillRect(-26, -26, 52, 52);
+    for (let i = 0; i < 16; i++) {
+      ctx.rotate(Math.PI / 8);
+      ctx.beginPath();
+      ctx.moveTo(-2, 11);
+      ctx.lineTo(0, i % 2 ? 18 : 23);
+      ctx.lineTo(2, 11);
+      ctx.fillStyle = i % 2 ? 'rgb(255,230,171)' : 'rgb(246,169,66)';
+      ctx.fill();
+    }
+    ctx.beginPath();
+    ctx.arc(0, 0, 10, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgb(255,199,79)';
+    ctx.fill();
+  }],
+  // Freies Feld neben dem letzten Symbol. Acht lackierte Lamellen mit Schattenfuge und Lichtkante.
+  ['lamellen', 960, 960, 64, 64, (ctx, x, y, w, h) => {
+    for (let i = 0; i < 8; i++) {
+      const t = y + i * h / 8;
+      const g = ctx.createLinearGradient(0, t, 0, t + h / 8);
+      g.addColorStop(0, 'rgb(135,145,152)');
+      g.addColorStop(0.35, 'rgb(200,212,220)');
+      g.addColorStop(1, 'white');
+      ctx.fillStyle = g;
+      ctx.fillRect(x, t, w, h / 8);
+    }
+  }],
   // Zeichen: 5 × 4 rechts
   ...SYMBOLS.map((k, i) => ['y:' + k, 704 + (i % 5) * 64, 768 + Math.floor(i / 5) * 64, 64, 64, (c, x, y, w, h) => drawSymbol(c, x, y, w, h, k)]),
 ];
@@ -531,6 +564,20 @@ export function atlasAspect(key) {
 const WHITE = cells.get('y:white');
 const WHITE_U = (WHITE.x + WHITE.w / 2) / ATLAS;
 const WHITE_V = 1 - (WHITE.y + WHITE.h / 2) / ATLAS;
+// Derselbe weiße Atlasfleck, zwölf Pixel rechts vom Mittelpunkt. Nur ausgewählte
+// Scheiben und Laternen haben diese UV-Koordinate. Rahmen und Gardinen liegen weiter davor.
+const FENSTER_U = WHITE_U + 12 / ATLAS;
+function fensterlicht(mat) {
+  return patch(mat, 'fensterlicht', (shader) => {
+    if (!shader.uniforms.uLampe) return;
+    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `
+      #include <emissivemap_fragment>
+      if (uLampe > 0.0 && all(lessThan(abs(vMapUv - vec2(${FENSTER_U}, ${WHITE_V})), vec2(0.0001)))) {
+        totalEmissiveRadiance += vec3(1.0, 0.49, 0.155) * (uLampe * (0.50 + diffuseColor.b));
+      }
+    `);
+  });
+}
 
 let atlasTex = null;
 function atlasTexture() {
@@ -590,7 +637,7 @@ const SOFT_GLSL = /* glsl */ `#include <lights_fragment_end>
   #ifdef CW_SUN
     ckSunColor *= cwSunK; // unter einer Wolke wirft auch der Boden weniger Sonne zurück
   #endif
-  reflectedLight.indirectDiffuse += ckSunColor * (0.27 * max(dot(normal, ckFill), 0.0) + 0.13 * ckDown) * BRDF_Lambert(material.diffuseColor);
+  reflectedLight.indirectDiffuse += ckSunColor * (0.41 * max(dot(normal, ckFill), 0.0) + 0.18 * ckDown) * BRDF_Lambert(material.diffuseColor);
 }
 #endif
 `;
@@ -730,7 +777,7 @@ export function cityCore(F) {
       // ein heller Streifen stehen (die Rückseite der dünnen Dachplatte liegt zu nah an der Wand darunter)
       // weich (curve.js): Kronen, Büsche und Figuren mit weichem Lichtübergang und Kantenlicht, Kontakt-AO am Fuß
       matte: weich(soften(Object.assign(F.lambert({ vertexColors: true }), { shadowSide: THREE.FrontSide })), { aussen: true }),
-      glossy: soften(F.std({ vertexColors: true, map: atlasTexture(), roughness: 0.42, metalness: 0, envMapIntensity: 0.8, ...FRONT })),
+      glossy: fensterlicht(soften(F.std({ vertexColors: true, map: atlasTexture(), roughness: 0.42, metalness: 0, envMapIntensity: 0.8, ...FRONT }))),
       water: waterMaterial(F, uWater, uShow),
       // Leuchtendes (Ampel, Lichterketten): ohne Licht und Schatten, damit es auch im Schatten leuchtet
       glow: F.basic({ vertexColors: true }),
@@ -955,7 +1002,7 @@ class Part {
         this.c.push(rgb[0] * k, rgb[1] * k, rgb[2] * k);
         if (this.uv) {
           if (UV) this.uv.push(UV[(i / 3) * 2], UV[(i / 3) * 2 + 1]);
-          else this.uv.push(WHITE_U, WHITE_V);
+          else this.uv.push(o?.licht ? FENSTER_U : WHITE_U, WHITE_V);
         }
         if (this.fl) {
           const f = FL || flow;
@@ -1705,7 +1752,8 @@ export class Bau {
     }
     if (this.lod === 0) return this.winA(x, y, w, h, o);
     // Fernform: Scheibe und flacher Rahmen aus vier Streifen (überlappt die Scheibe nicht, also flimmert nichts)
-    G.rect(x, y, 0.015, w, h, pc, { g: [1.12, 0.7] });
+    const hell = (Math.round(x * 7.3) + Math.round(y * 5.1)) % 3 === 0;
+    G.rect(x, y, 0.015, w, h, pc, { g: [1.12, 0.7], licht: hell });
     G.rect(x, y + h, 0.015, w + 2 * fw, fw, fc);
     G.rect(x, y - fw, 0.015, w + 2 * fw, fw, fc);
     G.rect(x - w / 2 - fw / 2, y, 0.015, fw, h, fc);
@@ -1737,7 +1785,7 @@ export class Bau {
     const raum = ruhig ? mix(RAUM, o.pane ?? PANE_A, 0.5) : RAUM;
     const rollo = ruhig ? mix(ROLLO, o.pane ?? PANE_A, 0.35) : ROLLO;
     const gardine = ruhig ? mix(GARDINE, o.pane ?? PANE_A, 0.35) : GARDINE;
-    G.rect(x, y, 0.012, w, h, dunkel ? raum : (o.pane ?? PANE_A), { g: o.shop ? [0.7, 1.15] : [1.25, 0.72] });
+    G.rect(x, y, 0.012, w, h, dunkel ? raum : (o.pane ?? PANE_A), { g: o.shop ? [0.52, 1.65] : [1.5, 0.52], licht: o.shop || wahl < 3 });
     if (o.shop) {
       // Auslage: Regalbrett und drei Schattenrisse (Gläser, Tüten, Kisten) vor dem dunklen Raum
       G.rect(x, y + 0.42, 0.016, w - 0.1, 0.05, mix(fc, RAUM, 0.5));
@@ -1745,7 +1793,7 @@ export class Bau {
       for (let i = 0; i < n; i++) {
         const sx = x - w / 2 + ((i + 0.5) / n) * w;
         const sh = 0.18 + ((wahl + i * 3) % 4) * 0.07;
-        G.rect(sx, y + 0.47, 0.017, 0.32, sh, mix(0x8a6f55, RAUM, 0.35 + 0.1 * (i % 2)));
+        G.rect(sx, y + 0.47, 0.017, 0.32, sh, mix(PAL.awning[(i + wahl) % 4], CITY.woodDark, 0.38), { g: [0.58, 1.3] });
       }
       const k = Math.max(1, Math.round(w / 1.2));
       for (let i = 1; i < k; i++) G.rect(x - w / 2 + (i / k) * w, y, 0.04, 0.06, h, fc);
@@ -1789,7 +1837,7 @@ export class Bau {
       for (const s of [-1, 1]) {
         const sx = x + s * (w / 2 + fw + sw / 2 + 0.03);
         G.box(sx, y - fw, 0.025, sw, h + 2 * fw, 0.05, o.shutter, { skip: s > 0 ? 'ktbl' : 'ktbr' });
-        G.rect(sx, y - fw + 0.1, 0.056, sw - 0.14, h + 2 * fw - 0.2, o.shutter, { k: 0.86 });
+        G.rect(sx, y - fw + 0.1, 0.056, sw - 0.12, h + 2 * fw - 0.2, o.shutter, { uv: atlasUV('lamellen') });
       }
     }
     if (o.flowers) this.flowerBox(x, y - fw - 0.065, w + 0.1, o.flowers);
@@ -1800,12 +1848,13 @@ export class Bau {
   flowerBox(x, y, w, col = PAL.red, seed = 7) {
     const F = this.G;
     const rnd = rng(Math.round((x + 31) * 97 + y * 13 + seed));
-    F.frust(x, y - 0.2, 0.2, w - 0.06, 0.16, w, 0.22, 0.2, CITY.woodDark, { skip: 'kt' });
-    F.box(x, y - 0.02, 0.2, w - 0.04, 0.09, 0.2, CITY.leafDark, { skip: 'bk' });
+    F.frust(x, y - 0.2, 0.2, w - 0.06, 0.16, w, 0.22, 0.2, PAL.earth, { skip: 'kt', g: [0.67, 1.2] });
+    F.box(x, y - 0.02, 0.2, w + 0.06, 0.13, 0.25, CITY.leafDark, { skip: 'bk', g: [0.52, 1.3] });
     const n = Math.max(3, Math.round(w / 0.26));
     for (let i = 0; i < n; i++) {
       const fx = x - w / 2 + ((i + 0.5) / n) * w;
-      F.ball(fx, y + 0.11 + rnd() * 0.05, 0.2 + (rnd() - 0.5) * 0.08, 0.09, i % 3 === 1 ? CITY.leaf : col, { ws: 5, hs: 2 });
+      F.ball(fx, y + 0.1 + rnd() * 0.11, 0.23 + (rnd() - 0.5) * 0.12, 0.14,
+        i % 3 === 1 ? CITY.leaf : i % 3 === 2 ? mix(col, PAL.blossom[2], 0.35) : col, { ws: 5, hs: 2, g: [0.55, 1.32] });
     }
     return this;
   }
@@ -1856,13 +1905,13 @@ export class Bau {
     const F = this.F;
     const n = this.lod > 0 ? 1 : Math.max(3, Math.round(w / 0.42) | 1);
     const sw = w / n;
-    const val = 0.22;
+    const val = 0.26;
     for (let i = 0; i < n; i++) {
       const x0 = x - w / 2 + i * sw;
       const x1 = x0 + sw;
       const c = i % 2 ? colB : colA;
       F.quad([x0, y - drop, depth], [x1, y - drop, depth], [x1, y, 0.02], [x0, y, 0.02], c);
-      F.quad([x0, y - drop - val, depth], [x1, y - drop - val, depth], [x1, y - drop, depth], [x0, y - drop, depth], c, { k: 0.92 });
+      F.quad([x0, y - drop - val, depth], [x1, y - drop - val, depth], [x1, y - drop, depth], [x0, y - drop, depth], c, { g: [0.83, 1.2] });
     }
     // Unterseite und Wangen
     F.quad([x - w / 2, y, 0.02], [x + w / 2, y, 0.02], [x + w / 2, y - drop, depth], [x - w / 2, y - drop, depth], mix(colA, colB, 0.5), { k: 0.62 });

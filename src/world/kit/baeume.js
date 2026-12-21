@@ -2,19 +2,14 @@
 // Geometrie. scenery.js und xxl/forest.js zeichnen sie als Instanzen (world/rowcull.js wählt je Reihe die Form).
 //
 // Bauweise (nach Michaels Kurswechsel vom 12.12.2026: keine Blattkarten, eine skulptierte Formensprache für alle drei
-// Pflanzen; keine Textur, kein eigenes Programm, kein zusätzlicher Zeichenaufruf):
-// - Laubbaum: Krone aus acht Laubetagen (etage unten), jede ein flaches Polster mit gelapptem, eingekerbtem Rand,
-//   unten abgeflacht. Untere Etagen breit, Hauptkrone versetzt, Spitze leicht verschoben. Drei Astgabeln vom Stamm
-//   enden in den unteren Polstern.
-// - Normalen: etwa 60 % Kugel um die Kronenmitte, 40 % die eigene des Polsters. Geteilte Ecken, keine Facetten: Jede
-//   Ecke kostet auf dem Adreno den vollen Vertex-Shader (Runde 3 facettiert: bis +1,2 ms im Wald). So läuft das Licht
-//   über die ganze Krone wie über ein Kissen, und doch fängt jede Etage ihr eigenes.
+// Pflanzen; Struktur aus der Wolkenkarte, kein eigenes Programm, kein zusätzlicher Zeichenaufruf):
+// - Laubbaum: acht versetzte, runde Blattbüschel. Gestaffelte Ringe teilen sich alle Ecken, auch am Äquator.
+//   Die Normale folgt dem Büschel, ein kleiner Anteil dem ganzen Baum. Astgabeln enden in den unteren Büscheln.
 // - Farben je Ecke: Verlauf der Palette von unten nach oben (PAL.crown, Farbton im Fenster 135 bis 142° des Stil-Tests),
 //   Oberseiten wärmer und heller, Unterseiten der Etagen und die Gabeln deutlich dunkler und kühler.
 // - Busch: fünf runde, gestufte Polster, ihr Rand im Boden, starkes Boden-AO, kleine weiße Blüten auf der Oberfläche.
 // - Fichte: fünf Quirle aus fünf bis sieben hängenden, gezackten Lappen, unregelmäßig verdreht und geneigt.
-// - Je Pflanze drei Formen (nah, mittel, fern; kit/shapes.js formen) aus denselben Polstern und Quirlen: die
-//   Mittelform ohne Bauch und zweite Schulter, die Fernform nur aus den Spitzen der Lappen; beide angeglichen (ANGLEICH).
+// - Drei Formen je Pflanze (nah, mittel, fern; kit/shapes.js formen). Weniger Ringe und Spitzen in der Ferne.
 // Alles bleibt in der Hüllkugel der Pflanzen vor B4 (tools/baeume-test.mjs hält sie fest).
 import * as THREE from 'three';
 import { PAL } from './palette.js';
@@ -186,29 +181,73 @@ const gabel = (from, e, r) => {
 };
 
 // --- Laubbaum -------------------------------------------------------------------------------------
-// Acht Etagen: drei breite unten (3,8 bis 4,1 m), drei in der versetzten Hauptkrone, darüber eine kleinere und die
-// leicht verschobene Spitze. Die Stockwerke überlappen nur wenig (Runde 3b: eng überlappende Etagen schnitten von unten
-// hart ineinander). Höhe bis 8 m, Radius bis 3,3 m wie bisher. Mitte KM und Halbachsen KR für Normalen und Farben.
+// Eine Krone aus kompakten, leicht unregelmäßigen Ellipsoiden. Die Ringe sind um einen halben
+// Schritt versetzt. So bleiben die Außenkanten auch schräg von unten rund. Licht und Farbe entstehen
+// beim Bau einmal pro Ecke. Die hellen Spitzen liegen auf der Außenseite, die Zwickel bleiben kühl.
+function bueschel({ c, r, h, u, seed }, stufe) {
+  const rnd = mulberry32(seed);
+  const n = stufe === 0 ? 7 : 4;
+  const ringe = 3 - stufe;
+  const dreh = rnd() * Math.PI * 2;
+  const pos = [], normal = [], idx = [], rolle = [], ton = [];
+  const [rx, rz] = r;
+  const ry = (h + u) / 2;
+  const neigung = (rnd() - 0.5) * 0.34;
+  const farbe = 0.92 + 0.16 * rnd();
+  for (let j = 0; j <= ringe + 1; j++) {
+    const pol = j === 0 || j === ringe + 1;
+    const t = Math.PI * (j / (ringe + 1) - 0.5);
+    for (let i = 0; i < (pol ? 1 : n); i++) {
+      const a = dreh + (i + 0.5 * (j % 2)) * 2 * Math.PI / n;
+      const k = pol ? 1 : 0.94 + 0.12 * rnd();
+      const x = Math.cos(a) * Math.cos(t), y = Math.sin(t), z = Math.sin(a) * Math.cos(t);
+      pos.push(c[0] + rx * (x * k + y * neigung), c[1] + ry * (1 + y) - u, c[2] + rz * z * k);
+      _n.set(x / rx, (y - neigung * x) / ry, z / rz).normalize();
+      normal.push(_n.x, _n.y, _n.z);
+      rolle.push(y < -0.3 ? 0 : 1 + y * 2);
+      ton.push(farbe * (0.9 + rnd() * 0.2));
+    }
+  }
+  for (let i = 0; i < n; i++) {
+    const a = 1 + i, b = 1 + (i + 1) % n;
+    const top = 1 + n * ringe;
+    idx.push(0, a, b, top, b + (ringe - 1) * n, a + (ringe - 1) * n);
+    for (let j = 0; j < ringe - 1; j++) {
+      const l = a + j * n, v = b + j * n;
+      if (j % 2 === 0) idx.push(l, l + n, v + n, l, v + n, v);
+      else idx.push(l, l + n, v, v, l + n, v + n);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(normal, 3));
+  g.setAttribute('rolle', new THREE.Float32BufferAttribute(rolle, 1));
+  g.setAttribute('ton', new THREE.Float32BufferAttribute(ton, 1));
+  g.setIndex(idx);
+  return g;
+}
+
 const DECID_COL = [tone(PAL.crown[0], 0.9), tone(PAL.crown[3], 1.12)];
 const ETAGEN = [
-  { c: [-1.45, 3.9, 0.45], r: [1.55, 1.4], h: 1.0, u: 0.6, dreh: 0.3, kipp: [-0.06, 0.02], seed: 3 },
-  { c: [1.4, 3.8, -0.35], r: [1.55, 1.4], h: 1.0, u: 0.6, dreh: 1.1, kipp: [0.06, -0.03], seed: 5 },
-  { c: [0.05, 4.05, 1.25], r: [1.35, 1.15], h: 0.95, u: 0.55, dreh: 2.0, kipp: [0, 0.06], seed: 7 },
-  { c: [0.5, 5.3, -0.95], r: [1.6, 1.35], h: 1.0, u: 0.5, dreh: 0.7, kipp: [0.03, -0.05], seed: 11 },
-  { c: [-0.9, 5.35, 0.35], r: [1.5, 1.35], h: 0.95, u: 0.48, dreh: 2.6, kipp: [-0.05, 0.03], seed: 13 },
-  { c: [1.1, 5.2, 0.9], r: [1.2, 1.1], h: 0.85, u: 0.45, dreh: 1.9, kipp: [0.05, 0.04], seed: 23 },
-  { c: [0.25, 6.4, -0.1], r: [1.4, 1.25], h: 0.95, u: 0.42, dreh: 1.6, bauch: false, seed: 17 },
-  { c: [-0.35, 7.0, 0.25], r: [0.9, 0.85], h: 0.75, u: 0.35, dreh: 0.4, bauch: false, seed: 19 },
+  { c: [-1.45, 4.35, 0.50], r: [1.50, 1.44], h: 1.55, u: 1.18, seed: 3 },
+  { c: [1.36, 4.40, -0.52], r: [1.6, 1.45], h: 1.60, u: 1.28, seed: 5 },
+  { c: [0.45, 4.47, 1.44], r: [1.48, 1.30], h: 1.62, u: 1.10, seed: 7 },
+  { c: [-0.66, 4.96, -1.32], r: [1.70, 1.42], h: 1.73, u: 1.44, seed: 11 },
+  { c: [-1.05, 5.85, 0.35], r: [1.50, 1.54], h: 1.40, u: 1.28, seed: 13 },
+  { c: [1.16, 5.75, 0.36], r: [1.36, 1.46], h: 1.32, u: 1.32, seed: 23 },
+  { c: [0.34, 6.37, -0.57], r: [1.50, 1.44], h: 1.45, u: 1.48, seed: 17 },
+  { c: [-0.28, 6.10, 1.36], r: [1.09, 1.04], h: 1.08, u: 1.01, seed: 19 },
 ];
-const KM = [0.1, 5.0, 0.1];
-const KR = [3.0, 2.3, 3.0];
-const decidLaub = (o) => laub(fuseRoh(ETAGEN.map((e) => etage({ n: 4, kerbe: 0.28, schulter: [0.8, 0.6], ...e, ...o }))), { col: DECID_COL, y0: 3.2, y1: 7.6, c: KM, R: KR });
+const KM = [0.1, 5.1, 0.1];
+const KR = [3.0, 2.45, 3.0];
+const BLATT = { kugelK: 0.32, kugelU: 0.33, hell: 1.24, dunkel: 0.63, innen: 0.47 };
+const decidLaub = (stufe = 0) => laub(fuseRoh(ETAGEN.map((e) => bueschel(e, stufe))), { col: DECID_COL, y0: 3.1, y1: 7.7, c: KM, R: KR, ...BLATT });
 // Stamm bis in die Hauptkrone (sein Ende steckt im Polster darüber), drei Gabeln unter die unteren Etagen. Gabeln zu
 // höheren Etagen müssten durch die unteren hindurch und stachen dort heraus (Runde 3).
 const decidHolz = () => [stamm(4.9, 0.4, 0.2, { steps: 3 }), ...ETAGEN.slice(0, 3).map((e, i) => gabel([0.08, 2.7 + i * 0.12, 0.05], e, 0.14))];
-// Mittelform: dieselben Etagen ohne Zwischenring, vier Lappen; die Spitze fällt weg, Stamm als Stange
-const decidFern = () => fuse(rod(0.4, 0.24, 3.7, { at: [0, -FOOT, 0], seg: 3, col: TRUNK, ao: 0.1 }), decidLaub({ fern: true, ring: false, wieRing: true }));
-const decidMitte = () => fuse(rod(0.4, 0.24, 3.7, { at: [0, -FOOT, 0], seg: 4, col: TRUNK, ao: 0.1 }), decidLaub({ ring: false, bauch: false, wieRing: true }));
+// Alle Formen tragen dieselben acht Büschel. Mit der Entfernung fallen Ringe und Äste weg.
+const decidFern = () => fuse(rod(0.4, 0.24, 3.7, { at: [0, -FOOT, 0], seg: 3, col: TRUNK, ao: 0.1 }), decidLaub(2));
+const decidMitte = () => fuse(rod(0.4, 0.24, 3.7, { at: [0, -FOOT, 0], seg: 4, col: TRUNK, ao: 0.1 }), decidLaub(1));
 
 /** Etagen (mit Index) hintereinander, ohne Ecken zu verschmelzen (Farben und Rollen kommen danach). */
 function fuseRoh(list) {
@@ -381,15 +420,8 @@ const bushFern = () => fuse(laub(fuseRoh(buschPolster({ fern: true, ring: false,
 const bushMitte = () => fuse(laub(fuseRoh(buschPolster({ fern: true, schulter2: null, wieSchulter2: true })), LAUB_BUSCH));
 
 // --- Bäume der Orte (Paket B5) ----------------------------------------------------------------------
-// Die Bäume der Baukästen (Straßenbäume der Steckbriefe, Park- und Kugelbäume, Fichten; kit/parts.js, kit/street.js)
-// bekommen dieselbe Formensprache: statt weicher Ballen gestufte Laubpolster mit dunklen, kühlen Unterseiten, die
-// Fichte aus den Quirlen. Sie werden in die Bausteine des Baukastens eingebaut (citycore.js Part.geometrie).
-
-/**
- * Laubkrone aus Polstern an Stelle von Ballen: liste [[x, y, z, r, sy = 1], …] wie parts.js puffs (Mitte, Radius,
- * Höhe als Teil des Radius), col die Grundfarbe; grob: ohne Bauch (Fernfassung des Baukastens).
- * Jeder Ballen wird zu einem Polster und, wenn er hoch genug ist, einem zweiten, kleineren darüber (die Stufen).
- */
+// Ortsbäume verwenden die gleichen Büschel wie der Wald. Jede Art behält ihre eigene Silhouette.
+// liste: [[x, y, z, Radius, Höhenfaktor], …]. Beim Wechsel zur Ferne entfällt der kleine Seitenwuchs.
 export function polsterKrone(liste, col, { grob = false, seed = 1 } = {}) {
   return ohneWurf(() => {
     const pads = [];
@@ -402,10 +434,12 @@ export function polsterKrone(liste, col, { grob = false, seed = 1 } = {}) {
     liste.forEach(([x, y, z, r, sy = 1], i) => {
       const hh = r * sy;
       const s = seed * 7 + i * 4;
-      const stufen = hh > 0.75 ? 2 : 1;
-      const unten = stufen === 2 ? y - hh * 0.28 : y;
-      pads.push(etage({ c: [x, unten - hh * 0.15, z], r: [r * 1.14, r * 1.02], h: hh * (stufen === 2 ? 0.62 : 0.85), u: hh * 0.5, n: 4, kerbe: 0.26, schulter: [0.8, 0.6], dreh: s * 0.71, kipp: [((s % 5) - 2) * 0.02, ((s % 3) - 1) * 0.03], seed: 3 + s, bauch: !grob }));
-      if (stufen === 2) pads.push(etage({ c: [x + r * 0.08, y + hh * 0.3, z - r * 0.06], r: [r * 0.8, r * 0.7], h: hh * 0.55, u: hh * 0.32, n: 4, kerbe: 0.26, schulter: [0.8, 0.6], dreh: s * 0.71 + 1.3, seed: 5 + s, bauch: false }));
+      pads.push(bueschel({ c: [x, y, z], r: [r, r * 0.96], h: hh * 0.97, u: hh * 0.92, seed: s }, grob ? 1 : 0));
+      if (!grob && hh > 0.75 && liste.length <= 5) {
+        const a = s * 2.4;
+        pads.push(bueschel({ c: [x + 0.61 * r * Math.cos(a), y - hh * 0.21, z + 0.61 * r * Math.sin(a)],
+          r: [0.53 * r, 0.51 * r], h: hh * 0.62, u: hh * 0.55, seed: s + 1 }, 0));
+      }
       y0 = Math.min(y0, y - hh);
       y1 = Math.max(y1, y + hh);
       cx += x * r ** 3;
@@ -415,7 +449,7 @@ export function polsterKrone(liste, col, { grob = false, seed = 1 } = {}) {
     });
     const c = [cx / w, (y0 + y1) / 2, cz / w];
     const R = [rmax, Math.max(0.5, (y1 - y0) / 2), rmax];
-    return laub(fuseRoh(pads), { col: [tone(col, 0.9), tone(col, 1.12)], y0, y1, c, R });
+    return laub(fuseRoh(pads), { col: [tone(col, 1.12), tone(col, 1.52)], y0, y1, c, R, ...BLATT });
   });
 }
 
@@ -457,8 +491,8 @@ const CACHE = new Map();
 // Die Werte sind gesucht, nicht geschätzt (Suche über dieselben Bilder wie der Test).
 const ANGLEICH = {
   decid: {
-    mitte: { s: 1.19, sy: 1.01, zyl: 0.7, k: [1.113, 1.107, 1.151] },
-    fern: { s: 1.235, sy: 1.01, zyl: 0.713, k: [1.038, 1.016, 1.072] },
+    mitte: { s: 1.085, sy: 1.012, zyl: 0.26, k: [1.098, 1.105, 1.1] },
+    fern: { s: 1.217, sy: 1.034, zyl: 0.31, k: [1.051, 1.062, 1.073] },
   },
   conifer: {
     mitte: { s: 1.01, zyl: 0.412, w: 0.399, k: [1.05, 1.023, 0.985] },
