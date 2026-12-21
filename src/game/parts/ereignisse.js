@@ -1,3 +1,4 @@
+import { istNacht } from '../tageszeit.js';
 // Teil der Regie einer Fahrt (Game, game.js): Ereignisse unterwegs: Blitzer, Polizei Gifhorn, Durchsagen, Rahmen, Elsa,
 // Funkloch, Elefantenrennen.
 // Die Methoden stehen hier, gehören aber zu Game – game.js hängt sie an (attachParts); this ist das Spiel.
@@ -172,7 +173,7 @@ export const FACTS = {
   // die [land]-Zeilen und Landstraßen-Durchsagen kamen dort und auf keiner Landstraße. Die Landstraße heißt in trip.js
   // 'land'.)
   land: (g) => g.roadKind() === 'land',
-  spaet: (g) => Math.floor(g.clock / 60) % 24 >= 20 || Math.floor(g.clock / 60) % 24 < 5,
+  spaet: (g) => istNacht(g.clock),
   mau: (g) => g.eco.level <= 1,
   links: (g) => !!g.left && g.left.open,
   // nichtrechts: der Wagen fährt nicht auf der rechten Spur (mehr als eine halbe Spur links von der rechtesten

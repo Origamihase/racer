@@ -535,7 +535,7 @@ const OUTSIDE = { inside: false };
   ok(/if \(render\) renderFrame\(\(shownInside = cockpitOn\)\);/.test(main), 'main.js: shownInside ist das gezeichnete Bild');
   // erst die Regel (sie misst das Bild davor und legt bei neuer Schärfe die Zeichenfläche neu an, die dann leer ist),
   // dann zeichnen: umgekehrt bliebe der Schirm bei jedem Schritt der Schärfe ein Bild lang schwarz
-  ok(/if \(drawn && !mapOpen\) adaptResolution\(Math\.min\(real, 1 \/ 20\)\);\s*(?:\/\/[^\n]*\n\s*)*stepTimes\(input\.lastPoll, performance\.now\(\), steps, pollAt\);\s*for \(let i = 0; i < steps; i\+\+\) step\(dt, \{ render: !mapOpen && i === steps - 1, t: pollAt\[i\] \}\);\s*drawn = !mapOpen;\s*\}/.test(main) && (main.match(/adaptResolution\(/g) || []).length === 2, 'main.js: die Regel läuft vor dem Zeichnen und misst nur ein gezeichnetes Bild (nie die große Karte)');
+  ok(/if \(drawn && !mapOpen\) adaptResolution\(Math\.min\(real, 1 \/ 20\)\);\s*(?:\/\/[^\n]*\n\s*)*stepTimes\(input\.lastPoll, performance\.now\(\), steps, pollAt\);\s*for \(let i = 0; i < steps; i\+\+\) step\(dt, \{ render: !mapOpen && i === steps - 1, t: pollAt\[i\] \}\);\s*drawn = !mapOpen;\s*messeBild\(now, drawn\);\s*\}/.test(main) && (main.match(/adaptResolution\(/g) || []).length === 2, 'main.js: die Regel läuft vor dem Zeichnen und misst nur ein gezeichnetes Bild (nie die große Karte)');
   // Die beiden Funktionen wörtlich (ohne Kommentare): Was hier dazukäme – eine weitere Bedingung, eine andere Grenze
   // für dt, ein zweiter Ort für onResize –, änderte die Regel, ohne dass eine der Prüfungen oben es sähe
   const body = (name) => {
@@ -549,7 +549,7 @@ const OUTSIDE = { inside: false };
   );
   ok(
     body('frame') ===
-      "requestAnimationFrame(frame); let dt = (now - last) / 1000; last = now; if (DEBUG && window.__MA && window.__MA.frozen) return; if (!(dt > 0)) dt = 1 / 60; const real = Math.min(dt, 1 / 4); const steps = Math.max(1, Math.ceil(real * 20 - 1e-6)); dt = real / steps; const mapOpen = menus.current === 'karte'; try { if (drawn && !mapOpen) adaptResolution(Math.min(real, 1 / 20)); stepTimes(input.lastPoll, performance.now(), steps, pollAt); for (let i = 0; i < steps; i++) step(dt, { render: !mapOpen && i === steps - 1, t: pollAt[i] }); drawn = !mapOpen; } catch (e) { reportError(e, 'Bild'); }",
+      "requestAnimationFrame(frame); let dt = (now - last) / 1000; last = now; if (DEBUG && window.__MA && window.__MA.frozen) return; if (!(dt > 0)) dt = 1 / 60; const real = Math.min(dt, 1 / 4); const steps = Math.max(1, Math.ceil(real * 20 - 1e-6)); dt = real / steps; const mapOpen = menus.current === 'karte'; try { if (drawn && !mapOpen) adaptResolution(Math.min(real, 1 / 20)); stepTimes(input.lastPoll, performance.now(), steps, pollAt); for (let i = 0; i < steps; i++) step(dt, { render: !mapOpen && i === steps - 1, t: pollAt[i] }); drawn = !mapOpen; messeBild(now, drawn); } catch (e) { reportError(e, 'Bild'); }",
     'main.js: frame rechnet in Schritten von höchstens 1/20 s (keine Zeitlupe), zeichnet nur den letzten und ruft die Regel vor dem Zeichnen',
   );
   // das erste Bild der Sitzung hat keines vor sich, das zu messen wäre

@@ -7,6 +7,7 @@
 // Die Tabelle (Q, Kurs, Höhe, Krümmung …) steckt in EINER Textur, die wie früher die Kurve `uCurve` heißt: Jeder
 // eigene Shader, der `uCurve: curveUniforms.uCurve` bindet und `curveWorld()` aus CURVE_GLSL aufruft, biegt sich mit.
 import * as THREE from 'three';
+import { mitStruktur } from './world/oberflaeche.js';
 import { stil, hell } from './world/kit/stil.js';
 
 /**
@@ -110,7 +111,7 @@ export function cloudField(n = CLOUD.n) {
   return data;
 }
 const CLOUD_DATA = cloudField();
-const CLOUD_TEX = new THREE.DataTexture(CLOUD_DATA, CLOUD.n, CLOUD.n, THREE.RedFormat, THREE.UnsignedByteType);
+const CLOUD_TEX = new THREE.DataTexture(mitStruktur(CLOUD_DATA, CLOUD.n), CLOUD.n, CLOUD.n, THREE.RGFormat, THREE.UnsignedByteType);
 CLOUD_TEX.wrapS = CLOUD_TEX.wrapT = THREE.RepeatWrapping;
 CLOUD_TEX.minFilter = THREE.LinearMipmapLinearFilter;
 CLOUD_TEX.magFilter = THREE.LinearFilter;
@@ -122,6 +123,9 @@ CLOUD_TEX.needsUpdate = true;
 // dazu die weite Schattenkarte (world/farshadow.js): uFarMap, uFarM: gebogene Welt → Karte (0 … 1) und Tiefe,
 // uFar: Stärke (0 aus), Luft in der Tiefe, Blick längs der Straße (+1 voraus … −1 zurück), ein Punkt der Karte
 export const sunUniforms = {
+  uLampe: { value: 0 },
+  uWagen: { value: new THREE.Vector4(0, 0, 0, -1) },
+  uHoehe: { value: 0 },
   uFarMap: { value: null },
   uFarM: { value: new THREE.Matrix4() },
   uFar: { value: new THREE.Vector4(0, 0, 1, 1) },
@@ -390,7 +394,7 @@ vec4 cwPos = modelMatrix * mvPosition;
   #endif
 #endif
 #ifdef CW_SUN
-  vCwSunUv = vec2( dot( uCloudM.xy, cwPos.xz ), dot( uCloudM.zw, cwPos.xz ) ) + uCloud.xy;
+  vCwSunUv.xy = vec2( dot( uCloudM.xy, cwPos.xz ), dot( uCloudM.zw, cwPos.xz ) ) + uCloud.xy;
 #endif
 #if defined( CW_FANG )
   cwPos = cwFangPos;
@@ -437,23 +441,64 @@ for (const lib of [THREE.ShaderLib.depth, THREE.ShaderLib.distance]) {
   THREE.ShaderChunk.lights_fragment_maps = THREE.ShaderChunk.lights_fragment_maps.replace(ibl, ibl.replace(' || defined( LAMBERT ) || defined( PHONG )', ''));
 }
 
+// Vier bilineare Tiefenvergleiche für die 4 × 4 Nachbarn einer Schattenabfrage.
+// Je Achse bleibt die Mitte des Filters genau am Abfragepunkt, auch wenn dieser
+// zwischen zwei Texeln wandert. Breite und Steigung ändern sich am Übergang nicht.
+// Die beiden äußeren Gewichte sind (1-f)²/4 und f²/4, die Summe der beiden
+// rechten ist g. Je zwei Nachbarn fasst der lineare Texturfilter zusammen.
+const SHADOW_FILTER = /* glsl */ `
+#if defined( CW_SUN ) || ( defined( USE_SHADOWMAP ) && defined( SHADOWMAP_TYPE_PCF ) )
+float cwShadow( highp sampler2DShadow depthMap, vec3 coord, vec2 size ) {
+  vec2 p = coord.xy * size - 0.5;
+  vec2 f = fract( p );
+  vec2 base = floor( p ) + 0.5;
+  vec2 g = 0.25 + 0.5 * f;
+  vec2 h = 1.0 - f;
+  vec2 a = ( base - h * h / ( 3.0 - 2.0 * f ) ) / size;
+  vec2 b = ( base + 1.0 + f * f / ( 1.0 + 2.0 * f ) ) / size;
+  float lo = mix( texture( depthMap, vec3( a, coord.z ) ), texture( depthMap, vec3( b.x, a.y, coord.z ) ), g.x );
+  float hi = mix( texture( depthMap, vec3( a.x, b.y, coord.z ) ), texture( depthMap, vec3( b, coord.z ) ), g.x );
+  return mix( lo, hi, g.y );
+}
+#endif
+`;
+THREE.ShaderChunk.shadowmap_pars_fragment = SHADOW_FILTER + THREE.ShaderChunk.shadowmap_pars_fragment;
+
 /** Macht ein eingebautes three.js-Material „kurvig“. */
 // Der Anteil der Sonne im Fragment-Shader: cwSunK steht ab <lights_fragment_begin> bereit und ist dort schon in das
 // Licht der Sonne eingerechnet (three.js' Baustein, um eine Zeile ergänzt). Wer das Licht der Sonne selbst liest
 // (directionalLights[0].color), nimmt cwSunK dazu oder fragt vorher mit cwSunAt() selbst, siehe kit/citycore.js.
 const SUN_AT = '#include <lights_fragment_begin>';
 const SUN_LIGHT = 'getDirectionalLightInfo( directionalLight, directLight );';
-const SUN_VERT = '#define CW_SUN\nuniform vec4 uCloudM;\nuniform vec3 uCloud;\nuniform mat4 uFarM;\nvarying vec2 vCwSunUv;\nvarying vec3 vCwFar;\n';
+// Bei Pflanzen und matten Ortsflächen passen die beiden Strukturkoordinaten in die
+// zweite Hälfte desselben Vektors. Alle übrigen Materialien behalten die kurze Fassung.
+const SONNEN_UV = /* glsl */ `
+#ifdef CW_WEICH
+varying vec4 vCwSunUv;
+#else
+varying vec2 vCwSunUv;
+#endif
+`;
+const SUN_VERT = /* glsl */ `#define CW_SUN
+uniform vec4 uCloudM;
+uniform vec3 uCloud;
+uniform mat4 uFarM;
+${SONNEN_UV}
+varying vec3 vCwFar;
+`;
 const SUN_FRAG = /* glsl */ `#define CW_SUN
+uniform float uLampe;
+uniform vec4 uWagen;
+uniform float uHoehe;
 uniform sampler2D uCloudTex;
 uniform vec3 uCloud;
 uniform highp sampler2DShadow uFarMap;
 uniform vec4 uFar;
-varying vec2 vCwSunUv;
+${SONNEN_UV}
 varying vec3 vCwFar;
 float cwFarLit = 1.0;
 float cwSunAt() {
-  vec2 q = vCwSunUv * ${CLOUD.n}.0 + 0.5;
+  vec2 q = vCwSunUv.xy * ${CLOUD.n}.0 + 0.5;
   vec2 i = floor( q );
   vec2 f = q - i;
   f = f * f * ( 3.0 - 2.0 * f );
@@ -470,12 +515,8 @@ const SUN_FAR = /* glsl */ `
     * smoothstep( 0.0, mix( ${FAR_EDGE}, ${FAR_FAR}, max( - uFar.z, 0.0 ) ), vCwFar.y )
     * smoothstep( 0.0, mix( ${FAR_EDGE}, ${FAR_FAR}, max( uFar.z, 0.0 ) ), 1.0 - vCwFar.y );
   if ( cwW > 0.0 ) {
-    // vier Abfragen, jede mittelt selbst vier Punkte: Die groben Punkte der weiten Karte gäben sonst Treppen
-    vec3 cwC = vec3( vCwFar.xy, vCwFar.z - uFar.y );
-    vec2 cwD = vec2( 0.75, 0.25 ) * uFar.w;
-    float cwLit = texture( uFarMap, cwC + vec3( cwD.x, cwD.y, 0.0 ) ) + texture( uFarMap, cwC + vec3( - cwD.y, cwD.x, 0.0 ) )
-      + texture( uFarMap, cwC + vec3( - cwD.x, - cwD.y, 0.0 ) ) + texture( uFarMap, cwC + vec3( cwD.y, - cwD.x, 0.0 ) );
-    cwFarLit = mix( 1.0, cwLit * 0.25, cwW );
+    float cwLit = cwShadow( uFarMap, vec3( vCwFar.xy, vCwFar.z - uFar.y ), vec2( 1.0 / uFar.w ) );
+    cwFarLit = mix( 1.0, cwLit, cwW );
   }
   #if ! ( defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0 )
     cwSunK *= cwFarLit;
@@ -486,6 +527,26 @@ const SUN_BEGIN = 'float cwSunK = cwSunAt();\n' + SUN_FAR
   + THREE.ShaderChunk.lights_fragment_begin.replace(SUN_LIGHT, SUN_LIGHT + '\n\t\tdirectLight.color *= cwSunK;');
 if (!SUN_BEGIN.includes('directLight.color *= cwSunK;')) throw new Error('curve.js: three.js hat lights_fragment_begin geändert');
 
+// Zwei weiche Kegel mit gemeinsamer Hell-Dunkel-Grenze. Die Lage kommt aus der
+// vorhandenen Sichtposition im Fragment. Damit bleibt das Licht in den Spiegeln
+// beim Wagen und braucht weder eine neue Schattenkarte noch einen weiteren Durchgang.
+const ABBLENDLICHT = /* glsl */ `
+if (uLampe > 0.0) {
+  vec3 pL = cameraPosition - vViewPosition * mat3(viewMatrix);
+  vec2 rel = pL.xz - uWagen.xy;
+  float zL = dot(rel, uWagen.zw) - 2.0;
+  if (zL > 0.0 && zL < 112.0) {
+    float xL = abs(dot(rel, vec2(-uWagen.w, uWagen.z)));
+    float wL = 1.25 + 0.21 * zL;
+    float beam = 1.0 - smoothstep(0.22, 1.0, abs(xL - 0.69) / wL);
+    beam *= (1.0 - smoothstep(0.74, 1.65 + 0.038 * zL, pL.y - uHoehe));
+    beam *= smoothstep(0.0, 2.1, zL) * (1.0 - smoothstep(32.0, 112.0, zL));
+    outgoingLight += diffuseColor.rgb * vec3(0.99, 0.95, 0.86) * (uLampe * beam * (1.16 - 0.006 * zL));
+  }
+}
+#include <opaque_fragment>
+`;
+
 export function curve(material) {
   material.userData.curved = true;
   material.onBeforeCompile = (shader) => {
@@ -495,7 +556,8 @@ export function curve(material) {
     if (shader.fragmentShader.includes(SUN_AT)) {
       Object.assign(shader.uniforms, sunUniforms);
       shader.vertexShader = SUN_VERT + shader.vertexShader;
-      shader.fragmentShader = SUN_FRAG + shader.fragmentShader.replace(SUN_AT, SUN_BEGIN);
+      shader.fragmentShader = SUN_FRAG + shader.fragmentShader.replace(SUN_AT, SUN_BEGIN)
+        .replace('#include <opaque_fragment>', ABBLENDLICHT);
     }
   };
   material.customProgramCacheKey = () => 'curved-world';
@@ -569,6 +631,10 @@ const W_BEGIN = '#include <begin_vertex>';
 const WEICH_BEGIN = `
 float cwN = floor( ( cwForm + 500.0 ) / 1000.0 );
 cwWeich = cwN * 0.01;
+#ifdef CW_SUN
+  // Schräge Projektion im Modellraum vor Biegung und Wind. Das Muster haftet am Baum.
+  vCwSunUv.zw = vec2(position.x + 0.69 * position.z, position.y - 0.23 * position.z + 0.17 * position.x) * 0.215;
+#endif
 vCw = vec3( cwWeich, cwForm - 1000.0 * cwN, 1.0 - max( objectNormal.y, 0.0 ) );
 `;
 const W_PARS = '#include <lights_lambert_pars_fragment>';
@@ -597,6 +663,12 @@ void RE_Direct_Weich( const in IncidentLight directLight, const in vec3 geometry
 `;
 const W_COLOR = '#include <color_fragment>';
 const WEICH_FUSS = /* glsl */ `
+#ifdef CW_SUN
+  float maserung = texture2D(uCloudTex, vCwSunUv.zw).g - 0.5;
+  float blatt = vCw.x * step(1.02 * diffuseColor.r, diffuseColor.g) * step(diffuseColor.b, diffuseColor.g);
+  diffuseColor.rgb *= 1.0 + maserung * (0.245 + blatt * 1.02);
+  diffuseColor.rgb *= vec3(1.0 + blatt * 0.40, 1.0 + blatt * 0.10, 1.0);
+#endif
 if ( vCw.y < 1.0 ) {
 	float cwF = 1.0 - smoothstep( 0.0, 1.0, vCw.y );
 	diffuseColor.rgb *= 1.0 - uWeich.z * cwF * cwF * vCw.z;

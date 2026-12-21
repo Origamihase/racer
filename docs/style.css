@@ -1346,3 +1346,11 @@ body:has(.screens.active) .speicher-hinweis { display: none; }
 .vitrine-count { font-weight: 700; color: var(--gold); }
 .shop-item.sammel { padding-top: 10px; }
 .sammel-bild { width: 100%; max-width: 280px; aspect-ratio: 280 / 170; height: auto; border-radius: 10px; align-self: center; display: block; }
+
+/* F8, Messwerte der Probefahrt */
+#bildrate {
+  position: absolute; z-index: 110; bottom: max(8px, env(safe-area-inset-bottom)); left: 50%;
+  transform: translateX(-50%); pointer-events: none; white-space: nowrap;
+  padding: 5px 10px; border-radius: 6px; background: var(--panel-strong);
+  font: 600 13px/1.35 var(--font); font-variant-numeric: tabular-nums; color: var(--text);
+}
