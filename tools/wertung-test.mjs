@@ -37,7 +37,7 @@ ok(places.every((p) => MASSE[p.key ?? p.name]), 'ein Ort ohne Brunnenmaße');
 
 // Wo Namen oder Kommentare eine Zahl nennen, müssen auch genau so viele Strahlen im Modell ankommen.
 // In Bergen steht eine Mittelfontäne im Kranz aus zwanzig Düsen. Ein Ziehbrunnen kommt ganz ohne aus.
-for (const [ort, n] of Object.entries({ Langen: 4, Céret: 9, Essen: 4, Luxemburg: 3, Bergen: 21, Amsterdam: 42, Malmö: 5, Aschaffenburg: 0, Friedrichstadt: 0 })) {
+for (const [ort, n] of Object.entries({ Langen: 4, Céret: 9, Essen: 4, Warder: 1, Luxemburg: 3, Bergen: 21, Amsterdam: 42, Malmö: 5, Aschaffenburg: 0, Friedrichstadt: 0 })) {
   ok(MASSE[ort]?.[1] === n, `${ort}: die Vorlage hat ${n} Strahlen, gemessen wurden ${MASSE[ort]?.[1]}`);
 }
 

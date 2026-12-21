@@ -1226,10 +1226,10 @@ export const GESCHICHTEN = {
     fakt: 'Zwei einander zugewandte Dreiecke bilden die Grundform des Walldorfer Erzählbrunnens.',
   },
   'Warder': {
-    mega: ['Acht Meter tief!', 'Moin, Warder!'],
-    chat: ['Vier rote und vier weiße Abschnitte am Maßstab'],
-    omi: ['Acht Meter Sand. Ab der Hälfte wird es für den Bohrer stellenweise steinig.'],
-    fakt: 'Das Landesarchiv verzeichnet in Warder eine acht Meter tiefe Grundwasserbohrung von 1949. Die Miniatur zeigt sie im Schnitt.',
+    mega: ['Moin, Warder!', 'Hallo, Rotkehlchen!'],
+    chat: ['Zwischen den Stockrosen steht eine grüne Pumpe 🌸'],
+    omi: ['Ein Rotkehlchen auf dem Fassrand! Adam, warte mit dem Pumpen, bis es fertig gebadet hat.'],
+    fakt: 'In Warder wurde 1949 an einem Haus acht Meter tief gebohrt. Die Pumpe mit dem Holzfass ist für das Spiel gestaltet.',
   },
   'Warstein': {
     mega: ['Guten Markt, Warstein!', 'Hallo, Warsteiner Marktbrunnen!'],

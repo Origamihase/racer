@@ -206,7 +206,7 @@ export const ORTSBRUNNEN = {
   'Wacken': { name: 'Förderbrunnen von Wacken', kinds: ['fountainWell'], fig: 'manometer', stone: 'grau', mat: 'bunt', extra: 'ortsmodell', stoff: 'Stahl und Blech', bau: { typ: 'foerder' } },
   'Waldbreitbach': { name: 'Schmiedebrunnen', kinds: ['fountainStar'], fig: 'rosette', stone: 'sand', mat: 'dunkel', extra: 'ortsmodell', bau: { typ: 'rund', r: 2.39, h: 1.82, e: 6, n: 6, innen: true } },
   'Walldorf': { name: 'Erzählbrunnen', kinds: ['fountainMarket'], fig: 'segel', stone: 'grau', mat: 'dunkel', extra: 'ortsmodell', stoff: 'Bronze und Stein', bau: { typ: 'segel', walldorf: true } },
-  'Warder': { name: 'Acht Meter im Sand', kinds: ['fountainWell'], fig: 'betonring', stone: 'grau', mat: 'bunt', extra: 'ortsmodell', stoff: 'Sand und Metall', bau: { typ: 'warder' } },
+  'Warder': { name: 'Stockrosenpumpe', kinds: ['fountainPump'], fig: 'schwengel', stone: 'backstein', mat: 'bunt', extra: 'ortsmodell', stoff: 'Gusseisen und Holz', bau: { typ: 'warder' } },
   'Warstein': { name: 'Warsteiner Marktbrunnen', kinds: ['fountainMarket'], fig: 'marktfrau', stone: 'grau', mat: 'bronze', extra: 'ortsmodell', bau: { typ: 'stock', r: 2.55, h: 1.95, e: 8, f: 1.56, n: 2, rund: true } },
   'Weeze': { name: 'Wember Wandbrunnen', kinds: ['fountainTrough'], fig: 'bueste', stone: 'backstein', mat: 'stein', extra: 'ortsmodell', bau: { typ: 'wand', motiv: 'wemb' } },
   'Weingarten': { name: 'Kindlesbrunnen', kinds: ['fountainMarket'], fig: 'storch', stone: 'grau', mat: 'dunkel', extra: 'ortsmodell', bau: { typ: 'stock', e: 4, r: 2.91, h: 2.98, f: 1.34, n: 2, rund: true } },

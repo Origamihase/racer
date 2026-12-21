@@ -208,4 +208,84 @@ function feldpumpe(b) {
   return [0.54, 2.42, true];
 }
 
-export const ZAPFSTELLEN = { festival, ferjekai, regenklappe, zeltplatz, volksloh, koeckern, hafen, latitude, sauerbrunnen, feldpumpe };
+// In Warder ist die Bohrung am Haus belegt. Über dem Pflaster ist die Gestaltung frei.
+function stockrose(b, x, z, h, farbe) {
+  const { F } = b;
+  F.rod([x, 0.13, z], [x, h, z], 0.029, PAL.fir, { r1: 0.014 });
+  for (let j = 0; j < 5; j++) {
+    const s = j % 2 ? -1 : 1;
+    const y = 0.19 + h * 0.084 * j;
+    F.ball(x + 0.117 * s, y, z + 0.056, 0.159 - j * 0.013, CITY.leaf, { sy: 0.44, sz: 0.81, ws: 7, hs: 4 });
+    const v = h * (0.45 + j * 0.116);
+    const r = 0.109 - 0.009 * j;
+    const u = x + s * r;
+    F.ball(u, v, z + 0.04, r, farbe, { ws: 7, hs: 4 });
+    if (!b.lod) {
+      kreis(5, r * 0.84, (dx, dy) => F.ball(u + dx, v + dy, z + 0.088, r * 0.77, farbe, { ws: 5, hs: 4 }));
+      F.ball(u, v, z + 0.064 + r, r * 0.42, gold, { ws: 6, hs: 4 });
+    }
+  }
+  F.ball(x, h, z, 0.051, farbe, { sy: 1.32 });
+}
+
+function warder(b) {
+  const { F } = b;
+  const wy = 0.72;
+  const gruen = PAL.patina;
+  // Der lange Griff schwingt links neben dem Kübel. Der Auslauf sitzt über dessen Mitte.
+  b.at(-0.45, 0, -0.46, 0, () => {
+    F.lathe(0, 0, 0, [[0.38, 0.09], [0.38, 0.25], [0.29, 0.29], [0.23, 0.47], [0.18, 1.32], [0.24, 1.4], [0.24, 1.81], [0.187, 1.88], [0.187, 2.26], [0.28, 2.31], [0.28, 2.42], [0.12, 2.54], [0.043, 2.62]], gruen);
+    for (const [y, r] of [[0.31, 0.29], [1.41, 0.24], [1.79, 0.24], [2.4, 0.28]]) F.torus(0, y, 0, r, 0.029, CITY.brickYellow);
+    if (!b.lod) kreis(12, 0, (x, z, a) => b.at(0, 0, 0, a, () => F.rod([0, 0.48, 0.23], [0, 1.31, 0.18], 0.022, PAL.fir)));
+    F.ball(0, 2.65, 0, 0.081, gold);
+    figureAt(b, 0, 0.91, 0, PI, 1.51);
+    F.rod([-0.255, 2.36, -0.088], [-0.255, 2.36, 0.088], 0.079, CITY.brickYellow);
+    b.at(0, 0, 0, 0.54, () => {
+      F.rod([0, 1.62, 0.16], [0, 1.62, 0.79], 0.103, gruen, { r1: 0.076 });
+      F.ball(0, 1.62, 0.79, 0.076, gruen);
+      F.cyl(0, 1.45, 0.79, 0.074, 0.074, 0.17, gruen);
+      F.cyl(0, 1.44, 0.79, 0.088, 0.088, 0.056, CITY.brickYellow);
+      bogen(b, [0, 1.46, 0.79], [0, -0.25, 0.63], wy, 0.042);
+    });
+  });
+  // Holzdauben und zwei geschmiedete Reifen um ein offenes Wasserfass.
+  const x = 0.14;
+  const z = 0.55;
+  F.cyl(x, 0.09, z, 0.733, 0.772, 0.13, CITY.woodDark);
+  kreis(18, 0.769, (dx, dz, a, i) => b.at(x + dx, 0.16, z + dz, a, () => {
+    F.rbox(0, 0, 0, 0.275, 0.68, 0.093, 0.016, wood, { k: 0.98 + 0.12 * sin(i * 5) });
+  }));
+  for (const y of [0.3, 0.68]) F.cyl(x, y, z, 0.836, 0.836, 0.072, IRON, { top: false, bot: false, seg: 18, a0: PI / 18 });
+  b.W.pool(x, wy, z, 0.74, SURF);
+  // Ein Rotkehlchen am Fassrand blickt in den Wasserstrahl.
+  b.at(x + 0.726, 0.84, z + 0.248, 0.51, () => {
+    for (const s of seiten) F.rod([0, 0, s * 0.051], [0, 0.14, s * 0.051], 0.013, IRON);
+    F.rod([0.11, 0.2, 0], [0.39, 0.29, 0], 0.063, PAL.walnut, { r1: 0.021 });
+    F.ball(0, 0.21, 0, 0.159, CITY.woodDark, { sx: 1.3 });
+    F.ball(-0.063, 0.177, 0, 0.138, PAL.chalk);
+    F.ball(-0.12, 0.338, 0, 0.13, PAL.walnut);
+    F.ball(-0.176, 0.269, 0, 0.119, PAL.orange);
+    F.rod([-0.223, 0.342, 0], [-0.38, 0.33, 0], 0.041, IRON, { r1: 0.002 });
+    for (const s of seiten) {
+      F.ball(-0.178, 0.37, s * 0.111, 0.037, CITY.brickYellow);
+      F.ball(-0.181, 0.37, s * 0.12, 0.032, PAL.ink);
+      if (!b.lod) F.ball(-0.194, 0.382, s * 0.146, 0.011, PAL.chalk);
+      F.ball(0.06, 0.24, s * 0.125, 0.099, PAL.walnut, { sx: 1.54, sz: 0.51 });
+    }
+  });
+  for (const s of seiten) {
+    const u = s * 1.05;
+    const v = s < 0 ? 0.41 : -0.44;
+    kreis(12, 0.406, (dx, dz, a, i) => b.at(u + dx, 0.09, v + dz, a, () => {
+      F.rbox(0, 0, 0, 0.205, 0.186, 0.181, 0.021, CITY.brickDark, { k: 0.97 + 0.12 * sin(i * 2) });
+    }));
+    F.cyl(u, 0.1, v, 0.36, 0.36, 0.13, PAL.earth);
+    const h = s < 0 ? 0.91 : 2.03;
+    stockrose(b, u, v - 0.17, h, PAL.blossom[0]);
+    stockrose(b, u - 0.212, v + 0.079, h * 0.72, PAL.chalk);
+    stockrose(b, u + 0.198, v + 0.092, h * 0.79, 0xb52f74);
+  }
+  return [wy, 2.74, true];
+}
+
+export const ZAPFSTELLEN = { festival, ferjekai, regenklappe, zeltplatz, volksloh, koeckern, hafen, latitude, sauerbrunnen, feldpumpe, warder };
