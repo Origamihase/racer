@@ -1123,6 +1123,21 @@ function ok(cond, msg) {
 }
 
 // --- im Stream -----------------------------------------------------------------------------------------------------
+// Ladestopp mitten im Navi-Gong, ein einziger Auftrag. Die Messzeit endet noch im ersten
+// Gong, die Fortsetzung nach der Szene gehört auch im Nachlauf zum selben Satz.
+{
+  const text = 'Navi-Probe';
+  const { saetze } = messen({ min: 1 / 60, laeufe: [['gemuetlich', 12]], vorbereiten: (g) => {
+    const proto = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(g), 'charging').get;
+    Object.defineProperty(g, 'charging', { get: () => (g.t >= 0.5 && g.t < 2) || proto.call(g), configurable: true });
+    g.say(text, 'happy', { navi: true, wortlaut: () => text });
+    g.later(2, () => g.sayHeld());
+  } });
+  const navi = saetze.filter((s) => s.text === text);
+  const s = navi[0];
+  ok(navi.length === 1 && s.gongs.length === 2 && s.gongs[0].gehalten < 2 && s.gongs[1].t >= 2 && s.starts.length === 1 && Math.abs(s.starts[0] - s.gongs[1].t - GONG.navi) <= 2 / 30 && s.ended, `Laden im Gong: ${JSON.stringify(navi)}`);
+}
+
 const { sum, saetze } = messen({ min: 15, laeufe: [['mittel', 11], ['zuegig', 14], ['gemuetlich', 12], ['troedler', 13]] });
 const DT = 1 / 30;
 const n = saetze.length;
@@ -1150,7 +1165,11 @@ for (const s of saetze.filter((x) => x.gongs)) {
     const satz = s.starts.some((t) => Math.abs(t - (gg.t + s.gongSec)) <= 2 * DT + 1e-6);
     const weg = (s.drops || []).some((t) => t >= gg.t - 1e-6 && t <= gg.t + s.gongSec + 2 * DT);
     if (!satz) ohneSatz++;
-    ok(satz || weg, `${s.lauf} ${gg.t.toFixed(1)} s: OMIs Gong zu „${s.text.slice(0, 50)}“ (${s.k}), aber der Satz beginnt nicht ${s.gongSec} s danach (Beginne ${s.starts.map((t) => t.toFixed(1)).join(', ') || 'keine'})`);
+    // Rüttel 2, gemütlich/12: Ladestopp im Navi-Gong. Die Szene darf ihn nur im Vorlauf
+    // zurückstellen und danach muss derselbe Auftrag mit neuem Gong ganz gesprochen werden.
+    if (gg.gehalten !== undefined) {
+      ok(!satz && !weg && Math.abs(gg.gehalten - (gg.t + s.gongSec)) <= 2 * DT + 1e-6 && s.gongs.some((q) => q.t > gg.gehalten) && s.starts.length === 1 && s.starts[0] > gg.gehalten && s.ended, `${s.lauf} ${gg.t.toFixed(1)} s: zurückgestellte Navi-Durchsage ohne passenden Vorlauf, neuen Gong oder Satzende`);
+    } else ok(satz || weg, `${s.lauf} ${gg.t.toFixed(1)} s: OMIs Gong zu „${s.text.slice(0, 50)}“ (${s.k}), aber der Satz beginnt nicht ${s.gongSec} s danach (Beginne ${s.starts.map((t) => t.toFixed(1)).join(', ') || 'keine'})`);
   }
   ok(s.starts.length <= s.gongs.length, `${s.lauf} ${s.t0.toFixed(0)} s: „${s.text.slice(0, 50)}“ (${s.k}) beginnt ${s.starts.length}-mal nach ${s.gongs.length} Gong(s)`);
 }
