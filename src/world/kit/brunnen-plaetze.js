@@ -1,11 +1,36 @@
 // Marktbrunnen und Figurengruppen. Maße der Plätze in ortsprofil.js, Quellen in plan/BRUNNEN.md.
-import { CITY } from './citycore.js';
+import { CITY, PAL } from './citycore.js';
 import { STONE, SAND, IRON, SURF, mask, figureAt, spout } from './brunnen-formen.js';
 import { PATINA } from './brunnen-familie2.js';
 import { kreis, becken, bogen, bogenduese, duese, figur, sockel, schale } from './brunnen-bauteile.js';
 
 // Radius, Ecken (0 = rund), Wasserlinie, Höhe und Fußbreite des Stocks, Ausläufe, Figurenhöhe.
 const STOCK = {
+  kelchtrog: [2.16, 8, 0.83, 2.14, 0.48, 2, 1.73],
+  weinmarkt: [2.28, 8, 0.61, 2.58, 0.46, 4, 1.59],
+  spengler: [2.73, 8, 0.84, 2.83, 0.62, 4, 1.49],
+  johannis: [1.71, 6, 0.56, 1.52, 0.41, 2, 1.41],
+  aehren: [2.24, 10, 0.58, 1.72, 0.42, 3, 1.91],
+  medaillon: [2.84, 8, 0.71, 2.71, 0.67, 4, 1.97],
+  laugen: [2.01, 0, 0.54, 1.46, 0.69, 3, 1.82],
+  schellen: [2.94, 12, 0.48, 1.58, 0.53, 6, 1.91],
+  alaaf: [3.23, 0, 0.53, 1.68, 0.64, 5, 1.91],
+  halskrause: [2.46, 6, 0.8, 2.31, 0.64, 3, 1.67],
+  kunz: [2.12, 8, 0.43, 1.39, 0.71, 2, 2.06],
+  dom: [3.12, 0, 0.44, 1.47, 0.67, 0, 2.14],
+  bug: [2.75, 0, 0.56, 1.77, 0.51, 2, 1.74],
+  schwan: [2.24, 0, 0.41, 0.61, 0.8, 0, 1.91],
+  flosse: [2.66, 0, 0.48, 0.92, 0.59, 0, 2.66],
+  loeschen: [1.93, 8, 0.63, 1.41, 0.71, 2, 1.64],
+  ringelnatz: [1.87, 0, 0.49, 1.28, 0.57, 3, 1.51],
+  dichter: [1.91, 4, 0.51, 1.53, 0.51, 1, 1.6],
+  urkunde: [2.69, 8, 0.57, 2.01, 0.68, 4, 1.91],
+  grossherzog: [2.72, 0, 0.56, 2.71, 0.67, 2, 1.21],
+  orberrad: [2.44, 6, 0.77, 1.74, 0.54, 4, 1.21],
+  verband: [2.57, 0, 0.46, 1.16, 0.79, 2, 1.62],
+  sturz: [2.37, 0, 0.45, 0.48, 0.61, 0, 2.46],
+  heirat: [2.26, 0, 0.45, 0.63, 0.82, 0, 1.81],
+  heide: [2.5, 0, 0.52, 1.14, 0.63, 4, 1.43],
   banner: [2.41, 8, 0.81, 2.45, 0.53, 4, 1.53],
   schilde: [2.29, 6, 0.66, 2.73, 0.72, 3, 1.81],
   andreaskreuz: [1.71, 8, 0.61, 2.01, 0.38, 4, 1.24],
@@ -31,10 +56,17 @@ function markt(b, pass, rnd) {
   const { F } = b;
   const typ = pass.extra;
   const [r, n, wy, h, fuss, aus, figurH] = STOCK[typ];
-  becken(b, r, wy, n);
+  if (typ === 'kelchtrog') {
+    F.lathe(0, 0, 0, [[1.61, 0.09], [1.61, 0.25], [2.16, 0.84], [2.16, 0.95], [1.98, 0.95], [1.59, 0.45]], STONE, { seg: 8, facet: true });
+    b.W.pool(0, wy, 0, 1.94, SURF, { seg: 8 });
+  } else becken(b, r, wy, n);
   const viereck = ['banner', 'rotmarmor', 'vierroehren', 'gitter', 'student'].includes(typ);
   sockel(b, 0, 0, h, fuss, viereck ? 4 : n || 24);
-  if (typ === 'gitter') {
+  if (typ === 'gitter' || typ === 'weinmarkt') {
+    if (typ === 'weinmarkt') {
+      kreis(8, r - 0.06, (x, z) => F.ball(x, wy + 0.86, z, 0.113, SAND), Math.PI / 8);
+      kreis(10, 0.31, (x, z) => F.cyl(x, wy, z, 0.053, 0.051, h - wy - 0.12, STONE));
+    }
     // Die geraden Abschnitte sitzen auf den acht Seiten des Beckens.
     kreis(8, 0, (x, z, a) => b.at(0, wy + 0.11, 0, a, () => {
       const tief = (r - 0.1) * Math.cos(Math.PI / 8);
@@ -60,15 +92,40 @@ function markt(b, pass, rnd) {
   } else if (typ === 'roland' || typ === 'simson') {
     kreis(8, fuss * 0.83, (x, z) => F.cyl(x, wy, z, 0.081, 0.077, h - wy - 0.08, SAND));
   }
+  if (typ === 'dichter') F.box(0.038, h + 0.48, 0.44, 0.051, 0.55, 0.031, PAL.red);
+  if (typ === 'schellen') kreis(12, r - 0.11, (x, z) => F.ball(x, wy + 0.19, z, 0.113, CITY.gold), Math.PI / 12);
+  if (typ === 'medaillon') {
+    F.ball(0, 2.01, 0.49, 0.33, CITY.gold, { sz: 0.25 });
+    F.ball(0, 2.06, 0.57, 0.135, STONE);
+    F.ball(0, 1.91, 0.57, 0.11, STONE, { sx: 1.66, sy: 0.61 });
+  }
+  if (typ === 'alaaf') kreis(7, 2.36, (x, z, a) => {
+    sockel(b, x, z, 0.65, 0.31);
+    figur(b, 'kind', x, 0.65, z, a + Math.PI / 2, 1.02, 'bronze');
+  });
+  if (typ === 'kunz') for (const k of [-1, 1]) b.at(k * 2.45, 0.09, 0.29, -k * 0.35, () => {
+    F.cyl(0, 0, 0, 0.059, 0.059, 1.12, IRON);
+    F.box(0, 0.96, 0, 0.89, 0.66, 0.076, IRON);
+    for (let i = 0; i < 5; i++) F.box(-0.02, 1.06 + i * 0.11, 0.043, i === 4 ? 0.39 : 0.68, 0.028, 0.012, SAND);
+  });
+  if (typ === 'verband') kreis(4, 1.77, (x, z) => F.box(x, 0.12, z, 0.41, z > 0 ? 1.63 : 2.45, 0.38, STONE), Math.PI / 4);
+  if (typ === 'bug') {
+    F.lathe(0, wy, 0, [[0.38, 0], [0.86, 1.01], [0.91, 1.16], [0.83, 1.21]], CITY.wood, { seg: 4, sz: 1.68 });
+    F.rod([0, wy, 0.57], [0, h + 0.24, 1.51], 0.11, CITY.woodDark);
+  }
+  if (typ === 'heide') kreis(16, 2.39, (x, z, a) => figureAt(b, x, wy + 0.1, z, a, 0.34));
+  if (typ === 'dom' || typ === 'flosse') kreis(typ === 'dom' ? 12 : 7, r - 0.48, (x, z) => bogenduese(b, x, z, wy, [-0.57 * x, 4.65, -0.57 * z]));
+  if (typ === 'sturz' || typ === 'schwan' || typ === 'heirat') kreis(typ === 'sturz' ? 15 : typ === 'schwan' ? 9 : 11, 1.61, (x, z, a, i) => duese(b, x, z, wy, 0.19 + (i % 3) * 0.16, rnd, 0.035));
   kreis(aus, 0, (x, z, a) => {
     const y = Math.min(wy + 0.65, h - 0.21);
     const speier = ['banner', 'vierroehren', 'gitter', 'simson', 'neun', 'barbara'].includes(typ);
     const ra = fuss * (viereck ? 0.49 : 0.68);
     if (speier) b.at(0, y, 0, a, () => mask(b, 0, 0, ra, typ === 'neun' ? 0.64 : 1.09, PATINA));
     const oben = typ === 'horn' || typ === 'ludwig';
-    spout(b, a, ra, oben ? h - 0.22 : y, oben ? wy + 0.56 + (typ === 'horn' ? 0.36 : 0.6) : wy, { len: oben ? 0.21 : 0.38, v: oben ? 0.74 : r * 0.74, col: speier ? PATINA : IRON });
-  });
-  figureAt(b, 0, h, 0, typ === 'horn' ? 0.42 : 0, figurH);
+    spout(b, a, ra, oben ? h - 0.22 : y, oben ? wy + 0.56 + (typ === 'horn' ? 0.36 : 0.6) : wy, { len: oben ? 0.21 : 0.38, v: oben ? 0.74 : Math.min(r * 0.74, (r * (n ? Math.cos(Math.PI / n) : 1) - ra - 0.72) * 2.36), col: speier ? PATINA : IRON });
+  }, typ === 'bug' ? Math.PI / 2 : 0);
+  const a = typ === 'horn' ? 0.42 : typ === 'schwan' ? 0.94 : typ === 'flosse' ? -0.31 : 0;
+  figureAt(b, 0, h, typ === 'bug' ? 0.81 : 0, a, figurH);
   return [wy, h + figurH * 1.37];
 }
 
@@ -99,21 +156,24 @@ function gruppe(b, pass) {
   return [wy, h + 2.45];
 }
 
-function vierpass(b) {
+function vierpass(b, pass) {
   const wy = 0.59;
   // Vier Halbkreise um ein gemeinsames Quadrat. So führt kein Beckenrand quer durchs Wasser.
-  const r = 1.29;
+  const prien = pass.extra === 'radkranz';
+  const r = prien ? 1.1 : 1.29;
+  const aussen = r + 0.23;
   b.W.poolRect(0, wy, 0, r * 2, r * 2, SURF);
   b.F.box(0, 0.09, 0, r * 2, 0.24, r * 2, STONE);
   kreis(4, r, (x, z, a) => {
     const halb = { a0: a - Math.PI / 2, a1: a + Math.PI / 2, seg: b.lod ? 10 : 24 };
-    b.F.lathe(x, 0, z, [[1.52, 0.09], [1.52, 0.23], [1.46, 0.28], [1.46, 0.58], [1.52, 0.62], [1.52, 0.71], [r, 0.71], [r, 0.33]], STONE, halb);
+    b.F.lathe(x, 0, z, [[aussen, 0.09], [aussen, 0.23], [r + 0.17, 0.28], [r + 0.17, 0.58], [aussen, 0.62], [aussen, 0.71], [r, 0.71], [r, 0.33]], STONE, halb);
     b.W.pool(x, wy, z, r, SURF, halb);
     b.F.cyl(x + z, 0.09, z - x, 0.24, 0.24, 0.64, STONE, { seg: 8 });
     spout(b, a, 0.49, 1.43, wy, { len: 0.54, v: 1.46 });
   });
-  sockel(b, 0, 0, 2.51, 0.86, 8);
-  figureAt(b, 0, 2.51, 0, 0, 1.69);
+  const h = prien ? 1.69 : 2.51;
+  sockel(b, 0, 0, h, prien ? 0.68 : 0.86, 8);
+  figureAt(b, 0, h, 0, 0, 1.69);
   return [wy, 4.38];
 }
 
@@ -256,6 +316,6 @@ function arion(b) {
 export const PLAETZE = {
   ...Object.fromEntries(Object.keys(STOCK).map((typ) => [typ, markt])),
   johann: gruppe, pradier: gruppe, dreiFluesse: gruppe, saxonia: gruppe,
-  vierpass, sieben: garten, tempel: garten, buch: kinder, treiben: kinder,
+  vierpass, radkranz: vierpass, sieben: garten, tempel: garten, buch: kinder, treiben: kinder,
   marsch, butt: paar, paar, wettlauf, arion,
 };

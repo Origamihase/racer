@@ -233,11 +233,14 @@ for (const k of KINDS) {
   console.log(`Rinnsal: ${geprueft} Brunnen (${proben.length - KINDS.length} Ausführungen der Orte)`);
 }
 
-// Wüstenrot (Ziehbrunnen „Bärenbrunnen“): an oder mit Zaun, nie aus Eis
+// Früher stand in Wüstenrot ein Ziehbrunnen. Seit dem Taufstein in Maienfels prüfen wir die
+// ursprüngliche Beobachtung an jedem Schacht auf der Karte. Das Wasser liegt zu tief für sichtbares Eis.
 {
-  const w = places.find((p) => p.name === 'Wüstenrot');
-  ok(allPasses().get(w.key).kind === 'fountainWell', 'Wüstenrot hat keinen Ziehbrunnen mehr: Prüfung anpassen');
-  for (let i = 0; i < 500; i++) ok(['an', 'zaun'].includes(zustandFor({ key: w.key, seed: i * 31, salt: i, winter: true, kind: 'fountainWell' })), 'Wüstenrot: Zustand, den man nicht sieht');
+  const schaechte = places.filter((p) => allPasses().get(p.key).kind === 'fountainWell');
+  ok(schaechte.length > 0, 'kein Ziehbrunnen für die Zustandsprobe');
+  for (const w of schaechte) for (let i = 0; i < 500; i++) {
+    ok(['an', 'zaun'].includes(zustandFor({ key: w.key, seed: i * 31, salt: i, winter: true, kind: 'fountainWell' })), `${w.name}: Zustand, den man im Schacht nicht sieht`);
+  }
 }
 
 // --- 3. Texte ---------------------------------------------------------------------------------------------------

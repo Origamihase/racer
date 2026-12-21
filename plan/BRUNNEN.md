@@ -2,9 +2,79 @@
 
 Die Miniaturen passen auf die vorhandenen Verkehrsinseln. Silhouette, Aufbau und Wasserbild orientieren sich an den Vorbildern. Steinfarben, Höhen, Strahlzahlen und Figurengruppen sind für die Spielwelt vereinfacht. Die Wertung misst das Modell. Historische Angaben im Chat beziehen sich auf das Original.
 
-Von den 427 Orten haben 145 ein bekanntes Vorbild oder ein in BrunnenTV beschriebenes Motiv. 122 davon sind neu. Bei knappen Reiseberichten ist nur das beschriebene Detail belegt. So sind in Funchal die beiden Brunnen, in Konstanz der Pinguin und in Zürich die Rosen überliefert. Die restliche Gestaltung und teils auch die Namen sind frei ergänzt.
+Von den 427 Orten haben 206 ein bekanntes Vorbild oder ein in BrunnenTV beschriebenes Motiv. 183 davon sind neu. Bei knappen Reiseberichten ist nur das beschriebene Detail belegt. So sind in Funchal die beiden Brunnen, in Konstanz der Pinguin und in Zürich die Rosen überliefert. Die restliche Gestaltung und teils auch die Namen sind frei ergänzt.
 
-Die übrigen 282 Orte haben eigene Entwürfe. Der [Brunnenpass](../src/world/kit/brunnenpass.js) hält Figur, Bauform und [Titel](../src/world/kit/brunnen-namen.js) zusammen. Beim Hinzufügen eines Vorbilds bleiben die anderen Namen an ihre Motive gebunden. Die SkylineTV-LIVE-Stadt behält ihre eigene Sonderregel ohne Figur. Die Einfassung nimmt bei den freien Entwürfen die beiden Farben aus dem Spielwappen auf.
+Die übrigen 221 Orte haben eigene Entwürfe. Der [Brunnenpass](../src/world/kit/brunnenpass.js) hält Figur, Bauform und [Titel](../src/world/kit/brunnen-namen.js) zusammen. Beim Hinzufügen eines Vorbilds bleiben die anderen Namen an ihre Motive gebunden. Die SkylineTV-LIVE-Stadt behält ihre eigene Sonderregel ohne Figur. Die Einfassung nimmt bei den freien Entwürfen die beiden Farben aus dem Spielwappen auf.
+
+## Dritte Recherche
+
+Die folgenden 61 Miniaturen beruhen auf Denkmalverzeichnissen, Beschreibungen von Brunnen und Einträgen über die Orte. Die Quelle belegt jeweils das Vorbild. In Amsterdam sind etwa die 42 Düsen in drei Metallstreifen dokumentiert, in Bremerhaven die Anordnung der sieben Stelen und in Heftrich sogar der ausgetauschte Trog.
+
+Nicht überall ist die gesamte Gestalt überliefert. Bei den mit † gekennzeichneten Orten waren nur Name, Standort, Material oder einzelne Motive bekannt. Das Spiel ergänzt jeweils einen eigenen Entwurf. So gehören die Skier in Davos zum Thema des Brunnens, ihre genaue Stellung ist frei gewählt. Die Ringe in Soltau, die Blätter in Bad Arolsen und die Heideblüten in Schneverdingen sind eigene Deutungen. Königsbrunn und Bad Meinberg zeigen historische Motive. Der Brunnen in Wüstenrot steht im Ortsteil Maienfels, der in Idstein im Ortsteil Heftrich.
+
+| Ort | Name im Spiel | Vorlage |
+| --- | --- | --- |
+| Alsdorf | Karnevalsbrunnen † | [Alsdorf](https://de.wikipedia.org/wiki/Alsdorf) |
+| Altdorf bei Nürnberg | Wallensteinbrunnen † | [Altdorf bei Nürnberg](https://de.wikipedia.org/wiki/Altdorf_bei_N%C3%BCrnberg) |
+| Amsterdam | Fontein Haarlemmerplein | [Fontein Haarlemmerplein](https://nl.wikipedia.org/wiki/Fontein_Haarlemmerplein) |
+| Arnhem | AKU-fontein † | [Willemsplein (Arnhem)](https://nl.wikipedia.org/wiki/Willemsplein_%28Arnhem%29) |
+| Bad Arolsen | Kreuslerbrunnen † | [Liste der Kulturdenkmäler in Bad Arolsen](https://de.wikipedia.org/wiki/Liste_der_Kulturdenkm%C3%A4ler_in_Bad_Arolsen) |
+| Bad Godesberg | Draitschbrunnen an der Brunnenallee † | [Draitschbrunnen](https://de.wikipedia.org/wiki/Draitschbrunnen) |
+| Bad Orb | Rad am Marktbrunnen † | [Bad Orb](https://de.wikipedia.org/wiki/Bad_Orb) |
+| Bad Salzschlirf | Bonifaziusbrunnen † | [Bad Salzschlirf](https://de.wikipedia.org/wiki/Bad_Salzschlirf) |
+| Bad Windsheim | Schöner Brunnen am Weinmarkt | [Liste der Baudenkmäler in Bad Windsheim](https://de.wikipedia.org/wiki/Liste_der_Baudenkm%C3%A4ler_in_Bad_Windsheim) |
+| Baden-Baden | Wasserkunstanlage Paradies | [Wasserkunstanlage Paradies](https://de.wikipedia.org/wiki/Wasserkunstanlage_Paradies) |
+| Bilbao | Fuente de Doña Casilda | [Doña Casilda Iturrizar park](https://en.wikipedia.org/wiki/Do%C3%B1a_Casilda_Iturrizar_park) |
+| Binz | Brunnen an der Normaluhr † | [Binz](https://de.wikipedia.org/wiki/Binz) |
+| Bischofsheim in der Rhön | Eisenplatten am Markt | [Bischofsheim an der Rhön](https://de.wikipedia.org/wiki/Bischofsheim_an_der_Rh%C3%B6n) |
+| Bludenz | Nepomukbrunnen † | [Bludenz](https://de.wikipedia.org/wiki/Bludenz) |
+| Bremerhaven | Großer Wagen am Stadtpark | [Liste der Brunnen der Stadt Bremerhaven](https://de.wikipedia.org/wiki/Liste_der_Brunnen_der_Stadt_Bremerhaven) |
+| Béziers | Fontaine du Titan | [Plateau des poètes (Béziers)](https://fr.wikipedia.org/wiki/Plateau_des_po%C3%A8tes_%28B%C3%A9ziers%29) |
+| Bühl | Stadtgarten-Brunnen † | [Bühl](https://de.wikipedia.org/wiki/B%C3%BChl) |
+| Callenberg | Kunz von Kaufungen † | [Callenberg](https://de.wikipedia.org/wiki/Callenberg) |
+| Coburg | Spenglersbrunnen | [Marktplatz (Coburg)](https://de.wikipedia.org/wiki/Marktplatz_%28Coburg%29) |
+| Cuxhaven | Ziegelbrunnen an der Alten Liebe | [Liste der Brunnen in Cuxhaven](https://de.wikipedia.org/wiki/Liste_der_Brunnen_in_Cuxhaven) |
+| Davos | Skistürze-Brunnen † | [Davos](https://de.wikipedia.org/wiki/Davos) |
+| Dreieich | Schneckenbrunnen in Buchschlag | [Liste der Kulturdenkmäler in Dreieich](https://de.wikipedia.org/wiki/Liste_der_Kulturdenkm%C3%A4ler_in_Dreieich) |
+| Eckernförde | Gefion im Kurpark † | [Gefion (Schiff, 1844)](https://de.wikipedia.org/wiki/Gefion_%28Schiff,_1844%29) |
+| Eltville am Rhein | Ziehbrunnen in der Kirchgasse | [Liste der Kulturdenkmäler in Eltville am Rhein](https://de.wikipedia.org/wiki/Liste_der_Kulturdenkm%C3%A4ler_in_Eltville_am_Rhein) |
+| Eschborn | Dorfbrunnen zur Ersterwähnung † | [Eschborn](https://de.wikipedia.org/wiki/Eschborn) |
+| Flörsheim am Main | Berliner Brunnen am Main | [Flörsheim am Main](https://de.wikipedia.org/wiki/Fl%C3%B6rsheim_am_Main) |
+| Friedrichshafen | Brunnen mit vier Stelen | [Friedrichshafen](https://de.wikipedia.org/wiki/Friedrichshafen) |
+| Friedrichstadt | Brunnenhäuschen am Markt | [Friedrichstadt](https://de.wikipedia.org/wiki/Friedrichstadt) |
+| Geiselwind | Johannisbrunnen † | [Geiselwind](https://de.wikipedia.org/wiki/Geiselwind) |
+| Horn-Bad Meinberg | Brunnenhaus von 1768 † | [Horn-Bad Meinberg](https://de.wikipedia.org/wiki/Horn-Bad_Meinberg) |
+| Idstein | Laufbrunnen in Heftrich | [Liste der Kulturdenkmäler in Idstein](https://de.wikipedia.org/wiki/Liste_der_Kulturdenkm%C3%A4ler_in_Idstein) |
+| Jakobsbad | Jakobsbrunnen am Kronberg † | [Jakobsbad](https://de.wikipedia.org/wiki/Jakobsbad) |
+| Kapstadt | Adderley Street Fountain † | [Adderley Street](https://en.wikipedia.org/wiki/Adderley_Street) |
+| Kleve | Schwanenbrunnen † | [Kleve](https://de.wikipedia.org/wiki/Kleve) |
+| Königsbrunn | Brunnen an der Hochstiftstraße † | [Königsbrunn](https://de.wikipedia.org/wiki/K%C3%B6nigsbrunn) |
+| Lahnstein | Eiserner Pumpbrunnen | [Liste der Kulturdenkmäler in Lahnstein](https://de.wikipedia.org/wiki/Liste_der_Kulturdenkm%C3%A4ler_in_Lahnstein) |
+| Landshut | Narrenbrunnen an der Altstadt † | [Altstadt (Landshut)](https://de.wikipedia.org/wiki/Altstadt_%28Landshut%29) |
+| Lörrach | Marktbrunnen aus Jurakalk † | [Lörracher Skulpturenweg](https://de.wikipedia.org/wiki/L%C3%B6rracher_Skulpturenweg) |
+| Malmö | Fem fontäner och ett klot † | [Gustav Adolfs torg, Malmö](https://sv.wikipedia.org/wiki/Gustav_Adolfs_torg,_Malm%C3%B6) |
+| Newport Beach | Iris Fountain † | [Fashion Island](https://en.wikipedia.org/wiki/Fashion_Island) |
+| Paderborn | Neptun am Dom † | [Paderborn](https://de.wikipedia.org/wiki/Paderborn) |
+| Pfronten | Burgbrunnen auf Falkenstein † | [Liste der Baudenkmäler in Pfronten](https://de.wikipedia.org/wiki/Liste_der_Baudenkm%C3%A4ler_in_Pfronten) |
+| Prien am Chiemsee | Katharina am Markt | [Liste der Baudenkmäler in Prien am Chiemsee](https://de.wikipedia.org/wiki/Liste_der_Baudenkm%C3%A4ler_in_Prien_am_Chiemsee) |
+| Rastatt | Bernhardusbrunnen | [Bernhardusbrunnen](https://de.wikipedia.org/wiki/Bernhardusbrunnen) |
+| Rattenberg | Notburgabrunnen † | [Liste der denkmalgeschützten Objekte in Rattenberg (Tirol)](https://de.wikipedia.org/wiki/Liste_der_denkmalgesch%C3%BCtzten_Objekte_in_Rattenberg_%28Tirol%29) |
+| Rendsburg | Gerhard-Brunnen † | [Rendsburg](https://de.wikipedia.org/wiki/Rendsburg) |
+| Reutte (Österreich) | Florian am Kög | [Liste der denkmalgeschützten Objekte in Reutte](https://de.wikipedia.org/wiki/Liste_der_denkmalgesch%C3%BCtzten_Objekte_in_Reutte) |
+| Rüdesheim | Säulenpumpe am Rhein | [Liste der Kulturdenkmäler in Rüdesheim am Rhein](https://de.wikipedia.org/wiki/Liste_der_Kulturdenkm%C3%A4ler_in_R%C3%BCdesheim_am_Rhein) |
+| Schneverdingen | Stadtbrunnen in der Heide † | [Schneverdingen](https://de.wikipedia.org/wiki/Schneverdingen) |
+| Seefeld in Tirol | Maria am Dorfplatz | [Liste der denkmalgeschützten Objekte in Seefeld in Tirol](https://de.wikipedia.org/wiki/Liste_der_denkmalgesch%C3%BCtzten_Objekte_in_Seefeld_in_Tirol) |
+| Soest | Freiligrath-Brunnen † | [Soest](https://de.wikipedia.org/wiki/Soest) |
+| Soltau | Heiratsbrunnen † | [Soltau](https://de.wikipedia.org/wiki/Soltau) |
+| Speyer | Brezelbrunnen | [Liste der Kulturdenkmäler in Speyer](https://de.wikipedia.org/wiki/Liste_der_Kulturdenkm%C3%A4ler_in_Speyer) |
+| Timmendorfer Strand | Seepferdchenbrunnen † | [Timmendorfer Strand](https://de.wikipedia.org/wiki/Timmendorfer_Strand) |
+| Traben-Trarbach | Ziehbrunnen von 1754 | [Liste der Kulturdenkmäler in Traben-Trarbach](https://de.wikipedia.org/wiki/Liste_der_Kulturdenkm%C3%A4ler_in_Traben-Trarbach) |
+| Uelzen | Friedrich-Ebert-Brunnen † | [Uelzen](https://de.wikipedia.org/wiki/Uelzen) |
+| Ulrichstein | Dorfbrunnen bei den Linden | [Ulrichstein](https://de.wikipedia.org/wiki/Ulrichstein) |
+| Vohenstrauß | Granitbrunnentrog von 1852 † | [Liste der Baudenkmäler in Vohenstrauß](https://de.wikipedia.org/wiki/Liste_der_Baudenkm%C3%A4ler_in_Vohenstrau%C3%9F) |
+| Wurzen | Ringelnatz am Markt † | [Wurzen](https://de.wikipedia.org/wiki/Wurzen) |
+| Wüstenrot | Taufstein auf der Treppe † | [Wüstenrot](https://de.wikipedia.org/wiki/W%C3%BCstenrot) |
+| Zgorzelec | Trinkbrunnen an der Daszyńskiego † | [Liste der Brunnen, Denkmäler und Skulpturen in Zgorzelec](https://de.wikipedia.org/wiki/Liste_der_Brunnen,_Denkm%C3%A4ler_und_Skulpturen_in_Zgorzelec) |
 
 ## Zweite Recherche
 
@@ -140,20 +210,33 @@ Diese 61 Vorbilder ersetzen frühere freie Entwürfe. Der Brunnen in Saarbrücke
 | Würzburg | Frankoniabrunnen | [Frankoniabrunnen](https://de.wikipedia.org/wiki/Frankoniabrunnen) |
 | Zürich | Rosenbrunnen | [BrunnenTV, Zürich](../src/data-orte-chat.js) |
 
-## Überarbeitete Anlagen
+## Bereits vorhandene Vorbilder und Motive
 
-Die bereits im Spiel benannten Vorbilder haben unter anderem hier eigene Aufbauten bekommen.
+Auch bei schon benannten Brunnen sind einzelne Aufbauten überarbeitet. Hanau greift das Märchenmotiv der Brüder Grimm auf, Augsburg den Ursprung von BrunnenTV. In Kassel ist Herkules aus dem Bergpark eine kleine Brunnenfigur. Diese drei Spielmotive sind besonders frei interpretiert.
 
+- [Aachen · Karlsbrunnen (Aachen)](https://de.wikipedia.org/wiki/Karlsbrunnen_%28Aachen%29)
+- [Augsburg · BrunnenTV, der Ursprung](../src/game/brunnentexte.js)
+- [Bamberg · Gabelmann](https://de.wikipedia.org/wiki/Gabelmann)
 - [Berlin · Neptunbrunnen (Berlin)](https://de.wikipedia.org/wiki/Neptunbrunnen_%28Berlin%29)
+- [Bern · Gerechtigkeitsbrunnen (Bern)](https://de.wikipedia.org/wiki/Gerechtigkeitsbrunnen_%28Bern%29)
+- [Braunschweig · Eulenspiegel-Brunnen (Braunschweig)](https://de.wikipedia.org/wiki/Eulenspiegel-Brunnen_%28Braunschweig%29)
 - [Brüssel · Manneken Pis](https://en.wikipedia.org/wiki/Manneken_Pis)
 - [Chicago · Buckingham Fountain](https://en.wikipedia.org/wiki/Buckingham_Fountain)
+- [Frankfurt am Main · Gerechtigkeitsbrunnen (Frankfurt am Main)](https://de.wikipedia.org/wiki/Gerechtigkeitsbrunnen_%28Frankfurt_am_Main%29)
 - [Genf · Jet d’eau](https://de.wikipedia.org/wiki/Jet_d%E2%80%99eau)
+- [Hanau · BrunnenTV, das Märchenmotiv](../src/game/brunnentexte.js)
+- [Kassel · Herkules (Kassel)](https://de.wikipedia.org/wiki/Herkules_%28Kassel%29)
 - [Kopenhagen · Gefion Fountain](https://en.wikipedia.org/wiki/Gefion_Fountain)
+- [Köln · Heinzelmännchenbrunnen](https://de.wikipedia.org/wiki/Heinzelm%C3%A4nnchenbrunnen)
 - [Mainz · Marktbrunnen (Mainz)](https://de.wikipedia.org/wiki/Marktbrunnen_%28Mainz%29)
 - [München · Fischbrunnen (München)](https://de.wikipedia.org/wiki/Fischbrunnen_%28M%C3%BCnchen%29)
+- [Nürnberg · Schöner Brunnen (Nürnberg)](https://de.wikipedia.org/wiki/Sch%C3%B6ner_Brunnen_%28N%C3%BCrnberg%29)
 - [Rom · Trevi Fountain](https://en.wikipedia.org/wiki/Trevi_Fountain)
 - [Salzburg · Residenzbrunnen](https://en.wikipedia.org/wiki/Residenzbrunnen)
+- [Stuttgart · Galateabrunnen (Stuttgart)](https://de.wikipedia.org/wiki/Galateabrunnen_%28Stuttgart%29)
+- [Valletta · Tritons’ Fountain](https://en.wikipedia.org/wiki/Tritons%E2%80%99_Fountain)
 - [Wien · Hochstrahlbrunnen](https://de.wikipedia.org/wiki/Hochstrahlbrunnen)
+- [Wiesbaden · Kochbrunnen](https://de.wikipedia.org/wiki/Kochbrunnen)
 
 ## Nach Änderungen
 
