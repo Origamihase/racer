@@ -2,28 +2,37 @@
 
 Die Miniaturen passen auf die vorhandenen Verkehrsinseln. Silhouette, Aufbau und Wasserbild orientieren sich an den Vorbildern. Steinfarben, Höhen, Strahlzahlen und Figurengruppen sind für die Spielwelt vereinfacht. Die Wertung misst das Modell. Historische Angaben im Chat beziehen sich auf das Original.
 
-Von den 427 Orten haben 405 ein bekanntes Vorbild oder ein in BrunnenTV beschriebenes Motiv. 382 davon sind neu. Bei 287 Anlagen ist der Aufbau näher bekannt, bei 118 nur ein Teil. Bei knappen Reiseberichten ist nur das beschriebene Detail belegt. So sind in Funchal die beiden Brunnen, in Konstanz der Pinguin und in Zürich die Rosen überliefert. Die restliche Gestaltung und teils auch die Namen sind frei ergänzt.
+Von den 427 Orten haben 426 ein bekanntes Vorbild oder ein in BrunnenTV beschriebenes Motiv. 403 davon sind neu. Bei 297 Anlagen ist der Aufbau näher bekannt, bei 129 nur ein Teil. Bei knappen Reiseberichten ist nur das beschriebene Detail belegt. So sind in Funchal die beiden Brunnen, in Konstanz der Pinguin und in Zürich die Rosen überliefert. Die restliche Gestaltung und teils auch die Namen sind frei ergänzt.
 
-Die übrigen 22 Orte haben eigene Entwürfe. Der [Brunnenpass](../src/world/kit/brunnenpass.js) hält Figur, Bauform und [Titel](../src/world/kit/brunnen-namen.js) zusammen. Beim Hinzufügen eines Vorbilds bleiben die anderen Namen an ihre Motive gebunden. Die SkylineTV-LIVE-Stadt behält ihre eigene Sonderregel ohne Figur. Die Einfassung nimmt bei den freien Entwürfen die beiden Farben aus dem Spielwappen auf.
+Einzig die erfundene SkylineTV-LIVE-Stadt hat einen ganz freien Entwurf. Der [Brunnenpass](../src/world/kit/brunnenpass.js) hält Figur, Bauform und Titel zusammen. Für künftige Ziele ohne Vorlage gibt es weiterhin freie Entwürfe mit den beiden Farben aus dem Spielwappen.
 
 ## Vierte Recherche
 
-Diese Runde ersetzt 199 freie Entwürfe. Bei 138 Anlagen geben Fotos, Pläne oder Texte die Form genauer vor. In Wolfsburg liegt das Rad des Pfaus als Mosaik auf dem Boden. In Meldorf tragen beide Pumpen die bunten Strickhüllen vom Foto. Für die übrigen 61 gibt es Teilvorlagen. In Suonenjoki ist zum Beispiel das Dach des früheren öffentlichen Brunnens erhalten. Der Schacht darunter ist im Spiel ergänzt. Der Lagunenbrunnen in Krausnick vereint die Hütten, Felsen und Wasserfälle eines Badebeckens auf einer Verkehrsinsel.
+Diese Runde ersetzt 220 freie Entwürfe. Bei 148 Anlagen geben Fotos, Pläne oder Texte die Form genauer vor. In Wolfsburg liegt das Rad des Pfaus als Mosaik auf dem Boden. In Meldorf tragen beide Pumpen die bunten Strickhüllen vom Foto. Für die übrigen 72 gibt es Teilvorlagen. In Suonenjoki ist zum Beispiel das Dach des früheren öffentlichen Brunnens erhalten. Der Schacht darunter ist im Spiel ergänzt. Der Lagunenbrunnen in Krausnick vereint die Hütten, Felsen und Wasserfälle eines Badebeckens auf einer Verkehrsinsel.
 
-Die [Erinnerungen aus Zilshausen](https://www.zilshausen.de/seite/469627/erinnerungen.html) nennen zwei oder drei steinerne Tröge am alten Backhaus. Die Miniatur zeigt die beiden mit überlieferter Funktion. Eimer und Rübenkorb ergänzen die Szene. Großarl verbindet einen Hinweis aus dem heutigen Ortsrundgang mit dem Motiv aus Carl Goebels Dorfansicht. Ob der heutige Brunnen so aussieht, ist offen.
+Die [Erinnerungen aus Zilshausen](https://www.zilshausen.de/seite/469627/erinnerungen.html) nennen zwei oder drei steinerne Tröge am alten Backhaus. Die Miniatur zeigt die beiden mit überlieferter Funktion. Eimer und Rübenkorb ergänzen die Szene.
 
 Zwei historische Fotografien zeigen Details bis hin zum Verlauf der Fliesen und der Neigung der Wasserrinne. Für Netzschkau diente die Aufnahme von Siegfried Bregulla vom Februar 1998 als Vorlage. Die Farben der Fliesen sind frei gewählt. Für das Kartenziel Lappland steht der Ziehbrunnen in Lokka in der Gemeinde Sodankylä. Samuli Paulaharju fotografierte ihn 1937 vor dem Stall (Finnish Heritage Agency, KK3490:7130).
 
-Für Dinxperlo ist die Fontäne im Teich des Welinkbos zu sehen. Bei Fuldabrück ist von oben eine achteckige Fläche erkennbar. Der Rost ist eine freie Ergänzung. In Hemmoor und Kehrig zeigen Luftbilder am eingetragenen Standort eine längliche Anlage bzw. ein kleines Rechteck am Platz. Die Miniaturen deuten diese Umrisse als Wasserlauf im Steinbett und als schmalen Trog. Ausläufe, Höhen und Materialien sind dort frei gewählt.
+### Die letzten 29 Orte
+
+Zwölf Anlagen lassen sich anhand von Bildern oder Beschreibungen genauer gestalten. Für 16 weitere belegen die Quellen einzelne Merkmale, eine Nutzung oder den Standort. Rex übernimmt einen Brunnen aus dem Kernort derselben Gemeinde. Die Spielorte zeigen die Modelle auf der jeweiligen Verkehrsinsel. Das ist keine Wegbeschreibung zum Original.
+
+- **Rex und Petersberg.** Der Pavillon mit Sitzbank, Steinsäulen und hellen Pflasterbändern steht an der Straße An der Blumenmauer in Petersberg. Für Rex selbst ist kein öffentlicher Brunnen belegt. In der normalen Folge fragt OMI deshalb „Was macht denn dieser Brunnen in Rex? Der steht doch sonst in Petersberg!“ Der Chat verrät die Pointe vorher nicht. Petersberg selbst bekommt die dunkle Stele des Petrusbrunnens auf dem rund gepflasterten Platz. Beide Miniaturen beruhen auf Ortsfotos und Luftbildern.
+- **Dorfplätze.** In Auerswalde trägt der Osterbrunnen vom Wanderweg bunte Eier und rosa Ketten. Dinxperlo bekommt die Bodendüsen am Prins Clausplein. In Fuldabrück zeigt das Gemeindefoto die Figurengruppe am Rathaus teilweise verdeckt. Das Luftbild ergänzt die Beckenform. In Großarl liegen die Holzrinnen des Almbrunnens über Felsen. In Kehrig sitzt das spitze Schieferdach auf einem runden Schacht. In Hemmoor ist der längliche Umriss im Luftbild erkennbar, Ausläufe und Höhen sind frei ergänzt.
+- **Quellen und Speicher.** Bei Elend liegen Kies und Moos im Quellbett, in Torfhaus führt der Bohlensteg um den Radauborn. Die Vorlagen stammen aus den Steckbriefen 1 und 69 des Nationalparks Harz. Die Regenklappe am Finnshop auf Helgoland führt Wasser am Speicher vorbei, wenn die Zisterne voll ist. In Prora ist vom stillgelegten Zwischenspeicher der verschraubte Gussdeckel zu sehen.
+- **Historische Motive.** In Dassow-Vorwerk sind der Brunnen auf dem Brink, die Eiche und die Informationstafel belegt. In Röttle plante Ellen Johansson einen Hausbrunnen. Seine Winde ist frei ergänzt, die Beerensträucher stammen aus der Beschreibung ihres Gartens. In Wieda erinnert die Flaschenkiste an die Mineralwasserfabrik am Bohlweg. Der Sauerbrunnen ist für 1909 belegt.
+- **Zapfstellen.** In Bröllin sind die Trinkwasserstellen des Festivals am Schloss ausgeschildert. Die Wasserstelle in Hodenhagen ist saisonal, die in Hellesylt gehört zum Campingplatz und ist für Gäste bestimmt. In Köckern sind an beiden Seiten der Autobahn Wasserhähne eingetragen, in Laboe einer am Hafen. Die Gemeinde nennt für Halhjem den Fährkai und beschreibt die Schlauchanschlüsse. Das Foto zeigt eine andere Pumpstation desselben Netzes. In Pont-de-l’Isère hat der Name des Rastplatzes die Weltkugel angeregt. Diese Stationen belegen die Nutzung. Die Aufbauten sind für das Spiel entworfen.
+- **Wassergewinnung und Wärme.** Für Lutterberg ist die Wassergewinnungsanlage 03152026107 verzeichnet. Der Plan für Warder sieht einen Brunnen am Langwedeler Weg vor, der heutige Betrieb ist offen. Der Ortschaftsrat von Zinnwald-Georgenfeld nennt landwirtschaftlich genutzte Brunnen. In Neustadt-Glewe zeigen zwei Bohrköpfe das Prinzip der Geothermieanlage. In Volente steht ein Hausbrunnen stellvertretend für die örtlichen Bohrungen. Rohrfarben, Ventile und Instrumente sind Modellentscheidungen.
+
+### Quellen der vierten Recherche
 
 Die Fotos und Beschreibungen dienen als Vorlage für eigene, vereinfachte 3D-Modelle. Die Bilder selbst gehören nicht zum Spiel. Die Texte zum Original beziehen sich nur auf belegte Merkmale. Die Modellnamen können vom amtlichen Namen abweichen. Ein † kennzeichnet eine Teilvorlage. Wo nur ein Standort belegt ist, sind Form und Schmuck frei gestaltet. Die Namen in der ersten Spalte sind die Ortskennungen der Karte.
 
 Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright), ODbL. Die Luftbilder dienen der Orientierung. Die Links führen zu den jeweiligen Ausschnitten.
 
-- Dinxperlo – PDOK, Luchtfoto 2025
-- Fuldabrück – Hessische Verwaltung für Bodenmanagement und Geoinformation, DOP20
+- Fuldabrück, Petersberg und die Vorlage für Rex – Hessische Verwaltung für Bodenmanagement und Geoinformation, DOP20
 - Hemmoor – LGLN (2026), [Creative Commons Namensnennung – 4.0 International](https://creativecommons.org/licenses/by/4.0/)
-- Kehrig – © GeoBasis-DE / [LVermGeoRP](https://www.lvermgeo.rlp.de/), [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0), DOP20 von 2019
 
 | Ort | Name im Spiel | Vorlage |
 | --- | --- | --- |
@@ -32,6 +41,7 @@ Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/cop
 | Aldenhoven | Pumpe Dürboslar | [Foto](https://commons.wikimedia.org/wiki/File:Aldenhoven-D%C3%BCrboslar_Denkmal-Nr._10,_St.-Ursula-Stra%C3%9Fe_%2813%29.jpg) · [de.wikipedia.org](https://de.wikipedia.org/wiki/Liste_der_Baudenkm%C3%A4ler_in_Aldenhoven) |
 | Alfeld | Eierbogen | [urlaub.nuernberger-land.de](https://urlaub.nuernberger-land.de/detail/id=60f12cfefa700d6cb9f9eb56) |
 | Alsfeld | Grabbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Alsfeld,_Grabbrunnen,_Brunnen.JPG) |
+| Auerswalde | Auerswalder Osterkrone | [Foto](https://commons.wikimedia.org/wiki/File:Osterbrunnen_Auerswalde_2025_%283%29.jpg) |
 | Bacharach | Neurather Laufbrunnen | [bacharach.de](https://www.bacharach.de/en/a-laufbrunnen) |
 | Bad Hindelang | Salzfahrerbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:AIMG_2592_Bad_Hindelang_Salzfahrerbrunnen.jpg) |
 | Bad Kreuznach | Originalebrunnen | [bad-kreuznach.de](https://www.bad-kreuznach.de/buergerservice/tourismus-kultur-sport/stadtportraet/die-stadtoriginale-des-kornmarktbrunnens/) |
@@ -52,6 +62,7 @@ Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/cop
 | Bottrop | Stadtgartenfontäne | [Foto](https://commons.wikimedia.org/wiki/File:Bottrop_-_Im_Stadtgarten_-_Stadtgarten_04_ies.jpg) |
 | Branham | Toubin-Zisterne | [downtownbrenham.com](https://downtownbrenham.com/accounts/toubin-park/) |
 | Bruchsal | Joß-Fritz-Brunnen | [Foto](https://commons.wikimedia.org/wiki/File:UntergrombachBrunnenganz.jpg) |
+| Bröllin | Festivalbrunnen am Schloss † | [detectclassic.com](https://detectclassic.com/festival/about/faq) |
 | Burghaun | Steinbacher Dorfbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Steinbach_%28Burghaun%29,_Brunnen_Dorfstra%C3%9Fe.jpg) |
 | Burnhaupt-le-Haut | Fontaine pliée | [Foto](https://commons.wikimedia.org/wiki/File:Fontaine_sur_la_place_centrale_de_Burnhaup-le-Haut.jpg) |
 | Büsingen am Hochrhein | Radlerbrunnen † | [OpenStreetMap](https://www.openstreetmap.org/node/3454433596) |
@@ -64,15 +75,17 @@ Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/cop
 | Clausthal-Zellerfeld | Marktbrunnen Altenau | [wanderhoernchen.de](https://www.wanderhoernchen.de/DIA/E6_02_FallerslebenGoettingen/Scharzfeld-Altenau/index.html) |
 | Comunità montana della Valtellina di Sondrio | Fontana di Piazza Quadrivio | [visitasondrio.it](https://www.visitasondrio.it/esperienza/piazza-quadrivio/) · [rete.comuni-italiani.it](https://rete.comuni-italiani.it/foto/2008/10314) |
 | Corte Belluno | Fontana 1868 | [ilgazzettino.it](https://www.ilgazzettino.it/pay/belluno_pay/cortina_l_acqua_canta_di_nuovo_nel_centro_di_cortina_e_stata_riattivata-4666970.html) · [OpenStreetMap](https://www.openstreetmap.org/node/2721631662) |
+| Dassow | Brunnen auf dem Brink † | [Dassower Hefte 14, S. 20–21](https://dassow-tourismus.de/wp-content/uploads/2022/10/Heft14-Bildschirm.pdf#page=22) |
 | Dautphetal | Jungfernbrunnen | [dautphetal.de](https://www.dautphetal.de/leben-freizeit/sehenswertes/jungfernbrunnen-buchenau/) |
 | Dettelbach | Postplatzbrunnen | [ngz-bayern.de](https://www.ngz-bayern.de/geschichtszeichen/018-%7C-die-dettelbacher-brunnen) |
 | Dettenheim | Rundschacht † | [OpenStreetMap](https://www.openstreetmap.org/way/487233629) |
 | Diemelsee | Florenbicker Quell † | [OpenStreetMap](https://www.openstreetmap.org/node/6535314345) |
 | Dießen am Ammersee | Steinblüte | [Foto](https://commons.wikimedia.org/wiki/File:Brunnen_am_Rathaus_Die%C3%9Fen_1.jpg) |
-| Dinxperlo | Welinkbos-Fontäne † | [OpenStreetMap](https://www.openstreetmap.org/node/12941473003) · [Luftbild PDOK](https://service.pdok.nl/hwh/luchtfotorgb/wms/v1_0?VERSION=1.1.1&SERVICE=WMS&REQUEST=GetMap&SRS=EPSG%3A4326&BBOX=6.49891466%2C51.86865527%2C6.49976014%2C51.86917733&WIDTH=420&HEIGHT=420&FORMAT=image%2Fjpeg&STYLES=&LAYERS=2025_orthoHR) |
+| Dinxperlo | Prins Clausplein | [okra.nl](https://www.okra.nl/nl/nieuws/dixperlo-town-square-opening/) |
 | Dithmarschen | Strickpumpen | [alamy.com](https://www.alamy.com/brunnen-am-marktplatz-in-meldorf-image385744660.html) |
 | Edertal | Vogelbrunnen am Edersee | [online-destination.de](https://www.online-destination.de/deutschland/nordhessen/waldecker-land/edertal-vogelbrunnen.html) |
 | Eichenzell | Gartenfontäne † | [OpenStreetMap](https://www.openstreetmap.org/way/412941966) |
+| Elend | Elendsbergquelle | [Nationalpark Harz, Elendsbergquelle](https://www.nationalpark-harz.de/de/downloads/schriftenreihe/Band15_Quellen.pdf#page=61) |
 | Ellwangen | Priestergasse | [Foto](https://commons.wikimedia.org/wiki/File:Fountain_Priestergasse,_Ellwangen,_Germany_Mar_25,_2024_12-29-20_PM.jpeg) |
 | Elmshorn | Mühlsteinbrunnen | [kunstverein-elmshorn.de](https://www.kunstverein-elmshorn.de/skulptur/manfred-sihle-wissel-muehlsteinbrunnen/) |
 | Enschede | Gänse auf dem Felsen | [Foto](https://commons.wikimedia.org/wiki/File:Enschede_Fontein.jpg) |
@@ -84,7 +97,7 @@ Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/cop
 | Friedrichsdorf | Houiller Platz | [Foto](https://commons.wikimedia.org/wiki/File:Friedrichsdorf_Houiller_Platz_Brunnen_1.jpg) |
 | Fränkisch-Crumbach | Dr.-Schüller-Brunnen † | [OpenStreetMap](https://www.openstreetmap.org/node/727629351) |
 | Fulda | Palaisbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Fulda_-_Brunnen_vor_dem_Palais_von_der_Tann.JPG) |
-| Fuldabrück | Bergshäuser Achteck † | [OpenStreetMap](https://www.openstreetmap.org/node/11026207563) · [Luftbild HVBG](https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows?VERSION=1.1.1&SERVICE=WMS&REQUEST=GetMap&SRS=EPSG%3A4326&BBOX=9.49762133%2C51.26179789%2C9.49802407%2C51.26204991&WIDTH=420&HEIGHT=420&FORMAT=image%2Fjpeg&STYLES=&LAYERS=he_dop20_rgb) |
+| Fuldabrück | Brunnen in Dörnhagen | [fuldabrueck.de](https://www.fuldabrueck.de/aktuelles/2025/august) · [Luftbild HVBG](https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows?VERSION=1.1.1&SERVICE=WMS&REQUEST=GetMap&SRS=EPSG%3A4326&BBOX=9.49348345%2C51.23025849%2C9.49375655%2C51.23042951&WIDTH=420&HEIGHT=420&FORMAT=image%2Fjpeg&STYLES=&LAYERS=he_dop20_rgb) |
 | Gelbensande | Jagdschlosspumpe | [Foto](https://commons.wikimedia.org/wiki/File:Jagdschloss_wasserpumpe.jpg) · [de.wikipedia.org](https://de.wikipedia.org/wiki/Liste_der_Baudenkmale_in_Gelbensande) |
 | Gelnhausen | Höchster Frosch | [Foto](https://commons.wikimedia.org/wiki/File:Frosch-Brunnen_GN-Hoechst.jpg) |
 | Gersfeld | Nasenbrunnen in Gersfeld † | [OpenStreetMap](https://www.openstreetmap.org/node/7129168002) |
@@ -92,23 +105,27 @@ Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/cop
 | Gmund am Tegernsee | Florian | [Foto](https://commons.wikimedia.org/wiki/File:Gmund_Floriansdenkmal.JPG) |
 | Greifswald | Greifenbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:HGW_Zenichowski_Greifenbrunnen_002.JPG) |
 | Grindelwald | Trinksäule † | [OpenStreetMap](https://www.openstreetmap.org/node/9947825750) |
-| Großarl | Goebels Dorfplatz † | [Dorfplatz von Carl Goebel](https://commons.wikimedia.org/wiki/File:Carl_Goebel_Dorfplatz_in_Gro%C3%9Farl.jpg) · [grossarltal.info](https://www.grossarltal.info/de/touren/grossarl-ortsrundgang.html) |
+| Großarl | Almbrunnen am Sinnesweg | [salzburgerland.com](https://www.salzburgerland.com/de/magazin/grossarler-sinnesweg/) |
 | Großpösna | Güldengossa | [Foto](https://commons.wikimedia.org/wiki/File:Gueldengossa_Schloss.jpg) |
 | Gräfenhainichen | Dreisitz | [komoot.com](https://www.komoot.com/de-de/highlight/2911561) |
 | Gründau | Museumspumpe † | [OpenStreetMap](https://www.openstreetmap.org/node/5682867362) |
 | Hagen | Bodelschwinghbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Hagen-Wehringhausen_Bodelschwinghbrunnen.jpg) |
 | Haidt | Haidter Dorfpumpe | [mainpost.de](https://www.mainpost.de/regional/kitzingen/spende-fuer-dorfbrunnen-art-10006181) |
+| Halhjem | Wasserposten am Fährkai † | [bjornafjorden.kommune.no](https://www.bjornafjorden.kommune.no/veg-vatn-avlop-og-boss/vatn-og-avlop/vassforsyning/her-finn-du-tappepunkt-for-vatn/) |
 | Halsskov | Halsskovs Springvand † | [OpenStreetMap](https://www.openstreetmap.org/node/13952556216) |
 | Hameln | Rattenfängerbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Hameln_New_Pier_Piper_Fountain.jpg) |
 | Hammersbach | Marköbeler Brunnen † | [OpenStreetMap](https://www.openstreetmap.org/way/599279529) |
 | Haunetal | Haunetaler Brunnenhaus † | [OpenStreetMap](https://www.openstreetmap.org/way/471683083) |
 | Haverslev | Tiefbrunnen † | [haverslevvand.dk](https://haverslevvand.dk/information) |
 | Heide | St.-Georg-Brunnen | [Foto](https://commons.wikimedia.org/wiki/File:St._Georg-Brunnen_%28Heide%29_jm20773.jpg) |
+| Helgoland | Regenklappe | [Düne 1, Thorsten Falke, Bild des Tages vom 25. Februar 2020](https://www.duene1.de/) |
+| Hellesylt | Wasserhahn am Zeltplatz † | [drikkeposten.no](https://drikkeposten.no/sted/drikkevann-hellesylt-camping-n13957005954/) · [OpenStreetMap](https://www.openstreetmap.org/node/13957005954) |
 | Hemmoor | Steinbett am Rathausplatz † | [OpenStreetMap](https://www.openstreetmap.org/node/1739610148) · [Luftbild LGLN](https://opendata.lgln.niedersachsen.de/doorman/noauth/dop_wms?VERSION=1.1.1&SERVICE=WMS&REQUEST=GetMap&SRS=EPSG%3A4326&BBOX=9.15784481%2C53.68688418%2C9.15837679%2C53.68719922&WIDTH=420&HEIGHT=420&FORMAT=image%2Fjpeg&STYLES=&LAYERS=ni_dop20) |
 | Hennigsdorf | Brunnen am Havelplatz | [Foto](https://commons.wikimedia.org/wiki/File:Brunnen_Havelplatz_Hennigsdorf_02.jpg) |
 | Hermeskeil | De Perdsbor | [Foto](https://commons.wikimedia.org/wiki/File:De_Perdsbor.jpg) |
 | Hilpoltstein | Osterkrone | [Foto](https://commons.wikimedia.org/wiki/File:Osterbrunnen_vor_dem_Rathaus_Hilpoltstein.JPG) |
 | Hirtshals | Jepsens Plads † | [skipperposten.dk](https://skipperposten.dk/Side/Artikel/1897) · [OpenStreetMap](https://www.openstreetmap.org/node/11061472207) |
+| Hodenhagen | Am Volksloh † | [OpenStreetMap](https://www.openstreetmap.org/node/12513034444) |
 | Illertissen | Martinsbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Illertissen_Brunnen.JPG) |
 | Inglewood | Pillar of Justice Fountain † | [OpenStreetMap](https://www.openstreetmap.org/way/472440479) |
 | Ismaning | Schlossparkbrunnen | [ismaning.de](https://ismaning.de/kultur-freizeit/schlossanlage/schlosspark-ismaning/) |
@@ -117,7 +134,7 @@ Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/cop
 | Jüchen | Brunnenplatz Bedburdyck † | [OpenStreetMap](https://www.openstreetmap.org/node/376387972) |
 | Kajaanin seutukunta | Kajaanis Wasserrechteck † | [OpenStreetMap](https://www.openstreetmap.org/way/706819936) |
 | Kappeln | Kappelner Stadtbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Stadtbrunnen_Kappeln_1.jpg) |
-| Kehrig | Kehriger Dorftrog † | [OpenStreetMap](https://www.openstreetmap.org/node/6880533024) · [Luftbild LVermGeoRP](https://geo4.service24.rlp.de/wms/rp_hkdop20.fcgi?VERSION=1.1.1&SERVICE=WMS&REQUEST=GetMap&SRS=EPSG%3A4326&BBOX=7.22384893%2C50.28121169%2C7.22410247%2C50.28137371&WIDTH=420&HEIGHT=420&FORMAT=image%2Fjpeg&STYLES=&LAYERS=rp_dop20_rgb_2019) |
+| Kehrig | Kehriger Schieferdach | [eifel.info](https://www.eifel.info/pois/ortsgemeinde-kehrig) |
 | Key West | Katzentränke | [Foto](https://commons.wikimedia.org/wiki/File:Hemingway-House-08.jpg) · [secretmiami.com](https://secretmiami.com/ernest-hemingway-home-and-museum-urinal-turned-garden-fountain-for-cats-key-west/) |
 | Kiel | Sprottenbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Brunnen_%28Frauke_Wehberg_%29_02_%2853286719774%29.jpg) |
 | Kirchheim | Schachtlüfter † | [OpenStreetMap](https://www.openstreetmap.org/node/1387608482) |
@@ -125,7 +142,9 @@ Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/cop
 | Kranenburg | Hörnerbrunnen | [kranenburg.de](https://www.kranenburg.de/rat-verwaltung/rathaus/pressemitteilungen/unser-brunnen-sucht-ein-neues-zuhause-jetzt-standort) |
 | Krausnick | Lagunenbrunnen † | [tropical-islands.de](https://www.tropical-islands.de/tropical-world-gebiete/tropische-gewaesser/lagune) · [de.wikipedia.org](https://de.wikipedia.org/wiki/Tropical_Islands) |
 | Kreuzlingen | Klosterhofbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Brunnen_im_Hof_des_ehem._Kloster_Kreuzlingen.jpg) |
+| Köckern | Rasthof-Duo † | [Köckern Ost](https://www.openstreetmap.org/node/4753911025) · [Köckern West](https://www.openstreetmap.org/node/9457725101) |
 | Königstein im Taunus | Dr.-Georg-Pingler-Brunnen | [Foto](https://commons.wikimedia.org/wiki/File:K%C3%B6nigstein,_Pingler-Brunnen.JPG) |
+| Laboe | Hafenzapfstelle † | [OpenStreetMap](https://www.openstreetmap.org/node/13143964350) |
 | Lahden seutukunta | Vesiurut | [fi.wikipedia.org](https://fi.wikipedia.org/wiki/Vesiurut_%28suihkul%C3%A4hde%29) |
 | Lahnau | Brunnen von Waldgirmes † | [de.wikipedia.org](https://de.wikipedia.org/wiki/R%C3%B6misches_Forum_Lahnau-Waldgirmes) |
 | Lake Buena Vista | Wasserkrone | [Foto](https://commons.wikimedia.org/wiki/File:Disney_Springs_%2823251296616%29.jpg) |
@@ -134,6 +153,7 @@ Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/cop
 | Lappland | Ziehbrunnen von Lokka | [Finnish Heritage Agency auf Europeana](https://www.europeana.eu/de/item/2021009/_269049D61081CD390F87EA232423E9AA) |
 | Lauterbrunnen | Daubentrog † | [OpenStreetMap](https://www.openstreetmap.org/node/473719563) |
 | Leuna | Keramikbrunnen | [saalekreis.im-bild.org](https://saalekreis.im-bild.org/fotos/brunnen-wasserspiele/keramikbrunnen-leunawerke) |
+| Lutterberg | Wasserfassung † | [NLWKN, Wassergewinnungsanlagen](https://www.nlwkn.niedersachsen.de/download/142364/Liste_der_Wassergewinnungsanlagen_NLWKN_Stand_20.03.2019_.pdf#page=3) |
 | Lügde | Lügder Ziegenbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Ziegenbrunnen,_1,_L%C3%BCgde,_Landkreis_Lippe.jpg) |
 | Malente | Wasserband von Malente † | [OpenStreetMap](https://www.openstreetmap.org/way/388734303) |
 | Marburg | Mönchsbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:M%C3%B6nchsbrunnen_Marburg.jpg) |
@@ -152,6 +172,7 @@ Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/cop
 | Netzschkau | Wandbrunnen der Badeanstalt | [Deutsche Fotothek](https://www.deutschefotothek.de/documents/obj/33092380) |
 | Neuhausen am Rheinfall | Burgunwiese † | [OpenStreetMap](https://www.openstreetmap.org/way/1172568686) |
 | Neuhof | Brunnen am Dallesplatz | [neuhof-fulda.de](https://www.neuhof-fulda.de/freizeit-vereine/freizeit/) · [OpenStreetMap](https://www.openstreetmap.org/node/8286134535) |
+| Neustadt-Glewe | Erdwärme † | [tiefegeothermie.de](https://www.tiefegeothermie.de/projekte/neustadt-glewe) · [deutschlandfunk.de](https://www.deutschlandfunk.de/gruener-strom-aus-heissem-wasser-100.html) |
 | Neuwied | Neuwieder Marktbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Neuwied_088.jpg) |
 | Norderstedt | Reptilienbrunnen | [norderstedt.de](https://www.norderstedt.de/Politik-und-Rathaus/Rathaus-und-Verwaltung/Ansprechpartnerinnen-und-Ansprechpartner-von-A-Z/Hans-Joachim-Frielinghaus-geb-1937-Reptilienbrunnen-1997-.php?object=tx,3224.117.1&ModID=9&FID=3224.263.1&NavID=1087.93&alpha=R&kat=1%2C&sfort=1&sfplz=1) |
 | Nossen | Nossener Marktbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Nossen_Rathaus_%2801-3%29.jpg) |
@@ -162,16 +183,20 @@ Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/cop
 | Osijek | Wasserplatz von Osijek | [Foto](https://commons.wikimedia.org/wiki/File:Osjecka_fontana.jpg) |
 | Palma | Font de les Tortugues | [mapquest.com](https://www.mapquest.com/es/la-fuente-de-las-tortugas-525339729) |
 | Perth (Schottland) | Trinkbrunnen † | [OpenStreetMap](https://www.openstreetmap.org/node/13001884247) |
-| Petersberg | Hundebad † | [OpenStreetMap](https://www.openstreetmap.org/node/7490508228) |
+| Petersberg | Petrus im Kreis | [OpenStreetMap](https://www.openstreetmap.org/node/13955923887) · [Luftbild HVBG](https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows?VERSION=1.1.1&SERVICE=WMS&REQUEST=GetMap&SRS=EPSG%3A4326&BBOX=9.71159816%2C50.55794248%2C9.71209404%2C50.55825752&WIDTH=530&HEIGHT=530&FORMAT=image%2Fjpeg&STYLES=&LAYERS=he_dop20_rgb) |
 | Petra | Nymphäum von Petra † | [madainproject.com](https://madainproject.com/nymphaeum_%28petra%29) · [Foto](https://commons.wikimedia.org/wiki/File:Nymphaeum_Petra_Jordan1275.jpg) |
 | Pfungstadt | Wasserzeile † | [OpenStreetMap](https://www.openstreetmap.org/way/1479813876) |
 | Pohlheim | Grüninger Dorfpumpe † | [OpenStreetMap](https://www.openstreetmap.org/node/1568390986) |
+| Pont-de-l'Isère | Am 45. Breitengrad † | [whereitsfree.com](https://whereitsfree.com/france/pont-de-l-isere-26/eau-potable) · [OpenStreetMap](https://www.openstreetmap.org/node/4858513671) |
+| Prora | Schacht am Kieköwerberg | [bodendenkmal.wordpress.com](https://bodendenkmal.wordpress.com/2020/01/28/das-wasserwerk-auf-dem-kiekowerberg-in-prora/) |
+| Rex | An der Blumenmauer † | [Luftbild HVBG, An der Blumenmauer in Petersberg](https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows?VERSION=1.1.1&SERVICE=WMS&REQUEST=GetMap&SRS=EPSG%3A4326&BBOX=9.71293913%2C50.56020698%2C9.71342087%2C50.56051302&WIDTH=530&HEIGHT=530&FORMAT=image%2Fjpeg&STYLES=&LAYERS=he_dop20_rgb) |
 | Riedstadt | Goller Brünchen † | [OpenStreetMap](https://www.openstreetmap.org/node/348747435) |
 | Romanshorn | Wasserkugel | [Foto](https://commons.wikimedia.org/wiki/File:CHE_%E2%80%94_TG_%E2%80%94_Bezirk_Arbon_%E2%80%94_Gemeinde_Romanshorn_%E2%80%94_Romanshorn_Stadt_%E2%80%94_Seepark_%28Asco-Brunnen_%C2%B7_anim.%29_%E2%80%94_Mattes_2022-07-31.gif) |
 | Rovaniemi | Fontänen im Kirkkolampi | [facebook.com](https://www.facebook.com/thisisrovaniemi/posts/suihkul%C3%A4hde-fountain-kirkkolampi-96100-rovaniemi-lapland-finland-august-2026phot/1546618137263417/) · [fi.wikipedia.org](https://fi.wikipedia.org/wiki/Kirkkolampi_%28Rovaniemi%29) |
 | Roßhaupt | Fontána v Rozvadově † | [OpenStreetMap](https://www.openstreetmap.org/way/1025814160) |
 | Rumia | Fontanna w Janowie | [rumia.eu](https://rumia.eu/fontanna-w-janowie-zostala-uruchomiona-po-rocznej-przerwie) |
 | Rust | Fontänenreigen in Rust † | [OpenStreetMap](https://www.openstreetmap.org/node/3051026242) |
+| Röttle | Ellens Brunnen † | [grennamuseum.se](https://www.grennamuseum.se/ellen-johansson/) |
 | Rüdersdorf bei Berlin | Kronenachteck † | [OpenStreetMap](https://www.openstreetmap.org/way/321907894) |
 | Sankt Tönis | Maart-Pomp | [toenisvorst.de](https://www.toenisvorst.de/service-portal-und-verwaltung/pressemeldungen/erster-trinkwasserbrunnen-toenisvorst-ist-eroeffnet) |
 | Santo Domingo Este | Dos fuentes † | [OpenStreetMap](https://www.openstreetmap.org/way/227021100) · [OpenStreetMap](https://www.openstreetmap.org/way/227021098) |
@@ -203,21 +228,25 @@ Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/cop
 | Thun | Wasserträgerin | [Foto](https://commons.wikimedia.org/wiki/File:Brunnen_zur_Wassertr%C3%A4gerin_in_Thun.jpg) |
 | Titisee-Neustadt | Uhrmacherbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Neustadt-_Uhrmacherbrunnen_-_LABW_-_Staatsarchiv_Freiburg_W_134_Nr._073271a.jpg) |
 | Tokio | Wadakura-Brunnen | [Foto](https://commons.wikimedia.org/wiki/File:Wadakura_Fountain_park_1_2024_02.jpg) |
+| Torfhaus | Radauborn | [Nationalpark Harz, Radauborn](https://www.nationalpark-harz.de/de/downloads/schriftenreihe/Band15_Quellen.pdf#page=197) |
 | Trondheim | Ung mor med barn | [Foto](https://commons.wikimedia.org/wiki/File:Ung_mor_med_barn_-_Ilaparken_%28ca._1965_-_1985%29_%2816475547636%29.jpg) |
 | Vaduz | Brunnen am Roten Haus | [Foto](https://commons.wikimedia.org/wiki/File:2018-10-05_Liechtenstein,_Vaduz,_Brunnen_am_Roten_Haus_%28KPFC%29_01.jpg) |
 | Veitsbronn | Rathauswache | [Foto](https://commons.wikimedia.org/wiki/File:Rathausbrunnen_Veitsbronn.JPG) |
 | Verwaltungsgemeinschaft Bad Mergentheim | Milchlingsbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Marktplatz,_Marktbrunnen_Bad_Mergentheim_20230104_0254.jpg) |
 | Vilnius | Rathausplatzfontäne | [Foto](https://commons.wikimedia.org/wiki/File:Fountain_in_Town_hall_square1.JPG) |
+| Volente (Texas) | Trinity-Brunnen † | [terrafunded.com](https://terrafunded.com/wells/places/volente-tx) |
 | Volkmarsen | Sauerbrunnen † | [sauerbrunnen-volkmarsen.de](https://www.sauerbrunnen-volkmarsen.de/) |
 | VVG der Stadt Riedlingen | Riedlinger Georg | [Foto](https://commons.wikimedia.org/wiki/File:Georgsbrunnen_%28Riedlingen%29.jpg) |
 | Wacken | Förderbrunnen von Wacken | [wasserwerk-wacken.de](https://wasserwerk-wacken.de/wasserinfos/) |
 | Waldbreitbach | Schmiedebrunnen † | [OpenStreetMap](https://www.openstreetmap.org/node/7512703679) |
 | Walldorf | Erzählbrunnen | [moerfelden-walldorf.de](https://www.moerfelden-walldorf.de/de/rathaus/daten-fakten/stadtgeschichte/walldorfer-brunnen-erzaehlt/) |
+| Warder | Langwedeler Weg † | [Bebauungsplan 4, Änderung](https://www.warder.de/fileadmin/Gemeinde_Warder/Dateien/Bauleitplanung/B-Plan_Nr._4__1._AEnd/20240209/17_Warder_B-Plan-4__1.AEnd._-_Planzeichnung.pdf) · [Begründung zur Wasserversorgung](https://www.warder.de/fileadmin/Gemeinde_Warder/Dateien/Bauleitplanung/B-Plan_Nr._4/Begr.pdf) |
 | Warstein | Warsteiner Marktbrunnen † | [OpenStreetMap](https://www.openstreetmap.org/node/3249374371) |
 | Weeze | Wember Wandbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Weeze_Wemb_-_Schulstra%C3%9Fe_03_ies.jpg) |
 | Weingarten | Kindlesbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Weingarten_Kindlesbrunnen_Liebfrauenstra%C3%9Fe.jpg) |
 | Werl | Salinenbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Salinenbrunnen_in_Werl.jpg) |
 | Werne | Sprichwörterbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Werne-12-07-08_021.JPG) |
+| Wieda | Sauerbrunnen am Bohlweg † | [Chronik Wieda, Sauerbrunnen](https://chronik-wieda.de/Chronik-Wieda.pdf#page=8) |
 | Witzenhausen | Kump † | [OpenStreetMap](https://www.openstreetmap.org/node/417311089) |
 | Wolfsburg | Pfauenbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Wolfsburg_Pfauenbrunnen.jpg) |
 | Wurster Nordseeküste | Ebbe und Flut † | [OpenStreetMap](https://www.openstreetmap.org/node/6335447654) |
@@ -225,16 +254,8 @@ Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/cop
 | Wächtersbach | Schlossfontäne | [komoot.com](https://www.komoot.com/de-de/highlight/6686366) |
 | Zernez | Trinkbrunnen von Zernez | [Foto](https://commons.wikimedia.org/wiki/File:Trinkbrunnen_in_Zernez.jpg) |
 | Zilshausen | Laufbrunnen am Backes | [zilshausen.de](https://www.zilshausen.de/seite/469627/erinnerungen.html) |
+| Zinnwald-Georgenfeld | Feldbrunnen † | [Stellungnahme des Ortschaftsrats](https://www.rathaus-altenberg.de/bilder/2025/10/20250828-stellungnahme-stadt-altenberg-zinnwald-lithium-gmbh-rvp.pdf#page=71) |
 | Èze | Fontaine du village | [Foto](https://commons.wikimedia.org/wiki/File:France-002771B_-_Fountain_%2815796576619%29.jpg) |
-
-### Wo noch eine Vorlage fehlt
-
-Bei 21 realen Zielen reichen die Hinweise für einen Nachbau bisher nicht aus. Geprüft wurden unter anderem Ortschroniken, Denkmalverzeichnisse, Bilder auf Wikimedia Commons und die Umgebung auf OpenStreetMap. Ein kartierter Umriss kann schon die Form des Beckens belegen. Ein Punkt allein verrät darüber nichts.
-
-- In [Auerswalde](https://www.openstreetmap.org/node/10155310169) ist ein Brunnen zur Wassergewinnung eingetragen. Sein Aufbau blieb auch im Luftbild unklar.
-- In Bröllin, Dassow, Elend, Helgoland, Hodenhagen, Köckern (Rasthof), Laboe, Lutterberg, Neustadt-Glewe, Prora, Rex bei Fulda, Torfhaus, Warder, Wieda und Zinnwald-Georgenfeld blieb es ebenfalls bei eigenen Entwürfen. Der kartierte Brunnen bei Rex liegt in Steinhaus.
-- Außerhalb Deutschlands betrifft das Halhjem, Hellesylt, Pont-de-l'Isère, Röttle und Volente (Texas). Der Wasserfall in Hellesylt ist natürlich.
-- Als 22. freier Entwurf kommt die erfundene SkylineTV-LIVE-Stadt hinzu.
 
 ## Dritte Recherche
 

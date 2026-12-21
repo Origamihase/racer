@@ -11,7 +11,7 @@ const paar = [-1, 1];
 
 function radpumpe(b) {
   const { F } = b;
-  const metall = 0x464c51;
+  const metall = PAL.darkMetal;
   b.at(0, 0, 0.41, 0, () => becken(b, 0.91, 0.36, 8));
   F.box(0, 0.09, -0.57, 0.91, 0.34, 0.83, STONE);
   F.rbox(0, 0.41, -0.57, 0.56, 1.83, 0.52, 0.042, metall);
@@ -32,7 +32,7 @@ function radpumpe(b) {
 // Die eingemeißelte Jahreszahl wird als schmale Stege im Stein angedeutet.
 function monolith(b) {
   const { F } = b;
-  F.rbox(0, 0.07, 0, 2.63, 0.16, 1.54, 0.035, 0x96948f);
+  F.rbox(0, 0.07, 0, 2.63, 0.16, 1.54, 0.035, PAL.granite);
   trog(b, 0, 0, 2.5, 1.4, 1.06);
   F.cyl(-1.41, 0.13, 0, 0.17, 0.12, 1.71, IRON);
   F.ball(-1.41, 1.89, 0, 0.159, IRON);
@@ -41,7 +41,7 @@ function monolith(b) {
   const zeichen = ['bc', 'abcdefg', 'acdefg', 'abcdefg'];
   const segmente = [[0, 1], [1, 0.5], [1, -0.5], [0, -1], [-1, -0.5], [-1, 0.5], [0, 0]];
   zeichen.forEach((zahl, i) => segmente.forEach(([x, y], j) => {
-    if (zahl.includes('abcdefg'[j])) F.box((i - 1.5) * 0.244 + x * 0.079, 0.57 + y * 0.26 - (x ? 0.13 : 0.018), 0.7, x ? 0.036 : 0.189, x ? 0.26 : 0.036, 0.021, 0x725349);
+    if (zahl.includes('abcdefg'[j])) F.box((i - 1.5) * 0.244 + x * 0.079, 0.57 + y * 0.26 - (x ? 0.13 : 0.018), 0.7, x ? 0.036 : 0.189, x ? 0.26 : 0.036, 0.021, PAL.timber);
   }));
   return [1.06, 2.06, true];
 }
@@ -55,7 +55,7 @@ function osterbogen(b) {
   // Sechs Rippen über einem länglichen Trog.
   b.xf([0, 0.99, 0], [0, 0, 0], [1.23, 0.76, 0.31], () => figureAt(b, 0, 0, 0, 0, 2));
   for (let i = 0; i < 13; i++) {
-    const farbe = [0x00a5ed, 0xee364b, 0xff9718, 0xfcef73][i % 4];
+    const farbe = [0x00a5ed, PAL.red, PAL.orange, 0xfcef73][i % 4];
     F.ball(i * 0.31 - 1.86, 1.049, 0.53, 0.058, farbe, { sy: 1.26 });
   }
   return [0.83, 2.69, true];
@@ -72,14 +72,14 @@ function advent(b) {
   for (let i = 0; i < 4; i++) {
     const r = 0.95 - i * 0.16;
     F.cyl(1.47, 0.55 + i * 0.58, -0.41, r, 0.01, 1.39, 0x205131 + i * 0x041005, { seg: 11 });
-    kreis(13 - 2 * i, r * 0.88, (x, z, a, j) => F.ball(1.47 + x, 0.74 + i * 0.58, z - 0.41, j % 3 ? 0.043 : 0.091, j % 3 ? 0xffed94 : PAL.red), i);
+    kreis(13 - 2 * i, r * 0.88, (x, z, a, j) => F.ball(1.47 + x, 0.74 + i * 0.58, z - 0.41, j % 3 ? 0.043 : 0.091, j % 3 ? PAL.brass : PAL.red), i);
   }
   F.ball(1.47, 3.71, -0.41, 0.119, CITY.gold, { sy: 1.71 });
   return [0.63, 3.92, true];
 }
 function strick(b) {
   const { F } = b;
-  const wolle = [0x568baf, 0x91cece, 0xcc3746, 0xfbf0d1, 0x344885, 0xd38155, 0x6a5586];
+  const wolle = [0x568baf, 0x91cece, CITY.falu, PAL.chalk, PAL.marine, CITY.wood, CITY.slateDark];
   for (const k of paar) {
     trog(b, 1.27 * k, 0, 1.64, 1.27, 0.51);
     const x = 0.24 * k;
@@ -88,7 +88,7 @@ function strick(b) {
       const y = 0.29 + j * 0.079;
       const r = 0.211 + (j % 4 === 1 ? 0.009 : 0);
       F.cyl(x, y, 0, r, r, 0.08, wolle[(j * 3 + 2 + k) % 7], { seg: 16 });
-      if (j % 5 === 2) kreis(10, r, (dx, dz) => F.ball(x + dx, y, dz, 0.037, 0xfff4de, { sy: 1.62, ws: 4, hs: 3 }));
+      if (j % 5 === 2) kreis(10, r, (dx, dz) => F.ball(x + dx, y, dz, 0.037, PAL.chalk, { sy: 1.62, ws: 4, hs: 3 }));
     }
     F.torus(x, 2.44, 0, 0.19, 0.051, IRON);
     figureAt(b, x, 1.25, 0, -k * 1.57, 1.53);
@@ -102,7 +102,7 @@ function stauden(b, o, rnd) {
   becken(b, 1.98, 0.33);
   kreis(33, 2.19, (x, z, a, i) => {
     b.F.ball(x, 0.23, z, 0.32, CITY.leaf, { ws: 7, hs: 5, sy: 0.58 + 0.26 * sin(7 * i) });
-    if (i % 3) blossom(b, x, 0.46 + 0.08 * sin(7 * i), z, 0.087, i % 2 ? 0xf7edd6 : 0x895bbd);
+    if (i % 3) blossom(b, x, 0.46 + 0.08 * sin(7 * i), z, 0.087, i % 2 ? PAL.chalk : 0x895bbd);
   });
   figureAt(b, 0, 0.33, 0, 0, 0.19);
   duese(b, 0, 0, 0.33, 1.13, rnd);
@@ -113,11 +113,11 @@ function stauden(b, o, rnd) {
 function hoerner(b) {
   const { F } = b;
   for (const k of paar) F.box(k * 0.93, 0.11, 0, 0.72, 0.39, 1.88, STONE);
-  F.cyl(0, 0.45, 0, 1.61, 2.11, 0.62, 0x393e41, { seg: 40 });
-  F.lathe(0, 0, 0, [[2.11, 1.06], [2.19, 1.36], [2.09, 1.36], [1.93, 1.03]], 0x393e41);
+  F.cyl(0, 0.45, 0, 1.61, 2.11, 0.62, CITY.ink, { seg: 40 });
+  F.lathe(0, 0, 0, [[2.11, 1.06], [2.19, 1.36], [2.09, 1.36], [1.93, 1.03]], CITY.ink);
   b.W.pool(0, 1.29, 0, 2.06, SURF, { seg: 40 });
   F.box(0, 0.12, -2.02, 0.78, 4.26, 0.66, STONE);
-  F.box(0, 0.17, -1.93, 5.19, 0.71, 0.32, 0x373738);
+  F.box(0, 0.17, -1.93, 5.19, 0.71, 0.32, CITY.ink);
   F.extrude([[-0.52, 4.61], [0.52, 4.61], [0.36, 3.36], [0, 3.18], [-0.36, 3.36]], -1.78, -1.38, IRON);
   figureAt(b, 0, 4.32, -1.56, 0, 1.01);
   for (const k of paar) figureAt(b, k * 2.32, 0.89, -1.86, -k * 0.84, 0.83);
@@ -127,7 +127,7 @@ function hoerner(b) {
 
 function jagdhaus(b) {
   const { F } = b;
-  const balken = 0x302724;
+  const balken = PAL.ink;
   F.rbox(0, 0.1, -0.41, 1.61, 2.19, 1.73, 0.03, STONE);
   F.extrude([[-0.81, 2.27], [0.81, 2.27], [0, 3.19]], -1.28, 0.46, STONE);
   for (const k of paar) {
@@ -139,7 +139,7 @@ function jagdhaus(b) {
     }
     b.xf([0.49 * k, 2.75, -0.41], [0, 0, -0.83 * k], 1, () => {
       F.box(0, 0, 0, 1.58, 0.14, 2.22, balken);
-      for (let j = 0; j < 8; j++) F.box((j - 3.5) * 0.19, 0.14, 0, 0.18, 0.076, 2.11, 0xa14326);
+      for (let j = 0; j < 8; j++) F.box((j - 3.5) * 0.19, 0.14, 0, 0.18, 0.076, 2.11, PAL.rust);
     });
     F.rod([k * 0.78, 2.43, 0.69], [-k * 0.27, 3.54, 0.69], 0.067, balken);
   }
@@ -150,9 +150,9 @@ function jagdhaus(b) {
 }
 function hintergasse(b) {
   const { F } = b;
-  F.cyl(0, 0.09, 0, 1.97, 1.97, 0.12, 0x827a6c, { seg: 24 });
-  F.cyl(0, 0.21, 0, 1.63, 1.63, 0.13, 0x958777, { seg: 24 });
-  F.cyl(0, 0.34, 0, 1.08, 1.08, 0.44, 0x4c4239);
+  F.cyl(0, 0.09, 0, 1.97, 1.97, 0.12, PAL.asphalt, { seg: 24 });
+  F.cyl(0, 0.21, 0, 1.63, 1.63, 0.13, PAL.granite, { seg: 24 });
+  F.cyl(0, 0.34, 0, 1.08, 1.08, 0.44, PAL.walnut);
   for (let i = 0; i < 4; i++) kreis(15, 1.07, (x, z, a, j) => {
     b.at(x, 0, z, a, () => F.rbox(0, 0.34 + i * 0.17, 0, 0.462, 0.169, 0.26, 0.021, STONE, { k: 0.46 + ((j * 7 + i) % 4) * 0.083 }));
   }, i * PI / 15);
@@ -163,7 +163,7 @@ function hintergasse(b) {
 function lueftung(b) {
   const { F } = b;
   F.cyl(0, 0.12, 0, 1.31, 1.31, 0.91, STONE, { seg: 24 });
-  F.cyl(0, 1.03, 0, 1.39, 1.39, 0.16, 0x929795);
+  F.cyl(0, 1.03, 0, 1.39, 1.39, 0.16, PAL.granite);
   F.torus(0, 1.19, 0, 0.83, 0.037, IRON);
   F.cyl(0, 1.19, 0, 0.84, 0.82, 0.046, IRON);
   for (const k of paar) F.rod([0.29 * k, 1.19, 0], [0.29 * k, 1.41, 0], 0.039, PAL.steel);
@@ -192,15 +192,15 @@ function burgplatz(b) {
 }
 function eichel(b) {
   const { F } = b;
-  const eisen = 0x343b44;
+  const eisen = CITY.ink;
   F.rbox(0, 0.09, -0.43, 0.54, 0.56, 0.53, 0.054, eisen);
   F.lathe(0, 0, -0.43, [[0.38, 0.59], [0.24, 0.88], [0.147, 2.49], [0.244, 2.64], [0.29, 2.92], [0.04, 2.98]], eisen);
-  kreis(11, 0.22, (x, z) => F.rod([x, 0.84, z - 0.43], [x * 0.68, 2.51, z * 0.68 - 0.43], 0.017, 0x535961));
+  kreis(11, 0.22, (x, z) => F.rod([x, 0.84, z - 0.43], [x * 0.68, 2.51, z * 0.68 - 0.43], 0.017, PAL.darkMetal));
   for (const y of [0.63, 0.89, 2.53, 2.91]) F.torus(0, y, -0.43, y < 0.7 ? 0.32 : 0.248, 0.029, eisen);
   F.rod([0.06, 2.85, -0.43], [0.55, 2.79, -0.43], 0.046, IRON);
   F.rod([0.55, 2.79, -0.43], [0.55, 0.79, -0.43], 0.041, IRON);
   F.ball(0.55, 0.74, -0.43, 0.102, IRON, { sy: 1.46 });
-  F.cyl(0.55, 0.78, -0.43, 0.119, 0.083, 0.092, 0x646e6a);
+  F.cyl(0.55, 0.78, -0.43, 0.119, 0.083, 0.092, PAL.asphalt);
   b.at(-0.49, 0, 0.34, 0, () => becken(b, 0.68, 0.31, 8));
   b.at(0, 0, -0.43, 0, () => spout(b, -0.58, 0.18, 1.18, 0.31, { len: 0.34, v: 0.94, col: eisen }));
   return [0.31, 3.01, true];
@@ -210,8 +210,8 @@ function eichel(b) {
 // Im Spiel liegt unter dem offenen Dach wieder ein Schacht.
 function pavillondach(b) {
   const { F } = b;
-  const weiss = 0xfffcf4;
-  const brett = 0x516353;
+  const weiss = CITY.ivory;
+  const brett = PAL.darkMetal;
   const rand = { seg: 8, facet: true, a0: PI / 8 };
   F.cyl(0, 0.1, 0, 1.89, 1.89, 0.17, weiss, rand);
   F.box(0, 0.1, 1.86, 1.29, 0.084, 0.41, CITY.wood);
@@ -226,7 +226,7 @@ function pavillondach(b) {
     F.box(0, 0.65, -0.22, 1.21, 0.079, 0.41, brett);
   }));
   F.cyl(0, 2.63, 0, 2.16, 2.16, 0.11, weiss, rand);
-  F.lathe(0, 0, 0, [[2.16, 2.74], [1.83, 2.92], [1.37, 3.42], [0.34, 3.67], [0.12, 3.81]], 0x493f3c, rand);
+  F.lathe(0, 0, 0, [[2.16, 2.74], [1.83, 2.92], [1.37, 3.42], [0.34, 3.67], [0.12, 3.81]], PAL.walnut, rand);
   F.ball(0, 3.86, 0, 0.144, weiss);
   figureAt(b, 0, 3.98, 0, 0, 0.52);
   return [0.58, 4.52, true];

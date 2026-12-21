@@ -566,7 +566,7 @@ function rosen(b) {
   kreis(4, 0.34, (x, z, a) => spout(b, a, 0.34, 1.75, wy));
   for (let j = 0; j < 4; j++) kreis(12 + j * 7, 0.79 + j * 0.4, (x, z, a, i) => {
     if (b.lod && i % 2) return;
-    const rose = [0xcb2341, 0xff8eab, 0xffefd7][(i + j) % 3];
+    const rose = [0xcb2341, 0xff8eab, PAL.chalk][(i + j) % 3];
     blossom(b, x, wy + 0.025, z, 0.093, rose);
     if (!b.lod) kreis(5, 0.084, (u, v) => b.F.ball(x + u, wy + 0.03, z + v, 0.073, mix(rose, 0xffffff, 0.21), { ws: 5, hs: 3, sy: 0.66 }), a);
     if (!b.lod) b.F.ball(x + 0.112, wy + 0.02, z - 0.08, 0.098, CITY.leaf, { ws: 6, hs: 3, sy: 0.18 });
@@ -610,7 +610,7 @@ function reihen(b, pass, rnd) {
     for (const k of [-1, 1]) for (let i = -4; i <= 4; i++) {
       const x = i * 0.58;
       const z = k * 1.13;
-      b.F.torus(x, wy, z, 0.18, 0.042, [0x33b4cf, 0xffc81c, 0xea5577][(i + 4) % 3], { flat: true });
+      b.F.torus(x, wy, z, 0.18, 0.042, [0x33b4cf, PAL.gold, 0xea5577][(i + 4) % 3], { flat: true });
       duese(b, x, z, wy, 1.97 - Math.abs(i) * 0.36, rnd);
     }
     return [wy, 2.5];

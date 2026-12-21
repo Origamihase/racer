@@ -70,6 +70,10 @@ for (const p of places) {
   if (T.fakt) withFakt++;
   for (const l of mega) kinds.set(l, (kinds.get(l) ?? 0) + 1);
 }
+// In Rex gehört die Pointe OMI. Der Chat spricht nur über den Pavillon.
+const rex = folgeTexte(places.find((p) => p.key === 'Rex'));
+ok(!rex.chat.some((l) => /Was macht denn|Petersberg/.test(l)), 'Rex: der Chat verrät die Pointe');
+ok(rex.fakt.includes('Blumenmauer') && rex.fakt.includes('Kernort Petersberg'), 'Rex: der Standort des Originals fehlt');
 ok(FAKT.chance > 0 && FAKT.chance < 1, 'Anteil der Ortszeilen');
 
 // Der Stein im Satz (Audit 11 R13-C1, 19.12.2026: OMI sagte „Dieser Brunnen ist aus Gelber Sandstein“, das Interview

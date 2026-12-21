@@ -1,5 +1,5 @@
 // Figurengruppen und Sonderformen nach den Bildvorlagen in plan/BRUNNEN.md.
-import { CITY } from './citycore.js';
+import { CITY, PAL } from './citycore.js';
 import { STONE, IRON, figureAt, spout } from './brunnen-formen.js';
 import { becken, kreis, bogen, duese, figur, sockel, schale } from './brunnen-bauteile.js';
 import { trog } from './brunnen-quellen.js';
@@ -30,8 +30,8 @@ function bodel(b) {
   trog(b, 0, 0, 5.3, 3.55, 0.51);
   const F = b.F;
   F.box(0, 0.22, -0.21, 3.11, 0.71, 1.42, STONE);
-  F.cyl(0, 0.92, -0.21, 1.08, 0.56, 3.98, 0x464044, { seg: 4, a0: PI / 4 });
-  F.cyl(0, 4.9, -0.21, 0.56, 0.02, 0.49, 0x464044, { seg: 4, a0: PI / 4 });
+  F.cyl(0, 0.92, -0.21, 1.08, 0.56, 3.98, CITY.ink, { seg: 4, a0: PI / 4 });
+  F.cyl(0, 4.9, -0.21, 0.56, 0.02, 0.49, CITY.ink, { seg: 4, a0: PI / 4 });
   figur(b, 'schild', 0, 3.06, 0.34, 0, 0.85);
   figureAt(b, -1.07, 0.91, -0.09, 0.31, 1.83);
   figur(b, 'sitzend', 1.07, 0.71, 0.14, -0.49, 1.62);
@@ -88,7 +88,7 @@ function gaense(b, o, rnd) {
 }
 function kugel(b) {
   becken(b, 2.13, 0.41, 8);
-  b.F.rbox(0, 0.14, 0, 1.81, 1.04, 1.81, 0.061, 0x494647);
+  b.F.rbox(0, 0.14, 0, 1.81, 1.04, 1.81, 0.061, CITY.ink);
   figureAt(b, 0, 1.18, 0, 0, 1.62);
   kreis(4, 0.94, (x, z) => bogen(b, [x, 1.19, z], [0.28 * x, 0.09, 0.28 * z], 0.41, 0.062));
   return [0.41, 2.81];
@@ -98,7 +98,7 @@ function schwan(b) {
   b.F.ball(0, 0.47, 0, 0.82, STONE, { sy: 0.58, ws: 8, hs: 5 });
   figureAt(b, 0, 0.91, 0, 0.43, 1.71);
   for (const k of paar) {
-    for (let i = 0; i < 5; i++) b.F.rod([k * 0.27, 1.29, 0], [k * (1.11 - i * 0.091), 1.89 + i * 0.18, -i * 0.17], 0.135, 0x3f584e, { r1: 0.022 });
+    for (let i = 0; i < 5; i++) b.F.rod([k * 0.27, 1.29, 0], [k * (1.11 - i * 0.091), 1.89 + i * 0.18, -i * 0.17], 0.135, PAL.darkMetal, { r1: 0.022 });
     spout(b, k * 0.81, 0.39, 0.77, 0.42, { v: 0.97, len: 0.31 });
   }
   for (let i = -10; i <= 10; i++) b.F.ball(2.12 * Math.sin(i * 0.183), 0.42, -2.12 * Math.cos(i * 0.183), 0.31, CITY.leaf, { sy: 1.22, ws: 8, hs: 5 });
@@ -109,7 +109,7 @@ function reiher(b) {
   for (const k of paar) b.at(k * 0.97, 0, 0, 0, () => {
     const h = k === 1 ? 1.51 : 1.14;
     b.F.cyl(0, 0.21, 0, 0.29, 0.14, h, IRON);
-    const y = schale(b, h, 0.81, 0.43, 7, 0x427867);
+    const y = schale(b, h, 0.81, 0.43, 7, PAL.conifer[0]);
     b.F.cyl(0, y - 0.13, 0, 0.13, 0.26, 0.22, IRON);
     figureAt(b, 0, y + 0.09, 0, -k * 1.07, 1.51);
   });

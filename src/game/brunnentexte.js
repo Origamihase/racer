@@ -1789,6 +1789,7 @@ export function folgeTexte(at) {
     out.mega.push(...real.mega);
     out.chat.push(...real.chat);
     out.omi.push(...real.omi);
+    if (real.omiPointe) out.omiPointe = real.omi[0];
     out.fakt = real.fakt;
   }
   if (fig) {

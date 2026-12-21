@@ -263,6 +263,16 @@ for (const key of ['Idstein', 'Eschborn']) {
 }
 
 // --- 3. Texte ---------------------------------------------------------------------------------------------------
+// Auch wenn der Zufall einen allgemeinen Satz wählen würde, spricht OMI in der
+// normalen Rex-Folge die Pointe. Eigene Ansagen zum Zustand gehen weiterhin vor.
+{
+  const texte = folgeTexte(places.find((p) => p.key === 'Rex'));
+  const spiel = { spezialOmi: () => null, tvFresh: ZielPart.prototype.tvFresh };
+  const sage = (zustand, zufall) => ZielPart.prototype.brunnenOmi.call(spiel, { texte, zustand, n: 7, rng: () => zufall });
+  const witz = 'Was macht denn dieser Brunnen in Rex? Der steht doch sonst in Petersberg!';
+  ok(texte.omi.includes(witz) && sage('an', 0) === witz && sage('an', 0.99) === witz, 'Rex: OMI verpasst ihre Pointe');
+  ok(sage('gefroren', 0) !== witz, 'Rex: OMI übersieht das Eis');
+}
 const STRAHL = /strahl|fontäne|spritz|sprudel|sprüh|düse|speit|spuckt/i;
 for (const p of places) {
   const pass = allPasses().get(p.key);

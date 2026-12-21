@@ -9,6 +9,9 @@ import { trog } from './brunnen-quellen.js';
 import { FONTÄNEN } from './brunnen-fontaenen.js';
 import { WÄNDE } from './brunnen-waende.js';
 import { TRINKSTELLEN } from './brunnen-trinkstellen.js';
+import { DORFPLÄTZE } from './brunnen-dorfplaetze.js';
+import { ZAPFSTELLEN } from './brunnen-zapfstellen.js';
+import { TECHNIK } from './brunnen-technik.js';
 import { WASSERSTELLEN } from './brunnen-wasserstellen.js';
 import { DORFBRUNNEN } from './brunnen-dorf.js';
 import { BAUWERKE } from './brunnen-bauwerke.js';
@@ -21,7 +24,7 @@ const { PI } = Math;
 function blüten(b, r, y, n) {
   kreis(n, r, (x, z, a, i) => {
     b.F.ball(x, y, z, 0.175, leaf, { sy: 0.63, ws: 7, hs: 4 });
-    blossom(b, x, y + 0.087, z, 0.107, [0xed3931, 0xfff5cc, 0xce3881, 0xffbd18][i % 4]);
+    blossom(b, x, y + 0.087, z, 0.107, [PAL.red, PAL.chalk, 0xce3881, PAL.gold][i % 4]);
   });
 }
 
@@ -50,8 +53,8 @@ function grab(b) {
   const { F } = b;
   becken(b, 1.83, 0.97);
   kreis(6, 1.86, (x, z, a) => b.at(x, 0, z, a, () => F.extrude([[-0.14, 0.1], [0.14, 0.1], [0.08, 0.96], [-0.08, 0.96]], -0.07, 0.32, STONE)), PI / 6);
-  F.rbox(0, 0.11, 0, 0.63, 2.71, 0.64, 0.028, 0x874934);
-  F.box(0, 2.77, 0, 0.86, 0.17, 0.86, 0x763d27);
+  F.rbox(0, 0.11, 0, 0.63, 2.71, 0.64, 0.028, CITY.woodDark);
+  F.box(0, 2.77, 0, 0.86, 0.17, 0.86, PAL.timber);
   figureAt(b, 0, 2.94, 0, 0, 0.37);
   for (const k of [-1, 1]) {
     F.rod([k * 0.27, 1.94, 0], [k * 0.98, 1.82, 0], 0.072, IRON);
@@ -169,7 +172,7 @@ function schacht(b, { r, e, deckel, ruine, band, dach, glas, zaun, rad, burg }) 
   if (dach) {
     for (const k of [-1, 1]) {
       F.box(k * 0.87, 1.13, 0, 0.19, 1.39, 0.21, wood);
-      b.xf([k * 0.65, 2.68, 0], [0, 0, -0.53 * k], 1, () => F.box(0, 0, 0, 1.58, 0.14, 2.39, 0x943922));
+      b.xf([k * 0.65, 2.68, 0], [0, 0, -0.53 * k], 1, () => F.box(0, 0, 0, 1.58, 0.14, 2.39, PAL.rust));
     }
     F.rod([-0.91, 2.16, 0], [0.91, 2.16, 0], 0.08, wood);
     F.cyl(0, 1.66, 0, 0.019, 0.019, 0.51, IRON);
@@ -208,6 +211,7 @@ function schacht(b, { r, e, deckel, ruine, band, dach, glas, zaun, rad, burg }) 
 }
 
 const MODELLE = {
+  ...DORFPLÄTZE, ...ZAPFSTELLEN, ...TECHNIK,
   ...WASSERSTELLEN, ...DORFBRUNNEN, ...TRINKSTELLEN, ...BAUWERKE, ...KUNST, ...FONTÄNEN, ...WÄNDE, ...GRUPPEN,
   stock, grab, kelch, etagen, bundschuh, traegerin, pipen, ostern, lese, schacht,
 };

@@ -28,7 +28,7 @@ function rechteck(b, { w, d, nx, n, h, vorbau }, rnd) {
 }
 function trink(b, { dach, sockel: fuss, nase, gold, ball, sprudel, pavillon }) {
   const { F } = b;
-  const c = nase ? 0x254244 : PAL.steel;
+  const c = nase ? PAL.petrol : PAL.steel;
   const y = 0.48;
   const h = dach ? 1.33 : 1.67;
   if (fuss) F.box(0, 0.1, -0.59, 1.21, 0.79, 1.07, STONE);
@@ -42,7 +42,7 @@ function trink(b, { dach, sockel: fuss, nase, gold, ball, sprudel, pavillon }) {
   }
   if (pavillon) {
     kreis(8, 2.26, (x, z) => F.cyl(x, 0.13, z, 0.081, 0.081, 2.44, CITY.wood), PI / 8);
-    F.cyl(0, 2.54, 0, 2.71, 0.07, 0.86, 0x437565, { seg: 8, a0: PI / 8 });
+    F.cyl(0, 2.54, 0, 2.71, 0.07, 0.86, PAL.conifer[0], { seg: 8, a0: PI / 8 });
     F.torus(0, 2.52, 0, 2.51, 0.081, CITY.wood, { seg: 8, a0: PI / 8 });
   }
   if (gold) {
@@ -191,7 +191,7 @@ export const TRINKSTELLEN = {
 // Der Alligator liegt halb im Wasser vor dem Baum in Kissimmee.
 function alligator(b) {
   const { F } = b;
-  const haut = 0x4d704c;
+  const haut = PAL.conifer[0];
   b.at(0.91, 0.33, 1.57, 1.21, () => {
     F.ball(0, 0, 0, 0.23, haut, { sy: 0.69, sz: 2.16 });
     F.rod([0, 0, -0.29], [-0.12, -0.05, -0.99], 0.187, haut, { r1: 0.019 });
@@ -202,8 +202,8 @@ function alligator(b) {
       F.ball(k * 0.123, 0.16, 0.47, 0.027, CITY.ink);
       for (const j of paar) F.rod([k * 0.12, 0, j * 0.23], [k * 0.34, -0.042, j * 0.31], 0.082, haut, { r1: 0.054 });
       for (let j = 0; j < 5; j++) {
-        F.cyl(k * 0.083, 0.119, j * 0.12 - 0.29, 0.052, 0.009, 0.094, 0x34563b, { seg: 4 });
-        F.cyl(k * (0.157 - j * 0.012), -0.024, j * 0.052 + 0.59, 0.014, 0.032, 0.059, 0xfff9d1, { seg: 5 });
+        F.cyl(k * 0.083, 0.119, j * 0.12 - 0.29, 0.052, 0.009, 0.094, PAL.fir, { seg: 4 });
+        F.cyl(k * (0.157 - j * 0.012), -0.024, j * 0.052 + 0.59, 0.014, 0.032, 0.059, PAL.chalk, { seg: 5 });
       }
     }
   });

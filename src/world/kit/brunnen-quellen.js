@@ -132,7 +132,7 @@ function schacht(b, pass) {
       for (let i = 0; i < 3; i++) F.box(0, 1.64 + 0.084 * i, 0.047, 1.39 - i * 0.16, 0.024, 0.014, PAL.steel);
     }));
     kreis(4, 1.77, (x, z) => F.cyl(x, 0.09, z, 0.092, 0.092, 2.04, CITY.wood), Math.PI / 4);
-    F.frust(0, 2.04, 0, 2.89, 2.89, 0.21, 0.21, 0.98, 0x42635e, { bottom: true });
+    F.frust(0, 2.04, 0, 2.89, 2.89, 0.21, 0.21, 0.98, PAL.darkMetal, { bottom: true });
     F.ball(0, 3.09, 0, 0.113, CITY.gold);
   } else {
     for (const k of [-1, 1]) F.box(k * (r - 0.09), 0.81, 0, 0.14, 1.46, 0.17, CITY.wood);
@@ -149,7 +149,7 @@ function schacht(b, pass) {
 
 export function hausAmBrunnen(b, x, z, a, s) {
   b.xf([x, 0.09, z], [0, a, 0], s, () => {
-    b.F.box(0, 0, 0, 0.91, 1.14, 0.66, 0xf6e6c6);
+    b.F.box(0, 0, 0, 0.91, 1.14, 0.66, PAL.birch);
     b.F.frust(0, 1.11, 0, 1.04, 0.84, 0.033, 0.81, 0.42, PAL.red, { bottom: true });
     b.F.box(0, 0, 0.34, 0.19, 0.48, 0.02, CITY.woodDark);
     for (const k of [-1, 1]) for (const y of [0.26, 0.72]) b.F.box(k * 0.26, y, 0.34, 0.164, 0.23, 0.03, CITY.slate);
@@ -172,7 +172,7 @@ function ecken(b, pass) {
       } else if (!b.lod) {
         for (let j = 0; j < 5; j++) for (let i = 0; i < 6; i++) {
           const s = j % 2 ? 0.47 : 0;
-          b.F.box(((i + 0.5 + s) / 6 - 0.5) * w, 0.14 + 0.14 * j, 0, w / 6 - 0.016, 0.131, 0.088, (i + j) % 4 ? 0xa05132 : 0x7d3524);
+          b.F.box(((i + 0.5 + s) / 6 - 0.5) * w, 0.14 + 0.14 * j, 0, w / 6 - 0.016, 0.131, 0.088, (i + j) % 4 ? CITY.brickDark : 0x7d3524);
         }
       }
     }));
@@ -192,7 +192,7 @@ function pavillon(b, pass) {
   kreis(n, r, (x, z) => {
     F.lathe(x, 0.09, z, [[0.21, 0], [0.21, 0.22], [0.14, 0.31], [0.14, 2.46], [0.22, 2.52], [0.22, 2.64]], alt ? STONE : PAL.steel, { seg: 10 });
   }, a0);
-  F.lathe(0, 2.68, 0, [[r + 0.4, 0], [r + 0.39, 0.18], [r + 0.17, 0.21], [0.23, alt ? 1.34 : 0.39]], alt ? CITY.slate : 0x477060, { seg: n, a0, bottom: true, facet: true });
+  F.lathe(0, 2.68, 0, [[r + 0.4, 0], [r + 0.39, 0.18], [r + 0.17, 0.21], [0.23, alt ? 1.34 : 0.39]], alt ? CITY.slate : PAL.conifer[0], { seg: n, a0, bottom: true, facet: true });
   if (alt) F.ball(0, 4.1, 0, 0.21, CITY.gold);
   if (alt) {
     becken(b, 1.45, wy, n);

@@ -22,11 +22,11 @@ function dalles(b) {
 }
 function foerder(b) {
   const { F } = b;
-  const blau = 0x1268bc;
+  const blau = PAL.signBlue;
   F.rbox(0, 0.1, 0, 2.23, 0.17, 1.76, 0.046, STONE);
   // Die gekippte Haube bleibt geöffnet, so sind Rohrbogen und Manometer sichtbar.
   b.xf([0, 0.27, -0.88], [-1.17, 0, 0], 1, () => {
-    F.box(0, 0, 0.85, 2.23, 0.97, 1.71, 0xf2e5cf);
+    F.box(0, 0, 0.85, 2.23, 0.97, 1.71, PAL.birch);
     for (let j = 0; j < 11; j++) F.box(0, 0.97, 0.082 + j * 0.154, 2.22, 0.053, 0.148, 0x1e658c);
     for (const k of paar) F.box(1.09 * k, 0, 0.85, 0.061, 1.04, 1.76, PAL.steel);
   });
@@ -58,7 +58,7 @@ function parkquelle(b) {
 }
 function handpumpe(b, { eisen }) {
   const { F } = b;
-  const farbe = eisen ? 0x363f46 : 0x436452;
+  const farbe = eisen ? CITY.ink : PAL.conifer[1];
   if (eisen) b.at(0, 0, 0.38, 0, () => becken(b, 0.91, 0.57, 8));
   else trog(b, 0, 0.52, 2.87, 1.46, 0.57);
   const x = eisen ? 0 : -0.89;
@@ -67,14 +67,6 @@ function handpumpe(b, { eisen }) {
   figureAt(b, x, 0.76, -0.47, eisen ? 0 : PI, 1.72);
   b.at(x, 0, -0.47, eisen ? 0 : 0.61, () => spout(b, 0, 0.16, 1.29, 0.57, { len: 0.52, v: 0.79, col: farbe }));
   return [0.57, 2.63, true];
-}
-function hundebad(b) {
-  becken(b, 1.98, 0.33, 0, 0.71);
-  figureAt(b, -0.53, 0.21, 0, 0.76, 1.21);
-  b.F.cyl(1.44, 0.15, 0, 0.21, 0.17, 1.07, IRON);
-  b.F.ball(1.44, 1.22, 0, 0.18, IRON);
-  b.at(1.44, 0, 0, 0, () => spout(b, -PI / 2, 0.14, 0.97, 0.33, { v: 0.93, len: 0.21 }));
-  return [0.33, 1.43, true];
 }
 function paarfontaenen(b, o, rnd) {
   for (const k of paar) b.at(k * 3.39, 0, 0, 0, () => {
@@ -108,7 +100,7 @@ function schluck(b, { typus }) {
   const y = schale(b, 0.92, 0.78, 0.13, 0, PAL.steel);
   if (berg) {
     F.extrude([[-0.86, 0.1], [0.63, 0.1], [0.09, 2.18]], -0.92, -0.61, PAL.steel);
-    F.extrude([[-0.17, 1.65], [-0.02, 1.76], [0.17, 1.58], [0.09, 2.21]], -0.94, -0.57, 0xfffdf7);
+    F.extrude([[-0.17, 1.65], [-0.02, 1.76], [0.17, 1.58], [0.09, 2.21]], -0.94, -0.57, CITY.ivory);
   }
   if (rad) {
     F.box(0, 0.12, -0.68, 0.26, 1.76, 0.31, STONE);
@@ -129,8 +121,8 @@ function schluck(b, { typus }) {
 }
 function alp(b) {
   const { F } = b;
-  kreis(24, 1.58, (x, z, a, i) => b.at(x, 0, z, a, () => F.rbox(0, 0.12, 0, 0.419, 0.86, 0.16, 0.02, i % 2 ? CITY.wood : 0x93542c)));
-  for (const y of [0.32, 0.79]) F.torus(0, y, 0, 1.67, 0.041, 0x393e3d);
+  kreis(24, 1.58, (x, z, a, i) => b.at(x, 0, z, a, () => F.rbox(0, 0.12, 0, 0.419, 0.86, 0.16, 0.02, i % 2 ? CITY.wood : CITY.woodDark)));
+  for (const y of [0.32, 0.79]) F.torus(0, y, 0, 1.67, 0.041, CITY.ink);
   b.W.pool(0, 0.85, 0, 1.52, SURF);
   F.box(0, 0.09, -1.73, 0.41, 2.03, 0.46, CITY.wood);
   F.cyl(0, 2.12, -1.73, 0.41, 0.01, 0.32, CITY.wood, { seg: 4, a0: PI / 4 });
@@ -146,13 +138,13 @@ function doppelwerk(b) {
     F.cyl(x, 0.1, 0, 0.74, 0.74, 0.46, STONE);
     F.cyl(x, 0.56, 0, 0.81, 0.81, 0.12, PAL.steel);
     kreis(10, 0.63, (dx, dz) => F.cyl(x + dx, 0.67, dz, 0.049, 0.049, 0.08, IRON, { seg: 6 }));
-    F.cyl(x, 0.68, 0, 0.16, 0.16, 0.64, 0x235786);
+    F.cyl(x, 0.68, 0, 0.16, 0.16, 0.64, PAL.marine);
     F.cyl(x, 1.22, 0, 0.23, 0.23, 0.11, IRON);
-    F.rod([x, 1.31, 0], [0.66 * k, 1.66, 0], 0.16, 0x235786);
-    F.ball(0.66 * k, 1.66, 0, 0.16, 0x235786);
+    F.rod([x, 1.31, 0], [0.66 * k, 1.66, 0], 0.16, PAL.marine);
+    F.ball(0.66 * k, 1.66, 0, 0.16, PAL.marine);
     figureAt(b, x, 1.14, 0.19, 0, 0.49);
   }
-  F.rod([-0.67, 1.66, 0], [0.67, 1.66, 0], 0.16, 0x235786);
+  F.rod([-0.67, 1.66, 0], [0.67, 1.66, 0], 0.16, PAL.marine);
   F.rod([-0.14, 1.66, 0], [0.14, 1.66, 0], 0.24, PAL.steel);
   return [0, 1.91];
 }
@@ -203,35 +195,6 @@ function backes(b) {
   return [0.95, 2.07, true];
 }
 
-function welinkbos(b, o, rnd) {
-  const y = 0.32;
-  becken(b, 2.31, y, 0, 0.79);
-  figureAt(b, 0, y - 0.04, 0, 0, 0.14);
-  duese(b, 0, 0, y, 2.81, rnd, 0.13);
-  for (let j = -7; j <= 7; j++) {
-    const a = j * 0.16 + 0.61;
-    const x = 2.13 * Math.sin(a);
-    const z = -1.69 * Math.cos(a);
-    b.F.ball(x, 0.36, z, 0.21, STONE, { sy: 0.73, ws: 7, hs: 4, k: 0.89 + j * 0.02 });
-    for (const k of paar) {
-      const h = 0.96 + 0.24 * Math.sin(2.6 * j + k);
-      const top = [x + 0.14 * k, h, z + 0.073 * k];
-      b.F.rod([x, 0.41, z], top, 0.035, CITY.leaf, { r1: 0.017 });
-      if (k === 1) b.F.rod(top, [x + 0.18, h + 0.17, z + 0.09], 0.048, CITY.wood);
-    }
-  }
-  return [y, 3.33, true];
-}
-
-function bergshausen(b) {
-  const acht = { seg: 8, facet: true, a0: PI / 8 };
-  b.F.lathe(0, 0, 0, [[2.08, 0.1], [2.08, 0.24], [1.86, 0.24], [1.86, 0.39], [1.69, 0.39], [1.69, 0.5], [0.83, 0.5], [0.83, 0.76], [0.64, 0.76], [0.64, 0.14]], STONE, { ...acht, ks: [0.77, 0.88, 0.79, 1, 0.86, 1, 0.84, 1.1, 0.78, 0.22] });
-  kreis(8, 0, (x, z, a) => b.at(0, 0, 0, a, () => b.F.box(0, 0.499, 1.16, 0.021, 0.005, 0.89, 0x726856)), PI / 8);
-  b.W.pool(0, 0.21, 0, 0.61, SURF, acht);
-  figureAt(b, 0, 0.75, 0, 0, 0.1);
-  return [0.21, 0.85];
-}
-
 function steinbett(b, o, rnd) {
   trog(b, 0, 0, 4.12, 0.92, 0.48);
   for (const k of paar) for (let i = -3; i <= 3; i++) {
@@ -243,46 +206,10 @@ function steinbett(b, o, rnd) {
   return [0.48, 1.49];
 }
 
-function kehrig(b) {
-  trog(b, -0.46, 0.11, 2.28, 0.88, 0.62);
-  for (let i = 0; i < 4; i++) {
-    b.F.rbox(-0.13, 0.11 + i * 0.26, -0.49, 3.39, 0.26, 0.41, 0.026, STONE);
-    b.F.rbox(-1.62, 0.11 + i * 0.26, 0.21, 0.41, 0.26, 1.01, 0.026, STONE);
-  }
-  figureAt(b, -1.41, 0.97, 0.11, PI / 2, 0.15);
-  bogen(b, [-0.99, 0.97, 0.11], [0.85, 0, 0], 0.62);
-  for (const x of [1.18, 1.86]) b.F.box(x, 0.1, 0.72, 0.17, 0.39, 0.5, STONE);
-  for (const z of [0.56, 0.76, 0.96]) b.F.box(1.52, 0.49, z, 1.21, 0.079, 0.18, CITY.wood);
-  return [0.62, 1.15, true];
-}
-
-// Großarl nach Carl Goebels Dorfplatz. Die Spitze mit der Fahne steht rechts vom Trog.
-function goebel(b) {
-  const { F } = b;
-  const holz = 0x9a582b;
-  const stock = 0x59402a;
-  for (const y of [0.46, 1.28]) F.box(-0.19, y, -0.91, 3.46, 0.097, 0.11, holz);
-  for (let i = -8; i <= 8; i++) {
-    const x = i * 0.2 - 0.19;
-    F.box(x, 0.14, -0.85, 0.13, 1.41, 0.08, 0xddb776);
-    F.cyl(x, 1.55, -0.85, 0.093, 0.01, 0.16, 0xddb776, { seg: 4, a0: PI / 4 });
-  }
-  trog(b, -0.34, 0.23, 2.92, 1.09, 0.84, holz);
-  for (const k of paar) for (const y of [0.28, 0.52, 0.76]) F.box(-0.34, y, 0.23 + k * 0.54, 2.92, 0.012, 0.014, stock);
-  for (const x of [-1.69, -0.34, 1.01]) F.box(x, 0.11, 0.78, 0.091, 0.86, 0.067, IRON);
-  F.lathe(1.33, 0, 0.23, [[0.23, 0.1], [0.22, 1.95], [0.27, 2.01], [0.27, 2.21], [0.18, 2.31], [0.24, 2.33], [0.015, 2.72]], stock, { seg: 8, facet: true });
-  F.cyl(1.33, 2.61, 0.23, 0.027, 0.022, 0.66, IRON);
-  F.extrude([[1.33, 3.22], [0.84, 3.01], [1.33, 2.94]], 0.21, 0.25, IRON);
-  figureAt(b, 1.12, 1.61, 0.23, -PI / 2, 0.18);
-  bogen(b, [0.61, 1.61, 0.23], [-1.13, -0.04, 0], 0.84);
-  return [0.84, 3.27, true];
-}
-
-// Vinttikaivo in Lokka. Baumstamm als Hebel, Zugstange über der Öffnung, Rinne zum Stall.
 function lokka(b) {
   const { F } = b;
-  const holz = 0x855634;
-  const hell = 0xbb8850;
+  const holz = CITY.woodDark;
+  const hell = CITY.wood;
   for (const k of paar) for (let j = 0; j < 4; j++) {
     const y = 0.21 + j * 0.196;
     F.rod([-1.26, y, k * 0.73], [0.68, y, k * 0.73], 0.107, holz, { seg: 8 });
@@ -312,6 +239,6 @@ function lokka(b) {
 }
 
 export const WASSERSTELLEN = {
-  backes, welinkbos, bergshausen, steinbett, kehrig, goebel, lokka,
-  dalles, foerder, parkquelle, hundebad, handpumpe, paarfontaenen, tanzwasser, schluck, alp, doppelwerk, waldpumpe, flut,
+  backes, steinbett, lokka,
+  dalles, foerder, parkquelle, handpumpe, paarfontaenen, tanzwasser, schluck, alp, doppelwerk, waldpumpe, flut,
 };

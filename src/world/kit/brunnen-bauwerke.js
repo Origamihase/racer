@@ -22,7 +22,7 @@ function bogenwand(b, { eier, vogel }) {
     b.xf([x, y, -0.63], [0, 0, -t], 1, () => F.box(0, -0.17, 0, r * 0.143, 0.38, 0.71, STONE, { k: 0.91 + 0.044 * (j % 3) }));
     if (eier) {
       F.ball(x, y, -0.26, 0.24, CITY.leaf, { ws: 7, hs: 4 });
-      F.ball(x, y - 0.07, -0.052, 0.091, [PAL.red, CITY.gold, 0xfff9d1][(j + 12) % 3], { sy: 1.28 });
+      F.ball(x, y - 0.07, -0.052, 0.091, [PAL.red, CITY.gold, PAL.chalk][(j + 12) % 3], { sy: 1.28 });
     }
   }
   if (vogel) {
@@ -34,12 +34,12 @@ function bogenwand(b, { eier, vogel }) {
     });
     for (const x of [-1.23, -0.54, 0.89, 1.38]) figureAt(b, x, 2.46 + 0.46 * Math.sin(x * 4), -0.47, x, 0.51);
   } else {
-    trog(b, 0, 0.19, 2.17, 1.38, 0.69, eier ? STONE : 0x777262);
+    trog(b, 0, 0.19, 2.17, 1.38, 0.69, eier ? STONE : PAL.asphalt);
     if (eier) {
       F.ball(0, 1.83, -0.61, 0.81, IRON, { sz: 0.13 });
       figureAt(b, 0, 1.39, -0.51, 0, 0.91);
       for (const k of paar) tub(b, k * 1.36, 0.11, 0.89, 0.29);
-    } else F.box(0, 0.51, -0.57, 0.91, 1.48, 0.16, 0xb67558);
+    } else F.box(0, 0.51, -0.57, 0.91, 1.48, 0.16, PAL.brick);
     b.at(0, 0, -0.49, 0, () => spout(b, 0, 0, 1.21, 0.69, { v: 0.83 }));
   }
   return [vogel ? 0.52 : 0.69, r + h + 0.23, true];
@@ -47,8 +47,8 @@ function bogenwand(b, { eier, vogel }) {
 function salinen(b) {
   const { F } = b;
   becken(b, 2.69, 0.83);
-  F.box(0, 0.42, -0.19, 1.41, 2.69, 0.63, 0x49362a);
-  for (let i = 0; i < 21; i++) F.rod([-0.78, 0.98 + i * 0.1, 0.14], [0.82, 1.04 + i * 0.1, 0.14], 0.054, i % 2 ? 0x392920 : CITY.wood);
+  F.box(0, 0.42, -0.19, 1.41, 2.69, 0.63, PAL.walnut);
+  for (let i = 0; i < 21; i++) F.rod([-0.78, 0.98 + i * 0.1, 0.14], [0.82, 1.04 + i * 0.1, 0.14], 0.054, i % 2 ? PAL.ink : CITY.wood);
   for (const k of paar) {
     sockel(b, k * 1.36, 0, 1.01, 0.49);
     figur(b, k > 0 ? 'hutmann' : 'bauer', k * 1.36, 1.01, 0, -k * 0.31, 1.64);
@@ -99,7 +99,7 @@ function waldquelle(b, { ruine, stufen, kasten }) {
 }
 function eisen(b) {
   const F = b.F;
-  const c = 0x293d4d;
+  const c = PAL.petrol;
   F.box(0, 0.11, -0.26, 0.77, 1.91, 0.76, c);
   for (const y of [0.19, 0.29, 1.51, 1.87, 1.97]) F.box(0, y, -0.26, 0.87, 0.064, 0.89, IRON);
   F.cyl(0, 2, -0.26, 0.69, 0.141, 0.27, c, { seg: 4, a0: PI / 4 });
@@ -158,10 +158,10 @@ function roemer(b) {
 function ton(b) {
   becken(b, 2.81, 0.49);
   const { F } = b;
-  F.lathe(0, 0, 0, [[0.38, 0.21], [0.39, 1.09], [0.27, 1.72], [0.34, 2.03], [0.22, 2.51], [0.53, 2.97], [0.23, 3.27]], 0xad6635, { seg: 9, facet: true });
+  F.lathe(0, 0, 0, [[0.38, 0.21], [0.39, 1.09], [0.27, 1.72], [0.34, 2.03], [0.22, 2.51], [0.53, 2.97], [0.23, 3.27]], CITY.brickDark, { seg: 9, facet: true });
   for (let j = 0; j < 5; j++) b.at(0, 0, 0, j * PI * 0.4, () => {
     b.xf([0, 1.28, 0.36], [PI / 2, 0, 0], 1, () => F.torus(0, 0, 0, 0.134, 0.039, CITY.gold));
-    F.rod([0, 2.31, 0], [0, 2.88 + j * 0.09, 0.56], 0.16, 0xc76837, { r1: 0.043 });
+    F.rod([0, 2.31, 0], [0, 2.88 + j * 0.09, 0.56], 0.16, PAL.brick, { r1: 0.043 });
     spout(b, 0, 0.34, 1.28, 0.49, { len: 0.14 });
   });
   return [0.49, 3.28];
@@ -191,7 +191,7 @@ function wilhelmine(b, o, rnd) {
   trog(b, 0, 0, 5.09, 3.42, 0.58);
   sockel(b, 0, 0, 0.89, 0.94);
   figureAt(b, 0, 0.61, 0, 0, 1.94);
-  b.F.ball(0.23, 1.39, 0.39, 0.17, 0x83532d, { sy: 0.61 });
+  b.F.ball(0.23, 1.39, 0.39, 0.17, CITY.woodDark, { sy: 0.61 });
   for (const x of [-1.61, 1.61]) duese(b, x, 0, 0.58, 0.37, rnd);
   return [0.58, 2.27, true];
 }

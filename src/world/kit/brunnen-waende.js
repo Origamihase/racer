@@ -1,5 +1,5 @@
 // Quellen am Hang, Wand- und Laufbrunnen. Das Rohr sitzt jeweils vor der Wand.
-import { CITY } from './citycore.js';
+import { CITY, PAL } from './citycore.js';
 import { STONE, IRON, spout, figureAt } from './brunnen-formen.js';
 import { becken, kreis, figur, sockel, bogen } from './brunnen-bauteile.js';
 import { trog } from './brunnen-quellen.js';
@@ -57,12 +57,12 @@ function wand(b, { motiv: m }) {
       h = 3.05;
     } else {
       mauer(b, -0.71, 3.59, 2.88, 10, 5);
-      F.rbox(0, 1.38, -0.47, 1.36, 1.29, 0.16, 0.079, 0xddd8b9);
+      F.rbox(0, 1.38, -0.47, 1.36, 1.29, 0.16, 0.079, PAL.sidewalk);
       figureAt(b, 0, 1.57, -0.38, 0, 0.99);
       h = 3.04;
     }
-    kreis(11, 0.39, (x, dz) => F.ball(x, 1.26, dz - 0.27, 0.131, 0xf2d999, { sy: 0.68 }));
-    F.ball(0, 1.18, -0.27, 0.46, 0xf2d999, { sy: 0.31 });
+    kreis(11, 0.39, (x, dz) => F.ball(x, 1.26, dz - 0.27, 0.131, CITY.sand, { sy: 0.68 }));
+    F.ball(0, 1.18, -0.27, 0.46, CITY.sand, { sy: 0.31 });
     z = 0.15;
   } else if (m === 'borni' || m === 'fels') {
     const fels = m === 'fels';
@@ -81,10 +81,10 @@ function wand(b, { motiv: m }) {
     trog(b, 0, 0.36, 1.86, 1.09, y);
     F.rbox(0, 0.1, -0.68, 3.75, 2.71, 0.73, 0.047, STONE);
     F.box(0, 2.74, -0.68, 3.96, 0.19, 0.96, STONE);
-    F.box(0, 0.5, -0.24, 1.52, 1.42, 0.17, 0x957953);
-    F.ball(0, 1.9, -0.27, 0.76, 0x957953, { sz: 0.14 });
+    F.box(0, 0.5, -0.24, 1.52, 1.42, 0.17, PAL.earth);
+    F.ball(0, 1.9, -0.27, 0.76, PAL.earth, { sz: 0.14 });
     F.cyl(0, 2.91, -0.68, 0.99, 0.96, 0.27, STONE);
-    F.ball(0, 3.18, -0.68, 0.86, 0x9e4936, { sy: 0.79 });
+    F.ball(0, 3.18, -0.68, 0.86, CITY.brickDark, { sy: 0.79 });
     F.ball(0, 3.9, -0.68, 0.11, gold);
     for (const x of [-1.62, -0.86, 0.86, 1.62]) {
       F.cyl(x, 0.14, -0.21, 0.133, 0.126, 2.48, STONE);
@@ -137,7 +137,7 @@ function dreieck(b) {
 }
 function guss(b) {
   const { F } = b;
-  const grün = 0x24584a;
+  const grün = PAL.fir;
   trog(b, 0, 0.38, 2.31, 1.69, 0.87, grün);
   for (const y of [0.25, 0.82]) F.box(0, y, 1.237, 2.17, 0.038, 0.028, gold);
   for (const k of [-1, 1]) for (const l of [-1, 1]) F.rod([k * 0.59, 0.55, 1.24], [0, 0.55 + l * 0.22, 1.24], 0.026, gold);
@@ -170,10 +170,10 @@ function salz(b) {
   F.box(0, 1.81, -0.66, 3.73, 1.44, 0.17, wood);
   F.box(0, 1.9, -0.56, 3.54, 1.26, 0.044, 0xf8ce83);
   F.extrude([[-1.88, 3.19], [0, 3.91], [1.88, 3.19]], -0.77, -0.56, wood);
-  for (const k of [-1, 1]) b.xf([k * 0.99, 3.51, -0.64], [0, 0, -0.363 * k], 1, () => F.box(0, 0, 0, 2.24, 0.109, 0.93, 0x763a26));
+  for (const k of [-1, 1]) b.xf([k * 0.99, 3.51, -0.64], [0, 0, -0.363 * k], 1, () => F.box(0, 0, 0, 2.24, 0.109, 0.93, PAL.timber));
   figureAt(b, -0.76, 2, -0.28, PI, 1.09);
-  F.box(0.69, 2.19, -0.32, 1.38, 0.24, 0.37, 0x99392a);
-  for (const x of [0.24, 0.69, 1.14]) F.ball(x, 2.56, -0.31, 0.21, 0xfff1cc, { sy: 1.25 });
+  F.box(0.69, 2.19, -0.32, 1.38, 0.24, 0.37, PAL.rust);
+  for (const x of [0.24, 0.69, 1.14]) F.ball(x, 2.56, -0.31, 0.21, PAL.chalk, { sy: 1.25 });
   for (const x of [0.28, 1.11]) b.xf([x, 2.19, -0.083], [PI / 2, 0, 0], 1, () => F.torus(0, 0, 0, 0.206, 0.051, IRON));
   b.at(0, 0, -0.81, 0, () => spout(b, 0, 0.12, 1.41, 0.82, { len: 0.73 }));
   return [0.82, 4.05, true];
@@ -181,8 +181,8 @@ function salz(b) {
 // Netzschkau. Die Aufnahme der Fotothek ist schwarzweiß. Die kühlen Glasurfarben sind frei gewählt.
 function badehalle(b) {
   const { F } = b;
-  const band = 0x233d49;
-  const fliese = 0x89b6ad;
+  const band = PAL.petrol;
+  const fliese = CITY.copper;
   for (let i = -4; i <= 4; i++) for (let j = 0; j < 5; j++) {
     F.box(i * 0.39, 0.105, j * 0.39 - 0.65, 0.39, 0.044, 0.39, (i + j) % 2 ? STONE : band);
   }

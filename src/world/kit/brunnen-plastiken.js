@@ -95,10 +95,10 @@ function dorf(b) {
   const F = b.F;
   for (let i = -2; i <= 2; i++) b.at(0, 0, 0, Math.PI + i * 0.84, () => {
     const y = 0.68 + (i % 2) * 0.11;
-    F.box(0, 0, 1.72, 0.82, y, 0.62, i % 2 ? 0xffdfa6 : 0xfff1de);
+    F.box(0, 0, 1.72, 0.82, y, 0.62, i % 2 ? PAL.brass : PAL.chalk);
     F.extrude([[-0.48, y], [0, y + 0.35], [0.48, y]], 1.33, 2.11, i % 2 ? PAL.red : woodDark);
     F.box(0, 0, 1.396, 0.18, 0.4, 0.04, woodDark);
-    for (const x of [-0.27, 0.27]) F.box(x, 0.21, 1.39, 0.146, 0.2, 0.043, 0x508381);
+    for (const x of [-0.27, 0.27]) F.box(x, 0.21, 1.39, 0.146, 0.2, 0.043, CITY.slateDark);
   });
 }
 

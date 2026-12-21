@@ -41,7 +41,7 @@ function fem(b, pass, rnd) {
   }
   b.F.cyl(0, 0.1, 1.11, 0.91, 0.76, 0.24, STONE);
   figureAt(b, 0, 0.34, 1.11, 0, 1.21);
-  for (let i = -8; i <= 8; i++) b.F.box(i * 0.37, 0.093, 0.21, 0.35, 0.024, 0.3, i % 2 ? 0x984d34 : 0xcc8050);
+  for (let i = -8; i <= 8; i++) b.F.box(i * 0.37, 0.093, 0.21, 0.35, 0.024, 0.3, i % 2 ? CITY.brickDark : CITY.wood);
   return [wy, 2.98];
 }
 
@@ -71,7 +71,7 @@ function schnecke(b) {
     b.at(r * Math.sin(t), 0, r * Math.cos(t), t, () => {
       F.box(0, 0.12, 0, w + 0.012, h - 0.12, 0.72, STONE);
       b.W.poolRect(0, h + 0.033, 0, w, 0.65, SURF);
-      if (!b.lod) for (let j = 0; j < 5; j++) F.box((j - 2) * w / 5, h - 0.16, 0.36, w * 0.19, 0.136, 0.052, (i + j) % 2 ? 0x259592 : 0x164768);
+      if (!b.lod) for (let j = 0; j < 5; j++) F.box((j - 2) * w / 5, h - 0.16, 0.36, w * 0.19, 0.136, 0.052, (i + j) % 2 ? 0x259592 : PAL.marine);
       for (const z of [0.08, 0.21]) bogen(b, [w / 2, h + 0.035, z], [1.32, 0.04, -0.19], i === 13 ? wy : h - 0.095, 0.044);
     });
   }

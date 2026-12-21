@@ -391,9 +391,12 @@ for (const row of PLACES) {
     if (p.cc !== 'DE') ok(BP.REAL[p.key]?.extra === 'ortsmodell' || !GERMAN.has(k) || looks.some((l) => L.STYLE_KINDS[l]?.includes(k)), `${p.name} (${p.cc}): deutscher Brunnen ${k} im Ausland`);
   }
   for (const k of THIRD) ok((count.get(k) ?? 0) >= 1, `Brunnenart ${k} steht in keinem Ort`);
-  for (const [look, k] of [['japanese', 'fountainBamboo'], ['alpine', 'fountainWood'], ['platte', 'fountainPilz'], ['nachkrieg', 'fountainPilz'], ['med', 'fountainDolphin'], ['haussmann', 'fountainObelisk'], ['kurort', 'fountainTempel'], ['fachwerk', 'fountainGothic'], ['american', 'fountainWallace']]) {
+  for (const [look, k] of [['japanese', 'fountainBamboo'], ['alpine', 'fountainWood'], ['platte', 'fountainPilz'], ['nachkrieg', 'fountainPilz'], ['med', 'fountainDolphin'], ['haussmann', 'fountainObelisk'], ['kurort', 'fountainTempel'], ['fachwerk', 'fountainGothic'], ['american', 'fountainWell']]) {
     ok(byLook.get(look)?.has(k), `Bauweise ${look}: kein ${k}`);
   }
+  // Volente hat jetzt einen texanischen Hausbrunnen. Der Wallace-Brunnen bleibt
+  // im amerikanischen Repertoire für freie Entwürfe und muss dort gewählt werden können.
+  ok(all.some((p) => L.profileOf(p).looks.some(([l]) => l === 'american') && BP.passOf({ ...p, key: 'Entwurf ' + p.key }).kind === 'fountainWallace'), 'Bauweise american: kein Entwurf mit fountainWallace');
   ok(L.goalKind({ key: 'Tokio', name: 'Tokio', cc: 'JP', pop: 14000000, lat: 35.7, lon: 139.7 }) === 'fountainGrand', 'Tokio hat keinen Platz für den Wadakura-Brunnen');
   console.log(`Brunnen nach Bauweise: ${THIRD.map((k) => k.slice(8) + ' ' + (count.get(k) ?? 0)).join(', ')}`);
 }

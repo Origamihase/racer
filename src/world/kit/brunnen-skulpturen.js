@@ -74,12 +74,12 @@ export const SKULPTUREN = {
     F.ball(-0.15, 0.87, 0.01, 0.118, CITY.leaf, { sx: 1.97, sy: 0.57 });
   }),
   fussball: form('Fußball', 0.5, ({ F }) => {
-    F.ball(0, 0.25, 0, 0.25, 0xfcfaf7, { ws: 14, hs: 8 });
+    F.ball(0, 0.25, 0, 0.25, CITY.ivory, { ws: 14, hs: 8 });
     for (let i = 0; i < 10; i++) F.ball(0.218 * Math.sin(i * 0.628), 0.25 + 0.093 * (-1) ** i, 0.218 * Math.cos(i * 0.628), 0.072, ink, { ws: 5, hs: 4 });
     F.ball(0, 0.47, 0, 0.081, ink);
   }),
   prisma: form('Prisma', 2, ({ F }) => {
-    F.cyl(0, 0, 0, 0.26, 0.13, 1.81, 0x7dc7d6, { seg: 4, facet: true });
+    F.cyl(0, 0, 0, 0.26, 0.13, 1.81, PAL.water, { seg: 4, facet: true });
     F.cyl(0, 1.81, 0, 0.13, 0, 0.19, 0xd3f9ff, { seg: 4, facet: true });
   }),
 
@@ -236,7 +236,7 @@ export const SKULPTUREN = {
     const { F } = b;
     b.xf([0, 0.2, 0], [Math.PI / 2, 0, 0], 1, () => {
       F.cyl(0, -0.07, 0, 0.21, 0.21, 0.14, ink);
-      F.cyl(0, 0.07, 0, 0.18, 0.18, 0.02, 0xfffcee);
+      F.cyl(0, 0.07, 0, 0.18, 0.18, 0.02, CITY.ivory);
     });
     F.rod([0, 0.2, 0.097], [0.09, 0.31, 0.097], 0.014, PAL.red);
     F.ball(0, 0.2, 0.1, 0.032, ink);
@@ -247,7 +247,7 @@ export const SKULPTUREN = {
       for (let i = 1; i <= 10; i++) {
         const t = i * Math.PI / 20;
         const z = [k * 1.27 * Math.sin(t), 1 - Math.cos(t), 0];
-        F.rod(a, z, 0.091 - i * 0.007, 0xae4629, { r1: 0.083 - i * 0.007 });
+        F.rod(a, z, 0.091 - i * 0.007, PAL.rust, { r1: 0.083 - i * 0.007 });
         a = z;
       }
     }
@@ -266,6 +266,78 @@ export const SKULPTUREN = {
       }
     }
   }),
+  // Am Ostereier-Wanderweg laufen sechs bunte Bögen über dem weißen Ring zusammen.
+  osterbogen: form('Osterbögen', 1.77, ({ F, lod }) => {
+    const farben = [PAL.gold, 0x4ca3fa, 0xe84166, PAL.chalk, PAL.orange, 0xce74d9];
+    const n = lod ? 6 : 12;
+    for (let i = 0; i < 6; i++) {
+      const a = i * Math.PI / 3;
+      for (let j = 0; j < n; j++) {
+        const t = j * Math.PI / (2 * n);
+        const x = Math.sin(a) * Math.cos(t);
+        const z = Math.cos(a) * Math.cos(t);
+        const y = Math.sin(t);
+        F.ball(x * 1.12, y * 1.55, z * 1.12, lod ? 0.21 : 0.14, PAL.fir, { ws: 7, hs: 4 });
+        F.ball(x * 1.22, y * 1.68, z * 1.22, 0.083, farben[(i + 5 * j) % 6], { sy: 1.33, ws: 6, hs: 4 });
+      }
+    }
+    F.ball(0, 1.68, 0, 0.109, PAL.gold, { sy: 1.31 });
+  }),
+  petrusbaum: form('Petrusstele', 2.64, (b) => {
+    const { F } = b;
+    for (let j = 0; j < 5; j++) b.at(0, 0, 0, j * 2 * Math.PI / 5, () => {
+      F.rod([0, 0, 0.239], [0, 0.96, 0.078], 0.086, steel, { seg: 5, r1: 0.057 });
+      const y = 1.86 + 0.35 * Math.sin(2.24 * j);
+      F.rod([0, 0.88, 0.078], [0, y, 0.27], 0.087, steel, { seg: 5 });
+      F.box(0, y - 0.31, 0.27, 0.163, 0.39, 0.168, eisen);
+      F.ball(0, y + 0.18, 0.27, 0.133, steel, { ws: 7, hs: 5 });
+    });
+    F.cyl(0, 0.12, 0, 0.14, 0.097, 2.46, eisen, { seg: 7 });
+    F.rod([-0.32, 2.45, 0], [0.32, 2.45, 0], 0.058, steel);
+  }),
+  gussdeckel: form('Gussdeckel', 0.23, (b) => {
+    const { F } = b;
+    F.cyl(0, 0, 0, 1.29, 1.27, 0.12, eisen);
+    for (const r of [0.61, 0.81, 1.19]) F.torus(0, 0.12, 0, r, 0.024, steel);
+    // Auf dem Original liegen drei Schrauben im geriffelten äußeren Ring.
+    for (let i = 0; i < 36; i++) b.at(0, 0, 0, i * Math.PI / 18 + 0.16, () => {
+      if (i % 12 === 0) {
+        F.cyl(0, 0.12, 0.99, 0.136, 0.132, 0.042, steel);
+        F.cyl(0, 0.16, 0.99, 0.089, 0.089, 0.07, eisen, { seg: 6 });
+      } else {
+        for (const k of seiten) F.rod([0, 0.122, 1.15], [k * 0.072, 0.122, 0.86], 0.015, steel, { seg: 4 });
+      }
+      if (i % 9 !== 0) F.box(0, 0.12, 0.71, 0.052, 0.018, 0.11, steel);
+    });
+    for (const k of seiten) F.box(0, 0.12, k * 0.33, 0.54, 0.016, 0.058, ink);
+  }),
+  reigen: form('Reigen', 1.76, ({ F }) => {
+    // Die Arme der äußeren Figuren reichen bis zu den Händen der mittleren.
+    for (let i = -1; i <= 1; i++) {
+      const x = i * 0.88;
+      const z = i * i * 0.21;
+      const h = i === 1 ? 0.93 : 1;
+      F.ball(x, 1.52 * h, z, 0.187, stone, { sy: 1.19 });
+      F.ball(x, 1.61 * h, z - 0.06, 0.194, eisen, { sy: 0.87 });
+      F.ball(x, 1.5 * h, z + 0.176, 0.039, stone, { sz: 1.19 });
+      for (const k of seiten) F.ball(x + k * 0.069, 1.56 * h, z + 0.17, 0.019, ink);
+      F.cyl(x, 1.21 * h, z, 0.1, 0.09, 0.21, stone);
+      F.ball(x, 1.02 * h, z, 0.241, stone, { sy: 1.42, sz: 0.68 });
+      if (i !== -1) F.cyl(x, 0.54 * h, z, 0.349, 0.17, 0.43 * h, stone, { seg: 10, facet: true });
+      for (const k of seiten) {
+        const knie = [x + k * 0.149, 0.46, z + k * 0.118];
+        const fuss = [x + k * 0.23, 0.064, z - k * 0.14];
+        F.rod([x + k * 0.09, 0.81 * h, z], knie, 0.107, stone, { r1: 0.077 });
+        F.rod(knie, fuss, 0.081, stone, { r1: 0.053 });
+        F.ball(fuss[0], 0.067, fuss[2] + 0.037, 0.079, eisen, { sz: 1.71, sy: 0.8 });
+        const hand = [x + k * 0.44, i === k ? 0.74 : 1, i === k ? 0.53 : 0.11];
+        const ellen = [x + k * 0.317, 0.92 * h, z];
+        F.rod([x + k * 0.14, 1.21 * h, z], ellen, 0.079, stone);
+        F.rod(ellen, hand, 0.061, stone);
+        F.ball(...hand, 0.073, stone);
+      }
+    }
+  }),
   osterkrone: form('Osterkrone', 2, ({ F }) => {
     for (let i = 0; i < 6; i++) {
       const a = i * Math.PI / 3;
@@ -274,7 +346,7 @@ export const SKULPTUREN = {
         const x = Math.sin(a) * Math.cos(t);
         const z = Math.cos(a) * Math.cos(t);
         F.ball(x * 1.76, 1.94 * Math.sin(t), z * 1.76, 0.16, CITY.leaf, { ws: 7, hs: 5 });
-        F.ball(x * 1.89, 2.06 * Math.sin(t), z * 1.89, 0.087, j % 3 ? 0xffda28 : 0xf27729, { sy: 1.28, ws: 7, hs: 5 });
+        F.ball(x * 1.89, 2.06 * Math.sin(t), z * 1.89, 0.087, j % 3 ? PAL.gold : PAL.orange, { sy: 1.28, ws: 7, hs: 5 });
       }
     }
     F.ball(0, 2.04, 0, 0.157, gold, { sy: 1.32 });

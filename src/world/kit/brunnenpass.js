@@ -453,7 +453,7 @@ export const SPEIER = ['rohr', 'messing', 'loewe', 'loewe'];
  */
 const BECKEN = ['fountainMarket', 'fountainBowls', 'fountainGothic', 'fountainObelisk', 'fountainDolphin', 'fountainFrog', 'fountainGoose', 'fountainFish', 'fountainRing'];
 const PLATZ = ['fountainMarket', 'fountainBowls', 'fountainGothic', 'fountainObelisk', 'fountainDolphin', 'fountainFrog', 'fountainGoose', 'fountainFish', 'fountainRing', 'fountainWell', 'fountainCube', 'fountainLion', 'fountainSphere', 'fountainWood', 'fountainPump', 'fountainCascade'];
-const SCHILD = [...PLATZ, 'fountainGrand', 'fountainWallace', 'fountainJets', 'fountainBamboo', 'fountainTrough', 'fountainTempel', 'fountainStar', 'fountainPilz'];
+const SCHILD = [...PLATZ, 'fountainPond', 'fountainGrand', 'fountainWallace', 'fountainJets', 'fountainBamboo', 'fountainTrough', 'fountainTempel', 'fountainStar', 'fountainPilz'];
 export const ZIERDEN = {
   gitter: { kinds: [...BECKEN, 'fountainWell'], w: 1 },
   blumen: { kinds: BECKEN.filter((k) => k !== 'fountainRing'), w: 1.2 },

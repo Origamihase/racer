@@ -269,7 +269,7 @@ function hofplein(b, pass, rnd) {
 function lagune(b, pass, rnd) {
   const wy = 0.35;
   becken(b, 6.08, wy, 0, 0.58);
-  const farben = [0x24afc4, 0x675bc9, 0xc13e87, 0xe94a36, 0xffc124];
+  const farben = [0x24afc4, 0x675bc9, 0xc13e87, PAL.red, PAL.gold];
   for (const k of [-1, 1]) for (let j = -8; j <= 8; j++) {
     const x = 0.61 * j;
     const z = k * (1.34 - 0.01 * j * j);

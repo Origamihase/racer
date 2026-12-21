@@ -30,6 +30,12 @@ export const GESCHICHTEN = {
     omi: ['Die Kugel auf dem Pfeiler ist rund. Unten stützen schräge Beine den Brunnen.'],
     fakt: 'Am Alsfelder Grabbrunnen sitzen die Ausläufe einander gegenüber.',
   },
+  'Auerswalde': {
+    mega: ['Frohe Ostern!', 'Bunte Grüße vom Wanderweg!'],
+    chat: ['Bunte Eier bis in die Spitze'],
+    omi: ['Die rosa Ketten hängen in Bögen um den weißen Ring. Wer zählt die Eier oben mit?'],
+    fakt: 'Am Ostereier-Wanderweg zwischen Auerswalde und Garnsdorf stand 2025 dieser geschmückte Osterbrunnen.',
+  },
   'Bacharach': {
     mega: ['Grüße aus Neurath!', 'Hallo, Neurather Laufbrunnen!'],
     chat: ['Die Nische mit dem breiten Bogen'],
@@ -150,6 +156,12 @@ export const GESCHICHTEN = {
     omi: ['Der Mann mit der Fahne steht auf vier Bögen. Den Hut behält er auf.'],
     fakt: 'Der Joß-Fritz-Brunnen steht im Bruchsaler Stadtteil Untergrombach.',
   },
+  'Bröllin': {
+    mega: ['Zugabe in Bröllin!', 'Hallo am Schloss!'],
+    chat: ['Noten auf dem Schild über den Hähnen'],
+    omi: ['Am Notenschild treffen wir uns nach dem Konzert. Die Flaschen füllen wir vorher.'],
+    fakt: 'Auf Schloss Bröllin sind beim Detect Classic Festival Trinkwasserstellen ausgeschildert.',
+  },
   'Burghaun': {
     mega: ['Ein Platz auf der Bank!', 'Hallo, Steinbacher Dorfbrunnen!'],
     chat: ['Die kleine Bank neben dem Trog'],
@@ -222,6 +234,12 @@ export const GESCHICHTEN = {
     omi: ['Zweieinhalb Meter Stein. Und die vier Ziffern am Rand verraten das Alter.'],
     fakt: 'Der Trog am Corso Italia in Cortina d’Ampezzo wurde 1868 aus einem einzigen Stein aus Castellavazzo gehauen.',
   },
+  'Dassow': {
+    mega: ['Moin auf dem Brink!', 'Grüße von der Eiche!'],
+    chat: ['Die große Eiche und die kleine Tafel'],
+    omi: ['Den alten Brunnen bewacht eine Eiche. Die ist sogar größer als ich.'],
+    fakt: 'In einem Ortsteil von Dassow setzte sich ein örtlicher Verein für den Erhalt der Brunnenstelle auf dem Brink ein. Dort steht auch eine Eiche.',
+  },
   'Dautphetal': {
     mega: ['Leise im Buchenauer Wald!', 'Hallo, Jungfernbrunnen!'],
     chat: ['Die kleine Quelle unter dem Baum'],
@@ -253,10 +271,10 @@ export const GESCHICHTEN = {
     fakt: 'Vor dem Rathaus in Dießen liegt der gefaltete Brunnenkörper in einem Kreis aus Kies.',
   },
   'Dinxperlo': {
-    mega: ['Groeten uit Dinxperlo!', 'Hallo, Welinkbos-Fontäne!'],
-    chat: ['Die Fontäne vor den Rohrkolben'],
-    omi: ['Die Düse sitzt auf einem kleinen Ring. Den Rest des Teichs überlasse ich den Enten.'],
-    fakt: 'Im Welinkbos in Dinxperlo sprudelt eine Fontäne mitten in einem Teich.',
+    mega: ['Groeten uit Dinxperlo!', 'Hallo am Kirchplatz!'],
+    chat: ['Die Düsen sitzen zwischen hellen Pflastersteinen'],
+    omi: ['Zwischen den Düsen ist Platz zum Durchlaufen. Ich kremple trotzdem die Hose hoch.'],
+    fakt: 'Zum Umbau des Prins Clausplein in Dinxperlo gehörte ein interaktives Wasserspiel. Der Platz wurde 2025 eröffnet.',
   },
   'Dithmarschen': {
     mega: ['Moin, Meldorf!', 'Hallo, Strickpumpen!'],
@@ -275,6 +293,12 @@ export const GESCHICHTEN = {
     chat: ['Der kleine Vorsprung am Ende'],
     omi: ['Die lange Anlage hat an einer Seite noch einen kleinen Anbau bekommen.'],
     fakt: 'In Eichenzell ist ein rechteckiger Brunnen mit einem schmalen Vorsprung eingezeichnet.',
+  },
+  'Elend': {
+    mega: ['Glück auf in Elend!', 'Grüße aus dem Fichtenwald!'],
+    chat: ['Ein Quellbach zwischen Moos und Baumstümpfen'],
+    omi: ['Für die kleine Quelle im Moos muss man sich schon ein bisschen bücken.'],
+    fakt: 'Die Elendsbergquelle bei Elend entspringt im Fichtenwald. Ihr Wasser läuft über Kies ab.',
   },
   'Ellwangen': {
     mega: ['Grüße aus der Priestergasse!', 'Hallo, Priestergasse!'],
@@ -310,7 +334,7 @@ export const GESCHICHTEN = {
     mega: ['Quak, quak, Feucht!', 'Hallo, Feuchter Entenbrunnen!'],
     chat: ['Zwei Enten auf dem Podest 🦆'],
     omi: ['Das Wasserloch ist eckig. Die Enten sind dafür umso runder.'],
-    fakt: 'Am Friedhof in Feucht sitzen zwei Enten auf dem Brunnen.',
+    fakt: 'In Feucht sitzen zwei Enten nebeneinander auf dem Brunnen.',
   },
   'Frankenmuth Township': {
     mega: ['Ein Tänzchen, Frankenmuth?', 'Hallo, Gunzenhausen Fountain!'],
@@ -343,10 +367,10 @@ export const GESCHICHTEN = {
     fakt: 'Am Palais von der Tann in Fulda trägt die Brunnenfigur einen breitkrempigen Hut.',
   },
   'Fuldabrück': {
-    mega: ['Grüße aus Bergshausen!', 'Hallo, Bergshäuser Achteck!'],
-    chat: ['Acht Ecken außen und ein runder Rost in der Mitte'],
-    omi: ['Der Schacht hat einen Gitterrost. Da fällt höchstens Kleingeld durch.'],
-    fakt: 'Beim Brunnen im Fuldabrücker Ortsteil Bergshausen ist von oben eine achteckige Einfassung zu sehen.',
+    mega: ['Hallo am Rathaus!', 'Drei vorm Rathaus!'],
+    chat: ['Die drei Figuren über dem blauen Grund'],
+    omi: ['Die drei halten sich an den Händen. Ich passe noch in die Lücke.'],
+    fakt: 'Vor dem Rathaus von Fuldabrück in Dörnhagen steht ein Brunnen mit einer Figurengruppe.',
   },
   'Gelbensande': {
     mega: ['Grüße vom Jagdschloss!', 'Hallo, Jagdschlosspumpe!'],
@@ -391,10 +415,10 @@ export const GESCHICHTEN = {
     fakt: 'In Grindelwald ist an der Dorfstrasse ein Trinkbrunnen aus Metall erfasst.',
   },
   'Großarl': {
-    mega: ['Grüß Gott in Großarl!', 'Hallo, Goebels Dorfplatz!'],
-    chat: ['Die kleine Fahne über der spitzen Haube'],
-    omi: ['Der Holztrog steht vor einem Zaun. Ganz oben zeigt die Fahne, woher der Wind weht.'],
-    fakt: 'Carl Goebel malte den Dorfplatz in Großarl. Auch der heutige Ortsrundgang führt zu einem Brunnen am Marktplatz.',
+    mega: ['Grüß Gott auf der Alm!', 'Grüße vom Sinnesweg!'],
+    chat: ['Zwei Holzrinnen über den Felsen'],
+    omi: ['Die vordere Rinne macht einen Knick. Der Stamm war wohl schon so gewachsen.'],
+    fakt: 'Am Großarler Sinnesweg steht der Almbrunnen für das Element Wasser. Aus einer Holzrinne fällt Wasser zwischen die Steine.',
   },
   'Großpösna': {
     mega: ['Grüße aus dem Schlosspark!', 'Hallo, Güldengossa!'],
@@ -425,6 +449,12 @@ export const GESCHICHTEN = {
     chat: ['Eine dunkle Pumpe am hellen Trog'],
     omi: ['Der lange Hebel reicht fast bis an den Boden. Einmal kräftig ziehen, bitte.'],
     fakt: 'In Haidt bei Kleinlangheim wurde am Platz des alten Dorfbrunnens eine Schwengelpumpe aufgestellt.',
+  },
+  'Halhjem': {
+    mega: ['Hei fra Halhjem!', 'Ahoi am Fährkai!'],
+    chat: ['Der Schlauch hängt an der roten Bretterwand'],
+    omi: ['Das dicke Rohr ist für den Schlauch. Für meine Gießkanne reicht der kleine Anschluss.'],
+    fakt: 'Die Gemeinde nennt die Pumpstation am Fährkai von Halhjem als Zapfstelle für größere Wassermengen.',
   },
   'Halsskov': {
     mega: ['Hej, Halsskov!', 'Hallo, Halsskovs Springvand!'],
@@ -462,6 +492,18 @@ export const GESCHICHTEN = {
     omi: ['Der Ritter hat eine lange Lanze. Der Drache einen noch längeren Schwanz.'],
     fakt: 'In Heide kämpft Georg über der Brunnenschale mit dem Drachen.',
   },
+  'Helgoland': {
+    mega: ['Moin auf Helgoland!', 'Grüße von der Insel!'],
+    chat: ['Das Fallrohr an der blauen Hauswand'],
+    omi: ['Wenn die Zisterne voll ist, kommt die kleine Klappe am Regenrohr zum Einsatz.'],
+    fakt: 'Am Finnshop auf Helgoland leitet eine Klappe das Regenwasser bei voller Zisterne nach außen.',
+  },
+  'Hellesylt': {
+    mega: ['Hei fra Hellesylt!', 'Hallo auf dem Zeltplatz!'],
+    chat: ['Der Hahn vor dem kleinen gelben Zelt'],
+    omi: ['Die Heringe stecken schon im Boden. Fehlt bloß noch das Wasser für den Kaffee.'],
+    fakt: 'Die Trinkwasserstelle auf dem Campingplatz in Hellesylt ist für Gäste des Platzes bestimmt.',
+  },
   'Hemmoor': {
     mega: ['Grüße vom Rathausplatz!', 'Hallo, Steinbett am Rathausplatz!'],
     chat: ['Zwischen den hellen Steinen blitzt das Wasser'],
@@ -491,6 +533,12 @@ export const GESCHICHTEN = {
     chat: ['Fünf Bögen über zehn Ecken'],
     omi: ['Für jeden Bogen hat der Rand zwei Ecken bekommen. Die Rechnung geht auf.'],
     fakt: 'Auf dem Jepsens Plads in Hirtshals wurde 2015 über den Weiterbetrieb des Springbrunnens diskutiert.',
+  },
+  'Hodenhagen': {
+    mega: ['Moin im Volksloh!', 'Grüße vom Stellplatz!'],
+    chat: ['Heidekraut und die kleine Stellplatzsäule'],
+    omi: ['Die violetten Blüten sind fast so hoch wie der Wasserhahn.'],
+    fakt: 'Beim Wohnmobilstellplatz Volksloh in Hodenhagen ist eine saisonale Frischwasserstelle eingetragen.',
   },
   'Illertissen': {
     mega: ['Guten Tag, Sankt Martin!', 'Hallo, Martinsbrunnen!'],
@@ -541,10 +589,10 @@ export const GESCHICHTEN = {
     fakt: 'Das Mosaik am Stadtbrunnen von Kappeln zeigt Meerestiere.',
   },
   'Kehrig': {
-    mega: ['Hallo, Kehrig!', 'Hallo, Kehriger Dorftrog!'],
-    chat: ['Das lange Becken am Knick der Mauer'],
-    omi: ['Ein schmaler Trog, direkt an der Mauer. Die Bank steht zum Glück etwas weiter weg.'],
-    fakt: 'In Kehrig ist nahe der Brunnen-Heerbachstraße ein Brunnen am Rand eines kleinen Platzes eingetragen.',
+    mega: ['Hallo, Kehrig!', 'Grüße unterm Schieferdach!'],
+    chat: ['Das spitze Dach über dem runden Schacht'],
+    omi: ['Das kleine Dach hat vier Seiten. Unten haben die Maurer schön im Kreis gebaut.'],
+    fakt: 'Das Ortsfoto von Kehrig zeigt einen runden gemauerten Brunnen mit einer spitzen, dunkel gedeckten Haube.',
   },
   'Key West': {
     mega: ['Miau aus Key West!', 'Hallo, Katzentränke!'],
@@ -588,11 +636,23 @@ export const GESCHICHTEN = {
     omi: ['Die Vase steht auf einem hohen Pfeiler. Zum Blumengießen bräuchte ich eine Leiter.'],
     fakt: 'Im Klosterhof in Kreuzlingen steht ein Brunnen mit achteckigem Becken.',
   },
+  'Köckern': {
+    mega: ['Pause in Köckern!', 'Hallo an der A neun!'],
+    chat: ['Zwei Hähne und die kleine Autobahn dazwischen'],
+    omi: ['Eine Autobahn zwischen zwei Wasserhähnen. Da warte ich lieber auf meiner Seite.'],
+    fakt: 'An der A9 bei Köckern ist auf jeder Seite des Rasthofs ein Trinkwasserhahn verzeichnet.',
+  },
   'Königstein im Taunus': {
     mega: ['Grüß dich, Doktor!', 'Hallo, Dr.-Georg-Pingler-Brunnen!'],
     chat: ['Das Porträt über der Muschel'],
     omi: ['Der Herr im Medaillon schaut genau auf die kleine Muschel unter ihm.'],
     fakt: 'In Königstein im Taunus erinnert der Brunnen an Dr. Georg Pingler.',
+  },
+  'Laboe': {
+    mega: ['Ahoi in Laboe!', 'Grüße vom Hafen!'],
+    chat: ['Der Anker zwischen den Pollern'],
+    omi: ['Um den Poller liegt ein dickes Tau. Mein Knoten würde anders aussehen.'],
+    fakt: 'Am Hafen von Laboe ist ein Wasserhahn für Trinkwasser verzeichnet.',
   },
   'Lahden seutukunta': {
     mega: ['Lahti, Musik bitte!', 'Hallo, Vesiurut!'],
@@ -641,6 +701,12 @@ export const GESCHICHTEN = {
     chat: ['Die Ringe auf der Tonsäule'],
     omi: ['Der Rand ist dunkel, die Säule warmbraun. Auf ihr sehe ich Kreise wie kleine Augen.'],
     fakt: 'Der Brunnen der Leunawerke ist aus Keramik.',
+  },
+  'Lutterberg': {
+    mega: ['Hallo, Lutterberg!', 'Wie steht der Zeiger?'],
+    chat: ['Das Messgerät am grünen Rohrbogen'],
+    omi: ['Das kleine Zeigerblatt zeigt den Druck. Für die Uhrzeit nehme ich meine Armbanduhr.'],
+    fakt: 'Das Land Niedersachsen führt eine Wassergewinnungsanlage mit dem Namen Lutterberg.',
   },
   'Lügde': {
     mega: ['Mäh vom Marktplatz!', 'Hallo, Lügder Ziegenbrunnen!'],
@@ -750,6 +816,12 @@ export const GESCHICHTEN = {
     omi: ['Die Steine liegen schon im Wasser. Der rote Pfeiler nimmt lieber ein Fußbad.'],
     fakt: 'Zur Ende 2020 fertiggestellten Ortsmitte von Neuhof gehört die neu gestaltete Brunnenanlage am Dallesplatz.',
   },
+  'Neustadt-Glewe': {
+    mega: ['Wärme aus der Tiefe!', 'Hallo, Neustadt-Glewe!'],
+    chat: ['Zwei Leitungen in Rot und Blau'],
+    omi: ['Das Wasser kommt heiß herauf und fließt abgekühlt zurück. Dafür braucht es zwei Rohre.'],
+    fakt: 'Die Geothermieanlage in Neustadt-Glewe nutzt zwei Bohrungen. Beide reichen mehr als zwei Kilometer tief.',
+  },
   'Neuwied': {
     mega: ['Vier Grüße aus Neuwied!', 'Hallo, Neuwieder Marktbrunnen!'],
     chat: ['Vier Sprudler auf dunklem Grund'],
@@ -811,10 +883,10 @@ export const GESCHICHTEN = {
     fakt: 'In Perth in Schottland ist dieser Trinkbrunnen im Denkmalinventar Canmore unter 354820 vermerkt.',
   },
   'Petersberg': {
-    mega: ['Wer hat das Handtuch?', 'Hallo, Hundebad!'],
-    chat: ['Der Hund im flachen Wasser'],
-    omi: ['Nur die Pfoten sind nass. Hoffentlich schüttelt er sich erst nach der Sendung.'],
-    fakt: 'In Petersberg bei Fulda ist ein Brunnen mit dem Namen Hundebad verzeichnet.',
+    mega: ['Grüße aus Petersberg!', 'Hallo am Petrusbrunnen!'],
+    chat: ['Die dunkle Stele im runden Pflaster'],
+    omi: ['In der Mitte steht die Stele. Wer lieber sitzt, findet außen eine Bank.'],
+    fakt: 'Am Petrusbrunnen in Petersberg umschließen mehrere Pflasterringe eine dunkle Plastik.',
   },
   'Petra': {
     mega: ['Grüße aus Petra!', 'Hallo, Nymphäum von Petra!'],
@@ -833,6 +905,25 @@ export const GESCHICHTEN = {
     chat: ['Eine Pumpe über dem roten Trog'],
     omi: ['Der Griff macht einen großen Bogen. Kurz vor dem Wasser hört er auf.'],
     fakt: 'Im Pohlheimer Stadtteil Grüningen ist am Dorf-Güller Weg ein Brunnen mit Handpumpe kartiert.',
+  },
+  'Pont-de-l\'Isère': {
+    mega: ['Bonjour, Pont-de-l’Isère!', 'Grüße vom Breitengrad!'],
+    chat: ['Der goldene Ring um die Weltkugel'],
+    omi: ['Einmal um die Erde und dann erst mal die Flasche auffüllen.'],
+    fakt: 'An der Aire de la Latitude 45 in Pont-de-l’Isère ist eine Trinkwasserstelle verzeichnet.',
+  },
+  'Prora': {
+    mega: ['Grüße aus Prora!', 'Hallo auf Rügen!'],
+    chat: ['Der verschraubte Deckel im Gras'],
+    omi: ['Bei den dicken Schrauben bleibt der Deckel zu. Hier kann der Eimer zu Hause bleiben.'],
+    fakt: 'Bei Prora diente der Brunnen als Zwischenspeicher. Nach der Stilllegung wurde der gusseiserne Deckel fest verschraubt.',
+  },
+  'Rex': {
+    mega: ['Hallo in Rex!', 'Grüße vom Pavillon!'],
+    chat: ['Die hellen Ringe im Pflaster um die Steinsäulen'],
+    omi: ['Was macht denn dieser Brunnen in Rex? Der steht doch sonst in Petersberg!'],
+    omiPointe: true,
+    fakt: 'Für Rex steht der Brunnen an der Blumenmauer Pate. Das Original liegt im Kernort Petersberg.',
   },
   'Riedstadt': {
     mega: ['Ein Gruß ans Brünchen!', 'Hallo, Goller Brünchen!'],
@@ -869,6 +960,12 @@ export const GESCHICHTEN = {
     chat: ['Ein kleines Labyrinth aus Düsen'],
     omi: ['Vier Reihen vorwärts und vier zur Seite. Wer schafft es mit trockenen Schuhen?'],
     fakt: 'In Rust ist eine Anlage mit Wasserstrahlen als Brunnen eingetragen.',
+  },
+  'Röttle': {
+    mega: ['Hej, Röttle!', 'Grüße aus Ellens Garten!'],
+    chat: ['Der Holzeimer zwischen den Beerensträuchern'],
+    omi: ['Ich wollte nur einen Eimer Wasser holen. Dann habe ich die reifen Beeren gesehen.'],
+    fakt: 'Laut Grenna Museum entschloss sich Ellen Johansson in Röttle Anfang der 1930er Jahre zu einem eigenen Brunnen. In ihrem Garten wuchsen Beeren.',
   },
   'Rüdersdorf bei Berlin': {
     mega: ['Acht Ecken für Rüdersdorf!', 'Hallo, Kronenachteck!'],
@@ -1056,6 +1153,12 @@ export const GESCHICHTEN = {
     omi: ['Die drei Kelche wirken neben den hohen Fontänen fast wie kleine Seerosen.'],
     fakt: 'Der Wadakura Fountain Park liegt in Tokio am Kaiserpalast.',
   },
+  'Torfhaus': {
+    mega: ['Grüße vom Radauborn!', 'Hallo am Holzsteg!'],
+    chat: ['Der Bohlensteg auf dünnen Pfosten'],
+    omi: ['Die Bretter führen um die Quelle herum. So bleiben die Schuhe trocken.'],
+    fakt: 'Am Radauborn bei Torfhaus führt ein Holzsteg um den Quellaustritt. Im Bach liegen grobe Steine.',
+  },
   'Trondheim': {
     mega: ['Grüße aus dem Ilaparken!', 'Hallo, Ung mor med barn!'],
     chat: ['Die Mutter hält ihr Kind ganz nah'],
@@ -1085,6 +1188,12 @@ export const GESCHICHTEN = {
     chat: ['Die Bögen kommen aus kleinen Türmen'],
     omi: ['Die Düsen sitzen auf kurzen Zylindern. Der Rand hat acht Ecken.'],
     fakt: 'In Vilnius steht vor dem Rathaus ein Springbrunnen mit rötlichem Rand.',
+  },
+  'Volente (Texas)': {
+    mega: ['Howdy, Volente!', 'Grüße aus Texas!'],
+    chat: ['Der blaue Druckbehälter neben dem Bohrrohr'],
+    omi: ['Die Nadel am Manometer ist klein. Den blauen Tank sieht man schon von Weitem.'],
+    fakt: 'Viele Hausbrunnen in und um Volente in Texas fördern Wasser aus den tiefen Schichten des Trinity-Grundwasserleiters.',
   },
   'Volkmarsen': {
     mega: ['Ein Gruß vom Sauerbrunnen!', 'Hallo, Sauerbrunnen!'],
@@ -1116,6 +1225,12 @@ export const GESCHICHTEN = {
     omi: ['Ein Segel hier, ein Segel dort. Dazwischen bleibt Platz für die Stadtgeschichte.'],
     fakt: 'Zwei einander zugewandte Dreiecke bilden die Grundform des Walldorfer Erzählbrunnens.',
   },
+  'Warder': {
+    mega: ['Grüße vom Langwedeler Weg!', 'Moin, Warder!'],
+    chat: ['Der rote Anschluss auf dem Brunnenring'],
+    omi: ['Den Schlauch hat die Feuerwehr dabei. Hier wartet schon der rote Anschluss.'],
+    fakt: 'Für das Wochenendgebiet in Warder war am Langwedeler Weg ein Brunnen vorgesehen, später auch für Löschwasser.',
+  },
   'Warstein': {
     mega: ['Guten Markt, Warstein!', 'Hallo, Warsteiner Marktbrunnen!'],
     chat: ['Die Marktfrau über den Rohren'],
@@ -1145,6 +1260,12 @@ export const GESCHICHTEN = {
     chat: ['Wer findet den Hasen?'],
     omi: ['Der Hase duckt sich am Rand. Mir fällt dazu gleich der Angsthase ein.'],
     fakt: 'Am Sprichwörterbrunnen in Werne ist unter anderem das Motiv vom ängstlichen Hasen zu finden.',
+  },
+  'Wieda': {
+    mega: ['Grüße vom Bohlweg!', 'Grüße vom Sauerbrunnen!'],
+    chat: ['Eine Kiste grüner Flaschen neben dem Trog'],
+    omi: ['Die grünen Flaschen stehen schon in Reih und Glied. Wer hat die Kiste zu tragen?'],
+    fakt: 'Die Wiedaer Chronik nennt für 1909 Louis Seyferts Mineralwasserfabrik am Bohlweg und einen geprüften Sauerbrunnen.',
   },
   'Witzenhausen': {
     mega: ['Grüße vom Kump!', 'Hallo, Kump!'],
@@ -1187,6 +1308,12 @@ export const GESCHICHTEN = {
     chat: ['Der erste Trog läuft in den zweiten'],
     omi: ['Das Wasser füllt gleich zwei Tröge. Erst sind die Kühe dran, dann die Rüben.'],
     fakt: 'Am alten Backhaus in Zilshausen trank das Vieh aus dem ersten Steintrog. Im zweiten wusch man Futterrüben.',
+  },
+  'Zinnwald-Georgenfeld': {
+    mega: ['Glück auf in Zinnwald!', 'Hallo am Gemüsebeet!'],
+    chat: ['Die Pumpe zwischen den Gemüsebeeten'],
+    omi: ['Zwei Reihen Gemüse und nur eine Gießkanne. Da laufe ich heute ein paar Mal.'],
+    fakt: 'Der Ortschaftsrat von Zinnwald-Georgenfeld berichtet, dass in Zinnwald Brunnen für die Landwirtschaft genutzt werden.',
   },
   'Èze': {
     mega: ['Bonjour, Èze!', 'Hallo, Fontaine du village!'],

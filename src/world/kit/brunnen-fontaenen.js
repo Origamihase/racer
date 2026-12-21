@@ -36,7 +36,7 @@ function feld(b, { nx, nz, h, abstand = 0.87, licht }, rnd) {
     const z = (j - (nz - 1) / 2) * abstand;
     F.box(x, 0.09, z, abstand - 0.024, 0.06, abstand - 0.024, STONE, { k: (i + j) % 2 ? 0.86 : 1 });
     F.cyl(x, 0.136, z, 0.32, 0.31, 0.023, IRON);
-    if (licht) F.torus(x, y, z, 0.273, 0.033, 0xfffee9);
+    if (licht) F.torus(x, y, z, 0.273, 0.033, CITY.ivory);
     rosette(b, x, z, y, h * (1 - 0.21 * Math.hypot(x, z)), rnd, 0.042);
   }
   return [y, h + 0.35];
@@ -96,11 +96,11 @@ function havel(b) {
   becken(b, 3.07, 0.54);
   for (let i = 0; i < 4; i++) {
     const r = 0.87 + (3 - i) ** 2 * 0.084;
-    b.F.torus(0, 0.67 + i * 0.87, 0, r, 0.101, 0x7d4733);
+    b.F.torus(0, 0.67 + i * 0.87, 0, r, 0.101, PAL.timber);
     if (i === 3) continue;
     kreis(9, 1, (x, z) => {
       const s = 0.87 + (2 - i) ** 2 * 0.084;
-      b.F.rod([r * x, 0.67 + i * 0.87, r * z], [s * x, 1.54 + i * 0.87, s * z], 0.127, 0x794329);
+      b.F.rod([r * x, 0.67 + i * 0.87, r * z], [s * x, 1.54 + i * 0.87, s * z], 0.127, PAL.timber);
     });
   }
   kreis(24, 0.98, (x, z) => bogen(b, [x, 3.31, z], [1.32 * x, 0.25, 1.32 * z], 0.54));
@@ -149,7 +149,7 @@ function lagune(b, o, rnd) {
     duese(b, k * 0.91, 0.98, y, 0.53, rnd);
   }
   F.box(0, 1.64, -0.66, 2.02, 0.11, 1.19, CITY.wood);
-  F.lathe(0, 0, -0.66, [[1.78, 2.43], [1.71, 2.56], [0.83, 2.87], [0.91, 2.9], [0.12, 3.32]], 0xc98d40, {
+  F.lathe(0, 0, -0.66, [[1.78, 2.43], [1.71, 2.56], [0.83, 2.87], [0.91, 2.9], [0.12, 3.32]], CITY.wood, {
     seg: 4, a0: Math.PI / 4, facet: true, sz: 0.68, ks: [0.66, 1, 0.84, 1.14, 0.97],
   });
   F.cyl(0, 3.24, -0.66, 0.09, 0.04, 0.23, CITY.wood);

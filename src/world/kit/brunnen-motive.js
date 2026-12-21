@@ -3,7 +3,7 @@ import { CITY, PAL } from './citycore.js';
 
 const { gold, ink, wood, leaf } = CITY;
 const { steel, darkMetal, stone } = PAL;
-const weiss = 0xfff9ef;
+const weiss = CITY.ivory;
 const motiv = (name, h, draw) => ({ name, h, draw });
 
 // Geschwungene Hälse, Schwänze und Griffe. Jeder Knoten gibt auch die Dicke an.
@@ -118,7 +118,7 @@ export const MOTIVE = {
   iris: motiv('Iris', 0.29, ({ F }) => {
     F.ball(0, 0, 0, 0.66, ink, { sy: 0.44 });
     F.torus(0, 0.04, 0, 0.68, 0.09, 0x00b8b2);
-    F.torus(0, 0.04, 0, 0.87, 0.09, 0x245792);
+    F.torus(0, 0.04, 0, 0.87, 0.09, PAL.signBlue);
   }),
   uhr: motiv('Normaluhr', 2.62, (b) => {
     const F = b.F;
