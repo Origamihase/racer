@@ -35,6 +35,12 @@ try {
 }
 ok(places.every((p) => MASSE[p.key ?? p.name]), 'ein Ort ohne Brunnenmaße');
 
+// Wo Namen oder Kommentare eine Zahl nennen, müssen auch genau so viele Strahlen im Modell ankommen.
+// In Bergen steht eine Mittelfontäne im Kranz aus zwanzig Düsen. Ein Ziehbrunnen kommt ganz ohne aus.
+for (const [ort, n] of Object.entries({ Langen: 4, Céret: 9, Essen: 4, Luxemburg: 3, Bergen: 21, Aschaffenburg: 0 })) {
+  ok(MASSE[ort]?.[1] === n, `${ort}: die Vorlage hat ${n} Strahlen, gemessen wurden ${MASSE[ort]?.[1]}`);
+}
+
 // 2. Sätze passen in die Folge: Eröffnung + zweiter Satz vor der Wertung (TV.gruss), Fazit vor dem Ruf am Schluss
 const gruss = (TV.gruss - TV.line - 0.3) / SLACK;
 for (const e of EROEFFNUNG) for (const f of FRAGE) ok(estimateSpeech(e, rate) + estimateSpeech(f, rate) <= gruss, `Eröffnung + Frage zu lang: „${e} ${f}“`);

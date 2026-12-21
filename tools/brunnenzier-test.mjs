@@ -3,7 +3,7 @@
 // Brunnen. Bau diese Details auch in die Beschreibungen bei BrunnenTV ein.“ Geprüft wird:
 // - Jeder Ort trägt nur Zierden, die zu seiner Art passen, nie zwei, die sich stören (ZIER_PAAR), deutsche Schilder nur
 //   in deutschsprachigen Orten; berühmte und besondere Brunnen bekommen nichts angedichtet; jede Zierde kommt an vielen
-//   Orten vor, und die meisten Orte haben welche.
+//   Orten vor, und jeder freie Entwurf hat welche.
 // - Was BrunnenTV sagt, steht da: Zu jeder Zierde gibt es Grüße, die vor den Ruf passen, Chat und OMI; an jedem Ort mit
 //   Zierden sind die Sätze über sie in den Listen der Folge (und machen dort einen guten Teil aus), an Orten ohne nicht.
 // - Wo es steht: zwei Laternen an jedem Brunnen mit Laternen, Tafel und Schild auf dem Pflaster, nicht im Brunnen und
@@ -58,7 +58,8 @@ for (const p of places) {
   if (pass.form?.speier) ok(SPEIER.includes(pass.form.speier), `${p.name}: unbekannter Speier`);
 }
 for (const k of Object.keys(ZIERDEN)) ok((count[k] ?? 0) >= 20, `Zierde ${k} nur an ${count[k] ?? 0} Orten`);
-ok(mit >= places.length * 0.8, `nur ${mit} von ${places.length} Orten haben Zierden`);
+const freie = places.filter((p) => !REAL[p.key] && !SPECIAL[p.key]);
+ok(mit === freie.length, `nur ${mit} von ${freie.length} freien Entwürfen haben Zierden`);
 
 // --- Texte ------------------------------------------------------------------------------------------------------------
 for (const k of [...Object.keys(ZIERDEN), 'speierLoewe', 'speierMessing', 'achteck']) {

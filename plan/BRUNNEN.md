@@ -2,11 +2,79 @@
 
 Die Miniaturen passen auf die vorhandenen Verkehrsinseln. Silhouette, Aufbau und Wasserbild orientieren sich an den Vorbildern. Steinfarben, Höhen, Strahlzahlen und Figurengruppen sind für die Spielwelt vereinfacht. Die Wertung misst das Modell. Historische Angaben im Chat beziehen sich auf das Original.
 
-Von den 427 Orten haben 84 ein bekanntes Vorbild oder ein in BrunnenTV beschriebenes Motiv. 61 davon sind neu. Bei knappen Reiseberichten ist nur das beschriebene Detail belegt. So sind in Funchal die beiden Brunnen, in Konstanz der Pinguin und in Zürich die Rosen überliefert. Die restliche Gestaltung und teils auch die Namen sind frei ergänzt.
+Von den 427 Orten haben 145 ein bekanntes Vorbild oder ein in BrunnenTV beschriebenes Motiv. 122 davon sind neu. Bei knappen Reiseberichten ist nur das beschriebene Detail belegt. So sind in Funchal die beiden Brunnen, in Konstanz der Pinguin und in Zürich die Rosen überliefert. Die restliche Gestaltung und teils auch die Namen sind frei ergänzt.
 
-Die übrigen 343 Orte haben eigene Entwürfe. Der [Brunnenpass](../src/world/kit/brunnenpass.js) hält Figur, Bauform und [Titel](../src/world/kit/brunnen-namen.js) zusammen. Beim Hinzufügen eines Vorbilds bleiben die anderen Namen an ihre Motive gebunden. Die SkylineTV-LIVE-Stadt behält ihre eigene Sonderregel ohne Figur. Die Einfassung nimmt bei den freien Entwürfen die beiden Farben aus dem Spielwappen auf.
+Die übrigen 282 Orte haben eigene Entwürfe. Der [Brunnenpass](../src/world/kit/brunnenpass.js) hält Figur, Bauform und [Titel](../src/world/kit/brunnen-namen.js) zusammen. Beim Hinzufügen eines Vorbilds bleiben die anderen Namen an ihre Motive gebunden. Die SkylineTV-LIVE-Stadt behält ihre eigene Sonderregel ohne Figur. Die Einfassung nimmt bei den freien Entwürfen die beiden Farben aus dem Spielwappen auf.
 
-## Hinzugekommene Vorbilder und Motive
+## Zweite Recherche
+
+Diese 61 Vorbilder ersetzen frühere freie Entwürfe. Der Brunnen in Saarbrücken zeigt die Fassung von 1602 mit den zwei Schilden. In Amman ist das Nymphäum als funktionierender Brunnen zu sehen. Vom Original sind heute nur Teile erhalten. Anaheim greift die farbigen Wasserreihen auf. Die Spielmodelle vereinfachen die Figurengruppen und den Verlauf der Strahlen. Wo nur ein Motiv überliefert ist, etwa bei der Fontäne im Breiavatnet, ist der übrige Aufbau frei gestaltet.
+
+| Ort | Name im Spiel | Vorlage |
+| --- | --- | --- |
+| Amman | Nymphäum von Philadelphia | [Nymphaeum (Amman)](https://en.wikipedia.org/wiki/Nymphaeum_%28Amman%29) |
+| Anaheim | Farben der Lagune | [World of Color](https://en.wikipedia.org/wiki/World_of_Color) |
+| Arles | Fontaine de l’Obélisque | [Obélisque d'Arles](https://en.wikipedia.org/wiki/Ob%C3%A9lisque_d'Arles) |
+| Aschaffenburg | Ziehbrunnen im Dörfchen | [Liste der Baudenkmäler in Aschaffenburg](https://de.wikipedia.org/wiki/Liste_der_Baudenkm%C3%A4ler_in_Aschaffenburg) |
+| Bad Hersfeld | Lullusbrunnen | [Bad Hersfeld](https://de.wikipedia.org/wiki/Bad_Hersfeld) |
+| Bad Homburg vor der Höhe | Elisabethenbrunnen | [Elisabethenbrunnen](https://de.wikipedia.org/wiki/Elisabethenbrunnen) |
+| Bergen | Fontäne im Lille Lungegårdsvann | [Lille Lungegårdsvann](https://no.wikipedia.org/wiki/Lille_Lungeg%C3%A5rdsvann) |
+| Bielefeld | Merkurbrunnen | [Alter Markt (Bielefeld)](https://de.wikipedia.org/wiki/Alter_Markt_%28Bielefeld%29) |
+| Bochum | Lokomobile | [Liste von Brunnen in Bochum](https://de.wikipedia.org/wiki/Liste_von_Brunnen_in_Bochum) |
+| Bonn | Martinsbrunnen am Münster | [Martinsbrunnen (Bonn)](https://de.wikipedia.org/wiki/Martinsbrunnen_%28Bonn%29) |
+| Buxtehude | Has’-und-Igel-Brunnen | [Buxtehude](https://de.wikipedia.org/wiki/Buxtehude) |
+| Chemnitz | Saxoniabrunnen | [Saxoniabrunnen](https://de.wikipedia.org/wiki/Saxoniabrunnen) |
+| Cochem | Martinsbrunnen am Markt | [Cochem](https://de.wikipedia.org/wiki/Cochem) |
+| Céret | Fontaine des Neuf Jets | [Fontaine des Neuf Jets](https://fr.wikipedia.org/wiki/Fontaine_des_Neuf_Jets) |
+| Dortmund | Bläserbrunnen | [Alter Markt (Dortmund)](https://de.wikipedia.org/wiki/Alter_Markt_%28Dortmund%29) |
+| Erlangen | Hugenottenbrunnen | [Schlossgarten (Erlangen)](https://de.wikipedia.org/wiki/Schlossgarten_%28Erlangen%29) |
+| Essen | Kugel am Kennedyplatz | [Liste von Brunnen in Essen](https://de.wikipedia.org/wiki/Liste_von_Brunnen_in_Essen) |
+| Frankfurt (Oder) | Sieben-Raben-Brunnen | [Sieben-Raben-Brunnen](https://de.wikipedia.org/wiki/Sieben-Raben-Brunnen) |
+| Freising | Andreasbrunnen | [Liste der Baudenkmäler in Freising](https://de.wikipedia.org/wiki/Liste_der_Baudenkm%C3%A4ler_in_Freising) |
+| Fritzlar | Rolandsbrunnen | [Fritzlar](https://de.wikipedia.org/wiki/Fritzlar) |
+| Gera | Simsonbrunnen | [Simsonbrunnen (Gera)](https://de.wikipedia.org/wiki/Simsonbrunnen_%28Gera%29) |
+| Graz | Erzherzog-Johann-Brunnen | [Erzherzog-Johann-Denkmal (Graz)](https://de.wikipedia.org/wiki/Erzherzog-Johann-Denkmal_%28Graz%29) |
+| Göteborg | Poseidon am Götaplatsen | [Poseidon med brunnskar](https://sv.wikipedia.org/wiki/Poseidon_med_brunnskar) |
+| Herford | Neustädter Brunnen | [Herford](https://de.wikipedia.org/wiki/Herford) |
+| Ingolstadt | Ludwigsbrunnen | [Liste der Baudenkmäler in Ingolstadt](https://de.wikipedia.org/wiki/Liste_der_Baudenkm%C3%A4ler_in_Ingolstadt) |
+| Innsbruck | Leopoldsbrunnen | [Leopoldsbrunnen](https://de.wikipedia.org/wiki/Leopoldsbrunnen) |
+| Karlsruhe | Großherzog-Ludwig-Brunnen | [Marktplatz (Karlsruhe)](https://de.wikipedia.org/wiki/Marktplatz_%28Karlsruhe%29) |
+| Katowice | Rawa am Rynek | [Rynek w Katowicach](https://pl.wikipedia.org/wiki/Rynek_w_Katowicach) |
+| Krakau | Studzienka Żaka | [Plac Mariacki w Krakowie](https://pl.wikipedia.org/wiki/Plac_Mariacki_w_Krakowie) |
+| Kuopio | Veljmies | [Veljmies](https://fi.wikipedia.org/wiki/Veljmies) |
+| Landsberg am Lech | Maria am Hauptplatz | [Liste der Baudenkmäler in Landsberg am Lech](https://de.wikipedia.org/wiki/Liste_der_Baudenkm%C3%A4ler_in_Landsberg_am_Lech) |
+| Langen | Vierröhrenbrunnen | [Vierröhrenbrunnen (Langen)](https://de.wikipedia.org/wiki/Vierr%C3%B6hrenbrunnen_%28Langen%29) |
+| Lissabon | Fonte do Rossio | [Rossio](https://en.wikipedia.org/wiki/Rossio) |
+| Liverpool | Steble Fountain | [Steble Fountain](https://en.wikipedia.org/wiki/Steble_Fountain) |
+| Ludwigshafen | Lutherbrunnen | [Lutherbrunnen (Ludwigshafen)](https://de.wikipedia.org/wiki/Lutherbrunnen_%28Ludwigshafen%29) |
+| Luxemburg | Hämmelsmarsch-Brunnen | [Hämmelsmarsch-Brunnen](https://de.wikipedia.org/wiki/H%C3%A4mmelsmarsch-Brunnen) |
+| Lübeck | Timmermann-Brunnen | [Otto Timmermann](https://de.wikipedia.org/wiki/Otto_Timmermann) |
+| Lüneburg | Lunabrunnen | [Lüneburg](https://de.wikipedia.org/wiki/L%C3%BCneburg) |
+| Marseille | Fontaine du Palais Longchamp | [Palais Longchamp](https://en.wikipedia.org/wiki/Palais_Longchamp) |
+| Monterrey | Fuente de Neptuno | [Fuente de Neptuno (Monterrey)](https://es.wikipedia.org/wiki/Fuente_de_Neptuno_%28Monterrey%29) |
+| Nîmes | Fontaine Pradier | [Fontaine Pradier](https://fr.wikipedia.org/wiki/Fontaine_Pradier) |
+| Orlando | Linton E. Allen Memorial Fountain | [Lake Eola Park](https://en.wikipedia.org/wiki/Lake_Eola_Park) |
+| Oslo | Vigelands Fontene | [Fontenen i Vigelandsanlegget](https://no.wikipedia.org/wiki/Fontenen_i_Vigelandsanlegget) |
+| Osnabrück | Haarmannsbrunnen | [Haarmannsbrunnen](https://de.wikipedia.org/wiki/Haarmannsbrunnen) |
+| Passau | Wittelsbacherbrunnen | [Wittelsbacherbrunnen (Passau)](https://de.wikipedia.org/wiki/Wittelsbacherbrunnen_%28Passau%29) |
+| Prag | Kohlova kašna | [Kohlova kašna](https://cs.wikipedia.org/wiki/Kohlova_ka%C5%A1na) |
+| Regensburg | Justitiabrunnen am Haidplatz | [Justitiabrunnen (Regensburg)](https://de.wikipedia.org/wiki/Justitiabrunnen_%28Regensburg%29) |
+| Rotterdam | Hofpleinfontein | [Hofpleinfontein](https://nl.wikipedia.org/wiki/Hofpleinfontein) |
+| Saarbrücken | Marktbrunnen von 1602 | [St. Johanner Markt](https://de.wikipedia.org/wiki/St._Johanner_Markt) |
+| Schweinfurt | Rossbändiger-Brunnen | [Denkmäler und Brunnen in Schweinfurt](https://de.wikipedia.org/wiki/Denkm%C3%A4ler_und_Brunnen_in_Schweinfurt) |
+| Schwetzingen | Arionbrunnen | [Schloss Schwetzingen](https://de.wikipedia.org/wiki/Schloss_Schwetzingen) |
+| Stade | Fischerbrunnen | [Stade](https://de.wikipedia.org/wiki/Stade) |
+| Stavanger | Fontäne im Breiavatnet | [Breiavatnet](https://en.wikipedia.org/wiki/Breiavatnet) |
+| Straßburg | Fontaine de Janus | [Fontaine de Janus](https://fr.wikipedia.org/wiki/Fontaine_de_Janus) |
+| Turin | Fontana Angelica | [Fontana Angelica](https://it.wikipedia.org/wiki/Fontana_Angelica) |
+| Turku | Harmonia | [Harmonia (veistos)](https://fi.wikipedia.org/wiki/Harmonia_%28veistos%29) |
+| Vancouver | Jubilee Fountain | [Lost Lagoon](https://en.wikipedia.org/wiki/Lost_Lagoon) |
+| Warschau | Syrenka am Altstadtmarkt | [Mermaid of Warsaw](https://en.wikipedia.org/wiki/Mermaid_of_Warsaw) |
+| Wetzlar | Eisenmarktbrunnen | [Wetzlar](https://de.wikipedia.org/wiki/Wetzlar) |
+| Worms | Siegfriedbrunnen | [Siegfriedbrunnen (Worms)](https://de.wikipedia.org/wiki/Siegfriedbrunnen_%28Worms%29) |
+| Überlingen | Bodenseereiter | [Bodenseereiter](https://de.wikipedia.org/wiki/Bodenseereiter) |
+
+## Erste Recherche
 
 | Ort | Name im Spiel | Vorlage |
 | --- | --- | --- |
