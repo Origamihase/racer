@@ -491,7 +491,7 @@ let TABLE = null;
 
 // Die SkylineTV-LIVE-Stadt (ortsprofil.js MODELLSTADT) kam am 07.12.2026 als zusätzlicher Ort dazu: Sie nimmt an der
 // Verteilung nicht teil (weder als Ort noch als Nachbar), damit kein Brunnen eines anderen Orts sich ändert; ihren
-// Hauptbrunnen wählt sie für sich (passOf → choose).
+// Hauptbrunnen bekommt sie in build() zum Schluss.
 const VERTEILT = () => places.filter((p) => !isModellstadt(p));
 
 function neighbours() {
@@ -516,9 +516,15 @@ function build() {
   const first = (p) => REAL[p.key] ? 0 : 1;
   const order = VERTEILT().sort((a, b) => first(a) - first(b) || (b.pop ?? 0) - (a.pop ?? 0) || (a.key < b.key ? -1 : 1));
   for (const p of order) table.set(p.key, choose(p, used, near, table));
-  // zuletzt die SkylineTV-LIVE-Stadt: Art und Stein für sich gewählt, ohne Figur (Adam hat keine genannt, und eine
-  // erfundene stünde im Album und in den Texten von BrunnenTV, brunnentexte.js)
-  for (const p of places) if (isModellstadt(p)) table.set(p.key, { ...choose(p), fig: null, name: null });
+  // Der Entwurf für die Modellstadt ist unabhängig von der Verteilung der realen Orte.
+  for (const p of places) if (isModellstadt(p)) {
+    const [fig, art, name] = ENTWUERFE[p.key];
+    table.set(p.key, {
+      kind: 'fountain' + art, fig, name, extra: 'mikrofon', real: false,
+      stone: 'sand', mat: 'bronze', stoff: 'Sandstein und Bronze', form: null,
+      mosaik: 'rauten', crest: [0x2a2a30, 0xf4efe4], zier: ['poller', 'laternen'],
+    });
+  }
   return table;
 }
 
