@@ -374,19 +374,44 @@ function fakeGame(secs, { gate = true } = {}) {
     const sim = makeStream({ driver: DRIVERS.mittel, seed, endless: true });
     const { game } = sim;
     const said = [];
+    const zeile = (text) => ({ t: game.t, text, next: game.gags.nextTown(), viewers: fmtNum(Math.round(game.viewers)), gleich: FACTS.gleich(game), glotzOk: FACTS.glotz(game), scene: !!(game.tv || game.charging) });
     const say = game.gags.say.bind(game.gags);
     game.gags.say = (text, name) => {
-      said.push({ t: game.t, text, next: game.gags.nextTown(), viewers: fmtNum(Math.round(game.viewers)), gleich: FACTS.gleich(game), glotzOk: FACTS.glotz(game), scene: !!(game.tv || game.charging) });
+      said.push(zeile(text));
       say(text, name);
+    };
+    // Je Ort fällt der Würfel nur einmal (TRACKER.geo). Bei Rüttel 1 kam für Keim 6 keine Zeile.
+    // Auf derselben Fahrt hört ein zweiter Tracker mit, der jede Gelegenheit nutzt. Seine Zeilen
+    // prüfen wir für sich, die Häufigkeit unten zählt allein den echten Chat.
+    const probe = new StreamGags(game);
+    const immer = [];
+    probe.rnd = () => 0;
+    probe.glotzT = Infinity;
+    probe.say = (text) => immer.push(zeile(text));
+    // Auch beim echten Würfel darf keine fällige Meldung verloren gehen: Liegt der Ort nach
+    // der Verzögerung noch voraus, kommt genau eine Zeile, sonst keine (updateTracker).
+    const tracker = game.gags.updateTracker.bind(game.gags);
+    const later = game.gags.later.bind(game.gags);
+    const meldung = (dt, fn) => later(dt, () => {
+      const n = said.length;
+      const soll = FACTS.gleich(game) ? 1 : 0;
+      fn();
+      ok(said.length - n === soll, `Seed ${seed}: Geo-Tracker um ${game.t.toFixed(1)} s ${said.length - n}×, erwartet ${soll}×`);
+    });
+    game.gags.updateTracker = () => {
+      game.gags.later = meldung;
+      tracker();
+      game.gags.later = later;
+      probe.updateTracker();
     };
     sim.step(2400);
     const g1 = said.filter((x) => /Geo-Tracker/.test(x.text));
     const g2 = said.filter((x) => /Glotzometer/.test(x.text));
-    for (const x of g1) ok(x.gleich && x.next && x.text.includes(x.next.name) && x.next.d <= TRACKER.near, `Seed ${seed}: „${x.text}“ um ${x.t.toFixed(0)} s, voraus ${x.next ? x.next.name + ' in ' + x.next.d.toFixed(0) + ' m' : 'nichts'}`);
+    for (const x of [...g1, ...immer]) ok(/Geo-Tracker/.test(x.text) && x.gleich && x.next && x.text.includes(x.next.name) && x.next.d <= TRACKER.near, `Seed ${seed}: „${x.text}“ um ${x.t.toFixed(0)} s, voraus ${x.next ? x.next.name + ' in ' + x.next.d.toFixed(0) + ' m' : 'nichts'}`);
     for (const x of g2) ok(x.glotzOk && x.text.includes(x.viewers) && !x.scene, `Seed ${seed}: „${x.text}“ bei ${x.viewers} Zuschauern`);
-    ok(g1.length >= 1 && g2.length >= 4, `Seed ${seed}: ${g1.length} Meldungen des Geo-Trackers, ${g2.length} des Glotzometers in 40 min`);
-    ok(g1.slice(1).every((x, i) => x.t - g1[i].t >= TRACKER.gap - 0.1), `Seed ${seed}: Geo-Tracker zu oft`);
-    ok(said.every((x) => !/\[/.test(x.text)), `Seed ${seed}: ein Stichwort steht im Chat`);
+    ok(immer.length >= 1 && g2.length >= 4, `Seed ${seed}: ${immer.length} Meldungen des Geo-Trackers bei jeder Gelegenheit, ${g2.length} des Glotzometers in 40 min`);
+    for (const liste of [g1, immer]) ok(liste.slice(1).every((x, i) => x.t - liste[i].t >= TRACKER.gap - 0.1), `Seed ${seed}: Geo-Tracker zu oft`);
+    ok([...said, ...immer].every((x) => !/\[/.test(x.text)), `Seed ${seed}: ein Stichwort steht im Chat`);
     geo += g1.length;
     glotz += g2.length;
   }
