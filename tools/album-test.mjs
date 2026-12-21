@@ -573,7 +573,7 @@ const pic = (n, len) => 'data:image/webp;base64,' + String(n % 10).repeat(len - 
       get: (t, k) => {
         if (k in t) return t[k];
         if (k === 'measureText') return (x) => ({ width: String(x).length * parseFloat(/([\d.]+)px/.exec(t.font)[1]) * 0.6 });
-        if (k === 'createLinearGradient') return (...a) => ({ addColorStop: (o, c) => log.push('stop ' + o + ' ' + c) });
+        if (k === 'createLinearGradient' || k === 'createRadialGradient') return (...a) => ({ addColorStop: (o, c) => log.push('stop ' + o + ' ' + c) });
         return (...a) => void log.push(String(k) + ' ' + a.map((v) => (typeof v === 'number' ? v.toFixed(1) : String(v))).join(' '));
       },
       set: (t, k, v) => {
@@ -615,7 +615,7 @@ console.log(`Album und Route: ${checks} Prüfungen`);
 // --- Das Album zeichnet die Karten erst, wenn sie ins Bild kommen (bis zu 1.000 Folgen) ------------------------------
 {
   let canvases = 0;
-  const ctx = new Proxy({}, { get: (t, k) => (k in t ? t[k] : k === 'measureText' ? () => ({ width: 10 }) : k === 'createLinearGradient' ? () => ({ addColorStop() {} }) : () => {}), set: (t, k, v) => ((t[k] = v), true) });
+  const ctx = new Proxy({}, { get: (t, k) => (k in t ? t[k] : k === 'measureText' ? () => ({ width: 10 }) : k === 'createLinearGradient' || k === 'createRadialGradient' ? () => ({ addColorStop() {} }) : () => {}), set: (t, k, v) => ((t[k] = v), true) });
   const node = (tag) => {
     const e = { tag, children: [], dataset: {}, style: {}, setAttribute() {}, appendChild: (c) => (e.children.push(c), c), append: (...c) => e.children.push(...c) };
     if (tag === 'canvas') {

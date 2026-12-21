@@ -10,7 +10,7 @@ import { renderDriveSettings, driveSettings } from './drive-settings.js';
 import { MapScreen, visitLine } from './mapscreen.js';
 import { renderAlbum } from './album.js';
 import { drawRouteMap } from './routemap.js';
-import { fountainCard } from './fountaincard.js';
+import { FountainCards } from './fountaincard.js';
 import { saveRescued } from '../save.js';
 import { places } from '../map/graph.js';
 import { goalKind, fountainName } from '../world/kit/layout.js';
@@ -876,9 +876,9 @@ export class Menus {
     if (o.reason === 'verhaftet') this.stadtpolizeiBlock(card, o);
     // die Route des Tages auf der Karte, daneben die Summen
     this.routeObs?.disconnect();
+    this.routeCards?.reset();
     this.quoteObs?.disconnect();
     if (o.route) this.routeBlock(card, o);
-    if (o.route) this.episodesBlock(card, o);
     if (o.quote && o.quote.v.length > 1) this.quoteBlock(card, o.quote);
     const cols = el('div', 'over-cols', card);
     const left = el('div', 'over-col', cols);
@@ -1008,6 +1008,7 @@ export class Menus {
     const canvas = el('canvas', 'route-map', wrap);
     canvas.setAttribute('role', 'img');
     canvas.setAttribute('aria-label', 'Karte der gefahrenen Route');
+    this.episodesBlock(left, o);
     const legend = el('div', 'route-legend', left);
     const lg = (cls, mark, text) => {
       const e = el('span', 'lg', legend);
@@ -1047,14 +1048,14 @@ export class Menus {
 
   /**
    * Abspann der Reise: die Folgen dieses Streams als Bilderleiste – je Folge ihr Standbild (o.pics: Nummer → Bild,
-   * save.js loadPictures) oder die gezeichnete Karte ihres Brunnens (fountaincard.js), darunter Nummer, Ort und Brunnen;
+   * save.js loadPictures) oder die gezeichnete Karte ihres Brunnens (fountaincard.js) mit der Nummer des Stopps, darunter Ort und Brunnen,
    * Folgen an einem Brunnen unterwegs tragen „unterwegs“.
    */
   episodesBlock(card, o) {
     const eps = o.route.marks.filter((m) => m.type === 'brunnen' && places[m.place]);
     if (!eps.length) return;
-    const box = el('section', 'over-route over-eps', card);
-    el('h3', '', box, eps.length === 1 ? 'Die Folge dieses Streams' : 'Folgen dieses Streams');
+    const box = el('section', 'over-eps', card);
+    box.setAttribute('aria-label', 'Folgen dieses Streams');
     const grid = el('div', 'eps-grid', box);
     for (const m of eps) {
       const p = places[m.place];
@@ -1065,10 +1066,15 @@ export class Menus {
         const img = el('img', '', frame);
         img.alt = `BrunnenTV Folge ${m.n} in ${p.name}`;
         img.decoding = 'async';
+        img.loading = 'lazy';
         img.src = pic;
-      } else frame.append(fountainCard({ kind: goalKind(p), place: p.name, n: m.n }));
+      } else {
+        this.routeCards ??= new FountainCards();
+        this.routeCards.append(frame, { kind: goalKind(p), place: p.name, n: m.n, plain: true });
+      }
+      el('span', 'eps-n', frame, fmtNum(m.n)).setAttribute('aria-hidden', 'true');
       const cap = el('figcaption', '', fig);
-      el('span', 'eps-n', cap, `Folge ${fmtNum(m.n)}` + (m.way ? ' · unterwegs' : ''));
+      if (m.way) el('span', 'eps-way', cap, 'unterwegs');
       el('span', 'eps-place', cap, p.name);
       el('span', 'eps-kind', cap, fountainName(p));
     }
