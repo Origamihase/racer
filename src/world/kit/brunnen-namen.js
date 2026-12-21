@@ -2,4 +2,5 @@
 // z. B. kein „Bär an der Winde“ an einem Schalenbrunnen steht. citykit-test prüft die ganze Karte.
 // Ortskennung → [Figur, Bauform ohne „fountain“, Titel]
 export const ENTWUERFE = {
+  'SkylineTV-LIVE-Stadt': [null, 'Bowls', 'Mikrofonbrunnen'],
 };

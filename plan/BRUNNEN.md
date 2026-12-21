@@ -4,7 +4,13 @@ Die Miniaturen passen auf die vorhandenen Verkehrsinseln. Silhouette, Aufbau und
 
 Für 313 der 427 Orte ist der Aufbau der Anlage anhand von Fotos, Plänen oder Beschreibungen nachvollziehbar. 113 weitere Einträge tragen ein †. Hier ist nur ein Teil belegt, etwa der Standort, der Name oder die Nutzung einer Wasserstelle. Form und Schmuck sind dann weitgehend frei gestaltet. Die Liste umfasst auch historische Brunnen, technische Anlagen und Quellen. In Rex stammt das Vorbild aus Petersberg.
 
-Einzig die erfundene SkylineTV-LIVE-Stadt hat einen ganz freien Entwurf. Der [Brunnenpass](../src/world/kit/brunnenpass.js) hält Figur, Bauform und Titel zusammen. Für künftige Ziele ohne Vorlage gibt es weiterhin freie Entwürfe mit den beiden Farben aus dem Spielwappen.
+Der [Brunnenpass](../src/world/kit/brunnenpass.js) hält Figur, Bauform und Titel zusammen. Für künftige Ziele ohne Vorlage gibt es weiterhin freie Entwürfe mit den beiden Farben aus dem Spielwappen.
+
+## Mikrofonbrunnen der SkylineTV-LIVE-Stadt
+
+Die erfundene Modellstadt hat einen [Hauptbrunnen](../src/world/kit/brunnen-mikrofon.js) nach der eingereichten Bildvorlage. Über dem Frankfurter Römer und den Hochhäusern ragt das schwarze Mikrofon mit dem SkylineTV-LIVE-Schriftzug auf. Auf dem Platz steht die Kamera schon auf dem Stativ. Das Modell ist für den Kreisverkehr verkleinert. Die Fassaden und die Ornamente am Beckenrand sind vereinfacht.
+
+Die Wertung zählt die sechs Wasserbögen an der Mikrofonschale und die sechs Speier am inneren Becken. Dazwischen fließt das Wasser über sechs breite Überläufe ins äußere Becken. Sie zählen als Wasserflächen.
 
 ## Fünfte Recherche
 
