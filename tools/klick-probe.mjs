@@ -547,18 +547,28 @@ async function zustaende() {
   // Warteschlange bleibt, wie sie ist (ohne Stimme läuft sie mit Untertiteln weiter); nur der Schalter „Sprachausgabe“
   // selbst leert sie
   schritt = 'Zustände (R35-D1): Sprache aus, Tasten C und M';
-  await page.evaluate(() => {
+  const sprechdauer = await page.evaluate(() => {
     __MA.menus.h.setting('speech', false);
     const sp = __MA.game.speech;
     window.__kpWeg = [];
     sp.episode(true);
-    sp.say('Willkommen bei BrunnenTV! Heute am schönsten Brunnen der Stadt. '.repeat(20), 'adam', { episode: true });
+    // Ohne Stimme endet der Satz nach der Wanduhr (Speech.arm). Die acht Bilder der vier Tasten brauchten auf
+    // langsamer Software-Grafik länger als die 83 s der 20 Wiederholungen. Der Prüfsatz soll den ganzen Job
+    // überdauern (ci.yml, Klick-Probe: 15 Minuten). Seine wirkliche Dauer prüft die Probe gleich mit.
+    const dauer = sp.say('Willkommen bei BrunnenTV! Heute am schönsten Brunnen der Stadt. '.repeat(240), 'adam', { episode: true });
+    window.__kpSatz = sp.current ?? sp.queue.find((q) => q.opts.episode);
     sp.say('Neues Ziel: Hanau. Dreihundert Kilometer.', 'board', { priority: true, stale: Infinity, onDrop: () => window.__kpWeg.push('Navi') });
+    return dauer;
   });
-  for (const t of ['KeyC', 'KeyC', 'KeyM', 'KeyM']) await taste(t);
+  befund(sprechdauer > 15 * 60, `R35-D1: Der Prüfsatz kann während der Klick-Probe enden (${sprechdauer} s)`);
+  for (const t of ['KeyC', 'KeyC', 'KeyM', 'KeyM']) {
+    await taste(t);
+    befund(await page.evaluate(() => !!window.__kpSatz && __MA.game.speech.current === window.__kpSatz), `R35-D1: Nach ${t} läuft nicht mehr derselbe Satz`);
+  }
   const ausD1 = await page.evaluate(() => {
     const sp = __MA.game.speech;
     const r = { folge: sp.inEpisode, spricht: sp.current?.text.slice(0, 22) ?? null, wartet: sp.queue.map((q) => q.text.slice(0, 22)), weg: window.__kpWeg };
+    delete window.__kpSatz;
     sp.episode(false);
     __MA.menus.h.setting('speech', true);
     return r;
