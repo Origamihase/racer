@@ -2,8 +2,8 @@
 // src/game/brunnentexte.js ZIER). Der Besitzer am 08.12.2026: „Sorge bitte für noch mehr Details und Varianz bei den
 // Brunnen. Bau diese Details auch in die Beschreibungen bei BrunnenTV ein.“ Geprüft wird:
 // - Jeder Ort trägt nur Zierden, die zu seiner Art passen, nie zwei, die sich stören (ZIER_PAAR), deutsche Schilder nur
-//   in deutschsprachigen Orten; berühmte und besondere Brunnen bekommen nichts angedichtet; jede Zierde kommt an vielen
-//   Orten vor, und jeder freie Entwurf hat welche.
+//   in deutschsprachigen Orten; berühmte und besondere Brunnen bekommen nichts angedichtet; jede Zierde kommt auf der
+//   Karte vor und ist bei der Probe mit lauter freien Entwürfen weit verbreitet. Jeder freie Entwurf hat Zierden.
 // - Was BrunnenTV sagt, steht da: Zu jeder Zierde gibt es Grüße, die vor den Ruf passen, Chat und OMI; an jedem Ort mit
 //   Zierden sind die Sätze über sie in den Listen der Folge (und machen dort einen guten Teil aus), an Orten ohne nicht.
 // - Wo es steht: zwei Laternen an jedem Brunnen mit Laternen, Tafel und Schild auf dem Pflaster, nicht im Brunnen und
@@ -37,10 +37,17 @@ const DEUTSCH = new Set(['DE', 'AT', 'CH', 'LI', 'LU']);
 
 // --- Verteilung -----------------------------------------------------------------------------------------------------
 const count = {};
+const muster = {};
 let mit = 0;
 for (const p of places) {
   const pass = passOf(p);
   const z = pass.zier ?? [];
+  // Unabhängig vom wachsenden Vorbildkatalog auch eine ganze Karte freier Entwürfe prüfen.
+  const frei = passOf({ ...p, key: 'Entwurf ' + p.key });
+  for (const k of frei.zier) {
+    ok(ZIERDEN[k].kinds.includes(frei.kind), p.name + ' (Entwurf): falsche Zierde ' + k);
+    muster[k] = (muster[k] ?? 0) + 1;
+  }
   if (z.length) mit++;
   for (const k of z) count[k] = (count[k] ?? 0) + 1;
   ok(new Set(z).size === z.length, `${p.name}: eine Zierde doppelt`);
@@ -57,7 +64,8 @@ for (const p of places) {
   }
   if (pass.form?.speier) ok(SPEIER.includes(pass.form.speier), `${p.name}: unbekannter Speier`);
 }
-for (const k of Object.keys(ZIERDEN)) ok((count[k] ?? 0) >= 20, `Zierde ${k} nur an ${count[k] ?? 0} Orten`);
+for (const k of Object.keys(ZIERDEN)) ok(count[k] > 0, `Zierde ${k} kommt auf der Karte nicht vor`);
+for (const k of Object.keys(ZIERDEN)) ok((muster[k] ?? 0) >= 20, `Zierde ${k} nur an ${muster[k] ?? 0} von ${places.length} Entwürfen`);
 const freie = places.filter((p) => !REAL[p.key] && !SPECIAL[p.key]);
 ok(mit === freie.length, `nur ${mit} von ${freie.length} freien Entwürfen haben Zierden`);
 

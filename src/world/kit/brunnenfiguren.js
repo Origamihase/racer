@@ -7,6 +7,7 @@
 // in ihren eigenen Farben; als Standbild färbt der Brunnen sie danach ein (fountains.js: Bronze, Gold, Stein oder
 // bemalt), darum zählen hier vor allem die Helligkeiten. Stil wie die ganze Miniaturwelt: rund, weich, freundlich.
 import { PAL, CITY, mix } from './citycore.js';
+import { SKULPTUREN } from './brunnen-skulpturen.js';
 import { MOTIVE } from './brunnen-motive.js';
 import { PLASTIK } from './brunnen-plastiken.js';
 import { plushFigure, helmet, strawHat, facing } from './people.js';
@@ -91,7 +92,7 @@ function person(b, p, more) {
   return plushFigure(b, { skin: SKIN, hair: { style: 'short', col: HAIR }, lean: true, ...p, extra: (bb, P) => more && more(bb, P) });
 }
 
-const FIG = { ...PLASTIK, ...MOTIVE };
+const FIG = { ...PLASTIK, ...MOTIVE, ...SKULPTUREN };
 
 FIG.bergmann = {
   name: 'Bergmann', h: 1.62,
@@ -1197,6 +1198,78 @@ FIG.skier = { name: 'Skifahrer', h: 2.28, draw(b) {
   });
 } };
 
+const hut = { hat: strawHat, hatH: 0.21 };
+FIG.hutmann = standbild('Jüngling mit Hut', hut);
+FIG.liesel = standbild('Gänseliesel', { ...gewand, pose: 'wave' });
+FIG.traegerin = standbild('Wasserträgerin', gewand, (b, P) => {
+  inHand(b, P, 0, () => placeFigure(b, 'eimer', 0, -0.44, 0.12, 0, 0.47));
+});
+FIG.bundschuh = standbild('Joß Fritz', { ...hut, pose: 'wave' }, (b, P) => {
+  inHand(b, P, 1, () => {
+    b.F.cyl(0, -0.55, 0, 0.026, 0.021, 2.26, WOOD);
+    b.F.extrude([[0, 1.65], [-0.71, 1.51], [-0.53, 1.29], [-0.73, 1.1], [0, 1.21]], -0.022, 0.022, PAL.red);
+  });
+});
+FIG.mutter = standbild('Mutter mit Kind', { ...gewand, arms: false }, (b) => {
+  b.xf([0, 0.79, 0.35], [0, 0, -0.81], 0.41, () => person(b, { pose: 'sit', hair: null }));
+  for (const k of [-1, 1]) b.F.rod([k * 0.18, 1.13, 0], [k * 0.09, 0.94, 0.47], 0.077, WHITE, { caps: true });
+});
+FIG.uhrmacher = standbild('Uhrmacher', hut, (b) => {
+  b.F.ball(0, 0.88, 0.29, 0.37, WOOD, { sz: 0.35 });
+  b.F.ball(0, 0.88, 0.38, 0.317, 0xf6e9c2, { sz: 0.2 });
+  for (let j = 0; j < 12; j++) b.F.ball(Math.sin(j * TAU / 12) * 0.26, 0.88 + Math.cos(j * TAU / 12) * 0.26, 0.42, 0.022, INK);
+  for (const x of [-0.12, 0.21]) b.F.rod([0, 0.88, 0.45], [x, 1.01, 0.45], 0.021, INK);
+});
+FIG.pfeifer = standbild('Rattenfänger', { ...hut, arms: false }, (b, P) => {
+  const y = P.head[1] - 0.09;
+  b.F.rod([0, y, 0.24], [0, y - 0.28, 1], 0.038, GOLD, { r1: 0.062, caps: true });
+  for (const k of [-1, 1]) {
+    const hand = [0, y - 0.14 - k * 0.032, 0.58 + 0.096 * k];
+    const ell = [0.35 * k, 0.94, 0.27];
+    b.F.rod([k * 0.18, 1.12, 0], ell, 0.088, WHITE);
+    b.F.rod(ell, hand, 0.077, WHITE);
+    b.F.ball(...hand, 0.093, SKIN);
+  }
+});
+FIG.hexe = standbild('Hexe', gewand, (b, P) => {
+  for (const k of [-1, 1]) b.F.rod([k * 0.16, P.head[1] + 0.11, 0.08], [k * 0.29, P.head[1] + 0.51, 0.14], 0.136, PAL.red, { r1: 0.004 });
+  b.F.rod([0, P.head[1], 0.21], [0, P.head[1] - 0.11, 0.52], 0.086, SKIN, { r1: 0.021 });
+  inHand(b, P, 0, () => {
+    b.F.cyl(0, -0.51, 0, 0.035, 0.031, 1.92, WOOD);
+    b.F.cyl(0, -0.63, 0, 0.162, 0.058, 0.43, GOLD);
+    b.F.torus(0, -0.29, 0, 0.081, 0.028, INK);
+  });
+});
+FIG.georg = standbild('Georg', { hat: helmet(IRON), pose: 'wave' }, (b, P) => {
+  cape(b, P, PAL.red);
+  const a = P.hands[0];
+  b.F.rod([a[0] - 0.29, a[1] + 0.64, a[2] - 0.11], [0.45, -0.13, 0.48], 0.031, IRON, { caps: true });
+});
+
+FIG.michael = standbild('Erzengel Michael', { hat: helmet(IRON), pose: 'wave' }, (b, P) => {
+  for (const k of [-1, 1]) for (let i = 0; i < 6; i++) b.F.rod([0, 0.91, -0.19], [k * (0.53 + 0.069 * i), 1.27 + i * 0.16, -0.37], 0.14, WHITE, { r1: 0.011 });
+  schild(b, P, 1, IRON);
+});
+FIG.polizist = standbild('Schutzmann', { pose: 'wave', hat: helmet(IRON) }, (b, P) => {
+  b.F.cyl(0, P.head[1] + P.hr * 0.87, 0, 0.067, 0.008, 0.21, GOLD);
+});
+FIG.segel = { name: 'Bronzesegel', h: 1.41, draw({ F }) {
+  F.extrude([[-0.34, 0], [0.32, 0], [0.24, 0.57], [0.38, 1.07], [0.24, 1.41], [-0.29, 1.26], [-0.2, 0.74], [-0.41, 0.49]], -0.14, 0.14, WOOD);
+  F.ball(0, 0.97, 0.11, 0.19, WHITE, { sy: 1.43 });
+} };
+FIG.relief = { name: 'Bildtafel', h: 1, draw(b) {
+  b.F.box(0, 0, -0.11, 0.77, 1, 0.23, IRON);
+  b.F.box(0, 0.053, 0, 0.68, 0.89, 0.037, WOOD);
+  placeFigure(b, 'bueste', 0, 0.16, 0.021, 0, 0.68);
+} };
+
+FIG.rosenmaedchen = standbild('Rosenmädchen', gewand, (b) => {
+  for (let i = -3; i <= 3; i++) {
+    b.F.rod([-0.29, 0.74, 0.31], [i * 0.11, 0.99, 0.39], 0.021, CITY.leaf);
+    b.F.ball(i * 0.11, 0.98 + (i % 2) * 0.049, 0.39, 0.091, PAL.red);
+  }
+});
+FIG.taenzer = standbild('Tänzer', { pose: 'wave' });
 export const FIGURES = FIG;
 
 /** Figur id auf (x, y, z), gedreht um ry, so hoch wie h Meter (ohne h: Maßstab 1); opt: Spielart der Figur (Justitia ohne Augenbinde). */

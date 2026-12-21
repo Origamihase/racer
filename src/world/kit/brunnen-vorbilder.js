@@ -4,6 +4,7 @@ import { CITY, PAL, mix, rng } from './citycore.js';
 import { FOUNTAIN_R } from './ortsprofil.js';
 import { blossom } from './parts.js';
 import { kreis, becken, bogen, duese, figur, sockel, schale } from './brunnen-bauteile.js';
+import { ortsmodell } from './brunnen-ortsmodelle.js';
 import { PLAETZE } from './brunnen-plaetze.js';
 import { ANLAGEN } from './brunnen-anlagen.js';
 import { QUELLEN } from './brunnen-quellen.js';
@@ -694,6 +695,7 @@ function fluss(b, pass, rnd) {
 }
 
 const BAU = {
+  ortsmodell,
   ...PLAETZE, ...ANLAGEN, ...QUELLEN, ...WASSERSPIELE,
   pier, hund, kanal, pinguin, krug, rosen, zwilling, tide, freude, scott, pretoria,
   passage: reihen, lichter: reihen, musikinsel: reihen, livia: fluss, turia: fluss,
@@ -711,10 +713,10 @@ const BAU = {
 export function vorbild(b, pass) {
   const r = FOUNTAIN_R[pass.kind];
   paving(b, r - 0.05);
-  const [water, h] = BAU[pass.extra](b, pass, rng(137));
+  const [water, h, frontal] = BAU[pass.extra](b, pass, rng(137));
   return {
     w: 2 * r, d: 2 * r, h, r, water, size: r > 5 ? 'gross' : r < 3 ? 'klein' : 'stadt',
-    oneSided: ['libelle', 'bedriegertjes', 'fem', 'paradies', 'titan', 'casilda', 'stranduhr', 'wohnhof', 'pyramidenkopf', 'taufe', 'burgmauer', 'siedler', 'ausschank', 'esche', 'kunz', 'medaillon', 'bug', 'janus', 'rawa', 'martin', 'stollen', 'seemaerchen', 'leopold', 'durance', 'lok', 'wettlauf', 'wagen', 'stagioni', 'nymphaeum', 'fluke', 'buch', 'paar', 'krug', 'hund', 'turia', 'livia', 'pinguin', 'trevi', 'nische', 'treppe', 'rad', 'gefion', 'domshof', 'wand', 'keller', 'stufen', 'rohre'].includes(pass.extra),
+    oneSided: frontal ?? ['libelle', 'bedriegertjes', 'fem', 'paradies', 'titan', 'casilda', 'stranduhr', 'wohnhof', 'pyramidenkopf', 'taufe', 'burgmauer', 'siedler', 'ausschank', 'esche', 'kunz', 'medaillon', 'bug', 'janus', 'rawa', 'martin', 'stollen', 'seemaerchen', 'leopold', 'durance', 'lok', 'wettlauf', 'wagen', 'stagioni', 'nymphaeum', 'fluke', 'buch', 'paar', 'krug', 'hund', 'turia', 'livia', 'pinguin', 'trevi', 'nische', 'treppe', 'rad', 'gefion', 'domshof', 'wand', 'keller', 'stufen', 'rohre'].includes(pass.extra),
     cam: { pos: [0.24 * r, 1.25, 1.3 * r], look: [0, Math.min(2.6, h * 0.45), 0] },
   };
 }

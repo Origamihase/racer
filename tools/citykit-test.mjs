@@ -326,8 +326,8 @@ for (const row of PLACES) {
   }
   const real = (name) => table.get(all.find((p) => p.name === name).key);
   ok(real('Frankfurt am Main').fig === 'justitia' && real('Brüssel').fig === 'manneken' && real('Genf').extra === 'hochstrahl' && real('Hanau').name === 'Märchenbrunnen', 'echte Brunnen fehlen');
-  ok(real('Ahlen').fig === 'bergmann', `Zechenstadt Ahlen ohne Bergmann: ${real('Ahlen').fig}`);
-  ok(real('Tokio').kind === 'fountainBamboo' && !['kaiser', 'justitia', 'madonna'].includes(real('Tokio').fig), 'Tokio: Figur passt nicht');
+  ok(real('Ahlen').fig === 'ziege' && real('Ahlen').name === 'Tiere des Bergmanns', `Zechenstadt Ahlen ohne die Tiere des Bergmanns: ${real('Ahlen').fig}`);
+  ok(real('Tokio').kind === 'fountainGrand' && real('Tokio').fig === 'kelch', 'Tokio: Figur passt nicht');
   ok(!all.some((p) => table.get(p.key).fig === 'manneken' && p.name !== 'Brüssel'), 'Manneken Pis gibt es nur in Brüssel');
   const top = Math.max(...figs.values());
   ok(withFig >= all.length * 0.9 && figs.size >= 30 && top <= all.length * 0.12, `Figuren zu gleichförmig: ${withFig} mit Figur, ${figs.size} verschiedene, häufigste ${top}×`);
@@ -363,7 +363,7 @@ for (const row of PLACES) {
 }
 // Der Brunnen passt zum Ort (Besitzer, 27.11.2026: „Das Spiel braucht noch mehr Arten von Brunnen“): Jede Art des
 // Hauptbrunnens kommt aus den Brunnen seiner Bauweisen (layout.js STYLE_KINDS) oder dem allgemeinen Angebot seiner
-// Größe; im Ausland nie ein typisch deutscher (Gänseliesel, Frosch, Ziehbrunnen, Dorftrog); jede Art der dritten
+// Größe. Im Ausland braucht ein typisch deutscher Brunnen eine passende Bauweise oder ein örtliches Vorbild. Jede Art der dritten
 // Familie steht in mindestens einem Ort; Japan hat Bambus, die Alpen Holzbrunnen, die Platte Pilzbrunnen.
 {
   const { places: all } = await import('../src/map/graph.js');
@@ -388,13 +388,13 @@ for (const row of PLACES) {
     const own = L.ownKind(p) === k || BP.REAL[p.key]?.kinds.includes(k);
     ok(own || choices.includes(k), `${p.name}: ${k} gehört weder zu seiner Bauweise noch zu seiner Größe`);
     ok(L.FOUNTAIN_R[k] <= L.islandRadius(p) - L.ISLAND.kerb + 1e-9, `${p.name}: ${k} passt nicht auf seine Insel`);
-    if (p.cc !== 'DE') ok(!GERMAN.has(k) || looks.some((l) => L.STYLE_KINDS[l]?.includes(k)), `${p.name} (${p.cc}): deutscher Brunnen ${k} im Ausland`);
+    if (p.cc !== 'DE') ok(BP.REAL[p.key]?.extra === 'ortsmodell' || !GERMAN.has(k) || looks.some((l) => L.STYLE_KINDS[l]?.includes(k)), `${p.name} (${p.cc}): deutscher Brunnen ${k} im Ausland`);
   }
   for (const k of THIRD) ok((count.get(k) ?? 0) >= 1, `Brunnenart ${k} steht in keinem Ort`);
   for (const [look, k] of [['japanese', 'fountainBamboo'], ['alpine', 'fountainWood'], ['platte', 'fountainPilz'], ['nachkrieg', 'fountainPilz'], ['med', 'fountainDolphin'], ['haussmann', 'fountainObelisk'], ['kurort', 'fountainTempel'], ['fachwerk', 'fountainGothic'], ['american', 'fountainWallace']]) {
     ok(byLook.get(look)?.has(k), `Bauweise ${look}: kein ${k}`);
   }
-  ok(L.goalKind({ key: 'Tokio', name: 'Tokio', cc: 'JP', pop: 14000000, lat: 35.7, lon: 139.7 }) === 'fountainBamboo', 'Tokio hat keinen Bambusbrunnen');
+  ok(L.goalKind({ key: 'Tokio', name: 'Tokio', cc: 'JP', pop: 14000000, lat: 35.7, lon: 139.7 }) === 'fountainGrand', 'Tokio hat keinen Platz für den Wadakura-Brunnen');
   console.log(`Brunnen nach Bauweise: ${THIRD.map((k) => k.slice(8) + ' ' + (count.get(k) ?? 0)).join(', ')}`);
 }
 

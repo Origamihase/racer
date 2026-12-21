@@ -11,6 +11,7 @@
 // Fassaden und Gegend (roter Mainsandstein, Blaustein, Basalt, Backstein …). Damit keiner dem anderen gleicht, werden
 // alle Orte der Karte einmal gemeinsam verteilt: kein Paar aus Art, Figur und Stein kommt zweimal vor, und Nachbarorte
 // meiden dieselbe Figur. Wo ein Ort einen berühmten Brunnen hat, steht der (REAL).
+import { ORTSBRUNNEN } from './brunnen-katalog.js';
 import { ENTWUERFE } from './brunnen-namen.js';
 import { places } from '../../map/graph.js';
 import { WALLS } from './steckbrief.js';
@@ -55,6 +56,7 @@ const ONLY_REAL = new Set(['manneken']);
  * Vereinfacht wie alles in der Miniaturwelt, aber zu erkennen.
  */
 export const REAL = {
+  ...ORTSBRUNNEN,
   'Alsdorf': { name: 'Karnevalsbrunnen', kinds: ['fountainRing'], fig: 'narr', stone: 'basalt', mat: 'bronze', extra: 'alaaf' },
   'Altdorf bei Nürnberg': { name: 'Wallensteinbrunnen', kinds: ['fountainMarket'], fig: 'wallenstein', stone: 'grau', mat: 'dunkel', extra: 'halskrause' },
   'Amsterdam': { name: 'Fontein Haarlemmerplein', kinds: ['fountainJets'], fig: null, stone: 'grau', mat: 'bunt', extra: 'bedriegertjes' },
@@ -535,6 +537,7 @@ function choose(place, used = null, near = null, table = null) {
     const stone = !real.extra && NATIVE.has(kind) ? 'sand' : real.stone;
     const pass = { kind, fig: real.fig, stone, mat: real.mat ?? 'bronze', crest: real.crest ?? crest, name: real.name, extra: real.extra ?? null, real: true, form: real.form ?? (real.extra ? null : formOf(key, kind, true)), zier: [] };
     if (real.extra) pass.ort = key;
+    if (real.stoff) pass.stoff = real.stoff;
     if (real.figOpt) pass.figOpt = real.figOpt;
     if (used) used.add(`${kind}|${real.fig}|${stone}`);
     return pass;

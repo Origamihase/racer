@@ -60,6 +60,10 @@ for (const p of places) {
   const pass = passOf(p);
   ok(T.blick.length > 0 && T.blick.every((l) => T.chat.includes(l)), `${p.name}: kein passender Kommentar zum Brunnen`);
   if (pass.real) ok(T.blick.every((l) => ECHT[p.key].chat.includes(l)), `${p.name}: fremde Beschreibung des Vorbilds`);
+  if (pass.extra === 'ortsmodell') {
+    ok(T.stoff === (pass.stoff ?? STONES[pass.stone].name), `${p.name}: Baustoff passt nicht zum Modell`);
+    ok(T.omi.includes(ECHT[p.key].omi[0]) && T.fakt === ECHT[p.key].fakt, `${p.name}: Beschreibung oder Fakt zum Vorbild fehlt`);
+  }
   if (pass.form?.boegen) ok(T.omi.some((l) => l.includes(pass.form.boegen + ' Bögen')), `${p.name}: falsche Zahl von Bögen`);
   if (pass.form?.faeden) ok(T.omi.some((l) => l.includes(pass.form.faeden + ' Wasserfäden')), `${p.name}: falsche Zahl von Wasserfäden`);
   if (STOFF_EXTRA[pass.extra]) ok(T.stoff === STOFF_EXTRA[pass.extra], `${p.name}: falsches Material`);
@@ -81,7 +85,7 @@ ok(FAKT.chance > 0 && FAKT.chance < 1, 'Anteil der Ortszeilen');
   };
   sammle([BRUNNENTEXTE, RUBRIKEN, SPEZIALFOLGEN].map((m) => ({ ...m })));
   ok(saetze.size >= 5, `Sätze mit {stein}: nur ${saetze.size} gefunden`);
-  const steine = [...new Set([...Object.values(STONES).map((s) => s.name), ...Object.values(STOFF), ...Object.values(STOFF_EXTRA)])];
+  const steine = [...new Set([...Object.values(STONES).map((s) => s.name), ...Object.values(STOFF), ...Object.values(STOFF_EXTRA), ...Object.values(REAL).map((p) => p.stoff).filter(Boolean)])];
   const fehler = (l, s) => {
     if (/\b[Aa]us [a-zäöüß]{2,}er [A-ZÄÖÜ]/.test(l)) return 'nach „aus“ nicht im Dativ';
     const gross = s[0].toUpperCase() + s.slice(1);

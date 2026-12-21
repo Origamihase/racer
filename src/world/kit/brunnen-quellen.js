@@ -4,7 +4,7 @@ import { STONE, IRON, SURF, figureAt, spout } from './brunnen-formen.js';
 import { becken, kreis, bogen, figur, sockel } from './brunnen-bauteile.js';
 
 // Der Rand ist auch innen geschlossen. Wasser und Boden enden vor den Wänden.
-function trog(b, x, z, w, d, y, farbe = STONE) {
+export function trog(b, x, z, w, d, y, farbe = STONE) {
   const F = b.F;
   F.rbox(x, 0.09, z, w, y - 0.26, d, 0.043, farbe);
   for (const k of [-1, 1]) {

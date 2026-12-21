@@ -12,6 +12,7 @@
 // genug passende Grüße hat). OMIs Satz bleibt unter 91 Zeichen wie ihr längster Bordsatz (tools/sicht-check.js LONG).
 // Platzhalter: {brunnen} der Name des Brunnens, {ort} der Ort, {stein} der Stein, {n} die Folge.
 // Reine Daten und Logik ohne Grafik (läuft unter Node).
+import { GESCHICHTEN } from './brunnengeschichten.js';
 import { places } from '../map/graph.js';
 import { JETS_V } from '../world/kit/nebenbrunnen.js';
 import { passOf, STONES } from '../world/kit/brunnenpass.js';
@@ -219,6 +220,7 @@ export const FIGUR = {
  * dazu fakt (ein Zuschauer weiß etwas darüber; nur, was sicher stimmt). Sie gehen den Sätzen der Figur vor.
  */
 export const ECHT = {
+  ...GESCHICHTEN,
   'Alsdorf': {
     mega: ['Alaaf, Alsdorf!', 'Hallo, Karnevalsbrunnen!'],
     chat: ['Ein ganzer Kreis für den Karneval 🎉'],
@@ -1832,13 +1834,13 @@ export function folgeTexte(at) {
   out.omi.push(...ECHT_SAETZE.omi);
   if (!SPECIAL[key]) out.mega.push(...NAME_MEGA);
   const st = pass && STONES[pass.stone];
-  const werkstoff = STOFF_EXTRA[pass?.extra];
+  const werkstoff = pass?.stoff ?? STOFF_EXTRA[pass?.extra];
   if (!werkstoff && st && st.hex !== null && !SPECIAL[key]) {
     out.stein = st.name;
     out.omi.push(...STEIN_OMI);
   }
   // woraus er ist (das Interview fragt danach): eigener Werkstoff der Art, sonst sein Stein (wie gebaut: Sandstein)
-  out.stoff = werkstoff ?? (pass && STOFF[pass.kind]) ?? out.stein ?? (st ? st.name : null);
+  out.stoff = werkstoff ?? (pass?.extra === 'ortsmodell' && st ? st.name : null) ?? (pass && STOFF[pass.kind]) ?? out.stein ?? (st ? st.name : null);
   if (pass && !pass.extra && pass.fig && FASSUNG_OMI[pass.mat]) out.omi.push(...FASSUNG_OMI[pass.mat]);
   // die Zierden (Gitter, Laternen, Tafel …): so oft in der Liste, dass etwa ZIER_ANTEIL der Ziehungen auf sie fällt
   const zk = zierKeys(pass).filter((z) => ZIER[z]);
