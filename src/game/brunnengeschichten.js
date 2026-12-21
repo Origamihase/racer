@@ -252,6 +252,12 @@ export const GESCHICHTEN = {
     omi: ['Die Blätter sind am Rand hochgeschlagen. So fängt die Blüte jeden Tropfen auf.'],
     fakt: 'Vor dem Rathaus in Dießen liegt der gefaltete Brunnenkörper in einem Kreis aus Kies.',
   },
+  'Dinxperlo': {
+    mega: ['Groeten uit Dinxperlo!', 'Hallo, Welinkbos-Fontäne!'],
+    chat: ['Die Fontäne vor den Rohrkolben'],
+    omi: ['Die Düse sitzt auf einem kleinen Ring. Den Rest des Teichs überlasse ich den Enten.'],
+    fakt: 'Im Welinkbos in Dinxperlo sprudelt eine Fontäne mitten in einem Teich.',
+  },
   'Dithmarschen': {
     mega: ['Moin, Meldorf!', 'Hallo, Strickpumpen!'],
     chat: ['Sogar die Rohre tragen Ringelsocken'],
@@ -336,6 +342,12 @@ export const GESCHICHTEN = {
     omi: ['Der junge Mann steht auf einer gewellten Schale. Sein Hut wirft kaum Schatten bis unten.'],
     fakt: 'Am Palais von der Tann in Fulda trägt die Brunnenfigur einen breitkrempigen Hut.',
   },
+  'Fuldabrück': {
+    mega: ['Grüße aus Bergshausen!', 'Hallo, Bergshäuser Achteck!'],
+    chat: ['Acht Ecken außen und ein runder Rost in der Mitte'],
+    omi: ['Der Schacht hat einen Gitterrost. Da fällt höchstens Kleingeld durch.'],
+    fakt: 'Beim Brunnen im Fuldabrücker Ortsteil Bergshausen ist von oben eine achteckige Einfassung zu sehen.',
+  },
   'Gelbensande': {
     mega: ['Grüße vom Jagdschloss!', 'Hallo, Jagdschlosspumpe!'],
     chat: ['Schwarzes Fachwerk unter roten Ziegeln'],
@@ -377,6 +389,12 @@ export const GESCHICHTEN = {
     chat: ['Die Metallspitze mit dem weißen Grat'],
     omi: ['Oben schimmert der Grat weiß, unten blinkt das Rohr. Ein kleiner Berg zum Trinken.'],
     fakt: 'In Grindelwald ist an der Dorfstrasse ein Trinkbrunnen aus Metall erfasst.',
+  },
+  'Großarl': {
+    mega: ['Grüß Gott in Großarl!', 'Hallo, Goebels Dorfplatz!'],
+    chat: ['Die kleine Fahne über der spitzen Haube'],
+    omi: ['Der Holztrog steht vor einem Zaun. Ganz oben zeigt die Fahne, woher der Wind weht.'],
+    fakt: 'Carl Goebel malte den Dorfplatz in Großarl. Auch der heutige Ortsrundgang führt zu einem Brunnen am Marktplatz.',
   },
   'Großpösna': {
     mega: ['Grüße aus dem Schlosspark!', 'Hallo, Güldengossa!'],
@@ -443,6 +461,12 @@ export const GESCHICHTEN = {
     chat: ['Der Drache windet sich um die Beine'],
     omi: ['Der Ritter hat eine lange Lanze. Der Drache einen noch längeren Schwanz.'],
     fakt: 'In Heide kämpft Georg über der Brunnenschale mit dem Drachen.',
+  },
+  'Hemmoor': {
+    mega: ['Grüße vom Rathausplatz!', 'Hallo, Steinbett am Rathausplatz!'],
+    chat: ['Zwischen den hellen Steinen blitzt das Wasser'],
+    omi: ['Ein langer, schmaler Wasserlauf. Links und rechts liegen ganze Reihen von Steinen.'],
+    fakt: 'Am Rathausplatz in Hemmoor liegt die Brunnenanlage zwischen den Gebäudeflügeln.',
   },
   'Hennigsdorf': {
     mega: ['Hallo aus Hennigsdorf!', 'Hallo, Brunnen am Havelplatz!'],
@@ -515,6 +539,12 @@ export const GESCHICHTEN = {
     chat: ['Das blaue Mosaik ist voller Meerestiere'],
     omi: ['Die Fische sind außen an der Wand. Die haben wohl das Wasser verfehlt.'],
     fakt: 'Das Mosaik am Stadtbrunnen von Kappeln zeigt Meerestiere.',
+  },
+  'Kehrig': {
+    mega: ['Hallo, Kehrig!', 'Hallo, Kehriger Dorftrog!'],
+    chat: ['Das lange Becken am Knick der Mauer'],
+    omi: ['Ein schmaler Trog, direkt an der Mauer. Die Bank steht zum Glück etwas weiter weg.'],
+    fakt: 'In Kehrig ist nahe der Brunnen-Heerbachstraße ein Brunnen am Rand eines kleinen Platzes eingetragen.',
   },
   'Key West': {
     mega: ['Miau aus Key West!', 'Hallo, Katzentränke!'],
@@ -1139,6 +1169,12 @@ export const GESCHICHTEN = {
     chat: ['Die Blumen am Ende des Trogs'],
     omi: ['Die Blumen stehen am kurzen Ende des langen Trogs. Dort haben sie eine gute Aussicht.'],
     fakt: 'In Zernez steht ein heller, rechteckiger Trinkbrunnen mit Blumenschmuck.',
+  },
+  'Zilshausen': {
+    mega: ['Wasser für die Rüben!', 'Hallo, Laufbrunnen am Backes!'],
+    chat: ['Der erste Trog läuft in den zweiten'],
+    omi: ['Das Wasser füllt gleich zwei Tröge. Erst sind die Kühe dran, dann die Rüben.'],
+    fakt: 'Am alten Backhaus in Zilshausen trank das Vieh aus dem ersten Steintrog. Im zweiten wusch man Futterrüben.',
   },
   'Èze': {
     mega: ['Bonjour, Èze!', 'Hallo, Fontaine du village!'],

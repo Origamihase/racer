@@ -2,17 +2,26 @@
 
 Die Miniaturen passen auf die vorhandenen Verkehrsinseln. Silhouette, Aufbau und Wasserbild orientieren sich an den Vorbildern. Steinfarben, Höhen, Strahlzahlen und Figurengruppen sind für die Spielwelt vereinfacht. Die Wertung misst das Modell. Historische Angaben im Chat beziehen sich auf das Original.
 
-Von den 427 Orten haben 397 ein bekanntes Vorbild oder ein in BrunnenTV beschriebenes Motiv. 374 davon sind neu. Bei 284 Anlagen ist der Aufbau näher bekannt, bei 113 nur ein Teil. Bei knappen Reiseberichten ist nur das beschriebene Detail belegt. So sind in Funchal die beiden Brunnen, in Konstanz der Pinguin und in Zürich die Rosen überliefert. Die restliche Gestaltung und teils auch die Namen sind frei ergänzt.
+Von den 427 Orten haben 403 ein bekanntes Vorbild oder ein in BrunnenTV beschriebenes Motiv. 380 davon sind neu. Bei 285 Anlagen ist der Aufbau näher bekannt, bei 118 nur ein Teil. Bei knappen Reiseberichten ist nur das beschriebene Detail belegt. So sind in Funchal die beiden Brunnen, in Konstanz der Pinguin und in Zürich die Rosen überliefert. Die restliche Gestaltung und teils auch die Namen sind frei ergänzt.
 
-Die übrigen 30 Orte haben eigene Entwürfe. Der [Brunnenpass](../src/world/kit/brunnenpass.js) hält Figur, Bauform und [Titel](../src/world/kit/brunnen-namen.js) zusammen. Beim Hinzufügen eines Vorbilds bleiben die anderen Namen an ihre Motive gebunden. Die SkylineTV-LIVE-Stadt behält ihre eigene Sonderregel ohne Figur. Die Einfassung nimmt bei den freien Entwürfen die beiden Farben aus dem Spielwappen auf.
+Die übrigen 24 Orte haben eigene Entwürfe. Der [Brunnenpass](../src/world/kit/brunnenpass.js) hält Figur, Bauform und [Titel](../src/world/kit/brunnen-namen.js) zusammen. Beim Hinzufügen eines Vorbilds bleiben die anderen Namen an ihre Motive gebunden. Die SkylineTV-LIVE-Stadt behält ihre eigene Sonderregel ohne Figur. Die Einfassung nimmt bei den freien Entwürfen die beiden Farben aus dem Spielwappen auf.
 
 ## Vierte Recherche
 
-Diese Runde ersetzt 191 freie Entwürfe. Bei 135 Anlagen geben Fotos, Pläne oder Texte die Form genauer vor. In Wolfsburg liegt das Rad des Pfaus als Mosaik auf dem Boden. In Meldorf tragen beide Pumpen die bunten Strickhüllen vom Foto. Für die übrigen 56 gibt es Teilvorlagen. In Suonenjoki ist zum Beispiel das Dach des früheren öffentlichen Brunnens erhalten. Der Schacht darunter ist im Spiel ergänzt. Der Lagunenbrunnen in Krausnick vereint die Hütten, Felsen und Wasserfälle eines Badebeckens auf einer Verkehrsinsel.
+Diese Runde ersetzt 197 freie Entwürfe. Bei 136 Anlagen geben Fotos, Pläne oder Texte die Form genauer vor. In Wolfsburg liegt das Rad des Pfaus als Mosaik auf dem Boden. In Meldorf tragen beide Pumpen die bunten Strickhüllen vom Foto. Für die übrigen 61 gibt es Teilvorlagen. In Suonenjoki ist zum Beispiel das Dach des früheren öffentlichen Brunnens erhalten. Der Schacht darunter ist im Spiel ergänzt. Der Lagunenbrunnen in Krausnick vereint die Hütten, Felsen und Wasserfälle eines Badebeckens auf einer Verkehrsinsel.
+
+Die [Erinnerungen aus Zilshausen](https://www.zilshausen.de/seite/469627/erinnerungen.html) nennen zwei oder drei steinerne Tröge am alten Backhaus. Die Miniatur zeigt die beiden mit überlieferter Funktion. Eimer und Rübenkorb ergänzen die Szene. Großarl verbindet einen Hinweis aus dem heutigen Ortsrundgang mit dem Motiv aus Carl Goebels Dorfansicht. Ob der heutige Brunnen so aussieht, ist offen.
+
+Für Dinxperlo ist die Fontäne im Teich des Welinkbos zu sehen. Bei Fuldabrück ist von oben eine achteckige Fläche erkennbar. Der Rost ist eine freie Ergänzung. In Hemmoor und Kehrig zeigen Luftbilder am eingetragenen Standort eine längliche Anlage bzw. ein kleines Rechteck am Platz. Die Miniaturen deuten diese Umrisse als Wasserlauf im Steinbett und als schmalen Trog. Ausläufe, Höhen und Materialien sind dort frei gewählt.
 
 Die Fotos und Beschreibungen dienen als Vorlage für eigene, vereinfachte 3D-Modelle. Die Bilder selbst gehören nicht zum Spiel. Die Texte zum Original beziehen sich nur auf belegte Merkmale. Die Modellnamen können vom amtlichen Namen abweichen. Ein † kennzeichnet eine Teilvorlage. Wo nur ein Standort belegt ist, sind Form und Schmuck frei gestaltet. Die Namen in der ersten Spalte sind die Ortskennungen der Karte.
 
-Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright), ODbL.
+Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright), ODbL. Die Luftbilder dienen der Orientierung. Die Links führen zu den jeweiligen Ausschnitten.
+
+- Dinxperlo – PDOK, Luchtfoto 2025
+- Fuldabrück – Hessische Verwaltung für Bodenmanagement und Geoinformation, DOP20
+- Hemmoor – LGLN (2026), [Creative Commons Namensnennung – 4.0 International](https://creativecommons.org/licenses/by/4.0/)
+- Kehrig – © GeoBasis-DE / [LVermGeoRP](https://www.lvermgeo.rlp.de/), [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0), DOP20 von 2019
 
 | Ort | Name im Spiel | Vorlage |
 | --- | --- | --- |
@@ -58,6 +67,7 @@ Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/cop
 | Dettenheim | Rundschacht † | [OpenStreetMap](https://www.openstreetmap.org/way/487233629) |
 | Diemelsee | Florenbicker Quell † | [OpenStreetMap](https://www.openstreetmap.org/node/6535314345) |
 | Dießen am Ammersee | Steinblüte | [Foto](https://commons.wikimedia.org/wiki/File:Brunnen_am_Rathaus_Die%C3%9Fen_1.jpg) |
+| Dinxperlo | Welinkbos-Fontäne † | [OpenStreetMap](https://www.openstreetmap.org/node/12941473003) · [Luftbild PDOK](https://service.pdok.nl/hwh/luchtfotorgb/wms/v1_0?VERSION=1.1.1&SERVICE=WMS&REQUEST=GetMap&SRS=EPSG%3A4326&BBOX=6.49891466%2C51.86865527%2C6.49976014%2C51.86917733&WIDTH=420&HEIGHT=420&FORMAT=image%2Fjpeg&STYLES=&LAYERS=2025_orthoHR) |
 | Dithmarschen | Strickpumpen | [alamy.com](https://www.alamy.com/brunnen-am-marktplatz-in-meldorf-image385744660.html) |
 | Edertal | Vogelbrunnen am Edersee | [online-destination.de](https://www.online-destination.de/deutschland/nordhessen/waldecker-land/edertal-vogelbrunnen.html) |
 | Eichenzell | Gartenfontäne † | [OpenStreetMap](https://www.openstreetmap.org/way/412941966) |
@@ -72,6 +82,7 @@ Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/cop
 | Friedrichsdorf | Houiller Platz | [Foto](https://commons.wikimedia.org/wiki/File:Friedrichsdorf_Houiller_Platz_Brunnen_1.jpg) |
 | Fränkisch-Crumbach | Dr.-Schüller-Brunnen † | [OpenStreetMap](https://www.openstreetmap.org/node/727629351) |
 | Fulda | Palaisbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Fulda_-_Brunnen_vor_dem_Palais_von_der_Tann.JPG) |
+| Fuldabrück | Bergshäuser Achteck † | [OpenStreetMap](https://www.openstreetmap.org/node/11026207563) · [Luftbild HVBG](https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows?VERSION=1.1.1&SERVICE=WMS&REQUEST=GetMap&SRS=EPSG%3A4326&BBOX=9.49762133%2C51.26179789%2C9.49802407%2C51.26204991&WIDTH=420&HEIGHT=420&FORMAT=image%2Fjpeg&STYLES=&LAYERS=he_dop20_rgb) |
 | Gelbensande | Jagdschlosspumpe | [Foto](https://commons.wikimedia.org/wiki/File:Jagdschloss_wasserpumpe.jpg) · [de.wikipedia.org](https://de.wikipedia.org/wiki/Liste_der_Baudenkmale_in_Gelbensande) |
 | Gelnhausen | Höchster Frosch | [Foto](https://commons.wikimedia.org/wiki/File:Frosch-Brunnen_GN-Hoechst.jpg) |
 | Gersfeld | Nasenbrunnen in Gersfeld † | [OpenStreetMap](https://www.openstreetmap.org/node/7129168002) |
@@ -79,6 +90,7 @@ Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/cop
 | Gmund am Tegernsee | Florian | [Foto](https://commons.wikimedia.org/wiki/File:Gmund_Floriansdenkmal.JPG) |
 | Greifswald | Greifenbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:HGW_Zenichowski_Greifenbrunnen_002.JPG) |
 | Grindelwald | Trinksäule † | [OpenStreetMap](https://www.openstreetmap.org/node/9947825750) |
+| Großarl | Goebels Dorfplatz † | [Dorfplatz von Carl Goebel](https://commons.wikimedia.org/wiki/File:Carl_Goebel_Dorfplatz_in_Gro%C3%9Farl.jpg) · [grossarltal.info](https://www.grossarltal.info/de/touren/grossarl-ortsrundgang.html) |
 | Großpösna | Güldengossa | [Foto](https://commons.wikimedia.org/wiki/File:Gueldengossa_Schloss.jpg) |
 | Gräfenhainichen | Dreisitz | [komoot.com](https://www.komoot.com/de-de/highlight/2911561) |
 | Gründau | Museumspumpe † | [OpenStreetMap](https://www.openstreetmap.org/node/5682867362) |
@@ -90,6 +102,7 @@ Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/cop
 | Haunetal | Haunetaler Brunnenhaus † | [OpenStreetMap](https://www.openstreetmap.org/way/471683083) |
 | Haverslev | Tiefbrunnen † | [haverslevvand.dk](https://haverslevvand.dk/information) |
 | Heide | St.-Georg-Brunnen | [Foto](https://commons.wikimedia.org/wiki/File:St._Georg-Brunnen_%28Heide%29_jm20773.jpg) |
+| Hemmoor | Steinbett am Rathausplatz † | [OpenStreetMap](https://www.openstreetmap.org/node/1739610148) · [Luftbild LGLN](https://opendata.lgln.niedersachsen.de/doorman/noauth/dop_wms?VERSION=1.1.1&SERVICE=WMS&REQUEST=GetMap&SRS=EPSG%3A4326&BBOX=9.15784481%2C53.68688418%2C9.15837679%2C53.68719922&WIDTH=420&HEIGHT=420&FORMAT=image%2Fjpeg&STYLES=&LAYERS=ni_dop20) |
 | Hennigsdorf | Brunnen am Havelplatz | [Foto](https://commons.wikimedia.org/wiki/File:Brunnen_Havelplatz_Hennigsdorf_02.jpg) |
 | Hermeskeil | De Perdsbor | [Foto](https://commons.wikimedia.org/wiki/File:De_Perdsbor.jpg) |
 | Hilpoltstein | Osterkrone | [Foto](https://commons.wikimedia.org/wiki/File:Osterbrunnen_vor_dem_Rathaus_Hilpoltstein.JPG) |
@@ -102,6 +115,7 @@ Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/cop
 | Jüchen | Brunnenplatz Bedburdyck † | [OpenStreetMap](https://www.openstreetmap.org/node/376387972) |
 | Kajaanin seutukunta | Kajaanis Wasserrechteck † | [OpenStreetMap](https://www.openstreetmap.org/way/706819936) |
 | Kappeln | Kappelner Stadtbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Stadtbrunnen_Kappeln_1.jpg) |
+| Kehrig | Kehriger Dorftrog † | [OpenStreetMap](https://www.openstreetmap.org/node/6880533024) · [Luftbild LVermGeoRP](https://geo4.service24.rlp.de/wms/rp_hkdop20.fcgi?VERSION=1.1.1&SERVICE=WMS&REQUEST=GetMap&SRS=EPSG%3A4326&BBOX=7.22384893%2C50.28121169%2C7.22410247%2C50.28137371&WIDTH=420&HEIGHT=420&FORMAT=image%2Fjpeg&STYLES=&LAYERS=rp_dop20_rgb_2019) |
 | Key West | Katzentränke | [Foto](https://commons.wikimedia.org/wiki/File:Hemingway-House-08.jpg) · [secretmiami.com](https://secretmiami.com/ernest-hemingway-home-and-museum-urinal-turned-garden-fountain-for-cats-key-west/) |
 | Kiel | Sprottenbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Brunnen_%28Frauke_Wehberg_%29_02_%2853286719774%29.jpg) |
 | Kirchheim | Schachtlüfter † | [OpenStreetMap](https://www.openstreetmap.org/node/1387608482) |
@@ -206,15 +220,17 @@ Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/cop
 | Wyk auf Föhr | Seehund-Brunnen † | [OpenStreetMap](https://www.openstreetmap.org/way/1178285185) · [tripadvisor.com](https://www.tripadvisor.com/Attraction_Review-g1053755-d8670310-Reviews-Rathaus_Mit_Seehundbrunnen-Wyk_auf_Foehr_Foehr_North_Friesian_Islands_Schleswig_.html) |
 | Wächtersbach | Schlossfontäne | [komoot.com](https://www.komoot.com/de-de/highlight/6686366) |
 | Zernez | Trinkbrunnen von Zernez | [Foto](https://commons.wikimedia.org/wiki/File:Trinkbrunnen_in_Zernez.jpg) |
+| Zilshausen | Laufbrunnen am Backes | [zilshausen.de](https://www.zilshausen.de/seite/469627/erinnerungen.html) |
 | Èze | Fontaine du village | [Foto](https://commons.wikimedia.org/wiki/File:France-002771B_-_Fountain_%2815796576619%29.jpg) |
 
 ### Wo noch eine Vorlage fehlt
 
-Für die offenen Orte habe ich unter anderem Orts- und Denkmalverzeichnisse, Bilder auf Wikimedia Commons und die Umgebung auf OpenStreetMap geprüft. Ein kartierter Umriss kann schon die Form des Beckens belegen. Ein Punkt allein verrät darüber nichts.
+Bei 23 realen Zielen reichen die Hinweise für einen Nachbau bisher nicht aus. Geprüft wurden unter anderem Ortschroniken, Denkmalverzeichnisse, Bilder auf Wikimedia Commons und die Umgebung auf OpenStreetMap. Ein kartierter Umriss kann schon die Form des Beckens belegen. Ein Punkt allein verrät darüber nichts.
 
-- In [Auerswalde](https://www.openstreetmap.org/node/10155310169) und [Fuldabrück](https://www.openstreetmap.org/node/11026207563) ist jeweils ein Brunnen zur Wassergewinnung eingetragen. Für [Dinxperlo](https://www.openstreetmap.org/node/12941473003), [Hemmoor](https://www.openstreetmap.org/node/1739610148), [Kehrig](https://www.openstreetmap.org/node/6880533024) und [Zilshausen](https://www.openstreetmap.org/node/6502595843) gibt es Einträge für Zierbrunnen. Hier fehlt noch ein erkennbares Merkmal wie ein Grundriss, eine Figur oder ein bestimmter Auslauf.
-- Bei den anderen realen Zielen ließ sich bisher kein passender Brunnen mit solchen Merkmalen sicher zuordnen. Das betrifft Bröllin, Dassow, Elend, Großarl, Halhjem, Helgoland, Hellesylt, Hodenhagen, Köckern (Rasthof), Laboe, Lappland, Lutterberg, Netzschkau, Neustadt-Glewe, Pont-de-l'Isère, Prora, Rex bei Fulda, Röttle, Torfhaus, Volente (Texas), Warder, Wieda und Zinnwald-Georgenfeld. Der Wasserfall in Hellesylt ist natürlich. Der kartierte Brunnen bei Rex liegt in Steinhaus.
-- Die SkylineTV-LIVE-Stadt ist ein erfundener Ort.
+- In [Auerswalde](https://www.openstreetmap.org/node/10155310169) ist ein Brunnen zur Wassergewinnung eingetragen. Sein Aufbau blieb auch im Luftbild unklar.
+- In Bröllin, Dassow, Elend, Helgoland, Hodenhagen, Köckern (Rasthof), Laboe, Lutterberg, Netzschkau, Neustadt-Glewe, Prora, Rex bei Fulda, Torfhaus, Warder, Wieda und Zinnwald-Georgenfeld blieb es ebenfalls bei eigenen Entwürfen. Der kartierte Brunnen bei Rex liegt in Steinhaus.
+- Außerhalb Deutschlands betrifft das Halhjem, Hellesylt, Lappland, Pont-de-l'Isère, Röttle und Volente (Texas). Der Wasserfall in Hellesylt ist natürlich.
+- Als 24. freier Entwurf kommt die erfundene SkylineTV-LIVE-Stadt hinzu.
 
 ## Dritte Recherche
 

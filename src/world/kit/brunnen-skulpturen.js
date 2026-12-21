@@ -19,6 +19,14 @@ function vierbeiner(F, h) {
   }
 }
 export const SKULPTUREN = {
+  rost: form('Schachtrost', 0.1, ({ F }) => {
+    F.torus(0, 0.05, 0, 0.61, 0.05, eisen);
+    for (let i = -3; i <= 3; i++) {
+      const x = i * 0.15;
+      F.box(x, 0.05, 0, 0.044, 0.073, 2 * Math.sqrt(0.61 ** 2 - x ** 2), eisen);
+    }
+    F.box(0, 0.03, 0, 1.21, 0.06, 0.045, eisen);
+  }),
   schwimmer: form('Schwimmring', 0.19, ({ F }) => F.torus(0, 0, 0, 0.43, 0.095, steel)),
   robbe: form('Seehund', 1.09, ({ F }) => {
     F.ball(0, 0.28, 0, 0.29, stone, { sz: 1.93 });
