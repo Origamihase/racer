@@ -1,5 +1,7 @@
 # Übergabe für Claude Code
 
+Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
+
 ## Navi-Gong über einen Ladestopp hinweg – Entwurf
 
 - **PR / Commit & Datum** [#299](https://github.com/Origamihase/racer/pull/299) · `01a4ec5` · 21.12.2026
@@ -111,7 +113,7 @@
 ## Durchsicht von #285, #295, #296 und #299 durch Claude Code
 
 - **Datum:** 21.12.2026
-- **#299:** Wurde das Ziel während der Szene überboten, blieb die zurückgestellte Durchsage in der Messung offen und hätte den Prüfstand rot gemacht. Die Probe zählt sie jetzt als entfallen und verlangt die Durchsage des neuen Ziels.
+- **#299:** Wurde das Ziel während der Szene überboten, blieb die zurückgestellte Durchsage in der Messung offen und hätte den Prüfstand rot gemacht. Die Probe zählt sie jetzt als entfallen und verlangt die Durchsage des neuen Ziels. Dasselbe gilt jetzt, wenn die alte in der Warteschlange stand und die neue erst nach der Szene eingereiht wurde (Rüttel-Probe, Verschiebung 2, auch auf `main` rot).
 - **#285:** Eine Lenktaste, die beim Beginn einer Szene noch keine 0,2 s gedrückt war, wechselte danach die Spur. `src/game/player.js` bricht den Druck dort ab. Beim Einarbeiten von `main` fiel eine doppelte Methode `readGamepads` weg.
 - **#295:** Zeilen vom Abend kamen auch um 10 Uhr. Sie tragen nun `[spaet]` oder haben eine Fassung für den Tag, bewacht von `tageszeit-test`. Die Messung auf dem Laptop (Adreno) steht weiter aus.
 - **#296:** Code gelesen, dazu Bilder und Texte von sieben Bögen mit je 24 Orten verglichen. Dort fand sich kein Widerspruch zwischen Text und Modell. Die Quellen in `plan/BRUNNEN.md` sind nur an wenigen Stichproben nachgeprüft.

@@ -92,6 +92,14 @@ export function messen({ min = 20, laeufe = LAEUFE, vorbereiten } = {}) {
       // Wurde das Ziel in der Szene überboten, lässt Game.say die Durchsage danach entfallen, bevor sie die
       // Sprachausgabe erreicht. Die des neuen Ziels wartete mit und kommt gleich dahinter – auch im Nachlauf.
       let folgt = false;
+      // Bis wann eine Durchsage aus der Szene sich spätestens anstellt (Game.sayHeld reiht mit Abstand ein)
+      let ausSzene = -1;
+      const { sayHeld } = game;
+      game.sayHeld = function () {
+        const i = this.heldSay.findLastIndex((h) => h[2]);
+        if (i >= 0) ausSzene = this.t + 0.5 + 3.5 * i + 2 * sim.DT;
+        return sayHeld.call(this);
+      };
       let nachlauf = false;
       sp.say = (text, voice = 'board', opts = {}) => {
         // im Nachlauf zählt auch die Fortsetzung eines Auftrags aus der Messzeit
@@ -166,6 +174,12 @@ export function messen({ min = 20, laeufe = LAEUFE, vorbereiten } = {}) {
           } else if (rec.started === null) {
             r.drop++;
             rec.dropped = game.t - rec.t0;
+            // überboten, während die Durchsage des neuen Ziels noch aus der Szene kommt
+            if (k === 'Navi-Durchsage' && rec.ersetztDurch !== undefined) {
+              if (game.heldSay.some((h) => h[2])) rec.folgtBis = Infinity;
+              else if (game.t <= ausSzene) rec.folgtBis = ausSzene;
+              if (rec.folgtBis !== undefined) folgt = true;
+            }
           }
           opts.onDrop?.();
         };

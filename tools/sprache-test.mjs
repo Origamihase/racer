@@ -1201,8 +1201,9 @@ const naviSaetze = saetze.filter((x) => x.k === 'Navi-Durchsage');
 for (const [i, s] of naviSaetze.entries()) {
   const neu = naviSaetze[i + 1];
   if (s.ersetztDurch >= 0 && s.ziel >= 0 && s.ersetztDurch !== s.ziel && s.gongs.every((q) => q.gehalten !== undefined)) {
-    // (wartete sie eine Szene ab, wartete die neue mit und stellt sich erst nach ihr an, Game.sayHeld)
-    const rechtzeitig = s.gongs.length > 0 || neu?.t0 <= s.t0 + s.dropped;
+    // (wartete sie eine Szene ab, wartete die neue mit und stellt sich erst nach ihr an, Game.sayHeld – auch wenn die
+    // alte dabei in der Warteschlange stand statt zurückgestellt zu sein: Rüttel 2, gemuetlich/12, Altdorf)
+    const rechtzeitig = s.gongs.length > 0 || neu?.t0 <= Math.max(s.t0 + s.dropped, s.folgtBis ?? 0);
     ok(s.dropped !== undefined && s.started === null && neu?.lauf === s.lauf && neu.ziel === s.ersetztDurch && rechtzeitig && neu.ended, `${s.lauf}: überbotenes Ziel oder Nachfolgeansage falsch gesprochen`);
   } else ok(s.ended, `${s.lauf} ${s.t0.toFixed(0)} s: Navi-Durchsage „${s.text.slice(0, 50)}“ nicht ganz gesprochen`);
 }
