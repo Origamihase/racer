@@ -2324,7 +2324,9 @@ export class NaviScreen {
     };
     let pick = null;
     for (const parts of L.forms) {
-      for (let k = 1; k >= 0.7 - 1e-9; k -= 0.04) {
+      // Auch die kleinste Schrift (20 px) versuchen, ehe der Brunnen aus dem Ziel fällt.
+      for (let step = 0; step <= 8; step++) {
+        const k = Math.max(0.7, 1 - step * 0.04);
         if (measure(parts, k) <= room) {
           pick = { parts, k };
           break;
@@ -2447,16 +2449,25 @@ export class NaviScreen {
     const eta = nav.eta || (isFinite(ins.clock) && nav.clockMin !== undefined ? 'Ankunft ' + clock(this.arrivalMinute(trip.target, nav.clockMin + ins.clock / 60)) : '');
     // die Entfernung zum Ziel in Worten: dieselbe wie in der HUD-Zeile und, im Zielort, in der Ansage (fmtDistance)
     const right = ins.toTarget + (eta ? ' · ' + eta : '');
+    // Bei langen Brunnennamen dürfen die Kilometer und die Ankunft etwas kleiner werden,
+    // wenn dadurch noch das ganze Ziel Platz hat. Der Ort behält immer alle Zusätze.
+    const goal = '⛲ ' + goalName(pl);
+    ctx.font = `700 15px ${FONT}`;
+    const need = ctx.measureText(goal).width;
     ctx.font = `600 20px ${FONT}`;
-    const rw = ctx.measureText(right).width;
+    let room = bw - 46 - ctx.measureText(right).width;
+    if (need > room) {
+      ctx.font = `600 18px ${FONT}`;
+      const wider = bw - 46 - ctx.measureText(right).width;
+      if (need <= wider) room = wider;
+      else ctx.font = `600 20px ${FONT}`;
+    }
     ctx.textAlign = 'right';
     ctx.fillStyle = '#ffffff';
     ctx.fillText(right, x + bw - 16, mid - 1);
     ctx.textAlign = 'left';
     ctx.fillStyle = '#c9d6ff';
-    // das Ziel: der Brunnen und sein Ort, der Name wie auf der Ortstafel; lange Namen kleiner gesetzt, nie um einen
-    // Zusatz gekürzt – passt beides nicht, steht der Ort allein da
-    ctx.fillText(shrink(ctx, prefer(ctx, '⛲ ' + goalName(pl), '⛲ ' + pl.name, bw - rw - 46, 700, 15), bw - rw - 46, 700, 21, 15), x + 16, mid - 1);
+    ctx.fillText(shrink(ctx, need <= room ? goal : '⛲ ' + pl.name, room, 700, 21, 15), x + 16, mid - 1);
     this.drawProgress(ctx, trip.target, x + 16, cy + bh - 5, bw - 32, km);
   }
 
@@ -2569,13 +2580,6 @@ function naviLineSim(ins, hop) {
 }
 
 /** Text in die Breite: erst die Schrift von px bis minPx verkleinern, dann kürzen (setzt ctx.font). */
-/** text, wenn er in der kleinsten Schrift (minPx) in maxW passt, sonst alt (wo es eines gibt). */
-function prefer(ctx, text, alt, maxW, weight, minPx) {
-  if (!alt) return text;
-  ctx.font = `${weight} ${minPx}px ${FONT}`;
-  return ctx.measureText(text).width <= maxW ? text : alt;
-}
-
 function shrink(ctx, text, maxW, weight, px, minPx) {
   for (let size = px; size >= minPx; size--) {
     ctx.font = `${weight} ${size}px ${FONT}`;
