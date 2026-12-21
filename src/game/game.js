@@ -117,6 +117,9 @@ export function gegenRempler(game, p, events, zaehlt) {
   }
 }
 
+/** OMIs letzter Satz, wenn niemand mehr bietet: „Gute Nacht“ nur, wenn die Reiseuhr Nacht zeigt. */
+const ABSCHIED = { tag: 'Tschüss, Chat!', nacht: 'Gute Nacht, Chat!' };
+
 export class Game {
   /**
    * @param {object} ctx traffic, scenery, windshield, cockpit, audio, speech, ui, fx, pickups;
@@ -1482,7 +1485,7 @@ export class Game {
     this.audio.stopMusik?.();
     if (reason === 'akku') this.say('Akku leer. Die Stream-Technik verabschiedet sich.', 'sleep');
     else if (reason === 'werkstatt') this.say('Bitte einen Werkstatttermin vereinbaren.', 'dizzy');
-    else if (reason === 'stream') this.say(istNacht(this.clock) ? 'Gute Nacht, Chat!' : 'Tschüss, Chat!', 'sleep');
+    else if (reason === 'stream') this.say(istNacht(this.clock) ? ABSCHIED.nacht : ABSCHIED.tag, 'sleep');
     else if (reason === 'verhaftet') {
       // OMI sagt, was los ist; danach die echte Sprachdurchsage aus dem Live-Bereich (Fräulein Kassandra)
       this.say(VERHAFTET.omi, 'worried');

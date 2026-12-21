@@ -590,7 +590,7 @@ function ok(cond, msg) {
   const FEST = new Map([
     ["'Akku leer. Die Stream-Technik verabschiedet sich.'", 'Streamende: danach keine Folge'],
     ["'Bitte einen Werkstatttermin vereinbaren.'", 'Streamende'],
-    ["istNacht(this.clock) ? 'Gute Nacht, Chat!' : 'Tschüss, Chat!'", 'Streamende'],
+    ['istNacht(this.clock) ? ABSCHIED.nacht : ABSCHIED.tag', 'Streamende'],
     ['VERHAFTET.omi', 'Streamende'],
     ['VERHAFTET.durchsage', 'Streamende'],
     ['ABBRUCH.omi', 'Streamabbruch: Ende'],
