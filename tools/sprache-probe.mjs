@@ -89,17 +89,19 @@ export function messen({ min = 20, laeufe = LAEUFE, vorbereiten } = {}) {
       // reiht sie nach der Szene mit neuem Gong wieder ein. Sie ist noch derselbe Auftrag: announceTarget
       // gibt jedem Gebot seinen eigenen Wortlaut (dieselbe Funktion bleibt, auch wenn Texte gleich sind).
       const gehalten = new Map();
-      // Wurde das Ziel in der Szene überboten, lässt Game.say die Durchsage danach entfallen, bevor sie die
+      // Ein neues Gebot während der Szene wartet schon in heldSay, bevor es bei Speech
+      // ankommt. Den Zeitpunkt nur für die tatsächlich dort hinterlegte Durchsage merken.
+      const vorgemerkt = new WeakMap();
+      const bestelle = game.say.bind(game);
+      game.say = (text, mood, opts) => {
+        const n = game.heldSay.length;
+        const d = bestelle(text, mood, opts);
+        if (opts?.navi && opts.wortlaut && game.heldSay[n]?.[3].wortlaut === opts.wortlaut) vorgemerkt.set(opts.wortlaut, game.t);
+        return d;
+      };
+      // Wurde das Ziel in der Szene überboten, lässt Game.say die zurückgestellte Durchsage danach entfallen, bevor sie die
       // Sprachausgabe erreicht. Die des neuen Ziels wartete mit und kommt gleich dahinter – auch im Nachlauf.
       let folgt = false;
-      // Bis wann eine Durchsage aus der Szene sich spätestens anstellt (Game.sayHeld reiht mit Abstand ein)
-      let ausSzene = -1;
-      const { sayHeld } = game;
-      game.sayHeld = function () {
-        const i = this.heldSay.findLastIndex((h) => h[2]);
-        if (i >= 0) ausSzene = this.t + 0.5 + 3.5 * i + 2 * sim.DT;
-        return sayHeld.call(this);
-      };
       let nachlauf = false;
       sp.say = (text, voice = 'board', opts = {}) => {
         // im Nachlauf zählt auch die Fortsetzung eines Auftrags aus der Messzeit
@@ -117,7 +119,10 @@ export function messen({ min = 20, laeufe = LAEUFE, vorbereiten } = {}) {
         const o = { ...opts };
         // Wurde das Ziel vor OMIs Gong überboten? Nur den tatsächlichen Aufruf von wortlaut beobachten.
         if (k === 'Navi-Durchsage' && opts.wortlaut) {
-          rec.ziel = game.auction.said?.t.place;
+          if (!alt) {
+            rec.ziel = game.auction.said?.t.place;
+            rec.vorgemerkt = vorgemerkt.get(opts.wortlaut);
+          }
           o.wortlaut = () => {
             const satz = opts.wortlaut();
             if (satz === null) rec.ersetztDurch = game.auction.said?.t.place;
@@ -174,12 +179,6 @@ export function messen({ min = 20, laeufe = LAEUFE, vorbereiten } = {}) {
           } else if (rec.started === null) {
             r.drop++;
             rec.dropped = game.t - rec.t0;
-            // überboten, während die Durchsage des neuen Ziels noch aus der Szene kommt
-            if (k === 'Navi-Durchsage' && rec.ersetztDurch !== undefined) {
-              if (game.heldSay.some((h) => h[2])) rec.folgtBis = Infinity;
-              else if (game.t <= ausSzene) rec.folgtBis = ausSzene;
-              if (rec.folgtBis !== undefined) folgt = true;
-            }
           }
           opts.onDrop?.();
         };
