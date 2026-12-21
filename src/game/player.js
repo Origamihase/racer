@@ -183,6 +183,7 @@ export class Player {
     this.regenE = 0; // was die Rekuperation in diesem Bild in den Akku bringt (Summe a·v·h)
     this.gasHold = 0; // so lange werden die Tasten-Pedale schon gehalten (PEDAL)
     this.brakeHold = 0;
+    this.pedalGas = 0;
     this.pedalBrake = 0; // wie weit das Bremspedal gerade tritt (nach der Rampe der Tasten)
     this.abs = 0; // ABS regelt (0 … 1, Stärke des Ratterns)
     this.latAccSm = 0; // geglättet, für die Wackel-Elsa (Wanken und Kameras: src/game/chassis.js)
@@ -313,9 +314,36 @@ export class Player {
     return !!this.ctrl.lc;
   }
 
+  /** Ein Abschnitt mit unveränderten Pedalen. Die Kräfte der Tasten wachsen beim Halten (Wert zur
+   * Abschnittsmitte). Erst danach gewinnt je Pedal die stärkere Eingabe aus Taste und analogem Trigger. */
+  applyPedals(dt, ctl, part) {
+    const gasKey = part ? part.gas : ctl.gasKey;
+    const brakeKey = part ? part.brake : ctl.brakeKey;
+    const gasIn = part ? Number(gasKey) : clamp(ctl.throttle || 0, 0, 1);
+    const brakeIn = part ? Number(brakeKey) : clamp(ctl.brake || 0, 0, 1);
+    this.gasHold = gasKey && gasIn > 0 ? this.gasHold + dt : 0;
+    this.brakeHold = brakeKey && brakeIn > 0 ? this.brakeHold + dt : 0;
+    const brakeT = PEDAL.brakeT * (1 - PEDAL.brakePer * this.brakeLevel);
+    const gas = gasKey ? gasIn * pedalRamp(this.gasHold - dt / 2, PEDAL.gas0, PEDAL.gasT) : gasIn;
+    const brake = brakeKey ? brakeIn * pedalRamp(this.brakeHold - dt / 2, PEDAL.brake0, brakeT) : brakeIn;
+    this.pedalGas = this.empty ? 0 : Math.max(ctl.gasTrigger || 0, gas);
+    this.pedalBrake = Math.max(ctl.brakeTrigger || 0, brake);
+    // Auch ein Tipp mit zwei gleichen Zeitstempeln schaltet den Tempomaten aus (COMMON.md §10).
+    if (this.pedalBrake > 0.02) this.cruiseSet = null;
+    if (this.gear === 'D') {
+      const hold = this.mayR && this.pedalBrake >= REVERSE.press && this.speed < REVERSE.still;
+      this.revHold = hold ? this.revHold + dt : 0;
+      if (this.revHold >= REVERSE.hold) this.shift('R');
+    } else if (this.speed < REVERSE.still && (gasIn > 0.02 || ctl.gasTrigger > 0.02 || !this.mayR)) this.shift('D');
+    // Im Rückwärtsgang bremst das Strompedal.
+    this.braking = this.gear === 'R' ? (this.mayR ? this.pedalGas : 1) : this.pedalBrake;
+  }
+
   /**
    * @param {number} dt
-   * @param {{steer:number, throttle:number, brake:number, steerKey?:number, steerLog?:Array<[number, number]>,
+   * @param {{steer:number, throttle:number, brake:number, steerKey?:number, steerCancelled?:boolean, steerLog?:Array<[number, number]>,
+   *   gasKey?:boolean, brakeKey?:boolean, gasTrigger?:number, brakeTrigger?:number,
+   *   pedalLog?:Array<{until:number, gas:boolean, brake:boolean}>,
    *   analog?:number, lane?:number}} ctl steerKey: Lenktasten am Bildende (−1/0/1), steerLog: ihre Kanten in diesem
    *   Bild als [Anteil 0 … 1 am Bild, Richtung], analog: Stick oder Touch-Zug, lane: Spurwechsel-Wunsch (Wischen).
    *   steer ist die Summe für ältere Leser; fehlen Tastenstand und Protokoll oder hat jemand steer selbst gesetzt
@@ -341,30 +369,14 @@ export class Player {
     this.empty = this.battery <= 0;
 
     // --- Eingaben dieses Bildes ----------------------------------------------
-    // Tasten-Pedale bauen sich beim Halten auf (PEDAL; gemessen zur Bildmitte), Trigger und Autopilot wirken direkt
-    const gasIn = clamp(ctl.throttle || 0, 0, 1);
-    const brakeIn = clamp(ctl.brake || 0, 0, 1);
-    this.gasHold = ctl.gasKey && gasIn > 0 ? this.gasHold + dt : 0;
-    this.brakeHold = ctl.brakeKey && brakeIn > 0 ? this.brakeHold + dt : 0;
-    const brakeT = PEDAL.brakeT * (1 - PEDAL.brakePer * this.brakeLevel);
-    const throttle = this.empty ? 0 : ctl.gasKey ? gasIn * pedalRamp(this.gasHold - dt / 2, PEDAL.gas0, PEDAL.gasT) : gasIn;
-    const brake = ctl.brakeKey ? brakeIn * pedalRamp(this.brakeHold - dt / 2, PEDAL.brake0, brakeT) : brakeIn;
-    this.pedalBrake = brake;
     // Gang (REVERSE): R legt nur der Spieler selbst ein (env.reverse), nie Autopilot, Vorführung oder Halt; ohne
     // diese Erlaubnis bremst R bis zum Stand und legt D ein
-    const mayR = env.reverse === true;
-    this.mayR = mayR;
-    if (this.gear === 'D') {
-      const hold = mayR && brake >= REVERSE.press && this.speed < REVERSE.still;
-      this.revHold = hold ? this.revHold + dt : 0;
-      if (this.revHold >= REVERSE.hold) this.shift('R');
-    } else if (this.speed < REVERSE.still && (clamp(ctl.throttle || 0, 0, 1) > 0.02 || !mayR)) this.shift('D');
+    this.mayR = env.reverse === true;
     this.revFloor = Math.max(this.sFar - REVERSE.back, this.limits.back);
-    // im Rückwärtsgang bremst das Strompedal (die Bremslichter folgen ihm)
-    this.braking = this.gear === 'R' ? (mayR ? throttle : 1) : brake;
     const keyed = ctl.steerLog && ctl.steerKey !== undefined && (ctl.steer || 0) === (ctl.steerKey || ctl.analog || 0);
     const log = keyed ? ctl.steerLog : null;
     const C = this.ctrl;
+    if (ctl.steerCancelled) C.cancelPress();
     C.analog = clamp(keyed ? ctl.analog || 0 : ctl.steer || 0, -1, 1);
     // nur die Hand des Spielers (Stick, Touch-Zug) wird bei hohem Tempo ruhiger (STEER.calm); Autopilot und Bots, die
     // steer selbst setzen, lenken wie berechnet
@@ -393,7 +405,12 @@ export class Player {
     const t1 = t0 + dt;
     const keyNow = keyed ? Math.sign(ctl.steerKey) : 0;
     // verlorene Kanten (Pause, Menü) oder ein Aufrufer ohne Protokoll: Tastenstand gleich zu Bildbeginn abgleichen
-    if ((!log || !log.length) && C.key !== keyNow) C.setKey(keyNow, t0, this, copt);
+    if ((!log || !log.length) && C.key !== keyNow) {
+      // (eine Szene übernimmt das Steuer – Ladestopp, Folge, Automat: STOP_CTL kommt ohne Tastenstand. Die noch
+      // gehaltene Lenktaste ist damit weg, aber nicht losgelassen: Sie zählt nicht als Tipp)
+      if (keyed) C.setKey(keyNow, t0, this, copt);
+      else C.cancelPress();
+    }
     // Spurwechsel-Wunsch (Wischen auf dem Handy)
     if (ctl.lane) C.requestLane(Math.sign(ctl.lane), this, copt);
     // Krümmung: der Aufrufer misst sie am Bildanfang; innerhalb des Bildes wird sie aus dem letzten Wert
@@ -410,38 +427,50 @@ export class Player {
     let over = 0;
     let N = 0;
     let ta = t0;
-    while (dt > 0) {
-      // Kanten, die jetzt fällig sind
-      while (log && li < log.length && t0 + log[li][0] * dt <= ta + 1e-9) {
-        C.setKey(log[li][1], ta, this, copt);
-        li++;
+    const pedals = ctl.pedalLog;
+    const changes = pedals?.length || 0;
+    let from = 0;
+    // Input.takePedals liefert den Stand vor jeder Änderung. Für den Rest gilt der Stand am Schrittende.
+    // Jede Pedalrampe einmal je Abschnitt berechnen, unabhängig davon, wie oft der Spieler nebenbei lenkt.
+    for (let i = 0; i <= changes; i++) {
+      const part = pedals?.[i];
+      const until = part ? part.until : 1;
+      this.applyPedals((until - from) * dt, ctl, part);
+      from = until;
+      const partEnd = t0 + until * dt;
+      while (ta < partEnd - 1e-12) {
+        // Kanten, die jetzt fällig sind
+        while (log && li < log.length && t0 + log[li][0] * dt <= ta + 1e-9) {
+          C.setKey(log[li][1], ta, this, copt);
+          li++;
+        }
+        const tb = log && li < log.length ? Math.min(partEnd, t0 + log[li][0] * dt) : partEnd;
+        const n = Math.max(1, Math.ceil((tb - ta) / H - 1e-6));
+        const h = (tb - ta) / n;
+        copt.h = h;
+        for (let k = 1; k <= n && h > 0; k++) {
+          const t = ta + k * h;
+          this.longStep(this.pedalGas, this.pedalBrake, wet, grade, h);
+          E.v = this.speed;
+          pq.v = this.speed;
+          steerParams(this.P, pq);
+          E.kappa = kappa + kSlope * (this.s - s0);
+          copt.vk = this.speed * this.speed * E.kappa;
+          // (wandern die Spuren quer – Verschwenkung der Baustelle –, so schnell bei diesem Tempo; rückwärts andersherum)
+          copt.laneV = this.limits.laneDrift * this.v;
+          let d = C.command(t, this, this.P, copt);
+          // Koriander: der Wagen schlingert ein wenig (sanft, vorhersehbar)
+          if (this.wobble > 0) d = clamp(d + Math.sin(this.wobble * 9 + t * 2) * 0.22, -1, 1);
+          lateralStep(this, d, this.P, E, h);
+          this.rails();
+          aSum += (this.as + this.ac - STEER.imp * this.vi) * h;
+          over = Math.max(over, this.over);
+          N++;
+        }
+        ta = tb;
       }
-      const tb = log && li < log.length ? Math.min(t1, t0 + log[li][0] * dt) : t1;
-      const n = Math.max(1, Math.ceil((tb - ta) / H - 1e-6));
-      const h = (tb - ta) / n;
-      copt.h = h;
-      for (let k = 1; k <= n && h > 0; k++) {
-        const t = ta + k * h;
-        this.longStep(throttle, brake, wet, grade, h);
-        E.v = this.speed;
-        pq.v = this.speed;
-        steerParams(this.P, pq);
-        E.kappa = kappa + kSlope * (this.s - s0);
-        copt.vk = this.speed * this.speed * E.kappa;
-        // (wandern die Spuren quer – Verschwenkung der Baustelle –, so schnell bei diesem Tempo; rückwärts andersherum)
-        copt.laneV = this.limits.laneDrift * this.v;
-        let d = C.command(t, this, this.P, copt);
-        // Koriander: der Wagen schlingert ein wenig (sanft, vorhersehbar)
-        if (this.wobble > 0) d = clamp(d + Math.sin(this.wobble * 9 + t * 2) * 0.22, -1, 1);
-        lateralStep(this, d, this.P, E, h);
-        this.rails();
-        aSum += (this.as + this.ac - STEER.imp * this.vi) * h;
-        over = Math.max(over, this.over);
-        N++;
-      }
-      ta = tb;
-      if (tb >= t1 - 1e-12) break;
     }
+    const brake = this.pedalBrake;
     for (; log && li < log.length; li++) C.setKey(log[li][1], t1, this, copt);
     if (log && log.length && C.key !== keyNow) C.setKey(keyNow, t1, this, copt);
     this.clock = t1;

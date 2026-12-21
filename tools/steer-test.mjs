@@ -6,9 +6,10 @@
 //   node tools/steer-test.mjs [--verbose]
 import { Player, KMH, BRAKES } from '../src/game/player.js';
 import { STEER, CURVE_ASSIST, LANE_ASSIST, softclip, steerParams, calmSteer, agileSteer, speedSteer } from '../src/game/steering.js';
-import { SteerKeys, Input, stickCurve, stepTimes } from '../src/input.js';
+import { SteerKeys, Input, PAD_DRIVE, stickCurve, stepTimes } from '../src/input.js';
 import { readFileSync } from 'node:fs';
 import { dragToAnalog, swipeDir, TOUCH_DEAD } from '../src/ui/touch-model.js';
+import { STOP_CTL } from '../src/scenes/stop.js';
 import { Damage, ZONES, damageLine } from '../src/game/damage.js';
 import { Chassis, CHASSIS } from '../src/game/chassis.js';
 import { ROAD } from '../src/textures.js';
@@ -869,6 +870,54 @@ section('Tasten, Stick, Touch');
   check('Stick: monoton', mono);
   check('Touch: Totzone, voller Einschlag am Rand', dragToAnalog(2, 70) === 0 && dragToAnalog(70, 70) === 1 && dragToAnalog(-140, 70) === -1 && dragToAnalog(35, 70) > 0.3 && TOUCH_DEAD < 0.1);
   check('Touch: Wischen erkannt, Ziehen nicht', swipeDir(60, 8, 150) === 1 && swipeDir(-50, 5, 200) === -1 && swipeDir(60, 8, 600) === 0 && swipeDir(20, 0, 100) === 0 && swipeDir(40, 50, 120) === 0);
+}
+
+// Ein Abbruch darf weder eine neue Spur bestellen noch eine bereits bestellte verlieren.
+for (const geraet of ['Tastatur', 'Gamepad']) {
+  const input = new Input();
+  const p = new Player();
+  p.configure({ tip: true });
+  p.x = p.lanes[1];
+  p.speed = 25;
+  const pad = { index: 0, connected: true, axes: [], buttons: [] };
+  pad.buttons[PAD_DRIVE.left] = { pressed: true };
+  if (geraet === 'Tastatur') input.onKey({ code: 'KeyA', preventDefault() {} }, true);
+  else Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [pad] });
+  const schritt = () => {
+    input.poll();
+    p.update(1 / 60, input);
+    input.endFrame();
+  };
+  schritt();
+  check(geraet + ': Lenktaste vor dem Abbruch gedrückt', p.ctrl.key === -1);
+  if (geraet === 'Tastatur') input.releaseAll();
+  else delete navigator.getGamepads;
+  schritt();
+  check(geraet + ': Abbruch ist kein Tipp', !p.laneChanging && !p.ctrl.held);
+  input.onKey({ code: 'KeyA', preventDefault() {} }, true);
+  input.onKey({ code: 'KeyA' }, false);
+  schritt();
+  check(geraet + ': neuer Tipp wechselt die Spur', p.laneChanging);
+  input.releaseAll();
+  schritt();
+  check(geraet + ': angefangener Spurwechsel läuft weiter', p.laneChanging);
+}
+
+// Beginnt kurz nach dem Druck eine Szene (Ladestopp, Folge, Automat), fährt der Wagen mit STOP_CTL weiter. Die
+// Lenktaste ist damit nicht losgelassen: kein Spurwechsel, weder in der Szene noch danach. (Durchsicht PR 285)
+{
+  const input = new Input();
+  const p = new Player();
+  p.configure({ tip: true });
+  p.x = p.lanes[1];
+  p.speed = 25;
+  input.onKey({ code: 'KeyA', preventDefault() {} }, true);
+  input.poll();
+  p.update(1 / 60, input);
+  input.endFrame();
+  check('Szene: Lenktaste vor ihrem Beginn gedrückt', p.ctrl.key === -1);
+  p.update(1 / 60, STOP_CTL);
+  check('Szene: Ihr Beginn ist kein Tipp', !p.laneChanging && !p.ctrl.held && !p.ctrl.key);
 }
 
 // --- 9. Schadensmodell ----------------------------------------------------------------------------------------------------

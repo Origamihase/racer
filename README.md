@@ -38,8 +38,8 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
 - **BrunnenTV XXL:** Jedes Navi-Ziel ist der Hauptbrunnen eines Orts, und das Navi nennt ihn
   („Frankoniabrunnen, Würzburg“). Am Ziel hält Mini Adam neben dem Brunnen, kurbelt das Fahrerfenster herunter und
   macht mit dem Megafon BrunnenTV aus dem Auto: In jeder Folge ruft er tief und langgezogen „Schöner Brunnen!“,
-  der Chat jubelt, OMI lobt den Brunnen, und die Folge kommt ins Album. Jede Taste überspringt sie (den Ruf gibt es
-  dann beim Losfahren), und die nächste Navi-Runde geht los.
+  der Chat jubelt, OMI lobt den Brunnen, und die Folge kommt ins Album. Die Folge läuft bis zum Ende.
+  Danach beginnt die nächste Navi-Runde.
   Jeder der 427 Orte hat seinen [eigenen Brunnen](plan/BRUNNEN.md). In Düsseldorf schlagen zwei Kinder Rad,
   in Zürich schwimmen Rosen im Becken und in Seattle springen die Strahlen aus einer Kuppel.
   Herr Schönnbrun bewertet unter anderem die Spritzhöhe, die Zahl der Strahlen und die Symmetrie des sichtbaren Brunnens.
@@ -119,7 +119,7 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
 
 | Aktion | Tastatur | Gamepad | Touch |
 | --- | --- | --- | --- |
-| Lenken | ← → oder A D | Linker Stick | ◀ ▶ |
+| Lenken | ← → oder A D | Linker Stick oder Steuerkreuz ← → | Ziehen oder ◀ ▶ |
 | Strom geben | ↑ oder W | RT oder Steuerkreuz ↑ | Strom |
 | Bremsen | ↓ oder S | LT oder Steuerkreuz ↓ | Bremse |
 | Rückwärtsgang: im Stand die Bremse halten (½ s), zurück in D mit Strom | ↓ oder S | LT oder Steuerkreuz ↓ | Bremse |
@@ -128,9 +128,12 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
 | Megafon | H | Y | 📢 |
 | Laden: neben Säule oder Bucht gleich hier, sonst Ladestopp einplanen | L | LB | 🔌 Jetzt laden / Ladestopp einplanen |
 | BrunnenTV unterwegs (neben einem Brunnen anhalten) | B | RB | ⛲ BrunnenTV hier |
+| Kaugummiautomat | K | RB | 🍬 Kaugummi ziehen |
 | Kamera (Cockpit / Drohne) | V | B | 🎥 |
 | Chat ein/aus | C | – | – |
 | Ton aus | M | – | – |
+| Autoradio umschalten | R | – | 📻 in der Pause |
+| Tipps der ersten Minuten abschalten | Enter | Back | ✕ am Tipp |
 | Vollbild an/aus (auch Knopf im Menü und in der Pause) | F | – | ⛶ im Menü |
 | Pause | Esc oder P | Start | ⏸ |
 
@@ -161,6 +164,9 @@ Für `npm run smoke`, `npm run dauerfahrt` und `npm run welt` braucht es einmal 
 Was welche Prüfung abfängt, wie man einen neuen Prüfstand anlegt und wie der Bilderbogen eines Pull Requests zu lesen
 ist, steht in [`tools/PRUEFEN.md`](tools/PRUEFEN.md). Die Regel dazu: **Jeder Fehler, der gefunden wird, bekommt mit
 seiner Korrektur eine Prüfung, die ihn künftig von selbst findet.**
+
+Die [technische Übergabe zur Fahrsteuerung](tools/EINGABE.md) beschreibt den Weg eines Tastendrucks bis zur
+Fahrphysik, die Behandlung abgebrochener Eingaben und die Gegenproben für Tastatur, Gamepad und Touch.
 
 `docs/game.js` wird **nicht** eingecheckt (steht in `.gitignore`): Es ist ein gebautes Bundle, und als eine einzige
 große Datei im Repo hat es fast jedem zweiten Pull Request nach einem fremden Merge einen Konflikt beschert. Lokal

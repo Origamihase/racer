@@ -94,11 +94,12 @@ export class TouchControls {
     this.drag = null;
     this.zone.classList.remove('active');
     this.input.touch.analog = 0;
+    this.input.touch.lane = 0;
     if (release) {
-      this.input.touch.gas = false;
-      this.input.touch.brake = false;
-      this.input.touchSteer('touch-l', -1, false);
-      this.input.touchSteer('touch-r', 1, false);
+      this.input.touchPedal('gas', false);
+      this.input.touchPedal('brake', false);
+      this.input.cancelSteer('touch-l');
+      this.input.cancelSteer('touch-r');
     }
     for (const b of [this.left, this.right, this.brake, this.gas]) b.classList.remove('down');
     for (const held of this.held.values()) held.clear();
@@ -197,7 +198,8 @@ export class TouchControls {
       e.preventDefault();
       if (!this.lifted(held, e.pointerId)) return;
       b.classList.remove('down');
-      this.input.touchSteer(id, dir, false, eventTime(e));
+      if (e.type === 'pointerup') this.input.touchSteer(id, dir, false, eventTime(e));
+      else this.input.cancelSteer(id, eventTime(e));
     };
     b.addEventListener('pointerdown', on);
     b.addEventListener('pointerup', off);
@@ -217,13 +219,13 @@ export class TouchControls {
       held.add(e.pointerId);
       b.classList.add('down');
       this.input.lastDevice = 'touch';
-      this.input.touch[key] = true;
+      this.input.touchPedal(key, true, eventTime(e));
     };
     const off = (e) => {
       e.preventDefault();
       if (!this.lifted(held, e.pointerId)) return;
       b.classList.remove('down');
-      this.input.touch[key] = false;
+      this.input.touchPedal(key, false, eventTime(e));
     };
     b.addEventListener('pointerdown', on);
     b.addEventListener('pointerup', off);

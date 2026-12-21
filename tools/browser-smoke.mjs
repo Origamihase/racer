@@ -713,7 +713,6 @@ try {
     const ext = __MA.renderer.extensions;
     return { state: __MA.state, farben: s.size, halb: ext.has('EXT_color_buffer_float') || ext.has('EXT_color_buffer_half_float'), fang: __MA.xxl.fangboden(), vorpass: !!__MA.windshield.soft, rueck: !!__MA.cockpit.rear.rt };
   });
-  await ohneKontext.close();
   pruefe(!ohne.halb, 'die Seite bekommt die Erweiterungen doch');
   pruefe(ohne.state === 'drive' && ohne.vorpass && ohne.rueck, `nicht alles gezeichnet: ${JSON.stringify(ohne)}`);
   pruefe(!unfertig.length, `${unfertig.length} Mal Render-Ziel unvollständig: ${unfertig[0]}`);
@@ -721,6 +720,32 @@ try {
   pruefe(!ohne.fang, 'Fangboden an, obwohl seine Tafeln nicht gezeichnet werden können');
   pruefe(!fehler.length, `${fehler.length} Fehler`);
   console.log(`✓ ohne Farbpuffer in Gleitkomma: Bilder in 8 Bit (${ohne.farben} Farbtöne), kein Render-Ziel unvollständig`);
+
+  // Das Spiel in diesem Tab läuft nur auf __MA.step. Ein kurzer Druck samt Loslassen zwischen zwei Schritten
+  // muss die Physik erreichen, auch bei gesperrtem Gamepad. Danach im Pausenmenü noch einmal abfragen.
+  schritt = 'Bremstipp und Pause bei gesperrter Gamepad-API';
+  await page3.evaluate(() => {
+    window.__padAbfragen = 0;
+    Object.defineProperty(navigator, 'getGamepads', { value() {
+      window.__padAbfragen++;
+      throw new DOMException('Gamepad gesperrt', 'SecurityError');
+    } });
+    const p = __MA.game.player;
+    p.configure({ cruise: true });
+    p.cruiseSet = p.speed;
+  });
+  await page3.keyboard.press('ArrowDown');
+  const eingabe = await page3.evaluate(() => {
+    __MA.step(1 / 30, 1 / 30, false);
+    const tempo = __MA.game.player.cruiseSet;
+    __MA.pause();
+    __MA.step(1 / 30, 1 / 30, false);
+    return { tempo, pause: __MA.paused && __MA.menus.current === 'pause', abfragen: window.__padAbfragen };
+  });
+  await ohneKontext.close();
+  pruefe(eingabe.tempo === null && eingabe.pause && eingabe.abfragen === 1, `Bremstipp und Pause: ${JSON.stringify(eingabe)}`);
+  pruefe(!fehler.length, `${fehler.length} Fehler`);
+  console.log('✓ Bremstipp zwischen zwei Bildern schaltet den Tempomaten aus, Fahrt und Pause laufen ohne Gamepad-Zugriff');
 
   // Ohne Web Audio (Audit 11, Befund B3, 18.12.2026): Fehlt AudioContext, war das abgefangen; warf der Konstruktor
   // (älteres Safari bei zu vielen Audio-Kontexten, Erweiterungen, die Web Audio sperren), flog der Fehler aus startRun:
