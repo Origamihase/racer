@@ -33,7 +33,7 @@ const LEGIBLE = 0.14;
  */
 export function drawCompactNavi(ctx, w, h, ins, hop) {
   ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = 'rgba(10,11,13,0.94)';
+  ctx.fillStyle = '#102a3b';
   rrect(ctx, 0, 0, w, h, Math.min(w, h) * 0.14);
   ctx.fill();
   if (!ins) return;
@@ -47,10 +47,10 @@ export function drawCompactNavi(ctx, w, h, ins, hop) {
   const pad = Math.round(Math.min(w, h) * 0.09);
   const wide = w > h * 1.2;
   // Pfeil: links über die ganze Höhe (breit) oder oben über die ganze Breite (hoch)
-  const s = wide ? Math.min(h - 2 * pad, w * 0.4) : Math.min(w - 2 * pad, h * 0.46);
+  const s = wide ? Math.min(h - 2 * pad, w * 0.325) : Math.min(w - 2 * pad, h * 0.46);
   const ix = wide ? pad + s / 2 : w / 2;
   const iy = wide ? h / 2 : pad + s / 2;
-  ctx.fillStyle = 'rgba(255,255,255,0.1)';
+  ctx.fillStyle = '#007574';
   rrect(ctx, ix - s / 2, iy - s / 2, s, s, s * 0.17);
   ctx.fill();
   drawTurnIcon(ctx, turn === 'none' ? 'straight' : turn, ix, iy, s * 0.84, '#ffffff');
@@ -66,9 +66,24 @@ export function drawCompactNavi(ctx, w, h, ins, hop) {
   ctx.font = `700 100px ${FONT}`;
   const size = (t) => Math.floor(Math.max(9, Math.min(rest * (dist ? 0.48 : 0.5), (100 * room) / Math.max(1, ctx.measureText(t).width))));
   const label = dist || [name, hop ? '' : ins.road].find((t) => t && size(t) >= h * LEGIBLE);
+  if (hop && Number.isFinite(hop.f)) {
+    const y = top + rest / 2;
+    ctx.fillStyle = '#315268';
+    ctx.fillRect(x0, y - 2, room, 4);
+    ctx.fillStyle = '#61f9cd';
+    ctx.fillRect(x0, y - 2, room * Math.min(1, Math.max(0, hop.f)), 4);
+  }
   if (!label) return;
   const big = size(label);
-  const small = Math.max(8, Math.min(rest * 0.3, big * 0.62));
+  // Nummer und Name teilen sich eine Zeile. Erst beide passend verkleinern,
+  // erst bei der Mindestgröße den Namen kürzen (z. B. „42 Hanau-Nord“).
+  let small = Math.max(8, Math.min(rest * 0.3, big * 0.8, h * 0.196, room * 0.18));
+  if (dist && name) {
+    const box = numBoxWidth(ctx, no, small * 1.3);
+    ctx.font = `600 ${Math.round(small)}px ${FONT}`;
+    const need = box + ctx.measureText(name).width;
+    if (need > room) small = Math.max(8, Math.floor(small * Math.max(0.7, (room - 10) / (need - 10))));
+  }
   // breit: Entfernung, Nummer und Name als Block mittig neben dem Pfeil
   const y0 = top + (wide && dist ? Math.max(0, (rest - big * 1.1 - small * 1.4) / 2) : 0);
   const y1 = y0 + (dist ? big * 0.55 : rest / 2);
@@ -89,8 +104,8 @@ export function drawCompactNavi(ctx, w, h, ins, hop) {
   x += numBox(ctx, no, x, y2, bh);
   // (ein Name, von dem kaum etwas zu lesen wäre, bleibt weg)
   const shown = name ? fit(ctx, name, x1 - x) : '';
-  if (!shown || shown.length < Math.min(6, name.length)) return;
-  ctx.fillStyle = '#c9d6ff';
+  if (!shown || shown.replace(/…$/, '').length < Math.min(6, name.length)) return;
+  ctx.fillStyle = '#a2ffeb';
   ctx.fillText(shown, x, y2);
 }
 

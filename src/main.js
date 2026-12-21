@@ -631,7 +631,7 @@ const menus = new Menus(app, {
     if (name === 'settings') return { ...settings, speechSupported: speech.supported };
     if (name === 'title') return save;
     if (name === 'pause') return game;
-    if (name === 'karte') return { save, nav: xxlNav, odo: paused ? game.odometer : null, home: startId, pick: state === 'title' ? pickStart : null };
+    if (name === 'karte') return { save, nav: xxlNav, dark: paused && game.darkDisplay, odo: paused ? game.odometer : null, home: startId, pick: state === 'title' ? pickStart : null };
     // BrunnenTV-Album: Folgen aus dem Spielstand, Bilder unter ihrem eigenen Schlüssel (frisch gelesen)
     if (name === 'album') return { save, pics: loadPictures(), tab: 'folgen' };
     // Guthaben frisch, falls im Shop aus dem Abspann heraus eingekauft wurde
