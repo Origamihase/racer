@@ -25,7 +25,7 @@ export const LAEUFE = [['mittel', 11], ['zuegig', 14], ['gemuetlich', 12], ['tro
  * wait[] }), cuts: Map('Art ← von wem' → Anzahl), saetze: [{ k, text, t0, started, wait, stale, cutBy, cutByText (der Satz,
  * der dabei eingereiht wurde), dropped }] }.
  */
-export function messen({ min = 20, laeufe = LAEUFE } = {}) {
+export function messen({ min = 20, laeufe = LAEUFE, vorbereiten } = {}) {
   // --- Spieluhr: Date.now und setTimeout laufen mit der Spielzeit ---------------------------------------------------
   const saved = { now: Date.now, perf: performance.now, setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout };
   let now = 1e12;
@@ -85,15 +85,27 @@ export function messen({ min = 20, laeufe = LAEUFE } = {}) {
       // (OMI nimmt ihre Ansage einer Ausfahrt zurück, die nicht mehr stimmt, wenn keine Richtigstellung mehr geht: Audit 9, N2)
       mit(game, 'exitUnsay', 'OMI nimmt die Ausfahrt zurück');
       const say = sp.say.bind(sp);
+      // Beginnt im Navi-Gong ein Ladestopp, merkt sich Game.say die Durchsage in heldSay. sayHeld
+      // reiht sie nach der Szene mit neuem Gong wieder ein. Sie ist noch derselbe Auftrag: announceTarget
+      // gibt jedem Gebot seinen eigenen Wortlaut (dieselbe Funktion bleibt, auch wenn Texte gleich sind).
+      const gehalten = new Map();
+      // Wurde das Ziel in der Szene überboten, lässt Game.say die Durchsage danach entfallen, bevor sie die
+      // Sprachausgabe erreicht. Die des neuen Ziels wartete mit und kommt gleich dahinter – auch im Nachlauf.
+      let folgt = false;
       let nachlauf = false;
       sp.say = (text, voice = 'board', opts = {}) => {
-        // im Nachlauf spricht das Spiel weiter, gezählt wird aber nur, was in der Messzeit eingereiht wurde
-        if (nachlauf) return say(text, voice, opts);
+        // im Nachlauf zählt auch die Fortsetzung eines Auftrags aus der Messzeit
+        const alt = gehalten.get(opts.wortlaut);
         const k = art(voice, opts);
+        if (nachlauf && !alt && !(folgt && k === 'Navi-Durchsage')) return say(text, voice, opts);
+        if (k === 'Navi-Durchsage') folgt = false;
         const r = row(k);
-        r.n++;
-        const rec = { lauf: `${drv}/${seed}`, k, text, t0: game.t, started: null, stale: sp.staleOf({ opts }) };
-        saetze.push(rec);
+        const rec = alt || { lauf: `${drv}/${seed}`, k, text, t0: game.t, started: null, stale: sp.staleOf({ opts }), starts: [] };
+        if (alt) gehalten.delete(opts.wortlaut);
+        else {
+          r.n++;
+          saetze.push(rec);
+        }
         const o = { ...opts };
         // Wurde das Ziel vor OMIs Gong überboten? Nur den tatsächlichen Aufruf von wortlaut beobachten.
         if (k === 'Navi-Durchsage' && opts.wortlaut) {
@@ -108,10 +120,31 @@ export function messen({ min = 20, laeufe = LAEUFE } = {}) {
         if (opts.gong) {
           const g = opts.gong;
           rec.gongSec = g.sec;
-          rec.gongs = [];
+          rec.gongs ||= [];
           o.gong = { ...g, ton: () => (rec.gongs.push({ t: game.t, frei: !sp.current || sp.current.opts === o }), g.ton?.()) };
+          if (k === 'Navi-Durchsage' && opts.wortlaut && g.weiter) {
+            o.gong.weiter = () => {
+              const weiter = g.weiter();
+              const h = game.heldSay.find((x) => x[3].wortlaut === opts.wortlaut);
+              if (weiter === false && (game.tv || game.charging || game.automat) && h) {
+                rec.gongs.at(-1).gehalten = game.t;
+                gehalten.set(opts.wortlaut, rec);
+                const { onDrop } = h[3];
+                h[3].onDrop = () => {
+                  if (gehalten.delete(opts.wortlaut)) {
+                    (rec.drops ||= []).push(game.t);
+                    r.drop++;
+                    rec.dropped = game.t - rec.t0;
+                    rec.ersetztDurch = game.auction.said?.t.place;
+                    folgt = true;
+                  }
+                  onDrop?.();
+                };
+              }
+              return weiter;
+            };
+          }
         }
-        rec.starts = [];
         o.onStart = (d) => {
           rec.starts.push(game.t);
           if (rec.started === null) {
@@ -155,6 +188,7 @@ export function messen({ min = 20, laeufe = LAEUFE } = {}) {
         }
         return d;
       };
+      vorbereiten?.(game);
       for (let t = 0; t < min * 60 * 30; t++) {
         if (!sim.step(sim.DT)) break;
         advance(1000 * sim.DT);
@@ -166,7 +200,7 @@ export function messen({ min = 20, laeufe = LAEUFE } = {}) {
       // sonst zählte das Abschneiden der Messung als „nicht ganz gesprochen“ (Rüttel-Probe 09./10.12.2026).
       nachlauf = true;
       const erste = saetze.findIndex((s) => s.lauf === `${drv}/${seed}`);
-      const offen = () => erste >= 0 && saetze.slice(erste).some((s) => !s.ended && !s.cutBy && s.dropped === undefined && !s.rejected);
+      const offen = () => folgt || (erste >= 0 && saetze.slice(erste).some((s) => !s.ended && !s.cutBy && s.dropped === undefined && !s.rejected));
       for (let t = 0; t < 3 * 60 * 30 && offen(); t++) {
         if (!sim.step(sim.DT)) break;
         advance(1000 * sim.DT);
