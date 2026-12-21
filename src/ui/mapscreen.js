@@ -8,19 +8,22 @@
 // für die ganze Welt gesetzt), darüber je Bild nur Fahrt, Herzen, Abzeichen und Auswahl. Ein neues Bild entsteht nur,
 // wenn sich etwas bewegt oder noch Kacheln fehlen.
 import {
-  MapPainter, View, THEMES, PLACE_BY_INDEX, bucketOf, bucketScale, dotRadius, menuLayoutOf, pickPlace, project,
+  MapPainter, View, THEMES, PLACE_BY_INDEX, bucketOf, bucketScale, worldBucket, dotRadius, menuLayoutOf, pickPlace, project,
   countryName, badgesAt, badgeTotals, badgesVersion,
 } from '../map/mapview.js';
+import { drawMapLabels, travelAreas, tripLabels } from './maplabels.js';
 import { places, deRoad } from '../map/graph.js';
 import { Trip } from '../game/trip.js';
 import { FONT, drawCar, drawFlag, drawHeart, drawRiverName, drawKaugummi } from '../map/symbols.js';
 import { hatAutomat, ECHT } from '../world/xxl/kaugummi.js';
 import { isModellstadt } from '../world/kit/ortsprofil.js';
+import { goalKind, fountainName } from '../world/kit/layout.js';
+import { drawFountainCard } from './fountaincard.js';
 import { fmtNum } from '../util.js';
 import { fmtKm, fmtOdo, waterAlong, waterLabelOk } from '../map/navroute.js';
 import { startNode, startName, startKey, startPlace, besucht } from '../game/starts.js';
 
-const MIN_SCALE = 2.6; // ganze Welt
+const MIN_SCALE = 2.6; // auf dem Handy ggf. weiter hinaus (resize)
 const MAX_SCALE = 9000; // Straßen in den Orten
 const HOME = 'Erlensee'; // Start, falls keiner genannt ist: von hier misst die Ortskarte ohne laufende Fahrt
 const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
@@ -127,11 +130,12 @@ export function wegText(w, ab) {
 
 export class MapScreen {
   constructor() {
-    this.painter = new MapPainter({ theme: 'light', look: 'menu' });
+    this.painter = new MapPainter({ theme: 'light', look: 'atlas' });
     this.view = new View();
     this.x = 10;
     this.y = project(51, 10).y;
     this.scale = 20;
+    this.minScale = MIN_SCALE;
     this.zoom = null; // weiches Zoomen {target, ax, ay}
     this.vel = [0, 0]; // Schwung nach dem Loslassen (Bildpunkte je Sekunde)
     this.keys = new Set();
@@ -154,6 +158,7 @@ export class MapScreen {
     if (this.raf || this.off) this.stop();
     this.save = d.save;
     this.nav = d.nav || null;
+    this.painter.setTheme(d.dark ? 'dark' : 'light');
     // Startort des Streams (game/starts.js, Kennung des Knotens): ohne laufende Fahrt misst die Ortskarte von dort
     this.start = d.home || HOME;
     // aus dem Titel geöffnet: Ein Ort der Karte kann der Startort des nächsten Streams werden (main.js pickStart liefert
@@ -167,6 +172,10 @@ export class MapScreen {
     this.zoom = null;
     this.lastTap = null;
     this.visited = visitSummary(this.save.visits).idx;
+    this.areas = travelAreas(this.visited);
+    this.regionHits = [];
+    this.painter.flights = null;
+    this.updateTripLabels();
     s.textContent = '';
     this.root = s;
     this.canvas = el('canvas', 'map-canvas', s);
@@ -234,10 +243,14 @@ export class MapScreen {
     if (!this.root) return;
     if (d.save) this.save = d.save;
     this.nav = d.nav || null;
+    this.painter.setTheme(d.dark ? 'dark' : 'light');
     this.start = d.home || HOME;
     this.pickStart = d.pick || null;
     this.homeTrip = null;
     this.visited = visitSummary(this.save.visits).idx;
+    this.areas = travelAreas(this.visited);
+    this.regionHits = [];
+    this.updateTripLabels();
     // (… und die Zahlen oben: besuchte Orte, Länder, Kilometer – Code-Audit 11 R39-D1)
     this.chips(d);
     this.need = true;
@@ -293,6 +306,8 @@ export class MapScreen {
     const r = this.root.getBoundingClientRect();
     this.w = Math.max(1, Math.round(r.width));
     this.h = Math.max(1, Math.round(r.height));
+    // Auch im Hochformat reicht die letzte Stufe von Nordamerika bis Japan.
+    this.minScale = clamp(Math.min(this.w / 310, (this.h - 150) / 124), 1, MIN_SCALE);
     // höchstens zwei Bildpunkte je CSS-Bildpunkt: auf Handys mit DPR 3 reicht das und hält 60 Bilder je Sekunde
     this.ps = clamp(window.devicePixelRatio || 1, 1, 2);
     this.canvas.width = Math.round(this.w * this.ps);
@@ -304,13 +319,31 @@ export class MapScreen {
     }
   }
 
+  updateTripLabels() {
+    this.tripLabels = tripLabels(this.nav);
+    const tripMode = this.tripLabels.length > 0;
+    if (tripMode !== this.painter.tripMode) {
+      this.painter.tripMode = tripMode;
+      this.painter.trim(0);
+    }
+  }
+
   /** Auf das Auto (mit Fahrt) bzw. auf Europa um die Heimat. */
   home(animate) {
     const m = this.nav;
     let x;
     let y;
     let scale;
-    if (m && (m.pose.x || m.pose.y)) {
+    if (!animate && this.tripLabels.length) {
+      // Beim Öffnen die beiden Enden der Route zusammen zeigen. Der Zentrierknopf
+      // führt weiterhin direkt zum Auto, auch auf einem anderen Kontinent.
+      const [car, goal] = this.tripLabels;
+      const dx = Math.max(0.01, Math.abs(car.x - goal.x));
+      const dy = Math.max(0.01, Math.abs(car.y - goal.y));
+      scale = clamp(Math.min(this.w * 0.53 / dx, this.h * 0.42 / dy), 8, 460);
+      x = (car.x + goal.x) / 2;
+      y = (car.y + goal.y) / 2;
+    } else if (m && (m.pose.x || m.pose.y)) {
       x = m.pose.x;
       y = m.pose.y;
       scale = 90;
@@ -332,7 +365,7 @@ export class MapScreen {
 
   /** Weich an einen Punkt fliegen (Verschieben und Zoomen zugleich). */
   flyTo(x, y, scale) {
-    this.fly = { x0: this.x, y0: this.y, s0: this.scale, x, y, s: clamp(scale, MIN_SCALE, MAX_SCALE), t: 0 };
+    this.fly = { x0: this.x, y0: this.y, s0: this.scale, x, y, s: clamp(scale, this.minScale, MAX_SCALE), t: 0 };
     this.zoom = null;
     this.vel = [0, 0];
   }
@@ -340,9 +373,13 @@ export class MapScreen {
   /** Zoomen um den Faktor f, der Kartenpunkt unter (ax, ay) bleibt stehen (Standard: Bildmitte). */
   zoomBy(f, ax = this.w / 2, ay = this.h / 2) {
     const base = this.zoom ? this.zoom.target : this.scale;
+    if (base * f <= this.minScale) {
+      this.flyTo(9, project(22, 9).y, this.minScale);
+      return;
+    }
     const o = [0, 0];
     this.viewNow().toWorld(ax, ay, o);
-    this.zoom = { target: clamp(base * f, MIN_SCALE, MAX_SCALE), ax, ay, wx: o[0], wy: o[1] };
+    this.zoom = { target: clamp(base * f, this.minScale, MAX_SCALE), ax, ay, wx: o[0], wy: o[1] };
     this.fly = null;
     this.need = true;
   }
@@ -353,7 +390,7 @@ export class MapScreen {
 
   /** Maßstab setzen, der Kartenpunkt (wx, wy) bleibt bei (ax, ay). */
   setScale(s, ax, ay, wx, wy) {
-    this.scale = clamp(s, MIN_SCALE, MAX_SCALE);
+    this.scale = clamp(s, this.minScale, MAX_SCALE);
     this.x = wx - (ax - this.w / 2) / this.scale;
     this.y = wy - (ay - this.h / 2) / this.scale;
   }
@@ -434,6 +471,19 @@ export class MapScreen {
     }
   }
   tap(x, y, t) {
+    if (worldBucket(bucketOf(this.scale))) {
+      const hit = this.regionHits.find((q) =>
+        (x >= q.l && x <= q.r && y >= q.t && y <= q.b) || Math.hypot(x - q.x, y - q.y) < 18);
+      if (hit) {
+        this.lastTap = null;
+        this.select(-1);
+        this.painter.flights = hit.area.flights;
+        this.painter.trim(0);
+        // Die nächste Stufe zeigt noch Flugrouten und Flugzeugsymbole.
+        this.flyTo(hit.area.x, hit.area.y, 10);
+        return;
+      }
+    }
     // doppelt getippt: näher heran
     if (this.lastTap && t - this.lastTap.t < 320 && Math.hypot(x - this.lastTap.x, y - this.lastTap.y) < 30) {
       this.lastTap = null;
@@ -447,13 +497,14 @@ export class MapScreen {
   pick(x, y) {
     const v = this.viewNow();
     const b = bucketOf(v.scale);
+    if (worldBucket(b)) return -1;
     const L = menuLayoutOf(b);
     let i = pickPlace(v, x, y, 22, L.shown);
     if (i >= 0) return i;
     const f = v.scale / bucketScale(b);
     const o = [0, 0];
     for (const l of L.labels) {
-      if (l.kind !== 'place') continue;
+      if (l.kind !== 'place' || !this.painter.showPlaceName(l.i, b)) continue;
       v.toScreen(l.x, l.y, o);
       const x0 = o[0] + l.dx * f;
       const y0 = o[1] + l.dy * f;
@@ -508,6 +559,7 @@ export class MapScreen {
     this.need = true;
     const card = this.card;
     card.textContent = '';
+    card.scrollTop = 0;
     card.classList.toggle('hidden', i < 0);
     if (i < 0) return;
     const p = places[i];
@@ -516,7 +568,12 @@ export class MapScreen {
     close.setAttribute('aria-label', 'Schließen');
     close.addEventListener('click', () => this.select(-1));
     const n = (this.save.visits || {})[p.key] || 0;
-    el('div', 'mc-name', card, p.name);
+    const art = el('canvas', 'mc-art', card);
+    art.setAttribute('aria-hidden', 'true');
+    drawFountainCard(art, { kind: goalKind(p), place: p.name, plain: true, scale: 2 });
+    const title = el('div', 'mc-title', card);
+    el('div', 'mc-name', title, p.name);
+    el('span', 'mc-fountain', title, fountainName(p));
     // die SkylineTV-LIVE-Stadt hat keine Einwohnerzahl (ihre steht nur für die Größe des Orts): Adams Zahl der Straßen
     el('div', 'mc-sub', card, isModellstadt(p) ? 'Adams Modellbahnstadt · ungefähr 600 Straßen' : countryName(p.cc) + (p.pop > 0 ? ' · ' + fmtNum(p.pop) + ' Einwohner' : ''));
     const row = (icon, text, cls = '') => {
@@ -544,6 +601,7 @@ export class MapScreen {
           const r = this.pickStart(p.key);
           if (!r) return;
           this.nav = r.nav || null;
+          this.updateTripLabels();
           this.start = r.home;
           this.homeTrip = null;
           this.need = true;
@@ -681,8 +739,13 @@ export class MapScreen {
     ctx.setTransform(ps, 0, 0, ps, 0, 0);
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
-    this.drawTrip(ctx, v, T);
-    this.drawMarks(ctx, v, T);
+    const world = worldBucket(bucketOf(v.scale));
+    this.drawTrip(ctx, v, T, world);
+    if (world) this.regionHits = drawMapLabels(ctx, v, this.areas, true);
+    else {
+      this.drawMarks(ctx, v, T);
+      if (this.sel < 0 && this.tripLabels.length) drawMapLabels(ctx, v, this.tripLabels, false);
+    }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     this.need = false;
     const ms = performance.now() - t0;
@@ -694,7 +757,7 @@ export class MapScreen {
   }
 
   /** Laufende Fahrt: gefahrener Weg, Route bis zum Ziel, Zielfahne und Auto. */
-  drawTrip(ctx, v, T) {
+  drawTrip(ctx, v, T, world) {
     const m = this.nav;
     if (!m || !m.pose) return;
     const o = [0, 0];
@@ -740,17 +803,17 @@ export class MapScreen {
       const a0 = Math.max(0, m.routeA());
       const p = path(R.line.slice(a0, R.line.len));
       ctx.strokeStyle = T.routeGlow;
-      ctx.lineWidth = w + 9;
+      ctx.lineWidth = w + 15;
       ctx.stroke(p);
-      ctx.strokeStyle = T.routeCase;
-      ctx.lineWidth = w + 3;
+      ctx.strokeStyle = T.routeEdge;
+      ctx.lineWidth = w + 10;
       ctx.stroke(p);
       ctx.strokeStyle = T.route;
-      ctx.lineWidth = w;
+      ctx.lineWidth = w + 4;
       ctx.stroke(p);
     }
     for (const r of m.rivers) this.riverName(ctx, v, T, r);
-    this.relabel(ctx, v, T);
+    if (!world && this.painter.detailed(bucketOf(v.scale))) this.relabel(ctx, v, T);
     if (m.trip && m.trip.target >= 0) {
       const q = PLACE_BY_INDEX[m.trip.target];
       v.toScreen(q.x, q.y, o);
@@ -759,7 +822,7 @@ export class MapScreen {
     // das Auto: in der Weltansicht kleiner, damit es Europa nicht zudeckt
     v.toScreen(m.pose.x, m.pose.y, o);
     const size = clamp(16 + 2.4 * Math.log2(v.scale / 3), 18, 28);
-    ctx.strokeStyle = 'rgba(47,111,228,0.55)';
+    ctx.strokeStyle = T.route;
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.arc(o[0], o[1], size * 0.62, 0, Math.PI * 2);
@@ -795,7 +858,7 @@ export class MapScreen {
     ctx.textAlign = 'left';
     ctx.lineJoin = 'round';
     for (const l of menuLayoutOf(b).labels) {
-      if (l.kind !== 'place') continue;
+      if (l.kind !== 'place' || !this.painter.showPlaceName(l.i, b)) continue;
       v.toScreen(l.x, l.y, o);
       const x0 = o[0] + l.dx * f;
       const y0 = o[1] + l.dy * f;
@@ -819,8 +882,9 @@ export class MapScreen {
     const f = v.scale / bs;
     const shown = menuLayoutOf(b).shown;
     const o = [0, 0];
+    const details = this.painter.detailed(b);
     const inside = () => o[0] > -20 && o[1] > -20 && o[0] < this.w + 20 && o[1] < this.h + 20;
-    for (const i of shown) {
+    for (const i of details ? shown : []) {
       if (!badgesAt(i).length) continue;
       const p = PLACE_BY_INDEX[i];
       v.toScreen(p.x, p.y, o);
@@ -831,7 +895,7 @@ export class MapScreen {
       ctx.arc(o[0], o[1], dotRadius(p, bs) * f + 2, 0, Math.PI * 2);
       ctx.stroke();
     }
-    for (const i of this.visited) {
+    for (const i of details ? this.visited : []) {
       if (!shown.has(i)) continue;
       const p = PLACE_BY_INDEX[i];
       v.toScreen(p.x, p.y, o);
@@ -839,7 +903,7 @@ export class MapScreen {
       drawHeart(ctx, o[0], o[1], Math.max(4.5, dotRadius(p, bs) * f * 1.25), T.heart, '#ffffff');
     }
     // Orte mit Kaugummiautomat: oben links neben dem Punkt ein kleiner Automat (rechts steht meist der Name)
-    for (const i of shown) {
+    for (const i of details ? shown : []) {
       if (!hatAutomat(places[i])) continue;
       const p = PLACE_BY_INDEX[i];
       v.toScreen(p.x, p.y, o);

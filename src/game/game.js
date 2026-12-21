@@ -1579,13 +1579,18 @@ export class Game {
     return this.blitzer && p.s > this.blitzer.limitS && p.s < this.blitzer.endS ? 120 : bau ? BAUSTELLE.zone : p.limits.posted || null;
   }
 
+  /** Mittelbildschirm und Pausenkarte folgen derselben Uhr und demselben Wetter. */
+  get darkDisplay() {
+    return this.weather.level > 0.45 || dunklesDisplay(this.clock);
+  }
+
   /** Daten für den Mittelbildschirm. */
   screenState() {
     const p = this.player;
     const W = this.weather;
     const limit = this.limitHier();
     return {
-      dark: W.level > 0.45 || dunklesDisplay(this.clock),
+      dark: this.darkDisplay,
       battery: p.battery,
       gear: p.gear,
       speedKmh: p.kmh,

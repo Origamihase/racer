@@ -997,7 +997,7 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 .map-top { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
   padding: 14px 16px; pointer-events: none; }
 .map-top > * { pointer-events: auto; }
-.map-head { background: var(--panel-strong); border: 1px solid var(--line); border-radius: 16px; padding: 10px 14px 12px; min-width: 0;
+.map-head { background: #102e40; border: 1px solid var(--line); border-radius: 16px; padding: 10px 14px 12px; min-width: 0;
   box-shadow: 0 6px 22px rgba(0,0,0,0.22); }
 .map-head h2 { margin: 0 0 8px; font-size: 22px; }
 .map-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -1012,20 +1012,24 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 .map-back .btn { box-shadow: 0 6px 22px rgba(0,0,0,0.22); }
 .map-zoom { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 8px; }
 .btn.map-zbtn { width: 46px; height: 46px; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 24px; line-height: 1;
-  background: var(--panel-strong); box-shadow: 0 4px 14px rgba(0,0,0,0.22); }
-.map-card { position: absolute; left: 16px; bottom: 16px; width: min(360px, calc(100% - 32px)); background: var(--panel-strong); border: 1px solid var(--line);
-  border-radius: 18px; padding: 14px 18px 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); animation: mapcard 0.22s ease-out; }
+  background: #102e40; box-shadow: 0 4px 14px rgba(0,0,0,0.22); }
+.map-card { position: absolute; left: 16px; bottom: 16px; width: min(393px, calc(100% - 32px)); max-height: calc(100% - 134px);
+  overflow-y: auto; overscroll-behavior: contain; background: #102e40; border-radius: 20px; padding: 0 18px 17px;
+  box-shadow: 0 10px 24px #102e4044; animation: mapcard 0.22s ease-out; }
 @keyframes mapcard { from { transform: translateY(14px); opacity: 0; } }
-.map-card-x { position: absolute; right: 8px; top: 8px; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: rgba(255,255,255,0.07);
-  color: var(--text); font: inherit; font-size: 22px; line-height: 1; cursor: pointer; }
-.map-card-x:hover, .map-card-x:focus-visible { background: rgba(255,255,255,0.16); outline: none; }
-.mc-name { font-size: 24px; font-weight: 700; padding-right: 40px; line-height: 1.2; overflow-wrap: anywhere; }
-.mc-sub { color: var(--sub); font-size: 14px; margin: 3px 0 10px; }
-.mc-row { display: flex; align-items: center; gap: 10px; font-size: 16px; padding: 4px 0; }
+.map-card-x { position: sticky; float: right; z-index: 1; top: 8px; margin: 8px -10px -44px 0; width: 36px; height: 36px;
+  border-radius: 50%; border: 1px solid var(--line); background: #102e40; color: white; font: inherit; font-size: 22px; line-height: 1; cursor: pointer; }
+.map-card-x:hover, .map-card-x:focus-visible { background: #006c6d; outline: 2px solid #fff; }
+.mc-art { display: block; width: calc(100% + 36px); height: auto; max-height: 26vh; object-fit: cover; object-position: center 63%; margin: 0 -18px 10px; }
+.mc-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; overflow-wrap: anywhere; }
+.mc-name { font-size: 26px; font-weight: 700; line-height: 1.2; }
+.mc-fountain { font-size: 17px; font-weight: 700; color: #a6f6ed; }
+.mc-sub { color: #d0dfec; font-size: 14px; margin: 4px 0 6px; border-bottom: 1px solid #ffffff33; padding-bottom: 9px; }
+.mc-row { display: flex; align-items: center; gap: 6px; font-size: 15px; padding: 3px 0; overflow-wrap: anywhere; }
 .mc-icon { width: 22px; flex: none; text-align: center; }
-.mc-visited { color: #ffb8c6; font-weight: 600; }
+.mc-visited { color: #ffdcdb; font-weight: 600; }
 .mc-start { color: #9fe3b0; font-weight: 600; }
-.btn.mc-pick { display: block; width: 100%; margin-top: 10px; padding: 10px 14px; font-size: 16px; }
+.btn.mc-pick { display: block; background: #a2f9ef; color: #093443; border: 0; box-shadow: none; font-weight: 700; width: 100%; margin-top: 10px; padding: 10px 14px; font-size: 16px; }
 .map-hint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); font-size: 13px; font-weight: 600; color: #2c3440;
   background: rgba(255,255,255,0.8); padding: 5px 12px; border-radius: 999px; pointer-events: none; white-space: nowrap; }
 .map-hint.gone { opacity: 0; transition: opacity 0.6s; }
@@ -1038,11 +1042,28 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   .map-chip { font-size: 12.5px; padding: 4px 8px; gap: 4px; }
   .map-back .btn { padding: 9px 12px; font-size: 15px; }
   .map-zoom { right: 10px; }
-  .map-card { left: 10px; bottom: 10px; width: calc(100% - 20px); }
+  .map-card { left: 10px; bottom: 10px; width: calc(100% - 20px); max-height: min(72%, 100% - 150px); }
+  .mc-art { max-height: 23vh; }
+  .mc-name { font-size: 22px; }
+  .mc-fountain { font-size: 15px; }
+  .mc-row { font-size: 14px; padding: 2px 0; }
   /* (die Ortskarte geht hier über die ganze Breite: Eine hohe – „Krausnick (Tropical Islands)“ – lag in 360 × 640 auf den
      Zoomknöpfen, ihr × auf „−“. Solange sie offen ist, zoomen zwei Finger, × bringt die Knöpfe zurück.
      Code-Audit 11 R48-T2, 20.12.2026) */
   .screen-karte:has(.map-card:not(.hidden)) .map-zoom { display: none; }
+}
+/* Bei offener Ortskarte bleibt auf dem Handy Platz für Karte, Titel und Zurück.
+   Die Sammlungszähler erscheinen beim Schließen wieder. */
+@media (max-height: 500px), (max-width: 600px) {
+  .screen-karte:has(.map-card:not(.hidden)) .map-chips { display: none; }
+  .screen-karte:has(.map-card:not(.hidden)) .map-head h2 { margin: 0; }
+}
+@media (max-width: 370px) and (max-height: 640px) {
+  .map-card { max-height: calc(100% - 180px); }
+  .mc-art { max-height: 16vh; }
+  .mc-title { gap: 2px 8px; }
+  .mc-name { font-size: 19px; }
+  .btn.mc-pick { font-size: 14px; padding: 9px; }
 }
 @media (max-height: 500px) {
   .map-top { padding: 10px; }
@@ -1051,9 +1072,13 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   .map-chip { font-size: 12.5px; padding: 4px 8px; }
   .map-zoom { right: 10px; top: auto; bottom: 10px; transform: none; }
   .btn.map-zbtn { width: 42px; height: 42px; }
-  .map-card { left: 10px; bottom: 10px; padding: 12px 14px; }
+  .map-card { left: 10px; bottom: 10px; max-height: calc(100% - 76px); padding: 12px 14px; }
+  .map-card-x { margin: -4px -6px 0 6px; top: 0; }
+  .mc-art { float: left; width: 96px; height: 60px; margin: 0 10px 6px 0; border-radius: 8px; }
+  .mc-sub { clear: both; padding-bottom: 5px; margin-bottom: 3px; }
   .mc-name { font-size: 20px; }
-  .mc-row { font-size: 15px; padding: 2px 0; }
+  .mc-row { font-size: 14px; padding: 1px 0; }
+  .btn.mc-pick { margin-top: 6px; padding: 8px; font-size: 14px; }
 }
 
 @media (max-width: 760px) {
@@ -1256,7 +1281,7 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 .lg i { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; font-style: normal;
   font-size: 9px; font-weight: 800; color: #fff; box-sizing: border-box; }
 .lg-start { background: radial-gradient(circle, #e8212e 0 3px, #ffffff 3.5px); border: 2.5px solid #1d1f22; }
-.lg-tv { background: #1f8fd8; border: 2px solid #fff; }
+.lg-tv { background: #007670; border: 2px solid #fff; }
 .lg-park { background: #2f8f4e; border: 2px solid #fff; }
 /* Akku-Karte als kleine Kopie (ui.js showAkkuCard): nur, wo der Mittelbildschirm rechts aus dem Bild ragt (Handy
    hochkant, .screen-cut); rot wie die Karte dort, ab „kritisch“ mit hellem Rand. Sie nimmt den Platz des Spur-Balkens,
@@ -1271,17 +1296,23 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 .akku-mini-icon i { position: absolute; left: 1px; top: 1px; bottom: 1px; max-width: calc(100% - 2px); background: #fff; border-radius: 1px; }
 .akku-mini-title { flex: none; white-space: nowrap; }
 .akku-mini-park { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0.92; }
-/* Folgen dieses Streams: Standbild oder gezeichnete Karte je Folge, darunter Nummer, Ort und Brunnen */
-.eps-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-.eps-tile { margin: 0; min-width: 0; background: rgba(255, 255, 255, 0.05); border-radius: 12px; padding: 6px; }
-.eps-pic { aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #1d2a38; }
+/* Die Nummern in der Bilderleiste entsprechen den Stopps auf der Route. */
+.over-eps { container-type: inline-size; }
+.eps-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; padding: 9px; background: #102e40; border-radius: 0 0 14px 14px; }
+.route-map-wrap:has(+ .over-eps) { border-radius: 14px 14px 0 0; }
+@container (max-width: 485px) { .eps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (max-width: 225px) { .eps-grid { grid-template-columns: 1fr; } }
+.eps-tile { margin: 0; min-width: 0; }
+.eps-pic { position: relative; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #1d2a38; }
 .eps-pic img, .eps-pic canvas { width: 100%; height: 100%; display: block; object-fit: cover; }
-.eps-tile figcaption { display: flex; flex-direction: column; gap: 1px; margin-top: 5px; min-width: 0; }
-.eps-n { font-size: 12px; font-weight: 800; color: #5fd0ff; }
+.eps-tile figcaption { display: flex; flex-direction: column; gap: 2px; margin-top: 5px; text-align: center; }
+.eps-n { position: absolute; top: 5px; left: 5px; display: grid; place-items: center; min-width: 24px; height: 24px; padding: 0 4px;
+  background: #007670; color: white; font-size: 13px; font-weight: 800; border: 2px solid white; border-radius: 16px; }
+.eps-way { font-size: 12px; color: #ffdf97; }
 .eps-place { font-size: 14px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
 /* (bricht um wie der Ort darüber: „Heinzelmännchenbrunnen“ – Köln – und „Gerechtigkeitsbrunnen“ ragten mit der Schrift der
    CI aus ihrer Kachel. Code-Audit 11 R47-E1, 20.12.2026) */
-.eps-kind { font-size: 12px; color: #cfd5e2; overflow-wrap: anywhere; }
+.eps-kind { font-size: 12px; color: #a2f9ef; overflow-wrap: anywhere; }
 /* Einschaltquote (src/ui/quotechart.js): niedriger als die Karte, die Linie wie die Route */
 .quote-wrap { height: 170px; background: #ebe8e1; }
 .lg-quote { width: 18px !important; height: 5px !important; border-radius: 3px !important; background: #2f6fe4; box-shadow: 0 0 0 1.5px #1e4fb0; }
