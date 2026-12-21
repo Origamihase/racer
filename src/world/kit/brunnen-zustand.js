@@ -15,8 +15,10 @@ import { Bau, compose, mix, rng } from './citycore.js';
 const POOL = 0;
 const JET = 1;
 
-const ICE = 0xeef6fb;
-const ICE_DEEP = 0xb4d3e8;
+// Das warme Sonnenlicht des Dioramas lässt weißes Eis wie Stein aussehen. Ein kühler Grundton
+// hält den gefrorenen Brunnen auch neben hellem Sandstein erkennbar.
+const ICE = 0xafe4ff;
+const ICE_DEEP = 0x98c9ef;
 const DAMP = 0x6c6a64;
 const LEAF = [0x9a6b2f, 0xb88a3a, 0x7d5a2a];
 const ZINC = 0xb9bec4;

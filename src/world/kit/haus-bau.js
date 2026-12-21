@@ -16,12 +16,13 @@ export function hangIcon(b, x, y, kind, side = 1) {
   if (b.lod > 0) return;
   const { F } = b;
   const L = 0.95;
-  F.rod([x, y, 0], [x, y, L], 0.03, PAL.darkMetal);
-  F.rod([x, y - 0.42, 0], [x, y - 0.03, L * 0.62], 0.022, PAL.darkMetal);
-  F.ball(x, y, L, 0.05, PAL.darkMetal, { ws: 6, hs: 4 });
+  // Vierkantstahl für den schmalen Ausleger. Die kleine Endkugel ist nur 10 cm breit.
+  F.rod([x, y, 0], [x, y, L], 0.03, PAL.darkMetal, { seg: 4 });
+  F.rod([x, y - 0.42, 0], [x, y - 0.03, L * 0.62], 0.022, PAL.darkMetal, { seg: 4 });
+  F.ball(x, y, L, 0.05, PAL.darkMetal, { ws: 4, hs: 3 });
   const z = L * 0.66;
   const top = y - 0.12;
-  F.rod([x, y, z], [x, top, z], 0.015, PAL.darkMetal);
+  F.rod([x, y, z], [x, top, z], 0.015, PAL.darkMetal, { seg: 4 });
   b.at(x, top, z, (side * Math.PI) / 2, () => icon3d(b, kind));
 }
 
@@ -609,9 +610,9 @@ export function house(b, p) {
   }
 
   // Straßenseite: Obergeschosse
-  // Auf den breiten Obergeschossen kleiner Läden ist seitlich Platz für lackierte Läden.
+  // An breiten Ladenfronten sitzen lackierte Fensterläden. Sie gehören nur zur Nahform.
   // Nur im freien Achsabstand. Holzstreben, Erker und schmale Reihen bleiben unverändert.
-  const laden = shop && style === 'plaster' && !p.flatWin && w / cols >= 2 * ww + 0.32
+  const laden = near && shop && style === 'plaster' && !p.flatWin && w / cols >= 2 * ww + 0.32
     ? PAL.door[((SHOPS[p.shop]?.awn ?? 0) + 2) % 3] : undefined;
   const winOpt = (f, i) => ({
     frame,
