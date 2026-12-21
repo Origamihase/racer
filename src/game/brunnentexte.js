@@ -1603,8 +1603,18 @@ export const ART = {
   },
 };
 
-/** Was ein besonderer Brunnen statt seiner Art zeigt (brunnenpass.js REAL extra): der Tritonenbrunnen in Valletta. */
+/** Besondere Aufbauten ersetzen die allgemeinen Sprüche ihrer Brunnenart. */
 export const ART_EXTRA = {
+  mikrofon: {
+    mega: ['Mikrofontest! Eins, zwei, schön!', 'Hallo, SkylineTV LIVE!', 'Die Kamera läuft!'],
+    chat: ['Das Mikro ist größer als die Hochhäuser 🎤', 'Die kleine Kamera steht schon auf dem Stativ 📹', 'Sogar der Römer hat es auf die Insel geschafft!', 'ON AIR direkt am Beckenrand 🔴'],
+    omi: [
+      'Adam, du kannst leiser sprechen. Das Mikrofon ist größer als der Messeturm.',
+      'Die Kamera steht auf dem Stativ. Wer drückt jetzt auf Aufnahme?',
+      'Da ist der Frankfurter Römer. Heute hat er einen Wasserfall direkt vor der Haustür.',
+      'Sechs Bögen aus der kleinen Schale. Das Mikrofon in der Mitte bleibt trocken.',
+    ],
+  },
   tritonen: {
     mega: ['Hallo Tritonen! Starke Arme!', 'Drei Tritonen, eine Riesenschale!'],
     chat: ['Die Tritonen sind blau 💙', 'Die Schale ist riesig 😱', 'Fischschwanz statt Beine 🐟'],

@@ -13,6 +13,9 @@ const BP = await import('../src/world/kit/brunnenpass.js');
 const M = await import('../src/world/kit/modellstadt.js');
 const { MODELLSTADT, profileOf } = await import('../src/world/kit/ortsprofil.js');
 const { STAMM } = await import('../src/data.js');
+const { folgeTexte } = await import('../src/game/brunnentexte.js');
+const { applyZustand } = await import('../src/world/kit/brunnen-zustand.js');
+const { wertungFor } = await import('../src/game/wertung.js');
 const { MEME_CHAT } = await import('../src/data-memes.js');
 const { EXTRA_VARIANTS } = await import('../src/world/kit/nebenbrunnen.js');
 
@@ -40,7 +43,18 @@ ok(erreichbar(p.i) > 0 && erreichbar(p.i) === erreichbar(hh.i), 'im Navi nicht v
 
 // --- Brunnenpass: eigener Hauptbrunnen ohne Figur, kein anderer Ort hat dasselbe Paar ---------------------------------
 const pass = BP.passOf(p);
-ok(pass && pass.fig === null && pass.name === null, `Hauptbrunnen mit erfundener Figur: ${JSON.stringify(pass)}`);
+ok(pass && pass.kind === 'fountainBowls' && pass.fig === null && pass.extra === 'mikrofon' && pass.name === 'Mikrofonbrunnen' && !pass.real, 'der Mikrofonbrunnen der Modellstadt fehlt');
+ok(pass.zier.includes('laternen') && pass.zier.includes('poller') && !pass.zier.includes('trinkwasser'), 'die Schilder und Laternen passen nicht zum Entwurf');
+const texte = folgeTexte(p);
+ok(!texte.echt && texte.omi.some((x) => x.includes('Mikrofon')) && texte.omi.some((x) => x.includes('Sechs Bögen')) &&
+  texte.blick.some((x) => x.includes('Stativ')), 'OMI und Chat beschreiben den Mikrofonbrunnen nicht');
+ok(!/Kein Trinkwasser|Wasserfäden|Schale zu Schale/i.test([...texte.omi, ...texte.chat, ...texte.mega].join(' ')), 'Sprüche vom alten Schalenbrunnen');
+const wert = wertungFor(p, { R: () => 0.9 });
+ok(wert.strahlen === 12 && wert.spritz > 0, 'die Wertung muss sechs Bögen und sechs Speier zählen');
+for (const zustand of ['aus', 'gefroren']) {
+  const w = wertungFor(p, { zustand, R: () => 0.9 });
+  ok(w.strahlen === 0 && w.spritz === 0, `der Mikrofonbrunnen spritzt im Zustand ${zustand}`);
+}
 const same = [...BP.allPasses()].filter(([k, q]) => k !== p.key && q.kind === pass.kind && q.fig === pass.fig && q.stone === pass.stone);
 ok(same.length === 0, `derselbe Brunnen wie ${same.map(([k]) => k).join(', ')}`);
 ok(L.goalName(p) === `${L.fountainName(p)}, SkylineTV-LIVE-Stadt`, `Navi-Ziel „${L.goalName(p)}“`);
@@ -48,6 +62,17 @@ ok(profileOf(p).own, 'kein eigener Steckbrief');
 
 // --- Der Plan: ganz viele Brunnen, Papphaufen, Straßen nach Zuschauern, die entführte Figur ---------------------------
 const city = createCityKit(W);
+// Bei ausgeschalteter Pumpe bleiben nur die waagrechten Wasserflächen der drei Becken.
+const mikrofon = city.fountains.forPlace(pass, p.key, 0);
+applyZustand(mikrofon, 'aus', city.fountains.core, 6);
+const wasser = mikrofon.children.find((m) => m.material === city.fountains.core.water);
+const hoehen = new Set();
+if (wasser) {
+  const pos = wasser.geometry.attributes.position;
+  for (let i = 0; i < pos.count; i++) hoehen.add(pos.getY(i));
+}
+ok(hoehen.size === 3, 'bei ausgeschalteter Pumpe fehlt ein Becken oder die Überläufe laufen weiter');
+city.release(mikrofon);
 const place = { key: p.key, name: p.name, lat: p.lat, lon: p.lon, cc: p.cc, n: p.n, pop: p.pop };
 for (const seed of [undefined, 3, 11]) {
   const plan = city.planTown(place, { len: 1200, goal: 720, mainKind: L.goalKind(place), ...(seed === undefined ? {} : { seed }) });

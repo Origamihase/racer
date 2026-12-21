@@ -19,6 +19,7 @@ import { BRUNNEN_2 } from './brunnen-familie2.js';
 import { BRUNNEN_3 } from './brunnen-familie3.js';
 import { buildZier, zierExtras } from './brunnen-zier.js';
 import { vorbild } from './brunnen-vorbilder.js';
+import { mikrofonbrunnen, sendeschilder } from './brunnen-mikrofon.js';
 import { tritonFountain } from './brunnen-tritonen.js';
 import { places } from '../../map/graph.js';
 
@@ -96,7 +97,8 @@ function makeTownFountain(b, lod, pass) {
   try {
     if (pass.extra) {
       // Eigenständige Aufbauten bringen ihre Figuren, Wasserläufe und Verzierungen selbst mit.
-      info = pass.extra === 'tritonen' ? tritonFountain(b, lod) : vorbild(b, pass);
+      if (pass.extra === 'mikrofon') info = mikrofonbrunnen(b, pass);
+      else info = pass.extra === 'tritonen' ? tritonFountain(b, lod) : vorbild(b, pass);
       return { ...info, title: pass.name, place: true };
     }
     info = defs[kind].make(b, lod);
@@ -203,7 +205,8 @@ export function createFountainKit(F) {
       const base = defs[pass.kind];
       defs[def] = { kind: 'fountain', far: base.far, fade: base.fade, low: base.low, make: (b, lod) => makeTownFountain(b, lod, pass) };
       // beschriftete Zierden (Namenstafel, Schild „Kein Trinkwasser“) als eigene Meshes
-      if (pass.zier?.some((z) => z === 'tafel' || z === 'trinkwasser')) {
+      if (pass.extra === 'mikrofon') defs[def].extras = sendeschilder;
+      else if (pass.zier?.some((z) => z === 'tafel' || z === 'trinkwasser')) {
         const name = places.find((p) => p.key === key)?.name ?? key;
         defs[def].extras = (k) => zierExtras(k, pass, name);
       }
