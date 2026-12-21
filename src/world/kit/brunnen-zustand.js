@@ -15,8 +15,10 @@ import { Bau, compose, mix, rng } from './citycore.js';
 const POOL = 0;
 const JET = 1;
 
-const ICE = 0xeef6fb;
-const ICE_DEEP = 0xb4d3e8;
+// Das warme Sonnenlicht des Dioramas lässt weißes Eis wie Stein aussehen. Ein kühler Grundton
+// hält den gefrorenen Brunnen auch neben hellem Sandstein erkennbar.
+const ICE = 0xafe4ff;
+const ICE_DEEP = 0x98c9ef;
 const DAMP = 0x6c6a64;
 const LEAF = [0x9a6b2f, 0xb88a3a, 0x7d5a2a];
 const ZINC = 0xb9bec4;
@@ -184,6 +186,56 @@ function obenAuf(tris) {
 }
 
 /**
+ * Grundriss der tatsächlichen Wasserflächen. Der Umkreis schließt bei einem Trog viel Luft ein,
+ * bei zwei Trögen sogar den Weg dazwischen. Die Randkanten tragen die Seitenwand des Eises und
+ * begrenzen auch den Platz für Risse, Buckel und Laub.
+ */
+function beckenPlan(tris, rnd) {
+  const key = (p) => p.map((v) => Math.round(v * 1000)).join(',');
+  const edges = new Map();
+  const dreiecke = [];
+  let summe = 0;
+  for (let i = 0; i < tris.length; i += 3) {
+    const a = tris[i];
+    const b = tris[i + 1];
+    const c = tris[i + 2];
+    const gewicht = Math.abs((b[0] - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (b[2] - a[2]));
+    if (!gewicht) continue;
+    summe += gewicht;
+    dreiecke.push({ a, b, c, bis: summe });
+    for (const [p, q] of [[a, b], [b, c], [c, a]]) {
+      const kp = key(p);
+      const kq = key(q);
+      const e = kp < kq ? kp + '|' + kq : kq + '|' + kp;
+      edges.set(e, edges.has(e) ? null : [p, q]);
+    }
+  }
+  const randkanten = [...edges.values()].filter(Boolean);
+  // Dreieck nach Fläche wählen, dann einen gleichverteilten Punkt darin. Der ganze Umkreis
+  // des Gegenstands muss darauf passen. Bei sehr kleinen Schalen entfällt die Verzierung.
+  function platz(r) {
+    for (let i = 0; i < 12 && summe > 0; i++) {
+      const w = rnd() * summe;
+      const { a, b, c } = dreiecke.find((t) => w < t.bis);
+      const u = Math.sqrt(rnd());
+      const v = rnd();
+      const x = (1 - u) * a[0] + u * ((1 - v) * b[0] + v * c[0]);
+      const z = (1 - u) * a[2] + u * ((1 - v) * b[2] + v * c[2]);
+      const nah = randkanten.some(([p, q]) => {
+        if (Math.abs(p[1] - a[1]) > 0.001) return false;
+        const dx = q[0] - p[0];
+        const dz = q[2] - p[2];
+        const t = Math.max(0, Math.min(1, ((x - p[0]) * dx + (z - p[2]) * dz) / (dx * dx + dz * dz || 1)));
+        return (x - p[0] - t * dx) ** 2 + (z - p[2] - t * dz) ** 2 < r * r;
+      });
+      if (!nah) return { x, y: a[1], z };
+    }
+    return null;
+  }
+  return { randkanten, platz };
+}
+
+/**
  * Eis statt Wasser (Uelzen 2019: „Der heutige Brunnen ist aus Eis. Eis ist herum.“). Wer vom Eis spricht, muss es auch
  * zeigen (Michael, 13.12.2026): Das Wasser steht bei den meisten Arten unter dem Beckenrand, aus Augenhöhe sah man die
  * Eisfläche kaum, und in Wasserfarbe las sie sich wie Wasser. Darum wächst das Eis bis knapp über den Rand und etwas
@@ -243,23 +295,9 @@ function eis(b, obj, geo, pool0, rnd) {
     const top = obenAuf(pool.map(at));
     F.mesh(top.flat(), null, top.map((_, i) => i), ICE, { k: 1.2 });
     // die Kante der Platte: Ränder der Fläche (Kanten nur eines Dreiecks) 7 cm hinab, beidseitig
-    const key = (p) => p.map((v) => Math.round(v * 1000)).join(',');
-    const edges = new Map();
-    for (let i = 0; i < top.length; i += 3) {
-      for (let j = 0; j < 3; j++) {
-        const a = top[i + j];
-        const c = top[i + ((j + 1) % 3)];
-        const ka = key(a);
-        const kc = key(c);
-        const e = ka < kc ? ka + '|' + kc : kc + '|' + ka;
-        const v = edges.get(e);
-        edges.set(e, v ? null : [a, c]);
-      }
-    }
+    const { randkanten, platz } = beckenPlan(top, rnd);
     const P = [];
-    for (const v of edges.values()) {
-      if (!v) continue;
-      const [a, c] = v;
+    for (const [a, c] of randkanten) {
       const a2 = [a[0], y - 0.07, a[2]];
       const c2 = [c[0], y - 0.07, c[2]];
       P.push(...a, ...a2, ...c2, ...a, ...c2, ...c, ...a, ...c2, ...a2, ...a, ...c, ...c2);
@@ -267,14 +305,14 @@ function eis(b, obj, geo, pool0, rnd) {
     if (P.length) F.mesh(P, null, P.map((_, i) => i).filter((i) => i < P.length / 3), ICE_DEEP, { k: 0.95 });
     // Risse und ein paar Buckel aus Eis auf der Platte
     for (let i = 0; i < 9; i++) {
-      const a = rnd() * Math.PI * 2;
-      const r = (0.2 + rnd() * 0.65) * R;
-      b.at(cx + Math.sin(a) * r, y + 0.004, cz + Math.cos(a) * r, rnd() * 6.3, () => F.box(0, 0, 0, 0.014, 0.003, 0.3 + rnd() * 0.6, ICE_DEEP));
+      const laenge = 0.3 + rnd() * 0.6;
+      const p = platz(Math.hypot(laenge, 0.014) / 2);
+      if (p) b.at(p.x, y + 0.004, p.z, rnd() * 6.3, () => F.box(0, 0, 0, 0.014, 0.003, laenge, ICE_DEEP));
     }
     for (let i = 0, n = Math.min(10, 3 + Math.round(R * 2)); i < n; i++) {
-      const a = rnd() * Math.PI * 2;
-      const r = (0.25 + rnd() * 0.55) * R;
-      F.ball(cx + Math.sin(a) * r, y, cz + Math.cos(a) * r, Math.min(0.1 + rnd() * 0.14, R * 0.3), mix(ICE, 0xffffff, 0.4), { ws: 7, hs: 4, sy: 0.35, lat: [0, Math.PI / 2] });
+      const r = Math.min(0.1 + rnd() * 0.14, R * 0.3);
+      const p = platz(r);
+      if (p) F.ball(p.x, y, p.z, r, mix(ICE, 0xffffff, 0.4), { ws: 7, hs: 4, sy: 0.35, lat: [0, Math.PI / 2] });
     }
   }
   for (const [x, y, zz] of nozzles(geo)) {
@@ -357,6 +395,11 @@ export function rinnsal(geo0, wy, stone = null) {
       dz = q[2];
       d = Math.hypot(dx, dz);
     }
+    // Auch eine senkrechte Mitteldüse kann über die vordere Lippe tröpfeln.
+    if (d < 1e-3 && dy > 0.5) {
+      dz = 1;
+      d = 1;
+    }
     if (d < 1e-3) {
       // auf der Achse: nur ein Strahl, der nach unten fällt (Wallace-Brunnen), tropft gerade hinunter
       if (dy > -0.5) continue;
@@ -369,7 +412,8 @@ export function rinnsal(geo0, wy, stone = null) {
     // (2 cm vor der Mündung: aus dem Rohr heraus, nicht durch seine Lippe; wo der Rand im Weg ist, etwas kräftiger)
     const p = [q[0] + dx * 0.02, q[1], q[2] + dz * 0.02];
     for (const sp of TEMPO) {
-      const v = [dx * sp, 0.08, dz * sp];
+      // Bei einem Steigrohr noch wenige Zentimeter aufwärts, damit der Bogen über den Rand kommt.
+      const v = [dx * sp, dy > 0.9 ? 0.85 : 0.08, dz * sp];
       const r = { p, v, yEnd: landung(pool, p, v, wy) };
       if (!stone) return r;
       if (frei(stone, r)) return r;
@@ -527,12 +571,10 @@ export function applyZustand(obj, z, core, isl) {
       // der Boden des Beckens, etwas tiefer als das Wasser stand: feucht und dunkel, ein paar Blätter
       const idx = obenAuf(pool).map((_, i) => i);
       b.F.mesh(obenAuf(pool.map(([x, y, zz]) => [x, y - 0.16, zz])).flat(), null, idx, DAMP, { k: 0.95 });
-      const R = Math.max(...pool.map(([x, , zz]) => Math.hypot(x, zz)));
+      const { platz } = beckenPlan(pool, rnd);
       for (let i = 0; i < 9; i++) {
-        const a = rnd() * Math.PI * 2;
-        const r = (0.25 + rnd() * 0.65) * R;
-        const p = pool.find(() => true);
-        b.at(Math.sin(a) * r, p[1] - 0.155, Math.cos(a) * r, rnd() * 6.3, () => b.F.box(0, 0, 0, 0.09, 0.004, 0.14, LEAF[i % 3]));
+        const p = platz(Math.hypot(0.09, 0.14) / 2);
+        if (p) b.at(p.x, p.y - 0.155, p.z, rnd() * 6.3, () => b.F.box(0, 0, 0, 0.09, 0.004, 0.14, LEAF[i % 3]));
       }
     }
     if (z === 'gefroren') eis(b, obj, geo, pool, rnd);

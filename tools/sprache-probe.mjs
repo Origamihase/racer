@@ -95,6 +95,15 @@ export function messen({ min = 20, laeufe = LAEUFE } = {}) {
         const rec = { lauf: `${drv}/${seed}`, k, text, t0: game.t, started: null, stale: sp.staleOf({ opts }) };
         saetze.push(rec);
         const o = { ...opts };
+        // Wurde das Ziel vor OMIs Gong überboten? Nur den tatsächlichen Aufruf von wortlaut beobachten.
+        if (k === 'Navi-Durchsage' && opts.wortlaut) {
+          rec.ziel = game.auction.said?.t.place;
+          o.wortlaut = () => {
+            const satz = opts.wortlaut();
+            if (satz === null) rec.ersetztDurch = game.auction.said?.t.place;
+            return satz;
+          };
+        }
         // OMIs Gong (opts.gong, Game.say): wann er klang und wer da gerade sprach (frei: niemand außer ihr)
         if (opts.gong) {
           const g = opts.gong;

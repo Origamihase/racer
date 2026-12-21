@@ -3,9 +3,11 @@
 // (world/kit/layout.js, gebaut in world/kit/fountains.js) –, unten der Ort, oben rechts die Nummer der Folge. Zwei
 // Karten sehen nur gleich aus, wenn Art, Ort und Nummer gleich sind.
 
+import { MODELLSTADT } from '../world/kit/ortsprofil.js';
+
 export const CARD = { w: 288, h: 162 };
 
-const WATER = '#7cc8ec';
+const WATER = '#45bdda';
 const JET = 'rgba(238, 249, 255, 0.95)';
 const GOLD = '#f0c04a';
 const WOOD = '#8a5a3c';
@@ -18,10 +20,6 @@ const TERRA = '#d28a5c';
 const BAMBOO = '#b8c46a';
 const COPPER = '#7fc4ae';
 const FONT = '"Trebuchet MS", "Segoe UI", "DejaVu Sans", Arial, sans-serif';
-// Häuser hinter dem Platz: Putz, Dach
-const WALLS = ['#f3d9a4', '#efc2b4', '#d9e6c4', '#c9dcef', '#f2e6c9', '#e8c8d8', '#f6cf9a', '#d3d8e6'];
-const ROOFS = ['#b5443a', '#8795a6', '#a5553f', '#66727f'];
-
 // Stein und Gestalt je Art (wie die Bausteine: Sandstein, roter Sandstein, Kalkstein, Feldstein, Granit, Basalt)
 const LOOK = {
   fountainTrough: { stone: '#e8cfa0', shape: 'trough' },
@@ -37,7 +35,7 @@ const LOOK = {
   fountainJets: { stone: '#d3cbbd', shape: 'jets' },
   fountainPond: { stone: '#bdb3a2', shape: 'pond' },
   fountainGrand: { stone: '#efddbc', shape: 'grand' },
-  fountainOrigin: { stone: '#e8cfa0', shape: 'origin' },
+  fountainOrigin: { stone: '#e4dfd4', shape: 'origin' },
   fountainBoss: { stone: '#eed9b8', shape: 'boss' },
   fountainGothic: { stone: '#efdcb4', shape: 'gothic' },
   fountainPump: { stone: '#8f959b', shape: 'pump' },
@@ -227,24 +225,6 @@ function lionMask(ctx, x, y, s) {
   ellipse(ctx, x, y + 0.9 * s, 0.9 * s, 0.6 * s, '#8a5a2c');
 }
 
-function house(ctx, x, w, top, wall, roof) {
-  rect(ctx, x, top, w, 112 - top, wall);
-  ctx.beginPath();
-  ctx.moveTo(x - 2, top);
-  ctx.lineTo(x + w / 2, top - w * 0.32);
-  ctx.lineTo(x + w + 2, top);
-  ctx.closePath();
-  ctx.fillStyle = roof;
-  ctx.fill();
-  for (let r = 0; r < 3; r++) {
-    for (let c = 0; c < 2; c++) {
-      const wy = top + 6 + r * 13;
-      if (wy > 102) continue;
-      rect(ctx, x + w * (0.2 + c * 0.42), wy, w * 0.2, 7, '#a9d6f2', 1);
-    }
-  }
-}
-
 /** Der Brunnen einer Gestalt, Mitte cx, Boden gy, Steinfarbe stone. */
 function drawFountain(ctx, shape, cx, gy, stone) {
   switch (shape) {
@@ -347,6 +327,33 @@ function drawFountain(ctx, shape, cx, gy, stone) {
       for (const dx of [-18, 4, 20]) jetUp(ctx, cx + dx, gy - 41, 10 + ((dx + 30) % 7), 1.6);
       break;
     }
+    case 'mikrofon': {
+      const wy = basin(ctx, cx, gy, 142, 20, stone);
+      column(ctx, cx, wy, wy - 48, 10, WOOD);
+      ellipse(ctx, cx, wy - 47, 14, 6, WOOD);
+      ellipse(ctx, cx, wy - 49, 13, 3, WATER);
+      rect(ctx, cx - 5, wy - 73, 10, 25, '#2a2a30', 3);
+      rect(ctx, cx - 12, wy - 94, 24, 30, '#2a2a30', 7);
+      ctx.fillStyle = '#f4efe4';
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 7px ' + FONT;
+      ctx.fillText('LIVE', cx, wy - 75);
+      for (const k of [-1, 1]) {
+        for (let j = 0; j < 3; j++) arc(ctx, cx + 7 * k, wy - 49, cx + k * (12 + j * 7), wy - 12, 12 + j * 4, 1.6);
+        for (let j = 0; j < 4; j++) {
+          const x = cx + k * (10 + 9 * j);
+          const h = [12, 28, 19, 34][k < 0 ? j : 3 - j];
+          rect(ctx, x - 4, wy - 8 - h, 8, h, [TERRA, INK, WOOD, PATINA][j]);
+          for (let y = 5; y < h; y += 5) rect(ctx, x - 2, wy - 8 - y, 4, 1, '#f4efe4');
+        }
+        arc(ctx, cx + k * 36, wy - 6, cx + k * 56, wy - 1, 11);
+        rect(ctx, cx + k * 23 - 4, wy - 8, 8, 11, JET, 2);
+      }
+      rect(ctx, cx - 15, gy - 15, 30, 12, WOOD, 3);
+      ctx.fillStyle = GOLD;
+      ctx.fillText('ON AIR', cx, gy - 6);
+      break;
+    }
     case 'bowls': {
       const wy = basin(ctx, cx, gy, 104, 22, stone);
       column(ctx, cx, wy - 2, wy - 50, 7, stone);
@@ -396,14 +403,24 @@ function drawFountain(ctx, shape, cx, gy, stone) {
       jetUp(ctx, cx, wy - 70, 14);
       break;
     }
-    case 'origin':
+    case 'origin': {
+      const wy = basin(ctx, cx, gy, 112, 22, stone, { oct: true });
+      column(ctx, cx, wy - 2, wy - 46, 11, stone);
+      rect(ctx, cx - 3, wy - 39, 6, 14, GOLD, 1);
+      rect(ctx, cx - 4, wy - 63, 8, 17, CAST, 3);
+      ellipse(ctx, cx, wy - 67, 5, 5, CAST);
+      for (let i = 0; i < 4; i++) ellipse(ctx, cx + 4 + i * 1.7, wy - 60 - i * 2.6, 1.9, 2.2, CAST);
+      for (const k of [-1, 1]) {
+        arc(ctx, cx + k * 6, wy - 24, cx + k * 35, wy - 1, 4);
+        for (const y of [wy - 7, wy + 4]) ellipse(ctx, cx + k * 44, y, 7, 3.5, CAST);
+      }
+      break;
+    }
     case 'boss': {
-      const big = shape === 'boss';
-      const wy = basin(ctx, cx, gy, big ? 150 : 112, big ? 26 : 22, stone);
-      column(ctx, cx, wy - 2, wy - (big ? 60 : 46), big ? 16 : 11, stone);
-      ellipse(ctx, cx, wy - (big ? 64 : 50), big ? 9 : 7, big ? 9 : 7, GOLD);
-      if (big) for (const k of [-1, 1]) arc(ctx, cx + k * 8, wy - 52, cx + k * 60, wy - 1, 14, 2.6);
-      else arc(ctx, cx + 6, wy - 34, cx + 40, wy - 1, 8);
+      const wy = basin(ctx, cx, gy, 150, 26, stone);
+      column(ctx, cx, wy - 2, wy - 60, 16, stone);
+      ellipse(ctx, cx, wy - 64, 9, 9, GOLD);
+      for (const k of [-1, 1]) arc(ctx, cx + k * 8, wy - 52, cx + k * 60, wy - 1, 14, 2.6);
       break;
     }
     case 'gothic': {
@@ -664,6 +681,138 @@ function drawFountain(ctx, shape, cx, gy, stone) {
   }
 }
 
+/** Der Platz hinter dem Brunnen, h ist der Hash aus Ort und Brunnenart. */
+function squareScene(ctx, h) {
+  const box = (...a) => rect(ctx, ...a),
+    dot = (...a) => ellipse(ctx, ...a);
+  const grad = (y, b, a, z) => {
+    const g = ctx.createLinearGradient(0, y, 0, b);
+    g.addColorStop(0, a);
+    g.addColorStop(1, z);
+    return g;
+  };
+  const poly = (paint, ...v) => {
+    ctx.beginPath();
+    for (let i = 0; i < v.length; i += 2) ctx.lineTo(v[i], v[i + 1]);
+    ctx.closePath();
+    ctx.fillStyle = paint;
+    ctx.fill();
+  };
+  const line = (paint, th, ...v) => {
+    ctx.beginPath();
+    for (let i = 0; i < v.length; i += 2) ctx.lineTo(v[i], v[i + 1]);
+    ctx.lineWidth = th;
+    ctx.strokeStyle = paint;
+    ctx.stroke();
+  };
+  const tree = (x, y, n) => {
+    dot(x + 10 * n, y + 1, 19 * n, 3 * n, '#47342d36');
+    box(x - 1.6 * n, y - 34 * n, 3.8 * n, 35 * n, '#674533', 1);
+    line('#654125', 2 * n, x, y - 10 * n, x - 7 * n, y - 24 * n);
+    line('#68472b', 1.8 * n, x, y - 12 * n, x + 7 * n, y - 22 * n);
+    for (const [a, b, r] of [
+      [-8, 28, 10],
+      [4, 32, 12],
+      [11, 28, 7],
+      [-2, 40, 9],
+      [0, 30, 9],
+      [-6, 35, 7],
+      [6, 42, 6],
+    ]) {
+      const X = x + a * n,
+        Y = y - b * n,
+        R = r * n;
+      const g = ctx.createRadialGradient(X - R * 0.39, Y - R * 0.53, 0, X, Y, R);
+      g.addColorStop(0, '#c9d562');
+      g.addColorStop(0.5, '#8eac45');
+      g.addColorStop(1, '#426233');
+      dot(X, Y, R, R, g);
+    }
+  };
+  box(0, 0, 288, 162, grad(0, 74, '#57b6eb', '#fef3cf'));
+  for (const [x, y, s] of [
+    [48, 25, 0.66],
+    [185, 30, 0.4],
+    [234, 19, 0.9],
+  ]) {
+    for (const [b, z, r] of [
+      [-20, 1, 7],
+      [-11, 0, 10],
+      [0, -3, 14],
+      [14, 2, 9],
+      [22, 4, 4],
+    ])
+      dot(x + b * s, y + z * s, r * s, r * 0.8 * s, grad(y - 12 * s, y + 8 * s, '#fffdf3', '#f9f2df'));
+  }
+  // Hügellandschaft in drei Ebenen
+  for (let n = 0; n < 3; n++) {
+    ctx.beginPath();
+    ctx.moveTo(0, 112);
+    for (let x = 0; x <= 288; x += 2) ctx.lineTo(x, 70 + n * 6 + 8 * Math.sin(0.037 * x + n * 3) + 5 * Math.cos(0.09 * x));
+    ctx.lineTo(288, 112);
+    ctx.fillStyle = ['#a5bac1', '#8bb1a5', '#829e6b'][n];
+    ctx.fill();
+  }
+  // Farben und Breiten der Häuser sind pro Ort fest.
+  const walls = ['#df8866', '#eab661', '#e5c28a', '#82b0a7', '#efa88a', '#f7dcad', '#eda365'];
+  for (let x = -13, i = 0; x < 300; i++) {
+    const w = 32 + ((h >>> (i * 3)) % 13),
+      top = 55 + ((h >>> (i * 2)) % 18);
+    const c = walls[(i * 3 + (h % 7)) % 7];
+    box(x, top, w, 114 - top, grad(top, 112, shade(c, 1.28), c));
+    box(x + w - 4, top, 4, 112 - top, '#593d332b');
+    box(x + 6, top - 16, 5, 14, '#b5614a');
+    box(x + 5, top - 17, 7, 2, '#763f35');
+    poly('#984939', x - 2, top, x + 2, top - 12, x + w * 0.75, top - 12, x + w + 1, top);
+    poly('#c85d3e', x - 2, top, x + 2, top - 12, x + w * 0.73, top - 12, x + w * 0.78, top);
+    for (let j = 1; j < 4; j++) line('#f499654d', 0.8, x + 2, top - j * 3, x + w - j * 2, top - j * 3);
+    box(x, top, w, 2, '#864a3b');
+    box(x, top + 2, w, 2, '#63383722');
+    for (let u = x + 6; u < x + w - 6; u += 12)
+      for (let y = top + 7; y < 100; y += 14) {
+        box(u - 1, y - 1, 8, 11, '#ffefd6', 0.4);
+        box(u, y, 6, 9, grad(y, y + 9, '#354f5a', '#71949b'));
+        box(u - 1.5, y + 9, 9, 1.5, '#fce5ba');
+        box(u + 2.6, y, 0.7, 9, '#e2d7b4');
+        box(u, y + 3, 6, 0.7, '#e2d7b4');
+        if (y === top + 7) {
+          box(u - 1, y + 8, 8, 2, '#b65343');
+          for (let j = 0; j < 4; j++) dot(u + 2 * j, y + 7, 1.4, 1.5, ['#63924d', '#c53330', '#e04e46', '#799541'][j]);
+        }
+      }
+    box(x + 6, 98, w - 12, 16, '#5d5050');
+    box(x + 7, 99, w - 15, 13, '#38596b');
+    for (let u = x + 3; u < x + w - 5; u += 4) box(u, 96, 4, 5, (u - x - 3) % 8 ? '#fbf2cc' : i % 2 ? '#d95d39' : '#eaa63c', 1.4);
+    x += w;
+  }
+  // Pflaster, Bäume, Laternen und Beete vor den Häusern
+  box(0, 112, 288, 50, grad(112, 162, '#c6af96', '#ffdfb1'));
+  for (let i = 0; i < 6; i++) line('#9c72443d', 0.7, 0, 113 + i * i * 2, 288, 113 + i * i * 2);
+  for (let i = -16; i < 17; i++) line('#8a653d30', 0.65, 144 + 11 * i, 112, 144 + 23 * i, 162);
+  dot(148, 130, 103, 17, '#81563342');
+  dot(144, 128, 100, 16, '#fce8bc');
+  dot(144, 128, 96, 14, '#dbbd9b');
+  tree(62, 115, 0.83);
+  tree(237, 116, 0.87);
+  tree(25, 126, 1.55);
+  tree(267, 128, 1.56);
+  for (const x of [51, 247]) {
+    box(x - 1, 76, 2, 44, '#273b3a');
+    box(x - 2, 111, 4, 10, '#273b3a', 1);
+    box(x - 4, 73, 8, 10, '#273b3a', 1);
+    box(x - 3, 74, 6, 7, '#ffe9a7', 1);
+    poly('#273b3a', x - 6, 73, x, 67, x + 6, 73);
+  }
+  for (const x of [4, 278])
+    for (let i = 0; i < 22; i++) {
+      const a = 15 * Math.sin(i * 8),
+        b = 131 + Math.cos(i * 3) * 4;
+      dot(x + a, b, 7, 5, '#59803e');
+      dot(x + a, b - 3, 2, 1.6, ['#fbd045', '#fcebd5', '#d84e3c'][i % 3]);
+    }
+  dot(155, 132, 58, 7, '#87675658');
+}
+
 /** Kürzt text mit „…“, bis er in w Pixel passt. */
 function fitText(ctx, text, w) {
   if (ctx.measureText(text).width <= w) return text;
@@ -674,34 +823,25 @@ function fitText(ctx, text, w) {
 
 /**
  * Zeichnet die Karte einer Folge auf canvas (CARD.w × CARD.h): kind = Brunnenart, place = Name des Orts, n = Nummer
- * der Folge.
+ * der Folge. Die Ortskarte und der Abspann setzen ihre Beschriftung separat (plain).
  */
-export function drawFountainCard(canvas, { kind, place = '', n = 0 }) {
-  canvas.width = CARD.w;
-  canvas.height = CARD.h;
+export function drawFountainCard(canvas, { kind, place = '', n = 0, plain = false, scale = 1 }) {
+  canvas.width = CARD.w * scale;
+  canvas.height = CARD.h * scale;
   const ctx = canvas.getContext('2d');
   if (!ctx) return canvas;
   const look = LOOK[kind] ?? LOOK.fountainBowls;
   const h = hash(place + '|' + kind);
-  const sky = ctx.createLinearGradient(0, 0, 0, 112);
-  sky.addColorStop(0, '#8fd2ff');
-  sky.addColorStop(1, '#d8f1ff');
-  rect(ctx, 0, 0, CARD.w, 112, sky);
-  // Häuser des Orts (Farben aus seinem Namen)
-  let x = -6 - (h % 13);
-  for (let i = 0; x < CARD.w; i++) {
-    const w = 34 + ((h >> (i % 24)) % 14);
-    const top = 48 + ((h >> ((i * 3) % 26)) % 22);
-    house(ctx, x, w, top, WALLS[(h + i * 5) % WALLS.length], ROOFS[(h >> 3) % ROOFS.length]);
-    x += w + 2;
-  }
-  const ground = ctx.createLinearGradient(0, 112, 0, CARD.h);
-  ground.addColorStop(0, '#d9cdbd');
-  ground.addColorStop(1, '#c2b4a2');
-  rect(ctx, 0, 110, CARD.w, CARD.h - 110, ground);
-  ellipse(ctx, CARD.w / 2, 131, 112, 15, '#cbbca9');
-  ellipse(ctx, CARD.w / 2, 131, 104, 12, '#d7cab8');
-  drawFountain(ctx, look.shape, CARD.w / 2, 132, look.stone);
+  if (scale !== 1) ctx.scale(scale, scale);
+  squareScene(ctx, h);
+  ctx.save();
+  ctx.shadowOffsetX = 2 * scale;
+  ctx.shadowOffsetY = 2 * scale;
+  ctx.shadowBlur = 3 * scale;
+  ctx.shadowColor = '#40301b40';
+  drawFountain(ctx, place === MODELLSTADT && kind === 'fountainBowls' ? 'mikrofon' : look.shape, CARD.w / 2, 132, look.stone);
+  ctx.restore();
+  if (plain) return canvas;
   // der Ort unten links, die Nummer oben rechts
   ctx.font = `800 15px ${FONT}`;
   const label = fitText(ctx, place, CARD.w - 24);
@@ -728,4 +868,31 @@ export function fountainCard(o, cls = 'ep-card') {
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label', `BrunnenTV Folge ${o.n} in ${o.place} (gezeichnet)`);
   return drawFountainCard(canvas, o);
+}
+
+/**
+ * Ein Beobachter pro Bilderleiste. Erst kurz vor dem Scrollen ins Bild zeichnen.
+ * So belegen auch lange Reisen beim Öffnen nur die Leinwände der sichtbaren Folgen.
+ */
+export class FountainCards {
+  reset() {
+    this.watch?.disconnect();
+  }
+
+  append(frame, options) {
+    if (typeof IntersectionObserver === 'undefined') {
+      frame.append(fountainCard(options));
+      return;
+    }
+    this.watch ??= new IntersectionObserver((seen) => {
+      for (const { target, isIntersecting } of seen) {
+        if (!isIntersecting || !target.cardOf) continue;
+        this.watch.unobserve(target);
+        target.append(fountainCard(target.cardOf));
+        target.cardOf = null;
+      }
+    }, { rootMargin: '300px 0px' });
+    frame.cardOf = options;
+    this.watch.observe(frame);
+  }
 }

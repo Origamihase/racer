@@ -141,7 +141,6 @@ function renderWorld(cam, { cockpitOn, drops }) {
   tesla.root.visible = !cockpitOn;
   // Ist der Wagen von außen zu sehen (Drohne, Titel, Blitzerfoto), stehen seine Wischer wie im Cockpit
   if (!cockpitOn) tesla.setWipers(m.windshield.angles[0], m.windshield.angles[1]);
-  renderer.shadowMap.needsUpdate = m.quality.shadows;
   renderer.setRenderTarget(m.worldRT);
   renderer.render(m.scene, cam);
   renderer.setRenderTarget(null);
@@ -185,8 +184,10 @@ export function renderFrame(cockpitOn) {
   m.gegen.formen(camera.position.x, camera.position.z, zoom);
   // die weite Schattenkarte (Schatten der Landschaft) gilt für alle Durchgänge dieses Bilds
   m.sky.far.render(renderer, scene, tesla.root);
-  // (__MA.redraw: Rückspiegel und Rückfahrkamera laufen vor renderWorld und läsen sonst die Schattenkarte des Bilds davor)
-  if (redrawAll) renderer.shadowMap.needsUpdate = m.quality.shadows;
+  // Die erste Kamera dieses Bilds zeichnet die feine Karte. Three setzt needsUpdate danach
+  // zurück. Spiegel, Rückfahrkamera und Frontscheibe sehen so dieselben aktuellen Schatten,
+  // auch wenn in diesem Bild nur eine der beiden Kameras nach hinten an der Reihe ist.
+  renderer.shadowMap.needsUpdate = m.quality.shadows;
   // Innen- und Außenspiegel: immer das Spiegelbild der Straße (die Kofferraum-Kamera zeigt der Mittelbildschirm)
   if (cockpitOn && (redrawAll || frameNo % m.mirrorEvery() === 0)) {
     const rearCam = m.rearCam;
@@ -205,6 +206,8 @@ export function renderFrame(cockpitOn) {
   if (photoRequest) {
     takePhoto(photoRequest);
     photoRequest = null;
+    // Beim Blitzerfoto wirft der eigene Wagen Schatten, im Cockpit ist er ausgeblendet.
+    if (cockpitOn) renderer.shadowMap.needsUpdate = m.quality.shadows;
   }
   // Linksverkehr (world/spiegel.js): Die Welt wird gespiegelt gezeichnet, das Cockpit nicht. Damit das Auge auf dem
   // Fahrersitz links bleibt und Kopf und Innenraum zur echten Kurve drehen, sitzt die Kamera der Welt in der
@@ -316,6 +319,7 @@ function takePhoto({ kmh, clock, limit = 120 }) {
   // nur ein Hauch Blitz über dem ganzen Bild (mehr macht das Foto grau und flau)
   const fl = U.uFlash.value;
   U.uFlash.value = 0.01;
+  renderer.shadowMap.needsUpdate = m.quality.shadows;
   renderWorld(photoCam, { cockpitOn: false, drops: false });
   U.uFlash.value = fl;
   tesla.cabinLight.intensity = light;
@@ -395,12 +399,15 @@ export function takeAlbumShot(r, { sofort = false } = {}) {
   albumCam.lookAt(tmpV2.fromArray(pose.look).applyMatrix4(carMatrix));
   const fade = U.uFade.value;
   U.uFade.value = 0;
+  renderer.shadowMap.needsUpdate = m.quality.shadows;
   renderWorld(albumCam, { cockpitOn: false, drops: false });
   U.uFade.value = fade;
   const ctx = albumCanvas.getContext('2d');
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(renderer.domElement, 0, 0, renderer.domElement.width, renderer.domElement.height, 0, 0, P.w, P.h);
   const shot = { n: r.tv.n, pose: pose.kind, chars: 0, type: null, stored: null, ms: Math.round(performance.now() - t0) };
+  // r.tv gehört beim Schreiben womöglich schon zur nächsten Folge. Den Eintrag dieser Aufnahme festhalten.
+  const entry = r.tv.entry;
   albumLast = shot;
   // sofort: Die Seite endet jetzt (main.js leaveShot) – nichts Späteres läuft mehr, also gleich kodiert und gespeichert
   if (sofort) {
@@ -412,7 +419,7 @@ export function takeAlbumShot(r, { sofort = false } = {}) {
     if (url && url.length > PIC_MAX) url = null;
     shot.chars = url ? url.length : 0;
     shot.type = url ? url.slice(5, url.indexOf(';')) : null;
-    shot.stored = !!url && storePicture(shot.n, url);
+    shot.stored = !!url && storePicture(shot.n, url, entry);
     return;
   }
   // kodiert wird abseits des Bildes (Audit 3, Befund 13), gespeichert, sobald der Browser Luft hat (alle Bilder lesen
@@ -427,7 +434,7 @@ export function takeAlbumShot(r, { sofort = false } = {}) {
     shot.chars = url ? url.length : 0;
     shot.type = url ? url.slice(5, url.indexOf(';')) : null;
     if (!url) return void (shot.stored = false);
-    const keep = () => (shot.stored = storePicture(shot.n, url));
+    const keep = () => (shot.stored = storePicture(shot.n, url, entry));
     if (window.requestIdleCallback) requestIdleCallback(keep, { timeout: 1500 });
     else setTimeout(keep, 0);
   })();

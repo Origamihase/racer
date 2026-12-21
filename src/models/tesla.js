@@ -764,6 +764,9 @@ export function buildTesla() {
     setChassis(pitch, roll, heave = 0) {
       for (const w of wheels) w.position.y = TESLA.wheelR + w.position.z * pitch - w.position.x * roll - heave;
     },
+    setLicht(k) {
+      lampLens.emissive.setRGB(1.6 * k, 1.72 * k, 1.9 * k);
+    },
     setBrake(b) {
       if (b === brake) return;
       brake = b;

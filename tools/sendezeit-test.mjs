@@ -1,6 +1,6 @@
 // Prüfstand der Sendezeit (Audit 9, Befunde ZA1, ZA2/ZT5, ZA4, ZT6, 16.12.2026). Das Spiel zählt zwei Zeiten: die
 // Spielsekunden (Game.t) und die Uhr der Reise (Game.clock in Minuten ab 0 Uhr des Starttags; die Sendezeit
-// Game.airtime zählt ab 18 Uhr). Die Uhr läuft auf der Autobahn rund sechsmal so schnell. Was der Spieler als Zeit liest
+// Game.airtime zählt ab 10 Uhr). Die Uhr läuft auf der Autobahn rund sechsmal so schnell. Was der Spieler als Zeit liest
 // – die Uhr im HUD, „Sendezeit“ in Pause und Abspann, „Ankunft“ im Navi –, ist die Uhr der Reise; jede Zeitangabe, die
 // er daneben liest, muss zu ihr passen:
 //   1. Quelltext: keine Stunden oder Minuten der Sendezeit aus Spielsekunden (this.t / 3600, g.t > 3600 …),
@@ -40,7 +40,7 @@ const ok = (cond, msg) => {
 };
 // der Streckenrekord des echten Streams (06.02.2021): 14 Stunden 36 Minuten Sendezeit
 const REKORD = (14 * 60 + 36) * 60;
-const START = 18 * 60; // die Uhr der Reise beginnt jeden Stream um 18 Uhr
+const START = 10 * 60; // die Uhr der Reise beginnt jeden Stream um 10 Uhr
 const uhr = (min) => `${String(Math.floor(min / 60) % 24).padStart(2, '0')}:${String(Math.floor(min % 60)).padStart(2, '0')}`;
 const std = (s) => (s / 3600).toFixed(2) + ' h';
 
@@ -120,8 +120,8 @@ const ends = [];
 
 const facts = { lange: [0, 0], rekord: [0, 0] };
 let probe = -1;
-// bis die Uhr am zweiten Abend 20 Uhr vorbei ist (Sendezeit 26 h, der Rekord lange geknackt)
-while (g.clock < 24 * 60 + 20 * 60 + 5 && g.t < 6 * 3600 && !g.over) {
+// bis die Uhr am zweiten Abend 20 Uhr vorbei ist (Sendezeit 34 h, der Rekord lange geknackt)
+while (g.clock < 24 * 60 + 20 * 60 + 5 && g.t < 8 * 3600 && !g.over) {
   S.step(0.5);
   // die Lage bauen: Bis drei Wetten aufs Navi-Ziel angeboten sind, fällt der Zuschlag, sobald das Ziel 2 bis 8 Minuten
   // voraus liegt (wie spielspass-test 4b). Der Zuschlag des Spiels fällt fünf Kilometer vor dem Brunnen; ob die Wette

@@ -7,6 +7,7 @@
 // zugleich, verteilt von world.js mergeHoles) – Wasser, Ufer und Kaimauern liegen tiefer als er.
 import * as THREE from 'three';
 import { W } from '../../curve.js';
+import { farbfeld } from '../oberflaeche.js';
 import { GRASS_RGB } from '../../textures.js';
 import { mulberry32 } from '../../util.js';
 import { stripGeometry } from '../road.js';
@@ -60,27 +61,19 @@ export function meadowTexture(base = GRASS_RGB, seed = 31) {
   const ctx = c.getContext('2d');
   const img = ctx.createImageData(S, S);
   const rnd = mulberry32(seed);
-  // weiches Rauschen: grobe Zellen kachelbar interpoliert, dazu ein Hauch Korn. Höchstens ±3 Stufen (Stylized 3D,
-  // Paket P4; vorher ±11): Aus der Fahrt flirrte das Pixelrauschen, die Abwechslung tragen die weichen Zellen
-  const N = 16;
-  const cells = Array.from({ length: N * N }, () => rnd() - 0.5);
-  const cell = (i, j) => cells[((j + N) % N) * N + ((i + N) % N)];
+  // Warmes, trockenes Gras in der Sonne, dazwischen kleine kühle Inseln. Die drei
+  // Maßstäbe sind Teil derselben Kachel wie die Wiese selbst.
+  const lichtung = farbfeld(S, S, 5, 5, seed + 1);
+  const gras = farbfeld(S, S, 28, 26, seed + 2);
+  const halm = farbfeld(S, S, 106, 74, seed + 3);
   for (let y = 0; y < S; y++) {
     for (let x = 0; x < S; x++) {
-      const u = (x / S) * N;
-      const v = (y / S) * N;
-      const i = Math.floor(u);
-      const j = Math.floor(v);
-      const fu = u - i;
-      const fv = v - j;
-      const su = fu * fu * (3 - 2 * fu);
-      const sv = fv * fv * (3 - 2 * fv);
-      const soft = (cell(i, j) * (1 - su) + cell(i + 1, j) * su) * (1 - sv) + (cell(i, j + 1) * (1 - su) + cell(i + 1, j + 1) * su) * sv;
-      const n = soft * 16 + (rnd() - 0.5) * 6;
+      const sonne = lichtung(x, y);
+      const n = sonne * 12 + gras(x, y) * 14 + halm(x, y) * 21 + (rnd() - 0.5) * 6;
       const k = (y * S + x) * 4;
-      img.data[k] = base[0] + n * 0.8;
-      img.data[k + 1] = base[1] + n;
-      img.data[k + 2] = base[2] + n * 0.6;
+      img.data[k] = base[0] + n * 1.15 + sonne * 9;
+      img.data[k + 1] = base[1] + n * 0.86 - 8;
+      img.data[k + 2] = base[2] + n * 0.47 - 9;
       img.data[k + 3] = 255;
     }
   }

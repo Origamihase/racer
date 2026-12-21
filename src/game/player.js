@@ -405,7 +405,12 @@ export class Player {
     const t1 = t0 + dt;
     const keyNow = keyed ? Math.sign(ctl.steerKey) : 0;
     // verlorene Kanten (Pause, Menü) oder ein Aufrufer ohne Protokoll: Tastenstand gleich zu Bildbeginn abgleichen
-    if ((!log || !log.length) && C.key !== keyNow) C.setKey(keyNow, t0, this, copt);
+    if ((!log || !log.length) && C.key !== keyNow) {
+      // (eine Szene übernimmt das Steuer – Ladestopp, Folge, Automat: STOP_CTL kommt ohne Tastenstand. Die noch
+      // gehaltene Lenktaste ist damit weg, aber nicht losgelassen: Sie zählt nicht als Tipp)
+      if (keyed) C.setKey(keyNow, t0, this, copt);
+      else C.cancelPress();
+    }
     // Spurwechsel-Wunsch (Wischen auf dem Handy)
     if (ctl.lane) C.requestLane(Math.sign(ctl.lane), this, copt);
     // Krümmung: der Aufrufer misst sie am Bildanfang; innerhalb des Bildes wird sie aus dem letzten Wert

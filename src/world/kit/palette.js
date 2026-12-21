@@ -23,7 +23,7 @@ export const PAL = {
   water: 0x66b9cc,
   // Dächer und Fassaden
   roof: [0xc95a37, 0xb64c2f, 0xd8783d, 0x6f7f8f, 0x8b5e4a],
-  wall: [0xe9dbbf, 0xf0d3a3, 0xecc4ad, 0xcadfe7, 0xd7e3c7, 0xf1d3dd, 0xdedad2],
+  wall: [0xeed6aa, 0xf3c680, 0xefaa94, 0x9fcee0, 0xb9dbb9, 0xf1b6c8, 0xe4d8c8],
   timber: 0x6b4a36,
   brick: 0xc0694d,
   glass: 0x7fb4d9,
@@ -36,6 +36,16 @@ export const PAL = {
   stone: 0xbdb3a2,
   steel: 0xaab3bb,
   darkMetal: 0x4a4f57,
+  // Stein, Metall und Anstriche der Ortsbrunnen
+  marine: 0x244773,
+  granite: 0x91908b,
+  rust: 0xa33e28,
+  chalk: 0xf4efe4,
+  brass: 0xffdc8c,
+  fir: 0x205439,
+  patina: 0x237665,
+  walnut: 0x493c32,
+  petrol: 0x204650,
   // Straßen
   asphalt: 0x777471,
   asphaltTown: 0x827f7c,

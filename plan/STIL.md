@@ -10,6 +10,23 @@ Grundsatz: **ruhig, nicht verwaschen.** Flächen tragen Ruhe, Details kommen aus
 Rauschen und nicht aus mehr Dreiecken. Lesbarkeit beim Fahren geht vor. Kein zusätzlicher Bilddurchgang, keine
 Nachbearbeitung, keine zusätzlichen Lichter.
 
+## Diorama im lokalen Prototyp
+
+- Die acht Blattbüschel der Laubbäume bestehen aus gestaffelten Ringen mit geteilten Ecken. Pro Baum
+  sind es 408, 136 und 70 Dreiecke für die drei Entfernungsstufen. Den Abgleich der Flächen und
+  Helligkeiten prüft `formen-test` mit denselben Toleranzen wie zuvor. Der Straßenbaum bekommt einen
+  Kranz aus fünf unteren und zwei oberen Büscheln.
+- Pflanzen und matte Ortsflächen bekommen einen zusätzlichen gefilterten Texturzugriff pro Bildpunkt.
+  Die 512 × 512 große Wolkenkarte enthält im roten Kanal die bisherigen Schatten und im grünen
+  eine feinere Oberflächenstruktur. Die zusätzliche Belegung einschließlich Mip-Stufen beträgt für
+  RG8 rund 341 KiB. Der Wolkenshader nutzt den grünen Kanal auch am unteren Rand der Wolken.
+- Asphalt und Wiese erhalten kachelbare Farbverläufe in mehreren Größen. Die Markierungen liegen
+  darüber. Lamellen und Sonnenkachel belegen zwei freie Felder des vorhandenen Stadtatlas.
+  Das wärmere Sonnenlicht behält die Leuchtdichte der Wiese im bisherigen Toleranzbereich.
+- `diorama-test` prüft Kachelränder, Wolkenkanäle, Atlasbelegung und Bildratenanzeige. F8 zählt
+  gezeichnete Hauptbilder in Intervallen von mindestens einer Sekunde. Kartenansicht und Tabwechsel
+  starten das Messintervall neu. Die Anzeige liest die Pixelmaße aus dem Renderziel der Welt.
+
 ## 1 Ausgabe und Tonwerte
 
 - Tonemapper AgX (D1, 09.12.). Das Cockpit und die Facecam laufen mit reinem AgX bei Belichtung 1,2
@@ -57,6 +74,13 @@ Eigene Materialien behalten: der Tesla (Lack, Glas, Chrom), der Plüsch (`plush(
 
 ## 4 Licht, Schatten, Nebel
 
+- Tag und Nacht im Prototyp richten sich nach der Reiseuhr. Jeder Stream startet um 10 Uhr mit null Sekunden
+  Sendezeit. Die Uhr läuft über Mitternacht weiter. Nur die Tagesphase wiederholt sich nach 24 Stunden.
+  Von 18 bis 20 Uhr wird es Abend, von 20 bis 5 Uhr ist Nacht, von 5 bis 7 Uhr wird es wieder hell.
+  `src/game/tageszeit.js` berechnet die Übergänge. Das Display schaltet von 19 bis 6 Uhr sowie bei Regen auf dunkel.
+  Fenster, Laternen und Abblendlicht nutzen die vorhandenen Materialien. Die Kegel werfen keine eigenen Schatten.
+  Die Sonne behält ihre Richtung auf der Karte. Die Tageszeit verändert Lichtfarbe, Stärke, Himmel und Dunst.
+  Der Prüfstand `tageszeit-test` deckt die 1.440 Minuten, Mitternacht und die Anzeige des neuen Starts ab.
 - Ein Sommernachmittag: warme Sonne, bläuliche Schatten, warmes Streulicht vom Boden (P5). Die Schattentiefe auf der
   Wiese bleibt bei 24 % des Sonnenlichts (D2, endgültig 09.12.: nicht weiter aufhellen). Der Licht-Test hält
   Regenlicht und früheres Schönwetterlicht Wert für Wert fest; er wird nie abgeschwächt.
@@ -75,7 +99,7 @@ Eigene Materialien behalten: der Tesla (Lack, Glas, Chrom), der Plüsch (`plush(
 - Kein Pixelrauschen: feines Rauschen höchstens ±3 Stufen, Abwechslung nur großflächig (P4). Markierungen bleiben
   scharf und hell.
 - Neue Texturen nur, wenn eine andere wegfällt. Die Ausbaustufe kam ohne neue Textur aus: Die Bäume sind reine
-  Geometrie, der Blattatlas aus E4 entfiel mit dem Kurswechsel vom 12.12.
+  Geometrie. Die Oberflächenstruktur im Diorama liegt auf der Wolkenkarte, der Blattatlas aus E4 entfällt.
 
 ## 6 Formensprache und Detailgrad
 
@@ -106,7 +130,12 @@ Brunnenplatz; Bilder aus dem Wissensarchiv und die Zeichnung der Kofferraum-Kame
 
 - Die Grenzen der Welt-Probe (`GRENZEN` in `tools/welt-probe.mjs`) liegen seit P10 knapp über dem erreichten Stand.
   Wer die Welt mit Absicht reicher macht, hebt sie im selben Pull Request an und sagt, warum.
-- Maßstab für die Bildzeit ist der Laptop des Besitzers (Adreno X1-85, Ansicht 1024 × 768): Jedes Paket der
+- Der neue Maßstab ist Full HD mit 1920 × 1080 tatsächlich gerenderten Pixeln. Für den Vergleich auf dem
+  Adreno X1-85 die Stufe „Mittel“ und Pixelfaktor 1 verwenden und die Größe des Zeichenpuffers prüfen.
+  Die automatische Auflösung wird gesondert beurteilt. Bei gleicher Szene und Kamera Tag, Dämmerung und Nacht
+  vergleichen, auch mit Regen und im Cockpit mit Spiegeln und Facecam. Die Tageswerte für Schwarzanteil und
+  Sättigung gelten für Tagesaufnahmen. Nachts zählen insbesondere Fahrbahn, Schilder, Rücklichter und Navi.
+- Frühere Messungen auf dem Laptop des Besitzers (Adreno X1-85) liefen mit 1024 × 768. Jedes Paket der
   Ausbaustufe wurde dort gegen den Stand nach Stufe 2 gemessen, die laufende Bilanz durfte an keiner Messstelle über
   null steigen. Am knappsten ist das Cockpit bei km 0,8 (Puffer −0,10 ms). Gemessen wird die GPU-Zeit je Bild
   (Zeitabfrage, Median über 60 Bilder) an festen Stellen, alt gegen neu möglichst in derselben Seite, weil die

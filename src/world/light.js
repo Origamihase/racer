@@ -18,7 +18,8 @@ export const linear = (hex) => [lin(((hex >> 16) & 255) / 255), lin(((hex >> 8) 
 const GROUND = linear(0xc3cf9c);
 const GROUND_FAIR = linear(0xd3cb97);
 export const LIGHT = {
-  fair: { sun: 4.88, sunColor: linear(0xffe9c4), hemi: 1.435, sky: linear(0xa8c4ff), ground: GROUND_FAIR },
+  // Die warme, direkte Sonne der Miniaturwelt. Linear darf Rot über 1 liegen, die Leuchtdichte bleibt erhalten.
+  fair: { sun: 4.88, sunColor: [1.16, 0.78, 0.43], hemi: 1.435, sky: linear(0xa8c4ff), ground: GROUND_FAIR },
   // das frühere, weiche Schönwetterlicht: Von ihm aus blendet das Wetter wie eh und je zum Regen
   soft: { sun: 3.05, sunColor: linear(0xfff0d9), hemi: 2.05, sky: [0.69, 0.79, 1.0], ground: GROUND },
   rain: { sun: 0.36, sunColor: linear(0xfff0d9), hemi: 1.6, sky: [0.6, 0.66, 0.74], ground: GROUND },

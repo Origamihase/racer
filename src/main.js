@@ -4,8 +4,9 @@
 // (zuerst: Der Fehlerkasten sieht so auch Fehler beim Aufbau der übrigen Module)
 import { FAR_LAYER } from './world/farshadow.js';
 import { reportError } from './ui/errorbox.js';
+import { bildrate } from './ui/bildrate.js';
 import * as THREE from 'three';
-import { curveTable, curveAt, cloudSunAt } from './curve.js';
+import { curveTable, curveAt, cloudSunAt, sunUniforms } from './curve.js';
 import { SPIEGEL, installSpiegelRender, secLinks, abblende } from './world/spiegel.js';
 import { seiten } from './map/linksverkehr.js';
 import { schriftSpiegeln } from './schrift.js';
@@ -65,7 +66,8 @@ import { recordVisit } from './ui/mapscreen.js';
 import { verenaPruefen } from './verena.js';
 import { albumBadges } from './ui/album.js';
 import { thinLine } from './ui/routemap.js';
-import { clamp } from './util.js';
+import { clamp, fmtClock } from './util.js';
+import { START_MINUTEN, tageslicht } from './game/tageszeit.js';
 import { setSceneContext } from './scenes/context.js';
 import { chargeRun, chargeBegin, chargeTitle, chargeStep, streamStart, liveOff, chargeGreet } from './scenes/start.js';
 import { STOP_CTL, STOP_FADE, stopRun, stopPose, stopTick, stopPlace, hookStop } from './scenes/stop.js';
@@ -302,7 +304,8 @@ const curveSigns = new CurveSigns(scene, {
   // die Tempo-Empfehlung im Stil des Lands, in dem sie steht (Audit 11, Befund A-F2)
   land: (s, path) => (courseTrip ? courseTrip.countryAt(s, path || undefined) : null),
 });
-const skyView = { mapX: 0, mapZ: 0, hillY: 0, y: 0, kappa: 0, xref: 0 };
+const phase = tageslicht(START_MINUTEN);
+const skyView = { mapX: 0, mapZ: 0, hillY: 0, y: 0, kappa: 0, xref: 0, phase };
 const windshield = new Windshield();
 
 // Render-Ziele
@@ -628,7 +631,7 @@ const menus = new Menus(app, {
     if (name === 'settings') return { ...settings, speechSupported: speech.supported };
     if (name === 'title') return save;
     if (name === 'pause') return game;
-    if (name === 'karte') return { save, nav: xxlNav, odo: paused ? game.odometer : null, home: startId, pick: state === 'title' ? pickStart : null };
+    if (name === 'karte') return { save, nav: xxlNav, dark: paused && game.darkDisplay, odo: paused ? game.odometer : null, home: startId, pick: state === 'title' ? pickStart : null };
     // BrunnenTV-Album: Folgen aus dem Spielstand, Bilder unter ihrem eigenen Schlüssel (frisch gelesen)
     if (name === 'album') return { save, pics: loadPictures(), tab: 'folgen' };
     // Guthaben frisch, falls im Shop aus dem Abspann heraus eingekauft wurde
@@ -1123,6 +1126,7 @@ function pollMenuPad(active) {
   menuPad.prev = now;
 }
 
+const messeBild = bildrate(app, worldRT);
 let drawn = false; // das Bild davor hat die Welt gezeichnet (nicht nur die große Karte)
 const pollAt = []; // Zeitpunkte der Teilschritte eines Bilds für die Eingabe (stepTimes)
 function frame(now) {
@@ -1151,6 +1155,7 @@ function frame(now) {
     stepTimes(input.lastPoll, performance.now(), steps, pollAt);
     for (let i = 0; i < steps; i++) step(dt, { render: !mapOpen && i === steps - 1, t: pollAt[i] });
     drawn = !mapOpen;
+    messeBild(now, drawn);
   } catch (e) {
     reportError(e, 'Bild');
   }
@@ -1458,6 +1463,7 @@ function step(dt, { render = true, t } = {}) {
   const w = game.weather ? game.weather.level : 0;
   // der Himmel zieht schon vor dem Schauer zu und klart erst danach auf
   const cloud = Math.max(w, game.weather ? game.weather.sky || 0 : 0);
+  tageslicht(state === 'title' ? START_MINUTEN : (game.clock ?? START_MINUTEN), phase);
   const frozen = paused;
   if (!frozen) {
     // die Weltuhr geht mit der Welt (alles in diesem Block liest sie und keine andere Uhr – weltuhr-test)
@@ -1553,7 +1559,7 @@ function step(dt, { render = true, t } = {}) {
     tesla.adam.animate(worldT, adamOpts);
     facecam.adam.animate(worldT, adamOpts);
     // so viel Sonne kommt gerade am Wagen an (Wolkenschatten): Innenraum und Facecam gehen mit
-    const sunHere = cloudSunAt(p.x, 0);
+    const sunHere = cloudSunAt(p.x, 0) * (1 - 0.9 * phase.nacht) * (1 - 0.4 * phase.gold);
     facecam.update({ t: worldT, dt, steer: wheelV, overcast: cloud, sun: sunHere, speed: p.speed, shake: cockpit.shake, rain: seitenRegen, world: sideOn() });
     const showcase = stopRun.on || tvRun.on || (kgRun.on && !kgRun.inside) || state === 'title' || state === 'charge' || state === 'ending' || state === 'over';
     tesla.cabinLight.intensity = cockpitOn ? 0 : showcase ? 3.2 : 0.9;
@@ -1597,11 +1603,16 @@ function step(dt, { render = true, t } = {}) {
     }
     cockpit.update({
       dt, t: worldT, steer: wheelV, latAcc: SPIEGEL.on ? -p.latAccSm : p.latAccSm, grip: state === 'drive' ? chassis.grip : 0, wiperAngles: windshield.angles, wiperFlex: windshield.flex,
-      sunDir: sky.bildSonne, overcast: cloud, sun: sunHere, adam: adamOpts, gesture: tesla.adam.pose === 'drive' ? tesla.adam.gestures : null,
+      sunDir: sky.bildSonne, overcast: cloud, sun: sunHere, nacht: phase.nacht, adam: adamOpts, gesture: tesla.adam.pose === 'drive' ? tesla.adam.gestures : null,
       screen: scr, radar: game.radarAlarm, rear: cockpitOn && (p.gear === 'R' || (stopRun.on && stopRun.rev)), visible: cockpitOn,
     });
     if (fxState.trunk > 0) fxState.trunk = Math.max(0, fxState.trunk - dt);
   }
+  const wagen = carMatrix.elements;
+  sunUniforms.uWagen.value.set(wagen[12], wagen[14], -wagen[8], -wagen[10]);
+  sunUniforms.uHoehe.value = wagen[13];
+  sunUniforms.uLampe.value = phase.lampen;
+  tesla.setLicht(phase.lampen);
   sky.update(frozen ? 0 : dt, camera, s, simT, skyView);
   // (leiser, solange OMI oder das Sprachstudio sprechen oder BrunnenTV läuft, nur im laufenden Stream: game.radioDuck;
   // ohne Ton stumm; in der Pause spielt es weiter, ein Lied, das noch vor der Pause auf seine Ansage wartete, wartet
@@ -1663,7 +1674,7 @@ function safeScreen() {
   } catch (e) {
     // der Bildschirm zeigt dann die Werte des Titels – und der Fehlerkasten den Fehler (gleiche zählt er nur hoch).
     // (Audit 8, Befund UT-7, 16.12.2026: Der Fehler ging still verloren; der Spieler sah nur falsche Werte, voller Akku,
-    // 18:00, 17 °C, und keine Testfahrt bemerkte ihn)
+    // 10:00, 17 °C, und keine Testfahrt bemerkte ihn)
     reportError(e, 'Bildschirm');
     st = idleScreen();
   }
@@ -1677,7 +1688,7 @@ function idleScreen() {
   const p = game.player;
   return {
     dark: false, battery: 100, speedKmh: p.kmh, limit: null, playerX: p.x, leftLane: 0, cars: traffic.nearby(p, 125), s: p.s,
-    navi: game.navi.screen(), clock: '18:00', temp: 17, funkloch: 0, wiperOn: false,
+    navi: game.navi.screen(), clock: fmtClock(START_MINUTEN), temp: 17, funkloch: 0, wiperOn: false,
   };
 }
 

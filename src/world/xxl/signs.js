@@ -6,7 +6,7 @@
 // world.js; ins Schilder-Log (list) kommen sie trotzdem, ebenso die Entfernungstafeln auf den Schilderbrücken der
 // Szenerie (gantryEntries).
 import * as THREE from 'three';
-import { W } from '../../curve.js';
+import { W, sunUniforms } from '../../curve.js';
 import { roundRect } from '../../textures.js';
 import { sectionSigns } from './signplan.js';
 import { CHARGE } from './charge.js';
@@ -625,6 +625,8 @@ export class Signs {
     const steel = this.world.scenery.mats.steel;
     const mat = W.std({ map: textureOf(e, L), roughness: 0.55, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
     const board = new THREE.Mesh(boardGeo(L), [steel, mat]);
+    // Reflektierende Schrift und Tafeln sind auch oberhalb des Abblendlichts zu erkennen.
+    board.onBeforeRender = () => mat.color.setScalar(1 + 3.2 * sunUniforms.uLampe.value);
     board.castShadow = true;
     board.receiveShadow = true;
     g.add(board);

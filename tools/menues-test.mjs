@@ -189,6 +189,7 @@ for (const device of ['keyboard', 'gamepad']) {
   pads[0].axes[3] = 0.3;
   pads[2].axes[3] = -0.8;
   ok(menuPadState(pads).ry === -0.8 && menuPadState([]).ry === 0, 'Menü-Gamepad: der rechte Stick des zweiten Pads scrollt nicht');
+  ok(!/function pollMenuPad[^]*?\n}\n/.exec(mainSource())?.[0].includes('for ('), 'main.js pollMenuPad: liest die Pads außerhalb von menuPadState');
   ok(mainSource().includes('const now = menuPadState(input.pads);') && !mainSource().includes('getGamepads'), 'Menü und Fahrt müssen dieselbe Gamepad-Abfrage verwenden');
 }
 // Ein gesperrtes Gamepad darf weder die Fahrt noch das Menü anhalten. Fällt die Abfrage während der Fahrt
@@ -745,6 +746,24 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
   ok(onF && toggles === 0, `Taste F: mit Strg, Alt, ⌘ oder als Wiederholung ${toggles}-mal Vollbild`);
   onF(key(FULLSCREEN_KEY));
   ok(toggles === 1, 'Taste F: kein Vollbild');
+  // Die Bildrate fängt nur F8 ab, bevor die Startszene „jede Taste“ sieht.
+  const { bildrate } = await import('../src/ui/bildrate.js');
+  let onF8;
+  let feld = null;
+  let gestoppt = 0;
+  globalThis.window = { addEventListener(name, fn, capture) { if (name === 'keydown' && capture) onF8 = fn; } };
+  globalThis.document = { addEventListener() {}, createElement: () => ({ remove() { feld = null; } }) };
+  bildrate({ appendChild(el) { feld = el; } }, { width: 1920, height: 1080 });
+  const druck = (code, more = {}) => onF8(key(code, { stopImmediatePropagation() { gestoppt++; }, ...more }));
+  for (const mod of [...MODS, 'shiftKey']) druck('F8', { [mod]: true });
+  druck('KeyW');
+  ok(!feld && !gestoppt, 'Bildrate fängt fremde Tasten oder Kurzbefehle ab');
+  druck('F8');
+  const zuerst = feld;
+  druck('F8', { repeat: true });
+  ok(zuerst && feld === zuerst && gestoppt === 2, 'F8: Wiederholung schaltet um oder geht an die Startszene');
+  druck('F8');
+  ok(!feld && gestoppt === 3, 'F8: zweiter Druck schaltet die Bildrate nicht aus');
   globalThis.window = keepWin;
   globalThis.document = keep;
   delete globalThis.performance.now;
@@ -752,7 +771,7 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
   const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? walk(join(d, f.name)) : f.name.endsWith('.js') ? [join(d, f.name)] : []));
   const root = fileURLToPath(new URL('../src/', import.meta.url));
   const hears = walk(root).flatMap((f) => (readFileSync(f, 'utf8').match(/addEventListener\('keydown', [^\n]*/g) || []).map((l) => f.slice(root.length) + ': ' + l));
-  const KNOWN = ["input.js: addEventListener('keydown', (e) => this.onKey(e, true));", "ui/fullscreen.js: addEventListener('keydown', (e) => {", "ui/menus.js: addEventListener('keydown', (e) => this.onKey(e));"];
+  const KNOWN = ["ui/bildrate.js: addEventListener('keydown', (e) => {", "input.js: addEventListener('keydown', (e) => this.onKey(e, true));", "ui/fullscreen.js: addEventListener('keydown', (e) => {", "ui/menus.js: addEventListener('keydown', (e) => this.onKey(e));"];
   // (main.js gibt Ton und Stimme in jeder Nutzer-Geste frei – `geste` für pointerdown, keydown, touchend und click, siehe
   // geste-test; die Schleife dort nennt 'keydown' nicht wörtlich und löst keine Spielaktion aus, Audit 9, BR2)
   ok(hears.length === KNOWN.length && hears.every((h) => KNOWN.includes(h)), `keydown-Hörer, die diese Prüfung nicht kennt: ${hears.filter((h) => !KNOWN.includes(h)).join(' | ') || '(einer fehlt)'}`);

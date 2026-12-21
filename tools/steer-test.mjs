@@ -9,6 +9,7 @@ import { STEER, CURVE_ASSIST, LANE_ASSIST, softclip, steerParams, calmSteer, agi
 import { SteerKeys, Input, PAD_DRIVE, stickCurve, stepTimes } from '../src/input.js';
 import { readFileSync } from 'node:fs';
 import { dragToAnalog, swipeDir, TOUCH_DEAD } from '../src/ui/touch-model.js';
+import { STOP_CTL } from '../src/scenes/stop.js';
 import { Damage, ZONES, damageLine } from '../src/game/damage.js';
 import { Chassis, CHASSIS } from '../src/game/chassis.js';
 import { ROAD } from '../src/textures.js';
@@ -900,6 +901,23 @@ for (const geraet of ['Tastatur', 'Gamepad']) {
   input.releaseAll();
   schritt();
   check(geraet + ': angefangener Spurwechsel läuft weiter', p.laneChanging);
+}
+
+// Beginnt kurz nach dem Druck eine Szene (Ladestopp, Folge, Automat), fährt der Wagen mit STOP_CTL weiter. Die
+// Lenktaste ist damit nicht losgelassen: kein Spurwechsel, weder in der Szene noch danach. (Durchsicht PR 285)
+{
+  const input = new Input();
+  const p = new Player();
+  p.configure({ tip: true });
+  p.x = p.lanes[1];
+  p.speed = 25;
+  input.onKey({ code: 'KeyA', preventDefault() {} }, true);
+  input.poll();
+  p.update(1 / 60, input);
+  input.endFrame();
+  check('Szene: Lenktaste vor ihrem Beginn gedrückt', p.ctrl.key === -1);
+  p.update(1 / 60, STOP_CTL);
+  check('Szene: Ihr Beginn ist kein Tipp', !p.laneChanging && !p.ctrl.held && !p.ctrl.key);
 }
 
 // --- 9. Schadensmodell ----------------------------------------------------------------------------------------------------

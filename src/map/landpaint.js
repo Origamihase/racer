@@ -17,8 +17,8 @@ const smooth = (a, b, v) => {
 
 /** Probenabstand (Bildpunkte der Leinwand) siehe paintLandscape. Farben je Thema: Wald, Siedlung, Fels und Eis (RGB 0..255) und Stärke der Schummerung. */
 export const LAND_COLORS = {
-  light: { forest: [184, 212, 166], forestDeep: [164, 200, 150], urban: [229, 207, 198], rock: [222, 220, 214], snow: [248, 249, 251], relief: 1, high: [244, 240, 232] },
-  dark: { forest: [34, 52, 40], forestDeep: [28, 46, 34], urban: [58, 53, 51], rock: [64, 66, 70], snow: [92, 96, 104], relief: 0.8, high: [52, 52, 54] },
+  light: { forest: [189, 218, 183], forestDeep: [161, 199, 161], urban: [235, 216, 195], rock: [222, 220, 214], snow: [248, 249, 251], relief: 0.68, high: [244, 240, 232] },
+  dark: { forest: [23, 55, 64], forestDeep: [17, 44, 55], urban: [48, 65, 84], rock: [64, 66, 70], snow: [92, 96, 104], relief: 0.45, high: [52, 52, 54] },
 };
 
 // Wertrauschen auf Kartenkoordinaten: Waldränder franzen aus, statt als weiche Kleckse der Rasterzellen zu enden

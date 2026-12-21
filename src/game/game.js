@@ -4,6 +4,7 @@
 // Hier stehen Aufbau, Schritt, Hilfen und Ende; die Themen Spur und Wetter, Ziel, Ereignisse und Stream stehen in parts/
 // und hängen ihre Methoden an Game an (attachParts, unten). Der Akku ist eine eigene Klasse (akku.js, this.akku).
 import { GONG } from '../speech.js';
+import { START_MINUTEN, dunklesDisplay } from './tageszeit.js';
 import {
   CHAT, BOTS, BOARD, JOB_TEMPLATES, REPARATUR, CREW, INCOME, viewerName, fillTemplate, alterReaction, berufFor, fmtBetrag, PARTYPEOPLE,
   frontalCost, damageCost, BUSSGELD, RADIO_LINES, RADIO_ANSAGE, CHAT_CITIES, VERHAFTET, upgradeStufen,
@@ -242,7 +243,7 @@ export class Game {
     this.over = null;
     this.running = true;
     this.queue = [];
-    this.clock = 18 * 60;
+    this.clock = START_MINUTEN;
     // Reise: Beginn des Streams (Datum im BrunnenTV-Album) und seine Route für den Abspann (routelog.js)
     // (die Uhr: im Spiel die echte; Prüfstände geben eine feste mit, ctx.uhr – Audit 4, Befund 3)
     this.streamT = this.uhr ? this.uhr() : Date.now();
@@ -577,6 +578,7 @@ export class Game {
     const dur = this.speech.say(text, 'adam', {
       priority: true,
       stale: SYNC_CODE.stale,
+      ziffernEinzeln: true,
       wortlaut: () => (frei() ? text : null),
       onStart: (d) => {
         if (!frei()) return;
@@ -1036,8 +1038,15 @@ export class Game {
             if (first) reportError(e, 'Bild');
             else first = { e };
           }
+          // endNach hat die Fahrt abgerechnet und über zahltAus auch das übrige Geld gebucht. Kein
+          // weiterer Auftrag und kein Schritt am Steuer mehr hinter dem Abspann (abspannzahlen-test).
+          if (this.over) {
+            p.events.length = 0; // sonst liest main.js die Rempler an der Leitplanke vom Bild davor noch einmal
+            break;
+          }
         }
         if (first) throw first.e;
+        if (this.over) return;
       }
     }
 
@@ -1262,20 +1271,17 @@ export class Game {
     this.radioDone?.();
   }
 
-  /**
-   * Die Hupe. byChat: Ein Zuschauer hat „Einmal hupen“ gekauft – das ist nicht Mini Adams Antwort auf ein Wettangebot
-   * (sonst nähme die gekaufte Hupe eine Wette an, die der Spieler gar nicht wollte).
-   */
+  /** Die Fernsteuerung aus dem Chat löst den Ton aus. Nur Mini Adams eigene Hupe zählt als Eingabe. */
   honk(byChat = false) {
     this.audio.horn();
-    this.lastHorn = this.t;
-    // steht ein Wettangebot am Rand, gilt die Wette (wetten.js horn); der reisende Brunnen freut sich über den Gruß
-    // in der Runde am Kaugummiautomaten nimmt sie dessen Wette an (kaugummi.js horn)
-    if (!byChat && this.kaugummi.horn()) return;
-    if (!byChat && this.wetten.horn()) return;
-    if (this.muster.horn()) return;
-    // steht ein Übertragungswagen am Rand, ist Mini Adam jetzt kurz im Fernsehen (memes.js)
-    if (this.memes.honk()) return;
+    if (!byChat) {
+      this.lastHorn = this.t;
+      // Wetten am Automaten und am Straßenrand, Gruß an den reisenden Brunnen oder den Übertragungswagen.
+      if (this.kaugummi.horn()) return;
+      if (this.wetten.horn()) return;
+      if (this.muster.horn()) return;
+      if (this.memes.honk()) return;
+    }
     this.onMood('startled', 0.45);
     if (chance(0.12)) this.chat(pick(['Bimmel hurra! 📯', 'HUP HUP', 'Hupkonzert!']));
   }
@@ -1552,9 +1558,9 @@ export class Game {
     return this.world.trip().km * 1000;
   }
 
-  /** Sendezeit in Sekunden: die Reisezeit seit 18 Uhr (start). */
+  /** Sendezeit in Sekunden: die Reisezeit seit dem Start. */
   get airtime() {
-    return (this.clock - 18 * 60) * 60;
+    return (this.clock - START_MINUTEN) * 60;
   }
 
   /**
@@ -1571,13 +1577,18 @@ export class Game {
     return this.blitzer && p.s > this.blitzer.limitS && p.s < this.blitzer.endS ? 120 : bau ? BAUSTELLE.zone : p.limits.posted || null;
   }
 
+  /** Mittelbildschirm und Pausenkarte folgen derselben Uhr und demselben Wetter. */
+  get darkDisplay() {
+    return this.weather.level > 0.45 || dunklesDisplay(this.clock);
+  }
+
   /** Daten für den Mittelbildschirm. */
   screenState() {
     const p = this.player;
     const W = this.weather;
     const limit = this.limitHier();
     return {
-      dark: W.level > 0.45,
+      dark: this.darkDisplay,
       battery: p.battery,
       gear: p.gear,
       speedKmh: p.kmh,

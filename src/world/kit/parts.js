@@ -182,13 +182,16 @@ export function puffs(b, list, col, o = {}) {
   });
 }
 
-/** Ballen einer runden Laubkrone mit Radius r um (x, cy, z): ein großer Ballen, drei kleinere (nah) oder keiner (fern). */
+/** Rund geschnittener Straßenbaum. Die untere Rosette trägt die drei Astgabeln. */
 export function crownBalls(x, cy, z, r, lo) {
-  const out = [[x, cy, z, r, 0.92]];
-  if (lo) return out;
-  out.push([x + r * 0.56, cy - r * 0.12, z + r * 0.3, r * 0.66]);
-  out.push([x - r * 0.52, cy - r * 0.06, z - r * 0.34, r * 0.68]);
-  out.push([x + r * 0.06, cy + r * 0.5, z - r * 0.1, r * 0.6]);
+  if (lo) return [[x, cy, z, r, 0.92]];
+  const out = [];
+  for (let i = 0; i < 5; i++) {
+    const a = i * Math.PI * 0.4 + 0.23;
+    out.push([x + r * Math.cos(a) * 0.56, cy - r * (0.13 + (i % 3) * 0.08), z + r * Math.sin(a) * 0.56, r * 0.57]);
+  }
+  out.push([x + r * 0.34, cy + r * 0.29, z - r * 0.15, r * 0.64]);
+  out.push([x - r * 0.28, cy + r * 0.33, z + r * 0.2, r * 0.61]);
   return out;
 }
 
@@ -235,7 +238,7 @@ export function astZiele(list, n = 3, x = 0, z = 0) {
     .map(([px, py, pz, r, sy = 1]) => [x + (px - x) * 0.78, py - r * sy * 0.25, z + (pz - z) * 0.78]);
 }
 
-/** Kugelbäumchen: kurzer Stamm, weiche runde Krone aus vier Ballen. r = Kronenradius, h = Gesamthöhe. */
+/** Kugelbäumchen: kurzer Stamm, runde Krone aus sieben Büscheln. r = Kronenradius, h = Gesamthöhe. */
 export function ballTree(b, x, y, z, r = 1.5, h = 4.6, col = PAL.crown[1], o = {}) {
   const th = h - r * 1.5;
   const cy = y + th + r * 0.75;
@@ -308,7 +311,7 @@ export function spruce(b, x, y, z, r = 2.2, h = 8) {
 export function lantern(b, x, y, z, s = 1) {
   const { F, G } = b;
   F.lathe(x, y, z, [[0.07 * s, 0], [0.16 * s, 0.05 * s]], PAL.darkMetal, { seg: 6, bottom: true });
-  G.lathe(x, y + 0.05 * s, z, [[0.15 * s, 0], [0.2 * s, 0.34 * s]], 0xffe9a8, { seg: 6, top: false, k: 1.15 });
+  G.lathe(x, y + 0.05 * s, z, [[0.15 * s, 0], [0.2 * s, 0.34 * s]], 0xffe9a8, { seg: 6, top: false, k: 1.15, licht: true });
   F.lathe(x, y + 0.39 * s, z, [[0.27 * s, 0], [0.12 * s, 0.14 * s], [0.03 * s, 0.2 * s]], PAL.darkMetal, { seg: 6, bottom: true });
   F.ball(x, y + 0.62 * s, z, 0.04 * s, PAL.darkMetal, { ws: 5, hs: 3 });
 }

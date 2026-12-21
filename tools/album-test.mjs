@@ -343,6 +343,24 @@ const pic = (n, len) => 'data:image/webp;base64,' + String(n % 10).repeat(len - 
   resetSave();
   ok(!box.has(PIC_KEY) && loadPictures().size === 0, 'Zurücksetzen lässt Bilder übrig');
 }
+// Das Kodieren und das Warten auf freie Zeit überdauern ein Zurücksetzen (auch in einem anderen Tab).
+// Bis das Bild ankommt, kann sogar schon wieder eine andere Folge dieselbe Nummer tragen.
+{
+  box.clear();
+  const alt = structuredClone(DEFAULT_SAVE);
+  const folge = (s, t) => addEpisode(s, { place: idx('Hanau'), t, clock: 60, roll: 1 });
+  const a = folge(alt, 1000);
+  const spaet = () => storePicture(a.n, pic(1, 500), a);
+  storeSave(alt);
+  ok(spaet() && loadPictures().has(a.n), 'Das Bild der aktuellen Folge fehlt');
+  const neu = resetSave(alt);
+  storeSave(neu);
+  ok(!spaet() && !box.has(PIC_KEY), 'Ein nach dem Zurücksetzen fertiges Bild ist wieder im Speicher');
+  const b = folge(neu, 2000);
+  storeSave(neu);
+  ok(a.n === b.n && storePicture(b.n, pic(2, 500), b), 'Eine neue Folge mit derselben Nummer bekommt kein Bild');
+  ok(!spaet() && loadPictures().get(b.n) === pic(2, 500), 'Das alte Bild überschreibt die neue Folge derselben Nummer');
+}
 
 // --- Route --------------------------------------------------------------------------------------------------------------------
 {
@@ -555,7 +573,7 @@ const pic = (n, len) => 'data:image/webp;base64,' + String(n % 10).repeat(len - 
       get: (t, k) => {
         if (k in t) return t[k];
         if (k === 'measureText') return (x) => ({ width: String(x).length * parseFloat(/([\d.]+)px/.exec(t.font)[1]) * 0.6 });
-        if (k === 'createLinearGradient') return (...a) => ({ addColorStop: (o, c) => log.push('stop ' + o + ' ' + c) });
+        if (k === 'createLinearGradient' || k === 'createRadialGradient') return (...a) => ({ addColorStop: (o, c) => log.push('stop ' + o + ' ' + c) });
         return (...a) => void log.push(String(k) + ' ' + a.map((v) => (typeof v === 'number' ? v.toFixed(1) : String(v))).join(' '));
       },
       set: (t, k, v) => {
@@ -597,7 +615,7 @@ console.log(`Album und Route: ${checks} Prüfungen`);
 // --- Das Album zeichnet die Karten erst, wenn sie ins Bild kommen (bis zu 1.000 Folgen) ------------------------------
 {
   let canvases = 0;
-  const ctx = new Proxy({}, { get: (t, k) => (k in t ? t[k] : k === 'measureText' ? () => ({ width: 10 }) : k === 'createLinearGradient' ? () => ({ addColorStop() {} }) : () => {}), set: (t, k, v) => ((t[k] = v), true) });
+  const ctx = new Proxy({}, { get: (t, k) => (k in t ? t[k] : k === 'measureText' ? () => ({ width: 10 }) : k === 'createLinearGradient' || k === 'createRadialGradient' ? () => ({ addColorStop() {} }) : () => {}), set: (t, k, v) => ((t[k] = v), true) });
   const node = (tag) => {
     const e = { tag, children: [], dataset: {}, style: {}, setAttribute() {}, appendChild: (c) => (e.children.push(c), c), append: (...c) => e.children.push(...c) };
     if (tag === 'canvas') {

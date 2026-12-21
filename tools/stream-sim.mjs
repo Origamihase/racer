@@ -53,7 +53,7 @@ export function makeStream({ driver = DRIVERS.mittel, seed = 1, upgrades = {}, t
   let game = null;
   const state = () => {
     const sec = trip.section;
-    return { t: game ? game.t : 0, air: game ? game.airtime : 0, clock: game ? game.clock : 18 * 60, kind: sec.kind, kmh: game ? game.player.kmh : 0, rain: game ? game.weather.level : 0, funkloch: game ? game.funkloch > 0 : false, tv: !!(game && game.tv), stopping: !!(game && game.navi.stopping), target: game && game.navi.target ? game.navi.target.name : null, phase: game ? game.auction.phase : 'offen', stuck: !!(game && game.stuck), charging: !!(game && game.charging), secs: game && game.navi.target ? game.navi.driveSecs() : Infinity, n: game && game.tv ? game.tv.n : 0, facts: game ? Object.keys(FACTS).filter((k) => FACTS[k](game)) : [] };
+    return { t: game ? game.t : 0, air: game ? game.airtime : 0, clock: game ? game.clock : 10 * 60, kind: sec.kind, kmh: game ? game.player.kmh : 0, rain: game ? game.weather.level : 0, funkloch: game ? game.funkloch > 0 : false, tv: !!(game && game.tv), stopping: !!(game && game.navi.stopping), target: game && game.navi.target ? game.navi.target.name : null, phase: game ? game.auction.phase : 'offen', stuck: !!(game && game.stuck), charging: !!(game && game.charging), secs: game && game.navi.target ? game.navi.driveSecs() : Infinity, n: game && game.tv ? game.tv.n : 0, facts: game ? Object.keys(FACTS).filter((k) => FACTS[k](game)) : [] };
   };
   let ids = 0;
   const requests = [];

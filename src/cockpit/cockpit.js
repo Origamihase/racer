@@ -973,8 +973,11 @@ export class Cockpit {
       this.sun.target.position.copy(this.root.position);
     }
     this.sun.intensity = LIGHT.sun * (1 - o * 0.85) * (st.sun ?? 1); // st.sun: Anteil der Sonne unter Wolkenschatten
-    this.hemi.intensity = LIGHT.hemi - o * 0.4;
-    this.back.intensity = LIGHT.back - o * 0.25;
+    const nacht = st.nacht ?? 0;
+    this.hemi.intensity = (LIGHT.hemi - o * 0.4) * (1 - 0.63 * nacht);
+    this.back.intensity = (LIGHT.back - o * 0.25) * (1 - 0.76 * nacht);
+    this.scene.environmentIntensity = ENV * (1 - 0.85 * nacht);
+    this.displayMat.color.setScalar(1 - 0.22 * nacht);
     // Spiegelnde Teile bekommen die Umgebung direkt (mit eigener Stärke), sobald main.js sie setzt oder tauscht
     const env = this.scene.environment;
     if (env !== this.env) {

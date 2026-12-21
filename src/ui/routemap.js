@@ -16,8 +16,8 @@ const CAR_R = 12; // halbe Breite des Autos (drawCar mit 20 Bildpunkten) für di
 const MIN_B = 0;
 const MAX_B = 19; // feinste Stufe: auch eine kurze Route zeigt noch die Gegend
 const START = project(50.2276, 8.9576); // Erlensee, falls der Weg leer ist und kein Startort dabei steht
-// Farben der Marken: Brunnenblau wie „BrunnenTV XXL“ im Titel, Grün wie der Ladestopp im Navi
-const TV_BLUE = '#1f8fd8';
+// Farben der Marken: Petrol wie in der Bilderleiste, Grün wie der Ladestopp im Navi
+const TV_COLOR = '#007670';
 const PARK_GREEN = '#2f8f4e';
 
 let painter = null;
@@ -275,13 +275,14 @@ export function drawRouteMap(canvas, route, w, h, ps) {
       else p.moveTo(X(L[i]), Y(L[i + 1]));
       pen = true;
     }
-    for (const [col, lw] of [[T.routeGlow, 12], [T.routeCase, 7], [T.route, 4.5]]) {
+    for (const [col, lw] of [[T.routeGlow, 12], [T.routeEdge, 8], [T.route, 5]]) {
       ctx.strokeStyle = col;
       ctx.lineWidth = lw;
       ctx.stroke(p);
     }
   }
   painter.renderLabels(ctx, v.wx, v.wy, v.s * ps, canvas.width, canvas.height, ps, v.b, 0, 0, (l) => {
+    if (l.kind === 'place' && !keep.places.has(l.i) && PLACE_BY_INDEX[l.i].pop < 90000) return null;
     const q = names.get(l);
     return q ? [q[0] * ps, q[1] * ps] : null;
   }, layout.extra);
@@ -340,7 +341,7 @@ export function drawRouteMap(canvas, route, w, h, ps) {
     } else {
       // BrunnenTV-Folge: blaue Marke mit der Nummer der Folge
       const label = String(it.n);
-      disc(x, y, label.length > 2 ? 13 : 11, TV_BLUE);
+      disc(x, y, label.length > 2 ? 13 : 11, TV_COLOR);
       ctx.fillStyle = '#ffffff';
       ctx.font = `800 ${label.length > 3 ? 9 : label.length > 2 ? 10 : 12}px ${FONT}`;
       ctx.textAlign = 'center';

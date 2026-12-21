@@ -1,7 +1,7 @@
 // Kein catch-Block im Spiel schluckt einen Fehler still (Code-Audit 8, Befund UT-7, 16.12.2026): node tools/fehlerkasten-test.mjs
 //
 // Anlass: safeScreen (src/main.js) fing jeden Fehler des Mittelbildschirms ab und zeigte die Werte des Titels (voller
-// Akku, 18:00, 17 °C) – ohne Zeile im Fehlerkasten (src/ui/errorbox.js, Audit 3, Befund 5) und ohne Meldung in der
+// Akku, 10:00, 17 °C) – ohne Zeile im Fehlerkasten (src/ui/errorbox.js, Audit 3, Befund 5) und ohne Meldung in der
 // Konsole. Der Spieler sah nur falsche Werte, und keine Testfahrt bemerkte den Fehler.
 // Die Klasse: ein catch-Block, der einen Fehler still verschluckt. Diese Prüfung liest jeden catch-Block in src/
 // (espree): Er meldet den Fehler (reportError, console.…), wirft ihn weiter (throw) – oder steht in STILL mit dem Grund,

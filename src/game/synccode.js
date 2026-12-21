@@ -68,8 +68,10 @@ export function trollCode(code, prev = null) {
   } else if (art === 'mehr') s = code + d[3];
   else if (art === 'weniger') s = code.slice(0, 3);
   else s = String(randInt(1000, 9999));
-  // (eine „ähnliche“ Zahl, die zufällig wieder der Code ist – Tausch gleicher Ziffern –, wird eine andere)
-  return s === code ? String(randInt(1000, 9999)) : s;
+  if (s !== code) return s;
+  // Nach dem Tausch gleicher Ziffern darf auch der Ersatz nicht wieder den Code treffen.
+  const ersatz = randInt(1000, 9998);
+  return String(ersatz >= Number(code) ? ersatz + 1 : ersatz);
 }
 
 /**

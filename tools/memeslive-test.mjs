@@ -308,7 +308,7 @@ const ok = (c, msg) => {
   for (const [seed, schritte] of [[1, 1], [3, 2], [4, 4], [6, 3]]) {
     const sim = makeStream({ driver: DRIVERS.mittel, seed, live: true });
     const g = sim.game;
-    while (!g.memes.rad && g.t < 1800) sim.step(0.5);
+    while (!g.over && !g.memes.rad && g.t < 1800) sim.step(0.5);
     if (!g.memes.rad) continue;
     const hud = new UI(document.createElement('div'));
     const posted = [];
@@ -329,12 +329,20 @@ const ok = (c, msg) => {
     const ziel = g.navi.target;
     let zu = false;
     for (let i = 0; i < 30 * 8; i++) {
-      if (!zu && r.k >= schritte && g.auction.phase === 'offen') {
+      const jetzt = !zu && r.k >= schritte && g.auction.phase === 'offen';
+      if (jetzt) {
         g.zuschlag(true);
         zu = true;
       }
       sim.step(1 / 30);
       tick(1 / 30);
+      // Ein Wettangebot hält den Rand zwölf Sekunden (Rüttel 1, Keim 6). Der Zuschlag muss den
+      // nächsten Schritt des Rads auch wartend überleben. Dann nimmt der Fahrer die Wette an.
+      if (jetzt && g.wetten.offer && hud.notice?.key === 'wette') {
+        const z = posted.find((q) => q.text.startsWith('🔨 Zuschlag'));
+        ok(z && !z.n.gone && hud.notices.includes(z.n), `Glücksrad (Keim ${seed}): Zuschlag hinter der Wette verloren`);
+        g.honk();
+      }
     }
     if (!zu) continue;
     gebaut++;
@@ -347,7 +355,7 @@ const ok = (c, msg) => {
   {
     const sim = makeStream({ driver: DRIVERS.mittel, seed: 1, live: true });
     const g = sim.game;
-    while (!g.memes.rad && g.t < 1800) sim.step(0.5);
+    while (!g.over && !g.memes.rad && g.t < 1800) sim.step(0.5);
     const hud = new UI(document.createElement('div'));
     const mine = [];
     g.ui.toast = (text, kind, key, parts) => {

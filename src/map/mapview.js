@@ -378,6 +378,8 @@ for (const p of PLACES) PLACE_BY_INDEX[p.i] = p;
 /** Maßstab (Bildpunkte je Karteneinheit) → Stufe in halben Oktaven und deren Maßstab. */
 export const bucketOf = (scale) => Math.round(Math.log2(scale) * 2);
 export const bucketScale = (b) => 2 ** (b / 2);
+// Auf der Weltkarte ersetzen antippbare Reisegebiete das dichte Netz der einzelnen Orte.
+export const worldBucket = (b) => bucketScale(b) < 8;
 /** Kleinster Maßstab, der noch zur Stufe b gehört (dort liegen die Punkte am dichtesten beisammen). */
 export const bucketMin = (b) => 2 ** ((b - 0.5) / 2);
 /** Mindestwichtigkeit eines Orts, damit sein Punkt bei diesem Maßstab erscheint (Weltansicht wenige, nah alle). */
@@ -711,7 +713,7 @@ export function menuLayout(bucket, measure) {
   for (const m of marks) {
     const px = m.len * s;
     if (m.kind === 'flug' ? bs < 14 && px > 140 : (m.kind === 'faehre' || m.kind === 'zug') && px > 56) {
-      put({ kind: m.kind, text: '', font: '', x: m.x, y: m.y, w: BADGE_R * 2 + 2, h: BADGE_R * 2 + 2, r: 0 }, true);
+      put({ kind: m.kind, edge: m.edge, text: '', font: '', x: m.x, y: m.y, w: BADGE_R * 2 + 2, h: BADGE_R * 2 + 2, r: 0 }, true);
     }
   }
   if (bs >= 26) {
@@ -803,25 +805,25 @@ export function badgeTotals() {
 // tints: Pastelltöne der Länder des Spiels (Farbnummer aus land.js, Nachbarn verschieden); alle anderen Länder in land.
 export const THEMES = {
   light: {
-    sea: '#a9d3ec', shallow: '#b9dcf0', shallow2: '#c9e5f4', land: '#ebe8e1', coast: '#bdb3a2', town: '#efdccd',
+    sea: '#94ccde', shallow: '#abe0e7', shallow2: '#cae7dd', land: '#f4ecd8', coast: '#6ba0ae', town: '#e8d5be',
     river: '#5e9fd3', lakeEdge: '#7fb4de',
-    townEdge: '#e0c2ae', border: '#9a86a6', borderUnder: 'rgba(154,134,166,0.2)',
-    tints: ['#f6e4c8', '#dfebcf', '#f2dbe0', '#e3def0', '#f2ecc6'],
-    road: '#ffffff', roadCase: '#cdc5b8', hwy: '#ffd36a', hwyCase: '#d9a640', ferry: '#4d86c6', rail: '#6d7078',
-    flight: '#7b74c9', route: '#2f6fe4', routeCase: '#1e4fb0', routeGlow: 'rgba(47,111,228,0.18)', driven: '#9aaccb',
-    drivenCase: '#7d8fae', text: '#1d1f22', sub: '#4b5058', halo: 'rgba(250,248,244,0.92)', dot: '#ffffff',
-    dotRing: '#5f646c', city: '#3a3e45', cityRing: '#ffffff', seaText: '#4f7fa6', countryText: '#86778f', landText: '#7d6a4b', landHalo: 'rgba(250,247,240,0.75)',
+    townEdge: '#e0c2ae', border: '#a2a3a1', borderUnder: 'rgba(154,134,166,0.2)',
+    tints: ['#f6edd6', '#e8efd9', '#f7e6cc', '#ebead7', '#f7edce'],
+    road: '#fffefa', roadCase: '#cdc5b8', hwy: '#ffe4a0', hwyCase: '#d3a857', ferry: '#4d86c6', rail: '#6d7078',
+    flight: '#7b74c9', route: '#007874', routeCase: '#034f5d', routeEdge: '#fffefa', routeGlow: 'rgba(6,64,76,.14)', driven: '#9aaccb',
+    drivenCase: '#7d8fae', text: '#153649', sub: '#4b5058', halo: 'rgba(250,248,244,0.92)', dot: '#ffffff',
+    dotRing: '#708484', city: '#3a3e45', cityRing: '#ffffff', seaText: '#4f7fa6', countryText: '#86778f', landText: '#7d6a4b', landHalo: 'rgba(250,247,240,0.75)',
     badge: '#ffffff', heart: '#e5486a', check: '#2e9d5b',
   },
   dark: {
-    sea: '#1d3550', shallow: '#21405f', shallow2: '#254869', land: '#26282c', coast: '#41464e', town: '#3a3533',
-    river: '#3f78ad', lakeEdge: '#336592',
-    townEdge: '#4a423d', border: '#8a7896', borderUnder: 'rgba(138,120,150,0.22)',
-    tints: ['#34302a', '#2b322b', '#342d31', '#2e2c36', '#33322a'],
-    road: '#4a4e55', roadCase: '#2c2e33', hwy: '#9c7b30', hwyCase: '#664f1f', ferry: '#5d8cc4', rail: '#8a8e96',
-    flight: '#8f88dd', route: '#4c8dff', routeCase: '#2a5fc0', routeGlow: 'rgba(76,141,255,0.22)', driven: '#56657e',
-    drivenCase: '#3e4a5d', text: '#f2f3f5', sub: '#b7bcc4', halo: 'rgba(30,32,36,0.92)', dot: '#d9dce1',
-    dotRing: '#1b1c1f', city: '#f2f3f5', cityRing: '#1b1c1f', seaText: '#7fa6c8', countryText: '#a796b3', landText: '#b7a684', landHalo: 'rgba(24,26,30,0.7)',
+    sea: '#194166', shallow: '#21405f', shallow2: '#254869', land: '#102337', coast: '#41464e', town: '#2c4460',
+    river: '#245780', lakeEdge: '#336592',
+    townEdge: '#324561', border: '#8a7896', borderUnder: 'rgba(138,120,150,0.22)',
+    tints: ['#122538', '#162c41', '#142639', '#172c40', '#183246'],
+    road: '#58718c', roadCase: '#2b435c', hwy: '#a88450', hwyCase: '#655747', ferry: '#5d8cc4', rail: '#8a8e96',
+    flight: '#8f88dd', route: '#60ffe4', routeCase: '#027896', routeEdge: '#027896', routeGlow: 'rgba(14,183,181,.21)', driven: '#56657e',
+    drivenCase: '#3e4a5d', text: '#f2f3f5', sub: '#b7bcc4', halo: '#142539', dot: '#d9dce1',
+    dotRing: '#1b1c1f', city: '#f2f3f5', cityRing: '#1b1c1f', seaText: '#9fbcd8', countryText: '#a796b3', landText: '#b7a684', landHalo: 'rgba(24,26,30,0.7)',
     badge: '#2b2d32', heart: '#ff6f8e', check: '#55c985',
   },
 };
@@ -1266,13 +1268,16 @@ function smoothRing(path, P) {
 
 /**
  * Zeichnet Karten. Ein Zeichner hält seine Zwischenspeicher (Kacheln, Ausschnitt).
- * theme: 'light' | 'dark'; look: 'menu' (große Karte) | 'navi' (Mittelbildschirm: kräftigere Linien und Punkte);
+ * theme: 'light' | 'dark'; look: 'menu' (Abspann) | 'atlas' (große Karte mit Reisegebieten) | 'navi' (Mittelbildschirm: kräftigere Linien und Punkte);
  * labels: false – renderStatic lässt die Namen weg (wer selbst darüber zeichnet, setzt sie danach mit renderLabels).
  */
 export class MapPainter {
   constructor({ theme = 'light', look = 'menu', labels = true } = {}) {
     this.theme = theme;
     this.navi = look === 'navi';
+    this.atlas = look === 'atlas';
+    this.tripMode = false;
+    this.flights = null; // in der Weltkarte ausgewählte Flugverbindungen (Kantenindizes)
     this.labels = labels;
     this.tiles = new Map();
     this.frame = 0;
@@ -1285,6 +1290,14 @@ export class MapPainter {
     // Orte, durch die der Wagen fuhr, mit Punkt und Zubringer, und die Landstraßen, auf denen er fuhr
     // ({ places: Set Ortsindex, edges: Set Kante } oder null)
     this.keep = null;
+  }
+  // Bei einem aktiven Ziel die Route und große Orte lesbar halten. Die anderen
+  // Orte bleiben als Punkte wählbar, ab der Nahansicht mit allen Namen und Abzeichen.
+  detailed(b) {
+    return !this.tripMode || bucketScale(b) >= 700;
+  }
+  showPlaceName(i, b) {
+    return this.detailed(b) || PLACE_BY_INDEX[i].pop >= 90000;
   }
   get T() {
     return THEMES[this.theme];
@@ -1418,6 +1431,7 @@ export class MapPainter {
       ctx.strokeStyle = T.coast;
       ctx.lineWidth = clamp(0.6 + 0.25 * Math.log2(k * 8), 0.6, 1.6) * u;
       ctx.stroke(land);
+      if (this.atlas && worldBucket(b)) return;
       // Verkehrswege: Fähren, Züge (und in der Weltansicht Flüge) gestrichelt, dann Straßen (erst alle Ränder)
       const NG = netGeo();
       const vis = this.navi ? visiblePlaces(b) : menuLayout(b, measureText).shown;
@@ -1430,12 +1444,15 @@ export class MapPainter {
       strokeDashed(ctx, NG.faehre, r);
       ctx.strokeStyle = T.rail;
       strokeDashed(ctx, NG.zug, r);
-      if (k < 0.2 && !this.navi) {
-        ctx.globalAlpha = clamp((0.2 - k) / 0.1, 0, 1) * 0.75;
+      // Im Atlas gilt dieselbe Zoomstufe wie für die Flugsymbole. Der Maßstab
+      // je Kilometer ändert sich mit der Breite und ließe den Bogen im Norden abreißen.
+      const showFlights = this.atlas ? this.flights && bucketScale(b) < 14 : k < 0.2;
+      if (showFlights && !this.navi) {
+        ctx.globalAlpha = this.atlas ? 0.9 : clamp((0.2 - k) / 0.1, 0, 1) * 0.75;
         ctx.lineWidth = 1.2 * u;
         ctx.strokeStyle = T.flight;
         ctx.setLineDash([3 * u, 4 * u]);
-        strokeDashed(ctx, NG.flug, r);
+        strokeDashed(ctx, this.atlas ? NG.flug.filter((f) => this.flights.has(f.edge)) : NG.flug, r);
         ctx.globalAlpha = 1;
       }
       ctx.setLineDash([]);
@@ -1509,6 +1526,8 @@ export class MapPainter {
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
     for (const l of [...menuLayout(b, measureText).labels, ...extra]) {
+      if (l.kind === 'place' && !this.showPlaceName(l.i, b)) continue;
+      if (this.atlas && l.kind === 'flug' && !this.flights?.has(l.edge)) continue;
       let x0 = (l.x - wx) * s + l.dx * ps;
       let y0 = (l.y - wy) * s + l.dy * ps;
       if (x0 > cw || y0 > ch || x0 + l.w * ps < 0 || y0 + l.h * ps < 0) continue;

@@ -35,7 +35,32 @@ function pavingRings(b, r, o) {
   const c = mix(a, 0xffffff, 0.2);
   const kerb = o.kerb ?? mix(PAL.stone, 0xffffff, 0.12);
   const geo = { seg, sx: o.sx, sz: o.sz };
-  b.F.lathe(0, 0, 0, [[r, 0], [r, h - 0.035], [r - 0.035, h], [r - 0.26, h], [r - 0.29, h - 0.012]], kerb, { ...geo, top: false, ks: [0.8, 0.95, 1, 1, 0.9] });
+  if (DECO?.mosaik && !lo) {
+    // Die Einlage ersetzt das flache Band im Randstein. Dieselbe Teilung hält beide Fugen dicht.
+    b.F.lathe(0, 0, 0, [[r, 0], [r, h - 0.035], [r - 0.035, h]], kerb, { ...geo, top: false, ks: [0.8, 0.95, 1] });
+    b.F.lathe(0, 0, 0, [[r - 0.26, h], [r - 0.29, h - 0.012]], kerb, { ...geo, top: false, ks: [1, 0.9] });
+    const farben = DECO.farben.map((f) => mix(f, kerb, 0.28));
+    const punkt = (i, radius) => [Math.sin(i * TAU / seg) * radius * (o.sx ?? 1), h, Math.cos(i * TAU / seg) * radius * (o.sz ?? 1)];
+    for (let i = 0; i < seg; i++) {
+      const p = punkt(i, r - 0.035);
+      const q = punkt(i + 1, r - 0.035);
+      const innen = punkt(i + 1, r - 0.26);
+      const start = punkt(i, r - 0.26);
+      const ton = farben[i % 2];
+      if (DECO.mosaik === 'streifen') b.F.quad(p, q, innen, start, ton);
+      else if (DECO.mosaik === 'zacken') {
+        b.F.poly([p, q, innen], ton);
+        b.F.poly([innen, start, p], kerb);
+      } else {
+        const ecken = [p, q, innen, start];
+        const mitte = ecken.map((u, j) => u.map((v, k) => (v + ecken[(j + 1) % 4][k]) / 2));
+        b.F.poly(mitte, ton);
+        ecken.forEach((v, j) => b.F.poly([v, mitte[j], mitte[(j + 3) % 4]], kerb));
+      }
+    }
+  } else {
+    b.F.lathe(0, 0, 0, [[r, 0], [r, h - 0.035], [r - 0.035, h], [r - 0.26, h], [r - 0.29, h - 0.012]], kerb, { ...geo, top: false, ks: [0.8, 0.95, 1, 1, 0.9] });
+  }
   const y = h - 0.012;
   const rings = lo ? [r - 0.29, 0] : [r - 0.29, r * 0.78, r * 0.74, r * 0.5, r * 0.46, 0];
   const cols = lo ? [a] : [a, c, a, c, a];
@@ -247,7 +272,7 @@ export function statueRecol(mat, stone, robe) {
 export function figureAt(b, x, y, z, ry, h) {
   const rc = b.recol;
   b.recol = DECO.statue;
-  placeFigure(b, DECO.fig, x, y, z, ry, h * (FIG_H[DECO.fig] ?? 1), DECO.figOpt);
+  placeFigure(b, DECO.fig, x, y, z, ry, h * (FIG_H[DECO.fig] ?? 1) * (DECO.statur ?? 1), DECO.figOpt);
   b.recol = rc;
   DECO.placed = true;
 }

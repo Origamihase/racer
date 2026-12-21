@@ -288,7 +288,7 @@ defs.maypole = {
 
 
 // --- Kleinstadt: Reihenhäuser mit Läden ----------------------------------------------------------------------
-const TOWN = [0xffe9b8, 0xf7c9b0, 0xd8ecf5, 0xe6f2d5, 0xf4d6e0, 0xfaf7f0, 0xf2d9a0, 0xe8b89a, 0xcfe3c0];
+const TOWN = [WALLS[1], WALLS[2], WALLS[3], WALLS[4], WALLS[5], WALLS[6], WALLS[0], 0xe8b89a, 0xcfe3c0];
 const tints = (...i) => i.map((k) => TOWN[k]);
 const ROOF = PAL.roof;
 const T3 = { d: 11, terrace: true, ground: 'shop', flowers: [PAL.red, PAL.signYellow, PAL.blossom[0]] };

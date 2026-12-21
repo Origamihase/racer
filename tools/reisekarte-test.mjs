@@ -1,0 +1,96 @@
+// Von den fünf Reisegebieten über die Überfahrt bis zur Bilderleiste im Abspann.
+import assert from 'node:assert/strict';
+import { calls, ctx2d, node, all, installDom } from './lib/fakedom.mjs';
+import { places, findPlace, edges } from '../src/map/graph.js';
+import { project, PLACE_BY_INDEX, bucketOf, worldBucket } from '../src/map/mapview.js';
+import { travelAreas, drawMapLabels, tripLabels } from '../src/ui/maplabels.js';
+import { MapScreen } from '../src/ui/mapscreen.js';
+import { Menus } from '../src/ui/menus.js';
+import { NaviScreen } from '../src/map/navview.js';
+import { drawCompactNavi } from '../src/ui/drone-hud.js';
+import { fountainName } from '../src/world/kit/layout.js';
+
+installDom();
+globalThis.window = { devicePixelRatio: 1 };
+
+const hanau = findPlace('Hanau');
+const tokio = findPlace('Tokio');
+const areas = travelAreas([hanau, tokio, hanau]);
+assert.equal(areas.reduce((n, a) => n + a.count, 0), places.length);
+assert.equal(areas.reduce((n, a) => n + a.flights.size, 0), edges.filter((e) => e.kind === 'flug').length);
+assert.deepEqual(areas.filter((a) => a.active).map((a) => a.title), ['Europa', 'Japan']);
+assert.equal(areas.reduce((n, a) => n + a.visited, 0), 2);
+assert.equal(travelAreas(places.map((p) => p.i)).every((a) => a.count === a.visited), true);
+
+const k = new MapScreen();
+k.card = node('div');
+k.placed = true;
+for (const [width, height] of [[320, 568], [390, 844], [640, 360], [844, 390], [1920, 1080]]) {
+  k.root = { getBoundingClientRect: () => ({ width, height }) };
+  k.canvas = node('canvas');
+  k.resize();
+  k.zoomBy(0.001);
+  const { x, y, s } = k.fly;
+  assert.ok(worldBucket(bucketOf(s)));
+  Object.assign(k, { x, y, scale: s, fly: null });
+  const boxes = drawMapLabels(ctx2d(), k.viewNow(), areas, true);
+  assert.equal(boxes.length, areas.length, width + ' px');
+  k.regionHits = boxes;
+  for (const q of boxes) {
+    assert.ok(q.l >= 0 && q.t > 0 && q.r <= width && q.b <= height);
+    for (const p of boxes) {
+      if (p !== q) assert.ok(p.l >= q.r || p.r <= q.l || p.b <= q.t || p.t >= q.b);
+    }
+    k.tap((q.l + q.r) / 2, (q.t + q.b) / 2, 0);
+    assert.equal(k.painter.flights, q.area.flights);
+    assert.equal(k.fly.x, q.area.x);
+    assert.equal(k.fly.y, q.area.y);
+    assert.ok(!worldBucket(bucketOf(k.fly.s)));
+  }
+}
+
+assert.deepEqual(tripLabels(null), []);
+const nav = { trip: { target: hanau }, route: {}, pose: project(50, 9), instruction: () => ({ toTarget: '8,0 km' }) };
+const labels = tripLabels(nav);
+assert.equal(labels[0].title, 'Du bist hier');
+assert.equal(labels[1].title, 'Hanau');
+assert.equal(labels[1].sub, '8,0 km · ' + fountainName(places[hanau]));
+assert.equal(labels[1].x, PLACE_BY_INDEX[hanau].x);
+
+const navi = new NaviScreen();
+const p = { x: 3, y: 1 };
+assert.equal(navi.routeDistance2({ pts: [0, 0, 5, 0] }, p), 1);
+assert.equal(navi.routeDistance2({ pts: [3, 5, 3, 6] }, p), 16);
+
+const ctx = ctx2d();
+const text = [];
+ctx.fillText = (s) => text.push(s);
+ctx.measureText = (s) => ({ width: String(s).length * Number(/(\d+)px/.exec(ctx.font)[1]) * 0.56 });
+for (const [kind, name, label] of [['faehre', 'Fähre', 'Fähre'], ['zug', 'Autozug', 'Autozug'], ['zug', 'Eurotunnel', 'Eurotunnel'], ['flug', 'Luftfracht', 'Frachtflug']]) {
+  for (const f of [0, 0.42, 1]) {
+    text.length = 0;
+    navi.drawBanner(ctx, {}, 652, 'dark', { kind, name, f }, 'Tokio');
+    assert.ok(text.includes(Math.round(f * 100) + ' %'));
+    assert.ok(text.some((t) => t.startsWith(label) && t.endsWith('Tokio')));
+  }
+}
+for (const say of ['800 m', '6,8 km']) {
+  text.length = 0;
+  drawCompactNavi(ctx, 266, 138, { turn: 'exit', dist: 800, say, no: 7, head: 'Ausfahrt Hanau' });
+  assert.deepEqual(text, [say, '7', 'Hanau']);
+}
+
+// Dieselbe Reihenfolge und dieselben Nummern wie auf der Karte, auch mit Ladestopp und fehlendem Bild.
+const marks = [{ type: 'brunnen', n: 7, place: hanau }, { type: 'laden' }, { type: 'brunnen', n: 8, place: tokio, way: true }];
+const card = node('div');
+const menu = Object.create(Menus.prototype);
+menu.routeBlock(card, { route: { marks }, pics: new Map([[7, 'standbild']]) });
+const left = all(card).find((e) => e.className === 'route-left');
+assert.deepEqual(left.kids.map((e) => e.className), ['route-map-wrap', 'over-eps', 'route-legend']);
+const strip = all(left.kids[1]);
+assert.deepEqual(strip.filter((e) => e.className === 'eps-n').map((e) => e.textContent), ['7', '8']);
+assert.equal(strip.find((e) => e.tag === 'img').src, 'standbild');
+assert.equal(strip.filter((e) => e.tag === 'canvas').length, 1);
+assert.ok(left.textContent.includes('unterwegs'));
+assert.equal(calls.bad, 0);
+console.log('Reisekarte: Regionen, Zoom, Ziel, vier Überfahrten, Handy und Bilderleiste geprüft.');

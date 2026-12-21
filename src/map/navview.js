@@ -37,7 +37,7 @@ const smooth01 = (t) => {
 };
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 /** Farben der Karten über der Karte (fast deckend: keine Ortspunkte scheinen durch). */
-const CARD = { light: 'rgba(32,34,38,0.96)', dark: 'rgba(10,11,13,0.96)' };
+const CARD = { light: '#102e40', dark: '#091a2b' };
 // so viele Sekunden nach einer Neuplanung der Fahrt steht „Route wird neu berechnet“ unter der Ansage
 const REROUTE_NOTE = 2.4;
 /** Ansagen, die eine Stelle auf dem Weg meinen (Überfahrten). */
@@ -828,7 +828,7 @@ export class NaviScreen {
       drawTransitShape(ctx, hop.kind, ox, oy - bounce * 26, 1.05 + bounce * 0.25, TRANSIT_COLOR[hop.kind] || '#4d86c6');
     } else drawGroundCar(ctx, ox, oy, 40, cam.c, theme === 'dark' ? 'rgba(76,141,255,0.24)' : 'rgba(47,111,228,0.17)', -this.phiOff);
 
-    this.drawBanner(ctx, ins, w, theme, hop);
+    this.drawBanner(ctx, ins, w, theme, hop, places[m.trip.target]?.name);
     if (rerouting) this.drawReroute(ctx, w, theme, m.reroute);
     this.drawBottom(ctx, m, ins, nav, w, h, theme);
     ctx.restore();
@@ -1277,7 +1277,7 @@ export class NaviScreen {
     }
     ctx.globalAlpha = base;
     // gefahrener Weg und Route (nach einem neuen Ziel wächst sie vom Auto aus nach vorn); eine Spur breit, wo es geht
-    const wRt = clamp(1.9 * q, 3, 6);
+    const wRt = clamp(1.9 * q, 4.8, 6);
     if (sc.trail.length >= 4) {
       const g = G(sc.trail);
       this.band(ctx, g, wRt + 1.5, T.drivenCase);
@@ -2169,8 +2169,8 @@ export class NaviScreen {
     if (a1 <= a0) return;
     const G = this.ground(L.slice(a0, a1));
     this.band(ctx, G, 11, T.routeGlow);
-    this.band(ctx, G, 6.5, T.routeCase);
-    this.band(ctx, G, 4.5, T.route);
+    this.band(ctx, G, 8, T.routeEdge);
+    this.band(ctx, G, 6, T.route);
     // Überfahrten auf der Route gestrichelt in ihrer Farbe
     for (const mp of L.map) {
       if (mp.kind !== 'transit' || mp.a1 < a0) continue;
@@ -2198,12 +2198,37 @@ export class NaviScreen {
     }
   }
 
+  // Abstand zur Route in Kartenkoordinaten. Beim Zoomen bleibt die Linie dieselbe,
+  // nur der Vergleich mit der Breite des sichtbaren Korridors ändert sich.
+  routeDistance2(line, p) {
+    if (this.focusLine !== line) {
+      this.focusLine = line;
+      this.placeDistances = new Map();
+    }
+    if (this.placeDistances.has(p)) return this.placeDistances.get(p);
+    const pts = line.pts;
+    let best = Infinity;
+    for (let i = 2; i < pts.length; i += 2) {
+      const x = p.x - pts[i - 2];
+      const y = p.y - pts[i - 1];
+      const dx = pts[i] - pts[i - 2];
+      const dy = pts[i + 1] - pts[i - 1];
+      const t = clamp((x * dx + y * dy) / (dx * dx + dy * dy || 1), 0, 1);
+      best = Math.min(best, (x - t * dx) ** 2 + (y - t * dy) ** 2);
+    }
+    this.placeDistances.set(p, best);
+    return best;
+  }
+
   /** Ortsnamen und Autobahnschilder, ohne dass sich etwas überdeckt; Karten, Auto, Fahne und Handlungsknopf bleiben frei. */
   drawLabels(ctx, m, T, w, h, flagAt, tags, visited) {
     const tv = this.tv;
     const v = this.view;
     const b = bucketOf(v.scale);
+    const focus = this.ov === 'out' || m.hop ? m.route?.line : null;
     const vis = visiblePlaces(b);
+    // Auch kleine Ziele bekommen in der Übersicht einen Namen.
+    const goal = m.trip.target;
     const bs = bucketScale(b);
     const yTop = this.cam.k > 0 ? FOG_Y[1] : 0;
     const [x0, y0, x1, y1] = tv.bounds(40, yTop);
@@ -2211,25 +2236,30 @@ export class NaviScreen {
     const cands = [];
     const dots = [];
     let n = 0;
-    for (const i of vis) {
+    for (const i of focus && goal >= 0 && !vis.has(goal) ? [goal, ...vis] : vis) {
       const p = PLACE_BY_INDEX[i];
       if (p.x < x0 || p.x > x1 || p.y < y0 || p.y > y1) continue;
       tv.toScreen(p.x, p.y, o);
       if (!(o[2] > 0) || o[1] < yTop - 30 || o[1] > h + 30 || o[0] < -200 || o[0] > w + 200) continue;
+      if (focus && i !== goal) {
+        // Platz für den eigenen Standort lassen, die Übersicht liest sich von dort zum Ziel.
+        if (Math.hypot(o[0] - w / 2, o[1] - h * this.carY) < 46) continue;
+        if (this.routeDistance2(focus, p) * v.scale ** 2 > 32 ** 2) continue;
+      }
       const k = upright(o[2]);
       const city = isCity(p);
-      const size = Math.round((city ? 21 : 18) * k);
+      const size = Math.round((i === goal ? 27 : 21) * k);
       const font = `${city ? 700 : 600} ${size}px ${FONT}`;
       ctx.font = font;
       const tw = ctx.measureText(p.name).width;
       const r = dotRadius(p, bs) * 1.3 * o[2];
       dots.push({ x: p.x, y: p.y, r });
-      cands.push({ x: p.x, y: p.y, w: tw + 6, h: size + 4, r, key: 'p' + i, text: p.name, font, imp: p.imp + (i === m.trip.target ? 10 : 0) });
+      cands.push({ x: p.x, y: p.y, w: tw + 6, h: size + 4, r, key: 'p' + i, text: p.name, font, imp: p.imp + (i === goal ? 10 : 0) });
       if (++n > 60) break;
     }
     // Schilder: Mitte der Autobahn-Etappen im Bild (die längsten zuerst), höchstens sechs
     const shields = [];
-    for (const mk of netData().marks) {
+    for (const mk of focus ? [] : netData().marks) {
       if (mk.kind !== 'ab' && mk.kind !== 'land') continue;
       if (mk.x < x0 || mk.x > x1 || mk.y < y0 || mk.y > y1) continue;
       if (mk.len * v.scale < 140) continue;
@@ -2243,6 +2273,7 @@ export class NaviScreen {
       s.w = Math.max(s.h * 1.25, ctx.measureText(s.text).width + s.h * 0.55) + 4;
     }
     const all = cands.concat(shields).sort((a, c) => c.imp - a.imp);
+    if (focus && all.length > 4) all.length = 4;
     // frei bleiben: Dunst und Ansage oben, Karten unten, Auto, Fahne
     const avoid = [[0, 0, w, Math.max(this.top, yTop)], [0, h - GOAL.h - GOAL.gap - 6, w, h], [w / 2 - 34, h * this.carY - 30, w / 2 + 34, h * this.carY + 26]];
     if (flagAt) avoid.push([flagAt[0] - 6 * flagAt[2], flagAt[1] - 40 * flagAt[2], flagAt[0] + 26 * flagAt[2], flagAt[1] + 4]);
@@ -2267,6 +2298,7 @@ export class NaviScreen {
       ctx.fillText(c.text, L.x + 3, L.y + c.h / 2 + 1);
     }
     this.prev = prev;
+    if (focus) return;
     // besuchte Orte: ein Herz statt des Punkts; Orte mit Kaugummiautomat (world/xxl/kaugummi.js): oben links daneben
     // ein kleiner Automat
     for (const c of cands) {
@@ -2288,7 +2320,7 @@ export class NaviScreen {
    * Schrift kleiner, dann tritt die kürzere Fassung an (Ort statt Brunnen, „bei“ statt „bei Ausfahrt“), zuletzt wird
    * der Name gekürzt. Liefert den gezeigten Text (für Prüfstände).
    */
-  drawBanner(ctx, ins, w, theme, hop) {
+  drawBanner(ctx, ins, w, theme, hop, goal) {
     const x = 14;
     const y = LINE.y;
     const bw = w - 28;
@@ -2296,12 +2328,38 @@ export class NaviScreen {
     ctx.fillStyle = CARD[theme];
     rrect(ctx, x, y, bw, bh, 16);
     ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.1)';
+    ctx.fillStyle = theme === 'dark' ? '#07586a' : '#00736f';
     rrect(ctx, x + 8, y + 8, bh - 16, bh - 16, 11);
     ctx.fill();
     drawTurnIcon(ctx, hop ? hop.kind : ins.turn === 'none' ? 'straight' : ins.turn, x + bh / 2, y + bh / 2, bh - 24, '#ffffff');
     const tx = x + bh + 6;
     const room = x + bw - 14 - tx;
+    if (hop && Number.isFinite(hop.f)) {
+      const name = hop.name === 'Luftfracht' ? 'Frachtflug' : hop.name;
+      const f = clamp(hop.f, 0, 1);
+      const mid = y + bh / 2;
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#a2f9ef';
+      ctx.font = `700 21px ${FONT}`;
+      const percent = Math.round(f * 100) + ' %';
+      ctx.fillText(percent, tx + room, mid);
+      const textWidth = room - ctx.measureText(percent).width - 14;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `700 25px ${FONT}`;
+      const label = fit(ctx, goal ? name + '  ·  ' + goal : name, textWidth);
+      ctx.fillText(label, tx, mid);
+      ctx.fillStyle = '#315268';
+      rrect(ctx, tx, y + bh - 11, room, 4, 2);
+      ctx.fill();
+      if (f > 0) {
+        ctx.fillStyle = '#61f9cd';
+        rrect(ctx, tx, y + bh - 11, room * f, 4, Math.min(2, room * f / 2));
+        ctx.fill();
+      }
+      return label;
+    }
     const L = naviLine(ins, hop);
     const mid = y + bh / 2 + 1;
     ctx.textAlign = 'left';
@@ -2324,7 +2382,9 @@ export class NaviScreen {
     };
     let pick = null;
     for (const parts of L.forms) {
-      for (let k = 1; k >= 0.7 - 1e-9; k -= 0.04) {
+      // Auch die kleinste Schrift (20 px) versuchen, ehe der Brunnen aus dem Ziel fällt.
+      for (let step = 0; step <= 8; step++) {
+        const k = Math.max(0.7, 1 - step * 0.04);
         if (measure(parts, k) <= room) {
           pick = { parts, k };
           break;
@@ -2368,7 +2428,7 @@ export class NaviScreen {
         continue;
       }
       // der Ort oder die Ausfahrt hell wie auf dem Schild, das Übrige etwas ruhiger
-      ctx.fillStyle = q.name ? '#ffffff' : '#c9d6ff';
+      ctx.fillStyle = q.name ? '#ffffff' : '#a2f9ef';
       ctx.fillText(q.t, cx, mid);
       cx += ctx.measureText(q.t).width;
       shown.push(q.t);
@@ -2437,7 +2497,7 @@ export class NaviScreen {
       ctx.fillStyle = 'rgba(255,255,255,0.75)';
       ctx.fillText(odo, x + bw - 16, mid);
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#c9d6ff';
+      ctx.fillStyle = '#a2f9ef';
       ctx.fillText(shrink(ctx, nav.wait || '⏳ Warte auf das nächste Gebot …', bw - ow - 50, 600, 20, 16), x + 16, mid);
       return;
     }
@@ -2447,16 +2507,25 @@ export class NaviScreen {
     const eta = nav.eta || (isFinite(ins.clock) && nav.clockMin !== undefined ? 'Ankunft ' + clock(this.arrivalMinute(trip.target, nav.clockMin + ins.clock / 60)) : '');
     // die Entfernung zum Ziel in Worten: dieselbe wie in der HUD-Zeile und, im Zielort, in der Ansage (fmtDistance)
     const right = ins.toTarget + (eta ? ' · ' + eta : '');
+    // Bei langen Brunnennamen dürfen die Kilometer und die Ankunft etwas kleiner werden,
+    // wenn dadurch noch das ganze Ziel Platz hat. Der Ort behält immer alle Zusätze.
+    const goal = '⛲ ' + goalName(pl);
+    ctx.font = `700 15px ${FONT}`;
+    const need = ctx.measureText(goal).width;
     ctx.font = `600 20px ${FONT}`;
-    const rw = ctx.measureText(right).width;
+    let room = bw - 46 - ctx.measureText(right).width;
+    if (need > room) {
+      ctx.font = `600 18px ${FONT}`;
+      const wider = bw - 46 - ctx.measureText(right).width;
+      if (need <= wider) room = wider;
+      else ctx.font = `600 20px ${FONT}`;
+    }
     ctx.textAlign = 'right';
     ctx.fillStyle = '#ffffff';
     ctx.fillText(right, x + bw - 16, mid - 1);
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#c9d6ff';
-    // das Ziel: der Brunnen und sein Ort, der Name wie auf der Ortstafel; lange Namen kleiner gesetzt, nie um einen
-    // Zusatz gekürzt – passt beides nicht, steht der Ort allein da
-    ctx.fillText(shrink(ctx, prefer(ctx, '⛲ ' + goalName(pl), '⛲ ' + pl.name, bw - rw - 46, 700, 15), bw - rw - 46, 700, 21, 15), x + 16, mid - 1);
+    ctx.fillStyle = '#a2f9ef';
+    ctx.fillText(shrink(ctx, need <= room ? goal : '⛲ ' + pl.name, room, 700, 21, 15), x + 16, mid - 1);
     this.drawProgress(ctx, trip.target, x + 16, cy + bh - 5, bw - 32, km);
   }
 
@@ -2569,13 +2638,6 @@ function naviLineSim(ins, hop) {
 }
 
 /** Text in die Breite: erst die Schrift von px bis minPx verkleinern, dann kürzen (setzt ctx.font). */
-/** text, wenn er in der kleinsten Schrift (minPx) in maxW passt, sonst alt (wo es eines gibt). */
-function prefer(ctx, text, alt, maxW, weight, minPx) {
-  if (!alt) return text;
-  ctx.font = `${weight} ${minPx}px ${FONT}`;
-  return ctx.measureText(text).width <= maxW ? text : alt;
-}
-
 function shrink(ctx, text, maxW, weight, px, minPx) {
   for (let size = px; size >= minPx; size--) {
     ctx.font = `${weight} ${size}px ${FONT}`;

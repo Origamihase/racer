@@ -57,9 +57,13 @@ const src = (f) => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8')
 {
   await import('../src/world/sky.js');
   const ch = THREE.ShaderChunk.shadowmap_pars_fragment;
-  const pcf = ch.slice(ch.indexOf('#if defined( SHADOWMAP_TYPE_PCF )'), ch.indexOf('#elif defined( SHADOWMAP_TYPE_VSM )'));
+  const pcf = ch.slice(ch.indexOf('float getShadow( sampler2DShadow'), ch.indexOf('#elif defined( SHADOWMAP_TYPE_VSM )'));
   ok(pcf.length > 100 && !pcf.includes('interleavedGradientNoise( gl_FragCoord'), 'Schatten: Die PCF-Abfragen drehen sich noch mit Rauschen nach Bildpunkten');
-  ok(/float phi = [\d.]+; radius \*= [\d.]+;/.test(pcf), 'Schatten: feste Lage der PCF-Abfragen fehlt');
+  // Der gemeinsame Filter von feiner und weiter Karte hängt nur an Schattenkoordinaten.
+  // Seine Gewichte und ihren Schwerpunkt prüft schattenbild-test über eine volle Texelbreite.
+  const filter = ch.match(/float cwShadow\([^{}]+\{([^{}]+)\}/)?.[1] ?? '';
+  ok(pcf.includes('shadow = cwShadow( shadowMap, shadowCoord.xyz, shadowMapSize )') && !pcf.includes('vogelDiskSample('), 'Schatten: PCF nutzt nicht den festen Texelfilter');
+  ok(filter.includes('floor( p )') && filter.includes('fract( p )') && !/gl_FragCoord|[Nn]oise/.test(filter), 'Schatten: Filter ist nicht am Texelraster verankert');
 }
 
 // --- 4. Frosch ohne Stroboskop ----------------------------------------------------------------------------------------

@@ -1,3 +1,4 @@
+import { istNacht } from '../tageszeit.js';
 // Teil der Regie einer Fahrt (Game, game.js): Ereignisse unterwegs: Blitzer, Polizei Gifhorn, Durchsagen, Rahmen, Elsa,
 // Funkloch, Elefantenrennen.
 // Die Methoden stehen hier, gehören aber zu Game – game.js hängt sie an (attachParts); this ist das Spiel.
@@ -172,7 +173,7 @@ export const FACTS = {
   // die [land]-Zeilen und Landstraßen-Durchsagen kamen dort und auf keiner Landstraße. Die Landstraße heißt in trip.js
   // 'land'.)
   land: (g) => g.roadKind() === 'land',
-  spaet: (g) => Math.floor(g.clock / 60) % 24 >= 20 || Math.floor(g.clock / 60) % 24 < 5,
+  spaet: (g) => istNacht(g.clock),
   mau: (g) => g.eco.level <= 1,
   links: (g) => !!g.left && g.left.open,
   // nichtrechts: der Wagen fährt nicht auf der rechten Spur (mehr als eine halbe Spur links von der rechtesten
@@ -629,6 +630,51 @@ export class EreignissePart {
     this.extraDurchsage(fillTemplate(d.text, { ort }), d.voice, name, { goal: false, wait: kind === 'ort' ? 40 : 60, still });
   }
 
+  /** Kauf und Ausführung gehören zusammen. Standstreifentante lässt die Hupe in Ruhe. */
+  liveAktion(a, name) {
+    if (a.id === 'hupe' && name === 'Standstreifentante') return;
+    this.donate(name, a.price, a.name, { label: 'Aktionen' });
+    this.eco.cheer('funny');
+    if (a.id === 'trunk') {
+      this.fx.trunk(7);
+      this.burst(CHAT.trunk, 3, 2.5);
+      // die Kofferraum-Kamera ist ein Zoom, und darin liegt das Fleetball-Set (memes.js)
+      this.memes.trunk();
+    } else if (a.id === 'hupe') {
+      // (die Hupe ist Mini Adams eigene, ferngesteuert aus dem Chat: Der Rand sagt, wer gehupt hat – Testfahrt
+      // 11.12.2026: „Es hupt – aber wer hupt?“)
+      this.later(0.9, () => {
+        this.ui.toast(`📯 ${name} hupt per Fernsteuerung`, 'info', 'hupe');
+        this.honk(true);
+      });
+      this.later(1.4, () => this.chat('Bimmel hurra! 📯'));
+    } else if (a.id === 'heyomi') {
+      this.heyOmi(name);
+    } else if (a.id === 'wololo') {
+      // der Clip über die Effekte (Regler „Effekte“), danach bekehrt sich der Chat
+      this.later(0.9, () => this.audio.wololo());
+      this.later(2.4, () => this.burst(CHAT.wololo, 3, 2.5));
+    } else {
+      const text = pick(MEGAFON_WUENSCHE);
+      this.voiceUntil = Math.max(this.voiceUntil, this.t + 3);
+      // (nicht Stimme an Stimme mit einer Sprachdurchsage: Spricht eine, wartet der Wunsch, bis sie verklungen ist)
+      this.later(Math.max(1, this.said.end + DS.quiet - this.t), () => {
+        // hat inzwischen eine Szene begonnen (Folge, Ladestopp), entfällt er: Dort spricht nur die Szene
+        if (this.tv || this.charging || this.automat) return;
+        // Mini Adam ruft den Wunsch durchs Megafon – mit seiner Stimme
+        let line = null;
+        // (gekauft: Er wartet länger als das Übliche, STALE.sonst, bevor er verfällt. Das Megafon klingt mit dem Satz,
+        // wenn er dran ist – opts.gong, wie OMIs Gong und der Zweiklang des Studios. Code-Audit 11 R43-D3, 20.12.2026:
+        // Es klang beim Einreihen, mitten in einen Satz von OMI oder dem Studio, und kurz vor einer Folge gekauft gut
+        // 25 s vor dem Wunsch, der hinter der Folge wartete – oder ganz ohne ihn, wenn er dort verfiel.)
+        const gong = { sec: 0, ton: () => this.audio.megafon() };
+        const dur = this.speech.say(text, 'adam', { stale: 30, gong, onStart: (dd) => (line = this.ui.megafon(text, dd + 1, name)), onDrop: () => line && (line.t = 0) });
+        if (!dur) return;
+        this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + 0.6);
+      });
+    }
+  }
+
   // --- Ereignisse ------------------------------------------------------------------
   updateEvents(dt, camera) {
     const p = this.player;
@@ -711,47 +757,7 @@ export class EreignissePart {
       // Folge – wie die Hymne mindestens HYMNE_VOR_FOLGE Sekunden davor: Er spricht nie in sie, wartet hinter ihr und
       // verfiel dort nach seiner Frist bezahlt und ungehört. Code-Audit 11 R43-D4, 20.12.2026)
       const a = pick(AKTIONEN.filter((x) => (!x.needs || this.up[x.needs]) && (x.id !== 'heyomi' || this.heyOmiKaufbar()) && (x.id !== 'megafon' || this.folgeIn() >= HYMNE_VOR_FOLGE)));
-      const name = viewerName();
-      this.donate(name, a.price, a.name, { label: 'Aktionen' });
-      this.eco.cheer('funny');
-      if (a.id === 'trunk') {
-        this.fx.trunk(7);
-        this.burst(CHAT.trunk, 3, 2.5);
-        // die Kofferraum-Kamera ist ein Zoom, und darin liegt das Fleetball-Set (memes.js)
-        this.memes.trunk();
-      } else if (a.id === 'hupe') {
-        // (die Hupe ist Mini Adams eigene, ferngesteuert aus dem Chat: Der Rand sagt, wer gehupt hat – Testfahrt
-        // 11.12.2026: „Es hupt – aber wer hupt?“)
-        this.later(0.9, () => {
-          this.ui.toast(`📯 ${name} hupt per Fernsteuerung`, 'info', 'hupe');
-          this.honk(true);
-        });
-        this.later(1.4, () => this.chat('Bimmel hurra! 📯'));
-      } else if (a.id === 'heyomi') {
-        this.heyOmi(name);
-      } else if (a.id === 'wololo') {
-        // der Clip über die Effekte (Regler „Effekte“), danach bekehrt sich der Chat
-        this.later(0.9, () => this.audio.wololo());
-        this.later(2.4, () => this.burst(CHAT.wololo, 3, 2.5));
-      } else {
-        const text = pick(MEGAFON_WUENSCHE);
-        this.voiceUntil = Math.max(this.voiceUntil, this.t + 3);
-        // (nicht Stimme an Stimme mit einer Sprachdurchsage: Spricht eine, wartet der Wunsch, bis sie verklungen ist)
-        this.later(Math.max(1, this.said.end + DS.quiet - this.t), () => {
-          // hat inzwischen eine Szene begonnen (Folge, Ladestopp), entfällt er: Dort spricht nur die Szene
-          if (this.tv || this.charging || this.automat) return;
-          // Mini Adam ruft den Wunsch durchs Megafon – mit seiner Stimme
-          let line = null;
-          // (gekauft: Er wartet länger als das Übliche, STALE.sonst, bevor er verfällt. Das Megafon klingt mit dem Satz,
-          // wenn er dran ist – opts.gong, wie OMIs Gong und der Zweiklang des Studios. Code-Audit 11 R43-D3, 20.12.2026:
-          // Es klang beim Einreihen, mitten in einen Satz von OMI oder dem Studio, und kurz vor einer Folge gekauft gut
-          // 25 s vor dem Wunsch, der hinter der Folge wartete – oder ganz ohne ihn, wenn er dort verfiel.)
-          const gong = { sec: 0, ton: () => this.audio.megafon() };
-          const dur = this.speech.say(text, 'adam', { stale: 30, gong, onStart: (dd) => (line = this.ui.megafon(text, dd + 1, name)), onDrop: () => line && (line.t = 0) });
-          if (!dur) return;
-          this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + 0.6);
-        });
-      }
+      this.liveAktion(a, viewerName());
     }
 
     // Sammelaktion: Aktions-Bot Claudia nennt das Ziel, der Chat legt zusammen (die Beiträge meldet die

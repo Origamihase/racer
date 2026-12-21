@@ -844,7 +844,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
     for (const [re, key] of RULES) if (re.test(d.text)) ok(when.includes(key), `Durchsage „${d.text}“ behauptet etwas (${key}) ohne when`);
     ok(!/Ich biete|Neues Ziel/.test(d.text), `Durchsage gibt ein Gebot vor, das es nicht gibt: ${d.text}`);
   }
-  // … und spaet an der Reiseuhr (game.clock, Start 18 Uhr): Die dunkle Landstraße kommt ab 20 Uhr bis zum Ende der Nacht
+  // … und spaet an der Reiseuhr (game.clock, Start 10 Uhr): Die dunkle Landstraße kommt ab 20 Uhr bis zum Ende der Nacht
   // um 5 Uhr, vorher nicht (Eigentümer, 19.12.2026, „Nur abends“: „Sie kommt auf der Landstraße erst ab 20 Uhr Reiseuhr“)
   {
     const g = makeStream({ driver: DRIVERS.mittel, seed: 3 }).game;

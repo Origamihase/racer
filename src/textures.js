@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { mulberry32 } from './util.js';
 import { schriftTextur } from './schrift.js';
+import { farbfeld } from './world/oberflaeche.js';
 import { PAL } from './world/kit/palette.js';
 
 let maxAniso = 8;
@@ -87,15 +88,29 @@ function blotches(ctx, W, H, n, rMin, rMax, colors, seed) {
  * Autobahntextur (ROAD.width × ROAD.texLength), den die Kachel abdeckt: Flecken und Körner je Quadratmeter bleiben gleich.
  */
 export function asphaltBase(ctx, W, H, k = 1) {
-  // ruhig (Stylized 3D, Paket P4): feines Korn höchstens ±3 Stufen (vorher ±4,5), Flecken und Zuschlagkörner auf ein
-  // Drittel, die Körner mit halbem Kontrast. Aus der Fahrt flirrten Tausende Pünktchen; die Markierungen bleiben scharf.
-  noiseFill(ctx, W, H, [116, 113, 106], 6, 7, 1);
-  // Pixel je Meter im Verhältnis zur Autobahntextur (1024 × 1024)
-  const px = Math.sqrt((W * H) / (1024 * 1024) / k);
-  blotches(ctx, W, H, Math.round(15 * k), 50 * px, 150 * px, ['rgba(255,255,255,0.03)', 'rgba(40,42,48,0.035)'], 42);
-  // Zuschlagkörner: einzelne helle und dunkle Pünktchen
-  noiseSpeckle(ctx, W, H, Math.round(870 * k), 'rgba(176,176,172,0.11)', 13);
-  noiseSpeckle(ctx, W, H, Math.round(730 * k), 'rgba(70,72,78,0.1)', 14);
+  // Großer Farbverlauf, verdichtete Stellen und rundes Splittkorn. Das feine Pixelrauschen
+  // bleibt auf ±3 begrenzt. Die Mip-Stufen mitteln das Korn mit der Entfernung aus.
+  const bild = ctx.getImageData(0, 0, W, H);
+  const d = bild.data;
+  const rnd = mulberry32(7);
+  const meter = Math.sqrt(k * ROAD.width * ROAD.texLength);
+  const breite = k === 1 ? ROAD.width : meter, laenge = k === 1 ? ROAD.texLength : meter;
+  const feld = (n, seed) => farbfeld(W, H, Math.max(1, Math.round(breite * n)), Math.max(1, Math.round(laenge * n)), seed);
+  const grund = feld(0.7, 45), fleck = feld(4, 17), splitt = feld(13, 9);
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const i = (y * W + x) * 4;
+      const ton = grund(x, y);
+      const n = ton * 4 + fleck(x, y) * 5 + splitt(x, y) * 9 + (rnd() - 0.5) * 6;
+      d[i] = 96 + n + ton * 1.8;
+      d[i + 1] = 93 + n;
+      d[i + 2] = 91 + n - ton * 1.4;
+      d[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(bild, 0, 0);
+  noiseSpeckle(ctx, W, H, Math.round(4400 * k), 'rgba(217,200,170,0.22)', 13);
+  noiseSpeckle(ctx, W, H, Math.round(3500 * k), 'rgba(46,45,46,0.26)', 14);
 }
 
 export function roadTexture() {
@@ -111,13 +126,22 @@ export function roadTexture() {
   // Standstreifen eine Spur heller
   ctx.fillStyle = 'rgba(255,255,255,0.045)';
   ctx.fillRect(7.8, 0, ROAD.right - 7.8, L);
+  // Am Rand sammeln sich Staub und Kies, unter der Planke ist der Belag etwas dunkler.
+  for (const [x, vor] of [[ROAD.left, 1], [ROAD.right, -1]]) {
+    const g = ctx.createLinearGradient(x, 0, x + vor * 0.8, 0);
+    g.addColorStop(0, 'rgba(57,44,31,0.42)');
+    g.addColorStop(0.42, 'rgba(227,195,144,0.16)');
+    g.addColorStop(1, 'rgba(227,195,144,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(x, 0, vor * 0.8, L);
+  }
   // sanfte Spurrillen, wo die Reifen rollen
   for (let l = 0; l < 4; l++) {
     const cx = ROAD.laneCenter(l);
     for (const off of [-0.88, 0.88]) {
       const g = ctx.createLinearGradient(cx + off - 0.5, 0, cx + off + 0.5, 0);
       g.addColorStop(0, 'rgba(52,54,60,0)');
-      g.addColorStop(0.5, 'rgba(52,54,60,0.11)');
+      g.addColorStop(0.5, 'rgba(52,54,60,0.19)');
       g.addColorStop(1, 'rgba(52,54,60,0)');
       ctx.fillStyle = g;
       ctx.fillRect(cx + off - 0.5, 0, 1, L);
@@ -174,8 +198,8 @@ export function grassTexture() {
   const c = canvas(S, S);
   const ctx = c.getContext('2d');
   const g = ctx.createLinearGradient(0, 0, S, 0);
-  const A = grasston(1.05);
-  const B = grasston(0.95);
+  const A = grasston(1.015);
+  const B = grasston(0.91);
   // vier Streifen je 1,5 m, weich ineinander
   for (let i = 0; i < 4; i++) {
     const col = i % 2 ? B : A;
@@ -188,6 +212,20 @@ export function grassTexture() {
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, S, S);
   blotches(ctx, S, S, 40, 24, 70, [grasston(1.25, 0.13), grasston(0.68, 0.12)], 3);
+  // Kurzes Gras unter der Leitplanke. Dasselbe weiche Korn wie auf der Wiese dahinter.
+  const bild = ctx.getImageData(0, 0, S, S);
+  const gras = farbfeld(S, S, 28, 26, 12);
+  const halm = farbfeld(S, S, 120, 84, 16);
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      const i = (y * S + x) * 4;
+      const n = gras(x, y) * 14 + halm(x, y) * 20;
+      bild.data[i] += n * 1.15;
+      bild.data[i + 1] += n * 0.86;
+      bild.data[i + 2] += n * 0.47;
+    }
+  }
+  ctx.putImageData(bild, 0, 0);
   // Blumen (Gänseblümchen, Löwenzahn, Klee) als weiche Tupfer auf einem verwackelten Raster: gleichmäßig verteilt,
   // damit die Kachel nicht auffällt
   const rnd = mulberry32(8);
@@ -198,7 +236,7 @@ export function grassTexture() {
       const x = ((i + 0.2 + rnd() * 0.6) / N) * S;
       const y = ((j + 0.2 + rnd() * 0.6) / N) * S;
       const kind = rnd();
-      const r = 4 + rnd() * 2;
+      const r = 6 + rnd() * 3;
       const col = kind < 0.55 ? '255,255,255' : kind < 0.88 ? '255,224,74' : '246,169,196';
       const t = ctx.createRadialGradient(x, y, 0, x, y, r);
       t.addColorStop(0, `rgba(${col},0.85)`);

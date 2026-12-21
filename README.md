@@ -21,13 +21,28 @@ eines echten Orts.
 Gebaut für aktuelle Versionen von Google Chrome (Desktop). Tastatur, Gamepad und Touch werden unterstützt. Vollbild gibt
 es mit <kbd>F</kbd> oder dem Knopf „Vollbild“ (auf dem iPhone über Teilen → „Zum Home-Bildschirm“).
 
+## Diorama im Browser
+
+Die Landschaft hat runde Laubkronen, körnigen Asphalt und eine strukturierte Wiese. In den Orten
+kommen Pastellfassaden, Fensterläden mit Lamellen, Sonnenkacheln und farbige Schaufenster hinzu.
+Die Tasten <kbd>V</kbd> und <kbd>F</kbd> wechseln die Perspektive und schalten das Vollbild um.
+Mit <kbd>F8</kbd> erscheinen die gerenderten Bilder pro Sekunde und die interne Auflösung.
+Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerenderten Pixeln verwenden.
+„Auto“ kann die Auflösung je nach Last verringern.
+
 ## Worum geht's?
 
+- **Tag und Nacht** folgen der Reiseuhr. Jeder Stream beginnt um 10 Uhr. Von 18 bis 20 Uhr dämmert es,
+  nachts leuchten Scheinwerfer, Laternen und Fenster. Ab 5 Uhr wird es heller, um 7 Uhr ist wieder Tag.
+  Der Bildschirm schaltet automatisch auf das dunkle Farbschema.
 - **BrunnenTV XXL:** Jedes Navi-Ziel ist der Hauptbrunnen eines Orts, und das Navi nennt ihn
-  („Marktbrunnen, Würzburg“). Am Ziel hält Mini Adam neben dem Brunnen, kurbelt das Fahrerfenster herunter und
+  („Frankoniabrunnen, Würzburg“). Am Ziel hält Mini Adam neben dem Brunnen, kurbelt das Fahrerfenster herunter und
   macht mit dem Megafon BrunnenTV aus dem Auto: In jeder Folge ruft er tief und langgezogen „Schöner Brunnen!“,
   der Chat jubelt, OMI lobt den Brunnen, und die Folge kommt ins Album. Die Folge läuft bis zum Ende.
   Danach beginnt die nächste Navi-Runde.
+  Jeder der 427 Orte hat seinen [eigenen Brunnen](plan/BRUNNEN.md). In Düsseldorf schlagen zwei Kinder Rad,
+  in Zürich schwimmen Rosen im Becken und in Seattle springen die Strahlen aus einer Kuppel.
+  Herr Schönnbrun bewertet unter anderem die Spritzhöhe, die Zahl der Strahlen und die Symmetrie des sichtbaren Brunnens.
 - **Losfahren am Supercharger:** Der Stecker springt aus der Buchse, die Klappe schließt, der Tesla rollt aus dem
   Ladepark des Startorts (der Titel nennt ihn), und die Kamera geht ins Cockpit. In den ersten Minuten erklären kurze Tipps am Bildrand,
   was gerade dran ist (Ausfahrt nehmen, Spurpfeile im Navi, BrunnenTV mit <kbd>B</kbd>, Laden mit <kbd>L</kbd>,

@@ -41,12 +41,6 @@ export const FAR_DREH = (8 * Math.PI) / 180;
 const EDGE = SHADOW_FADE.edge;
 const FAR = SHADOW_FADE.far;
 if (Number(EDGE) !== SHADOW.edge || Number(FAR) !== SHADOW.far) throw new Error('sky.js: SHADOW und SHADOW_FADE (curve.js) laufen auseinander');
-/**
- * Die fünf Abfragen am weichen Schattenrand (siehe unten) in fester Lage: phi = Drehung (Bogenmaß, keine Hauptachse der
- * Karte), k = Anteil von shadow.radius – in fester Lage dicht genug beieinander, dass jede ihre Nachbarn überlappt (mit
- * dem vollen Radius standen fünf Abbilder der Kante nebeneinander, Streifen statt eines weichen Rands).
- */
-const PCF = { phi: '0.4', k: '0.6' };
 const FADE = /* glsl */ `
 		#ifdef CW_SUN
 		float shFar = uFar.z;
@@ -69,14 +63,16 @@ const FADE = /* glsl */ `
   // getPointShadow
   const pcf = chunk.indexOf('#if defined( SHADOWMAP_TYPE_PCF )\n\t\tfloat getShadow(');
   if (pcf < 0 || chunk.indexOf(end, pcf) < 0) throw new Error('sky.js: getShadow in shadowmap_pars_fragment hat sich geändert');
-  // die fünf Abfragen des weichen Rands in fester Lage statt je Bildpunkt gedreht (three.js dreht sie mit Rauschen nach
-  // gl_FragCoord): Das Rauschen hängt am Bildschirm, nicht an der Welt – fährt der Wagen, wandert jeder Punkt des
-  // Bodens über andere Bildpunkte, und die Schattenkanten krisselten in jedem Bild neu (Testfahrt 11.12.2026: „Die
-  // Schatten flimmern“; ohne Kantenglättung über mehrere Bilder mittelt sich das nicht weg)
-  const ign = 'float phi = interleavedGradientNoise( gl_FragCoord.xy ) * PI2;';
-  const tail = chunk.slice(pcf);
-  if (tail.indexOf(ign) < 0 || tail.indexOf(ign) > tail.indexOf(end)) throw new Error('sky.js: die Drehung der PCF-Abfragen in getShadow hat sich geändert');
-  THREE.ShaderChunk.shadowmap_pars_fragment = chunk.slice(0, pcf) + tail.replace(ign, `float phi = ${PCF.phi}; radius *= ${PCF.k};`).replace(end, FADE.trim());
+  // Gleicher Filter wie auf der weiten Karte (curve.js). Ersetzt nur den Abfrageblock.
+  // Three berechnet weiterhin die Projektion, den Tiefenversatz und die Kartengrenzen.
+  const start = chunk.indexOf('if ( frustumTest ) {', pcf);
+  const ende = chunk.indexOf(end, pcf);
+  if (start < pcf || start > ende || !chunk.slice(start, ende).includes('vogelDiskSample( 4, 5, phi )')) {
+    throw new Error('sky.js: PCF-Block in getShadow hat sich geändert');
+  }
+  THREE.ShaderChunk.shadowmap_pars_fragment = chunk.slice(0, start)
+    + 'if ( frustumTest ) shadow = cwShadow( shadowMap, shadowCoord.xyz, shadowMapSize );\n'
+    + FADE + chunk.slice(ende + end.length);
 }
 // Versatz der Schattenabfrage längs der Normalen mal (1 − |cos|) des Lichteinfalls: Flächen, die die Sonne
 // streift, brauchen viel davon (dort ändert sich die Tiefe über ein Texel um Meter), der Boden und alles, was zur
@@ -175,9 +171,15 @@ export function ausrichten(a, psi, grenze) {
 // Viertel seiner Buntheit (Stylized 3D, Paket P1). Mit AgX allein stand der Zenit bei OKLab L 0,64 und C 0,125, die
 // Mitte bei L 0,75 und C 0,095; das fand der Eigentümer nach Stufe 1 „noch etwas fahl“. Mit dem Look der Welt jetzt
 // Zenit L 0,61 bei C 0,150, Mitte L 0,74 bei C 0,112: ein klarer Sonnenhimmel, ein Hauch kräftiger als vor dem Umbau.
+const ABEND_DUNST = new THREE.Color(1.34, 0.53, 0.29);
+const NACHT_DUNST = new THREE.Color(0.026, 0.051, 0.115);
+const ABEND_LICHT = new THREE.Color(1.0, 0.46, 0.20);
+const MOND = new THREE.Color(0.35, 0.55, 1.0);
+const NACHT_HIMMEL = new THREE.Color(0.35, 0.52, 1.0);
+const NACHT_BODEN = new THREE.Color(0.23, 0.28, 0.42);
 export const SKY = {
   zenith: [0.013, 0.145, 0.766], // (#2986d8)
-  mid: [0.042, 0.358, 1.403], // (#68b2ec)
+  mid: [0.038, 0.30, 1.27], // (#68b2ec)
   low: [0.3, 0.92, 2.5], // (#afd6f5, helles Blau über dem Dunst)
   haze: [0.725, 1.021, 1.796], // (#c7d6e8, heller Dunst am Horizont, auch die Farbe des Nebels)
   rainTop: [0.257, 0.31, 0.388], // (#929ca6)
@@ -206,7 +208,9 @@ vec4 skyProject(vec4 world) {
 
 const SKY_VERT = /* glsl */ `
 varying vec3 vDir;
+varying vec3 vAtlas;
 void main() {
+  vAtlas = position;
   // Richtung in Weltlage: so darf die Kuppel mit dem ganzen Himmel gedreht werden, Verlauf und Sonne bleiben
   vDir = mat3(modelMatrix) * position;
   vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
@@ -214,6 +218,8 @@ void main() {
 }`;
 
 const SKY_FRAG = /* glsl */ `
+uniform vec2 uTimeSky;
+varying vec3 vAtlas;
 uniform vec3 uSunDir;
 uniform float uOvercast;
 uniform vec3 uFog;
@@ -231,18 +237,35 @@ void main() {
   float h = d.y;
   float t = clamp(h, 0.0, 1.0);
   vec3 col = mix(uLow, uMid, smoothstep(0.0, 0.3, t));
-  col = mix(col, uZenith, smoothstep(0.2, 0.95, t));
+  col = mix(col, uZenith, smoothstep(0.19, 0.83, t));
   // heller Dunst über dem Horizont, nach hinten höher (siehe SKY_BACK)
   col = mix(col, uHaze, exp(-t * 13.0));
   col = mix(col, uHaze, skyBack(d) * 0.9 * exp(-t * 9.0));
   float sd = max(dot(d, uSunDir), 0.0);
-  float clear = 1.0 - uOvercast;
+  float night = uTimeSky.x;
+  float gold = uTimeSky.y * (1.0 - uOvercast);
+  float clear = (1.0 - uOvercast) * (1.0 - night);
+  col = mix(col, mix(vec3(1.7, 0.41, 0.12), vec3(0.13, 0.17, 0.52), smoothstep(0.0, 0.4, t)), gold * 0.89);
+  if (night > 0.0) {
+    vec3 dark = mix(vec3(0.024, 0.063, 0.18), vec3(0.003, 0.008, 0.042), smoothstep(0.0, 0.46, t));
+    // Kartenfeste Himmelsrichtungen. Die Sterne sind Punkte auf der Kuppel, ohne eigene Geometrie.
+    vec3 a = normalize(vAtlas);
+    vec2 grid = a.xz * (96.0 / (1.0 + abs(a.y)));
+    vec2 cell = floor(grid);
+    vec2 offset = vec2(hash(cell), hash(cell + 16.7));
+    vec2 delta = fract(grid) - 0.2 - offset * 0.6;
+    float star = step(0.945, offset.x) * (1.0 - smoothstep(0.0, 0.005, dot(delta, delta)));
+    dark += vec3(0.67, 0.8, 1.0) * star * (0.25 + 0.85 * offset.y) * smoothstep(0.035, 0.19, t);
+    float moon = max(dot(a, normalize(vec3(0.32, 0.255, -1.0))), 0.0);
+    dark += vec3(0.54, 0.72, 1.0) * (0.19 * pow(moon, 164.0) + 2.5 * smoothstep(0.99973, 0.9998, moon));
+    col = mix(col, dark, night);
+  }
   // Sonne: weiter Schein, Hof, Scheibe
   col += vec3(1.0, 0.84, 0.58) * (pow(sd, 6.0) * 0.22 + pow(sd, 48.0) * 0.5) * clear;
   col += vec3(1.0, 0.92, 0.74) * pow(sd, 700.0) * 2.5 * clear;
   col += vec3(40.0, 36.0, 30.0) * smoothstep(0.99955, 0.9998, sd) * clear;
   vec3 gray = mix(uRainLow, uRainTop, smoothstep(0.0, 0.55, t));
-  col = mix(col, gray, uOvercast * 0.92);
+  col = mix(col, gray * mix(vec3(1.0), vec3(0.032, 0.06, 0.115), night), uOvercast * 0.92);
   col = mix(col, uFog, smoothstep(0.045, -0.02, h));
   // feines Rauschen gegen Streifen im Verlauf
   col *= 1.0 + (hash(gl_FragCoord.xy) - 0.5) * 0.014;
@@ -313,6 +336,8 @@ void main() {
 }`;
 
 const CLOUD_FRAG = /* glsl */ `
+uniform vec2 uTimeSky;
+uniform sampler2D uFlocke;
 uniform mat4 projectionMatrix;
 uniform vec3 uSunDir;
 uniform float uOvercast;
@@ -399,7 +424,10 @@ void main() {
   }
   // zum Boden hin biegt sich die Normale nach unten: die Kante zum flachen Boden wirkt gerundet
   float up = p.y - yb;
-  float base = 1.0 - smoothstep(0.0, 0.22, up);
+  // Kleine Wölbungen am Übergang vom flachen Boden zur sonnenbeschienenen Kuppe.
+  // Feste Mip-Stufe: außerhalb der Silhouette wurde der Nachbarstrahl verworfen.
+  float flocke = textureLod(uFlocke, vec2(p.x + 0.37 * p.z, p.y + 0.51 * p.z) * 0.21, 2.0).g - 0.5;
+  float base = 1.0 - smoothstep(0.0, 0.5, up + 0.22 * flocke);
   vec3 nn = normalize(mat3(vN0, vN1, vN2) * mix(normalize(g), vec3(0.0, -1.0, 0.0), base * base * (3.0 - 2.0 * base)));
   vec3 lo = uBoxMin[sh].xyz;
   vec3 hi = uBoxMax[sh].xyz;
@@ -410,9 +438,9 @@ void main() {
   float ao = 1.0 - 0.45 * (1.0 - tY) * (1.0 - tY);
   float sun = dot(nn, uSunDir) * 0.5 + 0.5;
   float upL = nn.y * 0.5 + 0.5;
-  float lit = smoothstep(0.2, 0.9, sun * 0.55 + upL * 0.45) * ao;
-  vec3 shade = mix(vec3(0.5, 0.78, 1.25), vec3(0.3, 0.36, 0.45), uOvercast);
-  vec3 bright = mix(vec3(1.75, 1.68, 1.55), vec3(0.8, 0.92, 1.12), uOvercast);
+  float lit = smoothstep(0.12, 0.88, sun * 0.71 + upL * 0.29 + 0.24 * flocke) * ao;
+  vec3 shade = mix(vec3(0.61, 0.65, 0.94), vec3(0.3, 0.36, 0.45), uOvercast);
+  vec3 bright = mix(vec3(2.95, 2.25, 1.68), vec3(0.8, 0.92, 1.12), uOvercast);
   vec3 col = mix(shade, bright, lit);
   // von unten gesehen ist der Boden zur Mitte hin etwas dunkler: dort ist die Wolke am dicksten
   vec2 hw = 0.5 * (hi.xz - lo.xz);
@@ -420,9 +448,11 @@ void main() {
   col *= 1.0 - 0.14 * base * (1.0 - smoothstep(0.1, 1.05, length((p.xz - mid) / (hw * vec2(0.8, 1.0)))));
   // heller Saum (wie durchscheinende Ränder) an den Seiten, nicht auf dem flach gesehenen Boden
   float rim = pow(1.0 - max(0.0, -dot(nn, v)), 3.0) * (1.0 - base);
-  col += rim * mix(vec3(0.35, 0.33, 0.3), vec3(0.08, 0.09, 0.1), uOvercast);
+  col += rim * mix(vec3(0.93, 0.66, 0.45), vec3(0.08, 0.09, 0.1), uOvercast);
   // zum Horizont hin im Dunst
-  col = mix(uFog, col, smoothstep(0.0, 0.2, v.y) * (1.0 - 0.25 * uOvercast));
+  col *= mix(vec3(1.0), vec3(1.0, 0.52, 0.34), uTimeSky.y * (1.0 - uOvercast));
+  col *= mix(vec3(1.0), vec3(0.019, 0.037, 0.075), uTimeSky.x);
+  col = mix(uFog, col, smoothstep(0.0, 0.16, v.y) * (1.0 - 0.25 * uOvercast));
   gl_FragColor = vec4(col, cover);
   // Tiefe des Wolkenpunkts (wie alles am Himmel auf SKY_SCALE herangeholt)
   vec4 clip = projectionMatrix * vec4((viewMatrix * vec4(world, 1.0)).xyz * ${SKY_SCALE.toFixed(2)}, 1.0);
@@ -468,6 +498,7 @@ void main() {
 }`;
 
 const HILL_FRAG = /* glsl */ `
+uniform vec2 uTimeSky;
 uniform vec3 uFog;
 uniform float uOvercast;
 varying vec3 vColor;
@@ -479,7 +510,8 @@ void main() {
   float haze = clamp(max(vHaze + uOvercast * 1.1, vBack), 0.0, 1.0);
   // die untersten Meter stecken ganz im Bodendunst: so geht der ferne, verblasste Boden ohne Kante in die Hügel über
   haze = max(haze, 1.0 - smoothstep(0.0, 16.0, vUp));
-  gl_FragColor = vec4(mix(vColor, uFog, haze), 1.0);
+  vec3 hill = vColor * mix(vec3(1.0), vec3(0.027, 0.056, 0.13), uTimeSky.x);
+  gl_FragColor = vec4(mix(hill, uFog, haze), 1.0);
 }`;
 
 /** Sanfte Kuppen rund um den Horizont: Liste von Buckeln { a (Winkel), w (Breite), h } → Höhe(Winkel). */
@@ -556,6 +588,7 @@ export class Sky {
     // Kuppel und Wolken rechnen in Weltlage (Kamerarahmen): sie bekommen die mit dem Kurs gedrehte Sonne. Das
     // Umgebungsbild liegt im Kartenrahmen (Sonne sunDirMap) und wird über environmentRotation gedreht.
     this.uniforms = {
+      uTimeSky: { value: new THREE.Vector2() },
       uSunDir: { value: this.sunDir },
       uOvercast: { value: 0 },
       uFog: { value: this.fogColor },
@@ -617,9 +650,6 @@ export class Sky {
     // (Größe setzt shadowBox, die Neigung kommt in shadowmap_vertex dazu, siehe oben). Vorher 20 cm Tiefe und feste
     // 4 cm: Auf großen glatten Wänden, die die Sonne fast streift (Giebel in Paris), lagen breite schräge Streifen.
     this.sun.shadow.bias = -0.0002;
-    // weiche Kante: three.js 0.187 kennt PCFSoftShadowMap nicht mehr, PCF streut fünf Abfragen über diesen Radius
-    // (in Texeln). Mit 2 kommt die Kante der alten am nächsten; 1 zeigt Treppchen, ab 3 krisselt sie.
-    this.sun.shadow.radius = 2;
     // Achsen des Schattenbilds (wie three.js sie mit lookAt bildet): eU quer (ohne z-Anteil), eV längs
     this.far = new FarShadow(); // Schatten der Landschaft; Größe setzt main.js mit der Qualität
     this.eU = new THREE.Vector3();
@@ -660,6 +690,11 @@ export class Sky {
     const pale = (farbe, k) => new THREE.Vector3(...farbe).lerp(_v.set(1.25, 1.3, 1.4), k);
     const envMat = mat.clone();
     envMat.uniforms = { ...this.uniforms, uSunDir: { value: this.sunDirMap }, uZenith: { value: pale(SKY.zenith, 0.3) }, uMid: { value: pale(SKY.mid, 0.38) }, uLow: { value: pale(SKY.low, 0.3) } };
+    // Nur das Wetter löst ein neues Umgebungsbild aus. Die Tageszeit skaliert dessen
+    // Intensität stufenlos. Ein Wetterschritt nachts darf kein dunkles Bild bis mittags hinterlassen.
+    envMat.uniforms.uTimeSky = { value: new THREE.Vector2() };
+    this.envFog = this.fogClear.clone();
+    envMat.uniforms.uFog = { value: this.envFog };
     const envDome = new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), envMat);
     this.envScene.add(envDome);
     this.envGround = new THREE.Mesh(
@@ -722,8 +757,10 @@ export class Sky {
       uniforms: {
         uSunDir: this.uniforms.uSunDir,
         uOvercast: this.uniforms.uOvercast,
+        uTimeSky: this.uniforms.uTimeSky,
         uFog: this.uniforms.uFog,
         uCut: { value: 0.004 },
+        uFlocke: sunUniforms.uCloudTex,
         uBall: { value: balls },
         uBallSy: { value: ballSy },
         uBoxMin: { value: boxMin },
@@ -737,7 +774,7 @@ export class Sky {
     const rnd = mulberry32(2017);
     const spots = [];
     const add = (shape, az, dist, elev, size, rain) => {
-      spots.push({ shape, az, dist, y: dist * Math.tan(elev), s: (dist * size) / 4.6, yaw: rnd() * 6.28, sx: 0.85 + rnd() * 0.4, sy: 0.8 + rnd() * 0.35, rain });
+      spots.push({ shape, az, dist, y: dist * Math.tan(elev), s: (dist * size) / 4.6, yaw: -az + (rnd() - 0.5) * 1.6, sx: 0.85 + rnd() * 0.4, sy: 0.93 + rnd() * 0.34, rain });
     };
     const deg = Math.PI / 180;
     // ferne Schicht dicht über dem Horizont (lange und kleine Wolken), nahe Schicht darüber (große und hohe), ein paar
@@ -781,7 +818,7 @@ export class Sky {
   buildHills() {
     const group = new THREE.Group();
     this.hillMat = new THREE.ShaderMaterial({
-      uniforms: { uFog: this.uniforms.uFog, uOvercast: this.uniforms.uOvercast },
+      uniforms: { uFog: this.uniforms.uFog, uOvercast: this.uniforms.uOvercast, uTimeSky: this.uniforms.uTimeSky },
       vertexShader: HILL_VERT,
       fragmentShader: HILL_FRAG,
       vertexColors: true,
@@ -792,7 +829,7 @@ export class Sky {
     // (Gemini-Prüfung O1, 02.12.2026); jetzt nur einmal je neuem Horizont (alle 2,5 km).
     this.hillBlend = { s: 1, t: 0, moving: false, job: -1 };
     this.hillBlendMat = new THREE.ShaderMaterial({
-      uniforms: { uFog: this.uniforms.uFog, uOvercast: this.uniforms.uOvercast, uMix: { value: 1 } },
+      uniforms: { uFog: this.uniforms.uFog, uOvercast: this.uniforms.uOvercast, uTimeSky: this.uniforms.uTimeSky, uMix: { value: 1 } },
       vertexShader: HILL_VERT,
       fragmentShader: HILL_FRAG,
       vertexColors: true,
@@ -811,8 +848,8 @@ export class Sky {
     this.horizon = null; // { cur: {near, mid, far, wood, snow, rockN, rockM}, to: … } je 360 Richtungen
     this.nearHeight = (a) => this.layerH(2, a);
     this.hillLayers = [
-      { R: 2350, n: 720, top: [0.17, 0.42, 1.0], haze: 0.3, foot: 0.52, key: 'far', ex: 4, base: 40, max: 420 },
-      { R: 2080, n: 900, top: [0.11, 0.38, 0.32], haze: 0.12, foot: 0.55, key: 'mid', ex: 3.5, base: 20, max: 380 },
+      { R: 2350, n: 720, top: [0.12, 0.28, 0.55], haze: 0.26, foot: 0.52, key: 'far', ex: 4, base: 76, max: 420 },
+      { R: 2080, n: 900, top: [0.11, 0.38, 0.32], haze: 0.12, foot: 0.55, key: 'mid', ex: 3.5, base: 40, max: 380 },
       { R: 1820, n: 720, top: [0.15, 0.46, 0.1], haze: 0, foot: 0.6, woods: true, key: 'near', ex: 3.5, base: 6, max: 330 },
     ];
     const TAU = Math.PI * 2;
@@ -912,7 +949,7 @@ export class Sky {
     // erfundenen Kuppen
     const e = ringAt(H.cur[L.key], a);
     const real = e > 0 ? L.R * Math.tan(Math.min(1.2, e * L.ex)) : 0;
-    return Math.min(L.max, L.base + real + (g - L.base) * 0.18);
+    return Math.min(L.max, L.base + real + (g - L.base) * 0.34);
   }
 
   /** Wald auf der nahen Kette bei a (0..1). */
@@ -1370,9 +1407,16 @@ export class Sky {
    * setzt turn().
    */
   update(dt, camera, s, t, view = null) {
+    const phase = view?.phase;
     const o = this.overcast;
+    const night = phase?.nacht ?? 0;
+    const gold = (phase?.gold ?? 0) * (1 - o);
+    this.uniforms.uTimeSky.value.set(night, phase?.gold ?? 0);
     this.uniforms.uOvercast.value = o;
     this.fogColor.copy(this.fogClear).lerp(this.fogRain, o);
+    this.envFog.copy(this.fogColor);
+    this.fogColor.lerp(ABEND_DUNST, gold).lerp(NACHT_DUNST, night);
+    this.scene.environmentIntensity = (1 - 0.4 * gold) * (1 - 0.94 * night);
     const fog = this.scene.fog;
     fog.near = lerp(FOG.near, FOG.rainNear, o);
     fog.far = lerp(FOG.far, FOG.rainFar, o);
@@ -1382,6 +1426,11 @@ export class Sky {
     this.hemi.intensity = light.hemi;
     this.hemi.color.fromArray(light.sky);
     this.hemi.groundColor.fromArray(light.ground);
+    this.sun.intensity *= (1 - 0.53 * gold) * (1 - 0.948 * night);
+    this.sun.color.lerp(ABEND_LICHT, gold).lerp(MOND, night);
+    this.hemi.intensity *= (1 - 0.32 * gold) * (1 - 0.74 * night);
+    this.hemi.color.lerp(NACHT_HIMMEL, night);
+    this.hemi.groundColor.lerp(NACHT_BODEN, night);
     this.hills.visible = o < 0.9;
 
     this.root.position.set(camera.position.x, 0, camera.position.z);
