@@ -1124,18 +1124,25 @@ function ok(cond, msg) {
 
 // --- im Stream -----------------------------------------------------------------------------------------------------
 // Ladestopp mitten im Navi-Gong, ein einziger Auftrag. Die Messzeit endet noch im ersten
-// Gong, die Fortsetzung nach der Szene gehört auch im Nachlauf zum selben Satz.
-{
+// Gong, die Fortsetzung nach der Szene gehört auch im Nachlauf zum selben Satz. Ein neuer
+// Auftrag mit demselben Text darf den ersten in der Messung dagegen nicht abschließen.
+for (const derselbe of [true, false]) {
   const text = 'Navi-Probe';
+  let neu = 0;
   const { saetze } = messen({ min: 1 / 60, laeufe: [['gemuetlich', 12]], vorbereiten: (g) => {
     const proto = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(g), 'charging').get;
     Object.defineProperty(g, 'charging', { get: () => (g.t >= 0.5 && g.t < 2) || proto.call(g), configurable: true });
     g.say(text, 'happy', { navi: true, wortlaut: () => text });
-    g.later(2, () => g.sayHeld());
+    g.later(2, () => {
+      if (derselbe) g.sayHeld();
+      else g.say(text, 'happy', { navi: true, wortlaut: () => text, onStart: () => neu++ });
+    });
   } });
   const navi = saetze.filter((s) => s.text === text);
   const s = navi[0];
-  ok(navi.length === 1 && s.gongs.length === 2 && s.gongs[0].gehalten < 2 && s.gongs[1].t >= 2 && s.starts.length === 1 && Math.abs(s.starts[0] - s.gongs[1].t - GONG.navi) <= 2 / 30 && s.ended, `Laden im Gong: ${JSON.stringify(navi)}`);
+  if (!derselbe) {
+    ok(neu === 1 && navi.length === 1 && s.gongs.length === 1 && s.gongs[0].gehalten < 2 && !s.starts.length && !s.ended, `Zweiter Auftrag als Fortsetzung gezählt: ${JSON.stringify(navi)}`);
+  } else ok(navi.length === 1 && s.gongs.length === 2 && s.gongs[0].gehalten < 2 && s.gongs[1].t >= 2 && s.starts.length === 1 && Math.abs(s.starts[0] - s.gongs[1].t - GONG.navi) <= 2 / 30 && s.ended, `Laden im Gong: ${JSON.stringify(navi)}`);
 }
 
 const { sum, saetze } = messen({ min: 15, laeufe: [['mittel', 11], ['zuegig', 14], ['gemuetlich', 12], ['troedler', 13]] });

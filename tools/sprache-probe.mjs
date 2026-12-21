@@ -105,7 +105,7 @@ export function messen({ min = 20, laeufe = LAEUFE, vorbereiten } = {}) {
         const o = { ...opts };
         // Wurde das Ziel vor OMIs Gong überboten? Nur den tatsächlichen Aufruf von wortlaut beobachten.
         if (k === 'Navi-Durchsage' && opts.wortlaut) {
-          rec.ziel = game.auction.said?.t.place;
+          if (!alt) rec.ziel = game.auction.said?.t.place;
           o.wortlaut = () => {
             const satz = opts.wortlaut();
             if (satz === null) rec.ersetztDurch = game.auction.said?.t.place;
