@@ -60,7 +60,8 @@ export const LOOKS = {
   med: { title: 'Mittelmeer', cars: 0.5, old: true },
   nordic: { title: 'Skandinavien', cars: 0.45, old: false },
   british: { title: 'Britisch', cars: 0.6, old: true, blocks: 0.3 },
-  american: { title: 'Amerika', cars: 0.85, old: false },
+  // Zwischen Hotels und Kaufhäusern Platz für Brownstones und die Läden der Main Street lassen.
+  american: { title: 'Amerika', cars: 0.85, old: false, blocks: 0.4 },
   japanese: { title: 'Japan', cars: 0.4, old: false, blocks: 0.4 },
   haussmann: { title: 'Haussmann', cars: 0.7, old: true, blocks: 0.15 },
   laube: { title: 'Lauben', cars: 0.3, old: true, blocks: 0 },
