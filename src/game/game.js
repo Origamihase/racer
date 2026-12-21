@@ -1270,20 +1270,17 @@ export class Game {
     this.radioDone?.();
   }
 
-  /**
-   * Die Hupe. byChat: Ein Zuschauer hat „Einmal hupen“ gekauft – das ist nicht Mini Adams Antwort auf ein Wettangebot
-   * (sonst nähme die gekaufte Hupe eine Wette an, die der Spieler gar nicht wollte).
-   */
+  /** Die Fernsteuerung aus dem Chat löst den Ton aus. Nur Mini Adams eigene Hupe zählt als Eingabe. */
   honk(byChat = false) {
     this.audio.horn();
-    this.lastHorn = this.t;
-    // steht ein Wettangebot am Rand, gilt die Wette (wetten.js horn); der reisende Brunnen freut sich über den Gruß
-    // in der Runde am Kaugummiautomaten nimmt sie dessen Wette an (kaugummi.js horn)
-    if (!byChat && this.kaugummi.horn()) return;
-    if (!byChat && this.wetten.horn()) return;
-    if (this.muster.horn()) return;
-    // steht ein Übertragungswagen am Rand, ist Mini Adam jetzt kurz im Fernsehen (memes.js)
-    if (this.memes.honk()) return;
+    if (!byChat) {
+      this.lastHorn = this.t;
+      // Wetten am Automaten und am Straßenrand, Gruß an den reisenden Brunnen oder den Übertragungswagen.
+      if (this.kaugummi.horn()) return;
+      if (this.wetten.horn()) return;
+      if (this.muster.horn()) return;
+      if (this.memes.honk()) return;
+    }
     this.onMood('startled', 0.45);
     if (chance(0.12)) this.chat(pick(['Bimmel hurra! 📯', 'HUP HUP', 'Hupkonzert!']));
   }

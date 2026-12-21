@@ -42,6 +42,16 @@ const FOLGE = new Set([SCHOENER_BRUNNEN.say, 'Willkommen bei BrunnenTV!']);
 // --- 4. Die Zahlen ---------------------------------------------------------------------------------------------------
 console.log('4. Zahlen des Sync-Codes:');
 {
+  // Zwei gleiche Ziffern vertauscht und auch die Ersatzzahl trifft wieder den Code (3553, CI).
+  const zufall = Math.random;
+  try {
+    const werte = [0, 0.5, (3553.5 - 1000) / 9000];
+    Math.random = () => werte.shift();
+    const antwort = trollCode('3553');
+    ok(antwort !== '3553' && /^\d{4}$/.test(antwort), `Troll wiederholt 3553: ${antwort}`);
+  } finally {
+    Math.random = zufall;
+  }
   const used = [];
   let drei = 0;
   for (let i = 0; i < 2000; i++) {

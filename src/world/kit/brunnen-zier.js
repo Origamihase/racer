@@ -45,6 +45,15 @@ export const BECKEN = {
  * Radius]: Kübel, Bänke, Schwengel …).
  */
 export const PLATZ = {
+  // Der Teich ist elliptisch, nach vorn reicht seine Böschung bis 5,6 × 0,66 m.
+  fountainPond: { edge: 3.24, pave: 3.69, sign: [-0.16, 3.59] },
+  fountainGrand: { edge: 5.95, pave: 7.5, sign: [-0.46, 6.45] },
+  fountainWallace: { edge: 1.02, pave: 1.85, sign: [-0.51, 1.38] },
+  fountainJets: { edge: 4.1, pave: 4.6, sign: [-0.41, 4.39] },
+  fountainBamboo: { edge: 1.85, pave: 2.5, sign: [-0.18, 2.22] },
+  fountainTempel: { edge: 2.6, pave: 3.35, sign: [-0.35, 3.0] },
+  fountainStar: { edge: 2.15, pave: 2.75, sign: [-0.35, 2.52] },
+  fountainPilz: { edge: 3.37, pave: 4.1, sign: [-0.36, 3.82] },
   fountainWell: { edge: 1.15, pave: 2.3, sign: [-0.75, 1.55] },
   fountainCube: { edge: 2.02, pave: 2.75, sign: [-0.3, 2.3] },
   fountainLion: { edge: 1.7, pave: 2.75, lamp: 2.0, sign: [-0.62, 2.15] },

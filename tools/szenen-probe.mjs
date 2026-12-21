@@ -8,7 +8,7 @@
 //   npm run szenen -- --nur buehne       nur ein Teil: folge, buehne, laden, kaugummi, winter (mit Komma mehrere)
 //
 // Geprüft wird, im echten Spiel (Licht, Schatten, Shader, Kameras der Szenen):
-// 1. BrunnenTV am Ziel (Hanau, Regenbogen erzwungen): Die Folge beginnt, wenn der Wagen am Brunnen hält; der Brunnen
+// 1. BrunnenTV am Ziel (Gelnhausen, Regenbogen erzwungen): Die Folge beginnt, wenn der Wagen am Brunnen hält; der Brunnen
 //    füllt das Bild, Mini Adam hebt das Megafon am offenen Fenster, der Regenbogen ist zu sehen, und nach der Folge
 //    darf der Wagen weiter.
 // 2. Brunnenbühne: Jede Brunnenart des Baukastens steht auf dem Brunnenplatz der Folge und wird aus Augenhöhe (1,75 m,
@@ -127,7 +127,14 @@ function zumZiel([name, davor]) {
   const v = __MA.trip.visited;
   if (v.includes(i)) v.splice(v.indexOf(i), 1);
   window.__szZiel(name);
-  const r = __MA.xxl.warpTo('spot', davor, 40000);
+  // Auf dem Weg nach Gelnhausen liegen weitere Plätze. Vor jedem nächsten Sprung
+  // den bisherigen Haltepunkt passieren und den tatsächlich erreichten Ort prüfen.
+  let r = __MA.xxl.warpTo('spot', davor, 40000);
+  for (let k = 0; k < 8 && r && __MA.trip.section.place !== i; k++) {
+    __MA.xxl.warp(2);
+    r = __MA.xxl.warpTo('spot', davor, 40000);
+  }
+  if (__MA.trip.section.place !== i || __MA.trip.section.kind !== 'stadt') return null;
   __MA.xxl.auto = true;
   return r ? r.at : null;
 }
@@ -155,13 +162,16 @@ async function fahreBis(s, wann, max, dt = 1) {
 async function folgeUndBuehne(s) {
   const t0 = Date.now();
   await s.ev(() => {
+    // Der Hanauer Ziehbrunnen hat keinen Sprühnebel. Für den Regenbogen
+    // muss der Froschbrunnen in Gelnhausen in Betrieb sein.
+    __MA.xxl.zustand({ force: 'an' });
     __MA.game.forceRegenbogen = true;
   });
-  const at = await s.ev(zumZiel, ['Hanau', 60]);
-  if (!ok(at !== null, 'BrunnenTV: Der Brunnenplatz von Hanau liegt nicht auf dem Weg')) return;
+  const at = await s.ev(zumZiel, ['Gelnhausen', 60]);
+  if (!ok(at !== null, 'BrunnenTV: Der Brunnenplatz von Gelnhausen liegt nicht auf dem Weg')) return;
   await s.setzen();
   const nach = await fahreBis(s, () => __MA.tv.on, 60);
-  if (!ok(nach !== null, 'BrunnenTV: Der Wagen kommt in Hanau an, aber keine Folge beginnt (60 s)')) return;
+  if (!ok(nach !== null, 'BrunnenTV: Der Wagen kommt in Gelnhausen an, aber keine Folge beginnt (60 s)')) return;
   const bilder = [];
   const shots = new Set();
   let megafon = false;
@@ -208,7 +218,7 @@ async function folgeUndBuehne(s) {
   ok(brunnen >= GRENZE.folgeBrunnen, `BrunnenTV: Der Zielbrunnen bedeckt nur ${pct(brunnen)} des Bilds (mindestens ${pct(GRENZE.folgeBrunnen)})`);
   ok(bogen >= GRENZE.bogen, `BrunnenTV: Der erzwungene Regenbogen ist nicht zu sehen (${pct(bogen)} des Bilds, mindestens ${pct(GRENZE.bogen)})`);
   ablegen('brunnentv', bilder);
-  console.log(`✓ BrunnenTV in Hanau: Einstellungen ${[...shots].join(', ')}, Brunnen ${pct(brunnen)}, Regenbogen ${pct(bogen)} des Bilds (${sek(t0)})`);
+  console.log(`✓ BrunnenTV in Gelnhausen: Einstellungen ${[...shots].join(', ')}, Brunnen ${pct(brunnen)}, Regenbogen ${pct(bogen)} des Bilds (${sek(t0)})`);
 
   if (teil('buehne')) await buehne(s);
 
@@ -217,6 +227,7 @@ async function folgeUndBuehne(s) {
   ok(frei !== null, 'BrunnenTV: Nach der Folge darf der Wagen nicht weiter (40 s)');
   await s.ev(() => {
     __MA.game.forceRegenbogen = null;
+    __MA.xxl.zustand({ force: null });
   });
 }
 
@@ -464,12 +475,12 @@ async function winter() {
     ok(w.aussen <= 0 && w.cfg && w.cfg.winter === true, `Winter (${new Date(datum).toISOString().slice(0, 10)}): Außentemperatur ${w.aussen} °C, Brunnen würfeln ${w.cfg && w.cfg.winter ? 'mit' : 'ohne'} Frost`);
     // (gewürfelt friert ein Brunnen nur bei Frost und selten: für das Bild wird es erzwungen)
     await s.ev(() => __MA.xxl.zustand({ force: 'gefroren' }));
-    const at = await s.ev(zumZiel, ['Hanau', 60]);
-    if (!ok(at !== null, 'Winter: Der Brunnenplatz von Hanau liegt nicht auf dem Weg')) return;
+    const at = await s.ev(zumZiel, ['Gelnhausen', 60]);
+    if (!ok(at !== null, 'Winter: Der Brunnenplatz von Gelnhausen liegt nicht auf dem Weg')) return;
     await s.setzen();
-    if (!ok((await fahreBis(s, () => __MA.tv.on, 60)) !== null, 'Winter: keine Folge in Hanau')) return;
+    if (!ok((await fahreBis(s, () => __MA.tv.on, 60)) !== null, 'Winter: keine Folge in Gelnhausen')) return;
     const z = await s.ev(() => __MA.tv.zustand);
-    ok(z === 'gefroren', `Winter: Die Folge in Hanau spielt an einem Brunnen im Zustand ${z}, nicht gefroren`);
+    ok(z === 'gefroren', `Winter: Die Folge in Gelnhausen spielt an einem Brunnen im Zustand ${z}, nicht gefroren`);
     // Bilder der echten Kameras von BrunnenTV, mit und ohne das Eis
     const bilder = [];
     let mehr = 0;

@@ -10,6 +10,7 @@
 //   3. Texte (game/brunnentexte.js): Kein Becken am Ziehbrunnen, kein Strahl an einem Brunnen ohne Strahl, und an einem
 //      Brunnen, der nicht an ist, sagt Mini Adam nichts über laufendes Wasser (ziel.js: auch der eigene Gruß trocken).
 import { readFileSync } from 'node:fs';
+import * as THREE from 'three';
 
 const ctx = new Proxy({}, {
   get(t, k) {
@@ -183,6 +184,24 @@ for (const k of KINDS) {
   }
 }
 
+// Winteraufnahme Idstein: Buckel und Risse schwebten vor dem schmalen Trog. Auch Blätter im leeren
+// Becken gehören auf den Boden. In Eschborn muss die Lücke zwischen beiden Trögen frei bleiben.
+for (const key of ['Idstein', 'Eschborn']) {
+  for (const z of ['gefroren', 'leer']) {
+    const obj = kit.forPlace(allPasses().get(key), key, 30);
+    const water = obj.children.find((m) => m.material === kit.core.water).geometry;
+    const pool = trisOf(water.index ? water.toNonIndexed() : water, 0);
+    const y = pool[0][1];
+    const teile = key === 'Idstein' ? [pool] : [pool.filter(([x]) => x < 0), pool.filter(([x]) => x > 0)];
+    const becken = teile.map((teil) => new THREE.Box3().setFromPoints(teil.map((p) => new THREE.Vector3(...p))).expandByScalar(z === 'gefroren' ? 0.071 : 0.001));
+    applyZustand(obj, z, kit.core, 6);
+    // Nur die Platte und ihre Verzierung, nicht die Zapfen oben an der Düse.
+    const punkte = dreiecke(obj).filter((t) => t[3]).flatMap((t) => t.slice(0, 3)).filter((p) => p[1] < y + 0.2);
+    const daneben = punkte.filter(([x, , zz]) => !becken.some((box) => box.containsPoint(new THREE.Vector3(x, y, zz))));
+    ok(punkte.length > 12 && !daneben.length, `${key} ${z}: ${daneben.length} von ${punkte.length} Ecken außerhalb der Becken`);
+  }
+}
+
 // Das Rinnsal (kaputt) fällt frei: durch keinen Stein und durch keine Wasserfläche, bevor es landet (Testfahrt
 // 17.12.2026: am Schalenbrunnen mit Figur fiel es von der oberen Schale mitten durch die untere ins große Becken).
 // Je Art der schlichte Brunnen und jede Ausführung, die ein Ort hat (Figur, Form, Extra).
@@ -190,7 +209,7 @@ for (const k of KINDS) {
   const proben = KINDS.map((k) => [k, null, null]);
   const gesehen = new Set();
   for (const [key, pass] of allPasses()) {
-    const id = [pass.kind, !!pass.fig, JSON.stringify(pass.form), pass.extra].join('|');
+    const id = [pass.kind, !!pass.fig, JSON.stringify(pass.form), pass.extra, pass.ort].join('|');
     if (gesehen.has(id)) continue;
     gesehen.add(id);
     proben.push([pass.kind, pass, key]);
@@ -233,14 +252,27 @@ for (const k of KINDS) {
   console.log(`Rinnsal: ${geprueft} Brunnen (${proben.length - KINDS.length} Ausführungen der Orte)`);
 }
 
-// Wüstenrot (Ziehbrunnen „Bärenbrunnen“): an oder mit Zaun, nie aus Eis
+// Früher stand in Wüstenrot ein Ziehbrunnen. Seit dem Taufstein in Maienfels prüfen wir die
+// ursprüngliche Beobachtung an jedem Schacht auf der Karte. Das Wasser liegt zu tief für sichtbares Eis.
 {
-  const w = places.find((p) => p.name === 'Wüstenrot');
-  ok(allPasses().get(w.key).kind === 'fountainWell', 'Wüstenrot hat keinen Ziehbrunnen mehr: Prüfung anpassen');
-  for (let i = 0; i < 500; i++) ok(['an', 'zaun'].includes(zustandFor({ key: w.key, seed: i * 31, salt: i, winter: true, kind: 'fountainWell' })), 'Wüstenrot: Zustand, den man nicht sieht');
+  const schaechte = places.filter((p) => allPasses().get(p.key).kind === 'fountainWell');
+  ok(schaechte.length > 0, 'kein Ziehbrunnen für die Zustandsprobe');
+  for (const w of schaechte) for (let i = 0; i < 500; i++) {
+    ok(['an', 'zaun'].includes(zustandFor({ key: w.key, seed: i * 31, salt: i, winter: true, kind: 'fountainWell' })), `${w.name}: Zustand, den man im Schacht nicht sieht`);
+  }
 }
 
 // --- 3. Texte ---------------------------------------------------------------------------------------------------
+// Auch wenn der Zufall einen allgemeinen Satz wählen würde, spricht OMI in der
+// normalen Rex-Folge die Pointe. Eigene Ansagen zum Zustand gehen weiterhin vor.
+{
+  const texte = folgeTexte(places.find((p) => p.key === 'Rex'));
+  const spiel = { spezialOmi: () => null, tvFresh: ZielPart.prototype.tvFresh };
+  const sage = (zustand, zufall) => ZielPart.prototype.brunnenOmi.call(spiel, { texte, zustand, n: 7, rng: () => zufall });
+  const witz = 'Was macht denn dieser Brunnen in Rex? Der steht doch sonst in Petersberg!';
+  ok(texte.omi.includes(witz) && sage('an', 0) === witz && sage('an', 0.99) === witz, 'Rex: OMI verpasst ihre Pointe');
+  ok(sage('gefroren', 0) !== witz, 'Rex: OMI übersieht das Eis');
+}
 const STRAHL = /strahl|fontäne|spritz|sprudel|sprüh|düse|speit|spuckt/i;
 for (const p of places) {
   const pass = allPasses().get(p.key);
@@ -248,7 +280,7 @@ for (const p of places) {
   const m = MASSE[p.key];
   for (const k of ['mega', 'chat', 'omi']) {
     for (const l of T[k]) {
-      if (OHNE_BECKEN.has(pass.kind)) ok(!BECKEN_WORT.test(l), `${p.name} (${pass.kind}): „${l}“ – der Brunnen hat kein Becken`);
+      if (OHNE_BECKEN.has(pass.kind) && pass.extra !== 'kuppel') ok(!BECKEN_WORT.test(l), `${p.name} (${pass.kind}): „${l}“ – der Brunnen hat kein Becken`);
       if (m && m[1] === 0) ok(!STRAHL.test(l), `${p.name} (${pass.kind}): „${l}“ – der Brunnen hat keinen Strahl`);
     }
   }

@@ -140,10 +140,11 @@ export class Studio {
 
   /**
    * Etwas, woran sich das Studio erinnert (game/gedaechtnis.js): text ist schon ausgefüllt. Es wartet länger auf eine
-   * Lücke als ein Lob (wait, etwa bis eine Folge vorbei ist), und nur eine Serie geht ihm vor.
+   * Lücke als ein Lob (wait, etwa bis eine Folge vorbei ist). Eine Serie geht ihm vor. Ein angekündigtes Zitat
+   * hat dabei Vorrang vor beiläufigen Meldungen.
    */
-  remember(text, wait = PRAISE.memory) {
-    this.queueCheer({ text, rank: 1.5, until: this.g.t + wait });
+  remember(text, wait = PRAISE.memory, rank = 1.5) {
+    this.queueCheer({ text, rank, until: this.g.t + wait });
   }
 
   /** Das nächste Lob oder die nächste Erinnerung vormerken – ein wichtigeres, das noch wartet, bleibt (rank). */
