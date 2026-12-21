@@ -89,6 +89,16 @@ export function messen({ min = 20, laeufe = LAEUFE, vorbereiten } = {}) {
       // reiht sie nach der Szene mit neuem Gong wieder ein. Sie ist noch derselbe Auftrag: announceTarget
       // gibt jedem Gebot seinen eigenen Wortlaut (dieselbe Funktion bleibt, auch wenn Texte gleich sind).
       const gehalten = new Map();
+      // Ein neues Gebot während der Szene wartet schon in heldSay, bevor es bei Speech
+      // ankommt. Den Zeitpunkt nur für die tatsächlich dort hinterlegte Durchsage merken.
+      const vorgemerkt = new WeakMap();
+      const bestelle = game.say.bind(game);
+      game.say = (text, mood, opts) => {
+        const n = game.heldSay.length;
+        const d = bestelle(text, mood, opts);
+        if (opts?.navi && opts.wortlaut && game.heldSay[n]?.[3].wortlaut === opts.wortlaut) vorgemerkt.set(opts.wortlaut, game.t);
+        return d;
+      };
       let nachlauf = false;
       sp.say = (text, voice = 'board', opts = {}) => {
         // im Nachlauf zählt auch die Fortsetzung eines Auftrags aus der Messzeit
@@ -105,7 +115,10 @@ export function messen({ min = 20, laeufe = LAEUFE, vorbereiten } = {}) {
         const o = { ...opts };
         // Wurde das Ziel vor OMIs Gong überboten? Nur den tatsächlichen Aufruf von wortlaut beobachten.
         if (k === 'Navi-Durchsage' && opts.wortlaut) {
-          if (!alt) rec.ziel = game.auction.said?.t.place;
+          if (!alt) {
+            rec.ziel = game.auction.said?.t.place;
+            rec.vorgemerkt = vorgemerkt.get(opts.wortlaut);
+          }
           o.wortlaut = () => {
             const satz = opts.wortlaut();
             if (satz === null) rec.ersetztDurch = game.auction.said?.t.place;

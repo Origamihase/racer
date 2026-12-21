@@ -1126,21 +1126,26 @@ function ok(cond, msg) {
 // Ladestopp mitten im Navi-Gong, ein einziger Auftrag. Die Messzeit endet noch im ersten
 // Gong, die Fortsetzung nach der Szene gehört auch im Nachlauf zum selben Satz. Ein neuer
 // Auftrag mit demselben Text darf den ersten in der Messung dagegen nicht abschließen.
-for (const derselbe of [true, false]) {
+// Beginnt der Ladestopp schon vor der Bestellung, merkt Game.say sie sofort vor. An die
+// Sprachausgabe geht sie erst nach dem Laden (Rüttel 2, gemütlich/12, Glücksrad auf Idstein).
+for (const fall of ['vor dem Gong', 'im Gong', 'anderer Auftrag']) {
+  const vor = fall === 'vor dem Gong';
   const text = 'Navi-Probe';
   let neu = 0;
-  const { saetze } = messen({ min: 1 / 60, laeufe: [['gemuetlich', 12]], vorbereiten: (g) => {
+  const { saetze } = messen({ min: (vor ? 3 : 1) / 60, laeufe: [['gemuetlich', 12]], vorbereiten: (g) => {
     const proto = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(g), 'charging').get;
-    Object.defineProperty(g, 'charging', { get: () => (g.t >= 0.5 && g.t < 2) || proto.call(g), configurable: true });
+    Object.defineProperty(g, 'charging', { get: () => ((vor || g.t >= 0.5) && g.t < 2) || proto.call(g), configurable: true });
     g.say(text, 'happy', { navi: true, wortlaut: () => text });
     g.later(2, () => {
-      if (derselbe) g.sayHeld();
+      if (fall !== 'anderer Auftrag') g.sayHeld();
       else g.say(text, 'happy', { navi: true, wortlaut: () => text, onStart: () => neu++ });
     });
   } });
   const navi = saetze.filter((s) => s.text === text);
   const s = navi[0];
-  if (!derselbe) {
+  if (vor) {
+    ok(navi.length === 1 && s.vorgemerkt === 0 && s.t0 >= 2 && s.gongs.length === 1 && s.starts.length === 1 && s.ended, `Beim Laden vorgemerkter Auftrag: ${JSON.stringify(navi)}`);
+  } else if (fall === 'anderer Auftrag') {
     ok(neu === 1 && navi.length === 1 && s.gongs.length === 1 && s.gongs[0].gehalten < 2 && !s.starts.length && !s.ended, `Zweiter Auftrag als Fortsetzung gezählt: ${JSON.stringify(navi)}`);
   } else ok(navi.length === 1 && s.gongs.length === 2 && s.gongs[0].gehalten < 2 && s.gongs[1].t >= 2 && s.starts.length === 1 && Math.abs(s.starts[0] - s.gongs[1].t - GONG.navi) <= 2 / 30 && s.ended, `Laden im Gong: ${JSON.stringify(navi)}`);
 }
@@ -1188,7 +1193,7 @@ const naviSaetze = saetze.filter((x) => x.k === 'Navi-Durchsage');
 for (const [i, s] of naviSaetze.entries()) {
   const neu = naviSaetze[i + 1];
   if (s.ersetztDurch >= 0 && s.ziel >= 0 && s.ersetztDurch !== s.ziel && !s.gongs.length) {
-    ok(s.dropped !== undefined && s.started === null && neu?.lauf === s.lauf && neu.ziel === s.ersetztDurch && neu.t0 <= s.t0 + s.dropped && neu.ended, `${s.lauf}: überbotenes Ziel oder Nachfolgeansage falsch gesprochen`);
+    ok(s.dropped !== undefined && s.started === null && neu?.lauf === s.lauf && neu.ziel === s.ersetztDurch && (neu.vorgemerkt ?? neu.t0) <= s.t0 + s.dropped && neu.ended, `${s.lauf}: überbotenes Ziel oder Nachfolgeansage falsch gesprochen`);
   } else ok(s.ended, `${s.lauf} ${s.t0.toFixed(0)} s: Navi-Durchsage „${s.text.slice(0, 50)}“ nicht ganz gesprochen`);
 }
 for (const s of saetze.filter((x) => x.k === 'Sprachdurchsage (gekauft)')) ok(s.ended || (s.cutBy && s.cutBy !== '?' && !/OMI|Navi|Megafon/.test(s.cutBy)), `${s.lauf} ${s.t0.toFixed(0)} s: gekaufte Durchsage „${s.text.slice(0, 50)}“ ${s.dropped !== undefined ? 'verfallen' : s.rejected ? 'abgewiesen' : 'abgebrochen von ' + s.cutBy}`);
