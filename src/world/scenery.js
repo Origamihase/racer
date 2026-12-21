@@ -382,6 +382,8 @@ export class Scenery {
       const { mesh, mat, col, sub, cap } = def;
       const M = mesh.instanceMatrix;
       const C = mesh.instanceColor;
+      const lagen = M.array;
+      const farben = C.array;
       const start = new Uint32Array(rows + 1);
       let n = 0;
       for (let r = 0; r < rows; r++) {
@@ -391,8 +393,10 @@ export class Scenery {
         for (let i = i0; i < i0 + cap; i++) {
           const o = i * 16;
           if (sub[i] !== q || (mat[o] === 0 && mat[o + 1] === 0 && mat[o + 2] === 0)) continue; // andere Reihe, leerer Platz
-          M.array.set(mat.subarray(o, o + 16), n * 16);
-          C.array.set(col.subarray(i * 3, i * 3 + 3), n * 3);
+          // Matrix und Farbe direkt kopieren. Zwei subarray-Aufrufe je Pflanze und Haus legten beim
+          // Wechsel eines Abschnitts auf einmal über tausend kurzlebige Sichten auf die Felder an.
+          for (let j = 0; j < 16; j++) lagen[n * 16 + j] = mat[o + j];
+          for (let j = 0; j < 3; j++) farben[n * 3 + j] = col[i * 3 + j];
           n++;
         }
       }
