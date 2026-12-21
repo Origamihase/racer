@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 // (Befund P6: die Ortspläne in citykit-orte1 bis -orte4). Braucht ein Prüfstand, der hier fehlt oder weit
 // hinten steht, länger als LANGSAM, sagt der Lauf am Ende, dass er nach vorn gehört.
 const ZUERST = [
-  'zielwahl', 'verkehrski', 'startorte', 'citykit-orte1', 'citykit-orte2', 'citykit-orte3', 'citykit-orte4', 'journey', 'memeslive', 'map',
+  'zielwahl', 'zwischenstopp', 'verkehrski', 'startorte', 'citykit-orte1', 'citykit-orte2', 'citykit-orte3', 'citykit-orte4', 'journey', 'memeslive', 'map',
   'kronen', 'dauerlauf', 'baustellenschilder', 'wertung', 'reihen', 'geld', 'citykit', 'prost', 'ansagen', 'stopp', 'brunnen', 'nahansicht', 'flusskarte', 'bausteine', 'stadttiefe', 'laden2', 'streamgags', 'xxl',
   'spielspass', 'wiper', 'gehende', 'leine', 'course', 'testlauf3', 'lava', 'testlauf5', 'fangboden', 'rubriken', 'hymne', 'heyomi', 'trip',
   'winken2', 'testlauf4', 'testlauf6', 'album', 'wololo',
