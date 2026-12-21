@@ -1,0 +1,207 @@
+# Die Orte am Straßenrand
+
+Jeder der 427 Zielorte hat mindestens ein eigenes Wahrzeichen. Von der Straße aus sieht man in Gelnhausen die Spitzen der Marienkirche, in Cuxhaven die Kugelbake und in Lahti drei unterschiedlich hohe Schanzen. In der erfundenen SkylineTV-LIVE-Stadt wachsen Umzugskartons zu Hochhäusern.
+
+## Gestaltung
+
+Die [Ortsbilder](../src/world/kit/ortsbilder.js) ergänzen die großen Einzelmodelle des [Stadtbaukastens](../src/world/kit/landmarks.js). Die 354 neuen Miniaturen stehen an der Rückseite des Brunnenplatzes. Je nach Ort bilden mehrere Gebäude, Bäume oder technische Bauwerke zusammen ein Motiv. Für die Dorfplätze orientieren sich die Kombinationen auch an den Steckbriefen für [Deutschland](../src/world/kit/steckbriefe-de.js) und [das Ausland](../src/world/kit/steckbriefe-ausland.js).
+
+Die Modelle sind für den Blick beim Vorbeifahren vereinfacht. Proportionen und Nachbarschaften folgen dem Platz im Spiel. Manche Motive zeigen eine typische Szene aus dem Ort, etwa Segel am See oder einen Fachwerkhof. Die Lage zum Brunnen ist frei gewählt. Gemeinsame Hintergründe wie die Alpen bleiben an mehreren Orten sichtbar.
+
+## Einen Ort ergänzen
+
+1. Einen Schlüssel aus der Karte wählen. Bei einem neuen Platz in `ortsbilder.js` die Teile von links nach rechts anordnen. In [ortsbild-bau.js](../src/world/kit/ortsbild-bau.js) stehen die Bauformen, in [ortsbild-motive.js](../src/world/kit/ortsbild-motive.js) die Spezialmodelle. Bei Häusern ist die Höhe die Traufe, bei Türmen die Spitze. Die Vorderseite zeigt nach +z.
+2. Pro Platz nur eine Rückwand anmelden. Ein vorhandenes Modell kann im Hintergrund stehen. Die Maße mit `node tools/landmark-dims.mjs` erneuern. Der Ortsplan braucht die Maße schon vor dem Bau der Geometrie.
+3. `npm test -- ortsbilder citykit modellstadt durchsicht bausteine` und `npm run build` ausführen. Die Ortsbilderprobe vergleicht die Eckpunktdaten der gesetzten Modelle in beiden Detailstufen. Ob man den Ort beim Fahren erkennt, bleibt eine Sichtprüfung.
+
+## Bildvorlagen
+
+Diese Auswahl verlinkt Ansichten, die beim Entwurf zum Vergleich von Silhouetten, Dachformen und Farben dienten. Zu jedem Foto stehen Urheber und Lizenz auf der verlinkten Dateiseite. Die Modelle bestehen aus eigener Geometrie. Das Spiel liefert keine Fotos mit und lädt keine nach.
+
+| Ort | Ansicht auf Wikimedia Commons | Merkmal im Modell |
+| --- | --- | --- |
+| Aachen | [Foto](https://commons.wikimedia.org/wiki/File:Aachen_Germany_Imperial-Cathedral-01.jpg) | Oktogon zwischen Chor und Westturm |
+| Aldenhoven | [Foto](https://commons.wikimedia.org/wiki/File:A_turm.jpg) | Runder Backsteinturm mit Kegeldach |
+| Altdorf bei Nürnberg | [Foto](https://commons.wikimedia.org/wiki/File:Altdorf_bei_N%C3%BCrnberg_-_Unterer_Torturm_von_Au%C3%9Fen_-_1.jpg) | Torturm mit rotem Dach |
+| Aschaffenburg | [Foto](https://commons.wikimedia.org/wiki/File:Aschaffenburger_Schloss%2C_edit.jpg) | Roter Sandstein und dunkle Eckhauben |
+| Auerswalde | [Foto](https://commons.wikimedia.org/wiki/File:Auerswalde%2C_St._Ursulakirche_%28Gesamtansicht%29.jpg) | Helle Kirche mit Schieferhelm |
+| Bacharach | [Foto](https://commons.wikimedia.org/wiki/File:Bacharach_Erntekrone_Markt.jpg) | Dichte Fachwerkgiebel |
+| Bad Arolsen | [Foto](https://commons.wikimedia.org/wiki/File:Residenzschloss_Froschperspektive.jpg) | Gelbe Flügel am Ehrenhof |
+| Bad Godesberg | [Foto](https://commons.wikimedia.org/wiki/File:Godesburg_2_db.jpg) | Zylindrischer Bergfried |
+| Bad Salzig | [Foto](https://commons.wikimedia.org/wiki/File:Badehaus_Kurhaus_Bad_Salzig_%2801%29.jpg) | Helle Kurhausfassade |
+| Bad Sassendorf | [Foto](https://commons.wikimedia.org/wiki/File:Bad_Sassendorf_Gradierwerk.jpg) | Offenes Ständerwerk vor der dunklen Wand |
+| Bad Vilbel | [Foto](https://commons.wikimedia.org/wiki/File:Wasserburg_Bad_Vilbel_869-vd.jpg) | Torturm, Mauer und Brückenbögen |
+| Bamberg | [Foto](https://commons.wikimedia.org/wiki/File:Bamberg_Altes_Rathaus_17RM1565-PSD.jpg) | Fachwerkanbau neben dem Rathausturm |
+| Bayreuth | [Foto](https://commons.wikimedia.org/wiki/File:Richard-Wagner-Festspielhaus_2016_%28Frontansicht%2C_Sichtachse_Siegfried-Wagner-Allee%2C_unverh%C3%BCllt_nach_Sanierung%29.jpg) | Breite Giebelfront |
+| Béziers | [Foto](https://commons.wikimedia.org/wiki/File:B%C3%A9ziers_St_Nazaire_Pont_Vieux.jpg) | Brückenbögen |
+| Bielefeld | [Foto](https://commons.wikimedia.org/wiki/File:Aerial_image_of_Sparrenberg_Castle_%28view_from_the_southwest%29.jpg) | Runder Turm der Sparrenburg |
+| Bilbao | [Foto](https://commons.wikimedia.org/wiki/File:Guggenheim-bilbao-jan05.jpg) | Silbrige Rundungen |
+| Bingen am Rhein | [Foto](https://commons.wikimedia.org/wiki/File:Toll_Tower_Mauseturm_-_Rudesheim_-_Rhine_River_Gorge_-_Germany_%283_of_3%29_%2838526104612%29.jpg) | Helle Zinnen und Eckturm |
+| Binz | [Foto](https://commons.wikimedia.org/wiki/File:Kurhaus_in_Binz.jpg) | Weiße Bäderarchitektur |
+| Bischofsheim in der Rhön | [Foto](https://commons.wikimedia.org/wiki/File:Bischofsheim_an_der_Rh%C3%B6n_-_Zentturm_-_2016.jpg) | Uhrturm neben dem Giebelhaus |
+| Bitterfeld-Wolfen | [Foto](https://commons.wikimedia.org/wiki/File:Pontons_und_Pegelturm_Goitzschesee.jpg) | Turm am Wasser |
+| Bocholt | [Foto](https://commons.wikimedia.org/wiki/File:Historisches_Rathaus_Bochol.jpg) | Giebelreihe am Rathaus |
+| Bochum | [Foto](https://commons.wikimedia.org/wiki/File:Bergbaumuseum_Sommer_2013.jpg) | Grünes Fördergerüst |
+| Bonn | [Foto](https://commons.wikimedia.org/wiki/File:Bonn_-_Altes_Rathaus_am_Markt_%28tone-mapping%2C_retouched%29.jpg) | Helle Fassade und Walmdach |
+| Borken (Hessen) | [Foto](https://commons.wikimedia.org/wiki/File:Borken_Marktplatz.jpg) | Fachwerk am Markt |
+| Bottrop | [Foto](https://commons.wikimedia.org/wiki/File:Bottrop_%28DE%29%2C_Tetraeder_--_2022_--_0402.jpg) | Dreieckiges Stahlgerüst mit Plattformen |
+| Bremerhaven | [Foto](https://commons.wikimedia.org/wiki/File:ATLANTIC_Hotel_SAIL_City_Bremerhaven.jpg) | Turm und Segelmotiv |
+| Brenham (Texas) | [Foto](https://commons.wikimedia.org/wiki/File:Washington_county_courthouse_texas.jpg) | Heller Flachdachbau zwischen Bäumen |
+| Bröllin | [Foto](https://commons.wikimedia.org/wiki/File:Schloss_Br%C3%B6llin.jpg) | Steinscheunen |
+| Bruchsal | [Foto](https://commons.wikimedia.org/wiki/File:Bruchsal%2C_Schloss%2C_Corps_de_Logis%2C_Ansicht_von_Westen_20170531_004.jpg) | Rosa Fassade mit Mittelgiebel |
+| Bühl | [Foto](https://commons.wikimedia.org/wiki/File:Buehl_Neues_Rathaus_%28fcm%29.jpg) | Seitlicher Turm am Rathaus |
+| Burghaun | [Foto](https://commons.wikimedia.org/wiki/File:Kirchen_zu_Burghaun.JPG) | Turmhaube und helle Kirchenfassade |
+| Burnhaupt-le-Haut | [Foto](https://commons.wikimedia.org/wiki/File:Burnhaupt-le-Haut%2C_Mairie-%C3%A9cole.jpg) | Pastellfarben des Rathauses |
+| Büsingen am Hochrhein | [Foto](https://commons.wikimedia.org/wiki/File:06060809_Bergkirche_Buesing.jpg) | Schmaler heller Kirchturm |
+| Büsum | [Foto](https://commons.wikimedia.org/wiki/File:Rickmer_Bock%2C_Museumshafen_B%C3%BCseum%2C_2023.jpg) | Fischerhafen |
+| Caldes de Malavella | [Foto](https://commons.wikimedia.org/wiki/File:Balneari_vichy.jpg) | Backsteintürmchen |
+| Celle | [Foto](https://commons.wikimedia.org/wiki/File:CelleRathaus.jpg) | Giebelfront am Markt |
+| Chemnitz | [Foto](https://commons.wikimedia.org/wiki/File:Roter_Turm_2022.jpg) | Dunkle Haube über rotem Mauerwerk |
+| Clausthal-Zellerfeld | [Foto](https://commons.wikimedia.org/wiki/File:Marktkirche_zum_Heiligen_Geist_%28Clausthal%29-2019-msu-4099.jpg) | Blauer Holzbau mit langem Dach |
+| Coburg | [Foto](https://commons.wikimedia.org/wiki/File:Coburg-Rathaus2.jpg) | Rathausgiebel mit kleinem Aufbau |
+| Cuxhaven | [Foto](https://commons.wikimedia.org/wiki/File:Cuxhaven_07-2016_photo23_Kugelbake.jpg) | Dunkles Strebengerüst mit Spitze |
+| Detroit | [Foto](https://commons.wikimedia.org/wiki/File:Renaissance_Center_riverfront_view_2022.jpg) | Gruppe runder Glastürme |
+| Dettelbach | [Foto](https://commons.wikimedia.org/wiki/File:Dettelbach_03.jpg) | Häuser neben dem Tor |
+| Dießen am Ammersee | [Foto](https://commons.wikimedia.org/wiki/File:Die%C3%9Fen%2C_Marienm%C3%BCnster.jpg) | Weiße Kirche mit Zwiebelhelm |
+| Dreieich | [Foto](https://commons.wikimedia.org/wiki/File:Dreieich_Dreieichenhain_Burg_20070823.JPG) | Burgmauern |
+| Edertal | [Foto](https://commons.wikimedia.org/wiki/File:Edertalsperre.vom.Uhrenkopf.gesehen.jpg) | Lange Bogenreihe der Staumauer |
+| Eichenzell | [Foto](https://commons.wikimedia.org/wiki/File:Aerial_image_of_Schloss_Fasanerie_%28view_from_the_west%29.jpg) | Heller Schlossbau |
+| Eisenach | [Foto](https://commons.wikimedia.org/wiki/File:Thuringia_Eisenach_asv2020-07_img23_Wartburg_Castle.jpg) | Helle Mauern und Ziegeldächer |
+| Ellwangen | [Foto](https://commons.wikimedia.org/wiki/File:Blick_%C3%BCber_Teile_der_Innenstadt_von_Ellwangen_auf_die_Basilika_St._Vitus.JPG) | Zwei Türme am Stadtrand |
+| Eltville am Rhein | [Foto](https://commons.wikimedia.org/wiki/File:Kurfuerstliche_Burg_Eltville.jpg) | Heller Turm über der Mauer |
+| Erlensee | [Foto](https://commons.wikimedia.org/wiki/File:Wasserburg_Rueckingen_2017_01.jpg) | Abgeschrägte Ecke, Walmdach und roter Fries |
+| Essen | [Foto](https://commons.wikimedia.org/wiki/File:Aerial_image_of_shaft_12_of_the_Zollverein_Coal_Mine_Industrial_Complex_in_Essen_%28view_from_the_east%29.jpg) | Industriearchitektur der Zeche |
+| Feldkirch | [Foto](https://commons.wikimedia.org/wiki/File:Feldkirch_%28Vorarlberg%29_-_Marktplatz_%2803-2%29.jpg) | Laubengänge |
+| Flensburg | [Foto](https://commons.wikimedia.org/wiki/File:Nordertor%2C_Flensburg_2013%2C_Bild_04.JPG) | Torbogen und Stufengiebel |
+| Frankfurt (Oder) | [Foto](https://commons.wikimedia.org/wiki/File:Marienkirche_FFO.jpg) | Hohe Backsteinkirche |
+| Fränkisch-Crumbach | [Foto](https://commons.wikimedia.org/wiki/File:Fraenkisch_Crumbach_Kirche_01.jpg) | Kirche neben dem Schloss |
+| Fredericksburg (Texas) | [Foto](https://commons.wikimedia.org/wiki/File:Fredericksburg_memorial_library_2008.jpg) | Kalksteinfassaden |
+| Freising | [Foto](https://commons.wikimedia.org/wiki/File:Freisinger_Dom_T%C3%BCrme_03.jpg) | Weiße Zwillingstürme |
+| Friedrichshafen | [Foto](https://commons.wikimedia.org/wiki/File:Au%C3%9Fenansicht_Zeppelin_Museum.jpg) | Helle Fassade des Hafenbahnhofs |
+| Fritzlar | [Foto](https://commons.wikimedia.org/wiki/File:DomFritzlar_017.jpg) | Doppeltürme und Bögen am Dom |
+| Fuldabrück | [Foto](https://commons.wikimedia.org/wiki/File:Kasseler_Stra%C3%9Fe_27%2C_2%2C_Bergshausen%2C_Fuldabr%C3%BCck%2C_Landkreis_Kassel.jpg) | Hofhäuser aus Backstein und Fachwerk |
+| Geiselwind | [Foto](https://commons.wikimedia.org/wiki/File:Geiselwind%2C_Pfarrkirche_St._Burkard%2C_001.jpg) | Dunkle Haube über hellem Putz |
+| Gelbensande | [Foto](https://commons.wikimedia.org/wiki/File:Gelbensande01.jpg) | Fachwerk über roten Bögen |
+| Gelnhausen | [Foto](https://commons.wikimedia.org/wiki/File:Marienkirche_Gelnhausen_2022.jpg) | Spitze Turmgruppe und roter Stein |
+| Genf | [Foto](https://commons.wikimedia.org/wiki/File:Jet_d%27eau_de_Gen%C3%A8ve_%28swiss%29.jpg) | Schmale weiße Wasserfontäne |
+| Gmund am Tegernsee | [Foto](https://commons.wikimedia.org/wiki/File:Gmund_Rathaus.jpg) | Heller Putz und Holzdach |
+| Göteborg | [Foto](https://commons.wikimedia.org/wiki/File:GS_857%2C_J%C3%A4rntorget%2C_2019_%2801%29.jpg) | Blaues Fahrzeug mit hellem Dach |
+| Graz | [Foto](https://commons.wikimedia.org/wiki/File:Graz_-_Uhrturm_%28a%29.JPG) | Übergroße Zifferblätter unter der Holzgalerie |
+| Hagen | [Foto](https://commons.wikimedia.org/wiki/File:Hagen_Rathausplatz_2018.jpg) | Quadratischer Uhrturm am Bahnhof |
+| Halle an der Saale | [Foto](https://commons.wikimedia.org/wiki/File:Roter_Turm_Halle_2009.jpg) | Dunkler Helm über dem Marktplatz |
+| Halsskov | [Foto](https://commons.wikimedia.org/wiki/File:Great_Belt_Bridge_Bridge_2018_%28cropped%29.jpg) | Seilkurven der Hängebrücke |
+| Hameln | [Foto](https://commons.wikimedia.org/wiki/File:Hameln_Hochzeitshaus.jpg) | Weserrenaissance-Giebel |
+| Haunetal | [Foto](https://commons.wikimedia.org/wiki/File:Zuse-Werkstatt-Neukirchen-Jan-2010.jpg) | Fachwerk |
+| Haverslev | [Foto](https://commons.wikimedia.org/wiki/File:Haverslev_%28Rebild%29.JPG) | Gerader Giebel am weißen Turm |
+| Heide | [Foto](https://commons.wikimedia.org/wiki/File:Wasserturm_Heide.jpg) | Auskragender Wasserbehälter |
+| Hemmoor | [Foto](https://commons.wikimedia.org/wiki/File:Hemmoor_2007_-Kirche_Sankt_Ansgar-_by-RaBoe_01.jpg) | Kirche aus Backstein |
+| Herford | [Foto](https://commons.wikimedia.org/wiki/File:MARTa_Herford_Eingangsbereich.jpg) | Rote geschwungene Baukörper |
+| Hermeskeil | [Foto](https://commons.wikimedia.org/wiki/File:Hermeskeil-Flugausstellung.JPG) | Flugzeug als Ausstellungsstück |
+| Hilpoltstein | [Foto](https://commons.wikimedia.org/wiki/File:Die_Burg_Hilpoltstein.jpg) | Eckiger Bergfried |
+| Horn-Bad Meinberg | [Foto](https://commons.wikimedia.org/wiki/File:Externsteine_High_Resolution_v2_2015.jpg) | Freistehende Felsnadeln |
+| Idstein | [Foto](https://commons.wikimedia.org/wiki/File:Hexenturm_Idstein_P1150158_0_1_2_3_4_5_6_fused.jpg) | Schmaler Aufsatz über dem Rundturm |
+| Illertissen | [Foto](https://commons.wikimedia.org/wiki/File:Illertissen_-_Kirchturm_Sankt_Martin%2C_1590_mit_Pfarrhaus_%28cropped%29.JPG) | Heller Eckturm |
+| Inglewood | [Foto](https://commons.wikimedia.org/wiki/File:Randy%27s_Donuts_LA_California_LC-HS503-532.jpg) | Großer Ring auf niedrigem Dach |
+| Ingolstadt | [Foto](https://commons.wikimedia.org/wiki/File:GER_Ingolstadt_Rathausplatz_011.jpg) | Spitze Seitenhelme am Tor |
+| Jettingen-Scheppach | [Foto](https://commons.wikimedia.org/wiki/File:Jettingen-Scheppach%2C_Stauffenberg_Schloss_2010.jpg) | Helle Mauern mit Rundturm |
+| Jüchen | [Foto](https://commons.wikimedia.org/wiki/File:Schloss_Dyck_april_2012.jpg) | Gelber Schlossbau mit dunklem Dach |
+| Kiel | [Foto](https://commons.wikimedia.org/wiki/File:Kiel_Rathaus_0336.jpg) | Turmsilhouette an der Förde |
+| Kleve | [Foto](https://commons.wikimedia.org/wiki/File:Die_Schwanenburg.jpg) | Schwanenturm |
+| Kranenburg | [Foto](https://commons.wikimedia.org/wiki/File:Kranenburg_Kranenturm_PM02.jpg) | Runder Turm hinter der Mauer |
+| Kreuzlingen | [Foto](https://commons.wikimedia.org/wiki/File:Kath._Kirche_St._Ulrich_und_Afra_in_Kreuzlingen.jpg) | Heller Kirchturm links vom Schiff |
+| Kuopio | [Foto](https://commons.wikimedia.org/wiki/File:Puijo_tower.jpg) | Kanzel auf einem hohen Schaft |
+| Laboe | [Foto](https://commons.wikimedia.org/wiki/File:Marine_-_Ehrenmal_Laboe.jpg) | Hoher Backsteinturm |
+| Lahnstein | [Foto](https://commons.wikimedia.org/wiki/File:Burg_Lahneck_2010.jpg) | Wehrtürme und steile Dächer |
+| Lahti | [Foto](https://commons.wikimedia.org/wiki/File:Lahti_skijumps.jpg) | Drei gestaffelte Schanzen |
+| Landsberg am Lech | [Foto](https://commons.wikimedia.org/wiki/File:Landsberg-bayertor.jpg) | Bogen und kleinere Seitentürme |
+| Landshut | [Foto](https://commons.wikimedia.org/wiki/File:Martinskirche_Landshut_02.jpg) | Hohe schlanke Spitze |
+| Lauterbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Lauterbrunnen_Staubbach.jpg) | Schmaler Wasserfall an der Steilwand |
+| Liverpool | [Foto](https://commons.wikimedia.org/wiki/File:Royal_Liver_Building.jpg) | Paar von Uhrtürmen |
+| Lörrach | [Foto](https://commons.wikimedia.org/wiki/File:Aerial_View_-_Burg_R%C3%B6tteln3.jpg) | Gestaffelte Ruinentürme |
+| Lüneburg | [Foto](https://commons.wikimedia.org/wiki/File:060_2015_07_17_Am_Fischmarkt_Kran.jpg) | Schräger Ausleger am Holzkran |
+| Mailand | [Foto](https://commons.wikimedia.org/wiki/File:Milano_Italy_Duomo-Milan-01.jpg) | Helle Domfront mit Fialen |
+| Malente | [Foto](https://commons.wikimedia.org/wiki/File:Gut_Rothensande-Herrenhaus-msu-1772-.jpg) | Herrenhaus mit dunklem Walmdach |
+| Malmö | [Foto](https://commons.wikimedia.org/wiki/File:19-07-12-Malm%C3%B6-DJI_0765-Turning-Torso-RalfR.jpg) | In Stufen gedrehter Hochhauskörper |
+| Marburg | [Foto](https://commons.wikimedia.org/wiki/File:Marburg_asv2022-02_img25_Elisabethkirche.jpg) | Gotische Doppeltürme |
+| Marseille | [Foto](https://commons.wikimedia.org/wiki/File:Notre-Dame_de_la_Garde_aerial_view_2020.jpeg) | Turm mit goldener Spitze |
+| Mittweida | [Foto](https://commons.wikimedia.org/wiki/File:Wasserturm_Mittweida_001.jpg) | Roter Wasserturm |
+| Molde | [Foto](https://commons.wikimedia.org/wiki/File:Molde_seilet_cruise.JPG) | Segel am Fjord |
+| Monaco | [Foto](https://commons.wikimedia.org/wiki/File:Casino_Monaco_IMG_1230.jpg) | Kuppeln zwischen Palmen |
+| Mülheim an der Ruhr | [Foto](https://commons.wikimedia.org/wiki/File:Schloss-Broich-M%C3%BClheim-Stra%C3%9Fenansicht-Fr%C3%BChjahr-2026.jpg) | Schlossmauer |
+| Münster | [Foto](https://commons.wikimedia.org/wiki/File:MuensterPrinzipalmarkt09.JPG) | Giebel über Arkaden |
+| Netzschkau | [Foto](https://commons.wikimedia.org/wiki/File:G%C3%B6ltzschtalbr%C3%BCcke_2012.jpg) | Mehrere Lagen roter Ziegelbögen |
+| Neuhausen am Rheinfall | [Foto](https://commons.wikimedia.org/wiki/File:SBB_RABe_514_DTZ_Rheinfall.jpg) | Felsen zwischen Wasserkaskaden |
+| Neustadt-Glewe | [Foto](https://commons.wikimedia.org/wiki/File:Burg_Neustadt-Glewe.jpg) | Runder Turm aus Backstein |
+| Neuwied | [Foto](https://commons.wikimedia.org/wiki/File:Schloss_Neuwied_27.jpg) | Gelb und Schiefergrau |
+| Nîmes | [Foto](https://commons.wikimedia.org/wiki/File:MaisonCarr%C3%A9e.jpeg) | Säulen und Dreiecksgiebel |
+| Nizza | [Foto](https://commons.wikimedia.org/wiki/File:Negresco.JPG) | Rosafarbene Hotelkuppel |
+| Nossen | [Foto](https://commons.wikimedia.org/wiki/File:Aerial_image_of_Schloss_Nossen_%28view_from_the_south%29.jpg) | Helle Fassaden und rote Dächer |
+| Osaka | [Foto](https://commons.wikimedia.org/wiki/File:Osaka_Castle_02bs3200.jpg) | Grüne Dachstaffeln über steinernem Sockel |
+| Osijek | [Foto](https://commons.wikimedia.org/wiki/File:St._Michael%27s_Church%2C_Osijek.jpg) | Ockerfarbene Kirche mit zwei Türmen |
+| Osnabrück | [Foto](https://commons.wikimedia.org/wiki/File:Rathaus_Osnabr%C3%BCck.jpg) | Steinfassade und breites Walmdach |
+| Paderborn | [Foto](https://commons.wikimedia.org/wiki/File:Paderborn_Dom_asv2024-05_img13.jpg) | Westturm und seitliches Langhaus |
+| Perth (Schottland) | [Foto](https://commons.wikimedia.org/wiki/File:St._Matthew%27s_Church_and_Smeaton%27s_Bridge.jpg) | Kirchturm am Fluss |
+| Petersberg | [Foto](https://commons.wikimedia.org/wiki/File:Liobakirche_Petersberg_2019.jpg) | Helles Ensemble auf dem Berg |
+| Petra | [Foto](https://commons.wikimedia.org/wiki/File:Al_Khazneh_Petra_edit_2.jpg) | Säulen, Giebelflügel und runder Aufsatz |
+| Potsdam | [Foto](https://commons.wikimedia.org/wiki/File:Holl%C3%A4ndisches_Viertel%2C_Mittelstra%C3%9Fe%2C_Potsdam_3.jpg) | Rote Giebelreihe |
+| Rastatt | [Foto](https://commons.wikimedia.org/wiki/File:Residenzschloss_Rastatt.jpg) | Barocke Fassade mit Mittelaufsatz |
+| Ravensburg | [Foto](https://commons.wikimedia.org/wiki/File:Ravensburg_Mehlsack_und_Obertor.jpg) | Weißer Rundturm |
+| Regensburg | [Foto](https://commons.wikimedia.org/wiki/File:Regensburg_-_Steinerne_Bruecke_ohne_Dom.jpg) | Flache Bogenfolge |
+| Rendsburg | [Foto](https://commons.wikimedia.org/wiki/File:Rendsburger_Hochbr%C3%BCcke-msu-0766-.jpg) | Stählerne Hochbrücke mit Schwebefähre |
+| Reutte (Österreich) | [Foto](https://commons.wikimedia.org/wiki/File:Reutte_-_Ehrenberger_Klause_uam.JPG) | Hängebrücke |
+| Rex (bei Fulda) | [Foto](https://commons.wikimedia.org/wiki/File:Kapelle_des_Ortes_Rex_20.08.2016.jpg) | Kleine Kapelle unter großem Baum |
+| Romanshorn | [Foto](https://commons.wikimedia.org/wiki/File:KGS-5145_Romanshorn_%287%29_paritaetische-Kirche.JPG) | Weißer Turm mit Giebel |
+| Roßhaupt | [Foto](https://commons.wikimedia.org/wiki/File:SvKaterinaKirche.JPG) | Dunkle Haube am hellen Kirchenschiff |
+| Rostock | [Foto](https://commons.wikimedia.org/wiki/File:MK_36031_Kr%C3%B6peliner_Tor_%28Rostock%29.jpg) | Rotes Stadttor |
+| Rotterdam | [Foto](https://commons.wikimedia.org/wiki/File:Blaakse_Bos_097.JPG) | Schräg gestellte gelbe Würfel |
+| Saarbrücken | [Foto](https://commons.wikimedia.org/wiki/File:Ludwigskirche_Saarbr%C3%BCcken_2011_cropped.jpg) | Barocke Mittelpartie |
+| Salzburg | [Foto](https://commons.wikimedia.org/wiki/File:Salzburg_Dom_Fassade_02.jpg) | Helle Türme mit grünen Helmen |
+| Sankt Tönis | [Foto](https://commons.wikimedia.org/wiki/File:T%C3%B6nisvorst%2C_Rathausplatz.jpg) | Turm neben dem Rathaus |
+| Santa Monica | [Foto](https://commons.wikimedia.org/wiki/File:Santa_Monica_Pier_P4060289.jpg) | Riesenrad am Pier |
+| Scharbeutz | [Foto](https://commons.wikimedia.org/wiki/File:RK_1805_P1600411_Scharbeutz%2C_Hotel_Bayside.jpg) | Seebrücke und Strandhotel |
+| Schlitz | [Foto](https://commons.wikimedia.org/wiki/File:Schlitz_Hinterturm.jpg) | Hoher Rundturm |
+| Schlüchtern | [Foto](https://commons.wikimedia.org/wiki/File:Kloster_Schl%C3%BCchtern_Westfassade_1.jpg) | Kirchenbau aus Stein |
+| Schneverdingen | [Foto](https://commons.wikimedia.org/wiki/File:Peter-und-Paul-Kirche_IMG_2066.jpg) | Kirchturm zwischen Bäumen |
+| Schriesheim | [Foto](https://commons.wikimedia.org/wiki/File:Strahlenburg2%28gwz%29.jpg) | Runder Bergfried neben der Ruine |
+| Schwetzingen | [Foto](https://commons.wikimedia.org/wiki/File:Aerial_image_of_the_Mosque_in_the_Schwetzingen_Palace_gardens_%28view_from_the_southeast%29.jpg) | Kuppel und Minarette |
+| Seattle | [Foto](https://commons.wikimedia.org/wiki/File:SpaceNeedleQAClose.jpg) | Sich verjüngende Beine und breite Aussichtsplattform |
+| Seesen | [Foto](https://commons.wikimedia.org/wiki/File:Burg_Sehusa_Front.jpg) | Heller Bau mit roten Dächern |
+| Siegen | [Foto](https://commons.wikimedia.org/wiki/File:Nikolaikirche_in_der_Altstadt_von_Siegen.jpg) | Goldenes Krönchen |
+| Sirmione | [Foto](https://commons.wikimedia.org/wiki/File:SirmioneCastle.jpg) | Eckige Wehrtürme |
+| Solingen | [Foto](https://commons.wikimedia.org/wiki/File:Muengstener_Bruecke.jpg) | Stahlbogen unter den Gleisen |
+| Sosberg | [Foto](https://commons.wikimedia.org/wiki/File:Geierlay_HDR6.jpg) | Hängebrücke zwischen Bäumen |
+| Speyer | [Foto](https://commons.wikimedia.org/wiki/File:Speyer---Cathedral---South-View---%28Gentry%29.jpg) | Roter Sandstein mit grünen Dächern |
+| St. Goar | [Foto](https://commons.wikimedia.org/wiki/File:Burg_Rheinfels_Bild_1.jpg) | Gestaffelte Burgmauern |
+| St. Goarshausen | [Foto](https://commons.wikimedia.org/wiki/File:Castle_Katz_-_1.jpg) | Runder Turm über Giebeln |
+| St. Wendel | [Foto](https://commons.wikimedia.org/wiki/File:StWendelBasilika-1.jpg) | Turmhaube |
+| Stade | [Foto](https://commons.wikimedia.org/wiki/File:Schwedenspeicher_Stade1.jpg) | Breiter Backsteingiebel |
+| Staufen im Breisgau | [Foto](https://commons.wikimedia.org/wiki/File:Staufen_-_Rathaus.jpg) | Weißer Treppengiebel |
+| Stralsund | [Foto](https://commons.wikimedia.org/wiki/File:Schaufassade%2C_Stralsunder_Rathaus-2623.jpg) | Durchbrochene Schaugiebel |
+| Straßburg | [Foto](https://commons.wikimedia.org/wiki/File:Strassburg-Muenster-132-Westfassade-2017-gje.jpg) | Einzelne hohe Spitze |
+| Sylt | [Foto](https://commons.wikimedia.org/wiki/File:List_West_Leuchtturm.jpg) | Weißer Leuchtturm mit roter Laterne |
+| Thun | [Foto](https://commons.wikimedia.org/wiki/File:SchlossThun.jpg) | Spitze rote Helme |
+| Torfhaus | [Foto](https://commons.wikimedia.org/wiki/File:Harzturm_und_Restaurant_auf_Torfhaus.jpg) | Aussichtsturm am Waldrand |
+| Traben-Trarbach | [Foto](https://commons.wikimedia.org/wiki/File:Traben-Trarbach_Br%C3%BCckentor_BW_2019-06-23_14-59-09.jpg) | Runde Flankentürme |
+| Trier | [Foto](https://commons.wikimedia.org/wiki/File:Porta_Nigra_morgens_%28100MP%29.jpg) | Zwei Tore zwischen ungleich hohen Rundbauten |
+| Trondheim | [Foto](https://commons.wikimedia.org/wiki/File:Nidaros_Cathedral_Trondheim.JPG) | Dunkelgrüne Turmspitze |
+| Turin | [Foto](https://commons.wikimedia.org/wiki/File:Mole_Antonelliana_02.jpg) | Quadratischer Unterbau und lange Spitze |
+| Überlingen | [Foto](https://commons.wikimedia.org/wiki/File:%C3%9Cberlingen_-_Aufkircher_Stra%C3%9Fe_-_Gunzoburg_01_ies.jpg) | Fachwerk der Altstadt |
+| Uelzen | [Foto](https://commons.wikimedia.org/wiki/File:Bahnhof_Uelzen_%282017%29.jpg) | Goldkugeln auf Backstein |
+| Ulrichstein | [Foto](https://commons.wikimedia.org/wiki/File:Vogelsberg_-_Ulrichstein_-_Burg_Ulrichstein_-_WLMMH_3627.jpg) | Dunkles Mauerwerk und Ziegeldach |
+| Vaduz | [Foto](https://commons.wikimedia.org/wiki/File:KML_HAF_aussen_vom_Staedtle_Barbara_Buehler.jpg) | Anthrazitfarbener Kubus |
+| Valencia | [Foto](https://commons.wikimedia.org/wiki/File:Pont_de_Montolivet_vor_El_Palau_de_les_Arts_Reina_Sof%C3%ADa_%282005%29_die_Oper_Ciudad_de_las_Artes_y_las_Ciencias_Valencia_Spanien_Foto_Wolfgang_Pehlemann_P1140051.jpg) | Weiße Schalen über Glas |
+| Vancouver | [Foto](https://commons.wikimedia.org/wiki/File:Canadaplace-pano.jpg) | Weiße Zeltdächer am Kai |
+| Vilnius | [Foto](https://commons.wikimedia.org/wiki/File:Vilnius_Dawn_Gate.jpg) | Helle Fassade auf dem Torbogen |
+| Volkmarsen | [Foto](https://commons.wikimedia.org/wiki/File:20170526_Kugelsburg-Castle_Volkmarsen.jpg) | Turm über den Bäumen |
+| Walldorf (Hessen) | [Foto](https://commons.wikimedia.org/wiki/File:Evangelische_Kirche_Walldorf.jpg) | Kleiner Turm und rotes Dach |
+| Weingarten | [Foto](https://commons.wikimedia.org/wiki/File:Aerial_image_of_Weingarten_Abbey_%28view_from_the_southwest%29.jpg) | Helle Basilika mit rotem Dach |
+| Werl | [Foto](https://commons.wikimedia.org/wiki/File:Mari%C3%A4_Heimsuchung_%28Werl%29_Ansicht_vom_Vorplatz_aus..JPG) | Grüne Doppeltürme |
+| Werne | [Foto](https://commons.wikimedia.org/wiki/File:Germany%2C_Nordrhein-Westfalen%2C_Kreis_Unna%2C_Werne%2C_Markt_%281%29.jpg) | Giebel am Markt |
+| Wetzlar | [Foto](https://commons.wikimedia.org/wiki/File:S%C3%BCdwestansicht_Wetzlarer_Dom_retouched-2.jpg) | Asymmetrische Turmfront |
+| Wieda | [Foto](https://commons.wikimedia.org/wiki/File:Lutherkirche_%28Wieda%29_05.jpg) | Weiße Kirche |
+| Wilhelmshaven | [Foto](https://commons.wikimedia.org/wiki/File:Kaiser-Wilhelm-Br%C3%BCcke_%28Wilhelmshaven%29-msu-2020-0142.jpg) | Stahlbrücke und Backsteinturm |
+| Worms | [Foto](https://commons.wikimedia.org/wiki/File:Wormser_Dom_Westfassade.jpg) | Runde Türme aus rotem Sandstein |
+| Wurster Nordseeküste | [Foto](https://commons.wikimedia.org/wiki/File:Eversand_Of_20191003_2.jpg) | Dunkler Leuchtturm auf einem Stahlgerüst |
+| Zernez | [Foto](https://commons.wikimedia.org/wiki/File:Zernez-Dorf.jpg) | Engadiner Tal mit Kirchturm |
+| Zgorzelec | [Foto](https://commons.wikimedia.org/wiki/File:Nei%C3%9Fevorstadt_Zgorzelec.JPG) | Häuserzeile am Wasser |
+| Zilshausen | [Foto](https://commons.wikimedia.org/wiki/File:Zilshausen03.jpg) | Schieferdächer |

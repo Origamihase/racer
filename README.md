@@ -23,6 +23,10 @@ es mit <kbd>F</kbd> oder dem Knopf „Vollbild“ (auf dem iPhone über Teilen �
 
 ## Diorama im Browser
 
+Jeder der 427 Zielorte hat mindestens ein [eigenes Wahrzeichen](plan/ORTE.md).
+In Erlensee führt die Fahrt an der Wasserburg Rückingen vorbei, in Rendsburg hängt eine
+Fähre unter der Eisenbahnbrücke und in Seattle steht die Space Needle zwischen Hochhäusern.
+
 Die Landschaft hat runde Laubkronen, körnigen Asphalt und eine strukturierte Wiese. In den Orten
 kommen Pastellfassaden, Fensterläden mit Lamellen, Sonnenkacheln und farbige Schaufenster hinzu.
 Die Tasten <kbd>V</kbd> und <kbd>F</kbd> wechseln die Perspektive und schalten das Vollbild um.
