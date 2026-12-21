@@ -57,6 +57,7 @@ import { mulberry32, makeStream, DRIVERS } from './stream-sim.mjs';
 import { Speech, estimateSpeech } from '../src/speech.js';
 import { UI } from '../src/ui/ui.js';
 import { TV } from '../src/world/xxl/brunnentv.js';
+import { FINALE, visT } from '../src/game/finale.js';
 import { SCHOENER_BRUNNEN, VOICES } from '../src/data.js';
 import { places } from '../src/map/graph.js';
 import { readFileSync } from 'node:fs';
@@ -336,9 +337,16 @@ console.log('2. Schöner Brunnen in jeder Folge:');
   let injected = null;
   let wayDone = false;
   const at = (ep, dt) => ep.marks.find((m) => m.dt === dt);
-  // bis drei Folgen am Ziel aufgezeichnet sind und die letzte ganz vorbei ist
-  const done = () => episodes.filter((e) => !e.way).length >= 3 && g.t > episodes[episodes.length - 1].t0 + TV.end + 1;
-  for (let i = 0; i < 3600 * 30 && !done(); i++) {
+  // In Nürnberg hält die Uhr der Folge während der Erzählung an. Bei Rüttel 3 hörte die Prüfung mitten
+  // darin auf und vermisste den Ruf. Drei Ziele wie bisher, dazu das Finale, wenn es unterwegs nicht schon kam.
+  let ziele = 0;
+  const vorbei = () => ziele >= 3 && !g.tv && visT(g.t - last.t0, last.fin) > TV.end + 1;
+  for (let i = 0; i < 3600 * 30; i++) {
+    if (vorbei()) {
+      if (episodes.some((e) => e.fin)) break;
+      const place = places.findIndex((q) => q.key === FINALE.place);
+      g.startBrunnenTV({ place, name: places[place].name }, S.trip.section, { way: true });
+    }
     // vor der Ankunft am Brunnen: eine Sprachdurchsage läuft noch, OMI hat einen langen Satz in der Schlange
     if (g.halt && injected !== g.halt) {
       injected = g.halt;
@@ -359,11 +367,12 @@ console.log('2. Schöner Brunnen in jeder Folge:');
     subTick(1 / 30);
     if (g.tv && g.tv !== last) {
       last = g.tv;
-      episodes.push({ way: !!g.tv.way, t0: g.tv.t0, n: g.tv.n, marks: [], other: false });
+      if (!last.way) ziele++;
+      episodes.push({ way: !!g.tv.way, t0: g.tv.t0, fin: g.tv.fin, n: g.tv.n, marks: [], other: false });
     }
     const ep = episodes[episodes.length - 1];
     if (ep && g.tv && g.tv === last) {
-      const dt = g.t - ep.t0;
+      const dt = visT(g.t - ep.t0, ep.fin);
       // mitten im Ruf kommt ein anderer Untertitel dazu (er wartet, bis der Ruf abgelaufen ist)
       if (!ep.other && dt >= TV.call + 0.5) {
         ep.other = true;
@@ -374,22 +383,25 @@ console.log('2. Schöner Brunnen in jeder Folge:');
       }
     }
   }
-  ok(episodes.length >= 4 && episodes.some((e) => e.way), `nur ${episodes.length} Folgen (${episodes.filter((e) => e.way).length} unterwegs)`);
+  ok(vorbei() && episodes.some((e) => e.fin?.x > 0), 'Drei Ziele und das ganze Staffelfinale mit Erzählung fehlen');
+  ok(episodes.length >= 4 && episodes.some((e) => e.way && !e.fin), `nur ${episodes.length} Folgen (${episodes.filter((e) => e.way).length} unterwegs)`);
   for (const ep of episodes) {
     const name = `Folge ${ep.n}${ep.way ? ' (unterwegs)' : ''}`;
     const t0 = ep.t0 + offset;
-    const call = engine.log.filter((e) => e.text === SCHOENER_BRUNNEN.say && e.start >= t0 && e.start < t0 + TV.end);
-    const lost = engine.log.filter((e) => e.lost && e.start >= t0 - 8 && e.start < t0 + TV.end);
+    const ruf = TV.call + (ep.fin?.x ?? 0);
+    const ende = t0 + TV.end + (ep.fin?.x ?? 0);
+    const call = engine.log.filter((e) => e.text === SCHOENER_BRUNNEN.say && e.start >= t0 && e.start < ende);
+    const lost = engine.log.filter((e) => e.lost && e.start >= t0 - 8 && e.start < ende);
     const c = call[0];
     // (die Uhr der Seite geht hier einen Schritt nach: Was im Schritt gesprochen wird, beginnt 1/30 s vor der Spielzeit)
-    ok(call.length === 1 && c && !c.lost && !c.cut && c.done && c.start - t0 >= TV.call - 1 / 30 - 1e-6 && c.start - t0 <= TV.call + 0.3, `${name}: Ruf ${c ? `ab ${(c.start - t0).toFixed(2)} s${c.cut ? ', abgebrochen' : ''}${c.done ? '' : ', nicht zu Ende'}` : 'nie gesprochen'} (soll ${TV.call} s)`);
+    ok(call.length === 1 && c && !c.lost && !c.cut && c.done && c.start - t0 >= ruf - 1 / 30 - 1e-6 && c.start - t0 <= ruf + 0.3, `${name}: Ruf ${c ? `ab ${(c.start - t0).toFixed(2)} s${c.cut ? ', abgebrochen' : ''}${c.done ? '' : ', nicht zu Ende'}` : 'nie gesprochen'} (soll ${ruf.toFixed(2)} s)`);
     ok(c && /Stefan/.test(c.voice) && c.pitch === VOICES.brunnen.pitch, `${name}: Ruf mit ${c && c.voice}, Tonhöhe ${c && c.pitch}`);
     ok(!lost.length, `${name}: ${lost.length} Sätze verschluckt (${lost.map((e) => e.text.slice(0, 30)).join(' | ')})`);
     for (const m of [0.1, 1.0, 2.0]) {
       const k = at(ep, m);
       ok(k && k.text === '»' + SCHOENER_BRUNNEN.text + '«', `${name}: Untertitel ${m} s nach dem Ruf „${k && k.text}“`);
     }
-    const echo = S.log.chat.filter((x) => x.text === SCHOENER_BRUNNEN.chat[0] && x.t >= ep.t0 + TV.call && x.t < ep.t0 + TV.call + 1.5);
+    const echo = S.log.chat.filter((x) => x.text === SCHOENER_BRUNNEN.chat[0] && x.t >= ep.t0 + ruf && x.t < ep.t0 + ruf + 1.5);
     ok(echo.length === 1, `${name}: Chat ruft ${echo.length}× nach`);
   }
   // der Megafon-Wunsch (eine Aktion, 1 s nach dem Kauf gerufen) platzt nicht in eine Folge
@@ -397,7 +409,7 @@ console.log('2. Schöner Brunnen in jeder Folge:');
   // (Testlauf 6: spricht gerade eine Sprachdurchsage, wartet er, bis sie verklungen ist – Math.max(1, …))
   ok(/this\.later\((?:1|Math\.max\(1, this\.said\.end \+ DS\.quiet - this\.t\)), \(\) => \{\s*\/\/[^\n]*\n\s*if \(this\.tv \|\| this\.charging(?: \|\| this\.automat)?\) return;/.test(gameSrc), 'game.js: Megafon-Wunsch ohne Prüfung auf eine Szene');
   const sp = engine.log.filter((e) => e.text === SCHOENER_BRUNNEN.say);
-  console.log(`  ${episodes.length} Folgen (${episodes.filter((e) => e.way).length} unterwegs): Ruf ab ${sp.map((e) => { const ep = episodes.find((q) => e.start >= q.t0 + offset && e.start < q.t0 + offset + TV.end); return ep ? (e.start - offset - ep.t0).toFixed(2) : '?'; }).join(', ')} s, je ganz gesprochen (${sp.map((e) => (e.end - e.start).toFixed(1)).join(', ')} s); Untertitel oben; ${engine.log.filter((e) => e.lost).length} Sätze verschluckt, ${engine.log.filter((e) => e.cut).length} abgebrochen`);
+  console.log(`  ${episodes.length} Folgen (${episodes.filter((e) => e.way).length} unterwegs): Ruf ab ${sp.map((e) => { const ep = episodes.find((q) => e.start >= q.t0 + offset && e.start < q.t0 + offset + TV.end + (q.fin?.x ?? 0)); return ep ? (e.start - offset - ep.t0).toFixed(2) : '?'; }).join(', ')} s, je ganz gesprochen (${sp.map((e) => (e.end - e.start).toFixed(1)).join(', ')} s); Untertitel oben; ${engine.log.filter((e) => e.lost).length} Sätze verschluckt, ${engine.log.filter((e) => e.cut).length} abgebrochen`);
   Object.assign(globalThis, { setTimeout: saved.setTimeout, clearTimeout: saved.clearTimeout, window: saved.window, SpeechSynthesisUtterance: saved.utt });
   Date.now = saved.now;
   performance.now = saved.perf;
@@ -511,14 +523,17 @@ console.log('4. BrunnenTV macht die Zuschauer glücklich:');
     let ep = null;
     for (let i = 0; i < 30 * 2400 && r.eps.length < 3; i++) {
       S.step(1 / 30);
-      if (g.tv && !ep) ep = { t0: g.t, way: g.tv.way };
-      if (ep && !ep.pre && g.t - ep.t0 >= TV.call - 0.05) Object.assign(ep, { pre: g.eco.peek().mood, v0: g.viewers, z0: g.zufrieden.value });
-      if (ep && ep.pre !== undefined && ep.post === undefined && g.t - ep.t0 >= TV.call + 0.2) Object.assign(ep, { post: g.eco.peek().mood, z1: g.zufrieden.value, glow: g.viewersUpT > g.t });
-      if (ep && ep.v10 === undefined && g.t - ep.t0 >= TV.call + 10) ep.v10 = g.viewers;
-      if (ep && ep.v30 === undefined && g.t - ep.t0 >= TV.call + 30) {
+      if (g.tv && !ep) ep = { t0: g.tv.t0, fin: g.tv.fin };
+      if (!ep) continue;
+      const dt = visT(g.t - ep.t0, ep.fin);
+      if (ep.pre === undefined && dt >= TV.call - 0.05) Object.assign(ep, { pre: g.eco.peek().mood, v0: g.viewers, z0: g.zufrieden.value });
+      if (ep.pre !== undefined && ep.post === undefined && dt >= TV.call + 0.2) Object.assign(ep, { post: g.eco.peek().mood, z1: g.zufrieden.value, glow: g.viewersUpT > g.t });
+      if (ep.v10 === undefined && dt >= TV.call + 10) ep.v10 = g.viewers;
+      if (ep.v30 === undefined && dt >= TV.call + 30) {
         ep.v30 = g.viewers;
-        ep.chat = S.log.chat.filter((c) => c.t >= ep.t0 + TV.call && c.t < ep.t0 + TV.call + 9);
-        ep.toast = S.log.toast.find((x) => x.key === 'zuschauer' && x.t >= ep.t0 && x.t < ep.t0 + TV.end + 1);
+        const ab = ep.t0 + (ep.fin?.x ?? 0);
+        ep.chat = S.log.chat.filter((c) => c.t >= ab + TV.call && c.t < ab + TV.call + 9);
+        ep.toast = S.log.toast.find((x) => x.key === 'zuschauer' && x.t >= ep.t0 && x.t < ab + TV.end + 1);
         r.eps.push(ep);
         ep = null;
       }
