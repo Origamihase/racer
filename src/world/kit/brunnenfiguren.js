@@ -652,8 +652,8 @@ FIG.storch = {
     const { F } = b;
     const ws = b.lod > 0 ? 6 : 12;
     // auf einem Bein im Nest
-    F.lathe(0, 0, 0, [[0.18, 0], [0.3, 0.1], [0.26, 0.14]], 0x9a7a5a, { seg: 12, top: false, bottom: true });
-    F.rod([0.04, 0.12, 0], [0.04, 0.6, 0], 0.016, PAL.red, { seg: 4 });
+    F.lathe(0, 0, 0, [[0.18, 0], [0.3, 0.1], [0.26, 0.14], [0.05, 0.09]], 0x9a7a5a, { seg: 12, bottom: true });
+    F.rod([0.04, 0.07, 0], [0.04, 0.6, 0], 0.016, PAL.red, { seg: 4 });
     F.rod([-0.04, 0.6, 0], [-0.14, 0.42, 0.04], 0.016, PAL.red, { seg: 4 });
     F.rod([-0.14, 0.42, 0.04], [-0.04, 0.34, 0.04], 0.016, PAL.red, { seg: 4 });
     F.ball(0, 0.74, -0.02, 0.17, 0xfaf7f0, { ws, hs: 7, sz: 1.5 });
@@ -706,10 +706,11 @@ FIG.anker = {
     const { F } = b;
     const col = 0x5a5f69;
     F.rod([0, 0.1, 0], [0, 0.96, 0], 0.045, col, { seg: 8 });
-    F.torus(0, 1.02, 0, 0.07, 0.02, col, { seg: 10, tube: 4 });
+    // der Ring steht am Schaft, die Flunken sitzen auf den Enden des Bogens (Audit 11 R58-B3: beide schwebten)
+    b.xf([0, 1.02, 0], [Math.PI / 2, 0, 0], 1, () => F.torus(0, 0, 0, 0.07, 0.02, col, { seg: 10, tube: 4 }));
     F.rod([-0.22, 0.86, 0], [0.22, 0.86, 0], 0.035, col, { seg: 6, caps: true });
     b.xf([0, 0.36, 0], [Math.PI / 2, 0, 0], 1, () => F.torus(0, 0, 0, 0.3, 0.04, col, { seg: 12, tube: 5, a0: -Math.PI / 2 + 0.25, a1: Math.PI / 2 - 0.25 }));
-    for (const k of [-1, 1]) F.cyl(k * 0.29, 0.34, 0, 0.07, 0.01, 0.16, col, { seg: 4 });
+    for (const k of [-1, 1]) F.cyl(k * 0.29, 0.27, 0, 0.07, 0.01, 0.16, col, { seg: 4, bottom: true });
     // Tau um den Schaft
     if (b.lod === 0) for (let i = 0; i < 6; i++) F.ball(Math.sin(i) * 0.05, 0.5 + i * 0.07, Math.cos(i) * 0.05, 0.03, 0xd9c79a, { ws: 5, hs: 3 });
   },
@@ -1282,8 +1283,8 @@ FIG.relief = { name: 'Bildtafel', h: 1, draw(b) {
 
 FIG.rosenmaedchen = standbild('Rosenmädchen', gewand, (b) => {
   for (let i = -3; i <= 3; i++) {
-    b.F.rod([-0.29, 0.74, 0.31], [i * 0.11, 0.99, 0.39], 0.021, CITY.leaf);
-    b.F.ball(i * 0.11, 0.98 + (i % 2) * 0.049, 0.39, 0.091, PAL.red);
+    b.F.rod([-0.29, 0.74, 0.18], [i * 0.11, 0.99, 0.26], 0.021, CITY.leaf);
+    b.F.ball(i * 0.11, 0.98 + (i % 2) * 0.049, 0.26, 0.091, PAL.red);
   }
 });
 FIG.taenzer = standbild('Tänzer', { pose: 'wave' });

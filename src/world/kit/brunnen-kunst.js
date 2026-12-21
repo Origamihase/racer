@@ -46,6 +46,7 @@ function theater(b, { lappen }) {
     spout(b, 0, 0, 1.14, lappen ? 0.49 : 0.79, { len: 0.26, v: 0.81 });
   }));
   if (lappen) {
+    F.box(0, 2.29, 0, 0.8, 0.32, 0.8, IRON); // Deckplatte zwischen den vier Tafeln
     figur(b, 'hutmann', 0, 2.61, 0, 0, 1.17, 'bronze');
     figureAt(b, 0.47, 0.53, 1.93, 0.63, 0.51);
   } else {

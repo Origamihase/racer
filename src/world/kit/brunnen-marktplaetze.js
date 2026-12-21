@@ -22,7 +22,7 @@ function hanauerMarkt(b) {
     F.cyl(x, 3.9, 0, 0.128, 0.01, 0.52, STONE, { seg: 4, facet: true });
     F.rod([0, 3.94, 0], [k * 0.46, 3.94, 0], 0.067, STONE);
     for (const y of [3.02, 3.85]) b.xf([k * (y < 3.1 ? 0.73 : 0.49), y, 0.12], [PI / 2, 0, 0], 1, () => F.torus(0, 0, 0, 0.132, 0.047, STONE));
-    F.ball(k * 0.51, 4.12, 0, 0.081, STONE);
+    F.ball(k * 0.51, 4.09, 0.12, 0.081, STONE);
   }
   F.box(0, 3.2, 0, 2.16, 0.44, 0.45, STONE);
   F.box(0, 3.63, 0, 2.32, 0.11, 0.57, STONE);

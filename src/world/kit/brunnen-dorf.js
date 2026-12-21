@@ -92,6 +92,7 @@ function strick(b) {
     }
     F.torus(x, 2.44, 0, 0.19, 0.051, IRON);
     figureAt(b, x, 1.25, 0, -k * 1.57, 1.53);
+    F.rod([x, 2.45, 0], [x, 2.73, 0], 0.07, IRON); // Lager des Schwengels
     for (let j = 0; j < 12; j++) F.rod([x + k * j * 0.07, 1.18, 0], [x + k * (j + 1) * 0.07, 1.18, 0], 0.064, wolle[j % 7]);
     F.rod([k * 1.06, 1.19, 0], [k * 1.06, 1.03, 0], 0.069, IRON);
     bogen(b, [k * 1.06, 1.03, 0], [0.26 * k, -0.24, 0], 0.51);

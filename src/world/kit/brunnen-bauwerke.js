@@ -93,7 +93,7 @@ function waldquelle(b, { ruine, stufen, kasten }) {
   if (!ruine) for (let i = 0; i < 11; i++) F.ball(1.1 + i * 0.09, 0.34, -0.78, 0.48 - i * 0.022, CITY.leaf, { ws: 7, hs: 5 });
   b.at(0, 0, -0.32, 0, () => {
     if (!ruine) F.ball(0, 0.48, -0.19, 0.37, STONE, { ws: 8, hs: 4 });
-    spout(b, 0, 0, ruine ? 1.07 : 0.67, 0.43, { v: 0.86 });
+    spout(b, 0, ruine ? -0.12 : 0, ruine ? 1.07 : 0.67, 0.43, { len: ruine ? 0.57 : 0.45, v: 0.86 });
   });
   return [0.43, ruine ? 2.61 : kasten ? 1.76 : 3.04, true];
 }
@@ -179,6 +179,7 @@ function tiere(b) {
 function sprudelstein(b, o, rnd) {
   becken(b, 2.61, 0.31);
   b.F.cyl(0, 0.11, 0, 0.87, 1.13, 0.54, STONE);
+  b.F.cyl(0, 0.6, 0, 0.4, 0.3, 0.17, STONE);
   kreis(7, 1.23, (x, z, a, i) => {
     const t = 0.67 + 0.081 * Math.sin(a * 2);
     b.F.ball(x, t, z, 0.92, STONE, { sy: 0.36, ws: 9, hs: 5 });

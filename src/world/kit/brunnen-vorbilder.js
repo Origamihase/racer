@@ -249,7 +249,10 @@ function schalen(b, pass, rnd) {
     figureAt(b, 0, oben + 0.17, 0, 0, 1.53);
     return [wy, oben + 1.8];
   }
-  if (salzburg) figur(b, 'oceanus', 0, oben, 0, 0, 1.08, 'stein');
+  if (salzburg) {
+    F.cyl(0, oben - 0.2, 0, 0.24, 0.24, 0.24, STONE); // sonst stünde er auf dem Wasser der Schale
+    figur(b, 'oceanus', 0, oben + 0.04, 0, 0, 1.08, 'stein');
+  }
   const h = chicago ? 5.6 : salzburg ? 0.59 : 1.87;
   duese(b, 0, 0, oben + (salzburg ? 0.95 : 0), h, rnd, 0.079);
   return [wy, oben + h + (salzburg ? 1.14 : 0.19)];
@@ -373,7 +376,7 @@ function gruppen(b, pass) {
   sockel(b, 0, 0, y, graces ? 0.85 : 0.59);
   if (graces) {
     kreis(3, 0.38, (x, z, a) => figureAt(b, x, y, z, a, 1.69));
-    kreis(3, 0, (x, z, a) => spout(b, a, 0.73, 1.03, wy));
+    kreis(3, 0, (x, z, a) => spout(b, a, 0.6, 1.03, wy, { len: 0.58 }));
   } else if (amanda) {
     figureAt(b, 0, y, 0, 0, 1.69);
     kreis(4, 2.64, (x, z, a) => {

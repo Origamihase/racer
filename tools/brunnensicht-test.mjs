@@ -216,6 +216,86 @@ function tiefen(tris, auge, ziel) {
   ok(orte > 400, `Löcher: nur ${orte} Orte geprüft`);
 }
 
+// --- 1c. Schwebende Teile an den Brunnen der Orte ---------------------------------------------------------------
+// Audit 11 R58-B3: Ankerspitzen in Laboe, Schwengel in Dithmarschen, Rohre in Petra und Montpellier hingen in der Luft.
+// Jede Fläche füllt Zellen von 4 cm; was vom Boden oder vom Wasser aus nicht über Nachbarzellen erreichbar ist,
+// schwebt. Kleines bis 14 cm darf das (die Sterne um Nepomuks Kopf).
+{
+  const Z = 0.04;
+  let feld = new Uint8Array(0);
+  for (const p of places) {
+    const obj = kit.forPlace(allPasses().get(p.key), p.key, 0);
+    const lo = [1e9, 0, 1e9];
+    const hi = [-1e9, 0, -1e9];
+    const tris = dreiecke(obj);
+    for (const t of tris) for (let i = 0; i < 3; i++) for (let k = 0; k < 3; k++) {
+      lo[k] = Math.min(lo[k], t[i][k]);
+      hi[k] = Math.max(hi[k], t[i][k]);
+    }
+    const water = obj.children.find((m) => m.isMesh && m.material === kit.core.water)?.geometry;
+    const pool = water ? trisOf(water.index ? water.toNonIndexed() : water, 0) : [];
+    const nass = [];
+    for (let i = 0; i + 2 < pool.length; i += 3) nass.push([pool[i], pool[i + 1], pool[i + 2]]);
+    const nx = Math.ceil((hi[0] - lo[0]) / Z) + 5;
+    const ny = Math.ceil((hi[1] - lo[1]) / Z) + 5;
+    const nz = Math.ceil((hi[2] - lo[2]) / Z) + 5;
+    if (feld.length < nx * ny * nz) feld = new Uint8Array(nx * ny * nz);
+    else feld.fill(0, 0, nx * ny * nz);
+    const voll = [];
+    const start = [];
+    const fuelle = (list, wasser) => {
+      for (const [a, b, c] of list) {
+        const u = sub(b, a);
+        const v = sub(c, a);
+        const n = Math.max(1, Math.ceil(Math.max(Math.hypot(...u), Math.hypot(...v), Math.hypot(...sub(c, b))) / (Z * 0.7)));
+        for (let i = 0; i <= n; i++) for (let j = 0; j <= n - i; j++) {
+          const q = [0, 1, 2].map((k) => Math.floor((a[k] + (u[k] * i + v[k] * j) / n - lo[k]) / Z) + 2);
+          if (q[0] < 1 || q[2] < 1 || q[0] > nx - 2 || q[2] > nz - 2 || q[1] < 1 || q[1] > ny - 2) continue;
+          const id = (q[1] * nz + q[2]) * nx + q[0];
+          if (feld[id]) continue;
+          feld[id] = 1;
+          voll.push(id);
+          if (wasser || (q[1] - 2) * Z + lo[1] < 0.11) start.push(id);
+        }
+      }
+    };
+    fuelle(nass, true);
+    fuelle(tris, false);
+    const nachbarn = [];
+    for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) for (let x = -1; x <= 1; x++) if (x || y || z) nachbarn.push((y * nz + z) * nx + x);
+    const flut = (anfang) => {
+      const stapel = [...anfang];
+      const teil = [];
+      for (const id of stapel) feld[id] = 2;
+      while (stapel.length) {
+        const id = stapel.pop();
+        teil.push(id);
+        for (const d of nachbarn) if (feld[id + d] === 1) {
+          feld[id + d] = 2;
+          stapel.push(id + d);
+        }
+      }
+      return teil;
+    };
+    flut(start);
+    let gross = 0;
+    let wo = '';
+    for (const id of voll) {
+      if (feld[id] !== 1) continue;
+      const teil = flut([id]).map((i) => [i % nx, Math.floor(i / nx / nz), Math.floor(i / nx) % nz]);
+      const [min, max] = [Math.min, Math.max].map((f) => [0, 1, 2].map((k) => teil.reduce((m, q) => f(m, q[k]), teil[0][k])));
+      const g = Math.max(...sub(max, min)) * Z;
+      if (g > gross) {
+        gross = g;
+        wo = min.map((v, k) => (((v + max[k]) / 2 - 2) * Z + lo[k]).toFixed(2)).join(' / ');
+      }
+    }
+    if (process.env.LOCH && gross) console.log('schwebt', p.key, gross.toFixed(2), wo);
+    ok(gross <= 0.14, `${p.name}: ein Teil von ${gross.toFixed(2)} m schwebt bei ${wo}`);
+    obj.userData.unref?.();
+  }
+}
+
 // --- 2. Zustände ------------------------------------------------------------------------------------------------
 for (const k of KINDS) {
   const probe = kit.build(k);

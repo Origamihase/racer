@@ -103,6 +103,8 @@ function havel(b) {
       b.F.rod([r * x, 0.67 + i * 0.87, r * z], [s * x, 1.54 + i * 0.87, s * z], 0.127, PAL.timber);
     });
   }
+  // Der unterste Ring trägt den Turm auf neun Füßen über dem Wasser
+  kreis(9, 1.626, (x, z) => b.F.cyl(x, 0.12, z, 0.09, 0.09, 0.55, PAL.timber));
   kreis(24, 0.98, (x, z) => bogen(b, [x, 3.31, z], [1.32 * x, 0.25, 1.32 * z], 0.54));
   return [0.54, 3.42];
 }
