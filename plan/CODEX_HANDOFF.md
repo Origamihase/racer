@@ -1,5 +1,14 @@
 # Übergabe für Claude Code
 
+## Navi-Gong über einen Ladestopp hinweg – Entwurf
+
+- **PR / Commit & Datum** [#299](https://github.com/Origamihase/racer/pull/299) · `01a4ec5` · 21.12.2026
+- **Kategorie:** Build/Tooling
+- **Root Cause / Ausgangslage:** `tools/sprache-probe.mjs`, `messen` (ab Zeile 86). Beginnt im Navi-Gong ein Ladestopp, stellt `Game.say` die Durchsage in `heldSay` zurück und `sayHeld` reiht sie später erneut ein. Die Messung sah zwei Aufträge. Bei Verschiebung 2, gemütlich, Keim 12, klang der erste Gong nach 496,83 s, der zweite nach 525,13 s. Der Satz begann nach 526,47 s und wurde ganz gesprochen. Der erste Messwert blieb offen.
+- **Änderung:** Nur wenn eine Szene den Gong anhält und genau die Funktion `wortlaut` des Gebots in `heldSay` landet, behält die Messung den Auftrag über die Szene hinweg. Beide Gongs zählen. Die Probe verlangt die Zurückstellung im Vorlauf, den neuen Gong und genau einen vollständig gesprochenen Satz. Eine gebaute Szene prüft die Fortsetzung auch jenseits der Messzeit.
+- **Verifikation:** Auf `bf277e7` und `e9dd1b2` mit `export PRUEF_JOBS=1 TMPDIR=/workspace/scratch`, `npm run build` und `npm run ruettel -- 2 sprache` jeweils drei Fehler wie in der [Rüttel-Probe](https://github.com/Origamihase/racer/actions/runs/50835077157). Auf `4e4ad3d` vor und nach der Änderung `bash ../r-gong.sh` für den Einzelfall, zuvor zwei Einträge und danach einer mit beiden Gongs. Im Entwurf `npm run build`, `npm run lint`, `node tools/ci-test.mjs` (37/37), `node tools/sprache-test.mjs` (1 409 Prüfungen) und `npm run ruettel -- 1 2 3 sprache` (3/3) grün. [Checks im PR](https://github.com/Origamihase/racer/pull/299/checks).
+- **Folgehinweise für Claude Code:** Zur Durchsicht offen lassen. Die Zuordnung setzt voraus, dass `announceTarget` je Gebot eine eigene Funktion anlegt und `sayHeld` dieselbe weitergibt. Gleicher Text allein reicht nicht. Keine Änderung an der Sprachausgabe. Die Einzelprobe liegt außerhalb des Repos, der dauerhafte Fall steht im Prüfstand. Der fünfte Merge dieses Durchlaufs ist für die Ausfahrt vorgesehen.
+
 ## Eingaben – älterer Entwurf
 
 - **PR / Commit & Datum** [#285](https://github.com/Origamihase/racer/pull/285) · `68733d8` · 20.12.2026
