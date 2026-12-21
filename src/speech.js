@@ -9,6 +9,8 @@
 import { VOICES } from './data.js';
 import { rufe } from './ui/errorbox.js';
 
+const ZIFFERN = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun'];
+
 /** Geschätzte Sprechdauer in Sekunden (rate: Tempo der Stimme, VOICES) – auch ohne Sprachausgabe und in Node. */
 export function estimateSpeech(text, rate = 1) {
   return Math.max(1.2, text.length / 14 / rate);
@@ -229,7 +231,8 @@ export class Speech {
   }
 
   /**
-   * Text sprechen. opts: { episode, scene, priority, stale, wortlaut, ersetzt, gong, onStart, onEnd, onDrop }
+   * Text sprechen. opts: { episode, scene, priority, stale, wortlaut, ziffernEinzeln, ersetzt, gong, onStart, onEnd, onDrop }
+   * ziffernEinzeln: Nur die Stimme liest jede Ziffer einzeln vor. Im Untertitel bleibt der Sync-Code eine Zahl.
    * Gibt die geschätzte Dauer zurück, 0, wenn der Satz gar nicht erst in die Warteschlange kommt (QUEUE_MAX). Untertitel
    * zeigt der Aufrufer mit onStart(dur, text) (dann spricht der Satz wirklich) und nimmt sie mit onDrop wieder weg: Der
    * Satz wird nie oder nicht zu Ende gesprochen (verfallen, beim Beginn einer Folge abgebrochen, stopAll).
@@ -610,7 +613,8 @@ export class Speech {
     };
     if (this.supported && this.enabled && this.voices.length) {
       // (so klingt er: im Linksverkehr mit getauschten Seiten, wort)
-      const gesagt = (this.wort && rufe(this.wort, 'Sprache', item.text)) || item.text;
+      let gesagt = (this.wort && rufe(this.wort, 'Sprache', item.text)) || item.text;
+      if (item.opts.ziffernEinzeln) gesagt = gesagt.replace(/\d+/g, (zahl) => [...zahl].map((z) => ZIFFERN[z]).join(' '));
       try {
         const u = new SpeechSynthesisUtterance(gesagt);
         u.lang = 'de-DE';
