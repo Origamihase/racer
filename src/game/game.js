@@ -578,6 +578,7 @@ export class Game {
     const dur = this.speech.say(text, 'adam', {
       priority: true,
       stale: SYNC_CODE.stale,
+      ziffernEinzeln: true,
       wortlaut: () => (frei() ? text : null),
       onStart: (d) => {
         if (!frei()) return;
