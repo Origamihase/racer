@@ -12,7 +12,7 @@
 //   node tools/standstreifen-test.mjs
 import { makeStream } from './stream-sim.mjs';
 import { J } from '../src/game/trip.js';
-import { BOARD, BUSSGELD } from '../src/data.js';
+import { AKTIONEN, BOARD, BUSSGELD, SAMMELAKTIONEN } from '../src/data.js';
 
 let fails = 0;
 function ok(cond, msg) {
@@ -22,7 +22,36 @@ function ok(cond, msg) {
 }
 const onStrip = (x) => Math.abs(x - J.L0) < 1;
 const warnings = (log) => log.say.filter((e) => e.text === BOARD.shoulder);
-const tickets = (log) => log.toast.filter((e) => /\bStandstreifen\b/.test(e.text));
+// Eine Meldung über einen Zuschauer mit „Standstreifen“ im Namen ist kein Strafzettel.
+const tickets = (log) => log.toast.filter((e) => e.kind === 'bad' && /\bStandstreifen\b/.test(e.text));
+
+// --- Die Hupe aus dem Chat ist keine Eingabe des Fahrers --------------------------------------------------------------
+{
+  const fahrt = makeStream({ seed: 3 });
+  const { game: g, log } = fahrt;
+  const hupe = AKTIONEN.find((a) => a.id === 'hupe');
+  const konzert = SAMMELAKTIONEN.find((a) => a.id === 'hupen');
+  let toene = 0;
+  g.audio.horn = () => toene++;
+  const vorher = g.money;
+  const letzte = g.lastHorn;
+  g.liveAktion(hupe, 'Standstreifentante');
+  fahrt.step(2);
+  ok(!toene && !log.toast.some((e) => e.key === 'hupe'), 'Standstreifentante hupt');
+  ok(!g.breakdown.Aktionen && g.money === vorher, 'Standstreifentante hat für Hupen bezahlt');
+
+  g.liveAktion(hupe, 'Brunnenfreund');
+  fahrt.step(2);
+  ok(toene === 1 && log.toast.some((e) => e.key === 'hupe' && e.text.includes('Brunnenfreund')), 'Fernsteuerung eines anderen Zuschauers fehlt');
+  ok(g.breakdown.Aktionen === hupe.price, 'Die gekaufte Hupe fehlt in den Einnahmen');
+  g.finishSammel(konzert, 20);
+  fahrt.step(2);
+  ok(toene === 4, 'Das Hupkonzert des Chats muss dreimal zu hören sein');
+  ok(g.lastHorn === letzte, 'Die Fernsteuerung zählt als eigene Hupe');
+  ok(!g.stats.fines && !g.breakdown.Verwarngeld && !tickets(log).length && !warnings(log).length, 'Fremdes Hupen hat eine Strafe oder Warnung ausgelöst');
+  g.honk();
+  ok(toene === 5 && g.lastHorn === g.t, 'Mini Adams eigene Hupe fehlt');
+}
 
 // --- der brave Fahrer -------------------------------------------------------------------------------------------------
 const sim = makeStream({ seed: 3 });
