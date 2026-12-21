@@ -52,7 +52,12 @@ function beard(b, hc, hr, col) {
 function cape(b, P, col, len = 1) {
   const s = P.s;
   const near = b.lod === 0;
-  b.F.lathe(0, P.neckY - 0.98 * s * len, -0.02 * s, [[0.34 * s, 0], [0.3 * s, 0.4 * s * len], [0.24 * s, 0.98 * s * len - 0.04 * s]], col, { seg: near ? 10 : 6, a0: Math.PI / 2 + 0.25, a1: Math.PI * 1.5 - 0.25, top: false, bottom: false, ks: [0.85, 0.95, 1] });
+  const o = { seg: near ? 10 : 6, a0: Math.PI / 2 + 0.25, a1: Math.PI * 1.5 - 0.25, top: false, bottom: false, ks: [0.85, 0.95, 1] };
+  const bahn = (d) => [[(0.34 - d) * s, 0], [(0.3 - d) * s, 0.4 * s * len], [(0.24 - d) * s, 0.98 * s * len - 0.04 * s]];
+  b.F.lathe(0, P.neckY - 0.98 * s * len, -0.02 * s, bahn(0), col, o);
+  // Von vorn sieht man neben den Beinen das Futter: dieselbe Bahn rückwärts gewickelt. Ohne sie fehlte der Mantel
+  // dort, und man sah durch ihn hindurch (Audit 11 R58-B2).
+  if (near) b.F.lathe(0, P.neckY - 0.98 * s * len, -0.02 * s, bahn(0.012), col, { ...o, a0: o.a1, a1: o.a0, facet: true, k: 0.8 });
 }
 
 /** Etwas, das eine Hand hält: fn im Rahmen der Hand (Ursprung in der Hand). */
@@ -1004,7 +1009,7 @@ FIG.bischof = standbild('Lullus', gewand, (b, P) => {
 FIG.blaeser = standbild('Bläser', { pose: 'stand', arms: false }, (b, P) => {
   const y = P.head[1] - 0.078;
   b.F.rod([0, y, 0.16], [0.19, y + 0.09, 0.95], 0.042, GOLD, { r1: 0.12 });
-  b.F.rod([0.19, y + 0.09, 0.95], [0.22, y + 0.11, 1.09], 0.12, GOLD, { r1: 0.22 });
+  b.F.rod([0.19, y + 0.09, 0.95], [0.22, y + 0.11, 1.09], 0.12, GOLD, { r1: 0.22, caps: 'end' });
   b.F.rod([0.22, y + 0.11, 1.09], [0.22, y + 0.11, 1.1], 0.17, INK);
   for (const [i, sh] of P.shoulders.entries()) {
     const hand = [0.1 + i * 0.05, y + 0.02, 0.51 + i * 0.14];
@@ -1101,7 +1106,7 @@ function wasserfrau(wehrhaft) {
           bb.F.ball(0, 0.25, 0.19, 0.34, IRON, { sz: 0.28 });
           bb.F.ball(0, 0.25, 0.28, 0.081, GOLD);
         });
-      } else inHand(bb, P, 0, () => bb.F.rod([0, 0, 0], [0.18, 0.62, 0.2], 0.04, GOLD, { r1: 0.2 }));
+      } else inHand(bb, P, 0, () => bb.F.rod([0, 0, 0], [0.18, 0.62, 0.2], 0.04, GOLD, { r1: 0.2, caps: 'end' }));
     });
   } };
 }
@@ -1155,7 +1160,7 @@ FIG.brezelbub = standbild('Brezelbub', { arms: false }, (b) => {
 });
 FIG.wallenstein = standbild('Wallenstein', { pose: 'stand' }, (b, P) => {
   const h = P.head[1] + 0.17;
-  b.F.cyl(0, h, 0, 0.44, 0.44, 0.053, INK);
+  b.F.cyl(0, h, 0, 0.44, 0.44, 0.053, INK, { bottom: true });
   b.F.cyl(0, h, 0, 0.25, 0.22, 0.28, INK);
   b.F.rod([0.22, h + 0.06, 0], [0.58, h + 0.63, 0], 0.045, WHITE);
   b.F.rod([0.3, h + 0.19, 0], [0.69, h + 0.64, 0], 0.096, WHITE, { r1: 0.012 });
@@ -1165,7 +1170,7 @@ FIG.wallenstein = standbild('Wallenstein', { pose: 'stand' }, (b, P) => {
 FIG.florian = standbild('Florian', { pose: 'stand', hat: helmet(IRON) }, (b, P) => {
   cape(b, P, PAL.red);
   inHand(b, P, 0, () => {
-    b.xf([0.07, 0.09, 0.18], [0.42, 0, -1.32], 1, () => b.F.cyl(0, 0, 0, 0.13, 0.17, 0.27, WOOD));
+    b.xf([0.07, 0.09, 0.18], [0.42, 0, -1.32], 1, () => b.F.cyl(0, 0, 0, 0.13, 0.17, 0.27, WOOD, { bottom: true }));
   });
   const x = P.hands[0][0] + 0.43;
   b.F.box(x, 0, 0.16, 0.42, 0.27, 0.32, WHITE);
@@ -1205,8 +1210,8 @@ FIG.atlas = { name: 'Atlas', h: 2.92, draw(b) {
 FIG.skier = { name: 'Skifahrer', h: 2.28, draw(b) {
   b.xf([0, 1.19, 0], [0.17, 0, -2.52], 1, () => person(b, { pose: 'wave', hat: helmet(IRON) }));
   for (const k of [-1, 1]) b.xf([0.14 * k, 1.18, 0], [0.67, 0.29 * k, -0.57 + k * 0.33], 1, () => {
-    b.F.rbox(0, 0, 0, 0.13, 0.067, 2.39, 0.03, PAL.red);
-    b.F.rod([0, 0.02, -1.15], [0, 0.23, -1.38], 0.063, PAL.red);
+    b.F.rbox(0, 0, 0, 0.13, 0.067, 2.39, 0.03, PAL.red, { bottom: true });
+    b.F.rod([0, 0.02, -1.15], [0, 0.23, -1.38], 0.063, PAL.red, { caps: 'end' });
   });
 } };
 

@@ -74,7 +74,7 @@ function pusteblume(b, { offen }) {
     const l = offen ? 1.34 : 0.92;
     kreis(Math.ceil((b.lod ? 9 : offen ? 17 : 23) * r), r, (x, z) => {
       const p = [x * l, h + v * l, z * l];
-      b.F.rod([0, h, 0], p, 0.022, PAL.steel, { seg: 5 });
+      b.F.rod([0, h, 0], p, 0.022, PAL.steel, { seg: 5, caps: 'end' });
       bogen(b, p, [x * 1.25, v * 1.93, z * 1.25], y, offen ? 0.024 : 0.051);
     }, i * 0.47);
   }
@@ -150,7 +150,7 @@ function lagune(b, o, rnd) {
   }
   F.box(0, 1.64, -0.66, 2.02, 0.11, 1.19, CITY.wood);
   F.lathe(0, 0, -0.66, [[1.78, 2.43], [1.71, 2.56], [0.83, 2.87], [0.91, 2.9], [0.12, 3.32]], CITY.wood, {
-    seg: 4, a0: Math.PI / 4, facet: true, sz: 0.68, ks: [0.66, 1, 0.84, 1.14, 0.97],
+    seg: 4, a0: Math.PI / 4, facet: true, sz: 0.68, ks: [0.66, 1, 0.84, 1.14, 0.97], bottom: true,
   });
   F.cyl(0, 3.24, -0.66, 0.09, 0.04, 0.23, CITY.wood);
   return [y, 3.47, true];

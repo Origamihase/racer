@@ -144,6 +144,78 @@ for (const k of KINDS) {
   ok(offen <= (DACH_GRENZE[k] ?? 4), `${k}: ${offen} Stellen eines Dachs oder einer Kuppel sind von unten durchsichtig (Grenze ${DACH_GRENZE[k] ?? 4})`);
 }
 
+// --- 1b. Löcher an den Brunnen der Orte -------------------------------------------------------------------------
+// Audit 11 R58-B2: Seit jeder Ort seinen eigenen Brunnen hat, prüft Teil 1 nur noch die Vorlagen. An 55 Orten sah man
+// durch Dächer, Decken, Hörner und Ziegelwände. Hier rundum aus Augenhöhe gerendert (je Ort acht Blicke, 160 × 120):
+// Liegt vorn eine Rückseite und die nächste gezeichnete Fläche mehr als 4 cm dahinter, ist dort im Spiel ein Loch.
+const LOCH_GRENZE = 40; // Bildpunkte; was bleibt, sind Säume von Röcken und Schuhen
+const [BB, BH] = [160, 120];
+function tiefen(tris, auge, ziel) {
+  const f = sub(ziel, auge);
+  const L = Math.hypot(...f);
+  for (let i = 0; i < 3; i++) f[i] /= L;
+  const q = Math.hypot(f[0], f[2]);
+  const r = [-f[2] / q, 0, f[0] / q];
+  const u = cross(r, f);
+  const S = BH / 2 / Math.tan((55 * Math.PI) / 360);
+  const vorn = new Float32Array(BB * BH);
+  const alles = new Float32Array(BB * BH);
+  const rueck = new Uint8Array(BB * BH);
+  // der Boden schließt das Bild nach unten ab
+  for (let y = BH / 2; y < BH; y++) {
+    const d = f[1] + ((BH / 2 - y - 0.5) / S) * u[1];
+    if (d < 0) for (let x = 0; x < BB; x++) vorn[y * BB + x] = alles[y * BB + x] = -d / auge[1];
+  }
+  for (const t of tris) {
+    const v = [];
+    for (let i = 0; i < 3; i++) {
+      const d = sub(t[i], auge);
+      const z = dot(d, f);
+      if (z < 0.05) break;
+      v.push([BB / 2 + (S * dot(d, r)) / z, BH / 2 - (S * dot(d, u)) / z, 1 / z]);
+    }
+    if (v.length < 3) continue;
+    const [a, b, c] = v;
+    const A = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
+    if (Math.abs(A) < 1e-9) continue;
+    const x1 = Math.min(BB - 1, Math.ceil(Math.max(a[0], b[0], c[0])));
+    const y1 = Math.min(BH - 1, Math.ceil(Math.max(a[1], b[1], c[1])));
+    for (let y = Math.max(0, Math.floor(Math.min(a[1], b[1], c[1]))); y <= y1; y++) {
+      for (let x = Math.max(0, Math.floor(Math.min(a[0], b[0], c[0]))); x <= x1; x++) {
+        const X = x + 0.5;
+        const Y = y + 0.5;
+        const g = ((b[0] - X) * (c[1] - Y) - (c[0] - X) * (b[1] - Y)) / A;
+        const h = ((c[0] - X) * (a[1] - Y) - (a[0] - X) * (c[1] - Y)) / A;
+        if (g < 0 || h < 0 || g + h > 1) continue;
+        const z = g * a[2] + h * b[2] + (1 - g - h) * c[2];
+        const k = y * BB + x;
+        if (A < 0 && z > vorn[k]) vorn[k] = z;
+        if (z > alles[k]) {
+          alles[k] = z;
+          rueck[k] = A < 0 ? 0 : 1;
+        }
+      }
+    }
+  }
+  let n = 0;
+  for (let k = 0; k < vorn.length; k++) if (rueck[k] && 1 / vorn[k] - 1 / alles[k] > 0.04) n++;
+  return n;
+}
+{
+  let orte = 0;
+  for (const p of places) {
+    const obj = kit.forPlace(allPasses().get(p.key), p.key, 0);
+    const tris = dreiecke(obj);
+    const hoch = tris.reduce((m, t) => Math.max(m, t[0][1], t[1][1], t[2][1]), 0);
+    const n = Math.max(...rundum((obj.userData.info.r ?? 2) * 1.2 + 1, 1.3, 8).map((auge) => tiefen(tris, auge, [0, Math.min(hoch / 2, 2.4), 0])));
+    ok(n <= LOCH_GRENZE, `${p.name}: Durch ${n} Bildpunkte des Brunnens sieht man hindurch (Grenze ${LOCH_GRENZE})`);
+    if (process.env.LOCH && n > 20) console.log(p.key, n);
+    orte++;
+    obj.userData.unref?.();
+  }
+  ok(orte > 400, `Löcher: nur ${orte} Orte geprüft`);
+}
+
 // --- 2. Zustände ------------------------------------------------------------------------------------------------
 for (const k of KINDS) {
   const probe = kit.build(k);

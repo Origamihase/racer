@@ -71,7 +71,7 @@ function advent(b) {
   F.cyl(1.47, 0.1, -0.41, 0.17, 0.12, 1.06, CITY.wood);
   for (let i = 0; i < 4; i++) {
     const r = 0.95 - i * 0.16;
-    F.cyl(1.47, 0.55 + i * 0.58, -0.41, r, 0.01, 1.39, 0x205131 + i * 0x041005, { seg: 11 });
+    F.cyl(1.47, 0.55 + i * 0.58, -0.41, r, 0.01, 1.39, 0x205131 + i * 0x041005, { seg: 11, bottom: true });
     kreis(13 - 2 * i, r * 0.88, (x, z, a, j) => F.ball(1.47 + x, 0.74 + i * 0.58, z - 0.41, j % 3 ? 0.043 : 0.091, j % 3 ? PAL.brass : PAL.red), i);
   }
   F.ball(1.47, 3.71, -0.41, 0.119, CITY.gold, { sy: 1.71 });
@@ -171,7 +171,7 @@ function lueftung(b) {
   F.cyl(0.99, 1.16, 0, 0.097, 0.097, 0.51, IRON);
   for (let i = 0; i < 11; i++) {
     const p = j => [1.21 - 0.22 * cos(j * PI / 11), 1.67 + 0.22 * sin(j * PI / 11), 0];
-    F.rod(p(i), p(i + 1), 0.097, IRON);
+    F.rod(p(i), p(i + 1), 0.097, IRON, { caps: true });
   }
   F.cyl(1.43, 1.53, 0, 0.12, 0.097, 0.14, IRON);
   return [0, 2.01, true];
@@ -225,7 +225,7 @@ function pavillondach(b) {
     F.box(0, 0.91, 0, 1.39, 0.083, 0.19, weiss);
     F.box(0, 0.65, -0.22, 1.21, 0.079, 0.41, brett);
   }));
-  F.cyl(0, 2.63, 0, 2.16, 2.16, 0.11, weiss, rand);
+  F.cyl(0, 2.63, 0, 2.16, 2.16, 0.11, weiss, { ...rand, bottom: true });
   F.lathe(0, 0, 0, [[2.16, 2.74], [1.83, 2.92], [1.37, 3.42], [0.34, 3.67], [0.12, 3.81]], PAL.walnut, rand);
   F.ball(0, 3.86, 0, 0.144, weiss);
   figureAt(b, 0, 3.98, 0, 0, 0.52);

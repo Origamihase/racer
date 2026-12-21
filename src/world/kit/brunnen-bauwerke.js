@@ -48,7 +48,7 @@ function salinen(b) {
   const { F } = b;
   becken(b, 2.69, 0.83);
   F.box(0, 0.42, -0.19, 1.41, 2.69, 0.63, PAL.walnut);
-  for (let i = 0; i < 21; i++) F.rod([-0.78, 0.98 + i * 0.1, 0.14], [0.82, 1.04 + i * 0.1, 0.14], 0.054, i % 2 ? PAL.ink : CITY.wood);
+  for (let i = 0; i < 21; i++) F.rod([-0.78, 0.98 + i * 0.1, 0.14], [0.82, 1.04 + i * 0.1, 0.14], 0.054, i % 2 ? PAL.ink : CITY.wood, { caps: true });
   for (const k of paar) {
     sockel(b, k * 1.36, 0, 1.01, 0.49);
     figur(b, k > 0 ? 'hutmann' : 'bauer', k * 1.36, 1.01, 0, -k * 0.31, 1.64);
@@ -64,7 +64,7 @@ function europa(b) {
   F.cyl(0, 0.12, 0, 0.21, 0.21, 2.43, PAL.steel);
   b.xf([0, 2.43, 0], [PI / 2, 0, 0], 1, () => {
     F.torus(0, 0, 0, 1.63, 0.081, IRON, { seg: 48 });
-    F.cyl(0, -0.11, 0, 1.31, 1.31, 0.17, PAL.steel);
+    F.cyl(0, -0.11, 0, 1.31, 1.31, 0.17, PAL.steel, { bottom: true });
   });
   for (let i = 0; i < 23; i++) {
     const a = i * 2.4;
@@ -213,7 +213,7 @@ function palma(b) {
 function tanz(b) {
   becken(b, 2.67, 0.73, 8);
   sockel(b, 0, 0, 2.14, 0.92);
-  b.F.cyl(0, 2.01, 0, 1.11, 1.11, 0.18, STONE);
+  b.F.cyl(0, 2.01, 0, 1.11, 1.11, 0.18, STONE, { bottom: true });
   figureAt(b, -0.39, 2.19, 0, 1.07, 1.58);
   figur(b, 'liesel', 0.39, 2.19, 0, -1.07, 1.48, 'bronze');
   kreis(4, 0.64, (x, z, a) => spout(b, a, 0.61, 1.67, 0.73, { len: 0.61 }));

@@ -13,7 +13,7 @@ function mauer(b, z, breite, h, m, n) {
   for (let j = 0; j < m; j++) for (let i = 0; i < n + (j % 2); i++) {
     const halb = j % 2 && (i === 0 || i === n);
     const x = d * (i - (n - 1 + j % 2) / 2 + (halb ? (i ? -0.25 : 0.25) : 0));
-    b.F.rbox(x, 0.1 + j * h / m, z, (halb ? 0.5 : 1) * d - 0.014, h / m - 0.013, 0.38, 0.031, STONE, { k: 0.82 + ((i + j * 2) % 4) * 0.061 });
+    b.F.rbox(x, 0.1 + j * h / m, z, (halb ? 0.5 : 1) * d - 0.014, h / m - 0.013, 0.38, 0.031, STONE, { bottom: true, k: 0.82 + ((i + j * 2) % 4) * 0.061 });
   }
 }
 function wand(b, { motiv: m }) {
@@ -83,7 +83,7 @@ function wand(b, { motiv: m }) {
     F.box(0, 2.74, -0.68, 3.96, 0.19, 0.96, STONE);
     F.box(0, 0.5, -0.24, 1.52, 1.42, 0.17, PAL.earth);
     F.ball(0, 1.9, -0.27, 0.76, PAL.earth, { sz: 0.14 });
-    F.cyl(0, 2.91, -0.68, 0.99, 0.96, 0.27, STONE);
+    F.cyl(0, 2.91, -0.68, 0.99, 0.96, 0.27, STONE, { bottom: true });
     F.ball(0, 3.18, -0.68, 0.86, CITY.brickDark, { sy: 0.79 });
     F.ball(0, 3.9, -0.68, 0.11, gold);
     for (const x of [-1.62, -0.86, 0.86, 1.62]) {
@@ -157,7 +157,7 @@ function moench(b) {
     F.box(k * 0.65, 1.76, 0, 0.27, 1.78, 1.24, STONE);
     F.rod([k * 0.64, 3.48, 0.53], [0, 4.08, 0.53], 0.14, STONE, { seg: 6 });
   }
-  F.cyl(0, 3.53, 0, 1.17, 0.046, 1.81, STONE, { seg: 4, a0: PI / 4 });
+  F.cyl(0, 3.53, 0, 1.17, 0.046, 1.81, STONE, { seg: 4, a0: PI / 4, bottom: true });
   F.ball(0, 5.37, 0, 0.115, STONE);
   figureAt(b, 0, 1.86, 0.17, 0, 1.49);
   spout(b, 0, 0.61, 1.32, 0.72);

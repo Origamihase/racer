@@ -75,7 +75,7 @@ function fluke(b) {
 function lok(b) {
   const F = b.F;
   F.box(0, 0.49, 0, 2.71, 0.15, 0.83, darkMetal);
-  F.rod([-0.68, 1.09, 0], [1.26, 1.09, 0], 0.41, steel, { seg: 24 });
+  F.rod([-0.68, 1.09, 0], [1.26, 1.09, 0], 0.41, steel, { seg: 24, caps: true });
   F.cyl(0.89, 1.41, 0, 0.14, 0.19, 0.84, darkMetal);
   F.cyl(0.89, 2.18, 0, 0.25, 0.25, 0.12, steel);
   F.ball(0.1, 1.47, 0, 0.207, gold);
@@ -108,7 +108,7 @@ function palme(b) {
   for (let j = 0; j < 9; j++) b.at(0, 1.9, 0, j * 2.4, () => {
     const y = j % 3 * 0.18;
     const col = mix(CITY.leafDark, CITY.leaf, j % 3 * 0.41);
-    F.rod([0, 0, 0], [0, 0.21 + y, 0.43], 0.04, col, { r1: 0.136, seg: 5 });
+    F.rod([0, 0, 0], [0, 0.21 + y, 0.43], 0.04, col, { r1: 0.136, seg: 5, caps: 'end' });
     F.rod([0, 0.21 + y, 0.43], [0, y - 0.23, 0.91], 0.136, col, { r1: 0.009, seg: 5 });
   });
 }

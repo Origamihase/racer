@@ -40,7 +40,7 @@ function stollen(b) {
   for (let i = -4; i <= 4; i++) {
     const x = i * 0.27;
     const y = 2.89 - 0.14 * Math.abs(i);
-    b.F.rod([x, y, -0.62], [x, y, -0.02], 0.057, IRON);
+    b.F.rod([x, y, -0.62], [x, y, -0.02], 0.057, IRON, { caps: 'end' });
     bogen(b, [x, y, 0], [0.09 * i, 0.36, 0.92 + 0.12 * Math.abs(i)], wy, 0.049);
   }
   return [wy, 3.77];
@@ -105,7 +105,7 @@ function doerfchen(b) {
   F.lathe(0, 0.08, 0, [[0.73, 0], [0.7, 0.81], [0.76, 0.88], [0.76, 0.99], [0.55, 0.99], [0.55, 0.15]], STONE, { seg: 18 });
   b.W.pool(0, 0.47, 0, 0.55, SURF, { seg: 18 });
   for (const k of [-1, 1]) F.box(k * 0.66, 1.03, 0, 0.14, 1.08, 0.15, CITY.woodDark);
-  F.rod([-0.86, 1.72, 0], [0.88, 1.72, 0], 0.091, CITY.wood);
+  F.rod([-0.86, 1.72, 0], [0.88, 1.72, 0], 0.091, CITY.wood, { caps: true });
   F.extrude([[-0.93, 2.08], [0, 2.61], [0.93, 2.08]], -0.56, 0.56, PAL.red);
   F.cyl(0, 1.21, 0, 0.015, 0.015, 0.52, CITY.woodDark);
   F.cyl(0, 0.94, 0, 0.13, 0.19, 0.32, CITY.wood);

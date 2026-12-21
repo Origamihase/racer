@@ -125,7 +125,7 @@ function alp(b) {
   for (const y of [0.32, 0.79]) F.torus(0, y, 0, 1.67, 0.041, CITY.ink);
   b.W.pool(0, 0.85, 0, 1.52, SURF);
   F.box(0, 0.09, -1.73, 0.41, 2.03, 0.46, CITY.wood);
-  F.cyl(0, 2.12, -1.73, 0.41, 0.01, 0.32, CITY.wood, { seg: 4, a0: PI / 4 });
+  F.cyl(0, 2.12, -1.73, 0.41, 0.01, 0.32, CITY.wood, { seg: 4, a0: PI / 4, bottom: true });
   figureAt(b, 0, 1.72, -1.55, 0, 0.27);
   bogen(b, [0, 1.72, -0.81], [0, -0.22, 1.07], 0.85);
   return [0.85, 2.44, true];
@@ -145,7 +145,7 @@ function doppelwerk(b) {
     figureAt(b, x, 1.14, 0.19, 0, 0.49);
   }
   F.rod([-0.67, 1.66, 0], [0.67, 1.66, 0], 0.16, PAL.marine);
-  F.rod([-0.14, 1.66, 0], [0.14, 1.66, 0], 0.24, PAL.steel);
+  F.rod([-0.14, 1.66, 0], [0.14, 1.66, 0], 0.24, PAL.steel, { caps: true });
   return [0, 1.91];
 }
 function waldpumpe(b) {
@@ -212,8 +212,8 @@ function lokka(b) {
   const hell = CITY.wood;
   for (const k of paar) for (let j = 0; j < 4; j++) {
     const y = 0.21 + j * 0.196;
-    F.rod([-1.26, y, k * 0.73], [0.68, y, k * 0.73], 0.107, holz, { seg: 8 });
-    F.rod([k * 0.81 - 0.29, y + 0.063, -0.91], [k * 0.81 - 0.29, y + 0.063, 0.91], 0.105, holz, { seg: 8 });
+    F.rod([-1.26, y, k * 0.73], [0.68, y, k * 0.73], 0.107, holz, { seg: 8, caps: true });
+    F.rod([k * 0.81 - 0.29, y + 0.063, -0.91], [k * 0.81 - 0.29, y + 0.063, 0.91], 0.105, holz, { seg: 8, caps: true });
   }
   b.W.poolRect(-0.29, 0.34, 0, 1.49, 1.33, SURF);
   for (let i = -4; i <= 4; i++) {
@@ -222,7 +222,7 @@ function lokka(b) {
     for (const k of paar) F.box(x, 0.96, k * (offen ? 0.63 : 0.441), 0.203, 0.089, offen ? 0.51 : 0.882, hell, { k: 0.96 + 0.03 * (i % 3) });
   }
   F.rod([-1.36, 0.11, 0], [-1.36, 3.03, 0], 0.123, holz, { r1: 0.094 });
-  F.rod([-2.03, 2.26, 0], [-0.038, 3.96, 0], 0.113, hell, { r1: 0.067 });
+  F.rod([-2.03, 2.26, 0], [-0.038, 3.96, 0], 0.113, hell, { r1: 0.067, caps: true });
   F.rod([-1.36, 2.83, -0.17], [-1.36, 2.83, 0.17], 0.071, IRON);
   F.rod([-0.16, 1.52, 0], [-0.16, 3.86, 0], 0.039, holz);
   figureAt(b, -0.16, 0.75, 0, 0, 0.78);

@@ -136,7 +136,7 @@ function schacht(b, pass) {
     F.ball(0, 3.09, 0, 0.113, CITY.gold);
   } else {
     for (const k of [-1, 1]) F.box(k * (r - 0.09), 0.81, 0, 0.14, 1.46, 0.17, CITY.wood);
-    F.rod([-r, 2.03, 0], [r + 0.14, 2.03, 0], 0.093, CITY.woodDark);
+    F.rod([-r, 2.03, 0], [r + 0.14, 2.03, 0], 0.093, CITY.woodDark, { caps: true });
     F.rod([r + 0.11, 2.03, 0], [r + 0.11, 1.69, 0], 0.049, IRON);
     F.rod([r + 0.11, 1.69, 0], [r + 0.33, 1.69, 0], 0.053, CITY.wood);
     if (typ === 'bruchstein') F.frust(0, 2.19, 0, 2.86, 1.7, 2.86, 0.11, 0.54, CITY.slate, { bottom: true });

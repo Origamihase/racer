@@ -107,11 +107,11 @@ function figure(b, p) {
     // Hüfte (Hose oder Rock) und Oberkörper (Instanzfarbe)
     const y0 = hipY - 0.07 * s;
     if (p.dress && pose.sit) {
-      T.lathe(0, y0, 0, [[0.2 * s, 0], [0.214 * s, 0.17 * s]], 0xffffff, { seg: near ? 10 : 6, top: false, ks: [0.86, 1] });
+      T.lathe(0, y0, 0, [[0.2 * s, 0], [0.214 * s, 0.17 * s]], 0xffffff, { seg: near ? 10 : 6, top: false, bottom: near, ks: [0.86, 1] });
     } else if (p.dress) {
-      T.lathe(0, y0 - 0.2 * s, 0, [[0.27 * s, 0], [0.25 * s, 0.1 * s], [0.21 * s, 0.32 * s]], 0xffffff, { seg: near ? 10 : 6, top: false, ks: [0.86, 0.93, 1] });
+      T.lathe(0, y0 - 0.2 * s, 0, [[0.27 * s, 0], [0.25 * s, 0.1 * s], [0.21 * s, 0.32 * s]], 0xffffff, { seg: near ? 10 : 6, top: false, bottom: near, ks: [0.86, 0.93, 1] });
     } else {
-      F.lathe(0, y0, 0, [[0.18 * s, 0], [0.212 * s, 0.17 * s]], pants, { seg: near ? 10 : 6, top: false, ks: [0.86, 1] });
+      F.lathe(0, y0, 0, [[0.18 * s, 0], [0.212 * s, 0.17 * s]], pants, { seg: near ? 10 : 6, top: false, bottom: near, ks: [0.86, 1] });
     }
     T.lathe(0, y0 + 0.12 * s, 0, near ? [[0.212 * s, 0], [0.226 * s, 0.18 * s], [0.18 * s, 0.39 * s], [0.07 * s, 0.47 * s]] : [[0.212 * s, 0], [0.222 * s, 0.22 * s], [0.07 * s, 0.47 * s]], 0xffffff, { seg: near ? 10 : 6, top: false, ks: near ? [0.92, 1.02, 1.06, 1] : [0.92, 1.03, 1] });
     const neckY = y0 + 0.58 * s;

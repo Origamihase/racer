@@ -44,7 +44,7 @@ function stock(b, o) {
     if (o.koepfe) figureAt(b, x, 1.31, z, winkel, 0.56);
     spout(b, winkel, a * 0.7, o.koepfe ? 1.38 : Math.min(y + 0.73, h - 0.19), y, { len: 0.46, v: r * 0.6 });
   }, n === 2 && !o.koepfe ? PI / 2 : 0);
-  if (o.koepfe) F.cyl(0, h, 0, 0.71, 0.02, f, IRON, { seg: 4, a0: PI / 4 });
+  if (o.koepfe) F.cyl(0, h, 0, 0.71, 0.02, f, IRON, { seg: 4, a0: PI / 4, bottom: true });
   else figureAt(b, 0, h, 0, 0, f);
   return [y, h + f];
 }
@@ -73,7 +73,7 @@ function kelch(b, o) {
   F.cyl(0, 0.25, 0, r, r, 0.17, STONE);
   F.lathe(0, 0, 0, [[0.69, 0.42], [0.63, 0.55], [0.36, 0.67], [0.33, h], [0.79, h + 0.17]], c);
   const y = schale(b, h, r, 0.42, 0, c);
-  kreis(24, r * 0.96, (x, z) => F.rod([x * 0.34, h + 0.063, z * 0.34], [x, h + r * 0.29, z], 0.042, c, { r1: o.hut ? 0.22 : 0.064, seg: 7 }));
+  kreis(24, r * 0.96, (x, z) => F.rod([x * 0.34, h + 0.063, z * 0.34], [x, h + r * 0.29, z], 0.042, c, { r1: o.hut ? 0.22 : 0.064, seg: 7, caps: 'end' }));
   F.cyl(0, y - 0.26, 0, 0.41, 0.31, 0.81, c);
   for (const k of [-1, 1]) spout(b, k * PI / 2, 0.29, y + 0.36, y, { v: 0.89, len: 0.33 });
   figureAt(b, 0, y + 0.55, 0, 0, o.mantel || o.hut ? 1.51 : 0.93);
@@ -98,7 +98,7 @@ function bundschuh(b) {
     b.F.rod([x * 0.76, 1.46, z * 0.76], [x * 0.24, 1.86, z * 0.24], 0.098, IRON);
     spout(b, a, 0.91, 1.48, 0.46, { v: 1.14, len: 0.22 });
   }, PI / 4);
-  b.F.cyl(0, 1.79, 0, 0.76, 0.69, 0.2, IRON);
+  b.F.cyl(0, 1.79, 0, 0.76, 0.69, 0.2, IRON, { bottom: true });
   figureAt(b, 0, 1.99, 0, 0, 1.84);
   return [0.46, 4.65];
 }
@@ -158,9 +158,9 @@ function schacht(b, { r, e, deckel, ruine, band, dach, glas, zaun, rad, burg }) 
   if (burg) {
     kreis(8, r - 0.09, (x, z, a) => b.at(x, 0, z, a, () => F.box(0, 1.14, 0, 0.42, 0.32, 0.31, STONE)));
     for (const k of [-1, 1]) F.box(k * 1.28, 0.11, 0, 0.24, 2.67, 0.31, wood);
-    F.rod([-1.61, 2.54, 0], [1.61, 2.54, 0], 0.143, wood);
+    F.rod([-1.61, 2.54, 0], [1.61, 2.54, 0], 0.143, wood, { caps: true });
     F.rod([1.51, 2.54, 0], [1.51, 2.17, 0.26], 0.053, IRON);
-    F.rod([1.51, 2.17, 0.26], [1.81, 2.17, 0.26], 0.07, IRON);
+    F.rod([1.51, 2.17, 0.26], [1.81, 2.17, 0.26], 0.07, IRON, { caps: true });
     figureAt(b, 0, 0.71, 0, 0, 1.83);
     return [0.29, 2.81];
   }

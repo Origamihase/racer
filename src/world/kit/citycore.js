@@ -1077,12 +1077,15 @@ class Part {
     return this._tris([...a, ...b, ...c, ...d], null, o && o.beide ? BEIDE : VORN, col, o);
   }
 
-  /** Ebenes, konvexes Vieleck als Fächer. */
+  /** Ebenes, konvexes Vieleck als Fächer. o.beide: auch von hinten sichtbar. */
   poly(pts, col, o) {
     const P = [];
     const idx = [];
     for (const p of pts) P.push(p[0], p[1], p[2]);
-    for (let i = 1; i < pts.length - 1; i++) idx.push(0, i, i + 1);
+    for (let i = 1; i < pts.length - 1; i++) {
+      idx.push(0, i, i + 1);
+      if (o?.beide) idx.push(0, i + 1, i);
+    }
     return this._tris(P, null, idx, col, o);
   }
 
