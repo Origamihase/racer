@@ -10,6 +10,7 @@
 //   3. Texte (game/brunnentexte.js): Kein Becken am Ziehbrunnen, kein Strahl an einem Brunnen ohne Strahl, und an einem
 //      Brunnen, der nicht an ist, sagt Mini Adam nichts über laufendes Wasser (ziel.js: auch der eigene Gruß trocken).
 import { readFileSync } from 'node:fs';
+import * as THREE from 'three';
 
 const ctx = new Proxy({}, {
   get(t, k) {
@@ -180,6 +181,24 @@ for (const k of KINDS) {
     const proben = flaeche.filter((_, i) => i % Math.max(1, Math.floor(flaeche.length / 40)) === 0).map(([a, b, c]) => [(a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3 + 0.005, (a[2] + b[2] + c[2]) / 3]);
     const sichtbar = proben.filter((Q) => sieht(kameras, Q, steine)).length;
     ok(sichtbar >= Math.max(1, proben.length * 0.2), `${k} ${z}: aus Augenhöhe sieht man nur ${sichtbar} von ${proben.length} Stellen`);
+  }
+}
+
+// Winteraufnahme Idstein: Buckel und Risse schwebten vor dem schmalen Trog. Auch Blätter im leeren
+// Becken gehören auf den Boden. In Eschborn muss die Lücke zwischen beiden Trögen frei bleiben.
+for (const key of ['Idstein', 'Eschborn']) {
+  for (const z of ['gefroren', 'leer']) {
+    const obj = kit.forPlace(allPasses().get(key), key, 30);
+    const water = obj.children.find((m) => m.material === kit.core.water).geometry;
+    const pool = trisOf(water.index ? water.toNonIndexed() : water, 0);
+    const y = pool[0][1];
+    const teile = key === 'Idstein' ? [pool] : [pool.filter(([x]) => x < 0), pool.filter(([x]) => x > 0)];
+    const becken = teile.map((teil) => new THREE.Box3().setFromPoints(teil.map((p) => new THREE.Vector3(...p))).expandByScalar(z === 'gefroren' ? 0.071 : 0.001));
+    applyZustand(obj, z, kit.core, 6);
+    // Nur die Platte und ihre Verzierung, nicht die Zapfen oben an der Düse.
+    const punkte = dreiecke(obj).filter((t) => t[3]).flatMap((t) => t.slice(0, 3)).filter((p) => p[1] < y + 0.2);
+    const daneben = punkte.filter(([x, , zz]) => !becken.some((box) => box.containsPoint(new THREE.Vector3(x, y, zz))));
+    ok(punkte.length > 12 && !daneben.length, `${key} ${z}: ${daneben.length} von ${punkte.length} Ecken außerhalb der Becken`);
   }
 }
 

@@ -37,6 +37,7 @@ export const IMMER_AN = new Set(['Augsburg', 'Nürnberg']);
  * Liste gegen die Geometrie: Rinnsal, Wasserfläche).
  *   Ziehbrunnen  das Wasser steht tief im Schacht: aus, kaputt, leer und Eis lägen außer Sicht
  *   Wallace      die kleine Schale sitzt zwischen den Karyatiden: leer und Eis sieht man nicht
+ *   Bambus       der Boden der kleinen Steinmulde liegt hinter ihrem Rand: leer sieht man nicht
  *   Tröge        (Trog, Pumpe, Holzbrunnen) in den Trog sieht man nicht hinein: leer nicht
  *   Tempel, Würfel, Bodendüsen: keine Düse sitzt hoch genug für das Rinnsal (kaputt), und den leeren Boden verdeckt
  *                der Rand (Tempel, Würfel) oder er läge unter dem Pflaster (Bodendüsen)
@@ -44,6 +45,7 @@ export const IMMER_AN = new Set(['Augsburg', 'Nürnberg']);
 export const UNSICHTBAR = {
   fountainWell: ['aus', 'kaputt', 'leer', 'gefroren'],
   fountainWallace: ['leer', 'gefroren'],
+  fountainBamboo: ['leer'],
   fountainTrough: ['leer'],
   fountainPump: ['leer'],
   fountainWood: ['leer'],
