@@ -201,6 +201,21 @@ export const SKULPTUREN = {
     F.lathe(0, 0, 0, [[0.35, 0], [0.35, 0.08], [0.14, 0.16], [0.14, 0.24], [0.38, 0.36], [0.42, 0.5], [0.31, 0.7], [0.26, 0.84], [0.43, 0.94], [0.43, 1], [0.29, 1]], stone);
     for (const k of seiten) F.ball(k * 0.39, 0.68, 0, 0.095, gold, { sy: 2.41 });
   }),
+  armillarsphaere: form('Ringkugel', 0.56, (b) => {
+    const { F } = b;
+    for (let j = 0; j < 4; j++) b.xf([0, 0.214, 0], [Math.PI / 2, j * Math.PI / 4, 0], 1, () => F.torus(0, 0, 0, 0.212, 0.021, stone));
+    for (const y of [0.147, 0.28]) F.torus(0, y, 0, 0.211, 0.031, stone);
+    F.cyl(0, 0.41, 0, 0.057, 0.041, 0.15, stone);
+  }),
+  ablaufrost: form('Ablaufrost', 0.035, ({ F }) => {
+    F.box(0, 0, 0, 0.43, 0.019, 0.31, eisen);
+    for (let j = -4; j <= 4; j++) F.box(j * 0.048, 0.019, 0, 0.027, 0.016, 0.31, steel);
+  }),
+  duesenkranz: form('Düsenkranz', 0.11, ({ F }) => {
+    F.cyl(0, 0, 0, 0.39, 0.36, 0.061, eisen);
+    for (const r of [0.18, 0.362]) F.torus(0, 0.067, 0, r, 0.022, steel);
+    for (let j = 0; j < 16; j++) F.cyl(0.29 * Math.sin(j * Math.PI / 8), 0.061, 0.29 * Math.cos(j * Math.PI / 8), 0.065, 0.062, 0.049, steel, { seg: 8 });
+  }),
   rosette: form('Düsenrosette', 0.11, ({ F }) => {
     F.cyl(0, 0, 0, 0.28, 0.23, 0.075, steel, { seg: 12 });
     F.torus(0, 0.083, 0, 0.16, 0.026, gold);
@@ -212,6 +227,13 @@ export const SKULPTUREN = {
     F.rod([0, 0, 0], [0, 0, 0.41], 0.06, eisen);
     F.rod([0, 0, 0.32], [0, 0, 0.42], 0.075, gold, { caps: true });
     F.rod([0, 0, 0.42], [0, 0, 0.426], 0.047, ink, { caps: true });
+  }),
+  sparren: form('Hanauer Wappen', 0.62, ({ F }) => {
+    F.extrude([[-0.27, 0.62], [-0.27, 0.22], [0, 0], [0.27, 0.22], [0.27, 0.62]], 0, 0.06, gold);
+    for (let j = 0; j < 3; j++) for (const k of seiten) {
+      const y = 0.29 + 0.13 * j;
+      F.rod([0, y, 0.069], [k * 0.206, y - 0.122, 0.069], 0.037, PAL.red);
+    }
   }),
   schild: form('Wappenschild', 0.62, ({ F }) => {
     F.extrude([[-0.27, 0.62], [-0.27, 0.22], [0, 0], [0.27, 0.22], [0.27, 0.62]], 0, 0.06, steel);

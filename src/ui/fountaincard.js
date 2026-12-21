@@ -33,7 +33,7 @@ const LOOK = {
   fountainJets: { stone: '#d3cbbd', shape: 'jets' },
   fountainPond: { stone: '#bdb3a2', shape: 'pond' },
   fountainGrand: { stone: '#efddbc', shape: 'grand' },
-  fountainOrigin: { stone: '#e8cfa0', shape: 'origin' },
+  fountainOrigin: { stone: '#e4dfd4', shape: 'origin' },
   fountainBoss: { stone: '#eed9b8', shape: 'boss' },
   fountainGothic: { stone: '#efdcb4', shape: 'gothic' },
   fountainPump: { stone: '#8f959b', shape: 'pump' },
@@ -374,14 +374,24 @@ function drawFountain(ctx, shape, cx, gy, stone) {
       jetUp(ctx, cx, wy - 70, 14);
       break;
     }
-    case 'origin':
+    case 'origin': {
+      const wy = basin(ctx, cx, gy, 112, 22, stone, { oct: true });
+      column(ctx, cx, wy - 2, wy - 46, 11, stone);
+      rect(ctx, cx - 3, wy - 39, 6, 14, GOLD, 1);
+      rect(ctx, cx - 4, wy - 63, 8, 17, CAST, 3);
+      ellipse(ctx, cx, wy - 67, 5, 5, CAST);
+      for (let i = 0; i < 4; i++) ellipse(ctx, cx + 4 + i * 1.7, wy - 60 - i * 2.6, 1.9, 2.2, CAST);
+      for (const k of [-1, 1]) {
+        arc(ctx, cx + k * 6, wy - 24, cx + k * 35, wy - 1, 4);
+        for (const y of [wy - 7, wy + 4]) ellipse(ctx, cx + k * 44, y, 7, 3.5, CAST);
+      }
+      break;
+    }
     case 'boss': {
-      const big = shape === 'boss';
-      const wy = basin(ctx, cx, gy, big ? 150 : 112, big ? 26 : 22, stone);
-      column(ctx, cx, wy - 2, wy - (big ? 60 : 46), big ? 16 : 11, stone);
-      ellipse(ctx, cx, wy - (big ? 64 : 50), big ? 9 : 7, big ? 9 : 7, GOLD);
-      if (big) for (const k of [-1, 1]) arc(ctx, cx + k * 8, wy - 52, cx + k * 60, wy - 1, 14, 2.6);
-      else arc(ctx, cx + 6, wy - 34, cx + 40, wy - 1, 8);
+      const wy = basin(ctx, cx, gy, 150, 26, stone);
+      column(ctx, cx, wy - 2, wy - 60, 16, stone);
+      ellipse(ctx, cx, wy - 64, 9, 9, GOLD);
+      for (const k of [-1, 1]) arc(ctx, cx + k * 8, wy - 52, cx + k * 60, wy - 1, 14, 2.6);
       break;
     }
     case 'gothic': {

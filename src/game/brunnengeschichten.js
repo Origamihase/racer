@@ -962,10 +962,10 @@ export const GESCHICHTEN = {
     fakt: 'In Rust ist eine Anlage mit Wasserstrahlen als Brunnen eingetragen.',
   },
   'Röttle': {
-    mega: ['Hej, Röttle!', 'Grüße aus Ellens Garten!'],
-    chat: ['Der Holzeimer zwischen den Beerensträuchern'],
-    omi: ['Ich wollte nur einen Eimer Wasser holen. Dann habe ich die reifen Beeren gesehen.'],
-    fakt: 'Laut Grenna Museum entschloss sich Ellen Johansson in Röttle Anfang der 1930er Jahre zu einem eigenen Brunnen. In ihrem Garten wuchsen Beeren.',
+    mega: ['Hej, Röttle!', 'Grüße an die Brauerei!'],
+    chat: ['Hopfen an der Quelle 🌿'],
+    omi: ['Der Hopfen klettert schon die Stangen hoch. Ich bleibe beim Quellwasser.'],
+    fakt: 'Röttle Bryggeri nutzt Quellwasser. Südlich des Röttleån wächst wilder Hopfen.',
   },
   'Rüdersdorf bei Berlin': {
     mega: ['Acht Ecken für Rüdersdorf!', 'Hallo, Kronenachteck!'],
@@ -1226,10 +1226,10 @@ export const GESCHICHTEN = {
     fakt: 'Zwei einander zugewandte Dreiecke bilden die Grundform des Walldorfer Erzählbrunnens.',
   },
   'Warder': {
-    mega: ['Grüße vom Langwedeler Weg!', 'Moin, Warder!'],
-    chat: ['Der rote Anschluss auf dem Brunnenring'],
-    omi: ['Den Schlauch hat die Feuerwehr dabei. Hier wartet schon der rote Anschluss.'],
-    fakt: 'Für das Wochenendgebiet in Warder war am Langwedeler Weg ein Brunnen vorgesehen, später auch für Löschwasser.',
+    mega: ['Acht Meter tief!', 'Moin, Warder!'],
+    chat: ['Vier rote und vier weiße Abschnitte am Maßstab'],
+    omi: ['Acht Meter Sand. Ab der Hälfte wird es für den Bohrer stellenweise steinig.'],
+    fakt: 'Das Landesarchiv verzeichnet in Warder eine acht Meter tiefe Grundwasserbohrung von 1949. Die Miniatur zeigt sie im Schnitt.',
   },
   'Warstein': {
     mega: ['Guten Markt, Warstein!', 'Hallo, Warsteiner Marktbrunnen!'],

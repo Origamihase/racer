@@ -325,7 +325,7 @@ for (const row of PLACES) {
     }
   }
   const real = (name) => table.get(all.find((p) => p.name === name).key);
-  ok(real('Frankfurt am Main').fig === 'justitia' && real('Brüssel').fig === 'manneken' && real('Genf').extra === 'hochstrahl' && real('Hanau').name === 'Märchenbrunnen', 'echte Brunnen fehlen');
+  ok(real('Frankfurt am Main').fig === 'justitia' && real('Brüssel').fig === 'manneken' && real('Genf').extra === 'hochstrahl' && real('Hanau').name === 'Hanauer Marktbrunnen' && real('Hanau').fig === 'sparren', 'echte Brunnen fehlen');
   ok(real('Ahlen').fig === 'ziege' && real('Ahlen').name === 'Tiere des Bergmanns', `Zechenstadt Ahlen ohne die Tiere des Bergmanns: ${real('Ahlen').fig}`);
   ok(real('Tokio').kind === 'fountainGrand' && real('Tokio').fig === 'kelch', 'Tokio: Figur passt nicht');
   ok(!all.some((p) => table.get(p.key).fig === 'manneken' && p.name !== 'Brüssel'), 'Manneken Pis gibt es nur in Brüssel');

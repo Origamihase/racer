@@ -954,70 +954,70 @@ export const ECHT = {
     fakt: 'Peter Lenk stellte 1999 in Überlingen den Ritt über den Bodensee auf den Kopf.',
   },
   'Berchtesgaden': {
-    mega: ['Grüß Gott, Berchtesgaden!', 'Hallo, Mutter mit dem Krug!'],
-    chat: ['Den Krug hält sie schräg 🏺'],
-    omi: ['Die Frau kippt ihren Krug aus. Bis zur letzten Runde hält sie bestimmt noch durch.'],
-    fakt: 'In Berchtesgaden blieb Adam eine Mutter in Erinnerung, die Wasser ausschüttet.',
+    mega: ['Grüß Gott, Berchtesgaden!', 'Hallo, bayerischer Löwe!'],
+    chat: ['Der Löwe hält das Wappen fest 🦁'],
+    omi: ['Acht Seiten hat das Becken. Der Löwe guckt mir trotzdem genau ins Gesicht.'],
+    fakt: 'Vier Rohre versorgen den Marktbrunnen in Berchtesgaden. Das achteckige Becken ist aus Untersberger Marmor.',
   },
   'Funchal': {
-    mega: ['Olá, Funchal!', 'Hallo, Doppelbrunnen!'],
-    chat: ['Zwei Brunnen für eine Folge 😍'],
-    omi: ['Zwei Becken nebeneinander. Beide haben eine eigene Schale und eine Fontäne.'],
-    fakt: 'In Funchal hieß es 2024 bei BrunnenTV „schöner Doppelbrunnen“.',
+    mega: ['Olá, Funchal!', 'Hallo, Rathausplatz!'],
+    chat: ['Die Ringe ganz oben!'],
+    omi: ['Die Kugel auf dem Obelisken besteht aus Ringen. Da pfeift der Wind durch.'],
+    fakt: 'Auf der Praça do Município in Funchal steht ein Brunnen mit einem hohen Obelisken.',
   },
   'Konstanz': {
-    mega: ['Hallo, kleiner Pinguin!', 'Hallo, Pinguinbrunnen!'],
-    chat: ['Ein Pinguin am Bodensee 🐧'],
-    omi: ['Der kleine Pinguin steht auf einem Felsen. Ich habe ihm den Weg zum Südpol berechnet.'],
-    fakt: 'In Konstanz hat Adam bei BrunnenTV nach dem Brunnen mit der Pinguinfigur gesucht.',
+    mega: ['Grüße von der Marktstätte!', 'Hallo, ihr Seehasen!'],
+    chat: ['Der Pfau hat drei Köpfe!'],
+    omi: ['Zwei Seehasen, ein Pferd und ein Pfau mit drei Köpfen. Wer führt hier die Liste?'],
+    fakt: 'Gernot Rumpf hat den Konstanzer Kaiserbrunnen mit Seehasen und einem dreiköpfigen Pfau gestaltet.',
   },
   'Magdeburg': {
-    mega: ['Grüße vom Ulrichsplatz!', 'Hallo, Lichterbrunnen am Ulrichsplatz!'],
-    chat: ['Platz zum Durchlaufen 🏃'],
-    omi: ['Die Düsen lassen eine Bahn frei. Bestens geeignet für BrunnenTV Sport.'],
-    fakt: 'In Magdeburg kommentierte 2018 ein Stadtführer Adams Sprint durch den Brunnen.',
+    mega: ['Grüße vom Ulrichplatz!', 'Hallo, Magdeburg!'],
+    chat: ['Die Bögen fächern sich auf!'],
+    omi: ['Die Mitte sieht aus wie ein aufgeklappter Regenschirm. Darunter wird man nass.'],
+    fakt: 'Im runden Brunnen am Magdeburger Ulrichplatz fächern sich die Wasserbögen um die Mitte auf.',
   },
   'Miami': {
-    mega: ['Hello, Miami!', 'Hallo, Hundebrunnen!'],
-    chat: ['Der Napf ganz unten 🐶'],
-    omi: ['Ganz unten steht ein Napf. Für meine Bodenfreiheit ist das genau die richtige Höhe.'],
-    fakt: 'In Miami hat Adam den schönen Hundebrunnen gleich zweimal besungen.',
+    mega: ['Hello, Miami!', 'Hallo, Bayside!'],
+    chat: ['Drei Schalen übereinander'],
+    omi: ['Eine kleine Schale, eine mittlere und eine große. Das nenne ich gut gestapelt.'],
+    fakt: 'Am Bayside Marketplace in Miami fällt das Wasser von Schale zu Schale.',
   },
   'Monaco': {
-    mega: ['Bonjour, Monaco!', 'Hallo, Wasserspiel der Einkaufspassage!'],
-    chat: ['Eine Gasse aus Bögen 🛍️'],
-    omi: ['Die Bögen überspannen den schmalen Streifen in der Mitte. Durchfahren würde ich nicht.'],
-    fakt: 'In Monaco filmte BrunnenTV 2022 ein Wasserspiel in der Einkaufsmeile.',
+    mega: ['Bonjour, Monaco!', 'Grüße von der Place d’Armes!'],
+    chat: ['Der rote Blumenkranz 🌺'],
+    omi: ['Zwei dunkle Schalen und ringsherum Blumen. Da kann der Gärtner gleich nachfüllen.'],
+    fakt: 'An der Place d’Armes in Monaco steht ein zweistufiger Schalenbrunnen.',
   },
   'Ravensburg': {
-    mega: ['Ganz subtil, Ravensburg!', 'Hallo, Der subtile Kanal!'],
-    chat: ['Gilt der Kanal als Brunnen? 🤔'],
-    omi: ['Kaum höher als der Straßenrand und schön lang. Der subtile Brunnen von Ravensburg.'],
-    fakt: 'Schon in Folge fünf von BrunnenTV wurde ein Wasserlauf zum Brunnen erklärt.',
+    mega: ['Hallo, Ravensburg!', 'Grüße zum Rutenfest!'],
+    chat: ['Die Zweige über den Köpfen 🌿'],
+    omi: ['Vier Kinder mit Zweigen. Ich hoffe, der Scheibenwischer bleibt heute aus.'],
+    fakt: 'Der Brunnen in der oberen Marktstraße erinnert an das Ravensburger Rutenfest.',
   },
   'Santa Monica': {
     mega: ['Hello, Santa Monica!', 'Hallo, Trinkbrunnen am Pier!'],
     chat: ['Nur ein Schluck am Pier 🚰'],
-    omi: ['Ein kleines Trinkbecken auf einer Säule. Für meinen Wischwassertank reicht es nicht.'],
-    fakt: 'Am Pier von Santa Monica ging es 2022 um die Frage, ob ein Trinkbrunnen zählt.',
+    omi: ['Unter den blauen Bogen passt eine Flasche. Mein Wischwassertank leider nicht.'],
+    fakt: '2013 bekam der Pier von Santa Monica einen Trinkbrunnen zum Auffüllen von Flaschen.',
   },
   'Wilhelmshaven': {
-    mega: ['Moin, Wilhelmshaven!', 'Hallo, Gezeitenbrunnen!'],
-    chat: ['Wo steht der Pegel? 🌊'],
-    omi: ['Am Pegel kann ich die Höhe ablesen. Für Ebbe und Flut muss ich länger warten.'],
-    fakt: 'Der Gezeitenbrunnen in Wilhelmshaven soll Ebbe und Flut zeigen.',
+    mega: ['Moin, Wilhelmshaven!', 'Hallo, Theaterplatz!'],
+    chat: ['Zwei Reihen, eine Gasse 🎭'],
+    omi: ['Von beiden Seiten geht es zur Mitte. Da spare ich mir die Unterbodenwäsche.'],
+    fakt: 'Am Wilhelmshavener Theaterplatz richten sich die Wasserbögen von beiden Seiten zur Mitte.',
   },
   'Zürich': {
     mega: ['Grüezi, Zürich!', 'Hallo, Rosenbrunnen!'],
     chat: ['Ein Meer aus Rosen 🌹'],
-    omi: ['Auf dem Wasser schwimmen Rosen in drei Farben. Ich würde sie nur ungern zählen.'],
-    fakt: 'In Zürich staunte Adam über einen Brunnen voller Rosen.',
+    omi: ['Eine große und eine kleine Schale voller Rosen. Wer kriegt den kleinen Strauß?'],
+    fakt: 'Vor Ostern schwimmen auf dem Zürcher Münsterhof Rosen in beiden Brunnenschalen.',
   },
   'Arona': {
     mega: ['Hola, Las Américas!', 'Hallo, Wassermusik von Las Américas!'],
-    chat: ['Wie eine Welle vor der Bühne 🎶'],
+    chat: ['Das Licht unter dem Beckenrand ✨'],
     omi: ['Die Bögen stehen wie die Tasten eines Klaviers nebeneinander. Wer spielt mit?'],
-    fakt: 'Auf Teneriffa gab es bei BrunnenTV eine Spezialfolge mit Musik.',
+    fakt: 'Im Safari Centre in Playa de las Américas gehört Musik zum Wasserspiel.',
   },
   'Rostock': {
     mega: ['Moin, Rostock!', 'Hallo, Brunnen der Lebensfreude!'],
@@ -1226,8 +1226,8 @@ export const ECHT = {
   'Los Angeles': {
     mega: ['Hello, Los Angeles!', 'Let’s dance!'],
     chat: ['Die Bögen kreuzen sich 💃'],
-    omi: ['Die Wasserbögen tanzen paarweise. Ich übernehme den Takt mit dem Blinker.'],
-    fakt: 'In Los Angeles gab es 2022 BrunnenTV auf Englisch an der Dancing Fountain.',
+    omi: ['Von der Brücke aus kann man den Wasserbögen beim Tanzen zusehen.'],
+    fakt: 'Die Wasserspiele von The Grove und vom Bellagio in Las Vegas stammen von WET Design.',
   },
   Mannheim: {
     mega: ['Grüße vom Friedrichsplatz!', 'Hallo Wasserturm!'],
@@ -1238,7 +1238,7 @@ export const ECHT = {
   Mailand: {
     mega: ['Ciao, Milano!', 'Alle Fontanellen!'],
     chat: ['Die vielen kleinen Fontänen ⛲'],
-    omi: ['Erst die kleinen Bögen, dann die hohen Strahlen. Alle Fontanellen sind da.'],
+    omi: ['Zwei Stockwerke und eine Fontäne als Kerze. Mailands Hochzeitstorte steht bereit.'],
     fakt: 'Die Mailänder nennen den Brunnen vor dem Castello auch Hochzeitstorte.',
   },
   Nizza: {
@@ -1355,11 +1355,11 @@ export const ECHT = {
     omi: ['Das Wasser des Kochbrunnens kommt sehr heiß aus der Erde. Bitte keine Hand hineinhalten.'],
     fakt: 'Der Kochbrunnen in Wiesbaden ist eine heiße Quelle, das Wasser kommt mit über 60 Grad heraus 🔥',
   },
-  Kassel: {
-    mega: ['Hallo Herkules! Grüße an Elsa!', 'Kassel, hier ist BrunnenTV!'],
-    chat: ['Elsa-Stadt! 👑🐟', 'Herkules oben auf dem Berg 💪', 'Kassel ❤'],
-    omi: ['In Kassel wacht Herkules hoch über der Stadt. Hier unten wacht sein kleiner Bruder.'],
-    fakt: 'Oben im Bergpark von Kassel steht der große Herkules, mit Wasserspielen darunter 💪💦',
+  'Kassel': {
+    mega: ['Hallo, Herkules! Grüße an Elsa!', 'Kassel, hier ist BrunnenTV!'],
+    chat: ['Die Treppen links und rechts!'],
+    omi: ['Herkules steht ganz oben. Die vielen Treppen zähle ich jetzt aber nicht nach.'],
+    fakt: 'In Kassel führen die Kaskaden unter dem Herkules über drei ovale Zwischenbecken zum Neptunbassin.',
   },
   Chicago: {
     mega: ['Hello Chicago! BrunnenTV!', 'Buckingham, hier ist BrunnenTV!'],
@@ -1429,11 +1429,11 @@ export const ECHT = {
     omi: ['Drei Tritonen halten die große Schale hoch. Zwei sitzen, einer kniet.'],
     fakt: 'Der Tritonenbrunnen steht direkt vor dem Stadttor von Valletta ⛲',
   },
-  Hanau: {
-    mega: ['Hallo Hanau! Es war einmal!', 'Märchenbrunnen, hier ist BrunnenTV!'],
-    chat: ['Brüder-Grimm-Stadt! 📖', 'Es war einmal ein Brunnen ✨', 'Hanau ❤'],
-    omi: ['In Hanau wurden die Brüder Grimm geboren. Darum wohnen hier die Märchen.'],
-    fakt: 'Die Brüder Grimm sind in Hanau geboren 📖',
+  'Hanau': {
+    mega: ['Hallo, Hanauer Marktplatz!', 'Grüße vom Ziehbrunnen!'],
+    chat: ['Drei rote Sparren über dem Schacht'],
+    omi: ['Zwei Pfeiler, drei Sparren und kein Eimer. Heute bleibt der Sitz trocken.'],
+    fakt: 'Auf dem Hanauer Marktplatz wurde 1984 ein Ziehbrunnen nachgebaut. Früher standen dort Brunnen an den vier Platzecken.',
   },
   Kopenhagen: {
     mega: ['Hej Kopenhagen! BrunnenTV!', 'Hallo Gefion! BrunnenTV!'],
@@ -1450,8 +1450,8 @@ export const ECHT = {
   Augsburg: {
     mega: ['Hallo Ursprung! Hier fing alles an!', 'Augsburg, hier ist BrunnenTV!', 'Zurück am Ursprung! BrunnenTV!'],
     chat: ['DER URSPRUNG 😱⛲', 'Hier hat alles angefangen ❤', 'Historischer Moment 🏛️', 'Zurück zu den Wurzeln'],
-    omi: ['Hier begann BrunnenTV. Ich habe diesen Brunnen als Denkmal gespeichert.', 'Der Ursprung. Ich habe die Zirbelnuss gegrüßt, ganz offiziell.', 'Am Ursprung ist das Wasser besonders historisch. Messwert: unbezahlbar.'],
-    fakt: 'Hier fing BrunnenTV an: der Ursprung ⛲',
+    omi: ['Hier begann BrunnenTV. Ich habe diesen Brunnen als Denkmal gespeichert.', 'Kaiser Augustus hebt die Hand. Ich glaube, er hat uns zuerst gegrüßt.', 'Am Ursprung ist das Wasser besonders historisch. Messwert: unbezahlbar.'],
+    fakt: 'Am Rathausplatz in Augsburg zeigt der Augustusbrunnen den Kaiser und vier Flussfiguren.',
   },
   'Nürnberg': {
     // (Stream 01.02.2018: der Brunnen-Endgegner, Staffelfinale von BrunnenTV; am Hauptmarkt „So ein goldenes großes
@@ -1492,9 +1492,9 @@ export const ART = {
     omi: ['Vier Frösche am Rand. Die große Schale in der Mitte haben sie fest im Blick.'],
   },
   fountainOrigin: {
-    mega: ['Hallo Zirbelnuss! Hallo Ursprung!'],
-    chat: ['Die goldene Zirbelnuss ✨'],
-    omi: ['Die goldene Zirbelnuss auf der Säule glänzt. Wie am ersten Tag von BrunnenTV.'],
+    mega: ['Salve, Augustus! Hallo Ursprung!'],
+    chat: ['Vier Flüsse am Beckenrand!'],
+    omi: ['Vier Flüsse machen es sich am Beckenrand bequem. Nur der Kaiser muss stehen.'],
   },
   fountainBoss: {
     mega: ['Was für ein Turm von Brunnen!'],
@@ -1706,7 +1706,7 @@ export const ZIER_ANTEIL = 0.45;
 /** Woraus ein Brunnen ist, dessen Art ihren eigenen Werkstoff hat (brunnenpass.js NATIVE; sonst sein Stein). */
 export const STOFF = {
   fountainWallace: 'Gusseisen', fountainPump: 'Gusseisen', fountainPilz: 'Beton', fountainCube: 'Granit', fountainSphere: 'Granit',
-  fountainWood: 'Holz', fountainBamboo: 'Bambus und Stein', fountainJets: 'Pflaster und Wasser', fountainOrigin: 'Sandstein', fountainBoss: 'Sandstein',
+  fountainWood: 'Holz', fountainBamboo: 'Bambus und Stein', fountainJets: 'Pflaster und Wasser', fountainOrigin: 'Stein und Bronze', fountainBoss: 'Sandstein',
 };
 
 // Werkstoff der Sonderanfertigung, unabhängig davon, welche Grundfläche sie belegt.
@@ -1718,8 +1718,8 @@ export const STOFF_EXTRA = {
   fluke: 'Stahl', arion: 'Metall und Stein', lok: 'Metall', steble: 'Gusseisen und Bronze', rotmarmor: 'Marmor und Kalkstein',
   eola: 'Glas und Metall', doerfchen: 'Holz und Stein', syrenka: 'Granit und Bronze', marsch: 'Basalt und Bronze',
   gitter: 'Sandstein und Eisen', andreaskreuz: 'Marmor', janus: 'Backstein und Bronze', tempel: 'Marmor',
-  pier: 'Edelstahl', hund: 'Granit und Bronze', passage: 'Naturstein', scott: 'Marmor', pretoria: 'Marmor',
-  livia: 'Stein und Bronze', turia: 'Stein und Bronze', lichter: 'Stein und Glas', tide: 'Stein und Metall',
+  pier: 'Metall', scott: 'Marmor', pretoria: 'Marmor',
+  livia: 'Stein und Bronze', turia: 'Stein und Bronze',
   kuppel: 'Edelstahl', glas: 'Glas und Stahl', maschinen: 'Eisen', rohre: 'Beton',
   keller: 'Beton', stufen: 'Beton', wand: 'Beton', tritonen: 'Travertin und Bronze',
 };

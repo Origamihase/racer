@@ -6,11 +6,13 @@ import { blossom } from './parts.js';
 import { kreis, becken, bogen, duese, figur, sockel, schale } from './brunnen-bauteile.js';
 import { ortsmodell } from './brunnen-ortsmodelle.js';
 import { PLAETZE } from './brunnen-plaetze.js';
+import { REISEZIELE } from './brunnen-reiseziele.js';
+import { MARKTPLAETZE } from './brunnen-marktplaetze.js';
 import { ANLAGEN } from './brunnen-anlagen.js';
 import { QUELLEN } from './brunnen-quellen.js';
 import { WASSERSPIELE } from './brunnen-wasserspiele.js';
 import { PATINA } from './brunnen-familie2.js';
-import { TAU, SAND, STONE, IRON, SURF, basin, bowl, paving, figureAt, spout, mask } from './brunnen-formen.js';
+import { TAU, SAND, STONE, IRON, SURF, basin, paving, figureAt, spout, mask } from './brunnen-formen.js';
 
 function langendiebach(b) {
   const { F } = b;
@@ -80,31 +82,22 @@ function wasserspiel(b, pass, rnd) {
     for (const k of [-1, 1]) for (let i = -5; i <= 5; i++) duese(b, i * 0.47, k * 0.72, wy, 1.8 + 1.21 * Math.sin(i * 0.91 + k), rnd);
     return [wy, 3.68];
   }
-  if (typ === 'tanz') {
-    for (const k of [-1, 1]) for (let i = -3; i <= 3; i++) {
-      const z = i * 0.58;
-      b.F.cyl(k * 1.97, wy - 0.04, z, 0.1, 0.08, 0.26, PAL.steel);
-      bogen(b, [k * 1.97, wy + 0.21, z], [-k * 2.35, 5.8 + 0.44 * i, -0.15 * k], wy, 0.045);
-    }
-    return [wy, 3.3];
-  }
   if (typ === 'sanssouci') kreis(8, 3.46, (x, z, a) => {
     sockel(b, x, z, 0.98, 0.27, 8);
     figureAt(b, x, 0.98, z, a + Math.PI, 0.82);
   }, Math.PI / 8);
-  const h = { kalender: 12, magica: 4, friedrich: 5.1, castello: 4.5, sanssouci: 7.3 }[typ];
+  const h = { kalender: 12, magica: 4, friedrich: 5.1, sanssouci: 7.3 }[typ];
   duese(b, 0, 0, wy, h, rnd, 0.11);
   if (wien) {
     kreis(12, 1.52, (x, z) => duese(b, x, z, wy, 3.6, rnd));
     kreis(24, 4.15, (x, z) => duese(b, x, z, wy, 1.42, rnd));
   } else if (typ === 'friedrich') {
     kreis(16, 2.68, (x, z) => duese(b, x, z, wy, 1.06, rnd));
-  } else if (typ === 'magica' || typ === 'castello') {
-    const magisch = typ === 'magica';
-    kreis(magisch ? 12 : 8, 1.25, (x, z, a, i) => duese(b, x, z, wy, magisch ? 2.8 : 2 + i % 2, rnd));
-    kreis(magisch ? 24 : 18, 2.91, (x, z, a) => {
+  } else if (typ === 'magica') {
+    kreis(12, 1.25, (x, z) => duese(b, x, z, wy, 2.8, rnd));
+    kreis(24, 2.91, (x, z, a) => {
       b.F.cyl(x, wy - 0.04, z, 0.08, 0.07, 0.25, PAL.steel);
-      bogen(b, [x, wy + 0.2, z], [-Math.sin(a), magisch ? 4.9 : 3.25, -Math.cos(a)], wy);
+      bogen(b, [x, wy + 0.2, z], [-Math.sin(a), 4.9, -Math.cos(a)], wy);
     });
   }
   return [wy, wy + h + 0.19];
@@ -492,140 +485,6 @@ function wasserfall(b, pass) {
   return [wy, 2.64];
 }
 
-// Kleine Motive aus den Reiseberichten. Das Pflaster ist zugleich der Steg am Trinkbrunnen.
-function pier(b) {
-  const { F } = b;
-  const wy = 1.01;
-  for (let i = -4; i <= 4; i++) F.box(0, 0.1, i * 0.29, 2 * Math.sqrt(1.7 ** 2 - (Math.abs(i) * 0.29 + 0.15) ** 2), 0.048, 0.284, CITY.wood);
-  F.cyl(0, 0.14, 0, 0.24, 0.17, 0.77, PAL.steel);
-  const [, rw] = bowl(b, 0, 0.89, 0, 0.41, { col: PAL.steel });
-  b.W.pool(0, wy, 0, rw, SURF, { hit: 0.13 });
-  F.cyl(-0.31, 0.98, 0, 0.067, 0.054, 0.25, IRON);
-  F.ball(0.13, 0.69, 0.12, 0.063, PAL.red);
-  bogen(b, [-0.29, 1.23, 0], [1.01, 1.47, 0], wy, 0.018);
-  return [wy, 1.43];
-}
-
-function hund(b) {
-  const wy = 0.29;
-  becken(b, 0.76, wy, 0, 1, 0.49);
-  sockel(b, 0, -0.5, 1.1, 0.34);
-  figureAt(b, 0, 1.1, -0.5, 0, 1.16);
-  b.at(0, 0, -0.5, 0, () => spout(b, 0, 0.25, 0.83, wy, { v: 0.77, len: 0.22 }));
-  for (const k of [-1, 1]) {
-    const x = k * 1.22;
-    b.F.ball(x, 0.1, 0.31, 0.19, IRON, { sy: 0.14 });
-    for (let i = -1; i <= 1; i++) b.F.ball(x + i * 0.16, 0.1, 0.56 - 0.04 * Math.abs(i), 0.074, IRON, { sy: 0.24 });
-  }
-  return [wy, 2.4];
-}
-
-function kanal(b) {
-  const { F } = b;
-  const wy = 0.23;
-  F.box(0, 0.1, 0, 4.65, 0.04, 0.95, STONE);
-  for (const k of [-1, 1]) {
-    F.rbox(0, 0.1, k * 0.51, 4.68, 0.21, 0.16, 0.035, STONE);
-    F.rbox(2.26 * k, 0.1, 0, 0.16, 0.21, 0.86, 0.035, STONE);
-  }
-  b.W.poolRect(0, wy, 0, 4.36, 0.86, SURF, { c: [-1.75, 0], rings: 0.9 });
-  for (let i = 0; i < 6; i++) F.box(0.65 + 0.13 * i, 0.31, 0, 0.121, 0.056, 1.31, CITY.wood);
-  F.cyl(-2.2, 0.27, 0, 0.112, 0.096, 0.23, IRON);
-  F.rod([-2.2, 0.49, 0], [-1.99, 0.49, 0], 0.066, IRON);
-  bogen(b, [-1.99, 0.49, 0], [0.85, 0.08, 0], wy);
-  return [wy, 0.56];
-}
-
-function pinguin(b) {
-  const wy = 0.53;
-  becken(b, 2.13, wy);
-  b.F.ball(0, 0.42, 0, 0.83, STONE, { ws: 9, hs: 5, sy: 0.83 });
-  figureAt(b, 0, 1.07, 0, 0, 1.06);
-  kreis(5, 0.63, (x, z) => bogen(b, [x, 0.83, z], [x * 2.52, 1.25, z * 2.52], wy));
-  return [wy, 2.2];
-}
-
-function krug(b) {
-  const wy = 0.72;
-  becken(b, 2.24, wy, 8);
-  sockel(b, 0, -0.58, 1.14, 0.65, 8);
-  figureAt(b, 0, 1.14, -0.58, 0, 1.86);
-  b.xf([-0.25, 1.9, -0.14], [1.94, 0, 0], 1, () => {
-    b.F.lathe(0, 0, 0, [[0.13, -0.23], [0.26, 0], [0.19, 0.14], [0.09, 0.29], [0.14, 0.35]], PATINA, { seg: 12 });
-    b.xf([0.19, 0.12, 0], [Math.PI / 2, 0, 0], 1, () => b.F.torus(0, 0, 0, 0.14, 0.035, PATINA));
-  });
-  bogen(b, [-0.25, 1.77, 0.19], [0, -0.32, 1.49], wy, 0.055);
-  return [wy, 3.12];
-}
-
-function rosen(b) {
-  const wy = 0.78;
-  becken(b, 2.67, wy, 8);
-  sockel(b, 0, 0, 2.43, 0.48, 8);
-  b.F.ball(0, 2.53, 0, 0.25, CITY.gold);
-  kreis(4, 0.34, (x, z, a) => spout(b, a, 0.34, 1.75, wy));
-  for (let j = 0; j < 4; j++) kreis(12 + j * 7, 0.79 + j * 0.4, (x, z, a, i) => {
-    if (b.lod && i % 2) return;
-    const rose = [0xcb2341, 0xff8eab, PAL.chalk][(i + j) % 3];
-    blossom(b, x, wy + 0.025, z, 0.093, rose);
-    if (!b.lod) kreis(5, 0.084, (u, v) => b.F.ball(x + u, wy + 0.03, z + v, 0.073, mix(rose, 0xffffff, 0.21), { ws: 5, hs: 3, sy: 0.66 }), a);
-    if (!b.lod) b.F.ball(x + 0.112, wy + 0.02, z - 0.08, 0.098, CITY.leaf, { ws: 6, hs: 3, sy: 0.18 });
-  }, j * 0.36);
-  return [wy, 2.78];
-}
-
-function zwilling(b, pass, rnd) {
-  const wy = 0.58;
-  for (const k of [-1, 1]) b.at(k * 1.76, 0, 0, 0, () => {
-    becken(b, 1.55, wy);
-    sockel(b, 0, 0, 1.29, 0.32);
-    const oben = schale(b, 1.22, 0.85, wy, 8);
-    duese(b, 0, 0, oben, 1.14, rnd);
-  });
-  return [wy, 2.84];
-}
-
-function tide(b) {
-  const wy = 0.61;
-  becken(b, 2.82, wy);
-  b.F.cyl(0, 0.1, 0, 0.22, 0.22, 2.84, PAL.steel);
-  for (let i = 0; i < 11; i++) b.F.box(-0.045, 0.62 + i * 0.2, 0.22, i % 2 ? 0.11 : 0.26, 0.06, 0.02, IRON);
-  for (let i = 0; i < 3; i++) b.F.torus(0, 0.72 + i * 0.44, 0, 1.91 - 0.49 * i, 0.079, PATINA);
-  kreis(6, 1, (x, z) => {
-    b.F.rod([0.15 * x, 2.3, 0.15 * z], [1.91 * x, 0.72, 1.91 * z], 0.06, PATINA);
-  });
-  kreis(6, 1, (x, z) => {
-    b.F.rod([1.42 * x, 1.16, 1.42 * z], [1.65 * x, 1.27, 1.65 * z], 0.053, PATINA);
-    bogen(b, [1.65 * x, 1.27, 1.65 * z], [1.51 * x, 0.75, 1.51 * z], wy);
-  }, Math.PI / 6);
-  return [wy, 2.94];
-}
-
-function reihen(b, pass, rnd) {
-  const wy = 0.31;
-  const klein = pass.extra === 'passage';
-  const licht = pass.extra === 'lichter';
-  becken(b, klein ? 2.31 : 3.47, wy, 0, klein ? 0.7 : 0.81);
-  if (licht) {
-    for (const k of [-1, 1]) for (let i = -4; i <= 4; i++) {
-      const x = i * 0.58;
-      const z = k * 1.13;
-      b.F.torus(x, wy, z, 0.18, 0.042, [0x33b4cf, PAL.gold, 0xea5577][(i + 4) % 3], { flat: true });
-      duese(b, x, z, wy, 1.97 - Math.abs(i) * 0.36, rnd);
-    }
-    return [wy, 2.5];
-  }
-  const n = klein ? 3 : 7;
-  for (let i = -n; i <= n; i++) {
-    const x = i * (klein ? 0.42 : 0.34);
-    const z = klein ? 0.81 : 1.28;
-    const v = klein ? 3.65 : 5.2 + 1.38 * Math.cos(i * 0.84);
-    b.F.cyl(x, wy - 0.1, -z, 0.081, 0.063, 0.32, IRON);
-    bogen(b, [x, wy + 0.22, -z], [0, v, 9.81 * z / v], wy, 0.051);
-  }
-  return [wy, klein ? 1.27 : 2.81];
-}
-
 function freude(b, pass, rnd) {
   const wy = 0.29;
   becken(b, 3.53, wy);
@@ -697,11 +556,11 @@ function fluss(b, pass, rnd) {
 const BAU = {
   ortsmodell,
   ...PLAETZE, ...ANLAGEN, ...QUELLEN, ...WASSERSPIELE,
-  pier, hund, kanal, pinguin, krug, rosen, zwilling, tide, freude, scott, pretoria,
-  passage: reihen, lichter: reihen, musikinsel: reihen, livia: fluss, turia: fluss,
+  ...MARKTPLAETZE, ...REISEZIELE, freude, scott, pretoria,
+  livia: fluss, turia: fluss,
   langendiebach, vilbel, hochstrahl, kuppel, marktdach, belvedere, maschinen, rohre,
   kalender: wasserspiel, magica: wasserspiel, friedrich: wasserspiel, musik: wasserspiel,
-  tanz: wasserspiel, castello: wasserspiel, sanssouci: wasserspiel,
+  sanssouci: wasserspiel,
   saeule, schaengel: saeule, mende: obelisk, glas: obelisk, kugeln: obelisk,
   trafalgar: schalen, neptun: schalen, bethesda: schalen, petersplatz: schalen,
   residenz: schalen, berlin: schalen, buckingham: schalen,
@@ -716,7 +575,7 @@ export function vorbild(b, pass) {
   const [water, h, frontal] = BAU[pass.extra](b, pass, rng(137));
   return {
     w: 2 * r, d: 2 * r, h, r, water, size: r > 5 ? 'gross' : r < 3 ? 'klein' : 'stadt',
-    oneSided: frontal ?? ['libelle', 'bedriegertjes', 'fem', 'paradies', 'titan', 'casilda', 'stranduhr', 'wohnhof', 'pyramidenkopf', 'taufe', 'burgmauer', 'siedler', 'ausschank', 'esche', 'kunz', 'medaillon', 'bug', 'janus', 'rawa', 'martin', 'stollen', 'seemaerchen', 'leopold', 'durance', 'lok', 'wettlauf', 'wagen', 'stagioni', 'nymphaeum', 'fluke', 'buch', 'paar', 'krug', 'hund', 'turia', 'livia', 'pinguin', 'trevi', 'nische', 'treppe', 'rad', 'gefion', 'domshof', 'wand', 'keller', 'stufen', 'rohre'].includes(pass.extra),
+    oneSided: frontal ?? ['libelle', 'bedriegertjes', 'fem', 'paradies', 'titan', 'casilda', 'stranduhr', 'wohnhof', 'pyramidenkopf', 'taufe', 'burgmauer', 'siedler', 'ausschank', 'esche', 'kunz', 'medaillon', 'bug', 'janus', 'rawa', 'martin', 'stollen', 'seemaerchen', 'leopold', 'durance', 'lok', 'wettlauf', 'wagen', 'stagioni', 'nymphaeum', 'fluke', 'buch', 'paar', 'turia', 'livia', 'trevi', 'nische', 'treppe', 'rad', 'gefion', 'domshof', 'wand', 'keller', 'stufen', 'rohre'].includes(pass.extra),
     cam: { pos: [0.24 * r, 1.25, 1.3 * r], look: [0, Math.min(2.6, h * 0.45), 0] },
   };
 }

@@ -4,7 +4,7 @@
 // Ein Pass: { kind (Brunnenart, layout.js), fig (Brunnenfigur, brunnenfiguren.js, oder null), stone (Stein der Gegend,
 // STONES), mat (wie die Figur gefasst ist: Bronze, Gold, Stein, bunt bemalt), crest ([Farbe, Farbe] des Wappenschilds),
 // name (so heißt der Brunnen in Navi und Album), extra (Besonderheit wie der Hochstrahl in Genf und Wien), real
-// (ein echter, bekannter Brunnen des Orts), form (Bauform innerhalb der Art: achteckig, Säulenhöhe, Röhren) }.
+// (Modell mit Vorbild oder Teilvorlage, siehe plan/BRUNNEN.md), form (Bauform innerhalb der Art: achteckig, Säulenhöhe, Röhren) }.
 //
 // Gewählt wird nach dem Steckbrief (steckbrief.js): Art nach der Bauweise (ortsprofil.js fountainChoices), Figur nach dem,
 // was der Ort ist (Zeche → Bergmann, Wein → Winzer, Hanse → Kogge, Kloster → Mönch, Residenz → Kaiser …), Stein nach
@@ -179,17 +179,17 @@ export const REAL = {
   'Wetzlar': { name: 'Eisenmarktbrunnen', kinds: ['fountainMarket'], fig: 'barbara', stone: 'blaustein', mat: 'bronze', extra: 'barbara' },
   'Worms': { name: 'Siegfriedbrunnen', kinds: ['fountainTempel'], fig: 'ritter', stone: 'weiss', mat: 'stein', extra: 'sieben' },
   'Überlingen': { name: 'Bodenseereiter', kinds: ['fountainMarket'], fig: 'pferd', stone: 'grau', mat: 'bronze', extra: 'seemaerchen' },
-  'Berchtesgaden': { name: 'Mutter mit dem Krug', kinds: ['fountainMarket'], fig: 'quelle', stone: 'grau', mat: 'dunkel', extra: 'krug' },
-  'Funchal': { name: 'Doppelbrunnen', kinds: ['fountainBowls'], fig: null, stone: 'blaustein', extra: 'zwilling' },
-  'Konstanz': { name: 'Pinguinbrunnen', kinds: ['fountainFrog'], fig: 'pinguin', stone: 'grau', mat: 'dunkel', extra: 'pinguin' },
-  'Magdeburg': { name: 'Lichterbrunnen am Ulrichsplatz', kinds: ['fountainRing'], fig: null, stone: 'rot', extra: 'lichter' },
-  'Miami': { name: 'Hundebrunnen', kinds: ['fountainSphere'], fig: 'hund', stone: 'sand', mat: 'bronze', extra: 'hund' },
-  'Monaco': { name: 'Wasserspiel der Einkaufspassage', kinds: ['fountainCube'], fig: null, stone: 'grau', extra: 'passage' },
-  'Ravensburg': { name: 'Der subtile Kanal', kinds: ['fountainTrough'], fig: null, stone: 'grau', extra: 'kanal' },
+  'Berchtesgaden': { name: 'Löwe am Marktbrunnen', kinds: ['fountainMarket'], fig: 'wappenloewe', stone: 'weiss', mat: 'stein', extra: 'untersberg', stoff: 'Marmor' },
+  'Funchal': { name: 'Chafariz da Praça do Município', kinds: ['fountainBowls'], fig: 'armillarsphaere', stone: 'basalt', mat: 'stein', extra: 'municipio', stoff: 'Naturstein' },
+  'Konstanz': { name: 'Kaiserbrunnen', kinds: ['fountainFrog'], fig: 'pferd', stone: 'grau', mat: 'dunkel', extra: 'konzil', stoff: 'Stein und Bronze' },
+  'Magdeburg': { name: 'Brunnen am Ulrichplatz', kinds: ['fountainRing'], fig: 'duesenkranz', stone: 'sand', mat: 'dunkel', extra: 'ulrichplatz', stoff: 'Stein und Metall' },
+  'Miami': { name: 'Bayside-Brunnen', kinds: ['fountainSphere'], fig: 'engel', stone: 'weiss', mat: 'dunkel', extra: 'bayside', stoff: 'Stein und Metall' },
+  'Monaco': { name: 'Fontaine de la place d’Armes', kinds: ['fountainCube'], fig: 'steinkugel', stone: 'weiss', mat: 'dunkel', extra: 'armes', stoff: 'Stein und Metall' },
+  'Ravensburg': { name: 'Rutenbrunnen', kinds: ['fountainTrough'], fig: 'rutenkind', stone: 'grau', mat: 'dunkel', extra: 'ruten', stoff: 'Stein und Metall' },
   'Santa Monica': { name: 'Trinkbrunnen am Pier', kinds: ['fountainPump'], fig: null, stone: 'sand', extra: 'pier' },
-  'Wilhelmshaven': { name: 'Gezeitenbrunnen', kinds: ['fountainRing'], fig: null, stone: 'backstein', extra: 'tide' },
-  'Zürich': { name: 'Rosenbrunnen', kinds: ['fountainMarket'], fig: null, stone: 'gelb', extra: 'rosen' },
-  'Arona': { name: 'Wassermusik von Las Américas', kinds: ['fountainRing'], fig: null, stone: 'weiss', extra: 'musikinsel' },
+  'Wilhelmshaven': { name: 'Wasserspiel am Theaterplatz', kinds: ['fountainRing'], fig: 'ablaufrost', stone: 'grau', mat: 'dunkel', extra: 'theaterplatz', stoff: 'Pflaster und Metall' },
+  'Zürich': { name: 'Rosenbrunnen', kinds: ['fountainMarket'], fig: null, stone: 'gelb', extra: 'rosen', stoff: 'Stein und Metall' },
+  'Arona': { name: 'Wassermusik von Las Américas', kinds: ['fountainRing'], fig: null, stone: 'weiss', extra: 'musikinsel', stoff: 'Stein und Metall' },
   'Rostock': { name: 'Brunnen der Lebensfreude', kinds: ['fountainRing'], fig: 'familie', stone: 'grau', mat: 'dunkel', extra: 'freude' },
   'Detroit': { name: 'James Scott Memorial Fountain', kinds: ['fountainBowls'], fig: 'loewe', stone: 'weiss', mat: 'stein', extra: 'scott' },
   'Palermo': { name: 'Fontana Pretoria', kinds: ['fountainGrand'], fig: 'herzog', stone: 'weiss', mat: 'stein', extra: 'pretoria' },
@@ -224,9 +224,9 @@ export const REAL = {
   Seattle: { name: 'International Fountain', kinds: ['fountainJets'], fig: null, stone: 'sand', extra: 'kuppel' },
   Barcelona: { name: 'Font Màgica', kinds: ['fountainRing'], fig: null, stone: 'travertin', extra: 'magica' },
   Jerewan: { name: 'Singende Fontänen', kinds: ['fountainRing'], fig: null, stone: 'rosa', extra: 'musik' },
-  'Los Angeles': { name: 'Dancing Fountain', kinds: ['fountainRing'], fig: null, stone: 'muschel', extra: 'tanz' },
+  'Los Angeles': { name: 'Dancing Fountain', kinds: ['fountainRing'], fig: null, stone: 'muschel', extra: 'tanz', stoff: 'Stein und Metall' },
   Mannheim: { name: 'Fontänen am Wasserturm', kinds: ['fountainRing'], fig: null, stone: 'gelb', extra: 'friedrich' },
-  Mailand: { name: 'Fontana del Castello', kinds: ['fountainBowls'], fig: null, stone: 'basalt', extra: 'castello' },
+  Mailand: { name: 'Fontana del Castello', kinds: ['fountainBowls'], fig: null, stone: 'basalt', extra: 'castello', stoff: 'Marmor' },
   Nizza: { name: 'Fontaine du Soleil', kinds: ['fountainMarket'], fig: 'apollo', stone: 'weiss', mat: 'stein', extra: 'saeule' },
   Montpellier: { name: 'Les Trois Grâces', kinds: ['fountainMarket'], fig: 'grazie', stone: 'travertin', mat: 'stein', extra: 'graces' },
   'San Francisco': { name: 'Vaillancourt Fountain', kinds: ['fountainCube'], fig: null, stone: 'sand', extra: 'rohre' },
@@ -246,7 +246,7 @@ export const REAL = {
   Genf: { name: 'Jet d’eau', kinds: ['fountainRing'], fig: null, stone: 'grau', extra: 'hochstrahl' },
   Wien: { name: 'Hochstrahlbrunnen', kinds: ['fountainGrand', 'fountainRing'], fig: null, stone: 'grau', extra: 'kalender' },
   Wiesbaden: { name: 'Kochbrunnen', kinds: ['fountainTempel'], fig: null, stone: 'weiss', mat: 'stein' },
-  Kassel: { name: 'Herkulesbrunnen', kinds: ['fountainMarket'], fig: 'herkules', stone: 'basalt', mat: 'bronze' },
+  'Kassel': { name: 'Kaskaden am Herkules', kinds: ['fountainMarket'], fig: 'herkules', stone: 'basalt', mat: 'dunkel', extra: 'bergpark', stoff: 'Stein und Metall' },
   Chicago: { name: 'Buckingham-Brunnen', kinds: ['fountainBowls'], fig: 'pferd', stone: 'rosa', extra: 'buckingham' },
   Aachen: { name: 'Karlsbrunnen', kinds: ['fountainBowls', 'fountainMarket'], fig: 'kaiser', stone: 'blaustein', mat: 'bronze' },
   Bamberg: { name: 'Gabelmann', kinds: ['fountainMarket'], fig: 'neptun', stone: 'gelb', mat: 'bronze' },
@@ -261,7 +261,7 @@ export const REAL = {
   // Schale, darunter konzentrische Becken aus Travertin (Vincent Apap, 1959; https://en.wikipedia.org/wiki/Tritons%27_Fountain).
   // Gebaut auf der Grundfläche des Schalenbrunnens (extra, fountains.js), ohne Ortsfigur: die Tritonen sind die Figuren
   Valletta: { name: 'Tritonenbrunnen', kinds: ['fountainBowls'], fig: null, stone: 'travertin', mat: 'bronze', extra: 'tritonen' },
-  Hanau: { name: 'Märchenbrunnen', kinds: ['fountainMarket'], fig: 'rotkaeppchen', stone: 'rot', mat: 'bunt', crest: [0xc8322d, 0xf2c230] }, // Wappen: rote Sparren auf Gold
+  'Hanau': { name: 'Hanauer Marktbrunnen', kinds: ['fountainWell'], fig: 'sparren', stone: 'rot', mat: 'bunt', extra: 'hanauerMarkt', stoff: 'Sandstein', crest: [0xc8322d, 0xf2c230] },
   Kopenhagen: { name: 'Gefionbrunnen', kinds: ['fountainBowls', 'fountainRing'], fig: 'ochse', stone: 'grau', mat: 'bronze', extra: 'gefion' },
   Rom: { name: 'Trevi-Brunnen', kinds: ['fountainDolphin'], fig: 'oceanus', stone: 'travertin', mat: 'stein', extra: 'trevi' },
 };

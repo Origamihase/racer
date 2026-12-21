@@ -76,21 +76,30 @@ function trinity(b) {
   return [0, 2.51, true];
 }
 
+// Bohrprofil 1725/0013/W von 1949. Jeder farbige Abschnitt
+// am Maßstab steht für einen Meter. Der Abschluss ist eine Modellannahme.
 function warder(b) {
   const { F } = b;
-  figureAt(b, 0, 0.08, 0, 0, 1.11);
-  F.cyl(0, 1.16, 0, 0.69, 0.69, 0.121, steel);
-  flansch(b, 0, 1.28, 0, 0.331);
-  F.cyl(0, 1.38, 0, 0.214, 0.214, 0.84, red);
-  F.cyl(0, 2.17, 0, 0.29, 0.07, 0.17, red);
-  F.cyl(0, 2.32, 0, 0.08, 0.08, 0.095, steel, { seg: 4 });
-  F.rod([0, 1.86, 0], [0, 1.86, 0.33], 0.15, red);
-  F.rod([0, 1.86, 0.3], [0, 1.86, 0.41], 0.18, steel, { caps: true });
-  for (const k of seiten) {
-    F.cyl(k * 1.04, 0.1, 0.18, 0.109, 0.109, 1.17, CITY.ivory);
-    for (const y of [0.52, 0.96]) F.cyl(k * 1.04, y, 0.18, 0.112, 0.112, 0.21, red);
+  const m = 0.26;
+  const unten = 0.19;
+  const oben = unten + 8 * m;
+  F.rbox(0, 0.09, 0, 2.71, 0.12, 1.63, 0.084, IRON);
+  // Schnitt durch den Sand. Ab vier Metern sind auch gröbere, steinige Partien verzeichnet.
+  F.rbox(0, unten, -0.084, 2.49, 8 * m, 1.31, 0.07, CITY.sand);
+  for (let j = 0; j < 42; j++) {
+    const x = (0.25 + 0.84 * (j * 17 % 43) / 43) * (j % 2 ? 1 : -1);
+    const y = unten + 0.088 + 0.86 * (j * 11 % 31) / 31;
+    F.ball(x, y, 0.563, 0.031 + 0.041 * (j % 5) / 5, j % 3 ? CITY.sandDark : PAL.granite, { ws: 6, hs: 4, sx: 1.55, sz: 0.63 });
   }
-  return [0, 2.42, true];
+  F.rbox(0, oben, -0.08, 2.52, 0.089, 1.35, 0.071, PAL.grass[1]);
+  for (let i = 0; i < 8; i++) F.box(-1.16, unten + i * m, 0.59, 0.092, m, 0.04, i % 2 ? CITY.ivory : red);
+  F.cyl(0, unten, 0.56, 0.137, 0.137, 8 * m, steel);
+  for (let i = 0; i < 7; i++) F.torus(0, unten + 0.052 + 0.079 * i, 0.56, 0.136, 0.012, IRON);
+  F.rod([0, oben - 0.11, 0.56], [0, oben - 0.11, 0], 0.138, steel);
+  F.cyl(0, oben - 0.11, 0, 0.137, 0.137, 0.64, steel);
+  figureAt(b, 0, oben + 0.065, 0, 0, 0.43);
+  flansch(b, 0, oben + 0.49, 0, 0.301);
+  return [0, oben + 0.65, true];
 }
 
 function prora(b) {

@@ -209,7 +209,7 @@ export const ORT_CHAT = {
     '[drin] Saures Lüngerl mit Semmelknödel? Adam: „Ich bin aus Norddeutschland. Und ich lerne noch.“',
     'Berchtesgaden! „Immer da, wo ihr mich hinschickt.“ 50 € für den südlichsten Zipfel 😄',
     'Berchtesgaden, wo der Schuhladen einfach der Schuhladen heißt 👟',
-    'Berchtesgaden! Der Brunnen mit der Mutter, die nur Wasser ausschüttet ⛲',
+    'Berchtesgaden! Ob der Löwe auf dem Marktbrunnen auch brüllen kann? 🦁',
     'Berchtesgaden kannte Adam schon von der Klassenfahrt. 14 Stunden Bus 🚌',
     'Berchtesgaden: Da hatten sie den Funkmast „direkt auf mein Hotel gepackt“ 📶',
   ],
@@ -684,7 +684,7 @@ export const ORT_CHAT = {
     '[unterwegs] Fuldabrück als Navi-Ziel? Hat der Chat 2021 schon mal geschafft 😏',
   ],
   Funchal: [
-    'Funchal 2024: BrunnenTV mit „schöner Doppelbrunnen“. Heute alles doppelt ⛲⛲',
+    '2024 war es der „schöne Doppelbrunnen“. Heute geht’s zum Rathausplatz in Funchal ⛲',
     'Funchal: „das erste Mal in meinem Leben auf einem Weihnachtsmarkt mit Hitze“ ☀️',
     'Korbschlitten in Funchal: „da ist Anarchie auf diesen Straßen“ 😅',
     '„Alimente sind an die Tiere zu zahlen“ – Adams Schild-Übersetzung in Funchal 😂',
@@ -1034,7 +1034,7 @@ export const ORT_CHAT = {
   Konstanz: [
     'Konstanz! Hier schleppte Adam 2017 den ganzen Abend ein Rohr vom Sperrmüll mit 😂',
     'Konstanz, oder wie Adam 2017 sagte: „Konstant“. „Ich bin im Lernprozess“ 😅',
-    '[drin] Hier irgendwo war doch der Brunnen mit der Pinguinfigur 🐧',
+    '[drin] Wie viele Seehasen findet ihr am Kaiserbrunnen? 🐇',
     '[drin] Am Hafen: „Essen Sie den Nebel“. Laut Adam ein Mahnmal gegen Nebel-Esser 🌫️',
     '[unterwegs] Konstanz 2017 im Gleichstand mit Rostock. Dass das geht, hatte Adam nie programmiert 😂',
     'Konstanz 2017 stand danach in der Lokalzeitung: „vier Stunden live im Internet“ 📰',
@@ -1291,7 +1291,7 @@ export const ORT_CHAT = {
   ],
   Miami: [
     'Miami: Zuckerrohrsaft von einer Zuschauerin. Adams Urteil: „schmeckt nach Ast“ 🌿',
-    'BrunnenTV Miami: „schöner Hundebrunnen, schöner Hundebrunnen“ 🐶⛲',
+    'Erinnert ihr euch an Adams „schönen Hundebrunnen“ in Miami? Diesmal geht’s nach Bayside ⛲',
     'Teuerster Cocktail am Ocean Drive: 60 $, mit Aufschlägen rund 80 $ 🍹💸',
     'Neues Format aus Miami: die Window-Putzer. Wie viele Fenster werden geputzt? 🪟',
     'Miami-Mathe: Mit fünf Subs gibt\'s locker drei Tüten Candy 🍬 Plus Steuern natürlich',
@@ -1537,7 +1537,7 @@ export const ORT_CHAT = {
   Ravensburg: [
     'Ravensburg! „Ist Ravensburg eine Burg?“ Nein, Adam: die Stadt der Türme 😂',
     '[unterwegs] Auf nach Ravensburg! Hoffentlich ohne Feiertagsfahrplan diesmal 🚌',
-    'Ravensburg war BrunnenTV-Folge fünf: kein Brunnen, nur ein subtiler Wasserlauf 💧',
+    'In Folge fünf zählte in Ravensburg sogar der Kanal. Heute ist der Rutenbrunnen dran 🌿',
     '[drin] Ravensburg! Hier hat sich Adam 2017 am Kanal „wie in Venedig“ gefühlt 🛶',
     '[unterwegs] „Eigentlich wurde ich nach Ravensburg geschickt …“ und dann erst mal Weingarten 😂',
   ],
@@ -2003,7 +2003,7 @@ export const ORT_CHAT = {
     '[unterwegs] Wilhelmshaven-Tipp: Stadtpark, laut Adam „die größte Brunnendichte Wilhelmshavens“ ⛲',
     '[drin] Südstrand Wilhelmshaven: Adam hielt die Wachstation für eine Waschstation 🧺',
     '2017 gewann ein Gewässer die Ortswahl: der Jadebusen. Also ab nach Wilhelmshaven 🌊',
-    'Der Gezeitenbrunnen soll Ebbe und Flut zeigen. Laut Guide seit rund 40 Jahren nicht ⛲',
+    'Vom Gezeitenbrunnen hat der Guide damals erzählt. Heute geht’s zum Theaterplatz ⛲',
     'Bunter Brunnen in Wilhelmshaven, und Adams Blick fällt auf: „die Achseln“ 😂',
     'Verrostete Minigolfanlage in Wilhelmshaven, laut Adam „wie ein Lost Place“ ⛳',
   ],

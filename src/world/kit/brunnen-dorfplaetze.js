@@ -178,30 +178,33 @@ function brink(b) {
   return [0.28, 3.74, true];
 }
 
-function ellen(b) {
+// Röttle. Belegt sind Brauwasser aus der Quelle und wilder Hopfen in der Umgebung.
+// Der genaue Verlauf der Ranken und die Einfassung der Quelle sind frei ergänzt.
+function brauquelle(b) {
   const { F } = b;
-  mauer(b, 0.93, 1.06, STONE, 10);
-  b.W.pool(0, 0.31, 0, 0.67, SURF);
+  ufer(b, 1.26, 1.02, true);
+  // Zwei Findlinge lassen in der Mitte einen Spalt für den Quellaustritt.
   for (const k of seiten) {
-    F.box(k * 0.81, 1, -0.17, 0.179, 1.37, 0.19, PAL.rust);
-    for (let i = -1; i <= 1; i++) {
-      const x = k * 1.42;
-      const z = i * 0.57;
-      const y = 0.63 - i * 0.13;
-      F.ball(x, y, z, 0.47, CITY.leafDark, { ws: 9, hs: 5, sy: 1.17 });
-      F.cyl(x, 0.1, z, 0.056, 0.04, 0.38, wood);
-      kreis(7, 0.4, (dx, dz, a, j) => {
-        for (const v of seiten) F.ball(x + dx, y + j * 0.04, z + dz + v * 0.054, 0.064, 0xc4223c, { ws: 6, hs: 4 });
-      });
+    figureAt(b, 0.43 * k, 0.17, -0.61, k * 0.49, 1.08 + k * 0.24);
+    figureAt(b, 0.91 * k, 0.13, -0.29, -k * 0.97, 0.73);
+  }
+  bogen(b, [0, 0.51, -0.62], [0, 0.18, 1.21], 0.26, 0.063);
+  for (let i = 0; i < 3; i++) {
+    const x = (i - 1) * 1.02;
+    const z = i === 1 ? -1.37 : -0.98;
+    const h = 2.39 - Math.abs(x) * 0.78;
+    F.cyl(x, 0.09, z, 0.069, 0.041, h, wood, { seg: 8 });
+    for (let j = 0; j < 13; j++) {
+      const a = 6 * PI * j / 13;
+      const y = 0.22 + h * j / 14;
+      const dx = x + sin(a) * 0.224;
+      const dz = z + cos(a) * 0.224;
+      F.rod([x, y, z], [dx, y + 0.14, dz], 0.027, CITY.leafDark, { seg: 5 });
+      F.ball(dx, y + 0.14, dz, 0.142, j % 3 ? leaf : CITY.leafDark, { sy: 0.73, ws: 7, hs: 4 });
+      if (j % 2) for (let m = 0; m < 3; m++) F.ball(dx, y + 0.041 - m * 0.067, dz, 0.086 - m * 0.013, PAL.grass[0], { ws: 7, hs: 4 });
     }
   }
-  F.rod([-0.95, 2.14, -0.17], [1.01, 2.14, -0.17], 0.133, wood);
-  F.rod([1.01, 2.14, -0.17], [1.01, 1.84, 0.06], 0.038, IRON);
-  F.rod([1.01, 1.84, 0.06], [1.26, 1.84, 0.06], 0.053, wood);
-  for (let j = -3; j <= 3; j++) b.xf([0.048 * j, 2.14, -0.17], [0, 0, PI / 2], 1, () => F.torus(0, 0, 0, 0.15, 0.026, CITY.sandDark));
-  F.rod([0, 2.12, 0], [0, 1.44, 0], 0.026, CITY.sandDark);
-  figureAt(b, 0, 0.71, 0, 0, 0.77);
-  return [0.31, 2.37, true];
+  return [0.26, 2.6, true];
 }
 
 function petrusplatz(b) {
@@ -257,4 +260,4 @@ function blumenmauer(b) {
   return [0.232, 3.64, true];
 }
 
-export const DORFPLÄTZE = { auerswalde, dachstuhl, clausplein, doernhagen, sinnesweg, harzbach, brink, ellen, petrusplatz, blumenmauer };
+export const DORFPLÄTZE = { auerswalde, dachstuhl, clausplein, doernhagen, sinnesweg, harzbach, brink, brauquelle, petrusplatz, blumenmauer };

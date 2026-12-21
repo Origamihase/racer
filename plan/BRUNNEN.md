@@ -2,9 +2,19 @@
 
 Die Miniaturen passen auf die vorhandenen Verkehrsinseln. Silhouette, Aufbau und Wasserbild orientieren sich an den Vorbildern. Steinfarben, Höhen, Strahlzahlen und Figurengruppen sind für die Spielwelt vereinfacht. Die Wertung misst das Modell. Historische Angaben im Chat beziehen sich auf das Original.
 
-Von den 427 Orten haben 426 ein bekanntes Vorbild oder ein in BrunnenTV beschriebenes Motiv. 403 davon sind neu. Bei 297 Anlagen ist der Aufbau näher bekannt, bei 129 nur ein Teil. Bei knappen Reiseberichten ist nur das beschriebene Detail belegt. So sind in Funchal die beiden Brunnen, in Konstanz der Pinguin und in Zürich die Rosen überliefert. Die restliche Gestaltung und teils auch die Namen sind frei ergänzt.
+Für 313 der 427 Orte ist der Aufbau der Anlage anhand von Fotos, Plänen oder Beschreibungen nachvollziehbar. 113 weitere Einträge tragen ein †. Hier ist nur ein Teil belegt, etwa der Standort, der Name oder die Nutzung einer Wasserstelle. Form und Schmuck sind dann weitgehend frei gestaltet. Die Liste umfasst auch historische Brunnen, technische Anlagen und Quellen. In Rex stammt das Vorbild aus Petersberg.
 
 Einzig die erfundene SkylineTV-LIVE-Stadt hat einen ganz freien Entwurf. Der [Brunnenpass](../src/world/kit/brunnenpass.js) hält Figur, Bauform und Titel zusammen. Für künftige Ziele ohne Vorlage gibt es weiterhin freie Entwürfe mit den beiden Farben aus dem Spielwappen.
+
+## Fünfte Recherche
+
+16 Modelle, die bisher vor allem auf einzelnen Motiven oder Erinnerungen an BrunnenTV beruhten, sind durch Miniaturen nach Ortsfotos ersetzt. Für Röttle und Warder ersetzen eine genutzte Quelle und eine ausgeführte Bohrung zwei bloße Planungen. Beide bleiben Teilvorlagen. Die Belege stehen in den jeweiligen Ortszeilen weiter unten. Die BrunnenTV-Folgen aus dem Archiv können andere Brunnen im selben Ort zeigen.
+
+- In Hanau ersetzt der Nachbau des Ziehbrunnens vor dem Neustädter Rathaus das Märchenmotiv. In Berchtesgaden steht der Wappenlöwe über den vier Ausläufen. Der Kaiserbrunnen in Konstanz zeigt Pferd, Seehasen und den dreiköpfigen Pfau. Die Büsten der Kaiser sind angedeutet.
+- In Augsburg behalten der Name „Der Ursprung“ und die Tafel ihre Bedeutung im Spiel. Der Augustusbrunnen mit seinen vier Flussfiguren ist das bauliche Vorbild. Welche Anlage 2017 zuerst im Stream zu sehen war, bleibt offen. In Kassel sind die Wasserspiele unter dem Herkules auf drei Zwischenbecken, zwei Treppenläufe und das untere Becken verkürzt.
+- Der Ravensburger Rutenbrunnen hat zwei Tröge und Kinder, die Zweige hochhalten. Der Kanal aus Folge fünf bleibt als Erinnerung im Chat. In Magdeburg steht der runde Brunnen am Ulrichplatz, in Wilhelmshaven das Wasserspiel vom Theaterplatz. Die Bögen zeigen jeweils nur eine Einstellung der Düsen.
+- In Funchal trägt der dunkle Obelisk eine durchbrochene Kugel. Monaco bekommt die zwei Schalen an der Place d’Armes, Miami die drei am Bayside Marketplace. Die Bekrönungen der beiden Schalenbrunnen und das Becken in Miami sind vereinfacht.
+- Die Bilder aus Zürich zeigen Rosen in beiden Schalen am Münsterhof vor Ostern. In Santa Monica dient die Aufnahme der blauen Trinkstation am Pier von 2013 als Vorlage. In Mailand folgt der Aufbau der „Hochzeitstorte“ vor dem Castello Sforzesco. In Arona und Los Angeles zeigen die Miniaturen jeweils eine Momentaufnahme der Wasserspiele am Safari Centre und bei The Grove.
 
 ## Vierte Recherche
 
@@ -20,10 +30,10 @@ Zwölf Anlagen lassen sich anhand von Bildern oder Beschreibungen genauer gestal
 
 - **Rex und Petersberg.** Der Pavillon mit Sitzbank, Steinsäulen und hellen Pflasterbändern steht an der Straße An der Blumenmauer in Petersberg. Für Rex selbst ist kein öffentlicher Brunnen belegt. In der normalen Folge fragt OMI deshalb „Was macht denn dieser Brunnen in Rex? Der steht doch sonst in Petersberg!“ Der Chat verrät die Pointe vorher nicht. Petersberg selbst bekommt die dunkle Stele des Petrusbrunnens auf dem rund gepflasterten Platz. Beide Miniaturen beruhen auf Ortsfotos und Luftbildern.
 - **Dorfplätze.** In Auerswalde trägt der Osterbrunnen vom Wanderweg bunte Eier und rosa Ketten. Dinxperlo bekommt die Bodendüsen am Prins Clausplein. In Fuldabrück zeigt das Gemeindefoto die Figurengruppe am Rathaus teilweise verdeckt. Das Luftbild ergänzt die Beckenform. In Großarl liegen die Holzrinnen des Almbrunnens über Felsen. In Kehrig sitzt das spitze Schieferdach auf einem runden Schacht. In Hemmoor ist der längliche Umriss im Luftbild erkennbar, Ausläufe und Höhen sind frei ergänzt.
-- **Quellen und Speicher.** Bei Elend liegen Kies und Moos im Quellbett, in Torfhaus führt der Bohlensteg um den Radauborn. Die Vorlagen stammen aus den Steckbriefen 1 und 69 des Nationalparks Harz. Die Regenklappe am Finnshop auf Helgoland führt Wasser am Speicher vorbei, wenn die Zisterne voll ist. In Prora ist vom stillgelegten Zwischenspeicher der verschraubte Gussdeckel zu sehen.
-- **Historische Motive.** In Dassow-Vorwerk sind der Brunnen auf dem Brink, die Eiche und die Informationstafel belegt. In Röttle plante Ellen Johansson einen Hausbrunnen. Seine Winde ist frei ergänzt, die Beerensträucher stammen aus der Beschreibung ihres Gartens. In Wieda erinnert die Flaschenkiste an die Mineralwasserfabrik am Bohlweg. Der Sauerbrunnen ist für 1909 belegt.
+- **Quellen und Speicher.** Bei Elend liegen Kies und Moos im Quellbett, in Torfhaus führt der Bohlensteg um den Radauborn. Die Vorlagen stammen aus den Steckbriefen 1 und 69 des Nationalparks Harz. Das [Grenna Museum](https://www.grennamuseum.se/ellen-johansson/) beschreibt, wie Ellen Johansson in Röttle einen Hausbrunnen plante. Die Brauerei bezieht dagegen Wasser aus einer örtlichen Quelle. Die Miniatur verbindet sie mit dem Hopfen vom Röttleån. Die Findlinge und die Rankstangen sind frei ergänzt. Die Regenklappe am Finnshop auf Helgoland führt Wasser am Speicher vorbei, wenn die Zisterne voll ist. In Prora ist vom stillgelegten Zwischenspeicher der verschraubte Gussdeckel zu sehen.
+- **Historische Motive.** In Dassow-Vorwerk sind der Brunnen auf dem Brink, die Eiche und die Informationstafel belegt. In Wieda erinnert die Flaschenkiste an die Mineralwasserfabrik am Bohlweg. Der Sauerbrunnen ist für 1909 belegt.
 - **Zapfstellen.** In Bröllin sind die Trinkwasserstellen des Festivals am Schloss ausgeschildert. Die Wasserstelle in Hodenhagen ist saisonal, die in Hellesylt gehört zum Campingplatz und ist für Gäste bestimmt. In Köckern sind an beiden Seiten der Autobahn Wasserhähne eingetragen, in Laboe einer am Hafen. Die Gemeinde nennt für Halhjem den Fährkai und beschreibt die Schlauchanschlüsse. Das Foto zeigt eine andere Pumpstation desselben Netzes. In Pont-de-l’Isère hat der Name des Rastplatzes die Weltkugel angeregt. Diese Stationen belegen die Nutzung. Die Aufbauten sind für das Spiel entworfen.
-- **Wassergewinnung und Wärme.** Für Lutterberg ist die Wassergewinnungsanlage 03152026107 verzeichnet. Der Plan für Warder sieht einen Brunnen am Langwedeler Weg vor, der heutige Betrieb ist offen. Der Ortschaftsrat von Zinnwald-Georgenfeld nennt landwirtschaftlich genutzte Brunnen. In Neustadt-Glewe zeigen zwei Bohrköpfe das Prinzip der Geothermieanlage. In Volente steht ein Hausbrunnen stellvertretend für die örtlichen Bohrungen. Rohrfarben, Ventile und Instrumente sind Modellentscheidungen.
+- **Wassergewinnung und Wärme.** Für Lutterberg ist die Wassergewinnungsanlage 03152026107 verzeichnet. In Warder belegt das Profil 1725/0013/W im Geologischen Landesarchiv Schleswig-Holstein eine acht Meter tiefe Grundwasserbohrung von 1949. Im Schnitt ist der Sand ab vier Metern stellenweise gröber und steinig. Steigrohr und Abschluss sind schematisch. Ob die Bohrung anschließend als Brunnen diente, ist offen. Sie ist vom späteren [Plan am Langwedeler Weg](https://www.warder.de/fileadmin/Gemeinde_Warder/Dateien/Bauleitplanung/B-Plan_Nr._4/Begr.pdf) zu unterscheiden. Der Ortschaftsrat von Zinnwald-Georgenfeld nennt landwirtschaftlich genutzte Brunnen. In Neustadt-Glewe zeigen zwei Bohrköpfe das Prinzip der Geothermieanlage. In Volente steht ein Hausbrunnen stellvertretend für die örtlichen Bohrungen. Rohrfarben, Ventile und Instrumente sind Modellentscheidungen.
 
 ### Quellen der vierten Recherche
 
@@ -196,7 +206,7 @@ Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/cop
 | Roßhaupt | Fontána v Rozvadově † | [OpenStreetMap](https://www.openstreetmap.org/way/1025814160) |
 | Rumia | Fontanna w Janowie | [rumia.eu](https://rumia.eu/fontanna-w-janowie-zostala-uruchomiona-po-rocznej-przerwie) |
 | Rust | Fontänenreigen in Rust † | [OpenStreetMap](https://www.openstreetmap.org/node/3051026242) |
-| Röttle | Ellens Brunnen † | [grennamuseum.se](https://www.grennamuseum.se/ellen-johansson/) |
+| Röttle | Brauereiquelle † | [Visit Småland, Röttle Bryggeri](https://www.visitsmaland.se/upptack/rottle-by-bjuder-pa-bade-natur-och-kultur/) |
 | Rüdersdorf bei Berlin | Kronenachteck † | [OpenStreetMap](https://www.openstreetmap.org/way/321907894) |
 | Sankt Tönis | Maart-Pomp | [toenisvorst.de](https://www.toenisvorst.de/service-portal-und-verwaltung/pressemeldungen/erster-trinkwasserbrunnen-toenisvorst-ist-eroeffnet) |
 | Santo Domingo Este | Dos fuentes † | [OpenStreetMap](https://www.openstreetmap.org/way/227021100) · [OpenStreetMap](https://www.openstreetmap.org/way/227021098) |
@@ -240,7 +250,7 @@ Kartennachweise © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/cop
 | Wacken | Förderbrunnen von Wacken | [wasserwerk-wacken.de](https://wasserwerk-wacken.de/wasserinfos/) |
 | Waldbreitbach | Schmiedebrunnen † | [OpenStreetMap](https://www.openstreetmap.org/node/7512703679) |
 | Walldorf | Erzählbrunnen | [moerfelden-walldorf.de](https://www.moerfelden-walldorf.de/de/rathaus/daten-fakten/stadtgeschichte/walldorfer-brunnen-erzaehlt/) |
-| Warder | Langwedeler Weg † | [Bebauungsplan 4, Änderung](https://www.warder.de/fileadmin/Gemeinde_Warder/Dateien/Bauleitplanung/B-Plan_Nr._4__1._AEnd/20240209/17_Warder_B-Plan-4__1.AEnd._-_Planzeichnung.pdf) · [Begründung zur Wasserversorgung](https://www.warder.de/fileadmin/Gemeinde_Warder/Dateien/Bauleitplanung/B-Plan_Nr._4/Begr.pdf) |
+| Warder | Acht Meter im Sand † | [LfU-SH, Archivnummer 1725/0013/W](https://umweltgeodienste.schleswig-holstein.de/WFS_UWAT?service=wfs&version=2.0.0&request=GetFeature&typeNames=app:bohrpunkte&srsName=urn:ogc:def:crs:EPSG::4326&bbox=54.21400,9.88490,54.21404,9.88496,urn:ogc:def:crs:EPSG::4326) · [Bohrungen in Schleswig-Holstein](https://opendata.schleswig-holstein.de/dataset/bohrungen-in-schleswig-holstein) (LfU-SH, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) |
 | Warstein | Warsteiner Marktbrunnen † | [OpenStreetMap](https://www.openstreetmap.org/node/3249374371) |
 | Weeze | Wember Wandbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Weeze_Wemb_-_Schulstra%C3%9Fe_03_ies.jpg) |
 | Weingarten | Kindlesbrunnen | [Foto](https://commons.wikimedia.org/wiki/File:Weingarten_Kindlesbrunnen_Liebfrauenstra%C3%9Fe.jpg) |
@@ -333,8 +343,8 @@ Diese 61 Vorbilder ersetzen frühere freie Entwürfe. Der Brunnen in Saarbrücke
 
 | Ort | Name im Spiel | Vorlage |
 | --- | --- | --- |
-| Amman | Nymphäum von Philadelphia | [Nymphaeum (Amman)](https://en.wikipedia.org/wiki/Nymphaeum_%28Amman%29) |
-| Anaheim | Farben der Lagune | [World of Color](https://en.wikipedia.org/wiki/World_of_Color) |
+| Amman | Nymphäum von Philadelphia † | [Nymphaeum (Amman)](https://en.wikipedia.org/wiki/Nymphaeum_%28Amman%29) |
+| Anaheim | Farben der Lagune † | [World of Color](https://en.wikipedia.org/wiki/World_of_Color) |
 | Arles | Fontaine de l’Obélisque | [Obélisque d'Arles](https://en.wikipedia.org/wiki/Ob%C3%A9lisque_d'Arles) |
 | Aschaffenburg | Ziehbrunnen im Dörfchen | [Liste der Baudenkmäler in Aschaffenburg](https://de.wikipedia.org/wiki/Liste_der_Baudenkm%C3%A4ler_in_Aschaffenburg) |
 | Bad Hersfeld | Lullusbrunnen | [Bad Hersfeld](https://de.wikipedia.org/wiki/Bad_Hersfeld) |
@@ -381,11 +391,11 @@ Diese 61 Vorbilder ersetzen frühere freie Entwürfe. Der Brunnen in Saarbrücke
 | Prag | Kohlova kašna | [Kohlova kašna](https://cs.wikipedia.org/wiki/Kohlova_ka%C5%A1na) |
 | Regensburg | Justitiabrunnen am Haidplatz | [Justitiabrunnen (Regensburg)](https://de.wikipedia.org/wiki/Justitiabrunnen_%28Regensburg%29) |
 | Rotterdam | Hofpleinfontein | [Hofpleinfontein](https://nl.wikipedia.org/wiki/Hofpleinfontein) |
-| Saarbrücken | Marktbrunnen von 1602 | [St. Johanner Markt](https://de.wikipedia.org/wiki/St._Johanner_Markt) |
+| Saarbrücken | Marktbrunnen von 1602 † | [St. Johanner Markt](https://de.wikipedia.org/wiki/St._Johanner_Markt) |
 | Schweinfurt | Rossbändiger-Brunnen | [Denkmäler und Brunnen in Schweinfurt](https://de.wikipedia.org/wiki/Denkm%C3%A4ler_und_Brunnen_in_Schweinfurt) |
 | Schwetzingen | Arionbrunnen | [Schloss Schwetzingen](https://de.wikipedia.org/wiki/Schloss_Schwetzingen) |
 | Stade | Fischerbrunnen | [Stade](https://de.wikipedia.org/wiki/Stade) |
-| Stavanger | Fontäne im Breiavatnet | [Breiavatnet](https://en.wikipedia.org/wiki/Breiavatnet) |
+| Stavanger | Fontäne im Breiavatnet † | [Breiavatnet](https://en.wikipedia.org/wiki/Breiavatnet) |
 | Straßburg | Fontaine de Janus | [Fontaine de Janus](https://fr.wikipedia.org/wiki/Fontaine_de_Janus) |
 | Turin | Fontana Angelica | [Fontana Angelica](https://it.wikipedia.org/wiki/Fontana_Angelica) |
 | Turku | Harmonia | [Harmonia (veistos)](https://fi.wikipedia.org/wiki/Harmonia_%28veistos%29) |
@@ -399,13 +409,13 @@ Diese 61 Vorbilder ersetzen frühere freie Entwürfe. Der Brunnen in Saarbrücke
 
 | Ort | Name im Spiel | Vorlage |
 | --- | --- | --- |
-| Arona | Wassermusik von Las Américas | [BrunnenTV, Arona](../src/game/spezialfolgen.js) |
+| Arona | Wassermusik von Las Américas | [Safari Centre mit Fotos](https://www.gototene.com/attractions/light-and-music-fountain) |
 | Bad Vilbel | Friedrich-Karl-Sprudel | [Bad Vilbel](https://de.wikipedia.org/wiki/Bad_Vilbel) |
 | Barcelona | Font Màgica | [Magic Fountain of Montjuïc](https://en.wikipedia.org/wiki/Magic_Fountain_of_Montju%C3%AFc) |
 | Basel | Fasnachtsbrunnen | [Fasnachts-Brunnen](https://de.wikipedia.org/wiki/Fasnachts-Brunnen) |
 | Bayreuth | Markgrafenbrunnen | [Markgrafenbrunnen](https://de.wikipedia.org/wiki/Markgrafenbrunnen) |
 | Bensheim | Georg am Markt | [Marktplatz (Bensheim)](https://de.wikipedia.org/wiki/Marktplatz_%28Bensheim%29) |
-| Berchtesgaden | Mutter mit dem Krug | [BrunnenTV, Berchtesgaden](../src/data-orte-chat.js) |
+| Berchtesgaden | Löwe am Marktbrunnen | [Bglwiki](https://bgl.wiki/bgl/Marktbrunnen_Berchtesgaden) · [Foto](https://commons.wikimedia.org/wiki/File:Berchtesgaden,_Marktbrunnen,_8.jpeg) · [Wappenlöwe](https://commons.wikimedia.org/wiki/File:WLM_2017_L%C3%B6we_des_Markbrunnens_Berchtesgaden.jpg) |
 | Bremen | Neptun am Domshof | [Neptunbrunnen (Bremen)](https://de.wikipedia.org/wiki/Neptunbrunnen_%28Bremen%29) |
 | Danzig | Neptun am Langen Markt | [Neptunbrunnen (Danzig)](https://de.wikipedia.org/wiki/Neptunbrunnen_%28Danzig%29) |
 | Darmstadt | Obelisk am Markt | [Marktbrunnen (Darmstadt)](https://de.wikipedia.org/wiki/Marktbrunnen_%28Darmstadt%29) |
@@ -419,7 +429,7 @@ Diese 61 Vorbilder ersetzen frühere freie Entwürfe. Der Brunnen in Saarbrücke
 | Flensburg | Neptun vom Nordermarkt | [Nordermarkt](https://de.wikipedia.org/wiki/Nordermarkt) |
 | Fort Worth | Active Pool | [Fort Worth Water Gardens](https://en.wikipedia.org/wiki/Fort_Worth_Water_Gardens) |
 | Freiburg im Breisgau | Fischbrunnen am Münster | [Fischbrunnen (Freiburg im Breisgau)](https://de.wikipedia.org/wiki/Fischbrunnen_%28Freiburg_im_Breisgau%29) |
-| Funchal | Doppelbrunnen | [BrunnenTV, Funchal](../src/data-orte-chat.js) |
+| Funchal | Chafariz da Praça do Município | [Praça do Município](https://commons.wikimedia.org/wiki/File:Chafariz_da_Pra%C3%A7a_do_Munic%C3%ADpio_durante_a_Festa_da_Flor,_Funchal,_Madeira_-_2015-04-18_-_DSC00683.jpg) · [Rathausplatz](https://commons.wikimedia.org/wiki/File:Pra%C3%A7a_do_Munic%C3%ADpio_e_edif%C3%ADcio_da_C%C3%A2mara_Municipal_do_Funchal,_Madeira_-_2014-12-31_-_DSC01412.jpg) |
 | Görlitz | Neptun vom Untermarkt | [Neptunbrunnen](https://de.wikipedia.org/wiki/Neptunbrunnen) |
 | Halle an der Saale | Fontäne auf der Ziegelwiese | [Fontäne Halle](https://de.wikipedia.org/wiki/Font%C3%A4ne_Halle) |
 | Hamburg | Alsterfontäne | [Alsterfontäne](https://de.wikipedia.org/wiki/Alsterfont%C3%A4ne) |
@@ -429,16 +439,16 @@ Diese 61 Vorbilder ersetzen frühere freie Entwürfe. Der Brunnen in Saarbrücke
 | Houston | Waterwall | [Gerald D. Hines Waterwall Park](https://en.wikipedia.org/wiki/Gerald_D._Hines_Waterwall_Park) |
 | Jerewan | Singende Fontänen | [Republic Square, Yerevan](https://en.wikipedia.org/wiki/Republic_Square,_Yerevan) |
 | Koblenz | Schängelbrunnen | [Schängelbrunnen](https://de.wikipedia.org/wiki/Sch%C3%A4ngelbrunnen) |
-| Konstanz | Pinguinbrunnen | [BrunnenTV, Konstanz](../src/data-orte-chat.js) |
+| Konstanz | Kaiserbrunnen | [KuLaDig](https://www.kuladig.de/Objektansicht/KLD-352164) · [Foto](https://commons.wikimedia.org/wiki/File:Kaiserbrunnen_Konstanz-1.jpg) · [Pfau](https://commons.wikimedia.org/wiki/File:Kaiserbrunnen_Konstanz_detail_01.jpg) |
 | Leipzig | Mendebrunnen | [Mendebrunnen](https://de.wikipedia.org/wiki/Mendebrunnen) |
 | London | Trafalgar Fountain | [Trafalgar Square](https://en.wikipedia.org/wiki/Trafalgar_Square) |
-| Los Angeles | Dancing Fountain | [src/data-orte-chat.js](../src/data-orte-chat.js) |
+| Los Angeles | Dancing Fountain | [The Grove](https://thegrovela.com/visit/) · [Wasserbild und Brücke](https://commons.wikimedia.org/wiki/File:052707-026-TheGrove.jpg) |
 | Ludwigsburg | Herzogsbrunnen | [Marktplatz (Ludwigsburg)](https://de.wikipedia.org/wiki/Marktplatz_%28Ludwigsburg%29) |
-| Magdeburg | Lichterbrunnen am Ulrichsplatz | [BrunnenTV, Magdeburg](../src/game/rubriken.js) |
-| Mailand | Fontana del Castello | [src/game/wertung.js](../src/game/wertung.js) |
+| Magdeburg | Brunnen am Ulrichplatz | [Ulrichplatz](https://commons.wikimedia.org/wiki/File:Brunnen_Ulrichplatz_Magdeburg_2024-06-28_1.jpg) · [Wasserbild](https://commons.wikimedia.org/wiki/File:A_cooling_paddle_in_a_Magdeburg_fountain_-_geo.hlipp.de_-_5465.jpg) |
+| Mailand | Fontana del Castello | [Fondazione AEM](https://fondazioneaem.it/turta-di-spus-piazza-castello/) · [Public Art Around the World](https://publicartaroundtheworld.com/public-art-in-italy/public-art-in-milan/sforza-castle-fountain/) |
 | Mannheim | Fontänen am Wasserturm | [Friedrichsplatz (Mannheim)](https://de.wikipedia.org/wiki/Friedrichsplatz_%28Mannheim%29) |
-| Miami | Hundebrunnen | [BrunnenTV, Miami](../src/data-orte-chat.js) |
-| Monaco | Wasserspiel der Einkaufspassage | [BrunnenTV, Monaco](../src/data-orte-chat.js) |
+| Miami | Bayside-Brunnen | [Bayside Marketplace](https://commons.wikimedia.org/wiki/File:Bayside_Marketplace_-_panoramio_%281%29.jpg) · [Nachtansicht](https://commons.wikimedia.org/wiki/File:Bayside_-_panoramio_%283%29.jpg) |
+| Monaco | Fontaine de la place d’Armes | [Place d’Armes](https://commons.wikimedia.org/wiki/File:The_Fountain,_Place_d%60Armes,_Monaco_-_panoramio.jpg) |
 | Montpellier | Les Trois Grâces | [Fontaine des Trois Grâces (Montpellier)](https://fr.wikipedia.org/wiki/Fontaine_des_Trois_Gr%C3%A2ces_%28Montpellier%29) |
 | New York City | Bethesda Fountain | [Bethesda Terrace and Fountain](https://en.wikipedia.org/wiki/Bethesda_Terrace_and_Fountain) |
 | Nizza | Fontaine du Soleil | [Place Masséna](https://fr.wikipedia.org/wiki/Place_Mass%C3%A9na) |
@@ -446,27 +456,27 @@ Diese 61 Vorbilder ersetzen frühere freie Entwürfe. Der Brunnen in Saarbrücke
 | Paris | Wallace-Brunnen | [Wallace-Brunnen](https://de.wikipedia.org/wiki/Wallace-Brunnen) |
 | Portland | Keller Fountain | [Keller Fountain Park](https://en.wikipedia.org/wiki/Keller_Fountain_Park) |
 | Potsdam | Große Fontäne Sanssouci | [Park Sanssouci](https://de.wikipedia.org/wiki/Park_Sanssouci) |
-| Ravensburg | Der subtile Kanal | [BrunnenTV, Ravensburg](../src/game/album.js) |
+| Ravensburg | Rutenbrunnen | [Oberschwaben Tourismus](https://www.oberschwaben-tourismus.de/attraktionen/rutenbrunnen-6c3669a85c) · [Rutenkinder](https://www.online-destination.de/deutschland/bodensee/ravensburg/ravensburg-rutenbrunnen.html) · [Becken](https://commons.wikimedia.org/wiki/File:Ravensburg_Rutenfestbrunnen.jpg) |
 | Rostock | Brunnen der Lebensfreude | [Brunnen der Lebensfreude (Rostock)](https://de.wikipedia.org/wiki/Brunnen_der_Lebensfreude_%28Rostock%29) |
 | San Francisco | Vaillancourt Fountain | [Vaillancourt Fountain](https://en.wikipedia.org/wiki/Vaillancourt_Fountain) |
-| Santa Monica | Trinkbrunnen am Pier | [BrunnenTV, Santa Monica](../src/data-orte-chat.js) |
+| Santa Monica | Trinkbrunnen am Pier | [Santa Monica Daily Press mit Foto von Brandon Wise](https://smdp.com/news/brief-new-fountain-fills-bottles/) |
 | Seattle | International Fountain | [International Fountain](https://en.wikipedia.org/wiki/International_Fountain) |
 | Stockholm | Sergelfontänen | [Sergels torg](https://sv.wikipedia.org/wiki/Sergels_torg) |
 | Trier | Petrusbrunnen | [Petrusbrunnen (Trier)](https://de.wikipedia.org/wiki/Petrusbrunnen_%28Trier%29) |
 | Valencia | Fuente del Turia | [Plaza de la Virgen (Valencia)](https://es.wikipedia.org/wiki/Plaza_de_la_Virgen_%28Valencia%29) |
 | Vatikanstadt | Madernos Brunnen | [Fountains of St. Peter's Square](https://en.wikipedia.org/wiki/Fountains_of_St._Peter's_Square) |
 | Weimar | Fontäne am Belvedere | [Große Fontäne (Belvedere Weimar)](https://de.wikipedia.org/wiki/Gro%C3%9Fe_Font%C3%A4ne_%28Belvedere_Weimar%29) |
-| Wilhelmshaven | Gezeitenbrunnen | [BrunnenTV, Wilhelmshaven](../src/game/zustand.js) |
+| Wilhelmshaven | Wasserspiel am Theaterplatz | [Theaterplatz](https://commons.wikimedia.org/wiki/File:Gro%C3%9Fer_Springbrunnen_auf_dem_Theaterplatz.jpg) |
 | Wuppertal | Jubiläumsbrunnen | [Jubiläumsbrunnen (Wuppertal)](https://de.wikipedia.org/wiki/Jubil%C3%A4umsbrunnen_%28Wuppertal%29) |
 | Würzburg | Frankoniabrunnen | [Frankoniabrunnen](https://de.wikipedia.org/wiki/Frankoniabrunnen) |
-| Zürich | Rosenbrunnen | [BrunnenTV, Zürich](../src/data-orte-chat.js) |
+| Zürich | Rosenbrunnen | [Swiss Family Fun, Fotos vom Münsterhof](https://swissfamilyfun.com/zurich-rose-fountains/) |
 
 ## Bereits vorhandene Vorbilder und Motive
 
-Auch bei schon benannten Brunnen sind einzelne Aufbauten überarbeitet. Hanau greift das Märchenmotiv der Brüder Grimm auf, Augsburg den Ursprung von BrunnenTV. In Kassel ist Herkules aus dem Bergpark eine kleine Brunnenfigur. Diese drei Spielmotive sind besonders frei interpretiert.
+Bei diesen Orten gab es schon vor der ersten Recherche einen benannten Brunnen. Auch hier gelten die aktuellen Vorbilder und die Angaben zur Vereinfachung oben.
 
 - [Aachen · Karlsbrunnen (Aachen)](https://de.wikipedia.org/wiki/Karlsbrunnen_%28Aachen%29)
-- [Augsburg · BrunnenTV, der Ursprung](../src/game/brunnentexte.js)
+- Augsburg · [Augustusbrunnen](https://de.wikipedia.org/wiki/Augustusbrunnen) · [Rathausplatz](https://commons.wikimedia.org/wiki/File:Augustusbrunnen_Augsburg-Rathausplatz.jpg) · [Säule](https://commons.wikimedia.org/wiki/File:Augsburg_Augustusbrunnen_6.JPG)
 - [Bamberg · Gabelmann](https://de.wikipedia.org/wiki/Gabelmann)
 - [Berlin · Neptunbrunnen (Berlin)](https://de.wikipedia.org/wiki/Neptunbrunnen_%28Berlin%29)
 - [Bern · Gerechtigkeitsbrunnen (Bern)](https://de.wikipedia.org/wiki/Gerechtigkeitsbrunnen_%28Bern%29)
@@ -475,8 +485,8 @@ Auch bei schon benannten Brunnen sind einzelne Aufbauten überarbeitet. Hanau gr
 - [Chicago · Buckingham Fountain](https://en.wikipedia.org/wiki/Buckingham_Fountain)
 - [Frankfurt am Main · Gerechtigkeitsbrunnen (Frankfurt am Main)](https://de.wikipedia.org/wiki/Gerechtigkeitsbrunnen_%28Frankfurt_am_Main%29)
 - [Genf · Jet d’eau](https://de.wikipedia.org/wiki/Jet_d%E2%80%99eau)
-- [Hanau · BrunnenTV, das Märchenmotiv](../src/game/brunnentexte.js)
-- [Kassel · Herkules (Kassel)](https://de.wikipedia.org/wiki/Herkules_%28Kassel%29)
+- Hanau · [Architektur-Bildarchiv, Marktbrunnen](https://www.architektur-bildarchiv.de/image/Marktbrunnen-Hanau-28518.html)
+- Kassel · [Stadt Kassel, Kaskaden](https://www.kassel.de/buerger/kunst_und_kultur/parks_und_gaerten/wilhelmshoehe/wasserspiele/station-2-kaskaden.php) · [Herkules](https://de.wikipedia.org/wiki/Herkules_%28Kassel%29)
 - [Kopenhagen · Gefion Fountain](https://en.wikipedia.org/wiki/Gefion_Fountain)
 - [Köln · Heinzelmännchenbrunnen](https://de.wikipedia.org/wiki/Heinzelm%C3%A4nnchenbrunnen)
 - [Mainz · Marktbrunnen (Mainz)](https://de.wikipedia.org/wiki/Marktbrunnen_%28Mainz%29)

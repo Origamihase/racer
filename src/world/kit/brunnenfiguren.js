@@ -911,6 +911,18 @@ FIG.oceanus = standbild('Oceanus', { pose: 'wave', hair: { style: 'curly', col: 
 FIG.apollo = standbild('Apollo', { hair: { style: 'curly', col: GOLD } }, (b, P) => {
   crown(b, 0, P.head[1] + P.hr * 0.6, 0, 0.21, GOLD, 5);
 });
+FIG.augustus = standbild('Augustus', { pose: 'wave', hair: { style: 'short', col: HAIR } }, (b, P) => {
+  cape(b, P, WHITE);
+  b.F.lathe(0, 0.39, 0, [[0.263, 0], [0.222, 0.29], [0.195, 0.35], [0.239, 0.56]], GOLD, { seg: 12, facet: true });
+  b.F.torus(0, 0.71, 0, 0.206, 0.035, IRON);
+  b.F.torus(P.head[0], P.head[1] + P.hr * 0.48, P.head[2], P.hr * 0.94, 0.033, GOLD);
+});
+FIG.rutenkind = standbild('Rutenkind', { pose: 'cheer', dress: true }, (b, P) => {
+  for (const [x, y, z] of P.hands) {
+    b.F.rod([x, y, z], [x * 1.24, y + 0.58, z], 0.029, WOOD);
+    for (let i = 0; i < 4; i++) b.F.ball(x * (1.09 + i * 0.05) + (i % 2 ? 0.075 : -0.075), y + 0.23 + i * 0.106, z, 0.086, i % 2 ? WHITE : GOLD, { sy: 1.31, sz: 0.58 });
+  }
+});
 FIG.herzog = standbild('Herzog', { pose: 'wave', hair: { style: 'curly', col: WHITE } }, (b, P) => cape(b, P, PAL.red));
 FIG.petrus = standbild('Petrus', { ...gewand, pose: 'wave' }, (b, P) => {
   beard(b, P.head, P.hr, PAL.frame);

@@ -112,8 +112,13 @@ ok(bogenSonne > 0, 'in der Sonne nie ein Regenbogen');
 
 // 5. Zustände deckeln die Wertung, ausgeschaltete Brunnen spritzen nicht und haben keinen Regenbogen
 const hanau = places.find((p) => p.name === 'Hanau');
+const trocken = wertungFor(hanau, { R: mulberry32(5), weather: SONNE, zustand: 'an', bogen: true });
+ok(trocken.strahlen === 0 && trocken.spritz === 0 && !trocken.regenbogen, 'Hanau: Regenbogen oder Strahl am Ziehbrunnen');
+const gelnhausen = places.find((p) => p.name === 'Gelnhausen');
+const nass = wertungFor(gelnhausen, { R: mulberry32(5), weather: SONNE, zustand: 'an', bogen: true });
+ok(nass.strahlen === 1 && nass.spritz > 0 && nass.regenbogen, 'Gelnhausen: kein Strahl oder Regenbogen in der Szenen-Probe');
 for (const [k, z] of Object.entries(ZUSTAND)) {
-  const w = wertungFor(hanau, { R: mulberry32(5), weather: SONNE, zustand: k, bogen: true });
+  const w = wertungFor(gelnhausen, { R: mulberry32(5), weather: SONNE, zustand: k, bogen: true });
   ok(w.gesamt <= z.deckel && w.titel === z.titel && w.zustand === k, `Zustand ${k}: Wertung nicht gedeckelt`);
   if (!z.strahlen) ok(w.spritz === 0 && !w.regenbogen && w.zeilen[0].wert === 'kein Strahl', `Zustand ${k}: Brunnen spritzt trotzdem`);
 }
