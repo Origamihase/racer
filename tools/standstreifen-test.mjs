@@ -22,7 +22,7 @@ function ok(cond, msg) {
 }
 const onStrip = (x) => Math.abs(x - J.L0) < 1;
 const warnings = (log) => log.say.filter((e) => e.text === BOARD.shoulder);
-const tickets = (log) => log.toast.filter((e) => /Standstreifen/.test(e.text));
+const tickets = (log) => log.toast.filter((e) => /\bStandstreifen\b/.test(e.text));
 
 // --- der brave Fahrer -------------------------------------------------------------------------------------------------
 const sim = makeStream({ seed: 3 });
