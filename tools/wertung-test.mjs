@@ -5,6 +5,7 @@
 import { execFileSync } from 'node:child_process';
 import { places } from '../src/map/graph.js';
 import { passOf } from '../src/world/kit/brunnenpass.js';
+import { ZielPart } from '../src/game/parts/ziel.js';
 import { MASSE } from '../src/game/brunnenmasse.js';
 import { STUFEN, ZUSTAND, WERTUNG_CHAT, wertungFor, lichtAus, spritzPunkte, stufeZu, meter } from '../src/game/wertung.js';
 import { EROEFFNUNG, FRAGE, ANTWORT_CHAT } from '../src/game/eroeffnung.js';
@@ -55,6 +56,19 @@ ok(spritzPunkte(0) === 1 && spritzPunkte(30) === 10 && spritzPunkte(1) < spritzP
 const SONNE = { level: 0, sky: 0 };
 const REGEN = { level: 0.6, sky: 1 };
 ok(lichtAus(SONNE).key === 'sonne' && lichtAus(REGEN).key === 'regen' && lichtAus({ level: 0, sky: 0.5 }).key === 'wolken', 'Licht aus dem Wetter');
+// Genfs hoher Strahl liefert in klarer Sonne bei R = 0 immer einen Regenbogen. Abends und nachts
+// muss ihn die Reiseuhr ausschließen, auch nach Mitternacht und bei der echten Übergabe der Folge.
+const genf = places.findIndex((p) => p.key === 'Genf');
+for (const [stunde, licht, bogen] of [
+  [10, 'Schönes Licht!', true], [19, 'Warmes Licht', true], [19.75, 'Dämmerung', false],
+  [22, 'Nacht', false], [25, 'Nacht', false], [29.25, 'Dämmerung', false], [31, 'Schönes Licht!', true],
+]) {
+  const clock = stunde * 60;
+  const w = wertungFor(places[genf], { clock, weather: SONNE, R: () => 0 });
+  ok(w.regenbogen === bogen, `Regenbogen um ${stunde} Uhr`);
+  const folge = ZielPart.prototype.brunnenWertung.call({ clock, weather: SONNE, t: 0 }, { place: genf, n: 1 });
+  ok(folge.zeilen.some((z) => z.name === 'Licht' && z.wert === licht), `BrunnenTV um ${stunde} Uhr ohne ${licht}`);
+}
 const zaehl = {};
 let bogenSonne = 0;
 for (const [i, p] of places.entries()) {

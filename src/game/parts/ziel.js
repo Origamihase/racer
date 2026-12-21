@@ -1527,7 +1527,7 @@ export class ZielPart {
 
   /**
    * Herr Schönnbruns Wertung der Folge (wertung.js): Spritzhöhe, Strahlen, Symmetrie und Größe des Brunnens, wie er
-   * gebaut ist, das Licht des Wetters jetzt, ein Regenbogen in der Sonne (nach einem Schauer öfter), der Zustand des
+   * gebaut ist, das Licht nach Wetter und Reiseuhr, ein Regenbogen in der Sonne (nach einem Schauer öfter), der Zustand des
    * Brunnens (tv.zustand, wenn die Folge einen hat), im Finale die Höchstwertung (tv.wertungForce).
    */
   brunnenWertung(tv) {
@@ -1535,7 +1535,7 @@ export class ZielPart {
     const R = mulberry32((Math.imul(tv.n, 2654435761) ^ Math.imul(tv.place + 7, 40503)) >>> 0);
     const nachRegen = W.endT !== undefined && this.t - W.endT < 150;
     // (forceRegenbogen: Prüfbilder und Debug)
-    return wertungFor(places[tv.place], { R, weather: W, zustand: tv.zustand ?? 'an', nachRegen, force: tv.wertungForce ?? null, bogen: this.forceRegenbogen ?? null });
+    return wertungFor(places[tv.place], { R, weather: W, clock: this.clock, zustand: tv.zustand ?? 'an', nachRegen, force: tv.wertungForce ?? null, bogen: this.forceRegenbogen ?? null });
   }
 
   /**

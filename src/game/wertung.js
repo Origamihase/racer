@@ -10,10 +10,11 @@
 //
 // Die Regel des Besitzers (01.12.2026): Was BrunnenTV über einen Brunnen sagt, muss man sehen. Darum misst die Wertung,
 // was gezeichnet ist: Spritzhöhe, Strahlen, Größe und Symmetrie stammen aus der Geometrie des Brunnens
-// (brunnenmasse.js, gemessen von tools/brunnen-messen.mjs), das Licht aus dem Wetter, das gerade zu sehen ist, und ein
+// (brunnenmasse.js, gemessen von tools/brunnen-messen.mjs), das Licht aus Wetter und Reiseuhr, und ein
 // Regenbogen nur, wenn die Folge ihn auch zeigt (scenes/tv.js malt ihn in den Sprühnebel). Gold nur, wo die Figur
 // vergoldet ist. Der Zustand eines Brunnens (aus, leer, gefroren, kaputt, mit Zaun) kommt aus der Folge (tv.zustand).
 // Reine Daten und Logik ohne Grafik (läuft unter Node).
+import { START_MINUTEN, istNacht, tageslicht } from './tageszeit.js';
 import { MASSE } from './brunnenmasse.js';
 import { passOf } from '../world/kit/brunnenpass.js';
 
@@ -42,13 +43,18 @@ export const ZUSTAND = {
   zaun: { deckel: 5, titel: 'Ein Brunnen mit Zaun', fazit: ['Dieser hier hat einen Zaun.', 'Aber trotzdem ist es ein Brunnen.'], strahlen: true },
 };
 
-/** Die Wetterlage fürs Licht: Regen (level) und zugezogener Himmel (sky), wie game.weather sie führt. */
-export function lichtAus(weather) {
+const LICHT_ICON = { sonne: '☀️', regen: '🌧️', wolken: '⛅', nacht: '🌙', daemmerung: '🌆' };
+
+/** Dasselbe Licht wie in der Szene (game.weather und die Reiseuhr in Minuten). */
+export function lichtAus(weather, clock = START_MINUTEN) {
   const level = weather?.level ?? 0;
   const sky = weather?.sky ?? 0;
   if (level > 0.2) return { key: 'regen', text: 'Regen', punkte: 4 };
+  if (istNacht(clock)) return { key: 'nacht', text: 'Nacht', punkte: 6 };
+  const phase = tageslicht(clock);
+  if (phase.nacht >= 0.5) return { key: 'daemmerung', text: 'Dämmerung', punkte: 6 };
   if (level > 0.05 || sky > 0.3) return { key: 'wolken', text: 'Wolkenlicht', punkte: 6 };
-  return { key: 'sonne', text: 'Schönes Licht!', punkte: 9 };
+  return { key: 'sonne', text: phase.gold >= 0.5 ? 'Warmes Licht' : 'Schönes Licht!', punkte: 9 };
 }
 
 /** Punkte (1 … 10) für die Spritzhöhe in Metern über dem Boden; ohne Strahl 1. */
@@ -84,7 +90,7 @@ export function stufeZu(gesamt) {
  * Ergebnis: { zeilen: [{ icon, name, wert, punkte }], gesamt, stufe, titel, fazit: [Sätze], regenbogen, zustand,
  * spritz, strahlen, groesse, fantasie }.
  */
-export function wertungFor(place, { R = Math.random, weather = null, zustand = 'an', nachRegen = false, force = null, bogen = null } = {}) {
+export function wertungFor(place, { R = Math.random, weather = null, clock = START_MINUTEN, zustand = 'an', nachRegen = false, force = null, bogen = null } = {}) {
   const key = place?.key ?? place?.name;
   const m = MASSE[key] ?? [0, 0, 4, 4, 2, 0.8, 0.6, 4];
   const [top0, n0, w, d, h, spiegel, rund, , spiegelAus = spiegel, rundAus = rund] = m;
@@ -94,7 +100,7 @@ export function wertungFor(place, { R = Math.random, weather = null, zustand = '
   const top = an ? top0 : 0;
   const n = an ? n0 : 0;
   const pass = place ? passOf(place) : null;
-  const licht = lichtAus(weather);
+  const licht = lichtAus(weather, clock);
   // Regenbogen: nur in der Sonne, nur mit Sprühnebel (ein Strahl ab 1,5 m) – nach einem Schauer öfter
   // (bogen: true/false erzwingt ihn für Prüfbilder – nur wo Wasser spritzt)
   const zufall = R() < (nachRegen ? 0.6 : top >= 3 ? 0.22 : 0.12);
@@ -109,7 +115,7 @@ export function wertungFor(place, { R = Math.random, weather = null, zustand = '
     { icon: '💦', name: 'Spritzhöhe', wert: top > 0 ? meter(top) : 'kein Strahl', punkte: Math.min(10, sp) },
     { icon: '⛲', name: 'Strahlen', wert: n > 0 ? String(n) : 'keine', punkte: null },
     { icon: '🔁', name: 'Symmetrie', wert: sy.text, punkte: sy.punkte },
-    { icon: licht.key === 'sonne' ? '☀️' : licht.key === 'regen' ? '🌧️' : '⛅', name: 'Licht', wert: licht.text, punkte: licht.punkte },
+    { icon: LICHT_ICON[licht.key], name: 'Licht', wert: licht.text, punkte: licht.punkte },
     { icon: '🌈', name: 'Regenbogen', wert: regenbogen ? 'Ja!' : 'nein', punkte: null },
   ];
   if (gold) zeilen.push({ icon: '✨', name: 'Gold', wert: 'Figur vergoldet', punkte: null });
