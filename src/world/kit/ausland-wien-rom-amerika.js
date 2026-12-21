@@ -301,7 +301,7 @@ export function registerWienRomAmerika(T) {
     return { w: 105, d: 112, h: 66 };
   });
 
-  landmark('campanile', { places: ['Caorle', 'Corte Belluno', 'Sirmione', 'Mazara del Vallo'], slot: 'square', title: 'Campanile' }, (b) => {
+  landmark('campanile', { places: ['Caorle'], slot: 'square', title: 'Campanile' }, (b) => {
     const { F, G } = b;
     const near = !b.lod;
     const C = ROM;
@@ -522,7 +522,7 @@ export function registerWienRomAmerika(T) {
       if (near) for (let i = 0; i < 3; i++) F.ball(lean + Math.cos(i * 2.1) * 0.3, h - 0.35, Math.sin(i * 2.1) * 0.3, 0.2, 0x7a5a3a, { ws: 6, hs: 3 });
     });
   }
-  landmark('skylineLetters', { places: ['Los Angeles', 'Santa Monica', 'Inglewood', 'Anaheim', 'Newport Beach'], slot: 'skyline', far: true, title: 'Hügel mit Buchstaben' }, (b) => {
+  landmark('skylineLetters', { places: ['Los Angeles'], slot: 'skyline', far: true, title: 'Hügel mit Buchstaben' }, (b) => {
     const { F } = b;
     const near = !b.lod;
     const C = USA;
@@ -557,7 +557,7 @@ export function registerWienRomAmerika(T) {
     return { w: 400, d: 230, h: 84 };
   });
 
-  landmark('chicagoSkyline', { places: ['Chicago', 'Detroit', 'Seattle', 'Portland', 'Monterrey', 'Vancouver'], slot: 'skyline', far: true, title: 'Skyline' }, (b) => {
+  landmark('chicagoSkyline', { places: ['Chicago'], slot: 'skyline', far: true, title: 'Skyline' }, (b) => {
     const { F, W } = b;
     const near = !b.lod;
     const C = USA;
@@ -627,7 +627,7 @@ export function registerWienRomAmerika(T) {
       F.box(-w / 4, 2.7, 0.9, 3.6, 0.22, 1.8, trim);
     });
   }
-  landmark('miamiDeco', { places: ['Miami', 'Key West', 'Orlando', 'Kissimmee', 'Bay Lake', 'Lake Buena Vista'], slot: 'square', title: 'Art-déco-Hotels' }, (b) => {
+  landmark('miamiDeco', { places: ['Miami'], slot: 'square', title: 'Art-déco-Hotels' }, (b) => {
     const { F } = b;
     const near = !b.lod;
     const C = MIA;
@@ -656,7 +656,7 @@ export function registerWienRomAmerika(T) {
     F.ball(0, 0, 0, 0.3, TEX.steelDark, { ws: 6, hs: 3 });
   }
   landmark('texasFarm', {
-    places: ['Houston', 'Fort Worth', 'Fredericksburg (Texas)', 'Volente (Texas)', 'The Colony', 'Branham'], slot: 'skyline', title: 'Wasserturm und Windpumpe',
+    places: ['Branham', 'Fort Worth', 'Fredericksburg (Texas)', 'Volente (Texas)'], slot: 'skyline', title: 'Wasserturm und Windpumpe',
     spins: [{ at: [14, 13.4, -18 + 1.2], speed: 1.6, make: (b) => pumpWheel(b) }],
   }, (b) => {
     const { F, G } = b;

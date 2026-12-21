@@ -1240,7 +1240,10 @@ export function planTown(place, opts = {}) {
       const r = info.r ?? Math.max(info.w, info.d) / 2;
       const w2 = Math.ceil((2 * r + 6) / 8) * 8;
       const d2 = Math.ceil((2 * r + 4) / 8) * 8;
-      const u0 = at[side];
+      // Der Platzrand allein reicht bei kleinen Trinkbrunnen nicht aus. Auch nach
+      // dem Ausweichen an einem Wahrzeichen müssen die Brunnenmitten 40 m trennen.
+      const zuNah = isl && Math.abs(at[side] + w2 / 2 - isl.u) < 40;
+      const u0 = zuNah ? Math.ceil(isl.u + 40 - w2 / 2) : at[side];
       const u1 = u0 + w2;
       if (u1 > len - P.end) {
         open[side] = false;

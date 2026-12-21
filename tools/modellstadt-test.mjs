@@ -77,6 +77,16 @@ for (const seed of [undefined, 3, 11]) {
   ok(!plan.items.some((it) => /^glassTower|^messe$|^deptStore$/.test(it.name)), `${where}: Glastürme, Messe oder Kaufhaus in der Modellbahnstadt`);
   ok(plan.items.every((it) => it.name !== 'papphaufen' || city.info(it.name).h < 0.95), `${where}: Papphaufen zu hoch (verdeckt Brunnen)`);
 }
+// Auch bei unterschiedlich langen Sichtachsen am Wahrzeichen muss die Insel
+// frei bleiben. Bei 720 m stand einmal ein Trinkbrunnen nur 34 m vom Ziel.
+const { townPlan } = await import('../src/world/xxl/towns.js');
+const len = G.townLen(p.pop);
+for (const u of [600, 720, 840]) {
+  const plan = townPlan(city, { kind: 'stadt', place: p.i, s0: 5000, s1: 5000 + len, spotS: 5000 + u });
+  const ziel = plan.fountains.find(f => f.goal);
+  ok(ziel?.island && plan.fountains.length > 40 && plan.fountains.every(f => f.goal || Math.abs(f.u - ziel.u) >= 40),
+    `Modellstadt bei ${u} m: Nebenbrunnen fehlen oder stehen zu nah am Ziel`);
+}
 // die Liste der Brunnen reicht für jeden Platz: Arten und Spielarten zusammen, ohne Sonderbrunnen
 const all = M.MODELL_BRUNNEN.length + Object.values(EXTRA_VARIANTS).reduce((a, v) => a + v.length, 0);
 const defs = new Set([...M.MODELL_BRUNNEN, ...Object.entries(EXTRA_VARIANTS).flatMap(([k, v]) => v.map((_, i) => (i ? `${k}~${i}` : k)))]);
