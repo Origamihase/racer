@@ -128,7 +128,9 @@ REGELN.forEach((r, i) => ok(r.muster.test(BEISPIELE[i]) && !(r.ausser && r.ausse
   };
   const woerter = (x) => x.toLowerCase().replace(/[^a-zäöüß ]/g, ' ').split(/\s+/).filter((w) => w.length >= 4);
   const ich = /\b(ich|mir|mich|mein\w*)\b/i;
-  const sprech = texte.filter((t) => /^src\/(data[\w-]*\.js$|game\/)/.test(t.datei));
+  // (nicht die Aufschriften auf Fahrzeugen und Schildern: Dort spricht der Lkw, kein Chat, und jede Zeile hat ihre Quelle
+  // im Feld q, tools/aufschriften-test.mjs)
+  const sprech = texte.filter((t) => /^src\/(data[\w-]*\.js$|game\/)/.test(t.datei) && t.datei !== 'src/data-aufschriften.js');
   const zitate = [];
   for (const t of sprech) for (const m of t.text.matchAll(/„([^“]+)“/g)) {
     const w = [...new Set(woerter(m[1]))];

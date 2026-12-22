@@ -317,11 +317,12 @@ for (const k of ['klein', 'kompakt', 'suv']) for (const grob of [false, true]) {
 }
 
 // --- 5. Aufgesetzte Flächen -------------------------------------------------------------------------------------
-// (Audit 9, Befund RD3, 16.12.2026) Laufschrift der Polizei in der Heckscheibe, Kennzeichen und die Folie „POLIZEI“ auf
-// den Flanken sind eigene flache Netze vor der Karosserie. Gemessen längs ihrer Normalen gegen das echte Netz der
-// Karosserie (Strahl von außen) liegt jeder Punkt ihrer Fläche – bei der Folie, wo die Schrift steht – 1 bis 40 mm
-// davor, und so parallel zur Fläche, dass der Abstand über ein Teil um höchstens 15 mm schwankt: nichts steckt darin,
-// nichts steht schräg ab. (Bis Audit 9 lag die Laufschrift seit B7 28° flacher als die Scheibe: oben 5 cm darin.)
+// (Audit 9, Befund RD3, 16.12.2026) Laufschrift der Polizei in der Heckscheibe, Kennzeichen, die Folie „POLIZEI“ auf
+// den Flanken, Tafeln und Aufkleber sind eigene flache Netze vor der Karosserie. Gemessen längs ihrer Normalen gegen das
+// echte Netz der Karosserie (Strahl von außen) liegt jeder Punkt ihrer Fläche – bei der Folie, wo die Schrift steht –
+// 1 bis 40 mm davor, und so parallel zur Fläche, dass der Abstand über ein Teil um höchstens 15 mm schwankt: nichts
+// steckt darin, nichts steht schräg ab. (Bis Audit 9 lag die Laufschrift seit B7 28° flacher als die Scheibe: oben 5 cm
+// darin.)
 console.log('5. Aufgesetzte Flächen');
 {
   const strahl = new THREE.Raycaster();
@@ -371,6 +372,9 @@ console.log('5. Aufgesetzte Flächen');
     v.group.updateMatrixWorld(true);
     const ziele = [v.koerper, v.trailer, v.cargo].filter(Boolean);
     const teile = [['Kennzeichen', v.plate, null]];
+    // Tafeln der Transporter und Wohnmobile, Aufkleber der Pkw (seit dem 22.12.2026, models/aufschriften.js)
+    if (v.tafel) teile.push(['Tafel', v.tafel, null]);
+    if (v.kleber) teile.push(['Aufkleber', v.kleber, null]);
     if (v.police) {
       teile.push(['Laufschrift', v.display, null]);
       // die Folie: das einzige durchsichtige Netz mit Bild außer der Laufschrift; „POLIZEI“ steht auf 22 … 78 % ihrer Länge

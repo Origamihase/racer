@@ -239,7 +239,7 @@ export function paletteLesen(farbe, teil, brems = false) {
  * Plane des Sattelzugs für die Ferne aus dem Quader der Nahform (BoxGeometry in der Reihenfolge +x, −x, +y, −y, +z,
  * −z): zwei Gruppen statt drei. Gruppe 0 (Material der Seiten): beide Seiten, dazu Dach und Stirnwand, deren
  * Textur-Koordinaten auf einen Fleck des einfarbigen Planengrunds zusammenfallen (links oben zwischen zwei Falten,
- * über der Schrift: Bildpunkt 32, 8 von 1024 × 256, textures.js trailerTexture); Gruppe 1: das Heckportal. Der Boden
+ * über der Schrift: Bildpunkt 32, 8 von 1024 × 256, aufschriften.js zeichnePlane); Gruppe 1: das Heckportal. Der Boden
  * fehlt (dicht darunter liegt der Rahmen). index: der Index des Quaders in seiner ursprünglichen Reihenfolge (je
  * Seite sechs Einträge).
  */

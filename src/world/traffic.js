@@ -19,7 +19,7 @@
 //
 // Gemessen wird das alles ohne Grafik in tools/verkehr-mess.mjs, die Grenzen stehen in tools/verkehrski-test.mjs.
 import * as THREE from 'three';
-import { Vehicle, randomKind, setVehicleLights } from '../models/vehicles.js';
+import { planenZeichnen, Vehicle, randomKind, setVehicleLights } from '../models/vehicles.js';
 import { ROAD } from '../textures.js';
 import { ONCOMING } from './road.js';
 import { curveAt } from '../curve.js';
@@ -405,6 +405,7 @@ export class Traffic {
     v.setBrake(false);
     v.setBlink(0);
     v.formNeu = true; // (Fernform: nimmt beim nächsten Bild die Form seiner Seite der Schwelle, Vehicle.formNach)
+    v.neuBeschriften(); // (Plane, Tafel, Aufkleber, Kennzeichen; würfelt im eigenen Bereich)
     return v;
   }
 
@@ -654,6 +655,7 @@ export class Traffic {
 
   /** Spieler-Infos: { s, x, speed, len, w } */
   update(dt, t, player, env) {
+    planenZeichnen();
     this.t = t;
     this.sPlayer = player.s;
     this.events.length = 0;
