@@ -8,6 +8,7 @@ import { loft, terrain, rrect } from './wahrzeichen-formen.js';
 import { BAHN, SCHILD } from './modellstadt-plan.js';
 import { schriftAspekt, brett } from './modellstadt-schrift.js';
 import { SZENEN_BAU } from './modellstadt-szenen.js';
+import { SERVERFARM_BAU } from './modellstadt-serverfarm.js';
 
 // Anstrich der Hochbahn (blaugrün wie die alten Hamburger Viadukte), ihr Schotter, das helle Holz des Modellbaus
 const STAHL = mix(PAL.petrol, PAL.water, 0.32);
@@ -563,7 +564,7 @@ def('msBergEnde', 'bahn', {}, (b) => {
 });
 
 // --- Die Szenen am Straßenrand, das Heft, die Baustelle -------------------------------------------------------------
-for (const [name, [kind, o, make]] of Object.entries(SZENEN_BAU)) def(name, kind, o, make);
+for (const [name, [kind, o, make]] of Object.entries({ ...SZENEN_BAU, ...SERVERFARM_BAU })) def(name, kind, o, make);
 
 /** Baukasten der SkylineTV-LIVE-Stadt für eine Material-Fabrik (city.js). */
 export function createModellstadtKit(F) {

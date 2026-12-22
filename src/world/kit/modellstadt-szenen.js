@@ -1438,3 +1438,5 @@ export const SZENEN_BAU = {
   msHeft: ['bahn', {}, heft],
   msFlasche: ['bahn', {}, flasche],
 };
+// Werkzeug für die Server-Farm (modellstadt-serverfarm.js)
+export { standtafel, eck, bogen, schlauch, platten, treppe, rahmen };

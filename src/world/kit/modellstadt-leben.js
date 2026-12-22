@@ -12,6 +12,7 @@ import { BAHN, RIESE, bahnWeg } from './modellstadt-plan.js';
 import { feineArme } from './modellstadt-arm.js';
 import { schildSchrift } from './modellstadt-bauten.js';
 import { SEE } from './modellstadt-szenen.js';
+import { FARM_LEBEN } from './modellstadt-serverfarm.js';
 import { schriftMaterial, schriftAspekt, schriftUV } from './modellstadt-schrift.js';
 
 const WAGEN = [
@@ -333,6 +334,48 @@ function anglersee(core, it, { geo }, padBounds) {
   return g;
 }
 
+/** Sprung des Eichhörnchens x Sekunden nach dem Absprung: Höhe 0 … 1 (zwei Hopser, dann sitzt es wieder). */
+const hopser = (x) => (x < 0.84 ? Math.sin(((x % 0.42) / 0.42) * Math.PI) : 0);
+/**
+ * Was sich an der Server-Farm bewegt (modellstadt-serverfarm.js FARM_LEBEN): der Lüfter im Giebel, der Kochlöffel im Topf, das
+ * Eichhörnchen und die Lämpchen der Schränke, Modems und des Masts. it: das gesetzte Stück msServerfarm.
+ */
+function serverfarm(core, it, { geo }, padBounds) {
+  const g = new THREE.Group();
+  g.name = 'Server-Farm';
+  g.position.set(it.x, it.y, it.z);
+  g.rotation.y = it.ry;
+  const teil = (name, ort = [0, 0, 0]) => {
+    const m = compose(core, [{ g: geo(name) }], { shadows: false });
+    padBounds(m);
+    m.name = name;
+    m.position.set(...ort);
+    g.add(m);
+    return m;
+  };
+  const luefter = teil('msSfLuefter', FARM_LEBEN.luefter);
+  const loeffel = teil('msSfLoeffel', FARM_LEBEN.topf);
+  const tier = teil('msSfHoernchen', FARM_LEBEN.hoernchen);
+  const lichter = FARM_LEBEN.takte.map((_, i) => teil('msSfLicht' + i));
+  g.userData.update = (t, carU) => {
+    const weg = carU === undefined ? 40 : -it.z - carU;
+    g.visible = Math.abs(weg) < FARM_LEBEN.sicht;
+    if (!g.visible) return;
+    luefter.rotation.set(0, -Math.PI / 2, -t * 2.6);
+    loeffel.rotation.y = t * 0.8;
+    loeffel.rotation.z = Math.sin(t * 1.6) * 0.03;
+    // sitzt, schaut sich um und hüpft ab und zu auf der Stelle
+    const u = t % 5.2;
+    tier.position.y = FARM_LEBEN.hoernchen[1] + hopser(u - 3.6 > 0 ? u - 3.6 : 9) * 0.2;
+    tier.rotation.y = FARM_LEBEN.blick + (u < 2.4 ? 0 : -0.75);
+    FARM_LEBEN.takte.forEach(([takt, an, ab], i) => {
+      lichter[i].visible = (t / takt + ab) % 1 < an;
+    });
+  };
+  g.userData.update(0, -Infinity);
+  return g;
+}
+
 /** Weiche Schatten großer Stücke auf der Wiese: [x, z, w, d] in Metern; in Feldern, damit sie sich mit dem Boden biegen. */
 function grossflecken(core, flecken, y = 0.06) {
   const n = 8;
@@ -398,5 +441,6 @@ export function modellstadtLeben(core, plan, kit, padBounds) {
       return g;
     }),
     ...plan.items.filter((it) => it.name === 'msAngler').map((it) => () => ohneWurf(() => anglersee(core, it, kit, padBounds))),
+    ...plan.items.filter((it) => it.name === 'msServerfarm').map((it) => () => ohneWurf(() => serverfarm(core, it, kit, padBounds))),
   ];
 }

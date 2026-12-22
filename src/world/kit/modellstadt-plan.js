@@ -73,7 +73,8 @@ export const WERKSTATT = [-104, -31, 192, 330];
 /**
  * Szenen und Läden am Straßenrand, jede an der Häuserflucht wie ein Haus (die Front zur Straße): name der Baustein
  * (modellstadt-bauten.js), side 1 rechts, −1 links, u Mitte längs der Straße, w so viel Straße gehört ihr. frei: davor
- * stehen auf Streifen und Gehweg weder Laternen noch Bäume und Autos (man soll die Szene aus dem Wagen sehen).
+ * stehen auf Streifen und Gehweg weder Laternen noch Bäume und Autos (man soll die Szene aus dem Wagen sehen). teile:
+ * Eine lange Szene hat im Chat mehrere Stellen, jede mit eigenen Zeilen (data-modellstadt.js), so weit (m) ab ihrer Mitte.
  */
 export const SZENEN = [
   { name: 'msStudio', side: 1, u: 97, w: 16, frei: true },
@@ -88,6 +89,7 @@ export const SZENEN = [
   { name: 'msPixel', side: 1, u: 392, w: 9, frei: true },
   { name: 'msAlien', side: -1, u: 530, w: 30, frei: true },
   { name: 'msPoller', side: 1, u: 548, w: 13, frei: true },
+  { name: 'msServerfarm', side: -1, u: 630, w: 58, frei: true, teile: { msServerfarm: -14, farmHof: 11 } },
   { name: 'msTannen', side: 1, u: 812, w: 13, frei: true },
   { name: 'msToiletten', side: -1, u: 846, w: 11, frei: true },
   { name: 'msAnbau', side: -1, u: 1136, w: 40, frei: true },
@@ -100,7 +102,7 @@ export const NIEDRIG_BIS = 250;
  * „Zahlreiche Wegweiser weisen den Weg zum nächsten Wegweiser“ (https://youtu.be/igKN8Pbw2cg?t=138): [side, u] ungefähr;
  * wegweiserPlatz sucht in der Nähe die nächste freie Stelle. d: so weit hinter der Bordsteinkante, suche: höchstens so weit
  */
-export const WEGWEISER = { plaetze: [[1, 862], [-1, 893], [1, 924], [-1, 955], [1, 986], [-1, 1017], [1, 1048]], d: 2.6, suche: 12 };
+export const WEGWEISER = { plaetze: [[1, 862], [-1, 893], [1, 924], [-1, 955], [1, 986], [-1, 1017], [1, 1048]], d: 2.6, suche: 15 };
 /** Erste freie Stelle um u: 0, 1 davor, 1 dahinter, 2 davor … (geht(u) prüft sie); undefined, wenn keine frei ist. */
 export function wegweiserPlatz(u, geht) {
   for (let k = 0; k <= WEGWEISER.suche; k++) for (const v of k ? [u - k, u + k] : [u]) if (geht(v)) return v;
