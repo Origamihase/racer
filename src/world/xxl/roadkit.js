@@ -13,7 +13,7 @@ import { W } from '../../curve.js';
 import { J, BETA, R as rampR, taperLen } from '../../game/trip.js';
 import { GRASS_RGB, ROAD, asphaltBase, guardrailTexture } from '../../textures.js';
 import { mulberry32 } from '../../util.js';
-import { ASPHALT, RAIL, wetAsphalt, wetRail } from '../road.js';
+import { ASPHALT, RAIL, asphaltKorn, wetAsphalt, wetRail } from '../road.js';
 import { LAYER, blendGround, meadowTexture } from './ground.js';
 import { STREET, profileOf } from '../kit/layout.js';
 import { PAVES } from '../kit/steckbrief.js';
@@ -518,9 +518,9 @@ const TROCKEN = { roughness: 0, envMapIntensity: 0, color: new THREE.Color() };
 export class RoadMaterials {
   constructor() {
     this.asphaltTex = asphaltTexture();
-    this.asphalt = W.std({ map: this.asphaltTex, ...ASPHALT });
+    this.asphalt = asphaltKorn(W.std({ map: this.asphaltTex, ...ASPHALT }), 7);
     // Asphalt, der unter dem der Autobahn liegen darf (Überlappung am Keil)
-    this.asphaltUnder = W.std({ map: this.asphaltTex, ...ASPHALT, ...LAYER.under });
+    this.asphaltUnder = asphaltKorn(W.std({ map: this.asphaltTex, ...ASPHALT, ...LAYER.under }), 7);
     this.mark = markMaterial(LAYER.mark);
     this.mark2 = markMaterial(LAYER.mark2);
     // Bankette der XXL-Straßen: die Wiese des Bodens, eine Spur dunkler
@@ -689,6 +689,8 @@ const COL = {
   kerb: new THREE.Color(PAVEMENT.kerb),
 };
 
+const KURVIG = new Set(['land', 'zub', 'conn']);
+
 /**
  * Baut ein Stück [sa, sb] von Abschnitt sec (Nachbarn prev, next) als Gruppe mit wenigen Meshes im Rahmen von sec.
  * inCurve: das Stück ist der Bogen eines Knotenpunkts (Versatz curveShift, Grenzen zur Autobahn). Es steht bei z = −sa.
@@ -705,7 +707,9 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
   const sq = squareOf(sec);
   const plaza = (s) => !!sq && s > sq.s0 && s < sq.s1;
   const ss = [];
-  const near = (s) => s - sec.s0 < 70 || sec.s1 - s < 160;
+  // Landstraßen und Zubringer biegen bis auf 110 m Radius ab (course.js): Alle 10 m eine Stützstelle gab dort sichtbare
+  // Knicke im Rand der Fahrbahn (5° je Stück), alle 4 m läuft er rund
+  const near = (s) => s - sec.s0 < 70 || sec.s1 - s < 160 || KURVIG.has(sec.kind);
   for (let s = sa; s < sb - 1e-6;) {
     ss.push(s);
     s += inCurve ? 3 : plaza(s) ? 2 : near(s) ? 4 : 10;
