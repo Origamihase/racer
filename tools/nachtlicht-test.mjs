@@ -360,6 +360,7 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
   // Dorfhäuser: Ihre Fenster blieben nachts dunkel, während die Häuser der Orte leuchteten, erst am Rand der Autobahn
   // (Code-Audit 11, Runde 61), dann an der Landstraße (Runde 62, R62-L15). Jede Scheibe trägt eine Nummer, und der Shader
   // macht in jedem Haus einen Teil davon hell (scenery.js hausMaterial), das Schaufenster immer (Nummer −1).
+  const programme = new Set();
   /** Hausform aus soll Fenstern und laden Schaufenstern mit den Matrizen ihrer Instanzen: welche Fenster in welchem Haus leuchten. */
   const dorfhaus = (name, geo, material, matrizen, soll, laden = 0) => {
     const nr = geo.attributes.fenster;
@@ -378,8 +379,10 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
     ok(sh.uniforms.uLampe && /if \(uLampe > 0\.0 && vFenster > 0\.5\) totalEmissiveRadiance \+= [^;]*uLampe/.test(sh.fragmentShader), `${name}: Die Scheiben leuchten nicht mit den Laternen (uLampe)`);
     ok(!laden || /vFenster = fenster < 0\.0 \? 1\.0 : 0\.0;/.test(sh.vertexShader), `${name}: Das Schaufenster bleibt nachts dunkel`);
     const formel = sh.vertexShader.match(/vFenster = step\(fract\(([^;]*)\), ([\d.]+)\);/);
-    const wahl = new Function('m', 'fenster', `const x = ${(formel?.[1] ?? '0').replace(/instanceMatrix\[(\d)\]\.([xyz])/g, (_, c, k) => `m[${c * 4 + 'xyz'.indexOf(k)}]`)}; return x - Math.floor(x) <= ${formel?.[2] ?? 0};`);
-    return matrizen.map((m) => [...zahl.keys()].filter((n) => n > 0 && formel && wahl(m, n)));
+    const wahl = new Function('m', 'fenster', 'uHaus', 'vec3', 'dot', `const x = ${(formel?.[1] ?? '0').replace(/instanceMatrix\[(\d)\]\.([xyz])/g, (_, c, k) => `m[${c * 4 + 'xyz'.indexOf(k)}]`)}; return x - Math.floor(x) <= ${formel?.[2] ?? 0};`);
+    const dot = (p, q) => p.reduce((n, x, i) => n + x * q[i], 0);
+    programme.add(material.customProgramCacheKey());
+    return matrizen.map((m) => [...zahl.keys()].filter((n) => n > 0 && formel && wahl(m, n, sh.uniforms.uHaus.value.toArray(), (...v) => v, dot)));
   };
   /** Licht in rund drei von sieben Fenstern, in jedem Haus in einigen und in jedem in anderen. */
   const dorf = (name, haeuser, mehr) => {
@@ -418,6 +421,8 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
     });
     dorf('Dorf an der Landstraße', vorher, 100);
     ok(JSON.stringify(vorher) === JSON.stringify(nachher), 'Dorf an der Landstraße: Rückt die Strecke im Netz nach, gehen Lichter an und aus');
+    // (das erste Dorf der Landstraße kommt erst unterwegs: Ein eigenes Programm übersetzte die Grafikkarte dann mitten in der Fahrt)
+    ok(programme.size === 1, `Dorfhäuser: ${programme.size} Shader-Programme statt eines für Autobahn und Landstraße`);
   }
 
   // Fenster der Häuser: Nah und fern (ab 260 m, city.js FAR_AT) brennt in denselben Fenstern Licht. Die Fernform wählte

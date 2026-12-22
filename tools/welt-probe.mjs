@@ -34,7 +34,7 @@
 // 8. Kantenglättung: Am Ende jedes Durchgangs fasst die Grafikkarte nur die Farbe der Teilpunkte zusammen, nicht Tiefe
 //    und Schablone. Die Last zählt das nicht, und der Rechner der Probe zeigt es kaum: Unter Windows kostete es auf dem
 //    Laptop des Eigentümers bis zu 60 der 70 ms eines Bilds (22.12.2026, src/farbpuffer.js bildZiel).
-// 9. Kaputte Bildpunkte: In jeder Ansicht jedes Halts ist jeder Bildpunkt des Weltbilds eine Zahl in normaler Größe
+// 9. Kaputte Bildpunkte: In jeder Ansicht jedes Halts ist jeder Bildpunkt des Weltbilds eine Zahl
 //    (tools/lib/bildpunkte.mjs). Und ein kaputter bleibt ein Punkt: Hinter der nassen Scheibe wird einer in die Welt
 //    gesetzt, das Bild darf davon nicht großflächig schwarz werden (Code-Audit 11, R62-L16, 22.12.2026).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -403,7 +403,7 @@ if (!NUR_BILDER) {
   ok(bestand.geometrien <= GRENZEN.geometrien, `Bestand: bis zu ${bestand.geometrien} Geometrien auf der Rundfahrt (Grenze ${GRENZEN.geometrien})`);
   ok(bestand.texturen <= GRENZEN.texturen, `Bestand: bis zu ${bestand.texturen} Texturen auf der Rundfahrt (Grenze ${GRENZEN.texturen})`);
   const neu = (await s.ev(() => __MA.renderer.info.programs.map((p) => p.cacheKey))).filter((k) => !bekannt.has(k));
-  ok(neu.length <= GRENZEN.programmeNeu, `${neu.length} Shader-Programme erst unterwegs übersetzt (Grenze ${GRENZEN.programmeNeu}): jedes ruckelt beim ersten Auftreten`);
+  ok(neu.length <= GRENZEN.programmeNeu, `${neu.length} Shader-Programme erst unterwegs übersetzt (Grenze ${GRENZEN.programmeNeu}): jedes ruckelt beim ersten Auftreten\n${neu.slice(0, 6).map((k) => `    ${k.slice(0, 80)} … ${k.slice(-160)}`).join('\n')}`);
   console.log(`Last: Cockpit bis ${last.cockpit.dreiecke.toLocaleString('de')} Dreiecke und ${last.cockpit.aufrufe} Aufrufe je Bild; außen bis ${last.aussen.dreiecke.toLocaleString('de')} und ${last.aussen.aufrufe}`);
   console.log(`Bestand: bis ${bestand.geometrien} Geometrien, ${bestand.texturen} Texturen; ${neu.length} Shader-Programme unterwegs neu (nach ${bekannt.size} beim Laden)`);
   // Nur auf der ganzen Rundfahrt verlangt (auf den ersten Halten allein muss kein Fahrzeug da sein), und nur die

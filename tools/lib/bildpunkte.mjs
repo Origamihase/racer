@@ -1,7 +1,9 @@
-// Kaputte Bildpunkte im Weltbild (tools/welt-probe.mjs, Prüfung 9): keine Zahl oder riesig. Sie entstehen im Shader, meist
-// durch eine Teilung durch null: Die Kantenglättung rechnet an einer Kante auch knapp neben der Fläche, und was dort
-// herauskommt, steht in keinem Netz. Im fertigen Bild sind sie ein schwarzer Punkt für ein Bild, durch die nasse Scheibe
-// wurde daraus eine große schwarze Fläche. Gelesen wird deshalb das Weltbild vor der Komposition (Halb-Fließkomma).
+// Kaputte Bildpunkte im Weltbild (tools/welt-probe.mjs, Prüfung 9): keine Zahl oder unendlich. Sie entstehen im Shader,
+// meist durch eine Teilung durch null: Die Kantenglättung rechnet an einer Kante auch knapp neben der Fläche, und was
+// dort herauskommt, steht in keinem Netz. Im fertigen Bild sind sie ein schwarzer Punkt für ein Bild, durch die nasse
+// Scheibe wurde daraus eine große schwarze Fläche. Gelesen wird deshalb das Weltbild vor der Komposition
+// (Halb-Fließkomma, es endet bei 65504). Sehr hell allein ist nicht kaputt: Ein Sonnenblitz auf dem Klarlack des Teslas
+// hatte am 22.12.2026 den Wert 2564.
 // Beide Funktionen laufen in der Seite; einrichten() legt sie dort ab.
 
 /** Zählt die kaputten Bildpunkte des letzten Weltbilds: { n, orte: [[x, y, r, g, b], …] }. */
@@ -38,10 +40,11 @@ function kaputtePunkte() {
   renderer.setRenderTarget(vorher);
   const orte = [];
   let n = 0;
+  // (so herum: Was keine Zahl ist, erfüllt keinen Vergleich. Der Rechner der CI schreibt dafür −65504)
+  const heil = (v) => v > -1000 && v < 60000;
   for (let i = 0; i < w * h; i++) {
     const [r, g, b] = [x.daten[i * 4], x.daten[i * 4 + 1], x.daten[i * 4 + 2]];
-    // (so herum: Was keine Zahl ist, erfüllt keinen Vergleich. Der Rechner der CI schreibt dafür −65504)
-    if (Math.abs(r) < 1000 && Math.abs(g) < 1000 && Math.abs(b) < 1000) continue;
+    if (heil(r) && heil(g) && heil(b)) continue;
     if (n++ < 4) orte.push([i % w, h - 1 - Math.floor(i / w), r, g, b].map((v) => +v.toPrecision(4)));
   }
   return { n, orte };

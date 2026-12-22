@@ -151,28 +151,32 @@ export const roofGeo = () => dropInGeo('roof');
 
 /**
  * Material der Dorfhäuser: Nachts brennt in drei von sieben Fenstern Licht, so viele und so warm wie in den Orten
- * (kit/citycore.js LICHT_AN, fensterlicht). In welchen, hängt an haus, einer Zahl aus der Matrix der Instanz, die bleibt,
- * auch wenn die Lage des Hauses im Netz nachrückt (REANCHOR): am Rand der Autobahn seine Maße, an der Landstraße sein
- * Abstand zur Straße (xxl/forest.js). fenster: Nummer der Scheibe, 0 für alles andere (kit/nature.js houseDrop), unter 0
- * das Schaufenster, das immer leuchtet.
+ * (kit/citycore.js LICHT_AN, fensterlicht). In welchen, hängt an dem, was an einem Haus bleibt, auch wenn seine Lage im
+ * Netz nachrückt (REANCHOR): am Rand der Autobahn an seinen Maßen, an der Landstraße an seinem Abstand zur Straße
+ * (xxl/forest.js). haus: wie viel Breite, Höhe und Abstand dabei zählen – als Uniform, damit beide mit demselben
+ * Programm zeichnen: Das erste Dorf der Landstraße kommt erst unterwegs. fenster: Nummer der Scheibe, 0 für alles andere
+ * (kit/nature.js houseDrop), unter 0 das Schaufenster, das immer leuchtet.
  */
-export function hausMaterial(haus = 'instanceMatrix[0].x * 7.31 + instanceMatrix[1].y * 3.17') {
+export function hausMaterial(haus = [7.31, 3.17, 0]) {
   const mat = W.lambert({ vertexColors: true });
+  const uHaus = { value: new THREE.Vector3(...haus) };
   const vorher = mat.onBeforeCompile;
   const schluessel = mat.customProgramCacheKey;
   mat.onBeforeCompile = (shader, renderer) => {
     vorher.call(mat, shader, renderer);
+    shader.uniforms.uHaus = uHaus;
     shader.vertexShader = shader.vertexShader.replace('void main() {', `attribute float fenster;
+uniform vec3 uHaus;
 varying float vFenster;
 void main() {
   vFenster = fenster < 0.0 ? 1.0 : 0.0;
 #ifdef USE_INSTANCING
-  if (fenster > 0.5) vFenster = step(fract(${haus} + fenster * 0.618034), ${(3 / 7).toFixed(4)});
+  if (fenster > 0.5) vFenster = step(fract(dot(vec3(instanceMatrix[0].x, instanceMatrix[1].y, instanceMatrix[3].x), uHaus) + fenster * 0.618034), ${(3 / 7).toFixed(4)});
 #endif`);
     shader.fragmentShader = shader.fragmentShader.replace('void main() {', 'varying float vFenster;\nvoid main() {').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
   if (uLampe > 0.0 && vFenster > 0.5) totalEmissiveRadiance += vec3(1.0, 0.49, 0.155) * (uLampe * (0.50 + diffuseColor.b));`);
   };
-  mat.customProgramCacheKey = () => `${schluessel.call(mat)}|dorffenster ${haus}`;
+  mat.customProgramCacheKey = () => `${schluessel.call(mat)}|dorffenster`;
   return mat;
 }
 

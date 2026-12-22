@@ -337,7 +337,7 @@ function sharedGeo() {
   const mat = W.lambert({ vertexColors: true });
   const walls = W.lambert({ vertexColors: true });
   // (Alle Instanzen einer Form sind gleich groß: Den Unterschied macht, wie weit das Haus von der Straße steht)
-  const fenster = hausMaterial('instanceMatrix[3].x * 7.31');
+  const fenster = hausMaterial([0, 0, 7.31]);
   // Bäume, Büsche und Farn wiegen sich im Wind (wind.js), Häuser, Tiere, Hochsitze und Bänke nicht
   const plant = windMaterials();
   shared = {
