@@ -629,8 +629,9 @@ console.log(`Album und Route: ${checks} Prüfungen`);
   const io0 = globalThis.IntersectionObserver;
   globalThis.document = { createElement: node };
   globalThis.IntersectionObserver = class {
-    constructor(cb) {
+    constructor(cb, o) {
       this.cb = cb;
+      this.o = o;
       this.on = new Set();
       watch = this;
     }
@@ -649,6 +650,9 @@ console.log(`Album und Route: ${checks} Prüfungen`);
   const card = node('div');
   episodeList(card, big, new Map([[ALBUM_MAX, pic(1, 200)]]));
   ok(canvases === 0 && watch && watch.on.size === ALBUM_MAX - 1, `Album: ${canvases} Karten beim Öffnen gezeichnet (${watch ? watch.on.size : 0} warten)`);
+  // (die Liste rollt in der Karte des Albums, nicht im Fenster: rootMargin allein gibt dort keinen Vorlauf, jede neue Zeile
+  // kam mit leeren Rahmen ins Bild – Code-Audit 11, R59-O8)
+  ok(parseFloat(watch.o?.scrollMargin) >= 100, `Album: kein Vorlauf in der rollenden Karte (scrollMargin ${watch.o?.scrollMargin})`);
   const first = [...watch.on].slice(0, 6);
   watch.cb(first.map((target, i) => ({ target, isIntersecting: i < 5 })));
   ok(canvases === 5 && watch.on.size === ALBUM_MAX - 6 && first.slice(0, 5).every((f) => f.children.length === 1 && f.children[0].width === 288), `Album: im Bild ${canvases} Karten gezeichnet`);

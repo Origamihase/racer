@@ -870,6 +870,11 @@ export function fountainCard(o, cls = 'ep-card') {
   return drawFountainCard(canvas, o);
 }
 
+// So weit vor dem Rand der Liste entsteht eine Karte. Album und Abspann rollen in ihrer eigenen Karte (.card, overflow):
+// Dort gilt nur scrollMargin, rootMargin allein meint das Fenster – jede neue Zeile kam mit leeren dunklen Rahmen ins
+// Bild (Code-Audit 11, R59-O8). Browser ohne scrollMargin zeichnen wie bisher erst im Bild.
+const VORLAUF = '300px 0px';
+
 /**
  * Ein Beobachter pro Bilderleiste. Erst kurz vor dem Scrollen ins Bild zeichnen.
  * So belegen auch lange Reisen beim Öffnen nur die Leinwände der sichtbaren Folgen.
@@ -891,7 +896,7 @@ export class FountainCards {
         target.append(fountainCard(target.cardOf));
         target.cardOf = null;
       }
-    }, { rootMargin: '300px 0px' });
+    }, { rootMargin: VORLAUF, scrollMargin: VORLAUF });
     frame.cardOf = options;
     this.watch.observe(frame);
   }
