@@ -13,7 +13,7 @@ import { W } from '../../curve.js';
 import { J, BETA, R as rampR, taperLen } from '../../game/trip.js';
 import { GRASS_RGB, ROAD, asphaltBase, guardrailTexture } from '../../textures.js';
 import { mulberry32 } from '../../util.js';
-import { ASPHALT, RAIL, asphaltKorn, wetAsphalt, wetRail } from '../road.js';
+import { ASPHALT, RAIL, asphaltKorn, pfuetzen, wetAsphalt, wetRail } from '../road.js';
 import { LAYER, blendGround, meadowTexture } from './ground.js';
 import { STREET, profileOf } from '../kit/layout.js';
 import { PAVES } from '../kit/steckbrief.js';
@@ -481,6 +481,19 @@ export function trockenAnteil(boxes, d, x) {
   }
   return k;
 }
+/** Dasselbe im Shader: cwTrocken( Meter voraus und quer ), auch für die Spiegelbilder der Autos (fx/spiegelung.js). */
+export const TROCKEN_GLSL = /* glsl */ `
+uniform vec4 uTrocken[${TROCKEN_MAX}];
+float cwTrocken( vec2 p ) {
+  float k = 0.0;
+  for ( int i = 0; i < ${TROCKEN_MAX}; i++ ) {
+    vec4 b = uTrocken[ i ];
+    float e = min( min( p.x - b.x, b.y - p.x ), min( p.y - b.z, b.w - p.y ) );
+    k = max( k, smoothstep( ${(-TROCKEN_RAND / 2).toFixed(2)}, ${(TROCKEN_RAND / 2).toFixed(2)}, e ) );
+  }
+  return k;
+}
+`;
 export function trockenPatch(m, shared, key) {
   const base = m.onBeforeCompile;
   const dry = { uDry: { value: new THREE.Vector2(m.roughness, 1) } };
@@ -496,14 +509,9 @@ export function trockenPatch(m, shared, key) {
     vec4 trockenW = modelMatrix * vec4(transformed, 1.0);
   #endif
   vTrocken = vec2(-trockenW.z, trockenW.x);`);
-    sh.fragmentShader = `uniform vec4 uTrocken[${TROCKEN_MAX}];\nuniform vec2 uDry;\nvarying vec2 vTrocken;\n` + sh.fragmentShader
+    sh.fragmentShader = `#define CW_TROCKEN\nuniform vec2 uDry;\nvarying vec2 vTrocken;\n${TROCKEN_GLSL}` + sh.fragmentShader
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-  float trockenK = 0.0;
-  for (int i = 0; i < ${TROCKEN_MAX}; i++) {
-    vec4 b = uTrocken[i];
-    float e = min(min(vTrocken.x - b.x, b.y - vTrocken.x), min(vTrocken.y - b.z, b.w - vTrocken.y));
-    trockenK = max(trockenK, smoothstep(${(-TROCKEN_RAND / 2).toFixed(2)}, ${(TROCKEN_RAND / 2).toFixed(2)}, e));
-  }
+  float trockenK = cwTrocken( vTrocken );
   roughnessFactor = mix(roughnessFactor, uDry.x, trockenK);
   diffuseColor.rgb *= mix(1.0, uDry.y, trockenK);`);
   };
@@ -518,9 +526,9 @@ const TROCKEN = { roughness: 0, envMapIntensity: 0, color: new THREE.Color() };
 export class RoadMaterials {
   constructor() {
     this.asphaltTex = asphaltTexture();
-    this.asphalt = asphaltKorn(W.std({ map: this.asphaltTex, ...ASPHALT }), 7);
+    this.asphalt = pfuetzen(asphaltKorn(W.std({ map: this.asphaltTex, ...ASPHALT }), 7));
     // Asphalt, der unter dem der Autobahn liegen darf (Überlappung am Keil)
-    this.asphaltUnder = asphaltKorn(W.std({ map: this.asphaltTex, ...ASPHALT, ...LAYER.under }), 7);
+    this.asphaltUnder = pfuetzen(asphaltKorn(W.std({ map: this.asphaltTex, ...ASPHALT, ...LAYER.under }), 7));
     this.mark = markMaterial(LAYER.mark);
     this.mark2 = markMaterial(LAYER.mark2);
     // Bankette der XXL-Straßen: die Wiese des Bodens, eine Spur dunkler

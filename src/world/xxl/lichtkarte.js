@@ -12,7 +12,7 @@
 // bekommt den Schein auf dem Pflaster dazu.
 //
 // Verkehrslicht: Scheinwerfer und Rücklichter aller Autos, in jedem Bild neu (relativ zum Wagen, 48 kB).
-import { LICHTKARTE as KARTE, LICHT_TEX, GLANZ_TEX, VERKEHRSLICHT as VK, VERKEHR_TEX, sunUniforms } from '../../curve.js';
+import { LICHTKARTE as KARTE, LICHT_TEX, GLANZ_TEX, GLANZ_ENG, VERKEHRSLICHT as VK, VERKEHR_TEX, sunUniforms } from '../../curve.js';
 import { FENSTER_U, stumm } from '../kit/citycore.js';
 
 const { b: B, l: L } = KARTE;
@@ -170,7 +170,7 @@ export function quellenImOrt(kit, plan, merker = { i: 0, out: [] }, neu = Infini
       const x = it.x + q.x * c + q.z * s;
       const rand = q.art === 'laterne' ? weitVon(q.y) : 0;
       if (x < KARTE.x0 - rand || x > KARTE.x0 + KARTE.breit + rand) continue; // (hinter den Häusern)
-      merker.out.push({ x, u: -(it.z - q.x * s + q.z * c), h: it.y + q.y, nx: q.nx * c + q.nz * s, ny: q.ny, nu: q.nx * s - q.nz * c, a: q.a * q.k, glanz: 0.11 * q.a * Math.sqrt(q.k), farbe: q.farbe, art: q.art });
+      merker.out.push({ x, u: -(it.z - q.x * s + q.z * c), h: it.y + q.y, nx: q.nx * c + q.nz * s, ny: q.ny, nu: q.nx * s - q.nz * c, a: q.a * q.k, glanz: (0.11 * q.a * Math.sqrt(q.k)) ** (1 / GLANZ_ENG), farbe: q.farbe, art: q.art });
     }
   }
   for (const f of plan.fountains ?? []) merker.out.push({ x: f.x, u: -f.z, h: f.h, r: f.r, farbe: LICHT.brunnen.farbe, art: 'brunnen' });
@@ -193,43 +193,115 @@ function erste(Q, u) {
 
 // So viele Zeilen auf einmal kommen vorn dazu (weiter vorn als das Licht zu sehen ist, siehe cwLaternen)
 const SCHUB = 8;
+/**
+ * Die ganze Karte auf einmal zu rechnen dauert 5 bis 40 ms, das ruckelt. Ein Bild rechnet deshalb höchstens zeilen Zeilen
+ * und sieht in bausteine noch unbekannten Bausteinen eines Orts nach. Sofort kommt nur, was jemand sieht: bis nah Meter
+ * voraus, sobald die Lampen heller sind als sacht (in der Dämmerung blenden sie von 0 an auf, da fällt es nicht auf).
+ */
+export const JE_BILD = { zeilen: 64, bausteine: 10, nah: 200, sacht: 0.1 };
 
 export class Lichtkarte {
   constructor() {
     this.zeileF = new Float32Array(B * 5); // Rot, Grün, Blau, Rot mal Höhe, Leuchte
-    this.von = 0; // Meter der Fahrt [von, bis) sind gerechnet
+    this.von = 0; // Meter der Fahrt [von, bis) stehen im Ring
     this.bis = 0;
+    this.offen = new Uint8Array(L); // 1: Diese Zeile des Rings ist noch zu rechnen
+    this.reihum = 0; // hier geht es im nächsten Bild weiter
     this.orte = []; // [{ s0, quellen, b, c }], mit denen gerechnet ist: Eine Quelle liegt bei x + c + b · (s0 + u)
+    this.jetzt = []; // orte des letzten update und der Ort des Wagens dabei (laternen)
+    this.s = 0;
   }
 
   /**
    * Einmal je Bild. s: Ort des Wagens, orte: [{ s0, quellen, a, b }], was gerade im Bereich der Karte leuchtet (s0: Meter
    * der Fahrt, von denen die Quellen zählen; a, b: Scherung seines Rahmens, trip.shearsInto). Am Tag bleibt sie liegen.
    * Im eigenen Rahmen und auf der geraden Rampe steht ein Ort in der Karte still. Nur in der Kurve einer Ausfahrt dreht
-   * sich der andere Rahmen weg, dann wird sie neu gerechnet, sobald etwas merklich verrutscht ist.
+   * sich der andere Rahmen weg, dann wird sein Bereich neu gerechnet, sobald etwas merklich verrutscht ist.
    */
   update(s, orte) {
     sunUniforms.uLichtRing.value = wrap((s - KARTE.hinten) / KARTE.lang, 1);
+    this.jetzt = orte;
+    this.s = s;
     if (sunUniforms.uLampe.value <= 0) {
       this.von = this.bis = 0;
       return;
     }
     const lo = Math.floor((s - KARTE.hinten) / SCHUB) * SCHUB;
     const hi = lo + L;
-    const alt = this.orte;
-    let neu = orte.length !== alt.length;
-    for (let i = 0; i < orte.length && !neu; i++) {
-      const o = orte[i];
-      const q = alt[i];
-      const weg = (S) => Math.abs(o.a - o.b * s - q.c + (o.b - q.b) * S);
-      neu = o.quellen !== q.quellen || o.s0 !== q.s0 || weg(s) > 0.2 || weg(s + 60) > 0.4 || weg(s + 200) > 1.2;
-    }
-    if (neu) this.orte = orte.map(({ s0, quellen, a, b }) => ({ s0, quellen, b, c: a - b * s }));
-    if (neu || lo < this.von || lo >= this.bis) this.bis = lo;
+    if (lo < this.von || lo >= this.bis) this.bis = lo; // nichts im Ring passt noch
     this.von = lo;
-    if (this.bis >= hi) return;
-    for (; this.bis < hi; this.bis++) this.zeile(this.bis);
-    LICHT_TEX.needsUpdate = GLANZ_TEX.needsUpdate = true;
+    for (; this.bis < hi; this.bis++) this.offen[wrap(this.bis, L)] = 1;
+    // Wo ein Ort dazugekommen, weggefallen oder verrutscht ist, stimmen die Zeilen nicht mehr
+    const alt = this.orte;
+    const gilt = orte.map(({ s0, quellen, a, b }) => {
+      const da = alt.find((q) => q.quellen === quellen && q.s0 === s0);
+      const weg = (S) => Math.abs(a - b * s - da.c + (b - da.b) * S);
+      if (da && weg(s) <= 0.2 && weg(s + 60) <= 0.4 && weg(s + 200) <= 1.2) return da;
+      return { s0, quellen, b, c: a - b * s };
+    });
+    for (const q of alt) if (!gilt.includes(q)) this.nochmal(q);
+    for (const q of gilt) if (!alt.includes(q)) this.nochmal(q);
+    this.orte = gilt;
+    // Nah am Wagen sofort, weiter vorn reihum: Wer in diesem Bild nicht drankommt, ist im nächsten als Erster dran
+    const nah = sunUniforms.uLampe.value > JE_BILD.sacht ? Math.min(hi, Math.ceil(s) + JE_BILD.nah) : lo;
+    let n = 0;
+    for (let S = lo; S < nah; S++) n += this.rechne(S);
+    const weit = hi - nah;
+    const ab = this.reihum - nah;
+    for (let k = 0, frei = JE_BILD.zeilen; k < weit && frei > 0; k++) {
+      const S = nah + wrap(ab + k, weit);
+      if (!this.rechne(S)) continue;
+      this.reihum = S + 1;
+      frei--;
+      n++;
+    }
+    if (n) LICHT_TEX.needsUpdate = GLANZ_TEX.needsUpdate = true;
+  }
+
+  /** Die Zeile bei S rechnen, falls sie noch offen ist. Ergebnis: 1, wenn sie es war. */
+  rechne(S) {
+    const i = wrap(S, L);
+    if (!this.offen[i]) return 0;
+    this.offen[i] = 0;
+    this.zeile(S);
+    return 1;
+  }
+
+  /** Alle Zeilen, in die der Ort q (wie in orte) leuchtet, sind noch einmal zu rechnen. */
+  nochmal({ s0, quellen: Q }) {
+    if (!Q.length) return;
+    const bis = Math.min(this.bis, Math.ceil(s0 + Q[Q.length - 1].u + WEIT));
+    for (let S = Math.max(this.von, Math.floor(s0 + Q[0].u - WEIT)); S < bis; S++) this.offen[wrap(S, L)] = 1;
+  }
+
+  /**
+   * Die Laternen von hinten Metern hinter dem Wagen bis vorn Meter voraus in die Liste out legen, die nächsten zuerst und
+   * höchstens so viele, wie sie Plätze hat: { x quer, y Höhe der Leuchte, d Meter voraus, kraft }. Ergebnis: ihre Zahl.
+   * kraft: Licht in einem Meter Abstand, passend zum Schein auf dem Boden (LICHT.laterne).
+   */
+  laternen(out, hinten, vorn) {
+    const A = LICHT.laterne;
+    let n = 0;
+    for (const { s0, quellen: Q, a, b } of this.jetzt) {
+      const u0 = this.s - s0;
+      for (let k = erste(Q, u0 - hinten); k < Q.length && Q[k].u <= u0 + vorn; k++) {
+        const q = Q[k];
+        if (q.art !== 'laterne') continue;
+        const d = q.u - u0;
+        let i = Math.min(n, out.length);
+        while (i > 0 && Math.abs(out[i - 1].d) > Math.abs(d)) i--;
+        if (i >= out.length) continue;
+        const frei = out[Math.min(n, out.length - 1)];
+        for (let j = Math.min(n, out.length - 1); j > i; j--) out[j] = out[j - 1];
+        out[i] = frei;
+        frei.x = q.x + a + b * d;
+        frei.y = (q.boden ?? 0) + q.h;
+        frei.d = d;
+        frei.kraft = A.stark * (A.fuss + A.wuchs * q.h) ** 2;
+        if (n < out.length) n++;
+      }
+    }
+    return n;
   }
 
   /** Die Zeile bei S (Meter der Fahrt, ganz) rechnen. */

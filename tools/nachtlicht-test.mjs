@@ -9,6 +9,7 @@
 // Abblendlicht am Berg (8).
 import { readdirSync, readFileSync } from 'node:fs';
 import { THREE, makeWorld } from './lib/xxlwelt.mjs'; // (samt Zeichenflächen mit Bilddaten für die Texturen)
+import { rechner } from './lib/glsl.mjs';
 import { tageslicht } from '../src/game/tageszeit.js';
 
 let checks = 0;
@@ -527,7 +528,11 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
       const m = netz.material;
       const sh = { uniforms: {}, vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader };
       m.onBeforeCompile(sh, {});
-      ok(m.emissiveMap && sh.uniforms.uLampe === sunUniforms.uLampe && /totalEmissiveRadiance \+= vec3\(1\.6, 1\.72, 1\.9\) \* \(uLampe \* emissiveColor\.g\)/.test(sh.fragmentShader), `${art} ${form}: Die Scheinwerfer leuchten nicht mit uLampe`);
+      ok(m.emissiveMap && sh.uniforms.uLampe === sunUniforms.uLampe && sh.uniforms.uNass === sunUniforms.uNass, `${art} ${form}: Die Scheinwerfer kennen Nacht und Regen nicht`);
+      // so hell sind sie (Faktor vor der Maske), gerechnet mit der Formel des Shaders: nachts und im Regen, sonst aus
+      const [, formel] = /totalEmissiveRadiance \+= vec3\(1\.6, 1\.72, 1\.9\) \* \((.*) \* emissiveColor\.g\);/.exec(sh.fragmentShader) ?? [];
+      const an = formel && rechner(`float an() { return ${formel}; }`, 'an');
+      ok(an && an({ uLampe: 0, uNass: 0 }) === 0 && an({ uLampe: 1, uNass: 0 }) === 1 && an({ uLampe: 1, uNass: 1 }) === 1 && an({ uLampe: 0, uNass: 1 }) > 0.4, `${art} ${form}: Die Scheinwerfer leuchten nicht nachts und im Regen oder am trockenen Tag (${formel})`);
     }
   }
   // geparkte Wagen bleiben dunkel (Farben ohne Leuchten)

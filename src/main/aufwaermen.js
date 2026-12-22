@@ -7,7 +7,7 @@ import { ohneWurf } from '../util.js';
 import { fernMuster } from '../models/fernform.js';
 import { buildSchranke } from '../world/xxl/schranke.js';
 import { makeRegenbogen } from '../world/xxl/regenbogen.js';
-import { postScene } from './bild.js';
+import { baueSpiegelungen, postScene } from './bild.js';
 import { rearMuster } from '../cockpit/rearcam.js';
 import { warmLiveCanvases } from '../cockpit/livecanvas.js';
 import { m } from '../scenes/context.js';
@@ -21,6 +21,7 @@ export function warmPrograms() {
     if (o.material === tesla.glass) scheibenForm = o.geometry;
   });
   tesla.setWindow(0.01);
+  baueSpiegelungen();
   // was nicht an jedem Ladepark des Titels liegt (die Karte entscheidet, ob dort Äcker oder ein Dorf mit Kirche sind):
   // Äcker der Landstraße und der Autobahn, Schmuck der Dorfkirche, gelbe Markierung der Baustelle – je ein unsichtbar
   // kleines Stück zum Übersetzen

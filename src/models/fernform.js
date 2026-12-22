@@ -12,7 +12,7 @@
 // sie ist. Dazu die Plane des Sattelzugs für die Ferne (planeFern). Geprüft in tools/fernverkehr-test.mjs und
 // tools/autobau-test.mjs.
 import * as THREE from 'three';
-import { W, METALL_MAX } from '../curve.js';
+import { W, METALL_MAX, REGENLICHT_GLSL } from '../curve.js';
 
 const SPALTEN = 32;
 const ZEILEN = 128;
@@ -169,10 +169,10 @@ const LAGE_SCHRITT = 2 ** -23;
 const PROJEKTION = 'gl_Position = projectionMatrix * mvPosition;';
 
 // Nachts leuchten die Scheinwerfer (Grün der Maske), so stark wie die des eigenen Wagens (models/tesla.js setLicht):
-// uLampe steht für alle (curve.js, main.js). Geparkte Autos haben eigenes Material und bleiben dunkel (parkNetze).
+// uLampe steht für alle (curve.js, main.js). Bei Regen sind sie auch am Tag an (curve.js REGENLICHT). Geparkte Autos haben eigenes Material und bleiben dunkel (parkNetze).
 const LEUCHTEN = '#include <emissivemap_fragment>';
 const SCHEINWERFER = `${LEUCHTEN}
-totalEmissiveRadiance += vec3(1.6, 1.72, 1.9) * (uLampe * emissiveColor.g);`;
+totalEmissiveRadiance += vec3(1.6, 1.72, 1.9) * (max(uLampe, ${REGENLICHT_GLSL}) * emissiveColor.g);`;
 
 /**
  * Das Material rückt Ecken nach ihrem Attribut lage in der Tiefe (LAGE_STUFEN je Lage zum Auge); die Lage im Bild bleibt.
@@ -185,6 +185,7 @@ function mitLage(mat) {
     gebogen.call(mat, shader, renderer);
     if (!shader.vertexShader.includes(PROJEKTION)) throw new Error('fernform.js: curve.js projiziert anders als erwartet');
     // (toExponential: immer eine Kommazahl – „0“ wäre im Shader eine ganze Zahl und ließe ihn nicht übersetzen)
+    shader.fragmentShader = 'uniform float uNass;\n' + shader.fragmentShader;
     shader.vertexShader = 'attribute float lage;\n' + shader.vertexShader.replace(PROJEKTION, `${PROJEKTION}\ngl_Position.z -= lage * ${(LAGE_STUFEN * LAGE_SCHRITT).toExponential()} * gl_Position.w;`);
     shader.fragmentShader = shader.fragmentShader.replace(LEUCHTEN, SCHEINWERFER);
   };

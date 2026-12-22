@@ -139,6 +139,9 @@ const lichtbild = ({ b, l }, kanaele, format) => ohneWurf(() => {
   t.needsUpdate = true;
   return t;
 });
+// So eng ist das Spiegelbild einer Leuchte (Exponent auf den weichen Fleck in GLANZ_TEX): Ohne ihn lag auf der ganzen
+// Heckscheibe des Teslas ein milchiger Schein
+export const GLANZ_ENG = 2.5;
 export const LICHT_TEX = lichtbild(LICHTKARTE, 4, THREE.RGBAFormat);
 export const GLANZ_TEX = lichtbild(LICHTKARTE, 1, THREE.RedFormat);
 LICHT_TEX.wrapT = GLANZ_TEX.wrapT = THREE.RepeatWrapping;
@@ -151,6 +154,7 @@ export const VERKEHR_TEX = lichtbild(VERKEHRSLICHT, 2, THREE.RGFormat);
 // nicht selbst leuchtet (Regen, Gischt, Dampf, Staub): Im Shader TAG_GLSL, sonst Farbe mal uTag
 // uLampe: Stärke des Abblendlichts (0 am Tag), uWagen: Lage (x, z) und Richtung des Wagens, uHoehe: Hub der Karosserie,
 // uSteigung: Steigung der Straße unter ihm (cwKegel; stellt main.js)
+// uNass: Nässe der Straße 0 … 1 (stellt world/road.js setWet)
 export const sunUniforms = {
   uTag: { value: 1 },
   uLampe: { value: 0 },
@@ -167,7 +171,14 @@ export const sunUniforms = {
   uGlanzTex: { value: GLANZ_TEX },
   uLichtRing: { value: 0 },
   uVerkehrTex: { value: VERKEHR_TEX },
+  uNass: { value: 0 },
 };
+/**
+ * Bei Regen fährt jeder mit Licht, auch am Tag: So stark leuchten dann die Scheinwerfer selbst (nachts zählt uLampe). Ihr
+ * Schein auf der Straße ist am Tag nicht zu sehen, ihr Spiegelbild auf dem nassen Asphalt schon (fx/spiegelung.js).
+ */
+export const regenlicht = (nass) => 0.7 * Math.min(1, Math.max(0, (nass - 0.12) / 0.2));
+export const REGENLICHT_GLSL = '0.7 * clamp( ( uNass - 0.12 ) / 0.2, 0.0, 1.0 )';
 const frac = (v) => v - Math.floor(v);
 /**
  * Stellt die Wolkenschatten für dieses Bild: s = gefahrene Meter, t = Zeit des Winds in Sekunden, k = Anteil der
@@ -579,7 +590,7 @@ vec3 cwGlanz( vec3 r ) {
   if ( r.y <= 0.08 || vCwGerade.y > 4.0 ) return vec3( 0.0 );
   vec2 q = ${imBild(LICHTKARTE, '( vCwGerade.xz + r.xz * ( ( 5.5 - vCwGerade.y ) / r.y ) )')};
   if ( q.x <= 0.0 || q.x >= 1.0 || q.y <= 0.0 || q.y >= 1.0 ) return vec3( 0.0 );
-  float g = textureLod( uGlanzTex, vec2( q.x, q.y + uLichtRing ), 0.0 ).r;
+  float g = pow( textureLod( uGlanzTex, vec2( q.x, q.y + uLichtRing ), 0.0 ).r, ${GLANZ_ENG.toFixed(1)} );
   return vec3( 1.0, 0.86, 0.66 ) * ( uLampe * g * smoothstep( 0.08, 0.3, r.y ) );
 }
 #endif
@@ -633,7 +644,7 @@ if (uLampe > 0.0) {
   outgoingLight += diffuseColor.rgb * (${KEGEL_FARBE} * cwKegel(cameraPosition - vViewPosition * mat3(viewMatrix)) + cwLaternen(inverseTransformDirection(normal, viewMatrix)));
   #ifdef CW_GLANZ
     #ifdef USE_CLEARCOAT
-      float cwG = 0.9;
+      float cwG = 0.8;
     #else
       float cwG = roughnessFactor < 0.5 ? 0.6 : 0.0;
     #endif
@@ -686,12 +697,21 @@ export const WEICH = {
   // Bausteins, bleibt); über eine Bandbreite (Höhe 0 … 1) läuft es als (1 − smoothstep)² aus
   fuss: 0.24,
 };
+// Lack (parkende Autos): im matten Material des Stadtbaukastens glatt statt verputzt. Statt des Korns der Oberflächen
+// spiegelt er oben den Himmel, an den Seiten die Häuser gegenüber (haus: so hell wie dieser Teil des Himmels) und unten die
+// Straße (boden), je flacher der Blick, desto mehr (steil bis flach), und die Sonne steht als weicher Glanz darauf (sonne,
+// hart: Exponent). Kein Bild der Umgebung, keine Textur: Die Farbe des Himmels ist die des Dunstes am Horizont, also stimmt
+// sie auch am Abend, bei Nacht und im Regen. Das Spiegelbild trägt die Farbe des Lacks mit (nur ganz flach gesehen nicht)
+// und ist im Schatten dunkler: Ein gelbes Auto bleibt auch im Schatten gelb.
+export const LACK_GLANZ = { steil: 0.03, flach: 0.36, sonne: 0.1, hart: 110, haus: 0.4, boden: 0.25 };
+/** Kennzeichen für formWert statt einer Weichheit: Diese Fläche ist lackiert. */
+export const LACK = -1;
 /**
  * cwForm eines Eckpunkts: h = Höhe über dem Fuß in Bandbreiten (null: ohne Kontakt-AO); grad: Weichheit 0 … 1
- * (true: 1, organische Form; false: hart), in Hundertsteln.
+ * (true: 1, organische Form; false: hart), in Hundertsteln, oder LACK.
  */
 export function formWert(h, grad) {
-  const n = Math.round(Math.min(Math.max(Number(grad) || 0, 0), 1) * 100);
+  const n = grad === LACK ? -1 : Math.round(Math.min(Math.max(Number(grad) || 0, 0), 1) * 100);
   return (h === null ? 2 : Math.min(Math.max(h, -499), 499)) + 1000 * n;
 }
 /** Weichheit (0 … 1) eines Werts cwForm. */
@@ -722,16 +742,16 @@ uniform vec3 uWeichFarbe;
 varying vec3 vCw;
 `;
 const W_BEGIN = '#include <begin_vertex>';
-// vCw.x: Weichheit 0 … 1; vCw.y: Höhe über dem Fuß (Bandbreiten); vCw.z: wie senkrecht die Fläche steht (1 Wand …
-// 0 Boden); cwWeich: dieselbe Weichheit für die Schattenabfrage im Vertex-Shader (world/sky.js)
+// vCw.x: Weichheit 0 … 1, −1 für Lack; vCw.y: Höhe über dem Fuß (Bandbreiten); vCw.z: wie senkrecht die Fläche steht
+// (1 Wand … 0 Boden); cwWeich: dieselbe Weichheit für die Schattenabfrage im Vertex-Shader (world/sky.js)
 const WEICH_BEGIN = `
 float cwN = floor( ( cwForm + 500.0 ) / 1000.0 );
-cwWeich = cwN * 0.01;
+cwWeich = max( cwN, 0.0 ) * 0.01;
 #ifdef CW_SUN
   // Ort der Struktur im Modellraum, vor Biegung und Wind: Das Muster haftet am Baum.
   vCwOrt = position * 0.215;
 #endif
-vCw = vec3( cwWeich, cwForm - 1000.0 * cwN, 1.0 - max( objectNormal.y, 0.0 ) );
+vCw = vec3( cwN < 0.0 ? -1.0 : cwWeich, cwForm - 1000.0 * cwN, 1.0 - max( objectNormal.y, 0.0 ) );
 `;
 const W_PARS = '#include <lights_lambert_pars_fragment>';
 // Lambert wie three.js (RE_Direct_Lambert), mit weichem Übergang und Kantenlicht, wo vCw.x = 1 ist
@@ -751,6 +771,10 @@ void RE_Direct_Weich( const in IncidentLight directLight, const in vec3 geometry
 		}
 	} else {
 		irradiance = saturate( cwD ) * directLight.color;
+		if ( vCw.x < 0.0 ) {
+			float cwG = saturate( dot( geometryNormal, normalize( directLight.direction + geometryViewDir ) ) );
+			reflectedLight.directDiffuse += ( ${LACK_GLANZ.sonne.toFixed(3)} * pow( cwG, ${LACK_GLANZ.hart.toFixed(1)} ) * saturate( 4.0 * cwD ) ) * directLight.color;
+		}
 	}
 	reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );
 }
@@ -766,10 +790,12 @@ const WEICH_FUSS = /* glsl */ `
   cwA /= max( cwA.x + cwA.y + cwA.z, 1e-20 );
   cwA *= cwA;
   cwA *= cwA;
-  float maserung = ( texture2D( uCloudTex, vCwOrt.zy ).g * cwA.x + texture2D( uCloudTex, vCwOrt.xz + 0.37 ).g * cwA.y
-    + texture2D( uCloudTex, vCwOrt.xy + 0.71 ).g * cwA.z ) / ( cwA.x + cwA.y + cwA.z ) - 0.5;
-  float blatt = vCw.x * step(1.02 * diffuseColor.r, diffuseColor.g) * step(diffuseColor.b, diffuseColor.g);
-  diffuseColor.rgb *= 1.0 + maserung * (0.28 + blatt * 1.02);
+  // (an einer Kante genau längs zum Blick ist die Summe 0; 0/0 gab dort schwarze Punkte)
+  float cwS = cwA.x + cwA.y + cwA.z;
+  float maserung = cwS > 0.0 ? ( texture2D( uCloudTex, vCwOrt.zy ).g * cwA.x + texture2D( uCloudTex, vCwOrt.xz + 0.37 ).g * cwA.y
+    + texture2D( uCloudTex, vCwOrt.xy + 0.71 ).g * cwA.z ) / cwS - 0.5 : 0.0;
+  float blatt = max(vCw.x, 0.0) * step(1.02 * diffuseColor.r, diffuseColor.g) * step(diffuseColor.b, diffuseColor.g);
+  diffuseColor.rgb *= 1.0 + step(0.0, vCw.x) * maserung * (0.28 + blatt * 1.02);
   diffuseColor.rgb *= vec3(1.0 + blatt * 0.40, 1.0 + blatt * 0.10, 1.0);
 #endif
 if ( vCw.y < 1.0 ) {
@@ -777,6 +803,23 @@ if ( vCw.y < 1.0 ) {
 	diffuseColor.rgb *= 1.0 - uWeich.z * cwF * cwF * vCw.z;
 }
 `;
+const W_ENDE = '#include <opaque_fragment>';
+const LACK_HIMMEL = /* glsl */ `
+#ifdef USE_FOG
+if ( vCw.x < 0.0 ) {
+	vec3 cwBlick = normalize( vViewPosition );
+	float cwF = 1.0 - saturate( dot( normal, cwBlick ) );
+	float cwAuf = inverseTransformDirection( reflect( - cwBlick, normal ), viewMatrix ).y;
+	vec3 cwHimmel = fogColor * mix( vec3( mix( ${LACK_GLANZ.boden.toFixed(2)}, ${LACK_GLANZ.haus.toFixed(2)}, smoothstep( -0.12, 0.12, cwAuf ) ) ), mix( vec3( 1.0 ), vec3( 0.62, 0.8, 1.0 ), saturate( cwAuf ) ), smoothstep( 0.15, 0.6, cwAuf ) );
+	vec3 cwTon = diffuseColor.rgb / max( max( diffuseColor.r, diffuseColor.g ), max( diffuseColor.b, 0.02 ) );
+	float cwHell = dot( outgoingLight, vec3( 1.0 ) ) / max( dot( diffuseColor.rgb, vec3( 1.0 ) ), 0.02 );
+	cwF *= cwF * cwF;
+	cwHimmel *= mix( cwTon, vec3( 1.0 ), cwF ) * min( 0.25 + cwHell, 1.0 );
+	outgoingLight = mix( outgoingLight, cwHimmel, ${LACK_GLANZ.steil.toFixed(2)} + ${LACK_GLANZ.flach.toFixed(2)} * cwF );
+}
+#endif
+`;
+if (!THREE.ShaderLib.lambert.fragmentShader.includes(W_ENDE)) throw new Error('curve.js: three.js hat den Lambert-Shader geändert (Lack)');
 if (!THREE.ShaderLib.lambert.vertexShader.includes(W_BEGIN) || !THREE.ShaderLib.lambert.fragmentShader.includes(W_PARS)
   || !THREE.ShaderLib.lambert.fragmentShader.includes(W_COLOR) || !THREE.ShaderLib.lambert.vertexShader.includes('#include <beginnormal_vertex>')) {
   throw new Error('curve.js: three.js hat den Lambert-Shader geändert (weich)');
@@ -795,7 +838,8 @@ export function weich(material, { aussen = false } = {}) {
     before.call(material, shader, renderer);
     Object.assign(shader.uniforms, weichUniforms);
     shader.vertexShader = WEICH_VERT + (aussen ? '#define CW_WEICH_AUSSEN\n' : '') + shader.vertexShader.replace(W_BEGIN, W_BEGIN + WEICH_BEGIN);
-    shader.fragmentShader = WEICH_FRAG + shader.fragmentShader.replace(W_PARS, W_PARS + WEICH_DIRECT).replace(W_COLOR, W_COLOR + WEICH_FUSS);
+    shader.fragmentShader = WEICH_FRAG + shader.fragmentShader.replace(W_PARS, W_PARS + WEICH_DIRECT).replace(W_COLOR, W_COLOR + WEICH_FUSS)
+      .replace(W_ENDE, LACK_HIMMEL + W_ENDE);
   };
   // aussen im Schlüssel: zwei weiche Materialien gleicher Herkunft, eins davon aussen, teilen sonst ein Programm
   material.customProgramCacheKey = () => key.call(material) + (aussen ? '|weich-aussen' : '|weich');

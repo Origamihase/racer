@@ -100,6 +100,7 @@ export class Rain {
     this.lines = new THREE.LineSegments(g, mat);
     this.lines.frustumCulled = false;
     this.lines.visible = false;
+    this.lines.name = 'Regen'; // (die Flimmer-Probe blendet ihn aus und sieht sich die nasse Straße an)
     scene.add(this.lines);
 
     // Gischt

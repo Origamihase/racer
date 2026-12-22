@@ -38,6 +38,7 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
 
 - **Tag und Nacht** folgen der Reiseuhr. Jeder Stream beginnt um 10 Uhr. Von 18 bis 20 Uhr dämmert es,
   nachts leuchten Scheinwerfer, Laternen und Fenster und erhellen Straße, Häuser und Brunnen um sich herum.
+  Im Regen stehen Pfützen auf der Straße, in denen sich Himmel, Autos und Laternen spiegeln.
   Ab 5 Uhr wird es heller, um 7 Uhr ist wieder Tag.
   Der Bildschirm schaltet automatisch auf das dunkle Farbschema.
 - **BrunnenTV XXL:** Jedes Navi-Ziel ist der Hauptbrunnen eines Orts, und das Navi nennt ihn
@@ -206,7 +207,7 @@ Pull Requests zeigt der Bilderbogen dazu, welche Halte anders aussehen als auf `
 | `src/world/` | Autobahn, Himmel, Verkehr (mit Spurwechseln); `xxl/`: die Welt der Reise (Ausfahrten, Landstraßen, Orte, Tafeln, Ladeparks); `kit/`: Stadtbaukasten und Brunnen |
 | `src/models/` | Tesla, Mini Adam, Elsa, Fahrzeuge |
 | `src/cockpit/` | Cockpit, OMI, Mittelbildschirm mit Navi |
-| `src/fx/` | Regen, Tropfen auf der Scheibe, zuckender Wischer, Bild-Effekte |
+| `src/fx/` | Regen, Tropfen auf der Scheibe, zuckender Wischer, Spiegelbilder auf nasser Straße, Bild-Effekte |
 | `src/ui/` | HUD, Chat, Menüs, Shop, Abspann |
 | `src/data.js` | Alle Texte, Insider-Orte, Rahmen, Durchsagen und Shop-Artikel (die Sammlung in `data-sammlung.js`) |
 | `plan/` | Die bindenden Regeln, auf die Kommentare verweisen (z. B. „COMMON.md §9“: Navi und Welt passen zusammen) |

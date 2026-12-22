@@ -11,6 +11,9 @@ import { FANG_LAYER } from '../world/xxl/fangboden.js';
 import { Verkehrslicht } from '../world/xxl/lichtkarte.js';
 import { stillShot, STILL } from '../world/xxl/brunnentv.js';
 import { storePicture, PIC_MAX } from '../save.js';
+import { laternenSpiegeln, Spiegelungen } from '../fx/spiegelung.js';
+import { nassUniforms } from '../world/road.js';
+import { ohneWurf } from '../util.js';
 import { carMatrix, localToWorld, tmpV, tmpV2 } from './kameras.js';
 import { m } from '../scenes/context.js';
 import { SPIEGEL } from '../world/spiegel.js';
@@ -205,6 +208,40 @@ function lichterDerAutos() {
   verkehrslicht.fertig();
 }
 
+const TESLA = { breit: 1.85, hoch: 1.44 }; // der eigene Wagen, ohne Außenspiegel
+let spiegelungen = null;
+/** Das Netz der Spiegelbilder in die Szene hängen, noch unsichtbar: So entsteht sein Programm beim Laden (warmPrograms). */
+export function baueSpiegelungen() {
+  if (spiegelungen) return;
+  spiegelungen = ohneWurf(() => new Spiegelungen(m.xxl.mats.trockenU));
+  m.scene.add(spiegelungen.mesh);
+}
+/**
+ * Im Regen: die Spiegelbilder aller Autos auf der nassen Straße (fx/spiegelung.js), so wie sie in diesem Bild stehen, und
+ * nachts die der Laternen.
+ */
+function spiegelnDerStrasse(cockpitOn) {
+  baueSpiegelungen();
+  laternenSpiegeln(m.xxl.licht);
+  spiegelungen.leeren();
+  if (nassUniforms.uNass.value > 0.02) {
+    const einer = (v, g, k) => spiegelungen.wagen(g.position.x, g.position.y, g.position.z, g.rotation.y, v.length, v.width, v.height, v.farbe ?? 0x8a8f96, v.brake, k);
+    const alle = (autos) => {
+      for (const { v } of autos) if (v.group.visible) einer(v, v.group, v.group.scale.x);
+    };
+    if (m.traffic.group.visible) {
+      alle(m.traffic.cars);
+      alle(m.traffic.oncoming);
+    }
+    alle(m.gegen.cars);
+    if (!cockpitOn) {
+      const e = carMatrix.elements;
+      spiegelungen.wagen(e[12], 0, e[14], Math.atan2(e[8], e[10]), BODY.L, TESLA.breit, TESLA.hoch, 0x0b0c0e, m.tesla.bremst);
+    }
+  }
+  spiegelungen.fertig();
+}
+
 export function renderFrame(cockpitOn) {
   const { renderer, scene, tesla, cockpit, camera, facecam, simT } = m;
   frameNo++;
@@ -215,6 +252,7 @@ export function renderFrame(cockpitOn) {
   m.traffic.formen(camera.position.x, camera.position.z, zoom);
   m.gegen.formen(camera.position.x, camera.position.z, zoom);
   lichterDerAutos();
+  spiegelnDerStrasse(cockpitOn);
   // die weite Schattenkarte (Schatten der Landschaft) gilt für alle Durchgänge dieses Bilds
   m.sky.far.render(renderer, scene, tesla.root);
   // Die erste Kamera dieses Bilds zeichnet die feine Karte. Three setzt needsUpdate danach

@@ -37,7 +37,10 @@ const GRENZE = Number(process.env.FLIMMER_GRENZE || 0.0005); // Anteil flimmernd
 const ZIELE_HIER = ZIELE.slice(0, 3);
 const QUOTE_HIER = { stadt: 1, platz: 1, land: 2, ab: 1, ausfahrt: 1, ramp: 1, 'bruecke-ab': 1 };
 const MUSS_HIER = { stadt: 1, platz: 1, land: 1, ab: 1 };
-const NACHTS = ['stadt', 'platz']; // dort noch einmal bei Nacht: Lampenlicht (world/xxl/lichtkarte.js) liegt still auf der Straße
+// … und dort noch einmal bei Nacht (Lampenlicht, world/xxl/lichtkarte.js) und auf nasser Straße (Pfützen, Spiegelbilder und
+// Lichtstreifen der Laternen, world/road.js und fx/spiegelung.js): Auch das liegt still. Die fallenden Tropfen selbst sind
+// dafür ausgeblendet.
+const LAGEN = { stadt: [{}, { nacht: true }, { nacht: true, regen: true }], platz: [{}, { nacht: true }], ab: [{}, { regen: true }] };
 const NACHT = 23; // die Reiseuhr in Minuten: 0:23 Uhr
 
 let fails = 0;
@@ -100,6 +103,7 @@ async function fahrt(s, vorher) {
       window.__UHR.vor(1000 / 60);
       __MA.step(1 / 60, 1 / 60);
       __MA.traffic.group.visible = false;
+      __MA.scene.getObjectByName('Regen').visible = false;
     }, [TEMPO, vorher || null, i]);
     bilder.push(await s.bild(1));
   }
@@ -155,24 +159,27 @@ try {
       });
       await s.setzen();
       const uhr = await s.ev(() => __MA.game.clock);
-      for (const nachts of NACHTS.includes(h.art) ? [false, true] : [false]) {
-        if (nachts) {
-          await s.ev((u) => {
+      for (const { nacht, regen } of LAGEN[h.art] ?? [{}]) {
+        if (nacht || regen) {
+          await s.ev(([u, r]) => {
             __MA.game.clock = u;
-          }, NACHT);
+            __MA.rain(r);
+          }, [nacht ? NACHT : uhr, regen ? 1 : 0]);
           await s.schritt(0.1);
         }
+        const lage = `${nacht ? ' bei Nacht' : ''}${regen ? ' im Regen' : ''}`;
         const bilder = await fahrt(s);
         const r = auswerten(bilder);
-        const name = `${h.nr} ${h.art}${h.name ? ' ' + h.name : ''}${nachts ? ' bei Nacht' : ''} (vor ${h.ziel}, s = ${h.s})`;
+        const name = `${h.nr} ${h.art}${h.name ? ' ' + h.name : ''}${lage} (vor ${h.ziel}, s = ${h.s})`;
         ergebnis.push({ name, ...r });
         console.log(`${name.padEnd(48)} flimmernd im Mittel ${(r.mittel * 100).toFixed(3)} %, höchstens ${(r.max * 100).toFixed(3)} %`);
         ok(r.mittel <= GRENZE, `${name}: ${(r.mittel * 100).toFixed(3)} % der Bildpunkte flimmern (Grenze ${(GRENZE * 100).toFixed(3)} %)`);
-        if (BILDER) writeFileSync(join(BILDER, `flimmer-${String(h.nr).padStart(2, '0')}-${h.art}${nachts ? '-nacht' : ''}.png`), alsPng(markiert(bilder[bilder.length >> 1], r.haeufig)));
+        if (BILDER) writeFileSync(join(BILDER, `flimmer-${String(h.nr).padStart(2, '0')}-${h.art}${lage.replace(/ bei | im /g, '-').toLowerCase()}.png`), alsPng(markiert(bilder[bilder.length >> 1], r.haeufig)));
       }
       await s.ev((u) => {
         __MA.traffic.passive = false;
         __MA.game.clock = u;
+        __MA.rain(0);
       }, uhr);
     },
     { ziele: ZIELE_HIER, quote: QUOTE_HIER, muss: MUSS_HIER },

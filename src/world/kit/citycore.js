@@ -1092,10 +1092,12 @@ class Part {
    * Fertige Geometrie mit eigenen Farben je Ecke (linear) und Normalen ablegen, mit oder ohne Index: die Laubkronen und
    * Fichten der Orte (kit/baeume.js polsterKrone, fichteKrone). Lage und Normalen folgen der Lage des Bauteils, die
    * Farben bekommen den Bodenschatten wie alle; Stilfilter und Umfärben nicht (die Farben sind schon die der Palette),
-   * auch nicht das Aufhellen nach unten (die dunklen Unterseiten der Polster sind gewollt). Organisch (weich).
+   * auch nicht das Aufhellen nach unten (die dunklen Unterseiten der Polster sind gewollt). Organisch (weich); eine
+   * Geometrie kann in userData.form selbst mitbringen, was sie ist (Lack: models/autobau.js parkNetze).
    */
   geometrie(g, organisch = true) {
     const B = this.bau;
+    const form = g.userData.form ?? organisch;
     const e = B.m.elements;
     const q = B.nm.elements;
     const P = g.attributes.position.array;
@@ -1118,7 +1120,7 @@ class Part {
         this.p.push(e[0] * x + e[4] * y + e[8] * z + e[12], Y, e[2] * x + e[6] * y + e[10] * z + e[14]);
         this.n.push(NX / nl, NY / nl, NZ / nl);
         this.c.push(C[i] * sh, C[i + 1] * sh, C[i + 2] * sh);
-        if (this.f) this.f.push(formWert(B.band ? Y / B.band : null, organisch));
+        if (this.f) this.f.push(formWert(B.band ? Y / B.band : null, form));
         if (this.uv) this.uv.push(WHITE_U, WHITE_V);
         if (this.fl) {
           this.fl.push(0, 0, 0, 0);
