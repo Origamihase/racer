@@ -36,7 +36,7 @@ Gesammelt aus dem Wiki-Export vom 15.11.2026, aus Zeitungs- und Radioberichten u
 
 | Meme | Im Spiel | Quelle |
 | --- | --- | --- |
-| Glücksrad-Spende | Ab und zu spendet jemand fürs Glücksrad (mindestens die Hälfte des führenden Gebots). Am oberen Rand dreht ein kleines Rad über die gebotenen Orte, wo es stehen bleibt, ist das neue Navi-Ziel. | Wiki: Live-Bereich, Glücksrad |
+| Glücksradspende | Selten, und erst nach BrunnenTV an zehn verschiedenen Orten, spendet jemand fürs Glücksrad (mindestens die Hälfte des führenden Gebots). Am linken Rand dreht dann ein Rad mit fünf bis acht zufälligen Orten, auf die in diesem Spielstand je geboten wurde; auf dem Handy nimmt es so lange den Platz des Chats. Wo es stehen bleibt, ist das neue Navi-Ziel. Im Chat zitiert jemand Adam: „Ich liebe Glücksräder!“ | Wiki: Glücksrad<br>[Essen 11.10.2018, Zusammenfassung](https://youtu.be/IiaUppeq5as?t=109)<br>[gamescom 2026](https://youtu.be/wULHsTAhAIo?t=34) |
 | Adam lernt Wischwasser kennen | Jeder Wisch kostet Wischwasser. Ist der Tank leer, zieht der Wischer nur noch Schlieren, OMI sagt es einmal, der Chat lacht. Am Ladestopp füllt Mini Adam nach. | Wiki: 21.08.2021, Heimfahrt mit Mond |
 | Trier, das ewige Ziel | Trier wird seltener geboten, der Chat glaubt nicht daran. Kommt Mini Adam doch an, gibt es Jubel, eine Durchsage und eine Zeile im Abspann. | Wiki: Schlössertour 23.01.2021, Moseltour 13.02.2021 |
 | Pizzaautomat defekt | In jedem Ladepark und an den Rasthöfen steht ein Pizzaautomat mit Zettel „DEFEKT“, der Chat spottet beim Laden. | Wiki: 12.04.2022 |
