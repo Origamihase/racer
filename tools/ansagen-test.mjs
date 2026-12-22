@@ -25,6 +25,7 @@
 import { mainSource, gameSource } from './lib/main-source.mjs';
 import { readFileSync } from 'node:fs';
 import * as DATA from '../src/data.js';
+import { ORT_DURCHSAGEN } from '../src/data-orte-durchsagen.js';
 import { ZUFRIEDEN } from '../src/game/satisfaction.js';
 import { SPORT } from '../src/game/rubriken.js';
 import { MOOD_START, Economy, CHEER } from '../src/game/economy.js';
@@ -804,7 +805,8 @@ function folgenMitschreiben(game, log, seed, episodes) {
   const RULES = [
     [/Autobahn|Rechts fahren|Raststätte|Überhol/, 'ab'],
     [/Full HD|Bild (ist|und)|so scharf|kein Funkloch/, 'netz'],
-    [/Regen|regnet/, 'regen'],
+    // (nicht die Stadt Regensburg)
+    [/Regen(?!sburg)|regnet/, 'regen'],
     [/langsam|Schnecke|Traktor|Pommes werden kalt|mehr Strom|Laster haben/, 'langsam'],
     [/10 € mehr|Navi-Ziel ändert|stabilisiert/, 'offen'],
     [/Wann sind wir da|bald da|noch an\?|kommt bestimmt ein Brunnen/, 'ziel'],
@@ -827,6 +829,8 @@ function folgenMitschreiben(game, log, seed, episodes) {
     'Schneller! Adam guckt eh alles in 1,5-fach, „normale Menschen reden viel zu langsam“ ⏩',
     'Mehr Tempo! Adam lief 2017 im Regen 100 m in rund 13,79 s, das geht doch 🏃',
     '[land] Nur Landstraße? Adam behauptete mal: „Es gibt gar keine Autobahn ins Saarland“ 😂',
+    // (data-orte-durchsagen.js: der Brunnen heißt so)
+    'Psst. Der Schneckenbrunnen in Dreieich ist schneller als die Schranke.',
   ]);
   const general = { ambient: CHAT.ambient, cheerful: CHAT.cheerful, restless: CHAT.restless, flott: CHAT.flott, schneller: CHAT.schneller, meme: CHAT.meme, levels: STUDIO.levels.flat(), short: STUDIO.short.flat() };
   const tags = (l) => (l.startsWith('[') ? l.slice(1, l.indexOf(']')).split(' ') : []);
@@ -839,11 +843,12 @@ function folgenMitschreiben(game, log, seed, episodes) {
       for (const [re, key] of RULES) if (re.test(untag(line)) && !FREE.has(line)) ok(t.includes(key), `${name}: „${line}“ behauptet etwas (${key}) ohne Stichwort`);
     }
   }
-  for (const d of DURCHSAGEN) {
+  // (samt den eigenen Durchsagen der Orte, data-orte-durchsagen.js)
+  for (const d of [...DURCHSAGEN, ...Object.values(ORT_DURCHSAGEN).flat()]) {
     audited++;
     const when = d.when ? d.when.split(' ') : [];
     ok(when.every((k) => k in FACTS), `Durchsage mit unbekanntem when: ${d.text}`);
-    for (const [re, key] of RULES) if (re.test(d.text)) ok(when.includes(key), `Durchsage „${d.text}“ behauptet etwas (${key}) ohne when`);
+    for (const [re, key] of RULES) if (re.test(d.text) && !FREE.has(d.text)) ok(when.includes(key), `Durchsage „${d.text}“ behauptet etwas (${key}) ohne when`);
     ok(!/Ich biete|Neues Ziel/.test(d.text), `Durchsage gibt ein Gebot vor, das es nicht gibt: ${d.text}`);
   }
   // … und spaet an der Reiseuhr (game.clock, Start 10 Uhr): Die dunkle Landstraße kommt ab 20 Uhr bis zum Ende der Nacht
