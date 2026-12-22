@@ -182,7 +182,8 @@ export const MUSTER_LINES = {
   endlich: ['Na endlich ist der vorbei 😅', 'Tschüss, Drängler 👋', 'Und weg ist er'],
   omiSchwer: 'Achtung, Schwertransport voraus auf der rechten Spur. Da ist ein Brunnen drauf.',
   schwer: ['Ein Brunnen auf Reisen! ⛲🚛', 'Zieht Herr Schönnbrun um? 😂', 'BrunnenTV unterwegs-Edition', 'Hupen! Der Brunnen will gegrüßt werden 📯',
-    'Wie viele Brunnen passen auf einen Lkw? Einer.', 'Das ist der schönste Lkw der Welt 😍'],
+    'Wie viele Brunnen passen auf einen Lkw? Einer.', 'Das ist der schönste Lkw der Welt 😍',
+    '„Sorry, ich habe Karton. Schwertransporter hier!“ 🚛😂'],
   gruss: ['Der Brunnen grüßt zurück ⛲👋', 'Gruß angekommen! 📯', 'Schönster Gruß des Tages', 'Der Fahrer winkt! 😄'],
   tschuess: ['Tschüss, reisender Brunnen 👋⛲', 'Gute Reise, Brunnen!', 'Der Brunnen kommt hoffentlich gut an 🙏'],
 };
@@ -190,17 +191,60 @@ export const MUSTER_LINES = {
 // Baustelle (game/baustelle.js): omi kündigt sie an (das Schild steht einen Kilometer davor) · chatSign danach ·
 // chatStart an den ersten Baken · touch eine Bake gestreift · clean sauber durch (cleanFast: mit Tempo) · messy mit
 // Berührungen ({n}: so viele)
+// Was in „…“ steht, fiel wirklich so in einem Stream (22.12.2026; die Fundstelle jeder Zeile steht im Wissensarchiv unter
+// pruefung/chat-5000/quellen.md, wie bei data-chat.js).
 export const BAUSTELLE_LINES = {
   omi: 'Achtung, Baustelle in einem Kilometer. Die linken Spuren sind gesperrt, bitte rechts einordnen.',
-  chatSign: ['Baustelle 🚧', 'Oh nein, eine Baustelle 😩', 'Jetzt wird es eng 😬', 'Baken-Slalom! 🚧🚧🚧', 'Rechts rüber, Mini Adam!'],
+  chatSign: ['Baustelle 🚧', 'Oh nein, eine Baustelle 😩', 'Jetzt wird es eng 😬', 'Baken-Slalom! 🚧🚧🚧', 'Rechts rüber, Mini Adam!',
+    'Baustelle! „Hey, Chat, wirklich! Ich liebe Pylonen.“ 🚧😍',
+    'Baustelle? „Das ist ein Filmset. Ihr habt gedacht, hier sind Bauarbeiten, ne?“ 🎬',
+    'Spuren gesperrt? „Aber wie wollen sie eine Straße absperren, in der wir schon stehen?“ 🚧',
+    'Baustelle! „Zum Glück kommt ein Sicherheitstyp in Warnweste, das beruhigt mich“ 🦺',
+    'Baustelle! Adam mit Bauhelm: „Also lohnt es sich, wenn ich jetzt damit weglaufe?“ 👷',
+    'Willkommen bei „BaustellenTV“! 🚧📺',
+    'Links gesperrt. „Ist doch logisch. Damit man da nicht durch kann.“ 🚧',
+    'Baustelle! „Kannst du mir eigentlich sagen, was die hier seit fünf Jahren bauen?“ 🚧',
+    'Baustelle! „Habt ihr Bock auf so ein paar Schilder? Verkauf ich euch.“ 🚧😂',
+    'Wie auf Malta 2018: „einfach Baustellen ohne Ende“ 🚧',
+    'Baustelle! Adam 2018 über eine Kette: „Die sinnloseste Absperrung in Ingolstadt“ ⛓️😂',
+  ],
   chatStart: ['Ganz ruhig jetzt 🙏', 'Nicht die Baken küssen 😅', 'Präzisionsarbeit gefragt 🎯', 'Schön in der Gasse bleiben',
-    'Ich halte die Luft an 😮‍💨'],
-  touch: ['Bake! 🚧😬', 'Die Bake hat gewackelt 😂', 'Zack! Chat, wir stellen das gleich wieder auf 🚧', 'Bauarbeiter sind sauer 👷', 'Ups, das war eng'],
-  clean: ['Sauber durch! 👏', 'Keine Bake berührt 🫡', 'Wie auf Schienen 🚆', 'Präzise! 🎯', 'Baustellen-Profi 👷‍♂️'],
-  cleanFast: ['Und das mit Tempo! 🔥', 'Sauber UND schnell 😱', 'Baustellen-Rennfahrer 🏁', 'Keine Bake, volles Tempo 👏'],
+    'Ich halte die Luft an 😮‍💨',
+    'Jetzt der Slalom! „Hast du ausreichend trainiert?“ 🚧',
+    'Eng hier. „Ja, wirklich sehr direkte Nachbarn.“ 🚧😬',
+    '„Das ist wieder so was, was dann zu Hause so richtig einfach aussieht, ne?“ 🚧😅',
+    'Baken, Baken, Baken: „Guck mal, das ist ein Labyrinth.“ 🚧',
+    'Adam 2017 mit Bauhelm: „Hallo Kollegen. Na, ich mache die nächste Schicht.“ 👷',
+  ],
+  touch: ['Bake! 🚧😬', 'Die Bake hat gewackelt 😂', 'Zack! Chat, wir stellen das gleich wieder auf 🚧', 'Bauarbeiter sind sauer 👷', 'Ups, das war eng',
+    'Bake! „Okay, tat doch weh.“ 🚧😬',
+    'Bake? „Da ist wohl was umgefallen gerade.“ 🚧😂',
+    '„Ach so, oh. Oh, ich wollte es nicht.“ 🚧🙈',
+    'Bake! „Dafür entschuldige ich mich im Namen aller Beteiligten, die nichts damit zu tun haben“ 🚧',
+    'Wieder aufstellen wie 2017 in Hannover: „Wir können ja auch mal was Gutes tun hier.“ 🚧',
+    'Bake! „Ich dachte, die sind ein bisschen stabiler. So ein Ärgernis.“ 🚧😂',
+  ],
+  clean: ['Sauber durch! 👏', 'Keine Bake berührt 🫡', 'Wie auf Schienen 🚆', 'Präzise! 🎯', 'Baustellen-Profi 👷‍♂️',
+    'Keine Bake berührt! „Wir brechen gerade den … Rekord.“ 🏆',
+    'Keine Bake berührt! „Leute, immer verantwortungsvoll fahren“ 👏',
+    'Sauber durch! „Aber schon eine schöne Baustelle.“ 🚧😍',
+  ],
+  cleanFast: ['Und das mit Tempo! 🔥', 'Sauber UND schnell 😱', 'Baustellen-Rennfahrer 🏁', 'Keine Bake, volles Tempo 👏',
+    '„Oh, das ging ja schnell.“ Und keine Bake berührt 🏁',
+    'Keine Bake, volles Tempo: „Ich bin ein professioneller Stuntman, weißt du?“ 🤸',
+    'Sauber durch, und „gefühlt viermal bis fünfmal so schnell“ wie ich 🏁',
+  ],
   // ({baken}: „1 Bake“ oder „3 Baken“ – Audit 11 R4-Q2: „1 Baken umarmt“; {n}: die Zahl)
   messy: ['{baken} umarmt 😂', 'Die Baustelle hat Spuren hinterlassen: {n} Mal Kratz 🚧', 'Nächstes Mal ohne Baken-Kuscheln 😅',
-    'Die Bauarbeiter schicken eine Rechnung 👷📄'],
+    'Die Bauarbeiter schicken eine Rechnung 👷📄',
+    '{baken} schief. „Wie teuer seid ihr Pylonen wirklich?“ 🚧',
+    '{baken} mitgenommen: „Ja, hat so semi geklappt.“ 😅',
+    '{baken} gestreift. „Entschuldigung. Unprofessionell von mir.“ 🚧😂',
+    '{baken} verschönert: „Ich versuche … ein bisschen was Künstlerisches reinzubringen“ 🎨',
+    '„Wir haben abgerissen. Im wahrsten Sinne des Wortes. Nicht alles, aber ein bisschen.“ 🚧😂',
+    '{baken} umsortiert: „Wie viel habe ich unordentlich gemacht?“ 🙈',
+    '„Oh nein, Abbruch wieder. Wir müssen komplett neu drehen jetzt.“ 🎬😂',
+  ],
 };
 
 // Spontan-Wetten (game/wetten.js): text je Wette ({k}, {secs}, {kmh}, {ort}, {min}, {dauer}) · angebot im Chat
@@ -782,7 +826,7 @@ export const CHAT = {
   pledge: ['Wenn {wenn}, spende ich {betrag}!', '{betrag} von mir, wenn {wenn} 🤝', 'Challenge: {betrag}, wenn {wenn}',
     'Ich leg {betrag} drauf, wenn {wenn}', 'Deal: {betrag} in die Kasse, sobald {wenn}'],
   speedMark: ['{kmh} km/h! 🚀', 'Tempo {kmh}, festhalten!', '{kmh}!!! Der Akku weint',
-    '{kmh} km/h. Mini Adam hat die Gefahr heruntergespielt 😂', 'Tacho sagt {kmh} 👀', '{kmh} km/h und das Plüsch flattert'],
+    '{kmh} km/h. Mini Adam hat die Gefahr heruntergespielt 😂', 'Tacho sagt {kmh} 👀', '{kmh} km/h und der Plüsch flattert'],
   stuck: ['Wir kleben am Vordermann 😅', '[ab linkszu] Jetzt bräuchten wir die linke Spur 🙏', 'Schöne Rückleuchten, aber …',
     'Der vor uns hat es nicht eilig', 'Ich kenn sein Kennzeichen schon auswendig'],
   clean: ['Sauber gefahren 👌', 'Zu sauber für die Clip-Compilation 😂', 'Fahrschule Mini Adam', 'So fährt ein Profi',
@@ -843,7 +887,7 @@ export const CHAT = {
   nearMiss: ['WAS WAR DAS 😱', 'Knapp!!!', 'Millimeterarbeit', 'CLIP!', 'Clip it!', 'Puh…', 'Mutig!', 'Zentimeter! 📏',
     'Wie auf Schienen 🚄', 'Saubere Lücke!', 'Durch! 👌', 'Mini Adam hat die Gefahr heruntergespielt 😅',
     'Präzise wie ein Uhrwerk ⏱️', 'Ich hab die Luft angehalten', 'Gefahr, Gefahr! … heruntergespielt 😂',
-    'Das Plüsch hat Nerven aus Stahl'],
+    'Der Plüsch hat Nerven aus Stahl'],
   // mehrere haarscharfe Manöver kurz hintereinander (Game.onNearMiss, MANOEUVRE): der Chat rastet aus
   nearMissSerie: ['Der ist heute nicht zu bremsen 🔥', 'Slalom-Weltmeister! 🏆', 'CLIP IT, CLIP IT, CLIP IT 🎬',
     'Ich kann nicht hinsehen 🙈', 'Das ist kein Stream, das ist ein Actionfilm 🎬', 'Mini Adam im Tunnel 🌀', 'WAS GEHT HIER AB 😱🔥',
@@ -1301,7 +1345,7 @@ export const STUDIO = {
     ],
     tempo: [
       '{kmh} Sachen. Im Chat hält sich jemand an der Tischkante fest.',
-      'Tacho {kmh}. Der Chat jubelt, und das Plüsch flattert.',
+      'Tacho {kmh}. Der Chat jubelt, und der Plüsch flattert.',
       '{kmh} auf der Uhr. So schnell war heute noch keiner.',
       'Neue Bestmarke, {kmh}. Der Chat feiert jeden Kilometer.',
     ],
@@ -1736,7 +1780,7 @@ export const BOARD = {
   funkloch: ['Verbindung schwach. Mobilfunk wird neu gebündelt.', 'Verbindung schwach. Alle fünfzehn SIM-Karten werden neu gebündelt.',
     'Funkloch. Dreizehn SIM-Karten waren nicht genug.', 'Funkloch. Der Hausmeister von La Famila war es diesmal nicht.'],
   reverse: 'Rückwärtsgang eingelegt.',
-  reverseEnd: 'Weiter zurück geht es hier nicht. Bitte wieder vorwärts fahren.',
+  reverseEnd: 'Weiter zurück geht es hier nicht. Bitte wieder vorwärtsfahren.',
 };
 
 // ---------------------------------------------------------------------------

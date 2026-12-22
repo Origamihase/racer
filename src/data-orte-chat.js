@@ -344,6 +344,7 @@ export const ORT_CHAT = {
     'Bergen oder Bergenhus? Adam fand Bergenhus „sympathischer“, so kam es in den Titel 🗺️',
     'Bergen 2023: Eine Ziege will ans Mikrokabel. „Nein, lass mich in Ruhe, falsche Bude!“ 🐐',
     'Fischmarkt Bergen, Adam sieht einen Fischkopf: „Ich hab doch keinen Bock mehr auf Fisch“ 🐟',
+    'Hoch über Bergen, „nicht gerade schnell zu erreichen“: ein Baden-Württemberg-Aufkleber 😂',
   ],
   Berlin: [
     'Berlin laut Adam: „nicht schön, aber einfach wild. Da kann ich immer sein, wer ich bin.“',
@@ -395,6 +396,7 @@ export const ORT_CHAT = {
     'Was ist hinter dem Bauzaun? „Da endet Bielefeld.“ Mehr wurde nicht gebaut 🚧',
     'Bielefeld im Februar 2018, kein Schnee. Dann eben ein Häufchen, extra besorgt ❄️',
     'Bielefeld 2018: Der Pappkarton-Sprung war echt. Über die Stadt reden wir noch 📦',
+    'Bielefeld: „Ein witziger Brunnen. Schade, dass er aus ist.“ – „Ja, schade.“ ⛲',
   ],
   Bilbao: [
     'Bilbao 2019: Infotafel voller Fehler. „Bitte sagt nie wieder was wegen meinem Englisch“',
@@ -910,6 +912,7 @@ export const ORT_CHAT = {
     'Erfurt: Adam bietet einer Ente 5 €. „Ich dachte, die Tiere kapieren das wenigstens“ 🦆💶',
     'Erfurt: „Ich wollte die Enten anlocken, nicht euch.“ Mit einem Quietschschwein 🐷🦆',
     'Erfurter Cosplay-Messe: Die Umarmung galt gar nicht Adam. Kurz mal so tun, als wär nix 🤗😅',
+    'Erfurt 2024: Adam verspricht einer Cosplayerin „eine Kontaktlinsenschutzfolie“ 👁️😂',
   ],
   Erkelenz: [
     'Erkelenz 2023: Adam steht am Rand vom Tagebau. Das tiefste Schlagloch von NRW 🕳️😳',
@@ -2455,7 +2458,7 @@ export const ORT_CHAT = {
     'Leihboot am Chiemsee: „Illegal, ich fahr gleich illegal. 12,8. Schneller, schneller“ 🚤',
     'Wie verfährt man sich auf einem See? Adam: „Weil hier links und rechts Bäume sind“ 🌳',
     'Chiemsee-Umfrage 2018: 10 tippen, Adam fällt ins Wasser. 13 tippen auf die Kamera 📹💦',
-    'Taxi zur Insel? „Ich würde das Auto nehmen, was Sie da auf der Abbildung drauf haben“ 🚕🏝️',
+    'Adam bestellte am Chiemsee ein Taxi zur Fraueninsel. Antwort: „Ich habe kein Boot.“ 🚕🏝️',
   ],
   Prora: [
     'Prora: angeblich der entfernteste Ort per Bahn – rund neun Stunden hin und zurück 🚆',
@@ -2823,7 +2826,7 @@ export const ORT_CHAT = {
     'Speyer: Am Stand ist Brezel falsch geschrieben. Für Adam klar, warum da keiner kauft 🥨',
     'Speyer, 5. Januar: Adam wollte nichts Süßes mehr. Gilt erst ab chinesischem Neujahr 🧇',
     'Adam in Speyer über den Dom: „das Einzige, also eines der vielen Sachen, die Sie haben“ ⛪😅',
-    'Speyer hat im Januar noch auf: „ein Anwärter auf den spätesten Weihnachtsmarkt“ 🎄',
+    'Speyers Weihnachtsmarkt geht bis in den Januar: „ein Anwärter auf den spätesten …“ 🎄',
   ],
   'St. Goar': [
     'Die Loreley lockt mit Gesang. Und Adam kommt mit Mikrofon. Arme Schiffer 🎤',
@@ -2905,7 +2908,7 @@ export const ORT_CHAT = {
     'EM 2024 in Stuttgart: Fan tippt 2:1 für Spanien in Minute 119. Exakt so kam es ⚽😳',
     'Glasboden in Stuttgart: Adam fragt nach dem Höchstgewicht. Tabu sind nur Stöckelschuhe 👠',
     '2.000 Abos, und wenn viele abspringen? Adam: Pulver einsammeln, heimfahren, weinen 😭💙',
-    'Stuttgarts Bahnhof zum Parkplatz machen? „Ich glaube, der fährt einfach nicht viel Bahn.“ 🚆',
+    'Stuttgarts Bahnhof als Parkplatz, schrieb einer. „Der fährt einfach nicht viel Bahn.“ 🚆😂',
   ],
   'Sisä-Savon seutukunta': [
     'Finnland 2025: fünf Streams an einem Tag, einer davon in Suonenjoki. Advent im Akkord 🎄',
@@ -3078,6 +3081,7 @@ export const ORT_CHAT = {
     'Im Brunnen von Valletta liegt „die einzige Pfandflasche Maltas“. Pilotprojekt, 25 Cent 🍾⛲',
     'Valletta 2018: Einer schreibt langweiligster Stream, einer bester Stream. Ausgeglichen ⚖️',
     'Münzen im Brunnen von Valletta. Theorie im Stream: Falschgeld, das die Polizei entsorgt 🪙⛲',
+    'Malta 2018, Adam liest ein Schild sehr frei vor: „Zu Fuß gehen ist nicht erlaubt.“ 🚶😂',
   ],
   Vancouver: [
     'Vancouver 2023: erster Stream aus Kanada, gleich die Nummer 700 🇨🇦',
@@ -3287,9 +3291,10 @@ export const ORT_CHAT = {
     'Laut Durchsage weht der Wind in Wolfsburg nur in eine Richtung. Einbahnwind quasi 🌬️',
     'Wolfsburg 2018: Adam sucht ein La Famila. Antwort eines Passanten: Nö, in Gifhorn 🛒😂',
     '„Nicht mal das Outlet findet man hier ohne Auto.“ Wolfsburg 2018. Diesmal haben wir eins 🚗',
+    'Adam 2018: „Oder hat einfach Wolfsburg keine Blitzer?“ Verlass dich nicht drauf 📸',
   ],
   Worms: [
-    'Worms 2021: Start unter der Nibelungenbrücke, Ende oben drauf, schon in Hessen 🌉',
+    'Worms 2021: Start unter der Nibelungenbrücke, Ende obendrauf, schon in Hessen 🌉',
     'Ortswahl 2018: „Worms rollt das Feld von hinten auf.“ Gewonnen hat dann Malente 😅',
     'BrunnenTV aus Worms 2021: Es ist „wichtig, dass bestimmte Brunnen richtig laufen“ ⛲😌',
     'Siegfried aus Worms hatte was gegen Drachen. IceDrache fährt da lieber schnell vorbei 🐉⛲',
@@ -3304,6 +3309,7 @@ export const ORT_CHAT = {
     'Das Video vom Wuppertal-Stream kam nie in die Mediathek. Hängt wohl in der Schwebebahn 🚝',
     'Wuppertal 2019: der einzige Stream, bei dem auch das Bild geschwebt hat 🚝',
     'LIVE-Tour 2017: Wahrzeichen von Wuppertal angekündigt, dann war es doch Dortmund 🚝',
+    '[unterwegs] Nach Wuppertal? „Sag doch mal, wie deine Oma heißt, dann fahren wir da hin.“ 👵',
   ],
   'Wurster Nordseeküste': [
     'Therapiedinos am Deich 2026: Klaus und Detlef machen sich gut, Fridolin noch nicht 🦖',

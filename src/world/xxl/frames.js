@@ -23,6 +23,8 @@ export class FrameView {
     this.props = null;
     this.propSig = null;
     this.propRef = null;
+    // Gras und Blumen am Rand, rund um den Wagen (saum.js)
+    this.saum = null;
   }
 
   /** Scherung {a, b} des Rahmens und Spielerposition s. */

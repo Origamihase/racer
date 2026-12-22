@@ -70,6 +70,8 @@ export function warmPrograms() {
   bogen.userData.set(1);
   bogen.position.set(0, -50, 0);
   warmGroup.add(bogen);
+  // Gras und Blumen am Rand (xxl/saum.js): Steht der Wagen beim Start in einem Ort, wächst dort keins
+  xxl.saum.muster(warmGroup);
   scene.add(warmGroup);
   // Bild und Hilfslinien der Rückfahrkamera (Audit 11, Befund L2): Sie baut sich erst beim ersten R, ihre Programme
   // entstanden sonst beim ersten Einparken. Ein Muster mit denselben Materialien im Cockpit, ohne Zufall des Spiels

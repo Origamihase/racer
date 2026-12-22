@@ -1235,7 +1235,8 @@ export class UI {
   /** Das Beweisfoto von einem gefundenen Schild (main/beweisfoto.js): titel, was gefunden ist, und wo. */
   beweisfoto(url, titel, ort) {
     // (eine Zeile von höchstens 31 Zeichen, wie unter dem Blitzerfoto: „Bad Homburg vor der Höhe“ steht allein da)
-    this.polaroid(this.beweise, { url, alt: titel, ort }, '📸 ' + titel, ort.length > 19 ? ort : 'Gefunden in ' + ort);
+    const wo = 'Gefunden ' + vorOrt('in', ort);
+    this.polaroid(this.beweise, { url, alt: titel, ort }, '📸 ' + titel, wo.length > 31 ? ort : wo);
   }
 
   /** Das Selfie vor La Famila (main/selfie.js): titel und eine Zeile darunter. */

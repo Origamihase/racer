@@ -722,7 +722,6 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
    liefen dort in den hellen Himmel); darunter bleibt der Streifen für den Wagen frei */
 @media (orientation: portrait) {
   .screen-title { align-items: flex-start; background: linear-gradient(180deg, rgba(6,7,10,0.8) 0%, rgba(6,7,10,0.6) 42%, rgba(6,7,10,0) 66%); }
-  .title-card .title-stats { text-shadow: 0 1px 3px rgba(0,0,0,0.85); }
 }
 /* Handy hochkant: enger gesetzt, damit die Zahlen vor dem Himmel stehen und nicht auf dem hellen Horizont */
 @media (orientation: portrait) and (max-height: 900px) {
@@ -731,12 +730,14 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
   .title-card .menu .btn { padding-block: 9px; }
   .title-card .title-stats { margin-top: 14px; }
 }
-/* niedrige Fenster quer (1280 × 720): auch dort etwas enger, und unten bleibt der Streifen des Tastenhinweises frei */
-@media (orientation: landscape) and (min-height: 561px) and (max-height: 780px) {
+/* niedrige Fenster quer (kleine Laptops: 1366 × 768 und 1536 × 864, davon nimmt der Browser gut 130 Zeilen): auch dort etwas
+   enger, die sechs kleinen Einträge paarweise, und unten bleibt der Streifen des Tastenhinweises frei. Untereinander passten die
+   acht Knöpfe nicht hinein, und der Hinweis stand auf „Feedback“ oder auf den Zahlen (Code-Audit 11 R63-A6) */
+@media (orientation: landscape) and (min-height: 561px) and (max-height: 930px) {
   .screen-title { padding-bottom: 52px; }
   .title-card h1 { font-size: clamp(54px, 7vw, 88px); margin: 8px 0 4px; }
   .title-card .tagline { margin: 6px 0 16px; }
-  .title-card .menu { gap: 7px; }
+  .title-card .menu { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; max-width: 460px; }
   .title-card .title-stats { margin-top: 16px; }
 }
 /* kurze Handys hochkant (375 × 667): kompakte Karte, damit unter den Knöpfen Platz für den ganzen Wagen bleibt */
@@ -749,13 +750,18 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
   .title-card .title-stats { margin-top: 10px; font-size: 13px; }
   /* die sechs kleinen Einträge paarweise unter „Losfahren“: So bleiben die Zahlen vor dem Himmel */
   .title-card .menu { display: grid; grid-template-columns: 1fr 1fr; }
-  .title-card .menu .btn.primary { grid-column: 1 / -1; }
   .title-card .menu .btn:not(.primary) { padding-inline: 10px; }
 }
 .menu { display: flex; flex-direction: column; gap: 9px; align-items: stretch; max-width: 330px; }
 .menu.row { flex-direction: row; flex-wrap: wrap; max-width: none; margin-top: 18px; }
+/* Titel: Wo die Knöpfe in Spalten stehen, gehen der erste und der letzte über die ganze Breite (unter „Feedback“ steht noch eine Zeile) */
+.title-card .menu .btn.primary, .title-card .menu .btn.feedback { grid-column: 1 / -1; }
 /* (die Zahlen dürfen breiter werden als die Karte: In der Reise sind es vier, und sie bleiben in einer Zeile, wo Platz ist) */
 .title-stats { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 22px; color: #e1e4ea; font-size: 15px; font-weight: 600; width: max-content; max-width: min(760px, calc(100vw - 56px)); }
+/* Die Zeile reicht über das Dunkel links hinaus wie der Tastenhinweis darunter, auf dem Handy quer auch die dritte Spalte der
+   Knöpfe: Hell auf dem hellen Ladeplatz war „Start Erlensee“ in 844 × 390 und 1280 × 720 kaum zu lesen (Code-Audit 11 R63-A1) */
+.title-stats, .title-hint { text-shadow: 0 1px 3px rgba(0,0,0,0.9), 0 0 4px rgba(0,0,0,0.7), 0 0 10px rgba(0,0,0,0.6); }
+.screen-title .menu .btn { text-shadow: 0 1px 3px rgba(0,0,0,0.6); }
 /* quer reicht die Zeile sonst bis in die Ecke unten rechts, und auf niedrigen Handys liegt dort „Beta“ (.title-beta)
    auf ihr („Start Erlensee“ in 844 × 390, „0 von 427 Orten“ in 667 × 375; Code-Audit 11 R26-B2): rechts Platz für das
    Schild lassen */
@@ -763,7 +769,7 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 .title-hint { position: absolute; bottom: 18px; left: clamp(20px, 6vw, 110px); color: var(--sub); font-size: 13px; }
 /* steht im Titel ein Hinweis (Erstattung, gebuchter Stream), wird die Karte höher: Der Tastenhinweis macht Platz */
 .screen-title.has-note .title-hint { display: none; }
-@media (orientation: landscape) and (min-height: 561px) and (max-height: 780px) {
+@media (orientation: landscape) and (min-height: 561px) and (max-height: 930px) {
   .screen-title.has-note { padding-bottom: var(--scr-pad); }
 }
 /* Vollbild (src/ui/fullscreen.js): im Titel oben rechts in der Ecke, in der Pause neben der Überschrift; auf dem
@@ -1163,14 +1169,16 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   .menu .btn { padding: 8px 14px; font-size: 15px; }
   .summary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 8px 0; }
   .sum { padding: 5px 9px; }
-  /* Titel: Logo, Untertitel und alle Knöpfe passen ohne Scrollen – „Losfahren“ über die ganze Breite, die sechs übrigen
-     Einträge in drei Spalten darunter */
+}
+/* Titel: Logo, Untertitel und alle Knöpfe passen ohne Scrollen – unter „Losfahren“ stehen die sechs kleinen Einträge in
+   drei Spalten (am Rechner bis 640 Zeilen: 1366 × 768 mit Lesezeichenleiste) */
+@media (max-height: 560px), (orientation: landscape) and (max-height: 640px) {
   .title-card h1 { font-size: 44px; margin: 4px 0 2px; }
   .title-card h2 { font-size: 18px; }
-  .tagline { margin: 4px 0 10px; font-size: 14px; }
-  .title-stats { margin-top: 10px; font-size: 13px; }
-  .title-card .menu { display: grid; grid-template-columns: repeat(3, 1fr); width: 520px; max-width: 100%; }
-  .title-card .menu .btn.primary { grid-column: 1 / -1; }
+  .title-card .tagline { margin: 4px 0 10px; font-size: 14px; }
+  .title-card .title-stats { margin-top: 10px; font-size: 13px; }
+  .title-card .menu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 560px; max-width: 100%; }
+  .title-card .menu .btn { padding-block: 8px; font-size: 15px; }
   .title-card .menu .btn:not(.primary) { padding-inline: 10px; }
 }
 /* --- HUD auf kleinen Formaten (Handy quer und hochkant): beide Streifen kompakt ------------------------------- */

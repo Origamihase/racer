@@ -26,6 +26,7 @@ import { Bridges, bridgesOf, inWater } from './bridges.js';
 import { RiverBands, bandsOf, inBand } from './riverbands.js';
 import { Fangboden } from './fangboden.js';
 import { PropSet, PROP, addProp, forestSide, openSide, fieldSide, houseSide, hamletSide, meadowSide } from './forest.js';
+import { Saum } from './saum.js';
 import { sectionCover, coverKindAt } from './landcover.js';
 import { fieldsOf, inField } from './fieldplan.js';
 import { Junctions, closeLine } from './junction.js';
@@ -80,6 +81,7 @@ export class XxlWorld {
       if (v.props) v.props.fill([], 0);
       v.propSig = null;
       v.propRef = null;
+      this.saum.frei(v);
     };
     this.mats = new RoadMaterials();
     this.junctions = new Junctions(this);
@@ -89,6 +91,7 @@ export class XxlWorld {
     this.boards = []; // s der Tafeln am Rand der gezeichneten Autobahn (Szenerie hält dort Abstand)
     this.shear = new Map();
     this.pieces = new Map();
+    this.abgleiche = 0; // so oft hat sync die Stücke abgeglichen (saum.js)
     this.wantKeys = new Set();
     this.events = [];
     this.listeners = [];
@@ -98,6 +101,8 @@ export class XxlWorld {
     // Orte und Brunnen aus dem Stadtbaukasten
     this.towns = new Towns(this.root);
     this.licht = new Lichtkarte();
+    // Grasbüschel und Wiesenblumen am Rand, rund um den Wagen
+    this.saum = new Saum(this);
     // Brücken mit Wasser und Ufern (Materialien und Wasser des Stadtbaukastens)
     this.bridges = new Bridges(this.towns.kit, this.root);
     // Flüsse neben der Straße (riverbands.js), mit denselben Böschungen
@@ -222,6 +227,7 @@ export class XxlWorld {
     this.ground.setHoles(this.towns.band, this.mergeHoles());
     this.updateRoad(s);
     this.junctions.update(s, wet);
+    this.saum.update(s, x);
     if (this.maskAutobahn !== this.maskOn) this.setMask(this.maskAutobahn);
   }
 
@@ -276,7 +282,7 @@ export class XxlWorld {
     for (const it of this.signs.items.values()) it.group.visible = !on || ((!this.view || it.frame !== this.view.frame) && this.frameOwn(it.frame, after));
     for (const p of this.pieces.values()) p.group.visible = !on || (p.path === T.cur && p.sec.s0 < after);
     for (const t of this.towns.items.values()) t.hidden = on && !(t.path === T.cur && t.sec.s0 < after);
-    for (const fv of this.frames.byId.values()) if (fv.props) fv.props.group.visible = !on || this.frameOwn(fv.id, after);
+    for (const fv of this.frames.byId.values()) for (const p of [fv.props, fv.saum]) if (p) p.group.visible = !on || this.frameOwn(fv.id, after);
   }
 
   /** Gehört der Rahmen zum eigenen Weg vor der nächsten Auffahrt (für setMask)? */
@@ -326,9 +332,11 @@ export class XxlWorld {
   sync() {
     const T = this.trip;
     const s = this.s;
+    this.abgleiche++;
     this.version = T.version;
     this.nextSync = s + SYNC_STEP;
     const view = (this.view = T.autobahnView());
+    this.scenery.rahmen = view ? view.frame : null; // (was sie ab jetzt baut, gehört zu dieser Autobahn)
     // nächste Schwelle, an der eine Autobahn erscheint (autobahnView und visible hängen an s)
     for (const c of T.cur.sections) {
       if (c.kind === 'ab' && c.merge && c.s0 - J.show > s) this.nextSync = Math.min(this.nextSync, c.s0 - J.show);
@@ -481,7 +489,8 @@ export class XxlWorld {
     group.name = 'XXL-Stück ' + sec.kind;
     const props = [];
     const seed = hashString(secSeedKey(sec)) ^ Math.imul(Math.round(ch.a - sec.s0) + 1, 2654435761);
-    this.planProps(props, mulberry32(seed), path, sec, prev, next, ch, forest);
+    const rand = this.randVon(path, sec, prev, next, ch);
+    this.planProps(props, mulberry32(seed), rand, sec, prev, next, ch, forest);
     // der Brunnen steht im Stück, das die Mitte der Insel enthält
     const sq = squareOf(sec);
     let fountain = null;
@@ -491,7 +500,7 @@ export class XxlWorld {
       fountain.rotation.y = sq.heading;
       group.add(fountain);
     }
-    return { key, sec, path, frame: sec.frame, group, props, a: ch.a, b: ch.b, fountain };
+    return { key, sec, path, frame: sec.frame, group, props, rand, saum: new Map(), a: ch.a, b: ch.b, fountain };
   }
 
   dropPiece(p) {
@@ -506,8 +515,8 @@ export class XxlWorld {
     });
   }
 
-  /** Bewuchs eines Stücks planen (Rahmenkoordinaten des Abschnitts). */
-  planProps(out, rnd, path, sec, prev, next, ch, forest) {
+  /** Rand eines Stücks (Rahmenkoordinaten des Abschnitts): Kanten, Grenzen und wo etwas wachsen darf (planProps, saum.js). */
+  randVon(path, sec, prev, next, ch) {
     const X = {};
     const link = sec.link;
     const uOf = (s) => (link.type === 'exit' ? s - link.s : link.s - s);
@@ -532,6 +541,10 @@ export class XxlWorld {
         const o = off(s);
         const band = X.kerb ? KERB.pave + KERB.garden : X.rails ? Math.max(VERGE, 1.6) : X.verge;
         return side < 0 ? X.aL + o - band : X.aR + o + band;
+      },
+      asphalt: (s, side) => {
+        crossSection(sec, prev, next, s, X);
+        return off(s) + (side < 0 ? X.aL : X.aR);
       },
       limit: (s, side) => {
         if (side > 0) return Infinity;
@@ -562,6 +575,12 @@ export class XxlWorld {
     const fields = fieldsOf(sec);
     const wet = bridgesOf(sec);
     const banks = bandsOf(sec);
+    return Object.assign(ctx, { st, fields });
+  }
+
+  /** Bewuchs eines Stücks planen (Rahmenkoordinaten des Abschnitts); ctx: sein Rand (randVon). */
+  planProps(out, rnd, ctx, sec, prev, next, ch, forest) {
+    const { st, fields } = ctx;
     const inForest = (a, b) => forest.filter((r) => r.s1 > a && r.s0 < b).map((r) => [Math.max(a, r.s0), Math.min(b, r.s1)]);
     const segs = [];
     let at = ch.a;
@@ -597,6 +616,7 @@ export class XxlWorld {
       for (const [ds, kind] of [[-9, 'tree'], [-3.2, 'bench'], [3.2, 'bench'], [9, 'tree']]) {
         const s1 = sq.s + ds;
         if (s1 < ch.a || s1 >= ch.b) continue;
+        const X = {};
         crossSection(sec, prev, next, s1, X);
         const x = X.aL - KERB.w - 1.6;
         if (kind === 'tree') addProp(out, PROP.decid, x, s1, 1.15, 1.2, 1.15, rnd() * 6.3, 0xffffff);

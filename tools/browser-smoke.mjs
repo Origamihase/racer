@@ -20,7 +20,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { zeigtFehler } from './lib/konsole.mjs';
 import { speicherFuellen, zeileMessen, speicherVollTouch } from './lib/speicherzeile.mjs';
-import { menuTextProbe } from './lib/menutext.mjs';
+import { menuTextProbe, RECHNER, titelAmRechner } from './lib/menutext.mjs';
 
 const docs = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs');
 const seite = pathToFileURL(join(docs, 'index.html')).href + '?debug';
@@ -646,6 +646,10 @@ try {
   }, [geld, ziel], { timeout: 20_000, polling: 250 }).catch(() => {});
   const t3 = await titelText();
   pruefe(t3.includes(geld) && t3.includes('Start ' + ziel), `der Titel zeigt nach dem Schreibvorgang des anderen Tabs den alten Stand: „${t3}“ statt ${geld} € und Start ${ziel}`);
+  // der Titel in den Fenstern kleiner Laptops (Code-Audit 11 R63-A6): Der Tastenhinweis stand auf „Feedback“ oder auf den
+  // Zahlen, und die Liste der Knöpfe war höher als das Fenster (tools/lib/menutext.mjs)
+  const eng = await titelAmRechner(pageTitel);
+  pruefe(!eng.length, `Titel am Rechner: ${eng.join(' · ')}`);
   await pageTitel.click('.screen-title [data-action="start"]');
   await pageTitel.waitForFunction(() => __MA.state === 'charge' || __MA.state === 'drive', null, { timeout: 60_000, polling: 250 });
   const begonnen = await pageTitel.evaluate(() => __MA.save.start);
@@ -653,6 +657,7 @@ try {
   await pageTitel.close();
   pruefe(!fehler.length, `${fehler.length} Fehler`);
   console.log(`✓ Titel nach dem Schreibvorgang eines anderen Tabs: ${geld} €, Start ${ziel}, der Stream beginnt dort`);
+  console.log(`✓ Titel am Rechner: ${RECHNER.length} Fenster ohne Rollen, der Tastenhinweis steht frei`);
 
 
   // Grafik ohne Farbpuffer in Gleitkomma (Audit 9, Befund BR6, 16.12.2026): Fehlen EXT_color_buffer_float und

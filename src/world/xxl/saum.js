@@ -1,0 +1,304 @@
+// Der Saum der Straßen: Grasbüschel und Wiesenblumen (gras.js) neben Autobahn, Rampen und Landstraßen (22.12.2026).
+//
+// Zu sehen ist ein Büschel nur bis FERN Meter vom Auge, danach ist es auf nichts geschrumpft. Geplant und gelegt wird
+// deshalb nur, was gleich in Reichweite kommt: Beete von BEET Metern Straße, von HINTER Metern hinter dem Wagen bis VOR
+// Metern davor. Kommt eins dazu, liegt es noch jenseits von FERN, es taucht also nichts auf. Zuerst stand das Gras im
+// Bewuchs der Stücke und der Szenerie, bis zum Horizont: Das Füllen ihrer Puffer dauerte dann fünfmal so lang (im Mittel
+// 5,9 statt 1,2 ms, höchstens 17,8 ms, gemessen ohne Grafik) – ein Ruckler je Stück Strecke für Gras, das niemand sieht.
+//
+// Jedes Beet rechnet seine Lagen und Farben ein einziges Mal, höchstens eins je Bild; rückt der Wagen weiter, werden nur
+// die fertigen Zahlen der übrigen Beete hintereinander kopiert (Satz.lege). Je Rahmen (frames.js) gibt es einen Satz: ein
+// InstancedMesh für das Gras, eins für die Blumen, die Beete sind ihre Reihen (rowcull.js). Die Autobahn plant hier wie
+// die Straßen abseits, die Szenerie sagt nur, wo Platz ist (scenery.js grasFrei).
+import * as THREE from 'three';
+import { mulberry32, hashString, ohneWurf } from '../../util.js';
+import { FERN, FORMEN, grasGeo, blumenGeo, grasMaterial, grasRand, grasMitte, grasFuss } from '../gras.js';
+import { ONCOMING, MEDIAN_X } from '../road.js';
+import { ROAD } from '../../textures.js';
+import { SEG } from '../scenery.js';
+import { WIND_TAKT_Z } from '../wind.js';
+import { RowCull, cullByRows } from '../rowcull.js';
+import { VERGE } from './querschnitt.js';
+import { PROP, STRIDE } from './forest.js';
+
+export const BEET = 12.5;
+export const VOR = FERN + 14;
+export const HINTER = 40;
+// Bäume und Büsche bis so weit neben dem Rand bekommen Gras um ihren Fuß; so dick ist er in der Größe der Geometrie
+// (kit/baeume.js: Wurzelanlauf der Stämme, Laub der Büsche am Boden)
+const TIEF = 12;
+const FUSS = { conifer: 0.44, decid: 0.58, bush: 0.95 };
+const FUSS_ART = Object.fromEntries(Object.entries(FUSS).map(([t, r]) => [PROP[t], r]));
+
+// Form, Material und Hülle (Gras, Blumen), geteilt von allen Sätzen (alle Netze hier entstehen ohneWurf: Das Gras zieht
+// keine Zahl aus der Zufallsfolge des Spiels)
+let teile = null;
+function geteilt() {
+  if (!teile) {
+    teile = ohneWurf(() => {
+      const mat = grasMaterial();
+      return [grasGeo(), blumenGeo()].map((geo) => ({ geo, mat, ball: geo.boundingSphere }));
+    });
+  }
+  return teile;
+}
+
+// Farben der Pläne in linearem Licht
+const farben = new Map();
+const _c = new THREE.Color();
+function linear(hex) {
+  let f = farben.get(hex);
+  if (!f) farben.set(hex, (f = _c.setHex(hex).toArray()));
+  return f;
+}
+
+/** Ein Beet: fertige Matrizen und Farben seiner Pflanzen (Gras, Blumen), längs gemessen ab ref, und ihre Hülle. */
+class Beet {
+  constructor(ref) {
+    this.ref = ref;
+    this.lagen = [[], []];
+    this.farben = [[], []];
+    this.huelle = new RowCull();
+    this.huelle.reset(1);
+  }
+
+  /** Eine Pflanze am Rand (x, s), breit k, hoch hoch, gedreht um rot. */
+  setze(blume, x, s, k, hoch, rot, farbe) {
+    const t = blume ? 1 : 0;
+    const c = Math.cos(rot) * k;
+    const d = Math.sin(rot) * k;
+    const z = this.ref - s;
+    this.lagen[t].push(c, 0, -d, 0, 0, hoch, 0, 0, d, 0, c, 0, x, 0, z, 1);
+    const f = linear(farbe);
+    this.farben[t].push(f[0], f[1], f[2]);
+    const { ball } = geteilt()[t];
+    const m = ball.center;
+    this.huelle.add(0, x + m.x * c + m.z * d, m.y * hoch, z - m.x * d + m.z * c, ball.radius * Math.max(k, hoch));
+  }
+
+  fertig() {
+    this.lagen = this.lagen.map((l) => new Float32Array(l));
+    this.farben = this.farben.map((f) => new Float32Array(f));
+    return this;
+  }
+
+  /** Auf einen neuen Bezugspunkt umrechnen. */
+  ruecke(ref) {
+    const d = ref - this.ref;
+    if (!d) return;
+    this.ref = ref;
+    for (const l of this.lagen) for (let i = 14; i < l.length; i += 16) l[i] += d;
+    this.huelle.shiftZ(d);
+  }
+
+  zahl(t) {
+    return this.farben[t].length / 3;
+  }
+}
+
+/** Alle Beete eines Rahmens als zwei Netze (Gras, Blumen). */
+class Satz {
+  constructor(parent) {
+    this.group = ohneWurf(() => new THREE.Group());
+    this.group.name = 'XXL-Saum';
+    parent.add(this.group);
+    this.cull = new RowCull(FORMEN);
+    this.netze = [null, null];
+    this.sig = '';
+  }
+
+  /** Die Beete (in der Reihenfolge der Strecke) hintereinander in die Puffer; sig: ihr gemeinsamer Schlüssel. */
+  lege(beete, sig, ref) {
+    this.sig = sig;
+    this.group.position.z = -ref;
+    this.cull.reset(beete.length);
+    beete.forEach((b, r) => {
+      b.ruecke(ref);
+      this.cull.take(r, b.huelle, 0);
+    });
+    for (let t = 0; t < 2; t++) {
+      const n = beete.reduce((q, b) => q + b.zahl(t), 0);
+      const m = this.netz(t, n);
+      if (!m) continue;
+      const start = new Uint32Array(beete.length + 1);
+      let at = 0;
+      beete.forEach((b, r) => {
+        start[r] = at;
+        m.instanceMatrix.array.set(b.lagen[t], at * 16);
+        m.instanceColor.array.set(b.farben[t], at * 3);
+        at += b.zahl(t);
+      });
+      start[beete.length] = at;
+      m.userData.rowStart = start;
+      m.count = m.userData.rowTotal = n;
+      // (hochgeladen wird nur, was gezeichnet wird)
+      for (const [a, w] of [[m.instanceMatrix, 16], [m.instanceColor, 3]]) {
+        a.clearUpdateRanges();
+        a.addUpdateRange(0, Math.max(1, n) * w);
+        a.needsUpdate = true;
+      }
+    }
+  }
+
+  /** Das Netz der Art t mit Platz für n Pflanzen; null: Es gab noch keine, und es kommt keine. */
+  netz(t, n) {
+    const alt = this.netze[t];
+    if (alt && alt.instanceMatrix.count >= n) return alt;
+    if (alt) {
+      this.group.remove(alt);
+      alt.dispose();
+    } else if (!n) return null;
+    const { geo, mat } = geteilt()[t];
+    let cap = t ? 256 : 1024;
+    while (cap < n) cap *= 2;
+    const m = (this.netze[t] = ohneWurf(() => cullByRows(new THREE.InstancedMesh(geo, mat, cap), this.cull)));
+    m.frustumCulled = false;
+    m.receiveShadow = true;
+    m.name = t ? 'XXL-Blumen' : 'XXL-Gras';
+    this.group.add(m);
+    return m;
+  }
+}
+
+/** Wo der Asphalt der Autobahn endet, links (die Gegenrichtung) und rechts. */
+const bahnKante = (_s, side) => (side > 0 ? ROAD.right : ONCOMING(ROAD.right));
+
+export class Saum {
+  constructor(world) {
+    this.world = world;
+    this.bahn = new Map(); // Beete der gezeichneten Autobahn: Reihe → Beet
+    this.bahnRahmen = -1;
+    this.reihe = null;
+    this.stand = -1;
+    this.offen = false;
+    this.ref = 0;
+  }
+
+  /** Jedes Bild (Wagen bei x, s): Rückt er ein Beet weiter oder ändern sich die Stücke, die Beete neu zusammenstellen. */
+  update(s, x) {
+    const reihe = Math.floor((s + VOR) / BEET);
+    if (reihe === this.reihe && this.stand === this.world.abgleiche && !this.offen) return;
+    this.reihe = reihe;
+    this.stand = this.world.abgleiche;
+    this.offen = false;
+    // Die Lagen zählen ab einem Punkt in der Nähe (höchstens 1,4 km weit: als float32 auf 0,1 mm genau). Er springt um
+    // ganze Takte des Winds, damit dabei kein Halm zuckt (wind.js)
+    this.ref = Math.round(s / WIND_TAKT_Z) * WIND_TAKT_Z;
+    const r0 = Math.floor((s - HINTER) / BEET);
+    const r1 = reihe;
+    // je Rahmen seine Beete, dazu ihre Schlüssel (sind sie dieselben, liegt schon alles)
+    const soll = new Map();
+    let neu = 0;
+    /** Wäre von Beet r schon etwas zu sehen? kante: die Ränder seiner Straße (die nächste Autobahn läuft oft 500 m daneben). */
+    const zuSehen = (frame, r, kante) => {
+      const sh = this.world.shear.get(frame);
+      if (!sh || r * BEET > s + FERN) return false;
+      const m = (r + 0.5) * BEET;
+      const wagen = x - sh.a - sh.b * (m - s);
+      return Math.max(kante(m, -1) - wagen, wagen - kante(m, 1)) < VOR;
+    };
+    /** Beet r aus dem Vorrat, sonst neu geplant: ein zweites im selben Bild nur, wenn es sonst sichtbar fehlte. */
+    const nimm = (frame, key, vorrat, r, kante, plane) => {
+      let beet = vorrat.get(r);
+      if (!beet && (!neu || zuSehen(frame, r, kante))) {
+        beet = plane(r);
+        if (beet) {
+          vorrat.set(r, beet);
+          neu++;
+        }
+      }
+      if (!beet) {
+        this.offen = true;
+        return;
+      }
+      if (!beet.zahl(0) && !beet.zahl(1)) return;
+      if (!soll.has(frame)) soll.set(frame, []);
+      soll.get(frame).push({ key: key + '/' + r, r, beet });
+    };
+    for (const p of this.world.pieces.values()) {
+      if (p.sec.profile === 'stadt') continue; // (dort stehen Häuser und Gehwege, kit/)
+      const b = Math.min(r1, Math.ceil(p.b / BEET) - 1);
+      for (let r = Math.max(r0, Math.floor(p.a / BEET)); r <= b; r++) nimm(p.frame, p.key, p.saum, r, p.rand.asphalt, (q) => this.stueck(p, q));
+    }
+    const v = this.world.view;
+    if (v) {
+      if (v.frame !== this.bahnRahmen) this.bahn.clear();
+      this.bahnRahmen = v.frame;
+      for (const r of this.bahn.keys()) if (r < r0 || r > r1) this.bahn.delete(r);
+      for (let r = Math.max(r0, 0); r <= r1; r++) nimm(v.frame, 'ab', this.bahn, r, bahnKante, (q) => this.autobahn(q));
+    }
+    for (const fv of this.world.frames.byId.values()) {
+      const liste = (soll.get(fv.id) || []).sort((a, b) => a.r - b.r);
+      const sig = liste.map((e) => e.key).join(';');
+      if ((fv.saum ? fv.saum.sig : '') === sig) continue;
+      if (!fv.saum) fv.saum = new Satz(fv.track);
+      fv.saum.lege(liste.map((e) => e.beet), sig, this.ref);
+    }
+  }
+
+  /** Beet r eines Stücks abseits der Autobahn. */
+  stueck(p, r) {
+    const beet = new Beet(this.ref);
+    const s0 = Math.max(p.a, r * BEET);
+    const s1 = Math.min(p.b, (r + 1) * BEET);
+    const { asphalt, edge, limit, blocked } = p.rand;
+    const rnd = mulberry32(hashString(`saum${p.sec.s0}|${r}`));
+    const setze = (side) => (blume, x, s, k, hoch, rot, farbe) => {
+      const lim = limit(s, side);
+      if ((side < 0 ? x < lim : x > lim) || blocked(x, s, 0.3)) return;
+      beet.setze(blume, x, s, k, hoch, rot, farbe);
+    };
+    for (const side of [-1, 1]) grasRand(rnd, s0, s1, side, asphalt, edge, setze(side));
+    // um die Füße der Bäume und Büsche am Rand
+    const L = p.props;
+    for (let i = 0; i < L.length; i += STRIDE) {
+      const s = L[i + 3];
+      const dick = FUSS_ART[L[i]];
+      if (!dick || s < s0 || s >= s1) continue;
+      const x = L[i + 1];
+      const side = x < asphalt(s, -1) ? -1 : 1;
+      if (Math.abs(x - edge(s, side)) < TIEF) grasFuss(rnd, x, s, dick * L[i + 4], setze(side));
+    }
+    return beet.fertig();
+  }
+
+  /** Beet r der gezeichneten Autobahn; null: Ihre Szenerie steht dort noch nicht. */
+  autobahn(r) {
+    const v = this.world.view;
+    const s0 = Math.max(v.s0, r * BEET);
+    const s1 = Math.min(v.s1, (r + 1) * BEET);
+    const beet = new Beet(this.ref);
+    if (s0 >= s1) return beet.fertig();
+    const sc = this.world.scenery;
+    const k = Math.floor((r * BEET) / SEG);
+    const frei = sc.grasFrei(k);
+    if (!frei) return null;
+    const rnd = mulberry32(r * 7919 + 5077);
+    const setze = (blume, x, s, b, hoch, rot, farbe) => {
+      if (frei(x, s)) beet.setze(blume, x, s, b, hoch, rot, farbe);
+    };
+    const rand = (_s, side) => bahnKante(0, side) + side * VERGE;
+    for (const side of [-1, 1]) grasRand(rnd, s0, s1, side, bahnKante, rand, setze);
+    grasMitte(rnd, s0, s1, MEDIAN_X, ROAD.left - MEDIAN_X, setze);
+    sc.pflanzen(k, (x, s, gross, art) => {
+      const side = x > MEDIAN_X ? 1 : -1;
+      if (s >= s0 && s < s1 && Math.abs(x - rand(0, side)) < TIEF) grasFuss(rnd, x, s, FUSS[art] * gross, setze);
+    });
+    return beet.fertig();
+  }
+
+  /** Eine Rahmenansicht geht in den Pool zurück (frames.js): ihr Saum wird leer. */
+  frei(fv) {
+    if (fv.saum) fv.saum.lege([], '', 0);
+  }
+
+  /** Muster fürs Aufwärmen (main/aufwaermen.js): je ein Büschel und eine Blume, weit unter dem Boden. */
+  muster(parent) {
+    const beet = new Beet(0);
+    for (const blume of [false, true]) beet.setze(blume, 0, 0, 1, 1, 0, 0xffffff);
+    const satz = new Satz(parent);
+    satz.lege([beet.fertig()], 'muster', 0);
+    satz.group.position.y = -50;
+    return satz;
+  }
+}

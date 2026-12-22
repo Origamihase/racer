@@ -44,7 +44,7 @@ import { SYNC_CODE, syncCode, syncAntwort } from './synccode.js';
 import { waehleJobs, FIVE_JOBS } from './fivejobs.js';
 import { StreamPart, LAGE_SHARE, QUOTE_DT, TROEDEL, untag } from './parts/stream.js';
 import { SpezialPart } from './parts/spezial.js';
-import { aussenTemp, tempAm, SOMMER_TEMP } from './zustand.js';
+import { aussenTemp, regenKuehlt, tempAm, SOMMER_TEMP } from './zustand.js';
 import { reportError, rufe } from '../ui/errorbox.js';
 import { hinweisTaste } from '../ui/controls.js';
 // (Konstanten der Teile, wie bisher auch über game.js erreichbar)
@@ -737,7 +737,7 @@ export class Game {
    * (22.12.2026: Vorher merkte er sich nur die letzten 14 Sätze. Von rund 440 Randbemerkungen in einer Stunde waren nur
    * rund 300 verschieden, einzelne kamen bis zu sechsmal.)
    */
-  chatLine(pool) {
+  chatLine(pool, ruhe = 0) {
     // (nur Sätze, die gerade stimmen: FACTS. Danach zählt der Satz, wie er im Chat steht: Derselbe kann in zwei Vorräten
     // unter verschiedenen Stichwörtern stehen. Rüttel-Probe, 22.12.2026: „Falsche Bude? 😂“ kam als Randbemerkung und zwei
     // Sekunden später noch einmal zur Ankunft)
@@ -747,7 +747,11 @@ export class Game {
     let line = fits[Math.floor(rnd() * fits.length)];
     if (line.length > 3) {
       const wann = this.chatWann;
-      const saetze = fits.filter((l) => l.length > 3);
+      // ruhe: nur Sätze, seit denen der Chat so viele andere aus den Vorräten nahm (sonst keiner: ''). Erst hier, nach dem
+      // Wurf: Einen kurzen Ruf merkt sich der Chat nicht, er wäre immer frisch. War der übrige Vorrat eben dran, blieb
+      // nur er übrig, und wer trödelte, las bis zu 20-mal in einer Minute „zzz“ (22.12.2026, von Codex gefunden)
+      const saetze = fits.filter((l) => l.length > 3 && !(ruhe && this.chatNr - wann.get(l) < ruhe));
+      if (!saetze.length) return '';
       let dran = saetze.filter((l) => !wann.has(l));
       if (!dran.length) {
         dran = saetze.sort((a, b) => wann.get(a) - wann.get(b)).slice(0, Math.ceil(saetze.length * CHAT_ALT));
@@ -1666,7 +1670,7 @@ export class Game {
     const basis = this.aussen ?? SOMMER_TEMP;
     const ort = basis < SOMMER_TEMP ? this.world.trip().position?.() : null;
     const temp = ort ? tempAm(basis, ort.lat, ort.lon) : basis;
-    return Math.round(temp - this.weather.level * (temp > 10 ? 6 : 2));
+    return Math.round(temp - regenKuehlt(temp, this.weather.level));
   }
 
   /** Mittelbildschirm und Pausenkarte folgen derselben Uhr und demselben Wetter. */

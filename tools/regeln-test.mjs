@@ -275,13 +275,13 @@ REGELN.forEach((r, i) => {
     for (const satz of [fillTemplate(t.text, alle), fuelle(t.text, { ort: o }), fuelleSpezial(t.text, { ort: o })]) if (nackt.test(satz)) falsch.push(`    ${t.datei}:${t.zeile}  „${satz.slice(0, 110)}“`);
   }
   ok(!falsch.length, `Ortsname ohne sein Vorwort (src/ortsform.js):\n${falsch.slice(0, 12).join('\n')}`);
-  // von Hand zusammengesetzt: `… in ${p.name}` oder '… aus ' + name
-  const VON_HAND = /(?<![\wäöüß])(?:in|aus) (?:\$\{[^}]*\b(?:name|place)\}|['"] \+ (?:[\w.]+\.)?name\b)/;
+  // von Hand zusammengesetzt: `… in ${p.name}`, '… aus ' + name oder '… in ' + ort
+  const VON_HAND = /(?<![\wäöüß])(?:in|aus) (?:\$\{[^}]*\b(?:name|place|ort|stadt)\}|['"] \+ (?:[\w.]+\.)?(?:name|place|ort|stadt)\b)/;
   const hand = [...new Set(texte.map((t) => t.datei).filter((d) => /^src\/(game|map|ui|main)\//.test(d)))]
     .flatMap((d) => readFileSync(new URL('../' + d, import.meta.url), 'utf8').split('\n').map((z, i) => [d, i + 1, z]))
     .filter(([, , z]) => VON_HAND.test(z) && !/^\s*(\/\/|\*)/.test(z));
   ok(!hand.length, `Ortsname von Hand hinter „in“ oder „aus“ (vorOrt aus src/ortsform.js nehmen):\n${hand.slice(0, 12).map(([d, i, z]) => `    ${d}:${i}  ${z.trim().slice(0, 120)}`).join('\n')}`);
-  ok(VON_HAND.test("const g = 'Brunnen in ' + t.name;") && VON_HAND.test('img.alt = `Folge ${n} in ${p.name}`;') && nackt.test('BrunnenTV live aus SkylineTV-LIVE-Stadt!') && !nackt.test('Wieder auf Sylt'), 'Gegenprobe: ein nackter Ortsname fällt nicht auf');
+  ok(VON_HAND.test("const g = 'Brunnen in ' + t.name;") && VON_HAND.test('img.alt = `Folge ${n} in ${p.name}`;') && VON_HAND.test("ort.length > 19 ? ort : 'Gefunden in ' + ort") && nackt.test('BrunnenTV live aus SkylineTV-LIVE-Stadt!') && !nackt.test('Wieder auf Sylt'), 'Gegenprobe: ein nackter Ortsname fällt nicht auf');
 }
 
 // Die Zuseher heißen „Partypeople“, nicht „Leute“ (Eigentümer 22.12.2026, nach einer Testfahrt). „Leute“ bleibt für

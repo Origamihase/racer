@@ -301,7 +301,8 @@ export class Scenery {
     this.track.name = 'Scenery';
     scene.add(this.track);
     // overpass: Mitte der Überführung des Abschnitts (Meter der Fahrt) oder null (overpasses, world/dach.js)
-    this.slots = Array.from({ length: NSLOTS }, () => ({ k: -1, items: [], overpass: null }));
+    this.slots = Array.from({ length: NSLOTS }, () => ({ k: -1, rahmen: null, items: [], overpass: null }));
+    this.rahmen = null; // zu welcher Autobahn (Rahmen, xxl/frames.js) gehört, was jetzt gebaut wird; setzt die Welt
     this.requests = [];
     this.pools = new Map();
     this.animated = new Set();
@@ -578,6 +579,7 @@ export class Scenery {
     for (const it of slot.items) this.release(it);
     slot.items = [];
     slot.k = k;
+    slot.rahmen = this.rahmen;
     slot.overpass = null;
     for (let q = 0; q < SUB; q++) this.slotRows.clearRow(slotIdx * SUB + q);
     const rnd = mulberry32(k * 7919 + 17);
@@ -591,7 +593,7 @@ export class Scenery {
     const col = new THREE.Color();
     const up = new THREE.Vector3(0, 1, 0);
     // Äcker dieses Abschnitts (je Seite, wo die Karte Ackerland zeigt): Rechtecke [x0, x1, s0, s1]
-    const fields = this.planFields(k);
+    const fields = (slot.fields = this.planFields(k));
     const inFields = (x, z, r) => {
       const ss = -z;
       for (const f of fields) if (x > f[0] - r && x < f[1] + r && ss > f[2] - r && ss < f[3] + r) return true;
@@ -1165,6 +1167,52 @@ export class Scenery {
     }
     // außerhalb von update (eine Bestellung mitten im Bild) gleich neu legen, sonst am Ende von update
     if (this.instDirty && !this.updating) this.pack();
+  }
+
+  /**
+   * Wo im Abschnitt k Gras am Rand wachsen darf (xxl/saum.js), als Test (x, s): nicht auf fremdem Gebiet, auf Äckern,
+   * unter Überführungen und auf ihren Dämmen, in der Lärmschutzwand, vor Wahrzeichen. null: Der Abschnitt steht noch
+   * nicht, oder in ihm steht noch die Szenerie der vorigen Autobahn (neu gebaut wird sie erst nach xxl.update, main.js).
+   */
+  grasFrei(k) {
+    const slot = this.slots[((k % NSLOTS) + NSLOTS) % NSLOTS];
+    if (slot.k !== k || slot.rahmen !== this.rahmen) return null;
+    const mitte = (k + 0.5) * SEG;
+    const orte = this.requests.filter((r) => Math.abs(r.s - mitte) < 400).map((r) => this.plantFree(r)).filter(Boolean);
+    const wand = this.hasWall(k);
+    // Das fremde Gebiet hält viele Meter Abstand: Es reicht, einmal je Zelle von 3 × 5 m zu fragen (an einer
+    // Anschlussstelle kostet die Frage 13 µs, für jedes Büschel gestellt 7 ms je Beet)
+    const zellen = new Map();
+    const fremd = (x, s) => {
+      const i = Math.floor(x / 3);
+      const j = Math.floor(s / 5);
+      const key = i * 4096 + (j & 4095);
+      let f = zellen.get(key);
+      if (f === undefined) zellen.set(key, (f = this.keepOut((i + 0.5) * 3, (j + 0.5) * 5)));
+      return f;
+    };
+    return (x, s) => {
+      if (this.keepOut && fremd(x, s)) return false;
+      if (wand && Math.abs(x - WALL_X) < 0.5) return false;
+      for (const f of slot.fields) if (x > f[0] - 0.4 && x < f[1] + 0.4 && s > f[2] - 0.4 && s < f[3] + 0.4) return false;
+      if (slot.overpass !== null && ((x > -70 && x < 52 && Math.abs(s - slot.overpass) < 9) || onBridgeLand(x, slot.overpass - s, 0.6))) return false;
+      for (const o of orte) if (o(x, -s)) return false;
+      return true;
+    };
+  }
+
+  /** Bäume und Büsche des Abschnitts k: fn(x, s, Maßstab der Breite, Art). */
+  pflanzen(k, fn) {
+    const slotIdx = ((k % NSLOTS) + NSLOTS) % NSLOTS;
+    if (this.slots[slotIdx].k !== k) return;
+    for (const name of ['conifer', 'decid', 'bush']) {
+      const { mat, cap } = this.inst[name];
+      for (let i = slotIdx * cap; i < (slotIdx + 1) * cap; i++) {
+        const o = i * 16;
+        if (mat[o] === 0 && mat[o + 1] === 0 && mat[o + 2] === 0) continue; // leerer Platz
+        fn(mat[o + 12], this.ref - mat[o + 14], Math.hypot(mat[o], mat[o + 1], mat[o + 2]), name);
+      }
+    }
   }
 
   /** Grundfläche eines angefragten Orts, auf der keine Bäume stehen dürfen, als Test (x, z), sonst null. */

@@ -116,19 +116,28 @@ export function aussenTemp(t, salt) {
  * Die Temperatur an der Stelle lat, lon (Grad), wenn es bei uns basis °C hat (aussenTemp): Auf der Fahrt nach Süden wird
  * es im Winter nach und nach wärmer, am Mittelmeer sind es rund 10 °C, auf Madeira und in Florida so viele wie sonst auch
  * (SOMMER_TEMP). In Europa und an der amerikanischen Westküste beginnt der milde Winter schon bei den Alpen (47 bis 43,5
- * Grad), an der Ostküste und in Asien erst weiter südlich (42 bis 26 Grad). Der Breitengrad zählt ohne Vorzeichen: In
- * Kapstadt ist im Dezember Sommer. Das trifft die Januarmittel der Städte auf 5 °C genau (schoennbrun-test, Zahlen von
- * snl.no/gjennomsnittstemperatur_i_utvalgte_byer).
+ * Grad), an der Ostküste und in Asien erst weiter südlich (42 bis 26 Grad). Dazwischen geht es über sechs Längengrade
+ * ineinander über. Der Breitengrad zählt ohne Vorzeichen: In Kapstadt ist im Dezember Sommer. Das trifft die Januarmittel
+ * der Städte auf 5 °C genau (schoennbrun-test, Zahlen von snl.no/gjennomsnittstemperatur_i_utvalgte_byer).
  * (22.12.2026, beim Ansehen des Weihnachtsmarkts in Funchal: Das Cockpit zeigte dort −1 °C, während der Chat Adams „first
- * time in life Christmas market when hot“ zitierte, und in Miami und Kapstadt froren Brunnen zu)
+ * time in life Christmas market when hot“ zitierte, und in Miami und Kapstadt froren Brunnen zu. Codex fand die harte Grenze
+ * bei 114 Grad West: Auf der I-80 sprang die Anzeige von einem Meter zum nächsten von 10 auf −4 °C)
  */
 export function tempAm(basis, lat, lon) {
   if (basis >= SOMMER_TEMP) return basis;
   const breite = Math.abs(lat);
-  const [kalt, mild] = (lon > -30 && lon < 20) || lon < -114 ? [47, 43.5] : [42, 26];
+  // wie sehr das Meer den Winter mildert: in Europa und an der Westküste ganz (1), im Landesinneren und in Asien nicht (0)
+  const meer = Math.max(smoothstep(-36, -30, lon) * smoothstep(24, 18, lon), smoothstep(-112, -118, lon));
+  const anteil = lerp(smoothstep(42, 26, breite), smoothstep(47, 43.5, breite), meer);
   const sueden = lerp(8, SOMMER_TEMP, clamp((43.5 - breite) / 10.5, 0, 1));
-  return Math.round(lerp(basis, sueden, smoothstep(kalt, mild, breite)));
+  return Math.round(lerp(basis, sueden, anteil));
 }
+
+/**
+ * Um wie viel Grad es bei Regen (level 0 bis 1) kühler ist: bis 5 °C um 2, bei SOMMER_TEMP um 6, dazwischen gleitend.
+ * (Bis zum 22.12.2026 waren es ab 11 °C gleich 6: Hinter Neapel wurde es im Regen um 3 Grad kälter, als die Luft wärmer wurde)
+ */
+export const regenKuehlt = (temp, level) => level * lerp(2, 6, clamp((temp - 5) / (SOMMER_TEMP - 5), 0, 1));
 
 /**
  * Was Mini Adam, der Chat und OMI in einer Folge an einem Brunnen in diesem Zustand sagen. mega: Gruß durchs Megafon
@@ -157,7 +166,7 @@ export const ZUSTAND_TEXTE = {
   kaputt: {
     name: 'kaputt',
     mega: ['Oh, der Brunnen ist kaputt!', 'Ein paar waren kaputt. Der auch!'],
-    chat: ['Da hängt ein Schuh oben drauf 😂👟', 'Wie der Tidenbrunnen in Wilhelmshaven 😂', 'Der tröpfelt nur noch 💧', '100 € fürs Schuh holen! 👟'],
+    chat: ['Da hängt ein Schuh obendrauf 😂👟', 'Wie der Tidenbrunnen in Wilhelmshaven 😂', 'Der tröpfelt nur noch 💧', '100 € fürs Schuh holen! 👟'],
     omi: ['Der Brunnen ist kaputt. Es kommt nur ein Rinnsal, und oben trocknet ein Schuh.', 'Rinnsal statt Fontäne. Wem gehört eigentlich der Schuh da oben?'],
   },
   zaun: {
