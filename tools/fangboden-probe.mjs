@@ -1,14 +1,14 @@
 // Fangboden-Probe: was der Fangboden unter den Falten enger Kurven (src/world/xxl/fangboden.js) auf der Grafikkarte
 // tut, im gebauten Spiel in Chromium (SwiftShader). tools/fangboden-test.mjs prüft die CPU-Zwillinge; hier wird geprüft,
-// dass die Grafikkarte dasselbe rechnet und dass das Bild stimmt. Fährt keim 23 den Rhein hinab bis an die Mosel (wie
-// der Messkasten für den Keil bei St. Goar) und prüft an drei engen Kurven mit Gefälle:
+// dass die Grafikkarte dasselbe rechnet und dass das Bild stimmt. Fährt keim 23 den Rhein hinab bis an die Mosel und
+// prüft an drei engen Kurven mit Gefälle:
 //   1. Die Programme der Tafeln entstehen beim Laden (Fangboden.warm), nicht an der ersten engen Kurve, und auch sonst
 //      entsteht unterwegs keins für den Fangboden.
 //   2. Tafeln: frisch gerechnet und zurückgelesen stimmen sie mit fangBake (CPU) überein – welche Felder ein Urbild
 //      haben, Falte, nass, die Höhen des Netzes.
 //   3. Bild: Himmel aus, Löschfarbe Magenta, ohne Tonemapper (dann ist jedes Loch in der Welt magenta). Ohne
-//      Fangboden zeigt die Ansicht über den Rhein bei St. Goar den Keil, mit ihm ist er (fast) weg; und in jeder
-//      Ansicht ändert der Fangboden nur Bildpunkte, die ohne ihn ein Loch waren – nie die Welt.
+//      Fangboden zeigt die Ansicht vom Moselufer den Keil, mit ihm ist er (fast) weg; und in jeder Ansicht ändert der
+//      Fangboden nur Bildpunkte, die ohne ihn ein Loch waren – nie die Welt.
 //
 //   npm run fangboden                       (braucht docs/game.js: npm run build)
 //   npm run fangboden -- --bilder ORDNER    legt die Bilder ab (ohne | mit Fangboden)
@@ -34,16 +34,21 @@ const ok = (cond, msg) => {
 // Fahrweg wie der Messkasten: Ziel ist immer das erste noch nicht erreichte, Sprünge höchstens 500 m (Kurs und
 // Flüsse hängen davon ab)
 const LEGS = ['Bacharach', 'St. Goar', 'Koblenz', 'Cochem', 'Traben-Trarbach'];
-// Halte (s des Wagens, aufsteigend) und Ansichten [Kamera, Ziel, Blickwinkel] im Raum des Spielers; void: so viele Bildpunkte Loch
-// zeigt die Ansicht ohne Fangboden mindestens (sonst prüft sie nicht, wofür sie da ist), im Rechteck box (x0, y0, x1, y1;
-// am Horizont sieht man zwischen fernen Bäumen durch, das zählt nicht)
+// Halte (der Reihe nach) und Ansichten [Kamera, Ziel, Blickwinkel] im Raum des Spielers. Wo gehalten wird: s des Wagens
+// oder kurve [Ort, n] – am Anfang der n-ten engen Kurve hinter diesem Ort. Feste Meter hingen am Weg des Navis: Bis zum
+// 22.12.2026 fuhr die Probe von St. Goar noch einmal nach Bacharach zurück (weiterfahrt-test), ohne diesen Fehler liegt
+// alles dahinter 2,6 km früher. void: so viele Bildpunkte Loch zeigt die Ansicht ohne Fangboden mindestens (sonst prüft
+// sie nicht, wofür sie da ist), im Rechteck box (x0, y0, x1, y1; am Horizont sieht man zwischen fernen Bäumen durch, das
+// zählt nicht)
 const HALTE = [
   // Anschlussstelle: flach über den Boden nach außen, wo die Tiefe des Bodens am Rand des Bilds auf 1 klemmt (ground.js)
   { name: 'Anschluss', s: 20900, views: { innen: { inner: [21020, 1.5, (2 / 6) * 2 * Math.PI] } } },
-  { name: 'St. Goar', s: 23563, views: { 'über den Rhein': { cam: [[150, 6, -40], [116, -2.6, -3], 55], void: 150, box: [250, 160, 640, 360] }, oben: { cam: [[60, 140, -60], [110, 0, -60], 60] } } },
-  { name: 'Hang bei Cochem', s: 32698, views: { schräg: { cam: [[-120, 30, -150], [60, -2, -60], 55] } } },
-  { name: 'Mosel', s: 33369, views: { schräg: { cam: [[100, 25, -250], [-60, -2, -90], 55] } } },
+  { name: 'St. Goar', kurve: ['St. Goar', 1], views: { 'über den Rhein': { cam: [[-135, 6, -40], [-101, -2.6, -3], 55] }, oben: { cam: [[-60, 140, -60], [-110, 0, -60], 60] } } },
+  { name: 'Hang bei Cochem', kurve: ['Koblenz', 4], views: { schräg: { cam: [[-120, 30, -150], [60, -2, -60], 55] } } },
+  { name: 'Mosel', kurve: ['Koblenz', 5], views: { 'vom Ufer': { cam: [[-118, 2.2, -36.2], [-85.4, -1.7, 16.6], 55], void: 400, box: [0, 190, 640, 360] }, schräg: { cam: [[100, 25, -250], [-60, -2, -90], 55] } } },
 ];
+// eng: Radius bis 170 m
+const ENG = 1 / 170;
 
 const s = await oeffne({ keim: 23, breite: 640, hoehe: 360 });
 try {
@@ -61,7 +66,7 @@ try {
     return window.__FANG_PROG.map((p) => !!p);
   });
   ok(boot.every(Boolean), `Programme der Tafeln nicht beim Laden übersetzt: ${boot}`);
-  await s.ev((LEGS) => {
+  await s.ev(([LEGS, ENG]) => {
     const T = __MA.trip;
     const ids = LEGS.map((n) => {
       __MA.xxl.target(n);
@@ -72,23 +77,46 @@ try {
       const k = ids.findIndex((id) => !T.visited.includes(id));
       return LEGS[k < 0 ? LEGS.length - 1 : k];
     };
+    // nach jedem Sprung: wo die Orte enden, und die engen Kurven bis 650 m voraus, der Reihe nach [Anfang, Ende] (plant
+    // die Fahrt sie neu, rückt ihr Anfang manchmal ein Stück in die davor: dieselbe Kurve)
+    const enden = new Map();
+    const kurven = [];
+    const sprung = (d) => {
+      const p = __MA.game.player;
+      __MA.xxl.target(leg());
+      __MA.xxl.warp(d);
+      for (const c of T.cur.sections) if (c.kind === 'stadt') enden.set(c.place, c.s1);
+      const nah = [];
+      __MA.course.inst.eachBend((s0, s1, k) => {
+        if (Math.abs(k) >= ENG && s0 < p.s + 650) nah.push([s0, s1]);
+      });
+      for (const b of nah.sort((x, y) => x[0] - y[0])) if (!kurven.length || b[0] >= kurven.at(-1)[1] - 1) kurven.push(b);
+    };
+    window.__fangKurve = ([ort, n]) => {
+      const id = ids[LEGS.indexOf(ort)];
+      for (let k = 0; k < 200; k++) {
+        const b = kurven.filter((x) => x[0] >= (enden.get(id) ?? Infinity))[n - 1];
+        if (b) return Math.round(b[0]) - 3;
+        sprung(500);
+      }
+      throw new Error(`keine ${n}. enge Kurve hinter ${ort}: ${JSON.stringify(kurven.map((x) => x.map(Math.round)))}`);
+    };
     window.__fangWalk = (S) => {
       const p = __MA.game.player;
-      for (let n = 0; n < 1000 && S - 150 - p.s > 1; n++) {
-        __MA.xxl.target(leg());
-        __MA.xxl.warp(Math.min(500, S - 150 - p.s));
-      }
+      for (let n = 0; n < 1000 && S - 150 - p.s > 1; n++) sprung(Math.min(500, S - 150 - p.s));
       __MA.xxl.target(leg());
       __MA.xxl.standAt(S);
       p.speed = 0;
       p.vx = 0;
       __MA.camHook = null;
       __MA.view = 'drone';
+      return S;
     };
-  }, LEGS);
+  }, [LEGS, ENG]);
 
   for (const H of HALTE) {
-    await s.ev((S) => window.__fangWalk(S), H.s);
+    const halt = await s.ev(([S, kurve]) => window.__fangWalk(S ?? window.__fangKurve(kurve)), [H.s ?? null, H.kurve ?? null]);
+    console.log(`${H.name}: Halt bei ${halt} m${H.kurve ? ` (${H.kurve[1]}. enge Kurve hinter ${H.kurve[0]})` : ''}`);
     await s.setzen(30);
     // 2. Tafeln frisch rechnen und zurücklesen
     const g = await s.ev(() => {
