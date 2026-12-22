@@ -939,8 +939,8 @@ export class Menus {
     el('div', 'beruf-v', beruf, 'Mini Adam, ' + o.beruf.job);
     el('div', 'beruf-src', beruf, '(aus dem Stream vom ' + o.beruf.src + ')');
     // die Polaroids des Streams (ui.js polaroid): vom Blitzer und von den gefundenen Schildern (game/schilderjagd.js)
-    for (const [titel, fotos, unter] of [['Blitzerfotos', o.photos, (p) => p.kmh + ' km/h'], ['Beweisfotos', o.beweise, (p) => p.ort]]) {
-      if (!fotos?.length) continue;
+    const polaroids = (titel, fotos, unter) => {
+      if (!fotos?.length) return;
       el('h3', '', right, titel);
       const ph = el('div', 'over-photos', right);
       for (const p of fotos.slice(-3)) {
@@ -950,7 +950,9 @@ export class Menus {
         img.alt = p.alt;
         el('figcaption', '', f, unter(p));
       }
-    }
+    };
+    polaroids('Blitzerfotos', o.photos, (p) => p.kmh + ' km/h');
+    polaroids('Beweisfotos', o.beweise, (p) => p.ort);
     const credit = (grid, k, lines, wide) => {
       const c = el('div', wide ? 'crew-row wide' : 'crew-row', grid);
       el('span', 'k', c, k);
