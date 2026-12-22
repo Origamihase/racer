@@ -419,16 +419,17 @@ function balcony(b, w, y, jet, o, frei = 0) {
   const col = o.col ?? CITY.woodDark;
   const bw = w - 0.5;
   const bd = 1.1;
-  F.box(0, y - 0.16, jet + bd / 2, bw, 0.16, bd, col, { g: [0.8, 1] });
+  // (Boden 1 cm tiefer als das Gurtgesims, Konsolen kürzer als der Erker, Seiten nur bis an die Brüstung: sonst flimmern sie)
+  F.box(0, y - 0.17, jet + bd / 2, bw, 0.17, bd, col, { g: [0.8, 1] });
   F.box(0, y, jet + bd - 0.05, bw, 0.95, 0.1, col, { g: [0.86, 1.04] });
-  for (const sgn of [-1, 1]) F.box(sgn * (bw / 2 - 0.05), y, jet + bd / 2, 0.1, 0.95, bd - 0.1, col);
+  for (const sgn of [-1, 1]) F.box(sgn * (bw / 2 - 0.05), y, jet + bd / 2 - 0.05, 0.1, 0.95, bd - 0.1, col);
   if (near) {
     const k = mix(col, CITY.ink, 0.3);
     for (let x = -bw / 2 + 0.3; x < bw / 2 - 0.2; x += 0.3) G.rect(x, y + 0.08, jet + bd + 0.004, 0.07, 0.78, k);
     const nk = Math.max(2, Math.round(bw / 2.4) + 1);
     for (let i = 0; i < nk; i++) {
       const x = -bw / 2 + 0.5 + (i * (bw - 1)) / (nk - 1);
-      if (Math.abs(x) - 0.07 >= frei) F.box(x, y - 0.75, jet + 0.35, 0.14, 0.6, 0.7, col);
+      if (Math.abs(x) - 0.07 >= frei) F.box(x, y - 0.75, jet + 0.34, 0.14, 0.6, 0.68, col);
     }
   }
   if (o.flowers) {
