@@ -244,7 +244,7 @@ export function kaugummiHeft(card, save) {
   const echt = el('section', 'kg-echt', box);
   el('h3', '', echt, 'Die echten Automaten aus dem Wiki');
   const ECHT_TEXT = {
-    gifhorn: 'Gifhorn, 06.02.2022: Der ferngesteuerte Tesla-Stream endete mit Kanalpunktewetten am Kaugummiautomaten beim Supermarkt.',
+    gifhorn: 'Gifhorn, 06.02.2022: Der ferngesteuerte Tesla-Stream endete mit Kanalpunktewetten am Kaugummiautomaten bei La Famila.',
     alsfeld: 'Alsfeld, 12.02.2022: Kanalpunktewetten am Automaten, die rechte Ausgabesäule war defekt.',
     dillich: 'Borken (Hessen), Ortsteil Dillich, 24.03.2022: der Siebenfach-Automat mit sechs Wetten, alle gingen auf „Nein“ aus.',
   };

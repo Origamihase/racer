@@ -4,6 +4,7 @@
 // Quelltext passt.
 import * as A from '../../src/data-aufschriften.js';
 import { APOSTROPH, SCHILDER } from '../../src/data-apostroph.js';
+import { LAFAMILA_TEXT } from '../../src/data-lafamila.js';
 import { abschnitt, anlaesse } from './quellen.mjs';
 
 export const DATEI = 'src/data-aufschriften.js';
@@ -45,6 +46,28 @@ function deppenapostroph() {
   ];
 }
 
+/** La Famila in Gifhorn und sein Hausmeister (src/data-lafamila.js): { text, dazu: wann, q }. */
+function laFamila() {
+  const T = LAFAMILA_TEXT;
+  const zeilen = (liste, dazu) => liste.map((l) => ({ text: l.t, dazu, q: l.q }));
+  return [
+    ...T.ausruf.flatMap((a) => [
+      { text: a.t, dazu: 'Der Lautsprecher auf dem Dach, kurz bevor Mini Adam da ist.', q: a.q },
+      { text: a.chat.join(' – '), dazu: 'Der Chat zu diesem Namen, eine der Zeilen.', q: a.q },
+    ]),
+    ...zeilen(T.wer, 'Ein anderer ahnt, wer dahintersteckt.'),
+    ...zeilen([T.ruf], 'Der Hausmeister ruft. Dann rauscht das Bild, Chat und Radio sind weg.'),
+    ...zeilen(T.da, 'Der Chat erkennt ihn.'),
+    ...zeilen(T.omi, 'OMI, wenn alles wieder da ist.'),
+    ...zeilen(T.danach, 'Der Chat, drei davon.'),
+    ...zeilen(T.selfie.chat, `Unten rechts liegt ein Selfie: „${T.selfie.titel}“, darunter ${T.selfie.zeile}`),
+    ...zeilen(T.sterne, 'Mini Adam hat dem Hausmeister gehupt.'),
+    ...zeilen([T.james], 'Dafür spendet jemand.'),
+    ...zeilen(T.winkt, 'Mini Adam kommt bald noch einmal vorbei.'),
+    ...T.frage.map((f) => ({ text: f.z.join(' – '), dazu: f.nur ? `Nur in ${f.nur}.` : `Ab und zu in einem anderen Ort${f.ausser ? `, nicht in ${f.ausser}` : ''}.`, q: f.q })),
+  ];
+}
+
 /** Der ganze Inhalt von plan/AUFSCHRIFTEN.md. */
 export function tabelle() {
   const warum = anlaesse(DATEI);
@@ -62,5 +85,6 @@ export function tabelle() {
     out.push(...abschnitt(titel, wo, 'Aufschrift | Anlass', A[name].map((f, i) => ({ text: klartext(f), dazu: (warum[name][i] ?? '') + (f.ort ? ` Hängt zuerst in ${f.ort}.` : ''), q: f.q }))));
   }
   out.push(...abschnitt('Deppenapostroph', 'Was der Chat zu den falschen Apostrophen auf den Ladenschildern sagt. {wort} ist das, was auf dem Schild steht, {seite} rechts oder links. Aus [`src/data-apostroph.js`](../src/data-apostroph.js).', 'Zeile | Wann', deppenapostroph()));
+  out.push(...abschnitt('La Famila', 'Der Supermarkt mit dem überdachten Parkplatz in Gifhorn und sein Hausmeister. In „…“ steht nur, was wörtlich gefallen ist; {ort}, {km}, {name} und {betrag} füllt das Spiel. Aus [`src/data-lafamila.js`](../src/data-lafamila.js).', 'Zeile | Wann', laFamila()));
   return out.join('\n') + '\n';
 }

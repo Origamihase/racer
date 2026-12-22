@@ -252,6 +252,10 @@ export const ORTSSPENDEN = [
   // damals Platz 2 mit 779,56 €
   { t: 'Gifhorn – Immer eine Reise wert', ort: 'Gifhorn', q: 'wiki:13.09.2018_Trier' },
   { t: 'Gifhorn inklusive Besichtigung der neuen Polizeiwache', ort: 'Gifhorn', q: 'wiki:27.06.2019_Kieler_Woche' },
+  // 30 €, vorgelesen am 18.01.2018 in Kapstadt; 10 €, vorgelesen am 03.05.2018 in Magdeburg. Der Supermarkt heißt im Spiel
+  // La Famila (data-lafamila.js)
+  { t: 'Eskalation auf dem Parkplatz von La Famila', ort: 'Gifhorn', q: '2jat3eDIIN8?t=1565' },
+  { t: 'Gifhorn inklusive Parkplatz von La Famila', ort: 'Gifhorn', q: 'CcC1Kzms8r4?t=597' },
   // GIF, JPEG, PNG: Gifhorn als Bilddatei
   { t: 'Jpeghorn', ort: 'Gifhorn', q: 'wiki:12.07.2018_Troll-Stream' },
   { t: 'Pnghorn', ort: 'Gifhorn', q: 'wiki:18.10.2018_Köln' },

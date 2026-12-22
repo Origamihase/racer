@@ -318,13 +318,6 @@ export const MEGAFON_AUSLAND = {
   FR: ['Bonjour? … Hallo {ort}! Hier ist BrunnenTV!', 'Bonjour? Äh … schöner Brunnen!'],
 };
 
-/** Gifhorn: lustige Namen über den Lautsprecher des Supermarkts ausrufen lassen (Podcast, der erste Gifhorn-Stream). */
-export const SUPERMARKT = [
-  'Herr Lade Säule, bitte zur Kasse drei. Herr Lade Säule, bitte.',
-  'Frau Anna Nas wird an der Information erwartet.',
-  'Herr Ingo Wer, Ihre Kaugummis warten an der Kasse.',
-];
-
 /**
  * Ein Cent mehr (Twitch-Clip „Zieländerung v. Bulgarien zu Bulgarien.“, 08.11.2025, https://clips.twitch.tv/CrispyCaringParrotBuddhaBar-6U8yxjmoZSbeBf4J):
  * Ein Bieter stellt das Navi auf eine Adresse in Sofia, Bulgarien; kurz darauf bietet derselbe Bieter noch einmal, für

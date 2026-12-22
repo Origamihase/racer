@@ -155,7 +155,7 @@ Manche Spende nennt keinen Zweck, sondern grüßt: „… hat 5,00 € gespendet
 | Walte fährt vier Stunden lang mit dem Auto quer durch Deutschland – live in Full HD! |  | [Wiki: 09.05.2019 Bilbao](https://skylinetv.live/wiki/index.php?title=09.05.2019_Bilbao) |
 | Adam zappt durch seine 450 polnischen Fernsehsender. Vier Stunden lang. |  | [Wiki: 27.12.2018 Lego-Stream](https://skylinetv.live/wiki/index.php?title=27.12.2018_Lego-Stream) |
 
-## Ortsspenden (77)
+## Ortsspenden (79)
 
 An jedem erreichten Ziel spendet der Chat. Bei der ersten Ortsspende steht ein Text über diesen Ort, wenn es einen gibt, bei den übrigen ab und zu irgendeiner.
 
@@ -205,6 +205,8 @@ An jedem erreichten Ziel spendet der Chat. Bei der ersten Ortsspende steht ein T
 | Gifhorn (aller guten Dinge sind drei) | Damals Platz 2 mit 328,79 €. Kommt in Gifhorn. | [Wiki: 06.09.2018 Ahlen](https://skylinetv.live/wiki/index.php?title=06.09.2018_Ahlen) |
 | Gifhorn – Immer eine Reise wert | Damals Platz 2 mit 779,56 €. Kommt in Gifhorn. | [Wiki: 13.09.2018 Trier](https://skylinetv.live/wiki/index.php?title=13.09.2018_Trier) |
 | Gifhorn inklusive Besichtigung der neuen Polizeiwache | Kommt in Gifhorn. | [Wiki: 27.06.2019 Kieler Woche](https://skylinetv.live/wiki/index.php?title=27.06.2019_Kieler_Woche) |
+| Eskalation auf dem Parkplatz von La Famila | 30 €, vorgelesen am 18.01.2018 in Kapstadt; 10 €, vorgelesen am 03.05.2018 in Magdeburg. Der Supermarkt heißt im Spiel La Famila (data-lafamila.js) Kommt in Gifhorn. | [Kapstadt (am Abend) \| 18.1.18 \| komplette Aufzeichnung, 26:05](https://youtu.be/2jat3eDIIN8?t=1565) |
+| Gifhorn inklusive Parkplatz von La Famila | Kommt in Gifhorn. | [Magdeburg \| 3.5.18 \| komplette Aufzeichnung, 9:57](https://youtu.be/CcC1Kzms8r4?t=597) |
 | Jpeghorn | GIF, JPEG, PNG: Gifhorn als Bilddatei. Kommt in Gifhorn. | [Wiki: 12.07.2018 Troll-Stream](https://skylinetv.live/wiki/index.php?title=12.07.2018_Troll-Stream) |
 | Pnghorn | Kommt in Gifhorn. | [Wiki: 18.10.2018 Köln](https://skylinetv.live/wiki/index.php?title=18.10.2018_K%C3%B6ln) |
 | NICHT Hamburg | Kommt in Hamburg. | [Wiki: 14.02.2019 Vilnius](https://skylinetv.live/wiki/index.php?title=14.02.2019_Vilnius) |

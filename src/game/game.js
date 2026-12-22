@@ -136,7 +136,8 @@ export class Game {
    *   world: { trip(): die Fahrt über die echte Karte (trip.js), stopping(): bremst der Wagen gerade zum Halt am Brunnen
    *   des Ziels?, release(): der Wagen am Brunnen darf weiterfahren, square(sec) und town(sec): Brunnenplatz und Ort
    *   einer Ortsdurchfahrt für die BrunnenTV-Szene, gate(sec, k): die Bezahlschranke eines Orts stellen (gags.js; fehlt
-   *   sie, gibt es keine) }. Geboten wird auf echte Orte (WorldNavi): Jedes Gebot setzt das
+   *   sie, gibt es keine), hausmeister(sec, haltung): Der Hausmeister von La Famila fuchtelt ('wild') oder winkt ('nett';
+   *   lafamila.js; fehlt es, bleibt er still) }. Geboten wird auf echte Orte (WorldNavi): Jedes Gebot setzt das
    *   Ziel der Fahrt, das Navi im Auto zeigt sie (src/map), und die Ankunft meldet onTrip am Brunnenplatz.
    *   touchUI: Das Bild zeigt Touch-Knöpfe (Handy, Tablet), der Hinweis zum Ladestopp nennt dann den Knopf.
    */
@@ -227,6 +228,11 @@ export class Game {
    */
   get radioDuck() {
     return this.running && (this.t < this.voiceUntil || this.t < this.studio.until || !!this.speech.busy || !!this.tv);
+  }
+
+  /** … und schweigt es gerade ganz? Der Hausmeister von La Famila löscht auch die Frequenz des Radios (lafamila.js). */
+  get radioStumm() {
+    return this.running && this.funkloch > 0 && this.funklochStumm;
   }
 
   // ------------------------------------------------------------------------
@@ -469,6 +475,8 @@ export class Game {
     this.landmark = null;
     this.funkloch = 0;
     this.funklochT = -99; // wann das letzte Funkloch begann (FACTS.netz)
+    this.funklochStumm = false; // das Autoradio schweigt mit (bildWeg, radioStumm)
+    this.funklochDanach = null; // was kommt, wenn das Bild wieder da ist (sonst funklochVorbei)
     this.said = { t: -99, voice: null, end: -99 }; // die letzte Sprachdurchsage (FACTS.durchsage), end: wann sie endet
     this.policeCar = null;
     // wer die Polizei Gifhorn rammt, wird verhaftet (arrest); Prüfstände, die endlos durchfahren (tools/dauerfahrt.mjs,

@@ -578,7 +578,16 @@ for (const l of alle) if (['jubel', 'alle'].includes(l.art)) ok(kommt.has(l.t), 
   const r = gags.jagd.rnd;
   gags.reset(77);
   ok(gags.jagd.rnd !== r, 'Ein neuer Stream sät die Schilderjagd nicht neu');
-  ok(/this\.jagd\.update\(\)/.test(StreamGags.prototype.update.toString()), 'StreamGags.update ruft die Schilderjagd nicht auf');
+  // (die übrigen Gags brauchen eine Fahrt, die gibt es hier nicht)
+  const uebrige = Object.getOwnPropertyNames(StreamGags.prototype).filter((n) => /^update./.test(n));
+  for (const n of uebrige) gags[n] = () => {};
+  let gerufen = 0;
+  gags.famila.update = () => {};
+  gags.jagd.update = () => gerufen++;
+  gags.update(1 / 30);
+  for (const n of uebrige) delete gags[n];
+  delete gags.jagd.update;
+  ok(gerufen === 1, `StreamGags.update ruft die Schilderjagd ${gerufen}-mal auf statt einmal`);
   let schreck = 0;
   const nein = () => false;
   const spielHupe = (fund) => ({ t: 9, audio: { horn() {} }, kaugummi: { horn: nein }, wetten: { horn: nein }, muster: { horn: nein }, memes: { honk: nein }, gags: { honk: () => fund }, onMood: () => schreck++ });

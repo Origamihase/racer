@@ -1421,7 +1421,12 @@ export class ZielPart {
       [TV.fazit, () => this.brunnenFazit(tv)],
       [TV.call + LACHEN_NACH, () => tv.finale && this.finaleLachen()],
       [ANTWORT_T, () => (tv.rubrik === INTERVIEW ? this.brunnenAntwort(tv) : tv.rubrik === SPORT ? this.sportAntwort(tv) : tv.wunsch && this.wunschMuenze(tv))],
-      [TV.nomi, () => this.say(tv.frage ? this.interviewOmi(tv) : tv.wunsch ? this.wunschOmi(tv) : tv.reporter ? this.sportOmi(tv) : this.brunnenOmi(tv), 'love', { priority: false, scene: true })],
+      [TV.nomi, () => {
+        const rubrik = tv.frage || tv.wunsch || tv.reporter;
+        // (in Gifhorn hat der Hausmeister von La Famila das letzte Wort, lafamila.js; eine Rubrik braucht OMIs Satz)
+        if (!rubrik && this.gags.famila.nachRuf()) return;
+        this.say(tv.frage ? this.interviewOmi(tv) : tv.wunsch ? this.wunschOmi(tv) : tv.reporter ? this.sportOmi(tv) : this.brunnenOmi(tv), 'love', { priority: false, scene: true });
+      }],
     ];
     // (in Reihenfolge ihrer Zeit: das Lachen nach dem Ruf liegt zwischen den übrigen)
     moments.sort((a, b) => a[0] - b[0]);
