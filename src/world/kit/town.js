@@ -813,7 +813,8 @@ defs.office = {
     const d = 14;
     const info = house(b, { w, d, floors: 6, gh: 4.2, fh: 3.4, roof: 'flat', cols: 6, winW: 2.5, winH: 2.1, door: DOORS[2], doorW: 2.4, doorGlass: true, flowers: null, chimney: false, corners: PAL.stone, flatWin: true });
     const H = info.eaves;
-    F.rbox(0, 3.3, 0.9, 6.2, 0.3, 1.8, 0.3, PAL.steel, { bottom: true });
+    // Vordach über der Tür (house stellt sie in die zweite von sechs Achsen), knapp über den Fenstern daneben
+    F.rbox((-w / 6) * 1.5, 3.42, 0.9, 6.2, 0.3, 1.8, 0.3, PAL.steel, { bottom: true });
     F.rbox(3, H, -d / 2, 6, 2.2, 5, 0.3, PAL.concrete);
     if (near) for (let i = 0; i < 4; i++) G.rect(1.1 + i * 1.3, H + 0.4, -d / 2 + 2.52, 0.9, 1.3, mix(PAL.steel, CITY.ink, 0.3));
     return { ...info, h: H + 2.2 };
