@@ -1315,6 +1315,9 @@ const PREPASS = /* glsl */ `
     for (int y = 0; y < 4; y++) {
       for (int x = 0; x < 4; x++) {
         vec3 c = texelFetch(tScene, min(base + ivec2(x, y), hi), 0).rgb;
+        // Ein kaputter Bildpunkt der Welt (keine Zahl oder riesig, etwa nach einer Teilung durch null an einer Kante)
+        // zählt als schwarz: Die Mipmaps verteilten ihn sonst, und ein Bild lang war ein Viertel der Scheibe schwarz
+        c = any(isnan(c)) ? vec3(0.0) : clamp(c, 0.0, 60.0);
         sum += c;
         // Überhelles zählt nach seiner Fläche, Bremslichter mit ihrem hellsten Bildpunkt: Ein Bremslicht in 120 m ist
         // nur ein, zwei Bildpunkte groß und soll trotzdem zu einem sichtbaren Leuchtfleck verlaufen

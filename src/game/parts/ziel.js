@@ -355,7 +355,7 @@ export class ZielPart {
         this.thank('bids', n, nv.bid);
         this.bot('james', `${n} bietet ${fmtEuro(nv.bid)} – neues Ziel: Siegen`);
         this.bidChip(n, siegen);
-        this.chat(pick(['SIEGEN!', 'Siegen? 👀', 'Diesmal Siegen!']));
+        this.chat(this.chatLine(['SIEGEN!', 'Siegen? 👀', 'Diesmal Siegen!']));
         // bis das Gegengebot da ist, ruht die Uhr
         this.T.bid = 99;
         // (solange das Gegengebot aussteht, beginnt keine Abstimmung über einen Zwischenstopp: zwischenTick)
@@ -475,7 +475,7 @@ export class ZielPart {
     // (echte Orte heißen überall wie auf ihrer Ortstafel, auch wenn es eilt) – jedes Gebot im Chat und am Rand
     this.bot('james', `${bidder} bietet ${fmtEuro(nv.bid)} – neues Ziel: ${t.name}`);
     this.bidChip(bidder, t);
-    if (siegenOverbid) this.later(0.8, () => this.chat(pick(['Siegen wurde überboten. Wie immer 😂', 'Nicht schon wieder Siegen verpasst', 'Klassiker'])));
+    if (siegenOverbid) this.later(0.8, () => this.chat(this.chatLine(['Siegen wurde überboten. Wie immer 😂', 'Nicht schon wieder Siegen verpasst', 'Klassiker'])));
     this.eco.cheer(chaos ? 'bidChaos' : plan.kind === 'big' || plan.kind === 'bontana' ? 'bidBig' : 'bid');
     // Echte Orte liegen Minuten auseinander – die Stream-Kasse plant die Ruhe danach mit der Fahrzeit des Navis
     const next = this.eco.nextBid({ bid: nv.bid, drive: nv.driveSecs(), opening: nv.opening });
@@ -1188,9 +1188,10 @@ export class ZielPart {
     let rubrik = rubrikFor(n, rng, { last: this.tvLastRubrik, abroad: !!MEGAFON_AUSLAND[places[t.place]?.cc], force: this.forceRubrik });
     // (ein Wunsch wartet noch auf die nächste Runde: Bis er sich zeigt, wirft niemand die nächste Münze)
     if (rubrik === WUNSCHBRUNNEN && this.wunschOffen) rubrik = null;
-    // (das Finale hat sein eigenes Format; an einem Brunnen, der nicht an ist, spricht die Folge über seinen Zustand)
+    // (das Finale hat sein eigenes Format; an einem Brunnen, der nicht an ist, spricht die Folge über seinen Zustand, und in
+    // Gifhorn hat der Hausmeister von La Famila das letzte Wort, lafamila.js: Eine Rubrik bräuchte OMIs Satz)
     if (finale) rubrik = FINALE;
-    else if (zustand !== 'an') rubrik = null;
+    else if (zustand !== 'an' || this.gags.famila.dran(TV.nomi)) rubrik = null;
     this.tvLastRubrik = rubrik;
     // fin: die Erzählung des Finales (at: wo sie beginnt, x: ihre Länge, sobald sie zu Ende ist; step, next: der
     // nächste Satz und wann er frühestens kommt; cam, camT, camD: ihre Einstellung, seit wann, wie lange)
@@ -1428,9 +1429,8 @@ export class ZielPart {
       [TV.call + LACHEN_NACH, () => tv.finale && this.finaleLachen()],
       [ANTWORT_T, () => (tv.rubrik === INTERVIEW ? this.brunnenAntwort(tv) : tv.rubrik === SPORT ? this.sportAntwort(tv) : tv.wunsch && this.wunschMuenze(tv))],
       [TV.nomi, () => {
-        const rubrik = tv.frage || tv.wunsch || tv.reporter;
-        // (in Gifhorn hat der Hausmeister von La Famila das letzte Wort, lafamila.js; eine Rubrik braucht OMIs Satz)
-        if (!rubrik && this.gags.famila.nachRuf()) return;
+        // (in Gifhorn hat der Hausmeister von La Famila das letzte Wort, lafamila.js; eine Rubrik hat die Folge dann nicht)
+        if (!tv.rubrik && this.gags.famila.nachRuf()) return;
         this.say(tv.frage ? this.interviewOmi(tv) : tv.wunsch ? this.wunschOmi(tv) : tv.reporter ? this.sportOmi(tv) : this.brunnenOmi(tv), 'love', { priority: false, scene: true });
       }],
     ];

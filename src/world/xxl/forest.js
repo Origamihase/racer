@@ -11,7 +11,7 @@ import { windGeo, windMaterials } from '../wind.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { W } from '../../curve.js';
 import { colorize } from '../../models/loft.js';
-import { coniferGeo, decidGeo, bushGeo } from '../scenery.js';
+import { coniferGeo, decidGeo, bushGeo, hausMaterial } from '../scenery.js';
 import { PAL } from '../kit/palette.js';
 import { formen } from '../kit/shapes.js';
 import { GeoBuf, boxInto } from './roadkit.js';
@@ -210,22 +210,27 @@ function windowsGeo(v) {
   const buf = new GeoBuf({ color: true, uv: false });
   const rnd = mulberry32(Math.round(v.w * 130 + v.h * 10));
   const fh = v.h / v.floors;
-  // Fenster in der Fläche mit Normale n (±1) quer zu x (Schauseite und Rückseite) bzw. z (Giebelseiten)
-  const win = (face, n, u, y, ww, hh, sill = true) => {
+  // Nachts brennt in manchen Fenstern Licht (scenery.js hausMaterial): Ecken und Nummer jeder Scheibe
+  const scheiben = [];
+  // Fenster in der Fläche mit Normale n (±1) quer zu x (Schauseite und Rückseite) bzw. z (Giebelseiten); laden: das
+  // Schaufenster, ohne Fensterbank und nachts immer hell
+  const win = (face, n, u, y, ww, hh, laden = false) => {
     // face 'x': Fläche bei x = n·d/2, u entlang z · face 'z': Fläche bei z = n·w/2, u entlang x
     const box = (du, dy, dn, hu, hy, hn, col) => {
       if (face === 'x') boxInto(buf, n * (v.d / 2 + dn), y + dy, u + du, hn, hy, hu, col);
       else boxInto(buf, u + du, y + dy, n * (v.w / 2 + dn), hu, hy, hn, col);
     };
     const g = rnd() < 0.3 ? HC.glass2 : HC.glass;
+    const von = buf.count;
     box(0, 0, 0.012, ww / 2, hh / 2, 0.012, g);
+    scheiben.push({ von, bis: buf.count, nr: laden ? -1 : scheiben.length + 1 });
     const t = 0.07; // Rahmenbreite
     box(0, hh / 2 + t / 2, 0.04, ww / 2 + t, t / 2, 0.04, HC.frame);
     box(0, -hh / 2 - t / 2, 0.04, ww / 2 + t, t / 2, 0.04, HC.frame);
     box(-ww / 2 - t / 2, 0, 0.04, t / 2, hh / 2, 0.04, HC.frame);
     box(ww / 2 + t / 2, 0, 0.04, t / 2, hh / 2, 0.04, HC.frame);
     box(0, 0.1, 0.035, 0.025, hh / 2, 0.035, HC.frame); // Mittelpfosten
-    if (sill) box(0, -hh / 2 - t - 0.04, 0.09, ww / 2 + 0.12, 0.04, 0.09, HC.sill);
+    if (!laden) box(0, -hh / 2 - t - 0.04, 0.09, ww / 2 + 0.12, 0.04, 0.09, HC.sill);
   };
   // Schauseite (+x): Fenster je Geschoss, unten Tür bzw. Schaufenster; Rückseite (−x) ohne Tür
   for (const n of [1, -1]) {
@@ -245,7 +250,7 @@ function windowsGeo(v) {
           if (i === 1) continue;
           // Schaufenster über zwei Achsen mit Markise
           const zc = -v.w / 2 + (1 * v.w) / v.cols;
-          win('x', 1, zc, 1.45, (2 * v.w) / v.cols - 0.8, 1.9, false);
+          win('x', 1, zc, 1.45, (2 * v.w) / v.cols - 0.8, 1.9, true);
           awningInto(buf, v.d / 2, zc, (2 * v.w) / v.cols - 0.4);
           continue;
         }
@@ -259,6 +264,9 @@ function windowsGeo(v) {
   boxInto(buf, 0, 0.22, 0, v.d / 2 + 0.035, 0.22, v.w / 2 + 0.035, HC.plinth);
   const g = buf.build();
   g.deleteAttribute('uv');
+  const fenster = new Float32Array(buf.count);
+  for (const { von, bis, nr } of scheiben) fenster.fill(nr, von, bis);
+  g.setAttribute('fenster', new THREE.BufferAttribute(fenster, 1));
   return g;
 }
 
@@ -328,11 +336,13 @@ function sharedGeo() {
   if (shared) return shared;
   const mat = W.lambert({ vertexColors: true });
   const walls = W.lambert({ vertexColors: true });
+  // (Alle Instanzen einer Form sind gleich groß: Den Unterschied macht, wie weit das Haus von der Straße steht)
+  const fenster = hausMaterial([0, 0, 7.31]);
   // Bäume, Büsche und Farn wiegen sich im Wind (wind.js), Häuser, Tiere, Hochsitze und Bänke nicht
   const plant = windMaterials();
   shared = {
     geo: [windGeo(coniferGeo()), windGeo(decidGeo()), windGeo(bushGeo()), windGeo(fernGeo(), { weich: true }), wallGeo(), townRoofGeo(), deerGeo(), hideGeo(), benchGeo(), ...HOUSES.map(windowsGeo), gableGeo()],
-    mat: TYPES.map((t) => (t === 'house' || t === 'gable' ? walls : t === 'roof' ? W.lambert({ vertexColors: true }) : PLANTS.has(t) ? plant.mat : mat)),
+    mat: TYPES.map((t) => (t === 'house' || t === 'gable' ? walls : t === 'roof' ? W.lambert({ vertexColors: true }) : PLANTS.has(t) ? plant.mat : t.startsWith('win') ? fenster : mat)),
     depth: TYPES.map((t) => (PLANTS.has(t) ? plant.depth : undefined)),
     shadow: TYPES.map((t) => t !== 'fern' && !t.startsWith('win')),
   };

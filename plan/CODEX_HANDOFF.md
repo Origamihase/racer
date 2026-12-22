@@ -2,6 +2,15 @@
 
 Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
 
+## Unterseiten an Haltestellen, Laternenfuß und Recyclingcontainer
+
+- **PR / Commit & Datum** [#344](https://github.com/Origamihase/racer/pull/344) · `7ea7e29` · 22.12.2026
+- **Kategorie** Grafik und Spielwelt
+- **Ausgangslage** [Claude entdeckte offene Kästen und flimmernde Aufdrucke](https://github.com/Origamihase/racer/issues/305#issuecomment-7948325601). Auch die Abdeckung des Fahrkartenautomaten war am Überstand offen. [Am Laternenfuß](https://github.com/Origamihase/racer/issues/305#issuecomment-7951817112) trafen Ringe mit unterschiedlichen Radien und Seitenzahlen aufeinander.
+- **Änderung** Acht Unterseiten sind geschlossen. Fuß und Mast teilen sich einen Ring. „Glas“ und „Papier“ stehen unter den Einwürfen.
+- **Verifikation** Auf `188620e` meldete `fassaden-test` 16 fehlende Unterseiten in Nah- und Fernform und eine Überlagerung. `ortsbau-test` fand von vorn acht offene Bildpunkte an der nahen und 30 an der fernen Laterne. Jetzt jeweils null. Sichtprobe in Chemnitz und am Modell, Build, Lint, 13 Prüfstände und beide geänderten Prüfstände mit drei verschobenen Zufallsfolgen grün.
+- **Folgehinweise für Claude Code** Die beiden Hinweise aus der Durchsicht von #333 und die Fuge aus #336 sind erledigt. Der Recyclingcontainer bleibt ein ungenutzter Baustein. Die Ortspläne ändern sich nicht.
+
 ## Haltestellenschilder und Plakate an Litfaßsäulen
 
 - **PR / Commit & Datum** [#333](https://github.com/Origamihase/racer/pull/333) · `fe22f3f` · 22.12.2026

@@ -15,6 +15,18 @@ export const GAME_SUBTITLE = 'Navi ferngesteuert';
 export const GAME_XXL = 'BrunnenTV XXL';
 export const GAME_NAME = `${GAME_TITLE} – ${GAME_SUBTITLE} ${GAME_XXL}`;
 export const TAGLINE = 'Live-Eskalationen immer woanders!';
+/**
+ * „Über das Spiel“ (ui/menus.js): Ein SkylineTV-LIVE-Spiel hat sich Adam selbst schon ausgedacht, am 18.05.2017 in
+ * Konstanz, im Laden von Leuten, die Brettspiele entwickeln. q: Highlights-Video ab 3:51, beide Abschriften im Archiv
+ * sagen dasselbe: „Also wenn ich irgendwann ein SkylineTV-LIVE-Spiel in Auftrag geben möchte, bei dem man als Figur durch
+ * die Stadt rennen muss, und dann muss man so Chat-Aufträge annehmen […] und dann gibt es so einen Balken mit
+ * PayPal-Spenden […]“ – „Dann kommst du zu uns.“ – „Dann komm ich zu euch.“
+ */
+export const ADAMS_IDEE = {
+  t: 'Ein SkylineTV-LIVE-Spiel hat sich Adam selbst schon ausgedacht, am 18.05.2017 in einem Spieleladen in Konstanz: eines, „bei dem man als Figur durch die Stadt rennen muss“, mit Aufträgen aus dem Chat und einem Balken für die Spenden. Hier wird gefahren statt gerannt, der Rest kommt ungefähr hin.',
+  link: 'Zum Nachhören (YouTube, ab 3:51)',
+  q: 'b2M-VPNCCEk?t=231',
+};
 
 // ---------------------------------------------------------------------------
 // Navi-Ziele: Geboten wird auf die echten Orte der Karte (src/game/navi.js WorldNavi). Insider aus echten „Tesla
@@ -1356,7 +1368,7 @@ export const STUDIO = {
       blech: ['Die machen sich Sorgen um den Lack.', 'Die Rempler haben sie erschreckt.', 'Sie wünschen sich etwas mehr Abstand zu den anderen.'],
       langsam: ['Sie gähnen und wollen Tempo.', 'Jemand fragt, ob die Handbremse noch angezogen ist.', 'Ein bisschen mehr Strom, wünschen sie sich.',
         // belegt: wJGwctgE_lU (Social Eating 2017) 1:29:08: Der Chat schreibt alle 30 Sekunden „jetzt eskalier mal“ ·
-        // GRBA3CXbrhk (Koblenz 31.05.2018) 2:12:50 „fahren die mit Blaulicht 20 km/h zum Einsatz?“ · coOu_iPZ6xQ (Sülze
+        // GRBA3CXbrhk (Koblenz 31.05.2018) 2:12:50 „was machen Sie denn da mit dem Blaulicht, fahren damit … mit 20 km/h dann zum Einsatz?“ · coOu_iPZ6xQ (Sülze
         // 16.08.2018) 13:45 „der Stein soll an einem Schneckenrennen teilnehmen – der Stein wird gewinnen“ · yrzjiFv1ucU
         // (Elend 28.12.2017) 10:30: die Dampflok „mit ihren 2 km/h“ · XuR-yL3Ily0 (Malta) 4:02:09 „Vorhin hat jemand
         // geschrieben: langweiligster Stream ever“ und 59:18 „ich würde dir empfehlen, dass du die Zusammenfassung anguckst“

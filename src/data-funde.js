@@ -80,7 +80,7 @@ export const MYSTERYBOX = [
   { t: 'ein Massagegerät in Autoform 🚗', c: 'Mit Massagerollen statt Rädern 😂', q: 'wiki:13.03.2022_Auf_dem_Flohmarkt' },
   // für 1,50 € gekauft, „in künstlich gehobenem Deutsch“. Dann legte er sie heimlich auf den Stand einer Verkäuferin, die gerade zusammenpackte, und sie packte sie einfach mit ein
   { t: 'eine Flachfeile 🔧', c: 'Die hat Adam mal heimlich auf einen fremden Flohmarktstand gelegt. Hat keiner gemerkt 😂', q: 'wiki:20.02.2022_Auf_dem_Flohmarkt' },
-  // Wer beim Klorollen-Spiel gewann, bekam eine geschenkt, dazu das Geld
+  // Das Klorollen-Spiel ging verloren, Adam zahlte 40 Euro und fragte: „Darf ich Ihnen eine Klorolle schenken?“
   { t: 'eine Klorolle 🧻', c: 'Herzlichen Glückwunsch! Wie damals beim Klorollen-Spiel 🧻', q: 'w1QhkSRIuxc?t=67' },
   { t: 'ein völlig kaputter Schirm ☂️', c: 'Adam: „Falls du möchtest, dann kannst du dich schützen“ 😂', q: '8L9Rw61VUUk?t=11868' },
 ];

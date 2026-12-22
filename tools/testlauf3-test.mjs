@@ -435,7 +435,8 @@ let stream12;
     const rest = arrival.update(trip, evs, p.speed);
     if (rest) game.onTrip(rest);
   }
-  const asks = chat.filter((m) => CHAT.winkMal.includes(m.text));
+  // (er winkt WAVE.chatDelay Sekunden nach der Bitte: Eine ganz am Ende der zwölf Minuten zählt nicht)
+  const asks = chat.filter((m) => CHAT.winkMal.includes(m.text) && m.t < game.t - WAVE.chatDelay - DT);
   const chatWaves = waves.filter((w) => w.k === 1);
   const crashWaves = waves.filter((w) => w.k < 1);
   ok(asks.length >= 1 && chatWaves.length === asks.length && asks.every((m, i) => !i || m.t - asks[i - 1].t >= WAVE.chat[0]), `12 Minuten Stream: ${asks.length}× „Wink mal!“, ${chatWaves.length} Grüße`);

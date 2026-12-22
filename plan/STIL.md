@@ -30,7 +30,12 @@ Nachbearbeitung, keine zusätzlichen Lichter.
 - Flüsse haben vier Wellenzüge, die auch die Normale drehen, dazu dunkle Täler und helle Kämme (`kit/river.js`). Jede
   Welle läuft aus, bevor sie kürzer wird als zwei Bildpunkte.
 - Bodenschatten reichen rund 45 cm über jeden Wagen hinaus und liegen flach auf der Straße. Landstraßen und Zubringer
-  haben alle 4 m eine Stützstelle, ihre Kurven sind rund. `oberflaechen-test` prüft all das.
+  haben alle 4 m eine Stützstelle, ihre Kurven sind rund.
+- Der Lack der parkenden Autos ist glatt statt verputzt (`LACK` in `curve.js`, ein Kennzeichen je Eckpunkt im matten
+  Material des Stadtbaukastens). Er spiegelt oben den Himmel, an den Seiten die dunkleren Häuser gegenüber und unten die
+  Straße, je flacher der Blick, desto mehr. Das Spiegelbild trägt die Farbe des Lacks mit und ist im Schatten dunkler:
+  Ein kräftiges Rot oder Gelb bleibt kräftig, auch im Schatten. Dafür gibt es kein Bild der Umgebung, die Farbe des Himmels
+  ist die des Dunstes am Horizont. `oberflaechen-test` und `licht-test` prüfen all das.
 - `diorama-test` prüft Kachelränder, Wolkenkanäle, Atlasbelegung und Bildratenanzeige. F8 zählt
   gezeichnete Hauptbilder in Intervallen von mindestens einer Sekunde. Kartenansicht und Tabwechsel
   starten das Messintervall neu. Die Anzeige liest die Pixelmaße aus dem Renderziel der Welt.
@@ -97,6 +102,12 @@ Eigene Materialien behalten: der Tesla (Lack, Glas, Chrom), der Plüsch (`plush(
   `FENSTER_U`, alles im Eimer L). Lampenlicht ist warm, Scheinwerfer sind fast weiß; beides läuft weich aus, und
   überstrahlt ist fast nichts. Gemessen auf dem Adreno X1-85 bei 1920 × 1080 in der Nacht: im Ort +0,4 ms (Cockpit) bis
   +1 ms (Drohne) je Bild, auf der Autobahn im Regen +0,2 bis +0,6 ms.
+- Nasse Straße („Grafik weiter verbessern“, 22.12.2026): Im Regen steht Wasser in flachen Pfützen (`pfuetzen` in
+  `src/world/road.js`). Dort ist der Asphalt dunkel und glatt, er spiegelt den Himmel, und Tropfen ziehen Ringe. Jeder
+  Wagen steht über seinem verwischten Spiegelbild, seine Lichter ziehen lange Streifen (`src/fx/spiegelung.js`: je Wagen
+  ein flacher Streifen zwischen ihm und dem Auge, alle zusammen ein Zeichenaufruf). Nachts spiegeln sich auch die Laternen
+  (`cwLaternenGlanz`). Die Welt wird dafür kein zweites Mal gezeichnet, und trocken wird nichts davon gerechnet. Unter den
+  großen Dächern der Terminals bleibt die Fahrbahn trocken. Bei Regen fahren alle mit Licht, auch am Tag.
 - Ein Sommernachmittag: warme Sonne, bläuliche Schatten, warmes Streulicht vom Boden (P5). Die Schattentiefe auf der
   Wiese bleibt bei 24 % des Sonnenlichts (D2, endgültig 09.12.: nicht weiter aufhellen). Der Licht-Test hält
   Regenlicht und früheres Schönwetterlicht Wert für Wert fest; er wird nie abgeschwächt.
@@ -108,7 +119,8 @@ Eigene Materialien behalten: der Tesla (Lack, Glas, Chrom), der Plüsch (`plush(
 - Dunst und Nebel in der Horizontfarbe des Himmels (bläulich, liest als Ferne), dünn in der Nähe (`FOG` in
   `src/world/sky.js`: 450 bis 1.550 m, Regen 18 bis 430 m). Hinter dem Wagen ein weicher Rücknebel statt einer Wand
   (P6).
-- Prüfstände: `licht-test`, `dunst-test`, `schattenraster-test`, für die Nacht `nachtlicht-test` und `lichtkarte-test`.
+- Prüfstände: `licht-test`, `dunst-test`, `schattenraster-test`, für die Nacht `nachtlicht-test` und `lichtkarte-test`,
+  für den Regen `nasse-strasse-test`.
 
 ## 5 Texturen
 

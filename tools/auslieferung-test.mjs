@@ -18,6 +18,8 @@ import { fileURLToPath } from 'node:url';
 import { options, bauen } from '../build.mjs';
 import { node, all, installDom } from './lib/fakedom.mjs';
 import { LIBRARIES, MEDIA } from '../src/ui/nachweise.js';
+import { quellenFehler } from './lib/quellen.mjs';
+import { ADAMS_IDEE } from '../src/data.js';
 
 let fails = 0;
 let checks = 0;
@@ -131,6 +133,13 @@ for (const f of geladen) ok(MEDIA.some((m) => m.file === f), `src/ lädt ${f}, d
   const s = node('div');
   Object.create(Menus.prototype).render_about(s);
   const text = s.textContent;
+  // (Adams eigene Idee zu einem SkylineTV-LIVE-Spiel: Der Absatz steht da, sein Link führt genau an die Stelle im Video)
+  const idee = all(s).find((n) => n.tag === 'p' && n.textContent.startsWith(ADAMS_IDEE.t));
+  const link = idee && all(idee).find((n) => n.tag === 'a');
+  ok(link?.textContent === ADAMS_IDEE.link && link.href === `https://youtu.be/${ADAMS_IDEE.q}`, `Über das Spiel: Adams Idee führt nach ${link?.href}`);
+  const sek = Number(ADAMS_IDEE.q.split('?t=')[1]);
+  ok(ADAMS_IDEE.link.includes(`ab ${Math.floor(sek / 60)}:${String(sek % 60).padStart(2, '0')}`), `„${ADAMS_IDEE.link}“ nennt eine andere Stelle als ${ADAMS_IDEE.q}`);
+  for (const f of quellenFehler(ADAMS_IDEE.q)) ok(false, `Adams Idee: ${f}`);
   for (const m of MEDIA) ok(text.includes(`${m.what}: ${m.by}`), `Über das Spiel: „${m.what}: ${m.by}“ (docs/${m.file}) fehlt`);
   const ton = MEDIA.some((m) => /\.(mp3|ogg|oga|wav|m4a|aac|opus|flac)$/i.test(m.file));
   const bild = MEDIA.some((m) => /\.(png|jpe?g|gif|webp|avif|svg|ico)$/i.test(m.file));

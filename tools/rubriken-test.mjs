@@ -109,10 +109,12 @@ console.log(`  Texte: ${INTERVIEW.fragen.length} Fragen (an jedem Ort mindestens
 }
 
 // --- Im simulierten Stream -----------------------------------------------------------------------------------------
-function episodes(sim, n, secs = 2400) {
+// (force: n Folgen mit dieser Rubrik. An einem Brunnen, der aus, leer oder gefroren ist, und im Staffelfinale entfällt sie
+// auch erzwungen; mit Verschiebung 11 waren es so nur drei Folgen BrunnenTV Sport. Rüttel-Probe, 22.12.2026)
+function episodes(sim, n, force = null, secs = 4800) {
   const out = [];
   let tv = null;
-  for (let t = 0; t < secs && out.length < n; t += 0.5) {
+  for (let t = 0; t < secs && out.filter((e) => !force || e.rubrik?.key === force).length < n; t += 0.5) {
     sim.step(0.5);
     if (sim.game.tv && !tv) tv = { t0: sim.game.tv.t0, t1: Infinity, rubrik: sim.game.tv.rubrik, frage: null, finale: !!sim.game.tv.finale };
     if (sim.game.tv && tv) {
@@ -134,7 +136,7 @@ function episodes(sim, n, secs = 2400) {
     const sim = makeStream({ driver: DRIVERS.zuegig, seed, endless: true });
     const { game, log } = sim;
     game.forceRubrik = force;
-    const eps = episodes(sim, force ? 2 : 4);
+    const eps = episodes(sim, force ? 2 : 4, force);
     ok(eps.length >= 2, `Seed ${seed}: nur ${eps.length} Folgen`);
     for (const e of eps) {
       // (das Staffelfinale am Schönen Brunnen hat seine eigene Folge: Herr Schönnbrun erzählt und fragt „Ist das ein

@@ -64,6 +64,7 @@ function laFamila() {
     ...zeilen(T.sterne, 'Mini Adam hat dem Hausmeister gehupt.'),
     ...zeilen([T.james], 'Dafür spendet jemand.'),
     ...zeilen(T.winkt, 'Mini Adam kommt bald noch einmal vorbei.'),
+    ...Object.entries(T.wagen).flatMap(([firma, liste]) => liste.map((f) => ({ text: f.z.join(' – '), dazu: `Unterwegs, wenn „${firma}“ vor Mini Adam fährt.`, q: f.q }))),
     ...T.frage.map((f) => ({ text: f.z.join(' – '), dazu: f.nur ? `Nur in ${f.nur}.` : `Ab und zu in einem anderen Ort${f.ausser ? `, nicht in ${f.ausser}` : ''}.`, q: f.q })),
   ];
 }

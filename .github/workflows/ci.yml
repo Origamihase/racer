@@ -17,6 +17,8 @@
 #   Kaugummiautomat und Winter im Bild, danach im selben Job die Flimmer-Probe (`npm run flimmer`) in Schritttempo.
 # - die Safari-Probe (`npm run safari`, eigener Job, kein Pflicht-Check) lädt das Spiel in WebKit, am Rechner und als
 #   iPhone, und bedient es dort (bis 08.12.2026 lief jede Prüfung nur in Chromium).
+# - und nur in Pull Requests, auch kein Pflicht-Check: die Prüfstände, die er ändert, noch einmal mit verschobenem Zufall
+#   (`npm run ruettel -- --geaendert`, eigener Job). Alle Prüfstände rüttelt ruettel.yml jede Nacht.
 # Nur wenn auf main alle Jobs außer der Safari-Probe grün sind – Build und Prüfstände, Browser-Probe, Dauerfahrt (mit der
 # Pedal-Probe), Klick-Probe, Welt-Probe und Szenen-Probe (mit der Flimmer-Probe) –, geht genau dieses gebaute docs/ live
 # (Job Pages, `needs`), und nur, wenn sein Commit noch der Kopf von main ist (ein neu gestarteter alter Lauf ersetzt
@@ -270,6 +272,38 @@ jobs:
           name: klick-probe
           path: klick-probe.png
           if-no-files-found: ignore
+
+  # (Issue 236, 22.12.2026) Neue und geänderte Prüfstände schon im Pull Request mit verschobenem Zufall, nicht erst in der
+  # Nacht nach dem Merge (ruettel.yml): Vom 17. bis 22.12.2026 war die Rüttel-Probe jede Nacht rot, und 14 von 15 Ausfällen
+  # kamen von Prüfständen, die seit der Nacht davor neu oder geändert waren. Kein Pflicht-Check, wie nachts: Ob am Spiel
+  # etwas falsch ist oder nur der Prüfstand Glück brauchte, zeigt erst sein Protokoll (tools/PRUEFEN.md, „Zufall“).
+  ruetteln:
+    name: Rüttel-Probe der geänderten Prüfstände
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    # meist wenige Minuten; ändert ein Pull Request einen Helfer wie tools/stream-sim.mjs, laufen dreimal 60 Prüfstände, je
+    # nach Rechner 25 bis 50 Minuten. Dieselbe Zahl steht als NACHTZEIT in tools/pruefstaende.mjs (ci-test vergleicht sie).
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          # der geprüfte Merge-Commit mit seinen Eltern: Der erste ist main, und gegen den wird verglichen
+          fetch-depth: 2
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Abhängigkeiten
+        run: npm ci
+
+      # (einige Prüfstände lesen das gebaute Spiel)
+      - name: Spiel bauen (docs/game.js)
+        run: npm run build
+
+      - name: Geänderte Prüfstände mit verschobenem Zufall
+        run: npm run ruettel -- --geaendert HEAD^1
 
   # (CI-Prüfung 08.12.2026, Befund 2) das Spiel in WebKit, der Technik von Safari (auf dem iPhone ist jeder Browser
   # WebKit): am Rechner und als iPhone 15 hochkant. Fand beim ersten Lauf, dass ⏸ am Handy hochkant die Karte öffnete.

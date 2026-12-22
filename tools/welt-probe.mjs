@@ -34,11 +34,15 @@
 // 8. Kantenglättung: Am Ende jedes Durchgangs fasst die Grafikkarte nur die Farbe der Teilpunkte zusammen, nicht Tiefe
 //    und Schablone. Die Last zählt das nicht, und der Rechner der Probe zeigt es kaum: Unter Windows kostete es auf dem
 //    Laptop des Eigentümers bis zu 60 der 70 ms eines Bilds (22.12.2026, src/farbpuffer.js bildZiel).
+// 9. Kaputte Bildpunkte: In jeder Ansicht jedes Halts ist jeder Bildpunkt des Weltbilds eine Zahl
+//    (tools/lib/bildpunkte.mjs). Und ein kaputter bleibt ein Punkt: Hinter der nassen Scheibe wird einer in die Welt
+//    gesetzt, das Bild darf davon nicht großflächig schwarz werden (Code-Audit 11, R62-L16, 22.12.2026).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { oeffne, alsPng, nebeneinander } from './lib/spielseite.mjs';
 import { rundfahrt, KAMERA } from './lib/rundfahrt.mjs';
 import { stuetzFehler } from './lib/stuetzpunkte.mjs';
+import { einrichten } from './lib/bildpunkte.mjs';
 
 const arg = (name) => {
   const i = process.argv.indexOf('--' + name);
@@ -320,10 +324,13 @@ console.log(`Spiel geladen und gestartet (${sek(t0)})`);
 // Zahlen aus der Zufallsfolge des Spiels, gezählt beim Laden und nach jedem Halt (zufall.json neben den Bildern): Der
 // Bilderbogen sagt, ob sie auf main ebenso läuft (tools/PRUEFEN.md, „Zufall“)
 const zufall = { laden: await s.ev(() => window.__ZUFALL), halte: {} };
+// (vor dem Bestand der Programme: Der Leser der Bildpunkte bringt ein eigenes mit)
+if (!NUR_BILDER) await einrichten(s);
 const start = await s.ev(() => ({ programme: __MA.renderer.info.programs.map((p) => p.cacheKey) }));
 const bekannt = new Set(start.programme);
 const last = { cockpit: { dreiecke: 0, aufrufe: 0 }, aussen: { dreiecke: 0, aufrufe: 0 } };
 const bestand = { geometrien: 0, texturen: 0 };
+const punkte = { bilder: 0, kaputt: 0 };
 
 /** Die vier Ansichten des Stands (ANSICHTEN); mitLast: Dreiecke und Aufrufe je Bild gegen GRENZEN prüfen. */
 async function ansichten(wo, mitLast) {
@@ -338,6 +345,10 @@ async function ansichten(wo, mitLast) {
     reihe.push(b);
     if (NUR_BILDER) continue;
     ok(farben(b) > 20, `${wo}, Ansicht ${name}: Das Bild wirkt leer (${farben(b)} Farbtöne)`);
+    const K = await s.ev(() => window.__kaputtePunkte());
+    punkte.bilder++;
+    if (K.n) punkte.kaputt++;
+    ok(!K.n, K.n && `${wo}, Ansicht ${name}: ${K.n} kaputte Bildpunkte im Weltbild (x, y, Farbe: ${K.orte[0].join(', ')}), gemalt von ${await s.ev(() => window.__werMaltSie())}`);
     const V = await s.ev(verkehrsFormen, [FERN.ab, FERN.band, false]);
     for (const k of Object.keys(verkehr)) verkehr[k] += V[k];
     ok(!V.falsch.length, `${wo}, Ansicht ${name}: Verkehr in der falschen Form –\n${V.falsch.slice(0, 6).map((x) => `    ${x}`).join('\n')}`);
@@ -392,7 +403,7 @@ if (!NUR_BILDER) {
   ok(bestand.geometrien <= GRENZEN.geometrien, `Bestand: bis zu ${bestand.geometrien} Geometrien auf der Rundfahrt (Grenze ${GRENZEN.geometrien})`);
   ok(bestand.texturen <= GRENZEN.texturen, `Bestand: bis zu ${bestand.texturen} Texturen auf der Rundfahrt (Grenze ${GRENZEN.texturen})`);
   const neu = (await s.ev(() => __MA.renderer.info.programs.map((p) => p.cacheKey))).filter((k) => !bekannt.has(k));
-  ok(neu.length <= GRENZEN.programmeNeu, `${neu.length} Shader-Programme erst unterwegs übersetzt (Grenze ${GRENZEN.programmeNeu}): jedes ruckelt beim ersten Auftreten`);
+  ok(neu.length <= GRENZEN.programmeNeu, `${neu.length} Shader-Programme erst unterwegs übersetzt (Grenze ${GRENZEN.programmeNeu}): jedes ruckelt beim ersten Auftreten\n${neu.slice(0, 6).map((k) => `    ${k.slice(0, 80)} … ${k.slice(-160)}`).join('\n')}`);
   console.log(`Last: Cockpit bis ${last.cockpit.dreiecke.toLocaleString('de')} Dreiecke und ${last.cockpit.aufrufe} Aufrufe je Bild; außen bis ${last.aussen.dreiecke.toLocaleString('de')} und ${last.aussen.aufrufe}`);
   console.log(`Bestand: bis ${bestand.geometrien} Geometrien, ${bestand.texturen} Texturen; ${neu.length} Shader-Programme unterwegs neu (nach ${bekannt.size} beim Laden)`);
   // Nur auf der ganzen Rundfahrt verlangt (auf den ersten Halten allein muss kein Fahrzeug da sein), und nur die
@@ -418,6 +429,37 @@ if (!NUR_BILDER) {
     if (BILDER) writeFileSync(join(BILDER, 'regen-1.png'), alsPng(nebeneinander(reihe)));
     zufall.halte['regen-1'] = await s.ev(() => window.__ZUFALL);
     console.log(`✓ Regenhalt am Ende der Rundfahrt (${sek(tr)})`);
+    if (!NUR_BILDER) {
+      // ein Fleck von 2 × 2 Bildpunkten ohne gültige Farbe vor dem Himmel, durch die nasse Scheibe gesehen
+      await s.ev(() => {
+        __MA.view = 'cockpit';
+      });
+      await s.schritt(1 / 30);
+      const ohne = await s.bild();
+      await s.ev(() => {
+        const T = __MA.THREE;
+        const mat = new T.ShaderMaterial({
+          uniforms: { uNull: { value: 0 } }, depthTest: false, depthWrite: false, transparent: true,
+          vertexShader: 'void main() { gl_Position = vec4(position.xy * vec2(0.00625, 0.0111) + vec2(-0.1, 0.55), 0.0, 1.0); }',
+          fragmentShader: 'uniform float uNull; void main() { gl_FragColor = vec4(vec3(uNull / uNull), 1.0); }',
+        });
+        const fleck = (window.__FLECK = new T.Mesh(new T.PlaneGeometry(1, 1), mat));
+        fleck.frustumCulled = false;
+        fleck.renderOrder = 1e6;
+        __MA.scene.add(fleck);
+      });
+      const mit = await s.bild();
+      const da = await s.ev(() => {
+        const { n } = window.__kaputtePunkte();
+        __MA.scene.remove(window.__FLECK);
+        return n;
+      });
+      let schwarz = 0;
+      for (let i = 0; i < mit.data.length; i += 4) if (mit.data[i] + mit.data[i + 1] + mit.data[i + 2] < 24 && ohne.data[i] + ohne.data[i + 1] + ohne.data[i + 2] > 90) schwarz++;
+      ok(da > 0, 'Kaputter Bildpunkt hinter der nassen Scheibe: Der gesetzte Fleck steht nicht im Weltbild, so prüft die Probe nichts');
+      ok(schwarz < 150, `Kaputter Bildpunkt hinter der nassen Scheibe: Aus ${da} Bildpunkten werden ${schwarz} schwarze (src/fx/windshield.js, PREPASS)`);
+      if (da > 0 && schwarz < 150) console.log(`✓ Kaputte Bildpunkte: in ${punkte.bilder - punkte.kaputt} von ${punkte.bilder} Bildern keiner, und aus ${da} gesetzten hinter der nassen Scheibe werden nur ${schwarz} schwarze`);
+    }
   } catch (e) {
     // mit dem Stand von main (nur Bilder für den Bilderbogen) bloß ein Hinweis: Dann fehlt dort dieses eine Bild
     if (NUR_BILDER) console.log(`Regenhalt ausgelassen: ${e.message}`);

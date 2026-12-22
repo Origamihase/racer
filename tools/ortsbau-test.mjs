@@ -165,11 +165,14 @@ const HINEIN = [
   ['terminal', 'frachtflugzeug', [14, 1.3, -10], [10, 2.6, -26], 12],
   ['terminal', 'frachtflugzeug', [-30, 1.3, -10], [-20, 3, -34], 12],
   ['street', 'lampModern', [1.6, 1.3, 1.2], [0, 0.4, 0], 16],
+  // Von vorn trifft der Blick die Fuge zwischen Fuß und Mast in beiden Detailstufen.
+  ['street', 'lampModern', [0, 1.2, 1], [0, 0.4, 0], 16],
+  ['street', 'lampModern', [0, 1.2, 1], [0, 0.4, 0], 16, true],
 ];
-for (const [k, n, [x, y, z], ziel, fov] of HINEIN) {
+for (const [k, n, [x, y, z], ziel, fov, fern = false] of HINEIN) {
   if (nur && !n.includes(nur)) continue;
-  const { kern, wokern, flaeche } = blick(flaechen(city[k].geo(n, false)), [x + 0.013, y + 0.007, z + 0.017], ziel, fov, 240);
-  ok(flaeche > 1e4 && kern === 0, `${n} von ${[x, y, z].join(' / ')} aus: ${Math.round(kern)} von ${Math.round(flaeche)} Bildpunkten offen, zuletzt bei ${wokern}`);
+  const { kern, wokern, flaeche } = blick(flaechen(city[k].geo(n, fern)), [x + 0.013, y + 0.007, z + 0.017], ziel, fov, 240);
+  ok(flaeche > 1e4 && kern === 0, `${n}${fern ? ' fern' : ''} von ${[x, y, z].join(' / ')} aus: ${Math.round(kern)} von ${Math.round(flaeche)} Bildpunkten offen, zuletzt bei ${wokern}`);
 }
 
 // Nichts hängt in der Luft, auch an Häusern (jeder Baustil), Straßenmöbeln, Rastanlagen und Terminals. TEIL: steht oder hängt an

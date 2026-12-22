@@ -450,6 +450,25 @@ for (const fern of [false, true]) {
     aufschrift('tramStop', 'y:tram', fern, seite);
   }
   for (const feld of ['p:fest', 'p:live', 'p:floh']) aufschrift('adColumn', feld, fern);
+
+  // Vom Gehweg sieht man unter die Kästen. Neben dem Mast prüfen, damit
+  // der Pfosten selbst keine fehlende Unterseite verdecken kann.
+  const unten = new Vector3(0, -1, 0);
+  function boden(name, teil, x, y, z) {
+    const d = abstand([mesh(street.geo(name, fern).fixed)], new Vector3(x, y, z), unten);
+    if (Math.abs(d) > 0.001) fehler.push(name + (fern ? ' fern' : ' nah') + ' – ' + teil + ' unten offen');
+  }
+  boden('busStop', 'H', 0.14, 2.28, 0);
+  boden('busStop', 'Fahrplan', 0.14, 1.15, 0.06);
+  boden('tramStop', 'H', -2.5, 2.36, 0.45);
+  boden('tramStop', 'Tram', -2.5, 1.86, 0.45);
+  boden('tramStop', 'Fahrplan', -2.5, 1.15, 0.51);
+  boden('tramStop', 'Dachbalken', 1, 2.42, 0.62);
+  boden('tramStop', 'Anzeige', -0.6, 2.06, 0.5);
+  boden('tramStop', 'Überstand am Fahrkartenautomaten', 2.65, 1.6, 0.515);
+
+  const f = flimmern(flaechen(street.geo('recycling', fern)), AUGEN);
+  if (f.px >= 1) fehler.push('Recyclingcontainer – Aufdruck flimmert bei ' + f.wo);
 }
 
 // Laubengang vor der zurückgesetzten Fassade. Der Gehweg läuft unter ihm weiter.

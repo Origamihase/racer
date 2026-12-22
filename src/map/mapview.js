@@ -851,6 +851,8 @@ const CHUNK = 48; // Punkte je Stück beim Zuschneiden auf einen Ausschnitt
 const MARGIN = 40; // Rand um einen Ausschnitt in CSS-Bildpunkten: Striche an den Schnittkanten bleiben draußen
 /** Stückgröße (Bildpunkte) der Ausschnitte der schrägen Sicht: so viel entsteht höchstens am Stück. */
 const TILT_TILE = 512;
+/** So viel Rand lässt ein vorderer Ausschnitt um den sichtbaren Boden, sonst beginnt der nächste (Anteil des Bodens). */
+const TILT_RAND = 0.07;
 /** Weicher Rand eines Ausschnitts der schrägen Sicht: mindestens so viele Bildpunkte im Bild (am Auto). */
 const TILT_EDGE = 40;
 
@@ -1684,7 +1686,7 @@ export class MapPainter {
     // (ohne Vorlauf auf das Ziel hin: Es steht, bis auf das Auto, das darin kaum vorankommt, und solange die Route nach
     // einem neuen Ziel noch nachgerechnet wird, springt sein Maßstab – ein Vorlauf aus diesen Sprüngen schöbe den
     // Ausschnitt nur zur Seite)
-    if (front && !J[0] && !(L[0] && !L[0].stale && L[0].b === b && inside(L[0], fbox, fside * 0.07))) J[0] = this.tiltJob(0, fbox, b, ps, aim ? null : vel);
+    if (front && !J[0] && !(L[0] && !L[0].stale && L[0].b === b && inside(L[0], fbox, fside * TILT_RAND))) J[0] = this.tiltJob(0, fbox, b, ps, aim ? null : vel);
     // Reserve, nur wenn sie deutlich gröber ist als die Ansicht (sonst bleibt die alte, wie sie ist)
     let rbox = null;
     if (reserve > 0 && reserve < view.scale * 0.7) {
@@ -1697,7 +1699,7 @@ export class MapPainter {
       rbox = [view.x - r, view.y - r, view.x + r, view.y + r];
       const br = Math.round(Math.log2(reserve) * 2);
       if (J[1] && (J[1].b !== br || J[1].bare !== bare || !inside(J[1], rbox, 0))) J[1] = null;
-      if (!J[1] && !(L[1] && !L[1].stale && L[1].b === br && L[1].bare === bare && inside(L[1], rbox, side * f * 0.07))) J[1] = this.tiltJob(1, rbox, br, ps, null, bare);
+      if (!J[1] && !(L[1] && !L[1].stale && L[1].b === br && L[1].bare === bare && inside(L[1], rbox, side * f * TILT_RAND))) J[1] = this.tiltJob(1, rbox, br, ps, null, bare);
     } else J[1] = null;
     // Arbeit im Zeitbudget: zuerst die Reserve, wenn sie den Boden nach dem Hinauszoomen noch nicht deckt, sonst vorn;
     // alles in einem Bild nur, wenn gar nichts den Boden deckt
@@ -1761,12 +1763,16 @@ export class MapPainter {
     const size = Math.min(Math.ceil(need / TS), 5) * TS;
     if (need > size) kc *= size / need;
     const side = size / kc;
-    // Vorlauf: so weit, wie der Boden sich bewegt, bis alle Stücke fertig sind (höchstens ein Achtel der Seite)
+    // Vorlauf: so weit, wie der Boden sich bewegt, bis alle Stücke fertig sind – höchstens ein Achtel der Seite und nie
+    // weiter, als der Boden schon jetzt mit seinem Rand (TILT_RAND) darin liegt: Steht der Ausschnitt früher, etwa weil
+    // alle Stücke in ein Bild passen, wäre er sonst zu knapp und begänne sofort neu
     let cx = (box[0] + box[2]) / 2;
     let cy = (box[1] + box[3]) / 2;
     if (vel) {
       const n = (size / TS) ** 2;
-      const lead = Math.min(1, (side * 0.125) / (Math.hypot(vel.vx, vel.vy) * n * 2 || 1e-9));
+      const boden = Math.max(box[2] - box[0], box[3] - box[1]);
+      const weit = Math.min(side * 0.125, (side - boden) / 2 - boden * (TILT_RAND + 0.01));
+      const lead = Math.min(1, weit / (Math.hypot(vel.vx, vel.vy) * n * 2 || 1e-9));
       cx += vel.vx * n * 2 * lead;
       cy += vel.vy * n * 2 * lead;
     }

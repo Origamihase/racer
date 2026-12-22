@@ -163,8 +163,10 @@ const gaeste = (saat) => ({ stamm: STAMM.filter((_, i) => (saat * 7 + i * 5) % 4
 // bis zum schnellsten Wagen: voll ausgebaut und mit Bananensaft (player.js vmax)
 const TOP = VMAX_KMH.at(-1) * 1.08;
 const TEMPI = [30, 50, 50, 70, 100, 50, 140, 180, TOP];
+// (danach so lange weiter, bis jede Zeile einmal dran war: Die seltensten kommen in 270 Saaten im Mittel fünfmal, und mit
+// etwas Pech fehlt eine)
 const SAATEN = 270;
-for (let saat = 1; saat <= SAATEN; saat++) {
+for (let saat = 1; saat <= SAATEN || (saat <= 5 * SAATEN && alle.some((l) => !kommt.has(l))); saat++) {
   const kmh = TEMPI[saat % TEMPI.length];
   const { stamm, discord } = gaeste(saat);
   const g = spiel({ stamm, discord });

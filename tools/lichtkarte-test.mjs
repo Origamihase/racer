@@ -9,9 +9,10 @@
 //    dem Flutlicht, um jeden Brunnen und vor den Hütten des Weihnachtsmarkts auch, vor jedem Schaufenster heller als
 //    dahinter. Weit weg von jeder Lampe ist es dunkel, hoch über der Laterne auch. Fast nichts ist überstrahlt.
 // 3. Ring: Was beim Fahren Zeile für Zeile entstanden ist, gleicht einer frisch gerechneten Karte, auch nach Sprüngen,
-//    in neuen Orten und am Autobahnkreuz.
+//    in neuen Orten und am Autobahnkreuz. Nah am Wagen stimmt sie in jedem Bild, und keines rechnet dafür die halbe Karte.
 // 4. Ausfahrt: Das Licht der Masten bleibt unter ihnen, auch wenn sich ihre Autobahn neben der Rampe wegdreht.
-// 5. Tag: Es wird nichts gerechnet und nichts zur Grafikkarte geschickt.
+// 5. Tag: Es wird nichts gerechnet und nichts zur Grafikkarte geschickt. Wird es mitten in einer Stadt dunkel, verteilt
+//    sich die Arbeit auf mehrere Bilder.
 // 6. Autos: vorn weiß, hinten rot, beim Bremsen heller; das Licht fährt mit und lässt keine Spur zurück. Der eigene
 //    Wagen wirft nur rotes (seine Scheinwerfer sind genauer: cwKegel).
 // 7. Spiegelbild: Schaut der gespiegelte Strahl zur Laterne, ist es hell, daneben nicht.
@@ -20,7 +21,7 @@ import { makeWorld, THREE, G } from './lib/xxlwelt.mjs';
 import { rechner, bildVon } from './lib/glsl.mjs';
 
 const { W: WELT, sunUniforms, LICHTKARTE: K, LICHT_TEX, GLANZ_TEX, VERKEHR_TEX } = await import('../src/curve.js');
-const { LICHT, Lichtkarte, Verkehrslicht, quellenVon } = await import('../src/world/xxl/lichtkarte.js');
+const { LICHT, JE_BILD, Lichtkarte, Verkehrslicht, quellenVon } = await import('../src/world/xxl/lichtkarte.js');
 const { FENSTER_U } = await import('../src/world/kit/citycore.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { installDebug } = await import('../src/world/xxl/debug.js');
@@ -87,6 +88,30 @@ function flaechen(geo, fenster) {
 }
 const leuchtet = (geo) => (geo ? [...flaechen(geo.gloss, true), ...flaechen(geo.light, false)] : []);
 
+const W = makeWorld({ traffic: false, gegen: false });
+const M = {};
+installDebug(M, W.xxl, () => W.p);
+const T = () => W.xxl.trip;
+const netz = new Map();
+
+// --- 5. Dämmerung (zuerst: Hier hat noch kein Baustein seine Lichtquellen) ------------------------------------------------
+// Bausteine und Zeilen kommen verteilt auf viele Bilder.
+{
+  W.start();
+  sunUniforms.uLampe.value = 0;
+  nach('Marburg', 120);
+  W.step(1, 14);
+  sunUniforms.uLampe.value = 1e-4;
+  const { licht: karte, towns, anschluesse, shear } = W.xxl;
+  const bilder = Array.from({ length: 40 }, () => arbeit(() => karte.update(W.p.s, anschluesse.lichter(W.p.s, shear, towns.lichter(W.p.s, shear)))));
+  const summe = (was) => bilder.reduce((s, b) => s + b[was], 0);
+  const meist = (was) => Math.max(...bilder.map((b) => b[was]));
+  ok(summe('zeilen') >= K.l && summe('bausteine') > 20, `Marburg, es wird dunkel: nur ${summe('zeilen')} Zeilen und ${summe('bausteine')} Bausteine gerechnet`);
+  for (const [was, wort] of [['zeilen', 'Zeilen'], ['bausteine', 'Bausteinen']]) ok(meist(was) < 0.4 * summe(was), `Marburg, es wird dunkel: Ein Bild rechnet ${meist(was)} von ${summe(was)} ${wort}, das ruckelt`);
+  ok(bilder.slice(-10).every((b) => !b.zeilen && !b.bausteine), 'Marburg, es wird dunkel: Nach 30 Bildern ist die Karte nicht fertig');
+  wieFrisch('Marburg, es wird dunkel');
+}
+
 // --- 1. Bausteine -------------------------------------------------------------------------------------------------------
 const stadt = createCityKit(WELT);
 {
@@ -123,10 +148,6 @@ const stadt = createCityKit(WELT);
 }
 
 // --- 2. Orte ------------------------------------------------------------------------------------------------------------
-const W = makeWorld({ traffic: false, gegen: false });
-const M = {};
-installDebug(M, W.xxl, () => W.p);
-const T = () => W.xxl.trip;
 /** Bis vor Meter vor den Brunnenplatz des Orts name fahren (in den Ladepark name, oder ans Terminal auf dem Weg nach name). */
 function nach(name, vor) {
   const park = PARKS.findIndex((p) => p.name === name);
@@ -168,7 +189,6 @@ const lampen = () => {
   }
   return out;
 };
-const netz = new Map();
 const imBereich = (p, rand = 6) => p.x > K.x0 + rand && p.x < K.x0 + K.breit - rand && p.z < K.hinten - 40 && p.z > -0.7 * (K.lang - K.hinten);
 const hell = (x, y, z, n) => licht([x, y, z], n)[0];
 const wo = (p) => `bei x ${z2(p.x)}, ${z2(-p.z)} m voraus`;
@@ -178,10 +198,29 @@ function wieFrisch(wann) {
   const soll = W.xxl.anschluesse.lichter(W.p.s, W.xxl.shear, W.xxl.towns.lichter(W.p.s, W.xxl.shear));
   ok(soll.length === karte.orte.length && soll.every((o, i) => o.quellen === karte.orte[i].quellen && o.s0 === karte.orte[i].s0), `${wann}: Die Karte rechnet mit ${karte.orte.length} Orten statt ${soll.length}`);
   const bilder = [LICHT_TEX, GLANZ_TEX].map((x) => x.image.data);
+  const sofort = bilder.map((d) => d.slice());
+  // (weit voraus darf noch etwas fehlen: Das kommt in den nächsten Bildern)
+  for (let i = 0; i < 9; i++) karte.update(W.p.s, soll);
   const war = bilder.map((d) => d.slice());
-  new Lichtkarte().update(W.p.s, karte.orte.map((o) => ({ s0: o.s0, quellen: o.quellen, a: o.c + o.b * W.p.s, b: o.b })));
-  const anders = bilder.reduce((s, d, i) => s + d.reduce((k, v, j) => k + (Math.abs(v - war[i][j]) > 1), 0), 0);
-  ok(anders === 0, `${wann}: ${anders} Werte der Karte sind beim Fahren anders entstanden als frisch gerechnet`);
+  const frisch = new Lichtkarte();
+  const orte = karte.orte.map((o) => ({ s0: o.s0, quellen: o.quellen, a: o.c + o.b * W.p.s, b: o.b }));
+  for (let i = 0; i < 9; i++) frisch.update(W.p.s, orte);
+  const anders = (alt, zeilen) => bilder.reduce((s, d, i) => s + d.reduce((k, v, j) => k + (zeilen(Math.floor(j / (d.length / K.l))) && Math.abs(v - alt[i][j]) > 1), 0), 0);
+  const nah = (z) => ((((z - W.p.s + K.hinten) % K.l) + K.l) % K.l) - K.hinten < JE_BILD.nah - 1;
+  ok(anders(war, () => true) === 0, `${wann}: ${anders(war, () => true)} Werte der Karte sind beim Fahren anders entstanden als frisch gerechnet`);
+  if (sunUniforms.uLampe.value > JE_BILD.sacht) ok(anders(sofort, nah) === 0, `${wann}: ${anders(sofort, nah)} Werte der Karte nah am Wagen stimmen noch nicht`);
+}
+/** f ausführen und zählen, was dabei die Lichtkarte rechnet: { zeilen, bausteine }, von denen sie die Lichtquellen sucht. */
+function arbeit(f) {
+  const { licht: karte, towns: { kit } } = W.xxl;
+  const n = { zeilen: 0, bausteine: 0 };
+  const { kitOf } = kit;
+  karte.zeile = function zeile(S) { n.zeilen++; return Lichtkarte.prototype.zeile.call(this, S); };
+  kit.kitOf = (name) => { n.bausteine++; return kitOf.call(kit, name); };
+  f();
+  delete karte.zeile;
+  kit.kitOf = kitOf;
+  return n;
 }
 
 W.start();
@@ -278,8 +317,29 @@ ok(brunnenZahl >= 4 && tueren > 100 && huetten >= 8, `Nur ${brunnenZahl} Brunnen
 // --- 3. Ring: durch einen Ort fahren, in ungleichen Schritten, und darüber hinaus ----------------------------------------
 nach('Cochem', 160);
 for (let k = 0; k < 4; k++) {
-  for (let i = 0; i < 20; i++) W.step(2.3 + ((i * 7) % 11) * 0.95, 14);
+  for (let i = 0; i < 20; i++) {
+    const n = arbeit(() => W.step(2.3 + ((i * 7) % 11) * 0.95, 14));
+    ok(n.zeilen < K.l / 5, `Cochem, ${k * 20 + i}. Schritt: Ein Bild rechnet ${n.zeilen} von ${K.l} Zeilen der Karte`);
+  }
   wieFrisch(`Cochem, ${(k + 1) * 20} Schritte`);
+}
+nach('Fulda', 160);
+{
+  const { licht: karte, anschluesse, towns, shear } = W.xxl;
+  const orte = anschluesse.lichter(W.p.s, shear, towns.lichter(W.p.s, shear));
+  // verrutscht der Ort in jedem Bild (enge Rampe), kommt jede seiner Zeilen trotzdem alle paar Bilder dran
+  const zuletzt = new Map();
+  karte.zeile = (S) => zuletzt.set(S, bild);
+  let bild = 0;
+  for (; bild < 20; bild++) karte.update(W.p.s, orte.map((o) => ({ ...o, a: o.a + 3 * bild })));
+  delete karte.zeile;
+  const liegen = [...zuletzt].filter(([S, b]) => b < 14 && orte.some((o) => S > o.s0 + o.quellen[0].u && S < o.s0 + o.quellen.at(-1).u)).length;
+  ok(orte.length > 0 && zuletzt.size > K.l / 4 && liegen === 0, `Fulda: ${liegen} von ${zuletzt.size} Zeilen bleiben liegen, wenn der Ort in jedem Bild verrutscht`);
+  // fällt ein Ort weg (anderes Ziel), bleibt sein Licht nicht liegen
+  for (let i = 0; i < 9; i++) karte.update(W.p.s, orte);
+  const an = LICHT_TEX.image.data.some((v) => v > 0);
+  for (let i = 0; i < 9; i++) karte.update(W.p.s, []);
+  ok(an && LICHT_TEX.image.data.every((v) => v === 0), 'Fulda: Fällt der Ort weg, bleibt sein Licht auf der Straße liegen');
 }
 
 // --- 4. Auffahrt mit Lichtmasten ----------------------------------------------------------------------------------------
@@ -309,6 +369,8 @@ for (let k = 0; k < 4; k++) {
   for (let i = 0; i < 20 && schraeg < 20 && M.xxl.warpTo('merge', 260, 3e6); i++) {
     for (let k = 0; k < 36; k++) {
       W.step(8, 22);
+      // (für die acht Meter braucht der Wagen gut zwanzig Bilder)
+      for (let i = 0; i < 5; i++) W.xxl.licht.update(W.p.s, W.xxl.licht.jetzt);
       const da = masten();
       if (!da.length && k > 24) break;
       geprueft += da.length;
@@ -339,8 +401,8 @@ for (let k = 0; k < 4; k++) {
   W.step(1, 14);
   ok(gefragt === 1 && LICHT_TEX.version > stand[0], 'Gehen die Lampen an, wird die Karte nicht gerechnet');
   wieFrisch('Hanau, die Lampen gehen an');
-  sunUniforms.uLampe.value = 1;
   delete towns.lichter;
+  sunUniforms.uLampe.value = 1;
 }
 
 // --- 6. Autos -----------------------------------------------------------------------------------------------------------
@@ -379,3 +441,4 @@ for (let k = 0; k < 4; k++) {
   ok(Math.max(...auf(3.5, 60)) <= 1.7, `Im Stau ist die Straße ${z2(Math.max(...auf(3.5, 60)))} hell`);
 }
 console.log(`${checks} Prüfungen, ${fails} Fehler`);
+if (fails) process.exit(1);

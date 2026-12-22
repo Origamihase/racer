@@ -160,10 +160,12 @@ function drive(seed, minutes) {
   let followed = 0;
   for (const seed of [11, 4242, 90001]) {
     const { game, chat, sounds } = drive(seed, 30);
-    const thanks = chat.filter((m) => m.name === 'James' && /»Wololo«/.test(m.text));
+    const kaeufe = chat.filter((m) => m.name === 'James' && /»Wololo«/.test(m.text));
+    // (der Clip kommt kurz nach dem Kauf: Wer in den letzten zwei Sekunden der 30 Minuten kauft, hört ihn hier nicht mehr)
+    const thanks = kaeufe.filter((m) => m.t < game.t - 2);
     bought += thanks.length;
     played += sounds.length;
-    ok(sounds.length === thanks.length, `Saat ${seed}: ${thanks.length}× gekauft, ${sounds.length}× gespielt`);
+    ok(sounds.length >= thanks.length && sounds.length <= kaeufe.length, `Saat ${seed}: ${kaeufe.length}× gekauft, ${sounds.length}× gespielt`);
     for (const th of thanks) {
       const s = sounds.find((x) => x.t > th.t && x.t < th.t + 2);
       ok(!!s, `Saat ${seed}: Wololo bei ${th.t.toFixed(1)} s gekauft, Clip kommt nicht`);

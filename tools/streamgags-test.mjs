@@ -654,6 +654,10 @@ function fakeGame(secs, { gate = true } = {}) {
       return toast(text, kind, key, parts);
     };
     sim.step(3600);
+    // (kommt die letzte Box in den letzten Sekunden der Stunde, reagiert der Chat erst danach: Rüttel-Probe, 22.12.2026)
+    const inDerStunde = shown.length;
+    sim.step(MYSTERY.shake + MYSTERY.witz + 5);
+    shown.length = inDerStunde;
     const gaps = shown.slice(1).map((x, i) => x.t - shown[i].t);
     ok(shown.length >= 4 && shown.length <= 8 && shown[0].t >= MYSTERY.first[0] && gaps.every((d) => d >= MYSTERY.every[0] - 0.1), `Seed ${seed}: Mysteryboxen um ${shown.map((x) => x.t.toFixed(0)).join(', ')} s`);
     for (const x of shown) {

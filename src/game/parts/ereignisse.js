@@ -380,9 +380,8 @@ export class EreignissePart {
         this.ui.photo(kmh, clock, limit);
       });
       this.burst(CHAT.blitzer, 3, 2);
-      // ab und zu stichelt danach jemand: ohne Radarwarner mit einem Wink zum Shop, mit ihm erst recht (pick statt
-      // chatLine: mit und ohne Kästchen gleich viele Zufallszahlen – der Stream verläuft sonst genau gleich)
-      if (chance(0.5)) this.later(rand(2.4, 3.6), () => this.chat(pick(this.hasRadar ? CHAT.radarTrotz : CHAT.radarFehlt)));
+      // ab und zu stichelt danach jemand: ohne Radarwarner mit einem Wink zum Shop, mit ihm erst recht
+      if (chance(0.5)) this.later(rand(2.4, 3.6), () => this.chat(this.chatLine(this.hasRadar ? CHAT.radarTrotz : CHAT.radarFehlt)));
       this.cockpit.nomi.setMood('surprised', 2);
       // teuer für Mini Adam, aber der Chat liebt das Foto
       this.eco.cheer('blitzerFlash');
@@ -784,7 +783,7 @@ export class EreignissePart {
     this.later(1.2, () => this.bot('nora', 'Verbindung zum Streaming-Server steht wieder. Weiter geht’s!'));
     // und aus dem Chat meldet sich jemand, den man kennt (CREW.back)
     const who = pick(CREW.back);
-    this.later(1.2 + CREW.backAfter, () => this.chat(pick(CREW_LINES.back), who, this.crewBadge(who)));
+    this.later(1.2 + CREW.backAfter, () => this.chat(this.chatLine(CREW_LINES.back), who, this.crewBadge(who)));
     // und Mini Adam ruft den Sync-Code aus: Die Aufnahme muss wieder zum Chat passen (synccode.js)
     this.later(SYNC_CODE.nachFunkloch, () => this.syncRuf());
   }
@@ -837,7 +836,7 @@ export class EreignissePart {
         const omi = BOARD.funkloch[this.funklochN++ % BOARD.funkloch.length];
         if (chance(0.5)) this.later(0.5, () => this.say(omi, 'worried', { priority: false }));
       } else if (chance(0.5)) {
-        this.chat(pick(['Satellit sei Dank: kein Funkloch 🛰️', 'Bild bleibt stabil ✔️', 'Schüssel 🔥']));
+        this.chat(this.chatLine(['Satellit sei Dank: kein Funkloch 🛰️', 'Bild bleibt stabil ✔️', 'Schüssel 🔥']));
       }
     }
 

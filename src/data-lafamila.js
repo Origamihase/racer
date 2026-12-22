@@ -94,6 +94,23 @@ export const LAFAMILA_TEXT = {
   },
 
   /**
+   * Unterwegs: der Lkw des Markts und der Transporter des Hausmeisters (Firmen in src/data-aufschriften.js). Fährt einer davon
+   * vor Mini Adam, erkennt ihn der Chat.
+   */
+  wagen: {
+    'La Famila': [
+      { z: ['Da fährt La Famila! 🛒', '„Krass, oder?“ 😂'], q: 'XsAC2aZgJEk?t=2870' },
+      { z: ['Ein Lkw von La Famila! 🛒', '„Eigentlich müssen wir rein, aus Prinzip“ 😂'], q: 'XsAC2aZgJEk?t=411' },
+      { z: ['Vor uns fährt La Famila! 🛒', 'Hinterher! Wo der hinfährt, gibt es einen überdachten Parkplatz 😂'], q: 'XsAC2aZgJEk?t=2870' },
+    ],
+    'Der Hausmeister': [
+      { z: ['Das ist der Hausmeister! 😱', 'Schnell, versteckt die Frequenzen! 📡😂'], q: 'ptA5QyqOMfQ?t=7648' },
+      { z: ['Achtung, vor uns fährt der Hausmeister! 📡', '„Sie löschen jetzt alle Frequenzen!“ 😂'], q: 'ptA5QyqOMfQ?t=7648' },
+      { z: ['Da vorne fährt der Hausmeister! 📡', 'Abstand halten, sonst löscht er uns das UKW-Radio 📻😂'], q: 'aVsY4G8am8Q?t=372' },
+    ],
+  },
+
+  /**
    * In anderen Orten fragt ab und zu einer nach La Famila. ausser, nur: Ort (places[].key; ausser: wo der Chat ohnehin davon
    * erzählt, data-orte-chat.js) · bis: nur bis zu dieser Uhrzeit (Minuten ab Mitternacht), ab 8 Uhr.
    */

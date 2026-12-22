@@ -386,8 +386,9 @@ function bridgeParts(a, B) {
         parts.push(rod(0.62, 0.55, yb - 0.5, { seg: 14, col: [tone(conc, 0.88), conc], ao: 0.15, at: [px, 0, zc] }));
         parts.push(box(1.6, 0.55, 1.6, { round: 0.12, at: [px, yb - 0.55, zc], col: tone(conc, 1.04), ao: 0 }));
       }
-      // Sockel mit Anprallschutz
-      parts.push(box(1.9, 0.5, 2 * half - 2.4, { round: 0.15, at: [px, 0, 0], col: tone(conc, 0.9), ao: 0.2 }));
+      // (ohne Sockel: Die Pfeiler stehen in der Böschung unter dem Widerlager. Ein halbmeterhoher Sockel lag dort 2 bis 5 cm
+      // unter dem Gras, und weil die Böschung mit Tiefenversatz gezeichnet ist (LAYER.verge), schien er aus der Ferne als
+      // grauer Splitter durch – Code-Audit 11, R62-L13, 22.12.2026)
     }
   }
   // Geländer auf beiden Kappen über die ganze Brücke: Pfosten alle 2,5 m, Handlauf, Knieholm

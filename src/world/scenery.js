@@ -81,6 +81,16 @@ const WAVE_T = 2.6; // so lange winkt Elsa zurück (s)
 // Tiefenstufen nach vorne, damit nichts dahinter durchflimmert, egal wie weit weg.
 const FRONT = { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 };
 
+/**
+ * Rückseite einer Tafel: umriss liegt in ihrer Ebene (Bildseite nach +z), tafel ist ihr Mesh. Die Bildseite ist nur von
+ * vorn zu sehen; ohne Rückseite stand im Spiegel und aus dem Seitenfenster nur der Pfosten da (Code-Audit 11, R62-L11,
+ * 22.12.2026). Das Blech kommt mit dem Pfosten in ein Mesh (mats.steel), so kostet es keinen Zeichenaufruf.
+ */
+function ruecken(umriss, tafel) {
+  tafel.updateMatrix();
+  return umriss.clone().rotateY(Math.PI).applyMatrix4(tafel.matrix);
+}
+
 // Lärmschutzwand am Dorf: Mitte der 0,3 m dicken Wand. Davor bleibt Platz für den Blitzer (bis +1,95 m) und
 // den Fuß der Schilderbrücke (bis +2,05 m), dahinter für die Brückenpfeiler (ab +2,9 m).
 const WALL_X = ROAD.right + 2.35;
@@ -140,27 +150,33 @@ export const houseGeo = () => dropInGeo('house');
 export const roofGeo = () => dropInGeo('roof');
 
 /**
- * Material der Dorfhäuser am Rand der Autobahn: Nachts brennt in drei von sieben Fenstern Licht, so viele und so warm wie
- * in den Orten (kit/citycore.js LICHT_AN, fensterlicht). In welchen, hängt an den Maßen des Hauses: Die bleiben, auch
- * wenn seine Lage im Netz nachrückt (REANCHOR). fenster: Nummer der Scheibe, 0 für alles andere (kit/nature.js houseDrop).
+ * Material der Dorfhäuser: Nachts brennt in drei von sieben Fenstern Licht, so viele und so warm wie in den Orten
+ * (kit/citycore.js LICHT_AN, fensterlicht). In welchen, hängt an dem, was an einem Haus bleibt, auch wenn seine Lage im
+ * Netz nachrückt (REANCHOR): am Rand der Autobahn an seinen Maßen, an der Landstraße an seinem Abstand zur Straße
+ * (xxl/forest.js). haus: wie viel Breite, Höhe und Abstand dabei zählen – als Uniform, damit beide mit demselben
+ * Programm zeichnen: Das erste Dorf der Landstraße kommt erst unterwegs. fenster: Nummer der Scheibe, 0 für alles andere
+ * (kit/nature.js houseDrop), unter 0 das Schaufenster, das immer leuchtet.
  */
-function hausMaterial() {
+export function hausMaterial(haus = [7.31, 3.17, 0]) {
   const mat = W.lambert({ vertexColors: true });
+  const uHaus = { value: new THREE.Vector3(...haus) };
   const vorher = mat.onBeforeCompile;
   const schluessel = mat.customProgramCacheKey;
   mat.onBeforeCompile = (shader, renderer) => {
     vorher.call(mat, shader, renderer);
+    shader.uniforms.uHaus = uHaus;
     shader.vertexShader = shader.vertexShader.replace('void main() {', `attribute float fenster;
+uniform vec3 uHaus;
 varying float vFenster;
 void main() {
-  vFenster = 0.0;
+  vFenster = fenster < 0.0 ? 1.0 : 0.0;
 #ifdef USE_INSTANCING
-  if (fenster > 0.5) vFenster = step(fract(instanceMatrix[0].x * 7.31 + instanceMatrix[1].y * 3.17 + fenster * 0.618034), ${(3 / 7).toFixed(4)});
+  if (fenster > 0.5) vFenster = step(fract(dot(vec3(instanceMatrix[0].x, instanceMatrix[1].y, instanceMatrix[3].x), uHaus) + fenster * 0.618034), ${(3 / 7).toFixed(4)});
 #endif`);
     shader.fragmentShader = shader.fragmentShader.replace('void main() {', 'varying float vFenster;\nvoid main() {').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
   if (uLampe > 0.0 && vFenster > 0.5) totalEmissiveRadiance += vec3(1.0, 0.49, 0.155) * (uLampe * (0.50 + diffuseColor.b));`);
   };
-  mat.customProgramCacheKey = () => schluessel.call(mat) + '|dorffenster';
+  mat.customProgramCacheKey = () => `${schluessel.call(mat)}|dorffenster`;
   return mat;
 }
 
@@ -308,7 +324,7 @@ export class Scenery {
       glassBlue: W.std({ color: 0x5f7fa3, metalness: 0.8, roughness: 0.15, envMapIntensity: 1.2 }),
     };
     this.mats.grass.color = GRASS_TINT;
-    this.mats.field = W.lambert({ map: fieldTexture(), vertexColors: true, side: THREE.DoubleSide, ...LAYER.patch });
+    this.mats.field = W.lambert({ map: fieldTexture(), vertexColors: true, side: THREE.DoubleSide, ...LAYER.feld });
     // Gebiete anderer Straßen (Keil an Knotenpunkten, vor dem Anfang und hinter dem Ende der Autobahn) bleiben frei
     // (setzt die Welt). keepOut(x, s, fahrbahn) → true: dort steht nichts (fahrbahn: ein Stück auf der Fahrbahn, es
     // braucht nur sie) · noCross(s0, s1) → true: keine Brücken, Schilderbrücken und Lärmschutzwände in diesem Stück.
@@ -1283,9 +1299,7 @@ export class Scenery {
 
   makeKmSign(text) {
     const g = new THREE.Group();
-    if (!this.kmGeo) this.kmGeo = { post: new THREE.BoxGeometry(0.08, 1.4, 0.08), board: new THREE.PlaneGeometry(0.5, 0.38) };
-    const post = new THREE.Mesh(this.kmGeo.post, this.mats.steel);
-    post.position.y = 0.7;
+    this.kmGeo ??= { board: new THREE.PlaneGeometry(0.5, 0.38), post: null };
     // eigene Textur, freigegeben mit dem Schild (Audit 8, Befund W1: je Schild ein neuer Text, im Zwischenspeicher
     // verdrängten sie die Texturen der Vorräte)
     const tex = this.leinwand(128, 96, (ctx, w, h) => {
@@ -1304,7 +1318,9 @@ export class Scenery {
     const board = new THREE.Mesh(this.kmGeo.board, W.std({ ...FRONT, map: tex, roughness: 0.6 }));
     board.position.set(0, 1.35, 0.1);
     board.rotation.y = -0.25;
-    g.add(post, board);
+    // (Pfosten und Rückseite der Tafel, für alle Schilder gleich)
+    this.kmGeo.post ??= mergeGeometries([new THREE.BoxGeometry(0.08, 1.4, 0.08).translate(0, 0.7, 0), ruecken(this.kmGeo.board, board)]);
+    g.add(new THREE.Mesh(this.kmGeo.post, this.mats.steel), board);
     g.userData.active = true;
     g.userData.onRelease = () => {
       board.material.dispose();
@@ -1570,18 +1586,29 @@ export class Scenery {
     return mergeGeometries([wayStrip(st), wayStrip(cross)]);
   }
 
-  makeSpeedSign(limit, art = 'eu', bau = false) {
+  /**
+   * Dasselbe Schild rechts und am Mittelstreifen, je an einem Pfosten (Höhe top): das Bild tex auf b × h Metern, seine
+   * Mitte auf Höhe y. umriss: die Rückseite des Schilds, so geschnitten wie das Bild auf seinem durchsichtigen Grund.
+   */
+  schildPaar(tex, b, h, y, top, umriss) {
     const g = new THREE.Group();
-    const tex = speedSignTexture(limit, art, bau);
     const mat = W.std({ ...FRONT, map: tex, transparent: true, alphaTest: 0.4, roughness: 0.5 });
+    const bild = new THREE.PlaneGeometry(b, h);
+    const stahl = [];
     for (const x of [ROAD.right + 1.3, MEDIAN_X]) {
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.6, 6), this.mats.steel);
-      post.position.set(x, 1.3, 0);
-      const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), mat);
-      sign.position.set(x, 2.5, 0.1);
-      g.add(post, sign);
+      const sign = new THREE.Mesh(bild, mat);
+      sign.position.set(x, y, 0.1);
+      stahl.push(new THREE.CylinderGeometry(0.04, 0.04, top, 6).translate(x, top / 2, 0), ruecken(umriss, sign));
+      g.add(sign);
     }
+    g.add(new THREE.Mesh(mergeGeometries(stahl), this.mats.steel));
     return g;
+  }
+
+  makeSpeedSign(limit, art = 'eu', bau = false) {
+    // (Umriss wie in textures.js speedSignTexture, 256 Bildpunkte je Meter: rund, in Nordamerika eine hohe Tafel)
+    const umriss = art === 'us' || art === 'ca' ? new THREE.PlaneGeometry(200 / 256, 250 / 256) : new THREE.CircleGeometry(122 / 256, 24);
+    return this.schildPaar(speedSignTexture(limit, art, bau), 1.0, 1.0, 2.5, 2.6, umriss);
   }
 
   /**
@@ -1862,16 +1889,12 @@ export class Scenery {
       ctx.textBaseline = 'middle';
       ctx.fillText(text, 128, 266);
     });
-    const mat = W.std({ ...FRONT, map: tex, transparent: true, alphaTest: 0.4, roughness: 0.5 });
-    const g = new THREE.Group();
-    for (const x of [ROAD.right + 1.3, MEDIAN_X]) {
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.9, 6), this.mats.steel);
-      post.position.set(x, 1.45, 0);
-      const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.4), mat);
-      sign.position.set(x, 2.45, 0.1);
-      g.add(post, sign);
-    }
-    return g;
+    // Umriss der Rückseite in Bildpunkten wie oben: Dreieck oder Raute, darunter das Zusatzzeichen
+    const flaeche = (...p) => new THREE.Shape(p.map(([x, y]) => new THREE.Vector2(((x - 128) / 256) * 1.2, ((150 - y) / 300) * 1.4)));
+    const teile = [art === 'usText' || art === 'raute' || art === 'rauteGelb' ? flaeche([128, 230], [242, 116], [128, 2], [14, 116]) : flaeche([6, 220], [250, 220], [128, 6])];
+    const pw = art === 'gb' ? 200 : 144;
+    if (art !== 'usText') teile.push(flaeche([128 - pw / 2, 296], [128 + pw / 2, 296], [128 + pw / 2, 234], [128 - pw / 2, 234]));
+    return this.schildPaar(tex, 1.2, 1.4, 2.45, 2.9, new THREE.ShapeGeometry(teile));
   }
 
   /**
@@ -1892,8 +1915,9 @@ export class Scenery {
     const hood = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.9, 0.6), white);
     hood.position.set(0, 0.85, -3.4);
     const wind = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.8), W.glas({ ...FRONT, color: 0x1b2430 }));
+    // (senkrecht vor der Stirn des Fahrerhauses; gekippt steckte sie bis zum 22.12.2026 mit der unteren Hälfte darin)
     wind.position.set(0, 1.75, -3.21);
-    wind.rotation.set(-0.35, Math.PI, 0);
+    wind.rotation.y = Math.PI;
     const side = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.7), glass);
     side.position.set(-1.06, 1.75, -2.4);
     side.rotation.y = -Math.PI / 2;
@@ -1950,7 +1974,8 @@ export class Scenery {
       const a = (i / 3) * Math.PI * 2;
       const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.45, 6), dark);
       leg.position.set(Math.sin(a) * 0.22, 0.7, Math.cos(a) * 0.22);
-      leg.rotation.set(Math.cos(a) * 0.3, 0, -Math.sin(a) * 0.3);
+      // (oben zusammen, am Boden gespreizt; bis zum 22.12.2026 stand das Stativ auf seiner Spitze)
+      leg.rotation.set(-Math.cos(a) * 0.3, 0, Math.sin(a) * 0.3);
       cam.add(leg);
     }
     const camBody = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.32, 0.6), dark);
@@ -2212,8 +2237,7 @@ export class Scenery {
     sign.position.set(-4.2, 2.3, 1.5);
     sign.rotation.y = 0.5;
     // der Pfosten steht ≈ 9 cm hinter dem schräg gestellten Schild (vorher ragte seine Kante bis 7 mm heran)
-    const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.8, 0.12), this.mats.steel);
-    post.position.set(-4.2, 0.9, 1.3);
+    const post = new THREE.Mesh(mergeGeometries([new THREE.BoxGeometry(0.12, 1.8, 0.12).translate(-4.2, 0.9, 1.3), ruecken(sign.geometry, sign)]), this.mats.steel);
     g.add(basin, rim, water, column, bowl, jet, fall, sign, post);
     g.userData.animate = (t) => {
       jet.scale.y = 1 + Math.sin(t * 7) * 0.08;

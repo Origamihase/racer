@@ -420,6 +420,9 @@ console.log('9. Der letzte Job in einer Szene:');
       const base = g.stats.naviReached;
       letzter.stat = 'naviReached';
       letzter.wert = (gg) => gg.stats.naviReached - base;
+      // (schon die nächste Ankunft: Von dem Job, der hier vorher stand, blieb sein Ziel stehen, und so viele Ankünfte
+      // schaffte der Stream nicht immer in 30 Minuten. Rüttel-Probe, 22.12.2026, Verschiebung 9)
+      letzter.goal = 1;
       for (let s = 0; s < 1800 && !letzter.done; s++) S.step(1);
       ok(letzter.done && !!g.tv, `${szene}: der letzte Job kam nicht mit der Folge (done ${letzter.done}, Folge ${!!g.tv})`);
     } else {
