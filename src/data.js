@@ -331,17 +331,6 @@ export const damageCost = (hits, marks, extra = 0) => REPARATUR.bump * hits + RE
 export const damageCount = (hits, marks, front = 0) =>
   [front ? `${front} Frontal-Rempler` : '', hits - front ? `${hits - front} Rempler` : '', marks ? `${marks} Kratzer` : ''].filter(Boolean).join(' · ');
 
-// Wofür gespendet wird (etwa jede dritte Spende nennt einen Zweck)
-export const SPENDEN_ZWECKE = [
-  'eine Runde Bananensaft', 'neue Wischerblätter', 'Strom für den Tesla', 'eine Powerbank fürs Sprachstudio',
-  'ein Eis für Mini Adam', 'die sechzehnte SIM-Karte', 'eine Dose Pfefferminz', 'die nächste Pandamütze', 'Popcorn an der Ladesäule',
-  'ein neues HDMI-Kabel', 'ein Putztuch für Elsas Krone', 'den Brunnen-Fonds', 'Konfetti-Nachschub', 'die Waschstraße',
-  'Meister Pünktlichs Wecker', 'Waltes Bahnticket', 'Pommes ohne Rückfragen', 'einen Ringtennis-Ring',
-  'frische 0-Euro-Scheine', 'ein Lob an den Wischer', 'Kaffee für die Polizei Gifhorn', 'einen Magneten aus jedem Ort',
-  'noch mehr Rahmen', 'die Streamkosten-Tabelle', 'die Drohnen-Akkus', 'einen Keks aus dem Zug',
-  'die richtige Currywurstbude', 'einen eindeutigen Wasserfall', 'neue Kaugummi-Münzen', 'gute Laune',
-];
-
 // Aktionen, die Zuschauer im Live-Bereich kaufen (needs: nur mit diesem Upgrade an Bord; das Megafon gehört zur
 // Ausstattung, sein Wunsch geht immer)
 export const AKTIONEN = [
@@ -1696,33 +1685,6 @@ export const RAHMEN = [
   { id: 'keinerechte', name: 'Keine-Rechte-Bildrahmen', price: 10.0, dur: 7 },
   { id: 'kuerbis', name: 'Kürbis im Stream', price: 4.9, dur: 6 },
 ];
-
-// ---------------------------------------------------------------------------
-// Erlogene Berufsbezeichnungen (aus dem Wiki) für den Abspann
-const BERUFE = [
-  { km: 0, job: 'Brownietester', src: '19.03.2020, Ersatzstream im Homeoffice' },
-  { km: 1, job: 'Briefmarkenautomatenbefüller', src: '26.03.2020, Ersatzstream im Homeoffice' },
-  { km: 2, job: 'Plumpsklo-Ingenieur', src: '20.09.2018, Münster' },
-  { km: 3, job: 'baut künstliche Maulwurfstunnel', src: '02.01.2020, Cuxhaven' },
-  { km: 4, job: 'Bildumdreher im Frankfurter Kunstmuseum', src: '05.03.2020, Werne' },
-  { km: 5, job: 'Krokodilwächter im Frankfurter Zoo', src: '26.05.2019, Fulda' },
-  { km: 6.5, job: 'Qualitätssicherung für Schilder (prüft die Druckauflösung)', src: '30.03.2017, München' },
-  { km: 8, job: 'wartet Schornsteine in Wolkenkratzern', src: '13.12.2019, Salzburg' },
-  { km: 10, job: 'richtet WLAN in Flugzeugen ein', src: '25.07.2019, Karlsruhe' },
-  { km: 12, job: 'schreibt die Algorithmen für die roten und orangenen Stau-Bereiche auf Navi-Karten', src: '23.05.2019, Freising' },
-  { km: 15, job: 'macht statistische Modelle für die Endzeit der Benzintankstellen', src: '07.10.2022, Golfen im Park' },
-  { km: 20, job: 'Teilchenbeschleuniger', src: '06.02.2021, Tesla-Navi ferngesteuert' },
-  // (aus dem Podcast: diesmal fast wahr – mit 15 aufs Gewerbeamt, Homepages für einen alten Architekten; und das
-  // Handwerk, das es geworden wäre)
-  { km: 30, job: 'jüngster Homepage-Unternehmer Schleswig-Holsteins', src: '21.02.2025, Henke’s Corner #72' },
-  { km: 45, job: 'Goldschmied in Travemünde', src: '21.02.2025, Henke’s Corner #72' },
-];
-
-export function berufFor(km) {
-  let best = BERUFE[0];
-  for (const b of BERUFE) if (km >= b.km) best = b;
-  return best;
-}
 
 // ---------------------------------------------------------------------------
 // „You had 5 Jobs“ – pro Fahrt fünf kleine Aufgaben. Geld gibt es dafür nur, weil jemand im Chat genau das

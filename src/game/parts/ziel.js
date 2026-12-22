@@ -19,6 +19,7 @@ import { fmtWaehrung } from '../../map/ladepreis.js';
 import { goalName } from '../../world/kit/layout.js';
 import { estimateSpeech, SATZ_PAUSE, GONG } from '../../speech.js';
 import { TROEDEL } from './stream.js';
+import { ortsspende } from '../spendentexte.js';
 import { folgeTexte, fuelle, ANTEIL, FAKT } from '../brunnentexte.js';
 import { MEGAFON_AUSLAND } from '../../data-memes.js';
 import { rubrikFor, ANTWORT_T, INTERVIEW, WUNSCHBRUNNEN, SPORT, WUENSCHE, WUNSCH } from '../rubriken.js';
@@ -806,6 +807,15 @@ export class ZielPart {
     this.announceTarget(t);
   }
 
+  /** Die Ortsspenden am erreichten Ziel t (Beträge gifts), eine nach der anderen; was dabeisteht: spendentexte.js. */
+  ortsspenden(t, gifts) {
+    const texte = this.spendentexte.ortsspenden(places[t.place]?.key, gifts.length);
+    gifts.forEach((v, i) => this.laterGeld(1.8 + i * 1.1 + rand(0, 0.6), v, () => {
+      const name = viewerName();
+      this.donate(name, v, 'Ortsspende', { label: 'Ortsspenden', line: ortsspende(name, v, texte[i]) });
+    }));
+  }
+
   onArrive(e) {
     const p = this.player;
     const t = e.target;
@@ -840,11 +850,7 @@ export class ZielPart {
     else if (dz <= -3 && zv < ZUFRIEDEN.happy) this.later(2.6, () => this.chat(this.chatLine(CHAT.schneller)));
     // bis hier steht die letzte Ortsspende spätestens im Chat (ein „5 Cent“-Angebot zum Ziel kommt erst danach)
     this.cent5.arrivedT = this.t + 2.4 + (gifts.length - 1) * 1.1;
-    gifts.forEach((v, i) => this.laterGeld(1.8 + i * 1.1 + rand(0, 0.6), v, () => {
-      // kurz gehalten, es kommen ja mehrere hintereinander: „Ortsspende von …: 5,00 €“
-      const name = viewerName();
-      this.donate(name, v, 'Ortsspende', { label: 'Ortsspenden', line: `Ortsspende von ${name}: ${fmtCent(v)}` });
-    }));
+    this.ortsspenden(t, gifts);
     this.later(1.2, () => this.chat(this.chatLine(CHAT.ortsspende)));
     // danach beginnt eine neue Bieterrunde beim ersten Zehner
     this.duel = null;
@@ -2099,10 +2105,7 @@ export class ZielPart {
     this.audio.jingle();
     this.ui.naviNews();
     this.burst(ZWISCHEN_TEXT.da, 2, 2.5);
-    this.eco.zwischenGifts(ZWISCHEN.gifts).forEach((v, i) => this.laterGeld(1.8 + i * 1.1 + rand(0, 0.6), v, () => {
-      const name = viewerName();
-      this.donate(name, v, 'Ortsspende', { label: 'Ortsspenden', line: `Ortsspende von ${name}: ${fmtCent(v)}` });
-    }));
+    this.ortsspenden(t, this.eco.zwischenGifts(ZWISCHEN.gifts));
     this.startBrunnenTV(t, sec, { way: true });
   }
 
