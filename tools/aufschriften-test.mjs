@@ -6,7 +6,8 @@
 //      vorhanden und benutzt, die Transporter in einer Farbe des Verkehrs.
 //   3. Schrift: gezeichnet auf einer Leinwand, die mitmisst (lib/messleinwand.mjs): alles steht in seinem Feld, ist groß
 //      genug zum Lesen und hebt sich vom Grund ab, nichts steht übereinander. Auf dem gemeinsamen Blatt überlappt kein
-//      Feld ein anderes, und jede Schrift liegt ganz in einem Feld, das im Linksverkehr zurückgespiegelt wird.
+//      Feld ein anderes, und jede Schrift liegt ganz in einem Feld, das im Linksverkehr zurückgespiegelt wird. In den
+//      kleinen Bildern sieht man jede Form: Keine ist in der Farbe gezeichnet, die dort schon liegt.
 //      (Die Schilder, Plakate und Banner der Orte zeichnet und prüft tools/schilder-test.mjs.)
 //   4. Stapel (src/zufall.js): alles kommt einmal dran, bevor sich etwas wiederholt.
 //   5. Verkehr: Bei jedem Auftritt neue Aufschriften, ohne eine Zahl aus Math.random, ohne neue Texturen, Materialien und
@@ -15,7 +16,7 @@
 //      die Farbe ihrer Plane, auch im Linksverkehr.
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
-import { messleinwand, rgb, schriftpruefer, ueber } from './lib/messleinwand.mjs';
+import { bildpruefer, messleinwand, rgb, schriftpruefer, ueber } from './lib/messleinwand.mjs';
 import { anlaesse, clipnamen, klartext, LISTEN, quellen, tabelle, videoliste, wikiseiten } from './lib/aufschriften-liste.mjs';
 import { mulberry32 } from '../src/util.js';
 
@@ -106,6 +107,7 @@ const { stapel, zufall, zufallKeim } = await import('../src/zufall.js');
 // --- 3. Schrift ---------------------------------------------------------------------------------------------------
 {
   const pruefe = schriftpruefer(ok);
+  const bilder = bildpruefer(ok, PIKTOGRAMME);
   // Planen und Heckportale: 256 und 384 px für 2,75 m, 26 px Schrift sind 28 und 19 cm hoch
   for (const f of SPEDITIONEN) {
     const c = messleinwand();
@@ -148,6 +150,10 @@ const { stapel, zufall, zufallKeim } = await import('../src/zufall.js');
   }
   for (const f of AUFKLEBER) pruefe(c, `Aufkleber „${f.t}“`, [[f.t, 20]], zelle(felder.get('a:' + f.t), [0, 0, FELDER.aufkleber.w, FELDER.aufkleber.h]));
   for (const f of KENNZEICHEN) pruefe(c, `Kennzeichen ${f.t}`, [[f.t, 30]], zelle(felder.get('k:' + f.t), [0, 0, FELDER.kennzeichen.w, FELDER.kennzeichen.h]));
+  // die kleinen Bilder an ihrem wirklichen Platz (Code-Audit 11 R60-D3: Der Läufer von „Laufband TV“ hatte keine Beine,
+  // das Schild von „Rentdemonstrant“ keine Tafel – Weiß auf der weißen Scheibe)
+  const formen = bilder();
+  ok(formen > 350, `nur ${formen} Formen in Bildern gezeichnet`);
   // jede Schrift liegt ganz in einer Zelle, die schrift.js im Linksverkehr einzeln umdreht
   const zellen = [...felder.values()].flatMap((f) => f.zellen.map((z) => zelle(f, z)));
   for (const t of c.texte) ok(zellen.some((z) => t.kasten[0] >= z[0] && t.kasten[1] >= z[1] && t.kasten[2] <= z[2] && t.kasten[3] <= z[3]), `Blatt: „${t.text}“ liegt nicht ganz in einem Feld (${t.kasten.map(Math.round)})`);
