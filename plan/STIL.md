@@ -89,6 +89,14 @@ Eigene Materialien behalten: der Tesla (Lack, Glas, Chrom), der Plüsch (`plush(
   Fenster, Laternen und Abblendlicht nutzen die vorhandenen Materialien. Die Kegel werfen keine eigenen Schatten.
   Die Sonne behält ihre Richtung auf der Karte. Die Tageszeit verändert Lichtfarbe, Stärke, Himmel und Dunst.
   Der Prüfstand `tageszeit-test` deckt die 1.440 Minuten, Mitternacht und die Anzeige des neuen Starts ab.
+- Nachts beleuchten Lampen ihre Umgebung („Grafik weiter verbessern“, 22.12.2026): Laternen, Fenster und Schaufenster,
+  Leuchten unter Dächern, Flutlicht, Lichterketten, die Brunnen und die Lampen der Autos. `src/world/xxl/lichtkarte.js`
+  rechnet das in drei kleine Karten von oben (zusammen 336 kB), der Shader liest sie je Bildpunkt (`cwLaternen` in
+  `src/curve.js`). Das ist keine Lichtquelle von three.js und kein weiterer Durchgang, und am Tag wird nichts gerechnet
+  und nichts gelesen. Wer eine Lampe baut, meldet nichts an: Die Quellen sind die leuchtenden Flächen selbst (Fenster mit
+  `FENSTER_U`, alles im Eimer L). Lampenlicht ist warm, Scheinwerfer sind fast weiß; beides läuft weich aus, und
+  überstrahlt ist fast nichts. Gemessen auf dem Adreno X1-85 bei 1920 × 1080 in der Nacht: im Ort +0,4 ms (Cockpit) bis
+  +1 ms (Drohne) je Bild, auf der Autobahn im Regen +0,2 bis +0,6 ms.
 - Ein Sommernachmittag: warme Sonne, bläuliche Schatten, warmes Streulicht vom Boden (P5). Die Schattentiefe auf der
   Wiese bleibt bei 24 % des Sonnenlichts (D2, endgültig 09.12.: nicht weiter aufhellen). Der Licht-Test hält
   Regenlicht und früheres Schönwetterlicht Wert für Wert fest; er wird nie abgeschwächt.
@@ -100,7 +108,7 @@ Eigene Materialien behalten: der Tesla (Lack, Glas, Chrom), der Plüsch (`plush(
 - Dunst und Nebel in der Horizontfarbe des Himmels (bläulich, liest als Ferne), dünn in der Nähe (`FOG` in
   `src/world/sky.js`: 450 bis 1.550 m, Regen 18 bis 430 m). Hinter dem Wagen ein weicher Rücknebel statt einer Wand
   (P6).
-- Prüfstände: `licht-test`, `dunst-test`, `schattenraster-test`.
+- Prüfstände: `licht-test`, `dunst-test`, `schattenraster-test`, für die Nacht `nachtlicht-test` und `lichtkarte-test`.
 
 ## 5 Texturen
 

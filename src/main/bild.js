@@ -3,9 +3,12 @@
 // Renderer, Szenen, Kameras, Render-Ziele und Einstellungen kommen über den Kontext m (scenes/context.js); main.js
 // legt die Effekte über allem und die Leinwand des Fotos an derselben Stelle wie früher an (initBild).
 import * as THREE from 'three';
+import { sunUniforms } from '../curve.js';
+import { BODY } from '../models/teslaShape.js';
 import { EYE } from '../cockpit/cockpit.js';
 import { flushLiveCanvases } from '../cockpit/livecanvas.js';
 import { FANG_LAYER } from '../world/xxl/fangboden.js';
+import { Verkehrslicht } from '../world/xxl/lichtkarte.js';
 import { stillShot, STILL } from '../world/xxl/brunnentv.js';
 import { storePicture, PIC_MAX } from '../save.js';
 import { carMatrix, localToWorld, tmpV, tmpV2 } from './kameras.js';
@@ -177,6 +180,31 @@ function spiegelKopf(camera) {
 }
 const tmpQ = new THREE.Quaternion();
 
+/**
+ * Nachts: Scheinwerfer und Rücklichter aller Autos auf die Straße (world/xxl/lichtkarte.js), so wie sie in diesem Bild
+ * stehen. Der eigene Wagen wirft hier nur sein rotes Licht nach hinten, sein Abblendlicht rechnet jede Fläche genau
+ * (curve.js cwKegel).
+ */
+const verkehrslicht = new Verkehrslicht();
+const strahlen = (autos) => {
+  for (const { v } of autos) {
+    const g = v.group;
+    if (g.visible) verkehrslicht.wagen(g.position.x, -g.position.z, g.rotation.y, v.length, v.brake, g.scale.x);
+  }
+};
+function lichterDerAutos() {
+  if (sunUniforms.uLampe.value <= 0) return;
+  verkehrslicht.leeren();
+  if (m.traffic.group.visible) {
+    strahlen(m.traffic.cars);
+    strahlen(m.traffic.oncoming);
+  }
+  strahlen(m.gegen.cars);
+  const e = carMatrix.elements;
+  verkehrslicht.wagen(e[12], -e[14], Math.atan2(e[8], e[10]), BODY.L, m.tesla.bremst, 1, false);
+  verkehrslicht.fertig();
+}
+
 export function renderFrame(cockpitOn) {
   const { renderer, scene, tesla, cockpit, camera, facecam, simT } = m;
   frameNo++;
@@ -186,6 +214,7 @@ export function renderFrame(cockpitOn) {
   const zoom = fernZoom(camera);
   m.traffic.formen(camera.position.x, camera.position.z, zoom);
   m.gegen.formen(camera.position.x, camera.position.z, zoom);
+  lichterDerAutos();
   // die weite Schattenkarte (Schatten der Landschaft) gilt für alle Durchgänge dieses Bilds
   m.sky.far.render(renderer, scene, tesla.root);
   // Die erste Kamera dieses Bilds zeichnet die feine Karte. Three setzt needsUpdate danach

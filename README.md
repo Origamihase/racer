@@ -37,7 +37,8 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
 ## Worum geht's?
 
 - **Tag und Nacht** folgen der Reiseuhr. Jeder Stream beginnt um 10 Uhr. Von 18 bis 20 Uhr dämmert es,
-  nachts leuchten Scheinwerfer, Laternen und Fenster. Ab 5 Uhr wird es heller, um 7 Uhr ist wieder Tag.
+  nachts leuchten Scheinwerfer, Laternen und Fenster und erhellen Straße, Häuser und Brunnen um sich herum.
+  Ab 5 Uhr wird es heller, um 7 Uhr ist wieder Tag.
   Der Bildschirm schaltet automatisch auf das dunkle Farbschema.
 - **BrunnenTV XXL:** Jedes Navi-Ziel ist der Hauptbrunnen eines Orts, und das Navi nennt ihn
   („Frankoniabrunnen, Würzburg“). Am Ziel hält Mini Adam neben dem Brunnen, kurbelt das Fahrerfenster herunter und

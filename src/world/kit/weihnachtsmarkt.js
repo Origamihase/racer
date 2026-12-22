@@ -4,12 +4,9 @@
 // Baukasten an.
 //
 // Nachts leuchtet, was auch tagsüber Licht wäre: die Rückwand in der Hütte wie ein Fenster (licht: true, citycore.js),
-// Lichterketten, Sterne und Leuchtschrift im Eimer L. Dazu liegt vor Hütten und Baum ein warmer Schein auf dem Pflaster,
-// ein einziges Netz für den ganzen Markt (scheinVon). Eigene Lampen braucht er nicht.
-import * as THREE from 'three';
-import { PAL, CITY, mix, fleckNormalen } from './citycore.js';
-import { sunUniforms } from '../../curve.js';
-import { ohneWurf } from '../../util.js';
+// Lichterketten, Sterne und Leuchtschrift im Eimer L. Was davon auf Pflaster, Hütten und Gäste fällt, rechnet die
+// Lichtkarte aus denselben Flächen (world/xxl/lichtkarte.js). Eigene Lampen braucht er nicht.
+import { PAL, CITY, mix } from './citycore.js';
 import { aufKrone } from './parts.js';
 import { fichteKrone } from './baeume.js';
 import { frei } from './stil.js';
@@ -345,63 +342,6 @@ function baum(b) {
   return { w: r * 2.1, d: r * 2.1, h: y + h + 0.85, r: r * 1.05, fleck: [3.4, 3.4] };
 }
 
-// Schein auf dem Pflaster: so hoch über dem Boden (über den Bodenflecken, citycore.js FLECK) und so hell bei voller Nacht
-const SCHEIN = { y: 0.045, kraft: 0.6, farbe: 0xffa24a };
-/** Weicher runder Fleck als Daten statt auf einer Leinwand, damit es ihn auch in den Prüfständen gibt (wie textures.js). */
-function rundeTextur(S = 32) {
-  const data = new Uint8Array(S * S * 4).fill(255);
-  for (let y = 0; y < S; y++) {
-    for (let x = 0; x < S; x++) {
-      const r = Math.min(1, Math.hypot((x + 0.5) / S - 0.5, (y + 0.5) / S - 0.5) * 2);
-      data[(y * S + x) * 4 + 3] = Math.round(255 * (1 - r * r) ** 2);
-    }
-  }
-  const t = new THREE.DataTexture(data, S, S);
-  t.magFilter = THREE.LinearFilter;
-  t.minFilter = THREE.LinearMipmapLinearFilter;
-  t.generateMipmaps = true;
-  t.needsUpdate = true;
-  return t;
-}
-/**
- * Der warme Schein vor Hütten und Baum: ein Netz mit einem Fleck je Eintrag von flecken ([x, z, ry, Breite, Tiefe] in den
- * Koordinaten des Baums), so hell wie die Lampen der Nacht (curve.js uLampe), am Tag unsichtbar. Dasselbe Programm wie die
- * Bodenflecken; Netz und Material entstehen ohne Zahl aus dem Zufall des Spiels (util.js ohneWurf).
- */
-function scheinVon(core, flecken) {
-  return ohneWurf(() => {
-    core.schein ??= core.F.basic({ color: SCHEIN.farbe, map: rundeTextur(), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
-    const P = [];
-    const U = [];
-    const I = [];
-    for (const [x, z, ry, w, d] of flecken) {
-      const [cs, sn] = [Math.cos(ry), Math.sin(ry)];
-      const n = P.length / 3;
-      for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) {
-        const [lx, lz] = [(u - 0.5) * w, (v - 0.5) * d];
-        P.push(x + lx * cs + lz * sn, SCHEIN.y, z - lx * sn + lz * cs);
-        U.push(u, v);
-      }
-      I.push(n, n + 2, n + 1, n, n + 3, n + 2);
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(fleckNormalen(P.length / 3), 3));
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
-    g.setIndex(I);
-    // (großzügige Hülle wie bei den Ortsstücken, city.js BEND_PAD: Gebogen wird erst im Shader)
-    g.computeBoundingSphere();
-    g.boundingSphere.radius += 14;
-    g.userData.merged = true; // geht mit dem Ort (citycore.js release)
-    const m = new THREE.Mesh(g, core.schein);
-    m.name = 'Schein';
-    m.onBeforeRender = () => {
-      core.schein.opacity = SCHEIN.kraft * sunUniforms.uLampe.value;
-    };
-    return m;
-  });
-}
-
 // --- Lichterkette über der Straße ------------------------------------------------------------------------------------
 /** So weit stehen ihre Masten auseinander (layout.js: beide Bordsteine), so hoch hängt das Seil, so groß ist der Stern. */
 const BOGEN = { w: 8, y: 6.1, stern: 0.8 };
@@ -549,8 +489,7 @@ export function weihnachtsmarkt(prop) {
   for (const [name, [quer, waren, zeichen]] of Object.entries(HUETTEN)) {
     for (const schnee of [true, false]) prop(schnee ? name : name + 'Warm', 'market', (b) => huette(b, { quer, schnee }, waren, zeichen), { tints: HUETTENFARBEN, shift });
   }
-  // (o.schein: wo Licht auf dem Pflaster liegt, weihnachtsmarkt-plan.js)
-  prop('xmasTree', 'market', baum, { extras: (kit, o = {}) => (o.schein?.length ? [scheinVon(kit.core, o.schein)] : []) });
+  prop('xmasTree', 'market', baum);
   prop('xmasTisch', 'market', stehtisch);
   prop('xmasMast', 'market', (b) => {
     b.F.cyl(0, 0, 0, MAST.r, MAST.r - 0.01, MAST.h, CITY.woodDark, { seg: b.lod === 0 ? 7 : 4, top: false });

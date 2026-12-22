@@ -3,12 +3,13 @@
 // Dämmen, Markierungen, Lichtmasten. Alles hängt im Rahmen der gezeichneten Autobahn (wie junction.js) und kommt und
 // geht mit ihr; der Bezugspunkt einer Anlage ist die Mitte der Brücke (z = −(s − sc)).
 import * as THREE from 'three';
-import { W } from '../../curve.js';
+import { W, LICHTKARTE } from '../../curve.js';
 import { GeoBuf, ASPHALT_TILE, markMaterial } from './roadkit.js';
 import { LAYER } from './ground.js';
 import { sweep, box, rod, bar, move, fuse, tone, blend } from '../kit/shapes.js';
 import { makeKit } from '../kit/citycore.js';
 import { frei } from '../kit/stil.js';
+import { LICHT } from './lichtkarte.js';
 import { anschluesseOf, alongOf, DECK_Y, DAM, OPP_EDGE, CROSS_AB_GAP, WIDTH } from './anschlussplan.js';
 
 /** So weit vor bzw. hinter dem Spieler wird eine Anlage gebaut bzw. behalten (Meter längs). */
@@ -445,20 +446,21 @@ function bridgeParts(a, B) {
 // Die Scheibe unter der Leuchte: nachts an wie die der Laternen im Ort (licht, citycore.js), im selben Material
 const LEUCHTE = { leuchte: { kind: 'lamp', make: ({ G }) => void G.box(0, -0.02, 0, 0.62, 0.02, 0.24, frei(0xffe7a0), { licht: true, skip: 't' }) } };
 
-/** Lichtmast (Belgien, Niederlande, manches Kreuz): Mast mit Ausleger zur Fahrbahn und Leuchte; scheibe: ihr Licht. */
-function lampParts(l, scheibe) {
-  const parts = [];
+/** Wo der Lichtmast l steht (x quer, s längs), wie hoch er ist und wohin links der Fahrtrichtung zeigt (lx, ls). */
+const AUSLEGER = 2.0; // so weit ragt die Leuchte zur Fahrbahn
+function mastOf(l) {
   const len = Math.hypot(l.ds, l.dx) || 1;
   // links der Fahrtrichtung: linke Normale (ls, lx) = (dx, −ds)
   const ls = l.dx / len;
   const lx = -l.ds / len;
-  const x = l.x + lx * l.hw;
-  const s = l.s + ls * l.hw;
-  const zz = 0; // Bezug wird außen gesetzt
-  void zz;
-  const h = 11;
+  return { x: l.x + lx * l.hw, s: l.s + ls * l.hw, h: 11, lx, ls };
+}
+/** Lichtmast (Belgien, Niederlande, manches Kreuz): Mast mit Ausleger zur Fahrbahn und Leuchte; scheibe: ihr Licht. */
+function lampParts(l, scheibe) {
+  const parts = [];
+  const { x, s, h, lx, ls } = mastOf(l);
   const at = [x, l.y, s];
-  const kopf = { at: [-lx * 2.0, h + 0.12, ls * 2.0], rot: [0, Math.atan2(lx, -ls), 0] };
+  const kopf = { at: [-lx * AUSLEGER, h + 0.12, ls * AUSLEGER], rot: [0, Math.atan2(lx, -ls), 0] };
   parts.push({ at, licht: move(scheibe, kopf), geo: [rod(0.11, 0.07, h, { seg: 8, col: [0x8d949a, 0xa7adb2], ao: 0.1 }), bar([0, h - 0.1, 0], [-lx * 1.8, h + 0.25, -(-ls) * 1.8], 0.05, { seg: 5, col: 0xa7adb2, ao: 0 }), move(box(0.7, 0.16, 0.32, { col: 0x5b6066, ao: 0 }), kopf)] });
   return parts;
 }
@@ -517,6 +519,21 @@ export class Anschluesse {
       const fv = this.world.frames.get(it.frame);
       if (fv && it.group.parent !== fv.track) fv.track.add(it.group);
     }
+  }
+
+  /** Die Lichtmasten im Bereich der Lichtkarte (lichtkarte.js), dazu, was in out schon leuchtet. */
+  lichter(s, shear, out = []) {
+    for (const it of this.items.values()) {
+      const a = it.plan;
+      const sh = shear.get(it.frame);
+      if (!a.lamps.length || !sh || a.s0 - s > LICHTKARTE.lang || a.s1 - s < -LICHTKARTE.hinten) continue;
+      it.quellen ??= a.lamps.map((l) => {
+        const { x, s: bei, h, lx, ls } = mastOf(l);
+        return { x: x - lx * AUSLEGER, u: bei - ls * AUSLEGER - a.sc, h, boden: l.y, farbe: LICHT.laterne.farbe, art: 'laterne' };
+      }).sort((p, q) => p.u - q.u);
+      out.push({ s0: a.sc, quellen: it.quellen, a: sh.a, b: sh.b });
+    }
+    return out;
   }
 
   /** Lücken in der Planke der Gegenfahrbahn (Meter der Fahrt) und Blockmarkierung dort. */

@@ -513,7 +513,7 @@ defs.flutlichtmast = {
         });
       }
     }
-    return { w: 3.4, d: 1.4, h: 25, centre: true };
+    return { w: 3.4, d: 1.4, h: 25, centre: true, flutlicht: true };
   },
 };
 defs.poller = {
