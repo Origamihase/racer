@@ -8,7 +8,9 @@ import {
   schlot, speicher, rad, steg, felsen, aussicht, segel, pyramide, halle, gradierwerk, schanze, maisonCarree,
   duomo, rathausStralsund, mole, canadaPlace, palastWarschau, schatzhaus, museum, pappe, obereversand, fachwerkbruecke, porta, kran, tribuene, flugzeug, spodek, jet, grazerUhr, ring, bahnhofsturm, kugelbake, zeppelin, rakete, tetraeder, wasserburg, hexenturm, burgOsaka, torso, kubus,
 } from './ortsbild-motive.js';
-import { riesenstuhl, schwerterImFels, verruecktesHaus, wikipediaDenkmal } from './ortsbild-bauwerke.js';
+import {
+  domKultury, faroAColon, riesenstuhl, schwerterImFels, staatenDenkmal, suedlichsteBoje, verruecktesHaus, wikipediaDenkmal
+} from './ortsbild-bauwerke.js';
 
 const { chalk: weiss, stone: stein, granite: grau, darkMetal: schiefer, patina: kupfer, brick: ziegel,
   timber: holz, rust: rot, steel: stahl, glass: glas, marine: blau, gold, petrol, wall, roof } = PAL;
@@ -204,10 +206,10 @@ export function ortsbilder() {
   platz('Karlsruhe', 'Pyramide auf dem Marktplatz', lauben(11, 12, gelb), pyramide(12, 13, ziegel), lauben(11, 12, gelb));
   platz('Katowice', 'Flache Schüssel der Spodek-Arena', spodek);
   platz('Kehrig', 'Heller Kirchturm mit Schieferhelm', spitz(6, 22, sand), kirche(11, 9, stein), tanne(12));
-  platz('Key West', 'Veranden an der Duval Street', hotel(12, 8, mint), palme(15), hotel(12, 8, rosa));
+  platz('Key West', 'Die bunte Boje am südlichsten Punkt, daneben Veranden', hotel(12, 8, mint), palme(15), suedlichsteBoje);
   platz('Kiel', 'Rathausturm am Kleinen Kiel', palais(16, 15, ziegel, kupfer), spitz(8, 38, ziegel, kupfer));
   platz('Kirchheim', 'Fachwerk am Kirchheimer Dreieck', fach(11, 9, weiss, ton), haus('flach', 14, 8, sand, rot), tanne(15));
-  platz('Kissimmee', 'Motel-Meile am Highway', palme(15), hotel(17, 9, rosa, hellblau), palme(12));
+  platz('Kissimmee', 'Monument of States neben dem Motel', hotel(17, 9, rosa, hellblau), palme(13), staatenDenkmal);
   platz('Kleve', 'Schwanenturm über der Unterstadt', land(15, 11, sand, rot), turm('wehr', 10, 29, ziegel), rund(5, 17, ziegel, rot));
   platz('Koblenz', 'Rhein und Mosel am Deutschen Eck', segel(14, weiss), boegen(3, 16, 8, grau, turm('wehr', 9, 11, grau)), segel(17, gelb));
   platz('Kranenburg', 'Stadtmauer und Mühlenturm', linde(15), rund(9, 22, rot, schiefer), boegen(2, 12, 6, ziegel));
@@ -309,7 +311,7 @@ export function ortsbilder() {
   platz('Salzburg', 'Dom mit grünen Turmhelmen', zwiebel(7, 28, weiss), palais(16, 16, weiss, kupfer), zwiebel(7, 28, weiss));
   platz('Sankt Tönis', 'Altes Rathaus und Backsteinkirche', spitz(6, 27, rot), palais(16, 11, sand, holz));
   platz('Santa Monica', 'Riesenrad am Pazifikpier', rad('riesenrad', 10, ton), palme(16), segel(12, gelb));
-  platz('Santo Domingo Este', 'Bunte Häuser an der Karibik', haus('flach', 10, 8, mint, ton), palme(16), hotel(12, 10, lachs, gelb), palme(12));
+  platz('Santo Domingo Este', 'Faro a Colón, das liegende Kreuz aus Beton', haus('flach', 10, 8, mint, ton), faroAColon);
   platz('Scharbeutz', 'Seebrücke und Strandhotel', boegen(4, 19, 5, holz), hotel(15, 15, weiss, grau));
   platz('Schlitz', 'Hinterturm und Burgenring', fach(9, 11, weiss, rot), rund(8, 33, grau, schiefer), fach(12, 12, gelb));
   platz('Schlüchtern', 'Kloster im Bergwinkel', giebel(8, 12, grau, schiefer), spitz(6, 24, stein), fach(12, 10, weiss, rot));
@@ -387,7 +389,7 @@ export function ortsbilder() {
   platz('Wächtersbach', 'Schloss und Fachwerk im Kinzigtal', fach(10, 9, gelb), palais(15, 12, sand, rot), rund(6, 21, weiss, rot));
   platz('Wüstenrot', 'Löwensteiner Wald und Fachwerkhof', tanne(18), fach(12, 9, weiss, rot), tanne(13), tanne(16));
   platz('Zernez', 'Engadiner Häuser und schlanker Kirchturm', land(15, 10, weiss, grau), spitz(5, 26, weiss), land(11, 9, sand, grau));
-  platz('Zgorzelec', 'Farbige Fassaden am Neißeufer', palais(13, 14, lachs, rot), land(11, 13, gelb, schiefer), land(10, 11, weiss));
+  platz('Zgorzelec', 'Dom Kultury mit grüner Kuppel und Krone', palais(13, 14, lachs, rot), domKultury);
   platz('Zilshausen', 'Hunsrückdorf mit Schieferturm', fach(10, 8, weiss), spitz(5, 21, grau), tanne(15));
   platz('Zinnwald-Georgenfeld', 'Bergwerk im Osterzgebirge', tanne(14), rad('foerderturm', 3.8, holz), giebel(10, 7, weiss, grau));
   platz('Èze', 'Felsendorf über dem Mittelmeer', felsen('nadeln', 12, 17, sand), uhr(7, 23, gelb, ton), land(10, 10, stein), palme(14));
