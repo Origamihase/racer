@@ -9,7 +9,7 @@ const { W } = await import('../src/curve.js');
 const { atlasUV, Bau, FENSTER, PAL, atlasAspect } = await import('../src/world/kit/citycore.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { STREET } = await import('../src/world/kit/layout.js');
-const { town, landmarks } = createCityKit(W);
+const { town, landmarks, street } = createCityKit(W);
 const fehler = [];
 let zeichen = 0; // Figuren an den Läden
 
@@ -413,6 +413,43 @@ for (const fern of [false, true]) {
   tafel('deptStore', 's:kaufhaus', fern);
   tafel('busShelter', 'y:bus', fern);
   tafel('busShelter', 'y:bus', fern, -1);
+}
+
+// Quer durch die Mitte der Aufschrift schauen. Auf der Litfaßsäule zählt
+// jede einzelne Sehne des Plakats, denn die Ecken allein liegen immer außen.
+function aufschrift(name, feld, fern, seite = 0) {
+  const g = street.geo(name, fern);
+  const { position, normal, uv } = g.gloss.attributes;
+  const [u, v, bisU, bisV] = atlasUV(feld);
+  const kante = new Map();
+  let oben = -Infinity;
+  for (let i = 0; i < position.count; i++) {
+    if (uv.getX(i) < u || uv.getX(i) > bisU || (seite && normal.getZ(i) * seite < 0.99)) continue;
+    if (uv.getY(i) === v) kante.set(uv.getX(i), new Vector3().fromBufferAttribute(position, i));
+    if (uv.getY(i) === bisV) oben = Math.max(oben, position.getY(i));
+  }
+  const ort = name + ' ' + feld + (fern ? ' fern' : ' nah') + (seite < 0 ? ' hinten' : '');
+  const punkte = [...kante].sort(([a], [b]) => a - b).map(([, p]) => p);
+  assert.ok(punkte.length >= 2 && Number.isFinite(oben), ort + ' fehlt');
+  const traeger = mesh(g.fixed);
+  for (let i = 1; i < punkte.length; i++) for (let j = 0; j <= 16; j++) {
+    const ziel = punkte[i - 1].clone().lerp(punkte[i], j / 16);
+    ziel.y = (ziel.y + oben) / 2;
+    const n = seite ? new Vector3(0, 0, seite) : new Vector3(ziel.x, 0, ziel.z).normalize();
+    strahl.set(ziel.clone().addScaledVector(n, 0.2), n.negate());
+    if (strahl.intersectObject(traeger)[0]?.distance < 0.2 - 0.0001) {
+      fehler.push(ort + ' – Träger verdeckt die Aufschrift');
+      return;
+    }
+  }
+}
+for (const fern of [false, true]) {
+  for (const seite of [-1, 1]) {
+    aufschrift('busStop', 'y:bus', fern, seite);
+    aufschrift('tramStop', 'y:bus', fern, seite);
+    aufschrift('tramStop', 'y:tram', fern, seite);
+  }
+  for (const feld of ['p:fest', 'p:live', 'p:floh']) aufschrift('adColumn', feld, fern);
 }
 
 // Laubengang vor der zurückgesetzten Fassade. Der Gehweg läuft unter ihm weiter.

@@ -2,6 +2,15 @@
 
 Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
 
+## Haltestellenschilder und Plakate an Litfaßsäulen
+
+- **PR / Commit & Datum** [#333](https://github.com/Origamihase/racer/pull/333) · `fe22f3f` · 22.12.2026
+- **Kategorie** Grafik und Spielwelt
+- **Ausgangslage** [Claude hat in Chemnitz den Mast vor „Tram“ entdeckt](https://github.com/Origamihase/racer/issues/305#issuecomment-7944100249). Bei `tramStop` und `busStop` ragte er auf beiden Seiten bis zu 15 mm aus der Schriftfläche. In der Fernform der Litfaßsäule durchstieß der Zylinder alle drei Plakate um bis zu 17,9 mm.
+- **Änderung** Die 12 cm tiefen Schilderkästen umschließen den Mast. Die Schrift steht beidseitig 5 mm vor dem Rahmen. Jedes Plakat der Fernform besteht aus fünf Abschnitten. Das kostet zwölf zusätzliche Dreiecke je ferner Säule. Die Nahform bleibt gleich.
+- **Verifikation** `fassaden-test` prüft die Schriftflächen in beiden Detailstufen. Auf `117b720` waren 15 von 18 Ansichten verdeckt, jetzt keine mehr. Mit den geprüften Ortsplänen sind es 550 Straßenbahnhalte in 100 Orten und 741 Säulen in 346 Orten. Sichtprobe in Chemnitz und am vergrößerten Fernmodell, Build, Lint und zehn Prüfstände grün.
+- **Folgehinweise für Claude Code** Die Änderungen betreffen nur `busStop`, `tramStop` und `adColumn`. Der Weihnachtsmarkt in #332 passt ohne Konflikt dazu. Offen bleiben [Claudes Hinweise zu den Unterseiten und zum ungenutzten Recyclingcontainer](https://github.com/Origamihase/racer/issues/305#issuecomment-7948325601). Codex prüft sie nach dem gemeinsamen Merge.
+
 ## Freie Sicht auf Gebäudeschilder und Haltestellen
 
 - **PR / Commit & Datum** [#324](https://github.com/Origamihase/racer/pull/324) · `9eb6849` · 22.12.2026
