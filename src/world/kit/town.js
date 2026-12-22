@@ -272,7 +272,7 @@ defs.maypole = {
     for (let i = 0; i < 4; i++) {
       const a = (i / 4) * Math.PI * 2 + 0.4;
       F.rod([Math.sin(a), h - 3.2, Math.cos(a)], [Math.sin(a) * 0.12, h - 1.8, Math.cos(a) * 0.12], 0.02, PAL.darkMetal, { seg: 4 });
-      if (near) F.quad([Math.sin(a) * 1.0, h - 3.3, Math.cos(a) * 1.0], [Math.sin(a + 0.2) * 1.0, h - 3.3, Math.cos(a + 0.2) * 1.0], [Math.sin(a + 0.2) * 1.05, h - 4.5, Math.cos(a + 0.2) * 1.05], [Math.sin(a) * 1.05, h - 4.5, Math.cos(a) * 1.05], [PAL.red, PAL.signYellow, PAL.signBlue, PAL.frame][i]);
+      if (near) F.quad([Math.sin(a) * 1.0, h - 3.3, Math.cos(a) * 1.0], [Math.sin(a + 0.2) * 1.0, h - 3.3, Math.cos(a + 0.2) * 1.0], [Math.sin(a + 0.2) * 1.05, h - 4.5, Math.cos(a + 0.2) * 1.05], [Math.sin(a) * 1.05, h - 4.5, Math.cos(a) * 1.05], [PAL.red, PAL.signYellow, PAL.signBlue, PAL.frame][i], { beide: true });
     }
     F.cyl(0, h, 0, 0.9, 0.02, 2.2, PAL.conifer[0], { seg: 8, bottom: true, g: [0.85, 1.1] });
     // Zunftzeichen an Querarmen
@@ -434,11 +434,14 @@ defs.townHall = {
     // Walmdach, Zwerchgiebel mit Uhr, Dachreiter
     b.hip(0, H, -d / 2, w, d, rh, ROOF[1], { oe: 0.5 });
     T.extrude([[-2.6, H - 0.1], [2.6, H - 0.1], [2.6, H + 1.2], [0, H + 4.2], [-2.6, H + 1.2]], -3, 0.02, 0xffffff, { sides: false });
+    // (seine Seitenwände unter der Traufe, sonst sah man von der Seite unter dem kleinen Dach durch)
+    for (const s of [-1, 1]) b.at(s * 2.6, 0, -1.49, (s * Math.PI) / 2, () => T.rect(0, H - 0.1, 0, 3.02, 1.3, 0xffffff));
     b.gable(0, H + 1.2, -1.5, 5.2, 3.1, 3.0, ROOF[1], { axis: 'z', oe: 0.3, og: 0.25 });
     clock(b, 0, H + 1.5, 0.95);
     const ty = H + rh - 0.4;
     const tw = 1.9;
-    F.rbox(0, ty, -d / 2, tw, 2.4, tw, 0.2, PAL.wall[6], { ks: [0.9, 1], prof: [[0, 0], [0, 2.4]] });
+    // (reicht 60 cm ins Dach: Vor und hinter dem First schwebte er sonst über der Schräge, man sah unter ihm durch)
+    F.rbox(0, ty - 0.6, -d / 2, tw, 3.0, tw, 0.2, PAL.wall[6], { ks: [0.9, 1], prof: [[0, 0], [0, 3.0]] });
     if (near) b.at(0, 0, (tw - d) / 2, 0, () => {
       b.sides(tw, tw, () => archWin(b, 0, ty + 0.7, 0.7, 1.4, { cross: 0, fw: 0.08 }), 'frl');
     });
@@ -578,7 +581,8 @@ defs.cinema = {
     const h = 8.5;
     F.rbox(0, 0, -d / 2, w + 0.1, 0.3, d + 0.1, R, PAL.stone);
     T.rbox(0, 0.3, -d / 2, w, h - 0.3, d, R, 0xffffff, { top: false, prof: [[0, 0], [0, 0.6], [0, h - 0.3]], ks: [0.9, 1, 1] });
-    F.rbox(0, h, -d / 2, w + 0.2, 0.25, d + 0.2, R + 0.1, PAL.concrete);
+    // (unten zu, 1 cm unter dem Fuß des Giebels: Sonst sah man an der Seite als hellen Strich durch das Gesims)
+    F.rbox(0, h - 0.01, -d / 2, w + 0.2, 0.26, d + 0.2, R + 0.1, PAL.concrete, { bottom: true });
     // getreppter Giebel mit Stern
     T.extrude([[-6, h], [6, h], [6, h + 0.8], [3.4, h + 0.8], [3.4, h + 1.8], [1.6, h + 1.8], [1.6, h + 2.7], [-1.6, h + 2.7], [-1.6, h + 1.8], [-3.4, h + 1.8], [-3.4, h + 0.8], [-6, h + 0.8]], -0.7, 0, 0xffffff, { g: [0.95, 1.03] });
     b.at(0, h + 2.25, 0.02, 0, () => icon3d(b, 'star'));
@@ -1066,7 +1070,7 @@ defs.cityGate = {
     // runde Ecktürmchen
     for (const sx of [-1, 1]) {
       for (const z of [0, -d]) {
-        F.lathe((sx * w) / 2, 9.4, z, [[0.2, 0], [0.95, 1.1], [0.95, 4.9]], PAL.wall[6], { seg: 8, top: false, ks: [0.75, 0.95, 1] });
+        F.lathe((sx * w) / 2, 9.4, z, [[0.2, 0], [0.95, 1.1], [0.95, 4.9]], PAL.wall[6], { seg: 8, top: false, bottom: true, ks: [0.75, 0.95, 1] });
         F.lathe((sx * w) / 2, 14.3, z, [[1.15, 0], [0, 2.6]], ROOF[1], { seg: 8, bottom: true, g: [0.86, 1.05] });
       }
     }

@@ -2060,8 +2060,9 @@ export class Bau {
       const b = [xx, y - drop, depth];
       const c = [xx, y - drop - val, depth];
       const d = [xx, y - drop - val, 0.02];
-      if (s > 0) F.tri(a, c, b, colA, { k: 0.8 });
-      else F.tri(a, b, c, colA, { k: 0.8 });
+      // (nach außen: Bis zum Code-Audit 11, R62-L2, zeigten beide Wangen nach innen – von der Seite fehlten sie)
+      if (s > 0) F.tri(a, b, c, colA, { k: 0.8 });
+      else F.tri(a, c, b, colA, { k: 0.8 });
       if (this.lod === 0) F.rod(d, c, 0.02, PAL.darkMetal);
     }
     return this;

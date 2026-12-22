@@ -89,7 +89,8 @@ export function haus(art, w, h, wand, dach = P.roof[1]) {
         for (let i = 0; i < spalten; i++) {
           const x = (i - (spalten - 1) / 2) * dx;
           if (vorn && !j && art === 'lauben') {
-            archWin(b, x, 0.18, dx * 0.78, dy - 0.38, { cross: 0, pane: P.walnut, frame: P.chalk });
+            // (2 cm vor der Wand: Der Rahmen läge sonst in der Ebene des Sockels und flimmerte)
+            b.at(0, 0, 0.02, 0, () => archWin(b, x, 0.18, dx * 0.78, dy - 0.38, { cross: 0, pane: P.walnut, frame: P.chalk }));
           } else if (vorn && !j && i === Math.floor(spalten / 2)) {
             F.box(x, 0, 0.1, dx * 0.67, Math.min(4, dy * 0.8), 0.26, P.door[0]);
             F.box(x, Math.min(4, dy * 0.8), 0.2, dx * 0.88, 0.22, 0.78, dach);
@@ -101,7 +102,8 @@ export function haus(art, w, h, wand, dach = P.roof[1]) {
         }
         if (fach || art === 'holz') {
           F.box(0, y + 0.23, 0.08, lang, 0.26, 0.26, P.timber);
-          for (let i = 0; i <= spalten; i++) F.box(i * dx - breite / 2, y + 0.34, 0.04, 0.18, dy - 0.34, 0.21, P.timber);
+          // (an den Seiten 1 cm schmaler: Der Eckbalken ragt vor das Nachbarhaus, in die Ebene seiner Fensterläden)
+          for (let i = 0; i <= spalten; i++) F.box(i * dx - breite / 2, y + 0.34, 0.04, vorn ? 0.18 : 0.17, dy - 0.34, 0.21, P.timber);
           if (!b.lod && fach) for (const s of [-1, 1]) {
             F.rod([s * (breite / 2 - 0.13), y + 0.34, 0.12], [s * (breite / 2 - dx * 0.29), y + dy - 0.3, 0.12], 0.12, P.timber);
           }

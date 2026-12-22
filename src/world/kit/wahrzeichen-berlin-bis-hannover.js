@@ -220,7 +220,8 @@ landmark('frauenkirche', { places: ['München'], slot: 'skyline', title: 'Frauen
       }
       F.box(x, 65.3, -7.25, 13.4, 0.9, 13.4, tuff);
       // Halbbreite des Turms in der Höhe y (verjüngt sich von 7,25 auf 6,25 m)
-      const half = (y) => 7.25 - y / 66 + 0.03;
+      // (5 cm davor: Bei 3 cm lag die Unterkante der hohen Fenster genau in der schrägen Wand)
+      const half = (y) => 7.25 - y / 66 + 0.05;
       for (const ry of [0, Math.PI / 2, -Math.PI / 2]) {
         b.at(x, 0, -7.25, ry, () => {
           for (const [y, w, h] of [[44, 1.6, 8], [56, 1.6, 7.5], [16, 0.7, 6], [31, 0.7, 6]]) b.at(0, 0, half(y + h / 2), 0, () => lancet(b, 0, y, w, h, 0x5e6c86));

@@ -11,7 +11,9 @@
 //   5. Runde 60: An den Häusern der Orte liegen keine zwei verschieden hellen Böden in derselben Ebene, und eine Öffnung,
 //      die bis zum Fuß der Wand reicht, hat keine Schwelle (am Rathaus lagen drei davon in der Ebene des Sockels).
 //   6. Runde 62: Auch an Straßenmöbeln, Rastanlagen, Terminals und Menschen flimmert ringsum nichts, und geparkte Autos
-//      sind dicht (am Ladepark lagen Rasen und Verteilerkasten hinten in einer Ebene, das Surfbrett hatte unten keine Fläche).
+//      sind dicht (am Ladepark lagen Rasen und Verteilerkasten hinten in einer Ebene, das Surfbrett hatte unten keine Fläche,
+//      über den Rädern sah man durch das Blech). An den Häusern ist aus dem Wagen nichts offen, was breiter als ein Strich ist
+//      (den Markisen fehlten die Wangen, der Dachreiter des Rathauses schwebte über der Schräge).
 // node tools/ortsbau-test.mjs [Teil des Namens]      ZEIGE=1 nennt alle Werte über null
 import { readFileSync } from 'node:fs';
 import { installDom } from './lib/fakedom.mjs';
@@ -101,16 +103,20 @@ for (const n of haeuser) for (const fern of [false, true]) {
   const r = Math.hypot(w, d, Math.min(h, 12)) / 2;
   const weit = Math.max(6, r * 1.4 + 3);
   let b = { flimmert: 0 };
+  let offen = { kern: 0 };
   for (const y of [1.3, 3.3, 5.4]) for (const grad of [8, 38, 331]) {
     const a = (grad * Math.PI) / 180;
     const o = [Math.sin(a) * weit, y, -d / 2 + Math.cos(a) * weit];
-    const c = blick(tris, o, [0, Math.min(h * 0.6, 3), -d / 2], Math.min(90, (360 / Math.PI) * Math.atan((r * 1.05) / weit)), 200);
+    const c = blick(tris, o, [0, Math.min(h * 0.6, 3), -d / 2], Math.min(90, (360 / Math.PI) * Math.atan((r * 1.05) / weit)), 320);
     if (c.flimmert > b.flimmert) b = c;
+    if (c.kern > offen.kern) offen = c;
   }
+  // (der Fernform fehlt unter Dachkanten die Untersicht, das sieht aus ihrer Entfernung niemand)
+  if (!fern) ok(offen.kern <= 60, `${n}: ${Math.round(offen.kern)} Bildpunkte sind offen (Rückseite vorn, breiter als ein Strich) bei ${offen.wokern}`);
   ok(b.flimmert <= 20, `${n} (${fern ? 'Fernform' : 'Nahform'}): ${Math.round(b.flimmert)} Bildpunkte flimmern, zwei Flächen in derselben Ebene bei ${b.wo}`);
 }
 // Alles Übrige am Straßenrand von allen Seiten. UNBENUTZT steht in keinem Ort.
-const UNBENUTZT = new Set(['chargeCanopy']);
+const UNBENUTZT = new Set(['chargeCanopy', 'recycling']);
 let ringsum = 0;
 for (const k of ['street', 'rest', 'terminal', 'people']) for (const n of city[k].list()) {
   if ((nur && !n.includes(nur)) || UNBENUTZT.has(n)) continue;
@@ -136,8 +142,7 @@ for (const k of ['street', 'rest', 'terminal', 'people']) for (const n of city[k
     const wer = `${n} (${fern ? 'Fernform' : 'Nahform'})`;
     // Bäume: Wo zwei Stücke des Stamms aneinanderstoßen, zählt die Suche eine Reihe Bildpunkte
     ok(b.flimmert <= (n.startsWith('tree') ? 100 : 20), `${wer}: ${Math.round(b.flimmert)} Bildpunkte flimmern, zwei Flächen in derselben Ebene bei ${b.wo}`);
-    // was bleibt, sind schmale Spalte am Radkasten
-    if (n.startsWith('car')) ok(offen <= 0.9, `${wer}: ${offen.toFixed(2)} % der Fläche sind offen (Rückseite vorn, keine Unterseite)`);
+    if (n.startsWith('car') && !fern) ok(offen <= 0.1, `${wer}: ${offen.toFixed(2)} % der Fläche sind offen (man sieht durch das Blech)`);
   }
 }
 
