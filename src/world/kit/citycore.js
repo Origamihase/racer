@@ -15,7 +15,7 @@ import { PAL } from './palette.js';
 import { stil, frei, abgeleitet } from './stil.js';
 import { GRUNDFELDER, SCHILD_FELDER } from './schilder.js';
 import { schriftTextur, sammleFelder } from '../../schrift.js';
-import { weich, formWert, sunUniforms, CURVE_KOERPER, CURVE_FUSS } from '../../curve.js';
+import { weich, formWert, sunUniforms, CLOUD, CURVE_KOERPER, CURVE_FUSS } from '../../curve.js';
 import { contactShadowTexture } from '../../textures.js';
 import { ohneWurf, keinWuerfel } from '../../util.js';
 
@@ -72,6 +72,10 @@ export function lin(hex) {
   return v;
 }
 
+// Farben, die Glas sind: die beiden der Palette und jede Mischung, in der sie überwiegen. In G spiegeln solche Flächen
+// (scheiben), egal in welchem Baustein sie stehen.
+const GLAS = new Set([PAL.glass, PAL.glassDark]);
+
 /** Mischt zwei sRGB-Farben (t = 0 … 1) und gibt wieder Hex zurück. */
 export function mix(a, b, t) {
   const ar = (a >> 16) & 255;
@@ -80,7 +84,9 @@ export function mix(a, b, t) {
   const r = Math.round(ar + (((b >> 16) & 255) - ar) * t);
   const g = Math.round(ag + (((b >> 8) & 255) - ag) * t);
   const bl = Math.round(ab + ((b & 255) - ab) * t);
-  return abgeleitet((r << 16) | (g << 8) | bl, a, b);
+  const farbe = (r << 16) | (g << 8) | bl;
+  if ((GLAS.has(a) && (t <= 0.5 || GLAS.has(b))) || (GLAS.has(b) && t >= 0.5)) GLAS.add(farbe);
+  return abgeleitet(farbe, a, b);
 }
 
 /** Zufallszahlen mit festem Startwert (Bausteine sehen bei jedem Laden gleich aus). */
@@ -576,15 +582,109 @@ const WHITE_V = 1 - (WHITE.y + WHITE.h / 2) / ATLAS;
 // Derselbe weiße Atlasfleck, zwölf Pixel rechts vom Mittelpunkt. Nur ausgewählte
 // Scheiben und Laternen haben diese UV-Koordinate. Rahmen und Gardinen liegen weiter davor.
 export const FENSTER_U = WHITE_U + 12 / ATLAS;
+// Glas liegt im selben weißen Fleck fünf bis zwölf Pixel höher. Welcher der acht es ist, sagt, wie die Scheibe im Rahmen
+// steht (scheiben): In einer Häuserzeile hängt keine genau wie die nächste.
+const GLAS_AB = 5;
+const GLAS_ARTEN = 8;
+const GLAS_GERADE = 4; // die, die am wenigsten kippt (SCHEIBE.kipp)
+/** Bildkoordinate V einer Glasfläche; art: beliebige ganze Zahl, gleiche Zahl = gleich gehängte Scheibe. */
+export const glasV = (art) => WHITE_V + (GLAS_AB + (((art % GLAS_ARTEN) + GLAS_ARTEN) % GLAS_ARTEN)) / ATLAS;
 function fensterlicht(mat) {
   return patch(mat, 'fensterlicht', (shader) => {
     if (!shader.uniforms.uLampe) return;
     shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `
       #include <emissivemap_fragment>
-      if (uLampe > 0.0 && all(lessThan(abs(vMapUv - vec2(${FENSTER_U}, ${WHITE_V})), vec2(0.0001)))) {
+      if (uLampe > 0.0 && abs(vMapUv.x - ${FENSTER_U}) < 0.0001 && abs(vMapUv.y - ${WHITE_V + 6 / ATLAS}) < ${8 / ATLAS}) {
         totalEmissiveRadiance += vec3(1.0, 0.49, 0.155) * (uLampe * (0.50 + diffuseColor.b));
       }
     `);
+  });
+}
+
+/**
+ * Glas spiegelt: oben den Himmel mit seinen Wolken, darunter die Häuserzeile gegenüber, je flacher der Blick, desto mehr
+ * (steil bis 1). Nichts davon wird gezeichnet: Der gespiegelte Strahl trifft gasse Meter vor der Fassade eine gedachte
+ * Zeile, und aus dem Treffpunkt folgen Haus, Dach und Fenster. Er wandert mit dem Vorbeifahren wie ein echtes Spiegelbild.
+ * Jede Scheibe hängt ein wenig anders im Rahmen (kipp). Ab nah Metern verschwimmen die Einzelheiten, ab fern bleibt nur
+ * Himmel oben, Häuser unten: Dort sind die Scheiben wenige Bildpunkte groß und flimmerten sonst. Front- und Heckscheiben
+ * von Autos liegen schräg und sind gewölbt: Darin steht nur Himmel, und die Wolken verlaufen.
+ */
+export const SCHEIBE = { steil: 0.2, raum: 0.7, gasse: 17, haus: 11, kipp: [0.06, 0.045], nah: 60, fern: 140, rund: [0.003, 0.012] };
+const SCHEIBEN_VERT = /* glsl */ `#include <begin_vertex>
+#ifdef USE_INSTANCING
+  vScheibe = ( instanceMatrix * vec4( transformed, 1.0 ) ).xyz;
+#else
+  vScheibe = transformed;
+#endif
+`;
+// Farben im Verhältnis zum Dunst (fogColor), so folgen sie Tageszeit und Wetter. klar: 1 blauer Himmel, 0 bedeckt
+const SCHEIBEN_BILD = /* glsl */ `varying vec3 vScheibe;
+#if defined( CW_SUN ) && defined( USE_FOG )
+// Spiegelbild (rgb) und sein Anteil (a). n: Normale, v: zum Auge, s: zur Sonne; ort: wo auf der Scheibe; art: welche der
+// acht; licht: Sonne; sicht: 1 besonnt … 0 im Schatten; fern: 0 nah … 1 fern; rund: 1, wo sich das Glas so stark wölbt,
+// dass die ganze Häuserzeile auf wenige Bildpunkte schrumpft (Ecken der Autoscheiben): dort standen Streifen und Karos
+vec4 cwScheibe( vec3 n, vec3 v, vec3 s, vec3 ort, float art, vec3 licht, vec3 sicht, float klar, float fern, float rund ) {
+  vec3 q = normalize( vec3( n.z + 1e-4, 0.0, - n.x ) );
+  vec2 k = ( fract( art * vec2( 0.618, 0.382 ) + 0.1 ) - 0.5 ) * vec2( ${SCHEIBE.kipp.map((x) => x.toFixed(3)).join(', ')} );
+  vec3 m = normalize( n + q * k.x + vec3( 0.0, k.y, 0.0 ) );
+  float f = 1.0 - saturate( dot( m, v ) );
+  f *= f;
+  f = mix( ${SCHEIBE.steil.toFixed(2)}, 1.0, f * f );
+  vec3 r = reflect( - v, m );
+  float schraeg = smoothstep( 0.35, 0.6, n.y );
+  // Himmel: derselbe Verlauf wie an der Kuppel
+  float auf = max( r.y, 0.0 );
+  vec3 bild = mix( vec3( 0.41, 0.90, 1.39 ), vec3( 0.10, 0.34, 0.78 ), smoothstep( 0.0, 0.35, auf ) );
+  bild = mix( bild, vec3( 0.04, 0.18, 0.47 ), 0.6 * smoothstep( 0.25, 0.9, auf ) );
+  bild = mix( bild, vec3( 1.0 ), exp( - 13.0 * auf ) );
+  vec2 o = r.xz / ( auf + 0.22 ) * 0.42 + ort.xz * 0.004;
+  float weich = 1.0 + 4.5 * schraeg;
+  float wolke = max( textureLod( uCloudTex, o, weich ).r, 0.8 * textureLod( uCloudTex, o.yx * 1.7 + 0.4, weich ).r );
+  wolke = mix( wolke, 0.2, max( fern, 0.55 * schraeg ) );
+  bild = mix( bild, vec3( 2.8, 2.15, 1.38 ), 0.9 * smoothstep( 0.05, 0.55, wolke ) );
+  bild = fogColor * mix( vec3( 0.95 ), bild, klar );
+  // gegenüber: Häuser von 8 bis 13 m Traufe, Giebel oder Traufe zur Straße
+  float weg = ${SCHEIBE.gasse.toFixed(1)} / max( dot( r, n ), 0.06 );
+  vec2 p = vec2( dot( ort.xz, q.xz ) + weg * dot( r.xz, q.xz ), ort.y + weg * r.y );
+  float nr = p.x * ${(1 / SCHEIBE.haus).toFixed(5)};
+  vec2 h = fract( sin( floor( nr ) * vec2( 127.1, 311.7 ) ) * 43758.5453 );
+  float traufe = 8.0 + 4.5 * h.x;
+  float first = traufe + ( h.y > 0.45 ? 3.4 * ( 1.0 - abs( 2.0 * fract( nr ) - 1.0 ) ) : 2.3 );
+  float rand = 0.08 + 0.008 * weg;
+  float grob = max( fern, rund );
+  float haus = mix( 1.0 - smoothstep( first - rand, first + rand, p.y ), 1.0 - smoothstep( 6.0, 16.0, p.y ), grob ) * ( 1.0 - schraeg );
+  vec2 g = abs( fract( vec2( p.x / 2.75, p.y / 3.1 ) ) - 0.5 );
+  float offen = ( 1.0 - smoothstep( 0.2, 0.2 + rand * 0.3, g.x ) ) * ( 1.0 - smoothstep( 0.24, 0.24 + rand * 0.3, g.y ) );
+  // (fern und bei sehr flachem Blick ist eine Scheibe wenige Bildpunkte breit: Fenster, die hindurchhuschen, flackerten)
+  offen = mix( offen, 0.25, max( grob, smoothstep( 45.0, 100.0, weg ) ) );
+  vec3 wand = mix( vec3( 0.66, 0.48, 0.29 ), vec3( 0.52, 0.55, 0.50 ), h.y ) * ( 1.0 - 0.62 * offen );
+  wand = mix( wand, vec3( 0.36, 0.16, 0.09 ), ( 1.0 - grob ) * smoothstep( traufe - rand, traufe + rand, p.y ) );
+  wand = mix( wand, vec3( 0.2 ), 1.0 - smoothstep( - 0.3, 0.3, p.y ) );
+  bild = mix( bild, wand * ( fogColor * 0.3 + licht * ( 0.26 * saturate( - dot( n, s ) ) ) ), haus );
+  // die Sonne selbst blitzt auf, wenn man genau in ihrem Spiegelbild steht
+  bild += sicht * ( 24.0 * ( 1.0 - haus ) * pow( saturate( dot( r, s ) ), 900.0 ) );
+  return vec4( bild, f );
+}
+#endif
+`;
+const SCHEIBEN_GLSL = /* glsl */ `
+#if defined( CW_SUN ) && defined( USE_FOG ) && NUM_DIR_LIGHTS > 0
+float ckRund = length( fwidth( vNormal ) ); // Wölbung je Bildpunkt (hier draußen: In einer Verzweigung ist fwidth nicht verlässlich)
+vec2 ckW = ( vMapUv - vec2( ${WHITE_U}, ${WHITE_V} ) ) * ${ATLAS}.0;
+if ( ckW.y > ${(GLAS_AB - 0.5).toFixed(1)} && ckW.y < ${(GLAS_AB + GLAS_ARTEN - 0.5).toFixed(1)} && abs( ckW.x ) < 13.0 ) {
+  vec4 ckBild = cwScheibe( inverseTransformDirection( normal, viewMatrix ), inverseTransformDirection( normalize( vViewPosition ), viewMatrix ),
+    inverseTransformDirection( directionalLights[0].direction, viewMatrix ), vScheibe, floor( ckW.y - ${(GLAS_AB - 0.5).toFixed(1)} ),
+    directionalLights[0].color * cwSunK, directLight.color, uCloud.z * ${(1 / CLOUD.strength).toFixed(3)},
+    smoothstep( ${SCHEIBE.nah.toFixed(1)}, ${SCHEIBE.fern.toFixed(1)}, vViewPosition.z ), smoothstep( ${SCHEIBE.rund.map((x) => x.toFixed(4)).join(', ')}, ckRund ) );
+  outgoingLight = totalDiffuse * ( ${SCHEIBE.raum.toFixed(2)} * ( 1.0 - ckBild.a ) ) + totalEmissiveRadiance + ckBild.rgb * ckBild.a;
+}
+#endif
+`;
+function scheiben(mat) {
+  return patch(mat, 'scheiben', (shader) => {
+    if (!shader.uniforms.uCloudTex) return;
+    shader.vertexShader = 'varying vec3 vScheibe;\n' + shader.vertexShader.replace('#include <begin_vertex>', SCHEIBEN_VERT);
+    shader.fragmentShader = shader.fragmentShader.replace('void main() {', () => SCHEIBEN_BILD + 'void main() {').replace('#include <opaque_fragment>', () => SCHEIBEN_GLSL + '#include <opaque_fragment>');
   });
 }
 
@@ -846,7 +946,7 @@ export function cityCore(F) {
       // ein heller Streifen stehen (die Rückseite der dünnen Dachplatte liegt zu nah an der Wand darunter)
       // weich (curve.js): Kronen, Büsche und Figuren mit weichem Lichtübergang und Kantenlicht, Kontakt-AO am Fuß
       matte: weich(soften(Object.assign(F.lambert({ vertexColors: true }), { shadowSide: THREE.FrontSide })), { aussen: true }),
-      glossy: fensterlicht(soften(F.std({ vertexColors: true, map: atlasTexture(), roughness: 0.42, metalness: 0, envMapIntensity: 0.8, ...FRONT }))),
+      glossy: scheiben(fensterlicht(soften(F.std({ vertexColors: true, map: atlasTexture(), roughness: 0.42, metalness: 0, envMapIntensity: 0.8, ...FRONT })))),
       water: waterMaterial(F, uWater, uShow),
       // Leuchtendes (Ampel, Lichterketten): ohne Licht und Schatten, damit es auch im Schatten leuchtet
       glow: F.basic({ vertexColors: true }),
@@ -1021,6 +1121,8 @@ class Part {
     const flip = B.flip;
     const kind = (o && o.kind) || 0;
     const flow = o && o.flow;
+    // Glas (o.glas: welche Scheibe; false: keins; sonst sagt es die Farbe)
+    const glas = this.uv && !this.fl && !UV && o?.glas !== false && (o?.glas !== undefined || GLAS.has(col)) ? glasV(o?.glas ?? Math.round((P[0] + e[12]) * 3.7) + Math.round((P[1] + e[13]) * 2.3)) : WHITE_V;
     const noShade = !!(o && o.flat);
     for (let t = 0; t < idx.length; t += 3) {
       const ia = idx[t] * 3;
@@ -1071,7 +1173,7 @@ class Part {
         this.c.push(rgb[0] * k, rgb[1] * k, rgb[2] * k);
         if (this.uv) {
           if (UV) this.uv.push(UV[(i / 3) * 2], UV[(i / 3) * 2 + 1]);
-          else this.uv.push(o?.licht ? FENSTER_U : WHITE_U, WHITE_V);
+          else this.uv.push(o?.licht ? FENSTER_U : WHITE_U, glas);
         }
         if (this.fl) {
           const f = FL || flow;
@@ -1093,7 +1195,8 @@ class Part {
    * Fichten der Orte (kit/baeume.js polsterKrone, fichteKrone). Lage und Normalen folgen der Lage des Bauteils, die
    * Farben bekommen den Bodenschatten wie alle; Stilfilter und Umfärben nicht (die Farben sind schon die der Palette),
    * auch nicht das Aufhellen nach unten (die dunklen Unterseiten der Polster sind gewollt). Organisch (weich); eine
-   * Geometrie kann in userData.form selbst mitbringen, was sie ist (Lack: models/autobau.js parkNetze).
+   * Geometrie kann in userData.form selbst mitbringen, was sie ist (Lack: models/autobau.js parkNetze), und in
+   * userData.glas, dass sie Glas ist (scheiben).
    */
   geometrie(g, organisch = true) {
     const B = this.bau;
@@ -1121,7 +1224,7 @@ class Part {
         this.n.push(NX / nl, NY / nl, NZ / nl);
         this.c.push(C[i] * sh, C[i + 1] * sh, C[i + 2] * sh);
         if (this.f) this.f.push(formWert(B.band ? Y / B.band : null, form));
-        if (this.uv) this.uv.push(WHITE_U, WHITE_V);
+        if (this.uv) this.uv.push(WHITE_U, g.userData.glas ? glasV(GLAS_GERADE) : WHITE_V);
         if (this.fl) {
           this.fl.push(0, 0, 0, 0);
           this.kd.push(0);
@@ -1720,6 +1823,7 @@ const PANE_A = mix(PAL.glassDark, 0x4a5868, 0.35);
 const GARDINE = 0xeee6d6;
 const ROLLO = 0xd9cdb4;
 const RAUM = mix(PAL.glassDark, 0x1c222b, 0.6);
+GLAS.add(RAUM);
 const LAIBUNG = 0x3b3a3c;
 const LICHT_AN = 3; // nachts brennt Licht in Fenstern mit fensterWahl darunter (drei von sieben), dazu in jedem Schaufenster
 const SOFFIT_DACH = 0x7d7064; // Untersicht der Haus-Dächer (Sattel- und Walmdach)
@@ -1861,7 +1965,7 @@ export class Bau {
     }
     if (this.lod === 0) return this.winA(x, y, w, h, o);
     // Fernform: Scheibe und flacher Rahmen aus vier Streifen (überlappt die Scheibe nicht, also flimmert nichts)
-    G.rect(x, y, 0.015, w, h, pc, { g: [1.12, 0.7], licht: o.shop || this.brennt(x, y) });
+    G.rect(x, y, 0.015, w, h, pc, { g: [1.12, 0.7], licht: o.shop || this.brennt(x, y), glas: this.fensterWahl(x, y) });
     G.rect(x, y + h, 0.015, w + 2 * fw, fw, fc);
     G.rect(x, y - fw, 0.015, w + 2 * fw, fw, fc);
     G.rect(x - w / 2 - fw / 2, y, 0.015, fw, h, fc);
@@ -1924,36 +2028,37 @@ export class Bau {
     const raum = ruhig ? mix(RAUM, o.pane ?? PANE_A, 0.5) : RAUM;
     const rollo = ruhig ? mix(ROLLO, o.pane ?? PANE_A, 0.35) : ROLLO;
     const gardine = ruhig ? mix(GARDINE, o.pane ?? PANE_A, 0.35) : GARDINE;
-    G.rect(x, y, 0.012, w, h, dunkel ? raum : (o.pane ?? PANE_A), { g: o.shop ? [0.52, 1.65] : [1.5, 0.52], licht: o.shop || wahl < LICHT_AN });
+    G.rect(x, y, 0.012, w, h, dunkel ? raum : (o.pane ?? PANE_A), { g: o.shop ? [0.52, 1.65] : [1.5, 0.52], licht: o.shop || wahl < LICHT_AN, glas: wahl });
     if (o.shop) {
       // Auslage: Regalbrett und drei Schattenrisse (Gläser, Tüten, Kisten) vor dem dunklen Raum
-      G.rect(x, y + 0.42, 0.016, w - 0.1, 0.05, mix(fc, RAUM, 0.5));
+      G.rect(x, y + 0.42, 0.016, w - 0.1, 0.05, mix(fc, RAUM, 0.5), { glas: wahl });
       const n = Math.max(2, Math.round(w / 0.9));
       for (let i = 0; i < n; i++) {
         const sx = x - w / 2 + ((i + 0.5) / n) * w;
         const sh = 0.18 + ((wahl + i * 3) % 4) * 0.07;
-        G.rect(sx, y + 0.47, 0.017, 0.32, sh, mix(PAL.awning[(i + wahl) % 4], CITY.woodDark, 0.38), { g: [0.58, 1.3] });
+        G.rect(sx, y + 0.47, 0.017, 0.32, sh, mix(PAL.awning[(i + wahl) % 4], CITY.woodDark, 0.38), { g: [0.58, 1.3], glas: wahl });
       }
       const k = Math.max(1, Math.round(w / 1.2));
       for (let i = 1; i < k; i++) G.rect(x - w / 2 + (i / k) * w, y, 0.04, 0.06, h, fc);
     } else if (fuellt && (wahl === 0 || wahl === 4)) {
       // Gardinen links und rechts
-      for (const sg of [-1, 1]) G.rect(x + sg * (w * 0.36), y + 0.04, 0.016, w * 0.26, h - 0.12, gardine, { g: [0.9, 1.04] });
+      for (const sg of [-1, 1]) G.rect(x + sg * (w * 0.36), y + 0.04, 0.016, w * 0.26, h - 0.12, gardine, { g: [0.9, 1.04], glas: wahl });
     } else if (fuellt && (wahl === 1 || wahl === 5)) {
       // halb herabgelassenes Rollo
-      G.rect(x, y + h * 0.55, 0.016, w, h * 0.45, rollo, { g: [0.94, 1.02] });
-      G.rect(x, y + h * 0.55 - 0.03, 0.017, w, 0.04, mix(rollo, LAIBUNG, ruhig ? 0.2 : 0.4));
+      G.rect(x, y + h * 0.55, 0.016, w, h * 0.45, rollo, { g: [0.94, 1.02], glas: wahl });
+      G.rect(x, y + h * 0.55 - 0.03, 0.017, w, 0.04, mix(rollo, LAIBUNG, ruhig ? 0.2 : 0.4), { glas: wahl });
     }
     // Schattenstreifen der Laibung: oben und an der Seite, zu der das Licht nicht fällt
-    G.rect(x, y + h - 0.09, 0.018, w, 0.09, LAIBUNG, { k: 0.9 });
-    if (!o.flat) G.rect(x - w / 2 + 0.035, y, 0.018, 0.07, h - 0.09, LAIBUNG, { k: 0.95 });
+    G.rect(x, y + h - 0.09, 0.018, w, 0.09, LAIBUNG, { k: 0.9, glas: wahl });
+    if (!o.flat) G.rect(x - w / 2 + 0.035, y, 0.018, 0.07, h - 0.09, LAIBUNG, { k: 0.95, glas: wahl });
     if (o.flat) {
-      // große Häuser: flacher Rahmen wie bisher (Dreiecksbudget), aber Glas, Füllung und Laibungsschatten wie oben
+      // große Häuser: flacher Rahmen wie bisher (Dreiecksbudget), aber Glas, Füllung und Laibungsschatten wie oben. Er
+      // steht vor allem, was in der Scheibe liegt: Dahinter schien nachts neben Rollo und Laibung Licht in Punkten durch
       const fwf = o.fw ?? 0.09;
-      G.rect(x, y + h, 0.015, w + 2 * fwf, fwf, fc);
-      G.rect(x, y - fwf, 0.015, w + 2 * fwf, fwf, fc);
-      G.rect(x - w / 2 - fwf / 2, y, 0.015, fwf, h, fc);
-      G.rect(x + w / 2 + fwf / 2, y, 0.015, fwf, h, fc);
+      G.rect(x, y + h, 0.02, w + 2 * fwf, fwf, fc);
+      G.rect(x, y - fwf, 0.02, w + 2 * fwf, fwf, fc);
+      G.rect(x - w / 2 - fwf / 2, y, 0.02, fwf, h, fc);
+      G.rect(x + w / 2 + fwf / 2, y, 0.02, fwf, h, fc);
       if (o.shutter) for (const s of [-1, 1]) G.rect(x + s * (w / 2 + fwf + w / 4 + 0.03), y - fwf, 0.015, w / 2, h + 2 * fwf, o.shutter);
       return this;
     }

@@ -47,7 +47,7 @@ export const INSIDER_ORTE = {
   // (wird geboten wie Siegen, setzt sich selten durch), in Hamburg wartet Rollstuhl-Holger aus den Sprachdurchsagen
   Trier: { special: 'trier', note: 'Zweimal versucht, nie angekommen: Schlössertour und Moseltour 2021.' },
   Hamburg: { special: 'holger', note: 'Rollstuhl-Holger abholen. Er wartet seit 2018.' },
-  Fulda: { note: 'Vorsicht am Weihnachtsmarkt. Seit 2021 gibt es dort Glühwein zur Versöhnung.' },
+  Fulda: { note: 'Hier flog Adam 2021 vom Weihnachtsmarkt. Dann gab es Glühwein zur Versöhnung.' },
   Konstanz: { note: 'Hier hat das Sprachstudio 2017 seinen Namen bekommen.' },
   Bonn: { note: 'Der KiBa für den Herrn aus Bonn ist immer noch offen.' },
   Köln: { note: 'Hier saß Adam früher im Studiopublikum von TV Total.' },
@@ -483,9 +483,10 @@ export const GAGS = {
   // „Schade Schokolade“: so tröstet der Chat, wenn etwas schiefgeht (Ausfahrt verpasst, niemand bietet, Rempler, Blitzer)
   schade: ['Schade Schokolade 🍫', 'Schade Schokolade!', 'schade schokolade 😅', 'Tja. Schade Schokolade 🍫', 'Schade Schokolade, Mini Adam 🍫'],
   // „Mitleidskauf“: Hält Mini Adam im Ort vor einem kleinen Laden, kauft er dort eine Kleinigkeit. laeden: je Laden
-  // des Baukastens [wo, was (data-funde.js EINKAEUFE, eines davon), Preis von … bis (Euro), wenn dort keiner steht] –
-  // kurz, der Hinweis am Rand nennt beides (streamgags-test: nie länger als der längste Hinweis, den die Prüfung der
-  // freien Sicht misst); jemand sagt etwas zu genau diesem Kauf, chat freut sich
+  // des Baukastens (und der Weihnachtsmarkt) [wo, was (data-funde.js EINKAEUFE, eines davon), Preis von … bis (Euro), wenn
+  // dort keiner steht] – kurz, der Hinweis am Rand nennt beides (streamgags-test: nie länger als der längste Hinweis, den
+  // die Prüfung der freien Sicht misst); jemand sagt etwas zu genau diesem Kauf, chat freut sich (auf dem
+  // Weihnachtsmarkt data-weihnachtsmarkt.js MARKT_KAUF)
   mitleid: {
     laeden: Object.fromEntries(Object.entries(LAEDEN).map(([laden, [wo, preis]]) => [laden, [wo, EINKAEUFE.filter((e) => e.laden === laden), preis]])),
     chat: ['Mitleidskauf! 🛍️', 'Adam unterstützt die kleinen Läden ❤', 'Der Laden freut sich 😊', 'Ehrenmann, kauft im Ort ein 🛍️',
@@ -1568,6 +1569,8 @@ export const DURCHSAGEN = [
   { voice: 'kassandra', text: 'Zweites Gesetz von Kanzler Adam: Wer etwas Falsches schreibt, muss sich entschuldigen. Höflich.' },
   { voice: 'kassandra', text: 'Durchsage bei La Famila: Herr Lade Säule, bitte zur Kasse drei. Herr Lade Säule, bitte.', when: 'gifhorn ort' },
   { voice: 'kassandra', text: 'Durchsage bei La Famila: Frau Anna Nas wird an der Information erwartet.', when: 'gifhorn ort' },
+  // (die hier gab es wirklich, zu hören am 10.05.2018 in Gifhorn: hwIbo9D8WAI, 1:45:34)
+  { voice: 'kassandra', text: 'Hier spricht die Polizei Gifhorn. Meiden Sie bitte den Parkplatz von La Famila.', when: 'gifhorn' },
   { voice: 'karla', text: 'Grüße nach Fulda! Der Glühwein steht bereit, und das Ordnungsamt hat heute frei.', when: 'fulda' },
   { voice: 'kevin', text: 'Trier im Navi! Schnell, schnell, bevor jemand überbietet!', when: 'trier' },
   // … und echte Durchsagen aus dem Stream: die der Eigentümer kennt (28.11.2026) und die häufigen aus dem Wiki

@@ -44,7 +44,7 @@ import { SYNC_CODE, syncCode, syncAntwort } from './synccode.js';
 import { waehleJobs, FIVE_JOBS } from './fivejobs.js';
 import { StreamPart, LAGE_SHARE, QUOTE_DT, TROEDEL, untag } from './parts/stream.js';
 import { SpezialPart } from './parts/spezial.js';
-import { aussenTemp } from './zustand.js';
+import { aussenTemp, tempAm, SOMMER_TEMP } from './zustand.js';
 import { reportError, rufe } from '../ui/errorbox.js';
 import { hinweisTaste } from '../ui/controls.js';
 // (Konstanten der Teile, wie bisher auch über game.js erreichbar)
@@ -276,11 +276,11 @@ export class Game {
     // eigener Zufall je Bereich (zufall.js: Verkehr, Bild und Klang) mit dem Keim des Streams
     zufallKeim(((this.stammSeed ?? this.streamT) ^ 0x7a6f) >>> 0);
     // Herrn Schönnbruns Suche (zustand.js): In welchem Zustand die Brunnen heute sind, würfelt die Welt je Durchfahrt
-    // mit dem Keim des Streams; zugefroren sind sie nur bei Frost (im Winter, Außentemperatur 0 °C oder kälter, wie
-    // das Cockpit sie zeigt)
+    // mit dem Keim des Streams; zugefroren sind sie nur bei Frost (im Winter, Außentemperatur im Ort 0 °C oder kälter,
+    // wie das Cockpit sie dort zeigt: zustand.js tempAm)
     const salt = ((this.stammSeed ?? this.streamT) ^ 0x2b7e) >>> 0;
     this.aussen = aussenTemp(this.streamT, salt);
-    this.world.setZustand?.({ salt, winter: this.aussen <= 0 });
+    this.world.setZustand?.({ salt, aussen: this.aussen });
     this.memes.reset(this.stammSeed ?? this.streamT);
     this.raidT = -1e9; // wann zuletzt jemand raidete (FACTS.raid; wer: grosse.raidVon)
     this.grosse.reset(save.stats?.runs);
@@ -1341,10 +1341,15 @@ export class Game {
     this.radioDone?.();
   }
 
-  /** Die Fernsteuerung aus dem Chat löst den Ton aus. Nur Mini Adams eigene Hupe zählt als Eingabe. */
+  /**
+   * Die Fernsteuerung aus dem Chat löst den Ton aus. Nur Mini Adams eigene Hupe zählt als Eingabe. Dem Hausmeister von La
+   * Famila ist es gleich, wer da hupt.
+   */
   honk(byChat = false) {
     this.audio.horn();
-    if (!byChat) {
+    if (byChat) {
+      if (this.gags.fernHupe()) return;
+    } else {
       this.lastHorn = this.t;
       // Wetten am Automaten und am Straßenrand, Gruß an den reisenden Brunnen oder den Übertragungswagen, ein Schild mit
       // Deppenapostroph gefunden.
@@ -1654,6 +1659,17 @@ export class Game {
     return this.blitzer && p.s > this.blitzer.limitS && p.s < this.blitzer.endS ? 120 : bau ? BAUSTELLE.zone : p.limits.posted || null;
   }
 
+  /**
+   * Die Außentemperatur, die das Cockpit zeigt (°C): die des Streams (zustand.js aussenTemp) dort, wo der Wagen gerade
+   * fährt (tempAm: im Süden ist auch der Winter mild), im Regen kühler (im Winter weniger).
+   */
+  aussenHier() {
+    const basis = this.aussen ?? SOMMER_TEMP;
+    const ort = basis < SOMMER_TEMP ? this.world.trip().position?.() : null;
+    const temp = ort ? tempAm(basis, ort.lat, ort.lon) : basis;
+    return Math.round(temp - this.weather.level * (temp > 10 ? 6 : 2));
+  }
+
   /** Mittelbildschirm und Pausenkarte folgen derselben Uhr und demselben Wetter. */
   get darkDisplay() {
     return this.weather.level > 0.45 || dunklesDisplay(this.clock);
@@ -1676,8 +1692,7 @@ export class Game {
       s: p.s,
       navi: this.navi.screen(p.s, this.clock, p.speed),
       clock: fmtClock(this.clock),
-      // Außentemperatur des Streams (zustand.js aussenTemp), im Regen kühler (im Winter weniger)
-      temp: Math.round((this.aussen ?? 17) - W.level * ((this.aussen ?? 17) > 10 ? 6 : 2)),
+      temp: this.aussenHier(),
       funkloch: this.funkloch > 0 ? 1 : 0,
       wiperOn: W.level > 0.05,
       heizung: this.heizung,

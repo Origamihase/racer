@@ -21,6 +21,7 @@ import { places } from '../src/map/graph.js';
 import { WALTE, UEWAGEN, KNOELLCHEN, WISCHWASSER, INSELRADIO, ABBRUCH } from '../src/data-memes.js';
 import { APOSTROPH } from '../src/data-apostroph.js';
 import { STREET } from '../src/world/kit/layout.js';
+import { MARKT_KAUF } from '../src/data-weihnachtsmarkt.js';
 
 let fails = 0;
 let checks = 0;
@@ -607,6 +608,34 @@ function fakeGame(secs, { gate = true } = {}) {
     for (let i = 0; i < 40; i++) g.step(0.1);
     ok(g.gags.mitleid.n === 0, `Mitleidskauf ${what}`);
   }
+  // Erst ist die Kasse leer, dann nicht mehr: Der Ort ist noch nicht abgehakt. (Beim Bau des Mitleidskaufs am
+  // Weihnachtsmarkt, 22.12.2026: In Krakau beginnt die Fahrt schon am Rand des Markts, und wer später dort anhielt, bekam
+  // nichts mehr, weil Mini Adam beim Losfahren kein Geld hatte)
+  {
+    const { g, town } = mk();
+    g.t = 100;
+    g.money = 0;
+    standAt(g, town.s0 + 207, 3);
+    ok(g.gags.mitleid.n === 0 && !g.toasts.length, 'Mitleidskauf mit leerer Kasse');
+    g.money = 50;
+    standAt(g, town.s0 + 207, MITLEID.gap + 3);
+    ok(g.gags.mitleid.n === 1 && g.toasts.length === 1, `Mitleidskauf, als wieder Geld da war: ${g.gags.mitleid.n}`);
+  }
+  // Der Weihnachtsmarkt (kit/weihnachtsmarkt-plan.js plan.markt): Steht der Wagen neben dem Platz, kauft er an einer Hütte,
+  // auch wenn ein Laden näher ist; davor und dahinter nicht, und außerhalb der Zeit (ohne plan.markt) beim Laden
+  for (const [u, soll, wann = 'zur Marktzeit'] of [[191, 'an der Hütte'], [207, 'an der Hütte'], [239, 'an der Hütte'], [188, null], [242, null], [207, 'in der Bäckerei', 'im Sommer']]) {
+    const { g, town } = mk();
+    const plan = { items: soll ? [{ name: 'shopBakery', x: 16, z: -207 }] : [], ...(wann === 'zur Marktzeit' && { markt: { u0: 190, u1: 240, huetten: [{ name: 'xmasSterne', x: 24, z: -238 }] } }) };
+    g.world.town = () => ({ plan });
+    g.t = 100;
+    standAt(g, town.s0 + u, 4);
+    const toast = g.toasts[0] ?? '';
+    ok(soll ? toast.startsWith(`🛍️ Mitleidskauf ${soll}: `) : !g.toasts.length, `Mitleidskauf ${wann} bei ${u}: „${toast}“ statt ${soll ? `„… ${soll}“` : 'keinem'}`);
+    // zuerst sagt jemand etwas zu genau diesem Kauf, danach vielleicht jemand etwas über den Markt (nicht über den Laden)
+    const kauf = Object.values(GAGS.mitleid.laeden).find(([wo]) => wo === soll)?.[1].find((e) => toast.includes(`: ${e.t} ·`));
+    const [erste, ...weitere] = g.chat.map((x) => x.text).filter((t) => t === kauf?.c || MARKT_KAUF.includes(t) || GAGS.mitleid.chat.includes(t));
+    ok(erste === kauf?.c && weitere.every((t) => (soll === 'an der Hütte' ? MARKT_KAUF : GAGS.mitleid.chat).includes(t)), `Mitleidskauf ${soll}: Der Chat sagt „${erste}“, dann „${weitere}“`);
+  }
   // trägt die Kasse dieses Streams die Schulden ab, kauft er wieder (data.js canBuy: Guthaben samt Kasse)
   {
     const { g, town } = mk();
@@ -637,7 +666,7 @@ function fakeGame(secs, { gate = true } = {}) {
   // kurz wie jeder Hinweis am Rand (jeder Laden, jeder Kauf, der höchste Preis)
   const longest = Object.values(GAGS.mitleid.laeden).flatMap(([where, things, [, hi]]) => things.map((w) => `🛍️ Mitleidskauf ${where}: ${w.t} · −${fmtCent(w.preis ?? hi)}`)).sort((a, b) => chars(b) - chars(a))[0];
   ok(chars(longest) <= chars(LONGEST_NOTICE), `Mitleidskauf: „${longest}“ ist länger als der längste Hinweis „${LONGEST_NOTICE}“`);
-  console.log(`  Mitleidskauf: nach ${MITLEID.stand} s Stand vor einem kleinen Laden rechts (±${MITLEID.reach} m), einmal je Ort; nicht vor Bank, links, in Szenen, ohne Geld`);
+  console.log(`  Mitleidskauf: nach ${MITLEID.stand} s Stand vor einem kleinen Laden rechts (±${MITLEID.reach} m) oder am Weihnachtsmarkt, einmal je Ort; nicht vor Bank, links, in Szenen, ohne Geld`);
 }
 
 // --- 9. Mysterybox: geschenkt, am Rand oben ausgepackt -------------------------------------------------------------

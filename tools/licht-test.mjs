@@ -200,9 +200,9 @@ const same = (A, B) => Math.abs(A.sun - B.sun) < 1e-12 && Math.abs(A.hemi - B.he
   // der Himmel reicht sie weiter, und wer das Sonnenlicht selbst liest, rechnet den Anteil ein
   ok(/setCloudShadows\(s, this\.cloudT, this\.cloudK \* \(1 - o \/ CLOUD\.end\)\)/.test(sky), 'world/sky.js stellt die Wolkenschatten in jedem Bild');
   const city = readFileSync(new URL('../src/world/kit/citycore.js', import.meta.url), 'utf8');
-  const reads = city.split('directionalLights[0].color').length - 1;
-  const guarded = city.split('#ifdef CW_SUN').length - 1;
-  ok(reads === 2 && guarded === 2, `kit/citycore.js: ${reads} Stellen lesen das Sonnenlicht selbst, ${guarded} rechnen den Wolkenschatten ein`);
+  const reads = city.split('directionalLights[0].color').slice(1);
+  const ohne = reads.filter((s) => !/\bc[wk]SunK\b/.test(s.slice(0, 260))); // (ckSunK: der Anteil am Wasser, aus cwSunAt)
+  ok(reads.length >= 2 && !ohne.length && /ckSunK = cwSunAt\(\);/.test(city), `kit/citycore.js: ${ohne.length} von ${reads.length} Stellen lesen das Sonnenlicht selbst, ohne den Wolkenschatten einzurechnen: ${ohne.map((s) => s.slice(0, 60).trim()).join(' … ')}`);
 }
 
 // 7. Weite Schattenkarte (src/world/farshadow.js): Der Kasten liegt vor der Kamera, rastet auf ganze Punkte der Welt

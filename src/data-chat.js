@@ -1505,7 +1505,7 @@ export const CHAT_MEHR = {
     '[faehrt] Tempo wie im Gifhorner Aufzug: „Das schießt jetzt mit 500 km/h dann hoch“ 🚀',
     'Mini Adam heute wie ein Flummi. „Warum geht der so ab?“ 🚀',
     '[faehrt] Läuft flott! „Ich habe es ein bisschen eilig, deswegen nehmt es mir nicht übel.“ 🏃',
-    '[faehrt] Läuft wie Adams Kamerafahrt 2025: „Vollgas. Wir holen ihn ein. Wuhu!“ 🏎️',
+    '[faehrt ab] Läuft wie Adams Kamerafahrt 2025: „Vollgas. Wir holen ihn ein. Wuhu!“ 🏎️',
     '[faehrt] „Wir fliegen, wir fliegen! Ist das nicht geil?“ 😂',
     'Überpünktlich! „Wie beim ICE dachte ich, es reicht, 15 Sekunden vor Start da zu sein“ 😂',
     '[faehrt] Zack, weiter! „Manchmal muss man halt auf den Zug aufspringen“ 🚆',

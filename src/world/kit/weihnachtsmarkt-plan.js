@@ -43,7 +43,7 @@ export const marktBausteine = (markt) => [
  *   toRoad, top, aabb, touches, frei(it) (Regeln des Orts: Brunnen, Fluss, Stele, Masten), fans() (hat die Fangruppe am
  *   Brunnen Platz?), infoOf, strasse: { u0, u1 (dort weitet sich die Straße zur Insel oder beginnt der Platz), len,
  *   leer ([{ side, u0, u1 }]: dort steht nichts am Bordstein, Einfahrten und Querstraßen) } }.
- * Ergebnis: plan.markt = { baum, huetten: [{ name, x, z, ry }], schild, boegen: [u] }.
+ * Ergebnis: plan.markt = { u0, u1 (Platz, längs der Straße), baum, huetten: [{ name, x, z, ry }], schild, boegen: [u] }.
  */
 export function planMarkt(plan, markt, h) {
   const { sq, uc, centre, md, rnd, add, sx, toRoad, top, aabb, touches, infoOf } = h;
@@ -217,5 +217,5 @@ export function planMarkt(plan, markt, h) {
     }
   }
 
-  plan.markt = { baum: baum ? { x: baum.x, z: baum.z } : null, huetten: huetten.map(({ name, x, z, ry }) => ({ name, x, z, ry })), schild: schild ? { name: schild.name, x: schild.x, z: schild.z } : null, boegen };
+  plan.markt = { u0: sq.u0, u1: sq.u1, baum: baum ? { x: baum.x, z: baum.z } : null, huetten: huetten.map(({ name, x, z, ry }) => ({ name, x, z, ry })), schild: schild ? { name: schild.name, x: schild.x, z: schild.z } : null, boegen };
 }

@@ -3,7 +3,8 @@
 // kit/weihnachtsmarkt.js baut Hütten, Baum und Schild, kit/weihnachtsmarkt-plan.js stellt sie in den Ortsplan.
 //
 //   1. Orte und Kalender: jeder Ort steht auf der Karte und hat einen Beleg; 1. November bis 6. Januar, sonst nie. Schnee
-//      liegt erst ab Dezember, wenn auch das Cockpit Wintertemperaturen zeigt.
+//      liegt erst ab Dezember, wenn auch das Cockpit Wintertemperaturen zeigt. In vier Orten steht mit Absicht keiner
+//      (OHNE_MARKT), und keine Zeile vom Markt bringt Autofahren und Marktbesucher zusammen.
 //   2. Bausteine: Maße, Dreiecke, Leuchtendes, keine zwei Flächen in derselben Ebene (so flimmerte die Girlande an jedem
 //      Knick). Durchsichtige Stellen sucht durchsicht-test, das Licht auf dem Pflaster prüft lichtkarte-test.
 //   3. Jeder Platz, als Durchfahrt und als Startort: Baum, Hütten, Schild, Verkäufer in jeder Hütte; alles, was sonst im
@@ -15,6 +16,8 @@
 //      am Bordstein und in keiner Einfahrt; sie hängen in keiner Krone und an keiner Laterne (Teil von 3 und 4).
 //   6. Das Spiel stellt die Marktzeit vor jeder Fahrt ein, und der Ort baut danach.
 //   7. Der Chat: Was er dort schreibt, kommt nur am Markt und nur zur Marktzeit, die erste Zeile sofort.
+//   8. Mitleidskauf: Vom Halt einer Folge BrunnenTV aus erreicht Mini Adam in jedem der 29 Orte die Hütten, außerhalb der
+//      Marktzeit nicht (Teil von 3; was er kauft, prüfen fundstuecke-test und streamgags-test).
 import { readFileSync } from 'node:fs';
 import { installDom } from './lib/fakedom.mjs';
 
@@ -25,7 +28,9 @@ const { places, townLen } = await import('../src/map/graph.js');
 const { townPlan, Towns } = await import('../src/world/xxl/towns.js');
 const { fanSpot, FAN_RAUM, sightBlockers, STREET } = await import('../src/world/kit/layout.js');
 const { chargeOf } = await import('../src/world/xxl/charge.js');
-const { MARKT_ORTE, MARKT_CHAT, MARKT_CHAT_ALLE, marktChat, marktOf, marktzeit } = await import('../src/data-weihnachtsmarkt.js');
+const { STOP_AFTER_SPOT, ZIEL_FENSTER } = await import('../src/world/xxl/plan.js');
+const { StreamGags } = await import('../src/game/gags.js');
+const { MARKT_ORTE, MARKT_CHAT, MARKT_CHAT_ALLE, MARKT_KAUF, OHNE_MARKT, marktChat, marktOf, marktzeit } = await import('../src/data-weihnachtsmarkt.js');
 const { isWinter } = await import('../src/game/zustand.js');
 const { dreieckeVon } = await import('./lib/durchsicht.mjs');
 const { flaechen, blick } = await import('./lib/ebenen.mjs');
@@ -44,7 +49,9 @@ const BODEN = /^(pavement|plaza|lawn)/;
 
 // --- 1. Orte und Kalender --------------------------------------------------------------------------------------------
 const orte = Object.keys(MARKT_ORTE);
-ok(orte.length === 33, `${orte.length} Orte statt 33`);
+ok(orte.length === 29, `${orte.length} Orte statt 29`);
+// (Wer einen davon wieder aufnimmt, fragt vorher den Besitzer: Der Grund steht bei OHNE_MARKT)
+for (const key of ['Berlin', 'Magdeburg', 'Mannheim', 'Leipzig']) ok(OHNE_MARKT.includes(key) && !MARKT_ORTE[key] && marktOf(places.find((p) => p.key === key), 'winter') === null, `${key}: Hier darf kein Weihnachtsmarkt stehen`);
 for (const key of orte) {
   ok(places.filter((p) => p.key === key).length === 1, `${key}: kein Ort der Karte`);
   ok(/\d{4}/.test(MARKT_ORTE[key].q ?? '') && /Wiki|[\w-]{11}/.test(MARKT_ORTE[key].q), `${key}: ohne Datum und Quelle`);
@@ -225,6 +232,14 @@ for (const key of orte) {
       ok(sec.s0 - k.z < einfahrt.s0 - 0.3 || sec.s0 - k.z > einfahrt.s1 + 0.3, `${wo}: ein Lichtmast steht in der Einfahrt des Ladeparks`);
       lichter++;
     }
+    // Mitleidskauf: wo der Wagen nach der Folge steht (überall im Fenster, in dem der Halt zählt), und mitten auf dem Platz
+    const laden = (plan, u) => StreamGags.prototype.shopAt.call({ g: { world: { town: () => ({ plan }) } } }, sec, u);
+    const halt = start ? (sq.u0 + sq.u1) / 2 : sec.spotS - sec.s0 + STOP_AFTER_SPOT;
+    for (const u of [halt - ZIEL_FENSTER.before, halt, halt + ZIEL_FENSTER.after]) {
+      ok(laden(mit, u) === 'weihnachtsmarkt' && laden(ohne, u) !== 'weihnachtsmarkt', `${wo}: beim Halt ${u.toFixed(0)} liegt ${laden(mit, u)} neben dem Wagen, außerhalb der Zeit ${laden(ohne, u)}`);
+    }
+    // (am Platz stehen nur Hütten: Davor und dahinter kauft er nichts vom Markt)
+    ok([sq.u0 - 1, sq.u1 + 1].every((u) => laden(mit, u) !== 'weihnachtsmarkt') && H.every((h) => -h.z > M.u0 && -h.z < M.u1), `${wo}: der Markt reicht über seinen Platz hinaus`);
     // die Brunnen und die Fangruppe
     ok(JSON.stringify(ohne.fountains) === JSON.stringify(mit.fountains), `${wo}: andere Brunnen`);
     for (const f of mit.fountains) ok(sightBlockers(mit, f).length <= sightBlockers(ohne, f).length, `${wo}: ${sightBlockers(mit, f).map((it) => it.name)} vor dem Brunnen`);
@@ -306,8 +321,10 @@ ok(city.fanExt().every((v, i) => (i % 2 ? FAN_RAUM[i] >= v : FAN_RAUM[i] <= v)),
   const { FACTS, MARKT_NAH, ORTSGEDAECHTNIS } = await import('../src/game/parts/ereignisse.js');
   const { untag } = await import('../src/game/parts/stream.js');
   // der Vorrat: jeder Markt hat etwas zu erzählen, keine Zeile steht zweimal da, keine ist zu lang
-  const eigen = [...Object.values(MARKT_CHAT).flat(), ...MARKT_CHAT_ALLE];
+  const eigen = [...Object.values(MARKT_CHAT).flat(), ...MARKT_CHAT_ALLE, ...MARKT_KAUF];
   ok(Object.keys(MARKT_CHAT).every((k) => MARKT_ORTE[k]), 'MARKT_CHAT nennt einen Ort ohne Weihnachtsmarkt');
+  // Der Wagen fährt am Markt vorbei: Keine Zeile macht daraus einen Witz („Mini Adam fährt“ heißt nur: Kinderpunsch)
+  for (const l of [...eigen, ...orte.flatMap((k) => marktChat(k))]) ok(!/Tesla|Vollgas|rast\b|rasen\b|Fast Lane|Slalom|brems|überfahr|umfahr|mitten durch/i.test(l), `Autofahren am Weihnachtsmarkt: ${l}`);
   for (const key of orte) ok(marktChat(key).length > 0, `${key}: zum Weihnachtsmarkt fällt dem Chat nichts ein`);
   const andere = new Set([CHAT, ORT_CHAT, LAND_CHAT].flatMap((t) => Object.values(t).filter(Array.isArray).flat()).filter((l) => typeof l === 'string').map(untag));
   ok(new Set(eigen.map(untag)).size === eigen.length && !eigen.some((l) => andere.has(untag(l))), 'eine Zeile vom Weihnachtsmarkt steht zweimal im Chat');
@@ -332,6 +349,7 @@ ok(city.fanExt().every((v, i) => (i % 2 ? FAN_RAUM[i] >= v : FAN_RAUM[i] <= v)),
     return g.ortChat();
   }).filter(Boolean);
   const nurHier = new Set(eigen.map(untag));
+  ok(MARKT_KAUF.length >= 5 && MARKT_KAUF.every((l) => l === untag(l)), 'zum Mitleidskauf am Markt sagt der Chat zu wenig');
   for (const key of orte) {
     const vomOrt = marktChat(key).map(untag);
     lage(key, MARKT_NAH.vor - 5);

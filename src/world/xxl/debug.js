@@ -40,7 +40,7 @@ export function installDebug(M, world, getPlayer, hooks = {}) {
   let colors = false;
   const api = {
     /**
-     * Herrn Schönnbruns Suche (game/zustand.js): die Einstellung der Brunnenzustände des Streams ({ salt, winter, force })
+     * Herrn Schönnbruns Suche (game/zustand.js): die Einstellung der Brunnenzustände des Streams ({ salt, aussen, force })
      * lesen oder ändern; cfg wird hineingemischt (null: jeder Brunnen an). Gilt für Brunnen, die danach gebaut werden.
      * Prüfbilder: zustand({ force: 'gefroren' }). (Bis zur Szenen-Probe stand in zustand.js „__MA.xxl.zustandCfg =
      * { force }“ – das setzte nur ein Feld dieser Liste und änderte keinen Brunnen.)

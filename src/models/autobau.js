@@ -691,8 +691,8 @@ export const netzZahlen = (g) => ({ dreiecke: (g.index ? g.index.count : g.attri
 /**
  * Geparktes Auto für den Stadtbaukasten (world/kit/street.js): dieselbe Form, Farben als Ecken-Farben (Lack weiß, die
  * Instanzfarbe färbt ihn), Lichter aus (Rückleuchten dunkelrot, Scheinwerfer grau, LAMP_OFF). Liefert drei Netze ohne
- * Index: lack (für den Eimer mit Instanzfarbe, in der Fläche als Lack vermerkt), glas (glänzend) und rest. grob = true
- * liefert die Fernform (Baukasten-Fassung lod 1).
+ * Index: lack (für den Eimer mit Instanzfarbe, in der Fläche als Lack vermerkt), glas (glänzend, als Glas vermerkt) und
+ * rest. grob = true liefert die Fernform (Baukasten-Fassung lod 1).
  */
 export function parkNetze(p, lampen, grob = false) {
   const geo = autoNetz(bauplan(p, grob));
@@ -728,5 +728,7 @@ export function parkNetze(p, lampen, grob = false) {
   };
   const lack = bau(teile.lack);
   lack.userData.form = LACK;
-  return { lack, glas: bau(teile.glas), rest: bau(teile.rest) };
+  const glas = bau(teile.glas);
+  glas.userData.glas = true;
+  return { lack, glas, rest: bau(teile.rest) };
 }

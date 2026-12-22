@@ -1050,7 +1050,7 @@ export function hinterhaus(b, p) {
       for (let i = 0; i < 3; i++) {
         const x = -w / 2 + 0.7 + bw * (i + 0.5);
         const was = fuellung(i, f);
-        G.rect(x, y, 0.02, bw - 0.08, wh, was === FENSTER.raum ? mix(FENSTER.raum, FENSTER.glas, 0.5) : FENSTER.glas, { g: [1.2, 0.75], licht: licht(x, y, was) });
+        G.rect(x, y, 0.02, bw - 0.08, wh, was === FENSTER.raum ? mix(FENSTER.raum, FENSTER.glas, 0.5) : FENSTER.glas, { g: [1.2, 0.75], licht: licht(x, y, was), glas: b.fensterWahl(x, y) });
       }
       continue;
     }
@@ -1061,8 +1061,9 @@ export function hinterhaus(b, p) {
         continue;
       }
       const was = fuellung(i, f);
-      G.rect(x, y, 0.02, ww, wh, was, { g: [1.2, 0.75], licht: licht(x, y, was) });
-      if (floors <= 3) G.rect(x, y + wh - 0.1, 0.024, ww, 0.1, FENSTER.laibung, { k: 0.9 });
+      const glas = b.fensterWahl(x, y); // (auch das Fenster mit Gardine liegt hinter Glas)
+      G.rect(x, y, 0.02, ww, wh, was, { g: [1.2, 0.75], licht: licht(x, y, was), glas });
+      if (floors <= 3) G.rect(x, y + wh - 0.1, 0.024, ww, 0.1, FENSTER.laibung, { k: 0.9, glas });
     }
   }
   // Dach
