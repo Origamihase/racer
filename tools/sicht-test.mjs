@@ -190,6 +190,10 @@ const spoken = {
 };
 for (const [who, lists] of Object.entries(spoken)) check(maxLen(lists) <= LONG[who].length, `${who}: längster Satz ${maxLen(lists)} Zeichen, gemessen wird mit ${LONG[who].length}`);
 check(all.includes(browser.match(/const BREIT = '([^']+)';/)[1]), 'die Sprachdurchsage mit den meisten Zeilen (BREIT) steht so in den Daten');
+// (am Weihnachtsmarkt sprechen Mini Adam und jemand am Stand, im Stand gemessen: AM_STAND)
+const { MARKT_SZENE } = await import('../src/data-weihnachtsmarkt.js');
+const amStand = Object.values(MARKT_SZENE).flatMap((z) => [...z.rede.map(([, t]) => t), z.dazu]).reduce((x, y) => (y.length > x.length ? y : x));
+check(browser.match(/const AM_STAND = '([^']+)';/)?.[1].length >= amStand.length, `am Weihnachtsmarkt: der längste Satz ist „${amStand}“, gemessen wird mit einem kürzeren`);
 
 // Elsa am rechten Rand (scenery.js ELSA_STATUE, 4,3 m × Maßstab mit Krone) ist aus Mini Adams Sicht zu sehen, bis sie
 // ELSA_VIEW rechts der Blickrichtung steht (game.js elsaView; danach verdeckt sie der Innenspiegel) – die Action-Cam an

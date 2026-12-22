@@ -58,6 +58,8 @@
     durchsage: 'Treffen sich zwei Scheibenwischer. Fragt der eine: Na, wie läuft’s? Sagt der andere: Hin und her.',
     megafon: 'Achtung! Hier fährt ein Plüschmann. Bitte nicht streicheln!',
   };
+  // Mini Adams längster Satz am Weihnachtsmarkt (data-weihnachtsmarkt.js MARKT_SZENE; sicht-test vergleicht)
+  const AM_STAND = 'Hier hab ich zum Beispiel einen schönen Teekerzenhalter für zwei fünfzig.';
   const BREIT = 'Achtung, Achtung. Der automatische Scheibenwischer befindet sich weiterhin in der Beta-Phase.';
   // OMIs Gruß beim Losfahren (scenes/start.js CHARGE_LINES.greet), der in den ersten Sekunden neben „So steuerst du“ steht
   const GRUSS = 'Hallo Mini Adam! Akku voll, gute Fahrt!';
@@ -238,6 +240,18 @@
     ui.nomi('Sie haben Ihr Ziel erreicht.', 4);
     measure('BrunnenTV und OMI', [['BrunnenTV', S.HOMES.brunnentv, ui.tvEl, { ...inFolge, optional: true }], ['Untertitel nomi', S.HOMES.untertitel, ui.subEl, inFolge]]);
     folge(false);
+    // (beim Laden und am Weihnachtsmarkt bleibt nur die Pause, hochkant steht der Untertitel neben ihr: R64-A15)
+    document.body.classList.add('szene-halt');
+    for (const [who, text] of [['adam', AM_STAND], ['nomi', LONG.nomi]]) {
+      clear();
+      ui[who](text, 6);
+      measure(`Untertitel ${who} im Stand`, [[`Untertitel ${who}`, S.HOMES.untertitel, ui.subEl, inFolge]]);
+      const da = [...document.querySelectorAll('.touch button, .touch .tc-hint')].filter(shown).map((b) => b.className).join(' ');
+      const nur = touch ? /^t-small t-pause$/.test(da) : !da;
+      if (!nur) fehler++;
+      rows.push({ szene: `Untertitel ${who} im Stand`, was: 'Touch-Knöpfe', platz: da || 'keine', kasten: '', frei: true, andere: [], instrumente: [], ok: nur });
+    }
+    document.body.classList.remove('szene-halt');
     clear();
     ui.cameraLabel(drone ? '🎥 Drohne' : '🎥 Cockpit');
     measure('Kamera', [['Kamera-Schildchen', S.HOMES.kamera, ui.cameraHint]]);

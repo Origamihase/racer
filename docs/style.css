@@ -769,24 +769,34 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
   .touch.tc-cruise .t-gas.tc-pedal { font-size: 13px; }
 }
 
-/* --- BrunnenTV auf dem Handy --------------------------------------------------- */
-/* Solange der Wagen am Brunnen steht (main.js: body.folge), tun Lenken, Strom, Bremse, Scheibenwischer, Megafon und Kamera
-   nichts, sie lagen nur auf Herrn Schönnbruns Wertung. Es bleiben Pause und Hupe (wer Walte entdeckt, hupt), unten in den
-   Ecken; hochkant steht die Bauchbinde zwischen ihnen, quer der Streifen daneben. (Code-Audit 11 R64-A6) */
-body.folge .touch > :not(.t-pause, .t-horn) { display: none; }
-body.folge .touch .t-small { bottom: 14px; }
-body.folge .touch .t-pause { left: 18px; }
+/* --- Szenen auf dem Handy ------------------------------------------------------ */
+/* In einer Szene steht der Wagen, und die meisten Touch-Knöpfe tun nichts. Sie lagen nur auf dem Bild: auf Herrn
+   Schönnbruns Wertung (Code-Audit 11 R64-A6), hochkant am Weihnachtsmarkt auf dem, was Mini Adam gekauft hat (R64-A15).
+   src/ui/touch.js szene setzt die Klasse am body, stehen bleiben:
+   folge          BrunnenTV: Pause und Hupe (wer Walte entdeckt, hupt), unten in den Ecken; hochkant steht die Bauchbinde
+                  zwischen ihnen, quer der Streifen daneben
+   szene-automat  Kaugummiautomat: Pause, Hupe (nimmt die Wette an) und sein Knopf, alle, wo sie waren: Wer dort eben
+                  getippt hat, tippt weiter
+   szene-halt     Ladestopp und Weihnachtsmarkt: die Pause, unten in der Ecke */
+body.folge .touch > :not(.t-pause, .t-horn),
+body.szene-automat .touch > :not(.t-pause, .t-horn, .t-kg),
+body.szene-halt .touch > :not(.t-pause) { display: none; }
+:is(body.folge, body.szene-halt) .touch .t-small { bottom: 14px; }
+:is(body.folge, body.szene-halt) .touch .t-pause { left: 18px; }
 @media (pointer: coarse) {
-  body.folge { --touch-top: 78px; }
+  :is(body.folge, body.szene-halt) { --touch-top: 78px; }
 }
 @media (pointer: coarse) and (orientation: portrait) {
+  /* (der Untertitel steht neben der Pause: Darüber hält Mini Adam in kurzen Fenstern, was er gekauft hat) */
+  body.szene-halt .bottom-strip { bottom: 20px; max-width: calc(100vw - 2 * 80px); }
   .hud.wertung-streifen .bottom-strip.tv { bottom: 14px; }
   .hud.wertung-streifen .bottom-strip.tv > .brunnentv { max-width: calc(100vw - 2 * 80px); }
 }
 @media (pointer: coarse) and (orientation: portrait) and (max-width: 480px) {
-  body.folge { --touch-top: 68px; }
-  body.folge .touch .t-small { width: 44px; height: 44px; }
-  body.folge .touch .t-pause { left: 12px; }
+  :is(body.folge, body.szene-halt) { --touch-top: 68px; }
+  :is(body.folge, body.szene-halt) .touch .t-small { width: 44px; height: 44px; }
+  :is(body.folge, body.szene-halt) .touch .t-pause { left: 12px; }
+  body.szene-halt .bottom-strip { max-width: calc(100vw - 2 * 62px); }
   .hud.wertung-streifen .bottom-strip.tv > .brunnentv { max-width: calc(100vw - 2 * 60px); min-height: 44px; }
 }
 /* (360 px breit: zwischen den Ecken eine Spur kleiner, damit „BrunnenTV mit Herrn Schönnbrun“ in einer Zeile bleibt) */

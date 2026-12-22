@@ -19,6 +19,7 @@
 //   npm run klick -- --docs ../alt/docs   ein anderes gebautes Spiel
 //   KLICK_BILD=k.png     legt bei einem Fehler ein Bildschirmfoto ab
 //   KLICK_AB=zustand     nur die Zustände (zum Entwickeln und für den Stand vor einer Korrektur)
+//   KLICK_AB=szenen      nur Kaugummiautomat und Weihnachtsmarkt auf dem Handy (ebenso)
 import { chromium } from 'playwright';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -263,6 +264,124 @@ async function bisFahrt(was) {
   await page.evaluate(() => __MA.skipIntro());
   for (let i = 0; i < 60 && (await wo()).state !== 'drive'; i++) await fahre(6);
   pruefe((await wo()).state === 'drive', `${was} (Zustand ${JSON.stringify(await wo())})`);
+}
+
+/** die sichtbaren Touch-Knöpfe, nach ihrer Klasse: „t-horn t-pause“ */
+const touchKnoepfe = () => page.evaluate(() => [...document.querySelectorAll('.touch button, .touch .tc-hint')].filter((b) => b.getClientRects().length).map((b) => b.className.match(/(?:t|tc)-(?!small|pedal)\w+/)[0]).sort().join(' '));
+
+/**
+ * Kaugummiautomat und Weihnachtsmarkt auf einem kleinen Handy, hochkant (Code-Audit 11 R64-A15, 23.12.2026): In der Szene
+ * stehen nur die Touch-Knöpfe da, die dort etwas tun. Vorher lagen „Bremse“ und Megafon auf dem Mitbringsel, das Mini Adam
+ * in die Kamera hält. Lädt ihre Seite selbst; bis zu den Szenen läuft das Spiel ohne Bild.
+ */
+async function szenenAmHandy() {
+  schritt = 'Handy hochkant: Losfahren (Szenen)';
+  await oeffne({ viewport: { width: 375, height: 553 }, hasTouch: true, isMobile: true });
+  await page.evaluate(() => (__MA.xxl.world.towns.marktzeit = 'winter'));
+  await page.tap('.screen-title [data-action="start"]');
+  klicks++;
+  await bisFahrt('die Fahrt beginnt nicht (Handy hochkant)');
+
+  schritt = 'Handy hochkant: Kaugummiautomat';
+  const automat = await page.evaluate(() => {
+    const g = __MA.game;
+    g.endless = true;
+    g.player.maxHits = 1e6;
+    // (Kleingeld für die Ziehungen: im Minus bleibt der Automat zu)
+    g.money = Math.max(g.money, 50);
+    __MA.xxl.target('Borken (Hessen)');
+    const r = __MA.xxl.warpTo('kaugummi', 90, 40000);
+    if (r) __MA.xxl.standAt(r.at - 1.2);
+    return !!r;
+  });
+  pruefe(automat, 'Handy: kein Kaugummiautomat auf dem Weg nach Borken (Hessen)');
+  await fahre();
+  pruefe(/t-kg/.test(await touchKnoepfe()), `Handy: neben dem Automaten fehlt sein Knopf (${await touchKnoepfe()})`);
+  const kg = await page.$eval('.t-kg', (b) => {
+    const r = b.getBoundingClientRect();
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+  });
+  await page.touchscreen.tap(kg.x, kg.y);
+  klicks++;
+  // (so lange eine Szene läuft, in Schritten ohne Bild; gemerkt, welche Knöpfe in jeder Phase zu sehen waren)
+  const inDerSzene = async (wer) => {
+    const da = new Set();
+    let phasen = 0;
+    for (let i = 0; i < 80; i++) {
+      await page.evaluate(() => __MA.step(0.5, 1 / 30, false));
+      if (!(await page.evaluate((wer) => __MA[wer].on, wer))) {
+        if (phasen) break;
+        continue;
+      }
+      phasen++;
+      da.add(await touchKnoepfe());
+    }
+    return { dauer: phasen / 2, da: [...da].join(' | ') };
+  };
+  const kaugummi = await inDerSzene('kaugummi');
+  pruefe(kaugummi.dauer > 3 && kaugummi.da === 't-horn t-kg t-pause', `Handy: am Kaugummiautomaten ${kaugummi.dauer} s lang „${kaugummi.da}“ statt nur Pause, Hupe und sein Knopf`);
+
+  schritt = 'Handy hochkant: Weihnachtsmarkt';
+  const bucht = await page.evaluate(() => {
+    const i = __MA.orte.findIndex((p) => p.name === 'Frankfurt am Main');
+    const { visited } = __MA.trip;
+    if (visited.includes(i)) visited.splice(visited.indexOf(i), 1);
+    __MA.xxl.target('Frankfurt am Main');
+    let r = __MA.xxl.warpTo('spot', 60, 400000);
+    for (let k = 0; k < 20 && r && __MA.trip.section.place !== i; k++) {
+      __MA.xxl.warp(2);
+      r = __MA.xxl.warpTo('spot', 60, 400000);
+    }
+    const sec = __MA.trip.section;
+    // (die Folge ist schon gelaufen: Am Navi-Ziel gibt es die Bucht erst danach)
+    sec.spotDone = true;
+    const b = __MA.game.markt.bucht(sec);
+    if (!b) return null;
+    __MA.xxl.auto = false;
+    __MA.game.money = Math.max(__MA.game.money, 100);
+    __MA.xxl.standAt((b.s0 + b.s1) / 2);
+    for (let k = 0; k < 40 && !__MA.markt.on; k++) {
+      __MA.game.player.speed = 0;
+      __MA.game.player.x = 12;
+      __MA.step(0.1, 1 / 30, false);
+    }
+    return { on: __MA.markt.on };
+  });
+  pruefe(bucht?.on, `Handy: keine Szene in der Parkbucht von Frankfurt (${JSON.stringify(bucht)})`);
+  // bis er das Mitbringsel in die Kamera hält: Kein Knopf und kein Untertitel liegt darauf
+  const ding = await page.evaluate(() => {
+    const M = __MA.game.markt;
+    for (let k = 0; k < 300 && M.run && M.run.phase !== 'zeigen'; k++) __MA.step(0.1, 1 / 30, false);
+    for (let k = 0; k < 12 && M.run; k++) __MA.step(0.1, 1 / 30, false);
+    if (M.run?.phase !== 'zeigen') return null;
+    const { ding } = __MA.markt;
+    const kamera = __MA.camera;
+    kamera.updateMatrixWorld(true);
+    ding.updateWorldMatrix(true, true);
+    const r = { l: 1e9, o: 1e9, r: -1e9, u: -1e9 };
+    ding.traverse((o) => {
+      const p = o.geometry?.attributes.position;
+      for (let i = 0; p && i < p.count; i++) {
+        const v = kamera.position.clone().fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).project(kamera);
+        const [x, y] = [((v.x + 1) / 2) * innerWidth, ((1 - v.y) / 2) * innerHeight];
+        r.l = Math.min(r.l, x);
+        r.r = Math.max(r.r, x);
+        r.o = Math.min(r.o, y);
+        r.u = Math.max(r.u, y);
+      }
+    });
+    const drauf = [...document.querySelectorAll('.touch button, .touch .tc-hint, .sub-bar, .notice > *')].filter((e) => {
+      const q = e.getBoundingClientRect();
+      return q.width && q.left < r.r && q.right > r.l && q.top < r.u && q.bottom > r.o;
+    });
+    return { was: M.run.what.t, breit: Math.round(r.r - r.l), hoch: Math.round(r.u - r.o), drauf: drauf.map((e) => e.className) };
+  });
+  pruefe(ding && ding.breit > 20 && ding.hoch > 20, `Handy: am Weihnachtsmarkt ist kein Mitbringsel im Bild (${JSON.stringify(ding)})`);
+  pruefe(!ding.drauf.length && (await touchKnoepfe()) === 't-pause', `Handy: am Weihnachtsmarkt liegen auf „${ding.was}“: ${ding.drauf.join(', ') || 'nichts'}; zu sehen sind die Knöpfe „${await touchKnoepfe()}“ statt nur der Pause`);
+  const markt = await inDerSzene('markt');
+  pruefe(markt.da === 't-pause' && !(await page.evaluate(() => __MA.markt.on)), `Handy: am Weihnachtsmarkt bis zum Ende „${markt.da}“, danach läuft die Szene noch`);
+  await page.evaluate(() => __MA.step(1, 1 / 30, false));
+  pruefe(/t-gas/.test(await touchKnoepfe()), `Handy: nach dem Weihnachtsmarkt fehlen die Knöpfe (${await touchKnoepfe()})`);
 }
 
 /**
@@ -592,8 +711,8 @@ async function zustaende() {
   for (const o of offen) console.error(`  ✗ ${o}`);
   pruefe(!offen.length, `${offen.length} von 10 Zuständen halten nicht (oben)`);
 }
-// (KLICK_AB=zustand: nur die Zustände, dann ist die Probe fertig)
-const NUR_ZUSTAENDE = new Error('nur die Zustände');
+// (KLICK_AB=zustand, KLICK_AB=szenen: nur dieser Teil, dann ist die Probe fertig)
+const NUR_EIN_TEIL = new Error('nur ein Teil');
 
 try {
   let t0 = Date.now();
@@ -602,13 +721,19 @@ try {
     t0 = Date.now();
   };
 
-  // nur zum Entwickeln der Probe: 'fahrt' überspringt Titel und Geld, 'zustand' prüft nur die Zustände
+  // nur zum Entwickeln der Probe: 'fahrt' überspringt Titel und Geld, 'zustand' prüft nur die Zustände, 'szenen' nur die
+  // Szenen auf dem Handy
   const ab = process.env.KLICK_AB || '';
   if (ab === 'zustand') {
     // (die Zustände laden ihre Seite selbst)
     await zustaende();
     zeit('Zustände (Audit 8)');
-    throw NUR_ZUSTAENDE;
+    throw NUR_EIN_TEIL;
+  }
+  if (ab === 'szenen') {
+    await szenenAmHandy();
+    zeit('Handy hochkant: Kaugummiautomat und Weihnachtsmarkt');
+    throw NUR_EIN_TEIL;
   }
 
   // ---------- Titel ----------
@@ -839,7 +964,6 @@ try {
   // (die Spielschleife steht: Erst das nächste Bild nach „Weiter“ zeigt die Knöpfe wieder)
   await fahre();
   await ruhe();
-  const touchKnoepfe = () => page.evaluate(() => [...document.querySelectorAll('.touch button, .touch .tc-hint')].filter((b) => b.getClientRects().length).map((b) => b.className.match(/(?:t|tc)-(?!small|pedal)\w+/)[0]).sort().join(' '));
   const vorher = await touchKnoepfe();
   pruefe(/t-gas/.test(vorher), `Handy: vor der Folge ist „Strom“ nicht zu sehen (${vorher})`);
   const daumen = await page.$eval('.t-gas', (b) => {
@@ -879,6 +1003,9 @@ try {
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   zeit('Handy hochkant: in der Folge BrunnenTV nur Pause und Hupe, danach alle Knöpfe und ein stehender Wagen');
 
+  await szenenAmHandy();
+  zeit('Handy hochkant: am Kaugummiautomaten und am Weihnachtsmarkt nur die Knöpfe, die etwas tun, das Mitbringsel ist frei');
+
   // ---------- Zustände (Audit 8) ----------
   await zustaende();
   zeit('Zustände (Audit 8, 9): Radio, Standbild, Gamepad-Regler, Punktdichte, Kontextverlust, Fehlerkasten, Ton in der Geste');
@@ -887,8 +1014,8 @@ try {
   pruefe(!fehler.length, `${fehler.length} Fehler der Seite`);
   console.log(`\nKlick-Probe grün: ${klicks} Klicks, Tipps und Tasten in ${menues.size} Menüs, ${gedrueckt.size} verschiedene Knöpfe`);
 } catch (e) {
-  if (e === NUR_ZUSTAENDE) {
-    if (!fehler.length) console.log('\nKlick-Probe (nur die Zustände) grün');
+  if (e === NUR_EIN_TEIL) {
+    if (!fehler.length) console.log(`\nKlick-Probe (nur KLICK_AB=${process.env.KLICK_AB}) grün`);
   } else {
     console.error(`✗ ${schritt}: ${e.message.split('\n')[0]}`);
     if (process.env.KLICK_BILD && page) await page.screenshot({ path: process.env.KLICK_BILD }).catch(() => {});
