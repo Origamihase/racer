@@ -67,6 +67,8 @@ export const FARM_LEBEN = {
   /** Dorthin schaut es: zum Wagen, der kommt. sicht: Weiter weg wird nichts davon gezeichnet (dort steht die Fernform). */
   blick: -0.7,
   sicht: 236,
+  /** Ursprung der Lichtgruppen: die Mitte des Grundrisses, wie bei jedem Baustein ohne Vorderkante. */
+  lichter: [0, 0, -HOF.d / 2],
   /** Lichtgruppen: [Takt in Sekunden, davon so lange an, versetzt um]. Die ersten beiden sind auch die Funkwellen der Modems. */
   takte: [[1.6, 0.75, 0], [1.6, 0.45, 0.3], [0.37, 0.6, 0], [2.3, 0.5, 0.9]],
 };
@@ -794,7 +796,7 @@ function serverfarm(b) {
   // fern leuchtet der Mast immer, nah blinkt er (leben.js)
   if (b.lod) b.L.ball(MAST.x, MAST.h + 1.7, MAST.z, 0.3, LED.rot, { ws: 6, hs: 4 });
   return {
-    w: 58, d: 17.6, h: MAST.h + 1.9, schrift,
+    w: 58, d: HOF.d, h: MAST.h + 1.9, schrift,
     zutaten: [
       ...auf.zutaten,
       // der Bauer mit Strohhut zwischen seinen Modems, vorn jemand, der das Eichhörnchen entdeckt hat
@@ -808,10 +810,13 @@ function serverfarm(b) {
 
 /** Eine Lichtgruppe (FARM_LEBEN.takte) für alle Schränke; die ersten beiden sind auch die Funkwellen, die letzte der Mast. */
 const lichtgruppe = (i) => (b) => {
-  schrankLichter(b, i + 1);
-  if (i < 2) funkwellen(b, i);
-  if (i === 3) b.L.ball(MAST.x, MAST.h + 1.7, MAST.z, 0.26, LED.rot, { ws: 8, hs: 6 });
-  return { w: 58, d: 17.6, h: MAST.h + 2 };
+  const [x, y, z] = FARM_LEBEN.lichter;
+  b.at(-x, -y, -z, 0, () => {
+    schrankLichter(b, i + 1);
+    if (i < 2) funkwellen(b, i);
+    if (i === 3) b.L.ball(MAST.x, MAST.h + 1.7, MAST.z, 0.26, LED.rot, { ws: 8, hs: 6 });
+  });
+  return { w: 58, d: HOF.d, h: MAST.h + 2 };
 };
 
 export const SERVERFARM_BAU = {
