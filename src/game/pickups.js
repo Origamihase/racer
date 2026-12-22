@@ -122,7 +122,9 @@ export class Pickups {
     // damit er das Teil nie (je nach Rundung mal ja, mal nein) überstrahlt – sonst flimmert es und zeigt Streifen
     const BEHIND = { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 };
     this.mats = {
-      koriander: W.basic({ map: corianderTexture(), transparent: true, alphaTest: 0.05, side: THREE.DoubleSide }),
+      // (forceSinglePass: Durchsichtiges mit zwei Seiten zeichnet three.js sonst in jedem Bild zweimal, erst die Rück-, dann
+      // die Vorderseiten, und sucht dafür jedes Mal zwei Programme. Bei einer flachen Karte ist das dasselbe Bild)
+      koriander: W.basic({ map: corianderTexture(), transparent: true, alphaTest: 0.05, side: THREE.DoubleSide, forceSinglePass: true }),
       glow: W.basic({ ...BEHIND, map: glow, color: 0xff6040, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.35 }),
     };
     this.plane = new THREE.PlaneGeometry(1, 1);

@@ -59,10 +59,11 @@ export function installSpiegelRender(renderer, world, skip = () => false) {
   const setMaterial = state.setMaterial.bind(state);
   let cam = null;
   let flip = false;
-  state.setMaterial = (material, frontFaceCW, ...rest) => setMaterial(material, flip ? !frontFaceCW : frontFaceCW, ...rest);
-  renderer.renderBufferDirect = (camera, ...rest) => {
+  // (Argumente einzeln statt als Liste: mehrere hundert Aufrufe je Bild, jeder legte sonst zwei Felder zum Wegwerfen an)
+  state.setMaterial = (material, frontFaceCW) => setMaterial(material, flip ? !frontFaceCW : frontFaceCW);
+  renderer.renderBufferDirect = (camera, scene, geometry, material, object, group) => {
     flip = cam !== null && camera === cam;
-    return direct(camera, ...rest);
+    direct(camera, scene, geometry, material, object, group);
   };
   const mirror = (P) => {
     // erste Zeile der Projektion umdrehen (spaltenweise gespeichert): x im Bild = −x

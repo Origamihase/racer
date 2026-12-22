@@ -10,13 +10,16 @@ import '../src/world/sky.js';
 
 const leer = () => {};
 const log = [];
-const scene = {};
+// (wie in three.js: Jeder Durchgang rechnet die Lagen der Szene neu, solange matrixWorldAutoUpdate gilt)
+let lagen = 0;
+const scene = { matrixWorldAutoUpdate: true, updateMatrixWorld: () => lagen++ };
 const renderer = {
   domElement: { addEventListener: leer },
   shadowMap: { needsUpdate: false },
   setRenderTarget: leer, clearDepth: leer,
   render(s, cam) {
     if (s !== scene) return;
+    if (scene.matrixWorldAutoUpdate) scene.updateMatrixWorld();
     if (this.shadowMap.needsUpdate) {
       this.shadowMap.needsUpdate = false;
       log.push('Karte');
@@ -35,7 +38,7 @@ const quality = { shadows: true };
 const verkehr = { formen: leer };
 const kontext = {
   scene, renderer, U, quality, settings: { quality: 'mittel' }, traffic: verkehr, gegen: verkehr,
-  sky: { far: { render: () => log.push('Fern') } },
+  sky: { far: { render: () => log.push(lagen === 1 ? 'Fern' : 'Fern ohne Lagen') } },
   tesla: { root: {}, setWipers: leer }, windshield: { angles: [0, 0] },
   cockpit: { rear, recLed: {} }, ui: {}, camera: kamera('Welt'), cockpitCam: kamera('Cockpit'),
   mirrorEvery: () => 2, rearCam: kamera('Spiegel'),
@@ -45,9 +48,12 @@ globalThis.document = { createElement: () => ({ getContext: leer }) };
 initBild(U);
 delete globalThis.document;
 function pruefe(aufruf, folge) {
-  log.length = 0;
+  log.length = lagen = 0;
   aufruf();
   assert.equal(log.join(' '), folge);
+  // Wo jedes Teil steht, rechnet ein Bild einmal, vor dem ersten Durchgang; danach rechnet die Szene wieder selbst
+  assert.equal(lagen, 1, `Ein Bild rechnet die Lagen der Szene ${lagen}-mal`);
+  assert.equal(scene.matrixWorldAutoUpdate, true, 'Nach dem Bild rechnet die Szene ihre Lagen nicht mehr selbst');
 }
 pruefe(() => renderFrame(true), 'Fern Karte Welt');
 pruefe(() => renderFrame(true), 'Fern Karte Spiegel Welt');
@@ -58,6 +64,16 @@ pruefe(() => redraw(true), 'Fern Karte Spiegel R Welt');
 pruefe(() => renderFrame(false), 'Fern Karte Welt');
 quality.shadows = false;
 pruefe(() => redraw(true), 'Fern Spiegel R Welt');
+// auch wenn ein Durchgang scheitert, stehen die Lagen danach nicht still
+{
+  const { render } = kontext.sky.far;
+  kontext.sky.far.render = () => {
+    throw new Error('Karte');
+  };
+  assert.throws(() => renderFrame(false), /Karte/);
+  assert.equal(scene.matrixWorldAutoUpdate, true, 'Nach einem Fehler beim Zeichnen stehen die Lagen der Szene still');
+  kontext.sky.far.render = render;
+}
 
 // Beim Überqueren einer Texelgrenze bleiben Schwerpunkt und Breite des Filters
 // gleich. Eine Einzelprobe hat höchstens ein Viertel des Gewichts in der Fläche.
@@ -97,4 +113,4 @@ for (let i = 0; i <= 1024; i++) {
   kontext.xxl = null;
   assert.deepEqual(bild(0), [0, 0], 'nach dem Regen bleiben Spiegelbilder stehen');
 }
-console.log('Schattenbild: sieben Kamerafolgen, 1025 Positionen im Texel und die Spiegelbilder bei Regen und danach geprüft.');
+console.log('Schattenbild: sieben Kamerafolgen mit den Lagen der Szene, 1025 Positionen im Texel und die Spiegelbilder bei Regen und danach geprüft.');

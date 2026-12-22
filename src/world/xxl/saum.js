@@ -52,14 +52,24 @@ function linear(hex) {
   return f;
 }
 
+// Hier wächst das Beet, das gerade geplant wird (immer nur eines): je Pflanze 16 Zahlen Lage und 3 Farbe, für Gras und
+// Blumen. Als gewöhnliche Listen, Zahl für Zahl verlängert, war das ein Sechstel des Abfalls, den der Browser beim Bauen
+// der Welt wieder wegräumen musste, und jedes Wegräumen hält das Bild kurz an.
+const platz = [0, 1].map(() => ({ n: 0, lagen: new Float32Array(16 * 512), farben: new Float32Array(3 * 512) }));
+const doppelt = (a) => {
+  const b = new Float32Array(2 * a.length);
+  b.set(a);
+  return b;
+};
+
 /** Ein Beet: fertige Matrizen und Farben seiner Pflanzen (Gras, Blumen), längs gemessen ab ref, und ihre Hülle. */
 class Beet {
   constructor(ref) {
     this.ref = ref;
-    this.lagen = [[], []];
-    this.farben = [[], []];
+    this.lagen = this.farben = null; // erst nach fertig()
     this.huelle = new RowCull();
     this.huelle.reset(1);
+    for (const p of platz) p.n = 0;
   }
 
   /** Eine Pflanze am Rand (x, s), breit k, hoch hoch, gedreht um rot. */
@@ -68,17 +78,33 @@ class Beet {
     const c = Math.cos(rot) * k;
     const d = Math.sin(rot) * k;
     const z = this.ref - s;
-    this.lagen[t].push(c, 0, -d, 0, 0, hoch, 0, 0, d, 0, c, 0, x, 0, z, 1);
-    const f = linear(farbe);
-    this.farben[t].push(f[0], f[1], f[2]);
+    const p = platz[t];
+    if (p.n * 3 === p.farben.length) {
+      p.lagen = doppelt(p.lagen);
+      p.farben = doppelt(p.farben);
+    }
+    const l = p.lagen;
+    const i = p.n * 16;
+    l[i] = l[i + 10] = c;
+    l[i + 2] = -d;
+    l[i + 8] = d;
+    l[i + 5] = hoch;
+    l[i + 12] = x;
+    l[i + 14] = z;
+    l[i + 15] = 1;
+    // (der Platz ist schon benutzt: auch die Nullen schreiben)
+    l[i + 1] = l[i + 3] = l[i + 4] = l[i + 6] = l[i + 7] = l[i + 9] = l[i + 11] = l[i + 13] = 0;
+    p.farben.set(linear(farbe), p.n * 3);
+    p.n++;
     const { ball } = geteilt()[t];
     const m = ball.center;
     this.huelle.add(0, x + m.x * c + m.z * d, m.y * hoch, z - m.x * d + m.z * c, ball.radius * Math.max(k, hoch));
   }
 
+  /** Fertig geplant: die eigenen Zahlen in passender Länge, der Platz ist wieder frei. */
   fertig() {
-    this.lagen = this.lagen.map((l) => new Float32Array(l));
-    this.farben = this.farben.map((f) => new Float32Array(f));
+    this.lagen = platz.map((p) => p.lagen.slice(0, p.n * 16));
+    this.farben = platz.map((p) => p.farben.slice(0, p.n * 3));
     return this;
   }
 

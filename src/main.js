@@ -8,6 +8,7 @@ import { bildrate } from './ui/bildrate.js';
 import * as THREE from 'three';
 import { curveTable, curveAt, cloudSunAt, regenlicht, sunUniforms } from './curve.js';
 import { SPIEGEL, installSpiegelRender, secLinks, abblende } from './world/spiegel.js';
+import { installSparsam } from './world/sparsam.js';
 import { seiten } from './map/linksverkehr.js';
 import { schriftSpiegeln } from './schrift.js';
 import { Course, MapPlanner } from './game/course.js';
@@ -227,6 +228,8 @@ sky.far.setSize(quality.shadows ? quality.shadowSize : 0);
 // Linksverkehr (world/spiegel.js): in GB, IE, MT und JP zeichnen alle Kameras der Welt seitenverkehrt, die weite
 // Schattenkarte der Landschaft nicht
 installSpiegelRender(renderer, scene, (cam) => cam === sky.far.camera);
+// leere Netze gar nicht erst vorbereiten, ein Programm je Art von Netz (world/sparsam.js)
+installSparsam(renderer);
 const road = new Road(scene, ROAD_OPTS);
 const scenery = new Scenery(scene);
 // die Welt der Reise (src/world/xxl): Autobahnen, Ausfahrten, Rampen, Landstraßen und Orte aus der echten Karte
