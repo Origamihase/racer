@@ -1086,14 +1086,20 @@ export class NavModel {
   /**
    * Nachfolger, den die Fahrt noch nicht angelegt hat: Verbindungsfahrbahn und Zubringer zurück sind länger als ihr
    * Horizont, die Auffahrt danach kommt erst, wenn das Auto schon darauf ist. Bis dahin gilt die Auffahrt, die die
-   * Fahrt dort wählen wird (pickLeave), sonst liefe die Route erst geradeaus weg und dann zurück.
+   * Fahrt dort wählen wird (Trip.pickNext), sonst liefe die Route erst geradeaus weg und dann zurück. Führt der Weg durch
+   * den Halt des Plans, gilt dahinter, was danach kommt: aus dem Park des Ladestopps heraus der Weg zum Ziel, hinter
+   * einem Zwischenstopp der zum Ziel der Runde; hinter dem Ziel weiß das erst das nächste Gebot, bis dahin geht es meist
+   * geradeaus weiter.
    */
   guessNext(path, sec) {
     const f = path.frontier;
     if (sec.kind !== 'conn' && !(sec.kind === 'zub' && sec.back)) return null;
     if (!f || f.t !== 'node' || f.n !== sec.node || path.sections[path.sections.length - 1] !== sec) return null;
-    const pick = this.pickAfter(path, f);
-    if (pick && pick.goal) return { kind: 'zub', node: f.n, place: this.trip.policy.place, park: this.trip.policy.park ?? -1, back: false };
+    const pick = this.trip.pickNext(path);
+    if (pick && pick.goal) {
+      const plan = this.trip.planAb(path, path.sections.length);
+      return { kind: 'zub', node: f.n, place: plan.place, park: plan.park ?? -1, back: false };
+    }
     const t = pick && pick.t;
     if (!t || t.type !== 'enter' || !(t.de >= 0)) return null;
     const kind = deKind(t.de);
@@ -1111,30 +1117,8 @@ export class NavModel {
     for (let k = i + 1; k < L.length && k <= i + 3; k++) if (L[k].de >= 0) return L[k].de;
     const f = path.frontier;
     if (L.length > i + 3 || !f || f.t !== 'node' || f.n !== L[i].node) return -1;
-    const pick = this.pickAfter(path, f);
+    const pick = this.trip.pickNext(path);
     return pick && pick.t && pick.t.de >= 0 ? pick.t.de : -1;
-  }
-
-  /**
-   * Wie die Fahrt am Ende des Wegs weiterfährt (pickLeave). Besucht der Weg dort gerade das Ziel, weiß das erst das
-   * nächste Gebot; bis dahin gilt, was die Fahrt ohne Ziel täte (wie Trip.leave2): meist geradeaus weiter.
-   */
-  pickAfter(path, f) {
-    const trip = this.trip;
-    const pick = trip.pickLeave(f.n, f.via);
-    const last = path.sections[path.sections.length - 1];
-    const saved = trip.policy;
-    if (!pick || !pick.goal || !saved || !last) return pick;
-    // aus dem Park des Ladestopps (oder dem Ort eines Abstechers zur Ladesäule) heraus gilt der Weg zum Ziel (wie
-    // Trip.leave2)
-    const park = saved.park >= 0;
-    if (park ? last.park !== saved.park : last.place !== saved.place) return pick;
-    trip.policy = saved.then ?? null;
-    try {
-      return trip.pickLeave(f.n, f.via);
-    } finally {
-      trip.policy = saved;
-    }
   }
 
   /** Den Abschnitt unter dem Auto ab der Stelle s neu bauen; das Stück dahinter bleibt, wie es war. */
