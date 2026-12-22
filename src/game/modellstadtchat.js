@@ -12,7 +12,7 @@ import { MODELL_CHAT, MODELL_STRASSEN } from '../data-modellstadt.js';
 import { places } from '../map/graph.js';
 import { isModellstadt } from '../world/kit/layout.js';
 import { FANS, STRASSEN_ZIEL, zuschauerStrassen } from '../world/kit/modellstadt.js';
-import { BAHN, RIESE } from '../world/kit/modellstadt-plan.js';
+import { BAHN, RIESE, SZENEN } from '../world/kit/modellstadt-plan.js';
 import { folge } from '../zufall.js';
 
 /**
@@ -31,6 +31,8 @@ export const VORAUS = { rechts: [21, 8], links: [33, 18], schild: [19, 8], einga
  */
 export const MODELLCHAT = { lesen: 1.5, nach: [0.2, 0.8], pause: 4, kurz: 1.2, szene: 0.8, fan: 0.5, sonst: 0.12, zahl: 0.35, ab: 240 };
 
+// Szenen mit mehreren Stellen (modellstadt-plan.js SZENEN teile)
+const TEILE = Object.fromEntries(SZENEN.filter((s) => s.teile).map((s) => [s.name, Object.entries(s.teile)]));
 const WEIBLICH = /-(Straße|Allee|Gasse)$/;
 /** Die Beugungen einer Straße für die Vorlagen: {strasse}, {in} („in die …“), {wo} („In der …“, am Satzanfang). */
 export const strassenWorte = (strasse) => ({
@@ -62,15 +64,19 @@ export class ModellstadtChat {
   }
 
   /**
-   * Was der Wagen in dieser Stadt der Reihe nach erreicht: [{ art, u: Mitte (ab Ortsbeginn), weg (VORAUS), strasse?, nr?,
-   * name? }]; null, solange sie nicht steht.
+   * Was der Wagen in dieser Stadt der Reihe nach erreicht: [{ art, u: Mitte (ab Ortsbeginn), weg (VORAUS), oft?: nur so
+   * viel mal so oft wie eine Szene, strasse?, nr?, name? }]; null, solange sie nicht steht.
    */
   stellen(sec) {
     const plan = this.g.world.town?.(sec)?.plan;
     if (!plan) return null;
     const V = VORAUS;
     const out = [{ art: 'eingang', u: BAHN.u, weg: V.eingang }];
-    for (const it of plan.items) if (MODELL_CHAT[it.name]) out.push({ art: it.name, u: -it.z, weg: it.x > 0 ? V.rechts : V.links });
+    for (const it of plan.items) {
+      const teile = TEILE[it.name] ?? (MODELL_CHAT[it.name] ? [[it.name, 0]] : []);
+      // (eine Zeile je Durchfahrt reicht: Jede Stelle einer langen Szene kommt gleich oft an die Reihe)
+      teile.forEach(([art, du], i) => out.push({ art, u: -it.z + du, weg: it.x > 0 ? V.rechts : V.links, oft: 1 / (teile.length - i) }));
+    }
     if (plan.modell?.bauten) out.push({ art: 'riese', u: RIESE.u, weg: V.riese });
     const wegweiser = plan.items.filter((it) => it.name.startsWith('msWegweiser')).map((it) => -it.z);
     if (wegweiser.length) out.push({ art: 'wegweiser', u: Math.min(...wegweiser), weg: V.rechts });
@@ -120,7 +126,7 @@ export class ModellstadtChat {
     const C = MODELLCHAT;
     if (st.art === 'schild') return this.schild(st);
     const wurf = this.rnd();
-    if (this.g.t < this.frei || wurf >= C.szene) return;
+    if (this.g.t < this.frei || wurf >= C.szene * (st.oft ?? 1)) return;
     this.schreibt(st, MODELL_CHAT[st.art === 'eingang' ? (wurf < C.szene / 2 ? 'einfahrt' : 'schatten') : st.art]);
   }
 

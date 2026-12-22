@@ -68,13 +68,13 @@ const setze = (items) => {
 };
 
 // --- 1. Beschriftung ------------------------------------------------------------------------------------------------
-const BILD = 2048;
+const [BILD, HOCH] = S.SCHRIFTBILD;
 const felder = S.schriftFelder();
 {
-  ok(felder.length > 100 && S.schriftHoehe() <= BILD, `${felder.length} Felder, das Bild ist bis ${S.schriftHoehe()} von ${BILD} belegt`);
+  ok(felder.length > 100 && S.schriftHoehe() <= HOCH, `${felder.length} Felder, das Bild ist bis ${S.schriftHoehe()} von ${HOCH} belegt`);
   let nah = Infinity;
   felder.forEach((a, i) => {
-    ok(a.x >= 2 && a.y >= 2 && a.x + a.w <= BILD - 2 && a.y + a.h <= BILD - 2, `Feld ${a.key} ragt aus dem Bild`);
+    ok(a.x >= 2 && a.y >= 2 && a.x + a.w <= BILD - 2 && a.y + a.h <= HOCH - 2, `Feld ${a.key} ragt aus dem Bild`);
     for (const b of felder.slice(i + 1)) {
       // Abstand zweier Felder (negativ: sie überlappen sich)
       const d = Math.max(b.x - a.x - a.w, a.x - b.x - b.w, b.y - a.y - a.h, a.y - b.y - b.h);
@@ -107,8 +107,8 @@ const eigen = (fn) => {
 };
 const auftraege = () => modellstadtLeben(core, plan, { geo: (n, far) => city.kitOf(n).geo(n, far), info: city.info }, () => {});
 const jobs = auftraege();
-const [schrift, zug, bauer, see] = eigen(() => jobs.map((j) => j()));
-ok(jobs.length === 4 && schrift.name === 'Beschriftung' && zug.name === 'Hochbahn' && bauer.name === 'Modellbauer' && see.name === 'Anglersee', `Aufträge der Stadt: ${jobs.length}`);
+const [schrift, zug, bauer, see, farm] = eigen(() => jobs.map((j) => j()));
+ok(jobs.length === 5 && schrift.name === 'Beschriftung' && zug.name === 'Hochbahn' && bauer.name === 'Modellbauer' && see.name === 'Anglersee' && farm.name === 'Server-Farm', `Aufträge der Stadt: ${jobs.length}`);
 {
   // jedes Dreieck der Schrift: im Bild nach rechts heißt auf der Tafel nach rechts (von vorn gesehen), nach oben nach oben
   const g = schrift.geometry;
