@@ -1,10 +1,16 @@
 // Verkehrsteilnehmer: Kleinwagen, Kompakte, Limousinen, Kombis, SUVs, Sportwagen, Transporter,
 // Wohnmobile, Sattelzüge (fiktive Speditionen mit Insider-Sprüchen) und die Polizei Gifhorn.
+// Was darauf steht (Planen, Heckportale, Tafeln, Aufkleber, Kennzeichen), kommt aus dem SkylineTV-Wissensarchiv:
+// Texte mit Quelle in data-aufschriften.js, gezeichnet in aufschriften.js; bei jedem Auftritt im Verkehr etwas Neues
+// (neuBeschriften).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { W } from '../curve.js';
-import { plateTexture, trailerTexture, truckRearTexture, contactShadowTexture } from '../textures.js';
+import { plateTexture, contactShadowTexture, leinwandTextur } from '../textures.js';
 import { schriftTextur, schriftNeu } from '../schrift.js';
+import { zufall, stapel } from '../zufall.js';
+import { SPEDITIONEN, HECKZEILEN, TRANSPORTER, WOHNMOBILE, AUFKLEBER, KENNZEICHEN } from '../data-aufschriften.js';
+import { PLANE_PX, HECK_PX, zeichnePlane, zeichneHeck, folien, folie, tafelNetz, aufkleberNetz } from './aufschriften.js';
 import { colorize, boxAt } from './loft.js';
 import { planeFern, seiten, fernMaterialien, fernRuecklichter } from './fernform.js';
 import { pkwNetz, lkwNetz } from './autobau.js';
@@ -30,29 +36,31 @@ export const COLORS = [
   [0x8fd3c2, 3], [0xf6b7c9, 2], [0xb9a7e0, 2], [0xffe08a, 2], [0x7fc8e8, 2], [0xa8d672, 2], [0xe86a8a, 1], [0x35b3a8, 2],
 ];
 
-const PLATES = [
-  'KS-EL 5A', 'GF-PO 110', 'FD-BR 1', 'SI-EG 3', 'F-SK 2017', 'MZ-RT 1369', 'B-AN 333', 'KS-ZF 33', 'HU-PA 42',
-  'F-AB 1234', 'DA-HD 1080', 'OF-RT 333', 'GF-MA 3', 'HH-MA 1', 'FD-VIP 3', 'K-OE 1337',
-];
+// ---------------------------------------------------------------------------
+// Aufschriften (data-aufschriften.js)
 
-const COMPANIES = [
-  ['Plüsch-Logistik', 'Wir liefern Mini Adams in ganz Deutschland', '#ffffff', '#c8102e'],
-  ['Brunnenbau Schönnbrun', 'So muss ein Brunnen aussehen', '#e8f1f8', '#1d5fa8'],
-  ['Kürbis-Express', 'Frisch vom Feld – 13,37 € das Kilo', '#f6f6ee', '#3c8d2f'],
-  ['Pappkarton & Söhne', 'Haufenweise Kartons seit 1972', '#d8b98a', '#5a3b1c'],
-  ['Elsa Fischtransporte', 'Kassel · frisch & königlich', '#ffffff', '#1d3f9a'],
-  ['Bananensaft-Spedition', 'Gelb ist das neue Schnell', '#fff6c0', '#c79a00'],
-  ['Sprachstudio-Logistik', 'Wir bringen jede Durchsage an', '#f0f0f0', '#7a2ca0'],
-  ['Konfetti-Transporte', 'Vorsicht: Rutschgefahr beim Öffnen', '#ffffff', '#e5307a'],
-  ['Ringtennis-Bedarf', 'Ringe, Netze, Leidenschaft', '#eef6ff', '#d45a00'],
-  ['Kanalpunkte-Kurier', 'Wetten, dass wir pünktlich sind?', '#f4f4f4', '#6c3fc4'],
-  ['Leitplanken-Lutz', 'Wir halten zusammen', '#e6e6e6', '#444444'],
-  ['Schnelle Pommes', 'Ohne Rückfragen', '#fff3d6', '#d81e1e'],
-];
-const REAR_TEXTS = [
-  'Abstand halten!', 'Wie fahre ich? 0800-BRUNNEN', 'Ladung: 33.333 Kürbisse', 'Rechts fahren ist Ehrensache',
-  'Mein Wischer zuckt auch', 'Grüße an die Polizei Gifhorn', 'Nicht hupen, Fahrer träumt von Elsa',
-];
+/** Plätze für Planen: So viele verschiedene Sattelzüge sind zugleich zu sehen (je zwei Leinwände, planeAuf). */
+const PLANEN = 12;
+// Beim Bau eines Wagens: eines der ersten 16 Kennzeichen (so viele gab es bis zum 22.12.2026; der Bau zieht weiter Zahl
+// für Zahl wie damals, siehe BISHER). Im Verkehr bekommt er gleich darauf seine Aufschriften (neuBeschriften).
+const KENNZEICHEN_BAU = KENNZEICHEN.slice(0, 16).map((k) => k.t);
+// Anteil der Pkw mit Aufkleber auf der Heckscheibe und bis wohin er sich zeichnet (m; mit dem Zoom weiter): Auf 70 m ist
+// er 13 Bildpunkte breit
+const KLEBER = { anteil: 0.45, weit: 70 };
+// Lackfarben, auf die der Aufkleber vom blauen Wagen passt
+const BLAU = [0x2f5fa8, 0x4aa3d8, 0x7fc8e8];
+
+// Was als Nächstes kommt: je Sorte ein Stapel, gemischt aus dem Bereich „beschriftung“ – alles kommt einmal dran, bevor
+// sich etwas wiederholt
+const WURF = zufall('beschriftung');
+const NAECHSTE = {
+  spedition: stapel(WURF, SPEDITIONEN),
+  heckzeile: stapel(WURF, HECKZEILEN),
+  transporter: stapel(WURF, TRANSPORTER),
+  wohnmobil: stapel(WURF, WOHNMOBILE),
+  aufkleber: stapel(WURF, AUFKLEBER),
+  kennzeichen: stapel(WURF, KENNZEICHEN),
+};
 
 // ---------------------------------------------------------------------------
 // Gemeinsame Materialien
@@ -98,9 +106,9 @@ function mats() {
     blink: W.std({ color: 0x553300, emissive: 0xffa21a, emissiveIntensity: 3.0, roughness: 0.3, ...AUF }),
     blueOn: W.std({ color: 0x0a1a66, emissive: 0x2255ff, emissiveIntensity: 5, roughness: 0.3 }),
     blueOff: W.std({ color: 0x1a2a66, emissive: 0x0a1540, emissiveIntensity: 0.4, roughness: 0.3 }),
+    // Kennzeichen, die nicht auf dem Blatt der Folien stehen (Polizei, Schwertransport), und die Planen je Platz
     plates: new Map(),
-    trailers: new Map(),
-    trailersFern: new Map(),
+    planen: new Map(),
     // weicher Bodenschatten (bei Regen kräftiger, siehe setVehicleLights)
     ground: W.basic({ color: 0x000000, map: contactShadowTexture(), transparent: true, opacity: 0.5, depthWrite: false }),
   };
@@ -132,10 +140,15 @@ function groundGeometry(w, l) {
   return groundGeos.get(key);
 }
 
+/** Material eines Kennzeichens: vom Blatt der Folien (models/aufschriften.js), sonst mit eigener Textur. */
 function plateMaterial(text) {
-  const m = mats();
-  if (!m.plates.has(text)) m.plates.set(text, W.std({ map: plateTexture(text, true), roughness: 0.6, ...AUF }));
-  return m.plates.get(text);
+  return ohneWurf(() => {
+    const f = folie('k', text);
+    if (f) return f;
+    const m = mats();
+    if (!m.plates.has(text)) m.plates.set(text, W.std({ map: plateTexture(text, true), roughness: 0.6, ...AUF }));
+    return m.plates.get(text);
+  });
 }
 
 /**
@@ -171,6 +184,8 @@ const BISHER = {
   polizeiFolie: 24,
   // ein Lack-Material
   lack: 4,
+  // Textur und Material eines Kennzeichens (seit dem 22.12.2026 ein gemeinsames Blatt, models/aufschriften.js folien)
+  kennzeichen: 12,
 };
 const schonGezogen = new Set();
 /** n Zahlen ziehen, wie es das Alte an dieser Stelle getan hat (je Netz vier). */
@@ -184,6 +199,11 @@ function bisherEinmal(key, n) {
   bisher(n);
 }
 const NETZ = 4;
+/** Material des Kennzeichens beim Bau eines Wagens: Das erste mit diesem Text brauchte eine Textur und ein Material. */
+function ersteTafel(text) {
+  bisherEinmal('kennzeichen:' + text, BISHER.kennzeichen);
+  return plateMaterial(text);
+}
 
 // ---------------------------------------------------------------------------
 // Geometrie pro Typ (einmal gebaut, von allen Fahrzeugen geteilt)
@@ -370,27 +390,61 @@ function schwerGeometry() {
   return g;
 }
 
-function trailerMaterials(idx) {
+/**
+ * Die Plane auf einem Platz (0 … PLANEN − 1), beim ersten Mal mit der Firma dieser Nummer: { seite, heck (Leinwände),
+ * mats (Materialien in der Reihenfolge der Gruppen der Plane, truckGeometry: Seiten, einfarbige Flächen, Heckportal),
+ * fern (für die Fernform, planeFern: Seiten samt Dach und Stirnwand, Heckportal), firma, nutzer (Lkw mit dieser Plane) }.
+ * Mit 'fest:' + Nummer (Prüfbilder und Prüfstände: new Vehicle('lkw', { company })) bleibt die Firma dieselbe.
+ */
+function planeAuf(platz) {
   const m = mats();
-  if (!m.trailers.has(idx)) {
-    const [company, slogan, color, accent] = COMPANIES[idx];
-    const side = W.std({ map: trailerTexture(company, slogan, color, accent), roughness: 0.7 });
-    const rear = W.std({ map: truckRearTexture(REAR_TEXTS[idx % REAR_TEXTS.length]), roughness: 0.7 });
-    const plain = W.std({ color: new THREE.Color(color), roughness: 0.75 });
-    // in der Reihenfolge der Gruppen der Plane (truckGeometry): Seiten, einfarbige Flächen, Heckportal
-    m.trailers.set(idx, [side, plain, rear]);
+  if (!m.planen.has(platz)) {
+    const nr = typeof platz === 'number' ? platz : +platz.slice(5);
+    const firma = SPEDITIONEN[nr];
+    if (!firma) throw new Error('vehicles.js: keine Spedition Nummer ' + nr);
+    const leinwand = ({ w, h }) => {
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      return c;
+    };
+    const seite = leinwand(PLANE_PX);
+    const heck = leinwand(HECK_PX);
+    zeichnePlane(seite.getContext('2d'), firma);
+    zeichneHeck(heck.getContext('2d'), firma, HECKZEILEN[nr % HECKZEILEN.length].t);
+    const side = W.std({ map: schriftTextur(leinwandTextur(seite)), roughness: 0.7 });
+    const rear = W.std({ map: schriftTextur(leinwandTextur(heck)), roughness: 0.7 });
+    const plain = W.std({ color: new THREE.Color(firma.bg), roughness: 0.75 });
+    m.planen.set(platz, { seite, heck, mats: [side, plain, rear], fern: [side, rear], firma, zeile: null, nutzer: new Set() });
   }
-  return m.trailers.get(idx);
+  return m.planen.get(platz);
 }
 
-/** Materialien der Plane für die Ferne (planeFern): Seiten (samt Dach und Stirnwand), Heckportal. */
-function trailerFernMaterials(idx) {
-  const m = mats();
-  if (!m.trailersFern.has(idx)) {
-    const [side, , rear] = trailerMaterials(idx);
-    m.trailersFern.set(idx, [side, rear]);
+// Planen mit neuer Firma, die noch zu zeichnen sind (Vehicle.neuePlane)
+const wartend = [];
+/**
+ * Höchstens eine wartende Plane zeichnen: einmal je Schritt des Verkehrs (world/traffic.js und world/xxl/gegenverkehr.js
+ * update). Seite und Heck kosten zusammen ein bis drei Millisekunden, und wo die Autobahn beginnt, kommen sechs Lkw im
+ * selben Bild dazu. Ein neuer Lkw steht weit weg: Die paar Bilder mit der alten Plane sieht niemand.
+ */
+export function planenZeichnen() {
+  const p = wartend.shift();
+  if (!p) return;
+  zeichnePlane(p.seite.getContext('2d'), p.firma);
+  zeichneHeck(p.heck.getContext('2d'), p.firma, p.zeile);
+  p.mats[1].color.set(p.firma.bg);
+  schriftNeu(p.mats[0].map);
+  schriftNeu(p.mats[2].map);
+}
+
+/** Tafel (Transporter, Wohnmobil) oder Aufkleber (Pkw) eines Typs: die Fläche dafür. In ohneWurf aufrufen. */
+function folienNetz(typeKey) {
+  const ck = 'folie:' + typeKey;
+  if (!geoCache.has(ck)) {
+    const b = netzVon(typeKey).bauplan;
+    geoCache.set(ck, b.box ? tafelNetz(b, typeKey) : aufkleberNetz(b));
   }
-  return m.trailersFern.get(idx);
+  return geoCache.get(ck);
 }
 
 // ---------------------------------------------------------------------------
@@ -423,7 +477,7 @@ export class Vehicle {
       this.koerper.castShadow = true;
       if (mitFern) {
         this.fern = [new THREE.Mesh(n.fern, this.fernMats[0])];
-        if (key === 'lkw') this.fern.push(new THREE.Mesh(planeFernGeometry(), trailerFernMaterials(this.firma)));
+        if (key === 'lkw') this.fern.push(new THREE.Mesh(planeFernGeometry(), planeAuf(this.platz).fern));
       }
       return n;
     });
@@ -445,7 +499,7 @@ export class Vehicle {
       });
       // (bis Paket B7: Fahrerhaus, Details, Ladung, Rücklichter, zwei Blinker)
       bisher(6 * NETZ);
-      this.plate = new THREE.Mesh(g.plateGeo, plateMaterial('FD-BR 1887'));
+      this.plate = new THREE.Mesh(g.plateGeo, ersteTafel('FD-BR 1887'));
       this.group.add(this.koerper, this.cargo, this.tail, this.blinkL, this.blinkR, this.plate);
       this.cargo.castShadow = true;
     } else if (kind === 'lkw') {
@@ -457,20 +511,21 @@ export class Vehicle {
       bisherEinmal('lack:' + cabColor, BISHER.lack);
       // (bis Paket B7: Fahrerhaus und Details)
       bisher(2 * NETZ);
-      const ci = company ?? Math.floor(Math.random() * COMPANIES.length);
-      this.company = COMPANIES[ci][0];
-      this.firma = ci;
-      const planen = trailerMaterials(ci);
+      // Platz seiner Plane (planeAuf); company: eine bestimmte Firma, die bleibt
+      this.platz = company === undefined ? Math.floor(Math.random() * PLANEN) : 'fest:' + company;
+      const plane = company === undefined ? planeAuf(this.platz) : ohneWurf(() => planeAuf(this.platz));
+      plane.nutzer.add(this);
+      this.company = plane.firma.n;
       netze('lkw', cabColor, true);
       const g = ohneWurf(truckGeometry);
       ohneWurf(() => {
-        this.trailer = new THREE.Mesh(g.trailerGeo, planen);
+        this.trailer = new THREE.Mesh(g.trailerGeo, plane.mats);
         this.blinkL = new THREE.Mesh(g.blinkL, m.blink);
         this.blinkR = new THREE.Mesh(g.blinkR, m.blink);
       });
       // (bis Paket B7: Plane, Rücklichter, zwei Blinker)
       bisher(4 * NETZ);
-      this.plate = new THREE.Mesh(g.plateGeo, plateMaterial(plate ?? pick(PLATES)));
+      this.plate = new THREE.Mesh(g.plateGeo, ersteTafel(plate ?? pick(KENNZEICHEN_BAU)));
       this.group.add(this.koerper, this.trailer, this.blinkL, this.blinkR, this.plate);
       this.trailer.castShadow = true;
       this.nah = [this.koerper, this.trailer, this.plate];
@@ -497,9 +552,20 @@ export class Vehicle {
       });
       // (bis Paket B7: Karosserie, Scheiben, Details, Radhäuser, Rücklichter, zwei Blinker)
       bisher(7 * NETZ);
-      this.plate = new THREE.Mesh(n.plate, plateMaterial(plate ?? (this.police ? 'GF-3333' : pick(PLATES))));
+      this.plate = new THREE.Mesh(n.plate, ersteTafel(plate ?? (this.police ? 'GF-3333' : pick(KENNZEICHEN_BAU))));
       this.group.add(this.koerper, this.blinkL, this.blinkR, this.plate);
       this.nah = [this.koerper, this.plate];
+      if (kind === typeKey) {
+        // Tafel des Transporters und des Wohnmobils oder Aufkleber auf der Heckscheibe: leer, bis der Wagen in den
+        // Verkehr kommt (neuBeschriften)
+        ohneWurf(() => {
+          const o = new THREE.Mesh(folienNetz(typeKey), this.plate.material);
+          o.visible = false;
+          if (p.rear === 'box') this.tafel = o;
+          else this.kleber = o;
+          this.group.add(o);
+        });
+      }
       if (kind === 'begleit') {
         this.amber = ohneWurf(() => dachbalken(typeKey)).map((geo) => new THREE.Mesh(geo, amberMats().off));
         this.group.add(...this.amber);
@@ -546,12 +612,93 @@ export class Vehicle {
    */
   formNach(d, zoom = 1) {
     if (!this.fern) return;
+    if (this.kleber) this.kleber.visible = this.beklebt && d < KLEBER.weit * zoom;
     const ab = FERN.ab * zoom;
     if (this.formNeu) {
       this.formNeu = false;
       this.setFern(d > ab);
     } else if (d > ab * (1 + FERN.band)) this.setFern(true);
     else if (d < ab * (1 - FERN.band)) this.setFern(false);
+  }
+
+  /**
+   * Neue Aufschriften, wenn der Wagen in den Verkehr kommt (world/traffic.js und world/xxl/gegenverkehr.js acquire):
+   * Kennzeichen, dazu Plane und Heckportal des Sattelzugs, Tafel des Transporters (in der Farbe der Firma) oder des
+   * Wohnmobils, Aufkleber auf fast jeder zweiten Heckscheibe. Polizei, Schwertransport und sein Begleitfahrzeug behalten
+   * ihre. Gewürfelt im eigenen Bereich „beschriftung“ (zufall.js).
+   */
+  neuBeschriften() {
+    if (!this.fern) return;
+    if (this.trailer) this.neuePlane();
+    let platte = null;
+    if (this.tafel) {
+      const t = this.kind === 'transporter' ? NAECHSTE.transporter() : NAECHSTE.wohnmobil();
+      platte = t.platte ?? null;
+      this.beschrifte({ tafel: t });
+    }
+    platte ??= NAECHSTE.kennzeichen().t;
+    this.beschrifte({ kennzeichen: platte });
+    if (this.kleber) {
+      const passt = (a) => !a.nur || (a.nur === 'blau' ? BLAU.includes(this.farbe) : platte.startsWith(a.nur));
+      this.beschrifte({ aufkleber: WURF.chance(KLEBER.anteil) ? NAECHSTE.aufkleber(passt) : null });
+    }
+  }
+
+  /**
+   * Bestimmte Aufschriften setzen (Einträge aus data-aufschriften.js): kennzeichen (Text), tafel (TRANSPORTER oder
+   * WOHNMOBILE), aufkleber (AUFKLEBER; null: keiner). Auch für Prüfbilder.
+   */
+  beschrifte({ kennzeichen, tafel, aufkleber }) {
+    if (kennzeichen) this.plate.material = plateMaterial(kennzeichen);
+    if (tafel) {
+      this.tafel.material = ohneWurf(() => (tafel.n ? folie('t', tafel.n) : folie('w', tafel.t)));
+      this.tafel.visible = true;
+      if (tafel.lack !== undefined) this.lackiere(tafel.lack);
+    }
+    if (aufkleber !== undefined) {
+      this.beklebt = !!aufkleber;
+      this.kleber.visible = this.beklebt;
+      if (aufkleber) this.kleber.material = ohneWurf(() => folie('a', aufkleber.t));
+    }
+  }
+
+  /**
+   * Plane und Heckportal des Sattelzugs neu beschreiben, mit der nächsten Firma und einer Heckzeile (gezeichnet in den
+   * nächsten Bildern, planenZeichnen). Trägt noch ein anderer Lkw im Verkehr seine Plane, zieht er auf einen freien Platz
+   * um; ist keiner frei (mehr als PLANEN Lkw zugleich), behält er sie.
+   */
+  neuePlane() {
+    if (typeof this.platz !== 'number') return;
+    const frei = (k) => ![...planeAuf(k).nutzer].some((v) => v !== this && v.inUse);
+    let platz = this.platz;
+    if (!frei(platz)) platz = Array.from({ length: PLANEN }, (_, k) => k).find(frei) ?? -1;
+    if (platz < 0) return;
+    const p = planeAuf(platz);
+    if (platz !== this.platz) {
+      planeAuf(this.platz).nutzer.delete(this);
+      p.nutzer.add(this);
+      this.platz = platz;
+      this.trailer.material = p.mats;
+      this.fern[1].material = p.fern;
+    }
+    // (nie eine Firma, die gerade auf einem anderen Lkw unterwegs ist)
+    const unterwegs = new Set([...mats().planen.values()].filter((q) => q !== p && [...q.nutzer].some((v) => v.inUse)).map((q) => q.firma));
+    p.firma = NAECHSTE.spedition((f) => !unterwegs.has(f));
+    p.zeile = NAECHSTE.heckzeile().t;
+    this.company = p.firma.n;
+    if (!wartend.includes(p)) wartend.push(p);
+  }
+
+  /** Andere Lackfarbe (0xrrggbb): Die Transporter fahren in der Farbe ihrer Firma. */
+  lackiere(farbe) {
+    if (farbe === this.farbe) return;
+    const neu = ohneWurf(() => fernMaterialien(farbe, [mats().tail.emissiveIntensity, LIGHTS.brake]));
+    if (!neu) return;
+    this.farbe = farbe;
+    this.fernMats = neu;
+    const mat = neu[this.brake ? 1 : 0];
+    this.koerper.material = mat;
+    if (this.fern) this.fern[0].material = mat;
   }
 
   /** Laufschrift-Anzeige in der Heckscheibe des Polizeiautos. */
@@ -651,7 +798,7 @@ export function prewarmVehicles() {
   // (bis Paket B7 baute das die alten Geometrien der Pkw, des Sattelzugs und der Polizei: so viele Zahlen wie sie)
   for (const k of Object.keys(CAR_TYPES)) bisherEinmal('auto:' + k, BISHER.auto[k]);
   bisherEinmal('lkw', BISHER.lkw);
-  for (let i = 0; i < COMPANIES.length; i++) trailerMaterials(i);
+  for (let i = 0; i < PLANEN; i++) planeAuf(i);
   bisherEinmal('polizeiLack', BISHER.polizeiLack);
   bisherEinmal('polizeiFolie', BISHER.polizeiFolie);
   ohneWurf(() => {
@@ -660,5 +807,9 @@ export function prewarmVehicles() {
     dachbalken('transporter');
     policeDecals();
     planeFernGeometry();
+    // die Aufschriften: das Blatt der Folien mit allen Materialien, die Flächen dafür, die Farben der Transporter
+    folien();
+    for (const k of Object.keys(CAR_TYPES)) folienNetz(k);
+    for (const t of TRANSPORTER) fernMaterialien(t.lack, [mats().tail.emissiveIntensity, LIGHTS.brake]);
   });
 }

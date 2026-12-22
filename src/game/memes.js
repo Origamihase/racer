@@ -627,8 +627,12 @@ export class Memes {
     const name = this.name();
     const amount = Math.round(nv.bid * this.between(...RAD.share) * 100) / 100;
     g.donate(name, amount, 'das Glücksrad', { line: fillTemplate(GLUECKSRAD.james, { name, betrag: fmtCent(amount) }) });
+    // (zwei verschiedene Sätze: Code-Audit 11 R55-Z3, 20.12.2026 – aus fünf zweimal gewürfelt, schrieben zwei Zuschauer
+    // in jedem fünften Rad dasselbe kurz nacheinander, „Jetzt entscheidet das Schicksal 🎡“, Simulator Keim 5)
+    const rufe = [];
     for (let i = 0; i < 2; i++) {
-      const text = this.pick(GLUECKSRAD.chat);
+      const text = this.pick(GLUECKSRAD.chat.filter((l) => !rufe.includes(l)));
+      rufe.push(text);
       const n = this.name();
       g.later(0.6 + i * 0.9, () => this.say(text, n));
     }

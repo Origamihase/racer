@@ -99,7 +99,7 @@ export function driveAccel(v, vmax, mul = 1) {
  * Wagen nach dem Strom aus wie ohne Tempomat: So lässt er sich an Brunnen, Ladesäule und Kaugummi-Automat mit kurzem
  * Gastipp fein setzen (Besitzer nach seiner Testfahrt, 16.12.2026: „Erst ab 30 km/h“).
  */
-export const CRUISE = { min: 30 * KMH };
+export const CRUISE = { min: 30 * KMH, luft: 3 * KMH };
 
 export const RECOIL = { k: 0.08, min: 1.5, max: 4, decel: 7, hard: 90 };
 
@@ -326,7 +326,7 @@ export class Player {
     const brakeT = PEDAL.brakeT * (1 - PEDAL.brakePer * this.brakeLevel);
     const gas = gasKey ? gasIn * pedalRamp(this.gasHold - dt / 2, PEDAL.gas0, PEDAL.gasT) : gasIn;
     const brake = brakeKey ? brakeIn * pedalRamp(this.brakeHold - dt / 2, PEDAL.brake0, brakeT) : brakeIn;
-    this.pedalGas = this.empty ? 0 : Math.max(ctl.gasTrigger || 0, gas);
+    const strom = Math.max(ctl.gasTrigger || 0, gas);
     this.pedalBrake = Math.max(ctl.brakeTrigger || 0, brake);
     // Auch ein Tipp mit zwei gleichen Zeitstempeln schaltet den Tempomaten aus (COMMON.md §10).
     if (this.pedalBrake > 0.02) this.cruiseSet = null;
@@ -335,6 +335,10 @@ export class Player {
       this.revHold = hold ? this.revHold + dt : 0;
       if (this.revHold >= REVERSE.hold) this.shift('R');
     } else if (this.speed < REVERSE.still && (gasIn > 0.02 || ctl.gasTrigger > 0.02 || !this.mayR)) this.shift('D');
+    // Leer zieht das Strompedal nicht mehr – im Rückwärtsgang bremst es aber weiter, wie jede Bremse ohne Akku.
+    // (Code-Audit 11 R57-F1: Mit leerem Akku rollte der Wagen in R trotz vollem Strom 3,5 s statt 0,7 s aus, ohne
+    // Bremslicht.)
+    this.pedalGas = this.empty && this.gear !== 'R' ? 0 : strom;
     // Im Rückwärtsgang bremst das Strompedal.
     this.braking = this.gear === 'R' ? (this.mayR ? this.pedalGas : 1) : this.pedalBrake;
   }
@@ -554,6 +558,11 @@ export class Player {
     // ist aus – sein Schild neben dem Tempo (ui.js CruiseBadge) geht weg. (Audit 11 R50-F2: Es zeigte beim Ausrollen
     // bis zum Ende des Streams „Tempomat 130“, gut 20 s lang, als hielte er das Tempo)
     if (this.empty) this.cruiseSet = null;
+    // Unter CRUISE.min hält er nichts (Besitzer, 16.12.2026: „Erst ab 30 km/h“) – auch nicht, wenn das Tempo ohne
+    // Bremse dorthin fiel: Wer auf ein Stauende auffährt, steht danach fast (collide), und der Tempomat fuhr ihn ohne
+    // Pedal wieder auf sein Tempo und gleich noch einmal in den Wagen davor (Code-Audit 11 R56-R1). Er ist dann aus,
+    // bis der Spieler wieder Strom gibt; die Luft darunter (CRUISE.luft) fängt kleine Schwankungen um 30 km/h ab.
+    if (this.cruiseSet !== null && v < CRUISE.min - CRUISE.luft) this.cruiseSet = null;
     const cruise = this.cruiseSet !== null && brake <= 0.02 && throttle <= 0.02;
     // Obergrenze: Wer fährt, bestimmt der Spieler (plan/COMMON.md). Sein Pedal und sein Tempomat kennen nur das
     // Höchsttempo des Wagens – kein Tempolimit, keinen Halt, keinen Blitzer (Code-Audit 7, Besitzer 14.12.2026: der
@@ -640,13 +649,17 @@ export class Player {
     } else this.s = s1;
   }
 
-  /** Gang wechseln (REVERSE) und den Spielregeln melden. Jeder Wechsel schaltet den Tempomaten aus, bis wieder Strom kommt. */
+  /**
+   * Gang wechseln (REVERSE) und den Spielregeln melden. Jeder Wechsel schaltet den Tempomaten aus, bis wieder Strom kommt,
+   * und beendet ein Zurückfedern (RECOIL).
+   */
   shift(gear) {
     this.gear = gear;
     this.revHold = 0;
     this.revEnd = false;
     this.speed = 0;
     this.aAuto = 0;
+    this.recoil = 0;
     this.cruiseSet = null;
     this.events.push({ type: 'gear', gear });
   }
@@ -697,7 +710,10 @@ export class Player {
       this.speed = 0;
       this.aAuto = 0;
       this.cruiseSet = null;
-      if (counts) this.recoil = clamp(RECOIL.k * ev.closing, RECOIL.min, RECOIL.max);
+      // (das Zurückfedern gibt es nur vorwärts: longStep federt nur in D, rückwärts fährt der Wagen ohnehin vom anderen weg.
+      // Code-Audit 11 R57-F2: Im Rückwärtsgang blieb es liegen und kam erst beim nächsten D, Sekunden später – der Wagen
+      // stand trotz Strom und rutschte zurück)
+      if (counts && this.gear === 'D') this.recoil = clamp(RECOIL.k * ev.closing, RECOIL.min, RECOIL.max);
     } else if (!sideHit && ev.ds > 0) {
       // Auffahren: hinter dem Fahrzeug bleiben
       ev.zone = 'front';
