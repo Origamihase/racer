@@ -43,7 +43,9 @@ function theater(b, { lappen }) {
     const h = 2.37 + i * 0.13;
     F.box(0, 0.91, -0.024, lappen ? 0.87 : 0.52, h - 0.91, 0.15, IRON);
     figur(b, 'relief', 0, 1.26, 0.05, 0, 0.65);
-    spout(b, 0, 0, 1.14, lappen ? 0.49 : 0.79, { len: 0.26, v: 0.81 });
+    // weit genug über den Rand des Sockels; das hintere Rohr zielt neben die Naht der beiden Becken
+    if (lappen && i === 2) spout(b, 0.8, 0, 1.14, 0.49, { len: 0.26, v: 1.9, vy: 0.5 });
+    else spout(b, 0, 0, 1.14, lappen ? 0.49 : 0.79, { len: 0.26, v: 1.5 });
   }));
   if (lappen) {
     F.box(0, 2.29, 0, 0.8, 0.32, 0.8, IRON); // Deckplatte zwischen den vier Tafeln

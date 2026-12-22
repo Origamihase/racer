@@ -22,7 +22,8 @@ function rund(b, { r, h, n, innen, krone, flach, e, teich, sz = 1 }, rnd) {
   if (!flach) rosette(b, 0, 0, y, h, rnd, 0.082);
   kreis(n, r * (innen ? 0.84 : flach ? 0.37 : krone ? 0.32 : 0.16), (x, z, a) => {
     if (innen || krone) {
-      const v = innen ? -r * 0.55 : 1.75;
+      // (die Krone landet gut 20 cm vor der flachen Seite des Beckens, nicht auf seinem Rand)
+      const v = innen ? -r * 0.55 : Math.min(1.75, ((r - 0.21) * Math.cos(Math.PI / (e || 48)) - 0.22 - 0.32 * r) / 0.795);
       bogenduese(b, x, z * sz, y, [v * Math.sin(a), innen ? 5.85 : 3.65, v * Math.cos(a) * sz]);
     } else rosette(b, x, z * sz, y, flach ? h : h * 0.46, rnd, 0.059);
   }, Math.PI / n);

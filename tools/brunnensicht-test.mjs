@@ -448,6 +448,51 @@ for (const key of ['Idstein', 'Eschborn']) {
   console.log(`Rinnsal: ${geprueft} Brunnen (${proben.length - KINDS.length} Ausführungen der Orte)`);
 }
 
+// Jeder Strahl eines Orts landet im Wasser (Audit 11 R58-B4: Die Kronen von Hirtshals und Rüdersdorf gingen auf den
+// Beckenrand nieder, in Weeze lief der Speier daneben). Gemessen am Ende jedes Strahls, das tiefer liegt als sein Bogen.
+// Auf Stein gewollt: Detroit (Sockelplatte), Essen (Kugel als Ziel), Fort Worth (Stufen), Monaco (Kante der Schale).
+// In Tokio enden drei Steigstrahlen zufällig auf der Höhe der Schalen.
+{
+  const AUF_STEIN = new Set(['Detroit', 'Essen', 'Fort Worth', 'Monaco', 'Tokio']);
+  let n = 0;
+  for (const p of places) {
+    const obj = kit.forPlace(allPasses().get(p.key), p.key, 0);
+    const water = obj.children.find((m) => m.isMesh && m.material === kit.core.water)?.geometry;
+    if (!water || AUF_STEIN.has(p.key)) {
+      obj.userData.unref?.();
+      continue;
+    }
+    const g = water.index ? water.toNonIndexed() : water;
+    const pool = trisOf(g, 0);
+    const flaeche = [];
+    for (let i = 0; i + 2 < pool.length; i += 3) flaeche.push([pool[i], pool[i + 1], pool[i + 2]]);
+    // die Enden: Ecken mit uv.y = 1, je Strahl zusammengefasst
+    const P = g.attributes.position.array;
+    const K = g.attributes.aKind.array;
+    const U = g.attributes.uv.array;
+    const enden = [];
+    for (let v = 0; v < K.length; v++) {
+      if (K[v] !== 1 || U[v * 2 + 1] < 0.999) continue;
+      const q = [P[v * 3], P[v * 3 + 1], P[v * 3 + 2]];
+      const c = enden.find((e) => Math.hypot(e.s[0] / e.n - q[0], e.s[1] / e.n - q[1], e.s[2] / e.n - q[2]) < 0.12);
+      if (c) {
+        for (let k = 0; k < 3; k++) c.s[k] += q[k];
+        c.n++;
+      } else enden.push({ s: q, n: 1 });
+    }
+    const mitten = enden.map((e) => e.s.map((x) => x / e.n));
+    // (Steigstrahlen enden oben in der Luft und fallen als Tropfen: nur Enden knapp über einer Wasserhöhe)
+    const hoehen = [...new Set(pool.map((q) => Math.round(q[1] * 100) / 100))];
+    const unten = mitten.filter((q) => hoehen.some((y) => Math.abs(q[1] - y) < 0.06));
+    n += unten.length;
+    const daneben = unten.filter((q) => !flaeche.some((t) => trifft([q[0], q[1] + 0.12, q[2]], [0, -0.27, 0], t)));
+    ok(!daneben.length, `${p.name}: ${daneben.length} von ${unten.length} Strahlen landen neben dem Wasser, etwa bei ${daneben[0]?.map((x) => x.toFixed(2)).join(' / ')}`);
+    obj.userData.unref?.();
+  }
+  ok(n > 1500, `nur ${n} Strahlen geprüft`);
+  console.log(`Strahlen: ${n} landen im Wasser`);
+}
+
 // Früher stand in Wüstenrot ein Ziehbrunnen. Seit dem Taufstein in Maienfels prüfen wir die
 // ursprüngliche Beobachtung an jedem Schacht auf der Karte. Das Wasser liegt zu tief für sichtbares Eis.
 {

@@ -535,7 +535,7 @@ function pretoria(b) {
       figur(b, k < 0 ? 'grazie' : 'herzog', k * 1.51, 1.03, 3.67, k * 0.35, 1.24, 'stein');
     }
   }));
-  const y = schale(b, 1.39, 2.33, wy, 20);
+  const y = schale(b, 1.39, 2.33, wy, 20, STONE, (i) => i % 5); // nicht auf die vier Treppen
   b.F.cyl(0, y - 0.18, 0, 0.42, 0.26, 1.23, STONE);
   const oben = schale(b, y + 0.94, 1.27, y, 12);
   b.F.cyl(0, oben - 0.12, 0, 0.28, 0.22, 0.41, STONE);

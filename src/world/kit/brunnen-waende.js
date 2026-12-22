@@ -126,7 +126,7 @@ function wand(b, { motiv: m }) {
     b.at(x, 0, -0.46, 0, () => spout(b, 0, 0.1, lauf, y, { len: 0.48, v: 1.11 }));
     return [y, h, true];
   }
-  b.at(0, 0, z, 0, () => spout(b, 0, 0, lauf, y, { len: 0.46, v: 1.07 }));
+  b.at(0, 0, z, 0, () => spout(b, 0, 0, lauf, y, { len: 0.46, v: m === 'wemb' ? 0.7 : 1.07 }));
   return [y, h, true];
 }
 function dreieck(b) {
