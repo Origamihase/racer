@@ -44,7 +44,7 @@ import { SYNC_CODE, syncCode, syncAntwort } from './synccode.js';
 import { waehleJobs, FIVE_JOBS } from './fivejobs.js';
 import { StreamPart, LAGE_SHARE, QUOTE_DT, TROEDEL, untag } from './parts/stream.js';
 import { SpezialPart } from './parts/spezial.js';
-import { aussenTemp, tempAm, SOMMER_TEMP } from './zustand.js';
+import { aussenTemp, regenKuehlt, tempAm, SOMMER_TEMP } from './zustand.js';
 import { reportError, rufe } from '../ui/errorbox.js';
 import { hinweisTaste } from '../ui/controls.js';
 // (Konstanten der Teile, wie bisher auch über game.js erreichbar)
@@ -1666,7 +1666,7 @@ export class Game {
     const basis = this.aussen ?? SOMMER_TEMP;
     const ort = basis < SOMMER_TEMP ? this.world.trip().position?.() : null;
     const temp = ort ? tempAm(basis, ort.lat, ort.lon) : basis;
-    return Math.round(temp - this.weather.level * (temp > 10 ? 6 : 2));
+    return Math.round(temp - regenKuehlt(temp, this.weather.level));
   }
 
   /** Mittelbildschirm und Pausenkarte folgen derselben Uhr und demselben Wetter. */
