@@ -169,7 +169,7 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
   console.log('2 Mehr Sprachdurchsagen, mehr Abwechslung');
   const { DURCHSAGEN, DURCHSAGEN_REGEN, VOICES } = await import('../src/data.js');
   const { FACTS } = await import('../src/game/game.js');
-  const { Durchsagen, DS, ALL, SLOTS, MOMENTS } = await import('../src/game/durchsagen.js');
+  const { Durchsagen, DS, ALL, STAPEL, SLOTS, MOMENTS } = await import('../src/game/durchsagen.js');
   const { makeStream, DRIVERS } = await import('./stream-sim.mjs');
   const { LAVA_TEXTE } = await import('../src/game/lava.js');
   // nur echte Stimmen aus dem Live-Bereich (Wiki „Sprachdurchsagen“, Prüfung 30.11.2026): die vier bekannten und das
@@ -182,7 +182,9 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
   // Stimmen: jede Durchsage spricht ein Zuschauer, alle fünf kommen oft vor; Kevin klingt anders als alle
   const count = {};
   for (const d of ALL) count[d.voice] = (count[d.voice] || 0) + 1;
-  ok(ALL.every((d) => VIEWERS.includes(d.voice) && VOICES[d.voice]), `Durchsage mit fremder Stimme: ${ALL.filter((d) => !VIEWERS.includes(d.voice)).map((d) => d.voice).join(', ')}`);
+  // (STAPEL: samt den eigenen der Orte, data-orte-durchsagen.js – für sie gelten dieselben Regeln wie für die neuen)
+  ok(STAPEL.length > ALL.length && ALL.every((d, i) => STAPEL[i] === d) && STAPEL.slice(ALL.length).every((d) => d.ort), 'im ganzen Stapel fehlen die Durchsagen der Orte, oder sie stehen nicht hinter den allgemeinen');
+  ok(STAPEL.every((d) => VIEWERS.includes(d.voice) && VOICES[d.voice]), `Durchsage mit fremder Stimme: ${STAPEL.filter((d) => !VIEWERS.includes(d.voice)).map((d) => d.voice).join(', ')}`);
   ok(VIEWERS.every((v) => count[v] >= 8), `Stimmen zu selten: ${JSON.stringify(count)}`);
   for (const k of ['kevin']) {
     const v = VOICES[k];
@@ -196,15 +198,16 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
   ok(/\n      kevin: \[/.test(speech) && /u\.volume = Math\.max\(0, Math\.min\(1, \(v\.volume \?\? 1\) \* this\.volume\)\);/.test(speech), 'speech.js: keine Stimmenwahl für Kevin');
   // Inhalt: Stichworte bekannt, Platzhalter mit ihrem Stichwort, kurz und gut vorzulesen, nichts Verbotenes
   const BANNED = /Jana|Vanessa|\bHoly\b|Tesla|Coca|Pepsi|McDonald|Burger King|Red Bull|Haribo|YouTube|Twitch|TikTok|Instagram|Netflix|Spotify|Amazon|Google|Apple|5 Cent|\p{Extended_Pictographic}|[0-9€%&#@/]|\b(?:z\. ?B|bzw|usw|ca|evtl|inkl|km\/h)\b/u;
-  for (const [n, d] of ALL.entries()) {
+  for (const [n, d] of STAPEL.entries()) {
     const keys = d.when ? d.when.split(' ') : [];
+    const neu = !!d.ort || (n >= 17 && n < DURCHSAGEN.length);
     ok(keys.every((k) => typeof FACTS[k] === 'function'), `unbekanntes Stichwort in „${d.text}“`);
     ok(!BANNED.test(d.text), `Verbotenes in „${d.text}“: ${(d.text.match(BANNED) || [])[0]}`);
-    if (n >= 17 && n < DURCHSAGEN.length) ok(!/Verein/.test(d.text), `der Verein gehört in den Chat: „${d.text}“`);
+    if (neu) ok(!/Verein/.test(d.text), `der Verein gehört in den Chat: „${d.text}“`);
     for (const [, slot] of d.text.matchAll(/\{(\w+)\}/g)) ok(slot in SLOTS && (!SLOTS[slot].length || SLOTS[slot].some((k) => keys.includes(k))), `Platzhalter {${slot}} ohne passendes Stichwort: „${d.text}“`);
     const full = d.text.replace(/\{\w+\}/g, 'x'.repeat(24));
     ok(full.length <= 98, `zu lang für die Karte: „${d.text}“ (${full.length})`);
-    if (n >= 17 && n < DURCHSAGEN.length) ok(full.split(/[.!?:] /).every((x) => x.length <= 78), `zu langer Satz zum Vorlesen: „${d.text}“`);
+    if (neu) ok(full.split(/[.!?:] /).every((x) => x.length <= 78), `zu langer Satz zum Vorlesen: „${d.text}“`);
     // Blitzer: nur hinterher – und nie eine Warnung vor einem, der noch kommt (das tut nur OMI mit dem Radarwarner)
     if (/Blitz/.test(d.text)) ok(keys.includes('geblitzt'), `Blitzer ohne Anlass: „${d.text}“`);
     ok(!/Blitzer (voraus|vorne|kommt)|gleich .*[Bb]litz|Fuß vom Gas/.test(d.text), `Durchsage warnt vor einem Blitzer: „${d.text}“`);

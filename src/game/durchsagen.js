@@ -3,9 +3,13 @@
 // keine kommt doppelt, bevor nicht jede, die gerade passt, einmal dran war. Was zum Moment passt (eben geblitzt, ein
 // Rempler, eine Folge BrunnenTV vorbei, frisch geladen, eine große Spende, die linke Spur frei), kommt zuerst; andere
 // Durchsagen zur Lage (Autobahn, Ort, Landstraße, Regen, später Abend, Akku, Laune, Ziel) gern vor den allgemeinen.
+// Dazu hat jeder Ort der Karte eigene (Besitzer, 22.12.2026: „Jede Stadt soll weitere eigene individuelle Nachrichten im
+// Chat und Sprachdurchsagen bekommen“; data-orte-durchsagen.js): Sie kommen, wenn der Wagen durch ihn fährt oder er das
+// Navi-Ziel ist, jede höchstens einmal je Stream, und keine erzählt, was eine andere dort schon erzählt hat (kern).
 // Eigener Zufall je Stream (mulberry32, wie die Gags): Abstände, Stapel, Käufer und Platzhalter ziehen nie aus
 // Math.random. Gesprochen wird nur in einer ruhigen Lücke (game/parts/ereignisse.js updateDurchsagen).
 import { DURCHSAGEN, DURCHSAGEN_REGEN, CHAT_CITIES, viewerNameAt } from '../data.js';
+import { ORT_DURCHSAGEN } from '../data-orte-durchsagen.js';
 import { mulberry32 } from '../util.js';
 import { places } from '../map/graph.js';
 
@@ -17,10 +21,15 @@ import { places } from '../map/graph.js';
  * so viel Euro ist eine Spende ein Moment · moment: so lange gilt er (FACTS geblitzt …) · quiet: so viele Sekunden ist
  * vor und nach einer Durchsage keine andere Stimme zu hören · studio: ist das Sprachstudio so bald dran, hat es Vorrang ·
  * goal: so kurz vor dem Brunnen beginnt keine mehr (gleich kommt die Folge) · speak: so lange nach der Spende spricht
- * sie frühestens · lage: Anteil der Züge, in denen eine Durchsage zur Lage vor den allgemeinen kommt.
+ * sie frühestens · lage: Anteil der Züge, in denen eine Durchsage zur Lage vor den allgemeinen kommt · ort: Anteil der
+ * Züge, in denen ein Ort zuerst seine eigene bekommt (hier: der Wagen fährt durch ihn oder eben aus ihm hinaus; folge:
+ * ebenso, und die Folge BrunnenTV dort ist eben vorbei; ziel: er ist das Navi-Ziel).
  */
-export const DS = { gap: [27, 45], eager: [0.85, 1.3], after: [4, 9], soon: 25, min: 18, big: 100, moment: 45, quiet: 2.5, studio: 4, goal: 25, speak: 1.2, lage: 0.6 };
-/** Momente, die eine Durchsage auslösen können (Game.dsMoment), und das Stichwort (when), das zu ihnen passt. */
+export const DS = { gap: [27, 45], eager: [0.85, 1.3], after: [4, 9], soon: 25, min: 18, big: 100, moment: 45, quiet: 2.5, studio: 4, goal: 25, speak: 1.2, lage: 0.6, ort: { hier: 0.9, folge: 0.6, ziel: 0.65 } };
+/**
+ * Momente, die eine Durchsage auslösen können (Game.dsMoment), und das Stichwort (when), das zu ihnen passt. Dazu das
+ * Ortsschild ('schild', ohne Stichwort): Fährt der Wagen in einen Ort, kommt bald dessen eigene (Durchsagen.eigene).
+ */
 export const MOMENTS = { blitz: 'geblitzt', rempler: 'rempler', folge: 'folge', laden: 'geladen', spende: 'spende', links: 'links' };
 const MOMENT_KEYS = new Set(Object.values(MOMENTS));
 /**
@@ -29,9 +38,55 @@ const MOMENT_KEYS = new Set(Object.values(MOMENTS));
  */
 export const SLOTS = { city: [], ort: ['ort'], gleich: ['gleich'], ziel: ['ziel', 'nah', 'weit', 'offen'], brunnen: ['ziel', 'nah', 'weit', 'offen'], spender: ['spende'] };
 
-/** Alle Durchsagen des Stapels: die Regen-Durchsagen tragen ihr Stichwort mit. */
+/** Die allgemeinen Durchsagen: die Regen-Durchsagen tragen ihr Stichwort mit. */
 export const ALL = [...DURCHSAGEN, ...DURCHSAGEN_REGEN.map((d) => ({ ...d, when: d.when ? d.when + ' regen' : 'regen' }))];
+/** Der ganze Stapel: die allgemeinen, dahinter die eigenen der Orte (sie tragen ihren Ort, places[].key). */
+export const STAPEL = [...ALL, ...Object.entries(ORT_DURCHSAGEN).flatMap(([ort, list]) => list.map((d) => ({ ...d, ort })))];
+/** Zu jedem Ort die Plätze seiner Durchsagen in STAPEL. */
+const PLAETZE = new Map(Object.keys(ORT_DURCHSAGEN).map((ort) => [ort, []]));
+STAPEL.forEach((d, i) => d.ort && PLAETZE.get(d.ort).push(i));
 const keysOf = (d) => (d.when ? d.when.split(' ') : []);
+
+/** Klein, ohne Punkte auf den Umlauten und ohne ß: Fahrräder → fahrrader. */
+const glatt = (text) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
+/** Wörter, die in Zeilen zu jedem Ort stehen und nichts darüber sagen, worum es geht (wie kern: glatt, auf sechs gekürzt). */
+const ALLERWELT = new Set(
+  (
+    'der die das den dem des ein eine einen einem einer eines ich wir ihr sie wer was wie wo und auf bei beim von vor zum zur mit nur für ach man mal hat ist gab ' +
+    'adam adams mini chat navi auto herr euro cent brunnen schönnbrun schöner stream livestream sprachstudio durchsage achtung hinweis grüße hallo bitte danke heute damals dann ' +
+    'immer einmal wieder endlich einfach leider sofort trotzdem weiter gleich nicht nichts nach noch auch aber kein keine keiner alle alles ' +
+    'andere ganze große gute kleine erst erste zwei drei vier fünf sehr ohne hier euer eure steht stehen stand liegt liegen kommt kommen heißt macht machen fahrt wurde werden waren ' +
+    'hatte haben wollte zurück durch minute stunde meter jahre kamera wasser zuschauer deutsch stadt straße sankt leute immerhin selbst schon sogar'
+  )
+    .split(' ')
+    .map((w) => glatt(w).slice(0, 6)),
+);
+/**
+ * Worum es in einem Satz über den Ort (places[].key) geht: seine Hauptwörter ab drei und anderen Wörter ab fünf
+ * Buchstaben, auf sechs gekürzt (Fahrrad, Fahrräder), ohne den Namen des Orts (Bremen, Bremer) und ohne ALLERWELT.
+ */
+export function kern(text, ort) {
+  const p = places.find((q) => q.key === ort);
+  const namen = (glatt(ort + ' ' + (p ? p.name : '')).match(/[a-z]{3,}/g) || []).map((n) => n.slice(0, 5));
+  // (ohne \p{L}: Den Ausdruck schriebe esbuild für die Zielbrowser um, siehe tools/mindestbrowser-test.mjs)
+  const worte = (text.match(/[A-Za-zÀ-ɏ]{3,}/g) || []).filter((w) => w.length > 4 || w[0] !== w[0].toLowerCase()).map((w) => glatt(w).slice(0, 6));
+  return new Set(worte.filter((w) => !ALLERWELT.has(w) && !namen.some((n) => w.startsWith(n))));
+}
+/**
+ * Erzählen zwei Sätze über denselben Ort (kern) dieselbe Geschichte? Ein gemeinsames Wort genügt: Zu den meisten Orten
+ * gibt es nur eine Handvoll belegter Geschichten, und Chat und Durchsagen erzählen sie beide („In Grindelwald steht eine
+ * Trinksäule …“ und „Grindelwald hat eine Trinksäule …“).
+ */
+export const gleicheGeschichte = (a, b) => {
+  for (const w of a) if (b.has(w)) return true;
+  return false;
+};
+/** kern der eigenen Durchsage an Platz i in STAPEL (erst berechnet, wenn ihr Ort dran ist). */
+const KERNE = new Map();
+const kernVon = (i) => {
+  if (!KERNE.has(i)) KERNE.set(i, kern(STAPEL[i].text, STAPEL[i].ort));
+  return KERNE.get(i);
+};
 /** Ein Name, der seinen Artikel schon mitbringt. */
 export const ARTIKEL = /^(der|die|das|den|dem|des) /i;
 
@@ -43,7 +98,7 @@ export class Durchsagen {
   }
 
   /**
-   * Neuer Stream: Zufall neu säen, Stapel voll. used: schon gesagte (Index in ALL), last: die zuletzt gesagte (kommt
+   * Neuer Stream: Zufall neu säen, Stapel voll. used: schon gesagte (Index in STAPEL), last: die zuletzt gesagte (kommt
    * auch nach einem neuen Durchgang nicht gleich wieder), moments: wann was zuletzt war, spender: wer zuletzt groß
    * gespendet hat, pending: gekauft, aber noch nicht gesprochen ({ i, name, at, hold, before }), boughtT: wann zuletzt
    * eine gekauft wurde, count: so viele gezogen, extra: so viele Durchsagen außer der Reihe (Game.extraDurchsage) sind
@@ -59,9 +114,14 @@ export class Durchsagen {
     this.boughtT = -99;
     this.count = 0;
     this.extra = 0;
-    // (lief im letzten Bild ein Ladestopp, eine Folge? updateDurchsagen merkt so ihr Ende)
+    // (lief im letzten Bild ein Ladestopp, eine Folge? updateDurchsagen merkt so ihr Ende; in welchem Ort war der Wagen,
+    // null: noch kein Bild – so merkt es das Ortsschild)
     this.wasCharging = false;
     this.wasTv = false;
+    this.wasOrt = null;
+    // (der letzte Ort, places[].key, und wann der Wagen zuletzt in ihm war: Game.dsHier)
+    this.ort = '';
+    this.ortT = -1e9;
   }
 
   rand(a, b) {
@@ -95,11 +155,41 @@ export class Durchsagen {
   }
 
   /**
-   * Die nächste Durchsage vom Stapel, die jetzt passt (fits(d): stimmt jedes Stichwort). Zuerst eine zum Moment, sonst
-   * mit DS.lage eine zur Lage, sonst irgendeine; ist jede passende schon gesagt, beginnt ein neuer Durchgang (ohne die
-   * zuletzt gesagte). Ergebnis: Index in ALL oder −1.
+   * Hat eine eigene Durchsage des Orts in diesem Stream schon davon erzählt, worum es in einem Satz geht (k: sein kern) –
+   * oder ist eine gekauft, die es gleich tut? Dann erzählt es dort keine zweite, und auch der Chat nicht noch einmal
+   * (EreignissePart.ortChat). bald: ebenso, wenn eine es noch tun könnte.
    */
-  draw(fits) {
+  erzaehlt(ort, k, bald = false) {
+    return (PLAETZE.get(ort) || []).some((i) => (bald || this.used.has(i)) && gleicheGeschichte(kernVon(i), k));
+  }
+
+  /**
+   * Eigene Durchsagen eines Orts, die jetzt passen und Neues erzählen (erzaehlt) – wenn der Ort diesmal zum Zug kommt
+   * (DS.ort), sonst []: der, durch den der Wagen fährt (hier: Game.dsHier), sonst das Navi-Ziel (ziel; beide places[].key
+   * oder '') – auf dem Weg dorthin so, dass für die Ankunft noch eine übrig bleibt. moment: Was eben passiert ist, geht
+   * vor; nur die Folge BrunnenTV teilt sich den Platz mit dem Ort, in dem sie lief.
+   */
+  eigene(fits, hier, ziel, moment) {
+    if (moment.some((i) => !keysOf(STAPEL[i]).includes(MOMENTS.folge))) return [];
+    const O = DS.ort;
+    const neu = (ort) => (PLAETZE.get(ort) || []).filter((i) => !this.used.has(i) && !this.erzaehlt(ort, kernVon(i)));
+    const frei = (ort) => neu(ort).filter((i) => fits(STAPEL[i]));
+    const da = frei(hier);
+    if (da.length) return this.rnd() < (moment.length ? O.folge : O.hier) ? da : [];
+    if (moment.length || ziel === hier) return [];
+    const ankunft = neu(ziel).filter((i) => !keysOf(STAPEL[i]).includes('unterwegs'));
+    const weg = frei(ziel).filter((i) => ankunft.some((k) => k !== i && !gleicheGeschichte(kernVon(k), kernVon(i))));
+    return weg.length && this.rnd() < O.ziel ? weg : [];
+  }
+
+  /**
+   * Die nächste Durchsage vom Stapel, die jetzt passt (fits(d): stimmt jedes Stichwort). Zuerst eine zum Moment, dann
+   * gern eine des Orts, durch den der Wagen fährt, oder des Navi-Ziels (hier, ziel: siehe eigene), sonst mit DS.lage eine
+   * zur Lage, sonst irgendeine; ist jede passende schon gesagt, beginnt ein neuer Durchgang (ohne die zuletzt gesagte;
+   * die der Orte kommen in keinem zweiten). Gibt es die Wahl, spricht eine andere Stimme als zuletzt. Ergebnis: Index in
+   * STAPEL oder −1.
+   */
+  draw(fits, hier = '', ziel = '') {
     const ok = [];
     for (let i = 0; i < ALL.length; i++) if (fits(ALL[i])) ok.push(i);
     let free = ok.filter((i) => !this.used.has(i));
@@ -111,7 +201,11 @@ export class Durchsagen {
     if (!free.length) return -1;
     const now = free.filter((i) => keysOf(ALL[i]).some((k) => MOMENT_KEYS.has(k)));
     const lage = free.filter((i) => ALL[i].when);
-    const i = this.pick(now.length ? now : lage.length && this.rnd() < DS.lage ? lage : free);
+    const ort = this.eigene(fits, hier, ziel, now);
+    const list = ort.length ? ort : now.length ? now : lage.length && this.rnd() < DS.lage ? lage : free;
+    const zuletzt = this.last >= 0 ? STAPEL[this.last].voice : '';
+    const andere = list.filter((i) => STAPEL[i].voice !== zuletzt);
+    const i = this.pick(andere.length ? andere : list);
     this.used.add(i);
     this.last = i;
     this.count++;

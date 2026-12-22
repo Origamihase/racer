@@ -1,0 +1,256 @@
+// Jede Stadt hat eigene Sprachdurchsagen und eigene Chatzeilen (Besitzer, 22.12.2026: „Verwende das Wissensarchiv und
+// schreibe neue Texte für den Chat und Sprachdurchsagen. Jede Stadt soll weitere eigene individuelle Nachrichten im Chat
+// und Sprachdurchsagen bekommen. Die Nachrichten sollen einen Bezug zu Skyline TV Live haben, Sinn ergeben und witzig
+// sein.“; data-orte-durchsagen.js, data-orte-chat.js, game/durchsagen.js eigene, game/parts/ereignisse.js dsFits). Geprüft:
+// - der Vorrat: jeder Ort der Karte hat mindestens zwei eigene Durchsagen von zwei Stimmen und zwei eigene Chatzeilen,
+//   keine steht doppelt, eine davon passt bei der Ankunft und eine schon auf dem Weg; „hier“ sagt nur, was nur im Ort
+//   kommt (drin); im Linksverkehr nennt keine eine Seite (seiten tauscht sie);
+// - die Wahl: am Ort zuerst eine eigene, ein Moment (geblitzt …) geht vor, auf dem Weg bleibt eine für die Ankunft übrig,
+//   keine kommt zweimal, auch nicht im zweiten Durchgang der allgemeinen, und keine erzählt, was dort eine andere schon
+//   erzählt hat (kern, gleicheGeschichte);
+// - im Spiel: eine eigene passt nur im Ort, auf dem Weg dorthin oder gleich hinter dem Ortsende; im Stream ebenso, die
+//   meisten Orte, durch die Mini Adam fährt, bekommen ihre, und der Chat erzählt keine davon nach.
+// Was für alle Durchsagen gilt (Länge, Stimmen, Verbotenes, Stichworte), prüfen testlauf6-test und ansagen-test.
+//   node tools/ortsdurchsagen-test.mjs
+import { makeStream, DRIVERS } from './stream-sim.mjs';
+import { ORT_CHAT } from '../src/data-orte-chat.js';
+import { ORT_DURCHSAGEN } from '../src/data-orte-durchsagen.js';
+import { Durchsagen, DS, ALL, STAPEL, kern, gleicheGeschichte } from '../src/game/durchsagen.js';
+import { untag } from '../src/game/parts/stream.js';
+import { places } from '../src/map/graph.js';
+import { LINKS, seitenTausch } from '../src/map/linksverkehr.js';
+
+let fails = 0;
+let checks = 0;
+const ok = (c, msg) => {
+  checks++;
+  if (!c) {
+    fails++;
+    console.error('FEHLER: ' + msg);
+  }
+};
+const tagsOf = (d) => (d.when ? d.when.split(' ') : []);
+const keyOf = (i) => (i >= 0 && places[i] ? places[i].key : '');
+const EIGENE = STAPEL.slice(ALL.length);
+
+// --- der Vorrat --------------------------------------------------------------------------------------------------------
+{
+  const keys = new Set(places.map((p) => p.key));
+  for (const k of Object.keys(ORT_DURCHSAGEN)) ok(keys.has(k), `ORT_DURCHSAGEN: Ort ${k} gibt es nicht auf der Karte`);
+  for (const p of places) {
+    const ds = ORT_DURCHSAGEN[p.key] || [];
+    const chat = ORT_CHAT[p.key] || [];
+    ok(ds.length >= 2, `${p.name}: nur ${ds.length} eigene Durchsagen`);
+    ok(new Set(ds.map((d) => d.voice)).size >= 2, `${p.name}: alle eigenen Durchsagen von derselben Stimme`);
+    ok(chat.length >= 2, `${p.name}: nur ${chat.length} eigene Chatzeilen`);
+    ok(ds.some((d) => !tagsOf(d).includes('unterwegs')), `${p.name}: keine Durchsage für die Ankunft`);
+    ok(ds.some((d) => !tagsOf(d).includes('drin')), `${p.name}: keine Durchsage auf dem Weg dorthin`);
+  }
+  const norm = (t) => t.toLowerCase().replace(/[^a-zäöüß0-9 ]/g, '').replace(/ +/g, ' ').trim();
+  const texte = new Map();
+  for (const d of [...ALL, ...EIGENE]) texte.set(norm(d.text), (texte.get(norm(d.text)) || 0) + 1);
+  const doppelt = [...texte].filter(([, n]) => n > 1).map(([t]) => t);
+  ok(!doppelt.length, `Durchsagen doppelt: ${doppelt.slice(0, 5).join(' · ')}`);
+  // („hier“ stimmt nur im Ort – außer in einer Ansage der Sprecherin: „Hier spricht der Lautsprecher vom Zoo.“)
+  const hierOhneDrin = (d) => /\bhier\b/i.test(d.text.replace(/„[^“]*“/g, '').replace(/\bhier (spricht|meldet|ist (der|die|das|dein|deine))\b/gi, '')) && !tagsOf(d).includes('drin');
+  for (const d of EIGENE) {
+    ok(!/[{}]/.test(d.text) && /[.!?]$/.test(d.text), `Platzhalter oder kein Satzende (${d.ort}): „${d.text}“`);
+    ok(!hierOhneDrin(d), `„hier“ kommt auch auf dem Weg dorthin (${d.ort}, ohne drin): „${d.text}“`);
+    ok(!(tagsOf(d).includes('drin') && tagsOf(d).includes('unterwegs')), `drin und unterwegs zugleich (${d.ort}): „${d.text}“`);
+  }
+  ok(hierOhneDrin({ text: 'Achtung, hier ist es schön.' }) && !hierOhneDrin({ text: 'Hier spricht der Lautsprecher vom Zoo.' }), 'Gegenprobe: „hier“ ohne drin fällt nicht auf (oder die Sprecherin schon)');
+  // Im Linksverkehr tauscht main.js links und rechts in jedem Text (linksverkehr.js seiten): „In Mellieha fährt man
+  // links!“ hieße dort „rechts“
+  for (const p of places.filter((q) => LINKS.has(q.cc))) {
+    for (const t of [...(ORT_DURCHSAGEN[p.key] || []).map((d) => d.text), ...(ORT_CHAT[p.key] || []).map(untag)]) ok(seitenTausch(t) === t, `${p.name} (Linksverkehr): das Spiel tauscht die Seite in „${t}“`);
+  }
+  const chat = Object.values(ORT_CHAT).flat().length;
+  console.log(`  Vorrat: ${EIGENE.length} eigene Durchsagen und ${chat} Chatzeilen zu ${places.length} Orten`);
+}
+
+// --- dieselbe Geschichte? (durchsagen.js kern, gleicheGeschichte) ----------------------------------------------------
+const gleich = (ort, a, b) => gleicheGeschichte(kern(a, ort), kern(b, ort));
+{
+  const G = 'Grindelwald';
+  ok(gleich(G, 'In Grindelwald steht eine Trinksäule. Da tankt die Crew.', 'Grindelwald hat eine Trinksäule. Endlich ein Brunnen, der nachschenkt 🚰'), 'zweimal die Trinksäule in Grindelwald gilt nicht als dieselbe Geschichte');
+  ok(!gleich(G, 'In Grindelwald steht eine Trinksäule. Da tankt die Crew.', 'Grindelwald liegt sehr hoch. Das Sprachstudio hat Druck auf den Ohren.'), 'zwei verschiedene Geschichten aus Grindelwald gelten als eine');
+  ok(gleich('Trondheim', 'Der Fahrradlift ist nicht in Betrieb.', 'Trondheim hat einen Lift für Fahrräder.'), 'Mehrzahl mit Umlaut: Fahrradlift und Fahrräder gelten nicht als dieselbe Geschichte');
+  ok(gleich('Kiel', 'Der Bus in Kiel kommt gleich.', 'Aufstiegsfeier in Kiel: Der Bus steht im Stau.'), 'ein kurzes Hauptwort (Bus) zählt nicht');
+  // (der Name des Orts, auch in „Bremer“, und Allerweltswörter verbinden nichts)
+  ok(!gleich('Bremen', 'Das Bremer Loch nimmt Kleingeld.', 'Bremer Panzerglas, sagt Adam im Stream.'), 'der Name des Orts zählt als Geschichte');
+  ok(!gleich('Bremen', 'Schöner Brunnen, sagt Mini Adam heute.', 'Heute sucht Mini Adam den Brunnen.'), 'Allerweltswörter zählen als Geschichte');
+}
+
+// --- die Wahl (durchsagen.js draw, eigene) ---------------------------------------------------------------------------
+{
+  const g = { t: 1000, world: { trip: () => null }, gags: { nextTown: () => null }, navi: { target: null } };
+  // voll: fünf oder mehr Durchsagen, jede mit einer eigenen Geschichte · zwei: zwei verschiedene · eine: alle erzählen dieselbe
+  const paare = (k) => ORT_DURCHSAGEN[k].flatMap((a, i, l) => l.slice(i + 1).map((b) => gleich(k, a.text, b.text)));
+  const ohneWort = Object.keys(ORT_DURCHSAGEN).filter((k) => ORT_DURCHSAGEN[k].every((d) => !d.when));
+  const voll = ohneWort.find((k) => ORT_DURCHSAGEN[k].length >= 5 && paare(k).every((x) => !x));
+  const zwei = ohneWort.find((k) => ORT_DURCHSAGEN[k].length === 2 && paare(k).every((x) => !x));
+  const eine = ohneWort.find((k) => ORT_DURCHSAGEN[k].length >= 3 && paare(k).every((x) => x));
+  ok(voll && zwei && eine, `kein Ort mehr für die Prüfung der Wahl: ${voll}, ${zwei}, ${eine}`);
+  // (ohne Moment und Lage passen nur Durchsagen ohne Stichwort; ein Ort wie dsFits: seine eigenen, sonst keine)
+  const passt = (...orte) => (d) => !d.when && (!d.ort || orte.includes(d.ort));
+  let amOrt = 0;
+  let aufWeg = 0;
+  const N = 400;
+  for (let seed = 1; seed <= N; seed++) {
+    const D = new Durchsagen(g);
+    D.reset(seed);
+    const a = STAPEL[D.draw(passt(voll), voll)];
+    if (a.ort) amOrt++;
+    ok(!a.ort || a.ort === voll, `am Ort ${voll} kam eine Durchsage von ${a.ort}`);
+    const Z = new Durchsagen(g);
+    Z.reset(seed);
+    if (STAPEL[Z.draw(passt(zwei), '', zwei)].ort) aufWeg++;
+  }
+  ok(Math.abs(amOrt / N - DS.ort.hier) < 0.08, `am Ort nur in ${amOrt} von ${N} Fällen eine eigene (soll ${DS.ort.hier})`);
+  ok(Math.abs(aufWeg / N - DS.ort.ziel) < 0.1, `zum Ziel in ${aufWeg} von ${N} Fällen eine eigene (soll ${DS.ort.ziel})`);
+
+  // auf dem Weg: eine bleibt für die Ankunft übrig; dort kommt sie
+  for (const ort of [voll, zwei]) {
+    const D = new Durchsagen(g);
+    D.reset(3);
+    const weg = [];
+    for (let k = 0; k < 60; k++) weg.push(STAPEL[D.draw(passt(ort), '', ort)]);
+    const n = weg.filter((d) => d.ort === ort).length;
+    ok(n === ORT_DURCHSAGEN[ort].length - 1, `${ort}: auf dem Weg ${n} von ${ORT_DURCHSAGEN[ort].length} eigenen, eine soll übrig bleiben`);
+    const da = [];
+    for (let k = 0; k < 20; k++) da.push(STAPEL[D.draw(passt(ort), ort, ort)]);
+    ok(da.filter((d) => d.ort === ort).length === 1, `${ort}: bei der Ankunft kam die letzte eigene nicht genau einmal`);
+    // … und im zweiten Durchgang der allgemeinen kommt keine eigene noch einmal
+    let nochmal = 0;
+    for (let k = 0; k < 2 * ALL.length; k++) if (STAPEL[D.draw(passt(ort), ort, ort)].ort) nochmal++;
+    ok(!nochmal, `${ort}: ${nochmal} eigene Durchsagen ein zweites Mal`);
+  }
+
+  // erzählen alle eigenen dieselbe Geschichte, kommt nur eine davon, und die erst bei der Ankunft
+  for (let seed = 1; seed <= 20; seed++) {
+    const D = new Durchsagen(g);
+    D.reset(seed);
+    const zieh = (hier, n) => Array.from({ length: n }, () => STAPEL[D.draw(passt(eine), hier, eine)]).filter((d) => d.ort).length;
+    const [weg, da] = [zieh('', 30), zieh(eine, 30)];
+    ok(weg === 0 && da === 1, `${eine}: ${weg} auf dem Weg und ${da} am Ort, obwohl alle dieselbe Geschichte erzählen (soll 0 und 1)`);
+  }
+
+  // ein Moment geht vor; nur die Folge BrunnenTV teilt sich den Platz mit dem Ort, in dem sie lief
+  const mit = (moment) => {
+    let eigene = 0;
+    for (let seed = 1; seed <= N; seed++) {
+      const D = new Durchsagen(g);
+      D.reset(seed);
+      const d = STAPEL[D.draw((x) => (x.ort ? x.ort === voll && !x.when : !x.when || x.when === moment), voll)];
+      ok(d.ort || d.when === moment, `nach dem Moment ${moment} kam „${d.text}“`);
+      if (d.ort) eigene++;
+    }
+    return eigene / N;
+  };
+  ok(mit('geblitzt') === 0, 'gleich nach dem Blitzer kam eine Durchsage zum Ort statt zum Foto');
+  const folge = mit('folge');
+  ok(Math.abs(folge - DS.ort.folge) < 0.08, `nach der Folge in ${(folge * 100).toFixed(0)} % eine eigene (soll ${DS.ort.folge * 100} %)`);
+
+  // hat ein Ort keine mehr, ist das Navi-Ziel dran
+  const D = new Durchsagen(g);
+  D.reset(5);
+  STAPEL.forEach((d, i) => d.ort === zwei && D.used.add(i));
+  const danach = [];
+  for (let k = 0; k < 60; k++) danach.push(STAPEL[D.draw(passt(zwei, voll), zwei, voll)]);
+  ok(danach.some((d) => d.ort === voll) && !danach.some((d) => d.ort === zwei), `${zwei} hat alle gesagt: das Ziel ${voll} kam nicht dran`);
+}
+
+// --- im Spiel: wann eine eigene passt (ereignisse.js dsFits, dsHier) -----------------------------------------------------
+{
+  const { game: g, trip } = makeStream({ driver: DRIVERS.mittel, seed: 2, endless: true });
+  const da = places.findIndex((p) => p.key === 'Bielefeld');
+  const dort = places.findIndex((p) => p.key === 'Aachen');
+  const drin = EIGENE.find((d) => d.ort === 'Bielefeld' && d.when === 'drin');
+  const weg = EIGENE.find((d) => d.ort === 'Bielefeld' && d.when === 'unterwegs');
+  const ohne = EIGENE.find((d) => d.ort === 'Bielefeld' && !d.when);
+  ok(drin && weg && ohne, 'Bielefeld hat nicht mehr je eine Durchsage mit drin, mit unterwegs und ohne Stichwort: anderen Ort nehmen');
+  const echt = g.world.trip;
+  const lage = (ort, ziel) => {
+    const section = ort >= 0 ? { kind: 'stadt', place: ort } : { kind: 'ab' };
+    g.world.trip = () => Object.defineProperty(Object.create(trip), 'section', { value: section });
+    g.navi.target = ziel >= 0 ? { place: ziel, name: places[ziel].name } : null;
+    return [drin, weg, ohne].map((d) => g.dsFits(d)).join();
+  };
+  g.ds.ort = '';
+  ok(lage(da, -1) === 'true,false,true', `im Ort passen drin/unterwegs/ohne: ${lage(da, -1)}`);
+  ok(lage(da, da) === 'true,false,true', `am Navi-Ziel angekommen passen drin/unterwegs/ohne: ${lage(da, da)}`);
+  ok(lage(-1, da) === 'false,true,true', `auf dem Weg dorthin passen drin/unterwegs/ohne: ${lage(-1, da)}`);
+  ok(lage(dort, -1) === 'false,false,false' && lage(-1, dort) === 'false,false,false' && lage(-1, -1) === 'false,false,false', 'anderswo passt eine Durchsage von Bielefeld');
+  // gleich hinter dem Ortsende: DS.moment Sekunden lang nur, was weder drin noch unterwegs verlangt
+  g.ds.ort = 'Bielefeld';
+  g.ds.ortT = g.t - DS.moment + 1;
+  ok(lage(-1, dort) === 'false,false,true' && g.dsHier() === 'Bielefeld', `gleich hinter dem Ortsende passen drin/unterwegs/ohne: ${lage(-1, dort)}`);
+  ok(lage(dort, -1) === 'false,false,false' && g.dsHier() === 'Aachen', 'im nächsten Ort passt noch die Durchsage des letzten');
+  g.ds.ortT = g.t - DS.moment - 1;
+  ok(lage(-1, dort) === 'false,false,false' && g.dsHier() === '', 'eine Minute hinter dem Ortsende passt sie immer noch');
+  ok(g.ortCtx === null, 'dsFits lässt den Zusammenhang fürs Ortsgedächtnis stehen');
+  g.world.trip = echt;
+}
+
+// --- im Stream: am rechten Ort, jede einmal, und die Orte kommen dran ----------------------------------------------------
+{
+  const wer = new Map(EIGENE.map((d) => [d.text, d]));
+  const chatOrt = new Map(Object.entries(ORT_CHAT).flatMap(([ort, l]) => l.map((x) => [untag(x), ort])));
+  const sum = { ds: 0, eigene: 0, chat: 0, orte: 0, gegruesst: 0 };
+  for (const [drv, seed] of [['mittel', 21], ['zuegig', 8], ['gemuetlich', 5]]) {
+    const sim = makeStream({ driver: DRIVERS[drv], seed, endless: true });
+    const g = sim.game;
+    // wo der Wagen war (Ort, von, bis) und was gerade Ziel war, zu jeder Durchsage
+    const besuche = [];
+    const echt = g.ui.durchsage;
+    const rec = [];
+    const hier = () => (sim.trip.section.kind === 'stadt' ? keyOf(sim.trip.section.place) : '');
+    g.ui.durchsage = (label, text, dur, name) => {
+      rec.push({ t: g.t, text, hier: hier(), ziel: g.navi.target ? keyOf(g.navi.target.place) : '' });
+      return echt(label, text, dur, name);
+    };
+    for (let k = 0; k < 4 * 60 * 40; k++) {
+      sim.step(0.25);
+      const h = hier();
+      const b = besuche[besuche.length - 1];
+      if (h && b && b.ort === h && g.t - b.bis < 1) b.bis = g.t;
+      else if (h) besuche.push({ ort: h, von: g.t, bis: g.t });
+    }
+    const eigene = rec.filter((r) => wer.has(r.text));
+    for (const r of eigene) {
+      const d = wer.get(r.text);
+      const eben = besuche.some((b) => b.ort === d.ort && b.bis <= r.t && r.t - b.bis < DS.moment + 1);
+      const tg = tagsOf(d);
+      if (tg.includes('drin')) ok(r.hier === d.ort, `${drv} ${seed}: [drin] ${d.ort} außerhalb (in ${r.hier || '–'}): „${r.text}“`);
+      else if (tg.includes('unterwegs')) ok(r.ziel === d.ort && r.hier !== d.ort, `${drv} ${seed}: [unterwegs] ${d.ort} nicht auf dem Weg: „${r.text}“`);
+      else ok(r.hier === d.ort || r.ziel === d.ort || eben, `${drv} ${seed}: ${d.ort} weder hier noch Ziel noch eben verlassen (hier ${r.hier || '–'}, Ziel ${r.ziel || '–'}): „${r.text}“`);
+    }
+    ok(new Set(eigene.map((r) => r.text)).size === eigene.length, `${drv} ${seed}: eine eigene Durchsage kam zweimal`);
+    // was eine Durchsage über den Ort erzählt hat, erzählt danach keine zweite und auch der Chat nicht
+    const chat = sim.log.chat.filter((c) => chatOrt.has(c.text));
+    for (const r of eigene) {
+      const { ort } = wer.get(r.text);
+      const zweite = eigene.find((x) => x !== r && wer.get(x.text).ort === ort && gleich(ort, x.text, r.text));
+      ok(!zweite, `${drv} ${seed}: zwei Durchsagen erzählen dasselbe (${ort}): „${r.text}“ und „${zweite?.text}“`);
+      const nach = chat.find((c) => c.t > r.t && chatOrt.get(c.text) === ort && gleich(ort, c.text, r.text));
+      ok(!nach, `${drv} ${seed}: der Chat erzählt die Durchsage nach (${ort}): „${r.text}“ und „${nach?.text}“`);
+    }
+    sum.chat += chat.length;
+    const lang = besuche.filter((b) => b.bis - b.von >= 30 && b.bis < g.t - DS.moment);
+    sum.ds += rec.length;
+    sum.eigene += eigene.length;
+    sum.orte += lang.length;
+    sum.gegruesst += lang.filter((b) => eigene.some((r) => wer.get(r.text).ort === b.ort)).length;
+  }
+  const anteil = sum.eigene / sum.ds;
+  // (gemessen am 22.12.2026 in 24 Streams zu 40 Minuten: 8 bis 22 je Stream, im Schnitt 16 % der Durchsagen; vorher kam
+  // in diesem Takt keine einzige)
+  ok(anteil >= 0.06 && anteil <= 0.45, `${sum.eigene} von ${sum.ds} Durchsagen sind eigene der Orte (${(anteil * 100).toFixed(0)} %)`);
+  ok(sum.orte >= 6 && sum.gegruesst >= 0.6 * sum.orte, `nur ${sum.gegruesst} von ${sum.orte} durchfahrenen Orten bekamen eine eigene Durchsage`);
+  // (gemessen in denselben 24 Streams: 17 bis 50 je Stream, im Schnitt 31)
+  ok(sum.chat >= 40, `nur ${sum.chat} eigene Chatzeilen der Orte in drei Streams`);
+  console.log(`  Drei Streams zu 40 min: ${sum.eigene} von ${sum.ds} Durchsagen sind eigene der Orte, dazu ${sum.chat} Chatzeilen; ${sum.gegruesst} von ${sum.orte} Orten, in denen Mini Adam mindestens 30 s war, bekamen eine`);
+}
+
+console.log(`ortsdurchsagen-test: ${checks} Prüfungen, ${fails} Fehler`);
+process.exit(fails ? 1 : 0);
