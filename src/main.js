@@ -496,6 +496,8 @@ const uiFacade = {
   brunnenTV: (n, name, rubrik, logo) => ui.brunnenTV(n, name, rubrik, logo),
   brunnenAntwort: (t, d, l) => ui.brunnenAntwort(t, d, l),
   wertung: (w, t) => ui.wertung(w, t),
+  // wo das Glücksrad jetzt Platz hätte (null: nirgends – dann wartet es, memes.js updateRad)
+  radPlatz: (alt) => ui.radPlatz(alt),
 };
 
 // Das Spiel bietet auf echte Orte und braucht dafür die Fahrt der Welt (jedes Gebot setzt ihr Ziel), den Halt am

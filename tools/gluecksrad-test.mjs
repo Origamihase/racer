@@ -258,7 +258,7 @@ const ort = (name) => places.find((p) => p.name === name);
 
 // --- Von der Spende bis zum neuen Ziel, und was ein Abbruch kostet -------------------------------------------
 {
-  const n = { rad: 0, spenden: 0, cent: 0, klack: [], ab: { funk: 0, szene: 0, ueberfahrt: 0 }, nachgeholt: 0 };
+  const n = { rad: 0, spenden: 0, cent: 0, platz: 0, klack: [], ab: { funk: 0, szene: 0, ueberfahrt: 0 }, nachgeholt: 0 };
   for (const seed of [4, 9]) {
     const S = makeStream({ driver: DRIVERS.mittel, seed, endless: true, live: true });
     const g = S.game;
@@ -289,6 +289,13 @@ const ort = (name) => places.find((p) => p.name === name);
         // fällig – und das nächste Gebot käme in drei Sekunden, also mitten im Dreh
         const bid = g.T.bid;
         g.T.bid = Math.min(bid, 3);
+        // (gerade nirgends Platz am Rand, ui.js radPlatz: Es wartet, und niemand spendet dafür. Die Uhr radT stellt es
+        // nur, wenn sonst alles passte)
+        const vor = spenden.length;
+        g.ui.radPlatz = () => null;
+        ok(radFaellig(g) === null && spenden.length === vor, `Rad (Keim ${seed}, ${g.t.toFixed(0)} s): dreht, obwohl es nirgends Platz hat`);
+        if (m.radT === g.t + RAD.warte) n.platz++;
+        delete g.ui.radPlatz;
         if (!radFaellig(g)) g.T.bid = bid;
         m.radT = Infinity;
       }
@@ -352,7 +359,7 @@ const ort = (name) => places.find((p) => p.name === name);
     const summe = Object.values(g.save.geboten).reduce((a, b) => a + b, 0) - places.length;
     ok(summe === g.stats.naviChanges && summe > 20, `Spielstand (Keim ${seed}): ${summe} Gebote gemerkt, gefallen sind ${g.stats.naviChanges}`);
   }
-  ok(n.rad >= 6 && n.ab.funk > 0 && n.ab.szene > 0 && n.ab.ueberfahrt > 0 && n.nachgeholt >= 3 && n.cent >= 6, `Rad im Stream: zu wenig gebaut (${JSON.stringify(n)})`);
+  ok(n.rad >= 6 && n.ab.funk > 0 && n.ab.szene > 0 && n.ab.ueberfahrt > 0 && n.nachgeholt >= 3 && n.cent >= 6 && n.platz >= 6, `Rad im Stream: zu wenig gebaut (${JSON.stringify(n)})`);
   console.log(`  Im Stream: ${n.rad} Räder bis zum neuen Ziel (${Math.min(...n.klack)} bis ${Math.max(...n.klack)} Klacks), unterbrochen durch Funkloch ${n.ab.funk}×, Szene ${n.ab.szene}×, Überfahrt ${n.ab.ueberfahrt}×, ${n.nachgeholt} Drehungen ohne neue Spende nachgeholt`);
 }
 
