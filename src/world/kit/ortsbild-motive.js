@@ -86,7 +86,7 @@ export function steg(art, w, h, farbe) {
     }
     if (zug) {
       G.box(0, y + 0.7, -4, w * 0.89, 3.3, 3.4, farbe);
-      G.box(0, y + 1.92, -4, w * 0.9, 1.5, 3.55, P.petrol);
+      G.box(0, y + 1.92, -4, w * 0.9, 1.5, 3.55, P.petrol, { licht: true });
       F.box(0, y + 3.9, -4, w * 0.87, 0.51, 3.5, P.chalk);
       F.box(0, y, -4, w * 0.78, 0.72, 2.9, P.darkMetal);
       for (let i = -5; i <= 5; i++) F.box(w * i * 0.08, y + 1.9, -4, 0.33, 1.56, 3.72, farbe);
@@ -142,8 +142,9 @@ export function aussicht(art, h, farbe) {
       F.rod(punkt(0, 7), punkt(0.52, 2.5), 0.76, P.chalk);
       F.rod(punkt(0.52, 2.5), punkt(1, 4.7), 0.78, P.chalk);
     }
-    G.lathe(0, y - 1, z, [[r * 0.42, 0], [r, 2.1], [r * 0.83, 2.5], [r * 0.9, 5], [r, 5.3], [r * 0.4, 7.6]],
-      [farbe, P.chalk, P.petrol, P.chalk, nadel ? P.orange : farbe], opt);
+    G.lathe(0, y - 1, z, [[r * 0.42, 0], [r, 2.1], [r * 0.83, 2.5]], [farbe, P.chalk], { ...opt, top: false });
+    G.lathe(0, y - 1, z, [[r * 0.83, 2.5], [r * 0.9, 5]], P.petrol, { ...opt, top: false, bottom: false, licht: true });
+    G.lathe(0, y - 1, z, [[r * 0.9, 5], [r, 5.3], [r * 0.4, 7.6]], [P.chalk, nadel ? P.orange : farbe], { ...opt, bottom: false });
     F.cyl(0, y + 6.4, z, 0.65, 0.13, h - y - 6.4, farbe, opt);
   });
 }
@@ -172,7 +173,7 @@ export function halle(w, h, farbe) {
     const n = lod ? 8 : 18;
     const kontur = Array.from({ length: n + 1 }, (_, i) => [w * 0.5 * Math.cos(i * Math.PI / n), h * Math.sin(i * Math.PI / n)]);
     F.extrude(kontur, -15.7, -0.5, farbe);
-    G.extrude(kontur.map(([x, y]) => [x * 0.82, y * 0.84]), -0.6, -0.4, P.glassDark);
+    G.extrude(kontur.map(([x, y]) => [x * 0.82, y * 0.84]), -0.6, -0.4, P.glassDark, { licht: true });
     for (let i = -4; i <= 4; i++) F.box(i * w * 0.08, 0, -0.36, 0.28, h * 0.84 * Math.sqrt(1 - (i / 5) ** 2), 0.26, P.steel);
     if (!lod) for (const z of [-0.6, -5.3, -10.2, -15.5]) for (let i = 1; i <= n; i++) {
       F.rod([...kontur[i - 1], z], [...kontur[i], z], 0.18, P.chalk, { caps: true });
@@ -204,17 +205,19 @@ export function schanze(h, farbe) {
 }
 
 // Einzelstücke mit eigener Silhouette
-export const zeppelin = teil(32, 13, 23, ({ F, G, lod }) => {
+export const zeppelin = teil(32, 13, 23, b => {
+  const { F, G, lod } = b;
   F.box(0, 0, -6.5, 2.2, 16, 2.2, P.steel);
   F.box(0, 0, -6.5, 28, 8, 11, P.chalk);
   F.box(0, 8, -6.5, 29, 0.5, 12, P.steel);
   for (const y of [2, 5]) {
-    G.box(0, y, -6.5, 27, 1.65, 11.24, P.petrol);
+    G.box(0, y, -6.5, 27, 1.65, 11.24, P.petrol, { skip: 'f' });
+    b.glasband(0, y, -0.88, 27, 1.65, P.petrol, 13);
     if (!lod) for (let x = -12; x <= 12; x += 2) F.box(x, y, -6.5, 0.16, 1.66, 11.46, P.chalk);
   }
   F.ball(0, 17.4, -6.5, 5.4, P.chalk, { sx: 2.9, ws: lod ? 12 : 24, hs: 10 });
   F.extrude([[9, 17], [14, 23], [15, 23], [15, 12], [13, 12]], -6.9, -6.1, P.marine);
-  G.box(-3, 11.15, -6.5, 8, 1.9, 4.6, P.glassDark);
+  G.box(-3, 11.15, -6.5, 8, 1.9, 4.6, P.glassDark, { licht: true });
   F.box(-3, 11, -6.5, 8.3, 0.42, 4.8, P.brick);
 });
 
@@ -279,7 +282,8 @@ export const hexenturm = teil(11, 12, 35, b => {
   });
 });
 
-export const burgOsaka = teil(30, 21, 33, ({ F, G }) => {
+export const burgOsaka = teil(30, 21, 33, b => {
+  const { F, G } = b;
   F.frust(0, 0, -10.5, 30, 21, 23, 16, 8, P.granite);
   for (let j = 0; j < 5; j++) {
     const w = 22 - j * 3.4;
@@ -287,7 +291,7 @@ export const burgOsaka = teil(30, 21, 33, ({ F, G }) => {
     const y = 8 + j * 4.5;
     // Wände beginnen im Dach darunter, die Goldkanten 10 cm tiefer (sonst flimmerten die beiden Unterseiten)
     F.box(0, y - 0.3, -10.5, w, 4, d, P.chalk);
-    for (let i = -2; i <= 2; i++) G.box(i * w * 0.16, y + 0.7, -10.5, w * 0.105, 1.95, d + 0.14, P.petrol);
+    for (let i = -2; i <= 2; i++) G.box(i * w * 0.16, y + 0.7, -10.5, w * 0.105, 1.95, d + 0.14, P.petrol, { licht: b.brennt(i, j) });
     F.frust(0, y + 3.15, -10.5, w + 4, d + 4, w - 4, d - 4, j === 4 ? 3.7 : 1.62, P.patina);
     for (const s of [-1, 1]) {
       F.box(s * (w / 2 + 1.7), y + 3, -10.5, 0.46, 0.8, d + 4, P.gold);
@@ -299,7 +303,7 @@ export const burgOsaka = teil(30, 21, 33, ({ F, G }) => {
 export const torso = teil(17, 18, 54, b => {
   for (let j = 0; j < 9; j++) b.at(0, j * 6, -9, j * Math.PI / 16, () => {
     b.F.box(0, 0, 0, 9.6, 6, 9.6, P.chalk);
-    for (let i = 0; i < 3; i++) b.G.box(0, 0.34 + 1.68 * i, 0, 9.76, 0.95, 9.76, P.glassDark);
+    for (let i = 0; i < 3; i++) b.G.box(0, 0.34 + 1.68 * i, 0, 9.76, 0.95, 9.76, P.glassDark, { licht: b.brennt(i, j) });
     for (const s of [-1, 1]) b.F.box(4.76 * s, 0, 0, 0.47, 6, 9.96, P.chalk);
   });
 });
@@ -361,7 +365,7 @@ export function bahnhofsturm(h) {
   return teil(6, 8, h, ({ F, G, lod }) => {
     F.box(0, 0, -4, 6, h - 4, 7, P.brick);
     for (let i = 0; i < 3; i++) {
-      G.box(0, 1 + i * 3.5, -4, 2.2, 2.5, 7.24, P.glassDark);
+      G.box(0, 1 + i * 3.5, -4, 2.2, 2.5, 7.24, P.glassDark, { licht: true });
       F.box(0, 0.75 + i * 3.5, -4, 2.8, 0.28, 7.45, P.wall[i]);
     }
     F.frust(0, h - 4, -4, 6.6, 7.6, 1.9, 1.9, 1.75, P.patina);
@@ -551,9 +555,11 @@ export const mole = teil(18, 17, 47, b => {
 });
 
 // Canada Place: Die fünf weißen Zeltdächer sitzen auf einem gemeinsamen Kai.
-export const canadaPlace = teil(40, 15, 23, ({ F, G, lod }) => {
+export const canadaPlace = teil(40, 15, 23, b => {
+  const { F, G, lod } = b;
   F.box(0, 0, -7.5, 40, 2, 15, P.granite);
-  G.box(0, 2, -7.5, 39, 5, 14, P.glassDark);
+  G.box(0, 2, -7.5, 39, 5, 14, P.glassDark, { skip: 'f' });
+  b.glasband(0, 2, -0.5, 39, 5, P.glassDark, 15);
   F.box(0, 7, -7.5, 40, 0.66, 15, P.chalk);
   for (let i = 0; i < 5; i++) {
     const x = i * 8 - 19.5;
@@ -575,7 +581,8 @@ export const palastWarschau = teil(36, 16, 49, b => {
         const spalten = Math.floor(breite / 2.4);
         for (let i = 0; i < spalten; i++) {
           const x = (i - (spalten - 1) / 2) * breite / spalten;
-          b.G.rect(x, 0.81, 0.04, 1.25, h - 2, P.glassDark);
+          const n = Math.round((h - 2) / 3);
+          for (let j = 0; j < n; j++) b.G.rect(x, 0.81 + (j * (h - 2)) / n, 0.04, 1.25, (h - 2) / n, P.glassDark, { licht: b.brennt(i, j) });
           if (!b.lod) for (let j = 3; j < h - 1; j += 3) F.box(x, j, 0.05, 1.3, 0.35, 0.19, P.chalk);
         }
       }

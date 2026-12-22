@@ -196,7 +196,7 @@ export function registerAuslandSammel(T) {
           for (let r = 0; r < rows; r++) {
             const y = 1.4 + r * 4.2;
             if (near) G.rect(x, y - 0.12, 0.02, 1.64, 2.84, C.white);
-            G.rect(x, y, 0.04, 1.4, 2.6, C.pane, { g: [1.12, 0.72] });
+            G.rect(x, y, 0.04, 1.4, 2.6, C.pane, { g: [1.12, 0.72], licht: b.brennt(x, y) });
           }
           if (near) {
             F.box(x, h + 0.5, -0.7, 1.3, 1.7, 1.5, C.white);

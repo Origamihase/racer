@@ -455,16 +455,17 @@ function pavilion(b) {
       const x = -16.5 + i * 3;
       if (near) G.rect(x, 0.3, 0.02, 3, 3.5, C.frame);
       if (i === 5 || i === 6) {
-        G.rect(x, 0.35, 0.04, 2.7, 2.7, PAV_DOOR, { g: [1.1, 0.8] });
+        G.rect(x, 0.35, 0.04, 2.7, 2.7, PAV_DOOR, { g: [1.1, 0.8], licht: true });
         if (near) G.rect(x + (i === 5 ? 1.2 : -1.2), 1.1, 0.05, 0.08, 0.7, C.steel);
-        G.rect(x, 3.1, 0.04, 2.7, 0.55, C.glass, { g: [1.1, 0.85] });
-      } else G.rect(x, 0.45, 0.04, 2.7, 3.2, C.glass, { g: [1.12, 0.78] });
+        G.rect(x, 3.1, 0.04, 2.7, 0.55, C.glass, { g: [1.1, 0.85], licht: true });
+      } else G.rect(x, 0.45, 0.04, 2.7, 3.2, C.glass, { g: [1.12, 0.78], licht: true });
     }
+    // (nachts hell: Das Rasthaus hat rund um die Uhr offen)
     // Seitenwände: drei kleine Fenster je Seite
     for (const s of [-1, 1]) b.at(s * PAV.w / 2, 0, -PAV.d / 2, s * Math.PI / 2, () => {
       for (const x of [-6, 0, 6]) {
         if (near) G.rect(x, 1.1, 0.02, 2.2, 1.8, C.frame);
-        G.rect(x, 1.2, 0.04, 1.9, 1.5, C.glass, { g: [1.12, 0.78] });
+        G.rect(x, 1.2, 0.04, 1.9, 1.5, C.glass, { g: [1.12, 0.78], licht: b.brennt(x, s) });
       }
     });
   });

@@ -39,7 +39,7 @@ export function registerAlpenSueden(T) {
           b.gable(0, h, -d / 2, w, d, rh, rc, { axis: roof, oe: 0.3, og: roof === 'z' ? 0.35 : 0.1, ridge: near });
           if (roof === 'z' && rh > 2.6) {
             if (near) G.rect(0, h + 0.55, 0.02, 1.12, 1.44, trim);
-            G.rect(0, h + 0.67, 0.04, 0.88, 1.2, pane);
+            G.rect(0, h + 0.67, 0.04, 0.88, 1.2, pane, { licht: b.brennt(0, h) });
           }
         }
         // Fensterraster, unten die Tür
@@ -56,7 +56,7 @@ export function registerAlpenSueden(T) {
             }
             const wy = r * fh + (r === 0 ? 1.0 : 0.9);
             if (near) G.rect(wx, wy - 0.12, 0.02, 1.34, 1.94, trim);
-            G.rect(wx, wy, 0.04, 1.1, 1.7, pane, { g: [1.12, 0.7] });
+            G.rect(wx, wy, 0.04, 1.1, 1.7, pane, { g: [1.12, 0.7], licht: b.brennt(wx, wy) });
           }
         }
       });

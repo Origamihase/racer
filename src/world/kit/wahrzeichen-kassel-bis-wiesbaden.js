@@ -347,7 +347,7 @@ landmark('bremerRathaus', { places: ['Bremen'], slot: 'square', title: 'Rathaus 
       const x = -17 + i * 3.78;
       if (Math.abs(x) < 5) continue;
       G.rect(x, 7.7, 0.02, 2.8, 6.3, C.light);
-      G.rect(x, 8.0, 0.03, 2.2, 5.6, C.pane);
+      G.rect(x, 8.0, 0.03, 2.2, 5.6, C.pane, { licht: b.brennt(x, 8) });
     }
     // Mittelrisalit mit großem Erkerfenster und hohem Volutengiebel
     F.box(0, 6.8, 0.4, 10, 8.2, 0.8, C.stone);
@@ -428,11 +428,12 @@ landmark('dortmunderU', { places: ['Dortmund'], slot: 'skyline', far: true, titl
     for (let i = 0; i < 5; i++) {
       const x = -w / 2 + 2.4 + i * ((w - 4.8) / 4);
       F.box(x, 24, 0.15, 0.9, 37.4, 0.3, C.strip, { skip: 'b' });
-      if (i < 4) G.rect(x + (w - 4.8) / 8, 26, 0.32, 1.6, 33, C.pane);
+      // (die Schlitze gehen über acht Geschosse)
+      if (i < 4) for (let r = 0; r < 8; r++) G.rect(x + (w - 4.8) / 8, 26 + (r * 33) / 8, 0.32, 1.6, 33 / 8, C.pane, { licht: b.brennt(i, r) });
     }
   }, 'frkl'));
   b.at(0, 0, -2, 0, () => {
-    for (let i = 0; i < 12; i++) for (const y of [3, 9.5, 16]) G.rect(-27.5 + i * 5, y, 0.03, 2.4, 4.2, C.pane);
+    for (let i = 0; i < 12; i++) for (const y of [3, 9.5, 16]) G.rect(-27.5 + i * 5, y, 0.03, 2.4, 4.2, C.pane, { licht: b.brennt(i, y) });
   });
   // Gerüst auf dem Dach
   const fy = 62.4;
@@ -757,8 +758,8 @@ landmark('kurhaus', { places: ['Wiesbaden'], slot: 'square', title: 'Kurhaus' },
       b.at(s * 37, 0, zf, 0, () => {
         for (let i = 0; i < 5; i++) {
           const x = -12 + i * 6;
-          G.extrude(arch(x, 3.4, 1.4, 7.6, near ? 8 : 5), 0.02, 0.03, C.pane, { caps: 'f', sides: false });
-          G.rect(x, 10.4, 0.03, 2.6, 3.6, C.pane);
+          G.extrude(arch(x, 3.4, 1.4, 7.6, near ? 8 : 5), 0.02, 0.03, C.pane, { caps: 'f', sides: false, licht: true }); // (Spielbank)
+          G.rect(x, 10.4, 0.03, 2.6, 3.6, C.pane, { licht: b.brennt(x, 10.4) });
         }
       });
       b.at(s * 55, 0, zf, 0, () => { G.rect(0, 2, 0.03, 3, 6, C.pane); G.rect(0, 10.6, 0.03, 3, 5, C.pane); });

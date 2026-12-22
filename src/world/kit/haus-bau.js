@@ -759,7 +759,9 @@ export function house(b, p) {
       // Laterne neben der Tür
       const lx = colX(dc) + (p.doorW ?? 1.05) / 2 + 0.3;
       F.box(lx, base + 1.95, 0.06, 0.07, 0.07, 0.12, PAL.darkMetal);
-      G.lathe(lx, base + 1.78, 0.13, [[0.05, 0], [0.09, 0.04], [0.09, 0.2], [0.02, 0.27]], [PAL.darkMetal, 0xffe9a8, PAL.darkMetal], { seg: 6, bottom: true });
+      G.lathe(lx, base + 1.78, 0.13, [[0.05, 0], [0.09, 0.04]], PAL.darkMetal, { seg: 6, bottom: true, top: false });
+      G.lathe(lx, base + 1.78, 0.13, [[0.09, 0.04], [0.09, 0.2]], 0xffe9a8, { seg: 6, top: false, licht: true });
+      G.lathe(lx, base + 1.78, 0.13, [[0.09, 0.2], [0.02, 0.27]], PAL.darkMetal, { seg: 6 });
     }
   }
   // Laubengang vor dem Erdgeschoss (Bern, Thun, Innsbruck, Turin): Pfeiler zwischen den Achsen, Bögen darüber,
@@ -902,14 +904,14 @@ export function arch(x, w, y0, h, n = 8, pointed = false) {
   return pts;
 }
 
-/** Bogenfenster in der Wandebene: Scheibe und Rahmenband (G). */
+/** Bogenfenster in der Wandebene: Scheibe und Rahmenband (G); o.licht: nachts brennt dahinter Licht. */
 export function archWin(b, x, y, w, h, o = {}) {
   const { G } = b;
   const fw = o.fw ?? 0.12;
   const n = b.lod ? 6 : 10;
   const inner = arch(x, w, y, h, n, o.pointed);
   const outer = arch(x, w + 2 * fw, y - fw, h + 2 * fw, n, o.pointed);
-  G.extrude(inner, 0.014, 0.015, o.pane ?? mix(PAL.glass, PAL.glassDark, 0.45), { caps: 'f', sides: false, g: [1.15, 0.75] });
+  G.extrude(inner, 0.014, 0.015, o.pane ?? mix(PAL.glass, PAL.glassDark, 0.45), { caps: 'f', sides: false, g: [1.15, 0.75], licht: o.licht });
   G.extrude(outer, 0, b.lod ? 0.02 : 0.07, o.frame ?? PAL.stone, { caps: 'f', holes: [inner], sides: !b.lod });
   if (!b.lod && o.cross !== 0) {
     G.rect(x, y, 0.03, 0.07, h - 0.05, o.frame ?? PAL.stone);
@@ -1032,6 +1034,8 @@ export function hinterhaus(b, p) {
     if (k === 2) return mix(FENSTER.rollo, FENSTER.glas, 0.35);
     return FENSTER.glas;
   };
+  // (nachts Licht in drei von sieben, wie in den Häusern davor; ein dunkler Raum bleibt dunkel)
+  const licht = (x, y, was) => was !== FENSTER.raum && b.brennt(x, y);
   const doorI = p.door === false || p.tor ? -1 : p.door ?? Math.floor(cols / 2);
   for (let f = 0; f < floors; f++) {
     const y = base + f * fh + fh * 0.3;
@@ -1043,7 +1047,11 @@ export function hinterhaus(b, p) {
     if (p.band) {
       // Fensterband: drei Felder je Geschoss, leicht verschieden (Büros, Wohnblöcke)
       const bw = (w - 1.4) / 3;
-      for (let i = 0; i < 3; i++) G.rect(-w / 2 + 0.7 + bw * (i + 0.5), y, 0.02, bw - 0.08, wh, fuellung(i, f) === FENSTER.raum ? mix(FENSTER.raum, FENSTER.glas, 0.5) : FENSTER.glas, { g: [1.2, 0.75] });
+      for (let i = 0; i < 3; i++) {
+        const x = -w / 2 + 0.7 + bw * (i + 0.5);
+        const was = fuellung(i, f);
+        G.rect(x, y, 0.02, bw - 0.08, wh, was === FENSTER.raum ? mix(FENSTER.raum, FENSTER.glas, 0.5) : FENSTER.glas, { g: [1.2, 0.75], licht: licht(x, y, was) });
+      }
       continue;
     }
     for (let i = 0; i < cols; i++) {
@@ -1052,7 +1060,8 @@ export function hinterhaus(b, p) {
         G.rect(x, 0.05, 0.02, 1.1, Math.min(2.3, fh * 0.8), DOORS[(seed + i) % DOORS.length], { g: [0.9, 1.04] });
         continue;
       }
-      G.rect(x, y, 0.02, ww, wh, fuellung(i, f), { g: [1.2, 0.75] });
+      const was = fuellung(i, f);
+      G.rect(x, y, 0.02, ww, wh, was, { g: [1.2, 0.75], licht: licht(x, y, was) });
       if (floors <= 3) G.rect(x, y + wh - 0.1, 0.024, ww, 0.1, FENSTER.laibung, { k: 0.9 });
     }
   }

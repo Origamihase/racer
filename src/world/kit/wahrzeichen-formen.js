@@ -103,7 +103,8 @@ export const scaleP = (pts, sx, sz = sx) => pts.map(([x, z]) => [x * sx, z * sz]
  * Funktion (x, z) → y sein (schräge Dächer). Ein Ring darf zu einem Punkt schrumpfen (Spitzen). Seiten knicken
  * scharf, außer zwischen Nachbarseiten, deren Normalen weniger abweichen als o.smooth (cos des Winkels, 0,7 ≈ 45°).
  * o.top / o.bottom: Deckel (oben standardmäßig zu), o.capCol: seine Farbe. o.g: Verlauf [unten, oben] über alle
- * Ringe. col: eine Farbe oder eine je Band.
+ * Ringe. col: eine Farbe oder eine je Band. o.hell: je Seite, ob dort nachts Licht brennt (nur G, siehe fensterband; der
+ * Grundriss muss dafür schon nach außen zeigen: outward).
  */
 export function loft(part, rings, col, o = {}) {
   const n = rings[0][0].length;
@@ -153,6 +154,7 @@ export function loft(part, rings, col, o = {}) {
     const P = [];
     const N = [];
     const idx = [];
+    const hell = [];
     for (let i = 0; i < n; i++) {
       const j = (i + 1) % n;
       const a = soft(fn[i], fn[(i + n - 1) % n]);
@@ -160,9 +162,10 @@ export function loft(part, rings, col, o = {}) {
       const q = P.length / 3;
       P.push(...A[i], ...A[j], ...B[j], ...B[i]);
       N.push(...a, ...c, ...c, ...a);
-      idx.push(q, q + 1, q + 2, q, q + 2, q + 3);
+      (o.hell?.[i] ? hell : idx).push(q, q + 1, q + 2, q, q + 2, q + 3);
     }
     part.mesh(P, N, idx, Array.isArray(col) ? col[r] : col, oo);
+    if (hell.length) part.mesh(P, N, hell, Array.isArray(col) ? col[r] : col, { ...oo, licht: true });
   }
   const cap = (ring, up, c) => {
     const flat = ring.map(([x, , z]) => [x, z]);
@@ -191,18 +194,51 @@ export const prism = (part, pts, y0, y1, col, o) => loft(part, [[pts, y0], [pts,
 /** Spitze: Grundriss pts bei y0, läuft bis zur Höhe y1 in den Punkt (ax, az) zusammen (Pyramiden, Helme). */
 export const spire = (part, pts, y0, y1, col, o = {}) => loft(part, [[pts, y0], [pts.map(() => [o.ax ?? 0, o.az ?? 0]), y1]], col, { ...o, top: false });
 
+// Türme bei Nacht: Breite und Höhe eines Felds, in dem Licht brennt oder nicht (m)
+const FELD = 8;
+
+/**
+ * Ein Fensterband (G) um den Körper mit Grundriss ring (nach außen gerichtet: grow), von y0 bis y1. Nachts brennt in drei
+ * von sieben Feldern Licht (Bau.brennt), zeile zählt die Bänder von unten. Eine Seite wird nur geteilt, wo Hell an Dunkel
+ * grenzt. o.licht: false bleibt dunkel (Fugen, Zierstreifen), o.smooth und o.g wie bei loft.
+ */
+export function fensterband(b, ring, y0, y1, zeile, col, o = {}) {
+  const n = ring.length;
+  const lang = ring.map((p, i) => Math.hypot(ring[(i + 1) % n][0] - p[0], ring[(i + 1) % n][1] - p[1]));
+  const umfang = lang.reduce((a, l) => a + l, 0);
+  const spalten = Math.round(umfang / FELD);
+  const pts = [];
+  const hell = [];
+  let s = 0;
+  ring.forEach((p, i) => {
+    const q = ring[(i + 1) % n];
+    const k = Math.max(1, Math.round(lang[i] / FELD));
+    for (let j = 0; j < k; j++) {
+      // (nach dem Anteil am Umfang: ein runder Turm hat fern weniger Seiten als nah)
+      const an = o.licht !== false && b.brennt(Math.floor(((s + (lang[i] * (j + 0.5)) / k) / umfang) * spalten), zeile);
+      if (j && an === hell[hell.length - 1]) continue;
+      pts.push([p[0] + ((q[0] - p[0]) * j) / k, p[1] + ((q[1] - p[1]) * j) / k]);
+      hell.push(an);
+    }
+    s += lang[i];
+  });
+  loft(b.G, [[pts, y0], [pts, y1]], col, { smooth: o.smooth ?? 0.7, top: false, g: o.g, hell });
+}
+
 /**
  * Fensterbänder rund um einen senkrechten Körper mit Grundriss pts (G, glänzend): ab y0 alle step Meter ein Band
- * der Höhe h, solange es unter y1 endet; o.e Meter vor der Wand, o.smooth wie bei loft.
+ * der Höhe h, solange es unter y1 endet; o.e Meter vor der Wand, o.smooth und o.licht wie bei fensterband.
  */
 export function bands(b, pts, y0, y1, step, h, col, o = {}) {
   const ring = grow(pts, o.e ?? 0.08);
-  for (let y = y0; y + h <= y1 + 1e-6; y += step) loft(b.G, [[ring, y], [ring, y + h]], col, { smooth: o.smooth ?? 0.7, top: false, g: o.g });
+  // (nah stehen zwei Bänder, wo fern eines steht: Sie gehören zu derselben Zeile)
+  for (let y = y0, k = 0; y + h <= y1 + 1e-6; y += step, k++) fensterband(b, ring, y, y + h, b.lod ? k : k >> 1, col, o);
 }
 
 /**
  * Senkrechte Fensterschlitze (G) auf jeder Seite von pts, die länger als o.min (4 m) ist: Breite sw, Abstand step,
- * von y0 bis y1, o.e Meter vor der Wand, mindestens o.margin vom Seitenende.
+ * von y0 bis y1, o.e Meter vor der Wand, mindestens o.margin vom Seitenende. Nachts brennt in drei von sieben Feldern
+ * Licht, ein Schlitz geht über viele Geschosse (nah stehen zwei, wo fern einer steht: dieselbe Spalte).
  */
 export function slots(b, pts, y0, y1, step, sw, col, o = {}) {
   const p = outward(pts);
@@ -226,7 +262,16 @@ export function slots(b, pts, y0, y1, step, sw, col, o = {}) {
       const cz = a[1] + dz * t + nz * e;
       const hx = (dx * sw) / 2;
       const hz = (dz * sw) / 2;
-      b.G.mesh([cx - hx, y0, cz - hz, cx + hx, y0, cz + hz, cx + hx, y1, cz + hz, cx - hx, y1, cz - hz], [nx, 0, nz, nx, 0, nz, nx, 0, nz, nx, 0, nz], [0, 1, 2, 0, 2, 3], col, o);
+      const zeilen = Math.max(1, Math.round((y1 - y0) / FELD));
+      const an = (r) => b.brennt(i * 50 + (b.lod ? k : k >> 1), r);
+      let r = 0;
+      while (r < zeilen) {
+        const u = r;
+        do r++;
+        while (r < zeilen && an(r) === an(u));
+        const [ya, yb] = [u, r].map((v) => y0 + ((y1 - y0) * v) / zeilen);
+        b.G.mesh([cx - hx, ya, cz - hz, cx + hx, ya, cz + hz, cx + hx, yb, cz + hz, cx - hx, yb, cz - hz], [nx, 0, nz, nx, 0, nz, nx, 0, nz, nx, 0, nz], [0, 1, 2, 0, 2, 3], col, { ...o, gy: [y0, y1], licht: an(u) });
+      }
     }
   }
 }

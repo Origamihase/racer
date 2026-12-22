@@ -1835,7 +1835,7 @@ export class Bau {
     }
     if (this.lod === 0) return this.winA(x, y, w, h, o);
     // Fernform: Scheibe und flacher Rahmen aus vier Streifen (überlappt die Scheibe nicht, also flimmert nichts)
-    G.rect(x, y, 0.015, w, h, pc, { g: [1.12, 0.7], licht: o.shop || this.fensterWahl(x, y) < LICHT_AN });
+    G.rect(x, y, 0.015, w, h, pc, { g: [1.12, 0.7], licht: o.shop || this.brennt(x, y) });
     G.rect(x, y + h, 0.015, w + 2 * fw, fw, fc);
     G.rect(x, y - fw, 0.015, w + 2 * fw, fw, fc);
     G.rect(x - w / 2 - fw / 2, y, 0.015, fw, h, fc);
@@ -1854,6 +1854,29 @@ export class Bau {
   fensterWahl(x, y) {
     const e = this.m.elements;
     return (((Math.round((e[12] + x) * 7.3) * 73856093) ^ (Math.round(y * 5.1) * 19349663) ^ (Math.round(e[14] * 7.3) * 83492791)) >>> 0) % 7;
+  }
+
+  /** Brennt nachts Licht im Fenster bei (x, y), im Feld x der Zeile y einer Fassade? In drei von sieben. */
+  brennt(x, y) {
+    return this.fensterWahl(x, y) < LICHT_AN;
+  }
+
+  /**
+   * Fensterband aus n Feldern, z vor der Wand: Mitte x, Unterkante y, w × h. Nachts brennt in drei von sieben Feldern
+   * Licht; nebeneinander gleiche sind eine Fläche. o.zeile (sonst y) nennt das Geschoss: Fasst die Fernform zwei zu einem
+   * Band zusammen, haben nah beide dieselbe Zeile, sonst gingen beim Näherkommen andere Lichter an. o.licht: false bleibt
+   * dunkel.
+   */
+  glasband(x, y, z, w, h, col, n, o = {}) {
+    const an = (i) => o.licht !== false && this.brennt(i, o.zeile ?? y);
+    let i = 0;
+    while (i < n) {
+      const a = i;
+      do i++;
+      while (i < n && an(i) === an(a));
+      this.G.rect(x - w / 2 + ((a + i) / 2) * (w / n), y, z, ((i - a) * w) / n, h, col, { g: o.g, licht: an(a) });
+    }
+    return this;
   }
 
   /**

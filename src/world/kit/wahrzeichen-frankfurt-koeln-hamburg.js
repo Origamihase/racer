@@ -4,7 +4,7 @@
 // (wahrzeichen-liste.js) in der Reihenfolge, in der landmarks.js die Teile lädt.
 import { PAL, CITY, mix } from './citycore.js';
 import { arch, archWin, clock } from './town.js';
-import { TAU, chamfer, rrect, ngon, circle, halfDisc, grow, move, loft, prism, spire, bands, slots, mast, GLASS, WATER, QUAY } from './wahrzeichen-formen.js';
+import { TAU, chamfer, rrect, ngon, circle, halfDisc, grow, move, loft, prism, spire, bands, fensterband, slots, mast, GLASS, WATER, QUAY } from './wahrzeichen-formen.js';
 import { landmark } from './wahrzeichen-liste.js';
 
 // =============================================================================================================
@@ -36,7 +36,7 @@ function messeturm(b) {
   bands(b, cyl, 152, 182, near ? 4 : 8, near ? 1.6 : 3, slot, { smooth: 0.8 });
   if (near) {
     // Stufen des Mittelteils bekommen dunkle Fugen, damit man sie aus der Ferne liest
-    bands(b, rrect(54, 54, 0.1, 1), 17.5, 18.5, 4, 1, 0x8f4538, { e: 0.06 });
+    bands(b, rrect(54, 54, 0.1, 1), 17.5, 18.5, 4, 1, 0x8f4538, { e: 0.06, licht: false });
     G.box(0, 0.2, 27.1, 12, 6, 0.3, GLASS);
   }
   return { w: 54, d: 54, h: 219 };
@@ -166,7 +166,7 @@ function skyper(b) {
   // Dach schräg angeschnitten: zur runden Seite hin 7 m niedriger
   const top = (x, z) => H - 7 * Math.min(1, Math.hypot(x + R / 2, z + R / 2 + 4) / R);
   loft(F, [[ring, 0], [ring, top]], 0x8fb0cc, { smooth: 0.8, g: [0.84, 1.06] });
-  for (let y = 6; y < H - 10; y += near ? 5.4 : 10.8) loft(G, [[grow(ring, 0.08), y], [grow(ring, 0.08), y + (near ? 0.7 : 1.3)]], 0xe3e8ea, { smooth: 0.8, top: false });
+  for (let y = 6; y < H - 10; y += near ? 5.4 : 10.8) fensterband(b, grow(ring, 0.08), y, y + (near ? 0.7 : 1.3), Math.floor((y - 6) / 10.8), 0xe3e8ea, { smooth: 0.8 });
   if (near) {
     // Villa mit Walmdach vor dem Turm
     F.box(-16, 0, 6, 18, 11, 12, 0xeadfc8);
@@ -293,7 +293,7 @@ function omniturm(b) {
   for (let y = 4; y < 158; y += near ? 4 : 8) {
     const dx = y > 64 && y < 96 ? 4 : 0;
     if ((y > 58 && y < 70) || (y > 88 && y < 100)) continue;
-    loft(b.G, [[grow(pts(dx), 0.08), y], [grow(pts(dx), 0.08), y + (near ? 1.5 : 2.8)]], 0x6f8296, { top: false });
+    fensterband(b, grow(pts(dx), 0.08), y, y + (near ? 1.5 : 2.8), (y - 4) >> 3, 0x6f8296, { smooth: 2 });
   }
   return { w: 32, d: 26, h: 161 };
 }
@@ -305,7 +305,7 @@ function europaturm(b) {
   const seg = near ? 16 : 10;
   F.lathe(0, 0, 0, [[13, 0], [11, 40], [8, 150], [7.6, 186]], 0xd6cfc2, { seg, top: false });
   F.lathe(0, 186, 0, [[7.6, 0], [22, 7], [23, 10], [22, 13], [16, 18], [7, 20]], 0xb9b4ac, { seg: near ? 24 : 12 });
-  G.lathe(0, 194.5, 0, [[23.15, 0], [23.15, 2.6]], 0x6f7d8b, { seg: near ? 24 : 12, top: false });
+  G.lathe(0, 194.5, 0, [[23.15, 0], [23.15, 2.6]], 0x6f7d8b, { seg: near ? 24 : 12, top: false, licht: true });
   F.lathe(0, 206, 0, [[6.5, 0], [5.5, 14]], 0xcfc8bc, { seg });
   mast(b, 0, 220, 0, 67, 2.6, 0.7, 0xd3d5d8);
   return { w: 46, d: 46, h: 287 };
@@ -863,7 +863,7 @@ landmark('elbphilharmonie', { places: ['Hamburg'], slot: 'skyline', title: 'Elbp
     };
     const [f0, b0] = edge(0);
     prism(F, [...f0, ...b0], 0, 37, 0x94503f, { g: [0.8, 1.02] });
-    for (let r = 0; r < (near ? 3 : 1); r++) for (let i = 0; i < (near ? 28 : 10); i++) G.rect(-58 + (i + 0.5) * (116 / (near ? 28 : 10)), 9 + r * 9, 0.04, near ? 1.4 : 3, near ? 1.4 : 1.6, 0x4a3c3a);
+    for (let r = 0; r < (near ? 3 : 1); r++) for (let i = 0; i < (near ? 28 : 10); i++) G.rect(-58 + (i + 0.5) * (116 / (near ? 28 : 10)), 9 + r * 9, 0.04, near ? 1.4 : 3, near ? 1.4 : 1.6, 0x4a3c3a, { licht: b.brennt(i, r) });
     // Plaza: helle Fuge
     const [f1, b1] = edge(1.5);
     prism(F, [...f1, ...b1], 37, 38.5, 0xe8dccb);
@@ -893,7 +893,7 @@ landmark('elbphilharmonie', { places: ['Hamburg'], slot: 'skyline', title: 'Elbp
       const top = roof(x) - 3;
       for (let y = 40, r = 0; y < top; y += near ? 3.2 : 9.6, r++) {
         const h = Math.min(near ? 3 : 9.2, top - y);
-        G.rect(x, y, -3.9, 112 / cols - 0.25, h, (i * 7 + r * 3) % 5 < 2 ? 0xdce6ee : 0xc2d2de, { g: [0.95, 1.08] });
+        G.rect(x, y, -3.9, 112 / cols - 0.25, h, (i * 7 + r * 3) % 5 < 2 ? 0xdce6ee : 0xc2d2de, { g: [0.95, 1.08], licht: b.brennt(i, r) });
       }
     }
     if (near) for (const [x, y] of [[-40, 66], [-26, 58], [-8, 50], [6, 62], [20, 54], [34, 47], [48, 58]]) G.disc(x, y, -3.85, 1.9, 0x8ea7ba, { seg: 12 });

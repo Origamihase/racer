@@ -89,33 +89,23 @@ function railing(b, a, c, y, h = 1.1) {
     for (let i = 0; i <= n; i++) F.box(0, 0, -len / 2 + (len * i) / n, 0.05, h - 0.06, 0.05, C.rail, { skip: 'tb' });
   });
 }
-/** Fensterband an der Wand x = sx · w (Vorderseite nach außen) von z0 bis z1: nah einzelne Scheiben, fern ein Band. */
-function windowsX(b, sx, w, z0, z1, y, h, near, pane = 1.7) {
-  const { G } = b;
-  const len = Math.abs(z1 - z0);
-  b.at(sx * (w + 0.012), 0, (z0 + z1) / 2, sx * Math.PI / 2, () => {
-    if (!near) {
-      G.rect(0, y, 0, len - 0.8, h, C.glass, { g: [1.1, 0.82] });
-      return;
-    }
-    const n = Math.max(1, Math.floor((len - 0.6) / (pane + 0.35)));
-    const step = (len - 0.6) / n;
-    for (let i = 0; i < n; i++) G.rect(-len / 2 + 0.3 + step * (i + 0.5), y, 0, step - 0.35, h, C.glass, { g: [1.12, 0.8] });
-  });
+/**
+ * Fensterband der Länge len auf der Wandebene um x = 0: nah einzelne Scheiben, fern ein Band. Nachts brennt in drei von
+ * sieben Scheiben Licht wie in den Häusern der Orte, nah und fern in denselben; licht: false bleibt dunkel.
+ */
+function scheiben(b, len, y, h, near, pane, licht) {
+  const n = Math.max(1, Math.floor((len - 0.6) / (pane + 0.35)));
+  const step = (len - 0.6) / n;
+  if (!near) b.glasband(0, y, 0, len - 0.8, h, C.glass, n, { g: [1.1, 0.82], licht });
+  else for (let i = 0; i < n; i++) b.G.rect(-len / 2 + 0.3 + step * (i + 0.5), y, 0, step - 0.35, h, C.glass, { g: [1.12, 0.8], licht: licht && b.brennt(i, y) });
+}
+/** Fensterband an der Wand x = sx · w (Vorderseite nach außen) von z0 bis z1. */
+function windowsX(b, sx, w, z0, z1, y, h, near, pane = 1.7, licht = true) {
+  b.at(sx * (w + 0.012), 0, (z0 + z1) / 2, sx * Math.PI / 2, () => scheiben(b, Math.abs(z1 - z0), y, h, near, pane, licht));
 }
 /** Dasselbe an der Wand z (Vorderseite nach sz) von x0 bis x1. */
-function windowsZ(b, sz, z, x0, x1, y, h, near, pane = 1.7) {
-  const { G } = b;
-  const len = Math.abs(x1 - x0);
-  b.at((x0 + x1) / 2, 0, z + sz * 0.012, sz > 0 ? 0 : Math.PI, () => {
-    if (!near) {
-      G.rect(0, y, 0, len - 0.8, h, C.glass, { g: [1.1, 0.82] });
-      return;
-    }
-    const n = Math.max(1, Math.floor((len - 0.6) / (pane + 0.35)));
-    const step = (len - 0.6) / n;
-    for (let i = 0; i < n; i++) G.rect(-len / 2 + 0.3 + step * (i + 0.5), y, 0, step - 0.35, h, C.glass, { g: [1.12, 0.8] });
-  });
+function windowsZ(b, sz, z, x0, x1, y, h, near, pane = 1.7, licht = true) {
+  b.at((x0 + x1) / 2, 0, z + sz * 0.012, sz > 0 ? 0 : Math.PI, () => scheiben(b, Math.abs(x1 - x0), y, h, near, pane, licht));
 }
 
 // =================================================================================================================
@@ -305,10 +295,11 @@ function ferry(b, bow) {
       F.box(s * 10.5, 14.2, -24, 3.8, 2.7, 4, C.white, { skip: 'b' + (s > 0 ? 'l' : 'r') });
       flat(F, s > 0 ? 8.67 : -12.4, s > 0 ? 12.4 : -8.67, -22, -26, 14.2, C.white, true);
     }
-    windowsZ(b, -1, -26, -12.4, 12.4, 15.1, 1.35, near, 1.2);
+    // (die Brücke bleibt nachts dunkel, wie auf jedem Schiff: Sonst sähe man von dort nicht hinaus)
+    windowsZ(b, -1, -26, -12.4, 12.4, 15.1, 1.35, near, 1.2, false);
     for (const s of [-1, 1]) {
       b.at(s * 12.41, 0, -24, s * Math.PI / 2, () => b.G.rect(0, 15.1, 0, 3.2, 1.35, C.glass, { g: [1.12, 0.8] }));
-      windowsX(b, s, 8.6, -16.4, -22, 15.1, 1.35, near, 1.2);
+      windowsX(b, s, 8.6, -16.4, -22, 15.1, 1.35, near, 1.2, false);
     }
     F.box(0, 16.9, -21, 17.4, 0.2, 10.2, C.deckLight);
     F.cyl(0, 17.1, -19, 0.2, 0.13, 7.2, C.rail, { seg: near ? 8 : 5 });
@@ -425,8 +416,9 @@ defs.checkin_kabine = {
     F.rbox(0, 0, 0, 1.6, 2.5, 3.0, 0.12, C.booth, { seg: near ? 2 : 1, ks: [0.9, 1] });
     F.rbox(0, 2.5, 0, 2.1, 0.22, 3.6, 0.12, C.boothRoof, { seg: near ? 2 : 1, bottom: true });
     // Schalter zur Fahrbahn (−x), kleine Fenster an den Enden, Tür hinten
-    b.at(-0.8, 0, 0, -Math.PI / 2, () => G.rect(0, 1.0, 0.012, 2.4, 1.15, C.glassLight, { g: [1.12, 0.8] }));
-    for (const sz of [-1, 1]) b.at(0, 0, sz * 1.5, sz > 0 ? 0 : Math.PI, () => G.rect(0, 1.0, 0.012, 1.1, 1.15, C.glassLight, { g: [1.12, 0.8] }));
+    // (nachts hell: Dort sitzt jemand)
+    b.at(-0.8, 0, 0, -Math.PI / 2, () => G.rect(0, 1.0, 0.012, 2.4, 1.15, C.glassLight, { g: [1.12, 0.8], licht: true }));
+    for (const sz of [-1, 1]) b.at(0, 0, sz * 1.5, sz > 0 ? 0 : Math.PI, () => G.rect(0, 1.0, 0.012, 1.1, 1.15, C.glassLight, { g: [1.12, 0.8], licht: true }));
     b.at(0.8, 0, 0.6, Math.PI / 2, () => G.rect(0, 0.04, 0.012, 0.85, 2.05, C.door));
     // Schranke an der Fahrbahn, offen: der Baum steht schräg nach oben
     F.box(-1.05, 0, 1.3, 0.34, 1.0, 0.34, C.booth, { skip: 'b' });
@@ -465,7 +457,8 @@ defs.terminalhaus = {
       const x = -((cols - 1) / 2) * cw + i * cw;
       for (const [y0, hh] of [[0.25, 3.3], [4.05, 2.9]]) {
         const door = i === (cols - 1) / 2 && y0 < 1;
-        G.rect(x, y0, 0.02, cw - 0.16, hh, door ? C.glass : C.glassLight, { g: [1.12, 0.8] });
+        // (nachts: die Halle unten hell wie ein Schaufenster, oben die Büros)
+        G.rect(x, y0, 0.02, cw - 0.16, hh, door ? C.glass : C.glassLight, { g: [1.12, 0.8], licht: y0 < 1 || b.brennt(x, y0) });
       }
       if (near) F.box(x - cw / 2, 0, 0.05, 0.12, h - 1.3, 0.1, C.frame, { skip: 'bk' });
     }
@@ -793,7 +786,7 @@ defs.tower = {
     const near = !b.lod;
     const seg = near ? 12 : 8;
     F.box(0, 0, 3, 12, 6, 8, AIR.tower, { skip: 'b', g: [0.9, 1.02] });
-    if (near) for (const x of [-3.5, 0, 3.5]) b.at(x, 0, 7.01, 0, () => G.rect(0, 2.2, 0, 2.6, 1.6, C.glassLight, { g: [1.12, 0.8] }));
+    if (near) for (const x of [-3.5, 0, 3.5]) b.at(x, 0, 7.01, 0, () => G.rect(0, 2.2, 0, 2.6, 1.6, C.glassLight, { g: [1.12, 0.8], licht: b.brennt(0, 2) }));
     F.lathe(0, 0, 0, [[2.6, 0], [2.2, 27], [3.2, 28.5], [3.6, 29.5]], AIR.tower, { seg, top: false });
     // Kanzel: achteckig verglast, Dach mit Antennen
     F.lathe(0, 29.5, 0, [[3.6, 0], [4.6, 0.6]], AIR.cab, { seg: 8, facet: true, top: false });
@@ -904,7 +897,7 @@ defs.shuttle_wagen = {
     F.box(0, y0 + 4.9, 0, 3.2, 0.25, l - 1.2, ZUG.roofGrey);
     for (const s of [-1, 1]) {
       F.box(s * 2.0, y0 + 0.75, 0, 0.04, 0.35, l - 1.4, ZUG.shuttleBand);
-      if (near) for (const y of [1.55, 4.0]) windowsX(b, s, 2.0, l / 2 - 1.2, -l / 2 + 1.2, y0 + y - 0.75, 0.5, near, 0.9);
+      if (near) for (const y of [1.55, 4.0]) windowsX(b, s, 2.0, l / 2 - 1.2, -l / 2 + 1.2, y0 + y - 0.75, 0.5, near, 0.9, false);
     }
     // Übergänge zum nächsten Wagen
     for (const sz of [-1, 1]) F.box(0, y0 + 0.4, sz * (l / 2 - 0.15), 2.6, 4.2, 0.3, C.soot, { skip: 'b' });

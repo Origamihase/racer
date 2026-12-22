@@ -113,7 +113,7 @@ export function registerNordenOsten(T) {
     F.box(30, 15.4, -48, 20, 0.6, 44, C.marble);
     F.box(30, 0.4, -50, 20, 15, 40, C.marbleDark, { skip: 'fbt' });
     b.at(30, 0, -30, 0, () => {
-      G.rect(0, 0.4, 0, 20, 15, C.glass, { g: [1.12, 0.78] });
+      G.rect(0, 0.4, 0, 20, 15, C.glass, { g: [1.12, 0.78], licht: true }); // (das Foyer leuchtet abends)
       if (near) for (let i = 1; i < 8; i++) G.rect(-10 + i * 2.5, 0.4, 0.02, 0.16, 15, C.aluDark);
     });
     // Bühnenturm mit senkrechten Lamellen
@@ -319,7 +319,7 @@ export function registerNordenOsten(T) {
         const bx = x + (w / (n + 1)) * (k + 1);
         const col = C.balcony[(nb++ * 3) % C.balcony.length];
         F.box(bx, top + 3.6, -32.4, 2.2, 2.6, 1.2, col, { g: [0.86, 1.05] });
-        G.rect(bx, top + 4.4, -31.78, 1.7, 1.3, C.pane, { g: [1.1, 0.8] });
+        G.rect(bx, top + 4.4, -31.78, 1.7, 1.3, C.pane, { g: [1.1, 0.8], licht: b.brennt(bx, top) });
       }
       x += w;
     }
@@ -373,12 +373,12 @@ export function registerNordenOsten(T) {
         const wx = i % 2 ? [-2.1, 0] : [0, 2.1];
         for (const x0 of wx) {
           G.rect(x0, 1.5, 0.03, 1.2, 2.0, C.white);
-          G.rect(x0, 1.6, 0.05, 1.0, 1.8, C.pane, { g: [1.1, 0.75] });
+          G.rect(x0, 1.6, 0.05, 1.0, 1.8, C.pane, { g: [1.1, 0.75], licht: b.brennt(x0, 1.6) });
         }
         for (const [y, h] of [[4.8, 3.0], [8.5, 2.2], [11.2, 0.9]]) {
           for (const x0 of [-2.4, 0, 2.4]) {
             if (near) G.rect(x0, y - 0.1, 0.03, 1.32, h + 0.2, C.white);
-            G.rect(x0, y, 0.05, 1.12, h, C.pane, { g: [1.1, 0.75] });
+            G.rect(x0, y, 0.05, 1.12, h, C.pane, { g: [1.1, 0.75], licht: b.brennt(x0, y) });
             if (near && h > 2.5) G.rect(x0, y + h * 0.5, 0.06, 1.12, 0.06, C.white);
           }
         }
@@ -471,7 +471,7 @@ export function registerNordenOsten(T) {
       b.gable(cx, y0 + h, -66, w, 16, 5, rc, { axis: 'x', oe: 0.4, og: 0.3, ridge: near });
       b.at(cx, 0, -58, 0, () => {
         const n = Math.floor(w / 3.2);
-        for (let r = 0; r < Math.floor((h - 1) / 3.4); r++) for (let i = 0; i < n; i++) G.rect(-w / 2 + (i + 0.5) * (w / n), y0 + 1.4 + r * 3.4, 0.03, 1.1, 1.9, C.pane);
+        for (let r = 0; r < Math.floor((h - 1) / 3.4); r++) for (let i = 0; i < n; i++) G.rect(-w / 2 + (i + 0.5) * (w / n), y0 + 1.4 + r * 3.4, 0.03, 1.1, 1.9, C.pane, { licht: b.brennt(i, r) });
       });
     };
     front(-90, -40, 14, C.roofG);
@@ -535,7 +535,7 @@ export function registerNordenOsten(T) {
     // oberste Kugel mit Fensterband, Stützen: Mittelrohr und drei Doppelbeine zu den unteren Kugeln
     const topP = pts.reduce((p, q) => (q[1] > p[1] ? q : p));
     const lowP = pts.reduce((p, q) => (q[1] < p[1] ? q : p));
-    G.lathe(topP[0], topP[1] - 0.6, topP[2], [[r + 0.04, 0], [r - 0.15, 1.6]], C.pane, { seg: ws, top: false });
+    G.lathe(topP[0], topP[1] - 0.6, topP[2], [[r + 0.04, 0], [r - 0.15, 1.6]], C.pane, { seg: ws, top: false, licht: true });
     F.cyl(lowP[0], 0.1, lowP[2], 1.8, 1.8, lowP[1] - r * 0.8, C.steelDark, { seg: near ? 10 : 6 });
     const lower = pts.filter((p) => p !== lowP && p[1] < cy - 1).sort((p, q) => p[1] - q[1]).slice(0, 3);
     for (const p of lower) {
