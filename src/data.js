@@ -755,7 +755,7 @@ export const CHAT = {
     'Ich leg {betrag} drauf, wenn {wenn}', 'Deal: {betrag} in die Kasse, sobald {wenn}'],
   speedMark: ['{kmh} km/h! 🚀', 'Tempo {kmh}, festhalten!', '{kmh}!!! Der Akku weint',
     '{kmh} km/h. Mini Adam hat die Gefahr heruntergespielt 😂', 'Tacho sagt {kmh} 👀', '{kmh} km/h und das Plüsch flattert'],
-  stuck: ['Wir kleben am Vordermann 😅', 'Linke Spur freischalten, schnell! 🙏', 'Schöne Rückleuchten, aber …',
+  stuck: ['Wir kleben am Vordermann 😅', '[ab] Jetzt bräuchten wir die linke Spur 🙏', 'Schöne Rückleuchten, aber …',
     'Der vor uns hat es nicht eilig', 'Ich kenn sein Kennzeichen schon auswendig'],
   clean: ['Sauber gefahren 👌', 'Zu sauber für die Clip-Compilation 😂', 'Fahrschule Mini Adam', 'So fährt ein Profi',
     'Lack wie neu ✨'],
@@ -806,7 +806,7 @@ export const CHAT = {
   crash: ['Rezeption!', 'Uff 🙈', 'Polizei Gifhorn ist informiert 🚓', 'Hat das die Polizei Gifhorn gesehen? 🚓', 'Blechschaden!',
     'Zum Glück hat das niemand im Stream gesehen 😂', 'Eskalation! 😂', 'Spielstopp! 🛑'],
   // frontal in den Gegenverkehr (Game.onCrash, ev.headOn): Schreck und Werkstatt, nie Verletzungen
-  frontal: ['FRONTAL 😱', 'Gegenverkehr heißt GEGEN-Verkehr 😅', 'Rechts fahren, Adam!!!',
+  frontal: ['FRONTAL 😱', 'Gegenverkehr heißt GEGEN-Verkehr 😅', 'Andere Seite, Adam!!!',
     'Das wird eine teure Werkstatt 💸', 'Stoßstange an Stoßstange 🙈', 'Spielstopp! Officer! 🛑',
     'Werkstatt-Termin ist gebucht 😂', 'Die Spur gehört dem anderen!', 'Pflaster für den Tesla! 🩹',
     'James schreibt schon die Rechnung'],
@@ -884,6 +884,11 @@ export const CHAT = {
     'Jetzt wird gezahlt 😂', 'Challenge geschafft!'],
   rahmen: ['Schöner Rahmen 😂', 'Ich sehe nichts mehr', 'Bestes Geld ever', 'Danke für den Rahmen!',
     'Ich seh nur noch Rahmen und einen halben Tesla', 'Noch ein Rahmen und wir fahren nach Gehör'],
+  // … und was nur zu genau einem davon passt (RAHMEN chat, Game.rahmenSpruch), alles in data-chat.js. (22.12.2026: Zum
+  // Burger-Rahmen rief der Chat „Pommes-Rahmen!“, etwa jede dritte Zeile nannte einen anderen als den im Bild)
+  rahmenRosen: [], rahmenCocktail: [], rahmenPommes: [], rahmenPappkarton: [], rahmenHaelfte: [], rahmenElsa: [],
+  rahmenBurger: [], rahmenCandy: [], rahmenBausteine: [], rahmenBriefmarken: [], rahmenChips: [], rahmenKeineRechte: [],
+  rahmenKuerbis: [],
   // „5 Cent, wenn du …“: ein Meme aus dem Stream. Ein Zuschauer bietet lächerliche 5 Cent für eine Albernheit – immer
   // genau 5 Cent, das ist der Witz. Mini Adam geht nie darauf ein (kein Geld, keine Aufgabe, keine Antwort von OMI
   // oder dem Sprachstudio); nur der Chat legt noch 2 Cent drauf oder frotzelt. Jedes Angebot höchstens einmal je Stream.
@@ -1687,21 +1692,22 @@ export const BOARD = {
 // Rahmen-Einblendungen (Preise wie im Live-Bereich)
 // Zwischen zwei Rahmen vergehen mindestens min Sekunden der Ereignis-Uhr – weit mehr, als der längste dauert: Zwei
 // sind nie zugleich im Bild, und was die Sicht absichtlich verdeckt (COVERS in ui/sicht.js), bleibt eine kurze Ausnahme
+// chat: der Topf in CHAT mit dem, was nur zu diesem passt · nurEigen: kein Rahmen ums Bild – der Chat sagt nur Eigenes dazu
 export const RAHMEN_GAP = { min: 75, max: 130 };
 export const RAHMEN = [
-  { id: 'rosen', name: 'Rosenrahmen', price: 12.0, dur: 9 },
-  { id: 'cocktail', name: 'Cocktail-Rahmen', price: 10.0, dur: 8 },
-  { id: 'pommes', name: 'Pommes-Rahmen', price: 5.0, dur: 7 },
-  { id: 'pappkarton', name: 'Pappkartonhaufen', price: 10.0, dur: 8 },
-  { id: 'haelfte', name: 'Bildhälfte abdecken', price: 10.0, dur: 3.5 },
-  { id: 'elsa', name: 'Elsa auf den Bildschirm zaubern', price: 2.9, dur: 6 },
-  { id: 'burger', name: 'Burger-Rahmen', price: 14.0, dur: 8 },
-  { id: 'candy', name: 'Candy-Rahmen', price: 10.0, dur: 8 },
-  { id: 'lego', name: 'Baustein-Rahmen', price: 12.0, dur: 8 },
-  { id: 'briefmarken', name: 'Briefmarken-Rahmen', price: 10.01, dur: 8 },
-  { id: 'chips', name: 'Chipsrahmen', price: 5.0, dur: 7 },
-  { id: 'keinerechte', name: 'Keine-Rechte-Bildrahmen', price: 10.0, dur: 7 },
-  { id: 'kuerbis', name: 'Kürbis im Stream', price: 4.9, dur: 6 },
+  { id: 'rosen', name: 'Rosenrahmen', price: 12.0, dur: 9, chat: 'rahmenRosen' },
+  { id: 'cocktail', name: 'Cocktail-Rahmen', price: 10.0, dur: 8, chat: 'rahmenCocktail' },
+  { id: 'pommes', name: 'Pommes-Rahmen', price: 5.0, dur: 7, chat: 'rahmenPommes' },
+  { id: 'pappkarton', name: 'Pappkartonhaufen', price: 10.0, dur: 8, chat: 'rahmenPappkarton' },
+  { id: 'haelfte', name: 'Bildhälfte abdecken', price: 10.0, dur: 3.5, chat: 'rahmenHaelfte' },
+  { id: 'elsa', name: 'Elsa auf den Bildschirm zaubern', price: 2.9, dur: 6, chat: 'rahmenElsa', nurEigen: true },
+  { id: 'burger', name: 'Burger-Rahmen', price: 14.0, dur: 8, chat: 'rahmenBurger' },
+  { id: 'candy', name: 'Candy-Rahmen', price: 10.0, dur: 8, chat: 'rahmenCandy' },
+  { id: 'lego', name: 'Baustein-Rahmen', price: 12.0, dur: 8, chat: 'rahmenBausteine' },
+  { id: 'briefmarken', name: 'Briefmarken-Rahmen', price: 10.01, dur: 8, chat: 'rahmenBriefmarken' },
+  { id: 'chips', name: 'Chipsrahmen', price: 5.0, dur: 7, chat: 'rahmenChips' },
+  { id: 'keinerechte', name: 'Keine-Rechte-Bildrahmen', price: 10.0, dur: 7, chat: 'rahmenKeineRechte' },
+  { id: 'kuerbis', name: 'Kürbis im Stream', price: 4.9, dur: 6, chat: 'rahmenKuerbis', nurEigen: true },
 ];
 
 // ---------------------------------------------------------------------------
