@@ -3,7 +3,8 @@
 // Satz, und die „Frequenzen“ sind weg: Rauschen, kein Chat, kein Radio. Drei Sekunden später sagt OMI den Kompromiss, der
 // Hausmeister winkt, und unten rechts erscheint ein Selfie vor La Famila (main/selfie.js). Wer ihm hupt, gibt ihm fünf
 // Sterne. Ist Gifhorn das Ziel, hat er das letzte Wort der Folge BrunnenTV: Kaum ist „Schöner Brunnen!“ gerufen, soll die
-// Kamera aus (nachRuf). In allen anderen Orten fragt ab und zu einer, ob es dort auch ein La Famila gibt.
+// Kamera aus (nachRuf). In allen anderen Orten fragt ab und zu einer, ob es dort auch ein La Famila gibt, und unterwegs
+// erkennt der Chat den Lkw des Markts und den Transporter des Hausmeisters.
 //
 // Eigener Zufall (je Stream neu gesät) wie bei den übrigen Gags (gags.js): Er zieht nie aus Math.random. Ohne gebaute Orte
 // (world.hausmeister fehlt, die Prüfstände des Streams) spielt nur die Frage aus den anderen Orten.
@@ -20,13 +21,15 @@ import { laFamilaOf } from '../world/xxl/lafamila.js';
  * ausruf: Der Lautsprecher ruft weit Meter oder sek Sekunden vor dem Hausmeister (was weiter ist), frühestens ab Sekunden
  * nach Streambeginn, und nur, wenn bis zu dessen Ruf noch luft Sekunden bleiben · ruf: Der Hausmeister ruft weit Meter oder
  * sek Sekunden, ehe der Wagen bei ihm ist (dann steht er bis zum letzten Wort gut sichtbar vor ihm), am Startort frühestens
- * start Sekunden nach dem Losfahren; redet gerade jemand (nach einer Folge mit Rubrik OMI), wartet er höchstens warten
- * Sekunden und bis vorbei Meter hinter sich · weg: so lange (s) sind die Frequenzen weg, foto: so viele Sekunden davor
- * entsteht das Selfie (das Rauschen deckt den Ruckler) · nach: so lange (s) nach einer Szene ist Ruhe · wieder: so lange
- * (s) löscht er danach nicht noch einmal, dann winkt er nur (nah: ab so vielen Metern) · funkloch: So lange (s) kommt
- * danach auch kein echtes · hupe: Hupen gilt ihm, solange er ruft und alle über ihn reden, sonst von vor Metern davor bis
- * [m, dazu s] dahinter · lohn: so viel Euro spendet jemand dafür · frage: in anderen Orten der erste nach erst Sekunden,
- * dann alle pause Sekunden; rest: nur, wenn der Wagen noch so viele Sekunden im Ort ist; takt: von Zeile zu Zeile.
+ * start Sekunden nach dem Losfahren; redet gerade jemand, wartet er höchstens warten Sekunden und bis vorbei Meter hinter
+ * sich · weg: so lange (s) sind die Frequenzen weg, foto: so viele Sekunden davor entsteht das Selfie (das Rauschen deckt
+ * den Ruckler) · nach: so lange (s) nach einer Szene ist Ruhe · wieder: so lange (s) löscht er danach nicht noch einmal,
+ * dann winkt er nur (nah: ab so vielen Metern) · funkloch: So lange (s) kommt danach auch kein echtes · hupe: Hupen gilt
+ * ihm, solange er ruft und alle über ihn reden, sonst von vor Metern davor bis [m, dazu s] dahinter · lohn: so viel Euro
+ * spendet jemand dafür · frage: in anderen Orten der erste nach erst Sekunden, dann alle pause Sekunden; rest: nur, wenn
+ * der Wagen noch so viele Sekunden im Ort ist; takt: von Zeile zu Zeile · wagen: Der Chat erkennt den Lkw und den
+ * Transporter, wenn das Heck von … bis Meter vor Mini Adam ist (lesen kann man es bei 1280 × 720 ab rund 35 m, in Full HD
+ * ab 50 m), danach fragt ruhe Sekunden lang niemand; hoch: Was so hoch ist (m), verdeckt sie.
  */
 export const FAMILA = {
   ausruf: { weit: 120, sek: 10, ab: 12, luft: 4 },
@@ -34,6 +37,7 @@ export const FAMILA = {
   weg: 2.8, foto: 1.1, nach: 1.5, wieder: 900, nah: 45, funkloch: 240,
   hupe: { vor: 45, dahinter: [12, 2] }, lohn: 5,
   frage: { erst: [420, 780], pause: [1800, 2400], rest: 8, takt: [1.8, 2.6] },
+  wagen: { von: 5, bis: 40, takt: [1.3, 2], ruhe: 60, hoch: 2 },
 };
 
 export class LaFamila {
@@ -55,6 +59,7 @@ export class LaFamila {
     this.halt = 0; // bis dahin (Spielzeit) hält er die Durchsagen zurück (g.dsHold)
     this.frageT = this.zwischen(...FAMILA.frage.erst);
     this.gesagt = new Set(); // jede Zeile erst wieder, wenn alle ihres Vorrats dran waren
+    this.erkannt = new Set(); // diese Wagen (Firmen) hat der Chat in diesem Stream schon erkannt
   }
 
   /** Für den Abspann: wie oft die Frequenzen gelöscht wurden. */
@@ -91,6 +96,7 @@ export class LaFamila {
     const lage = sec && g.world.hausmeister ? laFamilaOf(sec) : null;
     if (!lage) {
       this.besuch = null;
+      if (frei) this.schaut();
       if (sec && frei && g.t >= this.frageT) this.fragt(sec);
       return;
     }
@@ -184,16 +190,23 @@ export class LaFamila {
   }
 
   /**
-   * Der letzte Satz einer Folge BrunnenTV am Brunnen neben ihm (parts/ziel.js, an Stelle von OMIs Satz): „Sofort die Kamera
-   * aus!“ Er steht dann ein paar Meter vor dem Wagen und ist gleich zu sehen. Käme er erst nach der Folge, spräche OMI noch,
-   * und der Wagen wäre an ihm vorbei. true: Er kommt.
+   * Hält der Wagen ein paar Meter vor ihm, und war er noch nicht dran (sek: auch in so vielen Sekunden nicht)? Dann gehört ihm
+   * der letzte Satz einer Folge BrunnenTV (nachRuf), und sie hat keine Rubrik, denn die bräuchte OMIs Satz (parts/ziel.js).
+   */
+  dran(sek = 0) {
+    const B = this.besuch;
+    if (B?.stand !== 'offen' || this.g.t + sek < this.frei) return false;
+    const d = this.bis(B);
+    return d >= 4 && d <= FAMILA.nah;
+  }
+
+  /**
+   * Der letzte Satz der Folge an Stelle von OMIs Satz: „Sofort die Kamera aus!“ Er ist gleich danach zu sehen. Käme er erst
+   * nach der Folge, spräche OMI noch, und der Wagen wäre an ihm vorbei. true: Er kommt.
    */
   nachRuf() {
-    const B = this.besuch;
-    if (!B || B.stand !== 'offen' || this.g.t < this.frei) return false;
-    const d = this.bis(B);
-    if (d < 4 || d > FAMILA.nah) return false;
-    this.ruft(B, FAMILA.ruf.warten);
+    if (!this.dran()) return false;
+    this.ruft(this.besuch, FAMILA.ruf.warten);
     return true;
   }
 
@@ -311,15 +324,34 @@ export class LaFamila {
     this.frageT = g.t + this.zwischen(...F.pause);
     const da = places.find((q) => q.key === LAFAMILA_ORT);
     const vars = { ort: p.name, km: fmtNum(Math.round(distKm(da.lat, da.lon, p.lat, p.lon))) };
-    const schon = [];
-    let t = 0.2;
-    for (const text of f.z) {
-      const name = this.jemand(schon);
-      this.spaeter(t, () => {
-        if (!this.still && this.abschnitt(0) === sec) this.sage(fillTemplate(text, vars), name);
-      });
-      t += this.zwischen(...F.takt);
+    this.gespraech(f.z.map((text) => fillTemplate(text, vars)), F.takt, () => this.abschnitt(0) === sec);
+  }
+
+  // --- Unterwegs -------------------------------------------------------------------------------------------------------
+  /** Fährt der Lkw von La Famila oder der Transporter des Hausmeisters vor Mini Adam? Jeden erkennt der Chat einmal im Stream. */
+  schaut() {
+    const g = this.g;
+    const W = FAMILA.wagen;
+    if (this.still || g.funkloch > 0) return;
+    for (const c of g.traffic?.cars ?? []) {
+      const firma = c.v?.company;
+      const pool = LAFAMILA_TEXT.wagen[firma];
+      const d = c.s - c.len / 2 - g.player.s;
+      if (!pool || this.erkannt.has(firma) || d < W.von || d > W.bis || this.verdeckt(c)) continue;
+      this.erkannt.add(firma);
+      this.frageT = Math.max(this.frageT, g.t + W.ruhe);
+      return void this.gespraech(this.ausVorrat(pool).z, W.takt);
     }
+  }
+
+  /** Steht zwischen Mini Adam und dem Wagen c etwas Hohes, ein Lkw oder ein Wohnmobil? */
+  verdeckt(c) {
+    const { traffic, player: p } = this.g;
+    const quer = (q) => q.x + traffic.shiftAt(q.s);
+    return traffic.cars.some((o) => {
+      const k = (o.s - p.s) / (c.s - p.s);
+      return o !== c && k > 0 && k < 1 && o.v.height > FAMILA.wagen.hoch && Math.abs(p.x + (quer(c) - p.x) * k - quer(o)) < (o.w + 0.6) / 2;
+    });
   }
 
   // --- Kleine Helfer -----------------------------------------------------------------------------------------------------
@@ -349,6 +381,19 @@ export class LaFamila {
     while (schon.includes(viewerNameAt(n))) n++;
     schon.push(viewerNameAt(n));
     return viewerNameAt(n);
+  }
+
+  /** Die Zeilen z, jede von jemand anderem, takt Sekunden auseinander; noch(): Passt die nächste dann noch? */
+  gespraech(z, takt, noch = () => true) {
+    const schon = [];
+    let t = 0.2;
+    for (const text of z) {
+      const name = this.jemand(schon);
+      this.spaeter(t, () => {
+        if (!this.still && noch()) this.sage(text, name);
+      });
+      t += this.zwischen(...takt);
+    }
   }
 
   sage(text, name = this.jemand()) {

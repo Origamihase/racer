@@ -655,6 +655,7 @@ export class Vehicle {
       this.tafel.material = ohneWurf(() => (tafel.n ? folie('t', tafel.n) : folie('w', tafel.t)));
       this.tafel.visible = true;
       if (tafel.lack !== undefined) this.lackiere(tafel.lack);
+      this.company = tafel.n;
     }
     if (aufkleber !== undefined) {
       this.beklebt = !!aufkleber;
@@ -673,7 +674,11 @@ export class Vehicle {
     const frei = (k) => ![...planeAuf(k).nutzer].some((v) => v !== this && v.inUse);
     let platz = this.platz;
     if (!frei(platz)) platz = Array.from({ length: PLANEN }, (_, k) => k).find(frei) ?? -1;
-    if (platz < 0) return;
+    if (platz < 0) {
+      // (auf der geteilten Plane steht inzwischen womöglich die Firma des anderen)
+      this.company = planeAuf(this.platz).firma.n;
+      return;
+    }
     const p = planeAuf(platz);
     if (platz !== this.platz) {
       planeAuf(this.platz).nutzer.delete(this);

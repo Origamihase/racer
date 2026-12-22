@@ -81,7 +81,7 @@ const { stapel, zufall, zufallKeim } = await import('../src/zufall.js');
     for (const f of daten[name]) for (const t of [f.n, f.s, f.t]) ok(t === undefined || (t === t.trim() && t.length > 0 && !/ {2}|"/.test(t)), `${name}: „${t}“ hat Leerzeichen am Rand oder gerade Anführungszeichen`);
   }
   // Kürzel, die es gibt (nur die, die hier vorkommen); die ersten 16 standen schon vorher im Spiel
-  const KUERZEL = new Set('KS GF FD SI F MZ B HU DA OF HH K DO MÜ AB LI MA TÜ BI KE KL EU IN WI WL UN HD PA BA RE ES'.split(' '));
+  const KUERZEL = new Set('KS GF FD SI F MZ B HU DA OF HH K DO MÜ AB LI MA TÜ BI KE KL EU IN WI WL UN HD PA BA RE ES FR'.split(' '));
   KENNZEICHEN.forEach(({ t }, i) => {
     const m = /^([A-ZÄÖÜ]{1,3})-([A-Z]{1,2}) ([1-9]\d{0,3})$/.exec(t);
     ok(KUERZEL.has(t.split('-')[0]), `Kennzeichen ${t}: Kürzel unbekannt`);
@@ -286,7 +286,8 @@ const { stapel, zufall, zufallKeim } = await import('../src/zufall.js');
       if (!neu) break;
     }
     ok(schritte <= 12, `Runde ${runde}: nach ${schritte} Schritten ist noch eine Plane zu zeichnen`);
-    ok(zwoelf.every(steht), `Runde ${runde}: auf der Plane steht eine andere Firma als am Lkw`);
+    // (auch die zwei, für die keine Plane mehr frei war: Der Chat glaubt v.company, game/lafamila.js schaut)
+    ok(lkw.every(steht), `Runde ${runde}: auf der Plane steht eine andere Firma als am Lkw (Nummer ${lkw.findIndex((v) => !steht(v))})`);
   }
   ok(wuerfe === w0, `${wuerfe - w0} Würfe aus Math.random beim Beschriften`);
   ok(leinwaende === l0, `${leinwaende - l0} neue Leinwände beim Beschriften`);
