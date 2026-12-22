@@ -2193,6 +2193,8 @@ export class Bau {
   /**
    * Satteldach über dem Rechteck w × d um (x, z), Traufe bei y, Firsthöhe rh. o.axis: 'x' First parallel zur
    * Straße, 'z' Giebel zur Straße. o.oe / o.og Überstand an Traufe / Giebel, o.t Dicke.
+   * o.giebel färbt und schließt beide Stirnseiten. Für nur eine Seite o.vordergiebel (+z bzw. +x)
+   * oder o.rueckgiebel (−z bzw. −x) angeben, etwa hinter einer eigenen Treppenfassade.
    */
   gable(x, y, z, w, d, rh, col, o = {}) {
     const alongX = (o.axis ?? 'x') === 'x';
@@ -2211,6 +2213,11 @@ export class Bau {
     // o.part: Teil, in das die Dachfläche kommt (b.R: Farbe erst beim Verschmelzen, col ist dann Weiß)
     const P = o.part ?? this.F;
     this.at(x, 0, z, alongX ? Math.PI / 2 : 0, () => {
+      // Die Wand endet unter der Dachhaut. Der Überstand bleibt frei.
+      for (const s of [-1, 1]) {
+        const wand = (s > 0 ? o.vordergiebel : o.rueckgiebel) ?? o.giebel;
+        if (wand != null) this.F.tri([-s * span, y, s * len], [s * span, y, s * len], [0, y + rh, s * len], wand);
+      }
       P.extrude(prof, -len - og, len + og, col, { g: [0.84, 1.05], crease: 2, down: o.soffit ?? SOFFIT_DACH, downTo: this.F });
       if (this.lod === 0 && o.ridge !== false) P.rod([0, yr - 0.02, -len - og - 0.03], [0, yr - 0.02, len + og + 0.03], 0.09, col, { seg: 6, caps: true, k: 0.86 });
       if (neu) {

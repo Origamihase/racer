@@ -196,8 +196,10 @@ landmark('frauenkirche', { places: ['München'], slot: 'skyline', title: 'Frauen
     for (const s of [-1, 1]) {
       F.extrude([[s * 16, 30], [s * 20.3, 30], [s * 16, 36]], -101, -5, tile);
     }
-    F.box(0, 36, -53, 33, 0.8, 96, tuff);
-    b.gable(0, 37, -53, 35, 96, 28, tile, { axis: 'z', oe: 1, og: 0, ridge: near });
+    // Zwischen den beiden Pultdächern bis zum durchlaufenden Gesims.
+    F.box(0, 30, -53, 32, 6, 96, brick, { skip: 'lrtb' });
+    F.box(0, 36, -53, 33, 1, 96, tuff);
+    b.gable(0, 37, -53, 35, 96, 28, tile, { axis: 'z', oe: 1, og: 0.1, ridge: near, giebel: brick });
     spire(F, chamfer(35, 16, 0, 0, -103), 37, 62, tile, { ax: 0, az: -98 });
     // Hauptportal zwischen den Türmen
     b.at(0, 0, -4.98, 0, () => lancet(b, 0, 0.5, 4.2, 10, 0x5b4036));
@@ -358,7 +360,7 @@ landmark('fuldaerDom', { places: ['Fulda'], slot: 'square', title: 'Dom St. Salv
     // --- Langhaus, Querhaus und Chor nach hinten, dunkle Dächer, helle Traufgesimse --------------------------------
     F.box(0, 0, -40.5, 32, 22, 69, D.stone, { skip: 'f', g: [0.84, 1.02] });
     F.box(0, 21.3, -40.5, 32.8, 0.7, 69, D.light, { skip: 'fb' });
-    b.gable(0, 22, -40.5, 32, 69, 11, D.roof, { axis: 'z', oe: 0.5, og: 0, ridge: near });
+    b.gable(0, 22, -40.5, 32, 69, 11, D.roof, { axis: 'z', oe: 0.5, og: 0.1, ridge: near, vordergiebel: D.stone });
     F.extrude([[-16, 22], [16, 22], [0, 33]], -75.2, -74.8, D.stone);
     F.box(0, 0, -50, 52, 22, 24, D.stone, { g: [0.84, 1.02] });
     F.box(0, 21.3, -50, 52.8, 0.7, 24.8, D.light, { skip: 'b' });
@@ -673,7 +675,7 @@ landmark('neuesRathaus', { places: ['Hannover'], slot: 'skyline', far: true, tit
     const wing = (cx, cz, w, d, axis) => {
       F.box(cx, 0, cz, w, 24, d, H.stone, { g: [0.84, 1.02] });
       F.box(cx, 23.4, cz, w + 0.8, 0.9, d + 0.8, H.cornice);
-      if (axis) b.gable(cx, 24.3, cz, w, d, 7.5, H.copper, { axis, oe: 0.3, og: 0, ridge: near });
+      if (axis) b.gable(cx, 24.3, cz, w, d, 7.5, H.copper, { axis, oe: 0.3, og: 0.1, ridge: near, giebel: H.stone });
     };
     wing(0, z0 - 8, 93, 16, 'x');
     wing(0, z0 - 59, 93, 16, 'x');
@@ -693,7 +695,7 @@ landmark('neuesRathaus', { places: ['Hannover'], slot: 'skyline', far: true, tit
     // Mittelrisalit vorn: Portal mit drei Bögen, darüber hohe Fenster und ein Giebel
     F.box(0, 0, z0 - 8, 32, 30, 16, H.stone, { g: [0.84, 1.02] });
     F.box(0, 29.4, z0 - 8, 32.8, 1.0, 16.8, H.cornice);
-    b.gable(0, 30.4, z0 - 8, 32, 16, 8, H.copper, { axis: 'z', oe: 0.3, og: 0.5, ridge: near });
+    b.gable(0, 30.4, z0 - 8, 32, 16, 8, H.copper, { axis: 'z', oe: 0.3, og: 0.5, ridge: near, rueckgiebel: H.stone });
     b.at(0, 0, z0, 0, () => {
       F.extrude([[-16, 30.4], [16, 30.4], [0, 38.4]], -0.6, 0.2, H.stone, { crease: 2 });
       G.disc(0, 33.4, 0.24, 1.8, H.pane, { seg: near ? 12 : 8 });

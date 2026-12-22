@@ -60,7 +60,7 @@ export function registerWienRomAmerika(T) {
     }
     // Kassenhäuschen am Fuß
     F.box(0, 0, -8, 9, 3.2, 4, C.cream, { g: [0.88, 1.03] });
-    b.gable(0, 3.2, -8, 9, 4, 1.4, C.red, { axis: 'x', oe: 0.3, og: 0.3, ridge: near });
+    b.gable(0, 3.2, -8, 9, 4, 1.4, C.red, { axis: 'x', oe: 0.3, og: 0.3, ridge: near, giebel: C.cream });
     if (near) for (const [x, z] of [[-34, -32], [30, -30], [-20, -34]]) ballTree(b, x, 0.1, z, 2.6, 7.4, PAL.crown[(x > 0) | 0]);
     return { w: 80, d: 40, h: 64 };
   });

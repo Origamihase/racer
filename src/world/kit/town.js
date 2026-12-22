@@ -49,7 +49,7 @@ defs.farm = {
     const gate = arch(0, 3.6, 0, 3.5, near ? 10 : 6);
     b.at(-1.3, 0, -0.5, 0, () => {
       F.extrude([[-2.5, 0], [2.5, 0], [2.5, 4.3], [-2.5, 4.3]], -0.25, 0.25, PAL.stone, { holes: [gate], g: [0.86, 1.02] });
-      b.gable(0, 4.3, 0, 5, 0.5, 0.3, PAL.roof[1], { axis: 'x', oe: 0.18, og: 0.02, t: 0.12, ridge: false });
+      b.gable(0, 4.3, 0, 5, 0.5, 0.3, PAL.roof[1], { axis: 'x', oe: 0.18, og: 0.02, t: 0.12, ridge: false, giebel: PAL.stone });
       // offene Torflügel
       for (const s of [-1, 1]) b.at(s * 1.8, 0, -0.25, s * 1.25, () => G.box(s * -0.85, 0.15, 0, 1.7, 2.6, 0.1, DOORS[0]));
     });
@@ -466,8 +466,9 @@ defs.marketHall = {
     b.at(0, 0, -d / 2, Math.PI / 2, () => T.extrude([[-d / 2, h], [d / 2, h], [0, h + rh]], -w / 2 + 0.01, w / 2 - 0.01, 0xffffff, { sides: false }));
     b.gable(0, h, -d / 2, w, d, rh, CITY.slate, { axis: 'x' });
     // Glaslaterne auf dem First
-    G.box(0, h + rh - 0.5, -d / 2, w * 0.7, 1.3, 2.4, mix(PAL.glass, 0xffffff, 0.2), { skip: 'b', g: [0.9, 1.1] });
-    b.gable(0, h + rh + 0.8, -d / 2, w * 0.7, 2.4, 0.7, CITY.slate, { axis: 'x', oe: 0.25, og: 0.25, t: 0.14 });
+    const glas = mix(PAL.glass, 0xffffff, 0.2);
+    G.box(0, h + rh - 0.5, -d / 2, w * 0.7, 1.3, 2.4, glas, { skip: 'b', g: [0.9, 1.1] });
+    b.gable(0, h + rh + 0.8, -d / 2, w * 0.7, 2.4, 0.7, CITY.slate, { axis: 'x', oe: 0.25, og: 0.25, t: 0.14, giebel: glas });
     // Mittelbau mit Portal, links und rechts je zwei große Bogenfenster
     T.extrude([[-3.4, 0.4], [3.4, 0.4], [3.4, h + 0.4], [0, h + 3.2], [-3.4, h + 0.4]], -1, 0.35, 0xffffff, { g: [0.92, 1] });
     b.gable(0, h + 0.4, -0.3, 6.8, 1.6, 2.8, CITY.slate, { axis: 'z', oe: 0.3, og: 0.25 });

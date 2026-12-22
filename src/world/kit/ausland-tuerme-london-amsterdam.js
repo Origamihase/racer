@@ -404,7 +404,7 @@ export function registerTuermeLondonAmsterdam(T) {
     b.at(x, y0, z, 0, () => {
       F.box(0, 0, -d / 2, w, h, d, col, { g: [0.82, 1.04] });
       F.extrude(gableOutline(gable, w, h, gh), -2.4, 0, col, { g: [0.95, 1.06] });
-      b.gable(0, h, -d / 2 - 1.2, w - 0.4, d - 2.4, gh * 0.75, 0x5c5652, { axis: 'z', oe: 0.1, og: 0.1, ridge: false });
+      b.gable(0, h, -d / 2 - 1.2, w - 0.4, d - 2.4, gh * 0.75, 0x5c5652, { axis: 'z', oe: 0.1, og: 0.1, ridge: false, rueckgiebel: col });
       // weiße Gesimsleisten unter dem Giebel und am Giebelrand
       F.box(0, h - 0.25, 0.08, w + 0.2, 0.32, 0.25, C.white);
       const storeys = Math.floor((h - 1.0) / 3.4);

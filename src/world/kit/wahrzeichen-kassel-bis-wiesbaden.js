@@ -484,9 +484,9 @@ landmark('erfurterDomberg', { places: ['Erfurt'], slot: 'skyline', title: 'Dom u
     // Dom (links): hoher Chor mit Spitzbogenfenstern, Langhaus, Mittelturm mit Spitzhelm zwischen zwei Seitentürmen
     const dx = -26;
     F.box(dx, 16, -46, 26, 22, 30, C.stone, { g: [0.84, 1.02] });
-    b.gable(dx, 38, -46, 26, 30, 10, C.slate, { axis: 'z', oe: 0.3, og: 0.2, ridge: near });
+    b.gable(dx, 38, -46, 26, 30, 10, C.slate, { axis: 'z', oe: 0.3, og: 0.2, ridge: near, giebel: C.stone });
     F.box(dx, 16, -24, 18, 26, 16, C.stone, { g: [0.84, 1.02] });
-    b.gable(dx, 42, -24, 18, 16, 8, C.slate, { axis: 'z', oe: 0.3, og: 0.3, ridge: near });
+    b.gable(dx, 42, -24, 18, 16, 8, C.slate, { axis: 'z', oe: 0.3, og: 0.3, ridge: near, rueckgiebel: C.stone });
     b.at(dx, 0, -16, 0, () => {
       F.extrude([[-9, 42], [9, 42], [0, 50]], -0.4, 0, C.stone);
       for (const x of [-5.6, 0, 5.6]) G.extrude(arch(x, 2.6, 22, 15, near ? 8 : 5, true), 0.02, 0.03, C.pane, { caps: 'f', sides: false });
@@ -548,13 +548,12 @@ landmark('festungMarienberg', { places: ['Würzburg'], slot: 'skyline', far: tru
     // Innere Burg: vier Flügel um den Hof, helle Wände, rote Dächer
     const wing = (x, z, w, d, ax) => {
       F.box(x, y0 + 6, z, w, 14, d, C.wall, { g: [0.86, 1.03] });
-      b.gable(x, y0 + 20, z, w, d, 7, C.roof, { axis: ax, oe: 0.3, og: 0.2, ridge: near });
+      b.gable(x, y0 + 20, z, w, d, 7, C.roof, { axis: ax, oe: 0.3, og: 0.2, ridge: near, giebel: C.wall });
     };
     wing(0, zc + 30, 90, 12, 'x');
     wing(0, zc - 30, 90, 12, 'x');
     wing(-39, zc, 12, 48, 'z');
     wing(39, zc, 12, 48, 'z');
-    for (const s of [-1, 1]) b.at(s * 45, 0, zc + 30, (s * Math.PI) / 2, () => F.extrude([[-6, y0 + 20], [6, y0 + 20], [0, y0 + 27]], -0.3, 0, C.wall));
     b.at(0, 0, zc + 36, 0, () => {
       for (let i = 0; i < 16; i++) for (const y of [y0 + 9, y0 + 14.5]) G.rect(-40 + i * 5.33, y, 0.03, 1.5, 2.6, C.pane);
     });
@@ -670,7 +669,7 @@ landmark('mainzerDom', { places: ['Mainz'], slot: 'skyline', title: 'Dom St. Mar
     F.box(0, 15.4, zc, 62.6, 0.8, 40.8, C.redLight);
     b.gable(0, 16, zc, 62, 40, 4, C.roof, { axis: 'x', oe: 0.3, og: 0, ridge: false });
     F.box(0, 16, zc, 62, 14, 16, C.red, { g: [0.88, 1.03] });
-    b.gable(0, 30, zc, 62, 16, 9, C.roof, { axis: 'x', oe: 0.3, og: 0, ridge: near });
+    b.gable(0, 30, zc, 62, 16, 9, C.roof, { axis: 'x', oe: 0.3, og: 0.1, ridge: near, giebel: C.red });
     b.at(0, 0, zc + 20, 0, () => {
       for (let i = 0; i < 9; i++) flatArch(b, -28 + i * 7, 5, 2.2, 6, C.redLight, C.pane, 0.25);
     });
@@ -695,7 +694,7 @@ landmark('mainzerDom', { places: ['Mainz'], slot: 'skyline', title: 'Dom St. Mar
     // Osten (rechts): Apsis, achteckiger Vierungsturm mit Spitzhelm
     const ex = 36;
     F.box(ex, 0, zc, 12, 30, 34, C.red, { g: [0.84, 1.03] });
-    b.gable(ex, 30, zc, 12, 34, 7, C.roof, { axis: 'z', oe: 0.3, og: 0.3, ridge: near });
+    b.gable(ex, 30, zc, 12, 34, 7, C.roof, { axis: 'z', oe: 0.3, og: 0.3, ridge: near, giebel: C.red });
     prism(F, ngon(8, 8.2, Math.PI / 8, 0, 0, ex, zc), 30, 46, C.red, { g: [0.88, 1.04] });
     if (near) for (let i = 0; i < 8; i++) {
       const a = (i / 8) * TAU;

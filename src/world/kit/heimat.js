@@ -163,7 +163,7 @@ export function registerHeimat(T) {
       const pz = zf - 7;
       // Kirchlein am Fuß: Satteldach quer, kleine Rundbogenfenster
       F.box(px - 1.6, 0, pz - 2, 11.5, 9, 12, C.shade, { g: [0.86, 1.02] });
-      b.gable(px - 1.6, 9, pz - 2, 11.5, 12, 6, C.roof, { axis: 'x', oe: 0.4, og: 0.3, ridge: near });
+      b.gable(px - 1.6, 9, pz - 2, 11.5, 12, 6, C.roof, { axis: 'x', oe: 0.4, og: 0.3, ridge: near, giebel: C.shade });
       b.at(px - 1.6, 0, pz + 4, 0, () => {
         for (const x of [-3.2, 3.2]) flatArch(b, x, 3.4, 1.6, 3.6, C.frame, C.pane, 0.22);
         G.extrude(arch(0, 1.8, 0, 3.2, near ? 8 : 5), 0.02, 0.03, C.door, { caps: 'f', sides: false });
@@ -615,7 +615,7 @@ export function registerHeimat(T) {
       const nz0 = tz - TW / 2;
       const NL = 62;
       F.box(0, 0, nz0 - NL / 2, 14, 30, NL, C.stone, { g: [0.84, 1.02] });
-      b.gable(0, 30, nz0 - NL / 2, 14, NL, 12, C.slate, { axis: 'z', oe: 0.4, og: 0, ridge: near });
+      b.gable(0, 30, nz0 - NL / 2, 14, NL, 12, C.slate, { axis: 'z', oe: 0.4, og: 0.1, ridge: near, giebel: C.stone });
       for (const sx of [-1, 1]) {
         F.box(sx * 11.5, 0, nz0 - NL / 2, 9, 19, NL, C.stone, { g: [0.84, 1.02] });
         F.extrude([[sx * 7, 19], [sx * 16.2, 19], [sx * 7, 24]], nz0 - NL, nz0, C.slate);
@@ -860,7 +860,7 @@ export function registerHeimat(T) {
       F.box(wx, 0, z0 - 6, 11, 10, 12, C.wein, { g: [0.86, 1.02] });
       const steps = [[-5.5, 10], [5.5, 10], [5.5, 11.6], [4.2, 11.6], [4.2, 13.2], [2.8, 13.2], [2.8, 14.8], [1.4, 14.8], [1.4, 16.4], [-1.4, 16.4], [-1.4, 14.8], [-2.8, 14.8], [-2.8, 13.2], [-4.2, 13.2], [-4.2, 11.6], [-5.5, 11.6]];
       F.extrude(steps.map(([x, y]) => [wx + x, y]), z0 - 0.5, z0, C.wein, { crease: 2 });
-      b.gable(wx, 10, z0 - 6.5, 10.6, 11, 6.4, C.slate, { axis: 'z', oe: 0.3, og: 0, ridge: near });
+      b.gable(wx, 10, z0 - 6.5, 10.6, 11, 6.4, C.slate, { axis: 'z', oe: 0.3, og: 0.1, ridge: near, rueckgiebel: C.wein });
       b.at(wx, 0, z0 + 0.01, 0, () => {
         G.extrude(arch(0, 2.2, 0, 3.4, near ? 8 : 5, true), 0.0, 0.02, C.deep, { caps: 'f', sides: false });
         for (const [x, y] of [[-3, 4.6], [0, 4.6], [3, 4.6], [-3, 7.6], [0, 7.6], [3, 7.6], [0, 11.8]]) stoneWin(b, x, y, 1.1, 1.8, C.stoneDark, C.pane, { fw: 0.18, cross: true });
@@ -1216,7 +1216,7 @@ export function registerHeimat(T) {
     const z0 = 0;
     // Palas: hoher Block mit Giebel nach vorn, Fensterreihen
     F.box(-10, y0, z0 - 4, 14, 28, 26, C.wall, { g: [0.88, 1.03] });
-    b.gable(-10, y0 + 28, z0 - 4, 14, 26, 10, C.slate, { axis: 'z', oe: 0.3, og: 0.2, ridge: near });
+    b.gable(-10, y0 + 28, z0 - 4, 14, 26, 10, C.slate, { axis: 'z', oe: 0.3, og: 0.2, ridge: near, rueckgiebel: C.wall });
     b.at(-10, 0, z0 + 9, 0, () => {
       F.extrude([[-7, y0 + 28], [7, y0 + 28], [0, y0 + 38]], -0.4, 0, C.wall, { crease: 2 });
       for (const y of [y0 + 6, y0 + 12, y0 + 18, y0 + 24]) for (const x of [-4, 0, 4]) flatArch(b, x, y, 1.4, 3, null, C.pane);
@@ -1232,7 +1232,7 @@ export function registerHeimat(T) {
     }
     // Ritterhaus und Torbau vorn rechts (rötlicher Backstein)
     F.box(16, y0, z0 + 8, 18, 14, 10, C.wall, { g: [0.88, 1.03] });
-    b.gable(16, y0 + 14, z0 + 8, 18, 10, 5, C.slate, { axis: 'x', oe: 0.3, og: 0.2, ridge: near });
+    b.gable(16, y0 + 14, z0 + 8, 18, 10, 5, C.slate, { axis: 'x', oe: 0.3, og: 0.2, ridge: near, giebel: C.wall });
     F.box(30, y0, z0 + 10, 12, 18, 12, C.brick, { g: [0.86, 1.02] });
     for (const sx of [-1, 1]) {
       F.cyl(30 + sx * 5.5, y0 + 18, z0 + 15.5, 1.0, 1.0, 3, C.brick, { seg: 8, bottom: true });

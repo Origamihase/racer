@@ -39,6 +39,60 @@ function abstand(teile, punkt, normal) {
   return hit ? 0.15 - hit.distance : -Infinity;
 }
 
+// Längs des Firsts von außen auf beide Giebel sehen. Die Dachmaße vor dem
+// Verschmelzen abgreifen, die Wand im fertigen Modell suchen. Das erfasst
+// auch gedrehte und unterschiedlich skalierte Flügel desselben Bauwerks.
+function pruefeGiebel(kit, name, fern) {
+  const { gable } = Bau.prototype;
+  const enden = [];
+  Bau.prototype.gable = function (x, y, z, w, d, h, col, o = {}) {
+    const quer = (o.axis ?? 'x') === 'x';
+    // Die gestreiften Stoffdächer der Marktbuden sind offen, das Kassenhaus nicht.
+    if (name !== 'kirmes' || quer) {
+      const halb = (quer ? w : d) / 2;
+      const breite = quer ? d : w;
+      for (const s of [-1, 1]) {
+        const n = new Vector3(quer ? s : 0, 0, quer ? 0 : s).transformDirection(this.m);
+        const punkte = [[0, 0.45], [0, 0.74], [-0.19, 0.28], [0.19, 0.28]].map(([u, v]) =>
+          new Vector3(x + (quer ? s * halb : u * breite), y + v * h, z + (quer ? u * breite : s * halb)).applyMatrix4(this.m));
+        enden.push({ n, punkte });
+      }
+    }
+    return gable.call(this, x, y, z, w, d, h, col, o);
+  };
+  let geo;
+  try {
+    geo = kit.geo(name, fern);
+  } finally {
+    Bau.prototype.gable = gable;
+  }
+  assert.ok(enden.length, 'Kein Satteldach geprüft an ' + name);
+  const teile = Object.values(geo).filter(g => g?.isBufferGeometry).map(mesh);
+  for (const { n, punkte } of enden) {
+    // Auch ein vorgelagerter Treppengiebel (Amsterdam) oder ein anschließendes
+    // Dach darf schließen. Erst 1,5 m hinter der Stirnseite ist es zu spät.
+    if (punkte.some(p => {
+      const vor = name === 'grachten' ? 3 : 1.5;
+      strahl.set(p.clone().addScaledVector(n, vor), n.clone().negate());
+      const hit = strahl.intersectObjects(teile)[0];
+      return !hit || hit.distance > vor + 1.5;
+    })) fehler.push(name + (fern ? ' fern' : ' nah') + ' – Giebel offen bei ' + punkte[0].toArray().map(v => v.toFixed(1)).join(' / '));
+  }
+}
+// Frischer Bausatz, damit die folgenden Fensterproben alle Bauvorgänge sehen.
+const giebelKit = createCityKit(W);
+for (const fern of [false, true]) {
+  for (const name of ['roemer', 'augsburgerRathaus', 'mainzerDom', 'neuesRathaus', 'neuschwanstein', 'festungMarienberg',
+    'riesenradWien', 'kirmes', 'alsfelderRathaus', 'erfurterDomberg', 'frauenkirche', 'fuldaerDom', 'grachten', 'koelnerDom', 'magdeburgerDom']) {
+    pruefeGiebel(giebelKit.landmarks, name, fern);
+  }
+  for (const name of ['marketHall', 'farm']) pruefeGiebel(giebelKit.town, name, fern);
+  // In München war auch der Streifen unter dem Giebel zwischen den Türmen offen.
+  const kirche = mesh(giebelKit.landmarks.geo('frauenkirche', fern).fixed);
+  const punkt = new Vector3(0, 33, -5).multiplyScalar(0.9);
+  if (Math.abs(abstand([kirche], punkt, new Vector3(0, 0, 1))) > 0.01) fehler.push('München – Öffnung über dem Portal');
+}
+
 // Von oben auf die tatsächlichen Dachflächen schauen. Die oberste zählt, damit
 // ein Fenster in einer Gaube nicht gegen das Hauptdach darunter geprüft wird.
 function dachkante(g, name, fern) {
