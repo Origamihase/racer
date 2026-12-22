@@ -240,6 +240,65 @@ export async function menuTextProbe(browser, seite, { NAV = { waitUntil: 'commit
   return { befunde, gemessen };
 }
 
+/**
+ * Fenster am Rechner für den Titel: 1366 × 768 und 1536 × 864 (davon nimmt der Browser gut 130 Zeilen, mit der
+ * Lesezeichenleiste mehr), 1280 × 720, die Ränder der Formate in style.css (561, 640, 920) und halbe Bildschirme.
+ */
+export const RECHNER = [[1280, 561], [1366, 640], [1366, 641], [1366, 657], [1280, 720], [1536, 730], [1440, 789], [1600, 920], [1600, 921], [683, 625], [768, 730], [960, 947]];
+
+/**
+ * Titel am Rechner (Code-Audit 11 R63-A6, 22.12.2026): Er passt in jedes Fenster aus RECHNER, ohne zu rollen, und die Karte
+ * mit den Knöpfen und Zahlen endet über dem Tastenhinweis am unteren Rand. `page` steht im Titel eines Geräts ohne Touch
+ * (mit Touch gibt es den Hinweis nicht, deshalb sah ihn menuTextProbe nie).
+ * Zweimal je Fenster: mit der Schrift der Maschine – und wie unter Windows: Segoe UI setzt eine Zeile 1,33-mal so hoch wie
+ * die Schrift (DejaVu Sans in der CI 1,16-mal), ist aber schmaler. Die Zahlen passen dort in eine Zeile, und der Hinweis
+ * steht da; mit DejaVu Sans brechen sie um, und der Titel blendet ihn aus (has-note).
+ * Ergebnis: Liste der Befunde (leer = gut).
+ */
+export async function titelAmRechner(page) {
+  const befunde = [];
+  const vorher = page.viewportSize();
+  // (gemessen wird nur die Oberfläche: Das Bild der Welt dahinter in zwölf Größen zu zeichnen kostet ohne GPU fast alle Zeit)
+  await page.evaluate(() => {
+    const r = __MA.renderer;
+    window.__titelZeichnen = r.render;
+    r.render = () => {};
+  });
+  for (const [width, height] of RECHNER) {
+    await page.setViewportSize({ width, height });
+    const p = await page.evaluate(() => {
+      const s = document.querySelector('.screens.active .screen-title:not(.hidden)');
+      if (!s) return ['der Titel steht nicht da'];
+      for (const a of s.getAnimations({ subtree: true })) if (a.effect && a.effect.getComputedTiming().endTime < Infinity) a.finish();
+      const messen = (wie) => {
+        const out = [];
+        if (s.scrollHeight > s.clientHeight + 1) out.push(`${wie} rollt der Titel: ${s.scrollHeight} px in ${s.clientHeight}`);
+        const hinweis = s.querySelector('.title-hint');
+        const karte = s.querySelector('.title-card').getBoundingClientRect();
+        if (hinweis.getClientRects().length && karte.bottom > hinweis.getBoundingClientRect().top) out.push(`${wie} liegt der Tastenhinweis auf der Karte: sie endet bei ${Math.round(karte.bottom)}, er beginnt bei ${Math.round(hinweis.getBoundingClientRect().top)}`);
+        return out;
+      };
+      const out = messen('mit der Schrift hier');
+      const note = s.classList.contains('has-note');
+      const windows = document.createElement('style');
+      windows.textContent = ':where(html) { line-height: 1.33; } .screen-title .title-stats { flex-wrap: nowrap; }';
+      document.head.append(windows);
+      s.classList.remove('has-note');
+      out.push(...messen('mit der Schrift von Windows'));
+      s.classList.toggle('has-note', note);
+      windows.remove();
+      return out;
+    });
+    for (const x of p) befunde.push(`${width} × ${height}: ${x}`);
+  }
+  if (vorher) await page.setViewportSize(vorher);
+  await page.evaluate(() => {
+    __MA.renderer.render = window.__titelZeichnen;
+    delete window.__titelZeichnen;
+  });
+  return befunde;
+}
+
 // für sich: node tools/lib/menutext.mjs
 if (import.meta.url === `file://${process.argv[1]}`) {
   const { chromium } = await import('playwright');
@@ -249,10 +308,17 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const fehler = [];
   try {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+    page.on('pageerror', (e) => fehler.push(`Seitenfehler (Titel am Rechner): ${e.message}`));
+    await page.goto(seite, { waitUntil: 'commit', timeout: 90_000 });
+    await page.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 240_000, polling: 500 });
+    const titel = await titelAmRechner(page);
+    await page.close();
     const r = await menuTextProbe(browser, seite, { fehler });
-    for (const b of [...r.befunde, ...fehler]) console.log('✗ ' + b);
+    for (const b of [...titel, ...r.befunde, ...fehler]) console.log('✗ ' + b);
+    if (!titel.length) console.log(`✓ Titel am Rechner: ${RECHNER.length} Fenster ohne Rollen, der Tastenhinweis steht frei`);
     if (!r.befunde.length && !fehler.length) console.log(`✓ Text der Menüs: ${r.gemessen.length} Menüs und Formate, jeder Text auf seiner Fläche, kein Schild darauf`);
-    process.exitCode = r.befunde.length || fehler.length ? 1 : 0;
+    process.exitCode = titel.length || r.befunde.length || fehler.length ? 1 : 0;
   } finally {
     await browser.close();
   }
