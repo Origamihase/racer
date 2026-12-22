@@ -498,10 +498,16 @@ passt:
   zählen Ereignisse kurz vor dem Ende nicht mit, oder das Offene wird dazugerechnet. `geld` fiel dadurch am 22.12.2026
   zweimal durch: ein Raid vier Sekunden vor dem Ende (Verschiebung 2) und eine Ankunft drei Sekunden davor (4). Bei
   `streamgags` kam die letzte Mysterybox eine Zehntelsekunde vor dem Ende der Stunde (1) und eine Sekunde davor (3).
-- **Ein simulierter Stream endet mitunter von selbst.** Bietet nach einer Folge niemand mehr, ist er vorbei, bei mittlerer
-  Laune nach jeder neunten Folge. Wer länger fährt als bis zur ersten und danach etwas verlangt, nimmt `endless: true`.
-  `streamgags` fuhr 2.300 s und verlangte dann ein Mitglied im Verein. Mit der Verschiebung 7 war der Stream nach 504 s
-  zu Ende (22.12.2026). Drei weitere Prüfstände hatten dieselbe Lücke, ohne je rot gewesen zu sein.
+- **Ein Stream kann von selbst enden.** Bietet nach einer Folge niemand mehr, ist er im Spiel vorbei, bei mittlerer Laune
+  nach jeder neunten Folge. `streamgags` fuhr 2.300 s und verlangte dann ein Mitglied im Verein. Mit der Verschiebung 7
+  war der Stream nach 504 s zu Ende (22.12.2026). Drei weitere Prüfstände hatten dieselbe Lücke, ohne je rot gewesen zu
+  sein. Seitdem bietet in `makeStream` am Ende doch noch jemand (`endless`). Nur wer das Streamende selbst prüft, nimmt
+  `endless: false`, und wer das Spiel mit `new Game` selbst baut und länger fährt, setzt `game.endless = true`.
+- **„Höchstens 80 Versuche“ muss mit dem mitwachsen, woraus gezogen wird.** `lafamila` ließ einen Lkw so oft neu
+  beschriften, bis „La Famila“ darauf stand, höchstens 80 Mal. Gezogen wird aus einem Stapel, in dem jede Firma einmal
+  drankommt, bevor sich eine wiederholt. Für die 39 Firmen von heute reicht das immer, ab 42 hätte es mitunter nicht
+  gereicht. Jetzt rechnet die Grenze mit der Länge der Liste. Gefunden am 22.12.2026, als jede Schleife mit einer solchen
+  Obergrenze einmal mitschrieb, wie nah sie ihr kam.
 - **Den Wurf des Spiels nicht mit einem eigenen voraussagen.** `memeslive` zog selbst 14 zufällige Orte, um zu sehen, ob
   ein Glücksrad genug findet, und verlangte dann, dass es dreht. Das Rad zieht aber seine eigenen 14. Passt gerade nur
   jeder dritte Ort in die Runde, reicht ihm die Hälfte der Würfe nicht, und mit der Verschiebung 8 war der Prüfstand rot

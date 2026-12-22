@@ -33,9 +33,10 @@ export const DRIVERS = {
 };
 
 /**
- * Baut einen Stream. opts: driver (DRIVERS), seed, upgrades, traffic (Ersatz für den Verkehr), endless (der Stream
- * endet nicht, wenn nach einer Folge niemand bietet: Game.endless), start (Knoten des Startorts, game/starts.js;
- * Standard Erlensee), wallet (das Guthaben des Spielstands vor dem Stream, auch im Minus; Standard 0), charge (der Akku
+ * Baut einen Stream. opts: driver (DRIVERS), seed, upgrades, traffic (Ersatz für den Verkehr), endless (Standard: Bietet
+ * nach einer Folge niemand, bietet am Ende des Fensters doch noch jemand, Game.endless. Mit false endet der Stream dann
+ * wie im Spiel, bei mittlerer Laune nach jeder neunten Folge: nur für Prüfstände, die genau das prüfen), start (Knoten
+ * des Startorts, game/starts.js; Standard Erlensee), wallet (das Guthaben des Spielstands vor dem Stream, auch im Minus; Standard 0), charge (der Akku
  * leert sich wirklich, und der Fahrer plant bei jeder Warnung OMIs den Ladestopp, den sie nennt – wie der Lader der
  * journey-test; sonst steht der Akku nach jedem Bild wieder auf 100), live (die Live-Memes an, wie im Spiel: Glücksrad,
  * Streamabbruch, Knöllchen, Wischwasser, Übertragungswagen).
@@ -43,7 +44,7 @@ export const DRIVERS = {
  * at = state() im Moment der Meldung (t Spielsekunden, air Sendezeit in s und clock Reiseuhr in min wie Game.airtime
  * und Game.clock); Chatzeilen der Running Gags (gags.js) tragen gag: true.
  */
-export function makeStream({ driver = DRIVERS.mittel, seed = 1, upgrades = {}, traffic = null, endless = false, start, place, wallet = 0, charge = false, live = false, album = null } = {}) {
+export function makeStream({ driver = DRIVERS.mittel, seed = 1, upgrades = {}, traffic = null, endless = true, start, place, wallet = 0, charge = false, live = false, album = null } = {}) {
   Math.random = mulberry32(seed);
   const trip = new Trip({ rng: Math.random, start, place });
   const arrival = new Arrival();
