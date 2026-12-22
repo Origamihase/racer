@@ -130,7 +130,7 @@ export function icon3d(b, kind) {
       break;
     default: // 'cone2': Leitkegel der Fahrschule
       F.cyl(0, -0.6, 0, 0.17, 0.04, 0.5, PAL.orange, { seg: 8 });
-      F.cyl(0, -0.42, 0, 0.125, 0.09, 0.12, PAL.frame, { seg: 8, top: false });
+      F.cyl(0, -0.42, 0, 0.128, 0.097, 0.12, PAL.frame, { seg: 8, top: false }); // (der weiße Ring 5 mm vor dem Kegel, nicht halb darin)
       F.box(0, -0.64, 0, 0.4, 0.04, 0.4, PAL.orange);
   }
 }
