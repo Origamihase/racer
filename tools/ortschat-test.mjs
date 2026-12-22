@@ -61,6 +61,12 @@ const summe = chatZeilen.length + ortZeilen.length + landZeilen.length;
     return '';
   };
   for (const z of orte) ok(!falschDa(z.l), `${z.key}: die Zeile ${falschDa(z.l)}: ${z.l}`);
+  // „Gleich“ heißt gleich: Was die nächsten Augenblicke ankündigt, kommt nur im Ort oder in der letzten Minute davor
+  // (nah). Für ein ganzes Land geht das nie, und nicht überall dort ist Grenznähe. (R61-I6: „Grenznähe Schweiz: gleich
+  // springt das Handy wieder …“ kam in Bern und auf dem Weg in die Schweiz schon in Hamburg; es war in Konstanz)
+  const falschGleich = (z) => /(?<!\p{L})(?:Grenznähe|[Gg]leich (?:springt|kommt|sind|ist|[A-ZÄÖÜ]))/u.test(untag(z.l).replace(/„[^“]*“/g, '')) && (z.art === 'land' || !tags(z.l).some((k) => k === 'drin' || k === 'nah'));
+  for (const z of orte) ok(!falschGleich(z), `${z.key}: die Zeile kündigt etwas an, das dort nicht gleich kommt: ${z.l}`);
+  for (const [art, l, falsch] of [['land', 'Grenznähe Schweiz: gleich springt das Handy', true], ['ort', '[unterwegs] Gleich Buxtehude.', true], ['ort', '[unterwegs nah] Gleich Buxtehude.', false], ['ort', '[drin] Gleich kommt das Bankenviertel', false], ['land', 'Japan: Da stürmen gleich drei Leute los', false]]) ok(falschGleich({ art, l }) === falsch, `Gegenprobe: „${l}“`);
   for (const l of ['Dieses Dorf heißt Rex.', '[unterwegs] Der Chat hat Adam hierher gelotst', 'Schweiz! Adam spricht hier Hochdeutsch', 'Ab Ellwangen Richtung Süden! Der Chat weiß ja, wo Süden ist']) ok(falschDa(l), `Gegenprobe: „${l}“ fällt nicht auf`);
   for (const l of ['[drin] Krakau! Hier spielt der Trompeter', 'Adam: „Ich bin zum ersten Mal hier“', 'Ab Ellwangen ging\'s 2021 Richtung Süden!', 'Hierarchie, Papier und Klavier']) ok(!falschDa(l), `Gegenprobe: „${l}“ fällt zu Unrecht auf`);
   console.log(`  Vorrat: ${summe} Zeilen (CHAT ${chatZeilen.length}, davon ${mehr.length} neu aus data-chat.js · ${ortZeilen.length} Zeilen zu ${Object.keys(ORT_CHAT).length} Orten · ${landZeilen.length} zu ${Object.keys(LAND_CHAT).length} Ländern)`);
