@@ -117,6 +117,8 @@ ok(ACTIONS.KeyR === 'radio', 'Taste R schaltet das Radio nicht');
   el.src = 'ABSOLUT/' + el.src; // (der Browser macht die Adresse absolut; ein neues src hieße: von vorn)
   r.hold(false);
   ok(!el.paused && el.src.startsWith('ABSOLUT/') && el.played.length === 2, `nach dem Hintergrund: ${el.src}`);
+  // (wie der Browser: Setzt play() ein angehaltenes Lied fort, meldet das Gerät wieder playing)
+  el.emit('playing');
   // nach 2,5 Minuten Lied (länger als RADIO.wait) sucht es nicht neu
   for (let i = 0; i < 30 * 160; i++) r.update(1 / 30, { sound: true });
   ok(el.played.length === 2 && r.status === 'an', `während des Lieds neu gestartet: ${el.played.length} ${r.status}`);
@@ -402,6 +404,49 @@ ok(ACTIONS.KeyR === 'radio', 'Taste R schaltet das Radio nicht');
     ok(el.paused && el.played.length === n, `${name}: Das Radio spielt im Hintergrund los (${el.played.slice(n).join(', ')})`);
     r.hold(false);
     ok(!el.paused && el.played.length > n && danach(r, el), `${name}: Nach der Rückkehr spielt es nicht (${r.status}, ${el.src})`);
+  }
+}
+
+// Rückkehr zum Tab, während ein Lied läuft: Startet der Browser es nicht wieder, meldet das Radio „kein Empfang“. (Codex,
+// 22.12.2026: Es stand weiter auf „an“, das Gerät blieb angehalten.) Eine Ablehnung, die das Radio selbst auslöst
+// (AbortError durch erneutes Pausieren) oder die zu einem überholten Versuch gehört, zählt nicht.
+for (const S of RADIO.stations.filter((x) => x.song)) {
+  const nein = (name) => Promise.reject(Object.assign(new Error(name), { name }));
+  const wege = [
+    ['abgelehnt', () => nein('NotAllowedError'), () => {}, 'kein Empfang'],
+    ['bleibt hängen', () => new Promise(() => {}), (r) => r.update(RADIO.wait + 1, { sound: true }), 'kein Empfang'],
+    ['spielt weiter', () => Promise.resolve(), (r) => r.update(RADIO.wait + 1, { sound: true }), 'an'],
+    ['gleich wieder im Hintergrund', () => nein('AbortError'), (r) => r.hold(true), 'sucht'],
+    ['überholt vom Umschalten', () => nein('NotAllowedError'), (r) => r.off(), 'aus'],
+  ];
+  for (const [name, antwort, danach, soll] of wege) {
+    let el = null;
+    const r = new Radio(() => (el = fakeAudio()));
+    r.tune(RADIO.stations.indexOf(S));
+    el.emit('playing');
+    r.update(30, { sound: true });
+    el.currentTime = 30;
+    r.hold(true);
+    const spiel = el.play;
+    el.play = function () {
+      spiel.call(this);
+      const p = antwort();
+      p.catch(() => (this.paused = true));
+      return p;
+    };
+    r.hold(false);
+    if (name.startsWith('überholt') || name.startsWith('gleich')) danach(r);
+    await new Promise((f) => setTimeout(f));
+    if (!name.startsWith('überholt') && !name.startsWith('gleich')) danach(r);
+    ok(r.status === soll, `${S.name}, Rückkehr zum Tab, ${name}: ${r.status} statt ${soll}`);
+    if (soll === 'an') ok(!el.paused && el.currentTime === 30, `${S.name}: spielt nach der Rückkehr nicht an derselben Stelle weiter (${el.currentTime})`);
+    // eine zweite Rückkehr nach dem erneuten Pausieren spielt wieder
+    if (soll === 'sucht') {
+      el.play = spiel;
+      r.hold(false);
+      el.emit('playing');
+      ok(r.status === 'an' && !el.paused, `${S.name}: nach der zweiten Rückkehr ${r.status}`);
+    }
   }
 }
 
