@@ -11,6 +11,7 @@ const { createCityKit } = await import('../src/world/kit/city.js');
 const { STREET } = await import('../src/world/kit/layout.js');
 const { town, landmarks } = createCityKit(W);
 const fehler = [];
+let zeichen = 0; // Figuren an den Läden
 
 // Zwei konvexe Flächen schneiden sich, wenn sie auf jeder Kantennormalen überlappen.
 // Auch den Rand schräger Streben prüfen. Eine gemeinsame Kante ist erlaubt.
@@ -78,7 +79,7 @@ function mitschrift() {
   const teil = Object.getPrototypeOf(new Bau().G);
   const alt = { tris: teil._tris, box: teil.box, rbox: teil.rbox, quad: teil.quad, rect: teil.rect, sign: teil.sign };
   const alteOeffnung = {};
-  const heft = { oeffnungen: [], stuecke: [], kaesten: [], schilder: [], tafeln: [], untersichten: [], vordaecher: [] };
+  const heft = { oeffnungen: [], stuecke: [], kaesten: [], schilder: [], tafeln: [], untersichten: [], vordaecher: [], zeichen: [] };
   let nummer = 0;
   let akt = 0;
   let dach = false;
@@ -136,10 +137,25 @@ function mitschrift() {
       }
     };
   }
+  // Die Figur eines Ladenzeichens (hangIcon) hängt als einziges Teil quer zur Wand in der Höhe
+  alteOeffnung.at = Bau.prototype.at;
+  Bau.prototype.at = function (x, y, z, ry, fn) {
+    if (!(y > 1) || Math.abs(Math.sin(ry)) < 1) return alteOeffnung.at.call(this, x, y, z, ry, fn);
+    const vorher = akt;
+    akt = ++nummer;
+    const ab = heft.stuecke.length;
+    const mitte = new Vector3(x, y, z).applyMatrix4(this.m).x;
+    try {
+      return alteOeffnung.at.call(this, x, y, z, ry, fn);
+    } finally {
+      heft.zeichen.push({ akt, mitte, teile: heft.stuecke.slice(ab) });
+      akt = vorher;
+    }
+  };
   oeffnung('win', (x, y, w, h) => ({ x, y, w, h, z: 0.02 }));
   oeffnung('door', (x, w, h, farbe, o = {}) => ({ x, y: (o.y ?? 0) + 0.03, w, h: h - 0.03, z: 0.02 })); // (unten liegt der Boden der Veranda an)
   oeffnung('board', (x, y, w, key, o = {}) => ({ x, y, w, h: w / atlasAspect(key), z: (o.out ?? 0.09) + 0.006 }));
-  heft.leeren = () => ['oeffnungen', 'stuecke', 'kaesten', 'schilder', 'tafeln', 'untersichten', 'vordaecher'].forEach(k => { heft[k].length = 0; });
+  heft.leeren = () => ['oeffnungen', 'stuecke', 'kaesten', 'schilder', 'tafeln', 'untersichten', 'vordaecher', 'zeichen'].forEach(k => { heft[k].length = 0; });
   heft.zu = () => {
     Object.assign(teil, { _tris: alt.tris, box: alt.box, rbox: alt.rbox, rect: alt.rect, quad: alt.quad, sign: alt.sign });
     Object.assign(Bau.prototype, alteOeffnung);
@@ -151,10 +167,10 @@ function mitschrift() {
 // eine Markise weiter vorn verdeckt das Fenster von der Straße aus nicht oder mit Absicht.
 function davor(o, stuecke) {
   const { m } = o;
-  const grenzen = [[2, 1, o.z], [2, -1, 0.3], [0, 1, o.x - o.w / 2], [0, -1, o.x + o.w / 2], [1, 1, o.y], [1, -1, o.y + o.h]];
+  const grenzen = [[2, 1, o.z], [2, -1, o.vorn ?? 0.3], [0, 1, o.x - o.w / 2], [0, -1, o.x + o.w / 2], [1, 1, o.y], [1, -1, o.y + o.h]];
   let summe = 0;
   for (const t of stuecke) {
-    if (t.akt === o.akt || (t.dach && o.art !== 'board')) continue; // (eine Traufe vor dem Fenster schaut man von unten vorbei)
+    if (t.akt === o.akt || (t.dach && (o.art === 'win' || o.art === 'door'))) continue; // (eine Traufe vor dem Fenster schaut man von unten vorbei)
     for (let i = t.von; i < t.bis; i += 9) {
       let poly = [0, 3, 6].map(k => {
         const [x, y, z] = [t.p[i + k], t.p[i + k + 1], t.p[i + k + 2]];
@@ -178,15 +194,24 @@ function davor(o, stuecke) {
   return summe / (o.w * o.h);
 }
 
+// Was in der Figur eines Ladenzeichens steckt, als Anteil ihrer Breitseite: ein Balkon, eine Loggia, ein Vordach oder das
+// Fallrohr. Ihr Ausleger und ihr Stab liegen in der Ebene durch ihren Haken, höchstens 5 cm dick.
+function imZeichen({ akt, mitte, teile }, stuecke) {
+  const umfang = l => [0, 1, 2].map(k => l.flatMap(t => t.p.slice(t.von, t.bis).filter((_, i) => i % 3 === k))).map(v => [Math.min(...v), Math.max(...v)]);
+  const [[x0, x1], [y0, y1], [z0, z1]] = umfang(teile);
+  const fremd = stuecke.filter(t => t.akt !== akt && umfang([t])[0].some(x => Math.abs(x - mitte) > 0.051));
+  const einheit = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  return davor({ art: 'zeichen', akt, m: einheit, x: (x0 + x1) / 2, y: y0, w: x1 - x0, h: y1 - y0, z: z0, vorn: z1 }, fremd);
+}
+
 // Augen im Wagen, in den Koordinaten des Hauses: Häuser rechts stehen 7,4 m, links 9,7 m neben dem Fahrer, der Gehweg
 // liegt 12 cm über ihrem Fuß (layout.js). Je Seite aus drei Entfernungen.
 const AUGEN = [8.03, 14.07, 26.1].map(x => [-x, 1.2, 7.41]).concat([10.07, 17.03, 30.1].map(x => [x, 1.2, 9.71]));
 // Bahnhof, Rathaus und Markthalle stehen nur hinter dem Platz am Brunnen, 23 oder 31 m neben dem Fahrer.
 const PLATZ = new Set(['station', 'townHall', 'marketHall']);
 const AUGEN_PLATZ = [23.4, 31.4].flatMap(z => [8, 14, 26].map(x => [-x, 1.2, z]));
-// Diese drei stehen in keinem Ort. shopDriving@platte: Der Leitkegel am Schild steckt in der Loggia.
+// Diese drei stehen in keinem Ort.
 const KEIN_ORT = new Set(['parkingGarage', 'chargePark', 'busShelter']);
-const FLIMMERT = new Set([...KEIN_ORT, 'shopDriving@platte']);
 
 // Vom Schild s an der Front: der Anteil, den der Fahrer sieht, von der schlechtesten der sechs Stellen aus. Vordach und
 // Dachkante liegen weiter vorn als 30 cm und verdecken es doch, weil er von unten schaut. Nur Vorderseiten verdecken.
@@ -220,7 +245,7 @@ function hausteile(heft, name, fern, g) {
   const wer = name + (fern ? ' fern' : ' nah');
   const tris = flaechen(g);
   const f = flimmern(tris, AUGEN, STREET.top);
-  if (f.px >= 1 && !FLIMMERT.has(name)) fehler.push(`${wer} – ${Math.round(f.px)} Bildpunkte flimmern, zwei Flächen in derselben Ebene bei ${f.wo}`);
+  if (f.px >= 1 && !KEIN_ORT.has(name)) fehler.push(`${wer} – ${Math.round(f.px)} Bildpunkte flimmern, zwei Flächen in derselben Ebene bei ${f.wo}`);
   // Ohne das Schaufenster der Bank (davor steht der Geldautomat) und ohne die Ladenschilder (hinter Balkon und Loggia).
   const laden = /^(shop|oldTown)/.test(name);
   for (const o of heft.oeffnungen) {
@@ -231,6 +256,10 @@ function hausteile(heft, name, fern, g) {
   for (const s of laden || KEIN_ORT.has(name) ? [] : heft.tafeln) {
     const a = sicht(s, tris, PLATZ.has(name) ? AUGEN_PLATZ : AUGEN);
     if (a < 0.8) fehler.push(`${wer} – Schild „${s.key}“: Der Fahrer sieht nur ${(a * 100).toFixed(0)} % davon, den Rest verdeckt das Haus`);
+  }
+  for (const z of laden ? heft.zeichen : []) {
+    zeichen++;
+    if (imZeichen(z, heft.stuecke) > 0) fehler.push(`${wer} – in der Figur am Laden steckt ein anderes Bauteil`);
   }
   // Kästen ohne Vorderseite hinter einem Schild: Ein Feld (Schild oder Rahmen) muss sie ganz schließen, sonst scheint daneben der Himmel durch.
   for (const k of heft.kaesten) {
@@ -322,8 +351,8 @@ function hausfassaden() {
     heft.zu();
   }
   assert.ok(typen.has('timberHouse1') && typen.has('timberHouse2') && typen.has('inn') && [...typen].some(t => t.endsWith('@fachwerk')));
-  assert.ok(scheiben && tueren && fugen);
-  console.log(typen.size + ' Fachwerktypen, ' + fugen + ' Balkenfugen, ' + scheiben + ' Scheiben und ' + tueren + ' Oberlichter geprüft');
+  assert.ok(scheiben && tueren && fugen && zeichen > 300);
+  console.log(typen.size + ' Fachwerktypen, ' + fugen + ' Balkenfugen, ' + scheiben + ' Scheiben, ' + tueren + ' Oberlichter und ' + zeichen + ' Ladenzeichen geprüft');
 }
 
 function dreiecke(geo, pruefe) {

@@ -11,17 +11,21 @@ export const DOORS = PAL.door;
 // Fernfassung: alles, was aus 150 m nur noch flimmern würde (Blumen, Stufen, Sprossen), fällt weg (b.lod > 0)
 
 
-/** Hängendes Ladenzeichen am schmiedeeisernen Ausleger: kleine Figur statt Schrift, liest sich beim Entlangfahren. */
-export function hangIcon(b, x, y, kind, side = 1) {
+/**
+ * Hängendes Ladenzeichen am schmiedeeisernen Ausleger der Länge L: kleine Figur statt Schrift, liest sich beim
+ * Entlangfahren. L = 0: ohne Ausleger an einem Stab unter einem Balkon oder Vordach, y ist deren Unterkante.
+ */
+export function hangIcon(b, x, y, kind, side = 1, L = 0.95) {
   if (b.lod > 0) return;
   const { F } = b;
-  const L = 0.95;
-  // Vierkantstahl für den schmalen Ausleger. Die kleine Endkugel ist nur 10 cm breit.
-  F.rod([x, y, 0], [x, y, L], 0.03, PAL.darkMetal, { seg: 4 });
-  F.rod([x, y - 0.42, 0], [x, y - 0.03, L * 0.62], 0.022, PAL.darkMetal, { seg: 4 });
-  F.ball(x, y, L, 0.05, PAL.darkMetal, { ws: 4, hs: 3 });
+  if (L) {
+    // Vierkantstahl für den schmalen Ausleger. Die kleine Endkugel ist nur 10 cm breit.
+    F.rod([x, y, 0], [x, y, L], 0.03, PAL.darkMetal, { seg: 4 });
+    F.rod([x, y - 0.42, 0], [x, y - 0.03, L * 0.62], 0.022, PAL.darkMetal, { seg: 4 });
+    F.ball(x, y, L, 0.05, PAL.darkMetal, { ws: 4, hs: 3 });
+  }
   const z = L * 0.66;
-  const top = y - 0.12;
+  const top = y - (L ? 0.12 : 0.18);
   F.rod([x, y, z], [x, top, z], 0.015, PAL.darkMetal, { seg: 4 });
   b.at(x, top, z, (side * Math.PI) / 2, () => icon3d(b, kind));
 }
@@ -161,8 +165,8 @@ const schildBreite = (w, key) => Math.min(w - 0.5, 0.52 * atlasAspect(key));
 /**
  * Ladenfront über die ganze Hausbreite w (Wandebene z = 0): Sockel, Schaufenster, verglaste Tür, Schild, Markise.
  * y0 = Oberkante des Haussockels. o.gang = { z, y }: Vor der Wand liegt ein Laubengang, seine Straßenseite bei z, sein
- * Sturz ab der Höhe y. Schild und Ladenzeichen hängen dann dort: An der Wand dahinter standen Bögen und Pfeiler vor der
- * Schrift. Gibt zurück, wie weit die Front nach vorn übersteht.
+ * Sturz ab der Höhe y. Das Schild hängt dann dort: An der Wand dahinter standen Bögen und Pfeiler vor der Schrift.
+ * o.zeichen: wo das Ladenzeichen hängt (house). Gibt zurück, wie weit die Front nach vorn übersteht.
  */
 function shopFront(b, w, key, y0, o = {}) {
   const { G } = b;
@@ -189,9 +193,10 @@ function shopFront(b, w, key, y0, o = {}) {
     b.awning(wc, y0 + 2.5, ww + 0.3, 1.05, 0.42, PAL.awning[shop.awn]);
     over = Math.max(over, 1.1);
   }
-  if (shop.icon && o.icon !== false) {
-    b.at(0, 0, vor, 0, () => hangIcon(b, left ? w / 2 - 0.25 : -w / 2 + 0.25, o.gang ? o.gang.y + 0.4 : y0 + 4.1, shop.icon, left ? -1 : 1));
-    over = Math.max(over, vor + 1);
+  if (shop.icon) {
+    const { z, y, L = 0.95, rand = 0.25 } = o.zeichen;
+    b.at(0, 0, z, 0, () => hangIcon(b, left ? w / 2 - rand : rand - w / 2, y, shop.icon, left ? -1 : 1, L));
+    over = Math.max(over, z + (L ? L + 0.05 : 0.3));
   }
   return over;
 }
@@ -662,9 +667,12 @@ export function house(b, p) {
   }
   // Loggien (Plattenbau, Nachkriegsbau): eingelassene Balkone mit farbiger Brüstung an jeder zweiten Achse
   if (p.loggia && floors > 1) {
+    // (am Laden bleibt die Achse mit dem Ladenzeichen frei: Es steckte bis auf die Spitze in der Loggia)
+    let ab = p.loggiaFrom ?? 1;
+    if (shop && (ab - (p.doorLeft ? cols - 1 : 0)) % 2 === 0) ab = 1 - ab;
     for (let f = 1; f < floors; f++) {
       const y = base + gh + (f - 1) * fh;
-      for (let i = p.loggiaFrom ?? 1; i < cols; i += 2) {
+      for (let i = ab; i < cols; i += 2) {
         const x = colX(i);
         const lw = Math.min(w / cols - 0.2, 2.4);
         F.box(x, y - 0.06, jet + 0.42, lw, 0.12, 0.84, PAL.concrete, { skip: 'k' });
@@ -719,11 +727,20 @@ export function house(b, p) {
   const gang = p.arcade && floors > 1;
   const ad = p.setback ?? 2.1;
   const ah = gh - 0.15;
+  const vordach = base + gh + (shop ? 0.17 : 0.05); // (Unterkante an der Wand, über einem Laden höher: Seine Traufe hing 7 cm vor dem Schild)
   // Erdgeschoss
   const yUnten = unterFenster(0);
   const unten = roof === 'side' ? unterTraufe(yUnten) : wh;
   if (shop) {
-    over = Math.max(over, shopFront(b, w, p.shop, base, { doorLeft: p.doorLeft, door: p.door, frame, awning: p.awning, icon: p.icon, gang: gang ? { z: ad, y: base + ah } : undefined }));
+    // Das Ladenzeichen hängt frei: am vorkragenden Geschoss vor dessen Wand, mit langem Ausleger vor den eisernen
+    // Balkönchen (zwischen ihnen und dem Fallrohr an der Hausecke), sonst steckte es darin. Unter einem Vordach oder
+    // einem Balkon über die ganze Front hängt es an einem Stab, zwischen ihm und der Markise.
+    let zeichen = { z: jet, y: base + 4.1 };
+    if (gang) zeichen = { z: ad, y: base + ah + 0.4 };
+    else if (p.eave) zeichen = { z: jet + 0.63, y: vordach - 0.4 * 0.63, L: 0 };
+    else if (p.balcony && floors > 1) zeichen = { z: jet + 0.63, y: base + gh - 0.17, L: 0 };
+    else if (p.balc === 'iron') zeichen = { ...zeichen, L: 1.42, rand: Math.min(0.25, 0.08 + (w / cols - ww - 0.5) / 4) };
+    over = Math.max(over, shopFront(b, w, p.shop, base, { doorLeft: p.doorLeft, door: p.door, frame, awning: p.awning, zeichen, gang: gang ? { z: ad, y: base + ah } : undefined }));
   } else if (garage) {
     G.box(gx, base * 0.3, 0.03, gw + 0.2, 2.25, 0.06, frame, { skip: 'kb' });
     for (let i = 0; i < 4; i++) G.rect(gx, base * 0.3 + 0.06 + i * 0.53, 0.065, gw, 0.49, p.door ?? DOORS[3], { g: [0.92, 1.03] });
@@ -841,8 +858,7 @@ export function house(b, p) {
   }
   // Vordach über dem Erdgeschoss (Japan)
   if (p.eave) {
-    // (über einem Laden höher: Seine Traufe hing 7 cm vor dem Schild)
-    const y = base + gh + (shop ? 0.17 : 0.05);
+    const y = vordach;
     b.at(0, 0, jet, Math.PI / 2, () => F.extrude([[0, y], [0, y + 0.14], [-0.95, y - 0.24], [-0.95, y - 0.38]], -w / 2 - 0.12, w / 2 + 0.12, p.eave, { g: [0.86, 1.02], crease: 2 }));
     over = Math.max(over, 1.0);
   }
