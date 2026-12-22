@@ -15,7 +15,14 @@
 }
 
 * { box-sizing: border-box; }
+/* color-scheme: Was der Browser selbst zeichnet, Rollbalken und Schieberegler, passt damit zu den dunklen Karten. Unter
+   Windows stand sonst am rechten Rand jeder Karte, die rollt, ein weißer Streifen von oben bis unten. Und der erzwungene
+   Dunkelmodus auf Android färbt die Seite nicht noch einmal um.
+   text-size-adjust: Das iPhone vergrößert quer kleine Schrift in breiten Kästen von selbst, und die Texte passen nicht mehr. */
+html { color-scheme: dark; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0c0f; }
+/* (schmal und ohne eigene Schiene: Die runden Ecken der Karte bleiben ganz) */
+.screen, .card, .map-card, .map-chips { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.32) transparent; }
 body { font-family: var(--font); color: var(--text); user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 #app { position: fixed; inset: 0; }
 /* das Fahrbild nimmt beim Fahren jede Berührung neben den Touch-Knöpfen an: Zwei Finger darauf zoomen nicht die Seite
@@ -802,7 +809,8 @@ body.folge .touch .t-pause { left: 18px; }
 .screens.dim { background: rgba(5, 6, 9, 0.55); backdrop-filter: blur(5px); }
 .screen { position: absolute; inset: 0; display: flex; align-items: safe center; justify-content: center; padding: var(--scr-pad); overflow: auto; }
 .screen-title { justify-content: flex-start; padding-left: clamp(20px, 6vw, 110px); background: linear-gradient(90deg, rgba(6,7,10,0.78) 0%, rgba(6,7,10,0.45) 38%, rgba(6,7,10,0) 62%); }
-.title-card { max-width: 560px; animation: titlein 0.8s ease-out; }
+/* (min-width 0: In einem schmalen Fenster wird die Karte so schmal wie der Platz daneben, statt rechts hinauszuragen) */
+.title-card { min-width: 0; max-width: 560px; animation: titlein 0.8s ease-out; }
 @keyframes titlein { from { opacity: 0; transform: translateX(-30px); } }
 .title-logo { display: flex; gap: 10px; align-items: center; margin-bottom: 4px; }
 .title-live { background: var(--live); padding: 3px 10px; border-radius: 6px; font-weight: 800; letter-spacing: 0.08em; font-size: 14px; animation: livepulse 2s infinite; }
@@ -852,7 +860,7 @@ body.folge .touch .t-pause { left: 18px; }
 /* Titel: Wo die Knöpfe in Spalten stehen, gehen der erste und der letzte über die ganze Breite (unter „Feedback“ steht noch eine Zeile) */
 .title-card .menu .btn.primary, .title-card .menu .btn.feedback { grid-column: 1 / -1; }
 /* (die Zahlen dürfen breiter werden als die Karte: In der Reise sind es vier, und sie bleiben in einer Zeile, wo Platz ist) */
-.title-stats { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 22px; color: #e1e4ea; font-size: 15px; font-weight: 600; width: max-content; max-width: min(760px, calc(100vw - 56px)); }
+.title-stats { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 22px; color: #e1e4ea; font-size: 15px; font-weight: 600; width: max-content; max-width: min(760px, calc(100vw - clamp(20px, 6vw, 110px) - 28px)); }
 /* Die Zeile reicht über das Dunkel links hinaus wie der Tastenhinweis darunter, auf dem Handy quer auch die dritte Spalte der
    Knöpfe: Hell auf dem hellen Ladeplatz war „Start Erlensee“ in 844 × 390 und 1280 × 720 kaum zu lesen (Code-Audit 11 R63-A1) */
 .title-stats, .title-hint { text-shadow: 0 1px 3px rgba(0,0,0,0.9), 0 0 4px rgba(0,0,0,0.7), 0 0 10px rgba(0,0,0,0.6); }
@@ -861,7 +869,8 @@ body.folge .touch .t-pause { left: 18px; }
    auf ihr („Start Erlensee“ in 844 × 390, „0 von 427 Orten“ in 667 × 375; Code-Audit 11 R26-B2): rechts Platz für das
    Schild lassen */
 @media (orientation: landscape) { .title-stats { max-width: min(760px, calc(100vw - clamp(20px, 6vw, 110px) - 100px)); } }
-.title-hint { position: absolute; bottom: 18px; left: clamp(20px, 6vw, 110px); color: var(--sub); font-size: 13px; }
+/* (rechts endet sie vor dem Schild „Beta“: In schmalen Fenstern bricht sie um, sonst lief sie darunter durch) */
+.title-hint { position: absolute; bottom: 18px; left: clamp(20px, 6vw, 110px); right: 92px; color: var(--sub); font-size: 13px; }
 /* steht im Titel ein Hinweis (Erstattung, gebuchter Stream), wird die Karte höher: Der Tastenhinweis macht Platz */
 .screen-title.has-note .title-hint { display: none; }
 @media (orientation: landscape) and (min-height: 561px) and (max-height: 930px) {
@@ -1275,14 +1284,12 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   .summary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 8px 0; }
   .sum { padding: 5px 9px; }
 }
-/* Titel: Logo, Untertitel und alle Knöpfe passen ohne Scrollen – unter „Losfahren“ stehen die sechs kleinen Einträge in
-   drei Spalten (am Rechner bis 640 Zeilen: 1366 × 768 mit Lesezeichenleiste) */
+/* Titel: Logo, Untertitel und alle Knöpfe passen ohne Scrollen (am Rechner bis 640 Zeilen: 1366 × 768 mit Lesezeichenleiste) */
 @media (max-height: 560px), (orientation: landscape) and (max-height: 640px) {
   .title-card h1 { font-size: 44px; margin: 4px 0 2px; }
   .title-card h2 { font-size: 18px; }
   .title-card .tagline { margin: 4px 0 10px; font-size: 14px; }
   .title-card .title-stats { margin-top: 10px; font-size: 13px; }
-  .title-card .menu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 560px; max-width: 100%; }
   .title-card .menu .btn { padding-block: 8px; font-size: 15px; }
   .title-card .menu .btn:not(.primary) { padding-inline: 10px; }
 }
@@ -1292,6 +1299,11 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   .navi-line { padding: 3px 11px; font-size: 12.5px; line-height: 17px; }
   .navi-line.wrap > .navi-bid { font-size: 11.5px; line-height: 15px; }
   /* die zweite Reihe steht hier untereinander: die Navi-Ansage, darunter der Balken der linken Spur. Solange ein
+/* … quer stehen die sechs kleinen Einträge unter „Losfahren“ in drei Spalten. Hochkant bleiben es zwei wie auf jedem kurzen
+   Handy: Auf dem iPhone SE in Safari (375 × 553) lagen „BrunnenTV-Folgen“ und „Über das Spiel“ rechts außerhalb des Bilds */
+@media (orientation: landscape) and (max-height: 640px) {
+  .title-card .menu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 560px; max-width: 100%; }
+}
      Hinweis steht, weicht ihm der Balken (seine Warnung vor dem Ende kommt selbst als dringender Hinweis) */
   .top-row { flex-direction: column; align-items: center; gap: 0; }
   .top-strip:has(> .notice > .toast) .leftlane { display: none; }
