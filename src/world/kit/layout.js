@@ -139,6 +139,9 @@ export const ISLAND = { kerb: 0.45, ring: 0.35, max: 8 };
 // von der Vorderseite des Brunnens gedreht, d Meter außerhalb seines Radius, y über dem Boden; der Garten einer
 // größeren Insel (kit/fountains.js) lässt die Stelle frei
 export const STILL_LOW = { a: 0.9, d: 1.05, y: 0.5 };
+// Walte am Brunnenplatz (planTown): Wo er neben seinem gewohnten Platz noch stehen kann, Meter hinter der Brunnenmitte in
+// Fahrtrichtung, am linken Bordstein. An einem davon zeigt ihn die Kamera an jedem Brunnen und bei jedem Halt
+const WALTE_PLATZ = [1.5, -9.5, 0, 3, -15.5];
 
 // Häuser je Größe: Rand (außen) und Mitte; gap = Abstand zwischen zwei Häusern [min, max]
 const ROWS = {
@@ -881,7 +884,9 @@ export function planTown(place, opts = {}) {
   // (an der Insel hält der Wagen rechts von ihr: Walte steht drüben am Gehweg, gut 6 m vor dem Brunnen – so steht er
   // klein am Bildrand der Brunnen-Kamera, brunnentv.js tvShots, und wer genau hinschaut, findet ihn). Versteckt gebaut (city.js group.walte), zu sehen nur in einer Folge, in der er
   // sich versteckt (scenes/tv.js); zieht keinen Zufall. Er kommt erst ganz am Ende in den Plan: Die Regeln, die um den
-  // Brunnen und seine Sichtlinien freiräumen, gelten ihm nicht
+  // Brunnen und seine Sichtlinien freiräumen, gelten ihm nicht. (Seit die Kamera auf Augenhöhe steht, verdecken ihn Säule
+  // und Schalen je nach Brunnen und Halt: Dann nimmt er einen der anderen Plätze am selben Bordstein, plan.walte; welchen
+  // die Kamera zeigt, weiß erst die Folge, brunnentv.js walteWo)
   const walteAt = isl
     ? [isl.kerb(main.f.u - 6.3) - 0.7, top, -(main.f.u - 6.3), toRoad(-1)]
     : [main.f.x + main.f.r + 0.7, top, -(main.f.u - main.f.r * 0.2), toRoad(1)];
@@ -1662,6 +1667,14 @@ export function planTown(place, opts = {}) {
   // (die Ampel kann den Sichtlinien zum Brunnen weichen: dann gibt es auch keine Ampel im Plan)
   if (plan.ampel && !plan.items.some((it) => it.name === 'countdownAmpel')) delete plan.ampel;
   add('walte', ...walteAt);
+  plan.walte = [walteAt.slice(0, 3)];
+  if (isl) {
+    const fest = plan.items.filter((it) => it.name !== 'walte' && !/^(pavement|plaza|lawn)/.test(it.name) && it.fp.h > 0.1).map((it) => aabb(it.fp.thin ?? it.fp));
+    for (const du of WALTE_PLATZ) {
+      const [x, z] = [isl.kerb(main.f.u + du) - 0.7, -(main.f.u + du)];
+      if (!fest.some((b) => touches(b, [x - 0.4, x + 0.4, z - 0.4, z + 0.4]))) plan.walte.push([x, top, z]);
+    }
+  }
   planWalkers(plan, infoRest, wet, hashKey('Gehende ' + (place.key ?? place.name ?? 'Ort')));
   plan.layout = townLayout(plan, infoRest);
   return plan;

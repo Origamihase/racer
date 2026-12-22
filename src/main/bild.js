@@ -392,7 +392,7 @@ export function takeAlbumShot(r, { sofort = false } = {}) {
     albumCanvas.width = P.w;
     albumCanvas.height = P.h;
   }
-  const pose = stillShot({ x: r.f.x, z: r.f.z }, r.isl, r.fi, r.tv.n);
+  const pose = stillShot({ x: r.f.x, z: r.f.z }, r.isl, { ...r.fi, dreh: r.dreh }, r.tv.n);
   albumCam.fov = pose.fov;
   albumCam.updateProjectionMatrix();
   albumCam.position.fromArray(pose.pos).applyMatrix4(carMatrix);
