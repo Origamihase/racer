@@ -27,7 +27,8 @@ Jeder der 427 Zielorte hat mindestens ein [eigenes Wahrzeichen](plan/ORTE.md).
 In Erlensee führt die Fahrt an der Wasserburg Rückingen vorbei, in Rendsburg hängt eine
 Fähre unter der Eisenbahnbrücke und in Seattle steht die Space Needle zwischen Hochhäusern.
 
-Die Landschaft hat runde Laubkronen, körnigen Asphalt und eine strukturierte Wiese. In den Orten
+Die Landschaft hat runde Laubkronen, körnigen Asphalt und eine strukturierte Wiese. Am Straßenrand
+wachsen Grasbüschel und Wiesenblumen, die sich im Wind bewegen. In den Orten
 kommen Pastellfassaden, Fensterläden mit Lamellen, Sonnenkacheln und farbige Schaufenster hinzu.
 Die Tasten <kbd>V</kbd> und <kbd>F</kbd> wechseln die Perspektive und schalten das Vollbild um.
 Mit <kbd>F8</kbd> erscheinen die gerenderten Bilder pro Sekunde und die interne Auflösung.

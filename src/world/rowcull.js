@@ -162,7 +162,9 @@ function seg2(x, z, ax, az, bx, bz) {
 }
 
 export class RowCull {
-  constructor() {
+  /** formen: eigene Schwellen je Art von Durchgang (wie FORMEN), für Pflanzen, die keine Bäume sind (xxl/saum.js). */
+  constructor(formen = FORMEN) {
+    this.formen = formen;
     this.n = 0;
     this.box = new Float32Array(0); // je Reihe BANDS Quader im Raum des Netzes
     this.ball = new Float32Array(0); // … und seine gebogene Hüllkugel (x, y, z, r) für den Stand stamp/mat
@@ -293,7 +295,7 @@ export class RowCull {
     const klass = KLASSEN.indexOf(camera.userData.rowLod);
     pass.klass = klass < 0 ? 0 : klass;
     // Schwellen dieser Art von Durchgang; null: Er zeichnet seine Reihen wie vor Paket B1 (FORMEN, „schatten“)
-    const T = FORMEN[KLASSEN[pass.klass]];
+    const T = this.formen[KLASSEN[pass.klass]];
     let first = 0;
     let last = this.n - 1;
     if (enabled) {

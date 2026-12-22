@@ -87,7 +87,7 @@ export const WIND_GLSL = /* glsl */ `
 const MARK = '  // CW_WIND\n';
 const PREFIX = '#define CW_WIND\nuniform vec2 uWind;\nattribute float cwWind;\n';
 
-function addWind(material, key) {
+export function addWind(material, key) {
   const before = material.onBeforeCompile;
   material.onBeforeCompile = (shader, renderer) => {
     if (before) before.call(material, shader, renderer);

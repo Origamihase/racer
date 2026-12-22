@@ -43,6 +43,14 @@ Nachbearbeitung, keine zusätzlichen Lichter.
   Scheiben der parkenden Autos steht nur Himmel. Wer ein Fenster baut, meldet nichts an: Glas ist, was eine Glasfarbe der
   Palette hat oder überwiegend aus ihr gemischt ist (`GLAS`); was dahinter hängt, bekommt mit `glas:` die Nummer seiner
   Scheibe. Ferne Wahrzeichen mit eigenen Farben bleiben matt, im Dunst sähe man es nicht. `scheiben-test` prüft das.
+- Am Rand der Straßen wachsen Grasbüschel und Wiesenblumen (`src/world/gras.js`): kleine dicht an der Kante des Asphalts,
+  Horste am Rand des gemähten Streifens, lockerer in der Wiese dahinter und um die Füße der Bäume. Sie stehen in Flecken,
+  nicht als Teppich, und jeder Fleck blüht in einer Farbe. Ein Halm nimmt am Fuß die Farbe der Wiese unter ihm und wird
+  zur Spitze heller; seine Normale zeigt nach oben. So hat er bei jedem Licht und jedem Wetter den Ton der Wiese und
+  steht in ihr statt auf ihr. Schatten wirft er nicht. Ab 48 m schrumpfen die Büschel, ab 82 m steht nichts mehr: Dort
+  wären sie nur ein paar Bildpunkte hoch und flimmerten. Gepflanzt wird nur rund um den Wagen, in Beeten von 12,5 m,
+  höchstens eins je Bild (`src/world/xxl/saum.js`). Wer etwas Neues an den Rand stellt, hält den Platz frei wie für Bäume
+  (`keepOut`, `blocked`), dann wächst dort auch kein Gras. `gras-test` prüft das.
 - `diorama-test` prüft Kachelränder, Wolkenkanäle, Atlasbelegung und Bildratenanzeige. F8 zählt
   gezeichnete Hauptbilder in Intervallen von mindestens einer Sekunde. Kartenansicht und Tabwechsel
   starten das Messintervall neu. Die Anzeige liest die Pixelmaße aus dem Renderziel der Welt.

@@ -57,6 +57,24 @@ export function blendGround(material, share, attr = false) {
   return material;
 }
 
+/**
+ * Farbe des Bodens am Fuß einer Instanz (vGras; world/gras.js): dieselbe Kachel an derselben Stelle wie die Wiese
+ * darunter, über ein paar Handbreit gemittelt. So wachsen die Halme aus ihr, auch nass und wo sie heller oder kühler ist.
+ */
+export function grasBoden(material) {
+  const base = material.onBeforeCompile;
+  const key = material.customProgramCacheKey;
+  material.onBeforeCompile = (sh, renderer) => {
+    base(sh, renderer);
+    Object.assign(sh.uniforms, BLEND_U);
+    sh.vertexShader = 'uniform sampler2D uGroundMap;\nuniform float uGroundOff;\nuniform vec3 uGroundTint;\nvarying vec3 vGras;\n'
+      + sh.vertexShader.replace(HOLE_AT, HOLE_AT + `\nvGras = uGroundTint * textureLod( uGroundMap, vec2( cwFuss.x / ${TILE.toFixed(1)}, -cwFuss.z / ${TILE.toFixed(1)} + uGroundOff ), 3.0 ).rgb;`);
+    sh.fragmentShader = 'varying vec3 vGras;\n' + sh.fragmentShader;
+  };
+  material.customProgramCacheKey = () => key.call(material) + '|grasboden';
+  return material;
+}
+
 /** Feine, weiche Wiese ohne Richtung (kachelbar). */
 export function meadowTexture(base = GRASS_RGB, seed = 31) {
   const S = 256;
