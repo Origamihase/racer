@@ -9,14 +9,14 @@
 //     gekuppelt auf dem Gleis, im Ort ist er vor dem Wagen zu sehen, und danach kommt er zur nächsten Durchfahrt wieder.
 //  4. Angler: Er zieht den Stöpsel nur, wenn der See voll ist, und wer vorbeifährt, sieht das Wasser ablaufen.
 //  5. Mini Adam als Modellbauer: seine feinen Arme sind dieselben wie die des Kleinen, das Haus hängt in seiner Hand,
-//     er winkt, und nichts wird ungültig, wo immer der Wagen ist.
+//     er winkt, und nichts wird ungültig, wo immer der Wagen ist. Nachts strahlt ihn seine Lampe an, und nur ihn.
 //  6. Nichts davon zieht eine Zahl aus der Zufallsfolge des Spiels, und beim Abräumen gehen auch seine Knochen mit.
 //   node tools/modellbahn-test.mjs
 import { installDom, calls } from './lib/fakedom.mjs';
 
 installDom();
 const THREE = await import('three');
-const { W } = await import('../src/curve.js');
+const { W, sunUniforms } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { STREET } = await import('../src/world/kit/layout.js');
 const { MODELLSTADT } = await import('../src/world/kit/ortsprofil.js');
@@ -24,6 +24,7 @@ const { townPlan } = await import('../src/world/xxl/towns.js');
 const { places, townLen } = await import('../src/map/graph.js');
 const { postAt } = await import('../src/map/parks.js');
 const { buildAdamGeometry } = await import('../src/models/adamSculpt.js');
+const { buildMiniAdam } = await import('../src/models/miniAdam.js');
 const P = await import('../src/world/kit/modellstadt-plan.js');
 const S = await import('../src/world/kit/modellstadt-schrift.js');
 const { modellstadtLeben, anglerStand, anglerUhr } = await import('../src/world/kit/modellstadt-leben.js');
@@ -409,6 +410,21 @@ const weg = P.bahnWeg(LEN);
   const kopf = new THREE.Vector3(0, 0.72, 0).applyMatrix4(root.matrixWorld);
   ok(kopf.y > 40 && kopf.y < 75, `Modellbauer: Kopf ${f1(kopf.y)} m hoch`);
   console.log(`Modellbauer: Haus ${(lo * 100).toFixed(1)} … ${(hi * 100).toFixed(1)} cm von der Hand, Kopf in ${f1(kopf.y)} m Höhe`);
+
+  // nachts strahlt ihn seine Lampe an: warm und deutlich heller. Am Tag bleibt er, wie er ist, und der Mini Adam im Wagen
+  // merkt nie etwas davon
+  const kleiner = buildMiniAdam({ curved: true, seed: 7 });
+  const stoff = (figur, name) => figur.root.getObjectByName(name).material.color.toArray();
+  const mitLampe = (hell) => {
+    sunUniforms.uLampe.value = hell;
+    bauer.userData.update(200, P.RIESE.u - 100);
+    return ['headMesh', 'torso', 'armL fein'].map((n) => stoff(adam, n));
+  };
+  const [tag, nacht] = [mitLampe(0), mitLampe(1)];
+  ok(tag.flat().every((x) => x === 1), `Modellbauer: am Tag eingefärbt (${tag.flat().map(f1).join(' ')})`);
+  ok(nacht.every(([r, g, b]) => r > 2 && r > g && g > b && b > 1), `Modellbauer: nachts kein warmes Licht (${nacht.flat().map(f1).join(' ')})`);
+  ok(stoff(kleiner, 'headMesh').every((x) => x === 1), 'Die Lampe des Modellbauers strahlt auch den Mini Adam im Wagen an');
+  sunUniforms.uLampe.value = 0;
 
   // --- 6. Zufall und Abräumen --------------------------------------------------------------------------------------
   ok(gezogen === 0 && wuerfe > 0, `Bau und Bewegung der Stadt ziehen ${gezogen} Zahlen aus der Zufallsfolge des Spiels`);

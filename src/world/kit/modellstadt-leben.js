@@ -4,7 +4,7 @@
 // Alles entsteht in ohneWurf (util.js): Die Zufallsfolge des Spiels bleibt, wie sie ohne die Aufwertung wäre.
 import * as THREE from 'three';
 import { compose, fleckNormalen, PAL } from './citycore.js';
-import { CURVE_FUSS, CURVE_KOERPER } from '../../curve.js';
+import { CURVE_FUSS, CURVE_KOERPER, sunUniforms } from '../../curve.js';
 import { buildMiniAdam } from '../../models/miniAdam.js';
 import { ohneWurf } from '../../util.js';
 import { FAR_LAYER } from '../farshadow.js';
@@ -183,6 +183,7 @@ function schattenriss(adam) {
   }
 }
 
+const LAMPE = [2.4, 1.85, 1.2]; // so viel heller machen ihn nachts Rot, Grün und Blau seiner Arbeitslampe
 /**
  * Mini Adam im Maßstab 1:87, im Gras hinter der Hochbahn: hält das nächste Haus über seine Grundplatte (msPlatte, steht
  * fest im Ort), schaut dem Wagen nach und winkt ihm. userData.update(t, carU).
@@ -200,6 +201,12 @@ function modellbauer(core, { geo }) {
   adam.mic.visible = false;
   const arme = feineArme(adam);
   schattenriss(adam);
+  // nachts strahlt ihn seine Arbeitslampe an, warm und nur so hell, dass man ihn freundlich erkennt (die Augen glänzen von
+  // allein); eigene Stoffe hat jeder Mini Adam, die anderen bleiben, wie sie sind
+  const stoffe = new Set();
+  root.traverse((o) => {
+    if (o.isMesh && o.material.vertexColors) stoffe.add(o.material);
+  });
   // er sitzt: die Beine nach vorn und gespreizt, dazwischen ist Platz zum Bauen
   for (const [bein, sg] of [[adam.legL, -1], [adam.legR, 1]]) {
     bein.rotation.order = 'YXZ';
@@ -249,6 +256,8 @@ function modellbauer(core, { geo }) {
     haus.rotation.x = Math.sin(t * 0.8 + 1) * 0.022;
     adam.animate(t, { reach: greift, look: amHaus ? 0 : Math.max(-1, Math.min(1, seite)) });
     arme.update();
+    const lampe = sunUniforms.uLampe.value;
+    for (const m of stoffe) m.color.setRGB(1 + LAMPE[0] * lampe, 1 + LAMPE[1] * lampe, 1 + LAMPE[2] * lampe);
   };
   // was nur ihm gehört, geht mit dem Ort (citycore.js release)
   g.userData.unref = arme.dispose;
