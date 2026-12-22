@@ -221,9 +221,11 @@ const ok = (cond, msg) => {
 // --- 4. simulierte Streams ----------------------------------------------------------------------------------------
 {
   // (Chöre und Abstimmungen wiederholen sich mit Absicht: „Schöner Brunnen!“ in der Folge, der Fanclub-Chor, Zahlen zum
-  // Sync-Code und zur Abstimmung, kurze Rufe bis drei Zeichen wie im Gedächtnis des Chats)
+  // Sync-Code und zur Abstimmung, kurze Rufe bis drei Zeichen wie im Gedächtnis des Chats. Und eine Zeile nur aus Emojis
+  // ist kein Satz: Lacht im Finale der ganze Chat, während gerade der Lach-Schwall läuft, schreiben zwei „😂😂😂“. So
+  // war es in 2 von 160 Streams, 22.12.2026)
   const CHOR = /^(Schö+ner Brunnen!|SCHÖNER BRUNNEN!)/;
-  const erlaubt = (t) => t.length <= 3 || /^[\d\s!]+$/.test(t) || CHOR.test(t) || FANCLUB.chor.includes(t);
+  const erlaubt = (t) => t.length <= 3 || !/\p{L}/u.test(t) || CHOR.test(t) || FANCLUB.chor.includes(t);
   let zeilen = 0;
   const funde = [];
   const imQuelltext = new Set(alleTexte().map((t) => untag(t.text)));

@@ -392,7 +392,7 @@ export class StreamPart {
     if (T.discord <= 0) {
       T.discord = M(CREW.discordEvery);
       const who = pick(CREW.discord);
-      this.chat(pick(CREW_LINES.discord), who, this.crewBadge(who));
+      this.chat(this.chatLine(CREW_LINES.discord), who, this.crewBadge(who));
     }
     if (T.heart <= 0) {
       T.heart = M(CREW.heartEvery);
@@ -432,7 +432,7 @@ export class StreamPart {
     this.ui.toast(`${wer.zeichen} Raid von ${wer.name}: +${fmtNum(n)} Zuschauer`, 'good', 'raid');
     this.raidT = this.t;
     this.memes.raid(wer.id);
-    this.later(1.3, () => this.chat(pick(wer.hallo), wer.name));
+    this.later(1.3, () => this.chat(this.chatLine(wer.hallo), wer.name));
     shuffle([...wer.leute]).slice(0, 4).forEach((line, i) => this.later(2.2 + i * rand(0.5, 1.1), () => this.chat(line)));
   }
 
@@ -571,7 +571,7 @@ export class StreamPart {
           last = j;
           this.ui.jobDone(j.text);
           this.audio.chime();
-          this.chat(pick(CHAT.fiveJobs));
+          this.chat(this.chatLine(CHAT.fiveJobs));
           // Geld gibt es, weil jemand genau das versprochen hat – und Wort hält
           this.eco.cheer('challenge');
           this.laterGeld(1, j.pledge, () => this.donate(j.pledger, j.pledge, '', { label: 'Challenges', line: `${j.pledger} hält Wort: ${fmtCent(j.pledge)} für »${j.text}«` }));
