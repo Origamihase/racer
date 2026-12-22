@@ -36,6 +36,13 @@ Nachbearbeitung, keine zusätzlichen Lichter.
   Straße, je flacher der Blick, desto mehr. Das Spiegelbild trägt die Farbe des Lacks mit und ist im Schatten dunkler:
   Ein kräftiges Rot oder Gelb bleibt kräftig, auch im Schatten. Dafür gibt es kein Bild der Umgebung, die Farbe des Himmels
   ist die des Dunstes am Horizont. `oberflaechen-test` und `licht-test` prüfen all das.
+- Fensterscheiben spiegeln am Tag (`scheiben` in `kit/citycore.js`): oben den Himmel mit seinen Wolken, darunter die
+  Häuserzeile gegenüber, je flacher der Blick, desto mehr. Gezeichnet wird dafür nichts, auch kein Bild der Umgebung: Der
+  gespiegelte Blick trifft 17 m vor der Fassade eine gedachte Zeile, und aus dem Treffpunkt folgen Haus, Dach und Fenster.
+  So zieht das Bild beim Vorbeifahren durch die Scheiben. Jede hängt ein wenig anders im Rahmen. In den schrägen, gewölbten
+  Scheiben der parkenden Autos steht nur Himmel. Wer ein Fenster baut, meldet nichts an: Glas ist, was eine Glasfarbe der
+  Palette hat oder überwiegend aus ihr gemischt ist (`GLAS`); was dahinter hängt, bekommt mit `glas:` die Nummer seiner
+  Scheibe. Ferne Wahrzeichen mit eigenen Farben bleiben matt, im Dunst sähe man es nicht. `scheiben-test` prüft das.
 - `diorama-test` prüft Kachelränder, Wolkenkanäle, Atlasbelegung und Bildratenanzeige. F8 zählt
   gezeichnete Hauptbilder in Intervallen von mindestens einer Sekunde. Kartenansicht und Tabwechsel
   starten das Messintervall neu. Die Anzeige liest die Pixelmaße aus dem Renderziel der Welt.

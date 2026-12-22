@@ -237,6 +237,15 @@ for (const { name, sh } of belaege.slice(1)) {
   for (let i = 0; i < 100; i++) S.wagen(i, 0, -10, 0, 4, 1.8, 1.4, 0xffffff, false);
   S.fertig();
   ok(an()[1] <= aOrt.count, 'mehr Spiegelbilder als Platz');
+  // Dichter Verkehr, mehr Wagen als Platz: Die nächsten spiegeln sich, und der eigene immer, obwohl er zuletzt kommt
+  const weiten = Array.from({ length: 90 }, (_, i) => 8 + ((i * 37) % 90) * 1.7);
+  S.leeren();
+  weiten.forEach((w, i) => S.wagen(3.75, 0, i % 2 ? w : -w, 0, 4, 1.8, 1.4, 0xffffff, false));
+  S.wagen(0, 0, 0.1, 0, 4.7, 1.9, 1.45, 0x0b0c0e, false);
+  S.fertig();
+  const drin = Array.from({ length: an()[1] }, (_, i) => Math.abs(aOrt.array[i * 4 + 2])).sort((a, b) => a - b);
+  const soll = [0.1, ...weiten].sort((a, b) => a - b).slice(0, aOrt.count);
+  ok(drin.length === soll.length && drin.every((w, i) => Math.abs(w - soll[i]) < 1e-4), `im dichten Verkehr spiegeln sich nicht die nächsten Wagen (${drin.slice(0, 3).map((w) => w.toFixed(1))} … ${drin.at(-1).toFixed(1)}, erwartet ${soll.slice(0, 3)} … ${soll.at(-1).toFixed(1)})`);
   // bild.js: alle drei Verkehrsströme, und der eigene Wagen nur, wenn man ihn sieht
   const text = readFileSync(new URL('../src/main/bild.js', import.meta.url), 'utf8');
   const teil = text.slice(text.indexOf('function spiegelnDerStrasse'), text.indexOf('export function renderFrame'));
