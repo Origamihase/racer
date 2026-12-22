@@ -14,6 +14,7 @@ import { buildRiver } from './river.js';
 import { createTerminalKit, buildTerminalGround } from './terminal.js';
 import { planTerminal } from './terminalplan.js';
 import { buildWalkers } from './walkers.js';
+import { schildwahl } from './schilder.js';
 import { ohneWurf } from '../../util.js';
 import { planTown, planGoal, planRest, planPark, sizeOf, regionOf, goalKind, islandRadius, fanSpot, STREET, REST } from './layout.js';
 
@@ -21,6 +22,8 @@ import { planTown, planGoal, planRest, planPark, sizeOf, regionOf, goalKind, isl
 const CHUNK = 100;
 // Ab dieser Entfernung zeigt ein Stück die sparsamen Fernfassungen
 const FAR_AT = 260;
+// Bausteine, deren Schild bleibt, wie es ist: An der Zuckerwatte-Bude hängt das Schild eines Cafés, sie ist aber keines
+const EIGENES_SCHILD = new Set(['snackBooth']);
 // Fangruppe am Zielbrunnen (people.js fanGroup): zehn Fans auf 7 × 3 m
 export const FAN_GROUP = { n: 10, seed: 7, w: 7, d: 3 };
 // Die Welt wird im Shader gebogen: Hüllkugeln großzügiger, damit nichts am Bildrand zu früh verschwindet
@@ -372,6 +375,9 @@ export function createCityKit(F, { bend = null } = {}) {
         });
       }
       const cx = (STREET.curbL + STREET.curbR) / 2;
+      // welche Aufschrift an welchem Laden, Plakat und Fan-Schild dieses Orts hängt (schilder.js)
+      const wahl = schildwahl(plan.place);
+      const schildAn = (it) => (wahl && !EIGENES_SCHILD.has(it.name) ? (grundfeld, film) => wahl(it, grundfeld, { film, hinten: !!it.tiefe }) : null);
       // eine Stufe (nah bei 0, fern ab farAt) in ihre LOD hängen; mit nur einer Stufe zeigt die LOD diese
       const level = (lod, obj, at) => {
         padBounds(obj);
@@ -382,7 +388,7 @@ export function createCityKit(F, { bend = null } = {}) {
         const cz = -(ci + 0.5) * CHUNK;
         const vorn = list.filter((it) => !it.tiefe);
         const hinten = list.filter((it) => it.tiefe);
-        const setz = (it, g) => ({ g, x: it.x - cx, y: it.y, z: it.z - cz, ry: it.ry, tint: it.tint, roof: it.roof });
+        const setz = (it, g) => ({ g, x: it.x - cx, y: it.y, z: it.z - cz, ry: it.ry, tint: it.tint, roof: it.roof, schild: schildAn(it) });
         // die hinteren Reihen der Stadttiefe (layout.js planTiefe) in einem eigenen Schritt vorab verschmolzen, mit
         // geteilten Ecken; das Ortsstück nimmt sie dann als ein Stück dazu (nah und fern dieselben, kein Aufruf mehr).
         // Ihre Abrufe holen keine Würfe nach (citycore.js stumm)
@@ -485,7 +491,7 @@ export function createCityKit(F, { bend = null } = {}) {
       const sq = plan.squares[0];
       const spot = fans && main && sq ? fanSpot(plan, fanExt()) : null;
       if (spot) {
-        const g = people.build('fanGroup', FAN_GROUP);
+        const g = people.build('fanGroup', { ...FAN_GROUP, schild: wahl && ((fan, grundfeld) => wahl(fan, grundfeld, { hinten: true })) });
         g.position.set(spot.x, STREET.top, spot.z);
         g.rotation.y = -Math.PI / 2;
         root.add(g);

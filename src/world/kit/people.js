@@ -760,7 +760,10 @@ function armMass(p) {
 defs.fanGroup = {
   kind: 'people',
   info: { w: 8, d: 3.5, h: 2.0, animated: true },
-  /** o: n (Zahl der Fans, 4 … 16), seed, w/d (Fläche), signs (true: einige halten Schilder) */
+  /**
+   * o: n (Zahl der Fans, 4 … 16), seed, w/d (Fläche), signs (true: einige halten Schilder), schild (schild(fan, grundfeld)
+   * → Atlas-Feld, das der Fan statt seines Grundfelds hochhält, schilder.js; ohne: seines)
+   */
   build(kit, o = {}) {
     const n = Math.max(4, Math.min(16, o.n ?? 9));
     const rnd = rng(o.seed ?? 7);
@@ -777,13 +780,15 @@ defs.fanGroup = {
       const ry = (rnd() - 0.5) * 0.5;
       let kind = ARM_FANS[Math.floor(rnd() * ARM_FANS.length)];
       if (row === 0 && i % 4 === 1) kind = 'kind';
+      // Jeder Vierte hält ein Schild hoch, und das tun nur die beiden Fans mit eigener Haltung dafür
+      const holdSign = o.signs !== false && i % 4 === 2;
+      if (holdSign && !KINDS[kind].poses.includes('signHallo')) kind = i % 8 === 2 ? 'fan' : 'fan2';
       const K = KINDS[kind];
       const tint = K.tints[Math.floor(rnd() * K.tints.length)];
-      const holdSign = o.signs !== false && (i % 4 === 2) && KINDS[kind].poses.includes('signHallo');
       const film = !holdSign && i % 5 === 3 && KINDS[kind].poses.includes('film');
       if (holdSign || film) {
         const pose = holdSign ? signs[Math.floor(rnd() * 4) % (kind === 'fan' ? 4 : 2)] : 'film';
-        items.push({ g: kit.geo(kind + '_' + pose), x, z, ry, tint });
+        items.push({ g: kit.geo(kind + '_' + pose), x, z, ry, tint, schild: o.schild ? (grundfeld) => o.schild(i, grundfeld) : null });
         continue;
       }
       items.push({ g: kit.geo('body:' + kind), x, z, ry, tint });

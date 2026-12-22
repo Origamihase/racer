@@ -1,0 +1,282 @@
+// Prüfstand Schilder der Orte (src/world/kit/schilder.js; Texte und Quellen: src/data-aufschriften.js, geprüft in
+// tools/aufschriften-test.mjs) ohne Grafik: node tools/schilder-test.mjs
+//   1. Blatt: Jede Aufschrift hat ihr Feld im Schilder-Atlas. Keines ragt hinaus, keines überlappt ein anderes oder den
+//      alten Teil, und jedes ist so groß wie das Grundfeld, an dessen Stelle es rückt.
+//   2. Schrift, gezeichnet auf einer Leinwand, die mitmisst: alles steht in seinem Feld, ist groß genug zum Lesen, hebt
+//      sich vom Grund ab, nichts steht übereinander. Jede Aufmachung ist da und wird benutzt.
+//   3. Auswahl: Jeder Ort zeigt jede Aufschrift, bevor sich eine wiederholt, sein eigenes Fundstück zuerst; zwei
+//      Nachbarorte beginnen nicht mit demselben Schild; keine Aufschrift hängt kaum irgendwo vorn. Dieselbe Frage bekommt
+//      dieselbe Antwort, und der Würfel des Spiels rollt dafür nicht.
+//   4. Zusammensetzen (citycore.js composeGeo): Der Tausch ändert nichts als die Atlas-Koordinaten der Grundfelder, und
+//      die liegen danach an derselben Stelle des neuen Felds.
+//   5. Orte (city.js buildTown): Ein Laden trägt nah wie fern dasselbe Schild, das Fundstück hängt, die SkylineTV-LIVE-Stadt
+//      und die Zuckerwatte-Bude behalten ihre Schilder, die Fans am Ziel halten verschiedene hoch.
+//   6. Banner an den Brücken (scenery.js): lesbar, jede Brücke mit eigenem Tuch, beim Bemalen keine neue Textur.
+import * as THREE from 'three';
+import { messleinwand, schriftpruefer, ueber } from './lib/messleinwand.mjs';
+import { mulberry32 } from '../src/util.js';
+
+let fails = 0;
+let checks = 0;
+const ok = (c, text) => {
+  checks++;
+  if (!c) {
+    fails++;
+    if (fails <= 40) console.error('  ✗ ' + text);
+  }
+};
+const pruefe = schriftpruefer(ok);
+
+let leinwaende = 0;
+globalThis.document = {
+  createElement: () => {
+    leinwaende++;
+    return messleinwand();
+  },
+};
+let wuerfe = 0;
+const saat = mulberry32(2212);
+Math.random = () => {
+  wuerfe++;
+  return saat();
+};
+
+const { BANNER, FANSCHILDER, FILME, LAEDEN, PLAKATE } = await import('../src/data-aufschriften.js');
+const { GRUNDFELDER, PLAKAT_ARTEN, SCHILD_ARTEN, SCHILD_FELDER, schildGruppe, schildReihe, schildwahl, zeichneBanner } = await import('../src/world/kit/schilder.js');
+const { atlasUV, cityCore, composeGeo } = await import('../src/world/kit/citycore.js');
+const { isModellstadt, MODELLSTADT } = await import('../src/world/kit/ortsprofil.js');
+const { places, townLen } = await import('../src/map/graph.js');
+const { townPlan } = await import('../src/world/xxl/towns.js');
+const { schriftZahl } = await import('../src/schrift.js');
+const { W } = await import('../src/curve.js');
+
+const feldVon = new Map(SCHILD_FELDER.map(([key, x, y, w, h]) => [key, [x, y, w, h]]));
+/** Der Eintrag zu einem Feld: 'laden:3' → LAEDEN[3] */
+const EINTRAEGE = { laden: LAEDEN, film: FILME, plakat: PLAKATE, fan: FANSCHILDER };
+const eintrag = (key) => EINTRAEGE[key.split(':')[0]]?.[+key.split(':')[1]] ?? null;
+const ORTE = places.filter((p) => !isModellstadt(p));
+const GRUPPEN = [...new Set([...GRUNDFELDER.map((g) => schildGruppe(g)), 'film'])];
+
+// --- 1. Blatt -----------------------------------------------------------------------------------------------------
+const kern = cityCore(W);
+const blatt = Object.values(kern).find((m) => m?.map?.image?.texte && m.map.image.width >= 1024).map.image;
+{
+  ok(SCHILD_FELDER.length === LAEDEN.length + FILME.length + PLAKATE.length + FANSCHILDER.length && feldVon.size === SCHILD_FELDER.length, `${feldVon.size} Felder für ${LAEDEN.length + FILME.length + PLAKATE.length + FANSCHILDER.length} Aufschriften`);
+  ok(blatt.width === blatt.height && blatt.width <= 2048, `das Blatt misst ${blatt.width} × ${blatt.height}: Mehr als 2.048 kann nicht jedes Gerät`);
+  const kaesten = [...feldVon].map(([key, [x, y, w, h]]) => [key, [x, y, x + w, y + h]]);
+  kaesten.forEach(([key, a], i) => {
+    ok(a[0] >= 0 && a[1] >= 0 && a[2] <= blatt.width && a[3] <= blatt.height, `Feld ${key} ragt über das Blatt hinaus`);
+    ok(!ueber(a, [0, 0, 1024, 1024]), `Feld ${key} liegt im alten Teil des Blatts`);
+    for (const [k2, b] of kaesten.slice(0, i)) ok(!ueber(a, b), `die Felder ${key} und ${k2} überlappen`);
+  });
+  const mass = (key) => {
+    const [u0, v0, u1, v1] = atlasUV(key);
+    return [Math.round((u1 - u0) * blatt.width), Math.round((v1 - v0) * blatt.height)].join(' × ');
+  };
+  for (const gruppe of GRUPPEN) {
+    const masse = new Set([...schildReihe(ORTE[0], gruppe), ...GRUNDFELDER.filter((g) => schildGruppe(g, gruppe === 'film') === gruppe)].map(mass));
+    ok(masse.size === 1, `Gruppe ${gruppe}: Felder verschieden groß (${[...masse].join(', ')})`);
+  }
+}
+
+// --- 2. Schrift ---------------------------------------------------------------------------------------------------
+{
+  const innen = ([x, y, w, h]) => [x + 4, y + 4, x + w - 4, y + h - 4];
+  // Ladenschilder: 56 px für 0,52 m, 22 px Schrift sind 20 cm hoch, 13 px 12 cm. Plakate: 184 px für 1,65 m.
+  for (const [key, feld] of feldVon) {
+    const f = eintrag(key);
+    const art = key.split(':')[0];
+    if (art === 'laden') {
+      // (kaputte Buchstaben eines Leuchtschilds leuchten nicht, der Rest muss lesbar sein)
+      const name = [...f.n].filter((_, i) => !f.aus?.includes(i)).join('');
+      ok(name.replaceAll(' ', '').length >= 0.8 * f.n.replaceAll(' ', '').length, `„${f.n}“: zu viele Buchstaben kaputt`);
+      pruefe(blatt, `Laden „${f.n}“`, [[name, 21], [f.s, 13]], innen(feld));
+    } else if (art === 'fan') pruefe(blatt, `Fan-Schild „${f.t}“`, [[f.t, 14]], innen(feld));
+    else pruefe(blatt, `Plakat „${f.n}“`, [[f.n, 12], ...(f.s ? [[f.s, 10]] : [])], innen(feld));
+  }
+  for (const f of LAEDEN) ok(SCHILD_ARTEN[f.art ?? 'band'], `„${f.n}“: Aufmachung ${f.art} fehlt`);
+  for (const f of [...PLAKATE, ...FILME]) ok(PLAKAT_ARTEN[f.art ?? 'bild'], `„${f.n}“: Aufmachung ${f.art} fehlt`);
+  for (const a of Object.keys(SCHILD_ARTEN)) ok(LAEDEN.some((f) => (f.art ?? 'band') === a), `Aufmachung „${a}“ benutzt niemand`);
+  for (const a of Object.keys(PLAKAT_ARTEN)) ok(PLAKATE.some((f) => (f.art ?? 'bild') === a) || FILME.some((f) => (f.art ?? 'film') === a), `Aufmachung „${a}“ benutzt niemand`);
+  // kein Text steht auf zwei verschiedenen Schildern
+  const texte = [...LAEDEN, ...FILME, ...PLAKATE].map((f) => f.n).concat(FANSCHILDER.map((f) => f.t), BANNER.map((f) => f.t)).map((t) => t.replaceAll('|', ' ').toLowerCase());
+  ok(new Set(texte).size === texte.length, `auf zwei Schildern steht dasselbe: ${texte.filter((t, i) => texte.indexOf(t) !== i)}`);
+}
+
+// --- 3. Auswahl ---------------------------------------------------------------------------------------------------
+{
+  const w0 = wuerfe;
+  for (const f of [...LAEDEN, ...FILME, ...PLAKATE, ...FANSCHILDER]) ok(!f.ort || places.some((p) => p.key === f.ort), `„${f.n ?? f.t}“: den Ort ${f.ort} gibt es nicht`);
+  const abstand = (a, b) => (b.lat - a.lat) ** 2 + ((b.lon - a.lon) * Math.cos((a.lat * Math.PI) / 180)) ** 2;
+  const naechster = ORTE.map((a, i) => ORTE.reduce((best, b, j) => (j !== i && (best < 0 || abstand(a, b) < abstand(a, ORTE[best])) ? j : best), -1));
+  for (const gruppe of GRUPPEN) {
+    const reihen = ORTE.map((p) => schildReihe(p, gruppe));
+    const alle = [...new Set(reihen.flat())];
+    ok(alle.length >= 4, `Gruppe ${gruppe}: nur ${alle.length} Aufschriften`);
+    reihen.forEach((r, i) => ok(r.length === alle.length && new Set(r).size === r.length, `${ORTE[i].key}, ${gruppe}: nicht jede Aufschrift genau einmal`));
+    // das Fundstück des Orts zuerst (mehrere: alle vor den anderen)
+    ORTE.forEach((p, i) => {
+      const eigene = alle.filter((k) => eintrag(k)?.ort === p.key);
+      ok(eigene.every((k) => reihen[i].indexOf(k) < eigene.length), `${p.key}: das Fundstück (${eigene.map((k) => eintrag(k).n)}) hängt nicht vorn`);
+    });
+    const gleich = ORTE.filter((p, i) => reihen[i][0] === reihen[naechster[i]][0]);
+    ok(gleich.length === 0, `Gruppe ${gruppe}: ${gleich.length} Orte beginnen mit demselben Schild wie ihr nächster Nachbar (${gleich.slice(0, 3).map((p) => p.key)})`);
+    for (const k of alle) {
+      const n = reihen.filter((r) => r[0] === k).length;
+      ok(n >= (0.4 * ORTE.length) / alle.length, `Gruppe ${gruppe}: ${k} hängt nur in ${n} Orten vorn`);
+    }
+  }
+  const koeln = places.find((p) => p.key === 'Köln');
+  const [a, b] = [schildwahl(koeln), schildwahl({ key: koeln.key, name: koeln.name })];
+  const haeuser = Array.from({ length: 30 }, () => ({}));
+  const zeile = (w) => haeuser.map((h) => w(h, 'cafe'));
+  const erste = zeile(a);
+  ok(erste.join() === zeile(a).join() && erste.join() === zeile(b).join(), 'derselbe Laden bekam beim zweiten Mal ein anderes Schild');
+  const n = new Set(erste).size;
+  ok(erste.every((k, i) => i + n > erste.length || new Set(erste.slice(i, i + n)).size === n), 'ein Schild wiederholt sich, bevor alle dran waren');
+  ok(a({}, 'cafe', { hinten: true }) === schildReihe(koeln, 'cafe').at(-1), 'die Stadttiefe zählt nicht vom Ende der Reihe her');
+  ok(a({}, 'p:live', { film: true }).startsWith('film:') && !a({}, 'p:live').startsWith('film:'), 'am Kino hängen Filmplakate, an der Haltestelle keine');
+  ok(schildwahl(places.find(isModellstadt)) === null, `${MODELLSTADT} bekommt fremde Schilder`);
+  // ein Ort, der nicht auf der Karte steht (Ladepark, Terminal), bekommt auch eine feste Reihe
+  ok(schildReihe({ name: 'Ladepark Prüfstadt' }, 'plakat').join() === schildReihe({ name: 'Ladepark Prüfstadt' }, 'plakat').join(), 'ein Ort ohne Schlüssel hat keine feste Reihe');
+  ok(wuerfe === w0, `${wuerfe - w0} Würfe aus Math.random bei der Auswahl`);
+}
+
+// --- 4. Zusammensetzen --------------------------------------------------------------------------------------------
+const { createCityKit } = await import('../src/world/kit/city.js');
+const stadt = createCityKit(W);
+// Feld, in dem ein Punkt des Atlas liegt: aus den Aufschriften oder den Grundfeldern
+const RECHTECKE = [...feldVon.keys(), ...GRUNDFELDER].map((key) => [key, atlasUV(key)]);
+const feldBei = (u, v) => RECHTECKE.find(([, [u0, v0, u1, v1]]) => u > u0 - 1e-5 && u < u1 + 1e-5 && v > v0 - 1e-5 && v < v1 + 1e-5)?.[0] ?? null;
+{
+  const bausteine = ['adColumn', 'tramStop', 'fan_signHallo', ...['bakery', 'cinema', 'inn'].map((an) => stadt.town.names?.find((x) => x.includes(an))).filter(Boolean)];
+  let getauscht = 0;
+  for (const name of bausteine) {
+    const g = stadt.kitOf(name).geo(name);
+    const it = { g, x: 12, y: 0.15, z: -40, ry: 0.7 };
+    const wahl = schildwahl({ name: 'Prüfstadt' });
+    const vorher = composeGeo([it]);
+    const nachher = composeGeo([{ ...it, schild: (grund, film) => wahl(it, grund, { film }) }]);
+    for (const teil of ['matte', 'gloss', 'water', 'light']) {
+      const [a, b] = [vorher[teil], nachher[teil]];
+      ok(!!a === !!b, `${name}: ${teil} fehlt nach dem Tausch`);
+      if (!a) continue;
+      ok(String(a.index?.array) === String(b.index?.array), `${name}: ${teil} hat andere Dreiecke`);
+      for (const k of Object.keys(a.attributes)) {
+        const [p, q] = [a.attributes[k].array, b.attributes[k].array];
+        if (teil !== 'gloss' || k !== 'uv') {
+          ok(p.length === q.length && p.every((v, i) => v === q[i]), `${name}: ${teil} ${k} hat sich geändert`);
+          continue;
+        }
+        const kino = [...Array(p.length / 2).keys()].some((i) => feldBei(p[i * 2], p[i * 2 + 1]) === 'cinema');
+        for (let i = 0; i < p.length; i += 2) {
+          const alt = feldBei(p[i], p[i + 1]);
+          const soll = GRUNDFELDER.includes(alt) ? wahl(it, alt, { film: kino }) : null;
+          if (!soll) {
+            ok(p[i] === q[i] && p[i + 1] === q[i + 1], `${name}: eine Ecke außerhalb der Schilder ist verrutscht`);
+            continue;
+          }
+          const [r, s] = [atlasUV(alt), atlasUV(soll)];
+          ok(Math.abs(p[i] - r[0] - (q[i] - s[0])) < 1e-5 && Math.abs(p[i + 1] - r[1] - (q[i + 1] - s[1])) < 1e-5, `${name}: ${alt} liegt nicht an derselben Stelle in ${soll}`);
+          getauscht++;
+        }
+      }
+    }
+  }
+  ok(getauscht >= 60, `nur ${getauscht} Ecken getauscht (${bausteine.join(', ')})`);
+}
+
+// --- 5. Orte ------------------------------------------------------------------------------------------------------
+{
+  // Ecken je Feld in einer Stufe eines Ortsstücks
+  const felderIn = (obj) => {
+    const n = new Map();
+    obj.traverse((m) => {
+      const uv = m.geometry?.attributes.uv?.array;
+      if (!uv || m.material?.map?.image !== blatt) return;
+      for (let i = 0; i < uv.length; i += 2) {
+        const k = feldBei(uv[i], uv[i + 1]);
+        if (k) n.set(k, (n.get(k) ?? 0) + 1);
+      }
+    });
+    return n;
+  };
+  const LADENART = new Set(LAEDEN.map((f) => f.an));
+  const istLaden = (k) => k.startsWith('laden:') || LADENART.has(k);
+  const artVon = (k) => (k.startsWith('laden:') ? eintrag(k).an : k);
+  const baue = (key) => {
+    // (wie im Spiel: der Startort mit seinem Brunnen)
+    const p = places.find((x) => x.key === key);
+    const plan = townPlan(stadt, { kind: 'stadt', place: p.i, s0: -300, s1: -300 + Math.max(townLen(p.pop), 500), start: true, spotS: 0 });
+    return { plan, ort: stadt.buildTown(plan) };
+  };
+  let schilder = 0;
+  for (const key of ['Köln', 'Elend', 'Sylt', 'Saarbrücken', 'New York City', 'Greifswald', MODELLSTADT]) {
+    const { ort } = baue(key);
+    const alle = new Map();
+    ort.traverse((o) => {
+      if (!o.isLOD || !o.name.startsWith('Ortsstück')) return;
+      const [nah, fern] = [felderIn(o.levels[0].object), felderIn(o.levels[1].object)];
+      for (const [k, n] of nah) {
+        alle.set(k, (alle.get(k) ?? 0) + n);
+        if (istLaden(k)) ok(fern.get(k) === n, `${key}, ${o.name}: ${k} hat nah ${n} Ecken, fern ${fern.get(k) ?? 0}`);
+      }
+      for (const k of fern.keys()) ok(nah.has(k), `${key}, ${o.name}: ${k} hängt nur in der Fernform`);
+    });
+    const neu = [...alle.keys()].filter((k) => feldVon.has(k));
+    if (key === MODELLSTADT) {
+      ok(neu.length === 0 && alle.size > 0, `${MODELLSTADT}: fremde Schilder ${neu}`);
+      continue;
+    }
+    schilder += neu.length;
+    ok(neu.length > 0, `${key}: keine Aufschrift aus dem Archiv`);
+    // wo es einen Laden der Art gibt, hängt dort das Fundstück
+    LAEDEN.forEach((f, i) => {
+      if (f.ort === key && [...alle.keys()].some((k) => istLaden(k) && artVon(k) === f.an)) ok(alle.has('laden:' + i), `${key}: „${f.n}“ hängt nicht, obwohl es dort einen Laden (${f.an}) gibt`);
+    });
+    // die Fans am Ziel (zwei Schilder in der Gruppe)
+    const fans = [];
+    ort.traverse((o) => {
+      if (o.name === 'fanGroup') fans.push(felderIn(o));
+    });
+    ok(fans.length === 1 && fans[0].size === 2, `${key}: die Fans am Ziel halten ${fans[0]?.size ?? 0} verschiedene Schilder hoch`);
+  }
+  ok(schilder > 60, `nur ${schilder} neue Schilder in sechs Orten`);
+  // die Zuckerwatte-Bude ist kein Café
+  const { plan } = baue('Elend');
+  const bude = stadt.buildTown({ ...plan, items: [{ name: 'snackBooth', x: 14, y: 0.15, z: -30, ry: -Math.PI / 2 }], goal: null });
+  ok([...felderIn(bude).keys()].join() === 'cafe', `an der Zuckerwatte-Bude hängt ${[...felderIn(bude).keys()]}`);
+}
+
+// --- 6. Banner an den Brücken -------------------------------------------------------------------------------------
+{
+  for (const f of BANNER) {
+    const c = messleinwand();
+    [c.width, c.height] = [1024, 170];
+    zeichneBanner(c.getContext('2d'), c.width, c.height, f.t);
+    // 1.024 px für 9 m: 45 px Schrift sind 40 cm hoch
+    pruefe(c, `Banner „${f.t}“`, [[f.t, 45]], [0, 0, c.width, c.height]);
+  }
+  const { Scenery } = await import('../src/world/scenery.js');
+  const sc = new Scenery(new THREE.Scene());
+  const vorher = schriftZahl();
+  const bruecken = [sc.makeBridge(), sc.makeBridge()];
+  ok(schriftZahl() === vorher + 2 && bruecken[0].userData.banner.material.map !== bruecken[1].userData.banner.material.map, 'zwei Brücken teilen sich ein Tuch');
+  const l0 = leinwaende;
+  const t0 = new THREE.Texture().id;
+  const rnd = mulberry32(5);
+  const kamen = new Set();
+  for (let i = 0; i < 400; i++) {
+    const b = bruecken[i % 2];
+    const { banner, tuch } = b.userData;
+    const n = tuch.canvas.texte.length;
+    sc.labelBridge(b, rnd);
+    kamen.add(tuch.canvas.texte.slice(n).map((t) => t.text).join(' '));
+    ok(banner.position.x >= -12 && banner.position.x <= 8, `das Banner hängt bei x = ${banner.position.x}`);
+  }
+  ok(kamen.size === BANNER.length, `${kamen.size} von ${BANNER.length} Sprüchen kamen an die Reihe`);
+  ok(leinwaende === l0 && new THREE.Texture().id === t0 + 1 && schriftZahl() === vorher + 2, 'beim Bemalen entstanden neue Leinwände oder Texturen');
+}
+
+console.log(fails ? `\n${fails} von ${checks} Prüfungen fehlgeschlagen` : `Schilder der Orte: ${checks} Prüfungen bestanden (${LAEDEN.length} Läden, ${FILME.length} Filme, ${PLAKATE.length} Plakate, ${FANSCHILDER.length} Fan-Schilder, ${BANNER.length} Banner, ${ORTE.length} Orte)`);
+process.exit(fails ? 1 : 0);

@@ -1,4 +1,4 @@
-// Aufschriften auf Fahrzeugen, Läden, Plakaten und Bannern aus dem SkylineTV-Wissensarchiv.
+// Aufschriften auf Fahrzeugen, Läden, Kinos, Plakaten, Schildern der Fans und Bannern aus dem SkylineTV-Wissensarchiv.
 //
 // Michael, 22.12.2026: „Verwende das Wissensarchiv auch für neue Beschriftungen auf Kraftfahrzeugen, Gebäuden, etc“.
 // Nichts davon ist ausgedacht: Jede Zeile trägt ihren Beleg im Feld q (Prüfstand tools/aufschriften-test.mjs, Tabelle mit
@@ -324,4 +324,380 @@ export const KENNZEICHEN = [
   { t: 'RE-GI 3', q: 'XPobwL75B_Q?t=4356' },
   // „145 Eskalatoren sind gerade live dabei.“
   { t: 'ES-KA 145', q: 'jn-wmgW15JA?t=16158' },
+];
+
+/**
+ * Ladenschilder in den Orten (world/kit/schilder.js): an Art des Ladens (Schlüssel seines alten Schilds im Atlas, world/kit/
+ * citycore.js), n Name, s Spruch darunter, bg Tafel, fg Schrift, art Aufmachung (schilder.js SCHILD_ARTEN; ohne: „band“),
+ * schrift (schriftsatz.js), bild Piktogramm (models/piktogramme.js) oder icon Zeichen (citycore.js ICONS; ohne beides das
+ * der alten Schilder, icon: '' lässt es weg), aus: Nummern der Buchstaben, die am Leuchtschild nicht mehr leuchten.
+ * ort: Schlüssel des Orts (map/graph.js), in dem Adam den Satz sagte oder das Schild fand; dort hängt es zuerst. Die alten
+ * Schilder (Bäckerei Bimmel, Hotel Goldener Brunnen …) hängen weiter in jedem Ort dazwischen.
+ */
+export const LAEDEN = [
+  // geschlossenes Gasthaus mit Zettel an der Tür, ab 15. Februar ist „dann wieder Alles beim Alten. Genau, alles
+  // großgeschrieben, ganz wichtig.“
+  { an: 'inn', n: 'Gasthof Alles beim Alten', s: 'Alles großgeschrieben, ganz wichtig', bg: '#4a3020', fg: '#f6dfa8', art: 'holz', schrift: 'serif', ort: 'Saarbrücken', q: 'UOBSMzpMcIM?t=2375' },
+  // „Im Süden sagt man Wirtschaft zu einer Gaststätte. … Ich dachte mir: Hä, du gehst zur Wirtschaft? Warum?“
+  { an: 'inn', n: 'Gasthof Zur Wirtschaft', s: 'So sagt man im Süden zu einer Gaststätte', bg: '#f3ead2', fg: '#6b3a1e', art: 'rahmen', schrift: 'serif', ort: 'Berchtesgaden', q: 'jn-wmgW15JA?t=2269' },
+  // hungrig auf der Wanderung im Harz: „Die meisten Gaststätten sind generell einfach zu. Es ist sehr, sehr hart.“
+  { an: 'inn', n: 'Gasthof Generell Zu', s: 'Die meisten Gaststätten sind generell einfach zu', bg: '#4f6242', fg: '#fdf3d0', schrift: 'serif', ort: 'Elend', q: 'jlebPSIgQMI?t=453' },
+  // Bushaltestelle am Bahnhof: „Die nennt sich Bustreff. Das klingt für mich wie eine Kneipe.“
+  { an: 'inn', n: 'Zum Bustreff', s: 'Das klingt für mich wie eine Kneipe', bg: '#ffd23f', fg: '#2a5a3a', bild: 'bus', ort: 'Bocholt', q: 'i18ttNga9wE?t=61' },
+  // Schild vor dem Lokal: „Nach 20 Uhr bitte Ruhe vor dem Lokal.“ – „Mal ganz ehrlich, waren wir … jemals laut unterwegs?“
+  { an: 'inn', n: 'Nach 20 Uhr bitte Ruhe', s: 'Mal ganz ehrlich, waren wir jemals laut unterwegs?', bg: '#fdfbf5', fg: '#8a2a2a', art: 'rahmen', schrift: 'serif', ort: 'Augsburg', q: 'H-UyQWIEqDo?t=658' },
+  // „Das ist eine Metzgerei und Restaurant und Hotel … Es klingt wie ein Horrorfilm!“
+  { an: 'inn', n: 'Metzgerei, Restaurant, Hotel', s: 'Es klingt wie ein Horrorfilm', bg: '#1c1416', fg: '#ff6a58', art: 'neon', ort: 'Sinsheim - Reihen', q: 'DpMZB71JMDM?t=5411' },
+  // das alte Hotel in Buxtehude: „Gibt es schon seit 450 Jahren … Wie man sehen kann, besteht dieses Hotel komplett nur aus
+  // Steinen und ein bisschen Holz.“
+  { an: 'hotel', n: 'Hotel 450 Jahre', s: 'Komplett nur aus Steinen und ein bisschen Holz', bg: '#54402e', fg: '#f4e3bd', art: 'holz', schrift: 'serif', ort: 'Buxtehude', q: 'xiTq20NvYaM?t=15550' },
+  // Adams Anruf in einer Radiosendung über Hotels (2013): Er habe in Frankfurt „ein Schweinehotel gegründet … für echte
+  // Schweine oder Leute, die sich einfach wie Schweine benehmen möchten“
+  { an: 'hotel', n: 'Schweinehotel', s: 'Für echte Schweine und für Leute, die sich so benehmen', bg: '#f9ccd4', fg: '#8a2a48', icon: 'pig', schrift: 'rund', ort: 'Frankfurt am Main', q: 'hmNorng3QpI?t=25' },
+  // „Hat das Hotelzimmer in Braunschweig einen Balkon?“ – „Ich glaube, ich kann keins mehr buchen. Ich bin auf so einer
+  // Sperrkartei von internationalen Balkonhotels.“
+  { an: 'hotel', n: 'Internationales Balkonhotel', s: 'Adam steht auf der Sperrkartei', bg: '#e8f1f8', fg: '#23507a', art: 'rahmen', schrift: 'serif', ort: 'Braunschweig', q: 'puFlEtgZFv4?t=384' },
+  // „… was noch übrig ist von der Leuchtreklame. Seit wir hier sind, seit dreieinhalb Jahren, ist das niemals repariert
+  // worden.“ Der Chat fand die fehlenden Buchstaben lustig.
+  { an: 'hotel', n: 'Hotel Leuchtreklame', s: 'Seit dreieinhalb Jahren niemals repariert', bg: '#171a2b', fg: '#ffd36a', art: 'neon', aus: [1, 9, 13], ort: 'Hamburg', q: 'AMnB8bdbpdM?t=13038 AMnB8bdbpdM?t=13120' },
+  // was der Chat nach jedem Stream erfährt: „Erste News immer: Ihr habt das Hotel erreicht. Zweite News: Sicherung ist
+  // raus. … Dritte Meldung: Geht wieder.“
+  { an: 'hotel', n: 'Hotel Breaking News', s: 'Hotel erreicht. Zweite News: Sicherung ist raus', bg: '#b3202a', fg: '#fdfbf5', schrift: 'schmal', q: 'FrBEZYdThPc?t=211' },
+  // in Berchtesgaden heißen die Läden einfach „Der Schuhladen“, „Der Spielzeugladen“: „Er muss keinen Namen haben“
+  { an: 'toys', n: 'Der Spielzeugladen', s: 'Er muss keinen Namen haben', bg: '#ffd23f', fg: '#a82a24', schrift: 'rund', ort: 'Berchtesgaden', q: '7eHTOjdFKI0?t=127 jn-wmgW15JA?t=1445' },
+  // Spielemesse: Darf man beim Brettspiel Chips essen? Adam schlägt eine „Abwaschbar-Edition“ vor: „Das ist eine
+  // Marktlücke, glaube ich.“
+  { an: 'toys', n: 'Spiele, abwaschbar', s: 'Das ist eine Marktlücke, glaube ich', bg: '#dff3ea', fg: '#1f6f52', schrift: 'rund', ort: 'Essen', q: '--P9hE3NgmM?t=95' },
+  // In Buxtehude kaufte er Straßenschilder als Spielzeug und stellte in Mittelfranken einen Zebrastreifen auf: „Wären Sie
+  // mehr so der Zebrastreifen-Typ oder der Ampel-Typ?“
+  { an: 'toys', n: 'Straßenschilder zum Spielen', s: 'Sind Sie der Zebrastreifen-Typ oder der Ampel-Typ?', bg: '#1f5fae', fg: '#fdfbf5', schrift: 'klar', icon: '', q: 'YKOWUZebxEw?t=1945' },
+  // Modellbagger auf der Messe: „Vorschriftsmäßig nach Deutsche-Industrie-Norm piept es natürlich auch beim Rückwärtsfahren.“
+  { an: 'toys', n: 'Modellbagger mit Piep', s: 'Vorschriftsmäßig nach Norm beim Rückwärtsfahren', bg: '#ffc52e', fg: '#2b2e34', schrift: 'schmal', icon: '', ort: 'Nürnberg', q: 'G0QXAtFdkSM?t=248' },
+  // „Wir würden nur zwei Brötchen kaufen.“ – „Und Fleisch und alles?“ – „Einfach nur das Brot.“
+  { an: 'doner', n: 'Döner ohne alles', s: 'Einfach nur das Brot, zwei Stück', bg: '#fff3d6', fg: '#a82a1a', bild: 'doener', schrift: 'fett', ort: 'Köln', q: 'JntdW7LG-h4?t=10721' },
+  // Der Laden hieß irgendwas mit Country: „Das heißt doch alles so in Mainz … Pommesbuden heißen Pommes Country.“
+  { an: 'doner', n: 'Pommes Country', s: 'Heißt doch alles so in Mainz', bg: '#7a2f1c', fg: '#ffd98a', art: 'holz', schrift: 'serif', ort: 'Mainz', q: 'RaxZ46YXOaU?t=3354' },
+  // „Ein typischer Fake-Klassiker … Ich habe versehentlich das Dönerpapier mitgegessen.“
+  { an: 'doner', n: 'Döner mit Papier', s: 'Ich habe versehentlich das Dönerpapier mitgegessen', bg: '#fdfbf5', fg: '#1f7a3d', bild: 'doener', schrift: 'rund', q: '39ekFFBPZ04?t=1220' },
+  // beim Probieren: „Wer hat diese Pommes versalzen? … Die wurden in Salz getränkt.“
+  { an: 'doner', n: 'Imbiss Zum Salz', s: 'Wer hat diese Pommes versalzen?', bg: '#245f94', fg: '#fdfbf5', schrift: 'rund', q: '39ekFFBPZ04?t=1627' },
+  // Rosenmontagszug: „Du hast uns eine Wurst versprochen!“ – „Ach ja, die Currywurst. Sorry.“
+  { an: 'doner', n: 'Ach ja, die Currywurst', s: 'Du hast uns eine Wurst versprochen!', bg: '#ffe08a', fg: '#8a2a12', schrift: 'rund', ort: 'Fulda', q: 'SCftwqZKT1U?t=841 SCftwqZKT1U?t=879' },
+  // Begrüßung vor dem Heidepark: „Ich gehe immer dahin, wo ihr mich hinschickt, und manchmal gibt es so Entscheidungen, die
+  // ich selbst nicht verstehe.“
+  { an: 'travel', n: 'Reisebüro Party People', s: 'Ich gehe immer dahin, wo ihr mich hinschickt', bg: '#b8325a', fg: '#fff3d6', schrift: 'rund', ort: 'Soltau', q: '7hCendUFLXc?t=5' },
+  // Was für ein Buch er schreiben würde: „einen Trollreiseführer, der Städte beschreibt, wie man sie eigentlich überhaupt
+  // nicht erleben möchte … mit Informationen über Brunnen, Pappstapel und Co.“
+  { an: 'travel', n: 'Trollreiseführer', s: 'Städte, wie man sie überhaupt nicht erleben möchte', bg: '#2f5f43', fg: '#f7e9b0', schrift: 'serif', icon: 'book', q: 'uBEI3SSfbCA?t=13475' },
+  // am Bahnhof steht nur „Gleis 1“, kein Ortsname: „Du denkst, du bist in dem Ort mit dem Namen Gleis 1.“
+  { an: 'travel', n: 'Reisebüro Gleis 1', s: 'Du denkst, du bist in dem Ort mit dem Namen Gleis 1', bg: '#1c4fa0', fg: '#fdfbf5', schrift: 'klar', icon: '', ort: 'Elend', q: 'yrzjiFv1ucU?t=3306' },
+  // Zwei Besucher auf der Messe kommen aus Bielefeld: „Und doch, an alle im Chat: Bielefeld existiert tatsächlich.“
+  { an: 'travel', n: 'Reisen nach Bielefeld', s: 'Bielefeld existiert tatsächlich', bg: '#e6f2d5', fg: '#2a6b3a', art: 'rahmen', schrift: 'rund', ort: 'Bielefeld', q: '0SByy30PVz0?t=1502' },
+  // Buchmesse, ein Freund kaufte ein ganzes Lexikon: „Nee, das ist einfach für den Schrank, sieht besser aus.“
+  { an: 'books', n: 'Bücher für den Flex', s: 'Das ist einfach für den Schrank, sieht besser aus', bg: '#20242c', fg: '#e8c874', art: 'rahmen', schrift: 'serif', q: 'm6b4QakM_kM?t=581' },
+  // Spielemesse in Leipzig: Am Glücksrad gibt es ein Witzebuch, er liest gleich daraus vor. „Ich versteh die auch irgendwie
+  // gar nicht.“
+  { an: 'books', n: 'Das Witzebuch', s: 'Ich versteh die auch irgendwie gar nicht', bg: '#ffe25a', fg: '#6a2460', schrift: 'comic', ort: 'Leipzig', q: 'jKAoJwmRK3o?t=1573' },
+  // mit einem Stapel Bücher auf der Buchmesse: „Das ist ein bisschen mein Brillenersatz.“
+  { an: 'books', n: 'Bücher als Brillenersatz', s: 'Ich fühle mich intellektuell mit diesem Stapel Bücher', bg: '#2d5d6b', fg: '#fff3d6', schrift: 'serif', ort: 'Frankfurt am Main', q: 'mTyBvsOXSjg?t=0' },
+  // Werbeschild einer Fahrschule: „99 Euro, das klingt seriös. 99 Euro für was denn jetzt?“
+  { an: 'driving', n: 'Fahrschule 99 Euro', s: '99 Euro für was denn jetzt?', bg: '#ffe100', fg: '#b01414', schrift: 'fett', ort: 'Berlin', q: 'sczCF5oOubM?t=6086' },
+  // dieselbe Fahrschule, ein paar Städte später: „Sehr seriöse Fahrschule, wo ich gerne noch mal einen Führerschein machen
+  // würde. Ich habe zwar schon einen, aber ein zweiter kann nie schaden.“
+  { an: 'driving', n: 'Sehr seriöse Fahrschule', s: 'Ich habe zwar schon einen, aber ein zweiter kann nie schaden', bg: '#1d2a44', fg: '#f4ecd8', art: 'rahmen', schrift: 'serif', ort: 'Dortmund', q: 'ul7OBS7nqoM?t=509' },
+  // Kieler Woche, Gespräch mit einem Schausteller: „Karussellführerscheine? Nee, Karussellführerscheine an sich gibt es nicht.“
+  { an: 'driving', n: 'Karussellführerschein', s: 'Den gibt es an sich nicht', bg: '#a81f52', fg: '#ffe08a', schrift: 'rund', ort: 'Kiel', q: 'N8Bt2GhCdHg?t=1128' },
+  // mit dem Handwerker unterwegs: „Hier lernt man auf jeden Fall auch das Einparken. … Unglaublich peinlich, aber es hat
+  // geklappt. Ich bin auch ein bisschen stolz.“
+  { an: 'driving', n: 'Fahrschule Einparken', s: 'Unglaublich peinlich, aber es hat geklappt', bg: '#1f5fae', fg: '#fdfbf5', schrift: 'klar', q: 'Q80jzouIKCY?t=288' },
+  // Durchsage im Stream: „Die Prüfung ist beendet. Bitte fahren Sie zurück zur Fahrschule. Sie sind durchgefallen.“
+  { an: 'driving', n: 'Prüfung beendet', s: 'Bitte fahren Sie zurück zur Fahrschule', bg: '#fdfbf5', fg: '#1f3f7a', art: 'rahmen', schrift: 'klar', ort: 'Greifswald', q: 'aNI0JC6-m9M?t=9979' },
+  // Brötchen mit Schokokuss: „Das nennt sich Matschbrötchen übrigens.“ – „Hat das schon wieder überall ’ne andere Bezeichnung?“
+  { an: 'bakery', n: 'Bäckerei Matschbrötchen', s: 'Heißt überall schon wieder anders', bg: '#f5e3c0', fg: '#7a4520', schrift: 'rund', ort: 'Köln', q: 'JntdW7LG-h4?t=7172 JntdW7LG-h4?t=10866' },
+  // Gamescom: Ein Mönch bringt „Bruder Adam“ nach langer Pilgerreise die heilige Zitronenrolle. „Doch leider hatte der
+  // Bäcker unseres Vertrauens geschlossen. Darum ist es nun Zitronenkuchen geworden.“
+  { an: 'bakery', n: 'Bäckerei Zitronenrolle', s: 'Nun ist es Zitronenkuchen geworden', bg: '#fff07a', fg: '#4f5f14', schrift: 'serif', ort: 'Köln', q: 'gnnqAqx1kZc?t=624' },
+  // „Unser Plätzchen-Stream“ im Harzer Schnee, die Plätzchen aus Schnee und die Streusel auch: „Am besten vorgeheizten
+  // Backofen, macht Umluft, Umluft ist King.“
+  { an: 'bakery', n: 'SkylineTV-LIVE-Bäckerei', s: 'Eisplätzchen aus Schnee. Umluft ist King!', bg: '#28344a', fg: '#fdfbf5', bild: 'keks', schrift: 'schmal', ort: 'Torfhaus', q: 'qZpPanLJ5TY?t=6241 qZpPanLJ5TY?t=6325' },
+  // „Leute, habt ihr Bock auf einen kleinen Reim? Hier läuft die Ware nicht vom Band. Wir backen mit Herz und Hand.“
+  { an: 'bakery', n: 'Bäckerei Herz und Hand', s: 'Hier läuft die Ware nicht vom Band', bg: '#7a4a2e', fg: '#fff3d6', icon: 'heart', schrift: 'serif', ort: 'Hamburg', q: 'rLplHgzMCDk?t=33' },
+  // Messestand einer Eisdiele: „Können wir eine Eisdiele in Kooperation machen? Mit den Lieblingssorten von mir.“ – „Was
+  // sind denn deine Lieblingssorten?“ – „Himbeere, Himbeere, Himbeere.“
+  { an: 'ice', n: 'SkylineTV-LIVE-Eisdiele', s: 'Himbeere, Himbeere, Himbeere', bg: '#ffd6e2', fg: '#a8174e', schrift: 'rund', ort: 'Berlin', q: '7EESxS1l9fA?t=120' },
+  // Schild einer Eisdiele: „Nach dem E haben die dann einen Akzent hingemacht. Nach dem E, noch nicht mal auf dem E!“
+  { an: 'ice', n: 'Eiscafe´', s: 'Akzent nach dem E, noch nicht mal auf dem E', bg: '#fff3d6', fg: '#23605f', art: 'rahmen', schrift: 'serif', ort: 'Magdeburg', q: 'CcC1Kzms8r4?t=5302' },
+  // Das Schlumpfeis sah im Stream nicht blau aus: „Dann müsste mal jemand seinen Bildschirm kalibrieren. … Habe ich
+  // Himmelblau bestellt?“
+  { an: 'ice', n: 'Eis Himmelblau', s: 'Nicht blau? Dann Bildschirm kalibrieren', bg: '#a4dbf6', fg: '#14456b', schrift: 'rund', ort: 'Darmstadt', q: 'Sjnbu_zuts4?t=2148' },
+  // „Wenn ich eines kann, dann ist es, im Stream Eis zu essen.“
+  { an: 'ice', n: 'Eis essen im Stream', s: 'Wenn ich eines kann, dann das', bg: '#fdfbf5', fg: '#b02a5e', schrift: 'comic', ort: 'Wolfsburg', q: '6d8w-vcrk18?t=5114' },
+  // Ein Kiosk, der „Kiosk“ heißt: „Ja, aber da weiß man, was man hat.“
+  { an: 'kiosk', n: 'Kiosk', s: 'Da weiß man, was man hat', bg: '#c01c26', fg: '#fdfbf5', schrift: 'fett', ort: 'Magdeburg', q: 'CcC1Kzms8r4?t=10848' },
+  // Messe mit nachgebautem Kiosk: „Ich hätte gern zwei weiße Mäuse, drei Frösche und dann die Lakritzraute.“
+  { an: 'kiosk', n: 'Kiosk Lakritzraute', s: 'Zwei weiße Mäuse, drei Frösche, bitte', bg: '#24262c', fg: '#ffd23f', schrift: 'rund', ort: 'Köln', q: 'eeNhLNjw0gU?t=505' },
+  // „Nur bar ist das Wahre. Mich können sie nicht ausspionieren. Ich zahle mit meinem Handy einfach alles bar.“
+  { an: 'kiosk', n: 'Nur bar ist das Wahre', s: 'Mit dem Handy zahle ich einfach alles bar', bg: '#2a5f34', fg: '#fdf3d0', schrift: 'serif', icon: '', ort: 'Köln', q: 'eeNhLNjw0gU?t=526' },
+  // Geschäftsidee auf dem Christkindlesmarkt: ein Stand „mit allen Getränken, die es gibt. Und zwar fahre ich bei jedem
+  // Getränkewunsch zum Getränkemarkt im Notfall und besorge das.“
+  { an: 'kiosk', n: 'Alle Getränke, die es gibt', s: 'Im Notfall fahre ich zum Getränkemarkt', bg: '#e3f0fb', fg: '#1d4f8a', schrift: 'schmal', icon: 'cup', ort: 'Nürnberg', q: 'Ku4PjFMt8CM?t=1086' },
+  // „Ich werde irgendwann mal eine Sendung machen über Apostrophe beim Plural … Hier ist wirklich alles falsch, was man
+  // falsch machen kann.“ (Welches Wort auf dem Schild stand, sagt er nicht.)
+  { an: 'kiosk', n: 'Snack’s', s: 'Hier ist wirklich alles falsch', bg: '#ffcf3a', fg: '#981a1a', schrift: 'comic', ort: 'Berlin', q: 'sczCF5oOubM?t=4246' },
+  // nachts eine Brunnenapotheke, natürlich gab es sofort eine Folge BrunnenTV: „Na, was haben wir denn entdeckt?“
+  { an: 'pharmacy', n: 'Brunnen-Apotheke', s: 'Na, was haben wir denn entdeckt?', bg: '#fdfbf5', fg: '#b3202a', art: 'rahmen', schrift: 'serif', ort: 'Saarbrücken', q: 'uhSYD9Nwb7w?t=15600 uhSYD9Nwb7w?t=15817' },
+  // „Meinst du, das ist eine echte Apotheke?“ An der Tür: „Bitte benutzen Sie den Haupteingang.“
+  { an: 'pharmacy', n: 'Echte Apotheke', s: 'Bitte benutzen Sie den Haupteingang', bg: '#1b6b3c', fg: '#fdfbf5', schrift: 'klar', ort: 'Ahlen', q: '4hRfJtky5UQ?t=144' },
+  // „Das ist jetzt irgendwie die fünfte Drogerie hintereinander. Das ist die Drogeriestraße.“
+  { an: 'pharmacy', n: 'Die fünfte Drogerie', s: 'Das ist die Drogeriestraße', bg: '#e9f4f7', fg: '#1c5f8a', schrift: 'rund', ort: 'Jerewan', q: 'scseaZ5VoeQ?t=116' },
+  // Zwei Mückensprays im Vergleich: „Herzlich willkommen bei Mückenspraykritik.tv!“
+  { an: 'pharmacy', n: 'Drogerie Mückenspray', s: 'Willkommen bei Mückenspraykritik.tv', bg: '#d8efb0', fg: '#2f5a1c', schrift: 'rund', ort: 'Braunschweig', q: 'puFlEtgZFv4?t=11182' },
+  // Ein Ort ohne Apotheke: „Dann lassen Sie uns doch eine Apotheke eröffnen, noch heute! … Ich suche noch eine Aushilfe.“
+  { an: 'pharmacy', n: 'Adams Apotheke', s: 'Eröffnung noch heute, Aushilfe gesucht', bg: '#fdfbf5', fg: '#c01c26', schrift: 'serif', ort: 'Sinsheim - Reihen', q: 'DpMZB71JMDM?t=1376' },
+  // Der Chat wollte in jeder Stadt wissen, welche Farbe die Kasse hat: „Ihr habt es euch gewünscht, ihr bekommt es: die
+  // weiße … Voilà!“
+  { an: 'bank', n: 'Die weiße Kasse', s: 'Ihr habt sie euch gewünscht. Voilà!', bg: '#ffffff', fg: '#3a3f47', art: 'rahmen', schrift: 'fett', ort: 'Augsburg', q: 'EX5z_mABKS4?t=9596' },
+  // dieselbe Frage in Hamburg: „War hier gerade eine nicht-rote?“ – „Der war ausgegraut. Das war einfach nur, dass das
+  // Licht aus ist.“
+  { an: 'bank', n: 'Nicht-rote Kasse', s: 'Ausgegraut, nur das Licht ist aus', bg: '#b9bdc2', fg: '#2f343b', schrift: 'fett', ort: 'Hamburg', q: 'AMnB8bdbpdM?t=4530' },
+  // „Die typische Frage, die jedes Mal gestellt wird, welche Farbe … Sieht mir nach einem guten Rot aus.“
+  { an: 'bank', n: 'Rote Kasse', s: 'Sieht mir nach einem guten Rot aus', bg: '#cc1a1f', fg: '#fdfbf5', schrift: 'fett', ort: 'Bad Kreuznach', q: 'M79r0QA5ZJU?t=431' },
+  // Jemand hat ihm kurz etwas gehalten: „Was bekommst du?“ Der Chat weiß es: „Null-Euro-Schein, stimmt, ihr habt recht! Ich
+  // hätte ihm den Null-Euro-Schein geben können.“
+  { an: 'bank', n: 'Null-Euro-Bank', s: 'Hier gibt es den Null-Euro-Schein', bg: '#2d4f7a', fg: '#f4e3a0', schrift: 'serif', ort: 'Bern', q: '7jWGNa7FQm0?t=504' },
+  // „Die Dönerpflanze hier im Hintergrund, die ist ja geil! Kann mir irgendjemand sagen, wo ich die bestellen kann? … So
+  // eine Dönerblumenvase.“
+  { an: 'flowers', n: 'Blumen Dönerpflanze', s: 'Wo kann ich die bestellen?', bg: '#e6f2d5', fg: '#2a6b34', bild: 'pflanze', schrift: 'rund', ort: 'Augsburg', q: 'EX5z_mABKS4?t=12133' },
+  // Witz an der Supermarktkasse: „Kommt ein Pferd in einen Blumenladen und fragt: Haben Sie Margeriten?“
+  { an: 'flowers', n: 'Haben Sie Margeriten?', s: 'Kommt ein Pferd in einen Blumenladen', bg: '#f7bfd3', fg: '#5a1f45', schrift: 'serif', q: 'Y9PHiBktB7o?t=639' },
+  // aus Adams selbst gemachten Glückskeksen: „Ich habe heute keine Rosen für dich.“ – „Oh, okay. Nächstes Mal dann.“
+  { an: 'flowers', n: 'Heute keine Rosen', s: 'Oh, okay, nächstes Mal dann', bg: '#8a1c3a', fg: '#ffe3ea', schrift: 'serif', q: '5UPO34y5bkY?t=142' },
+  // am Buffet, unter Weintrauben, Melone und so weiter: „Da sind vier Schilder ‚Obst‘ nebeneinander. Und überall ist auch
+  // Obst tatsächlich. Also der Name ist Programm.“
+  { an: 'veg', n: 'Obst Obst Obst Obst', s: 'Der Name ist Programm', bg: '#2a6f2a', fg: '#fff7d0', schrift: 'fett', q: 'wJGwctgE_lU?t=4464' },
+  // Einkaufsliste vom Chat: „Drei Bananen und eine Tomate. Eine, und nur so ’ne ganz kleine. Ich mach Trinkgeld drauf.“
+  { an: 'veg', n: 'Drei Bananen, eine Tomate', s: 'Nur so eine ganz kleine', bg: '#2c3a33', fg: '#ffe98a', art: 'tafel', ort: 'Essen', q: 'IiaUppeq5as?t=573' },
+  // Der Chat gab die Frage vor: „Magst du gerne Äpfel?“ – „In letzter Zeit nicht so sehr. Magst du Äpfel?“ – „Eigentlich
+  // schon, aber nur die roten.“
+  { an: 'veg', n: 'Magst du gerne Äpfel?', s: 'Eigentlich schon, aber nur die roten', bg: '#f4f8e6', fg: '#a81c26', bild: 'apfel', schrift: 'rund', ort: 'Potsdam', q: '00_TUR7pJ64?t=354' },
+  // unter einem Mirabellenbaum: „Dreimal darf man raten, warum er so heißt … Weil da eine Mira war, die den ganzen Tag
+  // nur rumgebellt hat.“
+  { an: 'veg', n: 'Mirabellen', s: 'Eine Mira, die den ganzen Tag bellt', bg: '#f7c948', fg: '#5a2f12', schrift: 'serif', ort: 'Bielefeld', q: 'Lj-wsEu6bNQ?t=227' },
+  // Frage nach Vereinen im Ort, eine heißt Kuchenverein: „Die Leute setzen sich und essen einfach Kuchen … Ich glaub, das
+  // bezeichnen die dort als Sport.“
+  { an: 'cafe', n: 'Café Kuchenverein', s: 'Kuchen essen bezeichnen die als Sport', bg: '#fbe3e8', fg: '#7a2f4a', art: 'rahmen', schrift: 'serif', ort: 'Sinsheim - Reihen', q: 'DpMZB71JMDM?t=1214' },
+  // „Haben Sie Bananensaft?“ – „Eine Menge!“
+  { an: 'cafe', n: 'Haben Sie Bananensaft?', s: 'Eine Menge!', bg: '#ffe25a', fg: '#5a3b1c', bild: 'saft', schrift: 'rund', ort: 'Buxtehude', q: 'xiTq20NvYaM?t=11045' },
+  // „Das ist jetzt kein versehentliches Leerzeichen, das ist bewusst gesetzt.“
+  { an: 'cafe', n: 'Steh Café', s: 'Das Leerzeichen ist bewusst gesetzt', bg: '#5f4030', fg: '#fff3d6', schrift: 'rund', ort: 'Bremen', q: 'ooln78a8Hw0?t=1362' },
+  // vor dem Schild: „Da hat man doch glatt Bock, ein Internetcafé zu eröffnen.“
+  { an: 'cafe', n: 'Internetcafé', s: 'Da hat man glatt Bock, eins zu eröffnen', bg: '#0f2430', fg: '#7be6ff', art: 'neon', ort: 'Bochum - Wattenscheid', q: 'bk4vl75JaAY?t=879' },
+  // „Hier ist das Buffethaus. … Auf dem Plakat ist das Buffet mit Ü geschrieben, aber oben ist es klassisch noch ohne Ü.“
+  { an: 'cafe', n: 'Buffethaus', s: 'Auf dem Plakat steht Büffet mit Ü', bg: '#98241c', fg: '#ffd98a', schrift: 'serif', ort: 'Braunschweig', q: 'puFlEtgZFv4?t=4531' },
+  // Der Automat auf der Messe macht einfach weiter, Adam in seinem Englisch: „Not making! Stop it! Sorry.“
+  { an: 'cafe', n: 'Café Automat', s: 'Not making! Stop it! Sorry.', bg: '#dfe6ea', fg: '#2b3a44', schrift: 'maschine', ort: 'Köln', q: 'V0KkmYixWr0?t=1111' },
+  // Adam sammelt Friseurnamen mit Wortspiel, „das sollten wir vielleicht auch noch mal als Liste eröffnen bei SkylineTV“
+  { an: 'hair', n: 'Friseur Wortspiel', s: 'Kommt auf die Liste der Friseurnamen', bg: '#6a3f92', fg: '#fdf3ff', schrift: 'rund', ort: 'Coburg', q: '9W-j7EIyuj4?t=5098' },
+  // über Ladenschilder in Comicschrift, mit einer ausgedachten Silke, „die ihr Haarstudio eröffnet hat“ und es halt nicht
+  // besser weiß
+  { an: 'hair', n: 'Silkes Haarstudio', s: 'Silke weiß es halt nicht besser', bg: '#ffe0f0', fg: '#6f2380', schrift: 'comic', ort: 'Freiburg im Breisgau', q: 'WXz9liC7OtA?t=431' },
+  // „Damit ich mal gucken kann, wie wuschig meine Haare sind jetzt in dem ganzen Wind. Meine drei Haare.“
+  { an: 'hair', n: 'Salon Drei Haare', s: 'Ganz wuschig in dem ganzen Wind', bg: '#e7f0e0', fg: '#3f5a2a', art: 'rahmen', bild: 'schere', schrift: 'serif', ort: 'Kapstadt', q: 'UpscqyLN138?t=413' },
+  // „Das hat 24 Kinoräume. Wenn die überall 3D-Filme zeigen, dann ist das ja quasi 72 D.“
+  { an: 'cinema', n: 'Kino 72 D', s: '24 Kinoräume, und überall läuft 3D', bg: '#14161f', fg: '#ff7ab6', art: 'neon', ort: 'Nürnberg', q: '15dMc9rcCLo?t=4248' },
+  // Kinoplakat in Magdeburg, der Film lief dort „nur in 2D“, und drin hing ein Plakat: „Jetzt vorbestellen und 2D-Brille
+  // sichern!“
+  { an: 'cinema', n: 'Kino nur in 2D', s: 'Jetzt vorbestellen und 2D-Brille sichern', bg: '#8a1f2a', fg: '#ffd98a', schrift: 'schmal', ort: 'Magdeburg', q: 'CcC1Kzms8r4?t=873' },
+  // Was es von SkylineTV alles geben könnte: erst ein Sammelalbum, „so als Klebesticker für 70 Cent die Tüte“, dann
+  // „SkylineTV als Daumenkino“
+  { an: 'cinema', n: 'Daumenkino', s: 'Heute: SkylineTV als Daumenkino', bg: '#243a5a', fg: '#ffe9a8', schrift: 'rund', ort: 'Berchtesgaden', q: 'jn-wmgW15JA?t=16158' },
+  // Werbung im Schaufenster: „‚Ein Mega-Datenvolumen für viele mobile Geräte.‘ Das ist aus der Kategorie die besten Slogans
+  // der Welt.“
+  { an: 'electro', n: 'Mega-Datenvolumen', s: 'Für viele mobile Geräte', bg: '#fdfbf5', fg: '#b01c55', schrift: 'fett', ort: 'Wolfsburg', q: '6d8w-vcrk18?t=5406' },
+  // Adam an der Supermarktkasse über den Lautsprecher: „Interne Powerbank bitte an Kasse 1 für das Streaming-Equipment.“
+  { an: 'electro', n: 'Interne Powerbank', s: 'Bitte an Kasse 1', bg: '#2b2f3a', fg: '#a6e87a', schrift: 'schmal', q: 'Y9PHiBktB7o?t=767' },
+  // Zettel am Handyladen: „Außerhalb unserer Öffnungszeiten befindet sich die gesamte Ware im Safe. … Die Safe-Böden sind
+  // fest verschweißt.“
+  { an: 'electro', n: 'Gesamte Ware im Safe', s: 'Die Safe-Böden sind fest verschweißt', bg: '#4c5560', fg: '#fdfbf5', schrift: 'klar', ort: 'Wolfsburg', q: '6d8w-vcrk18?t=5490' },
+  // „Ich habe einen Selfiestick gekauft … Ich wusste noch nicht, dass er so lang ist. … Und jetzt renne ich durch Offenbach.“
+  { an: 'electro', n: 'Selfiesticks', s: 'Ich wusste noch nicht, dass er so lang ist', bg: '#ffd23f', fg: '#1f466c', bild: 'selfiestick', schrift: 'rund', ort: 'Offenbach am Main', q: 'it7nHO_a7oI?t=462' },
+  // Messe in Bern, es geht um das Licht auf Bildern: „In der Düsternis ist Licht.“ – „Wo Licht ist, ist auch ein
+  // Energiekonzern.“
+  { an: 'electro', n: 'Lampen', s: 'Wo Licht ist, ist auch ein Energiekonzern', bg: '#1b1b24', fg: '#ffd36a', art: 'neon', ort: 'Bern', q: 'jrDdSK-KP8A?t=147' },
+  // zum ersten Mal auf Skiern, beim Bremsen: „Wie weiter?“ – „Adam, die Technik nennt sich Pizza!“
+  { an: 'pizza', n: 'Pizzeria Zum Bremsen', s: 'Adam, die Technik nennt sich Pizza', bg: '#256b34', fg: '#fff3d6', schrift: 'serif', q: 'fdNcPGvbTWA?t=566' },
+  // auf dem Bestellbildschirm: „Bei der Pizza steht null Kalorien. Da muss es sich bestimmt um einen Fehler handeln.“
+  { an: 'pizza', n: 'Pizza mit 0 Kalorien', s: 'Da muss es sich um einen Fehler handeln', bg: '#fff3d6', fg: '#a81c26', schrift: 'rund', q: '55LaX28PTu4?t=2182' },
+  // ein paar Minuten vom Times Square: „Fresh Pizza, 99 Cent. Das muss seriös sein!“
+  { an: 'pizza', n: 'Frische Pizza, 99 Cent', s: 'Das muss seriös sein', bg: '#b81820', fg: '#ffe25a', schrift: 'fett', ort: 'New York City', q: 'kXc8jkQ2MP0?t=180' },
+  // „Nur Monster mögen Ananas auf Pizza. Kontroverses Thema, aber es muss angesprochen werden.“
+  { an: 'pizza', n: 'Pizzeria Ananas', s: 'Nur Monster mögen Ananas auf Pizza', bg: '#ffd23f', fg: '#2f5a1c', schrift: 'rund', ort: 'Freiburg im Breisgau', q: 'WXz9liC7OtA?t=623' },
+];
+
+/** Filmplakate in den beiden Schaukästen der Kinos (schilder.js): n Titel, s Zeile dazu, bild Piktogramm, art wie PLAKATE. */
+export const FILME = [
+  // „‚Adam rennt‘ ist ein schöner Filmtitel, wäre ein schöner deutscher Film aus den 90ern.“
+  { n: 'Adam rennt', s: 'Ein schöner deutscher Film aus den 90ern', bg: '#c93a1c', fg: '#fff3d6', bild: 'laeufer', q: 'th6np8QXaNY?t=3088' },
+  // Es ist stockdunkel, der Stream läuft weiter: „die Dunkelheit in Full HD. Einfach, weil wir es können.“
+  { n: 'Dunkelheit in Full HD', s: 'Einfach, weil wir es können', bg: '#0b0c10', fg: '#c9d1da', art: 'dunkel', q: 'GxoBgkmQ68M?t=11489' },
+  // „Der Film heißt ‚Die Spenden-Eskalation‘“, nächste Woche soll er laufen
+  { n: 'Die Spenden-Eskalation', s: 'Nächste Woche', bg: '#2a1a4a', fg: '#ffd23f', bild: 'muenzen', q: 'M79r0QA5ZJU?t=13182' },
+  // frei erzählt vor den Kinoplakaten: „Mein Lieblingsfilm: ‚Familientag‘ … was so gefaltete Geldscheine alles anrichten
+  // können“
+  { n: 'Familientag', s: 'Was gefaltete Geldscheine alles anrichten können', bg: '#1f4a34', fg: '#f4f0d8', bild: 'schein', q: 'jxYlIGuXPlo?t=7117' },
+  // seine Filmkritik-Parodie: Der Film „ist mit fünf Sekunden deutlich kürzer als ein Großteil anderer Produktionen aus
+  // Hollywood“
+  { n: 'Fünf Sekunden', s: 'Deutlich kürzer als andere Produktionen aus Hollywood', bg: '#f4ead2', fg: '#8a1f2a', bild: 'uhr', q: 'XdybZHQ0kTs?t=58' },
+  // so hieß der erste Stream, in dem die Zuschauer das Ziel im Navi bestimmten (30.01.2021), das Vorbild dieses Spiels
+  { n: 'Ihr steuert mein Navi!', s: 'Das Experiment', bg: '#123a5e', fg: '#fdfbf5', bild: 'navi', q: 'wiki:30.01.2021_Ihr_steuert_mein_Navi!_Das_Experiment' },
+  // Gespräch mit einem Mann vom Kino: „Die besten Trailer sind die, die nichts vom Film verraten.“
+  { n: 'Der beste Trailer', s: 'Verrät nichts vom Film', bg: '#3a3f47', fg: '#ffe9a8', bild: 'klappe', q: 'rtDAI7r3cHI?t=410' },
+];
+
+/**
+ * Plakate an Haltestellen und Litfaßsäulen (schilder.js): n Überschrift, s Zeile darunter, bild Piktogramm, art
+ * Aufmachung (schilder.js PLAKAT_ARTEN; ohne: „bild“), ort wie bei LAEDEN.
+ */
+export const PLAKATE = [
+  // Schild am Stand: „Sorry, keine Dumplings mehr.“ – „Hi, ich bin über 200 Kilometer gefahren, um die Dumplings hier zu essen.“
+  { n: 'Sorry, keine Dumplings mehr', s: 'Ich bin über 200 Kilometer gefahren', bg: '#ffe9c4', fg: '#a8321c', bild: 'dumpling', ort: 'Berlin', q: 'rJJsTw6PGz8?t=529' },
+  // „Hier steht nur ‚Achtung‘. Ich frage mich: Warum warnt es hier?“
+  { n: 'Achtung!', s: 'Ich frage mich: Warum warnt es hier?', bg: '#ffd23f', fg: '#2b2e34', bild: 'warnung', ort: 'Hamburg', q: 'AMnB8bdbpdM?t=2986' },
+  // Warnschild vor einem Lokal in Chicago: „Nicht empfohlen für die, die nicht einen Witz verstehen können … und das wird
+  // einfach immer, immer kleiner. Die haben einfach keinen Platz mehr gehabt.“
+  { n: 'Warnung!', s: 'Nicht empfohlen|für alle, die|keinen Witz|verstehen. Das|wird immer, immer|kleiner, die haben|einfach keinen Platz|mehr gehabt', bg: '#fdfbf5', fg: '#c01c26', art: 'kleiner', ort: 'Chicago', q: 'MZrSvK8ITH8?t=7' },
+  // Schild am Weg, die Kamera läuft: „Dieser Bereich wird videoüberwacht. Und zwar von uns!“
+  { n: 'Dieser Bereich wird videoüberwacht', s: 'Und zwar von uns', bg: '#1f5fae', fg: '#fdfbf5', bild: 'kamera', ort: 'Koblenz', q: 'SrPchdojOIc?t=700' },
+  // Idee für die große Bildwand über der S-Bahn: „ein großes Schild: Der Zug fährt gerade leider nicht“
+  { n: 'Der Zug fährt gerade leider nicht', bg: '#23406e', fg: '#fdfbf5', bild: 'zug', q: 'FgghJ5G11IA?t=817' },
+  // Bild eines Zuschauers, über das Adam sich sehr freute: „Mit dem Zug direkt ins Glück, jeden Donnerstag ab 18 Uhr“
+  { n: 'Mit dem Zug direkt ins Glück', s: 'Jeden Donnerstag ab 18 Uhr', bg: '#e8f4ea', fg: '#1f6b45', bild: 'zug', ort: 'Augsburg', q: 'EX5z_mABKS4?t=7453' },
+  // Auf einem Festival zeigt ihm der Chat schon das Plakat für sein eigenes: „Skyline for All, bald in deiner Nähe,
+  // irgendwo in Deutschland. Geringer Eintritt, viele saubere Toiletten.“
+  { n: 'Skyline for All', s: 'Irgendwo in Deutschland. Viele saubere Toiletten', bg: '#ff9e54', fg: '#3a1a4a', bild: 'klo', q: 'oRo9NaOM4OU?t=397' },
+  // Hinweis an einer Plakatwand: „… berechnen wir für jedes hier unberechtigt angebrachte Plakat eine Bearbeitungsgebühr von
+  // 100 Euro zuzüglich gesetzlicher Mehrwertsteuer.“ – „Ach so, also 119 Euro.“
+  { n: 'Unberechtigt plakatiert: 100 Euro', s: 'Zuzüglich Mehrwertsteuer, also 119 Euro', bg: '#fff3d6', fg: '#8a2a12', art: 'text', ort: 'Augsburg', q: 'EX5z_mABKS4?t=12026' },
+  // „Habt ihr schon mal zwei QR-Codes auf dem Haufen gehabt?“ Der Chat: „Der QR-Code ist anscheinend defekt.“
+  { n: 'Zwei QR-Codes auf einem Haufen', s: 'Anscheinend defekt', bg: '#fdfbf5', fg: '#22252b', art: 'qr', ort: 'Braunschweig', q: 'puFlEtgZFv4?t=1780 puFlEtgZFv4?t=1890' },
+  // Da hängt ein Telefon mit Wählscheibe: „Da steht: Nicht abheben. Und ich bin die ganze Zeit gereizt. Abheben, abheben!“
+  { n: 'Nicht abheben!', s: 'Und ich bin die ganze Zeit gereizt', bg: '#f7dfe2', fg: '#a01c2a', bild: 'telefon', ort: 'Köln', q: 'ZZD8PeUuVGM?t=461' },
+  // Er will seine Fundstücke beschriften: „Ihr könnt Werbefläche kaufen, pro Quadratzentimeter. … ist das nur 10 Cent.“
+  { n: 'Werbefläche', s: 'Pro Quadratzentimeter nur 10 Cent', bg: '#fdfbf5', fg: '#5a626c', art: 'leer', ort: 'Darmstadt', q: 'Sjnbu_zuts4?t=6905' },
+  // Vor einer Galerie spielt er nach, wie sie zu ihrem Namen kam: „Sie hat nur ein einziges Bild. Ach komm, Schatz, wir
+  // nennen sie Oink. Ja, und als Logo machen wir so ein Schweinchen mit einem knuffigen Rüssel.“
+  { n: 'Galerie Oink', s: 'Sie hat nur ein einziges Bild', bg: '#f4f0e6', fg: '#8a2a48', bild: 'schweinebild', ort: 'Kapstadt', q: 'UpscqyLN138?t=9990' },
+  // Aushang „ab 60“: „Ich wollte schon so lange Bingo spielen, aber leider bin ich nicht ab 60.“
+  { n: 'Bingo', s: 'Leider bin ich nicht ab 60', bg: '#d8ecf5', fg: '#1d4f8a', bild: 'bingo', ort: 'Wilhelmshaven', q: 'myxxHMXZPEg?t=818' },
+  // „In den ersten drei Streamstunden habe ich behauptet, es wäre ein Festival ohne Bands. Die Aussage ist nicht richtig. Es
+  // gibt eine Band.“
+  { n: 'Festival ohne Bands', s: 'Gegendarstellung: Es gibt eine Band', bg: '#2a1f3d', fg: '#ffd98a', bild: 'gitarre', q: 'ioMFRR0NN_8?t=1920' },
+  // Beim Entenrennen für den guten Zweck hilft ein Taucher nach: „So eine Form der Schiebung habe ich auch selten gesehen.“
+  { n: 'Entenrennen', s: 'So eine Form der Schiebung habe ich selten gesehen', bg: '#bfe6f2', fg: '#174a6b', bild: 'ente', ort: 'Wiesbaden', q: '3B4N3bsBl7s?t=437' },
+  // so beginnt die Folge „Viele kleine Brunnen in Karlsruhe“: „Willkommen bei BrunnenTV, die schönsten Brunnen Europas!“
+  { n: 'BrunnenTV', s: 'Die schönsten Brunnen Europas', bg: '#dff1f7', fg: '#14567a', bild: 'brunnen', ort: 'Karlsruhe', q: 'iD1mE_y9x_4?t=0' },
+  // Schild auf Sylt: „‚Aufgrund des Sandmangels ist dieser Strandabschnitt unbewacht.‘ Guckt doch, wie wenig Sand da ist!“
+  { n: 'Dieser Strandabschnitt ist unbewacht', s: 'Aufgrund des Sandmangels', bg: '#fff0c0', fg: '#1c5f8a', bild: 'schirm', ort: 'Sylt', q: '8NhQ1MFGqrM?t=497' },
+  // Tafel auf dem Königsplatz: „1997 gereinigt von der Stadtreinigung. Cool.“
+  { n: '1997 gereinigt', s: 'Von der Stadtreinigung', bg: '#ffb84a', fg: '#4a2a0c', bild: 'besen', ort: 'Augsburg', q: 'EX5z_mABKS4?t=10501' },
+  // Spruch an einem Lokal in der Nacht: „Da steht: We never close. Na ja, das wage ich auch zu bezweifeln.“
+  { n: 'We never close', s: 'Das wage ich auch zu bezweifeln', bg: '#1b2430', fg: '#ff9a7a', bild: 'tuer', ort: 'Erfurt', q: 'nDh92KoOLdU?t=9986' },
+  // Schild an der Camera obscura, „was die Camera obscura alles nicht ist“: Aufzug zur Oberstadt, Kassenhäuschen, Kamin,
+  // Grillhütte, Sauna … Adam bastelte daraufhin ein Gegenschild.
+  { n: 'Was das hier alles nicht ist', s: 'Aufzug|Kamin|Grillhütte|Sauna|Toilette', bg: '#fdfbf5', fg: '#2b2e34', art: 'liste', ort: 'Marburg', q: 'FrbtZZxtuB4?t=652' },
+];
+
+/** Schilder der Fans am Ziel und auf den Plätzen (world/kit/people.js fanSign): t Text, „|“ trennt die Zeilen. */
+export const FANSCHILDER = [
+  // Kölner Karneval, geworfen wird Popcorn: „Nächstes Mal bauen wir so große Schilder, wo draufsteht: Bitte kein Popcorn
+  // mehr.“
+  { t: 'Bitte kein|Popcorn mehr!', bg: '#fff3d6', fg: '#a82a1a', q: 'pCal9GzbbYg?t=117' },
+  // vor dem Stadion: „1. Liga, SkylineTV! Das müsst ihr wissen.“
+  { t: '1. Liga,|SkylineTV!', bg: '#1f5fae', fg: '#fdfbf5', q: 'AtOnP6baL8c?t=435' },
+  // Mann in Ingolstadt: „Meine Stadt, Ingolstadt, bringt mich ins Fernsehen.“
+  { t: 'Meine Stadt bringt|mich ins Fernsehen', bg: '#fdfbf5', fg: '#2f5f43', q: 'iFPh4Q1aXaY?t=1722' },
+  // im eigenen Bällebad im Einkaufszentrum: „Tanzen mit Adam? Wer hat das denn geschrieben?“
+  { t: 'Tanzen|mit Adam', bg: '#f7bfd3', fg: '#5a1f45', q: '0V_p1Y-0-hQ?t=1183' },
+  // Tipp für Straßenmusiker: „Schreib einfach auf das Schild: Brauche ganz dringend Gitarrenunterricht. Dann spenden die Leute.“
+  { t: 'Brauche dringend|Gitarrenunterricht', bg: '#d9b98c', fg: '#3a2410', q: 'AMnB8bdbpdM?t=317' },
+  // so hieß die Talk-Folge vom 19.10.2017, die sich der Chat gewünscht hatte
+  { t: 'Endlich|Donnerstag!', bg: '#ffd23f', fg: '#2b2e34', q: 'uBEI3SSfbCA?t=1' },
+  // Signierstunde: „Sagst du mir deinen Namen?“ – „Adam.“ – „Adam? Genau, der von Eva?“ – „Ja, genau.“
+  { t: 'Adam? Genau,|der von Eva', bg: '#fdfbf5', fg: '#8a2a48', q: 'er_-avMUSic?t=518' },
+  // im Stadion rief eine ganze Tribüne seinen Namen: „Oh, die Adamkurve hier, die ging ja voll ab!“
+  { t: 'Adamkurve', bg: '#2f7a3a', fg: '#fdfbf5', q: 'lmAkhQf6urA?t=666' },
+  // der Satz aus jeder Folge BrunnenTV
+  { t: 'Schöner|Brunnen!', bg: '#dff1f7', fg: '#14567a', q: 'iD1mE_y9x_4?t=0' },
+  // Spenden für das nächste Ziel: „Vielen lieben Dank für die 5 Euro für Siegen. Siegen ist weiter im Rennen.“
+  { t: '5 Euro|für Siegen', bg: '#e6f2d5', fg: '#2a6b34', q: 'XuR-yL3Ily0?t=10182' },
+  // „Haben Sie Bananensaft?“ – „Eine Menge!“
+  { t: 'Eine Menge|Bananensaft!', bg: '#ffe25a', fg: '#5a3b1c', q: 'xiTq20NvYaM?t=11045' },
+  // „Die Leute fragen auch immer, ob es live ist, obwohl da live steht. Auch auf dem Mikro.“
+  { t: 'Ist das|live?', bg: '#3a3f47', fg: '#fdfbf5', q: 'XL5q5dJOJY8?t=750' },
+];
+
+/** Banner der Fans an den Brücken über die Autobahn (world/scenery.js labelBridge): t Text, „|“ trennt zwei Zeilen. */
+export const BANNER = [
+  { t: 'Grüße an Mini Adam!', q: 'spiel' },
+  { t: 'Linke Spur freischalten: jetzt!', q: 'spiel' },
+  { t: 'BrunnenTV Fanclub', q: 'spiel' },
+  { t: 'Walte Walte Walte', q: 'spiel' },
+  { t: 'Elsa ❤', q: 'spiel' },
+  { t: 'Ehrenmenschen-Brücke', q: 'spiel' },
+  { t: 'Rechts fahren, Adam!', q: 'spiel' },
+  { t: 'Wir streamen in Full HD', q: 'spiel' },
+  { t: 'Live-Eskalationen immer woanders', q: 'spiel' },
+  { t: 'Ringtennis-Verein grüßt', q: 'spiel' },
+  { t: 'Danke für alles ❤', q: 'spiel' },
+  { t: 'Bimmel hurra!', q: 'spiel' },
+  { t: 'Kanalpunkte-Wette läuft', q: 'spiel' },
+  // Abstimmung über das nächste Ziel, Siegen lag wieder zurück: „Irgendwann wird Siegen siegen.“
+  { t: 'Irgendwann wird Siegen siegen', q: 'XuR-yL3Ily0?t=10182' },
+  // steht in der Beschreibung des Videos: „Du liebst SkylineTV? Dann liebe ich dich auch!“
+  { t: 'Du liebst SkylineTV?|Dann liebe ich dich auch!', q: '1uHHNU0EECM?t=0' },
+  // Schild auf Malta: „Kameraüberwachung, aktuell im Einsatz. Das kann ich nur bestätigen, liebes Malta: von 18 bis 22 Uhr.“
+  { t: 'Kameraüberwachung|von 18 bis 22 Uhr', q: 'XuR-yL3Ily0?t=4994' },
+  // Schild am Tiergehege auf Madeira, frei übersetzt: „Alimente sind an die Tiere zu zahlen.“
+  { t: 'Alimente sind an|die Tiere zu zahlen', q: 'aW3LTbZewEs?t=607' },
+  // „Ich wusste, dass das eskaliert! Ich wollte nie, dass es eskaliert.“
+  { t: 'Ich wollte nie, dass es eskaliert', q: 'LGfQ7_gUVdw?t=11616' },
+  // schwedisches Schild „30 km/tim“ (tim heißt Stunde): „Wenn ihr zwei Tims im Auto habt, könnt ihr 60 fahren.“
+  { t: 'Maximal 30 km pro Tim', q: 'XRwjv__9TuI?t=417' },
+  // „BrunnenTV ist immer ausgerichtet auf authentische Berichterstattung.“
+  { t: 'BrunnenTV:|authentische Berichterstattung', q: 'd4tPwPF9q9k?t=660' },
+  // auf dem Hafengeburtstag: „Die Segler, das sind die Rennradfahrer des Meeres.“
+  { t: 'Die Segler sind die|Rennradfahrer des Meeres', q: 'rLplHgzMCDk?t=535' },
+  // „Sei dabei, solange die Server … noch frei sind.“
+  { t: 'Sei dabei, solange|die Server noch frei sind', q: 'iPUmC-Zl2oE?t=242' },
+  // Frage auf der Straße, für welchen Sender er filmt: „Von wem sind Sie?“ – „Ich bin von mir selbst.“
+  { t: 'Von wem sind Sie?|Ich bin von mir selbst', q: 'R2Rw4PjGuB8?t=29' },
+  // vor dem Stadion ins Mikrofon: „Wisst ihr jetzt endlich Bescheid?“
+  { t: 'Wisst ihr jetzt endlich Bescheid?', q: 'AtOnP6baL8c?t=435' },
+  // Fahrt durch Wien, die Uhr läuft: „Der Fahrer hätte schon längst über die Brücke fahren sollen. Bedauerlicherweise zahlt
+  // Adam pro Kilometer.“
+  { t: 'Der Fahrer hätte schon längst|über die Brücke fahren sollen', q: '-h7CoEofYqk?t=943' },
+  // Silvester in Köln: „Das ist diese wunderschöne, legendäre Brücke, auf der ich immer im Zug stehe“
+  { t: 'Diese wunderschöne,|legendäre Brücke', q: 'ow8tRU17ptg?t=537' },
+  // im Linksverkehr auf Malta vor dem Kreisverkehr: „Ja, ich überlege noch. Nicht hupen, ich überlege noch!“
+  { t: 'Nicht hupen,|ich überlege noch!', q: 'XuR-yL3Ily0?t=6096' },
+  // nach einer Runde an der Rennspiel-Konsole: „Bei uns in Deutschland liegen leider nicht so viele Pilze auf der Fahrbahn.“
+  { t: 'Leider liegen hier nicht so|viele Pilze auf der Fahrbahn', q: 'jrDdSK-KP8A?t=782' },
+  // wer ist zuständig, Stadt oder Autobahn? „Nee, das ist offiziell noch Autobahngebiet.“
+  { t: 'Das ist offiziell|noch Autobahngebiet', q: '5WrMvEulhHk?t=24' },
+  // an einer Brücke, die 1967 Weltrekord hielt: „Mit 100 Spontaningenieuren kreuze ich hier auf, und wir spannen die Brücke zu
+  // einem neuen Rekord auf.“
+  { t: 'Wir spannen die Brücke|zu einem neuen Rekord auf', q: '3B4N3bsBl7s?t=662' },
+  // am Polizeisimulator auf der Messe: „Den würde ich schon mal stoppen. Er hat noch nicht mal geblinkt!“
+  { t: 'Er hat noch nicht mal geblinkt!', q: 'XL5q5dJOJY8?t=1328' },
+  // Wunsch aus dem Chat, daraus wurde das Hup-Spiel an der Donau
+  { t: 'Wink mal den Autofahrern!', q: 'iFPh4Q1aXaY?t=4466 bdOKRYb-va4?t=551' },
+  // im Unwetter: „Zum Glück habe ich Navi, da weiß ich, wie der Fahrtverlauf ist.“
+  { t: 'Zum Glück habe ich Navi!', q: 'okAdoKcjzRI?t=459' },
+  // über Leute, die auf der Autobahn gaffen und filmen: „Einfach geradeaus gucken … geiler Mensch sein.“
+  { t: 'Einfach geradeaus gucken,|geiler Mensch sein', q: '1uHHNU0EECM?t=1637' },
+  // Beim Winken zur Fankurve: „Hallo, sehen Sie? Ich bin berühmt!“
+  { t: 'Hallo, sehen Sie?|Ich bin berühmt!', q: 'lmAkhQf6urA?t=624' },
+  // so wirbt er am Ende eines kurzen Videos für den Stream: „Jackpot-Spiele, Sightseeing und Eskalation, jeden Donnerstag
+  // live“
+  { t: 'Jackpot-Spiele, Sightseeing|und Eskalation', q: 'woN87naqlSU?t=80' },
 ];

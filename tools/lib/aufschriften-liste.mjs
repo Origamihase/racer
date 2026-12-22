@@ -1,6 +1,6 @@
 // Die Tabelle plan/AUFSCHRIFTEN.md: jede Aufschrift aus src/data-aufschriften.js mit Anlass und Fundstelle, zum
 // Nachlesen und Nachhören. Der Anlass ist der Kommentar über dem Eintrag, die Titel der Videos kommen aus dem Archiv
-// (backrooms/wissensarchiv/youtube/videos.json). Neu schreiben: node tools/aufschriften-liste.mjs; tools/aufschriften-test.mjs
+// (backrooms/wissensarchiv, youtube/videos.json und die Überschriften in brunnentv/befunde.md). Neu schreiben: node tools/aufschriften-liste.mjs; tools/aufschriften-test.mjs
 // prüft, dass sie zum Quelltext passt.
 import { readFileSync, readdirSync } from 'node:fs';
 import * as A from '../../src/data-aufschriften.js';
@@ -16,11 +16,24 @@ export const LISTEN = [
   ['WOHNMOBILE', 'Wohnmobile', 'Ein Band auf beiden Seiten und am Heck.'],
   ['AUFKLEBER', 'Aufkleber', 'Auf der Heckscheibe fast jedes zweiten Autos.'],
   ['KENNZEICHEN', 'Kennzeichen', 'Mit gültigen Kürzeln deutscher Städte und Kreise.'],
+  ['LAEDEN', 'Ladenschilder', 'An den Geschäften aller Orte. Wo Adam etwas entdeckt hat, hängt es am ersten Laden seiner Art, überall sonst wechseln sich alle ab, zusammen mit den Schildern von früher.'],
+  ['FILME', 'Filmplakate', 'In den beiden Schaukästen der Kinos.'],
+  ['PLAKATE', 'Plakate', 'An Haltestellen und Litfaßsäulen, verteilt wie die Ladenschilder.'],
+  ['FANSCHILDER', 'Schilder der Fans', 'Pappschilder am Ziel und auf den Plätzen.'],
+  ['BANNER', 'Banner an den Brücken', 'Bemalte Bettlaken an den Brücken über die Autobahn.'],
 ];
 
 let videos = null;
-/** Titel, Länge und Datum aller Videos des Kanals: ID → { titel, laenge_s, datum }. */
-export const videoliste = () => (videos ??= JSON.parse(lies('backrooms/wissensarchiv/youtube/videos.json')));
+/**
+ * Titel, Länge und Datum aller Videos: ID → { titel, laenge_s, datum }. Zu den Folgen auf dem Kanal von BrunnenTV nennt
+ * das Archiv keine Länge (laenge_s: 0, also nur Verweise auf den Anfang).
+ */
+export function videoliste() {
+  if (videos) return videos;
+  videos = JSON.parse(lies('backrooms/wissensarchiv/youtube/videos.json'));
+  for (const [, titel, id, datum] of lies('backrooms/wissensarchiv/brunnentv/befunde.md').matchAll(/^## (.+) \(([\w-]{11}), (\d{4}-\d\d-\d\d), brunnentv\)$/gm)) videos[id] ??= { titel, laenge_s: 0, datum };
+  return videos;
+}
 
 /** Die Quellen eines Eintrags (Feld q) aufgelöst: [{ art: 'video' | 'wiki' | 'clip' | 'spiel' | '?', id, t }]. */
 export function quellen(q) {
@@ -100,7 +113,7 @@ export function tabelle() {
   for (const [name, titel, wo] of LISTEN) {
     const liste = A[name];
     out.push('', `## ${titel} (${liste.length})`, '', wo, '', '| Aufschrift | Anlass | Quelle |', '| --- | --- | --- |');
-    liste.forEach((f, i) => out.push(`| ${zelle(klartext(f))} | ${zelle(warum[name][i] ?? '')} | ${quellen(f.q).map(link).join('<br>')} |`));
+    liste.forEach((f, i) => out.push(`| ${zelle(klartext(f))} | ${zelle((warum[name][i] ?? '') + (f.ort ? ` Hängt zuerst in ${f.ort}.` : ''))} | ${quellen(f.q).map(link).join('<br>')} |`));
   }
   return out.join('\n') + '\n';
 }
