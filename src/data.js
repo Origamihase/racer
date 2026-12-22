@@ -15,6 +15,18 @@ export const GAME_SUBTITLE = 'Navi ferngesteuert';
 export const GAME_XXL = 'BrunnenTV XXL';
 export const GAME_NAME = `${GAME_TITLE} – ${GAME_SUBTITLE} ${GAME_XXL}`;
 export const TAGLINE = 'Live-Eskalationen immer woanders!';
+/**
+ * „Über das Spiel“ (ui/menus.js): Ein SkylineTV-LIVE-Spiel hat sich Adam selbst schon ausgedacht, am 18.05.2017 in
+ * Konstanz, im Laden von Leuten, die Brettspiele entwickeln. q: Highlights-Video ab 3:51, beide Abschriften im Archiv
+ * sagen dasselbe: „Also wenn ich irgendwann ein SkylineTV-LIVE-Spiel in Auftrag geben möchte, bei dem man als Figur durch
+ * die Stadt rennen muss, und dann muss man so Chat-Aufträge annehmen […] und dann gibt es so einen Balken mit
+ * PayPal-Spenden […]“ – „Dann kommst du zu uns.“ – „Dann komm ich zu euch.“
+ */
+export const ADAMS_IDEE = {
+  t: 'Ein SkylineTV-LIVE-Spiel hat sich Adam selbst schon ausgedacht, am 18.05.2017 in einem Spieleladen in Konstanz: eines, „bei dem man als Figur durch die Stadt rennen muss“, mit Aufträgen aus dem Chat und einem Balken für die Spenden. Hier wird gefahren statt gerannt, der Rest kommt ungefähr hin.',
+  link: 'Zum Nachhören (YouTube, ab 3:51)',
+  q: 'b2M-VPNCCEk?t=231',
+};
 
 // ---------------------------------------------------------------------------
 // Navi-Ziele: Geboten wird auf die echten Orte der Karte (src/game/navi.js WorldNavi). Insider aus echten „Tesla

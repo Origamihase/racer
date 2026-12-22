@@ -2,6 +2,8 @@
 
 Alle Anspielungen in **Mini Adam – Navi ferngesteuert BrunnenTV XXL** stammen aus dem [SkylineTV LIVE Wiki](https://skylinetv.live/wiki/index.php?title=Hauptseite). Das Spiel ist ein Fan-Projekt und eine liebevolle Erinnerung an Adam Wolke. Die Witze sind bewusst warmherzig gehalten.
 
+Ein SkylineTV-LIVE-Spiel hat sich Adam selbst schon ausgedacht: Am 18.05.2017 erzählte er in einem Spieleladen in Konstanz von einem, „bei dem man als Figur durch die Stadt rennen muss“, mit Aufträgen aus dem Chat und einem Balken für die Spenden ([ab 3:51 nachhören](https://youtu.be/b2M-VPNCCEk?t=231)). So steht es auch im Spiel unter „Über das Spiel“.
+
 Die Texte selbst stehen gesammelt in [`src/data.js`](src/data.js).
 
 | Insider | So kommt er im Spiel vor | Wiki |
