@@ -151,7 +151,8 @@ for (const p of places) {
   const len = townLen(p.pop);
   const plan = townPlan(city, { kind: 'stadt', place: p.i, s0: 1000, s1: 1000 + len, spotS: 1000 + Math.round(len * 0.6) });
   orte++;
-  for (const it of plan.items) {
+  // (dazu Hochbahn, Tafeln und Schilder der SkylineTV-LIVE-Stadt)
+  for (const it of [...plan.items, ...(plan.modell?.bauten ?? [])]) {
     if (!it.name) continue;
     stuecke++;
     for (const far of [false, true]) {
@@ -171,7 +172,7 @@ for (const [key, r] of funde) ok(false, `${key}: ${r.n}× im Lageplan (${r.a.toF
 // --- 2. Bodenflecken: ihre Höhe teilt keine Fläche ------------------------------------------------------------------
 let teile = 0;
 const flecken = [];
-for (const kn of ['town', 'street', 'fountains', 'people', 'landmarks', 'rest']) {
+for (const kn of ['town', 'street', 'fountains', 'people', 'landmarks', 'rest', 'modellstadt']) {
   const kit = city[kn];
   for (const name of kit.list()) {
     for (const far of [false, true]) {

@@ -2,6 +2,8 @@
 // Vor der Tafel (auf ihrer Schauseite, bis 0,6 m davor) darf nichts in ihrer Fläche stehen – kein Pfosten, der durch
 // das Schild hindurch vor dem Bild steht (Michael 17.12.2026: der Pfosten verdeckte den Stecker der Ladepark-Tafel).
 // Ein Rand von 12 % der Tafel bleibt frei für Rahmen, Halter und Schellen, die ein Stück überstehen dürfen.
+// Dazu die Schriftfelder der SkylineTV-LIVE-Stadt (info.schrift, modellstadt-schrift.js: alle Tafeln der Stadt in einem
+// Netz), auch gegen die Menschen, Bäume und Papphaufen ihrer Szene (info.zutaten).
 // node tools/tafelsicht-test.mjs
 import * as THREE from 'three';
 
@@ -22,11 +24,13 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
 
 const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
+const { schriftAspekt } = await import('../src/world/kit/modellstadt-schrift.js');
 const city = createCityKit(W);
 
 const RAND = 0.12;
 const TIEFE = 0.6;
 let tafeln = 0;
+let felder = 0;
 let stuecke = 0;
 const fehler = [];
 const v = new THREE.Vector3();
@@ -35,7 +39,7 @@ const b3 = new THREE.Vector3();
 const c3 = new THREE.Vector3();
 const m4 = new THREE.Matrix4();
 const istTafel = (o) => o.isMesh && o.geometry?.type === 'PlaneGeometry';
-for (const kitName of ['town', 'street', 'fountains', 'people', 'landmarks', 'rest']) {
+for (const kitName of ['town', 'street', 'fountains', 'people', 'landmarks', 'rest', 'modellstadt']) {
   const kit = city[kitName];
   for (const name of kit.list()) {
     if (kit.info(name)?.kind === 'part') continue;
@@ -46,9 +50,24 @@ for (const kitName of ['town', 'street', 'fountains', 'people', 'landmarks', 're
       continue;
     }
     stuecke++;
-    group.updateMatrixWorld(true);
     const panels = [];
     const koerper = [];
+    const { schrift = [], zutaten = [] } = kit.info(name);
+    for (const f of schrift) {
+      const tafel = new THREE.Mesh(new THREE.PlaneGeometry(f.w, f.h ?? f.w / schriftAspekt(f.key)));
+      tafel.rotation.y = f.ry || 0;
+      tafel.position.set(f.x, f.y, f.z);
+      if (f.r) tafel.translateZ(f.r); // um einen Zylinder gelegt, (x, z) ist seine Achse
+      group.add(tafel);
+      felder++;
+    }
+    for (const [zutat, x, y, z, ry] of zutaten) {
+      const bau = city.kitOf(zutat).build(zutat, {});
+      bau.position.set(x, y, z);
+      bau.rotation.y = ry || 0;
+      group.add(bau);
+    }
+    group.updateMatrixWorld(true);
     group.traverse((o) => {
       if (istTafel(o)) panels.push(o);
       else if (o.isMesh && o.geometry?.attributes?.position && !o.material?.transparent) koerper.push(o);
@@ -94,6 +113,7 @@ for (const kitName of ['town', 'street', 'fountains', 'people', 'landmarks', 're
   }
 }
 for (const f of fehler) console.log('FEHLER ' + f);
-console.log(`Bausteine: ${stuecke}, Tafeln: ${tafeln} geprüft, ${fehler.length} mit Geometrie davor`);
-if (tafeln < 10) console.log(`FEHLER nur ${tafeln} Tafeln gefunden`);
-process.exit(fehler.length || tafeln < 10 ? 1 : 0);
+console.log(`Bausteine: ${stuecke}, Tafeln: ${tafeln} geprüft (davon ${felder} Schriftfelder der SkylineTV-LIVE-Stadt), ${fehler.length} mit Geometrie davor`);
+const wenig = tafeln - felder < 10 || felder < 40;
+if (wenig) console.log(`FEHLER nur ${tafeln} Tafeln gefunden, davon ${felder} Schriftfelder`);
+process.exit(fehler.length || wenig ? 1 : 0);

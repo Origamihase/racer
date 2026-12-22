@@ -126,16 +126,6 @@ function drawTownSign(ctx, W, H, { name, sub, next, exit }) {
   }
 }
 
-/** Straßennamensschild: weiß, schwarzer Rand innen, schwarze Schrift (SkylineTV-LIVE-Stadt, layout.js). */
-function drawStreetSign(ctx, W, H, { name }) {
-  ctx.fillStyle = '#f8f7f2';
-  ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = '#1f1f1d';
-  ctx.lineWidth = H * 0.05;
-  roundRect(ctx, H * 0.09, H * 0.09, W - H * 0.18, H * 0.82, H * 0.07);
-  ctx.stroke();
-  fitText(ctx, name, W / 2, H / 2, W - H * 0.5, H * 0.62, '#1f1f1d');
-}
 /** Messingtafel am Sockel einer entführten Figur: eingravierte dunkle Schrift. */
 function drawPlaque(ctx, W, H, { name }) {
   const g = ctx.createLinearGradient(0, 0, 0, H);
@@ -1528,26 +1518,9 @@ unique('townExit', 'sign', { w: 2.0, d: 0.2, h: 2.25 }, (kit, o = {}) => {
   g.userData.info = { w: 2.0, d: 0.2, h: 2.2, text: t.name };
   return g;
 });
-// SkylineTV-LIVE-Stadt (modellstadt.js): Straßenschild an jeder Querstraße, beidseitig beschriftet, die Tafel quer zur
-// Straße (schaut nach +z, dem Wagen entgegen), oben an einem schlanken Pfosten
-const STREET_SIGN = { w: 1.5, h: 0.34, y: 2.75 };
-unique('streetSign', 'sign', { w: 1.6, d: 0.12, h: 3.0 }, (kit, o = {}) => {
-  const S = STREET_SIGN;
-  const b = new Bau();
-  // der Pfosten endet unter dem Rahmen (durch die Tafel hindurch stünde er vor dem Namen)
-  post(b, 0, 0, S.y - S.h / 2 - 0.02, 0.035, POLE);
-  // Rahmen aus Blech um die Tafel, damit sie von der Seite eine Kante hat
-  b.F.box(0, S.y - S.h / 2 - 0.02, 0, S.w + 0.04, S.h + 0.04, 0.04, mix(PAL.steel, 0xffffff, 0.3));
-  const g = compose(kit.core, [{ g: b.done({}) }]);
-  const t = { name: o.name ?? 'BrunnenBine-Allee' };
-  panel(kit, g, 'strasse:' + keyOf(t), S.w, S.h, 512, (c, w, h) => drawStreetSign(c, w, h, t), 0, S.y, 0.021);
-  const back = panel(kit, g, 'strasse:' + keyOf(t), S.w, S.h, 512, (c, w, h) => drawStreetSign(c, w, h, t), 0, S.y, -0.021);
-  back.rotation.y = Math.PI;
-  g.userData.info = { w: 1.6, d: 0.12, h: S.y + S.h / 2 + 0.06, text: t.name };
-  return g;
-});
-// … und der leere Sockel einer „entführten“ Figur (wie im Miniatur Wunderland): Steinsockel, oben nur noch die beiden
-// Schuhe aus Bronze, vorn eine Messingtafel. Niedrig (unter 0,95 m), so verdeckt er keinen Brunnen
+// SkylineTV-LIVE-Stadt (modellstadt.js): der leere Sockel einer „entführten“ Figur (wie im Miniatur Wunderland).
+// Steinsockel, oben nur noch die beiden Schuhe aus Bronze, vorn eine Messingtafel. Niedrig (unter 0,95 m), so verdeckt er
+// keinen Brunnen
 unique('figurEntfuehrt', 'small', { w: 0.62, d: 0.62, h: 0.9 }, (kit, o = {}) => {
   const b = new Bau();
   const { F } = b;
