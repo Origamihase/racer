@@ -1986,7 +1986,8 @@ export class Bau {
       G.rect(x, y + h, 0.02, w, 0.06, fc);
     }
     if (o.knob !== false) G.ball(x + w / 2 - 0.16, y + h * 0.48, 0.07, 0.045, CITY.gold, { ws: 6, hs: 4 });
-    if (o.steps) this.F.box(x, 0, 0.2, w + 0.5, y > 0.05 ? y : 0.14, 0.4, PAL.stone, { skip: 'kb' });
+    // (Stufe 1 cm unter der Schwelle: Auf gleicher Höhe flimmerte sie mit der Oberkante des Sockels, der 5 cm vorsteht)
+    if (o.steps) this.F.box(x, 0, 0.2, w + 0.5, y > 0.05 ? y - 0.01 : 0.14, 0.4, PAL.stone, { skip: 'kb' });
     return this;
   }
 
