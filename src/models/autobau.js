@@ -457,11 +457,13 @@ function autoNetz(b) {
     if (box) {
       feld(n, 0.08, b.breit(L) - 0.25, b.belt + 0.15, b.H - 0.35, z(L) + 0.004, 1, 'glas', 1);
       // (zwischen dem Unterbau, der zur Mitte hin steigt, und dem untersten Band der Rückwand ein Keil: Dort sah man als
-      // helle Linie durch den Wagen)
-      const [, , , , , , , [x7, y7], [x8, y8], [x9, y9]] = ringe[ringe.length - 1].pts;
-      const [xk, yk] = letzte.pts[1];
-      const xm = x8 + ((x9 - x8) * (yk - y8)) / (y9 - y8);
-      for (const s of [1, -1]) n.quad([s * x7, y7, z(L)], [s * x8, y8, z(L)], [s * xm, yk, z(L)], [s * xk, yk, z(L)], 'lack', [0, 0, 1]);
+      // helle Linie durch den Wagen. In der Fernform ist er auf 200 m schmaler als ein Bildpunkt)
+      if (!grob) {
+        const [, , , , , , , [x7, y7], [x8, y8], [x9, y9]] = ringe[ringe.length - 1].pts;
+        const [xk, yk] = letzte.pts[1];
+        const xm = x8 + ((x9 - x8) * (yk - y8)) / (y9 - y8);
+        for (const s of [1, -1]) n.quad([s * x7, y7, z(L)], [s * x8, y8, z(L)], [s * xm, yk, z(L)], [s * xk, yk, z(L)], 'lack', [0, 0, 1]);
+      }
     }
     // Front und Heck des Unterbaus: Bänder (Stoßfänger, Lufteinlass, Leuchtenband)
     if (grob) {
