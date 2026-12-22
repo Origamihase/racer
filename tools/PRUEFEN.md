@@ -483,6 +483,10 @@ passt:
   jedem siebten Lauf ganz, bei fünfmal in jedem hundertfünfzigsten, bei zehnmal praktisch nie. `schilderjagd` wartete in
   220 Streams auf drei Antworten zu einem Schild, das dort sechsmal gerufen wird, und fiel mit drei von zwölf
   Verschiebungen durch. Jetzt fährt er dafür durch einen Ort, in dem nur noch dieses Schild neu ist.
+- **Ein fester Zeitpunkt ist auch Glück.** `spielspass` ließ in jedem Stream nach 30 s drei haarscharfe Manöver folgen und
+  verlangte das Lob des Studios in 3 von 10. Später kam „Five Jobs!“ ins Spiel, und das ruft Mini Adam genau dann. Das Lob
+  entfiel seitdem in mehr als der Hälfte der Streams, mit der Verschiebung 12 in 8 von 10 (22.12.2026). Jetzt beginnt die
+  Serie nach 90 s, wenn meist niemand spricht.
 - **Die Grenze für einen Anteil liegt drei bis vier Standardfehler neben dem gemessenen Wert.** Ein Anteil p aus n Fällen
   streut um √(p · (1 − p) / n): 87 % aus 60 Streams um 4½ Punkte. `journey` verlangte davon 85 % und fiel damit
   ungefähr jedes dritte Mal durch, ohne dass sich im Spiel etwas geändert hatte (22.12.2026). Eine Grenze mit genug

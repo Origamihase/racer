@@ -51,20 +51,26 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
   ok(feel.length === 3 && feel[2][0] > feel[0][0] && clips.join() === '1,2,3', `Impuls und Ton je Manöver: ${JSON.stringify(feel)} · ${clips}`);
   S.step(MANOEUVRE.window);
   // Lob vom Studio für die Serie: Es gilt nur PRAISE.wait Sekunden (der Moment ist schnell vorbei). Spricht in der Zeit
-  // eine andere Stimme lange (OMI, eine Navi-Durchsage, das Studio selbst), entfällt es mit Absicht. Darum zehn Streams: In jedem, in dem
+  // eine andere Stimme lange (OMI, eine Navi-Durchsage, das Studio selbst), entfällt es mit Absicht. Darum zwölf Streams: In jedem, in dem
   // es fehlt, hat eine andere Stimme gesprochen, und in den meisten kommt es. Bis zur CI-Prüfung vom 08.12.2026
   // (Befund 1) prüfte ein Stream, dass es kommt, und jede unbeteiligte Änderung am Zufall konnte die Probe kippen.
+  // Die Serie beginnt nach 90 Sekunden: Um die dreißigste ruft Mini Adam „Five Jobs!“, und solange sie genau dort lag,
+  // kam das Lob nur in 43 von 100 Streams (jetzt in 79). Mit der Rüttel-Probe K=12 waren es 2 von 10 (Issue 236).
+  // Die Stimmungsansage ist dabei gerade fällig: Sie wartet, bis das Lob gesagt ist (bis 08.12.2026 nahm sie ihm die Lücke).
   const lob = STUDIO.praise.serie.map((l) => new RegExp('^' + l.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace('{n}', '\\S+') + '$'));
   let gelobt = 0;
-  for (const seed of [4, 5, 6, 7, 8, 9, 10, 11, 12, 13]) {
+  for (const seed of [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]) {
     const L = makeStream({ driver: DRIVERS.zuegig, seed, endless: true });
-    L.step(30);
+    L.step(90);
     for (let i = 0; i < 3; i++) {
+      if (i === 2) L.game.studio.due = 0;
       L.game.onNearMiss({ car: {}, clearance: 0.3, rel: 9 });
       if (i < 2) L.step(2);
     }
     const t3 = L.game.t;
-    L.step(MANOEUVRE.window);
+    L.step(PRAISE.wait - 1);
+    ok(!(L.game.studio.moodT >= t3), `Saat ${seed}: Die Stimmungsansage nimmt dem Lob für die Serie die Lücke`);
+    L.step(MANOEUVRE.window - PRAISE.wait + 1);
     const said = L.log.speak.filter((x) => x.who === 'studio' && x.t >= t3).map((x) => x.text);
     const ja = said.some((t) => lob.some((r) => r.test(t)));
     // (andere Stimmen: OMI, Navi, Durchsagen, auch das Studio selbst, etwa mit dem Lob des zweiten Manövers kurz davor)
@@ -74,7 +80,7 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     ok(ja || andere.length, `Saat ${seed}: Das Studio lobt die Serie nicht, obwohl niemand sonst spricht (${said.join(' | ')})`);
     if (ja) gelobt++;
   }
-  ok(gelobt >= 3, `Das Studio lobt die Serie nur in ${gelobt} von 10 Streams`);
+  ok(gelobt >= 3, `Das Studio lobt die Serie nur in ${gelobt} von 12 Streams`);
   // kein Zischen: der Ton ist ein kurzer heller Klang aus Oszillatoren, kein Rauschen
   const audio = src('audio.js');
   const clip = audio.slice(audio.indexOf('  clip(n = 1) {'), audio.indexOf('  chime() {'));
