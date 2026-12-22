@@ -89,26 +89,25 @@ for (const t of tore) {
   ok(gruppen === 2, `Torturm ${w} × ${h} m: Uhr und Torbogen überdecken sich`);
 }
 
-// Häuser der Orte aus dem Wagen und vom Drohnenflug, von vorn und beiden Seiten. Nur Böden: An den Fronten bleibt Fachwerk,
-// das gesondert bearbeitet wird; fremde Baustile (@) haben auf dem Sockel einen Streifen von einem Bildpunkt Breite, der
-// Speicher auch (bis 105, Stand 22.12.2026).
-const haeuser = city.town.list().filter((n) => !n.includes('@') && (!nur || n.includes(nur)));
+// Häuser der Orte aus dem Wagen und vom Drohnenflug, von vorn und beiden Seiten. Alle Baustile (@) prüft fassaden-test aus
+// dem Wagen (Runde 61). parkingGarage steht in keinem Ort.
+const haeuser = city.town.list().filter((n) => !n.includes('@') && n !== 'parkingGarage' && (!nur || n.includes(nur)));
 for (const n of haeuser) for (const fern of [false, true]) {
   const geo = city.town.geo(n, fern);
   const tris = flaechen(geo);
   const { w, d, h } = geo.info;
   const r = Math.hypot(w, d, Math.min(h, 12)) / 2;
   const weit = Math.max(6, r * 1.4 + 3);
-  let b = { liegend: 0 };
+  let b = { flimmert: 0 };
   for (const y of [1.3, 3.3, 5.4]) for (const grad of [8, 38, 331]) {
     const a = (grad * Math.PI) / 180;
     const o = [Math.sin(a) * weit, y, -d / 2 + Math.cos(a) * weit];
     const c = blick(tris, o, [0, Math.min(h * 0.6, 3), -d / 2], Math.min(90, (360 / Math.PI) * Math.atan((r * 1.05) / weit)), 200);
-    if (c.liegend > b.liegend) b = c;
+    if (c.flimmert > b.flimmert) b = c;
   }
-  ok(b.liegend <= 150, `${n} (${fern ? 'Fernform' : 'Nahform'}): ${Math.round(b.liegend)} Bildpunkte flimmern, zwei Böden in derselben Ebene bei ${b.wo}`);
+  ok(b.flimmert <= 20, `${n} (${fern ? 'Fernform' : 'Nahform'}): ${Math.round(b.flimmert)} Bildpunkte flimmern, zwei Flächen in derselben Ebene bei ${b.wo}`);
 }
-// Nichts hängt in der Luft, auch an Häusern, Straßenmöbeln, Rastanlagen und Terminals. TEIL: steht auf einem anderen
+// Nichts hängt in der Luft, auch an Häusern (jeder Baustil), Straßenmöbeln, Rastanlagen und Terminals. TEIL: steht auf einem anderen
 // Baustein. FREI: Einkaufswagen ohne Gestell (der Markt steht in keinem Ort), Container zwischen den Riegeln des Hochregals
 // (die verdecken die Lücke), Leuchten an Seilen, die nicht gezeichnet sind, und Wagenkästen ohne Boden, 5 cm über ihren
 // Drehgestellen (den Boden sieht niemand, deshalb findet die Suche dort nichts, was sie trägt).
@@ -117,7 +116,7 @@ const FREI = new Set(['supermarket', 'frachthalle', 'verladehalle_ab', 'verladeh
 const SCHIENE = new Set(['prellbock', 'autozug_wagen']);
 let stuecke = 0;
 for (const k of ['town', 'street', 'rest', 'terminal']) for (const n of city[k].list()) {
-  if (n.includes('@') || (nur && !n.includes(nur)) || TEIL.has(n) || FREI.has(n) || city[k].info(n).h < 0.5) continue;
+  if ((nur && !n.includes(nur)) || TEIL.has(n) || FREI.has(n) || city[k].info(n).h < 0.5) continue;
   const geo = city[k].geo(n, false);
   if (!geo) continue; // elf Bausteine gibt es nur als fertige Gruppe (bausteine-test)
   const tris = flaechen(geo);

@@ -1,11 +1,12 @@
 // Baukasten der Stadt, beide Entfernungen. Aufruf: node tools/fassaden-test.mjs
 import assert from 'node:assert/strict';
 import { Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
+import { flaechen, flimmern } from './lib/ebenen.mjs';
 import { installDom } from './lib/fakedom.mjs';
 
 installDom();
 const { W } = await import('../src/curve.js');
-const { Bau, PAL } = await import('../src/world/kit/citycore.js');
+const { Bau, FENSTER, PAL, atlasAspect } = await import('../src/world/kit/citycore.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { STREET } = await import('../src/world/kit/layout.js');
 const { town, landmarks } = createCityKit(W);
@@ -71,10 +72,145 @@ function dachkante(g, name, fern) {
   if (raus > 0.0005) fehler.push(name + (fern ? ' fern' : ' nah') + ' – ' + Math.round(raus * 1000) + ' mm über dem Dach');
 }
 
+// Mitschreiben, was ein Bauteil zeichnet (Code-Audit 11, Runde 61): Fenster, Türen und Schilder mit ihren Maßen, dazu
+// jedes Stück Geometrie mit der Nummer der Öffnung, zu der es gehört (0: zu keiner).
+function mitschrift() {
+  const teil = Object.getPrototypeOf(new Bau().G);
+  const alt = { tris: teil._tris, box: teil.box, rbox: teil.rbox, quad: teil.quad, rect: teil.rect };
+  const alteOeffnung = {};
+  const heft = { oeffnungen: [], stuecke: [], kaesten: [], schilder: [], untersichten: [], vordaecher: [] };
+  let nummer = 0;
+  let akt = 0;
+  let dach = false;
+  teil._tris = function (...a) {
+    const von = this.p.length;
+    const r = alt.tris.apply(this, a);
+    if (this !== this.bau.L && this !== this.bau.W) heft.stuecke.push({ akt, dach, p: this.p, von, bis: this.p.length });
+    return r;
+  };
+  teil.box = function (x, y, z, w, h, d, farbe, opt) {
+    if (opt?.skip?.includes('f')) heft.kaesten.push({ wand: this.bau.m.elements.join(), x, y, z: z + d / 2, w, h });
+    return alt.box.call(this, x, y, z, w, h, d, farbe, opt);
+  };
+  teil.rbox = function (x, y, z, w, h, d, ...a) {
+    if (y > 2.4 && y < 4 && z > 0.5 && h < 0.5 && w > 2) heft.vordaecher.push({ x, w });
+    return alt.rbox.call(this, x, y, z, w, h, d, ...a);
+  };
+  // (sign zeichnet ein rect, das Feld eines Schilds)
+  teil.rect = function (x, y, z, w, h, farbe, opt) {
+    if (heft.kaesten.length || opt?.uv) heft.schilder.push({ wand: this.bau.m.elements.join(), x, y, z, w, h, bild: !!opt?.uv });
+    return alt.rect.call(this, x, y, z, w, h, farbe, opt);
+  };
+  teil.quad = function (a, b, c, d, farbe, opt) {
+    const von = this.p.length;
+    const r = alt.quad.call(this, a, b, c, d, farbe, opt);
+    if (farbe === FENSTER.untersicht) heft.untersichten.push(this.p.slice(von, von + 9));
+    return r;
+  };
+  const oeffnung = (art, mass) => {
+    alteOeffnung[art] = Bau.prototype[art];
+    Bau.prototype[art] = function (...a) {
+      const vorher = akt;
+      akt = ++nummer;
+      heft.oeffnungen.push({ art, akt, m: this.m.clone().invert().elements, ...mass(...a) });
+      try {
+        return alteOeffnung[art].apply(this, a);
+      } finally {
+        akt = vorher;
+      }
+    };
+  };
+  for (const art of ['gable', 'hip']) {
+    alteOeffnung[art] = Bau.prototype[art];
+    Bau.prototype[art] = function (...a) {
+      const vorher = dach;
+      dach = true;
+      try {
+        return alteOeffnung[art].apply(this, a);
+      } finally {
+        dach = vorher;
+      }
+    };
+  }
+  oeffnung('win', (x, y, w, h) => ({ x, y, w, h, z: 0.02 }));
+  oeffnung('door', (x, w, h, farbe, o = {}) => ({ x, y: (o.y ?? 0) + 0.03, w, h: h - 0.03, z: 0.02 })); // (unten liegt der Boden der Veranda an)
+  oeffnung('board', (x, y, w, key, o = {}) => ({ x, y, w, h: w / atlasAspect(key), z: (o.out ?? 0.09) + 0.006 }));
+  heft.leeren = () => ['oeffnungen', 'stuecke', 'kaesten', 'schilder', 'untersichten', 'vordaecher'].forEach(k => { heft[k].length = 0; });
+  heft.zu = () => {
+    Object.assign(teil, { _tris: alt.tris, box: alt.box, rbox: alt.rbox, rect: alt.rect, quad: alt.quad });
+    Object.assign(Bau.prototype, alteOeffnung);
+  };
+  return heft;
+}
+
+// Fremde Bauteile in der Öffnung o oder bis 30 cm davor: ihre Fläche als Anteil der Öffnung. Ein Dach, ein Balkon oder
+// eine Markise weiter vorn verdeckt das Fenster von der Straße aus nicht oder mit Absicht.
+function davor(o, stuecke) {
+  const { m } = o;
+  const grenzen = [[2, 1, o.z], [2, -1, 0.3], [0, 1, o.x - o.w / 2], [0, -1, o.x + o.w / 2], [1, 1, o.y], [1, -1, o.y + o.h]];
+  let summe = 0;
+  for (const t of stuecke) {
+    if (t.akt === o.akt || (t.dach && o.art !== 'board')) continue; // (eine Traufe vor dem Fenster schaut man von unten vorbei)
+    for (let i = t.von; i < t.bis; i += 9) {
+      let poly = [0, 3, 6].map(k => {
+        const [x, y, z] = [t.p[i + k], t.p[i + k + 1], t.p[i + k + 2]];
+        return [0, 1, 2].map(a => m[a] * x + m[a + 4] * y + m[a + 8] * z + m[a + 12]);
+      });
+      if (grenzen.some(([a, s, c]) => poly.every(q => s * q[a] <= s * c))) continue;
+      for (const [a, s, c] of grenzen) {
+        poly = poly.flatMap((q, k) => {
+          const r = poly[(k + 1) % poly.length];
+          const [u, v] = [s * (q[a] - c), s * (r[a] - c)];
+          const n = u >= 0 ? [q] : [];
+          return u >= 0 !== v >= 0 ? [...n, q.map((w, b) => w + ((r[b] - w) * u) / (u - v))] : n;
+        });
+      }
+      for (let k = 1; k + 1 < poly.length; k++) {
+        const [a, b] = [poly[k], poly[k + 1]].map(q => q.map((w, c) => w - poly[0][c]));
+        summe += Math.hypot(a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]) / 2;
+      }
+    }
+  }
+  return summe / (o.w * o.h);
+}
+
+// Augen im Wagen, in den Koordinaten des Hauses: Häuser rechts stehen 7,4 m, links 9,7 m neben dem Fahrer, der Gehweg
+// liegt 12 cm über ihrem Fuß (layout.js). Je Seite aus drei Entfernungen.
+const AUGEN = [8.03, 14.07, 26.1].map(x => [-x, 1.2, 7.41]).concat([10.07, 17.03, 30.1].map(x => [x, 1.2, 9.71]));
+// parkingGarage und chargePark stehen in keinem Ort. shopDriving@platte: Der Leitkegel am Schild steckt in der Loggia.
+const FLIMMERT = new Set(['parkingGarage', 'shopDriving@platte']);
+const DAVOR = new Set(['chargePark']);
+
+function hausteile(heft, name, fern, g) {
+  const wer = name + (fern ? ' fern' : ' nah');
+  const tris = flaechen(g);
+  const f = flimmern(tris, AUGEN, STREET.top);
+  if (f.px >= 1 && !FLIMMERT.has(name)) fehler.push(`${wer} – ${Math.round(f.px)} Bildpunkte flimmern, zwei Flächen in derselben Ebene bei ${f.wo}`);
+  // Ohne das Schaufenster der Bank (davor steht der Geldautomat) und ohne die Ladenschilder (hinter Balkon und Loggia).
+  const laden = /^(shop|oldTown)/.test(name);
+  for (const o of heft.oeffnungen) {
+    if (DAVOR.has(name) || (laden && o.art === 'board') || (name.startsWith('shopBank') && o.h === 1.7)) continue;
+    const a = davor(o, heft.stuecke);
+    if (a > 0.05) fehler.push(`${wer} – ${{ win: 'Fenster', door: 'Tür', board: 'Schild' }[o.art]} bei ${o.x.toFixed(2)} / ${o.y.toFixed(2)}: ein fremdes Bauteil darin oder dicht davor (${(a * 100).toFixed(0)} %)`);
+  }
+  // Kästen ohne Vorderseite hinter einem Schild: Ein Feld (Schild oder Rahmen) muss sie ganz schließen, sonst scheint daneben der Himmel durch.
+  for (const k of heft.kaesten) {
+    const vorn = heft.schilder.filter(s => k.wand === s.wand && Math.abs(k.z - s.z) < 0.03 && Math.abs(k.x - s.x) < 0.3 && Math.abs(k.y - s.y) < 0.3);
+    const zu = vorn.some(s => k.w < s.w + 0.001 && k.y > s.y - 0.001 && k.y + k.h < s.y + s.h + 0.001);
+    if (vorn.some(s => s.bild) && !zu) fehler.push(`${wer} – hinter dem Schild bei ${k.x.toFixed(2)} / ${k.y.toFixed(2)} steht ein Kasten ohne Vorderseite über: Lücke zum Himmel`);
+  }
+  // Ein Vordach (Büro, Hotel) hängt über einer Tür.
+  const tueren = heft.oeffnungen.filter(o => o.art === 'door');
+  if (tueren.length && heft.vordaecher.some(v => !tueren.some(t => Math.abs(t.x - v.x) + t.w / 2 < v.w / 2))) fehler.push(wer + ' – Vordach neben der Tür');
+  // Normale nach oben: Die Vorderseite der Untersicht liegt unter den Ziegeln, von der Straße aus fehlt sie.
+  if (heft.untersichten.some(([ax, , az, bx, , bz, cx, , cz]) => (bz - az) * (cx - ax) - (bx - ax) * (cz - az) > 1e-6)) fehler.push(wer + ' – Untersicht des Dachs zeigt nach oben');
+}
+
 // Direkt beim Bau alle regionalen Varianten mitnehmen. In lokalen Wandkoordinaten
 // vergleichen, auch wenn die Fenster beim Umschalten auf die Fernform etwas vorrücken.
 function hausfassaden() {
   const teil = Object.getPrototypeOf(new Bau().G);
+  const heft = mitschrift();
   const { quad, rect } = teil;
   const { door } = Bau.prototype;
   const typen = new Set();
@@ -110,7 +246,9 @@ function hausfassaden() {
       balken = [];
       fenster = [];
       oberlicht = [];
+      heft.leeren();
       const g = town.geo(name, fern);
+      if (g) hausteile(heft, name, fern, g);
       if (!g || !fenster.length) continue;
       if (g.info.eaves || balken.length) dachkante(g, name, fern);
       const haus = [g.fixed, g.tint].filter(Boolean).map(mesh);
@@ -142,6 +280,7 @@ function hausfassaden() {
     teil.quad = quad;
     teil.rect = rect;
     Bau.prototype.door = door;
+    heft.zu();
   }
   assert.ok(typen.has('timberHouse1') && typen.has('timberHouse2') && typen.has('inn') && [...typen].some(t => t.endsWith('@fachwerk')));
   assert.ok(scheiben && tueren && fugen);
