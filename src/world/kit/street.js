@@ -603,12 +603,15 @@ defs.countdownAmpel.extras = (kit) => {
 };
 
 // --- Haltestelle, Litfaßsäule ------------------------------------------------------------------------------------
+// Der Mast (Ø 10 cm) läuft innen durch die Kästen. Die Schrift sitzt beidseitig 5 mm vor dem Rahmen.
+const KASTENTIEFE = 0.12;
+const SCHILD_Z = KASTENTIEFE / 2 + 0.005;
 prop('busStop', 'stop', (b) => {
   const { F, G } = b;
   post(b, 0, 0, 2.95, 0.05, POLE);
   // Schild beidseitig, Fahrplankasten
-  for (const s of [0, Math.PI]) b.at(0, 0, 0, s, () => G.sign(0, 2.3, 0.035, 0.6, 'y:bus'));
-  F.rbox(0, 2.28, 0, 0.66, 0.64, 0.06, 0.06, PAL.frame, { seg: 3, prof: [[0, 0], [0, 0.64]] });
+  for (const s of [0, Math.PI]) b.at(0, 0, 0, s, () => G.sign(0, 2.3, SCHILD_Z, 0.6, 'y:bus'));
+  F.rbox(0, 2.28, 0, 0.66, 0.64, KASTENTIEFE, 0.03, PAL.frame, { seg: 3, prof: [[0, 0], [0, 0.64]] });
   F.rbox(0, 1.15, 0.06, 0.42, 0.56, 0.06, 0.03, PAL.signYellow, { seg: 2, prof: [[0, 0], [0, 0.56]] });
   G.rect(0, 1.2, 0.092, 0.34, 0.46, PAL.frame);
   if (b.lod === 0) for (let i = 0; i < 5; i++) G.rect(0, 1.28 + i * 0.08, 0.094, 0.26, 0.025, CITY.ink, { k: 0.9 });
@@ -649,11 +652,11 @@ prop('tramStop', 'stop', (b) => {
   }
   // Haltestellenmast mit „H“ und dem Wort „Tram“ darunter (beidseitig), Fahrplan
   post(b, -w / 2 - 0.55, 0.45, 3.05, 0.05, POLE);
-  F.rbox(-w / 2 - 0.55, 2.36, 0.45, 0.66, 0.64, 0.06, 0.06, PAL.frame, { seg: 2, prof: [[0, 0], [0, 0.64]] });
-  F.rbox(-w / 2 - 0.55, 1.86, 0.45, 0.5, 0.46, 0.06, 0.05, PAL.frame, { seg: 2, prof: [[0, 0], [0, 0.46]] });
+  F.rbox(-w / 2 - 0.55, 2.36, 0.45, 0.66, 0.64, KASTENTIEFE, 0.03, PAL.frame, { seg: 2, prof: [[0, 0], [0, 0.64]] });
+  F.rbox(-w / 2 - 0.55, 1.86, 0.45, 0.5, 0.46, KASTENTIEFE, 0.03, PAL.frame, { seg: 2, prof: [[0, 0], [0, 0.46]] });
   for (const s of [0, Math.PI]) b.at(-w / 2 - 0.55, 0, 0.45, s, () => {
-    G.sign(0, 2.41, 0.035, 0.55, 'y:bus');
-    G.sign(0, 1.9, 0.035, 0.4, 'y:tram');
+    G.sign(0, 2.41, SCHILD_Z, 0.55, 'y:bus');
+    G.sign(0, 1.9, SCHILD_Z, 0.4, 'y:tram');
   });
   F.rbox(-w / 2 - 0.55, 1.15, 0.51, 0.4, 0.55, 0.06, 0.03, 0x2f8f4e, { seg: 2, prof: [[0, 0], [0, 0.55]] });
   G.rect(-w / 2 - 0.55, 1.2, 0.545, 0.32, 0.44, PAL.frame);
@@ -677,9 +680,10 @@ prop('adColumn', 'stop', (b) => {
   const keys = ['p:fest', 'p:live', 'p:floh'];
   const y0 = 0.62;
   const y1 = 2.82;
+  // Erst ab fünf Abschnitten bleibt auch die Mitte jeder Sehne vor der Säule.
+  const n = near ? 8 : 5;
   for (let k = 0; k < 3; k++) {
     const [u0, v0, u1, v1] = atlasUV(keys[k]);
-    const n = near ? 8 : 3;
     const P = [];
     const N = [];
     const UV = [];
