@@ -227,7 +227,8 @@ function besideCar(pos) {
 
 /**
  * Die Kameras der Folge im Rahmen des haltenden Wagens: f = Mitte des Brunnens am Boden ({x, z}, links vor dem Wagen),
- * r = Radius seiner Insel, fi = Maße des Brunnens ({ r, h } seines Bausteins; ohne sie aus der Insel geschätzt; seite:
+ * r = Radius seiner Insel, fi = Maße des Brunnens ({ r, h } seines Bausteins; ohne sie aus der Insel geschätzt; spitzen:
+ * was ihn wirklich oben begrenzt, brunnenSpitzen; seite:
  * durch welches Fenster, brunnenSeite – −1: Mini Adam ruft quer über den Beifahrersitz hinaus), plan =
  * welche Einstellung in welchem Abschnitt läuft (tvPlan; ohne ihn die klassische Folge). Jede Kamera fährt in ihrer Zeit
  * langsam von a nach b (oder auf einem Bogen um den Brunnen, orbit) und schaut dabei auf look:
@@ -452,6 +453,26 @@ export function tvShots(f, r, fi = null, plan = CLASSIC, extra = []) {
     const y1 = Math.max(y0 + 0.4, EYE + D * Math.tan(Math.atan((topS + 0.2 - EYE) / D) - (22 * Math.PI) / 180));
     all.aufblick = bahn(0.22, D + 0.15, D, y0, y1, 52) ?? { ...all.nah };
   }
+  // Die Fahrten, die den ganzen Brunnen zeigen, rechnen mit einer Spitze in seiner Mitte, fi.h hoch. Gebaut ist sie an 20
+  // Orten bis 0,6 m höher, was neben der Mitte zur Kamera hin steht (die Wasserwand in Houston), reicht im Bild weiter
+  // hinauf, und bahn rückt näher heran als gerechnet: An 46 Orten war sie abgeschnitten, am Anfang von Schwenk und Heran
+  // oder am Ende des Aufblicks, bis zu einem Drittel der Bildhöhe (Code-Audit 11 R59-D4, 22.12.2026). Wo sie fehlt, hebt
+  // sich der Blick, bis sie knapp unter dem oberen Bildrand steht (fi.spitzen aus brunnenSpitzen; über 16 m wie topS).
+  for (const [name, u, l] of [['schwenk', 0, 'look'], ['gegenschwenk', 0, 'look'], ['heran', 0, 'look'], ['aufblick', 1, 'look1']]) {
+    const s = all[name];
+    if (!s || !s[l] || !fi || !fi.spitzen) continue;
+    const { pos } = shotPose({ ...s, t: [0, 1] }, u);
+    const [vx, vz] = [f.x - pos[0], f.z - pos[2]];
+    const D = Math.hypot(vx, vz);
+    let hoch = -Math.PI / 2;
+    for (const [x, y, z] of fi.spitzen) {
+      const p = at(x, Math.min(16, y) + 0.2, z);
+      const vor = ((p[0] - pos[0]) * vx + (p[2] - pos[2]) * vz) / D;
+      if (vor > 0.3) hoch = Math.max(hoch, Math.atan((p[1] - pos[1]) / vor));
+    }
+    const y = pos[1] + D * Math.tan(hoch - Math.atan(0.96 * Math.tan((s.fov * Math.PI) / 360)));
+    if (s[l][1] < y) s[l] = [f.x, y, f.z];
+  }
   if (need.has('profil')) {
     // quer vor dem offenen Fenster auf Augenhöhe: Mini Adam dreht sich mit dem Megafon zum Brunnen und damit fast zur
     // Kamera; sie gleitet langsam etwas nach vorn, der Blick bleibt auf seinem Mund
@@ -525,6 +546,28 @@ export const FINALE_PLAN = { a: 'fenster', b: 'aufblick', c: 'gegenschwenk', d: 
 export function dollyFor(aspect, max) {
   const half = Math.atan(Math.tan((VFOV_MAX * Math.PI) / 360) * aspect);
   return Math.min(max, Math.max(1, Math.tan((HFOV * Math.PI) / 360) / Math.tan(half)));
+}
+
+/**
+ * Was den gebauten Brunnen (group aus fountains.js forPlace) oben begrenzt, für tvShots: der höchste Punkt je Feld von
+ * 0,2 m über seinem Grundriss, [x, y, z] in seinem Rahmen. Nur bis zu seinem Radius r: Laternen, Schilder und Bauzaun
+ * stehen daneben.
+ */
+export function brunnenSpitzen(group, r) {
+  const felder = new Map();
+  for (const m of group.children) {
+    const P = m.visible && m.geometry ? m.geometry.attributes.position : null;
+    const e = m.matrix.elements;
+    for (let i = 0; P && i < P.count; i++) {
+      const [px, py, pz] = [P.getX(i), P.getY(i), P.getZ(i)];
+      const [x, y, z] = [0, 1, 2].map((k) => e[k] * px + e[k + 4] * py + e[k + 8] * pz + e[k + 12]);
+      if (Math.hypot(x, z) > r) continue;
+      const feld = Math.round(x * 5) * 1000 + Math.round(z * 5);
+      const q = felder.get(feld);
+      if (!q || q[1] < y) felder.set(feld, [x, y, z]);
+    }
+  }
+  return [...felder.values()];
 }
 
 /**

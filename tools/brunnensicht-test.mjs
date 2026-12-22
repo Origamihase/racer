@@ -31,7 +31,12 @@ const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { applyZustand, zustandSicht, rinnsalBahn, trisOf } = await import('../src/world/kit/brunnen-zustand.js');
 const { allPasses } = await import('../src/world/kit/brunnenpass.js');
-const { places } = await import('../src/map/graph.js');
+const { places, townLen } = await import('../src/map/graph.js');
+const { goalKind } = await import('../src/world/kit/layout.js');
+const { zierPlan } = await import('../src/world/kit/brunnen-zier.js');
+const { squareOf } = await import('../src/world/xxl/plan.js');
+const { CLASSIC, ONE_SIDED, brunnenSpitzen, shotPose, tvShots } = await import('../src/world/xxl/brunnentv.js');
+const { J } = await import('../src/game/trip.js');
 const { zustandFor, UNSICHTBAR, UNSICHTBAR_ORT, unsichtbar } = await import('../src/game/zustand.js');
 const { folgeTexte, OHNE_BECKEN, BECKEN_WORT } = await import('../src/game/brunnentexte.js');
 const { MASSE } = await import('../src/game/brunnenmasse.js');
@@ -599,6 +604,44 @@ let strahlen = 0;
   });
 }
 
+// --- 2d. Die Spitze im Bild von BrunnenTV -------------------------------------------------------------------------
+// Audit 11 R59-D4: brunnen-test kennt nur die Maße der Art. Die Fahrten, die den ganzen Brunnen zeigen (Schwenk,
+// Gegenschwenk und Heran am Anfang, der Aufblick am Ende), schnitten den gebauten an 46 Orten oben ab. Gemessen am
+// Bildwinkel der Einstellung (so flach ist das Bild auf dem Handy quer); über 16 m darf ein Brunnen hinausragen (Genf).
+const amEnde = { schwenk: 0, gegenschwenk: 0, heran: 0, aufblick: 1 };
+let fahrten = 0;
+JE_ORT.push((p, pass, obj) => {
+  const { r, h, oneSided } = obj.userData.info;
+  const len = townLen(p.pop);
+  const sq = squareOf({ kind: 'stadt', place: p.i, s0: 1000, s1: 1000 + len, spotS: 1000 + Math.round(len * 0.6) });
+  const f = { x: sq.x - J.L0, z: -(sq.s - sq.stop) };
+  const d = Math.hypot(f.x, f.z);
+  const oben = [];
+  const v = new THREE.Vector3();
+  for (const m of obj.children) {
+    const P = m.geometry?.attributes.position.array ?? [];
+    for (let i = 0; i < P.length; i += 3) {
+      v.fromArray(P, i).applyMatrix4(m.matrix);
+      const [x, y, z] = [v.x, Math.min(16, v.y), v.z];
+      if (y > 1.8 && Math.hypot(x, z) <= r) oben.push(new THREE.Vector3(f.x - (x * f.z + z * f.x) / d, y + 0.12, f.z + (x * f.x - z * f.z) / d));
+    }
+  }
+  const shots = tvShots(f, sq.r, { r, h, oneSided: !!oneSided || ONE_SIDED.has(goalKind(p)), posts: zierPlan(pass), spitzen: brunnenSpitzen(obj, r) }, CLASSIC, Object.keys(amEnde));
+  for (const [name, u] of Object.entries(amEnde)) {
+    const s = shots[name];
+    const { pos, look } = shotPose({ ...s, t: [0, 1] }, u);
+    const cam = new THREE.PerspectiveCamera(s.fov, 19.5 / 9, 0.1, 200);
+    cam.position.set(...pos);
+    cam.lookAt(...look);
+    cam.updateMatrixWorld();
+    const vor = cam.getWorldDirection(new THREE.Vector3());
+    let y = -1;
+    for (const q of oben) if (q.clone().sub(cam.position).dot(vor) > 0.2) y = Math.max(y, q.clone().project(cam).y);
+    fahrten++;
+    ok(y <= 1, `${p.name}, „${name}“: Die Spitze des Brunnens ist oben abgeschnitten, um ${((y - 1) * 50).toFixed(0)} % der Bildhöhe`);
+  }
+});
+
 // --- Jeder Ort ----------------------------------------------------------------------------------------------------
 // Ein Durchgang für alle Prüfungen: obj hält den Brunnen im Cache des Baukastens (kit.hold), die Zustände oben bekommen
 // ihn von dort. (Audit 11 R59-D2, 22.12.2026: Jede Prüfung hatte ihren eigenen Durchgang und baute alle Brunnen neu,
@@ -614,6 +657,8 @@ for (const p of places) {
 ok(orte > 400, `Löcher: nur ${orte} Orte geprüft`);
 ok(rinnsale > 350, `Rinnsal nur an ${rinnsale} Brunnen geprüft`);
 ok(strahlen > 1500, `nur ${strahlen} Strahlen geprüft`);
+ok(fahrten >= 4 * places.length, `Spitze im Bild: nur ${fahrten} Fahrten geprüft`);
+ok(/spitzen: brunnenSpitzen\(/.test(readFileSync(new URL('../src/scenes/tv.js', import.meta.url), 'utf8')), 'scenes/tv.js gibt den Kamerafahrten die Spitzen des gebauten Brunnens nicht mit');
 console.log(`Rinnsal: ${rinnsale} Brunnen, Strahlen: ${strahlen} landen im Wasser`);
 
 // Früher stand in Wüstenrot ein Ziehbrunnen. Seit dem Taufstein in Maienfels prüfen wir die
