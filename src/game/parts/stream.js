@@ -11,6 +11,7 @@ import { seiten } from '../../map/linksverkehr.js';
 import { verenaLive } from '../../verena.js';
 import { FIVE_JOBS, FIVE_JOBS_TEXT } from '../fivejobs.js';
 import { DS } from '../durchsagen.js';
+import { istNacht } from '../tageszeit.js';
 import { SYNC_CODE } from '../synccode.js';
 
 // „5 Cent, wenn du …“: Nur bei einem Teil der Angebote (LAGE_SHARE) achtet der Chat auf die Lage, die übrigen kommen
@@ -304,7 +305,7 @@ export class StreamPart {
         break;
       case 'abbruch':
         // Streamabbruch (memes.js): Technik kaputt, dunkel, kalt, reicht für heute – liebevoll mit dem Abspann
-        this.bot('claudia', ABBRUCH.voll);
+        this.bot('claudia', istNacht(this.clock) ? ABBRUCH.voll : ABBRUCH.vollTag);
         // (ihr Abschied gehört zur Szene, in der der Stream endet – Ladestopp, Automat, Folge –, wie „Keine Gebote mehr“:
         // Game.say hielte ihn sonst bis nach der Szene zurück, und die endet vor dem Abspann nicht. Entscheidung des
         // Eigentümers 19.12.2026, Code-Audit 11 R30-Antwort-q)

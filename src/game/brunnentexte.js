@@ -66,7 +66,7 @@ export const FIGUR = {
     omi: ['Der Fischer hält seinen Fang hoch, das Netz über der Schulter. Im Becken ist nur Wasser.', 'Petri Heil. Ich habe den Fisch der Figur vermessen: ein kapitaler Brocken.'],
   },
   bauer: {
-    mega: ['Guten Morgen, lieber Bauer!', 'Hallo Bauer! Gute Ernte heute?', 'BrunnenTV vom Land! Hallo!'],
+    mega: ['Guten Tag, lieber Bauer!', 'Hallo Bauer! Gute Ernte heute?', 'BrunnenTV vom Land! Hallo!'],
     chat: ['Bauer am Brunnen, ehrliche Arbeit 🌾', 'Wo sind die Kühe? 🐄', 'Gute Ernte! 🌾', 'Landluft und Brunnen 😍'],
     omi: ['Der Bauer hat die Sense geschultert und eine Garbe im Arm. Wasser gibt es hier reichlich.', 'Ich empfehle diesen Brunnen allen Pflanzen im Umkreis.'],
   },
@@ -146,7 +146,7 @@ export const FIGUR = {
     omi: ['Ich habe die Enden des Geweihs gezählt. Es sind viele. Ein ehrwürdiger Hirsch.', 'Der Hirsch ist hier der Platzhirsch. Im wahrsten Sinne.'],
   },
   hahn: {
-    mega: ['Kikeriki! Hier ist BrunnenTV!', 'Guten Morgen, lieber Gockel!', 'Der Hahn kräht: BrunnenTV!'],
+    mega: ['Kikeriki! Hier ist BrunnenTV!', 'Guten Tag, lieber Gockel!', 'Der Hahn kräht: BrunnenTV!'],
     chat: ['KIKERIKI 🐓', 'Gockel am Brunnen 😂🐓', 'Der weckt das ganze Dorf', 'Hahn im Korb 🐓'],
     omi: ['Der Hahn kräht nicht. Ich habe es für ihn erledigt: Kikeriki.', 'Ein Gockel am Brunnen. Er ist hier eindeutig der Chef.'],
   },
@@ -810,8 +810,8 @@ export const ECHT = {
     fakt: 'In Travemünde erinnert der Brunnen auf dem alten Marktplatz an Otto Timmermann.',
   },
   'Lüneburg': {
-    mega: ['Guten Abend, Luna!', 'Hallo, Lunabrunnen!'],
-    chat: ['Der kleine Mond am helllichten Tag 🌙'],
+    mega: ['Grüße an den Mond, Luna!', 'Hallo, Lunabrunnen!'],
+    chat: ['Da oben sitzt ein kleiner Mond 🌙'],
     omi: ['Über Lunas Kopf erkenne ich die Mondsichel. Die passt auf den kleinsten Bildschirm.'],
     fakt: 'Der Brunnen am Lüneburger Markt greift die alte Verbindung des Stadtnamens mit der Mondgöttin Luna auf.',
   },

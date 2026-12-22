@@ -216,6 +216,14 @@ export class SteerControl {
     this.presses = 0; // gezählte Tastendrücke (für den Bot und die Statistik)
   }
 
+  /** Der Browser hat den Druck abgebrochen. Kein Tipp und kein Nachlenken bis zur Mindestdauer.
+   * Ein schon vorher beauftragter Spurwechsel und der Spurhalteassistent fahren weiter. */
+  cancelPress() {
+    this.key = this.held = 0;
+    this.holdUntil = -1e9;
+    this.chain = null;
+  }
+
   /**
    * Tastenrichtung ändert sich zur Zeit t (Simulationszeit). opts: { tip, lanes } – Spurwechsel per Tipp an?
    */

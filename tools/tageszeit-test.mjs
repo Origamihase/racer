@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import { makeStream } from './stream-sim.mjs';
 import { START_MINUTEN, istNacht, tageslicht, dunklesDisplay } from '../src/game/tageszeit.js';
 import { fmtClock } from '../src/util.js';
+import { CHAT, SCHOENNBRUN } from '../src/data.js';
+import { ABBRUCH } from '../src/data-memes.js';
+import { folgeTexte } from '../src/game/brunnentexte.js';
+import { places } from '../src/map/graph.js';
 
 const { game: g } = makeStream({ seed: 7 });
 const screen = () => g.screenState();
@@ -37,5 +41,37 @@ for (let min = 0; min < 1440; min++) {
     assert.ok(Math.abs(tageslicht(min + 1)[k] - v) < 0.034);
   }
   if (istNacht(min)) assert.equal(phase.nacht, 1);
+}
+// Seit dem Start um 10 Uhr läuft fast jede Fahrt am Tag. Wer dann „Guten Abend“, „Gute Nacht“ oder „spät“ sagt, redet
+// an der Reiseuhr vorbei (Durchsicht vom 21.12.2026). Solche Zeilen tragen [spaet] oder stehen als Zitat in „…“.
+{
+  const ABENDS = /guten abend|gute nacht|guten morgen|schon spät|ins bett|dunkel und kalt|helllicht/i;
+  const ohneZitat = (l) => l.replace(/„[^“]*“/g, '');
+  const alle = [];
+  const sammle = (v, pfad) => {
+    if (typeof v === 'string') alle.push([pfad, v]);
+    else if (Array.isArray(v)) v.forEach((x) => sammle(x, pfad));
+    else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) sammle(x, `${pfad}.${k}`);
+  };
+  sammle(CHAT, 'CHAT');
+  sammle(SCHOENNBRUN, 'SCHOENNBRUN');
+  sammle(ABBRUCH, 'ABBRUCH');
+  for (const p of places) {
+    const { mega, chat, omi } = folgeTexte(p);
+    sammle({ mega, chat, omi }, p.name);
+  }
+  assert.ok(alle.length > 5000, `nur ${alle.length} Zeilen gefunden`);
+  // (Claudias Satz zum vollen Streamabbruch hat für den Tag eine eigene Fassung, unten geprüft)
+  const falsch = alle.filter(([pfad, l]) => pfad !== 'ABBRUCH.voll' && !/^\[[^\]]*\bspaet\b/.test(l) && ABENDS.test(ohneZitat(l)));
+  assert.deepEqual(falsch, [], 'Zeilen vom Abend ohne [spaet]');
+  for (const [clock, gruss, voll] of [[600, 'Tschüss, Chat!', ABBRUCH.vollTag], [1320, 'Gute Nacht, Chat!', ABBRUCH.voll]]) {
+    const { game, log } = makeStream({ seed: 7 });
+    game.clock = clock;
+    game.finishSammel({ id: 'abbruch', name: ABBRUCH.name }, 500);
+    assert.ok(log.chat.some((c) => c.text === voll), `Streamabbruch um ${fmtClock(clock)}`);
+    game.end('stream');
+    assert.ok(log.say.some((s) => s.text === gruss), `Streamende um ${fmtClock(clock)}: ${log.say.at(-1)?.text}`);
+  }
+  console.log(`${alle.length} Zeilen passen zur Reiseuhr.`);
 }
 console.log('10-Uhr-Start, Sendezeit, Anzeige, Nacht, Mitternacht und alle 1440 Minuten geprüft.');

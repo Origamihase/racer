@@ -49,6 +49,9 @@ export function installPruefstand() {
     get state() {
       return m.state;
     },
+    get paused() {
+      return m.paused;
+    },
     // Reihen der Bäume und Häuser (world/rowcull.js): gezeichnete und vorhandene Instanzen seit dem letzten Abruf,
     // davon je Form (forms: nah, mittel, fern), Zeichenaufrufe der Stücke (calls), gerechnete Hüllen (bounds);
     // rowCull = false zeichnet in jedem Durchgang alle, in derselben Reihenfolge (für Vergleichsbilder und Messungen)

@@ -117,11 +117,11 @@ const REASONS = {
   werkstatt: { title: 'Ab in die Werkstatt', sub: 'Zu viele Rempler – der Tesla braucht eine kleine Pause. Mini Adam winkt trotzdem in die Kamera.' },
   quit: { title: 'Stream beendet', sub: 'Mini Adam hat den Stream vorzeitig beendet.' },
   // niemand hat nach einer Folge geboten (game.js streamOver)
-  stream: { title: 'Keine Gebote mehr', sub: 'Nach der letzten Folge wollte niemand mehr bieten – der Chat sagt Gute Nacht.' },
+  stream: { title: 'Keine Gebote mehr', sub: 'Nach der letzten Folge wollte niemand mehr bieten – der Chat verabschiedet sich.' },
   // die Sammelaktion Streamabbruch ist voll (game/memes.js, Moseltour 13.02.2021)
   // in einem anderen Tab hat ein Stream begonnen (main.js, storage): dieser ist beendet und gebucht
   tab: { title: 'Weiter im anderen Tab', sub: 'In einem anderen Tab läuft jetzt ein Stream. Was dieser hier eingebracht hat, ist gebucht.' },
-  abbruch: { title: 'Reicht für heute', sub: 'Technik kaputt, dunkel, kalt: Der Chat hat für den Streamabbruch gesammelt. Gute Nacht!' },
+  abbruch: { title: 'Reicht für heute', sub: 'Technik kaputt, reicht für heute: Der Chat hat für den Streamabbruch gesammelt. Danke fürs Zuschauen!' },
   // die Polizei Gifhorn gerammt (game.js arrest); danach das Gespräch mit der Stadtpolizei (stadtpolizeiBlock)
   verhaftet: { title: VERHAFTET.titel, sub: VERHAFTET.sub },
 };

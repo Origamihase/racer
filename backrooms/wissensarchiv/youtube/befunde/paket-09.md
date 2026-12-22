@@ -526,7 +526,7 @@ Kurzinhalt: Tag 4 der Alpentour am Karfreitag in Romanshorn (Bodensee, Schweiz):
 - [Gag] 14:40–15:21 – Tesla steht an Bahnschranke einer „Mini-Bimmelbahn“, Adam fürchtet: „die werden alle aggressiv ... die schweizer lady werden aggressiv“.
 - [Fakt] 15:37 – Beobachtung: Schweizer hupen mit „großer fresse“, aber reden doppelt so schnell, wenn man vor ihnen steht.
 - [Ort] 15:56–20:05 – Sommerrodelbahn (Kronberg, Appenzell): mit einer Hand schwierig wegen Kamera, Kurven „richtig asozial gekippt“; Tasche geht auf.
-- [Gag] 20:13 – „ich habe den pulli vergessen, aber sagt denn keiner was?“
+- [Gag] 20:13 – „Ich hab den Pulli vergessen. Warum sagt denn keiner was?“ (mit Whisper geprüft)
 - [Gag] 20:43 – Versprecher: „herzlich willkommen aus den usa bei unserer westküstentour – falsche tour – herzlich willkommen von der alpentour“.
 - [Ort] 21:01 – Kronberg, 1663 m.
 - [Gag] 21:08–21:40 – Fake-Schlagervideo „Palmen in der Schweiz“ (Adams eigener Gag-Titel, „das ist nicht ernst gemeint“).
