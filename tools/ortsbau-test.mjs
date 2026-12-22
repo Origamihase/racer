@@ -5,6 +5,8 @@
 //   2. Man sieht durch nichts hindurch: Ringe, Helme und Dachplatten über Augenhöhe haben eine Unterseite. Strenger als
 //      durchsicht-test: Hier zählt auch die fehlende Fläche, hinter der noch etwas steht.
 //   3. Nichts hängt in der Luft: Segel, Säulen, Riegel, Seile und Fensterbänder berühren, was sie hält.
+//      Dasselbe an Häusern, Straßenmöbeln, Rastanlagen und Terminals (Runde 60): Am Rathaus hingen die Fenster des
+//      Dachreiters 5 m vor ihm, der Schlepper der Containerzüge hatte keine Räder.
 //   4. Die Uhr eines Torturms sitzt über dem Tor, nicht davor.
 //   5. Runde 60: An den Häusern der Orte liegen keine zwei verschieden hellen Böden in derselben Ebene, und eine Öffnung,
 //      die bis zum Fuß der Wand reicht, hat keine Schwelle (am Rathaus lagen drei davon in der Ebene des Sockels).
@@ -106,6 +108,28 @@ for (const n of haeuser) for (const fern of [false, true]) {
   }
   ok(b.liegend <= 150, `${n} (${fern ? 'Fernform' : 'Nahform'}): ${Math.round(b.liegend)} Bildpunkte flimmern, zwei Böden in derselben Ebene bei ${b.wo}`);
 }
+// Nichts hängt in der Luft, auch an Häusern, Straßenmöbeln, Rastanlagen und Terminals. TEIL: steht auf einem anderen
+// Baustein. FREI: Einkaufswagen ohne Gestell (der Markt steht in keinem Ort), Container zwischen den Riegeln des Hochregals
+// (die verdecken die Lücke), Leuchten an Seilen, die nicht gezeichnet sind, und Wagenkästen ohne Boden, 5 cm über ihren
+// Drehgestellen (den Boden sieht niemand, deshalb findet die Suche dort nichts, was sie trägt).
+const TEIL = new Set(['lampBanner', 'carouselRide', 'popcorn_post']);
+const FREI = new Set(['supermarket', 'frachthalle', 'verladehalle_ab', 'verladehalle_an', 'shuttle_wagen', 'lok', 'shuttle_lok']);
+const SCHIENE = new Set(['prellbock', 'autozug_wagen']);
+let stuecke = 0;
+for (const k of ['town', 'street', 'rest', 'terminal']) for (const n of city[k].list()) {
+  if (n.includes('@') || (nur && !n.includes(nur)) || TEIL.has(n) || FREI.has(n) || city[k].info(n).h < 0.5) continue;
+  const geo = city[k].geo(n, false);
+  if (!geo) continue; // elf Bausteine gibt es nur als fertige Gruppe (bausteine-test)
+  const tris = flaechen(geo);
+  if (SCHIENE.has(n)) tris.push(...flaechen(city.terminal.geo('gleis', false)));
+  const s = schwebt(tris, 0.125);
+  stuecke++;
+  ok(s.gross <= 0.65, `${n}: ein Teil von ${s.gross.toFixed(1)} m hängt in der Luft bei ${s.wo}`);
+}
+if (!nur || 'lampBanner'.includes(nur)) {
+  const vorn = Math.max(...flaechen(city.street.geo('lampBanner', false)).flatMap((t) => t.p.map((q) => q[2])));
+  ok(vorn > -0.03, `lampBanner: Die Ausleger der Fahne enden ${(-vorn * 100).toFixed(0)} cm vor der Achse des Masts, der hier nur 5 bis 10 cm dick ist`);
+}
 {
   const b = new Bau({ lod: 0 });
   b.F.extrude([[-4, 0], [4, 0], [4, 5], [-4, 5]], -0.5, 0, 0xffffff, { holes: [[[-3, 0], [-1, 0], [-1, 3], [-3, 3]], [[1, 1], [3, 1], [3, 3], [1, 3]]] });
@@ -114,5 +138,5 @@ for (const n of haeuser) for (const fern of [false, true]) {
   ok(oben.filter((y) => Math.abs(y - 1) < 0.01).length === 2, 'der Öffnung über dem Fuß fehlt die Schwelle');
 }
 
-console.log(`ortsbau-test: ${namen.length} Wahrzeichen und Ortsbilder, ${tore.size} Tortürme, ${haeuser.length} Häuser, ${checks} Prüfungen, ${fails} Fehler`);
+console.log(`ortsbau-test: ${namen.length} Wahrzeichen und Ortsbilder, ${tore.size} Tortürme, ${haeuser.length} Häuser, ${stuecke} Stücke in der Luft gesucht, ${checks} Prüfungen, ${fails} Fehler`);
 process.exit(fails ? 1 : 0);

@@ -762,6 +762,7 @@ defs.uld_reihe = {
     if (near) {
       for (const s of [-1, 1]) F.box(s * 0.8, 1.5, 7.6, 0.08, 1.0, 0.08, C.soot);
       F.box(0, 2.5, 7.9, 1.8, 0.1, 1.6, C.soot);
+      for (const z of [7.3, 9.1]) for (const s of [-1, 1]) b.xf([s * 0.82, 0.36, z], [0, 0, Math.PI / 2], 1, () => F.cyl(0, -0.16, 0, 0.36, 0.36, 0.32, AIR.tyre, { seg: 10, bottom: true }));
     }
     for (const z of [4.2, 0, -4.2]) {
       F.box(0, 0.3, z, 2.0, 0.25, 3.6, C.steelDark);

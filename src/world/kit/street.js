@@ -424,8 +424,9 @@ defs.lampBanner = {
     const near = b.lod === 0;
     const z0 = -0.12;
     const L = 0.75;
-    F.box(0, 3.75, z0 - L / 2, 0.035, 0.035, L, PAL.darkMetal);
-    F.box(0, 2.35, z0 - L / 2, 0.03, 0.03, L, PAL.darkMetal);
+    // die Ausleger beginnen in der Achse des Masts (5 bis 10 cm dick, je nach Laterne)
+    F.box(0, 3.75, (z0 - L) / 2, 0.035, 0.035, L - z0, PAL.darkMetal);
+    F.box(0, 2.35, (z0 - L) / 2, 0.03, 0.03, L - z0, PAL.darkMetal);
     if (near) F.ball(0, 3.75, z0 - L, 0.045, PAL.gold, { ws: 5, hs: 3 });
     b.at(0, 0, z0 - L / 2, Math.PI / 2, () => {
       for (const sgn of [1, -1]) {
