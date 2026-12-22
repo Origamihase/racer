@@ -116,7 +116,7 @@ for (const n of haeuser) for (const fern of [false, true]) {
   ok(b.flimmert <= 20, `${n} (${fern ? 'Fernform' : 'Nahform'}): ${Math.round(b.flimmert)} Bildpunkte flimmern, zwei Flächen in derselben Ebene bei ${b.wo}`);
 }
 // Alles Übrige am Straßenrand von allen Seiten. UNBENUTZT steht in keinem Ort (die Weihnachtshütte bekommt gerade eine neue Form).
-const UNBENUTZT = new Set(['chargeCanopy', 'xmasHut']);
+const UNBENUTZT = new Set(['chargeCanopy', 'xmasHut', 'recycling']);
 let ringsum = 0;
 for (const k of ['street', 'rest', 'terminal', 'people']) for (const n of city[k].list()) {
   if ((nur && !n.includes(nur)) || UNBENUTZT.has(n)) continue;

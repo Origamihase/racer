@@ -1081,6 +1081,9 @@ export function hinterhaus(b, p) {
     Rp.quad([X, ye, -d - oe], [-X, ye, -d - oe], [-X, yr, -d / 2], [X, yr, -d / 2], WHITE, { g: [0.84, 1.05], beide: true });
     F.quad([-X, ye - t, oe], [X, ye - t, oe], [X, ye, oe], [-X, ye, oe], brett);
     F.quad([-X, ye - t, oe], [-X, ye - t, 0], [X, ye - t, 0], [X, ye - t, oe], FENSTER.untersicht);
+    // (die Enden der Traufe am Giebel zu: Schräg von der Seite sah man in sie hinein)
+    F.quad([X, ye - t, oe], [X, ye - t, 0], [X, H, 0], [X, ye, oe], brett);
+    F.quad([-X, ye - t, 0], [-X, ye - t, oe], [-X, ye, oe], [-X, H, 0], brett);
     T.tri([w / 2, H, 0], [w / 2, H, -d], [w / 2, yr, -d / 2], WHITE);
     T.tri([-w / 2, H, -d], [-w / 2, H, 0], [-w / 2, yr, -d / 2], WHITE);
     hTop = yr;

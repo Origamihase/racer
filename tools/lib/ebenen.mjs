@@ -42,8 +42,9 @@ function farbe(t, q) {
 /**
  * Ein Blick vom Auge o auf das Ziel, w × w Bildpunkte: { flaeche, flimmert, hohl, wo } in Bildpunkten eines Bildschirms mit
  * 1080 Zeilen und 60 Grad. flimmert: Die beiden vordersten Flächen liegen in derselben Ebene (bis 0,3 mm) und haben
- * verschiedene Farben. hohl: Vorn liegt eine Rückseite (die das Spiel nicht zeichnet) und die nächste gezeichnete Fläche
- * mehr als 5 cm dahinter. kern: davon nur, was breiter als ein Strich ist (alle vier Nachbarn auch hohl), wokern: wo.
+ * verschiedene Farben, auch eine glänzende und eine matte (der feste Tiefenvorzug der glänzenden genügt nicht).
+ * hohl: Vorn liegt eine Rückseite (die das Spiel nicht zeichnet) und die nächste gezeichnete Fläche mehr als 5 cm
+ * dahinter. kern: davon nur, was breiter als ein Strich ist (alle vier Nachbarn auch hohl), wokern: wo.
  */
 export function blick(tris, o, ziel, fov, w) {
   const f = sub(ziel, o);
@@ -110,7 +111,7 @@ export function blick(tris, o, ziel, fov, w) {
     }
     if (wer2[k] < 0 || vorn[k] <= boden || rueck[k] > vorn[k]) continue;
     const [a, b] = [tris[wer[k]], tris[wer2[k]]];
-    if (a.g !== b.g || dot(a.n, b.n) < 0.9995) continue;
+    if ((a.g === 2) !== (b.g === 2) || dot(a.n, b.n) < 0.9995) continue;
     const q = o.map((v, j) => v + d[j] / vorn[k]);
     if (Math.abs(dot(b.n, sub(q, b.p[0]))) > 0.0003) continue;
     const [fa, fb] = [farbe(a, q), farbe(b, q)];
@@ -206,7 +207,7 @@ function gemeinsam(s, t, i, j) {
 
 /**
  * Flimmern ohne Bild, schnell genug für viele Bauteile: alle Stellen, an denen zwei Flächen in derselben Ebene liegen
- * (bis 0,3 mm, gleiche Seite, gleiches Material, verschiedene Farben) und sich überdecken, und wie viele Bildpunkte davon
+ * (bis 0,3 mm, gleiche Seite, verschiedene Farben, Wasser nur gegen Wasser) und sich überdecken, und wie viele Bildpunkte davon
  * ein Auge sieht (1080 Zeilen, 60 Grad; je Stück bis zu sieben Strahlen zum Auge, die nichts verdecken darf). Unter der
  * Höhe boden liegt der Gehweg, dort sieht man nichts. Gibt für das ungünstigste Auge { px, wo } zurück.
  */
@@ -216,7 +217,7 @@ export function flimmern(tris, augen, boden = 0) {
   const faecher = [new Map(), new Map()];
   for (const t of tris) {
     const gerade = Math.max(...t.n.map(Math.abs)) > 0.99999;
-    t.fach = [0, 0.5].map((v) => t.g + (gerade ? '=' + t.n.map((e) => Math.round(e)).join('/') + '/' + Math.round(dot(t.n, t.p[0]) * 50 + v) : '/' + t.n.map((e) => Math.round(e * 8 + v)).join('/')));
+    t.fach = [0, 0.5].map((v) => (t.g === 2 ? 'w' : '') + (gerade ? '=' + t.n.map((e) => Math.round(e)).join('/') + '/' + Math.round(dot(t.n, t.p[0]) * 50 + v) : '/' + t.n.map((e) => Math.round(e * 8 + v)).join('/')));
     for (const [k, f] of t.fach.entries()) {
       const l = faecher[k].get(f);
       if (l) l.push(t);

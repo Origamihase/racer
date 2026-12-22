@@ -55,10 +55,11 @@ function solar(b, x, y, z, w, d, nx, nz, near) {
 
 /**
  * Leuchtende Unterseite eines Dachs (Grundriss w × d um x, z mit Eckradius r, nach unten in Höhe y): ein hauchdünner
- * Deckel im Leucht-Eimer L. Die Platte darüber wird ohne Boden gebaut, damit nichts in derselben Ebene liegt.
+ * Deckel im Leucht-Eimer L. Die Platte darüber wird ohne Boden gebaut, damit nichts in derselben Ebene liegt; sein
+ * 2 mm hoher Rand steht aus demselben Grund 1 mm hinter ihrem.
  */
 function soffit(L, x, y, z, w, d, r, seg, col = C.soffit) {
-  L.rbox(x, y, z, w, 0.002, d, r, col, { seg, top: false, bottom: true, flat: true });
+  L.rbox(x, y, z, w - 0.002, 0.002, d - 0.002, r, col, { seg, top: false, bottom: true, flat: true });
 }
 
 // --- Bildzeichen für die blauen Tafeln (weiß, im Quadrat s um cx, cy) ---------------------------------------------
