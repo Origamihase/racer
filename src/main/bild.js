@@ -218,26 +218,29 @@ export function baueSpiegelungen() {
 }
 /**
  * Im Regen: die Spiegelbilder aller Autos auf der nassen Straße (fx/spiegelung.js), so wie sie in diesem Bild stehen, und
- * nachts die der Laternen.
+ * nachts die der Laternen. Trocken spiegelt nichts, und es wird auch nichts dafür gerechnet.
  */
 function spiegelnDerStrasse(cockpitOn) {
+  if (nassUniforms.uNass.value <= 0.02) {
+    nassUniforms.uLaternenN.value = 0;
+    if (spiegelungen) spiegelungen.mesh.visible = false;
+    return;
+  }
   baueSpiegelungen();
   laternenSpiegeln(m.xxl.licht);
   spiegelungen.leeren();
-  if (nassUniforms.uNass.value > 0.02) {
-    const einer = (v, g, k) => spiegelungen.wagen(g.position.x, g.position.y, g.position.z, g.rotation.y, v.length, v.width, v.height, v.farbe ?? 0x8a8f96, v.brake, k);
-    const alle = (autos) => {
-      for (const { v } of autos) if (v.group.visible) einer(v, v.group, v.group.scale.x);
-    };
-    if (m.traffic.group.visible) {
-      alle(m.traffic.cars);
-      alle(m.traffic.oncoming);
-    }
-    alle(m.gegen.cars);
-    if (!cockpitOn) {
-      const e = carMatrix.elements;
-      spiegelungen.wagen(e[12], 0, e[14], Math.atan2(e[8], e[10]), BODY.L, TESLA.breit, TESLA.hoch, 0x0b0c0e, m.tesla.bremst);
-    }
+  const einer = (v, g, k) => spiegelungen.wagen(g.position.x, g.position.y, g.position.z, g.rotation.y, v.length, v.width, v.height, v.farbe ?? 0x8a8f96, v.brake, k);
+  const alle = (autos) => {
+    for (const { v } of autos) if (v.group.visible) einer(v, v.group, v.group.scale.x);
+  };
+  if (m.traffic.group.visible) {
+    alle(m.traffic.cars);
+    alle(m.traffic.oncoming);
+  }
+  alle(m.gegen.cars);
+  if (!cockpitOn) {
+    const e = carMatrix.elements;
+    spiegelungen.wagen(e[12], 0, e[14], Math.atan2(e[8], e[10]), BODY.L, TESLA.breit, TESLA.hoch, 0x0b0c0e, m.tesla.bremst);
   }
   spiegelungen.fertig();
 }
