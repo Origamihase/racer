@@ -5,13 +5,13 @@ const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
-/** Dreiecke eines Bauteils { fixed, gloss, … } (Geometrien ohne Index): p Ecken, c Farben (sRGB), n Normale, g glänzend. */
+/** Dreiecke eines Bauteils { fixed, gloss, … } (ohne Index, ohne Farben weiß): p Ecken, c Farben (sRGB), n Normale, g glänzend. */
 export function flaechen(teile) {
   const out = [];
   for (const [name, geo] of Object.entries(teile)) {
     if (!geo?.attributes) continue;
     const P = geo.attributes.position.array;
-    const C = geo.attributes.color.array;
+    const C = geo.attributes.color?.array ?? new Float32Array(P.length).fill(1);
     for (let i = 0; i < P.length; i += 9) {
       const p = [0, 3, 6].map((k) => [P[i + k], P[i + k + 1], P[i + k + 2]]);
       const n = cross(sub(p[1], p[0]), sub(p[2], p[0]));
