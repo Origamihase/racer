@@ -130,7 +130,8 @@ export const FACTS = {
   // gesichtet, Ziel erreicht, alles richtig gemacht“ kam in rund jeder fünften Folge unterwegs.)
   amziel: (g) => !!g.tv && !g.tv.way,
   folge2: (g) => !!g.tv && g.tv.n >= 2,
-  wende: (g) => !!g.navi.wende,
+  // (wende: vom Stand jetzt, nicht vom Gebot – nach der Wende will das Navi nicht mehr wenden; Code-Audit 11 R55-X1)
+  wende: (g) => g.navi.wendetNoch(),
   siegen: (g) => !!g.navi.target && g.navi.target.special === 'siegen',
   // (nichtsiegen: Siegen steht nicht im Navi – „Da kann noch jemand Siegen bieten“ hieße sonst mit Siegen als Ziel „Bis
   // Siegen ist es noch weit. Da kann noch jemand Siegen bieten.“, Code-Audit 11 R53-T1, 20.12.2026)

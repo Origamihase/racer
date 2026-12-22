@@ -1659,5 +1659,56 @@ function folgenMitschreiben(game, log, seed, episodes) {
   if (fails === vorher) console.log(`  Ausfahrt-Ansage: 18 Saaten, ${N.gesagt} angesagte Gabelungen, ${N.gebote} Gebote dazwischen, ${N.gedreht}× drehte die Route, ${N.korrigiert}× sagte OMI den neuen Plan (${N.ersetzt}× endete ihr Satz dafür früher); ${N.spaet}× drehte sie sich so spät, dass nach dem Gong keine Richtigstellung mehr vor ${EXIT_CALL.fix} m beginnen konnte (${N.zurueck}× nahm OMI ihren Satz dort zurück), ${N.besetzt}× sprach beim Drehen eine andere Stimme, bis keine mehr beginnen konnte`);
 }
 
+// --- Stichwort [wende]: gilt genau, solange das Navi wenden will ------------------------------------------------------
+// (Code-Audit 11 R55-X1, 20.12.2026: Das Stichwort fragte navi.wende, gesetzt beim Gebot – nach der Wende blieb es bis
+// zur Ankunft wahr. Im Fall unten wendete die Route über Würzburg, und auf den 72 Reisekilometern zurück nach
+// Aschaffenburg durfte der Chat noch „Navi will wenden? Tschüss du Betrüger 😤“ schreiben.) Geprüft wird gegen die
+// Ansage des Navis (NavModel.instruction().wende: „… rechts abfahren und wenden“), in jedem Schritt einer Fahrt mit
+// Wende bis zur Ankunft – vorher, auf der Rampe und danach.
+{
+  const { Trip, J } = await import('../src/game/trip.js');
+  const { WorldNavi } = await import('../src/game/navi.js');
+  const { NavModel } = await import('../src/map/navroute.js');
+  const { places } = await import('../src/map/graph.js');
+  const trip = new Trip({});
+  const nv = new WorldNavi({ trip: () => trip });
+  const nav = new NavModel(trip);
+  const g = { navi: nv, world: { trip: () => trip } };
+  let x = J.L0;
+  const move = () => {
+    const s = trip.s + 5;
+    const sec = trip.section;
+    if (sec.kind === 'ab') {
+      const f = sec.fork;
+      if (f && !f.taken && f.s - s < J.decel - 20) x = trip.planFor(f) === 'exit' ? J.L0 : 5.625;
+      else if (s - sec.s0 > J.accel) x = 5.625;
+    } else x = J.L0;
+    const p = trip.profile(s);
+    x = Math.min(Math.max(x, p.xmin), p.xmax);
+    return trip.update(s, x);
+  };
+  // auf der Autobahn, die nächste Gabelung weiter als J.lockNode voraus (dort plant ein neues Ziel noch neu)
+  const gabel = () => trip.cur.sections.map((c) => c.fork).find((f) => f && !f.taken && f.s > trip.s);
+  for (let i = 0; i < 20000 && !(trip.section.kind === 'ab' && trip.s > 6000 && gabel() && gabel().s - trip.s > J.lockNode); i++) move();
+  const ziel = places.find((p) => trip.whatIf(p.i).wende && trip.whatIf(p.i).km < 200);
+  ok(!!ziel, 'Stichwort [wende]: kein Ziel hinter dem Wagen gefunden');
+  if (ziel) {
+    nv.zielSetzen(nv.targets[ziel.i]);
+    const n = { schritte: 0, wende: 0, danach: 0, falsch: [] };
+    let gewendet = false;
+    for (let i = 0; i < 60000 && trip.target >= 0; i++) {
+      const soll = !!nav.instruction().wende;
+      const ist = FACTS.wende(g);
+      n.schritte++;
+      if (soll) n.wende++;
+      if (gewendet && !soll) n.danach++;
+      if (ist !== soll && n.falsch.length < 3) n.falsch.push(`${trip.km.toFixed(1)} km auf ${trip.section.kind}: Stichwort ${ist}, Ansage ${soll ? 'wenden' : 'nicht wenden'}`);
+      for (const e of move()) if (e.type === 'fork' && e.taken === 'exit') gewendet = true;
+    }
+    ok(!n.falsch.length, `Stichwort [wende] passt nicht zur Ansage des Navis (Ziel ${ziel.name}): ${n.falsch.join('; ')}`);
+    ok(n.wende > 50 && n.danach > 500, `Stichwort [wende]: Prüfung zu dünn (${JSON.stringify({ ...n, falsch: n.falsch.length })})`);
+  }
+}
+
 console.log(`ansagen-test: ${checks} Prüfungen, ${fails} Fehler`);
 if (fails) process.exit(1);

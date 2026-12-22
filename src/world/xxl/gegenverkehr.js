@@ -31,7 +31,7 @@
 //   einem eigenen kleinen Vorrat.
 // Gesetzt werden sie wie der Verkehr: im Rahmen ihres Abschnitts (trip.locate), mit dessen Scherung zum Spieler.
 import * as THREE from 'three';
-import { Vehicle } from '../../models/vehicles.js';
+import { planenZeichnen, Vehicle } from '../../models/vehicles.js';
 import { PROFILES } from '../../game/trip.js';
 import { squareOf } from './plan.js';
 import { appearScale, augenAbstand, brakeLight } from '../traffic.js';
@@ -155,6 +155,7 @@ export class Gegenverkehr {
     v.setBrake?.(false);
     v.setBlink?.(0);
     v.formNeu = true; // (Fernform: nimmt beim nächsten Bild die Form seiner Seite der Schwelle, Vehicle.formNach)
+    v.neuBeschriften?.(); // (Plane, Tafel, Aufkleber, Kennzeichen; würfelt im eigenen Bereich)
     return v;
   }
 
@@ -232,6 +233,7 @@ export class Gegenverkehr {
    * Rahmen → { a, b } (trip.shears()), t: Zeit für die Lichter. Gibt die Ereignisse dieses Bilds zurück.
    */
   update(dt, trip, player, shears, t = 0) {
+    planenZeichnen();
     this.events.length = 0;
     const path = trip.cur;
     const sP = player.s;
