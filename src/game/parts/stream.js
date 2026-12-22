@@ -45,6 +45,8 @@ export const TROEDEL = { stand: 14, slowPace: 0.7, slowFor: 45, rechts: 20, roun
 const RECHTS_TROEDELT = '[ab rechts troedelt]';
 // so oft greift der Chat zu einem Running Gag (CHAT.meme), wenn einer zum Moment passt
 const MEME_SHARE = 0.18;
+// beim Plaudern kommt ein Satz erst wieder, wenn der Chat so viele andere aus den Vorräten nahm (knapp eine halbe Stunde)
+export const PLAUDER_RUHE = 1200;
 /** Der Satz ohne seine Stichworte: „[ab] Wir sind …“ → „Wir sind …“. */
 export const untag = (line) => (line.charCodeAt(0) === 91 ? line.slice(line.indexOf(']') + 2) : line);
 
@@ -451,7 +453,7 @@ export class StreamPart {
             : chance(MEME_SHARE) ? CHAT.meme
               : this.zufriedenPool() || CHAT.ambient;
       // (ist der Wagen an einem Ort, den SkylineTV LIVE schon kennt, erinnert sich der Chat: ereignisse.js ortChat)
-      this.chat(this.ortChat() || this.chatLine(pool) || this.chatLine(CHAT.ambient));
+      this.chat(this.ortChat() || this.plauderei(pool));
     }
     // ab und zu will jemand einen Gruß: „Wink mal!“, kurz danach winkt er (wave.js; nicht in einer Szene am Brunnen
     // oder an der Ladesäule – dort hat er anderes zu tun, der Wunsch kommt dann etwas später)
@@ -466,6 +468,21 @@ export class StreamPart {
         this.later(WAVE.chatDelay, () => this.waveAt('chat'));
       }
     }
+  }
+
+  /**
+   * Ein Satz fürs Geplauder, aus dem Vorrat pool, wenn dort einer frisch ist: Seit er zuletzt im Chat stand, nahm der Chat
+   * PLAUDER_RUHE andere aus den Vorräten. Ist der Vorrat so weit durch, erzählt der Chat eine Randbemerkung zu SkylineTV
+   * LIVE oder etwas aus dem übrigen Geplauder; wiederholt wird erst, wenn auch dort nichts Frisches mehr passt.
+   * (22.12.2026, gemessen über drei Stunden: In bester Laune kam jede Zeile aus CHAT.cheerful rund dreimal je Stunde, eine
+   * aus CHAT.meme nur einmal in drei Stunden.)
+   */
+  plauderei(pool) {
+    for (const p of [pool, CHAT.meme, CHAT.ambient]) {
+      const satz = this.chatLine(p, PLAUDER_RUHE);
+      if (satz) return satz;
+    }
+    return this.chatLine(pool) || this.chatLine(CHAT.ambient);
   }
 
   // --- „5 Cent, wenn du …“ ------------------------------------------------------------------
