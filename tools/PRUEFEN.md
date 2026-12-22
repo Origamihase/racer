@@ -23,6 +23,7 @@ findet. Am besten eine, die die ganze Art trifft und nicht nur die eine Stelle. 
 | Bilderbogen | dieselbe Rundfahrt mit dem Stand von `main`, Halt für Halt verglichen | läuft neben der Welt-Probe | Job „Welt-Probe“, nur in Pull Requests |
 | `npm run welt -- --facecam` | dieselbe Rundfahrt noch einmal, nur gezählt: Dreiecke und Zeichenaufrufe des Cockpit-Bilds mit Facecam und Seitenfenster, als Meldung ohne Grenze | lokal rund 2 Minuten | Job „Browser-Probe“ (seit 10.12.2026) |
 | `npm run ruettel` | alle Prüfstände noch einmal, der Zufall um 1, 2 und 3 Würfe verschoben, seit Code-Audit 9 auch die eigenen Folgen des Streams (siehe „Zufall“) | dreimal `npm test`, in der CI parallel | Workflow „Rüttel-Probe“, jede Nacht, kein Pflicht-Check |
+| `npm run ruettel -- --geaendert origin/main` | dasselbe nur mit den Prüfständen, die der Zweig ändert: selbst neu oder geändert, oder mit einem geänderten Helfer unter `tools/` (`tools/lib/geaendert.mjs`) | meist wenige Minuten | Job „Rüttel-Probe der geänderten Prüfstände“, nur in Pull Requests, kein Pflicht-Check (seit 22.12.2026) |
 
 Nur wenn Prüfstände, Browser-Probe, Dauerfahrt (mit der Pedal-Probe), Klick-Probe, Welt-Probe und Szenen-Probe (mit der Flimmer-Probe) auf `main` grün sind, geht das Spiel live.
 Die Safari-Probe hält das nicht auf: Sie ist neu, und WebKit unter Linux ist nicht genau Safari. Bleibt sie eine Weile
@@ -519,9 +520,12 @@ bis er grün ist, behebt nichts: Die nächste fremde Änderung macht ihn wieder 
 auskommt, zeigen weitere Verschiebungen: Auf GitHub (Actions, „Rüttel-Probe“, „Run workflow“) läuft sie von Hand auf
 jedem Zweig, mit den Verschiebungen, die man dort einträgt, etwa `[4, 5, 6]`.
 
-Wer einen Prüfstand schreibt oder umbaut, rüttelt ihn vor dem Pull Request: `npm run ruettel -- 1 2 3 geld` (statt
-`geld` sein Name). Die CI rüttelt erst in der Nacht nach dem Merge, und dann steht der Fehlalarm in Issue „Rüttel-Probe
-rot“ statt im Pull Request.
+Wer einen Prüfstand schreibt oder umbaut, rüttelt ihn vor dem Pull Request: `npm run ruettel -- --geaendert origin/main`
+nimmt alle, die der Zweig ändert. Die CI macht seit 22.12.2026 in jedem Pull Request dasselbe (Job „Rüttel-Probe der
+geänderten Prüfstände“). Bis dahin fiel ein Prüfstand, der nur mit Glück grün ist, erst in der Nacht nach dem Merge auf:
+Vom 17. bis 22.12.2026 war die Rüttel-Probe jede Nacht rot (Issue 236), und 14 von 15 Ausfällen kamen von Prüfständen, die
+seit der Nacht davor neu oder geändert waren. Ist der Job rot, gilt dasselbe wie nach einer roten Nacht. Was eine Änderung
+am Spiel mit den übrigen Prüfständen macht, sieht weiter nur die Nacht.
 
 Auch three.js würfelt mit: Jedes Material, jede Geometrie und jede Textur zieht beim Bau vier Zahlen für ihre Kennung
 (UUID). Legte der Aufbau der Welt ein Objekt mehr oder weniger an, fuhr bis 14.12.2026 der Verkehr der Rundfahrt in

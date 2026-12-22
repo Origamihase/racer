@@ -1,7 +1,8 @@
 // Startet alle Prüfstände parallel (je ein eigener Node-Prozess) und meldet am Ende, was durchfiel.
 //   npm test                    – alle
 //   npm test -- steer xxl       – nur Prüfstände, deren Name einen der Begriffe enthält
-//   npm test -- --liste         – nur zeigen, welche es gibt
+//   npm test -- =karte          – genau dieser Prüfstand (nicht auch flusskarte und reisekarte)
+//   npm test -- --liste         – nur zeigen, welche es gibt (mit Begriffen: welche davon liefen)
 //   PRUEF_JOBS=1 npm test       – nacheinander (Standard: so viele gleichzeitig wie CPU-Kerne)
 //   PRUEF_ZEIT=600 npm test     – ein Prüfstand, der länger läuft (Sekunden, Standard 900), gilt als hängen geblieben
 // Die Ausgabe eines Prüfstands erscheint nur, wenn er durchfällt; sonst eine Zeile mit der Laufzeit.
@@ -51,15 +52,15 @@ if (fehlt.length) {
   console.error(`In tools/pruefstaende.mjs (ZUERST) steht, was es nicht mehr gibt: ${fehlt.map((n) => `${n}-test.mjs`).join(', ')}`);
   process.exit(1);
 }
-if (process.argv.includes('--liste')) {
-  console.log(ALLE.join('\n'));
-  process.exit(0);
-}
-const filter = process.argv.slice(2);
-const liste = filter.length ? ALLE.filter((n) => filter.some((f) => n.includes(f))) : ALLE;
+const filter = process.argv.slice(2).filter((a) => a !== '--liste');
+const liste = filter.length ? ALLE.filter((n) => filter.some((f) => (f.startsWith('=') ? n === f.slice(1) : n.includes(f)))) : ALLE;
 if (!liste.length) {
   console.error(`Kein Prüfstand passt zu: ${filter.join(' ')}`);
   process.exit(1);
+}
+if (process.argv.includes('--liste')) {
+  console.log(liste.join('\n'));
+  process.exit(0);
 }
 const jobs = Math.max(1, Math.min(liste.length, Number(process.env.PRUEF_JOBS) || availableParallelism()));
 const ZEIT = (Number(process.env.PRUEF_ZEIT) || 900) * 1000;
