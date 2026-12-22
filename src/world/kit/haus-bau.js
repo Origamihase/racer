@@ -352,10 +352,12 @@ function showGable(b, kind, w, H, rh, jet, gz, o) {
   const top = Math.max(...pts.map((q) => q[1]));
   // Fensterreihen im Giebel, nach oben weniger
   const wh = 0.95;
+  const reihen = []; // [Unterkante, Anzahl]: Gesims und Lastbalken lassen die Scheiben frei
   for (let y = H + 0.45; y + wh < top - 0.55; y += wh + 0.5) {
     const half = Math.min(gableHalf(L, y), gableHalf(L, y + wh / 2), gableHalf(L, y + wh)) - 0.32;
     const n = Math.min(3, Math.floor((2 * half + 0.6) / 1.35));
     if (n < 1) break;
+    reihen.push([y, n]);
     b.at(0, 0, jet, 0, () => {
       for (let i = 0; i < n; i++) b.win((i - (n - 1) / 2) * 1.35, y, 0.6, wh, { frame: o.frame, cross: 1, sill: false, fw: 0.07 });
     });
@@ -377,9 +379,20 @@ function showGable(b, kind, w, H, rh, jet, gz, o) {
     // Gesims am Fuß der Haube
     const yn = L[L.length - (kind === 'neck' ? 3 : 1)][1];
     const q = Math.abs(L[L.length - (kind === 'neck' ? 3 : 1)][0]);
-    F.box(0, yn - 0.14, zc + 0.05, 2 * q + 0.3, 0.16, gz + 0.12, o.cream);
+    // (an den Fenstern einer Reihe in dieser Höhe unterbrochen: beidseits der Mitte 0,3 Scheibe, 0,07 Rahmen, 2 cm Luft)
+    const n = reihen.find(([y]) => y - 0.09 < yn + 0.02 && y + wh + 0.09 > yn - 0.14)?.[1] ?? 0;
+    let xa = -q - 0.15;
+    for (let i = 0; i <= n; i++) {
+      const xb = i < n ? (i - (n - 1) / 2) * 1.35 - 0.39 : q + 0.15;
+      if (xb - xa > 0.05) F.box((xa + xb) / 2, yn - 0.14, zc + 0.05, xb - xa, 0.16, gz + 0.12, o.cream);
+      xa = xb + 0.78;
+    }
   }
-  if (o.hoist && near) F.box(0, top - 0.95, jet + 0.5, 0.16, 0.16, 1.1, CITY.woodDark);
+  if (o.hoist && near) {
+    // über dem obersten Fenster in der Mitte, nicht davor
+    const mitte = reihen.filter(([, n]) => n % 2 === 1).at(-1);
+    F.box(0, Math.max(top - 0.95, mitte ? mitte[0] + wh + 0.09 : 0), jet + 0.5, 0.16, 0.16, 1.1, CITY.woodDark);
+  }
   return top;
 }
 
