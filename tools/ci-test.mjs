@@ -26,8 +26,9 @@
 // - (Befund D7) Die Versionsmarke läuft in jedem Lauf, auch im Pull Request, und ihr Schritt setzt auf einer Kopie von
 //   docs/index.html beide Marken (game.js?v=, style.css?v=): Ein Pull Request, der die Ladezeile anders schrieb, war grün,
 //   und erst main wurde rot.
-// - (22.12.2026) Jeder Job, der alle Prüfstände laufen lässt, hat so viele Minuten wie JOBZEIT in tools/pruefstaende.mjs:
-//   Danach rechnet der Lauf, ob er sich der Zeitgrenze nähert (ein Lauf war nach 29:58 von 30 Minuten fertig).
+// - (22.12.2026) Jeder Job, der alle Prüfstände laufen lässt, hat so viele Minuten wie JOBZEIT in tools/pruefstaende.mjs, die
+//   Rüttel-Probe so viele wie NACHTZEIT dort: Danach rechnet der Lauf, ob er sich der Zeitgrenze nähert (ein Lauf war
+//   nach 29:58 von 30 Minuten fertig).
 // - (Befund D3) Ein Schritt in einem Job, an dem Pages hängt, vergleicht in jedem Pull Request den Branch-Schutz von main
 //   mit `needs` von Pages (tools/pflicht-checks.mjs); seine Rechnung wird hier offline geprüft.
 // Jede Regel hat am Ende eine Gegenprobe: dieselbe Änderung am echten ci.yml im Speicher muss anschlagen.
@@ -63,8 +64,11 @@ const NACH_ROT = [
 const FREIWILLIG = [
   ['safari', 'Safari-Probe, kein Pflicht-Check, bis sie eine Weile verlässlich grün war (Kopf von ci.yml)'],
 ];
-// Minuten, mit denen `npm test` rechnet (aus dem Quelltext: Die Datei startet beim Import alle Prüfstände)
-const JOBZEIT = Number(/^const JOBZEIT = (\d+);/m.exec(readFileSync(join(TOOLS_DIR, 'pruefstaende.mjs'), 'utf8'))?.[1]);
+// Minuten, mit denen `npm test` und `npm run ruettel` rechnen (aus dem Quelltext: Die Datei startet beim Import alle
+// Prüfstände)
+const LAUF = readFileSync(join(TOOLS_DIR, 'pruefstaende.mjs'), 'utf8');
+const minutenIn = (name) => Number(new RegExp(`^const ${name} = (\\d+);`, 'm').exec(LAUF)?.[1]);
+const ZEITEN = [[/^npm test\b/m, 'JOBZEIT', minutenIn('JOBZEIT')], [/^npm run ruettel\b/m, 'NACHTZEIT', minutenIn('NACHTZEIT')]];
 // eine Zeile, die prüft oder baut, was geprüft wird
 const PRUEFT = /\b(npm\s+(test|run|ci)\b|npx\s|node\s+(tools\/|build\.mjs))/;
 
@@ -215,8 +219,9 @@ function pruefe(dateien) {
         fehler.push(`${datei}, Job ${j.name}: \`continue-on-error: ${j.weiter}\` am Job – ein roter Job zählt so als grün (für Pages und die Pflicht-Checks)`);
       }
       // alle Prüfstände in einem Job: Seine Zeitgrenze ist die, vor der der Lauf selbst warnt
-      if (j.steps.some((s) => /^npm (test|run ruettel)\b/m.test(s.run)) && j.grenze !== JOBZEIT) {
-        fehler.push(`${datei}, Job ${j.name}: \`timeout-minutes: ${j.grenze}\`, in tools/pruefstaende.mjs steht JOBZEIT = ${JOBZEIT} – beide gleich halten, sonst warnt der Lauf zu spät vor der Zeitgrenze`);
+      for (const [aufruf, name, soll] of ZEITEN) {
+        if (!j.steps.some((s) => aufruf.test(s.run)) || j.grenze === soll) continue;
+        fehler.push(`${datei}, Job ${j.name}: \`timeout-minutes: ${j.grenze}\`, in tools/pruefstaende.mjs steht ${name} = ${soll} – beide gleich halten, sonst warnt der Lauf zu spät vor der Zeitgrenze`);
       }
       if (/\b(always|failure|cancelled)\(\)/.test(j.if) && !NACH_ROT.some(([d, n]) => d === datei && n === j.name)) {
         fehler.push(`${datei}, Job ${j.name}: \`if: ${j.if}\` – der Job läuft auch nach roten Jobs, von denen er abhängt (Ausnahmen mit Grund in NACH_ROT)`);

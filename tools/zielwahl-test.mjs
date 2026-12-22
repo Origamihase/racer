@@ -12,11 +12,14 @@
 // 3. Mischung: Die Gebote streuen über den Takt (nah und weiter), kaum eins liegt außerhalb.
 // 4. Weiterziehen: Selten liegt ein erreichtes Ziel im Umkreis eines früheren Ziels dieses Streams (oder des Startorts).
 // 5. Album: Wer in früheren Streams schon an einem Brunnen BrunnenTV gemacht hat, kommt im nächsten Stream seltener
-//    wieder dorthin (der Chat weiß es; das Album im Spielstand).
+//    wieder dorthin (der Chat weiß es; das Album im Spielstand). Bei jedem Gebot in derselben Lage nachgerechnet: die
+//    Gewichte der Bieter mit dem Album dreier früherer Streams und ohne.
 // 6. Akku: Kein Stream bleibt mit leerem Akku liegen, auch wenn die Etappen lang werden.
-// 7. Übersee (seit 17.12.2026): Ein kleiner Teil der Gebote fliegt (navi.js ETAPPEN flug), und manche Streams fliegen
-//    wirklich – nicht keiner und nicht jeder. Entfernungen misst der Prüfstand wie die Bieter (navi.js bidKm: Straße und
-//    ein Viertel jeder Fähre, ohne Flüge); die Grenzen 2. bis 4. gelten für die Gebote ohne Flug.
+// 7. Übersee (seit 17.12.2026): Ein kleiner Teil der Gebote fliegt (navi.js ETAPPEN flug; nach den Gewichten der Bieter,
+//    nicht nach dem Glück der Würfel), nicht jeder Stream fliegt, und wer dorthin will, kommt an: In gebauten Lagen fällt
+//    das Gebot auf einen Ort in Übersee, und dort gibt es BrunnenTV. Entfernungen misst der Prüfstand wie die Bieter
+//    (navi.js bidKm: Straße und ein Viertel jeder Fähre, ohne Flüge); die Grenzen 2. bis 4. gelten für die Gebote ohne
+//    Flug.
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { places } from '../src/map/graph.js';
 import { ETAPPEN, TAKT, etappeKm, etappeSecs, bidKm, bidSecs, taktFenster } from '../src/game/navi.js';
@@ -47,12 +50,16 @@ const GRENZEN = {
   streuung: 180, // Abstand zwischen dem 10. und 90. Perzentil der Fahrzeit der Gebote ab Etappe 1 in s (gemessen 385)
   weit: 0.06, // höchstens so viele über TAKT.max (nur, wo kaum ein Ort im Takt liegt)
   zurueck: 0.14, // Anteil der Ankünfte im Umkreis eines früheren Ziels, nicht des letzten (6–10 %)
-  album: 0.85, // Anteil der Gebote auf Album-Orte mit Album höchstens so viel wie ohne (das 0,57- bis 0,73-fache)
-  // Gebote mit Flug ab Etappe 1, Streams mit Flug, nachgelegte Streams. Seit dem Ziel-Takt (19.12.2026) bietet ein
-  // Flug-Bieter nur, wenn ein Ort hinter einem Flug in 10 bis 20 Minuten erreichbar ist (navi.js d.flug): auf main am
-  // 19.12.2026 1,7 % der Gebote, mit leicht verschobenem Zufall (veraltet-test, PR 277) 0,7 % – die alte Untergrenze
-  // von 1 % stand mitten in der Streuung. Geprüft wird, dass es Flug-Gebote gibt und sie selten bleiben.
-  flug: { gebote: [0.003, 0.12], streams: [0.02, 0.5], nach: 60 },
+  // Orte aus dem Album: ihr Anteil an den Gewichten der Bieter mit Album höchstens so viel mal wie ohne, in derselben Lage
+  // (gemessen 22.12.2026: 0,46 bis 0,48 über vier Läufe, je Stream 0,37 bis 0,50). Bis dahin fuhr der Prüfstand 37 Streams
+  // ein zweites Mal, mit Album, und verglich die Gebote beider Serien (0,57 bis 0,73, Grenze 0,85) – die Hälfte seiner Zeit
+  album: 0.65,
+  // gebote: Anteil der Gebote mit Flug ab Etappe 1, erwartet nach den Gewichten der Bieter – seit dem Ziel-Takt (19.12.2026)
+  // bietet ein Flug-Bieter nur, wenn ein Ort hinter einem Flug in 10 bis 20 Minuten erreichbar ist (navi.js d.flug).
+  // Gemessen 22.12.2026: 2,5 bis 3,1 % über vier Läufe, je Stream 0,7 bis 15 %. Bis dahin zählte der Prüfstand die
+  // gewürfelten Gebote (0,3 bis 2,4 % je nach Zufall), legte darunter 20 Streams nach und bis zu 60 weitere, bis einer flog
+  // streams: so viele Streams fliegen höchstens (gemessen 0 bis 3 von 40)
+  flug: { gebote: [0.01, 0.12], streams: 0.5 },
 };
 let fails = 0;
 const ok = (cond, msg) => {
@@ -74,13 +81,28 @@ const fmt = (x, d = 0) => (Number.isFinite(x) ? x.toFixed(d).replace('.', ',') :
 const umkreis = (k) => Math.min(ETAPPEN.neuland.km[1], Math.max(ETAPPEN.neuland.km[0], ETAPPEN.neuland.part * etappeKm(k)));
 
 /**
+ * f rechnet etwas in der Lage nach, in der gerade geboten wird: Es darf Etappe (nv.etappe) und Album (nv.earlier) ändern
+ * und die Liste der Bieter neu rechnen lassen (candidates). Danach ist alles wie vorher, auch Liste, Schlüssel und Gewichte
+ * (neu gerechnet statt zurückgestellt, verliefen die Streams anders – die Liste hält ihren Stand zwischen zwei
+ * Rechnungen). Gewürfelt wird dabei nicht.
+ */
+function inDerLage(nv, f) {
+  const vorher = { etappe: nv.etappe, earlier: nv.earlier, list: nv.list, listKey: nv.listKey };
+  const w = nv.targets.map((t) => t.weight);
+  try {
+    return f();
+  } finally {
+    Object.assign(nv, vorher);
+    nv.targets.forEach((t, i) => (t.weight = w[i]));
+  }
+}
+
+/**
  * Steigerung in der Lage selbst (2.): Wohin will der Chat jetzt, in der Etappe des Streams, und wohin in genau
  * derselben Lage (Ort, Weg, Budget der Runde, besuchte Orte) mit der Wunschzeit der Etappe 1? Liefert das Verhältnis
  * der mittleren Fahrzeit (bidSecs, nach den Gewichten von candidates; ohne die Bieter für Übersee), ohne und mit der
  * Grenze, mit der pickBidTarget nachrechnet. Ein Verhältnis je Gebot statt der Fahrzeit der Gebote selbst: Ohne den
- * Wurf, welcher Ort es wird, streut es kaum (Median 1,056 bis 1,060 über acht Läufe). Würfelt nicht und ändert den
- * Stream nicht: Liste, Schlüssel und Gewichte von candidates werden danach zurückgestellt (neu gerechnet statt
- * zurückgestellt, verliefen die Streams anders – die Liste hält ihren Stand zwischen zwei Rechnungen).
+ * Wurf, welcher Ort es wird, streut es kaum (Median 1,056 bis 1,060 über acht Läufe).
  */
 function steigerung(nv) {
   const D = nv.trip.distances();
@@ -104,32 +126,57 @@ function steigerung(nv) {
     }
     return [ws / w, wsk / wk];
   };
-  const e = nv.etappe;
-  const vorher = { list: nv.list, key: nv.listKey, w: nv.targets.map((t) => t.weight) };
-  const a = mittel(e);
-  const b = mittel(1);
-  nv.etappe = e;
-  nv.list = vorher.list;
-  nv.listKey = vorher.key;
-  nv.targets.forEach((t, i) => (t.weight = vorher.w[i]));
-  return [a[0] / b[0], a[1] / b[1]];
+  return inDerLage(nv, () => {
+    const a = mittel(nv.etappe);
+    const b = mittel(1);
+    return [a[0] / b[0], a[1] / b[1]];
+  });
+}
+
+/** Anteil der Orte, für die passt(ort) gilt, an den Gewichten der Bieter (list: die Liste von candidates). */
+function anteil(list, passt) {
+  let w = 0;
+  let a = 0;
+  for (const t of list) {
+    w += t.weight;
+    if (passt(t.place)) a += t.weight;
+  }
+  return a / w;
+}
+
+/**
+ * Album in der Lage selbst (5.): Anteil der Orte, die im Album frueher stehen (navi.js earlier), an den Gewichten der
+ * Bieter – mit diesem Album und ohne.
+ */
+function albumAnteil(nv, frueher) {
+  const mit = (earlier) =>
+    inDerLage(nv, () => {
+      nv.earlier = earlier;
+      nv.listKey = '';
+      return anteil(nv.candidates(), (p) => frueher.has(places[p].key));
+    });
+  return [mit(frueher), mit(new Map())];
 }
 
 /**
  * Ein Stream: Liefert die erreichten Ziele (Ortsindex, Etappe, Kartenkilometer vom vorigen Ziel, Minuten der Runde)
- * und die Gebote (Kartenkilometer von dort, wo der Wagen gerade war).
+ * und die Gebote (Kartenkilometer von dort, wo der Wagen gerade war; uebersee: Anteil der Orte hinter einem Flug an den
+ * Gewichten der Bieter). frueher: das Album früherer Streams (navi.js earlier) – album: albumAnteil je Gebot.
  */
-function stream(driver, seed, album = null) {
-  const sim = makeStream({ driver, seed, endless: true, charge: true, album });
+function stream(driver, seed, frueher = null) {
+  const sim = makeStream({ driver, seed, endless: true, charge: true });
   const g = sim.game;
   const nv = g.navi;
   const been = new Set([sim.trip.home]);
-  const out = { legs: [], bids: [], wunsch: [], empty: 0, home: sim.trip.home, flog: false };
+  const out = { legs: [], bids: [], wunsch: [], album: [], empty: 0, home: sim.trip.home, flog: false };
   const overbid = nv.overbid.bind(nv);
   nv.overbid = (s, bidder, inc, target) => {
-    const to = sim.trip.distances().toPlace(target.place);
-    out.bids.push({ km: bidKm(to), secs: bidSecs(to), flug: to.flights > 0, etappe: nv.etappe, place: target.place });
+    const D = sim.trip.distances();
+    const to = D.toPlace(target.place);
+    const uebersee = nv.etappe >= 1 ? anteil(nv.list, (p) => D.toPlace(p).flights > 0) : 0;
+    out.bids.push({ km: bidKm(to), secs: bidSecs(to), flug: to.flights > 0, uebersee, etappe: nv.etappe, place: target.place });
     if (!nv.opening && nv.etappe >= 4 && nv.etappe <= 6) out.wunsch.push(steigerung(nv));
+    if (frueher && nv.etappe >= 1) out.album.push(albumAnteil(nv, frueher));
     ok(!been.has(target.place), `Keim ${seed}: Gebot auf ${target.name}, dort stand der Wagen schon (oder der Stream begann dort)`);
     return overbid(s, bidder, inc, target);
   };
@@ -160,7 +207,11 @@ const fahrer = [DRIVERS.mittel, DRIVERS.zuegig, DRIVERS.gemuetlich, DRIVERS.troe
 const t0 = Date.now();
 const runs = [];
 for (let n = 0; n < N; n++) {
-  const r = stream(fahrer[n % 4], KEIM + n);
+  // (ab dem vierten Stream mit dem Album der drei davor, so wie das Spiel es aus dem Spielstand liest)
+  const album = n >= 3 ? runs.slice(n - 3).flatMap((r) => r.legs.map((l) => ({ p: places[l.place].key }))) : null;
+  const frueher = album && makeStream({ driver: fahrer[n % 4], seed: KEIM + n, album }).game.navi.earlier;
+  if (album) ok(frueher.size === new Set(album.map((e) => e.p)).size, `Keim ${KEIM + n}: Das Navi kennt ${frueher.size} Orte aus dem Album, darin stehen ${new Set(album.map((e) => e.p)).size}`);
+  const r = stream(fahrer[n % 4], KEIM + n, frueher);
   runs.push(r);
   if (LOG) console.log(`Keim ${KEIM + n} ${fahrer[n % 4].name}: ` + r.legs.map((l) => `${places[l.place].name} ${fmt(l.km)} km ${fmt(l.min, 1)} min`).join(' → '));
 }
@@ -205,26 +256,48 @@ for (const r of runs) {
 ok(zurueck / zaehl <= GRENZEN.zurueck, `Der Stream pendelt: ${zurueck} von ${zaehl} Zielen lagen im Umkreis eines früheren (${fmt((100 * zurueck) / zaehl)} %)`);
 
 // 7. Übersee
-// Sehr seltene Fluggebote: Bei 1.370 Geboten entscheidet sonst ein einziges über die
-// Untergrenze von 0,3 %. Liegt die erste Stichprobe darunter, zählen wir eine feste
-// zweite Serie von 20 Streams ohne Album dazu (fünf je Fahrertyp). Unabhängig davon,
-// wann der erste Flug gelingt, damit sein Zeitpunkt nicht die Stichprobengröße bestimmt.
-const zusatz = alle.filter((b) => b.flug).length / alle.length < GRENZEN.flug.gebote[0] ? 20 : 0;
-const probe = Array.from({ length: zusatz }, (_, i) => stream(fahrer[i % 4], KEIM + N + i));
-const flugGebote = alle.concat(probe.flatMap((r) => r.bids.filter((b) => b.etappe >= 1)));
-const flugG = flugGebote.filter((b) => b.flug).length / flugGebote.length;
+const flugG = alle.reduce((s, x) => s + x.uebersee, 0) / alle.length;
 const flugS = runs.filter((r) => r.flog).length / runs.length;
-ok(flugG >= GRENZEN.flug.gebote[0] && flugG <= GRENZEN.flug.gebote[1], `Gebote mit Flug ${fmt(100 * flugG, 1)} % (erlaubt ${100 * GRENZEN.flug.gebote[0]}–${100 * GRENZEN.flug.gebote[1]} %)`);
-ok(flugS <= GRENZEN.flug.streams[1], `Streams mit Flug ${fmt(100 * flugS)} % (höchstens ${100 * GRENZEN.flug.streams[1]} %)`);
-// „nicht keiner“: Geflogen wird in ein bis drei von 40 Streams (gemessen 0 bis 2 je nach Zufall, 19.12.2026). Bei so
-// wenigen ist „keiner“ kein Befund, sondern Pech (P ≈ 0,2 bei einem Mittel von 1,5 – jede Änderung am Zufall irgendwo
-// machte den Stand rot, zuletzt der Zwischenstopp). Darum: Flog keiner, kommen bis zu GRENZEN.flug.nach weitere Streams
-// dazu, bis einer fliegt; erst wenn auch dort keiner fliegt, fliegt das Spiel wirklich nicht mehr.
-let nach = 0;
-if (flugS < GRENZEN.flug.streams[0]) {
-  let flog = false;
-  for (; nach < GRENZEN.flug.nach && !flog; nach++) flog = (probe[nach] ?? stream(fahrer[nach % 4], KEIM + N + nach)).flog;
-  ok(flog, `Streams mit Flug: keiner von ${N + nach} (erwartet einer in etwa 25)`);
+ok(flugG >= GRENZEN.flug.gebote[0] && flugG <= GRENZEN.flug.gebote[1], `Gebote mit Flug nach den Gewichten der Bieter ${fmt(100 * flugG, 1)} % (erlaubt ${100 * GRENZEN.flug.gebote[0]}–${100 * GRENZEN.flug.gebote[1]} %)`);
+ok(flugS <= GRENZEN.flug.streams, `Streams mit Flug ${fmt(100 * flugS)} % (höchstens ${100 * GRENZEN.flug.streams} %)`);
+/**
+ * Der Chat will nach Übersee: Unterwegs in der Nähe des Flughafens fällt das Gebot auf einen Ort hinter einem Flug, der
+ * zur Wahl steht (den beliebtesten, den zweiten … je nach nr), und niemand überbietet es. Liefert den Ort und ob es dort
+ * BrunnenTV gab, oder null, wenn keiner zur Wahl stand. (Bis zum 22.12.2026 legte der Prüfstand Streams nach, bis einer von
+ * selbst flog – ein bis drei von 40 –, bis zu 60.)
+ */
+function nachUebersee(driver, nr, start) {
+  const ort = places.find((p) => p.name === start);
+  const sim = makeStream({ driver, seed: KEIM + nr, endless: true, charge: true, start: ort.node, place: ort.i });
+  const g = sim.game;
+  const nv = g.navi;
+  if (!sim.step(60)) return null;
+  // (die erste Runde ist vorbei, der Chat bietet in der Etappe, ab der es Bieter für Übersee gibt)
+  nv.opening = false;
+  nv.etappe = ETAPPEN.flug.ab;
+  const D = sim.trip.distances();
+  const orte = g.bidTargets().filter((t) => D.toPlace(t.place).flights > 0).sort((a, b) => b.weight - a.weight);
+  if (!orte.length) return null;
+  const ziel = orte[nr % orte.length];
+  g.duel = null;
+  g.bidPlan = { kind: 'step', increment: 20, delay: 0 };
+  g.pickBidTarget = () => ziel;
+  g.changeNavi(false);
+  delete g.pickBidTarget;
+  g.eco.cutRace();
+  g.bidPlan = { kind: 'step', increment: 10, delay: 3000 };
+  g.T.bid = 3000;
+  const da = () => sim.log.tv.some((e) => e.n > 0 && e.name === ziel.name);
+  for (let s = 0; s < 2400 && !da(); s++) if (!sim.step(1)) break;
+  return { ziel, da: da() };
+}
+const fluege = [];
+for (const [i, start] of ['Erlensee', 'Mainz', 'Darmstadt'].entries()) {
+  const f = nachUebersee(fahrer[i % 4], i, start);
+  ok(!!f, `Übersee: ab ${start} steht kein Ort hinter einem Flug zur Wahl`);
+  if (!f) continue;
+  ok(f.da, `Übersee: ab ${start} auf ${f.ziel.name} geboten, dort nie BrunnenTV`);
+  fluege.push(`${start} → ${f.ziel.name}`);
 }
 
 // 1./6. Wiederholung und Akku
@@ -233,28 +306,10 @@ ok(doppelt === 0, `${doppelt} Ziele wurden im selben Stream zweimal erreicht`);
 const leer = runs.reduce((s, r) => s + r.empty, 0);
 ok(leer === 0, `Akku leer: ${leer} Sekunden ohne Ladestrom`);
 
-// 5. Album: derselbe Stream noch einmal, im Album die Ziele dreier anderer Streams (als wären sie vorher gelaufen) –
-// gegen den Stream ohne Album: Wie viele seiner Ziele kennt das Album?
-let mit = 0;
-let ohne = 0;
-let ziele = 0;
-let gOhne = 0;
-let gMit = 0;
-const AN = N - 3; // alle Streams, die drei Nachfolger haben
-for (let n = 0; n < AN; n++) {
-  const vorher = [1, 2, 3].flatMap((k) => runs[n + k].legs.map((l) => ({ p: places[l.place].key })));
-  const keys = new Set(vorher.map((e) => e.p));
-  const bs = stream(fahrer[n % 4], KEIM + n, vorher);
-  const b = bs.legs;
-  ohne += runs[n].legs.filter((l) => keys.has(places[l.place].key)).length;
-  mit += b.filter((l) => keys.has(places[l.place].key)).length;
-  ziele += b.length;
-  gOhne += runs[n].bids.filter((x) => keys.has(places[x.place].key)).length / Math.max(1, runs[n].bids.length);
-  gMit += bs.bids.filter((x) => keys.has(places[x.place].key)).length / Math.max(1, bs.bids.length);
-}
-// (gemessen an den Geboten, nicht an den Ankünften: Gut 30 Ankünfte schwanken mit jeder neuen Chatzeile oder
-// Durchsage um ein Drittel, 29.11.2026 – die über tausend Gebote zeigen die Wirkung des Albums verlässlich)
-ok(gMit <= GRENZEN.album * gOhne, `Album: ${fmt((100 * gMit) / AN, 1)} % der Gebote auf Orte aus früheren Streams, ohne Album ${fmt((100 * gOhne) / AN, 1)} %`);
+// 5. Album
+const imAlbum = [0, 1].map((i) => runs.reduce((s, r) => s + r.album.reduce((a, x) => a + x[i], 0), 0));
+const albumG = runs.reduce((s, r) => s + r.album.length, 0);
+ok(albumG > 0 && imAlbum[0] <= GRENZEN.album * imAlbum[1], `Album: Orte aus früheren Streams haben mit Album ${fmt((100 * imAlbum[0]) / albumG, 1)} % der Gewichte, ohne ${fmt((100 * imAlbum[1]) / albumG, 1)} % (${albumG} Gebote)`);
 
 const ank = runs.reduce((s, r) => s + r.legs.length, 0);
 const zeile = [];
@@ -267,7 +322,7 @@ console.log(`  Etappen (Median Fahrzeit im Tempo des Navis vom vorigen Ziel / Da
 console.log(`  Steigerung: in derselben Lage will der Chat in den Etappen 4–6 im Median das ${fmt(wunsch[0], 3)}-fache der Fahrzeit der Etappe 1 (nach dem Fenster der Runde ${fmt(wunsch[1], 3)}), erreicht Etappen 4–6 zu 1–2 ${fmt(secsS / secsF, 3)}`);
 console.log(`  Runden zügig und mittel: Median ${fmt(minR, 1)} min, 90 % ${fmt(q(flott.map((l) => l.min), 0.9), 1)} min, längste ${fmt(Math.max(...flott.map((l) => l.min)), 1)} min, über 20 min ${fmt(100 * lang)} % · alle Fahrer: Median ${fmt(q(legs.map((l) => l.min), 0.5), 1)} min, längste ${fmt(Math.max(...legs.map((l) => l.min)), 1)} min`);
 console.log(`  Gebote ab Etappe 1: ${bids.length}, über ${TAKT.max} s ${fmt(100 * weit, 1)} %, Median ${fmt(q(bids.map((b) => b.secs), 0.5))} s (10 % ${fmt(q(bids.map((b) => b.secs), 0.1))}, 90 % ${fmt(q(bids.map((b) => b.secs), 0.9))})`);
-console.log(`  Weiterziehen: ${zurueck} von ${zaehl} Zielen im Umkreis eines früheren (${fmt((100 * zurueck) / zaehl)} %) · Album: ${AN} Streams nach je drei früheren, Gebote auf frühere Orte mit Album ${fmt((100 * gMit) / AN, 1)} %, ohne ${fmt((100 * gOhne) / AN, 1)} %, Wiederkehr mit Album ${mit}, ohne ${ohne} (von ${ziele} Zielen) · Akku leer: ${leer} s`);
-console.log(`  Übersee: ${fmt(100 * flugG, 1)} % der Gebote ab Etappe 1 mit Flug (${flugGebote.length} Gebote in ${N + zusatz} Streams), ${runs.filter((r) => r.flog).length} von ${runs.length} Streams flogen${nach ? ` (nachgelegt: ${nach} Streams bis zum ersten Flug)` : ''}`);
+console.log(`  Weiterziehen: ${zurueck} von ${zaehl} Zielen im Umkreis eines früheren (${fmt((100 * zurueck) / zaehl)} %) · Album: Orte aus drei früheren Streams mit Album ${fmt((100 * imAlbum[0]) / albumG, 1)} % der Gewichte, ohne ${fmt((100 * imAlbum[1]) / albumG, 1)} % (das ${fmt(imAlbum[0] / imAlbum[1], 2)}-fache, ${albumG} Gebote) · Akku leer: ${leer} s`);
+console.log(`  Übersee: ${fmt(100 * flugG, 1)} % der Gebote ab Etappe 1 nach den Gewichten der Bieter, gewürfelt ${alle.filter((x) => x.flug).length} von ${alle.length} · ${runs.filter((r) => r.flog).length} von ${runs.length} Streams flogen · gebaut: ${fluege.join(', ')}`);
 console.log(fails ? `${fails} Fehler` : 'alles in Ordnung');
 process.exit(fails ? 1 : 0);

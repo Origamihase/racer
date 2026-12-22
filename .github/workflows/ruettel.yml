@@ -12,7 +12,13 @@ on:
   schedule:
     # 02:17 UTC (03:17 Uhr MEZ): nachts, nicht zur vollen Stunde, wenn GitHub am vollsten ist
     - cron: '17 2 * * *'
+  # von Hand auch auf einem Zweig und mit anderen Verschiebungen: Wer einen Prüfstand umbaut, der nur mit Glück grün war,
+  # sieht mit weiteren, ob er es jetzt ohne ist (22.12.2026)
   workflow_dispatch:
+    inputs:
+      k:
+        description: 'Verschiebungen, etwa [4, 5, 6]'
+        default: '[1, 2, 3]'
 
 # (Code-Audit 11, Befund D6, 19.12.2026) oben nur Lesen: Schreibrecht auf Issues braucht allein der Job „melden“. Stand
 # es hier, bekam auch „ruetteln“ ein Token damit (von checkout in .git/config abgelegt) – erreichbar für jedes
@@ -20,21 +26,24 @@ on:
 permissions:
   contents: read
 
+# (je Zweig: Ein Lauf von Hand auf einem Zweig bricht den der Nacht auf main nicht ab)
 concurrency:
-  group: ruettel
+  group: ruettel-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   ruetteln:
     name: Prüfstände, Zufall um ${{ matrix.k }} verschoben
     runs-on: ubuntu-latest
-    # wie „Build und Prüfstände“ in ci.yml, je nach Rechner 16 bis 30 Minuten (Lauf 50835077157 vom 21.12.2026 brach bei
-    # Verschiebung 1 nach 30 Minuten ab, und ein abgebrochener Lauf öffnet kein Issue)
-    timeout-minutes: 45
+    # doppelt so viel wie „Build und Prüfstände“ in ci.yml: Auf die Nacht wartet niemand, und je nach Rechner dauert
+    # dasselbe 22 bis 42 Minuten (Lauf 51016312434 vom 22.12.2026). Lauf 50835077157 vom 21.12.2026 brach bei Verschiebung 1
+    # nach damals 30 Minuten ab, und ein abgebrochener Lauf öffnet kein Issue und schließt keins.
+    # Dieselbe Zahl steht als NACHTZEIT in tools/pruefstaende.mjs (ci-test vergleicht sie).
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
-        k: [1, 2, 3]
+        k: ${{ fromJSON(inputs.k || '[1, 2, 3]') }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -54,7 +63,9 @@ jobs:
         run: npm run build
 
       - name: Prüfstände mit verschobenem Zufall
-        run: npm run ruettel -- ${{ matrix.k }}
+        env:
+          K: ${{ matrix.k }}
+        run: npm run ruettel -- "$K"
 
   # ein rotes Ergebnis landet dort, wo man es sieht: im Issue „Rüttel-Probe rot“ (eins für alle Nächte)
   melden:

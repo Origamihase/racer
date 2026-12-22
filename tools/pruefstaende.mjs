@@ -31,10 +31,15 @@ const ZUERST = [
   'trip', 'winken2', 'testlauf4', 'testlauf6', 'album', 'wololo',
 ];
 const LANGSAM = 45_000;
-// Minuten, die der Job in der CI hat (timeout-minutes in ci.yml und ruettel.yml, ci-test vergleicht). Ab drei Vierteln
-// davon sagt es der Lauf, solange er noch grün ist: Am 22.12.2026 war einer zwei Sekunden vor der Grenze fertig (damals
-// 30 Minuten), die Rüttel-Probe lief am Tag davor hinein, und gemerkt hatte es niemand.
+// Minuten, die der Job in der CI hat (timeout-minutes in ci.yml, ci-test vergleicht). Ab drei Vierteln davon sagt es der
+// Lauf, solange er noch grün ist: Am 22.12.2026 war einer zwei Sekunden vor der Grenze fertig (damals 30 Minuten), die
+// Rüttel-Probe lief am Tag davor hinein, und gemerkt hatte es niemand.
 const JOBZEIT = 45;
+// Die Rüttel-Probe hat doppelt so viel (timeout-minutes in ruettel.yml, ci-test vergleicht auch sie): Auf sie wartet
+// niemand, und GitHubs Rechner sind bis zum Doppelten verschieden schnell. In der Nacht zum 22.12.2026 brauchten dieselben
+// Prüfstände auf dem einen 22, auf dem anderen 42 Minuten – noch drei mehr, und die Nacht wäre ohne Ergebnis geblieben.
+const NACHTZEIT = 90;
+const GRENZE = process.env.RUETTEL ? NACHTZEIT : JOBZEIT;
 // (Messwerkzeuge heißen nicht -test.mjs, etwa tools/fine-mess.mjs: So läuft hier nur, was bestehen muss.)
 
 const hier = dirname(fileURLToPath(import.meta.url));
@@ -102,8 +107,8 @@ for (const r of zuSpaet) {
 }
 
 const minuten = (Date.now() - t0) / 60_000;
-if (process.env.GITHUB_ACTIONS && minuten > 0.75 * JOBZEIT) {
-  console.log(`::warning title=Zeitgrenze der Prüfstände::Der Lauf brauchte ${Math.round(minuten)} von ${JOBZEIT} Minuten des Jobs. Prüfstände teilen oder kürzen, sonst bricht ihn GitHub bald ab`);
+if (process.env.GITHUB_ACTIONS && minuten > 0.75 * GRENZE) {
+  console.log(`::warning title=Zeitgrenze der Prüfstände::Der Lauf brauchte ${Math.round(minuten)} von ${GRENZE} Minuten des Jobs. Prüfstände teilen oder kürzen, sonst bricht ihn GitHub bald ab`);
 }
 
 const durch = ergebnisse.filter((r) => !r.ok);
