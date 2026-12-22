@@ -470,10 +470,11 @@ export class StreamGags {
     return plan.items.find((it) => GAGS.mitleid.laeden[it.name] && it.x > MITLEID.side && Math.abs(-it.z - u) <= MITLEID.reach)?.name ?? null;
   }
 
-  /** Was Mini Adam im Laden shop des Orts place kauft: Gibt es etwas von Adams Besuch dort (e.ort), dann nichts anderes. */
-  kauf(shop, place) {
-    const vonHier = (e) => e.ort === places[place]?.key;
-    return this.fund.laden[shop](GAGS.mitleid.laeden[shop][1].some(vonHier) ? vonHier : null);
+  /** Was es im Laden shop des Orts place für Mini Adam gibt: Hat Adam selbst dort etwas gefunden (e.ort), dann nur das. */
+  angebot(shop, place) {
+    const dinge = GAGS.mitleid.laeden[shop][1];
+    const vonHier = dinge.filter((e) => e.ort === places[place]?.key);
+    return vonHier.length ? vonHier : dinge;
   }
 
   updateMitleid(dt) {
@@ -491,14 +492,17 @@ export class StreamGags {
     const shop = this.shopAt(sec, g.player.s - sec.s0);
     if (!shop) return;
     const [where, , [lo, hi]] = GAGS.mitleid.laeden[shop];
-    const what = this.kauf(shop, sec.place);
-    // was es damals gekostet hat, sonst gewürfelt
-    const amount = what.preis || Math.round(this.between(lo, hi) * 10) / 10;
+    const dinge = this.angebot(shop, sec.place);
     M.next = g.t + MITLEID.gap;
     // bezahlt wird aus der Kasse des Streams; im Minus kauft Mini Adam nichts (data.js canBuy: das gespeicherte Guthaben
-    // samt der Kasse dieses Streams, wie es die Abrechnung buchen würde). Der Ort zählt erst, wenn er gekauft hat: In Krakau
-    // beginnt die Fahrt schon am Rand des Weihnachtsmarkts, da ist die Kasse noch leer
-    if (kontoStand(0, g.money) < amount || !canBuy(kontoStand(g.save?.wallet, g.money), amount)) return;
+    // samt der Kasse dieses Streams, wie es die Abrechnung buchen würde). Das Geld muss für das Teuerste reichen, bevor er
+    // etwas aussucht, sonst wäre ein Fundstück weg, das niemand gesehen hat. Der Ort zählt erst, wenn er gekauft hat: In
+    // Krakau beginnt die Fahrt schon am Rand des Weihnachtsmarkts, da ist die Kasse noch leer
+    const teuer = Math.max(...dinge.map((e) => e.preis ?? hi));
+    if (kontoStand(0, g.money) < teuer || !canBuy(kontoStand(g.save?.wallet, g.money), teuer)) return;
+    const what = this.fund.laden[shop]((e) => dinge.includes(e));
+    // was es damals gekostet hat, sonst gewürfelt
+    const amount = what.preis || Math.round(this.between(lo, hi) * 10) / 10;
     M.towns.add(key);
     // bezahlt aus der Kasse des Streams: eine Zeile der Abrechnung (bei den Abzügen), die Stimmung steigt
     g.money -= amount;

@@ -113,5 +113,5 @@ export const abschnitt = (titel, wo, spalte, zeilen) => [
   ...zeilen.map((z) => `| ${[z.text, z.dazu].flat().map(zelle).join(' | ')} | ${quellen(z.q).map(link).join('<br>')} |`),
 ];
 
-/** Ein Anlass als Satz: mit großem Anfang und einem Punkt am Ende, wenn noch kein Satzzeichen dasteht. */
-export const punkt = (t) => t[0].toUpperCase() + t.slice(1) + (/[.!?…)“]$/.test(t) ? '' : '.');
+/** Ein Anlass als Satz: mit großem Anfang und einem Punkt am Ende, wenn dort (oder am Ende des Zitats) noch kein Satzzeichen steht. */
+export const punkt = (t) => t[0].toUpperCase() + t.slice(1) + (/[.!?…)]“?$/.test(t) ? '' : '.');

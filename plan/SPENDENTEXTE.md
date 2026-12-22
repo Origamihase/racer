@@ -62,7 +62,7 @@ Etwa bei jeder dritten Spende nennt James im Chat, wofür sie ist: „… hat 5,
 | die Kostenrückerstattung vom Naschmarkt | 7,90 €. | [Wiki: 25.10.2018 Wien](https://skylinetv.live/wiki/index.php?title=25.10.2018_Wien) |
 | die Rentenkasse des netten Herrn | 10 €. Adam zu einem Wirt in Potsdam: „Das ist das Trinkgeld, was ich Ihnen geben soll, glaube ich.“ | [Potsdam \| 22.3.18 \| Zusammenfassung, 21:13](https://youtu.be/00_TUR7pJ64?t=1273)<br>[Potsdam \| 22.3.18 \| komplette Aufzeichnung, 4:18:47](https://youtu.be/f1jqNVUH5Co?t=15527) |
 | die Arrestzelle Gifhorn (Kosten übernehmen wir) |  | [Wiki: 31.05.2018 Koblenz](https://skylinetv.live/wiki/index.php?title=31.05.2018_Koblenz)<br>[Koblenz \| 31.5.18 \| komplette Aufzeichnung, 51:49](https://youtu.be/GRBA3CXbrhk?t=3109) |
-| das Trinkgeld für die nette Bedienung | 10 €, „und wir erzählen das dem Chef nicht“ | [LIVE-Aufzeichnung \| Reihen bei Sinsheim \| 27.4.17, 36:21](https://youtu.be/DpMZB71JMDM?t=2181) |
+| das Trinkgeld für die nette Bedienung | 10 €, „und wir erzählen das dem Chef nicht“. | [LIVE-Aufzeichnung \| Reihen bei Sinsheim \| 27.4.17, 36:21](https://youtu.be/DpMZB71JMDM?t=2181) |
 | irgendwas mit B | 6,66 €. „Das ist sehr cool, sehr kreativ.“ In den zwei Wochen davor war Adam in Braunschweig und Bamberg, an diesem Tag am Jadebusen. | [Jadebusen (mit Marco von ehrlichesessen) \| 7.9.17 \| komplette Aufzeichnung, 1:50:47](https://youtu.be/AFPJAWJTuzs?t=6647) |
 | bessere Laune von Adam und ausdrücklich nicht für die Erleichterung meines schlechten Gewissens | 20 €. Adam: „Ah, okay, du warst das.“ | [Gifhorn (Wasserturm, famila, Polizei) \| 28.9.17 \| Komplette Aufzeichnung, 1:01:59](https://youtu.be/XsAC2aZgJEk?t=3719) |
 | das gegessene Eis | Nachträglich, in München. | [LIVE-Aufzeichnung \| München \| 30.3.17 \| mit Chirley und Impro-Ramona, 3:30:35](https://youtu.be/jxYlIGuXPlo?t=12635) |
@@ -74,7 +74,7 @@ Etwa bei jeder dritten Spende nennt James im Chat, wofür sie ist: „… hat 5,
 | die Trolle | 6,66 €. | [Bocholt \| 24.5.18 \| komplette Aufzeichnung, 3:10:36](https://youtu.be/i18ttNga9wE?t=11436) |
 | alle fleißigen Nicht-Spender |  | [Wiki: 14.02.2019 Vilnius](https://skylinetv.live/wiki/index.php?title=14.02.2019_Vilnius) |
 | den Friseur | Damals Platz 1 mit 168,00 €. Drei Wochen später ließ sich Adam im Stream „Ein Abend beim Friseur“ live die Haare schneiden. | [Wiki: 27.12.2018 Lego-Stream](https://skylinetv.live/wiki/index.php?title=27.12.2018_Lego-Stream) |
-| die pinke Pandamütze | 15 €, wenn sie getragen wird: „die Mütze bezahlt und 5 Euro Honorar“ | [LIVE-Tour \| Do. 26.1.17 \| Dortmund \| Tag 3, 28:10](https://youtu.be/ul7OBS7nqoM?t=1690) |
+| die pinke Pandamütze | 15 €, wenn sie getragen wird: „die Mütze bezahlt und 5 Euro Honorar“. | [LIVE-Tour \| Do. 26.1.17 \| Dortmund \| Tag 3, 28:10](https://youtu.be/ul7OBS7nqoM?t=1690) |
 | Waltes Flugticket nach Malta | Jemand spendete für Malta, und Walte: „Wenn du mir das Flugticket nach Malta bezahlst, sehr gerne.“ | [Augsburg (Sauf-Tour mit Malte) \| 2.11.17 \| komplette Aufzeichnung, 49:26](https://youtu.be/hVvaesQ4uh0?t=2966) |
 | 1/1000 von Waltes Urlaubskosten |  | [Wiki: 14.02.2019 Vilnius](https://skylinetv.live/wiki/index.php?title=14.02.2019_Vilnius) |
 | vier Stunden Stream von der Autobahn | „Wenn ich zwischendurch auch mal fahren darf, dann ist das ganz cool.“ | [Wiki: 21.06.2018 Wolfsburg](https://skylinetv.live/wiki/index.php?title=21.06.2018_Wolfsburg)<br>[Wolfsburg \| 21.6.18 \| komplette Aufzeichnung, 15:41](https://youtu.be/6d8w-vcrk18?t=941) |

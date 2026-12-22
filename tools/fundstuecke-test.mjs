@@ -209,9 +209,17 @@ try {
     const kam = [];
     for (let i = 0; i < 3 * dinge.length; i++) {
       g.gags.mitleid.towns.clear();
+      // (mit leerer Kasse kauft er nichts, und es ist auch kein Fundstück weg: Audit 11 zum Mitleidskauf am Weihnachtsmarkt,
+      // 22.12.2026. Bis dahin zog er erst und zählte dann das Geld)
       g.gags.mitleid.next = 0;
-      g.money = 100;
+      g.money = i % 3 === 1 ? 1 : 100;
       const [h0, c0] = [g.hinweise.length, g.chat.length];
+      if (g.money < 100) {
+        for (let k = 0; k < 20; k++) g.step(0.1);
+        ok(g.money === 1 && g.hinweise.length === h0, `${laden}: Mitleidskauf mit 1 € in der Kasse`);
+        g.gags.mitleid.next = 0;
+        g.money = 100;
+      }
       for (let k = 0; k < 55; k++) g.step(0.1);
       const text = g.hinweise[h0]?.text ?? '';
       const bezahlt = Math.round((100 - g.money) * 100) / 100;
