@@ -21,6 +21,7 @@ import { STAMM_CFG, Stammgaeste } from '../src/game/stamm.js';
 import { CHAT, STAMM_LINES } from '../src/data.js';
 import { FANCLUB } from '../src/game/spezialfolgen.js';
 import { FLEETBALL, GLUECKSRAD } from '../src/data-memes.js';
+import { FACTS, untag } from '../src/game/game.js';
 import { mulberry32 } from '../src/util.js';
 import { vielfahrer } from './lib/gluecksrad.mjs';
 import { alleTexte } from './lib/quelltexte.mjs';
@@ -57,6 +58,18 @@ const ok = (cond, msg) => {
     if (eben.includes(g.chatLine(vorrat))) wieder++;
   }
   ok(wieder === 0, `chatLine: ${wieder} von 3000 Zeilen standen eben schon im Chat, obwohl eine frische passte`);
+  // derselbe Satz in zwei Vorräten, in einem mit Stichwort davor: Er gilt als eben gesagt, gleich in welcher Reihenfolge
+  // (Rüttel-Probe, 22.12.2026, Verschiebung 16: „Falsche Bude? 😂“ als Randbemerkung und zwei Sekunden später zur Ankunft)
+  const stichwort = `[${Object.keys(FACTS).find((k) => g.fits(`[${k}] x`))}] `;
+  g.chatRnd = () => 0;
+  [[stichwort, ''], ['', stichwort]].forEach(([erst, dann], i) => {
+    const satz = `Satz ${i} steht in zwei Vorräten`;
+    g.chatLine([erst + satz]);
+    ok(g.eben(erst + satz) && g.eben(dann + satz), `chatLine: „${erst}${satz}“ stand eben im Chat, und eben() weiß es nicht (mit Stichwort ${g.eben(stichwort + satz)}, ohne ${g.eben(satz)})`);
+    const b = g.chatLine([dann + satz, `Satz ${i} ist frisch`]);
+    ok(b !== satz, `chatLine: „${erst}${satz}“ kam als „${dann}${satz}“ gleich noch einmal`);
+  });
+  g.chatRnd = R;
   // der Chat mischt (22.12.2026): jeder Satz einmal, bevor sich einer wiederholt, und danach nie bald derselbe
   for (const n of [2, 3, 5, 8, 13, 30, 75]) {
     const vorrat = Array.from({ length: n }, (_, i) => `Satz ${i} von ${n}`);
@@ -213,7 +226,7 @@ const ok = (cond, msg) => {
   const erlaubt = (t) => t.length <= 3 || /^[\d\s!]+$/.test(t) || CHOR.test(t) || FANCLUB.chor.includes(t);
   let zeilen = 0;
   const funde = [];
-  const imQuelltext = new Set(alleTexte().map((t) => t.text));
+  const imQuelltext = new Set(alleTexte().map((t) => untag(t.text)));
   const fertig = [];
   let gemerkt = 0;
   for (const seed of [1, 2, 5, 7, 9]) {

@@ -738,8 +738,10 @@ export class Game {
    * rund 300 verschieden, einzelne kamen bis zu sechsmal.)
    */
   chatLine(pool) {
-    // (nur Sätze, die gerade stimmen: FACTS)
-    const fits = pool.some((l) => l.charCodeAt(0) === 91) ? pool.filter((l) => this.fits(l)) : pool;
+    // (nur Sätze, die gerade stimmen: FACTS. Danach zählt der Satz, wie er im Chat steht: Derselbe kann in zwei Vorräten
+    // unter verschiedenen Stichwörtern stehen. Rüttel-Probe, 22.12.2026: „Falsche Bude? 😂“ kam als Randbemerkung und zwei
+    // Sekunden später noch einmal zur Ankunft)
+    const fits = pool.some((l) => l.charCodeAt(0) === 91) ? pool.filter((l) => this.fits(l)).map(untag) : pool;
     if (!fits.length) return '';
     const rnd = this.chatRnd;
     let line = fits[Math.floor(rnd() * fits.length)];
@@ -757,12 +759,12 @@ export class Game {
       wann.set(line, ++this.chatNr);
     }
     // (auch die Stadt eines Grußes würfelt der Zufall des Chats: fillTemplate fände sonst eine Lücke und würfelte selbst)
-    return untag(line).replace(/\{city\}/g, () => CHAT_CITIES[Math.floor(rnd() * CHAT_CITIES.length)]);
+    return line.replace(/\{city\}/g, () => CHAT_CITIES[Math.floor(rnd() * CHAT_CITIES.length)]);
   }
 
   /** Stand der Satz eben erst im Chat, unter den letzten CHAT_EBEN, die er aus einem Vorrat nahm? */
   eben(line) {
-    return this.chatNr - (this.chatWann.get(line) ?? -Infinity) < CHAT_EBEN;
+    return this.chatNr - (this.chatWann.get(untag(line)) ?? -Infinity) < CHAT_EBEN;
   }
 
   /** Gilt jedes Stichwort, mit dem der Satz beginnt? (FACTS; ohne Stichwort immer) */
