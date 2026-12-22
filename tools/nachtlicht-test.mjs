@@ -70,6 +70,19 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
     ok(b.v <= 0.5 * a.v, `Cockpit, ${a.name} (${m.type}): nachts ${b.v.toFixed(3)}, am Tag ${a.v.toFixed(3)} – es bleibt taghell`);
   }
   ok(n >= 15 && [...tag.keys()].filter((m) => m.envMap).length === 4, `Cockpit: ${n} Materialien verglichen, darunter die vier mit eigenem Umgebungsbild`);
+  // Dieselbe Verwechslung andersherum: Material ohne eigenes envMap bekommt von three.js die Stärke der Szene, sein
+  // envMapIntensity wirkt nicht. Wer es liest und damit weiterrechnet, rechnet mit einer toten Zahl (R60-L13: die trockene
+  // Fahrbahn unter den Dächern der Terminals war im Regen fast schwarz). Lesen darf es nur, wer ein eigenes envMap setzt.
+  const liest = [];
+  for (const f of readdirSync(new URL('../src/', import.meta.url), { recursive: true })) {
+    if (!f.endsWith('.js')) continue;
+    const text = readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
+    if (/\.envMap = (?!null)/.test(text)) continue;
+    text.split('\n').forEach((z, i) => {
+      if (/\.envMapIntensity\b/.test(z) && !/^\s*(\/\/|\*)/.test(z) && !/\.envMapIntensity\s*=[^=]/.test(z)) liest.push(`${f}:${i + 1}`);
+    });
+  }
+  ok(!liest.length, `envMapIntensity gelesen, wo es nicht wirkt (kein eigenes envMap): ${liest.join(', ')}`);
   // am Tag ist alles wie vor dem Tag-Nacht-Wechsel
   const { gloss, satin, paint, hood } = c.MS;
   stand(0);

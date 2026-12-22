@@ -341,13 +341,13 @@ const zahl6 = { richtungen: 0 };
   document.createElement = ce;
   mats.setWet(1);
   const nassAsphalt = mats.asphalt.roughness;
-  // die trockenen Werte: wie road.js wetAsphalt bei Nässe 0 (Rauheit, Farbe und Spiegelung relativ zu nass)
+  // die trockenen Werte: wie road.js wetAsphalt bei Nässe 0 (Rauheit, Farbe relativ zu nass)
   const tr = { roughness: 0, envMapIntensity: 0, color: new THREE.Color() };
   wetAsphalt(tr, 0);
   const u = mats.asphalt.userData.trocken.value;
-  ok(Math.abs(u.x - tr.roughness) < 1e-6 && Math.abs(u.y * mats.asphalt.color.r - tr.color.r) < 1e-6 && Math.abs(u.z * mats.asphalt.envMapIntensity - tr.envMapIntensity) < 1e-6, `trockene Werte des Asphalts ${u.toArray()} statt Rauheit ${tr.roughness}, Farbe ${tr.color.r}, Spiegelung ${tr.envMapIntensity}`);
+  ok(Math.abs(u.x - tr.roughness) < 1e-6 && Math.abs(u.y * mats.asphalt.color.r - tr.color.r) < 1e-6, `trockene Werte des Asphalts ${u.toArray()} statt Rauheit ${tr.roughness}, Farbe ${tr.color.r}`);
   ok(nassAsphalt < ASPHALT.roughness - 0.3, `nasser Asphalt nicht glatter (${nassAsphalt})`);
-  // der Shader: Kästen und trockene Werte kommen an, Rauheit, Farbe und Spiegelung werden gemischt (three.js-Bausteine da)
+  // der Shader: Kästen und trockene Werte kommen an, Rauheit und Farbe werden gemischt (three.js-Bausteine da)
   for (const [name, m] of [['Asphalt', mats.asphalt], ['Asphalt darunter', mats.asphaltUnder], ['Markierung', mats.mark], ['Markierung 2', mats.mark2]]) {
     const lib = THREE.ShaderLib.standard;
     const sh = { uniforms: THREE.UniformsUtils.clone(lib.uniforms), vertexShader: lib.vertexShader, fragmentShader: lib.fragmentShader };
@@ -355,7 +355,12 @@ const zahl6 = { richtungen: 0 };
     ok(sh.uniforms.uTrocken === mats.trockenU.uTrocken && sh.uniforms.uDry && sh.uniforms.uDry.value === m.userData.trocken.value, `${name}: Uniforms uTrocken/uDry fehlen im Shader`);
     ok(/vTrocken = vec2\(-trockenW\.z, trockenW\.x\)/.test(sh.vertexShader), `${name}: Vertex-Shader ohne Lage vTrocken`);
     ok(sh.fragmentShader.includes('roughnessFactor = mix(roughnessFactor, uDry.x, trockenK)') && sh.fragmentShader.includes('diffuseColor.rgb *= mix(1.0, uDry.y, trockenK)'), `${name}: Fragment-Shader mischt Rauheit bzw. Farbe nicht`);
-    ok((sh.fragmentShader.match(/envMapIntensity \* trockenEnv;/g) || []).length === 3 && !sh.fragmentShader.includes('#include <envmap_physical_pars_fragment>'), `${name}: Spiegelung nicht gemischt (three.js-Baustein envmap_physical_pars_fragment geändert?)`);
+    // Himmelslicht und Spiegelung unter dem Dach wie auf derselben Fahrbahn bei trockenem Wetter. three.js nimmt das
+    // envMapIntensity des Materials nur, wenn es ein eigenes envMap hat, sonst das der Szene, nass wie trocken; der
+    // Shader darf dann nichts dazurechnen (R60-L13: mal 0,2, unter jedem Dach lag im Regen ein fast schwarzer Streifen)
+    const wirkt = (x) => (m.envMap ? x.envMapIntensity : 1);
+    const dazu = /envMapIntensity\s*\*\s*\w/.test(sh.fragmentShader) ? m.userData.trocken.value.z : 1;
+    ok(Math.abs(wirkt(m) * dazu - wirkt(tr)) < 1e-6, `${name}: unter dem Dach ${(wirkt(m) * dazu).toFixed(2)} vom Himmelslicht, trocken ${wirkt(tr).toFixed(2)}`);
     ok(m.customProgramCacheKey() !== 'curved-world' && /trocken/.test(m.customProgramCacheKey()), `${name}: Programm teilt sich den Schlüssel mit ungepatchten Materialien (${m.customProgramCacheKey()})`);
   }
   const rain = new Rain(new THREE.Scene(), 50);
