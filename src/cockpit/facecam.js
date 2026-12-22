@@ -13,7 +13,7 @@ import { buildMiniAdam } from '../models/miniAdam.js';
 import { plush } from '../models/plushMaterial.js';
 import { GAZE } from '../models/adamMimic.js';
 import { rayBall, spacing, toGeometry, sell, ell, smin, smax } from '../models/softMesh.js';
-import { bildTyp } from '../farbpuffer.js';
+import { bildZiel } from '../farbpuffer.js';
 import { sunUniforms } from '../curve.js';
 import { KABINE_NACHT } from '../game/tageszeit.js';
 
@@ -406,7 +406,7 @@ export class Facecam {
     this.shakeQ = new THREE.Quaternion();
 
     // --- Zielbild und Anzeige ---
-    this.rt = new THREE.WebGLRenderTarget(384, 216, { type: bildTyp(), samples: 2 });
+    this.rt = bildZiel(384, 216, { samples: 2 });
     this.ready = false;
     // Spielzeit der letzten Aufnahme (vom Aufrufer gesetzt)
     this.shotT = -1;
