@@ -80,7 +80,8 @@ function hausfassaden() {
   const typen = new Set();
   const wand = b => b.m.elements.join(',');
   let balken, fenster, oberlicht;
-  let scheiben = 0, tueren = 0;
+  let scheiben = 0, tueren = 0, fugen = 0;
+  const gleicheEcke = (a, b) => a.every((v, i) => Math.fround(v) === Math.fround(b[i]));
   try {
     teil.quad = function (a, b, c, d, farbe, opt) {
       if (this === this.bau.G && farbe === PAL.timber) balken.push({ w: wand(this.bau), p: [a, b, c, d] });
@@ -123,6 +124,17 @@ function hausfassaden() {
       }
       if (!balken.length) continue;
       typen.add(name);
+      // Durchgehende waagerechte Balken ober- und unterhalb einer Fuge
+      // brauchen dieselben Eckpunkte, auch an der Schwelle des Giebels.
+      const riegel = balken.filter(({ p: [a, b] }) => a[1] === b[1] && a[0] < 0 && b[0] > 0);
+      for (const { w, p: [a, b] } of riegel) {
+        const unten = riegel.find(r => r.w === w && Math.abs(r.p[2][1] - a[1]) < 1e-6);
+        if (!unten) continue;
+        fugen++;
+        if (!gleicheEcke(a, unten.p[3]) || !gleicheEcke(b, unten.p[2])) {
+          fehler.push(name + (fern ? ' fern' : ' nah') + ' – versetzte Balkenkanten auf ' + a[1].toFixed(2) + ' m Höhe');
+        }
+      }
       const treffer = fenster.filter(f => balken.some(b => b.w === f.w && schnitt(b.p, f.p)));
       if (treffer.length) fehler.push(name + (fern ? ' fern' : ' nah') + ' – Balken in ' + treffer.length + ' Fenstern');
     }
@@ -132,8 +144,8 @@ function hausfassaden() {
     Bau.prototype.door = door;
   }
   assert.ok(typen.has('timberHouse1') && typen.has('timberHouse2') && typen.has('inn') && [...typen].some(t => t.endsWith('@fachwerk')));
-  assert.ok(scheiben && tueren);
-  console.log(typen.size + ' Fachwerktypen, ' + scheiben + ' Scheiben und ' + tueren + ' Oberlichter geprüft');
+  assert.ok(scheiben && tueren && fugen);
+  console.log(typen.size + ' Fachwerktypen, ' + fugen + ' Balkenfugen, ' + scheiben + ' Scheiben und ' + tueren + ' Oberlichter geprüft');
 }
 
 function dreiecke(geo, pruefe) {
