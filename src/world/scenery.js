@@ -1176,7 +1176,7 @@ export class Scenery {
         break;
       case 'blitzer':
         obj = this.acquire('blitzer', () => this.makeBlitzer());
-        obj.userData.flash.material.color.setScalar(1); // falls eine Fahrt mitten im Blitz endete
+        obj.userData.flash.material.emissiveIntensity = 0; // falls eine Fahrt mitten im Blitz endete
         obj.position.set(ROAD.right + 1.6, 0, z);
         break;
       // Tempo-Schild wie im Land (data.art, world/tempo-land.js; data.limit schon in der Einheit des Landes)
@@ -1950,7 +1950,8 @@ export class Scenery {
     // Ort (kit/street.js speedCamera): ein Kennzeichen des Blitzers, kein Fensterglas (curve.js W.glas)
     const win = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.5), W.std({ ...FRONT, color: 0x101418, metalness: 0.3, roughness: 0.1 }));
     win.position.set(0, 2.2, 0.29);
-    const flash = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.2), W.basic({ ...FRONT, color: 0xffffff }));
+    // die Blitzscheibe: weiß im Licht der Umgebung (nachts dunkel), hell nur im Blitz (flashBlitzer)
+    const flash = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.2), W.std({ ...FRONT, color: 0xffffff, roughness: 0.3, emissive: 0xffffff, emissiveIntensity: 0 }));
     flash.position.set(0, 1.75, 0.29);
     g.add(body, win, flash);
     g.rotation.y = -0.35;
@@ -2239,7 +2240,7 @@ export class Scenery {
   flashBlitzer(on) {
     const pool = this.pools.get('blitzer') || [];
     for (const b of pool) {
-      if (b.userData.active) b.userData.flash.material.color.setScalar(on ? 30 : 1);
+      if (b.userData.active) b.userData.flash.material.emissiveIntensity = on ? 30 : 0;
     }
   }
 }
