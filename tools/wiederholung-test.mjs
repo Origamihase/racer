@@ -19,7 +19,10 @@
 //      solange einer der Vorräte noch einen frischen hat. Hat der Vorrat zur Stimmung selbst einen, kommt der Satz von
 //      dort. Kurze Rufe („zzz“) merkt sich der Chat nicht: Sie kommen so oft, wie sie im Vorrat stehen, und füllen nicht
 //      die Lücke. Und der übrige Stream bleibt derselbe, der Chat zieht dafür nichts aus Math.random.
+//   8. Megafon (alle 15 Sekunden zu haben): zwölf Rufe, zwölf verschiedene Antworten. Und was im Stream immer wieder
+//      vorkommt, schöpft aus einem Vorrat der Datentabellen, nicht aus zwei, drei Sätzen im Code (22.12.2026).
 //   node tools/wiederholung-test.mjs
+import { readFileSync } from 'node:fs';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { PLAUDER_RUHE } from '../src/game/parts/stream.js';
 import { STAMM_CFG, Stammgaeste } from '../src/game/stamm.js';
@@ -29,7 +32,7 @@ import { FLEETBALL, GLUECKSRAD } from '../src/data-memes.js';
 import { FACTS, untag } from '../src/game/game.js';
 import { mulberry32 } from '../src/util.js';
 import { vielfahrer } from './lib/gluecksrad.mjs';
-import { alleTexte } from './lib/quelltexte.mjs';
+import { alleTexte, dateien } from './lib/quelltexte.mjs';
 
 let fails = 0;
 let checks = 0;
@@ -431,6 +434,34 @@ const ok = (cond, msg) => {
   const ohne = stream(5, DRIVERS.zuegig, 25, (g, pool) => g.chatLine(pool) || g.chatLine(CHAT.ambient));
   ok(rest(mit) === rest(ohne), 'Geplauder: Die Ruhe zwischen gleichen Sätzen ändert den übrigen Stream');
   console.log(`Geplauder: ${n} Sätze in drei Stunden, ${zuFrueh} zu früh wieder, ${erschoepft} ohne frischen Satz, ${kurz} kurze Rufe (erwartet ${kurzSoll.toFixed(0)})`);
+}
+
+// --- 8. Auf Knopfdruck --------------------------------------------------------------------------------------------
+// Bis 22.12.2026 antwortete der Chat auf das Megafon mit einem von drei Sätzen, die fest im Code standen: Beim vierten Ruf
+// las man den ersten zum zweiten Mal. Genauso bei Leitplanke, überholter Polizei, links ohne Freigabe, Funkloch mit
+// Satellitenschüssel und nach dem Regen.
+{
+  const S = makeStream({ seed: 4, endless: true, driver: DRIVERS.mittel });
+  const g = S.game;
+  const antworten = [];
+  for (let i = 0; i < 12; i++) {
+    S.step(16);
+    const vorher = S.log.chat.length;
+    g.useMegafon();
+    if (S.log.chat.length > vorher) antworten.push(S.log.chat.at(-1).text);
+  }
+  ok(antworten.length === 12, `Megafon: ${antworten.length} Antworten auf zwölf Rufe – prüft der Abschnitt noch?`);
+  ok(new Set(antworten).size === antworten.length, `Megafon: zwölf Rufe, nur ${new Set(antworten).size} verschiedene Antworten: ${[...new Set(antworten)].join(' · ')}`);
+  // Listen im Code: nur für Momente, die ein Stream selten oder nie hat (erster Satz der Liste)
+  const SELTEN = [
+    'SIEGEN!', 'Siegen wurde überboten. Wie immer 😂', // jemand bietet Siegen, jemand überbietet es
+    'Walte Walte Walte Walte', 'SIEGEN!!! Es ist tatsächlich passiert 😱', 'Diesmal die richtige Bude! 🌭', // Ankunft an diesem einen Ort
+    'TRIER!!! Wir sind wirklich in Trier 😱🍷', 'HOLGER! HOLGER! 📣',
+  ];
+  const listen = dateien('src/game').flatMap((d) => [...readFileSync(new URL('../' + d, import.meta.url), 'utf8').matchAll(/\b(?:chatLine|burst)\(\[\s*(['"`])((?:\\.|(?!\1).)*)\1/g)].map((m) => [d, m[2]]));
+  for (const [d, satz] of listen) ok(SELTEN.includes(satz), `${d}: Der Chat schöpft aus einer Liste im Code („${satz}“ …) – gehört als Vorrat nach src/data-chat.js`);
+  for (const satz of SELTEN) ok(listen.some(([, t]) => t === satz), `Liste „${satz}“ gibt es im Code nicht mehr: Ausnahme streichen`);
+  console.log(`Megafon: ${antworten.length} Rufe, ${new Set(antworten).size} verschiedene Antworten; ${listen.length} Listen im Code`);
 }
 
 console.log(`${checks} Prüfungen, ${fails} Fehler`);

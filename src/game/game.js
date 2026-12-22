@@ -1151,7 +1151,7 @@ export class Game {
           this.scrapeT = this.t;
           this.eco.cheer(e.hard ? 'scrapeHard' : 'scrape');
         }
-        if (e.hard && !bake && chance(0.4)) this.chat(this.chatLine(['Leitplanke! 😬', 'Uff, die Leitplanke', 'Kratz kratz']));
+        if (e.hard && !bake && chance(0.4)) this.chat(this.chatLine(CHAT.leitplanke));
       } else if (e.type === 'understeer' && this.t > (this.understeerSaid ?? -99) + 25) {
         // zu schnell für die Kurve: OMI sagt es freundlich (höchstens alle 25 s)
         this.understeerSaid = this.t;
@@ -1225,7 +1225,7 @@ export class Game {
       else if (e.type === 'nearMiss') this.onNearMiss(e);
       else if (e.type === 'passSchwer') this.muster.passed();
       else if (e.type === 'passPolice') {
-        this.chat(this.chatLine(['Polizei überholt?! Mutig! 😅', 'Tschüss Polizei Gifhorn 👋', 'Das gibt einen Eintrag ins Fahrtenbuch']));
+        this.chat(this.chatLine(CHAT.polizeiVorbei));
       }
     }
     if (this.over) return;
@@ -1394,7 +1394,7 @@ export class Game {
     this.eco.cheer('megafon');
     this.onMood('megafon', 2.6);
     this.ui.toast(n ? `📢 ${n} Fahrzeug${n > 1 ? 'e machen' : ' macht'} Platz` : '📢 Durchsage!', 'info');
-    this.chat(this.chatLine(['Wie in Gifhorn 📢', 'MEGAFON 😂', 'Platz da!']));
+    this.chat(this.chatLine(CHAT.megafon));
   }
 
   // --- Unfälle -------------------------------------------------------------------------------

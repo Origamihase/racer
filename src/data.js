@@ -228,6 +228,9 @@ export const BAUSTELLE_LINES = {
     'Keine Bake berührt! „Wir brechen gerade den … Rekord.“ 🏆',
     'Keine Bake berührt! „Leute, immer verantwortungsvoll fahren“ 👏',
     'Sauber durch! „Aber schon eine schöne Baustelle.“ 🚧😍',
+    '„Der war richtig knapp. Ein Millimeter.“ 🚧😅',
+    'Keine Bake berührt! „Diese deutsche Präzision“, wie damals beim Döner 🥙🚧',
+    'Alle Baken stehen noch! „Ey, einmal Applaus für Adam.“ 👏🚧',
   ],
   cleanFast: ['Und das mit Tempo! 🔥', 'Sauber UND schnell 😱', 'Baustellen-Rennfahrer 🏁', 'Keine Bake, volles Tempo 👏',
     '„Oh, das ging ja schnell.“ Und keine Bake berührt 🏁',
@@ -244,6 +247,7 @@ export const BAUSTELLE_LINES = {
     '„Wir haben abgerissen. Im wahrsten Sinne des Wortes. Nicht alles, aber ein bisschen.“ 🚧😂',
     '{baken} umsortiert: „Wie viel habe ich unordentlich gemacht?“ 🙈',
     '„Oh nein, Abbruch wieder. Wir müssen komplett neu drehen jetzt.“ 🎬😂',
+    '„Ich glaube, ich fasse keine Verkehrsschilder mehr an heute. Ist mir zu gefährlich.“ 🚧😂',
   ],
 };
 
@@ -892,6 +896,8 @@ export const CHAT = {
   nearMissSerie: ['Der ist heute nicht zu bremsen 🔥', 'Slalom-Weltmeister! 🏆', 'CLIP IT, CLIP IT, CLIP IT 🎬',
     'Ich kann nicht hinsehen 🙈', 'Das ist kein Stream, das ist ein Actionfilm 🎬', 'Mini Adam im Tunnel 🌀', 'WAS GEHT HIER AB 😱🔥',
     'Mods, sichert den Clip!', 'Schon wieder?! 😂', 'Fahrschule Mini Adam, Kapitel Einfädeln', 'Ich brauch einen Bananensaft 🍌'],
+  // acht Sekunden nach einem Schauer (Game.updateWeather)
+  rainEnd: ['Endlich trocken ☀️', 'Regen vorbei!', 'Der Wischer hat sich erholt'],
   rainStart: ['Regen 🌧', 'Jetzt wird es spannend', 'Wischer.exe reagiert nicht', 'Auto-Wischer (Beta) 😂',
     'Der Herr mit den Schirmen freut sich', 'Regen! Jetzt wird der Chat wach', 'Alle ans Fenster, es regnet 👀'],
   wiper: ['Der Wischer zuckt wieder 😂', 'Der Wischer wischt nicht, der winkt nur', 'Software-Update wann?',
@@ -909,6 +915,10 @@ export const CHAT = {
     'Fehlalarm, weiterfahren'],
   police: ['POLIZEI GIFHORN 🚓', 'Polizei Gifhorn kommt!', 'Ich hab nichts gemacht! 😇',
     'Wahrscheinlich ein Gruß aus der Küche, von der Polizei 👮', '👮👮👮', 'Wer hat die Polizei Gifhorn gerufen? 😂'],
+  // Mini Adam überholt einen Streifenwagen
+  polizeiVorbei: ['Polizei überholt?! Mutig! 😅', 'Tschüss Polizei Gifhorn 👋', 'Das gibt einen Eintrag ins Fahrtenbuch'],
+  // links ohne Freischaltung (Rechtsfahrgebot)
+  rechtsFahren: ['Rechts fahren! 😅', 'Rechtsfahrgebot!', 'Polizei Gifhorn kommt …'],
   // Mini Adam hat die Polizei Gifhorn gerammt und ist verhaftet (game.js arrest; der Eigentümer, 17.12.2026). Belege im
   // Wissensarchiv: Wiki „Polizei Gifhorn“ (Insider seit 28.09.2017, Führung durch die Polizeiinspektion 10.05.2018),
   // YouTube NBVLj5IbtZ0 „Wie ist es in einer Arrestzelle?“ (Adam in der Gewahrsamszelle: „ich habe kooperiert“),
@@ -920,6 +930,8 @@ export const CHAT = {
     'Lösch alle Frequenzen! 📡', 'Mehr SIM-Karten! 📶', 'War das wieder der Hausmeister von La Famila? 📡'],
   funklochBack: ['✔️', '✔️', '✔️ Bild ist wieder da', 'Da ist es wieder ✔️', 'IST DAS LIVE?? 🤨',
     'Funkloch vorbei. Tschüss, du Betrüger!', 'Und wir streamen wieder in Full HD! 🎶'],
+  // ein Funkloch, aber die Satellitenschüssel ist an Bord
+  satellit: ['Satellit sei Dank: kein Funkloch 🛰️', 'Bild bleibt stabil ✔️', 'Schüssel 🔥'],
   frog: ['🐸', '🐸🐸', 'Frosch!', '🐸 HDMI-Kabel?', 'Wackel mal am Kabel'],
   blitzer: ['📸', '„Ich bin berühmt, wollen Sie ein Foto mit mir?“ 📸', 'Das Foto kommt in einen Rahmen',
     'Tschüss, du Betrüger!', 'Teures Selfie'],
@@ -942,6 +954,8 @@ export const CHAT = {
   // „Bimmel hurra! 📯“ schon selbst
   hupe: ['HUP HUP', 'Hupkonzert!'],
   hupeSelbst: ['Bimmel hurra! 📯'],
+  // nach dem Megafon (Taste H, Game.useMegafon): Auf jede Durchsage antwortet einer
+  megafon: ['Wie in Gifhorn 📢', 'MEGAFON 😂', 'Platz da!'],
   trunk: ['Kofferraum auf! 😂', 'Was ist da drin?', 'Bitspende-Eskalation', 'Konfetti im Kofferraum?'],
   brunnen: ['BRUNNENTV!!!', 'Herr Schönnbrun!', 'Brunnen gesichtet! ⛲', 'Neue Folge BrunnenTV!'],
   elsa: ['ELSA!!! ❤🐟', 'Elsa ❤', 'Spirit-Animal gesichtet!', '👑🐟', 'Pssst, heute kein Fischbrötchen vor Elsa 🐟🙈'],
@@ -955,6 +969,8 @@ export const CHAT = {
     'Hauptsache voll 🔋', 'Preis recht fair bei dieser Station 😌', 'James rechnet schon 🤓',
     'Teuer, aber der Akku ist voll 😌', 'Ladestrom ✔️ Popcorn ✔️ weiter!', 'Ab sofort jede Fahrt nur 1 €. War Spaß 😂',
     'Volle Ladung für den Stream ⚡'],
+  // hart an der Leitplanke entlang
+  leitplanke: ['Leitplanke! 😬', 'Uff, die Leitplanke', 'Kratz kratz'],
   shoulder: ['Standstreifen?! 😱', 'Polizei Gifhorn!!', 'Das ist keine Fahrspur!'],
   fiveJobs: ['Job erledigt ✅', 'Weiter so!', 'Noch ein Job weniger', 'Versprochen ist versprochen 🤝',
     'Jetzt wird gezahlt 😂', 'Challenge geschafft!'],
@@ -1494,7 +1510,7 @@ export const STUDIO = {
 // Jede Durchsage hat einen Bezug zu SkylineTV LIVE (Eigentümer, 28.11.2026: „Random erfundene Durchsagen passen aber
 // nicht zum Projekt“): ein Insider, Meme, Running Gag, Bot oder Ort aus INSIDER.md und data-memes.js – nichts frei Erfundenes.
 export const DURCHSAGEN = [
-  { voice: 'kassandra', text: 'Treffen sich zwei Unterhosen. Fragt die eine: Warst du im Urlaub? Du bist so braun.' },
+  { voice: 'kassandra', text: 'Treffen sich zwei Unterhosen. Fragt die eine: Warst du im Urlaub? Du bist so braun.', adam: 'unterhose' },
   { voice: 'karla', text: 'Hallo Mini Adam, liebe Grüße aus {city}. Dachs grüßt Efeu.' },
   { voice: 'william', text: 'Mini Adam, bitte einmal hupen! Bimmel hurra!' },
   { voice: 'weronika', text: 'Hier spricht Meister Pünktlich. Ich bin in fünf Minuten da.' },
@@ -1565,7 +1581,7 @@ export const DURCHSAGEN = [
   // … Running Gags …
   { voice: 'kassandra', text: 'Liebe Grüße an Elsa! Sie steht bestimmt wieder irgendwo am Rand.' },
   { voice: 'weronika', text: 'Hier spricht Meister Pünktlich. Ich bin unterwegs, in Gedanken schon da.' },
-  { voice: 'karla', text: 'Dachs grüßt Efeu. Efeu grüßt zurück. Und der Chat grüßt alle beide.' },
+  { voice: 'karla', text: 'Dachs grüßt Efeu. Efeu grüßt zurück. Und der Chat grüßt alle beide.', adam: 'dachs' },
   { voice: 'william', text: 'Ringtennis ist der beste Sport der Welt! Wer widerspricht, muss hupen!' },
   { voice: 'kassandra', text: 'Achtung, Achtung. Die Bank in {city} ist frisch gestrichen. Farbe: geheim.' },
   { voice: 'kevin', text: 'Bimmel hurra, Bimmel hurra, Mini Adam ist wieder da!' },
@@ -1679,7 +1695,9 @@ export const DURCHSAGEN = [
   { voice: 'kevin', text: 'Heute am Stand: Scambetrugstüten! Der Warenwert ist immer höher als der Kaufpreis. Angeblich.' },
   { voice: 'karla', text: 'Willkommen zur Scam-Tombola! Hier gewinnt fast niemand. Das sagen wir ganz ehrlich.' },
   { voice: 'weronika', text: 'Slushi mit Pfand? Da ist kein Pfand drauf. Tschüss, du Betrüger!' },
-  { voice: 'kassandra', text: 'Der Pizzaautomat meldet: Münze genommen, keine Pizza. Ein klassischer Scambetrug.', when: 'laden' },
+  // (nach dem Laden: An der Säule selbst spricht keine Durchsage, mit dem Stichwort laden war sie bis zum 23.12.2026 nie
+  // zu hören)
+  { voice: 'kassandra', text: 'Der Pizzaautomat nahm die Münze und gab keine Pizza. Scambetrug! Gut, dass es Popcorn gab.', when: 'geladen' },
   { voice: 'william', text: 'Kaugummiwette! Ist unter zehn Ziehungen ein Scambetrug dabei?' },
   { voice: 'kassandra', text: 'Hallo Hannover! Die Frage der Messe bleibt: Geniale Erfindung oder Scambetrug?', when: 'hannover' },
   // Fischbrötchen (Innsbruck 08.08.2019: drei für achtzehn Euro, der Chat nannte es Wucher; die Ortsspende
@@ -1709,10 +1727,30 @@ export const DURCHSAGEN = [
   { voice: 'karla', text: 'Hey Mini Adam! Am Anfang war ich mir nicht sicher, aber du hast mich überzeugt.', adam: 'nett' },
   { voice: 'william', text: 'Abbruch! Abbruch nach der fünften Safety-Car-Phase in Brasilien!', when: 'rempler', adam: 'brasilien' },
   { voice: 'kevin', text: 'Hallo, ich bin Kevin! Wie geht es dir?', adam: 'kind' },
+  // … und der zweite Schwung, aus den Streams von März bis Juni 2018. Meister Pünktlich hat sich in Mainz verlaufen (im
+  // Original im Fernsehgarten), schimpft auf Malta und versteckt sich in Hamburg; im Café in Potsdam wollte ein Zuschauer
+  // bestellen (im Spiel nach dem Laden: Popcorn); in Magdeburg las die Box eine Kundenbewertung ihrer selbst vor; in
+  // Ingolstadt bedankte sich ein Taxi
+  { voice: 'weronika', text: 'Hier spricht Meister Pünktlich. Ich habe mich leider verlaufen. Könntest du mich abholen?', adam: 'verlaufen' },
+  { voice: 'weronika', text: 'Hier spricht Meister Pünktlich. Halte endlich deine Zusage ein! Ich bin langsam sauer auf dich.', adam: 'zusage' },
+  { voice: 'weronika', text: 'Ich bin ganz in eurer Nähe, doch ihr wisst nicht, wo. Findet mich! Gruß, Meister Pünktlich.', adam: 'suchen' },
+  { voice: 'karla', text: 'Hallo, können wir bitte Popcorn bestellen? Warum dauert das so lange in diesem Saftladen?', when: 'geladen', adam: 'saftladen' },
+  { voice: 'william', text: 'Achtung! Jeder, der mir auf den Kopf fasst, kriegt fünf Euro!', adam: 'kopf' },
+  { voice: 'kassandra', text: 'Sprachbefehl. Mini Adam, wie wird das Wetter heute?', adam: 'wetter' },
+  { voice: 'karla', text: 'Dieser Lautsprecher gefällt mir sehr gut und funktioniert auch einwandfrei.', adam: 'rezension' },
+  { voice: 'weronika', text: 'Mini Adam, in welcher Stadt hast du dein Eskalationspotenzial verloren? Bitte fahr da wieder hin!', when: 'mau', adam: 'botschaft' },
+  { voice: 'kassandra', text: 'Vielen Dank, dass Sie mit uns gefahren sind. Bitte bewerten Sie Ihr Taxi!', when: 'folge', adam: 'taxi' },
+  { voice: 'kassandra', text: 'Hier spricht Kassandra. Fräulein, bitte. Fräulein Kassandra.', adam: 'fraeulein' },
+  { voice: 'karla', text: 'Grüße an den Ehrenkameramann!', adam: 'ehrenkamera' },
+  // (Schärfe-Wettessen in Magdeburg; Unfug aus der Box in Potsdam; in Ingolstadt klang eine wie das Ende einer Serie: „Wird
+  // Adam mal wieder 8.263.000 Euro auszugeben haben, um diesen Livestream noch geiler zu machen?“)
+  { voice: 'kassandra', text: 'Wenn wir in dem Tempo weitermachen, werdet ihr heute nicht mehr fertig.', when: 'troedelt', adam: 'tempo' },
+  { voice: 'kevin', text: 'Achtung, Achtung! Hör mal zu. Der Browser heißt Gurgelstrom.', adam: 'gurgelstrom' },
+  { voice: 'karla', text: 'Wird Mini Adam wieder acht Millionen ausgeben, damit der Stream geiler wird?', when: 'folge', adam: 'millionen' },
   // Linksverkehr (Besitzer, 08.12.2026, Idee 9): die Box im Malta-Stream vom 07.06.2018, 1:56:04
   // (https://youtu.be/XuR-yL3Ily0?t=6964), wörtlich (gekürzt um „Achtung, Achtung!“ und „Fahren Sie sofort links ran.“,
   // damit sie auf die Karte passt); nur, wo links gefahren wird (game/linksfahrt.js)
-  { voice: 'kassandra', text: 'Hier spricht das Bundesamt für Güterverkehr. Sie sind linksseitig überladen.', when: 'linksverkehr' },
+  { voice: 'kassandra', text: 'Hier spricht das Bundesamt für Güterverkehr. Sie sind linksseitig überladen.', when: 'linksverkehr', adam: 'rucksack' },
 ];
 
 /**

@@ -367,6 +367,7 @@ export const ORT_CHAT = {
     '„Adam in der Hauptstadt Berlin. Das haben selbst die Deutschen nicht verdient.“ 😅',
     'Wichtigste Frage in Berlin, wie überall 2017: Gibt es da einen Ringtennis-Verein? 🎾',
     '[drin] Kein Parkplatz? Chat-Tipp von 2017: Taxischild aufs Dach, dann geht zweite Reihe 🚕',
+    'Zwei Spender 2017: „Berlin ist nicht langweilig“ und „Berlin hatten wir schon langweilig“ ⚔️',
   ],
   Bern: [
     'Bern! Zum Hero Fest kam Adam 2022, 2023 und 2025 🦸',
@@ -589,6 +590,7 @@ export const ORT_CHAT = {
     'Jemand im Park fragt, ob Adam jedes Mal Buxtehude erkundet. „Nee, zum Glück nicht“ 😬',
     '„Das machen wir immer so hier in Buxtehude. Das ist die Buxtehude-Jugend.“ 😎',
     '94 € im Spielzeugladen von Buxtehude. Und Kinder waren gar keine dabei 🧸😅',
+    'Buxtehude 2017: „1213 Abonnenten.“ – „Wie viel gucken?“ – „1213 hoffentlich.“ 🥹😂',
   ],
   'Béziers': [
     'Béziers: Tag 4 von 8, Halbzeit der Liegeradtour. Nächster Halt Narbonne 🗺️',
@@ -686,6 +688,7 @@ export const ORT_CHAT = {
     'Coburg bei minus zwölf Grad. Der Chat taufte Adam den Zitteraal von Coburg 🥶',
     'Coburg 2017: Der ganze Ort in Wintermänteln, und einer läuft in kurzer Hose vorbei 🩳🥶',
     'Chat-Plan für Coburg: ein Walk of Fame aus Kreide mit genau zwei Sternen ⭐⭐',
+    'Coburger Ladenzettel, Adam prüft: „Das ist soweit alles richtig von der Rechtschreibung.“ ✅',
   ],
   Cochem: [
     'Cochem 2020: der allererste Stream aus einer Sesselbahn 🚡',
@@ -720,6 +723,7 @@ export const ORT_CHAT = {
     'Danzig: Wer hat gespendet? Adam zum Sprachstudio: „Am Ende warst du es selbst.“ 🤫😂',
     'Danzig: Der Chat wählt die Sprache fürs BrunnenTV. Polnisch gewinnt knapp vor Türkisch ⛲',
     'Danzig 2017: Wer ein polnisches Lied singt, kriegt ein Lebkuchenherz. Für 99 Cent 💝🎤',
+    'Chat-Wortspiel des Abends, Danzig 2017: „Die Gdansken sind frei.“ 🎶😂',
   ],
   Darmstadt: [
     '[unterwegs] Darmstadt: Der Chat spulte mal eine ganze Folge zurück, bis zur gefallenen Eiswaffel 🍦',
@@ -796,6 +800,8 @@ export const ORT_CHAT = {
     'Dortmund: „Wissen Sie, wo man feiern kann? … Oder wo man Margarine kaufen kann?“ 🧈😂',
     'Dortmund: 20 Kräuterbonbons stehen auf der Tüte, zwei sind drin. Scambetrug to go 🍬',
     'Dortmund: Adam schiebt Frau Avatar im Karton, die „Transportmöglichkeit der Zukunft“ 📦',
+    'Adam 2017: „… dieses Schild gefunden und dann dachte ich mir, gut, wir sind in Dortmund.“ 😂',
+    'Dortmund: Taxifahrer kann „wahrscheinlich diesen Dialog nicht in sein Navi eingeben“ 🚕😂',
   ],
   Dreieich: [
     'Dreieich 2026: Ausflug zum „schlimmsten Bahnübergang Deutschlands“ 🚧',
@@ -870,7 +876,6 @@ export const ORT_CHAT = {
     '[drin] Der Nachbarort heißt Sorge. Von Sorge nach Elend, passt 😅',
     '[netz] Elend: Netz „nur Notrufe, zwei Striche“, aber trotzdem in Full HD 📶',
     'Elend hat einen eigenen Ringtennisverein. Pflichtfrage erledigt 🎾',
-    '„Ich möchte die Zuschauer auf eine Reise nehmen, die nicht in Elend endet“ 😂',
     'Netz in Kapstadt top: „Wir sind in Kapstadt und nicht im Elend“ 📡',
     'Elend, minus 13 Grad, und Adam macht erst mal einen gemütlichen Rundgang 🥶',
     'In Elend stand eine Box, die auf Knopfdruck quatschte. Selbst programmiert von Adam 🔊😄',
@@ -912,6 +917,7 @@ export const ORT_CHAT = {
     'Erfurt: „Ich wollte die Enten anlocken, nicht euch.“ Mit einem Quietschschwein 🐷🦆',
     'Erfurter Cosplay-Messe: Die Umarmung galt gar nicht Adam. Kurz mal so tun, als wär nix 🤗😅',
     'Erfurt 2024: Adam verspricht einer Cosplayerin „eine Kontaktlinsenschutzfolie“ 👁️😂',
+    'Erfurter Verbotsschild 2017: Pommes ja, Döner ja, „nur ein Eis durchgestrichen“ 🍦😂',
   ],
   Erkelenz: [
     'Erkelenz 2023: Adam steht am Rand vom Tagebau. Das tiefste Schlagloch von NRW 🕳️😳',
@@ -950,6 +956,7 @@ export const ORT_CHAT = {
     'Essen 2018, Popcorn für den Guide. Auf der Quittung steht: bewirtete Person Nussstulle 🍿',
     'Klangplatte in Essen: „Das war der Jingle zu SkylineTV LIVE.“ Und gleich nochmal 🔔',
     'Essen: Adam findet auf einem Schild ein Leerzeichen zu viel. Der Tag ist gerettet 🧐',
+    'Adam 2017 in Hamburg über Essen: „Dort gibt es auch was zu essen.“ 🍽️😂',
   ],
   Feldkirch: [
     'Feldkirch! Da hat ein Zuschauer Adam 2022 extra zum Weihnachtsmarkt gefahren 🎄',
@@ -1000,7 +1007,7 @@ export const ORT_CHAT = {
     'Um 3:20 Uhr im Zug heim nach Frankfurt: „Bei 320 km/h kann ich ganz gut schlafen“',
     '[drin] Halten die Autos hier am Zebrastreifen? Mainz ist ja das „Anti-Frankfurt“ 🚸',
     'Frankfurt: Wolkenkratzer als „völlig natürliche Orientierungspunkte“ 🏙️',
-    'Frankfurt! Adam versprach mal eine Wolkenkratzer-Tour, Höhen auswendig inklusive ☁️',
+    'Frankfurter Wolkenkratzer? Adam 2017: „… erzähle euch auswendig, wie hoch die sind.“ 🏙️',
     'Bubble Tea in Frankfurt? Laut Adam „alles vor sechs Jahren schon eingestellt worden“ 🧋',
     'Frankfurt im Herbst heißt Buchmesse! 📚',
     'Frankfurt! Planespotting am Flughafen wie 2021 ✈️',
@@ -1132,7 +1139,6 @@ export const ORT_CHAT = {
     'Adam in Genf: Croissants haben die Form einer Kirche von oben. Glaubt ihm nur keiner 🥐',
     'Genf, Auftrag vom Chat: Weg zur japanischen Botschaft. Empfohlen wurde ein Restaurant 🍣',
     'Kein Wasser im Genfer Brunnen? Adam hat angeblich sofort bei der Stadt angerufen 📞',
-    'Genf, viel Französisch später, sagt Adam nur noch: „Ich will nach Hause.“ 😅',
   ],
   Gera: [
     'Gera! Probe-Führerscheinprüfung 2022 … wär durchgefallen 🙈',
@@ -1173,6 +1179,8 @@ export const ORT_CHAT = {
     'Vor La Famila gibt es laut Adam sogar „einen Parkplatz für Hunde“ 🐶',
     'Einkaufswagenfestung vor La Famila? „Wir müssen uns nur an die Gesetze halten“ 🛒🏰',
     'Gifhorn 2017: Adam zahlt einem fremden Kind die Fahrt im Kinderauto. „Richtig rebellisch“ 🪙',
+    'Polizei Gifhorn hat 4,8 Sterne. Adam 2017: „Gibt es ja gar nicht.“ ⭐🚓',
+    'Magdeburg 2018: „Ich spende 60 Euro für Gifhorn.“ – „Nein, nicht mehr Gifhorn.“ 😂',
   ],
   'Gmund am Tegernsee': [
     'Gmund am Tegernsee 2020: ein ganzer Stream als Gruß vom See. Postkarten waren wohl aus 📮',
@@ -1189,6 +1197,9 @@ export const ORT_CHAT = {
     'Graz 2017 im Dauerregen: Plan im Eimer, aber immerhin hat Adam jetzt einen Schirm ☔',
     'BrunnenTV Graz: Zwei Leute wissen gar nichts. Der Dritte sagt: Schöner Brunnen! ⛲',
     '„In die Polizei reingehen. Das ist die beste Idee, die ich jemals im Stream hatte.“ Graz 🚓',
+    'Graz: Alle denken, da ist nichts frei. „Deswegen kriegt man … am besten den Parkplatz.“ 🅿️',
+    'BrunnenTV in Graz: „Ich trau mich nicht, ich weiß nicht, wie die das in Graz finden.“ ⛲😅',
+    'Graz im Regen: „… symbolisch diesen völlig kaputten Schirm jetzt überreichen“ ☂️😂',
   ],
   Greifswald: [
     'Wendelstein 7-X? Laut Adam „der berühmte Greifswalder Acker 7-X“ 🥔',
@@ -1307,6 +1318,8 @@ export const ORT_CHAT = {
     'Hamburg 2019: Für 20 Cent durfte man Adam fernsteuern. Früher war alles billiger 🎮',
     'Sogar in der Miniaturwelt in Hamburg hat Adam einen Brunnen gefunden. Klein, aber schön ⛲',
     'Schild nach Hamburg, mitten in Berlin. Adam 2017: „Wenn das mal kein Zeichen ist.“ 🪧',
+    'Hamburg: „Andere Städte haben ein ganzes Jahr einen Dom.“ – „Das verstehe ich auch nicht.“ 🎡',
+    'Chat 2018: „Wie viel Terabyte hat denn jetzt die Speicherstadt?“ 💾😂',
   ],
   Hameln: [
     'Adams Schwert aus Hameln? Blieb mit Namensgravur als Benefiz-Objekt da ⚔️',
@@ -1726,7 +1739,6 @@ export const ORT_CHAT = {
     'Köln 2017 kostete rund 700 €. Jeder hat seine 2 € in den Hut gepackt 🎩',
     'Weißt du noch? Domplatte 2017: das erste Mal Köln bei SkylineTV LIVE ⛪',
     'Köln 2018: nach 80 Minuten Schluss, Adam hatte selbst Tickets für eine Show 🎟️',
-    'Köln 2020 war nur Ersatz: Altschauerberg hatte kein LTE 📵',
     'Köln, Gamescom: die legendäre Rolltreppe! Da stand damals Bontana 🙌',
     'Gamescom 2023: bis zu 21.000 Partypeople gleichzeitig im Stream. Und heute? 👀',
     'Gamescom 2022: Für die Fans war Adam einfach der Typ von König Knolli 😂',
@@ -1895,6 +1907,7 @@ export const ORT_CHAT = {
     'King\'s Cross, London: Der Guide geht mit der Durchsagen-Box los. Dann sind beide weg 🔊😂',
     'BrunnenTV aus London, ganze Folge: „Willkommen bei BrunnenTV. Schöner Brunnen.“ Fertig ⛲',
     'Die Box sagt im Londoner Bus falsche Stationen an. Der Fahrer fährt zum Glück selbst 🚌',
+    'Londoner Bus 2018, echte Ansage oder Box? „War das eben auch schon echt?“ 🚌📢😂',
   ],
   'Los Angeles': [
     'Super Bowl in LA: Adam als „größter NFL-Fan“ … verwechselt Basketball und Football 😂',
@@ -1975,6 +1988,7 @@ export const ORT_CHAT = {
     'Angeblich entgeht Adam keine Durchsage. Magdeburg 2018: „Ich habe Fuchsohren“ 🦊',
     'Magdeburg 2018: Eine Durchsage liest die Rezension der eigenen Lautsprecherbox vor 🔊',
     'Magdeburg, Klemmbaustein-Stream 2018: Adam hält kurz das Raumschiff. Es war kurz 😱',
+    'Magdeburg, Brunnen: „Irgendwie ist meine Hose halb nass.“ – „Ich frag mich nur warum.“ 😂',
   ],
   Mailand: [
     'Mailand-Lektion: Da ist kein Käse drauf, sondern Mozzarella. Mozzarellaaaa 🍕',
@@ -2226,7 +2240,6 @@ export const ORT_CHAT = {
     '[unterwegs] Ziel Freiheitsstatue – „egal ob jetzt die echte oder irgendeine“ 🗽',
     'New York 2020, auf Englisch: „Hi, are you doing also a livestream like me?“ 📱',
     'Englischkurs in New York: „I\'m traveling a lot. I\'m always blinzling.“ 👀😂',
-    'New York 2024: Rabatt mit der Treuekarte. „Bin ich 65 Jahre alt oder was?“ 😂',
     'New York, „The Beam“ in luftiger Höhe: Adam nennt ihn nur noch den Scam-Balken 🏗️',
     'New York 2024: 20 $ für bunte Schokolinsen. „Das sind nur drei Stück gewesen“ 😳',
     'LED-Wand am Times Square, Adam ganz groß im Bild. Und die Leute? Alle am Telefonieren 📺',
@@ -2290,6 +2303,7 @@ export const ORT_CHAT = {
     'Nürnberg 2025: „Ich wusste doch nicht, dass auf der Straße auch mal Autos … fahren“ 🚌',
     'Food-Truck-Festival Nürnberg: IceBonbon wird zum Abkühlen in einem Laster geparkt 🚚🧊',
     'Nürnberg hat das ganze Jahr eine goldene Weihnachtspyramide? Nein, das ist der Brunnen ⛲😅',
+    'Ring am Schönen Brunnen in Nürnberg: „Jetzt hat die zweite Person dran gedreht.“ 💍⛲',
   ],
   'Offenbach am Main': [
     'Offenbach! „Ich wusste schon, dass Offenbach mit anpackt“ 💪',
@@ -2445,6 +2459,7 @@ export const ORT_CHAT = {
     'Weronika soll in Potsdam die Zuschauer zählen. Sie fängt an, alle 190 vorzulesen 🔢',
     'Potsdam 2018: „Winter ist Eskalation gestrichen.“ Offiziell von der Homepage entfernt ❄️',
     'Potsdam 2018: Adam fragt nach La Famila, der Passant versteht Family 😂🛒',
+    'Potsdam 2018, der Plan: „zum Filmpark Babelsberg fahren und den Eingang bewundern“ 🎬😂',
   ],
   Prag: [
     'Prag 2021: Spielemuseum mitten im Einkaufszentrum 🕹️',
@@ -2635,7 +2650,7 @@ export const ORT_CHAT = {
     'San Francisco! Wie oft wollte Adam 2022 in die Twitch-Zentrale? Mehrmals 😅',
     'Spiral-Rolltreppen in San Francisco. Adam als Bauherr: „Haben Sie runde Rolltreppen?“ 😂',
     'San Francisco 2022: Kopfhörer für 100 Euro, und plopp, ab in den Gully 🎧',
-    'Wassermassage am Pier, danach: „Ich bin neu geboren“ 💆',
+    'Massage am Pier: „Du musst halt ausblenden, wie viel Geld du gerade dafür bezahlst.“ 💆',
     'Tag eins in San Francisco endete „mit reichlich Scam-Bedrohung“ 🎰',
     'Golden Gate Bridge? „Sieht real gar nicht mal so schlecht aus“ 🌉',
     'San Francisco: Adam lobt den Winterdienst, besser als in Seattle. Es schneit dort nie ❄️',
@@ -2744,6 +2759,7 @@ export const ORT_CHAT = {
     'Adam 2017 in Danzig, ganz seriös: Er leite mehrere Supermärkte, alle in Siegen 😎🛒',
     'Siegen 2018: Nur ein Guide erlaubt. Dem nächsten bindet Adam zur Strafe den Schuh zu 👟',
     'Adam auf Malta, da fragt die Box das Handy nach dem Wetter in Siegen. 19 Grad, bewölkt 📱',
+    'Malta 2018: Einer nennt sich „Auf keinen Fall nach Siegen“ und spendet 2 €. Für Siegen 😂',
   ],
   'Singen (Hohentwiel)': [
     'Singen am Hohentwiel! 2022 VIP-Stream: ein Hotel aus dem Hotelexperiment buchen 🏨',
@@ -2769,7 +2785,7 @@ export const ORT_CHAT = {
   'SkylineTV-LIVE-Stadt': [
     'Adam 2018: „Ich würde so eine SkylineTV-LIVE-Stadt bauen.“ Bitte sehr, sie steht ❤️🏙️',
     '600 Straßen, nach Zuschauern benannt, „weil so viele habe ich eh nicht“. Typisch Adam 🪧',
-    'Modellstadt mit echtem Wasser: Adam liebt das. Bei ihm „würde das Ende böse enden“ 🚂💦',
+    'Modellstadt mit Brunnen! Adam 2018: „Ich liebe Modellbahn mit echtem Wasser“ 🚂💦',
   ],
   Slubice: [
     'Słubice! 2019 Doppelstream mit Frankfurt (Oder): Deutschland und Polen an einem Abend 🇵🇱',
@@ -2987,6 +3003,7 @@ export const ORT_CHAT = {
     'Adam kocht in Torfhaus mit Schnee: „Ich hol mal einen schönen Brocken von draußen“ ❄️🍝',
     'Glatteis in Torfhaus. Adam: „Ich kann mit dem 1000 Euro Mikrofon sliden“ 🎤',
     'Weihnachtsfeier Torfhaus: Adam sucht das Sprachstudio und findet es in der Sauna 🧖',
+    '[drin] „Wie viel Schnee liegt hier eigentlich im Sommer?“ – „Im Sommer gar nicht.“ ❄️😂',
   ],
   'Traben-Trarbach': [
     'Traben-Trarbach 2021: Moseltour-Finale im Gewerbegebiet Mont Royal. Glamourös 😅',
@@ -3081,6 +3098,7 @@ export const ORT_CHAT = {
     'Valletta 2018: Einer schreibt langweiligster Stream, einer bester Stream. Ausgeglichen ⚖️',
     'Münzen im Brunnen von Valletta. Theorie im Stream: Falschgeld, das die Polizei entsorgt 🪙⛲',
     'Malta 2018, Adam liest ein Schild sehr frei vor: „Zu Fuß gehen ist nicht erlaubt.“ 🚶😂',
+    'Der Brunnen vor Valletta: „Alter, so groß … weil das so ein riesen Objekt ist.“ ⛲😳',
   ],
   Vancouver: [
     'Vancouver 2023: erster Stream aus Kanada, gleich die Nummer 700 🇨🇦',
@@ -3149,7 +3167,7 @@ export const ORT_CHAT = {
     'Adam mäht in Wacken gratis den Rasen: „Wie gut das aussieht“ 🌱🤘',
     'Adam bei den Milchkühen von Wacken: „Wie fällt auf, wenn eine Kuh fehlt?“ 🐄🕵️',
     'Adams Regel: tagsüber nichts Süßes. Wacken, Eisbombe: „Naja, ist ja für den Stream“ 🍨',
-    'Wacken 2025, Akku mitten im Satz leer. Adam: „Das war keine Absicht“ 🔋😂',
+    'Wacken 2025: Interview weg, einer verdächtigt Adam, er hat geschnitten. Es war der Akku 🔋',
   ],
   Waldbreitbach: [
     'Weihnachtsbaumwerfen 2023! Laut Ergebnisliste hat Adam offenbar mitgeworfen 🎄',
@@ -3423,7 +3441,7 @@ export const LAND_CHAT = {
     'Dänemark! Adam vergaß 2023, „dass ihr hier andere Münzen habt“. Euro half nix 🪙',
   ],
   ES: [
-    'Spanien! Adams Versprechen aus Bilbao: Nächstes Mal sitzt das Spanisch 🇪🇸',
+    'Spanien! Adam in Bilbao: „Mein Spanisch ist scheiße. Es tut mir leid.“ 🇪🇸😂',
     'Spanien! Magnet heißt „magneto“. Adam: „Wie geil einfach ist das denn“ 🧲',
     'Spanien! Wie in Bilbao: „Jeder redet seine Sprache und keiner versteht sich.“ 🇪🇸',
   ],
@@ -3438,7 +3456,7 @@ export const LAND_CHAT = {
     'Frankreich 2026, Liegerad im tiefen Wasser: „Ey, aber meine Käppi ist trocken geblieben.“',
   ],
   GB: [
-    'Schottland 2018, laut Adam „mein einziger privater Urlaub …, glaube ich, in den letzten 80 Jahren“ 😂',
+    'Großbritannien! Da hat Adam „den längsten Selfie-Stick gekauft und einfliegen lassen“ 🤳✈️',
     '[land] England: Adam hat dort schon Bingo gespielt. Die Senioren waren extrem schnell 🎱',
   ],
   HR: [

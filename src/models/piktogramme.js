@@ -806,6 +806,82 @@ export const PIKTOGRAMME = {
     kasten(c, F.weiss, -0.2, -0.15, 0.4, 0.22, 0.02);
     zeichen(c, F.ziegel, 'ZU', 0, -0.03, 0.17);
   },
+  // Umzüge „auch ins zweite Erdgeschoss“: zwei Stockwerke, jedes mit eigener Haustür, Fußmatte und Schild „EG“
+  erdgeschoss(c) {
+    eck(c, F.dachrot, [[-0.5, -0.27], [-0.3, -0.5], [0.3, -0.5], [0.5, -0.27]]);
+    kasten(c, F.honig, -0.43, -0.27, 0.86, 0.75);
+    kasten(c, F.balken, -0.46, 0.09, 0.92, 0.035);
+    for (const y of [-0.27, 0.12]) {
+      kasten(c, F.tann, -0.33, y + 0.1, 0.2, 0.26);
+      rund(c, F.gold, -0.17, y + 0.24, 0.017);
+      kasten(c, F.ziegel, -0.36, y + 0.335, 0.26, 0.035, 0.01);
+      kasten(c, F.schiefer, 0.02, y + 0.13, 0.3, 0.16);
+      eck(c, F.glas, [[0.04, y + 0.27], [0.18, y + 0.15], [0.26, y + 0.15], [0.12, y + 0.27]]);
+      zeichen(c, F.tinte, 'EG', -0.23, y + 0.055, 0.085);
+    }
+  },
+  // „Kleinvieh macht auch Mett“: ein kleines Schwein, obendrauf ein Huhn
+  kleinvieh(c) {
+    for (const x of [-0.24, -0.12, 0.12, 0.24]) kasten(c, F.beere, x - 0.04, 0.24, 0.08, 0.2, 0.02);
+    bogen(c, F.pink, 0.035, -0.42, 0.06, 0.055, 0.4, 5.4);
+    rund(c, F.zucker, -0.03, 0.12, 0.36, 0.22);
+    rund(c, F.zucker, 0.3, 0.02, 0.17, 0.16);
+    for (const x of [0.2, 0.33]) eck(c, F.pink, [[x, -0.09], [x + 0.09, -0.2], [x + 0.12, -0.06]]);
+    rund(c, F.pink, 0.44, 0.06, 0.06, 0.075);
+    for (const y of [0.035, 0.085]) rund(c, F.beere, 0.455, y, 0.012, 0.016);
+    rund(c, F.tinte, 0.33, -0.02, 0.022);
+    // das Huhn
+    for (const x of [-0.15, -0.08]) strich(c, F.orange, 0.018, [[x, -0.16], [x, -0.09]]);
+    eck(c, F.creme, [[-0.3, -0.42], [-0.17, -0.34], [-0.05, -0.32], [-0.03, -0.22], [-0.12, -0.14], [-0.22, -0.18]]);
+    rund(c, F.creme, 0.0, -0.4, 0.065);
+    eck(c, F.creme, [[-0.09, -0.3], [-0.05, -0.42], [0.06, -0.38], [0.01, -0.2]]);
+    eck(c, F.orange, [[0.055, -0.42], [0.12, -0.39], [0.055, -0.36]]);
+    for (const x of [-0.03, 0.01]) rund(c, F.rot, x, -0.47, 0.025);
+    rund(c, F.tinte, 0.02, -0.41, 0.013);
+  },
+  // „Schalten Sie Ihr Fernsehgerät ein“: die Universalfernbedienung, sie funkt
+  fernbedienung(c) {
+    for (const r of [0.13, 0.22, 0.31]) bogen(c, F.rot, 0.04, 0.17, -0.3, r, -Math.PI / 4 - 0.55, -Math.PI / 4 + 0.55);
+    c.save();
+    c.rotate(0.62);
+    kasten(c, F.nacht, -0.13, -0.42, 0.26, 0.86, 0.06);
+    kasten(c, F.rost, -0.07, -0.42, 0.14, 0.035);
+    rund(c, F.rot, -0.06, -0.31, 0.04);
+    for (let i = 0; i < 9; i++) rund(c, F.hell, -0.07 + (i % 3) * 0.07, -0.18 + Math.floor(i / 3) * 0.085, 0.025);
+    kasten(c, F.gelb, -0.085, 0.1, 0.055, 0.11, 0.02);
+    kasten(c, F.gelb, 0.03, 0.1, 0.055, 0.11, 0.02);
+    [F.rot, F.gruen, F.gold, F.blau].forEach((f, i) => kasten(c, f, -0.095 + i * 0.05, 0.27, 0.035, 0.03));
+    c.restore();
+  },
+  // „fährt schon mit anderthalb Wagen“: ein ganzes Taxi und ein halbes, hinter der vorderen Tür abgerissen
+  taxi(c) {
+    const wagen = () => {
+      kasten(c, F.tinte, -0.06, -0.255, 0.13, 0.075, 0.015);
+      kasten(c, F.gelb, -0.045, -0.24, 0.1, 0.05);
+      eck(c, F.honig, [[-0.24, -0.02], [-0.16, -0.18], [0.14, -0.18], [0.26, -0.02]]);
+      eck(c, F.schiefer, [[-0.19, -0.03], [-0.135, -0.145], [-0.02, -0.145], [-0.02, -0.03]]);
+      eck(c, F.schiefer, [[0.015, -0.03], [0.015, -0.145], [0.115, -0.145], [0.2, -0.03]]);
+      kasten(c, F.honig, -0.46, -0.03, 0.92, 0.17, 0.05);
+      kasten(c, F.gelb, 0.41, 0.0, 0.05, 0.045);
+      kasten(c, F.rot, -0.46, 0.0, 0.04, 0.045);
+      for (const x of [-0.27, 0.27]) {
+        rund(c, F.tinte, x, 0.14, 0.085);
+        rund(c, F.hell, x, 0.14, 0.038);
+      }
+    };
+    c.save();
+    c.translate(0, -0.21);
+    wagen();
+    c.restore();
+    c.save();
+    c.translate(-0.22, 0.26);
+    c.beginPath();
+    [[0.04, -0.3], [-0.01, -0.2], [0.05, -0.1], [-0.01, 0], [0.05, 0.1], [0, 0.3], [0.6, 0.3], [0.6, -0.3]].forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+    c.closePath();
+    c.clip();
+    wagen();
+    c.restore();
+  },
 };
 
 function stern(c, farbe, x, y, r) {

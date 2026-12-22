@@ -17,7 +17,7 @@ import { Course, MapPlanner } from '../src/game/course.js';
 import { secCountry, secLinks, seitenTausch, seiten, SPIEGEL, FEST, LINKS } from '../src/map/linksverkehr.js';
 import { sectionCover } from '../src/world/xxl/landcover.js';
 import { loadLandscape } from '../src/map/landscape.js';
-import { DURCHSAGEN } from '../src/data.js';
+import { BAUSTELLE_LINES, CHAT, DURCHSAGEN } from '../src/data.js';
 import { LINKSFAHRT } from '../src/game/linksfahrt.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { FACTS } from '../src/game/parts/ereignisse.js';
@@ -217,6 +217,21 @@ await loadLandscape();
     ok(!verdreht(t), `Linksverkehr verdreht ein Wort, das keine Straßenseite nennt: „${t}“ → „${seitenTausch(t)}“`);
   }
   ok(hauptwoerter >= 2, `nur ${hauptwoerter} Texte mit Rechten oder Verweisen gefunden (Muster kaputt?)`);
+  // In Zitaten tauscht der Chat nichts: Nennt ein Satz über die Lage auf der Straße in „…“ eine Seite, kommt er nur, wo
+  // sie stimmt (Stichwort rechtsverkehr oder linksverkehr). Und die Finger 👈 👉 tauscht er auch außerhalb nicht, dafür
+  // gibt es ⬅️ und ➡️. (22.12.2026: In London hieß es „Rechte Spur zu. „… Sie müssen nach rechts gehen.“ 👉“)
+  const SEITE = /(?<![-\wäöüß])(?:[Ll]inks|[Rr]echts|(?:link|recht)e[nrms]?)(?![\wäöüß])/;
+  // … außer die Seite gehört nicht zur Straße
+  const EGAL = ['Links von wo aus gesehen?', 'einfache Links-rechts-Taktik', 'Einige gehen links, einige gehen rechts.', 'Von allen Seiten, links und rechts', 'Ich crash den links erstmal.', 'der Daumen rechts ist, ist die Hand links', 'aber rechts ist ein Polizeiwagen', 'zwei Meter nach rechts gehen', 'welches Links er meint', 'Links oder rechts?'];
+  const zitat = (l) => (l.match(ZITAT) || []).join(' ');
+  const schief = (l) => SEITE.test(zitat(l)) && !/^\[[^\]]*\b(?:rechts|links)verkehr\b/.test(l) && !EGAL.some((e) => l.includes(e));
+  const strasse = [...Object.values(CHAT), ...Object.values(BAUSTELLE_LINES)].filter(Array.isArray).flat();
+  for (const l of strasse) ok(!schief(l), `Seite im Zitat stimmt im Linksverkehr nicht (Stichwort rechtsverkehr fehlt): „${l}“`);
+  for (const e of EGAL) ok(strasse.some((l) => l.includes(e)), `Ausnahme ohne Satz: „${e}“`);
+  const nurRechts = strasse.filter((l) => /^\[[^\]]*\brechtsverkehr\b/.test(l));
+  ok(nurRechts.length >= 10 && nurRechts.every((l) => schief(l.replace(/^\[[^\]]*\] /, ''))), 'Gegenprobe: ohne Stichwort fiele der Satz nicht auf');
+  for (const t of texte) ok(!/[👈👉]/u.test(t), `Finger statt Pfeil, im Linksverkehr zeigt er falsch: „${t}“`);
+  console.log(`  Zitate mit einer Seite: ${strasse.filter((l) => SEITE.test(zitat(l))).length} Sätze über die Straße, ${nurRechts.length} davon nur im Rechtsverkehr`);
   ok(seiten('links') === 'links', 'ohne Linksverkehr getauscht');
   SPIEGEL.on = true;
   ok(seiten('links') === 'rechts' && seiten(FEST + 'links') === 'links', 'seiten im Linksverkehr / FEST');
