@@ -122,15 +122,20 @@ landmark('frauenkircheDresden', { places: ['Dresden'], slot: 'square', title: 'F
     for (let s = 0; s < 4; s++) {
       b.at(0, 0, zc, (s * Math.PI) / 2, () => b.at(0, 0, 21, 0, () => {
         for (let k = -1; k <= 1; k++) {
-          for (const [y0, y1] of [[0.8, 13], [13, H0 - 0.8]]) {
+          const x = k * 8;
+          for (const [y0, y1, y, h] of [[0.8, 13, 3.6, 7], [13, H0 - 0.8, 15.2, 8.4]]) {
             const c = stone();
-            if (c !== D.sand) G.rect(k * 8, y0, 0.03, 7.2, y1 - y0, c);
+            if (c !== D.sand) {
+              // Die Steinfläche in der Ebene der Scheibe um den Fensterbogen ausschneiden.
+              const feld = [[x - 3.6, y0], [x + 3.6, y0], [x + 3.6, y1], [x - 3.6, y1]];
+              const fenster = arch(x, 3, y, h, near ? 8 : 5);
+              G.extrude(feld, 0.02, 0.03, c, { caps: 'f', holes: [fenster], sides: false });
+            }
+            flatArch(b, x, y, 3, h, D.light, D.pane);
           }
-          flatArch(b, k * 8, 3.6, 3.0, 7.0, D.light, D.pane);
-          flatArch(b, k * 8, 15.2, 3.0, 8.4, D.light, D.pane);
         }
         for (const x of [-12, -4, 4, 12]) F.box(x, 0, 0.15, 0.9, H0 - 0.8, 0.3, D.light, { skip: 'b' });
-        if (s === 0) G.extrude(arch(0, 3.6, 0.2, 7.0, near ? 8 : 5), 0.04, 0.05, D.door, { caps: 'f', sides: false });
+        if (s === 0) G.extrude(arch(0, 3.6, 0.2, 7.0, near ? 8 : 5), 0.05, 0.09, D.door, { caps: 'f', sides: false });
       }));
     }
     // Treppentürme an den vier Schrägen: schlank, über dem Gesims frei, mit kleinen Hauben und Laternen
