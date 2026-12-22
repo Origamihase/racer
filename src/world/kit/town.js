@@ -425,7 +425,7 @@ defs.townHall = {
     b.sides(w, d, (len) => {
       for (let f = 0; f < 2; f++) for (let i = 0; i < 3; i++) b.win(-3.6 + i * 3.6, 0.3 + gh + 0.8 + f * 3.1, 1.3, 1.8, { flat: !near });
     }, 'rl');
-    b.board(0, 0.3 + gh + 0.02, 3.0, 's:rathaus');
+    b.board(0, 0.3 + gh - 0.24, 3.0, 's:rathaus'); // (zwischen Bogen und Balkonplatte: 28 cm höher schnitt die Platte seine Oberkante ab)
     // Balkon mit Fahnen über dem mittleren Bogen
     F.box(0, 0.3 + gh + 0.5, 0.45, 3.6, 0.16, 0.9, PAL.stone);
     for (let i = 0; i <= 6; i++) F.cyl(-1.7 + (i * 3.4) / 6, 0.3 + gh + 0.66, 0.82, 0.05, 0.05, 0.8, PAL.frame, { seg: 5 });
@@ -473,7 +473,7 @@ defs.marketHall = {
       G.extrude(arch(0, 3.8, 0.4, 4.7, near ? 12 : 6), 0, 0.1, CITY.sand, { caps: 'f', holes: [door], sides: near });
       G.rect(0, 0.4, 0.03, 2.2, 2.5, DOORS[0], { g: [0.92, 1.04] });
       if (near) G.rect(0, 0.4, 0.04, 0.07, 2.5, PAL.frame);
-      b.board(0, 5.25, 3.3, 's:markthalle');
+      b.board(0, h + 0.35, 3.3, 's:markthalle'); // (im Giebelfeld: Über dem Portal läuft die Traufe des Hauptdachs vor der Wand und verdeckte es zur Hälfte)
     });
     for (const x of [-10, -6.2, 6.2, 10]) archWin(b, x, 1.4, 2.5, 3.9, { frame: CITY.sand });
     b.sides(w, d, (len) => {
