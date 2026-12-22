@@ -148,6 +148,11 @@ export function turm(art, w, h, wand, dach = P.darkMetal) {
       return;
     }
     const uhr = ['uhr', 'tor', 'zwiebel', 'krone'].includes(art);
+    // Die Uhr eines Torturms sitzt zwischen Torbogen (mit Rahmen) und Traufe; bei niedrigen Türmen kleiner
+    const torH = Math.min(y * 0.49, 7);
+    const torOben = art === 'tor' ? torH + 0.91 : 0;
+    const uhrR = Math.min(w * 0.26, (y - 0.62 - torOben) / 2.18);
+    const uhrY = Math.max(y - w * 0.4 - 0.38, torOben + uhrR * 1.09);
     const glieder = rund ? 8 : 4;
     for (let i = 0; i < glieder; i++) b.at(0, 0, 0, i * 2 * Math.PI / glieder, () => {
       b.at(0, 0, rund ? r * Math.cos(Math.PI / 8) : r, 0, () => {
@@ -156,9 +161,9 @@ export function turm(art, w, h, wand, dach = P.darkMetal) {
           for (const s of [-1, 1]) archWin(b, s * w * 0.18, y - fenster - 1.2, w * 0.2, fenster,
             { pointed: true, frame: P.stone, pane: P.petrol });
           if (y > 15) clock(b, 0, y - fenster - 1.8 - w * 0.17, w * 0.16);
-        } else if (uhr) clock(b, 0, y - w * 0.4 - 0.38, w * 0.26);
+        } else if (uhr) clock(b, 0, uhrY, uhrR);
         else if (y > 5) archWin(b, 0, y - 4.3, Math.min(1.7, w * 0.24), 3, { frame: P.stone, pane: P.walnut });
-        if (art === 'tor' && i % 2 === 0) archWin(b, 0, 0.38, w * 0.61, Math.min(y * 0.49, 7), { pane: P.ink, fw: 0.38, cross: 0 });
+        if (art === 'tor' && i % 2 === 0) archWin(b, 0, 0.38, w * 0.61, torH, { pane: P.ink, fw: 0.38, cross: 0 });
         else if (!b.lod) for (let a = 2; a < y - (art === 'spitz' ? 13 : w * 0.85 + 1.6); a += 4) G.rect(0, a, 0.04, 0.44, 1.65, P.petrol);
       });
     });
