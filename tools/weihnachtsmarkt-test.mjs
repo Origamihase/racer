@@ -37,6 +37,7 @@ const { StreamGags } = await import('../src/game/gags.js');
 const { MARKT_ORTE, MARKT_CHAT, MARKT_CHAT_ALLE, MARKT_KAUF, MARKT_SZENE, marktChat, marktOf, marktzeit } = await import('../src/data-weihnachtsmarkt.js');
 const { EINKAEUFE } = await import('../src/data-funde.js');
 const { isWinter } = await import('../src/game/zustand.js');
+const { masse } = await import('../src/world/kit/mensch.js');
 const { dreieckeVon } = await import('./lib/durchsicht.mjs');
 const { flaechen, blick } = await import('./lib/ebenen.mjs');
 
@@ -82,8 +83,8 @@ ok(xmas.filter((n) => HUETTE.test(n)).length === 8, `${xmas.filter((n) => HUETTE
 for (const n of xmas) {
   const nah = city.street.geo(n);
   const fern = city.street.geo(n, true);
-  // (an den Hütten steht beim Einkauf die Kamera, dort ist die Ware auf dem Tresen runder)
-  ok(nah.info.tris <= (HUETTE.test(n) ? 2700 : 1900) && fern.info.tris <= 340, `${n}: ${nah.info.tris} / ${fern.info.tris} Dreiecke`);
+  // (an den Hütten steht beim Einkauf die Kamera, dort ist die Ware runder)
+  ok(nah.info.tris <= (HUETTE.test(n) ? 4300 : 1900) && fern.info.tris <= 340, `${n}: ${nah.info.tris} / ${fern.info.tris} Dreiecke`);
   // die angegebenen Maße umschließen, was gebaut ist: Mit ihnen rechnet der Plan
   const pts = dreieckeVon(city.street.build(n)).flatMap((t) => t.slice(0, 3));
   for (const [k, soll] of [[0, nah.info.w / 2], [2, nah.info.d / 2]]) {
@@ -105,6 +106,26 @@ for (const n of xmas) {
       ok(flimmert <= 5, `${n}${geo === fern ? ' (Fernform)' : ''}: ${Math.round(flimmert)} Bildpunkte flimmern, zwei Flächen in derselben Ebene bei ${wo}`);
     }
   }
+}
+
+// Beim Einkauf (scenes/marktkauf.js) steht die Kamera einen halben Meter vor der Ware und gut einen vor dem Verkäufer. Beide
+// waren für Vorbeifahrende gebaut: Die Kugeln im Regal waren Fünfecke, der Kopf hatte acht Ecken. knick: so viele Grad
+// liegen an der Rückseite einer Kugel (Mitte, Radius r) höchstens zwischen zwei Ecken (vorn sitzt am Kopf das Gesicht)
+function knick(geo, [x, y, z], r) {
+  const grad = dreieckeVon(geo).flatMap((t) => t.slice(0, 3))
+    .filter((p) => Math.abs(p[1] - y + 0.2 * r) < 0.45 * r && Math.hypot(p[0] - x, p[1] - y, p[2] - z) < 1.08 * r && Math.hypot(p[0] - x, p[2] - z) > 0.6 * r)
+    .map((p) => ((Math.atan2(p[0] - x, p[2] - z) * 180) / Math.PI + 360) % 360).filter((a) => a > 75 && a < 285).sort((a, b) => a - b);
+  return grad.length < 3 ? 360 : Math.max(...grad.slice(1).map((a, i) => a - grad[i]));
+}
+for (const n of xmas.filter((q) => q.startsWith('xmasSterne'))) {
+  // (die erste Kugel auf dem Tresen und die erste im Regal)
+  const [tresen, regal] = [knick(city.street.build(n), [-1.125, 1.18, 1.08], 0.09), knick(city.street.build(n), [-1.071, 1.44, -0.95], 0.1)];
+  ok(tresen <= 26 && regal <= 46, `${n}: Die Kugeln haben alle ${tresen.toFixed(0)}° eine Ecke auf dem Tresen, alle ${regal.toFixed(0)}° im Regal`);
+}
+for (const n of ['adventwirt_stand', 'adventwirt_wave']) {
+  const M = masse(1, 1.12);
+  const kopf = knick(city.people.build(n), [0, M.yN + M.hals + M.hr * 0.94, 0], M.hr);
+  ok(kopf <= 26, `${n}: Sein Kopf hat alle ${kopf.toFixed(0)}° eine Ecke`);
 }
 
 // Gäste und Verkäufer aus 3,5 m rundum: Durch Schal, Mütze und Becher sieht man nicht hindurch. (Am Umschlag der Mütze und
