@@ -859,17 +859,24 @@ try {
     // Breite bekam sie neben dem Balken 84 bis 132 px und stand als Säule aus Buchstaben bis in die Bildmitte
     // („Ausfahrt Frankfurt am Main-Höchst“ in 800 × 600: 97 × 484 px). Dazu die Bauchbinde von BrunnenTV in denselben
     // Breiten: R55-G2 – in 700 bis 740 px ragte „mit Herrn Schönnbrun“ rechts aus ihr (R38-R1 galt nur kleinen Formaten)
+    // Und die Untertitel in beiden Ansichten: In 722 bis 850 px Breite reichte die längste Sprachdurchsage 15 px in die
+    // freie Sicht (R62-T5, 22.12.2026)
     if (!touch) {
       for (const w of [700, 722, 740, 760, 800, 850, 900, 1000, 1100, 1239]) {
         await pH.setViewportSize({ width: w, height: 600 });
-        const r = await pH.evaluate(() => {
-          __MA.view = 'drone';
-          __MA.step(1 / 30);
-          return window.__sichtCheck().rows.filter((x) => x.was === 'Navi-Ansage' || x.was === 'BrunnenTV');
-        });
-        pruefe(r.filter((x) => x.was === 'Navi-Ansage').length >= 3, `${w} × 600 Drohne: Navi-Ansage nicht gemessen`);
-        pruefe(r.some((x) => x.was === 'BrunnenTV' && x.kasten), `${w} × 600 Drohne: Bauchbinde von BrunnenTV nicht gemessen`);
-        for (const x of r.filter((y) => !y.ok)) karte.push(`${w} × 600 Drohne: ${x.szene} · ${x.was} bei ${x.kasten}${x.frei === false ? ' in der freien Sicht' : ''}${x.andere.length ? ' über ' + x.andere.join(', ') : ''}`);
+        for (const view of ['cockpit', 'drone']) {
+          const drohne = view === 'drone';
+          const wo = `${w} × 600${drohne ? ' Drohne' : ''}`;
+          const r = await pH.evaluate((v) => {
+            __MA.view = v;
+            __MA.step(1 / 30);
+            return window.__sichtCheck().rows.filter((x) => x.szene.startsWith('Untertitel') || (v === 'drone' && (x.was === 'Navi-Ansage' || x.was === 'BrunnenTV')));
+          }, view);
+          pruefe(r.filter((x) => x.szene.startsWith('Untertitel')).length >= 5, `${wo}: Untertitel nicht gemessen`);
+          pruefe(!drohne || r.filter((x) => x.was === 'Navi-Ansage').length >= 3, `${wo}: Navi-Ansage nicht gemessen`);
+          pruefe(!drohne || r.some((x) => x.was === 'BrunnenTV' && x.kasten), `${wo}: Bauchbinde von BrunnenTV nicht gemessen`);
+          for (const x of r.filter((y) => !y.ok)) karte.push(`${wo}: ${x.szene} · ${x.was} bei ${x.kasten}${x.frei === false ? ' in der freien Sicht' : ''}${x.andere.length ? ' über ' + x.andere.join(', ') : ''}`);
+        }
       }
     }
     await pH.evaluate(() => (__MA.view = 'cockpit'));

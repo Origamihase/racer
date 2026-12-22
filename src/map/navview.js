@@ -2172,11 +2172,13 @@ export class NaviScreen {
     this.band(ctx, G, 8, T.routeEdge);
     this.band(ctx, G, 6, T.route);
     // Überfahrten auf der Route gestrichelt in ihrer Farbe
-    for (const mp of L.map) {
-      if (mp.kind !== 'transit' || mp.a1 < a0) continue;
-      const g = this.ground(L.slice(Math.max(mp.a0, a0), Math.min(mp.a1, a1)));
-      this.band(ctx, g, 4.5, '#ffffff');
-      this.band(ctx, dashes(g, 10, 10), 3.5, T.route);
+    for (const [u, w] of L.crossings(a0, a1)) {
+      const g = this.ground(L.slice(u, w));
+      this.band(ctx, g, 6.4, '#ffffff');
+      // (Striche nur im Bild: seitlich so weit, wie der Boden ganz hinten breit ist)
+      const c = this.cam;
+      const x = (Math.max(c.ox, this.tv.w - c.ox) + 40) * (1 + this.gz1 * c.k);
+      this.band(ctx, dashes(g, 10, 10, [-x, this.gz0 - 20, x, this.gz1 + 20]), 3.5, T.route);
     }
     // Kopf der wachsenden Route: ein heller Punkt
     if (growing) {
@@ -2658,25 +2660,56 @@ function clock(min) {
   return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 }
 
-/** Striche auf einem Boden-Linienzug: je dash Bezugs-Bildpunkte Strich, gap Lücke (NaN trennt die Striche). */
-function dashes(G, dash, gap) {
+/**
+ * Striche auf einem Boden-Linienzug: je dash Bezugs-Bildpunkte Strich, gap Lücke (NaN trennt die Striche), nur im
+ * Rechteck box [x0, z0, x1, z1]. Was außerhalb liegt, zählt für die Teilung mit: Die Striche stehen fest auf der Karte,
+ * und eine Überfahrt weit voraus (in der Nahansicht Hunderttausende Bildpunkte lang) kostet nichts.
+ */
+export function dashes(G, dash, gap, box) {
   const out = [];
   let acc = 0;
   let on = true;
   let open = false; // ein Strich ist begonnen (sein Anfang steht in out)
+  const end = () => {
+    if (open) out.push(NaN, NaN);
+    open = false;
+  };
+  // unsichtbar weiter: nur die Teilung läuft mit
+  const skip = (d) => {
+    if (!(d > 0)) return;
+    end();
+    const at = ((on ? acc : dash + acc) + d) % (dash + gap);
+    on = at < dash;
+    acc = on ? at : at - dash;
+  };
   const n = G.length / 2;
   for (let i = 0; i + 1 < n; i++) {
     let ax = G[i * 2];
     let az = G[i * 2 + 1];
-    const bx = G[i * 2 + 2];
-    const bz = G[i * 2 + 3];
+    let bx = G[i * 2 + 2];
+    let bz = G[i * 2 + 3];
     if (Number.isNaN(ax) || Number.isNaN(bx)) {
       // Lücke im Linienzug: der Strich endet hier und geht dahinter weiter
-      if (open) out.push(NaN, NaN);
-      open = false;
+      end();
       continue;
     }
     let len = Math.hypot(bx - ax, bz - az);
+    // der sichtbare Teil u0 … u1 des Stücks
+    let u0 = 0;
+    let u1 = 1;
+    for (const [p, d, lo, hi] of [[ax, bx - ax, box[0], box[2]], [az, bz - az, box[1], box[3]]]) {
+      if (d) {
+        u0 = Math.max(u0, Math.min((lo - p) / d, (hi - p) / d));
+        u1 = Math.min(u1, Math.max((lo - p) / d, (hi - p) / d));
+      } else if (p < lo || p > hi) u1 = -1;
+    }
+    if (!(u0 < u1)) {
+      skip(len);
+      continue;
+    }
+    const rest = len * (1 - u1);
+    skip(len * u0);
+    [ax, az, bx, bz, len] = [ax + (bx - ax) * u0, az + (bz - az) * u0, ax + (bx - ax) * u1, az + (bz - az) * u1, len * (u1 - u0)];
     if (on && !open) {
       out.push(ax, az);
       open = true;
@@ -2698,6 +2731,7 @@ function dashes(G, dash, gap) {
       open = !on;
       on = !on;
     }
+    skip(rest);
   }
   return out;
 }

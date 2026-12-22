@@ -191,7 +191,7 @@ defs.fireStation = {
           if (glass && near) for (let k = 1; k < 4; k++) G.rect(x - 1.9 + k * 0.95, 0.2 + i * 0.71, 0.09, 0.06, 0.67, PAL.red);
         }
       }
-      b.board(0, 4.05, 3.4, 's:feuerwehr');
+      b.board(0, 3.92, 3.15, 's:feuerwehr'); // zwischen Torrahmen und Traufbrett
     });
     // Schlauchturm mit Sirene
     const tx = 5.4;
@@ -243,9 +243,10 @@ defs.busShelter = {
     }
     // Haltestellenschild
     const sx = w / 2 + 0.75;
-    F.cyl(sx, 0.08, -0.3, 0.045, 0.045, 2.9, PAL.steel, { seg: 6 });
-    for (const s of [0, Math.PI]) b.at(sx, 0, -0.3, s, () => G.sign(0, 2.35, 0.03, 0.62, 'y:bus'));
-    G.box(sx, 2.33, -0.3, 0.66, 0.66, 0.05, PAL.frame, { skip: 'fk' });
+    // Der Mast endet unter der Tafel. Die beiden Schilder schließen den Kasten.
+    F.cyl(sx, 0.08, -0.3, 0.045, 0.045, h - 0.08, PAL.steel, { seg: 6 });
+    for (const s of [0, Math.PI]) b.at(sx, 0, -0.3, s, () => G.sign(0, h, 0.025, 0.62, 'y:bus'));
+    G.box(sx, h, -0.3, 0.62, 0.62, 0.05, PAL.frame, { skip: 'fk' });
     return { w: w + 1.4, d: d + 0.6, h: 3.1 };
   },
 };
@@ -425,7 +426,7 @@ defs.townHall = {
     b.sides(w, d, (len) => {
       for (let f = 0; f < 2; f++) for (let i = 0; i < 3; i++) b.win(-3.6 + i * 3.6, 0.3 + gh + 0.8 + f * 3.1, 1.3, 1.8, { flat: !near });
     }, 'rl');
-    b.board(0, 0.3 + gh + 0.02, 3.0, 's:rathaus');
+    b.board(0, 0.3 + gh - 0.39, 3.0, 's:rathaus'); // mittig zwischen Bogen und Balkonplatte
     // Balkon mit Fahnen über dem mittleren Bogen
     F.box(0, 0.3 + gh + 0.5, 0.45, 3.6, 0.16, 0.9, PAL.stone);
     for (let i = 0; i <= 6; i++) F.cyl(-1.7 + (i * 3.4) / 6, 0.3 + gh + 0.66, 0.82, 0.05, 0.05, 0.8, PAL.frame, { seg: 5 });
@@ -473,7 +474,7 @@ defs.marketHall = {
       G.extrude(arch(0, 3.8, 0.4, 4.7, near ? 12 : 6), 0, 0.1, CITY.sand, { caps: 'f', holes: [door], sides: near });
       G.rect(0, 0.4, 0.03, 2.2, 2.5, DOORS[0], { g: [0.92, 1.04] });
       if (near) G.rect(0, 0.4, 0.04, 0.07, 2.5, PAL.frame);
-      b.board(0, 5.25, 3.3, 's:markthalle');
+      b.board(0, h + 0.35, 3.3, 's:markthalle'); // im Giebelfeld über der Traufe des Hauptdachs
     });
     for (const x of [-10, -6.2, 6.2, 10]) archWin(b, x, 1.4, 2.5, 3.9, { frame: CITY.sand });
     b.sides(w, d, (len) => {
@@ -501,10 +502,10 @@ defs.station = {
       T.rbox(x, 0.4, -d / 2, ww, wh - 0.4, d - 1, R, 0xffffff, { top: false, prof: [[0, 0], [0, 0.6], [0, wh - 0.9], [0, wh - 0.4]], ks: [0.9, 1, 1, 0.88] });
       b.hip(x, wh, -d / 2, ww, d - 1, 2.6, ROOF[1], { oe: 0.45 });
       b.at(x, 0, -0.5, 0, () => {
-        for (const k of [-1, 0, 1]) archWin(b, k * 2.6, 1.3, 1.4, 2.7, { frame: PAL.stone });
+        for (const k of [-1, 0, 1]) archWin(b, k * 2.6, 1.3, 1.4, 2.7, { frame: PAL.stone, licht: b.brennt(k, 1) });
       });
       b.at(x + (s * ww) / 2, 0, -d / 2, (s * Math.PI) / 2, () => {
-        for (const k of [-1, 1]) archWin(b, k * 2.2, 1.3, 1.4, 2.7, { frame: PAL.stone });
+        for (const k of [-1, 1]) archWin(b, k * 2.2, 1.3, 1.4, 2.7, { frame: PAL.stone, licht: b.brennt(k, 1) });
       });
     }
     // Mittelbau mit Uhrengiebel und drei Bogentüren
@@ -516,7 +517,7 @@ defs.station = {
     clock(b, 0, ch + 0.9, 1.0);
     for (const k of [-1, 0, 1]) {
       const door = arch(k * 3.5, 2.2, 0.4, 3.6, near ? 10 : 6);
-      G.extrude(door, 0.01, 0.02, mix(PAL.glass, PAL.glassDark, 0.45), { caps: 'f', sides: false, g: [1.1, 0.78] });
+      G.extrude(door, 0.01, 0.02, mix(PAL.glass, PAL.glassDark, 0.45), { caps: 'f', sides: false, g: [1.1, 0.78], licht: true });
       G.extrude(arch(k * 3.5, 2.7, 0.4, 3.85, near ? 10 : 6), 0, 0.09, PAL.stone, { caps: 'f', holes: [door], sides: near });
       if (near) {
         G.rect(k * 3.5, 0.4, 0.03, 0.07, 2.4, PAL.frame);
@@ -582,12 +583,12 @@ defs.cinema = {
     T.extrude([[-6, h], [6, h], [6, h + 0.8], [3.4, h + 0.8], [3.4, h + 1.8], [1.6, h + 1.8], [1.6, h + 2.7], [-1.6, h + 2.7], [-1.6, h + 1.8], [-3.4, h + 1.8], [-3.4, h + 0.8], [-6, h + 0.8]], -0.7, 0, 0xffffff, { g: [0.95, 1.03] });
     b.at(0, h + 2.25, 0.02, 0, () => icon3d(b, 'star'));
     // senkrechte Lichtbänder
-    for (const x of [-4.4, -2.6, 2.6, 4.4]) G.rect(x, 4.9, 0.014, 0.5, h - 4.2, CITY.gold, { g: [1.05, 0.9] });
-    b.board(0, 5.6, 4.4, 's:kino');
+    for (const x of [-4.4, -2.6, 2.6, 4.4]) G.rect(x, 4.9, 0.014, 0.5, h - 4.2, CITY.gold, { g: [1.05, 0.9], licht: true });
+    b.board(0, 6.0, 4.4, 's:kino');
     // Vordach mit Lichterkette und Schriftzug
     F.rbox(0, 3.5, 1.0, w - 1.2, 0.7, 2.6, 0.5, PAL.red, { bottom: true, seg: 3 });
     b.at(0, 0, 2.3, 0, () => b.G.sign(0, 3.6, 0.01, 5.2, 'cinema'));
-    if (near) for (let i = 0; i < 14; i++) G.ball(-4.9 + i * 0.754, 3.48, 2.2, 0.07, 0xffe9a8, { ws: 5, hs: 3 });
+    if (near) for (let i = 0; i < 14; i++) G.ball(-4.9 + i * 0.754, 3.48, 2.2, 0.07, 0xffe9a8, { ws: 5, hs: 3, licht: true });
     // Glastüren und Plakatkästen
     b.door(-0.95, 1.7, 2.5, DOORS[1], { y: 0.3, glass: true });
     b.door(0.95, 1.7, 2.5, DOORS[1], { y: 0.3, glass: true });
@@ -619,7 +620,12 @@ defs.hotel = {
         F.ball(s * 2.9, 1.7, 0.75, 0.5, CITY.leaf, { ws: 8, hs: 5 });
       }
     }
-    b.board(0, 3.75, 5.2, 'hotel');
+    // Vom Fahrersitz aus verschwand der Name hinter dem Vordach. An dessen
+    // Vorderkante steht die Tafel frei und braucht auch eine Rückseite.
+    b.at(0, 0, 2, 0, () => {
+      const sh = b.board(0, 3.58, 4.1, 'hotel');
+      b.at(0, 0, 0, Math.PI, () => G.rect(0, 3.55, 0, 4.16, sh + 0.06, PAL.darkMetal));
+    });
     // Balkone in der Mittelachse
     for (let f = 1; f < 4; f++) {
       const y = 0.3 + 3.6 + f * 2.6 - 0.1;
@@ -628,10 +634,11 @@ defs.hotel = {
       for (const s of [-1, 1]) G.box(s * 1.27, y + 0.12, 0.4, 0.06, 0.85, 0.72, PAL.darkMetal, { skip: 'b' });
     }
     // Dachschrift und Fahnen
-    b.at(0, 0, -0.9, 0, () => {
-      for (const s of [-1, 1]) F.cyl(s * 2.2, H + 2.5, 0, 0.05, 0.05, 1.0, PAL.darkMetal, { seg: 5 });
-      G.box(0, H + 3.45, 0, 5.4, 1.4, 0.12, CITY.ink, { skip: 'f' });
-      G.sign(0, H + 3.5, 0.065, 5.2, 's:hotel');
+    b.at(0, 0, -0.45, 0, () => {
+      // Die Stützen reichen bis in die beiden mittleren Gaubendächer.
+      for (const s of [-1, 1]) F.cyl(s * 1.61, H + 1.9, 0, 0.05, 0.05, 1.6, PAL.darkMetal, { seg: 5 });
+      const sh = G.sign(0, H + 3.5, 0.06, 5.2, 's:hotel');
+      G.box(0, H + 3.5, 0, 5.2, sh, 0.12, CITY.ink, { skip: 'f' });
     });
     if (near) for (const s of [-1, 1]) b.xf([s * 5, 3.9, 0.1], [0.6, 0, 0], 1, () => flag(b, 0, 0, 0, 2.4, s > 0 ? FLAG.pink : FLAG.mint, 1.1));
     return { ...info, h: H + 5, over: 2.2 };
@@ -656,7 +663,7 @@ defs.supermarket = {
     for (const x of [-9, 9]) {
       F.cyl(x, 0.08, -9, 0.09, 0.07, 6, PAL.steel, { seg: 6 });
       F.box(x, 6.05, -9, 1.7, 0.1, 0.34, PAL.darkMetal);
-      if (near) for (const s of [-1, 1]) G.box(x + s * 0.6, 6.0, -9, 0.42, 0.05, 0.26, 0xffe9a8);
+      if (near) for (const s of [-1, 1]) G.box(x + s * 0.6, 6.0, -9, 0.42, 0.05, 0.26, 0xffe9a8, { licht: true });
     }
     // Einkaufswagen-Unterstand
     b.at(15, 0, -9.4, 0, () => {
@@ -721,7 +728,7 @@ defs.chargePark = {
       F.rbox(0, 3.48, -2.2, 12.4, 0.3, 4.8, R + 0.1, PAL.signGreen, { bottom: near });
       b.win(-2.6, 0.5, 5.2, 2.2, { cross: 0, sill: false });
       b.door(3.4, 1.4, 2.3, PAL.signGreen, { y: 0.08, glass: true });
-      b.board(-2.6, 2.86, 3.0, 's:cafe');
+      b.board(-2.6, 2.83, 2.65, 's:cafe');
     });
     // Preismast: heute zeigt er Stecker statt Zahlen
     F.rbox(-9.4, 0.08, -1.4, 1.5, 5.4, 0.4, 0.15, PAL.frame, { ks: [0.9, 1], prof: [[0, 0], [0, 5.4]] });
@@ -812,7 +819,8 @@ defs.office = {
     const d = 14;
     const info = house(b, { w, d, floors: 6, gh: 4.2, fh: 3.4, roof: 'flat', cols: 6, winW: 2.5, winH: 2.1, door: DOORS[2], doorW: 2.4, doorGlass: true, flowers: null, chimney: false, corners: PAL.stone, flatWin: true });
     const H = info.eaves;
-    F.rbox(0, 3.3, 0.9, 6.2, 0.3, 1.8, 0.3, PAL.steel, { bottom: true });
+    // Vordach über der Tür (house stellt sie in die zweite von sechs Achsen), knapp über den Fenstern daneben
+    F.rbox((-w / 6) * 1.5, 3.42, 0.9, 6.2, 0.3, 1.8, 0.3, PAL.steel, { bottom: true });
     F.rbox(3, H, -d / 2, 6, 2.2, 5, 0.3, PAL.concrete);
     if (near) for (let i = 0; i < 4; i++) G.rect(1.1 + i * 1.3, H + 0.4, -d / 2 + 2.52, 0.9, 1.3, mix(PAL.steel, CITY.ink, 0.3));
     return { ...info, h: H + 2.2 };
@@ -828,10 +836,11 @@ defs.deptStore = {
     const d = 20;
     const info = house(b, { w, d, floors: 4, gh: 4.6, fh: 4.0, roof: 'flat', ground: 'shop', shop: 'toys', cols: 9, winW: 2.0, winH: 2.4, door: DOORS[2], flowers: null, chimney: false, corners: PAL.stone, awning: false, flatWin: true });
     const H = info.eaves;
-    b.at(0, 0, -1.2, 0, () => {
+    // Direkt an der Dachkante, damit die Attika die Schrift von unten frei lässt.
+    b.at(0, 0, -0.26, 0, () => {
       for (const s of [-1, 1]) F.cyl(s * 4.2, H, 0, 0.07, 0.07, 1.4, PAL.darkMetal, { seg: 5 });
-      G.box(0, H + 1.3, 0, 10.4, 2.6, 0.16, CITY.ink, { skip: 'f' });
-      G.sign(0, H + 1.4, 0.085, 10, 's:kaufhaus');
+      const sh = G.sign(0, H + 1.4, 0.08, 10, 's:kaufhaus');
+      G.box(0, H + 1.4, 0, 10, sh, 0.16, CITY.ink, { skip: 'f' });
     });
     return { ...info, h: H + 4 };
   },
@@ -852,13 +861,14 @@ function tower(b, p) {
   F.rbox(0, 0, -d / 2, w + 1.2, y0, d + 1.2, r + 0.6, PAL.stone, { seg: 3, ks: [0.85, 1] });
   // Vorplatz: helle Platten rundum, damit der Turm nicht auf der Wiese steht
   F.box(0, 0, -d / 2, w + 14, 0.08, d + 14, CITY.sand, { skip: 'b' });
-  G.rect(0, 0.4, 0.62, w * 0.5, 4.2, mix(PAL.glass, PAL.glassDark, 0.4));
+  G.rect(0, 0.4, 0.62, w * 0.5, 4.2, mix(PAL.glass, PAL.glassDark, 0.4), { licht: true });
   T.rbox(0, y0, -d / 2, w, H - y0, d, r, 0xffffff, { seg: 3, ks: [0.9, 1.04], g: [0.92, 1.06] });
   const band = mix(PAL.glass, PAL.glassDark, 0.45);
   const every = near ? 1 : 2;
   for (const [x, z, ry, len] of [[0, 0, 0, w], [0, -d, Math.PI, w], [w / 2, -d / 2, Math.PI / 2, d], [-w / 2, -d / 2, -Math.PI / 2, d]]) {
     b.at(x, 0, z, ry, () => {
-      for (let i = 0; i < n; i += every) G.rect(0, y0 + i * fh + 0.7, 0.03, len - 2 * r - 0.4, fh * every - 1.2, band, { g: [0.9, 1.15] });
+      // (je Geschosspaar Felder von etwa 8 m, nachts brennt in manchen Licht)
+      for (let i = 0; i < n; i += every) b.glasband(0, y0 + i * fh + 0.7, 0.03, len - 2 * r - 0.4, fh * Math.min(every, n - i) - 1.2, band, Math.round(len / 8), { g: [0.9, 1.15], zeile: i >> 1 });
     });
   }
   if (p.crown === 'spire') {
@@ -920,14 +930,14 @@ defs.messe = {
     F.extrude(arc.reverse(), -d - 0.4, zf + 0.4, 0xc9d3dc, { g: [0.9, 1.08], down: 0xb9c2ca });
     // Bogenfeld über der Vorderwand: Glas mit Sprossen
     b.at(0, 0, zf + 0.02, 0, () => {
-      G.rect(0, hw - 3.2, 0.01, w - 3, 2.6, mix(PAL.glass, PAL.glassDark, 0.25), { g: [1.1, 0.85] });
+      b.glasband(0, hw - 3.2, 0.01, w - 3, 2.6, mix(PAL.glass, PAL.glassDark, 0.25), 10, { g: [1.1, 0.85] });
       if (near) for (let i = 1; i < 10; i++) G.rect(-w / 2 + 1.5 + (i * (w - 3)) / 10, hw - 3.2, 0.02, 0.14, 2.6, R_FRAME_CITY);
     });
     // Eingangsbau: Glaskasten 18 × 5 × 6,5 m, Pfosten, Vordach 22 × 8 m
     const ew = 18;
     const eh = 6.5;
     b.at(0, 0, -3, 0, () => {
-      G.rect(0, 0.1, 0.02, ew, eh - 0.3, mix(PAL.glass, PAL.glassDark, 0.3), { g: [1.12, 0.82] });
+      b.glasband(0, 0.1, 0.02, ew, eh - 0.3, mix(PAL.glass, PAL.glassDark, 0.3), 6, { g: [1.12, 0.82] });
       if (near) for (let i = 0; i <= 6; i++) F.box(-ew / 2 + (i * ew) / 6, 0, 0.08, 0.16, eh, 0.16, R_FRAME_CITY);
       // Drehtür in der Mitte
       F.lathe(0, 0, 0.9, [[1.2, 0], [1.2, 2.6]], mix(PAL.glass, 0xffffff, 0.2), { seg: near ? 14 : 8, a0: -Math.PI / 2, a1: Math.PI / 2, top: false });

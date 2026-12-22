@@ -60,7 +60,7 @@ export function haus(art, w, h, wand, dach = P.roof[1]) {
         }
       }
       b.at(0, h + 0.36, stufen ? 0.43 : 0, 0, () => {
-        archWin(b, 0, 0, w * 0.17, rh * 0.47, { frame: P.chalk });
+        archWin(b, 0, 0, w * 0.17, rh * 0.47, { frame: P.chalk, licht: b.brennt(0, 0) });
         if (fach) for (const s of [-1, 1]) F.rod([s * r * 0.88, 0, 0.06], [s * 0.8, rh * 0.52, 0.06], 0.15, P.timber);
       });
     } else {
@@ -81,7 +81,8 @@ export function haus(art, w, h, wand, dach = P.roof[1]) {
       for (let j = 0; j < etagen; j++) {
         const y = j * dy;
         if (art === 'glas' || art === 'werk') {
-          G.box(0, y + 0.9, 0, breite + 0.05, dy - 1.2, 0.16, P.glassDark, { g: [1.32, 0.76] });
+          G.box(0, y + 0.9, 0, breite + 0.05, dy - 1.2, 0.16, P.glassDark, { g: [1.32, 0.76], skip: 'f' });
+          b.glasband(0, y + 0.9, 0.08, breite + 0.05, dy - 1.2, P.glassDark, spalten, { g: [1.32, 0.76] });
           if (!b.lod) for (let i = 0; i <= spalten; i++) F.box(-breite / 2 + i * dx, y + 0.85, 0.08, 0.17, dy - 1.1, 0.16, P.steel);
           continue;
         }
@@ -93,7 +94,7 @@ export function haus(art, w, h, wand, dach = P.roof[1]) {
             F.box(x, 0, 0.1, dx * 0.67, Math.min(4, dy * 0.8), 0.26, P.door[0]);
             F.box(x, Math.min(4, dy * 0.8), 0.2, dx * 0.88, 0.22, 0.78, dach);
           } else if (bogen || art === 'speicher') {
-            archWin(b, x, y + 0.78, dx * 0.54, dy - 1.2, { frame: P.chalk, pointed: art === 'kirche' });
+            archWin(b, x, y + 0.78, dx * 0.54, dy - 1.2, { frame: P.chalk, pointed: art === 'kirche', licht: art !== 'kirche' && b.brennt(x, y) });
           } else {
             b.win(x, y + 0.79, dx * 0.46, dy - 1.32, { cross: 2, shutter: art === 'land' ? P.patina : null });
           }
@@ -143,7 +144,7 @@ export function turm(art, w, h, wand, dach = P.darkMetal) {
     if (art === 'feuer') {
       kranz(y, 0.46, P.darkMetal, 0.98);
       F.cyl(0, y + 0.46, 0, r * 0.76, r * 0.76, 2.85, P.petrol, oct);
-      G.cyl(0, y + 0.8, 0, r * 0.8, r * 0.8, 1.93, P.brass, oct);
+      G.cyl(0, y + 0.8, 0, r * 0.8, r * 0.8, 1.93, P.brass, { ...oct, licht: true });
       F.cyl(0, y + 3.3, 0, r * 0.96, 0.1, 1.7, dach, oct);
       return;
     }

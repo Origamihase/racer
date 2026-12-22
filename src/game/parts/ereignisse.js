@@ -57,6 +57,8 @@ export const REKORD_AIR = 14.6 * 3600;
 
 // (FREQUENZEN LÖSCHEN: der Hausmeister vom ersten Gifhorn-Stream, Podcast Henke's Corner #72)
 const POLICE_TEXTS = ['POLIZEI GIFHORN', 'GUTE FAHRT, ADAM!', 'GIFHORN GRÜSST', 'BITTE LÄCHELN', 'FREQUENZEN LÖSCHEN!'];
+/** Zu einem Rahmen schreibt der Chat mit diesem Anteil etwas, das nur zu genau diesem passt (rahmenSpruch). */
+const RAHMEN_EIGEN = 0.6;
 // Rechts oben deckt der Innenspiegel aus Mini Adams Sicht ab etwa 17,8° rechts der Blickrichtung ab
 // (auf dem Handy hochkant endet dort fast schon das Bild): bis 16° steht Elsa frei in der Scheibe.
 const ELSA_VIEW = (16 * Math.PI) / 180;
@@ -178,6 +180,9 @@ export const FACTS = {
   spaet: (g) => istNacht(g.clock),
   mau: (g) => g.eco.level <= 1,
   links: (g) => !!g.left && g.left.open,
+  // linkszu: Die linke Spur ist nicht freigeschaltet, und der Wagen fährt auch nicht auf ihr. („Jetzt bräuchten wir die
+  // linke Spur“ rief der Chat auch, wenn er auf ihr hinter jemandem klebte: Hinweis von Codex, 22.12.2026)
+  linkszu: (g) => !g.left?.open && !g.player.inLeftLane,
   // nichtrechts: der Wagen fährt nicht auf der rechten Spur (mehr als eine halbe Spur links von der rechtesten
   // befahrbaren Spur unserer Richtung, ohne Ein- und Ausfädelstreifen). Audit 11 R3: „Der alte Mini Adam würde jetzt
   // schön rechts fahren.“ kam auch, wenn er brav rechts fuhr – „Der alte Mini Adam würde …“ darf nie behaupten, dass er
@@ -426,7 +431,9 @@ export class EreignissePart {
   /**
    * Der Ort, den die Zuschauer jetzt grüßen (places[].key, '' ohne): durch den der Wagen fährt, oder aus dem er vor
    * weniger als DS.moment Sekunden hinausfuhr. (Vom Ende der Folge BrunnenTV bis zum Ortsende sind es nur 15 bis 25 s,
-   * und meist spricht erst das Studio: Ohne den Nachsatz bliebe in jedem zweiten Zielort die eigene Durchsage aus.)
+   * und meist spricht erst das Studio: Ohne den Nachsatz bliebe in jedem zweiten Zielort die eigene Durchsage aus.) Eine
+   * Überfahrt beendet das (onTrip 'transit' leert ds.ort): Wer schnell zum Terminal fuhr, war 30 s nach dem Ortsende in
+   * Frankfurt gelandet und hörte dort „Grüße nach Kapstadt“ (Code-Audit 11 R61-I7).
    */
   dsHier() {
     return placeKey(townHere(this)) || (this.t - this.ds.ortT < DS.moment ? this.ds.ort : '');
@@ -724,6 +731,14 @@ export class EreignissePart {
   }
 
   // --- Ereignisse ------------------------------------------------------------------
+  /**
+   * Der Vorrat, aus dem der Chat zu einem Rahmen schreibt (RAHMEN): meist etwas zu genau diesem, sonst etwas zu Rahmen
+   * überhaupt. Elsa und der Kürbis sind keine Rahmen (nurEigen), „Schöner Rahmen 😂“ passt zu ihnen nie.
+   */
+  rahmenSpruch(r) {
+    return r.nurEigen || this.chatRnd() < RAHMEN_EIGEN ? CHAT[r.chat] : CHAT.rahmen;
+  }
+
   updateEvents(dt, camera) {
     const p = this.player;
     const T = this.T;
@@ -747,7 +762,7 @@ export class EreignissePart {
       this.donate(name, r.price, r.name, { label: 'Rahmen' });
       this.eco.cheer('funny');
       this.ui.rahmen(r, name);
-      this.later(2, () => this.chat(this.chatLine(CHAT.rahmen)));
+      this.later(2, () => this.chat(this.chatLine(this.rahmenSpruch(r))));
     }
 
     // Funkloch (mit Starlink gibt es keins)

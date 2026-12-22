@@ -10,6 +10,8 @@
 //   4. Die Uhr eines Torturms sitzt über dem Tor, nicht davor.
 //   5. Runde 60: An den Häusern der Orte liegen keine zwei verschieden hellen Böden in derselben Ebene, und eine Öffnung,
 //      die bis zum Fuß der Wand reicht, hat keine Schwelle (am Rathaus lagen drei davon in der Ebene des Sockels).
+//   6. Runde 62: Auch an Straßenmöbeln, Rastanlagen, Terminals und Menschen flimmert ringsum nichts, und geparkte Autos
+//      sind dicht (am Ladepark lagen Rasen und Verteilerkasten hinten in einer Ebene, das Surfbrett hatte unten keine Fläche).
 // node tools/ortsbau-test.mjs [Teil des Namens]      ZEIGE=1 nennt alle Werte über null
 import { readFileSync } from 'node:fs';
 import { installDom } from './lib/fakedom.mjs';
@@ -89,26 +91,57 @@ for (const t of tore) {
   ok(gruppen === 2, `Torturm ${w} × ${h} m: Uhr und Torbogen überdecken sich`);
 }
 
-// Häuser der Orte aus dem Wagen und vom Drohnenflug, von vorn und beiden Seiten. Nur Böden: An den Fronten bleibt Fachwerk,
-// das gesondert bearbeitet wird; fremde Baustile (@) haben auf dem Sockel einen Streifen von einem Bildpunkt Breite, der
-// Speicher auch (bis 105, Stand 22.12.2026).
-const haeuser = city.town.list().filter((n) => !n.includes('@') && (!nur || n.includes(nur)));
+// Häuser der Orte aus dem Wagen und vom Drohnenflug, von vorn und beiden Seiten. Alle Baustile (@) prüft fassaden-test aus
+// dem Wagen (Runde 61). parkingGarage steht in keinem Ort.
+const haeuser = city.town.list().filter((n) => !n.includes('@') && n !== 'parkingGarage' && (!nur || n.includes(nur)));
 for (const n of haeuser) for (const fern of [false, true]) {
   const geo = city.town.geo(n, fern);
   const tris = flaechen(geo);
   const { w, d, h } = geo.info;
   const r = Math.hypot(w, d, Math.min(h, 12)) / 2;
   const weit = Math.max(6, r * 1.4 + 3);
-  let b = { liegend: 0 };
+  let b = { flimmert: 0 };
   for (const y of [1.3, 3.3, 5.4]) for (const grad of [8, 38, 331]) {
     const a = (grad * Math.PI) / 180;
     const o = [Math.sin(a) * weit, y, -d / 2 + Math.cos(a) * weit];
     const c = blick(tris, o, [0, Math.min(h * 0.6, 3), -d / 2], Math.min(90, (360 / Math.PI) * Math.atan((r * 1.05) / weit)), 200);
-    if (c.liegend > b.liegend) b = c;
+    if (c.flimmert > b.flimmert) b = c;
   }
-  ok(b.liegend <= 150, `${n} (${fern ? 'Fernform' : 'Nahform'}): ${Math.round(b.liegend)} Bildpunkte flimmern, zwei Böden in derselben Ebene bei ${b.wo}`);
+  ok(b.flimmert <= 20, `${n} (${fern ? 'Fernform' : 'Nahform'}): ${Math.round(b.flimmert)} Bildpunkte flimmern, zwei Flächen in derselben Ebene bei ${b.wo}`);
 }
-// Nichts hängt in der Luft, auch an Häusern, Straßenmöbeln, Rastanlagen und Terminals. TEIL: steht auf einem anderen
+// Alles Übrige am Straßenrand von allen Seiten. UNBENUTZT steht in keinem Ort (die Weihnachtshütte bekommt gerade eine neue Form).
+const UNBENUTZT = new Set(['chargeCanopy', 'xmasHut']);
+let ringsum = 0;
+for (const k of ['street', 'rest', 'terminal', 'people']) for (const n of city[k].list()) {
+  if ((nur && !n.includes(nur)) || UNBENUTZT.has(n)) continue;
+  for (const fern of city[k].info(n).far ? [false, true] : [false]) {
+    const geo = city[k].geo(n, fern);
+    const tris = geo ? flaechen(geo) : [];
+    if (!tris.length) continue; // Bausteine, die es nur als fertige Gruppe gibt
+    const lo = [0, 1, 2].map((j) => tris.reduce((m, t) => Math.min(m, t.p[0][j], t.p[1][j], t.p[2][j]), 1e9));
+    const hi = [0, 1, 2].map((j) => tris.reduce((m, t) => Math.max(m, t.p[0][j], t.p[1][j], t.p[2][j]), -1e9));
+    const ziel = [(lo[0] + hi[0]) / 2 + 0.003, Math.min((lo[1] + hi[1]) / 2, 4) + 0.005, (lo[2] + hi[2]) / 2 + 0.007];
+    const r = Math.hypot(hi[0] - lo[0], hi[2] - lo[2], Math.min(hi[1] - lo[1], 12)) / 2;
+    const weit = Math.max(fern ? 60 : 3.5, r * 1.4 + 2.5);
+    const fov = Math.min(95, (360 / Math.PI) * Math.atan((r * 1.05) / weit));
+    let b = { flimmert: 0 };
+    let offen = 0;
+    for (const y of [1.3, 3.3]) for (let grad = 8; grad < 360; grad += 45) {
+      const a = (grad * Math.PI) / 180;
+      const c = blick(tris, [ziel[0] + Math.sin(a) * weit + 0.01, y + 0.007, ziel[2] + Math.cos(a) * weit + 0.01], ziel, fov, 160);
+      if (c.flimmert > b.flimmert) b = c;
+      if (y < 2) offen = Math.max(offen, (100 * c.hohl) / c.flaeche);
+    }
+    ringsum++;
+    const wer = `${n} (${fern ? 'Fernform' : 'Nahform'})`;
+    // Bäume: Wo zwei Stücke des Stamms aneinanderstoßen, zählt die Suche eine Reihe Bildpunkte
+    ok(b.flimmert <= (n.startsWith('tree') ? 100 : 20), `${wer}: ${Math.round(b.flimmert)} Bildpunkte flimmern, zwei Flächen in derselben Ebene bei ${b.wo}`);
+    // was bleibt, sind schmale Spalte am Radkasten
+    if (n.startsWith('car')) ok(offen <= 0.9, `${wer}: ${offen.toFixed(2)} % der Fläche sind offen (Rückseite vorn, keine Unterseite)`);
+  }
+}
+
+// Nichts hängt in der Luft, auch an Häusern (jeder Baustil), Straßenmöbeln, Rastanlagen und Terminals. TEIL: steht auf einem anderen
 // Baustein. FREI: Einkaufswagen ohne Gestell (der Markt steht in keinem Ort), Container zwischen den Riegeln des Hochregals
 // (die verdecken die Lücke), Leuchten an Seilen, die nicht gezeichnet sind, und Wagenkästen ohne Boden, 5 cm über ihren
 // Drehgestellen (den Boden sieht niemand, deshalb findet die Suche dort nichts, was sie trägt).
@@ -117,7 +150,7 @@ const FREI = new Set(['supermarket', 'frachthalle', 'verladehalle_ab', 'verladeh
 const SCHIENE = new Set(['prellbock', 'autozug_wagen']);
 let stuecke = 0;
 for (const k of ['town', 'street', 'rest', 'terminal']) for (const n of city[k].list()) {
-  if (n.includes('@') || (nur && !n.includes(nur)) || TEIL.has(n) || FREI.has(n) || city[k].info(n).h < 0.5) continue;
+  if ((nur && !n.includes(nur)) || TEIL.has(n) || FREI.has(n) || city[k].info(n).h < 0.5) continue;
   const geo = city[k].geo(n, false);
   if (!geo) continue; // elf Bausteine gibt es nur als fertige Gruppe (bausteine-test)
   const tris = flaechen(geo);
@@ -138,5 +171,5 @@ if (!nur || 'lampBanner'.includes(nur)) {
   ok(oben.filter((y) => Math.abs(y - 1) < 0.01).length === 2, 'der Öffnung über dem Fuß fehlt die Schwelle');
 }
 
-console.log(`ortsbau-test: ${namen.length} Wahrzeichen und Ortsbilder, ${tore.size} Tortürme, ${haeuser.length} Häuser, ${stuecke} Stücke in der Luft gesucht, ${checks} Prüfungen, ${fails} Fehler`);
+console.log(`ortsbau-test: ${namen.length} Wahrzeichen und Ortsbilder, ${tore.size} Tortürme, ${haeuser.length} Häuser, ${ringsum} Stücke am Straßenrand ringsum, ${stuecke} Stücke in der Luft gesucht, ${checks} Prüfungen, ${fails} Fehler`);
 process.exit(fails ? 1 : 0);

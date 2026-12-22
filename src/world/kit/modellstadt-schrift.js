@@ -282,6 +282,77 @@ const etikett = (ctx, w, h) => {
   mitte(ctx, 'Bananensaft', w / 2, h * 0.76, h * 0.34, w * 0.94);
 };
 
+/** Eichhörnchen als Umriss, s hoch, Füße bei (x, y), schaut nach links. */
+const hoernchen = (ctx, x, y, s) => {
+  const oval = (cx, cy, a, c, w = 0) => {
+    ctx.beginPath();
+    ctx.ellipse(x + cx * s, y - cy * s, a * s, c * s, w, 0, Math.PI * 2);
+    ctx.fill();
+  };
+  oval(0.3, 0.42, 0.13, 0.4, 0.35);
+  oval(0.36, 0.78, 0.15, 0.17, 0);
+  oval(0, 0.3, 0.17, 0.28, 0.12);
+  oval(-0.12, 0.66, 0.15, 0.13, 0);
+  oval(-0.02, 0.06, 0.2, 0.06, 0);
+  ctx.beginPath();
+  ctx.moveTo(x - 0.1 * s, y - 0.74 * s);
+  ctx.lineTo(x - 0.03 * s, y - 0.98 * s);
+  ctx.lineTo(x + 0.03 * s, y - 0.7 * s);
+  ctx.closePath();
+  ctx.fill();
+};
+/**
+ * Graz, 14.09.2017 (https://youtu.be/8L9Rw61VUUk?t=792): „Wie ich das mit dem Internet mache? Oha.“ … „Ah, ganz schwierig.
+ * Wie soll ich das zusammenfassen? Oh, guck mal. Ein Eichhörnchen.“ Darum bleibt die Zeichnung unfertig.
+ */
+const internet = (ctx, w, h) => {
+  ctx.fillStyle = WEISS;
+  ctx.fillRect(-4, -4, w + 8, h + 8);
+  ctx.fillStyle = TINTE;
+  mitte(ctx, 'Wie ich das mit dem', w / 2, h * 0.1, h * 0.115, w * 0.92);
+  mitte(ctx, 'Internet mache?', w / 2, h * 0.23, h * 0.115, w * 0.92);
+  ctx.fillStyle = ROT;
+  mitte(ctx, 'Oha.', w * 0.86, h * 0.36, h * 0.13, w * 0.24);
+  // vier Modems, ihre Leitungen laufen zusammen – und dann?
+  ctx.strokeStyle = BLAU;
+  ctx.lineWidth = Math.max(2, h * 0.012);
+  const y0 = h * 0.385;
+  for (let i = 0; i < 4; i++) {
+    const y = y0 + i * h * 0.105;
+    ctx.fillStyle = i % 2 ? ROT : GRUEN;
+    ctx.fillRect(w * 0.07, y - h * 0.032, w * 0.1, h * 0.064);
+    ctx.fillStyle = STAHL;
+    ctx.fillRect(w * 0.17, y - h * 0.019, w * 0.028, h * 0.038);
+    ctx.beginPath();
+    ctx.moveTo(w * 0.205, y);
+    ctx.quadraticCurveTo(w * 0.3, y, w * 0.4, y0 + h * 0.157);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = TINTE;
+  ctx.strokeRect(w * 0.4, y0 + h * 0.06, w * 0.2, h * 0.2);
+  ctx.fillStyle = TINTE;
+  mitte(ctx, '?', w * 0.5, y0 + h * 0.165, h * 0.17, w * 0.18);
+  ctx.setLineDash?.([w * 0.02, w * 0.02]);
+  ctx.beginPath();
+  ctx.moveTo(w * 0.61, y0 + h * 0.157);
+  ctx.lineTo(w * 0.73, y0 + h * 0.157);
+  ctx.stroke();
+  ctx.setLineDash?.([]);
+  ctx.fillStyle = '#c95a37';
+  hoernchen(ctx, w * 0.84, h * 0.73, h * 0.27);
+  ctx.fillStyle = TINTE;
+  mitte(ctx, 'Oh, guck mal.', w / 2, h * 0.805, h * 0.1, w * 0.92);
+  mitte(ctx, 'Ein Eichhörnchen.', w / 2, h * 0.92, h * 0.1, w * 0.92);
+};
+/** Herz um (x, y), s breit. */
+const herz = (ctx, x, y, s) => {
+  ctx.beginPath();
+  ctx.moveTo(x, y + s * 0.42);
+  ctx.bezierCurveTo(x - s * 0.72, y - s * 0.02, x - s * 0.34, y - s * 0.56, x, y - s * 0.16);
+  ctx.bezierCurveTo(x + s * 0.34, y - s * 0.56, x + s * 0.72, y - s * 0.02, x, y + s * 0.42);
+  ctx.fill();
+};
+
 const FELDER = {
   // Hamburg 4:38:55 (die Stadt) und 2:50:52 („Ihr seid jetzt 1 zu 87“)
   anfang: [1480, 160, (ctx, w, h) => {
@@ -346,17 +417,49 @@ const FELDER = {
   pixel: [240, 200, pixel],
   wegweiserR: [350, 60, wegweiser(1)],
   wegweiserL: [350, 60, wegweiser(-1)],
+  // die Server-Farm (modellstadt-serverfarm.js). https://youtu.be/XRwjv__9TuI?t=8001, C5ClUjzA9pI 3:15
+  sfRechner: [1000, 120, tafel(KREIDE, ROT, [['So viele Rechner brauchen wir,', 0.31, 0.37, TINTE], ['um den Livestream zu ermöglichen.', 0.7, 0.37, TINTE]], { e: 0.05, r: 0.035 })],
+  sfModems: [340, 130, tafel(GRUEN, WEISS, [['28 von diesen Dingern', 0.34, 0.24, WEISS], ['Ups, Hälfte wieder kaputt.', 0.68, 0.2, GELB]])],
+  sfInternet: [470, 420, internet],
+  // XuR-yL3Ily0 3:17:20 und 3:19:24
+  sfLuefter: [220, 165, tafel(WEISS, null, [['Der zieht', 0.17, 0.23, BLAU], ['auch, das', 0.4, 0.23, BLAU], ['ist nicht', 0.63, 0.23, BLAU], ['nur Deko', 0.85, 0.23, BLAU]])],
+  sfKabel: [330, 150, tafel(GELB, TINTE, [['Das geht wieder rein,', 0.26, 0.2, TINTE], ['aber es sieht einfach', 0.5, 0.2, TINTE], ['geil aus', 0.76, 0.24, ROT]])],
+  // C5ClUjzA9pI 4:39: wofür die Rechner im großen Schrank sind
+  sfLive: [240, 40, tafel(ROT, null, [['LIVE-BEREICH', 0.54, 0.72, WEISS]])],
+  sfEinblendungen: [240, 40, tafel(BLAU, null, [['EINBLENDUNGEN', 0.54, 0.72, WEISS]])],
+  sfStream: [240, 40, tafel(GRUEN, null, [['STREAM SELBST', 0.54, 0.72, WEISS]])],
+  // MxbZsz6V8Lo 25:28
+  sfTopf: [290, 150, tafel(KREIDE, BLAU, [['Da kommen alle Tools', 0.25, 0.17, TINTE], ['zusammen. Das wird', 0.5, 0.17, TINTE], ['einmal umgerührt.', 0.75, 0.17, TINTE]])],
+  // hsQVikM5sw8 10:12
+  sfEmpfang: [320, 150, tafel(BLAU, WEISS, [['EMPFANG', 0.28, 0.3, GELB], ['Der Empfang ist', 0.57, 0.18, WEISS], ['auf dem Server.', 0.78, 0.18, WEISS]])],
+  // Podcast ptA5QyqOMfQ 1:44:40; die Silos nach den Themen, die er dort nennt, und BrunnenTV
+  sfSpeicher: [460, 180, (ctx, w, h) => {
+    tafel(BLAU, WEISS, [['Tausende von lustigen Momenten,', 0.24, 0.155, WEISS], ['archiviert und markiert.', 0.45, 0.155, WEISS]])(ctx, w, h);
+    ctx.fillStyle = GELB;
+    mitte(ctx, 'Der Server kennt sie alle', w * 0.46, h * 0.73, h * 0.19, w * 0.76);
+    ctx.fillStyle = ROT;
+    herz(ctx, w * 0.9, h * 0.72, h * 0.2);
+  }],
+  sfSchule: [230, 56, tafel(GELB, TINTE, [['Schule', 0.53, 0.62, TINTE]])],
+  sfFeuerwehr: [230, 56, tafel(ROT, WEISS, [['Feuerwehr', 0.53, 0.62, WEISS]])],
+  sfBrunnen: [230, 56, tafel(BLAU, WEISS, [['Brunnen', 0.53, 0.62, WEISS]])],
+  // die Bots des Live-Bereichs (Wiki „Live-Bereich“), je einer in seinem Schrank
+  ...Object.fromEntries([['nora', 'NORA'], ['james', 'JAMES'], ['claudia', 'CLAUDIA'], ['hugo', 'HUGO'], ['victoria', 'VICTORIA'], ['elise', 'ELISE'], ['volker', 'VOLKER'], ['guenther', 'GÜNTHER']].map(([key, name]) => ['sf-' + key, [170, 40, tafel(TINTE, null, [[name, 0.54, 0.74, WEISS]])]])),
 };
 // Straßenschilder: weiß auf Blau, darunter die Nummer der Straße („ungefähr 600 verschiedene Straßen“, 4:39:06)
 const strasse = (name) => tafel(BLAU, WEISS, [[name, 0.53, 0.56, WEISS]], { e: 0.07, r: 0.05 });
 const nummer = (n) => tafel(KREIDE, null, [[`Straße ${n} von ungefähr ${STRASSEN_ZIEL}`, 0.54, 0.7, TINTE]]);
 
-const BILD = 2048;
+/** Breite und Höhe des Bilds (Bildpunkte). */
+export const SCHRIFTBILD = [2048, 2304];
+const [BILD, HOCH] = SCHRIFTBILD;
+const BREIT = 900;
 const RAND = 8; // Luft zwischen zwei Feldern (die Verkleinerungen des Bilds mischen Nachbarn)
 let plan = null;
 /**
- * Aufteilung des Bilds, einmal gerechnet: die Felder von hoch nach niedrig, jedes an die tiefste Stelle der Oberkante, an
- * der es Platz hat (kante: Stücke { x, w, y } von links nach rechts).
+ * Aufteilung des Bilds, einmal gerechnet: erst die breitesten Felder (unter ihnen bliebe sonst viel leer), dann von hoch
+ * nach niedrig, jedes an die tiefste Stelle der Oberkante, an der es Platz hat (kante: Stücke { x, w, y } von links nach
+ * rechts).
  */
 function feldplan() {
   if (plan) return plan;
@@ -365,7 +468,7 @@ function feldplan() {
     ...Object.entries(FELDER).map(([key, [w, h, mal]]) => ({ key, w, h, mal })),
     ...namen.map((name, i) => ({ key: 'strasse' + i, w: 270, h: 54, mal: strasse(name) })),
     ...namen.map((_, i) => ({ key: 'nummer' + i, w: 190, h: 22, mal: nummer(i + 1) })),
-  ].sort((a, b) => b.h - a.h || b.w - a.w);
+  ].sort((a, b) => (b.w > BREIT) - (a.w > BREIT) || b.h - a.h || b.w - a.w);
   const felder = new Map();
   let kante = [{ x: RAND, w: BILD - RAND, y: RAND }];
   let unten = 0;
@@ -394,7 +497,7 @@ function feldplan() {
     neu.push({ x: best.x, w, y: y1 });
     kante = neu.sort((p, q) => p.x - q.x);
   }
-  if (unten > BILD) throw new Error(`Beschriftung der Modellstadt: ${unten} statt höchstens ${BILD} Bildpunkte hoch`);
+  if (unten > HOCH) throw new Error(`Beschriftung der Modellstadt: ${unten} statt höchstens ${HOCH} Bildpunkte hoch`);
   plan = { felder, hoehe: unten };
   return plan;
 }
@@ -412,14 +515,14 @@ export const schriftAspekt = (key) => feld(key).w / feld(key).h;
 /** Feld im Bild als [u0, v0, u1, v1] (v nach oben). */
 export function schriftUV(key) {
   const f = feld(key);
-  return [f.x / BILD, 1 - (f.y + f.h) / BILD, (f.x + f.w) / BILD, 1 - f.y / BILD];
+  return [f.x / BILD, 1 - (f.y + f.h) / HOCH, (f.x + f.w) / BILD, 1 - f.y / HOCH];
 }
 
 /** Das Material mit dem Bild (einmal je Baukasten; der letzte Ort, der es freigibt, nimmt es mit, citycore.js release). */
 export function schriftMaterial(core) {
-  return textMaterial(core, 'modellstadt', BILD, BILD, (ctx) => {
+  return textMaterial(core, 'modellstadt', BILD, HOCH, (ctx) => {
     ctx.fillStyle = KREIDE;
-    ctx.fillRect(0, 0, BILD, BILD);
+    ctx.fillRect(0, 0, BILD, HOCH);
     for (const f of feldplan().felder.values()) {
       ctx.save();
       ctx.beginPath();

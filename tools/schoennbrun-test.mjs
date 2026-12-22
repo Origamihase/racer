@@ -15,6 +15,7 @@ import { EROEFFNUNG, ANTWORT_CHAT } from '../src/game/eroeffnung.js';
 import { ZUSTAND } from '../src/game/wertung.js';
 import { PerspectiveCamera } from 'three';
 import { Trip } from '../src/game/trip.js';
+import { places } from '../src/map/graph.js';
 import { Game, FACTS, untag } from '../src/game/game.js';
 import { TV } from '../src/world/xxl/brunnentv.js';
 import { albumOf, suche } from '../src/game/album.js';
@@ -265,6 +266,32 @@ function folgeUnterwegs(S, name) {
   ok(gefragt >= 5, `Brunnen, die nicht an sind: nur ${gefragt} von ${folgen} Folgen mit der Frage – prüft nichts`);
   ok(nass.length === 0, `Chat redet vom Wasser an Brunnen, die nicht an sind (${nass.length} von ${folgen} Folgen):\n    ${nass.slice(0, 6).join('\n    ')}`);
   console.log(`  Brunnen, die nicht an sind: ${folgen} Folgen (${gefragt} mit der Frage), kein Wasser im Chat`);
+}
+
+{
+  // Vor einem Brunnen vergleicht der Chat ihn nicht mit dem Ort, in dem er steht (Code-Audit 11 R61-I4, 22.12.2026: „Wie
+  // in Wilhelmshaven 😂“ und „Wie der Tidenbrunnen in Wilhelmshaven 😂“ kamen auch in Wilhelmshaven, „Wie in Solingen 😂“ in
+  // Solingen, „Wie in Uelzen ❄️“ in Uelzen – jede vierte Folge an einem Brunnen in diesem Zustand)
+  const wie = (l, ort) => /^Wie\b/.test(l) && l.includes(ort);
+  const faelle = [];
+  for (const [z, T] of Object.entries(ZUSTAND_TEXTE)) for (const p of places) if (T.chat.some((l) => wie(l, p.name))) faelle.push([z, p.name]);
+  ok(faelle.length >= 4, `Vergleiche mit einem Ort der Karte: nur ${faelle.length} – prüft nichts`);
+  const falsch = [];
+  let anderswo = 0;
+  for (const [z, name] of faelle) {
+    for (let i = 0; i < 12; i++) {
+      for (const ort of [name, 'Fulda']) {
+        const S = stream(700 + i, z, { upgrades: {}, best: {}, album: { n: 3 + i * 7, list: [], orte: {}, ziele: {}, z: {} } });
+        const r = folge(S, ort);
+        const v = r.log.filter((e) => e.k === 'chat' && wie(e.text, name));
+        if (ort === name) for (const e of v) falsch.push(`${ort}, ${z}, Folge ${r.tv.n}: ${e.text}`);
+        else anderswo += v.length;
+      }
+    }
+  }
+  ok(anderswo >= 3, `Vergleiche mit einem anderen Ort: nur ${anderswo} – prüft nichts`);
+  ok(falsch.length === 0, `Chat vergleicht den Brunnen mit dem Ort, in dem er steht:\n    ${falsch.slice(0, 6).join('\n    ')}`);
+  console.log(`  Vergleiche mit einem Ort: ${faelle.map((f) => f.reverse().join(' ')).join(', ')} – dort nie, anderswo ${anderswo}×`);
 }
 
 {

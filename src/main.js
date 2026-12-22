@@ -81,7 +81,7 @@ import { xxlLimits, xxlNav, xxlScreenNav, xxlScreenRoad, xxlStart, xxlSignShear,
 import { warmPrograms } from './main/aufwaermen.js';
 import { installPruefstand } from './main/pruefstand.js';
 import { Tabs } from './main/tabs.js';
-import { farbpufferPruefen, bildTyp } from './farbpuffer.js';
+import { farbpufferPruefen, bildZiel } from './farbpuffer.js';
 
 // Ladezeit: Marken für die Messung (performance.mark ma:…, zu lesen mit performance.getEntriesByType('mark')): alle
 // Module ausgewertet
@@ -316,10 +316,10 @@ function drawSize() {
 }
 drawSize();
 // mit Schablone: der Fangboden unter den Falten enger Kurven zeichnet nur, wo sie leer ist (xxl/ground.js STENCIL_BACK)
-const worldRT = new THREE.WebGLRenderTarget(size.x, size.y, { type: bildTyp(), samples: quality.msaa, depthBuffer: true, stencilBuffer: true });
+const worldRT = bildZiel(size.x, size.y, { samples: quality.msaa, stencilBuffer: true });
 // das Rückdisplay der Action-Cam im Cockpit zeigt das Weltbild (kein eigenes Rendern)
 cockpit.setLiveTexture(worldRT.texture);
-const mirrorRT = new THREE.WebGLRenderTarget(768, 226, { type: bildTyp(), samples: 4, depthBuffer: true, stencilBuffer: true });
+const mirrorRT = bildZiel(768, 226, { samples: 4, stencilBuffer: true });
 cockpit.setMirrorTexture(mirrorRT.texture);
 // durch die Heckscheibe der Facecam sieht man, was hinter dem Auto ist
 facecam.setRearView(mirrorRT.texture);
@@ -346,7 +346,7 @@ let gripPulse = 0;
 const SIDE = { w: 384, h: 72, hfov: 100 };
 const sideCam = new THREE.PerspectiveCamera((2 * Math.atan(Math.tan((SIDE.hfov * Math.PI) / 360) / (SIDE.w / SIDE.h)) * 180) / Math.PI, SIDE.w / SIDE.h, 0.4, 700);
 sideCam.userData.rowLod = 'seite'; // (Formen der Ferne, world/rowcull.js)
-const sideRT = new THREE.WebGLRenderTarget(SIDE.w, SIDE.h, { type: bildTyp(), depthBuffer: true, stencilBuffer: true });
+const sideRT = bildZiel(SIDE.w, SIDE.h, { stencilBuffer: true });
 facecam.setSideView(sideRT.texture);
 // Qualität „Auto“: Sparstufe und Schärfe, je ein Stand für Bilder mit und ohne Cockpit (autoquality.js, dort steht die
 // Regel; adaptResolution setzt sie um)

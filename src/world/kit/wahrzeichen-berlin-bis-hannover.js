@@ -46,7 +46,7 @@ landmark('fernsehturmBerlin', { places: ['Berlin'], slot: 'skyline', far: true, 
     F.lathe(0, 0, 0, [[16, 0], [12, 30], [8.5, 120], [6.2, 196]], CONCRETE, { seg, top: false, g: [0.9, 1.04] });
     // Kugel: glänzend (Sonnenkreuz), Fensterband unter dem Äquator
     G.ball(0, 213, 0, 16, 0xc8ccd2, { ws: near ? 24 : 14, hs: near ? 12 : 8 });
-    G.lathe(0, 206, 0, [[15.45, 0], [16.05, 3.4], [16.05, 5.2]], 0x55606e, { seg: near ? 24 : 14, top: false });
+    G.lathe(0, 206, 0, [[15.45, 0], [16.05, 3.4], [16.05, 5.2]], 0x55606e, { seg: near ? 24 : 14, top: false, licht: true });
     F.lathe(0, 228, 0, [[5.6, 0], [5.2, 24]], CONCRETE, { seg: 12 });
     antenna(b, 252, 368, 2.4, 0.7, 8);
   });
@@ -62,7 +62,7 @@ landmark('rheinturm', { places: ['Düsseldorf'], slot: 'skyline', far: true, tit
     F.lathe(0, 0, 0, [[9.5, 0], [8.2, 20], [6, 90], [4.6, 160]], CONCRETE, { seg, top: false, g: [0.9, 1.04] });
     // Korb: Kelch, Fensterband, flaches Dach
     F.lathe(0, 158, 0, [[4.6, 0], [12.5, 12], [13, 13]], 0xe7e3da, { seg: near ? 24 : 12, top: false });
-    G.lathe(0, 171, 0, [[13.05, 0], [13.05, 6]], 0x5f7891, { seg: near ? 24 : 12, top: false });
+    G.lathe(0, 171, 0, [[13.05, 0], [13.05, 6]], 0x5f7891, { seg: near ? 24 : 12, top: false, licht: true });
     F.lathe(0, 177, 0, [[13, 0], [12.6, 1.2], [6, 5]], 0xe7e3da, { seg: near ? 24 : 12, bottom: true });
     F.lathe(0, 182, 0, [[4.2, 0], [3.8, 14]], CONCRETE, { seg: 12 });
     antenna(b, 196, 240, 1.8, 0.6, 4, [0xf0eee8, 0xf0eee8, 0xf0eee8, 0xd9573e]);
@@ -86,7 +86,7 @@ landmark('fernsehturmStuttgart', { places: ['Stuttgart'], slot: 'skyline', far: 
     F.lathe(0, 0, 0, [[13.5, 0], [8, 3], [5.4, 8], [4.2, 70], [3.0, 132]], CONCRETE, { seg: near ? 16 : 10, top: false, g: [0.9, 1.04] });
     F.lathe(0, 132, 0, [[3.0, 0], [7.5, 6]], 0xe7e3da, { seg: 16, top: false });
     F.lathe(0, 138, 0, [[7.5, 0], [7.5, 12]], 0xe7e3da, { seg: 16, top: false });
-    for (let i = 0; i < 4; i++) G.lathe(0, 139 + i * 2.9, 0, [[7.56, 0], [7.56, 1.6]], 0x5f7891, { seg: 16, top: false });
+    for (let i = 0; i < 4; i++) G.lathe(0, 139 + i * 2.9, 0, [[7.56, 0], [7.56, 1.6]], 0x5f7891, { seg: 16, top: false, licht: true });
     F.lathe(0, 150, 0, [[8.4, 0], [8.4, 0.8], [4, 2.4], [2.2, 6]], 0xe7e3da, { seg: 16, bottom: true });
     antenna(b, 156, 216.6, 1.6, 0.5, 6);
   });
@@ -107,7 +107,7 @@ landmark('olympiaturm', { places: ['München'], slot: 'skyline', far: true, titl
       for (const y of [152, 160, 168]) F.cyl(0, y - 0.35, 0, 14.1, 14.1, 0.7, 0xc3bfb6, { seg: near ? 20 : 12, bottom: true });
       // oberer Korb mit Fensterband und Aussichtsdeck
       F.lathe(0, 172, 0, [[4.3, 0], [14.15, 6], [14.15, 15]], 0xe7e3da, { seg: near ? 24 : 14 });
-      G.lathe(0, 181, 0, [[14.2, 0], [14.2, 5]], 0x647f98, { seg: near ? 24 : 14, top: false });
+      G.lathe(0, 181, 0, [[14.2, 0], [14.2, 5]], 0x647f98, { seg: near ? 24 : 14, top: false, licht: true });
       if (near) F.torus(0, 189, 0, 14.15, 0.12, 0x7a7873, { seg: 24, tube: 3 });
       F.lathe(0, 187, 0, [[6, 0], [5, 5]], 0xe7e3da, { seg: 12 });
       antenna(b, 192, 291.3, 2.2, 0.6, 7, [0xf0eee8, 0xf0eee8, 0xf0eee8, 0xf0eee8, 0xf0eee8, 0xd9573e, 0xf0eee8]);
@@ -709,7 +709,7 @@ landmark('neuesRathaus', { places: ['Hannover'], slot: 'skyline', far: true, tit
       for (const s of [-1, 1]) {
         for (let x = 19; x < 46; x += 4.2) {
           for (const [y, h] of [[3.2, 4.4], [10.2, 4.8], [17.2, 4.0]]) {
-            G.rect(s * x, y, 0.03, 2.2, h, H.pane);
+            G.rect(s * x, y, 0.03, 2.2, h, H.pane, { licht: b.brennt(s * x, y) });
             if (near) G.rect(s * x, y - 0.45, 0.025, 2.9, 0.35, H.cornice);
           }
         }
@@ -720,10 +720,10 @@ landmark('neuesRathaus', { places: ['Hannover'], slot: 'skyline', far: true, tit
     // Pavillon-Fenster zur Front
     for (const sx of [-1, 1]) {
       b.at(sx * 55.5, 0, z0, 0, () => {
-        for (const x of [-4.5, 0, 4.5]) for (const [y, h] of [[3.2, 4.4], [10.2, 4.8], [17.6, 5.2]]) G.rect(x, y, 0.03, 2.2, h, H.pane);
+        for (const x of [-4.5, 0, 4.5]) for (const [y, h] of [[3.2, 4.4], [10.2, 4.8], [17.6, 5.2]]) G.rect(x, y, 0.03, 2.2, h, H.pane, { licht: b.brennt(x, y) });
       });
       b.at(sx * 64.5, 0, zc, (sx * Math.PI) / 2, () => {
-        for (let x = -30; x <= 30; x += 6) for (const y of [3.2, 10.2, 17.2]) G.rect(x, y, 0.03, 2.2, 4.4, H.pane);
+        for (let x = -30; x <= 30; x += 6) for (const y of [3.2, 10.2, 17.2]) G.rect(x, y, 0.03, 2.2, 4.4, H.pane, { licht: b.brennt(x, y) });
       });
     }
     // Kuppel: quadratischer Unterbau mit Ecktürmchen, Tambour mit Fenstern, hohe Kupferkuppel, Laterne mit Umgang

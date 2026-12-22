@@ -31,6 +31,9 @@
 //    als FERN.ab die Fernform, src/models/vehicles.js und fernform.js), und genau eine der beiden ist sichtbar. Was die
 //    Formen selbst taugen, rechnet tools/fernverkehr-test.mjs ohne Grafik; dass das Spiel sie je Bild auch wählt
 //    (main/bild.js renderFrame), sieht nur der Browser.
+// 8. Kantenglättung: Am Ende jedes Durchgangs fasst die Grafikkarte nur die Farbe der Teilpunkte zusammen, nicht Tiefe
+//    und Schablone. Die Last zählt das nicht, und der Rechner der Probe zeigt es kaum: Unter Windows kostete es auf dem
+//    Laptop des Eigentümers bis zu 60 der 70 ms eines Bilds (22.12.2026, src/farbpuffer.js bildZiel).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { oeffne, alsPng, nebeneinander } from './lib/spielseite.mjs';
@@ -444,6 +447,38 @@ if (!NUR_BILDER) {
     if (!L.falsch.length) console.log(`✓ Verkehr in der Ferne, gebaute Lage: ${L.fahrzeuge} Fahrzeuge in ${L.bilder} Bildern, jedes in der Form seines Abstands zum Auge (${sek(tv)})`);
   } catch (e) {
     ok(false, `Verkehr in der Ferne, gebaute Lage: ${e.message}`);
+  }
+}
+// --- 8. Kantenglättung: nur die Farbe wird zusammengefasst -----------------------------------------------------------
+// Gezählt wird, was wirklich an die Grafikkarte geht (blitFramebuffer), im Cockpit mit allem, was dort ein eigenes Bild
+// hat: Welt, Rückspiegel und Facecam (__MA.redraw(true)). Erst hier am Ende, weil die Facecam ihr Studio anlegt.
+if (!NUR_BILDER) {
+  try {
+    await s.ev(() => {
+      __MA.view = 'cockpit';
+    });
+    await s.schritt(1 / 30);
+    const B = await s.ev(() => {
+      const gl = __MA.renderer.getContext();
+      const echt = gl.blitFramebuffer;
+      const out = { farbe: 0, mehr: 0 };
+      gl.blitFramebuffer = (...a) => {
+        if (a[8] & gl.COLOR_BUFFER_BIT) out.farbe++;
+        if (a[8] & (gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT)) out.mehr++;
+        echt.apply(gl, a);
+      };
+      try {
+        __MA.redraw(true);
+      } finally {
+        delete gl.blitFramebuffer;
+      }
+      return out;
+    });
+    ok(B.farbe >= 3, `Kantenglättung: nur ${B.farbe} Bilder zusammengefasst, erwartet Welt, Rückspiegel und Facecam`);
+    ok(!B.mehr, `Kantenglättung: ${B.mehr} von ${B.farbe} Bildern fassen auch Tiefe oder Schablone zusammen – unter Windows sehr teuer, siehe bildZiel in src/farbpuffer.js`);
+    if (B.farbe >= 3 && !B.mehr) console.log(`✓ Kantenglättung: ${B.farbe} Bilder je Cockpit-Bild zusammengefasst, überall nur die Farbe`);
+  } catch (e) {
+    ok(false, `Kantenglättung: ${e.message}`);
   }
 }
 ok(!s.fehler.length, `Die Seite meldet Fehler:\n    ${s.fehler.slice(0, 8).join('\n    ')}`);

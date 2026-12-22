@@ -47,8 +47,11 @@ const schilder = plan.texts.filter((t) => t.name === 'streetSign').map((t, i) =>
 
 // --- 1. Vorrat ------------------------------------------------------------------------------------------------------
 const BESONDERE = ['einfahrt', 'schatten', 'riese', 'wegweiser'];
+// eine lange Szene hat mehrere Stellen, jede mit eigenen Zeilen: Stelle → [Szene, m ab ihrer Mitte]
+const TEILE = Object.fromEntries(SZENEN.filter((s) => s.teile).flatMap((s) => Object.entries(s.teile).map(([art, du]) => [art, [s, du]])));
+for (const [art, [s, du]] of Object.entries(TEILE)) ok(MODELL_CHAT[art]?.length >= 2 && Math.abs(du) < s.w / 2, `${s.name}: Stelle ${art} ohne Zeilen oder außerhalb der Szene`);
 for (const s of SZENEN) ok(MODELL_CHAT[s.name]?.length >= 2, `${s.name}: keine Zeilen im Chat`);
-for (const k of Object.keys(MODELL_CHAT)) ok(BESONDERE.includes(k) || SZENEN.some((s) => s.name === k), `Zeilen zu ${k}: Diese Szene gibt es nicht`);
+for (const k of Object.keys(MODELL_CHAT)) ok(BESONDERE.includes(k) || TEILE[k] || SZENEN.some((s) => s.name === k), `Zeilen zu ${k}: Diese Szene gibt es nicht`);
 const alle = [...Object.values(MODELL_CHAT), ...Object.values(MODELL_STRASSEN)].flat();
 ok(new Set(alle).size === alle.length, 'eine Zeile steht doppelt im Vorrat');
 for (const l of [...Object.values(MODELL_CHAT), MODELL_STRASSEN.eigene].flat()) ok(!/[{}]/.test(l), `Platzhalter ohne Angabe: ${l}`);
@@ -100,10 +103,11 @@ const mitteVon = (art) => {
   if (art === 'einfahrt' || art === 'schatten') return 14;
   if (art === 'riese') return RIESE.u;
   if (art === 'wegweiser') return -plan.items.find((it) => it.name.startsWith('msWegweiser')).z;
-  return -plan.items.find((it) => it.name === art).z;
+  const [szene, du] = TEILE[art] ?? [{ name: art }, 0];
+  return -plan.items.find((it) => it.name === szene.name).z + du;
 };
 const artVon = new Map(Object.entries(MODELL_CHAT).flatMap(([k, ls]) => ls.map((l) => [l, k])));
-const SEITE = Object.fromEntries(SZENEN.map((s) => [s.name, s.side]));
+const SEITE = Object.fromEntries([...SZENEN.map((s) => [s.name, s.side]), ...Object.entries(TEILE).map(([art, [s]]) => [art, s.side])]);
 // So weit voraus darf eine Szene beim Erscheinen der Zeile bei 50 km/h höchstens noch sein (der große Mini Adam überragt
 // die Stadt). Wer schneller fährt, ist auch schneller da: Er erreicht sie nach höchstens 2,2 Sekunden.
 const WEIT = { riese: 155, einfahrt: 65, schatten: 65 };

@@ -21,11 +21,13 @@ import { estimateSpeech, SATZ_PAUSE, GONG } from '../../speech.js';
 import { TROEDEL } from './stream.js';
 import { ortsspende } from '../spendentexte.js';
 import { folgeTexte, fuelle, ANTEIL, FAKT } from '../brunnentexte.js';
+import { passtZumTag } from '../festzeit.js';
 import { MEGAFON_AUSLAND } from '../../data-memes.js';
+import { vorOrt } from '../../ortsform.js';
 import { rubrikFor, ANTWORT_T, INTERVIEW, WUNSCHBRUNNEN, SPORT, WUENSCHE, WUNSCH } from '../rubriken.js';
-import { meter, wertungFor, WERTUNG_CHAT } from '../wertung.js';
+import { lichtAus, meter, wertungFor, WERTUNG_CHAT } from '../wertung.js';
 import { EROEFFNUNG, FRAGE, FRAGE_ANTEIL, ANTWORT_CHAT, KAMERA, RUF_FRUEH } from '../eroeffnung.js';
-import { ZUSTAND_TEXTE } from '../zustand.js';
+import { ZUSTAND_TEXTE, zustandChat } from '../zustand.js';
 import { FINALE, FINALE_AT, ERZAEHLUNG, FINALE_GRUSS, FINALE_CHAT, FINALE_LACHEN, LACHEN_NACH, FINALE_OMI, isFinale, sucheZeile, visT } from '../finale.js';
 
 /**
@@ -47,8 +49,8 @@ const FIN_WAIT = 8;
 /** Das Ziel für OMI: „Frankoniabrunnen, Würzburg“ → „Frankoniabrunnen in Würzburg“ (ohne eigenen Namen „Brunnen in …“). */
 export function fountainIn(t) {
   const tail = ', ' + t.name;
-  const g = t.goal || 'Brunnen in ' + t.name;
-  return g.endsWith(tail) ? g.slice(0, -tail.length) + ' in ' + t.name : g;
+  const g = t.goal || 'Brunnen ' + vorOrt('in', t.name);
+  return g.endsWith(tail) ? g.slice(0, -tail.length) + ' ' + vorOrt('in', t.name) : g;
 }
 /**
  * OMI und die nächste Ausfahrt (Game.exitCall): Sie nennt sie ab at Metern Straße vor der Gabelung (dem ersten
@@ -946,8 +948,11 @@ export class ZielPart {
       if (this.navi.stopping && this.halt) this.arriveAtFountain();
     } else if (e.type === 'charge') this.akku.start(e);
     else if (e.type === 'enter' && e.sec.kind === 'stadt' && this.navi.target && e.sec.place === this.navi.target.place) this.hymneAmZiel(e.sec.place);
-    else if (e.type === 'transit' && e.kind === 'faehre') this.hymne('meer');
-    else if (e.type === 'fork') {
+    else if (e.type === 'transit') {
+      // (drüben liegt der Ort von vorher nicht mehr gleich hinter dem Wagen: dsHier)
+      this.ds.ort = '';
+      if (e.kind === 'faehre') this.hymne('meer');
+    } else if (e.type === 'fork') {
       // anders gefahren als angesagt: Die Fahrt plant von dort neu, und OMI sagt es (am geplanten Ladestopp vorbei:
       // der Stopp ist weg, die nächste Warnung bietet den nächsten Park an)
       if (e.wrong) this.say(e.stop ? REISE_AKKU.missed : 'Route wird neu berechnet.', 'think', { priority: false });
@@ -1366,7 +1371,7 @@ export class ZielPart {
         }
         const Z = ZUSTAND_TEXTE[tv.zustand];
         if (Z) {
-          const line = fuelle(this.tvFresh(Z.chat, R, (this.tvChatSeen ??= [])), T || {}, tv.n);
+          const line = fuelle(this.tvFresh(zustandChat(tv.zustand, tv.name), R, (this.tvChatSeen ??= [])), T || {}, tv.n);
           this.later(1.2 + R(), () => this.chat(line, viewerNameAt(Math.floor(R() * 9973))));
           if (tv.debate) this.later(3.2, () => this.chat(this.chatLine(BRUNNEN_DEBATTE[tv.debate])));
           return;
@@ -1460,8 +1465,8 @@ export class ZielPart {
     const generic = fits.length ? pick(fits) : null;
     const T = tv.texte;
     const ohneTV = (list) => list.filter((l) => !l.includes('BrunnenTV'));
-    // (an einem Brunnen, der nicht an ist, nichts über laufendes Wasser: tvTrocken)
-    const own = T && !abroad ? fit(ohneTV(this.tvTrocken(T.mega).map((l) => fuelle(l, T, tv.n)))) : [];
+    // (an einem Brunnen, der nicht an ist, nichts über laufendes Wasser: tvTrocken; „Frohe Ostern!“ nur an Ostern)
+    const own = T && !abroad ? fit(ohneTV(this.tvTrocken(T.mega).filter((l) => passtZumTag(l, this.streamT)).map((l) => fuelle(l, T, tv.n)))) : [];
     const frage = fit(FRAGE);
     let text = null;
     // an einem Brunnen, der nicht an ist: meist ein Gruß zu seinem Zustand (zustand.js, wie in BrunnenTV)
@@ -1587,7 +1592,8 @@ export class ZielPart {
     const stufe = w.zustand !== 'an' ? C.zustand : C[w.stufe.key];
     this.later(1.4, () => this.chat(one(stufe), name()));
     if (w.regenbogen) this.later(2.6, () => this.chat(one(w.gesamt >= 10 ? C.zuSchoen : C.regenbogen), name()));
-    else if (w.zeilen.some((z) => z.name === 'Licht' && z.wert === 'Regen')) this.later(2.6, () => this.chat(one(C.regen), name()));
+    // (die Wertung kennt das Wetter vom Halt: Der Chat zeigt auf den Regen nur, wenn es jetzt noch regnet)
+    else if (w.zeilen.some((z) => z.name === 'Licht' && z.wert === 'Regen')) this.later(2.6, () => lichtAus(this.weather, this.clock).key === 'regen' && this.chat(one(C.regen), name()));
     else if (R() < 0.35) {
       const m = meter(w.fantasie);
       this.later(2.8, () => this.chat(one(C.fantasie).replace('{m}', m), name()));

@@ -423,7 +423,7 @@ export function registerWienRomAmerika(T) {
       for (let k = 0; k < 4; k++) {
         b.at(cx2, 0, cz2, (k * Math.PI) / 2, () => {
           F.extrude(arch(0, w, y0 + 4.2 - w / 2, w / 2 + 1.4, near ? 8 : 5).map(([px, py]) => [px, Math.max(py, y0 + 4.2)]), w / 2 - 0.3, w / 2, C.steel);
-          if (near) for (let j = -1; j <= 1; j++) G.tri([j * w * 0.28 - 0.5, y0 + 4.4, w / 2 + 0.02], [j * w * 0.28 + 0.5, y0 + 4.4, w / 2 + 0.02], [j * w * 0.28, y0 + 5.6, w / 2 + 0.02], C.glassDark);
+          if (near) for (let j = -1; j <= 1; j++) G.tri([j * w * 0.28 - 0.5, y0 + 4.4, w / 2 + 0.02], [j * w * 0.28 + 0.5, y0 + 4.4, w / 2 + 0.02], [j * w * 0.28, y0 + 5.6, w / 2 + 0.02], C.glassDark, { licht: true });
         });
       }
     }
@@ -622,7 +622,7 @@ export function registerWienRomAmerika(T) {
         const m = Math.max(2, Math.floor((w - 4) / 2.6));
         for (let i = 0; i < m; i++) {
           const wx = -w / 2 + 2 + ((w - 4) / m) * (i + 0.5);
-          G.rect(wx, y, 0.03, 1.5, 1.7, MIA.pane);
+          G.rect(wx, y, 0.03, 1.5, 1.7, MIA.pane, { licht: b.brennt(wx, y) });
           if (near) F.box(wx, y + 1.85, 0.25, 1.9, 0.12, 0.5, trim);
         }
       }

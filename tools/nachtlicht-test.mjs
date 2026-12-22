@@ -401,18 +401,94 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
   // nach einer anderen Regel: Beim Heranfahren ging in jeder Häuserzeile auf einen Schlag ein Teil der Lichter aus und
   // ein anderer an, und alle Schaufenster wurden erst dann hell.
   const town = kits.find(([n]) => n === 'town')[1];
-  const mitten = (g) => dreiecke(g?.gloss, 'gloss', true).filter((t) => t.lampe).map((t) => [0, 1, 2].map((k) => (t.q[0][k] + t.q[1][k] + t.q[2][k]) / 3));
-  const fehlt = (p, q) => p.filter((x) => !q.some((y) => Math.hypot(...minus(x, y)) < 0.03)).length;
+  // (Lämpchen zählen nicht: Die Laterne neben der Tür und die Lichterkette am Kino gibt es nur nah, ab 260 m wären sie
+  // kleiner als ein Bildpunkt. Eine Scheibe darf fern anders geschnitten sein, ein Bogen hat dort weniger Ecken, der
+  // Glasturm fasst zwei Geschosse zusammen: Wo nah die Mitte eines hellen Dreiecks liegt, muss fern Licht sein.)
+  const flaeche = (t) => Math.hypot(...kreuz(minus(t.q[1], t.q[0]), minus(t.q[2], t.q[0]))) / 2;
+  const scheiben = (g) => dreiecke(g?.gloss, 'gloss', true).filter((t) => t.lampe && flaeche(t) > 0.1);
+  const zurKante = (p, a, b) => {
+    const e = minus(b, a);
+    const u = Math.max(0, Math.min(1, mal(minus(p, a), e) / mal(e, e)));
+    return Math.hypot(...minus(p, a.map((x, k) => x + u * e[k])));
+  };
+  const abstand = (p, { q }) => {
+    const n = kreuz(minus(q[1], q[0]), minus(q[2], q[0]));
+    if ([0, 1, 2].every((k) => mal(kreuz(minus(q[(k + 1) % 3], q[k]), minus(p, q[k])), n) >= 0)) return Math.abs(mal(minus(p, q[0]), n)) / Math.hypot(...n);
+    return Math.min(...[0, 1, 2].map((k) => zurKante(p, q[k], q[(k + 1) % 3])));
+  };
+  const fehlt = (p, q) => p.filter((t) => !q.some((u) => abstand([0, 1, 2].map((k) => (t.q[0][k] + t.q[1][k] + t.q[2][k]) / 3), u) < 0.05)).length;
   let haeuser = 0;
   for (const name of town.list()) {
     if (!town.info(name).far) continue;
-    const nah = mitten(town.geo(name));
-    const weit = mitten(town.geo(name, true));
+    const nah = scheiben(town.geo(name));
+    const weit = scheiben(town.geo(name, true));
     if (nah.length + weit.length) haeuser++;
     const um = [fehlt(nah, weit), fehlt(weit, nah)];
     ok(!um[0] && !um[1], `${name}: Beim Wechsel zur Nahform gehen ${um[0] / 2} Fenster an und ${um[1] / 2} aus`);
   }
   ok(haeuser > 500, `Nur ${haeuser} Häuser mit hellen Fenstern gefunden`);
+
+  // Was kein Wohnhaus ist, blieb dunkel, obwohl die Häuser daneben leuchten (Code-Audit 11, Runde 62): die Hinterhäuser
+  // der zweiten Reihe, Glastürme und ganze Skylines, Bahnhof, Messe, Kino und Rasthaus, Fähre und Terminal, Fernsehtürme
+  // und sogar Leuchttürme. Von jedem ist nachts ein Teil des Glases hell, nie alles, und fern so viel wie nah. Kirchen,
+  // Burgen und die Markthalle sind nachts zu; die Brücke des Schiffs und die Kanzel des Towers sind dunkel, sonst sähe man
+  // von dort nicht hinaus.
+  const anteil = (g, vorhang) => {
+    const r = { glas: 0, hell: 0 };
+    const F = g?.gloss?.attributes.color;
+    const I = g?.gloss?.index?.array;
+    dreiecke(g?.gloss, 'gloss', true).forEach((t, i) => {
+      const n = kreuz(minus(t.q[1], t.q[0]), minus(t.q[2], t.q[0]));
+      if (Math.abs(n[1]) > 0.5 * Math.hypot(...n)) return;
+      const e = I ? I[i * 3] : i * 3;
+      const [rot, gruen, blau] = [F.getX(e), F.getY(e), F.getZ(e)];
+      if (t.lampe) r.hell += flaeche(t);
+      if (t.lampe || (blau > rot * 1.12 && blau >= gruen * 0.98 && gruen >= rot) || (vorhang && Math.min(rot, gruen, blau) > 0.4)) r.glas += flaeche(t);
+    });
+    return r;
+  };
+  const LEUCHTET = {
+    town: ['station', 'messe', 'cinema', 'glassTower1', 'glassTower2', 'glassTower3', ...town.list().filter((n) => n.startsWith('hinter') && !['hinterSchuppen', 'hinterScheune'].includes(n))],
+    rest: ['rasthof_pavilion'],
+    terminal: ['faehre_heck', 'faehre_bug', 'terminalhaus', 'checkin_kabine'],
+    landmarks: ['ffmSkyline', 'nycSkyline', 'chicagoSkyline', 'elbphilharmonie', 'dortmunderU', 'kielFaehre', 'neuesRathaus', 'operaOslo', 'pragerBurg', 'schloss', 'bremerRathaus', 'kurhaus',
+      'fernsehturmBerlin', 'rheinturm', 'fernsehturmStuttgart', 'olympiaturm', 'eiffelturm', 'tokioTurm', 'atomium',
+      'platz-Bilbao', 'platz-Malmö', 'platz-Osaka', 'platz-Vancouver', 'platz-Warschau', 'platz-Friedrichshafen', 'platz-Alsdorf', 'platz-Seattle'],
+  };
+  // (Bei Türmen, Foyers und am Rasthaus ist nur die eine Glasfront da, und die leuchtet ganz.)
+  const GANZ = new Set(['rasthof_pavilion', 'operaOslo', 'fernsehturmBerlin', 'rheinturm', 'fernsehturmStuttgart', 'olympiaturm', 'eiffelturm', 'atomium', 'platz-Bilbao']);
+  let dunkel = 0;
+  for (const [k, namen] of Object.entries(LEUCHTET)) {
+    const kit = kits.find(([n]) => n === k)[1];
+    for (const name of namen) {
+      const nah = anteil(kit.geo(name), name.startsWith('hinter')); // (dort hängen auch helle Vorhänge)
+      const an = nah.hell / nah.glas;
+      ok(an > 0.08 && (an < 0.9 || GANZ.has(name)), `${name}: ${(100 * an).toFixed(0)} % von ${nah.glas.toFixed(0)} m² Glas sind nachts hell`);
+      if (!(an > 0)) dunkel++;
+      if (!kit.info(name).far) continue;
+      const weit = anteil(kit.geo(name, true));
+      const da = weit.hell / weit.glas;
+      ok(Math.abs(da - an) < 0.12 || name === 'tokioTurm', `${name}: Nah sind ${(100 * an).toFixed(0)} % des Glases hell, fern ${(100 * da).toFixed(0)} %`);
+    }
+  }
+  ok(dunkel === 0, `${dunkel} Bauten ohne ein helles Fenster`);
+  const marken = kits.find(([n]) => n === 'landmarks')[1];
+  for (const name of ['syltLeuchtturm', 'konstanzHafen', 'platz-Calella', 'platz-Hirtshals', 'platz-Sylt']) {
+    ok(dreiecke(marken.geo(name).gloss, 'gloss', true).some((t) => t.lampe && Math.max(...t.q.map((p) => p[1])) > 12), `${name}: Der Leuchtturm hat nachts kein Licht`);
+  }
+
+  // Die Szenen der SkylineTV-LIVE-Stadt: Dort sitzen die Scheiben auch in Zügen und Kabinen mit runder Front, darum zählt
+  // die helle Fläche. An Bauplatz und Anbau hatten die Rohbauten fern gar kein Fenster: Beim Heranfahren ging das Licht an.
+  const stadt = kits.find(([n]) => n === 'modellstadt')[1];
+  const hell = (g) => [...dreiecke(g?.gloss, 'gloss', true), ...dreiecke(g?.light, 'light')].filter((t) => t.lampe).reduce((a, t) => a + Math.hypot(...kreuz(minus(t.q[1], t.q[0]), minus(t.q[2], t.q[0]))) / 2, 0);
+  let szenen = 0;
+  for (const name of stadt.list()) {
+    const [nah, weit] = [hell(stadt.geo(name)), hell(stadt.geo(name, true))];
+    if (nah + weit < 4) continue; // (einzelne Lämpchen: ab 260 m kleiner als ein Bildpunkt)
+    szenen++;
+    ok(Math.abs(nah - weit) < 0.1 * nah, `${name}: helle Fläche nah ${nah.toFixed(1)} m², fern ${weit.toFixed(1)} m²`);
+  }
+  ok(szenen >= 12, `Nur ${szenen} Szenen der SkylineTV-LIVE-Stadt mit Licht gefunden`);
 }
 
 // --- 5. Verkehr: vorn weiß, hinten rot ---------------------------------------------------------------------------------

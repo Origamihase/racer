@@ -853,6 +853,18 @@ export class MapScreen {
       ctx.strokeStyle = T.route;
       ctx.lineWidth = w + 4;
       ctx.stroke(p);
+      // Fähren, Autozüge und Flüge gestrichelt, wie im Navi (navview.js drawRoute)
+      for (const [u, z] of R.line.crossings(a0)) {
+        const q = path(R.line.slice(u, z));
+        ctx.strokeStyle = T.routeEdge;
+        ctx.lineWidth = w + 5;
+        ctx.stroke(q);
+        ctx.strokeStyle = T.route;
+        ctx.lineWidth = w + 2;
+        ctx.setLineDash([w + 4, 2 * w + 8]);
+        ctx.stroke(q);
+        ctx.setLineDash([]);
+      }
     }
     for (const r of m.rivers) this.riverName(ctx, v, T, r);
     if (!world && this.painter.detailed(bucketOf(v.scale))) this.relabel(ctx, v, T);

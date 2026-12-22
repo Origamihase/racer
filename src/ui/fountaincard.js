@@ -4,6 +4,7 @@
 // Karten sehen nur gleich aus, wenn Art, Ort und Nummer gleich sind.
 
 import { MODELLSTADT } from '../world/kit/ortsprofil.js';
+import { vorOrt } from '../ortsform.js';
 
 export const CARD = { w: 288, h: 162 };
 
@@ -866,7 +867,7 @@ export function fountainCard(o, cls = 'ep-card') {
   const canvas = document.createElement('canvas');
   canvas.className = cls;
   canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', `BrunnenTV Folge ${o.n} in ${o.place} (gezeichnet)`);
+  canvas.setAttribute('aria-label', `BrunnenTV Folge ${o.n} ${vorOrt('in', o.place)} (gezeichnet)`);
   return drawFountainCard(canvas, o);
 }
 

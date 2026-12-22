@@ -24,7 +24,8 @@ export const FIVE_JOBS = { aktiv: 3, ruf: 40, ja: [30, 42], jaJob: [9, 14], miss
 
 /** Was Mini Adam sagt (Stimme 'adam'), was am Rand steht und was der Chat schreibt. */
 export const FIVE_JOBS_TEXT = {
-  ruf: 'Five Jobs! Schaffe ich diese fünf Aufgaben in diesem Stream, Leute?',
+  // (ruf, meckern: Adam sagte „Leute“; die Zuseher heißen im Spiel Partypeople: der Eigentümer, 22.12.2026)
+  ruf: 'Five Jobs! Schaffe ich diese fünf Aufgaben in diesem Stream, Partypeople?',
   wette: '🎲 Kanalpunkte-Wette: Schafft Mini Adam alle 5 Jobs in diesem Stream?',
   // der Chat setzt gegen ihn (gnnqAqx1kZc 4:02: „Chat ist gegen mich“)
   gegen: ['Kanalpunkte auf Nein 😂', 'Alles auf Nein. Sorry Adam', 'Der Chat ist gegen dich 😂', 'Nein. Niemals alle fünf 😂'],
@@ -32,7 +33,7 @@ export const FIVE_JOBS_TEXT = {
   // „Chat, gilt?“ – „Das zählt, er hat bestätigt“ (gnnqAqx1kZc 4:36–5:09)
   gilt: ['Gilt das?', 'Zählt das überhaupt? 🤨', 'Chat, gilt?'],
   zaehlt: 'Das zählt!',
-  meckern: 'Es sind nur die Leute am Meckern, die gegen mich gewettet haben.',
+  meckern: 'Es sind nur die Partypeople am Meckern, die gegen mich gewettet haben.',
   missbilligung: '📝 Schriftliche Missbilligung: Rempler bei Five Jobs',
   geschafft: 'Danke schön an alle, die Kanalpunkte auf mich gesetzt haben!',
   jaGewinnt: '🎲 Kanalpunkte-Wette entschieden: Ja gewinnt!',

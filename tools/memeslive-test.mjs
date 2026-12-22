@@ -327,8 +327,15 @@ const radAuswahl = (g) => {
   const { installHud } = await import('./lib/fakedom.mjs');
   installHud();
   const { UI } = await import('../src/ui/ui.js');
+  // Es laufen Keime ab 1, höchstens bis 16, bis der Zuschlag nach jeder dieser Zeiten (Sekunden nach der Spende) einmal
+  // fiel. Ob in einer halben Stunde überhaupt ein Rad dreht, ist Zufall: Meist ist die Auktion zu, und in ruhigen Pausen
+  // wartet es auf den Zwischenstopp. (Bis 22.12.2026 waren es vier feste Keime, und drei Räder mussten kommen – genau
+  // drei kamen. Dann wurde ein Satz von Mini Adam 0,4 s länger, „Partypeople“ statt „Leute“ bei Five Jobs, der Stream lief
+  // danach anders, und mit denselben Keimen kam noch eins.)
+  const NACH = [1, 2, 4, 3];
   let gebaut = 0;
-  for (const [seed, nach] of [[1, 1], [3, 2], [4, 4], [6, 3]]) {
+  for (let seed = 1; seed <= 16 && gebaut < NACH.length; seed++) {
+    const nach = NACH[gebaut];
     const sim = makeStream({ driver: DRIVERS.mittel, seed, live: true });
     const g = sim.game;
     vielfahrer(g);
@@ -378,7 +385,7 @@ const radAuswahl = (g) => {
     ok(g.navi.target === ziel && !g.memes.rad, `Glücksrad (Keim ${seed}): Nach dem Zuschlag zog das Rad noch einen Ort`);
     ok(g.memes.radOffen && g.memes.radOffen.name === r.name && g.memes.radOffen.amount === r.amount, `Glücksrad (Keim ${seed}): Die bezahlte Drehung von ${r.name} ist nach dem Zuschlag vergessen`);
   }
-  ok(gebaut >= 3, `Glücksrad: Zuschlag im drehenden Rad nur ${gebaut}× gebaut`);
+  ok(gebaut === NACH.length, `Glücksrad: Zuschlag im drehenden Rad nur ${gebaut}× statt ${NACH.length}× gebaut (Keime bis 16)`);
 }
 
 // --- Lange Streams mit allen Live-Memes ----------------------------------------------------------------------------

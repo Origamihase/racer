@@ -280,7 +280,7 @@ function rohbau(b, folge, farbe) {
   b.at(W / 2, y, -W / 2, Math.PI / 2, () => wand(b, W - 2 * t, H, t, farbe, seite, { sides: true }));
   b.at(0, y, 0, 0, () => {
     F.box(1.4, 0, -t / 2, 1.1, 2.2, 0.1, PAL.door[1], { skip: 'b' });
-    if (nah) fenster(b, -1.8, 0.95, 1.5, 1.45, -t / 2);
+    fenster(b, -1.8, 0.95, 1.5, 1.45, -t / 2);
   });
   if (folge === 2) {
     // Geschossdecke halb gelegt, die Balken schauen heraus
@@ -307,10 +307,11 @@ function rohbau(b, folge, farbe) {
   });
   return y1 + rh + 0.2;
 }
-/** Fenster mit Kreuz in einer Laibung bei z. */
+/** Fenster mit Kreuz in einer Laibung bei z; fern nur die Scheibe, damit nachts dasselbe Fenster hell ist. */
 function fenster(b, x, y, w, h, z) {
   const { F, G } = b;
   G.rect(x, y, z, w, h, PAL.glass, { g: [0.8, 1.15], licht: true, beide: true });
+  if (b.lod) return;
   for (const [dx, dy, ww, hh] of [[0, 0, w, 0.09], [0, h - 0.09, w, 0.09], [0, h / 2 - 0.04, w, 0.08], [-w / 2 + 0.045, 0, 0.09, h], [w / 2 - 0.045, 0, 0.09, h], [0, 0, 0.08, h]]) F.box(x + dx, y + dy, z, ww, hh, 0.09, PAL.frame);
 }
 
@@ -1438,3 +1439,5 @@ export const SZENEN_BAU = {
   msHeft: ['bahn', {}, heft],
   msFlasche: ['bahn', {}, flasche],
 };
+// Werkzeug für die Server-Farm (modellstadt-serverfarm.js)
+export { standtafel, eck, bogen, schlauch, platten, treppe, rahmen };

@@ -1,6 +1,7 @@
 // Alle Texte, Insider und Spieldaten an einem Ort.
 // Quellen der Insider: SkylineTV LIVE Wiki (siehe INSIDER.md im Repo).
 import { pick, fmtEuro, fmtCent, fmtKwh, fmtNum } from './util.js';
+import { setzeEin } from './ortsform.js';
 import { SAMMLUNG, SAMMLUNG_TEXT, sammlerwert } from './data-sammlung.js';
 import { nickZu, NICK_TEILE } from './data-nicks.js';
 import { CHAT_MEHR } from './data-chat.js';
@@ -82,9 +83,12 @@ export const STAMM = [
 export const STAMM_LINES = {
   // Gruß beim Vorbeischauen: erst zum ersten Mal da · wieder ({n}: Streams, {m}: Monate) · letzter ({last}: der zuletzt
   // gemeinsam besuchte Ort) · orte ({ort}: einer davon)
+  // (erst: ein Satz für jeden, der kommen kann, stamm.js STAMM_CFG.come. „Endlich mal live dabei“: Tim aus Magdeburg, im
+  // Stream zum ersten Mal live dabei, „vorher auf Zeit nie geschafft“, youtu.be/AMnB8bdbpdM, 1:06:56)
   hallo: {
     erst: ['Zum ersten Mal hier, aber bestimmt nicht zum letzten Mal 👋', 'Hab gerade abonniert. Was ist BrunnenTV?? 😄',
-      'Neu hier! Mein Kumpel sagt, hier gibt es Brunnen.', 'Hallo! Erster Stream für mich, ich bin gespannt 🤩'],
+      'Neu hier! Mein Kumpel sagt, hier gibt es Brunnen.', 'Hallo! Erster Stream für mich, ich bin gespannt 🤩',
+      'Endlich mal live dabei! Vorher hab ich es zeitlich nie geschafft 🥳'],
     wieder: ['Stream Nummer {n} für mich! 🫡', 'Wieder da! {m} Monate dabei und kein bisschen müde', 'Bin wieder da, hab ich was verpasst?',
       'Hallo Mini Adam! Das ist schon mein {n}. Stream 🥳', '{m} Monate Abo und immer noch Gänsehaut beim Intro'],
     letzter: ['Letztes Mal ging es bis {last}. Wohin heute?', 'Seit {last} hab ich auf diesen Stream gewartet!',
@@ -448,7 +452,7 @@ export const GAGS = {
   tracker: {
     seite: 'Glotzometer',
     geo: ['[gleich] Laut Geo-Tracker bist du gleich in {ort} 📍', '[gleich] Geo-Tracker sagt: gleich {ort}! 📍', '[gleich] Mein Geo-Tracker meldet: {ort} kommt gleich 👀'],
-    glotz: ['[glotz] Laut Glotzometer schauen gerade {n} zu 📈', '[glotz] Glotzometer sagt: {n} Leute im Stream 👀', '[glotz] Glotzometer-Check: {n} Zuschauer, läuft 📈'],
+    glotz: ['[glotz] Laut Glotzometer schauen gerade {n} zu 📈', '[glotz] Glotzometer sagt: {n} Partypeople im Stream 👀', '[glotz] Glotzometer-Check: {n} Zuschauer, läuft 📈'],
   },
   // „Das Leid mit der Paketsuche“: Paketfuchs verfolgt ein Paket für Mini Adam beim ausgedachten Zusteller
   // Schneckenpost (schritte der Reihe nach; {stadt}: echte Orte – das Paket ist nie dort, wo er ist), der Chat leidet
@@ -685,7 +689,7 @@ export const CHAT = {
     'David gegen Goliath', 'Nicht aufgeben!', 'Ehrenmann, hält dagegen'],
   // sein Schlusswort beim letzten Gebot, je Auftritt des Streams eins (BONTANA.max = 2)
   bontanaSchluss: ['Mein letztes Gebot. Gute Fahrt, Mini Adam! 😎', 'So, und jetzt ab dahin 💸'],
-  bontanaEnde: ['BONTANA ESKALIERT 🔥🔥🔥', 'Gekauft. Das Ziel gehört ihm.', 'Das war’s, Leute 😂', 'Legendär',
+  bontanaEnde: ['BONTANA ESKALIERT 🔥🔥🔥', 'Gekauft. Das Ziel gehört ihm.', 'Das war’s, Partypeople 😂', 'Legendär',
     'Danke BontanaBack! 💸', 'Ich hab Gänsehaut', 'Das Navi braucht jetzt eine Pause',
     // (keindonnerstag: Donnerstags stimmt der Satz nicht – Code-Audit 11 R40-C3, 20.12.2026)
     '[keindonnerstag] Und das ist nicht mal Donnerstag 😂'],
@@ -717,7 +721,7 @@ export const CHAT = {
     // rechts: auf der rechten Spur der Autobahn, langsam (Stichworte ab rechts troedelt, ereignisse.js; jeder Satz
     // trägt sie, wie jede Zeile, die behauptet, wie er fährt). Der Eigentümer, 19.12.2026: „Ich würde bei dem Satz
     // erwarten, dass Mini Adam wirklich auf der rechten Spur fährt und trödelt. ‚Trödel Mini Adam‘ soll übrigens auch
-    // ins Spiel“. Im Linksverkehr tauscht seiten() die Seiten (stream.js troedeln).
+    // ins Spiel“. Im Linksverkehr tauscht main.js die Seiten (uiFacade).
     rechts: ['[ab rechts troedelt] Trödel Mini Adam auf der rechten Spur 🐌', '[ab rechts troedelt] Rechts ist richtig. Aber so langsam, Trödel Mini Adam? 🐢',
       '[ab rechts troedelt] Rechtsfahrgebot erfüllt, Tempo vergessen: Trödel Mini Adam 😂', '[ab rechts troedelt] Trödel Mini Adam fährt rechts und genießt die Aussicht 📸',
       '[ab rechts troedelt] Die Community nennt ihn nicht umsonst Trödel Mini Adam 🐌', '[ab rechts troedelt] Trödel Mini Adam rechts, und alle ziehen vorbei 🐌',
@@ -738,7 +742,7 @@ export const CHAT = {
     'Falsche Ausfahrt! Wie falsche Bude, nur auf der Autobahn 😂', 'Tschüss, schönes Ziel 👋',
     'Links und rechts verwechselt, ganz wie Adam 😅'],
   // das Bieterfenster nach einer Folge läuft bald ab (game.js updateNavi): gut gelaunt drängelt der Chat, sonst gähnt er
-  fensterBald: ['Leute, bietet mal! ⏳', 'Wer bietet? Die Uhr läuft ⏳', 'Zehn Sekunden noch, kommt schon 😅',
+  fensterBald: ['Partypeople, bietet mal! ⏳', 'Wer bietet? Die Uhr läuft ⏳', 'Zehn Sekunden noch, kommt schon 😅',
     'Ich will weiterfahren, bietet jemand?', 'Nicht einschlafen, Chat! Bieten!',
     'Ich würde ja bieten, aber mein Taschengeld 😭', 'Früher gab es noch 300 Sekunden Verlängerung ⏳'],
   fensterStill: ['…', 'Ist noch jemand da? 👀', 'Hm.', '[spaet] Schon spät heute 🥱', 'Ich glaub, das wars', 'Bietet keiner mehr?'],
@@ -755,7 +759,7 @@ export const CHAT = {
     'Ich leg {betrag} drauf, wenn {wenn}', 'Deal: {betrag} in die Kasse, sobald {wenn}'],
   speedMark: ['{kmh} km/h! 🚀', 'Tempo {kmh}, festhalten!', '{kmh}!!! Der Akku weint',
     '{kmh} km/h. Mini Adam hat die Gefahr heruntergespielt 😂', 'Tacho sagt {kmh} 👀', '{kmh} km/h und das Plüsch flattert'],
-  stuck: ['Wir kleben am Vordermann 😅', 'Linke Spur freischalten, schnell! 🙏', 'Schöne Rückleuchten, aber …',
+  stuck: ['Wir kleben am Vordermann 😅', '[ab linkszu] Jetzt bräuchten wir die linke Spur 🙏', 'Schöne Rückleuchten, aber …',
     'Der vor uns hat es nicht eilig', 'Ich kenn sein Kennzeichen schon auswendig'],
   clean: ['Sauber gefahren 👌', 'Zu sauber für die Clip-Compilation 😂', 'Fahrschule Mini Adam', 'So fährt ein Profi',
     'Lack wie neu ✨'],
@@ -806,7 +810,7 @@ export const CHAT = {
   crash: ['Rezeption!', 'Uff 🙈', 'Polizei Gifhorn ist informiert 🚓', 'Hat das die Polizei Gifhorn gesehen? 🚓', 'Blechschaden!',
     'Zum Glück hat das niemand im Stream gesehen 😂', 'Eskalation! 😂', 'Spielstopp! 🛑'],
   // frontal in den Gegenverkehr (Game.onCrash, ev.headOn): Schreck und Werkstatt, nie Verletzungen
-  frontal: ['FRONTAL 😱', 'Gegenverkehr heißt GEGEN-Verkehr 😅', 'Rechts fahren, Adam!!!',
+  frontal: ['FRONTAL 😱', 'Gegenverkehr heißt GEGEN-Verkehr 😅', 'Andere Seite, Adam!!!',
     'Das wird eine teure Werkstatt 💸', 'Stoßstange an Stoßstange 🙈', 'Spielstopp! Officer! 🛑',
     'Werkstatt-Termin ist gebucht 😂', 'Die Spur gehört dem anderen!', 'Pflaster für den Tesla! 🩹',
     'James schreibt schon die Rechnung'],
@@ -884,6 +888,11 @@ export const CHAT = {
     'Jetzt wird gezahlt 😂', 'Challenge geschafft!'],
   rahmen: ['Schöner Rahmen 😂', 'Ich sehe nichts mehr', 'Bestes Geld ever', 'Danke für den Rahmen!',
     'Ich seh nur noch Rahmen und einen halben Tesla', 'Noch ein Rahmen und wir fahren nach Gehör'],
+  // … und was nur zu genau einem davon passt (RAHMEN chat, Game.rahmenSpruch), alles in data-chat.js. (22.12.2026: Zum
+  // Burger-Rahmen rief der Chat „Pommes-Rahmen!“, etwa jede dritte Zeile nannte einen anderen als den im Bild)
+  rahmenRosen: [], rahmenCocktail: [], rahmenPommes: [], rahmenPappkarton: [], rahmenHaelfte: [], rahmenElsa: [],
+  rahmenBurger: [], rahmenCandy: [], rahmenBausteine: [], rahmenBriefmarken: [], rahmenChips: [], rahmenKeineRechte: [],
+  rahmenKuerbis: [],
   // „5 Cent, wenn du …“: ein Meme aus dem Stream. Ein Zuschauer bietet lächerliche 5 Cent für eine Albernheit – immer
   // genau 5 Cent, das ist der Witz. Mini Adam geht nie darauf ein (kein Geld, keine Aufgabe, keine Antwort von OMI
   // oder dem Sprachstudio); nur der Chat legt noch 2 Cent drauf oder frotzelt. Jedes Angebot höchstens einmal je Stream.
@@ -956,7 +965,7 @@ for (const [topf, zeilen] of Object.entries(CHAT_MEHR)) {
   CHAT[topf].push(...zeilen);
 }
 export function fillTemplate(text, vars = {}) {
-  return text.replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? vars[k] : pick(CHAT_CITIES)));
+  return setzeEin(text, (k) => (vars[k] !== undefined ? vars[k] : pick(CHAT_CITIES)));
 }
 
 export const CHAT_CITIES = ['Fulda', 'Kassel', 'Gifhorn', 'Mainz', 'Köln', 'Siegen', 'Hanau', 'Darmstadt', 'Bielefeld',
@@ -1149,7 +1158,7 @@ export const STUDIO = {
     ],
     [
       'Der Chat ist richtig gut drauf. Weiter so!',
-      'Im Chat wird gelacht und fleißig geschrieben. Das gefällt den Leuten.',
+      'Im Chat wird gelacht und fleißig geschrieben. Das gefällt den Partypeople.',
       'Die Stimmung im Chat steigt. Es regnet Herzen.',
       'Der Chat hat Spaß. Mehrere wollen schon einen Clip.',
       'Gute Laune im Chat. Die Spendierhosen sitzen gerade locker.',
@@ -1687,21 +1696,22 @@ export const BOARD = {
 // Rahmen-Einblendungen (Preise wie im Live-Bereich)
 // Zwischen zwei Rahmen vergehen mindestens min Sekunden der Ereignis-Uhr – weit mehr, als der längste dauert: Zwei
 // sind nie zugleich im Bild, und was die Sicht absichtlich verdeckt (COVERS in ui/sicht.js), bleibt eine kurze Ausnahme
+// chat: der Topf in CHAT mit dem, was nur zu diesem passt · nurEigen: kein Rahmen ums Bild – der Chat sagt nur Eigenes dazu
 export const RAHMEN_GAP = { min: 75, max: 130 };
 export const RAHMEN = [
-  { id: 'rosen', name: 'Rosenrahmen', price: 12.0, dur: 9 },
-  { id: 'cocktail', name: 'Cocktail-Rahmen', price: 10.0, dur: 8 },
-  { id: 'pommes', name: 'Pommes-Rahmen', price: 5.0, dur: 7 },
-  { id: 'pappkarton', name: 'Pappkartonhaufen', price: 10.0, dur: 8 },
-  { id: 'haelfte', name: 'Bildhälfte abdecken', price: 10.0, dur: 3.5 },
-  { id: 'elsa', name: 'Elsa auf den Bildschirm zaubern', price: 2.9, dur: 6 },
-  { id: 'burger', name: 'Burger-Rahmen', price: 14.0, dur: 8 },
-  { id: 'candy', name: 'Candy-Rahmen', price: 10.0, dur: 8 },
-  { id: 'lego', name: 'Baustein-Rahmen', price: 12.0, dur: 8 },
-  { id: 'briefmarken', name: 'Briefmarken-Rahmen', price: 10.01, dur: 8 },
-  { id: 'chips', name: 'Chipsrahmen', price: 5.0, dur: 7 },
-  { id: 'keinerechte', name: 'Keine-Rechte-Bildrahmen', price: 10.0, dur: 7 },
-  { id: 'kuerbis', name: 'Kürbis im Stream', price: 4.9, dur: 6 },
+  { id: 'rosen', name: 'Rosenrahmen', price: 12.0, dur: 9, chat: 'rahmenRosen' },
+  { id: 'cocktail', name: 'Cocktail-Rahmen', price: 10.0, dur: 8, chat: 'rahmenCocktail' },
+  { id: 'pommes', name: 'Pommes-Rahmen', price: 5.0, dur: 7, chat: 'rahmenPommes' },
+  { id: 'pappkarton', name: 'Pappkartonhaufen', price: 10.0, dur: 8, chat: 'rahmenPappkarton' },
+  { id: 'haelfte', name: 'Bildhälfte abdecken', price: 10.0, dur: 3.5, chat: 'rahmenHaelfte' },
+  { id: 'elsa', name: 'Elsa auf den Bildschirm zaubern', price: 2.9, dur: 6, chat: 'rahmenElsa', nurEigen: true },
+  { id: 'burger', name: 'Burger-Rahmen', price: 14.0, dur: 8, chat: 'rahmenBurger' },
+  { id: 'candy', name: 'Candy-Rahmen', price: 10.0, dur: 8, chat: 'rahmenCandy' },
+  { id: 'lego', name: 'Baustein-Rahmen', price: 12.0, dur: 8, chat: 'rahmenBausteine' },
+  { id: 'briefmarken', name: 'Briefmarken-Rahmen', price: 10.01, dur: 8, chat: 'rahmenBriefmarken' },
+  { id: 'chips', name: 'Chipsrahmen', price: 5.0, dur: 7, chat: 'rahmenChips' },
+  { id: 'keinerechte', name: 'Keine-Rechte-Bildrahmen', price: 10.0, dur: 7, chat: 'rahmenKeineRechte' },
+  { id: 'kuerbis', name: 'Kürbis im Stream', price: 4.9, dur: 6, chat: 'rahmenKuerbis', nurEigen: true },
 ];
 
 // ---------------------------------------------------------------------------
@@ -1716,7 +1726,7 @@ export const JOB_TEMPLATES = [
   { id: 'stop1', text: 'Einen Ladestopp einplanen', goal: 1, stat: 'stopsPlanned', wenn: 'du einen Ladestopp einplanst' },
   { id: 'clean40', text: '40 km ohne Blechschaden', goal: 40000, stat: 'cleanDistance', wenn: 'du 40 km ohne Blechschaden schaffst' },
   { id: 'changes25', text: '25 Navi-Gebote überstehen', goal: 25, stat: 'naviChanges', wenn: 'du 25 Navi-Gebote überstehst' },
-  { id: 'viewers1000', text: '1.000 Zuschauer erreichen', goal: 1000, stat: 'maxViewers', wenn: 'hier 1.000 Leute zuschauen' },
+  { id: 'viewers1000', text: '1.000 Zuschauer erreichen', goal: 1000, stat: 'maxViewers', wenn: 'hier 1.000 Partypeople zuschauen' },
   { id: 'park1', text: 'An der Ladesäule den Akku füllen', goal: 1, stat: 'parkCharges', wenn: 'du an der Ladesäule den Akku füllst' },
   { id: 'dist50', text: '50 km Strecke schaffen', goal: 50000, stat: 'distance', wenn: 'du 50 km weit kommst' },
   { id: 'blitzfrei', text: 'An einem Blitzer vorbei, ohne geblitzt zu werden', goal: 1, stat: 'blitzerClean', wenn: 'du brav am Blitzer vorbeikommst' },
@@ -1957,7 +1967,7 @@ export const CREW = {
   verenaLive: '🔴 Oh, Verena ist gerade live ❤', verenaAb: 90,
 };
 export const CREW_LINES = {
-  raid: 'Raid! {name} kommt mit {n} Leuten vorbei. Willkommen!',
+  raid: 'Raid! {name} kommt mit {n} Partypeople vorbei. Willkommen!',
   knolliHallo: ['Hallo Mini Adam! Wir kommen zu Besuch 👑', 'Grüße aus dem Knolli-Land! 👑', 'Gute Fahrt euch allen! 👑'],
   raider: ['KNOLLI RAID 👑', 'Hallo zusammen! 👋', 'Wo fahren wir hin? 😄', 'Grüße vom Knolli-Stream', 'Schönes Auto!',
     'Ich bleib noch ein bisschen 👀', 'Knolli hat uns hergebracht 👑', 'Was kostet ein Navi-Ziel hier?'],

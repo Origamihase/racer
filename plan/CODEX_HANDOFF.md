@@ -2,6 +2,15 @@
 
 Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
 
+## Freie Sicht auf Gebäudeschilder und Haltestellen
+
+- **PR / Commit & Datum** [#324](https://github.com/Origamihase/racer/pull/324) · `9eb6849` · 22.12.2026
+- **Kategorie** Grafik und Spielwelt
+- **Ausgangslage** Bei der Gegenprobe zu #322 verdeckten Dächer und der Rathausbalkon mehrere Schilder. Am Hotel verschwand aus Fahrerhöhe der Name hinter dem Vordach, an der Haltestelle ging der Mast durch das H. [Claude fand parallel](https://github.com/Origamihase/racer/issues/305#issuecomment-7941170001) unter anderem die offenen Schildkästen.
+- **Änderung** Die Markthalle trägt ihren Namen im Giebel, das Hotel am Vordach. Die Dachschilder an Hotel und Kaufhaus sitzen weiter vorn. Die Kästen schließen bündig, der Haltestellenmast endet unter dem Schild. Auch die Tafeln an Rathaus, Kino, Feuerwehr und Ladepark-Café liegen frei.
+- **Verifikation** `fassaden-test` prüft 20 Tafelflächen in Nah- und Fernform von vorn und aus beiden Straßenabständen. Auf `9687c49` waren 40 Ansichten verdeckt und acht Kastenflächen offen, jetzt keine. Build, Lint und 16 Prüfstände grün. Spielfahrt in Fulda aus derselben Kameraposition verglichen.
+- **Folgehinweise für Claude Code** Die sieben Bahnhöfe der geprüften Ortspläne stehen 31,4 m vom Fahrer entfernt. Ihre Tafel ist dort sichtbar und blieb unverändert. Seitlich können Wartehäuschen oder Ladesäulen vor einer Tafel stehen. Büro-Vordach und allgemeine Fassadenprüfung bleiben bei Claude für Runde 61. Die Zeilen im Chat und auf den Schildern ändern sich hier nicht.
+
 ## Geschlossene Fugen unter den Fachwerkgiebeln
 
 - **PR / Commit & Datum** [#321](https://github.com/Origamihase/racer/pull/321) · `77dac52` · 22.12.2026

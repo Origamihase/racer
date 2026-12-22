@@ -455,16 +455,17 @@ function pavilion(b) {
       const x = -16.5 + i * 3;
       if (near) G.rect(x, 0.3, 0.02, 3, 3.5, C.frame);
       if (i === 5 || i === 6) {
-        G.rect(x, 0.35, 0.04, 2.7, 2.7, PAV_DOOR, { g: [1.1, 0.8] });
+        G.rect(x, 0.35, 0.04, 2.7, 2.7, PAV_DOOR, { g: [1.1, 0.8], licht: true });
         if (near) G.rect(x + (i === 5 ? 1.2 : -1.2), 1.1, 0.05, 0.08, 0.7, C.steel);
-        G.rect(x, 3.1, 0.04, 2.7, 0.55, C.glass, { g: [1.1, 0.85] });
-      } else G.rect(x, 0.45, 0.04, 2.7, 3.2, C.glass, { g: [1.12, 0.78] });
+        G.rect(x, 3.1, 0.04, 2.7, 0.55, C.glass, { g: [1.1, 0.85], licht: true });
+      } else G.rect(x, 0.45, 0.04, 2.7, 3.2, C.glass, { g: [1.12, 0.78], licht: true });
     }
+    // (nachts hell: Das Rasthaus hat rund um die Uhr offen)
     // Seitenwände: drei kleine Fenster je Seite
     for (const s of [-1, 1]) b.at(s * PAV.w / 2, 0, -PAV.d / 2, s * Math.PI / 2, () => {
       for (const x of [-6, 0, 6]) {
         if (near) G.rect(x, 1.1, 0.02, 2.2, 1.8, C.frame);
-        G.rect(x, 1.2, 0.04, 1.9, 1.5, C.glass, { g: [1.12, 0.78] });
+        G.rect(x, 1.2, 0.04, 1.9, 1.5, C.glass, { g: [1.12, 0.78], licht: b.brennt(x, s) });
       }
     });
   });
@@ -1152,7 +1153,8 @@ defs.ladepark = {
       G.rect(-0.7, 0.2, 0.002, 1.1, 2.0, mix(C.cabinet, CITY.ink, 0.12));
       G.rect(0.7, 0.2, 0.002, 1.1, 2.0, mix(C.cabinet, CITY.ink, 0.12));
     });
-    F.box(-3, 0, -9.5, 18, 0.12, 3, C.lawn, { skip: 'b' });
+    // hinten 2 cm kürzer als der Verteilerkasten, der auf seiner Ecke steht: sonst lägen beide Rückseiten in einer Ebene
+    F.box(-3, 0, -9.49, 18, 0.12, 2.98, C.lawn, { skip: 'b' });
     for (const x of [-10, -3, 3.5]) {
       F.cyl(x, 0.12, -9.5, 0.1, 0.08, 1.6, PAL.trunk, { seg: 6 });
       F.ball(x, 2.3, -9.5, 1.1, PAL.crown[(x + 10) % 3 | 0], { ws: near ? 10 : 6, hs: near ? 6 : 4, sy: 1.1 });

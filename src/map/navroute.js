@@ -811,13 +811,15 @@ export function sectionPieces(sec, pen, next, way = -1, inDir = null) {
 
 /**
  * Ein Linienzug aus Stücken mit Bogenlänge je Punkt und der Zuordnung Band-Meter s → Bogenlänge.
- * pts/A: Punkte und Bogenlängen; map: [{s0, s1, a0, a1, kind}] je Stück (Überfahrten: s0 = s1).
+ * pts/A: Punkte und Bogenlängen; map: [{s0, s1, a0, a1, kind}] je Stück (Überfahrten: s0 = s1); hops: [[a0, a1]] die
+ * Überfahrten jenseits des Horizonts der Fahrt, wo es noch keine Band-Meter gibt (buildRoute).
  */
 export class Line {
   constructor() {
     this.pts = [];
     this.A = [];
     this.map = [];
+    this.hops = [];
     this.len = 0;
   }
   /** Punkte anhängen (der erste wird übersprungen, wenn er auf dem letzten liegt). */
@@ -834,6 +836,11 @@ export class Line {
       this.A.push(this.len);
     }
     if (!Number.isNaN(s0)) this.map.push({ s0, s1, a0, a1: this.len, kind });
+  }
+  /** Fähren, Autozüge und Flüge zwischen den Bogenlängen a0 und a1: [[von, bis], …] (gestrichelt gezeichnet). */
+  crossings(a0 = 0, a1 = this.len) {
+    const all = this.map.filter((q) => q.kind === 'transit').map((q) => [q.a0, q.a1]);
+    return [...all, ...this.hops].map(([u, v]) => [Math.max(u, a0), Math.min(v, a1)]).filter(([u, v]) => v > u);
   }
   /** Bogenlänge zur Stelle s auf dem Band (außerhalb: −1). */
   aOf(s) {
@@ -1302,7 +1309,11 @@ export class NavModel {
           if (j.d < ku(0.05, j.y)) P = [j.x, j.y, ...P.slice((j.i + 1) * 2)];
         }
         join = false;
+        const a0 = line.len;
         line.push(P);
+        // (auch weit voraus: Im Überblick nach einem neuen Ziel zog die Route sonst durchgehend übers Meer, erst gut
+        // 2 km vor dem Terminal wurde sie dort gestrichelt – Code-Audit 11 R59-D, Frage 1)
+        if (deKind(de) !== 'ab' && deKind(de) !== 'land') line.hops.push([a0, line.len]);
         const n = deTo(de);
         if (nodes[n].places.length) addStop(nodes[n].places[0].place, line.len);
       }

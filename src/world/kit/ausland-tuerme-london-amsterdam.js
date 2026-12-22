@@ -114,7 +114,7 @@ export function registerTuermeLondonAmsterdam(T) {
         for (let k = 0; k < 4; k++) {
           b.at(0, 0, 0, (k * Math.PI) / 2, () => {
             F.box(0, 47, f1 - 0.2, 2 * f1 - 0.9, 1.0, 0.4, C.rib);
-            for (let i = 0; i < 4; i++) G.box(-15 + i * 10, 47, f1 - 6, 6, 2.6, 4, C.glass, { skip: 'b' });
+            for (let i = 0; i < 4; i++) G.box(-15 + i * 10, 47, f1 - 6, 6, 2.6, 4, C.glass, { skip: 'b', licht: true });
           });
         }
       }
@@ -122,12 +122,12 @@ export function registerTuermeLondonAmsterdam(T) {
       F.box(0, 89.5, 0, 36, 3.6, 36, C.deck, { g: [0.85, 1] });
       if (near) {
         for (let k = 0; k < 4; k++) b.at(0, 0, 0, (k * Math.PI) / 2, () => F.box(0, 93.1, 17.8, 35.1, 0.9, 0.4, C.rib));
-        G.box(0, 93.1, 0, 14, 3.2, 14, C.glass);
+        G.box(0, 93.1, 0, 14, 3.2, 14, C.glass, { licht: true });
         F.box(0, 96.3, 0, 15, 0.5, 15, C.deck);
       }
       // Dritte Etage mit Fensterband, darüber Laterne, Kuppel und Mast
       F.box(0, 218, 0, 14, 1.2, 14, C.deck);
-      G.box(0, 219.2, 0, 11.6, 3.6, 11.6, C.glass);
+      G.box(0, 219.2, 0, 11.6, 3.6, 11.6, C.glass, { licht: true });
       F.box(0, 222.8, 0, 13, 1.0, 13, C.deck);
       F.box(0, 223.8, 0, 7, 7, 7, C.iron, { g: [0.9, 1.05] });
       F.lathe(0, 230.8, 0, [[4.4, 0], [3.6, 2.2], [1.6, 4.4], [0.9, 5.4]], C.deck, { seg: near ? 12 : 8 });
@@ -207,15 +207,15 @@ export function registerTuermeLondonAmsterdam(T) {
       if (near) for (const y of [30, 50, 88, 139, 165]) legFrame(b, y, hw(y) - sw(y) / 2, 0.3, C.white);
       // Fuß: flaches Gebäude unter den Beinen
       F.box(0, 0, 0, 36, 12, 30, C.base, { g: [0.86, 1.02] });
-      if (near) for (let k = 0; k < 4; k++) b.at(0, 0, 0, (k * Math.PI) / 2, () => { for (let r = 0; r < 3; r++) G.rect(0, 1.4 + r * 3.6, k % 2 ? 18.03 : 15.03, k % 2 ? 26 : 32, 1.4, C.glass); });
+      if (near) for (let k = 0; k < 4; k++) b.at(0, 0, 0, (k * Math.PI) / 2, () => { for (let r = 0; r < 3; r++) b.glasband(0, 1.4 + r * 3.6, k % 2 ? 18.03 : 15.03, k % 2 ? 26 : 32, 1.4, C.glass, 8); });
       // Hauptplattform (zwei Geschosse) und obere Plattform, Antenne
       F.box(0, 104, 0, 19, 2, 19, C.white);
-      G.box(0, 106, 0, 18, 3.2, 18, C.glass);
+      G.box(0, 106, 0, 18, 3.2, 18, C.glass, { licht: true });
       F.box(0, 109.2, 0, 19, 1.4, 19, C.white);
-      G.box(0, 110.6, 0, 16, 2.8, 16, C.glass);
+      G.box(0, 110.6, 0, 16, 2.8, 16, C.glass, { licht: true });
       F.box(0, 113.4, 0, 17, 1.2, 17, C.white);
       F.box(0, 176, 0, 9, 1.2, 9, C.white);
-      G.box(0, 177.2, 0, 8, 3.0, 8, C.glass);
+      G.box(0, 177.2, 0, 8, 3.0, 8, C.glass, { licht: true });
       F.box(0, 180.2, 0, 9, 1.0, 9, C.white);
       antenna(b, 181.2, 238, 1.4, 0.4, 6, [C.orange, C.white]);
       if (L) L.ball(0, 114.8, 0, 0.5, 0xffe2a0, { ws: 5, hs: 3 });
@@ -316,7 +316,7 @@ export function registerTuermeLondonAmsterdam(T) {
         for (const x of [-s / 2 + 0.45, -s / 6, s / 6, s / 2 - 0.45]) F.box(x, 2.6, s / 2 + 0.15, 0.7, 44, 0.3, C.stoneLight, { skip: 'kb' });
         for (const x of [-s / 3, 0, s / 3]) {
           G.rect(x, 5, s / 2 + 0.02, 1.0, 39, C.stoneDark);
-          if (near) for (let y = 8; y < 44; y += 5.5) G.rect(x, y, s / 2 + 0.04, 0.8, 2.6, C.pane);
+          if (near) for (let y = 8; y < 44; y += 5.5) G.rect(x, y, s / 2 + 0.04, 0.8, 2.6, C.pane, { licht: b.brennt(x, y) });
         }
         // Zifferblatt mit goldenem Rahmen
         b.at(0, 0, s / 2 + 0.5, 0, () => {
@@ -420,7 +420,7 @@ export function registerTuermeLondonAmsterdam(T) {
             continue;
           }
           G.rect(wx, y - 0.1, 0.02, 1.25, 2.3, C.white);
-          G.rect(wx, y, 0.04, 1.05, 2.1, C.pane);
+          G.rect(wx, y, 0.04, 1.05, 2.1, C.pane, { licht: b.brennt(wx, y) });
           if (near) G.rect(wx, y + 1.25, 0.05, 1.05, 0.08, C.white);
         }
       }

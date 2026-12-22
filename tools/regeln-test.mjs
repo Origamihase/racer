@@ -184,7 +184,7 @@ REGELN.forEach((r, i) => {
   const ICH_DARF = {
     'Mach mich billiger, ich koste acht Euro! 🌵': 'das Sammelstück spricht selbst (data-sammlung.js)',
     'BrunnenTV ist immer ausgerichtet auf authentische Berichterstattung. Ich auch.': 'OMI spricht (brunnentexte.js ECHT_SAETZE.omi)',
-    'Es sind nur die Leute am Meckern, die gegen mich gewettet haben.': 'Mini Adam spricht mit seiner Stimme (fivejobs.js FIVE_JOBS_TEXT.meckern, Stimme adam), nicht im Chat',
+    'Es sind nur die Partypeople am Meckern, die gegen mich gewettet haben.': 'Mini Adam spricht mit seiner Stimme (fivejobs.js FIVE_JOBS_TEXT.meckern, Stimme adam), nicht im Chat',
   };
   const woerter = (x) => x.toLowerCase().replace(/[^a-zäöüß ]/g, ' ').split(/\s+/).filter((w) => w.length >= 4);
   const ich = /\b(ich|mir|mich|mein\w*)\b/i;
@@ -209,6 +209,67 @@ REGELN.forEach((r, i) => {
   // Gegenprobe: die Zeile aus R4 schlägt an, dasselbe als Zitat nicht
   ok(ungequotet('Es tut mir so leid für alle, die ihre Kanalpunkte drauf gesetzt haben 😅'), 'Gegenprobe: Adams Satz ohne „…“ fällt nicht auf');
   ok(!ungequotet('Adam: „Die Leute, die ihre Kanalpunkte da drauf gesetzt haben, es tut mir so leid.“'), 'Gegenprobe: Adams Satz als Zitat fällt auf');
+}
+
+// Ortsnamen im Satz (src/ortsform.js): Auf einer Insel ist man „auf Sylt“, und ein Name mit Artikel behält ihn: „in der
+// Vatikanstadt“, „Grüße in die SkylineTV-LIVE-Stadt“. (Code-Audit 11 R61-I2, 22.12.2026: Die Füllfunktionen setzten den
+// Namen nackt ein – „BrunnenTV live aus SkylineTV-LIVE-Stadt!“, „Wir sind erfolgreich in Sylt angekommen!“.) Jeder Satz
+// mit einem Platzhalter für einen Ort geht mit jedem dieser Orte durch alle drei Füllfunktionen, und kein Satz im Code
+// hängt einen Ortsnamen von Hand hinter „in“ oder „aus“.
+{
+  const { vorOrt } = await import('../src/ortsform.js');
+  const { fillTemplate } = await import('../src/data.js');
+  const { fuelle } = await import('../src/game/brunnentexte.js');
+  const { fuelleSpezial } = await import('../src/game/spezialfolgen.js');
+  const { places } = await import('../src/map/graph.js');
+  const FORMEN = [['Sylt', 'auf Sylt', 'nach Sylt'], ['Helgoland', 'auf Helgoland', 'nach Helgoland'], ['Vatikanstadt', 'in der Vatikanstadt', 'in die Vatikanstadt'],
+    ['SkylineTV-LIVE-Stadt', 'in der SkylineTV-LIVE-Stadt', 'in die SkylineTV-LIVE-Stadt'], ['Wurster Nordseeküste', 'an der Wurster Nordseeküste', 'an die Wurster Nordseeküste'],
+    ['Köln', 'in Köln', 'nach Köln']];
+  for (const [ort, wo, wohin] of FORMEN) {
+    ok(places.some((p) => p.name === ort), `ortsform.js: „${ort}“ ist kein Ort der Karte mehr`);
+    ok(vorOrt('in', ort) === wo && vorOrt('nach', ort) === wohin, `vorOrt: „${vorOrt('in', ort)}“, „${vorOrt('nach', ort)}“ statt „${wo}“, „${wohin}“`);
+  }
+  const nackt = /(?<![\wäöüß])(?:[Ii]n|[Aa]us) (?:Sylt|Helgoland)|(?<![\wäöüß])(?:[Ii]n|[Aa]us|[Nn]ach|[Aa]n) (?:Vatikanstadt|SkylineTV-LIVE-Stadt|Wurster Nordseeküste)/;
+  const mitOrt = texte.filter((t) => /^src\/(data[\w-]*\.js$|game\/)/.test(t.datei) && /\{(?:ort|ziel|stadt|gleich|last)\}/.test(t.text));
+  ok(mitOrt.length > 60, `nur ${mitOrt.length} Sätze mit einem Platzhalter für einen Ort gefunden: liest die Prüfung noch richtig?`);
+  const falsch = [];
+  for (const t of mitOrt) for (const [o] of FORMEN) {
+    const alle = { ort: o, ziel: o, stadt: o, gleich: o, last: o };
+    for (const satz of [fillTemplate(t.text, alle), fuelle(t.text, { ort: o }), fuelleSpezial(t.text, { ort: o })]) if (nackt.test(satz)) falsch.push(`    ${t.datei}:${t.zeile}  „${satz.slice(0, 110)}“`);
+  }
+  ok(!falsch.length, `Ortsname ohne sein Vorwort (src/ortsform.js):\n${falsch.slice(0, 12).join('\n')}`);
+  // von Hand zusammengesetzt: `… in ${p.name}` oder '… aus ' + name
+  const VON_HAND = /(?<![\wäöüß])(?:in|aus) (?:\$\{[^}]*\b(?:name|place)\}|['"] \+ (?:[\w.]+\.)?name\b)/;
+  const hand = [...new Set(texte.map((t) => t.datei).filter((d) => /^src\/(game|map|ui|main)\//.test(d)))]
+    .flatMap((d) => readFileSync(new URL('../' + d, import.meta.url), 'utf8').split('\n').map((z, i) => [d, i + 1, z]))
+    .filter(([, , z]) => VON_HAND.test(z) && !/^\s*(\/\/|\*)/.test(z));
+  ok(!hand.length, `Ortsname von Hand hinter „in“ oder „aus“ (vorOrt aus src/ortsform.js nehmen):\n${hand.slice(0, 12).map(([d, i, z]) => `    ${d}:${i}  ${z.trim().slice(0, 120)}`).join('\n')}`);
+  ok(VON_HAND.test("const g = 'Brunnen in ' + t.name;") && VON_HAND.test('img.alt = `Folge ${n} in ${p.name}`;') && nackt.test('BrunnenTV live aus SkylineTV-LIVE-Stadt!') && !nackt.test('Wieder auf Sylt'), 'Gegenprobe: ein nackter Ortsname fällt nicht auf');
+}
+
+// Die Zuseher heißen „Partypeople“, nicht „Leute“ (Eigentümer 22.12.2026, nach einer Testfahrt). „Leute“ bleibt für
+// andere Menschen (Passanten, Einwohner) und in wörtlichen Zitaten in „…“. Gesucht wird die Anrede („Leute, bietet
+// mal!“, „Das war’s, Leute“) und „Leute“ in einem Satzteil mit Stream, Chat oder Zuschauen.
+{
+  const ANREDE = /^(?:\[[^\]]*\] )?Leute[,!:](?! die\b)|, Leute\s*(?:[.!?:]|\P{L}*$)|\bWillkommen,? Leute\b/u;
+  const PUBLIKUM = /\{n\} Leuten?\b|\b(?:Neue|Erste|Noch mehr) Leute\b|\bLeuten?\b[^,.!?:]*(?:\b(?:im|in den|in dem) (?:Stream|Chat)\b|\bzuschau|\bschau\w* zu\b|\bzu, )|\b(?:schau\w*|guck\w*) [^,.!?:]*\bLeuten? zu\b|\bChat\b[^!?]*\bden Leuten\b|\bLeute\b[^.!?:]*\bgegen mich gewettet\b/u;
+  // (eine Zuschauerzahl von damals, „vor 283 Leuten BrunnenTV erklärt“; nicht die Einwohner eines Orts, nicht „100 von 100
+  // Leuten mit Schirm“ – Hinweis von Codex zu PR 326: Zehn der 34 alten Zeilen fielen sonst nicht auf)
+  const ZAHL = /(?<!\bvon )\b\d[\d.]* Leuten?\b(?![^.!?]*\b(?:wohn\w*|im Dorf)\b)/u;
+  const leute = (text) => {
+    const aussen = text.replace(/„[^“]*“/g, '„…“');
+    return ANREDE.test(aussen) || PUBLIKUM.test(aussen) || ZAHL.test(aussen);
+  };
+  const treffer = texte.filter((t) => leute(t.text));
+  ok(!treffer.length, `Die Zuseher heißen Partypeople, nicht Leute (Eigentümer 22.12.):\n${treffer.map((t) => `    ${t.datei}:${t.zeile}  „${t.text.slice(0, 100)}“`).join('\n')}`);
+  // Gegenprobe: die alten Zeilen schlagen an, andere Menschen und Zitate nicht
+  for (const x of ['Leute, bietet mal! ⏳', 'Das war’s, Leute 😂', 'Im Chat wird gelacht und fleißig geschrieben. Das gefällt den Leuten.', 'hier 1.000 Leute zuschauen',
+    'Raid! {name} kommt mit {n} Leuten vorbei. Willkommen!', '[glotz] Glotzometer sagt: {n} Leute im Stream 👀', 'Erste Leute da! „Ihr seid echte Menschen, ne?“ 👀',
+    'Leute, ihr müsst mir wirklich helfen … das ist jetzt kein Spiel.', 'Five Jobs! Schaffe ich diese fünf Aufgaben in diesem Stream, Leute?',
+    'Es sind nur die Leute am Meckern, die gegen mich gewettet haben.', 'Willkommen Leute zu diesem BrunnenTV Spezial!', 'Jedes Mal, Leute: Kanal anlegen! ⛲',
+    'Rekord? 2017 in Coburg schauten 49 Leute zu, bei 807 Abos.', 'Bad Kreuznach! Da hat Adam 2017 vor 283 Leuten BrunnenTV erklärt ⛲', '4.528 Leute hatten nichts dagegen 🎄❤️']) ok(leute(x), `Gegenprobe: „${x}“ fällt nicht auf`);
+  for (const x of ['[glotz] Leute, die sich umdrehen: für Adam „mein liebster Moment“ 👀', 'Liebe Leute in {ort}: Was für ein Brunnen!', '[lange] „Es ist schon nicht leicht, Leute.“ Adam über den Beruf Streamer 😅',
+    'Zernez 2025: rund 1.000 Leute im Dorf, 3.934 im Stream.', '187 Leute wohnen in Birx. Da kennt bald jeder Mini Adams Hupe persönlich 📯', 'Wetterbericht wie damals: ungefähr 100 von 100 Leuten mit Schirm ☔', 'Allegra Zernez! Beim Road Trip waren mehr Partypeople im Stream als Leute bei euch im Dorf.']) ok(!leute(x), `Gegenprobe: „${x}“ fällt auf`);
 }
 
 // Sperrklinke der Palette (Paket P10 des Umbaus zu „Stylized 3D“, plan/STIL.md): Der Anteil der Farbwerte im Quelltext

@@ -1491,7 +1491,7 @@ prop('carVanSurf', 'car', (b) => parkAuto(b, 'suv', 4.5, 1.85, (bb, len, w, top)
     bb.F.box(0, dach + 0.05, z, w - 0.8, 0.035, 0.05, PAL.ink);
     for (const s of [-1, 1]) bb.F.box(s * (w / 2 - 0.42), dach - 0.01, z, 0.05, 0.065, 0.06, PAL.ink);
   }
-  bb.F.rbox(0, dach + 0.085, -0.15, 0.46, 0.06, 2.3, 0.23, PAL.signYellow, { seg: 4 });
+  bb.F.rbox(0, dach + 0.085, -0.15, 0.46, 0.06, 2.3, 0.23, PAL.signYellow, { seg: 4, bottom: true }); // aus dem Wagen schaut man von unten darauf
 }), { tints: CAR_TINTS });
 
 // --- Einzelstücke mit Text ------------------------------------------------------------------------------------------

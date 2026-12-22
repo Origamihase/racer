@@ -58,7 +58,7 @@ landmark('konstanzHafen', {
   F.cyl(26, 0, -50, 4.2, 4.2, 3.4, C.quayDark, { seg: near ? 16 : 10 });
   F.cyl(40, 2.2, -50, 1.6, 1.4, 11, 0xf3efe6, { seg: 10, top: false });
   F.cyl(40, 13.2, -50, 2.0, 2.0, 0.5, 0x5f7d6a, { seg: 10 });
-  G.lathe(40, 13.7, -50, [[1.1, 0], [1.1, 1.6]], 0xfff1b8, { seg: 8, top: false, k: 1.1 });
+  G.lathe(40, 13.7, -50, [[1.1, 0], [1.1, 1.6]], 0xfff1b8, { seg: 8, top: false, k: 1.1, licht: true });
   F.lathe(40, 15.3, -50, [[1.5, 0], [0.2, 1.8]], 0x5f7d6a, { seg: 8 });
   // Boote: ein weißes Fahrgastschiff am Kai, zwei Segelboote
   b.at(4, 0.2, -12, 0, () => {
@@ -113,7 +113,7 @@ landmark('kielFaehre', { places: ['Kiel'], slot: 'skyline', far: true, title: 'F
     F.box(-18, 27, zs, L - 84, 5, 20, C.deck);
     F.box(48, 27, zs, 14, 6, 21, C.deck);
     // Fensterbänder an der Wand ihres Decks (jedes Deck ist je Seite 1 m schmaler als das darunter)
-    for (const [x, y, w, z] of [[-8, 8, L - 34, 13], [-8, 16.8, L - 44, 12], [-12, 22.8, L - 64, 11], [-18, 28.6, L - 88, 10]]) G.rect(x, y, zs + z + 0.05, w, 1.6, C.win);
+    for (const [x, y, w, z] of [[-8, 8, L - 34, 13], [-8, 16.8, L - 44, 12], [-12, 22.8, L - 64, 11], [-18, 28.6, L - 88, 10]]) b.glasband(x, y, zs + z + 0.05, w, 1.6, C.win, 24);
     b.at(0, 0, zs + 13.02, 0, () => {
       if (near) for (let i = 0; i < 9; i++) F.box(-60 + i * 12, 19.2, -0.2, 7, 1.6, 1.6, C.boat);
     });
@@ -189,7 +189,7 @@ landmark('syltLeuchtturm', { places: ['Sylt'], slot: 'skyline', title: 'Leuchttu
   }
   F.cyl(lx, ly + 26, lz, 3.4, 3.4, 0.5, C.black, { seg: near ? 14 : 8, bottom: true });
   if (near) F.torus(lx, ly + 27.4, lz, 3.25, 0.06, C.black, { seg: 14, tube: 3 });
-  G.lathe(lx, ly + 26.5, lz, [[1.8, 0], [1.8, 2.8]], C.lantern, { seg: near ? 12 : 8, top: false, k: 1.15 });
+  G.lathe(lx, ly + 26.5, lz, [[1.8, 0], [1.8, 2.8]], C.lantern, { seg: near ? 12 : 8, top: false, k: 1.15, licht: true });
   F.lathe(lx, ly + 29.3, lz, [[2.2, 0], [1.8, 1.0], [0.6, 2.4], [0.3, 3.2]], C.black, { seg: near ? 12 : 8, bottom: true });
   F.ball(lx, ly + 32.7, lz, 0.4, C.black, { ws: 6, hs: 3 });
   b.at(lx, 0, lz + 3.2, 0, () => { G.rect(0, ly + 0.3, 0.03, 1.2, 2.2, 0x5a3a2a); G.rect(0, ly + 9, 0.03, 0.7, 1.0, 0x5e7a8c); });
@@ -503,7 +503,7 @@ landmark('zeche', {
       const n = Math.round(w / 4);
       for (let i = 0; i <= n; i++) G.rect(-w / 2 + (i * w) / n, 0, 0.02, 0.35, h, C.frame);
       for (const y of [h * 0.33, h * 0.66]) G.rect(0, y, 0.02, w, 0.3, C.frame);
-      for (let i = 0; i < n; i++) G.rect(-w / 2 + ((i + 0.5) * w) / n, h * 0.4, 0.03, w / n - 1.4, h * 0.22, C.glass);
+      for (let i = 0; i < n; i++) G.rect(-w / 2 + ((i + 0.5) * w) / n, h * 0.4, 0.03, w / n - 1.4, h * 0.22, C.glass, { licht: b.brennt(i, 0) });
     });
   };
   hall(-30, -18, 34, 14, 16);

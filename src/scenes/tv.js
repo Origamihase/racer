@@ -1,7 +1,7 @@
 // BrunnenTV am Navi-Ziel: Einstellungen, Megafon, Album-Standbild – aus main.js gelöst. Was die Folge vom Spiel
 // braucht, holt sie über den Szenen-Kontext m (scenes/context.js).
 import * as THREE from 'three';
-import { TV, ONE_SIDED, FINALE_PLAN, brunnenSeite, brunnenSpitzen, dollyFor, megaphoneAt, schnittFolgen, shotAt, shotPose, lookAt as tvLookAt, tvShots, tvPlan, windowAt } from '../world/xxl/brunnentv.js';
+import { TV, ONE_SIDED, FINALE_PLAN, brunnenSeite, brunnenSpitzen, brunnenSteine, dollyFor, megaphoneAt, schnittFolgen, shotAt, shotPose, lookAt as tvLookAt, tvShots, tvPlan, walteWo, windowAt } from '../world/xxl/brunnentv.js';
 import { goalKind } from '../world/kit/layout.js';
 import { places } from '../map/graph.js';
 import { buildHandMegaphone } from '../models/megaphone.js';
@@ -26,11 +26,12 @@ const FINALE_CAMS = [...new Set(ERZAEHLUNG.map((s) => s.cam))];
 // abgeblendet; zurück zur Kamera des Spielers geht es am Ende mit kurzem Abblenden. Überspringen lässt sich die Folge
 // nicht (brunnentv.js): Tasten, Tipps aufs Bild und Gamepad-Knöpfe ändern an ihr nichts, sie endet bei TV.end, und der
 // Spieler fährt los, wo er steht (Fenster zu, Megafon zurück).
-// tv: game.tv, f: Mitte des Brunnens im Rahmen des Wagens, shots: die drei Kameras, prop: das Megafon in der Hand,
+// tv: game.tv, f: Mitte des Brunnens im Rahmen des Wagens, dreh: seine Drehung darin (0: Vorderseite nach hinten),
+// shots: die drei Kameras, prop: das Megafon in der Hand,
 // inside: Kamera im Cockpit, from / fromLook: Kamera beim Halt, seite: durch welches Fenster (1 Fahrer, −1 Beifahrer:
 // der Brunnen liegt auf dessen Seite, im Linksverkehr – brunnenSeite)
 export const tvRun = {
-  on: false, tv: null, plan: null, f: new THREE.Vector3(), shots: null, prop: null, inside: false, seite: 1,
+  on: false, tv: null, plan: null, f: new THREE.Vector3(), dreh: 0, shots: null, prop: null, inside: false, seite: 1,
   from: new THREE.Vector3(), fromLook: new THREE.Vector3(), pose: { pos: [0, 0, 0], look: [0, 0, 0] },
 };
 export const tvM = new THREE.Matrix4();
@@ -56,8 +57,11 @@ export function tvBegin(e) {
   if (!q || !q.world) return;
   const r = tvRun;
   m.updateCarMatrix();
-  // Mitte des Brunnens im Rahmen des haltenden Wagens (er steht still, also bleibt sie dort)
+  // Mitte des Brunnens im Rahmen des haltenden Wagens (er steht still, also bleibt sie dort) und wohin seine Vorderseite
+  // zeigt: zum Haltepunkt – steht der Wagen ein paar Meter davor oder dahinter, an ihm vorbei
   r.f.set(q.world.x, 0, q.world.z).applyMatrix4(tvM.copy(m.carMatrix).invert());
+  const front = m.tmpV.set(Math.sin(q.world.yaw), 0, Math.cos(q.world.yaw)).transformDirection(tvM);
+  r.dreh = Math.atan2(front.x, front.z);
   // fürs Standbild und die Kameras: Radius der Insel und Maße des Brunnens (r, h seines Bausteins)
   const fi = q.object ? q.object.userData.info : null;
   const pl = places[e.place];
@@ -73,7 +77,8 @@ export function tvBegin(e) {
   // (Laternen und Pfosten der Zierden: Der Schwenk fährt an ihnen vorbei, nicht hinter ihnen her)
   const posts = fi && fi.pass ? zierPlan(fi.pass) : null;
   r.seite = brunnenSeite(r.f.x, m.tesla.root.scale.x);
-  r.shots = tvShots({ x: r.f.x, z: r.f.z }, q.r, fi && fi.r > 0 ? { r: fi.r, h: fi.h, oneSided, posts, seite: r.seite, spitzen: brunnenSpitzen(q.object, fi.r) } : { oneSided, posts, seite: r.seite }, r.plan, fin ? FINALE_CAMS : []);
+  const bau = fi && fi.r > 0 ? { r: fi.r, h: fi.h, spitzen: brunnenSpitzen(q.object, fi.r) } : {};
+  r.shots = tvShots({ x: r.f.x, z: r.f.z }, q.r, { ...bau, dreh: r.dreh, oneSided, posts, seite: r.seite }, r.plan, fin ? FINALE_CAMS : []);
   Object.assign(r, { on: true, tv: e, inside: m.view === 'cockpit', picDone: false, isl: q.r, fi });
   r.from.copy(m.camera.position);
   m.camera.getWorldDirection(r.fromLook).multiplyScalar(20).add(m.camera.position);
@@ -92,9 +97,20 @@ export function tvBegin(e) {
   // Mini Adam schaut zum Brunnen (Körperkoordinaten: +x zum Fahrerfenster, +z nach vorn; im Rahmen seines Wagens)
   const fx = r.f.x * Math.sign(m.tesla.root.scale.x);
   m.adamDo((a) => a.lookAt([-fx, 0.85, -r.f.z], TV.look.off[0]));
-  // Wo ist Walte? (memes.js folgeStart): Heute steht er halb hinter dem Brunnen (city.js group.walte)
+  // Wo ist Walte? (memes.js folgeStart): Heute steht er halb hinter dem Brunnen (city.js group.walte), an einem Platz, an
+  // dem ihn die Kamera auch zeigt (die Plätze stehen im Ortsplan, gemessen wird im Rahmen des Brunnens)
   r.walte = (e.walte && e.town && e.town.group && e.town.group.walte) || null;
-  if (r.walte) r.walte.visible = true;
+  if (r.walte) {
+    const brunnen = e.town.plan.fountains[0];
+    const plaetze = e.town.plan.walte;
+    if (brunnen && q.object && r.shots.brunnen) {
+      const [sn, cs] = [Math.sin(q.heading), Math.cos(q.heading)];
+      const beimBrunnen = plaetze.map(([x, , z]) => [(x - brunnen.x) * cs - (z - brunnen.z) * sn, (x - brunnen.x) * sn + (z - brunnen.z) * cs]);
+      const { i } = walteWo(r.shots.brunnen, { x: r.f.x, z: r.f.z }, r.dreh, beimBrunnen, brunnenSteine(q.object), window.innerWidth / window.innerHeight);
+      r.walte.position.fromArray(plaetze[i]);
+    }
+    r.walte.visible = true;
+  }
   // Zeigt die Wertung einen Regenbogen (game/wertung.js), steht er im Sprühnebel über dem Becken (regenbogen.js)
   const w = m.game.tv && m.game.tv.wertung;
   bogenWeg();
@@ -136,7 +152,7 @@ export function tvHorn() {
 export function tvStop() {
   // (die Folge, ihre Kameras und die Kamera im Cockpit auch – wie nach dem Laden; der Plan bleibt: die nächste Folge
   // wählt andere Fahrten als diese, tvPlan. Audit 9, Befund ZS2, 16.12.2026)
-  Object.assign(tvRun, { on: false, tv: null, shots: null, inside: false, seite: 1 });
+  Object.assign(tvRun, { on: false, tv: null, dreh: 0, shots: null, inside: false, seite: 1 });
   spezialFxStop();
   bogenWeg();
   if (tvRun.walte) tvRun.walte.visible = false;

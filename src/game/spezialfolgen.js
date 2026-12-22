@@ -24,6 +24,7 @@
 // Reine Daten und Logik ohne Grafik (läuft unter Node, tools/spezialfolgen-test.mjs).
 import { waterData } from '../map/water.js';
 import { project } from '../map/graph.js';
+import { setzeEin } from '../ortsform.js';
 
 // --- Spezialfolgen ------------------------------------------------------------------------------------------------
 
@@ -35,7 +36,8 @@ export const WASSERSPIEL = {
   key: 'wasserspiel',
   name: 'BrunnenTV Spezial: Wasserspiel',
   icon: '🎶',
-  eroeffnung: 'Willkommen Leute zu diesem BrunnenTV Spezial!',
+  // (Adam sagte „Leute“; die Zuseher heißen im Spiel Partypeople: der Eigentümer, 22.12.2026)
+  eroeffnung: 'Willkommen Partypeople zu diesem BrunnenTV Spezial!',
   gruss: ['Ein Farbenspiel mit dieser schönen Musik!', 'Guckt euch das Licht an!', 'Wie das Licht nach oben geht!'],
   omi: [
     'Folge {n}, ein Jubiläum: Wasserspiel mit Musik, wie am Bellagio in Las Vegas.',
@@ -319,13 +321,8 @@ export function besonderesFor(n, p, R, { last = null, rubrik = null, zustand = '
 /** Platzhalter füllen: {ort}, {n}, {fluss}, {dieFluss}, {Fluss}, {m}. */
 export function fuelleSpezial(l, { ort = '', n = '', fluss = '', m = '' } = {}) {
   const art = fluss ? mitArtikel(fluss) : '';
-  return l
-    .replaceAll('{Fluss}', art ? art[0].toUpperCase() + art.slice(1) : '')
-    .replaceAll('{dieFluss}', art)
-    .replaceAll('{fluss}', fluss)
-    .replaceAll('{ort}', ort)
-    .replaceAll('{n}', String(n))
-    .replaceAll('{m}', String(m));
+  const vars = { Fluss: art ? art[0].toUpperCase() + art.slice(1) : '', dieFluss: art, fluss, ort, n, m };
+  return setzeEin(l, (k) => vars[k] ?? `{${k}}`);
 }
 
 /** So lang darf OMIs Satz einer besonderen Folge höchstens sein (wie die Übersetzung im Interview, rubriken.js). */

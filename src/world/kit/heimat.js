@@ -17,7 +17,7 @@ export function registerHeimat(T) {
   function stoneWin(b, x, y, w, h, frame, pane, o = {}) {
     const { G } = b;
     const fw = o.fw ?? 0.32;
-    G.rect(x, y, 0.03, w, h, pane, { g: [1.1, 0.78] });
+    G.rect(x, y, 0.03, w, h, pane, { g: [1.1, 0.78], licht: b.brennt(x, y) });
     if (b.lod) return;
     G.rect(x, y - fw, 0.05, w + 2 * fw, fw, frame);
     G.rect(x, y + h, 0.05, w + 2 * fw, fw, frame);
@@ -1300,7 +1300,7 @@ export function registerHeimat(T) {
     F.rbox(cx, cy, zr, cl, 3.1, 2.6, 0.9, C.car, { seg: 3, bottom: true });
     F.rbox(cx, cy + 3.0, zr, cl - 1.2, 0.35, 2.3, 0.6, C.roof, { seg: 2 });
     for (const s of [-1, 1]) b.at(cx, 0, zr + s * 1.31, s > 0 ? 0 : Math.PI, () => {
-      G.rect(0, cy + 1.3, 0.02, cl - 2.4, 1.2, C.window);
+      G.rect(0, cy + 1.3, 0.02, cl - 2.4, 1.2, C.window, { licht: true });
       G.rect(0, cy + 0.5, 0.02, cl - 1.6, 0.35, C.carLight);
       if (near) for (const dx of [-cl / 4, cl / 4]) G.rect(dx, cy + 0.2, 0.03, 1.2, 2.4, mix(C.car, 0x000000, 0.25));
     });

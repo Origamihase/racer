@@ -17,6 +17,7 @@ import { places } from '../map/graph.js';
 import { JETS_V } from '../world/kit/nebenbrunnen.js';
 import { passOf, STONES } from '../world/kit/brunnenpass.js';
 import { profileOf, fountainName, SPECIAL } from '../world/kit/layout.js';
+import { setzeEin } from '../ortsform.js';
 
 /** Was jede Figur sagen lässt: mega (Gruß durchs Megafon), chat (der Chat dazu), omi (OMIs Satz nach dem Ruf). */
 export const FIGUR = {
@@ -1762,7 +1763,7 @@ export const FASSUNG_OMI = {
 export const ECHT_SAETZE = {
   mega: ['Schöner Brunnen. Schönes Licht.', 'Ein seriöses Format! Echte Brunnen!', 'Tragikomische Brunnen sammeln!'],
   chat: ['BrunnenTV ist ein seriöses Format 🧐', 'Schöner Brunnen. Schönes Licht. ✨', 'Ist das ein valider Brunnen? 🤔',
-    'Stein in den Brunnen werfen! 🪨', 'Jedes Mal, Leute: Kanal anlegen! ⛲', 'Wir sammeln die tragikomischsten Brunnen 😂'],
+    'Stein in den Brunnen werfen! 🪨', 'Jedes Mal, Partypeople: Kanal anlegen! ⛲', 'Wir sammeln die tragikomischsten Brunnen 😂'],
   omi: ['BrunnenTV ist immer ausgerichtet auf authentische Berichterstattung. Ich auch.',
     'Keine Münzen ins Becken, sonst steigt der Meeresspiegel. Sagt Mini Adam.',
     'Echtes Wasser, echter Brunnen. BrunnenTV braucht echte Brunnen.'],
@@ -1894,8 +1895,6 @@ function steinIn(text, s) {
 
 /** Füllt die Platzhalter eines Satzes der Folge. */
 export function fuelle(text, T, n = 1) {
-  return steinIn(text, T.stoff ?? T.stein ?? 'Stein')
-    .replaceAll('{brunnen}', T.brunnen ?? 'Brunnen')
-    .replaceAll('{ort}', T.ort ?? '')
-    .replaceAll('{n}', String(n));
+  const mitStein = steinIn(text, T.stoff ?? T.stein ?? 'Stein').replaceAll('{brunnen}', T.brunnen ?? 'Brunnen');
+  return setzeEin(mitStein, (k) => (k === 'ort' ? (T.ort ?? '') : k === 'n' ? String(n) : `{${k}}`));
 }

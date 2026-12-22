@@ -25,10 +25,11 @@ const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { composeGeo } = await import('../src/world/kit/citycore.js');
 
-// Stand vor B8 (main cd1350e, gezählt mit derselben Zählung): Mittel der Dreiecke je Haus, nah und fern
+// Stand vor B8 (main cd1350e, gezählt mit derselben Zählung): Mittel der Dreiecke je Haus, nah und fern (shop fern bis
+// 22.12.2026: 358; im Plattenbau bleibt die Achse mit dem Ladenzeichen ohne Loggia, Code-Audit 11 R61-D20)
 const VORHER = {
   village: { nah: 1035, fern: 384 },
-  shop: { nah: 1156, fern: 358 },
+  shop: { nah: 1156, fern: 357 },
   town: { nah: 1011, fern: 378 },
   city: { nah: 996, fern: 746 },
 };
@@ -118,7 +119,9 @@ for (const [kind, v] of Object.entries(VORHER)) {
   const grenze = kind === 'city' ? 300 : 170;
   ok(plus <= grenze, `${kind}: im Mittel +${plus.toFixed(0)} Dreiecke je Haus gegen vor B8 (Grenze +${grenze})`);
   ok(plus >= 60, `${kind}: im Mittel nur +${plus.toFixed(0)} Dreiecke, ist die Nahform aus B8 da?`);
-  ok(Math.abs(p.fern / p.n - v.fern) < 1, `${kind}: Fernform im Mittel ${(p.fern / p.n).toFixed(0)} statt ${v.fern} Dreiecke`);
+  // (Glastürme und Messe: Seit Code-Audit 11, Runde 62, brennt nachts in manchen Feldern der Glasbänder Licht, auch fern)
+  const licht = kind === 'city' ? 25 : 1;
+  ok(p.fern / p.n > v.fern - 1 && p.fern / p.n < v.fern + licht, `${kind}: Fernform im Mittel ${(p.fern / p.n).toFixed(0)} statt ${v.fern} Dreiecke`);
   const weg = 1 - p.mit / p.ohne;
   ok(weg >= 0.4, `${kind}: geteilt nur ${(weg * 100).toFixed(0)} % weniger Ecken (mindestens 40 %)`);
   zeilen.push(`${kind} ${p.n}× +${plus.toFixed(0)} Dreiecke, Ecken ${Math.round(p.ohne / p.n)} → ${Math.round(p.mit / p.n)} (−${(weg * 100).toFixed(0)} %)`);

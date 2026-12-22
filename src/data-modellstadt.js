@@ -101,6 +101,35 @@ export const MODELL_CHAT = {
     '„Dieser Alien muss in Schach gehalten werden.“ 👽🚒',
     'Der Alien winkt aber ganz lieb 👽👋',
   ],
+  // Die Server-Farm (modellstadt-serverfarm.js), vorn der Acker, der Giebel und die ersten Boxen. „So viele Rechner brauchen
+  // wir …“ (https://youtu.be/XRwjv__9TuI?t=8001, „war natürlich nur kleiner Spaß“); „Ich zum Beispiel selbst benutze 28 von
+  // diesen Dingern. Ups, Hälfte wieder kaputt.“ (https://youtu.be/C5ClUjzA9pI?t=195); „der zieht auch, das ist nicht nur
+  // Deko“, der Lüfter an seinem Rucksack (https://youtu.be/XuR-yL3Ily0?t=11840); das gelbe Netzwerkkabel: „das geht wieder
+  // rein, aber es sieht einfach geil aus“ (dort ?t=11964); „Wie ich das mit dem Internet mache? Oha. … Oh, guck mal. Ein
+  // Eichhörnchen.“ (https://youtu.be/Hy8dqfKvJkU?t=792); Nora, James und Claudia: Bots des Live-Bereichs (Wiki)
+  msServerfarm: [
+    'Links ist die Server-Farm, da kommt unser Livestream her 🖥️🥹',
+    '„So viele Rechner brauchen wir, um den Livestream zu ermöglichen.“ 😂🖥️',
+    'Auf dem Acker wachsen 28 Modems. „Ups, Hälfte wieder kaputt.“ 😂',
+    'Der blaue Lüfter „zieht auch, das ist nicht nur Deko“ 💙😂',
+    '„Oh, guck mal. Ein Eichhörnchen.“ 🐿️😂',
+    'Das gelbe Kabel „geht wieder rein, aber es sieht einfach geil aus“ 💛😂',
+    'In der Scheune wohnen Nora, James und Claudia 🤖💙',
+  ],
+  // weiter hinten der Hof. „Wo ist denn da der Empfang?“ „Der Empfang ist auf dem Server.“
+  // (https://youtu.be/hsQVikM5sw8?t=612); „Ich habe einen Kochtopf, da kommen alle Tools zusammen. Das wird einmal
+  // umgerührt.“ (https://youtu.be/MxbZsz6V8Lo?t=1528); die Boxen von Elise, Volker und Günther, auch Bots des Live-Bereichs;
+  // „Ich habe tausende von lustigen Momenten archiviert und markiert und der Server kennt sie alle“
+  // (https://youtu.be/ptA5QyqOMfQ?t=6280); 2017: „ich habe einfach einen RTMP-Server aufgesetzt zu Hause bei mir“
+  // (https://youtu.be/Hy8dqfKvJkU?t=792)
+  farmHof: [
+    '„Der Empfang ist auf dem Server.“ Logisch, wo denn sonst 😂',
+    'In den Kochtopf kommen alle Tools. „Das wird einmal umgerührt.“ 🍲😂',
+    'Elise, Volker und Günther haben jeder eine eigene Box mit Namensschild 🤖😂',
+    'In den Silos liegen Tausende lustige Momente, und „der Server kennt sie alle“ 🥹❤',
+    '2017 stand sein Server noch „zu Hause bei mir“. Und jetzt eine ganze Farm 🥹',
+    'Ein ganzes Silo nur für Brunnen! ⛲😂',
+  ],
   // Hamburg 0:14:17 „Hamburg hat eine sehr hohe Pollerdichte“
   msPoller: [
     'Sehr hohe Pollerdichte hier 😂🚧',

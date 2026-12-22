@@ -135,5 +135,18 @@ const gemessen = new Set();
 for (const p of places) for (const zustand of ['an', 'aus']) for (const z of wertungFor(p, { R: mulberry32(1), weather: SONNE, zustand }).zeilen) gemessen.add(z.name === 'Symmetrie' ? z.wert : z.name);
 for (const t of gemessen) ok(sicht.includes(`'${t}'`), `sicht-check.js misst die Wertung ohne „${t}“`);
 
+// 8. „Dieser Regen ist auch ein schöner Brunnen“ kommt gut zwei Sekunden nach dem Fazit und zeigt auf den Regen, den man
+// dann sieht: Hört er während der Folge auf, entfällt der Satz (Hinweis aus dem Chat-Thread, 22.12.2026)
+for (const danach of [0.8, 0]) {
+  const chat = [];
+  const spaeter = [];
+  const g = Object.assign(Object.create(ZielPart.prototype), { stats: {}, t: 100, clock: 720, weather: { level: 0.8, sky: 1 }, later: (dt, f) => spaeter.push(f), chat: (l) => chat.push(l) });
+  g.brunnenFazit({ n: 3, place: hanau.i, rng: mulberry32(3), rubrik: 'interview', zustand: 'an' });
+  g.weather.level = danach;
+  for (const f of spaeter) f();
+  const kam = chat.some((l) => WERTUNG_CHAT.regen.includes(l));
+  ok(chat.length > 0 && kam === danach > 0, `Regen ${danach > 0 ? 'hält an' : 'hat aufgehört'}: „${chat.join(' / ')}“`);
+}
+
 console.log(`wertung: ${checks - fails}/${checks} Prüfungen ok · Stufen in der Sonne: ${STUFEN.map((s) => `${s.key} ${zaehl[s.key] || 0}`).join(', ')} · Regenbögen ${bogenSonne}`);
 if (fails) process.exit(1);

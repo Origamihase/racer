@@ -149,3 +149,9 @@ export const ZUSTAND_TEXTE = {
     omi: ['Der Brunnen steht hinter einem Bauzaun. Schön ist er trotzdem.', 'Bauzaun um den Brunnen. Ich habe durch das Gitter gemessen.'],
   },
 };
+
+/**
+ * Was der Chat zum Zustand z in ort (Name) sagt: ohne die Zeilen, die den Brunnen mit genau diesem Ort vergleichen –
+ * „Wie in Wilhelmshaven 😂“ schreibt vor dem Brunnen in Wilhelmshaven niemand (Code-Audit 11 R61-I4, 22.12.2026).
+ */
+export const zustandChat = (z, ort) => ZUSTAND_TEXTE[z].chat.filter((l) => !ort || !l.includes(ort));

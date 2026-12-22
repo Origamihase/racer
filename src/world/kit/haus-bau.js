@@ -11,17 +11,21 @@ export const DOORS = PAL.door;
 // Fernfassung: alles, was aus 150 m nur noch flimmern würde (Blumen, Stufen, Sprossen), fällt weg (b.lod > 0)
 
 
-/** Hängendes Ladenzeichen am schmiedeeisernen Ausleger: kleine Figur statt Schrift, liest sich beim Entlangfahren. */
-export function hangIcon(b, x, y, kind, side = 1) {
+/**
+ * Hängendes Ladenzeichen am schmiedeeisernen Ausleger der Länge L: kleine Figur statt Schrift, liest sich beim
+ * Entlangfahren. L = 0: ohne Ausleger an einem Stab unter einem Balkon oder Vordach, y ist deren Unterkante.
+ */
+export function hangIcon(b, x, y, kind, side = 1, L = 0.95) {
   if (b.lod > 0) return;
   const { F } = b;
-  const L = 0.95;
-  // Vierkantstahl für den schmalen Ausleger. Die kleine Endkugel ist nur 10 cm breit.
-  F.rod([x, y, 0], [x, y, L], 0.03, PAL.darkMetal, { seg: 4 });
-  F.rod([x, y - 0.42, 0], [x, y - 0.03, L * 0.62], 0.022, PAL.darkMetal, { seg: 4 });
-  F.ball(x, y, L, 0.05, PAL.darkMetal, { ws: 4, hs: 3 });
+  if (L) {
+    // Vierkantstahl für den schmalen Ausleger. Die kleine Endkugel ist nur 10 cm breit.
+    F.rod([x, y, 0], [x, y, L], 0.03, PAL.darkMetal, { seg: 4 });
+    F.rod([x, y - 0.42, 0], [x, y - 0.03, L * 0.62], 0.022, PAL.darkMetal, { seg: 4 });
+    F.ball(x, y, L, 0.05, PAL.darkMetal, { ws: 4, hs: 3 });
+  }
   const z = L * 0.66;
-  const top = y - 0.12;
+  const top = y - (L ? 0.12 : 0.18);
   F.rod([x, y, z], [x, top, z], 0.015, PAL.darkMetal, { seg: 4 });
   b.at(x, top, z, (side * Math.PI) / 2, () => icon3d(b, kind));
 }
@@ -130,7 +134,7 @@ export function icon3d(b, kind) {
       break;
     default: // 'cone2': Leitkegel der Fahrschule
       F.cyl(0, -0.6, 0, 0.17, 0.04, 0.5, PAL.orange, { seg: 8 });
-      F.cyl(0, -0.42, 0, 0.125, 0.09, 0.12, PAL.frame, { seg: 8, top: false });
+      F.cyl(0, -0.42, 0, 0.128, 0.097, 0.12, PAL.frame, { seg: 8, top: false }); // (der weiße Ring 5 mm vor dem Kegel, nicht halb darin)
       F.box(0, -0.64, 0, 0.4, 0.04, 0.4, PAL.orange);
   }
 }
@@ -161,8 +165,8 @@ const schildBreite = (w, key) => Math.min(w - 0.5, 0.52 * atlasAspect(key));
 /**
  * Ladenfront über die ganze Hausbreite w (Wandebene z = 0): Sockel, Schaufenster, verglaste Tür, Schild, Markise.
  * y0 = Oberkante des Haussockels. o.gang = { z, y }: Vor der Wand liegt ein Laubengang, seine Straßenseite bei z, sein
- * Sturz ab der Höhe y. Schild und Ladenzeichen hängen dann dort: An der Wand dahinter standen Bögen und Pfeiler vor der
- * Schrift. Gibt zurück, wie weit die Front nach vorn übersteht.
+ * Sturz ab der Höhe y. Das Schild hängt dann dort: An der Wand dahinter standen Bögen und Pfeiler vor der Schrift.
+ * o.zeichen: wo das Ladenzeichen hängt (house). Gibt zurück, wie weit die Front nach vorn übersteht.
  */
 function shopFront(b, w, key, y0, o = {}) {
   const { G } = b;
@@ -189,9 +193,10 @@ function shopFront(b, w, key, y0, o = {}) {
     b.awning(wc, y0 + 2.5, ww + 0.3, 1.05, 0.42, PAL.awning[shop.awn]);
     over = Math.max(over, 1.1);
   }
-  if (shop.icon && o.icon !== false) {
-    b.at(0, 0, vor, 0, () => hangIcon(b, left ? w / 2 - 0.25 : -w / 2 + 0.25, o.gang ? o.gang.y + 0.4 : y0 + 4.1, shop.icon, left ? -1 : 1));
-    over = Math.max(over, vor + 1);
+  if (shop.icon) {
+    const { z, y, L = 0.95, rand = 0.25 } = o.zeichen;
+    b.at(0, 0, z, 0, () => hangIcon(b, left ? w / 2 - rand : rand - w / 2, y, shop.icon, left ? -1 : 1, L));
+    over = Math.max(over, z + (L ? L + 0.05 : 0.3));
   }
   return over;
 }
@@ -352,10 +357,12 @@ function showGable(b, kind, w, H, rh, jet, gz, o) {
   const top = Math.max(...pts.map((q) => q[1]));
   // Fensterreihen im Giebel, nach oben weniger
   const wh = 0.95;
+  const reihen = []; // [Unterkante, Anzahl]: Gesims und Lastbalken lassen die Scheiben frei
   for (let y = H + 0.45; y + wh < top - 0.55; y += wh + 0.5) {
     const half = Math.min(gableHalf(L, y), gableHalf(L, y + wh / 2), gableHalf(L, y + wh)) - 0.32;
     const n = Math.min(3, Math.floor((2 * half + 0.6) / 1.35));
     if (n < 1) break;
+    reihen.push([y, n]);
     b.at(0, 0, jet, 0, () => {
       for (let i = 0; i < n; i++) b.win((i - (n - 1) / 2) * 1.35, y, 0.6, wh, { frame: o.frame, cross: 1, sill: false, fw: 0.07 });
     });
@@ -377,9 +384,20 @@ function showGable(b, kind, w, H, rh, jet, gz, o) {
     // Gesims am Fuß der Haube
     const yn = L[L.length - (kind === 'neck' ? 3 : 1)][1];
     const q = Math.abs(L[L.length - (kind === 'neck' ? 3 : 1)][0]);
-    F.box(0, yn - 0.14, zc + 0.05, 2 * q + 0.3, 0.16, gz + 0.12, o.cream);
+    // (an den Fenstern einer Reihe in dieser Höhe unterbrochen: beidseits der Mitte 0,3 Scheibe, 0,07 Rahmen, 2 cm Luft)
+    const n = reihen.find(([y]) => y - 0.09 < yn + 0.02 && y + wh + 0.09 > yn - 0.14)?.[1] ?? 0;
+    let xa = -q - 0.15;
+    for (let i = 0; i <= n; i++) {
+      const xb = i < n ? (i - (n - 1) / 2) * 1.35 - 0.39 : q + 0.15;
+      if (xb - xa > 0.05) F.box((xa + xb) / 2, yn - 0.14, zc + 0.05, xb - xa, 0.16, gz + 0.12, o.cream);
+      xa = xb + 0.78;
+    }
   }
-  if (o.hoist && near) F.box(0, top - 0.95, jet + 0.5, 0.16, 0.16, 1.1, CITY.woodDark);
+  if (o.hoist && near) {
+    // über dem obersten Fenster in der Mitte, nicht davor
+    const mitte = reihen.filter(([, n]) => n % 2 === 1).at(-1);
+    F.box(0, Math.max(top - 0.95, mitte ? mitte[0] + wh + 0.09 : 0), jet + 0.5, 0.16, 0.16, 1.1, CITY.woodDark);
+  }
   return top;
 }
 
@@ -419,17 +437,17 @@ function balcony(b, w, y, jet, o, frei = 0) {
   const col = o.col ?? CITY.woodDark;
   const bw = w - 0.5;
   const bd = 1.1;
-  F.box(0, y - 0.16, jet + bd / 2, bw, 0.16, bd, col, { g: [0.8, 1] });
+  // (Boden 1 cm tiefer als das Gurtgesims, Konsolen kürzer als der Erker, Seiten nur bis an die Brüstung: sonst flimmern sie)
+  F.box(0, y - 0.17, jet + bd / 2, bw, 0.17, bd, col, { g: [0.8, 1] });
   F.box(0, y, jet + bd - 0.05, bw, 0.95, 0.1, col, { g: [0.86, 1.04] });
-  for (const sgn of [-1, 1]) F.box(sgn * (bw / 2 - 0.05), y, jet + bd / 2, 0.1, 0.95, bd - 0.1, col);
+  for (const sgn of [-1, 1]) F.box(sgn * (bw / 2 - 0.05), y, jet + bd / 2 - 0.05, 0.1, 0.95, bd - 0.1, col);
   if (near) {
     const k = mix(col, CITY.ink, 0.3);
     for (let x = -bw / 2 + 0.3; x < bw / 2 - 0.2; x += 0.3) G.rect(x, y + 0.08, jet + bd + 0.004, 0.07, 0.78, k);
+    // (stehen: ihre Stellen aus house(), zwischen Fenstern und Tür darunter; ohne sie gleichmäßig verteilt)
     const nk = Math.max(2, Math.round(bw / 2.4) + 1);
-    for (let i = 0; i < nk; i++) {
-      const x = -bw / 2 + 0.5 + (i * (bw - 1)) / (nk - 1);
-      if (!frei || Math.abs(x) - 0.07 >= frei) F.box(x, y - 0.75, jet + 0.35, 0.14, 0.6, 0.7, col);
-    }
+    const stehen = o.stehen ?? Array.from({ length: nk }, (_, i) => -bw / 2 + 0.5 + (i * (bw - 1)) / (nk - 1));
+    for (const x of stehen) if (!frei || Math.abs(x) - 0.07 >= frei) F.box(Math.min(bw / 2 - 0.12, Math.max(0.12 - bw / 2, x)), y - 0.75, jet + 0.34, 0.14, 0.6, 0.68, col);
   }
   if (o.flowers) {
     F.box(0, y + 0.95, jet + bd - 0.12, bw - 0.3, 0.2, 0.26, col);
@@ -483,6 +501,12 @@ export function house(b, p) {
   const frame = p.frame ?? PAL.frame;
   const wand = p.wall ?? 0xffffff;
   const par = roof === 'flat' ? p.parapet ?? 0 : 0; // Attika: die Wand steigt über die oberste Fensterreihe
+  // Unterkante der Scheiben (Geschoss f): Hohe Fenster (winH) rücken so weit nach unten, dass ihre Fasche (0,11) unter
+  // Gurtgesims, Balkonplatte und Dachgesims passt (0,16 bis 0,17 unter der Decke), sonst liefen die vorn durchs Glas
+  const gurt = floors > 1 && !p.arcade && style !== 'timber' && style !== 'panel' && !p.lowerCol;
+  const enge = gurt || roof === 'hip' || roof === 'mansard';
+  const bruestung = (soll, hoehe) => (enge ? Math.min(soll, hoehe - 0.29 - wh) : soll);
+  const unterFenster = f => (f === 0 ? base + bruestung(0.9, gh) : base + gh + (f - 1) * fh + bruestung(0.82, fh));
   let over = 0.1;
   let top = 0; // höchster Punkt eines Schaugiebels
 
@@ -512,8 +536,9 @@ export function house(b, p) {
     const sockel = mix(p.baseCol ?? PAL.stone, CITY.ink ?? 0x2a2a2a, 0.28);
     // (Sockel und Eckbretter reichen bis in die runde Hausecke und stehen dort frei: von der Seite sieht man ihre
     // Rückseite, darum beidseitig – Code-Audit 6)
-    b.sides(w, d, (len, side) => G.rect(0, 0, side === 'f' ? jet + 0.006 : 0.006, len - 0.02, base + 0.55, sockel, { g: [0.86, 1], beide: true }), p.terrace ? 'f' : 'frl');
-    if (floors > 1 && style !== 'timber' && style !== 'panel' && !p.lowerCol) {
+    // (an der Wand des Erdgeschosses, auch wenn die Obergeschosse vorkragen: 20 cm davor verdeckte er die Tür)
+    b.sides(w, d, (len) => G.rect(0, 0, 0.006, len - 0.02, base + 0.55, sockel, { g: [0.86, 1], beide: true }), p.terrace ? 'f' : 'frl');
+    if (gurt) {
       const gesims = mix(frame, wand === 0xffffff ? PAL.stone : wand, 0.35);
       for (let f = 1; f < floors; f++) {
         const y = base + gh + (f - 1) * fh - 0.16;
@@ -521,7 +546,8 @@ export function house(b, p) {
       }
     }
     if (w > 9 && !p.terrace && style !== 'timber') {
-      for (const sg of [-1, 1]) b.at(0, 0, jet, 0, () => T.box(sg * (w / 2 - 0.2), base + 0.55, 0.02, 0.4, H - base - 0.6, 0.04, wand, { skip: 'b', k: 1.04 })); // (mit Rückseite: an der runden Ecke steht die Lisene frei)
+      const yl = shop ? base + gh : base + 0.55; // (am Laden erst über dem Erdgeschoss: Unten reicht die Tür fast bis an die Ecke)
+      for (const sg of [-1, 1]) b.at(0, 0, jet, 0, () => T.box(sg * (w / 2 - 0.2), yl, 0.02, 0.4, H - yl - 0.05, 0.04, wand, { skip: 'b', k: 1.04 })); // (mit Rückseite: an der runden Ecke steht die Lisene frei)
     }
     // Fallrohr an jedem zweiten Haus (nach seinem Ort), damit Zeilen nicht in gleichen Strichen stehen
     const e = b.m.elements;
@@ -575,7 +601,7 @@ export function house(b, p) {
     // Mansarddach: steile Schürze zur Straße und nach hinten, oben flach
     const so = sideOver ?? 0.25;
     const RF = RT ? b.R : F;
-    b.at(0, 0, zc, Math.PI / 2, () => RF.extrude([[-dd / 2 - 0.3, H], [dd / 2 + 0.3, H], [dd / 2 - MANSARD, H + rh], [-dd / 2 + MANSARD, H + rh]], -w / 2 - so, w / 2 + so, rc, { g: [0.84, 1.04], crease: 2 }));
+    b.at(0, 0, zc, Math.PI / 2, () => RF.extrude([[-dd / 2 - 0.3, H], [dd / 2 + 0.3, H], [dd / 2 - MANSARD, H + rh], [-dd / 2 + MANSARD, H + rh]], -w / 2 - so + 0.01, w / 2 + so - 0.01, rc, { g: [0.84, 1.04], crease: 2 })); // (seitlich 1 cm hinter dem Gesims, sonst flimmern sie)
     F.box(0, H - 0.16, zc, w + 2 * so, 0.2, dd + 0.76, p.cornice ?? PAL.frame);
     RF.box(0, H + rh, zc, w + 2 * so, 0.1, dd - 2 * MANSARD + 0.3, mix(rc, CITY.ink, 0.3));
   } else {
@@ -641,14 +667,18 @@ export function house(b, p) {
   }
   // Loggien (Plattenbau, Nachkriegsbau): eingelassene Balkone mit farbiger Brüstung an jeder zweiten Achse
   if (p.loggia && floors > 1) {
+    // (am Laden bleibt die Achse mit dem Ladenzeichen frei: Es steckte bis auf die Spitze in der Loggia)
+    let ab = p.loggiaFrom ?? 1;
+    if (shop && (ab - (p.doorLeft ? cols - 1 : 0)) % 2 === 0) ab = 1 - ab;
     for (let f = 1; f < floors; f++) {
       const y = base + gh + (f - 1) * fh;
-      for (let i = p.loggiaFrom ?? 1; i < cols; i += 2) {
+      for (let i = ab; i < cols; i += 2) {
         const x = colX(i);
         const lw = Math.min(w / cols - 0.2, 2.4);
         F.box(x, y - 0.06, jet + 0.42, lw, 0.12, 0.84, PAL.concrete, { skip: 'k' });
         F.box(x, y + 0.06, jet + 0.8, lw, 0.9, 0.08, p.loggia[(i + f) % p.loggia.length], { skip: near ? 'b' : 'bk' }); // (Brüstung nah mit Rückseite: von der Seite sichtbar)
-        if (near) for (const sgn of [-1, 1]) F.box(x + sgn * (lw / 2 - 0.04), y + 0.06, jet + 0.42, 0.08, 0.9, 0.76, PAL.concrete, { skip: 'b' });
+        // (Seitenwände von der Fassade bis an die Brüstung: 4 cm weiter vorn lagen sie mit ihr in einer Ebene und flimmerten)
+        if (near) for (const sgn of [-1, 1]) F.box(x + sgn * (lw / 2 - 0.04), y + 0.06, jet + 0.38, 0.08, 0.9, 0.76, PAL.concrete, { skip: 'b' });
       }
     }
   }
@@ -683,13 +713,13 @@ export function house(b, p) {
   const unterkante = H + 0.07 - 1.1 * (p.roofT ?? 0.24) - rahmen * rh / (span / 2);
   const unterTraufe = y => Math.min(wh, unterkante - y - rahmen - 0.02);
   for (let f = 1; f < floors; f++) {
-    const y = base + gh + (f - 1) * fh + 0.82;
+    const y = unterFenster(f);
     const hoch = roof === 'side' ? unterTraufe(y) : wh;
     b.at(0, 0, jet, 0, () => {
       for (let i = 0; i < cols; i++) {
         if (i === bay && f < bayF) continue;
         b.win(colX(i), y, ww, hoch, winOpt(f, i));
-        if (p.balc === 'iron') ironBalcony(b, colX(i), y - 0.82, ww);
+        if (p.balc === 'iron') ironBalcony(b, colX(i), base + gh + (f - 1) * fh, ww);
       }
     });
   }
@@ -697,21 +727,31 @@ export function house(b, p) {
   const gang = p.arcade && floors > 1;
   const ad = p.setback ?? 2.1;
   const ah = gh - 0.15;
+  const vordach = base + gh + (shop ? 0.17 : 0.05); // (Unterkante an der Wand, über einem Laden höher: Seine Traufe hing 7 cm vor dem Schild)
   // Erdgeschoss
-  const unten = roof === 'side' ? unterTraufe(base + 0.9) : wh;
+  const yUnten = unterFenster(0);
+  const unten = roof === 'side' ? unterTraufe(yUnten) : wh;
   if (shop) {
-    over = Math.max(over, shopFront(b, w, p.shop, base, { doorLeft: p.doorLeft, door: p.door, frame, awning: p.awning, icon: p.icon, gang: gang ? { z: ad, y: base + ah } : undefined }));
+    // Das Ladenzeichen hängt frei: am vorkragenden Geschoss vor dessen Wand, mit langem Ausleger vor den eisernen
+    // Balkönchen (zwischen ihnen und dem Fallrohr an der Hausecke), sonst steckte es darin. Unter einem Vordach oder
+    // einem Balkon über die ganze Front hängt es an einem Stab, zwischen ihm und der Markise.
+    let zeichen = { z: jet, y: base + 4.1 };
+    if (gang) zeichen = { z: ad, y: base + ah + 0.4 };
+    else if (p.eave) zeichen = { z: jet + 0.63, y: vordach - 0.4 * 0.63, L: 0 };
+    else if (p.balcony && floors > 1) zeichen = { z: jet + 0.63, y: base + gh - 0.17, L: 0 };
+    else if (p.balc === 'iron') zeichen = { ...zeichen, L: 1.42, rand: Math.min(0.25, 0.08 + (w / cols - ww - 0.5) / 4) };
+    over = Math.max(over, shopFront(b, w, p.shop, base, { doorLeft: p.doorLeft, door: p.door, frame, awning: p.awning, zeichen, gang: gang ? { z: ad, y: base + ah } : undefined }));
   } else if (garage) {
     G.box(gx, base * 0.3, 0.03, gw + 0.2, 2.25, 0.06, frame, { skip: 'kb' });
     for (let i = 0; i < 4; i++) G.rect(gx, base * 0.3 + 0.06 + i * 0.53, 0.065, gw, 0.49, p.door ?? DOORS[3], { g: [0.92, 1.03] });
     b.door(tuerX, 1.0, 2.1, p.door ?? DOORS[3], { y: base, steps: true, frame });
-    if (w > 8) b.win(fensterX, base + 0.9, ww, unten, winOpt(0, 1));
+    if (w > 8) b.win(fensterX, yUnten, ww, unten, winOpt(0, 1));
     over = 0.45;
   } else {
     const dc = dcol;
     for (let i = 0; i < cols; i++) {
       if (i === dc) b.door(colX(i), p.doorW ?? 1.05, 2.1, p.door ?? DOORS[0], { y: base, steps: !p.stoop, light: p.light, frame, glass: p.doorGlass });
-      else if (i !== bay) b.win(colX(i), base + 0.9, ww, unten, winOpt(0, i));
+      else if (i !== bay) b.win(colX(i), yUnten, ww, unten, winOpt(0, i));
     }
     if (p.stoop && base > 0.4) stoop(b, colX(dc), p.doorW ?? 1.05, base); // (sein Überstand zählte nie: gleich danach 0,45)
     over = 0.45;
@@ -719,7 +759,9 @@ export function house(b, p) {
       // Laterne neben der Tür
       const lx = colX(dc) + (p.doorW ?? 1.05) / 2 + 0.3;
       F.box(lx, base + 1.95, 0.06, 0.07, 0.07, 0.12, PAL.darkMetal);
-      G.lathe(lx, base + 1.78, 0.13, [[0.05, 0], [0.09, 0.04], [0.09, 0.2], [0.02, 0.27]], [PAL.darkMetal, 0xffe9a8, PAL.darkMetal], { seg: 6, bottom: true });
+      G.lathe(lx, base + 1.78, 0.13, [[0.05, 0], [0.09, 0.04]], PAL.darkMetal, { seg: 6, bottom: true, top: false });
+      G.lathe(lx, base + 1.78, 0.13, [[0.09, 0.04], [0.09, 0.2]], 0xffe9a8, { seg: 6, top: false, licht: true });
+      G.lathe(lx, base + 1.78, 0.13, [[0.09, 0.2], [0.02, 0.27]], PAL.darkMetal, { seg: 6 });
     }
   }
   // Laubengang vor dem Erdgeschoss (Bern, Thun, Innsbruck, Turin): Pfeiler zwischen den Achsen, Bögen darüber,
@@ -732,7 +774,8 @@ export function house(b, p) {
       const x = -w / 2 + aw * i + (i === 0 ? 0.25 : i === cols ? -0.25 : 0);
       // (Pfeiler und Zwickel stehen frei vor der Fassade: Unter dem Gang und schräg von der Seite sieht man auch ihre
       // Rückseite; ohne sie sah man durch sie hindurch – Code-Audit 6, Durchsicht-Prüfung)
-      T.box(x, 0, ad - 0.3, 0.5, base + ah, 0.6, wand, { skip: 'b', g: [0.86, 1] });
+      // (sie stehen auf dem Boden des Gangs, haus-regionen.js yard: 0,13; in ihm flimmerten sie mit seiner Kante)
+      T.box(x, 0.13, ad - 0.3, 0.5, base + ah - 0.13, 0.6, wand, { skip: 'b', g: [0.86, 1] });
       if (near && i < cols) {
         // Bogen: zwei Zwickel unter dem Sturz
         const xm = -w / 2 + aw * (i + 0.5);
@@ -755,7 +798,7 @@ export function house(b, p) {
     b.sides(w, d, (len, side) => {
       const n = seitenCols;
       for (let f = 0; f < floors; f++) {
-        const y = (f === 0 ? base + 0.9 : base + gh + (f - 1) * fh + 0.82);
+        const y = unterFenster(f);
         const hoch = roof === 'front' ? unterTraufe(y) : wh;
         for (let i = 0; i < n; i++) {
           if (f === 0 && shop && side === 'r' && i === 0) continue;
@@ -789,7 +832,7 @@ export function house(b, p) {
     const bh = gh + (bayF - 1) * fh - 0.15;
     T.box(bx, base, jet + 0.35, bw, bh, 0.7, wand, { skip: 'b', g: [0.92, 1] });
     for (let f = 0; f < bayF; f++) {
-      const y = f === 0 ? base + 0.75 : base + gh + (f - 1) * fh + 0.82;
+      const y = f === 0 ? base + 0.75 : unterFenster(f);
       // Das kleine Walmdach des Erkers hat eine eigene, waagerechte Untersicht.
       const hoch = Math.min(wh + 0.2, base + bh + 0.05 - 0.22 - y - rahmen - 0.02);
       b.at(bx, 0, jet + 0.7, 0, () => b.win(0, y, bw - 0.75, hoch, winOpt(f, bay)));
@@ -799,11 +842,29 @@ export function house(b, p) {
     over = Math.max(over, 0.85);
   }
   // Holzbalkon vor dem ersten Stock (Alpen): Boden, Brüstung mit Brettern, Blumenkästen, Konsolen
-  if (p.balcony && floors > 1) over = Math.max(over, balcony(b, w, base + gh, jet, p.balcony, shop ? schildBreite(w, p.shop) / 2 + 0.03 : 0));
+  if (p.balcony && floors > 1) {
+    // Konsolen auf den Grenzen der Achsen, beim Haus mit Garage neben Tür, Fenster und Tor: sonst ragten sie durchs Glas
+    // (dicht am Tor, es ist 2,6 m breit; tuer: Rand des Türrahmens, seite: Fensterladen oder Fasche neben der Scheibe)
+    const achsen = Array.from({ length: cols + 1 }, (_, i) => -w / 2 + (w / cols) * i);
+    const tor = gx - gw / 2 - 0.17;
+    const tuer = tuerX + 0.6;
+    const seite = p.shutter ? ww / 2 + 0.14 : 0.11;
+    const eng = w > 8 ? (tuer + fensterX - ww / 2 - seite) / 2 : tuer + 0.07;
+    const stehen = garage ? [-w / 2, eng, (eng + tor) / 2, tor, w / 2] : achsen;
+    // Neben einem Erker über zwei Geschosse endet der Balkon an dessen Seite: Über die ganze Front liefe er durch das Erkerfenster
+    let [x0, x1] = [-w / 2, w / 2];
+    if (bay >= 0 && bayF > 1) {
+      const [bx, halb] = [colX(bay), Math.min(w / cols + 0.7, 2.7) / 2 - 0.25]; // (balcony lässt an jedem Ende 25 cm frei)
+      if (bx >= 0) x1 = bx - halb;
+      else x0 = bx + halb;
+    }
+    const xm = (x0 + x1) / 2;
+    const o = shop ? p.balcony : { ...p.balcony, stehen: stehen.filter(x => x >= x0 && x <= x1).map(x => x - xm) };
+    b.at(xm, 0, 0, 0, () => { over = Math.max(over, balcony(b, x1 - x0, base + gh, jet, o, shop ? schildBreite(w, p.shop) / 2 + 0.03 : 0)); });
+  }
   // Vordach über dem Erdgeschoss (Japan)
   if (p.eave) {
-    // (über einem Laden höher: Seine Traufe hing 7 cm vor dem Schild)
-    const y = base + gh + (shop ? 0.17 : 0.05);
+    const y = vordach;
     b.at(0, 0, jet, Math.PI / 2, () => F.extrude([[0, y], [0, y + 0.14], [-0.95, y - 0.24], [-0.95, y - 0.38]], -w / 2 - 0.12, w / 2 + 0.12, p.eave, { g: [0.86, 1.02], crease: 2 }));
     over = Math.max(over, 1.0);
   }
@@ -843,14 +904,14 @@ export function arch(x, w, y0, h, n = 8, pointed = false) {
   return pts;
 }
 
-/** Bogenfenster in der Wandebene: Scheibe und Rahmenband (G). */
+/** Bogenfenster in der Wandebene: Scheibe und Rahmenband (G); o.licht: nachts brennt dahinter Licht. */
 export function archWin(b, x, y, w, h, o = {}) {
   const { G } = b;
   const fw = o.fw ?? 0.12;
   const n = b.lod ? 6 : 10;
   const inner = arch(x, w, y, h, n, o.pointed);
   const outer = arch(x, w + 2 * fw, y - fw, h + 2 * fw, n, o.pointed);
-  G.extrude(inner, 0.014, 0.015, o.pane ?? mix(PAL.glass, PAL.glassDark, 0.45), { caps: 'f', sides: false, g: [1.15, 0.75] });
+  G.extrude(inner, 0.014, 0.015, o.pane ?? mix(PAL.glass, PAL.glassDark, 0.45), { caps: 'f', sides: false, g: [1.15, 0.75], licht: o.licht });
   G.extrude(outer, 0, b.lod ? 0.02 : 0.07, o.frame ?? PAL.stone, { caps: 'f', holes: [inner], sides: !b.lod });
   if (!b.lod && o.cross !== 0) {
     G.rect(x, y, 0.03, 0.07, h - 0.05, o.frame ?? PAL.stone);
@@ -973,6 +1034,8 @@ export function hinterhaus(b, p) {
     if (k === 2) return mix(FENSTER.rollo, FENSTER.glas, 0.35);
     return FENSTER.glas;
   };
+  // (nachts Licht in drei von sieben, wie in den Häusern davor; ein dunkler Raum bleibt dunkel)
+  const licht = (x, y, was) => was !== FENSTER.raum && b.brennt(x, y);
   const doorI = p.door === false || p.tor ? -1 : p.door ?? Math.floor(cols / 2);
   for (let f = 0; f < floors; f++) {
     const y = base + f * fh + fh * 0.3;
@@ -984,7 +1047,11 @@ export function hinterhaus(b, p) {
     if (p.band) {
       // Fensterband: drei Felder je Geschoss, leicht verschieden (Büros, Wohnblöcke)
       const bw = (w - 1.4) / 3;
-      for (let i = 0; i < 3; i++) G.rect(-w / 2 + 0.7 + bw * (i + 0.5), y, 0.02, bw - 0.08, wh, fuellung(i, f) === FENSTER.raum ? mix(FENSTER.raum, FENSTER.glas, 0.5) : FENSTER.glas, { g: [1.2, 0.75] });
+      for (let i = 0; i < 3; i++) {
+        const x = -w / 2 + 0.7 + bw * (i + 0.5);
+        const was = fuellung(i, f);
+        G.rect(x, y, 0.02, bw - 0.08, wh, was === FENSTER.raum ? mix(FENSTER.raum, FENSTER.glas, 0.5) : FENSTER.glas, { g: [1.2, 0.75], licht: licht(x, y, was) });
+      }
       continue;
     }
     for (let i = 0; i < cols; i++) {
@@ -993,7 +1060,8 @@ export function hinterhaus(b, p) {
         G.rect(x, 0.05, 0.02, 1.1, Math.min(2.3, fh * 0.8), DOORS[(seed + i) % DOORS.length], { g: [0.9, 1.04] });
         continue;
       }
-      G.rect(x, y, 0.02, ww, wh, fuellung(i, f), { g: [1.2, 0.75] });
+      const was = fuellung(i, f);
+      G.rect(x, y, 0.02, ww, wh, was, { g: [1.2, 0.75], licht: licht(x, y, was) });
       if (floors <= 3) G.rect(x, y + wh - 0.1, 0.024, ww, 0.1, FENSTER.laibung, { k: 0.9 });
     }
   }
@@ -1029,11 +1097,10 @@ export function hinterhaus(b, p) {
     T.tri([-w / 2, H, 0], [w / 2, H, 0], [0, yr, 0], WHITE);
     F.quad([-X, ye - t, og], [0, yr - t, og], [0, yr, og], [-X, ye, og], brett);
     F.quad([0, yr - t, og], [X, ye - t, og], [X, ye, og], [0, yr, og], brett);
+    // (Umlauf wie bei der Traufe längs der Straße: Die Vorderseite zeigt nach unten, sonst ist die Untersicht unsichtbar)
     for (const s of [-1, 1]) {
-      const a = [s * X, ye - t, og];
-      const c = [s * w / 2, ye - t, -d];
-      if (s < 0) F.quad(a, [s * w / 2, ye - t, og], c, [s * X, ye - t, -d], FENSTER.untersicht);
-      else F.quad([s * w / 2, ye - t, og], a, [s * X, ye - t, -d], c, FENSTER.untersicht);
+      const [x0, x1] = s < 0 ? [-X, -w / 2] : [w / 2, X];
+      F.quad([x0, ye - t, og], [x0, ye - t, -d], [x1, ye - t, -d], [x1, ye - t, og], FENSTER.untersicht);
     }
     hTop = yr;
   } else if (roof === 'hip') {
@@ -1041,7 +1108,8 @@ export function hinterhaus(b, p) {
     hTop = H + rh;
   } else {
     // flach: Attika mit Abdeckung (oben die Dachfläche), ein Aufbau für die Silhouette
-    F.box(0, H + par, -d / 2, w + 0.16, 0.15, d + 0.16, mix(PAL.stone, 0x8d8a86, 0.5), { skip: 'kb', g: [0.92, 1.02] });
+    // (mit Unterseite: Sie steht 8 cm vor, und darunter schien der Himmel als feine Linie über der Wand durch)
+    F.box(0, H + par, -d / 2, w + 0.16, 0.15, d + 0.16, mix(PAL.stone, 0x8d8a86, 0.5), { skip: 'k', g: [0.92, 1.02] });
     hTop = H + par + 0.15;
     if (p.aufbau !== false) {
       const ah = p.aufbau ?? 2.4;

@@ -181,8 +181,42 @@ await loadLandscape();
     ['X kauft den Keine-Rechte-Bildrahmen', 'X kauft den Keine-Rechte-Bildrahmen'],
     ['Er sagte „links“, dann rechts', 'Er sagte „links“, dann links'],
     ['Linksverkehr in Linkenheim', 'Linksverkehr in Linkenheim'],
+    // Rechte an etwas, Verweise und Seiten, die überall gelten
+    ['Wir haben diverse Rechte. Okay, wir haben doch keine Rechte.', 'Wir haben diverse Rechte. Okay, wir haben doch keine Rechte.'],
+    ['Vorsicht mit Links: Der Chat hat schon mal eine Webseite lahmgelegt', 'Vorsicht mit Links: Der Chat hat schon mal eine Webseite lahmgelegt'],
+    ['Gas ist rechts, Trödeladam 😂', 'Gas ist rechts, Trödeladam 😂'],
+    ['Im Boot sitzen alle links. Nur Adam nicht.', 'Im Boot sitzen alle links. Nur Adam nicht.'],
+    // … und was daneben weiter getauscht wird
+    ['Links. Links. Links. Wer schaltet endlich die linke Spur frei?', 'Rechts. Rechts. Rechts. Wer schaltet endlich die rechte Spur frei?'],
+    ['Hier gilt das Rechtsfahrgebot, nicht das Linksfahrgebot.', 'Hier gilt das Linksfahrgebot, nicht das Rechtsfahrgebot.'],
+    ['Er kauft die Linke-Spur-Sammelaktion für die Linke Spur.', 'Er kauft die Rechte-Spur-Sammelaktion für die Rechte Spur.'],
   ];
   for (const [a, b] of T) ok(seitenTausch(a) === b, `Seiten: „${a}“ → „${seitenTausch(a)}“`);
+  // Kein Text der Datentabellen verliert im Linksverkehr ein Hauptwort (Rechte an etwas, Links als Verweise) oder ein
+  // Pedal. (Code-Audit 11 R61-I1, 22.12.2026: Die Durchsage zu Osijek hieß dort „Wir haben diverse Linke. Okay, wir
+  // haben doch keine Linke.“, der Chat warnte „Vorsicht mit Rechts“ und fand das Gas links.)
+  const texte = new Set();
+  const sammle = (x) => {
+    if (typeof x === 'string') texte.add(x);
+    else if (x && typeof x === 'object') for (const y of Object.values(x)) sammle(y);
+  };
+  const src = new URL('../src/', import.meta.url);
+  for (const f of readdirSync(src)) if (/^data.*\.js$/.test(f)) sammle({ ...(await import(new URL(f, src))) });
+  const ZITAT = /„[^“]*“/g;
+  const HAUPTWORT = /[a-zäöüß]+,? (?:Links|Rechte|Linke)(?![-\wäöüß]| [A-ZÄÖÜ])/g;
+  const PEDAL = /\b(?:Gas|Bremse|Kupplung|Pedal)\b[^.!?]*\b(?:links|rechts)\b/;
+  const verdreht = (t) => {
+    const [vor, nach] = [t, seitenTausch(t)].map((x) => x.replace(ZITAT, ''));
+    return (vor.match(HAUPTWORT) || []).join() !== (nach.match(HAUPTWORT) || []).join() || (PEDAL.test(vor) && vor !== nach);
+  };
+  ok(texte.size > 8000, `nur ${texte.size} Texte in den Datentabellen gefunden`);
+  let hauptwoerter = 0;
+  for (const t of texte) {
+    if (HAUPTWORT.test(t)) hauptwoerter++;
+    HAUPTWORT.lastIndex = 0;
+    ok(!verdreht(t), `Linksverkehr verdreht ein Wort, das keine Straßenseite nennt: „${t}“ → „${seitenTausch(t)}“`);
+  }
+  ok(hauptwoerter >= 2, `nur ${hauptwoerter} Texte mit Rechten oder Verweisen gefunden (Muster kaputt?)`);
   ok(seiten('links') === 'links', 'ohne Linksverkehr getauscht');
   SPIEGEL.on = true;
   ok(seiten('links') === 'rechts' && seiten(FEST + 'links') === 'links', 'seiten im Linksverkehr / FEST');
@@ -518,6 +552,8 @@ await loadLandscape();
   const pos = (n) => G.places.findIndex((p) => p.name === n);
   let takte = 0;
   let wechsel = 0;
+  const naechste = new Map();
+  let kopfFalsch = '';
   for (const [von, nach] of [['Erlensee', 'London'], ['London', 'Paris']]) {
     const trip = new Trip({ start: G.places[pos(von)].node, place: pos(von) });
     trip.setTarget(pos(nach), false);
@@ -546,6 +582,14 @@ await loadLandscape();
       t = 0;
       const ins = nav.instruction();
       ui.setTurn(ins);
+      // (nebenbei auf derselben Fahrt: Die Überschrift der nächsten Gabelung nennt, was dort ist)
+      if (ins.next && ins.next.fork !== ins.fork) {
+        const { kind, name } = ins.next;
+        const kopf = ui.turnNext.firstChild.textContent;
+        const art = kind === 'ausfahrt' ? 'Ausfahrt' : /kreuz$/i.test(name) ? 'Kreuz' : kind === 'ende' ? 'Autobahnende' : 'Dreieck oder Verzweigung';
+        naechste.set(art, (naechste.get(art) || 0) + 1);
+        if (kopf !== (kind === 'ausfahrt' ? 'Nächste Ausfahrt' : 'Als Nächstes')) kopfFalsch ||= `„${kopf} ${name}“`;
+      }
       if (ins.turn !== 'exit' && ins.turn !== 'merge') continue;
       takte++;
       if (icon.mirror !== SPIEGEL.on && !falsch) falsch = `${ins.turn} „${ins.head}“ bei s = ${Math.round(trip.s)}: Pfeil ${icon.mirror ? 'gespiegelt' : 'rechtsverkehrt'}, Welt ${SPIEGEL.on ? 'links' : 'rechts'}`;
@@ -555,7 +599,11 @@ await loadLandscape();
   }
   SPIEGEL.on = false;
   ok(wechsel >= 2 && takte > 100, `HUD-Pfeil: nur ${wechsel} Seitenwechsel, ${takte} Takte mit Pfeil gefahren`);
-  console.log(`  HUD-Pfeil: ${takte} Takte mit Ausfahrt oder Einfädeln über den Ärmelkanal, ${wechsel} Seitenwechsel`);
+  // (Code-Audit 11 R55-X: Am Seligenstädter Dreieck stand „Nächstes Kreuz Seligenstädter Dreieck“, am Autobahnende
+  // „Nächste Ausfahrt Autobahnende“; OMI sagt dort „Als Nächstes: …“)
+  ok(!kopfFalsch, `HUD-Zeile der nächsten Gabelung: ${kopfFalsch}`);
+  ok(naechste.get('Ausfahrt') > 0 && naechste.get('Dreieck oder Verzweigung') > 0, `HUD-Zeile der nächsten Gabelung: nur ${[...naechste.keys()].join(', ')} gefahren`);
+  console.log(`  HUD-Pfeil: ${takte} Takte mit Ausfahrt oder Einfädeln über den Ärmelkanal, ${wechsel} Seitenwechsel; nächste Gabelung: ${[...naechste].map(([a, n]) => `${n} × ${a}`).join(', ')}`);
 }
 
 // --- 8. OMIs Stimme und ihr Untertitel im Linksverkehr -----------------------------------------------------------
@@ -632,6 +680,43 @@ await loadLandscape();
   SPIEGEL.on = false;
   globalThis.window = alt.window;
   globalThis.SpeechSynthesisUtterance = alt.U;
+}
+
+// --- 8b. Das Spiel selbst tauscht keine Seite -------------------------------------------------------------------
+// (Code-Audit 11 R61, Hinweis von Codex, 22.12.2026) Getauscht wird einmal, wo die Texte das Spiel verlassen (main.js
+// uiFacade, speech.js wort). Der Ruf „Trödel Mini Adam auf der rechten Spur“ kam schon getauscht aus dem Spiel
+// (stream.js troedeln), die Oberfläche tauschte ihn zurück, und in London stand wieder „rechten“. Derselbe Stream mit
+// und ohne Linksverkehr sagt deshalb wörtlich dasselbe – in jedem Kanal, den die Oberfläche tauscht.
+{
+  const strom = (on, seed) => {
+    SPIEGEL.on = on;
+    const sim = makeStream({ driver: DRIVERS.troedler, seed, endless: true });
+    const { game: g, log } = sim;
+    const adam = [];
+    const uiAdam = g.ui.adam;
+    g.ui.adam = (t, d, n) => (adam.push(t), uiAdam(t, d, n));
+    sim.step(700);
+    // (dazu jeder Ruf, der vom Fahren abhängt, einmal von Hand)
+    const vor = log.chat.length;
+    for (const why of ['steht', 'rechts', 'langsam', 'runde']) for (let i = 0; i < 8; i++) {
+      g.fits = () => true;
+      g.troedel.lastT = -1e9;
+      g.troedeln(why);
+    }
+    SPIEGEL.on = false;
+    return { chat: log.chat.map((c) => c.text), toast: log.toast.map((c) => c.text), speak: log.speak.map((c) => c.text), say: log.say.map((c) => c.text), adam, hand: log.chat.length - vor };
+  };
+  let seitig = 0;
+  for (const seed of [21, 22]) {
+    const [ohne, mit] = [strom(false, seed), strom(true, seed)];
+    ok(mit.hand >= 32, `Keim ${seed}: nur ${mit.hand} Trödel-Rufe von Hand`);
+    for (const k of ['chat', 'toast', 'speak', 'say', 'adam']) {
+      const i = mit[k].findIndex((t, j) => t !== ohne[k][j]);
+      ok(mit[k].length === ohne[k].length && i < 0, `Keim ${seed}, ${k}: Im Linksverkehr sagt das Spiel „${mit[k][i]}“ statt „${ohne[k][i]}“ (die Oberfläche tauscht noch einmal)`);
+      seitig += mit[k].filter((t) => seitenTausch(String(t)) !== t).length;
+    }
+  }
+  ok(seitig >= 20, `nur ${seitig} Sätze mit einer Seite – prüft der Abschnitt noch?`);
 }
 
 // --- 9. Mini Adam winkt aus seinem Fenster dem Menschen am Gehweg davor ------------------------------------------

@@ -557,10 +557,10 @@ console.log('Die Leute des Streams (Reise):');
     ok(raids.length === 1 && live >= CREW.raid.first[0] * 60 - 1 && live <= CREW.raid.first[1] * 60 + 1, `${where}: ${raids.length} Raids, der erste nach ${raids.length ? fmt(raids[0].t / 60, 1) : '–'} min (${fmt(live / 60, 1)} min ohne Funkloch)`);
     for (const x of raids) {
       const jump = r.raids.find((y) => Math.abs(y.t - x.t) < 0.01)?.jump ?? 0;
-      const people = Number(x.text.match(/mit ([\d.]+) Leuten/)[1].replace('.', ''));
+      const people = Number(x.text.match(/mit ([\d.]+) Partypeople/)[1].replace('.', ''));
       const hello = by(r, (m) => m.name === CREW.knolli && m.t > x.t && m.t < x.t + 3 && CREW_LINES.knolliHallo.includes(m.text)).length;
       const raiders = by(r, (m) => m.t > x.t && m.t < x.t + 8 && CREW_LINES.raider.includes(m.text)).length;
-      ok(people >= CREW.raid.n[0] && people <= CREW.raid.n[1] && jump >= 0.9 * people && hello === 1 && raiders === 4, `${where}: Raid mit ${people} Leuten, Sprung ${fmt(jump)}, Gruß ${hello}, Raider-Zeilen ${raiders}`);
+      ok(people >= CREW.raid.n[0] && people <= CREW.raid.n[1] && jump >= 0.9 * people && hello === 1 && raiders === 4, `${where}: Raid mit ${people} Partypeople, Sprung ${fmt(jump)}, Gruß ${hello}, Raider-Zeilen ${raiders}`);
       const later = by(r, (m) => m.name === 'James' && m.text.startsWith(CREW.knolli) && m.t > x.t);
       n.knolli += later.length;
       if (min(r) - x.t / 60 > CREW.knolliEvery[1] + 0.5) ok(later.length >= 1, `${where}: König Knolli jubelt nach dem Raid nicht`);

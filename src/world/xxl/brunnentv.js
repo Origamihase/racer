@@ -167,10 +167,11 @@ const MOUTH = [-0.39, 1.0, 0.18];
 // Der Wagen im eigenen Rahmen (models/tesla.js, wie tools/brunnen-test.mjs CAR) und Mini Adams Arm mit dem Megafon
 // durchs offene Fenster: Punkte auf seiner Hülle, die eine Einstellung „nur Brunnen“ nicht im Bild haben darf
 const CAR_BOX = { half: 0.95, front: 2.4, roof: 1.5 };
+// (nur sein Umriss von oben: carOff misst quer)
 const CAR_PTS = (() => {
   const pts = [];
-  for (let x = -1; x <= 1; x += 0.25) for (let z = -1; z <= 1; z += 0.125) for (const y of [0.1, 0.75, CAR_BOX.roof]) pts.push([x * CAR_BOX.half, y, z * CAR_BOX.front]);
-  pts.push([-1.45, 1.1, 0.1], [-1.25, 1.0, -0.2], [-1.25, 1.2, 0.3]);
+  for (let x = -1; x <= 1; x += 0.25) for (let z = -1; z <= 1; z += 0.125) if (Math.abs(x) === 1 || Math.abs(z) === 1) pts.push([x * CAR_BOX.half, z * CAR_BOX.front]);
+  pts.push([-1.45, 0.1], [-1.25, -0.2], [-1.25, 0.3]);
   return pts;
 })();
 /** So breit (halber Blickwinkel quer, Grad) darf das Bild höchstens sein, ohne den Wagen zu zeigen: bis 21:9 (setFov). */
@@ -189,7 +190,7 @@ export function carOff(pos, look) {
   const a = Math.atan2(look[0] - pos[0], -(look[2] - pos[2]));
   let min = 180;
   for (const q of CAR_PTS) {
-    const b = Math.atan2(q[0] - pos[0], -(q[2] - pos[2]));
+    const b = Math.atan2(q[0] - pos[0], -(q[1] - pos[2]));
     let d = b - a;
     d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI;
     min = Math.min(min, Math.abs((d * 180) / Math.PI));
@@ -201,10 +202,19 @@ export function carOff(pos, look) {
 export const POST_OFF = { lamp: 24, sign: 16, knapp: 9 };
 /**
  * In welcher Reihenfolge der Schwenk seinen Bogen sucht: [Länge (rad), Strenge] – lange Bögen streng, dann kürzere,
- * erst dann lange mit knappem Abstand zu den Pfosten; SCHWENK_ANY, wenn an den Zierden kein Bogen vorbeikommt.
+ * erst dann lange mit knappem Abstand zu den Pfosten (SCHWENK_LANG), dann kurze (SCHWENK_KURZ); SCHWENK_ANY, wenn an den
+ * Zierden kein Bogen vorbeikommt.
  */
-const SCHWENK_ORDER = [[0.75, 3], [0.6, 3], [0.75, 2], [0.6, 2], [0.45, 3], [0.45, 2], [0.75, 1], [0.6, 1], [0.45, 1], [0.3, 3], [0.3, 2], [0.3, 1], [0.2, 3], [0.2, 2], [0.2, 1]];
+const SCHWENK_LANG = [[0.75, 3], [0.6, 3], [0.75, 2], [0.6, 2], [0.45, 3], [0.45, 2], [0.75, 1], [0.6, 1], [0.45, 1]];
+const SCHWENK_KURZ = [[0.3, 3], [0.3, 2], [0.3, 1], [0.2, 3], [0.2, 2], [0.2, 1]];
 const SCHWENK_ANY = [[0.75, 0], [0.6, 0], [0.45, 0], [0.3, 0], [0.2, 0], [0.75, -1], [0.45, -1], [0.2, -1]];
+/**
+ * Um so viel (rad) dürfen die Fahrten auf den Brunnen von ihrem Winkel abweichen, die nächsten zuerst. NAH reicht, wenn
+ * der Wagen am Haltepunkt steht. Hält er ein paar Meter weiter, steht er oft gerade dort, wo die Kamera hin will: WEIT
+ * führt sie vor die Vorderseite des Brunnens oder weiter voraus.
+ */
+const NAH = [0, 0.1, -0.1, 0.2, -0.2, 0.3, -0.3, 0.45, -0.45, 0.6, -0.6];
+const WEIT = [-0.8, 0.8, -1, 1, -1.2, 1.2, -1.4, -1.6, -1.8];
 
 /**
  * Stört der Pfosten q (Laterne, Tafel, Schild; [x, y, z]) den Blick von p auf die Mitte c ([x, z]) des Brunnens im
@@ -223,6 +233,23 @@ export function postClear(p, c, q, D, off, near = 1.5) {
 /** Steht pos (Rahmen des Wagens) mit Abstand neben dem Wagen (auch neben Mini Adams Arm am Fenster)? */
 function besideCar(pos) {
   return Math.abs(pos[0]) > CAR_BOX.half + 0.7 || Math.abs(pos[2]) > CAR_BOX.front + 0.6;
+}
+
+/** Punkte aus dem Rahmen eines Brunnens (Mitte f = { x, z }, um a gedreht um y) in den Rahmen des Wagens. */
+function rahmen(f, a) {
+  const sn = Math.sin(a);
+  const cs = Math.cos(a);
+  return (x, y, z) => [f.x + x * cs + z * sn, y, f.z - x * sn + z * cs];
+}
+
+/**
+ * Wohin die Vorderseite (+z) des Brunnens zeigt, als Drehung um y im Rahmen des Wagens. Gebaut ist er zum Haltepunkt
+ * gedreht (plan.js squareOf heading), halten darf der Wagen aber ein paar Meter davor und dahinter (am Ziel
+ * ZIEL_FENSTER, unterwegs ziel.js WAY): Dann schaut der Brunnen an ihm vorbei, bei kleinen Inseln um mehr als 50 Grad.
+ * fi.dreh: gemessen am gebauten Brunnen (scenes/tv.js); ohne sie steht der Wagen genau am Haltepunkt.
+ */
+function vorderseite(f, fi) {
+  return fi && Number.isFinite(fi.dreh) ? fi.dreh : Math.atan2(-f.x, -f.z);
 }
 
 /**
@@ -261,23 +288,22 @@ export function tvShots(f, r, fi = null, plan = CLASSIC, extra = []) {
   // Fenster zum Brunnen, schauen aber hinein auf ihn und das Megafon
   const mund = fi && fi.seite < 0 ? [-MOUTH[0], MOUTH[1], MOUTH[2]] : MOUTH;
   const dreiv = [f.x * 0.4 - 0.6, 3.6 + 0.25 * r, f.z - 7.5 - 0.6 * r];
-  // Maße des Brunnens und sein eigener Rahmen (+z: seine Vorderseite, zum Wagen) wie beim Standbild (stillShot)
+  // Maße des Brunnens und sein eigener Rahmen (+z: seine Vorderseite) wie beim Standbild (stillShot)
   const fr = fi && fi.r > 0 ? fi.r : Math.max(1.5, r - 0.8);
-  const d = Math.hypot(f.x, f.z) || 1;
-  const sn = -f.x / d;
-  const cs = -f.z / d;
-  const at = (x, y, z) => [f.x + x * cs + z * sn, y, f.z - x * sn + z * cs];
+  const vorn = vorderseite(f, fi);
+  const at = rahmen(f, vorn);
   const T = (slot) => SLOTS[slot];
   // (extra: Einstellungen, die die Folge außerhalb ihrer Abschnitte braucht – die Erzählung des Staffelfinales)
   const need = new Set([...Object.values(P), ...extra]);
-  // (Heran, Gegenkreis und Aufblick bauen auf Brunnen, Kreis und Nah auf)
-  for (const [x, y] of [['heran', 'brunnen'], ['gegenkreis', 'kreis'], ['aufblick', 'nah']]) if (need.has(x)) need.add(y);
+  // (Gegenkreis und Aufblick bauen auf Kreis und Nah auf)
+  for (const [x, y] of [['gegenkreis', 'kreis'], ['aufblick', 'nah']]) if (need.has(x)) need.add(y);
   const all = {
     fenster: { a: fenster, b: [fenster[0] + 0.22, fenster[1] + 0.02, fenster[2] + 0.18], look: [mund[0] - 0.28, mund[1] + 0.02, mund[2] - 0.08], fov: 44, dolly: 1, sees: 'fenster' },
     dreiviertel: { a: dreiv, b: [dreiv[0] - 0.9, dreiv[1] + 0.3, dreiv[2] + 0.4], look: [f.x * 0.55 + 0.1, 1.0 + 0.06 * r, f.z * 0.5 + 0.3], fov: 46, dolly: 1.8, sees: 'beide' },
   };
-  // --- nur der Brunnen, auf Augenhöhe (NUR_BRUNNEN): Winkel th um ihn (0: zum Wagen, +: auf der Straße voraus), so
-  // weit weg, dass er das Bild füllt; der Blick hebt sich so, dass Becken und Spitze (bis 6,5 m) hineinpassen
+  // --- nur der Brunnen, auf Augenhöhe (NUR_BRUNNEN): Winkel th um ihn (0: vor seiner Vorderseite – dort steht am
+  // Haltepunkt der Wagen –, +: auf der Straße voraus), so weit weg, dass er das Bild füllt; der Blick hebt sich so,
+  // dass Becken und Spitze (bis 6,5 m) hineinpassen
   const top = Math.min(6.5, fi && fi.h > 0 ? fi.h : 2.5);
   // (die Fahrten, die den ganzen Brunnen zeigen – Schwenk, Heran, Aufblick –, nehmen ihn bis zur Spitze, auch den gut
   // 15 m hohen Turm des Schönen Brunnens im Staffelfinale; der Besitzer am 17.12.2026: „Der Brunnen soll ins Bild.“)
@@ -292,18 +318,24 @@ export function tvShots(f, r, fi = null, plan = CLASSIC, extra = []) {
   };
   // Lage auf Augenhöhe im Winkel th und Abstand D; ok: neben dem Wagen, vor dem Becken und kein Stück Wagen im Bild
   const eye = (th, D) => at(Math.sin(th) * D, EYE, Math.cos(th) * D);
-  const fine = (ths, Ds, lookY) => ths.every((th, i) => {
-    const p = eye(th, Ds[i]);
-    return besideCar(p) && Ds[i] > fr + 0.6 && carOff(p, [f.x, lookY, f.z]) > NUR_HALB + 4;
-  });
-  // vom gewünschten Winkel aus die nächste Lage suchen, die passt (erst weiter voraus, dann näher heran)
-  const place = (ths, Ds, lookY) => {
-    for (const dD of [1, 0.9, 0.8, 0.7, 0.6]) for (const dth of [0, -0.1, 0.1, -0.2, 0.2, -0.3, 0.3]) {
-      const t2 = ths.map((x) => x + dth);
-      const D2 = Ds.map((x) => Math.max(fr + 0.7, x * dD));
-      if (fine(t2, D2, lookY)) return [t2, D2];
+  // (seine Vorderseite bleibt zu sehen: einen Brunnen mit einer Schauseite zeigt keine Fahrt von hinten, die anderen
+  // höchstens schräg von hinten; auf der Seite hinter dem Wagen führe die Kamera in den Gegenverkehr)
+  const schau = (th) => th > -0.85 && th < (oneSided ? 1.4 : 1.75);
+  // (rand: so viele Grad bleibt der Wagen mindestens neben dem Bild, siehe NUR_HALB)
+  let rand = 4;
+  const ohneWagen = (p) => besideCar(p) && carOff(p, [f.x, EYE, f.z]) > NUR_HALB + rand;
+  const fine = (ths, Ds) => ths.every((th, i) => schau(th) && Ds[i] > fr + 0.6 && ohneWagen(eye(th, Ds[i])));
+  // vom gewünschten Winkel aus die nächste Lage suchen, die passt (erst weiter voraus, dann näher heran); null: keine
+  const place = (ths, Ds) => {
+    for (const [quer, m] of [[[0, -0.1, 0.1, -0.2, 0.2, -0.3, 0.3], 4], [[-0.45, 0.45, -0.6, 0.6, ...WEIT], 4], [[...NAH, ...WEIT], 1]]) {
+      rand = m;
+      for (const dD of [1, 0.9, 0.8, 0.7, 0.6]) for (const dth of quer) {
+        const t2 = ths.map((x) => x + dth);
+        const D2 = Ds.map((x) => Math.max(fr + 0.7, x * dD));
+        if (fine(t2, D2)) return [t2, D2];
+      }
     }
-    return [ths, Ds];
+    return null;
   };
   // Schwenk: ein langsamer Bogen um den Brunnen auf Augenhöhe, der von weit draußen (der Platz um ihn mit im Bild, wie
   // auf den Vorschaubildern: 8 bis 9 m vor einem Marktbrunnen) näher heranfährt; der Blick hebt sich dabei etwas zur
@@ -339,73 +371,79 @@ export function tvShots(f, r, fi = null, plan = CLASSIC, extra = []) {
     const pitch = aT - half * 0.92;
     return { y: EYE + D * Math.tan(Math.max(pitch, (aT - aB) / 2)), fov };
   };
-  // (any: ohne Rücksicht auf die Zierden, strict 0)
-  const schwenk = (rev, any = false) => {
+  // (order: SCHWENK_LANG, _KURZ oder _ANY, quer: NAH oder WEIT, m: rand)
+  const schwenk = (rev, order, quer, m) => {
+    rand = m;
     const Dw = Math.min(fr + 6, Math.max(D0 + 1.5, 2.4 * fr));
     const Dn = Math.max(fr + 1.0, Math.min(D0, 0.75 * Dw));
     const mid = oneSided ? 0.75 : 1.0;
-    // (lange Bögen zuerst – er soll ein Schwenk sein, kein Standbild –, und dabei so streng wie möglich: SCHWENK_ORDER)
-    for (const [L, st] of any ? SCHWENK_ANY : SCHWENK_ORDER) {
+    // (lange Bögen zuerst – er soll ein Schwenk sein, kein Standbild –, und dabei so streng wie möglich)
+    for (const [L, st] of order) {
       strict = st;
       for (const k of [1, 0.9, 0.8, 0.7, 0.6]) {
         const d0 = Math.max(fr + 1.1, Dw * k);
         const d1 = Math.max(fr + 0.9, Math.min(d0 - 0.3, Dn * Math.max(k, 0.85)));
         const w = aimS(d0, true);
         const n = aimS(d1);
-        for (const dc of [0, 0.1, -0.1, 0.2, -0.2, 0.3, -0.3, 0.45, -0.45, 0.6, -0.6]) {
+        for (const dc of quer) {
           const c = mid + dc;
           const [a0, a1] = rev ? [c + L / 2, c - L / 2] : [c - L / 2, c + L / 2];
-          let ok = true;
+          let ok = schau(a0) && schau(a1);
           for (let j = 0; j <= 8 && ok; j++) {
             const u = j / 8;
             const D = d0 + (d1 - d0) * u;
             const p = eye(a0 + (a1 - a0) * u, D);
-            ok = besideCar(p) && D > fr + 0.6 && clear(p, D) && carOff(p, [f.x, w.y + (n.y - w.y) * u, f.z]) > NUR_HALB + 4;
+            ok = D > fr + 0.6 && clear(p, D) && ohneWagen(p);
           }
           if (ok) {
             const fov = Math.min(FOV_NUR, Math.max(w.fov, n.fov));
-            return { orbit: { a0, a1, D: d0, D1: d1, y: EYE, c: [f.x, f.z] }, look: [f.x, w.y, f.z], look1: [f.x, n.y, f.z], fov, dolly: 1, sees: 'nurBrunnen', frei: strict };
+            return { orbit: { a0, a1, D: d0, D1: d1, y: EYE, c: [f.x, f.z], w: vorn }, look: [f.x, w.y, f.z], look1: [f.x, n.y, f.z], fov, dolly: 1, sees: 'nurBrunnen', frei: strict };
           }
         }
       }
     }
     return null;
   };
-  const ersatz = [];
+  // „Brunnen“: langsam heran – auch der Ersatz, wo eine andere Fahrt keinen Platz hat (sie braucht am wenigsten; an
+  // keinem Brunnen und keinem Halt fand auch sie keinen)
+  const heran = () => {
+    if (!all.brunnen) {
+      const th = oneSided ? 0.7 : 1.1;
+      const [ths, Ds] = [[th + 0.08, th - 0.06], [D0 + 0.3, D0 - 0.25]];
+      const { y, fov } = aim(D0);
+      const [[t0, t1], [d0, d1]] = place(ths, Ds) ?? [ths, Ds];
+      all.brunnen = { a: eye(t0, d0), b: eye(t1, d1), look: [f.x, y, f.z], fov, dolly: 1, sees: 'nurBrunnen' };
+    }
+    return { ...all.brunnen };
+  };
   for (const [name, rev] of [['schwenk', false], ['gegenschwenk', true]]) {
     if (!need.has(name)) continue;
-    let s = schwenk(rev);
-    // (nur wo kein Bogen an den Zierden vorbeikommt, ohne sie)
-    if (!s) s = schwenk(rev, true);
-    if (s) all[name] = s;
-    else {
-      // (wo kein Bogen frei ist, fährt die Kamera wie „Brunnen“ langsam heran)
-      ersatz.push(name);
-      need.add('brunnen');
-    }
+    // (lieber ein langer Bogen von etwas weiter weg als ein kurzer; nur wo keiner an den Zierden vorbeikommt, ohne sie;
+    // wo gar kein Bogen frei ist, fährt die Kamera wie „Brunnen“ langsam heran)
+    let s = null;
+    for (const order of [SCHWENK_LANG, SCHWENK_KURZ, SCHWENK_ANY]) for (const m of [4, 1]) for (const quer of [NAH, WEIT]) s ??= schwenk(rev, order, quer, m);
+    all[name] = s ?? heran();
   }
-  if (need.has('brunnen')) {
-    const th = oneSided ? 0.7 : 1.1;
-    const { y, fov } = aim(D0);
-    const [[t0, t1], [d0, d1]] = place([th + 0.08, th - 0.06], [D0 + 0.3, D0 - 0.25], y);
-    all.brunnen = { a: eye(t0, d0), b: eye(t1, d1), look: [f.x, y, f.z], fov, dolly: 1, sees: 'nurBrunnen' };
-  }
-  for (const name of ersatz) all[name] = { ...all.brunnen };
+  if (need.has('brunnen')) heran();
   if (need.has('kreis')) {
     // im Bogen vor dem Brunnen entlang, auf Augenhöhe (der Wagen bleibt hinter der Kamera)
     const [a0, a1] = oneSided ? [0.95, 0.5] : [1.2, 0.75];
     const { y, fov } = aim(D0);
-    const ths = [0, 0.25, 0.5, 0.75, 1].map((k) => a0 + (a1 - a0) * k);
-    const [t2, D2] = place(ths, ths.map(() => D0), y);
-    all.kreis = { orbit: { a0: t2[0], a1: t2[4], D: D2[0], y: EYE, c: [f.x, f.z] }, look: [f.x, y, f.z], fov, dolly: 1, sees: 'nurBrunnen' };
+    // (ist der ganze Bogen nicht frei, ein kürzerer)
+    let wo = null;
+    for (const kurz of [1, 0.7, 0.45]) {
+      const ths = [-0.5, -0.25, 0, 0.25, 0.5].map((k) => (a0 + a1) / 2 + (a1 - a0) * k * kurz);
+      wo ??= place(ths, ths.map(() => D0));
+    }
+    all.kreis = wo ? { orbit: { a0: wo[0][0], a1: wo[0][4], D: wo[1][0], y: EYE, c: [f.x, f.z], w: vorn }, look: [f.x, y, f.z], fov, dolly: 1, sees: 'nurBrunnen' } : heran();
   }
   if (need.has('nah')) {
     // näher heran, der Blick zur Figur hinauf
     const th = oneSided ? 0.6 : 0.95;
     const D = Math.max(fr + 0.8, 0.7 * D0);
     const { y } = aim(D, 0.62);
-    const [[t0, t1], [d0, d1]] = place([th - 0.05, th + 0.05], [D + 0.25, D - 0.2], y);
-    all.nah = { a: eye(t0, d0), b: eye(t1, d1), look: [f.x, y, f.z], fov: 50, dolly: 1, sees: 'nurBrunnen' };
+    const wo = place([th - 0.05, th + 0.05], [D + 0.25, D - 0.2]);
+    all.nah = wo ? { a: eye(wo[0][0], wo[1][0]), b: eye(wo[0][1], wo[1][1]), look: [f.x, y, f.z], fov: 50, dolly: 1, sees: 'nurBrunnen' } : heran();
   }
   // --- weitere Fahrten nur auf den Brunnen (seit 17.12.2026: nach Mini Adams kurzer Eröffnung und in der Erzählung
   // des Staffelfinales): „Heran“ fährt von weit draußen langsam auf ihn zu, „Gegenkreis“ ist der Kreis andersherum,
@@ -414,21 +452,22 @@ export function tvShots(f, r, fi = null, plan = CLASSIC, extra = []) {
   // (gesucht nahe der Mitte der freien Seite, erst im gewünschten Abstand, dann näher heran)
   const bahn = (L, d0, d1, y0, y1, fov) => {
     const mid = oneSided ? 0.75 : 1.0;
-    for (const st of [2, 0, -1]) {
+    for (const [st, quer, m] of [[2, NAH, 4], [0, NAH, 4], [2, WEIT, 4], [0, WEIT, 4], [2, NAH, 1], [2, WEIT, 1], [-1, NAH, 1], [-1, WEIT, 1]]) {
       strict = st;
+      rand = m;
       for (const k of [1, 0.9, 0.8, 0.7, 0.6]) {
         const e0 = Math.max(fr + 0.9, d0 * k);
         const e1 = Math.max(fr + 0.8, Math.min(e0, d1 * Math.max(k, 0.85)));
-        for (const dc of [0, 0.1, -0.1, 0.2, -0.2, 0.3, -0.3, 0.45, -0.45, 0.6, -0.6]) {
+        for (const dc of quer) {
           const [a0, a1] = [mid + dc - L / 2, mid + dc + L / 2];
-          let ok = true;
+          let ok = schau(a0) && schau(a1);
           for (let j = 0; j <= 8 && ok; j++) {
             const u = j / 8;
             const D = e0 + (e1 - e0) * u;
             const p = eye(a0 + (a1 - a0) * u, D);
-            ok = besideCar(p) && D > fr + 0.6 && clear(p, D) && carOff(p, [f.x, y0 + (y1 - y0) * u, f.z]) > NUR_HALB + 4;
+            ok = D > fr + 0.6 && clear(p, D) && ohneWagen(p);
           }
-          if (ok) return { orbit: { a0, a1, D: e0, D1: e1, y: EYE, c: [f.x, f.z] }, look: [f.x, y0, f.z], look1: [f.x, y1, f.z], fov, dolly: 1, sees: 'nurBrunnen', frei: st };
+          if (ok) return { orbit: { a0, a1, D: e0, D1: e1, y: EYE, c: [f.x, f.z], w: vorn }, look: [f.x, y0, f.z], look1: [f.x, y1, f.z], fov, dolly: 1, sees: 'nurBrunnen', frei: st };
         }
       }
     }
@@ -439,11 +478,11 @@ export function tvShots(f, r, fi = null, plan = CLASSIC, extra = []) {
     const Dn = Math.max(fr + 1.0, 0.95 * D0);
     const w = aimS(Dw, true);
     const n = aimS(Dn);
-    all.heran = bahn(0.12, Dw, Dn, w.y, n.y, Math.min(FOV_NUR, Math.max(w.fov, n.fov))) ?? { ...all.brunnen };
+    all.heran = bahn(0.12, Dw, Dn, w.y, n.y, Math.min(FOV_NUR, Math.max(w.fov, n.fov))) ?? heran();
   }
   if (need.has('gegenkreis')) {
     const k = all.kreis;
-    all.gegenkreis = { ...k, orbit: { ...k.orbit, a0: k.orbit.a1, a1: k.orbit.a0 } };
+    all.gegenkreis = k.orbit ? { ...k, orbit: { ...k.orbit, a0: k.orbit.a1, a1: k.orbit.a0 } } : { ...k };
   }
   if (need.has('aufblick')) {
     // nah vor dem Becken: erst aufs Wasser knapp über dem Rand, dann langsam hinauf bis zur Spitze
@@ -458,9 +497,12 @@ export function tvShots(f, r, fi = null, plan = CLASSIC, extra = []) {
   // hinauf, und bahn rückt näher heran als gerechnet: An 46 Orten war sie abgeschnitten, am Anfang von Schwenk und Heran
   // oder am Ende des Aufblicks, bis zu einem Drittel der Bildhöhe (Code-Audit 11 R59-D4, 22.12.2026). Wo sie fehlt, hebt
   // sich der Blick, bis sie knapp unter dem oberen Bildrand steht (fi.spitzen aus brunnenSpitzen; über 16 m wie topS).
-  for (const [name, u, l] of [['schwenk', 0, 'look'], ['gegenschwenk', 0, 'look'], ['heran', 0, 'look'], ['aufblick', 1, 'look1']]) {
+  // (Der Aufblick, der auf „Nah“ zurückfällt, hat nur einen Blickpunkt: Dann hebt sich der. In Halle an der Saale fehlte
+  // sonst die halbe Turmspitze, wenn der Wagen ein paar Meter weiter hielt – Hinweis von Codex, 22.12.2026.)
+  for (const [name, u] of [['schwenk', 0], ['gegenschwenk', 0], ['heran', 0], ['aufblick', 1]]) {
     const s = all[name];
-    if (!s || !s[l] || !fi || !fi.spitzen) continue;
+    if (!s || !fi || !fi.spitzen) continue;
+    const l = u === 1 && s.look1 ? 'look1' : 'look';
     const { pos } = shotPose({ ...s, t: [0, 1] }, u);
     const [vx, vz] = [f.x - pos[0], f.z - pos[2]];
     const D = Math.hypot(vx, vz);
@@ -570,6 +612,95 @@ export function brunnenSpitzen(group, r) {
   return [...felder.values()];
 }
 
+/** Alle Dreiecke des gebauten Brunnens (group wie bei brunnenSpitzen) ohne sein Wasser: x, y, z je Ecke, in seinem Rahmen. */
+export function brunnenSteine(group) {
+  const out = [];
+  for (const m of group.children) {
+    if (!m.visible || !m.geometry || (m.material && m.material.transparent)) continue;
+    const P = m.geometry.attributes.position;
+    const I = m.geometry.index;
+    const e = m.matrix.elements;
+    for (let i = 0, n = I ? I.count : P.count; i < n; i++) {
+      const k = I ? I.getX(i) : i;
+      const [x, y, z] = [P.getX(k), P.getY(k), P.getZ(k)];
+      for (let j = 0; j < 3; j++) out.push(e[j] * x + e[j + 4] * y + e[j + 8] * z + e[j + 12]);
+    }
+  }
+  return new Float32Array(out);
+}
+
+/** Trifft die Strecke von o um d eines der Dreiecke (steine, 9 Zahlen je Dreieck; welche: ihre Anfänge)? */
+function verdeckt(o, d, steine, welche) {
+  for (const i of welche) {
+    const ax = steine[i];
+    const ay = steine[i + 1];
+    const az = steine[i + 2];
+    const ux = steine[i + 3] - ax;
+    const uy = steine[i + 4] - ay;
+    const uz = steine[i + 5] - az;
+    const vx = steine[i + 6] - ax;
+    const vy = steine[i + 7] - ay;
+    const vz = steine[i + 8] - az;
+    const px = d[1] * vz - d[2] * vy;
+    const py = d[2] * vx - d[0] * vz;
+    const pz = d[0] * vy - d[1] * vx;
+    const det = ux * px + uy * py + uz * pz;
+    if (Math.abs(det) < 1e-10) continue;
+    const sx = o[0] - ax;
+    const sy = o[1] - ay;
+    const sz = o[2] - az;
+    const u = (sx * px + sy * py + sz * pz) / det;
+    if (u < 0 || u > 1) continue;
+    const qx = sy * uz - sz * uy;
+    const qy = sz * ux - sx * uz;
+    const qz = sx * uy - sy * ux;
+    const v = (d[0] * qx + d[1] * qy + d[2] * qz) / det;
+    if (v < 0 || u + v > 1) continue;
+    const t = (vx * qx + vy * qy + vz * qz) / det;
+    if (t > 0 && t < 1) return true;
+  }
+  return false;
+}
+
+// Walte von vorn: Punkte quer und hoch (m) auf Mütze, Schultern, Hüfte und Beinen
+const WALTE = [[0, 1.72], [0, 1.58], [-0.17, 1.35], [0.17, 1.35], [0, 1.2], [-0.2, 1.05], [0.2, 1.05], [-0.1, 0.75], [0.1, 0.75], [-0.1, 0.4], [0.1, 0.4]];
+/**
+ * „Wo ist Walte?“: An welchem seiner Plätze zeigt ihn die Einstellung s (in seiner Folge „Brunnen“)? Der erste, an dem
+ * sie im Mittel ihrer Fahrt mindestens die Hälfte von ihm sieht, sonst der mit dem meisten: Säule, Schalen und Mauern
+ * verdeckten ihn an 57 von 427 Orten ganz, und der Chat rief trotzdem „Ich hab Walte gesehen!“ (Audit 11, 22.12.2026).
+ * f, dreh: Mitte und Drehung des Brunnens im Rahmen des Wagens; plaetze: [x, z] in seinem Rahmen; steine: brunnenSteine;
+ * aspect: Breite durch Höhe des Bilds. Ergebnis: { i: Platz, sicht: 0 … 1 }.
+ */
+export function walteWo(s, f, dreh, plaetze, steine, aspect = 16 / 9) {
+  const [sn, cs] = [Math.sin(dreh), Math.cos(dreh)];
+  const zu = ([x, y, z]) => [(x - f.x) * cs - (z - f.z) * sn, y, (x - f.x) * sn + (z - f.z) * cs];
+  const senkrecht = Math.min((VFOV_MAX * Math.PI) / 360, Math.max((s.fov * Math.PI) / 360, Math.atan(Math.tan((HFOV * Math.PI) / 360) / aspect)));
+  const halb = Math.atan(Math.tan(senkrecht) * aspect) - 0.03;
+  const best = { i: 0, sicht: -1 };
+  for (let i = 0; i < plaetze.length && best.sicht < 0.5; i++) {
+    let sicht = 0;
+    for (const u of [0, 0.5, 1]) {
+      const { pos, look } = shotPose({ ...s, t: [0, 1] }, u);
+      const [o, l] = [zu(pos), zu(look)];
+      const [vx, vz] = [plaetze[i][0] - o[0], plaetze[i][1] - o[2]];
+      const weit = Math.hypot(vx, vz);
+      const [bx, bz] = [l[0] - o[0], l[2] - o[2]];
+      if (Math.abs(Math.atan2(vx * bz - vz * bx, vx * bx + vz * bz)) > halb) continue;
+      // (nur die Dreiecke, die in den Streifen vor ihm ragen: Der Brunnen hat bis zu 36 000, und die Folge beginnt gerade)
+      const quer = (k) => ((steine[k] - o[0]) * vz - (steine[k + 2] - o[2]) * vx) / weit;
+      const davor = [];
+      for (let k = 0; k < steine.length; k += 9) {
+        const [a, b, c] = [quer(k), quer(k + 3), quer(k + 6)];
+        if (Math.min(a, b, c) < 0.25 && Math.max(a, b, c) > -0.25) davor.push(k);
+      }
+      const frei = WALTE.filter(([q, y]) => !verdeckt(o, [vx - (vz / weit) * q, y - o[1], vz + (vx / weit) * q], steine, davor));
+      sicht += frei.length / WALTE.length / 3;
+    }
+    if (sicht > best.sicht) Object.assign(best, { i, sicht });
+  }
+  return best;
+}
+
 /**
  * Lage der Kamera einer Einstellung s zur Zeit t: pos und look (Arrays im Rahmen des Wagens, out wird gefüllt);
  * dolly (dollyFor): so viel weiter steht sie von ihrem Blickpunkt weg.
@@ -577,7 +708,8 @@ export function brunnenSpitzen(group, r) {
 export function shotPose(s, t, out = { pos: [0, 0, 0], look: [0, 0, 0] }, dolly = 1) {
   const k = smooth(s.t[0], s.t[1], t);
   if (s.orbit) {
-    // Bogen um den Brunnen: Winkel von a0 nach a1 um look (im Rahmen des Brunnens wie tvShots at: 0 = zum Wagen)
+    // Bogen um den Brunnen: Winkel von a0 nach a1 um look (im Rahmen des Brunnens wie tvShots at: 0 = vor seiner
+    // Vorderseite, o.w ihre Drehung; ohne sie zum Wagen)
     // (der Schwenk fährt dabei näher heran, D bis D1, und hebt den Blick, look bis look1)
     const o = s.orbit;
     const a = o.a0 + (o.a1 - o.a0) * k;
@@ -587,12 +719,8 @@ export function shotPose(s, t, out = { pos: [0, 0, 0], look: [0, 0, 0] }, dolly 
     // (um die Mitte des Brunnens o.c; die Kamera schaut auf look)
     const fx = o.c ? o.c[0] : c[0];
     const fz = o.c ? o.c[1] : c[2];
-    const d = Math.hypot(fx, fz) || 1;
-    const sn = -fx / d;
-    const cs = -fz / d;
-    const x = Math.sin(a) * D;
-    const z = Math.cos(a) * D;
-    const p = [fx + x * cs + z * sn, o.y, fz - x * sn + z * cs];
+    const w = a + (o.w ?? Math.atan2(-fx, -fz));
+    const p = [fx + Math.sin(w) * D, o.y, fz + Math.cos(w) * D];
     for (let i = 0; i < 3; i++) {
       out.look[i] = c[i];
       out.pos[i] = c[i] + (p[i] - c[i]) * dolly;
@@ -632,11 +760,16 @@ export function stillShot(f, r, fi, n) {
   const fr = fi && fi.r > 0 ? fi.r : Math.max(1.5, r - 0.8);
   // (beim hohen Endgegner zählt, was bis 4,6 m reicht: Becken und Figuren, nicht die Spitze)
   const h = Math.min(4.6, fi && fi.h > 0 ? fi.h : 2.5);
-  const d = Math.hypot(f.x, f.z) || 1;
-  // Koordinaten des Brunnens (+z: seine Vorderseite, zum Wagen) → Rahmen des Wagens
-  const sn = -f.x / d;
-  const cs = -f.z / d;
-  const at = (x, y, z) => [f.x + x * cs + z * sn, y, f.z - x * sn + z * cs];
+  // Koordinaten des Brunnens (+z: seine Vorderseite) → Rahmen des Wagens. Hält der Wagen ein paar Meter weiter, steht er
+  // womöglich dort, wo die Kamera hin will, oder mit einer Ecke im Bild: erste geht der Reihe nach durch, was bild(a)
+  // liefert ({ pos, look, fov }), und nimmt das erste ohne den Wagen, sonst das erste mit der Kamera neben ihm
+  const at = rahmen(f, vorderseite(f, fi));
+  const neben = (p) => Math.abs(p[0]) > CAR_BOX.half + 0.05 || Math.abs(p[2]) > CAR_BOX.front + 0.05;
+  const ohneWagen = (b) => carOff(b.pos, b.look) > (Math.atan(Math.tan((b.fov * Math.PI) / 360) * (16 / 9)) * 180) / Math.PI + 1;
+  const erste = (winkel, bild) => {
+    const b = winkel.map(bild);
+    return b.find((x) => neben(x.pos) && ohneWagen(x)) ?? b.find((x) => neben(x.pos)) ?? b[0];
+  };
   if (kind === 'dreiviertel') {
     const s = tvShots(f, r).dreiviertel;
     const p = shotPose(s, STILL.t);
@@ -644,21 +777,31 @@ export function stillShot(f, r, fi, n) {
   }
   if (kind === 'vorn') {
     // so weit vor dem Brunnen, dass er ganz ins Bild passt, aber nie näher als 2,4 m an der Mitte des Wagens
-    const D = Math.max(fr + 0.9, Math.min(fr + 2.6, d - 2.4));
-    const wide = Math.atan((fr * 1.2) / D / (16 / 9));
-    const tall = Math.atan((0.6 * h) / D);
-    const fov = Math.min(62, Math.max(34, (2 * Math.max(wide, tall) * 180) / Math.PI));
-    return { kind, pos: at(0.35, 1.45, D), look: at(0, 0.42 * h, 0), fov };
+    const bild = (a) => {
+      const stelle = (q) => at(0.35 * Math.cos(a) + q * Math.sin(a), 1.45, q * Math.cos(a) - 0.35 * Math.sin(a));
+      let D = fr + 2.6;
+      while (D > fr + 0.9 && Math.hypot(stelle(D)[0], stelle(D)[2]) < 2.4) D -= 0.1;
+      D = Math.max(fr + 0.9, D);
+      const wide = Math.atan((fr * 1.2) / D / (16 / 9));
+      const tall = Math.atan((0.6 * h) / D);
+      const fov = Math.min(62, Math.max(34, (2 * Math.max(wide, tall) * 180) / Math.PI));
+      return { kind, pos: stelle(D), look: at(0, 0.42 * h, 0), fov };
+    };
+    return erste([0, -0.12, 0.12, -0.25, 0.25, -0.4, 0.4, -0.6, 0.6, -0.8, 0.8], bild);
   }
   if (kind === 'tief') {
     const D = fr + STILL_LOW.d;
-    return { kind, pos: at(Math.sin(STILL_LOW.a) * D, STILL_LOW.y, Math.cos(STILL_LOW.a) * D), look: at(0, 0.7 * h, 0), fov: 62 };
+    const bild = (a) => ({ kind, pos: at(Math.sin(a) * D, STILL_LOW.y, Math.cos(a) * D), look: at(0, 0.7 * h, 0), fov: 62 });
+    return erste([0, 0.1, 0.2, 0.3, -0.3, -0.5, -0.7, -0.9].map((x) => STILL_LOW.a + x), bild);
   }
   // vom Auto: links hinter dem Wagen in Augenhöhe, an der Flanke entlang über das offene Fenster (Mini Adam mit dem
-  // Megafon) zum Brunnen; die Kamera schaut zwischen beide und ist so weit, dass beide ins Bild passen
+  // Megafon) zum Brunnen; die Kamera schaut zwischen beide und ist so weit, dass beide ins Bild passen (steht der
+  // Wagen schon ein paar Meter weiter, liegt der Brunnen neben ihr: dann geht sie so weit zurück)
   const pos = [-1.55, 1.7, 2.75];
-  const aw = Math.atan2(WINDOW[0] - pos[0], pos[2] - WINDOW[2]);
-  const af = Math.atan2(f.x - pos[0], pos[2] - f.z);
+  const zum = (x, z) => Math.atan2(x - pos[0], pos[2] - z);
+  while (zum(WINDOW[0], WINDOW[2]) - zum(f.x, f.z) > 1.12 && pos[2] < 9) pos[2] += 0.25;
+  const aw = zum(WINDOW[0], WINDOW[2]);
+  const af = zum(f.x, f.z);
   const a = (aw + af) / 2;
   const far = Math.hypot(f.x - pos[0], f.z - pos[2]) * 0.7;
   const half = Math.abs(aw - af) / 2 + (9 * Math.PI) / 180;

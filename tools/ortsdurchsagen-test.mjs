@@ -60,6 +60,31 @@ const EIGENE = STAPEL.slice(ALL.length);
     ok(!(tagsOf(d).includes('drin') && tagsOf(d).includes('unterwegs')), `drin und unterwegs zugleich (${d.ort}): „${d.text}“`);
   }
   ok(hierOhneDrin({ text: 'Achtung, hier ist es schön.' }) && !hierOhneDrin({ text: 'Hier spricht der Lautsprecher vom Zoo.' }), 'Gegenprobe: „hier“ ohne drin fällt nicht auf (oder die Sprecherin schon)');
+  // Ohne passendes Stichwort behauptet eine Durchsage nichts über den Weg, das Wetter und die Uhrzeit dieses Streams: Was
+  // damals so war, steht in der Vergangenheit. (Code-Audit 11 R61-I3, 22.12.2026: Auf der Fahrt
+  // nach Dublin hieß es „Dublin wird verlassen. Der Chat möchte nach Reihen bei Sinsheim.“, bei Sonne „Elmshorn! Sturm!“,
+  // mittags „Wo kann man um diese Zeit noch Margarine kaufen?“) Und nichts über den Zustand des Brunnens und die Leute
+  // auf der Straße: Ob der Brunnen läuft, aus oder leer ist, würfelt jede Durchfahrt (game/zustand.js), und die
+  // Passanten gehen immer. (R61-I4: „Störungsmeldung aus Solingen: Der Brunnen ist ausgelaufen.“, und eine Minute später
+  // lief er)
+  const DAMALS = /\b(?:damals|war|waren|mal)\b/i;
+  const behauptet = (d) => {
+    const t = d.text;
+    const w = tagsOf(d);
+    if (/\b(?:Ab|Von) [A-ZÄÖÜ][\wäöüß-]*(?: [A-ZÄÖÜ][\wäöüß-]*)* geht es\b|\bwird verlassen\b|\bist das Ziel\b|\bmöchte nach\b|\b(?:sind|ist) nur auf der Durchreise\b|\bAdam kommt aus\b/.test(t)) return 'den Weg';
+    if (/\b(?:Sturm|Orkan|Gewitter)\b|\b[Gg]utes Wetter\b|\bEs ist (?:[a-zäöüß]+ )*(?:kalt|warm|heiß)\b/.test(t) && !DAMALS.test(t) && !w.includes('regen')) return 'das Wetter';
+    if (/\bum diese Zeit\b|(?<!\b(?:bis|nach|um) )\bMitternacht\b/.test(t) && !w.includes('spaet')) return 'die Uhrzeit';
+    if (/\b(?:Heute ist|heute ist) \S+tag\b|(?:Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag), live\b/.test(t) && !w.includes('donnerstag')) return 'den Wochentag';
+    if (/\b(?:Brunnen|Loch) (?:läuft|(?:ist|sind)(?: (?:auch|heute|gerade|leider|noch))* (?:aus|leer|kaputt|trocken|ausgelaufen|zugefroren|abgestellt|außer Betrieb))[.,!]/.test(t)) return 'den Zustand des Brunnens';
+    if (/\b[Aa]ber aus!/.test(t) && !DAMALS.test(t)) return 'den Zustand des Brunnens';
+    return '';
+  };
+  for (const d of EIGENE) ok(!behauptet(d), `${d.ort}: die Durchsage behauptet ${behauptet(d)}, das kann in diesem Stream falsch sein: „${d.text}“`);
+  for (const [text, was, when] of [['Kurze Durchsage: Dublin wird verlassen. Der Chat möchte nach Reihen bei Sinsheim.', 'den Weg'], ['Zwischenstand: Ab Bruchsal geht es nach Hause.', 'den Weg'],
+    ['Elmshorn! Sturm! Holt die Preisschilder rein! Sofort!', 'das Wetter'], ['Entschuldigung, Dortmund. Wo kann man um diese Zeit noch Margarine kaufen?', 'die Uhrzeit'],
+    ['Hallo Walldorf! Park am Flughafen, Donnerstag, live.', 'den Wochentag'], ['Bekanntmachung: Heute ist Donnerstag.', '', 'donnerstag'],
+    ['Störungsmeldung aus Solingen: Der Brunnen ist ausgelaufen. Das Loch ist auch ausgelaufen.', 'den Zustand des Brunnens'], ['Schöner Brunnen! Aber aus! Aus! Aus! Grüße nach Wilhelmshaven!', 'den Zustand des Brunnens'],
+    ['Arona! Kein Mensch auf der Straße, aber der Brunnen läuft! Das ist Urlaub!', 'den Zustand des Brunnens'], ['Der Schlossparkbrunnen in Ismaning läuft wieder. Er hatte nur eine sehr lange Werbepause.', ''], ['Der Brunnen in Pfungstadt ist lang und schmal.', ''], ['Das war kalt! Grüße zum Timmendorfer Strand!', ''], ['Ab Bruchsal ging es damals nach Hause.', '']]) ok(behauptet({ text, when }) === was, `Gegenprobe „${text}“: behauptet „${behauptet({ text, when })}“ statt „${was}“`);
   // Im Linksverkehr tauscht main.js links und rechts in jedem Text (linksverkehr.js seiten): „In Mellieha fährt man
   // links!“ hieße dort „rechts“
   for (const p of places.filter((q) => LINKS.has(q.cc))) {
@@ -189,8 +214,50 @@ const gleich = (ort, a, b) => gleicheGeschichte(kern(a, ort), kern(b, ort));
   ok(lage(dort, -1) === 'false,false,false' && g.dsHier() === 'Aachen', 'im nächsten Ort passt noch die Durchsage des letzten');
   g.ds.ortT = g.t - DS.moment - 1;
   ok(lage(-1, dort) === 'false,false,false' && g.dsHier() === '', 'eine Minute hinter dem Ortsende passt sie immer noch');
+  // nach einer Überfahrt liegt der Ort nicht mehr gleich hinter dem Wagen
+  for (const kind of ['faehre', 'zug', 'flug']) {
+    g.ds.ort = 'Bielefeld';
+    g.ds.ortT = g.t - 1;
+    g.world.trip = echt; // (die Hymne auf der Fähre fragt nach der Strecke)
+    g.onTrip({ type: 'transit', kind });
+    ok(lage(-1, dort) === 'false,false,false' && g.dsHier() === '', `nach der Überfahrt (${kind}) passt die Durchsage des Orts davor noch`);
+  }
   ok(g.ortCtx === null, 'dsFits lässt den Zusammenhang fürs Ortsgedächtnis stehen');
   g.world.trip = echt;
+}
+
+// --- im Stream über eine Überfahrt: drüben grüßt niemand mehr den Ort davor -----------------------------------------------
+// (Code-Audit 11 R61-I7, 22.12.2026: Mit 100 km/h auf dem Zubringer ist der Wagen 34 s nach dem Ortsende drüben, die
+// Durchsage zum alten Ort galt 45 s: „Moin Sylt!“ in Niebüll, „Grüße nach Kapstadt“ am Frankfurter Flughafen)
+{
+  const ueber = {};
+  for (const [name, ziel] of [['Sylt', 'Hamburg'], ['Kapstadt', 'Frankfurt am Main'], ['Funchal', 'Frankfurt am Main']]) {
+    const von = places.find((p) => p.name === name);
+    const nach = places.findIndex((p) => p.name === ziel);
+    ueber[name] = 0;
+    for (let seed = 701; seed <= 704; seed++) {
+      const sim = makeStream({ driver: DRIVERS.zuegig, seed, endless: true, start: von.node, place: von.i });
+      const g = sim.game;
+      // der Chat bietet nur auf das Ziel drüben
+      const biete = g.navi.overbid;
+      g.navi.overbid = function (s, wer, inc, t) {
+        return biete.call(this, s, wer, inc, this.targets[nach] || t);
+      };
+      let da = -1;
+      for (let i = 0; i < 400 && (da < 0 || g.t < da + DS.moment); i++) {
+        sim.step(0.5);
+        const sec = g.world.trip().section;
+        if (sec.kind === 'zub' || sec.kind === 'term') g.player.speed = Math.max(g.player.speed, 100 / 3.6);
+        if (da < 0 && sec.kind === 'term' && sec.arrival) da = g.t;
+      }
+      if (da < 0) continue;
+      ueber[name]++;
+      const spaet = sim.log.speak.find((s) => s.t > da && EIGENE.some((d) => d.ort === von.key && d.text === s.text));
+      ok(!spaet, `${name} (Keim ${seed}): ${(spaet?.t - da).toFixed(0)} s nach der Überfahrt kam noch „${spaet?.text}“`);
+    }
+    ok(ueber[name] >= 3, `${name}: nur ${ueber[name]} von 4 Streams kamen über die Überfahrt`);
+  }
+  console.log(`  Überfahrten: ${Object.entries(ueber).map(([k, n]) => `${k} ${n}×`).join(', ')}, danach keine Durchsage zum Ort davor`);
 }
 
 // --- keine Durchsage bleibt für immer liegen, und bei der Ankunft ist immer noch eine da (durchsagen.js eigene) -----------
