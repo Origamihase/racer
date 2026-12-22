@@ -3,7 +3,6 @@
 // Die Methoden stehen hier, gehören aber zu Game – game.js hängt sie an (attachParts); this ist das Spiel.
 import { CHAT, CREW, BOARD, HYMNE, VOICES, REISE_AKKU, damageCost, damageCount, fmtBetrag, ladeKosten, viewerName, viewerNameAt, fillTemplate, BRUNNEN_MEGAFON, BRUNNEN_NOMI, BRUNNEN_DEBATTE, SCHOENER_BRUNNEN, SCHOENNBRUN, STUDIO } from '../../data.js';
 import { rand, chance, pick, mulberry32, fmtCent, fmtEuro, fmtNum, fmtKwh, fmtKonto, kontoMinus, fmtClock } from '../../util.js';
-import { damageLine } from '../damage.js';
 import { ZUFRIEDEN } from '../satisfaction.js';
 import { TV, SCHNITT } from '../../world/xxl/brunnentv.js';
 import { addEpisode, albumOf, suche } from '../album.js';
@@ -843,7 +842,7 @@ export class ZielPart {
     // an jedem erreichten Navi-Ziel wird ein Karosserie-Punkt repariert (mit Pflaster)
     if (p.repair(1)) {
       this.ui.damage();
-      this.later(2.2, () => this.ui.toast('🩹 ' + damageLine('repair'), 'good'));
+      this.later(2.2, () => this.ui.toast('🩹 ' + this.schadenSatz('repair'), 'good'));
     }
     // die Ankunft sagt die Navi-Zeile an („Ziel erreicht: …“)
     this.ui.naviNews();

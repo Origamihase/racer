@@ -34,7 +34,8 @@ export const PRAISE = { wait: 10, gap: 45, memory: 60, pause: 4 };
 /**
  * Derselbe Satz kommt höchstens alle sperre Sekunden (fünfmal je Stunde): beim Sprachstudio jeder Satz seiner Töpfe
  * (fresh; ein Dank oder Gruß mit Namen kommt trotzdem, mit der Vorlage, die am längsten her ist), bei OMI die Sätze, die oft kämen
- * (Game.sayFrisch: „Die linke Fahrspur ist freigeschaltet.“). Ist kein Satz frisch, schweigt die Stimme lieber. Der
+ * (Game.sayFrisch: „Die linke Fahrspur ist freigeschaltet.“) und die zu Remplern und zu schnellen Kurven
+ * (Game.schadenSatz). Ist kein Satz frisch, schweigt die Stimme lieber. Der
  * Eigentümer, 19.12.2026: „so oft soll keine Ansage wiederholt werden“ – gemessen waren bis dahin dieselben Einstiege
  * der Stimmungsansage je zwölfmal und die freigeschaltete Spur sechzehnmal je Stunde; „Wenn es so viele Wiederholungen
  * gibt, brauchen wir mehr Material aus dem Wissensarchiv.“ Die zu kleinen Töpfe sind seitdem mit belegten Sätzen
