@@ -668,6 +668,43 @@ await loadLandscape();
   globalThis.SpeechSynthesisUtterance = alt.U;
 }
 
+// --- 8b. Das Spiel selbst tauscht keine Seite -------------------------------------------------------------------
+// (Code-Audit 11 R61, Hinweis von Codex, 22.12.2026) Getauscht wird einmal, wo die Texte das Spiel verlassen (main.js
+// uiFacade, speech.js wort). Der Ruf „Trödel Mini Adam auf der rechten Spur“ kam schon getauscht aus dem Spiel
+// (stream.js troedeln), die Oberfläche tauschte ihn zurück, und in London stand wieder „rechten“. Derselbe Stream mit
+// und ohne Linksverkehr sagt deshalb wörtlich dasselbe – in jedem Kanal, den die Oberfläche tauscht.
+{
+  const strom = (on, seed) => {
+    SPIEGEL.on = on;
+    const sim = makeStream({ driver: DRIVERS.troedler, seed, endless: true });
+    const { game: g, log } = sim;
+    const adam = [];
+    const uiAdam = g.ui.adam;
+    g.ui.adam = (t, d, n) => (adam.push(t), uiAdam(t, d, n));
+    sim.step(700);
+    // (dazu jeder Ruf, der vom Fahren abhängt, einmal von Hand)
+    const vor = log.chat.length;
+    for (const why of ['steht', 'rechts', 'langsam', 'runde']) for (let i = 0; i < 8; i++) {
+      g.fits = () => true;
+      g.troedel.lastT = -1e9;
+      g.troedeln(why);
+    }
+    SPIEGEL.on = false;
+    return { chat: log.chat.map((c) => c.text), toast: log.toast.map((c) => c.text), speak: log.speak.map((c) => c.text), say: log.say.map((c) => c.text), adam, hand: log.chat.length - vor };
+  };
+  let seitig = 0;
+  for (const seed of [21, 22]) {
+    const [ohne, mit] = [strom(false, seed), strom(true, seed)];
+    ok(mit.hand >= 32, `Keim ${seed}: nur ${mit.hand} Trödel-Rufe von Hand`);
+    for (const k of ['chat', 'toast', 'speak', 'say', 'adam']) {
+      const i = mit[k].findIndex((t, j) => t !== ohne[k][j]);
+      ok(mit[k].length === ohne[k].length && i < 0, `Keim ${seed}, ${k}: Im Linksverkehr sagt das Spiel „${mit[k][i]}“ statt „${ohne[k][i]}“ (die Oberfläche tauscht noch einmal)`);
+      seitig += mit[k].filter((t) => seitenTausch(String(t)) !== t).length;
+    }
+  }
+  ok(seitig >= 20, `nur ${seitig} Sätze mit einer Seite – prüft der Abschnitt noch?`);
+}
+
 // --- 9. Mini Adam winkt aus seinem Fenster dem Menschen am Gehweg davor ------------------------------------------
 // (Code-Audit 11 R49-L1, 20.12.2026) Der Gruß „gehsteig“ (game/wave.js) suchte den Menschen immer auf der linken Seite
 // der Simulation, und Mini Adam schaute und winkte zum Fenster. Im Linksverkehr ist die Simulation seitenverkehrt und

@@ -99,8 +99,9 @@ const ZU_VIEL = [
   { topf: 'thanks', re: /^spender namens/i },
   // Frontalzusammenstoß: In England und auf Malta ist die richtige Seite die linke
   { topf: 'frontal', re: /^(rechts|links) fahren/i },
-  // er klebt am Vordermann: Eine linke Spur gibt es nur auf der Autobahn, und vielleicht ist sie schon frei
-  { topf: 'stuck', re: /linke spur/i, nur: 'ab' },
+  // er klebt am Vordermann: Eine linke Spur gibt es nur auf der Autobahn, und vielleicht ist sie schon frei – oder er
+  // klebt auf ihr
+  { topf: 'stuck', re: /linke spur/i, nur: 'ab linkszu' },
   { topf: 'stuck', re: /linke spur freischalten/i },
 ];
 for (const { topf, re, nur } of ZU_VIEL) {
@@ -117,6 +118,16 @@ for (const { topf, re, nur } of ZU_VIEL) {
     g.roadKind = () => 'land';
     const t = Array.from({ length: 60 }, () => g.chatLine(CHAT.stuck));
     ok(t.every((x) => x && !/linke spur|^\[/i.test(x)), `auf der Landstraße ruft der Chat „${t.find((x) => /linke spur|^\[/i.test(x))}“`);
+    // … und auf der Autobahn nach der linken Spur nur, solange sie zu ist und er nicht auf ihr fährt
+    g.roadKind = () => 'ab';
+    g.offAutobahn = false;
+    g.player.setLimits({ lanes: null, extraLane: null, left: -7.8, right: 10 });
+    for (const [x, offen, soll] of [[5.625, false, true], [-1.875, false, true], [-5.625, false, false], [-5.625, true, false], [1.875, true, false]]) {
+      g.player.x = x;
+      g.left.open = offen;
+      const ruft = Array.from({ length: 60 }, () => g.chatLine(CHAT.stuck)).some((l) => /linke spur/i.test(l));
+      ok(ruft === soll, `„Jetzt bräuchten wir die linke Spur“ ${ruft ? 'kommt' : 'fehlt'} bei x = ${x}, linke Spur ${offen ? 'frei' : 'zu'}`);
+    }
   } finally {
     g.roadKind = kind;
   }

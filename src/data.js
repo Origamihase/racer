@@ -718,7 +718,7 @@ export const CHAT = {
     // rechts: auf der rechten Spur der Autobahn, langsam (Stichworte ab rechts troedelt, ereignisse.js; jeder Satz
     // trägt sie, wie jede Zeile, die behauptet, wie er fährt). Der Eigentümer, 19.12.2026: „Ich würde bei dem Satz
     // erwarten, dass Mini Adam wirklich auf der rechten Spur fährt und trödelt. ‚Trödel Mini Adam‘ soll übrigens auch
-    // ins Spiel“. Im Linksverkehr tauscht seiten() die Seiten (stream.js troedeln).
+    // ins Spiel“. Im Linksverkehr tauscht main.js die Seiten (uiFacade).
     rechts: ['[ab rechts troedelt] Trödel Mini Adam auf der rechten Spur 🐌', '[ab rechts troedelt] Rechts ist richtig. Aber so langsam, Trödel Mini Adam? 🐢',
       '[ab rechts troedelt] Rechtsfahrgebot erfüllt, Tempo vergessen: Trödel Mini Adam 😂', '[ab rechts troedelt] Trödel Mini Adam fährt rechts und genießt die Aussicht 📸',
       '[ab rechts troedelt] Die Community nennt ihn nicht umsonst Trödel Mini Adam 🐌', '[ab rechts troedelt] Trödel Mini Adam rechts, und alle ziehen vorbei 🐌',
@@ -756,7 +756,7 @@ export const CHAT = {
     'Ich leg {betrag} drauf, wenn {wenn}', 'Deal: {betrag} in die Kasse, sobald {wenn}'],
   speedMark: ['{kmh} km/h! 🚀', 'Tempo {kmh}, festhalten!', '{kmh}!!! Der Akku weint',
     '{kmh} km/h. Mini Adam hat die Gefahr heruntergespielt 😂', 'Tacho sagt {kmh} 👀', '{kmh} km/h und das Plüsch flattert'],
-  stuck: ['Wir kleben am Vordermann 😅', '[ab] Jetzt bräuchten wir die linke Spur 🙏', 'Schöne Rückleuchten, aber …',
+  stuck: ['Wir kleben am Vordermann 😅', '[ab linkszu] Jetzt bräuchten wir die linke Spur 🙏', 'Schöne Rückleuchten, aber …',
     'Der vor uns hat es nicht eilig', 'Ich kenn sein Kennzeichen schon auswendig'],
   clean: ['Sauber gefahren 👌', 'Zu sauber für die Clip-Compilation 😂', 'Fahrschule Mini Adam', 'So fährt ein Profi',
     'Lack wie neu ✨'],

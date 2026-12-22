@@ -7,7 +7,6 @@ import { CHAT, CREW, CREW_LINES, viewerName, viewerNameAt, fillTemplate, fmtBetr
 import { clamp, rand, randInt, chance, pick, shuffle, fmtCent, fmtEuro, fmtNum } from '../../util.js';
 import { ZUFRIEDEN } from '../satisfaction.js';
 import { WAVE, chatGap } from '../wave.js';
-import { seiten } from '../../map/linksverkehr.js';
 import { verenaLive } from '../../verena.js';
 import { FIVE_JOBS, FIVE_JOBS_TEXT } from '../fivejobs.js';
 import { DS } from '../durchsagen.js';
@@ -145,8 +144,9 @@ export class StreamPart {
     if (this.t - Tr.lastT < TROEDEL.cool * Math.min(3, 1 + Tr.n / 2)) return;
     Tr.lastT = this.t;
     Tr.n++;
-    // (rechts: im Linksverkehr rechnet die Simulation seitenverkehrt, der Satz sagt dort „links“ – linksverkehr.js)
-    this.chat(why === 'rechts' ? seiten(this.chatLine(CHAT.troedel.rechts)) : this.chatLine(CHAT.troedel[why]));
+    // (rechts: Die Seite ist die der Simulation. Im Linksverkehr tauscht sie main.js uiFacade wie bei jedem Satz; bis zum
+    // 22.12.2026 tauschte sie auch diese Zeile, und in London hieß es wieder „auf der rechten Spur“ – Hinweis von Codex)
+    this.chat(this.chatLine(CHAT.troedel[why]));
     if (chance(0.45)) this.later(rand(1.2, 2.2), () => this.chat(this.chatLine(CHAT.troedel.echo)));
     this.eco.sway(-TROEDEL.mood, 'troedel');
   }
