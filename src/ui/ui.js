@@ -7,8 +7,9 @@ import { nameColor, nameBreak, BOTS, SCHOENNBRUN } from '../data.js';
 import { DamageBadge, CruiseBadge } from './drive-hud.js';
 import { drawTurnIcon } from '../map/symbols.js';
 import { fmtOdo, fmtKm } from '../map/navroute.js';
-import { NARROW_MID, infoWidth, overlap, cockpitParts, portraitNarrow, droneHud, freeView, facecamWidth, FC_MIN_W } from './sicht.js';
+import { NARROW_MID, infoWidth, overlap, cockpitParts, portraitNarrow, droneHud, freeView, facecamWidth, FC_MIN_W, chatWidth, chatBottom, radFlaechen, radPlatz } from './sicht.js';
 import { DroneHud } from './drone-hud.js';
+import { Gluecksrad } from './gluecksrad.js';
 import { schoennbrunBadge } from './schoennbrun.js';
 import { zufall } from '../zufall.js';
 
@@ -69,7 +70,7 @@ export function splitWait(line) {
  * Streifen – Code-Audit 11 R33-D1, 20.12.2026: In 1366 × 768, 1280 × 720, 1024 × 600 und 667 × 375 stand „© Keine
  * Rechte“ unter ihnen, zu lesen war ein „R“ über dem Tacho.)
  */
-const RAHMEN_DECKT = '.hud .hud-info, .hud .navi-line, .hud .top-row > *, .hud .notice > *, .hud .chat, .hud .wertung, .hud .bottom-strip > *, .hud .hint-card, .hud .photo, .hud .facecam, .hud .drone-hud, .touch button, .touch .tc-hint';
+const RAHMEN_DECKT = '.hud .hud-info, .hud .navi-line, .hud .top-row > *, .hud .notice > *, .hud .chat, .hud .wertung, .hud .bottom-strip > *, .hud .hint-card, .hud .photo, .hud .facecam, .hud .drone-hud, .hud .gluecksrad, .touch button, .touch .tc-hint';
 const RAHMEN_FREI_DT = 0.25;
 
 function fitStrip(strip) {
@@ -186,6 +187,8 @@ export class UI {
     this.chatList = el('div', 'chat-list', this.chatEl);
     // Tacho und Navi-Karte der Drohnenansicht, in der Spalte des Chats (ui/drone-hud.js; main.js schaltet es ein)
     this.droneHud = new DroneHud(this.hud);
+    // das Glücksrad, das seltene (ui/gluecksrad.js): am linken Rand oder an Stelle des Chats (radPlatz)
+    this.gluecksrad = new Gluecksrad(this.hud);
 
     // Funkloch: Der Stream ist weg – das steht dort, wo er fehlt, im Chat-Feld an Stelle der Nachrichten
     this.funklochEl = el('div', 'funkloch hidden', this.chatEl);
@@ -287,8 +290,10 @@ export class UI {
     this.chatRect = hasChat ? chat : null;
     if (!a.width) return; // HUD gerade unsichtbar
     const W = window.innerWidth;
+    // (ist der Chat ausgeschaltet und dreht das Glücksrad in seinem Feld, macht der Streifen ihm so lange Platz)
+    const rad = !hasChat && this.gluecksrad.imChat;
     let left = Math.max(a.right, 14 + infoWidth(W, window.innerHeight)) + 14;
-    let mid = (hasChat ? chat.left - 14 : W - left) - left;
+    let mid = (hasChat ? chat.left - 14 : rad ? W - 28 - chatWidth(W, window.innerHeight) : W - left) - left;
     let top = 14;
     // (hochkant bis PORTRAIT_W immer: Tablets hätten sonst eine schmale Säule zwischen den Feldern)
     const narrow = mid < NARROW_MID || portraitNarrow(W, window.innerHeight);
@@ -296,7 +301,7 @@ export class UI {
       left = 14;
       mid = W - 28;
       // unter beiden Feldern; beim Chat zählt seine Höchsthöhe, damit der Streifen nicht mit jeder Nachricht springt
-      top = Math.max(a.bottom, hasChat ? chat.top + (parseFloat(getComputedStyle(this.chatEl).maxHeight) || chat.height) : 0) + 10;
+      top = Math.max(a.bottom, hasChat ? chat.top + (parseFloat(getComputedStyle(this.chatEl).maxHeight) || chat.height) : rad ? chatBottom(window.innerHeight) : 0) + 10;
     }
     const st = this.hud.style;
     st.setProperty('--left', Math.round(left) + 'px');
@@ -483,6 +488,25 @@ export class UI {
     return false;
   }
 
+  /** So weit (CSS-Pixel) schieben Rahmen-Streifen, Briefmarkenrand und Pappkartons die linke Spalte von links und unten nach innen. */
+  linkerRand(H) {
+    const vh = H / 100;
+    let left = 14;
+    let bottom = 14;
+    for (const { el: r } of this.rahmenList) {
+      if (r.querySelector('.strip-left') && !r.classList.contains('corner-only')) {
+        left = Math.max(left, 7.5 * vh + 10);
+        bottom = Math.max(bottom, 7.5 * vh + 10);
+      }
+      if (r.querySelector('.stamp-frame')) {
+        left = Math.max(left, 4.2 * vh + 22);
+        bottom = Math.max(bottom, 4.2 * vh + 22);
+      }
+      if (r.querySelector('.boxes')) bottom = Math.max(bottom, 15 * vh + 8);
+    }
+    return { left, bottom };
+  }
+
   /**
    * Wo die Facecam hin soll (CSS-Pixel) – unten links über der Türverkleidung des Cockpits, etwa 22 % der Bildbreite.
    * Rahmen-Streifen und Briefmarkenrand schieben sie nach innen, Pappkartons nach oben, auf Tablets steht sie über den
@@ -500,21 +524,8 @@ export class UI {
     // legte Knöpfe und den breiten Untertitel hochkant, die Facecam aber wie quer – unter jedem Satz)
     let w = facecamWidth(W, H, COARSE.matches);
     if (!w) return null;
-    const vh = H / 100;
-    let left = 14;
-    let bottom = 14;
+    let { left, bottom } = this.linkerRand(H);
     const covered = this.leftCovered(); // für ein paar Sekunden
-    for (const { el: r } of this.rahmenList) {
-      if (r.querySelector('.strip-left') && !r.classList.contains('corner-only')) {
-        left = Math.max(left, 7.5 * vh + 10);
-        bottom = Math.max(bottom, 7.5 * vh + 10);
-      }
-      if (r.querySelector('.stamp-frame')) {
-        left = Math.max(left, 4.2 * vh + 22);
-        bottom = Math.max(bottom, 4.2 * vh + 22);
-      }
-      if (r.querySelector('.boxes')) bottom = Math.max(bottom, 15 * vh + 8);
-    }
     // (rechts endet sie, wo die Spalte endet, die die freie Sicht ihr lässt – 14 px + facecamWidth: Schiebt ein
     // Rahmen-Streifen sie nach innen, wird sie schmaler. Vorher rückte sie mit voller Breite nach rechts, in 1366 × 768
     // unter Rosen-, Lego- oder Briefmarken-Rahmen 26 bis 40 px in die freie Sicht; Code-Audit 11, R24-S1)
@@ -611,6 +622,58 @@ export class UI {
     return b;
   }
 
+  /**
+   * Wo das Glücksrad Platz hat (sicht.js radPlatz: links zwischen Info-Feld und Facecam, sonst im Feld des Chats), an den
+   * echten Feldern gemessen. alt: sein Platz im letzten Bild – er bleibt, solange er noch passt, damit das Rad nicht
+   * springt. null: gerade nirgends (das HUD ist aus, „Bildhälfte abdecken“ liegt über der linken Spalte, ein Tipp oder ein
+   * Blitzerfoto auf dem Chat-Feld).
+   */
+  radPlatz(alt = null) {
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const info = this.infoEl.getBoundingClientRect();
+    if (!info.width) return null;
+    const touch = COARSE.matches;
+    const narrow = this.hud.classList.contains('hud-narrow');
+    const { left, bottom } = this.linkerRand(H);
+    // unten endet die Spalte über der Facecam (ihr Platz bleibt frei, auch wenn sie gerade ausweicht), sonst über den
+    // Touch-Knöpfen, die in sie hineinragen
+    let unten = H - bottom;
+    if (this.fc.target) unten = Math.min(unten, this.fc.target.y);
+    const rechts = freeView(W, H, { touch, narrow }).left - 14;
+    for (const b of document.querySelectorAll('.touch button')) {
+      const r = b.getBoundingClientRect();
+      if (r.width && r.left < rechts) unten = Math.min(unten, r.top);
+    }
+    const drohne = this.droneHud.el.classList.contains('on') && this.droneHud.el.classList.contains('over-chat');
+    const chatTop = drohne ? (droneHud(W, H, { touch, narrow }).chatTop ?? 14) : 14;
+    const F = radFlaechen(W, H, { touch, narrow, info: info.bottom, links: left, unten, chatTop });
+    if (this.leftCovered()) F.links = null;
+    for (const e of [this.hintEl, this.photoEl]) {
+      if (e.classList.contains('hidden')) continue;
+      const r = e.getBoundingClientRect();
+      for (const k of ['links', 'chat']) if (F[k] && r.width && overlap(r, F[k])) F[k] = null;
+    }
+    if (alt) {
+      const f = F[alt.ort];
+      if (f && alt.left >= f.left - 1 && alt.top >= f.top - 1 && alt.left + alt.width <= f.right + 1 && alt.top + alt.height <= f.bottom + 1) return alt;
+    }
+    return radPlatz(F, H);
+  }
+
+  /** Das Glücksrad in diesem Bild (memes.js: es dreht, oder es stand eben); in einer Szene und im Funkloch ist es weg. */
+  tickRad(dt, g) {
+    const R = this.gluecksrad;
+    const m = g && g.memes;
+    const lauf = m && !m.scene() && !(g.funkloch > 0) ? m.rad || m.radStand : null;
+    const vorher = R.imChat;
+    R.update(lauf, g ? g.t : 0, dt, (alt) => this.radPlatz(alt));
+    if (R.imChat === vorher) return;
+    // im Feld des Chats: Der ist so lange weg, und ohne Chat macht ihm der obere Streifen Platz
+    this.hud.classList.toggle('rad-im-chat', R.imChat);
+    if (!this.chatOn) this.layout();
+  }
+
   setChat(on) {
     this.chatOn = on;
     this.chatEl.classList.toggle('hidden', !on);
@@ -638,6 +701,10 @@ export class UI {
     // Funkloch-Anzeige samt „● LIVE“-Schild zurück (eine Fahrt kann mitten im Funkloch enden)
     this.funkloch(false);
     this.newsT = this.photoT = 0;
+    const rad = this.gluecksrad.imChat;
+    this.gluecksrad.reset();
+    this.hud.classList.remove('rad-im-chat');
+    if (rad && !this.chatOn) this.layout(); // (der obere Streifen nimmt sich den Platz zurück: tickRad)
   }
 
   // --- Chat -------------------------------------------------------------------
@@ -1196,6 +1263,7 @@ export class UI {
     }
     if (this.rahmenList.length) this.rahmenList = this.rahmenList.filter((r) => r.t > 0);
     if (this.rahmenList.length && (this.rahmenFreiT -= dt) <= 0) this.rahmenFrei();
+    this.tickRad(dt, g);
 
     // Die Uhr der Reise neben LIVE: dieselbe wie auf dem Mittelbildschirm (Game.clock) – an ihr hängen die Ankunftszeit und „Sendezeit … (bis … Uhr)“ am Ende. Sie springt in jedem Bild
     // mit um, nicht erst mit den übrigen Zahlen: Auf geraffter Straße läuft sie schnell, und zwei Uhren, die eine

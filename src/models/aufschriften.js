@@ -16,7 +16,7 @@ import { leinwandTextur, zeichneKennzeichen } from '../textures.js';
 import { hashString, lerp } from '../util.js';
 import { AUFKLEBER, KENNZEICHEN, TRANSPORTER, WOHNMOBILE } from '../data-aufschriften.js';
 import { PAL } from '../world/kit/palette.js';
-import { css, piktogramm } from './piktogramme.js';
+import { css, dunkel, piktogramm, ton } from './piktogramme.js';
 
 /** Größe der Leinwände je Platz eines Sattelzugs (die Plane misst 13,6 × 2,75 m, das Heckportal 2,55 × 2,75 m). */
 export const PLANE_PX = { w: 1024, h: 256 };
@@ -26,18 +26,6 @@ const TINTE = css(PAL.ink);
 const WEISS = css(PAL.marking);
 const ROT = css(PAL.red);
 
-/** Ist die Farbe '#rrggbb' dunkel? (Schrift und Falten darauf dann hell) */
-function dunkel(hex) {
-  const n = parseInt(hex.slice(1), 16);
-  return 0.3 * ((n >> 16) & 255) + 0.59 * ((n >> 8) & 255) + 0.11 * (n & 255) < 130;
-}
-/** Farbe hex um k (−1 … 1) nach Schwarz oder Weiß gerückt, als rgb(). */
-function ton(hex, k) {
-  const n = parseInt(hex.slice(1), 16);
-  const z = k < 0 ? 0 : 255;
-  const f = (v) => Math.round(v + (z - v) * Math.abs(k));
-  return `rgb(${f((n >> 16) & 255)},${f((n >> 8) & 255)},${f(n & 255)})`;
-}
 function scheibe(ctx, farbe, x, y, r) {
   ctx.fillStyle = farbe;
   ctx.beginPath();

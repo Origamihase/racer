@@ -74,7 +74,7 @@
     // in der CI stand 1280 × 720 so mit der freien Sicht von 360 × 740 da; Code-Audit 11 R3-W2)
     ui.layout();
     const narrow = ui.hud.classList.contains('hud-narrow');
-    const free = S.freeView(W, H, { touch, narrow });
+    let free = S.freeView(W, H, { touch, narrow });
     const parts = drone ? { 'der eigene Wagen': S.droneCar(W, H) } : (({ mirror, screen }) => ({ Innenspiegel: mirror, Mittelbildschirm: screen }))(S.cockpitParts(W, H));
     const rows = [];
     let fehler = 0;
@@ -345,6 +345,60 @@
       const okW = !raus.length && !!box;
       if (!okW) fehler++;
       rows.push({ szene: 'Wertung', was: 'Herrn Schönnbruns Wertung: Schrift bleibt in der Karte', platz: 'rechter Rand', kasten, frei: true, andere: [...new Set(raus)], instrumente: [], ok: okW });
+    }
+    // 8) Das Glücksrad (ui/gluecksrad.js): während es dreht und wenn es steht, mit und ohne Chat, dazu, was gleichzeitig
+    // da ist, wenn sein Ort das neue Ziel wird – Navi-Zeile, Hinweis, Untertitel. Es hat in jedem Fenster einen Platz neben
+    // der freien Sicht („Das Rad soll auf keinen Fall in die Bildschirmmitte“, der Eigentümer am 22.12.2026) und liegt auf
+    // keinem anderen Teil; steht es im Feld des Chats, ist der so lange weg. Und die langen Ortsnamen passen aufs Schild.
+    if (ui.gluecksrad) {
+      const R = ui.gluecksrad;
+      const m = g.memes;
+      const sonst = [m.rad, m.radStand, ui.chatOn];
+      const lang = g.navi.targets.slice().sort((a, b) => b.name.length - a.name.length).slice(0, 60);
+      const list = lang.slice(0, 7);
+      for (const chat of [true, false]) {
+        ui.setChat(chat);
+        for (const steht of [false, true]) {
+          const szene = `Glücksrad${chat ? '' : ' ohne Chat'}, es ${steht ? 'steht' : 'dreht'}`;
+          m.rad = m.radStand = null;
+          clear();
+          const t0 = g.t - (steht ? 8 : 5.5);
+          m[steht ? 'radStand' : 'rad'] = { list, sieg: 2, win: list[2], t0, steht: t0 + 6.9, von: 1, bis: 2 * Math.PI * (5 - 2 / list.length), name: 'Satelliten_FFM', amount: 12.34, orte: g.navi.targets.length };
+          if (steht) {
+            ui.naviNews();
+            ui.toast('🎡 Glücksrad: ' + list[2].name, 'good');
+            ui.nomi(LONG.nomi, 6);
+          }
+          ui.update(0.11, g);
+          // (ohne Chat steht der obere Streifen in manchem Fenster woanders, und mit ihm beginnt die freie Sicht anderswo)
+          free = S.freeView(W, H, { touch, narrow: ui.hud.classList.contains('hud-narrow') });
+          const dazu = steht ? [['Navi-Zeile (neues Ziel)', S.HOMES.navi, ui.naviEl], ['Hinweis', S.HOMES.hinweis, $('.toast', ui.noticeEl)], ['Untertitel nomi', S.HOMES.untertitel, ui.subEl]] : [];
+          // (nur im kleinsten Quadrat, 480 × 480 mit Tacho und Karte über dem Chat, ist in der Drohnenansicht keiner: Dort
+          // wartet das Rad, bis die Ansicht wechselt)
+          const optional = drone && narrow && H <= 500;
+          measure(szene, [['Glücksrad', S.HOMES.gluecksrad, R.el, { optional }], ...dazu]);
+          measure(szene, [['Zeiger des Glücksrads', S.HOMES.gluecksrad, R.zeiger, { optional }]]);
+          if (!steht || !R.platz) continue;
+          const zu = [];
+          for (const { name } of lang) {
+            R.text = '';
+            R.schreib(name, true);
+            if (R.ort.scrollWidth > R.ort.clientWidth + 1 || R.ort.scrollHeight > R.ort.clientHeight + 1) zu.push(`„${name}“ abgeschnitten`);
+          }
+          // (im Feld des Chats ist der weg, und danach wieder da)
+          const imChat = R.imChat;
+          if (shown(ui.chatEl) !== (chat && !imChat)) zu.push(`Chat ${chat && !imChat ? 'fehlt' : 'liegt darunter'}`);
+          m.rad = m.radStand = null;
+          ui.update(0.11, g);
+          if (shown(R.el) || shown(ui.chatEl) !== chat) zu.push('danach bleibt das Rad stehen oder der Chat weg');
+          if (zu.length) fehler++;
+          rows.push({ szene, was: `Glücksrad: ${lang.length} lange Ortsnamen auf dem Schild, danach der Chat`, platz: imChat ? 'im Chat-Feld' : 'links', kasten: '', frei: true, andere: zu, instrumente: [], ok: !zu.length });
+        }
+      }
+      [m.rad, m.radStand] = sonst;
+      ui.setChat(sonst[2]);
+      clear();
+      free = S.freeView(W, H, { touch, narrow });
     }
     if (hint) ui.hintEl.classList.remove('hidden');
     return { format: W + '×' + H + (touch ? ' Touch' : ''), view: drone ? 'Drohne' : 'Cockpit', narrow, free: fmt(free), rows, fehler };

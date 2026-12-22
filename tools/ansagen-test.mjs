@@ -292,7 +292,8 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
 // Gebaut im echten Stream: Sobald ein Ziel angesagt ist und frei gefahren wird, dreht das echte Glücksrad (memes.js
 // updateRad, bis zum Stehen vorgespult), in jedem zweiten Stream nach einem Cent mehr des Bieters; dann der Zuschlag.
 {
-  const { RAD } = await import('../src/game/memes.js');
+  const { RAD, jeGeboten } = await import('../src/game/gluecksrad.js');
+  const { vielfahrer, radFaellig, radLaeuftAus } = await import('./lib/gluecksrad.mjs');
   const done = [];
   let tried = 0;
   for (let seed = 21; seed <= 34 && done.length < 4; seed++) {
@@ -300,9 +301,13 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
     const { game, log } = sim;
     const nv = game.navi;
     const m = game.memes;
+    vielfahrer(game);
     const ansagen = () => log.speak.filter((x) => x.who === 'navi' && x.text.startsWith('Das Naviziel wurde vo'));
+    // (und, wie das Rad es seit dem 22.12.2026 verlangt: nicht im Auftakt der Runde, nicht kurz vor dem Zuschlag, keine
+    // Ausfahrt in den nächsten 1.500 m, genug Orte in der Auswahl)
     const ready = () => game.auction.phase === 'offen' && nv.target && !nv.stopping && !nv.crossingLocked && !game.crossWas && !game.tv && !game.charging && !game.automat && !game.zwVote && !game.siegenGegen
-      && !game.duellLaeuft() && nv.bid >= RAD.minBid && nv.km > AUKTION.lock + 3 && nv.driveSecs() >= RAD.drive && game.t > game.naviSaidT + 8 && game.bidTargets().filter((t) => t !== nv.target).length >= 3;
+      && !nv.opening && !(game.funkloch > 0) && !game.duellLaeuft() && nv.bid >= RAD.minBid && nv.km > AUKTION.lock + 3 && nv.driveSecs() >= RAD.drive && game.taktRest() > 330 && !((nv.trip.nextExit() || {}).dist < 1500)
+      && game.t > game.naviSaidT + 8 && m.radOrte(jeGeboten(game.save)).length >= RAD.felder[0];
     for (let t = 0; t < 900 && !ready(); t++) sim.step(1);
     if (!ready()) continue;
     tried++;
@@ -326,15 +331,12 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
     // das echte Rad: fällig (das nächste Gebot nicht gleich), es beginnt, dann bis zum Stehen vorgespult
     game.T.bid = 30;
     m.live = true;
-    m.radT = 0;
-    m.updateRad();
-    const r = m.rad;
+    const r = radFaellig(game);
     ok(!!r, `Glücksrad (Keim ${seed}): Das Rad beginnt nicht`);
     if (!r) continue;
     const spender = r.name;
     const vorher = ansagen().length;
-    r.k = r.steps;
-    r.at = 0;
+    radLaeuftAus(game);
     m.updateRad();
     m.live = false;
     game.T.bid = 999;
