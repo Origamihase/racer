@@ -927,6 +927,9 @@ let credits;
   for (const p of places) u.beweisfoto('data:image/jpeg;base64,' + p.i, 'Deppenapostroph 7/7', p.name);
   ok(u.photos.length === 3 && u.beweise.length === 3 && u.beweise[2].ort === places.at(-1).name, `Beweisfotos aufgehoben: ${u.beweise.length}`);
   ok(texte.length === 2 * places.length && places.every((p, i) => texte[2 * i] === '📸 Deppenapostroph 7/7' && texte[2 * i + 1].includes(p.name) && texte[2 * i + 1].length <= 31), `Beweisfoto: Die Zeile „${texte.filter((t) => t.length > 31)[0]}“ ist zu lang`);
+  // (auf der Insel „auf“, nicht „in“, src/ortsform.js: „Gefunden in Sylt“ stand hier bis zum 22.12.2026, Code-Audit 11 R63-A4)
+  const wo = (ort) => texte[2 * places.findIndex((p) => p.name === ort) + 1];
+  ok(wo('Sylt') === 'Gefunden auf Sylt' && wo('Vatikanstadt') === 'Gefunden in der Vatikanstadt' && wo('Köln') === 'Gefunden in Köln', `Beweisfoto: „${wo('Sylt')}“, „${wo('Vatikanstadt')}“, „${wo('Köln')}“`);
   u.beweisfoto(null, 'Deppenleerzeichen', 'Bremen');
   ok(u.beweise.length === 3 && texte.at(-1) === 'Gefunden in Bremen', 'Beweisfoto: Ohne Bild gehört nichts in den Abspann');
   // das Selfie vor La Famila (main/selfie.js) hat ebenfalls seine eigene Reihe, und seine Zeilen passen auf die Karte
