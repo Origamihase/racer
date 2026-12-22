@@ -514,7 +514,9 @@ passt:
   eine Baustelle auf dem Weg kostete mehr Zeit, als die Frist Luft hatte. `gluecksrad` ließ ein Rad ungestört drehen, und
   eine halbe Sekunde vor dem Halt begann ein Funkloch (22.12.2026, Verschiebungen 6, 16, 18 und 19). Entweder hält der
   Prüfstand die Lage bis dahin fest (der Job bleibt offen, die Wette bekommt eine Stunde mehr), oder er prüft den anderen
-  Ausgang mit (die bezahlte Drehung wird nachgeholt).
+  Ausgang mit (die bezahlte Drehung wird nachgeholt). Dasselbe gilt für alles, was es je Stream nur ein paar Mal gibt:
+  `heyomi` wollte zu einem bestimmten Zeitpunkt »Hey OMI« kaufen lassen, und der Chat hatte alle drei Bitten schon
+  verbraucht (Verschiebung 5). Jetzt bleibt eine frei.
 - **Ein Bild kann das erste eines Wagens sein.** Er wächst aus dem Nichts, und im ersten Bild ist er null groß.
   `vorderseiten` fand an so einem Kennzeichen ringsum alles offen (22.12.2026, Verschiebungen 16 und 17). Was keine Größe
   hat, zählt seitdem nicht.
