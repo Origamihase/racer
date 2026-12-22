@@ -40,7 +40,7 @@ import { Trip, J, PROFILES } from '../src/game/trip.js';
 import { ZWISCHEN } from '../src/game/zwischenstopp.js';
 import { MapDemo } from './mapdemo.mjs';
 import { Game, TOWN_HOLD, AUKTION, EXIT_CALL, exitLine } from '../src/game/game.js';
-import { OPENING, TAKT } from '../src/game/navi.js';
+import { WorldNavi, OPENING, TAKT, ETAPPEN, taktFenster, bidKm, bidSecs } from '../src/game/navi.js';
 import { INSIDER_ORTE, JOB_TEMPLATES, SCHOENER_BRUNNEN, AKKU_TEMPO } from '../src/data.js';
 import { NavModel, BOARD_M, NEAR_M, fmtRoad, fmtKm } from '../src/map/navroute.js';
 import { limitsFor, Arrival, AUTO } from '../src/world/xxl/plan.js';
@@ -82,6 +82,50 @@ function mulberry32(a) {
 
 // --- Insider-Ziele: jeder Schlüssel ist ein Ort der Karte ---------------------------------------------------------
 for (const key of Object.keys(INSIDER_ORTE)) ok(places.some((p) => p.key === key), `Insider-Ziel „${key}“ gibt es in der Karte nicht`);
+
+// Volle Runde diesseits von Übersee: Welche Orte gibt die Karte überhaupt her? Von den Orten
+// selbst ausgehen, unabhängig von der Liste und den Gewichten des Navis. Schon besucht oder
+// gleich auf dem Weg, zu nah, zu viele Flüge oder außerhalb des Takts: die scheiden aus.
+function imTakt(nv, D) {
+  const trip = nv.trip;
+  const { lo, hi } = taktFenster(TAKT.max);
+  const fluege = nv.etappe >= ETAPPEN.flug.ab ? 1 : 0;
+  const soll = new Set();
+  for (const p of places) {
+    if (nv.been.has(p.i) || trip.cur.sections.some((c) => c.kind === 'stadt' && c.place === p.i && !c.spotDone && c.s1 > trip.s)) continue;
+    const to = D.toPlace(p.i);
+    if (to.flights > fluege || bidKm(to) < ETAPPEN.minKm) continue;
+    const secs = bidSecs(to);
+    if (secs >= lo && secs <= hi) soll.add(p.i);
+  }
+  return soll;
+}
+
+function vollstaendig(nv, soll, wahl) {
+  const ist = new Set(wahl.map((t) => t.place));
+  if (ist.size !== wahl.length || wahl.some((t) => !(t.weight > 0) || nv.been.has(t.place))) return false;
+  for (const i of soll) if (!ist.has(i)) return false;
+  // Nur bei weniger als zwei Alternativen im Takt füllt das Navi bis TAKT.rand auf.
+  const andere = soll.size - Number(soll.has(nv.target?.place));
+  return ist.size === soll.size + (andere < 2 ? TAKT.rand - andere : 0);
+}
+
+// Rüttel 1, zügig: in Jämsä nach Folgen in Lahti und Turku. Weniger als acht Orte liegen
+// noch im Takt. Jeder davon muss da sein, auch wenn ein anderer seinen Platz einnimmt.
+{
+  const ort = (name) => places.find((p) => p.name === name);
+  const start = ort('Jämsä');
+  const trip = new Trip({ start: start.node, place: start.i });
+  const nv = new WorldNavi({ trip: () => trip });
+  nv.opening = false;
+  nv.etappe = 3;
+  nv.been.add(ort('Lahti').i);
+  nv.been.add(ort('Turku').i);
+  const wahl = nv.candidates();
+  const soll = imTakt(nv, trip.distances());
+  ok(soll.size >= 2 && soll.size < 8 && vollstaendig(nv, soll, wahl), 'Jämsä: Die kleine Wahl ist unvollständig');
+  ok(!vollstaendig(nv, soll, wahl.slice(1)) && !vollstaendig(nv, soll, [...wahl.slice(1), wahl.at(-1)]), 'Jämsä: Fehlender oder doppelter Ort blieb unbemerkt');
+}
 
 // --- Die Mitspieler des Spiels, die es ohne Grafik nicht gibt: nehmen alles an, liefern nichts -----------------------
 const NONE = [];
@@ -564,11 +608,14 @@ function stream(driver, hours, seed, firstRound = false, mehr = null) {
         m.fernBids++;
         m.minFern = Math.min(m.minFern, game.bidTargets().length);
       } else {
-        // (seit dem Ziel-Takt vom 19.12.2026 nur Orte, die in die Zeit passen, die der Runde bleibt: mit vollem Fenster in
-        // dünn besiedelten Gegenden knapp 40, sonst 70 bis über 100 Orte, am Ende der Runde ein paar nahe – 19.12.2026)
-        const n = game.bidTargets().length;
-        if (game.navi.budget >= TAKT.max) m.minChoice = Math.min(m.minChoice, n);
-        else m.minLate = Math.min(m.minLate, n);
+        const wahl = game.bidTargets();
+        if (nv.budget >= TAKT.max) {
+          const soll = imTakt(nv, D);
+          // Bisherige Untergrenze (neun Orte in Marseille, PR 277), wo die Karte sie hergibt.
+          if (soll.size >= 8) ok(wahl.length >= 8, `Nur ${wahl.length} Orte standen bei einem Gebot zur Wahl`);
+          ok(vollstaendig(nv, soll, wahl), `Gebot auf ${t.name}: ${wahl.length} Orte zur Wahl bei ${soll.size} im Takt, die Orte stimmen nicht`);
+          m.minChoice = Math.min(m.minChoice, wahl.length);
+        } else m.minLate = Math.min(m.minLate, wahl.length);
       }
       m.bands[km < 30 ? 0 : km <= 250 ? 1 : km <= 500 ? 2 : 3]++;
     }
@@ -841,10 +888,6 @@ function stream(driver, hours, seed, firstRound = false, mehr = null) {
   ok(m.arrivals === m.rests + m.late2, `${m.arrivals} Ankünfte, aber ${m.rests} Halte der Welt und ${m.late2} knapp dahinter`);
   ok(m.spots - m.arrivals - m.rolled >= 0 && m.spots - m.arrivals - m.rolled <= 1, `${m.spots} Zielpunkte, aber ${m.arrivals} Ankünfte und ${m.rolled}× vorbeigerollt`);
   ok(m.tvEnds >= m.arrivals - 1, `${m.arrivals} Folgen begonnen, ${m.tvEnds} beendet`);
-  // (mit voller Runde: alle Orte im Takt von 11 bis 16 Minuten – in dünn besiedelten Gegenden, etwa im Ausland, sind
-  // das weniger als in Deutschland; gemessen bis hinunter zu 14, 19.12.2026, und mit dem Zufall von PR 277 in
-  // Südfrankreich 10 in Nîmes und 9 in Marseille: So wenige Orte der Karte liegen dort im Takt)
-  ok(firstRound || m.minChoice >= 8, `Nur ${m.minChoice} Orte standen bei einem Gebot zur Wahl`);
   ok(firstRound || m.minLate >= 2, `Nur ${m.minLate} Orte standen bei einem späten Gebot der Runde zur Wahl`);
   ok(!m.fernBids || m.minFern >= OPENING.min, `In Übersee standen bei einem Gebot nur ${m.minFern} Orte zur Wahl`);
   ok(m.open.minChoice >= OPENING.min, `Erste Runde: nur ${m.open.minChoice} Orte standen zur Wahl`);
