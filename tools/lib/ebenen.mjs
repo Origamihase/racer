@@ -43,7 +43,7 @@ function farbe(t, q) {
  * Ein Blick vom Auge o auf das Ziel, w × w Bildpunkte: { flaeche, flimmert, hohl, wo } in Bildpunkten eines Bildschirms mit
  * 1080 Zeilen und 60 Grad. flimmert: Die beiden vordersten Flächen liegen in derselben Ebene (bis 0,3 mm) und haben
  * verschiedene Farben. hohl: Vorn liegt eine Rückseite (die das Spiel nicht zeichnet) und die nächste gezeichnete Fläche
- * mehr als 5 cm dahinter.
+ * mehr als 5 cm dahinter. kern: davon nur, was breiter als ein Strich ist (alle vier Nachbarn auch hohl), wokern: wo.
  */
 export function blick(tris, o, ziel, fov, w) {
   const f = sub(ziel, o);
@@ -95,7 +95,8 @@ export function blick(tris, o, ziel, fov, w) {
       }
     }
   }
-  const out = { flimmert: 0, hohl: 0, flaeche: 0, wo: '' };
+  const out = { flimmert: 0, hohl: 0, kern: 0, flaeche: 0, wo: '', wokern: '' };
+  const loch = new Uint8Array(w * w);
   const gross = (540 / Math.tan(Math.PI / 6) / S) ** 2;
   for (let k = 0; k < w * w; k++) {
     const dx = ((k % w) + 0.5 - w / 2) / S;
@@ -103,7 +104,10 @@ export function blick(tris, o, ziel, fov, w) {
     const d = [0, 1, 2].map((j) => fw[j] + dx * r[j] + dy * up[j]);
     const boden = d[1] < 0 ? -d[1] / o[1] : 0;
     if (Math.max(vorn[k], rueck[k]) > boden) out.flaeche += gross;
-    if (rueck[k] > boden && 1 / Math.max(vorn[k], boden, 1e-9) - 1 / rueck[k] > 0.05) out.hohl += gross;
+    if (rueck[k] > boden && 1 / Math.max(vorn[k], boden, 1e-9) - 1 / rueck[k] > 0.05) {
+      out.hohl += gross;
+      loch[k] = 1;
+    }
     if (wer2[k] < 0 || vorn[k] <= boden || rueck[k] > vorn[k]) continue;
     const [a, b] = [tris[wer[k]], tris[wer2[k]]];
     if (a.g !== b.g || dot(a.n, b.n) < 0.9995) continue;
@@ -113,6 +117,12 @@ export function blick(tris, o, ziel, fov, w) {
     if (Math.max(...fa.map((v, j) => Math.abs(v - fb[j]))) < 0.06) continue;
     out.flimmert += gross;
     out.wo = q.map((v) => v.toFixed(1)).join(' / ');
+  }
+  for (let k = w; k < w * (w - 1); k++) {
+    if (!(loch[k] && loch[k - 1] && loch[k + 1] && loch[k - w] && loch[k + w])) continue;
+    out.kern += gross;
+    const [dx, dy] = [((k % w) + 0.5 - w / 2) / S, (w / 2 - Math.floor(k / w) - 0.5) / S];
+    out.wokern = o.map((v, j) => (v + (fw[j] + dx * r[j] + dy * up[j]) / rueck[k]).toFixed(1)).join(' / ');
   }
   return out;
 }
