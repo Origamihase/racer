@@ -31,15 +31,40 @@ export const RIVER_KIT = {
 };
 
 const RIVER_FRAG = /* glsl */ `#include <color_fragment>
+vec2 ckG = vec2(0.0);
 {
-  // vRiver: Meter längs (x) und quer (y) zum Fluss. Zwei weite Wellenzüge wandern flussab, feines Kräuseln nur in der
-  // Nähe: in der Ferne ist ein Bildpunkt länger als jede Welle, dort bliebe nur Flimmern
+  // vRiver: Meter längs (x) und quer (y) zum Fluss. Vier Wellenzüge von 11 bis 1,7 m Länge wandern flussab, von einer
+  // weichen Struktur verbogen, damit sich nichts wiederholt. Je kürzer eine Welle, desto früher läuft sie aus: In der
+  // Ferne ist ein Bildpunkt länger als sie, dort bliebe nur Flimmern.
   float ckD = length(vViewPosition);
   float ckT = uWater.x;
-  float ckWide = sin(vRiver.x * 0.19 + ckT * 0.5 + sin(vRiver.y * 0.11 + ckT * 0.17) * 1.7) + sin(vRiver.y * 0.31 - vRiver.x * 0.07 + ckT * 0.36);
-  float ckFine = sin(vRiver.x * 1.7 + ckT * 1.2 + sin(vRiver.y * 0.83 + ckT * 0.4) * 1.4) * sin(vRiver.y * 2.1 - ckT * 0.9 + sin(vRiver.x * 0.61 - ckT * 0.3) * 1.2);
-  diffuseColor.rgb += vec3(0.05, 0.06, 0.06) * ckWide * (1.0 - smoothstep(90.0, 380.0, ckD)) + vec3(0.07) * ckFine * (1.0 - smoothstep(25.0, 110.0, ckD));
+  float ckN = texture2D(uCloudTex, vRiver.xy * 0.017 + vec2(0.0021, -0.0013) * ckT).g - 0.5;
+  vec2 ckP = vRiver.xy + ckN * vec2(7.0, 5.0);
+  vec4 ckW = vec4(dot(ckP, vec2(0.548, 0.160)) + ckT * 0.9, dot(ckP, vec2(0.618, -0.778)) + ckT * 1.2,
+    dot(ckP, vec2(1.824, -0.872)) + ckT * 1.9, dot(ckP, vec2(0.924, 3.585)) - ckT * 2.6);
+  vec4 ckF = 1.0 - smoothstep(vec4(100.0, 75.0, 50.0, 30.0), vec4(260.0, 180.0, 120.0, 85.0), vec4(ckD));
+  // Neigung des Wassers längs und quer: Sie dreht unten die Normale, und erst damit spiegelt sich der Himmel lebendig.
+  // Was vom Auge wegkippt, spiegelte den Boden statt des Himmels (in echt verdeckt es die Welle davor): fast flach
+  vec4 ckC = cos(ckW) * ckF * vec4(0.1, 0.11, 0.12, 0.12);
+  ckG = vec2(dot(ckC, vec4(0.96, 0.62, 0.90, 0.25)), dot(ckC, vec4(0.28, -0.78, -0.43, 0.97)));
+  vec3 ckV = vViewPosition * mat3(viewMatrix);
+  vec2 ckQ = ckV.xz / max(length(ckV.xz), 0.001);
+  ckG -= ckQ * max(dot(ckG, ckQ), 0.0) * 0.9;
+  // Tiefes Blaugrün in den Tälern, helles auf den Kämmen, darauf ein Schimmer
+  float ckK = dot(sin(ckW) * ckF, vec4(0.32, 0.28, 0.22, 0.18));
+  diffuseColor.rgb *= mix(vec3(0.26, 0.47, 0.47), vec3(0.79, 0.97, 0.80), smoothstep(-0.8, 0.9, ckK + ckN * 1.2));
+  diffuseColor.rgb += vec3(0.14, 0.17, 0.17) * smoothstep(0.42, 0.95, ckK);
+  // Unter Regenwolken ist auch der Fluss grau
+  diffuseColor.rgb = mix(diffuseColor.rgb, dot(diffuseColor.rgb, vec3(0.3, 0.5, 0.2)) * vec3(0.84, 1.0, 1.08), 0.6 * uWater.y);
 }
+`;
+const RIVER_NORMAL = /* glsl */ `#include <normal_fragment_begin>
+normal = normalize(normal - (viewMatrix * vec4(ckG.x, 0.0, ckG.y, 0.0)).xyz);
+`;
+// Das Umgebungsbild hellt flaches Wasser sonst so auf, dass seine Farbe verschwindet
+const RIVER_LICHT = /* glsl */ `#include <lights_fragment_end>
+reflectedLight.indirectSpecular *= 0.7;
+reflectedLight.indirectDiffuse *= 0.6 + 0.25 * uWater.y;
 `;
 
 /** Das Wasser der Flüsse: ein Material für alle (am Baukasten hängend), deckend, glatt, mit wandernden Wellen. */
@@ -52,14 +77,15 @@ export function riverWater(core) {
  * (xxl/fangboden.js), der es noch weiter anpasst. vRiver: Meter längs und quer zum Fluss.
  */
 export function waterOf(core) {
-  const mat = core.F.std({ color: RIVER_WATER, roughness: 0.24, metalness: 0, envMapIntensity: 1 });
+  const mat = core.F.std({ color: RIVER_WATER, roughness: 0.17, metalness: 0, envMapIntensity: 1 });
   const curved = mat.onBeforeCompile;
   const key = mat.customProgramCacheKey;
   mat.onBeforeCompile = (shader, renderer) => {
     curved.call(mat, shader, renderer);
     shader.uniforms.uWater = core.uWater;
     shader.vertexShader = 'varying vec2 vRiver;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvRiver = uv;');
-    shader.fragmentShader = 'uniform vec2 uWater;\nvarying vec2 vRiver;\n' + shader.fragmentShader.replace('#include <color_fragment>', RIVER_FRAG);
+    shader.fragmentShader = 'uniform vec2 uWater;\nvarying vec2 vRiver;\n' + shader.fragmentShader.replace('#include <color_fragment>', RIVER_FRAG)
+      .replace('#include <normal_fragment_begin>', RIVER_NORMAL).replace('#include <lights_fragment_end>', RIVER_LICHT);
   };
   mat.customProgramCacheKey = () => key.call(mat) + '|fluss';
   return mat;

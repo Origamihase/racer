@@ -13,6 +13,10 @@
 //   2. Jede Stelle in src/, die onBeforeCompile setzt, ist hier gebaut und gelaufen, und jedes Modul, das ShaderChunk
 //      oder ShaderLib anfasst, ist geladen – eine neue Stelle ohne Bau hier fällt auf, statt ungeprüft zu bleiben.
 //   3. Kein Eingriff wirft; es laufen mindestens so viele Materialien und Ersetzungen wie beim Bau des Prüfstands.
+//   4. Zwei Materialien mit demselben Schlüssel (customProgramCacheKey) haben denselben Shader. three.js übersetzt je
+//      Schlüssel nur einmal: Wer den Shader ändert und den Schlüssel stehen lässt, gibt seine Änderung an fremde
+//      Materialien weiter oder verliert sie, je nachdem, welches zuerst im Bild war („Grafik, Teil 2“, 22.12.2026: So
+//      hätten Schilder das Korn des Asphalts bekommen).
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -73,6 +77,7 @@ for (const name of ['replace', 'replaceAll']) {
 // --- Materialien mit eigenem onBeforeCompile einsammeln --------------------------------------------------------------
 const THREE = await import('three');
 const materialien = new Map(); // Material → Stelle in src/, die onBeforeCompile gesetzt hat (die letzte zählt)
+const laeufe = new Set(); // Stellen, deren onBeforeCompile gelaufen ist (auch eine, die eine spätere nur noch aufruft)
 {
   const proto = THREE.Material.prototype;
   const leer = proto.onBeforeCompile;
@@ -87,7 +92,13 @@ const materialien = new Map(); // Material → Stelle in src/, die onBeforeCompi
       still = true;
       try {
         const s = fundstelle();
-        if (s) materialien.set(this, `${s.datei}:${s.zeile}`);
+        if (!s) return;
+        const stelle = `${s.datei}:${s.zeile}`;
+        materialien.set(this, stelle);
+        fn.set(this, function (...a) {
+          laeufe.add(stelle);
+          return f.apply(this, a);
+        });
       } finally {
         still = false;
       }
@@ -143,6 +154,8 @@ const SHADER_ID = {
   PointsMaterial: 'points', ShadowMaterial: 'shadow', SpriteMaterial: 'sprite',
 };
 const gelaufen = new Map(); // Stelle → Anzahl Materialien
+const programme = new Map(); // Typ, Schlüssel und Defines → [{ text, stelle }] je verschiedenem Shader
+const gleich = (texte) => new Set(texte.map((t) => t.text)).size <= 1;
 for (const [m, stelle] of materialien) {
   const id = SHADER_ID[m.type];
   ok(id || m.isShaderMaterial, `${stelle}: Material ${m.type} ohne Shader von three.js (Prüfstand kennt den Typ nicht)`);
@@ -150,6 +163,7 @@ for (const [m, stelle] of materialien) {
   const shader = { shaderID: id, shaderName: m.type, uniforms: id ? THREE.UniformsUtils.clone(lib.uniforms) : m.uniforms, vertexShader: lib.vertexShader, fragmentShader: lib.fragmentShader, defines: m.defines };
   const vorher = shader.vertexShader + shader.fragmentShader;
   imMaterial = { type: m.type, stelle };
+  laeufe.clear();
   try {
     m.onBeforeCompile(shader, null);
   } catch (e) {
@@ -158,7 +172,12 @@ for (const [m, stelle] of materialien) {
     imMaterial = null;
   }
   ok(shader.vertexShader + shader.fragmentShader !== vorher, `${stelle}: onBeforeCompile ändert den Shader von ${m.type} gar nicht`);
-  gelaufen.set(stelle, (gelaufen.get(stelle) || 0) + 1);
+  for (const st of laeufe) gelaufen.set(st, (gelaufen.get(st) || 0) + 1);
+  const key = `${m.type} ${m.customProgramCacheKey()} ${JSON.stringify(m.defines || {})}`;
+  if (!programme.has(key)) programme.set(key, []);
+  const texte = programme.get(key);
+  const text = shader.vertexShader + shader.fragmentShader;
+  if (!texte.some((t) => t.text === text)) texte.push({ text, stelle });
 }
 
 // --- 1. Jede Ersetzung trifft ------------------------------------------------------------------------------------------
@@ -193,6 +212,12 @@ ok(materialien.size >= 200 && setzer.length >= 18, `nur ${materialien.size} Mate
 ok(aufrufe.size >= 50 && ersetzungen >= 700, `nur ${aufrufe.size} Stellen mit ${ersetzungen} Ersetzungen mitgeschnitten`);
 // die bekannte Ausnahme ist als Fehlgriff erkannt worden: der Mitschnitt sieht Ersetzungen, die nichts ändern
 ok([...aufrufe.values()].some((a) => a.fehl.length), 'kein einziger Fehlgriff mitgeschnitten – erkennt der Prüfstand sie überhaupt?');
+
+// --- 4. Gleicher Schlüssel, gleicher Shader -------------------------------------------------------------------------
+for (const [key, texte] of programme) {
+  ok(gleich(texte), `${texte.length} verschiedene Shader unter einem Schlüssel „${key.slice(0, 120)}“ (${texte.map((t) => t.stelle).join(', ')}): eigenen customProgramCacheKey geben`);
+}
+ok(programme.size >= 20 && !gleich([{ text: 'a' }, { text: 'b' }]), `nur ${programme.size} Schlüssel gefunden, oder der Vergleich schlägt nie an`);
 
 if (failed) {
   console.error(`shadermuster-test: ${failed} Fehler`);

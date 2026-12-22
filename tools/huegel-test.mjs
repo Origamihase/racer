@@ -8,6 +8,8 @@
 // 3. Nichts klappt um: In jeder Spalte liegen die Reihen der Kette übereinander (Fuß unter Kamm unter Baumkrone).
 // 4. Fertig sieht es Bit für Bit so aus wie sofort gesetzt (snap), und uMix steht wieder auf 1 (Shader ohne mix).
 // 5. Ferndetails und Windräder wandern mit der nahen Kette (kein Schweben, kein Einsinken).
+// 6. Abends dämmern die Hügel mit dem Land davor: gedämpft und warm („Grafik weiter verbessern“, 22.12.2026: Sie hatten
+//    nur den Tag und die Nacht, um 19 Uhr leuchteten sie grün vor einem Land mit halb so viel Licht).
 import * as THREE from 'three';
 const { loadLandscape } = await import('../src/map/landscape.js');
 const { skyline } = await import('../src/map/skyline.js');
@@ -167,6 +169,14 @@ for (const [name, [A, B]] of Object.entries(ORTE)) {
 // ohne Horizont der Gegend (Titel): sofort die erfundenen Kuppen
 sky.setSkyline(null);
 ok(sky.hillBlendMat.uniforms.uMix.value === 1 && sky.hillBlend.job === -1 && !sky.hillBlend.moving, 'ohne Horizont nicht sofort fertig');
+
+{
+  // (aus dem Shader der Ketten gelesen: der Faktor bei uTimeSky.y = 1, klarer Himmel)
+  const m = sky.hillBlendMat.fragmentShader.match(/mix\(vec3\(1\.0\), vec3\(([\d., ]+)\), uTimeSky\.y/);
+  const [r, g, b] = m ? m[1].split(',').map(Number) : [1, 1, 1];
+  const hell = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  ok(hell <= 0.75 && r > 1.2 * g, `abends sind die Hügel noch ${Math.round(hell * 100)} % so hell wie mittags (das Land davor rund die Hälfte)${r > 1.2 * g ? '' : ' und nicht wärmer'}`);
+}
 
 console.log(`${checks} Prüfungen, ${fails} Fehler`);
 if (fails) process.exit(1);

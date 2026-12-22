@@ -10,7 +10,7 @@ Grundsatz: **ruhig, nicht verwaschen.** Flächen tragen Ruhe, Details kommen aus
 Rauschen und nicht aus mehr Dreiecken. Lesbarkeit beim Fahren geht vor. Kein zusätzlicher Bilddurchgang, keine
 Nachbearbeitung, keine zusätzlichen Lichter.
 
-## Diorama im lokalen Prototyp
+## Diorama
 
 - Die acht Blattbüschel der Laubbäume bestehen aus gestaffelten Ringen mit geteilten Ecken. Pro Baum
   sind es 408, 136 und 70 Dreiecke für die drei Entfernungsstufen. Den Abgleich der Flächen und
@@ -23,6 +23,14 @@ Nachbearbeitung, keine zusätzlichen Lichter.
 - Asphalt und Wiese erhalten kachelbare Farbverläufe in mehreren Größen. Die Markierungen liegen
   darüber. Lamellen und Sonnenkachel belegen zwei freie Felder des vorhandenen Stadtatlas.
   Das wärmere Sonnenlicht behält die Leuchtdichte der Wiese im bisherigen Toleranzbereich.
+- Das feine Korn liegt seit dem 22.12.2026 nicht mehr in der Kachel des Asphalts, sondern kommt im Shader aus dem grünen
+  Kanal der Wolkenkarte (`asphaltKorn` in `road.js`): scharf vor dem Wagen, in der Ferne von selbst weg.
+- Auf Laub und Wänden liegt die Struktur von drei Seiten auf (`WEICH_FUSS` in `curve.js`). Eine einzige schräge Lage zog
+  sie auf manchen Flächen zu Streifen.
+- Flüsse haben vier Wellenzüge, die auch die Normale drehen, dazu dunkle Täler und helle Kämme (`kit/river.js`). Jede
+  Welle läuft aus, bevor sie kürzer wird als zwei Bildpunkte.
+- Bodenschatten reichen rund 45 cm über jeden Wagen hinaus und liegen flach auf der Straße. Landstraßen und Zubringer
+  haben alle 4 m eine Stützstelle, ihre Kurven sind rund. `oberflaechen-test` prüft all das.
 - `diorama-test` prüft Kachelränder, Wolkenkanäle, Atlasbelegung und Bildratenanzeige. F8 zählt
   gezeichnete Hauptbilder in Intervallen von mindestens einer Sekunde. Kartenansicht und Tabwechsel
   starten das Messintervall neu. Die Anzeige liest die Pixelmaße aus dem Renderziel der Welt.

@@ -587,8 +587,9 @@ export class Vehicle {
     }
     this.blinkL.visible = false;
     this.blinkR.visible = false;
-    // Bodenschatten (Lkw: über Zugmaschine und Auflieger)
-    this.ground = new THREE.Mesh(groundGeometry(this.width + 0.2, this.length + 0.35), m.ground);
+    // Bodenschatten (Lkw: über Zugmaschine und Auflieger), rundum gut 40 cm breiter als der Wagen: Dort läuft er weich
+    // aus. (22.12.2026: Bei 10 cm verschwand er unter dem Wagen, und der schwebte im Schatten und bei Regen.)
+    this.ground = new THREE.Mesh(groundGeometry(this.width + 0.85, this.length + 1), m.ground);
     this.ground.renderOrder = -1;
     this.group.add(this.ground);
     if (this.nah) this.nah.push(this.ground);

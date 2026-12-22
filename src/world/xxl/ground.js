@@ -125,15 +125,27 @@ function groundCols() {
 // Löcher der Flüsse: die Lage vor der Krümmung kommt aus dem Vertex-Shader (dort, wo curve.js sie berechnet). Je Loch
 // uHoleA = (Punkt der Achse x, z, Richtung des Flusses x, z), uHoleB = (halbe Breite quer, Anfang und Ende längs,
 // Schräge der Enden: längs je quer, aus der Scherung des Rahmens)
+//
+// Das Loch endet einen halben Bildpunkt vor seinem Rand (rand quer, ende längs). Verworfen wird immer der ganze
+// Bildpunkt, nach der Lage seiner Mitte; die Böschung füllt aber nur den Teil, den sie wirklich bedeckt. Bis genau an den
+// Rand verworfen, fehlte der Boden am fernen Ufer deshalb auch dort, wo der Punkt schon über die Böschung hinausreicht,
+// und der Himmel schien durch: eine Reihe heller Striche in der Wiese (Moselkurve vor Cochem, 22.12.2026).
+// Unbenutzte Löcher stehen hinten (setHoles): Beim ersten endet die Suche.
 export const HOLES = 12;
 const HOLE_AT = 'vec4 cwPos = modelMatrix * mvPosition;';
-const HOLE_FRAG = /* glsl */ `for (int i = 0; i < ${HOLES}; i++) {
+const HOLE_FRAG = /* glsl */ `vec2 cwPx = dFdx( vRiverXZ );
+vec2 cwPy = dFdy( vRiverXZ );
+for (int i = 0; i < ${HOLES}; i++) {
   vec4 ha = uHoleA[i];
   vec4 hb = uHoleB[i];
+  if (hb.x == 0.0) break;
   vec2 rd = vRiverXZ - ha.xy;
-  float across = dot(rd, vec2(-ha.w, ha.z));
-  float along = dot(rd, ha.zw) - hb.w * across;
-  if (abs(across) < hb.x && along > hb.y && along < hb.z) discard;
+  vec2 quer = vec2(-ha.w, ha.z);
+  vec2 laengs = ha.zw - hb.w * quer;
+  float along = dot(rd, laengs);
+  float rand = 0.5 * (abs(dot(cwPx, quer)) + abs(dot(cwPy, quer)));
+  float ende = 0.5 * (abs(dot(cwPx, laengs)) + abs(dot(cwPy, laengs)));
+  if (abs(dot(rd, quer)) < hb.x - rand && along > hb.y + ende && along < hb.z - ende) discard;
 }
 #include <clipping_planes_fragment>`;
 

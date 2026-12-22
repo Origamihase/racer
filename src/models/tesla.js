@@ -207,6 +207,18 @@ function glassTint(geo) {
   geo.setAttribute('color', new THREE.BufferAttribute(col, 4));
 }
 
+/**
+ * Bodenschatten o unter der Karosserie: Sie nickt, wankt und hebt sich (setChassis), er bleibt flach 2 cm über der
+ * Straße. (22.12.2026: Er nickte mit. Beim Beschleunigen steckte sein hinteres Ende im Asphalt und war dort gerade
+ * abgeschnitten.)
+ */
+export function bodenlage(o, pitch, roll, heave) {
+  o.quaternion.setFromEuler(neigung.set(pitch, 0, roll, 'YXZ')).invert().multiply(FLACH);
+  o.position.y = 0.02 - heave;
+}
+const FLACH = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
+const neigung = new THREE.Euler();
+
 export function buildTesla() {
   const root = new THREE.Group();
   root.name = 'Tesla';
@@ -496,12 +508,21 @@ export function buildTesla() {
   mitfahren(cabinLight.target, root, new THREE.Vector3(SEAT_X, 0.96, uToZ(2.66)));
 
   // weicher Bodenschatten (sonst schwebt der Wagen, vor allem bei Regen ohne Sonnenschatten)
-  const groundMat = W.basic({ color: 0x000000, map: contactShadowTexture(), transparent: true, opacity: 0.55, depthWrite: false });
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 5.15), groundMat);
-  ground.rotation.x = -Math.PI / 2;
-  ground.position.set(0, 0.02, 0);
+  // (22.12.2026: Er reichte nur 17 cm über den Wagen hinaus und war dort schon fast weg – im Schatten der Häuser schwebte
+  // der Wagen trotzdem)
+  const groundMat = W.basic({ color: 0x000000, map: contactShadowTexture(), transparent: true, opacity: 0.62, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 5.75), groundMat);
+  ground.name = 'Bodenschatten';
+  bodenlage(ground, 0, 0, 0);
   ground.renderOrder = -1;
   root.add(ground);
+  // Der Boden der Karosserie liegt nur 14 cm über der Straße, das ist weniger, als die Schattenkarte sicher trennt: Hinter
+  // der Stoßstange zerfiel der Schlagschatten in feine Streifen. Diese Fläche in halber Höhe steckt unsichtbar in der
+  // Karosserie und wirft ihn geschlossen.
+  const kern = new THREE.Mesh(new THREE.PlaneGeometry(1.64, 4.5).rotateX(-Math.PI / 2), W.basic({ color: 0x000000, side: THREE.DoubleSide, colorWrite: false, depthWrite: false }));
+  kern.name = 'Schattenkern';
+  kern.position.y = 0.45;
+  root.add(kern);
 
   // Antennenleiste hinten auf dem Glasdach: drei kurze Mobilfunkantennen (Telekom, Vodafone, O₂ gebündelt) auf
   // einer flachen Leiste mit zwei Gummifüßen. Die Stream-Kamera sitzt innen an der Frontscheibe (teslaCabin.js).
@@ -711,7 +732,7 @@ export function buildTesla() {
     },
     /** Bodenschatten: bei Regen kräftiger (die Sonne wirft dann kaum noch Schatten). */
     setGroundShade(rain) {
-      groundMat.opacity = 0.55 + 0.3 * Math.min(1, Math.max(0, rain));
+      groundMat.opacity = 0.62 + 0.23 * Math.min(1, Math.max(0, rain));
     },
     setVest(v) {
       adam.setVest(v);
@@ -763,6 +784,7 @@ export function buildTesla() {
      */
     setChassis(pitch, roll, heave = 0) {
       for (const w of wheels) w.position.y = TESLA.wheelR + w.position.z * pitch - w.position.x * roll - heave;
+      bodenlage(ground, pitch, roll, heave);
     },
     setLicht(k) {
       lampLens.emissive.setRGB(1.6 * k, 1.72 * k, 1.9 * k);
