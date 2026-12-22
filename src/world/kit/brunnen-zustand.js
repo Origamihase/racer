@@ -656,16 +656,11 @@ export function applyZustand(obj, z, core, isl) {
     stein ??= steinDreiecke(obj);
     const top = topNearAxis(obj, wy);
     const pool = geo ? trisOf(geo, POOL) : [];
-    const plaetze = [
-      () => (top && top[1] < wy + 3.4 ? [top[0], top[1] - 0.01, top[2], 0.7] : null),
-      ...[0.5, 0, -0.5, 1, -1, 1.6, -1.6, 2.4, -2.4, Math.PI].map((a) => () => {
-        const q = rimAt(stein, pool, wy, a);
-        return q && [...q, a];
-      }),
-    ];
+    const oben = top && top[1] < wy + 3.4 ? [top[0], top[1] - 0.01, top[2], 0.7] : null;
     let platz = null;
-    for (const f of plaetze) {
-      const q = f();
+    for (const a of ['oben', 0.5, 0, -0.5, 1, -1, 1.6, -1.6, 2.4, -2.4, Math.PI]) {
+      const rand = a === 'oben' ? null : rimAt(stein, pool, wy, a);
+      const q = a === 'oben' ? oben : rand && [...rand, a];
       platz ??= q;
       if (!q || !vonVorn(stein, [q[0], q[1] + 0.12, q[2]], (info.r ?? 2) + 1.8)) continue;
       platz = q;
