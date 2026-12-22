@@ -345,6 +345,47 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
   }
   ok(orte.BE && orte.NL && orte.DE, `Lichtmasten in ${Object.keys(orte)}`);
 
+  // Dorfhäuser am Rand der Autobahn (scenery.js): Ihre Fenster blieben nachts dunkel, während die Häuser der Orte
+  // leuchteten. Jede Scheibe trägt eine Nummer (kit/nature.js), und der Shader macht in jedem Haus einen Teil davon hell.
+  {
+    const land = makeWorld({ gegen: false });
+    land.start();
+    land.step(400, 30);
+    const { mesh, mat } = land.scenery.inst.house;
+    const nr = mesh.geometry.attributes.fenster;
+    const farbe = mesh.geometry.attributes.color;
+    const ton = (i) => [farbe.getX(i), farbe.getY(i), farbe.getZ(i)].map((x) => x.toFixed(3)).join();
+    const zahl = new Map();
+    const glas = new Set();
+    for (let i = 0; nr && i < nr.count; i++) if (nr.getX(i) > 0) (zahl.set(nr.getX(i), (zahl.get(nr.getX(i)) ?? 0) + 1), glas.add(ton(i)));
+    ok(zahl.size === 21 && [...zahl.values()].every((n) => n === 4), `Dorfhaus: ${zahl.size} Scheiben mit Nummer statt 21`);
+    let ohne = 0;
+    for (let i = 0; nr && i < nr.count; i++) if (!nr.getX(i) && glas.has(ton(i))) ohne++;
+    ok(ohne === 0, `Dorfhaus: ${ohne} Ecken in der Farbe des Glases ohne Nummer`);
+    const sh = { uniforms: {}, vertexShader: THREE.ShaderLib.lambert.vertexShader, fragmentShader: THREE.ShaderLib.lambert.fragmentShader };
+    mesh.material.onBeforeCompile(sh, {});
+    ok(sh.uniforms.uLampe && /if \(uLampe > 0\.0 && vFenster > 0\.5\) totalEmissiveRadiance \+= [^;]*uLampe/.test(sh.fragmentShader), 'Dorfhaus: Die Scheiben leuchten nicht mit den Laternen (uLampe)');
+    const formel = sh.vertexShader.match(/vFenster = step\(fract\(([^;]*)\), ([\d.]+)\);/);
+    const wahl = new Function('m', 'fenster', `const x = ${(formel?.[1] ?? '0').replace('instanceMatrix[0].x', 'm[0]').replace('instanceMatrix[1].y', 'm[5]')}; return x - Math.floor(x) <= ${formel?.[2] ?? 0};`);
+    const muster = new Set();
+    let hausZahl = 0;
+    let an = 0;
+    let wenig = 99;
+    let viel = 0;
+    for (let o = 0; o < mat.length; o += 16) {
+      const m = mat.subarray(o, o + 16);
+      if (!m[5]) continue;
+      hausZahl++;
+      const hellF = [...zahl.keys()].filter((n) => formel && wahl(m, n));
+      an += hellF.length;
+      muster.add(hellF.join());
+      wenig = Math.min(wenig, hellF.length);
+      viel = Math.max(viel, hellF.length);
+    }
+    ok(wenig >= 6 && viel <= 12, `Dorfhaus: Licht in ${wenig} bis ${viel} von 21 Fenstern`);
+    ok(hausZahl > 20 && Math.abs(an / hausZahl / 21 - 3 / 7) < 0.05 && muster.size >= 20, `${hausZahl} Dorfhäuser: Licht in ${(100 * an / hausZahl / 21).toFixed(0)} % der Fenster, ${muster.size} verschiedene Muster`);
+  }
+
   // Fenster der Häuser: Nah und fern (ab 260 m, city.js FAR_AT) brennt in denselben Fenstern Licht. Die Fernform wählte
   // nach einer anderen Regel: Beim Heranfahren ging in jeder Häuserzeile auf einen Schlag ein Teil der Lichter aus und
   // ein anderer an, und alle Schaufenster wurden erst dann hell.
