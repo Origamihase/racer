@@ -177,9 +177,11 @@ for (const k of KINDS) {
 
 // --- 1b. Löcher an den Brunnen der Orte -------------------------------------------------------------------------
 // Audit 11 R58-B2: Seit jeder Ort seinen eigenen Brunnen hat, prüft Teil 1 nur noch die Vorlagen. An 55 Orten sah man
-// durch Dächer, Decken, Hörner und Ziegelwände. Hier rundum aus Augenhöhe gerendert (je Ort acht Blicke, 160 × 120):
-// Liegt vorn eine Rückseite und die nächste gezeichnete Fläche mehr als 4 cm dahinter, ist dort im Spiel ein Loch.
-const LOCH_GRENZE = 40; // Bildpunkte; was bleibt, sind Säume von Röcken und Schuhen
+// durch Dächer, Decken, Hörner und Ziegelwände. Hier rundum aus Augenhöhe und aus der Zielkamera gerendert (je Ort neun
+// Blicke, 160 × 120): Liegt vorn eine Rückseite und die nächste gezeichnete Fläche mehr als 4 cm dahinter, ist dort im
+// Spiel ein Loch. R59-B6: Mit der ersten Grenze (40) blieben an 230 Brunnen kleinere stehen, Mäntel, Hüte, Haare,
+// Schuhsohlen, Rohrenden und Kübel ohne Unterseite. Jetzt schließt der Baukasten sie an jedem Brunnen selbst (Bau.zu).
+const LOCH_GRENZE = 8; // Bildpunkte; was bleibt, sind Augen und Wangen, flach auf dem Kopf, von hinten
 const [BB, BH] = [160, 120];
 // Der letzte Blick (tiefen), je Bildpunkt: Kehrwert der Tiefe der vordersten gezeichneten Fläche, der zweiten dahinter und
 // der vordersten überhaupt (rueck: sie zeigt ihre Rückseite), dazu die Nummern der ersten beiden Dreiecke
@@ -309,8 +311,9 @@ JE_ORT.push((p, pass, obj, tris) => {
   const T = flach(tris);
   let n = 0;
   let fl = 0;
-  for (const auge of rundum((obj.userData.info.r ?? 2) * 1.2 + 1, 1.3, 8)) {
-    tiefen(T, auge, ziel);
+  const { cam } = obj.userData.info;
+  for (const auge of [...rundum((obj.userData.info.r ?? 2) * 1.2 + 1, 1.3, 8), ...(cam ? [cam.pos] : [])]) {
+    tiefen(T, auge, auge === cam?.pos ? cam.look : ziel);
     n = Math.max(n, loecher());
     // Flimmern (Audit 11 R58-B5): zwei verschieden helle Flächen in derselben Ebene, vorn im Bild
     fl = Math.max(fl, flimmern(tris));
@@ -318,7 +321,7 @@ JE_ORT.push((p, pass, obj, tris) => {
   if (process.env.LOCH && fl > 12) console.log('flimmert', p.key, fl);
   ok(fl <= 25, `${p.name}: ${fl} Bildpunkte flimmern (zwei Flächen in derselben Ebene, Grenze 25)`);
   ok(n <= LOCH_GRENZE, `${p.name}: Durch ${n} Bildpunkte des Brunnens sieht man hindurch (Grenze ${LOCH_GRENZE})`);
-  if (process.env.LOCH && n > 20) console.log(p.key, n);
+  if (process.env.LOCH && n > 2) console.log('Loch', p.key, n);
   orte++;
 });
 
@@ -467,8 +470,42 @@ for (const k of KINDS) {
 
 // Dasselbe am Bau jedes Orts (Audit 11 R58-B1: In Büsum, Osijek oder Rust „hing ein Schuh oben“, den es nicht gab, und
 // „ausgelaufen“ war ein Brunnen ohne Becken). Gerendert aus acht Richtungen auf Augenhöhe: Wer leer sein kann, zeigt an
-// seinem Wasser, dass es fehlt; Eis und Schuh liegen im Bild.
+// seinem Wasser, dass es fehlt; Eis und Schuh liegen im Bild. R59-B7: Die Eiszapfen waren auf links gedreht (man sah in
+// sie hinein), Zaunrohre und Schuhsohle offen, und der feuchte Boden kam unter flachen Schalen wieder heraus.
 {
+  /**
+   * Der größte Anteil am Rand eines feuchten Bodens (waagrechte graue Dreiecke des Zustands, je Höhe einer; das Laub ist
+   * braun), neben dem auf 60 cm kein Stein steht und unter dem gleich keiner liegt: Dort liegt er nicht im Becken und
+   * nicht auf einer Stufe, sondern unter seiner Schale im Freien.
+   */
+  const imFreien = (stein, boden) => {
+    const kanten = new Map();
+    const key = (p) => p.map((v) => Math.round(v * 1000)).join(',');
+    for (const [a, b, c, , , [rot, , blau]] of boden) {
+      if (rot > 1.3 * blau || Math.max(a[1], b[1], c[1]) - Math.min(a[1], b[1], c[1]) > 1e-4) continue;
+      for (const [p, q, r] of [[a, b, c], [b, c, a], [c, a, b]]) {
+        const id = [key(p), key(q)].sort().join('|');
+        kanten.set(id, kanten.has(id) ? null : [p, q, r]);
+      }
+    }
+    const je = new Map();
+    for (const k of kanten.values()) {
+      if (!k) continue;
+      const [p, q, r] = k;
+      const l = Math.hypot(q[0] - p[0], q[2] - p[2]);
+      const m = [(p[0] + q[0]) / 2, p[1] + 0.001, (p[2] + q[2]) / 2];
+      let d = [(q[2] - p[2]) / l, 0, -(q[0] - p[0]) / l];
+      if (dot(d, sub(r, m)) > 0) d = d.map((v) => -v);
+      const h = Math.round(p[1] * 1000);
+      if (!je.has(h)) je.set(h, [0, 0]);
+      const e = je.get(h);
+      e[1] += l;
+      const innen = [m[0] - d[0] * 0.02, m[1], m[2] - d[2] * 0.02];
+      const aussen = [m[0] + d[0] * 0.02, m[1] + 0.01, m[2] + d[2] * 0.02];
+      if (!stein.some((t) => trifft(m, [d[0] * 0.6, 0, d[2] * 0.6], t) || trifft(innen, [0, -0.03, 0], t)) && !boden.some((t) => trifft(aussen, [0, -0.02, 0], t))) e[0] += l;
+    }
+    return Math.max(0, ...[...je.values()].filter(([, l]) => l > 0.8).map(([n, l]) => n / l));
+  };
   const rot = (t) => t[3] && t[4];
   JE_ORT.push((p, pass, vorbild, tris) => {
     for (const z of ['leer', 'gefroren', 'kaputt']) {
@@ -478,29 +515,35 @@ for (const k of KINDS) {
       }
       const r = (vorbild.userData.info.r ?? 2) + 1.8;
       let alle = [];
-      let obj = null;
+      const obj = kit.forPlace(pass, p.key, 0);
+      applyZustand(obj, z, kit.core, r);
       if (z === 'leer') {
         const g = vorbild.children.find((m) => m.isMesh && m.material === kit.core.water)?.geometry;
         const pool = g ? trisOf(g.index ? g.toNonIndexed() : g, 0) : [];
         for (let i = 0; i + 2 < pool.length; i += 3) for (const t of [[pool[i], pool[i + 1], pool[i + 2]], [pool[i], pool[i + 2], pool[i + 1]]]) alle.push([...t, true]);
         alle = alle.concat(tris);
+        const u = imFreien(tris, dreiecke(obj, true, false));
+        if (process.env.LOCH && u > 0) console.log('Boden', p.key, u.toFixed(2));
+        ok(u <= 0.3, `${p.name} leer: Der feuchte Boden kommt unter der Schale heraus (${Math.round(u * 100)} % seines Rands)`);
       } else {
-        obj = kit.forPlace(pass, p.key, 0);
-        applyZustand(obj, z, kit.core, r);
         alle = tris.concat(dreiecke(obj, true, false));
       }
       const T = flach(alle);
       const min = z === 'kaputt' ? 3 : 20;
       let da = 0;
+      let loch = 0;
       for (const auge of rundum(r, 1.6, 8)) {
         tiefen(T, auge, [0, z === 'kaputt' ? 2.4 : 0.8, 0]);
+        if (z !== 'leer') loch = Math.max(loch, loecher());
         da = Math.max(da, zeigt(alle, z === 'kaputt' ? rot : (t) => t[3]));
         if (da >= 3 * min) break; // aus einer Richtung deutlich zu sehen: Das genügt
       }
       if (process.env.LOCH && da < 3 * min) console.log('Zustand', p.key, z, da);
       ok(da >= min, `${p.name} ${z}: aus Augenhöhe nur ${da} Bildpunkte davon zu sehen (mindestens ${min}), gewürfelt wird es trotzdem`);
+      ok(loch <= LOCH_GRENZE, `${p.name} ${z}: Durch ${loch} Bildpunkte sieht man hindurch (Grenze ${LOCH_GRENZE})`);
+      if (process.env.LOCH && loch > 2) console.log('Loch', z, p.key, loch);
       if (z === 'kaputt') rinnsalFrei(obj, tris, `${pass.kind} (${p.key})`);
-      obj?.userData.unref?.();
+      obj.userData.unref?.();
     }
   });
   ok(Object.keys(UNSICHTBAR_ORT).every((key) => allPasses().has(key)), 'UNSICHTBAR_ORT nennt einen Ort, den es nicht gibt');

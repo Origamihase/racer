@@ -219,6 +219,32 @@ function obenAuf(tris) {
   return out;
 }
 
+/** Jede Wasserfläche für sich (Schalen übereinander, Wasserspiele in Stufen): Dreiecke nach ihrer Höhe. */
+function wasserEbenen(pool) {
+  const out = new Map();
+  for (let i = 0; i < pool.length; i += 3) {
+    const h = Math.round(((pool[i][1] + pool[i + 1][1] + pool[i + 2][1]) / 3) * 20);
+    if (!out.has(h)) out.set(h, []);
+    out.get(h).push(pool[i], pool[i + 1], pool[i + 2]);
+  }
+  return [...out.values()];
+}
+
+/**
+ * Wie tief unter der Wasserfläche pool (eine der wasserEbenen) der Boden liegt, wenn das Wasser fehlt: 16 cm, in einer
+ * flacheren Schale knapp über ihrem eigenen Boden. Sonst kommt er unten wieder aus ihr heraus und das Laub steckt in
+ * ihrer Unterseite (Audit 11 R59-B7: Monaco, Bad Arolsen, Valletta).
+ */
+function bodenTiefe(stein, pool) {
+  const tief = [];
+  for (let i = 0; i < pool.length; i += 3) {
+    const [x, y, z] = [0, 1, 2].map((k) => (pool[i][k] + pool[i + 1][k] + pool[i + 2][k]) / 3);
+    tief.push(y - (steinBei(stein, x, z, y - 0.16, y - 0.01) ?? y - 0.17) - 0.01);
+  }
+  // (die Mitte: Einzelne Sockel und Stufen im Becken zählen nicht)
+  return tief.sort((p, q) => p - q)[tief.length >> 1];
+}
+
 /**
  * Grundriss der tatsächlichen Wasserflächen. Der Umkreis schließt bei einem Trog viel Luft ein,
  * bei zwei Trögen sogar den Weg dazwischen. Die Randkanten tragen die Seitenwand des Eises und
@@ -278,14 +304,7 @@ function beckenPlan(tris, rnd) {
  */
 function eis(b, obj, geo, pool0, rnd) {
   const { F } = b;
-  // jede Wasserfläche für sich (Schalen übereinander, Wasserspiele in Stufen): Dreiecke nach ihrer Höhe
-  const ebenen = new Map();
-  for (let i = 0; i < pool0.length; i += 3) {
-    const h = Math.round(((pool0[i][1] + pool0[i + 1][1] + pool0[i + 2][1]) / 3) * 20);
-    if (!ebenen.has(h)) ebenen.set(h, []);
-    ebenen.get(h).push(pool0[i], pool0[i + 1], pool0[i + 2]);
-  }
-  for (const pool of ebenen.values()) {
+  for (const pool of wasserEbenen(pool0)) {
     const wy = Math.min(...pool.map((p) => p[1]));
     // Mitte und Größe der Wasserfläche, Höhe des Rands (gleich außerhalb, in acht Richtungen)
     let cx = 0;
@@ -328,6 +347,8 @@ function eis(b, obj, geo, pool0, rnd) {
     const at = ([x, , zz]) => [cx + (x - cx) * k, y, cz + (zz - cz) * k];
     const top = obenAuf(pool.map(at));
     F.mesh(top.flat(), null, top.map((_, i) => i), ICE, { k: 1.2 });
+    // ihre Unterseite: Sie steht über den Rand hinaus, und zu einer Schale schaut man hinauf
+    F.mesh(top.flatMap(([x, , zz]) => [x, y - 0.07, zz]), null, top.map((_, i) => i - (i % 3) + [0, 2, 1][i % 3]), ICE_DEEP, { k: 0.8 });
     // die Kante der Platte: Ränder der Fläche (Kanten nur eines Dreiecks) 7 cm hinab, beidseitig
     const { randkanten, platz } = beckenPlan(top, rnd);
     const P = [];
@@ -353,7 +374,9 @@ function eis(b, obj, geo, pool0, rnd) {
     F.ball(x, y, zz, 0.11, ICE, { ws: 8, hs: 5 });
     for (let i = 0; i < 3; i++) {
       const a = (i / 3) * Math.PI * 2 + rnd();
-      F.lathe(x + Math.sin(a) * 0.05, y - 0.04, zz + Math.cos(a) * 0.05, [[0.04, 0], [0.004, -0.28 - rnd() * 0.2]], mix(ICE, 0xffffff, 0.3), { seg: 6 });
+      // (von der Spitze hinauf: Ein Profil von oben nach unten dreht den Zapfen auf links)
+      const l = 0.28 + rnd() * 0.2;
+      F.lathe(x + Math.sin(a) * 0.05, y - 0.04 - l, zz + Math.cos(a) * 0.05, [[0.004, 0], [0.04, l]], mix(ICE, 0xffffff, 0.3), { seg: 6, top: false });
     }
   }
 }
@@ -588,7 +611,7 @@ export function applyZustand(obj, z, core, isl) {
   // Folge von je drei Ecken – sonst wären es Ecken aus verschiedenen Flächen, und Eis, leerer Boden und stilles
   // Wasser lagen als Zacken und Keile im Becken)
   const geo = geo0 && geo0.index ? geo0.toNonIndexed() : geo0;
-  const b = new Bau({ lod: 0 });
+  const b = new Bau({ lod: 0, zu: true });
   const rnd = rng(17 + Math.round(wy * 100));
   let stein = null;
   if (geo && water) {
@@ -604,12 +627,17 @@ export function applyZustand(obj, z, core, isl) {
     const pool = trisOf(geo, POOL);
     if (z === 'leer' && pool.length) {
       // der Boden des Beckens, etwas tiefer als das Wasser stand: feucht und dunkel, ein paar Blätter
-      const idx = obenAuf(pool).map((_, i) => i);
-      b.F.mesh(obenAuf(pool.map(([x, y, zz]) => [x, y - 0.16, zz])).flat(), null, idx, DAMP, { k: 0.95 });
-      const { platz } = beckenPlan(pool, rnd);
+      stein = steinDreiecke(obj);
+      const boden = wasserEbenen(pool).flatMap((e) => {
+        const t = bodenTiefe(stein, e);
+        return e.map(([x, y, zz]) => [x, y - t, zz]);
+      });
+      const top = obenAuf(boden);
+      b.F.mesh(top.flat(), null, top.map((_, i) => i), DAMP, { k: 0.95 });
+      const { platz } = beckenPlan(boden, rnd);
       for (let i = 0; i < 9; i++) {
         const p = platz(Math.hypot(0.09, 0.14) / 2);
-        if (p) b.at(p.x, p.y - 0.155, p.z, rnd() * 6.3, () => b.F.box(0, 0, 0, 0.09, 0.004, 0.14, LEAF[i % 3]));
+        if (p) b.at(p.x, p.y + 0.005, p.z, rnd() * 6.3, () => b.F.box(0, 0, 0, 0.09, 0.004, 0.14, LEAF[i % 3]));
       }
     }
     if (z === 'gefroren') eis(b, obj, geo, pool, rnd);
