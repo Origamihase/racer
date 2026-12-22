@@ -1,34 +1,34 @@
 # Befunde Paket 19
 
-## Saarbrücken (Rumgefresse und Neujahrsempfang) | 4.1.18 | Zusammenfassung (NCXEO4sbsfk, 2018-03-08, Video/Zusammenfassung)
+## Saarbrücken (Rumgefresse und Neujahrsempfang) | 4.1.18 | Zusammenfassung (NCXEO4sbsfk, Stream 2018-01-04, hochgeladen 2018-03-08, Video/Zusammenfassung)
 https://youtu.be/NCXEO4sbsfk
-Kurzinhalt: Erster Stream 2018 in Saarbrücken: "offizieller Neujahrsempfang" bei Zuschauerinnen zu Hause (drei Mädels), danach Busfahrt und Ess-Challenge in einem Buffet-Restaurant, bei dem nach Gewicht gezahlt wird. Wiki-Artikel "04.01.2018 Saarbrücken (Neujahrsempfang)".
+Kurzinhalt: Erster Stream 2018 in Saarbrücken: "offizieller Neujahrsempfang" bei den Zuschauern Smash und Sissi („Pichuko“) zu Hause, danach Busfahrt und Ess-Challenge in einem Buffet-Restaurant, bei dem nach Gewicht gezahlt wird. Wiki-Artikel "04.01.2018 Saarbrücken (Neujahrsempfang)".
 - [Fakt] Beschreibung – Eskalation jeden Donnerstagabend 18–22 Uhr live, Zuschauer bestimmen den Ort per Spende auf skylinetv.live (GPS-Position, Orts-Abstimmung); Spenden finanzieren "Kampf gegen die Datenvolumenkosten"; Mailadresse "für exe-Dateien, Feedback und Co"; Instagram-Name "hungry_adam_ffm"; Twitter "Adam_Wolke_FFM".
 - [Mechanik] Beschreibung – Aufzeichnungen gibt es auch "mit mitlaufendem Chat" auf der Homepage, zu jedem Stream ein Wiki-Artikel.
 - [Ort] 0:04 – Saarbrücken, Neujahrsempfang in einer Privatwohnung; der Ort wurde von den Zuschauern "für Neujahr" abgestimmt.
 - [Gag] 0:12 – Gastgeberinnen haben "Gaben auf den Tisch gestellt": Süßigkeiten, die in jedem Bundesland anders heißen.
 - [Gag] 0:29 – „eine Banane für drei Leute“.
 - [Gag] 0:38 – Neujahrsvorsätze-Runde: Vorsatz "nicht zu besoffen zum Zug" hat gleich geklappt; Adam: gesünder essen, "weniger essen" – wird im selben Stream gebrochen (6:04).
-- [Gag] 1:16 – Neujahrsanstoßen mit Schnaps; Diskussion über Kinder-/Billig-Sekt ("Robby Bubble") und Prozentzahlen.
-- [Gag] 1:49 – Spiel: Gastgeberin soll "die fünfte CD aus der dritten Reihe" zeigen; Frage nach dem Lieblingsalbum; Adams Lieblingsalbum hat er nur auf Schallplatte, von einer lokalen Band.
+- [Gag] 1:16 – Neujahrsanstoßen mit Crémant (12,5 Prozent). Dem Chat ist das zu wenig: „Trink mal Schnaps und nicht so ein Robby Bubble“. Ein Zuschauer legt fest, alles unter 40 Prozent sei Robby Bubble. Folgerung am Tisch: „Auch der Wodka mit 37,5% ist dann auch nur Kindersekt.“
+- [Gag] 1:49 – Spiel: Gastgeberin soll "die fünfte CD aus der dritten Reihe" zeigen; Frage nach dem Lieblingsalbum; Smash hat sein Lieblingsalbum nur auf Schallplatte, von einer lokalen Band, die er so oft live gesehen hat wie keine andere. Zu einer japanischen Mädelsband im Regal heißt es: „So lustig, wenn es irgendwie so viele Mädels sind und die nennen sich einfach Klaus.“
 - [Gag] 2:48 – Alle schick in Silber/Schwarz angezogen, "wie beim Neujahrsempfang des Bundespräsidenten".
-- [Fakt] 3:12 – Über der Tür hängt eine Flagge mit Unterschrift eines ehemaligen saarländischen Ministerpräsidenten; zweite Flagge: Nauru ("kleinster Inselstaat", Phosphat-Vorkommen aus Vogelkot) – Adam doziert Länderwissen.
+- [Fakt] 3:12 – Über der Tür hängt ein Saarland-Wappen mit der Unterschrift eines ehemaligen Ministerpräsidenten, dazu die Flagge von Nauru. Gastgeber Smash erklärt die Insel: „der drittkleinste Flächenstaat der Erde“, reich an Phosphat durch „vertrocknete Vogel-Exkremente“. Und woher kommt die Liebe zu Nauru? „Einfach, weil es lustig ist.“
 - [Person] 4:14 – Gastgeberin: ihr Highlight der letzten Zeit war der Eskalationsstream mit Malte. (Malte = wiederkehrende Figur/Mod, im Spiel "Walte")
 - [Gag] 4:22 – „hey, der Bus wartet nicht“ – Aufbruch im Laufschritt zum Bus.
 - [Gag] 4:45 – Adam an der Bushaltestelle zu Unbekanntem: „wartest du auch auf den Bus? magst du gerne Äpfel?“
 - [Gag] 5:21 – Busfahrt "in Full HD".
 - [Mechanik] 6:04 – Ess-Challenge im Restaurant: wer am meisten isst, gewinnt; der Chat soll mitbestimmen; bezahlt wird nach Tellergewicht (7:38 "einmal ein Teller wiegen").
-- [Gag] 6:20 – Bedienung bringt Gerichte, die keiner bestellt hat, Verwirrung, wer was bekommt.
-- [Fakt] 9:10 – Statistik vorgelesen: Saarländer kaufen angeblich doppelt so viel (Liter-Flaschen) wie der Rest der deutschen Haushalte.
+- [Gag] 6:20 – Die Bedienung bringt zwei Säfte, weiß nicht mehr, welcher welcher ist, und riecht vor dem Servieren daran. Dann kommen Getränke, die am Tisch niemand wollte: Zuschauer haben im Restaurant angerufen und bestellt. Adam bittet: „Aber wenn noch mal jemand anruft, dann einfach nicht mehr nehmen.“ Und zum Chat: „Immer wieder das Gleiche mit euch.“
+- [Fakt] 9:10 – Statistik vorgelesen: Saarländer verbrauchen im Schnitt angeblich doppelt so viel Maggi wie der Rest der deutschen Haushalte: „Einen Liter pro Jahr.“ Antwort am Tisch: „Ich kaufe mir öfter als einmal im Jahr eine Liter Flasche“.
 - [Gag] 11:25 – Essen landet bei der Biotonne.
-- [Gag] 12:23 – Jemand klaut Adam das Essen vom Teller: „da kann ich einfach mein Essen klauen“.
+- [Gag] 12:23 – Beim Wettessen nach Gewicht klaut Smash Adam das Essen vom Teller. Adam protestiert: „Nein, das gilt nicht. Er kann nicht einfach mein Essen klauen.“ Smash lässt sich die Beute gutschreiben: „Noch weitere 19 Gramm von seinem Teller weg auf mein Konto.“
 - [Gag] 13:01 – „ich bin der Gewinner der Herzen aufgrund von Diebstahl“ / „zweiter Gewinner der Herzen“; Chat meint "Adam hat gewonnen".
 - [Mechanik] 13:17 – Challenge-Regel (mit "Rechtsanwaltskanzlei" geklärt): was vom eigenen Teller verschwindet und gegessen wird, wird abgezogen.
-- [Gag] 13:42 – „das ist als würde es uns nicht schon schlecht genug gehen“ – alle überfressen.
+- [Gag] 13:42 – Völlig überfressen entdecken sie draußen eine Brunnenapotheke: „Als würde es uns nicht schon schlecht genug gehen.“ Es folgt trotzdem „Willkommen bei BrunnenTV!“ und danach der Plan: „Wir gehen jetzt noch Döner essen.“
 - [Idee] Durchsage/Chatzeile: „Gewinner der Herzen aufgrund von Diebstahl!“ (z. B. wenn ein Gegner einem den Platz klaut).
 - [Idee] Weltobjekt: Neujahrs-Flagge von Nauru an einer Haustür; Mini-Event "Ess-Challenge nach Tellergewicht".
 
-## Auschwitz | 11.1.18 | Zusammenfassung (qbkuRuKslQg, 2018-03-10, Video/Zusammenfassung)
+## Auschwitz | 11.1.18 | Zusammenfassung (qbkuRuKslQg, Stream 2018-01-11, hochgeladen 2018-03-10, Video/Zusammenfassung)
 https://youtu.be/qbkuRuKslQg
 Kurzinhalt: Zusammenfassung des Donnerstagsstreams in der Stadt Oświęcim (Auschwitz), Südpolen, mit Sprechertexten aus dem Off: Bahnhof, Buffet-Imbiss, Kaffee am Automaten, Autofahrt mit dem Kameramann durch die Stadt, Altstadt mit Fontäne, Bar mit Tischkicker, am Ende geschlossene Dönerbude. Vollständige Aufzeichnung: fssRLdvwYOA (siehe unten, dort ausführlich).
 - [Fakt] [kein Gag] 0:04 – Der Ort wurde von den Zuschauern abgestimmt; Adam will zeigen, dass Oświęcim eine normale Stadt ist (Image-Problem der Stadt, Gedenkstätte, Fabrikgelände der IG Farben 4:54, Häftlingsbauten 5:19). Neutral als Fakt.
@@ -56,7 +56,7 @@ Kurzinhalt: Zusammenfassung des Donnerstagsstreams in der Stadt Oświęcim (Ausc
 - [Mechanik] 13:08 – Zuschauer fordern, dass Adam zum Schluss zur Dönerbude geht – die ist zu: „ich hab's versucht, tschüssi“.
 - [Idee] Chatzeile/Durchsage: „Ich verstehe 15 Prozent – das ist eine gute Quote!“; Weltobjekt: Bahnübergangs-Lotsin, die per Handzeichen den Zug "durchwinkt".
 
-## Auschwitz | 11.1.18 | komplette Aufzeichnung (fssRLdvwYOA, 2018-03-11, Video/komplette Aufzeichnung 3:47:12)
+## Auschwitz | 11.1.18 | komplette Aufzeichnung (fssRLdvwYOA, Stream 2018-01-11, hochgeladen 2018-03-11, Video/komplette Aufzeichnung 3:47:12)
 https://youtu.be/fssRLdvwYOA
 Kurzinhalt: Kompletter vierstündiger Donnerstagsstream aus Oświęcim (Südpolen) bei Regen und später Schnee: Bahnhof, Buffet-Imbiss, Automatenkaffee, Autotour mit dem polnischen Kameramann Jurek, Altstadt mit Fontäne/BrunnenTV, Bar mit Tischkicker und Shots, Spendenrennen um Kapstadt (Südafrika) – das Minimum wird erreicht, der nächste Stream geht nach Kapstadt. Ende vor der geschlossenen Dönerbude.
 - [Gag] 0:21 – Begrüßung: „hey Party People … an diesem feuchtfröhlichen Januar“ (Transkript "hey bibel"); "party people" ist Adams Dauer-Anrede an die Zuschauer (z. B. 1:20:28 "Party Bibel", 13:34).
@@ -208,7 +208,7 @@ Kurzinhalt: Kompletter vierstündiger Donnerstagsstream aus Oświęcim (Südpole
 - [Idee] Chatzeilen: "Döner, Döner, Kicker!", "BRUNNEN TV!!!!!", "Adam in Polen angekommen, schon klingelt das Auto".
 - [Idee] Mechanik: Spendenziel mit Mindestsumme für Fernreise (Kapstadt), Freudenausbruch beim Erreichen; Spenden "pro 100 Gramm = 40 Minuten Stream".
 
-## Kapstadt | 18.-20.1.18 | Zusammenfassung über ALLE 3 STREAMS (KgxbC_v_Z24, 2018-03-13, Video/Zusammenfassung)
+## Kapstadt | 18.-20.1.18 | Zusammenfassung über ALLE 3 STREAMS (KgxbC_v_Z24, Stream 2018-01-20, hochgeladen 2018-03-13, Video/Zusammenfassung)
 https://youtu.be/KgxbC_v_Z24
 Kurzinhalt: Zusammenfassung der drei Kapstadt-Streams (Hauptstream am Donnerstag, Bonusstream mit Cynthia, Bonusstream Sightseeing am Samstag): Signal Hill über der Stadt, Gespräche über Wasserknappheit und Kriminalität, Sea Point, Restaurant mit afrikanischen Gerichten und Live-Band, Bo-Kaap, Hop-on-Hop-off-Bustour, Waterfront, Century City. Beschreibung verweist auf Trailer und Making-of.
 - [Fakt] Beschreibung – Drei Streams: Hauptstream, "1. Bonusstream mit Cynthia", "2. Bonusstream Sightseeing"; eigener Trailer und Making-of; Spendenaufruf "um die erweiterten Kosten reinzuholen"; Slogan "Jedes Mal woanders!".
@@ -261,7 +261,7 @@ Kurzinhalt: Zusammenfassung der drei Kapstadt-Streams (Hauptstream am Donnerstag
 - [Idee] Weltobjekt: großer gelber Bilderrahmen als Fotopunkt; Parkwächter in Warnweste neben parkenden Autos; Tafelberg mit "Tischtuch"-Wolken.
 - [Idee] Chatzeile: „lekker!“ für alles; „der Boden ist Lava!“.
 
-## Düsseldorf (Japan-Shop, Kneipe; mit Zuschauer hollaender) | 25.1.18 | komplette Aufzeichnung (mfL9SKugyqo, 2018-03-14, Video/komplette Aufzeichnung 3:57:47)
+## Düsseldorf (Japan-Shop, Kneipe; mit Zuschauer hollaender) | 25.1.18 | komplette Aufzeichnung (mfL9SKugyqo, Stream 2018-01-25, hochgeladen 2018-03-14, Video/komplette Aufzeichnung 3:57:47)
 https://youtu.be/mfL9SKugyqo
 Kurzinhalt: Kompletter Donnerstagsstream in Düsseldorf bei Dauerregen, eine Woche nach Kapstadt. Mit dem Zuschauer "Holländer" (Lehrer, in Leverkusen geboren) als Guide: Immermannstraße/Japan-Viertel, Asia-Supermarkt mit japanischen Süßigkeiten, Raterunde, Kö, Kö-Bogen-Baustelle, Tesla- und Apple-Store, Altstadt mit Kneipe und dem scharfen Düsseldorfer Getränk "Stress", Lego-Geschenk eines Spenders, Rheinturm-Lichtuhr; Spendenrennen gewinnt "Nürnberg mit Mister Monster Jam".
 - [Gag] 0:23 – Begrüßung: „Party People, wenn ihr euch wünscht, dass es nach Düsseldorf geht, dann fliege ich einfach mal zwölfeinhalb Stunden von Kapstadt nach Düsseldorf – und zwei Tage später wieder zurück“.
@@ -273,7 +273,7 @@ Kurzinhalt: Kompletter Donnerstagsstream in Düsseldorf bei Dauerregen, eine Woc
 - [Fakt] 2:17 – Adam besitzt "genau eine SIM-Karte" (Witz); heute zweimal Telekom, Vodafone, O2.
 - [Ort] 4:16 – Start "tendenziell wie immer am Hauptbahnhof", dann Immermannstraße (Japan-Viertel).
 - [Fakt] 5:05 – Stadtsparkasse Düsseldorf hat einen Japan-Counter mit japanischen Schriftzeichen; Adam hat diesmal genug Geld abgehoben, weil er "die Kosten eines Streams immer unterschätzt" hat.
-- [Ort] 5:39 – Bubble-Tea-Laden (in Frankfurt seien die vor sechs Jahren alle eingegangen), immer voll; Treffen mit Julian (aus dem Solingen-Stream).
+- [Ort] 5:39 – Bubble-Tea-Laden (in Frankfurt sei das „alles vor sechs Jahren schon eingestellt worden“), immer voll; Treffen mit Julian (aus dem Solingen-Stream).
 - [Ort] 9:01 – Japanische Buchhandlung "Nippon"; 16:10 Düsseldorf hat die größte japanische Community Deutschlands, vielleicht Europas.
 - [Fakt] 9:50 – Adam rennt immer: hat gelesen, kleine und mittelgroße Menschen leben lange, wenn sie schnell rennen – „deswegen renne ich wie ein Gestörter durch Frankfurt“.
 - [Mechanik] 10:55 – Chat-Raten: welche Fächer unterrichtet der Holländer? Format "Fach & Fach", Adam sucht mit Strg+F; Gewinner bekommt "die japanische Buchhandlung komplett" (Witz).

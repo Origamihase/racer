@@ -1723,7 +1723,7 @@ Kurzinhalt: 81. Livestream im Wohnplatz Sülze (Kürten): Waldspaziergang, Bauer
 - [Person] Jurek (Kamera-Ehrenmann), !CF (Sprachstudio), Zuschauer Lukas (LSDSL Fortran, bekam Autogramm); Willi und Margareta (Frauentausch-Familie) [kein Gag] (Privatpersonen)
 - [Mechanik] Ankündigung: Adam darf für einige exklusive Termine den Ort selbst bestimmen
 - [Ort] Kunstprojekt „Stoning Roll“: GNSS-getrackter 130-kg-Stein wird für den Frieden um die Welt gerollt
-- [Mechanik] Ortsspenden: „Eurofurence 24 mit NussStulle“ 83 €, „Bei mir Zuhause“ (angeblicher Meister Propper) 35 €, „!CF vs. Adam“, „Eurofurence 24 ohne NussStulle“, „Altschauerberg 8 91448 Emskirchen“, „Emskirchen (Rainer W. als Guide)“; Summe 136,42 €, bereinigt 114,64 €
+- [Mechanik] Ortsspenden: „Eurofurence 24 mit NussStulle“ 83 €, „Bei mir Zuhause“ (angeblicher Meister Propper) 35 €, „!CF vs. Adam“, „Eurofurence 24 ohne NussStulle“, „Altschauerberg, Emskirchen“, „Emskirchen (Rainer W. als Guide)“; Summe 136,42 €, bereinigt 114,64 €
 - [Ort] Altschauerberg/Emskirchen-Ortsspenden mit Bezug auf „Rainer“ [kein Gag] (Spott über Privatperson)
 - [Fakt] Streamkosten 319,06 €
 - [Idee] Rollender Riesenstein als Hindernis

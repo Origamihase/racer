@@ -1,6 +1,6 @@
 # Befunde Paket 20
 
-## Berchtesgaden (Lost Place Hotel, Obersalzberg) | 26.10.17 | Zusammenfassung (7eHTOjdFKI0, 2017-12-02, Zusammenfassung)
+## Berchtesgaden (Lost Place Hotel, Obersalzberg) | 26.10.17 | Zusammenfassung (7eHTOjdFKI0, Stream 2017-10-26, hochgeladen 2017-12-02, Zusammenfassung)
 https://youtu.be/7eHTOjdFKI0
 Kurzinhalt: Donnerstagsstream in Berchtesgaden: Adam sammelt auf Zuschauerwunsch 20 Fakten über Berchtesgaden bei Passanten, findet zwei Brunnen, zeigt vorab aufgezeichnete Aufnahmen aus dem Lost Place "Hotel Geiger" und aus dem Führersperrgebiet am Obersalzberg, packt ein Lunchpaket aus und wird von skurrilen Spenden unterbrochen.
 - [Fakt] Beschreibung: "Eskalation jeden Donnerstagabend 18-22 Uhr LIVE wo ihr mich hinschickt", Infos auf skylinetv.live inkl. GPS-Position, Orts-Abstimmung für nächsten Donnerstag "und Nudes!"; Mailadresse "für exe-Dateien, Feedback und Co"; Spenden als "Kampf gegen die Datenvolumenkosten".
@@ -41,96 +41,96 @@ Kurzinhalt: Donnerstagsstream in Berchtesgaden: Adam sammelt auf Zuschauerwunsch
 - [Idee] Mini-Aufgabe "20 Fakten sammeln": Passanten ansprechen, Fakten-Zähler (Spielmechanik).
 - [Idee] Brunnen-Rubrik: Brunnenfigur-Psychologie („Mutter, die nur Wasser ausschüttet“) als BrunnenTV-Kommentarstil.
 
-## Augsburg (Sauf-Tour mit Malte) | 2.11.17 | Zusammenfassung (H-UyQWIEqDo, 2017-12-24, Zusammenfassung)
+## Augsburg (Sauf-Tour mit Malte) | 2.11.17 | Zusammenfassung (H-UyQWIEqDo, Stream 2017-11-02, hochgeladen 2017-12-24, Zusammenfassung)
 https://youtu.be/H-UyQWIEqDo
 Kurzinhalt: Adam und Malte ("Jurist Malte") machen am Abend vor Adams Geburtstag eine Cocktail-Tour durch Augsburg: Berufsquiz mit Passanten, Pizza-Tippspiel, Vogeltor, Augsburger Puppenkiste, Bars, ein ausgeschalteter Brunnen und um Mitternacht Geburtstagsglückwünsche.
-- [Person] 0:08 – Malte als Begleiter, im Stream "Jurist Malte" (hat Jura studiert, Promotionsstudent); die Zuschauer sind begeistert von Malte. (Im Spiel: Walte)
+- [Person] 0:08 – Malte als Begleiter, im Stream "Jurist Malte" (hat Jura studiert, Promotionsstudent); laut Off-Sprecher sind die Live-Zuschauer „begeistert von Maltes Leckkünsten“ (0:49). (Im Spiel: Walte)
 - [Gag] 0:16 – Straßenbahn blockiert den Weg.
 - [Ort] 0:23 – Kurze Pause bei McDonald's.
-- [Ort] 0:59 – Leerstehender Laden: früher ein "typischer Woolworth-Laden" mit allem unter einem Dach; Passant soll beschreiben, wie es dort gerochen hat ("tödliche Mischung ... Plastik").
+- [Ort] 0:59 – Leerstehender Laden: früher ein "typischer Woolworth-Laden" mit allem unter einem Dach; Passant soll beschreiben, wie es dort gerochen hat („eine ziemliche Mischung zwischen Plastik, Leder und allem Möglichen“).
 - [Gag] 1:30 – Adam liest den Chatverlauf des "einzigen Zuschauers" aus dem vorherigen Donnerstagsstream vor: „Ich bin dein einziger Zuschauer hier“, „107 Zuschauer, ich bin auch noch da“ – „Danke an mich“.
 - [Gag] 2:16 – Adam fragt, was ihm drohen würde, wenn er einen Kasten einfach mitnimmt („wäre das Diebstahl?“) – Malte als Jurist soll es beurteilen.
-- [Fakt] 3:19 – Passant grüßt seine Mama.
-- [Brunnen] 3:28 – Malte erzählt von einem Brunnen in Augsburg, der damals aus war.
+- [Fakt] 3:19 – Ein Passant grüßt seine Mama, sein Begleiter legt nach: „Und ich grüße auch seine Mama.“
+- [Brunnen] 3:28 – Malte hat sich „eine Liste rausgesucht mit allen Brunnen in Augsburg“. Der erste, an dem sie vorbeikommen, steht darauf und ist aus: „Der war aber damals auch schon aus.“
 - [Mechanik] 3:35 – Spontanes Berufsquiz: Passanten raten, was Malte von Beruf macht (Lehrer? Maurer? Kindergarten?) – richtig: Jura studiert.
-- [Ort] 4:35 – Bar "Peaches" (Hörfehler): Cocktails namens "Orgasmus", "Multipler Orgasmus", "Zombie".
+- [Ort] 4:35 – Bar „Peaches“ (die Bedienung stellt sich vor mit „Ich bin Frau Peaches.“): Cocktails namens "Orgasmus", "Multipler Orgasmus", "Zombie".
 - [Mechanik] 5:25 – Zuschauer schicken Geld für Pizza; die Pizza wird bestellt.
-- [Mechanik] 6:55 – Pizza-Tippspiel: Chat schätzt die Lieferzeit in Minuten und Sekunden; Gewinner "Rudi Buddeln" mit 7:25.
-- [Gag] 6:37 – „Überstimmen YouTube-Algorithmus“ / 102 Zuschauer.
-- [Gag] 7:44 – Adam stellt etwas (Poller/Gegenstand) um; ein Anwohner droht mit Polizei; Diskussion "als besoffener Jurist"; „keine Polizei – mein Herz war genauso wie vorher“.
+- [Mechanik] 6:55 – Pizza-Tippspiel: Der Chat schätzt mit Ja oder Nein plus Minuten und Sekunden, wie lange Malte braucht, um seine Pizza aufzuessen, und ob er es überhaupt schafft. Er braucht 7:15, „Rudi Buddeln“ gewinnt mit dem Tipp 7:25.
+- [Gag] 6:37 – Malte singt laut drauflos, um den YouTube-Algorithmus auszutricksen: „Oh Chat, bitte sing mit. Oh Chat, bitte spendet mehr.“ Der „Malte-dicht-Counter“ im Chat steht da schon bei 102.
+- [Gag] 7:44 – Adam und Malte bringen einen mitgenommenen Absperr-Poller zurück. Ein Anwohner droht mit der Polizei, „weil wir das einen Meter weiter nach rechts gepackt haben“. Adam: „Was sagst du als Jurist dazu, als besoffener Jurist?“; „keine Polizei – mein Herz war genauso wie vorher“.
 - [Ort] 9:00 – Vogeltor in Augsburg ("4,7 Sterne auf Google Maps"), Teil der ehemaligen Stadtmauer, früher Einlass in die Jakobervorstadt.
 - [Brunnen] 9:49 – Nach langem Weg durch Gässchen findet Malte einen Brunnen, den er zeigen wollte – auch dieser ist aus; Malte wollte damals selbst eine BrunnenTV-Parodie mit dem Handy machen.
 - [Gag] 10:22 – „Hallo Katze!“ – Katze begleitet sie.
-- [Ort] 10:58 – Augsburger Puppenkiste (Museumsnacht, nach 20 Uhr geöffnet); Schild "Bitte Ruhe vor dem Lokal" – „waren wir jemals laut?“
-- [Ort] 11:22 – Lokal mit Kahnfahrt-Empfehlung, Winterkarte; Rockkneipe; "Haifischbar" erwähnt.
-- [Person] 11:55 – Barbetreiber/Eigentümer grüßt die Zuschauer, gibt seine Karte mit Handynummer.
-- [Gag] 13:03 – Zitrone ins Getränk = "die Zitrone, Insider".
-- [Mechanik] 13:11 – Zuschauer stimmen ab, wohin Adam und Malte nach dem Irish Pub gehen (65 Prozent gewonnen); Trink-Challenge "vier Minuten Zeit".
+- [Ort] 10:58 – Augsburger Puppenkiste mit Puppentheatermuseum, „nachts, wo sie eh nicht geöffnet hat“; Schild „Nach 20 Uhr bitte Ruhe vor dem Lokal“ – „Mal ganz ehrlich, waren wir in diesem Stream jemals laut?“
+- [Ort] 11:22 – Ausgeh-Tipps von Passanten: das Lokal „Kahnfahrt“ (schöne Lage, Winterkarte), „Bobs“ („in Augsburg eh legendär“), eine „totale Rockkneipe“, die „Haifischbar“ und das „Anna Pam“.
+- [Person] 11:55 – Ein Gast im Pub „Murdochs“ nimmt sich das Mikrofon, spielt Reporter („Gibt keine bessere Stadt als Augsburg“) und gibt zurück „an den eigentlichen Eigentümer dieses ganzen Geschehens“, also an Adam. Der lässt ihm seine Visitenkarte da: „Da ist auch zufällig meine Handynummer drauf.“
+- [Gag] 13:03 – Flachwitz im Irish Pub: Wenn man da „so eine Zitrone“ reinpackt, „ist die Zitrone dann ein Insider“ (gemeint ist: in Cider).
+- [Mechanik] 13:11 – Zuschauer stimmen ab, wohin Adam und Malte nach dem Irish Pub gehen (65 Prozent gewonnen); Trink-Challenge „10 Minuten! Zeit läuft“. Es klappt: „Innerhalb von 10 Minuten.“ – „Krass. Glückwunsch.“
 - [Ort] 13:37 – Augsburger Puppentheatermuseum "Die Kiste" ("von Wünschen und Verwünschungen"); Adam: die Puppen seien "übertrieben hässlich".
 - [Fakt] 14:19 – Regelung in Augsburg: ab 23 Uhr dürfe man draußen keinen Drink trinken; Trick: Becher to go.
-- [Gag] 14:49 – Dialekt-Raten bei Passanten ("soll Berlinerisch sein").
+- [Gag] 14:49 – Malte verfällt beim To-go-Cocktail in einen rätselhaften Dialekt. Adam fragt nach, Malte: „Das soll berlinerisch sein.“
 - [Fakt] 16:38 – Adam hat am Tag nach dem Stream (also am 3. November) Geburtstag; um Mitternacht gratuliert der Chat.
 - [Gag] 17:12 – Subway hat ihm zum Geburtstag einen Gratis-Cookie geschenkt.
 - [Gag] 18:09 – „Warum macht man hier einfach ein Disco-Licht, obwohl hier überhaupt nichts ist?“
-- [Brunnen] 18:27 – Steinbrunnen: Adam will trotz allem einen BrunnenTV-Kommentar; Malte macht eine eigene Version: „Ich bin der Schönbrunn und bin gut drauf.“
+- [Brunnen] 18:27 – Steinbrunnen: Der Brunnen ist aus, Malte kommentiert ihn trotzdem für BrunnenTV: „dann seht ihr euch so einen Stein an“, „Schön, schöner Stein!“, und verliert dabei sein Getränk. Auf Chat-Wunsch folgt „eine Adam-Version“ als Reim: „ich bin der Schönbrunnen und bin heute gut drauf.“
 - [Gag] 19:17 – Polizei fährt im Hintergrund vorbei, während sie filmen – und fährt wieder.
-- [Fakt] 20:12 – Abschluss: „Was für ein Besäufnis.“ Outro: abonnieren, donnerstags ab 18 Uhr live.
+- [Fakt] 20:12 – Abschluss: „Was für ein Besäufnis.“ Outro: „Abonniere diesen Kanal, um live donnerstags ab 18 Uhr dabei zu sein. Und Adam auch nüchtern zu erleben.“
 - [Idee] Figur Walte als Begleiter mit "Juristen-Gutachten"-Sprechblasen („Juristisch gesehen ...“) bei kleinen Regelverstößen (Chatzeile/Durchsage).
-- [Idee] Chat-Tippspiel: Lieferzeit der Pizza schätzen (Minispiel).
+- [Idee] Chat-Tippspiel: schätzen, wie schnell Malte seine Pizza aufisst (Minispiel).
 - [Idee] Chatzeile: „Ich bin dein einziger Zuschauer hier“ als Gag bei niedriger Zuschauerzahl.
 - [Idee] Weltobjekt: Brunnen, der aus ist (Herr Schönnbrun enttäuscht).
 
-## Augsburg (Sauf-Tour mit Malte) | 2.11.17 | komplette Aufzeichnung (hVvaesQ4uh0, 2017-12-24, komplette Aufzeichnung)
+## Augsburg (Sauf-Tour mit Malte) | 2.11.17 | komplette Aufzeichnung (hVvaesQ4uh0, Stream 2017-11-02, hochgeladen 2017-12-24, komplette Aufzeichnung)
 https://youtu.be/hVvaesQ4uh0
 kein Transkript.
 - [Fakt] Beschreibung: Länge 6:08:03. „Kurz vor dem Geburtstag unternimmt Adam mit Malte eine Cocktail-Tour durch Augsburg. Es sollte das letzte sein, woran sie sich an diesem Abend erinnern.“
 
-## Köln (mit Julian Schlichting) | 9.11.17 | komplette Aufzeichnung (JntdW7LG-h4, 2018-01-01, komplette Aufzeichnung)
+## Köln (mit Julian Schlichting) | 9.11.17 | komplette Aufzeichnung (JntdW7LG-h4, Stream 2017-11-09, hochgeladen 2018-01-01, komplette Aufzeichnung)
 https://youtu.be/JntdW7LG-h4
 kein Transkript.
 - [Fakt] Beschreibung: Länge 4:12:56. Adam und Julian besuchen in Köln Studiogelände und aktuelle/ehemalige Drehorte von TV Total, Neo Magazin Royale und Co.
 
-## Köln (mit Julian Schlichting) | 9.11.17 | Zusammenfassung (98W60YgYYrU, 2018-01-02, Zusammenfassung)
+## Köln (mit Julian Schlichting) | 9.11.17 | Zusammenfassung (98W60YgYYrU, Stream 2017-11-09, hochgeladen 2018-01-02, Zusammenfassung)
 https://youtu.be/98W60YgYYrU
 Kurzinhalt: TV-Studiotour durch Köln mit Julian Schlichting als Guide: WDR-Studio, Kölner Dom, Drehort "Köln 50667", Hohenzollernbrücke, Lanxess Arena, ehemaliges TV-Total-Studio (Schanzenstraße), Brainpool-Gelände, Studio des Neo Magazin Royale in Ehrenfeld (Handy im Taxi verloren) und Abschluss am Hauptbahnhof.
 - [Fakt] 0:04 – Intro: „SkylineTV LIVE, jeden Donnerstag von 18 bis 22 Uhr, heute aus Köln“ – Motto: auf den Spuren deutscher Fernsehgeschichte.
 - [Person] 0:11 – Julian Schlichting als Guide (tritt in Trash-TV-Shows auf, z. B. Laienrolle "depressiver Schlafwandler" in einer Klinik-Serie vor drei Wochen); hat Stefan Raab dreimal getroffen.
 - [Ort] 0:11 – Startpunkt WDR-Studio Köln; dann Domplatte/Kölner Dom.
-- [Fakt] 0:47 – Julian erzählt von einer Schlägerei, die er erlebt und angezeigt hat. [kein Gag]
-- [Gag] 1:34 – Julian: in der Großstadt laufen alle aneinander vorbei, "weil niemand sich anguckt".
+- [Fakt] 0:47 – Julian erzählt von seiner ersten und einzigen Schlägerei in einem McDonald's am Dom. Er hat sie nicht angezeigt, sondern selbst angezettelt. [kein Gag]
+- [Gag] 1:34 – Ein Passant ist erst seit einer Stunde in Köln und findet die Leute hier schon ganz anders. Woher er das nach einer Stunde wisse? „Weil niemand mich anguckt. Ich meine, guck mal, wie ich rumlaufe.“
 - [Ort] 1:44 – Drehort der RTL-2-Serie "Köln 50667".
-- [Ort] 2:16 – Hohenzollernbrücke mit Liebesschlössern: „was ist nur los mit euch ... ihr seid verliebt“ / Brücke, die "unter der Last der vielen Schlösser zusammenbricht".
-- [Person] 2:34 – Zuschauer Kevin kommt spontan hinzu, obwohl Adam ihm vorab gesagt hatte, dass schon Julian als Guide eingeplant ist; Kevin macht Sportübungen mitten auf dem Weg, spricht über einen möglichen Livestream aus Jordanien (er ist dort zehn Tage), verschwindet dann.
-- [Gag] 3:53 – „Habt ihr noch eine Banane?“
+- [Ort] 2:16 – Hohenzollernbrücke mit Liebesschlössern: Die Schlösser hängen ihm zu ordentlich: „Hört doch mal auf, hier so rational zu sein. Ihr seid verliebt, meine Fresse.“ / Brücke, die "unter der Last der vielen Schlösser zusammenbricht".
+- [Person] 2:34 – Zuschauer Kevin kommt spontan hinzu, obwohl Adam ihm vorab gesagt hatte, dass schon Julian als Guide eingeplant ist; Kevin mischt sich mit Adam unter eine Sportgruppe (2:50), spricht über einen möglichen Livestream aus Jordanien (er ist dort zehn Tage), verschwindet dann.
+- [Gag] 3:53 – Adam und Julian feuern am Rhein offenbar vorbeikommende Läufer an: „Go, go, go, das schafft ihr noch. Hier ist auch ne Banane.“ – „Die werden schneller, ne?“
 - [Gag] 4:00 – Schon wieder Polizei: Polizisten steigen aus, gehen aber nur zum Kofferraum.
 - [Ort] 4:09 – Lanxess Arena: Ein Shakira-Konzert wurde am Vortag kurzfristig abgesagt (Stimmbänder).
-- [Mechanik] 4:26 – Spenden-Aufgabe: Adam soll eine Minute lang laut singen (20 Euro) – er singt „Zweite Liga ist dabei!“ in Dauerschleife.
-- [Ort] 4:59 – Taxi zum Hohenzollernring; Taxifahrer erzählt (arbeitete bei Lidl, mag Karneval nicht).
+- [Mechanik] 4:26 – Spenden-Aufgabe: Adam soll eine Minute lang laut singen (20 Euro) – er singt „Zweite Liga, Kölle ist dabei“ in Dauerschleife.
+- [Ort] 4:59 – Taxi zum Hohenzollernring; vorher suchen sie einen Taxiplatz und plaudern mit Passanten („er arbeitet bei Lidl und ich arbeite bei Aldi“), die auf die Frage nach Karneval mit dem Elften Elften antworten.
 - [Ort] 6:15 – Legendärer TV-Total-Kiosk bzw. Galerie mit Eistüte auf dem Dach; Fahrt durch frühere Drehorte (Harald-Schmidt-Show-Umfeld).
-- [Fakt] 6:40 – Regionale Spezialität "Leberwurst Osnabrück" (Hörfehler, unklar).
-- [Gag] 8:07 – Adam und Julian tun so, als wären sie gerade bei TV Total angekommen und völlig erstaunt.
+- [Fakt] 6:40 – Auf die Frage nach regionalen Spezialitäten fällt nur „Leberwurst aus Osnabrück“. Dann bekommt Julian im Taxi ein „Berchtesgadener Busserl“ (Nougatpraline), das Adam aus Berchtesgaden aufgehoben hat: „Genieß das, das war echt teuer. Du musst genießen.“
+- [Gag] 8:07 – Im TV-Total-Kiosk stellen Adam und Julian die alte Rubrik nach: gerade reingekommen, „völlig erstaunt, dass die Kamera läuft“, dann die Frage „Was schauen Sie am Wochenende?“ – „Ja, also ich guck mal einen Film an mit Tom Hanks.“
 - [Gag] 9:55 – Zuschauer schicken immer wieder Pakete, obwohl Adam sie nicht mitschleppen kann: „Wie soll ich denn diesen ganzen Ultra-HDTV-Fernseher denn jetzt mit nach Hause nehmen?“ (mit Whisper geprüft)
 - [Ort] 10:18 – Schanzenstraße, ab 2003 TV-Total-Studio; Brainpool-Gelände, Schlag-den-Star-Studio (20 Meter links vom Haupteingang); im alten TV-Total-Studio jetzt Luke Mockridge.
-- [Fakt] 10:44 – Gerade 68 Zuschauer live.
-- [Gag] 11:00 – Idee, "Brötchen 2.0" zu machen (Anspielung auf früheren Gag), zwei leere Dönerläden.
+- [Fakt] 10:44 – Gerade 260 Zuschauer live. Julian soll für die neuen Zuschauer noch einmal seine Begegnung mit Stefan Raab erzählen („Das hast du schon 20 Mal erzählt“), aber erst später: „Lass die Leute doch erstmal heiß machen, damit wir noch Werbung zeigen können.“
+- [Gag] 11:00 – Idee fürs „Matschbrötchen 2.0“: „zwei leere Dönerfladen“ kaufen und darin Schaumküsse zerdrücken.
 - [Fakt] 12:35 – Julian: das Warm-up bei der "heute-show" war das unangenehmste, das er erlebt hat (zeigt Unfallvideos, um Lacher einzufangen).
-- [Gag] 14:21 – Ein Brötchen für 12 Euro gekauft / Dönerbrot zum Aufklappen – „das ist doch das Widerlichste“.
+- [Gag] 14:21 – Matschbrötchen 2.0: Für „ein, zwei Euro“ kaufen sie Dönerbrot „zum Aufklappen“, legen die Schaumküsse hinein und drücken zu: „Drei, zwei, eins.“ – „Das ist doch das Widerlichste.“ Weil Julian das nicht kennt, heißt es: „Du kommst echt aus vermögendem Hause.“
 - [Ort] 15:00 – Taxi nach Ehrenfeld zum Studio/Gelände des Neo Magazin Royale; Gesprächsthemen: Arztbesuche, Domian, Julians verstorbene Kindheitskatze.
 - [Gag] 15:29 – „Wo ist Adams Handy?“ – Handy im Taxi verloren; Suche auf dem Privatgelände, Julian übernimmt Mikro und geht weg, um wegen der hellen Kameralampe nicht aufzufallen.
-- [Gag] 16:42 – Auf dem Gelände geben sie sich als "die neue Praktikantin für drei Wochen" aus; Buchhalterin "Sybille" erwähnt.
-- [Ort] 17:12 – Zwischenstopp an einem Platz, den Jan Böhmermann ständig hochlobt; dann Hauptbahnhof.
-- [Person] 17:29 – Ein bekannter Zuschauer schaut erneut ungeplant vorbei.
+- [Gag] 16:42 – Auf dem Studio-Gelände treffen sie Florentin Will vom Neo Magazin Royale. Adam behauptet, sie würden dort morgen vorgestellt, „Über Sibylle“. Antwort: „Ich weiß nicht, wovon ihr redet.“ Die Ausrede danach: „Bimbam hat gesagt, wir sind die neuen Praktikanten für drei Wochen. Wieso hat Bimbam denn gelogen?“ Und: „Irgendwo gibt es doch irgendeine Buchhalterin, die heißt Sibylle.“
+- [Ort] 17:12 – Zwischenstopp am Kebapland, das Jan Böhmermann ständig hochlobt („Ist Jan Böhmermann da und deswegen ist es so voll?“); dann Hauptbahnhof.
+- [Person] 17:29 – Zuschauer Kevin schaut erneut ungeplant vorbei und entschuldigt sich, weil er Julian vorhin nicht begrüßt hatte: „Julian, tut mir leid, ich habe es noch gehört. War keine Absicht.“
 - [Fakt] 17:43 – Outro: „Bei SkylineTV LIVE besucht Adam jedes Mal einen anderen Ort live im Stream.“
 - [Idee] Weltobjekt: Brücke voller Liebesschlösser, Durchsage „Ihr seid verliebt, meine Fresse!“
 - [Idee] Mechanik "Handy verloren": Navi fällt kurz aus, Spieler muss es im Taxi zurückholen.
 - [Idee] Spendenaktion "eine Minute laut singen" als Chat-Gebot.
 
-## Danzig | 16.11.17 | Zusammenfassung (M3eXZ3FXdUs, 2018-01-03, Zusammenfassung)
+## Danzig | 16.11.17 | Zusammenfassung (M3eXZ3FXdUs, Stream 2017-11-16, hochgeladen 2018-01-03, Zusammenfassung)
 https://youtu.be/M3eXZ3FXdUs
 Kurzinhalt: Donnerstagsstream in Danzig (Polen): Adam zeigt Passanten ein skurriles polnisches Kinderspiel mit Kloschüssel, kauft im Süßigkeitenladen polnische Süßigkeiten, ist mit Camille unterwegs, fährt Riesenrad, macht mehrsprachiges BrunnenTV am Neptunbrunnen und isst zum Schluss Pierogi.
 - [Fakt] 0:07 – Intro: „SkylineTV LIVE aus Danzig, wie immer mit dem Livechat in Adams Ohr.“
 - [Gag] 0:17 – Adam hat beim Shoppen ein "komisches Spiel" mit Kloschüssel gefunden (Kinderspielzeug, Klopapierrolle dreht sich) und fragt Polen: „was ist das hier eigentlich für komische kranke Scheiße?“ – Antwort immer wieder: „Das ist für Kinder.“
-- [Gag] 0:41 – Zu einem Paar, das gleichzeitig redet: „Ihr seid nicht zusammengewachsen, keine siamesischen Zwillinge.“
+- [Gag] 0:41 – Zu einem Paar, das gleichzeitig redet: „Ihr seid nicht zusammengewachsen, keine siamesischen Zwillinge.“ [kein Gag]
 - [Gag] 2:23 – „Wirklich jedes Wort klingt gleich“ (Polnisch für Adam).
 - [Fakt] 3:47 – Typisch polnisch: etwas, das auf Hochzeiten gespielt wird (Spiel/Musik).
 - [Ort] 4:30 – Süßigkeitenladen mit vielen deutschen Süßigkeiten (z. B. Milchmäuse "gibt es doch sonst nur bei Aldi"); polnische Süßigkeiten der Marke Wawel.
@@ -159,12 +159,12 @@ Kurzinhalt: Donnerstagsstream in Danzig (Polen): Adam zeigt Passanten ein skurri
 - [Idee] BrunnenTV-Mechanik: Chat wählt die Sprache der Brunnen-Vertonung.
 - [Idee] Riesenrad als Aussichtspunkt mit 15-Minuten-Gebot.
 
-## Danzig | 16.11.17 | komplette Aufzeichnung (dEbgyKT-xbo, 2018-01-05, komplette Aufzeichnung)
+## Danzig | 16.11.17 | komplette Aufzeichnung (dEbgyKT-xbo, Stream 2017-11-16, hochgeladen 2018-01-05, komplette Aufzeichnung)
 https://youtu.be/dEbgyKT-xbo
 kein Transkript.
 - [Fakt] Beschreibung: Länge 4:17:24. „Kecke Polen und Touristen lassen sich nicht lumpen, live mit Adam zu quatschen. Auf einem Riesenrad zeigt Adam allen Partypeoplen die Stadt.“
 
-## Bochum (Weihnachtsmarkt, Bermuda-Dreieck) | 23.11.17 | Zusammenfassung (iuLY_5R3ZRc, 2018-01-06, Zusammenfassung)
+## Bochum (Weihnachtsmarkt, Bermuda-Dreieck) | 23.11.17 | Zusammenfassung (iuLY_5R3ZRc, Stream 2017-11-23, hochgeladen 2018-01-06, Zusammenfassung)
 https://youtu.be/iuLY_5R3ZRc
 Kurzinhalt: Adam ist mit Chatter und Stammzuschauer NussStulle als Guide in Bochum: Rathausglocke, Eröffnung des Weihnachtsmarkts mit fliegendem Weihnachtsmann, Mittelaltermarkt mit Schmied, Highlight-Sprecher Johannes Lehmann singt Kelly Family, City Skyliner, Bermuda-Dreieck und Currywurst-Bude mit Chilipulver.
 - [Fakt] Beschreibung: erster Weihnachtsmarkt in der Geschichte von SkylineTV LIVE; Guide auf Zuschauerwunsch: Chatter "NussStulle"; "noch mehr alte Bekannte" kommen dazu.
@@ -175,7 +175,7 @@ Kurzinhalt: Adam ist mit Chatter und Stammzuschauer NussStulle als Guide in Boch
 - [Gag] 1:00 – Von einem verspäteten Eröffnungsfeuerwerk überrascht – „Eskalation!“
 - [Mechanik] 1:22 – Zuschauer "Bittersweet" spendiert gebrannte Mandeln; weil der Spender die Spende versteuern muss, will Adam eine Quittung – „was ist denn das für eine geile Quittung hier“ (fünf Euro für Mandeln).
 - [Ort] 3:07 – Fliegender Weihnachtsmann kommt nach fast 15 Minuten Verspätung (Show über dem Weihnachtsmarkt).
-- [Gag] 3:15 – Fahrgeschäft/Hochgondel: „Ich hab die Hose voll, denn ich bin 20 Meter über dem Erdboden – das Ding wackelt“; die Sparkasse Bochum hatte keine Lust, etwas Festes zu installieren.
+- [Gag] 3:15 – Fahrgeschäft/Hochgondel: die Hose ist voll, „denn ich bin 20 Meter über dem Erdboden. Das Ding wackelt.“; die Sparkasse Bochum hatte keine Lust, etwas Festes zu installieren.
 - [Person] 4:01 – Zuschauerin Cassandra kommt hinzu und bringt ein Geschenk ihrer siebenjährigen Tochter (eine Zeichnung von Adam: „ich besser dargestellt als ich wirklich aussehe“). (Name passt zur Stimme "Fräulein Kassandra" – nur als Hinweis.)
 - [Ort] 4:54 – Mittelaltermarkt: Eierpunsch mit Schuss Amaretto.
 - [Mechanik] 5:15 – Spende inklusive Gebühren für Adams Geschenk.
@@ -202,17 +202,17 @@ Kurzinhalt: Adam ist mit Chatter und Stammzuschauer NussStulle als Guide in Boch
 - [Idee] Chili-Challenge als Chat-Gebot (Schärfestufe nach Spendenhöhe).
 - [Idee] Durchsage: „Quittung bitte – der Spender muss das versteuern!“
 
-## Lahnstein (Lost Place Schwimmbad, Innenstadt) | 30.11.17 | komplette Aufzeichnung (Z273llf3ERk, 2018-01-08, komplette Aufzeichnung)
+## Lahnstein (Lost Place Schwimmbad, Innenstadt) | 30.11.17 | komplette Aufzeichnung (Z273llf3ERk, Stream 2017-11-30, hochgeladen 2018-01-08, komplette Aufzeichnung)
 https://youtu.be/Z273llf3ERk
 kein Transkript.
 - [Fakt] Beschreibung: Länge 4:07:17; Begleitung/Erwähnung "Alex von Team Buzz" (eigener YouTube-Kanal); Mailadresse: „jede Mail wird bearbeitet (wenn auch manchmal erst nach vielen Tagen)“. Die Beschreibung verzichtet hier erstmals auf "und Nudes!".
 
-## Lahnstein (Lost Place Schwimmbad, Innenstadt) | 30.11.17 | Zusammenfassung (WfpILV84dy0, 2018-01-09, Zusammenfassung)
+## Lahnstein (Lost Place Schwimmbad, Innenstadt) | 30.11.17 | Zusammenfassung (WfpILV84dy0, Stream 2017-11-30, hochgeladen 2018-01-09, Zusammenfassung)
 https://youtu.be/WfpILV84dy0
 Kurzinhalt: Adam wurde nach Lahnstein geschickt: im Hotelzimmer eskaliert er über defektes Equipment und stinkende Wäsche, dann erkundet er mit Lost-Place-YouTuber Alex (Team Buzz) ein verlassenes Thermalbad mit angeschlossenem Hotel; später mit den Zuschauern Patrick und David in die Innenstadt (Stadthalle, Imbiss, ausgeschalteter Münzbrunnen).
 - [Gag] 0:20 – Adam zeigt sein defektes Equipment (Koffer, Rucksack, Laptop) und "eskaliert mal wieder": „dieser Scheiß-Reißverschluss“, „du hast doch hier ein Loch“.
 - [Gag] 0:44 – Etwas "stinkt bestialisch" und ist "sogar feucht" – „hab ich bestimmt Mikroben an den Fingern“.
-- [Fakt] 1:12 – Chat-Tipp: manche Leute kochen ihre Unterwäsche in Wasser.
+- [Fakt] 1:12 – Chat-Tipp: manche Leute waschen ihre Unterwäsche im Wasserkocher des Hotels. Adam: „Wie soll denn das funktionieren? Es ist doch überhaupt kein Platz.“
 - [Gag] 1:57 – Teebeutel/Beutel kleben an der Wand – „das ist doch Kunst in Full HD“; „ich kann kaum erwarten, was das Personal morgen sagt“.
 - [Fakt] 1:36 – English Breakfast (Tee), "weil es kalt ist draußen".
 - [Ort] 2:31 – Das Hotel ist selbst Teil des Lost-Place-Komplexes in Oberlahnstein, "mitten im Nirgendwo".
@@ -224,14 +224,14 @@ Kurzinhalt: Adam wurde nach Lahnstein geschickt: im Hotelzimmer eskaliert er üb
 - [Fakt] 9:06 – Plakate und leere Notizblöcke des Hotels; Vermutung, das Hotel lagere Müll im alten Schwimmbad ab.
 - [Gag] 10:27 – Vor dem Keller hören sie Schritte und schalten das Licht aus – es sind die Zuschauer Patrick und sein Bruder David.
 - [Person] 12:34 – Zuschauer Patrick und Bruder David kommen dazu und fahren Adam später in die Stadt.
-- [Gag] 13:28 – Frische Plastikflasche gefunden – "wer trinkt so was?"; Restforderung von 54.000 auf einem Zettel.
+- [Gag] 13:28 – Im Keller liegt eine Plastikflasche: „wer bringt denn sowas ganz Neues hier hin?“ Der Chat will wissen, ob Pfand drauf ist: „Leute, habt ihr kein anderes Problem?“ Das alte Lidl-Symbol nehme kein Automat mehr: „Ich glaube, das schluckt er nicht mehr.“ Restforderung von 54.000 auf einem Zettel.
 - [Gag] 14:12 – „Man geht hier im Dunkeln lang und dann fällt man hier rein.“
 - [Person] 14:30 – Alex verabschiedet sich, weil er am nächsten Morgen Frühschicht hat.
 - [Ort] 14:47 – Lahnsteiner Stadtzentrum, Stadthalle (gilt als Mittelpunkt von Lahnstein), Einkaufsstraße, Bundesliga-Fanshop.
-- [Mechanik] 14:47 – Ankündigung des nächsten Orts: Torfhaus im Harz – „das Torfhaus hat 140 Einwohner(?), ich freue mich riesig“.
+- [Mechanik] 14:47 – Ankündigung des nächsten Orts: Torfhaus im Harz – „dass Torfhaus 140 Einwohner hat. Ich freu mich da auch riesig drüber.“.
 - [Ort] 15:43 – Imbissbude (legt "nicht so viel Wert auf Hygiene, aber richtig lecker").
-- [Gag] 16:24 – Plakat, auf dem ein Lehrer freundschaftlich mit Schülern posiert – „das geht doch nicht“.
-- [Gag] 16:41 – QR-Codes für Apps auf Plakaten – „wie zum Teufel soll man das jetzt abscannen?“
+- [Gag] 16:24 – Adam empört sich gespielt über ein Filmplakat am Kino (offenbar „Fack ju Göhte 3“), auf dem ein Lehrer „so sehr freundschaftlich“ mit seinen Schülern posiert – „das geht doch nicht“.
+- [Gag] 16:41 – Die Webseite des Kinos zeigt auf der mobilen Seite oben QR-Codes für die eigenen Apps, die man am Handy natürlich nicht scannen kann: „wie zum Teufel soll man das jetzt abscannen?“
 - [Brunnen] 16:49 – Lahnsteiner Münzbrunnen ist ausgeschaltet; Adam möchte weitergehen, doch die Zuschauer verlangen ihren neuen Ausschnitt "für das von ihnen geführte BrunnenTV".
 - [Gag] 17:13 – Erzähler: „Ich glaube, Adam war es peinlich vor den beiden jungen Burschen.“
 - [Fakt] 17:19 – Abschied: „Kuschelt euch ein, macht nichts zu lang heute, und dann sehen wir uns bald wieder.“
@@ -239,12 +239,12 @@ Kurzinhalt: Adam wurde nach Lahnstein geschickt: im Hotelzimmer eskaliert er üb
 - [Idee] Weltobjekt "ausgeschalteter Brunnen" mit Chat-Druck: Brunnen-Rubrik muss trotzdem vertont werden.
 - [Idee] Lost-Place-Level: Schritte hören, Licht aus, es sind nur Zuschauer (Schreckmoment-Mechanik).
 
-## Torfhaus am Brocken | 7.12.17 | komplette Aufzeichnung (qZpPanLJ5TY, 2018-01-10, komplette Aufzeichnung)
+## Torfhaus am Brocken | 7.12.17 | komplette Aufzeichnung (qZpPanLJ5TY, Stream 2017-12-07, hochgeladen 2018-01-10, komplette Aufzeichnung)
 https://youtu.be/qZpPanLJ5TY
 kein Transkript.
 - [Fakt] Beschreibung: Länge 4:09:49.
 
-## Torfhaus am Brocken | 7.12.17 | Zusammenfassung (noKPMVtPuT0, 2018-01-12, Zusammenfassung)
+## Torfhaus am Brocken | 7.12.17 | Zusammenfassung (noKPMVtPuT0, Stream 2017-12-07, hochgeladen 2018-01-12, Zusammenfassung)
 https://youtu.be/noKPMVtPuT0
 Kurzinhalt: Stream aus der Mini-Siedlung Torfhaus im Nordharz am Brocken bei Sturm und Schnee: Rundgang (Bavaria Alm, Brockenstube, Nationalpark-Besucherzentrum), Glätte-Demo, Ferienhaus "Winterresidenz", Indoor-Schnee-Eskalation, Kochexperiment mit Zuschauer Julius auf dem Ofen, Ofenkartoffeln vom Restaurant Halali und Sauna-Abschluss.
 - [Ort] 0:05 – Torfhaus im Nordharz, direkt am Brocken: „diese Siedlung ist so klein, dass Wikipedia keine Einwohnerzahl kennt“; laut Adam insgesamt neun Bewohner (Gerücht: nur noch acht); zwei hat er getroffen.
@@ -263,7 +263,7 @@ Kurzinhalt: Stream aus der Mini-Siedlung Torfhaus im Nordharz am Brocken bei Stu
 - [Gag] 6:02 – Klappergeräusche aus dem Badezimmer am Vorabend.
 - [Person] 6:27 – Schlafzimmer von "Kamera-Chris" mit Pay-TV-Kanälen.
 - [Gag] 6:35 – „Hier hat schon jemand geschlafen – das war ich mit meiner Katze.“
-- [Gag] 6:43 – Esoterik-Buch "Vom Kopf ins Herz" mit Warnung "in diesem Buch wohnen viele Geister" – „das war ich nicht, das war die Treppenhexe“.
+- [Gag] 6:43 – Esoterik-Buch "Vom Kopf ins Herz" mit Warnung "in diesem Buch wohnen viele Geister" – „Das war ich nicht. Das war die Klappenhexe von unten.“ (gemeint ist die klappernde Lüftungsklappe).
 - [Fakt] 7:29 – Adam hat auf der Hinfahrt erneut ein Handy gefunden, das er im Fundbüro in Bad Harzburg abgibt (wiederkehrend: Adam findet Handys).
 - [Fakt] 7:36 – Gemieteter Laptop: 4 GB Arbeitsspeicher, Windows 8.
 - [Mechanik] 8:07 – Bis Zuschauer Julius kommt, startet Adam eine "Indoor-Schnee-Eskalation" als Parodie-YouTube-Tutorial: „Heute zeige ich euch, wie man aus uncoolem Schnee coolen Schnee macht.“ – Schneeplätzchen ohne Backpapier: „warum riecht das so verbrannt?“
@@ -281,7 +281,7 @@ Kurzinhalt: Stream aus der Mini-Siedlung Torfhaus im Nordharz am Brocken bei Stu
 - [Idee] Durchsage: „Kein gelber Schnee!“ bei Winterstrecken.
 - [Idee] Minispiel "Kochen mit Naturressourcen": Schnee schmelzen, Ofen anfeuern.
 
-## Making Of Kapstadt-Livestreams (neue Reihe "Making Of", Folge 1) (Z-eX-SwT8Is, 2018-01-21, Making Of)
+## Making Of Kapstadt-Livestreams (neue Reihe "Making Of", Folge 1) (Z-eX-SwT8Is, Stream 2018-01-18/20, hochgeladen 2018-01-21, Making Of)
 https://youtu.be/Z-eX-SwT8Is
 Kurzinhalt: Adam erzählt per Voice-over (mit Untertiteln) seine bisher längste Reise für einen Stream: Flug von Frankfurt nach Kapstadt, SIM-Karten-Jagd, Vorbereitungen am Signal Hill, Hauptstream mit Cynthia und Niklas, Bonusstreams am Samstag inkl. Tafelberg; zum Abschluss: SkylineTV LIVE wird an diesem Sonntag ein Jahr alt.
 - [Fakt] Beschreibung: neue Reihe "Making Of"; insgesamt 10 Stunden Livestream in Kapstadt (Hauptstream + Bonusstream mit Cynthia + Bonusstream Sightseeing); Ton beim Mixen überall laut, "dafür gibt es Untertitel. :*".
@@ -329,17 +329,17 @@ Kurzinhalt: Adam erzählt per Voice-over (mit Untertiteln) seine bisher längste
 - [Idee] Mechanik: SIM-Karten sammeln (mehrere Netze = besserer Stream), Kassenzettel-Länge als Gag.
 - [Idee] Jubiläums-Event "1 Jahr SkylineTV LIVE" im Spiel.
 
-## Kapstadt (mit Cynthia am Boo Cap; Bonusstream) | 20.1.18 | komplette Aufzeichnung (Qz9DnFgWqE4, 2018-01-22, Bonusstream)
+## Kapstadt (mit Cynthia am Boo Cap; Bonusstream) | 20.1.18 | komplette Aufzeichnung (Qz9DnFgWqE4, Stream 2018-01-20, hochgeladen 2018-01-22, Bonusstream)
 https://youtu.be/Qz9DnFgWqE4
 kein Transkript.
 - [Fakt] Beschreibung: Länge 1:08:42; Bonusstream mit Cynthia im Viertel Bo-Kaap ("Boo Cap"); Ankündigung: "noch ein Bonusstream, ein sehr langer, heute Abend". Slogan "Jedes Mal woanders!".
 
-## Afrika! Ich war LIVE mit euch in Kapstadt - hier die komplette Übersicht (2doIEJiAIIw, 2018-01-24, Übersicht)
+## Afrika! Ich war LIVE mit euch in Kapstadt - hier die komplette Übersicht (2doIEJiAIIw, hochgeladen 2018-01-24, Übersicht)
 https://youtu.be/2doIEJiAIIw
 kein Transkript.
 - [Fakt] Beschreibung: Länge 1:36; Übersicht aller Kapstadt-Videos (Hauptstream, Bonusstream mit Cynthia, Bonusstream Sightseeing, Making Of, Gesamt-Zusammenfassung); Spendenaufruf, "um die erweiterten Kosten reinzuholen".
 
-## Elend (Nordharz) | 28.12.17 | komplette Aufzeichnung (yrzjiFv1ucU, 2018-02-20, komplette Aufzeichnung)
+## Elend (Nordharz) | 28.12.17 | komplette Aufzeichnung (yrzjiFv1ucU, Stream 2017-12-28, hochgeladen 2018-02-20, komplette Aufzeichnung)
 https://youtu.be/yrzjiFv1ucU
 Kurzinhalt: Letzter Stream 2017 aus dem Mini-Ort Elend (Sachsen-Anhalt, Harz) mit Zuschauer Mag und Kamera-Chris: Ferienapartment, kleinste Holzkirche, "Dampflok", die sich als Triebwagen entpuppt, verpasster Termin bei Herrn Hunger, Kekse-Katastrophe, Feuerwerk im Schnee ("Meister-Proper-Feuertopf"), Vermieter droht mit Rauswurf "innerhalb von zehn Minuten", Stuhl-Stapelspiel, Aufräum-Aktion, Paketboten-Gespräch und Jahresausblick 2018.
 - [Fakt] Beschreibung: Es gibt ein SkylineTV-Wiki auf skylinetv.live mit eigenem Artikel zu jedem Stream (hier "28.12.2017_Elend").
@@ -432,7 +432,7 @@ Kurzinhalt: Letzter Stream 2017 aus dem Mini-Ort Elend (Sachsen-Anhalt, Harz) mi
 - [Fakt] 2:20:05 – Adam bittet einen Helfer, die "Lüneburg-Hotelzimmer-Eskalation"-Szenen wegen eines Schnittfehlers privat zu schalten.
 - [Fakt] 2:22:25 – Gespräch mit Mag über Paketzustellung; ehemaliger Zuschauer Peter aus Dresden gibt Paketboten Trinkgeld.
 - [Fakt] 2:25:05 – Mags Familie/Glaubensgeschichte (Zeugen Jehovas) erzählt. [kein Gag – private Details Dritter]
-- [Gag] 2:27:00 – Zuschauer "Monster Toast" kommt in den Chat/vorbei: „Du kommst gerade richtig, wir haben schon wieder eskaliert.“
+- [Gag] 2:27:00 – Zuschauer "Monster Toast" kommt in den Chat/vorbei: „Du kommst gerade richtig … wir haben schon wieder eskaliert.“
 - [Fakt] 2:28:07 – Adams Eigen-Zusammenfassung: „Ich bin normalerweise jeden Donnerstag zwischen 18 und 22 Uhr in einer anderen Stadt ... es ist immer woanders, wir bauen immer so Scheiße.“
 - [Gag] 2:29:00 – „Es ist lediglich ein furioser Feuertopf!“
 - [Gag] 2:30:00 – „Ich möchte eines klarstellen: Diese ganzen Ideen – das ist ein externer Manager.“
@@ -452,22 +452,22 @@ Kurzinhalt: Letzter Stream 2017 aus dem Mini-Ort Elend (Sachsen-Anhalt, Harz) mi
 - [Idee] Gag-Objekt: Triebwagen statt versprochener Dampflok ("Betrug!").
 - [Idee] Wand voller QR-Codes als wiederkehrender Hintergrund-Gag.
 
-## Also für den LIVE-Stream morgen habt ihr für Malente abgestimmt. (igKN8Pbw2cg, 2018-02-28, Ankündigung)
+## Also für den LIVE-Stream morgen habt ihr für Malente abgestimmt. (igKN8Pbw2cg, hochgeladen 2018-02-28, Ankündigung)
 https://youtu.be/igKN8Pbw2cg
 kein Transkript.
 - [Fakt] Beschreibung: Länge 3:35; Ankündigung: Donnerstag 18–22 Uhr LIVE aus Bad Malente-Gremsmühlen (per Abstimmung gewählt). „Abonniere und drücke diese Glocke daneben, das ist gut! Denn ich streame jeden Donnerstag in Full HD, immer da, wo ihr mich hinschickt!“
 
-## Elend (Nordharz) | 28.12.17 | Zusammenfassung (jlebPSIgQMI, 2018-03-02, Zusammenfassung)
+## Elend (Nordharz) | 28.12.17 | Zusammenfassung (jlebPSIgQMI, Stream 2017-12-28, hochgeladen 2018-03-02, Zusammenfassung)
 https://youtu.be/jlebPSIgQMI
 kein Transkript.
 - [Fakt] Beschreibung: Länge 16:35; Zusammenfassung des Elend-Streams (Inhalte siehe komplette Aufzeichnung yrzjiFv1ucU); Verweis auf Wiki-Artikel "28.12.2017_Elend".
 
-## Saarbrücken (Rumgefresse und Neujahrsempfang) | 4.1.18 | komplette Aufzeichnung (uhSYD9Nwb7w, 2018-03-06, komplette Aufzeichnung)
+## Saarbrücken (Rumgefresse und Neujahrsempfang) | 4.1.18 | komplette Aufzeichnung (uhSYD9Nwb7w, Stream 2018-01-04, hochgeladen 2018-03-06, komplette Aufzeichnung)
 https://youtu.be/uhSYD9Nwb7w
 kein Transkript.
 - [Fakt] Beschreibung/Titel: Länge 4:28:58; Saarbrücken am 4.1.2018, "Rumgefresse und Neujahrsempfang" (der im Elend-Stream per Spende gewählte Neujahrsempfang, mit Smash und Sissi angekündigt); Wiki-Artikel "04.01.2018_Saarbrücken_(Neujahrsempfang)".
 
-## Düsseldorf (Japan-Shop, Kneipe; mit Zuschauer hollaender) | 25.1.18 | Zusammenfassung (VGmb0X0oHEE, 2018-03-17, Zusammenfassung)
+## Düsseldorf (Japan-Shop, Kneipe; mit Zuschauer hollaender) | 25.1.18 | Zusammenfassung (VGmb0X0oHEE, Stream 2018-01-25, hochgeladen 2018-03-17, Zusammenfassung)
 https://youtu.be/VGmb0X0oHEE
 Kurzinhalt: Zwischen den Kapstadt-Aufenthalten fliegt Adam extra nach Düsseldorf: mit Zuschauer und Lehrer "Holländer" als Guide durch die Immermannstraße (Japan-Viertel, Bubble Tea, Japan-Supermarkt mit Mikrowellen-Süßigkeiten), Kö-Bogen-Baustelle, Kö, eine der ältesten Altstadtkneipen (Spenden = Schluck vom Hausgetränk) und zum Abschluss die Rheinturm-Uhr.
 - [Gag] 0:06 – „Hey Partypeople, wenn ihr euch wünscht, dass es nach Düsseldorf geht, dann fliege ich einfach mal zwölfeinhalb Stunden von Kapstadt nach Düsseldorf – und zwei Tage später wieder zurück nach Kapstadt. Zufrieden?“
@@ -484,7 +484,7 @@ Kurzinhalt: Zwischen den Kapstadt-Aufenthalten fliegt Adam extra nach Düsseldor
 - [Mechanik] 6:00 – Gewinnspiel: Wer im Chat mitschreibt, ist automatisch in der Runde; ein Zufallsgenerator zieht einen Namen ("Mene mene ...").
 - [Gag] 6:41 – Japanisches Schriftzeichen – „das nennt man auch das WLAN-Zeichen, weil es guten Empfang signalisiert“.
 - [Fakt] 7:12 – Gespräch über Helikopter-Eltern und Kindheit: Holländers Eltern vergaßen seinen ersten Schultag und bastelten eine Woche später eine Notfall-Schultüte (Taschenlampe, Apfel).
-- [Gag] 7:28 – Holländers Lehrerin "Frau Lebe" (Parodiename) mochte ihn nicht: die Fußnoten-Bedeutung, die er nannte, ließ sie nicht gelten; später warf sie wütend ein Buch auf den Boden und ging raus.
+- [Gag] 7:28 – Holländers Lehrerin (im Video nur unter einem abgewandelten Namen) mochte ihn nicht: die Fußnoten-Bedeutung, die er nannte, ließ sie nicht gelten; später warf sie wütend ein Buch auf den Boden und ging raus.
 - [Ort] 8:40 – Großbaustelle hinter langer Reklamewand (Kö-Bogen II) – „paar Jahre später als angekündigt und paar Milliarden mehr“.
 - [Fakt] 9:37 – Klassenfahrten in Düsseldorf: Abschlussfahrt Klasse 9 meist Berlin, Oberstufe/Leistungskurs ins Ausland.
 - [Ort] 10:55 – Königsallee ("Kö"), prominente Einkaufsstraße.
@@ -502,12 +502,12 @@ Kurzinhalt: Zwischen den Kapstadt-Aufenthalten fliegt Adam extra nach Düsseldor
 - [Idee] Weltobjekt Rheinturm-Lichtuhr als Rätsel (Uhrzeit ablesen).
 - [Idee] Gag-Durchsage: „Ich fliege extra zwölfeinhalb Stunden für euch – zufrieden?“
 
-## Nürnberg (LEGO, U-Bahn und Kaiserburg) | 1.2.18 | Zusammenfassung (yrzbjK958EI, 2018-03-19, Zusammenfassung)
+## Nürnberg (LEGO, U-Bahn und Kaiserburg) | 1.2.18 | Zusammenfassung (yrzbjK958EI, Stream 2018-02-01, hochgeladen 2018-03-19, Zusammenfassung)
 https://youtu.be/yrzbjK958EI
 kein Transkript.
 - [Fakt] Beschreibung/Titel: Länge 21:48; Nürnberg mit Zuschauer "MrMonsterjamer" (vgl. "Monster Toast"/"Monster" im Elend-Stream); Themen laut Titel: LEGO, U-Bahn, Kaiserburg; Wiki-Artikel "01.02.2018_Nürnberg".
 
-## HIER ÜBERTREIBEN SIE KOMPLETT! CAMPING auf FESTIVAL OHNE BANDS (ioMFRR0NN_8, 2026-06-05, Video)
+## HIER ÜBERTREIBEN SIE KOMPLETT! CAMPING auf FESTIVAL OHNE BANDS (ioMFRR0NN_8, Stream 2026-05-28, hochgeladen 2026-06-05, Video)
 https://youtu.be/ioMFRR0NN_8
 Kurzinhalt: Adam besucht als erster Streamer ein Dorf-Festival in Bayern (Landkreis Günzburg), auf dem keine einzige Band auftritt: Besucher bringen eigene Bühnen, Bierbikes, Fasching-Brauchtumswagen, ein Piratenschiff und Saufmaschinen mit; Wellenreiten-Maschine, Fundbüro-Gag mit verlorenem Handy, Bobby-Car-Business-Idee, Bierpong.
 - [Fakt] Beschreibung: Streams laufen inzwischen auf Twitch ("skylinetvlive"); VIP-Mitgliedschaft auf skylinetv.live/vip (exklusive Streams, Making-Of-Streams); zweiter Kanal "AdamsZweitkanal"; Push-Benachrichtigung (skylinetv.live/dabei), Telegram, Kalenderdienst.
@@ -569,16 +569,16 @@ Kurzinhalt: Adam besucht als erster Streamer ein Dorf-Festival in Bayern (Landkr
 - [Idee] Fundbüro-Minispiel: verlorenes Handy zurückgeben, Besitzer steht direkt daneben.
 - [Idee] Bewertungs-Mechanik: Adam lässt Leute "von 1 bis 10" bewerten, Antwort "20" bzw. "stabile Acht".
 
-## FESTIVAL & CAMPING auf dem DEICHBRAND 2026! (CP-taJM775s, 2026-08-01, Video)
+## FESTIVAL & CAMPING auf dem DEICHBRAND 2026! (CP-taJM775s, Stream 2026-07-18, hochgeladen 2026-08-01, Video)
 https://youtu.be/CP-taJM775s
-Kurzinhalt: Adam (mit Kameramann Kuno) erkundet das Deichbrand-Festival 2026 bei Cuxhaven: Gespräche zwischen den Stages und auf dem Campingplatz, "Therapiedinos", Glitzer-Station, Let's-Dance-Parodie, Ex-Streamerin Badewanne, Riesenrad/Hochgerüst, Hochzeits-Gruß, aufwendige Camps mit selbstgebauter Dusche und eine explodierte Bockwurstdose.
+Kurzinhalt: Adam (mit Kameramann Jakuno) erkundet das Deichbrand-Festival 2026 bei Cuxhaven: Gespräche zwischen den Stages und auf dem Campingplatz, "Therapiedinos", Glitzer-Station, Let's-Dance-Parodie, Ex-Streamerin Badewanne, Riesenrad/Hochgerüst, Videoanruf von Knossi und Lia zum Hochzeitsgeschenk, aufwendige Camps mit selbstgebauter Dusche und eine explodierte Bockwurstdose.
 - [Fakt] Beschreibung: Streams auf Twitch, VIP-Angebot, Werbecode "ADAM" für Getränkepulver (Werbung, im Video 26:03 als Werbeblock). [kein Gag – echte Marke]
 - [Gag] 0:00 – „Jedes Jahr da. Wir sind wieder da.“ (Adam ist regelmäßig beim Deichbrand.)
 - [Gag] 0:14 – „So funktioniert das nicht – Recht am eigenen Bild!“ / „Extra Datenschutzpapiere gekauft auf DIN A4“ (Datenschutz-Running-Gag).
 - [Fakt] 0:27 – „Ich mach nur Livestream auf Twitch“ – 257 Zuschauer zu dem Zeitpunkt.
 - [Gag] 0:44 – Norddeutsche: "Umbredder-Wetter" (Unwetter? "gibt's im Norden nicht") – „Deichbrand ist immer Umbredderwetter“.
-- [Person] 1:06 – Lia (Begleiterin) erwähnt; „Deichbrand ist ein schlimmeres Mallorca“.
-- [Fakt] 1:37 – Adam trinkt gern Cola-Korn; Idee eines eigenen Stands "DKS – Deichbrand Cola-Korn-Stand" nächstes Jahr („Korn bringt uns nur nach vorn“).
+- [Person] 1:06 – Sängerin Mia Julia hat gerade gespielt, laut Adam „die perfekte Symbiose“: Ein Besucher findet, Deichbrand „ist ein schlimmeres Mallorca“, Adam: „eigentlich ist ja gar kein Unterschied mehr.“
+- [Fakt] 1:37 – Ein Besucher vermisst auf dem Deichbrand Cola-Korn, Adam nennt das eine „Marktanalyse“ und will nächstes Jahr mit einem eigenen Cola-Korn-Stand kommen, dem „CKS“. Der Besucher: „Dann baue ich mein Zelt direkt vor dir auf und penne Tag und Nacht.“ („Korn bringt uns nur nach vorn“).
 - [Fakt] 2:39 – Blutspende-Pullis (wer oft spendet, bekommt einen Pulli); Adam fragt, wie oft man spenden darf. [kein Gag – Gesundheit]
 - [Gag] 3:09 – Gruppe in aufblasbaren Dino-Kostümen: „Safari-Tour – selber gefangen“, "Therapiedinos" in Ausbildung seit drei Jahren (Friedolin macht Sorgen, Klaus und Detlef machen es gut); Adam fragt ernst nach "Dinoschutz während der Nacht".
 - [Gag] 4:35 – Essensstand mit "Zyklopenspieß für 11 Euro" – „Essen, das ich mir ab dem fünften Cocktail hemmungslos reinorgeln würde“.
@@ -590,7 +590,7 @@ Kurzinhalt: Adam (mit Kameramann Kuno) erkundet das Deichbrand-Festival 2026 bei
 - [Gag] 8:43 – TV-Parodie „Let's Dance – Deichbrand Edition“: „Ruft jetzt an unter der kostenpflichtigen Rufnummer, unter der wir uns die Taschen vollmachen“ – „da sie die einzige Kandidatin ist, ist sie automatisch weiter. Aber ruft trotzdem an.“
 - [Person] 9:17 – Besucher aus Mecklenburg (Landkreis Parchim) singen ihre Heimathymne.
 - [Mechanik] 10:03 – Glitzer-Station (Hostess, studiert Lehramt, spart auf einen Kleinwagen): Adam lässt sich glitzern, bewertet "von 1 bis 10: 9,5" – Holo-Glitzer-Verwechslung "Holo/Holy".
-- [Fakt] 11:01 – Trinkgeld in Dollar bekommen – „das Umtauschen kostet bei der Bank mehr als der Wert“.
+- [Fakt] 11:01 – Die Glitzer-Hostess spart auf einen Fiat 500, Adam gibt ihr zwei Dollar dazu: „das Umtauschen kostet bei der Bank mehr als der Wert dieser 2 Dollar“.
 - [Gag] 12:00 – Cuxhaven: Kaufhaus "Stolz"; Adam wurde dort mal im Parkhaus eingeschlossen, der Betreiber musste extra aus Bremen zurückfahren – trotz viel Trinkgeld "angepisst"; „ich habe überlegt, ob ich lieber mit Story bezahle“.
 - [Gag] 12:26 – Fan bringt "Timmy" (Kuscheltier/Figur) mit: „Ist Timmy nicht tot?“ – „Timmy ist zum Deichbrand geschwommen“ – „Chat, das sind Verschwörungstheoretiker“.
 - [Person] 12:52 – Nachwuchsrapper "Phönix" (Ausbildung zur Pflegefachkraft); Adams Idee: eine "Your Stage" für angehende Künstler beim Deichbrand.
@@ -598,42 +598,42 @@ Kurzinhalt: Adam (mit Kameramann Kuno) erkundet das Deichbrand-Festival 2026 bei
 - [Gag] 14:49 – Vordrängler: Adam als Moderator: „Vordrängeln im Jahr 2026. Noch immer sind viele Menschen massiv von diesem Phänomen betroffen. Während andere schweigen, ergreife ich die Initiative.“
 - [Fakt] 15:26 – „Die Community nennt mich Trödel-Adam.“
 - [Gag] 16:03 – Neues Spiel: „Wenn es ein Paketbote ist – die haben's schon schwer genug: Gib einen Fuffi Trinkgeld, ich doppel dein Trinkgeld.“ (Paketboten-Trinkgeld-Thema, vgl. Elend)
-- [Person] 16:25 – Liedermacher Sascha aus Bremen ("war mal im Hintergrund" bei Adam).
+- [Person] 16:25 – Ein Liedermacher aus Bremen stellt sich mit seinem Pressetext vor: „Der begibt sich beim Musizieren in einen Flow.“
 - [Fakt] 16:46 – Band "Raum 27" aus Bremerhaven (Name = Postleitzahl-Anfang).
 - [Gag] 17:31 – "Haus vom Nikolaus" auf einem Shirt-Muster: „Da gibt's keine Lösung!“
 - [Gag] 18:05 – Frau in Gelbe-Seiten-Jacke: „Ich arbeite nicht für die Gelben Seiten“ – Adam: „Du siehst aus wie eine Promoterin.“
 - [Fakt] 18:56 – Adam hat mit dem Rapper Sido mal auf einem Kreuzfahrtschiff "gechillt"; es gibt einen legendären Clip, in dem Sido sagt, dass er Adams Streams guckt (eher YouTube). [echte Person – nur Fakt]
 - [Person] 19:29 – Ex-Streamerin "Badewanne TV" (hat früher viel IRL auf Twitch gestreamt, "bevor überhaupt Leute IRL-Streams gemacht haben") – Adam: „Hier wird richtig Twitch-Geschichte geschrieben!“; „Nein, Erfinder war ich.“
-- [Fakt] 20:03 – Adam macht kaum noch Instagram-Stories (Badewanne: "keine Social Media mehr, Detox").
+- [Fakt] 20:03 – Adam fragt Ex-Streamerin Badewanne nach Instagram-Stories: „Gar nichts mehr. Ich habe keine Social Media mehr, weil ich habe mich davon distanziert.“ Viele machten so einen Detox, ihr Rat: raus ins echte Leben.
 - [Person] 20:15 – Ehrenamtliche Sanitäterin, beruflich Dixi-Klo-Reinigung/Reparatur; Adam: „wie assig ist dieses Umschmeißen von Dixi-Klos“.
 - [Gag] 21:14 – Rechtschreib-Quiz: „Wie viele H hat Kuh?“ / „Karussell mit einem R? Da kann ich direkt nach Hause fahren“ – „150 Leute gefragt, sechs wussten es“.
-- [Gag] 21:47 – Besucher mit Aufkleber "Ich bin nur zum Saufen hier": „Ich bin voll gegen Alkohol – nein, Prank.“
+- [Gag] 21:47 – Besucher mit Aufkleber "Ich bin nur zum Saufen hier": „ich bin eigentlich voll gegen Alkohol, Leute.“ Adam: „Du bist gegen Alkohol, aber bist du auch nüchtern?“ – „Nein, das war nur Spaß. … Ich bin für Alkohol.“
 - [Gag] 22:10 – „Ich suche meine Gruppe seit einer Dreiviertelstunde“ – während er auf seine Gruppe zeigt.
 - [Ort] 22:42 – Hohes, windiges Aussichtsgerüst/Fahrgeschäft (vor einer Woche aufgebaut): „Ich habe die Höhe vergessen“ – „du baust meine Ängste nicht ab, sondern auf“; Adam: Starten beim Fliegen findet er schlimm, Landen okay.
 - [Gag] 24:14 – Besucherin "Bratwurst": „Wer wird bald gegrillt?“ – „hier werden keine Tiere gebraten“.
-- [Fakt] 24:35 – Hochzeits-Gruß per Videoanruf: ein befreundetes Paar dankt Adam; Adam war Trauzeuge/Groomsman bei der Hochzeit, hat die beiden als Spielfiguren gebaut und ein Geburtstagsvideo gemacht. [kein Gag – privat]
+- [Fakt] 24:35 – Hochzeits-Gruß per Videoanruf: Knossi und Lia danken Adam für das selbst gebaute Spiel mit den beiden als Figuren („Wie kann man denn ein Spiel bauen?“ – „Es war, ehrlich gesagt, viel mehr Arbeit als ich dachte.“). Adam war einer der Groomsmen, Knossi: „wie du geheult hast. Ich werde das nie vergessen, diese Freundschaft zwischen uns beiden.“ Auch ein Geburtstagsvideo wird erwähnt. [kein Gag – privat]
 - [Gag] 27:07 – Umstieg in Bremerhaven-Lehe – „das will man nicht, ich muss weg, schnell“.
 - [Ort] 27:19 – Camp mit kompletter Infrastruktur: Küche mit Spüle, zwei Kühlschränke (Überlegung: dritter mit Eisfach), leiser Generator.
 - [Gag] 28:28 – „Noch nie wurde ich so unkonventionell von einem Sternekoch angesprochen.“
 - [Gag] 28:42 – Aufkleber "Farmers for Future" + "Die Hemmungslosen" → „hemmungslose Farmers for Future – klingt nach einer Menge Sex“.
 - [Fakt] 29:13 – Adams Nachname: Wolke (Adam Wolke).
-- [Gag] 29:49 – „Pusaunen-Schnute“ (Norddeutsch) / „Ich funke auf UKW – hast du noch ein altes Autoradio?“
-- [Ort] 30:38 – Camp "Engineering" mit selbstgebauter warmer Dusche aus IBC-Containern (Durchlauferhitzer, Piktogramm), 3000 Liter Wasser, fünf Anhänger, Tresen, Saxonette (Motorfahrrad, Luftfilter verloren).
+- [Gag] 29:49 – Festivalbesucher wetten offenbar, wer den längsten Zischton schafft: „Wenn ich richtig einatme, ich kann länger sch- machen als ihr, ich wette.“ Urteil nach einer gefühlten Ewigkeit: „Der hat früher Posaune gespielt, das glaube ich. … Du hast so eine Schnute wie so eine Posaune.“
+- [Ort] 30:38 – Camp „Dikefront Engineering“ (Name nach Whisper) mit selbstgebauter warmer Dusche aus IBC-Containern (Durchlauferhitzer, Piktogramm), 3000 Liter Wasser, fünf Anhänger, Tresen, Saxonette (Motorfahrrad, Luftfilter verloren).
 - [Fakt] 32:40 – Pfand-Sack: letztes Jahr ca. 180 Euro Pfand gesammelt.
 - [Gag] 33:12 – Selbstgebaute Fake-Packung mit Wodka, mit Glätteisen zugeschweißt – „ist das wieder alles illegal?“
 - [Gag] 33:25 – „Ich habe immer Angst, dass das bei mir im Stream nicht gut geht – ich bin auch nicht verantwortlich.“ – „Aber wenn er gut geht, dann bin ich verantwortlich.“ (Backflip)
-- [Mechanik] 33:49 – Besucher: „Lass ein Sub da für Adam, SkylineTV, geilster Typ“; Sofa-Ecke mit Aufschrift "SkylineTV live".
+- [Mechanik] 33:49 – Besucher: „Lass ein Sub da für Adam, SkylineTV, geilster Typ“; danach die „chilligste Sofaecke“ des Camps, wo man offenbar von Adams Mütze oder Mikro abliest: „SkylineTV, live steht dran.“
 - [Gag] 34:21 – "Restetag"-Mischgetränk (Melone, Rotwein, Multivitaminsaft, Korn, Cider, Bier) – „Chat, ihr müsst wissen: Ich übertreibe, Schauspielerei.“
-- [Gag] 35:06 – Bockwurstdose auf dem Gaskocher explodiert, gerade als jemand erklärt, dass das keine schlaue Idee ist – „Ich verstehe, was du sagst, aber ich kann es physikalisch gar nicht einordnen.“
+- [Gag] 35:06 – Camper haben eine Dose Bockwurst offenbar auf den heißen Grill gepackt. Nach einer halben bis dreiviertel Stunde kam einer und wollte erzählen, dass das keine schlaue Idee ist, „und genau in dem Moment“ flog sie in die Luft, das Wurstwasser klebt noch an der Tür: „Die Bombe ist bis dahin geflogen, die Wurst.“ Adam: „Ich verstehe, was du sagst, aber ich kann es physikalisch gar nicht einordnen.“
 - [Gag] 35:54 – Outro-Parodie eines Besuchers: „Ohne Abo seid ihr kein Vollpol – klickt jetzt auf Abonnieren!“
-- [Person] 14:36 – Kameramann "Kuno" (auch im Festival-ohne-Bands-Video "Jakuno Kameramann").
+- [Person] 14:36 – Kameramann Jakuno muss sich mit Adam wegdrehen, weil das Motiv eines Besuchers „vielleicht nicht ganz Twitch geeignet ist“.
 - [Idee] Chatzeile/Durchsage: „Recht am eigenen Bild! Extra Datenschutzpapiere gekauft auf DIN A4.“
 - [Idee] Spielfigur-Spitzname "Trödel-Adam" für langsames Fahren/Warten.
 - [Idee] Weltobjekt: "Therapiedinos" als Passanten-Gruppe; Mecklenburg-Hymnen-Fans.
 - [Idee] Minispiel "Bist du ein Computer?" – Rechenaufgabe, die Mini Adam nicht sofort lösen darf.
 - [Idee] TV-Parodie-Durchsage „Ruft jetzt an unter der kostenpflichtigen Rufnummer ...“ (Let's-Dance-Edition) für ein Chat-Voting.
 
-## Das VERRÜCKTESTE DIY & HANDWERKER FESTIVAL Deutschlands! (a385DXrIq7c, 2026-08-22, Video)
+## Das VERRÜCKTESTE DIY & HANDWERKER FESTIVAL Deutschlands! (a385DXrIq7c, Stream 2026-08-08, hochgeladen 2026-08-22, Video)
 https://youtu.be/a385DXrIq7c
 Kurzinhalt: Adam besucht das "Macherfestival" 2026 in Sachsen-Anhalt, ein DIY- und Handwerker-Festival: umgebauter Bundeswehr-Lkw als Wohnmobil, Tiny Houses für Obdachlose, Sauna-Aufguss-Team, Seifenkisten-/Amphibienrennen ins Wasser, motorisierte Badewannen, Einkaufswagen und Bobby-Cars, Nationalmannschaft der Zimmerleute, und Adams eigene Bobby-Car-Abfahrt.
 - [Gag] 0:00 – Begrüßung: „Partypeople, ich bin auf dem Macher-Festival – ein Eldorado für Leute, die gern handwerklich sich betätigen, aber trotzdem richtig schönen Festival-Vibe haben wollen.“
@@ -642,7 +642,7 @@ Kurzinhalt: Adam besucht das "Macherfestival" 2026 in Sachsen-Anhalt, ein DIY- u
 - [Gag] 0:48 – „Ruhe, weil die sind am Saufen – dass ihr das respektiert!“
 - [Ort] 1:31 – Alter Bundeswehr-Lkw (Baujahr 1978, 12,7 Liter Hubraum, 320 PS, 40 Liter auf 100 km, 11,7 t leer) mit Fernmeldeshelter zum Wohnmobil ausgebaut (Doppelbett, Werkzeugschrank-Küche, Dieselofen) – „sieht schon verboten aus“; seit Februar an Wochenenden.
 - [Gag] 2:43 – „Das freut mich, dass ihr die Bezüge seit damals nicht gewechselt habt.“
-- [Ort] 3:49 – Lochkamera/Langzeitbelichtung (5 Minuten, bis man etwas sieht).
+- [Gag] 3:49 – Offenbar ein Sofortbild von Adam und einem Besucher: Es dauert „so fünf Minuten, bis wir was sehen und wissen, ob es was geworden ist“. Adam schaut auf das halb entwickelte Bild: „Also jetzt würde ich schon vermuten, wer von uns beiden wer ist.“
 - [Ort] 3:58 – Schubkarre auf vier Rädern umgebaut, Motor (Anlasser/Lichtmaschine, 1,6 vs. 1,8 kW) kommt noch – Chat: „Lenkung und Bremse kommen mit Version 2. Jetzt geht's erstmal ums Beschleunigen.“
 - [Fakt] 5:16 – Verein baut mobile Tiny Houses auf Anhängern für Obdachlose (33 Städte, Stellplätze sind "unser Geheimnis – wie das Coca-Cola-Rezept", seit 9 Jahren). [kein Gag – soziales Thema]
 - [Person] 7:34 – Sauna-Aufguss-Team: Aufgüsse ab 20 Uhr in vier Saunen parallel; "Jodi ist Schwimmmeister" (Fachangestellter für Bäderbetriebe, Fortbildung zum Saunameister); „ein Saunaaufguss ist wie eine Art Theateraufführung“.
@@ -650,7 +650,7 @@ Kurzinhalt: Adam besucht das "Macherfestival" 2026 in Sachsen-Anhalt, ein DIY- u
 - [Fakt] 10:38 – Adams Selbstbeschreibung: „Ich stehe für seriöse bis unseriöse Unterhaltung. Ich weiß immer nicht genau, welcher Teil gerade überwiegt.“
 - [Fakt] 10:46 – Werbeblock für Getränkepulver mit "Code Adam" (10 %). [kein Gag – Werbung]
 - [Mechanik] 11:26 – Seifenkisten-Rennen auf Zeit mit Bremsmechanismus; Seifenkiste/Amphibienfahrzeug mit Paddeln fährt die Rampe runter bis ins Wasser – „Chance 80:20, dass die Vorderachse wegbricht“; ohne Bremse dürfen sie nicht starten.
-- [Gag] 12:33 – „Die haben ja auch keinen Heckscheibenwischer.“
+- [Gag] 12:33 – Das Amphibienfahrzeug darf ohne Bremse nicht auf die Rampe, sie muss noch schnell angebaut werden. Adam findet das kleinlich: „Dass die überhaupt eine Bremse brauchen, die haben ja auch keinen Heckscheibenwischer.“
 - [Gag] 13:40 – Sprünge ins Wasser wie Turmspringen kommentiert: „Nächstes TV-Total-Turmspringen ist sicher“ / „müssen erstmal gucken, ob das medizinisch betreut werden muss“.
 - [Ort] 14:02 – Fahrzeuge: Badewanne mit Steuerung, Motor, Bremse und Polsterung; Schubkarren als Anhänger; 3D-gedruckte Tempoanzeigen; motorisierter Campingstuhl; umgebauter Einkaufswagen (Polster "mit Omi selbst bezogen"); Motor für 40 Euro + 10 Euro Versand aus Fernost.
 - [Fakt] 15:38 – „6 km/h ist legal ohne Fahrerlaubnis“ – „aber das Ding fährt ja nicht 6 km/h, seien wir doch mal ehrlich“.
@@ -658,28 +658,28 @@ Kurzinhalt: Adam besucht das "Macherfestival" 2026 in Sachsen-Anhalt, ein DIY- u
 - [Fakt] 17:11 – Adams Favorit: „ein solides Bobby-Car mit Motor hinten dran“ (Bobby-Car-Faible, vgl. Bobby-Car-Business-Idee im Festival-ohne-Bands-Video).
 - [Gag] 17:45 – Speisekarte halb auf Französisch ("Caramel au beurre salé") – Adam bestellt auf Französisch: „Bonjour, crêpe avec caramel salé, s'il vous plaît“ – „Warum redest du nicht Deutsch mit mir?“ – „Sorry, ich dachte, ihr seid Franzosen.“
 - [Person] 18:52 – Nationalmannschaft der Zimmerleute (auch Maurer, Fliesenleger): Berufswettbewerbe über drei bis vier Tage (ca. 22 Stunden), amtierende Welt- und Europameister; Mosaik-Wand (20 Stunden Planung) bleibt auf dem Gelände.
-- [Fakt] 20:52 – Adam würde am ehesten ein Spiel bauen – „nicht ganz so komplex wie das, was ich verschenkt habe“ (vgl. gebaute Spielfiguren als Geschenk im Deichbrand-Video), z. B. Mühle oder Vier gewinnt.
+- [Fakt] 20:52 – Adam würde am ehesten ein Spiel bauen – „nicht ganz so komplex wie das, was ich verschenkt habe“ (gemeint ist offenbar das Zeitreise-Spiel, das er Knossi und Lia zur Hochzeit geschenkt hat), z. B. Mühle oder Drei gewinnt.
 - [Gag] 21:05 – Adam lobt einen Jungen für sein "Mensch ärgere dich nicht" – „dabei steht er zwischen 80 Leuten, die alle Mensch ärgere dich nicht bauen“.
-- [Gag] 21:44 – Auf zu kleiner Seifenkiste: „Ich quetsch mir da gerade die Eier rein.“ – „Du bist 30 Jahre jünger als ich.“ – „Ich habe mich aber jung gehalten durch Erlebnisse wie das hier.“
+- [Gag] 21:44 – Auf dem viel zu kleinen Bobby-Car vor der Abfahrt: „Ich quetsch mir da gerade die Eier rein.“ – „Du bist 30 Jahre jünger als ich.“ – „Ich habe mich aber jung gehalten durch Erlebnisse wie das hier.“
 - [Mechanik] 22:10 – Adams erste Bobby-Car-Abfahrt auf der Rennstrecke: „Ich vertraue den Leuten, die gesagt haben, das ist ganz leicht – 5, 4, 3, 2, 1“ – Dauerschrei „zu schnell, zu schnell, zu schnell ...“; zweite Fahrt "ohne Bremsen" – „Speed, Baby!“; Zeit 26,42 Sekunden – „klingt professionell, weil es auf die Nachkommastelle genannt wurde“.
 - [Idee] Durchsage/Chatzeile: „Lenkung und Bremse kommen mit Version 2. Jetzt geht's erstmal ums Beschleunigen.“ (Patch-Notes-Gag fürs Mini-Adam-Fahrzeug)
 - [Idee] Minispiel Bobby-Car-Abfahrt mit Zeitmessung auf zwei Nachkommastellen und Dauer-Ruf „zu schnell, zu schnell!“
 - [Idee] Selbstbeschreibung als Durchsage: „Seriöse bis unseriöse Unterhaltung – ich weiß nie, welcher Teil gerade überwiegt.“
 
-## Von POLIZEI auf GAMESCOM festgenommen?! Gamescom 2026 (XL5q5dJOJY8, 2026-08-31, Video)
+## Von POLIZEI auf GAMESCOM festgenommen?! Gamescom 2026 (XL5q5dJOJY8, Stream 2026-08-28/30, hochgeladen 2026-08-31, Video)
 https://youtu.be/XL5q5dJOJY8
 Kurzinhalt: Teil 1 von Adams Gamescom-2026-Besuch in Köln (wie jedes Jahr an allen Tagen): Polizei-Streamer im Content-Creator-Bereich, Hochschul-Spiele, Klimmzug-Challenge mit Schutzweste, Zombie-Darsteller, Polizei-Uniform anprobieren und Handschellen, Begegnung mit einem Roboter, Friesen-Minispiele, Bus-Simulator, Autobahnpolizei-Simulator, Fingerabdruck-Spurensicherung und ein Regenguss, der das Mikro zerfetzt.
 - [Gag] 0:02 – „Wir sind im Content-Creator-Bereich – und ich glaube, wir sind der Kanal, der am allerwenigsten Content Creator zeigt.“
 - [Gag] 0:11 – „Zählt Polizei Niedersachsen schon als Content Creator?“ – Polizisten betreiben seit fast zwei Jahren einen eigenen Twitch-Kanal (Öffentlichkeitsarbeit).
 - [Fakt] 0:37 – Adam war Kandidat bei einer großen TV-Quizshow ("auf dem Stuhl"): Moderator „saugt dir mit dem Blick die Seele aus dem Körper“, Studio "schäbig, mit Panzertape geklebt" (wie alle Kölner Studios); kein Joker verbraten, 16.000 Euro gewonnen ("steuerfrei Taschengeld"); „Grüße an RTL“. [echte Sendung/Sender – nur Fakt]
-- [Person] 1:35 – Leon (Hochschule Kempten, kennt Adam vom Karneval; schickte Bilder vom Container in Köln-Ossendorf); Running Gag: Leon wollte vor zwei Jahren "50.000 Euro Kamelle spenden".
+- [Person] 1:35 – Leon aus der Karnevalsgarde (kennt Adam vom Karnevalsstream, schickte ihm Bilder vom Big-Brother-Container in Köln-Ossendorf) trifft Adam am Stand der Hochschule Kempten und erinnert ihn an ein Versprechen: „du hast ja auch vor zwei Jahren gesagt, du wirst 50.000 Euro Kamelle spenden.“ – „Ja, da war ich noch abgehoben. Ich schreibe dir.“
 - [Fakt] 2:39 – Hochschule: Spieleentwicklung als Informatikstudium, KI "ist ein Tool, kann nicht ganz ersetzen"; Junior-Game-Designer-Stellen werden durch KI knapp.
-- [Gag] 3:29 – Sammel-Souvenir: "0-Euro-Schein wie jedes Jahr" (Besucher sammelt sie seit drei Jahren auf der Gamescom).
+- [Gag] 3:29 – „Ein 0-Euro-Schein. Wie jedes Jahr.“ Ein Zuschauer, der die Scheine sammelt, bringt Adam offenbar zu jeder Gamescom einen mit, „schon das dritte Jahr mittlerweile“, diesmal vom Sea Life in Timmendorfer Strand.
 - [Ort] 3:51 – Kooperatives Tetris-ähnliches Spiel in einer interaktiven Hologramm-Vitrine (Kreativinstitut, Materialkosten ca. 30.000 Euro).
 - [Gag] 5:22 – Adam erschrickt: „Nie gewollt. Nie im Leben. Das habe ich nie gewollt.“
 - [Mechanik] 5:37 – Klimmzug-Challenge mit 7-kg-Schutzweste am Bundeswehr-/Polizei-Stand (Rekord vor Ort 26 Klimmzüge, 78 Liegestütze; Standpersonal-Rekord 21 mit Weste, 31 ohne); Adam schafft einige: „Ah, ich komme, ich falle“ / „Sorry, ich habe komplett hier hingerotzt“.
 - [Person] 6:50 – Zombie-Darsteller (23 Jahre alt) – „Chat, Triggerwarnung Verletzung“; Adam: „Damit muss man rechnen auf der Gamescom.“
-- [Gag] 8:21 – „Missverständnis, Entschuldigung, ich dachte, ihr seid im Cosplay“ – „Nee, ich bin nur ungeschminkt da.“ (beim Polizeistand)
+- [Gag] 8:21 – Adam fragt die blutigen Zombie-Darsteller, ob heute Abend abgeschminkt wird. Der Zombie bleibt in der Rolle: „Also ich bin auch eigentlich ungeschminkt.“ Adam: „Oh, Missverständnis. Entschuldigung, ich dachte, ihr seid im Cosplay hier oder so.“ – „Nee, nee. … Ich bin nur ungeschminkt da.“
 - [Ort] 8:31 – Gemeinsamer Stand der bayerischen und hessischen Polizei: Besucher dürfen Uniformen anprobieren (aber nicht den Stand verlassen); Polizistin Sara (Polizei Hessen) ist auch Influencerin.
 - [Gag] 9:26 – Chat: „Grüß Gott, Herr Wachtmeister Wolke!“ – „Ich bin jetzt also kein Techniker mehr, kein Programmierer mehr, kein Streamer mehr – ich bin jetzt ein waschechter Beamter.“ (Fakt: Adam ist Techniker/Programmierer und Streamer)
 - [Gag] 10:09 – „Welten treffen aufeinander – das ist wieder alles surreal, was hier wieder passiert in dem Stream.“
@@ -691,7 +691,7 @@ Kurzinhalt: Teil 1 von Adams Gamescom-2026-Besuch in Köln (wie jedes Jahr an al
 - [Person] 14:58 – Besucher mit TV-Kopf-Kostüm ("Herr TV", "Mr. Antenne").
 - [Person] 15:37 – Kartenspiel-Macher (Polizeibeamter in Rheinland-Pfalz, Traum: kündigen): seine Community spendete in einem 4-Stunden-Livestream 21.000 Euro für einen 20.000-Euro-Gamescom-Stand; Buzzer-Aktion: einmal am Tag eine Holo-Karte (Marktwert angeblich ~100 Euro, Figur "Scrappy"); Gag-Idee: „Spendenaktion SkylineTV-LIVE-Gamescom-Stand 2028“.
 - [Gag] 15:59 – „Leute können bei mir nicht einschätzen, was trockener Humor ist – aber bei dem Mann bin ich komplett verloren.“
-- [Ort] 17:50 – "Friesen Games": Minispiele (Pulstockspringen über Gräben, Boßeln, Schlittschuhrennen, Krabbenpulen, Teezeremonie), Texte geplant auf Plattdeutsch – Adam: „Ich liebe Minispiele.“
+- [Ort] 17:50 – „Ostfriesland Games“ (Name nach Whisper), laut Entwickler „super ostfriesisch, noch ostfriesischer geht nicht“: Minispiele (Pultstockspringen über Gräben, Boßeln, Schlickschlittenrennen, Krabbenpulen, Teezeremonie), Texte geplant auf Plattdeutsch – Adam: „Ich liebe Minispiele.“
 - [Mechanik] 18:31 – Bus-Simulator mit echtem Busfahrersitz und Ticketverkauf (bar oder Karte), Karte Hamburg: „In Hamburg wird der Busfahrer noch gegrüßt“; Adam als Busfahrer: „Können Sie die Musik leiser machen – aus Respekt zu den anderen Fahrgästen?“, „Ist noch rot, ich schaffe das noch“, Fahrgast stürzt hinten.
 - [Fakt] 21:18 – Im Simulator: Taxis in Hamburg "meistens so Tesla".
 - [Mechanik] 22:01 – Autobahnpolizei-Simulator 4: Adam stoppt Raser („Er hat noch nicht mal geblinkt – was sind das für Raudis?“), Megafon: „Achtung, Achtung!“ – „Das ist die deutsche Polizei!“; parkt einen Wagen ein: „Ich habe mir auch nicht gewünscht, dass das so endet.“

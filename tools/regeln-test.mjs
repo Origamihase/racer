@@ -41,8 +41,8 @@ const REGELN = [
   },
   {
     name: 'Frau Eber, nie ihr echter Name, nichts Derbes',
-    warum: 'Eigentümer 08.12.: Adams ehemalige Lehrerin ist eine echte Privatperson und heißt im Spiel Frau Eber; Beschimpfungen ja, aber clever und nicht zu derb',
-    muster: /Frau Leber|\bLeber\b|Zirrhose|Fotze|Fatze/i,
+    warum: 'Eigentümer 08.12.: Adams ehemalige Lehrerin ist eine echte Privatperson und heißt im Spiel Frau Eber (ihr Name steht auch hier nicht, denn das Repository ist öffentlich); Beschimpfungen ja, aber clever und nicht zu derb',
+    muster: /\b(?:Frau|FRAU) L[\p{L}.]|[Ff]otze|FOTZE|[Ff]atze|FATZE/u,
   },
   {
     name: 'Kein „Zukunftsadam“',
@@ -52,7 +52,7 @@ const REGELN = [
   {
     name: 'Keine Witze über Krankheit, Verletzung und Tod',
     warum: 'Tribut-Ton: Adam ist im Oktober 2026 verstorben (Audit 3: „Herzinfarkt-TV“ im Chat)',
-    muster: /Infarkt|Schlaganfall|Krematorium|Beerdigung|\bSarg\b|\bgestorben|\bverstorben|\bLeiche|Todesfall|Friedhof|Notarzt|Intensivstation|\bRIP\b/i,
+    muster: /Infarkt|Schlaganfall|Krematorium|Beerdigung|\bSarg\b|\bgestorben|\bverstorben|\bLeiche|Todesfall|Friedhof|Notarzt|Intensivstation|\b(?:Leber|Lunge|Nieren?|Zirrhose)\b|\bRIP\b/i,
   },
   {
     name: 'Kein Rest eines geschmacklosen Witzes',
@@ -211,7 +211,7 @@ const UNGLUECK = [
   'Erfurt! Irgendwann springe ich aus dem Hinterhalt und spiele Ringtennis!',
   '[unterwegs] Trier per Tesla? 2021 zweimal angepeilt, zweimal nicht angekommen 🚗',
 ];
-const BEISPIELE = ['Malte grüßt', 'NOMI sagt', 'das Plüschtier', 'Frau Leber sagt', 'der Zukunftsadam', 'Herzinfarkt-TV', 'Achtung, Achtung, ich bin ein Kind! Grüße nach Mainz!', HOERFEHLER, DOPPELSINN, ABSCHIED, HEUTE_TRAURIG, UNGLUECK, 'Herr Maaßen', 'bei eBay', 'Turbo-Tina sagt', 'Dagegen zahlen', 'Größte Spende', 'Hallo undefined!', ['Raid von Zarbex', 'ZABEX IST DA', 'Knossis Raid', 'MontanaBlack bietet']];
+const BEISPIELE = ['Malte grüßt', 'NOMI sagt', 'das Plüschtier', ['Frau L. sagt', 'Frau Lustig sagt'], 'der Zukunftsadam', ['Herzinfarkt-TV', 'Meine Lunge pfeift'], 'Achtung, Achtung, ich bin ein Kind! Grüße nach Mainz!', HOERFEHLER, DOPPELSINN, ABSCHIED, HEUTE_TRAURIG, UNGLUECK, 'Herr Maaßen', 'bei eBay', 'Turbo-Tina sagt', 'Dagegen zahlen', 'Größte Spende', 'Hallo undefined!', ['Raid von Zarbex', 'ZABEX IST DA', 'Knossis Raid', 'MontanaBlack bietet']];
 REGELN.forEach((r, i) => {
   for (const text of [].concat(BEISPIELE[i])) ok(r.muster.test(text) && !(r.ausser && r.ausser({ text })), `Regel „${r.name}“ erkennt ihr eigenes Beispiel nicht: ${text}`);
 });
