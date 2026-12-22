@@ -400,15 +400,27 @@ function fakeGame(secs, { gate = true } = {}) {
       fn();
       ok(said.length - n === soll, `Seed ${seed}: Geo-Tracker um ${game.t.toFixed(1)} s ${said.length - n}×, erwartet ${soll}×`);
     });
+    // Gewürfelt wird genau dann, wenn ein neuer Ort voraus liegt, keine Szene läuft und die Sperre nach dem letzten
+    // Treffer um ist. Das gilt je Aufruf: Über die ganze Fahrt gezählt verdeckt ein Wurf zu viel einen fehlenden.
     const chance = game.gags.chance.bind(game.gags);
+    let ort = null;
+    let frei = 0;
     const wurf = (p) => {
+      const treffer = chance(p);
       if (p === TRACKER.geo) wuerfe++;
-      return chance(p);
+      if (p === TRACKER.geo && treffer) frei = game.t + TRACKER.gap + 2.2;
+      return treffer;
     };
     game.gags.updateTracker = () => {
+      const voraus = game.gags.nextTown();
+      const neu = voraus ? voraus.sec.place + '@' + Math.round(voraus.sec.s0) : ort;
+      const soll = neu !== ort && !(game.tv || game.charging || game.automat) && game.t >= frei ? 1 : 0;
+      const vorher = wuerfe;
+      ort = neu;
       Object.assign(game.gags, { later: meldung, chance: wurf });
       tracker();
       Object.assign(game.gags, { later, chance });
+      if (soll || wuerfe > vorher) ok(wuerfe - vorher === soll, `Seed ${seed}: Geo-Tracker würfelt um ${game.t.toFixed(1)} s ${wuerfe - vorher}×, erwartet ${soll}×`);
       probe.updateTracker();
     };
     sim.step(2400);
@@ -423,9 +435,9 @@ function fakeGame(secs, { gate = true } = {}) {
     glotz += g2.length;
     gelegenheiten += immer.length;
   }
-  // Wie oft er sich meldet: Der Würfel fällt bei jeder Gelegenheit, also mindestens so oft, wie der zweite Tracker sich
-  // meldet (der trifft immer und wartet danach am längsten), und meistens trifft er. (Vorher stand hier „mindestens
-  // dreimal in 2 × 40 min“: eine Glückszahl, mit Rüttel 2 waren es am 22.12.2026 zwei von sechs.)
+  // Wie oft er sich meldet: Der Würfel fällt bei jeder Gelegenheit (oben je Aufruf geprüft), also mindestens so oft, wie
+  // der zweite Tracker sich meldet (der trifft immer und wartet danach am längsten), und meistens trifft er. (Vorher
+  // stand hier „mindestens dreimal in 2 × 40 min“: eine Glückszahl, mit Rüttel 2 waren es am 22.12.2026 zwei von sechs.)
   ok(wuerfe >= gelegenheiten && TRACKER.geo > 0.5 && geo >= 1, `Geo-Tracker ${geo}× in 2 × 40 min, gewürfelt ${wuerfe}× bei ${gelegenheiten} Gelegenheiten`);
   ok(/' · Quelle: ' \+ GAGS\.tracker\.seite/.test(read('src/ui/menus.js')), 'menus.js: die Einschaltquote nennt das Glotzometer nicht');
   console.log(`  Tracker: ${geo} Meldungen des Geo-Trackers auf ${wuerfe} Würfe (immer der nächste Ort voraus; ${gelegenheiten} bei jeder Gelegenheit), ${glotz} des ${T.seite} (immer die Zuschauerzahl) in 2 × 40 min`);
