@@ -51,6 +51,13 @@ Nachbearbeitung, keine zusätzlichen Lichter.
   wären sie nur ein paar Bildpunkte hoch und flimmerten. Gepflanzt wird nur rund um den Wagen, in Beeten von 12,5 m,
   höchstens eins je Bild (`src/world/xxl/saum.js`). Wer etwas Neues an den Rand stellt, hält den Platz frei wie für Bäume
   (`keepOut`, `blocked`), dann wächst dort auch kein Gras. `gras-test` prüft das.
+- Die Hügel am Horizont haben Hänge statt eines Farbverlaufs (`src/world/hang.js`): Wald aus einzelnen Bäumen, Wiesen und
+  Felder mit Hecken und Wegen, hier und da ein Hof, im Hochgebirge darüber Fels und Schnee. Das malt der Shader der drei
+  Ketten ohne zusätzlichen Zeichenaufruf, mit einer kleinen Karte (256 KB) für die weichen Verläufe. Wie viel Wald ein Hang trägt und wo der Fels beginnt, sagen die
+  Daten der Gegend (`src/map/skyline.js`). Die nahe Kette zeigt jeden Baum, die mittlere halb so große, die ferne nur
+  Rücken, Fels und Schnee; im Rückspiegel bleiben die Flächen. Hohe Berge werden zum Höchstmaß hin gestaucht, nicht
+  abgeschnitten, und haben Spitzen und Scharten. Der Dunst liegt unten. Nachts brennt in Dörfern und Höfen Licht.
+  `huegel-test` prüft das.
 - `diorama-test` prüft Kachelränder, Wolkenkanäle, Atlasbelegung und Bildratenanzeige. F8 zählt
   gezeichnete Hauptbilder in Intervallen von mindestens einer Sekunde. Kartenansicht und Tabwechsel
   starten das Messintervall neu. Die Anzeige liest die Pixelmaße aus dem Renderziel der Welt.
