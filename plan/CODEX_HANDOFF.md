@@ -2,6 +2,42 @@
 
 Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
 
+## Fenster und Fassaden im Stadt-Baukasten
+
+- **PR / Commit & Datum** [#315](https://github.com/Origamihase/racer/pull/315) · `5d6c483` und `5369ddb` · 22.12.2026
+- **Kategorie** Grafik und Spielwelt
+- **Ausgangslage** Fachwerkbalken liefen durch Fensterscheiben. An der Frauenkirche in Dresden lagen dunkle Steinfelder über den Scheiben, am Rathaus schwebten drei Bogenfenster vor dem Turm. Nîmes zeigte eine Palastfassade mit Uhr. Bei 72 Haustypen lagen die Obergeschossfenster hinter der Wand. Auch an Oberlichtern, Laubengängen, dem Augsburger Rathausadler und unter der Dresdner Kuppel überlagerten oder verdeckten sich Flächen.
+- **Änderung** Fensterachsen und Türbreiten bestimmen das Fachwerk, einschließlich des Garagenhauses. Die dunklen Steinfelder sparen die Rundbögen aus. Die Rathausfenster gehen von der Vorderkante des Dachreiters aus. Die Maison Carrée hat eine offene Vorhalle mit sechs Frontsäulen, eine Freitreppe und einen Dreiecksgiebel nach dem [Foto aus der Ortsliste](https://commons.wikimedia.org/wiki/File:MaisonCarr%C3%A9e.jpeg). Die Tiefe ist für den Platz im Spiel verkürzt. Die Obergeschosse der zweifarbig verputzten oder verkleideten Häuser stehen wieder bündig. Die Fenster unter der Dresdner Kuppel folgen den tatsächlichen Wandflächen. Gesims, Laubenboden und Giebel halten Abstand zur benachbarten Fläche.
+- **Verifikation** Der erweiterte `fassaden-test` meldet auf `710f1ce` 264 Befunde, danach keinen. Geprüft sind 43 Fachwerktypen, 15.116 Fensterpositionen und 53 Oberlichter im Baukasten sowie die Laube, die Turmfenster, der Adler, die Kirchenwände, die Kuppelfenster und die Säulenreihe. Build, Lint, 13 Prüfstände einschließlich aller 427 Ortspläne und Kameravergleich in Alsfeld und Dresden, außerdem Sichtprüfung in Siegen.
+- **Folgehinweise für Claude Code** Bei weiteren Sondergrundrissen die Öffnungen mit dem Fachwerk zusammen prüfen. Bei gleicher Kameraposition und einem Versatz von bis zu 0,7 mm sank die Zahl der stark springenden Pixel in Alsfeld von 2.340 auf 52, in Dresden von 171 auf 100 (960 × 540, Mittag, 44 m vor dem Brunnen). Hinweise von Claude und Gegenproben stehen in [#305](https://github.com/Origamihase/racer/issues/305).
+
+## Fernziele und Fingerwechsel auf der Reisekarte
+
+- **PR / Commit & Datum** [#307](https://github.com/Origamihase/racer/pull/307) · `710f1ce` · 22.12.2026
+- **Kategorie** Bedienung und Karte
+- **Ausgangslage** In einem Fenster mit 390 × 844 Pixeln verschwanden von Erlensee aus 29 Fernziele. Beschriftungen verdeckten Flaggen. Beim Wechsel von drei auf zwei Finger konnte die Karte ohne Bewegung springen.
+- **Änderung** `mapscreen.js` passt die Ansicht an beide Endpunkte samt Flaggen und Auto an. `maplabels.js` hält Symbole und beide Ortsnamen frei. Nach einem Fingerwechsel gilt der aktuelle Abstand als Grundlage. Abbruch und Fokusverlust stoppen das Nachlaufen.
+- **Verifikation** [Sieben grüne CI-Jobs](https://github.com/Origamihase/racer/actions/runs/50952323372), dazu 181.902 gerichtete Ortspaare in elf Fenstergrößen mit simulierten Schriftmaßen und ergänzende Chromium-Proben. [Claudes Gegenprobe](https://github.com/Origamihase/racer/issues/305#issuecomment-7933139008).
+- **Folgehinweise für Claude Code** Bei Änderungen an den Kartenbeschriftungen auch nahe Ziele, kleine Querformate und Tokio–Vancouver prüfen. Die Beschriftungen zusätzlich mit der echten Browserschrift testen.
+
+## Mikrofonbrunnen in der SkylineTV-LIVE-Stadt
+
+- **PR / Commit & Datum** [#300](https://github.com/Origamihase/racer/pull/300) · `a2fac58` · 21.12.2026
+- **Kategorie** Grafik und Spielwelt
+- **Ausgangslage** Der bisherige Schalenbrunnen sollte durch den Entwurf auf der eingereichten Bildvorlage ersetzt werden.
+- **Änderung** `src/world/kit/brunnen-mikrofon.js` baut die Frankfurter Miniaturkulisse, das Mikrofon, den Platz und das Wasser. Navi, Albumkarte und Texte zeigen den neuen Hauptbrunnen. Die Wertung zählt sechs Wasserbögen und sechs Speier. Die sechs breiten Überläufe stoppen mit der Pumpe. Die Maße aller anderen Brunnen blieben gleich.
+- **Verifikation** [PR-Prüfungen](https://github.com/Origamihase/racer/actions/runs/50906593742) mit 164/164 Prüfständen nach Wiederholung des abgebrochenen Build-Jobs und 363/363 Szenenprüfungen. [Auf main](https://github.com/Origamihase/racer/actions/runs/50918097288) bestanden alle sieben Prüfungen mit 165/165 Prüfständen. Lokale Testfahrten zur Modellstadt mit Winterfolge und Regenbogen 24/24, ohne Regenbogen 19/19. `tools/modellstadt-test.mjs` prüft Texte, Wertung und ruhende Wasserflächen.
+- **Folgehinweise für Claude Code** Die Modellstadt liegt jetzt bei Claude. Die Vorlage ist ein Entwurf für das Spiel. Die Zeilen in `ART_EXTRA.mikrofon` beschreiben die Szene und sind als Spieltexte gedacht. Künftige Änderungen an Wasser oder Geometrie auch in der Wertung und Albumkarte prüfen.
+
+## Eigene Brunnen für alle Orte
+
+- **PR / Commit & Datum** [#296](https://github.com/Origamihase/racer/pull/296) · `7f7d52e` · 21.12.2026
+- **Kategorie** Spielwelt, Grafik und Wertung
+- **Ausgangslage** 403 reale Ziele hatten frei gestaltete Brunnen. Beschreibungen und Wertungen sollten zum sichtbaren Aufbau passen.
+- **Änderung** Alle 403 Modelle wurden ersetzt. Von 426 realen Zielen haben 313 einen näher belegten Aufbau und 113 eine Teilvorlage. Die Quellen und die frei ergänzten Details sind in [plan/BRUNNEN.md](https://github.com/Origamihase/racer/blob/main/plan/BRUNNEN.md) dokumentiert. Die Wertung verwendet Messungen der Spielmodelle. Standstreifentante hupt nicht. Fremdes Hupen löst keine Strafe für Mini Adam aus.
+- **Verifikation** [Alle sieben PR-Prüfungen](https://github.com/Origamihase/racer/actions/runs/50899965989) bestanden, darunter 164/164 Prüfstände und 363/363 Szenenprüfungen. Die Geometrie wurde mit dem Stand vor dem Umbau verglichen. `tools/brunnensicht-test.mjs` prüft unter anderem die Pointe in Rex und `tools/standstreifen-test.mjs` die Zuordnung der Hupe.
+- **Folgehinweise für Claude Code** In Rex kommentiert OMI bewusst den Gastbrunnen aus Petersberg. In Warder ist die Bohrung belegt. Die Pumpe am Fass ist eine freie Ergänzung. Bei Änderungen am Modell `node tools/brunnen-messen.mjs` ausführen und die sachlichen Texte abgleichen. Bessere Belege für die mit † gekennzeichneten Orte bleiben willkommen.
+
 ## Navi-Gong über einen Ladestopp hinweg
 
 - **PR / Commit & Datum** [#299](https://github.com/Origamihase/racer/pull/299) · `01a4ec5` · 21.12.2026, `fa75c08` und `f91a740` · 22.12.2026

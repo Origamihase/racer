@@ -5,7 +5,7 @@
 import { PAL } from './palette.js';
 import { platz, haus, turm, baum, boegen } from './ortsbild-bau.js';
 import {
-  schlot, speicher, rad, steg, felsen, aussicht, segel, pyramide, halle, gradierwerk, schanze,
+  schlot, speicher, rad, steg, felsen, aussicht, segel, pyramide, halle, gradierwerk, schanze, maisonCarree,
   duomo, rathausStralsund, mole, canadaPlace, palastWarschau, schatzhaus, museum, pappe, obereversand, fachwerkbruecke, porta, kran, tribuene, flugzeug, spodek, jet, grazerUhr, ring, bahnhofsturm, kugelbake, zeppelin, rakete, tetraeder, wasserburg, hexenturm, burgOsaka, torso, kubus,
 } from './ortsbild-motive.js';
 
@@ -265,7 +265,7 @@ export function ortsbilder() {
   platz('Nizza', 'Rosa Kuppel an der Promenade des Anglais', palme(16), hotel(18, 17, weiss, kupfer), kuppel(12, 23, weiss, rosa));
   platz('Norderstedt', 'Klinkerhaus im Grünen', linde(15), land(16, 11, rot, schiefer), kirsch(12));
   platz('Nossen', 'Schloss über der Mulde', rund(7, 20, sand, rot), land(21, 14, weiss, ton), giebel(8, 13, sand));
-  platz('Nîmes', 'Säulen der Maison Carrée', haus('halle', 21, 12, sand, stein), linde(14));
+  platz('Nîmes', 'Säulen der Maison Carrée', maisonCarree, linde(14));
   platz('Nürburg', 'Tribüne und Zielgerade am Ring', tribuene, buero(10, 18, rot));
   platz('Offenbach am Main', 'Arkaden des Isenburger Schlosses', spitz(5, 21, ziegel), lauben(21, 15, ziegel, schiefer), spitz(5, 21, ziegel));
   platz('Offenburg', 'Barockrathaus der Ortenau', palais(19, 13, lachs, rot), land(12, 11, sand));
