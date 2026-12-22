@@ -120,8 +120,12 @@ const ends = [];
 
 const facts = { lange: [0, 0], rekord: [0, 0] };
 let probe = -1;
-// bis die Uhr am zweiten Abend 20 Uhr vorbei ist (Sendezeit 34 h, der Rekord lange geknackt)
-while (g.clock < 24 * 60 + 20 * 60 + 5 && g.t < 8 * 3600 && !g.over) {
+// bis die Uhr am zweiten Abend 20 Uhr vorbei ist (Sendezeit 34 h, der Rekord lange geknackt), und weiter, bis es fünf
+// Folgen gibt, eine davon nach Mitternacht: Meist sind es bis dahin 24 bis 32. Am 22.12.2026 fuhr ein Stream von New York
+// über Chicago nach Seattle, kam auf acht und war zwischen 21:43 Uhr und 17:08 Uhr am nächsten Tag an keinem Brunnen.
+const folgen = () => (g.save.album.list || []).filter((e) => e.t === Math.round(g.streamT));
+const genug = () => folgen().length >= 5 && folgen().some((e) => e.u >= 1440);
+while ((g.clock < 24 * 60 + 20 * 60 + 5 || !genug()) && g.t < 8 * 3600 && !g.over) {
   S.step(0.5);
   // die Lage bauen: Bis drei Wetten aufs Navi-Ziel angeboten sind, fällt der Zuschlag, sobald das Ziel 2 bis 8 Minuten
   // voraus liegt (wie spielspass-test 4b). Der Zuschlag des Spiels fällt fünf Kilometer vor dem Brunnen; ob die Wette
@@ -206,7 +210,7 @@ const said = { hugo: 0, rekord: 0, lange: 0 };
 }
 
 // --- 5. Abspann: Einschaltquote und Abrechnung in derselben Sendezeit --------------------------------------------------
-const eps = (g.save.album.list || []).filter((e) => e.t === Math.round(g.streamT));
+const eps = folgen();
 {
   g.end('quit');
   const over = g.over;

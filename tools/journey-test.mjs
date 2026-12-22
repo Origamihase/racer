@@ -184,6 +184,8 @@ const DUELLIST = { name: 'zügig, Duell im Zielort', cruise: 185, miss: 0, duel:
  */
 const LADER = { name: 'Lader (plant Ladestopps)', cruise: 150, miss: 0, stops: true };
 const LADE_MIN = 30;
+// So viele Gebote müssen in den Sperrzonen vor Gabelungen und Knoten gefallen sein, damit die Prüfungen dort zählen.
+const SPERR = { gabel: 10, knoten: 20 };
 
 /** Liegt die Fahrt in einer Sperrzone, in der ein neues Ziel schon Geplantes nicht mehr ändert? */
 function lockZone(trip) {
@@ -1040,10 +1042,11 @@ for (const { driver, m } of rows) {
 // Härtetest: Bieterduell auf den letzten Metern
 {
   if (LOG) console.log(DUELLIST.name + ':');
-  // (genug Duelle und Ankünfte, um etwas zu prüfen: Fehlen nach HOURS Stunden welche, fährt der Stream weiter, statt
-  // dass ein Startwert gesucht wird, der sie zufällig liefert – mit Keim 843 und 844 fiel der Härtetest je nach fremder
-  // Änderung durch, CI-Prüfung vom 08.12.2026)
-  const m = stream(DUELLIST, HOURS, 844, false, (x) => x.duels < 10 || x.arrivals < 3);
+  // (genug Duelle, Ankünfte und – mit den Streams davor – Gebote in Sperrzonen, um etwas zu prüfen: Fehlen nach HOURS
+  // Stunden welche, fährt der Stream weiter, statt dass ein Startwert gesucht wird, der sie zufällig liefert – mit Keim
+  // 843 und 844 fiel der Härtetest je nach fremder Änderung durch, CI-Prüfung vom 08.12.2026)
+  const mit = (x, zone) => rows.reduce((s, r) => s + r.m[zone], x[zone]);
+  const m = stream(DUELLIST, HOURS, 844, false, (x) => x.duels < 10 || x.arrivals < 3 || mit(x, 'lockFork') < SPERR.gabel || mit(x, 'lockNode') < SPERR.knoten);
   console.log(
     `${DUELLIST.name}: ${fmt(m.hours)} h, ${m.duels} Duelle auf den letzten 150 m, ${m.bids} Gebote · danach ${m.arrivals}× am Brunnen gestanden (BrunnenTV;` +
       ` ${m.late2}× knapp hinter dem Haltepunkt), ${m.rolled}× vorbeigerollt, ${m.duels - m.duelCut - m.spots}× war das Ziel am Brunnen gerade ein anderes` +
@@ -1251,7 +1254,7 @@ if (OPENINGS > 0) {
 const sum = (f) => rows.reduce((s, r) => s + f(r.m), 0);
 if (HOURS >= 3) {
   ok(sum((m) => m.arrivals) >= 30, `zu wenige Ankünfte: ${sum((m) => m.arrivals)}`);
-  ok(sum((m) => m.lockFork) >= 10 && sum((m) => m.lockNode) >= 20, `zu wenige Gebote in Sperrzonen: ${sum((m) => m.lockFork)} / ${sum((m) => m.lockNode)}`);
+  ok(sum((m) => m.lockFork) >= SPERR.gabel && sum((m) => m.lockNode) >= SPERR.knoten, `zu wenige Gebote in Sperrzonen: ${sum((m) => m.lockFork)} / ${sum((m) => m.lockNode)}`);
   ok(sum((m) => m.navi.exit) > 2000 && sum((m) => m.navi.arrive) > 300, 'Navi und Welt: zu wenig geprüft');
   ok(sum((m) => m.calls) >= 15, `„Schöner Brunnen!“ nur in ${sum((m) => m.calls)} Folgen geprüft`);
   ok(sum((m) => m.num.nextBoards) >= 200, `Vorwegweiser und nächste Ausfahrt im Navi: zu wenig geprüft (${sum((m) => m.num.nextBoards)})`);

@@ -47,7 +47,7 @@ export const INSIDER_ORTE = {
   // (wird geboten wie Siegen, setzt sich selten durch), in Hamburg wartet Rollstuhl-Holger aus den Sprachdurchsagen
   Trier: { special: 'trier', note: 'Zweimal versucht, nie angekommen: Schlössertour und Moseltour 2021.' },
   Hamburg: { special: 'holger', note: 'Rollstuhl-Holger abholen. Er wartet seit 2018.' },
-  Fulda: { note: 'Vorsicht am Weihnachtsmarkt. Seit 2021 gibt es dort Glühwein zur Versöhnung.' },
+  Fulda: { note: 'Hier flog Adam 2021 vom Weihnachtsmarkt. Dann gab es Glühwein zur Versöhnung.' },
   Konstanz: { note: 'Hier hat das Sprachstudio 2017 seinen Namen bekommen.' },
   Bonn: { note: 'Der KiBa für den Herrn aus Bonn ist immer noch offen.' },
   Köln: { note: 'Hier saß Adam früher im Studiopublikum von TV Total.' },
@@ -894,6 +894,10 @@ export const CHAT = {
   heyOmi: ['Wer trollt, der fliegt! 😂', 'Hey OMI 😂', 'OMI hört aufs Wort 🔥', 'Jetzt geht es los 🔥', 'Sitzheizung Stufe 3 🥵', 'OMI macht alles, was man ihr sagt'],
   wololo: ['Wololo! 🧙', 'WOLOLO 🧙🧙🧙', 'Kleine Mönchsplage 😂', 'Wir konvertieren das halbe Dorf!', 'Mini Adam ist jetzt bekehrt 🙏',
     'Wo sind meine Priester?'],
+  // nach der Hupe (Game.honk). hupeSelbst: nur, wenn Mini Adam selbst hupt; die gekaufte Hupe (AKTIONEN hupe) schreibt ihr
+  // „Bimmel hurra! 📯“ schon selbst
+  hupe: ['HUP HUP', 'Hupkonzert!'],
+  hupeSelbst: ['Bimmel hurra! 📯'],
   trunk: ['Kofferraum auf! 😂', 'Was ist da drin?', 'Bitspende-Eskalation', 'Konfetti im Kofferraum?'],
   brunnen: ['BRUNNENTV!!!', 'Herr Schönnbrun!', 'Brunnen gesichtet! ⛲', 'Neue Folge BrunnenTV!'],
   elsa: ['ELSA!!! ❤🐟', 'Elsa ❤', 'Spirit-Animal gesichtet!', '👑🐟', 'Pssst, heute kein Fischbrötchen vor Elsa 🐟🙈'],
@@ -1645,6 +1649,20 @@ export const DURCHSAGEN = [
   // data-memes.js DURCHSAGE_ANTWORT, game/parts/ereignisse.js)
   { voice: 'weronika', text: 'Hier spricht Meister Pünktlich. Übrigens, ich habe vorhin Frau Eber getroffen.', adam: 'eber' },
   { voice: 'weronika', text: 'Hier spricht Meister Pünktlich. Ich warte am Gymnasium, aber nicht mehr lange.' },
+  // Noch mehr echte Durchsagen, auf die ein Zuschauer mit Adams Antwort von damals reagiert (Michael, 21.12.2026: „mehr
+  // Content aus dem Wissensarchiv“; die Fundstellen stehen bei den Antworten, data-memes.js DURCHSAGE_ANTWORT). Lange sind
+  // für die Karte gekürzt
+  { voice: 'kevin', text: 'Mini Adam, der Gehweg ist Lava!', when: 'ort', adam: 'lava' },
+  { voice: 'kassandra', text: 'Ein Programmierer streitet mit seiner Freundin. War der Streit dann vorprogrammiert?', adam: 'witz' },
+  { voice: 'kassandra', text: 'Die Bahnkarte von Mini Adam ist ungültig. Bitte an Ihren persönlichen Kundenbetreuer wenden.', adam: 'bahnkarte' },
+  { voice: 'karla', text: 'Das Beet, schon lockert sich’s in die Höh. Da wanken Glöckchen, so weiß wie Schnee.', adam: 'gedicht' },
+  { voice: 'kassandra', text: 'Achtung! Warum sage ich nicht mehr Achtung vor jeder Nachricht?', adam: 'achtung' },
+  { voice: 'william', text: 'Hey Mini Adam, meine erste Spende! Bitte lass mich etwas trollen. No, no, no! Das war lustig.', adam: 'troll' },
+  { voice: 'weronika', text: 'Der Apfelliebhaber freut sich auf den ersten Bissen. Da entgleisen ihm die Gesichtszüge: mehlig.', adam: 'apfel' },
+  { voice: 'weronika', text: 'Mini Adam könnte sich mal abgewöhnen, in die Durchsagen zu quatschen.', adam: 'quatschen' },
+  { voice: 'karla', text: 'Hey Mini Adam! Am Anfang war ich mir nicht sicher, aber du hast mich überzeugt.', adam: 'nett' },
+  { voice: 'william', text: 'Abbruch! Abbruch nach der fünften Safety-Car-Phase in Brasilien!', when: 'rempler', adam: 'brasilien' },
+  { voice: 'kevin', text: 'Hallo, ich bin Kevin! Wie geht es dir?', adam: 'kind' },
   // Linksverkehr (Besitzer, 08.12.2026, Idee 9): die Box im Malta-Stream vom 07.06.2018, 1:56:04
   // (https://youtu.be/XuR-yL3Ily0?t=6964), wörtlich (gekürzt um „Achtung, Achtung!“ und „Fahren Sie sofort links ran.“,
   // damit sie auf die Karte passt); nur, wo links gefahren wird (game/linksfahrt.js)

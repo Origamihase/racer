@@ -20,7 +20,9 @@ import { Game, FACTS, untag } from '../src/game/game.js';
 import { TV } from '../src/world/xxl/brunnentv.js';
 import { albumOf, suche } from '../src/game/album.js';
 import { readFileSync } from 'node:fs';
-import { zustandFor, ZUSTAND_CHANCE, ZUSTAND_TEXTE, isWinter, aussenTemp, SOMMER_TEMP } from '../src/game/zustand.js';
+import { zustandFor, ZUSTAND_CHANCE, ZUSTAND_TEXTE, isWinter, aussenTemp, tempAm, SOMMER_TEMP } from '../src/game/zustand.js';
+import { MARKT_ORTE } from '../src/data-weihnachtsmarkt.js';
+import { Towns } from '../src/world/xxl/towns.js';
 import { ERZAEHLUNG, FINALE_GRUSS, FINALE_OMI, FINALE_LACHEN, FINALE_CHAT, visT, isFinale, sucheZeile } from '../src/game/finale.js';
 import { SCHOENER_BRUNNEN, VOICES, CHAT, SCHOENNBRUN } from '../src/data.js';
 import { estimateSpeech } from '../src/speech.js';
@@ -76,7 +78,7 @@ const loose = (base = {}) => new Proxy(base, { get: (t, k) => (k in t ? t[k] : n
   ok(isWinter(Date.UTC(2026, 11, 5)) && isWinter(Date.UTC(2027, 1, 10)) && !isWinter(Date.UTC(2026, 6, 1)), 'isWinter');
   // Eis nur bei Frost (Testfahrt Wüstenrot, 13.12.2026: „Der heutige Brunnen ist aus Eis“ bei 17 °C im Cockpit): Die
   // Außentemperatur des Streams ist im Sommer die alte, im Winter je Stream fest zwischen −4 und +5 °C, etwa die Hälfte
-  // der Winterstreams friert; so ruft Game.start setZustand (winter = Frost) und zeigt das Cockpit die Temperatur
+  // der Winterstreams friert; so ruft Game.start setZustand und zeigt das Cockpit die Temperatur
   ok(aussenTemp(Date.UTC(2026, 6, 1), 5) === SOMMER_TEMP && aussenTemp(Date.UTC(2026, 3, 1), 5) === SOMMER_TEMP, 'Außentemperatur im Sommer');
   let frost = 0;
   for (let s = 0; s < 1000; s++) {
@@ -88,10 +90,38 @@ const loose = (base = {}) => new Proxy(base, { get: (t, k) => (k in t ? t[k] : n
   ok(frost > 350 && frost < 650, `Frosttage im Winter: ${frost} von 1000`);
   {
     const src = readFileSync(new URL('../src/game/game.js', import.meta.url), 'utf8');
-    ok(/winter: this\.aussen <= 0/.test(src), 'Game.start: Brunnen frieren nur bei Frost (winter: this.aussen <= 0)');
-    ok(/temp: Math\.round\(\(this\.aussen/.test(src), 'Cockpit: zeigt die Außentemperatur des Streams');
+    ok(/setZustand\?\.\(\{ salt, aussen: this\.aussen \}\)/.test(src), 'Game.start: Die Welt erfährt die Außentemperatur nicht');
+    ok(/temp: this\.aussenHier\(\)/.test(src), 'Cockpit: zeigt die Außentemperatur nicht');
     ok(!/isWinter\(this\.streamT\)/.test(src), 'Game.start: Eis wieder nach dem Kalender');
   }
+  // … und zwar die des Orts (22.12.2026, Weihnachtsmarkt in Funchal: −1 °C im Cockpit, während der Chat „first time in life
+  // Christmas market when hot“ zitierte; in Miami und Kapstadt froren Brunnen zu): bei uns und im Norden genau die des
+  // Streams, im Süden milder. Mittel im Januar nach https://snl.no/gjennomsnittstemperatur_i_utvalgte_byer
+  const ortVon = (key) => places.find((p) => p.key === key);
+  const inOrt = (key, aussen, regen = 0) => Game.prototype.aussenHier.call({ aussen, weather: { level: regen }, world: { trip: () => ({ position: () => ortVon(key) }) } });
+  for (const key of ['Berlin', 'Helgoland', 'Rovaniemi', 'Wien', 'Davos', 'Innsbruck', 'Krakau', 'Chicago', 'Detroit', 'Vancouver']) {
+    for (const t of [-4, 0, 5, SOMMER_TEMP]) ok(inOrt(key, t) === t, `${key}: ${inOrt(key, t)} °C statt ${t}`);
+  }
+  const JANUAR = { Mailand: 1.3, Rom: 7.2, Nizza: 7.5, Lissabon: 10.8, Funchal: 15.8, Kapstadt: 20.3, 'New York City': -1.1, Chicago: -3.9, 'San Francisco': 10, 'Los Angeles': 13.1, Miami: 19.4, Tokio: 3.7 };
+  for (const [key, t] of Object.entries(JANUAR)) ok(Math.abs(inOrt(key, 0) - t) < 5, `${key}: ${inOrt(key, 0)} °C, im Januar sind es im Mittel ${t}`);
+  // dort friert es auch am kältesten Tag nicht, und im Sommer bleibt alles, wie es war
+  const milde = ['Lissabon', 'Barcelona', 'Rom', 'Nizza', 'Palma', 'Valletta', 'Adeje', 'Funchal', 'Miami', 'Los Angeles', 'Santo Domingo Este', 'Kapstadt'];
+  for (const key of milde) ok(inOrt(key, -4) > 5 && inOrt(key, SOMMER_TEMP) === SOMMER_TEMP, `${key}: im Winter ${inOrt(key, -4)} °C, im Sommer ${inOrt(key, SOMMER_TEMP)}`);
+  // (wo die Gäste auf dem Weihnachtsmarkt ohne Mütze stehen, ist es mild; im Regen ist es wie immer kühler)
+  for (const [key, m] of Object.entries(MARKT_ORTE)) ok(!m.warm || inOrt(key, -4) > 10, `Weihnachtsmarkt ${key}: ohne Mützen bei ${inOrt(key, -4)} °C`);
+  ok(inOrt('Berlin', -4, 1) === -6 && inOrt('Funchal', -4, 1) === SOMMER_TEMP - 6 && inOrt('Berlin', SOMMER_TEMP, 1) === SOMMER_TEMP - 6, 'Regen kühlt nicht');
+  // unterwegs wird es nach und nach wärmer (gerade Linie, je 15 bis 30 km), nie wieder kälter und nie um mehr als 2 Grad
+  for (const [von, nach] of [['Bern', 'Barcelona'], ['Chicago', 'Miami']]) {
+    const [a, b] = [ortVon(von), ortVon(nach)];
+    const n = 60;
+    const weg = Array.from({ length: n + 1 }, (_, i) => tempAm(-4, a.lat + ((b.lat - a.lat) * i) / n, a.lon + ((b.lon - a.lon) * i) / n));
+    ok(weg.every((t, i) => !i || (t >= weg[i - 1] && t <= weg[i - 1] + 2)) && weg[0] === -4 && weg[n] === inOrt(nach, -4), `${von} → ${nach}: ${weg}`);
+  }
+  // zugefroren ist ein Brunnen nur, wo das Cockpit Frost zeigt: jeder Ort der Karte, viele Durchfahrten
+  const eis = (i, cfg) => Array.from({ length: 200 }, (_, k) => Towns.prototype.zustandAt.call({ fountainKind: () => 'fountainMarket' }, 5, i, k * 7919 + 13, cfg)).filter((z) => z === 'gefroren').length;
+  const frostOrte = places.filter((p, i) => eis(i, { salt: 4711, aussen: -4 }) > 0);
+  ok(frostOrte.length > 300 && frostOrte.every((p) => inOrt(p.key, -4) <= 0), `Eis in ${frostOrte.filter((p) => inOrt(p.key, -4) > 0).map((p) => p.key)} (${frostOrte.length} Orte)`);
+  ok(milde.every((key) => !frostOrte.includes(ortVon(key))) && places.every((p, i) => !eis(i, { salt: 4711, aussen: 1 }) && !eis(i, { salt: 4711 })), 'Eis ohne Frost');
 }
 
 // --- Texte ------------------------------------------------------------------------------------------------------
@@ -330,7 +360,9 @@ function folgeUnterwegs(S, name) {
       }
     }
   }
-  ok(amZiel >= 3, `Folgen am Ziel: nur ${amZiel} mit „Ziel erreicht“ im Chat – prüft nichts`);
+  // (in 13 Läufen 4 bis 17 von 160, im Schnitt 11: Drei als Grenze wären rechnerisch in jeder siebzigsten Nacht zu viel
+  // verlangt gewesen, und für „der Chat sagt den Satz am Ziel“ genügt einer, 22.12.2026)
+  ok(amZiel >= 1, 'Folgen am Ziel: keine mit „Ziel erreicht“ im Chat – prüft nichts');
   ok(falsch.length === 0, `Chat schreibt in einer Folge unterwegs „Ziel erreicht“ (${falsch.length} von ${folgen / 2} Folgen):\n    ${falsch.slice(0, 6).join('\n    ')}`);
   console.log(`  Folgen unterwegs: ${folgen / 2} ohne „Ziel erreicht“ im Chat (am Ziel in ${amZiel} von ${folgen / 2})`);
 }

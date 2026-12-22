@@ -507,21 +507,20 @@ console.log('3. Schäden werden abgezogen:');
 console.log('4. BrunnenTV macht die Zuschauer glücklich:');
 {
   // derselbe Stream zweimal (gleicher Zufall bis zum ersten Ruf): mit dem Schub der Folge und ohne
-  const run = (boost) => {
+  const run = (boost, seed, folgen) => {
     const keep = CHEER.brunnenTV;
     const tv = ZUFRIEDEN.tv;
     if (!boost) {
       CHEER.brunnenTV = [0, 0];
       ZUFRIEDEN.tv = 0;
     }
-    // (Keim 1: Seit Testlauf 6 kaufen die Zuschauer öfter Sprachdurchsagen; nach dem Ruf läuft der Zufall der beiden
-    // Streams auseinander, und mit Keim 11 lag der ohne Schub nach 30 s nur noch 54 Zuschauer zurück – über die Keime 1
-    // bis 7 bleibt der Schub nach 30 s zwischen 170 und 310)
-    const S = makeStream({ driver: DRIVERS.mittel, seed: 1, endless: true });
+    const S = makeStream({ driver: DRIVERS.mittel, seed, endless: true });
     const g = S.game;
+    // (kein Raid: Er bringt auf einen Schlag mehr Zuschauer als jede Folge)
+    g.crewT.raid = Infinity;
     const r = { eps: [] };
     let ep = null;
-    for (let i = 0; i < 30 * 2400 && r.eps.length < 3; i++) {
+    for (let i = 0; i < 30 * 2400 && r.eps.length < folgen; i++) {
       S.step(1 / 30);
       if (g.tv && !ep) ep = { t0: g.tv.t0, fin: g.tv.fin };
       if (!ep) continue;
@@ -542,15 +541,21 @@ console.log('4. BrunnenTV macht die Zuschauer glücklich:');
     ZUFRIEDEN.tv = tv;
     return r;
   };
-  const a = run(true);
-  const b = run(false);
+  const a = run(true, 1, 3);
+  const b = run(false, 1, 1);
+  // Nach dem Ruf läuft der Zufall der beiden Streams auseinander, und ein einzelner Stream sagt über die Zuschauer wenig:
+  // Über 16 Keime waren es nach 10 s 383 bis 552 und nach 30 s 144 bis 434 mehr als ohne Schub. Deshalb zählt der Schnitt
+  // aus fünf Keimen (bis zum 22.12.2026 einer, der nur zufällig passte; mit einem Schub von 100 statt 450 Zuschauern sind
+  // es nach 10 s nur 164)
+  const paare = [[a, b], ...[2, 3, 4, 5].map((seed) => [run(true, seed, 1), run(false, seed, 1)])];
+  const plus = (k) => paare.reduce((s, [mit, ohne]) => s + (mit.eps[0]?.[k] ?? NaN) - (ohne.eps[0]?.[k] ?? NaN), 0) / paare.length;
   const e = a.eps[0];
   const f = b.eps[0];
   ok(e && f && near(e.pre, f.pre, 1e-9) && near(e.v0, f.v0, 1e-9), 'die beiden Streams laufen bis zum Ruf nicht gleich');
   if (e && f) {
     // (nahe der besten Laune wird die Stimmung zäh: economy.js sway – der Sprung ist 2 · 0,12 · (1 − Stimmung))
     ok(e.post - e.pre >= 0.2 * (1 - e.pre) && f.post - f.pre < 0.01, `Stimmung beim Ruf ${e.pre.toFixed(2)} → ${e.post.toFixed(2)} (ohne Schub ${f.pre.toFixed(2)} → ${f.post.toFixed(2)})`);
-    ok(e.v10 - f.v10 >= 150 && e.v30 - f.v30 >= 100, `Zuschauer +10 s ${Math.round(e.v10)} statt ${Math.round(f.v10)}, +30 s ${Math.round(e.v30)} statt ${Math.round(f.v30)}`);
+    ok(plus('v10') >= 300 && plus('v30') >= 100, `im Schnitt nur ${Math.round(plus('v10'))} Zuschauer mehr nach 10 s und ${Math.round(plus('v30'))} nach 30 s`);
     ok(near(e.z1 - e.z0, ZUFRIEDEN.tv, 0.05), `Zufriedenheit beim Ruf ${e.z0.toFixed(1)} → ${e.z1.toFixed(1)}`);
     ok(e.glow, 'Zuschauerzahl leuchtet nach dem Ruf nicht');
     const jubel = e.chat.filter((c) => CHAT.brunnenJubel.includes(c.text) || SCHOENER_BRUNNEN.chat.includes(c.text));
@@ -558,10 +563,7 @@ console.log('4. BrunnenTV macht die Zuschauer glücklich:');
     ok(e.toast && /^📈 BrunnenTV: \+[\d.]+ Zuschauer$/.test(e.toast.text), `Rand am Ende der Folge: ${e.toast && e.toast.text}`);
   }
   ok(a.eps.length >= 2 && a.eps.every((x) => x.post - x.pre >= 0.2 * (1 - x.pre)), `Stimmung je Folge: ${a.eps.map((x) => `${x.pre.toFixed(2)}→${x.post.toFixed(2)}`).join(' ')}`);
-  // (beide Streams können verschieden viele Folgen schaffen: verglichen werden die ersten, die beide haben)
-  const both = Math.min(a.eps.length, b.eps.length);
-  const m = (k) => a.eps.slice(0, both).reduce((s, x, i) => s + x[k] - b.eps[i][k], 0) / both;
-  console.log(`  ${a.eps.length} Folgen: Stimmung beim Ruf ${a.eps.map((x) => `${x.pre.toFixed(2)} → ${x.post.toFixed(2)}`).join(', ')} · Zuschauer gegenüber ohne Schub +${Math.round(m('v10'))} nach 10 s, +${Math.round(m('v30'))} nach 30 s (Folge 1: ${Math.round(e.v0)} → ${Math.round(e.v10)}) · Zufriedenheit +${ZUFRIEDEN.tv} · Chat feiert ${e.chat.length} Zeilen in 9 s · „${e.toast && e.toast.text}“`);
+  console.log(`  ${a.eps.length} Folgen: Stimmung beim Ruf ${a.eps.map((x) => `${x.pre.toFixed(2)} → ${x.post.toFixed(2)}`).join(', ')} · Zuschauer gegenüber ohne Schub +${Math.round(plus('v10'))} nach 10 s, +${Math.round(plus('v30'))} nach 30 s (Schnitt aus ${paare.length} Keimen, Keim 1: ${Math.round(e.v0)} → ${Math.round(e.v10)}) · Zufriedenheit +${ZUFRIEDEN.tv} · Chat feiert ${e.chat.length} Zeilen in 9 s · „${e.toast && e.toast.text}“`);
 }
 
 // --- 5. Intro: „Wir sind live.“, dann „Partypeople!“ beim Winken -------------------------------------------------------

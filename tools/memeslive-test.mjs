@@ -175,7 +175,9 @@ const radAuswahl = (g) => {
   let gebaut = 0;
   let faelligImDuell = 0;
   const zeilen = [];
-  for (let k = 0; k < 10 && gebaut < 3; k++) {
+  // (drei Duelle – und weiter, bis das Rad in einem davon wenigstens einmal fällig war: In einem Drittel der Duelle war
+  // es das nie, und mit genau dreien prüfte der Fall in jedem 27. Lauf nichts. Rüttel-Probe, 22.12.2026)
+  for (let k = 0; k < 24 && (gebaut < 3 || !faelligImDuell); k++) {
     const r = nachDuell(40 + k);
     if (!r.gebaut) continue;
     gebaut++;
@@ -215,7 +217,11 @@ const radAuswahl = (g) => {
     if (!nv.target || nv.opening || g.zwischen || g.zwEtappe === nv.etappe || nv.driveSecs() < ZWISCHEN.ab) return false;
     return Math.min(ZWISCHEN.umweg, ZWISCHEN.takt - ZWISCHEN.halt - g.eco.sinceArrival - nv.driveSecs()) >= 30;
   };
-  for (let seed = 40; seed < 48; seed++) {
+  // (Acht Streams, und weitere, falls darin eine der drei Lagen unten fehlt: Ein geplantes Rennen begann je Lauf 3- bis
+  // 11-mal nach einem Rad)
+  let streams = 0;
+  for (let seed = 40; seed < 48 || (seed < 56 && !(n.rennen && n.auftakt && n.siegen)); seed++) {
+    streams++;
     const sim = makeStream({ driver: DRIVERS.mittel, seed, endless: true, live: true });
     const g = sim.game;
     const m = g.memes;
@@ -312,7 +318,7 @@ const radAuswahl = (g) => {
   ok(n.auftakt > 0, 'Glücksrad: Kein geplantes Rennen begann nach dem Rad (der Fall prüft nichts)');
   ok(n.siegen > 0, 'Glücksrad: Lage „Gegengebot auf Siegen steht aus“ nie gebaut');
   ok(n.zwWarten > 0 && n.zwDanach > 0, `Glücksrad: Lage „ruhige Pause, Zwischenstopp kann noch kommen“ ${n.zwWarten}× gebaut, danach ${n.zwDanach}× gedreht`);
-  console.log(`  Glücksrad in langer Pause und vor Rennen: ${n.rad} Räder in 8 × 30 min, ${n.lang} in langer Pause, ${n.rennen} vor einem Rennen (${zeilen.join(' · ')}), Siegen-Gegengebot ${n.siegen}× gebaut, ruhige Pause vor dem Zwischenstopp ${n.zwWarten}× gebaut`);
+  console.log(`  Glücksrad in langer Pause und vor Rennen: ${n.rad} Räder in ${streams} × 30 min, ${n.lang} in langer Pause, ${n.rennen} vor einem Rennen (${zeilen.join(' · ')}), Siegen-Gegengebot ${n.siegen}× gebaut, ruhige Pause vor dem Zwischenstopp ${n.zwWarten}× gebaut`);
 }
 
 // --- Fällt der Zuschlag, während das Glücksrad dreht, bleibt er stehen -------------------------------------------------

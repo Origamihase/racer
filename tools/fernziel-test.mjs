@@ -138,20 +138,42 @@ console.log('3. Besuchte Fernziele seltener:');
 }
 
 // --- 4. Ohne Zwang selten ---------------------------------------------------------------------------------------------
+// In wie vielen Streams eins kommt, streut stark: In sieben Läufen waren es null bis vier von sechs, im Schnitt gut ein
+// Drittel. Bis zum 22.12.2026 war der Prüfstand ab fünf rot, rechnerisch in jeder dreizehnten Nacht. Gezählt wird deshalb,
+// was dahintersteht: bei wie vielen Geboten eins kommen darf (fernFrei) und wie oft der Würfel dort trifft. Dafür gibt
+// fernZiel hier keins her: Der Stream läuft weiter wie ohne, und jedes solche Gebot zählt. Dass es höchstens eins je
+// Stream gibt, prüft Teil 1.
 console.log('4. Selten:');
 FERNZIEL.chance = CHANCE;
 {
-  let n = 0;
-  let streams = 0;
-  for (const seed of [11, 12, 13, 14, 15, 16]) {
+  let frei = 0;
+  let treffer = 0;
+  let anteil = 0;
+  const keime = [11, 12, 13, 14, 15, 16];
+  for (const seed of keime) {
     const S = makeStream({ driver: DRIVERS.zuegig, seed, endless: true, album: albumOf(40) });
+    const nv = S.game.navi;
+    const fernFrei = nv.fernFrei.bind(nv);
+    let hier = 0;
+    nv.fernFrei = () => {
+      const darf = fernFrei();
+      if (darf) hier++;
+      return darf;
+    };
+    nv.fernZiel = () => {
+      treffer++;
+      return null;
+    };
     S.step(3600);
-    ok(S.game.navi.fernN <= FERNZIEL.max, `Keim ${seed}: ${S.game.navi.fernN} Fernziele in einem Stream`);
-    n += S.game.navi.fernN;
-    streams++;
+    frei += hier;
+    anteil += (1 - (1 - CHANCE) ** hier) / keime.length;
   }
-  ok(n <= streams - 2, `${n} Fernziele in ${streams} Stunden`);
-  console.log(`  ${n} Fernziele in ${streams} Streams zu 60 Minuten (höchstens ${FERNZIEL.max} je Stream)`);
+  // (viereinhalb Standardfehler über dem Erwarteten, dazu eins, weil hier nur wenige erwartet werden)
+  const grenze = frei * CHANCE + 4.5 * Math.sqrt(frei * CHANCE * (1 - CHANCE)) + 1;
+  ok(frei >= 24, `nur ${frei} Gebote in ${keime.length} Stunden, bei denen ein Fernziel kommen darf (der Fall prüft wenig)`);
+  ok(treffer <= grenze, `${treffer} Fernziele auf ${frei} Gebote (erwartet ${(frei * CHANCE).toFixed(1)}, höchstens ${grenze.toFixed(1)})`);
+  ok(anteil <= 0.5, `ein Fernziel in ${(100 * anteil).toFixed(0)} % der Streams zu 60 Minuten`);
+  console.log(`  ${frei} Gebote in ${keime.length} Streams zu 60 Minuten, bei denen eins kommen darf; der Würfel traf ${treffer}×. In ${(100 * anteil).toFixed(0)} % der Streams kommt eins`);
 }
 
 console.log(fails ? `fernziel-test: ${fails} von ${checks} Prüfungen FEHLGESCHLAGEN` : `fernziel-test: alle ${checks} Prüfungen bestanden`);

@@ -16,7 +16,7 @@ import { TROCKEN_MAX } from '../world/dach.js';
 import { TROCKEN_GLSL } from '../world/xxl/roadkit.js';
 import { LICHT } from '../world/xxl/lichtkarte.js';
 
-const MAX = 40; // so viele Wagen spiegeln sich höchstens (die nächsten zuerst zählt der Aufrufer)
+const MAX = 40; // so viele Wagen spiegeln sich höchstens, die nächsten
 /** Weiter weg liegt das Spiegelbild unter zwei Bildpunkten. */
 export const SPIEGEL_WEIT = 170;
 const QUER = 2;
@@ -212,9 +212,19 @@ export class Spiegelungen {
    */
   wagen(x, y, z, yaw, len, breit, hoch, farbe, brems, k = 1) {
     const vor = Math.cos(yaw);
-    if (this.n >= MAX || k <= 0.01 || Math.abs(vor) < 0.8 || Math.abs(z) > SPIEGEL_WEIT) return;
-    const i = this.n++ * 4;
+    if (k <= 0.01 || Math.abs(vor) < 0.8 || Math.abs(z) > SPIEGEL_WEIT) return;
     const { aOrt, aMass, aFarbe } = this.werte;
+    let i = this.n;
+    if (i < MAX) this.n++;
+    else {
+      // mehr Wagen als Platz: Der fernste macht ihn frei. Der eigene (bei z = 0) kommt so immer hinein, obwohl er zuletzt
+      // gemeldet wird: Im dichten Verkehr stand er von außen gesehen ohne Spiegelbild da
+      const weit = (j) => Math.abs(aOrt.array[j * 4 + 2]);
+      i = 0;
+      for (let j = 1; j < MAX; j++) if (weit(j) > weit(i)) i = j;
+      if (weit(i) <= Math.abs(z)) return;
+    }
+    i *= 4;
     aOrt.array.set([x, y, z, len / 2], i);
     aMass.array.set([breit / 2, hoch, k, Math.sign(vor)], i);
     this.c.setHex(farbe);

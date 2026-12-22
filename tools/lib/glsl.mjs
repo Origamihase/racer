@@ -40,17 +40,33 @@ export const GLSL = {
   reflect: (i, n) => { const d = 2 * dot(n, i); return i.map((x, k) => x - d * n[k]); },
   cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
   vec2: vec(2), vec3: vec(3), vec4: vec(4), float: Number,
-  textureLod: (bild, uv) => bild(uv), texture2D: (bild, uv) => bild(uv),
+  textureLod: (bild, uv, stufe) => bild(uv, stufe), texture2D: (bild, uv) => bild(uv),
 };
 const SWIZZLE = { x: 0, y: 1, z: 2, w: 3, r: 0, g: 1, b: 2, a: 3, s: 0, t: 1, p: 2, q: 3 };
 const TYP = /^(float|int|bool|vec[234])$/;
 
-/** Eine DataTexture aus Bytes (R, RG, RGBA) zum Nachschlagen wie auf der Grafikkarte: bilinear, Rand nach wrapS und wrapT. */
+/**
+ * Eine DataTexture aus Bytes (R, RG, RGBA) zum Nachschlagen wie auf der Grafikkarte: bilinear, Rand nach wrapS und wrapT,
+ * mit textureLod auch aus den verkleinerten Stufen (halb so groß je Stufe, dazwischen gemischt).
+ */
 export function bildVon(textur) {
-  const { data, width: w, height: h } = textur.image;
-  const kanaele = data.length / (w * h);
+  const stufen = [textur.image];
+  const kanaele = textur.image.data.length / (textur.image.width * textur.image.height);
   const rand = (i, n, wrap) => (wrap === 1000 /* RepeatWrapping */ ? ((i % n) + n) % n : klemme(i, 0, n - 1));
-  return ([u, v]) => {
+  const stufe = (l) => {
+    while (stufen.length <= l) {
+      const { data, width: w, height: h } = stufen.at(-1);
+      if (w === 1 || h === 1) return stufen.at(-1);
+      const klein = new Float32Array(((w * h) / 4) * kanaele);
+      for (let j = 0; j < h / 2; j++) for (let i = 0; i < w / 2; i++) for (let k = 0; k < kanaele; k++) {
+        const p = (a, b) => data[((2 * j + b) * w + 2 * i + a) * kanaele + k];
+        klein[((j * w) / 2 + i) * kanaele + k] = (p(0, 0) + p(1, 0) + p(0, 1) + p(1, 1)) / 4;
+      }
+      stufen.push({ data: klein, width: w / 2, height: h / 2 });
+    }
+    return stufen[l];
+  };
+  const lies = ({ data, width: w, height: h }, [u, v]) => {
     const x = u * w - 0.5;
     const y = v * h - 0.5;
     const x0 = Math.floor(x);
@@ -61,6 +77,14 @@ export function bildVon(textur) {
       out[k] = ((p(0, 0) * (1 - x + x0) + p(1, 0) * (x - x0)) * (1 - y + y0) + (p(0, 1) * (1 - x + x0) + p(1, 1) * (x - x0)) * (y - y0)) / 255;
     }
     return out;
+  };
+  return (uv, l = 0) => {
+    const a = Math.floor(Math.max(l, 0));
+    const t = Math.max(l, 0) - a;
+    const fein = lies(stufe(a), uv);
+    if (!t) return fein;
+    const grob = lies(stufe(a + 1), uv);
+    return fein.map((x, i) => x * (1 - t) + grob[i] * t);
   };
 }
 
@@ -119,7 +143,8 @@ export function rechner(text, name) {
       }
       const s = Z[i + 1];
       i += 2;
-      e = s.length === 1 ? `(${e})[${SWIZZLE[s]}]` : `[${[...s].map((c) => `(${e})[${SWIZZLE[c]}]`).join(', ')}]`;
+      if (s.length > 4 || [...s].some((c) => SWIZZLE[c] === undefined)) e = `(${e}).${s}`; // (directLight.color)
+      else e = s.length === 1 ? `(${e})[${SWIZZLE[s]}]` : `[${[...s].map((c) => `(${e})[${SWIZZLE[c]}]`).join(', ')}]`;
     }
     return e;
   };

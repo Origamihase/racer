@@ -28,8 +28,9 @@ const ok = (c, msg) => {
   ok(FRAU_EBER.antwort.every((l) => l.includes('Frau Eber war das Schlimmste')), 'jede Antwort ist Adams Satz aus Malta');
   ok(DURCHSAGE_ANTWORT.eber.every((l) => l.includes('ersten zehn Minuten')), 'die Antwort auf die Durchsage ist Adams Satz aus Magdeburg');
   ok(FRAU_EBER.echo.length >= MEMES.eberEcho[1] + 3, 'genug Zeilen zum Schimpfen, damit es sich nicht wiederholt');
-  const ds = DURCHSAGEN.filter((d) => d.adam);
-  ok(ds.length === 1 && ds[0].text.includes('Frau Eber') && DURCHSAGE_ANTWORT[ds[0].adam], 'die Durchsage von Meister Pünktlich mit Antwort');
+  // (die anderen Durchsagen mit Adams Antwort von damals: antworten-test)
+  const ds = DURCHSAGEN.filter((d) => d.adam === 'eber');
+  ok(ds.length === 1 && ds[0].text.includes('Frau Eber'), 'die Durchsage von Meister Pünktlich mit Antwort');
   for (const d of ds) {
     ok(d.text.length <= 98 && d.text.split(/(?<=[.!?])\s/).every((s) => s.length <= 78), `Durchsage zu lang: ${d.text}`);
   }

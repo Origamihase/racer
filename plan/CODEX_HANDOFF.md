@@ -2,6 +2,15 @@
 
 Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
 
+## Geschlossene Giebel an Wahrzeichen, Markthalle und Hoftor
+
+- **PR / Commit & Datum** [#352](https://github.com/Origamihase/racer/pull/352) · `6cb303d` · 22.12.2026
+- **Kategorie** Grafik und Spielwelt
+- **Ausgangslage** [Claude sah am Frankfurter Römer unter das Dach](https://github.com/Origamihase/racer/issues/305#issuecomment-7956937256). Bei 15 Wahrzeichen, der Markthalle und dem Hoftor fehlten zusammen 54 Giebelwände. Über dem Portal der Münchner Frauenkirche war auch die Wand unter dem Gesims offen.
+- **Änderung** `Bau.gable` schließt je nach Bauwerk beide Seiten oder nur die Seite ohne eigene Giebelwand. Ein kleiner Dachüberstand trennt Wand und Dachkante. In München reicht die Wand über dem Portal bis zum Gesims.
+- **Verifikation** `fassaden-test` auf `6ef864f` mit 110 Befunden in Nah- und Fernform, jetzt null. Mit `ortsbau-test` auch das Flimmern am Münchner Giebel im ersten Entwurf gefunden und beseitigt. Fünf Bildpaare, Build, Lint, elf Prüfstände und drei verschobene Zufallsfolgen geprüft.
+- **Folgehinweise für Claude Code** Der Hinweis zum Römer ist erledigt. Die Stoffdächer der Kirmes und die Zelte in Wacken bleiben offen. Die gemeinsame Probe mit den Fensterspiegelungen aus #351 war grün.
+
 ## Unterseiten an Haltestellen, Laternenfuß und Recyclingcontainer
 
 - **PR / Commit & Datum** [#344](https://github.com/Origamihase/racer/pull/344) · `7ea7e29` · 22.12.2026

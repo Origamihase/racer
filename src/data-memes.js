@@ -193,13 +193,43 @@ export const FRAU_EBER = {
 };
 
 /**
- * Die Durchsage, auf die der Chat mit Adams Antwort von damals reagiert (data.js DURCHSAGEN, Feld adam; Mini Adam
- * selbst schreibt nicht in den Chat): Meister Pünktlich hat Frau Eber
- * getroffen (Magdeburg 03.05.2018, 2:30:53: „Übrigens, ich habe vorhin Frau Leber getroffen.“ – „Eine nette Frau.“ –
- * „Nein, nein, … ohne Scheiß. In den ersten zehn Minuten ist sie zu jedem nett. Aber dann …“).
+ * Durchsagen, auf die der Chat mit Adams Antwort von damals reagiert (Feld adam in data.js DURCHSAGEN und
+ * data-orte-durchsagen.js ORT_DURCHSAGEN; Mini Adam selbst schreibt nicht in den Chat). Was in „…“ steht, hat Adam auf
+ * genau diese Durchsage gesagt; beide Abschriften (YouTube und Whisper) sind verglichen.
  */
 export const DURCHSAGE_ANTWORT = {
+  // Meister Pünktlich hat Frau Eber getroffen (Magdeburg 03.05.2018, 2:30:53: „Übrigens, ich habe vorhin Frau Leber
+  // getroffen.“ – „Eine nette Frau.“ – „Nein, nein, … ohne Scheiß. In den ersten zehn Minuten ist sie zu jedem nett. Aber
+  // dann …“)
   eber: ['In den ersten zehn Minuten ist sie zu jedem nett. Aber dann … 😬', 'Nett? Die ersten zehn Minuten vielleicht. Aber dann … 😬'],
+  // Wien 25.10.2018, auf dem Leihrad (https://youtu.be/-h7CoEofYqk?t=281)
+  lava: ['Adam in Wien darauf: „Ja gut, dann fahr ich auf der Straße.“ 🌋', 'Kein Problem: „Ja gut, dann fahr ich auf der Straße.“ 😂'],
+  // Mainz 19.04.2018 (https://youtu.be/RaxZ46YXOaU?t=849): Der Lautsprecher sprang gerade wieder an, und Adam rechnete mit
+  // einer neuen Aufgabe: „Der Moment, wenn ihr denkt, da kommt jetzt schon wieder irgendwas total Stressiges, und das ist
+  // einfach nur ein harmloser Witz.“
+  witz: ['Adam in Mainz: „… und das ist einfach nur ein harmloser Witz.“ 😌', 'Keine neue Aufgabe, „einfach nur ein harmloser Witz“ 😅'],
+  // ebenda (https://youtu.be/RaxZ46YXOaU?t=1945), damals im Namen der Bahn
+  bahnkarte: ['Adam in Mainz: „Ich habe einen persönlichen Kundenbetreuer?“ 😳', 'Adam dazu: „Macht alles überhaupt keinen Sinn.“ 😂'],
+  // ebenda (https://youtu.be/RaxZ46YXOaU?t=4165): Goethe, „Frühling übers Jahr“, das ganze Gedicht
+  gedicht: ['„War das jetzt pervers oder war das nicht pervers? Ich bin mir nicht ganz sicher.“ 😂', 'Goethe! Und Adam in Mainz: „War das jetzt pervers oder war das nicht pervers?“ 😂'],
+  // Greifswald 26.04.2018 (https://youtu.be/3Bz2WAeyeXI?t=255): Adam erklärt, warum seine Box jede Nachricht mit „Achtung“
+  // begann
+  achtung: ['Das „Achtung“ war nur da, damit die Box nicht die ersten Wörter verschluckt 🤓', 'Adams Erklärung: Die Box verschluckte immer die ersten Wörter. Also lieber „Achtung“ 🤓'],
+  // Gifhorn 10.05.2018 (https://youtu.be/hwIbo9D8WAI?t=1297)
+  troll: ['Adam in Gifhorn: „Jeder Troll steht am Anfang.“ 😂', '„Jeder Troll steht am Anfang.“ Nur Mut! 😂'],
+  // ebenda (https://youtu.be/hwIbo9D8WAI?t=3740)
+  apfel: ['Adam in Gifhorn: „Habt ihr irgendwie ein Rad offen heute?“ 😂', '„Was ist denn mit euch los heute?“, fragte Adam 🍎'],
+  // ebenda (https://youtu.be/hwIbo9D8WAI?t=10030)
+  quatschen: ['Adam in Gifhorn: „Aber andererseits quatschen die Ansagen mir rein.“ 😂', 'Wer hat angefangen? „… quatschen die Ansagen mir rein“, sagt Adam 😅'],
+  // Wolfsburg 21.06.2018 (https://youtu.be/6d8w-vcrk18?t=1735)
+  nett: ['Adam in Wolfsburg: „Das ist ausnahmsweise eine nette Lautsprecherdurchsage.“ 🥰', '„Wenn ich dich … überzeugt habe, dann bin ich sehr glücklich“, sagte Adam da ❤️'],
+  // Gifhorn 10.05.2018 (https://youtu.be/hwIbo9D8WAI?t=12115): Jemand schickte einen ganzen Rennbericht durch den Lautsprecher
+  brasilien: ['Adam in Gifhorn: „Kannst du mir noch mal den Kontext wiederholen?“ 🤔', 'Welches Rennen? „Kannst du mir noch mal den Kontext wiederholen?“ 🏁'],
+  // Ahlen 06.09.2018 (https://youtu.be/4hRfJtky5UQ?t=657)
+  kind: ['Adam in Ahlen: „Die erste unschuldige Kindernachricht!“ 😇', '„Die erste unschuldige Kindernachricht“, hat Adam gestaunt 😇'],
+  // Mainz 19.04.2018 (https://youtu.be/RaxZ46YXOaU?t=4935) und (https://youtu.be/RaxZ46YXOaU?t=1799)
+  schnabeltier: ['Adam über diese Nachricht: „Ich fand sie auch nicht schlecht.“ 😂', 'Die mit dem Schnabeltier? „Ich fand sie auch nicht schlecht“, sagte Adam 😂'],
+  heinz: ['Adam dazu: „Das ist wirklich lustig.“ 😂', 'Der war gut. Adam damals: „Das ist wirklich lustig.“ 😂'],
 };
 
 /** Pi auf 250 Stellen (Podcast): Bei der Zahlen-Aktion schreibt einer Pi, der Rest zählt die Dreien. */

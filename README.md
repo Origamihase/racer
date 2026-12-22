@@ -38,7 +38,8 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
 
 - **Tag und Nacht** folgen der Reiseuhr. Jeder Stream beginnt um 10 Uhr. Von 18 bis 20 Uhr dämmert es,
   nachts leuchten Scheinwerfer, Laternen und Fenster und erhellen Straße, Häuser und Brunnen um sich herum.
-  Im Regen stehen Pfützen auf der Straße, in denen sich Himmel, Autos und Laternen spiegeln.
+  Im Regen stehen Pfützen auf der Straße, in denen sich Himmel, Autos und Laternen spiegeln, und in den Fenstern der Orte
+  spiegeln sich am Tag die Wolken und die Häuser gegenüber.
   Ab 5 Uhr wird es heller, um 7 Uhr ist wieder Tag.
   Der Bildschirm schaltet automatisch auf das dunkle Farbschema.
 - **BrunnenTV XXL:** Jedes Navi-Ziel ist der Hauptbrunnen eines Orts, und das Navi nennt ihn
@@ -61,7 +62,7 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
 - **Fundstücke:** Zuschauer schenken Mini Adam Mysteryboxen, in der Packstation wartet ein Paket, und wer in einem Ort
   vor einem kleinen Laden oder am Weihnachtsmarkt hält, macht einen Mitleidskauf. Alles davon kam in Adams Streams
   wirklich vor ([plan/FUNDSTUECKE.md](plan/FUNDSTUECKE.md)).
-- **Weihnachtsmärkte:** Vom 1. November bis zum 6. Januar stehen auf 33 Brunnenplätzen Hütten, ein großer Baum und
+- **Weihnachtsmärkte:** Vom 1. November bis zum 6. Januar stehen auf 29 Brunnenplätzen Hütten, ein großer Baum und
   Lichterketten über der Straße – überall dort, wo Adam wirklich auf einem Weihnachtsmarkt war ([INSIDER.md](INSIDER.md)).
   Wer nach BrunnenTV dort stehen bleibt, kauft an einer Hütte ein.
 - **OMI**, der Boardcomputer (schwarze Kugel mit zwei Augen auf dem Armaturenbrett), sagt

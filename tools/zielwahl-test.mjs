@@ -37,7 +37,10 @@ const LOG = process.argv[4] === 'log';
 // 100 km mitten in der Streuung, und eine fremde Änderung am Zufall (PR #168) machte den Prüfstand rot.
 const GRENZEN = {
   runde: [10, 17], // Median der Runden ab Etappe 1 (zügig und mittel) in Minuten (gemessen 19.12.2026: 14,6)
-  lang: 0.05, // höchstens so viele dieser Runden über 20 Minuten (gemessen 0 bis 3 %)
+  // höchstens so viele dieser Runden über 20 Minuten: gemessen am 22.12.2026 über zwölf Läufe 0 bis 5 %, im Mittel 1,6 %, bei
+  // gut 80 Runden je Lauf. Die Grenze von 5 % davor (gemessen 0 bis 3 %) lag damit in der Streuung. Ohne das Zeitbudget der
+  // Runde (navi.js TAKT round) sind es 17 %
+  lang: 0.09,
   // Steigerung (Audit 11, Befund Steigerung): Bis dahin musste der Median der Fahrzeit der erreichten Ziele der Etappen
   // 4–6 das 1,05-fache der Etappen 1–2 sein. Die Wunschzeit wächst um ein Fünftel, die Gewichte der Bieter im Fenster
   // des Takts (taktFenster) aber nur um knapp 6 %, nach der Nachrechnung der Runde (TAKT reserve) um knapp 3 %: Über
@@ -320,7 +323,7 @@ for (let k = 1; k <= 8; k++) {
 console.log(`Zielwahl: ${N} Streams zu ${MIN} min in ${fmt((Date.now() - t0) / 1000)} s · ${ank} Ankünfte (${fmt(ank / N / (MIN / 60), 1)}/h), ${doppelt} doppelt`);
 console.log(`  Etappen (Median Fahrzeit im Tempo des Navis vom vorigen Ziel / Dauer der Runde): ${zeile.join(' · ')}`);
 console.log(`  Steigerung: in derselben Lage will der Chat in den Etappen 4–6 im Median das ${fmt(wunsch[0], 3)}-fache der Fahrzeit der Etappe 1 (nach dem Fenster der Runde ${fmt(wunsch[1], 3)}), erreicht Etappen 4–6 zu 1–2 ${fmt(secsS / secsF, 3)}`);
-console.log(`  Runden zügig und mittel: Median ${fmt(minR, 1)} min, 90 % ${fmt(q(flott.map((l) => l.min), 0.9), 1)} min, längste ${fmt(Math.max(...flott.map((l) => l.min)), 1)} min, über 20 min ${fmt(100 * lang)} % · alle Fahrer: Median ${fmt(q(legs.map((l) => l.min), 0.5), 1)} min, längste ${fmt(Math.max(...legs.map((l) => l.min)), 1)} min`);
+console.log(`  Runden zügig und mittel: Median ${fmt(minR, 1)} min, 90 % ${fmt(q(flott.map((l) => l.min), 0.9), 1)} min, längste ${fmt(Math.max(...flott.map((l) => l.min)), 1)} min, über 20 min ${fmt(100 * lang)} % von ${flott.length} · alle Fahrer: Median ${fmt(q(legs.map((l) => l.min), 0.5), 1)} min, längste ${fmt(Math.max(...legs.map((l) => l.min)), 1)} min`);
 console.log(`  Gebote ab Etappe 1: ${bids.length}, über ${TAKT.max} s ${fmt(100 * weit, 1)} %, Median ${fmt(q(bids.map((b) => b.secs), 0.5))} s (10 % ${fmt(q(bids.map((b) => b.secs), 0.1))}, 90 % ${fmt(q(bids.map((b) => b.secs), 0.9))})`);
 console.log(`  Weiterziehen: ${zurueck} von ${zaehl} Zielen im Umkreis eines früheren (${fmt((100 * zurueck) / zaehl)} %) · Album: Orte aus drei früheren Streams mit Album ${fmt((100 * imAlbum[0]) / albumG, 1)} % der Gewichte, ohne ${fmt((100 * imAlbum[1]) / albumG, 1)} % (das ${fmt(imAlbum[0] / imAlbum[1], 2)}-fache, ${albumG} Gebote) · Akku leer: ${leer} s`);
 console.log(`  Übersee: ${fmt(100 * flugG, 1)} % der Gebote ab Etappe 1 nach den Gewichten der Bieter, gewürfelt ${alle.filter((x) => x.flug).length} von ${alle.length} · ${runs.filter((r) => r.flog).length} von ${runs.length} Streams flogen · gebaut: ${fluege.join(', ')}`);

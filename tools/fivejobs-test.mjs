@@ -97,7 +97,13 @@ console.log('2.–3. Ausruf, Stream-Ende:');
   const st = g.fiveStand();
   ok(st.wette && !st.over && st.ja === Math.round(g.five.ja) && !('left' in st), `Stand am Rand: ${JSON.stringify(st)}`);
   // eine Stunde Stream: keine Uhr, keine Zeitansage, kein Ende des Formats
+  // (ein Job bleibt dabei sicher offen, sonst gäbe es am Stream-Ende nichts zu prüfen: In drei Läufen waren nach der
+  // Stunde noch einer, zwei und drei offen, also sind manchmal auch alle geschafft, 22.12.2026)
+  const bleibt = g.jobs.findLast((j) => !j.done);
+  const { goal } = bleibt;
+  bleibt.goal = Infinity;
   S.step(3600);
+  bleibt.goal = goal;
   ok(!g.five.over || g.jobs.every((j) => j.done), 'Das Format endet von selbst, obwohl der Stream läuft');
   ok(!S.log.chat.some((c) => c.bot === 'hugo' && /Five Jobs|Jobs/.test(c.text)), 'Hugo sagt eine Zeit für Five Jobs an');
   ok(!S.log.say.some((x) => x.voice === 'adam' && /Minuten/.test(x.text) && /Five Jobs|Jobs/.test(x.text)), 'Mini Adam nennt eine Frist in Minuten');
