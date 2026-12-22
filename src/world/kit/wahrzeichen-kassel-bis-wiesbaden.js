@@ -122,15 +122,20 @@ landmark('frauenkircheDresden', { places: ['Dresden'], slot: 'square', title: 'F
     for (let s = 0; s < 4; s++) {
       b.at(0, 0, zc, (s * Math.PI) / 2, () => b.at(0, 0, 21, 0, () => {
         for (let k = -1; k <= 1; k++) {
-          for (const [y0, y1] of [[0.8, 13], [13, H0 - 0.8]]) {
+          const x = k * 8;
+          for (const [y0, y1, y, h] of [[0.8, 13, 3.6, 7], [13, H0 - 0.8, 15.2, 8.4]]) {
             const c = stone();
-            if (c !== D.sand) G.rect(k * 8, y0, 0.01, 7.2, y1 - y0, c); // hinter den Fenstern (0,03) und Rahmen (0,05)
+            if (c !== D.sand) {
+              // Die Steinfläche in der Ebene der Scheibe um den Fensterbogen ausschneiden.
+              const feld = [[x - 3.6, y0], [x + 3.6, y0], [x + 3.6, y1], [x - 3.6, y1]];
+              const fenster = arch(x, 3, y, h, near ? 8 : 5);
+              G.extrude(feld, 0.02, 0.03, c, { caps: 'f', holes: [fenster], sides: false });
+            }
+            flatArch(b, x, y, 3, h, D.light, D.pane);
           }
-          flatArch(b, k * 8, 3.6, 3.0, 7.0, D.light, D.pane);
-          flatArch(b, k * 8, 15.2, 3.0, 8.4, D.light, D.pane);
         }
         for (const x of [-12, -4, 4, 12]) F.box(x, 0, 0.15, 0.9, H0 - 0.8, 0.3, D.light, { skip: 'b' });
-        if (s === 0) G.extrude(arch(0, 3.6, 0.2, 7.0, near ? 8 : 5), 0.06, 0.07, D.door, { caps: 'f', sides: false });
+        if (s === 0) G.extrude(arch(0, 3.6, 0.2, 7.0, near ? 8 : 5), 0.05, 0.09, D.door, { caps: 'f', sides: false });
       }));
     }
     // Treppentürme an den vier Schrägen: schlank, über dem Gesims frei, mit kleinen Hauben und Laternen
@@ -152,11 +157,14 @@ landmark('frauenkircheDresden', { places: ['Dresden'], slot: 'square', title: 'F
     const ds = near ? 24 : 12;
     const y1 = H0 + 0.6;
     F.cyl(0, y1, zc, 17.0, 17.0, 3.4, D.light, { seg: ds });
-    F.cyl(0, y1 + 3.4, zc, 13.6, 13.6, 7, D.sand, { seg: ds, top: false, g: [0.9, 1.02] });
+    const radius = 13.6;
+    F.cyl(0, y1 + 3.4, zc, radius, radius, 7, D.sand, { seg: ds, top: false, g: [0.9, 1.02] });
     if (near) {
-      for (let i = 0; i < 12; i++) {
-        const a = ((2 * i + 0.5) / 24) * TAU;
-        b.at(Math.sin(a) * 13.45, 0, zc + Math.cos(a) * 13.45, a, () => flatArch(b, 0, y1 + 4.2, 1.8, 4.2, D.light, D.pane, 0.2));
+      // Die Fenster sitzen auf jeder zweiten Facette. Abstand zur Fläche statt zum Eckpunkt.
+      const wand = radius * Math.cos(Math.PI / ds);
+      for (let i = 0; i < ds; i += 2) {
+        const a = ((i + 0.5) / ds) * TAU;
+        b.at(Math.sin(a) * wand, 0, zc + Math.cos(a) * wand, a, () => flatArch(b, 0, y1 + 4.2, 1.8, 4.2, D.light, D.pane, 0.2));
       }
     }
     const yb = y1 + 10.4;

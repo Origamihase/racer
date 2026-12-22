@@ -2,6 +2,42 @@
 
 Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
 
+## Fenster und Fassaden im Stadt-Baukasten
+
+- **PR / Commit & Datum** [#315](https://github.com/Origamihase/racer/pull/315) · `5d6c483` und `5369ddb` · 22.12.2026
+- **Kategorie** Grafik und Spielwelt
+- **Ausgangslage** Fachwerkbalken liefen durch Fensterscheiben. An der Frauenkirche in Dresden lagen dunkle Steinfelder über den Scheiben, am Rathaus schwebten drei Bogenfenster vor dem Turm. Nîmes zeigte eine Palastfassade mit Uhr. Bei 72 Haustypen lagen die Obergeschossfenster hinter der Wand. Auch an Oberlichtern, Laubengängen, dem Augsburger Rathausadler und unter der Dresdner Kuppel überlagerten oder verdeckten sich Flächen.
+- **Änderung** Fensterachsen und Türbreiten bestimmen das Fachwerk, einschließlich des Garagenhauses. Die dunklen Steinfelder sparen die Rundbögen aus. Die Rathausfenster gehen von der Vorderkante des Dachreiters aus. Die Maison Carrée hat eine offene Vorhalle mit sechs Frontsäulen, eine Freitreppe und einen Dreiecksgiebel nach dem [Foto aus der Ortsliste](https://commons.wikimedia.org/wiki/File:MaisonCarr%C3%A9e.jpeg). Die Tiefe ist für den Platz im Spiel verkürzt. Die Obergeschosse der zweifarbig verputzten oder verkleideten Häuser stehen wieder bündig. Die Fenster unter der Dresdner Kuppel folgen den tatsächlichen Wandflächen. Gesims, Laubenboden und Giebel halten Abstand zur benachbarten Fläche.
+- **Verifikation** Der erweiterte `fassaden-test` meldet auf `710f1ce` 264 Befunde, danach keinen. Geprüft sind 43 Fachwerktypen, 15.116 Fensterpositionen und 53 Oberlichter im Baukasten sowie die Laube, die Turmfenster, der Adler, die Kirchenwände, die Kuppelfenster und die Säulenreihe. Build, Lint, 13 Prüfstände einschließlich aller 427 Ortspläne und Kameravergleich in Alsfeld und Dresden, außerdem Sichtprüfung in Siegen.
+- **Folgehinweise für Claude Code** Bei weiteren Sondergrundrissen die Öffnungen mit dem Fachwerk zusammen prüfen. Bei gleicher Kameraposition und einem Versatz von bis zu 0,7 mm sank die Zahl der stark springenden Pixel in Alsfeld von 2.340 auf 52, in Dresden von 171 auf 100 (960 × 540, Mittag, 44 m vor dem Brunnen). Hinweise von Claude und Gegenproben stehen in [#305](https://github.com/Origamihase/racer/issues/305).
+
+## Fernziele und Fingerwechsel auf der Reisekarte
+
+- **PR / Commit & Datum** [#307](https://github.com/Origamihase/racer/pull/307) · `710f1ce` · 22.12.2026
+- **Kategorie** Bedienung und Karte
+- **Ausgangslage** In einem Fenster mit 390 × 844 Pixeln verschwanden von Erlensee aus 29 Fernziele. Beschriftungen verdeckten Flaggen. Beim Wechsel von drei auf zwei Finger konnte die Karte ohne Bewegung springen.
+- **Änderung** `mapscreen.js` passt die Ansicht an beide Endpunkte samt Flaggen und Auto an. `maplabels.js` hält Symbole und beide Ortsnamen frei. Nach einem Fingerwechsel gilt der aktuelle Abstand als Grundlage. Abbruch und Fokusverlust stoppen das Nachlaufen.
+- **Verifikation** [Sieben grüne CI-Jobs](https://github.com/Origamihase/racer/actions/runs/50952323372), dazu 181.902 gerichtete Ortspaare in elf Fenstergrößen mit simulierten Schriftmaßen und ergänzende Chromium-Proben. [Claudes Gegenprobe](https://github.com/Origamihase/racer/issues/305#issuecomment-7933139008).
+- **Folgehinweise für Claude Code** Bei Änderungen an den Kartenbeschriftungen auch nahe Ziele, kleine Querformate und Tokio–Vancouver prüfen. Die Beschriftungen zusätzlich mit der echten Browserschrift testen.
+
+## Mikrofonbrunnen in der SkylineTV-LIVE-Stadt
+
+- **PR / Commit & Datum** [#300](https://github.com/Origamihase/racer/pull/300) · `a2fac58` · 21.12.2026
+- **Kategorie** Grafik und Spielwelt
+- **Ausgangslage** Der bisherige Schalenbrunnen sollte durch den Entwurf auf der eingereichten Bildvorlage ersetzt werden.
+- **Änderung** `src/world/kit/brunnen-mikrofon.js` baut die Frankfurter Miniaturkulisse, das Mikrofon, den Platz und das Wasser. Navi, Albumkarte und Texte zeigen den neuen Hauptbrunnen. Die Wertung zählt sechs Wasserbögen und sechs Speier. Die sechs breiten Überläufe stoppen mit der Pumpe. Die Maße aller anderen Brunnen blieben gleich.
+- **Verifikation** [PR-Prüfungen](https://github.com/Origamihase/racer/actions/runs/50906593742) mit 164/164 Prüfständen nach Wiederholung des abgebrochenen Build-Jobs und 363/363 Szenenprüfungen. [Auf main](https://github.com/Origamihase/racer/actions/runs/50918097288) bestanden alle sieben Prüfungen mit 165/165 Prüfständen. Lokale Testfahrten zur Modellstadt mit Winterfolge und Regenbogen 24/24, ohne Regenbogen 19/19. `tools/modellstadt-test.mjs` prüft Texte, Wertung und ruhende Wasserflächen.
+- **Folgehinweise für Claude Code** Die Modellstadt liegt jetzt bei Claude. Die Vorlage ist ein Entwurf für das Spiel. Die Zeilen in `ART_EXTRA.mikrofon` beschreiben die Szene und sind als Spieltexte gedacht. Künftige Änderungen an Wasser oder Geometrie auch in der Wertung und Albumkarte prüfen.
+
+## Eigene Brunnen für alle Orte
+
+- **PR / Commit & Datum** [#296](https://github.com/Origamihase/racer/pull/296) · `7f7d52e` · 21.12.2026
+- **Kategorie** Spielwelt, Grafik und Wertung
+- **Ausgangslage** 403 reale Ziele hatten frei gestaltete Brunnen. Beschreibungen und Wertungen sollten zum sichtbaren Aufbau passen.
+- **Änderung** Alle 403 Modelle wurden ersetzt. Von 426 realen Zielen haben 313 einen näher belegten Aufbau und 113 eine Teilvorlage. Die Quellen und die frei ergänzten Details sind in [plan/BRUNNEN.md](https://github.com/Origamihase/racer/blob/main/plan/BRUNNEN.md) dokumentiert. Die Wertung verwendet Messungen der Spielmodelle. Standstreifentante hupt nicht. Fremdes Hupen löst keine Strafe für Mini Adam aus.
+- **Verifikation** [Alle sieben PR-Prüfungen](https://github.com/Origamihase/racer/actions/runs/50899965989) bestanden, darunter 164/164 Prüfstände und 363/363 Szenenprüfungen. Die Geometrie wurde mit dem Stand vor dem Umbau verglichen. `tools/brunnensicht-test.mjs` prüft unter anderem die Pointe in Rex und `tools/standstreifen-test.mjs` die Zuordnung der Hupe.
+- **Folgehinweise für Claude Code** In Rex kommentiert OMI bewusst den Gastbrunnen aus Petersberg. In Warder ist die Bohrung belegt. Die Pumpe am Fass ist eine freie Ergänzung. Bei Änderungen am Modell `node tools/brunnen-messen.mjs` ausführen und die sachlichen Texte abgleichen. Bessere Belege für die mit † gekennzeichneten Orte bleiben willkommen.
+
 ## Navi-Gong über einen Ladestopp hinweg
 
 - **PR / Commit & Datum** [#299](https://github.com/Origamihase/racer/pull/299) · `01a4ec5` · 21.12.2026, `fa75c08` und `f91a740` · 22.12.2026
@@ -19,6 +55,15 @@ Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
 - **Änderung:** Für jedes volle Zeitfenster diesseits von Übersee prüft die Probe an der Karte, welche Orte erreichbar, unbesucht und im Takt sind. Die Grenze acht gilt überall, wo die Karte mindestens acht zulässt. Zusätzlich muss jeder passende Ort genau einmal mit positivem Gewicht vorkommen. Für weniger als zwei Alternativen gilt die Auffüllregel `TAKT.rand`. Der nachgebaute Fall Jämsä prüft auch einen fehlenden und einen doppelten Eintrag.
 - **Verifikation:** Auf `4e4ad3d` mit `PRUEF_JOBS=1 npm run ruettel -- 1 journey memeslive` rot, `bash ../r-orte.sh` zeigte vier von vier zulässigen Orten. Auf `a2fac58` erreichte der parallele Vergleich `PRUEF_JOBS=2 npm run ruettel -- 1 journey memeslive` nach 900 s die Grenze. `bash ../r-orte-vergleich.sh '.slice(1)'` war ohne Helsinki rot, `bash ../r-orte-vergleich.sh` grün. Mit `export PRUEF_JOBS=1 TMPDIR=/workspace/scratch` liefen `npm run build`, `npm run lint`, `node tools/ci-test.mjs` (37/37), `node tools/journey-test.mjs` (vier Streams zu drei Stunden, 57 Folgen und 180 erste Runden) und `npm run ruettel -- 1 2 3 journey` (3/3) grün. Mit #302 erneut Build, Lint, CI-Selbsttest, `node tools/journey-test.mjs` und `npm run ruettel -- 1 journey` grün. [Checks im PR](https://github.com/Origamihase/racer/pull/306/checks).
 - **Folgehinweise für Claude Code:** Keine Änderung an der Karte, Gewichten, Zeiten oder Keimen. Eröffnungsrunde, späte Gebote und Übersee behalten ihre eigenen Prüfungen. Die kurzen Diagnosen liefen außerhalb des Repos. #299 wurde vor dem Einreichen übernommen. Dessen [CI](https://github.com/Origamihase/racer/actions/runs/50925266878) bestand alle sieben Jobs, 165/165 Prüfstände und 35 unveränderte Halte. Auf dem gemeinsamen Stand mit #302 vor dem Merge zusätzlich `npm run build`, `npm run lint`, `node tools/ci-test.mjs` und `npm test -- sprache synccode ortsbilder` (3/3) grün.
+
+## Restweg für die vier Navi-Anzeigen
+
+- **PR / Commit & Datum** [#312](https://github.com/Origamihase/racer/pull/312) · `1d381e0` · 22.12.2026
+- **Kategorie:** Performance
+- **Root Cause / Ausgangslage:** `src/game/navi.js`, `WorldNavi.km`, `distance`, `driveSecs` und `clockSecs`. Jede Abfrage ließ `Trip.reach()` dieselben Abschnitte aufsummieren. Im Test mit vier Lesern waren es vor der Änderung vier Berechnungen pro Stand, auch nach einem Gebot im Stand.
+- **Änderung:** Eine `WeakMap` merkt sich pro Plan genau die letzte Position und deren Restweg. Ein anderer Plan oder ein anderer Streckenstand erzwingt eine Neuberechnung. Die vier Leser liefern weiterhin nur Zahlen und Text. Alte Pläne können freigegeben werden. `Trip.reach()` selbst und seine veränderlichen Rückgabewerte bleiben unverändert.
+- **Verifikation:** `node tools/trip-test.mjs` mit der neuen Probe vor der Änderung drei Fehler, danach grün. Auf `93c5247` und erneut nach #304 mit `bash ../r-weg.sh` in zwei Fahrten à 600 s (mittel/11 und zügig/14) vor der Änderung 48 791 + 48 617 Aufrufe, danach 16 687 + 16 742, zusammen 65,7 % weniger. `bash ../r-weg-werte.sh > ../weg-alt.txt` und im zweiten Checkout `bash ../r-weg-werte.sh > ../weg-nach.txt`, `cmp ../weg-alt.txt ../weg-nach.txt` für alle 36 000 Zeilen gleich. Mit `export TMPDIR=/workspace/scratch PRUEF_JOBS=1` liefen `npm run build`, `npm run lint`, `node tools/ci-test.mjs` (37/37), `node tools/trip-test.mjs`, `npm test -- journey ueberfahrten` (2/2) und `node tools/dauerlauf-test.mjs` (81 472 599 Prüfungen in zwölf Spielstunden) grün. Auf `630e817` nach #306 Build, Lint, CI-Selbsttest, Trip, Reise und Überfahrten erneut grün. `taskset -c 0-3 npm run dauerfahrt` nach zwei Sitzungsabbrüchen grün, acht Spielminuten, 11,9 km, höchstens 494 Geometrien und 134 Texturen. Lokal brach `npm run smoke` bei der Speicherhilfe (30 s) und beim Neuladen (90 s) ab, `taskset -c 0-3 npm run smoke` bestand beides und erreichte beim zweiten Tab 240 s. [Checks im PR](https://github.com/Origamihase/racer/pull/312/checks).
+- **Folgehinweise für Claude Code:** Die Aufrufzahl betrifft nur diese vier Leser. Die separaten Messskripte liegen im Prüfpaket der Übergabe. Im Repo vergleicht `tools/trip-test.mjs` jede Anzeige mit der direkten Rechnung beim ersten Gebot, nach einem Meter, beim Umplanen im Stand und nach dem Zurücksetzen. `Trip.plan()` muss bei einer Neuplanung ein neues Objekt liefern. Keine Änderungen an Kartenmaßstab, Fahrzeit, Zufall oder Grafik. [CI zu #306](https://github.com/Origamihase/racer/actions/runs/50937228832) mit sieben grünen Jobs, 167/167 Prüfständen und 35 unveränderten Halten. Den zweiten alten Rüttel-Befund beim Glücksrad hat Claude Code laut [Absprache](https://github.com/Origamihase/racer/issues/305) übernommen. Der separat getestete Patch für die frühere Fassung liegt nur im Prüfpaket.
 
 ## Eingaben – älterer Entwurf
 

@@ -1,6 +1,7 @@
-// Kleine Bilder für die Aufschriften der Fahrzeuge (models/aufschriften.js): der Mülleimer mit drei Öffnungen, die
-// Toilette mit Fenster, der Burrito … Jedes zeichnet sich in einem Kasten der Kantenlänge 1 um den Ursprung (y nach
-// unten) aus wenigen flachen Formen, passend zur stilisierten Welt.
+// Kleine Bilder für die Aufschriften der Fahrzeuge (models/aufschriften.js) und die Schilder und Plakate der Orte
+// (world/kit/schilder.js): der Mülleimer mit drei Öffnungen, die Toilette mit Fenster, der Burrito … Jedes zeichnet sich
+// in einem Kasten der Kantenlänge 1 um den Ursprung (y nach unten) aus wenigen flachen Formen, passend zur stilisierten
+// Welt.
 import { PAL } from '../world/kit/palette.js';
 
 const TAU = Math.PI * 2;
@@ -71,6 +72,18 @@ function zeichen(c, farbe, text, x, y, hoch, schrift = '900 1px "Arial Black", A
 
 /** Farbe 0xrrggbb als '#rrggbb' für eine Leinwand. */
 export const css = (n) => '#' + n.toString(16).padStart(6, '0');
+/** Ist die Farbe '#rrggbb' dunkel? (Schrift und Schmuck darauf dann hell) */
+export function dunkel(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return 0.3 * ((n >> 16) & 255) + 0.59 * ((n >> 8) & 255) + 0.11 * (n & 255) < 130;
+}
+/** Farbe '#rrggbb' um k (−1 … 1) nach Schwarz oder Weiß gerückt, als rgb(). */
+export function ton(hex, k) {
+  const n = parseInt(hex.slice(1), 16);
+  const z = k < 0 ? 0 : 255;
+  const f = (v) => Math.round(v + (z - v) * Math.abs(k));
+  return `rgb(${f((n >> 16) & 255)},${f((n >> 8) & 255)},${f(n & 255)})`;
+}
 // Farben aus der Palette der Welt (world/kit/palette.js), dazu fünf eigene: Pink und Violett hat sie nicht
 const F = {
   tinte: css(PAL.ink), weiss: css(PAL.marking), tann: css(PAL.conifer[1]), tannTief: css(PAL.fir),
@@ -438,6 +451,253 @@ export const PIKTOGRAMME = {
   watte(c) {
     eck(c, F.creme, [[-0.07, 0.08], [0.07, 0.08], [0.02, 0.5], [-0.02, 0.5]]);
     for (const [x, y, r, f] of [[-0.17, -0.04, 0.17, F.pink], [0.17, -0.04, 0.17, F.pink], [0, 0.02, 0.18, F.zucker], [-0.12, -0.24, 0.18, F.zucker], [0.13, -0.24, 0.18, F.rosa], [0, -0.33, 0.14, F.rosa]]) rund(c, f, x, y, r);
+  },
+  // --- Plakate und Kinoplakate in den Orten (world/kit/schilder.js) ---
+  // „Adam rennt“: roter Schopf, im vollen Lauf
+  laeufer(c) {
+    for (const [y, x, w] of [[-0.18, -0.5, 0.2], [-0.02, -0.46, 0.14], [0.14, -0.5, 0.18]]) kasten(c, F.creme, x, y, w, 0.035, 0.015);
+    strich(c, F.nacht, 0.11, [[0.02, 0.1], [0.2, 0.18], [0.16, 0.4]]);
+    strich(c, F.nacht, 0.11, [[-0.02, 0.1], [-0.12, 0.26], [-0.32, 0.26]]);
+    strich(c, F.weiss, 0.1, [[0.16, 0.43], [0.27, 0.43]]);
+    strich(c, F.weiss, 0.1, [[-0.35, 0.22], [-0.36, 0.33]]);
+    strich(c, F.haut, 0.085, [[0.06, -0.12], [-0.1, 0.0], [-0.2, -0.12]]);
+    strich(c, F.tinte, 0.2, [[0.08, -0.12], [0.02, 0.08]]);
+    strich(c, F.haut, 0.085, [[0.1, -0.12], [0.22, 0.0], [0.36, -0.1]]);
+    rund(c, F.haut, 0.16, -0.32, 0.13);
+    eck(c, F.ziegel, [[0.27, -0.42], [0.16, -0.5], [0.0, -0.46], [-0.08, -0.34], [0.02, -0.36], [0.04, -0.28], [0.1, -0.38]]);
+  },
+  // Spenden: Münzen im Stapel, eine springt
+  muenzen(c) {
+    for (const [x, n] of [[-0.3, 3], [0, 5], [0.3, 2]]) {
+      for (let i = 0; i < n; i++) {
+        rund(c, F.braun, x, 0.38 - i * 0.1 + 0.025, 0.15, 0.065);
+        rund(c, F.gold, x, 0.38 - i * 0.1, 0.15, 0.065);
+      }
+      rund(c, F.gelb, x, 0.38 - (n - 1) * 0.1, 0.1, 0.04);
+    }
+    rund(c, F.braun, 0.03, -0.31, 0.17);
+    rund(c, F.gold, 0.01, -0.32, 0.17);
+    zeichen(c, F.braun, '€', 0.01, -0.31, 0.24);
+  },
+  // gefalteter Geldschein mit Flügeln wie ein Papierflieger
+  schein(c) {
+    eck(c, F.laub, [[-0.48, -0.02], [0.46, -0.36], [-0.06, 0.12]]);
+    eck(c, F.laubTief, [[-0.06, 0.12], [0.46, -0.36], [0.02, 0.4]]);
+    eck(c, F.minze, [[-0.06, 0.12], [0.46, -0.36], [0.14, 0.2]]);
+    zeichen(c, F.weiss, '5', -0.1, -0.03, 0.2);
+    for (const [x, y] of [[-0.4, 0.2], [-0.3, 0.32], [-0.14, 0.44]]) strich(c, F.creme, 0.03, [[x, y], [x - 0.1, y + 0.05]]);
+  },
+  // Stoppuhr, die Zeiger auf fünf Sekunden
+  uhr(c) {
+    kasten(c, F.grau, -0.06, -0.5, 0.12, 0.12, 0.02);
+    strich(c, F.grau, 0.07, [[0.28, -0.3], [0.35, -0.37]]);
+    rund(c, F.grau, 0, 0.06, 0.4);
+    rund(c, F.weiss, 0, 0.06, 0.33);
+    c.fillStyle = F.beere;
+    c.beginPath();
+    c.moveTo(0, 0.06);
+    c.arc(0, 0.06, 0.27, -TAU / 4, -TAU / 4 + TAU / 12);
+    c.closePath();
+    c.fill();
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * TAU;
+      strich(c, F.tinte, i % 3 ? 0.018 : 0.035, [[Math.sin(a) * 0.29, 0.06 - Math.cos(a) * 0.29], [Math.sin(a) * 0.25, 0.06 - Math.cos(a) * 0.25]]);
+    }
+    strich(c, F.tinte, 0.035, [[0, 0.06], [Math.sin(TAU / 12) * 0.24, 0.06 - Math.cos(TAU / 12) * 0.24]]);
+    rund(c, F.tinte, 0, 0.06, 0.035);
+  },
+  // Filmklappe mit Fragezeichen: Mehr verrät der Trailer nicht
+  klappe(c) {
+    kasten(c, F.tinte, -0.42, -0.12, 0.84, 0.56, 0.04);
+    zeichen(c, F.weiss, '?', 0, 0.18, 0.44);
+    for (const [y, dreh] of [[-0.24, 0], [-0.3, -0.3]]) {
+      c.save();
+      c.translate(-0.42, y + 0.06);
+      c.rotate(dreh);
+      kasten(c, F.tinte, 0, -0.06, 0.84, 0.13, 0.02);
+      for (let i = 0; i < 4; i++) eck(c, F.weiss, [[0.04 + i * 0.21, 0.05], [0.1 + i * 0.21, -0.04], [0.2 + i * 0.21, -0.04], [0.14 + i * 0.21, 0.05]]);
+      c.restore();
+    }
+  },
+  // Handy am sehr langen Stab
+  selfiestick(c) {
+    strich(c, F.grau, 0.05, [[-0.4, 0.44], [0.16, -0.12]]);
+    strich(c, F.tinte, 0.1, [[-0.44, 0.48], [-0.28, 0.32]]);
+    c.save();
+    c.translate(0.26, -0.22);
+    c.rotate(0.35);
+    kasten(c, F.tinte, -0.17, -0.27, 0.34, 0.56, 0.05);
+    kasten(c, F.eis, -0.13, -0.21, 0.26, 0.42);
+    rund(c, F.haut, 0, 0.0, 0.08);
+    eck(c, F.ziegel, [[-0.09, -0.02], [-0.07, -0.11], [0.07, -0.11], [0.09, -0.02], [0, -0.06]]);
+    eck(c, F.blau, [[-0.12, 0.21], [-0.08, 0.1], [0.08, 0.1], [0.12, 0.21]]);
+    c.restore();
+  },
+  // Navi: Karte mit blauer Route und Zielfahne
+  navi(c) {
+    kasten(c, F.tinte, -0.48, -0.38, 0.96, 0.72, 0.08);
+    kasten(c, F.creme, -0.42, -0.32, 0.84, 0.6, 0.03);
+    kasten(c, F.laub, -0.42, -0.32, 0.26, 0.2);
+    kasten(c, F.eis, 0.14, 0.06, 0.28, 0.22);
+    strich(c, F.weiss, 0.1, [[-0.3, 0.17], [-0.3, 0.02], [0.02, 0.02], [0.02, -0.16], [0.28, -0.16]]);
+    strich(c, F.blau, 0.06, [[-0.3, 0.17], [-0.3, 0.02], [0.02, 0.02], [0.02, -0.16], [0.24, -0.16]]);
+    rund(c, F.weiss, -0.3, 0.17, 0.075);
+    rund(c, F.blau, -0.3, 0.17, 0.05);
+    eck(c, F.ziegel, [[0.28, -0.12], [0.18, -0.28], [0.38, -0.28]]);
+    rund(c, F.ziegel, 0.28, -0.3, 0.105);
+    rund(c, F.weiss, 0.28, -0.3, 0.045);
+    kasten(c, F.tinte, -0.1, 0.34, 0.2, 0.1, 0.02);
+  },
+  // Dumpling mit Falten, traurig: Er ist der letzte
+  dumpling(c) {
+    rund(c, F.hell, 0, 0.36, 0.46, 0.09);
+    rund(c, F.weiss, 0, 0.34, 0.42, 0.07);
+    rund(c, F.honig, 0, 0.1, 0.38, 0.25);
+    eck(c, F.honig, [[-0.3, -0.02], [-0.1, -0.26], [0, -0.32], [0.1, -0.26], [0.3, -0.02]]);
+    for (const x of [-0.18, -0.06, 0.06, 0.18]) strich(c, F.erde, 0.02, [[x * 0.35, -0.27], [x * 1.1, -0.08]]);
+    for (const s of [-1, 1]) rund(c, F.tinte, s * 0.13, 0.08, 0.032);
+    bogen(c, F.tinte, 0.028, 0, 0.24, 0.07, Math.PI * 1.15, Math.PI * 1.85);
+    rund(c, F.himmel, 0.17, 0.18, 0.025, 0.045);
+  },
+  warnung(c) {
+    eck(c, F.tinte, [[0, -0.48], [0.52, 0.42], [-0.52, 0.42]]);
+    eck(c, F.weiss, [[0, -0.36], [0.41, 0.36], [-0.41, 0.36]]);
+    eck(c, F.ziegel, [[-0.055, -0.14], [0.055, -0.14], [0.035, 0.14], [-0.035, 0.14]]);
+    rund(c, F.ziegel, 0, 0.23, 0.05);
+  },
+  // Überwachungskamera an der Wand
+  kamera(c) {
+    kasten(c, F.grau, 0.34, -0.1, 0.12, 0.5, 0.03);
+    strich(c, F.stahl, 0.08, [[0.36, 0.14], [0.12, 0.14], [0.06, 0]]);
+    c.save();
+    c.rotate(-0.3);
+    kasten(c, F.weiss, -0.42, -0.26, 0.6, 0.26, 0.05);
+    kasten(c, F.hell, -0.42, -0.06, 0.6, 0.06, 0.02);
+    kasten(c, F.tinte, -0.48, -0.22, 0.12, 0.18, 0.03);
+    rund(c, F.himmel, -0.44, -0.13, 0.045);
+    rund(c, F.ziegel, 0.1, -0.18, 0.035);
+    c.restore();
+  },
+  zug(c) {
+    strich(c, F.grau, 0.05, [[-0.2, 0.36], [-0.34, 0.5]]);
+    strich(c, F.grau, 0.05, [[0.2, 0.36], [0.34, 0.5]]);
+    for (const [y, w] of [[0.42, 0.28], [0.49, 0.36]]) kasten(c, F.erde, -w, y, w * 2, 0.03);
+    kasten(c, F.weiss, -0.34, -0.46, 0.68, 0.84, 0.16);
+    kasten(c, F.schiefer, -0.26, -0.34, 0.52, 0.3, 0.06);
+    kasten(c, F.eis, -0.22, -0.3, 0.2, 0.22, 0.03);
+    kasten(c, F.ziegel, -0.34, 0.04, 0.68, 0.12);
+    for (const s of [-1, 1]) {
+      rund(c, F.tinte, s * 0.21, 0.26, 0.065);
+      rund(c, F.gelb, s * 0.21, 0.26, 0.045);
+    }
+  },
+  // Telefon mit Wählscheibe
+  telefon(c) {
+    eck(c, F.ziegel, [[-0.2, -0.12], [0.2, -0.12], [0.42, 0.42], [-0.42, 0.42]]);
+    strich(c, F.dachrot, 0.13, [[-0.38, -0.22], [-0.3, -0.33], [0.3, -0.33], [0.38, -0.22]]);
+    for (const s of [-1, 1]) rund(c, F.dachrot, s * 0.38, -0.2, 0.11, 0.085);
+    for (const s of [-1, 1]) kasten(c, F.tinte, s * 0.13 - 0.03, -0.24, 0.06, 0.12);
+    rund(c, F.weiss, 0, 0.15, 0.2);
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 11) * TAU - 0.4;
+      rund(c, F.tinte, Math.sin(a) * 0.14, 0.15 - Math.cos(a) * 0.14, 0.03);
+    }
+    rund(c, F.ziegel, 0, 0.15, 0.065);
+  },
+  // das einzige Bild der Galerie: ein Schweinchen im goldenen Rahmen
+  schweinebild(c) {
+    kasten(c, F.erde, -0.44, -0.4, 0.88, 0.84, 0.02);
+    kasten(c, F.gold, -0.41, -0.37, 0.82, 0.78, 0.02);
+    kasten(c, F.eis, -0.31, -0.27, 0.62, 0.58);
+    for (const s of [-1, 1]) eck(c, F.pink, [[s * 0.22, -0.2], [s * 0.05, -0.14], [s * 0.2, 0.0]]);
+    rund(c, F.zucker, 0, 0.05, 0.23, 0.2);
+    rund(c, F.pink, 0, 0.1, 0.1, 0.075);
+    for (const s of [-1, 1]) {
+      rund(c, F.beere, s * 0.035, 0.1, 0.016, 0.028);
+      rund(c, F.tinte, s * 0.1, -0.03, 0.025);
+    }
+    strich(c, F.erde, 0.02, [[-0.16, -0.4], [0, -0.5], [0.16, -0.4]]);
+  },
+  bingo(c) {
+    kasten(c, F.tinte, -0.44, -0.4, 0.74, 0.8, 0.03);
+    kasten(c, F.weiss, -0.42, -0.38, 0.7, 0.76, 0.02);
+    kasten(c, F.blau, -0.42, -0.38, 0.7, 0.15);
+    for (let i = 0; i < 4; i++) {
+      for (let k = 0; k < 4; k++) {
+        const [x, y] = [-0.33 + k * 0.175, -0.14 + i * 0.14];
+        rund(c, i + k === 3 ? F.ziegel : F.hell, x, y, 0.055);
+      }
+    }
+    rund(c, F.braun, 0.33, 0.27, 0.165);
+    rund(c, F.gelb, 0.32, 0.26, 0.16);
+    rund(c, F.weiss, 0.32, 0.26, 0.1);
+    zeichen(c, F.tinte, '60', 0.32, 0.27, 0.13);
+  },
+  gitarre(c) {
+    c.save();
+    c.rotate(0.6);
+    kasten(c, F.braun, -0.045, -0.5, 0.09, 0.6);
+    kasten(c, F.tinte, -0.07, -0.58, 0.14, 0.14, 0.02);
+    rund(c, F.terrakotta, 0, 0.12, 0.18);
+    rund(c, F.terrakotta, 0, 0.32, 0.23);
+    rund(c, F.tinte, 0, 0.16, 0.07);
+    kasten(c, F.tinte, -0.1, 0.36, 0.2, 0.04);
+    for (const x of [-0.02, 0, 0.02]) strich(c, F.creme, 0.008, [[x, -0.5], [x, 0.37]]);
+    c.restore();
+  },
+  // Badeente auf dem Wasser
+  ente(c) {
+    rund(c, F.gelb, -0.04, 0.16, 0.32, 0.2);
+    eck(c, F.gelb, [[-0.3, 0.12], [-0.46, -0.06], [-0.2, 0.0]]);
+    rund(c, F.gelb, 0.18, -0.14, 0.19);
+    eck(c, F.orange, [[0.34, -0.18], [0.5, -0.12], [0.34, -0.05]]);
+    rund(c, F.tinte, 0.23, -0.2, 0.032);
+    rund(c, F.honig, -0.08, 0.13, 0.16, 0.09, -0.2);
+    eck(c, F.wasser, [[-0.5, 0.28], [-0.38, 0.23], [-0.25, 0.29], [-0.12, 0.23], [0, 0.29], [0.12, 0.23], [0.25, 0.29], [0.38, 0.23], [0.5, 0.28], [0.5, 0.42], [-0.5, 0.42]]);
+  },
+  // Schalenbrunnen mit Fontäne
+  brunnen(c) {
+    for (const [x, h] of [[-0.24, -0.02], [-0.13, -0.18], [0.13, -0.18], [0.24, -0.02]]) {
+      c.strokeStyle = F.himmel;
+      c.lineWidth = 0.045;
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(0, -0.08);
+      c.quadraticCurveTo(x * 0.55, -0.62, x * 1.35, h + 0.2);
+      c.stroke();
+    }
+    strich(c, F.himmel, 0.05, [[0, -0.05], [0, -0.42]]);
+    kasten(c, F.granit, -0.06, 0.02, 0.12, 0.3);
+    eck(c, F.stahl, [[-0.24, 0.0], [0.24, 0.0], [0.1, 0.12], [-0.1, 0.12]]);
+    eck(c, F.granit, [[-0.46, 0.22], [0.46, 0.22], [0.38, 0.46], [-0.38, 0.46]]);
+    kasten(c, F.hell, -0.5, 0.17, 1, 0.08, 0.03);
+    kasten(c, F.wasser, -0.42, 0.18, 0.84, 0.035, 0.015);
+  },
+  // Sonnenschirm auf einem sehr kleinen Rest Sand
+  schirm(c) {
+    kasten(c, F.wasser, -0.5, 0.3, 1, 0.16);
+    rund(c, F.sonne, 0.04, 0.31, 0.24, 0.07);
+    strich(c, F.weiss, 0.04, [[0.04, 0.3], [-0.04, -0.3]]);
+    c.save();
+    c.translate(-0.045, -0.2);
+    c.rotate(-0.12);
+    // (Kuppel mit sechs Bahnen, die an der Spitze zusammenlaufen)
+    c.beginPath();
+    c.ellipse(0, 0, 0.42, 0.27, 0, Math.PI, TAU);
+    c.closePath();
+    c.clip();
+    for (let i = 0; i < 6; i++) eck(c, i % 2 ? F.weiss : F.ziegel, [[0, -0.29], [-0.42 + i * 0.14, 0.01], [-0.42 + (i + 1) * 0.14, 0.01], ...(i > 2 ? [[0.6, 0.01], [0.6, -0.29]].slice(0, i === 5 ? 2 : 0) : [])]);
+    c.restore();
+  },
+  // „We never close“: Ladentür mit dem Schild „ZU“
+  tuer(c) {
+    kasten(c, F.balken, -0.32, -0.46, 0.64, 0.92, 0.02);
+    kasten(c, F.schiefer, -0.24, -0.38, 0.48, 0.6, 0.02);
+    eck(c, F.glas, [[-0.24, 0.04], [0.08, -0.38], [0.2, -0.38], [-0.24, 0.2]]);
+    rund(c, F.gold, 0.25, 0.3, 0.035);
+    strich(c, F.tinte, 0.015, [[-0.15, -0.14], [0, -0.28], [0.15, -0.14]]);
+    kasten(c, F.weiss, -0.2, -0.15, 0.4, 0.22, 0.02);
+    zeichen(c, F.ziegel, 'ZU', 0, -0.03, 0.17);
   },
 };
 

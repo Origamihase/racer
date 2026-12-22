@@ -436,8 +436,11 @@ defs.townHall = {
     b.gable(0, H + 1.2, -1.5, 5.2, 3.1, 3.0, ROOF[1], { axis: 'z', oe: 0.3, og: 0.25 });
     clock(b, 0, H + 1.5, 0.95);
     const ty = H + rh - 0.4;
-    F.rbox(0, ty, -d / 2, 1.9, 2.4, 1.9, 0.2, PAL.wall[6], { ks: [0.9, 1], prof: [[0, 0], [0, 2.4]] });
-    if (near) b.sides(1.9, 1.9, () => archWin(b, 0, ty + 0.7, 0.7, 1.4, { cross: 0, fw: 0.08 }), 'frl');
+    const tw = 1.9;
+    F.rbox(0, ty, -d / 2, tw, 2.4, tw, 0.2, PAL.wall[6], { ks: [0.9, 1], prof: [[0, 0], [0, 2.4]] });
+    if (near) b.at(0, 0, (tw - d) / 2, 0, () => {
+      b.sides(tw, tw, () => archWin(b, 0, ty + 0.7, 0.7, 1.4, { cross: 0, fw: 0.08 }), 'frl');
+    });
     F.lathe(0, ty + 2.4, -d / 2, onion(1.05, 2.6), CITY.copper, { seg: 8, g: [0.86, 1.05] });
     weathercock(b, 0, ty + 4.9, -d / 2);
     if (near) for (const s of [-1, 1]) b.xf([s * 1.5, 0.3 + gh + 0.7, 0.85], [0.5, 0, 0], 1, () => flag(b, 0, 0, 0, 2.6, s > 0 ? FLAG.pink : FLAG.mint, 1.2));

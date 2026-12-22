@@ -27,7 +27,8 @@ import { NavModel } from '../src/map/navroute.js';
 import { naviLine } from '../src/map/navview.js';
 import { abblende, FADE } from '../src/world/spiegel.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
-import { RAD } from '../src/game/memes.js';
+import { RAD } from '../src/game/gluecksrad.js';
+import { vielfahrer, omiFertig, radFaellig, radLaeuftAus } from './lib/gluecksrad.mjs';
 import { CHAT, BOARD, fillTemplate } from '../src/data.js';
 import { fmtEuro } from '../src/util.js';
 import { untag } from '../src/game/game.js';
@@ -314,27 +315,28 @@ const zubringer = (t) => t.cur.sections.find((c) => c.kind === 'zub' && c.transi
     ok(nv.target === ziel, `${W}: Das Glücksrad setzt in der Sperre ein neues Ziel (wheelTarget: ${nv.target.name})`);
     // (2) Glücksrad-Start (memes.js updateRad): alle Voraussetzungen erfüllt
     const m = g.memes;
+    vielfahrer(g);
+    // (von den Orten vor dem Hafen passen nur wenige in die Runde: Hier rechnet das Rad alle nach, statt es später
+    // wieder zu versuchen)
+    RAD.pruef = Infinity;
     m.live = true;
-    m.radT = 0;
     nv.bid = Math.max(nv.bid, RAD.minBid);
     g.T.bid = 0;
     g.bidPlan = { ...g.bidPlan, kind: 'step' };
-    m.updateRad();
-    ok(!m.rad, `${W}: Das Glücksrad beginnt zu drehen, während die Überfahrt feststeht`);
+    ok(!radFaellig(g), `${W}: Das Glücksrad beginnt zu drehen, während die Überfahrt feststeht`);
     m.rad = null;
-    m.radT = 0;
     g.T.bid = 0;
     // (ohne Sperre auch keine, die eben erst fiel: crossWas, siehe (6))
     g.crossWas = false;
-    frei(nv, () => m.updateRad());
-    ok(!!m.rad, `${W}: Gegenprobe – das Glücksrad dreht auch ohne Sperre nicht (der Fall prüft nichts)`);
-    // (3) Glücksrad-Gewinn: Das Rad steht, während die Überfahrt feststeht – es dreht aus, ohne etwas zu ändern
+    ok(!!frei(nv, () => radFaellig(g)), `${W}: Gegenprobe – das Glücksrad dreht auch ohne Sperre nicht (der Fall prüft nichts)`);
+    // (3) Glücksrad-Gewinn: Das Rad ist ausgelaufen, während die Überfahrt feststeht – es ändert nichts, und die bezahlte
+    // Drehung kommt später nach
     if (m.rad) {
       const raeder = m.raeder;
-      m.rad.k = m.rad.steps;
-      m.rad.at = 0;
+      radLaeuftAus(g);
       m.updateRad();
-      ok(!m.rad && m.raeder === raeder && nv.target === ziel, `${W}: Das Glücksrad gewinnt in der Sperre (${m.raeder - raeder} gewonnen, Ziel ${nv.target.name})`);
+      ok(!m.rad && m.raeder === raeder && nv.target === ziel && !!m.radOffen, `${W}: Das Glücksrad gewinnt in der Sperre (${m.raeder - raeder} gewonnen, Ziel ${nv.target.name})`);
+      m.radOffen = null;
     }
     m.live = false;
     // (4) Gegengebot nach „Siegen“ (ziel.js updateNavi): Siegen wird geboten, solange die Sperre (überdeckt) frei ist;
@@ -379,6 +381,7 @@ const zubringer = (t) => t.cur.sections.find((c) => c.kind === 'zub' && c.transi
       const rad = () => {
         m.rad = null;
         m.radT = 0; // fällig
+        omiFertig(g);
         nv.bid = Math.max(nv.bid, RAD.minBid);
         g.bidPlan = { ...g.bidPlan, kind: 'step' };
         g.T.bid = Math.min(g.T.bid, 30);

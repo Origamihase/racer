@@ -36,7 +36,7 @@ export function haus(art, w, h, wand, dach = P.roof[1]) {
     const r = w / 2;
     const fach = art === 'fach';
     const stufen = art === 'stufen';
-    const bogen = ['lauben', 'palais', 'kirche', 'halle'].includes(art);
+    const bogen = ['lauben', 'palais', 'kirche'].includes(art);
     const n = Math.max(2, Math.round(w / (bogen ? 3.5 : 2.9)));
     const etagen = art === 'kirche' ? 1 : Math.max(2, Math.round(h / 3.8));
     const dy = h / etagen;
@@ -65,7 +65,7 @@ export function haus(art, w, h, wand, dach = P.roof[1]) {
       });
     } else {
       F.frust(0, h, -d / 2, w + 0.66, d + 0.96, Math.max(w - 6, 1), 0.45, rh, dach, { g: [0.76, 1.12] });
-      if (art === 'palais' || art === 'halle') {
+      if (art === 'palais') {
         F.extrude([[-w * 0.33, h], [w * 0.33, h], [0, h + 3.3]], -2.6, 0.6, wand);
         F.box(0, h - 0.3, 0.1, w * 0.72, 0.45, 1.4, P.chalk);
         b.at(0, 0, 0.6, 0, () => clock(b, 0, h + 1.3, 0.85));
@@ -113,7 +113,7 @@ export function haus(art, w, h, wand, dach = P.roof[1]) {
           if (art === 'alm') F.box(0, y + 0.56, 1.15, breite * 0.75, 0.37, 0.36, P.red);
         }
       }
-      if (art === 'palais' || art === 'halle') {
+      if (art === 'palais') {
         for (let i = 0; i <= spalten; i++) F.cyl(i * dx - breite / 2, 0, 0.16, 0.35, 0.28, h, P.chalk, { seg: 8 });
       }
     }, 'frl');

@@ -7,13 +7,14 @@
 //   3. Schrift: gezeichnet auf einer Leinwand, die mitmisst (lib/messleinwand.mjs): alles steht in seinem Feld, ist groß
 //      genug zum Lesen und hebt sich vom Grund ab, nichts steht übereinander. Auf dem gemeinsamen Blatt überlappt kein
 //      Feld ein anderes, und jede Schrift liegt ganz in einem Feld, das im Linksverkehr zurückgespiegelt wird.
+//      (Die Schilder, Plakate und Banner der Orte zeichnet und prüft tools/schilder-test.mjs.)
 //   4. Stapel (src/zufall.js): alles kommt einmal dran, bevor sich etwas wiederholt.
 //   5. Verkehr: Bei jedem Auftritt neue Aufschriften, ohne eine Zahl aus Math.random, ohne neue Texturen, Materialien und
 //      Geometrien; zwölf Lkw tragen zwölf Firmen, je Schritt wird höchstens eine Plane gezeichnet, Aufkleber passen zum
 //      Wagen, Polizei und Schwertransport behalten ihre Kennzeichen.
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
-import { kontrast, messleinwand, rgb } from './lib/messleinwand.mjs';
+import { messleinwand, rgb, schriftpruefer, ueber } from './lib/messleinwand.mjs';
 import { anlaesse, clipnamen, klartext, LISTEN, quellen, tabelle, videoliste, wikiseiten } from './lib/aufschriften-liste.mjs';
 import { mulberry32 } from '../src/util.js';
 
@@ -94,7 +95,7 @@ const { stapel, zufall, zufallKeim } = await import('../src/zufall.js');
     ok(i < 16 || (m && t.replace(/[- ]/g, '').length <= 8), `Kennzeichen ${t}: so eines gibt es nicht (ein bis zwei Buchstaben, bis zu vier Ziffern, höchstens acht Zeichen)`);
   });
   for (const f of TRANSPORTER) ok(!f.platte || KENNZEICHEN.some((k) => k.t === f.platte), `Transporter „${f.n}“: Kennzeichen ${f.platte} steht nicht in der Liste`);
-  const bilder = [...SPEDITIONEN, ...TRANSPORTER].map((f) => f.bild).filter(Boolean);
+  const bilder = LISTEN.flatMap(([name]) => daten[name].map((f) => f.bild)).filter(Boolean);
   for (const b of bilder) ok(PIKTOGRAMME[b], `Piktogramm „${b}“ fehlt`);
   for (const b of Object.keys(PIKTOGRAMME)) ok(bilder.includes(b), `Piktogramm „${b}“ benutzt niemand`);
   for (const f of SPEDITIONEN) ok(PLANEN_ARTEN[f.art ?? 'klassisch'] && (f.art !== 'bild' && f.art !== 'zwei') === !f.bild, `Plane „${f.n}“: Aufmachung ${f.art} und Bild ${f.bild} passen nicht zusammen`);
@@ -103,47 +104,7 @@ const { stapel, zufall, zufallKeim } = await import('../src/zufall.js');
 
 // --- 3. Schrift ---------------------------------------------------------------------------------------------------
 {
-  // Kontrast einer Schrift zum Grund: der schlechteste Wert an neun Punkten ihres Kastens
-  const abheben = (c, t) => {
-    const [x0, y0, x1, y1] = t.kasten;
-    let k = Infinity;
-    for (const [a, b] of [[0.1, 0.5], [0.3, 0.5], [0.5, 0.5], [0.7, 0.5], [0.9, 0.5], [0.05, 0.15], [0.95, 0.15], [0.05, 0.85], [0.95, 0.85]]) {
-      const grund = c.farbeBei(x0 + (x1 - x0) * a, y0 + (y1 - y0) * b, t.nr);
-      if (grund) k = Math.min(k, kontrast(rgb(t.farbe), grund));
-    }
-    return k;
-  };
-  const ueber = (p, q) => Math.min(p[2], q[2]) - Math.max(p[0], q[0]) > 1 && Math.min(p[3], q[3]) - Math.max(p[1], q[1]) > 1;
-  // die Zeilen, in denen text innerhalb von feld steht (hintereinander geschrieben); leer: steht nicht da
-  const zeilenVon = (c, text, feld) => {
-    const nah = c.texte.filter((t) => t.kasten[0] >= feld[0] - 40 && t.kasten[2] <= feld[2] + 40 && t.kasten[1] >= feld[1] - 40 && t.kasten[3] <= feld[3] + 40);
-    const ganz = text.replace(/[| ]/g, '');
-    for (let i = 0; i < nah.length; i++) {
-      let da = '';
-      for (let j = i; j < nah.length && ganz.startsWith(da); j++) {
-        da += nah[j].text.replaceAll(' ', '');
-        if (da === ganz) return nah.slice(i, j + 1);
-      }
-    }
-    return [];
-  };
-  /** Texte eines Bilds prüfen: texte [[Text, kleinste Schrift in px] …], alle innerhalb von feld [x0, y0, x1, y1]. */
-  const pruefe = (c, wer, texte, feld) => {
-    ok(c.fehler.length === 0, `${wer}: ${c.fehler[0]}`);
-    const alle = [];
-    for (const [text, klein] of texte) {
-      const zz = zeilenVon(c, text, feld);
-      ok(zz.length > 0, `${wer}: „${text}“ steht nicht da`);
-      for (const t of zz) {
-        ok(t.kasten[0] >= feld[0] + 2 && t.kasten[2] <= feld[2] - 2 && t.kasten[1] >= feld[1] && t.kasten[3] <= feld[3], `${wer}: „${t.text}“ ragt aus seinem Feld (${t.kasten.map(Math.round)} in ${feld})`);
-        ok(t.px >= klein, `${wer}: „${t.text}“ ist nur ${t.px.toFixed(1)} px hoch statt ${klein}`);
-        const k = abheben(c, t);
-        ok(k >= 3, `${wer}: „${t.text}“ hebt sich kaum ab (Kontrast ${k.toFixed(2)})`);
-        for (const o of alle) ok(!ueber(o.kasten, t.kasten), `${wer}: „${o.text}“ und „${t.text}“ stehen übereinander`);
-        alle.push(t);
-      }
-    }
-  };
+  const pruefe = schriftpruefer(ok);
   // Planen und Heckportale: 256 und 384 px für 2,75 m, 26 px Schrift sind 28 und 19 cm hoch
   for (const f of SPEDITIONEN) {
     const c = messleinwand();

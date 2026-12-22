@@ -585,6 +585,65 @@ export const palastWarschau = teil(36, 16, 49, b => {
   F.cyl(0, 43, -8, 0.7, 0.18, 6, P.steel);
 });
 
+// Nîmes, Maison Carrée (Foto in plan/ORTE.md). Die Tiefe ist für den Platz
+// verkürzt. Die Vorhalle mit sechs Säulen bleibt bis zur Tür offen.
+export const maisonCarree = teil(21, 11, 16.9, ({ F, lod }) => {
+  const kalk = P.wall[6];
+  const hell = P.chalk;
+  const stein = P.stone;
+  // Podium mit Freitreppe zwischen den vorspringenden Wangen.
+  F.box(0, 0, -6.5, 19.2, 1.86, 8.3, kalk);
+  F.box(0, 1.86, -6.5, 19.6, 0.34, 8.7, hell);
+  for (const s of [-1, 1]) {
+    F.box(s * 8.55, 0, -1.48, 2.1, 1.86, 2.5, kalk);
+    F.box(s * 8.55, 1.86, -1.35, 2.44, 0.34, 2.7, hell);
+  }
+  const stufen = lod ? 4 : 9;
+  for (let i = 0; i < stufen; i++) {
+    const tiefe = 2.7 - i * 2.15 / stufen;
+    F.box(0, i * 2.2 / stufen, -2.7 + tiefe / 2, 14.7, 2.2 / stufen, tiefe, stein, { skip: 'kb' });
+  }
+  // Cella im Schatten der Säulen und hohes Portal mit steinernem Sturz.
+  F.box(0, 2.2, -8.72, 16.4, 9.75, 3.4, stein, { g: [0.94, 0.74] });
+  F.box(0, 2.2, -6.93, 4.5, 6.38, 0.22, P.darkMetal);
+  F.box(0, 8.58, -6.75, 5.8, 0.48, 0.65, kalk);
+  for (const s of [-1, 1]) F.box(s * 2.4, 2.2, -6.8, 0.35, 6.38, 0.45, kalk);
+  // Säulen mit Plinthe, verjüngtem Schaft und ausladendem Kapitell.
+  const saeule = (x, z) => {
+    F.box(x, 2.2, z, 1.78, 0.27, 1.78, hell);
+    if (lod) {
+      F.cyl(x, 2.47, z, 0.76, 0.62, 8.26, hell, { seg: 8, top: false });
+      F.cyl(x, 10.73, z, 0.62, 1, 1.22, kalk, { seg: 8, top: false });
+      return;
+    }
+    F.lathe(x, 2.47, z, [[0.86, 0], [0.86, 0.13], [0.73, 0.24], [0.79, 0.36]], hell, { seg: 12 });
+    // Kanneluren direkt im Querschnitt, ohne aufgesetzte Streifen.
+    const punkt = (i, oben) => {
+      const a = TAU * i / 32;
+      const r = (oben ? 0.64 : 0.75) - (i % 2) * 0.045;
+      return [x + r * Math.sin(a), oben ? 10.75 : 2.83, z + r * Math.cos(a)];
+    };
+    for (let i = 0; i < 32; i++) {
+      F.quad(punkt(i, false), punkt(i + 1, false), punkt(i + 1, true), punkt(i, true), hell, { g: [0.9, 1] });
+    }
+    F.lathe(x, 10.75, z, [[0.69, 0], [0.77, 0.13], [0.7, 0.22], [0.89, 0.67], [0.97, 0.95]],
+      [hell, stein, kalk, hell], { seg: 12, top: false, bottom: true, facet: true });
+    F.box(x, 11.7, z, 1.88, 0.25, 1.88, hell);
+  };
+  for (let i = 0; i < 6; i++) saeule((i - 2.5) * 3.28, -3.33);
+  for (const s of [-1, 1]) for (const z of [-5.42, -7.52, -9.58]) saeule(s * 8.2, z);
+  // Gebälk, Zahnschnitt und die hellen, nach vorn gestaffelten Giebelleisten.
+  F.box(0, 11.95, -6.48, 18.8, 1.73, 8.12, kalk, { g: [0.86, 1.06] });
+  F.box(0, 12.62, -6.48, 19.1, 0.18, 8.42, hell);
+  F.box(0, 13.68, -6.48, 20.16, 0.42, 8.94, hell);
+  if (!lod) {
+    for (let i = -16; i <= 16; i++) F.box(i * 0.58, 13.37, -2.28, 0.29, 0.31, 0.34, hell, { skip: 'kt' });
+    for (const s of [-1, 1]) for (let i = 0; i < 14; i++) F.box(s * 9.55, 13.37, -2.72 - i * 0.58, 0.36, 0.31, 0.29, hell);
+  }
+  F.extrude([[-10, 14.1], [10, 14.1], [0, 16.72]], -10.9, -2.25, kalk);
+  F.extrude([[-10.4, 14], [0, 16.55], [10.4, 14], [10.4, 14.35], [0, 16.9], [-10.4, 14.35]], -10.98, -1.86, hell);
+});
+
 // Petra: aus dem Fels gearbeitete Säulen, gesprengter Giebel und runder Aufsatz.
 export const schatzhaus = teil(18, 11, 24, ({ F, G, lod }) => {
   const stein = P.wall[2];

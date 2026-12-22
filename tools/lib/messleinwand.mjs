@@ -1,8 +1,8 @@
 // Eine Zeichenfläche für Prüfstände ohne Browser, die mitschreibt, wo Schrift steht und worauf: Sie rechnet verschieben,
 // dehnen und drehen mit, misst Text mit echten Buchstabenbreiten (Helvetica Bold, für andere Schriften mit einem Faktor
 // je Familie gestreckt) und merkt sich jede gefüllte Fläche als Vieleck. So lässt sich prüfen, ob eine Aufschrift in
-// ihrem Feld bleibt, groß genug ist und sich vom Grund abhebt (tools/aufschriften-test.mjs). Auf ein paar Prozent genau:
-// Welche Schrift ein Gerät wirklich nimmt, weiß nur der Browser.
+// ihrem Feld bleibt, groß genug ist und sich vom Grund abhebt (schriftpruefer; tools/aufschriften-test.mjs und
+// tools/schilder-test.mjs). Auf ein paar Prozent genau: Welche Schrift ein Gerät wirklich nimmt, weiß nur der Browser.
 
 // Breite je Zeichen in Tausendsteln der Schriftgröße (Helvetica Bold)
 const BREITE = {
@@ -178,3 +178,53 @@ export function messleinwand() {
   };
   return c;
 }
+
+/** Überlappen sich zwei Kästen [x0, y0, x1, y1] um mehr als ein Pixel? */
+export const ueber = (p, q) => Math.min(p[2], q[2]) - Math.max(p[0], q[0]) > 1 && Math.min(p[3], q[3]) - Math.max(p[1], q[1]) > 1;
+
+// Kontrast einer Schrift zum Grund: der schlechteste Wert an neun Punkten ihres Kastens
+function abheben(c, t) {
+  const [x0, y0, x1, y1] = t.kasten;
+  let k = Infinity;
+  for (const [a, b] of [[0.1, 0.5], [0.3, 0.5], [0.5, 0.5], [0.7, 0.5], [0.9, 0.5], [0.05, 0.15], [0.95, 0.15], [0.05, 0.85], [0.95, 0.85]]) {
+    const grund = c.farbeBei(x0 + (x1 - x0) * a, y0 + (y1 - y0) * b, t.nr);
+    if (grund) k = Math.min(k, kontrast(rgb(t.farbe), grund));
+  }
+  return k;
+}
+
+// die Zeilen, in denen text innerhalb von feld steht (hintereinander geschrieben); leer: steht nicht da
+function zeilenVon(c, text, feld) {
+  const nah = c.texte.filter((t) => t.kasten[0] >= feld[0] - 40 && t.kasten[2] <= feld[2] + 40 && t.kasten[1] >= feld[1] - 40 && t.kasten[3] <= feld[3] + 40);
+  const ganz = text.replace(/[| ]/g, '');
+  for (let i = 0; i < nah.length; i++) {
+    let da = '';
+    for (let j = i; j < nah.length && ganz.startsWith(da); j++) {
+      da += nah[j].text.replaceAll(' ', '');
+      if (da === ganz) return nah.slice(i, j + 1);
+    }
+  }
+  return [];
+}
+
+/**
+ * Prüfer für die Schrift auf einer Messleinwand; ok(bedingung, text) zählt. Ergebnis: Funktion (c, wer, texte, feld), die
+ * verlangt, dass alle texte [[Text, kleinste Schrift in px] …] innerhalb von feld [x0, y0, x1, y1] stehen, groß genug
+ * sind, sich vom Grund abheben (Kontrast mindestens 3) und nicht übereinander stehen.
+ */
+export const schriftpruefer = (ok) => (c, wer, texte, feld) => {
+  ok(c.fehler.length === 0, `${wer}: ${c.fehler[0]}`);
+  const alle = [];
+  for (const [text, klein] of texte) {
+    const zz = zeilenVon(c, text, feld);
+    ok(zz.length > 0, `${wer}: „${text}“ steht nicht da`);
+    for (const t of zz) {
+      ok(t.kasten[0] >= feld[0] + 2 && t.kasten[2] <= feld[2] - 2 && t.kasten[1] >= feld[1] && t.kasten[3] <= feld[3], `${wer}: „${t.text}“ ragt aus seinem Feld (${t.kasten.map(Math.round)} in ${feld})`);
+      ok(t.px >= klein, `${wer}: „${t.text}“ ist nur ${t.px.toFixed(1)} px hoch statt ${klein}`);
+      const k = abheben(c, t);
+      ok(k >= 3, `${wer}: „${t.text}“ hebt sich kaum ab (Kontrast ${k.toFixed(2)})`);
+      for (const o of alle) ok(!ueber(o.kasten, t.kasten), `${wer}: „${o.text}“ und „${t.text}“ stehen übereinander`);
+      alle.push(t);
+    }
+  }
+};

@@ -103,10 +103,13 @@ ok(loch(keil), `Gegenprobe: lathe von π/8 bis 2π lässt einen Keil offen (${pc
 }
 
 // --- 3. Alle Bauteile --------------------------------------------------------------------------------------------
-const KITS = ['town', 'street', 'rest', 'fountains', 'people', 'landmarks', 'terminal'];
+const KITS = ['town', 'street', 'rest', 'fountains', 'people', 'landmarks', 'terminal', 'modellstadt'];
 // Hälften der Terminals (Schiff, Frachthalle, Verladedach, Tunnelportal) sind am Übergang offen, dort steht die andere
 // Hälfte: Abschnitt 4 prüft sie zusammengesetzt
 const HAELFTE = new Set(['faehre_heck', 'faehre_bug', 'frachthalle', 'verladehalle_ab', 'verladehalle_an', 'tunnelportal_ab', 'tunnelportal_an']);
+// Die Felder der Hochbahn (SkylineTV-LIVE-Stadt) sind an den Stirnseiten offen, dort stößt das nächste an:
+// modellbahn-test prüft die ganze Bahn
+const BAHNFELD = new Set(['msFeld', 'msBogen', 'msBruecke']);
 let gemessen = 0;
 let niedrig = 0;
 const schlimm = [];
@@ -115,7 +118,7 @@ for (const kk of KITS) {
   const K = city[kk];
   for (const name of K.list()) {
     const info = K.info(name);
-    if (kk === 'terminal' && HAELFTE.has(name)) continue;
+    if ((kk === 'terminal' && HAELFTE.has(name)) || BAHNFELD.has(name)) continue;
     if (!(info.h >= AUGE)) {
       niedrig++;
       continue;

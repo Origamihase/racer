@@ -13,6 +13,7 @@ import * as THREE from 'three';
 import { FAR_LAYER } from '../farshadow.js';
 import { PAL } from './palette.js';
 import { stil, frei, abgeleitet } from './stil.js';
+import { GRUNDFELDER, SCHILD_FELDER } from './schilder.js';
 import { schriftTextur, sammleFelder } from '../../schrift.js';
 import { weich, formWert, CURVE_KOERPER, CURVE_FUSS } from '../../curve.js';
 import { contactShadowTexture } from '../../textures.js';
@@ -95,8 +96,11 @@ export function rng(seed) {
 }
 
 // ---------------------------------------------------------------------------
-// Schilder-Atlas: alle festen Schriftzüge und Zeichen auf einer 1024er-Textur
-const ATLAS = 1024;
+// Schilder-Atlas: alle festen Schriftzüge und Zeichen auf einer 2048er-Textur. Oben links (1024 × 1024) liegen die
+// Grundfelder, die Zeichen und die Schriftzüge großer Häuser; der Rest gehört den Aufschriften aus dem Wissensarchiv
+// (schilder.js), die beim Zusammensetzen eines Orts an die Stelle der Grundfelder rücken (composeGeo).
+const ATLAS = 2048;
+const ATLAS_ALT = 1024;
 const FONT = '"Trebuchet MS", "Segoe UI", "DejaVu Sans", Arial, sans-serif';
 
 /** Kleine Zeichnungen für Ladenschilder (einfarbig, im Quadrat s um die Mitte cx, cy). */
@@ -536,7 +540,7 @@ const drawers = new Map();
   let x = 0;
   let y = 0;
   for (const [key, w, h, draw] of ATLAS_ITEMS) {
-    if (x + w > ATLAS) {
+    if (x + w > ATLAS_ALT) {
       x = 0;
       y += h;
     }
@@ -544,7 +548,7 @@ const drawers = new Map();
     drawers.set(key, draw);
     x += w;
   }
-  for (const [key, cx, cy, w, h, draw] of ATLAS_FIXED) {
+  for (const [key, cx, cy, w, h, draw] of [...ATLAS_FIXED, ...SCHILD_FELDER]) {
     cells.set(key, { x: cx + PAD, y: cy + PAD, w: w - 2 * PAD, h: h - 2 * PAD });
     drawers.set(key, draw);
   }
@@ -579,6 +583,44 @@ function fensterlicht(mat) {
   });
 }
 
+/**
+ * Grundfelder der Schilder in einem Baustein: je Ecke die Nummer in GRUNDFELDER, von 1 an gezählt (0: keines), oder null,
+ * wenn er keines trägt. Einmal je Baustein gerechnet und an seiner Geometrie gemerkt (wie teilung).
+ */
+function grundfelder(geo) {
+  if (geo.userData.grundfelder !== undefined) return geo.userData.grundfelder;
+  const uv = geo.attributes.uv.array;
+  const rand = 0.25 / ATLAS;
+  const felder = GRUNDFELDER.map(atlasUV);
+  const nr = new Uint8Array(uv.length / 2);
+  let da = false;
+  for (let i = 0; i < nr.length; i++) {
+    const [u, v] = [uv[i * 2], uv[i * 2 + 1]];
+    const k = felder.findIndex(([u0, v0, u1, v1]) => u > u0 - rand && u < u1 + rand && v > v0 - rand && v < v1 + rand);
+    nr[i] = k + 1;
+    if (k >= 0) da = true;
+  }
+  geo.userData.grundfelder = da ? nr : null;
+  return geo.userData.grundfelder;
+}
+const KINO = GRUNDFELDER.indexOf('cinema') + 1;
+/**
+ * Verschiebung im Atlas je Grundfeld eines Bausteins (Nummern wie grundfelder): [du, dv] zu dem Feld, das schild(grundfeld,
+ * film) nennt. Alle Felder einer Gruppe sind gleich groß, deshalb genügt eine Verschiebung. Plakate an einem Haus mit
+ * Kinoschild kündigen Filme an.
+ */
+function schildVersatz(nr, schild) {
+  const out = [];
+  const film = nr.includes(KINO);
+  for (const k of nr) {
+    if (!k || out[k]) continue;
+    const alt = cells.get(GRUNDFELDER[k - 1]);
+    const neu = cells.get(schild(GRUNDFELDER[k - 1], film));
+    out[k] = [(neu.x - alt.x) / ATLAS, (alt.y - neu.y) / ATLAS];
+  }
+  return out;
+}
+
 let atlasTex = null;
 function atlasTexture() {
   if (atlasTex) return atlasTex;
@@ -592,7 +634,7 @@ function atlasTexture() {
     ctx.beginPath();
     ctx.rect(c.x - PAD, c.y - PAD, c.w + 2 * PAD, c.h + 2 * PAD);
     ctx.clip();
-    drawers.get(key)(ctx, c.x, c.y, c.w, c.h);
+    drawers.get(key)(ctx, c.x, c.y, c.w, c.h, ICONS);
     ctx.restore();
   }
   // im Linksverkehr dreht sich jedes Feld an seinem Platz zurück (schrift.js)
@@ -2182,8 +2224,9 @@ export function teilung(geo) {
 
 /**
  * Viele gesetzte Bausteine zu höchstens vier Geometrien verschmelzen: matt, glänzend, Wasser und Leuchtendes.
- * items: [{ g: Ergebnis von kit.geo(), x, y, z, ry, s, tint, roof }] (tint und roof als sRGB-Hex; roof färbt die
- * Dachflächen, Standard info.roofCol). Fehlt eine Art, ist sie null. Seit Paket B9 mit Index und geteilten Ecken
+ * items: [{ g: Ergebnis von kit.geo(), x, y, z, ry, s, tint, roof, schild }] (tint und roof als sRGB-Hex; roof färbt die
+ * Dachflächen, Standard info.roofCol; schild(grundfeld, film) → Atlas-Feld, das statt eines Grundfelds am Baustein
+ * hängt, schilder.js). Fehlt eine Art, ist sie null. Seit Paket B9 mit Index und geteilten Ecken
  * (teilung), dieselben Dreiecke in derselben Reihenfolge; teilen: false baut wie vorher ohne Index (die Gehenden
  * verschieben ihre Ecken Bild für Bild einzeln, walkers.js).
  */
@@ -2229,6 +2272,8 @@ export function composeGeo(items, { teilen = true } = {}) {
     const src = teil ? teil.uniq : null;
     const n = src ? src.length : P.length / 3;
     const UV = dst.uv ? geo.attributes.uv.array : null;
+    const GF = dst === G && it.schild ? grundfelder(geo) : null;
+    const versatz = GF ? schildVersatz(GF, it.schild) : null;
     const CF = dst.f && geo.attributes.cwForm ? geo.attributes.cwForm.array : null;
     const leer = dst.f && !CF ? formWert(null, false) : 0;
     const FL = dst.fl ? geo.attributes.aFlow.array : null;
@@ -2251,8 +2296,9 @@ export function composeGeo(items, { teilen = true } = {}) {
       dst.c[o + 1] = C[a + 1] * tint[1];
       dst.c[o + 2] = C[a + 2] * tint[2];
       if (UV) {
-        dst.uv[(dst.i + k) * 2] = UV[q * 2];
-        dst.uv[(dst.i + k) * 2 + 1] = UV[q * 2 + 1];
+        const v = GF && GF[q] ? versatz[GF[q]] : null;
+        dst.uv[(dst.i + k) * 2] = UV[q * 2] + (v ? v[0] : 0);
+        dst.uv[(dst.i + k) * 2 + 1] = UV[q * 2 + 1] + (v ? v[1] : 0);
       }
       if (dst.f) dst.f[dst.i + k] = CF ? CF[q] : leer;
       if (FA ? FA[q * 2] > FUSS_AB : starr) {

@@ -222,14 +222,19 @@ export const FLEETBALL = {
 };
 
 /**
- * Die Glücksrad-Spende (Live-Bereich: Wer mindestens die Hälfte des führenden Gebots fürs Glücksrad gibt, lässt das
- * Rad den Ort wählen). Am linken Rand dreht ein kleines Rad über die Orte, auf die gerade geboten wird; wo es stehen
- * bleibt, ist das neue Ziel – die Navi-Durchsage bleibt dieselbe wie bei jedem Gebot.
+ * Die Glücksradspende (Community-Wiki, Seite „Glücksrad“; Regeln, Ablauf und Belege: game/gluecksrad.js): Wer mindestens
+ * die Hälfte des führenden Gebots gibt, lässt ein Rad mit Orten drehen, auf die schon einmal geboten wurde. Wo es stehen
+ * bleibt, ist das neue Ziel – die Navi-Durchsage bleibt dieselbe wie bei jedem Gebot. Der Chat zitiert Adam vor einem
+ * Glücksrad am 04.09.2026 (https://youtu.be/wULHsTAhAIo?t=34): „Ich liebe Glücksräder!“, „Gutes Glücksrad. Jeder Dreh
+ * ein Gewinn.“ siegen: nur, wenn Siegen auf dem Rad steht. wer, wahl: die Einblendung am Rand (ui/gluecksrad.js).
  */
 export const GLUECKSRAD = {
-  james: '🎡 {name} spendet {betrag} fürs Glücksrad! Das Rad wählt das nächste Ziel.',
-  chat: ['GLÜCKSRAD! 🎡', 'Dreh, dreh, dreh! 🎡', 'Bitte nicht Siegen 😂', 'Jetzt entscheidet das Schicksal 🎡', 'Das Rad hat immer recht'],
-  danach: ['Das Rad hat gesprochen 🎡', 'Schicksal! 😂', 'Gutes Rad', 'Na dann, auf nach {ort}!'],
+  james: '🎡 Glücksradspende von {name}: {betrag}! Das Rad wählt aus allen Orten, auf die je geboten wurde.',
+  chat: ['GLÜCKSRAD! 🎡', 'Dreh, dreh, dreh! 🎡', 'Jetzt entscheidet das Schicksal 🎡', 'Das Rad hat immer recht', '„Ich liebe Glücksräder!“ 🎡'],
+  siegen: 'Bitte nicht Siegen 😂',
+  danach: ['Das Rad hat gesprochen 🎡', 'Schicksal! 😂', '„Gutes Glücksrad!“', '„Jeder Dreh ein Gewinn!“ 😂', 'Na dann, auf nach {ort}!'],
+  wer: 'Glücksradspende von {name}',
+  wahl: 'aus {n} je gebotenen Orten',
 };
 
 /** Wo ist Walte? (Laboe 30.01.2022: „Wo ist Walter?“ mit Kamera-Zoom.) Walte versteckt sich am Brunnenplatz. */

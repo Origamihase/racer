@@ -156,6 +156,36 @@ console.log('3. Finger gespreizt:');
     const span = G[o].boundingBox.max.x - G[o].boundingBox.min.x;
     console.log(`  Figur ${o}: ${d.n} Finger, kleinste Lücke ${(d.gap * 1000).toFixed(1)} mm, Spanne der Hand ${(span * 100).toFixed(1)} cm`);
   }
+  // Jeder Finger wächst aus dem Handteller (der große Mini Adam der SkylineTV-LIVE-Stadt winkt in 87-facher Größe, dort
+  // saßen zwei Finger mit einem Spalt daneben): Der flache Deckel am Ansatz jedes Schlauchs steckt ganz im Oval des
+  // Handtellers. → [Deckel, davon mit einer Ecke außerhalb]
+  const ansaetze = (geo) => {
+    const p = geo.getAttribute('position');
+    const ix = geo.index.array;
+    const ecke = (v) => new THREE.Vector3().fromBufferAttribute(p, v);
+    const naht = (v) => [p.getX(v), p.getY(v), p.getZ(v)].map((q) => Math.round(q * 1e6)).join('|');
+    const faecher = new Map(); // Ecke → { n: Normalen, um: Nachbarn } ihrer Flächen
+    for (let t = 0; t < ix.length; t += 3) {
+      const v = [ix[t], ix[t + 1], ix[t + 2]];
+      const [a, b, c] = v.map(ecke);
+      const n = b.clone().sub(a).cross(c.clone().sub(a));
+      if (n.length() < 1e-10) continue;
+      n.normalize();
+      v.forEach((q, e) => {
+        const f = faecher.get(naht(q)) ?? { n: [], um: [] };
+        f.n.push(n);
+        f.um.push(v[(e + 1) % 3], v[(e + 2) % 3]);
+        faecher.set(naht(q), f);
+      });
+    }
+    const innen = (v) => (p.getX(v) / 0.0575) ** 2 + ((p.getY(v) - WRIST + 0.0138) / 0.054) ** 2 + ((p.getZ(v) - 0.004) / 0.0265) ** 2 < 1;
+    const deckel = [...faecher.values()].filter((f) => f.n.length >= 8 && f.n.every((n) => n.dot(f.n[0]) > 0.9999) && f.um.every((v) => p.getY(v) < WRIST + 0.03));
+    return [deckel.length, deckel.filter((f) => !f.um.every(innen)).length];
+  };
+  for (const o of ['armOpenL', 'armOpenR']) {
+    const [n, aussen] = ansaetze(G[o]);
+    ok(n === 5 && !aussen, `${o}: ${aussen} von ${n} Fingern sitzen neben dem Handteller statt darin`);
+  }
   for (const side of [-1, 1]) {
     // Ich-Perspektive: Handteller y −0,006 … 0,064 (Mitte 0,029), Daumen zu −side, Finger nach +y, unten das Handgelenk
     const d = digits(openHandGeometry(side), 0, 0.029, 0.058, -side, (a) => a > -0.4);
