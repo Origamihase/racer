@@ -153,6 +153,25 @@ for (const k of ['street', 'rest', 'terminal', 'people']) for (const n of city[k
   }
 }
 
+// Hineingeschaut, von der Fahrbahn aus (Runde 62, R62-L9): in der Frachthalle hinauf in die Regale (den Containern fehlte
+// der Boden), beim Frachtflugzeug schräg von vorn in den offenen Bug und in die Triebwerke (durch ihre Haut sah man in die
+// Landschaft) und auf den Fuß der Laterne (um den Mast stand er 1 cm offen).
+const HINEIN = [
+  ['terminal', 'frachthalle', [3, 1.3, -3], [17, 7, -14], 60],
+  ['terminal', 'frachthalle', [3, 1.3, -3], [-17, 7, -14], 60],
+  ['terminal', 'frachthalle', [-1, 1.3, -20], [17, 6, -34], 60],
+  ['terminal', 'frachtflugzeug', [12, 1.3, 16], [0, 6, -4], 40],
+  ['terminal', 'frachtflugzeug', [-30, 1.3, 20], [0, 6, -4], 20],
+  ['terminal', 'frachtflugzeug', [14, 1.3, -10], [10, 2.6, -26], 12],
+  ['terminal', 'frachtflugzeug', [-30, 1.3, -10], [-20, 3, -34], 12],
+  ['street', 'lampModern', [1.6, 1.3, 1.2], [0, 0.4, 0], 16],
+];
+for (const [k, n, [x, y, z], ziel, fov] of HINEIN) {
+  if (nur && !n.includes(nur)) continue;
+  const { kern, wokern, flaeche } = blick(flaechen(city[k].geo(n, false)), [x + 0.013, y + 0.007, z + 0.017], ziel, fov, 240);
+  ok(flaeche > 1e4 && kern === 0, `${n} von ${[x, y, z].join(' / ')} aus: ${Math.round(kern)} von ${Math.round(flaeche)} Bildpunkten offen, zuletzt bei ${wokern}`);
+}
+
 // Nichts hängt in der Luft, auch an Häusern (jeder Baustil), Straßenmöbeln, Rastanlagen und Terminals. TEIL: steht oder hängt an
 // einem anderen Baustein (Schilder und Lichterketten des Weihnachtsmarkts an ihren Masten: weihnachtsmarkt-test).
 // FREI: Einkaufswagen ohne Gestell (der Markt steht in keinem Ort), Container zwischen den Riegeln des Hochregals

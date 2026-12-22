@@ -603,7 +603,8 @@ defs.frachthalle = {
           const z = -2 - (i + 0.5) * 2.8;
           const k = (i * 7 + Math.round(y) * 3 + (s > 0 ? 1 : 0)) % 5;
           if (k === 4) continue;
-          if (k < 2) F.rbox(xm, y, z, 3.2, 1.6, 2.3, 0.25, k ? AIR.uld : AIR.uldDark, { seg: 1, ks: [0.88, 1] });
+          // die Container über Augenhöhe sieht man von unten: Sie stehen nur auf den beiden Riegeln
+          if (k < 2) F.rbox(xm, y, z, 3.2, 1.6, 2.3, 0.25, k ? AIR.uld : AIR.uldDark, { seg: 1, ks: [0.88, 1], bottom: y > 1 });
           else {
             F.box(xm, y, z, 3.0, 0.15, 2.2, AIR.pallet);
             F.rbox(xm, y + 0.15, z, 2.8, 1.35, 2.0, 0.08, AIR.wrap, { seg: 1, ks: [0.9, 1] });
@@ -656,8 +657,12 @@ defs.frachtflugzeug = {
     const zH = PLANE.hinge;
     // Rumpf vom Scharnier der Nase bis zum Heck (Lathe um die Längsachse), vorn offen mit dem Laderaum
     // (der Laderaum: dunkler Boden eines Rings knapp in der Haut, Ecke für Ecke wie der Rumpf; eine Scheibe mit
-    // anderen Ecken ließe zwischen sich und der Haut einen Spalt, durch den man von innen auf die Haut sieht)
-    const hold = (r, h) => F.lathe(0, h, 0, [[r * 0.999, 0], [r * 0.999, 0.01]], AIR.hold, { seg, top: false, bottom: true });
+    // anderen Ecken ließe zwischen sich und der Haut einen Spalt, durch den man von innen auf die Haut sieht), davor
+    // bis zum Rand die Wand nach innen: Ohne sie sah man schräg von vorn durch die Haut in die Landschaft
+    const hold = (r, h) => {
+      F.lathe(0, h, 0, [[r * 0.999, 0], [r * 0.999, 0.01]], AIR.hold, { seg, top: false, bottom: true });
+      F.lathe(0, 0, 0, [[r * 0.998, 0], [r * 0.998, h]], AIR.hold, { seg, top: false, facet: true, a0: 2 * Math.PI, a1: 0 });
+    };
     b.xf([0, Y, zH], [-Math.PI / 2, 0, 0], 1, () => {
       F.lathe(0, 0, 0, [[R, 0], [R, 40], [R * 0.93, 45], [R * 0.66, 50.5], [0.55, PLANE.len]], AIR.plane, { seg, top: true });
       hold(R, 0.5);
@@ -696,7 +701,7 @@ defs.frachtflugzeug = {
         b.xf([x, yc, zl + 3.6], [-Math.PI / 2, 0, 0], 1, () => {
           F.lathe(0, 0, 0, [[1.2, 0], [1.36, 0.9], [1.3, 4.2], [0.75, 6.6]], AIR.nacelle, { seg: near ? 12 : 6, top: true });
           // Einlauf: dunkler Boden knapp hinter der Öffnung, Ecke für Ecke wie die Gondel
-          F.lathe(0, 0.12, 0, [[1.2, 0], [1.2, 0.01]], C.soot, { seg: near ? 12 : 6, top: false, bottom: true });
+          F.lathe(0, 0.02, 0, [[1.2, 0], [1.2, 0.01]], C.soot, { seg: near ? 12 : 6, top: false, bottom: true });
         });
         F.box(x, yc + 0.9, zl + 0.6, 0.3, yw - yc - 0.6, 4.6, AIR.nacelle, { skip: 'b' });
       }

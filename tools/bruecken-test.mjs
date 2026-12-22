@@ -5,6 +5,7 @@
 // dieses Wasser (map/crossings.js sectionWater), und das Auto der Karte steht genau dann auf dem Strich des Flusses,
 // wenn der Wagen über die Mitte der Brücke fährt. Jede Brücke der Welt liegt auf dem Weg der Karte über ihrem Wasser.
 // Dazu die Lage der Brücken: im Fenster ihres Abschnitts, nicht übereinander, für denselben Abschnitt dieselben.
+// Und ihr Bau, jede Bauart aus dem Wagen angesehen: Nirgends sieht man durch ein Bauteil hindurch.
 const G = await import('../src/map/graph.js');
 const { Trip, J } = await import('../src/game/trip.js');
 const { NavModel } = await import('../src/map/navroute.js');
@@ -204,5 +205,45 @@ for (const i of wetTowns) {
   ok(!!z && z.P[0] === E.x && z.P[1] === E.y && z.list.length > 0, `${p.name}: der Zubringer zurück beginnt am Ortsrand vor dem Wasser`);
 }
 
-console.log(fails ? `${fails} Fehler in ${checks} Prüfungen` : `Brücken: alles in Ordnung (${JSON.stringify({ ...stat, arrived: arrivedN, kinds, wetTowns: wetTowns.length })}; Schräge wie der Fluss der Karte: a→b ${schraeg[0].ok}, b→a ${schraeg[1].ok}, davon ${schraeg.links} im Linksverkehr gespiegelt; ${checks} Prüfungen)`);
+// --- 4. Bau ----------------------------------------------------------------------------------------------------------
+// Runde 62, R62-L10 (22.12.2026): Dem Gesims am Rand jeder Flussbrücke fehlten die Innenseite und die Stirn. Man sah unter
+// dem Geländer hindurch aufs Wasser, als wäre der Gehweg dort zu Ende.
+const bauarten = new Set();
+{
+  const { THREE } = await import('./lib/xxlwelt.mjs');
+  const { W } = await import('../src/curve.js');
+  const { createCityKit } = await import('../src/world/kit/city.js');
+  const { Bridges } = await import('../src/world/xxl/bridges.js');
+  const { flaechen, blick } = await import('./lib/ebenen.mjs');
+  const bau = new Bridges(createCityKit(W), null);
+  for (const [i, e] of G.edges.entries()) {
+    if (e.kind !== 'ab' && e.kind !== 'land') continue;
+    const len = G.edgeLen(e);
+    const sec = { kind: e.kind, de: i * 2, s0: 0, len, s1: len, profile: e.kind };
+    for (const b of bridgesOf(sec)) {
+      const art = `${e.kind === 'ab' ? 'Autobahn' : 'Landstraße'}, Wasser der Klasse ${b.cls}`;
+      if (bauarten.has(art)) continue;
+      bauarten.add(art);
+      const { group, X } = bau.build(art, b, sec);
+      const teile = {};
+      group.traverse((m) => {
+        if (m.isMesh && m.name !== 'Wasser' && m.material.side === THREE.FrontSide) teile[m.id] = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry;
+      });
+      const tris = flaechen(teile);
+      const L = b.sc - b.c0;
+      for (const [name, x, z, rand, weit] of [
+        ['nach rechts', 3, 5, X.xR, 3],
+        ['nach rechts voraus', 3, 5, X.xR, 15],
+        ['nach links', -1, 5, X.xL, 7],
+        ['vor der Brücke', 3, L + 10, X.xR, L * 0.2 + 3],
+      ]) {
+        const { hohl, flaeche } = blick(tris, [x + 0.013, 1.257, z + 0.017], [rand, 0.25, z - weit], 25, 240);
+        ok(flaeche > 5000 && hohl === 0, `${art} (${b.name}), Blick ${name}: ${hohl.toFixed(0)} von ${flaeche.toFixed(0)} Bildpunkten offen`);
+      }
+    }
+  }
+  ok(bauarten.size >= 8, `nur ${bauarten.size} Bauarten von Brücken gebaut`);
+}
+
+console.log(fails ? `${fails} Fehler in ${checks} Prüfungen` : `Brücken: alles in Ordnung (${JSON.stringify({ ...stat, arrived: arrivedN, kinds, wetTowns: wetTowns.length, bauarten: bauarten.size })}; Schräge wie der Fluss der Karte: a→b ${schraeg[0].ok}, b→a ${schraeg[1].ok}, davon ${schraeg.links} im Linksverkehr gespiegelt; ${checks} Prüfungen)`);
 process.exit(fails ? 1 : 0);
