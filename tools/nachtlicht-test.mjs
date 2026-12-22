@@ -371,6 +371,62 @@ function materialien(o) {
   ok(hell(new THREE.Color(LAMP_OFF.tail)) < 0.1 && Object.keys(LAMP_OFF).length === 2, 'Geparkte Wagen: Lichter aus');
 }
 
+// --- 6. Glas: Wasser und Spiegel leuchten nicht ------------------------------------------------------------------------
+// Auf der nassen Frontscheibe standen nachts die Rillen der Wischer als helle Linien vor dem dunklen Himmel, und die
+// Tropfen auf dem Seitenfenster der Facecam waren weiße Punkte: Ihr Glanz war eine feste Zahl, das Tageslicht des Mittags.
+// Hier rechnet jeder Shader, der die Welt durch Glas zeigt, vor einer schwarzen Welt ohne Tageslicht: Es muss schwarz
+// bleiben. Gerechnet werden die Zeilen, die die Farbe setzen, in einem Kanal; alles andere (Lage im Tropfen, Nässe …)
+// ist Zufall zwischen 0 und 1.
+{
+  const { sunUniforms } = await import('../src/curve.js');
+  const { Windshield, createCompositeMaterial } = await import('../src/fx/windshield.js');
+  const { Facecam } = await import('../src/cockpit/facecam.js');
+  const { Cockpit } = await import('../src/cockpit/cockpit.js');
+  const ws = new Windshield();
+  const bild = createCompositeMaterial(new THREE.Texture(), ws);
+  const spiegel = [...materialien(new Cockpit().scene).keys()].filter((m) => m.isShaderMaterial && m.uniforms.uHimmel);
+  const fenster = new Facecam().winMat;
+  const zahl = Math.max;
+  const klemme = (x, a, b) => Math.min(b, Math.max(a, x));
+  const GL = {
+    texture2D: () => 0, textureLod: () => 0, glowAt: () => 0, lightOf: () => 0,
+    vec2: zahl, vec3: zahl, vec4: zahl, max: Math.max, min: Math.min, abs: Math.abs, exp: Math.exp, length: Math.abs, dot: (a, b) => a * b,
+    clamp: klemme, mix: (a, b, k) => a + (b - a) * k,
+    smoothstep: (a, b, x) => { const t = klemme((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); },
+  };
+  /** Hellster Wert (ein Kanal) des Shaders vor einer schwarzen Welt; tag: Wert von uTag und uHimmel. */
+  const glanz = (text, tag) => {
+    // (Blitz, Frosch, Störung und Überblendung sind Effekte des Spiels, hier aus)
+    const fest = { uTag: tag, uHimmel: tag, uLight: tag, uFlash: 0, uGreen: 0, uFade: 0, uPost: 0 };
+    const rumpf = text.slice(text.indexOf('void main()')).replace(/\/\/.*$/gm, '');
+    const zeilen = [...rumpf.matchAll(/^\s*(?:vec[34] |float )?(col|c|n|l|acc|head|trail|sky|sharp|soft|wide|gl)(?:\.rgb)? (=|\+=|\*=)\s([^;]+);/gm)]
+      .map(([, ziel, op, rechnung]) => ({ ziel, op, f: new Function('S', `with (S) { return (${rechnung.replace(/\.(xyzw|xyz|rgb|xy|zw|[xyzwrgba])\b/g, '')}); }`) }));
+    let mehr = 0;
+    for (let lauf = 0; lauf < 400; lauf++) {
+      const farbe = {};
+      const rest = {};
+      const S = new Proxy({}, { has: () => true, get: (_, k) => (k === Symbol.unscopables ? undefined : GL[k] ?? fest[k] ?? farbe[k] ?? (rest[k] ??= Math.random())) });
+      for (const { ziel, op, f } of zeilen) {
+        const v = f(S);
+        farbe[ziel] = op === '=' ? v : op === '+=' ? farbe[ziel] + v : farbe[ziel] * v;
+      }
+      const v = farbe.col ?? farbe.c;
+      if (!Number.isFinite(v)) return NaN;
+      mehr = Math.max(mehr, v);
+    }
+    return zeilen.length >= 2 ? mehr : NaN;
+  };
+  for (const [name, m] of [['Frontscheibe', bild], ['Tropfen auf der Frontscheibe', ws.layer.material], ['Seitenfenster der Facecam', fenster], ...spiegel.map((m, i) => [`Spiegel ${i + 1}`, m])]) {
+    const nachts = glanz(m.fragmentShader, 0);
+    const tags = glanz(m.fragmentShader, 1);
+    ok(nachts < 1e-6, `${name}: vor einer schwarzen Welt ohne Tageslicht leuchtet das Glas mit ${nachts.toFixed(3)}`);
+    ok(tags > 0.02, `${name}: am Tag glänzt es (${tags.toFixed(3)})`);
+    ok(!m.uniforms.uTag || m.uniforms.uTag === sunUniforms.uTag, `${name}: uTag ist der Wert, den der Himmel stellt`);
+    ok(!!m.uniforms.uTag !== !!m.uniforms.uHimmel, `${name}: Der Shader bekommt die Helligkeit des Tages`);
+  }
+  ok(spiegel.length >= 1, `${spiegel.length} Spiegel`);
+}
+
 if (fails) {
   console.error(`nachtlicht-test: ${fails} von ${checks} Prüfungen fehlgeschlagen`);
   process.exit(1);

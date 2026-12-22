@@ -14,6 +14,7 @@ import { plush } from '../models/plushMaterial.js';
 import { GAZE } from '../models/adamMimic.js';
 import { rayBall, spacing, toGeometry, sell, ell, smin, smax } from '../models/softMesh.js';
 import { bildTyp } from '../farbpuffer.js';
+import { sunUniforms } from '../curve.js';
 import { KABINE_NACHT } from '../game/tageszeit.js';
 
 // Kamera: dort, wohin Mini Adam beim „In die Kamera schauen“ blickt (GAZE.camera), etwas über Augenhöhe; im Bild
@@ -292,7 +293,7 @@ export class Facecam {
     this.winMat = new THREE.ShaderMaterial({
       uniforms: {
         tFar: { value: far }, tNear: { value: near }, uScroll: { value: new THREE.Vector2() }, uLight: { value: 1 },
-        tWorld: { value: null }, uWorld: { value: 0 }, uRain: { value: 0 }, uDrift: { value: 0 },
+        tWorld: { value: null }, uWorld: { value: 0 }, uRain: { value: 0 }, uDrift: { value: 0 }, uTag: sunUniforms.uTag,
       },
       vertexShader: /* glsl */ `
         varying vec2 vUv;
@@ -309,6 +310,7 @@ export class Facecam {
         uniform float uWorld;
         uniform float uRain;
         uniform float uDrift;
+        uniform float uTag;
         varying vec2 vUv;
         float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
         void main() {
@@ -330,9 +332,9 @@ export class Facecam {
             vec2 w = vec2((0.9 - 1.2 * vUv.x) / 1.6, (vUv.y * 0.52 - 0.26) / 0.26);
             col = texture2D(tWorld, clamp(w + bend * vec2(0.6, 2.0), 0.0, 1.0)).rgb * 0.9;
           }
-          // Regen: das Glas wird matt und grauer, die Tropfen dunkeln ab und glänzen am Rand
-          col = mix(col, vec3(dot(col, vec3(0.3, 0.59, 0.11))) * 0.92 + 0.02, 0.3 * uRain);
-          col = col * (1.0 - 0.18 * drop) + drop * smoothstep(0.3, 1.0, length(dv) / r) * 0.12;
+          // Regen: das Glas wird matt und grauer, die Tropfen dunkeln ab und glänzen am Rand (im Tageslicht: uTag, curve.js)
+          col = mix(col, vec3(dot(col, vec3(0.3, 0.59, 0.11))) * 0.92 + 0.02 * uTag, 0.3 * uRain);
+          col = col * (1.0 - 0.18 * drop) + drop * smoothstep(0.3, 1.0, length(dv) / r) * 0.12 * uTag;
           gl_FragColor = vec4(col, 1.0);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
