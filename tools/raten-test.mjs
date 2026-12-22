@@ -1,0 +1,323 @@
+// Bauen in Raten (src/world/xxl/raten.js): node tools/raten-test.mjs
+//
+// Anlass („Grafik weiter verbessern“, 22.12.2026): Jede Anschlussstelle, jede Flussbrücke und jeder Fluss neben der Straße
+// entstand auf einen Schlag, anderthalb Kilometer vor dem Wagen, und hielt dabei das Bild 20 bis 140 ms an. Seitdem
+// entstehen sie in Teilen. Das darf man nur daran merken, dass nichts mehr stockt:
+// 1. Raten selbst, mit gestellter Uhr: je Bild so viele Teile, wie in die Zeit passen, mindestens einer, und keiner mehr,
+//    wenn sie verbraucht ist; nahe Bauten sofort ganz; steht die Uhr (Proben im Browser), alles im selben Bild; ein
+//    aufgegebener Bau baut nicht weiter, räumt auf und hält die übrigen nicht auf. Was ein Besitzer selbst einteilt (die
+//    Orte, tools/ortsraten-test.mjs), bekommt nur, was die anderen vom Bild übrig lassen.
+// 2. Fahrten durch dieselbe Welt, einmal alles sofort, einmal ein Teil je Bild:
+//    - ein Bauwerk besteht aus vielen Teilen, keiner davon ist der halbe Bau, und kein Bild baut mehr als einen, auch
+//      nicht einen am Bauwerk und einen am Ort (nahe ausgenommen),
+//    - solange etwas fehlt, ist nichts davon zu sehen, und der Boden hat dort noch kein Loch,
+//    - näher als NAH steht jedes Bauwerk ganz da,
+//    - fertig ist es Zahl für Zahl dasselbe.
+//    Und einmal, ohne dass je Zeit zum Bauen bleibt: Auch dann steht es rechtzeitig da.
+// 3. Dasselbe Bauwerk noch einmal, am Stück und in Raten: Es zieht gleich oft Zufall, die Folge des Spiels verschiebt sich
+//    nicht. Wer mitten im Bau abräumt, räumt alles ab, und gebaut wird daran nichts mehr.
+import { makeWorld, ziele } from './lib/xxlwelt.mjs';
+import { Raten, NAH, RATE_MS } from '../src/world/xxl/raten.js';
+
+let checks = 0;
+let fails = 0;
+const ok = (c, msg) => {
+  checks++;
+  if (c) return;
+  if (++fails <= 20) console.error('FEHLER: ' + msg);
+};
+
+// --- 1. Raten mit gestellter Uhr -------------------------------------------------------------------------------------
+{
+  const echt = performance.now;
+  let uhr = 0;
+  performance.now = () => uhr;
+  const log = [];
+  /** Ein Bau aus Teilen, die je so lange dauern (ms). */
+  function* bauen(name, dauern) {
+    for (const [i, d] of dauern.entries()) {
+      uhr += d;
+      log.push(name + i);
+      if (i < dauern.length - 1) yield;
+    }
+  }
+  const bild = (R) => {
+    log.length = 0;
+    R.takt();
+    return log.join(' ');
+  };
+  let R = new Raten();
+  ok(R.ms === RATE_MS && RATE_MS > 0 && RATE_MS <= 8, `je Bild ${R.ms} ms: mehr als ein halbes Bild (16,7 ms) darf der Bau nie kosten`);
+  R.ms = 4;
+  R.takt();
+  const a = R.neu(bauen('a', [1, 1, 1, 1, 1, 9, 1]), false);
+  ok(log.join(' ') === 'a0 a1 a2 a3' && a.offen, `Teile von 1 ms im ersten Bild: „${log.join(' ')}“ statt vier`);
+  const b = R.neu(bauen('b', [1, 1]), false);
+  ok(log.length === 4 && b.offen, 'ein zweiter Bau beginnt, obwohl die Zeit des Bilds verbraucht ist');
+  ok(bild(R) === 'a4 a5' && a.offen, `zweites Bild: „${log.join(' ')}“: ein Teil, der länger dauert als die Zeit eines Bilds, geht noch, danach keiner mehr`);
+  ok(bild(R) === 'a6 b0 b1' && !a.offen && !b.offen, `drittes Bild: „${log.join(' ')}“: der älteste Bau zuerst, dann der nächste`);
+  ok(bild(R) === '', 'es wird weitergebaut, obwohl alles steht');
+  // nahe Bauten: alles im selben Bild, auch wenn die Zeit verbraucht ist, und ohne die anderen vorzuziehen
+  R.takt();
+  const c = R.neu(bauen('c', [5, 5, 5]), false);
+  log.length = 0;
+  const d = R.neu(bauen('d', [5, 5, 5]), true);
+  ok(log.join(' ') === 'd0 d1 d2' && !d.offen && c.offen, `ein naher Bau: „${log.join(' ')}“ statt aller drei Teile sofort`);
+  R.fertig(c);
+  ok(log.join(' ') === 'd0 d1 d2 c1 c2' && !c.offen, `ein Bau, der nahe herankommt: „${log.join(' ')}“`);
+  ok(bild(R) === '', 'ein fertig gemachter Bau baut noch einmal');
+  // aufgegeben: nichts mehr davon, die übrigen gehen weiter
+  R.takt();
+  const e = R.neu(bauen('e', [5, 5, 5]), false);
+  const f = R.neu(bauen('f', [5, 5]), false);
+  R.lass(e);
+  ok(bild(R) === 'f0' && f.offen, `nach dem Aufgeben: „${log.join(' ')}“ statt des nächsten Baus`);
+  // ein Bau, den sein Besitzer einteilt: so viele Teile, wie die anderen vom Bild übrig lassen; aufgegeben räumt er auf
+  R = new Raten();
+  R.ms = 4;
+  R.takt();
+  log.length = 0;
+  let geraeumt = 0;
+  const ort = { gen: (function* () {
+    try {
+      yield* bauen('o', [1, 1, 1, 1, 1, 1]);
+    } finally {
+      geraeumt++;
+    }
+  })(), offen: true };
+  R.neu(bauen('i', [1, 1, 1]), false);
+  ok(!R.baue(ort) && log.join(' ') === 'i0 i1 i2 o0', `ein Ort neben einem Bauwerk: „${log.join(' ')}“ statt eines Teils in der Zeit, die noch bleibt`);
+  ok(!R.baue(ort) && log.length === 4, 'ein Ort baut weiter, obwohl die Zeit des Bilds verbraucht ist');
+  bild(R);
+  ok(!R.baue(ort) && log.join(' ') === 'o1 o2 o3 o4' && ort.offen, `im nächsten Bild: „${log.join(' ')}“ statt vier Teilen am Ort`);
+  R.lass(ort);
+  bild(R);
+  R.baue(ort);
+  ok(geraeumt === 1 && !log.length && !ort.offen, `ein aufgegebener Ort räumt ${geraeumt}-mal auf und baut danach „${log.join(' ')}“`);
+  // steht die Uhr, ist jeder Bau im selben Bild fertig
+  R = new Raten();
+  R.takt();
+  log.length = 0;
+  const g = R.neu(bauen('g', [0, 0, 0, 0]), false);
+  const h = R.neu(bauen('h', [0, 0]), false);
+  ok(!g.offen && !h.offen && log.length === 6, `mit stehender Uhr: „${log.join(' ')}“ statt allem im selben Bild`);
+  performance.now = echt;
+}
+
+// --- 2. Fahrten ------------------------------------------------------------------------------------------------------
+const bytes = (a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength).toString('base64');
+/** Alles, was an einem Bauwerk zu sehen ist, als Text: Netze der Reihe nach mit Lage, Zahlen und dem gezeigten Bereich. */
+function abdruck(group) {
+  const out = [];
+  group.traverse((o) => {
+    out.push([o.type, o.name, o.position.toArray(), o.rotation.toArray().slice(0, 3), o.scale.toArray(), o.castShadow, o.receiveShadow, o.frustumCulled].join());
+    if (!o.geometry) return;
+    for (const [k, at] of Object.entries(o.geometry.attributes)) out.push(k + bytes(at.array));
+    if (o.geometry.index) out.push('i' + bytes(o.geometry.index.array));
+  });
+  return out.join('|');
+}
+
+const echteUhr = performance.now.bind(performance);
+/**
+ * km Kilometer zu den Zielen von keim fahren, mit gestellter Uhr: Jeder Teil dauert eine Millisekunde, sonst steht sie.
+ * ms: so viele Teile dürfen je Bild sein. jeBild(W, arten, teile, amOrt) nach jedem Schritt; teile: die Bauten, an denen
+ * dieses Bild gebaut hat, je Teil einmal, amOrt: so viele Teile dazu an Orten. Ergebnis: fertig, Schlüssel → { art, it,
+ * teile, ganz und laengster (echte ms), abdruck }.
+ */
+function fahre(keim, km, ms, jeBild) {
+  const { random } = Math;
+  const { now } = performance;
+  let uhr = 0;
+  let z = 12345;
+  performance.now = () => uhr;
+  Math.random = () => (z = (z * 16807) % 2147483647) / 2147483647;
+  const W = makeWorld({ traffic: false, gegen: false });
+  const { xxl } = W;
+  const R = xxl.raten;
+  R.ms = ms;
+  // jeden Teil mitzählen
+  const teile = [];
+  const neu = R.neu.bind(R);
+  R.neu = (gen, sofort) => {
+    const zahl = { teile: 0, ganz: 0, laengster: 0 };
+    const mit = {
+      next() {
+        const t = echteUhr();
+        const r = gen.next();
+        const dauer = echteUhr() - t;
+        uhr++;
+        zahl.teile++;
+        zahl.ganz += dauer;
+        zahl.laengster = Math.max(zahl.laengster, dauer);
+        teile.push(zahl);
+        return r;
+      },
+      return: () => gen.return(),
+    };
+    return Object.assign(neu(mit, sofort), { zahl });
+  };
+  // … auch die der Orte, in derselben Zeit
+  let amOrt = 0;
+  const { baue } = R;
+  R.baue = (bau) => {
+    const { gen } = bau;
+    if (!gen.gezaehlt) bau.gen = { gezaehlt: true, return: () => gen.return(), next: () => (uhr++, amOrt++, gen.next()) };
+    return baue.call(R, bau);
+  };
+  const fertig = new Map();
+  const arten = { Anschlussstelle: xxl.anschluesse, Flussbrücke: xxl.bridges, Uferfluss: xxl.bands };
+  W.start();
+  const T = xxl.trip;
+  const naechstes = ziele(keim);
+  T.setTarget(naechstes(), true);
+  const ende = W.p.s + km * 1000;
+  while (W.p.s < ende) {
+    teile.length = 0;
+    amOrt = 0;
+    W.step(8, 36);
+    if (T.visited.length && T.target < 0) T.setTarget(naechstes(), true);
+    for (const [art, quelle] of Object.entries(arten)) {
+      for (const [key, it] of quelle.items) {
+        if (!it.bau.offen && !fertig.has(key)) fertig.set(key, { art, it, ...it.bau.zahl, abdruck: abdruck(it.group) });
+      }
+    }
+    if (jeBild) jeBild(W, arten, teile, amOrt);
+  }
+  Math.random = random;
+  performance.now = now;
+  return { W, fertig, arten };
+}
+
+const KEIM = 12;
+const KM = 40;
+/** Zählt auf einer Fahrt, was nicht sein darf. */
+function mitzaehlen() {
+  const n = { bilder: 0, teile: 0, amOrt: 0, eilig: 0, wartend: 0, mehrere: 0, zuSehen: 0, loch: 0, naheOffen: 0, mitLoch: 0 };
+  const nahe = new Set();
+  const jeBild = (W, arten, teile, amOrt) => {
+    n.bilder++;
+    const { s } = W.p;
+    const loecher = new Set([...arten.Flussbrücke.holes, ...arten.Uferfluss.holes].map((h) => h.it));
+    let eilig = false;
+    for (const quelle of Object.values(arten)) {
+      for (const [key, it] of quelle.items) {
+        const vorn = it.plan ? it.plan.s0 : it.b.e0 ?? it.b.c0;
+        if (vorn < s + NAH) nahe.add(key);
+        if (nahe.has(key) && teile.includes(it.bau.zahl)) eilig = true;
+        if (!it.bau.offen) {
+          if (loecher.has(it)) n.mitLoch++;
+          continue;
+        }
+        n.wartend++;
+        if (it.group.visible) n.zuSehen++;
+        if (loecher.has(it)) n.loch++;
+        if (vorn < s + NAH - 40) n.naheOffen++; // (die Welt gleicht nur alle 25 m ab)
+      }
+    }
+    n.teile += teile.length;
+    n.amOrt += amOrt;
+    if (eilig) n.eilig += teile.length;
+    // mehr als ein Teil in einem Bild: nur, wenn ein naher Bau oder ein naher Ort (towns.js BUILD_NOW) fertig werden musste
+    else if (teile.length + amOrt > 1 && ![...W.xxl.towns.items.values()].some((it) => it.sec.s0 - s < 460)) n.mehrere++;
+  };
+  return { n, jeBild };
+}
+
+fahre(KEIM, 3, Infinity); // was es nur einmal gibt (Wasser, Schilder), entsteht mit dem ersten Bauwerk: vorab
+const sofort = fahre(KEIM, KM, Infinity);
+const { n, jeBild } = mitzaehlen();
+const raten = fahre(KEIM, KM, 1, jeBild);
+const nie = mitzaehlen();
+const ohneZeit = fahre(KEIM, KM, 0, nie.jeBild);
+
+const zahl = {};
+const anteil = {};
+for (const f of raten.fertig.values()) {
+  (zahl[f.art] ??= []).push(f.teile);
+  // (der beste von allen Bauten: Einen einzelnen hält auch einmal der Rechner auf)
+  anteil[f.art] = Math.min(anteil[f.art] ?? 1, f.laengster / f.ganz);
+}
+for (const art of Object.keys(raten.arten)) {
+  ok(zahl[art]?.length >= 2, `${art}: nur ${zahl[art]?.length ?? 0} auf der Fahrt, zu wenig zum Prüfen (anderer Keim)`);
+  ok(Math.min(...(zahl[art] ?? [0])) >= 8, `${art}: der Bau besteht aus nur ${Math.min(...(zahl[art] ?? [0]))} Teilen`);
+  ok(anteil[art] < 0.5, `${art}: ein einziger Teil braucht ${Math.round(anteil[art] * 100)} % der Zeit des ganzen Baus`);
+}
+ok(n.wartend > 300, `nur ${n.wartend}-mal wartete ein Bauwerk auf seine Teile, die Fahrt prüft das kaum`);
+ok(n.mitLoch > 0, 'kein fertiger Fluss mit seinem Loch im Boden, die Fahrt prüft die Löcher nicht');
+ok(n.amOrt > 1000, `nur ${n.amOrt} Teile an Orten, die Fahrt prüft nicht, ob sie sich die Zeit mit den Bauwerken teilen`);
+ok(!n.mehrere, `${n.mehrere} Bilder bauten mehr als einen Teil, obwohl die Zeit verbraucht war`);
+// (am Anfang der Fahrt steht einiges schon nah; unterwegs muss die Ferne reichen, sonst stockt es eben dort, wo es eilt)
+ok(n.eilig < n.teile / 3, `${n.eilig} von ${n.teile} Teilen kamen erst, als es eilte: In der Ferne wird zu wenig gebaut`);
+for (const [wie, m] of [['mit einem Teil je Bild', n], ['ohne Zeit zum Bauen', nie.n]]) {
+  ok(!m.zuSehen, `${wie}: ${m.zuSehen}-mal war ein halb gebautes Bauwerk zu sehen`);
+  ok(!m.loch, `${wie}: ${m.loch}-mal hatte der Boden schon ein Loch, bevor der Fluss darin stand`);
+  ok(!m.naheOffen, `${wie}: ${m.naheOffen}-mal stand ein Bauwerk näher als ${NAH} m noch nicht ganz da`);
+}
+let gleich = 0;
+for (const [wie, fahrt] of [['mit einem Teil je Bild', raten], ['ohne Zeit zum Bauen', ohneZeit]]) {
+  for (const [key, f] of fahrt.fertig) {
+    const g = sofort.fertig.get(key);
+    ok(g, `${wie}: ${f.art} ${key} entstand nur in Raten`);
+    if (!g) continue;
+    ok(g.abdruck === f.abdruck, `${wie}: ${f.art} ${key} sieht anders aus als am Stück gebaut`);
+    gleich++;
+  }
+}
+ok(gleich >= 40, `nur ${gleich} Bauwerke verglichen`);
+
+// --- 3. noch einmal bauen, mitten im Bau abräumen --------------------------------------------------------------------
+{
+  const { W, arten, fertig } = raten;
+  const R = W.xxl.raten;
+  for (const q of Object.values(arten)) q.reset();
+  R.offen.length = 0;
+  R.ms = 1e-9; // je Bild ein Teil
+  for (const [art, quelle] of Object.entries(arten)) {
+    /** Das Bauwerk da der Fahrt noch einmal beginnen. */
+    const baue = (da, nah) => {
+      const it = { Anschlussstelle: () => quelle.build(da.plan, da.frame, nah), Flussbrücke: () => quelle.build(da.key, da.b, da.sec, nah), Uferfluss: () => quelle.build(da.b, da.sec, nah) }[art]();
+      quelle.items.set('probe', it);
+      return it;
+    };
+    const alle = [...fertig.values()].filter((f) => f.art === art).map((f) => f.it);
+    const { random } = Math;
+    for (const da of alle.slice(0, 5)) {
+      const wuerfe = [true, false].map((nah) => {
+        let k = 0;
+        Math.random = () => (k++, random());
+        const it = baue(da, nah);
+        for (let i = 0; it.bau.offen && i < 1000; i++) R.takt();
+        ok(!it.bau.offen, `${art}: nach 1000 Bildern immer noch nicht fertig`);
+        Math.random = random;
+        quelle.reset();
+        return k;
+      });
+      ok(wuerfe[0] === wuerfe[1], `${art}: in Raten gebaut zieht sie ${wuerfe[1]} statt ${wuerfe[0]} Zufallszahlen`);
+    }
+    for (const nach of [1, 6, 11]) {
+      const it = baue(alle[0], false);
+      for (let i = 0; it.bau.zahl.teile < nach && i < 100; i++) R.takt();
+      ok(it.bau.offen, `${art}: nach ${nach} Teilen schon fertig, zum Abräumen mitten im Bau zu spät`);
+      const netze = [];
+      it.group.traverse((o) => o.geometry && netze.push(o.geometry));
+      let frei = 0;
+      for (const g of netze) g.addEventListener('dispose', () => frei++);
+      const { teile } = it.bau.zahl;
+      quelle.reset();
+      for (let k = 0; k < 5; k++) R.takt();
+      ok(it.bau.zahl.teile === teile, `${art}: nach ${nach} Teilen abgeräumt, gebaut wird daran trotzdem weiter`);
+      ok(!it.group.parent && !quelle.items.size, `${art}: nach ${nach} Teilen abgeräumt, hängt aber noch in der Welt`);
+      ok(frei === netze.length, `${art}: nach ${nach} Teilen abgeräumt, ${netze.length - frei} von ${netze.length} Netzen bleiben im Speicher`);
+    }
+  }
+}
+
+const art = (a) => `${zahl[a]?.length ?? 0} × ${a} (${Math.min(...(zahl[a] ?? [0]))} bis ${Math.max(...(zahl[a] ?? [0]))} Teile, der längste ${Math.round(anteil[a] * 100)} % der Zeit)`;
+console.log(`Raten: ${KM} km, ${n.bilder} Bilder, ${Object.keys(raten.arten).map(art).join(', ')}; ${gleich} wie am Stück gebaut; ${checks} Prüfungen`);
+if (fails) {
+  console.error(`${fails} Fehler`);
+  process.exit(1);
+}
+console.log('alles in Ordnung');
+process.exit(0);

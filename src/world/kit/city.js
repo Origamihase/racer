@@ -3,7 +3,7 @@
 // Ort in wenige verschmolzene Stücke, goalFountain() einen Zielbrunnen mit kleinem Platz an eine beliebige Stelle,
 // buildRest() eine ganze Rastanlage.
 import * as THREE from 'three';
-import { cityCore, compose, composeGeo, release, Bau, stumm, teilung } from './citycore.js';
+import { cityCore, compose, composeRaten, geoRaten, huelle, release, Bau, stumm, vorrechnen } from './citycore.js';
 import { createTownKit } from './town.js';
 import { createStreetKit } from './street.js';
 import { createFountainKit } from './fountains.js';
@@ -15,10 +15,13 @@ import { createTerminalKit, buildTerminalGround } from './terminal.js';
 import { createModellstadtKit } from './modellstadt-bauten.js';
 import { modellstadtLeben } from './modellstadt-leben.js';
 import { planTerminal } from './terminalplan.js';
-import { buildWalkers } from './walkers.js';
+import { gehendeRaten } from './walkers.js';
 import { schildwahl } from './schilder.js';
-import { ohneWurf } from '../../util.js';
-import { planTown, planGoal, planRest, planPark, sizeOf, regionOf, goalKind, islandRadius, fanSpot, STREET, REST } from './layout.js';
+import { amStueck, inHuelle, ohneWurf } from '../../util.js';
+import { planOrt, planGoal, planRest, planPark, sizeOf, regionOf, goalKind, islandRadius, fanSpot, STREET, REST } from './layout.js';
+
+// (nachMassen: Ein Plan fragt nach einem Baustein, den es noch nicht gibt)
+const FEHLT = new Error('Baustein fehlt noch');
 
 // Ein Ort wird in Stücke von 100 m Straße verschmolzen: wenige Draw Calls, und was hinter der Kamera liegt, fällt weg
 const CHUNK = 100;
@@ -166,9 +169,53 @@ export function createCityKit(F, { bend = null } = {}) {
     FORMEN.set(name, f);
     return f;
   };
-  // Bausteine, nach deren Maßen ein Plan schon gefragt hat, und das Zeichen, mit dem ein Plan in Raten abbricht
+  // Bausteine, nach deren Maßen ein Plan schon gefragt hat
   const sized = new Set();
-  const PAUSE = Symbol('Ortsplan unterbrochen');
+  /**
+   * Zu einem Baustein, dessen nahe Fassung ein Plan eben gebaut hat, gleich das Übrige, in Teilen: die Fernfassung (stumm,
+   * ihre Würfe zieht der erste Abruf im Ortsstück nach) und was beide zum Verschmelzen brauchen (citycore.js vorrechnen).
+   */
+  function* vorrat(name) {
+    const k = kitOf(name);
+    yield;
+    yield* vorrechnen(stumm(() => k.geo(name)));
+    const fern = stumm(() => k.geo(name, true));
+    yield;
+    yield* vorrechnen(fern);
+  }
+
+  /**
+   * Ein Plan, der schnell gerechnet ist, aber nach Maßen fragt (planPark, planTerminal), in Teilen: Fehlt ihm ein Baustein,
+   * entsteht der als eigener Teil, dann beginnt der Plan von vorn. plan(infoOf) ergibt bei jedem Lauf dasselbe.
+   */
+  function* nachMassen(plan) {
+    for (;;) {
+      let neu = null;
+      try {
+        return plan((name) => {
+          if (sized.has(name)) return info(name);
+          neu = name;
+          throw FEHLT;
+        });
+      } catch (e) {
+        if (e !== FEHLT) throw e;
+      }
+      sized.add(neu);
+      if (stumm(() => kitOf(neu).geo(neu))) yield* vorrat(neu);
+    }
+  }
+  /** Ein Wahrzeichen (landmarks.build) in Teilen: erst seine Geometrie (hold: bis es dasteht, bleibt sie im Cache), dann es selbst. */
+  function* wahrzeichenRaten(name, far) {
+    landmarks.hold(name);
+    try {
+      const g = stumm(() => landmarks.geo(name, far));
+      yield;
+      if (g) yield* vorrechnen(g);
+      return landmarks.build(name, { far });
+    } finally {
+      landmarks.unref(name);
+    }
+  }
 
   /** Stellt ein Einzelstück (eigenes build) oder die Zusatz-Meshes eines Bausteins an die Stelle von it. */
   const placeGroup = (obj, it) => {
@@ -186,7 +233,7 @@ export function createCityKit(F, { bend = null } = {}) {
   const padBounds = (group) => {
     group.traverse((o) => {
       if (!o.isMesh) return;
-      o.geometry.computeBoundingSphere();
+      huelle(o.geometry);
       o.geometry.boundingSphere.radius += BEND_PAD;
     });
   };
@@ -271,34 +318,27 @@ export function createCityKit(F, { bend = null } = {}) {
      * Ort planen (rein rechnerisch, siehe layout.js): place = { key, name, cc, pop, n, lat }, opts = { len, seed, goal,
      * landmarks } – ohne landmarks wählt landmarkFor(place) die Wahrzeichen.
      * Die Maße eines Bausteins stehen in seiner Geometrie: der erste Plan eines Orts lässt die seiner Bausteine
-     * entstehen, eine Großstadt braucht dafür um 100 ms. opts.budget (ms) verteilt das auf mehrere Aufrufe: hat einer
-     * so lange an neuen Bausteinen gebaut, bricht der Plan am nächsten neuen ab und gibt null zurück (mindestens einen
-     * schafft jeder Aufruf). Der nächste Aufruf findet die fertigen vor und kommt weiter; der Plan ist am Ende derselbe.
+     * entstehen, eine Großstadt braucht dafür um 100 ms. planOrt ist derselbe Plan als Generator, in Teilen
+     * (layout.js planOrt, xxl/towns.js).
      */
-    planTown: (place, { budget = Infinity, ...opts } = {}) => {
-      let spent = 0;
+    planTown: (place, opts) => amStueck(kit.planOrt(place, opts)),
+    *planOrt(place, opts = {}) {
+      // was ein neuer Baustein noch braucht, gleich nach dem Teil, der ihn als erster haben wollte
+      const neu = [];
       const infoOf = (name) => {
-        if (sized.has(name)) return info(name);
-        if (spent > budget) throw PAUSE;
-        const t0 = performance.now();
         const out = info(name);
-        // in derselben Rate: die Fernfassung bauen (stumm, ihre Würfe zieht der erste Abruf im Ortsstück nach) und die
-        // Ecken beider Fassungen zusammenlegen (citycore.js teilung), damit der Bau der Ortsstücke nur noch verschmilzt
-        if (out.kind !== 'landmark') {
-          const k = kitOf(name);
-          for (const g of [k.geo(name), stumm(() => k.geo(name, true))]) {
-            if (g) for (const t of [g.tint, g.fixed, g.gloss, g.water, g.light, g.roof]) if (t) teilung(t);
-          }
+        if (!sized.has(name)) {
+          sized.add(name);
+          if (out.kind !== 'landmark' && kitOf(name).geo(name)) neu.push(name);
         }
-        spent += performance.now() - t0;
-        sized.add(name);
         return out;
       };
-      try {
-        return planTown(place, { formOf, ...opts, infoOf, stumm, has: (n) => owner.has(n), landmarks: opts.landmarks ?? landmarkFor(place) });
-      } catch (e) {
-        if (e !== PAUSE) throw e;
-        return null;
+      const gen = planOrt(place, { formOf, ...opts, infoOf, stumm, has: (n) => owner.has(n), landmarks: opts.landmarks ?? landmarkFor(place) });
+      for (;;) {
+        const r = gen.next();
+        while (neu.length) yield* vorrat(neu.shift());
+        if (r.done) return r.value;
+        yield;
       }
     },
     /** Zielbrunnen planen: { size | pop, seed, place, kind, people } → Rahmen des Platzes, Brunnen im Ursprung. */
@@ -315,12 +355,27 @@ export function createCityKit(F, { bend = null } = {}) {
      * schildwahl: [{ it, feld, lage }], vollständig, sobald keine Fernfassung mehr fehlt).
      * lazy: die verschmolzenen Stücke und die Wahrzeichen entstehen erst mit group.step() (eines je Aufruf, zuerst
      * alle Fernfassungen, dann die nahen vom Ortsbeginn an; true, solange noch etwas fehlt; group.pending zählt den
-     * Rest, group.pendingFar die fehlenden Fernfassungen): eine Großstadt braucht am Stück über 100 ms, in Schritten
-     * wenige Millisekunden je Bild. Wer an einem Ort nur vorbeifährt, braucht die nahen Fassungen nie.
+     * Rest, group.pendingFar die fehlenden Fernfassungen): eine Großstadt braucht am Stück über 100 ms. group.stueck()
+     * ist das nächste Stück als Generator, in Teilen (xxl/towns.js); zu sehen und mitgezählt ist es erst ganz. Wer an
+     * einem Ort nur vorbeifährt, braucht die nahen Fassungen nie.
      */
-    buildTown(plan, { farAt = FAR_AT, fans = plan.goal != null, lazy = false } = {}) {
+    buildTown: (plan, opts) => amStueck(kit.ortsBau(plan, opts)),
+    /** buildTown als Generator, in Teilen (xxl/raten.js). Bricht man ihn ab (return), ist frei, was er schon angelegt hatte. */
+    *ortsBau(plan, opts) {
       const root = new THREE.Group();
+      let steht = false;
+      try {
+        yield* kit.aufbau(root, plan, opts);
+        steht = true;
+        return root;
+      } finally {
+        if (!steht) release(root);
+      }
+    },
+    /** Der Ort zu plan in root (buildTown), in Teilen. */
+    *aufbau(root, plan, { farAt = FAR_AT, fans = plan.goal != null, lazy = false } = {}) {
       root.name = 'Ort ' + plan.place.name;
+      // je Stück ein Auftrag; was in Teilen geht, gibt einen Generator zurück (root.stueck)
       const farJobs = [];
       const nearJobs = [];
       const chunks = new Map();
@@ -397,6 +452,12 @@ export function createCityKit(F, { bend = null } = {}) {
         lod.addLevel(obj, at);
         return obj;
       };
+      // dasselbe mit einer Stufe, die der Generator gen erst baut
+      const stufe = function* (lod, gen, at) {
+        const obj = yield* gen;
+        yield;
+        level(lod, obj, at);
+      };
       for (const [ci, list] of [...chunks].sort((a, b) => a[0] - b[0])) {
         const cz = -(ci + 0.5) * CHUNK;
         const vorn = list.filter((it) => !it.tiefe);
@@ -408,32 +469,43 @@ export function createCityKit(F, { bend = null } = {}) {
         let tief = null;
         let tiefFleck = [];
         if (hinten.length) {
-          farJobs.push(() => {
+          farJobs.push(function* () {
             tiefFleck = hinten.map((it) => setz(it, stumm(() => kitOf(it.name).geo(it.name, true))));
+            yield;
             // (die vorab verschmolzenen Geometrien gibt es ohne Stadttiefe nicht: ihre Kennungen ohne Wurf)
-            const v = ohneWurf(() => composeGeo(tiefFleck));
-            tief = { g: { fixed: v.matte, gloss: v.gloss, water: v.water, light: v.light, info: { kind: 'tiefe' } }, x: 0, y: 0, z: 0, ry: 0 };
+            const v = yield* inHuelle(ohneWurf, geoRaten(tiefFleck));
+            const g = { fixed: v.matte, gloss: v.gloss, water: v.water, light: v.light, info: { kind: 'tiefe' } };
+            yield* vorrechnen(g, false);
+            tief = { g, x: 0, y: 0, z: 0, ry: 0 };
           });
         }
         // nah mit den weichen Bodenflecken (citycore.js compose): ein Zeichenaufruf mehr je nahem Ortsstück
         const make = (far) => {
           const items = vorn.map((it) => setz(it, kitOf(it.name).geo(it.name, far)));
-          return compose(core, tief ? [...items, tief] : items, { flecken: !far, fleckItems: far ? null : [...items, ...tiefFleck] });
+          return composeRaten(core, tief ? [...items, tief] : items, { flecken: !far, fleckItems: far ? null : [...items, ...tiefFleck] });
         };
         const lod = new THREE.LOD();
         lod.name = 'Ortsstück ' + ci;
         lod.position.set(cx, 0, cz);
         root.add(lod);
-        farJobs.push(() => level(lod, make(true), farAt));
-        nearJobs.push(() => {
-          level(lod, make(false), 0);
+        farJobs.push(() => stufe(lod, make(true), farAt));
+        nearJobs.push(function* () {
+          const nah = yield* make(false);
+          // (die Zusätze hängen gleich am Ort, damit er sie auch halb gebaut wieder freigibt; zu sehen erst mit dem Stück)
+          const zusatz = [];
           for (const it of list) {
             // eigene Angaben für die Zusätze eines Bausteins (z. B. Name und Zeichen auf der blauen Tafel); die hinteren
             // Reihen der Stadttiefe (it.fern, layout.js planTiefe) stehen nur in der Fernform da, ohne Zusätze
             if (it.fern) continue;
             const ex = extrasOf(it, it.extras);
-            if (ex) root.add(ex);
+            if (!ex) continue;
+            ex.visible = false;
+            root.add(ex);
+            zusatz.push(ex);
+            yield;
           }
+          level(lod, nah, 0);
+          for (const ex of zusatz) ex.visible = true;
         });
       }
       // Popcorn-Stand: ein eigenes Stück wie ein Ortsstück (nah und fern), Ursprung in der Mitte seiner Teile; versteckt,
@@ -441,15 +513,15 @@ export function createCityKit(F, { bend = null } = {}) {
       if (stand.length) {
         const sx = stand.reduce((a, it) => a + it.x, 0) / stand.length;
         const sz = stand.reduce((a, it) => a + it.z, 0) / stand.length;
-        const make = (far) => compose(core, stand.map((it) => ({ g: kitOf(it.name).geo(it.name, far), x: it.x - sx, y: it.y, z: it.z - sz, ry: it.ry, tint: it.tint })), { flecken: !far });
+        const make = (far) => composeRaten(core, stand.map((it) => ({ g: kitOf(it.name).geo(it.name, far), x: it.x - sx, y: it.y, z: it.z - sz, ry: it.ry, tint: it.tint })), { flecken: !far });
         const lod = new THREE.LOD();
         lod.name = 'Popcorn-Stand';
         lod.position.set(sx, 0, sz);
         lod.visible = false;
         root.add(lod);
         root.popcornStand = lod;
-        farJobs.push(() => level(lod, make(true), farAt));
-        nearJobs.push(() => level(lod, make(false), 0));
+        farJobs.push(() => stufe(lod, make(true), farAt));
+        nearJobs.push(() => stufe(lod, make(false), 0));
       }
       if (walte.length) {
         const it = walte[0];
@@ -459,11 +531,14 @@ export function createCityKit(F, { bend = null } = {}) {
         lod.visible = false;
         root.add(lod);
         root.walte = lod;
-        const make = (far) => compose(core, [{ g: kitOf(it.name).geo(it.name, far), x: 0, y: 0, z: 0, ry: it.ry, tint: it.tint }], { flecken: !far });
-        farJobs.push(() => level(lod, make(true), farAt));
-        nearJobs.push(() => level(lod, make(false), 0));
+        const make = (far) => composeRaten(core, [{ g: kitOf(it.name).geo(it.name, far), x: 0, y: 0, z: 0, ry: it.ry, tint: it.tint }], { flecken: !far });
+        farJobs.push(() => stufe(lod, make(true), farAt));
+        nearJobs.push(() => stufe(lod, make(false), 0));
       }
-      for (const it of solo) root.add(placeGroup(kitOf(it.name).build(it.name, { tint: it.tint, roof: it.roof }), it));
+      for (const it of solo) {
+        root.add(placeGroup(kitOf(it.name).build(it.name, { tint: it.tint, roof: it.roof }), it));
+        yield;
+      }
       // Wahrzeichen: eigene Stufen nah/fern, gemessen von ihrem eigenen Ursprung (sie stehen weit hinter der Zeile)
       const anim = [];
       for (const it of marks) {
@@ -474,14 +549,16 @@ export function createCityKit(F, { bend = null } = {}) {
         const moving = (obj) => {
           if (obj.userData.update) anim.push(obj);
         };
-        farJobs.push(() => moving(level(lod, landmarks.build(it.name, { far: true }), farAt)));
-        nearJobs.push(() => moving(level(lod, landmarks.build(it.name), 0)));
+        const steht = function* (far, at) {
+          moving(level(lod, yield* wahrzeichenRaten(it.name, far), at));
+        };
+        farJobs.push(() => steht(true, farAt));
+        nearJobs.push(() => steht(false, 0));
       }
       // Gehende auf den Gehwegen (walkers.js): ein eigenes, bewegtes Stück für den ganzen Ort, mit den nahen Fassungen
       if (plan.walkers && plan.walkers.length) {
-        nearJobs.push(() => {
-          const g = buildWalkers(core, plan.walkers);
-          if (!g) return;
+        nearJobs.push(function* () {
+          const g = yield* gehendeRaten(core, plan.walkers);
           root.add(g);
           root.walkers = g;
           anim.push(g);
@@ -490,9 +567,9 @@ export function createCityKit(F, { bend = null } = {}) {
       // SkylineTV-LIVE-Stadt: die Schrift aller Tafeln, der fahrende Zug und Mini Adam als Modellbauer (modellstadt-leben.js);
       // gleich nach den fernen Ortsstücken, denn der Modellbauer überragt die Stadt von weitem
       if (plan.modell?.bauten) {
-        for (const job of modellstadtLeben(core, plan, { geo: (n, far) => stumm(() => kitOf(n).geo(n, far)), info }, padBounds)) {
-          farJobs.push(() => {
-            const g = job();
+        for (const job of yield* modellstadtLeben(core, plan, { geo: (n, far) => stumm(() => kitOf(n).geo(n, far)), info }, padBounds)) {
+          farJobs.push(function* () {
+            const g = yield* job();
             root.add(g);
             if (g.userData.update) anim.push(g);
           });
@@ -501,20 +578,30 @@ export function createCityKit(F, { bend = null } = {}) {
       const jobs = [...farJobs, ...nearJobs];
       root.pending = jobs.length;
       root.pendingFar = farJobs.length;
-      root.step = () => {
-        const job = jobs.shift();
-        if (job) job();
+      root.stueck = function* () {
+        const bau = jobs[0]?.();
+        if (bau) yield* bau;
+        jobs.shift();
         root.pending = jobs.length;
         root.pendingFar = Math.max(0, jobs.length - nearJobs.length);
+      };
+      root.step = () => {
+        amStueck(root.stueck());
         return jobs.length > 0;
       };
       if (!lazy) while (root.step());
+      yield;
       // (die Straßenschilder der SkylineTV-LIVE-Stadt stehen schon in den Ortsstücken und im gemeinsamen Schriftnetz)
-      for (const t of plan.texts) if (!t.gebaut) root.add(placeGroup(kitOf(t.name).build(t.name, { name: t.text, next: t.next }), t));
+      for (const t of plan.texts) {
+        if (t.gebaut) continue;
+        root.add(placeGroup(kitOf(t.name).build(t.name, { name: t.text, next: t.next }), t));
+        yield;
+      }
       // Fangruppe am Ziel: neben dem Hauptbrunnen, hinter dem Gehweg, schaut zur Straße
       const main = plan.fountains[0];
       const sq = plan.squares[0];
       const spot = fans && main && sq ? fanSpot(plan, fanExt()) : null;
+      yield;
       if (spot) {
         const g = people.build('fanGroup', { ...FAN_GROUP, schild: wahl && ((fan, grundfeld) => wahl(fan, grundfeld, { hinten: true })) });
         g.position.set(spot.x, STREET.top, spot.z);
@@ -530,7 +617,6 @@ export function createCityKit(F, { bend = null } = {}) {
       root.userData.plan = plan;
       // Lageplan für das Navi (Straße, Gehwege, Plätze, Zielbrunnen, Häuser; siehe layout.js townLayout)
       root.layout = plan.layout;
-      return root;
     },
 
     /**
@@ -573,12 +659,16 @@ export function createCityKit(F, { bend = null } = {}) {
      * Ladepark hinter einer Autobahn-Ausfahrt planen (layout.js planPark): opts = { title, len, u, seed, people }; das
      * Ergebnis baut buildTown wie einen Ort.
      */
-    planPark: (opts = {}) => planPark({ ...opts, infoOf: info }),
+    planPark: (opts) => amStueck(kit.parkRaten(opts)),
+    /** planPark als Generator, in Teilen (xxl/towns.js). */
+    parkRaten: (opts = {}) => nachMassen((infoOf) => planPark({ ...opts, infoOf })),
     /**
      * Terminal einer Überfahrt planen (terminalplan.js planTerminal): opts = { art, label, to, arrival, len, seed }; das
      * Ergebnis baut buildTown wie einen Ort (mit plan.terminal: Boden, Kai und Wasser).
      */
-    planTerminal: (opts = {}) => planTerminal({ ...opts, infoOf: info }),
+    planTerminal: (opts) => amStueck(kit.terminalRaten(opts)),
+    /** planTerminal als Generator, in Teilen (xxl/towns.js). */
+    terminalRaten: (opts = {}) => nachMassen((infoOf) => planTerminal({ ...opts, infoOf })),
 
     /**
      * Geplante Rastanlage aufbauen. Ergebnis: Group im Rahmen ihres Abschnitts (wie ein Ort: x seitlich, z = −u; die

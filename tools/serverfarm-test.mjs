@@ -27,6 +27,7 @@ const { postAt } = await import('../src/map/parks.js');
 const { modellstadtLeben } = await import('../src/world/kit/modellstadt-leben.js');
 const S = await import('../src/world/kit/modellstadt-schrift.js');
 const { MODEMS, BOTS, FARM_LEBEN } = await import('../src/world/kit/modellstadt-serverfarm.js');
+const { amStueck } = await import('../src/util.js');
 
 let fails = 0;
 let checks = 0;
@@ -225,11 +226,11 @@ const zeilen = new Map();
 {
   // (nur die Farm im Plan: So baut die Stadt ihr Ortsstück und ihre Bewegung wie im Spiel)
   const allein = { ...plan, items: [farm], texts: [], river: null, terminal: null, fountains: [], squares: [] };
-  const auftrag = modellstadtLeben(city.fountains.core, { ...allein, modell: plan.modell }, { geo: (n, far) => city.kitOf(n).geo(n, far), info: city.info }, () => {}).at(-1);
+  const auftrag = amStueck(modellstadtLeben(city.fountains.core, { ...allein, modell: plan.modell }, { geo: (n, far) => city.kitOf(n).geo(n, far), info: city.info }, () => {})).at(-1);
   let wuerfe = 0;
   const echt = Math.random;
   Math.random = () => (wuerfe++, echt());
-  const g = auftrag();
+  const g = amStueck(auftrag());
   const u = -farm.z;
   for (let t = 0; t < 20; t += 0.5) g.userData.update(t, u - 30);
   Math.random = echt;

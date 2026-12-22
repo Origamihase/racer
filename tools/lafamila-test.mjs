@@ -118,7 +118,7 @@ const plan = townPlan(K, S0);
   // Deutschlands (data-weihnachtsmarkt.js), auf der Durchfahrt und dort, wo die Fahrt in Gifhorn beginnt
   for (const [wo, sec] of [['Durchfahrt', S0], ['Startort', START]]) {
     const { mitte, u: um } = laFamilaOf(sec);
-    const [sonst, advent] = ['', 'winter'].map((markt) => townPlan(K, sec, Infinity, markt));
+    const [sonst, advent] = ['', 'winter'].map((markt) => townPlan(K, sec, markt));
     ok(advent.items.some((it) => it.name === 'xmasSchildGifhorn'), `${wo}: Im Advent steht in Gifhorn kein Weihnachtsmarkt, die Prüfung sieht ihn nicht`);
     const q = sonst.squares.find((sq) => sq.kind === 'main');
     ok(Math.abs(mitte - (q.u0 + q.u1) / 2) < 1 && sonst.items.some((it) => it.name === 'laFamila' && Math.abs(-it.z - mitte) < 10), `${wo}: Der Platz liegt bei u ${(q.u0 + q.u1) / 2}, der Hausmeister rechnet mit ${mitte}`);

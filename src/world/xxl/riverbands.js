@@ -14,6 +14,7 @@ import { riverWater } from '../kit/river.js';
 import { meadowTexture, GROUND_Y } from './ground.js';
 import { terrainAt } from './bridgeplan.js';
 import { bandsOf, centreline, ARM_STATIONS } from './bandplan.js';
+import { NAH, Raten } from './raten.js';
 
 export { bandsOf, inBand } from './bandplan.js';
 
@@ -77,8 +78,9 @@ function geo(pos, idx, extra) {
 /**
  * Wasser und Böschungen längs der Stützpunkte pts (centreline), im Raum der Gruppe (z = −(s − sm)). ranges: nach
  * jedem Stützpunkt das Ende der Indizes (für die Arme: so weit zeigen). plugs: Stirnwände je Stützpunkt (nur Arme).
+ * In Raten (raten.js).
  */
-function sweep(b, pts, sm, plugs, inward) {
+function* sweep(b, pts, sm, plugs, inward) {
   const P = (p, D, y) => [p.x + p.nx * D, y, -(p.s + p.ns * D - sm)];
   const wp = [];
   const wuv = [];
@@ -157,13 +159,16 @@ function sweep(b, pts, sm, plugs, inward) {
       }
     }
     ranges.plug.push(pi.length);
+    if (i % 16 === 15) yield;
   }
   orient(wp, wi, 1);
   const water = geo(wp, wi, [['uv', wuv, 2]]);
   water.computeVertexNormals();
+  yield;
   orient(bp, bi, 1);
   const bank = geo(bp, bi, [['normal', bn, 3], ['color', bc, 3], ['uv', buv, 2]]);
   bank.computeVertexNormals();
+  yield;
   let plug = null;
   if (plugs) {
     orientTo(pp, pi, inward);
@@ -224,18 +229,22 @@ export class RiverBands {
   /**
    * @param {{ core: object }} kit Stadtbaukasten (Wasser)
    * @param {THREE.Material} bankMat Material der Böschungen (das der Brücken)
+   * @param {import('./raten.js').Raten} raten der Bau in der Ferne geht in Raten
    */
-  constructor(kit, bankMat, plugMat) {
+  constructor(kit, bankMat, plugMat, raten = new Raten()) {
     this.kit = kit;
+    this.raten = raten;
     this.bankMat = bankMat || W.lambert({ map: meadowTexture(undefined, 57), vertexColors: true });
     this.plugMat = plugMat || this.bankMat;
-    this.items = new Map(); // Schlüssel → { key, b, sec, frame, group, arms: [A, B], reach, hidden }
+    this.items = new Map(); // Schlüssel → { key, b, sec, frame, group, arms: [A, B], reach, hidden, bau }
     this.want = new Set();
     this.holes = [];
   }
 
-  begin() {
+  /** s: Ort des Wagens (nahe Flüsse stehen noch in diesem Bild ganz da). */
+  begin(s) {
     this.want.clear();
+    this.s = s;
   }
 
   /** Die Bänder des Abschnitts sec im Rahmen frame behalten bzw. bauen, soweit sie in [lo, hi] liegen. */
@@ -243,11 +252,12 @@ export class RiverBands {
     for (const b of bandsOf(sec)) {
       if (b.c1 < lo || b.c0 > hi) continue;
       this.want.add(b.key);
+      const nah = b.c0 < this.s + NAH;
       let it = this.items.get(b.key);
       if (!it) {
-        it = this.build(b, sec);
+        it = this.build(b, sec, nah);
         this.items.set(b.key, it);
-      }
+      } else if (nah && it.bau.offen) this.raten.fertig(it.bau);
       it.sec = sec;
       it.frame = frame;
     }
@@ -270,11 +280,20 @@ export class RiverBands {
     return [...this.items.values()].map((it) => it.frame);
   }
 
-  build(b, sec) {
+  /** Den Fluss b anlegen: nah gleich ganz, sonst in Raten (raten.js). Zu sehen ist er, wenn alles steht. */
+  build(b, sec, nah = true) {
     const sm = (b.s0 + b.s1) / 2;
     const group = new THREE.Group();
     group.name = 'Fluss neben der Straße ' + (b.name || '') + ' ' + b.key;
     group.position.z = -sm;
+    group.visible = false;
+    const it = { key: b.key, b, sec, frame: sec.frame, group, arms: [], sm, reach: [BRIDGE.reach, BRIDGE.reach], hidden: true, holed: false };
+    it.bau = this.raten.neu(this.bauen(it), nah);
+    return it;
+  }
+
+  *bauen(it) {
+    const { b, sm, group, arms } = it;
     const C = centreline(b, BRIDGE.reach, BRIDGE.reach, 10, ARC);
     const [ia, ic, ib] = C.parts;
     const water = riverWater(this.kit.core);
@@ -288,27 +307,28 @@ export class RiverBands {
       group.add(m);
       return m;
     };
+    yield;
     // die Mitte: Ecke A, gerades Stück, Ecke B (dazu je ein Stützpunkt der Arme, damit die Flächen anschließen)
-    const core = sweep(b, C.pts.slice(ic - 1, ib + 1), sm, false);
+    const core = yield* sweep(b, C.pts.slice(ic - 1, ib + 1), sm, false);
     add(core.water, water);
     add(core.bank, this.bankMat);
     add(fillers(b, sm), this.bankMat);
+    yield;
     // die Arme von innen (xC) nach außen, je mit Stirnwänden
-    const arms = [];
     for (const [pts, inward] of [
       [C.pts.slice(ia, ic).reverse(), [-b.sg, 0, 0]],
       [C.pts.slice(ib), [-b.sg, 0, 0]],
     ]) {
-      const G = sweep(b, pts, sm, true, inward);
+      const G = yield* sweep(b, pts, sm, true, inward);
       const arm = { water: add(G.water, water), bank: add(G.bank, this.bankMat), plug: add(G.plug, this.plugMat), ranges: G.ranges, n: -1 };
       arms.push(arm);
+      yield;
     }
-    const it = { key: b.key, b, sec, frame: sec.frame, group, arms, sm, reach: [BRIDGE.reach, BRIDGE.reach], hidden: false, holed: false };
     this.setReach(it, ARM_STATIONS.length - 1, ARM_STATIONS.length - 1);
-    return it;
   }
 
   drop(it) {
+    this.raten.lass(it.bau);
     if (it.group.parent) it.group.parent.remove(it.group);
     it.group.traverse((o) => {
       if (o.geometry) o.geometry.dispose();
@@ -346,7 +366,7 @@ export class RiverBands {
   update(s, shear, roads) {
     const holes = (this.holes = []);
     for (const it of this.items.values()) {
-      const sh = shear.get(it.frame);
+      const sh = it.bau.offen ? null : shear.get(it.frame);
       const b = it.b;
       let hide = !sh;
       const lim = [BRIDGE.reach, BRIDGE.reach];

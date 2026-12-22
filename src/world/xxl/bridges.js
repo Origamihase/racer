@@ -12,14 +12,15 @@
 import * as THREE from 'three';
 import { W } from '../../curve.js';
 import { ROAD } from '../../textures.js';
-import { hashString } from '../../util.js';
+import { hashString, ohneWurf } from '../../util.js';
 import { BRIDGE } from '../../map/crossings.js';
-import { Bau, compose, mix, textPanel, fitFont } from '../kit/citycore.js';
+import { Bau, composeRaten, mix, textPanel, fitFont, vorrechnen } from '../kit/citycore.js';
 import { riverWater } from '../kit/river.js';
 import { ONCOMING } from '../road.js';
 import { meadowTexture, GROUND_Y, HOLES } from './ground.js';
 import { VIS, VERGE } from './roadkit.js';
 import { bridgesOf, DECK, terrainAt, profileOf, waterEnd, STATIONS, stationOf } from './bridgeplan.js';
+import { NAH, Raten } from './raten.js';
 
 export { bridgesOf, bridgeCuts, inWater, DECK } from './bridgeplan.js';
 
@@ -146,8 +147,8 @@ function quadTo(F, p0, p1, p2, p3, n, col, o) {
   else F.quad(p0, p1, p2, p3, col, o);
 }
 
-/** Das Feste der Brücke b (Ortskoordinaten: x seitlich wie die Straße, z = −(s − sc)) als Bau-Geometrie. */
-function structure(b, X) {
+/** Das Feste der Brücke b (Ortskoordinaten: x seitlich wie die Straße, z = −(s − sc)) als Bau-Geometrie, in Raten. */
+function* structure(b, X) {
   const bau = new Bau({ fade: 1, low: 1 });
   const F = bau.F;
   const c = b.cos;
@@ -179,6 +180,8 @@ function structure(b, X) {
   // Platte knapp unter der Fahrbahn: Deren Sehnen sind länger als STEP, außen in der Kurve bliebe sonst ein Spalt zum Wasser
   for (let i = 0; i + 1 < zs.length; i++) quadTo(F, [X.xL, -0.1, zs[i]], [X.xR, -0.1, zs[i]], [X.xR, -0.1, zs[i + 1]], [X.xL, -0.1, zs[i + 1]], UP, CONCRETE, { k: 0.8 });
 
+  yield;
+
   // --- Ansichtsfläche (außen): über dem Wasser bis zur Untersicht, an den Flügelwänden bis in die Böschung ----------
   const Dab = b.abut;
   const slope = profileOf(b).map((f) => b.half + f * (b.edge - b.half));
@@ -209,6 +212,8 @@ function structure(b, X) {
     }
     for (const z of [L, -L]) quadTo(F, [x, capH - 0.32, z], [xo, capH - 0.32, z], [xo, capH + 0.06, z], [x, capH + 0.06, z], [0, 0, Math.sign(z)], CAP_TOP);
   }
+
+  yield;
 
   // Stirn der Flügelwand am Ende der Kappen: schließt unter dem Bankett bis zum Fuß des Damms (zum Wasser hin)
   for (const seite of [1, -1]) {
@@ -243,6 +248,8 @@ function structure(b, X) {
     }
   }
 
+  yield;
+
   // --- Pfeiler im Wasser: Wandscheiben längs des Flusses mit Kopf ---------------------------------------------------
   {
     const span = DECK.span[Math.min(b.cls, 2)];
@@ -263,6 +270,8 @@ function structure(b, X) {
       });
     }
   }
+
+  yield;
 
   // --- Geländer an den Kappen, Schutzplanke an der Landstraße ---------------------------------------------------
   {
@@ -295,6 +304,7 @@ function structure(b, X) {
         for (let i = 0; i <= teile; i++) F.box(xg + side * 0.12, capH, zA - (len * i) / teile, 0.1, 0.62, 0.07, 0x8e9398);
         rail(xg, capH + 0.42, 0.05, 0.3, 0xb9bdc0);
       }
+      yield;
     }
   }
   // Pfosten und Bleche der Gewässerschilder (die Bilder setzt build davor): rechts vor der Brücke, für die Gegenrichtung
@@ -348,9 +358,9 @@ function drawWaterSign(ctx, w, h, name) {
 
 /**
  * Wasser, Böschungen und Enden einer Seite (sx = +1 rechts, −1 links) als drei Geometrien, je Stützstelle geordnet;
- * capX: so weit reichen die Kappen der Brücke (dahinter erst darf das Bett zulaufen).
+ * capX: so weit reichen die Kappen der Brücke (dahinter erst darf das Bett zulaufen). In Raten (raten.js).
  */
-function sideGeos(b, sx, capX) {
+function* sideGeos(b, sx, capX) {
   const c = b.cos;
   const sn = b.sin;
   const P = (Xr, D, y) => [Xr * c - D * sn, y, -(Xr * sn + D * c)];
@@ -413,6 +423,7 @@ function sideGeos(b, sx, capX) {
       ranges.bank.push(bi.length);
     }
   }
+  yield;
   // Enden: Endet das Wasser an der Stützstelle i, läuft das Bett davor rund zu: das Ufer (halbe Breite hs) und die
   // Oberkante der Böschung (ho) auf zwei Ellipsen, die äußere bis an die Stützstelle, die innere eine Böschung früher;
   // außen bleibt Wiese bis an den Rand des Lochs im Boden. Die Böschungen reichen dann nur bis zur Stützstelle cut[i],
@@ -481,6 +492,7 @@ function sideGeos(b, sx, capX) {
       pi.push(a, d, a + 1, a + 1, d, d + 1);
     }
     ranges.plug.push(pi.length);
+    yield;
   }
   const geo = (pos, idx, extra) => {
     const g = new THREE.BufferGeometry();
@@ -496,8 +508,10 @@ function sideGeos(b, sx, capX) {
   orient(bp, bi, 1);
   const bank = geo(bp, bi, [['normal', bn, 3], ['color', bc, 3], ['uv', buv, 2]]);
   bank.computeVertexNormals();
+  yield;
   orient(pp, pi, 1);
   const plug = geo(pp, pi, [['color', pc, 3], ['uv', puv, 2]]);
+  yield;
   plug.computeVertexNormals();
   return { water, bank, plug, ranges };
 }
@@ -518,10 +532,12 @@ export class Bridges {
    * @param {{ core: object, release: (g: THREE.Object3D) => void }} kit Stadtbaukasten (Materialien, Wasser)
    * @param {THREE.Object3D} root Gruppe der Welt: dort hängt ein unsichtbar kleiner Satz der Materialien, damit der
    * Start ihre Shader übersetzt (renderer.compile sieht nur Sichtbares) und keins mitten in der Fahrt entsteht
+   * @param {import('./raten.js').Raten} raten der Bau in der Ferne geht in Raten
    */
-  constructor(kit, root) {
+  constructor(kit, root, raten = new Raten()) {
     this.kit = kit;
-    this.items = new Map(); // Schlüssel → { key, b, sec, frame, group, sides, reach: [links, rechts] }
+    this.raten = raten;
+    this.items = new Map(); // Schlüssel → { key, b, sec, frame, group, sides, reach: [links, rechts], bau }
     this.want = new Set();
     this.bankMat = W.lambert({ map: meadowTexture(undefined, 57), vertexColors: true });
     this.plugMat = W.lambert({ map: this.bankMat.map, vertexColors: true });
@@ -546,8 +562,10 @@ export class Bridges {
     if (root) root.add(this.warm);
   }
 
-  begin() {
+  /** s: Ort des Wagens (nahe Brücken stehen noch in diesem Bild ganz da). */
+  begin(s) {
     this.want.clear();
+    this.s = s;
   }
 
   /** Die Brücken des Abschnitts sec im Rahmen frame behalten bzw. bauen, soweit sie in [lo, hi] liegen. */
@@ -556,11 +574,12 @@ export class Bridges {
       if (b.e1 < lo || b.e0 > hi) continue;
       const key = b.key + '@' + Math.round(b.sc);
       this.want.add(key);
+      const nah = b.e0 < this.s + NAH;
       let it = this.items.get(key);
       if (!it) {
-        it = this.build(key, b, sec);
+        it = this.build(key, b, sec, nah);
         this.items.set(key, it);
-      }
+      } else if (nah && it.bau.offen) this.raten.fertig(it.bau);
       it.sec = sec;
       it.frame = frame;
     }
@@ -583,20 +602,37 @@ export class Bridges {
     return [...this.items.values()].map((it) => it.frame);
   }
 
-  build(key, b, sec) {
-    const core = this.kit.core;
+  /** Die Brücke b anlegen: nah gleich ganz, sonst in Raten (raten.js). Zu sehen ist sie, wenn alles steht. */
+  build(key, b, sec, nah = true) {
     const X = crossOf(b, sec.profile);
-    const group = compose(core, [{ g: structure(b, X), x: 0, y: 0, z: 0, ry: 0 }]);
+    // (die Gruppe gab es vorher erst mit dem Festen der Brücke: ihre Kennung zieht nicht aus der Zufallsfolge des Spiels)
+    const group = ohneWurf(() => new THREE.Group());
     group.name = 'Brücke ' + (b.name || '') + ' ' + key;
     group.position.z = -b.sc;
+    group.visible = false;
+    const capX = (Math.max(-X.xL, X.xR) + 2) / b.cos;
+    const it = { key, b, sec, frame: sec.frame, group, sides: [], X, capX, reach: [BRIDGE.reach, BRIDGE.reach, capX] };
+    it.bau = this.raten.neu(this.bauen(it), nah);
+    return it;
+  }
+
+  *bauen(it) {
+    const { b, X, capX, group } = it;
+    const core = this.kit.core;
+    const fest = yield* structure(b, X);
+    yield;
+    // (die geteilten Ecken vorab: das Verschmelzen fände sie sonst selbst, in einem Zug mit dem Rest)
+    yield* vorrechnen(fest, false);
+    const bauwerk = yield* composeRaten(core, [{ g: fest, x: 0, y: 0, z: 0, ry: 0 }]);
+    for (const m of [...bauwerk.children]) group.add(m);
+    yield;
     const dam = new THREE.Mesh(damGeo(b, X), this.bankMat);
     dam.receiveShadow = true;
     dam.geometry.userData.merged = true;
     group.add(dam);
-    const sides = [];
-    const capX = (Math.max(-X.xL, X.xR) + 2) / b.cos;
+    yield;
     for (const sx of [-1, 1]) {
-      const G = sideGeos(b, sx, capX);
+      const G = yield* sideGeos(b, sx, capX);
       const water = new THREE.Mesh(G.water, riverWater(core));
       water.receiveShadow = true;
       const bank = new THREE.Mesh(G.bank, this.bankMat);
@@ -607,11 +643,11 @@ export class Bridges {
       bank.name = 'Böschung';
       plug.name = 'Stirn';
       for (const m of [water, bank, plug]) {
-        m.frustumCulled = false;
         m.geometry.userData.merged = true;
         group.add(m);
       }
-      sides.push({ sx, water, bank, plug, ranges: G.ranges, n: -1 });
+      it.sides.push({ sx, water, bank, plug, ranges: G.ranges, n: -1 });
+      yield;
     }
     // Gewässerschilder an ihren Pfosten
     if (b.name) {
@@ -624,15 +660,13 @@ export class Bridges {
       });
     }
     for (const m of group.children) m.frustumCulled = false;
-    const it = { key, b, sec, frame: sec.frame, group, sides, dam, X, capX, reach: [BRIDGE.reach, BRIDGE.reach, capX] };
     this.setReach(it, STATIONS.length - 1, STATIONS.length - 1);
-    return it;
   }
 
   drop(it) {
+    this.raten.lass(it.bau);
     if (it.group.parent) it.group.parent.remove(it.group);
-    for (const s of it.sides) for (const m of [s.water, s.bank, s.plug]) m.geometry.dispose();
-    it.dam.geometry.dispose();
+    // (alles hier ist eigens für die Brücke gebaut: userData.merged)
     this.kit.release(it.group);
   }
 
@@ -671,7 +705,7 @@ export class Bridges {
   update(s, shear, roads) {
     const holes = (this.holes = []);
     for (const it of this.items.values()) {
-      const sh = shear.get(it.frame);
+      const sh = it.bau.offen ? null : shear.get(it.frame);
       it.group.visible = !!sh;
       if (!sh) continue;
       const b = it.b;

@@ -223,6 +223,9 @@ export function squareOf(sec) {
   return q;
 }
 
+/** Radius, den die Insel des Brunnenplatzes sq (squareOf) dem Brunnen lässt: bis an ihren Bordstein. */
+export const brunnenRadius = (sq) => sq.r - 0.45;
+
 /**
  * Anteil (0 … 1), mit dem die Straße bei s für den Brunnenplatz geweitet ist: 0 außerhalb, 1 neben der Insel,
  * dazwischen weiche Übergänge auf SQUARE.taper Metern.

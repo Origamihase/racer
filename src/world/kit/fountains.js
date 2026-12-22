@@ -8,7 +8,7 @@
 //
 // Hier: der Ortsbrunnen (jeder Ort seinen eigenen) und der Baukasten mit Garten; die Arten stehen in brunnen-familie1.js
 // bis brunnen-familie3.js, ihre Werkzeuge in brunnen-formen.js.
-import { PAL, CITY, mix, rng, makeKit, compose, Bau } from './citycore.js';
+import { PAL, CITY, mix, rng, makeKit, compose, stumm, vorrechnen } from './citycore.js';
 import { pigeon, bench, flowerBed, BLOOM } from './parts.js';
 import { STILL_LOW } from './layout.js';
 import { shieldPts } from './brunnenfiguren.js';
@@ -24,7 +24,7 @@ import { tritonFountain } from './brunnen-tritonen.js';
 import { places } from '../../map/graph.js';
 
 // Alle Arten in der Reihenfolge ihrer Anmeldung: die drei Familien (brunnen-familie*.js), dazu die Ortsbrunnen
-// ('Ort:…', kit.forPlace)
+// ('Ort:…', kit.forPlace) und die Gärten auf den Inseln ('Garten:…', kit.onIsland)
 const defs = { ...BRUNNEN_1, ...BRUNNEN_2, ...BRUNNEN_3 };
 
 // --- Ortsbrunnen: jeder Ort seinen eigenen (brunnenpass.js) -----------------------------------------------------------
@@ -173,33 +173,35 @@ function islandGarden(b, ri, ro, cam, seed) {
  */
 export function createFountainKit(F) {
   const kit = makeKit(F, defs);
-  const gardens = new Map();
+  /** Baustein des Gartens um den Brunnen g (kit.geo) der Art kind auf der Insel vom Radius r; null: keiner. */
+  const garten = (kind, r, g) => {
+    const ri = g.info.r;
+    if (!(r - ri >= GARDEN.min) || g.info.special) return null;
+    // der Garten hängt nur an der Art und den Radien (ein Ortsbrunnen teilt ihn mit seiner Art)
+    const def = 'Garten:' + ri + '|' + r.toFixed(2) + '|' + kind;
+    defs[def] ??= {
+      kind: 'garten',
+      make(b) {
+        islandGarden(b, ri, r, g.info.cam, Math.round(r * 100) + ri * 10);
+        return { name: 'garden', kind: 'fountain' };
+      },
+    };
+    return def;
+  };
   kit.onIsland = (kind, r, def = kind) => {
     const g = kit.geo(def);
-    const ri = g.info.r;
-    if (!(r - ri >= GARDEN.min) || g.info.special) return kit.build(def);
-    // der Garten hängt nur an der Art und den Radien (ein Ortsbrunnen teilt ihn mit seiner Art)
-    const key = ri + '|' + r.toFixed(2) + '|' + kind;
-    let gg = gardens.get(key);
-    if (!gg) {
-      const b = new Bau({ lod: 0 });
-      islandGarden(b, ri, r, g.info.cam, Math.round(r * 100) + ri * 10);
-      gg = b.done({ name: 'garden', kind: 'fountain', tints: [0xffffff], weight: 1, far: false });
-      gardens.set(key, gg);
-    }
-    const group = compose(kit.core, [{ g }, { g: gg }]);
+    const gg = garten(kind, r, g);
+    if (!gg) return kit.build(def);
+    const group = compose(kit.core, [{ g }, { g: kit.geo(gg) }]);
     for (const m of kit.extras(def)) group.add(m);
     group.name = def;
     group.userData.info = { name: kind, kind: 'fountain', ...g.info };
     return group;
   };
-  /**
-   * Der Hauptbrunnen eines Orts nach seinem Pass (brunnenpass.js) auf einer Insel vom Radius r: eigener Stein, eigene
-   * Figur, Wappen. Er bleibt im Cache, solange ein Stück von ihm in der Welt steht (release gibt ihn wieder frei).
-   */
-  kit.forPlace = (pass, key, r) => {
+  /** Eigener Baustein des Ortsbrunnens nach seinem Pass (brunnenpass.js), 'Ort:…'; null: der schlichte Brunnen seiner Art. */
+  kit.ortsbrunnen = (pass, key) => {
     const plain = !pass.name && !pass.fig && !pass.extra && !STONES[pass.stone]?.hex && !CREST[pass.kind] && !pass.zier?.length;
-    if (plain) return kit.onIsland(pass.kind, r);
+    if (plain) return null;
     const def = 'Ort:' + key;
     if (!defs[def]) {
       const base = defs[pass.kind];
@@ -211,11 +213,35 @@ export function createFountainKit(F) {
         defs[def].extras = (k) => zierExtras(k, pass, name);
       }
     }
+    return def;
+  };
+  /**
+   * Der Hauptbrunnen eines Orts nach seinem Pass (brunnenpass.js) auf einer Insel vom Radius r: eigener Stein, eigene
+   * Figur, Wappen. Er bleibt im Cache, solange ein Stück von ihm in der Welt steht (release gibt ihn wieder frei).
+   */
+  kit.forPlace = (pass, key, r) => {
+    const def = kit.ortsbrunnen(pass, key);
+    if (!def) return kit.onIsland(pass.kind, r);
     kit.hold(def);
     const group = kit.onIsland(pass.kind, r, def);
     group.userData.info = { ...group.userData.info, name: pass.kind, def, pass };
     group.userData.unref = () => kit.unref(def);
     return group;
+  };
+  /**
+   * Was onIsland(kind, r, def) zusammensetzt, vorab bauen, in Teilen (xxl/raten.js) und ohne Wurf aus der Zufallsfolge des
+   * Spiels: Danach stellt es den Brunnen nur noch hin. Einen Ortsbrunnen (def 'Ort:…') hält so lange, wer ihn vorab baut
+   * (hold, unref).
+   */
+  kit.vorab = function* (kind, r, def = kind) {
+    const g = stumm(() => kit.geo(def));
+    yield;
+    yield* vorrechnen(g);
+    const gg = garten(kind, r, g);
+    if (!gg) return;
+    const gras = stumm(() => kit.geo(gg));
+    yield;
+    yield* vorrechnen(gras);
   };
   return kit;
 }

@@ -4,6 +4,8 @@
 // verteilt sich über den ganzen Unterarm. Die Haltung kommt weiter von miniAdam.js, update() liest sie nur ab.
 import * as THREE from 'three';
 import { ADAM_DIM } from '../../models/miniAdam.js';
+import { buildAdamGeometry } from '../../models/adamSculpt.js';
+import { amStueck } from '../../util.js';
 
 // Maße in Arm-Koordinaten (Ursprung Schulter, gestreckt nach −y) wie in adamSculpt.js
 const E = -ADAM_DIM.upperArm;
@@ -20,7 +22,9 @@ const weich = (a, b, x) => {
 };
 
 /** Dasselbe Netz, zwischen OBEN und UNTEN in Ringe geschnitten, mit Hautgewichten für die Kette. */
-export function feinerArm(geo) {
+export const feinerArm = (geo) => amStueck(armRaten(geo));
+/** feinerArm in Teilen, je Teil ein Ring. */
+function* armRaten(geo) {
   const namen = Object.keys(geo.attributes).filter((n) => !n.startsWith('skin'));
   const neu = namen.map((n) => Array.from(geo.attributes[n].array));
   const teil = namen.map((n) => geo.attributes[n].itemSize);
@@ -68,6 +72,7 @@ export function feinerArm(geo) {
       }
     }
     flaechen = weiter;
+    yield;
   }
   const n = neu[iP].length / 3;
   const knochen = new Uint16Array(n * 4);
@@ -96,6 +101,13 @@ const fein = (g) => {
   if (!FEIN.has(g)) FEIN.set(g, feinerArm(g));
   return FEIN.get(g);
 };
+/** Die feinen Netze (Faust und offene Hand, links und rechts) vor dem ersten Besuch bauen, in Teilen. */
+export function* armVorrat() {
+  const G = buildAdamGeometry();
+  for (const g of [G.armL, G.armR, G.armOpenL, G.armOpenR]) {
+    if (!FEIN.has(g)) FEIN.set(g, yield* armRaten(g));
+  }
+}
 
 const Y = new THREE.Vector3(0, 1, 0);
 const v3 = () => new THREE.Vector3();

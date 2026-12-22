@@ -30,6 +30,7 @@ const P = await import('../src/world/kit/modellstadt-plan.js');
 const S = await import('../src/world/kit/modellstadt-schrift.js');
 const { modellstadtLeben, anglerStand, anglerUhr } = await import('../src/world/kit/modellstadt-leben.js');
 const { feinerArm } = await import('../src/world/kit/modellstadt-arm.js');
+const { amStueck } = await import('../src/util.js');
 const { schildSchrift } = await import('../src/world/kit/modellstadt-bauten.js');
 const { dreieckeVon, nahDurchsicht } = await import('./lib/durchsicht.mjs');
 const { flaechen, gesetzt, blick } = await import('./lib/ebenen.mjs');
@@ -105,7 +106,8 @@ const eigen = (fn) => {
   gezogen += wuerfe - vorher;
   return out;
 };
-const auftraege = () => modellstadtLeben(core, plan, { geo: (n, far) => city.kitOf(n).geo(n, far), info: city.info }, () => {});
+// (Aufträge in Teilen, xxl/raten.js; hier jeder am Stück)
+const auftraege = () => amStueck(modellstadtLeben(core, plan, { geo: (n, far) => city.kitOf(n).geo(n, far), info: city.info }, () => {})).map((job) => () => amStueck(job()));
 const jobs = auftraege();
 const [schrift, zug, bauer, see, farm] = eigen(() => jobs.map((j) => j()));
 ok(jobs.length === 5 && schrift.name === 'Beschriftung' && zug.name === 'Hochbahn' && bauer.name === 'Modellbauer' && see.name === 'Anglersee' && farm.name === 'Server-Farm', `Aufträge der Stadt: ${jobs.length}`);

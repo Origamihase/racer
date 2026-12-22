@@ -31,11 +31,12 @@ import { sectionCover, coverKindAt } from './landcover.js';
 import { fieldsOf, inField } from './fieldplan.js';
 import { Junctions, closeLine } from './junction.js';
 import { Anschluesse } from './anschluss.js';
+import { Raten } from './raten.js';
 import { onAnschluss } from './anschlussplan.js';
 import { Signs } from './signs.js';
 import { tableAt, tableS } from './signplan.js';
 import {
-  XXL_BEHIND, AHEAD, secSeedKey, eachPiece, limitsFor, autoTarget, autoDrive, AUTO, Arrival, squareOf, kitTown,
+  XXL_BEHIND, AHEAD, brunnenRadius, secSeedKey, eachPiece, limitsFor, autoTarget, autoDrive, AUTO, Arrival, squareOf, kitTown,
 } from './plan.js';
 
 export { XXL_BEHIND, AHEAD, autoTarget, autoDrive, AUTO };
@@ -84,6 +85,8 @@ export class XxlWorld {
       this.saum.frei(v);
     };
     this.mats = new RoadMaterials();
+    // was weit vor dem Wagen entsteht, baut in Raten (Anschlussstellen, Flussbrücken, Flüsse neben der Straße, Orte)
+    this.raten = new Raten();
     this.junctions = new Junctions(this);
     // Anlagen der Anschlussstellen: Querstraße mit Brücke, Rampen der Gegenrichtung (anschlussplan.js)
     this.anschluesse = new Anschluesse(this);
@@ -99,14 +102,14 @@ export class XxlWorld {
     // Wagen danach stehen, bis arrival.release() (die Brunnen-Szene des Spiels)
     this.arrival = new Arrival();
     // Orte und Brunnen aus dem Stadtbaukasten
-    this.towns = new Towns(this.root);
+    this.towns = new Towns(this.root, this.raten);
     this.licht = new Lichtkarte();
     // Grasbüschel und Wiesenblumen am Rand, rund um den Wagen
     this.saum = new Saum(this);
     // Brücken mit Wasser und Ufern (Materialien und Wasser des Stadtbaukastens)
-    this.bridges = new Bridges(this.towns.kit, this.root);
+    this.bridges = new Bridges(this.towns.kit, this.root, this.raten);
     // Flüsse neben der Straße (riverbands.js), mit denselben Böschungen
-    this.bands = new RiverBands(this.towns.kit, this.bridges.bankMat, this.bridges.plugMat);
+    this.bands = new RiverBands(this.towns.kit, this.bridges.bankMat, this.bridges.plugMat, this.raten);
     // unter den Falten enger Kurven (fangboden.js): gestellt nach course.fill (main.js)
     this.fang = new Fangboden(this.root, this.ground, this.towns.kit.core);
     this.viewBands = []; // Flüsse neben der gezeichneten Autobahn (bandplan.js), für die Szenerie
@@ -209,6 +212,7 @@ export class XxlWorld {
     this.s = s;
     const ev = T.update(s, x);
     this.events = ev;
+    this.raten.takt();
     if (T.version !== this.version || s >= this.nextSync || ev.length) this.sync();
     T.shearsInto(this.shear);
     for (let i = 0; i < ev.length; i++) this.emit(ev[i]);
@@ -347,8 +351,8 @@ export class XxlWorld {
     want.clear();
     const signGroups = view ? [[view.secs, view.secs]] : [];
     this.towns.begin();
-    this.bridges.begin();
-    this.bands.begin();
+    this.bridges.begin(s);
+    this.bands.begin(s);
     const drawnSecs = new Set();
     eachPiece(
       T,
@@ -495,7 +499,7 @@ export class XxlWorld {
     const sq = squareOf(sec);
     let fountain = null;
     if (sq && sq.s >= ch.a && sq.s < ch.b) {
-      fountain = this.makeFountain({ r: sq.r - 0.45, place: sec.place, seed: hashString(secSeedKey(sec)), heading: sq.heading, zcfg: this.zustandCfg });
+      fountain = this.makeFountain({ r: brunnenRadius(sq), place: sec.place, seed: hashString(secSeedKey(sec)), heading: sq.heading, zcfg: this.zustandCfg });
       fountain.position.set(sq.x, ISLAND_H, -(sq.s - ch.a));
       fountain.rotation.y = sq.heading;
       group.add(fountain);
@@ -773,7 +777,7 @@ export class XxlWorld {
     for (const p of this.pieces.values()) if (p.sec === sec && p.fountain && p.fountain.userData.zustand) return p.fountain.userData.zustand;
     const sq = squareOf(sec);
     if (!sq || !(sec.place >= 0)) return 'an';
-    return this.towns.zustandAt(sq.r - 0.45, sec.place, hashString(secSeedKey(sec)), this.zustandCfg);
+    return this.towns.zustandAt(brunnenRadius(sq), sec.place, hashString(secSeedKey(sec)), this.zustandCfg);
   }
 
   square(sec = null) {

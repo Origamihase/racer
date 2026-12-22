@@ -11,7 +11,7 @@ import { goalKind, FOUNTAIN_R, STREET } from '../kit/layout.js';
 import { passOf } from '../kit/brunnenpass.js';
 import { applyZustand } from '../kit/brunnen-zustand.js';
 import { tempAm, zustandFor } from '../../game/zustand.js';
-import { XXL_BEHIND, startPlatz, squareOf, squareWeight, secSeedKey } from './plan.js';
+import { XXL_BEHIND, brunnenRadius, startPlatz, squareOf, squareWeight, secSeedKey } from './plan.js';
 import { ISLAND_H } from './roadkit.js';
 import { CHARGE, chargeOf, linksBucht, steleOf } from './charge.js';
 import { buildChargeRig } from './chargerig.js';
@@ -26,6 +26,7 @@ import { riverOfSec, riverAt } from '../../map/rivers.js';
 import { RIVER_KIT } from '../kit/river.js';
 import { TERM, terminalArt } from '../kit/terminalplan.js';
 import { marktOf } from '../../data-weihnachtsmarkt.js';
+import { Raten } from './raten.js';
 
 let kit = null;
 /**
@@ -39,14 +40,11 @@ export function cityKit() {
 
 // Hauptbrunnen von klein nach groß: Ausweichliste, falls einer nicht auf die Insel passt
 const BY_SIZE = Object.keys(FOUNTAIN_R).sort((a, b) => FOUNTAIN_R[a] - FOUNTAIN_R[b]);
-// Näher als so weit voraus muss ein Ort fertig dastehen; weiter weg entsteht er Teil für Teil, eines je Bild: die
-// Fernfassungen sofort (er taucht im Dunst auf), die nahen erst, wenn der Wagen auf ihn zufährt (wer auf der
-// Autobahn an seiner Ausfahrt vorbeifährt, braucht sie nie)
+// Näher als so weit voraus muss ein Ort fertig dastehen; weiter weg wird er in Raten geplant und gebaut (raten.js), je
+// Bild höchstens ein Stück: die Fernfassungen sofort (er taucht im Dunst auf), die nahen erst, wenn der Wagen auf ihn
+// zufährt (wer auf der Autobahn an seiner Ausfahrt vorbeifährt, braucht sie nie)
 const BUILD_NOW = 450;
 const BUILD_NEAR = 900;
-// Schon der Plan kostet beim ersten Mal Zeit (er lässt die Geometrien seiner Bausteine entstehen, K.planTown): weit
-// voraus bekommt er je Bild nur so viele Millisekunden und wird in Raten fertig
-const PLAN_MS = 5;
 // Bis in diese Entfernung regt sich ein Ort (Fangruppe, Mühlenflügel, Riesenrad)
 const ALIVE = 400;
 const PT = [0, 0];
@@ -69,10 +67,14 @@ export function islandOf(sec) {
  * Plan des Orts einer Ortsdurchfahrt: für denselben Ort immer derselbe (der Zufall hängt am Ort), mit dem Namen der
  * Karte, wie ihn die Ortstafel zeigt (die stellt der Schilderplan, signplan.js), und seinem Hauptbrunnen (goalKind)
  * auf der Insel des Straßenbaus bzw., wo die Fahrt beginnt, auf dem Platz rechts kurz vor dem Wagen.
- * budget (ms): Zeit je Aufruf für einen Plan in Raten; null, solange er noch nicht steht (K.planTown).
  * markt: Weihnachtsmarktzeit (Towns.marktzeit), dann steht auf den Plätzen von data-weihnachtsmarkt.js einer; '': keiner.
  */
-export function townPlan(K, sec, budget = Infinity, markt = '') {
+export function townPlan(K, sec, markt = '') {
+  return K.planTown(places[sec.place], ortsWunsch(sec, markt));
+}
+
+/** Was der Ortsplaner (K.planTown, K.planOrt) von einer Ortsdurchfahrt wissen muss, siehe townPlan. */
+function ortsWunsch(sec, markt) {
   const p = places[sec.place];
   const island = islandOf(sec);
   const charge = chargeOf(sec);
@@ -90,8 +92,8 @@ export function townPlan(K, sec, budget = Infinity, markt = '') {
   if (kg) for (const pol of automatFrei(kg)) poles.push(pol);
   // Main, Rhein und Elbe (map/rivers.js): der Plan hält ihr Band frei, der Ort baut Wasser, Ufer und Brücke
   const river = riverOfSec(sec, places);
-  return K.planTown(p, {
-    budget, len: sec.s1 - sec.s0, mainKind: goalKind(p), pavement: false, signs: false, signName: p.name,
+  return {
+    len: sec.s1 - sec.s0, mainKind: goalKind(p), pavement: false, signs: false, signName: p.name,
     ...(island ? { island } : sec.start ? { goal: startPlatz(sec.place) - sec.s0 } : {}),
     // die Ladesäule des Orts (charge.js; in Erlensee am Start der Supercharger, an dem jede Fahrt beginnt): Stecker und
     // Kabel bringt der Ort mit (Towns.lay, chargerig.js), auf der Ortsdurchfahrt steht die Popcorn-Maschine auf der Säule
@@ -104,7 +106,7 @@ export function townPlan(K, sec, budget = Infinity, markt = '') {
     ...(poles.length ? { poles } : {}),
     ...(river ? { river } : {}),
     ...(markt ? { markt: marktOf(p, markt) } : {}),
-  });
+  };
 }
 
 /**
@@ -124,20 +126,20 @@ export function rigAnSaeule(group, charge, ground) {
  * Schilder, der Ladepark mit der Mitte bei PARK.u (dort hält der Wagen neben der freien Heldenbucht, PARK.halt), auf
  * den Bildschirmen seiner Säulen sein Preis (map/ladepreis.js).
  */
-export function parkPlan(K, sec) {
-  return K.planPark({ title: PARKS[sec.park].name, len: sec.s1 - sec.s0, u: PARK.u, kind: linksBucht(sec) ? CHARGE.kindStartLinks : CHARGE.kindStart, price: ladePreis({ park: sec.park }) });
-}
+export const parkPlan = (K, sec) => K.planPark(parkWunsch(sec));
+const parkWunsch = (sec) => ({ title: PARKS[sec.park].name, len: sec.s1 - sec.s0, u: PARK.u, kind: linksBucht(sec) ? CHARGE.kindStartLinks : CHARGE.kindStart, price: ladePreis({ park: sec.park }) });
 
 /**
  * Plan des Terminals eines Abschnitts 'term' (kit/terminalplan.js): Fährhafen, Autozug-Verladung, Eurotunnel oder
  * Frachtflughafen, je nach der Überfahrt (graph.js deRoad: „Fähre“, „Autozug“, „Eurotunnel“, „Luftfracht“), an der
  * Abfahrt mit dem Ziel auf der Tafel; für dieselbe Überfahrt immer derselbe.
  */
-export function termPlan(K, sec) {
+export const termPlan = (K, sec) => K.planTerminal(termWunsch(sec));
+function termWunsch(sec) {
   const label = deRoad(sec.de).label;
   const arrival = !!sec.arrival;
   const to = arrival ? null : nodes[sec.transitTo]?.name ?? null;
-  return K.planTerminal({ art: terminalArt(sec.transit, label), label, to, arrival, len: sec.s1 - sec.s0, seed: (sec.de + 1) * 2 + (arrival ? 1 : 0) });
+  return { art: terminalArt(sec.transit, label), label, to, arrival, len: sec.s1 - sec.s0, seed: (sec.de + 1) * 2 + (arrival ? 1 : 0) };
 }
 
 /**
@@ -187,12 +189,18 @@ function naviLayoutOf(sec, town) {
 }
 
 export class Towns {
-  /** @param {import('three').Object3D} root Gruppe der Welt im Raum vor der Krümmung (wie die Rahmen) */
-  constructor(root) {
+  /**
+   * @param {import('three').Object3D} root Gruppe der Welt im Raum vor der Krümmung (wie die Rahmen)
+   * @param {Raten} [raten] die Raten der Welt, deren takt() sie selbst ruft (XxlWorld.update); ohne: eigene
+   */
+  constructor(root, raten) {
     this.kit = cityKit();
     this.root = root;
-    // Schlüssel des Abschnitts → { key, sec, path, place, plan, group, hidden }; plan und group erst, wenn sein Plan
-    // steht (update)
+    this.raten = raten ?? new Raten();
+    this.eigeneRaten = !raten;
+    // Schlüssel des Abschnitts → { key, sec, path, place, plan, group, hidden, bau, stueck, brunnen }; plan und group erst,
+    // wenn sein Plan steht (update); bau und stueck: was gerade in Raten entsteht (lay, weiter); brunnen: sein eigener
+    // Zielbrunnen, vorab gebaut (brunnenVorab)
     this.items = new Map();
     this.want = new Set();
     /**
@@ -218,16 +226,42 @@ export class Towns {
    */
   fountain({ r, place, seed = 0, zcfg = null }) {
     const K = this.kit;
-    const p = places[place];
-    const kind = this.fountainKind(r, place);
-    // (ein kleinerer Brunnen bekommt auf seiner Insel einen Garten, fountains.js GARDEN); jeder Ort hat seinen eigenen
-    // Brunnen (brunnenpass.js: Stein, Figur, Wappen), solange die Art auf die Insel passt
-    const pass = p ? passOf(p) : null;
-    const obj = pass && pass.kind === kind ? K.fountains.forPlace(pass, p.key, r) : K.fountains.onIsland(kind, r);
+    const { kind, pass, key } = this.fountainPass(r, place);
+    // (ein kleinerer Brunnen bekommt auf seiner Insel einen Garten, fountains.js GARDEN)
+    const obj = pass ? K.fountains.forPlace(pass, key, r) : K.fountains.onIsland(kind, r);
     obj.userData.dispose = () => K.release(obj);
     // Herrn Schönnbruns Suche (game/zustand.js): aus, leer, gefroren, kaputt oder hinter einem Bauzaun – je Durchfahrt
     applyZustand(obj, this.zustandAt(r, place, seed, zcfg), K.fountains.core, r);
     return obj;
+  }
+
+  /**
+   * Der Hauptbrunnen eines Orts auf einer Insel vom Radius r: { kind, pass, key }. Jeder Ort hat seinen eigenen (pass,
+   * brunnenpass.js: Stein, Figur, Wappen), solange die Art auf die Insel passt; sonst ist pass null.
+   */
+  fountainPass(r, place) {
+    const p = places[place];
+    const kind = this.fountainKind(r, place);
+    const pass = p ? passOf(p) : null;
+    return { kind, pass: pass && pass.kind === kind ? pass : null, key: p?.key };
+  }
+
+  /**
+   * Den Zielbrunnen des Orts von it vorab bauen, in Teilen: Er steht auf dem Stück Straße mit seiner Insel (world.js
+   * buildPiece), das in einem Zug entsteht, ein paar Sekunden nachdem der Ort in Sicht kam.
+   */
+  *brunnenVorab(it) {
+    const sq = squareOf(it.sec);
+    if (!sq) return;
+    const F = this.kit.fountains;
+    const r = brunnenRadius(sq);
+    const { kind, pass, key } = this.fountainPass(r, it.sec.place);
+    const def = pass && F.ortsbrunnen(pass, key);
+    if (def) {
+      F.hold(def);
+      it.brunnen = def; // (bis der Ort geht: drop)
+    }
+    yield* F.vorab(kind, r, def ?? kind);
   }
 
   /** Art des Hauptbrunnens eines Orts auf einer Insel vom Radius r (wie fountain sie baut). */
@@ -264,7 +298,7 @@ export class Towns {
     this.want.add(key);
     let t = this.items.get(key);
     if (!t) {
-      t = { key, place: sec.place, plan: null, group: null, hidden: false };
+      t = { key, place: sec.place, plan: null, group: null, hidden: false, bau: null, stueck: null };
       this.items.set(key, t);
     }
     // derselbe Abschnitt, vielleicht in einem neu angelegten Zweig: neue Rahmen-ID übernehmen
@@ -273,14 +307,23 @@ export class Towns {
   }
 
   /**
-   * Plant den Ort von it und legt ihn an (seine verschmolzenen Teile baut update danach Stück für Stück). now: am
-   * Stück, sonst in Raten von PLAN_MS je Aufruf. false, solange der Plan noch nicht steht.
+   * Plant den Ort von it und legt ihn an (seine verschmolzenen Stücke baut update danach). now: noch in diesem Bild,
+   * sonst in Raten. Ergebnis: Steht er?
    */
   lay(it, now) {
+    it.bau ??= { gen: this.anlegen(it), offen: true };
+    if (now) this.raten.fertig(it.bau);
+    return this.raten.baue(it.bau);
+  }
+
+  /** lay in Teilen; it.plan und it.group kommen zuletzt, wenn alles steht. */
+  *anlegen(it) {
     const K = this.kit;
-    const plan = it.sec.kind === 'park' ? parkPlan(K, it.sec) : it.sec.kind === 'term' ? termPlan(K, it.sec) : townPlan(K, it.sec, now ? Infinity : PLAN_MS, this.marktzeit);
-    if (!plan) return false;
-    const group = this.kit.buildTown(plan, { lazy: true });
+    const { sec } = it;
+    yield* this.brunnenVorab(it);
+    const plan = yield* sec.kind === 'park' ? K.parkRaten(parkWunsch(sec)) : sec.kind === 'term' ? K.terminalRaten(termWunsch(sec)) : K.planOrt(places[sec.place], ortsWunsch(sec, this.marktzeit));
+    yield;
+    const group = yield* K.ortsBau(plan, { lazy: true });
     // der Ort fährt starr im Rahmen seines Abschnitts mit (siehe update)
     group.matrixAutoUpdate = false;
     group.visible = false;
@@ -291,23 +334,35 @@ export class Towns {
     // zieht sie aus dem Wagen, der Ladestopp steckt sie hinein und wieder zurück)
     if (plan.charge?.kind === CHARGE.kindStart || plan.charge?.kind === CHARGE.kindStartLinks) {
       it.charge = buildChargeRig();
-      rigAnSaeule(it.charge.group, plan.charge, this.kit.info(plan.charge.kind).ground);
+      rigAnSaeule(it.charge.group, plan.charge, K.info(plan.charge.kind).ground);
       group.add(it.charge.group);
     }
     // die Bezahlschranke hinter der Ortstafel (schranke.js): offen, bis das Spiel sie schließt (gate)
-    const gate = schrankeOf(it.sec);
+    const gate = schrankeOf(sec);
     if (gate) {
       it.gate = buildSchranke();
       it.gate.group.position.set(SCHRANKE.x, STREET.top, -gate.u);
       group.add(it.gate.group);
     }
     // vor La Famila in Gifhorn (lafamila.js): der Pylon an der Straße und der Hausmeister
-    const famila = laFamilaOf(it.sec);
+    const famila = laFamilaOf(sec);
     if (famila) {
-      it.famila = buildLaFamila(this.kit, famila);
+      it.famila = buildLaFamila(K, famila);
       group.add(it.famila.group);
     }
-    return true;
+  }
+
+  /** Am Ort von it (mit g.pending) weiterbauen: now: alles, was fehlt, sonst in Raten am nächsten Stück. */
+  weiter(it, now) {
+    const g = it.group;
+    if (now) {
+      if (it.stueck) this.raten.fertig(it.stueck);
+      it.stueck = null;
+      while (g.step());
+      return;
+    }
+    it.stueck ??= { gen: g.stueck(), offen: true };
+    if (this.raten.baue(it.stueck)) it.stueck = null;
   }
 
   /** Die Bezahlschranke der Ortsdurchfahrt sec stellen: k 0 zu … 1 offen (ohne gebauten Ort: nichts). */
@@ -335,6 +390,8 @@ export class Towns {
   }
 
   drop(t) {
+    for (const bau of [t.bau, t.stueck]) if (bau) this.raten.lass(bau);
+    if (t.brunnen) this.kit.fountains.unref(t.brunnen);
     if (!t.group) return;
     this.root.remove(t.group);
     // geteilte Geometrien des Baukastens bleiben; frei wird, was eigens für diesen Ort verschmolzen wurde
@@ -366,6 +423,7 @@ export class Towns {
    * nächste Gabelung) ist das eine reine Verschiebung.
    */
   update(s, shear, t, rain, cur) {
+    if (this.eigeneRaten) this.raten.takt();
     this.kit.setWater(t, rain);
     const xr = STREET.lane;
     let planning = false;
@@ -394,10 +452,7 @@ export class Towns {
       const q = 1 / (1 + sh.b * sh.b);
       g.matrix.set(q, 0, -sh.b, xr + sh.a + sh.b * d0 - q * xr, 0, 1, 0, 0, sh.b * q, 0, 1, -d0 - sh.b * q * xr, 0, 0, 0, 1);
       g.matrixWorldNeedsUpdate = true;
-      if (g.pending) {
-        if (now) while (g.step());
-        else if (g.pendingFar || d0 < BUILD_NEAR) g.step();
-      }
+      if (g.pending && (now || g.pendingFar || d0 < BUILD_NEAR)) this.weiter(it, now);
       if (here && d0 < ALIVE) {
         g.update(t, -d0);
         it.famila?.update(t, -d0);

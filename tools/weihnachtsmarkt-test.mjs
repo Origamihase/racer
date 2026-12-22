@@ -26,6 +26,7 @@ const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { places, townLen } = await import('../src/map/graph.js');
 const { townPlan, Towns } = await import('../src/world/xxl/towns.js');
+const { Raten } = await import('../src/world/xxl/raten.js');
 const { fanSpot, FAN_RAUM, sightBlockers, STREET } = await import('../src/world/kit/layout.js');
 const { chargeOf } = await import('../src/world/xxl/charge.js');
 const { STOP_AFTER_SPOT, ZIEL_FENSTER } = await import('../src/world/xxl/plan.js');
@@ -179,7 +180,7 @@ for (const key of orte) {
     const wo = `${key}${start ? ' (Startort)' : ''}`;
     const sec = abschnitt(p, start);
     const ohne = townPlan(city, sec);
-    const mit = townPlan(city, sec, Infinity, 'winter');
+    const mit = townPlan(city, sec, 'winter');
     ok(!ohne.markt && !ohne.items.some((it) => /^(xmas|advent)/.test(it.name)), `${wo}: Weihnachtsmarkt außerhalb der Zeit`);
     const M = mit.markt;
     if (!M) {
@@ -200,7 +201,7 @@ for (const key of orte) {
     ok(H.every((it) => it.name.endsWith('Warm') === !!MARKT_ORTE[key].warm), `${wo}: Schnee`);
     // im November derselbe Markt, nur ohne Schnee
     const ohneSchnee = (it) => (HUETTE.test(it.name) ? { ...it, name: it.name.replace(/(Warm)?$/, 'Warm') } : it);
-    const herbst = townPlan(city, sec, Infinity, 'herbst').items;
+    const herbst = townPlan(city, sec, 'herbst').items;
     ok(herbst.length === mit.items.length && mit.items.every((it, i) => gleich(ohneSchnee(it), herbst[i])), `${wo}: im November steht ein anderer Markt`);
     // das Schild hängt an seinen zwei Masten: Sie stehen gleich hinter der Tafel, keiner daneben
     const tafel = neu.filter((it) => it.name === marktOf(p).schild);
@@ -269,29 +270,6 @@ ok(ohneKette.length <= 1, `Startorte ohne Lichterkette voraus: ${ohneKette}`);
 // das Maß, mit dem der Plan der Fangruppe Platz lässt, umschließt die gebaute Gruppe
 ok(city.fanExt().every((v, i) => (i % 2 ? FAN_RAUM[i] >= v : FAN_RAUM[i] <= v)), `Fangruppe ${city.fanExt()} größer als FAN_RAUM ${FAN_RAUM}`);
 
-// In Raten geplant (city.js planTown: hier ein neuer Baustein je Aufruf) kommt der Plan nur beim letzten Aufruf bis zum
-// Markt. Seine Bausteine fragt er zuerst ab; vorher begann für jeden der ganze Plan von vorn, und am ersten Markt der
-// Fahrt ruckelte es eine halbe Sekunde lang
-{
-  const neu = createCityKit(W);
-  const sec = abschnitt(places.find((q) => q.key === 'Fulda'), false);
-  townPlan(neu, sec);
-  let auftrag = null;
-  townPlan({ ...neu, planTown: (...a) => (auftrag = a) }, sec, 0, 'winter');
-  const [ort, opts] = auftrag;
-  let plan = null;
-  let aufrufe = 0;
-  let amMarkt = 0;
-  while (!plan && aufrufe < 200) {
-    let da = false;
-    const markt = { ...opts.markt, get huetten() { da = true; return undefined; } };
-    plan = neu.planTown(ort, { ...opts, markt });
-    aufrufe++;
-    if (da) amMarkt++;
-  }
-  ok(plan?.markt && aufrufe > 8 && amMarkt === 1, `Plan in Raten: ${amMarkt} von ${aufrufe} Aufrufen kamen bis zum Markt`);
-}
-
 // --- 6. Das Spiel stellt die Marktzeit ein ---------------------------------------------------------------------------
 {
   const p = places.find((q) => q.key === 'Fulda');
@@ -299,9 +277,14 @@ ok(city.fanExt().every((v, i) => (i % 2 ? FAN_RAUM[i] >= v : FAN_RAUM[i] <= v)),
     const gebaut = [];
     const T = Object.create(Towns.prototype);
     T.marktzeit = an;
-    T.kit = { ...city, buildTown: (plan) => (gebaut.push(plan), { userData: {}, position: { set() {} }, rotation: {}, traverse() {}, updateMatrix() {} }) };
+    T.raten = new Raten();
+    // eslint-disable-next-line require-yield -- (gebaut wird hier nichts)
+    T.kit = { ...city, *ortsBau(plan) {
+      gebaut.push(plan);
+      return { userData: {}, position: { set() {} }, rotation: {}, traverse() {}, updateMatrix() {} };
+    } };
     try {
-      T.lay({ sec: abschnitt(p, false), frame: { add() {} } }, true);
+      T.lay({ sec: abschnitt(p, false) }, true);
     } catch {
       // (was nach dem Bau des Orts kommt, braucht die ganze Welt; hier zählt nur sein Plan)
     }

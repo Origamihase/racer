@@ -285,7 +285,7 @@ function cover(tris) {
 }
 /** Das Band b bauen und mit fremden Straßen roads ([{ x (Achse im Rahmen), s0, s1 }]) für den Wagen bei s stellen. */
 function stage(sec, b, s, roads = []) {
-  rb.begin();
+  rb.begin(s);
   rb.need(sec, b.c0, b.c1);
   rb.sweep();
   const shear = new Map([[sec.frame, { a: 0, b: 0 }]]);
