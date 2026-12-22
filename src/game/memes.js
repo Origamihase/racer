@@ -596,6 +596,10 @@ export class Memes {
     // Eigentümers 19.12.2026, Code-Audit 11 R30-G-Antwort-p: „das Rad in ruhigen Pausen seltener drehen lassen“; mit j
     // allein fielen die Zwischenstopps von 1,0 auf 0,5 je Stunde, tools/zwischenstopp-test.mjs)
     if (g.T.bid > RAD.ruhig && g.zwischenOffen()) return;
+    // (erst, wenn OMI das Ziel angesagt hat – auction.said – und ausgeredet hat: Das Rad sucht schon ein neues, und ihre
+    // Navi-Durchsage nannte sonst mittendrin noch das alte. Gesehen im gefilmten Spiel, 22.12.2026: „Das neue Ziel lautet
+    // Bad Soden-Salmünster“, als das Rad schon vier Sekunden drehte)
+    if ((g.auction.said && !g.auction.said.gesagt) || g.t < g.voiceUntil) return;
     // (nicht, wenn der Zuschlag nah ist – er käme, während es dreht –, und nicht kurz vor einer Ausfahrt des Navis)
     if (nv.driveSecs() < RAD.drive || g.taktRest() < TAKT.schluss + RAD.rest) return;
     const nx = nv.trip.nextExit?.();

@@ -17,6 +17,7 @@ import { places } from '../src/map/graph.js';
 import { GLUECKSRAD } from '../src/data-memes.js';
 import { RAHMEN } from '../src/data.js';
 import { DEFAULT_SAVE, parseSave, mergeSave, saveDelta, applyDelta } from '../src/save.js';
+import { Speech } from '../src/speech.js';
 import { freeView, infoWidth, infoBottom, touchTop, droneHud, isNarrow, overlap } from '../src/ui/sicht.js';
 
 let checks = 0;
@@ -366,6 +367,87 @@ const ort = (name) => places.find((p) => p.name === name);
   }
   ok(n.rad >= 6 && n.ab.funk > 0 && n.ab.szene > 0 && n.ab.ueberfahrt > 0 && n.nachgeholt >= 3 && n.cent >= 6 && n.platz >= 6, `Rad im Stream: zu wenig gebaut (${JSON.stringify(n)})`);
   console.log(`  Im Stream: ${n.rad} Räder bis zum neuen Ziel (${Math.min(...n.klack)} bis ${Math.max(...n.klack)} Klacks), unterbrochen durch Funkloch ${n.ab.funk}×, Szene ${n.ab.szene}×, Überfahrt ${n.ab.ueberfahrt}×, ${n.nachgeholt} Drehungen ohne neue Spende nachgeholt`);
+}
+
+// --- Erst sagt OMI das Ziel an, dann dreht das Rad ---------------------------------------------------------------------
+// Mit der echten Sprachausgabe (speech.js) auf der Spielzeit. Das Rad wird hier immer in dem Augenblick fällig, in dem ein
+// Gebot fällt: OMI hat das neue Ziel noch nicht angesagt, oft spricht noch jemand anderes. Im gefilmten Spiel kam ihre
+// Navi-Durchsage dann mitten im Dreh, mit dem Ziel, das eine Handvoll Sekunden später nicht mehr galt.
+{
+  const echt = { jetzt: performance.now, setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout };
+  const n = { gebote: 0, rad: 0, gewartet: 0, warten: 0, danach: 0 };
+  let spiel = null;
+  let wecker = [];
+  let nr = 0;
+  const ms = () => (spiel ? spiel.t * 1000 : 0);
+  try {
+    performance.now = ms;
+    globalThis.setTimeout = (fn, nach = 0) => (wecker.push({ nr: ++nr, um: ms() + Math.max(0, nach), fn }), nr);
+    globalThis.clearTimeout = (id) => (wecker = wecker.filter((w) => w.nr !== id));
+    for (const seed of [4, 5, 7, 8, 11, 12]) {
+      wecker = [];
+      const S = makeStream({ driver: DRIVERS.zuegig, seed, endless: true, live: true });
+      const g = (spiel = S.game);
+      const m = g.memes;
+      vielfahrer(g);
+      // (wie in einer Runde, in der kein Zwischenstopp mehr kommen kann: Sonst wartet das Rad ohnehin auf die Abstimmung)
+      g.zwischenOffen = () => false;
+      const sp = (g.speech = new Speech());
+      // jede Navi-Durchsage: wann sie begann, wie lange sie dauert, welches Ziel sie nennt
+      const navi = [];
+      const say = sp.say.bind(sp);
+      sp.say = (text, voice, o = {}) =>
+        say(text, voice, { ...o, onStart: (d, x = text) => (x.startsWith('Das Naviziel') && navi.push({ t: g.t, bis: g.t + d, text: x }), o.onStart?.(d, x)) });
+      let gebote = 0;
+      let seit = null; // seit wann ein Rad fällig ist: Da fiel das Gebot
+      let c = null; // das Rad, das dreht, und wie viele Durchsagen es davor gab
+      let vorbei = null; // das Rad, das stand: Als Nächstes sagt OMI seinen Ort an
+      m.radT = Infinity;
+      while (g.t < 40 * 60) {
+        if (!S.step(1 / 30)) break;
+        for (;;) {
+          wecker.sort((a, b) => a.um - b.um || a.nr - b.nr);
+          if (!wecker.length || wecker[0].um > ms()) break;
+          wecker.shift().fn();
+        }
+        const tag = `Ansage (Keim ${seed}, ${g.t.toFixed(0)} s)`;
+        if (g.stats.naviChanges !== gebote) {
+          gebote = g.stats.naviChanges;
+          n.gebote++;
+          vorbei = null;
+          if (!m.rad) {
+            m.radT = g.t;
+            seit = g.t;
+          }
+        }
+        if (vorbei && navi.length > vorbei.n) {
+          ok(navi[vorbei.n].text.endsWith(` Das neue Ziel lautet ${vorbei.ort}.`), `${tag}: Das Rad stand auf ${vorbei.ort}, OMI sagt „${navi[vorbei.n].text}“`);
+          n.danach++;
+          vorbei = null;
+        }
+        if (m.rad && !c) {
+          c = { r: m.rad, n: navi.length };
+          n.rad++;
+          if (g.t - seit > 1) n.gewartet++;
+          n.warten = Math.max(n.warten, g.t - seit);
+          const letzte = navi.at(-1);
+          ok(!g.auction.said || g.auction.said.gesagt, `${tag}: Das Rad dreht, und OMI hat ${g.navi.target.name} noch nicht angesagt`);
+          ok(!letzte || letzte.bis <= g.t, `${tag}: Das Rad dreht, während OMI „${letzte && letzte.text}“ sagt`);
+        } else if (c && !m.rad) {
+          ok(navi.slice(c.n).every((x) => x.t >= c.r.steht), `${tag}: Während das Rad dreht, sagt OMI „${navi.at(-1).text}“`);
+          if (c.r.ab === undefined) vorbei = { ort: c.r.win.name, n: navi.length };
+          c = null;
+        }
+      }
+      sp.stopAll();
+    }
+  } finally {
+    performance.now = echt.jetzt;
+    globalThis.setTimeout = echt.setTimeout;
+    globalThis.clearTimeout = echt.clearTimeout;
+  }
+  ok(n.rad >= 6 && n.gewartet >= 4 && n.danach >= 4, `Erst die Ansage: zu wenig gebaut (${JSON.stringify(n)})`);
+  console.log(`  Ansage: ${n.rad} Räder, fällig jeweils mit dem Gebot: ${n.gewartet} warteten auf OMI (höchstens ${n.warten.toFixed(0)} s), danach sagte sie ${n.danach}× den Ort des Rads an`);
 }
 
 // --- Der Spielstand merkt sich jeden gebotenen Ort --------------------------------------------------------------------

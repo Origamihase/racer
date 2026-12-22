@@ -28,7 +28,7 @@ import { naviLine } from '../src/map/navview.js';
 import { abblende, FADE } from '../src/world/spiegel.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { RAD } from '../src/game/gluecksrad.js';
-import { vielfahrer, radFaellig, radLaeuftAus } from './lib/gluecksrad.mjs';
+import { vielfahrer, omiFertig, radFaellig, radLaeuftAus } from './lib/gluecksrad.mjs';
 import { CHAT, BOARD, fillTemplate } from '../src/data.js';
 import { fmtEuro } from '../src/util.js';
 import { untag } from '../src/game/game.js';
@@ -381,6 +381,7 @@ const zubringer = (t) => t.cur.sections.find((c) => c.kind === 'zub' && c.transi
       const rad = () => {
         m.rad = null;
         m.radT = 0; // fällig
+        omiFertig(g);
         nv.bid = Math.max(nv.bid, RAD.minBid);
         g.bidPlan = { ...g.bidPlan, kind: 'step' };
         g.T.bid = Math.min(g.T.bid, 30);

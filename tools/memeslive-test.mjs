@@ -78,11 +78,12 @@ const ok = (c, msg) => {
 // --- Glücksrad: was es verlangt, hier eigens nachgerechnet --------------------------------------------------------------
 // (memes.js updateRad, ohne seine Uhr radT und ohne die Regeln zu Rennen, Siegen und langen Pausen, die die nächsten
 // Abschnitte prüfen. Seit dem 22.12.2026 dazu: nicht im Auftakt der Runde, nicht im Funkloch, bis zum Zuschlag noch
-// RAD.rest Sekunden Luft, keine Ausfahrt in den nächsten Sekunden)
+// RAD.rest Sekunden Luft, keine Ausfahrt in den nächsten Sekunden, und OMI hat das Navi-Ziel angesagt und ausgeredet)
 const radLage = (g) => {
   const nv = g.navi;
   if (g.memes.rad || g.auction.phase !== 'offen' || nv.opening || !nv.target || nv.stopping || nv.bid < RAD.minBid || nv.crossingLocked || g.crossWas) return false;
   if (g.memes.scene() || g.funkloch > 0 || g.zwVote) return false;
+  if ((g.auction.said && !g.auction.said.gesagt) || g.t < g.voiceUntil) return false;
   if (nv.driveSecs() < RAD.drive || g.taktRest() < TAKT.schluss + RAD.rest) return false;
   const nx = nv.trip.nextExit();
   return !(nx && nx.exit && nx.dist < RAD.ausfahrt * Math.max(g.player.speed, 10));

@@ -398,6 +398,9 @@ console.log('5. Verpasst:');
 // du es in … nach …?“. Dort zählt das Navi keine Ankunft, und danach steht wieder das Ziel der Runde im Navi: Die Wette
 // platzte immer, auch wer rechtzeitig am Brunnen stand. Jetzt gewinnt der Halt am Brunnen sie, Vorbeirollen verliert.)
 console.log('6. Wette aufs Ziel am Zwischenstopp:');
+// (die Hupe gilt zuerst, wer gegrüßt werden will – ein Brunnen oder Elsa am Rand, der Brunnen auf Reisen, der
+// Übertragungswagen: wetten.js horn. Das Angebot kommt dann eine Sekunde später)
+const grussOffen = (g) => !!((g.landmark && g.landmark.seen && !g.landmark.greeted) || g.muster?.grussOffen?.(true) || g.memes?.wagenOffen?.(true));
 function wette(seed, verpassen) {
   const S = makeStream({ driver: DRIVERS.mittel, seed, endless: true, charge: true, live: true });
   const g = S.game;
@@ -428,7 +431,7 @@ function wette(seed, verpassen) {
     if (!S.step(1)) break;
     // die Lage: unterwegs zum Brunnen des Zwischenstopps, das Angebot passt (WETTEN.ziel.ok) – angeboten wie in
     // Wetten.update, angenommen mit der Hupe
-    if (gesetzt || !g.zwischen || g.zwischen.folge || nv.target !== g.zwischen.t || !WETTEN.ziel.ok(g)) continue;
+    if (gesetzt || grussOffen(g) || !g.zwischen || g.zwischen.folge || nv.target !== g.zwischen.t || !WETTEN.ziel.ok(g)) continue;
     if (g.wetten.bet) g.wetten.bet = null;
     const w = WETTEN.ziel.make(g, Math.random);
     // (die Frist dreifach: Geprüft wird, was am Brunnen entscheidet, nicht das Tempo des Fahrers. Mit der echten Frist
