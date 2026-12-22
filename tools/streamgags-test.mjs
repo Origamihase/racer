@@ -19,6 +19,7 @@ import { UI } from '../src/ui/ui.js';
 import { SCHRANKE, schrankeOf, buildSchranke } from '../src/world/xxl/schranke.js';
 import { places } from '../src/map/graph.js';
 import { WALTE, UEWAGEN, KNOELLCHEN, WISCHWASSER, INSELRADIO, ABBRUCH } from '../src/data-memes.js';
+import { APOSTROPH } from '../src/data-apostroph.js';
 import { STREET } from '../src/world/kit/layout.js';
 
 let fails = 0;
@@ -620,6 +621,12 @@ function fakeGame(secs, { gate = true } = {}) {
     const row = (o) => renderAbspann(o).rows.find((r) => r[0] === 'Mitleidskäufe');
     const with2 = row({ ...over, gags: { ...over.gags, mitleid: { n: 2, sum: 7.5 } } });
     ok(with2 && with2[1] === fmtNum(2) + ' · ' + fmtCent(7.5) && !row({ ...over, gags: { ...over.gags, mitleid: { n: 0, sum: 0 } } }), `die Statistik zählt die Mitleidskäufe nicht: ${with2}`);
+    const deppen = (d) => renderAbspann({ ...over, gags: { ...over.gags, deppen: d } }).rows.find((r) => /Deppenapostroph/.test(r[0]));
+    ok(deppen({ n: 3, alle: 7 })?.[1] === '3 von 7' && !deppen({ n: 0, alle: 7 }) && !deppen(undefined), `die Statistik zählt die gefundenen Deppenapostrophe nicht: ${deppen({ n: 3, alle: 7 })}`);
+    // ihre Beweisfotos stehen im Abspann unter eigener Überschrift, mit dem Ort darunter, neben denen der Blitzer
+    const fotos = (extra) => renderAbspann(over, extra).nodes.filter((n) => ['h3', 'figcaption'].includes(n.tag)).map((n) => n.textContent).filter((t) => /foto|km\/h$|^Cochem$|^Wien$/.test(t)).join(' | ');
+    const [blitzer, beweise] = [[{ url: 'data:1', alt: 'Blitzerfoto', kmh: 151 }], ['Cochem', 'Wien'].map((ort) => ({ url: 'data:2', alt: 'Deppenapostroph', ort }))];
+    ok(fotos({ photos: blitzer, beweise }) === 'Blitzerfotos | 151 km/h | Beweisfotos | Cochem | Wien' && fotos({ beweise }) === 'Beweisfotos | Cochem | Wien' && fotos({}) === '', `Fotos im Abspann: ${fotos({ photos: blitzer, beweise })} · ${fotos({ beweise })} · ${fotos({})}`);
   }
   // (die Zeile der Abzüge, nicht ihr ganzer Wortlaut: Seit der Verhaftung steht dort auch die Strafe der Polizei Gifhorn)
   ok(/export const FINES = \[[^\]]*'Mitleidskäufe'[^\]]*\];/.test(read('src/data.js')), 'data.js: Mitleidskäufe nicht bei den Abzügen');
@@ -673,7 +680,7 @@ function fakeGame(secs, { gate = true } = {}) {
   const longest = M.inhalt.map((e) => `🎁 Mysterybox: ${e.t}`).sort((a, b) => chars(b) - chars(a))[0];
   ok(chars(longest) <= chars(LONGEST_NOTICE), `Mysterybox: „${longest}“ ist länger als der längste Hinweis „${LONGEST_NOTICE}“`);
   // die Hinweise der Memes (memes.js, stream.js) ebenso: mit der längsten Taste und dem höchsten Betrag
-  for (const t of [WALTE.tipp.replace('{taste}', 'Leertaste'), UEWAGEN.gesehen.replace('{taste}', 'Leertaste'), KNOELLCHEN.toast.replace('{betrag}', '100 €'), WISCHWASSER.voll, `📻 ${INSELRADIO.name}: ${INSELRADIO.gruss}`, `🎉 Sammelaktion geschafft: ${ABBRUCH.name}`]) {
+  for (const t of [WALTE.tipp.replace('{taste}', 'Leertaste'), APOSTROPH.tipp.replace('{taste}', 'Leertaste'), UEWAGEN.gesehen.replace('{taste}', 'Leertaste'), KNOELLCHEN.toast.replace('{betrag}', '100 €'), WISCHWASSER.voll, `📻 ${INSELRADIO.name}: ${INSELRADIO.gruss}`, `🎉 Sammelaktion geschafft: ${ABBRUCH.name}`]) {
     ok(chars(t) <= chars(LONGEST_NOTICE), `Memes: „${t}“ ist länger als der längste Hinweis „${LONGEST_NOTICE}“`);
   }
   // den Witz erzählt der Schenker im Chat, gleich nach dem Auspacken

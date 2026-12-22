@@ -11,7 +11,7 @@ Diese Seite wird aus [`src/data-spenden.js`](../src/data-spenden.js) und [`src/d
 erzeugt: dort ändern, dann `node tools/aufschriften-liste.mjs`. `tools/spendentexte-test.mjs` prüft, dass alles
 zusammenpasst und jede Quelle im Archiv steht.
 
-## Wofür gespendet wird (100)
+## Wofür gespendet wird (103)
 
 Etwa bei jeder dritten Spende nennt James im Chat, wofür sie ist: „… hat 5,00 € für »irgendwas mit B« gespendet!“
 
@@ -91,6 +91,9 @@ Etwa bei jeder dritten Spende nennt James im Chat, wofür sie ist: „… hat 5,
 | vier Stunden lang denselben Satz wiederholen (egal wo) |  | [Wiki: 02.08.2018 Mülheim](https://skylinetv.live/wiki/index.php?title=02.08.2018_M%C3%BClheim) |
 | vier Stunden den Mühlstein mit Symbolcharakter rollen | 70,45 €. | [Wiki: 30.08.2018 Mallorca](https://skylinetv.live/wiki/index.php?title=30.08.2018_Mallorca) |
 | vier Stunden Retrogames |  | [Wiki: 08.08.2019 Innsbruck](https://skylinetv.live/wiki/index.php?title=08.08.2019_Innsbruck) |
+| die Suche nach dem Deppenapostroph | Coburg, ein Zuschauer: „Such nach Schildern mit Deppenapostroph.“ | [LIVE-Tour \| Mo. 23.1.17 \| Coburg \| Tag 2, 2:27:36](https://youtu.be/9W-j7EIyuj4?t=8856) |
+| ein Schild in Comic Sans | München: „Angebot aus dem Chat: 10 €, wenn ich Comic Sans finde. Finde ich sehr cool.“ | [LIVE-Aufzeichnung \| München \| 30.3.17 \| mit Chirley und Impro-Ramona, 1:17:53](https://youtu.be/jxYlIGuXPlo?t=4673) |
+| die Qualitätssicherung für Schilder | München, einem Passanten erklärt: „Ich bin so ein Typ, der bei der Qualitätssicherung für Schilder arbeitet.“ | [LIVE-Highlights \| München \| 30.3.17 \| mit Chirley und Impro-Ramona, 5:52](https://youtu.be/3NLWznkppoM?t=352) |
 | 15-mal hocken und „Tschüss, du Betrüger“ rufen | 1,20 €. | [LIVE-Aufzeichnung \| Erfurt \| 6.4.17 \| Frühlingsfest und Tom von Zentrum TV, 1:35:13](https://youtu.be/nDh92KoOLdU?t=5713) |
 | eine Fahrstunde für Adam |  | [Wiki: 07.06.2018 Malta](https://skylinetv.live/wiki/index.php?title=07.06.2018_Malta) |
 | Adam im Zug (egal wohin) |  | [Wiki: 25.04.2019 Bremen](https://skylinetv.live/wiki/index.php?title=25.04.2019_Bremen) |

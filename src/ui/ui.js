@@ -262,6 +262,7 @@ export class UI {
     this.camT = 0;
     this.rahmenList = [];
     this.photos = [];
+    this.beweise = [];
     // die Animationen des HUD, die die Pause angehalten hat (anhalten)
     this.angehalten = [];
 
@@ -692,6 +693,7 @@ export class UI {
     this.lines = [];
     this.rahmenList = [];
     this.photos = [];
+    this.beweise = [];
     this.jobsDone = null;
     this.subEl.classList.add('hidden');
     this.brunnenTV(0);
@@ -1203,21 +1205,34 @@ export class UI {
     }
   }
 
-  /** Blitzerfoto als Polaroid einblenden. */
-  photo(dataUrl, kmh, clock) {
+  /**
+   * Ein Foto als Polaroid einblenden (dataUrl null: nur die Karte) und in seine Reihe legen: Der Abspann zeigt die letzten
+   * drei; ältere (je 30–40 KB) nicht den ganzen Stream lang aufheben. foto: { url, alt, … }, was der Abspann dazu braucht.
+   */
+  polaroid(reihe, foto, cap, sub) {
     this.photoEl.textContent = '';
-    if (dataUrl) {
+    if (foto.url) {
       const img = el('img', '', this.photoEl);
-      img.src = dataUrl;
-      img.alt = 'Blitzerfoto';
-      // der Abspann zeigt die letzten drei; ältere Fotos (je 30–40 KB) nicht den ganzen Stream lang aufheben
-      this.photos.push({ url: dataUrl, kmh, clock });
-      if (this.photos.length > 3) this.photos.shift();
+      img.src = foto.url;
+      img.alt = foto.alt;
+      reihe.push(foto);
+      if (reihe.length > 3) reihe.shift();
     }
-    el('div', 'photo-cap', this.photoEl, `📸 ${kmh} km/h · ${clock} Uhr`);
-    el('div', 'photo-sub', this.photoEl, 'Das Foto kommt in einen Rahmen.');
+    el('div', 'photo-cap', this.photoEl, cap);
+    el('div', 'photo-sub', this.photoEl, sub);
     this.photoEl.classList.remove('hidden');
     this.photoT = 6;
+  }
+
+  /** Das Blitzerfoto. */
+  photo(url, kmh, clock) {
+    this.polaroid(this.photos, { url, alt: 'Blitzerfoto', kmh, clock }, `📸 ${kmh} km/h · ${clock} Uhr`, 'Das Foto kommt in einen Rahmen.');
+  }
+
+  /** Das Beweisfoto von einem gefundenen Schild (main/beweisfoto.js): titel, was gefunden ist, und wo. */
+  beweisfoto(url, titel, ort) {
+    // (eine Zeile von höchstens 31 Zeichen, wie unter dem Blitzerfoto: „Bad Homburg vor der Höhe“ steht allein da)
+    this.polaroid(this.beweise, { url, alt: titel, ort }, '📸 ' + titel, ort.length > 19 ? ort : 'Gefunden in ' + ort);
   }
 
   cameraLabel(text) {

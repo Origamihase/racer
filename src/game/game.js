@@ -1332,11 +1332,13 @@ export class Game {
     this.audio.horn();
     if (!byChat) {
       this.lastHorn = this.t;
-      // Wetten am Automaten und am Straßenrand, Gruß an den reisenden Brunnen oder den Übertragungswagen.
+      // Wetten am Automaten und am Straßenrand, Gruß an den reisenden Brunnen oder den Übertragungswagen, ein Schild mit
+      // Deppenapostroph gefunden.
       if (this.kaugummi.horn()) return;
       if (this.wetten.horn()) return;
       if (this.muster.horn()) return;
       if (this.memes.honk()) return;
+      if (this.gags.honk()) return;
     }
     this.onMood('startled', 0.45);
     // (die gekaufte Hupe schreibt selbst „Bimmel hurra! 📯“, ereignisse.js AKTIONEN hupe – dann nicht noch einer

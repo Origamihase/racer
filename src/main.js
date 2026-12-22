@@ -491,6 +491,7 @@ const uiFacade = {
   jobDone: (text) => ui.jobDone(text),
   wette: (row) => ui.wette(row),
   photo: (kmh, clock, limit) => requestPhoto({ kmh, clock, limit }),
+  beweisfoto: (schild) => requestPhoto({ schild }),
   // (logo: der Name der Sendung in einer Sprachversion, „FountainTV“ – Code-Audit 11 R37-B1: Die Fassade reichte ihn
   // nicht weiter, die Bauchbinde sagte in den USA, England, Irland und Kanada immer „BrunnenTV“)
   brunnenTV: (n, name, rubrik, logo) => ui.brunnenTV(n, name, rubrik, logo),
@@ -910,7 +911,7 @@ function finishRun() {
   // zur Route des Streams der gefahrene Weg des Navis (Kartenpunkte, ausgedünnt) und der Startort, für die Karte im
   // Abspann
   const route = { ...o.route, line: thinLine(xxlNav.trail, 3000), home: xxl.trip.home };
-  lastOver = { ...o, route, newRecord, best: save.best.reise, wallet: save.wallet, photos: ui.photos.slice() };
+  lastOver = { ...o, route, newRecord, best: save.best.reise, wallet: save.wallet, photos: ui.photos.slice(), beweise: ui.beweise.slice() };
 }
 
 /**

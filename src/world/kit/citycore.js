@@ -565,6 +565,11 @@ export function atlasAspect(key) {
   const c = cells.get(key);
   return c.w / c.h;
 }
+/** Der Pixel (x, y) des Atlas als Anteil seines Felds key von links oben: [0 … 1, 0 … 1]. */
+export function feldAnteil(key, x, y) {
+  const c = cells.get(key);
+  return [(x - c.x) / c.w, (y - c.y) / c.h];
+}
 const WHITE = cells.get('y:white');
 const WHITE_U = (WHITE.x + WHITE.w / 2) / ATLAS;
 const WHITE_V = 1 - (WHITE.y + WHITE.h / 2) / ATLAS;
@@ -603,19 +608,38 @@ function grundfelder(geo) {
   geo.userData.grundfelder = da ? nr : null;
   return geo.userData.grundfelder;
 }
+/**
+ * Wo die Schilder eines Bausteins in seinem eigenen Rahmen hängen: je Grundfeld (Nummern wie grundfelder) { x, y, z (Mitte),
+ * w, h } in Metern. Einmal je Baustein gerechnet, wie grundfelder.
+ */
+function schildLagen(geo, nr) {
+  if (geo.userData.schildLagen) return geo.userData.schildLagen;
+  const P = geo.attributes.position.array;
+  const box = [];
+  nr.forEach((k, i) => {
+    if (!k) return;
+    const b = (box[k] ??= [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]);
+    for (let a = 0; a < 3; a++) {
+      b[a] = Math.min(b[a], P[i * 3 + a]);
+      b[a + 3] = Math.max(b[a + 3], P[i * 3 + a]);
+    }
+  });
+  geo.userData.schildLagen = box.map(([x0, y0, z0, x1, y1, z1]) => ({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: (z0 + z1) / 2, w: x1 - x0, h: y1 - y0 }));
+  return geo.userData.schildLagen;
+}
 const KINO = GRUNDFELDER.indexOf('cinema') + 1;
 /**
- * Verschiebung im Atlas je Grundfeld eines Bausteins (Nummern wie grundfelder): [du, dv] zu dem Feld, das schild(grundfeld,
- * film) nennt. Alle Felder einer Gruppe sind gleich groß, deshalb genügt eine Verschiebung. Plakate an einem Haus mit
+ * Verschiebung im Atlas je Grundfeld des Bausteins geo (nr: grundfelder): [du, dv] zu dem Feld, das schild(grundfeld, film,
+ * lage) nennt. Alle Felder einer Gruppe sind gleich groß, deshalb genügt eine Verschiebung. Plakate an einem Haus mit
  * Kinoschild kündigen Filme an.
  */
-function schildVersatz(nr, schild) {
+function schildVersatz(geo, nr, schild) {
   const out = [];
   const film = nr.includes(KINO);
   for (const k of nr) {
     if (!k || out[k]) continue;
     const alt = cells.get(GRUNDFELDER[k - 1]);
-    const neu = cells.get(schild(GRUNDFELDER[k - 1], film));
+    const neu = cells.get(schild(GRUNDFELDER[k - 1], film, schildLagen(geo, nr)[k]));
     out[k] = [(neu.x - alt.x) / ATLAS, (alt.y - neu.y) / ATLAS];
   }
   return out;
@@ -2326,7 +2350,7 @@ export function composeGeo(items, { teilen = true } = {}) {
     const n = src ? src.length : P.length / 3;
     const UV = dst.uv ? geo.attributes.uv.array : null;
     const GF = dst === G && it.schild ? grundfelder(geo) : null;
-    const versatz = GF ? schildVersatz(GF, it.schild) : null;
+    const versatz = GF ? schildVersatz(geo, GF, it.schild) : null;
     const CF = dst.f && geo.attributes.cwForm ? geo.attributes.cwForm.array : null;
     const leer = dst.f && !CF ? formWert(null, false) : 0;
     const FL = dst.fl ? geo.attributes.aFlow.array : null;

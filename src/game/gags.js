@@ -14,6 +14,7 @@ import { schrankeOf } from '../world/xxl/schranke.js';
 import { places } from '../map/graph.js';
 import { STREET, isModellstadt } from '../world/kit/layout.js';
 import { ModellstadtChat } from './modellstadtchat.js';
+import { Schilderjagd } from './schilderjagd.js';
 
 /**
  * Die Bezahlschranke (world/xxl/schranke.js): Erst nach first Sekunden Stream, danach frühestens gap Sekunden nach der
@@ -85,6 +86,8 @@ export class StreamGags {
     this.on = true;
     // was der Chat in der SkylineTV-LIVE-Stadt zu ihren Szenen und Straßenschildern sagt (eigene Folge)
     this.modell = new ModellstadtChat(game);
+    // die Jagd nach dem Deppenapostroph auf den Ladenschildern (eigene Folge)
+    this.jagd = new Schilderjagd(game);
     this.fund = {
       box: stapel(FUNDE, GAGS.mystery.inhalt),
       witz: stapel(FUNDE, GAGS.mystery.witze),
@@ -98,6 +101,7 @@ export class StreamGags {
   reset(seed) {
     this.rnd = folge(seed >>> 0);
     this.modell.reset((seed ^ 0x3187) >>> 0);
+    this.jagd.reset((seed ^ 0x2e95) >>> 0);
     // Bezahlschranke: die gerade gespielte, die nächste frühestens um gateT, entschieden ist über jede nur einmal
     this.gate = null;
     this.gateT = GATE.first;
@@ -124,11 +128,14 @@ export class StreamGags {
     this.unopened = null;
   }
 
-  /** Was Abrechnung und Abspann von den Gags wissen (Game.end): { verein: { name, members } | null, mitleid: { n, sum } }. */
+  /**
+   * Was Abrechnung und Abspann von den Gags wissen (Game.end): { verein: { name, members } | null, mitleid: { n, sum },
+   * deppen: { n, alle } (gefundene Deppenapostrophe) }.
+   */
   report() {
     const V = this.verein;
     const M = this.mitleid;
-    return { verein: V.founded ? { name: GAGS.verein.name, members: V.members.slice() } : null, mitleid: { n: M.n, sum: Math.round(M.sum * 100) / 100 } };
+    return { verein: V.founded ? { name: GAGS.verein.name, members: V.members.slice() } : null, mitleid: { n: M.n, sum: Math.round(M.sum * 100) / 100 }, deppen: this.jagd.report() };
   }
 
   /** Einmal je Bild (Game.update), dt: Sekunden seit dem letzten. */
@@ -142,8 +149,19 @@ export class StreamGags {
     if (this.g.world.town) {
       this.updateMitleid(dt);
       this.modell.update();
+      this.jagd.update();
     }
     this.updateMystery();
+  }
+
+  /** Mini Adam hupt: Galt es einem falschen Ladenschild (schilderjagd.js)? */
+  honk() {
+    return this.on && this.jagd.honk();
+  }
+
+  /** Wartet einer dieser Gags gerade auf die Hupe? Dann nimmt sie ihm kein Wettangebot weg (wetten.js). */
+  hupeOffen() {
+    return this.on && this.jagd.hupeOffen();
   }
 
   /** Eine Zeile eines Vorrats, die gerade stimmt (FACTS über Game.fits), ohne Stichwort; '' wenn keine passt. */
