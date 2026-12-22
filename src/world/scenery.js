@@ -1892,8 +1892,9 @@ export class Scenery {
     const hood = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.9, 0.6), white);
     hood.position.set(0, 0.85, -3.4);
     const wind = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.8), W.glas({ ...FRONT, color: 0x1b2430 }));
+    // (senkrecht vor der Stirn des Fahrerhauses; gekippt steckte sie bis zum 22.12.2026 mit der unteren Hälfte darin)
     wind.position.set(0, 1.75, -3.21);
-    wind.rotation.set(-0.35, Math.PI, 0);
+    wind.rotation.y = Math.PI;
     const side = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.7), glass);
     side.position.set(-1.06, 1.75, -2.4);
     side.rotation.y = -Math.PI / 2;
@@ -1950,7 +1951,8 @@ export class Scenery {
       const a = (i / 3) * Math.PI * 2;
       const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.45, 6), dark);
       leg.position.set(Math.sin(a) * 0.22, 0.7, Math.cos(a) * 0.22);
-      leg.rotation.set(Math.cos(a) * 0.3, 0, -Math.sin(a) * 0.3);
+      // (oben zusammen, am Boden gespreizt; bis zum 22.12.2026 stand das Stativ auf seiner Spitze)
+      leg.rotation.set(-Math.cos(a) * 0.3, 0, Math.sin(a) * 0.3);
       cam.add(leg);
     }
     const camBody = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.32, 0.6), dark);
