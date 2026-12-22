@@ -16,6 +16,7 @@ import { leinwandTextur, zeichneKennzeichen } from '../textures.js';
 import { hashString, lerp } from '../util.js';
 import { AUFKLEBER, KENNZEICHEN, TRANSPORTER, WOHNMOBILE } from '../data-aufschriften.js';
 import { PAL } from '../world/kit/palette.js';
+import { nameszug, parkplatzZeile } from './lafamila.js';
 import { css, dunkel, piktogramm, ton } from './piktogramme.js';
 
 /** Größe der Leinwände je Platz eines Sattelzugs (die Plane misst 13,6 × 2,75 m, das Heckportal 2,55 × 2,75 m). */
@@ -153,6 +154,14 @@ export const PLANEN_ARTEN = {
     for (const x of [0, B - 26]) ctx.fillRect(x, 20, 26, 236);
     setze(ctx, f.n, [90, 36, B - 180, 118], { schrift: SCHRIFTEN.schmal, farbe: f.fg, max: 116 });
     setze(ctx, f.s, [90, 160, B - 180, 60], { schrift: SCHRIFTEN.maschine, farbe: f.fg, max: 48 });
+  },
+  // La Famila (lafamila.js): der Schriftzug des Markts in Gifhorn, darunter die Zeile zum Parkplatz wie auf dessen Vordach
+  laFamila(ctx, f) {
+    const B = PLANE_B;
+    ctx.fillStyle = f.fg;
+    ctx.fillRect(0, 170, B, 86);
+    nameszug(ctx, [80, 6, B - 160, 158]);
+    parkplatzZeile(ctx, [50, 177, B - 100, 74], f.s, true);
   },
 };
 

@@ -11,6 +11,8 @@
 //   bald darauf wiederkommt, dem winkt er nur.
 // - Fünf Sterne: Hupen neben ihm zählt einmal je Stream, woanders nicht.
 // - In den anderen Orten fragt der Chat ab und zu nach La Famila: nie in Gifhorn, selten, und jedes Gespräch passt zum Ort.
+// - Unterwegs erkennt der Chat den Lkw von La Famila und den Transporter des Hausmeisters, jeden einmal je Stream: wenn er
+//   lesbar vor Mini Adam fährt, nicht dahinter, nicht zu weit weg und nicht verdeckt.
 // - Im echten Spiel (stream-sim): Nach seinem Funkloch meldet sich nicht der Streaming-Server, nach jedem anderen schon.
 import { readFileSync } from 'node:fs';
 import { PerspectiveCamera } from 'three';
@@ -33,6 +35,7 @@ const { mitSelfie } = await import('../src/main/selfie.js');
 const { TV } = await import('../src/world/xxl/brunnentv.js');
 const { estimateSpeech } = await import('../src/speech.js');
 const { VMAX_KMH } = await import('../src/game/player.js');
+const { Traffic } = await import('../src/world/traffic.js');
 const { fmtCent, fmtNum } = await import('../src/util.js');
 const { makeStream } = await import('./stream-sim.mjs');
 const { renderAbspann } = await import('./lib/abspann.mjs');
@@ -58,6 +61,7 @@ const alle = [
   { t: T.selfie.zeile, q: T.selfie.q, art: 'selfie' },
   ...T.selfie.chat.map((l) => ({ ...l, art: 'selfiechat' })),
   ...T.frage.flatMap((f, i) => f.z.map((t, j) => ({ t, q: f.q, art: 'frage', felder: ['ort', 'km'], f, i, j }))),
+  ...Object.values(T.wagen).flatMap((liste) => liste.flatMap((f) => f.z.map((t) => ({ t, q: f.q, art: 'wagen' })))),
 ];
 ok(new Set(alle.map((l) => l.t)).size === alle.length, 'eine Zeile steht doppelt im Vorrat');
 const LANG = places.reduce((a, p) => (p.name.length > a.length ? p.name : a), '');
@@ -559,7 +563,100 @@ for (const [was, stelle] of [['Folge', (g) => (g.tv = {})], ['Laden', (g) => (g.
 }
 Math.random = echt;
 
-// --- 7. Im echten Spiel -------------------------------------------------------------------------------------------------
+// --- 7. Unterwegs --------------------------------------------------------------------------------------------------------
+{
+  // der echte Verkehr: ein Sattelzug, der die Plane von La Famila trägt, und der Transporter mit der Tafel des Hausmeisters
+  const verkehr = new Traffic({ add() {} }, { emit() {} });
+  const hole = (kind, firma, lane = 2) => {
+    const c = verkehr.spawn(0, lane, { kind });
+    for (let i = 0; i < 80 && c.v.company !== firma; i++) c.v.neuBeschriften();
+    ok(c.v.company === firma, `kein ${kind} trägt die Aufschrift „${firma}“`);
+    return c;
+  };
+  const lkw = hole('lkw', 'La Famila');
+  const bus = hole('transporter', 'Der Hausmeister');
+  const hoch = hole('lkw', 'Leitplanken-Lutz', 3);
+  ok(Object.keys(T.wagen).join() === [lkw, bus].map((c) => c.v.company).join(), `der Chat wartet auf ${Object.keys(T.wagen)}`);
+  Math.random = gesperrt;
+  /** Wagen c mit dv m/s näher kommen lassen, das Heck von … bis Meter vor Mini Adam; davor: was sonst dort fährt. Was kam: */
+  const naeher = (g, c, von, bis, { dv = 20, davor = [] } = {}) => {
+    const n = g.log.length;
+    g.traffic = { cars: [c, ...davor], shiftAt: (s) => verkehr.shiftAt(s) };
+    for (let d = von; d > bis; d -= dv / 20) {
+      c.s = g.player.s + d + c.len / 2;
+      g.tick(0);
+    }
+    g.traffic.cars = [];
+    for (let i = 0; i < 100; i++) g.tick(0);
+    return g.log.slice(n);
+  };
+  const gesagt = new Set();
+  for (let saat = 1; saat <= 60; saat++) {
+    const g = spiel(saat, 100);
+    g.player.x = [lkw.x - 3.75, lkw.x, lkw.x + 3.75][saat % 3];
+    for (const c of saat % 2 ? [lkw, bus] : [bus, lkw]) {
+      const firma = c.v.company;
+      const wo = `Saat ${saat}, „${firma}“`;
+      const t0 = g.t;
+      const dv = [5, 12, 20, 30][saat % 4];
+      const neu = naeher(g, c, 120, -40, { dv });
+      const f = T.wagen[firma].find((q) => q.z.join() === neu.map((e) => e.text).join());
+      ok(f && neu.every((e) => e.art === 'chat' && e.gag) && new Set(neu.map((e) => e.name)).size === neu.length, `${wo}: ${neu.map((e) => `${e.name}: ${e.text}`).join(' | ')}`);
+      gesagt.add(f);
+      // (so weit war das Heck, als die erste Zeile dastand)
+      const d = 120 - dv * ((neu[0]?.t ?? 0) - t0);
+      ok(d <= FAMILA.wagen.bis && d > 20, `${wo}: Der Chat erkennt ihn ${d.toFixed(0)} m vor Mini Adam`);
+      ok(!naeher(g, c, 120, -40, { dv }).length, `${wo}: Der Chat erkennt ihn ein zweites Mal`);
+    }
+    g.famila.reset(saat + 1000);
+    ok(naeher(g, lkw, 60, 0).length === 2, `Saat ${saat}: Im nächsten Stream erkennt ihn keiner mehr`);
+  }
+  for (const [firma, liste] of Object.entries(T.wagen)) for (const f of liste) ok(gesagt.has(f), `„${firma}“: „${f.z[0]}“ sagt nie jemand`);
+  // zu weit weg, hinter ihm oder in einer Szene: nichts; verdeckt: erst, wenn die Sicht frei ist
+  const neu = (x = lkw.x) => Object.assign(spiel(5, 100), { player: { s: 0, speed: 0, x } });
+  for (const [was, von, bis, stelle] of [
+    ['weit weg', 200, FAMILA.wagen.bis + 1], ['hinter ihm', -1, -60],
+    ['in der Folge', 60, 0, (g) => (g.tv = {})], ['am Lader', 60, 0, (g) => (g.charging = {})], ['im Funkloch', 60, 0, (g) => (g.funkloch = 99)],
+  ]) {
+    const g = neu();
+    stelle?.(g);
+    const l = naeher(g, lkw, von, bis);
+    ok(!l.length, `${was}: „${l[0]?.text}“`);
+  }
+  // ein anderer Lkw 12 m vor Mini Adam: auf derselben Spur verdeckt er den Transporter, auf der nächsten nicht
+  for (const [spur, sieht] of [[0, 0], [3.75, 2]]) {
+    const g = neu(bus.x);
+    hoch.x = bus.x + spur;
+    hoch.s = 12 + hoch.len / 2;
+    ok(naeher(g, bus, 60, 32, { davor: [hoch] }).length === sieht, `der Hausmeister, davor ein Lkw ${spur} m daneben: ${sieht ? 'Niemand' : 'Trotzdem'} erkennt ihn`);
+  }
+  // (und ein Pkw davor stört nicht: Darüber hinweg liest man ihn)
+  const flach = { s: 12, x: bus.x, len: 4.5, w: 1.9, v: { height: 1.5 } };
+  ok(naeher(neu(bus.x), bus, 60, 32, { davor: [flach] }).length === 2, 'ein Pkw verdeckt den Hausmeister');
+  // wäre in einem anderen Ort gerade die Frage nach La Famila dran, kommt sie erst, wenn das eine Weile her ist
+  {
+    const g = spiel(6, 5000);
+    g.hin(orte[0], 0);
+    g.player.s += 60;
+    g.player.x = lkw.x;
+    const da = naeher(g, lkw, FAMILA.wagen.bis - 1, 0);
+    ok(da.length === 2, `in ${orte[0].name} sagt der Chat zum Lkw: ${da.map((e) => e.text).join(' | ')}`);
+    while (g.log.length === 2 && g.t < 5200) g.tick(0);
+    const pause = g.log[2]?.t - da[0]?.t;
+    ok(pause >= FAMILA.wagen.ruhe - 1 && pause < FAMILA.wagen.ruhe + 5, `nach dem Lkw fragt ${pause?.toFixed(0)} s später jemand nach La Famila`);
+  }
+  // redet der Chat gerade über ein Ladenschild, wartet er damit
+  const g = neu();
+  g.traffic = { cars: [lkw], shiftAt: () => 0 };
+  lkw.s = 20 + lkw.len / 2;
+  g.famila.update(false);
+  ok(!g.later_.length, 'La Famila mitten im Gespräch über ein Ladenschild');
+  g.famila.update(true);
+  ok(g.later_.length === 2, 'danach erkennt ihn auch keiner');
+  Math.random = echt;
+}
+
+// --- 8. Im echten Spiel -------------------------------------------------------------------------------------------------
 {
   const S = makeStream({ seed: 4, start: GIFHORN.node, place: GIFHORN.i, endless: true });
   const { game, log } = S;

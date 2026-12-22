@@ -711,6 +711,15 @@ export const PIKTOGRAMME = {
     rund(c, F.rot, -0.07, -0.17, 0.095);
     eck(c, F.rot, [[-0.165, -0.17], [0.025, -0.17], [0.02, -0.08], [-0.05, 0.03], [-0.13, 0.1], [-0.08, -0.06]]);
   },
+  // der Hausmeister von La Famila: Sendemast und Funkwellen verboten, wie auf dem Schild neben ihm (world/xxl/lafamila.js)
+  funk(c) {
+    rund(c, F.rot, 0, 0, 0.5);
+    rund(c, F.weiss, 0, 0, 0.39);
+    for (const s of [-1, 1]) strich(c, F.tinte, 0.05, [[s * 0.09, 0.26], [0, -0.08]]);
+    rund(c, F.tinte, 0, -0.1, 0.055);
+    for (const r of [0.14, 0.24]) for (const w of [0, Math.PI]) bogen(c, F.tinte, 0.045, 0, -0.1, r, w - 0.72, w + 0.72);
+    strich(c, F.rot, 0.085, [[-0.29, -0.29], [0.29, 0.29]]);
+  },
   // „We never close“: Ladentür mit dem Schild „ZU“
   tuer(c) {
     kasten(c, F.balken, -0.32, -0.46, 0.64, 0.92, 0.02);

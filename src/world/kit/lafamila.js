@@ -1,7 +1,7 @@
 // Stadt-Baukasten, Teil Wahrzeichen: „La Famila“, der Supermarkt am Brunnenplatz von Gifhorn (Wunsch des Eigentümers,
 // 22.12.2026). Er ist die Rückwand des Hauptplatzes und damit das, was das Navi-Ziel im Stream wirklich war: ein
-// überdachter Parkplatz. Eine Parodie, kein Nachbau: der Name wie ein italienisches Familienlokal, grün, creme und
-// terrakotta, kein Logo und keine Farben einer echten Kette.
+// überdachter Parkplatz. Eine Parodie, kein Nachbau, ohne Logo und ohne die Farben einer echten Kette (Name und Farben:
+// models/lafamila.js).
 //
 // Alles daran stammt aus SkylineTV LIVE, aus Gifhorn am 28.09.2017 (youtu.be/XsAC2aZgJEk):
 // - der Parkplatz: „Krass, oder? Überdachter Parkplatz.“ (47:50), am 06.02.2022 war er wieder das Navi-Ziel (Wiki)
@@ -22,18 +22,14 @@ import { LAMP_OFF } from './street.js';
 import { landmark } from './wahrzeichen-liste.js';
 import { CAR_TYPES } from '../../models/vehicles.js';
 import { parkNetze } from '../../models/autobau.js';
+import { FARBEN, nameszug, parkplatzZeile } from '../../models/lafamila.js';
+import { css } from '../../models/piktogramme.js';
 import { SCHRIFTEN, setze } from '../../schriftsatz.js';
 import { ohneWurf } from '../../util.js';
 import { sunUniforms } from '../../curve.js';
 
 /** Der Ort, in dem La Famila steht (Schlüssel der Karte). */
 export const LAFAMILA_ORT = 'Gifhorn';
-
-/** Farben der Tafeln (auch die des Pylons). */
-export const FARBEN = { creme: PAL.chalk, gruen: PAL.fir, ton: PAL.roof[1], blau: PAL.signBlue };
-const css = (hex) => '#' + hex.toString(16).padStart(6, '0');
-/** Der Schriftzug, schräg und mit Serifen wie über einem Familienlokal. */
-const kursiv = (px) => `italic bold ${px}px Georgia, "Times New Roman", serif`;
 
 /** Maße (m): der Parkplatz vorn, dahinter der Markt; z = 0 ist die Rückkante des Brunnenplatzes. */
 const M = {
@@ -296,34 +292,6 @@ const rahmen = (ctx, w, h, grund, rand, dick) => {
   ctx.fillStyle = css(grund);
   ctx.fillRect(dick, dick, w - 2 * dick, h - 2 * dick);
 };
-
-/** Der Name, darunter ein Strich und der Spruch (auch auf dem Pylon). [x, y, w, h]: das Feld auf der Leinwand. */
-export function nameszug(ctx, [x, y, w, h], spruch) {
-  const oben = spruch ? 0.7 : 1;
-  setze(ctx, 'La Famila', [x, y, w, h * oben], { schrift: kursiv, farbe: css(FARBEN.gruen), max: h * oben });
-  if (!spruch) return;
-  ctx.fillStyle = css(FARBEN.ton);
-  ctx.fillRect(x + w * 0.2, y + h * 0.73, w * 0.6, Math.max(2, h * 0.022));
-  setze(ctx, spruch, [x, y + h * 0.78, w, h * 0.2], { schrift: SCHRIFTEN.serif, farbe: css(FARBEN.ton), max: h * 0.2 });
-}
-
-/** Weißes P auf Blau unter einem kleinen Dach, daneben Text in Creme auf Grün (die Blende des Vordachs). */
-export function parkplatzZeile(ctx, [x, y, w, h], text) {
-  const s = h * 0.86;
-  const py = y + (h - s) / 2;
-  ctx.fillStyle = css(FARBEN.blau);
-  ctx.fillRect(x, py, s, s);
-  ctx.strokeStyle = '#ffffff';
-  ctx.lineWidth = s * 0.07;
-  ctx.lineJoin = 'round';
-  ctx.beginPath();
-  ctx.moveTo(x + s * 0.14, py + s * 0.34);
-  ctx.lineTo(x + s * 0.5, py + s * 0.12);
-  ctx.lineTo(x + s * 0.86, py + s * 0.34);
-  ctx.stroke();
-  setze(ctx, 'P', [x, py + s * 0.3, s, s * 0.66], { farbe: '#ffffff', max: s * 0.72 });
-  setze(ctx, text, [x + s * 1.3, y, w - s * 1.3, h], { schrift: SCHRIFTEN.rund, farbe: css(FARBEN.creme), max: h * 0.8, links: true });
-}
 
 landmark('laFamila', {
   places: [LAFAMILA_ORT], slot: 'square', title: 'La Famila',

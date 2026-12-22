@@ -84,6 +84,10 @@ export const SPEDITIONEN = [
   // aus der zweiten Folge, 2015: „Erikas Testkanal hat nur noch 162 Abonnenten. Letzten Monat haben die einen ganzen Abonnenten
   // verloren. Ich glaube, das hängt damit zusammen, dass sie Erikas Testkanal mit Apostroph geschrieben haben.“
   { n: 'Erika’s Testkanal', s: 'Letzten Monat einen ganzen Abonnenten verloren', bg: '#fdfbf5', fg: '#23406e', bild: 'testbild', art: 'bild', q: 'bR_KNw2caaE?t=70 5LuiPJK5fo4?t=82' },
+  // Im ersten Stream aus Gifhorn wollte der Chat unbedingt in den Supermarkt, und Adam staunte davor: „Krass, oder?
+  // Überdachter Parkplatz.“ Im Spiel steht der Markt am Brunnenplatz von Gifhorn (world/kit/lafamila.js), sein Lkw fährt
+  // überall
+  { n: 'La Famila', s: 'Krass, oder? Überdachter Parkplatz.', bg: '#f4efe4', fg: '#205439', art: 'laFamila', q: 'XsAC2aZgJEk?t=2870' },
 ];
 
 /** Heckportale der Sattelzüge, unabhängig von der Firma (wer dahinter hängt, liest genau das). */
@@ -181,6 +185,9 @@ export const TRANSPORTER = [
   // Adams Beruf an einem Abend in München: „Ich bin so ein Typ, der bei der Qualitätssicherung für Schilder arbeitet. Und dann
   // gucke ich halt immer, ob die richtig sind … Und da sind halt ganz viele Apostrophe dabei.“
   { n: 'Qualitätssicherung für Schilder', s: 'Da sind halt ganz viele Apostrophe dabei', bg: '#fdfbf5', fg: '#1d4f8a', ak: '#e5483a', lack: 0xc3c8ce, bild: 'lupe', q: '3NLWznkppoM?t=356 jxYlIGuXPlo?t=4673' },
+  // Der Hausmeister des Supermarkts in Gifhorn verlangte 2019, dass Adam die Kamera ausmacht und alles löscht: „Sie löschen
+  // jetzt alle Frequenzen!“ Im Spiel steht er vor La Famila (world/xxl/lafamila.js), sein Wagen fährt überall
+  { n: 'Der Hausmeister', s: 'Sie löschen jetzt alle Frequenzen!', bg: '#f4efe4', fg: '#205439', ak: '#205439', lack: 0x3f7f5f, bild: 'funk', platte: 'FR-EQ 1', q: 'ptA5QyqOMfQ?t=7648' },
 ];
 
 /** Wohnmobile: ein Band auf beiden Seiten, dieselbe Zeile am Heck. */
@@ -335,6 +342,8 @@ export const KENNZEICHEN = [
   { t: 'RE-GI 3', q: 'XPobwL75B_Q?t=4356' },
   // „145 Eskalatoren sind gerade live dabei.“
   { t: 'ES-KA 145', q: 'jn-wmgW15JA?t=16158' },
+  // der Hausmeister von La Famila: „Sie löschen jetzt alle Frequenzen!“
+  { t: 'FR-EQ 1', q: 'ptA5QyqOMfQ?t=7648' },
 ];
 
 /**
