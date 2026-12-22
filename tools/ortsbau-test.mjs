@@ -14,16 +14,21 @@
 //      sind dicht (am Ladepark lagen Rasen und Verteilerkasten hinten in einer Ebene, das Surfbrett hatte unten keine Fläche,
 //      über den Rädern sah man durch das Blech). An den Häusern ist aus dem Wagen nichts offen, was breiter als ein Strich ist
 //      (den Markisen fehlten die Wangen, der Dachreiter des Rathauses schwebte über der Schräge).
+//   7. Runde 62: Kein Dreieck eines Wahrzeichens kehrt seinen Normalen den Rücken (durch die Flanke des Tafelbergs sah man den
+//      Himmel). Am Straßenrand und an den Brunnen hängt auch nichts Kleines in der Luft (die Armlehnen der Parkbank, der Eimer
+//      des Ziehbrunnens), auch nicht an den Brunnenfiguren, und kein Rohr endet offen neben dem, was es halten soll (die
+//      Schutzbügel der Straßenbäume).
 // node tools/ortsbau-test.mjs [Teil des Namens]      ZEIGE=1 nennt alle Werte über null
 import { readFileSync } from 'node:fs';
 import { installDom } from './lib/fakedom.mjs';
-import { flaechen, blick, schwebt } from './lib/ebenen.mjs';
+import { flaechen, blick, schwebt, verkehrt, freieEnden } from './lib/ebenen.mjs';
 
 installDom();
 const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { Bau } = await import('../src/world/kit/citycore.js');
 const { turm } = await import('../src/world/kit/ortsbild-bau.js');
+const { FIGURES, placeFigure } = await import('../src/world/kit/brunnenfiguren.js');
 const city = createCityKit(W);
 const kit = city.landmarks;
 
@@ -58,6 +63,8 @@ for (const n of namen) {
     const { w, d, h } = geo.info;
     const ziel = [0, h * 0.45, -d / 2];
     const wer = `${n} (${fern ? 'Fernform' : 'Nahform'})`;
+    const falsch = verkehrt(geo);
+    ok(!falsch.m2, `${wer}: ${Math.round(falsch.m2)} m² zeigen ihre Rückseite nach außen bei ${falsch.wo}`);
     let flimmert = { flimmert: 0 };
     let hohl = 0;
     for (const o of fern ? FERN : NAH) {
@@ -165,6 +172,35 @@ for (const k of ['town', 'street', 'rest', 'terminal']) for (const n of city[k].
   stuecke++;
   ok(s.gross <= 0.65, `${n}: ein Teil von ${s.gross.toFixed(1)} m hängt in der Luft bei ${s.wo}`);
 }
+// Dasselbe für Kleinteile, enger gesucht. HAENGT: der Kranz aus Brezelteig am Rand der Markise und die Lampe in der
+// Glühweinhütte (ihre Aufhängung ist nicht gezeichnet).
+const HAENGT = new Set(['stallBakery', 'xmasGluehwein', 'xmasGluehweinWarm']);
+let klein = 0;
+for (const k of ['street', 'fountains']) for (const n of city[k].list()) {
+  if ((nur && !n.includes(nur)) || TEIL.has(n) || HAENGT.has(n) || city[k].info(n).h < 0.5) continue;
+  const geo = city[k].geo(n, false);
+  if (!geo) continue;
+  const tris = flaechen(geo);
+  const s = schwebt(tris, 0.04);
+  klein++;
+  ok(s.gross <= 0.15, `${n}: ein Teil von ${(s.gross * 100).toFixed(0)} cm hängt in der Luft bei ${s.wo}`);
+  if (k !== 'street') continue;
+  // Rohre bis 6 cm Halbmesser auf Augenhöhe und darunter
+  const enden = freieEnden(tris).filter((e) => e.r < 0.06 && Number(e.wo.split(' / ')[1]) < 2.2);
+  ok(!enden.length, `${n}: ${enden.length} Rohre enden offen in der Luft, eins bei ${enden[0]?.wo}`);
+}
+// Und jede Brunnenfigur für sich, noch feiner (die Weltkugel in Pont-de-l'Isère hatte einen losen Ring, der Ritter hielt
+// seinen Schild 4 cm neben der Hand). STERNE: der Kranz um den Kopf.
+const STERNE = new Set(['madonna', 'nepomuk']);
+let figuren = 0;
+for (const id of Object.keys(FIGURES)) {
+  if ((nur && !id.includes(nur)) || STERNE.has(id)) continue;
+  const b = new Bau({ lod: 0, zu: true });
+  placeFigure(b, id, 0, 0, 0);
+  const s = schwebt(flaechen({ fixed: b.F.geometry(), tint: b.T.geometry(), gloss: b.G.geometry(), light: b.L.geometry() }), 0.02);
+  figuren++;
+  ok(s.gross <= 0.06, `Brunnenfigur ${id}: ein Teil von ${(s.gross * 100).toFixed(0)} cm hängt in der Luft bei ${s.wo}`);
+}
 if (!nur || 'lampBanner'.includes(nur)) {
   const vorn = Math.max(...flaechen(city.street.geo('lampBanner', false)).flatMap((t) => t.p.map((q) => q[2])));
   ok(vorn > -0.03, `lampBanner: Die Ausleger der Fahne enden ${(-vorn * 100).toFixed(0)} cm vor der Achse des Masts, der hier nur 5 bis 10 cm dick ist`);
@@ -177,5 +213,5 @@ if (!nur || 'lampBanner'.includes(nur)) {
   ok(oben.filter((y) => Math.abs(y - 1) < 0.01).length === 2, 'der Öffnung über dem Fuß fehlt die Schwelle');
 }
 
-console.log(`ortsbau-test: ${namen.length} Wahrzeichen und Ortsbilder, ${tore.size} Tortürme, ${haeuser.length} Häuser, ${ringsum} Stücke am Straßenrand ringsum, ${stuecke} Stücke in der Luft gesucht, ${checks} Prüfungen, ${fails} Fehler`);
+console.log(`ortsbau-test: ${namen.length} Wahrzeichen und Ortsbilder, ${tore.size} Tortürme, ${haeuser.length} Häuser, ${ringsum} Stücke am Straßenrand ringsum, ${stuecke} Stücke, an ${klein} und an ${figuren} Brunnenfiguren auch Kleines in der Luft gesucht, ${checks} Prüfungen, ${fails} Fehler`);
 process.exit(fails ? 1 : 0);

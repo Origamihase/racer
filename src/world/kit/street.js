@@ -722,8 +722,10 @@ prop('benchPark', 'seat', (b) => {
     F.rod([s * (w / 2 - 0.15), 0, 0.22], [s * (w / 2 - 0.15), 0.42, 0.12], 0.035, GREEN_IRON, { seg: 6 });
     F.rod([s * (w / 2 - 0.15), 0, -0.22], [s * (w / 2 - 0.15), 0.42, -0.14], 0.035, GREEN_IRON, { seg: 6 });
     F.rod([s * (w / 2 - 0.15), 0.42, 0.18], [s * (w / 2 - 0.15), 0.42, -0.22], 0.03, GREEN_IRON, { seg: 6 });
-    F.rod([s * (w / 2 - 0.15), 0.42, -0.2], [s * (w / 2 - 0.15), 0.86, -0.32], 0.03, GREEN_IRON, { seg: 6 });
-    F.rod([s * (w / 2 - 0.15), 0.62, 0.18], [s * (w / 2 - 0.15), 0.62, 0.02], 0.025, GREEN_IRON, { seg: 6 });
+    F.rod([s * (w / 2 - 0.15), 0.42, -0.2], [s * (w / 2 - 0.15), 0.86, -0.32], 0.03, GREEN_IRON, { seg: 6, caps: true });
+    // Armlehne von der Rückenstrebe zur Stütze über dem Vorderbein (bis zum 22.12.2026 hing dort ein Stück von 16 cm frei)
+    F.rod([s * (w / 2 - 0.15), 0.42, 0.13], [s * (w / 2 - 0.15), 0.63, 0.18], 0.025, GREEN_IRON, { seg: 6 });
+    F.rod([s * (w / 2 - 0.15), 0.63, 0.18], [s * (w / 2 - 0.15), 0.63, -0.257], 0.025, GREEN_IRON, { seg: 6 });
     F.ball(s * (w / 2 - 0.15), 0.64, 0.18, 0.04, GREEN_IRON, { ws: 6, hs: 4 });
   }
   for (let i = 0; i < 4; i++) F.rbox(0, 0.42, 0.14 - i * 0.1, w, 0.04, 0.085, 0.02, CITY.wood, { seg: 2, k: 1 - (i % 2) * 0.05 });
@@ -885,7 +887,9 @@ function streetTree(b, crown, tall) {
   // Gitterstäbe neben der Baumscheibe (nicht durch den Stamm), Schutzbügel 7 cm dick
   if (near) for (const x of [-0.6, 0.6]) G.box(x, 0.06, 0, 0.05, 0.004, 1.4, mix(IRON, 0x000000, 0.3), { skip: 'b' });
   F.disc(0, 0.062, 0, 0.3, PAL.earth, { up: true, seg: 8 });
-  if (near) for (const s of [-1, 1]) b.xf([0, 0, s * 0.62], [Math.PI / 2, 0, Math.PI / 2], 1, () => F.torus(0, 0, 0, 0.45, 0.035, POLE, { seg: 6, tube: 4, a0: 0, a1: Math.PI }));
+  // (die Bügel stehen quer vor und hinter dem Stamm, beide Enden im Boden. Bis zum 22.12.2026 lagen sie um 90° gekippt:
+  // ein Ende unter der Straße, das andere offen in der Luft – Code-Audit 11, R62-L4)
+  if (near) for (const s of [-1, 1]) b.xf([0, 0, s * 0.62], [0, Math.PI / 2, Math.PI / 2], 1, () => F.torus(0, 0, 0, 0.45, 0.035, POLE, { seg: 6, tube: 4, a0: 0, a1: Math.PI }));
   if (tall) {
     // Säulenbaum: schlanke, hohe Krone aus vier gegeneinander versetzten Polstern, der Stamm läuft bis hinein
     baumStamm(b, 0, 0, 0, 4.4, { r: 0.13, schwung: [0.06, 0.04] });
@@ -1161,7 +1165,7 @@ prop('snackBooth', 'fair', (b) => {
   const w = 4.2;
   const d = 2.6;
   T.rbox(0, 0, -d / 2, w, 2.4, d, 0.25, 0xffffff, { seg: 3, prof: [[0, 0], [0, 2.4]], top: false, ks: [0.86, 1] });
-  F.rbox(0, 2.4, -d / 2, w + 0.3, 0.25, d + 0.3, 0.3, PAL.frame, { seg: 3 });
+  F.rbox(0, 2.4, -d / 2, w + 0.3, 0.25, d + 0.3, 0.3, PAL.frame, { seg: 3, bottom: true });
   // Klappe, Theke, Schild mit Zuckerwatte-Wolke
   G.rect(0, 1.0, 0.004, w - 0.8, 1.15, mix(CITY.ink, PAL.glassDark, 0.3));
   F.rbox(0, 0.95, 0.15, w - 0.6, 0.08, 0.4, 0.04, PAL.frame, { seg: 2 });

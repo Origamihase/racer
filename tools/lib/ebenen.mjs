@@ -289,3 +289,95 @@ export function flimmern(tris, augen, boden = 0) {
   }
   return best;
 }
+
+/**
+ * Dreiecke ab `ab` m², die ihren eigenen Normalen den Rücken kehren: Das Spiel zeichnet sie nur von der falschen Seite, von
+ * außen ist dort ein Loch. teile wie bei flaechen: { m2, wo }.
+ */
+export function verkehrt(teile, ab = 1) {
+  const aus = { m2: 0, wo: '' };
+  for (const geo of Object.values(teile)) {
+    if (!geo?.attributes?.normal) continue;
+    const P = geo.attributes.position.array;
+    const N = geo.attributes.normal.array;
+    for (let i = 0; i < P.length; i += 9) {
+      const p = [0, 3, 6].map((k) => [P[i + k], P[i + k + 1], P[i + k + 2]]);
+      const n = cross(sub(p[1], p[0]), sub(p[2], p[0]));
+      const m2 = Math.hypot(...n) / 2;
+      if (m2 < ab || dot(n, [0, 1, 2].map((k) => N[i + k] + N[i + k + 3] + N[i + k + 6])) > -0.1 * m2) continue;
+      if (!aus.m2) aus.wo = p[0].map((v) => v.toFixed(1)).join(' / ');
+      aus.m2 += m2;
+    }
+  }
+  return aus;
+}
+
+/**
+ * Offene Enden von Rohren, die frei in der Luft stehen: Ringe aus Kanten, an denen nur ein Dreieck hängt, zwischen r0 und
+ * 30 cm groß, ohne etwas davor. Nicht dabei: Enden im Inneren eines anderen Teils (Äste in der Krone, Pfosten im Sockel),
+ * dicht am Boden und solche, die nach unten schauen. Ergebnis: [{ wo, r }], r in Metern.
+ */
+export function freieEnden(tris, r0 = 0.03) {
+  const nummer = new Map();
+  const ecken = [];
+  const nr = (p) => {
+    const s = p.map((v) => Math.round(v * 5000)).join();
+    let i = nummer.get(s);
+    if (i === undefined) {
+      nummer.set(s, (i = ecken.length));
+      ecken.push(p);
+    }
+    return i;
+  };
+  const kanten = new Map();
+  const q = tris.map((t) => t.p.map(nr));
+  for (const d of q) for (let i = 0; i < 3; i++) {
+    const [a, b] = [d[i], d[(i + 1) % 3]];
+    if (a !== b) kanten.set(Math.min(a, b) + ' ' + Math.max(a, b), (kanten.get(Math.min(a, b) + ' ' + Math.max(a, b)) ?? 0) + 1);
+  }
+  const rand = new Map();
+  for (const [k, n] of kanten) {
+    if (n > 1) continue;
+    const [a, b] = k.split(' ').map(Number);
+    for (const [x, y] of [[a, b], [b, a]]) rand.set(x, [...(rand.get(x) ?? []), y]);
+  }
+  const fertig = new Set();
+  const aus = [];
+  for (const start of rand.keys()) {
+    if (fertig.has(start)) continue;
+    const ring = [start];
+    fertig.add(start);
+    for (const a of ring) for (const b of rand.get(a)) if (!fertig.has(b)) {
+      fertig.add(b);
+      ring.push(b);
+    }
+    if (ring.length < 3 || ring.length > 40 || ring.some((v) => rand.get(v).length !== 2)) continue;
+    const mitte = [0, 1, 2].map((k) => ring.reduce((s, v) => s + ecken[v][k], 0) / ring.length);
+    const ab = ring.map((v) => Math.hypot(...sub(ecken[v], mitte)));
+    const r = Math.max(...ab);
+    if (r < r0 || r > 0.3 || Math.min(...ab) < 0.3 * r || mitte[1] < 0.05) continue;
+    // wohin die Öffnung schaut: weg von den Dreiecken, die an ihr hängen
+    // (liegen sie quer dazu, ist es kein Rohr, sondern der Rand einer Platte)
+    const am = new Set(ring);
+    const haengt = tris.filter((t, i) => q[i].some((v) => am.has(v)));
+    const innen = [0, 1, 2].map((k) => haengt.reduce((s, t) => s + (t.p[0][k] + t.p[1][k] + t.p[2][k]) / 3, 0) / haengt.length);
+    const l = Math.hypot(...sub(mitte, innen));
+    const nach = sub(mitte, innen).map((v) => v / l);
+    if (l < 0.2 * r || nach[1] < -0.5 || haengt.some((t) => Math.abs(dot(t.n, nach)) > 0.7)) continue;
+    // was liegt davor? eine Rückseite: das Ende steckt in einem Körper; eine Vorderseite näher als 1,6 r: sie deckt es ab
+    let weit = Infinity;
+    let drin = false;
+    for (const [i, t] of tris.entries()) {
+      const nenner = dot(t.n, nach);
+      if (Math.abs(nenner) < 1e-6 || q[i].some((v) => am.has(v))) continue;
+      const s = dot(t.n, sub(t.p[0], mitte)) / nenner;
+      if (s < 1e-4 || s >= weit) continue;
+      const x = mitte.map((v, k) => v + nach[k] * s);
+      if ([0, 1, 2].some((k) => dot(cross(sub(t.p[(k + 1) % 3], t.p[k]), sub(x, t.p[k])), t.n) < -1e-9)) continue;
+      weit = s;
+      drin = nenner > 0;
+    }
+    if (!drin && weit > 1.6 * r) aus.push({ wo: mitte.map((v) => v.toFixed(2)).join(' / '), r });
+  }
+  return aus;
+}

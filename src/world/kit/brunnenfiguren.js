@@ -56,6 +56,19 @@ function cape(b, P, col, len = 1) {
 }
 
 /**
+ * Kapuze oder Schleier: eine Kugelschale um den Kopf, nach hinten gekippt. Das Gesicht bleibt frei, der Rand läuft vom
+ * Scheitel hinter den Wangen in den Nacken. (Bis zum 22.12.2026 saß sie gerade und lag auch über dem Gesicht.)
+ */
+function kapuze(b, P, col) {
+  b.xf(P.head, [-0.95, 0, 0], 1, () => b.F.ball(0, 0, 0, P.hr * 1.15, col, { ws: 12, hs: 6, lat: [-0.12, Math.PI / 2], bottom: true }));
+}
+
+/** Henkel über einem Korb mit dem Rand in Höhe y, Mitte (0, z), Halbmesser r; h: Höhe über dem Rand. */
+function henkel(b, y, z, r, h, dick) {
+  b.xf([0, y, z], [-Math.PI / 2, 0, 0], [1, 1, h / r], () => b.F.torus(0, 0, 0, r, dick, WOOD, { seg: 8, tube: 3, a0: -Math.PI / 2, a1: Math.PI / 2 }));
+}
+
+/**
  * Stoffbahn um den Körper (Mantel, Schürze, Tasche): ein Stück Kegel, von beiden Seiten zu sehen. Von vorn sieht man neben
  * den Beinen das Futter: dieselbe Bahn rückwärts gewickelt. Ohne sie fehlte der Stoff dort, und man sah durch ihn
  * hindurch (Audit 11 R58-B2).
@@ -119,7 +132,7 @@ FIG.bergmann = {
         bb.F.rod([0, 0.08 * s, 0.02 * s], [0, -0.3 * s, 0.1 * s], 0.018 * s, WOOD, { seg: 5 });
         bb.F.rbox(0, -0.34 * s, 0.1 * s, 0.16 * s, 0.08 * s, 0.08 * s, 0.02 * s, IRON, { seg: 1 });
       });
-      bb.G.disc(0, P.head[1] + P.hr * 0.5, P.head[2] + P.hr * 1.13, 0.05 * s, GOLD, { seg: 8 });
+      bb.F.rod([0, P.head[1] + P.hr * 0.5, P.head[2] + P.hr * 0.9], [0, P.head[1] + P.hr * 0.5, P.head[2] + P.hr * 1.15], 0.05 * s, GOLD, { seg: 8, caps: true });
       bahn(bb, P.neckY - 0.66 * s, -0.04 * s, [[0.24 * s, 0], [0.24 * s, 0.26 * s]], 0x2f2a28, { seg: 8, a0: Math.PI / 2 + 0.4, a1: Math.PI * 1.5 - 0.4 });
     });
   },
@@ -133,6 +146,7 @@ FIG.winzer = {
       inHand(bb, P, 0, () => grapes(bb, 0, 0.02 * s, 0.02 * s, s * 1.2));
       // Kiepe (Rückentrage) mit Trauben
       bb.F.lathe(0, P.neckY - 0.55 * s, -0.3 * s, [[0.13 * s, 0], [0.2 * s, 0.42 * s], [0.18 * s, 0.44 * s]], WOOD, { seg: 8, top: false, bottom: true, ks: [0.85, 1, 0.9] });
+      bb.F.disc(0, P.neckY - 0.12 * s, -0.3 * s, 0.195 * s, mix(WOOD, INK, 0.4), { up: true, seg: 8 });
       for (let i = 0; i < 4; i++) bb.F.ball(Math.sin(i * 1.7) * 0.08 * s, P.neckY - 0.08 * s, -0.3 * s + Math.cos(i * 1.7) * 0.08 * s, 0.07 * s, 0x7b4fa0, { ws: 6, hs: 4 });
       bahn(bb, P.neckY - 0.58 * s, 0, [[0.205 * s, -0.12 * s], [0.238 * s, 0.3 * s]], 0x4f7f4a, { seg: 8, a0: -0.95, a1: 0.95 });
     });
@@ -149,7 +163,7 @@ FIG.marktfrau = {
       inHand(bb, P, 1, () => {
         bb.F.lathe(0, -0.2 * s, 0.06 * s, [[0.13 * s, 0], [0.18 * s, 0.16 * s], ...(b.zu ? [[0.165 * s, 0.16 * s], [0.13 * s, 0.03 * s], [0, 0.03 * s]] : [])], WOOD, { seg: 10, top: false, bottom: true });
         for (let i = 0; i < 5; i++) bb.F.ball(Math.sin(i * 1.3) * 0.08 * s, -0.03 * s, 0.06 * s + Math.cos(i * 1.3) * 0.08 * s, 0.055 * s, i % 2 ? PAL.red : 0x8cc04a, { ws: 6, hs: 4 });
-        bb.F.torus(0, 0.02 * s, 0.06 * s, 0.16 * s, 0.012 * s, WOOD, { seg: 8, tube: 3, a0: -1.4, a1: 1.4 });
+        henkel(bb, -0.05 * s, 0.045 * s, 0.17 * s, 0.09 * s, 0.012 * s);
       });
       bahn(bb, P.neckY - 0.78 * s, 0, [[0.27 * s, 0], [0.235 * s, 0.4 * s]], WHITE, { seg: 8, a0: -0.8, a1: 0.8 });
     });
@@ -252,7 +266,7 @@ FIG.ritter = {
         bb.F.rod([0, -0.08 * s, 0], [0, 0.05 * s, 0], 0.02 * s, WOOD, { seg: 5 });
       });
       const h = P.hands[1];
-      bb.at(h[0] - 0.04 * s, h[1] + 0.22 * s, h[2] + 0.12 * s, -0.25, () => bb.F.extrude(shieldPts(0.34 * s, 0.42 * s), 0, 0.03 * s, PAL.red));
+      bb.at(h[0] - 0.04 * s, h[1] + 0.22 * s, h[2] + 0.065 * s, -0.25, () => bb.F.extrude(shieldPts(0.34 * s, 0.42 * s), 0, 0.03 * s, PAL.red));
     });
   },
 };
@@ -341,16 +355,16 @@ FIG.narr = {
 FIG.rotkaeppchen = {
   name: 'Rotkäppchen', h: 1.36,
   draw(b) {
-    person(b, { s: 0.82, pose: 'stand', dress: true, hair: { style: 'pony', col: 0xc9a24e }, shoe: 0x5a4a42 }, (bb, P) => {
+    person(b, { s: 0.82, pose: 'stand', dress: true, hair: { style: 'bob', col: 0xc9a24e }, shoe: 0x5a4a42 }, (bb, P) => {
       const s = P.s;
       // rote Kapuze mit Umhang, Korb mit Kuchen und Wein
-      bb.F.ball(P.head[0], P.head[1] + 0.01 * s, P.head[2] - 0.03 * s, P.hr * 1.12, PAL.red, { ws: 12, hs: 5, lat: [-0.5, Math.PI / 2], sz: 0.95 });
+      kapuze(bb, P, PAL.red);
       cape(bb, P, PAL.red, 0.75);
       inHand(bb, P, 1, () => {
-        bb.F.lathe(0, -0.18 * s, 0.07 * s, [[0.11 * s, 0], [0.15 * s, 0.14 * s]], WOOD, { seg: 10, top: false, bottom: true });
+        bb.F.lathe(0, -0.18 * s, 0.07 * s, [[0.11 * s, 0], [0.15 * s, 0.14 * s], [0.135 * s, 0.14 * s], [0.1 * s, 0.03 * s], [0, 0.03 * s]], WOOD, { seg: 10, top: false, bottom: true });
         bb.F.box(0, -0.04 * s, 0.07 * s, 0.22 * s, 0.03 * s, 0.2 * s, WHITE);
         bb.F.rod([0.04 * s, -0.04 * s, 0.07 * s], [0.06 * s, 0.1 * s, 0.07 * s], 0.025 * s, 0x4f7f4a, { seg: 5, caps: true });
-        bb.F.torus(0, 0.02 * s, 0.07 * s, 0.14 * s, 0.01 * s, WOOD, { seg: 8, tube: 3, a0: -1.4, a1: 1.4 });
+        henkel(bb, -0.05 * s, 0.05 * s, 0.14 * s, 0.09 * s, 0.01 * s);
       });
     });
   },
@@ -407,7 +421,7 @@ FIG.madonna = {
     person(b, { pose: 'stand', dress: true, hair: { style: 'bob', col: HAIR }, shoe: SKIN }, (bb, P) => {
       const s = P.s;
       // Schleier und Mantel in Blau, Sternenkranz, langes Gewand
-      bb.F.ball(P.head[0], P.head[1] + 0.02 * s, P.head[2] - 0.03 * s, P.hr * 1.12, 0x3f6fb8, { ws: 12, hs: 5, lat: [-0.7, Math.PI / 2], sz: 0.95 });
+      kapuze(bb, P, 0x3f6fb8);
       cape(bb, P, 0x3f6fb8, 1.05);
       bb.T.lathe(0, 0.03 * s, 0, [[0.27 * s, 0], [0.27 * s, 0.3 * s]], WHITE, { seg: 10, top: false });
       const n = b.lod === 0 ? 8 : 0;
@@ -597,7 +611,7 @@ FIG.hirsch = {
     F.rod([0, 0.36, 0.22], [0, 0.72, 0.3], 0.09, col, { seg: 8, r1: 0.07 });
     F.ball(0, 0.78, 0.33, 0.1, col, { ws, hs: 6, sz: 1.5 });
     F.ball(0, 0.75, 0.47, 0.045, INK, { ws: 6, hs: 4 });
-    for (const [x, z] of [[0.14, 0.24], [-0.14, 0.24]]) F.rod([x, 0.12, z], [x, 0.04, z + 0.2], 0.045, col, { seg: 6, caps: true });
+    for (const [x, z] of [[0.14, 0.24], [-0.14, 0.24]]) F.rod([x, 0.17, z - 0.14], [x, 0.04, z + 0.2], 0.045, col, { seg: 6, caps: true });
     for (const k of [-1, 1]) {
       F.ball(k * 0.1, 0.86, 0.3, 0.05, col, { ws: 6, hs: 3, sx: 1.6, sy: 0.6 });
       const base = [k * 0.05, 0.86, 0.3];
@@ -627,7 +641,7 @@ FIG.hahn = {
     // Schwanzfedern im Bogen
     for (let i = 0; i < 5; i++) {
       const a = -0.6 + i * 0.32;
-      F.rod([0, 0.48, -0.26], [Math.sin(a) * 0.08, 0.48 + Math.cos(a) * 0.34, -0.36 - Math.cos(a) * 0.12], 0.035, [0x2f5f4a, 0x3a3f47, 0xb5523b][i % 3], { seg: 5, r1: 0.012 });
+      F.rod([Math.sin(a) * 0.03, 0.48, -0.26 + i * 0.008], [Math.sin(a) * 0.08, 0.48 + Math.cos(a) * 0.34, -0.36 - Math.cos(a) * 0.12], 0.035, [0x2f5f4a, 0x3a3f47, 0xb5523b][i % 3], { seg: 5, r1: 0.012 });
     }
     for (const k of [-1, 1]) {
       F.rod([k * 0.08, 0.24, 0], [k * 0.08, 0.02, 0.02], 0.022, 0xf2c230, { seg: 5 });
@@ -649,7 +663,7 @@ FIG.fisch = {
     F.extrude([[0, 0], [0.18, -0.16], [0.16, 0.02], [0, 0.08], [-0.16, 0.02], [-0.18, -0.16]], -0.025, 0.025, col, {});
     F.ball(0, 0.88, 0.1, 0.07, mix(col, INK, 0.4), { ws: 8, hs: 4, sz: 0.5 });
     for (const k of [-1, 1]) F.ball(k * 0.12, 0.56, 0.04, 0.07, mix(col, 0xffffff, 0.2), { ws: 6, hs: 3, sx: 0.4, sy: 1.6 });
-    if (b.lod === 0) eyes(b, [0, 0.76, 0.04], 0.13, [0, 0.1, 1], 0.9, 0.022);
+    if (b.lod === 0) eyes(b, [0, 0.76, 0.04], 0.092, [0, 0.1, 1], 0.9, 0.022);
   },
 };
 
@@ -685,7 +699,7 @@ FIG.ochse = {
     for (const k of [-1, 1]) {
       F.rod([k * 0.12, 0.66, 0.3], [k * 0.3, 0.86, 0.28], 0.04, 0xf2efe6, { seg: 6, r1: 0.012 });
       F.ball(k * 0.18, 0.6, 0.26, 0.05, col, { ws: 6, hs: 3, sx: 1.6, sy: 0.5 });
-      F.rod([k * 0.18, 0.12, 0.2], [k * 0.18, 0.05, 0.42], 0.06, col, { seg: 6, caps: true });
+      F.rod([k * 0.18, 0.15, 0.1], [k * 0.18, 0.05, 0.42], 0.06, col, { seg: 6, caps: true });
       F.ball(k * 0.04, 0.47, 0.53, 0.018, INK, { ws: 5, hs: 3 });
     }
     if (b.lod === 0) eyes(b, [0, 0.56, 0.3], 0.17, [0, 0.1, 1], 0.5, 0.02);
@@ -734,8 +748,15 @@ FIG.kogge = {
     F.extrude([[0.38, 0.3], [0.52, 0.3], [0.55, 0.42], [0.38, 0.42]], -0.15, 0.15, hull, {});
     F.box(0, 0.06, 0, 0.8, 0.08, 0.2, mix(hull, INK, 0.3));
     F.rod([0, 0.3, 0], [0, 1.24, 0], 0.025, WOOD, { seg: 6 });
-    b.xf([0, 0.78, 0.06], [0, 0, 0], [1, 1, 0.35], () => F.ball(0, 0, 0, 0.36, 0xf6f2e8, { ws: 10, hs: 6, lat: [-0.9, 0.9], sy: 1.2, a0: -1.0, a1: 1.0 }));
-    if (b.lod === 0) for (const y of [0.66, 0.9]) F.box(0, y, 0.15, 0.62, 0.06, 0.02, PAL.red);
+    // (das Segel hängt an der Rah vor dem Mast und ist von beiden Seiten zu sehen)
+    b.xf([0, 0.78, -0.03], [0, 0, 0], [1, 1, 0.35], () => {
+      for (const k of [1, -1]) {
+        const tuch = (r, col, lat, hs) => F.ball(0, 0, 0, r, col, { ws: 10, hs, lat, sy: 1.2, a0: -k, a1: k, facet: k < 0, top: false, bottom: false });
+        tuch(0.36, 0xf6f2e8, [-0.9, 0.9], 6);
+        if (b.lod === 0) for (const y of [-0.3, 0.3]) tuch(0.36 + k * 0.006, PAL.red, [y - 0.08, y + 0.08], 1);
+      }
+    });
+    F.rod([-0.25, 1.11, 0.03], [0.25, 1.11, 0.03], 0.022, WOOD, { seg: 6, caps: true });
     F.extrude([[0, 1.18], [0.22, 1.14], [0, 1.1]], -0.006, 0.006, PAL.red, {});
   },
 };
@@ -749,9 +770,9 @@ FIG.krone = {
     if (b.lod === 0) for (const [x, z] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) F.ball(x * 0.25, 0.04, z * 0.25, 0.035, GOLD, { ws: 5, hs: 3 });
     crown(b, 0, 0.14, 0, 0.2, GOLD, 8);
     F.ball(0, 0.14, 0, 0.17, PAL.red, { ws: 10, hs: 5, lat: [0, Math.PI / 2], sy: 1.2 });
-    F.ball(0, 0.4, 0, 0.05, GOLD, { ws: 8, hs: 4 });
-    F.box(0, 0.48, 0, 0.025, 0.1, 0.025, GOLD);
-    F.box(0, 0.5, 0, 0.07, 0.025, 0.025, GOLD);
+    F.ball(0, 0.385, 0, 0.05, GOLD, { ws: 8, hs: 4 });
+    F.box(0, 0.42, 0, 0.025, 0.12, 0.025, GOLD);
+    F.box(0, 0.47, 0, 0.07, 0.025, 0.025, GOLD);
   },
 };
 
@@ -767,7 +788,11 @@ FIG.globus = {
       const d = [Math.cos(l) * Math.sin(a), Math.sin(l), Math.cos(l) * Math.cos(a)];
       facing(b, add([0, 0.56, 0], d, 0.34), d, () => F.ball(0, 0, 0, r, 0x7fb069, { ws: 8, hs: 3, sz: 0.25 }));
     }
-    b.xf([0, 0.56, 0], [0, 0, 0.4], 1, () => F.torus(0, 0, 0, 0.42, 0.02, GOLD, { seg: 16, tube: 4, a0: -1.4, a1: 1.4 }));
+    // halber Meridianring vom Fuß zum Nordpol, an beiden Polen in der Kugel gelagert (schräg wie die Erdachse)
+    b.xf([0, 0.56, 0], [0, 0, 0.4], 1, () => {
+      b.xf([0, 0, 0], [0, -Math.PI / 2, Math.PI / 2], 1, () => F.torus(0, 0, 0, 0.42, 0.02, GOLD, { seg: 16, tube: 4, a0: -Math.PI / 2, a1: Math.PI / 2 }));
+      for (const k of [-1, 1]) F.rod([0, k * 0.33, 0], [0, k * 0.45, 0], 0.026, GOLD, { seg: 6, caps: true });
+    });
   },
 };
 

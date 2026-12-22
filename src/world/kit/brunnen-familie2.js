@@ -61,19 +61,20 @@ defs.fountainWell = {
     F.rod([-0.32, 1.86, 0], [0.32, 1.86, 0], 0.1, 0xd9c49a, { seg: 12, caps: true });
     F.rod([1.3, 1.86, 0], [1.3, 1.6, 0.05], 0.03, IRON, { seg: 6, caps: true });
     F.rod([1.3, 1.6, 0.05], [1.48, 1.6, 0.05], 0.035, CITY.woodDark, { seg: 6, caps: true });
-    F.rod([0, 1.78, 0.05], [0, 1.36, 0.05], 0.014, 0xd9c49a, { seg: 5 });
+    F.rod([0, 1.78, 0.05], [0, 1.45, 0.05], 0.014, 0xd9c49a, { seg: 5 });
     // Holzeimer mit zwei Eisenbändern und Henkel; daraus tropft es in den Schacht. (ks je Profilpunkt: der letzte, der
     // Boden innen, fehlte bis zum Audit 8, Befund BK-1 – Innenwand unten und Boden hatten die Farbe NaN)
     const bc = mix(CITY.wood, 0xffffff, 0.1);
     F.lathe(0, 1.02, 0.05, [[0.13, 0], [0.135, 0.06], [0.15, 0.08], [0.155, 0.16], [0.17, 0.19], [0.175, 0.27], [0.16, 0.27], [0.15, 0.06]], [bc, IRON, bc, IRON, bc, bc, mix(bc, CITY.ink, 0.3)], { seg: near ? 14 : 8, ks: [0.8, 0.9, 0.95, 1, 1, 1.05, 0.8, 0.7] });
-    b.xf([0, 1.29, 0.05], [Math.PI / 2, 0, 0], 1, () => F.torus(0, 0, 0, 0.17, 0.011, IRON, { seg: 10, tube: 4, a0: -Math.PI / 2, a1: Math.PI / 2 }));
+    // (der Henkel steht nach oben und hängt am Seil. Bis zum 22.12.2026 lag er im Eimer, und der schwebte darunter)
+    b.xf([0, 1.29, 0.05], [-Math.PI / 2, 0, 0], 1, () => F.torus(0, 0, 0, 0.17, 0.011, IRON, { seg: 10, tube: 4, a0: -Math.PI / 2, a1: Math.PI / 2 }));
     W.drops([0.06, 1.02, 0.08], [0, 0.15, 0], wy, 4, JET, rnd, { spread: 0.05, size: 0.016 });
     W.splash(0.06, wy + 0.012, 0.08, 0.04, 0.4, mix(SURF, FLOOR, 0.45), { T: 1.4 });
     if (near) {
       tub(b, -1.62, y0, 0.95, 0.3, [PAL.red, 0xf4a6c0]);
       tub(b, 1.55, y0, -1.0, 0.26, [PAL.signYellow, PAL.orange]);
       moss(b, -0.75, y0, -0.95, 0.2);
-      pigeon(b, 0.25, 3.12, 0.3, 1.2, 0xb8bec6);
+      pigeon(b, 0, 3.12, 0.55, 1.2, 0xb8bec6); // auf dem Firstbalken
       pigeon(b, -0.62, y0 + hw, 0.62, 2.6);
     }
     return { w: 4.6, d: 4.6, h: 3.45, r: 2.4, title: 'Ziehbrunnen', size: 'dorf', water: wy, cam: { pos: [1.1, 1.2, 3.2], look: [0, 1.35, 0] } };
