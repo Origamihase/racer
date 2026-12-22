@@ -38,7 +38,7 @@ export const MARKT_ORTE = {
   Hamburg: { q: '17.11.2023 und 01.12.2024 (Wiki)' },
   'Düsseldorf': { q: '25.11.2023 und 07.12.2024 (Wiki)' },
   Schlitz: { q: '10.12.2023 (Wiki)' },
-  // („das erste Mal in meinem Leben auf einem Weihnachtsmarkt mit Hitze“)
+  // („das erste Mal in meinem Leben … auf einem Markt, in dem eine Hitze ist“)
   Funchal: { warm: true, q: '31.12.2023 (Wiki, aW3LTbZewEs 7:29)' },
   Katowice: { q: '10.02.2024 (Wiki)' },
   Braunschweig: { q: '24.11.2024 (Wiki)' },
