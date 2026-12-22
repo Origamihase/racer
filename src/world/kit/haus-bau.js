@@ -193,9 +193,9 @@ function shopFront(b, w, key, y0, o = {}) {
 }
 
 /** Fachwerk auf einer Wand der Breite w zwischen y0 und y1: Schwellen, Ständer, Riegel und Streben (flach, im Eimer G). */
-export function timber(b, w, y0, y1, cols, o = {}) {
+function timber(b, w, y0, y1, oeffnungen) {
   const { G } = b;
-  const c = o.col ?? PAL.timber;
+  const c = PAL.timber;
   const t = 0.16;
   const z = 0.012;
   const x0 = -w / 2 + R * 0.4;
@@ -211,23 +211,36 @@ export function timber(b, w, y0, y1, cols, o = {}) {
   };
   bar(x0, y0 + t / 2, x1, y0 + t / 2, true);
   bar(x0, y1 - t / 2, x1, y1 - t / 2, true);
-  const n = cols * 2;
-  for (let i = 0; i <= n; i++) {
-    const x = x0 + t / 2 + ((x1 - x0 - t) * i) / n;
-    if (i % 2 === 0 || b.lod === 0) bar(x, y0, x, y1, i === 0 || i === n);
-  }
-  if (b.lod === 0) {
-    const mid = y0 + (y1 - y0) * 0.36;
-    const cw = (x1 - x0 - t) / n;
-    for (let i = 0; i < n; i++) {
-      const xa = x0 + t / 2 + cw * i;
-      const window = o.wins ? o.wins(i) : i % 2 === 0;
-      if (!window) bar(xa, mid, xa + cw, mid);
-      // Streben in den äußeren Feldern
-      if (i === 0) bar(xa, y0 + t, xa + cw, y1 - t);
-      if (i === n - 1) bar(xa + cw, y0 + t, xa, y1 - t);
+  const links = x0 + t / 2;
+  const rechts = x1 - t / 2;
+  bar(links, y0, links, y1, true);
+  bar(rechts, y0, rechts, y1, true);
+  // Die Scheiben liegen im selben Wandabstand wie das Holz. In der Ferne
+  // genügt je ein Ständer zwischen den Fenstern, nah rahmen sie die Öffnungen.
+  const mid = y0 + (y1 - y0) * 0.36;
+  const feld = (a, ende, rand) => {
+    if (ende - a <= t) return;
+    if (rand || ende - a > 1.5) {
+      const linksOben = a + ende > 0;
+      bar(linksOben ? ende : a, y0 + t, linksOben ? a : ende, y1 - t);
+    } else bar(a, mid, ende, mid);
+  };
+  let start = links;
+  for (const [x, breite] of oeffnungen) {
+    const r = breite / 2 + 0.11 + t / 2;
+    if (b.lod) {
+      if (start > links) {
+        const pfosten = (start + x - r) / 2;
+        bar(pfosten, y0, pfosten, y1);
+      }
+    } else {
+      feld(start, x - r, start === links);
+      bar(x - r, y0, x - r, y1);
+      bar(x + r, y0, x + r, y1);
     }
+    start = x + r;
   }
+  if (!b.lod) feld(start, rechts, true);
 }
 
 /** Fachwerk im Giebeldreieck (Fuß bei y0, Breite w, Höhe rh). */
@@ -253,8 +266,10 @@ function timberGable(b, w, y0, rh, o = {}) {
   const xs = hw - (t * 0.5 + dy) / sl;
   bar(-xs, y0 + t * 0.5, 0, y0 + rh - dy);
   bar(xs, y0 + t * 0.5, 0, y0 + rh - dy);
-  const yk = y0 + rh * 0.5;
-  const xk = Math.max(0.2, (rh - dy - rh * 0.5) / sl);
+  // Bei niedrigen Giebeln bis über den oberen Fensterrahmen ausweichen.
+  const k = Math.max(rh * 0.5, rh * 0.24 + 0.95 + 0.11 + t / 2);
+  const yk = y0 + k;
+  const xk = Math.max(0.2, (rh - dy - k) / sl);
   bar(-xk, yk, xk, yk);
   if (b.lod === 0) {
     bar(0, yk, 0, y0 + rh - dy - t * 0.4);
@@ -447,6 +462,8 @@ export function house(b, p) {
   const ww = p.winW ?? 1.0;
   const wh = p.winH ?? 1.3;
   const cols = p.cols ?? Math.max(2, Math.round(w / 2.4));
+  const seitenCols = Math.max(1, Math.round(d / 4.2));
+  const dcol = p.doorCol ?? (cols > 2 ? 1 : 0);
   const colX = (i, n = cols, width = w) => -width / 2 + (width / n) * (i + 0.5);
   const frame = p.frame ?? PAL.frame;
   const wand = p.wall ?? 0xffffff;
@@ -467,7 +484,8 @@ export function house(b, p) {
   } else if (p.lowerCol !== undefined && floors > 1) {
     // Erdgeschoss fest gefärbt (Putz, dunkles Holz), darüber die Tönung (Holz, Putz)
     F.rbox(0, base, -d / 2, w, gh, d, R, p.lowerCol, { prof: [[0, 0], [0, gh]], ks: [0.9, 1], top: false });
-    T.rbox(0, base + gh, -d / 2, w + 0.04, H + par - base - gh, d + 0.04, R, wand, { prof: [[0, 0], [0, H + par - base - gh - 0.5], [0, H + par - base - gh]], ks: [0.82, 1.06, 0.65], top: false, bottom: near });
+    // Beide Wandteile stehen bündig. Schon 2 cm Überstand verdecken Scheiben und Holzfugen.
+    T.rbox(0, base + gh, -d / 2, w, H + par - base - gh, d, R, wand, { prof: [[0, 0], [0, H + par - base - gh - 0.5], [0, H + par - base - gh]], ks: [0.82, 1.06, 0.65], top: false });
   } else body(base, H + par, d, -d / 2);
 
   // Nahform (Stylized 3D, B8/B9): Sockel 55 cm in dunklerem Stein als Spritzwasserband, Gurtgesims zwischen den Geschossen,
@@ -482,7 +500,7 @@ export function house(b, p) {
       const gesims = mix(frame, wand === 0xffffff ? PAL.stone : wand, 0.35);
       for (let f = 1; f < floors; f++) {
         const y = base + gh + (f - 1) * fh - 0.16;
-        b.sides(w, d, (len, side) => F.box(0, y, (side === 'f' ? jet : 0) + 0.035, len + 0.06, 0.14, 0.07, gesims, { skip: 'k', g: [0.65, 1.12] }), p.terrace ? 'f' : 'frl');
+        b.sides(w, d, (len, side) => F.box(0, y, (side === 'f' ? jet : 0) + 0.03, len + 0.06, 0.14, 0.06, gesims, { skip: 'k', g: [0.65, 1.12] }), p.terrace ? 'f' : 'frl');
       }
     }
     if (w > 9 && !p.terrace && style !== 'timber') {
@@ -549,14 +567,30 @@ export function house(b, p) {
     if (par > 0) F.box(0, H + par - 0.34, jet + 0.14, w + 0.3, 0.34, 0.28, p.cornice ?? PAL.frame, { g: [0.86, 1.04] });
   }
 
+  // Beim Haus mit Garage stehen Tür, Fenster und Tor außerhalb des normalen Rasters.
+  const garage = p.ground === 'garage';
+  const gw = Math.min(2.6, w * 0.4);
+  const gx = w / 2 - 0.5 - gw / 2;
+  const tuerX = -w / 2 + 1.1;
+  const fensterX = -w / 2 + 3;
   // Fachwerk
   if (style === 'timber') {
     for (let f = p.timberFrom === 0 ? 0 : 1; f < floors; f++) {
       const ya = f === 0 ? base : base + gh + (f - 1) * fh;
       const yb = f === 0 ? base + gh : ya + fh;
       b.sides(w, d, (len, side) => {
-        const n = side === 'f' ? cols : Math.max(2, Math.round(len / 2.6));
-        b.at(0, 0, side === 'f' ? jet : 0, 0, () => timber(b, len, ya, yb, n, { wins: side === 'f' || side === 'k' ? undefined : (i) => i % 2 === 0 && !p.terrace }));
+        const n = side === 'f' || side === 'k' ? cols : seitenCols;
+        const eg = side === 'f' && f === 0;
+        const oeffnungen = [];
+        if (eg && garage) {
+          oeffnungen.push([tuerX, 1]);
+          if (w > 8) oeffnungen.push([fensterX, ww]);
+          oeffnungen.push([gx, gw]);
+        } else {
+          for (let i = 0; i < n; i++) oeffnungen.push([colX(i, n, len), eg && i === dcol ? p.doorW ?? 1.05 : ww]);
+        }
+        const vor = side === 'f' && f > 0 ? jet : 0;
+        b.at(0, 0, vor, 0, () => timber(b, len, ya, yb, oeffnungen));
       }, p.terrace ? 'f' : near ? 'frkl' : 'frl');
     }
     if (roof === 'front') b.at(0, 0, jet, 0, () => timberGable(b, w, H, rh));
@@ -623,7 +657,6 @@ export function house(b, p) {
     // große Häuser: bündige Fenster (flacher Rahmen), sonst sprengen 50 Fenster das Dreiecksbudget
     flat: !!p.flatWin,
   });
-  const dcol = p.doorCol ?? (cols > 2 ? 1 : 0);
   const bay = p.bay === undefined || shop ? -1 : p.bay === true ? (dcol + 1) % cols : p.bay;
   const bayF = p.bayFloors ?? 1;
   for (let f = 1; f < floors; f++) {
@@ -639,13 +672,11 @@ export function house(b, p) {
   // Erdgeschoss
   if (shop) {
     over = Math.max(over, shopFront(b, w, p.shop, base, { doorLeft: p.doorLeft, door: p.door, frame, awning: p.awning, icon: p.icon }));
-  } else if (p.ground === 'garage') {
-    const gw = Math.min(2.6, w * 0.4);
-    const gx = w / 2 - 0.5 - gw / 2;
+  } else if (garage) {
     G.box(gx, base * 0.3, 0.03, gw + 0.2, 2.25, 0.06, frame, { skip: 'kb' });
     for (let i = 0; i < 4; i++) G.rect(gx, base * 0.3 + 0.06 + i * 0.53, 0.065, gw, 0.49, p.door ?? DOORS[3], { g: [0.92, 1.03] });
-    b.door(-w / 2 + 1.1, 1.0, 2.1, p.door ?? DOORS[3], { y: base, steps: true, frame });
-    if (w > 8) b.win(-w / 2 + 3.0, base + 0.9, ww, wh, winOpt(0, 1));
+    b.door(tuerX, 1.0, 2.1, p.door ?? DOORS[3], { y: base, steps: true, frame });
+    if (w > 8) b.win(fensterX, base + 0.9, ww, wh, winOpt(0, 1));
     over = 0.45;
   } else {
     const dc = dcol;
@@ -695,12 +726,12 @@ export function house(b, p) {
   // Seitenwände (freistehend): je Geschoss ein, zwei Fenster
   if (!p.terrace && p.sideWin !== false) {
     b.sides(w, d, (len, side) => {
-      const n = Math.max(1, Math.round(len / 4.2));
+      const n = seitenCols;
       for (let f = 0; f < floors; f++) {
         const y = (f === 0 ? base + 0.9 : base + gh + (f - 1) * fh + 0.82);
         for (let i = 0; i < n; i++) {
           if (f === 0 && shop && side === 'r' && i === 0) continue;
-          b.win(colX(i, n, len) + (side === 'r' ? -jet : jet) * 0, y, ww, wh, { frame, cross: p.cross ?? 2, shutter: p.shutter, flat: !near || !!p.flatWin });
+          b.win(colX(i, n, len), y, ww, wh, { frame, cross: p.cross ?? 2, shutter: p.shutter, flat: !near || !!p.flatWin });
         }
       }
       if (roof === 'side' && rh > 2.6) b.win(0, H + rh * 0.22, 0.8, 0.95, { frame, cross: 1 });
