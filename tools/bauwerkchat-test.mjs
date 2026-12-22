@@ -1,6 +1,7 @@
 // Prüfung: Kommt am Brunnenplatz ein Bauwerk ins Bild, für das der Ort bekannt ist, schreibt der Chat etwas dazu
-// (data-bauwerke-chat.js, game/parts/ereignisse.js ortChat). Geprüft wird: Jeder Ort mit solchen Zeilen hat auch das Bauwerk,
-// und jedes Bauwerk hat Zeilen; die erste kommt, sobald man es sieht, davor und danach kommt keine; sie steht nirgends sonst.
+// (data-bauwerke-chat.js, game/parts/ereignisse.js ortChat). Geprüft wird: Jeder Ort mit solchen Zeilen hat auch das Bauwerk;
+// die erste kommt, sobald man es sieht, davor und danach kommt keine; sie steht nirgends sonst. Ein Bauwerk ohne Zeile ist
+// kein Fehler, nur ein Hinweis: Wer eins baut, muss dazu nichts erfinden.
 //   node tools/bauwerkchat-test.mjs
 import { makeStream } from './stream-sim.mjs';
 import { CHAT } from '../src/data.js';
@@ -26,7 +27,8 @@ const zeilen = Object.values(BAUWERK_CHAT).flat();
   // Bekannte Bauwerke (ortsbild-bau.js bauwerk) halten den Platz vor sich frei, daran erkennt man sie
   const gebaut = places.filter((p) => landmarkFor(p).some((m) => m.frei)).map((p) => p.key);
   for (const ort of orte) ok(gebaut.includes(ort), `${ort}: Der Chat erzählt von einem Bauwerk, das dort nicht steht`);
-  for (const ort of gebaut) ok(orte.includes(ort), `${ort}: Zum Bauwerk am Brunnenplatz fällt dem Chat nichts ein`);
+  const stumm = gebaut.filter((ort) => !orte.includes(ort));
+  if (stumm.length) console.log(`  Hinweis: Zum Bauwerk am Brunnenplatz fällt dem Chat noch nichts ein: ${stumm.join(', ')}`);
   const andere = [CHAT, ORT_CHAT, LAND_CHAT, MARKT_CHAT].flatMap((topf) => Object.values(topf).filter(Array.isArray).flat()).concat(MARKT_CHAT_ALLE);
   const sonst = new Set(andere.filter((l) => typeof l === 'string').map(untag));
   ok(new Set(zeilen.map(untag)).size === zeilen.length && !zeilen.some((l) => sonst.has(untag(l))), 'eine Zeile zu einem Bauwerk steht zweimal im Chat');
