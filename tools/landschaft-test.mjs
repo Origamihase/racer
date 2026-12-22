@@ -232,13 +232,17 @@ const tSky = (Date.now() - t2) / 4;
 const all = (s, k) => maxIn(s[k], 0, 358);
 ok(maxIn(mu.far, 150, 210) * DEG > 0.2, `München: Alpen im Süden nur ${(maxIn(mu.far, 150, 210) * DEG).toFixed(2)}°`);
 ok(maxIn(mu.far, 330, 390) < maxIn(mu.far, 150, 210) * 0.5, 'München: im Norden so hoch wie die Alpen');
-ok(maxIn(mu.snow, 150, 210) > 0.3, 'München: Alpen ohne Schnee');
+ok(maxIn(mu.topF, 150, 210) > 2570, 'München: Alpen ohne Schnee');
 ok(maxIn(fr.near, 60, 120) * DEG > 1, `Freiburg: Schwarzwald im Osten nur ${(maxIn(fr.near, 60, 120) * DEG).toFixed(2)}°`);
 ok(Math.max(all(hh, 'near'), all(hh, 'mid'), all(hh, 'far')) * DEG < 0.6, 'Hamburg: Berge am Horizont');
-ok(all(hh, 'snow') === 0 && all(fr, 'rockN') === 0, 'Schnee in Hamburg oder Fels am Schwarzwald');
-ok(all(ib, 'near') * DEG > 5 && all(ib, 'rockN') > 0.3, 'Innsbruck: keine hohen Berge mit Fels ringsum');
-for (const [name, s] of [['München', mu], ['Freiburg', fr], ['Hamburg', hh], ['Innsbruck', ib]]) {
-  for (const k of ['near', 'mid', 'far', 'wood', 'snow', 'rockN', 'rockM']) ok(s[k].length === 180 && s[k].every(Number.isFinite), `${name}: ${k} ungültig`);
+ok(all(hh, 'topF') < 1700 && all(fr, 'topN') < 1700, 'Fels in Hamburg oder am Schwarzwald');
+ok(all(ib, 'near') * DEG > 5 && all(ib, 'topN') > 1880, 'Innsbruck: keine hohen Berge mit Fels ringsum');
+// (im Kinzigtal verdeckt der Schwarzwald die Alpen: Den Kamm im Süden bildet er selbst, also ohne Fels und Schnee. Bis zum
+// 22.12.2026 zählte der höchste Berg der Richtung, auch ein verdeckter, und die ferne Kette trug dort Schnee)
+const kt = sky(48.3, 8.2);
+ok(maxIn(kt.topF, 150, 210) < 1500, `Kinzigtal: Im Süden stehen Berge mit ${maxIn(kt.topF, 150, 210).toFixed(0)} m statt des Schwarzwalds`);
+for (const [name, s] of [['München', mu], ['Freiburg', fr], ['Hamburg', hh], ['Innsbruck', ib], ['Kinzigtal', kt]]) {
+  for (const k of ['near', 'mid', 'far', 'wood', 'topN', 'topM', 'topF']) ok(s[k].length === 180 && s[k].every(Number.isFinite), `${name}: ${k} ungültig`);
 }
 ok(tSky < 40, `Horizont braucht ${tSky.toFixed(0)} ms`);
 

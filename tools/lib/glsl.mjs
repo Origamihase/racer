@@ -9,7 +9,7 @@
 //   f({ uLampe: 1, vCwGerade: [x, y, z], uLichtTex: bildVon(textur) }, [0, 1, 0]);   // Uniforms und Varyings, dann die Parameter
 //
 // Ruft sie eine andere Funktion des Shaders, steht diese als JavaScript mit in der Umgebung. Was er nicht kennt
-// (Matrizen, out-Parameter), meldet er mit einem Fehler.
+// (Matrizen, out-Parameter), meldet er mit einem Fehler. bildpunkt(text) rechnet den ganzen Shader eines Bildpunkts.
 
 const paar = (f) => (a, b) => {
   if (typeof a === 'number' && typeof b === 'number') return f(a, b);
@@ -88,9 +88,28 @@ export function bildVon(textur) {
   };
 }
 
-/** Die Funktion name aus dem Text eines Shaders: f(umgebung, ...parameter), umgebung: Uniforms und Varyings nach Namen. */
+/**
+ * Ein ganzer Bildpunkt-Shader mit seinen Funktionen und Konstanten: f(werte) → gl_FragColor, werte: Uniforms, Varyings und
+ * was sonst fehlt (fwidth) nach Namen. Die Funktionen gibt es auch einzeln: f.hang(farbe, …); was sie dafür brauchen
+ * (Texturen), steht in fest.
+ */
+export function bildpunkt(text, fest = {}) {
+  const U = { ...fest };
+  for (const [, name, wert] of text.matchAll(/^const float (\w+) = ([\d.]+);/gm)) U[name] = Number(wert);
+  for (const [, name] of text.matchAll(/^(?:float|bool|vec[234])\s+(\w+)\s*\(/gm)) {
+    const f = rechner(text, name);
+    U[name] = (...a) => f(U, ...a);
+  }
+  const haupt = rechner(text, 'main');
+  return Object.assign((werte) => haupt(Object.assign(U, werte)), U);
+}
+
+/**
+ * Die Funktion name aus dem Text eines Shaders: f(umgebung, ...parameter), umgebung: Uniforms und Varyings nach Namen.
+ * main gibt gl_FragColor zurück.
+ */
 export function rechner(text, name) {
-  const kopf = new RegExp(`\\b(?:float|bool|vec[234])\\s+${name}\\s*\\(([^)]*)\\)\\s*\\{`).exec(text);
+  const kopf = new RegExp(`\\b(?:void|float|bool|vec[234])\\s+${name}\\s*\\(([^)]*)\\)\\s*\\{`).exec(text);
   if (!kopf) throw new Error(`Im Shader steht keine Funktion ${name}`);
   let ende = kopf.index + kopf[0].length;
   for (let tief = 1; tief; ende++) tief += text[ende] === '{' ? 1 : text[ende] === '}' ? -1 : 0;
@@ -99,6 +118,7 @@ export function rechner(text, name) {
   let i = 0;
   const frei = new Set();
   const eigen = new Set(kopf[1].split(',').map((p) => p.trim().split(/\s+/).pop()).filter(Boolean));
+  if (name === 'main') eigen.add('gl_FragColor');
   const nimm = (was) => {
     if (Z[i] !== was) throw new Error(`${name}: „${was}“ erwartet statt „${Z[i]}“ (hinter „${Z.slice(Math.max(0, i - 6), i).join(' ')}“)`);
     i++;
@@ -219,8 +239,9 @@ export function rechner(text, name) {
     if (!f) throw new Error(`${name}: „${v} ${op}“ verstehe ich nicht`);
     return `${v} = G.${f}(${v}, ${e}); `;
   };
-  let code = '';
+  let code = name === 'main' ? 'let gl_FragColor; ' : '';
   while (i < Z.length) code += satz();
+  if (name === 'main') code += 'return gl_FragColor; ';
   const par = kopf[1].split(',').map((p) => p.trim().split(/\s+/).pop()).filter(Boolean);
   const f = new Function('G', 'U', ...par, code);
   return Object.assign((U, ...a) => {
