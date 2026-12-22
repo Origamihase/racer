@@ -13,6 +13,7 @@ import { installHud } from './lib/fakedom.mjs';
 import { vielfahrer, radFaellig } from './lib/gluecksrad.mjs';
 import { RAD, RAD_ZEIT, RAD_STEHT, merkGebot, jeGeboten, radLauf, radWinkel, radFeld, radStifte, radZeiger, radBild } from '../src/game/gluecksrad.js';
 import { TAKT, taktFenster } from '../src/game/navi.js';
+import { AUKTION } from '../src/game/parts/ziel.js';
 import { places } from '../src/map/graph.js';
 import { GLUECKSRAD } from '../src/data-memes.js';
 import { RAHMEN } from '../src/data.js';
@@ -222,6 +223,65 @@ const ort = (name) => places.find((p) => p.name === name);
   console.log(`  Auswahl: ${n.raeder} Räder an ${n.lagen} Stellen, ${n.orte.size} verschiedene Orte, Felder ${[...n.felder].sort((a, b) => a[0] - b[0]).map(([f, z]) => `${f}: ${z}×`).join(', ')}; ${n.ausfahrt}× hielt es eine Ausfahrt auf`);
 }
 
+// --- Kein Rad, das der Zuschlag gleich wieder abbricht -----------------------------------------------------------------
+// In jedem Bild der langen Streams unten ist ein Rad fällig: Dürfte es beginnen, muss es stehen, ehe der Zuschlag fällt.
+// Vorher begann eins, das die 20 s vor der Ausfahrt aufgehalten hatten, im ersten Bild der Ausfahrt zum Ziel – dort fällt
+// der Zuschlag –, und der Zuschauer sah für seine Spende nur ein Aufblitzen (22.12.2026).
+const zuschlaege = { ausfahrt: 0, km: 0, sonst: 0 };
+/**
+ * Passt im Stream g darauf auf. Gefragt wird updateRad selbst, aber ohne Platz am Rand (ui.js radPlatz): Dann stellt es
+ * nur seine Uhr radT nach, und am Stream ändert sich nichts. Was gerade los ist (ein Rennen, OMI spricht, ein kleines
+ * Gebot), zählt nicht mit, auch nicht die Fahrzeit bis zum Ziel (RAD.drive: meist fällt der Zuschlag bei 5 km erst
+ * danach): Es bleibt, wo der Wagen fährt und wann der Zuschlag fällt.
+ */
+function zuschlagWacht(g, seed) {
+  const { navi: nv, memes: m, auction: A, zuschlag } = g;
+  const updateRad = m.updateRad.bind(m);
+  let frage = false;
+  for (const k of ['rennenLaeuft', 'zwischenOffen']) {
+    const f = g[k];
+    g[k] = () => !frage && f.call(g);
+  }
+  let zuletzt = -Infinity; // wann zuletzt ein Rad beginnen durfte
+  m.updateRad = () => {
+    if (!m.rad) {
+      const { voiceUntil, siegenGegen } = g;
+      const { radPlatz } = g.ui;
+      const { said } = A;
+      const { bid } = nv;
+      const { radT } = m;
+      const { drive } = RAD;
+      frage = true;
+      Object.assign(g, { voiceUntil: 0, siegenGegen: null });
+      g.ui.radPlatz = () => null;
+      A.said = null;
+      nv.bid = Math.max(bid, RAD.minBid);
+      RAD.drive = 0;
+      m.radT = 0;
+      updateRad();
+      if (m.radT > 0) zuletzt = g.t;
+      frage = false;
+      Object.assign(g, { voiceUntil, siegenGegen });
+      g.ui.radPlatz = radPlatz;
+      A.said = said;
+      nv.bid = bid;
+      RAD.drive = drive;
+      m.radT = radT;
+    }
+    updateRad();
+  };
+  g.zuschlag = (abfahrt, fern) => {
+    // (ein Fernziel bekommt den Zuschlag mit seinem Gebot, und das wartet, solange ein Rad dreht)
+    if (!fern) {
+      const grund = abfahrt ? 'ausfahrt' : nv.km <= AUKTION.lock ? 'km' : 'sonst';
+      zuschlaege[grund]++;
+      const wo = { ausfahrt: 'an der Ausfahrt zum Ziel', km: '5 km vor dem Brunnen', sonst: 'nach dem Ziel-Takt oder einer Abstimmung' }[grund];
+      ok(g.t - zuletzt > RAD_STEHT, `Zuschlag (Keim ${seed}, ${g.t.toFixed(0)} s) ${wo}: Noch ${(g.t - zuletzt).toFixed(2)} s vorher durfte ein Rad beginnen, das ${RAD_STEHT} s dreht`);
+    }
+    return zuschlag.call(g, abfahrt, fern);
+  };
+}
+
 // --- Erst nach BrunnenTV an zehn verschiedenen Orten ------------------------------------------------------------------
 // Acht Orte stehen im Album, an zweien davon liefen zwei Folgen: zehn Folgen, aber nur acht Orte. Ein Rad ist in jedem Bild
 // fällig, und auf jeden Ort wurde schon geboten – es hält nur noch die Zahl der Orte auf.
@@ -271,6 +331,7 @@ const ort = (name) => places.find((p) => p.name === name);
     const nv = g.navi;
     const m = g.memes;
     vielfahrer(g);
+    zuschlagWacht(g, seed);
     let klack = [];
     g.audio.radKlack = () => klack.push(g.t);
     const spenden = [];
@@ -390,6 +451,7 @@ const ort = (name) => places.find((p) => p.name === name);
       const g = (spiel = S.game);
       const m = g.memes;
       vielfahrer(g);
+      zuschlagWacht(g, seed);
       // (wie in einer Runde, in der kein Zwischenstopp mehr kommen kann: Sonst wartet das Rad ohnehin auf die Abstimmung)
       g.zwischenOffen = () => false;
       const sp = (g.speech = new Speech());
@@ -447,6 +509,8 @@ const ort = (name) => places.find((p) => p.name === name);
     globalThis.clearTimeout = echt.clearTimeout;
   }
   ok(n.rad >= 6 && n.gewartet >= 4 && n.danach >= 4, `Erst die Ansage: zu wenig gebaut (${JSON.stringify(n)})`);
+  ok(zuschlaege.ausfahrt >= 2 && zuschlaege.km >= 2, `Zuschlag: zu wenig gebaut (${JSON.stringify(zuschlaege)})`);
+  console.log(`  Zuschlag: ${zuschlaege.ausfahrt} an der Ausfahrt zum Ziel, ${zuschlaege.km} auf den letzten 5 km, ${zuschlaege.sonst} sonst – kein Rad durfte kurz vorher noch beginnen`);
   console.log(`  Ansage: ${n.rad} Räder, fällig jeweils mit dem Gebot: ${n.gewartet} warteten auf OMI (höchstens ${n.warten.toFixed(0)} s), danach sagte sie ${n.danach}× den Ort des Rads an`);
 }
 

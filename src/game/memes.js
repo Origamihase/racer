@@ -604,6 +604,10 @@ export class Memes {
     if (nv.driveSecs() < RAD.drive || g.taktRest() < TAKT.schluss + RAD.rest) return;
     const nx = nv.trip.nextExit?.();
     if (nx && nx.exit && nx.dist < RAD.ausfahrt * Math.max(g.player.speed, 10)) return;
+    // (… und in der Ausfahrt zum Ziel selbst auch nicht mehr, ebenso wenig kurz vor den letzten 5 km: Dort fällt der
+    // Zuschlag, und updateNavi setzt ihn erst nach den Memes. Ein Rad, das die Ausfahrt eben noch aufgehalten hatte, begann
+    // genau in diesem Bild und brach im nächsten ab – der Zuschauer hatte gespendet und sah es nur aufblitzen, 22.12.2026)
+    if (g.zuschlagNah(RAD.ausfahrt)) return;
     // Die Auswahl rechnet ein paar Wege nach: Geht es gerade nicht, sieht es erst nach RAD.warte Sekunden wieder nach.
     // Ebenso ohne Platz am Rand (ui.js radPlatz, null: etwa ein Blitzerfoto auf dem Chat-Feld) – was gewählt wird, soll
     // man sehen.

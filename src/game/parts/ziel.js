@@ -776,6 +776,15 @@ export class ZielPart {
     return true;
   }
 
+  /**
+   * Fällt der Zuschlag gleich, weil der Wagen eben in die Ausfahrt zum Ziel fuhr oder in den nächsten secs Sekunden (im
+   * Tempo, das das Navi annimmt) auf 5 km am Brunnen ist? Das Glücksrad beginnt dann nicht mehr (memes.js updateRad).
+   */
+  zuschlagNah(secs) {
+    const { trip, km } = this.navi;
+    return this.abfahrtGenommen() || km - trip.reach(trip.voraus(secs)).km <= AUKTION.lock;
+  }
+
   zuschlag(abfahrt = false, fern = false) {
     const nv = this.navi;
     const t = nv.target;
