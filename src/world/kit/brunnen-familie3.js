@@ -63,7 +63,7 @@ function curtain(b, cx, cz, r, y, yEnd, n, v, o = {}) {
 
 /** Kleiner, spitzer Ziertürmchen (Fiale) auf (x, y, z): achteckiger Schaft, Spitze, goldener Knauf. */
 function pinnacle(b, x, y, z, s, col, near) {
-  b.F.lathe(x, y, z, [[0.07 * s, 0], [0.07 * s, 0.22 * s], [0.085 * s, 0.25 * s], [0, 0.62 * s]], col, { seg: near ? 8 : 4, facet: true, ks: [0.85, 1, 1.05, 1.1] });
+  b.F.lathe(x, y, z, [[0.07 * s, 0], [0.07 * s, 0.22 * s], [0.085 * s, 0.25 * s], [0, 0.62 * s]], col, { seg: near ? 8 : 4, facet: true, ks: [0.85, 1, 1.05, 1.1], bottom: near });
   if (near) b.F.ball(x, y + 0.64 * s, z, 0.035 * s, CITY.gold, { ws: 6, hs: 4 });
 }
 
@@ -71,7 +71,7 @@ function pinnacle(b, x, y, z, s, col, near) {
 function statuette(b, x, y, z, ry, s, robe) {
   const { F } = b;
   b.at(x, y, z, ry, () => {
-    F.lathe(0, 0, 0, [[0.09 * s, 0], [0.075 * s, 0.2 * s], [0.055 * s, 0.34 * s], [0.06 * s, 0.38 * s], [0.03 * s, 0.4 * s]], robe, { seg: 8, ks: [0.8, 0.95, 1, 1, 1] });
+    F.lathe(0, 0, 0, [[0.09 * s, 0], [0.075 * s, 0.2 * s], [0.055 * s, 0.34 * s], [0.06 * s, 0.38 * s], [0.03 * s, 0.4 * s]], robe, { seg: 8, ks: [0.8, 0.95, 1, 1, 1], bottom: b.lod === 0 });
     F.ball(0, 0.45 * s, 0, 0.05 * s, CITY.skin[0], { ws: 8, hs: 5 });
     F.cyl(0, 0.49 * s, 0, 0.04 * s, 0.045 * s, 0.035 * s, CITY.gold, { seg: 6 });
   });
@@ -561,9 +561,9 @@ defs.fountainTempel = {
       const a = Math.PI / 8 + (i / 8) * TAU;
       const x = Math.sin(a) * RC;
       const z = Math.cos(a) * RC;
-      F.lathe(x, yp, z, [[0.19, 0], [0.19, 0.06], [0.15, 0.1], [0.13, 0.14]], marble, { seg: near ? 12 : 6, ks: [0.8, 0.9, 0.95, 1] });
+      F.lathe(x, yp, z, [[0.19, 0], [0.19, 0.06], [0.15, 0.1], [0.13, 0.14]], marble, { seg: near ? 12 : 6, ks: [0.8, 0.9, 0.95, 1], bottom: near });
       F.cyl(x, yp + 0.14, z, 0.125, 0.105, H, marble, { seg: near ? 12 : 6, ks: [0.85, 1.05] });
-      F.lathe(x, yp + 0.14 + H, z, [[0.11, 0], [0.16, 0.08], [0.2, 0.14], [0.2, 0.2]], trim, { seg: near ? 12 : 6, ks: [0.95, 1, 1.05, 1.05] });
+      F.lathe(x, yp + 0.14 + H, z, [[0.11, 0], [0.16, 0.08], [0.2, 0.14], [0.2, 0.2]], trim, { seg: near ? 12 : 6, ks: [0.95, 1, 1.05, 1.05], bottom: near });
     }
     // Gebälk als Ring, innen der Himmel
     const ye = yp + 0.14 + H + 0.2;
@@ -651,7 +651,7 @@ defs.fountainWallace = {
     }
     // Kuppel mit Schuppen, Fries und Spitze
     const yd = top + 1.0;
-    F.lathe(0, yd, 0, [[0, -0.01], [0.5, -0.01]], mix(green, CITY.ink, 0.25), { seg: near ? 16 : 8, top: false });
+    F.lathe(0, yd, 0, [[0, -0.01], [0.5, -0.01]], mix(green, CITY.ink, 0.25), { seg: near ? 20 : 10, top: false });
     F.lathe(0, yd, 0, [[0.5, -0.01], [0.52, 0.06], [0.5, 0.1], [0.44, 0.16], [0.34, 0.3], [0.2, 0.4], [0.1, 0.44], [0.07, 0.5], [0.1, 0.56], [0.05, 0.66], [0, 0.7]], green, { seg: near ? 20 : 10, ks: [0.85, 1, 1, 1.02, 1.05, 1.08, 1.08, 1, 1.05, 1.1, 1.1] });
     if (near) {
       beads(b, 0, yd + 0.02, 0, 0.515, 18, 0.03, hi);

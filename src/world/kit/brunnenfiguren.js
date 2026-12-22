@@ -33,7 +33,8 @@ const nrm = (v) => {
 function crown(b, x, y, z, r, col = GOLD, n = 7) {
   const { F } = b;
   const near = b.lod === 0;
-  F.lathe(x, y, z, [[r, 0], [r * 1.04, r * 0.45]], col, { seg: near ? 14 : 8, top: false, ks: [0.9, 1.05] });
+  if (near) F.lathe(x, y, z, [[r * 0.9, 0], [r, 0], [r * 1.04, r * 0.45], [r * 0.95, r * 0.45], [r * 0.9, 0]], col, { seg: 14, top: false, ks: [0.8, 0.9, 1.05, 1, 0.8] });
+  else F.lathe(x, y, z, [[r, 0], [r * 1.04, r * 0.45]], col, { seg: 8, top: false, ks: [0.9, 1.05] });
   for (let i = 0; i < n; i++) {
     const a = (i / n) * TAU;
     const px = x + Math.sin(a) * r * 1.02;
@@ -51,13 +52,17 @@ function beard(b, hc, hr, col) {
 /** Mantel/Umhang am Rücken: halber Kegel von den Schultern bis fast zum Boden. */
 function cape(b, P, col, len = 1) {
   const s = P.s;
-  const near = b.lod === 0;
-  const o = { seg: near ? 10 : 6, a0: Math.PI / 2 + 0.25, a1: Math.PI * 1.5 - 0.25, top: false, bottom: false, ks: [0.85, 0.95, 1] };
-  const bahn = (d) => [[(0.34 - d) * s, 0], [(0.3 - d) * s, 0.4 * s * len], [(0.24 - d) * s, 0.98 * s * len - 0.04 * s]];
-  b.F.lathe(0, P.neckY - 0.98 * s * len, -0.02 * s, bahn(0), col, o);
-  // Von vorn sieht man neben den Beinen das Futter: dieselbe Bahn rückwärts gewickelt. Ohne sie fehlte der Mantel
-  // dort, und man sah durch ihn hindurch (Audit 11 R58-B2).
-  if (near) b.F.lathe(0, P.neckY - 0.98 * s * len, -0.02 * s, bahn(0.012), col, { ...o, a0: o.a1, a1: o.a0, facet: true, k: 0.8 });
+  bahn(b, P.neckY - 0.98 * s * len, -0.02 * s, [[0.34 * s, 0], [0.3 * s, 0.4 * s * len], [0.24 * s, 0.98 * s * len - 0.04 * s]], col, { seg: b.lod === 0 ? 10 : 6, a0: Math.PI / 2 + 0.25, a1: Math.PI * 1.5 - 0.25, ks: [0.85, 0.95, 1] });
+}
+
+/**
+ * Stoffbahn um den Körper (Mantel, Schürze, Tasche): ein Stück Kegel, von beiden Seiten zu sehen. Von vorn sieht man neben
+ * den Beinen das Futter: dieselbe Bahn rückwärts gewickelt. Ohne sie fehlte der Stoff dort, und man sah durch ihn
+ * hindurch (Audit 11 R58-B2).
+ */
+function bahn(b, y, z, prof, col, o) {
+  b.F.lathe(0, y, z, prof, col, { ...o, top: false, bottom: false });
+  if (b.lod === 0) b.F.lathe(0, y, z, prof, col, { ...o, a0: o.a1, a1: o.a0, facet: true, k: 0.8, top: false, bottom: false });
 }
 
 /** Etwas, das eine Hand hält: fn im Rahmen der Hand (Ursprung in der Hand). */
@@ -115,7 +120,7 @@ FIG.bergmann = {
         bb.F.rbox(0, -0.34 * s, 0.1 * s, 0.16 * s, 0.08 * s, 0.08 * s, 0.02 * s, IRON, { seg: 1 });
       });
       bb.G.disc(0, P.head[1] + P.hr * 0.5, P.head[2] + P.hr * 1.13, 0.05 * s, GOLD, { seg: 8 });
-      bb.F.lathe(0, P.neckY - 0.66 * s, -0.04 * s, [[0.24 * s, 0], [0.24 * s, 0.26 * s]], 0x2f2a28, { seg: 8, a0: Math.PI / 2 + 0.4, a1: Math.PI * 1.5 - 0.4, top: false });
+      bahn(bb, P.neckY - 0.66 * s, -0.04 * s, [[0.24 * s, 0], [0.24 * s, 0.26 * s]], 0x2f2a28, { seg: 8, a0: Math.PI / 2 + 0.4, a1: Math.PI * 1.5 - 0.4 });
     });
   },
 };
@@ -129,7 +134,7 @@ FIG.winzer = {
       // Kiepe (Rückentrage) mit Trauben
       bb.F.lathe(0, P.neckY - 0.55 * s, -0.3 * s, [[0.13 * s, 0], [0.2 * s, 0.42 * s], [0.18 * s, 0.44 * s]], WOOD, { seg: 8, top: false, bottom: true, ks: [0.85, 1, 0.9] });
       for (let i = 0; i < 4; i++) bb.F.ball(Math.sin(i * 1.7) * 0.08 * s, P.neckY - 0.08 * s, -0.3 * s + Math.cos(i * 1.7) * 0.08 * s, 0.07 * s, 0x7b4fa0, { ws: 6, hs: 4 });
-      bb.F.lathe(0, P.neckY - 0.58 * s, 0, [[0.205 * s, -0.12 * s], [0.238 * s, 0.3 * s]], 0x4f7f4a, { seg: 8, a0: -0.95, a1: 0.95, top: false });
+      bahn(bb, P.neckY - 0.58 * s, 0, [[0.205 * s, -0.12 * s], [0.238 * s, 0.3 * s]], 0x4f7f4a, { seg: 8, a0: -0.95, a1: 0.95 });
     });
   },
 };
@@ -142,11 +147,11 @@ FIG.marktfrau = {
       // Kopftuch, Korb mit Äpfeln am Arm, Schürze
       bb.F.ball(P.head[0], P.head[1] + 0.02 * s, P.head[2] - 0.02 * s, P.hr * 1.1, PAL.red, { ws: 10, hs: 3, lat: [0.15, Math.PI / 2] });
       inHand(bb, P, 1, () => {
-        bb.F.lathe(0, -0.2 * s, 0.06 * s, [[0.13 * s, 0], [0.18 * s, 0.16 * s]], WOOD, { seg: 10, top: false, bottom: true });
+        bb.F.lathe(0, -0.2 * s, 0.06 * s, [[0.13 * s, 0], [0.18 * s, 0.16 * s], ...(b.zu ? [[0.165 * s, 0.16 * s], [0.13 * s, 0.03 * s], [0, 0.03 * s]] : [])], WOOD, { seg: 10, top: false, bottom: true });
         for (let i = 0; i < 5; i++) bb.F.ball(Math.sin(i * 1.3) * 0.08 * s, -0.03 * s, 0.06 * s + Math.cos(i * 1.3) * 0.08 * s, 0.055 * s, i % 2 ? PAL.red : 0x8cc04a, { ws: 6, hs: 4 });
         bb.F.torus(0, 0.02 * s, 0.06 * s, 0.16 * s, 0.012 * s, WOOD, { seg: 8, tube: 3, a0: -1.4, a1: 1.4 });
       });
-      bb.F.lathe(0, P.neckY - 0.78 * s, 0, [[0.27 * s, 0], [0.235 * s, 0.4 * s]], WHITE, { seg: 8, a0: -0.8, a1: 0.8, top: false });
+      bahn(bb, P.neckY - 0.78 * s, 0, [[0.27 * s, 0], [0.235 * s, 0.4 * s]], WHITE, { seg: 8, a0: -0.8, a1: 0.8 });
     });
   },
 };
@@ -194,13 +199,13 @@ FIG.justitia = {
       const s = P.s;
       // Augenbinde (nicht in Frankfurt: Die Justitia auf dem Römerberg trägt keine), Waage hoch erhoben, Schwert gesenkt
       // (so weit, dass die aufgemalten Augen darunter verschwinden)
-      if (opt.binde !== false) bb.F.lathe(P.head[0], P.head[1] - 0.05 * s, P.head[2], [[P.hr * 1.12, 0], [P.hr * 1.12, 0.12 * s]], WHITE, { seg: 12, top: false });
+      if (opt.binde !== false) bb.F.lathe(P.head[0], P.head[1] - 0.05 * s, P.head[2], [[P.hr * 0.94, 0], [P.hr * 1.12, 0], [P.hr * 1.12, 0.12 * s], [P.hr * 0.94, 0.12 * s]], WHITE, { seg: 12, top: false });
       inHand(bb, P, 0, () => {
         bb.F.rod([0, 0, 0], [0, 0.16 * s, 0], 0.012 * s, GOLD, { seg: 4 });
         bb.F.rod([-0.22 * s, 0.16 * s, 0], [0.22 * s, 0.16 * s, 0], 0.012 * s, GOLD, { seg: 4 });
         for (const k of [-1, 1]) {
           bb.F.rod([k * 0.22 * s, 0.16 * s, 0], [k * 0.22 * s, 0.02 * s, 0], 0.006 * s, GOLD, { seg: 3 });
-          bb.F.lathe(k * 0.22 * s, -0.02 * s, 0, [[0.02 * s, 0], [0.09 * s, 0.04 * s]], GOLD, { seg: 10, top: false, bottom: true });
+          bb.F.lathe(k * 0.22 * s, -0.02 * s, 0, [[0.02 * s, 0], [0.09 * s, 0.04 * s], ...(b.zu ? [[0.08 * s, 0.04 * s], [0, 0.015 * s]] : [])], GOLD, { seg: 10, top: false, bottom: true });
         }
       });
       inHand(bb, P, 1, () => {
@@ -257,7 +262,8 @@ FIG.fischer = {
   draw(b) {
     person(b, { pose: 'wave', hair: null, pants: 0x4f6f9a, hat: (bb, c, r, s) => {
       bb.F.ball(c[0], c[1] + r * 0.12, c[2] - 0.02 * s, r * 1.12, 0xf2c230, { ws: 10, hs: 3, lat: [0.15, Math.PI / 2] });
-      bb.F.lathe(c[0], c[1] + r * 0.18, c[2] - 0.04 * s, [[r * 1.12, 0], [r * 1.55, -0.07 * s]], 0xf2c230, { seg: 12, top: false, bottom: false, sz: 1.15 });
+      // die Krempe von unten und von oben, innen reicht sie bis in den Kopf
+      for (const krempe of [[[r * 0.85, 0.015 * s], [r * 1.55, -0.07 * s]], [[r * 1.55, -0.07 * s], [r * 0.9, 0.04 * s]]]) bb.F.lathe(c[0], c[1] + r * 0.18, c[2] - 0.04 * s, krempe, 0xf2c230, { seg: 12, top: false, bottom: false, sz: 1.15 });
     }, hatH: 0.1 }, (bb, P) => {
       const s = P.s;
       beard(bb, P.head, P.hr, HAIR);
@@ -324,6 +330,7 @@ FIG.narr = {
         bb.F.rod([0, 0, 0], [0, 0.12 * s, 0], 0.015 * s, WOOD, { seg: 4 });
         bb.F.cyl(0, 0.12 * s, 0, 0.1 * s, 0.1 * s, 0.02 * s, GOLD, { seg: 12 });
         facing(bb, [0, 0.22 * s, 0.012 * s], [0, 0, 1], () => bb.G.disc(0, 0, 0, 0.085 * s, 0xc8e4f0, { seg: 12 }));
+        facing(bb, [0, 0.22 * s, 0.012 * s], [0, 0, -1], () => bb.F.disc(0, 0, 0, 0.085 * s, GOLD, { seg: 12 }));
       });
       const sh = P.shoulders[1];
       owl(bb, sh[0] - 0.02 * s, sh[1] + 0.05 * s, sh[2] - 0.02 * s, 0.55 * s);
@@ -366,7 +373,7 @@ FIG.heinzel = {
   name: 'Heinzelmännchen', h: 1.22,
   draw(b) {
     person(b, { s: 0.7, pose: 'wave', hair: null, pants: 0x4f7f4a, hat: (bb, c, r, s) => {
-      bb.F.lathe(c[0], c[1] + r * 0.25, c[2] - 0.02 * s, [[r * 1.08, 0], [r * 0.7, r * 0.9], [0.01 * s, r * 2.0]], PAL.red, { seg: 10, ks: [0.9, 1, 1.05] });
+      bb.F.lathe(c[0], c[1] + r * 0.25, c[2] - 0.02 * s, [[r * 1.08, 0], [r * 0.7, r * 0.9], [0.01 * s, r * 2.0]], PAL.red, { seg: 10, ks: [0.9, 1, 1.05], bottom: bb.zu });
     }, hatH: 0.55 }, (bb, P) => {
       const s = P.s;
       beard(bb, P.head, P.hr * 1.3, 0xf2f0ea);
@@ -439,7 +446,7 @@ FIG.schmied = {
       const s = P.s;
       beard(bb, P.head, P.hr, HAIR);
       // Lederschürze, Hammer erhoben, Amboss neben ihm
-      bb.F.lathe(0, P.neckY - 0.88 * s, 0, [[0.27 * s, 0], [0.235 * s, 0.6 * s], [0.18 * s, 0.82 * s]], 0x8a5a3c, { seg: 8, a0: -0.85, a1: 0.85, top: false });
+      bahn(bb, P.neckY - 0.88 * s, 0, [[0.27 * s, 0], [0.235 * s, 0.6 * s], [0.18 * s, 0.82 * s]], 0x8a5a3c, { seg: 8, a0: -0.85, a1: 0.85 });
       inHand(bb, P, 0, () => {
         bb.F.rod([0, -0.06 * s, 0], [0, 0.28 * s, -0.04 * s], 0.02 * s, WOOD, { seg: 5 });
         bb.F.rbox(0, 0.28 * s, -0.04 * s, 0.1 * s, 0.1 * s, 0.22 * s, 0.02 * s, IRON, { seg: 1 });
@@ -919,7 +926,7 @@ FIG.apollo = standbild('Apollo', { hair: { style: 'curly', col: GOLD } }, (b, P)
 });
 FIG.augustus = standbild('Augustus', { pose: 'wave', hair: { style: 'short', col: HAIR } }, (b, P) => {
   cape(b, P, WHITE);
-  b.F.lathe(0, 0.39, 0, [[0.263, 0], [0.222, 0.29], [0.195, 0.35], [0.239, 0.56]], GOLD, { seg: 12, facet: true });
+  b.F.lathe(0, 0.39, 0, [[0.263, 0], [0.222, 0.29], [0.195, 0.35], [0.239, 0.56]], GOLD, { seg: 12, facet: true, bottom: true });
   b.F.torus(0, 0.71, 0, 0.206, 0.035, IRON);
   b.F.torus(P.head[0], P.head[1] + P.hr * 0.48, P.head[2], P.hr * 0.94, 0.033, GOLD);
 });
@@ -1010,7 +1017,7 @@ FIG.bischof = standbild('Lullus', gewand, (b, P) => {
 FIG.blaeser = standbild('Bläser', { pose: 'stand', arms: false }, (b, P) => {
   const y = P.head[1] - 0.078;
   b.F.rod([0, y, 0.16], [0.19, y + 0.09, 0.95], 0.042, GOLD, { r1: 0.12 });
-  b.F.rod([0.19, y + 0.09, 0.95], [0.22, y + 0.11, 1.09], 0.12, GOLD, { r1: 0.22, caps: 'end' });
+  b.F.rod([0.19, y + 0.09, 0.95], [0.22, y + 0.11, 1.09], 0.12, GOLD, { r1: 0.22, caps: b.zu || 'end' });
   b.F.rod([0.22, y + 0.11, 1.09], [0.22, y + 0.11, 1.1], 0.17, INK);
   for (const [i, sh] of P.shoulders.entries()) {
     const hand = [0.1 + i * 0.05, y + 0.02, 0.51 + i * 0.14];
@@ -1212,7 +1219,7 @@ FIG.skier = { name: 'Skifahrer', h: 2.28, draw(b) {
   b.xf([0, 1.19, 0], [0.17, 0, -2.52], 1, () => person(b, { pose: 'wave', hat: helmet(IRON) }));
   for (const k of [-1, 1]) b.xf([0.14 * k, 1.18, 0], [0.67, 0.29 * k, -0.57 + k * 0.33], 1, () => {
     b.F.rbox(0, 0, 0, 0.13, 0.067, 2.39, 0.03, PAL.red, { bottom: true });
-    b.F.rod([0, 0.02, -1.15], [0, 0.23, -1.38], 0.063, PAL.red, { caps: 'end' });
+    b.F.rod([0, 0.02, -1.15], [0, 0.23, -1.38], 0.063, PAL.red, { caps: b.zu || 'end' });
   });
 } };
 

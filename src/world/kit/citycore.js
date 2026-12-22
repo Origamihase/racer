@@ -1224,7 +1224,7 @@ class Part {
 
   /** Zylinder oder Kegelstumpf: Fuß bei y, unten r0, oben r1. */
   cyl(x, y, z, r0, r1, h, col, o) {
-    return this.lathe(x, y, z, [[r0, 0], [r1, h]], col, o);
+    return this.lathe(x, y, z, [[r0, 0], [r1, h]], col, this.bau.zu && o?.top !== false ? { bottom: true, ...o } : o);
   }
 
   /** Kugel um (x, y, z); o.sy staucht, o.lat = [von, bis] (Breitengrade in rad) schneidet Kuppeln aus. */
@@ -1237,7 +1237,7 @@ class Part {
       const a = l0 + ((l1 - l0) * i) / hs;
       prof.push([Math.max(0, r * Math.cos(a)), r * Math.sin(a) * sy]);
     }
-    return this.lathe(x, y, z, prof, col, { seg: o.ws ?? 10, crease: -1, top: l1 < Math.PI / 2 - 1e-3, ...o });
+    return this.lathe(x, y, z, prof, col, { seg: o.ws ?? 10, crease: -1, top: l1 < Math.PI / 2 - 1e-3, bottom: this.bau.zu && l0 > 1e-3 - Math.PI / 2, ...o });
   }
 
   /** Stab von p0 nach p1 mit Radius r (o.r1: Radius am Ende, o.caps: Enden schließen, 'end': nur bei p1). */
@@ -1248,7 +1248,8 @@ class Part {
     _q.setFromUnitVectors(_v2.set(0, 1, 0), _v1.divideScalar(len));
     _m.compose(_v2.set(p0[0], p0[1], p0[2]), _q, _v1.set(1, 1, 1));
     this.bau.push(_m);
-    this.lathe(0, 0, 0, [[r, 0], [o.r1 ?? r, len]], col, { seg: 6, ...o, top: !!o.caps, bottom: o.caps === true });
+    const caps = o.caps ?? this.bau.zu;
+    this.lathe(0, 0, 0, [[r, 0], [o.r1 ?? r, len]], col, { seg: 6, ...o, top: !!caps, bottom: caps === true });
     this.bau.pop();
     return this;
   }
@@ -1304,7 +1305,7 @@ class Part {
       this._tris(P, null, idx, c, { ...oo, k: (o.k ?? 1) * (o.ks ? o.ks[j] : 1) });
     };
     if (o.top !== false) cap(prof.length - 1, true);
-    if (o.bottom) cap(0, false);
+    if (o.bottom ?? (this.bau.zu && o.top !== false)) cap(0, false);
     return this;
   }
 
@@ -1411,6 +1412,18 @@ class Part {
           const p = i * (tube + 1) + j;
           const q = p + tube + 1;
           idx.push(p, q, q + 1, p, q + 1, p + 1);
+        }
+      }
+    }
+    if (this.bau.zu && Math.abs(a1 - a0) < TAU - 1e-6) {
+      // Bogen: seine beiden Enden
+      for (const [u, d] of [[a0, -1], [a1, 1]]) {
+        const m = P.length / 3;
+        for (let j = 0; j < tube; j++) {
+          const v = (j / tube) * TAU;
+          P.push(x + (R + r * Math.cos(v)) * Math.sin(u), y + r * Math.sin(v), z + (R + r * Math.cos(v)) * Math.cos(u));
+          N.push(d * Math.cos(u), 0, -d * Math.sin(u));
+          if (j > 1) idx.push(m, ...(d > 0 ? [m + j - 1, m + j] : [m + j, m + j - 1]));
         }
       }
     }
@@ -1633,9 +1646,11 @@ const BAUTEN = new Set(['town', 'city', 'village', 'rest', 'landmark']);
  * fuss: Bandbreite (m) des schmalen, kräftigen Kontakt-AO darüber (curve.js WEICH), Vorgabe ein Zehntel von fade;
  * 0 (und Vorgabe bei low = 1, ohne Bodenschatten) heißt ohne. weich (Eigenschaft, beim Bauen umzuschalten):
  * organische Form (Kronen, Büsche, Figuren) mit weichem Lichtübergang und Kantenlicht.
+ * zu: Stäbe, Zylinder, Kugelkappen und runde Kästen haben ohne weitere Angabe auch unten und an den Enden eine Fläche
+ * (Brunnen aus der Nähe: Mini Adam und die Kameras der Folge schauen von unten zu ihnen hinauf).
  */
 export class Bau {
-  constructor({ lod = 0, fade = 2.4, low = 0.8, fuss } = {}) {
+  constructor({ lod = 0, fade = 2.4, low = 0.8, fuss, zu = false } = {}) {
     this.lod = lod;
     this.fade = fade;
     this.low = low;
@@ -1646,6 +1661,7 @@ export class Bau {
     this.flip = false;
     this.stack = [];
     this.recol = null;
+    this.zu = zu;
     this.jets = [];
     this.T = new Part(this, false, false, false, true);
     this.F = new Part(this, false, false, true, true);
@@ -2494,7 +2510,7 @@ export function makeKit(F, defs) {
       if (!g) {
         const bau = () => {
           // (Schilder ohne Kontakt-AO: sie bleiben, wie sie sind)
-          const b = new Bau({ lod, fade: def.fade ?? 2.4, low: def.low ?? 0.8, fuss: def.fuss ?? (def.kind === 'sign' ? 0 : undefined) });
+          const b = new Bau({ lod, fade: def.fade ?? 2.4, low: def.low ?? 0.8, fuss: def.fuss ?? (def.kind === 'sign' ? 0 : undefined), zu: def.kind === 'fountain' && !lod });
           const info = def.make(b, lod) || {};
           return b.done({ name, kind: def.kind, tints: def.tints ?? [0xffffff], weight: def.weight ?? 1, far: !!def.far, ...info });
         };

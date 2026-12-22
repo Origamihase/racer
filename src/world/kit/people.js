@@ -355,6 +355,8 @@ function hair(b, { style, col }, c, r, s, lean = false, wsNeu = 0) {
       // Vorhang bis zum Kinn an Seiten und Hinterkopf, vorn für das Gesicht offen
       const prof = [[r * 0.94, -r * 0.7], [r * 1.1, -r * 0.52], [r * 1.12, -r * 0.1], [r * 1.04, r * 0.3]];
       F.lathe(c[0], c[1], c[2], prof, col, { seg: near ? 9 : 5, a0: 0.95, a1: TAU - 0.95, top: false, ks: [0.8, 0.9, 1, 1] });
+      // an Brunnenfiguren auch von innen: Von unten sieht man neben dem Hals auf die Rückseite
+      if (b.zu) F.lathe(c[0], c[1], c[2], prof, col, { seg: 9, a0: TAU - 0.95, a1: 0.95, top: false, facet: true, k: 0.8 });
       break;
     }
     case 'pony':

@@ -107,7 +107,7 @@ function volksloh(b) {
   F.ball(0, 1.37, 0.037, 0.098, 0xe9f9ff, { sz: 0.43 });
   F.cyl(0, 1.41, 0.037, 0.093, 0.006, 0.12, 0xe9f9ff);
   trog(b, 0, 0.51, 1.02, 0.92, 0.32, steel);
-  bogen(b, [0, 0.89, 0.31], [0, -0.32, 0], 0.32);
+  bogen(b, [0, 0.875, 0.31], [0, -0.32, 0], 0.32);
   for (const k of seiten) {
     F.cyl(k * 1.06, 0.1, -0.14, 0.34, 0.43, 0.36, STONE, { seg: 8 });
     figureAt(b, k * 1.06, 0.43, -0.14, -k * 0.4, 0.65);
@@ -245,7 +245,7 @@ function warder(b) {
       F.ball(0, 1.62, 0.79, 0.076, gruen);
       F.cyl(0, 1.45, 0.79, 0.074, 0.074, 0.17, gruen);
       F.cyl(0, 1.44, 0.79, 0.088, 0.088, 0.056, CITY.brickYellow);
-      bogen(b, [0, 1.46, 0.79], [0, -0.25, 0.63], wy, 0.042);
+      bogen(b, [0, 1.435, 0.79], [0, -0.25, 0.63], wy, 0.042);
     });
   });
   // Holzdauben und zwei geschmiedete Reifen um ein offenes Wasserfass.
@@ -255,7 +255,7 @@ function warder(b) {
   kreis(18, 0.769, (dx, dz, a, i) => b.at(x + dx, 0.16, z + dz, a, () => {
     F.rbox(0, 0, 0, 0.275, 0.68, 0.093, 0.016, wood, { k: 0.98 + 0.12 * sin(i * 5) });
   }));
-  for (const y of [0.3, 0.68]) F.cyl(x, y, z, 0.836, 0.836, 0.072, IRON, { top: false, bot: false, seg: 18, a0: PI / 18 });
+  for (const y of [0.3, 0.68]) F.lathe(x, y, z, [[0.77, 0], [0.836, 0], [0.836, 0.072], [0.77, 0.072]], IRON, { top: false, seg: 18, a0: PI / 18 });
   b.W.pool(x, wy, z, 0.74, SURF);
   // Ein Rotkehlchen am Fassrand blickt in den Wasserstrahl.
   b.at(x + 0.726, 0.84, z + 0.248, 0.51, () => {

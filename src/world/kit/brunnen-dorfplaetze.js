@@ -116,7 +116,7 @@ function sinnesweg(b) {
       const h = y + (s ? 0.081 : 0);
       const a = z + s * 0.114;
       F.rod([x, h, a], [0.78, h + 0.107, a - 0.11], r, s ? CITY.redStone : wood, { seg: 7, caps: true });
-      F.rod([0.75, h + 0.107, a - 0.11], [1.86, h + 0.15, a], r, s ? CITY.redStone : wood, { seg: 7, caps: 'end' });
+      F.rod([0.75, h + 0.107, a - 0.11], [1.86, h + 0.15, a], r, s ? CITY.redStone : wood, { seg: 7, caps: b.zu || 'end' });
     }
   }
   bogen(b, [0.016, 1.15, 0.27], [-1.21, -0.11, 0], 0.26);

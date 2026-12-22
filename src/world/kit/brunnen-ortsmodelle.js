@@ -73,7 +73,7 @@ function kelch(b, o) {
   F.cyl(0, 0.25, 0, r, r, 0.17, STONE);
   F.lathe(0, 0, 0, [[0.69, 0.42], [0.63, 0.55], [0.36, 0.67], [0.33, h], [0.79, h + 0.17]], c);
   const y = schale(b, h, r, 0.42, 0, c);
-  kreis(24, r * 0.96, (x, z) => F.rod([x * 0.34, h + 0.063, z * 0.34], [x, h + r * 0.29, z], 0.042, c, { r1: o.hut ? 0.22 : 0.064, seg: 7, caps: 'end' }));
+  kreis(24, r * 0.96, (x, z) => F.rod([x * 0.34, h + 0.063, z * 0.34], [x, h + r * 0.29, z], 0.042, c, { r1: o.hut ? 0.22 : 0.064, seg: 7, caps: b.zu || 'end' }));
   F.cyl(0, y - 0.26, 0, 0.41, 0.31, 0.81, c);
   for (const k of [-1, 1]) spout(b, k * PI / 2, 0.29, y + 0.36, y, { v: 0.89, len: 0.33 });
   figureAt(b, 0, y + 0.55, 0, 0, o.mantel || o.hut ? 1.51 : 0.93);

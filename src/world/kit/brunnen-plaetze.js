@@ -290,7 +290,7 @@ function wettlauf(b) {
 function delfin(b, x, y, z, a, s) {
   b.xf([x, y, z], [0, a, 0], s, () => {
     const { F } = b;
-    F.rod([0, 0, -0.76], [0, 0.58, 0], 0.11, PATINA, { r1: 0.32, caps: 'end' });
+    F.rod([0, 0, -0.76], [0, 0.58, 0], 0.11, PATINA, { r1: 0.32, caps: true });
     F.ball(0, 0.57, 0.27, 0.33, PATINA, { sz: 1.82 });
     F.ball(0, 0.44, 0.88, 0.122, PATINA, { sz: 2 });
     F.extrude([[-0.06, 0.8], [0, 1.13], [0.12, 0.79]], -0.11, 0.13, PATINA);
