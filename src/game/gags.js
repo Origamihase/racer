@@ -11,6 +11,7 @@ import { folge } from '../zufall.js';
 import { schrankeOf } from '../world/xxl/schranke.js';
 import { places } from '../map/graph.js';
 import { STREET, isModellstadt } from '../world/kit/layout.js';
+import { ModellstadtChat } from './modellstadtchat.js';
 
 /**
  * Die Bezahlschranke (world/xxl/schranke.js): Erst nach first Sekunden Stream, danach frühestens gap Sekunden nach der
@@ -77,11 +78,14 @@ export class StreamGags {
   constructor(game) {
     this.g = game;
     this.on = true;
+    // was der Chat in der SkylineTV-LIVE-Stadt zu ihren Szenen und Straßenschildern sagt (eigene Folge)
+    this.modell = new ModellstadtChat(game);
     this.reset(1);
   }
 
   reset(seed) {
     this.rnd = folge(seed >>> 0);
+    this.modell.reset((seed ^ 0x3187) >>> 0);
     // Bezahlschranke: die gerade gespielte, die nächste frühestens um gateT, entschieden ist über jede nur einmal
     this.gate = null;
     this.gateT = GATE.first;
@@ -123,7 +127,10 @@ export class StreamGags {
     this.updateCode();
     this.updateTracker();
     this.updatePaket();
-    if (this.g.world.town) this.updateMitleid(dt);
+    if (this.g.world.town) {
+      this.updateMitleid(dt);
+      this.modell.update();
+    }
     this.updateMystery();
   }
 

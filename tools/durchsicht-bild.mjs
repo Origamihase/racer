@@ -29,7 +29,7 @@ if (!name) {
   process.exit(1);
 }
 const city = createCityKit(W);
-const K = ['town', 'street', 'rest', 'fountains', 'people', 'landmarks', 'terminal'].map((k) => city[k]).find((k) => k.list().includes(name));
+const K = ['town', 'street', 'rest', 'fountains', 'people', 'landmarks', 'terminal', 'modellstadt'].map((k) => city[k]).find((k) => k.list().includes(name));
 if (!K) {
   console.error(`Baustein unbekannt: ${name}`);
   process.exit(1);
