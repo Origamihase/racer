@@ -484,6 +484,12 @@ export function house(b, p) {
   const frame = p.frame ?? PAL.frame;
   const wand = p.wall ?? 0xffffff;
   const par = roof === 'flat' ? p.parapet ?? 0 : 0; // Attika: die Wand steigt über die oberste Fensterreihe
+  // Unterkante der Scheiben (Geschoss f): Hohe Fenster (winH) rücken so weit nach unten, dass ihre Fasche (0,11) unter
+  // Gurtgesims, Balkonplatte und Dachgesims passt (0,16 bis 0,17 unter der Decke), sonst liefen die vorn durchs Glas
+  const gurt = floors > 1 && !p.arcade && style !== 'timber' && style !== 'panel' && !p.lowerCol;
+  const enge = gurt || roof === 'hip' || roof === 'mansard';
+  const bruestung = (soll, hoehe) => (enge ? Math.min(soll, hoehe - 0.29 - wh) : soll);
+  const unterFenster = f => (f === 0 ? base + bruestung(0.9, gh) : base + gh + (f - 1) * fh + bruestung(0.82, fh));
   let over = 0.1;
   let top = 0; // höchster Punkt eines Schaugiebels
 
@@ -515,7 +521,7 @@ export function house(b, p) {
     // Rückseite, darum beidseitig – Code-Audit 6)
     // (an der Wand des Erdgeschosses, auch wenn die Obergeschosse vorkragen: 20 cm davor verdeckte er die Tür)
     b.sides(w, d, (len) => G.rect(0, 0, 0.006, len - 0.02, base + 0.55, sockel, { g: [0.86, 1], beide: true }), p.terrace ? 'f' : 'frl');
-    if (floors > 1 && style !== 'timber' && style !== 'panel' && !p.lowerCol) {
+    if (gurt) {
       const gesims = mix(frame, wand === 0xffffff ? PAL.stone : wand, 0.35);
       for (let f = 1; f < floors; f++) {
         const y = base + gh + (f - 1) * fh - 0.16;
@@ -686,13 +692,13 @@ export function house(b, p) {
   const unterkante = H + 0.07 - 1.1 * (p.roofT ?? 0.24) - rahmen * rh / (span / 2);
   const unterTraufe = y => Math.min(wh, unterkante - y - rahmen - 0.02);
   for (let f = 1; f < floors; f++) {
-    const y = base + gh + (f - 1) * fh + 0.82;
+    const y = unterFenster(f);
     const hoch = roof === 'side' ? unterTraufe(y) : wh;
     b.at(0, 0, jet, 0, () => {
       for (let i = 0; i < cols; i++) {
         if (i === bay && f < bayF) continue;
         b.win(colX(i), y, ww, hoch, winOpt(f, i));
-        if (p.balc === 'iron') ironBalcony(b, colX(i), y - 0.82, ww);
+        if (p.balc === 'iron') ironBalcony(b, colX(i), base + gh + (f - 1) * fh, ww);
       }
     });
   }
@@ -701,20 +707,21 @@ export function house(b, p) {
   const ad = p.setback ?? 2.1;
   const ah = gh - 0.15;
   // Erdgeschoss
-  const unten = roof === 'side' ? unterTraufe(base + 0.9) : wh;
+  const yUnten = unterFenster(0);
+  const unten = roof === 'side' ? unterTraufe(yUnten) : wh;
   if (shop) {
     over = Math.max(over, shopFront(b, w, p.shop, base, { doorLeft: p.doorLeft, door: p.door, frame, awning: p.awning, icon: p.icon, gang: gang ? { z: ad, y: base + ah } : undefined }));
   } else if (garage) {
     G.box(gx, base * 0.3, 0.03, gw + 0.2, 2.25, 0.06, frame, { skip: 'kb' });
     for (let i = 0; i < 4; i++) G.rect(gx, base * 0.3 + 0.06 + i * 0.53, 0.065, gw, 0.49, p.door ?? DOORS[3], { g: [0.92, 1.03] });
     b.door(tuerX, 1.0, 2.1, p.door ?? DOORS[3], { y: base, steps: true, frame });
-    if (w > 8) b.win(fensterX, base + 0.9, ww, unten, winOpt(0, 1));
+    if (w > 8) b.win(fensterX, yUnten, ww, unten, winOpt(0, 1));
     over = 0.45;
   } else {
     const dc = dcol;
     for (let i = 0; i < cols; i++) {
       if (i === dc) b.door(colX(i), p.doorW ?? 1.05, 2.1, p.door ?? DOORS[0], { y: base, steps: !p.stoop, light: p.light, frame, glass: p.doorGlass });
-      else if (i !== bay) b.win(colX(i), base + 0.9, ww, unten, winOpt(0, i));
+      else if (i !== bay) b.win(colX(i), yUnten, ww, unten, winOpt(0, i));
     }
     if (p.stoop && base > 0.4) stoop(b, colX(dc), p.doorW ?? 1.05, base); // (sein Überstand zählte nie: gleich danach 0,45)
     over = 0.45;
@@ -759,7 +766,7 @@ export function house(b, p) {
     b.sides(w, d, (len, side) => {
       const n = seitenCols;
       for (let f = 0; f < floors; f++) {
-        const y = (f === 0 ? base + 0.9 : base + gh + (f - 1) * fh + 0.82);
+        const y = unterFenster(f);
         const hoch = roof === 'front' ? unterTraufe(y) : wh;
         for (let i = 0; i < n; i++) {
           if (f === 0 && shop && side === 'r' && i === 0) continue;
@@ -793,7 +800,7 @@ export function house(b, p) {
     const bh = gh + (bayF - 1) * fh - 0.15;
     T.box(bx, base, jet + 0.35, bw, bh, 0.7, wand, { skip: 'b', g: [0.92, 1] });
     for (let f = 0; f < bayF; f++) {
-      const y = f === 0 ? base + 0.75 : base + gh + (f - 1) * fh + 0.82;
+      const y = f === 0 ? base + 0.75 : unterFenster(f);
       // Das kleine Walmdach des Erkers hat eine eigene, waagerechte Untersicht.
       const hoch = Math.min(wh + 0.2, base + bh + 0.05 - 0.22 - y - rahmen - 0.02);
       b.at(bx, 0, jet + 0.7, 0, () => b.win(0, y, bw - 0.75, hoch, winOpt(f, bay)));
