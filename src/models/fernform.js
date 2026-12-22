@@ -249,24 +249,34 @@ export function paletteLesen(farbe, teil, brems = false) {
 }
 
 /**
+ * Stelle auf dem Heckportal (Anteil der Breite ab links und der Höhe ab oben), an der nur die Farbe der Plane liegt:
+ * zwischen dem Schild mit der Zeile und dem Streifen der Firma, neben der Verschlussstange (aufschriften.js zeichneHeck,
+ * Bildpunkt 86, 241 von 384 × 384) – auch in der seitenverkehrten Kopie für den Linksverkehr: Dort liegt sie neben der
+ * anderen Stange.
+ */
+const HECK_GRUND = [86.5 / 384, 241.5 / 384];
+
+/**
  * Plane des Sattelzugs für die Ferne aus dem Quader der Nahform (BoxGeometry in der Reihenfolge +x, −x, +y, −y, +z,
- * −z): zwei Gruppen statt drei. Gruppe 0 (Material der Seiten): beide Seiten, dazu Dach und Stirnwand, deren
- * Textur-Koordinaten auf einen Fleck des einfarbigen Planengrunds zusammenfallen (links oben zwischen zwei Falten,
- * über der Schrift: Bildpunkt 32, 8 von 1024 × 256, aufschriften.js zeichnePlane); Gruppe 1: das Heckportal. Der Boden
- * fehlt (dicht darunter liegt der Rahmen). index: der Index des Quaders in seiner ursprünglichen Reihenfolge (je
- * Seite sechs Einträge).
+ * −z): zwei Gruppen statt drei. Gruppe 0 (Material der Seiten): beide Seiten; Gruppe 1 (Material des Heckportals): das
+ * Heckportal, dazu Dach und Stirnwand, deren Textur-Koordinaten auf einen Fleck zusammenfallen, der die Farbe der Plane
+ * hat (HECK_GRUND). Der Boden fehlt (dicht darunter liegt der Rahmen). index: der Index des Quaders in seiner
+ * ursprünglichen Reihenfolge (je Seite sechs Einträge).
+ * (Code-Audit 11 R60-D2, 22.12.2026: Der Fleck lag auf der Seite der Plane, links oben. Im Linksverkehr zeigt sie eine
+ * seitenverkehrte Kopie ihrer Leinwand, schrift.js – dort lag er im farbigen Block am anderen Ende, und bei 8 von 34
+ * Firmen waren Dach und Stirnwand in der Ferne braun, grün oder schwarz statt in der Farbe der Plane.)
  */
 export function planeFern(quader, index) {
   const g = new THREE.BufferGeometry();
   const uv = quader.attributes.uv.clone();
   // (je Seite vier Ecken: 8–11 Dach, 20–23 Stirnwand)
-  for (const i of [8, 9, 10, 11, 20, 21, 22, 23]) uv.setXY(i, 32.5 / 1024, 1 - 8.5 / 256);
+  for (const i of [8, 9, 10, 11, 20, 21, 22, 23]) uv.setXY(i, HECK_GRUND[0], 1 - HECK_GRUND[1]);
   g.setAttribute('position', quader.attributes.position);
   g.setAttribute('normal', quader.attributes.normal);
   g.setAttribute('uv', uv);
   g.setIndex(seiten(index, [0, 1, 2, 5, 4]));
-  g.addGroup(0, 24, 0);
-  g.addGroup(24, 6, 1);
+  g.addGroup(0, 12, 0);
+  g.addGroup(12, 18, 1);
   g.computeBoundingSphere();
   g.computeBoundingBox();
   return g;

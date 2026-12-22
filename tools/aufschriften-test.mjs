@@ -11,7 +11,8 @@
 //   4. Stapel (src/zufall.js): alles kommt einmal dran, bevor sich etwas wiederholt.
 //   5. Verkehr: Bei jedem Auftritt neue Aufschriften, ohne eine Zahl aus Math.random, ohne neue Texturen, Materialien und
 //      Geometrien; zwölf Lkw tragen zwölf Firmen, je Schritt wird höchstens eine Plane gezeichnet, Aufkleber passen zum
-//      Wagen, Polizei und Schwertransport behalten ihre Kennzeichen.
+//      Wagen, Polizei und Schwertransport behalten ihre Kennzeichen. Dach und Stirnwand der Sattelzüge haben in der Ferne
+//      die Farbe ihrer Plane, auch im Linksverkehr.
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { messleinwand, rgb, schriftpruefer, ueber } from './lib/messleinwand.mjs';
@@ -111,8 +112,6 @@ const { stapel, zufall, zufallKeim } = await import('../src/zufall.js');
     [c.width, c.height] = [PLANE_PX.w, PLANE_PX.h];
     zeichnePlane(c.getContext('2d'), f);
     pruefe(c, `Plane „${f.n}“`, [[f.n, 45], [f.s, 26]], [0, 0, PLANE_PX.w, PLANE_PX.h]);
-    // Aus dem Bildpunkt 32, 8 nimmt die Fernform die Farbe von Dach und Stirnwand (models/fernform.js planeFern)
-    ok(String(c.farbeBei(32, 8)) === String(rgb(f.bg)), `Plane „${f.n}“: Bildpunkt 32, 8 ist nicht mehr die Farbe der Plane`);
   }
   // Heckportale: jede Zeile auf jeder Farbe einer Firma, jede Firma darunter
   const heck = (f, z) => {
@@ -304,6 +303,25 @@ const { stapel, zufall, zufallKeim } = await import('../src/zufall.js');
   fest.neuBeschriften();
   ok(fest.company === SPEDITIONEN[5].n, `die feste Firma wechselte zu ${fest.company}`);
   ok(folie('k', 'gibt es nicht') === undefined, 'ein unbekanntes Kennzeichen darf kein Feld haben');
+  // Dach und Stirnwand der Fernform zeigen nur einen Punkt einer Leinwand (models/fernform.js planeFern). Er muss bei
+  // jeder Firma die Farbe der Plane haben, auch im Linksverkehr, wo schrift.js die Leinwand seitenverkehrt zeigt
+  // (Code-Audit 11 R60-D2: Dort war er bei 8 von 34 Firmen braun, grün oder schwarz)
+  SPEDITIONEN.forEach((f, company) => {
+    const { geometry: g, material } = new Vehicle('lkw', { company }).fern[1];
+    const { uv } = g.attributes;
+    let punkte = 0;
+    for (const { start, count, materialIndex } of g.groups) {
+      const bild = material[materialIndex].map.image;
+      for (let k = start; k < start + count; k += 3) {
+        const ecken = [0, 1, 2].map((j) => [uv.getX(g.index.getX(k + j)) * bild.width, (1 - uv.getY(g.index.getX(k + j))) * bild.height]);
+        const [x, y] = ecken[0];
+        if (ecken.some((e) => e[0] !== x || e[1] !== y)) continue;
+        punkte++;
+        for (const [wo, px] of [['', x], [' im Linksverkehr', bild.width - x]]) ok(String(bild.farbeBei(px, y)) === String(rgb(f.bg)), `Fernform „${f.n}“: Dach oder Stirnwand${wo} ${bild.farbeBei(px, y)} statt ${rgb(f.bg)}`);
+      }
+    }
+    ok(punkte === 4, `Fernform „${f.n}“: ${punkte} einfarbige Dreiecke statt vier (Dach und Stirnwand)`);
+  });
 }
 
 Math.random = wuerfel;
