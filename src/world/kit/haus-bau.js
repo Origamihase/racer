@@ -260,7 +260,9 @@ function timberGable(b, w, y0, rh, o = {}) {
     G.quad([ax - nx, ay - ny, z], [bx - nx, by - ny, z], [bx + nx, by + ny, z], [ax + nx, ay + ny, z], c, rand && b.lod === 0 ? { beide: true } : undefined);
   };
   const sl = rh / (w / 2);
-  bar(-hw, y0 + t / 2, hw, y0 + t / 2, true);
+  // Auch die oberen Ecken der Schwelle müssen unter der Dachschräge liegen.
+  const fuss = Math.min(hw, w / 2 - t / sl);
+  bar(-fuss, y0 + t / 2, fuss, y0 + t / 2, true);
   // Sparren parallel zur Dachkante, so weit darunter, dass sie ganz unter der Dachplatte liegen
   const dy = 0.36 * Math.hypot(1, sl);
   const xs = hw - (t * 0.5 + dy) / sl;
@@ -273,7 +275,10 @@ function timberGable(b, w, y0, rh, o = {}) {
   bar(-xk, yk, xk, yk);
   if (b.lod === 0) {
     bar(0, yk, 0, y0 + rh - dy - t * 0.4);
-    for (const s of [-1, 1]) bar(s * hw * 0.52, y0, s * hw * 0.52, yk);
+    // Die Stiele treffen den Sparren, bevor sie die Höhe des Querriegels erreichen.
+    const x = hw * 0.52;
+    const ys = Math.min(yk, y0 + rh - dy - x * sl);
+    for (const s of [-1, 1]) bar(s * x, y0, s * x, ys);
   }
 }
 
@@ -659,30 +664,38 @@ export function house(b, p) {
   });
   const bay = p.bay === undefined || shop ? -1 : p.bay === true ? (dcol + 1) % cols : p.bay;
   const bayF = p.bayFloors ?? 1;
+  // Unter der Traufe bleibt die ganze Fasche frei (winA: 11 cm hoch und tief).
+  // gable hebt die Ziegel um 7 cm an, die Dachplatte ist bis zu 1,1 × t dick.
+  // Gleiche Scheibenhöhe in der Nah- und Fernform, auch an seitlichen Traufen.
+  const rahmen = 0.11;
+  const unterkante = H + 0.07 - 1.1 * (p.roofT ?? 0.24) - rahmen * rh / (span / 2);
+  const unterTraufe = y => Math.min(wh, unterkante - y - rahmen - 0.02);
   for (let f = 1; f < floors; f++) {
     const y = base + gh + (f - 1) * fh + 0.82;
+    const hoch = roof === 'side' ? unterTraufe(y) : wh;
     b.at(0, 0, jet, 0, () => {
       for (let i = 0; i < cols; i++) {
         if (i === bay && f < bayF) continue;
-        b.win(colX(i), y, ww, wh, winOpt(f, i));
+        b.win(colX(i), y, ww, hoch, winOpt(f, i));
         if (p.balc === 'iron') ironBalcony(b, colX(i), y - 0.82, ww);
       }
     });
   }
   // Erdgeschoss
+  const unten = roof === 'side' ? unterTraufe(base + 0.9) : wh;
   if (shop) {
     over = Math.max(over, shopFront(b, w, p.shop, base, { doorLeft: p.doorLeft, door: p.door, frame, awning: p.awning, icon: p.icon }));
   } else if (garage) {
     G.box(gx, base * 0.3, 0.03, gw + 0.2, 2.25, 0.06, frame, { skip: 'kb' });
     for (let i = 0; i < 4; i++) G.rect(gx, base * 0.3 + 0.06 + i * 0.53, 0.065, gw, 0.49, p.door ?? DOORS[3], { g: [0.92, 1.03] });
     b.door(tuerX, 1.0, 2.1, p.door ?? DOORS[3], { y: base, steps: true, frame });
-    if (w > 8) b.win(fensterX, base + 0.9, ww, wh, winOpt(0, 1));
+    if (w > 8) b.win(fensterX, base + 0.9, ww, unten, winOpt(0, 1));
     over = 0.45;
   } else {
     const dc = dcol;
     for (let i = 0; i < cols; i++) {
       if (i === dc) b.door(colX(i), p.doorW ?? 1.05, 2.1, p.door ?? DOORS[0], { y: base, steps: !p.stoop, light: p.light, frame, glass: p.doorGlass });
-      else if (i !== bay) b.win(colX(i), base + 0.9, ww, wh, winOpt(0, i));
+      else if (i !== bay) b.win(colX(i), base + 0.9, ww, unten, winOpt(0, i));
     }
     if (p.stoop && base > 0.4) stoop(b, colX(dc), p.doorW ?? 1.05, base); // (sein Überstand zählte nie: gleich danach 0,45)
     over = 0.45;
@@ -729,9 +742,10 @@ export function house(b, p) {
       const n = seitenCols;
       for (let f = 0; f < floors; f++) {
         const y = (f === 0 ? base + 0.9 : base + gh + (f - 1) * fh + 0.82);
+        const hoch = roof === 'front' ? unterTraufe(y) : wh;
         for (let i = 0; i < n; i++) {
           if (f === 0 && shop && side === 'r' && i === 0) continue;
-          b.win(colX(i, n, len), y, ww, wh, { frame, cross: p.cross ?? 2, shutter: p.shutter, flat: !near || !!p.flatWin });
+          b.win(colX(i, n, len), y, ww, hoch, { frame, cross: p.cross ?? 2, shutter: p.shutter, flat: !near || !!p.flatWin });
         }
       }
       if (roof === 'side' && rh > 2.6) b.win(0, H + rh * 0.22, 0.8, 0.95, { frame, cross: 1 });
@@ -762,8 +776,10 @@ export function house(b, p) {
     T.box(bx, base, jet + 0.35, bw, bh, 0.7, wand, { skip: 'b', g: [0.92, 1] });
     for (let f = 0; f < bayF; f++) {
       const y = f === 0 ? base + 0.75 : base + gh + (f - 1) * fh + 0.82;
-      b.at(bx, 0, jet + 0.7, 0, () => b.win(0, y, bw - 0.75, wh + 0.2, winOpt(f, bay)));
-      if (near) for (const sgn of [-1, 1]) b.at(bx + sgn * bw / 2, 0, jet + 0.35, sgn * Math.PI / 2, () => G.rect(0, y + 0.1, 0.01, 0.34, wh, PAL.glass));
+      // Das kleine Walmdach des Erkers hat eine eigene, waagerechte Untersicht.
+      const hoch = Math.min(wh + 0.2, base + bh + 0.05 - 0.22 - y - rahmen - 0.02);
+      b.at(bx, 0, jet + 0.7, 0, () => b.win(0, y, bw - 0.75, hoch, winOpt(f, bay)));
+      if (near) for (const sgn of [-1, 1]) b.at(bx + sgn * bw / 2, 0, jet + 0.35, sgn * Math.PI / 2, () => G.rect(0, y + 0.1, 0.01, 0.34, hoch - 0.2, PAL.glass));
     }
     b.hip(bx, base + bh, jet + 0.42, bw, 0.84, 0.45, p.bayRoof ?? rc, { oe: 0.1, ...(p.bayRoof ? {} : rp) });
     over = Math.max(over, 0.85);
