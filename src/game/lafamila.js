@@ -3,11 +3,15 @@
 // Satz, und die „Frequenzen“ sind weg: Rauschen, kein Chat, kein Radio. Drei Sekunden später sagt OMI den Kompromiss, der
 // Hausmeister winkt, und unten rechts erscheint ein Selfie vor La Famila (main/selfie.js). Wer ihm hupt, gibt ihm fünf
 // Sterne. Ist Gifhorn das Ziel, hat er das letzte Wort der Folge BrunnenTV: Kaum ist „Schöner Brunnen!“ gerufen, soll die
-// Kamera aus (nachRuf). In allen anderen Orten fragt ab und zu einer, ob es dort auch ein La Famila gibt, und unterwegs
-// erkennt der Chat den Lkw des Markts und den Transporter des Hausmeisters.
+// Kamera aus (nachRuf). In allen anderen Orten fragt ab und zu einer, ob es dort auch ein La Famila gibt.
+//
+// Unterwegs erkennt der Chat den Lkw des Markts und den Transporter des Hausmeisters. Bei dem heißt es: bloß nicht hupen!
+// Hupt Mini Adam trotzdem oder einer aus dem Chat per Fernsteuerung, ruft der Hausmeister seinen Satz auch von dort, und die
+// Frequenzen sind weg. So kommt er auch in einem Stream vor, der nie in Gifhorn ist (wie oft einer hinkommt, steht in navi.js
+// bei den Vorlieben).
 //
 // Eigener Zufall (je Stream neu gesät) wie bei den übrigen Gags (gags.js): Er zieht nie aus Math.random. Ohne gebaute Orte
-// (world.hausmeister fehlt, die Prüfstände des Streams) spielt nur die Frage aus den anderen Orten.
+// (world.hausmeister fehlt, die Prüfstände des Streams) spielt nur, was unterwegs und in den anderen Orten kommt.
 import { viewerNameAt, fillTemplate } from '../data.js';
 import { LAFAMILA_TEXT, SPRECHER } from '../data-lafamila.js';
 import { places, distKm } from '../map/graph.js';
@@ -29,7 +33,10 @@ import { laFamilaOf } from '../world/xxl/lafamila.js';
  * spendet jemand dafür · frage: in anderen Orten der erste nach erst Sekunden, dann alle pause Sekunden; rest: nur, wenn
  * der Wagen noch so viele Sekunden im Ort ist; takt: von Zeile zu Zeile · wagen: Der Chat erkennt den Lkw und den
  * Transporter, wenn das Heck von … bis Meter vor Mini Adam ist (lesen kann man es bei 1280 × 720 ab rund 35 m, in Full HD
- * ab 50 m), danach fragt ruhe Sekunden lang niemand; hoch: Was so hoch ist (m), verdeckt sie.
+ * ab 50 m), nur nicht in den ersten erst Sekunden, da grüßen alle noch und bieten; danach fragt ruhe Sekunden lang niemand;
+ * hoch: Was so hoch ist (m), verdeckt sie; hupe: Hupen gilt dem Hausmeister, solange er höchstens so weit (m) vor oder
+ * hinter Mini Adam fährt, wenigstens aber zeit Sekunden lang, und so lange (vorrang, s) wartet ein Wettangebot darauf;
+ * warten: Redet dann noch jemand, wartet er höchstens so lange (s); blinkt: so lange (s) warnblinkt sein Transporter.
  */
 export const FAMILA = {
   ausruf: { weit: 120, sek: 10, ab: 12, luft: 4 },
@@ -37,8 +44,10 @@ export const FAMILA = {
   weg: 2.8, foto: 1.1, nach: 1.5, wieder: 900, nah: 45, funkloch: 240,
   hupe: { vor: 45, dahinter: [12, 2] }, lohn: 5,
   frage: { erst: [420, 780], pause: [1800, 2400], rest: 8, takt: [1.8, 2.6] },
-  wagen: { von: 5, bis: 40, takt: [1.3, 2], ruhe: 60, hoch: 2 },
+  wagen: { erst: 45, von: 5, bis: 40, takt: [1.3, 2], ruhe: 60, hoch: 2, hupe: [60, 40], zeit: 10, vorrang: 20, warten: 5, blinkt: 12 },
 };
+/** Die Firma auf dem Transporter des Hausmeisters (data-aufschriften.js TAFELN). */
+const MANN = 'Der Hausmeister';
 
 export class LaFamila {
   /** g: das Spiel (Game): Welt, Wagen, Spielzeit, später, Chat, Untertitel, Sprachausgabe und Spenden. */
@@ -50,7 +59,9 @@ export class LaFamila {
   reset(seed) {
     this.rnd = folge(seed >>> 0);
     this.besuch = null; // die Durchfahrt gerade: { sec, s: wo er steht (m der Fahrt), stand, ab, ausgerufen, foto }
-    this.frei = 0; // ab dann löscht er wieder (Spielzeit)
+    this.frei = 0; // ab dann löscht er in Gifhorn wieder (Spielzeit)
+    this.freiWagen = 0; // … und unterwegs
+    this.begegnung = null; // sein Transporter in der Nähe: { wagen, stand, t: seit, laut: Der Chat hat ihn eben erkannt }
     this.geloescht = 0; // so oft in diesem Stream
     this.sterne = false; // fünf Sterne gegeben?
     this.getippt = false; // stand schon am Rand, was Hupen bringt?
@@ -72,9 +83,9 @@ export class LaFamila {
     return this.g.t < this.redet;
   }
 
-  /** … oder kommt sie in diesem Ort noch? Dann sucht niemand Ladenschilder ab. */
+  /** … oder kommt sie noch, in diesem Ort oder gleich, wenn Mini Adam hupt? Dann sucht niemand Ladenschilder ab. */
   get szene() {
-    return this.laeuft || (this.besuch?.stand === 'offen' && this.g.t >= this.frei && this.bis(this.besuch) > -FAMILA.ruf.vorbei);
+    return this.laeuft || this.gewarnt || (this.besuch?.stand === 'offen' && this.g.t >= this.frei && this.bis(this.besuch) > -FAMILA.ruf.vorbei);
   }
 
   /** Eine andere Szene, oder der Wagen hält gleich an einem Brunnen: Dann wartet der Hausmeister. */
@@ -94,6 +105,7 @@ export class LaFamila {
     const g = this.g;
     const sec = this.abschnitt();
     const lage = sec && g.world.hausmeister ? laFamilaOf(sec) : null;
+    this.begleitet(!!lage);
     if (!lage) {
       this.besuch = null;
       if (frei) this.schaut();
@@ -103,8 +115,8 @@ export class LaFamila {
     if (this.besuch?.sec !== sec) this.besuch = { sec, s: lage.s, stand: 'offen', ab: sec.start ? FAMILA.ruf.start : 0, ausgerufen: false, foto: null };
     const B = this.besuch;
     // (ist Gifhorn das Ziel, hält der Wagen gleich neben ihm: Er kommt erst heraus, wenn die Folge BrunnenTV ihn ruft,
-    // nachRuf, oder wenn sie vorbei ist)
-    if (this.still || g.navi.target?.place === sec.place) {
+    // nachRuf, oder wenn sie vorbei ist. Ruft er gerade noch von unterwegs, wartet er auch)
+    if (this.still || this.begegnung || g.navi.target?.place === sec.place) {
       B.ab = g.t + FAMILA.nach;
       return;
     }
@@ -163,7 +175,7 @@ export class LaFamila {
     B.stand = 'ruft';
     this.reserviert(sek + 1);
     this.redet = this.halt;
-    g.world.hausmeister(B.sec, 'wild');
+    if (B.sec) g.world.hausmeister(B.sec, 'wild');
     let line = null;
     g.speech.say(ruf.t, 'hausmeister', {
       priority: true, stale: sek, ...(g.tv ? { episode: true, scene: true } : {}),
@@ -172,15 +184,18 @@ export class LaFamila {
         g.voiceUntil = Math.max(g.voiceUntil, g.t + d);
         this.reserviert(d + FAMILA.weg + 1);
         this.redet = this.halt;
+        this.spaeter(Math.max(1, d - 0.15), () => this.loescht(B));
+        if (!B.sec) return;
         this.spaeter(this.zwischen(0.7, 1.1), () => this.sage(this.zeile(da)));
         // (in der Folge hupt noch niemand: Was Hupen bringt, steht da, sobald der Wagen wieder frei ist)
         const tipp = () => (this.still ? this.spaeter(0.3, tipp) : this.tipp());
         this.spaeter(0.9, tipp);
-        this.spaeter(Math.max(1, d - 0.15), () => this.loescht(B));
       },
       onDrop: () => {
-        // (nie drangekommen: Er versucht es gleich noch einmal, solange der Wagen in der Nähe ist)
+        // (nie drangekommen: In Gifhorn versucht er es gleich noch einmal, solange der Wagen in der Nähe ist. Unterwegs hat
+        // Mini Adam gehupt, dann sind die Frequenzen auch ohne den Satz weg)
         if (line) line.t = 0;
+        else if (!B.sec) this.loescht(B);
         else {
           this.beruhigt(B, 'offen');
           B.ab = g.t + 1;
@@ -216,11 +231,13 @@ export class LaFamila {
     if (this.still || g.funkloch > 0) return void this.beruhigt(B);
     B.stand = 'weg';
     this.geloescht++;
-    this.frei = g.t + FAMILA.wieder;
+    this.freiWagen = g.t + FAMILA.wieder;
+    // (unterwegs gelöscht: In Gifhorn hat er seinen großen Auftritt trotzdem noch, nur nicht gleich darauf)
+    this.frei = B.sec ? this.freiWagen : Math.max(this.frei, g.t + FAMILA.wagen.ruhe);
     if (g.T) g.T.funkloch = Math.max(g.T.funkloch, FAMILA.funkloch);
     g.audio.rauschen?.(FAMILA.weg);
     g.bildWeg(FAMILA.weg, { text: LAFAMILA_TEXT.anzeige, stumm: true, danach: () => this.wiederDa(B) });
-    this.spaeter(FAMILA.weg - FAMILA.foto, () => g.ui.selfie?.(B.sec, (url) => (B.foto = url)));
+    if (B.sec) this.spaeter(FAMILA.weg - FAMILA.foto, () => g.ui.selfie?.(B.sec, (url) => (B.foto = url)));
   }
 
   /** Alles wieder da: OMI verkündet den Kompromiss, er winkt, der Chat staunt, und das Selfie ist fertig. */
@@ -246,10 +263,11 @@ export class LaFamila {
     });
   }
 
-  /** Er winkt (stand: wie es mit dieser Durchfahrt weitergeht). */
+  /** Er winkt (stand: wie es mit dieser Durchfahrt weitergeht); sein Transporter fährt einfach weiter. */
   beruhigt(B, stand = 'nett') {
     B.stand = stand;
-    this.g.world.hausmeister?.(B.sec, 'nett');
+    if (B.sec) this.g.world.hausmeister?.(B.sec, 'nett');
+    else this.begegnung = null;
     if (this.g.dsHold === this.halt) this.g.dsHold = 0;
   }
 
@@ -277,8 +295,13 @@ export class LaFamila {
     g.ui.toast(fillTemplate(LAFAMILA_TEXT.tipp, { taste: g.hornKey?.() ?? 'Hupe' }), 'info', 'hausmeister');
   }
 
-  /** Gilt Hupen gerade ihm? Dann geht es einem Wettangebot vor (wetten.js). */
+  /** Gilt Hupen gerade ihm, in Gifhorn oder unterwegs? Dann geht es einem Wettangebot vor (wetten.js). */
   hupeOffen() {
+    return this.gewarnt || this.sterneOffen();
+  }
+
+  /** … in Gifhorn, wo es dafür fünf Sterne gibt? */
+  sterneOffen() {
     const B = this.besuch;
     if (!B || this.sterne || this.still || B.stand === 'offen') return false;
     const d = this.bis(B);
@@ -286,9 +309,10 @@ export class LaFamila {
     return this.laeuft || (d <= FAMILA.hupe.vor && d >= -(m + sek * Math.max(0, this.g.player.speed)));
   }
 
-  /** Mini Adam hupt neben ihm (true: Das Hupen galt ihm). */
+  /** Mini Adam hupt neben ihm oder seinem Transporter (true: Das Hupen galt ihm). */
   honk() {
-    if (!this.hupeOffen()) return false;
+    if (this.stoert()) return true;
+    if (!this.sterneOffen()) return false;
     const g = this.g;
     const { sterne, zweck, james } = LAFAMILA_TEXT;
     this.sterne = true;
@@ -332,16 +356,70 @@ export class LaFamila {
   schaut() {
     const g = this.g;
     const W = FAMILA.wagen;
-    if (this.still || g.funkloch > 0) return;
+    if (this.still || g.funkloch > 0 || g.t < W.erst) return;
     for (const c of g.traffic?.cars ?? []) {
       const firma = c.v?.company;
       const pool = LAFAMILA_TEXT.wagen[firma];
       const d = c.s - c.len / 2 - g.player.s;
-      if (!pool || this.erkannt.has(firma) || d < W.von || d > W.bis || this.verdeckt(c)) continue;
+      if (!pool || d < W.von || d > W.bis || this.verdeckt(c)) continue;
+      const neu = !this.erkannt.has(firma);
+      if (firma === MANN) {
+        // (Hupen gilt ihm auch beim nächsten Mal, nur sagt der Chat dann nichts mehr dazu. Hat er gerade erst alles
+        // gelöscht, oder gilt die Hupe noch jemand anderem, erkennt ihn auch keiner)
+        if (this.begegnung || g.t < this.freiWagen || (neu && this.hupeVergeben())) continue;
+        this.begegnung = { wagen: c, stand: 'offen', t: g.t, laut: neu };
+      }
+      if (!neu) continue;
       this.erkannt.add(firma);
       this.frageT = Math.max(this.frageT, g.t + W.ruhe);
-      return void this.gespraech(this.ausVorrat(pool).z, W.takt);
+      this.gespraech(this.ausVorrat(pool).z, W.takt);
+      if (firma === MANN) g.ui.toast(fillTemplate(LAFAMILA_TEXT.warnung, { taste: g.hornKey?.() ?? 'Hupe' }), 'info', 'hausmeister');
+      return;
     }
+  }
+
+  /** Wartet schon jemand anderes auf die Hupe: eine Wette, der Brunnen auf Reisen, der Übertragungswagen, ein Wahrzeichen? */
+  hupeVergeben() {
+    const g = this.g;
+    return !!(g.wetten?.offer || g.muster?.grussOffen?.() || g.memes?.wagenOffen?.() || (g.landmark && !g.landmark.greeted));
+  }
+
+  /** Hat der Chat eben vor dem Hupen gewarnt? */
+  get gewarnt() {
+    const B = this.begegnung;
+    return !!B?.laut && B.stand === 'offen' && this.g.t < B.t + FAMILA.wagen.vorrang;
+  }
+
+  /** Der Transporter ist in der Nähe, bis er weg ist (gifhorn: Dort steht der Hausmeister selbst). */
+  begleitet(gifhorn) {
+    const g = this.g;
+    const B = this.begegnung;
+    const W = FAMILA.wagen;
+    if (B?.stand !== 'offen') return;
+    const d = B.wagen.s - g.player.s;
+    const da = B.wagen.v.company === MANN && g.traffic.cars.includes(B.wagen) && d < W.hupe[0] && d > -W.hupe[1];
+    if (!gifhorn && (da || g.t < B.t + W.zeit)) return;
+    this.begegnung = null;
+    g.ui.dropKey?.('hausmeister');
+    // (hat Mini Adam inzwischen jemand anderem gehupt, etwa für eine Wette, stimmt „Keiner hat gehupt“ nicht)
+    if (!B.laut || gifhorn || this.still || g.funkloch > 0 || g.t >= B.t + W.ruhe || g.lastHorn >= B.t) return;
+    this.sage(this.zeile(LAFAMILA_TEXT.gerettet));
+  }
+
+  /**
+   * Es hupt, und der Transporter ist in der Nähe: Warnblinker an, der Hausmeister ruft, und die Frequenzen sind weg. fern: Nicht
+   * Mini Adam hat gehupt, sondern einer aus dem Chat, per Fernsteuerung.
+   */
+  stoert(fern = false) {
+    const g = this.g;
+    const B = this.begegnung;
+    if (B?.stand !== 'offen' || this.still || g.funkloch > 0) return false;
+    g.ui.dropKey?.('hausmeister');
+    g.traffic.warnt?.(B.wagen, FAMILA.wagen.blinkt);
+    const passt = LAFAMILA_TEXT.gehupt.filter((l) => !l.wer || l.wer === (fern ? 'chat' : 'adam'));
+    this.spaeter(this.zwischen(0.3, 0.6), () => this.sage(this.zeile(passt)));
+    this.ruft(B, FAMILA.wagen.warten);
+    return true;
   }
 
   /** Steht zwischen Mini Adam und dem Wagen c etwas Hohes, ein Lkw oder ein Wohnmobil? */
@@ -383,15 +461,20 @@ export class LaFamila {
     return viewerNameAt(n);
   }
 
-  /** Die Zeilen z, jede von jemand anderem, takt Sekunden auseinander; noch(): Passt die nächste dann noch? */
+  /**
+   * Die Zeilen z, jede von jemand anderem: die erste sofort (sonst könnte eine Szene, die gerade beginnt, sie verschlucken,
+   * und erkannt ist der Wagen dann doch schon), die nächsten je takt Sekunden später; noch(): Passen sie dann noch?
+   */
   gespraech(z, takt, noch = () => true) {
     const schon = [];
-    let t = 0.2;
+    let t = 0;
     for (const text of z) {
       const name = this.jemand(schon);
-      this.spaeter(t, () => {
+      const sagt = () => {
         if (!this.still && noch()) this.sage(text, name);
-      });
+      };
+      if (t) this.spaeter(t, sagt);
+      else sagt();
       t += this.zwischen(...takt);
     }
   }

@@ -46,6 +46,12 @@ import { episodesByPlace } from './album.js';
  *   Wo kein Ort ohne Flug zu erreichen ist (Kapstadt, Funchal, Jerewan, Santo Domingo Este, São Vicente), sind schon die
  *   nächsten Orte die Flüge heim: Dort gibt es diese Art nicht. Solange eine Überfahrt schon feststeht (der Wagen ist
  *   auf dem Weg zu ihrem Terminal), ruhen die Gebote (crossingLocked).
+ * - Vorlieben (vorliebe, der Schlüssel ist special aus INSIDER_ORTE): Siegen (oft geboten, setzt sich fast nie durch)
+ *   und Trier (2021 zweimal angesteuert, nie erreicht) kommen selten. Nach Gifhorn will der Chat unbedingt, bis dort eine
+ *   Folge im Album steht: Am 03.05.2018 bekam „Gifhorn … Die Revanche“ bei den Ortsspenden 1.302,01 €, darunter die bis
+ *   dahin höchste Einzelspende (Wiki „03.05.2018 Magdeburg“). Nur dort stehen La Famila und der Hausmeister (Wünsche des
+ *   Eigentümers, 22.12.2026), und ohne diese Vorliebe kam kaum jemand hin: In fünf Streams zu 45 Minuten, der erste ab
+ *   Erlensee, waren es 2 von 32 Spielern, mit ihr sind es 11 von 32. Von allen Geboten gelten ihm dann 2 %.
  * Nie zur Wahl steht das aktuelle Ziel (economy.pickTarget). Gemessen mit tools/zielwahl-test.mjs (simulierte Streams,
  * Grenzen dort); die Regeln der Überfahrten prüft tools/ueberfahrten-test.mjs.
  */
@@ -57,6 +63,7 @@ export const ETAPPEN = {
   frueher: { factor: 0.45, floor: 0.25 },
   ueber: 0.25,
   flug: { ab: 2, share: 0.05, heim: 0.35 },
+  vorliebe: { siegen: 0.25, trier: 0.4, gifhorn: 12 },
 };
 
 /**
@@ -301,9 +308,7 @@ export class WorldNavi {
     const r = [];
     for (const t of this.targets) {
       if (ahead.includes(t.place) || this.been.has(t.place)) continue;
-      // Siegen wird oft geboten und setzt sich fast nie durch (ein Viertel des Gewichts, dafür der Siegen-Gag)
-      // (… und Trier, 2021 zweimal angesteuert und nie erreicht, etwas weniger)
-      const own = (1 + Math.log2(places[t.place].n)) * this.novelty(t.place) * (t.special === 'siegen' ? 0.25 : t.special === 'trier' ? 0.4 : 1);
+      const own = (1 + Math.log2(places[t.place].n)) * this.novelty(t.place) * this.vorliebe(t);
       if (!(own > 0)) continue;
       const to = D ? D.toPlace(t.place) : null;
       if (to && !isFinite(to.cost)) continue;
@@ -443,6 +448,12 @@ export class WorldNavi {
     const n = this.earlier.get(p.key) || 0;
     if (n > 0) f *= Math.max(E.frueher.floor, Math.pow(E.frueher.factor, n));
     return f;
+  }
+
+  /** Was der Chat für das Ziel t übrig hat (ETAPPEN vorliebe). Stand Mini Adam in Gifhorn schon am Brunnen, zählt es wie jedes. */
+  vorliebe(t) {
+    if (t.special === 'gifhorn' && this.albumOrte.has(places[t.place].key)) return 1;
+    return ETAPPEN.vorliebe[t.special] ?? 1;
   }
 
   /**

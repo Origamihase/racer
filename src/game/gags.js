@@ -168,6 +168,11 @@ export class StreamGags {
     return this.on && (this.famila.honk() || this.jagd.honk());
   }
 
+  /** Einer aus dem Chat hupt per Fernsteuerung: Das stört höchstens den Hausmeister von La Famila in seinem Transporter. */
+  fernHupe() {
+    return this.on && this.famila.stoert(true);
+  }
+
   /** Wartet einer dieser Gags gerade auf die Hupe? Dann nimmt sie ihm kein Wettangebot weg (wetten.js). */
   hupeOffen() {
     return this.on && (this.famila.hupeOffen() || this.jagd.hupeOffen());

@@ -65,6 +65,8 @@ function laFamila() {
     ...zeilen([T.james], 'Dafür spendet jemand.'),
     ...zeilen(T.winkt, 'Mini Adam kommt bald noch einmal vorbei.'),
     ...Object.entries(T.wagen).flatMap(([firma, liste]) => liste.map((f) => ({ text: f.z.join(' – '), dazu: `Unterwegs, wenn „${firma}“ vor Mini Adam fährt.`, q: f.q }))),
+    ...T.gehupt.map((l) => ({ text: l.t, dazu: `${{ adam: 'Mini Adam hupt dem Transporter trotzdem', chat: 'Einer im Chat hupt dem Transporter per Fernsteuerung' }[l.wer] ?? 'Jemand hupt dem Transporter trotzdem'}. Der Hausmeister ruft, und die Frequenzen sind weg.`, q: l.q })),
+    ...zeilen(T.gerettet, 'Der Transporter ist weg, und niemand hat gehupt.'),
     ...T.frage.map((f) => ({ text: f.z.join(' – '), dazu: f.nur ? `Nur in ${f.nur}.` : `Ab und zu in einem anderen Ort${f.ausser ? `, nicht in ${f.ausser}` : ''}.`, q: f.q })),
   ];
 }

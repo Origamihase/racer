@@ -95,20 +95,40 @@ export const LAFAMILA_TEXT = {
 
   /**
    * Unterwegs: der Lkw des Markts und der Transporter des Hausmeisters (Firmen in src/data-aufschriften.js). Fährt einer davon
-   * vor Mini Adam, erkennt ihn der Chat.
+   * vor Mini Adam, erkennt ihn der Chat. Beim Hausmeister heißt es: bloß nicht hupen.
    */
   wagen: {
     'La Famila': [
       { z: ['Da fährt La Famila! 🛒', '„Krass, oder?“ 😂'], q: 'XsAC2aZgJEk?t=2870' },
       { z: ['Ein Lkw von La Famila! 🛒', '„Eigentlich müssen wir rein, aus Prinzip“ 😂'], q: 'XsAC2aZgJEk?t=411' },
       { z: ['Vor uns fährt La Famila! 🛒', 'Hinterher! Wo der hinfährt, gibt es einen überdachten Parkplatz 😂'], q: 'XsAC2aZgJEk?t=2870' },
+      // Wolfsburg, 2018, beim Kicken: „FC Bayern“ hatte Adam als FC dieses Warenhauses verstanden. „Schöne Mannschaft, gesponsert von …“
+      { z: ['Da fährt der Sponsor vom FC La Famila! ⚽🛒', '„Schöne Mannschaft“ 😂'], q: '6d8w-vcrk18?t=13738' },
     ],
     'Der Hausmeister': [
-      { z: ['Das ist der Hausmeister! 😱', 'Schnell, versteckt die Frequenzen! 📡😂'], q: 'ptA5QyqOMfQ?t=7648' },
-      { z: ['Achtung, vor uns fährt der Hausmeister! 📡', '„Sie löschen jetzt alle Frequenzen!“ 😂'], q: 'ptA5QyqOMfQ?t=7648' },
-      { z: ['Da vorne fährt der Hausmeister! 📡', 'Abstand halten, sonst löscht er uns das UKW-Radio 📻😂'], q: 'aVsY4G8am8Q?t=372' },
+      { z: ['Das ist der Hausmeister! 😱', 'Nicht hupen, sonst löscht er alle Frequenzen! 📡😂'], q: 'ptA5QyqOMfQ?t=7648' },
+      { z: ['Achtung, vor uns fährt der Hausmeister! 📡', 'Leise! Wer hupt, ist schuld an den Frequenzen 😂'], q: 'ptA5QyqOMfQ?t=7648' },
+      { z: ['Da vorne fährt der Hausmeister! 📡', 'Jetzt bloß nicht hupen, sonst löscht er uns das UKW-Radio 📻😂'], q: 'aVsY4G8am8Q?t=372' },
     ],
   },
+  /** Dasselbe am Rand, damit jeder weiß, was er gerade nicht drücken soll. */
+  warnung: '📡 Der Hausmeister von La Famila! Bloß nicht hupen ({taste})!',
+  /**
+   * Hupt es trotzdem, ruft er seinen Satz (ruf) auch von dort. wer: nur, wenn Mini Adam selbst gehupt hat ('adam') oder einer
+   * aus dem Chat per Fernsteuerung ('chat').
+   */
+  gehupt: [
+    { t: 'Du hast wirklich gehupt 😂📯', wer: 'adam', q: 'ptA5QyqOMfQ?t=7648' },
+    { t: 'Das war der Chat! 😂📯', wer: 'chat', q: 'ptA5QyqOMfQ?t=7648' },
+    { t: 'NICHT hupen, haben wir gesagt! 😂📡', q: 'ptA5QyqOMfQ?t=7648' },
+    // auf Malta im Kreisverkehr: „Ja, ich überlege noch. Nicht hupen, ich überlege noch.“
+    { t: '„Nicht hupen, ich überlege noch“ 😂📯', q: 'XuR-yL3Ily0?t=6096' },
+  ],
+  /** Hupt niemand, ist der Chat erleichtert, sobald der Transporter weg ist. */
+  gerettet: [
+    { t: 'Keiner hat gehupt. Alle Frequenzen sind noch da 📡😅', q: 'ptA5QyqOMfQ?t=7648' },
+    { t: 'Nicht gehupt, UKW-Radio gerettet 📻😅', q: 'aVsY4G8am8Q?t=372' },
+  ],
 
   /**
    * In anderen Orten fragt ab und zu einer nach La Famila. ausser, nur: Ort (places[].key; ausser: wo der Chat ohnehin davon

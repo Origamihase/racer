@@ -1157,6 +1157,9 @@ export const ORT_CHAT = {
     'La Famila in Gifhorn, Adam 2017 begeistert: „Krass, oder? Überdachter Parkplatz.“ 🛒',
     'Ein Euro übrig auf dem Parkplatz von La Famila: „Ich werd den Euro nicht los“ 🪙😂',
     'Gifhorn 2018: Adams „Lieblingsstelle“? Der Parkplatz von La Famila 🛒❤️',
+    'Vor La Famila gibt es laut Adam sogar „einen Parkplatz für Hunde“ 🐶',
+    'Einkaufswagenfestung vor La Famila? „Wir müssen uns nur an die Gesetze halten“ 🛒🏰',
+    'Gifhorn 2017: Adam zahlt einem fremden Kind die Fahrt im Kinderauto. „Richtig rebellisch“ 🪙',
   ],
   'Gmund am Tegernsee': [
     'Gmund am Tegernsee 2020: ein ganzer Stream als Gruß vom See. Postkarten waren wohl aus 📮',
