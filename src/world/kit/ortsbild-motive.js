@@ -155,8 +155,8 @@ export function segel(h, farbe) {
     F.frust(0, 0, -4, 8, 2.7, 11.6, 4.3, 2.6, P.marine);
     F.box(0, 2.6, -4, 11.6, 0.46, 4.3, P.chalk);
     F.cyl(0, 3, -4, 0.21, 0.12, h - 3, P.timber);
-    F.extrude([[-5.7, 4], [-0.35, 4], [-0.35, h - 0.6], [-3.6, h * 0.59]], -4.1, -3.72, farbe);
-    F.extrude([[0.38, 4.3], [5.4, 4.3], [0.38, h * 0.76]], -4.1, -3.8, P.chalk);
+    F.extrude([[-5.7, 4], [-0.05, 4], [-0.05, h - 0.6], [-3.6, h * 0.59]], -4.1, -3.72, farbe);
+    F.extrude([[0.05, 4.3], [5.4, 4.3], [0.05, h * 0.76]], -4.1, -3.8, P.chalk);
   });
 }
 
@@ -476,7 +476,8 @@ export const pappe = teil(28, 12, 24, b => {
 // Sechs hohe, durchbrochene Schaugiebel über dem Laubengang in Stralsund.
 export const rathausStralsund = teil(33, 11, 25, b => {
   const { F, G } = b;
-  boegen(6, 33, 6, P.rust).bau(b);
+  // (so tief wie das Obergeschoss, das sonst hinten 5 m in der Luft hing)
+  boegen(6, 33, 6, P.rust, teil(33, 10.5, 0, () => {})).bau(b);
   F.box(0, 6, -5.7, 33, 9.5, 10.4, P.brick);
   F.frust(0, 15.5, -6.3, 32, 8.8, 29, 0.5, 3.5, P.roof[1]);
   for (let i = 0; i < 6; i++) {
@@ -593,8 +594,10 @@ export const schatzhaus = teil(18, 11, 24, ({ F, G, lod }) => {
   F.box(0, 9.1, -4.9, 18, 1.05, 9.6, stein);
   F.extrude([[-6, 10], [6, 10], [0, 12.9]], -4, -0.5, stein);
   G.box(0, 0.65, -3.4, 4.1, 6.9, 0.5, P.walnut);
-  for (const y of [0.6, 12.7]) for (const x of [-7.8, -5, -2.65, 2.65, 5, 7.8]) {
-    const top = y > 10 ? 19 : 9.1;
+  for (const etage of [0, 1]) for (const x of [-7.8, -5, -2.65, 2.65, 5, 7.8]) {
+    const top = etage ? 19 : 9.1;
+    // oben stehen die äußeren vier auf der Attika, die inneren zwei auf der Schräge des Giebels
+    const y = !etage ? 0.6 : Math.abs(x) > 4 ? 12.7 : 11.2;
     F.cyl(x, y, -1.64, 0.7, 0.52, top - y, stein, { seg: lod ? 6 : 12, facet: true });
     F.box(x, top - 0.7, -1.64, 1.6, 0.7, 1.6, P.wall[0]);
   }

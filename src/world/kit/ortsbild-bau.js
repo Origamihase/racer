@@ -171,7 +171,7 @@ export function turm(art, w, h, wand, dach = P.darkMetal) {
     } else if (art === 'krone') {
       F.frust(0, y, 0, w + 0.6, w + 0.6, r, r, r, dach);
       G.lathe(0, y + r, 0, [[r * 0.6, 0], [r, r * 0.7], [r * 0.82, r * 0.78]], P.gold, oct);
-      for (let i = 0; i < 8; i++) G.ball(Math.cos(i * Math.PI / 4) * r * 0.9, h - 0.48, Math.sin(i * Math.PI / 4) * r * 0.9, 0.42, P.gold);
+      for (let i = 0; i < 8; i++) G.ball(Math.cos(i * Math.PI / 4) * r * 0.9, y + r * 1.745 + 0.3, Math.sin(i * Math.PI / 4) * r * 0.9, 0.42, P.gold);
     } else {
       if (art === 'zwiebel' || art === 'haube' || art === 'kuppel') {
         const prof = art === 'kuppel' ? dome(r + 0.2, h - y - 0.35) : onion(r * 0.88, h - y - 0.35);
