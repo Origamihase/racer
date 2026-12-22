@@ -311,7 +311,8 @@ function yard(b, w, sb, kind, doorX) {
   const { F, G } = b;
   const near = b.lod === 0;
   const lawn = kind === 'area' || kind === 'plain' ? PAL.sidewalk : PAL.grass[0];
-  F.box(0, 0, -sb / 2, w, 0.12, sb, lawn, { skip: 'b' });
+  // Unter dem Laubengang liegt der Boden über dem durchgehenden Gehweg.
+  F.box(0, 0, -sb / 2, w, kind === 'plain' ? 0.13 : 0.12, sb, lawn, { skip: 'b' });
   if (kind === 'plain') return; // Boden unter dem Laubengang
   if (kind !== 'area') F.box(doorX, 0.12, -sb / 2, 1.2, 0.02, sb, PAL.sidewalk);
   if (kind === 'picket') {
