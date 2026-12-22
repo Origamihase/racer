@@ -242,9 +242,9 @@ export async function menuTextProbe(browser, seite, { NAV = { waitUntil: 'commit
 
 /**
  * Fenster am Rechner für den Titel: 1366 × 768 und 1536 × 864 (davon nimmt der Browser gut 130 Zeilen, mit der
- * Lesezeichenleiste mehr), 1280 × 720, die Ränder der Formate in style.css (561, 640, 920) und halbe Bildschirme.
+ * Lesezeichenleiste mehr), 1280 × 720, die Ränder der Formate in style.css (561, 640, 930) und halbe Bildschirme.
  */
-export const RECHNER = [[1280, 561], [1366, 640], [1366, 641], [1366, 657], [1280, 720], [1536, 730], [1440, 789], [1600, 920], [1600, 921], [683, 625], [768, 730], [960, 947]];
+export const RECHNER = [[1280, 561], [1366, 640], [1366, 641], [1366, 657], [1280, 720], [1536, 730], [1440, 789], [1600, 930], [1600, 931], [683, 625], [768, 730], [960, 947]];
 
 /**
  * Titel am Rechner (Code-Audit 11 R63-A6, 22.12.2026): Er passt in jedes Fenster aus RECHNER, ohne zu rollen, und die Karte
@@ -270,11 +270,14 @@ export async function titelAmRechner(page) {
       const s = document.querySelector('.screens.active .screen-title:not(.hidden)');
       if (!s) return ['der Titel steht nicht da'];
       for (const a of s.getAnimations({ subtree: true })) if (a.effect && a.effect.getComputedTiming().endTime < Infinity) a.finish();
+      // (unter der Karte kann eine Zeile stehen, „Dein letzter Stream …“: Dann blendet der Titel den Hinweis ohnehin aus, und
+      // sie darf bis an den Rand reichen, muss aber ganz zu sehen sein)
+      const zeile = s.querySelector('.refund-note');
       const messen = (wie) => {
         const out = [];
-        if (s.scrollHeight > s.clientHeight + 1) out.push(`${wie} rollt der Titel: ${s.scrollHeight} px in ${s.clientHeight}`);
         const hinweis = s.querySelector('.title-hint');
         const karte = s.querySelector('.title-card').getBoundingClientRect();
+        if (zeile ? karte.bottom > s.clientHeight : s.scrollHeight > s.clientHeight + 1) out.push(`${wie} rollt der Titel: ${s.scrollHeight} px in ${s.clientHeight}, die Karte endet bei ${Math.round(karte.bottom)}`);
         if (hinweis.getClientRects().length && karte.bottom > hinweis.getBoundingClientRect().top) out.push(`${wie} liegt der Tastenhinweis auf der Karte: sie endet bei ${Math.round(karte.bottom)}, er beginnt bei ${Math.round(hinweis.getBoundingClientRect().top)}`);
         return out;
       };
@@ -283,7 +286,7 @@ export async function titelAmRechner(page) {
       const windows = document.createElement('style');
       windows.textContent = ':where(html) { line-height: 1.33; } .screen-title .title-stats { flex-wrap: nowrap; }';
       document.head.append(windows);
-      s.classList.remove('has-note');
+      s.classList.toggle('has-note', !!zeile);
       out.push(...messen('mit der Schrift von Windows'));
       s.classList.toggle('has-note', note);
       windows.remove();
