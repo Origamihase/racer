@@ -218,6 +218,29 @@ const { stapel, zufall, zufallKeim } = await import('../src/zufall.js');
   const rest = liste.filter((x) => x.rot).map(() => wahl());
   ok(rest.every((x) => x.rot), 'was liegen blieb, kam nicht als Nächstes');
   ok(wahl(() => false) === null, 'passt nichts, muss null kommen');
+  // mit Bedingung kommt nie zweimal derselbe hintereinander, auch nicht über das Mischen hinweg (Codex, 22.12.2026) …
+  for (const erlaubt of [2, 3, 5]) {
+    const zieheN = stapel(q, liste);
+    let davor = null;
+    let doppelt = 0;
+    const kamen = new Map();
+    for (let i = 0; i < erlaubt * 60; i++) {
+      const x = zieheN((e) => e.i < erlaubt);
+      if (x === davor) doppelt++;
+      davor = x;
+      kamen.set(x, (kamen.get(x) || 0) + 1);
+    }
+    ok(doppelt === 0, `von ${erlaubt} erlaubten kam ${doppelt}-mal derselbe zweimal hintereinander`);
+    ok(kamen.size === erlaubt && [...kamen.values()].every((n) => n === 60), `${erlaubt} erlaubte kommen nicht gleich oft: ${[...kamen.values()]}`);
+  }
+  // … außer es passt nur einer: Der bleibt ziehbar
+  const einer = stapel(q, liste);
+  ok([0, 1, 2, 3].every(() => einer((e) => e.i === 4)?.i === 4), 'passt nur einer, muss er immer wieder kommen');
+  // was mit Bedingung liegen blieb, kommt auch nach dem Mischen zuerst
+  const liegt = stapel(q, liste);
+  for (let i = 0; i < 9; i++) liegt((e) => e.i < 4);
+  const danach = liste.slice(4).map(() => liegt());
+  ok(danach.every((e) => e.i >= 4) && new Set(danach).size === danach.length, 'nach dem Mischen kam Verbrauchtes vor dem, was noch lag');
   // derselbe Keim, dieselbe Reihenfolge
   const reihe = (k) => {
     zufallKeim(k);

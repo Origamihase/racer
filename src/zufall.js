@@ -76,25 +76,34 @@ export function zufall(bereich) {
 
 /**
  * Ein Stapel aus liste, gemischt aus dem Bereich q: Jeder Eintrag kommt einmal dran, bevor sich einer wiederholt, danach
- * wird neu gemischt (nie zweimal derselbe hintereinander). Liefert eine Funktion: ziehen(passt) gibt den nächsten
- * Eintrag, für den passt(eintrag) gilt (was nicht passt, bleibt liegen), oder null, wenn keiner in der Liste passt.
- * Beginnt der Bereich von vorn (zufallKeim), beginnt auch der Stapel neu.
+ * kommt alles Verbrauchte neu gemischt unter das, was noch liegt. Liefert eine Funktion: ziehen(passt) gibt den nächsten
+ * Eintrag, für den passt(eintrag) gilt (was nicht passt, bleibt liegen), oder null, wenn keiner in der Liste passt. Nie
+ * kommt zweimal derselbe hintereinander, außer es passt nur einer. Beginnt der Bereich von vorn (zufallKeim), beginnt
+ * auch der Stapel neu.
  */
 export function stapel(q, liste) {
   let rest = [];
   let saat = -1;
   let zuletzt = -1;
-  const mischen = () => {
-    rest = liste.map((_, i) => i);
-    for (let i = rest.length - 1; i > 0; i--) {
+  const nachlegen = () => {
+    const neu = liste.map((_, i) => i).filter((i) => !rest.includes(i));
+    for (let i = neu.length - 1; i > 0; i--) {
       const j = q.randInt(0, i);
-      [rest[i], rest[j]] = [rest[j], rest[i]];
+      [neu[i], neu[j]] = [neu[j], neu[i]];
     }
-    if (rest.length > 1 && rest[rest.length - 1] === zuletzt) rest.unshift(rest.pop());
+    rest = [...neu, ...rest];
   };
+  // Die oberste Karte, die passt. Die zuletzt gezogene liegt nur gleich nach dem Nachlegen wieder im Stapel und ist dann
+  // erst an der Reihe, wenn keine andere passt. (Codex, 22.12.2026: Früher tauschte das Mischen nur die oberste Karte.
+  // Passte sie nicht, konnte die nächste passende wieder die zuletzt gezogene sein.)
   const suche = (passt) => {
-    for (let i = rest.length - 1; i >= 0; i--) if (!passt || passt(liste[rest[i]])) return i;
-    return -1;
+    let doppelt = -1;
+    for (let i = rest.length - 1; i >= 0; i--) {
+      if (passt && !passt(liste[rest[i]])) continue;
+      if (rest[i] !== zuletzt) return i;
+      doppelt = i;
+    }
+    return doppelt;
   };
   return (passt = null) => {
     if (saat !== q.saat) {
@@ -104,7 +113,7 @@ export function stapel(q, liste) {
     }
     let i = suche(passt);
     if (i < 0) {
-      mischen();
+      nachlegen();
       i = suche(passt);
       if (i < 0) return null;
     }
