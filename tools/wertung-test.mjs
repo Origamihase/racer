@@ -3,6 +3,7 @@
 // kommt vor, ein Regenbogen nur in der Sonne und nur, wo Wasser spritzt, Zustände deckeln die Wertung, das Finale
 // erzwingt den VIP-Brunnen, und jeder Satz passt in seinen Platz der Folge.
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { places } from '../src/map/graph.js';
 import { passOf } from '../src/world/kit/brunnenpass.js';
 import { ZielPart } from '../src/game/parts/ziel.js';
@@ -127,6 +128,12 @@ for (const [k, z] of Object.entries(ZUSTAND)) {
 const nbg = places.find((p) => p.name === 'Nürnberg');
 const vip = wertungFor(nbg, { R: mulberry32(1), weather: REGEN, force: 'vip' });
 ok(vip.stufe.key === 'vip' && vip.gesamt === 10 && vip.titel === 'Ein wahrhaftiger VIP-Brunnen', 'force vip');
+
+// 7. Die Sicht-Probe misst die Karte mit den Zeilen und Werten, die das Spiel wirklich zeigt (Code-Audit 11 R58-D4)
+const sicht = readFileSync(new URL('./sicht-check.js', import.meta.url), 'utf8');
+const gemessen = new Set();
+for (const p of places) for (const zustand of ['an', 'aus']) for (const z of wertungFor(p, { R: mulberry32(1), weather: SONNE, zustand }).zeilen) gemessen.add(z.name === 'Symmetrie' ? z.wert : z.name);
+for (const t of gemessen) ok(sicht.includes(`'${t}'`), `sicht-check.js misst die Wertung ohne „${t}“`);
 
 console.log(`wertung: ${checks - fails}/${checks} Prüfungen ok · Stufen in der Sonne: ${STUFEN.map((s) => `${s.key} ${zaehl[s.key] || 0}`).join(', ')} · Regenbögen ${bogenSonne}`);
 if (fails) process.exit(1);

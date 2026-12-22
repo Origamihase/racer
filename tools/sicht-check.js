@@ -328,10 +328,10 @@
     // längsten Werten aus game/wertung.js. (Code-Audit 11 R49-M2: Auf Handys hochkant stand „spiegelgleich“ bis 27 px
     // rechts neben der Karte und wurde am Bildrand angeschnitten.) Wo die Karte liegt, misst diese Zeile nicht.
     if (ui.wertung) {
-      const zeilen = [['💦', 'Spritzhöhe', 'kein Strahl', 0.5], ['⛲', 'Strahlen', 'keine', null], ['🔁', 'Symmetrie', '', 0.8], ['☀️', 'Licht', 'Schönes Licht!', 0.7], ['🌈', 'Regenbogen', 'nein', null], ['✨', 'Gold', 'Figur vergoldet', null], ['📏', 'Größe', '12,5 m · in Wirklichkeit 34,5 m', null]].map(([icon, name, wert, punkte]) => ({ icon, name, wert, punkte }));
+      const zeilen = [['💦', 'Spritzhöhe', 'kein Strahl', 0.5], ['⛲', 'Strahlen', 'keine', null], ['🔁', 'Symmetrie', '', 0.8], ['☀️', 'Licht', 'Schönes Licht!', 9], ['🌈', 'Regenbogen', 'nein', null], ['✨', 'Gold', 'Figur vergoldet', null], ['📏', 'Anlage', '34,5 m × 34,5 m', null]].map(([icon, name, wert, punkte]) => ({ icon, name, wert, punkte }));
       const raus = [];
       let box = null;
-      for (const sym of ['rundum, 360 Grad', 'spiegelgleich', 'fast symmetrisch', 'ganz eigen']) {
+      for (const sym of ['rundum symmetrisch', 'spiegelgleich', 'fast symmetrisch', 'ganz eigen']) {
         zeilen[2].wert = sym;
         box = ui.wertung({ zeilen, stufe: { key: 'gut' }, zustand: 'an', gesamt: '7,5', titel: 'Ein ordentlicher Brunnen', regenbogen: true }, 0);
         settle();

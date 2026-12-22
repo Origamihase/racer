@@ -200,6 +200,13 @@ export function chanceJa(w) {
 export { heftOf, cleanHeft };
 const CHANCE = new Map(KG_WETTEN.map((w) => [w.nr, chanceJa(w)]));
 
+/** Eine Ziehung c im Stand z der Runde zählen (pulled, und offenGeld an einer Kopie): Zahl, Scambetrug, Farben. */
+function zaehle(z, c) {
+  z.n++;
+  if (c.scam) z.scam++;
+  else z.farben[c.f] = (z.farben[c.f] || 0) + (c.doppelt ? 2 : 1);
+}
+
 export class Kaugummi {
   /** g: das Spiel (Game). */
   constructor(g) {
@@ -481,20 +488,18 @@ export class Kaugummi {
     const c = R.cur;
     R.cur = null;
     const z = R.z;
-    z.n++;
+    zaehle(z, c);
     const h = heftOf(g.save || {});
     h.z++;
     const key = places[R.a.place].key;
     h.o[key] = (h.o[key] || 0) + 1;
     if (c.scam) {
-      z.scam++;
       h.s++;
       this.stats.scam++;
       g.eco.cheer('scambetrug');
       this.say(this.pick(c.kaputt && R.a.echt === 'alsfeld' && z.scam === 1 ? KG_TEXT.scamDefekt : KG_TEXT.scam));
     } else {
       const n = c.doppelt ? 2 : 1;
-      z.farben[c.f] = (z.farben[c.f] || 0) + n;
       R.items.push({ kammer: c.kammer, f: c.f, n });
       const fk = c.kammer + ':' + c.f;
       h.f[fk] = (h.f[fk] || 0) + n;
@@ -506,6 +511,21 @@ export class Kaugummi {
     if (R.first !== null) z.t = g.t - R.first;
     g.ui.wette(this.row());
     this.decide();
+  }
+
+  /**
+   * Was cutShort noch an Geld bucht (Euro; Game.interim): den Einsatz einer angenommenen Wette, die mit der Ziehung
+   * entschieden wird, die gerade läuft – sonst 0. (Code-Audit 11 R57-A2, 20.12.2026: „Neustart“ und der Zwischenstand
+   * buchten ohne ihn, „Stream beenden“ im selben Moment mit – 10 € Unterschied, Simulator Keim 9 in Alsfeld.)
+   */
+  offenGeld() {
+    const R = this.run;
+    const c = R && R.cur;
+    if (!c || !R.accepted) return 0;
+    const z = { ...R.z, farben: { ...R.z.farben } };
+    zaehle(z, c);
+    if (R.first !== null) z.t = this.g.t - R.first;
+    return R.w.ja(z) ? R.stake : 0;
   }
 
   /** Steht der Ausgang fest (oder sind alle Ziehungen durch), endet das Ziehen. */

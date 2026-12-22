@@ -2,8 +2,15 @@
 // (Game.end) in diesem Moment gebucht hätte – Geld samt aller offenen Schäden, Strecke, Zuschauerspitze, Ziele,
 // Rempler –, auch mit einer Werkstatt-Rechnung unterwegs (zwischen Ankunft und payBill) und mit Remplern der
 // laufenden Runde. Und interim() ändert nichts am Spiel.
+// Auch mitten in einer Ziehung am Kaugummiautomaten mit angenommener Wette (Code-Audit 11 R57-A2, 20.12.2026): end()
+// zieht sie zu Ende (Kaugummi.cutShort), und entscheidet sie die Wette, zahlt der Wettende – der Zwischenstand (und
+// „Neustart“, main.js startRun) zählt das mit.
 // node tools/zwischenstand-test.mjs
-import { makeStream, DRIVERS } from './stream-sim.mjs';
+import { makeStream, DRIVERS, mulberry32 } from './stream-sim.mjs';
+import { Trip } from '../src/game/trip.js';
+import { findPlace } from '../src/map/graph.js';
+import { autoTarget } from '../src/world/xxl/plan.js';
+import { automatOf } from '../src/world/xxl/kaugummi.js';
 
 let fails = 0;
 let checks = 0;
@@ -62,6 +69,48 @@ for (const [i, dk] of ['zuegig', 'mittel', 'gemuetlich'].entries()) {
     }
   }
 }
+// 3. mitten in einer Ziehung am Kaugummiautomaten, die Wette ist angenommen (R57-A2)
+/** Die Ortsdurchfahrt von target auf einer Reise (Saat 5) und ihr Automat (wie kaugummi-test). */
+function automat(target) {
+  Math.random = mulberry32(5);
+  const trip = new Trip({ rng: Math.random });
+  const want = findPlace(target);
+  trip.setTarget(want);
+  let sAt = trip.s;
+  let sec = null;
+  for (let i = 0; i < 200000 && !sec; i++) {
+    sAt += 5;
+    trip.update(sAt, autoTarget(trip));
+    sec = trip.cur.sections.find((c) => c.kind === 'stadt' && c.place === want && !c.start) || null;
+  }
+  return { sec, a: automatOf(sec) };
+}
+const automaten = ['Alsfeld', 'Gifhorn', 'Borken (Hessen)'].map(automat);
+let ziehungen = 0;
+let entschieden = 0;
+for (let seed = 1; seed <= 30; seed++) {
+  const { sec, a } = automaten[seed % 3];
+  const sim = makeStream({ seed, wallet: 100 });
+  const g = sim.game;
+  sim.step(20);
+  g.world.hold = () => {};
+  g.kaugummi.done = new WeakSet();
+  g.kaugummi.start({ a, sec });
+  let mitten = false;
+  for (let t = 0; t < 120 && g.automat && !mitten; t += 1 / 30) {
+    if (g.automat.phase === 'angebot') g.honk();
+    sim.step(1 / 30);
+    const R = g.kaugummi.run;
+    mitten = !!(R && R.cur && R.accepted && g.t - R.cur.t0 > R.cur.dur / 2);
+  }
+  if (!mitten) continue;
+  ziehungen++;
+  const vorher = g.breakdown.Wetten || 0;
+  compare(sim, `Kaugummi ${seed} mitten in der Ziehung`);
+  if ((g.over.breakdown.Wetten || 0) > vorher) entschieden++;
+}
+ok(ziehungen >= 20 && entschieden >= 3, `Kaugummi: nur ${ziehungen} Ziehungen mit Wette geprüft, ${entschieden} davon entscheiden sie`);
+console.log(`Kaugummi: ${ziehungen} Streams mitten in einer Ziehung mit Wette, ${entschieden} entscheiden sie beim Ende – Zwischenstand gleich Abspann`);
 ok(withBill >= 4, `nur ${withBill} Streams mit einer Rechnung unterwegs geprüft`);
 ok(withHits === 6, `nur ${withHits} Streams mit offenen Schäden geprüft`);
 console.log(`Zwischenstand: ${withHits} Streams mit offenen Schäden, ${withBill} mit Rechnung unterwegs – Zwischenstand gleich Abspann`);

@@ -9,12 +9,17 @@
 //      Aufrufs), in einem simulierten Stream: Fahrt mit Tempo, Ende, 2,6 s Ausrollen mit der Bremse des Abspanns
 //      (abspannFahrt) – in jedem Bild zeigt der Tacho tachoKmh(player.kmh), am Ende das Tempo, mit dem der Wagen steht
 //      oder rollt. Uhr, Zuschauer, Kasse und Kilometer bleiben beim Stand am Ende des Streams.
+//   3. Das Guthaben im Ausklang ist das nach dem Ende (Code-Audit 11 R57-A1, 20.12.2026): end() bucht noch die Schäden
+//      der laufenden Runde, den Strom eines Ladestopps und das schon angesagte Geld. Mit der echten function finishRun
+//      aus main.js (aus dem Quelltext) und der Buchung von save.js: Nach einem Rempler, der noch nicht abgerechnet ist,
+//      zeigt das HUD in jedem Bild des Ausklangs dasselbe Guthaben wie der Abspann danach („Guthaben · jetzt“).
 //   node tools/ausklang-test.mjs
 import { mainSource } from './lib/main-source.mjs';
 import { installHud } from './lib/fakedom.mjs';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { abspannFahrt } from '../src/game/game.js';
-import { tachoKmh } from '../src/util.js';
+import { tachoKmh, fmtKonto } from '../src/util.js';
+import { DEFAULT_SAVE, settleStream } from '../src/save.js';
 
 let fails = 0;
 let checks = 0;
@@ -105,6 +110,46 @@ if (args.length === 2) {
     ok(hud.speedEl.textContent !== vorher, `Seed ${seed}: Der Tacho steht nach 2,6 s Ausrollen noch bei ${vorher} (Wagen ${p.kmh.toFixed(1)} km/h)`);
     ok(stand() === amEnde, `Seed ${seed}: Im Ausklang ändern sich Uhr, Zuschauer, Kasse oder Kilometer: „${amEnde}“ → „${stand()}“`);
     console.log(`  Seed ${seed}: Ende bei ${vorher}, nach 2,6 s Ausrollen ${hud.speedEl.textContent}`);
+  }
+}
+
+// --- 3. das Guthaben im Ausklang: gebucht, wie der Abspann es nennt (R57-A1) ---------------------------------------------
+const fin = src.match(/\nfunction finishRun\(\) \{\n([\s\S]*?)\n\}\n/);
+ok(!!fin, 'main.js: function finishRun fehlt');
+if (fin && args.length === 2) {
+  const spiel = ausdruck(args[0]);
+  const tacho = ausdruck(args[1]);
+  // die echte finishRun mit den Namen aus main.js; bookRun bucht wie main.js über save.js (tabs.settle → settleStream)
+  const finishRun = new Function('game', 'ui', 'save', 'bookRun', 'adamMood', 'thinLine', 'xxlNav', 'xxl', `let lastOver;\n${fin[1]}\nreturn lastOver;`);
+  for (const [seed, wallet] of [[3, 500], [8, 40]]) {
+    const sim = makeStream({ driver: DRIVERS.mittel, seed, wallet });
+    const g = sim.game;
+    const p = g.player;
+    const save = structuredClone(DEFAULT_SAVE);
+    save.wallet = wallet;
+    g.save = save;
+    sim.step(40);
+    // ein Rempler der laufenden Runde: abgerechnet wird er erst am Ziel – oder von end()
+    g.onCrash({ car: { s: p.s, speed: 20, len: 4.6, behavior: 'normal' }, lonOverlap: 3, latOverlap: 0.3, dx: 1, ds: 0 });
+    ok(g.tally.hits === 1, `Seed ${seed}: Der Rempler zählt nicht (${g.tally.hits})`);
+    const hud = new UI(document.createElement('div'));
+    const cockpit = { screen: { live: false, hudOut: false, kmh: 0 } };
+    const bild = (state, dt) => hud.update(dt, spiel(state, g, cockpit, p, hudTacho, tachoKmh), tacho(state, g, cockpit, p, hudTacho, tachoKmh));
+    hud.lastHud = 0;
+    bild('drive', 1 / 60);
+    const fahrt = hud.moneyRow.textContent;
+    g.end('quit');
+    const bookRun = (o) => settleStream(save, { money: o.money, distance: o.distance, peakViewers: o.peakViewers, naviReached: o.stats.naviReached, crashes: o.stats.crashes });
+    const over = finishRun(g, hud, save, bookRun, () => {}, () => [], { trail: [] }, { trip: { home: null } });
+    const soll = fmtKonto(over.wallet);
+    ok(Math.abs(over.wallet - Math.round((wallet + g.over.money) * 100) / 100) < 0.005, `Seed ${seed}: gebucht ${over.wallet} statt ${wallet} + ${g.over.money}`);
+    const falsch = [];
+    for (let i = 0; i < 156; i++) {
+      bild('ending', 1 / 60);
+      if (hud.moneyRow.textContent !== soll && falsch.length < 2) falsch.push(`${(i / 60).toFixed(2)} s: ${hud.moneyRow.textContent}`);
+    }
+    ok(!falsch.length, `Seed ${seed}: Im Ausklang zeigt das HUD ein anderes Guthaben als der Abspann (${soll}; Fahrt ${fahrt}): ${falsch.join(', ')}`);
+    console.log(`  Seed ${seed}: Fahrt ${fahrt}, Ende mit Rempler ${g.over.money} €, Ausklang ${hud.moneyRow.textContent}, Abspann ${soll}`);
   }
 }
 
