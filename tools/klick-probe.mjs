@@ -836,8 +836,12 @@ try {
   // Knöpfe tun dort nichts und lagen auf Herrn Schönnbruns Wertung. Und „Strom“, den ein Finger beim Halt noch hielt, ist
   // los: Nach der Folge stehen alle Knöpfe wieder da, und der Wagen steht, bis der Spieler neu drückt.
   schritt = 'Handy hochkant: BrunnenTV';
+  // (die Spielschleife steht: Erst das nächste Bild nach „Weiter“ zeigt die Knöpfe wieder)
+  await fahre();
+  await ruhe();
   const touchKnoepfe = () => page.evaluate(() => [...document.querySelectorAll('.touch button, .touch .tc-hint')].filter((b) => b.getClientRects().length).map((b) => b.className.match(/(?:t|tc)-(?!small|pedal)\w+/)[0]).sort().join(' '));
   const vorher = await touchKnoepfe();
+  pruefe(/t-gas/.test(vorher), `Handy: vor der Folge ist „Strom“ nicht zu sehen (${vorher})`);
   const daumen = await page.$eval('.t-gas', (b) => {
     const r = b.getBoundingClientRect();
     return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
