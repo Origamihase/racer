@@ -15,7 +15,7 @@ import { EROEFFNUNG, ANTWORT_CHAT } from '../src/game/eroeffnung.js';
 import { ZUSTAND } from '../src/game/wertung.js';
 import { PerspectiveCamera } from 'three';
 import { Trip } from '../src/game/trip.js';
-import { places } from '../src/map/graph.js';
+import { dePos, edgeLen, edges, nodes, places } from '../src/map/graph.js';
 import { Game, FACTS, untag } from '../src/game/game.js';
 import { TV } from '../src/world/xxl/brunnentv.js';
 import { albumOf, suche } from '../src/game/album.js';
@@ -117,6 +117,27 @@ const loose = (base = {}) => new Proxy(base, { get: (t, k) => (k in t ? t[k] : n
     const weg = Array.from({ length: n + 1 }, (_, i) => tempAm(-4, a.lat + ((b.lat - a.lat) * i) / n, a.lon + ((b.lon - a.lon) * i) / n));
     ok(weg.every((t, i) => !i || (t >= weg[i - 1] && t <= weg[i - 1] + 2)) && weg[0] === -4 && weg[n] === inOrt(nach, -4), `${von} → ${nach}: ${weg}`);
   }
+  // … und auf jeder Autobahn und Landstraße der Karte springt die Anzeige nie: auf 25 m (bei 200 km/h eine halbe Sekunde)
+  // höchstens um 1 Grad, trocken und im Regen, dazu auf jeder Zufahrt von der Ausfahrt bis in den Ort (22.12.2026, Codex:
+  // auf der I-80 von einem Meter zum nächsten von 10 auf −4 °C, hinter Neapel im Regen von 8 auf 5)
+  const spruenge = [];
+  let gefahren = 0;
+  for (const [aussen, level] of [[-4, 0], [-4, 1], [0, 1], [5, 0.5], [5, 1]]) {
+    const fahrt = { aussen, weather: { level }, world: { trip: () => ({ position: () => fahrt.hier }) }, hier: null };
+    const misst = (wo, len, pos) => {
+      let vorher = null;
+      for (let s = 0; s <= len; s += 25) {
+        fahrt.hier = pos(s / len);
+        const t = Game.prototype.aussenHier.call(fahrt);
+        if (vorher !== null && Math.abs(t - vorher) > 1) spruenge.push(`${wo} bei ${s} m (${aussen} °C, Regen ${level}): ${vorher} → ${t}`);
+        vorher = t;
+        gefahren++;
+      }
+    };
+    for (const e of edges) if (e.kind === 'ab' || e.kind === 'land') misst(`${nodes[e.a].name} → ${nodes[e.b].name}`, edgeLen(e), (t) => dePos(2 * e.i, t));
+    for (const p of places) if (p.node >= 0) misst(`Zufahrt ${p.key}`, 450, (t) => ({ lat: nodes[p.node].lat + (p.lat - nodes[p.node].lat) * t, lon: nodes[p.node].lon + (p.lon - nodes[p.node].lon) * t }));
+  }
+  ok(gefahren > 400000 && !spruenge.length, `${spruenge.length} Temperatursprünge auf ${gefahren} Messpunkten: ${spruenge.slice(0, 4).join(' · ')}`);
   // zugefroren ist ein Brunnen nur, wo das Cockpit Frost zeigt: jeder Ort der Karte, viele Durchfahrten
   const eis = (i, cfg) => Array.from({ length: 200 }, (_, k) => Towns.prototype.zustandAt.call({ fountainKind: () => 'fountainMarket' }, 5, i, k * 7919 + 13, cfg)).filter((z) => z === 'gefroren').length;
   const frostOrte = places.filter((p, i) => eis(i, { salt: 4711, aussen: -4 }) > 0);
