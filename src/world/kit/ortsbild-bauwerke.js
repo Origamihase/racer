@@ -2,6 +2,7 @@
 // sollte markante Orte bekommen“). Quellen und Fotos stehen in plan/ORTE.md. Kleine Denkmäler sind größer als in echt,
 // damit man sie aus dem Auto erkennt. Maße und Bezugspunkt wie in ortsbild-bau.js: Jedes Teil steht um x = 0, die
 // Vorderkante liegt bei z = 0, +z zeigt zur Straße.
+import { ShapeUtils, Vector2 } from 'three';
 import { PAL as P } from './palette.js';
 import { teil } from './ortsbild-bau.js';
 import { tube } from './mensch.js';
@@ -619,5 +620,218 @@ export const domKultury = teil(23, 15, 23.9, b => {
       F.box(0, 1.5, 0, 2.6, 0.22, 2.3, hell);
       krone(b, 1.72, 0.95);
     });
+  });
+});
+
+// Königsbrunn, Mercateum: ein begehbarer Globus, 10 m hoch, bespannt mit der Weltkarte, die Diego Ribero 1529 zeichnete. Er sitzt
+// tief auf einer Plattform in einem Wasserbecken, zwei Stege führen zu den Türen. Höhe wie in echt.
+// Umrisse in Grad [Länge, Breite], stark vereinfacht. Australien und die Westküste Nordamerikas kannte die Karte noch nicht.
+const LAENDER = [
+  // Amerika, im Westen offen gelassen
+  [[-56, 52], [-61, 47], [-66, 44], [-71, 42], [-75, 37], [-81, 31], [-80, 25], [-84, 30], [-91, 30], [-97, 27], [-97, 20], [-91, 19], [-87, 21], [-88, 15], [-83, 14], [-82, 9], [-77, 8],
+    [-73, 12], [-62, 10], [-51, 4], [-44, -2], [-35, -6], [-39, -15], [-42, -23], [-49, -28], [-57, -36], [-64, -42], [-68, -52], [-74, -52], [-74, -40], [-71, -30], [-71, -18], [-80, -6], [-79, 2],
+    [-83, 7], [-93, 14], [-105, 19], [-110, 27], [-108, 38], [-98, 48], [-80, 54], [-66, 56]],
+  // Afrika
+  [[-6, 35], [10, 37], [12, 33], [20, 31], [32, 31], [37, 20], [43, 12], [51, 12], [46, 3], [40, -5], [40, -16], [35, -22], [31, -29], [26, -34], [18, -34], [14, -22], [12, -14], [13, -5], [9, 4], [-1, 5], [-8, 4], [-14, 9], [-17, 15], [-16, 22], [-10, 30]],
+  // Europa und Asien
+  [[-9, 37], [-9, 43], [-2, 44], [-4, 48], [3, 51], [9, 55], [6, 61], [14, 68], [28, 71], [42, 67], [58, 69], [80, 72], [104, 74], [122, 66], [134, 54], [128, 42], [121, 38], [121, 29], [113, 22], [107, 19], [108, 11], [103, 9], [104, 1], [98, 9], [94, 17], [88, 21], [80, 14], [77, 8], [73, 17], [66, 25], [57, 26],
+    [49, 30], [57, 23], [52, 16], [43, 13], [35, 28], [35, 36], [27, 37], [24, 40], [22, 37], [19, 41], [13, 45], [18, 40], [15, 38], [9, 44], [3, 42], [-2, 37]],
+];
+
+/** Land auf der Kugel um (0, 0, 0) mit Radius r: Umriss in Grad, gedreht um mitte. Große Dreiecke werden geteilt, damit sie nicht in die Kugel sinken. */
+function land(F, umriss, r, mitte, farbe, fein) {
+  const ecken = [];
+  const richtung = [];
+  const punkt = ([lo, la]) => {
+    const [a, c] = [((lo - mitte) * Math.PI) / 180, (la * Math.PI) / 180];
+    const n = [Math.sin(a) * Math.cos(c), Math.sin(c), Math.cos(a) * Math.cos(c)];
+    richtung.push(...n);
+    ecken.push(...n.map(v => v * r));
+  };
+  const teilen = (p, q, s) => {
+    const seiten = [[p, q, s], [q, s, p], [s, p, q]].map(([u, v, w]) => ({ l: Math.hypot(u[0] - v[0], u[1] - v[1]), u, v, w }));
+    const { l, u, v, w } = seiten.reduce((x, y) => (y.l > x.l ? y : x));
+    if (l < fein) return void [p, q, s].forEach(punkt);
+    const m = [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2];
+    teilen(u, m, w);
+    teilen(m, v, w);
+  };
+  for (const drei of ShapeUtils.triangulateShape(umriss.map(q => new Vector2(...q)), [])) {
+    const [p, q, s] = drei.map(i => umriss[i]);
+    if ((q[0] - p[0]) * (s[1] - p[1]) - (q[1] - p[1]) * (s[0] - p[0]) > 0) teilen(p, q, s);
+    else teilen(p, s, q);
+  }
+  F.mesh(ecken, richtung, Array.from({ length: ecken.length / 3 }, (_, i) => i), farbe);
+}
+
+/** Küste als schmales Band auf der Kugel, entlang des Umrisses in Grad. */
+function kueste(F, umriss, r, mitte, farbe) {
+  const auf = ([lo, la]) => {
+    const [a, c] = [((lo - mitte) * Math.PI) / 180, (la * Math.PI) / 180];
+    return [Math.sin(a) * Math.cos(c) * r, Math.sin(c) * r, Math.cos(a) * Math.cos(c) * r];
+  };
+  umriss.forEach((p, i) => {
+    const q = umriss[(i + 1) % umriss.length];
+    const n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 9);
+    for (let k = 0; k < n; k++) {
+      const [u, v] = [k / n, (k + 1) / n].map(m => auf([p[0] + (q[0] - p[0]) * m, p[1] + (q[1] - p[1]) * m]));
+      F.rod(u, v, 0.045, farbe, { seg: 4 });
+    }
+  });
+}
+
+export const mercateum = teil(16, 16, 10.8, b => {
+  const { F, G, lod } = b;
+  const r = 5.7;
+  const boden = 0.55; // Plattform und Stege
+  const schnitt = -0.82; // hier sitzt die Kugel breit auf der Plattform (Breitengrad in rad)
+  const mitte = boden - r * Math.sin(schnitt);
+  const pergament = 0xeee3c8;
+  // rundes Becken mit Rand, darin die Plattform
+  b.at(0, 0, -8, 0, () => {
+    const o = { seg: lod ? 16 : 28 };
+    F.lathe(0, 0, 0, [[7.8, 0], [7.8, 0.42], [7.3, 0.42], [7.3, 0.1]], P.concrete, { ...o, top: false });
+    G.disc(0, 0.24, 0, 7.35, P.water, { up: true, seg: o.seg });
+    F.cyl(0, 0.05, 0, 4.7, 4.7, boden - 0.05, P.concrete, o);
+    for (const a of [0.62, -2.2]) b.at(0, 0, 0, a, () => {
+      F.box(0, 0.3, 6.1, 2, boden - 0.3, 4.2, P.wood);
+      for (const s of [-1, 1]) {
+        F.box(s * 0.95, boden + 0.85, 6.4, 0.08, 0.08, 3.6, P.steel);
+        for (const z of lod ? [4.7, 8.1] : [4.7, 5.8, 6.9, 8.1]) F.box(s * 0.95, boden, z, 0.07, 0.85, 0.07, P.steel);
+      }
+    });
+    // Eingang: brauner Vorbau mit schmalem hellem Vordach
+    b.at(0, 0, 0, 0.62, () => {
+      F.box(0, boden, 4.2, 1.9, 2.5, 1.7, P.walnut, { skip: 'b' });
+      G.box(0, boden, 5.07, 1.1, 2.1, 0.06, P.glassDark);
+      F.box(0, boden + 2.5, 4.9, 2.6, 0.16, 2.6, P.chalk);
+    });
+    // Globus: Meer und Land in Pergament, die Küsten als braune Linien, unten ein grünlicher Schimmer
+    b.at(0, mitte, 0, 0, () => {
+      const kugel = { ws: lod ? 20 : 36, hs: lod ? 9 : 16 };
+      F.ball(0, 0, 0, r, 0xd3dcc0, { ...kugel, hs: 3, lat: [schnitt, -0.5], top: false });
+      F.ball(0, 0, 0, r, pergament, { ...kugel, lat: [-0.5, Math.PI / 2] });
+      for (const umriss of LAENDER) {
+        land(F, umriss, r * (lod ? 1.012 : 1.005), -12, 0xd9c493, lod ? 24 : 12);
+        if (!lod) kueste(F, umriss, r * 1.007, -12, 0x8f6b45);
+      }
+    });
+  });
+});
+
+/** Fachwerk in der Wandebene: weißes Feld von (−w/2, 0) bis (w/2, h), dunkle Balken, in jedem Fach ein Andreaskreuz oder (wo) ein Fenster. */
+function fachwerk(b, w, h, n, wo = () => false) {
+  const { F, lod } = b;
+  const holz = 0x3f322b;
+  const balken = (p, q, r = 0.11) => F.rod([...p, 0.05], [...q, 0.05], r, holz, { seg: 4 });
+  for (const y of [0.12, h - 0.12]) F.box(0, y - 0.12, 0.05, w, 0.24, 0.14, holz);
+  for (let i = 0; i <= n; i++) F.box((i / n - 0.5) * (w - 0.2), 0.24, 0.05, 0.2, h - 0.48, 0.14, holz);
+  for (let i = 0; i < n; i++) {
+    const x = ((i + 0.5) / n - 0.5) * (w - 0.2);
+    const f = (w - 0.2) / n / 2 - 0.1;
+    if (wo(i)) b.win(x, h * 0.36, Math.min(1, f * 1.3), h * 0.42, { cross: 1, frame: P.frame });
+    else if (!lod || n < 5) {
+      balken([x - f, 0.24], [x + f, h - 0.24]);
+      balken([x + f, 0.24], [x - f, h - 0.24]);
+    }
+  }
+}
+
+// Wüstenrot, Burg Maienfels über dem Brettachtal: Hinter der langen grauen Mauer steht links das große Fachwerkhaus mit Walmdach,
+// davor ein Flügel mit langem Ziegeldach. Rechts ragt der kleine Eckturm auf, mit weißem Fachwerk, schwarzen Kreuzen und rotem
+// Zeltdach. Darin hingen lange die Glocken der Kirche unterhalb.
+export const burgMaienfels = teil(29, 15, 18, b => {
+  const { F, G, lod } = b;
+  const mauer = 0xb1a996;
+  const quader = 0xa0988a;
+  const ziegel = 0xa24a35;
+  // Fels und Ringmauer
+  for (const [x, z, r, h] of [[-9.4, -4.6, 6, 2], [-1.8, -4.3, 5.2, 2.5], [9.8, -5, 5.4, 2.8]]) F.ball(x, 0, z, r, 0x8f8471, { sy: h / r, sz: 0.72, lat: [0, Math.PI / 2], ws: lod ? 8 : 11, hs: lod ? 2 : 3, facet: true, a0: x });
+  F.frust(3.4, 0, -4.6, 17.4, 2, 17.4, 1.4, 7, mauer, { skip: 'b', g: [0.82, 1.04] });
+  F.box(3.4, 7, -4.6, 17.4, 0.35, 1.7, P.stone);
+  F.box(2.2, 0, -10, 20.6, 6.6, 9.4, quader, { skip: 'b' }); // Burghof dahinter, bis unter die Mauerkrone gefüllt
+  if (!lod) for (const [x, y] of [[-3.6, 5.4], [0.3, 5.6], [6.2, 5.2]]) G.rect(x, y, -3.84, 0.3, 1.1, P.ink);
+  // Pforte zur Kirche, darüber der Abwurferker an der Ringmauer
+  b.at(3.4, 0, -3.72, 0, () => {
+    const bogen = [[-1.05, 0.9], [1.05, 0.9], [1.05, 2.9], [0.75, 3.6], [0, 3.95], [-0.75, 3.6], [-1.05, 2.9]];
+    F.extrude(bogen.map(([x, y]) => [x * 1.3, y < 1 ? y : y * 1.08 - 0.1]), -0.4, 0.12, P.stone);
+    F.extrude(bogen, 0.12, 0.16, P.walnut);
+    for (let i = 0; i < 3; i++) F.box(0, 0, 0.5 + i * 0.5, 2.8 + i * 0.3, 0.9 - i * 0.3, 1, P.stone, { skip: 'b' });
+    F.box(0, 5.2, 0.45, 1.7, 2.1, 1.2, quader);
+    F.frust(0, 7.3, 0.45, 2.1, 1.6, 1.5, 0.2, 0.9, ziegel);
+    for (const s of [-1, 1]) F.frust(s * 0.6, 4.6, 0.2, 0.3, 0.3, 0.3, 0.9, 0.6, quader);
+  });
+  // Flügel links mit langem Dach
+  F.box(-9.6, 0, -5.4, 9, 5.4, 5.4, mauer, { skip: 'tb', g: [0.84, 1.04] });
+  b.gable(-9.6, 5.4, -5.4, 9, 5.4, 3.6, ziegel, { axis: 'x', giebel: mauer, og: 0.3 });
+  b.at(-9.6, 0, -2.7, 0, () => { for (const x of [-2.8, 0, 2.8]) b.win(x, 2.6, 0.9, 1.5, { cross: 1, frame: P.frame }); });
+  // großes Haus dahinter: unten Mauerwerk, darüber zwei Geschosse Fachwerk
+  b.at(-6.4, 0, -10.8, 0, () => {
+    F.box(0, 0, 0, 12, 7.4, 7, mauer, { skip: 'b' });
+    F.box(0, 7.4, 0, 12.3, 5, 7.3, P.wall[6], { skip: 'b' });
+    b.at(0, 7.4, 3.65, 0, () => b.sides(12.3, 7.3, (breite, seite) => {
+      const n = seite === 'f' ? 7 : 4;
+      fachwerk(b, breite - 0.1, 2.5, n, i => i % 2 === 1);
+      b.at(0, 2.5, 0, 0, () => fachwerk(b, breite - 0.1, 2.5, n, i => i % 2 === 1));
+    }, 'frl'));
+    b.hip(0, 12.4, 0, 12.3, 7.3, 4.9, ziegel, { oe: 0.5 });
+    for (const x of [-2.6, 3]) b.chimney(x, 15.6, -0.6, 1.9, P.brick);
+  });
+  // Eckturm rechts
+  b.at(10.2, 0, -5.6, 0, () => {
+    F.frust(0, 0, 0, 5.6, 5.6, 5.2, 5.2, 9.6, quader, { skip: 'b', g: [0.84, 1.05] });
+    for (const y of [3.4, 6.6]) G.rect(0, y, 2.74, 0.34, 1.3, P.ink);
+    F.box(0, 9.6, 0, 5.7, 3.1, 5.7, P.wall[6]);
+    b.at(0, 9.6, 2.85, 0, () => b.sides(5.7, 5.7, breite => fachwerk(b, breite - 0.08, 3.1, 3, i => i === 1), 'frlk'));
+    b.hip(0, 12.7, 0, 5.7, 5.7, 4.6, P.roof[1], { oe: 0.45 });
+    G.ball(0, 17.4, 0, 0.2, P.gold, { ws: 8, hs: 5 });
+  });
+});
+
+// Malente, Holzbergturm (2020): offenes Gerüst aus verzinktem Stahl mit Kreuzstreben, innen laufen die Treppen im Zickzack nach oben.
+// Die Plattform liegt unter einem flachen, überstehenden Zeltdach. Höhe wie in echt, 30 m.
+export const holzbergturm = teil(12, 12, 30, b => {
+  const { F, lod } = b;
+  const stahl = 0xa9b0b5;
+  const dunkel = 0x7b838a;
+  b.at(0, 0, -5.9, 0, () => {
+    F.box(0, 0, 0, 8.4, 0.3, 8.4, P.concrete, { skip: 'b' });
+    const n = 6;
+    const h = 4.2; // Geschoss
+    const y0 = 0.3;
+    const oben = y0 + n * h; // Plattform
+    const r = y => 3.3 - (y / oben) * 0.55; // halbe Breite, nach oben etwas schmaler
+    const ecke = (i, y) => [[-1, 1], [1, 1], [1, -1], [-1, -1]][i % 4].map(s => s * r(y));
+    const stab = ([x0, z0], ya, [x1, z1], yb, d, farbe = stahl, o = {}) => F.rod([x0, ya, z0], [x1, yb, z1], d, farbe, { seg: 4, ...o });
+    for (let i = 0; i < 4; i++) {
+      stab(ecke(i, 0), y0, ecke(i, oben + 3.2), oben + 3.2, 0.2);
+      for (let k = 0; k < n; k++) {
+        const [ya, yb] = [y0 + k * h, y0 + (k + 1) * h];
+        stab(ecke(i, yb), yb, ecke(i + 1, yb), yb, 0.13);
+        stab(ecke(i, ya), ya, ecke(i + 1, yb), yb, 0.075);
+        stab(ecke(i + 1, ya), ya, ecke(i, yb), yb, 0.075);
+      }
+    }
+    // Treppen: je Geschoss zwei Läufe mit Podest
+    for (let k = 0; k < n; k++) {
+      const y = y0 + k * h;
+      for (const s of [-1, 1]) {
+        const [ya, yb] = s < 0 ? [y, y + h / 2] : [y + h / 2, y + h];
+        const zz = s * 0.85;
+        const x = [-1.7 * -s, 1.7 * -s];
+        F.extrude([[x[0], ya], [x[1], yb], [x[1], yb - 0.3], [x[0], ya - 0.3]], zz - 0.6, zz + 0.6, dunkel);
+        if (!lod) for (const q of [-0.62, 0.62]) F.rod([x[0], ya + 1, zz + q], [x[1], yb + 1, zz + q], 0.045, stahl, { seg: 4 });
+      }
+      F.box(2.05, y + h / 2 - 0.12, 0, 0.8, 0.12, 2.9, dunkel);
+      if (k) F.box(-2.05, y - 0.12, 0, 0.8, 0.12, 2.9, dunkel);
+    }
+    // Plattform mit Geländer und Dach
+    F.box(0, oben - 0.1, 0, 6.6, 0.25, 6.6, dunkel);
+    b.at(0, oben + 0.15, 3.25, 0, () => b.sides(6.5, 6.5, () => {
+      F.box(0, 1.05, -0.03, 6.5, 0.1, 0.1, stahl);
+      for (let i = 0; i <= (lod ? 4 : 16); i++) F.box((i / (lod ? 4 : 16) - 0.5) * 6.4, 0, -0.03, 0.06, 1.05, 0.06, stahl);
+    }));
+    F.box(0, oben + 3.1, 0, 7.6, 0.25, 7.6, stahl);
+    F.frust(0, oben + 3.35, 0, 8, 8, 0.3, 0.3, 1.25, dunkel, { skip: 't' });
   });
 });
