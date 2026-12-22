@@ -15,8 +15,12 @@
 //   5. Abos: Zu einer Verlängerung schreibt niemand „Neues Abo!“ und zu einem neuen Abo niemand „Verlängert!“ (22.12.2026).
 //   6. Bieterduell um Siegen oder Trier: Der Chat staunt, wenn der Ort das Duell gewinnt, nicht bei jedem seiner Gebote
 //      (Rüttel-Probe, 22.12.2026).
+//   7. Geplauder (Game.plauderei, 22.12.2026): Ein Satz kommt erst wieder, wenn der Chat PLAUDER_RUHE andere schrieb,
+//      solange einer der Vorräte noch einen frischen hat. Hat der Vorrat zur Stimmung selbst einen, kommt der Satz von
+//      dort. Und der übrige Stream bleibt derselbe, der Chat zieht dafür nichts aus Math.random.
 //   node tools/wiederholung-test.mjs
 import { makeStream, DRIVERS } from './stream-sim.mjs';
+import { PLAUDER_RUHE } from '../src/game/parts/stream.js';
 import { STAMM_CFG, Stammgaeste } from '../src/game/stamm.js';
 import { CHAT, STAMM_LINES } from '../src/data.js';
 import { FANCLUB } from '../src/game/spezialfolgen.js';
@@ -244,10 +248,10 @@ const ok = (cond, msg) => {
     const g = S.game;
     const chatLine = g.chatLine.bind(g);
     const erschoepft = new Set();
-    g.chatLine = (pool) => {
+    g.chatLine = (pool, ruhe) => {
       const fits = pool.filter((l) => g.fits(l));
       const voll = fits.every((l) => g.eben(l));
-      const line = chatLine(pool);
+      const line = chatLine(pool, ruhe);
       if (voll) erschoepft.add(line);
       return line;
     };
@@ -355,6 +359,60 @@ const ok = (cond, msg) => {
     }
   }
   console.log(`Bieterduell: ${bilanz.join(' · ')}`);
+}
+
+// --- 7. Geplauder -------------------------------------------------------------------------------------------------
+// In einer Stunde bester Laune kam bis 22.12.2026 dieselbe Zeile aus CHAT.cheerful bis zu sechsmal, während drei von vier
+// Zeilen aus CHAT.meme gar nicht drankamen. Gemessen am echten Stream, je Satz des Geplauders:
+{
+  const stream = (seed, driver, minuten, plauderei) => {
+    const S = makeStream({ seed, endless: true, driver });
+    const g = S.game;
+    const echt = g.plauderei.bind(g);
+    const saetze = [];
+    g.plauderei = plauderei ? (pool) => plauderei(g, pool) : (pool) => {
+      const wann = new Map(g.chatWann);
+      const nr = g.chatNr;
+      const frisch = (p) => p.some((l) => g.fits(l) && !(nr - wann.get(untag(l)) < PLAUDER_RUHE));
+      const eigener = frisch(pool);
+      const irgendeiner = eigener || frisch(CHAT.meme) || frisch(CHAT.ambient);
+      const satz = echt(pool);
+      // (der Satz aus dem Vorrat, vor {city}: der jüngste Eintrag im Gedächtnis des Chats)
+      const roh = g.chatNr > nr ? [...g.chatWann].find(([, n]) => n === g.chatNr)[0] : satz;
+      saetze.push({ satz, abstand: nr - (wann.get(roh) ?? -Infinity), eigener, irgendeiner, ausPool: pool.some((l) => untag(l) === roh) });
+      return satz;
+    };
+    for (let k = 0; k < minuten * 60; k++) S.step(1);
+    return { saetze, log: S.log };
+  };
+  let n = 0;
+  let zuFrueh = 0;
+  let fremd = 0;
+  let erschoepft = 0;
+  let beispiel = null;
+  for (const [seed, driver] of [[11, DRIVERS.zuegig], [7, DRIVERS.gemuetlich]]) {
+    const { saetze } = stream(seed, driver, 60);
+    n += saetze.length;
+    for (const x of saetze) {
+      if (!x.irgendeiner) erschoepft++;
+      else if (x.abstand < PLAUDER_RUHE) {
+        zuFrueh++;
+        beispiel ??= `Keim ${seed}: „${x.satz}“ nach ${x.abstand} anderen`;
+      }
+      if (x.eigener && !x.ausPool) fremd++;
+    }
+  }
+  ok(n > 1200, `Geplauder: nur ${n} Sätze in zwei Stunden – prüft der Abschnitt noch?`);
+  ok(!zuFrueh, `Geplauder: ${zuFrueh} von ${n} Sätzen kamen wieder, bevor ${PLAUDER_RUHE} andere im Chat standen, obwohl ein frischer passte (${beispiel})`);
+  ok(!fremd, `Geplauder: ${fremd} von ${n} Sätzen kamen aus einem anderen Vorrat, obwohl der zur Stimmung einen frischen hatte`);
+  // (sonst wäre die Ruhe zu lang für die Vorräte, und der Chat wiederholte sich doch wieder nach Belieben)
+  ok(erschoepft < n * 0.02, `Geplauder: ${erschoepft} von ${n} Sätzen fanden in keinem Vorrat mehr etwas Frisches`);
+  // der übrige Stream, mit und ohne diese Regel: dieselben Zahlungen, Ziele und gesprochenen Sätze
+  const rest = (S) => JSON.stringify([S.log.speak.map((x) => [x.t, x.who, x.text]), S.log.chat.filter((l) => l.bot).map((l) => [l.t, l.text])]);
+  const mit = stream(5, DRIVERS.zuegig, 25);
+  const ohne = stream(5, DRIVERS.zuegig, 25, (g, pool) => g.chatLine(pool) || g.chatLine(CHAT.ambient));
+  ok(rest(mit) === rest(ohne), 'Geplauder: Die Ruhe zwischen gleichen Sätzen ändert den übrigen Stream');
+  console.log(`Geplauder: ${n} Sätze in zwei Stunden, ${zuFrueh} zu früh wieder, ${erschoepft} ohne frischen Satz`);
 }
 
 console.log(`${checks} Prüfungen, ${fails} Fehler`);

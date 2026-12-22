@@ -737,11 +737,13 @@ export class Game {
    * (22.12.2026: Vorher merkte er sich nur die letzten 14 Sätze. Von rund 440 Randbemerkungen in einer Stunde waren nur
    * rund 300 verschieden, einzelne kamen bis zu sechsmal.)
    */
-  chatLine(pool) {
+  chatLine(pool, ruhe = 0) {
     // (nur Sätze, die gerade stimmen: FACTS. Danach zählt der Satz, wie er im Chat steht: Derselbe kann in zwei Vorräten
     // unter verschiedenen Stichwörtern stehen. Rüttel-Probe, 22.12.2026: „Falsche Bude? 😂“ kam als Randbemerkung und zwei
     // Sekunden später noch einmal zur Ankunft)
-    const fits = pool.some((l) => l.charCodeAt(0) === 91) ? pool.filter((l) => this.fits(l)).map(untag) : pool;
+    let fits = pool.some((l) => l.charCodeAt(0) === 91) ? pool.filter((l) => this.fits(l)).map(untag) : pool;
+    // ruhe: nur Sätze, seit denen der Chat so viele andere aus den Vorräten nahm (sonst keiner: '')
+    if (ruhe) fits = fits.filter((l) => !(this.chatNr - this.chatWann.get(l) < ruhe));
     if (!fits.length) return '';
     const rnd = this.chatRnd;
     let line = fits[Math.floor(rnd() * fits.length)];
