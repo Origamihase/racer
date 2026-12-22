@@ -1153,7 +1153,8 @@ defs.ladepark = {
       G.rect(-0.7, 0.2, 0.002, 1.1, 2.0, mix(C.cabinet, CITY.ink, 0.12));
       G.rect(0.7, 0.2, 0.002, 1.1, 2.0, mix(C.cabinet, CITY.ink, 0.12));
     });
-    F.box(-3, 0, -9.5, 18, 0.12, 3, C.lawn, { skip: 'b' });
+    // hinten 2 cm kürzer als der Verteilerkasten, der auf seiner Ecke steht: sonst lägen beide Rückseiten in einer Ebene
+    F.box(-3, 0, -9.49, 18, 0.12, 2.98, C.lawn, { skip: 'b' });
     for (const x of [-10, -3, 3.5]) {
       F.cyl(x, 0.12, -9.5, 0.1, 0.08, 1.6, PAL.trunk, { seg: 6 });
       F.ball(x, 2.3, -9.5, 1.1, PAL.crown[(x + 10) % 3 | 0], { ws: near ? 10 : 6, hs: near ? 6 : 4, sy: 1.1 });
