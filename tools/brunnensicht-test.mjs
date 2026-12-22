@@ -52,13 +52,16 @@ const ok = (c, msg) => {
 const kit = createCityKit(W).fountains;
 const KINDS = [...new Set([...allPasses().values()].map((p) => p.kind))].sort();
 
-/** Alle Dreiecke (je drei Ecken) der Meshes von obj, ohne das Wasser (es ist durchsichtig und zeichnet beide Seiten). */
-function dreiecke(obj, mitZustand = true) {
+/**
+ * Alle Dreiecke (je drei Ecken) der Meshes von obj, ohne das Wasser (es ist durchsichtig und zeichnet beide Seiten).
+ * mitZustand, mitStein: was der Zustand dazustellt (Eis, Schuh, Bauzaun) und der Brunnen selbst.
+ */
+function dreiecke(obj, mitZustand = true, mitStein = true) {
   const out = [];
   obj.updateMatrixWorld(true);
   obj.traverse((o) => {
     if (!o.isMesh || !o.geometry || o.material === kit.core.water) return;
-    if (!mitZustand && o.userData.zustand) return;
+    if (!(o.userData.zustand ? mitZustand : mitStein)) return;
     const g = o.geometry;
     const P = g.attributes.position.array;
     const I = g.index ? g.index.array : null;
@@ -80,20 +83,36 @@ function istRot(g, i) {
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-/** Trifft der Strahl o → o + d (ohne Anfang und Ende) das Dreieck? */
+/** Trifft der Strahl o → o + d (ohne Anfang und Ende) das Dreieck? (Möller–Trumbore) */
 function trifft(o, d, [a, b, c]) {
-  const e1 = sub(b, a);
-  const e2 = sub(c, a);
-  const p = cross(d, e2);
-  const det = dot(e1, p);
+  const ax = a[0];
+  const ay = a[1];
+  const az = a[2];
+  const dx = d[0];
+  const dy = d[1];
+  const dz = d[2];
+  const ux = b[0] - ax;
+  const uy = b[1] - ay;
+  const uz = b[2] - az;
+  const vx = c[0] - ax;
+  const vy = c[1] - ay;
+  const vz = c[2] - az;
+  const px = dy * vz - dz * vy;
+  const py = dz * vx - dx * vz;
+  const pz = dx * vy - dy * vx;
+  const det = ux * px + uy * py + uz * pz;
   if (Math.abs(det) < 1e-12) return false;
-  const s = sub(o, a);
-  const u = dot(s, p) / det;
+  const sx = o[0] - ax;
+  const sy = o[1] - ay;
+  const sz = o[2] - az;
+  const u = (sx * px + sy * py + sz * pz) / det;
   if (u < 0 || u > 1) return false;
-  const q = cross(s, e1);
-  const v = dot(d, q) / det;
+  const qx = sy * uz - sz * uy;
+  const qy = sz * ux - sx * uz;
+  const qz = sx * uy - sy * ux;
+  const v = (dx * qx + dy * qy + dz * qz) / det;
   if (v < 0 || u + v > 1) return false;
-  const t = dot(e2, q) / det;
+  const t = (vx * qx + vy * qy + vz * qz) / det;
   return t > 1e-4 && t < 0.995;
 }
 /** Sieht eine der Kameras (Liste von Punkten) den Punkt Q, ohne dass ein Dreieck dazwischen liegt? */
@@ -157,7 +176,23 @@ for (const k of KINDS) {
 // Liegt vorn eine Rückseite und die nächste gezeichnete Fläche mehr als 4 cm dahinter, ist dort im Spiel ein Loch.
 const LOCH_GRENZE = 40; // Bildpunkte; was bleibt, sind Säume von Röcken und Schuhen
 const [BB, BH] = [160, 120];
-function tiefen(tris, auge, ziel, sicht = null, flimmern = false) {
+// Der letzte Blick (tiefen), je Bildpunkt: Kehrwert der Tiefe der vordersten gezeichneten Fläche, der zweiten dahinter und
+// der vordersten überhaupt (rueck: sie zeigt ihre Rückseite), dazu die Nummern der ersten beiden Dreiecke
+const vorn = new Float32Array(BB * BH);
+const zweit = new Float32Array(BB * BH);
+const alles = new Float32Array(BB * BH);
+const rueck = new Uint8Array(BB * BH);
+const wer = new Int32Array(BB * BH);
+const wer2 = new Int32Array(BB * BH);
+/** Dreiecke (dreiecke) als ein Zahlenfeld für tiefen, je neun Zahlen. */
+function flach(tris) {
+  const T = new Float64Array(tris.length * 9);
+  let i = 0;
+  for (const t of tris) for (let k = 0; k < 3; k++) for (let j = 0; j < 3; j++) T[i++] = t[k][j];
+  return T;
+}
+/** Rendert die Dreiecke T (flach) aus dem Punkt auge zum Punkt ziel. Danach zählen loecher, flimmern und zeigt. */
+function tiefen(T, auge, ziel) {
   const f = sub(ziel, auge);
   const L = Math.hypot(...f);
   for (let i = 0; i < 3; i++) f[i] /= L;
@@ -165,39 +200,62 @@ function tiefen(tris, auge, ziel, sicht = null, flimmern = false) {
   const r = [-f[2] / q, 0, f[0] / q];
   const u = cross(r, f);
   const S = BH / 2 / Math.tan((55 * Math.PI) / 360);
-  const vorn = new Float32Array(BB * BH);
-  const alles = new Float32Array(BB * BH);
-  const rueck = new Uint8Array(BB * BH);
-  const wer = new Int32Array(BB * BH).fill(-1);
-  const zweit = new Float32Array(BB * BH);
-  const wer2 = new Int32Array(BB * BH).fill(-1);
+  const [ox, oy, oz] = auge;
+  const [fx, fy, fz] = f;
+  const [rx, ry, rz] = r;
+  const [ux, uy, uz] = u;
+  vorn.fill(0);
+  zweit.fill(0);
+  alles.fill(0);
+  rueck.fill(0);
+  wer.fill(-1);
+  wer2.fill(-1);
   // der Boden schließt das Bild nach unten ab
   for (let y = BH / 2; y < BH; y++) {
     const d = f[1] + ((BH / 2 - y - 0.5) / S) * u[1];
     if (d < 0) for (let x = 0; x < BB; x++) vorn[y * BB + x] = alles[y * BB + x] = -d / auge[1];
   }
-  for (const [nr, t] of tris.entries()) {
-    const v = [];
-    for (let i = 0; i < 3; i++) {
-      const d = sub(t[i], auge);
-      const z = dot(d, f);
-      if (z < 0.05) break;
-      v.push([BB / 2 + (S * dot(d, r)) / z, BH / 2 - (S * dot(d, u)) / z, 1 / z]);
-    }
-    if (v.length < 3) continue;
-    const [a, b, c] = v;
-    const A = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
+  for (let i = 0, nr = 0; i < T.length; i += 9, nr++) {
+    const x0 = T[i] - ox;
+    const y0 = T[i + 1] - oy;
+    const z0 = T[i + 2] - oz;
+    const ta = x0 * fx + y0 * fy + z0 * fz;
+    if (ta < 0.05) continue;
+    const x1 = T[i + 3] - ox;
+    const y1 = T[i + 4] - oy;
+    const z1 = T[i + 5] - oz;
+    const tb = x1 * fx + y1 * fy + z1 * fz;
+    if (tb < 0.05) continue;
+    const x2 = T[i + 6] - ox;
+    const y2 = T[i + 7] - oy;
+    const z2 = T[i + 8] - oz;
+    const tc = x2 * fx + y2 * fy + z2 * fz;
+    if (tc < 0.05) continue;
+    const ax = BB / 2 + (S * (x0 * rx + y0 * ry + z0 * rz)) / ta;
+    const ay = BH / 2 - (S * (x0 * ux + y0 * uy + z0 * uz)) / ta;
+    const az = 1 / ta;
+    const bx = BB / 2 + (S * (x1 * rx + y1 * ry + z1 * rz)) / tb;
+    const by = BH / 2 - (S * (x1 * ux + y1 * uy + z1 * uz)) / tb;
+    const bz = 1 / tb;
+    const cx = BB / 2 + (S * (x2 * rx + y2 * ry + z2 * rz)) / tc;
+    const cy = BH / 2 - (S * (x2 * ux + y2 * uy + z2 * uz)) / tc;
+    const cz = 1 / tc;
+    const A = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay);
     if (Math.abs(A) < 1e-9) continue;
-    const x1 = Math.min(BB - 1, Math.ceil(Math.max(a[0], b[0], c[0])));
-    const y1 = Math.min(BH - 1, Math.ceil(Math.max(a[1], b[1], c[1])));
-    for (let y = Math.max(0, Math.floor(Math.min(a[1], b[1], c[1]))); y <= y1; y++) {
-      for (let x = Math.max(0, Math.floor(Math.min(a[0], b[0], c[0]))); x <= x1; x++) {
+    // die Bildpunkte, deren Mitte im Kasten um das Dreieck liegt
+    const xa = Math.max(0, Math.ceil(Math.min(ax, bx, cx) - 0.5));
+    const xe = Math.min(BB - 1, Math.floor(Math.max(ax, bx, cx) - 0.5));
+    if (xa > xe) continue;
+    const ye = Math.min(BH - 1, Math.floor(Math.max(ay, by, cy) - 0.5));
+    for (let y = Math.max(0, Math.ceil(Math.min(ay, by, cy) - 0.5)); y <= ye; y++) {
+      const Y = y + 0.5;
+      for (let x = xa; x <= xe; x++) {
         const X = x + 0.5;
-        const Y = y + 0.5;
-        const g = ((b[0] - X) * (c[1] - Y) - (c[0] - X) * (b[1] - Y)) / A;
-        const h = ((c[0] - X) * (a[1] - Y) - (a[0] - X) * (c[1] - Y)) / A;
-        if (g < 0 || h < 0 || g + h > 1) continue;
-        const z = g * a[2] + h * b[2] + (1 - g - h) * c[2];
+        const g = ((bx - X) * (cy - Y) - (cx - X) * (by - Y)) / A;
+        if (g < 0) continue;
+        const h = ((cx - X) * (ay - Y) - (ax - X) * (cy - Y)) / A;
+        if (h < 0 || g + h > 1) continue;
+        const z = g * az + h * bz + (1 - g - h) * cz;
         const k = y * BB + x;
         if (A < 0 && z > vorn[k]) {
           zweit[k] = vorn[k];
@@ -215,41 +273,49 @@ function tiefen(tris, auge, ziel, sicht = null, flimmern = false) {
       }
     }
   }
-  // sicht(t): Bildpunkte der Dreiecke, für die es stimmt, statt der Löcher
-  if (sicht) return wer.reduce((m, nr) => m + (nr >= 0 && sicht(tris[nr]) ? 1 : 0), 0);
+}
+/** Bildpunkte des letzten Blicks, an denen vorn eine Rückseite liegt und die nächste gezeichnete Fläche dahinter fehlt. */
+function loecher() {
   let n = 0;
-  if (flimmern) {
-    for (let k = 0; k < vorn.length; k++) {
-      if (wer[k] < 0 || wer2[k] < 0 || Math.abs(1 / zweit[k] - 1 / vorn[k]) > 0.0015) continue;
-      const [a, b] = [tris[wer[k]], tris[wer2[k]]];
-      const [na, nb] = [a, b].map((t) => cross(sub(t[1], t[0]), sub(t[2], t[0])));
-      if (dot(na, nb) > 0.999 * Math.hypot(...na) * Math.hypot(...nb) && a[5].reduce((m, v, i) => m + Math.abs(v - b[5][i]), 0) > 0.06) n++;
-    }
-    return n;
-  }
   for (let k = 0; k < vorn.length; k++) if (rueck[k] && 1 / vorn[k] - 1 / alles[k] > 0.04) n++;
   return n;
 }
-{
-  let orte = 0;
-  for (const p of places) {
-    const obj = kit.forPlace(allPasses().get(p.key), p.key, 0);
-    const tris = dreiecke(obj);
-    const hoch = tris.reduce((m, t) => Math.max(m, t[0][1], t[1][1], t[2][1]), 0);
-    const kameras = rundum((obj.userData.info.r ?? 2) * 1.2 + 1, 1.3, 8);
-    const ziel = [0, Math.min(hoch / 2, 2.4), 0];
-    const n = Math.max(...kameras.map((auge) => tiefen(tris, auge, ziel)));
-    // Flimmern (Audit 11 R58-B5): zwei verschieden helle Flächen in derselben Ebene, vorn im Bild
-    const fl = Math.max(...kameras.map((auge) => tiefen(tris, auge, ziel, null, true)));
-    if (process.env.LOCH && fl > 12) console.log('flimmert', p.key, fl);
-    ok(fl <= 25, `${p.name}: ${fl} Bildpunkte flimmern (zwei Flächen in derselben Ebene, Grenze 25)`);
-    ok(n <= LOCH_GRENZE, `${p.name}: Durch ${n} Bildpunkte des Brunnens sieht man hindurch (Grenze ${LOCH_GRENZE})`);
-    if (process.env.LOCH && n > 20) console.log(p.key, n);
-    orte++;
-    obj.userData.unref?.();
+/** Bildpunkte des letzten Blicks (auf tris), an denen zwei verschieden helle Flächen in derselben Ebene liegen. */
+function flimmern(tris) {
+  let n = 0;
+  for (let k = 0; k < vorn.length; k++) {
+    if (wer[k] < 0 || wer2[k] < 0 || Math.abs(1 / zweit[k] - 1 / vorn[k]) > 0.0015) continue;
+    const [a, b] = [tris[wer[k]], tris[wer2[k]]];
+    const [na, nb] = [a, b].map((t) => cross(sub(t[1], t[0]), sub(t[2], t[0])));
+    if (dot(na, nb) > 0.999 * Math.hypot(...na) * Math.hypot(...nb) && a[5].reduce((m, v, i) => m + Math.abs(v - b[5][i]), 0) > 0.06) n++;
   }
-  ok(orte > 400, `Löcher: nur ${orte} Orte geprüft`);
+  return n;
 }
+/** Bildpunkte des letzten Blicks (auf tris) mit einem Dreieck vorn, für das sicht stimmt. */
+const zeigt = (tris, sicht) => wer.reduce((m, nr) => m + (nr >= 0 && sicht(tris[nr]) ? 1 : 0), 0);
+
+// Was an jedem Ort geprüft wird: f(p, pass, obj, tris) mit seinem Brunnen (kit.forPlace) und dessen Dreiecken. Alle
+// laufen unten in einem Durchgang („Jeder Ort“), solange der Brunnen im Cache des Baukastens liegt.
+const JE_ORT = [];
+let orte = 0;
+JE_ORT.push((p, pass, obj, tris) => {
+  const hoch = tris.reduce((m, t) => Math.max(m, t[0][1], t[1][1], t[2][1]), 0);
+  const ziel = [0, Math.min(hoch / 2, 2.4), 0];
+  const T = flach(tris);
+  let n = 0;
+  let fl = 0;
+  for (const auge of rundum((obj.userData.info.r ?? 2) * 1.2 + 1, 1.3, 8)) {
+    tiefen(T, auge, ziel);
+    n = Math.max(n, loecher());
+    // Flimmern (Audit 11 R58-B5): zwei verschieden helle Flächen in derselben Ebene, vorn im Bild
+    fl = Math.max(fl, flimmern(tris));
+  }
+  if (process.env.LOCH && fl > 12) console.log('flimmert', p.key, fl);
+  ok(fl <= 25, `${p.name}: ${fl} Bildpunkte flimmern (zwei Flächen in derselben Ebene, Grenze 25)`);
+  ok(n <= LOCH_GRENZE, `${p.name}: Durch ${n} Bildpunkte des Brunnens sieht man hindurch (Grenze ${LOCH_GRENZE})`);
+  if (process.env.LOCH && n > 20) console.log(p.key, n);
+  orte++;
+});
 
 // --- 1c. Schwebende Teile an den Brunnen der Orte ---------------------------------------------------------------
 // Audit 11 R58-B3: Ankerspitzen in Laboe, Schwengel in Dithmarschen, Rohre in Petra und Montpellier hingen in der Luft.
@@ -258,11 +324,9 @@ function tiefen(tris, auge, ziel, sicht = null, flimmern = false) {
 {
   const Z = 0.04;
   let feld = new Uint8Array(0);
-  for (const p of places) {
-    const obj = kit.forPlace(allPasses().get(p.key), p.key, 0);
+  JE_ORT.push((p, pass, obj, tris) => {
     const lo = [1e9, 0, 1e9];
     const hi = [-1e9, 0, -1e9];
-    const tris = dreiecke(obj);
     for (const t of tris) for (let i = 0; i < 3; i++) for (let k = 0; k < 3; k++) {
       lo[k] = Math.min(lo[k], t[i][k]);
       hi[k] = Math.max(hi[k], t[i][k]);
@@ -278,26 +342,50 @@ function tiefen(tris, auge, ziel, sicht = null, flimmern = false) {
     else feld.fill(0, 0, nx * ny * nz);
     const voll = [];
     const start = [];
+    const [lx, ly, lz] = lo;
     const fuelle = (list, wasser) => {
-      for (const [a, b, c] of list) {
-        const u = sub(b, a);
-        const v = sub(c, a);
-        const n = Math.max(1, Math.ceil(Math.max(Math.hypot(...u), Math.hypot(...v), Math.hypot(...sub(c, b))) / (Z * 0.7)));
-        for (let i = 0; i <= n; i++) for (let j = 0; j <= n - i; j++) {
-          const q = [0, 1, 2].map((k) => Math.floor((a[k] + (u[k] * i + v[k] * j) / n - lo[k]) / Z) + 2);
-          if (q[0] < 1 || q[2] < 1 || q[0] > nx - 2 || q[2] > nz - 2 || q[1] < 1 || q[1] > ny - 2) continue;
-          const id = (q[1] * nz + q[2]) * nx + q[0];
-          if (feld[id]) continue;
-          feld[id] = 1;
-          voll.push(id);
-          if (wasser || (q[1] - 2) * Z + lo[1] < 0.11) start.push(id);
+      const stelle = (px, py, pz) => {
+        const x = Math.floor((px - lx) / Z) + 2;
+        const y = Math.floor((py - ly) / Z) + 2;
+        const z = Math.floor((pz - lz) / Z) + 2;
+        if (x < 1 || z < 1 || x > nx - 2 || z > nz - 2 || y < 1 || y > ny - 2) return;
+        const id = (y * nz + z) * nx + x;
+        if (feld[id]) return;
+        feld[id] = 1;
+        voll.push(id);
+        if (wasser || (y - 2) * Z + ly < 0.11) start.push(id);
+      };
+      const weit = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]);
+      for (const t of list) {
+        // Stellen im Raster der beiden kürzeren Kanten, je höchstens 0,7 Zellen auseinander, dazu die längste Kante: An
+        // langen, schmalen Dreiecken (Säulen, Rohre) sind das wenige
+        const K = [weit(t[1], t[2]), weit(t[2], t[0]), weit(t[0], t[1])];
+        const e = K.indexOf(Math.max(...K));
+        const [a, b, c] = [t[e], t[(e + 1) % 3], t[(e + 2) % 3]];
+        const [ax, ay, az] = a;
+        const [ux, uy, uz] = sub(b, a);
+        const [vx, vy, vz] = sub(c, a);
+        const n = Math.max(1, Math.ceil(weit(a, b) / (Z * 0.7)));
+        const m = Math.max(1, Math.ceil(weit(a, c) / (Z * 0.7)));
+        for (let i = 0; i <= n; i++) {
+          const g = i / n;
+          for (let j = 0; j <= m * (1 - g) + 1e-9; j++) {
+            const h = j / m;
+            stelle(ax + ux * g + vx * h, ay + uy * g + vy * h, az + uz * g + vz * h);
+          }
+        }
+        const l = Math.max(1, Math.ceil(K[e] / (Z * 0.7)));
+        for (let i = 0; i <= l; i++) {
+          const h = i / l;
+          stelle(ax + ux * (1 - h) + vx * h, ay + uy * (1 - h) + vy * h, az + uz * (1 - h) + vz * h);
         }
       }
     };
     fuelle(nass, true);
     fuelle(tris, false);
-    const nachbarn = [];
-    for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) for (let x = -1; x <= 1; x++) if (x || y || z) nachbarn.push((y * nz + z) * nx + x);
+    const nachbarn = new Int32Array(26);
+    let nr = 0;
+    for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) for (let x = -1; x <= 1; x++) if (x || y || z) nachbarn[nr++] = (y * nz + z) * nx + x;
     const flut = (anfang) => {
       const stapel = [...anfang];
       const teil = [];
@@ -305,9 +393,11 @@ function tiefen(tris, auge, ziel, sicht = null, flimmern = false) {
       while (stapel.length) {
         const id = stapel.pop();
         teil.push(id);
-        for (const d of nachbarn) if (feld[id + d] === 1) {
-          feld[id + d] = 2;
-          stapel.push(id + d);
+        for (let i = 0; i < 26; i++) {
+          const q = id + nachbarn[i];
+          if (feld[q] !== 1) continue;
+          feld[q] = 2;
+          stapel.push(q);
         }
       }
       return teil;
@@ -327,8 +417,7 @@ function tiefen(tris, auge, ziel, sicht = null, flimmern = false) {
     }
     if (process.env.LOCH && gross) console.log('schwebt', p.key, gross.toFixed(2), wo);
     ok(gross <= 0.14, `${p.name}: ein Teil von ${gross.toFixed(2)} m schwebt bei ${wo}`);
-    obj.userData.unref?.();
-  }
+  });
 }
 
 // --- 2. Zustände ------------------------------------------------------------------------------------------------
@@ -375,31 +464,40 @@ for (const k of KINDS) {
 // „ausgelaufen“ war ein Brunnen ohne Becken). Gerendert aus acht Richtungen auf Augenhöhe: Wer leer sein kann, zeigt an
 // seinem Wasser, dass es fehlt; Eis und Schuh liegen im Bild.
 {
-  const rot = (t) => t.schuh;
-  for (const p of places) {
-    const pass = allPasses().get(p.key);
+  const rot = (t) => t[3] && t[4];
+  JE_ORT.push((p, pass, vorbild, tris) => {
     for (const z of ['leer', 'gefroren', 'kaputt']) {
       if (unsichtbar(pass.kind, z, p.key)) {
         for (let i = 0; i < 60; i++) ok(zustandFor({ key: p.key, seed: i, salt: 3, winter: true, kind: pass.kind }) !== z, `${p.name}: ${z} gewürfelt, obwohl man es dort nicht sieht`);
         continue;
       }
-      const obj = kit.forPlace(pass, p.key, 0);
-      const r = (obj.userData.info.r ?? 2) + 1.8;
-      const alle = [];
+      const r = (vorbild.userData.info.r ?? 2) + 1.8;
+      let alle = [];
+      let obj = null;
       if (z === 'leer') {
-        const g = obj.children.find((m) => m.isMesh && m.material === kit.core.water)?.geometry;
+        const g = vorbild.children.find((m) => m.isMesh && m.material === kit.core.water)?.geometry;
         const pool = g ? trisOf(g.index ? g.toNonIndexed() : g, 0) : [];
         for (let i = 0; i + 2 < pool.length; i += 3) for (const t of [[pool[i], pool[i + 1], pool[i + 2]], [pool[i], pool[i + 2], pool[i + 1]]]) alle.push([...t, true]);
-      } else applyZustand(obj, z, kit.core, r);
-      alle.push(...dreiecke(obj));
-      if (z === 'kaputt') for (const t of alle) t.schuh = t[3] && t[4];
-      const da = Math.max(...rundum(r, 1.6, 8).map((auge) => tiefen(alle, auge, [0, z === 'kaputt' ? 2.4 : 0.8, 0], z === 'kaputt' ? rot : (t) => t[3])));
+        alle = alle.concat(tris);
+      } else {
+        obj = kit.forPlace(pass, p.key, 0);
+        applyZustand(obj, z, kit.core, r);
+        alle = tris.concat(dreiecke(obj, true, false));
+      }
+      const T = flach(alle);
       const min = z === 'kaputt' ? 3 : 20;
+      let da = 0;
+      for (const auge of rundum(r, 1.6, 8)) {
+        tiefen(T, auge, [0, z === 'kaputt' ? 2.4 : 0.8, 0]);
+        da = Math.max(da, zeigt(alle, z === 'kaputt' ? rot : (t) => t[3]));
+        if (da >= 3 * min) break; // aus einer Richtung deutlich zu sehen: Das genügt
+      }
       if (process.env.LOCH && da < 3 * min) console.log('Zustand', p.key, z, da);
       ok(da >= min, `${p.name} ${z}: aus Augenhöhe nur ${da} Bildpunkte davon zu sehen (mindestens ${min}), gewürfelt wird es trotzdem`);
-      obj.userData.unref?.();
+      if (z === 'kaputt') rinnsalFrei(obj, tris, `${pass.kind} (${p.key})`);
+      obj?.userData.unref?.();
     }
-  }
+  });
   ok(Object.keys(UNSICHTBAR_ORT).every((key) => allPasses().has(key)), 'UNSICHTBAR_ORT nennt einen Ort, den es nicht gibt');
 }
 
@@ -423,68 +521,56 @@ for (const key of ['Idstein', 'Eschborn']) {
 
 // Das Rinnsal (kaputt) fällt frei: durch keinen Stein und durch keine Wasserfläche, bevor es landet (Testfahrt
 // 17.12.2026: am Schalenbrunnen mit Figur fiel es von der oberen Schale mitten durch die untere ins große Becken).
-// Je Art der schlichte Brunnen und jede Ausführung, die ein Ort hat (Figur, Form, Extra).
-{
-  const proben = KINDS.map((k) => [k, null, null]);
-  const gesehen = new Set();
-  for (const [key, pass] of allPasses()) {
-    const id = [pass.kind, !!pass.fig, JSON.stringify(pass.form), pass.extra, pass.ort].join('|');
-    if (gesehen.has(id)) continue;
-    gesehen.add(id);
-    proben.push([pass.kind, pass, key]);
+// Je Art der schlichte Brunnen und der Brunnen jedes Orts (oben, Zustand kaputt).
+let rinnsale = 0;
+/** obj: ein Brunnen im Zustand kaputt, tris: seine Dreiecke ohne den Zustand. */
+function rinnsalFrei(obj, tris, wo) {
+  const r = obj.userData.rinnsal;
+  ok(!!r, `${wo}: kaputt ohne Rinnsal`);
+  if (!r) return;
+  rinnsale++;
+  const bahn = rinnsalBahn(r);
+  // (nur Dreiecke, die in den Kasten um die Bahn reichen, kann sie treffen)
+  const lo = [0, 1, 2].map((k) => Math.min(...bahn.map((q) => q[k])));
+  const hi = [0, 1, 2].map((k) => Math.max(...bahn.map((q) => q[k])));
+  const nah = (t) => [0, 1, 2].every((k) => Math.max(t[0][k], t[1][k], t[2][k]) >= lo[k] && Math.min(t[0][k], t[1][k], t[2][k]) <= hi[k]);
+  const steine = tris.filter(nah);
+  // die Wasserflächen: stehendes Wasser bleibt beim kaputten Brunnen als eigene Kopie
+  const wasser = [];
+  obj.traverse((o) => {
+    if (!o.isMesh || o.material !== kit.core.water || o.userData.zustand) return;
+    const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry;
+    const pool = trisOf(g, 0);
+    for (let i = 0; i + 2 < pool.length; i += 3) wasser.push([pool[i], pool[i + 1], pool[i + 2]]);
+  });
+  let stein = 0;
+  let durch = 0;
+  // (die ersten beiden Stücke nicht: dort sitzt die Düse im Stein)
+  for (let i = 2; i < bahn.length - 1; i++) {
+    const d = sub(bahn[i + 1], bahn[i]);
+    if (steine.some((tr) => trifft(bahn[i], d, tr))) stein++;
+    if (wasser.some((tr) => trifft(bahn[i], d, tr))) durch++;
   }
-  let geprueft = 0;
-  for (const [k, pass, key] of proben) {
-    if (unsichtbar(k, 'kaputt', key ?? '')) continue;
-    const obj = pass ? kit.forPlace(pass, key, 30) : kit.build(k);
-    const info = obj.userData.info || {};
-    const wo = `${k}${pass ? ' (' + key + ')' : ''}`;
-    applyZustand(obj, 'kaputt', kit.core, (info.r ?? 2) + 3);
-    const r = obj.userData.rinnsal;
-    ok(!!r, `${wo}: kaputt ohne Rinnsal`);
-    if (r) {
-      geprueft++;
-      const bahn = rinnsalBahn(r);
-      const steine = dreiecke(obj, false).map(([a, b, c]) => [a, b, c]);
-      // die Wasserflächen: stehendes Wasser bleibt beim kaputten Brunnen als eigene Kopie
-      const wasser = [];
-      obj.traverse((o) => {
-        if (!o.isMesh || o.material !== kit.core.water || o.userData.zustand) return;
-        const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry;
-        const pool = trisOf(g, 0);
-        for (let i = 0; i + 2 < pool.length; i += 3) wasser.push([pool[i], pool[i + 1], pool[i + 2]]);
-      });
-      let stein = 0;
-      let durch = 0;
-      // (die ersten beiden Stücke nicht: dort sitzt die Düse im Stein)
-      for (let i = 2; i < bahn.length - 1; i++) {
-        const d = sub(bahn[i + 1], bahn[i]);
-        if (steine.some((tr) => trifft(bahn[i], d, tr))) stein++;
-        if (wasser.some((tr) => trifft(bahn[i], d, tr))) durch++;
-      }
-      ok(stein === 0, `${wo}: das Rinnsal fällt durch Stein (${stein} Stücke)`);
-      ok(durch === 0, `${wo}: das Rinnsal fällt durch eine Wasserfläche (${durch} Stücke)`);
-    }
-    if (pass) obj.userData.unref?.();
-  }
-  ok(geprueft >= KINDS.length, `Rinnsal nur an ${geprueft} Brunnen geprüft`);
-  console.log(`Rinnsal: ${geprueft} Brunnen (${proben.length - KINDS.length} Ausführungen der Orte)`);
+  ok(stein === 0, `${wo}: das Rinnsal fällt durch Stein (${stein} Stücke)`);
+  ok(durch === 0, `${wo}: das Rinnsal fällt durch eine Wasserfläche (${durch} Stücke)`);
+}
+for (const k of KINDS) {
+  if (unsichtbar(k, 'kaputt')) continue;
+  const obj = kit.build(k);
+  applyZustand(obj, 'kaputt', kit.core, (obj.userData.info?.r ?? 2) + 3);
+  rinnsalFrei(obj, dreiecke(obj, false), k);
 }
 
 // Jeder Strahl eines Orts landet im Wasser (Audit 11 R58-B4: Die Kronen von Hirtshals und Rüdersdorf gingen auf den
 // Beckenrand nieder, in Weeze lief der Speier daneben). Gemessen am Ende jedes Strahls, das tiefer liegt als sein Bogen.
 // Auf Stein gewollt: Detroit (Sockelplatte), Essen (Kugel als Ziel), Fort Worth (Stufen), Monaco (Kante der Schale).
 // In Tokio enden drei Steigstrahlen zufällig auf der Höhe der Schalen.
+let strahlen = 0;
 {
   const AUF_STEIN = new Set(['Detroit', 'Essen', 'Fort Worth', 'Monaco', 'Tokio']);
-  let n = 0;
-  for (const p of places) {
-    const obj = kit.forPlace(allPasses().get(p.key), p.key, 0);
+  JE_ORT.push((p, pass, obj) => {
     const water = obj.children.find((m) => m.isMesh && m.material === kit.core.water)?.geometry;
-    if (!water || AUF_STEIN.has(p.key)) {
-      obj.userData.unref?.();
-      continue;
-    }
+    if (!water || AUF_STEIN.has(p.key)) return;
     const g = water.index ? water.toNonIndexed() : water;
     const pool = trisOf(g, 0);
     const flaeche = [];
@@ -507,14 +593,28 @@ for (const key of ['Idstein', 'Eschborn']) {
     // (Steigstrahlen enden oben in der Luft und fallen als Tropfen: nur Enden knapp über einer Wasserhöhe)
     const hoehen = [...new Set(pool.map((q) => Math.round(q[1] * 100) / 100))];
     const unten = mitten.filter((q) => hoehen.some((y) => Math.abs(q[1] - y) < 0.06));
-    n += unten.length;
+    strahlen += unten.length;
     const daneben = unten.filter((q) => !flaeche.some((t) => trifft([q[0], q[1] + 0.12, q[2]], [0, -0.27, 0], t)));
     ok(!daneben.length, `${p.name}: ${daneben.length} von ${unten.length} Strahlen landen neben dem Wasser, etwa bei ${daneben[0]?.map((x) => x.toFixed(2)).join(' / ')}`);
-    obj.userData.unref?.();
-  }
-  ok(n > 1500, `nur ${n} Strahlen geprüft`);
-  console.log(`Strahlen: ${n} landen im Wasser`);
+  });
 }
+
+// --- Jeder Ort ----------------------------------------------------------------------------------------------------
+// Ein Durchgang für alle Prüfungen: obj hält den Brunnen im Cache des Baukastens (kit.hold), die Zustände oben bekommen
+// ihn von dort. (Audit 11 R59-D2, 22.12.2026: Jede Prüfung hatte ihren eigenen Durchgang und baute alle Brunnen neu,
+// sieben Mal; dazu Listen je Bildpunkt und Zelle – der Prüfstand rechnete 143 s, jetzt 34. Alle rund 3 000 Messwerte
+// blieben gleich, und an den Brunnen vor R58 findet er dieselben Fehler und vier schwebende Teile mehr.)
+for (const p of places) {
+  const pass = allPasses().get(p.key);
+  const obj = kit.forPlace(pass, p.key, 0);
+  const tris = dreiecke(obj);
+  for (const f of JE_ORT) f(p, pass, obj, tris);
+  obj.userData.unref?.();
+}
+ok(orte > 400, `Löcher: nur ${orte} Orte geprüft`);
+ok(rinnsale > 350, `Rinnsal nur an ${rinnsale} Brunnen geprüft`);
+ok(strahlen > 1500, `nur ${strahlen} Strahlen geprüft`);
+console.log(`Rinnsal: ${rinnsale} Brunnen, Strahlen: ${strahlen} landen im Wasser`);
 
 // Früher stand in Wüstenrot ein Ziehbrunnen. Seit dem Taufstein in Maienfels prüfen wir die
 // ursprüngliche Beobachtung an jedem Schacht auf der Karte. Das Wasser liegt zu tief für sichtbares Eis.
