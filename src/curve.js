@@ -124,11 +124,14 @@ CLOUD_TEX.needsUpdate = true;
 // uFar: Stärke (0 aus), Luft in der Tiefe, Blick längs der Straße (+1 voraus … −1 zurück), ein Punkt der Karte
 // uTag: Helligkeit des Tages (1 Mittag … 0,13 Nacht, world/sky.js) für alles, was ohne Lichtquellen gezeichnet wird und
 // nicht selbst leuchtet (Regen, Gischt, Dampf, Staub): Im Shader TAG_GLSL, sonst Farbe mal uTag
+// uLampe: Stärke des Abblendlichts (0 am Tag), uWagen: Lage (x, z) und Richtung des Wagens, uHoehe: Hub der Karosserie,
+// uSteigung: Steigung der Straße unter ihm (cwKegel; stellt main.js)
 export const sunUniforms = {
   uTag: { value: 1 },
   uLampe: { value: 0 },
   uWagen: { value: new THREE.Vector4(0, 0, 0, -1) },
   uHoehe: { value: 0 },
+  uSteigung: { value: 0 },
   uFarMap: { value: null },
   uFarM: { value: new THREE.Matrix4() },
   uFar: { value: new THREE.Vector4(0, 0, 1, 1) },
@@ -489,10 +492,13 @@ uniform mat4 uFarM;
 ${SONNEN_UV}
 varying vec3 vCwFar;
 `;
-// Abblendlicht des Wagens am Punkt p der Welt: zwei weiche Kegel mit gemeinsamer Hell-Dunkel-Grenze
+// Abblendlicht des Wagens am Punkt p der Welt: zwei weiche Kegel mit gemeinsamer Hell-Dunkel-Grenze. Der Wagen steht
+// geneigt auf der Straße, die Grenze steigt und fällt also mit uSteigung. (Code-Audit 11 R60-L10, 22.12.2026: Sie lag
+// waagerecht – bergauf leuchtete er in den Hang, und die Straße war nach 40 m dunkel.)
 const KEGEL_GLSL = /* glsl */ `uniform float uLampe;
 uniform vec4 uWagen;
 uniform float uHoehe;
+uniform float uSteigung;
 float cwKegel(vec3 p) {
   vec2 rel = p.xz - uWagen.xy;
   float zL = dot(rel, uWagen.zw) - 2.0;
@@ -500,7 +506,7 @@ float cwKegel(vec3 p) {
   float xL = abs(dot(rel, vec2(-uWagen.w, uWagen.z)));
   float wL = 1.25 + 0.21 * zL;
   float beam = 1.0 - smoothstep(0.22, 1.0, abs(xL - 0.69) / wL);
-  beam *= (1.0 - smoothstep(0.74, 1.65 + 0.038 * zL, p.y - uHoehe));
+  beam *= (1.0 - smoothstep(0.74, 1.65 + 0.038 * zL, p.y - uHoehe - uSteigung * (zL + 2.0)));
   beam *= smoothstep(0.0, 2.1, zL) * (1.0 - smoothstep(32.0, 112.0, zL));
   return uLampe * beam * (1.16 - 0.006 * zL);
 }
@@ -508,12 +514,12 @@ float cwKegel(vec3 p) {
 const KEGEL_FARBE = 'vec3(0.99, 0.95, 0.86)';
 /**
  * Für eigene Shader ohne Lichtquellen (fx/rain.js): cwTag(p) ist das Licht am Punkt p der Welt, Tageshelle und
- * Abblendlicht. Das Material bindet uTag, uLampe, uWagen und uHoehe aus sunUniforms (tagUniforms).
+ * Abblendlicht. Das Material bindet uTag, uLampe, uWagen, uHoehe und uSteigung aus sunUniforms (tagUniforms).
  */
 export const TAG_GLSL = `uniform float uTag;
 ${KEGEL_GLSL}vec3 cwTag(vec3 p) { return vec3(uTag) + ${KEGEL_FARBE} * cwKegel(p); }
 `;
-export const tagUniforms = () => ({ uTag: sunUniforms.uTag, uLampe: sunUniforms.uLampe, uWagen: sunUniforms.uWagen, uHoehe: sunUniforms.uHoehe });
+export const tagUniforms = () => ({ uTag: sunUniforms.uTag, uLampe: sunUniforms.uLampe, uWagen: sunUniforms.uWagen, uHoehe: sunUniforms.uHoehe, uSteigung: sunUniforms.uSteigung });
 const SUN_FRAG = /* glsl */ `#define CW_SUN
 ${KEGEL_GLSL}uniform sampler2D uCloudTex;
 uniform vec3 uCloud;

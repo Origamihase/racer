@@ -1616,6 +1616,7 @@ function step(dt, { render = true, t } = {}) {
   const wagen = carMatrix.elements;
   sunUniforms.uWagen.value.set(wagen[12], wagen[14], -wagen[8], -wagen[10]);
   sunUniforms.uHoehe.value = wagen[13];
+  sunUniforms.uSteigung.value = courseEnv.grade;
   sunUniforms.uLampe.value = phase.lampen;
   tesla.setLicht(phase.lampen);
   sky.update(frozen ? 0 : dt, camera, s, simT, skyView);

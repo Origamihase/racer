@@ -5,7 +5,8 @@
 // ohne Beleuchtung (MeshBasicMaterial, ShaderMaterial, PointsMaterial) mit fester Farbe, und Material mit eigenem
 // Umgebungsbild – three.js nimmt bei ihm envMapIntensity statt scene.environmentIntensity. Der Prüfstand baut die Teile
 // des Spiels ohne Grafik, stellt sie auf Tag und auf Nacht und vergleicht jedes Material. Dazu, was mit demselben Licht
-// zusammenhängt: Lampen, die man sieht (4), Scheinwerfer des Verkehrs (5), Glas (6), Wechsel des Umgebungsbilds (7).
+// zusammenhängt: Lampen, die man sieht (4), Scheinwerfer des Verkehrs (5), Glas (6), Wechsel des Umgebungsbilds (7),
+// Abblendlicht am Berg (8).
 import { readdirSync, readFileSync } from 'node:fs';
 import { THREE, makeWorld } from './lib/xxlwelt.mjs'; // (samt Zeichenflächen mit Bilddaten für die Texturen)
 import { tageslicht } from '../src/game/tageszeit.js';
@@ -468,6 +469,66 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
     cockpitBild(cockpit);
   }
   ok(frei.size === 2, 'Der Himmel gibt das alte Umgebungsbild frei');
+}
+
+// --- 8. Abblendlicht am Berg --------------------------------------------------------------------------------------------
+// Der Wagen steht geneigt auf der Straße, sein Licht also auch. Die Hell-Dunkel-Grenze (curve.js cwKegel) lag aber
+// waagerecht: Bei 4,7 % Steigung bekam die Straße in 60 m Entfernung nur noch ein Viertel des Lichts, und bergab
+// strahlte er hoch in die Schilder und Bäume. Gerechnet wird die Formel des Shaders selbst, auf gleichmäßigen Steigungen
+// und auf dem Verlauf echter Fahrten.
+{
+  const { TAG_GLSL, tagUniforms, sunUniforms, curveTable, curveAt } = await import('../src/curve.js');
+  const text = TAG_GLSL.match(/float cwKegel\(vec3 p\) \{\n([^]*?)\n\}/)?.[1] ?? '';
+  const klemme = (x) => Math.min(1, Math.max(0, x));
+  const js = text
+    .replace('vec2 rel = p.xz - uWagen.xy;', 'const rel = [p[0] - uWagen.x, p[2] - uWagen.y];')
+    .replace('dot(rel, uWagen.zw)', '(rel[0] * uWagen.z + rel[1] * uWagen.w)')
+    .replace('dot(rel, vec2(-uWagen.w, uWagen.z))', '(-rel[0] * uWagen.w + rel[1] * uWagen.z)')
+    .replace(/\bfloat (\w+) =/g, 'let $1 =').replaceAll('p.y', 'p[1]').replace(/\babs\(/g, 'Math.abs(');
+  const rechne = new Function('p', 'U', 'smoothstep', `const uLampe = U.uLampe.value, uWagen = U.uWagen.value, uHoehe = U.uHoehe.value, uSteigung = U.uSteigung?.value ?? 0;\n${js}`);
+  const kegel = (x, y, z) => rechne([x, y, -z], sunUniforms, (a, b, t) => { const k = klemme((t - a) / (b - a)); return k * k * (3 - 2 * k); });
+  const stelle = (g) => { sunUniforms.uLampe.value = 1; sunUniforms.uWagen.value.set(0, 0, 0, -1); sunUniforms.uHoehe.value = 0; if (sunUniforms.uSteigung) sunUniforms.uSteigung.value = g; };
+  stelle(0);
+  const eben = (z, hoch = 0) => kegel(0.69, hoch, z);
+  ok(eben(30) > 0.8 && eben(60) > 0.3 && eben(30, 4) < 0.05, `Abblendlicht in der Ebene: ${eben(30).toFixed(2)} in 30 m, ${eben(60).toFixed(2)} in 60 m, 4 m darüber ${eben(30, 4).toFixed(2)}`);
+  for (const g of [-0.08, -0.05, -0.02, 0.02, 0.05, 0.08]) for (const z of [10, 30, 50, 70, 90]) {
+    stelle(g);
+    const strasse = kegel(0.69, g * z, z);
+    const darueber = kegel(0.69, g * z + 4, z);
+    stelle(0);
+    ok(Math.abs(strasse - eben(z)) < 0.02, `Steigung ${(g * 100).toFixed(0)} %: Die Straße in ${z} m bekommt ${strasse.toFixed(2)} statt ${eben(z).toFixed(2)}`);
+    ok(Math.abs(darueber - eben(z, 4)) < 0.02, `Steigung ${(g * 100).toFixed(0)} %: 4 m über der Straße in ${z} m sind es ${darueber.toFixed(2)} statt ${eben(z, 4).toFixed(2)}`);
+  }
+  // echte Fahrt: 60 km ab Erlensee, alle 25 m (Kuppen und Wannen dürfen ihm Licht nehmen, gleichmäßige Anstiege nicht)
+  const { Trip } = await import('../src/game/trip.js');
+  const { Course, MapPlanner } = await import('../src/game/course.js');
+  const graph = await import('../src/map/graph.js');
+  const shapes = await import('../src/map/shapes.js');
+  const { sectionWater } = await import('../src/map/crossings.js');
+  const trip = new Trip({ seed: 3 });
+  const course = new Course({ planner: new MapPlanner({ graph, shapes, water: sectionWater }) });
+  let dunkel = 0;
+  let steil = 0;
+  const s0 = trip.s;
+  for (let s = s0; s < s0 + 60000; s += 25) {
+    trip.update(s, trip.x);
+    course.fill(trip, s, curveTable, 1);
+    const g = course.state.grade;
+    if (g > 0.03) steil++;
+    stelle(g);
+    const da = kegel(0.69, curveAt(60).y, 60);
+    stelle(0);
+    if (da < 0.7 * eben(60)) dunkel++;
+  }
+  ok(steil > 20, `Nur ${steil} steile Stellen auf der Fahrt: Der Prüfstand sieht keine Berge mehr`);
+  ok(dunkel === 0, `Fahrt über 60 km: An ${dunkel} von 2400 Stellen fehlt der Straße in 60 m Entfernung ein Drittel des Abblendlichts`);
+  // main.js stellt sie jedes Bild mit der Lage des Wagens, und Shader ohne Lichtquellen bekommen sie auch
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  ok(/sunUniforms\.uHoehe\.value = wagen\[13\];\n\s*sunUniforms\.uSteigung\.value = courseEnv\.grade;/.test(main), 'main.js: stellt die Steigung unter dem Wagen (uSteigung)');
+  const T = tagUniforms();
+  const braucht = [...TAG_GLSL.matchAll(/uniform \w+ (\w+);/g)].map(([, n]) => n);
+  ok(braucht.every((n) => T[n] && T[n] === sunUniforms[n]), `tagUniforms bindet nicht alles, was TAG_GLSL liest: ${braucht.filter((n) => !T[n])}`);
+  sunUniforms.uLampe.value = 0;
 }
 
 if (fails) {
