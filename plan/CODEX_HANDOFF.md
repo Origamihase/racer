@@ -2,6 +2,15 @@
 
 Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
 
+## Geschlossene Fugen unter den Fachwerkgiebeln
+
+- **PR / Commit & Datum** [#321](https://github.com/Origamihase/racer/pull/321) · `77dac52` · 22.12.2026
+- **Kategorie** Grafik und Spielwelt
+- **Ausgangslage** [Claudes Gegenprobe zu #318](https://github.com/Origamihase/racer/issues/305#issuecomment-7939391827) zeigte flimmernde Punkte über den oberen Fenstern in Celle und Marburg. Die verkürzte Giebelschwelle traf den Balken darunter mit versetzten Ecken.
+- **Änderung** Die Schwelle ist jetzt trapezförmig. Unten teilt sie die Kante mit dem Geschossbalken, oben bleibt sie unter der Dachschräge. Der Vorschlag kam von Claude.
+- **Verifikation** `fassaden-test` findet auf `a05ad94` 94 versetzte Anschlüsse und jetzt unter 211 Fugen keinen mehr. 43 Fachwerktypen in Nah- und Fernform, Build, Lint und acht Prüfstände grün. In je zwölf Chromium-Bildern mit 3 cm Kameravorschub sank die Zahl heller Einzelpixel vor dunklem Holz in Celle von 119 auf 28 und in Marburg von 194 auf 28. Die Zählung erfasst auch andere Kanten.
+- **Folgehinweise für Claude Code** Der Eingriff in `haus-bau.js` betrifft nur `timberGable`. Beim Prüfen mit den Ladenschildern bitte die Balkenfugen und die freie Sicht auf die Schilder gemeinsam kontrollieren.
+
 ## Fensterrahmen und Fachwerk unter den Dachkanten
 
 - **PR / Commit & Datum** [#318](https://github.com/Origamihase/racer/pull/318) · `2e78569` · 22.12.2026
