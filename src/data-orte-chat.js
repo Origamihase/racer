@@ -197,7 +197,7 @@ export const ORT_CHAT = {
   ],
   'Bad Kreuznach': [
     'Bad Kreuznach! Minigolf-Rekord „32“ eintragen, „oder glauben Sie mir nicht?“ ⛳',
-    'Bad Kreuznach! Da hat Adam 2017 vor 283 Leuten BrunnenTV erklärt ⛲',
+    'Bad Kreuznach! Da hat Adam 2017 vor 283 Partypeople BrunnenTV erklärt ⛲',
     'Bad Kreuznach: Für eine fette Spende gab\'s damals „auch einen Brunnen“ ⛲',
     'Bad Kreuznach, Bad Kreuznach 2, Bad Kreuznach 3 – einfach auf der Straße laufen 😂',
     'Bad Kreuznach! Minigolf, und 25 Trinkpäckchen vom Zuschauergeld gekauft 😂',
@@ -1695,7 +1695,7 @@ export const ORT_CHAT = {
     'Köln 2018: nach 80 Minuten Schluss, Adam hatte selbst Tickets für eine Show 🎟️',
     'Köln 2020 war nur Ersatz: Altschauerberg hatte kein LTE 📵',
     'Köln, Gamescom: die legendäre Rolltreppe! Da stand damals Bontana 🙌',
-    'Gamescom 2023: bis zu 21.000 Leute gleichzeitig im Stream. Und heute? 👀',
+    'Gamescom 2023: bis zu 21.000 Partypeople gleichzeitig im Stream. Und heute? 👀',
     'Gamescom 2022: Für die Fans war Adam einfach der Typ von König Knolli 😂',
     'Treffen hinter Halle 8? Gibt\'s seit 2024 nicht mehr, „alles ausradiert“ 🥲',
     'Hohenzollernbrücke = Legendenbrücke. Da steht der Zug, bevor die Verspätung kommt 🚆',
@@ -2419,7 +2419,7 @@ export const ORT_CHAT = {
     'Tipp in Prora: die Nase ganz tief ins Meer halten und die Meeresbrise inhalieren 👃🌊',
   ],
   Rastatt: [
-    'Rastatt 2022 mit König Knolli: nur anderthalb Stunden, aber fast 31.000 Leute im Stream 😮',
+    'Rastatt 2022 mit König Knolli: anderthalb Stunden, fast 31.000 Partypeople im Stream 😮',
     'USA 2024: Sein Freund aus Rastatt habe auch so ein Fahrzeug, erzählt Adam den Leuten 🚙',
     'Fitnessmesse 2025, Durchsage: Vermisst wird König Knolli aus Rastatt 📢',
     'Rastatt 2022, Akku bei 1 %: Adam rennt zum Ersatz, daneben läuft der Live-Kommentar 🏃🎙️',
@@ -2577,7 +2577,7 @@ export const ORT_CHAT = {
     'Salzburg! Advent 2019: mit der Festungsbahn rauf zur Festung, nur für VIPs 🏰',
     '[unterwegs] Ab nach Salzburg! 2022 kam der Tesla über sieben Stunden lang aus Innsbruck rüber 🏔️',
     'Salzburg 2024: Rennabend auf der Slotcar-Bahn, mit gleich drei Kameraleuten 🏎️',
-    'Salzburg 2024, Autorennen vor 3.450 Leuten. Die Autos passen in die Hosentasche 🏎️',
+    'Salzburg 2024, Autorennen vor 3.450 Partypeople. Die Autos passen in die Hosentasche 🏎️',
     'Salzburg hat den größten Barockbrunnen nördlich der Alpen. Herr Schönnbrun weint leise ⛲🥹',
   ],
   'San Francisco': [
@@ -2657,7 +2657,7 @@ export const ORT_CHAT = {
   ],
   Schwetzingen: [
     'Schwetzingen! Im Oktober 2025 startete dort die Fahrt nach Bern zum Herofest 🚗',
-    'Schwetzingen bis Bern 2025: fünf Stunden Autofahrt mit 1.774 Leuten auf der Rückbank 🚗',
+    'Schwetzingen bis Bern 2025: fünf Stunden Fahrt mit 1.774 Partypeople auf der Rückbank 🚗',
     'Schwetzingen: Am Brunnen rettet ein Delfin einen Sänger. Gilt leider nicht für Karaoke 🐬🎤',
   ],
   Seattle: [
@@ -2725,7 +2725,7 @@ export const ORT_CHAT = {
     'Słubice 2019: Adam bringt eine Infrarot-Taschenlampe mit. Grenzstream mit Nachtsicht 🔦😎',
   ],
   Soest: [
-    'Soester Bördetag 2022: 2.824 Leute bummeln mit Adam. Ganz schön voll, die Börde 🎡',
+    'Soester Bördetag 2022: 2.824 Partypeople bummeln mit Adam. Ganz schön voll, die Börde 🎡',
     'Soest hat einen Brunnen für einen Dichter. BrunnenTV versucht es ohne Reim: schön halt ⛲📜',
   ],
   Solingen: [
@@ -2866,7 +2866,7 @@ export const ORT_CHAT = {
   ],
   'São Vicente': [
     'São Vicente auf den Kapverden! Mittwochabend 2024, zwei Stunden Inselstream 🏝️',
-    'São Vicente 2024: über 7.000 Leute auf der Insel. Also im Stream, nicht am Strand 🏝️',
+    'São Vicente 2024: über 7.000 Partypeople auf der Insel. Also im Stream, nicht am Strand 🏝️',
     'Neun Meter Brunnen auf São Vicente. Herr Schönnbrun braucht das Weitwinkel ⛲📸',
   ],
   Teplice: [
@@ -3095,7 +3095,7 @@ export const ORT_CHAT = {
   ],
   Walldorf: [
     'Walldorf 2023: anderthalb Stunden im Park am Flughafen. Urlaub, nur ohne Abflug ✈️😎',
-    'Flughafenpark Walldorf: 2.382 Leute dabei, und keiner musste durch die Kontrolle ✈️',
+    'Flughafenpark Walldorf: 2.382 Partypeople dabei, und keiner musste durch die Kontrolle ✈️',
     'Walldorf hat einen Erzählbrunnen. Endlich antwortet mal einer Herrn Schönnbrun ⛲',
   ],
   Warder: [
@@ -3141,7 +3141,7 @@ export const ORT_CHAT = {
   Weimar: [
     'Weimar 2023: Weihnachtsmarkt-Stream. Am 5. Januar! 🎄',
     'Weimar, 5. Januar: Andere werfen den Baum raus, Adam geht auf den Weihnachtsmarkt 🎄',
-    'In Weimar dauert Weihnachten einfach länger. 4.528 Leute hatten nichts dagegen 🎄❤️',
+    'In Weimar dauert Weihnachten einfach länger. 4.528 Partypeople hatten nichts dagegen 🎄❤️',
     'Die Fontäne in Weimar lebt vom Druck. Genau wie Adam, wenn der Chat abstimmt ⛲',
   ],
   Weingarten: [

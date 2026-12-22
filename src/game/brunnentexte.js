@@ -1762,7 +1762,7 @@ export const FASSUNG_OMI = {
 export const ECHT_SAETZE = {
   mega: ['Schöner Brunnen. Schönes Licht.', 'Ein seriöses Format! Echte Brunnen!', 'Tragikomische Brunnen sammeln!'],
   chat: ['BrunnenTV ist ein seriöses Format 🧐', 'Schöner Brunnen. Schönes Licht. ✨', 'Ist das ein valider Brunnen? 🤔',
-    'Stein in den Brunnen werfen! 🪨', 'Jedes Mal, Leute: Kanal anlegen! ⛲', 'Wir sammeln die tragikomischsten Brunnen 😂'],
+    'Stein in den Brunnen werfen! 🪨', 'Jedes Mal, Partypeople: Kanal anlegen! ⛲', 'Wir sammeln die tragikomischsten Brunnen 😂'],
   omi: ['BrunnenTV ist immer ausgerichtet auf authentische Berichterstattung. Ich auch.',
     'Keine Münzen ins Becken, sonst steigt der Meeresspiegel. Sagt Mini Adam.',
     'Echtes Wasser, echter Brunnen. BrunnenTV braucht echte Brunnen.'],

@@ -35,7 +35,8 @@ export const WASSERSPIEL = {
   key: 'wasserspiel',
   name: 'BrunnenTV Spezial: Wasserspiel',
   icon: '🎶',
-  eroeffnung: 'Willkommen Leute zu diesem BrunnenTV Spezial!',
+  // (Adam sagte „Leute“; die Zuseher heißen im Spiel Partypeople: der Eigentümer, 22.12.2026)
+  eroeffnung: 'Willkommen Partypeople zu diesem BrunnenTV Spezial!',
   gruss: ['Ein Farbenspiel mit dieser schönen Musik!', 'Guckt euch das Licht an!', 'Wie das Licht nach oben geht!'],
   omi: [
     'Folge {n}, ein Jubiläum: Wasserspiel mit Musik, wie am Bellagio in Las Vegas.',

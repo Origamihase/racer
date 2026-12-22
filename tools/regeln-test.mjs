@@ -184,7 +184,7 @@ REGELN.forEach((r, i) => {
   const ICH_DARF = {
     'Mach mich billiger, ich koste acht Euro! 🌵': 'das Sammelstück spricht selbst (data-sammlung.js)',
     'BrunnenTV ist immer ausgerichtet auf authentische Berichterstattung. Ich auch.': 'OMI spricht (brunnentexte.js ECHT_SAETZE.omi)',
-    'Es sind nur die Leute am Meckern, die gegen mich gewettet haben.': 'Mini Adam spricht mit seiner Stimme (fivejobs.js FIVE_JOBS_TEXT.meckern, Stimme adam), nicht im Chat',
+    'Es sind nur die Partypeople am Meckern, die gegen mich gewettet haben.': 'Mini Adam spricht mit seiner Stimme (fivejobs.js FIVE_JOBS_TEXT.meckern, Stimme adam), nicht im Chat',
   };
   const woerter = (x) => x.toLowerCase().replace(/[^a-zäöüß ]/g, ' ').split(/\s+/).filter((w) => w.length >= 4);
   const ich = /\b(ich|mir|mich|mein\w*)\b/i;
@@ -209,6 +209,28 @@ REGELN.forEach((r, i) => {
   // Gegenprobe: die Zeile aus R4 schlägt an, dasselbe als Zitat nicht
   ok(ungequotet('Es tut mir so leid für alle, die ihre Kanalpunkte drauf gesetzt haben 😅'), 'Gegenprobe: Adams Satz ohne „…“ fällt nicht auf');
   ok(!ungequotet('Adam: „Die Leute, die ihre Kanalpunkte da drauf gesetzt haben, es tut mir so leid.“'), 'Gegenprobe: Adams Satz als Zitat fällt auf');
+}
+
+// Die Zuseher heißen „Partypeople“, nicht „Leute“ (Eigentümer 22.12.2026, nach einer Testfahrt). „Leute“ bleibt für
+// andere Menschen (Passanten, Einwohner) und in wörtlichen Zitaten in „…“. Gesucht wird die Anrede („Leute, bietet
+// mal!“, „Das war’s, Leute“) und „Leute“ in einem Satzteil mit Stream, Chat oder Zuschauen.
+{
+  const ANREDE = /^(?:\[[^\]]*\] )?Leute[,!:](?! die\b)|, Leute\s*(?:[.!?:]|\P{L}*$)|\bWillkommen,? Leute\b/u;
+  const PUBLIKUM = /\{n\} Leuten?\b|\b(?:Neue|Erste|Noch mehr) Leute\b|\bLeuten?\b[^,.!?:]*(?:\b(?:im|in den|in dem) (?:Stream|Chat)\b|\bzuschau|\bschau\w* zu\b|\bzu, )|\b(?:schau\w*|guck\w*) [^,.!?:]*\bLeuten? zu\b|\bChat\b[^!?]*\bden Leuten\b|\bLeute\b[^.!?:]*\bgegen mich gewettet\b/u;
+  const leute = (text) => {
+    const aussen = text.replace(/„[^“]*“/g, '„…“');
+    return ANREDE.test(aussen) || PUBLIKUM.test(aussen);
+  };
+  const treffer = texte.filter((t) => leute(t.text));
+  ok(!treffer.length, `Die Zuseher heißen Partypeople, nicht Leute (Eigentümer 22.12.):\n${treffer.map((t) => `    ${t.datei}:${t.zeile}  „${t.text.slice(0, 100)}“`).join('\n')}`);
+  // Gegenprobe: die alten Zeilen schlagen an, andere Menschen und Zitate nicht
+  for (const x of ['Leute, bietet mal! ⏳', 'Das war’s, Leute 😂', 'Im Chat wird gelacht und fleißig geschrieben. Das gefällt den Leuten.', 'hier 1.000 Leute zuschauen',
+    'Raid! {name} kommt mit {n} Leuten vorbei. Willkommen!', '[glotz] Glotzometer sagt: {n} Leute im Stream 👀', 'Erste Leute da! „Ihr seid echte Menschen, ne?“ 👀',
+    'Leute, ihr müsst mir wirklich helfen … das ist jetzt kein Spiel.', 'Five Jobs! Schaffe ich diese fünf Aufgaben in diesem Stream, Leute?',
+    'Es sind nur die Leute am Meckern, die gegen mich gewettet haben.', 'Willkommen Leute zu diesem BrunnenTV Spezial!', 'Jedes Mal, Leute: Kanal anlegen! ⛲',
+    'Rekord? 2017 in Coburg schauten 49 Leute zu, bei 807 Abos.']) ok(leute(x), `Gegenprobe: „${x}“ fällt nicht auf`);
+  for (const x of ['[glotz] Leute, die sich umdrehen: für Adam „mein liebster Moment“ 👀', 'Liebe Leute in {ort}: Was für ein Brunnen!', '[lange] „Es ist schon nicht leicht, Leute.“ Adam über den Beruf Streamer 😅',
+    'Zernez 2025: rund 1.000 Leute im Dorf, 3.934 im Stream.', 'Allegra Zernez! Beim Road Trip waren mehr Partypeople im Stream als Leute bei euch im Dorf.']) ok(!leute(x), `Gegenprobe: „${x}“ fällt auf`);
 }
 
 // Sperrklinke der Palette (Paket P10 des Umbaus zu „Stylized 3D“, plan/STIL.md): Der Anteil der Farbwerte im Quelltext
