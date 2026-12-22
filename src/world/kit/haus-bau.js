@@ -513,7 +513,8 @@ export function house(b, p) {
     const sockel = mix(p.baseCol ?? PAL.stone, CITY.ink ?? 0x2a2a2a, 0.28);
     // (Sockel und Eckbretter reichen bis in die runde Hausecke und stehen dort frei: von der Seite sieht man ihre
     // Rückseite, darum beidseitig – Code-Audit 6)
-    b.sides(w, d, (len, side) => G.rect(0, 0, side === 'f' ? jet + 0.006 : 0.006, len - 0.02, base + 0.55, sockel, { g: [0.86, 1], beide: true }), p.terrace ? 'f' : 'frl');
+    // (an der Wand des Erdgeschosses, auch wenn die Obergeschosse vorkragen: 20 cm davor verdeckte er die Tür)
+    b.sides(w, d, (len) => G.rect(0, 0, 0.006, len - 0.02, base + 0.55, sockel, { g: [0.86, 1], beide: true }), p.terrace ? 'f' : 'frl');
     if (floors > 1 && style !== 'timber' && style !== 'panel' && !p.lowerCol) {
       const gesims = mix(frame, wand === 0xffffff ? PAL.stone : wand, 0.35);
       for (let f = 1; f < floors; f++) {
