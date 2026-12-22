@@ -475,6 +475,14 @@ passt:
   und sein Gewicht galt dort als Leck.
 - **Den Stand in dem Augenblick lesen, von dem die Prüfung spricht.** `fivejobs` las die Kanalpunkte „am Anfang“ der
   Wette erst nach 45 s; mit der Verschiebung 5 war der erste Job da schon geschafft.
+- **Am Ende eines Laufs ist noch etwas unterwegs.** Was auf ein Ereignis erst folgt (der Gruß nach dem Raid, der Clip
+  nach dem Kauf, die Rechnung nach der Ankunft), fehlt, wenn der simulierte Stream genau dazwischen aufhört. Entweder
+  zählen Ereignisse kurz vor dem Ende nicht mit, oder das Offene wird dazugerechnet. `geld` fiel dadurch am 22.12.2026
+  zweimal durch: ein Raid vier Sekunden vor dem Ende (Verschiebung 2) und eine Ankunft drei Sekunden davor (4).
+- **„Jede Zeile kommt vor“ braucht ihre Lage.** Kommt etwas in allen Streams zusammen im Mittel zweimal vor, fehlt es in
+  jedem siebten Lauf ganz, bei fünfmal in jedem hundertfünfzigsten, bei zehnmal praktisch nie. `schilderjagd` wartete in
+  220 Streams auf drei Antworten zu einem Schild, das dort sechsmal gerufen wird, und fiel mit drei von zwölf
+  Verschiebungen durch. Jetzt fährt er dafür durch einen Ort, in dem nur noch dieses Schild neu ist.
 - **Die Grenze für einen Anteil liegt drei bis vier Standardfehler neben dem gemessenen Wert.** Ein Anteil p aus n Fällen
   streut um √(p · (1 − p) / n): 87 % aus 60 Streams um 4½ Punkte. `journey` verlangte davon 85 % und fiel damit
   ungefähr jedes dritte Mal durch, ohne dass sich im Spiel etwas geändert hatte (22.12.2026). Eine Grenze mit genug
