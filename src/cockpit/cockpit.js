@@ -22,6 +22,7 @@ import { buildProps } from './props.js';
 import { buildRadar } from './radar.js';
 import { grainTexture, weaveTexture, leatherTexture, perfTexture, walnutTexture, labelAtlas, decalAtlas, decalUV } from './cabinTextures.js';
 import { zufall } from '../zufall.js';
+import { KABINE_NACHT } from '../game/tageszeit.js';
 
 // eigener Zufall (zufall.js): was nur das Bild oder den Klang ausschmückt, zieht nicht aus Math.random
 const OPTIK = zufall('optik');
@@ -105,9 +106,6 @@ const ENV = 0.5;
 // Kabinenlicht bei Sonne: so viel, dass Anthrazit lesbar bleibt, aber nicht mehr – sonst brennen die hellen
 // Plüschhände aus. Die Formen tragen dafür aufgemalte Schatten (Vertexfarben) und weicher Glanz.
 const LIGHT = { hemi: 2.45, sun: 1.8, back: 1.0 };
-// Nachts (game/tageszeit.js nacht 0 … 1) bleibt so viel weniger: vom Himmel, der sich in der Kabine spiegelt, vom Licht
-// der Kabine und vom Streulicht, das von hinten kommt
-const NACHT = { himmel: 0.85, kabine: 0.63, hinten: 0.76 };
 // Der Rahmen im Innenspiegel (Dachhimmel, C-Säulen, Kopfstützen) liegt hinter dem Glas: so dunkel wie das Spiegelbild
 const RAHMEN = new THREE.Color(0xcccccc).r;
 
@@ -960,7 +958,7 @@ export class Cockpit {
     this.placeArms();
     // Wischer
     const nacht = st.nacht ?? 0;
-    const kabine = 1 - NACHT.kabine * nacht;
+    const kabine = 1 - KABINE_NACHT.kabine * nacht;
     if (st.wiperAngles) this.wipers.set(st.wiperAngles, st.wiperFlex, (1 - 0.35 * (st.overcast || 0)) * kabine);
     this.ticketTick(dt, st.wiperAngles);
     // Wackel-Elsa: Feder-Dämpfer auf Querbeschleunigung
@@ -984,8 +982,8 @@ export class Cockpit {
     }
     this.sun.intensity = LIGHT.sun * (1 - o * 0.85) * (st.sun ?? 1); // st.sun: Anteil der Sonne unter Wolkenschatten
     this.hemi.intensity = (LIGHT.hemi - o * 0.4) * kabine;
-    this.back.intensity = (LIGHT.back - o * 0.25) * (1 - NACHT.hinten * nacht);
-    const himmel = 1 - NACHT.himmel * nacht;
+    this.back.intensity = (LIGHT.back - o * 0.25) * (1 - KABINE_NACHT.streulicht * nacht);
+    const himmel = 1 - KABINE_NACHT.himmel * nacht;
     this.scene.environmentIntensity = ENV * himmel;
     // (was ohne Lichtquellen gezeichnet wird, geht mit: der Schimmer auf den Spiegeln, der Rahmen im Innenspiegel)
     this.mirrorMat.uniforms.uHimmel.value = this.sideMirrorMat.uniforms.uHimmel.value = himmel;

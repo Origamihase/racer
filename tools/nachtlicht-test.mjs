@@ -5,6 +5,7 @@
 // ohne Beleuchtung (MeshBasicMaterial, ShaderMaterial, PointsMaterial) mit fester Farbe, und Material mit eigenem
 // Umgebungsbild – three.js nimmt bei ihm envMapIntensity statt scene.environmentIntensity. Der Prüfstand baut die Teile
 // des Spiels ohne Grafik, stellt sie auf Tag und auf Nacht und vergleicht jedes Material.
+import { readFileSync } from 'node:fs';
 import { THREE } from './lib/xxlwelt.mjs'; // (samt Zeichenflächen mit Bilddaten für die Texturen)
 
 let checks = 0;
@@ -73,6 +74,36 @@ function materialien(o) {
   const f0 = fuell;
   stand(1);
   ok(f0 === 1 && fuell <= 0.5, `Wischer: Aufhellung aus dem Innenraum nachts ${fuell}, am Tag ${f0}`);
+}
+
+// --- 2. Facecam ------------------------------------------------------------------------------------------------------
+// Sie filmt denselben Innenraum: Durch ihr Glasdach schien um 23 Uhr der blaue Mittagshimmel, und die Sitze waren hell.
+{
+  const { Facecam } = await import('../src/cockpit/facecam.js');
+  const f = new Facecam();
+  f.scene.environment = new THREE.Texture();
+  f.setRearView(new THREE.Texture()); // (Heckscheibe und Seitenfenster zeigen Bilder der Welt, die dunkelt selbst)
+  const stand = (nacht) => {
+    f.update({ t: 1, overcast: 0, sun: 1 - 0.9 * nacht, nacht });
+    const U = f.winMat.uniforms;
+    return {
+      ...Object.fromEntries(['key', 'rim', 'fill', 'hemi'].map((k) => ['Licht ' + k, f[k].intensity])),
+      Umgebungsbild: f.scene.environmentIntensity, Glasdach: hell(f.roofMat.color), Dachhimmel: f.linerMat.emissiveIntensity,
+      'gemalte Landschaft': U.uLight.value,
+    };
+  };
+  const tag = stand(0);
+  const nacht = stand(1);
+  for (const [k, v] of Object.entries(tag)) ok(nacht[k] <= 0.5 * v, `Facecam, ${k}: nachts ${nacht[k].toFixed(3)}, am Tag ${v.toFixed(3)} – es bleibt taghell`);
+  ok(Math.abs(tag['Licht hemi'] - 0.95) < 1e-9 && tag.Umgebungsbild === 1 && Math.abs(tag.Glasdach - 1) < 1e-9 && tag['gemalte Landschaft'] === 1.3, 'Facecam am Tag: Licht wie vor dem Tag-Nacht-Wechsel');
+  // nichts anderes ohne Beleuchtung: Neues muss hier dazu
+  const ohne = [...materialien(f.scene).keys()].filter((m) => !m.isMeshStandardMaterial && !m.isMeshPhysicalMaterial && ![f.roofMat, f.winMat, f.rearMat].includes(m));
+  const adam = new Set(materialien(f.adam.root).keys());
+  ok(ohne.every((m) => adam.has(m)), `Facecam: Material ohne Beleuchtung, das niemand abdunkelt: ${ohne.filter((m) => !adam.has(m)).map((m) => m.type)}`);
+  // und wer den Innenraum beleuchtet, bekommt die Nacht von main.js
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const rufe = main.match(/\b\w+\.update\(\{[^}]*\bsun: sunHere\b[^}]*\}/g) || [];
+  ok(rufe.length === 2 && rufe.every((r) => /\bnacht: phase\.nacht\b/.test(r)), `main.js: ${rufe.length} Innenräume (Cockpit, Facecam) bekommen Sonne und Nacht`);
 }
 
 if (fails) {
