@@ -47,7 +47,7 @@ console.error = (...a) => (fehler.push(a.map(String).join(' ').slice(0, 200)), f
   S.step(5);
   const sp = new Speech();
   g.speech = sp;
-  const ruhig = () => !(g.tv || g.charging || g.automat || g.funkloch > 0 || sp.busy || sp.queue.length);
+  const ruhig = () => !(g.tv || g.charging || g.automat || g.funkloch > 0 || sp.busy || sp.queue.length || sp.satzPause);
   for (let i = 0; i < 2000 && !ruhig(); i++) S.step(0.5);
   ok(ruhig(), 'kein ruhiger Augenblick für den Satz');
   const n0 = fehler.length;

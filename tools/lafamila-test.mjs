@@ -32,6 +32,7 @@ const { townPlan } = await import('../src/world/xxl/towns.js');
 const { places, townLen, distKm } = await import('../src/map/graph.js');
 const { MODELLSTADT } = await import('../src/world/kit/ortsprofil.js');
 const { AKTIONEN, VOICES } = await import('../src/data.js');
+const { SPEDITIONEN, TRANSPORTER } = await import('../src/data-aufschriften.js');
 const { LAFAMILA_TEXT, SPRECHER } = await import('../src/data-lafamila.js');
 const { FAMILA, LaFamila } = await import('../src/game/lafamila.js');
 const { LAFAMILA, laFamilaOf, buildLaFamila } = await import('../src/world/xxl/lafamila.js');
@@ -574,7 +575,9 @@ Math.random = echt;
   const verkehr = new Traffic({ add() {} }, { emit() {} });
   const hole = (kind, firma, lane = 2) => {
     const c = verkehr.spawn(0, lane, { kind });
-    for (let i = 0; i < 80 && c.v.company !== firma; i++) c.v.neuBeschriften();
+    // (gezogen wird aus einem Stapel, in dem jede Firma einmal drankommt, bevor sich eine wiederholt: Nach zwei Stapeln war
+    // jede dabei. Bis 22.12.2026 waren es höchstens 80 Züge, das reichte für 40 Firmen, und 39 gibt es)
+    for (let i = 0; i < 2 * Math.max(SPEDITIONEN.length, TRANSPORTER.length) && c.v.company !== firma; i++) c.v.neuBeschriften();
     ok(c.v.company === firma, `kein ${kind} trägt die Aufschrift „${firma}“`);
     return c;
   };
