@@ -264,7 +264,7 @@ facecam.setWheel(tesla.adam.wheel.m, tesla.adam.wheel.r);
 // übersetzte three.js mitten in der Fahrt fünf Programme neu – ein Ruckler, den das Aufwärmen verhindern soll.)
 // (ohne Farbpuffer in Gleitkomma gibt es kein Umgebungsbild: world/sky.js updateEnv)
 sky.onEnv = (tex) => {
-  cockpit.scene.environment = tex;
+  cockpit.setEnvironment(tex);
   facecam.scene.environment = tex;
 };
 sky.onEnv(sky.envTarget ? sky.envTarget.texture : null);

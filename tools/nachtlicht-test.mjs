@@ -4,13 +4,15 @@
 // über diese Lichter gezeichnet wird, bekommt davon nichts mit und steht nachts taghell in der dunklen Welt: Material
 // ohne Beleuchtung (MeshBasicMaterial, ShaderMaterial, PointsMaterial) mit fester Farbe, und Material mit eigenem
 // Umgebungsbild – three.js nimmt bei ihm envMapIntensity statt scene.environmentIntensity. Der Prüfstand baut die Teile
-// des Spiels ohne Grafik, stellt sie auf Tag und auf Nacht und vergleicht jedes Material.
+// des Spiels ohne Grafik, stellt sie auf Tag und auf Nacht und vergleicht jedes Material. Dazu, was mit demselben Licht
+// zusammenhängt: Lampen, die man sieht (4), Scheinwerfer des Verkehrs (5), Glas (6), Wechsel des Umgebungsbilds (7).
 import { readdirSync, readFileSync } from 'node:fs';
 import { THREE, makeWorld } from './lib/xxlwelt.mjs'; // (samt Zeichenflächen mit Bilddaten für die Texturen)
 import { tageslicht } from '../src/game/tageszeit.js';
 
 let checks = 0;
 let fails = 0;
+let backen;
 const ok = (cond, msg) => {
   checks++;
   if (!cond) {
@@ -28,19 +30,22 @@ function materialien(o) {
   return out;
 }
 
+/** Ein Bild des Cockpits (nacht 0 … 1), wie main.js es stellt. */
+const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, speed: 20, latAcc: 0, wiperAngles: [0, 0], overcast: 0, sun: 1 - 0.9 * nacht, nacht, sunDir: new THREE.Vector3(0.5, 0.6, 0.6) });
+
 // --- 1. Cockpit ------------------------------------------------------------------------------------------------------
 // Spiegelgehäuse und Haube spiegelten nachts den Himmel des Mittags (hellblauer Rand am Außenspiegel), der Schimmer
 // auf den Spiegeln lag wie grauer Nebel über dem Bild, und der Rahmen im Innenspiegel blieb taghell.
 {
   const { Cockpit } = await import('../src/cockpit/cockpit.js');
   const c = new Cockpit();
-  c.scene.environment = new THREE.Texture();
+  c.setEnvironment(new THREE.Texture());
   c.screen.update = () => {};
   // die Teile, die selbst leuchten: Bildschirme und Lämpchen
   const selbst = new Set([c.displayMat, c.MS.led, c.liveDisplay.material, c.recLed.material, c.nomi.faceMat, c.nomi.ring.material]);
   c.radar.group.traverse((n) => n.material && selbst.add(n.material));
   const stand = (nacht) => {
-    c.update({ dt: 1 / 60, t: 1, steer: 0, speed: 20, latAcc: 0, wiperAngles: [0, 0], overcast: 0, sun: 1 - 0.9 * nacht, nacht, sunDir: new THREE.Vector3(0.5, 0.6, 0.6) });
+    cockpitBild(c, nacht);
     const out = new Map();
     for (const [m, n] of materialien(c.scene)) {
       if (!n.visible) continue;
@@ -121,6 +126,7 @@ function materialien(o) {
   const { Pickups } = await import('../src/game/pickups.js');
 
   // der Himmel stellt uTag: über den ganzen Tag und jedes Wetter wie eine weiße Fläche, die er beleuchtet
+  backen = Sky.prototype.updateEnv; // (für Abschnitt 7)
   Sky.prototype.updateEnv = () => {};
   const sky = new Sky({ getRenderTarget: () => null, setRenderTarget() {}, compile() {}, domElement: { addEventListener() {} } }, new THREE.Scene());
   const cam = new THREE.PerspectiveCamera();
@@ -425,6 +431,43 @@ function materialien(o) {
     ok(!!m.uniforms.uTag !== !!m.uniforms.uHimmel, `${name}: Der Shader bekommt die Helligkeit des Tages`);
   }
   ok(spiegel.length >= 1, `${spiegel.length} Spiegel`);
+}
+
+// --- 7. Das Umgebungsbild wechselt: Keiner zeigt noch das alte ----------------------------------------------------------
+// Beim Wetterwechsel backt der Himmel sein Umgebungsbild neu und gibt das alte frei (sky.js updateEnv, je rund siebenmal,
+// wenn die Wolken auf- und wieder abziehen). Das Cockpit holte sich das neue erst im nächsten Bild: Bis dahin spiegelten Spiegelgehäuse, Haube und
+// Klavierlack eine freigegebene Textur, also Schwarz – ein Bild lang zuckte der Rahmen dunkel auf. Hier läuft der
+// Wechsel mit der Übergabe aus main.js: Danach darf keine Szene und kein Material mehr das alte Bild haben.
+{
+  const { Cockpit } = await import('../src/cockpit/cockpit.js');
+  const { Facecam } = await import('../src/cockpit/facecam.js');
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const uebergabe = main.match(/^sky\.onEnv = \(tex\) => \{\n([^]*?)^\};/m);
+  ok(!!uebergabe, 'main.js: Übergabe des Umgebungsbilds (sky.onEnv) nicht gefunden');
+  const cockpit = new Cockpit();
+  const facecam = new Facecam();
+  const frei = new Set();
+  const himmel = {
+    overcast: 0, scene: new THREE.Scene(), envTarget: null,
+    pmrem: { fromScene: () => { const texture = new THREE.Texture(); return { texture, dispose: () => frei.add(texture) }; } },
+    onEnv: new Function('cockpit', 'facecam', 'tex', uebergabe?.[1] ?? '').bind(null, cockpit, facecam),
+  };
+  cockpitBild(cockpit);
+  for (let i = 0; i < 3; i++) {
+    backen.call(himmel);
+    let eigene = 0;
+    for (const [name, szene] of [['Welt', himmel.scene], ['Cockpit', cockpit.scene], ['Facecam', facecam.scene]]) {
+      ok(szene.environment === himmel.envTarget.texture, `${name}: hat nach dem Wechsel ${i + 1} nicht das neue Umgebungsbild`);
+      for (const [m, n] of materialien(szene)) {
+        if (!m.envMap) continue;
+        eigene++;
+        ok(!frei.has(m.envMap), `${name}, ${n.name || m.type}: spiegelt nach dem Wechsel ${i + 1} das alte, freigegebene Umgebungsbild (Schwarz)`);
+      }
+    }
+    ok(eigene === 4, `${eigene} Materialien mit eigenem Umgebungsbild (vier spiegelnde Teile des Cockpits)`);
+    cockpitBild(cockpit);
+  }
+  ok(frei.size === 2, 'Der Himmel gibt das alte Umgebungsbild frei');
 }
 
 if (fails) {

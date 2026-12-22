@@ -356,7 +356,6 @@ export class Cockpit {
     // Lack, Klavierlack und Satin spiegeln die Umgebung in eigener Stärke (siehe update; userData.himmel: am Tag)
     this.mirrorish = [this.MS.gloss, this.MS.satin, this.MS.paint, this.MS.hood];
     for (const m of this.mirrorish) m.userData.himmel = m.envMapIntensity;
-    this.env = null;
     const S = {};
     for (const k of Object.keys(this.MS)) S[k] = [];
     S.shadow = [];
@@ -936,6 +935,20 @@ export class Cockpit {
   }
 
   /**
+   * Das Umgebungsbild des Himmels, sobald er eins gebacken hat (main.js sky.onEnv): Die spiegelnden Teile bekommen es
+   * direkt, mit eigener Stärke (update). Sofort, denn der Himmel gibt das alte im selben Bild frei. (Code-Audit 11
+   * R60-L9, 22.12.2026: update holte es sich erst im nächsten Bild – bei jedem Wetterwechsel waren Spiegelgehäuse, Haube
+   * und Klavierlack ein Bild lang schwarz.)
+   */
+  setEnvironment(tex) {
+    this.scene.environment = tex;
+    for (const m of this.mirrorish) {
+      m.envMap = tex;
+      m.needsUpdate = true;
+    }
+  }
+
+  /**
    * @param {object} st steer (-1..1), speed (m/s), latAcc, t, dt, wiperAngles [a, b], sunDir, overcast,
    *   adam (Animationswerte der Figur, wie sie main.js für Mini Adam im Auto und in der Facecam rechnet), gesture (was
    *   die Hände der Figur im Auto gerade tun, miniAdam gestures: die Fensterhand macht es nach, placeGesture),
@@ -989,15 +1002,6 @@ export class Cockpit {
     this.mirrorMat.uniforms.uHimmel.value = this.sideMirrorMat.uniforms.uHimmel.value = himmel;
     this.mirrorFrame.material.color.setScalar(RAHMEN * kabine);
     this.displayMat.color.setScalar(1 - 0.22 * nacht);
-    // Spiegelnde Teile bekommen die Umgebung direkt (mit eigener Stärke), sobald main.js sie setzt oder tauscht
-    const env = this.scene.environment;
-    if (env !== this.env) {
-      this.env = env;
-      for (const m of this.mirrorish) {
-        m.envMap = env;
-        m.needsUpdate = true;
-      }
-    }
     // Mit eigener envMap gelten Drehung und Stärke des Materials, nicht die der Szene (three.js liest dann
     // envMapIntensity statt environmentIntensity): mit dem Kurs mitdrehen und nachts dunkler werden wie die Welt
     for (const m of this.mirrorish) {
