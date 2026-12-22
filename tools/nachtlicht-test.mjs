@@ -193,6 +193,94 @@ function materialien(o) {
   void regen;
 }
 
+// --- 4. Lampen: Was leuchtet, sieht man auch ---------------------------------------------------------------------------
+// Die moderne Laterne blieb nachts dunkel: Ihre helle Unterseite schaute nach oben in den Lampenkopf (disc mit up), von
+// der Straße aus sah man die Rückseite, und die zeichnet das Spiel nicht. Genauso das Topplicht der Fähren und die
+// Lampe am Tower; die Lampen der Eurotunnel-Lok steckten in ihrer Nase. Jede Lampe der Bausteine muss von der Straße
+// aus zu sehen sein: aus 16 Richtungen und vier Entfernungen auf Augenhöhe, von vorn und nicht verdeckt.
+{
+  const { W } = await import('../src/curve.js');
+  const { createCityKit } = await import('../src/world/kit/city.js');
+  const { atlasUV } = await import('../src/world/kit/citycore.js');
+  const kits = Object.entries(createCityKit(W)).filter(([, k]) => k && typeof k.list === 'function');
+  const [u0, , u1] = atlasUV('y:white');
+  const FENSTER_U = (u0 + u1) / 2 + 12 / 2048; // (citycore.js fensterlicht)
+  const minus = (p, q) => [p[0] - q[0], p[1] - q[1], p[2] - q[2]];
+  const kreuz = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
+  const mal = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+  /** Dreiecke eines Eimers; lampe: Eimer light, an Laternen auch die Scheiben (licht). Fenster der Häuser zählen nicht. */
+  const dreiecke = (g, eimer, laterne) => {
+    if (!g) return [];
+    const P = g.attributes.position.array;
+    const U = g.attributes.uv?.array;
+    const I = g.index?.array;
+    return Array.from({ length: (I ? I.length : P.length / 3) / 3 }, (_, t) => {
+      const i = [0, 1, 2].map((k) => (I ? I[t * 3 + k] : t * 3 + k));
+      return { q: i.map((k) => [P[k * 3], P[k * 3 + 1], P[k * 3 + 2]]), lampe: eimer === 'light' || (laterne && eimer === 'gloss' && Math.abs(U[i[0] * 2] - FENSTER_U) < 1e-4) };
+    });
+  };
+  /** Entfernung vom Auge o in Richtung d bis zum Dreieck t, nur von vorn (Möller und Trumbore). */
+  const trifft = (o, d, { q }) => {
+    const e1 = minus(q[1], q[0]);
+    const e2 = minus(q[2], q[0]);
+    const h = kreuz(d, e2);
+    const det = mal(e1, h);
+    if (det < 1e-12) return Infinity;
+    const s = minus(o, q[0]);
+    const u = mal(s, h) / det;
+    const k = kreuz(s, e1);
+    const v = mal(d, k) / det;
+    return u < 0 || v < 0 || u + v > 1 ? Infinity : mal(e2, k) / det;
+  };
+  const zuSehen = (t, alle) => {
+    const c = [0, 1, 2].map((k) => (t.q[0][k] + t.q[1][k] + t.q[2][k]) / 3);
+    const n = kreuz(minus(t.q[1], t.q[0]), minus(t.q[2], t.q[0]));
+    for (let a = 0; a < 16; a++) for (const r of [4, 9, 20, 45]) {
+      const o = [c[0] + Math.sin((a / 8) * Math.PI) * r, 1.4, c[2] + Math.cos((a / 8) * Math.PI) * r];
+      const d0 = minus(c, o);
+      if (mal(n, d0) >= 0) continue;
+      const len = Math.hypot(...d0);
+      const d = d0.map((x) => x / len);
+      if (alle.every((k) => k === t || !(trifft(o, d, k) > 0.01 && trifft(o, d, k) < len - 0.004))) return true;
+    }
+    return false;
+  };
+  let lampen = 0;
+  let laternen = 0;
+  for (const [, kit] of kits) for (const name of kit.list()) {
+    const art = kit.info(name).kind;
+    if (art === 'landmark') continue;
+    for (const fern of [false, true]) {
+      const g = kit.geo(name, fern);
+      if (!g) continue;
+      const alle = ['tint', 'roof', 'fixed', 'gloss', 'light'].flatMap((e) => dreiecke(g[e], e, art === 'lamp'));
+      const hellT = alle.filter((t) => t.lampe);
+      if (!hellT.length) {
+        ok(art !== 'lamp' || name === 'lampBanner', `${name}${fern ? ' (fern)' : ''}: Die Laterne hat keine Lampe`);
+        continue;
+      }
+      // zusammenhängende Leuchtflächen: Eine Lampe zählt, wenn ein Stück von ihr zu sehen ist
+      const ecke = new Map();
+      const zu = hellT.map((_, i) => i);
+      const wurzel = (i) => (zu[i] === i ? i : (zu[i] = wurzel(zu[i])));
+      hellT.forEach((t, i) => t.q.forEach((p) => {
+        const k = p.map((x) => Math.round(x * 500)).join();
+        if (ecke.has(k)) zu[wurzel(i)] = wurzel(ecke.get(k));
+        else ecke.set(k, i);
+      }));
+      const gruppen = new Map();
+      hellT.forEach((t, i) => gruppen.set(wurzel(i), [...(gruppen.get(wurzel(i)) || []), t]));
+      for (const gr of gruppen.values()) {
+        lampen++;
+        if (art === 'lamp') laternen++;
+        const p = gr[0].q[0].map((x) => x.toFixed(2)).join(' / ');
+        ok(gr.some((t) => zuSehen(t, alle)), `${name}${fern ? ' (fern)' : ''}: Die Lampe bei ${p} ist von der Straße aus nie zu sehen`);
+      }
+    }
+  }
+  ok(laternen >= 8 && lampen > 100, `Nur ${lampen} Lampen, davon ${laternen} an Laternen, gefunden: Der Prüfstand sieht sie nicht mehr`);
+}
+
 if (fails) {
   console.error(`nachtlicht-test: ${fails} von ${checks} Prüfungen fehlgeschlagen`);
   process.exit(1);

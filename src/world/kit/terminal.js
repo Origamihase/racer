@@ -316,12 +316,12 @@ function ferry(b, bow) {
     F.box(0, 22.9, -19, 3.0, 0.22, 0.5, C.soot);
     if (near) {
       F.box(0, 22.2, -19, 0.3, 0.7, 0.3, C.steelDark);
-      L.disc(0, 24.35, -19, 0.12, 0xfff7e0, { up: true });
+      L.ball(0, 24.35, -19, 0.12, 0xfff7e0, { ws: 6, hs: 4, flat: true });
     }
     // Vordeck: Winden, Poller, ein Mast mit Topplicht
     F.cyl(0, Tp, -64, 0.16, 0.11, 8.5, C.rail, { seg: near ? 8 : 5 });
     if (near) {
-      L.disc(0, Tp + 8.6, -64, 0.14, 0xfff7e0, { up: true });
+      L.ball(0, Tp + 8.6, -64, 0.14, 0xfff7e0, { ws: 6, hs: 4, flat: true });
       for (const s of [-1, 1]) {
         b.xf([s * 4.2, Tp + 0.75, -67], [0, 0, Math.PI / 2], 1, () => F.cyl(0, -0.9, 0, 0.55, 0.55, 1.8, C.steelDark, { seg: 10, bottom: true }));
         F.box(s * 4.2, Tp, -67, 2.2, 0.4, 1.4, C.steel);
@@ -800,7 +800,7 @@ defs.tower = {
     F.lathe(0, 32.7, 0, [[5.2, 0], [5.2, 0.5], [3.0, 1.1]], AIR.cab, { seg: 8, facet: true });
     F.cyl(1.2, 33.8, 0, 0.06, 0.04, 4, C.rail, { seg: 4 });
     F.cyl(-1.4, 33.8, 0.8, 0.08, 0.05, 2.6, C.rail, { seg: 4 });
-    if (near) L.disc(1.2, 37.85, 0, 0.12, 0xff5a4a, { up: true });
+    if (near) L.ball(1.2, 37.85, 0, 0.12, 0xff5a4a, { ws: 6, hs: 4, flat: true });
     // (Sockel z −1 … 7 mit den Fenstern davor, Kanzel bis z −5,2: d deckt beides um die Mitte)
     return { w: 12, d: 14.4, h: 38, centre: true };
   },
@@ -924,7 +924,8 @@ function lok(b, tunnel) {
   for (const sz of [-1, 1]) {
     b.at(0, 0, sz * (l / 2 - 0.5 + 0.012), sz > 0 ? 0 : Math.PI, () => {
       G.rect(0, y0 + 2.2, 0, 2.5, 0.85, C.glass, { g: [1.1, 0.8] });
-      if (near) for (const x of [-0.9, 0.9]) b.L.disc(x, y0 + 0.9, 0.01, 0.16, 0xfff4d6);
+      // (am Eurotunnel vorn auf der Nase, sonst säßen die Lampen in ihr)
+      if (near) for (const x of [-1, 1]) b.L.disc(x * (tunnel ? 0.8 : 0.9), y0 + 0.9, tunnel ? 0.61 : 0.01, 0.16, 0xfff4d6);
     });
     if (tunnel) F.frust(0, y0 + 0.2, sz * (l / 2 - 0.2), 2.6, 0.6, 1.8, 0.6, 1.4, body);
   }
