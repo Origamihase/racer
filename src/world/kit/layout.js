@@ -141,7 +141,7 @@ export const ISLAND = { kerb: 0.45, ring: 0.35, max: 8 };
 export const STILL_LOW = { a: 0.9, d: 1.05, y: 0.5 };
 // Walte am Brunnenplatz (planTown): Wo er neben seinem gewohnten Platz noch stehen kann, Meter hinter der Brunnenmitte in
 // Fahrtrichtung, am linken Bordstein. An einem davon zeigt ihn die Kamera an jedem Brunnen und bei jedem Halt
-const WALTE_PLATZ = [1.5, -9.5, 0, 3, -15.5];
+const WALTE_PLATZ = [1.5, -9.5, 0, 3, -15.5, 6];
 
 // Häuser je Größe: Rand (außen) und Mitte; gap = Abstand zwischen zwei Häusern [min, max]
 const ROWS = {

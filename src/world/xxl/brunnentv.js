@@ -666,7 +666,7 @@ function verdeckt(o, d, steine, welche) {
 const WALTE = [[0, 1.72], [0, 1.58], [-0.17, 1.35], [0.17, 1.35], [0, 1.2], [-0.2, 1.05], [0.2, 1.05], [-0.1, 0.75], [0.1, 0.75], [-0.1, 0.4], [0.1, 0.4]];
 /**
  * „Wo ist Walte?“: An welchem seiner Plätze zeigt ihn die Einstellung s (in seiner Folge „Brunnen“)? Der erste, an dem
- * sie im Lauf der Fahrt mindestens die Hälfte von ihm sieht, sonst der mit dem meisten: Säule, Schalen und Mauern
+ * sie im Mittel ihrer Fahrt mindestens die Hälfte von ihm sieht, sonst der mit dem meisten: Säule, Schalen und Mauern
  * verdeckten ihn an 57 von 427 Orten ganz, und der Chat rief trotzdem „Ich hab Walte gesehen!“ (Audit 11, 22.12.2026).
  * f, dreh: Mitte und Drehung des Brunnens im Rahmen des Wagens; plaetze: [x, z] in seinem Rahmen; steine: brunnenSteine;
  * aspect: Breite durch Höhe des Bilds. Ergebnis: { i: Platz, sicht: 0 … 1 }.
@@ -694,7 +694,7 @@ export function walteWo(s, f, dreh, plaetze, steine, aspect = 16 / 9) {
         if (Math.min(a, b, c) < 0.25 && Math.max(a, b, c) > -0.25) davor.push(k);
       }
       const frei = WALTE.filter(([q, y]) => !verdeckt(o, [vx - (vz / weit) * q, y - o[1], vz + (vx / weit) * q], steine, davor));
-      sicht = Math.max(sicht, frei.length / WALTE.length);
+      sicht += frei.length / WALTE.length / 3;
     }
     if (sicht > best.sicht) Object.assign(best, { i, sicht });
   }

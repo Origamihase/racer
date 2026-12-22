@@ -21,14 +21,14 @@ import { fileURLToPath } from 'node:url';
 // standen mit 47 bis 79 s weit hinten; citykit (796 s, allein so lang wie der halbe Lauf) ist in fünf Teile geteilt
 // (Befund P6: die Ortspläne in citykit-orte1 bis -orte4). Braucht ein Prüfstand, der hier fehlt oder weit
 // hinten steht, länger als LANGSAM, sagt der Lauf am Ende, dass er nach vorn gehört.
-// Lauf 50838399699: Am Ende stand vorbau (88 s) allein. Auch die neuen langen Fahrten früh starten.
+// Lauf 51004238726 (22.12.2026, 181 Prüfstände in 1788 s): neu geordnet, elf standen zu weit hinten (vorbau 162 s, journey 298 s).
 const ZUERST = [
-  'zielwahl', 'zwischenstopp', 'verkehrski', 'startorte', 'citykit-orte1', 'citykit-orte2', 'citykit-orte3', 'citykit-orte4', 'journey', 'memeslive', 'map',
-  'ortsbau',
-  'auftakt', 'kronen', 'dauerlauf', 'gluecksrad', 'ansagen', 'baustellenschilder', 'vorbau', 'streamgags', 'stopp', 'nahansicht', 'fernziel', 'sprache',
-  'wertung', 'reihen', 'geld', 'citykit', 'prost', 'brunnen', 'flusskarte', 'bausteine', 'stadttiefe', 'laden2', 'taktgeber', 'tafelplatz', 'xxl', 'brunnensicht',
-  'spielspass', 'wiper', 'gehende', 'leine', 'course', 'testlauf3', 'lava', 'testlauf5', 'fangboden', 'rubriken', 'hymne', 'heyomi', 'trip',
-  'winken2', 'testlauf4', 'testlauf6', 'album', 'wololo',
+  'zielwahl', 'startorte', 'journey', 'verkehrski', 'citykit-orte3', 'citykit-orte4', 'citykit-orte1', 'citykit-orte2', 'memeslive', 'zwischenstopp',
+  'map', 'vorbau', 'ansagen', 'gluecksrad', 'ortsbau', 'auftakt', 'dauerlauf', 'kronen', 'baustellenschilder', 'stopp', 'xxl', 'citykit',
+  'nahansicht', 'brunnen', 'streamgags', 'geld', 'brunnenhalt', 'sprache', 'prost', 'brunnensicht', 'fernziel', 'stadttiefe', 'laden2', 'reihen',
+  'gehende', 'leine', 'heyomi', 'spielspass', 'flusskarte', 'lava', 'testlauf5', 'rubriken', 'taktgeber', 'wiper', 'bausteine', 'tafelplatz',
+  'abspannzahlen', 'durchsicht', 'schilder', 'ortsbilder', 'koplanar', 'ortschat', 'fassaden', 'wertung', 'course', 'testlauf3', 'fangboden', 'hymne',
+  'trip', 'winken2', 'testlauf4', 'testlauf6', 'album', 'wololo',
 ];
 const LANGSAM = 45_000;
 // Minuten, die der Job in der CI hat (timeout-minutes in ci.yml und ruettel.yml, ci-test vergleicht). Ab drei Vierteln

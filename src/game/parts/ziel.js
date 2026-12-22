@@ -24,7 +24,7 @@ import { folgeTexte, fuelle, ANTEIL, FAKT } from '../brunnentexte.js';
 import { MEGAFON_AUSLAND } from '../../data-memes.js';
 import { vorOrt } from '../../ortsform.js';
 import { rubrikFor, ANTWORT_T, INTERVIEW, WUNSCHBRUNNEN, SPORT, WUENSCHE, WUNSCH } from '../rubriken.js';
-import { meter, wertungFor, WERTUNG_CHAT } from '../wertung.js';
+import { lichtAus, meter, wertungFor, WERTUNG_CHAT } from '../wertung.js';
 import { EROEFFNUNG, FRAGE, FRAGE_ANTEIL, ANTWORT_CHAT, KAMERA, RUF_FRUEH } from '../eroeffnung.js';
 import { ZUSTAND_TEXTE, zustandChat } from '../zustand.js';
 import { FINALE, FINALE_AT, ERZAEHLUNG, FINALE_GRUSS, FINALE_CHAT, FINALE_LACHEN, LACHEN_NACH, FINALE_OMI, isFinale, sucheZeile, visT } from '../finale.js';
@@ -1591,7 +1591,8 @@ export class ZielPart {
     const stufe = w.zustand !== 'an' ? C.zustand : C[w.stufe.key];
     this.later(1.4, () => this.chat(one(stufe), name()));
     if (w.regenbogen) this.later(2.6, () => this.chat(one(w.gesamt >= 10 ? C.zuSchoen : C.regenbogen), name()));
-    else if (w.zeilen.some((z) => z.name === 'Licht' && z.wert === 'Regen')) this.later(2.6, () => this.chat(one(C.regen), name()));
+    // (die Wertung kennt das Wetter vom Halt: Der Chat zeigt auf den Regen nur, wenn es jetzt noch regnet)
+    else if (w.zeilen.some((z) => z.name === 'Licht' && z.wert === 'Regen')) this.later(2.6, () => lichtAus(this.weather, this.clock).key === 'regen' && this.chat(one(C.regen), name()));
     else if (R() < 0.35) {
       const m = meter(w.fantasie);
       this.later(2.8, () => this.chat(one(C.fantasie).replace('{m}', m), name()));
