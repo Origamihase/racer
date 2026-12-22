@@ -443,7 +443,10 @@ defs.lampBanner = {
 prop('lampModern', 'lamp', (b) => {
   const { F, G } = b;
   const near = b.lod === 0;
-  F.lathe(0, 0, 0, [[0.16, 0], [0.16, 0.05], [0.1, 0.12], [0.074, 0.4]], POLE, { seg: near ? 10 : 6, top: false, ks: [0.75, 0.85, 0.9, 1] });
+  // Fuß und Mast treffen sich am selben Ring.
+  const seg = near ? 8 : 5;
+  const radius = 0.075;
+  F.lathe(0, 0, 0, [[0.16, 0], [0.16, 0.05], [0.1, 0.12], [radius, 0.4]], POLE, { seg, top: false, ks: [0.75, 0.85, 0.9, 1] });
   // Mast mit weichem Bogen über die Fahrbahn (+z)
   const pts = [];
   for (let i = 0; i <= 8; i++) {
@@ -452,7 +455,7 @@ prop('lampModern', 'lamp', (b) => {
     pts.push([0, 0.4 + Math.min(t, 0.55) / 0.55 * 5.6 + Math.sin(a) * 0.9, (1 - Math.cos(a)) * 0.9 + Math.max(0, (t - 1)) * 0]);
   }
   pts.push([0, 6.9, 1.6]);
-  for (let i = 0; i < pts.length - 1; i++) F.rod(pts[i], pts[i + 1], 0.075 - i * 0.003, POLE, { seg: near ? 8 : 5, caps: i === pts.length - 2 });
+  for (let i = 0; i < pts.length - 1; i++) F.rod(pts[i], pts[i + 1], radius - i * 0.003, POLE, { seg, caps: i === pts.length - 2 });
   // flacher, runder Leuchtenkopf mit heller Unterseite
   F.lathe(0, 6.72, 1.75, [[0.05, 0], [0.34, 0.06], [0.36, 0.14], [0.2, 0.24], [0.04, 0.26]], POLE, { seg: near ? 14 : 8, ks: [0.9, 1, 1.04, 1, 1] });
   // (up schaut nach oben: umgedreht, sonst läge die Scheibe von der Straße aus gesehen auf ihrer unsichtbaren Rückseite)
@@ -612,8 +615,8 @@ prop('busStop', 'stop', (b) => {
   post(b, 0, 0, 2.95, 0.05, POLE);
   // Schild beidseitig, Fahrplankasten
   for (const s of [0, Math.PI]) b.at(0, 0, 0, s, () => G.sign(0, 2.3, SCHILD_Z, 0.6, 'y:bus'));
-  F.rbox(0, 2.28, 0, 0.66, 0.64, KASTENTIEFE, 0.03, PAL.frame, { seg: 3, prof: [[0, 0], [0, 0.64]] });
-  F.rbox(0, 1.15, 0.06, 0.42, 0.56, 0.06, 0.03, PAL.signYellow, { seg: 2, prof: [[0, 0], [0, 0.56]] });
+  F.rbox(0, 2.28, 0, 0.66, 0.64, KASTENTIEFE, 0.03, PAL.frame, { bottom: true, seg: 3, prof: [[0, 0], [0, 0.64]] });
+  F.rbox(0, 1.15, 0.06, 0.42, 0.56, 0.06, 0.03, PAL.signYellow, { bottom: true, seg: 2, prof: [[0, 0], [0, 0.56]] });
   G.rect(0, 1.2, 0.092, 0.34, 0.46, PAL.frame);
   if (b.lod === 0) for (let i = 0; i < 5; i++) G.rect(0, 1.28 + i * 0.08, 0.094, 0.26, 0.025, CITY.ink, { k: 0.9 });
   return { w: 0.7, d: 0.3, h: 3.0 };
@@ -631,7 +634,7 @@ prop('tramStop', 'stop', (b) => {
   const glass = mix(PAL.glass, 0xffffff, 0.25);
   // Dach: flache, rund gekantete Platte mit leichtem Gefälle, Rinne vorn
   F.rbox(0, 2.5, -0.05, w + 0.5, 0.14, 1.75, 0.3, POLE, { seg: near ? 3 : 1, bottom: true, prof: [[0, 0], [0, 0.1], [0.05, 0.14]], ks: [0.9, 1, 1.05] });
-  F.rbox(0, 2.42, 0.62, w + 0.3, 0.1, 0.2, 0.05, mix(POLE, CITY.ink, 0.2), { seg: 1 });
+  F.rbox(0, 2.42, 0.62, w + 0.3, 0.1, 0.2, 0.05, mix(POLE, CITY.ink, 0.2), { bottom: true, seg: 1 });
   // vier Pfosten, Rückwand und Seiten aus Glas mit hellen Rahmen
   for (const x of [-w / 2, w / 2]) for (const z of [z0 - 0.15, 0.55]) F.cyl(x, 0, z, 0.06, 0.06, 2.5, POLE, { seg: near ? 8 : 5 });
   b.at(0, 0, z0 - 0.16, 0, () => {
@@ -644,7 +647,7 @@ prop('tramStop', 'stop', (b) => {
   b.at(w / 2 - 0.75, 0, z0 - 0.14, 0, () => G.rect(0, 0.4, 0.03, 1.1, 1.65, 0xffffff, { uv: atlasUV('p:live') }));
   bench(b, -0.5, 0, z0 + 0.32, 0, { w: 1.8 });
   // Anzeige unter dem Dach: dunkler Kasten, orange Punkte als Zeilen
-  F.rbox(-0.6, 2.06, 0.5, 1.5, 0.34, 0.14, 0.05, IRON, { seg: 1 });
+  F.rbox(-0.6, 2.06, 0.5, 1.5, 0.34, 0.14, 0.05, IRON, { bottom: true, seg: 1 });
   F.cyl(-1.2, 2.4, 0.5, 0.025, 0.025, 0.1, IRON, { seg: 4 });
   F.cyl(0.0, 2.4, 0.5, 0.025, 0.025, 0.1, IRON, { seg: 4 });
   if (near) {
@@ -653,17 +656,17 @@ prop('tramStop', 'stop', (b) => {
   }
   // Haltestellenmast mit „H“ und dem Wort „Tram“ darunter (beidseitig), Fahrplan
   post(b, -w / 2 - 0.55, 0.45, 3.05, 0.05, POLE);
-  F.rbox(-w / 2 - 0.55, 2.36, 0.45, 0.66, 0.64, KASTENTIEFE, 0.03, PAL.frame, { seg: 2, prof: [[0, 0], [0, 0.64]] });
-  F.rbox(-w / 2 - 0.55, 1.86, 0.45, 0.5, 0.46, KASTENTIEFE, 0.03, PAL.frame, { seg: 2, prof: [[0, 0], [0, 0.46]] });
+  F.rbox(-w / 2 - 0.55, 2.36, 0.45, 0.66, 0.64, KASTENTIEFE, 0.03, PAL.frame, { bottom: true, seg: 2, prof: [[0, 0], [0, 0.64]] });
+  F.rbox(-w / 2 - 0.55, 1.86, 0.45, 0.5, 0.46, KASTENTIEFE, 0.03, PAL.frame, { bottom: true, seg: 2, prof: [[0, 0], [0, 0.46]] });
   for (const s of [0, Math.PI]) b.at(-w / 2 - 0.55, 0, 0.45, s, () => {
     G.sign(0, 2.41, SCHILD_Z, 0.55, 'y:bus');
     G.sign(0, 1.9, SCHILD_Z, 0.4, 'y:tram');
   });
-  F.rbox(-w / 2 - 0.55, 1.15, 0.51, 0.4, 0.55, 0.06, 0.03, 0x2f8f4e, { seg: 2, prof: [[0, 0], [0, 0.55]] });
+  F.rbox(-w / 2 - 0.55, 1.15, 0.51, 0.4, 0.55, 0.06, 0.03, 0x2f8f4e, { bottom: true, seg: 2, prof: [[0, 0], [0, 0.55]] });
   G.rect(-w / 2 - 0.55, 1.2, 0.545, 0.32, 0.44, PAL.frame);
   // Fahrkartenautomat am rechten Ende
-  F.rbox(w / 2 + 0.55, 0, 0.3, 0.55, 1.6, 0.4, 0.06, mix(PAL.steel, 0xffffff, 0.35), { seg: near ? 2 : 1 });
-  F.rbox(w / 2 + 0.55, 1.6, 0.3, 0.6, 0.12, 0.45, 0.06, 0x2f8f4e, { seg: near ? 2 : 1 });
+  F.rbox(w / 2 + 0.55, 0, 0.3, 0.55, 1.6, 0.4, 0.06, mix(PAL.steel, 0xffffff, 0.35), { top: false, seg: near ? 2 : 1 });
+  F.rbox(w / 2 + 0.55, 1.6, 0.3, 0.6, 0.12, 0.45, 0.06, 0x2f8f4e, { bottom: true, seg: near ? 2 : 1 });
   if (near) {
     G.rect(w / 2 + 0.55, 1.05, 0.505, 0.36, 0.3, CITY.ink, { g: [1.15, 0.85] });
     G.rect(w / 2 + 0.55, 0.6, 0.505, 0.24, 0.1, PAL.signYellow);
@@ -1377,7 +1380,7 @@ prop('recycling', 'small', (b) => {
     F.rbox(x, 0.08, -0.7, 1.4, 1.5, 1.4, 0.28, col, { seg: 3, prof: [[0, 0], [0, 1.25], [0.12, 1.45], [0.35, 1.5]], ks: [0.8, 1, 1.04, 1.04] });
     F.cyl(x, 1.58, -0.7, 0.12, 0.1, 0.22, mix(col, 0x000000, 0.25), { seg: 8 });
     F.torus(x, 1.82, -0.7, 0.12, 0.035, POLE, { seg: 10, tube: 4 });
-    G.sign(x, 0.7, 0.002, 0.7, key);
+    G.sign(x, 0.35, 0.002, 0.7, key); // Unter dem Einwurf, damit sich die Flächen nicht überlagern
     if (near) b.xf([x, 1.25, -0.0], [0, 0, 0], 1, () => F.disc(0, 0, 0.002, 0.11, CITY.ink, { seg: 12 }));
   });
   return { w: 5.4, d: 1.8, h: 1.95 };
