@@ -181,7 +181,7 @@ export class StreamPart {
     this.stuck = stuck && p.kmh < 125;
     if (this.stuck && this.eco.stuckT > 9 && this.t > this.stuckChatT) {
       this.stuckChatT = this.t + 25;
-      this.chat(pick(CHAT.stuck));
+      this.chat(this.chatLine(CHAT.stuck));
     }
   }
 
