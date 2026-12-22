@@ -4,7 +4,7 @@
 // Vorderkante liegt bei z = 0, +z zeigt zur Straße.
 import { ShapeUtils, Vector2 } from 'three';
 import { PAL as P } from './palette.js';
-import { teil } from './ortsbild-bau.js';
+import { bauwerk } from './ortsbild-bau.js';
 import { tube } from './mensch.js';
 import { chamfer, loft, prism } from './wahrzeichen-formen.js';
 
@@ -34,7 +34,7 @@ function ortbrett(F, x, y, halb, hoch, oe, breit, z0, z1, farbe) {
 
 // Bispingen, das verrückte Haus: Ein ganzes Holzhaus steht auf dem First, um beide Achsen geneigt. Unter der Bodenplatte,
 // die jetzt oben liegt, hängen Gartenbank, Schlauch und Palme. Gebaut ist es aufrecht und dann umgedreht.
-export const verruecktesHaus = teil(20, 14, 14.1, b => {
+export const verruecktesHaus = bauwerk(20, 14, 14.1, b => {
   const { F, G, lod } = b;
   const laerche = 0xc88b55;
   const brett = 0xd6a06a;
@@ -154,7 +154,7 @@ function schwert(b, h, breit, lappen) {
   }
 }
 
-export const schwerterImFels = teil(18, 13, 15.2, b => {
+export const schwerterImFels = bauwerk(18, 13, 15.2, b => {
   const { F, lod } = b;
   // rund geschliffener Fels am Fjord, aus flachen Kuppen
   for (const [x, z, r, h, k] of [[0.6, -6.6, 6.2, 2.5, 1], [-5, -6.2, 4, 1.7, 0.93], [5.4, -6.4, 3.6, 1.5, 0.96], [-1.6, -3.6, 3.3, 1.1, 1.05], [3.2, -3.4, 2.8, 0.8, 0.9]]) {
@@ -237,7 +237,7 @@ function puzzlekugel(b, r) {
   for (let i = 0; i < 4; i++) F.rod(w[i], w[i + 1], 0.06, MESSING_DUNKEL, { seg: 5, caps: true });
 }
 
-export const wikipediaDenkmal = teil(10, 11, 10.4, b => {
+export const wikipediaDenkmal = bauwerk(10, 11, 10.4, b => {
   const { F, lod } = b;
   // über Eck gestellt: So sieht man von der Straße zwischen den Figuren hindurch
   b.at(0, 0, -5.4, Math.PI / 4, () => {
@@ -259,7 +259,7 @@ export const wikipediaDenkmal = teil(10, 11, 10.4, b => {
 
 // Eschborn: der größte Stuhl Deutschlands, 25 m hoch, aus Holz und leuchtend rot gestrichen. Er steht seit 2005 dort. Lehne mit
 // breitem Kopfbrett, darunter ein großes X und ein schmaler Riegel.
-export const riesenstuhl = teil(15, 14, 25.2, b => {
+export const riesenstuhl = bauwerk(15, 14, 25.2, b => {
   const { F, lod } = b;
   const rot = P.red;
   const sitz = 11.8;
@@ -330,7 +330,7 @@ function sternenbanner(b, x, y, z, h, w) {
   }
 }
 
-export const staatenDenkmal = teil(11, 11, 20, b => {
+export const staatenDenkmal = bauwerk(11, 11, 20, b => {
   const { F, lod } = b;
   b.at(0, 0, -5.4, 0, () => {
     F.box(0, 0, 0, 8.6, 0.3, 8.6, P.concrete);
@@ -423,7 +423,7 @@ const rundschrift = (F, text, y, h, r, farbe) => schrift(F, text, (u, v) => {
 
 // Key West, Southernmost Point Buoy: die bunt gestrichene Betonboje an der Kaimauer, in echt 3,7 m hoch und 2,1 m breit, hier
 // gut zweieinhalbmal so groß. Daneben die Kabelhütte, in der das Telefonkabel nach Havanna ins Meer ging.
-export const suedlichsteBoje = teil(13, 11, 10.2, b => {
+export const suedlichsteBoje = bauwerk(13, 11, 10.2, b => {
   const { F, G, lod } = b;
   F.box(0, 0, -5.5, 12.6, 0.55, 9.6, P.concrete);
   F.box(0, 0.55, -10, 12.6, 1, 0.5, P.chalk);
@@ -470,7 +470,7 @@ export const suedlichsteBoje = teil(13, 11, 10.2, b => {
 // Santo Domingo Este, Faro a Colón: ein liegendes Kreuz aus Beton, in echt 210 m lang. Zur Straße zeigt die Westfront mit der breiten
 // Treppe und dem Schlitz, der durch den ganzen Bau läuft, daneben je sieben helle Tafeln. Die Querarme steigen in sieben Ebenen
 // an, außen stehen Namen von Ländern Amerikas. Nachts leuchten Strahler auf den Kanten, von oben zeichnen sie das Kreuz nach.
-export const faroAColon = teil(26, 16, 13, b => {
+export const faroAColon = bauwerk(26, 16, 13, b => {
   const { F, G, L, lod } = b;
   const beton = 0xadb1b3;
   const stufe = 1.6;
@@ -535,7 +535,7 @@ function krone(b, y, r) {
 
 // Zgorzelec, Dom Kultury (1902 als Oberlausitzer Gedenkhalle gebaut): schwerer Bau auf einem Sockel mit Freitreppe, vor der Tür
 // vier ionische Säulen mit Giebel und einer geflügelten Viktoria, darüber die grüne, zum großen Teil verglaste Kuppel mit Krone.
-export const domKultury = teil(23, 15, 23.9, b => {
+export const domKultury = bauwerk(23, 15, 23.9, b => {
   const { F, G, lod } = b;
   const sand = 0xd9c9a4;
   const hell = P.chalk;
@@ -685,7 +685,7 @@ function kueste(F, umriss, r, mitte, farbe) {
   });
 }
 
-export const mercateum = teil(16, 16, 10.8, b => {
+export const mercateum = bauwerk(16, 16, 10.8, b => {
   const { F, G, lod } = b;
   const r = 5.7;
   const boden = 0.55; // Plattform und Stege
@@ -745,7 +745,7 @@ function fachwerk(b, w, h, n, wo = () => false) {
 // Wüstenrot, Burg Maienfels über dem Brettachtal: Hinter der langen grauen Mauer steht links das große Fachwerkhaus mit Walmdach,
 // davor ein Flügel mit langem Ziegeldach. Rechts ragt der kleine Eckturm auf, mit weißem Fachwerk, schwarzen Kreuzen und rotem
 // Zeltdach. Darin hingen lange die Glocken der Kirche unterhalb.
-export const burgMaienfels = teil(29, 15, 18, b => {
+export const burgMaienfels = bauwerk(29, 15, 18, b => {
   const { F, G, lod } = b;
   const mauer = 0xb1a996;
   const quader = 0xa0988a;
@@ -795,7 +795,7 @@ export const burgMaienfels = teil(29, 15, 18, b => {
 
 // Malente, Holzbergturm (2020): offenes Gerüst aus verzinktem Stahl mit Kreuzstreben, innen laufen die Treppen im Zickzack nach oben.
 // Die Plattform liegt unter einem flachen, überstehenden Zeltdach. Höhe wie in echt, 30 m.
-export const holzbergturm = teil(12, 12, 30, b => {
+export const holzbergturm = bauwerk(12, 12, 30, b => {
   const { F, lod } = b;
   const stahl = 0xa9b0b5;
   const dunkel = 0x7b838a;

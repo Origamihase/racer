@@ -28,9 +28,13 @@ function form(name, fern) {
 }
 
 const plaene = new Map();
+const verstellt = []; // Marktstände, die vor einem bekannten Bauwerk stehen
 for (const ort of places) {
   const len = townLen(ort.pop);
   const plan = townPlan(city, { kind: 'stadt', place: ort.i, s0: 0, s1: len, spotS: Math.round(len * 0.6) });
+  const bild = plan.items.find(it => it.name === 'platz-' + ort.key);
+  // (rechts am Platz heißt: am Anfang, denn die Straße führt in Richtung −z daran vorbei)
+  if (bild && city.landmarkFor(ort).some(m => m.frei)) verstellt.push(...plan.items.filter(it => it.name.startsWith('stall') && it.z - bild.z > -4 && it.z - bild.z < 24).map(it => ort.key + ': ' + it.name));
   const namen = new Set(plan.layout.landmarks.map(m => m.name));
   const auswahl = city.landmarkFor(ort);
   assert.ok(auswahl.filter(m => m.slot === 'square').length <= 1, ort.key + ' belegt den Platz doppelt');
@@ -148,4 +152,7 @@ for (const [ort, soll] of Object.entries(UMRISSE)) {
     assert.ok(Math.abs(hoch - soll.hoch) < 0.4, `${wo}: ${hoch.toFixed(1)} m hoch statt ${soll.hoch} m`);
   }
 }
-console.log(Object.keys(UMRISSE).length + ' echte Bauwerke mit ihrem Umriss, nah und fern');
+// Davor bleibt der Platz frei: Die Marktstände standen genau vor den Stuhlbeinen, dem Dach des Hauses und der Schrift der Boje
+assert.deepEqual(verstellt, [], 'Marktstände vor einem bekannten Bauwerk');
+assert.deepEqual(places.filter(ort => city.landmarkFor(ort).some(m => m.frei)).map(ort => ort.key).sort(), Object.keys(UMRISSE).sort(), 'Zu jedem bekannten Bauwerk gehört ein Umriss');
+console.log(Object.keys(UMRISSE).length + ' echte Bauwerke mit ihrem Umriss, nah und fern, ohne Marktstände davor');

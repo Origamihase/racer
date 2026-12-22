@@ -2,7 +2,7 @@
 // in plan/ORTE.md. Türme haben 0,4- bis 0,5-fache Höhe wie die übrigen Wahrzeichen, die Kirchenschiffe sind kürzer als in echt.
 // Bezugspunkt wie in ortsbild-bau.js: Jedes Teil steht um x = 0, die Vorderkante liegt bei z = 0, +z zeigt zur Straße.
 import { PAL as P } from './palette.js';
-import { teil } from './ortsbild-bau.js';
+import { bauwerk } from './ortsbild-bau.js';
 import { arch, archWin } from './haus-bau.js';
 import { loft, ngon, spire } from './wahrzeichen-formen.js';
 
@@ -82,7 +82,7 @@ function kreuz(b, y, h = 1.5) {
 // Greifswald, Dom St. Nikolai, der „Lange Nikolaus“: Auf dem breiten Unterbau stehen vier runde Ecktürme mit kleinen Hauben, dazwischen
 // steigt das Achteck mit weißen Blenden auf. Darüber die Haube von 1652 mit zwei offenen Laternen und grüner Spitze. Das
 // Hauptdach ist grünlich, die Dächer der Seitenschiffe sind ziegelrot.
-export const domGreifswald = teil(28, 14, 43.4, b => {
+export const domGreifswald = bauwerk(28, 14, 43.4, b => {
   const { F, G, lod } = b;
   const stein = 0xa8563f;
   const dunkel = 0x7d3b2d; // glasierte Steine
@@ -158,7 +158,7 @@ export const domGreifswald = teil(28, 14, 43.4, b => {
 
 // Buxtehude, St. Petri: Backsteinbasilika mit fünfseitigem Chor und dem Turm, dessen Schaft und langer graugrüner Helm achteckig
 // sind. Am Fuß des Helms steht ein Kranz aus Spitzgiebeln, dazwischen kleine Spitzen aus Metall, ganz oben über dem Kreuz ein Drache.
-export const petriBuxtehude = teil(24, 13, 43.6, b => {
+export const petriBuxtehude = bauwerk(24, 13, 43.6, b => {
   const { F, G, lod } = b;
   const stein = 0xb9674a;
   const nische = 0xa65a42;
@@ -225,7 +225,7 @@ export const petriBuxtehude = teil(24, 13, 43.6, b => {
 // Lampertheim, die Domkirche („Dom des Rieds“, 1863 bis 1868): roter Stein, vorn der hohe Hauptturm. Unter dem langen Schallfenster
 // sitzt die schwarze Uhr, oben läuft eine Brüstung zwischen vier Ecktürmchen, dahinter steht der spitze Helm mit kleinen Giebeln.
 // Am Chor stehen zwei niedrigere Türme.
-export const domLampertheim = teil(18, 16, 32.4, b => {
+export const domLampertheim = bauwerk(18, 16, 32.4, b => {
   const { F, lod } = b;
   const stein = 0xb4705c;
   const hell = 0xcf9a80;
@@ -297,7 +297,7 @@ function fensterpaar(b, x, y, h, rahmen) {
 
 // Dassow, St. Nikolai: Chor aus Backstein, dahinter das höhere Schiff aus Granitquadern und der Turm. Alle drei tragen steile Giebel
 // aus Backstein, einer hinter dem anderen. Im vorderen stehen drei lange weiße Blenden über dem Spitzbogenfenster.
-export const nikolaiDassow = teil(16, 16, 22, b => {
+export const nikolaiDassow = bauwerk(16, 16, 22, b => {
   const { F, lod } = b;
   const ziegel = 0xa55f49;
   const dunkel = 0x7f4434;
@@ -343,7 +343,7 @@ export const nikolaiDassow = teil(16, 16, 22, b => {
 
 // Birx, Martin-Luther-Kirche von 1870: kleine neuromanische Kirche aus Buntsandstein. Drei Paare heller Rundbogenfenster unter dem
 // roten Dach, am Ende der gedrungene Turm mit einem Aufsatz aus Schiefer, sechseckiger Spitze, Knauf, Kreuz und Hahn.
-export const lutherBirx = teil(17, 11, 16.6, b => {
+export const lutherBirx = bauwerk(17, 11, 16.6, b => {
   const { F, G, lod } = b;
   const quader = 0xb9a08e;
   const hell = 0xd8c7b2;

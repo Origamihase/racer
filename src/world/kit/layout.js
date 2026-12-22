@@ -864,12 +864,14 @@ export function planTown(place, opts = {}) {
   add('flowerTub', fx - mr - 0.4, top, -(uc + mr + 1.4), 0);
   for (const du of [-S / 2 + 3, S / 2 - 3]) add(tree(pick(rnd, ['streetTree', 'streetTree2'])), sx(1, sq.d1 - 3), top, -(uc + du), rnd() * 6);
   for (let i = 0; i < 3; i++) add(i % 2 ? 'pigeonPeck' : 'pigeon', fx - mr - 0.8 - rnd() * 0.8, top, -(uc + (rnd() - 0.5) * mr), rnd() * 6.28);
-  // Dorf: Maibaum hinten; Kleinstadt und größer: Marktstände hinter dem Brunnen, Café nach dem Brunnen
+  // Dorf: Maibaum hinten; Kleinstadt und größer: Marktstände hinter dem Brunnen, Café nach dem Brunnen. Die Stände beginnen am
+  // Anfang des Platzes, vor einem bekannten Bauwerk (ortsbild-bau.js bauwerk) am Ende: Sie verdeckten sonst seinen Fuß
   if (size === 'dorf') {
     if (centre !== 'maypole') add('maypole', sx(1, sq.d1 - 3), top, -(uc + S / 2 - 7), 0);
   } else {
     const stalls = ['stallFruit', 'stallFlowers', 'stallBakery'];
-    for (let i = 0; i < (size === 'klein' ? 2 : 3); i++) add(stalls[i], sx(1, sq.d1 - 2.2), top, -(uc - S / 2 + 6 + i * 4.2), toRoad(1));
+    const ab = squareMark?.frei ? 1 : -1;
+    for (let i = 0; i < (size === 'klein' ? 2 : 3); i++) add(stalls[i], sx(1, sq.d1 - 2.2), top, -(uc + ab * (S / 2 - 6 - i * 4.2)), toRoad(1));
     add('cafeSet', fx - mr * 0.3, top, -(uc + S / 2 - 3), 0);
   }
   // Menschen auf dem Platz
