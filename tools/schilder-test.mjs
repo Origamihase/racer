@@ -13,6 +13,9 @@
 //      und die Zuckerwatte-Bude behalten ihre Schilder, die Fans am Ziel halten verschiedene hoch.
 //   6. Banner an den Brücken (scenery.js): lesbar, jede Brücke mit eigenem Tuch, beim Bemalen keine neue Textur.
 //   7. Fans mit Schild (people.js fanSign), nah wie fern: Vor dem Gesicht steht nichts, beide Fäuste greifen die Unterkante.
+//   8. Freie Sicht (haus-bau.js): In keinem Baustil steht vor einem Schild etwas vom selben Haus, nah wie fern, auch kein
+//      Pfeiler eines Laubengangs, keine Konsole eines Balkons und kein Balkenkopf. Wo kein Schild hängt, trägt den Balkon
+//      eine Reihe Konsolen ohne Lücke.
 import * as THREE from 'three';
 import { messleinwand, schriftpruefer, ueber } from './lib/messleinwand.mjs';
 import { mulberry32 } from '../src/util.js';
@@ -313,6 +316,77 @@ const feldBei = (u, v) => RECHTECKE.find(([, [u0, v0, u1, v1]]) => u > u0 - 1e-5
       for (const [seite, von, bis] of [['rechte', 0.05, 0.42], ['linke', -0.42, -0.05]]) ok(reihe(von, bis, 40).some((x) => vorn(x, unten) > z + 0.01 && vorn(x, unten - 0.05) > -1), `${wer}: die ${seite} Hand greift das Schild nicht`);
     }
   }
+}
+
+// --- 8. Freie Sicht -----------------------------------------------------------------------------------------------
+{
+  /** Jedes Dreieck eines Teils: fn(seine drei Ecken als [x, y, z], ihre Nummern) */
+  const dreiecke = (geo, fn) => {
+    const p = geo.attributes.position;
+    for (let i = 0; i < (geo.index ?? p).count; i += 3) {
+      const e = [i, i + 1, i + 2].map((k) => (geo.index ? geo.index.getX(k) : k));
+      fn(e.map((k) => [p.getX(k), p.getY(k), p.getZ(k)]), e);
+    }
+  };
+  /** Das Vieleck q, abgeschnitten, wo f negativ ist */
+  const kappe = (q, f) => q.flatMap((a, i) => {
+    const b = q[(i + 1) % q.length];
+    const [fa, fb] = [f(a), f(b)];
+    const schnitt = fa * fb < 0 ? [a.map((v, k) => v + ((b[k] - v) * fa) / (fa - fb))] : [];
+    return fa >= 0 ? [a, ...schnitt] : schnitt;
+  });
+  const flaeche = (q) => Math.abs(q.reduce((s, [x, y], i) => s + x * q[(i + 1) % q.length][1] - y * q[(i + 1) % q.length][0], 0)) / 2;
+  let zahl = 0;
+  let balkone = 0;
+  const stile = new Set();
+  for (const name of stadt.town.list()) {
+    for (const fern of [false, true]) {
+      const g = stadt.town.geo(name, fern);
+      const teile = Object.values(g ?? {}).filter((t) => t?.isBufferGeometry);
+      // die Tafeln an der Straßenseite, je Feld im Atlas
+      const tafeln = new Map();
+      if (g?.gloss) {
+        const uv = g.gloss.attributes.uv;
+        dreiecke(g.gloss, (p, e) => {
+          const k = feldBei(uv.getX(e[0]), uv.getY(e[0]));
+          if (!k || p.some((q) => Math.abs(q[2] - p[0][2]) > 1e-3)) return;
+          const t = tafeln.get(k) ?? { x: [], y: [], z: p[0][2] };
+          for (const [x, y] of p) (t.x.push(x), t.y.push(y));
+          tafeln.set(k, t);
+        });
+      }
+      for (const [k, { x, y, z }] of tafeln) {
+        zahl++;
+        stile.add(name.split('@')[1] ?? '');
+        const [x0, x1, y0, y1] = [Math.min(...x), Math.max(...x), Math.min(...y), Math.max(...y)];
+        let zu = 0;
+        for (const t of teile) {
+          dreiecke(t, (p) => {
+            if (p.every((q) => q[2] < z + 0.01)) return;
+            const rest = [(q) => q[2] - z - 0.01, (q) => q[0] - x0, (q) => x1 - q[0], (q) => q[1] - y0, (q) => y1 - q[1]].reduce(kappe, p);
+            if (rest.length > 2) zu += flaeche(rest);
+          });
+        }
+        ok(zu < 1e-4, `${name} (${fern ? 'fern' : 'nah'}): Vor dem Schild ${k} steht etwas vom Haus (${Math.round(zu * 1e4)} cm²)`);
+      }
+      if (fern || tafeln.size) continue;
+      // die Konsolen unter dem Holzbalkon, zu erkennen an ihrer Stirn (14 × 60 cm)
+      const mitten = new Set();
+      for (const t of teile) {
+        dreiecke(t, (p) => {
+          const [von, bis] = [Math.min, Math.max].map((f) => [0, 1, 2].map((k) => f(...p.map((q) => q[k]))));
+          if (bis[2] - von[2] < 1e-3 && Math.abs(bis[0] - von[0] - 0.14) < 1e-3 && Math.abs(bis[1] - von[1] - 0.6) < 1e-3) mitten.add(Math.round((von[0] + bis[0]) * 50) / 100);
+        });
+      }
+      if (!mitten.size) continue;
+      balkone++;
+      const reihe = [...mitten].sort((a, b) => a - b);
+      const luecke = Math.max(...reihe.slice(1).map((x, i) => x - reihe[i]));
+      ok(luecke < 3, `${name}: Unter dem Balkon fehlt eine Konsole, obwohl dort kein Schild hängt (${luecke.toFixed(1)} m Lücke)`);
+    }
+  }
+  ok(zahl > 800 && stile.size > 20, `Freie Sicht: nur ${zahl} Schilder in ${stile.size} Baustilen gemessen`);
+  ok(balkone > 20, `Freie Sicht: nur ${balkone} Balkone ohne Laden gemessen`);
 }
 
 console.log(fails ? `\n${fails} von ${checks} Prüfungen fehlgeschlagen` : `Schilder der Orte: ${checks} Prüfungen bestanden (${LAEDEN.length} Läden, ${FILME.length} Filme, ${PLAKATE.length} Plakate, ${FANSCHILDER.length} Fan-Schilder, ${BANNER.length} Banner, ${ORTE.length} Orte)`);
