@@ -81,7 +81,7 @@ export function steg(art, w, h, farbe) {
     const y = zug ? h - 4.7 : h * 0.28;
     F.box(0, y - 0.87, -4, w, 0.87, 5, farbe);
     for (const s of [-1, 1]) {
-      F.box(s * w * 0.33, 0, -4, 1.3, y, 4, P.concrete);
+      F.box(s * w * 0.33, 0, -4, 1.3, y - 0.4, 4, P.concrete);
       if (!zug) F.box(s * w * 0.33, y, -4, 1.12, h - y, 5, farbe);
     }
     if (zug) {
@@ -285,12 +285,13 @@ export const burgOsaka = teil(30, 21, 33, ({ F, G }) => {
     const w = 22 - j * 3.4;
     const d = 15 - j * 2;
     const y = 8 + j * 4.5;
-    F.box(0, y, -10.5, w, 3.7, d, P.chalk);
+    // Wände beginnen im Dach darunter, die Goldkanten 10 cm tiefer (sonst flimmerten die beiden Unterseiten)
+    F.box(0, y - 0.3, -10.5, w, 4, d, P.chalk);
     for (let i = -2; i <= 2; i++) G.box(i * w * 0.16, y + 0.7, -10.5, w * 0.105, 1.95, d + 0.14, P.petrol);
     F.frust(0, y + 3.15, -10.5, w + 4, d + 4, w - 4, d - 4, j === 4 ? 3.7 : 1.62, P.patina);
     for (const s of [-1, 1]) {
       F.box(s * (w / 2 + 1.7), y + 3, -10.5, 0.46, 0.8, d + 4, P.gold);
-      F.box(s * (w / 2 - 0.31), y, -10.5, 0.47, 3.4, d + 0.25, P.gold);
+      F.box(s * (w / 2 - 0.31), y - 0.4, -10.5, 0.47, 3.8, d + 0.25, P.gold);
     }
   }
 });
@@ -340,8 +341,9 @@ export const grazerUhr = teil(15, 15, 24, b => {
   F.box(0, 14.5, -7.5, 14, 2.8, 14, P.timber);
   F.frust(0, 17.3, -7.5, 15, 15, 2, 2, 6.7, P.darkMetal);
   b.at(0, 0, -2, 0, () => b.sides(11, 11, () => {
-    b.G.disc(0, 10.1, 0.02, 4, P.walnut);
-    clock(b, 0, 10.1, 3.65);
+    // Holzscheibe als Körper vor der Wand: Ein Zifferblatt 1 cm vor einer flachen Scheibe flimmerte ab 205 m
+    b.xf([0, 10.1, 0], [Math.PI / 2, 0, 0], 1, () => F.cyl(0, 0, 0, 4, 4, 0.25, P.walnut, { seg: b.lod ? 12 : 24 }));
+    b.at(0, 0, 0.25, 0, () => clock(b, 0, 10.1, 3.65));
     for (let i = -3; i <= 3; i++) F.box(i * 1.8, 15.1, 1.5, 1.17, 1.48, 0.2, P.petrol);
     F.frust(0, 16.8, 1.1, 6, 3, 0.7, 0.7, 3.45, P.darkMetal);
   }));
@@ -384,7 +386,7 @@ export const tribuene = teil(24, 11, 12, ({ F, lod }) => {
   for (let i = 0; i < 6; i++) F.box(0, 0, -1.2 - i * 1.6, 24, 2 + i * 1.18, 1.6, i % 2 ? P.red : P.chalk);
   for (const x of [-11, -5, 5, 11]) F.box(x, 6, -9, 0.44, 5.5, 0.44, P.steel);
   F.box(0, 11.5, -6, 24, 0.5, 10, P.steel);
-  if (!lod) for (let j = 0; j < 2; j++) for (let i = 0; i < 24; i++) F.box(i - 11.5, j, -0.37, 1, 1, 0.2, (i + j) % 2 ? P.ink : P.chalk);
+  if (!lod) for (let j = 0; j < 2; j++) for (let i = 0; i < 24; i++) F.box(i - 11.5, j, -0.3, 1, 1, 0.2, (i + j) % 2 ? P.ink : P.chalk);
 });
 
 export function fachwerkbruecke(faehre) {
@@ -441,7 +443,7 @@ export const porta = teil(35, 16, 25, b => {
 export const museum = teil(21, 14, 14, ({ F, G }) => {
   F.box(0, 0, -7, 21, 14, 14, P.ink);
   G.box(2.5, 0, -7, 15, 3.7, 14.15, P.glassDark);
-  F.box(0, 3.7, 0, 21, 0.25, 0.4, P.granite);
+  F.box(0, 3.7, 0, 20.9, 0.25, 0.4, P.granite);
   for (let i = 0; i <= 5; i++) F.box(-5 + 3 * i, 0, 0.12, 0.16, 3.7, 0.18, P.steel);
 });
 
@@ -494,7 +496,8 @@ export const rathausStralsund = teil(33, 11, 25, b => {
     F.box(x, 5.7, -0.33, 0.58, 16, 0.84, P.rust);
     F.frust(x, 21.7, -0.33, 0.86, 0.86, 0.11, 0.11, 3.3, P.patina);
   }
-  for (const y of [6, 11, 15]) F.box(0, y, -0.15, 33.6, 0.25, 0.48, P.wall[0]);
+  // (5 cm hinter der Vorderkante der Pfeiler, sonst flimmern beide)
+  for (const y of [6, 11, 15]) F.box(0, y, -0.2, 33.5, 0.25, 0.48, P.wall[0]);
 });
 
 // Fünf Portale, helle Strebepfeiler und Fialen auf der ansteigenden Marmorfront.
@@ -584,7 +587,8 @@ export const palastWarschau = teil(36, 16, 49, b => {
 // Petra: aus dem Fels gearbeitete Säulen, gesprengter Giebel und runder Aufsatz.
 export const schatzhaus = teil(18, 11, 24, ({ F, G, lod }) => {
   const stein = P.wall[2];
-  F.box(0, 0, -7, 18, 20, 7, P.brick);
+  // (der Fels 20 cm schmaler als die Fassade: Seitenflächen in einer Ebene flimmern)
+  F.box(0, 0, -7, 17.6, 20, 7, P.brick);
   F.box(0, 0, -4.9, 18, 0.66, 9.6, stein);
   F.box(0, 9.1, -4.9, 18, 1.05, 9.6, stein);
   F.extrude([[-6, 10], [6, 10], [0, 12.9]], -4, -0.5, stein);
