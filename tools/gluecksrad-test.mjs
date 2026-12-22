@@ -131,29 +131,30 @@ const ort = (name) => places.find((p) => p.name === name);
     je.add(places[ziel.place].key);
     return ziel;
   };
-  const n = { raeder: 0, lagen: 0, ausfahrt: 0, orte: new Set(), felder: new Map(), sieger: new Map() };
+  const n = { raeder: 0, lagen: 0, ausfahrt: 0, orte: new Set(), felder: new Map(), sieger: new Map(), keime: 0 };
   const falsch = new Set();
   /** Ein Rad an dieser Stelle, mit dem nächsten Gebot in drei Sekunden, und nichts davon bleibt. */
-  const probe = () => {
-    const bid = g.T.bid;
-    g.T.bid = 3;
-    const r = radFaellig(g);
-    g.T.bid = bid;
-    m.rad = m.radOffen = null;
-    m.radT = Infinity;
+  const probe = (spiel = g) => {
+    const bid = spiel.T.bid;
+    spiel.T.bid = 3;
+    const r = radFaellig(spiel);
+    spiel.T.bid = bid;
+    Object.assign(spiel.memes, { rad: null, radOffen: null, radT: Infinity });
     return r;
+  };
+  /** Kurz vor einer Ausfahrt, die das Navi nimmt, dreht keins – ohne diese Regel (ausfahrt: 0) drehte dort eins. */
+  const vorAusfahrt = (spiel) => {
+    const nx = spiel.navi.trip.nextExit();
+    if (!nx || !nx.exit || nx.dist >= 15 * spiel.player.speed) return;
+    ok(probe(spiel) === null, `Auswahl: ${(nx.dist / spiel.player.speed).toFixed(0)} s vor der Ausfahrt des Navis beginnt ein Rad`);
+    const alt = RAD.ausfahrt;
+    RAD.ausfahrt = 0;
+    if (probe(spiel)) n.ausfahrt++;
+    RAD.ausfahrt = alt;
   };
   m.radT = Infinity;
   for (let i = 0; i < 60 * 12 && S.step(5); i++) {
-    // kurz vor einer Ausfahrt, die das Navi nimmt, dreht keins – ohne diese Regel (ausfahrt: 0) drehte dort eins
-    const nx = nv.trip.nextExit();
-    if (nx && nx.exit && nx.dist < 15 * g.player.speed) {
-      ok(probe() === null, `Auswahl: ${(nx.dist / g.player.speed).toFixed(0)} s vor der Ausfahrt des Navis beginnt ein Rad`);
-      const alt = RAD.ausfahrt;
-      RAD.ausfahrt = 0;
-      if (probe()) n.ausfahrt++;
-      RAD.ausfahrt = alt;
-    }
+    vorAusfahrt(g);
     if (i % 12 !== 11 || g.T.bid < 1) continue;
     // das Rad an dieser Stelle viele Male neu drehen lassen
     let hier = 0;
@@ -183,6 +184,16 @@ const ort = (name) => places.find((p) => p.name === name);
   }
   for (const f of falsch) ok(false, 'Auswahl: ' + f);
   ok(n.lagen >= 6 && n.raeder >= 240, `Auswahl: nur ${n.raeder} Räder an ${n.lagen} Stellen (der Fall prüft wenig)`);
+  // (Ob in diesen Minuten eine Ausfahrt kommt, an der sonst eins drehte, hängt am Keim. Dann zeigt es ein anderer Stream.
+  // 22.12.2026: Nach neuen Durchsagen, die anders lang sind, kam mit Keim 6 keine mehr.)
+  for (let seed = 7; !n.ausfahrt && seed < 17; seed++) {
+    const T = makeStream({ driver: DRIVERS.mittel, seed, endless: true, live: true });
+    vielfahrer(T.game);
+    T.game.save.geboten = { ...g.save.geboten };
+    T.game.memes.radT = Infinity;
+    for (let i = 0; !n.ausfahrt && i < 60 * 12 && T.step(5); i++) vorAusfahrt(T.game);
+    n.keime = seed - 6;
+  }
   ok(n.ausfahrt > 0, 'Auswahl: Vor keiner Ausfahrt hätte sonst ein Rad gedreht (der Fall prüft nichts)');
   ok(n.orte.size >= 40, `Auswahl: Auf ${n.raeder} Rädern standen nur ${n.orte.size} verschiedene Orte`);
   // jedes Feld kann gewinnen, keins gewinnt viel zu oft
