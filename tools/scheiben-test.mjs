@@ -39,7 +39,7 @@ const imFleck = rechner(`vec2 k() { return ${wer[1]}; }`, 'k');
 const istGlas = rechner(`bool k( vec2 ckW ) { return ${wer[2]}; }`.replace('bool', 'float'), 'k');
 const glas = (u, v) => istGlas({}, imFleck({ vMapUv: [u, v] }));
 /** Bildkoordinate, die der Baukasten einer Scheibe mit der Nummer k gibt. */
-const glasUV = (k) => { const b = new Bau(); b.G.rect(0, 0, 0, 1, 1, PAL.glass, { glas: k }); return b.G.uv.slice(0, 2); };
+const glasUV = (k) => { const b = new Bau(); b.G.rect(0, 0, 0, 1, 1, PAL.glass, { glas: k }); return [...b.G.uv.subarray(0, 2)]; };
 
 /** Dreiecke des glänzenden Eimers: p Ecken, n Normale, uv je Ecke, c Farbe der ersten Ecke, a Fläche. */
 function dreiecke(g) {
