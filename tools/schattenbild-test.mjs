@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { initBild, redraw, renderFrame } from '../src/main/bild.js';
 import { setSceneContext } from '../src/scenes/context.js';
+import { sunUniforms } from '../src/curve.js';
+import { nassUniforms } from '../src/world/road.js';
 import '../src/world/sky.js';
 
 const leer = () => {};
@@ -31,13 +33,14 @@ const rear = { on: false, render() { renderer.render(scene, kamera('R')); } };
 const U = Object.fromEntries(['uDrops', 'uPost', 'uGreen', 'uGlitch'].map((name) => [name, { value: 0 }]));
 const quality = { shadows: true };
 const verkehr = { formen: leer };
-setSceneContext({
+const kontext = {
   scene, renderer, U, quality, settings: { quality: 'mittel' }, traffic: verkehr, gegen: verkehr,
   sky: { far: { render: () => log.push('Fern') } },
   tesla: { root: {}, setWipers: leer }, windshield: { angles: [0, 0] },
   cockpit: { rear, recLed: {} }, ui: {}, camera: kamera('Welt'), cockpitCam: kamera('Cockpit'),
   mirrorEvery: () => 2, rearCam: kamera('Spiegel'),
-});
+};
+setSceneContext(kontext);
 globalThis.document = { createElement: () => ({ getContext: leer }) };
 initBild(U);
 delete globalThis.document;
@@ -73,4 +76,25 @@ for (let i = 0; i <= 1024; i++) {
   assert.ok(Math.abs(moment(1)) < 1e-10);
   assert.ok(Math.abs(moment(2) - 0.5) < 1e-10);
 }
-console.log('Schattenbild: sieben Kamerafolgen und 1025 Positionen im Texel geprüft.');
+
+// Nasse Straße (fx/spiegelung.js): Die Spiegelbilder der Autos und der Laternen kommen mit dem Regen ins Bild und gehen mit
+// ihm. Trocken fasst das Bild dafür nichts an: Oben gibt es weder Autos noch Laternen, und es läuft trotzdem.
+{
+  const wagen = new THREE.Group();
+  wagen.position.set(3.75, 0, -30);
+  const netze = [];
+  scene.add = (o) => netze.push(o);
+  Object.assign(verkehr, { group: { visible: true }, cars: [{ v: { group: wagen, length: 4.5, width: 1.8, height: 1.4, brake: false } }], oncoming: [] });
+  kontext.xxl = { mats: {}, licht: { laternen: (ziel) => (Object.assign(ziel[0], { x: 5, y: 6, d: 30, kraft: 10 }), 1) } };
+  sunUniforms.uLampe.value = 1;
+  const bild = (nass) => {
+    sunUniforms.uNass.value = nass;
+    renderFrame(false);
+    return [netze.filter((o) => o.visible).length, nassUniforms.uLaternenN.value];
+  };
+  assert.deepEqual(bild(0), [0, 0], 'trocken spiegelt sich etwas');
+  assert.deepEqual(bild(1), [1, 1], 'im Regen spiegelt sich nichts');
+  kontext.xxl = null;
+  assert.deepEqual(bild(0), [0, 0], 'nach dem Regen bleiben Spiegelbilder stehen');
+}
+console.log('Schattenbild: sieben Kamerafolgen, 1025 Positionen im Texel und die Spiegelbilder bei Regen und danach geprüft.');
