@@ -3,11 +3,13 @@
 // (22.12.2026: „25 €? Das ist schon vom Datenvolumen her eine Stunde“ stand in CHAT.thanks und kam nach jeder Spende, auch
 // nach 2 €; zu 20 € gab es nur drei Rufe, einer kam 14-mal in einer Stunde.)
 //   1. Jeder Betrag: Nennt eine Zeile am Anfang einen Betrag („20 €? …“, „77,77 €! …“), ist es genau dieser. Der Bruch
-//      im Ruf stimmt („Zwei Neuntel Alter“ zu 22,22 €), und zu Beträgen ohne Bruch ruft niemand einen.
+//      im Ruf stimmt („Zwei Neuntel Alter“ zu 22,22 €), und zu Beträgen ohne Bruch ruft niemand einen. Was zu genau
+//      einem Betrag gehört, kommt auch keinen Cent daneben (alle Cent-Beträge bis 150 €).
 //   2. Vorräte für alle Beträge (CHAT.thanks, Sammelaktionen, Ortsspenden …) fragen nie nach einem festen Betrag.
-//   3. Ab 100 € rufen drei „Alter“, und kein Ruf darunter behauptet ein ganzes.
+//   3. Ab 100 € rufen drei „Alter“, und kein Ruf darunter behauptet ein ganzes. Dicht aufeinander folgende Spenden
+//      bringen keine Randbemerkung zweimal (Game.nebenbei).
 //   4. Im Stream: Zeilen zu einem Betrag kommen nur kurz nach einer Spende, zu der sie passen, und keine öfter als
-//      siebenmal in der Stunde. Der übrige Stream bleibt, wie er war (nebenbei würfelt mit dem Zufall des Chats).
+//      siebenmal in der Stunde.
 //   node tools/alter-test.mjs
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { CHAT, alterReaction, betragSpruch } from '../src/data.js';
@@ -61,6 +63,17 @@ for (const [e, n] of [[10, 8], [11.11, 5], [20, 12], [22.22, 6], [25, 10], [33.3
 }
 for (const e of [1, 2, 4, 12, 17, 40]) ok(!alterReaction(e) && !betragSpruch(e), `${e} €: geht nicht auf und hat keinen Spruch, der Chat ruft trotzdem`);
 ok(!alterReaction(42) && !alterReaction(30), 'zu 42 € und 30 € ruft der Chat wie zu einem glatten Bruch');
+{
+  // (Codex sah es am 22.12.2026: Zu 33,50 € lobte der Chat die „super schöne Schnapszahl“)
+  const nurGenau = new Set(Object.keys(CHAT).filter((k) => /^alter\d|^schnapszahl$/.test(k)).flatMap((k) => CHAT[k]));
+  const daneben = [];
+  for (let c = 1; c <= 15000; c++) {
+    const e = c / 100;
+    const l = [...(alterReaction(e) ?? []), ...(betragSpruch(e) ?? [])].find((x) => (jeBetrag.has(e) ? CHAT.schnapszahl.includes(x) && !/^(\d)\1+$/.test(c) : nurGenau.has(x)));
+    if (l) daneben.push(`${e} €: „${l}“`);
+  }
+  ok(!daneben.length, `${daneben.length} Beträge bekommen eine Zeile, die zu einem anderen gehört (${daneben.slice(0, 2).join(' · ')})`);
+}
 
 // --- 2. Vorräte für alle Beträge ----------------------------------------------------------------------------------
 {
@@ -101,6 +114,27 @@ ok(!alterReaction(42) && !alterReaction(30), 'zu 42 € und 30 € ruft der Chat
     const ganz = alterReaction(e).filter((l) => /^alter\b/i.test(l) && !/fast|mittelalter/i.test(l));
     ok(!ganz.length, `${e} €: Der Chat ruft ein ganzes „Alter“ (${ganz[0]})`);
   }
+}
+
+{
+  // … und Spenden im selben Augenblick: Die Randbemerkungen stehen noch aus, wenn die nächste ausgesucht wird
+  const S = makeStream({ seed: 21, endless: true, driver: DRIVERS.mittel });
+  const g = S.game;
+  let kam = 0;
+  for (let k = 0; k < 40; k++) {
+    g.t += 1000; // (die Ruhezeit ist vorbei)
+    const offen = [];
+    const later = g.later;
+    g.later = (at, fn) => offen.push(fn);
+    for (let i = 0; i < 4; i++) g.nebenbei(CHAT.alter15, 0.8, 0.7);
+    g.later = later;
+    const vor = S.log.chat.length;
+    for (const fn of offen) fn();
+    const t = S.log.chat.slice(vor).map((l) => l.text);
+    kam += t.length;
+    ok(new Set(t).size === t.length, `vier Spenden zu 15 € kurz nacheinander: Eine Randbemerkung kommt zweimal (${t[0]})`);
+  }
+  ok(kam >= 40, `Randbemerkungen zu 15 €: nur ${kam} in 40 Runden – prüft der Abschnitt noch?`);
 }
 
 // --- 4. im Stream -------------------------------------------------------------------------------------------------

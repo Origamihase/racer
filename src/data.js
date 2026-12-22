@@ -970,42 +970,43 @@ export const fmtBetrag = (v) => (Number.isInteger(v) ? fmtEuro(v) : fmtCent(v));
 // Spenden-Reaktionen („Alter“-Skala): Ab 100 € ruft der Chat „Alter!“, 50 € sind ein Mittelalter, und darunter
 // rechnet er in Brüchen (20 € = Fünftel-Alter) – aber nur, wenn der Bruch aufgeht: 42 € sind nichts Halbes und
 // nichts Ganzes. „Sauber“ heißt es nur bei einem glatten Betrag. Lauter gleiche Ziffern gehen in Neunteln auf.
-// calls: die Rufe, call: weitere nur zum glatten Betrag exact · dazu: Töpfe mit dem, was in den Streams zu so einem
-// Betrag gesagt wurde (data-chat.js). Seit dem 22.12.2026: Vorher gab es nur die Rufe, und „Fünftel-Alter“ kam bis zu
-// 14-mal in einer Stunde.
+// calls: die Rufe der Stufe, dazu: Töpfe, die zur ganzen Stufe passen · nur zu genau dem Betrag from – call: weitere
+// Rufe, genau: Töpfe mit dem, was in den Streams zu diesem Betrag gesagt wurde (alle in data-chat.js). Seit dem
+// 22.12.2026: Vorher gab es nur die Rufe, und „Fünftel-Alter“ kam bis zu 14-mal in einer Stunde.
 const MITTEL = ['Mittelalter! 🏰', 'Mittelalter', 'Ein Mittelalter, Respekt 🏰', 'MITTELALTER 🏰', 'Alter! … na gut, Mittelalter'];
 const FAST = ['Fast ein Alter 😳', 'Knapp am Alter vorbei', 'Alter! Also fast.'];
 const ALTER_SKALA = [
   { from: 100, calls: ['ALTER!', 'Alter!!!', 'ALTER 😳', 'ALTER!!! 🤯', 'Alter, was?!', 'Ein Alter! Ein echtes Alter! 😱', 'Alter. Einfach nur: Alter.',
     'Eskalation seitens Spenden 🚨'] },
-  { from: 77.77, to: 77.78, calls: [...FAST, 'Sieben Neuntel Alter 🤓'], dazu: ['alter77', 'alterFast', 'schnapszahl'] },
+  { from: 77.77, to: 77.78, calls: [...FAST, 'Sieben Neuntel Alter 🤓'], dazu: ['alterFast'], genau: ['alter77', 'schnapszahl'] },
   { from: 75, to: 76, calls: ['Dreiviertel-Alter', 'Dreiviertel-Alter 😳', 'Ein Dreiviertel-Alter!', 'Viertel vor Alter ⏰'],
-    dazu: ['alter75'] },
+    genau: ['alter75'] },
   { from: 66.66, to: 67, calls: ['Zwei-Drittel-Alter', 'Zwei Drittel Alter 😮', 'Das sind zwei Drittel Alter 🤓'],
-    dazu: ['alter66', 'schnapszahl'] },
+    genau: ['alter66', 'schnapszahl'] },
   { from: 60, to: 100, calls: FAST, dazu: ['alterFast'] },
-  { from: 55.55, to: 55.56, calls: [...MITTEL, 'Fünf Neuntel Alter 🤓'], dazu: ['alterMittel', 'schnapszahl'] },
-  { from: 50, to: 60, calls: MITTEL, exact: 50, call: ['Ein halbes Alter, also Mittelalter 🤓'], dazu: ['alter50', 'alterMittel'] },
-  { from: 33.33, to: 34, calls: ['Drittel-Alter', 'Drittel-Alter 😮', 'Ein Drittel-Alter!'], exact: 33.33,
+  { from: 55.55, to: 55.56, calls: [...MITTEL, 'Fünf Neuntel Alter 🤓'], dazu: ['alterMittel'], genau: ['schnapszahl'] },
+  { from: 50, to: 60, calls: MITTEL, dazu: ['alterMittel'], call: ['Ein halbes Alter, also Mittelalter 🤓'], genau: ['alter50'] },
+  { from: 33.33, to: 34, calls: ['Drittel-Alter', 'Drittel-Alter 😮', 'Ein Drittel-Alter!'],
     call: ['33,33 – ein sauberes Drittel-Alter 🤓', 'Dreimal das sind 99,99 €. Ein Cent fehlt zum Alter 🤓'],
-    dazu: ['alter33', 'schnapszahl'] },
+    genau: ['alter33', 'schnapszahl'] },
   { from: 25, to: 26, calls: ['Viertel-Alter', 'Viertel-Alter, läuft', 'Ein Viertel-Alter 👀', 'Noch drei davon, dann rufen wir richtig 🤓'],
-    dazu: ['alter25'] },
+    genau: ['alter25'] },
   { from: 22.22, to: 22.23, calls: ['Zwei Neuntel Alter 🤓', 'Fünftel-Alter, leicht überzogen 😂', 'Fünftel-Alter mit 2,22 € Trinkgeld 🤓'],
-    dazu: ['alter22', 'schnapszahl'] },
+    genau: ['alter22', 'schnapszahl'] },
   { from: 20, to: 23, calls: ['Fünftel-Alter', 'Fünftel-Alter 👀', 'Ein Fünftel-Alter!', 'Fünftel-Alter, also erst mal nur das „A“ 🤓',
-    'Noch vier davon, dann rufen wir richtig 🤓'], exact: 20, call: ['Das war ein sauberes Fünftel-Alter'], dazu: ['alter20'] },
-  { from: 11.11, to: 11.12, calls: ['Ein Neuntel-Alter!', 'Neuntel-Alter. Geht genau auf 🤓'], dazu: ['alter11', 'schnapszahl'] },
+    'Noch vier davon, dann rufen wir richtig 🤓'], call: ['Das war ein sauberes Fünftel-Alter'], genau: ['alter20'] },
+  { from: 11.11, to: 11.12, calls: ['Ein Neuntel-Alter!', 'Neuntel-Alter. Geht genau auf 🤓'], genau: ['alter11', 'schnapszahl'] },
   { from: 10, to: 11.5, calls: ['Zehntel-Alter', 'Zehntel-Alter, ich rechne mit 🤓', 'Zehntel-Alter, also ein halbes „A“ 🤓',
-    'Noch neun davon, dann rufen wir richtig 🤓'], dazu: ['alter10'] },
+    'Noch neun davon, dann rufen wir richtig 🤓'], genau: ['alter10'] },
 ];
 
 /** Was der Chat zu einer Spende ruft: eine Auswahl an Rufen (für Game.chatLine) oder null, wenn kein Bruch aufgeht. */
 export function alterReaction(euro) {
   const a = ALTER_SKALA.find((r) => euro >= r.from && !(euro >= r.to));
   if (!a) return null;
-  const rufe = euro === a.exact ? [...a.calls, ...a.call] : a.calls;
-  return a.dazu ? [...rufe, ...a.dazu.flatMap((topf) => CHAT[topf])] : rufe;
+  const toepfe = (namen = []) => namen.flatMap((topf) => CHAT[topf]);
+  const rufe = [...a.calls, ...toepfe(a.dazu)];
+  return euro === a.from ? [...rufe, ...(a.call ?? []), ...toepfe(a.genau)] : rufe;
 }
 
 /** Beträge neben der Skala, zu denen dem Chat trotzdem etwas einfällt (1337 am Zahlenschloss in Konstanz): ihr Topf. */

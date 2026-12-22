@@ -84,8 +84,8 @@ export const FOLGE_ANHALTEN = 3;
  */
 const CHAT_ALT = 0.4;
 const CHAT_EBEN = 14;
-/** Eine Randbemerkung zu einem Betrag (nebenbei) kommt frühestens nach so vielen Sätzen wieder: etwa einer Viertelstunde. */
-const CHAT_RUHE = 650;
+/** Eine Randbemerkung zu einem Betrag (nebenbei) kommt frühestens nach so vielen Sekunden wieder. */
+const NEBENBEI_RUHE = 900;
 /**
  * Martinshorn (Game.sirenLevel): hinter dem Wagen erst auf behind Metern zu hören – dort ist die Polizei im Spiegel, in
  * der Rückfahrkamera und aus der Drohne zu sehen –, vor ihm bis ahead Meter. Vorher fuhr sie hörbar 170 m hinter ihm,
@@ -365,6 +365,11 @@ export class Game {
     // Welche Zeile der Chat aus einem Vorrat nimmt, würfelt sein eigener Zufall: So verschiebt eine neue Zeile in
     // data-chat.js nicht alles, was danach im Stream geschieht (Prüfstände; Michaels Wunsch nach 5000 Zeilen, 08.12.)
     this.chatRnd = folge(((this.stammSeed ?? this.streamT) ^ 0xc4a7) >>> 0);
+    // Ob jemand zu einem Betrag etwas nebenbei sagt, würfelt wieder ein eigener: Der des Chats steht nach jeder Zeile
+    // aus dem Ortsgedächtnis woanders, dann schrieb der Chat mal eine Zeile mehr, mal eine weniger (ortschat-test,
+    // 22.12.2026). nebenbeiT: wann welcher Satz so kam
+    this.nebenbeiRnd = folge(((this.stammSeed ?? this.streamT) ^ 0x5e1b) >>> 0);
+    this.nebenbeiT = new Map();
     this.ortReset();
     this.waves.reset();
     this.waveChatN = 0;
@@ -743,9 +748,9 @@ export class Game {
     return untag(line).replace(/\{city\}/g, () => CHAT_CITIES[Math.floor(rnd() * CHAT_CITIES.length)]);
   }
 
-  /** Stand der Satz eben erst im Chat, unter den letzten n, die er aus einem Vorrat nahm? */
-  eben(line, n = CHAT_EBEN) {
-    return this.chatNr - (this.chatWann.get(line) ?? -Infinity) < n;
+  /** Stand der Satz eben erst im Chat, unter den letzten CHAT_EBEN, die er aus einem Vorrat nahm? */
+  eben(line) {
+    return this.chatNr - (this.chatWann.get(line) ?? -Infinity) < CHAT_EBEN;
   }
 
   /** Gilt jedes Stichwort, mit dem der Satz beginnt? (FACTS; ohne Stichwort immer) */
@@ -1027,12 +1032,15 @@ export class Game {
 
   /**
    * Mit der Wahrscheinlichkeit anteil schreibt jemand nach at Sekunden etwas aus dem Vorrat, das eine Viertelstunde lang
-   * keiner mehr schrieb. Würfel, Satz und Name kommen aus dem Zufall des Chats: Der übrige Stream bleibt, wie er war.
+   * keiner mehr schrieb. Der Würfel dafür ist ein eigener (nebenbeiRnd), Satz und Name kommen aus dem Zufall des Chats:
+   * Der übrige Stream bleibt, wie er war.
    */
   nebenbei(pool, anteil, at) {
-    const frisch = pool ? pool.filter((l) => !this.eben(l, CHAT_RUHE)) : [];
-    if (!frisch.length || this.chatRnd() >= anteil) return;
-    this.later(at, () => this.chat(this.chatLine(frisch), viewerNameAt(Math.floor(this.chatRnd() * 9973))));
+    const frisch = pool ? pool.filter((l) => this.t - (this.nebenbeiT.get(l) ?? -Infinity) >= NEBENBEI_RUHE) : [];
+    if (!frisch.length || this.nebenbeiRnd() >= anteil) return;
+    const satz = frisch[Math.floor(this.chatRnd() * frisch.length)];
+    this.nebenbeiT.set(satz, this.t);
+    this.later(at, () => this.chat(this.chatLine([satz]), viewerNameAt(Math.floor(this.chatRnd() * 9973))));
   }
 
   /**

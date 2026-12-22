@@ -156,15 +156,18 @@ ok(drinN >= 2, `nur ${drinN} Zeilen in einem Ort selbst`);
 ok(land.hier >= 1 && land.weg >= 1, `Zeilen der Länder ab Bocholt: ${land.hier} im Land, ${land.weg} auf dem Weg dorthin`);
 
 // --- der Zufall des Chats: ohne Ortsgedächtnis verläuft der Stream sonst genauso -------------------------------------
-{
+// (Am 22.12.2026 entschied ein Würfel des Chats auch darüber, ob jemand etwas zu einem Betrag sagt, nebenbei in game.js.
+// Drei Keime, weil bei einem allein die Zahl der Zeilen auch zufällig stimmen kann)
+for (const keim of [5, 6, 7]) {
   const spur = (sim) => JSON.stringify([sim.log.speak.map((s) => [s.t.toFixed(2), s.who, s.text]), sim.log.tv.map((x) => [x.t.toFixed(2), x.name]), sim.game.money]);
-  const a = lauf(5, 20);
-  const sb = makeStream({ driver: DRIVERS.mittel, seed: 5, endless: true });
+  const a = lauf(keim, 20);
+  const sb = makeStream({ driver: DRIVERS.mittel, seed: keim, endless: true });
   sb.game.ortChat = () => '';
   sb.step(20 * 60);
-  ok(a.rec.length > 0, 'im Vergleichslauf kam keine Ortszeile');
-  ok(spur(a.sim) === spur(sb), 'das Ortsgedächtnis verschiebt den übrigen Stream (Ziele, Durchsagen, Folgen, Geld)');
-  ok(a.sim.log.chat.length === sb.log.chat.length, 'mit Ortsgedächtnis schreibt der Chat mehr oder weniger Zeilen');
+  ok(a.rec.length > 0, `Keim ${keim}: im Vergleichslauf kam keine Ortszeile`);
+  ok(spur(a.sim) === spur(sb), `Keim ${keim}: das Ortsgedächtnis verschiebt den übrigen Stream (Ziele, Durchsagen, Folgen, Geld)`);
+  const [mit, ohne] = [a.sim, sb].map((x) => x.log.chat.length);
+  ok(mit === ohne, `Keim ${keim}: mit Ortsgedächtnis schreibt der Chat mehr oder weniger Zeilen (${mit} statt ${ohne})`);
 }
 
 console.log(`  Ortsgedächtnis: ${gezeigt} Zeilen in zwei Streams à 45 min (${drinN} im Ort selbst; ${orteGesehen.size} Orte und Länder), jede zur rechten Zeit und einmal · ab Bocholt (Keim ${land.keime.join(', ')}, je 15 min, Ziele im Ausland) ${land.zeilen} Zeilen, aus dem Land ${land.hier}× dort und ${land.weg}× auf dem Weg dorthin`);
