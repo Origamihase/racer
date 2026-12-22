@@ -5,7 +5,7 @@
 // ohne Beleuchtung (MeshBasicMaterial, ShaderMaterial, PointsMaterial) mit fester Farbe, und Material mit eigenem
 // Umgebungsbild – three.js nimmt bei ihm envMapIntensity statt scene.environmentIntensity. Der Prüfstand baut die Teile
 // des Spiels ohne Grafik, stellt sie auf Tag und auf Nacht und vergleicht jedes Material.
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { THREE, makeWorld } from './lib/xxlwelt.mjs'; // (samt Zeichenflächen mit Bilddaten für die Texturen)
 import { tageslicht } from '../src/game/tageszeit.js';
 
@@ -186,6 +186,36 @@ function materialien(o) {
   const nacht = stand(0.13);
   ok(ruhig.length === 6, `${ruhig.length} Materialien ohne Beleuchtung, die nicht leuchten: ${ruhig.map(([m]) => m.type)} (Regen, Gischt, Dampf und Staub außen und im Cockpit; Neues hier prüfen)`);
   ruhig.forEach(([m, n], i) => ok(nacht[i] <= 0.2 * tag[i] && tag[i] > 0.7, `${m.type} (${n.type}): nachts ${nacht[i].toFixed(3)}, am Tag ${tag[i].toFixed(3)} – es bleibt taghell`));
+  // Beleuchtetes Material, das dazu von selbst leuchtet (emissive): Nachts wäre es heller als alles um es herum. Mehr als
+  // ein Drittel einer weißen Fläche bei Nacht haben nur Lampen: Leuchten der Wagen, Blinker, Blaulicht, und die
+  // Rückstrahler an der Leitplanke (road.js)
+  sky.overcast = 0;
+  const grenze = weiss(1380) / Math.PI / 3;
+  const { fernRuecklichter } = await import('../src/models/fernform.js');
+  const wagen = new Set(fernRuecklichter());
+  for (const [m, n] of materialien(welt.scene)) {
+    if (!m.emissive || wagen.has(m)) continue;
+    const e = hell(m.emissive) * m.emissiveIntensity;
+    // (Lampen am Wagen: die des eigenen und eigene Netze des Verkehrs)
+    const amWagen = (x) => x && (x.name === 'Tesla' || x === welt.traffic?.group || amWagen(x.parent));
+    ok(e < grenze || amWagen(n) || m.emissive.getHex() === 0xff7a00, `${m.type} (${n.name || n.type}, #${m.emissive.getHexString()}): leuchtet nachts mit ${e.toFixed(3)} von selbst (eine weiße Fläche hat dann ${(grenze * 3).toFixed(3)})`);
+  }
+  // Licht, das ein Shader des Spiels dazugibt: Es hängt an einer Lampe (uLampe), an der Sonne, am Tag (uTag) oder am
+  // Wasserspiel (uShow). Fest ist es nur in der Kabine (Wischer: uCabinFill, das der Himmel stellt) und an den Augen von
+  // Mini Adam (Glanzpunkt und ein Hauch im Weiß, damit man sie im Schatten der Kappe sieht)
+  const FEST = { 'src/models/plushMaterial.js': 2 };
+  const eigen = {};
+  for (const f of readdirSync(new URL('../src/', import.meta.url), { recursive: true })) {
+    if (!f.endsWith('.js')) continue;
+    for (const z of readFileSync(new URL('../src/' + f, import.meta.url), 'utf8').split('\n')) {
+      if (!/(totalEmissiveRadiance|outgoingLight) \+=/.test(z)) continue;
+      const ganz = z.slice(z.search(/(totalEmissiveRadiance|outgoingLight) \+=/));
+      if (/uLampe|uTag|uShow|directionalLights|uCabinFill|cwKegel/.test(ganz)) continue;
+      eigen['src/' + f] = (eigen['src/' + f] || 0) + 1;
+    }
+  }
+  ok(JSON.stringify(eigen) === JSON.stringify(FEST), `Festes Licht in einem Shader: ${JSON.stringify(eigen)} statt ${JSON.stringify(FEST)} – nachts leuchtet es von selbst`);
+
   // der Stickstoffnebel der Spezialfolge entsteht erst in der Folge (scenes/spezial-fx.js)
   const fx = readFileSync(new URL('../src/scenes/spezial-fx.js', import.meta.url), 'utf8');
   ok((fx.match(/new THREE\.SpriteMaterial/g) || []).length === 1 && /material\.color\.setScalar\(sunUniforms\.uTag\.value\)/.test(fx), 'spezial-fx.js: Der Stickstoffnebel geht mit dem Tageslicht (uTag)');

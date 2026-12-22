@@ -15,7 +15,7 @@ import { PAL } from './palette.js';
 import { stil, frei, abgeleitet } from './stil.js';
 import { GRUNDFELDER, SCHILD_FELDER } from './schilder.js';
 import { schriftTextur, sammleFelder } from '../../schrift.js';
-import { weich, formWert, CURVE_KOERPER, CURVE_FUSS } from '../../curve.js';
+import { weich, formWert, sunUniforms, CURVE_KOERPER, CURVE_FUSS } from '../../curve.js';
 import { contactShadowTexture } from '../../textures.js';
 import { ohneWurf, keinWuerfel } from '../../util.js';
 
@@ -696,6 +696,7 @@ function soften(mat) {
 // uWater = (Zeit in s, Regen 0 … 1). Steht die Zeit, steht das Wasser – es bleibt aber als Wasser lesbar.
 const WATER_PARS = /* glsl */ `uniform vec2 uWater;
 uniform vec2 uShow;
+uniform float uTag;
 varying float vKind;
 varying vec2 vWuv;
 varying vec4 vFlow;
@@ -771,7 +772,8 @@ if (uShow.x > 0.001) {
 if (vKind > 0.5 && vKind < 2.5) {
   float ckF = 1.0 - abs(dot(normal, normalize(vViewPosition)));
   diffuseColor.a = mix(0.5, 0.95, ckF * ckF);
-  totalEmissiveRadiance += vec3(0.22, 0.27, 0.32) * (0.35 + 0.65 * ckF * ckF);
+  // (Licht im Wasser: so viel wie der Tag hergibt, nachts leuchtet kein Strahl von selbst, curve.js uTag)
+  totalEmissiveRadiance += vec3(0.22, 0.27, 0.32) * (uTag * (0.35 + 0.65 * ckF * ckF));
 }
 #if NUM_DIR_LIGHTS > 0
 {
@@ -797,6 +799,7 @@ function waterMaterial(F, uWater, uShow) {
   return patch(mat, 'water', (shader) => {
     shader.uniforms.uWater = uWater;
     shader.uniforms.uShow = uShow;
+    shader.uniforms.uTag = sunUniforms.uTag;
     shader.vertexShader = 'attribute vec4 aFlow;\nattribute float aKind;\n' + WATER_PARS + shader.vertexShader.replace('#include <begin_vertex>', WATER_VERT);
     shader.fragmentShader = WATER_PARS + shader.fragmentShader.replace('#include <color_fragment>', WATER_FRAG).replace('#include <emissivemap_fragment>', WATER_GLINT);
   });
