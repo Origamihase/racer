@@ -192,8 +192,19 @@ export class Radio {
     else if (this.status === 'kein Empfang' || this.status === 'ansage') return;
     // ein Lied spielt dort weiter, wo es angehalten hat; ein Live-Strom steigt neu ein
     else if (this.station.song && this.el.src) {
+      // (ein neuer Versuch wie in play, nur ohne neue Adresse: Lehnt der Browser ihn ab oder bleibt er hängen, heißt es
+      // „kein Empfang“. Codex, 22.12.2026: Die Ablehnung verfiel, das Radio stand stumm auf „an“.)
+      this.status = 'sucht';
+      this.since = 0;
+      const n = ++this.attempt;
+      this.onChange?.(this);
       const p = this.el.play?.();
-      if (p && p.catch) p.catch(() => {});
+      if (p && p.then) {
+        p.then(
+          () => n === this.attempt && this.laeuft(),
+          (e) => unterbrochen(e) || this.failed(n),
+        );
+      }
     } else this.play();
   }
 
@@ -227,13 +238,15 @@ export class Radio {
       this.onChange?.(this);
       this.justEnded = false;
     });
-    this.el.addEventListener?.('playing', () => {
-      if (this.status !== 'an' && this.status !== 'ansage' && this.index >= 0) {
-        this.status = 'an';
-        this.onChange?.(this);
-      }
-    });
+    this.el.addEventListener?.('playing', () => this.laeuft());
     return this.el;
+  }
+
+  /** Das Gerät spielt: Der Sender ist da. */
+  laeuft() {
+    if (this.status === 'an' || this.status === 'ansage' || this.index < 0) return;
+    this.status = 'an';
+    this.onChange?.(this);
   }
 
   /**
