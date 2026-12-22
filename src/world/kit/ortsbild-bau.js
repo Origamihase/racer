@@ -8,12 +8,14 @@ import { landmark } from './wahrzeichen-liste.js';
 export function teil(w, d, h, bau) {
   return { w, d, h, bau };
 }
+/** Teil, für das der Ort bekannt ist. Es steht rechts am Platz (rechts, weil der Wagen von dort kommt), und davor bleibt es frei. */
+export const bauwerk = (w, d, h, bau) => ({ ...teil(w, d, h, bau), bekannt: true });
 
 export function platz(key, title, ...teile) {
   const w = teile.reduce((sum, t) => sum + t.w, 0);
   const d = Math.max(...teile.map(t => t.d));
   const h = Math.round(Math.max(...teile.map(t => t.h)) * 100) / 100;
-  landmark('platz-' + key, { places: [key], slot: 'square', title }, b => {
+  landmark('platz-' + key, { places: [key], slot: 'square', title, frei: teile.at(-1).bekannt }, b => {
     let x = -w / 2;
     // Jedes zweite Teil 4 cm weiter hinten: Dachstirnen und Wände von Nachbarn lägen sonst in einer Ebene und flimmerten
     for (const [i, t] of teile.entries()) {

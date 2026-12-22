@@ -17,7 +17,7 @@ export function landmarkDims(info) {
   return Object.fromEntries(Object.entries(info).filter(([k]) => !ADDED.has(k)));
 }
 
-/** Name → { places, slot, far, title }: ohne Bauen abfragbar (für Ortsplan und Node-Test). */
+/** Name → { places, slot, far, title, frei }: ohne Bauen abfragbar (für Ortsplan und Node-Test). frei: Rechts davor stehen keine Marktstände. */
 export const META = {};
 /** Name des Wahrzeichens, das gerade gebaut wird (für terrainEdges). */
 let building = null;
@@ -29,7 +29,7 @@ let building = null;
  * rad/s. Dann liefert build eine Gruppe mit userData.update(t), die der Ort jedes Bild aufruft.
  */
 export function landmark(name, meta, make) {
-  META[name] = { places: meta.places, slot: meta.slot, far: !!meta.far, title: meta.title };
+  META[name] = { places: meta.places, slot: meta.slot, far: !!meta.far, title: meta.title, frei: !!meta.frei };
   for (const p of meta.places) {
     if (!BY_PLACE.has(p)) BY_PLACE.set(p, []);
     BY_PLACE.get(p).push(name);

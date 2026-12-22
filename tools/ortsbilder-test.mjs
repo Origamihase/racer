@@ -1,6 +1,7 @@
 // Je Ort der Karte muss ein eigenes, tatsächlich gesetztes Wahrzeichen aus der
 // Häuserzeile oder der Skyline zu sehen sein. Den Namen oder die Farbe zu ändern
 // reicht nicht. Wir vergleichen die Positionen der Eckpunkte beider Detailstufen.
+// Die echten Bauwerke aus ortsbild-bauwerke.js müssen dazu ihren Umriss behalten.
 // node tools/ortsbilder-test.mjs
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -11,6 +12,9 @@ const { places, townLen } = await import('../src/map/graph.js');
 const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { townPlan } = await import('../src/world/xxl/towns.js');
+const { LANDMARK_DIMS } = await import('../src/world/kit/landmark-dims.js');
+const bauwerke = await import('../src/world/kit/ortsbild-bauwerke.js');
+const kirchen = await import('../src/world/kit/ortsbild-kirchen.js');
 const city = createCityKit(W);
 
 function form(name, fern) {
@@ -24,9 +28,13 @@ function form(name, fern) {
 }
 
 const plaene = new Map();
+const verstellt = []; // Marktstände, die vor einem bekannten Bauwerk stehen
 for (const ort of places) {
   const len = townLen(ort.pop);
   const plan = townPlan(city, { kind: 'stadt', place: ort.i, s0: 0, s1: len, spotS: Math.round(len * 0.6) });
+  const bild = plan.items.find(it => it.name === 'platz-' + ort.key);
+  // (rechts am Platz heißt: am Anfang, denn die Straße führt in Richtung −z daran vorbei)
+  if (bild && city.landmarkFor(ort).some(m => m.frei)) verstellt.push(...plan.items.filter(it => it.name.startsWith('stall') && it.z - bild.z > -4 && it.z - bild.z < 24).map(it => ort.key + ': ' + it.name));
   const namen = new Set(plan.layout.landmarks.map(m => m.name));
   const auswahl = city.landmarkFor(ort);
   assert.ok(auswahl.filter(m => m.slot === 'square').length <= 1, ort.key + ' belegt den Platz doppelt');
@@ -54,3 +62,97 @@ for (const fern of [false, true]) {
   assert.deepEqual(ohne, [], 'Kein eigenes Wahrzeichen ' + (fern ? 'in der Ferne' : 'aus der Nähe') + ' in ' + ohne.join(', '));
   console.log(plaene.size + ' Ortspläne mit eigener ' + (fern ? 'Fernform' : 'Nahform'));
 }
+
+// Der Umriss macht ein Bauwerk erkennbar. Punkte [x, y] von vorn, x ab seiner Mitte, y ab dem Boden, oder von der Seite,
+// dann x ab der Vorderkante. da: Hier ist etwas davon zu sehen, frei: Hier sieht man hindurch oder daran vorbei. Es steht am
+// rechten Rand des Platzes, denn von dort kommt der Wagen. hoch: echte Höhe oder gewähltes Spielmaß.
+const FARO = [12.6, 11.2, 9.8, 8.4, 7, 5.6, 4.2]; // halbe Breite der sieben Ebenen, von unten nach oben
+const UMRISSE = {
+  // vier Beine mit Streben, ein Sitz, in der Lehne unten ein Riegel, darüber ein großes X und oben ein breites Brett
+  Eschborn: { teil: bauwerke.riesenstuhl, hoch: 25, da: [[-6, 3], [6, 3], [0, 7.6], [0, 11.5], [0, 14.2], [0.1, 18.2], [-2.4, 19.8], [2.4, 19.8], [0, 23.5]], frei: [[0, 3], [0, 9.3], [0, 13], [0, 16.2], [0, 20.6], [-4.2, 18.3], [4.2, 18.3]] },
+  // Das Haus steht auf dem Dach: oben die breite Bodenplatte, nach unten laufen die Dachflächen zusammen
+  Bispingen: { teil: bauwerke.verruecktesHaus, hoch: 14, seite: true, da: [[-11.5, 12.2], [-1.6, 12.2], [-10.5, 9], [-7, 2]], frei: [[-10.5, 2], [-11, 4]] },
+  // Zwischen den Figuren sieht man hindurch, darüber liegt die Kugel, darunter der Sockel in zwei Stufen
+  Slubice: { teil: bauwerke.wikipediaDenkmal, hoch: 10.2, da: [[-0.9, 4], [0.9, 4], [0.1, 8.1], [-1.7, 8.3], [1.7, 8.3], [0.1, 1.5], [2.6, 0.8]], frei: [[0, 4], [-2.4, 5], [2.4, 5], [2.9, 2]] },
+  // drei Schwerter mit Parierstange, jedes anders hoch, dazwischen Himmel
+  Stavanger: { teil: bauwerke.schwerterImFels, hoch: 15.1, da: [[-6, 5], [-1.7, 5], [3.4, 5], [3.4, 14.6], [5.4, 11], [-1.7, 11.4], [-6, 9.9]], frei: [[-3.8, 5], [0.8, 5], [6.4, 5], [-1.7, 13], [-6, 12]] },
+  // schmale Stufenpyramide, darauf die blaue Kugel, der Adler mit offenen Flügeln und rechts am Mast die Flagge
+  Kissimmee: { teil: bauwerke.staatenDenkmal, hoch: 19.9, da: [[-2.6, 1.9], [2.6, 1.9], [0, 8], [0, 13.3], [-0.9, 16.2], [0.9, 16.2], [1.6, 18.6]], frei: [[-2.6, 8], [2.6, 8], [-1.4, 12.5], [1.4, 12.5], [0, 17.6], [-1.3, 18.6]], farben: [[0.1, 14.7, 'blau']] },
+  // Die Boje läuft oben zusammen, daneben die niedrige Kabelhütte. Die Streifen von unten nach oben
+  'Key West': { teil: bauwerke.suedlichsteBoje, hoch: 9.8, da: [[1.5, 9], [-1, 5], [3.8, 5], [-4.3, 1.9]], frei: [[-1.2, 8.7], [4, 8.7], [-2.2, 3], [-4.3, 4]], farben: [[2.9, 1.9, 'schwarz'], [2.9, 4.1, 'rot'], [2.9, 5.2, 'gelb'], [2.9, 6.5, 'schwarz'], [1.5, 8.9, 'rot']] },
+  // Die Querarme steigen in sieben Ebenen an, vorn helle Tafeln neben dem dunklen Schlitz
+  'Santo Domingo Este': { teil: bauwerke.faroAColon, hoch: 12.6, da: FARO.flatMap((x, i) => [-1, 1].map(s => [s * (x - 0.6), 0.8 + 1.6 * i])), frei: FARO.slice(1).flatMap((x, i) => [-1, 1].map(s => [s * (x + 0.7), 2.4 + 1.6 * i])), farben: [[-3.3, 6.6, 'hell'], [3.3, 6.6, 'hell'], [0.1, 5, 'schwarz']] },
+  // breiter Bau, darüber die gewölbte Kuppel mit dunklem Glas, grüner Spitze und goldener Krone
+  Zgorzelec: { teil: bauwerke.domKultury, hoch: 23.8, da: [[-9.5, 8], [9.5, 8], [-5, 14.4], [5, 14.4], [-4, 17.3], [4, 17.3]], frei: [[-5.6, 17.3], [5.6, 17.3], [-8, 15.3], [8, 15.3], [-2, 20.6], [2, 20.6]], farben: [[0.1, 17, 'schwarz'], [0.1, 20.5, 'gruen'], [0.1, 21.8, 'gelb']] },
+  // Die Kugel ist rund, unten breit abgeschnitten und überall hell wie Pergament, das Meer wie die Länder
+  Königsbrunn: { teil: bauwerke.mercateum, hoch: 10.4, da: [[0.1, 9.8], [-5.2, 5.5], [5.2, 5.5], [-4.6, 2.2], [4.6, 2.2]], frei: [[-4.7, 9.4], [4.7, 9.4], [-6.2, 3.4], [6.2, 3.4]], farben: [[0.8, 4.5, 'beige'], [-3.5, 7, 'beige'], [-5, 4, 'beige'], [3.2, 8.2, 'beige']] },
+  // Über dem Unterbau vier runde Ecktürme, dazwischen das Achteck mit weißen Blenden, dann Haube, Laterne, Haube, Laterne, Spitze
+  Greifswald: { teil: kirchen.domGreifswald, hoch: 43.4, da: [[4.5, 19], [12.9, 19], [8.6, 25], [8.6, 30], [8.6, 35], [8.75, 39.4], [-4, 14.5], [-12.9, 18.2]], frei: [[4.4, 25], [13, 25], [6.4, 32.8], [11, 32.8], [7.2, 37.4], [10.2, 37.4], [-4, 16.6]], farben: [[7.1, 15, 'hell'], [8.6, 15, 'schwarz'], [10.3, 15, 'hell'], [8.02, 19.5, 'hell'], [9.38, 19.5, 'hell'], [8.02, 25, 'schwarz'], [8.6, 30, 'schwarz'], [8.75, 39.4, 'gruen'], [-4, 13.5, 'graugruen'], [-4, 7, 'rot'], [6.6, 18, 'rot']] },
+  // Schaft und Helm sind schlank, am Fuß des Helms steht der Kranz aus Giebeln mit den schwarzen Uhren
+  Buxtehude: { teil: kirchen.petriBuxtehude, hoch: 43.3, da: [[7.5, 38], [7.5, 30], [4.9, 20], [10.3, 20], [4.4, 12], [10.8, 12], [-3, 13.4], [-11, 8]], frei: [[5.4, 34], [9.8, 34], [4, 20], [11.2, 20], [-3, 15.4], [-11.9, 8]], farben: [[7.5, 33, 'graugruen'], [7.5, 22.85, 'schwarz'], [7.3, 25, 'rot'], [5, 10, 'rot'], [-3, 13, 'rot'], [-3, 6.6, 'rot']] },
+  // Der hohe Turm trägt über der Uhr vier Ecktürmchen und den Helm, hinten stehen die beiden niedrigen Türme am Chor
+  Lampertheim: { teil: kirchen.domLampertheim, hoch: 32.3, da: [[0.1, 29], [-2.7, 21.4], [2.7, 21.4], [-6.7, 16], [6.7, 16], [-5, 8], [5, 8]], frei: [[-4.4, 17], [4.4, 17], [-2.1, 25.5], [2.1, 25.5], [-7.9, 15.5], [7.9, 15.5]], farben: [[0.1, 10.2, 'schwarz'], [-0.4, 15, 'schwarz'], [0.1, 26, 'rot'], [-5, 9.5, 'rot'], [-2.5, 14, 'rot']] },
+  // Lange Mauer mit dem Abwurferker über der Pforte, links Flügel und Fachwerkhaus, rechts der kleine Turm mit Kreuzen und Zeltdach
+  Wüstenrot: { teil: bauwerke.burgMaienfels, hoch: 17.7, da: [[10, 16], [10, 11], [10, 5], [-1, 6.5], [6.4, 6.5], [3.4, 7.8], [-9.5, 7], [-6, 15.5]], frei: [[1.8, 9], [6, 9], [3.4, 10], [13.8, 14], [-13.6, 9.5]], farben: [[8.35, 12.2, 'beige'], [8.35, 11.15, 'schwarz'], [10, 14.5, 'rot'], [0, 6.3, 'beige'], [10, 5, 'beige'], [-9.5, 7, 'rot'], [-6, 16, 'rot']] },
+  // Offenes Gerüst: In jedem der sechs Geschosse sieht man die beiden Treppenläufe und daneben hindurch
+  Malente: { teil: bauwerke.holzbergturm, hoch: 30.1, da: [[0.1, 29.3], [3.7, 28.9], [-3.7, 28.9], [0.1, 25.5], ...[0, 1, 2, 3, 4, 5].flatMap(k => [1.2, 3.3].map(y => [0.1, 4.2 * k + y]))], frei: [[1, 27.7], [-1, 27.7], [4.2, 27], ...[0, 1, 2, 3, 4, 5].flatMap(k => [[-2.1, 4.2 * k + 2.4], [2.1, 4.2 * k + 4.2], [3.6, 4.2 * k + 2.4]])], farben: [[0.1, 28.9, 'grau']] },
+  // drei steile Giebel hintereinander, im vorderen drei weiße Blenden, ganz hinten der kleine dunkle Dachreiter
+  Dassow: { teil: kirchen.nikolaiDassow, hoch: 21.7, da: [[0.1, 17.6], [-3.3, 12.4], [3.3, 12.4], [-4.9, 6.4], [4.9, 6.4], [0.1, 20.6]], frei: [[-4.6, 12], [4.6, 12], [-1.6, 18.6], [1.6, 18.6]], farben: [[-1.35, 8.5, 'hell'], [0.1, 9, 'hell'], [1.35, 8.5, 'hell'], [2.8, 5, 'rot'], [-4.7, 4, 'beige'], [0.1, 19.2, 'schwarz']] },
+  // rotes Satteldach, am Ende der gedrungene Turm mit dunklem Aufsatz und Spitze
+  Birx: { teil: kirchen.lutherBirx, hoch: 16.3, da: [[-6, 9], [2, 9], [3.4, 8.6], [7.6, 8.6], [5.4, 13.6], [7.3, 11.3]], frei: [[-2, 10.8], [2.2, 11], [8.6, 10], [4, 13.6], [7, 13.6]], farben: [[-2, 8, 'rot'], [5.4, 12.5, 'schwarz'], [7, 4, 'beige'], [2.9, 4, 'beige'], [5.4, 8.4, 'beige']] },
+};
+/** Farbtöne der Bauwerke, gemessen an der Farbe der Ecken (linear, 0 bis 1). */
+const TON = {
+  schwarz: c => Math.max(...c) < 0.14,
+  hell: c => Math.min(...c) > 0.6,
+  grau: c => Math.max(...c) < 1.3 * Math.min(...c) && Math.min(...c) > 0.15 && Math.max(...c) < 0.6,
+  beige: ([r, g, b]) => r > g && g > b && r < 2.5 * b && r > 0.2,
+  rot: ([r, g, b]) => r > 2.5 * g && r > 3 * b,
+  gelb: ([r, g, b]) => r > g && g > 3 * b && r < 3 * g,
+  gruen: ([r, g, b]) => g > 3 * r && g > b,
+  graugruen: ([r, g, b]) => g > 1.3 * r && g < 3 * r && g > b,
+  blau: ([r, g, b]) => b > 2 * g && b > 3 * r,
+};
+
+/** Dreiecke des Bauwerks in der Ansicht: je drei Ecken [quer, hoch, nach vorn] und die Farbe. */
+function ansicht(geo, mitte, { teil, seite }) {
+  const flaechen = [];
+  for (const g of [geo.fixed, geo.gloss]) {
+    const p = g?.attributes.position;
+    const c = g?.attributes.color;
+    for (let i = 0; i < (g?.index?.count ?? p?.count ?? 0); i += 3) {
+      const ecken = [0, 1, 2].map(k => g.index?.getX(i + k) ?? i + k);
+      const x = ecken.reduce((sum, k) => sum + p.getX(k), 0) / 3 - mitte;
+      if (Math.abs(x) >= teil.w / 2 - 0.4) continue;
+      flaechen.push(Object.assign(ecken.map(k => [seite ? p.getZ(k) : p.getX(k) - mitte, p.getY(k), p.getZ(k)]), { farbe: [c.getX(ecken[0]), c.getY(ecken[0]), c.getZ(ecken[0])] }));
+    }
+  }
+  return flaechen;
+}
+const links = (p, q, x, y) => (q[0] - p[0]) * (y - p[1]) - (q[1] - p[1]) * (x - p[0]);
+/** Wie weit vorn das Dreieck an der Stelle (x, y) liegt, null: Es deckt sie nicht. */
+function vorn([a, b, c], x, y) {
+  const f = links(a, b, ...c);
+  const teile = [links(b, c, x, y), links(c, a, x, y), links(a, b, x, y)];
+  return Math.abs(f) > 1e-6 && teile.every(t => t * f > 0) ? (teile[0] * a[2] + teile[1] * b[2] + teile[2] * c[2]) / f : null;
+}
+
+for (const [ort, soll] of Object.entries(UMRISSE)) {
+  for (const fern of [false, true]) {
+    const wo = ort + (fern ? ' (fern)' : '');
+    const flaechen = ansicht(city.landmarks.geo('platz-' + ort, fern), LANDMARK_DIMS['platz-' + ort].w / 2 - soll.teil.w / 2, soll);
+    const etwas = ([x, y]) => flaechen.some(f => vorn(f, x, y) !== null);
+    assert.deepEqual(soll.da.filter(p => !etwas(p)), [], wo + ': Hier fehlt etwas vom Bauwerk');
+    assert.deepEqual(soll.frei.filter(etwas), [], wo + ': Hier müsste man hindurch oder vorbei sehen');
+    for (const [x, y, ton] of soll.farben ?? []) {
+      const da = flaechen.map(f => ({ z: vorn(f, x, y), farbe: f.farbe })).filter(f => f.z !== null).sort((f, g) => g.z - f.z);
+      assert.ok(da.length && TON[ton](da[0].farbe), `${wo}: Bei ${x}/${y} müsste es ${ton} sein, dort ist ${da.length ? da[0].farbe.map(v => v.toFixed(2)) : 'nichts'}`);
+    }
+    const hoch = Math.max(...flaechen.flat().map(([, y]) => y));
+    assert.ok(Math.abs(hoch - soll.hoch) < 0.4, `${wo}: ${hoch.toFixed(1)} m hoch statt ${soll.hoch} m`);
+  }
+}
+// Davor bleibt der Platz frei: Die Marktstände standen genau vor den Stuhlbeinen, dem Dach des Hauses und der Schrift der Boje
+assert.deepEqual(verstellt, [], 'Marktstände vor einem bekannten Bauwerk');
+assert.deepEqual(places.filter(ort => city.landmarkFor(ort).some(m => m.frei)).map(ort => ort.key).sort(), Object.keys(UMRISSE).sort(), 'Zu jedem bekannten Bauwerk gehört ein Umriss');
+console.log(Object.keys(UMRISSE).length + ' echte Bauwerke mit ihrem Umriss, nah und fern, ohne Marktstände davor');
