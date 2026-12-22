@@ -10,7 +10,8 @@
 // Stichwort muss der Satz in beiden Fällen stimmen: Er sagt nicht „hier“ und behauptet nichts über Wetter, Tempo oder
 // Uhrzeit, nichts über den Weg, den das Navi gerade fährt, und nicht, dass der Brunnen des Orts läuft, aus oder leer
 // ist (das würfelt jede Durchfahrt neu, game/zustand.js) – was damals so war, steht in der Vergangenheit („Ab Bruchsal
-// ging es damals nach Hause“). Es sprechen Zuschauer, also grüßen sie und reden über Adam, nie als Adam.
+// ging es damals nach Hause“). Er wünscht auch kein Fest, denn gefahren wird das ganze Jahr. Es sprechen Zuschauer, also
+// grüßen sie und reden über Adam, nie als Adam.
 export const ORT_DURCHSAGEN = {
   Aachen: [
     { voice: 'kassandra', text: 'Werbepause: Aachen ist wieder im Angebot. Der Preis beginnt bei neunzig Cent.' },
@@ -930,7 +931,7 @@ export const ORT_DURCHSAGEN = {
   ],
   Kassel: [
     { voice: 'kassandra', text: 'Suchmeldung: In Kassel wird dringend ein Staubsauger gesucht. Es geht um Konfetti.' },
-    { voice: 'william', text: 'In Kassel kommt das Wasser aus dem Fisch! Guck doch! Aus dem Fisch!' },
+    { voice: 'william', text: 'In Kassel kam das Wasser damals aus dem Fisch! Guck doch! Aus dem Fisch!' },
     { voice: 'karla', text: 'Grüße nach Kassel. Einmal kleine Pommes mit Ketchup, und bitte keine Rückfragen.' },
     { voice: 'weronika', text: 'Kassel ist Elsas Revier. Bitte alle Plüschmänner gut festhalten.' },
   ],
@@ -1892,8 +1893,8 @@ export const ORT_DURCHSAGEN = {
     { voice: 'kevin', text: 'Gibt es bei der Feuerwehr in Weeze eine Rutschstange? Nein? Schade!' },
   ],
   Weimar: [
-    { voice: 'kassandra', text: 'Bekanntmachung aus Weimar: Weihnachten wird bis Januar verlängert. Bitte weiter naschen.' },
-    { voice: 'karla', text: 'Hallo Weimar! Fröhliche Weihnachten. Bei euch darf man das auch im Januar sagen.' },
+    { voice: 'kassandra', text: 'Bekanntmachung: In Weimar geht Weihnachten bis in den Januar. Bitte weiter naschen.' },
+    { voice: 'karla', text: 'Hallo Weimar! Bei euch darf man auch im Januar noch fröhliche Weihnachten wünschen.' },
   ],
   Weingarten: [
     { voice: 'kassandra', text: 'Verbrauchertipp für Weingarten: Bitte beim Kerzenkauf Maß halten. Adam konnte es nicht.' },

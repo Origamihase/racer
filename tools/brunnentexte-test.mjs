@@ -11,6 +11,10 @@ import { SPECIAL, profileOf } from '../src/world/kit/layout.js';
 import { TV } from '../src/world/xxl/brunnentv.js';
 import { VOICES } from '../src/data.js';
 import { estimateSpeech } from '../src/speech.js';
+import { ZielPart } from '../src/game/parts/ziel.js';
+import { ostersonntag, ersterAdvent, passtZumTag } from '../src/game/festzeit.js';
+import { ORT_DURCHSAGEN } from '../src/data-orte-durchsagen.js';
+import { mulberry32 } from '../src/util.js';
 
 let fails = 0;
 let checks = 0;
@@ -169,6 +173,47 @@ for (const p of places) {
   }
   const fig = passOf(p).fig;
   if (p.cc !== 'DE' && NOT_ABROAD.has(fig)) ok(treffer(t, fig).some((w) => !FALSCHE_FREUNDE.some((re) => re.test(w))), `${p.name}: ${fig} im Ausland ohne Grund im Steckbrief („${t}“)`);
+}
+// Festtagswünsche nur in ihrer Zeit (Code-Audit 11 R61-I, 22.12.2026: „Frohe Ostern, Hilpoltstein!“ rief Mini Adam das
+// ganze Jahr, auch am 22. Dezember; die Durchsage aus Weimar wünschte im Sommer „Fröhliche Weihnachten“): der Kalender
+// gegen bekannte Jahre, dann der Gruß selbst (Game.brunnenMegafon) an jedem Brunnen mit einem solchen Satz, an einem Tag
+// in und an Tagen außerhalb der Zeit. Und jeder Festtagswunsch, der irgendwo in den Texten der Folgen steht, hat eine Zeit.
+{
+  const tag = (d) => `${d.getDate()}.${d.getMonth() + 1}.`;
+  for (const [j, o, a] of [[2024, '31.3.', '1.12.'], [2025, '20.4.', '30.11.'], [2026, '5.4.', '29.11.'], [2027, '28.3.', '28.11.'], [2028, '16.4.', '3.12.'], [2038, '25.4.', '28.11.']]) {
+    ok(tag(ostersonntag(j)) === o && tag(ersterAdvent(j)) === a, `${j}: Ostern ${tag(ostersonntag(j))} statt ${o}, erster Advent ${tag(ersterAdvent(j))} statt ${a}`);
+  }
+  const WUNSCH = /(froh|fröhlich|schön|gesegnet)\w* (ostern|advent|weihnacht|fest|pfingst|feiertag|neues)|guten rutsch|prosit neujahr/i;
+  const tage = { ostern: new Date(2027, 2, 28, 15), advent: new Date(2026, 11, 22, 9), sommer: new Date(2026, 6, 1, 12), silvester: new Date(2026, 11, 31, 20) };
+  const wann = (l) => Object.keys(tage).filter((k) => passtZumTag(l, tage[k].getTime())).join(' ');
+  const zeit = (l) => (/ostern/i.test(l) ? 'ostern' : /advent/i.test(l) ? 'advent' : '?');
+  const spiel = (p, T, t) => {
+    const gesagt = new Set();
+    for (let n = 2; n < 160; n++) {
+      const g = Object.create(ZielPart.prototype);
+      Object.assign(g, { t: 0, streamT: t, voiceUntil: 0, tvSeen: [], ui: { megafon() {} }, audio: { megafon() {} }, onMood() {}, later() {}, spezialGruss: () => null, speech: { say: (l) => (gesagt.add(l), 2) } });
+      g.tv = { n, place: places.indexOf(p), name: p.name, texte: T, zustand: 'an', rng: mulberry32(n * 7919) };
+      g.brunnenMegafon(g.tv);
+    }
+    return gesagt;
+  };
+  let wuensche = 0;
+  for (const p of places) {
+    const T = folgeTexte(p);
+    const mega = T.mega.filter((l) => WUNSCH.test(l));
+    for (const l of [...T.chat, ...T.omi]) ok(!WUNSCH.test(l), `${p.name}: Der Chat oder OMI wünscht ein Fest, das hat keine Zeit: „${l}“`);
+    if (!mega.length) continue;
+    wuensche++;
+    for (const l of mega) ok(wann(l) === zeit(l), `${p.name}: „${l}“ passt ${wann(l) || 'nie'} statt ${zeit(l)}`);
+    for (const k of Object.keys(tage)) {
+      const da = [...spiel(p, T, tage[k].getTime())].filter((l) => WUNSCH.test(l));
+      const soll = mega.filter((l) => zeit(l) === k).map((l) => fuelle(l, T, 7));
+      ok(da.length === soll.length && soll.every((l) => da.includes(l)), `${p.name}, ${tag(tage[k])}: wünscht ${da.length ? '„' + da.join('“, „') + '“' : 'nichts'} statt ${soll.length ? '„' + soll.join('“, „') + '“' : 'nichts'}`);
+    }
+  }
+  ok(wuensche >= 5, `Festtagswünsche: nur an ${wuensche} Brunnen gefunden`);
+  // (eine Sprachdurchsage kommt das ganze Jahr: Sie wünscht kein Fest – über eines reden darf sie)
+  for (const [ort, list] of Object.entries(ORT_DURCHSAGEN)) for (const d of list) ok(!/(?:froh|fröhlich)\w* (?:ostern|advent|weihnachten)[.!,]/i.test(d.text), `Durchsage aus ${ort} wünscht ein Fest: „${d.text}“`);
 }
 console.log(`Brunnentexte: ${Object.keys(FIGUR).length} Figuren, ${Object.keys(ECHT).length} berühmte Brunnen; an jedem der ${places.length} Orte mindestens ${minOwn} eigene Grüße (${minAt}), ${kinds.size} verschiedene Grüße insgesamt, ${withFakt} Orte mit Wissen für den Chat`);
 console.log(fails ? `${fails} Fehler (${checks} Prüfungen)` : `✓ ${checks} Prüfungen`);

@@ -21,6 +21,7 @@ import { estimateSpeech, SATZ_PAUSE, GONG } from '../../speech.js';
 import { TROEDEL } from './stream.js';
 import { ortsspende } from '../spendentexte.js';
 import { folgeTexte, fuelle, ANTEIL, FAKT } from '../brunnentexte.js';
+import { passtZumTag } from '../festzeit.js';
 import { MEGAFON_AUSLAND } from '../../data-memes.js';
 import { vorOrt } from '../../ortsform.js';
 import { rubrikFor, ANTWORT_T, INTERVIEW, WUNSCHBRUNNEN, SPORT, WUENSCHE, WUNSCH } from '../rubriken.js';
@@ -1464,8 +1465,8 @@ export class ZielPart {
     const generic = fits.length ? pick(fits) : null;
     const T = tv.texte;
     const ohneTV = (list) => list.filter((l) => !l.includes('BrunnenTV'));
-    // (an einem Brunnen, der nicht an ist, nichts über laufendes Wasser: tvTrocken)
-    const own = T && !abroad ? fit(ohneTV(this.tvTrocken(T.mega).map((l) => fuelle(l, T, tv.n)))) : [];
+    // (an einem Brunnen, der nicht an ist, nichts über laufendes Wasser: tvTrocken; „Frohe Ostern!“ nur an Ostern)
+    const own = T && !abroad ? fit(ohneTV(this.tvTrocken(T.mega).filter((l) => passtZumTag(l, this.streamT)).map((l) => fuelle(l, T, tv.n)))) : [];
     const frage = fit(FRAGE);
     let text = null;
     // an einem Brunnen, der nicht an ist: meist ein Gruß zu seinem Zustand (zustand.js, wie in BrunnenTV)
