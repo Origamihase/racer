@@ -109,8 +109,8 @@ for (const n of haeuser) for (const fern of [false, true]) {
   }
   ok(b.flimmert <= 20, `${n} (${fern ? 'Fernform' : 'Nahform'}): ${Math.round(b.flimmert)} Bildpunkte flimmern, zwei Flächen in derselben Ebene bei ${b.wo}`);
 }
-// Alles Übrige am Straßenrand von allen Seiten. UNBENUTZT steht in keinem Ort (die Weihnachtshütte bekommt gerade eine neue Form).
-const UNBENUTZT = new Set(['chargeCanopy', 'xmasHut']);
+// Alles Übrige am Straßenrand von allen Seiten. UNBENUTZT steht in keinem Ort.
+const UNBENUTZT = new Set(['chargeCanopy']);
 let ringsum = 0;
 for (const k of ['street', 'rest', 'terminal', 'people']) for (const n of city[k].list()) {
   if ((nur && !n.includes(nur)) || UNBENUTZT.has(n)) continue;
@@ -141,11 +141,12 @@ for (const k of ['street', 'rest', 'terminal', 'people']) for (const n of city[k
   }
 }
 
-// Nichts hängt in der Luft, auch an Häusern (jeder Baustil), Straßenmöbeln, Rastanlagen und Terminals. TEIL: steht auf einem anderen
-// Baustein. FREI: Einkaufswagen ohne Gestell (der Markt steht in keinem Ort), Container zwischen den Riegeln des Hochregals
+// Nichts hängt in der Luft, auch an Häusern (jeder Baustil), Straßenmöbeln, Rastanlagen und Terminals. TEIL: steht oder hängt an
+// einem anderen Baustein (Schilder und Lichterketten des Weihnachtsmarkts an ihren Masten: weihnachtsmarkt-test).
+// FREI: Einkaufswagen ohne Gestell (der Markt steht in keinem Ort), Container zwischen den Riegeln des Hochregals
 // (die verdecken die Lücke), Leuchten an Seilen, die nicht gezeichnet sind, und Wagenkästen ohne Boden, 5 cm über ihren
 // Drehgestellen (den Boden sieht niemand, deshalb findet die Suche dort nichts, was sie trägt).
-const TEIL = new Set(['lampBanner', 'carouselRide', 'popcorn_post']);
+const TEIL = new Set(['lampBanner', 'carouselRide', 'popcorn_post', 'xmasBogen', 'xmasSchild', 'xmasSchildNuernberg', 'xmasSchildGifhorn']);
 const FREI = new Set(['supermarket', 'frachthalle', 'verladehalle_ab', 'verladehalle_an', 'shuttle_wagen', 'lok', 'shuttle_lok']);
 const SCHIENE = new Set(['prellbock', 'autozug_wagen']);
 let stuecke = 0;

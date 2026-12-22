@@ -64,7 +64,7 @@ const tesla = loose({
   seatMegaphone: () => seen.megafonSitz++,
 });
 const xxl = loose({
-  trip: null, arrival: {}, signs: null, towns: null,
+  trip: null, arrival: {}, signs: null, towns: {},
   reset(start, place) {
     this.trip = new Trip({ start, place });
   },

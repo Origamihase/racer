@@ -1,0 +1,213 @@
+// Weihnachtsmärkte auf den Brunnenplätzen (der Besitzer am 22.12.2026, auf die Frage „Sollen Weihnachtsmärkte auf die
+// Plätze, wo Adam wirklich auf einem war?“: „Ja, von November bis 6. Januar“). Nur Orte, aus denen es einen Stream vom
+// Weihnachtsmarkt gibt; q nennt Datum und Quelle (Wiki, YouTube-Kennung), die Liste mit allen Belegen liegt in den
+// Projektdateien unter weihnachtsmarkt/orte.md. Den Markt plant world/kit/weihnachtsmarkt-plan.js, was der Chat dort
+// schreibt, steht unten (MARKT_CHAT).
+import { ORT_CHAT } from './data-orte-chat.js';
+
+/**
+ * Schlüssel: places[].key (map/data.js). schild: Baustein der Leuchtschrift (world/kit/weihnachtsmarkt.js, sonst
+ * „WEIHNACHTSMARKT“), huetten: höchstens so viele, warm: nie Schnee, Gäste ohne Mütze, extra: was dort noch liegt.
+ */
+export const MARKT_ORTE = {
+  Bochum: { q: '23.11.2017, „erster Weihnachtsmarkt in der Geschichte von SkylineTV LIVE“ (Wiki, iuLY_5R3ZRc)' },
+  Krakau: { q: '27.11. und 14.12.2017, der erste im Ausland (Wiki, p99TA1oYoVY)' },
+  // (dort gründete er den „kleinsten Weihnachtsmarkt Deutschlands“: ein Stand auf einer Hundewiese)
+  Gifhorn: { schild: 'xmasSchildGifhorn', huetten: 1, q: '29.11.2018, „kleinster Weihnachtsmarkt Deutschlands“ (Wiki, QFg1HIviH9Q 0:11)' },
+  Magdeburg: { q: '13.12.2018 und 26.12.2019 (Wiki, f5Xm8FcgHcM)' },
+  // (dort stand ein Pappkarton zum Reinspringen)
+  'Timmendorfer Strand': { extra: ['papphaufen'], q: '20.12.2018 (Wiki, wgC-bHSNANk)' },
+  Hannover: { q: '28.11.2019 und 30.11.2023 (Wiki)' },
+  Kiel: { q: '05.12.2019, 30.11.2024 und 21.11.2025 (Wiki, H9mvKSN7APk)' },
+  Innsbruck: { q: '12.12.2019, Livestream 150 (Wiki)' },
+  Salzburg: { q: '13.12.2019 (Wiki)' },
+  Mannheim: { q: '19.12.2019 (Wiki)' },
+  Bremen: { q: '21.12.2019 (Wiki)' },
+  Cuxhaven: { q: '02.01.2020 (Wiki)' },
+  Fulda: { q: '02.12. und 16.12.2021, 23.12.2023 (Wiki, QmZOviWJh8k, YarNwfndf4Y)' },
+  'Bad Hersfeld': { q: '09.12.2021 (Wiki)' },
+  Berlin: { q: '19.11.2022 (Wiki, rJJsTw6PGz8)' },
+  Bludenz: { q: '28.11.2022 (Wiki, ynuKJTaPL-g)' },
+  Feldkirch: { q: '28.11.2022 (Wiki, ynuKJTaPL-g)' },
+  'Rüdesheim': { q: '01.12.2022 (Wiki, KFcfbK3_UnU)' },
+  Lissabon: { warm: true, q: '21.12.2022 (Wiki)' },
+  Leipzig: { q: '22.12.2022 (Wiki)' },
+  'Köln': { q: '23.12.2022 (Wiki)' },
+  Weimar: { q: '05.01.2023 (Wiki)' },
+  'Frankfurt am Main': { q: '12.11.2023 und 16.11.2024 (Wiki)' },
+  Hamburg: { q: '17.11.2023 und 01.12.2024 (Wiki)' },
+  'Düsseldorf': { q: '25.11.2023 und 07.12.2024 (Wiki)' },
+  Schlitz: { q: '10.12.2023 (Wiki)' },
+  // („das erste Mal in meinem Leben auf einem Weihnachtsmarkt mit Hitze“)
+  Funchal: { warm: true, q: '31.12.2023 (Wiki, aW3LTbZewEs 7:29)' },
+  Katowice: { q: '10.02.2024 (Wiki)' },
+  Braunschweig: { q: '24.11.2024 (Wiki)' },
+  Helgoland: { q: '14.12.2024 (Wiki)' },
+  Speyer: { q: 'Januar 2025 (5UPO34y5bkY)' },
+  Essen: { q: 'November 2025, Steele (nhZaoI9wXOE)' },
+  'Nürnberg': { schild: 'xmasSchildNuernberg', q: '14.12.2025, Christkindlesmarkt (Wiki, Ku4PjFMt8CM)' },
+};
+
+/**
+ * Weihnachtsmarktzeit am Zeitpunkt t (ms), nach der Uhr des Spielers: 1. November bis 6. Januar, sonst ''. Im November
+ * zeigt das Cockpit noch 17 °C (game/zustand.js aussenTemp), da liegt kein Schnee ('herbst'), ab Dezember schon ('winter').
+ */
+export function marktzeit(t) {
+  const d = new Date(t);
+  const m = d.getMonth();
+  if (m === 10) return 'herbst';
+  return m === 11 || (m === 0 && d.getDate() <= 6) ? 'winter' : '';
+}
+
+/**
+ * Der Weihnachtsmarkt des Orts place (places[…]) zur Zeit zeit (marktzeit) für den Ortsplaner (layout.js planTown,
+ * opts.markt), sonst null.
+ */
+export function marktOf(place, zeit = 'winter') {
+  const m = MARKT_ORTE[place?.key];
+  if (!m || !zeit) return null;
+  return { schild: m.schild ?? 'xmasSchild', huetten: m.huetten, warm: !!m.warm, schnee: !m.warm && zeit === 'winter', extra: m.extra ?? [] };
+}
+
+/**
+ * Was der Chat schreibt, während der Wagen an einem dieser Märkte vorbeikommt (game/parts/ereignisse.js ortChat):
+ * zuerst die Zeilen des Orts (dazu die aus data-orte-chat.js, die vom Weihnachtsmarkt erzählen), dann MARKT_CHAT_ALLE.
+ * Sie kommen nur dort, wo der Markt gerade zu sehen ist, darum darf in jeder „hier“ stehen. Dahinter die Quelle:
+ * Wiki-Datum oder YouTube-Kennung mit Zeitpunkt. Was Adam gesagt hat, zitiert ein Zuschauer in „…“.
+ */
+export const MARKT_CHAT = {
+  Bochum: [
+    'Bochum! Hier war 2017 der allererste Weihnachtsmarkt bei SkylineTV LIVE 🎄', // Wiki 23.11.2017
+    'Bochum 2017: Der Weihnachtsmann kommt geflogen, mit fast 15 Minuten Verspätung 🎅🚆', // iuLY_5R3ZRc 3:07
+    'Gebrannte Mandeln in Bochum 2017: „Was ist denn das für eine geile Quittung hier?“ 🧾🥜', // iuLY_5R3ZRc 1:37
+  ],
+  Krakau: [
+    'Krakau 2017: der erste Weihnachtsmarkt von SkylineTV LIVE im Ausland 🎄🇵🇱', // Wiki 27.11. und 14.12.2017
+    'Schneeregen in Krakau, Adam als Wirt: „Heute den ganzen Tag 2 Grad, holen Stühle raus“ 🪑🥶', // p99TA1oYoVY 15:05
+  ],
+  Gifhorn: [
+    'Da steht er! „Kleinster Weihnachtsmarkt Deutschlands und einziger mit Full-HD-Livestream“ 🎄', // QFg1HIviH9Q 9:20
+    'Eine Hütte, ein Schild, fertig: So gründete Adam 2018 in Gifhorn einen Weihnachtsmarkt 🎄', // QFg1HIviH9Q 0:11
+    'Glühwein kalt, Teelicht gratis, Standort Hundewiese: Adams Weihnachtsmarkt in Gifhorn 💩🎄', // QFg1HIviH9Q 10:42, 11:27
+  ],
+  Magdeburg: [
+    'Aufgabe in Magdeburg 2018: „Ich habe den Elch gefunden, das macht mich sehr froh“ 🫎', // f5Xm8FcgHcM 6:31
+    'Magdeburg 2018: Adam sucht Glühwein für 1,50 €. Der Preis stimmte, halt letztes Jahr 😂', // f5Xm8FcgHcM 5:16
+    'Aufgabe in Magdeburg: am Kartoffelstand eine Minute mit Fremden über Kartoffeln reden 🥔', // f5Xm8FcgHcM 12:07
+    'Riesenrad in Magdeburg 2018: „Fahren wir jetzt irgendwie fünf Mal im Kreis oder was?“ 🎡😂', // f5Xm8FcgHcM 15:07
+    'Zweiter Feiertag 2019: Andere essen Reste, Adam streamt vom Weihnachtsmarkt in Magdeburg 🎄', // Wiki 26.12.2019
+  ],
+  'Timmendorfer Strand': [
+    'Da liegt Pappe unterm Baum! So einen Karton zum Reinspringen bekam Adam 2018 geschenkt 📦🎄', // wgC-bHSNANk 9:35
+    '„Macht die verdammte Tüte auf!“ Der Chat 2018 an der Losbude in Timmendorfer Strand 🎁😤', // wgC-bHSNANk 17:15
+  ],
+  Hannover: [
+    'Weihnachtsmarkt Hannover 2023: Adam sucht Abiturienten. Zwischen Glühwein und Lebkuchen 🎓', // Wiki 30.11.2023
+    'Hannover 2019 und 2023: beide Male Weihnachtsmarkt, beide Male mit Elti als Guide 🧢🎄', // Wiki 28.11.2019, 30.11.2023
+  ],
+  Kiel: [
+    'Kiel 2024: „Weihnachtsmarkt am Morgen“. Um kurz vor elf ist Glühwein noch Frühstück ☕🎄', // Wiki 30.11.2024
+    'Dreimal Weihnachtsmarkt in Kiel: 2019, 2024 und 2025. Adam weiß, wo die Waffel wohnt 🧇', // Wiki 05.12.2019, 30.11.2024, 21.11.2025
+  ],
+  Innsbruck: [
+    'Erst Innsbruck, am Tag danach Salzburg: Adams Weihnachtsmarkt-Doppelpack 2019 🎄🇦🇹', // Wiki 12.12. und 13.12.2019
+  ],
+  Salzburg: [
+    'Weihnachtsmarkt in Salzburg: 2019 war der Stream nur für VIPs, heute dürfen alle mit 🎄😎', // Wiki 13.12.2019
+    '„Weihnachtsmarkt der Mozartstadt“ hieß der Stream 2019. In Full HD statt in D-Dur 🎶', // Wiki 13.12.2019
+  ],
+  Mannheim: [
+    'Ende 2019 jeden Donnerstag ein Weihnachtsmarkt: Hannover, Kiel, Innsbruck, Mannheim 🎄📅', // Wiki 28.11., 05.12., 12.12., 19.12.2019
+  ],
+  Bremen: [
+    'Weihnachtsmarkt in Bremen, Kleingeld übrig? Adam warf es 2019 nachts ins Bremer Loch 🪙🕳️', // Wiki 21.12.2019
+  ],
+  Cuxhaven: [
+    '„Eisbrecher“ heißt in Cuxhaven Glühwein mit Rum. Mini Adam fährt, der kriegt Kinderpunsch 🧃', // Wiki 02.01.2020
+    'Cuxhaven hat Ausdauer: Am 2. Januar 2020 streamt Adam dort noch vom Weihnachtsmarkt 🎄💪', // Wiki 02.01.2020
+  ],
+  Fulda: [
+    'Weihnachtsmarkt Fulda 2021: erst rausgeworfen, zwei Wochen später zum Glühwein eingeladen 🎄', // Wiki 02.12. und 16.12.2021
+    'Fulda 2021, Punsch mit der Stadt. Adam: „Ich muss heute noch fahren.“ Mini Adam auch 🚗🧃', // YarNwfndf4Y 1:57
+    '[regen] „Der nasseste Weihnachtsmarkt-Besuch“ hieß der Stream 2023 in Fulda. Heute Teil zwei ☔🎄', // Wiki 23.12.2023
+  ],
+  'Bad Hersfeld': [
+    'Streamtitel 2021 in Bad Hersfeld: „Glühwein trinken“. Selten war ein Plan so klar 🎄', // Wiki 09.12.2021
+  ],
+  Berlin: [
+    'Berlin 2022: Adam braucht „dringend für meinen Chat einen Stern“. Zahlt auch mit Yen ⭐💴', // rJJsTw6PGz8 4:16
+    'Dumplings aus! Adam 2022 in Berlin: „Ich bin über 200 Kilometer gefahren.“ Also zurück 🥟😂', // rJJsTw6PGz8 8:49
+    'Berlin 2022: „Verfügen Sie über sogenannte Ladenhüter?“ Adam nimmt eine Schokobanane 🍌', // rJJsTw6PGz8 10:28
+  ],
+  Bludenz: [
+    'Bludenz! Adam 2022: „Da können wir uns einen sehr, sehr urigen Weihnachtsmarkt angucken“ ⛰️🎄', // ynuKJTaPL-g 0:32
+  ],
+  Feldkirch: [
+    'Krampusse auf dem Weihnachtsmarkt Feldkirch, so war\'s 2022. Chat, heute brav sein 👹', // ynuKJTaPL-g 7:58
+    'Feldkirch, Adam an der Bude: „Ihr müsst euch mit Gewalt was aussuchen.“ Budget: 5 € 😂', // ynuKJTaPL-g 7:18
+  ],
+  'Rüdesheim': [
+    'Millionenquiz Rüdesheim 2022: „Adam, du kannst ruhig 200 € ausgeben.“ Danke, Chat 💸😂', // KFcfbK3_UnU 15:30
+    'Rüdesheim 2022, der Zug ist nur für Kinder. Adam: „Aber ich bin nicht so groß“ 🚂😂', // KFcfbK3_UnU 3:02
+  ],
+  Lissabon: [
+    'Mittwoch Lissabon, Donnerstag Leipzig, Freitag Köln: Adams Woche vor Weihnachten 2022 🧳🎄', // Wiki 21., 22. und 23.12.2022
+  ],
+  Leipzig: [
+    'Leipzig 2022: Weihnachtsmarkt und Zugfahrt in einem Stream, über fünf Stunden am Stück 🚆🎄', // Wiki 22.12.2022
+  ],
+  'Köln': [
+    'Köln 2022: Adam steht am Dom und sucht den Weihnachtsmarkt. Der war einmal um die Ecke ⛪🎄', // Wiki 23.12.2022
+    '23. Dezember 2022: Andere kaufen Geschenke, Adam streamt vom Weihnachtsmarkt in Köln 🎁😅', // Wiki 23.12.2022
+  ],
+  'Frankfurt am Main': [
+    'Weihnachtsmarkt Frankfurt 2023: Der DJ spielt Adams Musikwünsche. Am 12. November! 🎧🎄', // Wiki 12.11.2023
+    '„Der frühste Weihnachtsmarkt“: Frankfurt, 16. November 2024. Warten kann Adam nicht 🎄', // Wiki 16.11.2024
+  ],
+  Hamburg: [
+    'Hamburg 2023: „Wie TOS ist der Weihnachtsmarkt auf der Reeperbahn?“ Mods, Augen zu 🙈🎄', // Wiki 17.11.2023
+    'Erster Advent 2024 in Hamburg: erst Weihnachtsmarkt, dann Gewinnshow. Gute Reihenfolge 🎄🎬', // Wiki 01.12.2024
+  ],
+  'Düsseldorf': [
+    'Weihnachtsmarkt Düsseldorf 2023: Adam im Riesenrad, natürlich in der VIP-Gondel 🎡😎', // Wiki 25.11.2023
+  ],
+  Schlitz: [
+    'Zweiter Advent 2023: Andere zünden zwei Kerzen an, Schlitz eine mit 42 Metern 🕯️🎄', // Wiki 10.12.2023
+  ],
+  Funchal: [
+    'Adams Englisch in Funchal: „first time in life Christmas market when hot“ ☀️🎄', // aW3LTbZewEs 10:31
+    'Funchal, am Stand: „Ich suche ein progressives Geschenk.“ Es wurden Croissant-Ohrringe 🥐', // aW3LTbZewEs 8:52
+  ],
+  Braunschweig: [
+    'Braunschweig 2024: Weihnachtsmarkt mit Eisbahn. Adam fährt da ohne Assistenzsysteme ⛸️🎄', // Wiki 24.11.2024
+  ],
+  Helgoland: [
+    'Weihnachtsmarkt mitten im Meer: Auf Helgoland war Adam 2024 über sechs Stunden live 🎄🌊', // Wiki 14.12.2024
+  ],
+  Speyer: [
+    'Weihnachtsmarkt Speyer, außen herum ist alles frei: „Ich nenne es auch VIP Fast Lane“ 😎', // 5UPO34y5bkY 1:42
+    'Speyer, „fast schon rekordverdächtig“: Adam trifft den dritten oder vierten Crêpe-Stand 🥞', // 5UPO34y5bkY 13:27
+  ],
+  Essen: [
+    'Der Baum steht still? 2 € einwerfen! So war\'s 2025 auf dem Weihnachtsmarkt in Essen 🎄💶', // nhZaoI9wXOE 1:58
+    '„Breaking News … der Baum dreht sich.“ Essen 2025, mit 0,02 km/h 🎄🌀', // nhZaoI9wXOE 7:13, 8:18
+    'Adams Idee für den Drehbaum in Essen: „mit jeden 2 € einfach ein km/h schneller“ 🎄💨', // nhZaoI9wXOE 11:13
+  ],
+  'Nürnberg': [
+    'Christkindlesmarkt! 2025 wollte Adam in Nürnberg jeden Glühwein testen. Mini Adam fährt 🧃🎄', // Ku4PjFMt8CM (Titel)
+    '„Meine These ist nämlich, dass mit Amaretto eh alles gut schmeckt.“ Adam in Nürnberg ☕🎄', // Ku4PjFMt8CM 0:26
+    'Adams Frage in Nürnberg: Was braucht mehr Strom, die Lichterkette oder der Glühwein? 💡🎄', // Ku4PjFMt8CM 0:11
+  ],
+};
+/** … und auf jedem Weihnachtsmarkt. */
+export const MARKT_CHAT_ALLE = [
+  'Mitleidskauf-Regel: Wer am Stand drei Stunden nichts eingenommen hat, bei dem kauft Adam ❤️', // KFcfbK3_UnU 20:43
+  'Weihnachtsmarkt-Marathon heißt das bei SkylineTV LIVE. Mini Adam läuft ihn im Tesla 🏃🚗🎄', // hTPANuVQmSE 0:00
+  'Weihnachtsmarkt! Mini Adam bleibt lieber bei Kinderpunsch, der muss heute noch fahren 🧃🎄', // YarNwfndf4Y 0:32, 1:57
+];
+
+const AM_MARKT = /Weihnachtsm[aä]rkt|Weihnachtsbaum|Drehbaum/;
+/** Die Zeilen des Orts key für den Chat am Markt: die eigenen und die des Ortsgedächtnisses, die davon erzählen. */
+export function marktChat(key) {
+  return [...(MARKT_CHAT[key] ?? []), ...(ORT_CHAT[key] ?? []).filter((l) => AM_MARKT.test(l))];
+}

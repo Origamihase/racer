@@ -16,6 +16,7 @@ import { BAHN, NIEDRIG_BIS, SCHILD, WEGWEISER, modellBauten, modellBelegt, model
 import { riverSpan, riverHits, riverAt, riverAlong, riverCross } from '../../map/rivers.js';
 import { passOf } from './brunnenpass.js';
 import { extraVariant, EXTRA_VARIANTS, variantName } from './nebenbrunnen.js';
+import { planMarkt, marktBausteine } from './weihnachtsmarkt-plan.js';
 
 // Ortsprofil und Brunnenauswahl stehen in ortsprofil.js (darauf baut auch brunnenpass.js); hier weitergereicht
 export { sizeOf, regionOf, profileOf, SPECIAL, FOUNTAIN_R, STYLE_KINDS, OWN_KIND, fountainChoices, ownKind, hashKey, isModellstadt };
@@ -440,8 +441,10 @@ export function fanSpot(plan, ext) {
   const sq = plan.squares[0];
   const f = plan.fountains[0];
   if (!sq || !f) return null;
-  const solid = plan.items.filter((it) => it.fp && it.fp.h > FAN_CLEAR && !/^(pavement|plaza)/.test(it.name)).map((it) => aabb(it.fp));
   const x0 = STREET.curbR + sq.d0;
+  // (gesucht wird nur auf dem Platz: Was nicht dorthin reicht, steht nie im Weg)
+  const hof = [x0, STREET.curbR + sq.d1, -sq.u1, -sq.u0];
+  const solid = plan.items.filter((it) => it.fp && it.fp.h > FAN_CLEAR && !/^(pavement|plaza)/.test(it.name)).map((it) => aabb(it.fp)).filter((a) => touches(a, hof));
   const home = [x0 + 2.2, sq.u1 - 4.5];
   let best = null;
   let bestD = Infinity;
@@ -460,6 +463,8 @@ export function fanSpot(plan, ext) {
 }
 // so hoch darf etwas sein, in dem die Fangruppe stehen darf (Pflaster, Beet, Tauben)
 const FAN_CLEAR = 0.3;
+/** Grundfläche der Fangruppe (city.js fanExt, aufgerundet), wo der Plan ihr einen Platz lässt (weihnachtsmarkt-plan.js). */
+export const FAN_RAUM = [-0.35, 2.5, -3.9, 3.7];
 const touches = (a, b) => a[0] < b[1] - 0.05 && b[0] < a[1] - 0.05 && a[2] < b[3] - 0.05 && b[2] < a[3] - 0.05;
 /** Liegt der Punkt (x, z) im gedrehten Grundriss f, um pad erweitert (pad < 0: so weit innen)? */
 function imGrundriss(f, x, z, pad = 0) {
@@ -622,7 +627,8 @@ export function sightDistance(plan, f, max = 120) {
  * Plant einen Ort. place = { key, name, cc, pop, n, lat? }, opts = { len, seed, goal (u des Ziels), infoOf(name),
  * landmarks ([{ name, slot }] aus landmarkFor), signName (Name auf dem Ortsschild, Standard signName(place.name)),
  * nextName (nächster Ort, klein unter dem Ortsende-Schild), charge ({ u, kind, stop }: ein Ladepark rechts, Abschnitt 1c;
- * dann plan.charge = { u, x, kind, park }) }. Für den Straßenbau, der Fahrbahn, Bordstein und Gehweg
+ * dann plan.charge = { u, x, kind, park }), markt (Weihnachtsmarkt auf dem Hauptplatz: marktOf in data-weihnachtsmarkt.js;
+ * dann plan.markt, siehe weihnachtsmarkt-plan.js) }. Für den Straßenbau, der Fahrbahn, Bordstein und Gehweg
  * selbst baut: mainKind (Art des Hauptbrunnens, z. B. goalKind(place)), pavement: false (keine Gehwegkacheln),
  * signs: false (keine Ortsschilder) und island = { u, x, y, r, ry, u0, u1, kerb(u) }: der Hauptbrunnen steht auf einer
  * Insel mitten in der Straße (Mitte (x, −u), Höhe y, Drehung ry), die sich dafür von u0 bis u1 nach links weitet
@@ -640,6 +646,8 @@ export function sightDistance(plan, f, max = 120) {
  */
 export function planTown(place, opts = {}) {
   const infoOf = opts.infoOf;
+  // (die Stücke des Weihnachtsmarkts, Abschnitt 9e, zuerst und ohne Wurf aus der Zufallsfolge des Spiels)
+  if (opts.markt) for (const name of marktBausteine(opts.markt)) (opts.stumm ?? ((f) => f()))(() => infoOf(name));
   const size = opts.size ?? sizeOf(place.pop ?? 0);
   const len = opts.len ?? TOWN_LEN[size];
   const rnd = rng(opts.seed ?? hashKey(place.key ?? place.name ?? 'Ort'));
@@ -1663,6 +1671,17 @@ export function planTown(place, opts = {}) {
       orte.push({ side, u });
     }
     keinBaumVor(orte, 12, 2.5, infoRest);
+  }
+  // --- 9e. Weihnachtsmarkt (opts.markt, data-weihnachtsmarkt.js) statt der Marktstände. Zuletzt und mit eigenem Zufall: Der
+  // übrige Ort bleibt Stück für Stück derselbe. Auch ihm gelten die Regeln von oben (Brunnen, Fluss, Stele, Masten, Walte)
+  if (opts.markt) {
+    const frei = (it) => !fountains.some((f) => sightBlockers({ items: [it] }, f).length) &&
+      !(river && inRiver(it, RIVER_CLEAR)) && !(st && steleBlockers({ items: [it] }, st, infoRest).length) &&
+      !(opts.poles || []).some((cm) => poleBlockers({ items: [it] }, cm, infoRest).length) &&
+      !touches(aabb(it.fp), [walteAt[0] - 0.6, walteAt[0] + 0.6, walteAt[2] - 0.6, walteAt[2] + 0.6]);
+    // (am Bordstein bleibt frei, was auch die Laternen freilassen: Einfahrt des Ladeparks und Ufer; dazu die Querstraßen)
+    const strasse = { u0: Math.min(sq.u0, isl?.u0 ?? sq.u0), u1: Math.max(sq.u1, isl?.u1 ?? sq.u1), len, leer: [...keep, ...gaps.map((g) => ({ side: g.side, u0: g.u, u1: g.u + g.breit }))] };
+    planMarkt(plan, opts.markt, { sq, uc, centre, md, rnd: rng(hashKey('Weihnachtsmarkt ' + (place.key ?? place.name ?? 'Ort'))), add, sx, toRoad, top, aabb, touches, frei, fans: () => !!fanSpot(plan, FAN_RAUM), infoOf: infoRest, strasse });
   }
   // (die Ampel kann den Sichtlinien zum Brunnen weichen: dann gibt es auch keine Ampel im Plan)
   if (plan.ampel && !plan.items.some((it) => it.name === 'countdownAmpel')) delete plan.ampel;

@@ -181,6 +181,8 @@ const NEU_POSES = {
   sign: { ...POSES.sign, ar: [0.22, 0.92, 0.36], al: [-0.22, 0.92, 0.36], reach: 0.97 }, // die Hände höher als die Haare: Das Gesicht bleibt frei
   film: { ...POSES.film, reach: 0.62 },
   play: { ...POSES.play, reach: 0.78 },
+  // Becher vor der Brust, der andere Arm hängt (Weihnachtsmarkt)
+  tasse: { ar: [-0.34, -0.28, 0.9], al: [-0.242, -0.957, 0.14], fr: [0.1, ANK, -0.01], fl: [-0.13, ANK, 0.09], dip: 0.012, reach: 0.55 },
 };
 
 /**
@@ -414,6 +416,14 @@ const beanie = (col) => (b, c, r, s) => {
   b.F.lathe(c[0], c[1] + r * 0.3, c[2], [[r * 1.1, 0], [r * 1.1, 0.07 * s]], mix(col, 0xffffff, 0.3), { seg: 9, top: false });
   b.F.ball(c[0], c[1] + r * 1.2, c[2], 0.07 * s, PAL.frame, { ws: 5, hs: 3 });
 };
+/** Rote Zipfelmütze mit weißem Saum, der Zipfel fällt zur Seite (die Verkäufer auf dem Weihnachtsmarkt). */
+const zipfelmuetze = (b, c, r, s) => {
+  const y = c[1] + r * 0.36;
+  const spitze = [c[0] + r * 1.12, y + r * 0.52, c[2] - r * 0.1];
+  tube(b.F, [[c[0], y, c[2]], [c[0] + r * 0.06, y + r * 0.7, c[2]], [c[0] + r * 0.5, y + r * 1.1, c[2] - r * 0.05], spitze], [r * 1.02, r * 0.72, r * 0.4, r * 0.16], PAL.red, { seg: b.lod === 0 ? 7 : 5 });
+  b.F.lathe(c[0], y - r * 0.12, c[2], [[r * 1.04, 0], [r * 1.18, r * 0.14], [r * 1.04, r * 0.3]], PAL.frame, { seg: b.lod === 0 ? 8 : 5, top: false });
+  b.F.ball(spitze[0], spitze[1], spitze[2], 0.08 * s, PAL.frame, { ws: 5, hs: 3 });
+};
 const strawHat = (b, c, r, s) => {
   const straw = 0xe9cf8a;
   b.F.lathe(c[0], c[1] + r * 0.5, c[2] - 0.02 * s, [[r * 1.7, 0], [r * 0.95, 0.05 * s], [r * 0.9, 0.2 * s], [0, 0.23 * s]], straw, { seg: 10, bottom: true, ks: [0.85, 0.95, 1, 1.05] });
@@ -604,10 +614,19 @@ const KINDS = {
   fan: { tints: [CLOTH[0], CLOTH[3], CLOTH[1], CLOTH[2], CLOTH[7]], poses: ['cheer', 'wave', 'film', 'signHallo', 'signDanke', 'signEhre', 'signLive'], p: { skin: SKIN[0], hair: { style: 'short', col: HAIR[0] }, pants: PANTS[3] } },
   fan2: { tints: [CLOTH[7], CLOTH[6], CLOTH[4], CLOTH[0]], poses: ['cheer', 'wave', 'film', 'signHallo', 'signDanke'], p: { skin: SKIN[2], hair: { style: 'pony', col: HAIR[0] }, pants: PANTS[1] } },
 };
+// Auf dem Weihnachtsmarkt (weihnachtsmarkt-plan.js): Gäste mit Bommelmütze und Schal, in der Haltung „tasse“ mit einem
+// Becher in der Hand, dazu wer hinter dem Tresen steht. Eigene Liste und eigene Art (kind 'advent', wie Walte), damit sie
+// außerhalb der Adventszeit niemand unter die Passanten mischt.
+const ADVENT = {
+  adventwirt: { tints: [0x3f7d55, 0x8a4a3a, 0x3f5f8a], poses: ['stand', 'wave'], p: { statur: 1.12, skin: SKIN[1], hair: { style: 'bald', col: HAIR[4] }, pants: PANTS[2], hat: zipfelmuetze, hatH: 0.32, apron: true, lean: true } },
+  adventmann: { tints: [0x4f6f9a, 0x6b5a4a, 0x3f7d55, 0x5a5f69], poses: ['stand', 'tasse'], p: { statur: 1.12, skin: SKIN[0], hair: null, pants: PANTS[1], hat: beanie(0x3f7d55), hatH: 0.14, schal: PAL.red, becher: 0x3f6fa8 } },
+  adventfrau: { tints: [0xb5523b, 0x8f5f9a, 0xd9b36a, 0x4f7f8f], poses: ['stand', 'tasse'], p: { statur: 0.98, skin: SKIN[2], hair: { style: 'bob', col: HAIR[2] }, dress: true, shoe: SHOE[3], hat: beanie(PAL.red), hatH: 0.14, schal: 0xf6e3b8, becher: PAL.red } },
+  adventkind: { tints: [CLOTH[3], CLOTH[0], CLOTH[1], CLOTH[7]], poses: ['stand', 'wave'], p: { s: 0.66, skin: SKIN[0], hair: null, pants: PANTS[3], shoe: SHOE[2], hat: beanie(0x3f8fd0), hatH: 0.14, schal: PAL.red } },
+};
 const SIGNS = { signHallo: 'f:hallo', signDanke: 'f:danke', signEhre: 'f:ehre', signLive: 'f:live' };
 
 function makePerson(b, kind, poseName, o = {}) {
-  const K = KINDS[kind];
+  const K = KINDS[kind] ?? ADVENT[kind];
   const sign = SIGNS[poseName];
   const pose = sign ? 'sign' : poseName;
   const p = { ...K.p, pose, arms: o.arms };
@@ -636,6 +655,17 @@ function makePerson(b, kind, poseName, o = {}) {
       bb.F.lathe(0, yB, 0, prof, PAL.frame, { seg: 6, a0: -0.95, a1: 0.95, top: false, sz, ks: [0.9, 1, 1.02, 1] });
     });
   }
+  if (K.p.schal) {
+    // Schal um den Hals, ein Ende hängt vorn über die Brust
+    extras.push((bb, P) => {
+      const s = P.s;
+      const { yK, yBr, R } = P.rumpf;
+      const r = R.kragen[0];
+      bb.F.lathe(0, yK - 0.05 * s, 0, [[r * 1.15, 0], [r * 1.62, 0.045 * s], [r * 1.2, 0.1 * s]], K.p.schal, { seg: bb.lod === 0 ? 8 : 5, top: false });
+      bb.xf([0.055 * s, yK, r * 1.35], [-0.12, 0, 0.12], 1, () => bb.F.box(0, yBr - yK - 0.1 * s, 0, 0.085 * s, yK - yBr + 0.1 * s, 0.03 * s, K.p.schal, { skip: 'k' }));
+    });
+  }
+  if (poseName === 'tasse') extras.push((bb, P) => bb.F.lathe(P.hands[0][0], P.hands[0][1] - 0.02, P.hands[0][2] + 0.045, [[0.042, 0], [0.052, 0.12]], K.p.becher, { seg: 6 }));
   if (K.p.vest) {
     extras.push((bb, P) => {
       const s = P.s;
@@ -689,6 +719,9 @@ function figurDefs() {
         make: (b) => makePerson(b, kind, pose),
       };
     }
+  }
+  for (const [art, K] of Object.entries(ADVENT)) {
+    for (const pose of K.poses) defs[art + '_' + pose] = { kind: 'advent', tints: K.tints, far: true, fade: 0.9, low: 0.84, make: (b) => makePerson(b, art, pose) };
   }
   // Walte (Memes, „Wo ist Walte?“): versteckt sich in manchen Folgen hinter dem Zielbrunnen und filmt mit dem Handy –
   // gelbe Mütze, grüne Jacke. Eine eigene Art (kind 'walte'), damit ihn keine Zufallswahl unter die Leute mischt; der

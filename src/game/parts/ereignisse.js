@@ -15,6 +15,7 @@ import { DS, STAPEL, kern } from '../durchsagen.js';
 import { places } from '../../map/graph.js';
 import { secLinks, seiten } from '../../map/linksverkehr.js';
 import { ORT_CHAT, LAND_CHAT } from '../../data-orte-chat.js';
+import { MARKT_ORTE, MARKT_CHAT_ALLE, marktChat, marktzeit } from '../../data-weihnachtsmarkt.js';
 import { untag } from './stream.js';
 import { SYNC_CODE } from '../synccode.js';
 import { estimateSpeech, FOLGE_HALTEN } from '../../speech.js';
@@ -41,6 +42,20 @@ function townHere(g) {
   const tr = g.world.trip ? g.world.trip() : null;
   const sec = tr && tr.section;
   return sec && sec.kind === 'stadt' ? sec.place : -1;
+}
+/**
+ * Am Weihnachtsmarkt: von so vielen Metern vor der Mitte des Brunnenplatzes, wo vom Fahrersitz aus Lichterketten, Schild
+ * und Hütten ins Bild kommen, bis so viele dahinter.
+ */
+export const MARKT_NAH = { vor: 110, nach: 40 };
+/** Der Weihnachtsmarkt (data-weihnachtsmarkt.js), an dem der Wagen gerade vorbeikommt: Schlüssel des Orts, '' ohne. */
+function marktHier(g) {
+  const tr = g.world.trip ? g.world.trip() : null;
+  const sec = tr && tr.section;
+  if (!sec || sec.kind !== 'stadt' || sec.spotS === undefined || !marktzeit(g.streamT)) return '';
+  const weg = sec.spotS - tr.s;
+  const key = placeKey(sec.place);
+  return weg < MARKT_NAH.vor && weg > -MARKT_NAH.nach && MARKT_ORTE[key] ? key : '';
 }
 /** Ist der Ort key das Navi-Ziel, oder fährt der Wagen gerade durch ihn? (die Orts-Stichworte der Memes) */
 const hier = (g, key) => (!!g.navi.target && placeKey(g.navi.target.place) === key) || placeKey(townHere(g)) === key;
@@ -284,6 +299,7 @@ export class EreignissePart {
     this.ortN = new Map();
     this.ortChatT = 0;
     this.ortCtx = null;
+    this.marktGesagt = ''; // Ort des Weihnachtsmarkts, zu dem der Chat zuletzt etwas geschrieben hat
   }
 
   /**
@@ -293,10 +309,14 @@ export class EreignissePart {
    * höchstens einmal je Stream. Ob ein Satz nur im Ort oder nur auf dem Weg dorthin passt, sagen die Stichworte
    * drin/unterwegs (FACTS). Ergebnis: die Zeile ohne Stichworte, '' wenn gerade keine dran ist. Gewürfelt wird mit dem
    * Zufall des Chats (chatRnd), das übrige Spiel merkt davon nichts.
+   *
+   * Kommt der Wagen an einem Weihnachtsmarkt vorbei, geht der vor, und die erste Zeile wartet auf keine Pause: Nach einer
+   * Viertelminute liegt er hinter ihm.
    */
   ortChat() {
     const O = ORTSGEDAECHTNIS;
-    if (this.t < this.ortChatT || this.chatRnd() >= O.share) return '';
+    const markt = marktHier(this);
+    if ((!markt || markt === this.marktGesagt) && (this.t < this.ortChatT || this.chatRnd() >= O.share)) return '';
     const here = townHere(this);
     const t = this.navi.target;
     const tgt = t && places[t.place] ? t.place : -1;
@@ -305,6 +325,8 @@ export class EreignissePart {
     const zielLand = tgt >= 0 && places[tgt].cc !== 'DE' ? places[tgt].cc : '';
     // [Zeilen, im Ort?, Pause danach, Schlüssel fürs Zählen]
     const wahl = [
+      [markt && marktChat(markt), true, O.drin, markt],
+      [markt && MARKT_CHAT_ALLE, true, O.drin, markt],
       [here >= 0 && ORT_CHAT[placeKey(here)], true, O.drin, placeKey(here)],
       [tgt >= 0 && tgt !== here && ORT_CHAT[placeKey(tgt)], false, O.ziel, placeKey(tgt)],
       [land && LAND_CHAT[land], true, O.ziel, land],
@@ -323,6 +345,7 @@ export class EreignissePart {
       this.ortUsed.add(line);
       this.ortN.set(key, n + 1);
       this.ortChatT = this.t + gap[0] + this.chatRnd() * (gap[1] - gap[0]);
+      this.marktGesagt = markt || this.marktGesagt;
       return untag(line);
     }
     return '';

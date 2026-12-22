@@ -8,6 +8,7 @@ import { PAL, CITY, mix, makeKit, textMaterial, textPanel, fitFont, FONT, compos
 import { bench, tub, ballTree, polster, aufKrone, spruce, lantern, blossom, flowerBed, bike, baumStamm, astZiele } from './parts.js';
 import { PAVES } from './steckbrief.js';
 import { frei } from './stil.js';
+import { weihnachtsmarkt } from './weihnachtsmarkt.js';
 import { CAR_TYPES } from '../../models/vehicles.js';
 import { ohneWurf } from '../../util.js';
 import { parkNetze } from '../../models/autobau.js';
@@ -247,7 +248,7 @@ const prop = (name, kind, make, o = {}) => {
     });
     return info;
   } : make;
-  defs[name] = { kind, far: o.far ?? true, fade: o.fade ?? 1.2, low: o.low ?? 0.82, tints: o.tints, make: m };
+  defs[name] = { kind, far: o.far ?? true, fade: o.fade ?? 1.2, low: o.low ?? 0.82, tints: o.tints, make: m, extras: o.extras };
 };
 
 // --- Boden: Gehweg- und Platzkacheln (8 m), lückenlos aneinanderzulegen ------------------------------------------
@@ -1146,67 +1147,8 @@ prop('cafeSet', 'market', (b) => {
   return { w: 2.9, d: 2.9, h: 2.55, r: 1.45 };
 }, { tints: [PAL.awning[0], PAL.awning[1], PAL.awning[2], PAL.awning[3]] });
 
-// --- Weihnachtsmarkt -----------------------------------------------------------------------------------------------
-prop('xmasHut', 'market', (b) => {
-  const { F, G, L } = b;
-  const near = b.lod === 0;
-  const w = 3.2;
-  const d = 2.4;
-  const h = 2.3;
-  F.rbox(0, 0, -d / 2, w, h, d, 0.08, CITY.wood, { seg: 2, prof: [[0, 0], [0, h]], top: false, ks: [0.86, 1] });
-  if (near) for (let y = 0.3; y < h; y += 0.3) G.rect(0, y, 0.004, w - 0.16, 0.025, CITY.woodDark, { k: 0.9 });
-  // Satteldach mit „Schnee“ und Lichterkette
-  b.at(0, 0, -d / 2, Math.PI / 2, () => F.extrude([[-d / 2, h], [d / 2, h], [0, h + 1.0]], -w / 2 + 0.01, w / 2 - 0.01, CITY.wood, { sides: false }));
-  b.gable(0, h, -d / 2, w, d, 1.0, CITY.woodDark, { axis: 'x', oe: 0.5, og: 0.25, t: 0.14 });
-  b.gable(0, h + 0.1, -d / 2, w, d, 1.0, PAL.frame, { axis: 'x', oe: 0.42, og: 0.27, t: 0.06, ridge: false });
-  // offene Verkaufsklappe, Tresen, Ware
-  F.rbox(0, 0.95, 0.12, w - 0.5, 0.08, 0.36, 0.04, CITY.woodDark, { seg: 2 });
-  G.rect(0, 1.0, 0.004, w - 0.6, 1.0, mix(CITY.ink, 0x8a5a3c, 0.35));
-  b.xf([0, 2.05, 0.05], [-1.0, 0, 0], 1, () => F.box(0, 0, 0, w - 0.5, 0.05, 1.1, CITY.wood));
-  if (near) {
-    for (let i = 0; i < 9; i++) L.ball(-1.5 + i * 0.375, h + 0.32 - Math.sin((i / 8) * Math.PI) * 0.12, 0.62, 0.045, [LIT.warm, LIT.red, LIT.warm][i % 3], { ws: 5, hs: 3, flat: true });
-    for (let i = 0; i < 5; i++) F.lathe(-1.0 + i * 0.5, 1.03, 0.15, [[0.08, 0], [0.09, 0.14], [0.06, 0.15]], [PAL.red, PAL.frame, 0x3f7d55][i % 3], { seg: 8 });
-    // Herz aus Lebkuchen
-    b.at(0, 1.55, 0.03, 0, () => {
-      const pts = [];
-      for (let i = 0; i < 20; i++) {
-        const t = (i / 20) * TAU;
-        pts.push([0.018 * 16 * Math.sin(t) ** 3, 0.018 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))]);
-      }
-      G.extrude(pts, 0, 0.04, 0xb8703c, { crease: 0.3 });
-    });
-    for (const s of [-1, 1]) F.ball(s * 1.3, h + 1.0, -d / 2 + s * 0.6, 0.18, CITY.leafDark, { ws: 7, hs: 4, sy: 0.6 });
-  }
-  return { w: w + 0.6, d: 3.6, h: h + 1.2 };
-}, { shift: 1.2 });
-prop('xmasTree', 'tree', (b) => {
-  const { F, L } = b;
-  const near = b.lod === 0;
-  F.rbox(0, 0, 0, 1.4, 0.5, 1.4, 0.12, CITY.woodDark, { seg: 2, prof: [[0, 0], [0, 0.5]] });
-  F.cyl(0, 0.5, 0, 0.18, 0.14, 1.0, PAL.trunk, { seg: 6 });
-  const tiers = [[2.6, 1.3, 3.2], [2.1, 3.2, 2.9], [1.55, 5.0, 2.6], [1.0, 6.6, 2.3]];
-  for (const [r, y, h] of tiers) F.lathe(0, y, 0, [[r, 0], [r * 0.82, h * 0.12], [0.02, h]], PAL.conifer[0], { seg: near ? 14 : 8, bottom: true, ks: [0.8, 0.9, 1.1], g: [0.8, 1.1] });
-  // Stern
-  const pts = [];
-  for (let i = 0; i < 10; i++) {
-    const a = (i / 10) * TAU;
-    const r = i % 2 ? 0.18 : 0.42;
-    pts.push([Math.sin(a) * r, 9.2 + Math.cos(a) * r]);
-  }
-  F.extrude(pts, -0.06, 0.06, CITY.gold, { crease: 2 });
-  if (near) {
-    // Kugeln und Lichter in Spiralen
-    for (let i = 0; i < 36; i++) {
-      const t = i / 36;
-      const y = 1.6 + t * 7.0;
-      const r = 2.5 * (1 - t) + 0.25;
-      const a = t * 18 + i * 0.4;
-      if (i % 3 === 0) F.ball(Math.sin(a) * r, y - 0.1, Math.cos(a) * r, 0.16, [PAL.red, CITY.gold, 0x3f8fd0, 0xf4a6c0][i % 4], { ws: 8, hs: 5 });
-      else L.ball(Math.sin(a) * r * 0.98, y, Math.cos(a) * r * 0.98, 0.06, LIT.warm, { ws: 5, hs: 3, flat: true });
-    }
-  }
-  return { w: 5.4, d: 5.4, h: 9.7, r: 2.7 };
-});
+// --- Weihnachtsmarkt (weihnachtsmarkt.js) ----------------------------------------------------------------------------
+weihnachtsmarkt(prop);
 
 // --- Rummel --------------------------------------------------------------------------------------------------------
 prop('snackBooth', 'fair', (b) => {
