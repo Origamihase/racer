@@ -231,7 +231,9 @@ export class StreamPart {
         this.stats.subs += gift ? e.count : 1;
         if (gift) this.fans.gifts[name] = (this.fans.gifts[name] || 0) + e.count;
         this.eco.donated(e.amount);
-        this.burst(gift ? CHAT.subGift : CHAT.sub, gift ? Math.min(3, 1 + e.count) : randInt(1, 2), 2.5);
+        // („Neues Abo!“ ruft der Chat nur zu einem neuen, „Verlängert!“ nur zu einer Verlängerung)
+        const rufe = gift ? CHAT.subGift : [...CHAT.sub, ...(e.kind === 'resub' ? CHAT.resub : CHAT.subNeu)];
+        this.burst(rufe, gift ? Math.min(3, 1 + e.count) : randInt(1, 2), 2.5);
         break;
       }
       case 'vip': {
