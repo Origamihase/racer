@@ -83,9 +83,12 @@ export const STAMM = [
 export const STAMM_LINES = {
   // Gruß beim Vorbeischauen: erst zum ersten Mal da · wieder ({n}: Streams, {m}: Monate) · letzter ({last}: der zuletzt
   // gemeinsam besuchte Ort) · orte ({ort}: einer davon)
+  // (erst: ein Satz für jeden, der kommen kann, stamm.js STAMM_CFG.come. „Endlich mal live dabei“: Tim aus Magdeburg, im
+  // Stream zum ersten Mal live dabei, „vorher auf Zeit nie geschafft“, youtu.be/AMnB8bdbpdM, 1:06:56)
   hallo: {
     erst: ['Zum ersten Mal hier, aber bestimmt nicht zum letzten Mal 👋', 'Hab gerade abonniert. Was ist BrunnenTV?? 😄',
-      'Neu hier! Mein Kumpel sagt, hier gibt es Brunnen.', 'Hallo! Erster Stream für mich, ich bin gespannt 🤩'],
+      'Neu hier! Mein Kumpel sagt, hier gibt es Brunnen.', 'Hallo! Erster Stream für mich, ich bin gespannt 🤩',
+      'Endlich mal live dabei! Vorher hab ich es zeitlich nie geschafft 🥳'],
     wieder: ['Stream Nummer {n} für mich! 🫡', 'Wieder da! {m} Monate dabei und kein bisschen müde', 'Bin wieder da, hab ich was verpasst?',
       'Hallo Mini Adam! Das ist schon mein {n}. Stream 🥳', '{m} Monate Abo und immer noch Gänsehaut beim Intro'],
     letzter: ['Letztes Mal ging es bis {last}. Wohin heute?', 'Seit {last} hab ich auf diesen Stream gewartet!',

@@ -15,7 +15,7 @@
 //   5. Abos: Zu einer Verlängerung schreibt niemand „Neues Abo!“ und zu einem neuen Abo niemand „Verlängert!“ (22.12.2026).
 //   node tools/wiederholung-test.mjs
 import { makeStream, DRIVERS } from './stream-sim.mjs';
-import { Stammgaeste } from '../src/game/stamm.js';
+import { STAMM_CFG, Stammgaeste } from '../src/game/stamm.js';
 import { CHAT, STAMM_LINES } from '../src/data.js';
 import { FANCLUB } from '../src/game/spezialfolgen.js';
 import { FLEETBALL, GLUECKSRAD } from '../src/data-memes.js';
@@ -98,8 +98,8 @@ const ok = (cond, msg) => {
     }
   }
   ok(doppelt === 0, `Stammgäste: in ${doppelt} von 800 Streams grüßen zwei mit demselben Satz (${beispiel})`);
-  // (still bleibt nur, wer keinen freien Satz mehr hätte: höchstens einer je Stream, und nur, wenn mehr kommen als Sätze)
-  ok(still > 0 && still < 400, `Stammgäste: ${still} Streams mit einem stillen Stammgast – erwartet nur die mit mehr Erstbesuchern als Sätzen (${STAMM_LINES.hallo.erst.length})`);
+  // (still bliebe, wer keinen freien Satz mehr fände: Für jeden, der kommen kann, gibt es seit R62-R6 einen ersten Gruß)
+  ok(still === 0, `Stammgäste: ${still} Streams mit einem stillen Stammgast (höchstens ${STAMM_CFG.come[1]} zum ersten Mal da, ${STAMM_LINES.hallo.erst.length} erste Grüße)`);
 }
 
 // --- 3. Glücksrad, Fanclub, gekaufte Hupe -------------------------------------------------------------------------
