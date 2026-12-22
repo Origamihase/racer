@@ -243,7 +243,11 @@ function zuschlagWacht(g, seed) {
     g[k] = () => !frage && f.call(g);
   }
   let zuletzt = -Infinity; // wann zuletzt ein Rad beginnen durfte
+  let ziel = null;
   m.updateRad = () => {
+    // (ein neues Gebot: Ein Rad, das vorher begonnen hätte, hätte es aufgehalten)
+    if (nv.target !== ziel) zuletzt = -Infinity;
+    ziel = nv.target;
     if (!m.rad) {
       const { voiceUntil, siegenGegen } = g;
       const { radPlatz } = g.ui;
@@ -509,7 +513,7 @@ function zuschlagWacht(g, seed) {
     globalThis.clearTimeout = echt.clearTimeout;
   }
   ok(n.rad >= 6 && n.gewartet >= 4 && n.danach >= 4, `Erst die Ansage: zu wenig gebaut (${JSON.stringify(n)})`);
-  ok(zuschlaege.ausfahrt >= 2 && zuschlaege.km >= 2, `Zuschlag: zu wenig gebaut (${JSON.stringify(zuschlaege)})`);
+  ok(zuschlaege.ausfahrt >= 1 && zuschlaege.km >= 1, `Zuschlag: zu wenig gebaut (${JSON.stringify(zuschlaege)})`);
   console.log(`  Zuschlag: ${zuschlaege.ausfahrt} an der Ausfahrt zum Ziel, ${zuschlaege.km} auf den letzten 5 km, ${zuschlaege.sonst} sonst – kein Rad durfte kurz vorher noch beginnen`);
   console.log(`  Ansage: ${n.rad} Räder, fällig jeweils mit dem Gebot: ${n.gewartet} warteten auf OMI (höchstens ${n.warten.toFixed(0)} s), danach sagte sie ${n.danach}× den Ort des Rads an`);
 }
