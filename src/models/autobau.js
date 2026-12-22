@@ -24,6 +24,7 @@
 //   soll die Kante hart bleiben, etwa zwischen Haube und Scheibe).
 import * as THREE from 'three';
 import { TEIL, paletteUv, teilFarbe, SCHILD_FELD_ANTEIL } from './fernform.js';
+import { LACK } from '../curve.js';
 import { lerp } from '../util.js';
 
 /** Flächen, die schärfer als so viele Grad abknicken, behalten eine harte Kante (eigene Ecken je Seite). */
@@ -690,8 +691,8 @@ export const netzZahlen = (g) => ({ dreiecke: (g.index ? g.index.count : g.attri
 /**
  * Geparktes Auto für den Stadtbaukasten (world/kit/street.js): dieselbe Form, Farben als Ecken-Farben (Lack weiß, die
  * Instanzfarbe färbt ihn), Lichter aus (Rückleuchten dunkelrot, Scheinwerfer grau, LAMP_OFF). Liefert drei Netze ohne
- * Index: lack (für den Eimer mit Instanzfarbe), glas (glänzend) und rest. grob = true liefert die Fernform (Baukasten-
- * Fassung lod 1).
+ * Index: lack (für den Eimer mit Instanzfarbe, in der Fläche als Lack vermerkt), glas (glänzend) und rest. grob = true
+ * liefert die Fernform (Baukasten-Fassung lod 1).
  */
 export function parkNetze(p, lampen, grob = false) {
   const geo = autoNetz(bauplan(p, grob));
@@ -725,5 +726,7 @@ export function parkNetze(p, lampen, grob = false) {
     g.setAttribute('color', new THREE.Float32BufferAttribute(liste.flatMap((e) => e.slice(6, 9)), 3));
     return g;
   };
-  return { lack: bau(teile.lack), glas: bau(teile.glas), rest: bau(teile.rest) };
+  const lack = bau(teile.lack);
+  lack.userData.form = LACK;
+  return { lack, glas: bau(teile.glas), rest: bau(teile.rest) };
 }

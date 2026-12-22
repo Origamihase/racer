@@ -2,7 +2,7 @@
 // Mittelleitplanke, Schutzplanken, Leitpfosten und die leuchtende „freigeschaltete“ linke Spur.
 // Alles liegt im Kamera-Raum (Spieler bei z = 0) und wird per Textur-Offset bzw. Modulo verschoben.
 import * as THREE from 'three';
-import { W, CURVE_GLSL, curveUniforms } from '../curve.js';
+import { W, CURVE_GLSL, curveUniforms, sunUniforms } from '../curve.js';
 import { ROAD, roadTexture, grassTexture, guardrailTexture } from '../textures.js';
 
 export const MEDIAN_X = -9.0; // Mitte der Mittelleitplanke
@@ -36,6 +36,115 @@ export function asphaltKorn(m, nu, nv = nu) {
   vec2 kornUv = vMapUv * vec2( ${nu.toFixed(1)}, ${nv.toFixed(1)} );
   float korn = 0.7 * texture2D( uCloudTex, kornUv ).g + 1.5 * texture2D( uCloudTex, kornUv.yx * 4.0 + 0.3 ).g - 1.1;
   diffuseColor.rgb *= 1.0 + korn * mix( 0.42, 0.14, smoothstep( 0.25, 0.5, diffuseColor.g ) );`);
+  };
+  return m;
+}
+/**
+ * Pfützen (22.12.2026; vorher wurde der Asphalt im Regen nur überall gleich dunkler und glatter): Das Wasser steht in
+ * flachen Mulden, längs der Fahrt gestreckt. Dort ist die Fahrbahn dunkel und spiegelt den Himmel, Tropfen ziehen Ringe.
+ * Die Mulden liegen fest auf der Straße: quer nach der eigenen Lage der Fahrbahn, längs nach Metern der Fahrt (uNassS,
+ * wiederholt sich nach WEG Metern). Zwei Lagen der Wolkenkachel (curve.js uCloudTex) verschieden groß übereinander, der
+ * Rand ausgefranst mit der Struktur der Oberflächen. uNass: Nässe 0 … 1, trocken kostet das nichts.
+ */
+const PFUETZE = { a: [12, 36], b: [17, 50], rand: [6.2, 9], fransen: 0.1, ab: 0.475, bis: 0.62, dunkel: 0.55, rau: 0.05 };
+const NASS_WEG = 900;
+/** So viele Laternen spiegeln sich höchstens gleichzeitig in der nassen Fahrbahn (die nächsten). */
+export const LATERNEN_MAX = 16;
+export const nassUniforms = {
+  uNass: sunUniforms.uNass, uNassS: { value: 0 }, uNassT: { value: 0 },
+  uLaternenN: { value: 0 }, uLaternen: { value: Array.from({ length: LATERNEN_MAX }, () => new THREE.Vector4()) }, uLaternenFarbe: { value: new THREE.Color(1, 1, 1) },
+};
+const kehrwert = ([x, s]) => `vec2( ${(1 / x).toFixed(9)}, ${(1 / s).toFixed(9)} )`; // (genau: sonst springt der Rand der Pfützen alle WEG Meter)
+export const PFUETZEN_GLSL = /* glsl */ `
+uniform float uNass;
+uniform float uNassT;
+// Wie tief das Wasser an der Stelle p (quer, längs in Metern) steht: 0 nur feucht … 1 Pfütze
+float cwPfuetze( vec2 p ) {
+  float m = 0.5 * ( texture2D( uCloudTex, p * ${kehrwert(PFUETZE.a)}, -1.0 ).r + texture2D( uCloudTex, p * ${kehrwert(PFUETZE.b)} + 0.37, -1.0 ).r )
+    + ${PFUETZE.fransen.toFixed(2)} * ( texture2D( uCloudTex, p * ${kehrwert(PFUETZE.rand)} ).g - 0.5 );
+  return smoothstep( ${PFUETZE.ab.toFixed(2)}, ${PFUETZE.bis.toFixed(2)}, m - 0.4 * ( 1.0 - uNass ) );
+}
+// Neigung des Wassers durch die Ringe der Tropfen: je Feld von 60 cm einer nach dem anderen
+vec2 cwRinge( vec2 p ) {
+  p *= 1.7;
+  vec2 g = floor( p );
+  float n = fract( sin( dot( mod( g, 61.0 ), vec2( 12.9898, 78.233 ) ) ) * 4375.85453 );
+  float a = uNassT * 1.7 + n * 7.0;
+  float i = floor( a );
+  a -= i;
+  vec2 q = p - g - 0.5 - 0.5 * ( fract( n * vec2( 17.31, 31.73 ) + i * vec2( 0.371, 0.617 ) ) - 0.5 );
+  float r = length( q );
+  float w = r - 0.36 * a;
+  return q / max( r, 1e-3 ) * ( sin( w * 60.0 ) * smoothstep( 0.09, 0.0, abs( w ) ) * ( 1.0 - a ) );
+}`;
+/**
+ * Nachts ziehen die Laternen lange Streifen über die nasse Fahrbahn auf den Betrachter zu, in den Pfützen schmal und hell.
+ * Jeder Punkt der Fahrbahn rechnet dafür den Glanz der Laternen in der Nähe selbst (uLaternen: gebogene Lage in der Welt
+ * und Kraft, fx/spiegelung.js stellt sie je Bild): keine Lichtquelle, kein Durchgang, und nur nachts im Regen.
+ * auge: vom Punkt zum Auge, n: Normale der Fahrbahn, a: wie rau (0,04 Wasser … 0,2 feuchter Asphalt).
+ */
+export const LATERNEN_GLSL = /* glsl */ `
+uniform int uLaternenN;
+uniform vec4 uLaternen[${LATERNEN_MAX}];
+uniform vec3 uLaternenFarbe;
+vec3 cwLaternenGlanz( vec3 auge, vec3 n, float a ) {
+  vec3 v = normalize( auge );
+  float a2 = a * a;
+  float k = 0.0;
+  for ( int i = 0; i < uLaternenN; i++ ) {
+    vec3 l = uLaternen[ i ].xyz - cameraPosition + auge;
+    float r2 = dot( l, l );
+    vec3 h = l * inversesqrt( r2 ) + v;
+    float nh = max( dot( n, h ), 0.0 );
+    float q = 1.0 + ( a2 - 1.0 ) * nh * nh / dot( h, h );
+    k += uLaternen[ i ].w * a2 / ( q * q * r2 );
+  }
+  // je flacher der Blick, desto mehr spiegelt das Wasser
+  float nv = clamp( dot( n, v ), 0.03, 1.0 );
+  float f = 1.0 - nv;
+  float f2 = f * f;
+  return uLaternenFarbe * min( 0.15 * k * ( 0.04 + 0.96 * f2 * f2 * f ) / ( nv + 0.5 * a ), 3.0 );
+}`;
+/** Der Asphalt bekommt Pfützen, sobald es regnet (nach asphaltKorn, vor trockenPatch: Unter großen Dächern ist es trocken). */
+export function pfuetzen(m) {
+  const base = m.onBeforeCompile;
+  const key = m.customProgramCacheKey;
+  m.customProgramCacheKey = () => `${key.call(m)}|nass`;
+  m.onBeforeCompile = (sh, renderer) => {
+    base(sh, renderer);
+    Object.assign(sh.uniforms, nassUniforms);
+    sh.vertexShader = 'uniform float uNassS;\nvarying vec2 vNass;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+  vNass = vec2( position.x, uNassS - ( modelMatrix * vec4( position, 1.0 ) ).z );`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vNass;\n${PFUETZEN_GLSL}${LATERNEN_GLSL}`)
+      .replace('#include <roughnessmap_fragment>', /* glsl */ `#include <roughnessmap_fragment>
+  float pfuetze = 0.0;
+  if ( uNass > 0.0 ) {
+    pfuetze = uNass * cwPfuetze( vNass );
+    #ifdef CW_TROCKEN
+      pfuetze *= 1.0 - trockenK;
+    #endif
+    diffuseColor.rgb *= mix( 1.0, ${PFUETZE.dunkel.toFixed(2)}, pfuetze );
+    roughnessFactor = mix( roughnessFactor, ${PFUETZE.rau.toFixed(2)}, pfuetze );
+  }`)
+      .replace('#include <normal_fragment_maps>', /* glsl */ `#include <normal_fragment_maps>
+  if ( pfuetze > 0.02 ) {
+    float nah = 1.0 - smoothstep( 14.0, 34.0, length( vViewPosition ) );
+    if ( nah > 0.0 ) {
+      vec2 ringe = cwRinge( vNass ) * ( 0.16 * nah * pfuetze );
+      normal = normalize( normal + ( viewMatrix * vec4( ringe.x, 0.0, - ringe.y, 0.0 ) ).xyz );
+    }
+  }`)
+      .replace('#include <lights_fragment_end>', /* glsl */ `#include <lights_fragment_end>
+  if ( uLaternenN > 0 ) {
+    // (vom Bild in die Welt: mit der Kamera zurückgedreht; das Korn bricht den Streifen auf dem rauen Belag)
+    vec3 nW = normal * mat3( viewMatrix );
+    nW.xz += korn * mix( 0.12, 0.02, pfuetze );
+    float nass = uNass;
+    #ifdef CW_TROCKEN
+      nass *= 1.0 - trockenK;
+    #endif
+    reflectedLight.directSpecular += nass * cwLaternenGlanz( vViewPosition * mat3( viewMatrix ), normalize( nW ), mix( 0.16, 0.045, pfuetze ) );
+  }`);
   };
   return m;
 }
@@ -355,7 +464,7 @@ export class Road {
     this.delin = delin;
     this.group.add(delin);
     this.zoneU = { uXxlJ: { value: new THREE.Vector4(1e6, 0, 1e6, 0) }, uXxlClip: { value: new THREE.Vector2(-1e6, 1e6) }, uXxlBr: { value: Array.from({ length: BR_SLOTS / 2 }, () => new THREE.Vector4(1e6, 1e6, 1e6, 1e6)) }, uXxlG: { value: Array.from({ length: GAP_SLOTS / 2 }, () => new THREE.Vector4(1e6, 1e6, 1e6, 1e6)) } };
-    zonePatch(asphaltKorn(this.roadMat, 14, 26), 'road', this.zoneU, opts.zone);
+    zonePatch(pfuetzen(asphaltKorn(this.roadMat, 14, 26)), 'road', this.zoneU, opts.zone);
     zonePatch(this.grassMat, 'verge', this.zoneU, opts.zone && { ...opts.zone, verge: opts.verge });
     for (const m of [this.railMat, postMat, whiteMat, blackMat, reflMat]) zonePatch(m, 'rail', this.zoneU, opts.zone);
     this.posts.customDepthMaterial = zoneDepth(this.zoneU, opts.zone);
@@ -457,6 +566,7 @@ export class Road {
   /** Nässe 0…1 (Regen): Asphalt dunkler und spiegelnder. */
   setWet(w) {
     this.wet = w;
+    nassUniforms.uNass.value = w;
     wetAsphalt(this.roadMat, w);
     wetRail(this.railMat, w);
     this.grassMat.color.setScalar(1 - w * 0.25);
@@ -464,6 +574,8 @@ export class Road {
 
   update(s, dt, t, laneOpacity, laneWarn = 0) {
     this.s = s;
+    nassUniforms.uNassS.value = s % NASS_WEG;
+    nassUniforms.uNassT.value = t % 1000;
     this.roadTex.offset.y = (s / ROAD.texLength) % 1;
     this.grassTex.offset.y = (s / 6) % 1;
     this.railTex.offset.x = (s / 4) % 1;

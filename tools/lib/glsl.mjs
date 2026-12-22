@@ -1,13 +1,15 @@
 // Kleiner Rechner für GLSL: macht aus dem Text einer Shader-Funktion eine Funktion für Node. Ein Prüfstand rechnet damit
 // die Formel nach, die im Spiel wirklich läuft, statt sie abzuschreiben; ändert sich der Shader, ändert sich die
 // Rechnung mit. Er kann, was solche Funktionen brauchen: Zahlen und Vektoren, + − * /, Vergleiche, ? :, if, Swizzles
-// (a.xz, t.rgb), die üblichen Funktionen und textureLod auf einer DataTexture aus Bytes.
+// (a.xz, t.rgb), Felder (a[i]), einfache Zählschleifen (for ( int i = 0; i < N; i++ )), die üblichen Funktionen und
+// textureLod auf einer DataTexture aus Bytes.
 //
 //   import { rechner, bildVon } from './lib/glsl.mjs';
 //   const f = rechner(text, 'cwLaternen');            // text: der ganze Shader oder nur die Funktion
 //   f({ uLampe: 1, vCwGerade: [x, y, z], uLichtTex: bildVon(textur) }, [0, 1, 0]);   // Uniforms und Varyings, dann die Parameter
 //
-// Was er nicht kennt (Schleifen, Matrizen, Funktionen anderer Shader), meldet er mit einem Fehler.
+// Ruft sie eine andere Funktion des Shaders, steht diese als JavaScript mit in der Umgebung. Was er nicht kennt
+// (Matrizen, out-Parameter), meldet er mit einem Fehler.
 
 const paar = (f) => (a, b) => {
   if (typeof a === 'number' && typeof b === 'number') return f(a, b);
@@ -30,9 +32,9 @@ const laenge = (a) => Math.sqrt(dot(a, a));
 export const GLSL = {
   add: paar((a, b) => a + b), sub: paar((a, b) => a - b), mul: paar((a, b) => a * b), div: paar((a, b) => a / b),
   neg: jede((a) => -a), abs: jede(Math.abs), floor: jede(Math.floor), fract: jede((a) => a - Math.floor(a)), exp: jede(Math.exp),
-  sqrt: jede(Math.sqrt), sin: jede(Math.sin), cos: jede(Math.cos), sign: jede(Math.sign),
+  sqrt: jede(Math.sqrt), inversesqrt: jede((a) => 1 / Math.sqrt(a)), sin: jede(Math.sin), cos: jede(Math.cos), sign: jede(Math.sign),
   min: paar(Math.min), max: paar(Math.max), pow: paar(Math.pow), mod: paar((a, b) => a - b * Math.floor(a / b)), step: paar((k, x) => (x < k ? 0 : 1)),
-  clamp: drei(klemme), mix: drei((a, b, t) => a + (b - a) * t),
+  clamp: drei(klemme), saturate: jede((a) => klemme(a, 0, 1)), mix: drei((a, b, t) => a + (b - a) * t),
   smoothstep: drei((a, b, x) => { const t = klemme((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }),
   dot, length: laenge, distance: (a, b) => laenge(GLSL.sub(a, b)), normalize: (a) => a.map((x) => x / laenge(a)),
   reflect: (i, n) => { const d = 2 * dot(n, i); return i.map((x, k) => x - d * n[k]); },
@@ -69,7 +71,7 @@ export function rechner(text, name) {
   let ende = kopf.index + kopf[0].length;
   for (let tief = 1; tief; ende++) tief += text[ende] === '{' ? 1 : text[ende] === '}' ? -1 : 0;
   const rumpf = text.slice(kopf.index + kopf[0].length, ende - 1).replace(/\/\/.*|\/\*[^]*?\*\//g, '').replace(/^\s*#.*$/gm, '');
-  const Z = rumpf.match(/\d*\.\d+(?:e[+-]?\d+)?|\d+\.?(?:e[+-]?\d+)?|\w+|[<>=!]=|&&|\|\||[+\-*/]=|\S/g) ?? [];
+  const Z = rumpf.match(/\d*\.\d+(?:e[+-]?\d+)?|\d+\.?(?:e[+-]?\d+)?|\w+|[<>=!]=|&&|\|\||[+\-*/]=|\+\+|\S/g) ?? [];
   let i = 0;
   const frei = new Set();
   const eigen = new Set(kopf[1].split(',').map((p) => p.trim().split(/\s+/).pop()).filter(Boolean));
@@ -108,7 +110,13 @@ export function rechner(text, name) {
   };
   const nachsatz = () => {
     let e = einfach();
-    while (Z[i] === '.') {
+    while (Z[i] === '.' || Z[i] === '[') {
+      if (Z[i] === '[') {
+        i++;
+        e = `(${e})[${ausdruck()}]`;
+        nimm(']');
+        continue;
+      }
       const s = Z[i + 1];
       i += 2;
       e = s.length === 1 ? `(${e})[${SWIZZLE[s]}]` : `[${[...s].map((c) => `(${e})[${SWIZZLE[c]}]`).join(', ')}]`;
@@ -151,6 +159,19 @@ export function rechner(text, name) {
       if (Z[i] !== 'else') return `if (${e}) ${dann}`;
       i++;
       return `if (${e}) ${dann}else ${satz()}`;
+    }
+    if (Z[i] === 'for') {
+      i++;
+      nimm('(');
+      nimm('int');
+      const v = Z[i++];
+      eigen.add(v);
+      nimm('=');
+      const von = ausdruck();
+      for (const t of [';', v, '<']) nimm(t);
+      const bis = ausdruck();
+      for (const t of [';', v, '++', ')']) nimm(t);
+      return `for (let ${v} = ${von}; ${v} < ${bis}; ${v}++) ${satz()}`;
     }
     if (Z[i] === 'return') {
       i++;

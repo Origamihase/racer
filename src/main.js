@@ -6,7 +6,7 @@ import { FAR_LAYER } from './world/farshadow.js';
 import { reportError } from './ui/errorbox.js';
 import { bildrate } from './ui/bildrate.js';
 import * as THREE from 'three';
-import { curveTable, curveAt, cloudSunAt, sunUniforms } from './curve.js';
+import { curveTable, curveAt, cloudSunAt, regenlicht, sunUniforms } from './curve.js';
 import { SPIEGEL, installSpiegelRender, secLinks, abblende } from './world/spiegel.js';
 import { seiten } from './map/linksverkehr.js';
 import { schriftSpiegeln } from './schrift.js';
@@ -1625,7 +1625,7 @@ function step(dt, { render = true, t } = {}) {
   sunUniforms.uHoehe.value = wagen[13];
   sunUniforms.uSteigung.value = courseEnv.grade;
   sunUniforms.uLampe.value = phase.lampen;
-  tesla.setLicht(phase.lampen);
+  tesla.setLicht(Math.max(phase.lampen, regenlicht(sunUniforms.uNass.value)));
   sky.update(frozen ? 0 : dt, camera, s, simT, skyView);
   // (leiser, solange OMI oder das Sprachstudio sprechen oder BrunnenTV läuft, nur im laufenden Stream: game.radioDuck;
   // stumm ohne Ton und solange der Hausmeister von La Famila alle Frequenzen löscht: game.radioStumm; in der Pause spielt
