@@ -441,3 +441,47 @@ Was der Chat zu den falschen Apostrophen auf den Ladenschildern sagt. {wort} ist
 | „Ich gebe eine Zwei dafür. Na ja, Zwei minus, aber höchstens.“ 📝 | Zu „Mega-Datenvolumen“. | [LIVE-Tour \| Di. 31.1.17 \| Saarbrücken \| Tag 5, 1:22:28](https://youtu.be/UOBSMzpMcIM?t=4948) |
 | „Ich kann bestätigen, dass dieser Laden zunächst ohne Rechtschreibfehler ist.“ ✅ | Zu „Mega-Datenvolumen“. | [LIVE-Aufzeichnung \| Erfurt \| 6.4.17 \| Frühlingsfest und Tom von Zentrum TV, 1:51:32](https://youtu.be/nDh92KoOLdU?t=6692) |
 | „Ein sehr positives Beispiel“ 👏 | Zu „Mega-Datenvolumen“. | [LIVE-Tour \| Mo. 23.1.17 \| Coburg \| Tag 2, 2:55:44](https://youtu.be/9W-j7EIyuj4?t=10544) |
+
+## La Famila (37)
+
+Der Supermarkt mit dem überdachten Parkplatz in Gifhorn und sein Hausmeister. In „…“ steht nur, was wörtlich gefallen ist; {ort}, {km}, {name} und {betrag} füllt das Spiel. Aus [`src/data-lafamila.js`](../src/data-lafamila.js).
+
+| Zeile | Wann | Quelle |
+| --- | --- | --- |
+| Herr Fred Quenz, bitte zur Information. Herr Fred Quenz, bitte. | Der Lautsprecher auf dem Dach, kurz bevor Mini Adam da ist. | [Henke's Corner #72: Adam Wolke alias SkylineTV, 2:07:28](https://youtu.be/ptA5QyqOMfQ?t=7648) |
+| Fred Quenz 😂😂😂 – HERR FRED QUENZ BITTE 📢 | Der Chat zu diesem Namen, eine der Zeilen. | [Henke's Corner #72: Adam Wolke alias SkylineTV, 2:07:28](https://youtu.be/ptA5QyqOMfQ?t=7648) |
+| Herr Ingo Wer, Ihre Kaugummis warten an der Kasse. | Der Lautsprecher auf dem Dach, kurz bevor Mini Adam da ist. | [Henke's Corner #72: Adam Wolke alias SkylineTV, 2:07:28](https://youtu.be/ptA5QyqOMfQ?t=7648)<br>[Wiki: 06.02.2022 Tesla-Navi ferngesteuert](https://skylinetv.live/wiki/index.php?title=06.02.2022_Tesla-Navi_ferngesteuert) |
+| Ingo Wer 😂😂😂 – Kaugummis! Der Automat steht doch gleich hier 🍬 | Der Chat zu diesem Namen, eine der Zeilen. | [Henke's Corner #72: Adam Wolke alias SkylineTV, 2:07:28](https://youtu.be/ptA5QyqOMfQ?t=7648)<br>[Wiki: 06.02.2022 Tesla-Navi ferngesteuert](https://skylinetv.live/wiki/index.php?title=06.02.2022_Tesla-Navi_ferngesteuert) |
+| Wer lässt denn da Namen ausrufen? 😇 | Ein anderer ahnt, wer dahintersteckt. | [Henke's Corner #72: Adam Wolke alias SkylineTV, 2:07:28](https://youtu.be/ptA5QyqOMfQ?t=7648) |
+| Das war bestimmt wieder Mini Adam 😂 | Ein anderer ahnt, wer dahintersteckt. | [Henke's Corner #72: Adam Wolke alias SkylineTV, 2:07:28](https://youtu.be/ptA5QyqOMfQ?t=7648) |
+| Sofort die Kamera aus! Sie löschen jetzt alle Frequenzen! | Der Hausmeister ruft. Dann rauscht das Bild, Chat und Radio sind weg. | [Henke's Corner #72: Adam Wolke alias SkylineTV, 2:07:28](https://youtu.be/ptA5QyqOMfQ?t=7648) |
+| DER HAUSMEISTER! 😱 | Der Chat erkennt ihn. | [Henke's Corner #72: Adam Wolke alias SkylineTV, 2:07:28](https://youtu.be/ptA5QyqOMfQ?t=7648) |
+| Da ist er! Der Hausmeister! 📡😂 | Der Chat erkennt ihn. | [Henke's Corner #72: Adam Wolke alias SkylineTV, 2:07:28](https://youtu.be/ptA5QyqOMfQ?t=7648) |
+| Kompromiss mit dem Hausmeister: Wir löschen nur bestimmte Frequenzbänder. | OMI, wenn alles wieder da ist. | [Henke's Corner #72: Adam Wolke alias SkylineTV, 2:08:19](https://youtu.be/ptA5QyqOMfQ?t=7699) |
+| Dem Frieden zuliebe habe ich eine Speicherkarte formatiert. Der Stream läuft wieder. | OMI, wenn alles wieder da ist. | [Strafanzeige gegen mich, Polizei-Einsatz und Hausverbot nach neuem Besuch in Gifhorn, 6:28](https://youtu.be/aVsY4G8am8Q?t=388) |
+| Alle Frequenzen gelöscht, sogar das UKW-Radio. Ich hole sie jetzt zurück. | OMI, wenn alles wieder da ist. | [Strafanzeige gegen mich, Polizei-Einsatz und Hausverbot nach neuem Besuch in Gifhorn, 6:12](https://youtu.be/aVsY4G8am8Q?t=372) |
+| Er hat wirklich FREQUENZEN gebrüllt 😂 | Der Chat, drei davon. | [Strafanzeige gegen mich, Polizei-Einsatz und Hausverbot nach neuem Besuch in Gifhorn, 6:04](https://youtu.be/aVsY4G8am8Q?t=364) |
+| „Sie löschen jetzt alle Frequenzen!“ Der legendäre Satz 📡😂 | Der Chat, drei davon. | [Henke's Corner #72: Adam Wolke alias SkylineTV, 2:07:28](https://youtu.be/ptA5QyqOMfQ?t=7648) |
+| Als Informatiker eine „interessante Herausforderung“ 🤓 | Der Chat, drei davon. | [Henke's Corner #72: Adam Wolke alias SkylineTV, 2:07:28](https://youtu.be/ptA5QyqOMfQ?t=7648) |
+| Kurz war sogar das UKW-Radio weg 📻 | Der Chat, drei davon. | [Strafanzeige gegen mich, Polizei-Einsatz und Hausverbot nach neuem Besuch in Gifhorn, 6:12](https://youtu.be/aVsY4G8am8Q?t=372) |
+| Und als Nächstes löscht er die Schwerkraft 🪐 | Der Chat, drei davon. | [Henke's Corner #72: Adam Wolke alias SkylineTV, 2:08:28](https://youtu.be/ptA5QyqOMfQ?t=7708) |
+| F. Wie Frequenz 📡 | Der Chat, drei davon. | [Henke's Corner #72: Adam Wolke alias SkylineTV, 2:07:28](https://youtu.be/ptA5QyqOMfQ?t=7648) |
+| „Dem Frieden zuliebe“ einmal alles gelöscht ✔️ | Der Chat, drei davon. | [Strafanzeige gegen mich, Polizei-Einsatz und Hausverbot nach neuem Besuch in Gifhorn, 6:28](https://youtu.be/aVsY4G8am8Q?t=388) |
+| „Warte mal, ich muss ein Selfie machen“ 🤳 | Unten rechts liegt ein Selfie: „Selfie vor La Famila“, darunter „Das geht nicht anders.“ | [Gifhorn (Wasserturm, famila, Polizei) \| 28.9.17 \| Komplette Aufzeichnung, 52:43](https://youtu.be/XsAC2aZgJEk?t=3163) |
+| Selfie mit Hausmeister! 🤳😂 | Unten rechts liegt ein Selfie: „Selfie vor La Famila“, darunter „Das geht nicht anders.“ | [Gifhorn (Wasserturm, famila, Polizei) \| 28.9.17 \| Komplette Aufzeichnung, 52:43](https://youtu.be/XsAC2aZgJEk?t=3163) |
+| Und im Hintergrund winkt er 😂👋 | Unten rechts liegt ein Selfie: „Selfie vor La Famila“, darunter „Das geht nicht anders.“ | [Gifhorn (Wasserturm, famila, Polizei) \| 28.9.17 \| Komplette Aufzeichnung, 52:43](https://youtu.be/XsAC2aZgJEk?t=3163) |
+| Der Hausmeister ist sehr nett ⭐⭐⭐⭐⭐ | Mini Adam hat dem Hausmeister gehupt. | [Strafanzeige gegen mich, Polizei-Einsatz und Hausverbot nach neuem Besuch in Gifhorn, 10:43](https://youtu.be/aVsY4G8am8Q?t=643) |
+| Fünf Sterne! Und die Bewertung bleibt stehen 😄 | Mini Adam hat dem Hausmeister gehupt. | [Strafanzeige gegen mich, Polizei-Einsatz und Hausverbot nach neuem Besuch in Gifhorn, 10:43](https://youtu.be/aVsY4G8am8Q?t=643) |
+| Sehr netter Hausmeister, gerne wieder ⭐⭐⭐⭐⭐ | Mini Adam hat dem Hausmeister gehupt. | [Strafanzeige gegen mich, Polizei-Einsatz und Hausverbot nach neuem Besuch in Gifhorn, 10:43](https://youtu.be/aVsY4G8am8Q?t=643) |
+| {name} gibt dem Hausmeister von La Famila fünf Sterne: {betrag}! ⭐⭐⭐⭐⭐ | Dafür spendet jemand. | [Strafanzeige gegen mich, Polizei-Einsatz und Hausverbot nach neuem Besuch in Gifhorn, 10:43](https://youtu.be/aVsY4G8am8Q?t=643) |
+| Guck mal, der Hausmeister winkt 👋 | Mini Adam kommt bald noch einmal vorbei. | [Strafanzeige gegen mich, Polizei-Einsatz und Hausverbot nach neuem Besuch in Gifhorn, 10:43](https://youtu.be/aVsY4G8am8Q?t=643) |
+| Frequenzen heute schon gelöscht, alles gut 👋 | Mini Adam kommt bald noch einmal vorbei. | [Strafanzeige gegen mich, Polizei-Einsatz und Hausverbot nach neuem Besuch in Gifhorn, 10:43](https://youtu.be/aVsY4G8am8Q?t=643) |
+| Habt ihr hier eigentlich ein La Famila? – Family meinst du, oder? – Nee, La Famila! 🛒 | Ab und zu in einem anderen Ort, nicht in Potsdam. | [Potsdam \| 22.3.18 \| komplette Aufzeichnung, 56:35](https://youtu.be/f1jqNVUH5Co?t=3395) |
+| Gibt es hier ein La Famila? – Nö, in Gifhorn. – „Das ist eine lange Geschichte“, und ein bisschen Insider 😅 | Ab und zu in einem anderen Ort, nicht in Wolfsburg. | [Wolfsburg \| 21.6.18 \| komplette Aufzeichnung, 1:20:59](https://youtu.be/6d8w-vcrk18?t=4859) |
+| Was {ort} dringend braucht, ist ein La Famila 🛒 – Das hat Adam über Kapstadt auch schon gesagt 😂 | Ab und zu in einem anderen Ort, nicht in Kapstadt. | [Kapstadt (Sightseeing-Tour mit Strand & Waterfront; Bonusstream) \| 20.1.18 \| komplette Aufzeichnung, 39:35](https://youtu.be/UpscqyLN138?t=2375) |
+| Wie spricht man La Famila eigentlich aus? 🤔 – „Ja, das ist die Frage.“ – Haben wir uns in Gifhorn auch schon den ganzen Tag gefragt 😂 | Ab und zu in einem anderen Ort. | [Gifhorn (Wasserturm, famila, Polizei) \| 28.9.17 \| Komplette Aufzeichnung, 34:33](https://youtu.be/XsAC2aZgJEk?t=2073) |
+| Kann man hier mit der Guthabenkarte von La Famila bezahlen? 💳 – Hat Adam in New York auch gefragt. Dann nahm er die Kreditkarte 😂 | Ab und zu in einem anderen Ort, nicht in New York City. | [FERNSEHTEAM in NEW YORK GECRASHT 😂 SEILBAHN durch die STADT GEFAHREN 😱 NYC Tag 2, 4:35](https://youtu.be/kXXd296H_pE?t=275) |
+| Bis La Famila sind es nur {km} km Luftlinie 📏 – Lieber weiter und bei La Famila eskalieren! 🛒 | Ab und zu in einem anderen Ort. | [Gifhorn (Wasserturm, famila, Polizei) \| 28.9.17 \| Komplette Aufzeichnung, 32:36](https://youtu.be/XsAC2aZgJEk?t=1956) |
+| Hat La Famila eigentlich noch auf? 🕘 – Bis 21 Uhr, steht groß dran 🛒 | Ab und zu in einem anderen Ort. | [Gifhorn (Wasserturm, famila, Polizei) \| 28.9.17 \| Komplette Aufzeichnung, 32:39](https://youtu.be/XsAC2aZgJEk?t=1959) |
+| Lass mal Usertreffen machen! Vor La Famila in Gifhorn 🛒 – Ich wäre dabei! 🙋 – Nee, lieber in NRW 😂 | Ab und zu in einem anderen Ort. | [Unwetter-Ersatzstream (Osthessen) \| 5.10.17 \| komplette Aufzeichnung, 1:12:43](https://youtu.be/9gUbPeF9DaI?t=4363) |
+| Gibt es in Frankfurt ein La Famila? – Adam kennt hier keins 😔 – Dann ab nach Gifhorn! 🛒 | Nur in Frankfurt am Main. | [Wolfsburg \| 21.6.18 \| komplette Aufzeichnung, 1:21:17](https://youtu.be/6d8w-vcrk18?t=4877) |

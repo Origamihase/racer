@@ -28,8 +28,17 @@ export const MEME_CHAT = [
   'Gab es die Fleetball-WM eigentlich wirklich? 🏸',
   'Was hat Kanzler Adam eigentlich als Zweites beschlossen? 😄',
   // König Knolli raidet gerade (Instagram 20.05.2026)
-  '[raid] Proben wir heute wieder den Tigerangriff? 🐯',
-  '[raid] König Knolli, Tigerangriff auf drei! 🐯👑',
+  '[knolli] Proben wir heute wieder den Tigerangriff? 🐯',
+  '[knolli] König Knolli, Tigerangriff auf drei! 🐯👑',
+  // Scarbex raidet gerade: Er fuhr mit Adam sechs Tage auf dem Laufbandrad von Amsterdam nach Hamburg (April 2025) und
+  // acht auf dem Liegerad nach Barcelona (Mai 2026, Wiki). Am ersten Tag der Liegeradtour verkeilten sich nach „30 Meter“
+  // zwei Räder (Twitch-Clip 03.05.2026). Auf der Gamescom 2025 wollte ihn ein Fan treffen, Adam rief ihn „bitte ganz
+  // schnell“ in die Halle, „Ja, das war nur ein Spaß“ (https://youtu.be/pT_nBZpnquU?t=1243). Und den Salat auf der Tour
+  // fand er nur der Croutons wegen gut, die Adam nie verstanden hat (https://youtu.be/oYrL-wvrlKM)
+  '[scarbex] Vierzehn Tage Radtour mit Adam hat Scarbex schon hinter sich. Heute darf er zuschauen 😄',
+  '[scarbex] Bitte Abstand halten! Auf der Liegeradtour war nach 30 Metern alles verkeilt 😂',
+  '[scarbex] Auf der Gamescom sollte Scarbex „ganz schnell“ kommen. War nur ein Spaß. Heute ist er da 😂',
+  '[scarbex] Croutons für Scarbex, Salat für Adam. So klappt jede Tour 🥗',
   // Hamburg: Rollstuhl-Holger aus den Sprachdurchsagen (am 29.03.2018 vergessen, er wartet noch immer) und das
   // Rollstuhlexperiment vom 27.08.2020 (der Besitzer: „So konnten wir einen Perspektivwechsel sehen“) – der Witz ist
   // das Warten, nie der Rollstuhl
@@ -97,7 +106,7 @@ export const MEME_CHAT = [
   // Pokal für Joko und Klaas (ProSieben-Liveshow, 26.04.2026: „für erfolgreichen und netten Auftritt beim Erfinder von
   // IRL, in Klammern Adam, damit das halt nicht unklar ist, live auf Twitch“). König Knolli bekommt ihn im Abspann (POKAL).
   '„Ich bin der Erfinder von IRL!“ 😂',
-  '[raid] Kriegt König Knolli auch einen Pokal? Für erfolgreichen und netten Auftritt beim Erfinder von IRL 🏆',
+  '[knolli] Kriegt König Knolli auch einen Pokal? Für erfolgreichen und netten Auftritt beim Erfinder von IRL 🏆',
   // Navi-Ziel per Gebot, Clip „Zieländerung v. Bulgarien zu Bulgarien.“ (08.11.2025): Adam vor der Durchsage zu einer
   // Adresse in Sofia: „Ich muss nicht tagelang tausende Kilometer fahren, oder? Bitte, bitte, bitte.“
   '[weit] „Ich muss nicht tagelang tausende Kilometer fahren, oder? Bitte, bitte, bitte.“ 😂',
@@ -318,13 +327,6 @@ export const MEGAFON_AUSLAND = {
   FR: ['Bonjour? … Hallo {ort}! Hier ist BrunnenTV!', 'Bonjour? Äh … schöner Brunnen!'],
 };
 
-/** Gifhorn: lustige Namen über den Lautsprecher des Supermarkts ausrufen lassen (Podcast, der erste Gifhorn-Stream). */
-export const SUPERMARKT = [
-  'Herr Lade Säule, bitte zur Kasse drei. Herr Lade Säule, bitte.',
-  'Frau Anna Nas wird an der Information erwartet.',
-  'Herr Ingo Wer, Ihre Kaugummis warten an der Kasse.',
-];
-
 /**
  * Ein Cent mehr (Twitch-Clip „Zieländerung v. Bulgarien zu Bulgarien.“, 08.11.2025, https://clips.twitch.tv/CrispyCaringParrotBuddhaBar-6U8yxjmoZSbeBf4J):
  * Ein Bieter stellt das Navi auf eine Adresse in Sofia, Bulgarien; kurz darauf bietet derselbe Bieter noch einmal, für
@@ -346,7 +348,7 @@ export const CENT_MEHR = {
 /**
  * Der Pokal im Abspann (ProSieben-Liveshow, 26.04.2026, Twitch-Clips „Geschenk für Joko und Klaas“ und „Joko bekommt
  * seinen Pokal.“): Adam prämierte Gäste, die es live in seinen Stream geschafft haben. Im Spiel bekommt ihn, wer
- * geraidet hat (König Knolli), mit Adams Aufschrift; {name}: der Gast.
+ * geraidet hat (König Knolli und Scarbex), mit Adams Aufschrift; {name}: der Gast.
  */
 export const POKAL = {
   titel: 'Pokal',

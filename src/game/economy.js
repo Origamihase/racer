@@ -145,24 +145,28 @@ const SMALL_JUMPS = [[0.02, 10], [0.05, 20], [0.1, 20], [0.1, 20], [0.25, 30], [
 const DUEL_STEPS = [[0.1, 10], [0.5, 20], [0.5, 20], [1, 20], [1, 20], [1.5, 30], [2, 30], [2, 30], [2.5, 40], [3, 50], [5, 100]];
 const BIG_BIDS = [[10, 100], [15, 150], [20, 150], [25, 200], [33.33, 250], [50, 300]];
 /**
- * BontanaBack: ein seltener Großbieter, der eine Runde in großen Schritten bis in die niedrigen
- * Tausender treibt. Ab Runde from (zwei Ziele erreicht) wird je Runde einmal gewürfelt (chance), wenn ihr Chaos vorbei
- * ist – höchstens max-mal je Stream und nie in zwei Runden hintereinander. Er nimmt den Platz des ersten ruhigen Gebots
- * ein (es kommt nach derselben Ruhe) und eskaliert mit bids Geboten (die größere Zahl mit Anteil five), er und wer vorn
- * lag im Wechsel, gap Sekunden auseinander, er zuletzt: seine Schritte first, dann then Euro (in Zehnern), sein letztes
- * Gebot landet auf der nächsten mark-Marke ab floor (höchstens cap); der andere hält mit rival Euro dagegen. Die
- * Takt-Leiter steigt je Gebot um Euro / ladder: Danach ist es so lange still wie nach einem großen Gebot. Er kommt nur
- * zu einem gut gelaunten Chat (Stimmung ab mood).
+ * Der Auftritt eines Großbieters (Plan-Art 'bontana', benannt nach dem ersten): BontanaBack oder Scarbex (wer dran ist,
+ * steht in grosse.js) treibt eine Runde in großen Schritten bis in die niedrigen Tausender. Ab Runde from (zwei Ziele
+ * erreicht) wird je Runde einmal gewürfelt (chance), wenn ihr Chaos vorbei ist – höchstens max-mal je Stream und nie in
+ * zwei Runden hintereinander. Er nimmt den Platz des ersten ruhigen Gebots ein (es kommt nach derselben Ruhe) und
+ * eskaliert mit bids Geboten (die größere Zahl mit Anteil five), er und wer vorn lag im Wechsel, gap Sekunden
+ * auseinander, er zuletzt: seine Schritte first, dann then Euro (in Zehnern), sein letztes Gebot landet auf der nächsten
+ * mark-Marke ab floor (höchstens cap); der andere hält mit rival Euro dagegen. Die Takt-Leiter steigt je Gebot um
+ * Euro / ladder: Danach ist es so lange still wie nach einem großen Gebot. Er kommt nur zu einem gut gelaunten Chat
+ * (Stimmung ab mood).
+ * (chance stand bei 0,35, solange BontanaBack allein war: gut ein Auftritt in drei Stunden. Mit Scarbex, seit dem
+ * 22.12.2026, sind es bei 0,6 fast zwei – jeder kommt fast so oft wie BontanaBack vorher, statt dass sie sich seine
+ * Auftritte teilen. Gemessen mit 36 Streams zu einer Stunde: rund 3 % mehr Geld, gleich viele Runden und Folgen)
  */
 // Der Auftakt einer Runde ab der zweiten (newRound): Meist bricht nach der Ankunft das Bieter-Chaos los, in einem Teil
-// der Runden (anders) bietet stattdessen erst einer den Zehner, und nach nah Sekunden folgt ein Bieterduell, BontanaBack
-// (mit seinen Grenzen BONTANA) oder ein großes Gebot (gross: dessen Anteil) – sonst kam nach Runde 1 fast nur noch Chaos (Audit 11 R25, 19.12.2026: je
+// der Runden (anders) bietet stattdessen erst einer den Zehner, und nach nah Sekunden folgt ein Bieterduell, ein
+// Großbieter (mit seinen Grenzen BONTANA) oder ein großes Gebot (gross: dessen Anteil) – sonst kam nach Runde 1 fast nur noch Chaos (Audit 11 R25, 19.12.2026: je
 // Stunde 0–0,3 Duelle, 0–0,8 BontanaBack, kein großes Gebot; der Zuschlag an der Ausfahrt fällt vor dem nächsten
 // ruhigen Gebot).
 export const AUFTAKT = { anders: 0.3, gross: 0.2, nah: [10, 25] };
 export const BONTANA = {
   name: 'BontanaBack',
-  from: 3, chance: 0.35, max: 2, bids: [3, 5], five: 0.4, gap: [3, 5], mood: 0.6,
+  from: 3, chance: 0.6, max: 2, bids: [3, 5], five: 0.4, gap: [3, 5], mood: 0.6,
   first: [200, 400], then: [300, 500], mark: 500, floor: 1000, cap: 3000, rival: [10, 20, 50], ladder: 40,
 };
 // Die Ruhe nach einem Gebot ist für ein Ziel eine knappe Minute voraus bemessen. Echte Orte liegen aber Minuten entfernt (30 Kartenkilometer gut 4 Minuten, 100 gut 6, 250 gut 11): Dort wächst die Ruhe mit der
@@ -243,7 +247,7 @@ export class Economy {
     this.level = this.levelOf(MOOD_START);
     this.levelT = 0;
     this.hype = 0;
-    // Raid (Reise, König Knolli): Leute, die eine Weile bleiben und langsam wieder gehen (raidIn)
+    // Raid (Reise, König Knolli und Scarbex): Leute, die eine Weile bleiben und langsam wieder gehen (raidIn)
     this.raid = 0;
     this.raidFade = 480;
     this.viewers = 240;
@@ -260,7 +264,7 @@ export class Economy {
     // linke Spur: wie viel der Freischaltungen genutzt wurde (gleitend, anfangs unentschieden)
     this.lane = { openT: 0, usedT: 0, share: 0.5 };
     this.bids = null;
-    // BontanaBack in diesem Stream: wie oft, und in welcher Runde zuletzt
+    // die Großbieter in diesem Stream: wie oft, und in welcher Runde zuletzt
     this.bontana = { n: 0, round: -9 };
     this.newRound(true);
     this.events.length = 0;
@@ -521,7 +525,7 @@ export class Economy {
     return this.pick(DURCHSAGE_PRICES);
   }
 
-  /** Ein Raid bringt n Leute (Reise, König Knolli), die mit der Zeitkonstante fade (Sekunden) wieder gehen. */
+  /** Ein Raid (Reise, König Knolli und Scarbex) bringt n Leute, die mit der Zeitkonstante fade (Sekunden) wieder gehen. */
   raidIn(n, fade = this.raidFade) {
     this.raid += n;
     this.raidFade = fade;
@@ -574,7 +578,7 @@ export class Economy {
    *   Überfahrt, ziel.js rennenEndet; das Glücksrad setzt ein Ziel ohne Gebot, wheelTarget) – die Takt-Leiter steigt
    *   dann nicht um seine Stufe.
    * @returns {{increment:number, delay:number, kind:'chaos'|'step'|'duel'|'big'|'bontana', first?:boolean, last?:boolean,
-   *   stretch?:number}} first: erstes Gebot einer Runde, eines Duells bzw. BontanaBacks Auftritt · last: sein letztes
+   *   stretch?:number}} first: erstes Gebot einer Runde, eines Duells bzw. eines Großbieters · last: sein letztes
    *   Gebot · stretch: um diesen Faktor ist die Ruhe gestreckt
    */
   nextBid({ bid = 0, drive = 0, opening = false, entfaellt = false } = {}) {
@@ -595,7 +599,7 @@ export class Economy {
       plan.delay = B.n === 0 ? this.rand(6, 9) : this.rand(1.3, 2.8) * (B.chaos <= 2 ? 1.7 : 1);
       B.chaos--;
     } else if (B.bontana > 0) {
-      // BontanaBack eskaliert: er und wer vorn lag im Wechsel, er zuletzt (BONTANA)
+      // der Großbieter eskaliert: er und wer vorn lag im Wechsel, er zuletzt (BONTANA)
       plan.kind = 'bontana';
       step = this.#bontanaStep(bid, B.bontanaK++, B.bontana === 1);
       plan.delay = this.rand(BONTANA.gap[0], BONTANA.gap[1]);
@@ -658,7 +662,7 @@ export class Economy {
   }
 
   /**
-   * Kommt BontanaBack in dieser Runde? Nur beim ersten ruhigen Gebot einer Runde gewürfelt (BONTANA: ab Runde from,
+   * Kommt ein Großbieter in dieser Runde? Nur beim ersten ruhigen Gebot einer Runde gewürfelt (BONTANA: ab Runde from,
    * höchstens max-mal je Stream, nie zwei Runden hintereinander).
    */
   #bontanaRoll(opening) {
@@ -671,7 +675,7 @@ export class Economy {
   }
 
   /**
-   * Schritt des k-ten Gebots einer BontanaBack-Runde beim Preis bid, als [Takt-Leiter, Euro]: gerade k sind seine
+   * Schritt des k-ten Gebots im Auftritt eines Großbieters beim Preis bid, als [Takt-Leiter, Euro]: gerade k sind seine
    * (das letzte landet auf der Marke), ungerade die Antworten dessen, der vorn lag.
    */
   #bontanaStep(bid, k, last) {
@@ -700,7 +704,7 @@ export class Economy {
 
   /**
    * Zuschlag (Game.zuschlag, fünf Kilometer vor dem Brunnen) oder Überfahrt (Game.rennenEndet): Ein laufendes
-   * Bieterrennen – Chaos, Duell, BontanaBack – endet hier, der Rest seiner Gebote entfällt; danach ist Ruhe wie nach
+   * Bieterrennen – Chaos, Duell, Großbieter – endet hier, der Rest seiner Gebote entfällt; danach ist Ruhe wie nach
    * einem großen Gebot. Gibt zurück, ob noch Gebote des Rennens ausstanden.
    */
   cutRace() {

@@ -484,7 +484,7 @@ const uiFacade = {
   megafon: (t, d, b, l) => ui.megafon(seiten(t), d, b, l),
   adam: (t, d, n) => ui.adam(seiten(t), d, n),
   rahmen: (r, b) => ui.rahmen(r, b),
-  funkloch: (on) => ui.funkloch(on),
+  funkloch: (on, text) => ui.funkloch(on, text),
   damage: () => ui.damage(),
   jobs: (j, s) => ui.jobs(j, s),
   jobsUhr: (s) => ui.jobsUhr(s),
@@ -492,6 +492,9 @@ const uiFacade = {
   wette: (row) => ui.wette(row),
   photo: (kmh, clock, limit) => requestPhoto({ kmh, clock, limit }),
   beweisfoto: (schild) => requestPhoto({ schild }),
+  // das Selfie vor La Famila (game/lafamila.js): aufgenommen, solange das Bild rauscht (fertig bekommt es), gezeigt danach
+  selfie: (sec, fertig) => requestPhoto({ selfie: sec, fertig }),
+  foto: (url, titel, zeile, ort) => ui.selfie(url, titel, zeile, ort),
   // (logo: der Name der Sendung in einer Sprachversion, „FountainTV“ – Code-Audit 11 R37-B1: Die Fassade reichte ihn
   // nicht weiter, die Bauchbinde sagte in den USA, England, Irland und Kanada immer „BrunnenTV“)
   brunnenTV: (n, name, rubrik, logo) => ui.brunnenTV(n, name, rubrik, logo),
@@ -518,6 +521,8 @@ const gameWorld = {
   charge: (v) => xxl.arrival.charge(xxl.trip, v),
   // die Bezahlschranke eines Orts (gags.js, world/xxl/schranke.js): 0 zu … 1 offen
   gate: (sec, k) => xxl.towns.gate(sec, k),
+  // der Hausmeister von La Famila in Gifhorn (game/lafamila.js, world/xxl/lafamila.js): 'ruhe', 'wild' oder 'nett'
+  hausmeister: (sec, haltung) => xxl.towns.hausmeister(sec, haltung),
   // Blitz an den Blitzern im Ort und auf der Landstraße (world/xxl/blitzer.js, gebaut von signs.js)
   flashCamera: (on) => xxl.signs.flashCameras(on),
 };
@@ -911,7 +916,7 @@ function finishRun() {
   // zur Route des Streams der gefahrene Weg des Navis (Kartenpunkte, ausgedünnt) und der Startort, für die Karte im
   // Abspann
   const route = { ...o.route, line: thinLine(xxlNav.trail, 3000), home: xxl.trip.home };
-  lastOver = { ...o, route, newRecord, best: save.best.reise, wallet: save.wallet, photos: ui.photos.slice(), beweise: ui.beweise.slice() };
+  lastOver = { ...o, route, newRecord, best: save.best.reise, wallet: save.wallet, photos: ui.photos.slice(), beweise: ui.beweise.slice(), selfies: ui.selfies.slice() };
 }
 
 /**
@@ -1568,7 +1573,8 @@ function step(dt, { render = true, t } = {}) {
     const sunHere = cloudSunAt(p.x, 0) * (1 - 0.9 * phase.nacht) * (1 - 0.4 * phase.gold);
     facecam.update({ t: worldT, dt, steer: wheelV, overcast: cloud, sun: sunHere, nacht: phase.nacht, speed: p.speed, shake: cockpit.shake, rain: seitenRegen, world: sideOn() });
     const showcase = stopRun.on || tvRun.on || (kgRun.on && !kgRun.inside) || state === 'title' || state === 'charge' || state === 'ending' || state === 'over';
-    tesla.cabinLight.intensity = cockpitOn ? 0 : showcase ? 3.2 : 0.9;
+    // (nachts gedimmt: Dann ist sie das einzige Licht im Wagen, und Mini Adams Nase war weiß)
+    tesla.cabinLight.intensity = cockpitOn ? 0 : (showcase ? 3.2 : 0.9) * (1 - 0.75 * phase.nacht);
     sky.cloudShade = showcase ? 0 : 1;
     tesla.setGroundShade(w);
     // (die Kamera des Cockpits: der Film liegt auf dessen Scheibe, auch im Linksverkehr – Audit 9, Befund RD5; main/bild.js)
@@ -1622,10 +1628,11 @@ function step(dt, { render = true, t } = {}) {
   tesla.setLicht(phase.lampen);
   sky.update(frozen ? 0 : dt, camera, s, simT, skyView);
   // (leiser, solange OMI oder das Sprachstudio sprechen oder BrunnenTV läuft, nur im laufenden Stream: game.radioDuck;
-  // ohne Ton stumm; in der Pause spielt es weiter, ein Lied, das noch vor der Pause auf seine Ansage wartete, wartet
-  // mit ihr: radio.js update – eins, das in der Pause gewählt wird, beginnt gleich: radioCycle)
+  // stumm ohne Ton und solange der Hausmeister von La Famila alle Frequenzen löscht: game.radioStumm; in der Pause spielt
+  // es weiter, ein Lied, das noch vor der Pause auf seine Ansage wartete, wartet mit ihr: radio.js update – eins, das in
+  // der Pause gewählt wird, beginnt gleich: radioCycle)
   radio.cueNext = (game.running && !paused) || imAbspann();
-  radio.update(dt, { sound: settings.sound, duck: radioLeise(), gain: settings.radioVolume * settings.volume, paused: frozen });
+  radio.update(dt, { sound: settings.sound, duck: radioLeise(), gain: settings.radioVolume * settings.volume * (game.radioStumm ? 0 : 1), paused: frozen });
   audio.update(dt, {
     // (unter einem Dach trommelt kein Regen auf den Wagen)
     speed: p.speed, throttle: p.throttle, rain: w * (1 - dachCover), sirenLevel: game.sirenLevel || 0, inCabin: cockpitOn, paused: frozen || state === 'over',

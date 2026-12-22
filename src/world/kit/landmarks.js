@@ -26,6 +26,7 @@ import { containers, crane, dial, lancet, pinnacle, river, truss } from './wahrz
 import { antenna, baroqueHelm, flatArch, galleryMill, goldDial, millSails } from './wahrzeichen-berlin-bis-hannover.js';
 import { castleHouse, gothicSpire, merlons, voluteGable } from './wahrzeichen-kassel-bis-wiesbaden.js';
 import { cargoPlane, robedFigure, roundTower, strandkorb, wheelRotor, wheelStand } from './wahrzeichen-kueste-alpen-sammel.js';
+import './lafamila.js';
 export { landmarkDims } from './wahrzeichen-liste.js';
 export { terrainEdges } from './wahrzeichen-formen.js';
 

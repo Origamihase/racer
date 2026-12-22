@@ -15,6 +15,7 @@ import { places } from '../map/graph.js';
 import { STREET, isModellstadt } from '../world/kit/layout.js';
 import { ModellstadtChat } from './modellstadtchat.js';
 import { Schilderjagd } from './schilderjagd.js';
+import { LaFamila } from './lafamila.js';
 
 /**
  * Die Bezahlschranke (world/xxl/schranke.js): Erst nach first Sekunden Stream, danach frühestens gap Sekunden nach der
@@ -88,6 +89,8 @@ export class StreamGags {
     this.modell = new ModellstadtChat(game);
     // die Jagd nach dem Deppenapostroph auf den Ladenschildern (eigene Folge)
     this.jagd = new Schilderjagd(game);
+    // La Famila in Gifhorn und sein Hausmeister, in den anderen Orten die Frage danach (eigene Folge)
+    this.famila = new LaFamila(game);
     this.fund = {
       box: stapel(FUNDE, GAGS.mystery.inhalt),
       witz: stapel(FUNDE, GAGS.mystery.witze),
@@ -102,6 +105,7 @@ export class StreamGags {
     this.rnd = folge(seed >>> 0);
     this.modell.reset((seed ^ 0x3187) >>> 0);
     this.jagd.reset((seed ^ 0x2e95) >>> 0);
+    this.famila.reset((seed ^ 0x6b41) >>> 0);
     // Bezahlschranke: die gerade gespielte, die nächste frühestens um gateT, entschieden ist über jede nur einmal
     this.gate = null;
     this.gateT = GATE.first;
@@ -130,38 +134,43 @@ export class StreamGags {
 
   /**
    * Was Abrechnung und Abspann von den Gags wissen (Game.end): { verein: { name, members } | null, mitleid: { n, sum },
-   * deppen: { n, alle } (gefundene Deppenapostrophe) }.
+   * deppen: { n, alle } (gefundene Deppenapostrophe), frequenzen: { n } (so oft gelöscht, lafamila.js) }.
    */
   report() {
     const V = this.verein;
     const M = this.mitleid;
-    return { verein: V.founded ? { name: GAGS.verein.name, members: V.members.slice() } : null, mitleid: { n: M.n, sum: Math.round(M.sum * 100) / 100 }, deppen: this.jagd.report() };
+    return { verein: V.founded ? { name: GAGS.verein.name, members: V.members.slice() } : null, mitleid: { n: M.n, sum: Math.round(M.sum * 100) / 100 }, deppen: this.jagd.report(), frequenzen: this.famila.report() };
   }
 
   /** Einmal je Bild (Game.update), dt: Sekunden seit dem letzten. */
   update(dt) {
     if (!this.on) return;
     if (this.g.world.gate) this.updateGate();
-    this.updateVerein();
-    this.updateCode();
-    this.updateTracker();
-    this.updatePaket();
+    // (hat der Hausmeister von La Famila seinen Auftritt, warten die anderen, lafamila.js)
+    if (!this.famila.laeuft) {
+      this.updateVerein();
+      this.updateCode();
+      this.updateTracker();
+      this.updatePaket();
+      this.updateMystery();
+    }
     if (this.g.world.town) {
       this.updateMitleid(dt);
       this.modell.update();
-      this.jagd.update();
+      // (über zwei Dinge auf einmal redet der Chat nicht: erst der Hausmeister, dann wieder die Ladenschilder)
+      this.jagd.update(!this.famila.szene);
+      this.famila.update(this.g.t >= this.jagd.redet);
     }
-    this.updateMystery();
   }
 
-  /** Mini Adam hupt: Galt es einem falschen Ladenschild (schilderjagd.js)? */
+  /** Mini Adam hupt: Galt es dem Hausmeister von La Famila (lafamila.js) oder einem falschen Ladenschild (schilderjagd.js)? */
   honk() {
-    return this.on && this.jagd.honk();
+    return this.on && (this.famila.honk() || this.jagd.honk());
   }
 
   /** Wartet einer dieser Gags gerade auf die Hupe? Dann nimmt sie ihm kein Wettangebot weg (wetten.js). */
   hupeOffen() {
-    return this.on && this.jagd.hupeOffen();
+    return this.on && (this.famila.hupeOffen() || this.jagd.hupeOffen());
   }
 
   /** Eine Zeile eines Vorrats, die gerade stimmt (FACTS über Game.fits), ohne Stichwort; '' wenn keine passt. */

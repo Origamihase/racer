@@ -184,12 +184,15 @@ function fahre(h, secs) {
  * auf seinen ersten Pfad; die Nummer des Abschnitts im Schlüssel eines Blitzers ab der Fahrt, BASIS). Ohne Funktionen,
  * ohne WeakSet/WeakMap (nicht lesbar), ohne den Kontext und den Spielstand (AUSSEN), die Fahrt der Welt nur als Verweis
  * (WELT). Ohne alles: auch ohne BLEIBT (sonst änderte ein dort ausgenommenes Feld, wo ein geteiltes Objekt zuerst
- * vorkommt).
+ * vorkommt). Ein Ziel des Navis bleibt dabei eins, egal wer darauf verweist: Lief beim Vergleich gerade die Abstimmung über
+ * einen Zwischenstopp, stand das Gewicht seines Ziels unter game.zwVote.opt.0.t.weight, und BLEIBT kannte den Weg nicht
+ * (Rüttel-Probe 22.12.2026, Verschiebung 4).
  */
 function zustand(game, alles = false) {
   const out = new Map();
   const seen = new Map();
   const basis = BASIS.get(game) || 0;
+  const ziele = new Set(game.navi.targets);
   const walk = (v, path, depth) => {
     if (typeof v === 'function' || (!alles && bleibt(path))) return;
     if (v === null || typeof v !== 'object') return void out.set(path, ohneNummer(v, basis));
@@ -214,6 +217,7 @@ function zustand(game, alles = false) {
     }
     for (const k of Object.keys(v)) {
       if (depth === 0 ? AUSSEN.has(k) : k === 'g' || k === 'save') continue;
+      if (!alles && ziele.has(v) && bleibt('game.navi.targets.0.' + k)) continue;
       walk(v[k], path + '.' + k, depth + 1);
     }
   };
@@ -652,6 +656,15 @@ function resetLuecken(quellen) {
   const falsch = [...ja.filter((p) => !bleibt(p)), ...nein.filter((p) => bleibt(p))];
   ok(!falsch.length, `Gegenprobe: BLEIBT nimmt nicht genau seine Felder aus: ${falsch.join(', ')}`);
   ok(zFrisch.has('game.navi.targets.12.name') && !zFrisch.has('game.navi.targets.12.weight') && zustand(frisch.game, true).has('game.navi.targets.12.weight'), 'Gegenprobe: zustand() lässt BLEIBT nicht (nur ohne alles) aus');
+  // … und das Gewicht eines Ziels auch dort, wo eine laufende Abstimmung auf das Ziel verweist (gebaut: das letzte der
+  // Liste, die nur ihre ersten 60 zeigt) – sonst nichts daran
+  const { zwVote } = frisch.game;
+  frisch.game.zwVote = { opt: [{ t: frisch.game.navi.targets.at(-1) }] };
+  const zAbst = zustand(frisch.game);
+  const zAlles = zustand(frisch.game, true);
+  frisch.game.zwVote = zwVote;
+  const wo = 'game.zwVote.opt.0.t.';
+  ok(frisch.game.navi.targets.length > 60 && zAbst.has(wo + 'name') && !zAbst.has(wo + 'weight') && zAlles.has(wo + 'weight'), 'Gegenprobe: Das Gewicht eines Ziels zählt als Leck, sobald eine Abstimmung auf das Ziel verweist');
   // die Nummer des Abschnitts im Schlüssel eines Blitzers zählt ab der Fahrt: Derselbe Blitzer zweier Fahrten ist gleich,
   // einer aus der Fahrt davor (ein Leck) nicht
   ok(ohneNummer('blitzer|1305|17', 1300) === ohneNummer('blitzer|105|17', 100) && ohneNummer('blitzer|1295|17', 1300) !== ohneNummer('blitzer|105|17', 100) && ohneNummer('radar|1305|17', 1300) === 'radar|1305|17', 'Gegenprobe: Die Nummern in den Schlüsseln der Blitzer werden nicht richtig verglichen');

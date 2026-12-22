@@ -19,7 +19,9 @@ import { rufe } from '../../ui/errorbox.js';
 import { FramePool } from './frames.js';
 import { Ground, LAYER, HOLES, blendGround } from './ground.js';
 import { RoadMaterials, buildPiece, VIS, VERGE, KERB, AB_EDGE, RAIL_U, ISLAND_H, crossSection, curveShift, linShift, stubOf } from './roadkit.js';
+import { sunUniforms } from '../../curve.js';
 import { Towns } from './towns.js';
+import { Lichtkarte } from './lichtkarte.js';
 import { Bridges, bridgesOf, inWater } from './bridges.js';
 import { RiverBands, bandsOf, inBand } from './riverbands.js';
 import { Fangboden } from './fangboden.js';
@@ -95,6 +97,7 @@ export class XxlWorld {
     this.arrival = new Arrival();
     // Orte und Brunnen aus dem Stadtbaukasten
     this.towns = new Towns(this.root);
+    this.licht = new Lichtkarte();
     // Brücken mit Wasser und Ufern (Materialien und Wasser des Stadtbaukastens)
     this.bridges = new Bridges(this.towns.kit, this.root);
     // Flüsse neben der Straße (riverbands.js), mit denselben Böschungen
@@ -213,6 +216,7 @@ export class XxlWorld {
     this.ground.update(s, wet);
     this.mats.setWet(wet);
     this.towns.update(s, this.shear, time, wet, T.cur);
+    this.licht.update(s, sunUniforms.uLampe.value > 0 ? this.anschluesse.lichter(s, this.shear, this.towns.lichter(s, this.shear)) : []);
     this.bridges.update(s, this.shear, this.roadSpans);
     this.bands.update(s, this.shear, this.roadSpans);
     this.ground.setHoles(this.towns.band, this.mergeHoles());

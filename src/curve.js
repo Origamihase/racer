@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { mitStruktur } from './world/oberflaeche.js';
 import { stil, hell } from './world/kit/stil.js';
+import { ohneWurf } from './util.js';
 
 /**
  * Tabelle: N Stützstellen im Abstand DS, die erste d0 Meter vor dem Spieler (hinter ihm negativ). Die Stützstellen
@@ -120,6 +121,28 @@ CLOUD_TEX.generateMipmaps = true;
 CLOUD_TEX.anisotropy = 4;
 CLOUD_TEX.unpackAlignment = 1;
 CLOUD_TEX.needsUpdate = true;
+/**
+ * Lampenlicht (gerechnet in world/xxl/lichtkarte.js, gelesen von cwLaternen): zwei kleine Bilder von oben, in der
+ * ungebogenen Welt, quer b Punkte von x0 an über breit Meter, längs l Punkte über lang Meter ab hinten Meter hinter dem
+ * Wagen. Die Werte sind die Wurzel des Lichts, so bleiben die weichen Ränder ohne Stufen.
+ * LICHTKARTE: Laternen und Fenster, Farbe in Rot, Grün, Blau, in Alpha, wie hoch es reicht (in Teilen von hoch Metern);
+ * ein Ring entlang der Fahrt (uLichtRing: wo sein Anfang gerade liegt). GLANZ_TEX, gleich groß: wo eine Leuchte hängt
+ * (für ihr Spiegelbild in Lack und Glas).
+ * VERKEHRSLICHT: Scheinwerfer (Rot) und Rücklichter (Grün) der Autos, jedes Bild neu.
+ */
+export const LICHTKARTE = { b: 128, l: 448, x0: -40.5, breit: 96, hinten: 96, lang: 448, hoch: 16 };
+export const VERKEHRSLICHT = { b: 96, l: 256, x0: -32, breit: 48, hinten: 40, lang: 256 };
+const lichtbild = ({ b, l }, kanaele, format) => ohneWurf(() => {
+  const t = new THREE.DataTexture(new Uint8Array(b * l * kanaele), b, l, format, THREE.UnsignedByteType);
+  t.minFilter = t.magFilter = THREE.LinearFilter;
+  t.generateMipmaps = false;
+  t.needsUpdate = true;
+  return t;
+});
+export const LICHT_TEX = lichtbild(LICHTKARTE, 4, THREE.RGBAFormat);
+export const GLANZ_TEX = lichtbild(LICHTKARTE, 1, THREE.RedFormat);
+LICHT_TEX.wrapT = GLANZ_TEX.wrapT = THREE.RepeatWrapping;
+export const VERKEHR_TEX = lichtbild(VERKEHRSLICHT, 2, THREE.RGFormat);
 // uCloudM: Lage (x, z) in der ungebogenen Welt → Kachel (zwei Zeilen einer Matrix) · uCloud: Versatz in Kacheln
 // (x, y) und Stärke
 // dazu die weite Schattenkarte (world/farshadow.js): uFarMap, uFarM: gebogene Welt → Karte (0 … 1) und Tiefe,
@@ -140,6 +163,10 @@ export const sunUniforms = {
   uCloudTex: { value: CLOUD_TEX },
   uCloudM: { value: new THREE.Vector4(Math.cos(CLOUD.turn) / CLOUD.tile, -Math.sin(CLOUD.turn) / CLOUD.tile, Math.sin(CLOUD.turn) / CLOUD.tile, Math.cos(CLOUD.turn) / CLOUD.tile) },
   uCloud: { value: new THREE.Vector3(0, 0, 0) },
+  uLichtTex: { value: LICHT_TEX },
+  uGlanzTex: { value: GLANZ_TEX },
+  uLichtRing: { value: 0 },
+  uVerkehrTex: { value: VERKEHR_TEX },
 };
 const frac = (v) => v - Math.floor(v);
 /**
@@ -402,7 +429,7 @@ vec4 cwPos = modelMatrix * mvPosition;
   #endif
 #endif
 #ifdef CW_SUN
-  vCwSunUv.xy = vec2( dot( uCloudM.xy, cwPos.xz ), dot( uCloudM.zw, cwPos.xz ) ) + uCloud.xy;
+  vCwGerade = cwPos.xyz;
 #endif
 #if defined( CW_FANG )
   cwPos = cwFangPos;
@@ -480,14 +507,12 @@ const SUN_AT = '#include <lights_fragment_begin>';
 const SUN_LIGHT = 'getDirectionalLightInfo( directionalLight, directLight );';
 // Pflanzen und matte Ortsflächen bekommen dazu den Ort der Struktur im Modellraum (vCwOrt, WEICH_BEGIN).
 const SONNEN_UV = /* glsl */ `
-varying vec2 vCwSunUv;
+varying vec3 vCwGerade;
 #ifdef CW_WEICH
 varying vec3 vCwOrt;
 #endif
 `;
 const SUN_VERT = /* glsl */ `#define CW_SUN
-uniform vec4 uCloudM;
-uniform vec3 uCloud;
 uniform mat4 uFarM;
 ${SONNEN_UV}
 varying vec3 vCwFar;
@@ -504,11 +529,10 @@ float cwKegel(vec3 p) {
   float zL = dot(rel, uWagen.zw) - 2.0;
   if (uLampe <= 0.0 || zL <= 0.0 || zL >= 112.0) return 0.0;
   float xL = abs(dot(rel, vec2(-uWagen.w, uWagen.z)));
-  float wL = 1.25 + 0.21 * zL;
-  float beam = 1.0 - smoothstep(0.22, 1.0, abs(xL - 0.69) / wL);
-  beam *= (1.0 - smoothstep(0.74, 1.65 + 0.038 * zL, p.y - uHoehe - uSteigung * (zL + 2.0)));
-  beam *= smoothstep(0.0, 2.1, zL) * (1.0 - smoothstep(32.0, 112.0, zL));
-  return uLampe * beam * (1.16 - 0.006 * zL);
+  float fern = (1.0 - smoothstep(0.0, 1.0, abs(xL - 0.6) / (1.9 + 0.235 * zL))) * smoothstep(0.5, 10.0, zL) * (1.0 - smoothstep(34.0, 112.0, zL));
+  float nah = (1.0 - smoothstep(0.0, 1.0, xL / (2.0 + 0.95 * zL))) * smoothstep(0.0, 4.5, zL) * (1.0 - smoothstep(4.0, 27.0, zL));
+  float hoch = 1.0 - smoothstep(0.74, 1.65 + 0.038 * zL, p.y - uHoehe - uSteigung * (zL + 2.0));
+  return uLampe * hoch * (1.22 * fern + 0.5 * nah);
 }
 `;
 const KEGEL_FARBE = 'vec3(0.99, 0.95, 0.86)';
@@ -520,8 +544,49 @@ export const TAG_GLSL = `uniform float uTag;
 ${KEGEL_GLSL}vec3 cwTag(vec3 p) { return vec3(uTag) + ${KEGEL_FARBE} * cwKegel(p); }
 `;
 export const tagUniforms = () => ({ uTag: sunUniforms.uTag, uLampe: sunUniforms.uLampe, uWagen: sunUniforms.uWagen, uHoehe: sunUniforms.uHoehe, uSteigung: sunUniforms.uSteigung });
+// Lampenlicht an der Stelle des Bildpunkts (LICHTKARTE, VERKEHRSLICHT). n: Normale der Fläche in der Welt. Das Licht der
+// Laternen kommt von oben, Wände bekommen weniger, Unterseiten wenig. Auf der Höhe der Laterne kommt es von der Seite und
+// von unten (Baumkronen). Über reicht Metern ist es dunkel: Der Schein klettert ein Stück an der Hauswand hoch und läuft
+// aus. Nachgeschlagen wird VORN Meter vor der Fläche: So ist hell, was zur Laterne schaut, und die Rückseite dunkler.
+const VORN = 2.5;
+const m1 = (v) => v.toFixed(1);
+const imBild = ({ x0, breit, hinten, lang }, p = 'vCwGerade.xz') => `( vec2( ${m1(-x0)}, ${m1(hinten)} ) + vec2( 1.0, -1.0 ) * ${p} ) / vec2( ${m1(breit)}, ${m1(lang)} )`;
+const LATERNEN_GLSL = /* glsl */ `
+vec3 cwLaternen( vec3 n ) {
+  vec3 licht = vec3( 0.0 );
+  vec2 q = ${imBild(LICHTKARTE, `( vCwGerade.xz + ${VORN.toFixed(1)} * n.xz )`)};
+  if ( q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0 ) {
+    vec4 t = textureLod( uLichtTex, vec2( q.x, q.y + uLichtRing ), 0.0 );
+    float reicht = max( t.a * ${m1(LICHTKARTE.hoch)}, 0.1 );
+    float hoch = vCwGerade.y / reicht;
+    licht = t.rgb * t.rgb * ( ( 1.0 - smoothstep( 0.45, 1.0, hoch ) ) * ( 0.62 + mix( 0.38, -0.3, smoothstep( 0.3, 1.0, hoch ) ) * n.y )
+      * smoothstep( 0.0, 0.06, q.y ) * ( 1.0 - smoothstep( 0.72, 0.97, q.y ) ) );
+  }
+  q = ${imBild(VERKEHRSLICHT)};
+  if ( q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0 && vCwGerade.y < 1.6 ) {
+    vec2 a = textureLod( uVerkehrTex, q, 0.0 ).rg;
+    a *= a * ( ( 1.0 - smoothstep( 0.7, 1.6, vCwGerade.y ) ) * ( 1.0 - smoothstep( 0.75, 1.0, q.y ) ) );
+    licht += ${KEGEL_FARBE} * a.r + vec3( 1.0, 0.035, 0.02 ) * a.g;
+  }
+  return uLampe * licht;
+}
+#if defined( PHYSICAL ) && ! defined( USE_SHEEN )
+#define CW_GLANZ
+uniform sampler2D uGlanzTex;
+// Auf Lack und Glas des Tesla spiegeln sich die Leuchten selbst: Dort, wo der gespiegelte Strahl r auf ihrer Höhe ankommt,
+// steht in der Karte, ob eine hängt.
+vec3 cwGlanz( vec3 r ) {
+  if ( r.y <= 0.08 || vCwGerade.y > 4.0 ) return vec3( 0.0 );
+  vec2 q = ${imBild(LICHTKARTE, '( vCwGerade.xz + r.xz * ( ( 5.5 - vCwGerade.y ) / r.y ) )')};
+  if ( q.x <= 0.0 || q.x >= 1.0 || q.y <= 0.0 || q.y >= 1.0 ) return vec3( 0.0 );
+  float g = textureLod( uGlanzTex, vec2( q.x, q.y + uLichtRing ), 0.0 ).r;
+  return vec3( 1.0, 0.86, 0.66 ) * ( uLampe * g * smoothstep( 0.08, 0.3, r.y ) );
+}
+#endif
+`;
 const SUN_FRAG = /* glsl */ `#define CW_SUN
 ${KEGEL_GLSL}uniform sampler2D uCloudTex;
+uniform vec4 uCloudM;
 uniform vec3 uCloud;
 uniform highp sampler2DShadow uFarMap;
 uniform vec4 uFar;
@@ -529,13 +594,16 @@ ${SONNEN_UV}
 varying vec3 vCwFar;
 float cwFarLit = 1.0;
 float cwSunAt() {
-  vec2 q = vCwSunUv.xy * ${CLOUD.n}.0 + 0.5;
+  vec2 q = ( vec2( dot( uCloudM.xy, vCwGerade.xz ), dot( uCloudM.zw, vCwGerade.xz ) ) + uCloud.xy ) * ${CLOUD.n}.0 + 0.5;
   vec2 i = floor( q );
   vec2 f = q - i;
   f = f * f * ( 3.0 - 2.0 * f );
   return 1.0 - uCloud.z * texture2D( uCloudTex, ( i + f - 0.5 ) / ${CLOUD.n}.0 ).r;
 }
-`;
+uniform sampler2D uLichtTex;
+uniform float uLichtRing;
+uniform sampler2D uVerkehrTex;
+${LATERNEN_GLSL}`;
 // Weite Schattenkarte: cwFarLit ist ihr Anteil der Sonne (an ihren eigenen Rändern läuft sie aus). Mit der feinen
 // Karte gilt sie dort, wo diese ausläuft, linear überblendet (getShadow in world/sky.js, mit demselben Gewicht): Wo
 // beide Schatten sehen, bleibt es ein voller Schatten. Ohne feine Karte (Schatten aus) ist auch die weite aus; für
@@ -561,7 +629,17 @@ if (!SUN_BEGIN.includes('directLight.color *= cwSunK;')) throw new Error('curve.
 // Abblendlicht (cwKegel). Die Lage kommt aus der vorhandenen Sichtposition im Fragment. Damit bleibt das Licht in den
 // Spiegeln beim Wagen und braucht weder eine neue Schattenkarte noch einen weiteren Durchgang.
 const ABBLENDLICHT = /* glsl */ `
-if (uLampe > 0.0) outgoingLight += diffuseColor.rgb * ${KEGEL_FARBE} * cwKegel(cameraPosition - vViewPosition * mat3(viewMatrix));
+if (uLampe > 0.0) {
+  outgoingLight += diffuseColor.rgb * (${KEGEL_FARBE} * cwKegel(cameraPosition - vViewPosition * mat3(viewMatrix)) + cwLaternen(inverseTransformDirection(normal, viewMatrix)));
+  #ifdef CW_GLANZ
+    #ifdef USE_CLEARCOAT
+      float cwG = 0.9;
+    #else
+      float cwG = roughnessFactor < 0.5 ? 0.6 : 0.0;
+    #endif
+    if (cwG > 0.0) outgoingLight += cwG * cwGlanz(inverseTransformDirection(reflect(-normalize(vViewPosition), normal), viewMatrix));
+  #endif
+}
 #include <opaque_fragment>
 `;
 

@@ -161,13 +161,13 @@ for (const z of gebotsZeilen) {
 }
 for (const c of cents) console.log('  ' + c);
 
-// --- der Pokal im Abspann: für König Knolli, wenn er geraidet hat, sonst für niemanden ----------------------------------
+// --- der Pokal im Abspann: für jeden, der geraidet hat (König Knolli, Scarbex), sonst für niemanden ---------------------
 {
   const { renderAbspann, overAus } = await import('./lib/abspann.mjs');
   const mit = await overAus({ secs: 60 });
-  mit.fans.raids = [{ name: 'König Knolli', n: 1, sum: 412 }];
+  mit.fans.raids = [{ name: 'König Knolli', n: 1, sum: 412 }, { name: 'Scarbex', n: 1, sum: 280 }];
   const text = renderAbspann(mit).text;
-  ok(text.includes('König Knolli: für erfolgreichen und netten Auftritt beim Erfinder von IRL (Mini Adam, damit das nicht unklar ist)'), 'Der Pokal für König Knolli fehlt im Abspann');
+  for (const { name } of mit.fans.raids) ok(text.includes(`${name}: für erfolgreichen und netten Auftritt beim Erfinder von IRL (Mini Adam, damit das nicht unklar ist)`), `Der Pokal für ${name} fehlt im Abspann`);
   const ohne = await overAus({ secs: 60 });
   ohne.fans.raids = [];
   ok(!renderAbspann(ohne).text.includes('Erfinder von IRL'), 'Pokal im Abspann ohne Raid');

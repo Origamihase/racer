@@ -16,7 +16,7 @@ import { Player } from './player.js';
 import { SAMMLUNG, SAMMLUNG_PAAR, SAMMLUNG_CHAT } from '../data-sammlung.js';
 import { damageLine } from './damage.js';
 import { WorldNavi } from './navi.js';
-import { Economy, BONTANA, PACE } from './economy.js';
+import { Economy, PACE } from './economy.js';
 import { Satisfaction } from './satisfaction.js';
 import { RouteLog } from './routelog.js';
 import { WaveRule, WAVE, chatGap } from './wave.js';
@@ -24,6 +24,7 @@ import { StreamGags } from './gags.js';
 import { Memes } from './memes.js';
 import { Stammgaeste } from './stamm.js';
 import { DiscordFans } from './discordfans.js';
+import { Grosse } from './grosse.js';
 import { Spendentexte } from './spendentexte.js';
 import { Wetten } from './wetten.js';
 import { Lava } from './lava.js';
@@ -136,7 +137,8 @@ export class Game {
    *   world: { trip(): die Fahrt über die echte Karte (trip.js), stopping(): bremst der Wagen gerade zum Halt am Brunnen
    *   des Ziels?, release(): der Wagen am Brunnen darf weiterfahren, square(sec) und town(sec): Brunnenplatz und Ort
    *   einer Ortsdurchfahrt für die BrunnenTV-Szene, gate(sec, k): die Bezahlschranke eines Orts stellen (gags.js; fehlt
-   *   sie, gibt es keine) }. Geboten wird auf echte Orte (WorldNavi): Jedes Gebot setzt das
+   *   sie, gibt es keine), hausmeister(sec, haltung): Der Hausmeister von La Famila fuchtelt ('wild') oder winkt ('nett';
+   *   lafamila.js; fehlt es, bleibt er still) }. Geboten wird auf echte Orte (WorldNavi): Jedes Gebot setzt das
    *   Ziel der Fahrt, das Navi im Auto zeigt sie (src/map), und die Ankunft meldet onTrip am Brunnenplatz.
    *   touchUI: Das Bild zeigt Touch-Knöpfe (Handy, Tablet), der Hinweis zum Ladestopp nennt dann den Knopf.
    */
@@ -174,6 +176,8 @@ export class Game {
     this.stamm = new Stammgaeste(this);
     // die Discord-Fans (discordfans.js): echte Leute aus dem SkylineTV-Discord, eigener Zufall
     this.discord = new DiscordFans(this);
+    // die großen Streamer (grosse.js): wer als Nächster raidet und wer als Nächster groß bietet
+    this.grosse = new Grosse();
     // was Zuschauer zu ihrer Spende schreiben (spendentexte.js): eigener Zufall
     this.spendentexte = new Spendentexte();
     this.wetten = new Wetten(this);
@@ -229,6 +233,11 @@ export class Game {
     return this.running && (this.t < this.voiceUntil || this.t < this.studio.until || !!this.speech.busy || !!this.tv);
   }
 
+  /** … und schweigt es gerade ganz? Der Hausmeister von La Famila löscht auch die Frequenz des Radios (lafamila.js). */
+  get radioStumm() {
+    return this.running && this.funkloch > 0 && this.funklochStumm;
+  }
+
   // ------------------------------------------------------------------------
   start(save) {
     // ein Lied, das noch auf seine Ansage wartet, beginnt jetzt (onRadio, radioFrei): Das Radio spielt in den neuen Stream
@@ -273,7 +282,8 @@ export class Game {
     this.aussen = aussenTemp(this.streamT, salt);
     this.world.setZustand?.({ salt, winter: this.aussen <= 0 });
     this.memes.reset(this.stammSeed ?? this.streamT);
-    this.raidT = -1e9; // wann König Knolli zuletzt raidete (FACTS.raid)
+    this.raidT = -1e9; // wann zuletzt jemand raidete (FACTS.raid; wer: grosse.raidVon)
+    this.grosse.reset(save.stats?.runs);
     this.wunschOffen = null; // ein Wunsch aus dem Wunschbrunnen, der sich noch erfüllen kann (Game.wunschTick)
     this.tvLastRubrik = null;
     // das Gedächtnis der Folgen gehört zum Stream wie tvLastRubrik: das Besondere der Folge davor (spezial.js) und die
@@ -340,7 +350,7 @@ export class Game {
     this.zufrieden.reset();
     // wann die Leute des Streams das nächste Mal vorbeischauen (Sekunden; updateCrew)
     const M = (r) => rand(r[0], r[1]) * 60;
-    this.crewT = { raid: M(CREW.raid.first), knolli: Infinity, mod: M(CREW.modEvery), discord: M(CREW.discordEvery), heart: M(CREW.heartEvery) };
+    this.crewT = { raid: M(CREW.raid.first), knolli: Infinity, scarbex: Infinity, mod: M(CREW.modEvery), discord: M(CREW.discordEvery), heart: M(CREW.heartEvery) };
     this.viewers = this.eco.viewers;
     this.peakViewers = 240;
     // Einschaltquote (QUOTE_DT): Zuschauer je Schritt mit ihrer Sendezeit (a) und die Folgen mit ihrer Sendezeit, für
@@ -446,7 +456,7 @@ export class Game {
     const ls = up.linksspur || 0;
     this.left = { open: false, timer: 0, dur: 60 + 10 * ls, next: rand(22, 30), warned: false, glow: 0, rg: 0, grace: 0, freq: 1 - 0.3 * ls, idle: 0, teased: 0, donor: '' };
     // Wetter: der erste Schauer kommt erst nach einem trockenen Start (cool, siehe updateWeather)
-    this.weather = { level: 0, target: 0, active: false, dur: 0, cool: rand(100, 140), announced: false, twitches: 0, laughT: 0, sky: 0, front: 0, next: 0, calm: 0, crashes: 0 };
+    this.weather = { level: 0, target: 0, active: false, dur: 0, cool: rand(100, 140), announced: false, twitches: 0, laughT: 0, sky: 0, front: 0, next: 0, calm: 0, crashes: 0, starts: [] };
     // Ereignis-Uhren (Sekunden) und Strecken-Marken (Meter); das erste Navi-Gebot plant die Stream-Kasse (siehe unten)
     // (die beiden Uhren des Sprachstudios laufen bei ihm, studio.js countdown; gewürfelt werden sie hier zwischen den
     // anderen, damit der Zufall des Streams derselbe bleibt)
@@ -469,6 +479,8 @@ export class Game {
     this.landmark = null;
     this.funkloch = 0;
     this.funklochT = -99; // wann das letzte Funkloch begann (FACTS.netz)
+    this.funklochStumm = false; // das Autoradio schweigt mit (bildWeg, radioStumm)
+    this.funklochDanach = null; // was kommt, wenn das Bild wieder da ist (sonst funklochVorbei)
     this.said = { t: -99, voice: null, end: -99 }; // die letzte Sprachdurchsage (FACTS.durchsage), end: wann sie endet
     this.policeCar = null;
     // wer die Polizei Gifhorn rammt, wird verhaftet (arrest); Prüfstände, die endlos durchfahren (tools/dauerfahrt.mjs,
@@ -636,7 +648,7 @@ export class Game {
     this.voiceUntil = 0;
     this.akku.charging = null;
     this.player.reset({});
-    this.weather = { level: 0, target: 0, active: false, dur: 0, cool: 0, announced: false, sky: 0, front: 0, next: 0, calm: 0, crashes: 0 };
+    this.weather = { level: 0, target: 0, active: false, dur: 0, cool: 0, announced: false, sky: 0, front: 0, next: 0, calm: 0, crashes: 0, starts: [] };
     this.left = { open: false, timer: 0, glow: 0 };
     this.sirenLevel = 0;
     // nach einer Regenfahrt: Scheibe trocken, Wischer still (auch kein Fehlalarm im Titelbild)
@@ -798,25 +810,25 @@ export class Game {
   }
 
   /**
-   * BontanaBack eskaliert (Reise, economy.js BONTANA): Sein Auftritt steht am Rand, der Chat dreht durch, er selbst
-   * grüßt kurz, wer vorn lag, hält tapfer dagegen – und nach seinem letzten Gebot steht die Summe am Rand. James meldet
-   * jedes Gebot wie immer.
+   * BontanaBack oder Scarbex eskaliert (Reise, economy.js BONTANA; wer dran ist: grosse.js): Sein Auftritt steht am
+   * Rand, der Chat dreht durch, er selbst grüßt kurz, wer vorn lag, hält tapfer dagegen – und nach seinem letzten Gebot
+   * steht die Summe am Rand. James meldet jedes Gebot wie immer.
    */
   bontanaChat(plan, bidder) {
     const nv = this.navi;
-    const him = bidder === BONTANA.name;
+    const wer = this.grosse.bieter();
+    const him = bidder === wer.name;
     if (plan.first) {
-      this.ui.toast(`🔥 ${BONTANA.name} steigt ein: ${fmtEuro(nv.bid)}!`, 'good', 'bontana');
-      this.burst(CHAT.bontana, 3, 2.5);
-      this.later(1.1, () => this.chat(this.chatLine(CHAT.bontanaSelbst), BONTANA.name));
+      this.ui.toast(`🔥 ${wer.name} steigt ein: ${fmtEuro(nv.bid)}!`, 'good', 'bontana');
+      this.burst(wer.rein, 3, 2.5);
+      this.later(1.1, () => this.chat(this.chatLine(wer.selbst), wer.name));
     } else if (him && plan.last) {
-      this.ui.toast(`🔥 ${BONTANA.name} ESKALIERT: ${fmtEuro(nv.bid)} für ${nv.target.name}!`, 'good', 'bontana');
-      // sein Schlusswort (ohne Zufall: der n-te Auftritt wählt die Zeile), dann ist der Chat außer sich
-      const last = CHAT.bontanaSchluss;
-      this.later(0.9, () => this.chat(last[Math.max(0, this.eco.bontana.n - 1) % last.length], BONTANA.name));
-      this.burst(CHAT.bontanaEnde, 4, 3);
-    } else if (him) this.burst(CHAT.bontana, 2, 2);
-    else if (chance(0.7)) this.later(0.6, () => this.chat(this.chatLine(CHAT.bontanaKonter)));
+      this.ui.toast(`🔥 ${wer.name} ESKALIERT: ${fmtEuro(nv.bid)} für ${nv.target.name}!`, 'good', 'bontana');
+      // sein Schlusswort, dann ist der Chat außer sich
+      this.later(0.9, () => this.chat(this.chatLine(wer.schluss), wer.name));
+      this.burst(wer.ende, 4, 3);
+    } else if (him) this.burst(wer.rein, 2, 2);
+    else if (chance(0.7)) this.later(0.6, () => this.chat(this.chatLine(wer.konter)));
   }
 
   burst(pool, n = 3, spread = 2.5) {

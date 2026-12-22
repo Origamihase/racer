@@ -37,6 +37,8 @@ const GRENZE = Number(process.env.FLIMMER_GRENZE || 0.0005); // Anteil flimmernd
 const ZIELE_HIER = ZIELE.slice(0, 3);
 const QUOTE_HIER = { stadt: 1, platz: 1, land: 2, ab: 1, ausfahrt: 1, ramp: 1, 'bruecke-ab': 1 };
 const MUSS_HIER = { stadt: 1, platz: 1, land: 1, ab: 1 };
+const NACHTS = ['stadt', 'platz']; // dort noch einmal bei Nacht: Lampenlicht (world/xxl/lichtkarte.js) liegt still auf der Straße
+const NACHT = 23; // die Reiseuhr in Minuten: 0:23 Uhr
 
 let fails = 0;
 let checks = 0;
@@ -152,20 +154,30 @@ try {
         __MA.traffic.passive = true;
       });
       await s.setzen();
-      const bilder = await fahrt(s);
-      await s.ev(() => {
+      const uhr = await s.ev(() => __MA.game.clock);
+      for (const nachts of NACHTS.includes(h.art) ? [false, true] : [false]) {
+        if (nachts) {
+          await s.ev((u) => {
+            __MA.game.clock = u;
+          }, NACHT);
+          await s.schritt(0.1);
+        }
+        const bilder = await fahrt(s);
+        const r = auswerten(bilder);
+        const name = `${h.nr} ${h.art}${h.name ? ' ' + h.name : ''}${nachts ? ' bei Nacht' : ''} (vor ${h.ziel}, s = ${h.s})`;
+        ergebnis.push({ name, ...r });
+        console.log(`${name.padEnd(48)} flimmernd im Mittel ${(r.mittel * 100).toFixed(3)} %, höchstens ${(r.max * 100).toFixed(3)} %`);
+        ok(r.mittel <= GRENZE, `${name}: ${(r.mittel * 100).toFixed(3)} % der Bildpunkte flimmern (Grenze ${(GRENZE * 100).toFixed(3)} %)`);
+        if (BILDER) writeFileSync(join(BILDER, `flimmer-${String(h.nr).padStart(2, '0')}-${h.art}${nachts ? '-nacht' : ''}.png`), alsPng(markiert(bilder[bilder.length >> 1], r.haeufig)));
+      }
+      await s.ev((u) => {
         __MA.traffic.passive = false;
-      });
-      const r = auswerten(bilder);
-      const name = `${h.nr} ${h.art}${h.name ? ' ' + h.name : ''} (vor ${h.ziel}, s = ${h.s})`;
-      ergebnis.push({ name, ...r });
-      console.log(`${name.padEnd(48)} flimmernd im Mittel ${(r.mittel * 100).toFixed(3)} %, höchstens ${(r.max * 100).toFixed(3)} %`);
-      ok(r.mittel <= GRENZE, `${name}: ${(r.mittel * 100).toFixed(3)} % der Bildpunkte flimmern (Grenze ${(GRENZE * 100).toFixed(3)} %)`);
-      if (BILDER) writeFileSync(join(BILDER, `flimmer-${String(h.nr).padStart(2, '0')}-${h.art}.png`), alsPng(markiert(bilder[bilder.length >> 1], r.haeufig)));
+        __MA.game.clock = u;
+      }, uhr);
     },
     { ziele: ZIELE_HIER, quote: QUOTE_HIER, muss: MUSS_HIER },
   );
-  ok(ergebnis.length >= 5, `nur ${ergebnis.length} Stellen gemessen`);
+  ok(ergebnis.length >= 7, `nur ${ergebnis.length} Stellen gemessen`);
 
   // Gegenprobe: zwei gleich große Wände 0,1 mm hintereinander, rot und blau, 40 m voraus schräg zur Fahrt (Z-Fighting,
   // wie es ein doppelt gebautes Bauteil hätte)

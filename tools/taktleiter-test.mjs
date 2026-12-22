@@ -17,6 +17,7 @@
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { CHAT } from '../src/data.js';
 import { untag } from '../src/game/game.js';
+import { GROSSBIETER } from '../src/game/grosse.js';
 import { places } from '../src/map/graph.js';
 
 let fails = 0;
@@ -139,7 +140,7 @@ console.log(`1. Takt-Leiter: Zuschlag+vorbei ${vorbeiN}, Rennen endet ${rennenN}
 // changeNavi) der echte Zuschlag, dann der Halt am Brunnen (onTrip 'arrive') und die Welt gibt ihn auf: Das nächste
 // Gebot ist keins des beendeten Rennens, und der Chat schreibt kein Ende eines Duells.
 {
-  const ende = new Set([...CHAT.bidDuelEnd, ...CHAT.bontanaEnde, ...CHAT.bontanaKonter].map(untag));
+  const ende = new Set([...CHAT.bidDuelEnd, ...GROSSBIETER.flatMap((w) => [...w.ende, ...w.konter])].map(untag));
   let lagen = 0;
   for (const [art, laeuft, seed] of [['duel', true, 1], ['duel', false, 2], ['bontana', true, 3], ['bontana', false, 4], ['chaos', true, 5]]) {
     const W = `${art} ${laeuft ? 'läuft' : 'angesetzt'}`;

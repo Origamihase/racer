@@ -18,6 +18,7 @@ import { hintRows } from '../src/ui/drive-hint.js';
 import { FEEDBACK } from '../src/ui/menus.js';
 import { thanksGroups } from '../src/ui/abspann.js';
 import { fmtBetrag, INCOME } from '../src/data.js';
+import { LAFAMILA_TEXT } from '../src/data-lafamila.js';
 import { fmtNum } from '../src/util.js';
 import { fmtOdo } from '../src/map/navroute.js';
 import { places } from '../src/map/graph.js';
@@ -812,7 +813,7 @@ let credits;
     if (vip) add(want.vips, vip[1], 0);
   }
   for (const t of sim.log.toast) {
-    const raid = /^👑 Raid von (.+): \+([\d.]+) Zuschauer$/.exec(t.text);
+    const raid = /^(?:👑|🚲) Raid von (.+): \+([\d.]+) Zuschauer$/u.exec(t.text);
     if (raid) add(want.raids, raid[1], +raid[2].replace(/\./g, ''));
   }
   const F = g.supporters();
@@ -843,7 +844,7 @@ let credits;
     // höchste Summe zuerst
     ok(grp.names.every((x, i) => i === 0 || id === 'vips' || id === 'abos' || m.get(grp.names[i - 1].name).sum >= m.get(x.name).sum), `Danke an, ${id}: nicht nach Summe geordnet`);
   }
-  ok(byId.raids?.names.every((x) => x.name === 'König Knolli'), 'Raids: nur König Knolli raidet');
+  ok(byId.raids?.names.every((x) => x.name === 'König Knolli' || x.name === 'Scarbex'), 'Raids: nur König Knolli und Scarbex raiden');
   ok(!('top' in F), 'keine eigene Zeile „Größte Spende“ mehr (Besitzer, 25.11.)');
   const sum = (m) => [...m.values()].reduce((a, e) => a + e.sum, 0);
   ok(byId.spenden.sub.endsWith(fmtBetrag(Math.round(sum(want.spenden) * 100) / 100)), `Spenden: Summe ${byId.spenden.sub}`);
@@ -917,7 +918,7 @@ let credits;
   const texte = [];
   const node = () => ({ classList: { add() {}, remove() {} }, appendChild() {}, set textContent(v) { if (v) texte.push(v); } });
   globalThis.document = { createElement: node };
-  const u = Object.assign(Object.create(UI.prototype), { photos: [], beweise: [], photoEl: node() });
+  const u = Object.assign(Object.create(UI.prototype), { photos: [], beweise: [], selfies: [], photoEl: node() });
   for (let i = 0; i < 8; i++) u.photo('data:image/jpeg;base64,' + i, 130 + i, '18:0' + i);
   ok(u.photos.length === 3 && u.photos[2].kmh === 137, `Blitzerfotos aufgehoben: ${u.photos.length}`);
   // die Beweisfotos (main/beweisfoto.js) ebenso, in ihrer eigenen Reihe; jede Zeile darunter so kurz wie beim Blitzerfoto
@@ -928,6 +929,11 @@ let credits;
   ok(texte.length === 2 * places.length && places.every((p, i) => texte[2 * i] === '📸 Deppenapostroph 7/7' && texte[2 * i + 1].includes(p.name) && texte[2 * i + 1].length <= 31), `Beweisfoto: Die Zeile „${texte.filter((t) => t.length > 31)[0]}“ ist zu lang`);
   u.beweisfoto(null, 'Deppenleerzeichen', 'Bremen');
   ok(u.beweise.length === 3 && texte.at(-1) === 'Gefunden in Bremen', 'Beweisfoto: Ohne Bild gehört nichts in den Abspann');
+  // das Selfie vor La Famila (main/selfie.js) hat ebenfalls seine eigene Reihe, und seine Zeilen passen auf die Karte
+  texte.length = 0;
+  u.selfie('data:image/jpeg;base64,1', LAFAMILA_TEXT.selfie.titel, LAFAMILA_TEXT.selfie.zeile, 'Gifhorn');
+  ok(u.selfies.length === 1 && u.selfies[0].ort === 'Gifhorn' && u.beweise.length === 3 && u.photos.length === 3, `Selfie: ${u.selfies.length} aufgehoben`);
+  ok(texte.length === 2 && texte.every((t) => t.length <= 31), `Selfie: Die Zeilen passen nicht auf die Karte: ${texte.join(' | ')}`);
   globalThis.document = keep;
   // die Karte öffnet ohne Schwung, Flug oder Doppeltipp vom letzten Mal
   ok(/mount\(s, d\) \{[^}]*this\.vel = \[0, 0\];\s*this\.fly = null;\s*this\.zoom = null;\s*this\.lastTap = null;/.test(src('src/ui/mapscreen.js')), 'Karte: mount setzt Schwung und Flug nicht zurück');

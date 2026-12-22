@@ -13,6 +13,8 @@
 //      Abstimmungen, bei denen sich Rufe wiederholen sollen. Und der Chat merkt sich nur Sätze aus den Vorräten, keine
 //      fertigen Texte mit Namen und Orten (sein Gedächtnis chatWann wüchse sonst ohne Grenze).
 //   5. Abos: Zu einer Verlängerung schreibt niemand „Neues Abo!“ und zu einem neuen Abo niemand „Verlängert!“ (22.12.2026).
+//   6. Bieterduell um Siegen oder Trier: Der Chat staunt, wenn der Ort das Duell gewinnt, nicht bei jedem seiner Gebote
+//      (Rüttel-Probe, 22.12.2026).
 //   node tools/wiederholung-test.mjs
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { STAMM_CFG, Stammgaeste } from '../src/game/stamm.js';
@@ -274,6 +276,63 @@ const ok = (cond, msg) => {
   const gemeinsam = CHAT.sub.filter((l) => /neues abo|willkommen|verläng|stammgast|stammzuschauer/i.test(l));
   ok(!gemeinsam.length, `Abos: Im Vorrat für beide steht „${gemeinsam[0]}“`);
   console.log(`Abos: ${je.new} eigene Rufe zu neuen, ${je.resub} zu verlängerten`);
+}
+
+// --- 6. Bieterduell um Siegen oder Trier --------------------------------------------------------------------------
+// Im Duell kommt derselbe Ort mit jedem zweiten Gebot wieder. Bis 22.12.2026 schrieb der Chat zu jedem „SIEGEN SETZT SICH
+// DURCH?! 😱“, auch wenn Siegen beim Satz schon wieder überboten war; 4. fand es erst unter RUETTEL=4 (Keim 2, dreimal in
+// 16 s). Gebaut: ein Duell mit fünf oder sechs Geboten, in dem der Herausforderer auf Siegen (Trier) bietet – einmal
+// gewinnt er, einmal der andere. Und setzt ihn gleich darauf noch ein einzelnes Gebot, steht derselbe Satz nicht wieder da.
+{
+  const STAUNT = { siegen: /^SIEGEN SETZT SICH DURCH/, trier: /^(TRIER\?!|Trier … der dritte|Ich glaub es erst, wenn)/ };
+  const bilanz = [];
+  for (const [special, satz] of Object.entries(STAUNT)) {
+    for (const gewinnt of [true, false]) {
+      const S = makeStream({ seed: 4, endless: true, driver: DRIVERS.mittel });
+      const g = S.game;
+      const ort = g.navi.targets.find((x) => x.special === special);
+      // (es gibt ein anderes Ziel, das der andere Bieter hält, und kein Rennen läuft)
+      const frei = () => g.auction.phase === 'offen' && !g.roundNew && !g.tv && !g.duel && !g.siegenGegen && g.bidPlan.kind === 'step' && !!g.navi.target && !g.navi.target.special && !g.navi.crossingLocked;
+      for (let i = 0; i < 900 && !frei(); i++) S.step(1);
+      const gebote = [];
+      const changeNavi = g.changeNavi.bind(g);
+      g.changeNavi = (...a) => {
+        changeNavi(...a);
+        gebote.push({ t: g.t, ort: g.navi.target === ort });
+      };
+      const zeilen = (t0) => S.log.chat.filter((m) => !m.bot && m.t >= t0 && satz.test(m.text));
+      /** Ein Gebot auf den Ort; im Duell folgen n weitere im Wechsel (auf ihn das erste, dritte, fünfte). Danach 4 s Ruhe. */
+      const bieten = (n) => {
+        gebote.length = 0;
+        const t0 = g.t;
+        g.eco.bids.duel = n;
+        g.bidPlan = { kind: n ? 'duel' : 'step', first: !!n, increment: 10, delay: 0 };
+        g.T.bid = 0;
+        g.pickBidTarget = () => ort;
+        for (let i = 0; i < 120 && gebote.length <= n; i++) S.step(0.5);
+        delete g.pickBidTarget;
+        g.T.bid = 300;
+        S.step(4);
+        return zeilen(t0);
+      };
+      const wer = `${ort.name} ${gewinnt ? 'gewinnt' : 'verliert'} das Duell`;
+      const z = bieten(gewinnt ? 4 : 5);
+      const n = gebote.filter((x) => x.ort).length;
+      ok(frei() || g.duel, `${wer}: Die Auktion lief nicht weiter (${g.auction.phase}) – prüft der Abschnitt noch?`);
+      ok(n === 3 && gebote.length === (gewinnt ? 5 : 6) && gebote.at(-1).ort === gewinnt, `${wer}: ${n} von ${gebote.length} Geboten auf ${ort.name}, zuletzt ${gebote.at(-1)?.ort} (der Fall prüft nichts)`);
+      ok(z.length === (gewinnt ? 1 : 0), `${wer}: Der Chat staunt ${z.length}-mal (erwartet ${gewinnt ? 1 : 0}): ${z.map((m) => `${(m.t - gebote[0].t).toFixed(1)} s „${m.text}“`).join(', ')}`);
+      if (gewinnt) {
+        ok(z[0]?.t >= gebote.at(-1).t, `${wer}: Der Chat staunt vor dem letzten Gebot`);
+        g.duel = null;
+        g.navi.overbid(g.player.s, 'Dachs', 10, g.navi.targets.find((x) => x !== ort && !x.special));
+        const nochmal = bieten(0);
+        ok(gebote.length === 1 && gebote[0].ort && gebote[0].t - z[0]?.t < 5, `${wer}, dann ein einzelnes Gebot: ${gebote.length} Gebote (der Fall prüft nichts)`);
+        ok(nochmal.length === (special === 'siegen' ? 0 : 1) && nochmal[0]?.text !== z[0]?.text, `${wer}, dann ein einzelnes Gebot: erst „${z[0]?.text}“, ${(gebote[0]?.t - z[0]?.t).toFixed(0)} s später ${nochmal.length ? `„${nochmal[0].text}“` : 'nichts'}`);
+        bilanz.push(`${ort.name}: 1× zum Sieg, gleich danach ${nochmal.length ? 'ein anderer Satz' : 'keiner'}`);
+      } else bilanz.push(`${ort.name}: 0× bei der Niederlage`);
+    }
+  }
+  console.log(`Bieterduell: ${bilanz.join(' · ')}`);
 }
 
 console.log(`${checks} Prüfungen, ${fails} Fehler`);

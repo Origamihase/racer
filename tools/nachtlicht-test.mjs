@@ -230,7 +230,7 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
     for (const z of readFileSync(new URL('../src/' + f, import.meta.url), 'utf8').split('\n')) {
       if (!/(totalEmissiveRadiance|outgoingLight) \+=/.test(z)) continue;
       const ganz = z.slice(z.search(/(totalEmissiveRadiance|outgoingLight) \+=/));
-      if (/uLampe|uTag|uShow|directionalLights|uCabinFill|cwKegel/.test(ganz)) continue;
+      if (/uLampe|uTag|uShow|directionalLights|uCabinFill|cwKegel|cwGlanz/.test(ganz)) continue;
       eigen['src/' + f] = (eigen['src/' + f] || 0) + 1;
     }
   }

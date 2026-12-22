@@ -176,7 +176,7 @@ export const OPENING = { from: 180, secs: 420, min: 2, pool: 40 };
  * „Bereits weit entfernte Brunnen, die bereits besucht wurden, soll es noch seltener als Ziel geben“.
  * brunnen: so viele Orte mit einer Folge im Album (und in diesem Stream) braucht es; secs: so weit (Sekunden Fahrt
  * laut Karte, bidSecs) liegt ein Fernziel, ohne Flug; chance: so oft wird ein gewöhnliches Gebot (nicht in der ersten
- * Runde, nicht in Chaos, Duell oder BontanaBacks Auftritt) zum Fernziel, höchstens max-mal je Stream; gebot: so hoch
+ * Runde, nicht in Chaos, Duell oder Großgebot) zum Fernziel, höchstens max-mal je Stream; gebot: so hoch
  * ist es mindestens (das Archiv: Kapstadt kostete 2017 im Chat 350 €, data-chat.js zehnerGross); besucht: Gewicht
  * eines Orts, dessen Brunnen schon im Album steht. Ein Fernziel bekommt sofort den Zuschlag (Game.zuschlag): Das hohe
  * Gebot kauft die ganze Fahrt, niemand überbietet es mehr.

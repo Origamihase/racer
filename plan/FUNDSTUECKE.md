@@ -11,7 +11,7 @@ Diese Seite wird aus [`src/data-funde.js`](../src/data-funde.js) erzeugt: dort �
 `node tools/aufschriften-liste.mjs`. `tools/fundstuecke-test.mjs` prüft, dass alles zusammenpasst und jede Quelle im
 Archiv steht.
 
-## In der Mysterybox (43)
+## In der Mysterybox (44)
 
 Etwa alle zehn Minuten schenkt jemand Mini Adam eine. Was drin war, steht am Rand oben, danach sagt jemand im Chat etwas dazu.
 
@@ -27,6 +27,7 @@ Etwa alle zehn Minuten schenkt jemand Mini Adam eine. Was drin war, steht am Ran
 | ein Zauberstab 🪄 | Adam: „Der Stab an sich ist schon der übelste Scambetrug“ 😂 | Online teurer gekauft, als die ganze Tüte kostete. „Eigentlich nur ein Stück Plastik. Du wirst enttäuscht sein, wie leicht es ist.“ | [Ich verkaufe MYSTERY BAGS!😂Eigener SCAMBETRUGS STAND auf der CAGGTUS 2024 😅😄, 2:45](https://youtu.be/jKAoJwmRK3o?t=165) |
 | eine Weihnachtskugel 🎄 | Adam: „Ich feiere irgendwie kein Weihnachten. Deswegen hast du hier eine wunderschöne Weihnachtskugel.“ 😂 |  | [Ich verkaufe MYSTERY BAGS!😂Eigener SCAMBETRUGS STAND auf der CAGGTUS 2024 😅😄, 3:35](https://youtu.be/jKAoJwmRK3o?t=215) |
 | eine Kundenkarte von BrunnenTV ⛲ | Die BrunnenTV Loyalty Card! Damit wollte Adam in Amerika bezahlen 😂 | Eine von mehreren Karten, mit denen er in Amerika „so ein bisschen auf lustig“ fragte, ob er damit bezahlen kann. | [Ich verkaufe MYSTERY BAGS!😂Eigener SCAMBETRUGS STAND auf der CAGGTUS 2024 😅😄, 0:40](https://youtu.be/jKAoJwmRK3o?t=40)<br>[SCAMBETRUGSTÜTEN auf der POLARIS VERKAUFT! 😂💰, 13:44](https://youtu.be/qprz8VpPekI?t=824) |
+| eine Guthabenkarte von La Famila 🛒 | Damit wollte Adam in New York bezahlen! 😂 | … und an einer Kasse in New York wollte er mit dieser hier zahlen. Danach nahm er die Kreditkarte. | [FERNSEHTEAM in NEW YORK GECRASHT 😂 SEILBAHN durch die STADT GEFAHREN 😱 NYC Tag 2, 4:35](https://youtu.be/kXXd296H_pE?t=275) |
 | eine Telefonkarte vom Erfinder von IRL ☎️ | „Vom Erfinder von IRL mit eigener Telefonkarte“ 😂 |  | [Ich verkaufe MYSTERY BAGS!😂Eigener SCAMBETRUGS STAND auf der CAGGTUS 2024 😅😄, 0:45](https://youtu.be/jKAoJwmRK3o?t=45) |
 | ein Musikinstrument, wie neu 🎺 | Adam: „Hauptsache, ich bin’s los“ 😂 | „gekauft für den Stream, aber niemals im Stream verwendet“. Jetzt war es das Richtige für die Rückfahrt von zwei Käufern. | [Ich verkaufe MYSTERY BAGS!😂Eigener SCAMBETRUGS STAND auf der CAGGTUS 2024 😅😄, 6:40](https://youtu.be/jKAoJwmRK3o?t=400) |
 | Aufkleber »Ich frag für einen Freund« 🙃 | Leicht verdellt, aber praktisch 😂 |  | [Ich verkaufe MYSTERY BAGS!😂Eigener SCAMBETRUGS STAND auf der CAGGTUS 2024 😅😄, 9:42](https://youtu.be/jKAoJwmRK3o?t=582) |

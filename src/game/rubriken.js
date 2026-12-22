@@ -77,7 +77,8 @@ export const INTERVIEW = {
 // Der Wunschbrunnen (der Besitzer am 28.11.2026: „Das klingt interessant“): Mini Adam ruft dazu auf, ein Zuschauer
 // wirft eine Münze und wünscht sich etwas, „Schöner Brunnen!“ wie immer, der Brunnen nimmt die Münze, OMI erklärt die
 // Regel. Manchmal (WUNSCH.chance) erfüllt sich der Wunsch in der nächsten Runde, wirklich im Spiel: Ein Schauer zieht
-// auf, König Knolli raidet, oder Geld regnet in die Stream-Kasse. Sonst merkt der Chat, dass es nicht geklappt hat.
+// auf, König Knolli oder Scarbex raidet, oder Geld regnet in die Stream-Kasse. Sonst merkt der Chat, dass es nicht
+// geklappt hat.
 export const WUNSCHBRUNNEN = {
   key: 'wunsch',
   name: 'Wunschbrunnen',
@@ -100,7 +101,9 @@ export const WUNSCHBRUNNEN = {
 
 /**
  * Was sich der Chat wünschen kann (Game.wunschTick erfüllt es): wunsch – die Zeile im Chat („Ich wünsche mir …“),
- * kurz – für OMI und den Hinweis am Rand, erfuellt / nicht – was der Chat dazu sagt.
+ * kurz – für OMI und den Hinweis am Rand, erfuellt / nicht – was der Chat dazu sagt. Einen Raid wünscht man sich von
+ * dem, der als Nächster vorbeikommt (grosse.js RAIDER): {gast} sein Name, {ruf} wie ihn der Chat nennt, {zeichen}
+ * (wunschTexte setzt sie ein).
  */
 export const WUENSCHE = {
   regen: {
@@ -109,9 +112,9 @@ export const WUENSCHE = {
     erfuellt: ['WUNSCH ERFÜLLT! Es regnet! 🌧️⛲', 'Der Wunschbrunnen liefert 🌧️', 'Jetzt zuckt er gleich 😂🌧️'],
   },
   raid: {
-    wunsch: 'einen Raid von König Knolli! 👑',
-    kurz: 'ein Raid von König Knolli',
-    erfuellt: ['WUNSCH ERFÜLLT! Knolli ist da 👑⛲', 'Der Wunschbrunnen hat Knolli bestellt 😱', 'Hat jemand gewünscht? 👑'],
+    wunsch: 'einen Raid von {gast}! {zeichen}',
+    kurz: 'ein Raid von {gast}',
+    erfuellt: ['WUNSCH ERFÜLLT! {ruf} ist da {zeichen}⛲', 'Der Wunschbrunnen hat {ruf} bestellt 😱', 'Hat jemand gewünscht? {zeichen}'],
   },
   geld: {
     wunsch: 'einen Geldregen für die Stream-Kasse! 💶',
@@ -119,6 +122,12 @@ export const WUENSCHE = {
     erfuellt: ['WUNSCH ERFÜLLT! 💶⛲', 'Der Wunschbrunnen zahlt aus 💶', 'Geldregen, wie bestellt 💶✨'],
   },
 };
+/** Die Texte eines Wunschs (wunsch, kurz, erfuellt), beim Raid mit dem, der ihn bringt (gast: grosse.js RAIDER). */
+export function wunschTexte(kind, gast = null) {
+  const { wunsch, kurz, erfuellt } = WUENSCHE[kind];
+  const setze = (t) => (gast ? t.replace('{gast}', gast.name).replace('{ruf}', gast.kurz).replace('{zeichen}', gast.zeichen) : t);
+  return { wunsch: setze(wunsch), kurz: setze(kurz), erfuellt: erfuellt.map(setze) };
+}
 export const WUNSCH = {
   // wie oft sich ein Wunsch erfüllt, und wann (Sekunden nach dem Ende der Folge)
   chance: 0.6,
