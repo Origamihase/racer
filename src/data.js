@@ -1851,8 +1851,8 @@ export const canBuy = (wallet, price) => !shopLocked(wallet) && wallet >= price;
 /** Titel nach einem Stream, der ohne Abspann endete (Seite zu, Absturz): was er gebracht hat (save.js settlePending). */
 export const STREAM_GEBUCHT = (km, euro, minus) =>
   minus
-    ? `📼 Letzter Stream ohne Abspann gebucht: ${km}, −${euro} vom Guthaben.`
-    : `📼 Letzter Stream ohne Abspann gebucht: ${km}, +${euro} im Guthaben.`;
+    ? `📼 Voriger Stream ohne Abspann gebucht: ${km}, −${euro} vom Guthaben.`
+    : `📼 Voriger Stream ohne Abspann gebucht: ${km}, +${euro} im Guthaben.`;
 export const MEGAFON_ERSTATTET = (euro) => `📢 Das Megafon gehört jetzt zur Ausstattung – deine ${euro} sind zurück im Guthaben.`;
 /**
  * Der Spielstand ließ sich nicht lesen (save.js saveRescued): Das Spiel beginnt neu, die Kopie liegt im Browser unter

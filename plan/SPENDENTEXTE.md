@@ -125,7 +125,7 @@ Manche Spende nennt keinen Zweck, sondern grüßt: „… hat 5,00 € gespendet
 | Text | Dazu | Quelle |
 | --- | --- | --- |
 | Grüße an alle! |  | [Wiki: 06.12.2018 Wattenscheid](https://skylinetv.live/wiki/index.php?title=06.12.2018_Wattenscheid) |
-| Danke für die tollen Streams. Weiter so! |  | [Wiki: 24.01.2019 Uelzen](https://skylinetv.live/wiki/index.php?title=24.01.2019_Uelzen) |
+| Danke für die tollen Streams! |  | [Wiki: 24.01.2019 Uelzen](https://skylinetv.live/wiki/index.php?title=24.01.2019_Uelzen) |
 | mega stream heute, geile arbeit danke dir sehr |  | [Wiki: 19.07.2018 Chiemsee](https://skylinetv.live/wiki/index.php?title=19.07.2018_Chiemsee) |
 | Weil es so geil ist | 155,00 €, nur drei Euro hinter dem Ort, der gewann. | [Wiki: 10.01.2019 Winter-Kampf Folge 2](https://skylinetv.live/wiki/index.php?title=10.01.2019_Winter-Kampf_Folge_2) |
 | WIR SIND FULL HD! |  | [Wiki: 02.05.2019 Nürnberg](https://skylinetv.live/wiki/index.php?title=02.05.2019_N%C3%BCrnberg) |
@@ -145,7 +145,7 @@ Manche Spende nennt keinen Zweck, sondern grüßt: „… hat 5,00 € gespendet
 | Ortsangabe war eine leere Angabe. |  | [Wiki: 27.09.2018 Perth](https://skylinetv.live/wiki/index.php?title=27.09.2018_Perth) |
 | Suchs dir aus, Adam |  | [Wiki: 31.01.2019 Genf](https://skylinetv.live/wiki/index.php?title=31.01.2019_Genf) |
 | Mir egal, wohin |  | [Wiki: 23.05.2019 Freising](https://skylinetv.live/wiki/index.php?title=23.05.2019_Freising) |
-| Was mit Adam |  | [Wiki: 27.06.2019 Kieler Woche](https://skylinetv.live/wiki/index.php?title=27.06.2019_Kieler_Woche) |
+| Ist mir latte |  | [Wiki: 16.05.2019 Maidult in Regensburg](https://skylinetv.live/wiki/index.php?title=16.05.2019_Maidult_in_Regensburg) |
 | Random! |  | [Wiki: 31.05.2018 Koblenz](https://skylinetv.live/wiki/index.php?title=31.05.2018_Koblenz) |
 | Tortuga! Aarrr! |  | [Wiki: 25.07.2019 Karlsruhe](https://skylinetv.live/wiki/index.php?title=25.07.2019_Karlsruhe) |
 | MC Adam freestylet allein ohne Reime |  | [Wiki: 04.07.2019 Heider Marktfrieden](https://skylinetv.live/wiki/index.php?title=04.07.2019_Heider_Marktfrieden) |
