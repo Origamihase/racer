@@ -185,6 +185,9 @@ body { font-family: var(--font); color: var(--text); user-select: none; -webkit-
 .top-strip.enger .navi-turn-dist { font-size: 13.5px; }
 .top-strip.enger .toast { font-size: 12px; line-height: 15px; }
 .top-strip.enger:has(> .notice > .toast) .leftlane { display: none; }
+/* reicht auch das nicht (kleines Handy, lange Ansage, dazu der Balken der linken Spur): erst das Gebot, dann die nächste
+   Ausfahrt */
+.top-strip.ohne-gebot .navi-line.wrap > .navi-bid, .top-strip.ohne-next .navi-next { display: none; }
 
 /* ein Hinweis nach dem anderen (ui.js toast): eine kleine Reihe */
 .notice { display: flex; justify-content: center; }
@@ -361,14 +364,15 @@ body { font-family: var(--font); color: var(--text); user-select: none; -webkit-
   /* die Karte liegt auf dem Chat: Ein kurzer Tipp deckt ihn nicht ganz, darum tritt er so lange zurück */
   .hud:has(> .hint-card:not(.hidden)) > .chat { visibility: hidden; }
 }
-/* hochkant auch mit Tastatur auf dem Chat-Feld (ui.js layout: hint-oben; Audit 11, Befund B7 – unten links wuchs die
-   schmale Karte über den Untertitel); der Streifen oben rückt so lange unter die Karte (ui.js placeStrip) */
-.hud.hint-oben > .hint-card { left: auto; bottom: auto; top: 14px; right: 14px; width: min(310px, 30vw); max-width: none; z-index: 6; background: rgb(18, 19, 23); }
-.hud.hint-oben:has(> .hint-card:not(.hidden)) > .chat { visibility: hidden; }
+/* hochkant und in schmalen Fenstern auch mit Tastatur auf dem Chat-Feld (ui.js hintOben; Audit 11, Befund B7 – unten
+   links wuchs die schmale Karte über den Untertitel; R64-A5: in 683 × 625 auf die Navi-Zeile); der Streifen oben rückt
+   so lange unter die Karte (ui.js placeStrip) */
+.hud.hud-narrow > .hint-card { left: auto; bottom: auto; top: 14px; right: 14px; width: min(310px, 30vw); max-width: none; z-index: 6; background: rgb(18, 19, 23); }
+.hud.hud-narrow:has(> .hint-card:not(.hidden)) > .chat { visibility: hidden; }
 /* (in der schmalen Karte rückt eine Tastengruppe, die in eine neue Zeile bricht, nicht um ihren Abstand ein: In 360 × 740
    stand „Hupe“ sonst 3 px rechts über dem Rand der Karte – Code-Audit 11 R38-R2; der Abstand zwischen zwei Gruppen in
    einer Zeile ist dann der der Zeile) */
-.hud.hint-oben > .hint-card .hint-more { margin-left: 0; }
+.hud.hud-narrow > .hint-card .hint-more { margin-left: 0; }
 @media (max-width: 480px), (max-height: 500px) {
   .hint-card { padding: 6px 11px 8px; }
   .hint-title { font-size: 14px; }
@@ -460,9 +464,9 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 @media (pointer: coarse) {
   .hud:has(> .hint-card:not(.hidden)) > .drone-hud { visibility: hidden; }
 }
-/* hochkant auch mit Tastatur (ui.js hint-oben): Die Karte „So steuerst du“ lag dort beim ersten Start auf dem Kärtchen
+/* hochkant auch mit Tastatur (ui.js hintOben): Die Karte „So steuerst du“ lag dort beim ersten Start auf dem Kärtchen
    (Code-Audit 11, R6-L3) */
-.hud.hint-oben:has(> .hint-card:not(.hidden)) > .drone-hud { visibility: hidden; }
+.hud.hud-narrow:has(> .hint-card:not(.hidden)) > .drone-hud { visibility: hidden; }
 
 /* Blitzerfoto: unten rechts in der Ecke, unter dem Mittelbildschirm des Cockpits. Die Unterzeile richtet ihre
    Schriftgröße nach der Breite des Fotos selbst (cqw), damit sie bei jeder Fensterbreite ganz auf dem Rand steht */
@@ -623,16 +627,17 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 @media (pointer: coarse) { body.playing .touch { display: block; } }
 /* schmale Handys hochkant: Knöpfe kleiner, damit „Bremse“ nicht über dem Pfeil liegt */
 @media (max-width: 480px) {
-  .touch { --tb: min(84px, 19vw); }
+  .touch { --tb: min(84px, 19vw); --ts: 48px; }
   .touch button { width: var(--tb); height: var(--tb); font-size: 22px; }
   .touch .t-left { left: 12px; }
   .touch .t-right { left: calc(22px + var(--tb)); }
   .touch .t-gas { right: 12px; width: calc(var(--tb) * 1.14); height: calc(var(--tb) * 1.14); font-size: 16px; }
   .touch .t-brake { right: calc(22px + var(--tb) * 1.14); font-size: 14px; }
-  .touch .t-small { width: 48px; height: 48px; font-size: 20px; bottom: calc(var(--tb) * 1.14 + 40px); }
-  .touch .t-camera { left: 12px; } .touch .t-pause { left: 66px; }
-  .touch .t-horn { right: 12px; } .touch .t-wiper { right: 66px; } .touch .t-megafon { right: 120px; }
-  .touch .t-stop, .touch .t-way, .touch .t-kg { left: 120px; width: calc(100vw - 300px); max-width: 118px; height: 48px; bottom: calc(var(--tb) * 1.14 + 40px); font-size: 11px; }
+  .touch .t-small { width: var(--ts); height: var(--ts); font-size: 20px; bottom: calc(var(--tb) * 1.14 + 64px - var(--ts) / 2); }
+  .touch .t-camera { left: 12px; } .touch .t-pause { left: calc(18px + var(--ts)); }
+  .touch .t-horn { right: 12px; } .touch .t-wiper { right: calc(18px + var(--ts)); } .touch .t-megafon { right: calc(24px + 2 * var(--ts)); }
+  /* (die Pille füllt die Lücke zwischen den kleinen Knöpfen, 6 px Abstand auf beiden Seiten) */
+  .touch .t-stop, .touch .t-way, .touch .t-kg { left: calc(24px + 2 * var(--ts)); width: calc(100vw - 54px - 5 * var(--ts)); max-width: 118px; height: 48px; padding: 0 4px; bottom: calc(var(--tb) * 1.14 + 40px); font-size: 11px; }
 }
 /* Handy quer: unten rechts liegt im Cockpit der Mittelbildschirm – Pfeile und Pedale kleiner und tiefer, rechts nur so
    viele kleine Knöpfe, wie neben den Bildschirm passen: das Megafon steht links, auf schmalen Handys auch der Scheibenwischer.
@@ -656,6 +661,11 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
   .touch .t-small { width: 44px; height: 44px; font-size: 19px; bottom: 100px; }
   .touch .t-pause { left: 64px; } .touch .t-megafon { left: 114px; } .touch .t-wiper { right: auto; left: 164px; }
   .touch .t-stop, .touch .t-way, .touch .t-kg { left: 214px; bottom: 100px; height: 44px; font-size: 11px; }
+/* 360 px breite Handys (die meisten mit Android) und schmalere: Die kleinen Knöpfe geben der Pille Platz. Vorher blieben
+   ihr dort 60 px, in 320 px Breite 20 px: „Ladestopp einplanen“, „BrunnenTV hier“ und „Kaugummi ziehen“ standen rechts
+   über ihrem Rand, zuletzt auf dem Megafon (Code-Audit 11 R64-A4) */
+@media (max-width: 374px) { .touch { --ts: 44px; } }
+@media (max-width: 339px) { .touch { --ts: 38px; } .touch .t-small { font-size: 18px; } }
 }
 
 /* --- Touch-Lenkung (src/ui/touch.js) ------------------------------------------ */
@@ -1003,7 +1013,7 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 /* --- Navi-Ansage ohne Mittelbildschirm (XXL: Drohnenansicht und schmale Formate), im Streifen oben unter der Navi-Zeile
    Ein Ortsname bleibt ganz: ist der Streifen schmal (Handy), bricht der Text um, statt hinten gekürzt zu werden – aus
    „Ausfahrt Frankfurt (Oder)“ würde sonst „Ausfahrt Frank…“. Der Radius ist die halbe Höhe der einzeiligen Ansage. */
-.navi-turn { display: none; flex: 0 1 auto; align-items: center; gap: 8px; min-width: 0; background: var(--panel-strong); border: 1px solid var(--line);
+.navi-turn { display: none; flex: 0 1 auto; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-width: 0; max-width: 100%; background: var(--panel-strong); border: 1px solid var(--line);
   border-radius: 17px; padding: 3px 14px 3px 3px; font-size: 15.5px; line-height: 21px; box-shadow: 0 4px 16px rgba(0,0,0,0.3); }
 body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 /* in breiten Fenstern passt sie groß in eine Zeile neben den Spur-Balken */
@@ -1016,7 +1026,7 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 .navi-turn-dist { flex: none; font-size: 17px; white-space: nowrap; }
 .navi-turn-text { min-width: 0; overflow-wrap: anywhere; color: #e3e6ec; }
 /* die nächste Ausfahrt (ui.js setTurn): ein blaues Schild mit weißem Rand wie die Wegweiser am Straßenrand */
-.navi-next { display: none; flex: 0 1 auto; min-width: 0; align-items: baseline; gap: 6px; padding: 1px 9px; border-radius: 8px;
+.navi-next { display: none; flex: 0 1 auto; min-width: 0; max-width: 100%; align-items: baseline; gap: 6px; padding: 1px 9px; border-radius: 8px;
   background: #2a5bb8; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.9); color: #ffffff; }
 .navi-next.on { display: inline-flex; }
 .navi-next i { flex: none; font-style: normal; font-size: 0.8em; opacity: 0.85; white-space: nowrap; }
@@ -1066,6 +1076,7 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 .mc-icon { width: 22px; flex: none; text-align: center; }
 .mc-visited { color: #ffdcdb; font-weight: 600; }
 .mc-start { color: #9fe3b0; font-weight: 600; }
+.navi-turn-line { display: flex; flex: 0 1 auto; align-items: center; gap: 8px; min-width: 0; }
 .btn.mc-pick { display: block; background: #a2f9ef; color: #093443; border: 0; box-shadow: none; font-weight: 700; width: 100%; margin-top: 10px; padding: 10px 14px; font-size: 16px; }
 .map-hint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); font-size: 13px; font-weight: 600; color: #2c3440;
   background: rgba(255,255,255,0.8); padding: 5px 12px; border-radius: 999px; pointer-events: none; white-space: nowrap; }
@@ -1080,6 +1091,12 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   .map-back .btn { padding: 9px 12px; font-size: 15px; }
   .map-zoom { right: 10px; }
   .map-card { left: 10px; bottom: 10px; width: calc(100% - 20px); max-height: min(72%, 100% - 150px); }
+/* passt sie nicht neben die Ansage, steht sie in einer Reihe darunter; reicht auch die nicht für ihren Namen, wird ihre
+   Schrift kleiner, und die Überschrift weicht (ui.js turnReihen) */
+.top-strip .navi-turn.zwei { flex-direction: column; flex-wrap: nowrap; padding-inline: 9px; padding-bottom: 3px; border-radius: 13px; }
+.navi-turn.zwei > * { max-width: 100%; }
+.navi-turn.knapp > .navi-next { font-size: 0.88em; }
+.navi-turn.knapp > .navi-next > i { display: none; }
   .mc-art { max-height: 23vh; }
   .mc-name { font-size: 22px; }
   .mc-fountain { font-size: 15px; }
@@ -1134,7 +1151,7 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 @media (max-width: 760px) and (orientation: portrait) {
   .jobs-mini, .wette-mini.on { display: none; }
   .chat { width: 42vw; }
-  .hint-card, .hint-card.tip, .hud.hint-oben > .hint-card { width: 42vw; }
+  .hint-card, .hint-card.tip, .hud.hud-narrow > .hint-card { width: 42vw; }
   /* das Info-Feld endet vor dem Chat: Wird eine seiner Zeilen dafür zu lang (vierstellige Zuschauerzahl, Tempomat
      bei dreistelligem Tempo), bricht sie um, statt unter den Chat zu wachsen. Die Mindestbreite (210 px) schlägt die
      Höchstbreite: unter 360 px Fensterbreite gibt sie nach, bis das Feld 2 px vor dem Chat endet – sonst lag es dort auf

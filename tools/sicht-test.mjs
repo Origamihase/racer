@@ -221,7 +221,7 @@ check(all.includes(browser.match(/const BREIT = '([^']+)';/)[1]), 'die Sprachdur
   // (ohne Kommentare: Gelesen wird im Code)
   const lauf = src.slice(src.indexOf('window.__sichtCheck = () => {')).replace(/^\s*\/\/.*$/gm, '');
   const layout = lauf.indexOf('ui.layout()');
-  const leser = [...lauf.matchAll(/hud-narrow|hint-oben|ui\.hud\.class(Name|List)/g)].map((m) => m.index);
+  const leser = [...lauf.matchAll(/hud-narrow|ui\.hud\.class(Name|List)/g)].map((m) => m.index);
   check(lauf.length < src.length && layout > 0 && leser.length > 0 && leser.every((i) => i > layout), 'sicht-check.js: __sichtCheck liest die Lage des HUD (hud-narrow …), bevor es ui.layout() ruft');
 }
 

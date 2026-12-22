@@ -155,12 +155,13 @@ export class UI {
     const second = el('div', 'top-row', strip);
     // Navi-Ansage für Ansichten ohne Mittelbildschirm (Drohne, schmale Formate): Pfeil, Entfernung, Ausfahrt
     this.turnEl = el('div', 'navi-turn', second);
-    this.turnIcon = el('canvas', 'navi-turn-icon', this.turnEl);
+    this.turnLine = el('span', 'navi-turn-line', this.turnEl);
+    this.turnIcon = el('canvas', 'navi-turn-icon', this.turnLine);
     this.turnIcon.width = this.turnIcon.height = 56;
-    this.turnDist = el('b', 'navi-turn-dist', this.turnEl, '');
+    this.turnDist = el('b', 'navi-turn-dist', this.turnLine, '');
     // die Nummer der Ausfahrt im Kästchen wie auf den Tafeln (leer: keine)
-    this.turnNo = el('span', 'exit-no', this.turnEl, '');
-    this.turnText = el('span', 'navi-turn-text', this.turnEl, '');
+    this.turnNo = el('span', 'exit-no', this.turnLine, '');
+    this.turnText = el('span', 'navi-turn-text', this.turnLine, '');
     // die nächste Ausfahrt, auch wenn die Route geradeaus bleibt: ein blaues Schild wie am Straßenrand (ins.next)
     this.turnNext = el('span', 'navi-next', this.turnEl);
     el('i', '', this.turnNext, 'Nächste Ausfahrt');
@@ -312,9 +313,6 @@ export class UI {
     st.setProperty('--mid', Math.round(mid) + 'px');
     this.stripTop0 = Math.round(top);
     this.hud.classList.toggle('hud-narrow', narrow);
-    // hochkant liegt „So steuerst du“ auch mit Tastatur auf dem Chat-Feld (wie auf Touch-Geräten): unten links ist dort
-    // kein Platz, die Karte wuchs über den Untertitel (Audit 11, Befund B7)
-    this.hud.classList.toggle('hint-oben', portraitNarrow(W, window.innerHeight));
     this.placeStrip();
     this.droneHud.place(droneHud(W, window.innerHeight, { touch: COARSE.matches, narrow }), window.devicePixelRatio || 1);
     // ragt der Mittelbildschirm rechts aus dem Bild? (sicht.js cockpitParts; Handy hochkant) – dann die Akku-Kopie
@@ -323,9 +321,13 @@ export class UI {
     this.fitStrips(true);
   }
 
-  /** Liegt „So steuerst du“ (oder ein Tipp) gerade oben auf dem Chat-Feld? */
+  /**
+   * Liegt „So steuerst du“ (oder ein Tipp) gerade oben auf dem Chat-Feld? Mit Touch immer, mit Tastatur, wo der Streifen
+   * unter den Feldern steht: Unten links ist dort kein Platz – hochkant wuchs die Karte über den Untertitel (Audit 11,
+   * Befund B7), im halben Fenster eines kleinen Laptops (683 × 625) auf die Navi-Zeile (R64-A5).
+   */
   hintOben() {
-    return !this.hintEl.classList.contains('hidden') && (COARSE.matches || this.hud.classList.contains('hint-oben'));
+    return !this.hintEl.classList.contains('hidden') && (COARSE.matches || this.hud.classList.contains('hud-narrow'));
   }
 
   /**
@@ -358,7 +360,7 @@ export class UI {
     const bottom = this.subEl.parentNode;
     const rahmen = this.rahmenEl.firstElementChild;
     const view = W + 'x' + H + '|' + document.body.className + '|' + this.hud.className;
-    const keyTop = view + '|' + top.textContent + '|' + this.leftLaneEl.className + '|' + this.turnEl.className;
+    const keyTop = view + '|' + top.textContent + '|' + this.leftLaneEl.className + '|' + this.turnEl.className.replace(/ zwei| knapp/g, '');
     const keySub = view + '|' + this.subEl.className.replace(/ enger?/g, '') + '|' + this.subEl.textContent + '|' + bottom.className + '|' + (rahmen ? rahmen.className : '');
     const hint = this.hintEl;
     const keyHint = hint.classList.contains('hidden') ? '' : view + '|' + hint.className.replace(/ enger?/g, '') + '|' + hint.textContent + '|' + this.infoEl.textContent;
@@ -366,9 +368,9 @@ export class UI {
     let free = null;
     const frei = () => (free = free || freeView(W, H, { touch: COARSE.matches, narrow: this.hud.classList.contains('hud-narrow') }));
     // (Lage aus offsetTop und offsetHeight: Das Einfliegen eines Hinweises oder Untertitels verschiebt sie nicht)
-    const stufen = (box, over) => {
-      box.classList.remove('eng', 'enger');
-      for (const c of ['eng', 'enger']) {
+    const stufen = (box, over, klassen = ['eng', 'enger']) => {
+      box.classList.remove(...klassen);
+      for (const c of klassen) {
         if (!over()) return;
         box.classList.add(c);
       }
@@ -408,8 +410,10 @@ export class UI {
         let unten = 0;
         for (const e of top.querySelectorAll('.navi-line, .top-row > *, .notice > *')) if (e.offsetHeight) unten = Math.max(unten, y + e.offsetTop + e.offsetHeight);
         return unten > frei().top;
-      });
+      }, ['eng', 'enger', 'ohne-gebot', 'ohne-next']);
+      this.turnReihen();
     }
+        this.turnReihen();
     if (force || subMoved || keySub !== this.fitSubKey) {
       this.fitSubKey = keySub;
       const szene = bottom.classList.contains('tv') || this.hud.classList.contains('subs');
@@ -423,6 +427,20 @@ export class UI {
    */
   showAkkuCard(b) {
     this.akkuEl.classList.toggle('on', !!b);
+  /**
+   * Die nächste Ausfahrt neben der Ansage oder in einer Reihe darunter (style.css .navi-turn.zwei): Passt beides nicht
+   * nebeneinander, bricht der Browser um (flex-wrap), und der Kasten wird so schmal wie seine breitere Reihe. Reicht
+   * auch die eigene Reihe nicht für den Namen, weicht ihm die Überschrift (.knapp: das blaue Schild mit der Nummer sagt
+   * auch ohne sie, was es ist).
+   */
+  turnReihen() {
+    const { turnEl, turnLine: line, turnNext: next, turnNextText: name } = this;
+    turnEl.classList.remove('zwei', 'knapp');
+    if (!next.offsetHeight || next.offsetTop < line.offsetTop + line.offsetHeight) return;
+    turnEl.classList.add('zwei');
+    if (name.scrollWidth > name.clientWidth + 1) turnEl.classList.add('knapp');
+  }
+
     if (!b) return;
     this.akkuEl.classList.toggle('crit', b.lvl > 1);
     this.akkuEl.style.opacity = b.alpha.toFixed(2);

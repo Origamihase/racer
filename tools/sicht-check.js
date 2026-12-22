@@ -177,6 +177,42 @@
     rows.push({ szene: 'Reihenfolge', was: 'Warnung löst Tipp ab', platz: first + ' → ' + second, kasten: '', frei: true, andere: [], instrumente: [], ok: order });
     measure('Streifen oben, Warnung', [...navi, ['Spur-Balken', S.HOMES.spur, ui.leftLaneEl, { optional: compact }], ['Hinweis (Warnung)', S.HOMES.hinweis, $('.toast', ui.noticeEl)]]);
 
+    // 1b) die nächste Ausfahrt in der Navi-Ansage, mit den längsten Namen der Karte: allein, mit dem Balken der linken
+    // Spur und mit einem Hinweis (Code-Audit 11 R64-A3, 22.12.2026: Neben der Ansage blieb für ihren Namen kein Platz –
+    // in 1024 × 768 stand im blauen Schild nur „Nächste Ausfahrt · 350 m“, auf dem Handy ragte die Ansage bis 165 px aus
+    // dem Streifen, über den Chat und hochkant aus dem Bild). Gemessen wird der Kasten und wie viele Buchstaben des
+    // Namens zu lesen sind; ist mit Balken oder Hinweis gar kein Platz, fehlt das ganze Schild.
+    const lesbar = (e) => {
+      const st = getComputedStyle(e);
+      const c = document.createElement('canvas').getContext('2d');
+      c.font = `${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;
+      const breite = e.getBoundingClientRect().width + 1;
+      const t = e.textContent;
+      if (c.measureText(t).width <= breite) return t.length;
+      let n = t.length - 1;
+      while (n > 0 && c.measureText(t.slice(0, n) + '…').width > breite) n--;
+      return n;
+    };
+    for (const [head, say, next] of [
+      ['Ausfahrt Rüdersdorf bei Berlin', '713 km', { name: 'Kreuz Wolfsburg/Königslutter', no: 13, kind: 'kreuz', say: '102 km' }],
+      ['Autobahnende', '101 km', { name: 'Hamburg-Stillhorn', no: 4, kind: 'ausfahrt', say: '1950 m' }],
+    ]) {
+      for (const dazu of ['', ' und Spur-Balken', ' und Hinweis']) {
+        clear();
+        ui.setTurn({ turn: 'exit', dist: 9000, say, head, calm: true, next: { fork: {}, ...next } });
+        if (dazu.endsWith('Balken')) Object.assign(g.left, { open: true, timer: 8.4, dur: 60 });
+        if (dazu.endsWith('Hinweis')) ui.toast('🚓 Rechtsfahrgebot missachtet: 10 € Verwarngeld', 'bad');
+        ui.update(0.11, g);
+        const szene = `Nächste Ausfahrt${dazu}`;
+        measure(szene, [navi[0], navi[1], ['Spur-Balken', S.HOMES.spur, ui.leftLaneEl, { optional: true }], ['Hinweis', S.HOMES.hinweis, $('.toast', ui.noticeEl), { optional: true }]]);
+        if (!shown(ui.turnEl)) continue;
+        const n = shown(ui.turnNext) ? lesbar(ui.turnNextText) : null;
+        const ok = n === null ? !!dazu : n >= Math.min(6, next.name.length);
+        if (!ok) fehler++;
+        rows.push({ szene, was: 'Name der nächsten Ausfahrt', platz: n === null ? 'kein Platz' : `${n} von ${next.name.length} Buchstaben`, kasten: n === null ? '' : fmt(box(ui.turnNext)), frei: true, andere: ok ? [] : [`von „${next.name}“ sind ${n ?? 0} Buchstaben zu lesen`], instrumente: [], ok });
+      }
+    }
+
     // 2) der längste Hinweis des Spiels unter der Navi-Zeile
     clear();
     ui.toast('📡 Verbindung verloren – alle Handynetze werden neu gebündelt …', 'info');
