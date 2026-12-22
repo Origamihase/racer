@@ -60,7 +60,17 @@ assert.equal(labels[1].x, PLACE_BY_INDEX[hanau].x);
 
 // Auf der geöffneten Pausenkarte müssen auch bei einer Fernreise beide Enden im Bild sein.
 // Dazu bis zum ersten eigenen Zoom die Fahrt beschriften, selbst auf der Weltstufe.
-for (const [width, height, kopf] of [[480, 270, 100], [533, 300, 115], [320, 568, 213], [390, 844, 180], [568, 320, 130], [640, 360, 130], [844, 390, 97], [1280, 720, 121]]) {
+const fenster = [
+  [480, 270, 100], [533, 300, 115], [320, 568, 213], [390, 844, 180],
+  [568, 320, 130], [640, 360, 130], [844, 390, 97], [1280, 720, 121],
+];
+const strecken = [
+  ['Erlensee', 'Tokio'], ['Kapstadt', 'Erlensee'], ['Erlensee', 'Kapstadt'],
+  ['Tokio', 'Vancouver'], ['Vancouver', 'Tokio'], ['Lappland', 'Kapstadt'],
+  ['Erlensee', 'Amsterdam'], ['Dreieich', 'Eschborn'], ['Waldbreitbach', 'Bad Godesberg'],
+  ['Jämsä', 'Krausnick (Tropical Islands)'],
+];
+for (const [width, height, kopf] of fenster) {
   const m = new MapScreen();
   m.canvas = node('canvas');
   m.root = { getBoundingClientRect: () => ({ width, height }) };
@@ -77,7 +87,7 @@ for (const [width, height, kopf] of [[480, 270, 100], [533, 300, 115], [320, 568
   const texte = [];
   stift.fillText = (t) => texte.push(t);
   m.canvas.getContext = () => stift;
-  for (const [von, nach] of [['Erlensee', 'Tokio'], ['Kapstadt', 'Erlensee'], ['Vancouver', 'Tokio'], ['Lappland', 'Kapstadt'], ['Erlensee', 'Amsterdam'], ['Dreieich', 'Eschborn'], ['Waldbreitbach', 'Bad Godesberg']]) {
+  for (const [von, nach] of strecken) {
     const fall = von + ' – ' + nach + ' bei ' + width + ' × ' + height;
     m.nav = { ...nav, pose: PLACE_BY_INDEX[findPlace(von)], trip: { target: findPlace(nach) } };
     m.updateTripLabels();
@@ -97,6 +107,14 @@ for (const [width, height, kopf] of [[480, 270, 100], [533, 300, 115], [320, 568
       assert.ok(texte.includes(a.title), fall + ' ohne ' + a.title);
     }
     assert.equal(m.regionHits.length, 0, fall);
+    // drawFlag mit Faktor 0,75 reicht vom Fußpunkt 17 px nach rechts und 28 nach oben.
+    const [fx, fy] = m.viewNow().toScreen(m.tripLabels[1].x, m.tripLabels[1].y, [0, 0]);
+    const schilder = drawMapLabels(stift, m.viewNow(), m.tripLabels, false, kopf);
+    assert.ok(schilder.every((q) => q.r <= fx - 1 || q.l >= fx + 17 || q.t >= fy || q.b <= fy - 28), fall + ' Schild vor der Fahne');
+    // Beim Aufsetzen zweier Finger ohne Bewegung bleibt auch ein sehr kleiner Maßstab stehen.
+    const vorher = m.scale;
+    m.setScale(vorher, width / 2, height / 2, m.x, m.y);
+    assert.equal(m.scale, vorher, fall + ' Sprung beim ersten Zoom');
     m.zoomBy(0.001);
     Object.assign(m, { x: m.fly.x, y: m.fly.y, scale: m.fly.s, fly: null });
     m.draw();

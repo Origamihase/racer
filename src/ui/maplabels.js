@@ -86,7 +86,10 @@ export function drawMapLabels(ctx, v, labels, world, header = 0) {
     if (world) offsets.push([0, -7], [0, 7], [side, -5], [-side, 5], [-side, -8], [-side, 8], [0, -11], [0, 11], [-2 * side, 5], [2 * side, 5], [-2 * side, -5], [2 * side, -5]);
     else {
       const nah = (h / 2 + gap + 1) / size;
-      offsets.push([0, -nah], [0, nah], [0, -5], [0, 5], [0, -7], [0, 7]);
+      const oben = (h / 2 + 31) / size;
+      // Oben am Kartenkopf die Lücke zur Fahne für das längere Zielschild lassen.
+      if (!a.active && small && y - top < 3 * size) offsets.unshift([side, 0], [-side, 0]);
+      offsets.push([0, -nah], [0, nah], [0, -oben], [-side, -oben], [side, -oben], [0, -5], [0, 5], [0, -7], [0, 7]);
     }
     for (const [dx, dy] of offsets) {
       let l = clamp(x + size * dx - w / 2, 8, right - w);
@@ -100,6 +103,9 @@ export function drawMapLabels(ctx, v, labels, world, header = 0) {
       if (t < top || l < 0) continue;
       if (boxes.some((q) => l < q.r + 5 && r > q.l - 5 && t < q.b + 5 && b > q.t - 5)) continue;
       if (pins.some((p) => p.x > l - gap && p.x < r + gap && p.y > t - gap && p.y < b + gap)) continue;
+      // Nicht nur den Fußpunkt freihalten, sondern auch den Mast samt Tuch
+      // (drawFlag in MapScreen.drawTrip mit Maßstab 0,75).
+      if (!world && pins.some((p) => p.a.active && l < p.x + 18 && r > p.x - 2 && t < p.y && b > p.y - 29)) continue;
       boxes.push({ l, t, r, b, x, y, area: a });
       const cx = l + w / 2;
       const cy = t + h / 2;

@@ -135,6 +135,7 @@ export class MapScreen {
     this.x = 10;
     this.y = project(51, 10).y;
     this.scale = 20;
+    this.worldScale = MIN_SCALE;
     this.minScale = MIN_SCALE;
     this.topHeight = 0;
     this.zoom = null; // weiches Zoomen {target, ax, ay}
@@ -321,7 +322,8 @@ export class MapScreen {
     }
     this.topHeight = this.top?.offsetHeight || 0;
     // Auch im Hochformat reicht die letzte Stufe von Nordamerika bis Japan.
-    this.minScale = clamp(Math.min(this.w / 310, (this.h - 150) / 124), 1, MIN_SCALE);
+    this.worldScale = clamp(Math.min(this.w / 310, (this.h - 150) / 124), 1, MIN_SCALE);
+    this.minScale = this.worldScale;
     // höchstens zwei Bildpunkte je CSS-Bildpunkt: auf Handys mit DPR 3 reicht das und hält 60 Bilder je Sekunde
     this.ps = clamp(window.devicePixelRatio || 1, 1, 2);
     this.canvas.width = Math.round(this.w * this.ps);
@@ -362,14 +364,14 @@ export class MapScreen {
       const flag = 32; // Platz für die Fahne über dem Zielpunkt
       const width = this.w - 2 * buttons;
       const fit = Math.min(width / dx, (this.h - top - 2 * flag) / dy);
-      // Ganz im Querformat darf eine lange Nord-Süd-Fahrt kleiner erscheinen
-      // als die Weltansicht, in der die fünf Gebiete antippbar bleiben müssen.
-      const routeMin = Math.min(this.minScale, Math.max(0.5, fit));
-      scale = clamp(Math.min(this.w * 0.53 / dx, this.h * 0.42 / dy, fit), routeMin, 460);
+      // Lange Fahrten dürfen kleiner als die fünf Reisegebiete erscheinen.
+      // Auch beim ersten Fingerabstand muss dieser Maßstab noch zulässig sein.
+      this.minScale = Math.min(this.worldScale, Math.max(0.5, fit));
+      scale = clamp(Math.min(this.w * 0.53 / dx, this.h * 0.42 / dy, fit), this.minScale, 460);
       x = (car.x + goal.x) / 2;
       // Bei den längsten West-Ost-Strecken geht es am Handy nur unterhalb der Knöpfe.
       let offset = top / 2;
-      if (this.h > 500 && width / dx < routeMin) offset = Math.max(offset, buttons + flag + dy * scale / 2);
+      if (this.h > 500 && width / dx < this.minScale) offset = Math.max(offset, buttons + flag + dy * scale / 2);
       y = (car.y + goal.y) / 2 - offset / scale;
     } else if (m && (m.pose.x || m.pose.y)) {
       x = m.pose.x;
@@ -404,7 +406,7 @@ export class MapScreen {
     this.routeOverview = false;
     const base = this.zoom ? this.zoom.target : this.scale;
     if (base * f <= this.minScale) {
-      this.flyTo(9, project(22, 9).y - this.topHeight / (2 * this.minScale), this.minScale);
+      this.flyTo(9, project(22, 9).y - this.topHeight / (2 * this.worldScale), this.worldScale);
       return;
     }
     const o = [0, 0];
