@@ -51,7 +51,7 @@ export const ORT_CHAT = {
   ],
   Alsdorf: [
     'Alsdorf! Halloween 2024 unter Tage, in der alten Grube Anna 2 ⛏️',
-    'In Alsdorf kam der Fake-Abbruch „aus technischen Gründen“. Kurz Puls gehabt 😅',
+    'In Alsdorf kam der Fake-Abbruch „aus technischen Gründen“. Kurz geschwitzt 😅',
     '„Können wir nicht einfach nett zueinander sein?“ Adam zu den Gruslern von Alsdorf 🥺',
     'Alsdorf, Grusler im Kostüm. Adam: „Rumlaufen und Fresse ziehen, das kann ich auch“ 👹',
     'Alsdorf 2024: „Wir haben einfach gesagt Halloween-Stream. Was habt ihr denn gedacht?“ 🎃',
@@ -324,7 +324,6 @@ export const ORT_CHAT = {
     'Berchtesgaden! Ob der Löwe auf dem Marktbrunnen auch brüllen kann? 🦁',
     'Berchtesgaden kannte Adam schon von der Klassenfahrt. 14 Stunden Bus 🚌',
     'Berchtesgaden: Da hatten sie den Funkmast „direkt auf mein Hotel gepackt“ 📶',
-    'Berchtesgaden, der Chat will eine Wolke sehen. „Damit meine ich natürlich nur mich“ ☁️😂',
     'Neustart in Berchtesgaden: „fünf Sekunden“, angekündigt. Es wurden etwas mehr 😅',
     'Berchtesgaden: „Sieben Minuten live und schon die ganze Familie beleidigt“ 😂',
     'In Berchtesgaden fand Adam dreimal denselben Weg. „Warum verlaufe ich mich mit euch?“ 🧭',
@@ -830,7 +829,7 @@ export const ORT_CHAT = {
     'Düsseldorfer Weihnachtsmarkt: Retourenpakete zu kaufen. Zurückschicken geht nicht 📦🎄',
   ],
   'Eckernförde': [
-    'Eckernförde 2019: offiziell der letzte Stream vor der Winterpause ❄️',
+    'Winterpause im September? Nach Eckernförde 2019 war es offiziell so weit ❄️😂',
     'Eckernförde: Für diesen Stream hat Adam extra seinen Urlaub unterbrochen 🏖️',
     'Am Brunnen in Eckernförde steht eine Galionsfigur am Bug. Der Rest vom Schiff hat frei ⛲⚓',
     'Eckernförde lag am Strand, und Adam sagte: Winterpause. Die Möwen schauten irritiert 🐦❄️',
@@ -1158,7 +1157,7 @@ export const ORT_CHAT = {
     'In Gmund steht der heilige Florian am Brunnen. Löschwasser immer griffbereit 🚒⛲',
   ],
   Graz: [
-    '[drin] Das Grazer Kunsthaus sieht laut Adam aus „wie ein sehr deformiertes Herz“ 🫀',
+    '[drin] Das Kunsthaus in Graz: „Sieht sehr lustig aus dafür, dass es Kunst ist.“ 🎨😂',
     '[drin] Graz-Tram: Filmverbot! Adam: „Ich werde mir umgehend eine Drehgenehmigung besorgen.“ 🚋',
     'Graz 2017: der allererste reguläre Auslandsstream 🇦🇹',
     'Grazer Fleischautomat: „Warum sollte ich in Graz Frankfurter Würstchen kaufen?“ 🌭',
@@ -1309,7 +1308,7 @@ export const ORT_CHAT = {
     'Hanau-Steinheim? „Wird öfters geboten, hat es aber nie geschafft“ 😅',
     '„Die hat komplett einfach nur ins Gebüsch geworfen.“ Kamelle-Kritik aus Hanau 🍬😂',
     'Hanauer Morgenroutine: aufstehen, Bademantel an, direkt ab zum Fasching 🛁',
-    'Eine Kuh erklärt Adam beim Fasching in Hanau, wie geil das Leben ist. Muh 🐄',
+    'Beim Fasching in Hanau plaudert Adam mit einer Kuh. Die hat beste Laune 🐄',
     'Bei Hanau hatte Hund Tyron 2017 seinen ersten Stream. Chatregeln waren ihm egal 🐕',
   ],
   Hannover: [
@@ -1809,7 +1808,7 @@ export const ORT_CHAT = {
     'Ziehbrunnen in Lappland mit Wasserleitung zum Stall. Zimmerservice für Kühe 🐄⛲',
   ],
   Lauterbrunnen: [
-    'Lauterbrunnen, klingt nach BrunnenTV-Paradies. 2023 ging\'s aber aufs Jungfraujoch 🏔️',
+    'Lauterbrunnen, klingt nach BrunnenTV-Hauptstadt. 2023 ging\'s aber aufs Jungfraujoch 🏔️',
     'Zipline, Schweiz: „Ich bin der Erfinder von IRL!“ Drei Sekunden später: „Spiel stopp!“ 😂',
     'Lauter Brunnen, sogar im Ortsnamen! Herr Schönnbrun zieht um, Nachsendeantrag läuft ⛲📮',
   ],
@@ -1954,7 +1953,7 @@ export const ORT_CHAT = {
   Mainz: [
     'Mainzelmännchen-Ampel! Laut Adam verkleiden sich Leute extra, damit sie für sie gilt 😂',
     'Brücke nach Kastel bei Nacht: „Dieses Lichtkonzept ist für\'n Arsch“ 🌉',
-    'Mainz 2023: Adam durfte die Live-Drohne am Stadion steuern, Puls bei 120 🚁',
+    'Mainz 2023: Adam durfte am Stadion die Live-Drohne steuern. „Ultra krass“ 🚁',
     'Mainz 2018: Alles außer Wasser ist Lava – also stand Adam barfuß im Brunnen ⛲',
     'In Mainz heißt alles Country: Thai Country, Gummiband Country, Pommes Country 😂',
     '„Ich bin nach Mainz gekommen, um alles sicher zu machen“ – Fernseher-Update 📺',
@@ -2503,7 +2502,7 @@ export const ORT_CHAT = {
     '35 Euro für Rostock, 2017? „Das entspricht etwa 10 Minuten Datenvolumen.“ 📶',
     'Rostock 2017: Da hat sogar ein Kids-Team zusammengelegt, damit Adam kommt 💶',
     'Rostock-Bonusstream 2017: Chat-Wette, und Adam schafft fast vier Burger 🍔',
-    'Rostock laut Adam: „War ich sehr oft, habe ich geliebt, immer da zu sein“ ⚓❤️',
+    'Rostock, „war ich sehr oft“, sagte Adam 2026 auf der Grünen Woche. Stammgast also ⚓',
     'Rostocks Brunnen der Lebensfreude: 16 Skulpturen. Herr Schönnbrun zählt lieber zweimal ⛲🤓',
   ],
   Rotterdam: [
@@ -2732,7 +2731,7 @@ export const ORT_CHAT = {
   Solingen: [
     '„Die Buchstaben sind übrigens noch da.“ Solingen, wo Adam 2017 draufstand 🔠',
     'Solingen 2017: Restaurant-Terrasse? Filmen verboten. Also ab zum Imbiss gegenüber 🍟',
-    '„Wisst ihr noch früher, als ich durch die Straßen gerannt bin?“ Adam über Solingen 🏃',
+    'Solingen-Idee: „von Buchstabe zu Buchstabe zu hüpfen“, nur in Schrittgeschwindigkeit 🔠😂',
     'Solingen 2017: einem Verkäufer gleich 30 Zeitungen abgenommen. Soziale Ader 📰',
     'Solingen 2017: Ein Überraschungspaket aus dem Chat, quer durch die Stadt getragen 📦',
     'BrunnenTV in Solingen: „Heute ist ein ausgelaufener Brunnen. Das Loch ist ausgelaufen“ 🕳️😂',
@@ -2842,7 +2841,7 @@ export const ORT_CHAT = {
     'Stuttgart, laut Navi-Auswertungen Stauhauptstadt. Wusste Adam schon 2017 🚗',
     'Schlossplatz-Klassiker: „Schöner Brunnen. Schönes Licht. Schönes Brunnen. Stuttgart.“',
     'Stuttgarter Brunnen-Urteil: „nicht so eine ästhetische Misshandlung wie der in Konstanz“ ⛲',
-    'Spätzle-Radar an! Adam würde „den ganzen Tag nur nach Stuttgart fahren“ 🍝',
+    'Spätzle-Radar an! Adams Tagesplan: „den ganzen Tag nur nach Stuttgart fahren“ 🍝😂',
     'Stuttgart kann Fußball und Cosplay: EM-Fan-Interviews 2024, ComicCon 2025 ⚽',
     'Farbkanone in Stuttgart, Adam komplett blau: „Ich sehe immer so aus, nicht wundern“ 💙',
     'Tüte im Baum: „Hier wächst der Müll noch an Bäumen. Stuttgart. Wahnsinn.“ 🌳',
@@ -2947,7 +2946,7 @@ export const ORT_CHAT = {
     'Premiere in Trier 2018: erstmals Nachrichten mit Adams Computerstimme 🤖',
     'Adam fragt im Lokal in Trier nach freien Plätzen: „Weil wir sind 300 Zuschauer“ 🍽️',
     'Durchsage in Trier 2018: Adam dreht die Kappe um, damit er cooler ist. Fast geklappt 🧢😎',
-    'So verabschiedet man sich in Trier: „Schönen Tag, mein Name ist Adam.“ Mit Manieren 🎩😄',
+    'Formvollendet in Trier: „Schönen Tag, mein Name ist Adam.“ Mit Manieren 🎩😄',
   ],
   Trondheim: [
     'Trondheim 2023: weiter nördlich war SkylineTV bis dahin nie live 🧭',
@@ -3063,7 +3062,7 @@ export const ORT_CHAT = {
     'Vohenstrauß war 2021 zweimal im Stream, immer auf der Durchreise. Aller guten Dinge? 🚗',
   ],
   'Volente (Texas)': [
-    'Zipline am Lake Travis 2024: „Kurze Panik und leichtes In-Frage-Stellen meines Lebens“',
+    'Zipline am Lake Travis 2024: „Das war nur die Kinderstrecke“, aber „kurze Panik“ 😱😂',
     'Volente 2024: Zipline Nummer fünf knackt die 100 km/h. Adam dreht sich falsch rum 🌀',
     'Nächste Zipline: 550 Meter. Adams Rat: „Macht das nicht zu Hause.“ 😅',
     'Gruppenfoto an der Zipline in Texas, alle sind still. Man hört nur Adams Lüfter 📸',
@@ -3101,7 +3100,7 @@ export const ORT_CHAT = {
   ],
   Warder: [
     'Arche Warder 2020: Zicklein, Schweine mit Namen und natürlich das Quiz 🐐',
-    'Warder 2020: der letzte Donnerstags-Livestream auf YouTube. Ende einer Ära 📺',
+    'Warder 2020, danach zog der Donnerstag zu Twitch um. Die Ziegen blieben hier 🐐📺',
     'Warder 2020: Adam gibt sich als Datenbankersteller aus. Mitten im Tierpark 🐖',
     'Arche Warder 2020: mit Aussichtsplattform und einem großen Stein. Sehenswürdigkeit! 🪨',
     'Arche Warder: Adam tauft zwei Schweine Kopernikus und Hannelore. Eins beißt trotzdem 🐷',

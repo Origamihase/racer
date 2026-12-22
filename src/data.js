@@ -579,7 +579,7 @@ export const CHAT = {
     '[ort] Frag mal jemanden, ob er gerne Äpfel mag 🍎', 'Danke fürs Vorlesen, Sprachstudio! 🎧',
     '„Ihr sitzt da mit euren Chips zu Hause …“ Ja, tun wir 🍟'],
   // Die heimliche Chat-Stimmung färbt das Geplauder: ausgelassen bei guter Laune …
-  cheerful: ['Qualität heute 99 von 100. Das fehlende Prozent ist Adam 😂',
+  cheerful: ['Qualität heute 99 von 100. Das fehlende Prozent ist Plüsch 🧸😂',
     'Du liebst SkylineTV? Dann liebe ich dich auch! ❤', '[ab netz] Full HD, Autobahn, Bananensaft. Perfekt 🍌',
     'Mini Adam fährt wie ein Meister 🧸', '[lange rekord] Heute knacken wir den Rekord von 14 Stunden 36 ⏱️',
     'Eskalation, Eskalation, das muss auch sein 🔥', 'Hab Popcorn geholt 🍿',
@@ -752,7 +752,7 @@ export const CHAT = {
   pledge: ['Wenn {wenn}, spende ich {betrag}!', '{betrag} von mir, wenn {wenn} 🤝', 'Challenge: {betrag}, wenn {wenn}',
     'Ich leg {betrag} drauf, wenn {wenn}', 'Deal: {betrag} in die Kasse, sobald {wenn}'],
   speedMark: ['{kmh} km/h! 🚀', 'Tempo {kmh}, festhalten!', '{kmh}!!! Der Akku weint',
-    '{kmh} km/h. Adam hat die Gefahr heruntergespielt 😂', 'Tacho sagt {kmh} 👀', '{kmh} km/h und das Plüsch flattert'],
+    '{kmh} km/h. Mini Adam hat die Gefahr heruntergespielt 😂', 'Tacho sagt {kmh} 👀', '{kmh} km/h und das Plüsch flattert'],
   stuck: ['Wir kleben am Vordermann 😅', 'Linke Spur freischalten, schnell! 🙏', 'Schöne Rückleuchten, aber …',
     'Der vor uns hat es nicht eilig', 'Ich kenn sein Kennzeichen schon auswendig'],
   clean: ['Sauber gefahren 👌', 'Zu sauber für die Clip-Compilation 😂', 'Fahrschule Mini Adam', 'So fährt ein Profi',
@@ -798,7 +798,7 @@ export const CHAT = {
   // nach dem Ruf „Schöner Brunnen!“: Der Chat feiert die Folge (Game.brunnenCall)
   brunnenJubel: ['Beste Folge! ❤⛲', 'Gänsehaut 😍', 'Ich bin nur wegen BrunnenTV hier', 'Clip it! 🎬',
     'Folge des Jahres 🏆', 'Was für ein Brunnen ❤', 'Mehr BrunnenTV!!!', 'Der Brunnen hat sich gefreut 💦',
-    'Herr Schönnbrun 👏👏👏', 'Ich hab geweint 🥲⛲', 'Hallo Mama, guck mal, BrunnenTV! 👋', 'Brunnen des Tages ⛲'],
+    'Herr Schönnbrun 👏👏👏', 'Ich bin gerührt 🥹⛲', 'Hallo Mama, guck mal, BrunnenTV! 👋', 'Brunnen des Tages ⛲'],
   elsaKassel: ['ELSA!!! ❤🐟', 'Elsa ❤', 'Kassel ist Elsa-Stadt 👑🐟', 'Grüß Elsa von uns!'],
   gifhornOrt: ['Gifhorn! Historisch bedeutsam 😂', 'Polizei Gifhorn grüßt bestimmt gleich 👮', 'Wo ist der Supermarkt-Parkplatz?'],
   crash: ['Rezeption!', 'Uff 🙈', 'Polizei Gifhorn ist informiert 🚓', 'Hat das die Polizei Gifhorn gesehen? 🚓', 'Blechschaden!',
@@ -811,7 +811,7 @@ export const CHAT = {
   // der Chat will einen Gruß – kurz danach winkt Mini Adam (game/wave.js, Anlass „chat“)
   winkMal: ['Wink mal! 👋', 'Mini Adam, wink mal!', 'Einmal winken bitte! 👋', 'Wink mal in die Kamera!'],
   nearMiss: ['WAS WAR DAS 😱', 'Knapp!!!', 'Millimeterarbeit', 'CLIP!', 'Clip it!', 'Puh…', 'Mutig!', 'Zentimeter! 📏',
-    'Wie auf Schienen 🚄', 'Saubere Lücke!', 'Durch! 👌', 'Adam hat die Gefahr heruntergespielt 😅',
+    'Wie auf Schienen 🚄', 'Saubere Lücke!', 'Durch! 👌', 'Mini Adam hat die Gefahr heruntergespielt 😅',
     'Präzise wie ein Uhrwerk ⏱️', 'Ich hab die Luft angehalten', 'Gefahr, Gefahr! … heruntergespielt 😂',
     'Das Plüsch hat Nerven aus Stahl'],
   // mehrere haarscharfe Manöver kurz hintereinander (Game.onNearMiss, MANOEUVRE): der Chat rastet aus
@@ -1229,12 +1229,12 @@ export const STUDIO = {
       // belegt: wJGwctgE_lU (Social Eating 2017) 2:37:19 „Chat ist ein bisschen ruhig, das ist vollkommen okay“ ·
       // uhSYD9Nwb7w (Saarbrücken 04.01.2018) 0:41:48 „das Konzept ist ja gar nicht, dass in jeder Folge eskaliert wird“ ·
       // AFPJAWJTuzs (Jadebusen 07.09.2017) 4:32:44: Erst will der Chat den Käse aufs Steak, dann nicht mehr – „sag mal,
-      // könnt ihr euch mal entscheiden“ · QtIUi7hYbXo (TwitchCon Rotterdam 2024) 12:40 „Chat, kommen bestimmt auch
-      // wieder bessere Streams“ · 8L9Rw61VUUk (Graz 14.09.2017) 3:38:44 „Der Herz-Counter rastet aus.“
+      // könnt ihr euch mal entscheiden“ · LGfQ7_gUVdw (Berlin 23.03.2017) 26:08 „falls der Chat danach verlangt
+      // natürlich, der hat sich nicht beklagt“ · 8L9Rw61VUUk (Graz 14.09.2017) 3:38:44 „Der Herz-Counter rastet aus.“
       'Der Chat ist ein bisschen ruhiger geworden. Das ist vollkommen okay.',
       'Die Eskalation macht Pause. Das Konzept ist ja nicht, dass dauernd eskaliert wird.',
       'Eben waren sie noch begeistert. Der Chat sollte sich wirklich mal entscheiden.',
-      'Etwas Ernüchterung im Chat. Es kommen bestimmt auch wieder bessere Streams.',
+      'Die Stimmung rutscht ein Stück. Aber beklagt hat sich der Chat noch nicht.',
       'Der Herz-Counter rastet gerade nicht mehr ganz so aus.'],
   },
   // gelungene Manöver (Game.onNearMiss, speedMark; Studio.praise): knapp ein haarscharfes Überholen, serie mehrere kurz
@@ -1284,8 +1284,8 @@ export const STUDIO = {
     // zu Beginn eines Streams: ein Gruß ({nr}: der wievielte Stream) und ein, zwei Dinge, an die es sich erinnert
     hallo: ['Willkommen zu Stream Nummer {nr}.', 'Stream Nummer {nr}, schön, dass ihr alle wieder da seid.', 'Das ist unser {nr}. Stream zusammen.'],
     erster: ['Unser allererster Stream. Ich bin gespannt, wohin es geht.'],
-    zuletzt: ['Beim letzten Mal gab es {folgen}, zuletzt in {ort}.', 'Letztes Mal endete die Reise mit einem Brunnen in {ort}.',
-      'Ich denke noch an {ort}, dort war die letzte Folge.'],
+    zuletzt: ['Beim letzten Mal gab es {folgen}, zuletzt in {ort}.', 'Letztes Mal gab es zum Schluss noch einen Brunnen in {ort}.',
+      'Ich denke noch an {ort}, dort lief die Folge vom letzten Mal.'],
     // ({n}: Folgen im Album, {brunnenZahl}: verschiedene Brunnen darin – der Eigentümer, 19.12.2026, siehe STAMM_LINES.folge)
     album: ['Im Album stehen schon {n} Folgen BrunnenTV.', '{brunnenZahl} Brunnen haben wir schon besucht. Jeder einzelne ist im Album.'],
     rekord: ['Unser Streckenrekord liegt bei {km}. Mal sehen, ob heute mehr geht.', 'Rekord bisher: {km}. Der Chat wettet schon.'],
@@ -1294,7 +1294,7 @@ export const STUDIO = {
     // Folge, {brunnenZahl}: der wievielte Brunnen im Album)
     wieder: ['Das war schon unser {k}. Besuch in {ort}. Der Brunnen hat uns wiedererkannt.', '{ort}, zum {k}. Mal. Wir sind hier schon Stammgäste.',
       'In {ort} waren wir schon {vorher}. Der Chat erinnert sich auch.'],
-    rund: ['Folge {n} im Album. Darauf einen Bananensaft.', 'Das war Folge Nummer {n}. Herr Schönnbrun wäre stolz.',
+    rund: ['Folge {n} im Album. Darauf einen Bananensaft.', 'Das war Folge Nummer {n}. Herr Schönnbrun ist stolz.',
       '{n} Folgen BrunnenTV. Wir schreiben Geschichte.'],
     neu: ['Ein neuer Brunnen fürs Album. Nummer {brunnenZahl}.', '{ort} ist neu im Album. Folge {n}.'],
     // die Strecke dieses Streams übertrifft den Rekord aller Streams ({km}: der alte Rekord)
@@ -1342,7 +1342,7 @@ export const STUDIO = {
       spur: ['Die wollen die linke Spur sehen.', 'Die freigeschaltete Spur blieb leer, das wurmt sie.', 'Wer die linke Spur spendet, will sie auch sehen.'],
       funkloch: ['Das Funkloch hat Nerven gekostet.', 'Sie hatten kurz kein Bild und sehr viele Fragen.',
         'Beim Funkloch haben alle F geschrieben, das wirkt noch nach.'],
-      verpasst: ['Dem verpassten Ziel trauern sie noch nach.', 'Die Ausfahrt von eben lässt sie nicht los.'],
+      verpasst: ['Dem verpassten Ziel winken sie noch hinterher.', 'Die Ausfahrt von eben lässt sie nicht los.'],
       strafe: ['Das Verwarngeld fanden sie nicht so lustig.', 'Die Polizei Gifhorn war ihnen einmal zu oft zu Besuch.'],
       troedel: ['Im Chat heißt er gerade Trödeladam.', 'Der Chat hat einen neuen Spitznamen verteilt: Trödeladam.', 'Trödeladam, sagen sie. Liebevoll, aber deutlich.',
         'Im Chat heißt er gerade Trödel Mini Adam.'],
@@ -1533,15 +1533,17 @@ export const DURCHSAGEN = [
   { voice: 'karla', text: 'Grüße nach Fulda! Der Glühwein steht bereit, und das Ordnungsamt hat heute frei.', when: 'fulda' },
   { voice: 'kevin', text: 'Trier im Navi! Schnell, schnell, bevor jemand überbietet!', when: 'trier' },
   // … und echte Durchsagen aus dem Stream: die der Eigentümer kennt (28.11.2026) und die häufigen aus dem Wiki
-  // (Sprachdurchsagen: Adams Mama wartet in Siegen, der Bahnchef, der Hodenkobold, der Geheimdienst ohne den echten Namen; Brüll-William sagt
+  // (Sprachdurchsagen: Adams Mama in Siegen, der Bahnchef, der Hodenkobold, der Geheimdienst ohne den echten Namen; Brüll-William sagt
   // „tra-ley-la“ statt „tralala“). Den Liedtext liest keine Stimme vor, Politik und Werbung bleiben draußen.
+  // (Im Original wartet die Mama in Siegen auf ihn. Seit 22.12.2026 wünscht sie sich nur Siegen als Ziel: Eine wartende
+  // Mama klingt heute traurig, tools/regeln-test.mjs „Kein Satz über Adam, der heute traurig klingt“.)
   { voice: 'kassandra', text: 'Hundert Stück Ein-Cent-Briefmarken werden gedruckt.' },
   { voice: 'kassandra', text: 'Jemand möchte einen Platz im Pizzaautomaten-Restaurant reservieren.' },
   { voice: 'kassandra', text: 'Sie können sich gerne mit der Stadtpolizei unterhalten.' },
   { voice: 'william', text: 'Bauer Horst, Bauer Horst!' },
   { voice: 'kevin', text: 'Warnung! Batterie eins überhitzt!' },
   { voice: 'karla', text: 'Mini Adam ist sehr zärtlich zu euch.' },
-  { voice: 'weronika', text: 'Hallo Mini Adam, hier ist deine Mama. Ich warte in Siegen auf dich.' },
+  { voice: 'weronika', text: 'Hallo Mini Adam, hier ist deine Mama. Nächstes Ziel ist bitte Siegen.', when: 'nichtsiegen' },
   { voice: 'karla', text: 'Hier ist deine Mama aus Siegen. Hast du schon den Wachturm verteilt?' },
   { voice: 'kassandra', text: 'Hier spricht der Bahnchef. Ihr Zug hat heute leider Verspätung.' },
   { voice: 'kassandra', text: 'Hier spricht der Geheimdienst. Mini Adam ist in Wahrheit unser Agent.' },
