@@ -1117,6 +1117,8 @@ export const VOICES = {
   sprachstudioM: { label: 'Sprachstudio', pitch: 0.95, rate: 0.95 },
   // die Stadtpolizei im Gespräch nach der Verhaftung (STADTPOLIZEI): ruhig und amtlich
   stadtpolizei: { label: 'Stadtpolizei', pitch: 0.78, rate: 0.92 },
+  // die Leute an den Hütten der Weihnachtsmärkte (data-weihnachtsmarkt.js MARKT_SZENE)
+  stand: { label: 'Am Stand', pitch: 1.0, rate: 1.16 },
   // der Hausmeister von La Famila (data-lafamila.js): laut und in Fahrt
   hausmeister: { label: 'Der Hausmeister von La Famila', pitch: 0.7, rate: 1.2 },
 };

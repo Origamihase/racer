@@ -167,6 +167,8 @@ export class Speech {
       // (Kevin, das Sprachdurchsagenkind: eine andere Stimme als seine Nachbarn, wo das Gerät eine hat; den Rest
       // machen Höhe und Tempo, VOICES)
       kevin: [/Petra/i, /Marlene/i, /Vicki/i, /Katja/i, /Google Deutsch/i],
+      // am Stand auf dem Weihnachtsmarkt antwortet eine Frau, wo das Gerät eine freie hat (Mini Adam daneben spricht tief)
+      stand: [/Seraphina/i, /Amala/i, /Marlene/i, /Vicki/i, ...FEMALE],
       // der Hausmeister von La Famila: auch ein Mann, wo das Gerät mehrere hat, nicht derselbe
       hausmeister: [/Ralf/i, /Bernd/i, /Klaus/i, /Stefan/i, /Kasper/i, ...MALE, /Google Deutsch/i],
       // die Stadtpolizei im Abspann nach der Verhaftung (data.js STADTPOLIZEI): eine Männerstimme, wo es eine gibt –

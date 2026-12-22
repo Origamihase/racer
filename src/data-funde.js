@@ -246,7 +246,7 @@ export const EINKAEUFE = [
   // --- auf dem Weihnachtsmarkt ---
   // „Ein Stand für Mitleidskäufe“, und er brauchte „dringend für meinen Chat einen Stern“. Die kleinen gab es für 3 €
   { laden: 'weihnachtsmarkt', ort: 'Berlin', t: 'einen kleinen Stern', preis: 3, c: 'Adam: „Habt ihr den Stern von Bethlehem zufällig?“ ⭐', q: 'rJJsTw6PGz8?t=257' },
-  { laden: 'weihnachtsmarkt', ort: 'Berlin', t: 'einen Kinderpunsch', c: '„Ich hätte gerne einmal Punsch, alkoholfrei.“ – „Kinderpunsch.“ – „Ach so, das heißt der Kinderpunsch“ 🧃', q: 'rJJsTw6PGz8?t=353' },
+  { laden: 'weihnachtsmarkt', ort: 'Berlin', t: 'einen Kinderpunsch', c: 'Wort für Wort wie am Stand in Berlin 🧃😂', q: 'rJJsTw6PGz8?t=353' },
   // „Verfügen Sie über sogenannte Ladenhüter? Irgendwas, was Sie nicht verkaufen?“ Nur lange halten sollte es
   { laden: 'weihnachtsmarkt', ort: 'Berlin', t: 'eine Schokobanane', c: 'Bestellt hat er, „was am längsten schon hier rumliegt“ 🍌😂', q: 'rJJsTw6PGz8?t=630' },
   // von einem Schilderstand, „von dem ich nicht glaube, dass da wirklich großer Umsatz ist“, für eine Passantin, die Geburtstag hatte
@@ -257,14 +257,14 @@ export const EINKAEUFE = [
   { laden: 'weihnachtsmarkt', ort: 'Feldkirch', t: 'einen Teekerzenhalter', preis: 2.5, c: '„Das ist so mit Korken.“ – „Ja, das ist mit Korken.“ 🍾😂', q: 'ynuKJTaPL-g?t=448' },
   { laden: 'weihnachtsmarkt', ort: 'Feldkirch', t: 'drei Schokobananen', c: 'Adam: „Wir kommen eigentlich in der Schokobananen-Mission“ 🍌', q: 'ynuKJTaPL-g?t=548 ynuKJTaPL-g?t=653' },
   // Wer sein Quiz gewann, durfte sich etwas aussuchen. „49 €, das geht auch, oder?“
-  { laden: 'weihnachtsmarkt', ort: 'Rüdesheim', t: 'einen Elch', preis: 15, c: 'Adam: „Ich finde den Elch halt hübscher.“ Der Pinguin hätte 49 € gekostet 🫎😂', q: 'KFcfbK3_UnU?t=888' },
-  { laden: 'weihnachtsmarkt', ort: 'Rüdesheim', t: 'ein Lebkuchenherz', c: '„Kleine Menschen brauchen kleine Lebkuchenherzen?“ – „Ja.“ – „Ich dachte, das wäre genau andersrum“ 😂', q: 'KFcfbK3_UnU?t=1001' },
+  { laden: 'weihnachtsmarkt', ort: 'Rüdesheim', t: 'einen Elch', preis: 15, c: 'Hübscher als der Pinguin für 49 €, meint er 🫎😂', q: 'KFcfbK3_UnU?t=888' },
+  { laden: 'weihnachtsmarkt', ort: 'Rüdesheim', t: 'ein Lebkuchenherz', c: '„Ein kleines Lebkuchenherz reicht mir auch“, hieß es in Rüdesheim am Stand ❤️', q: 'KFcfbK3_UnU?t=996' },
   // „Hier ist auf einer Seite wirklich schön, die andere Seite …“
   { laden: 'weihnachtsmarkt', ort: 'Rüdesheim', t: 'etwas zum Umklappen', c: 'Adam: „Da kannst du immer deine Stimmung visualisieren, damit jeder Bescheid weiß“ 😊😡', q: 'KFcfbK3_UnU?t=1077' },
   // Bei 8 € fragte er den Chat: „Machen wir bei jedem Zehner voll?“ Es wurde „das schwarze Schaf der Familie“
   { laden: 'weihnachtsmarkt', ort: 'Funchal', t: 'ein schwarzes Schaf', preis: 2, c: 'Adam: „Lass uns auf Krampf noch irgendwas kaufen, was 2 € kostet“ 🐑😂', q: 'aW3LTbZewEs?t=515' },
-  { laden: 'weihnachtsmarkt', ort: 'Funchal', t: 'Kopfhörer aus Wachs', preis: 5, c: 'Kabellos, und der Akku hält ewig. Adam: „Nein, guck mal, wie geil“ 🎧😂', q: 'aW3LTbZewEs?t=500' },
-  { laden: 'weihnachtsmarkt', ort: 'Funchal', t: 'Croissant-Ohrringe', preis: 7, c: 'Adam: „Ja komm, ich nehme die Croissant-Dinger“ 🥐😂', q: 'aW3LTbZewEs?t=541' },
+  { laden: 'weihnachtsmarkt', ort: 'Funchal', t: 'Kopfhörer aus Wachs', preis: 5, c: 'Kopfhörer aus Wachs: kabellos, und der Akku hält ewig 🎧😂', q: 'aW3LTbZewEs?t=500' },
+  { laden: 'weihnachtsmarkt', ort: 'Funchal', t: 'Croissant-Ohrringe', preis: 7, c: 'Ohrringe mit Croissants dran, gefunden auf dem Weihnachtsmarkt in Funchal 🥐😂', q: 'aW3LTbZewEs?t=541' },
   // „Das ist wirklich einer der schönsten Weihnachtsmänner, die ich jemals …“ Später verschenkte er ihn
   { laden: 'weihnachtsmarkt', ort: 'Funchal', t: 'einen Weihnachtsmann', c: 'Gehäkelt! Adam: „Ich glaube, da ist man auch zufrieden, wenn das wegkommt“ 🎅😂', q: 'aW3LTbZewEs?t=557 aW3LTbZewEs?t=670' },
   // Spendiert hatte sie jemand aus dem Chat. Auch diese Spende musste Adam versteuern, also wollte er eine Quittung
@@ -277,8 +277,8 @@ export const EINKAEUFE = [
   // Am liebsten hätte er sie alle gekauft: „Da weiß ich gar nicht, wo ich mich entscheiden soll“
   { laden: 'weihnachtsmarkt', ort: 'Nürnberg', t: 'eine Schneekugel', c: 'Adam: „Das ist ja mal die heftigste Schneekugel, die ich seit langem gesehen habe“ ❄️', q: 'Ku4PjFMt8CM?t=612' },
   // entdeckt, während ihm eine Verkäuferin gerade ihre Teelichter erklärte
-  { laden: 'weihnachtsmarkt', ort: 'Essen', t: 'Rettich-Mandeln', c: 'Mandeln mit Rettichgeschmack! Adam: „Das würde mich ja mal interessieren“ 🥜😂', q: 'nhZaoI9wXOE?t=732' },
-  { laden: 'weihnachtsmarkt', ort: 'Speyer', t: 'eine Bananenwaffel', c: 'Die andere Sorte war aus. Adam: „Wollen Sie, dass ich durchstreiche?“ Auf der Preisliste 🧇😂', q: '5UPO34y5bkY?t=1241' },
+  { laden: 'weihnachtsmarkt', ort: 'Essen', t: 'Rettich-Mandeln', c: 'Mandeln mit Rettichgeschmack, die gab es 2025 wirklich in Essen 🥜😂', q: 'nhZaoI9wXOE?t=732' },
+  { laden: 'weihnachtsmarkt', ort: 'Speyer', t: 'eine Bananenwaffel', c: 'Die ausverkaufte Sorte hätte er gleich selbst von der Preisliste gestrichen 🧇😂', q: '5UPO34y5bkY?t=1241' },
   { laden: 'weihnachtsmarkt', ort: 'Kiel', t: 'einen Waffel-Crêpe', c: '„Waffel in den Crêpe rein“, so hieß 2025 der Stream in Kiel 🧇🥞', q: 'wiki:21.11.2025_Waffel_in_den_Crêpe_rein_-_Weihnachtsmarkt_Kiel' },
 ];
 
