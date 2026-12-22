@@ -678,6 +678,7 @@ export const ORT_DURCHSAGEN = {
   Gelnhausen: [
     { voice: 'karla', text: 'Nächster Halt: Gelnhausen. Ausstieg in Fahrtrichtung Frosch.', when: 'unterwegs' },
     { voice: 'kassandra', text: 'Hinweis: Der Frosch am Brunnen von Gelnhausen ist kein Prinz. Bitte nicht nachprüfen.' },
+    { voice: 'weronika', text: 'Wer aus gehobenem Hause kommt, kennt Gelnhausen nur vom Hörensagen. Aus dem Doppelstockwagen.' },
   ],
   Genf: [
     { voice: 'kassandra', text: 'Zur Kenntnisnahme: In Genf spricht kaum jemand Deutsch. Diese Durchsage ist also fast umsonst.' },

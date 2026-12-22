@@ -166,8 +166,8 @@ export class Durchsagen {
   /**
    * Eigene Durchsagen eines Orts, die jetzt passen und Neues erzählen (erzaehlt) – wenn der Ort diesmal zum Zug kommt
    * (DS.ort), sonst []: der, durch den der Wagen fährt (hier: Game.dsHier), sonst das Navi-Ziel (ziel; beide places[].key
-   * oder '') – auf dem Weg dorthin so, dass für die Ankunft noch eine übrig bleibt. moment: Was eben passiert ist, geht
-   * vor; nur die Folge BrunnenTV teilt sich den Platz mit dem Ort, in dem sie lief.
+   * oder '') – auf dem Weg dorthin so, dass für die Ankunft noch eine übrig bleibt, die dort sicher passt. moment: Was
+   * eben passiert ist, geht vor; nur die Folge BrunnenTV teilt sich den Platz mit dem Ort, in dem sie lief.
    */
   eigene(fits, hier, ziel, moment) {
     if (moment.some((i) => !keysOf(STAPEL[i]).includes(MOMENTS.folge))) return [];
@@ -177,7 +177,9 @@ export class Durchsagen {
     const da = frei(hier);
     if (da.length) return this.rnd() < (moment.length ? O.folge : O.hier) ? da : [];
     if (moment.length || ziel === hier) return [];
-    const ankunft = neu(ziel).filter((i) => !keysOf(STAPEL[i]).includes('unterwegs'));
+    // (für die Ankunft zählt nur, was im Ort immer passt: Donnerstag, spät am Abend, Regen und Autobahn gelten dort
+    // vielleicht nicht; gefunden von Codex, 22.12.2026)
+    const ankunft = neu(ziel).filter((i) => keysOf(STAPEL[i]).every((k) => k === 'drin'));
     const weg = frei(ziel).filter((i) => ankunft.some((k) => k !== i && !gleicheGeschichte(kernVon(k), kernVon(i))));
     return weg.length && this.rnd() < O.ziel ? weg : [];
   }

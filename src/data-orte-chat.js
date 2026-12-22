@@ -1104,7 +1104,7 @@ export const ORT_CHAT = {
   Gelnhausen: [
     'Gelnhausen! Dort rollte 2023 die Schweiz-Tour los 🇨🇭',
     '[unterwegs] „Nächster Halt: Gelnhausen.“ Adams Bahnansage in Synchronsprecher-Qualität 🎙️',
-    'Adam und nur Schnellzüge? Den Regionalhalt Gelnhausen konnte er trotzdem auswendig 🚄',
+    'Adam nie im Doppelstockwagen? Die Ansage für Gelnhausen konnte er trotzdem auswendig 🚄',
     'Schweiz-Tour 2023: Start Gelnhausen, erster Halt Freiburg. Also noch gar nicht Schweiz 🇨🇭',
     'Der Froschbrunnen von Gelnhausen: nicht küssen, nur filmen 🐸⛲',
   ],

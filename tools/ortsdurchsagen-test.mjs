@@ -6,8 +6,9 @@
 //   keine steht doppelt, eine davon passt bei der Ankunft und eine schon auf dem Weg; „hier“ sagt nur, was nur im Ort
 //   kommt (drin); im Linksverkehr nennt keine eine Seite (seiten tauscht sie);
 // - die Wahl: am Ort zuerst eine eigene, ein Moment (geblitzt …) geht vor, auf dem Weg bleibt eine für die Ankunft übrig,
-//   keine kommt zweimal, auch nicht im zweiten Durchgang der allgemeinen, und keine erzählt, was dort eine andere schon
-//   erzählt hat (kern, gleicheGeschichte);
+//   die dort an jedem Tag und bei jedem Wetter passt, keine kommt zweimal, auch nicht im zweiten Durchgang der
+//   allgemeinen, keine kann nie kommen, und keine erzählt, was dort eine andere schon erzählt hat (kern,
+//   gleicheGeschichte);
 // - im Spiel: eine eigene passt nur im Ort, auf dem Weg dorthin oder gleich hinter dem Ortsende; im Stream ebenso, die
 //   meisten Orte, durch die Mini Adam fährt, bekommen ihre, und der Chat erzählt keine davon nach.
 // Was für alle Durchsagen gilt (Länge, Stimmen, Verbotenes, Stichworte), prüfen testlauf6-test und ansagen-test.
@@ -43,7 +44,7 @@ const EIGENE = STAPEL.slice(ALL.length);
     ok(ds.length >= 2, `${p.name}: nur ${ds.length} eigene Durchsagen`);
     ok(new Set(ds.map((d) => d.voice)).size >= 2, `${p.name}: alle eigenen Durchsagen von derselben Stimme`);
     ok(chat.length >= 2, `${p.name}: nur ${chat.length} eigene Chatzeilen`);
-    ok(ds.some((d) => !tagsOf(d).includes('unterwegs')), `${p.name}: keine Durchsage für die Ankunft`);
+    ok(ds.some((d) => tagsOf(d).every((k) => k === 'drin')), `${p.name}: keine Durchsage, die bei der Ankunft immer passt (ohne Stichwort oder nur drin)`);
     ok(ds.some((d) => !tagsOf(d).includes('drin')), `${p.name}: keine Durchsage auf dem Weg dorthin`);
   }
   const norm = (t) => t.toLowerCase().replace(/[^a-zäöüß0-9 ]/g, '').replace(/ +/g, ' ').trim();
@@ -190,6 +191,56 @@ const gleich = (ort, a, b) => gleicheGeschichte(kern(a, ort), kern(b, ort));
   ok(lage(-1, dort) === 'false,false,false' && g.dsHier() === '', 'eine Minute hinter dem Ortsende passt sie immer noch');
   ok(g.ortCtx === null, 'dsFits lässt den Zusammenhang fürs Ortsgedächtnis stehen');
   g.world.trip = echt;
+}
+
+// --- keine Durchsage bleibt für immer liegen, und bei der Ankunft ist immer noch eine da (durchsagen.js eigene) -----------
+// (gefunden von Codex, Durchsicht vom 22.12.2026: „Nächster Halt: Gelnhausen …“ konnte nie kommen, weil die einzige andere
+// dort dieselbe Geschichte erzählte; und in Erlangen, Buxtehude und Sankt Tönis blieb für die Ankunft manchmal nur eine
+// für Donnerstag, für den späten Abend oder für die Autobahn übrig, und am Ort kam dann keine)
+{
+  const { game: g, trip } = makeStream({ driver: DRIVERS.mittel, seed: 2, endless: true });
+  const D = g.ds;
+  D.rnd = () => 0; // der Ort kommt immer zum Zug (DS.ort)
+  let section = { kind: 'ab' };
+  g.world.trip = () => Object.defineProperty(Object.create(trip), 'section', { get: () => section });
+  // alles: jedes Stichwort gilt · nichts: keins davon
+  const lagen = { alles: { tag: '2026-12-24T12:00:00', clock: 22 * 60, regen: 1 }, nichts: { tag: '2026-12-22T12:00:00', clock: 12 * 60, regen: 0 } };
+  const bietet = (key, da, lage) => {
+    const place = places.findIndex((p) => p.key === key);
+    section = da ? { kind: 'stadt', place } : { kind: 'ab' };
+    g.navi.target = { place, name: places[place].name };
+    g.streamT = new Date(lagen[lage].tag).getTime();
+    g.clock = lagen[lage].clock;
+    g.weather.level = lagen[lage].regen;
+    D.ort = '';
+    return D.eigene((d) => g.dsFits(d), g.dsHier(), key, []);
+  };
+  const nie = [];
+  const leer = [];
+  let wege = 0;
+  for (const { key, name } of places) {
+    // noch nichts gesagt: Auf dem Weg oder im Ort ist jede einmal unter denen, die drankommen können
+    D.used = new Set();
+    const kann = new Set([false, true].flatMap((da) => ['alles', 'nichts'].flatMap((lage) => bietet(key, da, lage))));
+    STAPEL.forEach((d, i) => d.ort === key && !kann.has(i) && nie.push(`${name}: „${d.text}“`));
+    // was auf dem Weg auch kommt und in welcher Reihenfolge: Im Ort ist noch eine da, an jedem Tag und bei jedem Wetter
+    const schon = new Set();
+    const weiter = (gesagt) => {
+      const k = [...gesagt].sort((a, b) => a - b).join();
+      if (schon.has(k)) return;
+      schon.add(k);
+      wege++;
+      D.used = new Set(gesagt);
+      if (!bietet(key, true, 'nichts').length) leer.push(`${name} nach ${gesagt.map((i) => `„${STAPEL[i].text}“`).join(' und ')}`);
+      const weg = new Set([...bietet(key, false, 'alles'), ...bietet(key, false, 'nichts')]);
+      for (const i of weg) weiter([...gesagt, i]);
+    };
+    weiter([]);
+  }
+  ok(!nie.length, `${nie.length} eigene Durchsagen können nie kommen: ${nie.slice(0, 5).join(' · ')}`);
+  ok(!leer.length, `bei der Ankunft ist ${leer.length}-mal keine mehr übrig: ${leer.slice(0, 5).join(' · ')}`);
+  ok(wege > 1000, `nur ${wege} Wege durchgespielt`);
+  console.log(`  Auf dem Weg: ${wege} Fälle in ${places.length} Orten durchgespielt, ${nie.length} Durchsagen kommen nie, ${leer.length}-mal ist bei der Ankunft keine mehr übrig`);
 }
 
 // --- im Stream: am rechten Ort, jede einmal, und die Orte kommen dran ----------------------------------------------------
