@@ -335,11 +335,11 @@ export class StreamPart {
 
   /**
    * Der Ton des Chats folgt seiner Zufriedenheit – zufrieden klingt er öfter flott, unzufrieden ruft er nach Tempo
-   * (ZUFRIEDEN.happy/grumpy).
+   * (ZUFRIEDEN.happy/grumpy). Gut gelaunt ist er schon beim Start, das Tempo lobt er erst, wenn er etwas davon gesehen hat.
    */
   zufriedenPool() {
     const Z = this.zufrieden;
-    if (Z.value >= ZUFRIEDEN.happy) return chance(ZUFRIEDEN.happyShare) ? CHAT.flott : null;
+    if (Z.value >= ZUFRIEDEN.happy) return chance(ZUFRIEDEN.happyShare) && !this.fits('[start]') ? CHAT.flott : null;
     if (Z.value <= ZUFRIEDEN.grumpy) return chance(ZUFRIEDEN.grumpyShare) ? CHAT.schneller : null;
     return null;
   }

@@ -690,10 +690,12 @@ export const CHAT = {
     // (keindonnerstag: Donnerstags stimmt der Satz nicht – Code-Audit 11 R40-C3, 20.12.2026)
     '[keindonnerstag] Und das ist nicht mal Donnerstag 😂'],
   // Zufriedenheit des Chats (Reise, satisfaction.js): zufrieden klingt er flott, unzufrieden ruft er nach Tempo – nie
-  // gemein
-  flott: ['Das geht ja zack zack 🏎️', 'Pünktlicher als die Bahn 🚆', 'Mini Adam liefert!', 'Ziel um Ziel, sehr stark',
-    'Läuft wie auf anderthalbfacher Geschwindigkeit ⏩', 'Das Navi kommt kaum hinterher 😂', 'Kein Trödel-Adam heute 😎',
-    'Läuft heute 👌', 'Schon wieder ein Ziel geschafft?!', 'Die Bieter kommen gar nicht hinterher',
+  // gemein. (Was vom Tempo dieses Augenblicks schwärmt, kommt nur in Fahrt, faehrt: „Wir kommen unterwegs nicht mehr zum
+  // Halten“ stand auch an der Ladesäule und am Brunnen im Chat. Was Ziele zählt, erst ab dem zweiten; 22.12.2026)
+  flott: ['Das geht ja zack zack 🏎️', 'Pünktlicher als die Bahn 🚆', 'Mini Adam liefert!', '[ziele] Ziel um Ziel, sehr stark',
+    '[faehrt] Läuft wie auf anderthalbfacher Geschwindigkeit ⏩', '[faehrt] Das Navi kommt kaum hinterher 😂',
+    'Kein Trödel-Adam heute 😎', 'Läuft heute 👌', '[ziele erreicht] Schon wieder ein Ziel geschafft?!',
+    'Die Bieter kommen gar nicht hinterher',
     '„Dort, wo ihr mich hinschickt“, und zwar flott 😎'],
   schneller: ['Schneller! 😩', '[ziel] Wann sind wir da?', 'Gib Gas, Mini Adam!', 'Das dauert ja ewig',
     'Ich schlaf gleich ein 😴', 'Trödel-Adam! 🐌', '[ziel] Sind wir bald da?', '[ziel] Meister Pünktlich wäre schon da 😂',

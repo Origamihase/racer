@@ -159,12 +159,13 @@ export const FACTS = {
   // (keindonnerstag: an jedem anderen Tag – „Und das ist nicht mal Donnerstag“, Code-Audit 11 R40-C3)
   keindonnerstag: (g) => new Date(g.streamT ?? Date.now()).getDay() !== 4,
   // … und für die Running Gags (gags.js): gleich ein Ort liegt kurz voraus auf dem Weg (der Geo-Tracker nennt ihn) ·
-  // glotz die Zuschauerzahl steht (kein Funkloch; das Glotzometer nennt sie) · faehrt der Wagen rollt (die Paketsuche)
+  // glotz die Zuschauerzahl steht (kein Funkloch; das Glotzometer nennt sie) · faehrt der Wagen ist in Fahrt (die
+  // Paketsuche; am Brunnen und an der Säule rollt er nur noch aus)
   gleich: (g) => !!g.gags.nextTown(),
   // … linksverkehr: der Wagen fährt in einem Land mit Linksverkehr (map/linksverkehr.js; die Box des Bundesamts)
   linksverkehr: (g) => !!g.world.trip && secLinks(g.world.trip()?.section),
   glotz: (g) => g.viewers > 0 && g.funkloch <= 0,
-  faehrt: (g) => g.player.kmh >= 3,
+  faehrt: (g) => g.player.kmh >= 3 && !g.tv && !g.charging,
   // … und für die Sprachdurchsagen (game/durchsagen.js): land auf der Landstraße · spaet ab acht Uhr abends (die Uhr des
   // Streams) · mau schlechte Laune im Chat · nichtrechts nicht auf der rechten Spur · links die linke Spur ist frei (kein Stichwort für den Radarwarner: mit und
   // ohne ihn verläuft der Stream gleich, radar-test) · zum Moment, DS.moment Sekunden lang: geblitzt, rempler
@@ -247,6 +248,11 @@ export const FACTS = {
     const t = g.navi.haupt || g.navi.target;
     return !!t && g.navi.albumOrte.has(placeKey(t.place));
   },
+  // … und fürs Lob auf flotte Runden (CHAT.flott): ziele – in diesem Stream sind mindestens zwei Ziele geschafft ·
+  // erreicht – das letzte eben, ein neues gibt es noch nicht (22.12.2026: „Schon wieder ein Ziel geschafft?!“ kam auch
+  // mitten in der ersten Runde)
+  ziele: (g) => g.stats.naviReached >= 2,
+  erreicht: (g) => !!g.navi.reached,
   unter16174: (g) => g.viewers < 16174,
   unter30995: (g) => g.viewers < 30995,
 };

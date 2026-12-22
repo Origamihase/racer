@@ -843,6 +843,38 @@ function folgenMitschreiben(game, log, seed, episodes) {
       for (const [re, key] of RULES) if (re.test(untag(line)) && !FREE.has(line)) ok(t.includes(key), `${name}: „${line}“ behauptet etwas (${key}) ohne Stichwort`);
     }
   }
+  // Lob auf flotte Runden (CHAT.flott): Was vom Tempo dieses Augenblicks schwärmt, kommt nur in Fahrt, was Ziele zählt,
+  // erst ab dem zweiten (22.12.2026: „Wir kommen unterwegs nicht mehr zum Halten“ stand auch an der Ladesäule und am
+  // Brunnen im Chat, „Schon wieder ein Ziel geschafft?!“ in der ersten Runde).
+  {
+    const LOB = [
+      [/\b(zu|so) (flott|schnell)\b(?! wie)|^Flott!|\bläuft flott\b|\bfliegen\b|\bheben\b.*\bab\b|\bzum Halten\b|\bVollgas\b|\bkm\/h\b|\bGeschwindigkeit\b|\bExpresstempo\b|\bkommt kaum hinterher\b|\bweiter!/i, ['faehrt', 'ab']],
+      [/\bZiel um Ziel\b|\bwieder ein Ziel\b/, ['ziele']],
+    ];
+    for (const line of CHAT.flott) for (const [re, keys] of LOB) if (re.test(untag(line))) ok(keys.some((k) => tags(line).includes(k)), `flott: „${line}“ behauptet etwas (${keys.join(' oder ')}) ohne Stichwort`);
+    // … und im Stream: keine davon am Brunnen oder an der Säule, kein Lob in den ersten 150 s
+    const roh = new Map(CHAT.flott.map((l) => [untag(l), tags(l)]));
+    let lobe = 0;
+    let ohneZiel = 0;
+    for (const seed of [21, 23, 24]) {
+      const S = makeStream({ driver: DRIVERS.zuegig, seed, endless: true, live: true, charge: true });
+      const { game } = S;
+      const chat = S.game.ui.chat;
+      game.ui.chat = (m) => {
+        const t = m.bot ? null : roh.get(m.text);
+        if (t) {
+          lobe++;
+          if (game.stats.naviReached < 2) ohneZiel++;
+          ok(game.t >= 150, `flott: „${m.text}“ nach ${game.t.toFixed(0)} s, da ist noch nichts gefahren`);
+          ok(!t.includes('faehrt') || (!game.tv && !game.charging && game.player.kmh >= 3), `flott: „${m.text}“, der Wagen steht (${game.tv ? 'am Brunnen' : game.charging ? 'an der Säule' : 'am Rand'})`);
+          ok(!t.includes('ziele') || game.stats.naviReached >= 2, `flott: „${m.text}“ nach ${game.stats.naviReached} Zielen`);
+        }
+        return chat.call(game.ui, m);
+      };
+      for (let k = 0; k < 2700; k++) S.step(1);
+    }
+    ok(lobe > 60 && ohneZiel > 5, `flott: nur ${lobe} Zeilen im Stream, ${ohneZiel} vor dem zweiten Ziel – prüft der Abschnitt noch?`);
+  }
   // (samt den eigenen Durchsagen der Orte, data-orte-durchsagen.js)
   for (const d of [...DURCHSAGEN, ...Object.values(ORT_DURCHSAGEN).flat()]) {
     audited++;
