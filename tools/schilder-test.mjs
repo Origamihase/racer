@@ -12,6 +12,7 @@
 //   5. Orte (city.js buildTown): Ein Laden trägt nah wie fern dasselbe Schild, das Fundstück hängt, die SkylineTV-LIVE-Stadt
 //      und die Zuckerwatte-Bude behalten ihre Schilder, die Fans am Ziel halten verschiedene hoch.
 //   6. Banner an den Brücken (scenery.js): lesbar, jede Brücke mit eigenem Tuch, beim Bemalen keine neue Textur.
+//   7. Fans mit Schild (people.js fanSign), nah wie fern: Vor dem Gesicht steht nichts, beide Fäuste greifen die Unterkante.
 import * as THREE from 'three';
 import { messleinwand, schriftpruefer, ueber } from './lib/messleinwand.mjs';
 import { mulberry32 } from '../src/util.js';
@@ -149,9 +150,9 @@ const stadt = createCityKit(W);
 const RECHTECKE = [...feldVon.keys(), ...GRUNDFELDER].map((key) => [key, atlasUV(key)]);
 const feldBei = (u, v) => RECHTECKE.find(([, [u0, v0, u1, v1]]) => u > u0 - 1e-5 && u < u1 + 1e-5 && v > v0 - 1e-5 && v < v1 + 1e-5)?.[0] ?? null;
 {
-  const bausteine = ['adColumn', 'tramStop', 'fan_signHallo', ...['bakery', 'cinema', 'inn'].map((an) => stadt.town.names?.find((x) => x.includes(an))).filter(Boolean)];
-  let getauscht = 0;
+  const bausteine = ['adColumn', 'tramStop', 'fan_signHallo', 'shopBakery', 'cinema', 'inn'];
   for (const name of bausteine) {
+    let getauscht = 0;
     const g = stadt.kitOf(name).geo(name);
     const it = { g, x: 12, y: 0.15, z: -40, ry: 0.7 };
     const wahl = schildwahl({ name: 'Prüfstadt' });
@@ -182,8 +183,8 @@ const feldBei = (u, v) => RECHTECKE.find(([, [u0, v0, u1, v1]]) => u > u0 - 1e-5
         }
       }
     }
+    ok(getauscht >= 4, `${name}: kein Schild getauscht`);
   }
-  ok(getauscht >= 60, `nur ${getauscht} Ecken getauscht (${bausteine.join(', ')})`);
 }
 
 // --- 5. Orte ------------------------------------------------------------------------------------------------------
@@ -276,6 +277,42 @@ const feldBei = (u, v) => RECHTECKE.find(([, [u0, v0, u1, v1]]) => u > u0 - 1e-5
   }
   ok(kamen.size === BANNER.length, `${kamen.size} von ${BANNER.length} Sprüchen kamen an die Reihe`);
   ok(leinwaende === l0 && new THREE.Texture().id === t0 + 1 && schriftZahl() === vorher + 2, 'beim Bemalen entstanden neue Leinwände oder Texturen');
+}
+
+// --- 7. Fans mit Schild -------------------------------------------------------------------------------------------
+{
+  const { masse } = await import('../src/world/kit/mensch.js');
+  const { H, Dh } = masse();
+  const strahl = new THREE.Raycaster();
+  const stoff = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+  /** Eine Figur von vorn: wie weit vorn liegt an der Stelle (x, y) das Erste, was man sieht? */
+  const blick = (g) => {
+    const teile = [g.tint, g.fixed, g.gloss].filter(Boolean).map((t) => new THREE.Mesh(t, stoff));
+    return (x, y) => {
+      strahl.set(new THREE.Vector3(x, y, 5), new THREE.Vector3(0, 0, -1));
+      return strahl.intersectObjects(teile)[0]?.point.z ?? -Infinity;
+    };
+  };
+  const reihe = (von, bis, n) => Array.from({ length: n }, (_, i) => von + ((bis - von) * i) / (n - 1));
+  const traeger = stadt.people.list('person').filter((n) => n.includes('_sign'));
+  ok(traeger.length >= 4, `nur ${traeger.length} Fans mit Schild`);
+  for (const name of traeger) {
+    for (const fern of [false, true]) {
+      const wer = `${name} (${fern ? 'fern' : 'nah'})`;
+      const g = stadt.people.geo(name, fern);
+      const vorn = blick(g);
+      // dieselbe Figur, wie sie mit leeren Händen jubelt: Das Gesicht muss genauso aussehen
+      const ohne = blick(stadt.people.geo(name.replace(/_.*/, '_cheer'), fern));
+      const verdeckt = reihe(-0.3, 0.3, 9).flatMap((x) => reihe(-0.4, 0.2, 9).map((y) => [x * Dh, H + (y - 0.5) * Dh])).filter(([x, y]) => Math.abs(vorn(x, y) - ohne(x, y)) > 1e-3);
+      ok(!verdeckt.length, `${wer}: vor dem Gesicht steht etwas (${verdeckt.length} von 81 Stellen)`);
+      // Unterkante und Lage der Tafel aus ihren Ecken im Atlas
+      const [uv, p] = [g.gloss.attributes.uv, g.gloss.attributes.position];
+      const tafel = [...Array(p.count).keys()].filter((i) => feldBei(uv.getX(i), uv.getY(i))?.startsWith('f:'));
+      const unten = Math.min(...tafel.map((i) => p.getY(i)));
+      const z = Math.max(...tafel.map((i) => p.getZ(i)));
+      for (const [seite, von, bis] of [['rechte', 0.05, 0.42], ['linke', -0.42, -0.05]]) ok(reihe(von, bis, 40).some((x) => vorn(x, unten) > z + 0.01 && vorn(x, unten - 0.05) > -1), `${wer}: die ${seite} Hand greift das Schild nicht`);
+    }
+  }
 }
 
 console.log(fails ? `\n${fails} von ${checks} Prüfungen fehlgeschlagen` : `Schilder der Orte: ${checks} Prüfungen bestanden (${LAEDEN.length} Läden, ${FILME.length} Filme, ${PLAKATE.length} Plakate, ${FANSCHILDER.length} Fan-Schilder, ${BANNER.length} Banner, ${ORTE.length} Orte)`);
