@@ -26,6 +26,8 @@
 // - (Befund D7) Die Versionsmarke läuft in jedem Lauf, auch im Pull Request, und ihr Schritt setzt auf einer Kopie von
 //   docs/index.html beide Marken (game.js?v=, style.css?v=): Ein Pull Request, der die Ladezeile anders schrieb, war grün,
 //   und erst main wurde rot.
+// - (22.12.2026) Jeder Job, der alle Prüfstände laufen lässt, hat so viele Minuten wie JOBZEIT in tools/pruefstaende.mjs:
+//   Danach rechnet der Lauf, ob er sich der Zeitgrenze nähert (ein Lauf war nach 29:58 von 30 Minuten fertig).
 // - (Befund D3) Ein Schritt in einem Job, an dem Pages hängt, vergleicht in jedem Pull Request den Branch-Schutz von main
 //   mit `needs` von Pages (tools/pflicht-checks.mjs); seine Rechnung wird hier offline geprüft.
 // Jede Regel hat am Ende eine Gegenprobe: dieselbe Änderung am echten ci.yml im Speicher muss anschlagen.
@@ -61,12 +63,14 @@ const NACH_ROT = [
 const FREIWILLIG = [
   ['safari', 'Safari-Probe, kein Pflicht-Check, bis sie eine Weile verlässlich grün war (Kopf von ci.yml)'],
 ];
+// Minuten, mit denen `npm test` rechnet (aus dem Quelltext: Die Datei startet beim Import alle Prüfstände)
+const JOBZEIT = Number(/^const JOBZEIT = (\d+);/m.exec(readFileSync(join(TOOLS_DIR, 'pruefstaende.mjs'), 'utf8'))?.[1]);
 // eine Zeile, die prüft oder baut, was geprüft wird
 const PRUEFT = /\b(npm\s+(test|run|ci)\b|npx\s|node\s+(tools\/|build\.mjs))/;
 
 /**
  * Jobs und Schritte eines Workflows (nach der Einrückung, wie die Workflows hier geschrieben sind: Jobs mit 2, ihre
- * Schlüssel mit 4, Schritte mit 6 Leerzeichen und „- “, deren Schlüssel mit 8): [{ name, if, needs, weiter, steps:
+ * Schlüssel mit 4, Schritte mit 6 Leerzeichen und „- “, deren Schlüssel mit 8): [{ name, if, needs, weiter, grenze, steps:
  * [{ job, name, id, if, uses, run, shell, timeout, weiter }] }].
  */
 function lesen(text) {
@@ -88,7 +92,7 @@ function lesen(text) {
       continue;
     }
     if (inJobs && ein === 2) {
-      job = { name: zeile.trim().replace(/:$/, ''), if: '', needs: [], weiter: '', rechte: '', steps: [] };
+      job = { name: zeile.trim().replace(/:$/, ''), if: '', needs: [], weiter: '', rechte: '', grenze: 0, steps: [] };
       jobs.push(job);
       inSteps = inNeeds = inRechte = false;
       cur = null;
@@ -107,6 +111,7 @@ function lesen(text) {
           inRechte = wert === '';
         }
         else if (key === 'continue-on-error') job.weiter = wert;
+        else if (key === 'timeout-minutes') job.grenze = Number(wert);
         else if (key === 'needs') {
           job.needs = wert.replace(/[[\]]/g, '').split(',').map((s) => s.trim()).filter(Boolean);
           inNeeds = wert === '';
@@ -209,6 +214,10 @@ function pruefe(dateien) {
       if (j.weiter && j.weiter !== 'false' && !WEITER.some(([d, n, w]) => d === datei && n === j.name && w === null)) {
         fehler.push(`${datei}, Job ${j.name}: \`continue-on-error: ${j.weiter}\` am Job – ein roter Job zählt so als grün (für Pages und die Pflicht-Checks)`);
       }
+      // alle Prüfstände in einem Job: Seine Zeitgrenze ist die, vor der der Lauf selbst warnt
+      if (j.steps.some((s) => /^npm (test|run ruettel)\b/m.test(s.run)) && j.grenze !== JOBZEIT) {
+        fehler.push(`${datei}, Job ${j.name}: \`timeout-minutes: ${j.grenze}\`, in tools/pruefstaende.mjs steht JOBZEIT = ${JOBZEIT} – beide gleich halten, sonst warnt der Lauf zu spät vor der Zeitgrenze`);
+      }
       if (/\b(always|failure|cancelled)\(\)/.test(j.if) && !NACH_ROT.some(([d, n]) => d === datei && n === j.name)) {
         fehler.push(`${datei}, Job ${j.name}: \`if: ${j.if}\` – der Job läuft auch nach roten Jobs, von denen er abhängt (Ausnahmen mit Grund in NACH_ROT)`);
       }
@@ -275,6 +284,7 @@ const GEGEN = [
   ['`set +e` vor den Prüfständen', (t) => t.replace(/^(\s*)run: npm test\s*$/m, '$1run: |\n$1  set +e\n$1  npm test'), /set \+e/],
   ['Pages ohne den Blick auf den Kopf von main', (t) => t.replace(/^\s*kopf=\$\(gh api "repos\/\$GITHUB_REPOSITORY\/commits\/main" --jq \.sha\)\s*\n/m, ''), /GITHUB_SHA mit dem Kopf von main/],
   ['zweiter Versuch der Veröffentlichung ohne Bedingung auf den Kopf von main', (t) => t.replace("if: steps.kopf.outputs.neu == 'true' && steps.deploy.outcome == 'failure'", "if: steps.deploy.outcome == 'failure'"), /ohne auf das Ergebnis von/],
+  ['Zeitgrenze der Prüfstände wieder auf 30 Minuten', (t) => t.replace(/^(    timeout-minutes: )\d+\n(?=    steps:\n(?:.*\n)*?.*npm test)/m, (_, a) => `${a}30\n`), /Job pruefen: `timeout-minutes: 30`/],
   ['Bilderbogen gegen main von jetzt', (t) => t.replace(/^(\s*)git fetch --depth=1 origin "\$basis"\s*$/m, '$1git fetch --depth=1 origin "${{ github.base_ref }}"'), /holt einen Zweig/],
 ];
 for (const [was, aendern, erwartet] of GEGEN) {
@@ -344,7 +354,8 @@ if (marke) {
 // (Gegenproben an anderen Workflows: [Datei, was, Änderung, erwartete Meldung])
 const GEGEN_ANDERE = [
   ['ruettel.yml', '`issues: write` wieder für den ganzen Workflow', (t) => t.replace(/^(permissions:\n  contents: read\n)/m, '$1  issues: write\n'), /permissions` des ganzen Workflows mit Schreibrecht/],
-  ['ruettel.yml', '`issues: write` am Job, der `npm ci` laufen lässt', (t) => t.replace(/^(    timeout-minutes: 30\n)/m, '$1    permissions:\n      issues: write\n'), /Job ruetteln: Token mit Schreibrecht/],
+  ['ruettel.yml', 'Zeitgrenze der Rüttel-Probe wieder auf 30 Minuten', (t) => t.replace(/^(    timeout-minutes: )\d+\n/m, (_, a) => `${a}30\n`), /Job ruetteln: `timeout-minutes: 30`/],
+  ['ruettel.yml', '`issues: write` am Job, der `npm ci` laufen lässt', (t) => t.replace(/^(    timeout-minutes: \d+\n)/m, '$1    permissions:\n      issues: write\n'), /Job ruetteln: Token mit Schreibrecht/],
 ];
 for (const [datei, was, aendern, erwartet] of GEGEN_ANDERE) {
   const t = aendern(echt[datei] || '');
