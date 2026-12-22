@@ -595,10 +595,10 @@ for (const fern of [false, true]) {
   const stein = mesh(burg.fixed);
   const scharten = mesh(burg.gloss);
   const vorn = new Vector3(0, 0, 1);
-  const pruefeScharte = (x, y, z, h) => {
+  const pruefeScharte = (x, y, z, h, normal = vorn) => {
     const abstaende = [y + 0.01, y + h - 0.01].map(hoehe => {
       const punkt = new Vector3(x + 2.5, hoehe, z); // Burg rechts neben der 5 m breiten Tanne
-      return abstand([scharten], punkt, vorn) - abstand([stein], punkt, vorn);
+      return abstand([scharten], punkt, normal) - abstand([stein], punkt, normal);
     });
     if (!abstaende.every(d => d > 0.003 && d < 0.03) || Math.abs(abstaende[0] - abstaende[1]) > 0.001) {
       fehler.push(`Maienfels ${fern ? 'fern' : 'nah'} – Scharte bei ${x}/${y}, Abstand zum Stein unten/oben in mm: ${abstaende.map(d => (1000 * d).toFixed(1)).join('/')}`);
@@ -606,5 +606,26 @@ for (const fern of [false, true]) {
   };
   if (!fern) for (const [x, y] of [[-3.6, 5.4], [0.3, 5.6], [6.2, 5.2]]) pruefeScharte(x, y, -3.84, 1.1);
   for (const y of [3.4, 6.6]) pruefeScharte(10.2, y, -2.86, 1.3);
+  const rechts = new Vector3(1, 0, 0);
+  pruefeScharte(12.9, 5.4, -5.6, 0.36, rechts);
+
+  // Die Steine ersetzen die glatte Fläche. Ein Querschnitt durch die Mauer
+  // darf keine Lücken haben und muss mehrere Steinfarben zeigen.
+  const pruefeSteine = (name, punkt, richtung, normal) => {
+    const farben = new Set();
+    for (let i = 0; i < 40; i++) {
+      const start = punkt.clone().addScaledVector(richtung, 0.12 * i);
+      strahl.set(start, normal.clone().negate());
+      const treffer = strahl.intersectObject(stein)[0];
+      if (!treffer || treffer.distance > 0.6) {
+        fehler.push('Maienfels – Loch in ' + name + ' bei ' + start.toArray());
+        return;
+      }
+      farben.add(burg.fixed.attributes.color.getX(treffer.face.a));
+    }
+    if (farben.size < 3) fehler.push('Maienfels – kein Steinverband an ' + name + (fern ? ' fern' : ' nah'));
+  };
+  pruefeSteine('Ringmauer', new Vector3(-1.9, 4.1, -3.4), rechts, vorn);
+  pruefeSteine('Turmseite', new Vector3(15.7, 4.1, -8), vorn, rechts);
 }
 assert.equal(fehler.length, 0, fehler.join('\n'));
