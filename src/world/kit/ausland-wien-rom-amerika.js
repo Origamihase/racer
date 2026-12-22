@@ -112,8 +112,10 @@ export function registerWienRomAmerika(T) {
       const cols = [C.roofY, C.roofG, C.roofK, C.roofW, C.roofG];
       const nu = near ? 22 : 11;
       const nv = near ? 10 : 5;
-      chevronRoof(b, [L0, eh, zc + wd / 2 + 0.6], [L1, eh, zc + wd / 2 + 0.6], [L1, eh + rh, zc], [L0, eh + rh, zc], nu, nv, cols);
-      chevronRoof(b, [L1, eh, zc - wd / 2 - 0.6], [L0, eh, zc - wd / 2 - 0.6], [L0, eh + rh, zc], [L1, eh + rh, zc], nu, nv, cols);
+      // (zwischen den Giebeln: Auf deren 40 cm lagen Dach und Giebelschräge in derselben Ebene)
+      const [D0, D1] = [L0 + 0.4, L1 - 0.4];
+      chevronRoof(b, [D0, eh, zc + wd / 2 + 0.6], [D1, eh, zc + wd / 2 + 0.6], [D1, eh + rh, zc], [D0, eh + rh, zc], nu, nv, cols);
+      chevronRoof(b, [D1, eh, zc - wd / 2 - 0.6], [D0, eh, zc - wd / 2 - 0.6], [D0, eh + rh, zc], [D1, eh + rh, zc], nu, nv, cols);
       for (const [x, sgn] of [[L0, -1], [L1, 1]]) {
         b.at(x, 0, zc, (sgn * Math.PI) / 2, () => F.extrude([[-wd / 2 - 0.6, eh], [wd / 2 + 0.6, eh], [0, eh + rh]], -0.4, 0, C.stone));
       }

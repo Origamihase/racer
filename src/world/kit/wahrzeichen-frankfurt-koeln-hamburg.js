@@ -397,7 +397,7 @@ function roemerHouse(b, w, top, o = {}) {
   const plaster = o.plaster ?? R.plaster;
   F.extrude([[-w / 2, 0], [w / 2, 0], ...right, ...left], -0.7, 0, plaster, { g: [0.92, 1.03] });
   // Sandstein-Erdgeschoss und Gesims
-  F.box(0, 0, 0.02, w, 4.2, 0.36, R.sand, { skip: 'b', g: [0.9, 1] });
+  F.box(0, 0, 0.02, w + 0.06, 4.2, 0.36, R.sand, { skip: 'b', g: [0.9, 1] });
   F.box(0, 4.2, 0.05, w + 0.2, 0.35, 0.5, R.coping);
   // Abdeckplatten auf den Stufen und auf dem Kopf
   for (let i = 1; i <= steps; i++) {
@@ -458,7 +458,7 @@ landmark('roemer', { places: ['Frankfurt am Main'], slot: 'square', title: 'Röm
     const w = 9.2;
     const d = 14;
     F.box(0, 0, -d / 2, w, 12, d, 0xe9c7b6, { g: [0.9, 1.02] });
-    F.box(0, 0, 0.02, w, 4.2, 0.3, R.sand, { skip: 'b' });
+    F.box(0, 0, 0.02, w + 0.06, 4.2, 0.3, R.sand, { skip: 'b' });
     b.gable(0, 12, -d / 2, w, d, 6.5, R.slate, { axis: 'x', oe: 0.5, og: 0.3 });
     for (let f = 0; f < 2; f++) for (let i = 0; i < 3; i++) b.win(-3 + i * 3, 5.2 + f * 3.1, 1, 1.9, { frame: R.coping, pane: R.pane, cross: near ? 2 : 0 });
     archWin(b, -2.4, 0.02, 2.2, 3.2, { frame: R.coping, pane: R.door, cross: 0, fw: 0.18 });
@@ -646,7 +646,7 @@ landmark('koelnerDom', { places: ['Köln'], slot: 'skyline', title: 'Kölner Dom
     for (const s of [-1, 1]) {
       b.at(s * 43, 0, -96, (s * Math.PI) / 2, () => {
         lancet(b, 0, 14, 7, 24);
-        F.extrude([[-8, 43], [8, 43], [0, 61]], -0.6, 0.4, DOM.stone, { crease: 2 });
+        F.extrude([[-8, 43], [8, 43], [0, 61]], -0.6, 0.3, DOM.stone, { crease: 2 });
       });
     }
     // Chor: halbes Zehneck mit Bleihaube

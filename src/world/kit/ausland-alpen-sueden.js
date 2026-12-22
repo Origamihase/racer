@@ -30,7 +30,7 @@ export function registerAlpenSueden(T) {
     for (const [w, h, col, roof = 'x', rc = o.roof ?? ROW.roof] of list) {
       b.at(x + w / 2, o.y ?? 0, z, 0, () => {
         F.box(0, 0, -d / 2, w, h, d, col, { g: [0.84, 1.04], skip: roof === 'flat' ? 'b' : 'tb' });
-        if (roof === 'flat') F.box(0, h - 0.05, -d / 2, w, 0.55, d + 0.3, trim, { g: [0.95, 1.04] });
+        if (roof === 'flat') F.box(0, h, -d / 2, w, 0.5, d + 0.3, trim, { g: [0.95, 1.04] });
         else {
           // Dachraum als Prisma (schließt die Giebel), darüber die Dachplatten
           const rh = roof === 'z' ? Math.min(w * 0.6, 4.6) : Math.min(d * 0.32, 3.4);
@@ -138,7 +138,7 @@ export function registerAlpenSueden(T) {
     const { F, G } = b;
     const near = !b.lod;
     const C = INN;
-    F.box(0, 0, -8, 34, 0.1, 16, C.plaza, { skip: 'b' });
+    F.box(0, 0, -8, 33.9, 0.1, 16, C.plaza, { skip: 'b' });
     // Neuhof: breites Altstadthaus (Front bei z = −2,8), in der Mitte der zweigeschossige Prunkerker
     const fz = -2.8;
     const hh = 15;
@@ -258,7 +258,7 @@ export function registerAlpenSueden(T) {
     const { F, G } = b;
     const near = !b.lod;
     const C = BERN;
-    F.box(0, 0, -8, 44, 0.1, 16, C.plaza, { skip: 'b' });
+    F.box(0, 0, -8.05, 43.9, 0.1, 16, C.plaza, { skip: 'b' });
     // Turm über dem Stadttor: Tordurchgang, großes Zifferblatt, steiles Zeltdach mit Dachreiter
     const s = 10;
     const tz = -s / 2;

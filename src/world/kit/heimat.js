@@ -133,7 +133,7 @@ export function registerHeimat(T) {
           F.box(0, 0, 0.9, 12, 0.3, 1.8, C.band);
           F.box(0, 0.3, 0.6, 11, 0.3, 1.2, C.band);
           F.box(0, 0.6, 0.3, 10, 0.3, 0.6, C.band);
-          for (const x of [-WC / 2, WC / 2]) F.box(x, 2.6, 0.15, 0.7, eaveC - 2.6, 0.3, C.shade);
+          for (const x of [-WC / 2, WC / 2]) F.box(x, 2.6, 0.15, 0.7, eaveC - 3.4, 0.3, C.shade);
           for (const x of [-WW / 2 + 0.35, WW / 2 - 0.35]) F.box(x, 2.6, 0.15, 0.7, eave - 3.5, 0.3, C.shade);
         });
         // Seiten- und Rückfenster der Flügel (nah)
@@ -862,7 +862,7 @@ export function registerHeimat(T) {
       F.box(wx, 0, z0 - 6, 11, 10, 12, C.wein, { g: [0.86, 1.02] });
       const steps = [[-5.5, 10], [5.5, 10], [5.5, 11.6], [4.2, 11.6], [4.2, 13.2], [2.8, 13.2], [2.8, 14.8], [1.4, 14.8], [1.4, 16.4], [-1.4, 16.4], [-1.4, 14.8], [-2.8, 14.8], [-2.8, 13.2], [-4.2, 13.2], [-4.2, 11.6], [-5.5, 11.6]];
       F.extrude(steps.map(([x, y]) => [wx + x, y]), z0 - 0.5, z0, C.wein, { crease: 2 });
-      b.gable(wx, 10, z0 - 6.5, 10.6, 11, 6.4, C.slate, { axis: 'z', oe: 0.2, og: 0, ridge: near });
+      b.gable(wx, 10, z0 - 6.5, 10.6, 11, 6.4, C.slate, { axis: 'z', oe: 0.3, og: 0, ridge: near });
       b.at(wx, 0, z0 + 0.01, 0, () => {
         G.extrude(arch(0, 2.2, 0, 3.4, near ? 8 : 5, true), 0.0, 0.02, C.deep, { caps: 'f', sides: false });
         for (const [x, y] of [[-3, 4.6], [0, 4.6], [3, 4.6], [-3, 7.6], [0, 7.6], [3, 7.6], [0, 11.8]]) stoneWin(b, x, y, 1.1, 1.8, C.stoneDark, C.pane, { fw: 0.18, cross: true });
@@ -1267,7 +1267,7 @@ export function registerHeimat(T) {
     // Ufer: erhöhte Rasenstreifen mit Mauerkante, dazwischen das Wasser (das Gelände ist flach, der Fluss liegt obenauf)
     W.poolRect(0, 0.06, zr, L + 4, 2 * half, C.water, { rings: 0.15 });
     for (const s of [-1, 1]) {
-      F.box(0, 0, zr + s * (half + 6), L + 4, 1.1, 12, C.lawn, { skip: 'b' });
+      F.box(0, 0, zr + s * (half + 6.3), L + 4, 1.1, 11.4, C.lawn, { skip: 'b' });
       F.box(0, 0, zr + s * (half + 0.3), L + 4, 1.25, 0.6, C.wall, { skip: 'b' });
     }
     const yT = 12; // Unterkante des Fahrbalkens

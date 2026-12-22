@@ -693,7 +693,7 @@ landmark('neuesRathaus', { places: ['Hannover'], slot: 'skyline', far: true, tit
     // Mittelrisalit vorn: Portal mit drei Bögen, darüber hohe Fenster und ein Giebel
     F.box(0, 0, z0 - 8, 32, 30, 16, H.stone, { g: [0.84, 1.02] });
     F.box(0, 29.4, z0 - 8, 32.8, 1.0, 16.8, H.cornice);
-    b.gable(0, 30.4, z0 - 8, 32, 16, 8, H.copper, { axis: 'z', oe: 0.3, og: 0.4, ridge: near });
+    b.gable(0, 30.4, z0 - 8, 32, 16, 8, H.copper, { axis: 'z', oe: 0.3, og: 0.5, ridge: near });
     b.at(0, 0, z0, 0, () => {
       F.extrude([[-16, 30.4], [16, 30.4], [0, 38.4]], -0.6, 0.2, H.stone, { crease: 2 });
       G.disc(0, 33.4, 0.24, 1.8, H.pane, { seg: near ? 12 : 8 });

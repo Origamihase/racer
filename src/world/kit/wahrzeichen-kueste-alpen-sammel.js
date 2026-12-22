@@ -96,7 +96,7 @@ landmark('kielFaehre', { places: ['Kiel'], slot: 'skyline', far: true, title: 'F
     F.box(-78, 1.2, -6, 34, 9, 10, C.glass, { g: [0.86, 1.05] });
     F.box(-78, 10.2, -6, 35, 0.8, 11, 0xe9e6de);
     if (near) b.at(-78, 0, -1, 0, () => { for (let i = 0; i < 8; i++) G.rect(-15 + i * 4.3, 1.4, 0.03, 0.15, 8.6, 0xe9e6de); });
-    F.box(-62, 8, -15, 3, 3, 16, C.glass);
+    F.box(-62.1, 7.9, -15, 3, 3, 16, C.glass);
     // Schiff: Rumpf mit Bug und Heck, Band an der Wasserlinie, Decks, zwei Schornsteine, Rettungsboote
     const L = 170;
     const zs = -30;
@@ -412,7 +412,7 @@ landmark('kirmes', {
   for (let i = 0; i < 5; i++) {
     const x = -46 + i * 12.5;
     const z = -8 - (i % 2) * 3;
-    F.box(x, 0, z, 8, 2.6, 4, i % 2 ? 0xf4efe4 : 0xfff3d6);
+    F.box(x, 0, z, 7.9, 2.6, 4, i % 2 ? 0xf4efe4 : 0xfff3d6);
     const n = near ? 8 : 4;
     for (let k = 0; k < n; k++) {
       b.at(x - 4 + (k + 0.5) * (8 / n), 0, z, 0, () => b.gable(0, 2.6, 0, 8 / n, 4.6, 1.2, k % 2 ? 0xffffff : GONDOLA[i % GONDOLA.length], { axis: 'z', oe: 0, og: 0.3, ridge: false, t: 0.1 }));
@@ -484,7 +484,7 @@ landmark('zeche', {
   const tz = -26;
   for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) F.box(sx * 6, 0, tz + sz * 4, 1.2, 50, 1.2, C.red, { g: [0.86, 1.04] });
   for (let y = 8; y < 50; y += 8) {
-    for (const sz of [-1, 1]) F.box(0, y, tz + sz * 4, 13.2, 0.7, 0.7, C.redDark);
+    for (const sz of [-1, 1]) F.box(0, y, tz + sz * 4, 13, 0.7, 0.7, C.redDark);
     for (const sx of [-1, 1]) F.box(sx * 6, y, tz, 0.7, 0.7, 8.6, C.redDark);
   }
   F.box(0, 49, tz, 14, 2.4, 10, C.red, { g: [0.9, 1.05] });

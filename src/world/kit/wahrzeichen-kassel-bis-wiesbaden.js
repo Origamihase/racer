@@ -124,13 +124,13 @@ landmark('frauenkircheDresden', { places: ['Dresden'], slot: 'square', title: 'F
         for (let k = -1; k <= 1; k++) {
           for (const [y0, y1] of [[0.8, 13], [13, H0 - 0.8]]) {
             const c = stone();
-            if (c !== D.sand) G.rect(k * 8, y0, 0.03, 7.2, y1 - y0, c);
+            if (c !== D.sand) G.rect(k * 8, y0, 0.01, 7.2, y1 - y0, c); // hinter den Fenstern (0,03) und Rahmen (0,05)
           }
           flatArch(b, k * 8, 3.6, 3.0, 7.0, D.light, D.pane);
           flatArch(b, k * 8, 15.2, 3.0, 8.4, D.light, D.pane);
         }
         for (const x of [-12, -4, 4, 12]) F.box(x, 0, 0.15, 0.9, H0 - 0.8, 0.3, D.light, { skip: 'b' });
-        if (s === 0) G.extrude(arch(0, 3.6, 0.2, 7.0, near ? 8 : 5), 0.04, 0.05, D.door, { caps: 'f', sides: false });
+        if (s === 0) G.extrude(arch(0, 3.6, 0.2, 7.0, near ? 8 : 5), 0.06, 0.07, D.door, { caps: 'f', sides: false });
       }));
     }
     // Treppentürme an den vier Schrägen: schlank, über dem Gesims frei, mit kleinen Hauben und Laternen
@@ -259,7 +259,7 @@ landmark('kaiserburg', { places: ['Nürnberg'], slot: 'skyline', far: true, titl
       }
     });
     F.box(90, 19, -30, 10, 26, 10, C.sand, { g: [0.86, 1.03] });
-    F.box(90, 45, -30, 11, 1, 11, C.sandLight);
+    F.box(90, 45, -30, 11.2, 1, 11.2, C.sandLight);
     b.hip(90, 46, -30, 10, 10, 9, C.roof, { oe: 0.5 });
     for (const [sx, sz] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) {
       F.cyl(90 + sx * 5.2, 42, -30 + sz * 5.2, 1.1, 1.1, 4, C.sandLight, { seg: 6 });
@@ -338,8 +338,8 @@ landmark('bremerRathaus', { places: ['Bremen'], slot: 'square', title: 'Rathaus 
     for (let i = 0; i < 10; i++) {
       const x = -17 + i * 3.78;
       if (Math.abs(x) < 5) continue;
-      G.rect(x, 8.0, 0.03, 2.2, 5.6, C.pane);
       G.rect(x, 7.7, 0.02, 2.8, 6.3, C.light);
+      G.rect(x, 8.0, 0.03, 2.2, 5.6, C.pane);
     }
     // Mittelrisalit mit großem Erkerfenster und hohem Volutengiebel
     F.box(0, 6.8, 0.4, 10, 8.2, 0.8, C.stone);
@@ -350,7 +350,7 @@ landmark('bremerRathaus', { places: ['Bremen'], slot: 'square', title: 'Rathaus 
     F.ball(0, 26.6, 0.3, 0.45, C.gold, { ws: 6, hs: 4 });
     for (const s of [-1, 1]) {
       b.at(s * 13.5, 0, 0.3, 0, () => {
-        F.box(0, 15, -0.25, 7, 0.5, 0.5, C.light);
+        F.box(0, 14.9, -0.25, 7.2, 0.6, 0.7, C.light);
         voluteGable(b, 7, 15, 6.8, 3, C.stone);
         G.rect(0, 16.2, 0.04, 2.0, 2.6, C.pane);
       });
@@ -617,7 +617,7 @@ landmark('heidelbergerSchloss', { places: ['Heidelberg'], slot: 'skyline', far: 
       for (let i = 0; i < 5; i++) for (const y of [y0 + 4, y0 + 11, y0 + 18]) holes.push(arch(-11 + i * 5.5, 2.4, y, 4.6, near ? 6 : 4));
       F.extrude([[-14, y0], [14, y0], [14, y0 + 25], [-14, y0 + 25]], -1.4, 0, C.redLight, { holes, g: [0.86, 1.04] });
     });
-    for (const s of [-1, 1]) F.box(6 + s * 13.3, y0, -68, 1.4, 21, 15, C.red, { g: [0.84, 1.02] });
+    for (const s of [-1, 1]) F.box(6 + s * 13.3, y0, -68.45, 1.4, 21, 14.1, C.red, { g: [0.84, 1.02] });
     // Glockenturm: unten viereckig, oben achteckig mit dunklem Helm
     F.box(-56, y0, -66, 11, 30, 11, C.red, { g: [0.84, 1.03] });
     prism(F, ngon(8, 5.4, Math.PI / 8, 0, 0, -56, -66), y0 + 30, y0 + 40, C.redLight);
@@ -658,7 +658,7 @@ landmark('mainzerDom', { places: ['Mainz'], slot: 'skyline', title: 'Dom St. Mar
     const zc = -25.5;
     // Langhaus längs x: Seitenschiffe, Obergaden mit Satteldach, Rundbogenfenster
     F.box(0, 0, zc, 62, 16, 40, C.red, { g: [0.84, 1.02] });
-    F.box(0, 15.4, zc, 62.6, 0.8, 40.6, C.redLight);
+    F.box(0, 15.4, zc, 62.6, 0.8, 40.8, C.redLight);
     b.gable(0, 16, zc, 62, 40, 4, C.roof, { axis: 'x', oe: 0.3, og: 0, ridge: false });
     F.box(0, 16, zc, 62, 14, 16, C.red, { g: [0.88, 1.03] });
     b.gable(0, 30, zc, 62, 16, 9, C.roof, { axis: 'x', oe: 0.3, og: 0, ridge: near });
