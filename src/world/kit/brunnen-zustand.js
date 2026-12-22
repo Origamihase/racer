@@ -138,30 +138,64 @@ function topNearAxis(group, wy) {
   return best;
 }
 
+/** Höchster Stein (Dreiecke T, je neun Zahlen) senkrecht über oder unter (x, z) zwischen den Höhen lo und hi, oder null. */
+function steinBei(T, x, z, lo, hi) {
+  let best = null;
+  for (let i = 0; i + 8 < T.length; i += 9) {
+    const [ax, ay, az, bx, by, bz, cx, cy, cz] = [T[i], T[i + 1], T[i + 2], T[i + 3], T[i + 4], T[i + 5], T[i + 6], T[i + 7], T[i + 8]];
+    if (x < Math.min(ax, bx, cx) || x > Math.max(ax, bx, cx) || z < Math.min(az, bz, cz) || z > Math.max(az, bz, cz)) continue;
+    const det = (bx - ax) * (cz - az) - (cx - ax) * (bz - az);
+    if (Math.abs(det) < 1e-9) continue;
+    const u = ((x - ax) * (cz - az) - (cx - ax) * (z - az)) / det;
+    const v = ((bx - ax) * (z - az) - (x - ax) * (bz - az)) / det;
+    if (u < 0 || v < 0 || u + v > 1) continue;
+    const y = ay + u * (by - ay) + v * (cy - ay);
+    if (y >= lo && y <= hi && (best === null || y > best)) best = y;
+  }
+  return best;
+}
+
 /**
- * Oberkante des Beckenrands in Richtung a (0 = vorn): gleich außerhalb der Wasserfläche der höchste Stein (aus den
- * Meshes des Brunnens), oder null.
+ * Platz auf dem Beckenrand in Richtung a (0 = vorn): gleich außerhalb der Wasserfläche der höchste Stein, oder null.
+ * Gemessen an der Kante des Wassers in dieser Richtung, nicht am Umkreis: Der ließ den Schuh an langen Trögen in der
+ * Luft hängen (Audit 11 R58-B1).
  */
-function rimAt(group, geo, wy, a) {
-  const pool = geo ? trisOf(geo, POOL) : [];
-  if (!pool.length) return null;
-  const R = Math.max(...pool.map(([x, , z]) => Math.hypot(x, z)));
+function rimAt(stein, pool, wy, a) {
   const dx = Math.sin(a);
   const dz = Math.cos(a);
-  let best = null;
-  group.traverse((o) => {
-    if (!o.isMesh || !o.geometry || o.material === group.userData.waterMat || o.userData.zustand) return;
-    const P = o.geometry.attributes.position.array;
-    for (let i = 0; i < P.length; i += 3) {
-      const along = P[i] * dx + P[i + 2] * dz;
-      const across = Math.abs(P[i] * dz - P[i + 2] * dx);
-      if (across < 0.5 && along > R - 0.05 && along < R + 0.6 && P[i + 1] < wy + 0.8 && (!best || P[i + 1] > best[1])) best = [P[i], P[i + 1], P[i + 2], along];
+  let R = 0;
+  for (let i = 0; i + 2 < pool.length; i += 3) {
+    if (Math.abs(pool[i][1] - wy) > 0.1) continue;
+    for (const [p, q] of [[0, 1], [1, 2], [2, 0]]) {
+      const [x0, , z0] = pool[i + p];
+      const [x1, , z1] = pool[i + q];
+      // Schnitt der Kante mit dem Strahl aus der Mitte
+      const s0 = x0 * dz - z0 * dx;
+      const s1 = x1 * dz - z1 * dx;
+      if (s0 * s1 > 0 || s0 === s1) continue;
+      const t = s0 / (s0 - s1);
+      R = Math.max(R, (x0 + (x1 - x0) * t) * dx + (z0 + (z1 - z0) * t) * dz);
     }
-  });
-  if (!best) return null;
-  // (mitten auf dem Rand: etwas weiter außen als die Wasserkante)
-  const r = R + 0.08;
-  return [dx * r, best[1], dz * r];
+  }
+  if (!R) return null;
+  for (const r of [R + 0.08, R + 0.14, R + 0.22, R + 0.04]) {
+    const y = steinBei(stein, dx * r, dz * r, wy - 0.02, wy + 0.8);
+    if (y !== null) return [dx * r, y, dz * r];
+  }
+  return null;
+}
+
+/** Sieht man von vorn aus Augenhöhe (R Meter vor der Mitte, von drei Stellen) auf den Punkt p? */
+function vonVorn(stein, p, R) {
+  let n = 0;
+  for (const a of [-0.6, 0, 0.6]) {
+    const o = [Math.sin(a) * R, 1.6, Math.cos(a) * R];
+    const d = [p[0] - o[0], p[1] - o[1], p[2] - o[2]];
+    let sicht = true;
+    for (let i = 0; i + 8 < stein.length && sicht; i += 9) if (schneidet(o, d, stein, i)) sicht = false;
+    if (sicht) n++;
+  }
+  return n >= 2;
 }
 
 /**
@@ -556,6 +590,7 @@ export function applyZustand(obj, z, core, isl) {
   const geo = geo0 && geo0.index ? geo0.toNonIndexed() : geo0;
   const b = new Bau({ lod: 0 });
   const rnd = rng(17 + Math.round(wy * 100));
+  let stein = null;
   if (geo && water) {
     let next;
     if (z === 'aus' || z === 'kaputt') next = filterWater(geo, (k) => k === POOL, true);
@@ -580,20 +615,35 @@ export function applyZustand(obj, z, core, isl) {
     if (z === 'gefroren') eis(b, obj, geo, pool, rnd);
     if (z === 'kaputt') {
       // ein Rinnsal aus der ersten Düse, die hoch genug sitzt
-      const r = rinnsal(geo, wy, steinDreiecke(obj));
+      stein = steinDreiecke(obj);
+      const r = rinnsal(geo, wy, stein);
       // (dünn und matt aus dem Rohr nach außen, wie es heraustropft)
       obj.userData.rinnsal = r;
       if (r) b.W.jet(r.p, r.v, r.yEnd, 0.02, 0x9fc6d8, { n: 8, seg: 5, r1: 0.012, speed: 0.35 });
     }
   }
   if (z === 'kaputt') {
+    // oben auf Säule oder Figur; auf hohen Säulen und in hohen Schalen sähe man ihn nicht: dann liegt er auf dem
+    // Beckenrand, möglichst vorn
+    stein ??= steinDreiecke(obj);
     const top = topNearAxis(obj, wy);
-    // (auf hohen Säulen sähe man ihn nicht: dann liegt er vorn auf dem Beckenrand)
-    if (top && top[1] < wy + 3.4) shoe(b, top[0], top[1] - 0.01, top[2], 0.7);
-    else {
-      const rim = rimAt(obj, geo, wy, 0.5);
-      if (rim) shoe(b, rim[0], rim[1], rim[2], 0.5);
+    const pool = geo ? trisOf(geo, POOL) : [];
+    const plaetze = [
+      () => (top && top[1] < wy + 3.4 ? [top[0], top[1] - 0.01, top[2], 0.7] : null),
+      ...[0.5, 0, -0.5, 1, -1, 1.6, -1.6, 2.4, -2.4, Math.PI].map((a) => () => {
+        const q = rimAt(stein, pool, wy, a);
+        return q && [...q, a];
+      }),
+    ];
+    let platz = null;
+    for (const f of plaetze) {
+      const q = f();
+      platz ??= q;
+      if (!q || !vonVorn(stein, [q[0], q[1] + 0.12, q[2]], (info.r ?? 2) + 1.8)) continue;
+      platz = q;
+      break;
     }
+    if (platz) shoe(b, ...platz);
   }
   if (geo && geo !== geo0) geo.dispose();
   if (z === 'zaun') {

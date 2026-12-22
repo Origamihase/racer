@@ -53,7 +53,25 @@ export const UNSICHTBAR = {
   fountainCube: ['kaputt', 'leer'],
   fountainJets: ['kaputt', 'leer'],
 };
-const unsichtbar = (kind, z) => !!UNSICHTBAR[kind]?.includes(z);
+/**
+ * Dasselbe für einzelne Orte, deren eigener Bau anders aussieht als die Vorlage seiner Art (Audit 11 R58-B1):
+ *   Bodendüsen ohne Becken (Büsum, Mellieha, Osijek, Rumia, Rust): leer sähe aus wie aus, und kein Rand trägt den Schuh
+ *   hohe Schalen (Feldkirch, Fulda, Vaduz, Èze): das Wasser liegt über Augenhöhe hinter dem Schalenrand, leer sieht man nicht
+ *   Zürich: die Rosen liegen dicht an dicht über dem Wasser
+ */
+export const UNSICHTBAR_ORT = {
+  'Büsum': ['kaputt', 'leer'],
+  Mellieha: ['kaputt', 'leer'],
+  Osijek: ['kaputt', 'leer'],
+  Rumia: ['kaputt', 'leer'],
+  Rust: ['kaputt', 'leer'],
+  Feldkirch: ['leer', 'gefroren'],
+  Fulda: ['leer'],
+  Vaduz: ['leer'],
+  'Zürich': ['leer'],
+  'Èze': ['leer'],
+};
+export const unsichtbar = (kind, z, key = '') => !!(UNSICHTBAR[kind]?.includes(z) || UNSICHTBAR_ORT[key]?.includes(z));
 
 /**
  * Der Zustand des Hauptbrunnens eines Orts bei einer Durchfahrt: key = Ortsschlüssel, seed = Keim der Durchfahrt
@@ -63,14 +81,14 @@ const unsichtbar = (kind, z) => !!UNSICHTBAR[kind]?.includes(z);
 export function zustandFor({ key = '', seed = 0, salt = 0, winter = false, kind = '', force = null } = {}) {
   if (IMMER_AN.has(key)) return 'an';
   // (Prüfbilder und Debug: ein Zustand für alle Brunnen, die danach gebaut werden: __MA.xxl.zustand({ force }))
-  if (force) return unsichtbar(kind, force) ? 'an' : force;
+  if (force) return unsichtbar(kind, force, key) ? 'an' : force;
   const roll = mulberry32((Math.imul(seed >>> 0, 2654435761) ^ (salt >>> 0) ^ 0x51ab) >>> 0)();
   let sum = 0;
   for (const z of ['aus', 'leer', 'kaputt', 'zaun', 'gefroren']) {
     sum += ZUSTAND_CHANCE[z];
     if (roll < sum) {
       if (z === 'gefroren' && !winter) return 'an';
-      if (unsichtbar(kind, z)) return 'an';
+      if (unsichtbar(kind, z, key)) return 'an';
       return z;
     }
   }

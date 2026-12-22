@@ -32,7 +32,7 @@ const { createCityKit } = await import('../src/world/kit/city.js');
 const { applyZustand, zustandSicht, rinnsalBahn, trisOf } = await import('../src/world/kit/brunnen-zustand.js');
 const { allPasses } = await import('../src/world/kit/brunnenpass.js');
 const { places } = await import('../src/map/graph.js');
-const { zustandFor, UNSICHTBAR } = await import('../src/game/zustand.js');
+const { zustandFor, UNSICHTBAR, UNSICHTBAR_ORT, unsichtbar } = await import('../src/game/zustand.js');
 const { folgeTexte, OHNE_BECKEN, BECKEN_WORT } = await import('../src/game/brunnentexte.js');
 const { MASSE } = await import('../src/game/brunnenmasse.js');
 const { ZUSTAND } = await import('../src/game/wertung.js');
@@ -45,7 +45,7 @@ const ok = (c, msg) => {
   checks++;
   if (!c) {
     fails++;
-    if (fails <= 30) console.error('FEHLER: ' + msg);
+    if (fails <= (process.env.LOCH ? 999 : 30)) console.error('FEHLER: ' + msg);
   }
 };
 
@@ -65,9 +65,15 @@ function dreiecke(obj, mitZustand = true) {
     const n = I ? I.length : P.length / 3;
     const e = o.matrixWorld.elements;
     const at = (i) => [e[0] * P[i * 3] + e[4] * P[i * 3 + 1] + e[8] * P[i * 3 + 2] + e[12], e[1] * P[i * 3] + e[5] * P[i * 3 + 1] + e[9] * P[i * 3 + 2] + e[13], e[2] * P[i * 3] + e[6] * P[i * 3 + 1] + e[10] * P[i * 3 + 2] + e[14]];
-    for (let t = 0; t < n; t += 3) out.push([at(I ? I[t] : t), at(I ? I[t + 1] : t + 1), at(I ? I[t + 2] : t + 2), o.userData.zustand === true]);
+    for (let t = 0; t < n; t += 3) out.push([at(I ? I[t] : t), at(I ? I[t + 1] : t + 1), at(I ? I[t + 2] : t + 2), o.userData.zustand === true, istRot(g, I ? I[t] : t)]);
   });
   return out;
+}
+
+/** Das Rot des Turnschuhs (brunnen-zustand.js shoe). */
+function istRot(g, i) {
+  const c = g.attributes.color?.array;
+  return !!c && c[i * 3] > 2 * c[i * 3 + 1];
 }
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -150,7 +156,7 @@ for (const k of KINDS) {
 // Liegt vorn eine Rückseite und die nächste gezeichnete Fläche mehr als 4 cm dahinter, ist dort im Spiel ein Loch.
 const LOCH_GRENZE = 40; // Bildpunkte; was bleibt, sind Säume von Röcken und Schuhen
 const [BB, BH] = [160, 120];
-function tiefen(tris, auge, ziel) {
+function tiefen(tris, auge, ziel, sicht = null) {
   const f = sub(ziel, auge);
   const L = Math.hypot(...f);
   for (let i = 0; i < 3; i++) f[i] /= L;
@@ -161,12 +167,13 @@ function tiefen(tris, auge, ziel) {
   const vorn = new Float32Array(BB * BH);
   const alles = new Float32Array(BB * BH);
   const rueck = new Uint8Array(BB * BH);
+  const wer = new Int32Array(BB * BH).fill(-1);
   // der Boden schließt das Bild nach unten ab
   for (let y = BH / 2; y < BH; y++) {
     const d = f[1] + ((BH / 2 - y - 0.5) / S) * u[1];
     if (d < 0) for (let x = 0; x < BB; x++) vorn[y * BB + x] = alles[y * BB + x] = -d / auge[1];
   }
-  for (const t of tris) {
+  for (const [nr, t] of tris.entries()) {
     const v = [];
     for (let i = 0; i < 3; i++) {
       const d = sub(t[i], auge);
@@ -189,7 +196,10 @@ function tiefen(tris, auge, ziel) {
         if (g < 0 || h < 0 || g + h > 1) continue;
         const z = g * a[2] + h * b[2] + (1 - g - h) * c[2];
         const k = y * BB + x;
-        if (A < 0 && z > vorn[k]) vorn[k] = z;
+        if (A < 0 && z > vorn[k]) {
+          vorn[k] = z;
+          wer[k] = nr;
+        }
         if (z > alles[k]) {
           alles[k] = z;
           rueck[k] = A < 0 ? 0 : 1;
@@ -197,6 +207,8 @@ function tiefen(tris, auge, ziel) {
       }
     }
   }
+  // sicht(t): Bildpunkte der Dreiecke, für die es stimmt, statt der Löcher
+  if (sicht) return wer.reduce((m, nr) => m + (nr >= 0 && sicht(tris[nr]) ? 1 : 0), 0);
   let n = 0;
   for (let k = 0; k < vorn.length; k++) if (rueck[k] && 1 / vorn[k] - 1 / alles[k] > 0.04) n++;
   return n;
@@ -305,7 +317,7 @@ for (const k of KINDS) {
   const weg = UNSICHTBAR[k] ?? [];
   if (!s.rinnsal) ok(weg.includes('kaputt'), `${k}: keine Düse für das Rinnsal, aber kaputt wird gewürfelt`);
   if (!s.becken) for (const z of ['aus', 'leer', 'gefroren']) ok(weg.includes(z), `${k}: keine Wasserfläche, aber ${z} wird gewürfelt`);
-  for (const z of weg) for (let i = 0; i < 200; i++) ok(zustandFor({ key: 'Fulda', seed: i, salt: 3, winter: true, kind: k }) !== z, `${k}: ${z} gewürfelt, steht aber in UNSICHTBAR`);
+  for (const z of weg) for (let i = 0; i < 200; i++) ok(zustandFor({ key: 'Kassel', seed: i, salt: 3, winter: true, kind: k }) !== z, `${k}: ${z} gewürfelt, steht aber in UNSICHTBAR`);
   // Eis und leerer Boden aus Augenhöhe (1,6 m, rundum, gut 2 m vor dem Brunnen): ein Teil davon liegt im Bild
   for (const z of ['gefroren', 'leer']) {
     if (weg.includes(z)) continue;
@@ -334,6 +346,38 @@ for (const k of KINDS) {
     const sichtbar = proben.filter((Q) => sieht(kameras, Q, steine)).length;
     ok(sichtbar >= Math.max(1, proben.length * 0.2), `${k} ${z}: aus Augenhöhe sieht man nur ${sichtbar} von ${proben.length} Stellen`);
   }
+}
+
+// Dasselbe am Bau jedes Orts (Audit 11 R58-B1: In Büsum, Osijek oder Rust „hing ein Schuh oben“, den es nicht gab, und
+// „ausgelaufen“ war ein Brunnen ohne Becken). Gerendert aus acht Richtungen auf Augenhöhe: Wer leer sein kann, zeigt an
+// seinem Wasser, dass es fehlt; Eis und Schuh liegen im Bild.
+{
+  const rot = (t) => t.schuh;
+  for (const p of places) {
+    const pass = allPasses().get(p.key);
+    for (const z of ['leer', 'gefroren', 'kaputt']) {
+      if (unsichtbar(pass.kind, z, p.key)) {
+        for (let i = 0; i < 60; i++) ok(zustandFor({ key: p.key, seed: i, salt: 3, winter: true, kind: pass.kind }) !== z, `${p.name}: ${z} gewürfelt, obwohl man es dort nicht sieht`);
+        continue;
+      }
+      const obj = kit.forPlace(pass, p.key, 0);
+      const r = (obj.userData.info.r ?? 2) + 1.8;
+      const alle = [];
+      if (z === 'leer') {
+        const g = obj.children.find((m) => m.isMesh && m.material === kit.core.water)?.geometry;
+        const pool = g ? trisOf(g.index ? g.toNonIndexed() : g, 0) : [];
+        for (let i = 0; i + 2 < pool.length; i += 3) for (const t of [[pool[i], pool[i + 1], pool[i + 2]], [pool[i], pool[i + 2], pool[i + 1]]]) alle.push([...t, true]);
+      } else applyZustand(obj, z, kit.core, r);
+      alle.push(...dreiecke(obj));
+      if (z === 'kaputt') for (const t of alle) t.schuh = t[3] && t[4];
+      const da = Math.max(...rundum(r, 1.6, 8).map((auge) => tiefen(alle, auge, [0, z === 'kaputt' ? 2.4 : 0.8, 0], z === 'kaputt' ? rot : (t) => t[3])));
+      const min = z === 'kaputt' ? 3 : 20;
+      if (process.env.LOCH && da < 3 * min) console.log('Zustand', p.key, z, da);
+      ok(da >= min, `${p.name} ${z}: aus Augenhöhe nur ${da} Bildpunkte davon zu sehen (mindestens ${min}), gewürfelt wird es trotzdem`);
+      obj.userData.unref?.();
+    }
+  }
+  ok(Object.keys(UNSICHTBAR_ORT).every((key) => allPasses().has(key)), 'UNSICHTBAR_ORT nennt einen Ort, den es nicht gibt');
 }
 
 // Winteraufnahme Idstein: Buckel und Risse schwebten vor dem schmalen Trog. Auch Blätter im leeren
@@ -368,7 +412,7 @@ for (const key of ['Idstein', 'Eschborn']) {
   }
   let geprueft = 0;
   for (const [k, pass, key] of proben) {
-    if ((UNSICHTBAR[k] ?? []).includes('kaputt')) continue;
+    if (unsichtbar(k, 'kaputt', key ?? '')) continue;
     const obj = pass ? kit.forPlace(pass, key, 30) : kit.build(k);
     const info = obj.userData.info || {};
     const wo = `${k}${pass ? ' (' + key + ')' : ''}`;
@@ -449,7 +493,7 @@ for (const p of places) {
     const pass = allPasses().get(p.key);
     const T = folgeTexte(p);
     for (const [z, Z] of Object.entries(ZUSTAND)) {
-      if (Z.strahlen || UNSICHTBAR[pass.kind]?.includes(z)) continue;
+      if (Z.strahlen || unsichtbar(pass.kind, z, p.key)) continue;
       lagen++;
       for (const l of [...trocken(z, T.mega), ...trocken(z, jubel)]) ok(!STRAHL.test(T.brunnen ? l.replaceAll(T.brunnen, '') : l), `${p.name} (${pass.kind}, ${z}): „${l}“ – der Brunnen zeigt dann keinen Strahl`);
     }
