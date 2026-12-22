@@ -17,6 +17,7 @@ import { riverSpan, riverHits, riverAt, riverAlong, riverCross } from '../../map
 import { passOf } from './brunnenpass.js';
 import { extraVariant, EXTRA_VARIANTS, variantName } from './nebenbrunnen.js';
 import { planMarkt, marktBausteine } from './weihnachtsmarkt-plan.js';
+import { amStueck, inHuelle } from '../../util.js';
 
 // Ortsprofil und Brunnenauswahl stehen in ortsprofil.js (darauf baut auch brunnenpass.js); hier weitergereicht
 export { sizeOf, regionOf, profileOf, SPECIAL, FOUNTAIN_R, STYLE_KINDS, OWN_KIND, fountainChoices, ownKind, hashKey, isModellstadt };
@@ -296,7 +297,7 @@ const amBoden = (t) => ({ ...t, fp: { ...t.fp, h: Math.min(t.fp.h, VOR_UNTEN - t
  */
 export const DOG_AT = [0.62, 0, 0.42];
 const WALK_CADENCE = { kind: [1.25, 1.45], opa: [0.8, 0.92], oma: [0.82, 0.95] };
-function planWalkers(plan, infoOf, wet, seed) {
+function* planWalkers(plan, infoOf, wet, seed) {
   const rnd = rng(seed);
   plan.walkers = [];
   const out = new Set();
@@ -307,6 +308,7 @@ function planWalkers(plan, infoOf, wet, seed) {
   const infoHaus = ((m) => (n) => m.get(n) ?? m.set(n, infoOf(n)).get(n))(new Map());
   for (const it of plan.items) {
     if (!it.walker) continue;
+    yield;
     const kind = it.name.slice(0, it.name.indexOf('_'));
     const { side, lo, hi } = it.walker;
     const pu = -it.z;
@@ -582,6 +584,10 @@ const STELE_LOW = 2.4;
 export function steleBlockers(plan, st, infoOf, points = steleViews(st)) {
   const spot = [st.x - st.w / 2 - 0.5, st.x + st.w / 2 + 0.5, -st.u - 0.8, -st.u + 0.8];
   const targets = [-0.4, 0, 0.4].map((k) => [st.x + k * st.w, -st.u]);
+  // Vorauswahl wie in sightBlockers: nur, was im Rechteck um alle Sichtlinien und den Platz der Stele liegt
+  const xs = [spot[0], spot[1], ...points.map((q) => q[0])];
+  const zs = [spot[2], spot[3], ...points.map((q) => q[1])];
+  const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
   const out = [];
   for (let i = 0; i < plan.items.length; i++) {
     const it = plan.items[i];
@@ -589,6 +595,8 @@ export function steleBlockers(plan, st, infoOf, points = steleViews(st)) {
     if (it.external || fp.h <= STREET.top + 0.01) continue;
     const tree = infoOf(it.name).kind === 'tree';
     const body = tree ? fp : (fp.thin ?? fp);
+    const e = Math.hypot(body.hw, body.hd) + 0.1;
+    if (body.cx + e < x0 || body.cx - e > x1 || body.cz + e < z0 || body.cz - e > z1) continue;
     if (touches(spot, aabb(body))) out.push(i);
     else if (fp.h > STELE_LOW && (tree || !fp.thin) && points.some(([ex, ez]) => targets.some(([tx, tz]) => segHitsBox(ex, ez, tx, tz, body, 0.05)))) out.push(i);
   }
@@ -645,9 +653,22 @@ export function sightDistance(plan, f, max = 120) {
  * die Nahaufnahme aus 2–4 m).
  */
 export function planTown(place, opts = {}) {
+  return amStueck(planOrt(place, opts));
+}
+
+/**
+ * planTown in Teilen: Eine Großstadt zu planen dauert am Stück über 100 ms, weil dabei die Geometrien ihrer Bausteine
+ * entstehen (infoOf); weit voraus kommt deshalb in jedem Bild nur dazu, was hineinpasst (xxl/raten.js). Ein yield steht,
+ * wo ein Bild enden darf: nach jedem Haus, jeder Laterne, jedem Brunnen, vor jeder langen Rechnung. Der Plan ist derselbe.
+ */
+export function* planOrt(place, opts = {}) {
   const infoOf = opts.infoOf;
+  const stumm = opts.stumm ?? ((f) => f());
   // (die Stücke des Weihnachtsmarkts, Abschnitt 9e, zuerst und ohne Wurf aus der Zufallsfolge des Spiels)
-  if (opts.markt) for (const name of marktBausteine(opts.markt)) (opts.stumm ?? ((f) => f()))(() => infoOf(name));
+  if (opts.markt) for (const name of marktBausteine(opts.markt)) {
+    stumm(() => infoOf(name));
+    yield;
+  }
   const size = opts.size ?? sizeOf(place.pop ?? 0);
   const len = opts.len ?? TOWN_LEN[size];
   const rnd = rng(opts.seed ?? hashKey(place.key ?? place.name ?? 'Ort'));
@@ -778,6 +799,8 @@ export function planTown(place, opts = {}) {
     return riverHits(river, x0, x1, -z1, -z0, pad);
   };
 
+  yield;
+
   // --- 1. Hauptplatz mit Brunnen, rechts an der Straße, beim Ziel (60 % wie das Ziel im Straßenbau) ---------------
   const isl = opts.island ?? null;
   const special = SPECIAL[place.key] ?? SPECIAL[place.name];
@@ -785,6 +808,7 @@ export function planTown(place, opts = {}) {
   const drawn = special ?? pick(rnd, MAIN[size]);
   const mainKind = opts.mainKind ?? drawn;
   const mainInfo = infoOf(mainKind);
+  yield;
   // Steht der Hauptbrunnen auf der Insel der Straße, bekommt der Platz rechts eine Mitte ohne Wasser: Maibaum oder Linde
   const centre = isl ? (size === 'dorf' ? 'maypole' : 'streetTreeTall') : null;
   const mr = centre ? CENTRE_R : mainInfo.r ?? mainInfo.w / 2;
@@ -820,6 +844,7 @@ export function planTown(place, opts = {}) {
     ? fountainAt(mainKind, isl.x, isl.y, isl.u, isl.ry, { goal: true, external: true })
     : placeFountain(mainKind, 1, md, uc, 0, { goal: opts.goal != null });
   if (centre) add(centre, sx(1, md), top, -uc, 0);
+  yield;
   // Pflaster des Platzes
   for (let u = sq.u0 + 4; u < sq.u1; u += 8) for (let d = lineD + 4; d < sq.d1; d += 8) add(plazaKind, sx(1, d), 0, -u, 0);
   // Vor dem Platz eine kleine Grünfläche ohne Haus: der Brunnen ist schon von weitem zu sehen
@@ -831,12 +856,15 @@ export function planTown(place, opts = {}) {
     const cEnd = c && c.u < sq.u0 ? c.u + infoOf(c.kind).w / 2 + 2 : 0;
     sight = Math.max(0, Math.min(96, Math.floor((sq.u0 - 14 - Math.max(24, cEnd)) / 8) * 8));
   }
+  yield;
   const greenU0 = sq.u0 - 14 - sight;
   busy.push({ side: 1, u0: greenU0, u1: sq.u1 });
   add('flowerBed', sx(1, lineD + 2.2), top, -(sq.u0 - 7), 0);
   add('bench', sx(1, lineD + 4.2), top, -(sq.u0 - 10.5), -Math.PI / 2);
   for (let u = greenU0 + 4; u + 4 <= sq.u0 - 14 + 0.01; u += 8) for (const d of [4, 12]) add('lawn', sx(1, lineD + d), 0, -u, 0);
   for (let u = greenU0 + 10; u < sq.u0 - 18; u += 16) add('flowerBed', sx(1, lineD + 2.4), top, -u, 0);
+
+  yield;
 
   // Rückwand des Platzes: ein Wahrzeichen oder ein großes Haus quer, schaut zur Straße
   const backName = pick(rnd, BACK[size]);
@@ -846,6 +874,8 @@ export function planTown(place, opts = {}) {
     plan.landmarks.push({ name: squareMark.name, slot: 'square', placed: true });
   } else if (bi.w <= S + 0.5) add(backName, sx(1, sq.d1), 0, -uc, toRoad(1));
   else add(reg(pick(rnd, ROWS[size].mid)), sx(1, sq.d1), 0, -uc, toRoad(1));
+
+  yield;
 
   // Laternen am Brunnen: hinter ihm (weiter weg von der Straße) und nach ihm (in Fahrtrichtung)
   const lamp = prof.lamp ?? (size === 'dorf' || size === 'klein' || look.old ? 'lampOld' : 'lampModern');
@@ -857,6 +887,7 @@ export function planTown(place, opts = {}) {
   const fx = centre ? sx(1, md) : main.f.x;
   add(lamp, fx + mr + 1.4, top, -(uc - mr * 0.7), 0);
   add(lamp, fx - mr * 0.5, top, -(uc + mr + 1.6), 0);
+  yield;
   // Bänke um den Brunnen, Blumen, Bäume an den hinteren Ecken, Tauben vorn
   add('bench', fx + mr + 1.2, top, -(uc + mr * 0.5 + 0.5), -Math.PI / 2);
   add('benchPark', fx, top, -(uc + mr + 1.6) + 0.0, Math.PI);
@@ -864,6 +895,7 @@ export function planTown(place, opts = {}) {
   add('flowerTub', fx - mr - 0.4, top, -(uc + mr + 1.4), 0);
   for (const du of [-S / 2 + 3, S / 2 - 3]) add(tree(pick(rnd, ['streetTree', 'streetTree2'])), sx(1, sq.d1 - 3), top, -(uc + du), rnd() * 6);
   for (let i = 0; i < 3; i++) add(i % 2 ? 'pigeonPeck' : 'pigeon', fx - mr - 0.8 - rnd() * 0.8, top, -(uc + (rnd() - 0.5) * mr), rnd() * 6.28);
+  yield;
   // Dorf: Maibaum hinten; Kleinstadt und größer: Marktstände hinter dem Brunnen, Café nach dem Brunnen. Die Stände beginnen am
   // Anfang des Platzes, vor einem bekannten Bauwerk (ortsbild-bau.js bauwerk) am Ende: Sie verdeckten sonst seinen Fuß
   if (size === 'dorf') {
@@ -877,11 +909,15 @@ export function planTown(place, opts = {}) {
   // Menschen auf dem Platz
   const people = opts.people ?? true;
   if (people) {
+    yield;
     add('oma_sit', fx + mr + 1.2, top + 0.03, -(uc + mr * 0.5 + 0.5), -Math.PI / 2);
+    yield;
     add(pick(rnd, ['kind_wave', 'kind_cheer']), fx - mr * 0.2, top, -(uc + mr + 3.0), Math.PI * 0.9);
+    yield;
     add(pick(rnd, ['mann_stand', 'frau_stand', 'frau2_stand']), fx + mr + 2.6, top, -(uc - 2), -Math.PI / 2);
   }
 
+  yield;
   // Countdown-Ampel (Memes) ab der Kleinstadt: am Bordstein rechts, wo der Brunnenplatz beginnt (dort stehen keine
   // Laternen), zur ankommenden Straße gedreht; mit QR-Schild „Grün kaufen“ und Tombola-Zettel. plan.ampel: ihre Lage
   if (size !== 'dorf') {
@@ -913,6 +949,7 @@ export function planTown(place, opts = {}) {
     // (in der SkylineTV-LIVE-Stadt dieselben kleinen Häuser wie überall dort, keine Bürohäuser)
     const R = modell ? MODELL_ROWS : ROWS[size];
     for (;;) {
+      yield;
       const name = reg(pick(rnd, R.mid));
       const w = infoOf(name).w;
       const g = row.length ? span(rnd, R.gapMid) : 0;
@@ -927,6 +964,7 @@ export function planTown(place, opts = {}) {
       u += h.w;
     }
     for (const sg of [-1, 1]) {
+      yield;
       // Licht am Brunnen: zwei Laternen am rechten Bordstein gegenüber der Insel, zwei vor den Häusern links
       add(lamp, sx(1, 0.45), top, -(isl.u + sg * (isl.r * 0.5 + 2)), -Math.PI / 2);
       add(lamp, xb + 2.4, top, -(isl.u + sg * (isl.r + 7)), Math.PI / 2);
@@ -935,8 +973,11 @@ export function planTown(place, opts = {}) {
       add(tree(pick(rnd, ['streetTree', 'streetTree2'])), xb + 2.8, top, -(isl.u + sg * (isl.r + 20)), rnd() * 6);
     }
     if (people) {
+      yield;
       add('oma_sit', xb + 0.9, top + 0.03, -(isl.u + 3.4), toRoad(-1));
+      yield;
       add(pick(rnd, ['fan_wave', 'kind_cheer', 'frau_wave']), xb + 2.2, top, -(isl.u - 1.2), toRoad(-1));
+      yield;
       add(pick(rnd, ['mann_stand', 'frau2_stand', 'opa_stand']), xb + 1.9, top, -(isl.u - isl.r - 9.5), 0);
     }
   }
@@ -949,7 +990,9 @@ export function planTown(place, opts = {}) {
   const keep = [...wet];
   if (opts.charge) {
     const c = opts.charge;
+    yield;
     const info = infoOf(c.kind);
+    yield;
     const x0 = sx(1, lineD);
     const park = add(c.kind, x0, 0, -c.u, toRoad(1), c.price ? { extras: { price: c.price } } : {});
     // gleich vor dem Park der Pizzaautomat, wie immer defekt (Memes): sein Platz gehört mit zum freien Stück
@@ -959,6 +1002,7 @@ export function planTown(place, opts = {}) {
     busy.push(pizzaSpan);
     keep.push(pizzaSpan);
     for (const [i, car] of info.parked) {
+      yield;
       const [bx, bz] = info.bays[i];
       add(car, x0 - bz + 0.2, info.ground, -(c.u - bx), Math.PI / 2);
     }
@@ -982,6 +1026,7 @@ export function planTown(place, opts = {}) {
     busy.push(...m.belegt);
     szenen = m.szenen;
     for (const { szene, side } of szenen) {
+      yield;
       if (!opts.has(szene.name)) continue;
       const it = add(szene.name, sx(side, lineD), 0, -szene.u, toRoad(side));
       // Menschen und Dinge darin (modellstadt-szenen.js info.zutaten), aus dem Rahmen der Szene in den des Orts gedreht
@@ -990,7 +1035,7 @@ export function planTown(place, opts = {}) {
         beigaben.push({ name, x: it.x + x * c + z * s, y, z: it.z - x * s + z * c, ry: it.ry + ry, tint: tint ?? pick(rnd, infoOf(name).tints) });
       }
     }
-    planModellBrunnen();
+    yield* planModellBrunnen();
   }
 
   // --- 2. Weitere Brunnen in größeren Orten: auf eigenen kleinen Plätzen links ------------------------------------
@@ -999,6 +1044,7 @@ export function planTown(place, opts = {}) {
   const bandL = band[-1];
   let side2u = bandL ? Math.min(len * 0.25, bandL.u0 - 100) : len * 0.25;
   for (const kind of extras) {
+    yield;
     const info = infoOf(kind);
     const r = info.r ?? info.w / 2;
     const w2 = Math.ceil((2 * r + 6) / 8) * 8;
@@ -1014,6 +1060,7 @@ export function planTown(place, opts = {}) {
     plan.squares.push(sq2);
     busy.push({ side: -1, u0: sq2.u0, u1: sq2.u1 });
     for (let u = sq2.u0 + 4; u < sq2.u1; u += 8) for (let d = lineD + 4; d < sq2.d1; d += 8) add(plazaKind, sx(-1, d), 0, -u, 0);
+    yield;
     // jeder Ort seine eigene Spielart (Trinkbrunnen in Farbe mit Figürchen, Schwanenteich, Kugel-Wasserspiel …)
     placeFountain(kind, -1, lineD + d2 / 2, u2, 0, { def: extraVariant(place.key ?? place.name, kind, profileOf(place).looks.map(([l]) => l), hashKey) });
     add(lamp, sx(-1, lineD + d2 / 2 + r + 1.3), top, -(u2 - r * 0.5), 0);
@@ -1023,6 +1070,7 @@ export function planTown(place, opts = {}) {
     const tu = u2 + w2 / 2 - 2.1;
     const roomy = Math.max(Math.abs(td - (lineD + d2 / 2)), Math.abs(tu - u2)) >= r + 2.1;
     add(roomy ? pick(rnd, ['streetTree', 'streetTreeTall']) : 'flowerTub', sx(-1, td), top, -tu, rnd() * 6);
+    yield;
     if (people) add(pick(rnd, ['mann_stand', 'frau_stand', 'opa_stand']), sx(-1, lineD + 1), top, -(u2 + r + 1), Math.PI);
     side2u = u2 + w2 / 2 + 60 + rnd() * 60;
   }
@@ -1038,7 +1086,7 @@ export function planTown(place, opts = {}) {
    * Fernform (it.fern: auch das nahe Ortsstück nimmt sie), keine Schilder, kein Aufruf mehr; eigener Zufall. Frei
    * bleiben die Sichtlücken zu Wahrzeichen (views), das Band eines Flusses, der Ladepark und alles Hohe, was schon steht.
    */
-  function planTiefe() {
+  function* planTiefe() {
     const T = modell ? MODELL_TIEFE : TIEFE[size];
     const trnd = rng(hashKey('Stadttiefe ' + (place.key ?? place.name ?? 'Ort')));
     const top0 = top;
@@ -1132,6 +1180,7 @@ export function planTown(place, opts = {}) {
     // Querstraßen-Stummel (Stadt, Großstadt): Gasse so breit wie die Einmündung, QUER.lang tief, am Ende quer davor ein
     // Giebelhaus, breiter als die Gasse (so schließt es sie aus der Fahrt gesehen ab), daneben ein Baum
     for (const g of gaps) {
+      yield;
       if (!g.stummel || gesperrt(g.side, g.u, g.u + g.breit)) continue;
       const lane = aabbOf(g.side, lineD, lineD + QUER.lang, g.u, g.u + g.breit);
       if (hoch.some((q) => touches(q, lane)) || (river && riverHits(river, lane[0], lane[1], -lane[3], -lane[2], river.bank + 2))) continue;
@@ -1149,6 +1198,7 @@ export function planTown(place, opts = {}) {
       for (const side of [1, -1]) {
         const zeile = hoch.map((b) => [b, dOf(side, b)]).filter(([, [f]]) => f >= lineD - 0.5 && f < lineD + 2).map(([b]) => [-b[3], -b[2]]).sort((p, q) => p[0] - q[0]);
         for (let i = 0; i + 1 < zeile.length; i++) {
+          yield;
           const u0 = zeile[i][1];
           const u1 = zeile[i + 1][0];
           if (u1 - u0 < 5 || trnd() >= N.anteil) continue;
@@ -1178,6 +1228,7 @@ export function planTown(place, opts = {}) {
       for (const side of [1, -1]) {
         let u = 18 + trnd() * 8;
         while (u < len - 20) {
+          yield;
           const name = haus();
           const breite = infoOf(name).w;
           const sp = sperre(side, u, u + breite);
@@ -1198,10 +1249,12 @@ export function planTown(place, opts = {}) {
     // Höfe und Gärten zwischen der Zeile und der zweiten Reihe, ab 8 m hinter der Flucht (dort enden die flachsten
     // Häuser); was in ein Haus der hinteren Reihen fiele, entfällt. Bäume und im Dorf Hecken darin
     // (in einer Sichtlücke wird der Park bis an die hintere Reihe verlängert: Rasen, Bäume erst ab ihrer freien Tiefe)
+    yield;
     const boden = T.garten ? 'lawn' : plazaKind;
     const bodenAlt = plan.items.filter((it) => infoOf(it.name).kind === 'ground' && !it.tiefe).map((it) => aabb(it.fp));
     for (const side of [1, -1]) {
       for (let u = 20; u + 8 <= len - 16; u += 8) {
+        yield;
         const sp = sperre(side, u, u + 8);
         if (sp === Infinity || plan.squares.some((q) => q.side === side && u + 8 > q.u0 && u < q.u1)) continue;
         for (let d = lineD + 12; d < lineD + Math.max(T.hof, sp > 0 ? sp + 4 : 0); d += 8) {
@@ -1233,14 +1286,22 @@ export function planTown(place, opts = {}) {
       const info = infoOf(it.name);
       return [it, Math.max(info.w, info.d) / 2 - 0.05];
     }));
-    tiefeAufraeumen = (items) => {
+    tiefeAufraeumen = function* (items) {
       const da = new Set(items);
       const fps = haeuser.filter((it) => da.has(it)).map((it) => it.fp);
-      const unter = (it) => {
+      // die Häuser, deren Umkreis näher als r an (x, z) heranreicht: Nur sie können etwas dort treffen
+      const nah = (x, z, r) => fps.filter((f) => Math.hypot(f.cx - x, f.cz - z) < Math.hypot(f.hw, f.hd) + r + 0.1);
+      const weg = new Set();
+      for (const it of baeume) {
+        const r = krone.get(it);
+        if (nah(it.x, it.z, r).some((f) => abstandGrundriss(f, it.x, it.z) < r)) weg.add(it);
+        yield;
+      }
+      for (const it of hof) {
         const b = aabb(it.fp);
-        return fps.some((f) => [[b[0], b[2]], [b[1], b[2]], [b[1], b[3]], [b[0], b[3]]].every(([x, z]) => imGrundriss(f, x, z, 0.05)));
-      };
-      const weg = new Set([...baeume.filter((it) => fps.some((f) => abstandGrundriss(f, it.x, it.z) < krone.get(it))), ...hof.filter(unter)]);
+        if (nah(b[0], b[2], 0).some((f) => [[b[0], b[2]], [b[1], b[2]], [b[1], b[3]], [b[0], b[3]]].every(([x, z]) => imGrundriss(f, x, z, 0.05)))) weg.add(it);
+        yield;
+      }
       return weg.size ? items.filter((it) => !weg.has(it)) : items;
     };
     plan.tiefe = { haeuser: neu.length, stummel: stummel.length, quer, maxD: lineD + T.maxD, sicht: views.map((v) => ({ side: v.side, u0: v.u0, u1: v.u1, tief: v.tief ?? null })) };
@@ -1270,7 +1331,7 @@ export function planTown(place, opts = {}) {
    * ist, damit sich rechts und links abwechseln. Jeder Platz bekommt den nächsten Brunnen der Liste (erst die Arten,
    * dann die Spielarten der Nebenbrunnen), wo ein Platz nicht hinpasst (Hauptplatz, Ladepark, Fluss), rückt er dahinter.
    */
-  function planModellBrunnen() {
+  function* planModellBrunnen() {
     const P = MODELL_PLAETZE;
     const brunnenRng = rng(hashKey('Brunnenplätze ' + (place.key ?? place.name)));
     const looks = prof.looks.map(([l]) => l);
@@ -1280,6 +1341,11 @@ export function planTown(place, opts = {}) {
         if (!v.only || v.only.some((l) => looks.includes(l))) list.push({ kind, def: variantName(kind, i) });
       });
     }
+    // (die Suche unten fragt gleich nach den Maßen vieler Brunnen: vorab, je Teil einen)
+    for (const { def } of list) {
+      yield;
+      infoOf(def);
+    }
     const at = { 1: P.first + 12, [-1]: P.first };
     const platz = {}; // Maße des zuletzt geprüften Platzes
     // steht der Hauptbrunnen auf seiner Insel beim Heranfahren vor dem Brunnen bei (side, d, u)?
@@ -1288,6 +1354,7 @@ export function planTown(place, opts = {}) {
     let n = 0;
     const open = { 1: true, [-1]: true };
     while ((open[1] || open[-1]) && list.length) {
+      yield;
       const side = !open[1] ? -1 : !open[-1] ? 1 : at[1] <= at[-1] ? 1 : -1;
       // das nächste Hindernis: ein Platz, der Ladepark, das Band des Flusses (busy), mit etwas Luft; hinter einer Szene
       // mehr (nach), damit sie nicht in der Sichtlinie auf den Brunnen steht
@@ -1380,6 +1447,7 @@ export function planTown(place, opts = {}) {
       plan.landmarks.push({ name: m.name, slot: m.slot, placed: false });
       continue;
     }
+    yield;
     const info = infoOf(m.name);
     if (inRow > 0 && ahead > len - 40) {
       deepNear = back + 30;
@@ -1435,6 +1503,7 @@ export function planTown(place, opts = {}) {
     let u = 18 + rnd() * 6;
     let sinceStreet = 0;
     while (u < len - 16) {
+      yield;
       const mid = Math.abs(u - uc) < len * 0.28;
       const low = side === -1 && oldTown.some(([a, b]) => u + 6 > a && u < b);
       // (über die ersten Häuser links schaut der Modellbauer der SkylineTV-LIVE-Stadt)
@@ -1473,6 +1542,7 @@ export function planTown(place, opts = {}) {
     const towers = ['glassTower1', 'glassTower2', 'glassTower3'];
     const n = 7;
     for (let k = 0; k < n; k++) {
+      yield;
       const side = k % 2 ? -1 : 1;
       const u = uc + (k - (n - 1) / 2) * 42 + (rnd() - 0.5) * 18;
       if (u < 60 || u > len - 60) continue;
@@ -1504,6 +1574,7 @@ export function planTown(place, opts = {}) {
     let lampNo = 0;
     let lampK = 0;
     while (u < len - 12) {
+      yield;
       while (unterBahn(u)) u++;
       if (!onSquare(u)) {
         // Laterne am Bordstein, Arm über die Fahrbahn
@@ -1512,12 +1583,14 @@ export function planTown(place, opts = {}) {
         if (prof.flag && size !== 'dorf' && lampK++ % 2 === 0) add('lampBanner', sx(side, 0.45), top, -u, side > 0 ? -Math.PI / 2 : Math.PI / 2, { tint: prof.flag[0], roof: prof.flag[1] });
         const a = u + 6;
         const b = u + 24;
+        yield;
         // zwischen zwei Laternen: Straßenbahnhalt (Großstadt), Baum oder Autos (ab Kleinstadt), sonst Grün
         if (tram && TRAM_AT.has(lampNo++) && !onSquare(u + 10) && !onSquare(u + 16) && u + 20 < len - 3) {
           add('tramStop', sx(side, 1.15), top, -(u + 13), toRoad(side));
         } else if (size !== 'dorf' && rnd() < cars) {
           let cu = a + 1;
           while (cu + 4.6 < b) {
+            yield;
             const wahl = pick(rnd, ['carSmall', 'carCompact', 'carCompact', 'carVan']);
             const car = seebad && wahl === 'carVan' ? 'carVanSurf' : wahl;
             const ci = infoOf(car);
@@ -1531,6 +1604,7 @@ export function planTown(place, opts = {}) {
           const alt = pick(rnd, ['streetTree', 'streetTree2', 'streetTreeTall']);
           add(trees.length ? tree(alt) : 'flowerTub', sx(side, trees.length ? 2.05 : 1.2), top, -(u + 13), rnd() * 6.28);
         }
+        yield;
         // Kleinkram am Rand des Gehwegs (nah an der Hauswand stört er niemanden)
         const small = modell ? MODELL_KLEIN : ['bin', 'bench', 'postBox', 'hydrant', 'bikeStand', 'flowerTub', 'adColumn', 'phoneBox', 'parkingMeter'];
         if (rnd() < 0.7) {
@@ -1538,6 +1612,7 @@ export function planTown(place, opts = {}) {
           const si = infoOf(nm);
           if (!onSquare(u + 9)) add(nm, sx(side, lineD - Math.max(si.d, si.w) / 2 - 0.15), top, -(u + 9), toRoad(side) + (nm === 'bikeStand' ? Math.PI / 2 : 0));
         }
+        yield;
         // Fußgänger auf dem Gehweg
         if (people && rnd() < (size === 'dorf' ? 0.35 : 0.7)) {
           const walk = rnd() < 0.6;
@@ -1548,6 +1623,7 @@ export function planTown(place, opts = {}) {
             const it = add(nm, sx(side, STREET.strip + 0.8 + rnd() * 1.2), top, -pu, ry);
             // wer hier geht, geht wirklich (planWalkers am Ende, kit/walkers.js); der Hund trabt an der Leine mit
             if (walk) it.walker = { side, lo: u + 6, hi: u + 30 };
+            if (nm === 'gassi_walk') yield;
             if (nm === 'gassi_walk') it.dog = add('dog', sx(side, STREET.strip + 1.4), top, -pu + (ry === 0 ? -0.6 : 0.6), ry);
           }
         }
@@ -1556,7 +1632,7 @@ export function planTown(place, opts = {}) {
     }
   }
   // Kleinkram, der in einer Türstufe, Treppe, einem Erker oder einer Auslage stünde, rückt zur Seite (vorbauRaeumen)
-  if (opts.vorbau !== false) vorbauRaeumen(plan, infoOf);
+  if (opts.vorbau !== false) yield* vorbauRaeumen(plan, infoOf);
   // SkylineTV-LIVE-Stadt: Straßenschilder mit den Namen der Zuschauer (modellstadt.js strassenNamen) an jeder Querstraße
   // und an der Ecke jedes Brunnenplatzes, die Tafel quer über den Gehweg: Man liest sie beim Heranfahren. Sie stehen mit
   // der Hochbahn in plan.modell.bauten (city.js setzt sie in die Ortsstücke); in plan.texts nur für Navi und Prüfstände
@@ -1581,6 +1657,7 @@ export function planTown(place, opts = {}) {
     plan.texts.push({ name: 'townSign', x: sx(1, 0.9), y: top, z: -8, ry: 0, text: sign });
     plan.texts.push({ name: 'townExit', x: sx(1, 0.9), y: top, z: -(len - 8), ry: 0, text: sign, next: opts.nextName ?? '' });
   }
+  yield;
   add('bollards3', sx(1, 1.0), top, -(uc - S / 2 - 2), Math.PI / 2);
   // Laternen der Brücke: je Seite in gleichem Abstand von Ufer zu Ufer, am Bordstein wie im übrigen Ort
   if (river) {
@@ -1601,6 +1678,7 @@ export function planTown(place, opts = {}) {
     };
     for (const sg of [-1, 1]) {
       for (const dir of [-1, 1]) {
+        yield;
         for (let k = 0; k < RIVERSIDE.trees; k++) {
           const at = bank(dir * (hw + 7 + k * RIVERSIDE.step), sg, river.bank - 2.6);
           if (at) add(tree(pick(rnd, ['streetTree', 'streetTree2'])), at[0], RIVERSIDE.y, -at[1], rnd() * 6.28);
@@ -1616,26 +1694,31 @@ export function planTown(place, opts = {}) {
   // --- 5b. Stadttiefe (Stylized 3D, Paket B9b): zweite und stellenweise dritte Häuserreihe, Lücken hinter Parks und
   // Plätzen geschlossen, Querstraßen-Stummel, Höfe und Gärten (planTiefe unten)
   // (stumm, city.js: Bausteine, die erst die Stadttiefe braucht, ziehen beim Bau nicht aus der Zufallsfolge des Spiels)
-  if (opts.tiefe !== false) (opts.stumm ?? ((f) => f()))(planTiefe);
+  if (opts.tiefe !== false) yield* inHuelle(stumm, planTiefe());
   // (der Rest des Plans fragt die Angaben aller Stücke ab, auch der hinteren Reihen: Abrufe, die es ohne die Stadttiefe
   // nicht gäbe, holen keine Würfe nach)
   const infoRest = opts.tiefe !== false && opts.stumm ? (n) => opts.stumm(() => infoOf(n), true) : infoOf;
+
+  yield;
 
   // --- 6. Sichtlinien zum Brunnen freiräumen (Regel, nicht Zufall), und im Becken steht nichts --------------------
   plan.fountains = fountains;
   const boxes = plan.items.filter((it) => it.fountain !== undefined).map((it) => aabb(it.fp));
   plan.items = plan.items.filter((it) => it.fountain !== undefined || it.fp.h <= STREET.top + 0.01 || boxes.every((b) => !touches(b, aabb(it.fp))));
   for (const f of fountains) {
+    yield;
     const drop = new Set(sightBlockers(plan, f));
     if (drop.size) plan.items = plan.items.filter((_, i) => !drop.has(i));
   }
   // --- 7. Die Stele der Ladesäule (opts.charge.stele): ihr Platz im Streifen und die Sichtlinien bis 150 m davor
   // bleiben frei (Regel, nicht Zufall: vor der Einfahrt wächst kein Baum, und die Straßenbahn hält woanders)
   const st = opts.charge && opts.charge.stele;
+  yield;
   if (st) {
     const drop = new Set(steleBlockers(plan, st, infoRest));
     if (drop.size) plan.items = plan.items.filter((_, i) => !drop.has(i));
   }
+  yield;
   // --- 8. Masten im Streifen (opts.poles = [{ u, x }]: Blitzer, xxl/blitzer.js, und die Tafel einer Ladesäule hinter
   // dem Brunnenplatz, xxl/signplan.js): auf ihrem Platz steht nichts anderes (Regel, nicht Zufall: der Plan bleibt sonst
   // derselbe)
@@ -1643,27 +1726,32 @@ export function planTown(place, opts = {}) {
     const drop = new Set(poleBlockers(plan, cm, infoRest));
     if (drop.size) plan.items = plan.items.filter((_, i) => !drop.has(i));
   }
+  yield;
   // --- 9. Im Fluss steht nichts (Regel, nicht Zufall): was mit seinem Grundriss ins Wasser oder auf die Uferkante
   // ragte, entfällt – bis auf das, was zum Fluss gehört (river: Laternen der Brücke) und die Wahrzeichen (die setzt der
   // Plan mit Abstand, tools/fluesse-test.mjs prüft es)
   if (river) plan.items = plan.items.filter((it) => it.river || infoRest(it.name).kind === 'landmark' || !inRiver(it, RIVER_CLEAR));
   // --- 9b. Bäume und Höfe der Stadttiefe in den Häusern, die nun bleiben (planTiefe, Audit 8, Befund BK-2)
-  if (tiefeAufraeumen) plan.items = tiefeAufraeumen(plan.items);
+  yield;
+  if (tiefeAufraeumen) plan.items = yield* tiefeAufraeumen(plan.items);
   // --- 9c. Keine Krone in einem Haus (Regel, nicht Zufall; Michael am 17.12.2026: „Die neuen Bäume clippen sich in
   // die Gebäude rein“): gemessen an der echten Form, auch an Vordach, Markise, Erker und Balkon (kronenFrei unten)
   // (stumm: die Form liest gebaute Fassungen und holt keine Würfe nach, die Zufallsfolge des Spiels bleibt dieselbe)
-  if (opts.formOf) plan.items = kronenFrei(plan.items, infoRest, opts.stumm ? (n) => opts.stumm(() => opts.formOf(n), true) : opts.formOf);
+  if (opts.formOf) plan.items = yield* kronenFrei(plan.items, infoRest, opts.stumm ? (n) => opts.stumm(() => opts.formOf(n), true) : opts.formOf);
   // --- 9d. Die Wegweiser der SkylineTV-LIVE-Stadt: zuletzt, dort wo auf dem Gehweg noch Platz ist und keiner einen Brunnen
   // verdeckt; jeder zeigt schräg über die Straße zum nächsten (fällt einer aus, geht es erst drüben weiter)
   if (modell) {
     const orte = [];
     for (const [side, u0] of WEGWEISER.plaetze) {
+      yield;
       if (orte.at(-1)?.side === side) continue;
       const x = sx(side, WEGWEISER.d);
+      // (nur was in den Bereich ragt, in dem gesucht wird)
+      const nah = plan.items.filter((o) => Math.abs(o.fp.cz + u0) < WEGWEISER.suche + 2 + Math.hypot(o.fp.hw, o.fp.hd));
       const u = wegweiserPlatz(u0, (v) => {
         // (in Augenhöhe steht nur der Pfosten im Weg, die Tafel hängt darüber, wie der Arm einer Laterne)
         const tafel = { cx: x, cz: -v, hw: 1.4, hd: 0.5, ang: 0, h: 3, thin: { cx: x, cz: -v, hw: 0.25, hd: 0.25, ang: 0 } };
-        return !plan.items.some((o) => o.fp.h > STREET.top + 0.3 && infoRest(o.name).kind !== 'tree' && touches(aabb(o.fp), aabb(tafel))) &&
+        return !nah.some((o) => o.fp.h > STREET.top + 0.3 && infoRest(o.name).kind !== 'tree' && touches(aabb(o.fp), aabb(tafel))) &&
           !plan.texts.some((t) => t.name === 'streetSign' && Math.abs(t.x - x) < 3 && Math.abs(-t.z - v) < 4) &&
           ![...(opts.poles || []).map((q) => [q.x, -q.u]), [walteAt[0], walteAt[2]]].some(([px, pz]) => Math.hypot(px - x, pz + v) < 2.2) &&
           !fountains.some((f) => sightBlockers({ items: [{ fp: tafel }] }, f).length);
@@ -1672,8 +1760,10 @@ export function planTown(place, opts = {}) {
       add(side > 0 ? 'msWegweiserL' : 'msWegweiserR', x, top, -u, 0);
       orte.push({ side, u });
     }
+    yield;
     keinBaumVor(orte, 12, 2.5, infoRest);
   }
+  yield;
   // --- 9e. Weihnachtsmarkt (opts.markt, data-weihnachtsmarkt.js) statt der Marktstände. Zuletzt und mit eigenem Zufall: Der
   // übrige Ort bleibt Stück für Stück derselbe. Auch ihm gelten die Regeln von oben (Brunnen, Fluss, Stele, Masten, Walte)
   if (opts.markt) {
@@ -1685,6 +1775,7 @@ export function planTown(place, opts = {}) {
     const strasse = { u0: Math.min(sq.u0, isl?.u0 ?? sq.u0), u1: Math.max(sq.u1, isl?.u1 ?? sq.u1), len, leer: [...keep, ...gaps.map((g) => ({ side: g.side, u0: g.u, u1: g.u + g.breit }))] };
     planMarkt(plan, opts.markt, { sq, uc, centre, md, rnd: rng(hashKey('Weihnachtsmarkt ' + (place.key ?? place.name ?? 'Ort'))), add, sx, toRoad, top, aabb, touches, frei, fans: () => !!fanSpot(plan, FAN_RAUM), infoOf: infoRest, strasse });
   }
+  yield;
   // (die Ampel kann den Sichtlinien zum Brunnen weichen: dann gibt es auch keine Ampel im Plan)
   if (plan.ampel && !plan.items.some((it) => it.name === 'countdownAmpel')) delete plan.ampel;
   add('walte', ...walteAt);
@@ -1696,7 +1787,8 @@ export function planTown(place, opts = {}) {
       if (!fest.some((b) => touches(b, [x - 0.4, x + 0.4, z - 0.4, z + 0.4]))) plan.walte.push([x, top, z]);
     }
   }
-  planWalkers(plan, infoRest, wet, hashKey('Gehende ' + (place.key ?? place.name ?? 'Ort')));
+  yield* planWalkers(plan, infoRest, wet, hashKey('Gehende ' + (place.key ?? place.name ?? 'Ort')));
+  yield;
   plan.layout = townLayout(plan, infoRest);
   return plan;
 }
@@ -1708,13 +1800,14 @@ export function planTown(place, opts = {}) {
  * Häuser (city.js formOf). Ein Baum der Stadttiefe zählt gegen alle Häuser, die übrigen nur gegen die Häuser an der
  * Straße: So bleibt der Plan ohne die Stadttiefe Stück für Stück derselbe (tools/stadttiefe-test.mjs).
  */
-export function kronenFrei(items, infoOf, formOf) {
+function* kronenFrei(items, infoOf, formOf) {
   const haeuser = items.filter((it) => HOUSE_KINDS.has(infoOf(it.name).kind)).map((it) => ({ it, b: aabb(it.fp) }));
   const weg = new Set();
   for (const it of items) {
     if (infoOf(it.name).kind !== 'tree') continue;
     const nah = haeuser.filter(({ it: h, b }) => (it.tiefe || !h.tiefe) && it.x > b[0] - 4 && it.x < b[1] + 4 && it.z > b[2] - 4 && it.z < b[3] + 4);
     if (!nah.length) continue;
+    yield;
     const krone = formOf(it.name).krone;
     const stoesst = (ry) => {
       const c = Math.cos(ry);
@@ -1833,7 +1926,7 @@ export function vorbauHaus(haeuser, infoOf, it) {
   }
   return null;
 }
-function vorbauRaeumen(plan, infoOf) {
+function* vorbauRaeumen(plan, infoOf) {
   const haeuser = plan.items.filter((it) => infoOf(it.name).vor);
   const fest = plan.items.filter((it) => !/^(pavement|plaza|lawn)/.test(it.name) && it.fp && it.fp.h > STREET.top + 0.05);
   const imVorbau = (it) => vorbauHaus(haeuser, infoOf, infoOf(it.name).kind === 'person' ? amBoden(it) : it);
@@ -1843,6 +1936,7 @@ function vorbauRaeumen(plan, infoOf) {
     // R3-G1; Gehende regelt planWalkers, Sitzende rücken mit ihrer Bank)
     const fig = infoOf(it.name);
     if (!(VOR_KLEIN.has(it.name) || (fig.kind === 'person' && !fig.sit)) || it.walker) continue;
+    yield;
     const h = imVorbau(it);
     if (!h) continue;
     // wer darauf sitzt (Oma auf der Bank an der Brunneninsel, Audit 10 W1: sie blieb in der Luft sitzen, wo die Bank

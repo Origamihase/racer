@@ -114,6 +114,13 @@ export async function oeffne(opt = {}) {
   await page.goto(pathToFileURL(index).href + '?debug' + (process.env.SPIEL_QUERY || ''), { waitUntil: 'commit', timeout: 90_000 });
   await page.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 120_000, polling: 250 });
   const ev = (fn, arg) => page.evaluate(fn, arg);
+  // Am Titel steht die Welt ganz da (main.js boot): Ein Bau, der noch in Raten entsteht (xxl/raten.js), zöge je nach Rechner
+  // verschieden viel Zufall, und zwei Läufe sähen nicht gleich aus. (?.: Der Vergleich fährt auch ältere Fassungen)
+  const offen = await ev(() => {
+    const w = __MA.xxl?.world;
+    return w?.raten ? w.raten.offen.length + [...w.towns.items.values()].filter((t) => t.bau?.offen || t.stueck?.offen).length : 0;
+  });
+  if (offen) throw new Error(`Am Titel sind noch ${offen} Bauten in Arbeit: Der Lauf hinge vom Rechner ab`);
   await ev(() => {
     __MA.menus.h.setting('sound', false);
     __MA.menus.h.setting('speech', false);

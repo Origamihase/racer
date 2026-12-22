@@ -10,6 +10,7 @@ import { PAL, CITY, mix, rng, makeKit, compose, Bau } from './citycore.js';
 import { bike } from './parts.js';
 import { masse, tube, ik, dreh, sub, add as vadd, norm as vnorm } from './mensch.js';
 import { DOG_AT } from './layout.js';
+import { amStueck } from '../../util.js';
 
 const TAU = Math.PI * 2;
 const INK = 0x3b3537;
@@ -965,7 +966,9 @@ const STAND_POSE = { ...POSES.stand, dip: 0 };
  * Figur-Koordinaten oder null) }; jede Geometrie wie kit.geo() (tint, fixed, gloss …). dogCol: Fell des Hundes (nur
  * 'gassi': er trabt an der Leine mit).
  */
-export function walkFrames(kind, dogCol = 0xc9a477) {
+export const walkFrames = (kind, dogCol) => amStueck(schrittRaten(kind, dogCol));
+/** walkFrames in Teilen (xxl/raten.js), je Teil ein Bild. */
+export function* schrittRaten(kind, dogCol = 0xc9a477) {
   const K = KINDS[kind];
   const hold = !!(K.p.stick || K.p.dog);
   const leine = [];
@@ -976,7 +979,10 @@ export function walkFrames(kind, dogCol = 0xc9a477) {
     return b.done({ name: kind + '_gehend', kind: 'person', tints: K.tints });
   };
   const walk = [];
-  for (let i = 0; i < WALK_FRAMES; i++) walk.push(make(walkPose(i / WALK_FRAMES, hold), (i / WALK_FRAMES * 2) % 1));
+  for (let i = 0; i < WALK_FRAMES; i++) {
+    walk.push(make(walkPose(i / WALK_FRAMES, hold), (i / WALK_FRAMES * 2) % 1));
+    yield;
+  }
   // längere Beine als die Plüschfigur, längere Schritte (mensch.js masse().schritt); der Fuß am Boden gleitet mit
   const s = K.p.s ?? 1;
   const schritt = masse(s, K.p.statur ?? 1).schritt;

@@ -16,6 +16,7 @@ import { places } from '../../map/graph.js';
 import { secLinks, seiten } from '../../map/linksverkehr.js';
 import { ORT_CHAT, LAND_CHAT } from '../../data-orte-chat.js';
 import { MARKT_ORTE, MARKT_CHAT_ALLE, marktChat, marktzeit } from '../../data-weihnachtsmarkt.js';
+import { BAUWERK_CHAT } from '../../data-bauwerke-chat.js';
 import { untag } from './stream.js';
 import { SYNC_CODE } from '../synccode.js';
 import { estimateSpeech, FOLGE_HALTEN } from '../../speech.js';
@@ -48,14 +49,25 @@ function townHere(g) {
  * und Hütten ins Bild kommen, bis so viele dahinter.
  */
 export const MARKT_NAH = { vor: 110, nach: 40 };
-/** Der Weihnachtsmarkt (data-weihnachtsmarkt.js), an dem der Wagen gerade vorbeikommt: Schlüssel des Orts, '' ohne. */
-function marktHier(g) {
+/** Am Bauwerk des Orts (data-bauwerke-chat.js): Stuhl, Turm und Boje ragen über die Häuser, man sieht sie früher als einen Markt. */
+export const BAUWERK_NAH = { vor: 150, nach: 40 };
+/** Der Ort, dessen Brunnenplatz der Wagen gerade so nah ist (MARKT_NAH, BAUWERK_NAH): sein Schlüssel, '' ohne. */
+function amPlatz(g, nah) {
   const tr = g.world.trip ? g.world.trip() : null;
   const sec = tr && tr.section;
-  if (!sec || sec.kind !== 'stadt' || sec.spotS === undefined || !marktzeit(g.streamT)) return '';
+  if (!sec || sec.kind !== 'stadt' || sec.spotS === undefined) return '';
   const weg = sec.spotS - tr.s;
-  const key = placeKey(sec.place);
-  return weg < MARKT_NAH.vor && weg > -MARKT_NAH.nach && MARKT_ORTE[key] ? key : '';
+  return weg < nah.vor && weg > -nah.nach ? placeKey(sec.place) : '';
+}
+/** Der Weihnachtsmarkt (data-weihnachtsmarkt.js), an dem der Wagen gerade vorbeikommt: Schlüssel des Orts, '' ohne. */
+function marktHier(g) {
+  const key = marktzeit(g.streamT) ? amPlatz(g, MARKT_NAH) : '';
+  return MARKT_ORTE[key] ? key : '';
+}
+/** Das Bauwerk, zu dem der Chat etwas weiß (data-bauwerke-chat.js) und das gerade im Bild ist: Schlüssel des Orts, '' ohne. */
+function bauwerkHier(g) {
+  const key = amPlatz(g, BAUWERK_NAH);
+  return BAUWERK_CHAT[key] ? key : '';
 }
 /** Ist der Ort key das Navi-Ziel, oder fährt der Wagen gerade durch ihn? (die Orts-Stichworte der Memes) */
 const hier = (g, key) => (!!g.navi.target && placeKey(g.navi.target.place) === key) || placeKey(townHere(g)) === key;
@@ -302,7 +314,7 @@ export class EreignissePart {
     this.ortN = new Map();
     this.ortChatT = 0;
     this.ortCtx = null;
-    this.marktGesagt = ''; // Ort des Weihnachtsmarkts, zu dem der Chat zuletzt etwas geschrieben hat
+    this.platzGesagt = ''; // wozu der Chat am Brunnenplatz zuletzt etwas geschrieben hat: „Markt <Ort>“ oder der Ort des Bauwerks
   }
 
   /**
@@ -313,13 +325,15 @@ export class EreignissePart {
    * drin/unterwegs (FACTS). Ergebnis: die Zeile ohne Stichworte, '' wenn gerade keine dran ist. Gewürfelt wird mit dem
    * Zufall des Chats (chatRnd), das übrige Spiel merkt davon nichts.
    *
-   * Kommt der Wagen an einem Weihnachtsmarkt vorbei, geht der vor, und die erste Zeile wartet auf keine Pause: Nach einer
-   * Viertelminute liegt er hinter ihm.
+   * Kommt der Wagen an einem Weihnachtsmarkt oder an dem Bauwerk vorbei, für das der Ort bekannt ist, geht das vor, und die
+   * erste Zeile wartet auf keine Pause: Nach einer Viertelminute liegt es hinter ihm.
    */
   ortChat() {
     const O = ORTSGEDAECHTNIS;
     const markt = marktHier(this);
-    if ((!markt || markt === this.marktGesagt) && (this.t < this.ortChatT || this.chatRnd() >= O.share)) return '';
+    const bau = bauwerkHier(this);
+    const blick = markt ? 'Markt ' + markt : bau; // was gerade ins Bild kommt
+    if ((!blick || blick === this.platzGesagt) && (this.t < this.ortChatT || this.chatRnd() >= O.share)) return '';
     const here = townHere(this);
     const t = this.navi.target;
     const tgt = t && places[t.place] ? t.place : -1;
@@ -330,6 +344,7 @@ export class EreignissePart {
     const wahl = [
       [markt && marktChat(markt), true, O.drin, markt],
       [markt && MARKT_CHAT_ALLE, true, O.drin, markt],
+      [bau && BAUWERK_CHAT[bau], true, O.drin, bau],
       [here >= 0 && ORT_CHAT[placeKey(here)], true, O.drin, placeKey(here)],
       [tgt >= 0 && tgt !== here && ORT_CHAT[placeKey(tgt)], false, O.ziel, placeKey(tgt)],
       [land && LAND_CHAT[land], true, O.ziel, land],
@@ -348,7 +363,7 @@ export class EreignissePart {
       this.ortUsed.add(line);
       this.ortN.set(key, n + 1);
       this.ortChatT = this.t + gap[0] + this.chatRnd() * (gap[1] - gap[0]);
-      this.marktGesagt = markt || this.marktGesagt;
+      this.platzGesagt = blick || this.platzGesagt;
       return untag(line);
     }
     return '';

@@ -335,9 +335,10 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
   const graph = await import('../src/map/graph.js');
   const { anschlussOf } = await import('../src/world/xxl/anschlussplan.js');
   const { Anschluesse } = await import('../src/world/xxl/anschluss.js');
+  const { Raten } = await import('../src/world/xxl/raten.js');
   const { cityCore } = await import('../src/world/kit/citycore.js');
   const matt = new THREE.MeshBasicMaterial();
-  const bau = new Anschluesse({ mats: { asphalt: matt, asphaltUnder: matt, grass: matt, mark: matt, rail: matt } });
+  const bau = new Anschluesse({ raten: new Raten(), mats: { asphalt: matt, asphaltUnder: matt, grass: matt, mark: matt, rail: matt } });
   const orte = {};
   for (const e of graph.edges) for (const de of [e.i * 2, e.i * 2 + 1]) {
     if (graph.deKind(de) !== 'ab') continue;
@@ -346,7 +347,7 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
     if (!a?.lamps.length || (orte[a.cc] ?? 0) >= 2) continue;
     orte[a.cc] = (orte[a.cc] ?? 0) + 1;
     let scheiben = 0;
-    bau.build(a).traverse((n) => {
+    bau.build(a).group.traverse((n) => {
       if (n.material !== cityCore(W).glossy) return;
       for (const t of dreiecke(n.geometry, 'gloss', true)) {
         const quer = kreuz(minus(t.q[1], t.q[0]), minus(t.q[2], t.q[0]));

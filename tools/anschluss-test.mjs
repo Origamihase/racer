@@ -167,17 +167,18 @@ console.log(`${seen} Anlagen auf 6 Fahrten`);
 installDom();
 const THREE = await import('three');
 const { Anschluesse } = await import('../src/world/xxl/anschluss.js');
+const { Raten } = await import('../src/world/xxl/raten.js');
 const { flaechen, blick, verkehrt } = await import('./lib/ebenen.mjs');
 const stoff = (side) => new THREE.MeshBasicMaterial({ side });
 const eins = stoff(THREE.FrontSide);
-const bau = new Anschluesse({ mats: { asphalt: eins, asphaltUnder: eins, grass: eins, mark: eins, rail: stoff(THREE.DoubleSide) } });
+const bau = new Anschluesse({ raten: new Raten(), mats: { asphalt: eins, asphaltUnder: eins, grass: eins, mark: eins, rail: stoff(THREE.DoubleSide) } });
 const gebaut = {};
 for (const a of plans) {
   const art = `${a.bridge.type}, ${a.form}`;
   if (gebaut[art]) continue;
   gebaut[art] = true;
   const teile = {};
-  bau.build(a).traverse((m) => {
+  bau.build(a).group.traverse((m) => {
     if (m.isMesh && m.material.side === THREE.FrontSide) teile[Object.keys(teile).length] = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry;
   });
   const { m2, wo } = verkehrt(teile, 0.02);

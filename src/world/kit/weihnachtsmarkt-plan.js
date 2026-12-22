@@ -28,8 +28,8 @@ const AM_TISCH_WARM = ['mann_stand', 'frau2_stand'];
 const WIRTE = ['adventwirt_stand', 'adventwirt_stand', 'adventwirt_wave'];
 const huetteVon = (name, markt) => name + (markt.schnee ? '' : 'Warm');
 /**
- * Die Bausteine, nach deren Maßen planMarkt fragt. Der Ortsplan holt sie als Erstes (layout.js planTown): Beim Planen in
- * Raten (city.js planTown) begänne sonst für jeden, den es noch nicht gibt, der ganze Plan von vorn.
+ * Die Bausteine, nach deren Maßen planMarkt fragt. Der Ortsplan holt sie vorab, je Teil einen (layout.js planOrt): Sonst
+ * entstünden am ersten Markt einer Fahrt zwei Dutzend neue auf einmal.
  */
 export const marktBausteine = (markt) => [
   ...HUETTEN.map((name) => huetteVon(name, markt)), 'xmasTree', 'xmasTisch', markt.schild, 'xmasMast', 'xmasBogen', 'xmasLichtmast',

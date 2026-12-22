@@ -53,6 +53,8 @@ export function makeWorld({ traffic: mitVerkehr = true, gegen: mitGegen = true }
   const scenery = new Scenery(scene);
   scenery.warmDone(scenery.warmSamples());
   const xxl = new XxlWorld({ scene, road, scenery });
+  // was in der Ferne in Raten entsteht (raten.js), steht hier im selben Bild: Sonst hinge vom Rechner ab, was schon da ist
+  xxl.raten.ms = Infinity;
   const traffic = mitVerkehr ? new Traffic(scene, null) : null;
   const gegen = mitGegen ? new Gegenverkehr(scene, {}) : null;
   const W = { scene, road, scenery, xxl, traffic, gegen, p: null, t: 0, frame: null };

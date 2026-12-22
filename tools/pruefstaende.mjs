@@ -23,10 +23,11 @@ import { fileURLToPath } from 'node:url';
 // (Befund P6: die Ortspläne in citykit-orte1 bis -orte4). Braucht ein Prüfstand, der hier fehlt oder weit
 // hinten steht, länger als LANGSAM, sagt der Lauf am Ende, dass er nach vorn gehört.
 // Lauf 51004238726 (22.12.2026, 181 Prüfstände in 1788 s): neu geordnet, elf standen zu weit hinten (vorbau 162 s, journey 298 s).
+// Lauf 51133897131 (22.12.2026): ortsbau (169 s) und geld (70 s) nach vorn.
 const ZUERST = [
-  'zielwahl', 'startorte', 'journey', 'verkehrski', 'citykit-orte3', 'citykit-orte4', 'citykit-orte1', 'citykit-orte2', 'memeslive', 'zwischenstopp',
-  'map', 'vorbau', 'ansagen', 'gluecksrad', 'ortsbau', 'auftakt', 'dauerlauf', 'kronen', 'baustellenschilder', 'stopp', 'xxl', 'citykit',
-  'nahansicht', 'brunnen', 'streamgags', 'geld', 'brunnenhalt', 'sprache', 'prost', 'brunnensicht', 'fernziel', 'stadttiefe', 'laden2', 'reihen',
+  'zielwahl', 'startorte', 'journey', 'verkehrski', 'ortsbau', 'citykit-orte3', 'citykit-orte4', 'citykit-orte1', 'citykit-orte2', 'memeslive', 'zwischenstopp',
+  'map', 'vorbau', 'ansagen', 'gluecksrad', 'auftakt', 'dauerlauf', 'kronen', 'baustellenschilder', 'geld', 'stopp', 'xxl', 'citykit',
+  'nahansicht', 'brunnen', 'streamgags', 'brunnenhalt', 'raten', 'sprache', 'prost', 'brunnensicht', 'fernziel', 'stadttiefe', 'laden2', 'reihen',
   'gehende', 'leine', 'heyomi', 'spielspass', 'flusskarte', 'lava', 'testlauf5', 'rubriken', 'taktgeber', 'wiper', 'bausteine', 'tafelplatz',
   'abspannzahlen', 'durchsicht', 'schilder', 'ortsbilder', 'koplanar', 'ortschat', 'fassaden', 'wertung', 'course', 'testlauf3', 'fangboden', 'hymne',
   'trip', 'winken2', 'testlauf4', 'testlauf6', 'album', 'wololo',

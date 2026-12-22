@@ -1843,6 +1843,9 @@ function boot() {
   applyCosmetics();
   applyDrive();
   game.startTitle();
+  // Angehalten, in den Bildproben, entsteht alles im selben Bild (xxl/raten.js): Wie weit die Raten schon wären und wie oft
+  // sie dabei gewürfelt hätten, hinge sonst vom Rechner ab, und zwei Läufe sähen nicht gleich aus
+  if (DEBUG && window.__MA?.frozen) xxl.raten.ms = Infinity;
   xxlStart(true);
   performance.mark('ma:world');
   // Ein paar Bilder vorab rendern (Shader kompilieren), dann Titel zeigen

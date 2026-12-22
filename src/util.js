@@ -125,6 +125,29 @@ export function ohneWurf(fn) {
   }
 }
 
+/**
+ * Einen Generator, der eine lange Rechnung in Teilen macht (nach jedem yield darf das Bild weiterlaufen, xxl/raten.js),
+ * am Stück zu Ende führen. Ergebnis: was er zurückgibt.
+ */
+export function amStueck(gen) {
+  let r = gen.next();
+  while (!r.done) r = gen.next();
+  return r.value;
+}
+
+/**
+ * Den Generator gen Teil für Teil weiterreichen, jeden Teil in huelle(fn) gerechnet (stumm, ohneWurf): Was die Hülle
+ * umstellt, gilt nur, solange er rechnet, nicht für das Bild dazwischen.
+ */
+export function* inHuelle(huelle, gen) {
+  let r = huelle(() => gen.next());
+  while (!r.done) {
+    yield;
+    r = huelle(() => gen.next());
+  }
+  return r.value;
+}
+
 export function hashString(str) {
   let h = 2166136261;
   for (let i = 0; i < str.length; i++) {

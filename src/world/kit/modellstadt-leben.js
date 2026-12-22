@@ -6,10 +6,10 @@ import * as THREE from 'three';
 import { compose, fleckNormalen, PAL } from './citycore.js';
 import { CURVE_FUSS, CURVE_KOERPER, sunUniforms } from '../../curve.js';
 import { buildMiniAdam } from '../../models/miniAdam.js';
-import { ohneWurf } from '../../util.js';
+import { inHuelle, ohneWurf } from '../../util.js';
 import { FAR_LAYER } from '../farshadow.js';
 import { BAHN, RIESE, bahnWeg } from './modellstadt-plan.js';
-import { feineArme } from './modellstadt-arm.js';
+import { armVorrat, feineArme } from './modellstadt-arm.js';
 import { schildSchrift } from './modellstadt-bauten.js';
 import { SEE } from './modellstadt-szenen.js';
 import { FARM_LEBEN } from './modellstadt-serverfarm.js';
@@ -410,10 +410,11 @@ function grossflecken(core, flecken, y = 0.06) {
 }
 
 /**
- * Baut, was in der SkylineTV-LIVE-Stadt zu den verschmolzenen Ortsstücken dazukommt, als Aufträge für buildTown:
- * jobs[i]() → Group für den Ort (mit userData.update, wenn sie sich bewegt). teile: alle gesetzten Stücke mit Schrift.
+ * Baut, was in der SkylineTV-LIVE-Stadt zu den verschmolzenen Ortsstücken dazukommt, als Aufträge für buildTown, in Teilen
+ * (xxl/raten.js): jobs[i]() → Generator, der die Group für den Ort ergibt (mit userData.update, wenn sie sich bewegt).
+ * teile: alle gesetzten Stücke mit Schrift.
  */
-export function modellstadtLeben(core, plan, kit, padBounds) {
+export function* modellstadtLeben(core, plan, kit, padBounds) {
   const info = kit.info;
   const teile = [];
   for (const it of [...plan.items, ...plan.modell.bauten]) {
@@ -422,25 +423,34 @@ export function modellstadtLeben(core, plan, kit, padBounds) {
     if (!it.name.startsWith('ms')) continue;
     const schrift = it.strasse !== undefined ? schildSchrift(it.strasse) : info(it.name).schrift;
     if (schrift) teile.push({ schrift, x: it.x, y: it.y, z: it.z, ry: it.ry });
+    yield;
   }
+  const allein = (fn) => function* () {
+    yield;
+    return ohneWurf(fn);
+  };
   return [
-    () => ohneWurf(() => {
+    allein(() => {
       const m = schriftNetz(core, teile);
       padBounds(m);
       return m;
     }),
-    () => ohneWurf(() => hochbahn(core, plan.len, kit, padBounds)),
-    () => ohneWurf(() => {
-      const g = modellbauer(core, kit);
-      // unter ihm: weit und matt, darauf dunkel, wo er sitzt und wo seine Schuhe stehen
-      const schuhe = [-1, 1].map((sg) => {
-        const a = RIESE.ry + sg * RIESE.beine;
-        return [RIESE.x + Math.sin(a) * 21 + sg * 4, -RIESE.u + Math.cos(a) * 21, 21, 21];
+    allein(() => hochbahn(core, plan.len, kit, padBounds)),
+    function* () {
+      yield* inHuelle(ohneWurf, armVorrat());
+      yield;
+      return ohneWurf(() => {
+        const g = modellbauer(core, kit);
+        // unter ihm: weit und matt, darauf dunkel, wo er sitzt und wo seine Schuhe stehen
+        const schuhe = [-1, 1].map((sg) => {
+          const a = RIESE.ry + sg * RIESE.beine;
+          return [RIESE.x + Math.sin(a) * 21 + sg * 4, -RIESE.u + Math.cos(a) * 21, 21, 21];
+        });
+        g.add(grossflecken(core, [[RIESE.x + 6, -RIESE.u + 9, 62, 60], [RIESE.x, -RIESE.u, 34, 30], [RIESE.x + 1, -RIESE.u + 1, 27, 23], ...schuhe, ...schuhe]));
+        return g;
       });
-      g.add(grossflecken(core, [[RIESE.x + 6, -RIESE.u + 9, 62, 60], [RIESE.x, -RIESE.u, 34, 30], [RIESE.x + 1, -RIESE.u + 1, 27, 23], ...schuhe, ...schuhe]));
-      return g;
-    }),
-    ...plan.items.filter((it) => it.name === 'msAngler').map((it) => () => ohneWurf(() => anglersee(core, it, kit, padBounds))),
-    ...plan.items.filter((it) => it.name === 'msServerfarm').map((it) => () => ohneWurf(() => serverfarm(core, it, kit, padBounds))),
+    },
+    ...plan.items.filter((it) => it.name === 'msAngler').map((it) => allein(() => anglersee(core, it, kit, padBounds))),
+    ...plan.items.filter((it) => it.name === 'msServerfarm').map((it) => allein(() => serverfarm(core, it, kit, padBounds))),
   ];
 }

@@ -6,10 +6,10 @@
 // eines Orts liegen in einer Geometrie je Material (zwei Draw Calls), nur ihre Lage und Normalen ändern sich.
 // Alles hängt allein von der Zeit ab (kein Zustand): wer zur selben Zeit hinsieht, sieht dasselbe.
 import * as THREE from 'three';
-import { composeGeo, FLECK, fleckNormalen } from './citycore.js';
-import { ohneWurf } from '../../util.js';
+import { geoRaten, FLECK, fleckNormalen } from './citycore.js';
+import { amStueck, ohneWurf } from '../../util.js';
 import { FAR_LAYER } from '../farshadow.js';
-import { walkFrames, WALK_FRAMES } from './people.js';
+import { schrittRaten, WALK_FRAMES } from './people.js';
 
 export const WALKERS = {
   pause: [1.2, 3.2], // so lange bleibt einer am Ende seines Wegs stehen (s)
@@ -19,12 +19,12 @@ export const WALKERS = {
 };
 
 const frameCache = new Map();
-/** Bilder einer Art (und eines Hundefells), vorbereitet zum Überblenden: matte (tint, dann fixed) und gloss je Bild. */
-function framesOf(kind, dogCol) {
+/** Bilder einer Art (und eines Hundefells), vorbereitet zum Überblenden: matte (tint, dann fixed) und gloss je Bild; in Teilen. */
+function* framesOf(kind, dogCol) {
   const key = kind + '|' + dogCol;
   let f = frameCache.get(key);
   if (f) return f;
-  const src = walkFrames(kind, dogCol);
+  const src = yield* schrittRaten(kind, dogCol);
   const cat = (a, b) => {
     const out = new Float32Array((a ? a.length : 0) + (b ? b.length : 0));
     if (a) out.set(a);
@@ -86,10 +86,13 @@ function stateAt(w, t, out) {
  * pause, spin }). core: Materialien des Baukastens. update(t, carU): carU = Ort des Wagens längs der Straße (m ab
  * Ortsbeginn) – nur wer in WALKERS.near davon geht, bewegt sich in diesem Bild.
  */
-export function buildWalkers(core, list) {
-  if (!list || !list.length) return null;
-  const ws = list.map((p) => {
-    const F = framesOf(p.kind, p.dogCol);
+export const buildWalkers = (core, list) => (list && list.length ? amStueck(gehendeRaten(core, list)) : null);
+/** buildWalkers in Teilen (xxl/raten.js), für mindestens einen Gehenden. */
+export function* gehendeRaten(core, list) {
+  const bilder = [];
+  for (const p of list) bilder.push(yield* framesOf(p.kind, p.dogCol));
+  const ws = list.map((p, i) => {
+    const F = bilder[i];
     // Schrittlänge des Körpers (mensch.js masse().schritt: längere Beine, längere Schritte)
     const stride = F.stride;
     // ein Doppelschritt je Takt: der Fuß am Boden gleitet so schnell zurück, wie die Figur vorangeht
@@ -101,7 +104,8 @@ export function buildWalkers(core, list) {
   // erste Lage: stehend am Startpunkt; composeGeo bringt Farben (Instanzfarbe der Kleidung) und Reihenfolge
   const items = ws.map((w) => ({ g: w.F.geo, x: w.x, y: w.y, z: -w.u0, ry: 0, tint: w.tint }));
   // ohne Index: jede Figur verschiebt ihre Ecken Bild für Bild einzeln (Lagen mp/gp in Reihenfolge der Quelle)
-  const geo = composeGeo(items, { teilen: false });
+  const geo = yield* geoRaten(items, { teilen: false });
+  yield;
   let mo = 0;
   let go = 0;
   for (const w of ws) {

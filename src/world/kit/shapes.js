@@ -3,7 +3,7 @@
 // lesen sich die Körper auch ohne teures Licht. fuse() verschmilzt die Teile zu einer einzigen, indizierten
 // Geometrie – ein Baustein ist damit ein Draw-Call und teilt sich Ecken, wo Fläche und Farbe glatt durchlaufen.
 import * as THREE from 'three';
-import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { stil, abgeleitet } from './stil.js';
 import { formWert } from '../../curve.js';
@@ -486,25 +486,134 @@ export function move(parts, { at, rot, s } = {}) {
   return [parts].flat(Infinity).filter(Boolean).map((g) => g.clone().applyMatrix4(m));
 }
 
+// Arbeitsspeicher von fuse, wächst mit dem größten Teil (je Bau neu angelegt müsste ihn der Browser bald wieder abräumen)
+let werte = new Float64Array(0); // die gerundeten Werte jeder behaltenen Ecke
+let tafel = new Int32Array(0); // offene Hash-Tafel darüber
+let ecken = new Uint32Array(0); // je Ecke eines Dreiecks ihr Platz unter den behaltenen
+const RASTER = 1e4;
+
 /**
- * Teile zu einer indizierten Geometrie verschmelzen (null, wenn es keine gibt). Entartete Dreiecke (etwa an der
- * Achse eines Drehkörpers) fallen dabei weg.
+ * Teile zu einer indizierten Geometrie verschmelzen (null, wenn es keine gibt). Ecken, die in allen Attributen auf
+ * 1e-4 gerundet gleich sind, werden eine (die erste bleibt), entartete Dreiecke (etwa an der Achse eines Drehkörpers)
+ * fallen weg. Das Ergebnis ist Zahl für Zahl das von three.js (mergeGeometries, dann mergeVertices), nur baut es dafür
+ * nicht je Ecke eine Zeichenkette: Eine Anschlussstelle hielt damit unterwegs das Bild an (fuse-test).
  */
 export function fuse(...parts) {
   const list = einheitlich(parts.flat(Infinity).filter(Boolean));
   if (!list.length) return null;
-  const g = mergeVertices(mergeGeometries(list), 1e-4);
-  const idx = g.index.array;
-  const pos = g.attributes.position;
-  const same = (i, j) => i === j || (Math.abs(pos.getX(i) - pos.getX(j)) + Math.abs(pos.getY(i) - pos.getY(j)) + Math.abs(pos.getZ(i) - pos.getZ(j)) < 1e-5);
-  const keep = [];
-  for (let i = 0; i < idx.length; i += 3) {
-    if (!same(idx[i], idx[i + 1]) && !same(idx[i + 1], idx[i + 2]) && !same(idx[i], idx[i + 2])) keep.push(idx[i], idx[i + 1], idx[i + 2]);
+  const namen = Object.keys(list[0].attributes);
+  const masse = namen.map((k) => list[0].attributes[k].itemSize);
+  const breit = masse.reduce((a, b) => a + b, 0);
+  const n = list.reduce((a, g) => a + (g.index ?? g.attributes.position).count, 0);
+  const maske = (1 << Math.ceil(Math.log2(n * 2 + 2))) - 1;
+  if (werte.length < n * breit) werte = new Float64Array(n * breit);
+  if (tafel.length <= maske) tafel = new Int32Array(maske + 1);
+  if (ecken.length < n) ecken = new Uint32Array(n);
+  tafel.fill(-1, 0, maske + 1);
+  const aus = masse.map((sz) => new Float32Array(n * sz));
+  let nu = 0;
+  let ne = 0;
+  for (const g of list) {
+    if (Object.keys(g.attributes).length !== namen.length) throw new Error('fuse: Teile mit verschiedenen Attributen');
+    const quelle = namen.map((k) => g.attributes[k].array);
+    const ix = g.index ? g.index.array : null;
+    const m = ix ? ix.length : g.attributes.position.count;
+    for (let e = 0; e < m; e++) {
+      const i = ix ? ix[e] : e;
+      // die Werte der Ecke gleich an den Platz der nächsten neuen schreiben: gibt es sie schon, überschreibt ihn die folgende
+      const neu = nu * breit;
+      let h = 0;
+      let w = neu;
+      for (let a = 0; a < masse.length; a++) {
+        const Q = quelle[a];
+        for (let c = i * masse[a], bis = c + masse[a]; c < bis; c++) {
+          const v = Math.trunc(Q[c] * RASTER + 0.5);
+          werte[w++] = v;
+          h = Math.imul(h ^ v, 0x9e3779b1);
+          h ^= h >>> 15;
+        }
+      }
+      let platz = h & maske;
+      for (;;) {
+        const p = tafel[platz];
+        if (p < 0) {
+          tafel[platz] = nu;
+          for (let a = 0; a < masse.length; a++) for (let c = 0, sz = masse[a]; c < sz; c++) aus[a][nu * sz + c] = quelle[a][i * sz + c];
+          ecken[ne++] = nu++;
+          break;
+        }
+        let k = 0;
+        while (k < breit && werte[p * breit + k] === werte[neu + k]) k++;
+        if (k === breit) {
+          ecken[ne++] = p;
+          break;
+        }
+        platz = (platz + 1) & maske;
+      }
+    }
   }
-  g.setIndex(keep);
+  const pos = aus[namen.indexOf('position')];
+  const same = (i, j) => i === j || Math.abs(pos[i * 3] - pos[j * 3]) + Math.abs(pos[i * 3 + 1] - pos[j * 3 + 1]) + Math.abs(pos[i * 3 + 2] - pos[j * 3 + 2]) < 1e-5;
+  let nk = 0;
+  for (let i = 0; i < ne; i += 3) {
+    const a = ecken[i];
+    const b = ecken[i + 1];
+    const c = ecken[i + 2];
+    if (same(a, b) || same(b, c) || same(a, c)) continue;
+    ecken[nk++] = a;
+    ecken[nk++] = b;
+    ecken[nk++] = c;
+  }
+  // three.js zog hier zwei Kennungen: Die Zufallsfolge des Spiels läuft weiter wie bisher
+  THREE.MathUtils.generateUUID();
+  const g = new THREE.BufferGeometry();
+  namen.forEach((k, a) => g.setAttribute(k, new THREE.BufferAttribute(aus[a].slice(0, nu * masse[a]), masse[a])));
+  g.setIndex(new THREE.BufferAttribute((nu > 65535 ? Uint32Array : Uint16Array).from(ecken.subarray(0, nk)), 1));
   g.computeBoundingBox();
   g.computeBoundingSphere();
   return g;
+}
+
+/**
+ * Wie fuse, aber in Raten (xxl/raten.js) und für viele Stücke, die sich keine Ecke teilen (Brücke, Pfosten, Lichtmasten):
+ * stuecke ist eine Liste von Teilelisten, jede wird für sich verschmolzen, am Ende kommen alle hintereinander in eine
+ * Geometrie. Ergebnis wie bei fuse (null, wenn es keine Teile gibt).
+ */
+export function* fuseRaten(stuecke) {
+  const list = [];
+  for (const teile of stuecke) {
+    // (zwei Kennungen zieht fuse für das Ganze, unten: Die Zufallsfolge des Spiels läuft wie mit einem fuse)
+    const g = ohneWurf(() => fuse(teile));
+    if (g) list.push(g);
+    yield;
+  }
+  if (!list.length) return null;
+  THREE.MathUtils.generateUUID();
+  const out = new THREE.BufferGeometry();
+  const n = list.reduce((a, g) => a + g.attributes.position.count, 0);
+  for (const k of Object.keys(list[0].attributes)) {
+    const sz = list[0].attributes[k].itemSize;
+    const arr = new Float32Array(n * sz);
+    let at = 0;
+    for (const g of list) {
+      arr.set(g.attributes[k].array, at);
+      at += g.attributes[k].array.length;
+    }
+    out.setAttribute(k, new THREE.BufferAttribute(arr, sz));
+  }
+  const ix = new (n > 65535 ? Uint32Array : Uint16Array)(list.reduce((a, g) => a + g.index.count, 0));
+  let at = 0;
+  let ab = 0;
+  for (const g of list) {
+    const I = g.index.array;
+    for (let i = 0; i < I.length; i++) ix[at + i] = I[i] + ab;
+    at += I.length;
+    ab += g.attributes.position.count;
+  }
+  out.setIndex(new THREE.BufferAttribute(ix, 1));
+  out.computeBoundingBox();
+  out.computeBoundingSphere();
+  return out;
 }
 
 /**

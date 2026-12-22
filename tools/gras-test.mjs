@@ -412,12 +412,14 @@ for (let halt = 0; halt < 30; halt++) {
     falsch.push(`${wo} ${key} auf ${f ? f[1].name || f[1].parent?.name || f[1].material.type : 'nichts'}`);
   }
 
-  // In den Äckern an der Autobahn wächst keins, auch nicht am Rand
+  // In den Äckern an der Autobahn wächst keins, auch nicht am Rand (genau auf der Grenze darf eins stehen: Seine Lage ist
+  // eine float32-Zahl, sie stimmt nur auf Bruchteile eines Millimeters)
+  const g = 1e-3;
   for (const b of alle) {
     if (b[6] !== X.view?.frame) continue;
     const k = Math.floor(b[4] / SEG);
     if (!plaene.has(k)) plaene.set(k, W.scenery.planFields(k));
-    if (plaene.get(k).some((f) => b[5] > f[0] && b[5] < f[1] && b[4] > f[2] && b[4] < f[3])) imAcker.push(`${wo} ${b[3]}`);
+    if (plaene.get(k).some((f) => b[5] > f[0] + g && b[5] < f[1] - g && b[4] > f[2] + g && b[4] < f[3] - g)) imAcker.push(`${wo} ${b[3]}`);
     else if (plaene.get(k).length) amAcker++;
   }
   plaene.clear();

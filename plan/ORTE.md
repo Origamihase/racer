@@ -18,6 +18,8 @@ Die Modelle sind für den Blick beim Vorbeifahren vereinfacht. Proportionen und 
 
 An 16 Orten zeigte der Brunnenplatz nur Häuserzeilen, Hallen oder Bäume. Dort steht jetzt ein Bauwerk, für das der Ort bekannt ist, im Spiel am rechten Rand des Platzes, weil der Wagen von dort kommt. Die Marktstände stehen vor den Häusern daneben. Die Kirchen sind in [ortsbild-kirchen.js](../src/world/kit/ortsbild-kirchen.js) gebaut, die anderen in [ortsbild-bauwerke.js](../src/world/kit/ortsbild-bauwerke.js). Kleine Denkmäler sind größer als in echt, Kirchtürme wie die übrigen Wahrzeichen niedriger, und die Kirchenschiffe sind verkürzt.
 
+Kommt eins davon ins Bild, fällt dem Chat etwas aus SkylineTV LIVE dazu ein. Die Zeilen stehen mit ihrer Quelle in [data-bauwerke-chat.js](../src/data-bauwerke-chat.js), geprüft werden sie in `bauwerkchat-test`.
+
 Beim Bau lag nur das Foto aus Bispingen vor. Die anderen Modelle folgen den Beschreibungen und Maßen in den Quellen und dem, was Codex auf den verlinkten Fotos gesehen und beschrieben hat ([erste acht](https://github.com/Origamihase/racer/issues/305#issuecomment-7962158590), [zweite acht](https://github.com/Origamihase/racer/issues/305#issuecomment-7963085267)). `ortsbilder-test` hält Umriss und markante Farben jedes Bauwerks fest, ein neues bekommt dort eine eigene Zeile.
 
 | Ort | Bauwerk | Angaben aus der Quelle | Ansicht auf Wikimedia Commons | Im Spiel |

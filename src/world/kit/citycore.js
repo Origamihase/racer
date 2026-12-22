@@ -17,7 +17,7 @@ import { GRUNDFELDER, SCHILD_FELDER } from './schilder.js';
 import { schriftTextur, sammleFelder } from '../../schrift.js';
 import { weich, formWert, sunUniforms, CLOUD, CURVE_KOERPER, CURVE_FUSS } from '../../curve.js';
 import { contactShadowTexture } from '../../textures.js';
-import { ohneWurf, keinWuerfel } from '../../util.js';
+import { amStueck, ohneWurf, keinWuerfel } from '../../util.js';
 
 export { PAL };
 
@@ -689,60 +689,71 @@ function scheiben(mat) {
 }
 
 /**
- * Grundfelder der Schilder in einem Baustein: je Ecke die Nummer in GRUNDFELDER, von 1 an gezählt (0: keines), oder null,
- * wenn er keines trägt. Einmal je Baustein gerechnet und an seiner Geometrie gemerkt (wie teilung).
+ * Grundfelder der Schilder in einem Baustein (geo: seine glänzenden Flächen), oder null, wenn er keines trägt:
+ * { nr: je Ecke die Nummer in GRUNDFELDER, von 1 an gezählt (0: keines), folge: die Nummern in der Reihenfolge der Ecken,
+ * lagen: wo sie in seinem eigenen Rahmen hängen, je Nummer { x, y, z (Mitte), w, h } in Metern }. Einmal je Baustein
+ * gerechnet und an seiner Geometrie gemerkt (wie teilung).
  */
 function grundfelder(geo) {
   if (geo.userData.grundfelder !== undefined) return geo.userData.grundfelder;
   const uv = geo.attributes.uv.array;
+  const P = geo.attributes.position.array;
   const rand = 0.25 / ATLAS;
   const felder = GRUNDFELDER.map(atlasUV);
   const nr = new Uint8Array(uv.length / 2);
-  let da = false;
-  for (let i = 0; i < nr.length; i++) {
-    const [u, v] = [uv[i * 2], uv[i * 2 + 1]];
-    const k = felder.findIndex(([u0, v0, u1, v1]) => u > u0 - rand && u < u1 + rand && v > v0 - rand && v < v1 + rand);
-    nr[i] = k + 1;
-    if (k >= 0) da = true;
-  }
-  geo.userData.grundfelder = da ? nr : null;
-  return geo.userData.grundfelder;
-}
-/**
- * Wo die Schilder eines Bausteins in seinem eigenen Rahmen hängen: je Grundfeld (Nummern wie grundfelder) { x, y, z (Mitte),
- * w, h } in Metern. Einmal je Baustein gerechnet, wie grundfelder.
- */
-function schildLagen(geo, nr) {
-  if (geo.userData.schildLagen) return geo.userData.schildLagen;
-  const P = geo.attributes.position.array;
   const box = [];
-  nr.forEach((k, i) => {
-    if (!k) return;
-    const b = (box[k] ??= [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]);
+  const folge = [];
+  let k = 0;
+  for (let i = 0; i < nr.length; i++) {
+    const u = uv[i * 2];
+    const v = uv[i * 2 + 1];
+    // (Scheiben, Rahmen und Türen: Ecke um Ecke derselbe weiße Fleck des Atlas)
+    if (!i || u !== uv[i * 2 - 2] || v !== uv[i * 2 - 1]) k = felder.findIndex((f) => u > f[0] - rand && u < f[2] + rand && v > f[1] - rand && v < f[3] + rand) + 1;
+    if (!k) continue;
+    nr[i] = k;
+    if (!box[k]) {
+      box[k] = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+      folge.push(k);
+    }
+    const b = box[k];
     for (let a = 0; a < 3; a++) {
       b[a] = Math.min(b[a], P[i * 3 + a]);
       b[a + 3] = Math.max(b[a + 3], P[i * 3 + a]);
     }
-  });
-  geo.userData.schildLagen = box.map(([x0, y0, z0, x1, y1, z1]) => ({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: (z0 + z1) / 2, w: x1 - x0, h: y1 - y0 }));
-  return geo.userData.schildLagen;
+  }
+  const lagen = box.map(([x0, y0, z0, x1, y1, z1]) => ({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: (z0 + z1) / 2, w: x1 - x0, h: y1 - y0 }));
+  geo.userData.grundfelder = folge.length ? { nr, folge, lagen } : null;
+  return geo.userData.grundfelder;
 }
 const KINO = GRUNDFELDER.indexOf('cinema') + 1;
 /**
- * Verschiebung im Atlas je Grundfeld des Bausteins geo (nr: grundfelder): [du, dv] zu dem Feld, das schild(grundfeld, film,
+ * Verschiebung im Atlas je Grundfeld eines Bausteins (gf: grundfelder): [du, dv] zu dem Feld, das schild(grundfeld, film,
  * lage) nennt. Alle Felder einer Gruppe sind gleich groß, deshalb genügt eine Verschiebung. Plakate an einem Haus mit
  * Kinoschild kündigen Filme an.
  */
-function schildVersatz(geo, nr, schild) {
+function schildVersatz(gf, schild) {
   const out = [];
-  const film = nr.includes(KINO);
-  for (const k of nr) {
-    if (!k || out[k]) continue;
+  const film = gf.folge.includes(KINO);
+  for (const k of gf.folge) {
     const alt = cells.get(GRUNDFELDER[k - 1]);
-    const neu = cells.get(schild(GRUNDFELDER[k - 1], film, schildLagen(geo, nr)[k]));
+    const neu = cells.get(schild(GRUNDFELDER[k - 1], film, gf.lagen[k]));
     out[k] = [(neu.x - alt.x) / ATLAS, (alt.y - neu.y) / ATLAS];
   }
   return out;
+}
+/**
+ * Was ein Baustein (g: Ergebnis von kit.geo) zum Verschmelzen braucht, vorab rechnen, in Teilen: seine geteilten Ecken
+ * (teilung), seine Hülle (koerper) und, wenn sie sich tauschen lassen (schilder), die Grundfelder seiner Schilder.
+ * composeGeo kopiert dann nur noch.
+ */
+export function* vorrechnen(g, schilder = true) {
+  for (const t of [g.tint, g.fixed, g.gloss, g.water, g.light, g.roof]) {
+    if (!t) continue;
+    yield* teilungRaten(t);
+    if (!t.boundingBox) t.computeBoundingBox();
+    if (schilder && t === g.gloss) grundfelder(t);
+    yield;
+  }
 }
 
 let atlasTex = null;
@@ -1067,6 +1078,56 @@ function roundRing(w, d, r, seg) {
   return out;
 }
 
+/**
+ * Länge des Vektors (x, y, z), Bit für Bit wie Math.hypot in V8 (durch die größte Seite geteilt, mit Ausgleich summiert),
+ * nur ohne dessen Zwischenliste: Beim Bau der Bausteine kostete sie mehr Zeit als alles andere.
+ */
+function laenge(x, y, z) {
+  const a = Math.abs(x);
+  const b = Math.abs(y);
+  const c = Math.abs(z);
+  const max = a > b ? (a > c ? a : c) : b > c ? b : c;
+  if (!(max > 0)) return x + y + z; // 0 oder NaN
+  const u = a / max;
+  const v = b / max;
+  const w = c / max;
+  const uv = u * u + v * v;
+  return Math.sqrt(uv + (w * w - (uv - u * u - v * v))) * max;
+}
+
+/**
+ * Kasten und Hüllkugel der Geometrie g, dieselben wie computeBoundingBox und computeBoundingSphere von three.js, in einem
+ * Zug über die Ecken.
+ */
+export function huelle(g) {
+  const P = g.attributes.position.array;
+  const lo = [Infinity, Infinity, Infinity];
+  const hi = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < P.length; i++) {
+    const v = P[i];
+    const a = i % 3;
+    if (v < lo[a]) lo[a] = v;
+    if (v > hi[a]) hi[a] = v;
+  }
+  g.boundingBox = new THREE.Box3(new THREE.Vector3(...lo), new THREE.Vector3(...hi));
+  const c = g.boundingBox.getCenter(new THREE.Vector3());
+  let r2 = 0;
+  for (let i = 0; i < P.length; i += 3) {
+    const x = c.x - P[i];
+    const y = c.y - P[i + 1];
+    const z = c.z - P[i + 2];
+    const d = x * x + y * y + z * z;
+    if (d > r2) r2 = d;
+  }
+  g.boundingSphere = new THREE.Sphere(c, Math.sqrt(r2));
+}
+
+// Listen eines Eimers und ihre Zahlen je Ecke: Ort, Normale, Farbe, cwForm, Atlas, Strömung und ihre Art. Ist ein Bau
+// fertig, nimmt der nächste sie wieder (VORRAT, je Art des Eimers; die ganz großen nicht), statt neue wachsen zu lassen
+const LISTEN = { p: 3, n: 3, c: 3, f: 1, uv: 2, fl: 4, kd: 1 };
+const VORRAT = {};
+const VORRAT_ECKEN = 24000;
+
 /** Ein Eimer: sammelt Dreiecke (Ort, Normale, Farbe, bei G auch Atlas-Koordinaten, bei W die Angaben zur Bewegung). */
 class Part {
   constructor(bau, withUv, withFlow = false, gefiltert = false, matt = false) {
@@ -1074,15 +1135,48 @@ class Part {
     // Farben dieses Eimers laufen durch den Stilfilter (nicht bei T und R: dort steht Weiß als Faktor der
     // Instanzfarbe; nicht bei W und L: Wasser und Lichter behalten ihre Farbe)
     this.stil = gefiltert;
-    this.p = [];
-    this.n = [];
-    this.c = [];
+    this.ecken = 0;
     // was das matte Material zeichnet (T, F, R), trägt cwForm (curve.js WEICH): Höhe über dem Fuß in Bandbreiten des
     // Kontakt-AO (Bau.band) und das Kennzeichen organischer Formen (Bau.weich)
-    this.f = matt ? [] : null;
-    this.uv = withUv ? [] : null;
-    this.fl = withFlow ? [] : null;
-    this.kd = withFlow ? [] : null;
+    this.vorrat = VORRAT[`${withUv} ${withFlow} ${matt}`] ??= [];
+    const leer = new Float32Array(0);
+    // platz: so viele Ecken passen hinein, ehe sie wachsen (raum); Orte doppelt genau (vorbau misst an ihnen)
+    this.roh = this.vorrat.pop() ?? { platz: 0, p: new Float64Array(0), n: leer, c: leer, f: matt ? leer : null, uv: withUv ? leer : null, fl: withFlow ? leer : null, kd: withFlow ? leer : null };
+  }
+
+  /** Fertig (Bau.done): Die Listen gehen zurück in den Vorrat. */
+  gib() {
+    if (this.roh.platz <= VORRAT_ECKEN) this.vorrat.push(this.roh);
+    this.roh = null;
+  }
+
+  /** Eine Liste (LISTEN), so weit sie gefüllt ist, oder null. */
+  liste(k) {
+    return this.roh[k] && this.roh[k].subarray(0, this.ecken * LISTEN[k]);
+  }
+  get p() {
+    return this.liste('p');
+  }
+  get c() {
+    return this.liste('c');
+  }
+  get uv() {
+    return this.liste('uv');
+  }
+
+  /** Platz für n weitere Ecken schaffen; Ergebnis: die Listen. */
+  raum(n) {
+    const { roh } = this;
+    if (this.ecken + n > roh.platz) {
+      roh.platz = Math.max(this.ecken + n, 2 * roh.platz, 1500);
+      for (const k in LISTEN) {
+        const alt = this.liste(k);
+        if (!alt) continue;
+        roh[k] = new alt.constructor(roh.platz * LISTEN[k]);
+        roh[k].set(alt);
+      }
+    }
+    return roh;
   }
 
   /**
@@ -1093,7 +1187,7 @@ class Part {
   _tris(P, N, idx, col, o, K, UV, FL) {
     // b.recol: Farben beim Bauen umfärben (Ortsbrunnen: Stein der Gegend, Figur in Bronze oder Gold; nie das Wasser)
     const rc = this.bau.recol;
-    const c = rc && !this.fl && typeof col === 'number' ? rc(col) : col;
+    const c = rc && !this.roh.fl && typeof col === 'number' ? rc(col) : col;
     // Schrift und Zeichen aus dem Atlas (UV) bleiben, wie sie sind: Weiß ist dort der Faktor der Textur
     const rgb = lin(this.stil && !UV ? stil(c) : c);
     const B = this.bau;
@@ -1121,9 +1215,11 @@ class Part {
     const flip = B.flip;
     const kind = (o && o.kind) || 0;
     const flow = o && o.flow;
+    const L = this.raum(idx.length);
     // Glas (o.glas: welche Scheibe; false: keins; sonst sagt es die Farbe)
-    const glas = this.uv && !this.fl && !UV && o?.glas !== false && (o?.glas !== undefined || GLAS.has(col)) ? glasV(o?.glas ?? Math.round((P[0] + e[12]) * 3.7) + Math.round((P[1] + e[13]) * 2.3)) : WHITE_V;
+    const glas = L.uv && !L.fl && !UV && o?.glas !== false && (o?.glas !== undefined || GLAS.has(col)) ? glasV(o?.glas ?? Math.round((P[0] + e[12]) * 3.7) + Math.round((P[1] + e[13]) * 2.3)) : WHITE_V;
     const noShade = !!(o && o.flat);
+    let ecke = this.ecken;
     for (let t = 0; t < idx.length; t += 3) {
       const ia = idx[t] * 3;
       let ib = idx[t + 1] * 3;
@@ -1137,7 +1233,7 @@ class Part {
       let fx = uy * vz - uz * vy;
       let fy = uz * vx - ux * vz;
       let fz = ux * vy - uy * vx;
-      const fl = Math.hypot(fx, fy, fz);
+      const fl = laenge(fx, fy, fz);
       if (fl < 1e-10) continue; // entartet (z. B. Spitze eines Kegels)
       fx /= fl;
       fy /= fl;
@@ -1157,36 +1253,48 @@ class Part {
         const ny = N ? N[i + 1] : fy;
         const nz = N ? N[i + 2] : fz;
         const Y = e[1] * x + e[5] * y + e[9] * z + e[13];
-        let NX = q[0] * nx + q[3] * ny + q[6] * nz;
-        let NY = q[1] * nx + q[4] * ny + q[7] * nz;
-        let NZ = q[2] * nx + q[5] * ny + q[8] * nz;
-        const nl = Math.hypot(NX, NY, NZ) || 1;
+        const NX = q[0] * nx + q[3] * ny + q[6] * nz;
+        const NY = q[1] * nx + q[4] * ny + q[7] * nz;
+        const NZ = q[2] * nx + q[5] * ny + q[8] * nz;
+        const nl = laenge(NX, NY, NZ) || 1;
         let k = noShade ? k0 : k0 * B.shade(Y);
-        if (this.f) this.f.push(formWert(noShade || !B.band ? null : Y / B.band, B.weich));
+        if (L.f) L.f[ecke] = formWert(noShade || !B.band ? null : Y / B.band, B.weich);
         // Flächen, die nach unten schauen, bekommen nur Bodenlicht (Himmelslicht von unten und das Licht vom
         // sonnigen Pflaster, siehe SOFT_GLSL): etwas aufhellen, damit Balkone, Markisen und Traufen nicht absaufen
         if (NY < -0.5 * nl && !noShade) k *= 1 + 1.1 * (-NY / nl - 0.5);
         if (K) k *= K[i / 3];
         if (yd) k *= g0 + (g1 - g0) * Math.min(1, Math.max(0, (y - ya) * yd));
-        this.p.push(e[0] * x + e[4] * y + e[8] * z + e[12], Y, e[2] * x + e[6] * y + e[10] * z + e[14]);
-        this.n.push(NX / nl, NY / nl, NZ / nl);
-        this.c.push(rgb[0] * k, rgb[1] * k, rgb[2] * k);
-        if (this.uv) {
-          if (UV) this.uv.push(UV[(i / 3) * 2], UV[(i / 3) * 2 + 1]);
-          else this.uv.push(o?.licht ? FENSTER_U : WHITE_U, glas);
+        const a = ecke * 3;
+        L.p[a] = e[0] * x + e[4] * y + e[8] * z + e[12];
+        L.p[a + 1] = Y;
+        L.p[a + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+        L.n[a] = NX / nl;
+        L.n[a + 1] = NY / nl;
+        L.n[a + 2] = NZ / nl;
+        L.c[a] = rgb[0] * k;
+        L.c[a + 1] = rgb[1] * k;
+        L.c[a + 2] = rgb[2] * k;
+        if (L.uv) {
+          L.uv[ecke * 2] = UV ? UV[(i / 3) * 2] : o?.licht ? FENSTER_U : WHITE_U;
+          L.uv[ecke * 2 + 1] = UV ? UV[(i / 3) * 2 + 1] : glas;
         }
-        if (this.fl) {
+        if (L.fl) {
           const f = FL || flow;
           const fo = FL ? (i / 3) * 4 : 0;
-          if (!f) this.fl.push(0, 0, 0, 0);
-          else if (kind >= 2) {
-            // Geschwindigkeiten drehen sich mit dem Bauteil
-            this.fl.push(e[0] * f[fo] + e[4] * f[fo + 1] + e[8] * f[fo + 2], e[1] * f[fo] + e[5] * f[fo + 1] + e[9] * f[fo + 2], e[2] * f[fo] + e[6] * f[fo + 1] + e[10] * f[fo + 2], f[fo + 3]);
-          } else this.fl.push(f[fo], f[fo + 1], f[fo + 2], f[fo + 3]);
-          this.kd.push(kind);
+          const b = ecke * 4;
+          if (!f) L.fl.fill(0, b, b + 4);
+          else {
+            // Geschwindigkeiten (kind ab 2) drehen sich mit dem Bauteil
+            const dreht = kind >= 2;
+            for (let j = 0; j < 3; j++) L.fl[b + j] = dreht ? e[j] * f[fo] + e[4 + j] * f[fo + 1] + e[8 + j] * f[fo + 2] : f[fo + j];
+            L.fl[b + 3] = f[fo + 3];
+          }
+          L.kd[ecke] = kind;
         }
+        ecke++;
       }
     }
+    this.ecken = ecke;
     return this;
   }
 
@@ -1207,6 +1315,8 @@ class Part {
     const N = g.attributes.normal.array;
     const C = g.attributes.color.array;
     const n = g.index ? g.index.count : g.attributes.position.count;
+    const L = this.raum(n);
+    let ecke = this.ecken;
     for (let t = 0; t < n; t += 3) {
       for (let s = 0; s < 3; s++) {
         const k = t + (s === 0 ? 0 : (s === 1) !== B.flip ? 1 : 2);
@@ -1218,19 +1328,29 @@ class Part {
         const NX = q[0] * N[i] + q[3] * N[i + 1] + q[6] * N[i + 2];
         const NY = q[1] * N[i] + q[4] * N[i + 1] + q[7] * N[i + 2];
         const NZ = q[2] * N[i] + q[5] * N[i + 1] + q[8] * N[i + 2];
-        const nl = Math.hypot(NX, NY, NZ) || 1;
+        const nl = laenge(NX, NY, NZ) || 1;
         const sh = B.shade(Y);
-        this.p.push(e[0] * x + e[4] * y + e[8] * z + e[12], Y, e[2] * x + e[6] * y + e[10] * z + e[14]);
-        this.n.push(NX / nl, NY / nl, NZ / nl);
-        this.c.push(C[i] * sh, C[i + 1] * sh, C[i + 2] * sh);
-        if (this.f) this.f.push(formWert(B.band ? Y / B.band : null, form));
-        if (this.uv) this.uv.push(WHITE_U, g.userData.glas ? glasV(GLAS_GERADE) : WHITE_V);
-        if (this.fl) {
-          this.fl.push(0, 0, 0, 0);
-          this.kd.push(0);
+        const a = ecke * 3;
+        L.p[a] = e[0] * x + e[4] * y + e[8] * z + e[12];
+        L.p[a + 1] = Y;
+        L.p[a + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+        L.n[a] = NX / nl;
+        L.n[a + 1] = NY / nl;
+        L.n[a + 2] = NZ / nl;
+        for (let j = 0; j < 3; j++) L.c[a + j] = C[i + j] * sh;
+        if (L.f) L.f[ecke] = formWert(B.band ? Y / B.band : null, form);
+        if (L.uv) {
+          L.uv[ecke * 2] = WHITE_U;
+          L.uv[ecke * 2 + 1] = g.userData.glas ? glasV(GLAS_GERADE) : WHITE_V;
         }
+        if (L.fl) {
+          L.fl.fill(0, ecke * 4, ecke * 4 + 4);
+          L.kd[ecke] = 0;
+        }
+        ecke++;
       }
     }
+    this.ecken = ecke;
     return this;
   }
 
@@ -1798,19 +1918,12 @@ class Part {
   }
 
   geometry() {
-    if (!this.p.length) return null;
+    if (!this.ecken) return null;
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
-    if (this.f) g.setAttribute('cwForm', new THREE.Float32BufferAttribute(this.f, 1));
-    if (this.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
-    if (this.fl) {
-      g.setAttribute('aFlow', new THREE.Float32BufferAttribute(this.fl, 4));
-      g.setAttribute('aKind', new THREE.Float32BufferAttribute(this.kd, 1));
+    for (const [name, k] of [['position', 'p'], ['normal', 'n'], ['color', 'c'], ['cwForm', 'f'], ['uv', 'uv'], ['aFlow', 'fl'], ['aKind', 'kd']]) {
+      if (this.roh[k]) g.setAttribute(name, new THREE.Float32BufferAttribute(this.liste(k), LISTEN[k]));
     }
-    g.computeBoundingBox();
-    g.computeBoundingSphere();
+    huelle(g);
     return g;
   }
 }
@@ -2286,7 +2399,7 @@ export class Bau {
     return this;
   }
 
-  /** Geometrien und Maße des fertigen Bausteins. */
+  /** Geometrien und Maße des fertigen Bausteins; danach ist der Bau zu Ende (Part.gib). */
   done(info) {
     const tint = this.T.geometry();
     const fixed = this.F.geometry();
@@ -2294,10 +2407,11 @@ export class Bau {
     const water = this.W.geometry();
     const light = this.L.geometry();
     const roof = this.R.geometry();
-    const tris = (this.T.p.length + this.F.p.length + this.G.p.length + this.W.p.length + this.L.p.length + this.R.p.length) / 9;
+    const tris = (this.T.ecken + this.F.ecken + this.G.ecken + this.W.ecken + this.L.ecken + this.R.ecken) / 3;
     // Strahlen (Part.jet): wie viele, und wie hoch das Wasser am höchsten steht (Meter über dem Boden des Bausteins)
     const jets = this.jets.length ? { n: this.jets.length, top: Math.max(...this.jets) } : null;
     const vor = VOR_KINDS.has(info.kind) ? this.vorbau() : null;
+    for (const eimer of [this.T, this.F, this.G, this.W, this.L, this.R]) eimer.gib();
     return { tint, fixed, gloss, water, light, roof, info: { ...info, tris, ...(jets ? { jets } : {}), ...(vor ? { vor } : {}) } };
   }
 
@@ -2360,6 +2474,8 @@ function koerper(geo, s) {
 // cwFussA: x um CURVE_FUSS versetzt (curve.js), 0 heißt „kein Körper“
 const FUSS_AB = CURVE_FUSS / 2;
 const TEIL_ATTR = ['position', 'normal', 'color', 'cwForm', 'uv', 'aFlow', 'aKind'];
+// So viele Ecken nimmt sich ein Teil beim Teilen (teilungRaten, rund zwei Millisekunden) und beim Verschmelzen (geoRaten)
+const ECKEN_RATE = 12000;
 
 /**
  * Geteilte Ecken eines Bausteins (Ausbaustufe „Stylized 3D“, Paket B9; Michaels Regel vom 12.12.: der Adreno rechnet
@@ -2368,7 +2484,9 @@ const TEIL_ATTR = ['position', 'normal', 'color', 'cwForm', 'uv', 'aFlow', 'aKin
  * uniq: Nummern der behaltenen Ecken der Quelle, ecke: je Ecke eines Dreiecks ihr Platz in uniq. Einmal je Baustein
  * gerechnet (der Baukasten teilt seine Geometrien) und an ihr gemerkt.
  */
-export function teilung(geo) {
+export const teilung = (geo) => geo.userData.teil ?? amStueck(teilungRaten(geo));
+/** teilung in Teilen (xxl/raten.js): ein großer Brunnen hat bis zu 100.000 Ecken. */
+export function* teilungRaten(geo) {
   if (geo.userData.teil) return geo.userData.teil;
   const n = geo.attributes.position.count;
   let teil;
@@ -2383,30 +2501,38 @@ export function teilung(geo) {
     const cap = 1 << Math.ceil(Math.log2(n * 2 + 2));
     const tafel = new Int32Array(cap).fill(-1);
     const uniq = new Int32Array(n);
-    let nu = 0;
     const ecke = new Uint32Array(n);
     const gleich = (i, j) => {
       for (const [u, sz] of bits) for (let k = 0; k < sz; k++) if (u[i * sz + k] !== u[j * sz + k]) return false;
       return true;
     };
-    for (let i = 0; i < n; i++) {
-      let h = 2166136261;
-      for (const [u, sz] of bits) for (let k = 0; k < sz; k++) h = Math.imul(h ^ u[i * sz + k], 16777619);
-      let slot = (h >>> 0) & (cap - 1);
-      for (;;) {
-        const p = tafel[slot];
-        if (p < 0) {
-          tafel[slot] = nu;
-          uniq[nu] = i;
-          ecke[i] = nu++;
-          break;
+    // die Ecken von i bis ende; nu: so viele sind schon behalten
+    const suche = (i, ende, nu) => {
+      for (; i < ende; i++) {
+        let h = 2166136261;
+        for (const [u, sz] of bits) for (let k = 0; k < sz; k++) h = Math.imul(h ^ u[i * sz + k], 16777619);
+        let slot = (h >>> 0) & (cap - 1);
+        for (;;) {
+          const p = tafel[slot];
+          if (p < 0) {
+            tafel[slot] = nu;
+            uniq[nu] = i;
+            ecke[i] = nu++;
+            break;
+          }
+          if (gleich(uniq[p], i)) {
+            ecke[i] = p;
+            break;
+          }
+          slot = (slot + 1) & (cap - 1);
         }
-        if (gleich(uniq[p], i)) {
-          ecke[i] = p;
-          break;
-        }
-        slot = (slot + 1) & (cap - 1);
       }
+      return nu;
+    };
+    let nu = 0;
+    for (let i = 0; i < n; i += ECKEN_RATE) {
+      if (i) yield;
+      nu = suche(i, Math.min(n, i + ECKEN_RATE), nu);
     }
     teil = { uniq: uniq.slice(0, nu), ecke };
   }
@@ -2422,7 +2548,9 @@ export function teilung(geo) {
  * (teilung), dieselben Dreiecke in derselben Reihenfolge; teilen: false baut wie vorher ohne Index (die Gehenden
  * verschieben ihre Ecken Bild für Bild einzeln, walkers.js).
  */
-export function composeGeo(items, { teilen = true } = {}) {
+export const composeGeo = (items, opts) => amStueck(geoRaten(items, opts));
+/** composeGeo in Teilen: ein Generator, der zwischendurch das Bild weiterlaufen lässt (xxl/raten.js) und dasselbe ergibt. */
+export function* geoRaten(items, { teilen = true } = {}) {
   const ecken = (g) => (g ? (teilen ? teilung(g).uniq.length : g.attributes.position.count) : 0);
   const spitzen = (g) => (g ? (teilen ? teilung(g).ecke.length : g.attributes.position.count) : 0);
   const zahl = { M: [0, 0], G: [0, 0], W: [0, 0], L: [0, 0] };
@@ -2464,8 +2592,9 @@ export function composeGeo(items, { teilen = true } = {}) {
     const src = teil ? teil.uniq : null;
     const n = src ? src.length : P.length / 3;
     const UV = dst.uv ? geo.attributes.uv.array : null;
-    const GF = dst === G && it.schild ? grundfelder(geo) : null;
-    const versatz = GF ? schildVersatz(geo, GF, it.schild) : null;
+    const gf = dst === G && it.schild ? grundfelder(geo) : null;
+    const GF = gf ? gf.nr : null;
+    const versatz = gf ? schildVersatz(gf, it.schild) : null;
     const CF = dst.f && geo.attributes.cwForm ? geo.attributes.cwForm.array : null;
     const leer = dst.f && !CF ? formWert(null, false) : 0;
     const FL = dst.fl ? geo.attributes.aFlow.array : null;
@@ -2523,6 +2652,8 @@ export function composeGeo(items, { teilen = true } = {}) {
     }
     dst.i += n;
   };
+  yield;
+  let stand = 0;
   for (const it of items) {
     put(M, it.g.tint, it, lin(stil(it.tint ?? (it.g.info.tints ? it.g.info.tints[0] : 0xffffff), BAUTEN.has(it.g.info.kind))));
     put(M, it.g.fixed, it, ONE);
@@ -2530,6 +2661,10 @@ export function composeGeo(items, { teilen = true } = {}) {
     put(G, it.g.gloss, it, ONE);
     put(Wt, it.g.water, it, ONE);
     put(L, it.g.light, it, ONE);
+    const n = M.i + G.i + Wt.i + L.i;
+    if (n - stand < ECKEN_RATE) continue;
+    stand = n;
+    yield;
   }
   const geo = (d) => {
     if (!d.i) return null;
@@ -2545,8 +2680,7 @@ export function composeGeo(items, { teilen = true } = {}) {
       g.setAttribute('aKind', new THREE.BufferAttribute(d.kd, 1));
     }
     if (d.ix) g.setIndex(new THREE.BufferAttribute(d.ix, 1));
-    g.computeBoundingBox();
-    g.computeBoundingSphere();
+    huelle(g);
     // eigens für diesen Aufruf verschmolzen (anders als die geteilten Bausteine): siehe release()
     g.userData.merged = true;
     return g;
@@ -2557,7 +2691,12 @@ export function composeGeo(items, { teilen = true } = {}) {
     water.boundingSphere.radius += 6;
   }
   const tris = (zahl.M[1] + zahl.G[1] + zahl.W[1] + zahl.L[1]) / 3;
-  return { matte: geo(M), gloss: geo(G), water, light: geo(L), tris };
+  yield;
+  const matte = geo(M);
+  yield;
+  const gloss = geo(G);
+  yield;
+  return { matte, gloss, water, light: geo(L), tris };
 }
 
 // Weiche Bodenflecken (Stylized 3D, Paket B3, Kontakt-AO): unter Figuren, Bänken, Kübeln und Stämmen ein Fleck mit
@@ -2628,8 +2767,10 @@ export function fleckGeo(items) {
  * (fleckGeo, ein Netz mehr; nur für nahe Stufen). fleckItems: die Stücke für die Flecken, wenn items vorab Verschmolzenes
  * enthält (city.js, Stadttiefe), sonst items.
  */
-export function compose(core, items, { shadows = true, flecken = false, fleckItems = null } = {}) {
-  const geo = composeGeo(items);
+export const compose = (core, items, opts) => amStueck(composeRaten(core, items, opts));
+/** compose in Teilen (geoRaten). */
+export function* composeRaten(core, items, { shadows = true, flecken = false, fleckItems = null } = {}) {
+  const geo = yield* geoRaten(items);
   const group = new THREE.Group();
   const mesh = (g, mat, cast) => {
     if (!g) return;

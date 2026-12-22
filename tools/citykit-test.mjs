@@ -882,19 +882,14 @@ const { Towns } = await import('../src/world/xxl/towns.js');
   const sh = { a: -120, b: 0.348 };
   const shear = new Map([[7, sh]]);
   let s = S0 - 1700;
-  // weit voraus: der Plan steht nach einigen Bildern (Raten von PLAN_MS je Bild, der Baukasten der Welt misst seine
-  // Bausteine erst noch). Wie viele Bilder, hängt an der Uhr der Maschine: lokal um 20, auf dem CI-Läufer mehr. Fest
-  // ist nur, dass jede Rate mindestens einen neuen Baustein schafft (city.js planTown) – die Grenze ist darum die Zahl
-  // der Bausteine im Baukasten, nicht eine Zahl von Bildern. (Bis 14.12.2026 waren es 400 Bilder; in der Nacht zum
-  // 12.12. reichten sie dem Läufer der Rüttel-Probe nicht, Code-Audit 6, Befund 4. Davor 40, bis B8/B9.)
-  const RIEGEL = ['town', 'street', 'fountains', 'people', 'landmarks', 'rest', 'terminal', 'modellstadt'].reduce((a, k) => a + towns.kit[k].list().length, 0) + 1;
-  let raten = 0;
-  for (; raten < RIEGEL && !towns.of(sec); raten++) towns.update(s, shear, 0, 0);
-  xxl.raten = raten;
-  xxl.riegel = RIEGEL;
+  // weit voraus: Hat das Bild Zeit genug, steht das Gerüst im ersten, danach kommt je Bild ein Stück dazu. Wie der Ort in
+  // Raten wächst, wenn die Zeit nicht reicht, prüft tools/ortsraten-test.mjs mit gestellter Uhr (hier hinge es an der
+  // Maschine: Bis 14.12.2026 waren 400 Bilder die Grenze, dem Läufer der Rüttel-Probe reichten sie nicht)
+  towns.raten.ms = Infinity;
+  towns.update(s, shear, 0, 0);
   const t = towns.of(sec);
   ok(t && root.children.includes(t.group) && !t.group.visible && t.group.pendingFar > 0 && t.group.pending > t.group.pendingFar, 'XXL-Ort: nicht angelegt');
-  ok(t && JSON.stringify(t.plan) === JSON.stringify(townPlan(city, sec)), 'XXL-Ort: in Raten anders geplant als am Stück');
+  ok(t && JSON.stringify(t.plan) === JSON.stringify(townPlan(city, sec)), 'XXL-Ort: in der Welt anders geplant als hier');
   const total = t.group.pending;
   const farN = t.group.pendingFar;
   const lods = [];
@@ -962,25 +957,6 @@ const { Towns } = await import('../src/world/xxl/towns.js');
   towns.reset();
   ok([...towns.kit.core.textKeep.values()].every((m, i) => m === keptBefore[i]) && towns.kit.core.textMats.size === texts0, 'XXL-Ort: beim zweiten Ort wächst der Vorrat der behaltenen Textmaterialien');
   xxl.parts = total;
-}
-
-// Plan in Raten (K.planTown mit budget, so plant die XXL-Welt weit voraus): ein frischer Baukasten kennt noch keine
-// Maße. Ohne Zeit (budget 0) schafft jeder Aufruf genau einen neuen Baustein und gibt null zurück, bis alle da sind;
-// der fertige Plan ist derselbe wie am Stück.
-{
-  const fresh = createCityKit(W);
-  const p = places.find((q) => q.name === 'Hanau') ?? places[0];
-  const opts = { len: townLen(p.pop), goal: 200 };
-  let calls = 0;
-  let plan = null;
-  while (!plan && calls < 1000) {
-    plan = fresh.planTown(p, { ...opts, budget: 0 });
-    calls++;
-  }
-  ok(plan && calls > 10, `Plan in Raten: nach ${calls} Aufrufen ${plan ? 'zu schnell fertig' : 'nicht fertig'}`);
-  ok(plan && JSON.stringify(plan) === JSON.stringify(city.planTown(p, opts)), 'Plan in Raten: anders als am Stück');
-  ok(JSON.stringify(fresh.planTown(p, { ...opts, budget: 0 })) === JSON.stringify(plan), 'Plan in Raten: mit bekannten Bausteinen nicht im ersten Aufruf fertig');
-  xxl.calls = calls;
 }
 
 // Gebaute Meshes gegen den Lageplan, je Größe ein Ort (dazu Frankfurt mit Skyline): die verschmolzenen Ortsstücke reichen
@@ -1220,7 +1196,7 @@ console.log(`Bausteine: ${blocks} Fassungen, Geometrie im Rahmen von info (Urspr
 }
 
 console.log('Zielbrunnen-Arten:', Object.entries(goalKinds).map(([k, v]) => `${k} ${v}`).join(', '));
-console.log(`Orte in der XXL-Welt: ${xxl.towns} mit Insel und als Startort, ${xxl.houses} Häuser, ${xxl.fountains} Brunnen, je einer davon das Ziel auf der Insel, ${xxl.posts} Ladesäulen mit Popcorn-Maschine, am Halt im Seitenfenster bei ${xxl.side.map((d) => d.toFixed(1)).join('–')}°; Lebenslauf: ${xxl.parts} Teile in Schritten gebaut, starr im gescherten Rahmen; Plan in Raten: ${xxl.calls} Aufrufe für Hanau, derselbe Plan; Frankfurt in der Welt nach ${xxl.raten} Bildern geplant (Riegel ${xxl.riegel})`);
+console.log(`Orte in der XXL-Welt: ${xxl.towns} mit Insel und als Startort, ${xxl.houses} Häuser, ${xxl.fountains} Brunnen, je einer davon das Ziel auf der Insel, ${xxl.posts} Ladesäulen mit Popcorn-Maschine, am Halt im Seitenfenster bei ${xxl.side.map((d) => d.toFixed(1)).join('–')}°; Lebenslauf: ${xxl.parts} Teile in Schritten gebaut, starr im gescherten Rahmen`);
 console.log('Hauptbrunnen der Orte (auf der Insel am Ziel):', Object.entries(islands).map(([k, v]) => `${k} ${v}`).join(', '));
 console.log(fails ? `${fails} FEHLER` : `Alles in Ordnung${ORTE.length ? ': jeder Ort hat mindestens einen Brunnen, frei sichtbar und beleuchtet' : ' (die Ortspläne prüfen citykit-orte1 bis -orte4)'}.`);
 process.exit(fails ? 1 : 0);

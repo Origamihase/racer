@@ -6,11 +6,12 @@ import * as THREE from 'three';
 import { W, LICHTKARTE } from '../../curve.js';
 import { GeoBuf, ASPHALT_TILE, markMaterial } from './roadkit.js';
 import { LAYER } from './ground.js';
-import { sweep, box, rod, bar, move, fuse, tone, blend } from '../kit/shapes.js';
+import { sweep, box, rod, bar, move, fuseRaten, tone, blend } from '../kit/shapes.js';
 import { makeKit } from '../kit/citycore.js';
 import { frei } from '../kit/stil.js';
 import { LICHT } from './lichtkarte.js';
 import { anschluesseOf, alongOf, DECK_Y, DAM, OPP_EDGE, CROSS_AB_GAP, WIDTH } from './anschlussplan.js';
+import { NAH } from './raten.js';
 
 /** So weit vor bzw. hinter dem Spieler wird eine Anlage gebaut bzw. behalten (Meter längs). */
 const BUILD_AHEAD = 2100;
@@ -483,6 +484,7 @@ export class Anschluesse {
   }
 
   drop(it) {
+    this.world.raten.lass(it.bau);
     if (it.group.parent) it.group.parent.remove(it.group);
     it.group.traverse((o) => {
       if (o.geometry) o.geometry.dispose();
@@ -504,9 +506,13 @@ export class Anschluesse {
       if (a.s0 > s + BUILD_AHEAD || a.s1 < s - KEEP_BEHIND) continue;
       const key = a.key + '@' + Math.round(a.sc);
       want.add(key);
+      const nah = a.s0 < s + NAH;
       const it = this.items.get(key);
-      if (!it) this.items.set(key, { frame: view.frame, group: this.build(a), plan: a });
-      else if (it.frame !== view.frame) it.frame = view.frame;
+      if (!it) this.items.set(key, this.build(a, view.frame, nah));
+      else {
+        it.frame = view.frame;
+        if (nah && it.bau.offen) this.world.raten.fertig(it.bau);
+      }
     }
     for (const [key, it] of this.items) {
       if (want.has(key)) continue;
@@ -553,11 +559,18 @@ export class Anschluesse {
     g.add(m);
   }
 
-  build(a) {
+  /** Die Anlage a anlegen: nah gleich ganz, sonst in Raten (raten.js). Zu sehen ist sie, wenn alles steht. */
+  build(a, frame, nah = true) {
+    const group = new THREE.Group();
+    group.name = 'XXL-Anschluss-' + a.form;
+    group.position.z = -a.sc;
+    group.userData.plan = a;
+    group.visible = false;
+    return { frame, group, plan: a, bau: this.world.raten.neu(this.bauen(a, group), nah) };
+  }
+
+  *bauen(a, g) {
     const mats = this.world.mats;
-    const g = new THREE.Group();
-    g.name = 'XXL-Anschluss-' + a.form;
-    g.position.z = -a.sc;
     const sRef = a.sc;
     const B = {
       asph: new GeoBuf(),
@@ -569,30 +582,43 @@ export class Anschluesse {
       posts: [],
     };
     const ctx = { sc: a.sc, x0: a.bridge.x0, x1: a.bridge.x1, kreuz: a.bridge.kreuz, yellow: a.yellow ? (a.cc === 'US' || a.cc === 'CA' || a.cc === 'MX' ? 'double' : 'dash') : null };
-    for (const c of a.strands) strandInto(B, c, sRef, ctx);
-    const parts = bridgeParts(a, B);
-    // Pfosten der Planken und Lichtmasten
+    for (const c of a.strands) {
+      strandInto(B, c, sRef, ctx);
+      yield;
+    }
+    // das Feste in Stücken, die für sich verschmelzen: die Brücke, Pfosten der Planken, Lichtmasten
+    const fest = [bridgeParts(a, B)];
+    yield;
     const post = box(0.1, 0.82, 0.08, { col: POST, ao: 0 });
-    for (const [x, y, s] of B.posts) parts.push(move(post, { at: [x, y, -(s - sRef)] }));
+    for (let i = 0; i < B.posts.length; i += 64) {
+      fest.push(B.posts.slice(i, i + 64).map(([x, y, s]) => move(post, { at: [x, y, -(s - sRef)] })));
+      yield;
+    }
     const licht = [];
     if (a.lamps.length) this.kit ??= makeKit(W, LEUCHTE);
-    for (const l of a.lamps) {
-      for (const p of lampParts(l, this.kit.geo('leuchte').gloss)) {
-        const da = { at: [p.at[0], p.at[1], -(p.at[2] - sRef)] };
-        parts.push(move(p.geo, da));
-        licht.push(move(p.licht, da));
+    for (let i = 0; i < a.lamps.length; i += 8) {
+      const maste = [];
+      const scheiben = [];
+      for (const l of a.lamps.slice(i, i + 8)) {
+        for (const p of lampParts(l, this.kit.geo('leuchte').gloss)) {
+          const da = { at: [p.at[0], p.at[1], -(p.at[2] - sRef)] };
+          maste.push(move(p.geo, da));
+          scheiben.push(move(p.licht, da));
+        }
       }
+      fest.push(maste);
+      licht.push(scheiben);
+      yield;
     }
-    this.addMesh(g, B.asph.build(), mats.asphalt, false);
-    this.addMesh(g, B.under.build(), mats.asphaltUnder, false);
-    this.addMesh(g, B.grass.build(), mats.grass, false);
-    this.addMesh(g, B.marks.build(), mats.mark, false);
-    this.addMesh(g, B.yellow.build(), this.yellow, false);
-    this.addMesh(g, B.rails.build(), mats.rail, false);
-    this.addMesh(g, B.deck.build(), this.mat, true);
-    this.addMesh(g, fuse(parts), this.mat, true);
-    if (licht.length) this.addMesh(g, fuse(licht), this.kit.glossy, false);
-    g.userData.plan = a;
-    return g;
+    for (const [buf, mat, cast] of [
+      [B.asph, mats.asphalt, false], [B.under, mats.asphaltUnder, false], [B.grass, mats.grass, false], [B.marks, mats.mark, false],
+      [B.yellow, this.yellow, false], [B.rails, mats.rail, false], [B.deck, this.mat, true],
+    ]) {
+      this.addMesh(g, buf.build(), mat, cast);
+      yield;
+    }
+    this.addMesh(g, yield* fuseRaten(fest), this.mat, true);
+    if (licht.length) this.addMesh(g, yield* fuseRaten(licht), this.kit.glossy, false);
+    g.visible = true;
   }
 }
