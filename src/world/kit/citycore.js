@@ -1674,6 +1674,7 @@ const GARDINE = 0xeee6d6;
 const ROLLO = 0xd9cdb4;
 const RAUM = mix(PAL.glassDark, 0x1c222b, 0.6);
 const LAIBUNG = 0x3b3a3c;
+const LICHT_AN = 3; // nachts brennt Licht in Fenstern mit fensterWahl darunter (drei von sieben), dazu in jedem Schaufenster
 const SOFFIT_DACH = 0x7d7064; // Untersicht der Haus-Dächer (Sattel- und Walmdach)
 // für die schlanke Hinterhaus-Form (haus-bau.js hinterhaus): dieselben Farben wie die Fenster der Häuser vorn
 export const FENSTER = { glas: PANE_A, raum: RAUM, gardine: GARDINE, rollo: ROLLO, laibung: LAIBUNG, untersicht: SOFFIT_DACH };
@@ -1813,8 +1814,7 @@ export class Bau {
     }
     if (this.lod === 0) return this.winA(x, y, w, h, o);
     // Fernform: Scheibe und flacher Rahmen aus vier Streifen (überlappt die Scheibe nicht, also flimmert nichts)
-    const hell = (Math.round(x * 7.3) + Math.round(y * 5.1)) % 3 === 0;
-    G.rect(x, y, 0.015, w, h, pc, { g: [1.12, 0.7], licht: hell });
+    G.rect(x, y, 0.015, w, h, pc, { g: [1.12, 0.7], licht: o.shop || this.fensterWahl(x, y) < LICHT_AN });
     G.rect(x, y + h, 0.015, w + 2 * fw, fw, fc);
     G.rect(x, y - fw, 0.015, w + 2 * fw, fw, fc);
     G.rect(x - w / 2 - fw / 2, y, 0.015, fw, h, fc);
@@ -1824,6 +1824,15 @@ export class Bau {
       for (const s of [-1, 1]) G.rect(x + s * (w / 2 + fw + sw / 2 + 0.03), y - fw, 0.015, sw, h + 2 * fw, o.shutter);
     }
     return this;
+  }
+
+  /**
+   * Was in einem Fenster ist, nach seinem Ort im Haus: 0 … 6. Darunter LICHT_AN: Nachts brennt Licht. Nah wie fern
+   * dieselbe Wahl, sonst gingen in einer ganzen Häuserzeile die Lichter um, sobald sie ihre Form wechselt (260 m).
+   */
+  fensterWahl(x, y) {
+    const e = this.m.elements;
+    return (((Math.round((e[12] + x) * 7.3) * 73856093) ^ (Math.round(y * 5.1) * 19349663) ^ (Math.round(e[14] * 7.3) * 83492791)) >>> 0) % 7;
   }
 
   /**
@@ -1837,8 +1846,7 @@ export class Bau {
     const fc = o.frame ?? PAL.frame;
     const fw = o.fw ?? 0.11;
     const out = 0.11;
-    const e = this.m.elements;
-    const wahl = (((Math.round((e[12] + x) * 7.3) * 73856093) ^ (Math.round(y * 5.1) * 19349663) ^ (Math.round(e[14] * 7.3) * 83492791)) >>> 0) % 7;
+    const wahl = this.fensterWahl(x, y);
     const dunkel = o.shop || wahl === 3;
     // große Fassaden (o.flat, Büro- und Wohnblöcke): ruhiger (Michael 13.12.), weniger Füllungen, weicher im Kontrast
     const ruhig = o.flat && !o.shop;
@@ -1846,7 +1854,7 @@ export class Bau {
     const raum = ruhig ? mix(RAUM, o.pane ?? PANE_A, 0.5) : RAUM;
     const rollo = ruhig ? mix(ROLLO, o.pane ?? PANE_A, 0.35) : ROLLO;
     const gardine = ruhig ? mix(GARDINE, o.pane ?? PANE_A, 0.35) : GARDINE;
-    G.rect(x, y, 0.012, w, h, dunkel ? raum : (o.pane ?? PANE_A), { g: o.shop ? [0.52, 1.65] : [1.5, 0.52], licht: o.shop || wahl < 3 });
+    G.rect(x, y, 0.012, w, h, dunkel ? raum : (o.pane ?? PANE_A), { g: o.shop ? [0.52, 1.65] : [1.5, 0.52], licht: o.shop || wahl < LICHT_AN });
     if (o.shop) {
       // Auslage: Regalbrett und drei Schattenrisse (Gläser, Tüten, Kisten) vor dem dunklen Raum
       G.rect(x, y + 0.42, 0.016, w - 0.1, 0.05, mix(fc, RAUM, 0.5));

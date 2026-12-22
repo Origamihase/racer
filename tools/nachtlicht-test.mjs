@@ -15,7 +15,7 @@ const ok = (cond, msg) => {
   checks++;
   if (!cond) {
     fails++;
-    console.error('  FEHLER: ' + msg);
+    if (fails <= 40) console.error('  FEHLER: ' + msg);
   }
 };
 const hell = (c) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
@@ -279,6 +279,23 @@ function materialien(o) {
     }
   }
   ok(laternen >= 8 && lampen > 100, `Nur ${lampen} Lampen, davon ${laternen} an Laternen, gefunden: Der Prüfstand sieht sie nicht mehr`);
+
+  // Fenster der Häuser: Nah und fern (ab 260 m, city.js FAR_AT) brennt in denselben Fenstern Licht. Die Fernform wählte
+  // nach einer anderen Regel: Beim Heranfahren ging in jeder Häuserzeile auf einen Schlag ein Teil der Lichter aus und
+  // ein anderer an, und alle Schaufenster wurden erst dann hell.
+  const town = kits.find(([n]) => n === 'town')[1];
+  const mitten = (g) => dreiecke(g?.gloss, 'gloss', true).filter((t) => t.lampe).map((t) => [0, 1, 2].map((k) => (t.q[0][k] + t.q[1][k] + t.q[2][k]) / 3));
+  const fehlt = (p, q) => p.filter((x) => !q.some((y) => Math.hypot(...minus(x, y)) < 0.03)).length;
+  let haeuser = 0;
+  for (const name of town.list()) {
+    if (!town.info(name).far) continue;
+    const nah = mitten(town.geo(name));
+    const weit = mitten(town.geo(name, true));
+    if (nah.length + weit.length) haeuser++;
+    const um = [fehlt(nah, weit), fehlt(weit, nah)];
+    ok(!um[0] && !um[1], `${name}: Beim Wechsel zur Nahform gehen ${um[0] / 2} Fenster an und ${um[1] / 2} aus`);
+  }
+  ok(haeuser > 500, `Nur ${haeuser} Häuser mit hellen Fenstern gefunden`);
 }
 
 // --- 5. Verkehr: vorn weiß, hinten rot ---------------------------------------------------------------------------------
