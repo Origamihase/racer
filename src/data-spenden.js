@@ -149,7 +149,7 @@ export const SPENDENZWECKE = [
  */
 export const SPENDENGRUESSE = [
   { t: 'Grüße an alle!', q: 'wiki:06.12.2018_Wattenscheid' },
-  { t: 'Danke für die tollen Streams. Weiter so!', q: 'wiki:24.01.2019_Uelzen' },
+  { t: 'Danke für die tollen Streams!', q: 'wiki:24.01.2019_Uelzen' },
   { t: 'mega stream heute, geile arbeit danke dir sehr', q: 'wiki:19.07.2018_Chiemsee' },
   // 155,00 €, nur drei Euro hinter dem Ort, der gewann
   { t: 'Weil es so geil ist', q: 'wiki:10.01.2019_Winter-Kampf_Folge_2' },
@@ -171,7 +171,7 @@ export const SPENDENGRUESSE = [
   { t: 'Ortsangabe war eine leere Angabe.', q: 'wiki:27.09.2018_Perth' },
   { t: 'Suchs dir aus, Adam', q: 'wiki:31.01.2019_Genf' },
   { t: 'Mir egal, wohin', q: 'wiki:23.05.2019_Freising' },
-  { t: 'Was mit Adam', q: 'wiki:27.06.2019_Kieler_Woche' },
+  { t: 'Ist mir latte', q: 'wiki:16.05.2019_Maidult_in_Regensburg' },
   { t: 'Random!', q: 'wiki:31.05.2018_Koblenz' },
   { t: 'Tortuga! Aarrr!', q: 'wiki:25.07.2019_Karlsruhe' },
   { t: 'MC Adam freestylet allein ohne Reime', q: 'wiki:04.07.2019_Heider_Marktfrieden' },

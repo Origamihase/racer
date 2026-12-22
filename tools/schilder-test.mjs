@@ -15,7 +15,8 @@
 //   6. Banner an den Brücken (scenery.js): lesbar, jede Brücke mit eigenem Tuch, beim Bemalen keine neue Textur.
 //   7. Fans mit Schild (people.js fanSign), nah wie fern: Vor dem Gesicht steht nichts, beide Fäuste greifen die Unterkante.
 //   8. Freie Sicht (haus-bau.js): In keinem Baustil steht vor einem Schild etwas vom selben Haus, nah wie fern, auch kein
-//      Pfeiler eines Laubengangs, keine Konsole eines Balkons und kein Balkenkopf.
+//      Pfeiler eines Laubengangs, keine Konsole eines Balkons und kein Balkenkopf. Wo kein Schild hängt, trägt den Balkon
+//      eine Reihe Konsolen ohne Lücke.
 import * as THREE from 'three';
 import { bildpruefer, messleinwand, schriftpruefer, ueber } from './lib/messleinwand.mjs';
 import { mulberry32 } from '../src/util.js';
@@ -343,6 +344,7 @@ const feldBei = (u, v) => RECHTECKE.find(([, [u0, v0, u1, v1]]) => u > u0 - 1e-5
   });
   const flaeche = (q) => Math.abs(q.reduce((s, [x, y], i) => s + x * q[(i + 1) % q.length][1] - y * q[(i + 1) % q.length][0], 0)) / 2;
   let zahl = 0;
+  let balkone = 0;
   const stile = new Set();
   for (const name of stadt.town.list()) {
     for (const fern of [false, true]) {
@@ -374,9 +376,24 @@ const feldBei = (u, v) => RECHTECKE.find(([, [u0, v0, u1, v1]]) => u > u0 - 1e-5
         }
         ok(zu < 1e-4, `${name} (${fern ? 'fern' : 'nah'}): Vor dem Schild ${k} steht etwas vom Haus (${Math.round(zu * 1e4)} cm²)`);
       }
+      if (fern || tafeln.size) continue;
+      // die Konsolen unter dem Holzbalkon, zu erkennen an ihrer Stirn (14 × 60 cm)
+      const mitten = new Set();
+      for (const t of teile) {
+        dreiecke(t, (p) => {
+          const [von, bis] = [Math.min, Math.max].map((f) => [0, 1, 2].map((k) => f(...p.map((q) => q[k]))));
+          if (bis[2] - von[2] < 1e-3 && Math.abs(bis[0] - von[0] - 0.14) < 1e-3 && Math.abs(bis[1] - von[1] - 0.6) < 1e-3) mitten.add(Math.round((von[0] + bis[0]) * 50) / 100);
+        });
+      }
+      if (!mitten.size) continue;
+      balkone++;
+      const reihe = [...mitten].sort((a, b) => a - b);
+      const luecke = Math.max(...reihe.slice(1).map((x, i) => x - reihe[i]));
+      ok(luecke < 3, `${name}: Unter dem Balkon fehlt eine Konsole, obwohl dort kein Schild hängt (${luecke.toFixed(1)} m Lücke)`);
     }
   }
   ok(zahl > 800 && stile.size > 20, `Freie Sicht: nur ${zahl} Schilder in ${stile.size} Baustilen gemessen`);
+  ok(balkone > 20, `Freie Sicht: nur ${balkone} Balkone ohne Laden gemessen`);
 }
 
 console.log(fails ? `\n${fails} von ${checks} Prüfungen fehlgeschlagen` : `Schilder der Orte: ${checks} Prüfungen bestanden (${LAEDEN.length} Läden, ${FILME.length} Filme, ${PLAKATE.length} Plakate, ${FANSCHILDER.length} Fan-Schilder, ${BANNER.length} Banner, ${ORTE.length} Orte)`);

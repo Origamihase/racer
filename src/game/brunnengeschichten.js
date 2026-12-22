@@ -25,7 +25,7 @@ export const GESCHICHTEN = {
     fakt: 'In Alfeld im Nürnberger Land wird der Dorfbrunnen ab Palmsonntag festlich geschmückt.',
   },
   'Alsfeld': {
-    mega: ['Grüße vom Grabbrunnen!', 'Hallo, Grabbrunnen!'],
+    mega: ['Grüße nach Alsfeld!', 'Hallo, Kugel da oben!'],
     chat: ['Schaut mal auf die Stützen am Rand'],
     omi: ['Die Kugel auf dem Pfeiler ist rund. Unten stützen schräge Beine den Brunnen.'],
     fakt: 'Am Alsfelder Grabbrunnen sitzen die Ausläufe einander gegenüber.',

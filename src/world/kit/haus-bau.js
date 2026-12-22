@@ -429,7 +429,7 @@ function stoop(b, x, dw, base) {
 
 /**
  * Holzbalkon über die ganze Front (Alpen): Boden, Brüstung mit Brettfugen, Konsolen, Blumenkasten. frei: So weit links und
- * rechts der Mitte steht keine Konsole – dort hängt das Ladenschild.
+ * rechts der Mitte steht keine Konsole – dort hängt das Ladenschild (0: kein Schild, alle Konsolen).
  */
 function balcony(b, w, y, jet, o, frei = 0) {
   const { F, G } = b;
@@ -447,7 +447,7 @@ function balcony(b, w, y, jet, o, frei = 0) {
     // (stehen: ihre Stellen aus house(), zwischen Fenstern und Tür darunter; ohne sie gleichmäßig verteilt)
     const nk = Math.max(2, Math.round(bw / 2.4) + 1);
     const stehen = o.stehen ?? Array.from({ length: nk }, (_, i) => -bw / 2 + 0.5 + (i * (bw - 1)) / (nk - 1));
-    for (const x of stehen) if (Math.abs(x) - 0.07 >= frei) F.box(Math.min(bw / 2 - 0.12, Math.max(0.12 - bw / 2, x)), y - 0.75, jet + 0.34, 0.14, 0.6, 0.68, col);
+    for (const x of stehen) if (!frei || Math.abs(x) - 0.07 >= frei) F.box(Math.min(bw / 2 - 0.12, Math.max(0.12 - bw / 2, x)), y - 0.75, jet + 0.34, 0.14, 0.6, 0.68, col);
   }
   if (o.flowers) {
     F.box(0, y + 0.95, jet + bd - 0.12, bw - 0.3, 0.2, 0.26, col);

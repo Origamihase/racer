@@ -277,7 +277,7 @@ export const ECHT = {
     fakt: 'Am Bad Windsheimer Weinmarkt steht seit 1904 eine Kopie der Figur Karls VI.',
   },
   'Baden-Baden': {
-    mega: ['Ab ins Paradies!', 'Hallo, Wasserkunstanlage Paradies!'],
+    mega: ['So viele Stufen, so viel Wasser!', 'Hallo, Grotte da oben!'],
     chat: ['Die vielen Stufen bis ins Tal!'],
     omi: ['Oben die Grotte mit ihren Bögen, unten ein halber Kreis. Dazwischen rauscht die Treppe.'],
     fakt: 'Das Paradies am Annaberg in Baden-Baden überwindet im Original vierzig Meter Höhenunterschied.',

@@ -231,7 +231,9 @@ export class StreamPart {
         this.stats.subs += gift ? e.count : 1;
         if (gift) this.fans.gifts[name] = (this.fans.gifts[name] || 0) + e.count;
         this.eco.donated(e.amount);
-        this.burst(gift ? CHAT.subGift : CHAT.sub, gift ? Math.min(3, 1 + e.count) : randInt(1, 2), 2.5);
+        // („Neues Abo!“ ruft der Chat nur zu einem neuen, „Verlängert!“ nur zu einer Verlängerung)
+        const rufe = gift ? CHAT.subGift : [...CHAT.sub, ...(e.kind === 'resub' ? CHAT.resub : CHAT.subNeu)];
+        this.burst(rufe, gift ? Math.min(3, 1 + e.count) : randInt(1, 2), 2.5);
         break;
       }
       case 'vip': {
@@ -333,11 +335,11 @@ export class StreamPart {
 
   /**
    * Der Ton des Chats folgt seiner Zufriedenheit – zufrieden klingt er öfter flott, unzufrieden ruft er nach Tempo
-   * (ZUFRIEDEN.happy/grumpy).
+   * (ZUFRIEDEN.happy/grumpy). Gut gelaunt ist er schon beim Start, das Tempo lobt er erst, wenn er etwas davon gesehen hat.
    */
   zufriedenPool() {
     const Z = this.zufrieden;
-    if (Z.value >= ZUFRIEDEN.happy) return chance(ZUFRIEDEN.happyShare) ? CHAT.flott : null;
+    if (Z.value >= ZUFRIEDEN.happy) return chance(ZUFRIEDEN.happyShare) && !this.fits('[start]') ? CHAT.flott : null;
     if (Z.value <= ZUFRIEDEN.grumpy) return chance(ZUFRIEDEN.grumpyShare) ? CHAT.schneller : null;
     return null;
   }

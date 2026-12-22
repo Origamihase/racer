@@ -940,7 +940,7 @@ export const ORT_DURCHSAGEN = {
   ],
   Kehrig: [
     { voice: 'kassandra', text: 'Flugsicherung: Kehrig meldet eine Drohne am Himmel. Sie ist nur geliehen.' },
-    { voice: 'karla', text: 'Von Kehrig aus haben wir Trier leider nie erreicht. Trier hat es überlebt.' },
+    { voice: 'karla', text: 'Von Kehrig aus haben wir Trier leider nie erreicht. Trier hat es verkraftet.' },
   ],
   'Key West': [
     { voice: 'kassandra', text: 'Hinweis: In Key West gehört der Brunnen den Katzen. Bitte hinten anstellen.' },
