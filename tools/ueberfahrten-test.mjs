@@ -18,13 +18,17 @@
 //  8. Jede Art (Fähre, Autozug, Eurotunnel, Luftfracht) sagt das Navi mit dem Namen der Karte an, die Fahrt setzt über,
 //     das Bild blendet am Übergang ab (auch ohne Wechsel der Fahrseite), und auf dem Ankunftsterminal gilt das Land
 //     drüben.
+//  9. Die Route im Navi und auf der großen Karte ist über jeder Überfahrt gestrichelt, auch wenn sie weit voraus liegt.
 //   node tools/ueberfahrten-test.mjs
 import * as G from '../src/map/graph.js';
 import { Trip, J } from '../src/game/trip.js';
 import { WorldNavi } from '../src/game/navi.js';
 import { PARKS } from '../src/map/parks.js';
 import { NavModel } from '../src/map/navroute.js';
-import { naviLine } from '../src/map/navview.js';
+import { naviLine, NaviScreen, dashes } from '../src/map/navview.js';
+import { Persp } from '../src/map/persp.js';
+import { THEMES } from '../src/map/mapview.js';
+import { MapScreen } from '../src/ui/mapscreen.js';
 import { abblende, FADE } from '../src/world/spiegel.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { RAD } from '../src/game/gluecksrad.js';
@@ -702,6 +706,94 @@ const zubringer = (t) => t.cur.sections.find((c) => c.kind === 'zub' && c.transi
     if (drueben && drueben.from !== drueben.soll) ok(wechsel && wechsel.to === drueben.soll && wechsel.s >= drueben.s0, `${von} → ${nach}: kein Landeswechsel ${drueben.from} → ${drueben.soll} am Ankunftsterminal (${JSON.stringify(wechsel && { to: wechsel.to, s: wechsel.s })})`);
   }
   console.log('8. Ansage, Fahrt und Land drüben: geprüft');
+}
+
+// --- 9. Auf der Route gestrichelt, auch weit voraus ----------------------------------------------------------------------
+// (Code-Audit 11 R59-D, Frage 1: Im Überblick nach einem neuen Ziel und auf der großen Karte zog die Route durchgehend
+// übers Meer, etwa Liverpool → Dublin; gestrichelt wurde sie erst gut 2 km vor dem Terminal, sobald die Fahrt es kannte.)
+{
+  const knoten = (n) => G.project(G.nodes[n].lat, G.nodes[n].lon);
+  const nah = (P, i, q) => Math.hypot(P[i] - q.x, P[i + 1] - q.y) < 0.02;
+  let weit = 0;
+  let geprueft = 0;
+  let nav = null;
+  for (const [von, nach] of [['Erlensee', 'Dublin'], ['Erlensee', 'London'], ['Bremerhaven', 'Helgoland'], ['Büsum', 'Sylt'], ['Erlensee', 'New York City']]) {
+    const trip = tripAb(von);
+    trip.setTarget(name(nach), false);
+    nav = new NavModel(trip);
+    let falsch = '';
+    let naechste = -Infinity;
+    fahre(trip, (t, evs) => {
+      if (evs.some((e) => e.type === 'transit')) return true;
+      if (t.s < naechste) return false;
+      naechste = t.s + 2500;
+      nav.update(0.05);
+      const soll = t.ueberfahrten();
+      const L = nav.route.line;
+      const ist = L.crossings(Math.max(0, nav.routeA()));
+      geprueft++;
+      if (!L.map.some((q) => q.kind === 'transit')) weit++;
+      const passt = ist.length === soll.length && ist.every(([a, b], i) => {
+        const P = L.slice(a, b);
+        const e = G.edges[soll[i].de >> 1];
+        const [p, q] = soll[i].de & 1 ? [e.b, e.a] : [e.a, e.b];
+        return nah(P, 0, knoten(p)) && nah(P, P.length - 2, knoten(q));
+      });
+      if (!passt) falsch ||= `bei ${Math.round(t.s / 1000)} km Straße ${ist.length} Überfahrten auf der Route statt ${soll.length} (${soll.map((c) => G.nodes[c.node].name + ' → ' + G.nodes[G.deTo(c.de)].name).join(', ')})`;
+      return false;
+    });
+    ok(!falsch, `${von} → ${nach}: ${falsch}`);
+  }
+  ok(weit >= 5, `Route über eine Überfahrt: nur ${weit}× weit davor geprüft`);
+  // gezeichnet: je Überfahrt ein weißes Band und Striche in der Farbe der Route, im Navi und auf der großen Karte
+  const trip = tripAb('Erlensee');
+  trip.setTarget(name('Dublin'), false);
+  nav = new NavModel(trip);
+  nav.update(0.05);
+  nav.reroute = 9;
+  const log = [];
+  const S = Object.create(NaviScreen.prototype);
+  Object.assign(S, { view: { scale: 1 }, cam: new Persp().set(326, 460, 0.9, 900), tv: { w: 652 }, gz0: -100, gz1: 1e4, ground: (P) => P, band: (c, P, hw, farbe) => log.push(farbe) });
+  S.drawRoute({}, nav, THEMES.light, null);
+  const weiss = log.filter((f) => f === '#ffffff').length;
+  ok(weiss === 2, `Navi: ${weiss} statt 2 gestrichelte Überfahrten auf Erlensee → Dublin gezeichnet`);
+  const strich = [];
+  globalThis.Path2D ??= class { moveTo() {} lineTo() {} };
+  const stift = new Proxy({}, { get: (t, k) => (k in t ? t[k] : k === 'setLineDash' ? (d) => d.length && strich.push(d) : k === 'measureText' ? () => ({ width: 0 }) : () => {}), set: (t, k, v) => ((t[k] = v), true) });
+  const M = Object.create(MapScreen.prototype);
+  Object.assign(M, { nav: { pose: { x: 0, y: 0, dx: 0, dy: -1 }, trail: [], rivers: [], route: nav.route, routeA: () => nav.routeA(), trip: null }, w: 1100, h: 700 });
+  M.drawTrip(stift, { scale: 40, toScreen: (x, y, o) => ((o[0] = x), (o[1] = y), o) }, THEMES.light, true);
+  ok(strich.length === 2, `Große Karte: ${strich.length} statt 2 gestrichelte Überfahrten auf Erlensee → Dublin gezeichnet`);
+  // die Striche im Bild stehen genau dort, wo sie ohne den Kasten stünden, und eine Fähre weit voraus kostet nichts
+  let sd = 7;
+  const R = () => ((sd = (sd * 16807) % 2147483647) / 2147483647 - 0.5) * 2;
+  const alles = [-1e9, -1e9, 1e9, 1e9];
+  const kasten = [-300, -100, 300, 500];
+  const laenge = (D) => {
+    let l = 0;
+    for (let i = 2; i < D.length; i += 2) {
+      if (Number.isNaN(D[i]) || Number.isNaN(D[i - 2])) continue;
+      const d = Math.hypot(D[i] - D[i - 2], D[i + 1] - D[i - 1]);
+      for (let j = 0.05; j < 1; j += 0.1) {
+        const x = D[i - 2] + (D[i] - D[i - 2]) * j;
+        const z = D[i - 1] + (D[i + 1] - D[i - 1]) * j;
+        if (x > kasten[0] && x < kasten[2] && z > kasten[1] && z < kasten[3]) l += d / 10;
+      }
+    }
+    return l;
+  };
+  let anders = 0;
+  let summe = 0;
+  for (let k = 0; k < 200; k++) {
+    const P = [R() * 1500, R() * 1500];
+    for (let i = 0; i < 8; i++) P.push(P[P.length - 2] + R() * 450, P[P.length - 1] + R() * 450);
+    const [a, b] = [laenge(dashes(P, 10, 10, alles)), laenge(dashes(P, 10, 10, kasten))];
+    summe += a;
+    if (Math.abs(a - b) > 3) anders++;
+  }
+  ok(anders === 0 && summe > 1000, `Striche im Kasten: ${anders} von 200 Linien anders als ohne ihn (${summe.toFixed(0)} px Striche)`);
+  ok(dashes([0, 1e5, 3e6, 4e5], 10, 10, kasten).length === 0, 'Striche einer Fähre weit außerhalb des Bilds');
+  console.log(`9. Route gestrichelt: ${geprueft} Stellen auf fünf Fahrten, davon ${weit} weit vor dem Terminal`);
 }
 
 if (fails) {
