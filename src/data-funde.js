@@ -151,7 +151,11 @@ export const PAKET_INHALT = [
   { t: 'eine Rose', c: 'Adam: „Jetzt bin ich ganz verlegen“ 🌹', q: '5WrMvEulhHk?t=1804' },
 ];
 
-/** Die kleinen Läden des Baukastens: wo, und was dort etwas kostet, von … bis (Euro). */
+/**
+ * Die kleinen Läden des Baukastens: wo, und was dort etwas kostet, von … bis (Euro). Dazu der Weihnachtsmarkt: kein
+ * Baustein, sondern der ganze Brunnenplatz (game/gags.js shopAt), also nur dort und nur zur Marktzeit
+ * (data-weihnachtsmarkt.js).
+ */
 export const LAEDEN = {
   shopBakery: ['in der Bäckerei', [2, 5]],
   shopIce: ['in der Eisdiele', [2, 6]],
@@ -164,9 +168,14 @@ export const LAEDEN = {
   shopDoner: ['beim Imbiss', [3, 7]],
   shopPizza: ['in der Pizzeria', [3, 6]],
   shopElectro: ['im Elektroladen', [4, 7]],
+  weihnachtsmarkt: ['an der Hütte', [2, 7]],
 };
 
-/** Was er dort kauft: „Mitleidskauf in der Bäckerei: einen Erdbeerkuchen“. */
+/**
+ * Was er dort kauft: „Mitleidskauf in der Bäckerei: einen Erdbeerkuchen“. ort (places[].key): Auf dem Weihnachtsmarkt
+ * dort hat Adam es wirklich gekauft (Schneekugel und Rettich-Mandeln nur bewundert, der Waffel-Crêpe ist der Titel des
+ * Streams), und dort kauft Mini Adam nichts anderes.
+ */
 export const EINKAEUFE = [
   // Er wollte nur wissen, welche die leckersten sind. Dann kam der Preis: „Ich dachte, wir sind nicht in der Schweiz oder so“
   { laden: 'shopBakery', t: 'eine Tüte Kekse', c: '„Der teuerste Mitleidskauf, den wir jetzt in den letzten Tagen hatten“ 🍪', q: 'ynuKJTaPL-g?t=58' },
@@ -234,6 +243,43 @@ export const EINKAEUFE = [
   { laden: 'shopElectro', t: 'Megafon-Batterien', c: 'Adam: „Ich habe genau das gleiche Megafon im Auto, aber ohne Batterien“ 📣', q: 'ioMFRR0NN_8?t=430' },
   // die Zugangssoftware für Modems, 2022 auf dem Flohmarkt
   { laden: 'shopElectro', t: 'Internet auf CD-ROM', preis: 1, c: 'Adam: „Irgendjemand muss den Müll ja kaufen!“ 💿', q: 'wiki:13.03.2022_Auf_dem_Flohmarkt' },
+  // --- auf dem Weihnachtsmarkt ---
+  // „Ein Stand für Mitleidskäufe“, und er brauchte „dringend für meinen Chat einen Stern“. Die kleinen gab es für 3 €
+  { laden: 'weihnachtsmarkt', ort: 'Berlin', t: 'einen kleinen Stern', preis: 3, c: 'Adam: „Habt ihr den Stern von Bethlehem zufällig?“ ⭐', q: 'rJJsTw6PGz8?t=257' },
+  { laden: 'weihnachtsmarkt', ort: 'Berlin', t: 'einen Kinderpunsch', c: '„Ich hätte gerne einmal Punsch, alkoholfrei.“ – „Kinderpunsch.“ – „Ach so, das heißt der Kinderpunsch“ 🧃', q: 'rJJsTw6PGz8?t=353' },
+  // „Verfügen Sie über sogenannte Ladenhüter? Irgendwas, was Sie nicht verkaufen?“ Nur lange halten sollte es
+  { laden: 'weihnachtsmarkt', ort: 'Berlin', t: 'eine Schokobanane', c: 'Bestellt hat er, „was am längsten schon hier rumliegt“ 🍌😂', q: 'rJJsTw6PGz8?t=630' },
+  // von einem Schilderstand, „von dem ich nicht glaube, dass da wirklich großer Umsatz ist“, für eine Passantin, die Geburtstag hatte
+  { laden: 'weihnachtsmarkt', ort: 'Berlin', t: 'ein hässliches Schild', c: 'Adam: „Wir kommen da sofort dran, weil da keiner steht“ 😂', q: 'rJJsTw6PGz8?t=715' },
+  // „Wenn da ungefähr zehn Dinger von denen drin sind, dann kostet halt jedes Ding einfach einen Euro“
+  { laden: 'weihnachtsmarkt', ort: 'Bludenz', t: 'zehn Zimtsterne', preis: 10, c: 'Adam: „Du nimmst einfach einen Euro in den Mund und lässt es im Mund zerfließen“ 😋💶', q: 'ynuKJTaPL-g?t=79' },
+  // Zwei Fans mussten sich an einer Bude „mit Gewalt“ etwas aussuchen
+  { laden: 'weihnachtsmarkt', ort: 'Feldkirch', t: 'einen Teekerzenhalter', preis: 2.5, c: '„Das ist so mit Korken.“ – „Ja, das ist mit Korken.“ 🍾😂', q: 'ynuKJTaPL-g?t=448' },
+  { laden: 'weihnachtsmarkt', ort: 'Feldkirch', t: 'drei Schokobananen', c: 'Adam: „Wir kommen eigentlich in der Schokobananen-Mission“ 🍌', q: 'ynuKJTaPL-g?t=548 ynuKJTaPL-g?t=653' },
+  // Wer sein Quiz gewann, durfte sich etwas aussuchen. „49 €, das geht auch, oder?“
+  { laden: 'weihnachtsmarkt', ort: 'Rüdesheim', t: 'einen Elch', preis: 15, c: 'Adam: „Ich finde den Elch halt hübscher.“ Der Pinguin hätte 49 € gekostet 🫎😂', q: 'KFcfbK3_UnU?t=888' },
+  { laden: 'weihnachtsmarkt', ort: 'Rüdesheim', t: 'ein Lebkuchenherz', c: '„Kleine Menschen brauchen kleine Lebkuchenherzen?“ – „Ja.“ – „Ich dachte, das wäre genau andersrum“ 😂', q: 'KFcfbK3_UnU?t=1001' },
+  // „Hier ist auf einer Seite wirklich schön, die andere Seite …“
+  { laden: 'weihnachtsmarkt', ort: 'Rüdesheim', t: 'etwas zum Umklappen', c: 'Adam: „Da kannst du immer deine Stimmung visualisieren, damit jeder Bescheid weiß“ 😊😡', q: 'KFcfbK3_UnU?t=1077' },
+  // Bei 8 € fragte er den Chat: „Machen wir bei jedem Zehner voll?“ Es wurde „das schwarze Schaf der Familie“
+  { laden: 'weihnachtsmarkt', ort: 'Funchal', t: 'ein schwarzes Schaf', preis: 2, c: 'Adam: „Lass uns auf Krampf noch irgendwas kaufen, was 2 € kostet“ 🐑😂', q: 'aW3LTbZewEs?t=515' },
+  { laden: 'weihnachtsmarkt', ort: 'Funchal', t: 'Kopfhörer aus Wachs', preis: 5, c: 'Kabellos, und der Akku hält ewig. Adam: „Nein, guck mal, wie geil“ 🎧😂', q: 'aW3LTbZewEs?t=500' },
+  { laden: 'weihnachtsmarkt', ort: 'Funchal', t: 'Croissant-Ohrringe', preis: 7, c: 'Adam: „Ja komm, ich nehme die Croissant-Dinger“ 🥐😂', q: 'aW3LTbZewEs?t=541' },
+  // „Das ist wirklich einer der schönsten Weihnachtsmänner, die ich jemals …“ Später verschenkte er ihn
+  { laden: 'weihnachtsmarkt', ort: 'Funchal', t: 'einen Weihnachtsmann', c: 'Gehäkelt! Adam: „Ich glaube, da ist man auch zufrieden, wenn das wegkommt“ 🎅😂', q: 'aW3LTbZewEs?t=557 aW3LTbZewEs?t=670' },
+  // Spendiert hatte sie jemand aus dem Chat. Auch diese Spende musste Adam versteuern, also wollte er eine Quittung
+  { laden: 'weihnachtsmarkt', ort: 'Bochum', t: 'gebrannte Mandeln', preis: 5, c: 'Auf der Quittung steht wirklich: „Fünf Euro erhalten für Mandeln“ 🧾😂', q: 'iuLY_5R3ZRc?t=97' },
+  { laden: 'weihnachtsmarkt', ort: 'Timmendorfer Strand', t: 'eine Handvoll Lose', c: 'Adam: „Da ist eine Losbude, ich muss Lose kaufen“ 🎟️', q: 'wgC-bHSNANk?t=923' },
+  // Mehr hatte die Bude nicht mehr. Der Preis ist mit Trinkgeld
+  { laden: 'weihnachtsmarkt', ort: 'Gifhorn', t: 'drei Würste', preis: 7, c: 'Adam: „Ich verschenke Wurst, weil der Typ da hinten hat eine Bude mit drei Würsten“ 🌭😂', q: 'wiki:29.11.2018_Gifhorn QFg1HIviH9Q?t=355' },
+  // Am Fotoautomaten knipste er Passanten: „Und dann versuche ich, das ganz schnell zu kaufen und denen zu schenken“
+  { laden: 'weihnachtsmarkt', ort: 'Magdeburg', t: 'eine Postkarte', preis: 3.5, c: 'Drauf sind Fremde. Adam zu ihnen: „Ich habe eine Postkarte versehentlich mit Ihrem Motiv“ 📸😂', q: 'wiki:13.12.2018_Magdeburg f5Xm8FcgHcM?t=600 f5Xm8FcgHcM?t=664' },
+  // Am liebsten hätte er sie alle gekauft: „Da weiß ich gar nicht, wo ich mich entscheiden soll“
+  { laden: 'weihnachtsmarkt', ort: 'Nürnberg', t: 'eine Schneekugel', c: 'Adam: „Das ist ja mal die heftigste Schneekugel, die ich seit langem gesehen habe“ ❄️', q: 'Ku4PjFMt8CM?t=612' },
+  // entdeckt, während ihm eine Verkäuferin gerade ihre Teelichter erklärte
+  { laden: 'weihnachtsmarkt', ort: 'Essen', t: 'Rettich-Mandeln', c: 'Mandeln mit Rettichgeschmack! Adam: „Das würde mich ja mal interessieren“ 🥜😂', q: 'nhZaoI9wXOE?t=732' },
+  { laden: 'weihnachtsmarkt', ort: 'Speyer', t: 'eine Bananenwaffel', c: 'Die andere Sorte war aus. Adam: „Wollen Sie, dass ich durchstreiche?“ Auf der Preisliste 🧇😂', q: '5UPO34y5bkY?t=1241' },
+  { laden: 'weihnachtsmarkt', ort: 'Kiel', t: 'einen Waffel-Crêpe', c: '„Waffel in den Crêpe rein“, so hieß 2025 der Stream in Kiel 🧇🥞', q: 'wiki:21.11.2025_Waffel_in_den_Crêpe_rein_-_Weihnachtsmarkt_Kiel' },
 ];
 
 /** Was Mini Adam auf Wunsch eines Zuschauers durchs Megafon ruft (gekaufte Aktion). */

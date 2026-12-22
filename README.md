@@ -59,10 +59,11 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
   schreiben, stand so in den echten Streams ([plan/SPENDENTEXTE.md](plan/SPENDENTEXTE.md)). Fürs Fahren selbst zahlt
   niemand. Aber wer flott, knapp und sauber fährt, hat einen gut gelaunten Chat, und der gibt gern.
 - **Fundstücke:** Zuschauer schenken Mini Adam Mysteryboxen, in der Packstation wartet ein Paket, und wer in einem Ort
-  vor einem kleinen Laden hält, macht einen Mitleidskauf. Was darin steckt, hatte Adam wirklich einmal in der Hand
-  ([plan/FUNDSTUECKE.md](plan/FUNDSTUECKE.md)).
+  vor einem kleinen Laden oder am Weihnachtsmarkt hält, macht einen Mitleidskauf. Alles davon kam in Adams Streams
+  wirklich vor ([plan/FUNDSTUECKE.md](plan/FUNDSTUECKE.md)).
 - **Weihnachtsmärkte:** Vom 1. November bis zum 6. Januar stehen auf 33 Brunnenplätzen Hütten, ein großer Baum und
   Lichterketten über der Straße – überall dort, wo Adam wirklich auf einem Weihnachtsmarkt war ([INSIDER.md](INSIDER.md)).
+  Wer nach BrunnenTV dort stehen bleibt, kauft an einer Hütte ein.
 - **OMI**, der Boardcomputer (schwarze Kugel mit zwei Augen auf dem Armaturenbrett), sagt
   **„Die linke Fahrspur ist freigeschaltet.“**, sobald ein Zuschauer dafür gespendet hat. Dann darfst du
   eine Minute lang ganz links fahren. Geld bringt das keins – aber wer die Spur nutzt, macht den Chat
