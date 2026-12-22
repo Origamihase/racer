@@ -828,7 +828,16 @@ export function house(b, p) {
     const achsen = Array.from({ length: cols + 1 }, (_, i) => -w / 2 + (w / cols) * i);
     const tor = gx - gw / 2;
     const stehen = garage ? [-w / 2, ...(w > 8 ? [(tuerX + 0.5 + fensterX - ww / 2) / 2, (fensterX + ww / 2 + tor) / 2] : [(tuerX + 0.5 + tor) / 2]), w / 2] : achsen;
-    over = Math.max(over, balcony(b, w, base + gh, jet, shop ? p.balcony : { ...p.balcony, stehen }, shop ? schildBreite(w, p.shop) / 2 + 0.03 : 0));
+    // Neben einem Erker über zwei Geschosse endet der Balkon an dessen Seite: Über die ganze Front liefe er durch das Erkerfenster
+    let [x0, x1] = [-w / 2, w / 2];
+    if (bay >= 0 && bayF > 1) {
+      const [bx, halb] = [colX(bay), Math.min(w / cols + 0.7, 2.7) / 2 - 0.25]; // (balcony lässt an jedem Ende 25 cm frei)
+      if (bx >= 0) x1 = bx - halb;
+      else x0 = bx + halb;
+    }
+    const xm = (x0 + x1) / 2;
+    const o = shop ? p.balcony : { ...p.balcony, stehen: stehen.filter(x => x >= x0 && x <= x1).map(x => x - xm) };
+    b.at(xm, 0, 0, 0, () => { over = Math.max(over, balcony(b, x1 - x0, base + gh, jet, o, shop ? schildBreite(w, p.shop) / 2 + 0.03 : 0)); });
   }
   // Vordach über dem Erdgeschoss (Japan)
   if (p.eave) {
