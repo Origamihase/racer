@@ -456,7 +456,7 @@ export class Game {
     const ls = up.linksspur || 0;
     this.left = { open: false, timer: 0, dur: 60 + 10 * ls, next: rand(22, 30), warned: false, glow: 0, rg: 0, grace: 0, freq: 1 - 0.3 * ls, idle: 0, teased: 0, donor: '' };
     // Wetter: der erste Schauer kommt erst nach einem trockenen Start (cool, siehe updateWeather)
-    this.weather = { level: 0, target: 0, active: false, dur: 0, cool: rand(100, 140), announced: false, twitches: 0, laughT: 0, sky: 0, front: 0, next: 0, calm: 0, crashes: 0 };
+    this.weather = { level: 0, target: 0, active: false, dur: 0, cool: rand(100, 140), announced: false, twitches: 0, laughT: 0, sky: 0, front: 0, next: 0, calm: 0, crashes: 0, starts: [] };
     // Ereignis-Uhren (Sekunden) und Strecken-Marken (Meter); das erste Navi-Gebot plant die Stream-Kasse (siehe unten)
     // (die beiden Uhren des Sprachstudios laufen bei ihm, studio.js countdown; gewürfelt werden sie hier zwischen den
     // anderen, damit der Zufall des Streams derselbe bleibt)
@@ -648,7 +648,7 @@ export class Game {
     this.voiceUntil = 0;
     this.akku.charging = null;
     this.player.reset({});
-    this.weather = { level: 0, target: 0, active: false, dur: 0, cool: 0, announced: false, sky: 0, front: 0, next: 0, calm: 0, crashes: 0 };
+    this.weather = { level: 0, target: 0, active: false, dur: 0, cool: 0, announced: false, sky: 0, front: 0, next: 0, calm: 0, crashes: 0, starts: [] };
     this.left = { open: false, timer: 0, glow: 0 };
     this.sirenLevel = 0;
     // nach einer Regenfahrt: Scheibe trocken, Wischer still (auch kein Fehlalarm im Titelbild)

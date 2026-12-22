@@ -7,6 +7,7 @@
 <!-- tools/PRUEFEN.md, „Arbeitsregel: prüfen, was stimmen muss“ -->
 - Neue oder geänderte Prüfstände: 
 - Wo waren sie rot (alter Stand oder Gegenprobe)? 
+- Auch mit verschobenem Zufall grün (`npm run ruettel -- 1 2 3 <Name>`)? 
 - Prüfen sie Eigenschaften oder feste Zahlen (wenn Zahlen: woher)? 
 - Gilt eine Regel „generell“ (nie, immer)? Dann: alle Stellen, die sie berühren, und wie das Verhalten bewacht ist: 
 

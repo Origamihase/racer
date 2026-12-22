@@ -290,14 +290,24 @@ function runde(nr, opts = {}) {
   O.step(w5.secs + 4);
   ok(O.kg.stats.ziehungen >= 10 && O.kg.stats.ziehungen < 30 && O.kg.run?.ergebnis !== 'ja', `ohne K: ${O.kg.stats.ziehungen} Ziehungen, nicht geschafft`);
   ok(O.log.toast.some((x) => /Schnell! Jedes K/.test(x.text)), 'Geschicklichkeitsspiel: der Rand sagt nicht, dass K zu drücken ist');
-  const H = runde(5, { name: 'Gifhorn' });
-  H.kg.press();
-  H.step(KG.aus + 0.2);
-  H.kg.horn();
-  // K in schnellem Takt: viele Ziehungen; die Frist beendet die Runde
-  H.step(w5.secs + 4, (t) => Math.round(t * 30) % 5 === 0);
-  ok(H.kg.stats.ziehungen >= 20, `geschickt gedrückt: ${H.kg.stats.ziehungen} Ziehungen`);
-  ok(!H.kg.run || H.kg.run.phase !== 'ziehen', 'die Frist beendet das Ziehen');
+  // K in schnellem Takt: Mini Adam schafft alle 30 in der Frist – außer ein Scambetrug beendet die Runde vorher (einer von
+  // 25, also trifft es rund zwei von fünf Runden). Bis 22.12.2026 prüfte das eine einzige Runde auf 20 Ziehungen; mit der
+  // Verschiebung 5 kam der Scambetrug nach 18 (Rüttel-Probe).
+  let ohneScam = 0;
+  let mitScam = 0;
+  for (let seed = 1; seed <= 24; seed++) {
+    const H = runde(5, { name: 'Gifhorn', seed });
+    H.kg.press();
+    H.step(KG.aus + 0.2);
+    H.kg.horn();
+    H.step(w5.secs + 4, (t) => Math.round(t * 30) % 5 === 0);
+    const { ziehungen, scam, gewonnen } = H.kg.stats;
+    if (scam) mitScam++;
+    else ohneScam++;
+    ok(scam ? ziehungen <= 30 && !gewonnen : ziehungen === 30 && gewonnen === 1, `geschickt gedrückt, Saat ${seed}: ${ziehungen} Ziehungen, ${scam} Scambetrug, ${gewonnen ? 'gewonnen' : 'verloren'}`);
+    ok(!H.kg.run || H.kg.run.phase !== 'ziehen', `Saat ${seed}: Die Frist beendet das Ziehen nicht`);
+  }
+  ok(ohneScam >= 4 && mitScam >= 2, `geschickt gedrückt: ${ohneScam} Runden ohne Scambetrug, ${mitScam} mit (der Fall prüft nichts)`);
   // langsam gedrückt: zu wenige
   const L = runde(5, { name: 'Gifhorn' });
   L.kg.press();
@@ -355,6 +365,24 @@ const STILL = { bisMuenze: 5.5, luecke: 0.3, runde: 30 };
   ok(M.kg.press() && !M.kg.on, 'Spenden, die das Minus nicht ausgleichen: weiter zu');
   const P = host({ wallet: 0, money: 4 });
   ok(P.kg.press() && P.kg.on, 'mit Spenden in der Kasse geht es');
+  // Reicht das Geld für irgendeine Wette hier, geht die Runde los, und zwar mit einer, die es bezahlen kann: Der Tipp
+  // vorweg kommt ja schon, wenn es für die billigste reicht. (Bis 22.12.2026 fiel das Los auch auf eine zu teure –
+  // „Kein Kleingeld“, der Automat war erledigt. Rüttel-Probe, Verschiebung 5: 4 € und die Wette für 6 €.)
+  for (const name of Object.keys(echt)) {
+    const preise = host({ name }).kg.wettenFor(echt[name].a).map((w) => Kaugummi.kosten(w)).sort((x, y) => x - y);
+    let zuTeuer = 0;
+    for (const money of [...new Set([...preise, preise.at(-1) + 5])]) {
+      for (let seed = 1; seed <= 20; seed++) {
+        const H = host({ name, money, seed });
+        H.kg.press();
+        ok(H.kg.on && Kaugummi.kosten(H.kg.run.w) <= money, `${name}, ${money} € in der Kasse (Wetten ab ${preise[0]} €), Saat ${seed}: ${H.kg.on ? `Wette für ${Kaugummi.kosten(H.kg.run.w)} €` : JSON.stringify(H.log.toast.at(-1)?.text)}`);
+        if (preise.at(-1) > money) zuTeuer++;
+      }
+    }
+    ok(zuTeuer >= 20, `${name}: keine Wette je zu teuer (der Fall prüft nichts)`);
+    const L = host({ name, money: Math.round((preise[0] - 0.05) * 100) / 100 });
+    ok(L.kg.press() === true && !L.kg.on && L.log.toast.at(-1)?.text === KG_TEXT.kleingeld, `${name}, zu wenig für jede Wette: ${JSON.stringify(L.log.toast.at(-1)?.text)}`);
+  }
   // Der Satz am Rand passt zum Konto (Audit 11 R8-C1, M3 aus Runde 7): „Im Minus …“ nur, wenn Guthaben samt Kasse im
   // Minus stehen; im Plus, aber unter den Kosten der gewürfelten Wette, nur „Kein Kleingeld“. Jede Wette, jede Lage.
   for (const w of KG_WETTEN) {
@@ -483,8 +511,21 @@ const STILL = { bisMuenze: 5.5, luecke: 0.3, runde: 30 };
 {
   ok(AUTOMATEN_TV.text === 'Schöner Automat. Automaten-TV?', 'Automaten-TV nicht im Wortlaut aus Graz');
   ok(src('game/kaugummi.js').includes('https://youtu.be/8L9Rw61VUUk?t=5108'), 'Quelle für Automaten-TV fehlt');
+  // wie oft: am nachgebauten Automaten gezählt (acht Streams reichten für die Quote nicht – mit einer von 40
+  // Verschiebungen lägen sie außerhalb von 2 bis 7)
+  let quote = 0;
+  for (let seed = 1; seed <= 400; seed++) {
+    const H = host({ seed });
+    H.kg.press();
+    H.step(AUTOMATEN_TV.at + 0.2);
+    quote += (H.kg.stats.automatenTV || 0) / 400;
+  }
+  ok(Math.abs(quote - AUTOMATEN_TV.chance) < 0.12, `Automaten-TV in ${(100 * quote).toFixed(0)} % der ersten Runden (gewollt ${100 * AUTOMATEN_TV.chance} %)`);
+  // im Stream: zwei Runden, einmal sicher (hier beide Male gewürfelt, was in der ersten kommt), einmal nie
+  const { chance } = AUTOMATEN_TV;
   let mit = 0;
-  for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+  for (const seed of [1, 2, 3, 4, 5, 6]) {
+    AUTOMATEN_TV.chance = seed <= 4 ? 1 : 0;
     const S = makeStream({ seed });
     const g = S.game;
     const rand = [];
@@ -502,7 +543,7 @@ const STILL = { bisMuenze: 5.5, luecke: 0.3, runde: 30 };
       }
     }
     const said = S.log.say.filter((x) => x.text === AUTOMATEN_TV.text);
-    ok(said.length <= 1, `Saat ${seed}: Automaten-TV ${said.length}-mal`);
+    ok(said.length === (seed <= 4 ? 1 : 0), `Saat ${seed}: Automaten-TV ${said.length}-mal in zwei Runden (Chance ${AUTOMATEN_TV.chance})`);
     ok(said.every((x) => x.voice === 'schoennbrun' && x.at), `Saat ${seed}: Automaten-TV nicht in Herrn Schönnbruns Stimme`);
     if (said.length) {
       mit++;
@@ -510,8 +551,8 @@ const STILL = { bisMuenze: 5.5, luecke: 0.3, runde: 30 };
       ok(S.log.chat.some((c) => c.t > said[0].t && AUTOMATEN_TV.chat.includes(c.text)), `Saat ${seed}: der Chat antwortet nicht auf Automaten-TV`);
     }
   }
-  ok(mit >= 2 && mit <= 7, `Automaten-TV in ${mit} von 8 Streams`);
-  console.log(`  Automaten-TV in ${mit} von 8 Streams`);
+  AUTOMATEN_TV.chance = chance;
+  console.log(`  Automaten-TV in ${(100 * quote).toFixed(0)} % der ersten Runden; im Stream ${mit} von 4, je einmal`);
 }
 // --- 7a2. Automaten-TV hinter einem Satz (Code-Audit 11 R28-S2): Spricht beim Beginn der Runde noch eine Durchsage,
 // sagt Herr Schönnbrun seinen Satz danach – Untertitel und Antwort des Chats kommen mit ihm, nicht beim Einreihen.
@@ -533,6 +574,9 @@ const STILL = { bisMuenze: 5.5, luecke: 0.3, runde: 30 };
     }
   };
   let mit = 0;
+  // (gebaut: In jeder dieser Runden kommt Automaten-TV – mit der Verschiebung 5 würfelten es nur eine von vieren)
+  const { chance } = AUTOMATEN_TV;
+  AUTOMATEN_TV.chance = 1;
   try {
     for (const seed of [1, 2, 3, 12]) {
       timers = [];
@@ -576,11 +620,12 @@ const STILL = { bisMuenze: 5.5, luecke: 0.3, runde: 30 };
       sp.stopAll();
     }
   } finally {
+    AUTOMATEN_TV.chance = chance;
     performance.now = saved.perf;
     globalThis.setTimeout = saved.setTimeout;
     globalThis.clearTimeout = saved.clearTimeout;
   }
-  ok(mit >= 2, `Automaten-TV hinter einem Satz: nur ${mit} von 4 Lagen`);
+  ok(mit === 4, `Automaten-TV hinter einem Satz: nur ${mit} von 4 Lagen`);
 }
 // --- 7b. Finden: Tipp vorweg (Chat, Sprachstudio, Rand), Zeichen im Navi und auf der Karte; anhalten muss der Spieler
 // selbst (Besitzer, 14.12.2026: „Am Kaugummi-Automaten soll nicht automatisch gebremst werden.“)

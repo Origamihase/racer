@@ -20,12 +20,15 @@
 //    nennt es höchstens alle ANSAGE.grund Sekunden.
 // 6. Der Sync-Code nach einem Funkloch kommt nie in eine Szene und nicht, während der Wagen am Brunnen zum Halt bremst
 //    (Code-Audit 11 R21-D1): Dort wartet Mini Adam, beginnt die Folge, entfällt er.
+// 7. Ein Schauer aus dem Wunschbrunnen zählt zu den fünf je Stunde (Rüttel-Probe 22.12.2026).
 import { readFileSync } from 'node:fs';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { SYNC_CODE, syncCode, trollCode } from '../src/game/synccode.js';
 import { ANSAGE, Studio } from '../src/game/studio.js';
+import { REGEN } from '../src/game/parts/spur-wetter.js';
+import { WUENSCHE, WUNSCH } from '../src/game/rubriken.js';
 import { GAGS, SCHOENER_BRUNNEN, PARTYPEOPLE, STUDIO } from '../src/data.js';
-import { keinWuerfel } from '../src/util.js';
+import { keinWuerfel, mulberry32 } from '../src/util.js';
 
 let fails = 0;
 let checks = 0;
@@ -127,13 +130,15 @@ for (const [drv, seed] of [['zuegig', 1], ['zuegig', 2], ['mittel', 3], ['mittel
     // (die Antworten auf diesen Ruf: Sie kommen binnen SYNC_CODE.spread nach der ersten – später schreibt ein Troll beim
     // nächsten Ruf mitunter den alten Code, synccode.js trollCode 'alt', gewollt. Bis 20.12.2026 zählte der Prüfstand
     // ihn zu den Antworten auf den alten und meldete einen Zuschauer doppelt: mittel 4, „Code 7913: 15 Zeilen von 14
-    // Zuschauern“, Rührei_um_drei um 15,5 s und als Troll um 709,7 s. Code-Audit 11 R34-D6)
-    const alle = L.chat.filter((m) => m.text === code);
+    // Zuschauern“, Rührei_um_drei um 15,5 s und als Troll um 709,7 s. Code-Audit 11 R34-D6. Und erst ab dem Ruf: Ein
+    // Troll trifft mitunter eine Zahl, die Mini Adam erst später ausruft – 3351 zum Code 3350, zehn Minuten danach war
+    // 3351 der nächste; Rüttel-Probe, Verschiebung 3, 22.12.2026)
+    const ruf = i === 0 ? null : adam[i - 1];
+    const t0 = i === 0 ? 0 : ruf ? ruf.t : -1;
+    const alle = L.chat.filter((m) => m.text === code && m.t >= t0);
     const first = alle.length ? alle[0].t : Infinity;
     const mine = alle.filter((m) => m.t <= first + SYNC_CODE.spread + 0.5);
     const names = new Set(mine.map((m) => m.name));
-    const ruf = i === 0 ? null : adam[i - 1];
-    const t0 = i === 0 ? 0 : ruf ? ruf.t : -1;
     // (ein Ruf in den letzten Sekunden: Die Antworten kämen erst nach dem Ende der Messung)
     if (t0 > MIN * 60 - SYNC_CODE.delay[1] - SYNC_CODE.spread - 4) return;
     ok(mine.length >= SYNC_CODE.chatter[0] && names.size === mine.length && mine.every((m) => !m.bot), `${name}: Code ${code}: ${mine.length} Zeilen von ${names.size} Zuschauern`);
@@ -256,6 +261,71 @@ console.log('6. Sync-Code nicht beim Halt am Brunnen:');
   const ohne = lage(0, SYNC_CODE.warten + 2);
   ok(ohne.imHalt + ohne.danach === 1, `Gegenprobe ohne Halt: ${ohne.imHalt + ohne.danach} Rufe (der Fall prüft nichts)`);
   console.log(`  ${faelle} Streams mit Halt am Brunnen und Folge: kein Ruf · Halt 5 s: ${kurz.imHalt}/${kurz.danach} · Halt ${SYNC_CODE.warten + 3} s: ${lang.imHalt}/${lang.danach} · ohne Halt: ${ohne.imHalt + ohne.danach}`);
+}
+
+// --- 7. Regen auf Wunsch (Rüttel-Probe, 22.12.2026) --------------------------------------------------------------------
+// Ein erfüllter Regenwunsch holt den nächsten Schauer nach vorn. Bis dahin prüfte dabei niemand, wie viele es in dieser
+// Stunde schon waren: Mit der Verschiebung 2 kamen in „mittel 3“ sechs, und OMI erkannte den Regen sechsmal. Gebaut, nicht
+// gesucht: Der Chat wünscht sich hier Regen, sobald es eine Minute trocken ist, viel öfter als im Spiel. Dann regnet es
+// fünfmal in den ersten Minuten, danach bleibt es trocken, bis der erste Schauer eine Stunde her ist.
+console.log('7. Regen auf Wunsch:');
+{
+  const S = makeStream({ driver: DRIVERS.mittel, seed: 3, endless: true, charge: true });
+  const g = S.game;
+  const R = mulberry32(7);
+  const starts = [];
+  const wuensche = [];
+  let regnete = false;
+  let trocken = 0;
+  const angeboten = { frei: 0, voll: 0 };
+  const gefragt = { frei: 0, voll: 0 };
+  while (g.t < 3600 + 900 && S.step(1)) {
+    const W = g.weather;
+    const regnet = W.active || W.front > 0;
+    if (W.active && !regnete) starts.push(g.t);
+    regnete = W.active;
+    trocken = regnet ? 0 : trocken + 1;
+    // (hier steht ein Anfang bis zu eine Sekunde später als im Spiel: Um die volle Stunde herum weiß der Prüfstand nicht,
+    // ob er noch zählt, und fragt nicht)
+    const unklar = starts.some((t) => Math.abs(g.t - t - 3600) < 3);
+    const voll = starts.filter((t) => g.t - t < 3600).length;
+    // (der Wunsch ist sofort fällig; wunschTick wartet nur eine Folge, ein Laden oder ein Funkloch ab. Es zählt, wie viele
+    // Schauer es waren, als er an der Reihe war)
+    const w = wuensche.at(-1);
+    if (w && !w.t && !g.wunschOffen) {
+      Object.assign(w, { t: g.t, voll, unklar });
+      w.erfuellt = (g.stats.wuensche?.regen || 0) > w.regen;
+      w.zeile = S.log.chat.slice(w.n).some((m) => m.name === w.name && WUNSCH.nicht.some((l) => m.text.startsWith(l.split('{')[0])));
+      w.frei = w.voll < REGEN.stunde;
+    }
+    if (g.wunschOffen || g.tv || trocken < 60 || trocken % 60 || unklar) continue;
+    // wird Regen überhaupt noch angeboten? (Die Folge fragt wunschStart: Der Zufall der Folge wählt unter allem, was geht.)
+    const lage = voll < REGEN.stunde ? 'frei' : 'voll';
+    for (let i = 0; i < 12; i++) {
+      const tv = { rng: R };
+      const { later } = g;
+      g.later = () => {};
+      g.wunschStart(tv);
+      g.later = later;
+      gefragt[lage]++;
+      if (tv.wunsch.kind === 'regen') angeboten[lage]++;
+    }
+    const name = `Wünscher_${wuensche.length}`;
+    wuensche.push({ name, regen: g.stats.wuensche?.regen || 0, n: S.log.chat.length, gestellt: g.t });
+    g.wunschOffen = { kind: 'regen', name, ok: true, ort: 'Fulda', rng: R, at: g.t };
+  }
+  const meiste = Math.max(...starts.map((t) => starts.filter((x) => x >= t && x < t + 3600).length));
+  ok(meiste === REGEN.stunde, `${meiste} Schauer in einer Stunde (erwartet ${REGEN.stunde}): ${starts.map((t) => t.toFixed(0)).join(', ')} s`);
+  const fertig = wuensche.filter((w) => w.t && !w.unklar);
+  const ja = fertig.filter((w) => w.erfuellt);
+  const nein = fertig.filter((w) => !w.erfuellt);
+  // erfüllt heißt: Es fängt binnen 20 s an – und nur, solange noch ein Schauer frei war; sonst sagt es der Wünschende
+  for (const w of ja) ok(w.frei && starts.some((t) => t >= w.t - 1 && t <= w.t + 20), `Wunsch um ${w.gestellt.toFixed(0)} s: „erfüllt“ nach ${w.voll} Schauern in dieser Stunde, Beginne ${starts.map((t) => t.toFixed(0)).join(', ')} s`);
+  for (const w of nein) ok(!w.frei && w.zeile, `Wunsch um ${w.gestellt.toFixed(0)} s: nicht erfüllt nach ${w.voll} Schauern in dieser Stunde, Zeile des Wünschenden ${w.zeile}`);
+  ok(ja.length >= 5 && nein.length >= 20, `${ja.length} erfüllte und ${nein.length} unerfüllte Wünsche (der Fall prüft nichts)`);
+  ok(gefragt.frei >= 40 && angeboten.frei >= 5, `Regen angeboten, solange noch einer frei ist: ${angeboten.frei} von ${gefragt.frei} (der Fall prüft nichts)`);
+  ok(gefragt.voll >= 200 && angeboten.voll === 0, `Regen angeboten, obwohl es schon ${REGEN.stunde}-mal geregnet hat: ${angeboten.voll} von ${gefragt.voll}`);
+  console.log(`  ${wuensche.length} Wünsche nach „${WUENSCHE.regen.kurz}“ in ${(g.t / 60).toFixed(0)} min: ${ja.length} erfüllt, ${nein.length} nicht · Schauer um ${starts.map((t) => t.toFixed(0)).join(', ')} s · angeboten ${angeboten.frei}/${gefragt.frei}, danach ${angeboten.voll}/${gefragt.voll}`);
 }
 
 console.log(fails ? `taktgeber-test: ${fails} von ${checks} Prüfungen FEHLGESCHLAGEN` : `taktgeber-test: alle ${checks} Prüfungen bestanden`);

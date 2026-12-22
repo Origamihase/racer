@@ -1133,11 +1133,17 @@ function atNaviPace(seed, lo, hi) {
 // Seit dem Ziel-Takt (19.12.2026, der Eigentümer: das erste Ziel „durchschnittlich in 7min“) liegt das erste Ziel 4 bis
 // 8 Minuten entfernt statt höchstens 4,5, und die Runde hat höchstens TAKT.erste Sekunden: Die Zeiten bis zum Halt sind
 // darum länger, die Streams hier zwölf statt zehn Minuten.
+// Die gehaltenen Ziele, gemessen am 22.12.2026 mit fünf Verschiebungen des Zufalls (tools/ruettel.mjs, je 300 Streams):
+// 94, 87 und 79 %. Bei 60 Streams streut das um 3, 4½ und 5½ Punkte (Standardfehler), und jede Grenze hier liegt
+// dreieinhalb davon unter ihrem Wert. Bis dahin stand die des mittleren bei 85, keinen halben Standardfehler darunter:
+// Sie fiel ungefähr jedes dritte Mal durch, ohne dass sich im Spiel etwas geändert hatte. Was alle drei Fahrer
+// zusammen verlieren, fängt OPEN_KEPT: Über 180 Streams sind es 87 %, und die streuen nur um 2½ Punkte.
 const OPEN_BOUNDS = {
-  'zügig': { kept: [90, 100], episode: 95, median: 480, p90: 600 },
-  mittel: { kept: [85, 100], episode: 90, median: 510, p90: 660 },
-  'gemütlich': { kept: [65, 100], episode: 82, median: 560, p90: Infinity },
+  'zügig': { kept: 82, episode: 95, median: 480, p90: 600 },
+  mittel: { kept: 71, episode: 90, median: 510, p90: 660 },
+  'gemütlich': { kept: 60, episode: 82, median: 560, p90: Infinity },
 };
+const OPEN_KEPT = 78;
 const OPEN_MIN = 12 / 60; // Stunden: zwölf Minuten je Stream
 if (OPENINGS > 0) {
   const tOpen = Date.now();
@@ -1179,7 +1185,7 @@ if (OPENINGS > 0) {
     );
     const B = OPEN_BOUNDS[driver.name];
     if (OPENINGS >= 60) {
-      ok(kept >= B.kept[0] && kept <= B.kept[1], `Erste Runde, ${driver.name}: ${fmt(kept, 0)} % stehen am Brunnen des stehenden Ziels (erlaubt ${B.kept[0]} bis ${B.kept[1]} %)`);
+      ok(kept >= B.kept, `Erste Runde, ${driver.name}: nur ${fmt(kept, 0)} % stehen am Brunnen des stehenden Ziels (mindestens ${B.kept} %)`);
       ok(episode >= B.episode, `Erste Runde, ${driver.name}: nur ${fmt(episode, 0)} % enden mit einer Folge (mindestens ${B.episode} %)`);
       ok(q(0.5) <= B.median && q(0.9) <= B.p90, `Erste Runde, ${driver.name}: der Wagen steht nach ${sec(q(0.5))} (Median, erlaubt ${B.median} s) und ${sec(q(0.9))} (9. Dezil, erlaubt ${sec(B.p90)})`);
     }
@@ -1197,6 +1203,9 @@ if (OPENINGS > 0) {
       (rest ? ` · ${rest} weitere Orte mit zusammen ${fmt((100 * list.slice(named.length).reduce((n, [, d]) => n + d.bids, 0)) / all, 1)} % der Gebote, nie stehend` : '') +
       ` · in ${((Date.now() - tOpen) / 1000).toFixed(0)} s`,
   );
+  const gehalten = (100 * list.reduce((n, [, d]) => n + d.reached, 0)) / (DRIVERS.length * OPENINGS);
+  console.log(`Erste Runde, alle Fahrer zusammen: am Brunnen des stehenden Ziels, bevor ein Gebot es änderte, ${fmt(gehalten, 0)} % (mindestens ${OPEN_KEPT} %)`);
+  if (OPENINGS >= 60) ok(gehalten >= OPEN_KEPT, `Erste Runde, alle Fahrer zusammen: nur ${fmt(gehalten, 0)} % stehen am Brunnen des stehenden Ziels (mindestens ${OPEN_KEPT} %)`);
   ok(list.length >= OPENING.min, `Erste Runde: nur ${list.length} verschiedene Orte wurden geboten`);
   // Wer im Zielort parkt, statt zum Brunnen zu fahren: Liegt der Brunnen keine AUKTION.lock km mehr entfernt, ist der
   // Zuschlag gefallen – kein Gebot nimmt ihm das Ziel weg. Nur weiter draußen hält er die Bieter höchstens TOWN_HOLD
