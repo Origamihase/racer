@@ -25,10 +25,11 @@ const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { composeGeo } = await import('../src/world/kit/citycore.js');
 
-// Stand vor B8 (main cd1350e, gezählt mit derselben Zählung): Mittel der Dreiecke je Haus, nah und fern
+// Stand vor B8 (main cd1350e, gezählt mit derselben Zählung): Mittel der Dreiecke je Haus, nah und fern (shop fern bis
+// 22.12.2026: 358; im Plattenbau bleibt die Achse mit dem Ladenzeichen ohne Loggia, Code-Audit 11 R61-D20)
 const VORHER = {
   village: { nah: 1035, fern: 384 },
-  shop: { nah: 1156, fern: 358 },
+  shop: { nah: 1156, fern: 357 },
   town: { nah: 1011, fern: 378 },
   city: { nah: 996, fern: 746 },
 };

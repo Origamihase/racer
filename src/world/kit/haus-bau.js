@@ -841,10 +841,14 @@ export function house(b, p) {
   }
   // Holzbalkon vor dem ersten Stock (Alpen): Boden, Brüstung mit Brettern, Blumenkästen, Konsolen
   if (p.balcony && floors > 1) {
-    // Konsolen auf den Grenzen der Achsen, beim Haus mit Garage zwischen Tür, Fenster und Tor: sonst ragten sie durchs Glas
+    // Konsolen auf den Grenzen der Achsen, beim Haus mit Garage neben Tür, Fenster und Tor: sonst ragten sie durchs Glas
+    // (dicht am Tor, es ist 2,6 m breit; tuer: Rand des Türrahmens, seite: Fensterladen oder Fasche neben der Scheibe)
     const achsen = Array.from({ length: cols + 1 }, (_, i) => -w / 2 + (w / cols) * i);
-    const tor = gx - gw / 2;
-    const stehen = garage ? [-w / 2, ...(w > 8 ? [(tuerX + 0.5 + fensterX - ww / 2) / 2, (fensterX + ww / 2 + tor) / 2] : [(tuerX + 0.5 + tor) / 2]), w / 2] : achsen;
+    const tor = gx - gw / 2 - 0.17;
+    const tuer = tuerX + 0.6;
+    const seite = p.shutter ? ww / 2 + 0.14 : 0.11;
+    const eng = w > 8 ? (tuer + fensterX - ww / 2 - seite) / 2 : tuer + 0.07;
+    const stehen = garage ? [-w / 2, eng, (eng + tor) / 2, tor, w / 2] : achsen;
     // Neben einem Erker über zwei Geschosse endet der Balkon an dessen Seite: Über die ganze Front liefe er durch das Erkerfenster
     let [x0, x1] = [-w / 2, w / 2];
     if (bay >= 0 && bayF > 1) {

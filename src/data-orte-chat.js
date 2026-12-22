@@ -3102,7 +3102,7 @@ export const ORT_CHAT = {
   ],
   Warder: [
     'Arche Warder 2020: Zicklein, Schweine mit Namen und natürlich das Quiz 🐐',
-    'Warder 2020, danach zog der Donnerstag zu Twitch um. Die Ziegen blieben hier 🐐📺',
+    '[drin] Warder 2020, danach zog der Donnerstag zu Twitch um. Die Ziegen blieben hier 🐐📺',
     'Warder 2020: Adam gibt sich als Datenbankersteller aus. Mitten im Tierpark 🐖',
     'Arche Warder 2020: mit Aussichtsplattform und einem großen Stein. Sehenswürdigkeit! 🪨',
     'Arche Warder: Adam tauft zwei Schweine Kopernikus und Hannelore. Eins beißt trotzdem 🐷',
