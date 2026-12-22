@@ -117,7 +117,9 @@ const orteGesehen = new Set();
 // ausgesuchten Keim und freier Zielwahl: Keim 3 fuhr gar nicht mehr hinüber (von zwölf Keimen sechs), und die
 // Untergrenze war nur grün, solange die Streams ab Erlensee zufällig Länderzeilen brachten. Mit Zielen im Ausland
 // fahren alle hinüber; eine Zeile auf dem Weg kommt in den gut zwei Minuten bis zur Grenze nur mit 9 von 12 Keimen
-// (vorher hat der Chat das Ziel selbst dran, danach Pause) – darum bis zu sechs Keime, bis beides kam.
+// (vorher hat der Chat das Ziel selbst dran, danach Pause) – darum weitere Keime, bis beides kam. (Seit dem 22.12.2026
+// höchstens zwanzig statt sechs: In 13 Läufen brauchte es dafür 26 Keime, einmal fünf in einem Lauf. Mit höchstens
+// sechs hätte der Prüfstand rechnerisch in jeder 22. Nacht vergeblich gesucht.)
 const bocholt = places.findIndex((p) => p.key === 'Bocholt');
 const land = { hier: 0, weg: 0, zeilen: 0, keime: [] };
 function pruefe(seed, mins, ort, ausland) {
@@ -153,7 +155,7 @@ function pruefe(seed, mins, ort, ausland) {
 }
 pruefe(3, 45, -1, false);
 pruefe(8, 45, -1, false);
-for (let seed = 1; seed <= 6 && !(land.hier >= 1 && land.weg >= 1); seed++) {
+for (let seed = 1; seed <= 20 && !(land.hier >= 1 && land.weg >= 1); seed++) {
   pruefe(seed, 15, bocholt, true);
   land.keime.push(seed);
 }

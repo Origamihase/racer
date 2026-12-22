@@ -104,31 +104,35 @@ const crash = (g, behavior) => {
   let hinten = 0;
   let sonst = 0;
   const falsch = [];
-  for (const kmh of [80, 100, 120]) {
-    for (let T0 = 0.5; T0 <= 9; T0 += 0.25) {
-      for (const dur of [2, 3.5]) {
-        const P = { s: 5000, x: LANE(0), speed: kmh * KMH, v: kmh * KMH, len: 4.69, w: 2.09 };
-        const st = buehne({ spieler: P, env: { difficulty: 0, leftOpen: false, rain: 0 } });
-        st.spiele(0.05);
-        const pol = st.tr.police(P.s, 'BITTE RECHTS FAHREN', P.speed);
-        let hit = null;
-        st.spiele(14, (t, ev) => {
-          if (t > T0 && P.x < LANE(1)) P.x = Math.min(LANE(1), P.x + (LANE(1) - LANE(0)) / dur / 60);
-          for (const e of ev) if (e.type === 'crash' && e.car === pol && !hit) hit = { ...e, car: { s: pol.s, len: pol.len, w: pol.w, speed: pol.speed, behavior: 'polizei' } };
-        });
-        if (!hit) continue;
-        const sim = makeStream({ driver: DRIVERS.mittel, seed: 6, endless: true });
-        const g = sim.game;
-        sim.step(1);
-        g.player.cooldown = 0;
-        g.player.speed = P.speed;
-        hit.car.s = g.player.s + hit.ds;
-        const vorn = hit.car.speed > P.speed && hit.ds < 0 && hit.lonOverlap <= hit.latOverlap * 1.6;
-        g.onCrash(hit);
-        const verhaftet = !!(g.over && g.over.reason === 'verhaftet');
-        if (vorn) hinten++;
-        else sonst++;
-        if (vorn === verhaftet) falsch.push(`${kmh} km/h, ab ${T0} s in ${dur} s: ds ${hit.ds.toFixed(2)}, ${verhaftet ? 'verhaftet' : 'nicht verhaftet'}`);
+  // (Wie oft sie ihn rammt, hängt am Zufall des Verkehrs: In zehn Verschiebungen waren es je Runde drei bis sechs Rempler
+  // von hinten. Fehlen welche, fährt eine weitere Runde zu etwas anderen Zeitpunkten, 22.12.2026)
+  for (let runde = 0; runde < 5 && (hinten < 3 || sonst < 1); runde++) {
+    for (const kmh of [80, 100, 120]) {
+      for (let T0 = 0.5 + 0.05 * runde; T0 <= 9; T0 += 0.25) {
+        for (const dur of [2, 3.5]) {
+          const P = { s: 5000, x: LANE(0), speed: kmh * KMH, v: kmh * KMH, len: 4.69, w: 2.09 };
+          const st = buehne({ spieler: P, env: { difficulty: 0, leftOpen: false, rain: 0 } });
+          st.spiele(0.05);
+          const pol = st.tr.police(P.s, 'BITTE RECHTS FAHREN', P.speed);
+          let hit = null;
+          st.spiele(14, (t, ev) => {
+            if (t > T0 && P.x < LANE(1)) P.x = Math.min(LANE(1), P.x + (LANE(1) - LANE(0)) / dur / 60);
+            for (const e of ev) if (e.type === 'crash' && e.car === pol && !hit) hit = { ...e, car: { s: pol.s, len: pol.len, w: pol.w, speed: pol.speed, behavior: 'polizei' } };
+          });
+          if (!hit) continue;
+          const sim = makeStream({ driver: DRIVERS.mittel, seed: 6, endless: true });
+          const g = sim.game;
+          sim.step(1);
+          g.player.cooldown = 0;
+          g.player.speed = P.speed;
+          hit.car.s = g.player.s + hit.ds;
+          const vorn = hit.car.speed > P.speed && hit.ds < 0 && hit.lonOverlap <= hit.latOverlap * 1.6;
+          g.onCrash(hit);
+          const verhaftet = !!(g.over && g.over.reason === 'verhaftet');
+          if (vorn) hinten++;
+          else sonst++;
+          if (vorn === verhaftet) falsch.push(`${kmh} km/h, ab ${T0} s in ${dur} s: ds ${hit.ds.toFixed(2)}, ${verhaftet ? 'verhaftet' : 'nicht verhaftet'}`);
+        }
       }
     }
   }

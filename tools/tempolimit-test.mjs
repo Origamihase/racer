@@ -47,7 +47,10 @@ function fahre(start, seed, driver, minuten, limitVon = (g) => g.screenState().l
   };
   let weg = false;
   const r = { was: '', falsch: 0, bilder: 0, beispiele: [], passiert: { Baustelle: new Set(), Blitzer: new Set(), unbekannt: new Set() }, mph: new Set() };
-  for (let i = 0; i < minuten * 60 * 30 && !g.over; i++) {
+  // (und bis zu 20 Minuten länger, bis der Wagen an einer Baustelle vorbeikam: Ob er in sechs Minuten auf die Autobahn
+  // und bis zu ihr kommt, hängt an den Zielen; in den Gegenproben waren es in drei Läufen eine, zwei und zwei, 22.12.2026)
+  const lang = (i) => i < minuten * 60 * 30 || (!r.passiert.Baustelle.size && i < (minuten + 20) * 60 * 30);
+  for (let i = 0; lang(i) && !g.over; i++) {
     if (!g.bau.zone && !g.blitzer) {
       g.bau.next = Math.min(g.bau.next, p.s);
       g.S.blitzer = Math.min(g.S.blitzer, p.s);

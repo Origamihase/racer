@@ -1096,7 +1096,11 @@ function ok(cond, msg) {
 {
   let geprueft = 0;
   let eingeplant = 0;
-  for (const [seed, sek] of [[1105, 2480], [1100, 900], [1102, 900]]) {
+  // (nach den ersten dreien fahren weitere Keime, bis genug geprüft ist: Meist plant OMI in den dreien vier oder fünf
+  // Ladestopps, einmal in 16 Läufen waren es nur die drei, die unten verlangt sind. Rüttel-Probe, 22.12.2026)
+  const genug = () => geprueft >= 50 && eingeplant >= 3;
+  for (const [i, [seed, sek]] of [[1105, 2480], [1100, 900], [1102, 900], [1101, 900], [1103, 900], [1104, 900]].entries()) {
+    if (i >= 3 && genug()) break;
     const drv = Object.values(DRIVERS)[(seed - 1100) % 4];
     const sim = makeStream({ driver: drv, seed, endless: true, charge: true, live: true });
     const g = sim.game;
@@ -1116,9 +1120,9 @@ function ok(cond, msg) {
       }
       return say(text, mood, o);
     };
-    for (let i = 0; i < sek / sim.DT; i++) sim.step(sim.DT);
+    for (let k = 0; k < sek / sim.DT; k++) sim.step(sim.DT);
   }
-  ok(geprueft >= 50 && eingeplant >= 3, `Sätze mit wortlaut beim Sagen: nur ${geprueft} geprüft, ${eingeplant}× „Ladestopp eingeplant“`);
+  ok(genug(), `Sätze mit wortlaut beim Sagen: nur ${geprueft} geprüft, ${eingeplant}× „Ladestopp eingeplant“`);
   console.log(`  Sätze mit wortlaut beim Sagen: ${geprueft} geprüft, davon ${eingeplant}× „Ladestopp eingeplant“`);
 }
 
@@ -1249,7 +1253,9 @@ for (const s of saetze.filter((x) => x.gongs)) {
   }
   ok(s.starts.length <= s.gongs.length, `${s.lauf} ${s.t0.toFixed(0)} s: „${s.text.slice(0, 50)}“ (${s.k}) beginnt ${s.starts.length}-mal nach ${s.gongs.length} Gong(s)`);
 }
-ok(gongs >= 50 && ohneSatz <= 2, `OMIs Gongs: ${gongs} gezählt, ${ohneSatz} ohne ihren Satz`);
+// (Jeder einzelne ist oben geprüft. Die Zahl hält nur fest, dass es Ausnahmen bleiben: gemessen null bis zwei von rund
+// 190, im Schnitt ein halber. Bis zum 22.12.2026 waren zwei erlaubt; rechnerisch wäre das jede 23. Nacht zu wenig gewesen)
+ok(gongs >= 50 && ohneSatz <= 6, `OMIs Gongs: ${gongs} gezählt, ${ohneSatz} ohne ihren Satz`);
 for (const f of naviFehler(saetze)) ok(false, f);
 for (const s of saetze.filter((x) => x.k === 'Sprachdurchsage (gekauft)')) ok(s.ended || (s.cutBy && s.cutBy !== '?' && !/OMI|Navi|Megafon/.test(s.cutBy)), `${s.lauf} ${s.t0.toFixed(0)} s: gekaufte Durchsage „${s.text.slice(0, 50)}“ ${s.dropped !== undefined ? 'verfallen' : s.rejected ? 'abgewiesen' : 'abgebrochen von ' + s.cutBy}`);
 const zahl = (k) => sum.get(k)?.n || 0;

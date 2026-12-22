@@ -186,7 +186,11 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     // watch() verglich die neue Zeile mit sich selbst, die Liste zeigte Stand und Restzeit vom Annehmen bis zum Ende)
     let lag = 0;
     let watched = 0;
-    for (let t = 0; t < 1200 && !g.over; t += 0.5) {
+    // (mit Hupe zwanzig Minuten und weiter, bis drei Wetten kamen und eine gewonnen ist: Von vierzig Streams hatten vier
+    // genau drei und einer nur eine gewonnene. Rüttel-Probe, 22.12.2026)
+    const st = g.wetten.stats;
+    const zuWenig = () => honk && (st.offered < 3 || st.won < 1);
+    for (let t = 0; (t < 1200 || (t < 2400 && zuWenig())) && !g.over; t += 0.5) {
       S.step(0.5);
       if (honk && g.wetten.offer && g.t > g.wetten.offer.until - 9) g.honk();
       const b = g.wetten.bet;
@@ -383,8 +387,8 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
   const R = makeStream({ driver: DRIVERS.zuegig, seed: 1, endless: true });
   const h = R.game;
   h.bau.steer = (want) => want;
-  // (bis zu 40 Minuten wie oben: Wann die erste Baustelle kommt, hängt an den Zielen, die der Chat wählt)
-  for (let t = 0; t < 2400 && !h.over && !h.bau.stats.touched; t += 0.5) R.step(0.5);
+  // (bis er eine streift, höchstens 100 Minuten wie oben: Wann die erste kommt, hängt an den Zielen, die der Chat wählt)
+  for (let t = 0; t < 6000 && !h.over && !h.bau.stats.touched; t += 0.5) R.step(0.5);
   ok(h.bau.stats.touched >= 1 && R.log.toast.some((x) => x.key === 'baustelle' && /gestreift/.test(x.text)), `Baken streifen zählt nicht: ${JSON.stringify(h.bau.stats)}`);
   ok(h.player.damage.scraped > 0, 'Bake gestreift ohne Kratzer');
   // Zahl und Wort (Audit 11 R4-Q2: „1 Baken umarmt 😂“): je eine und drei gestreifte Baken, jede Zeile des Chats dazu
@@ -651,13 +655,15 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
       if (r) offen.push({ k, s: g.player.s, ab: true, ch: g.navi.changes });
       return r;
     };
-    // (40 Minuten: Muster gibt es nur auf der Autobahn, und die ersten Etappen eines Streams sind kurz – navi.js ETAPPEN)
-    for (let t = 0; t < 2400 && !g.over; t += 0.5) {
+    // (40 Minuten: Muster gibt es nur auf der Autobahn, und die ersten Etappen eines Streams sind kurz – navi.js ETAPPEN.
+    // Kamen darin noch keine drei, fährt er weiter)
+    const st = g.muster.stats;
+    const muster = () => st.kolonne + st.draengler + st.schwer;
+    for (let t = 0; (t < 2400 || (t < 4800 && muster() < 3)) && !g.over; t += 0.5) {
       S.step(0.5);
       for (const o of offen) if (o.ab && g.offAutobahn && g.navi.changes === o.ch && g.player.s < o.s + (MUSTER.clear?.[o.k] ?? 1500)) o.ab = false;
     }
-    const st = g.muster.stats;
-    ok(st.kolonne + st.draengler + st.schwer >= 3, `Muster im Stream: ${JSON.stringify(st)}`);
+    ok(muster() >= 3, `Muster im Stream: ${JSON.stringify(st)}`);
     const weg = offen.filter((o) => !o.ab);
     ok(weg.length === 0, `Muster kurz vor der Ausfahrt: ${JSON.stringify(weg)}`);
   }

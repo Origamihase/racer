@@ -330,7 +330,9 @@ function folgeUnterwegs(S, name) {
       }
     }
   }
-  ok(amZiel >= 3, `Folgen am Ziel: nur ${amZiel} mit „Ziel erreicht“ im Chat – prüft nichts`);
+  // (in 13 Läufen 4 bis 17 von 160, im Schnitt 11: Drei als Grenze wären rechnerisch in jeder siebzigsten Nacht zu viel
+  // verlangt gewesen, und für „der Chat sagt den Satz am Ziel“ genügt einer, 22.12.2026)
+  ok(amZiel >= 1, 'Folgen am Ziel: keine mit „Ziel erreicht“ im Chat – prüft nichts');
   ok(falsch.length === 0, `Chat schreibt in einer Folge unterwegs „Ziel erreicht“ (${falsch.length} von ${folgen / 2} Folgen):\n    ${falsch.slice(0, 6).join('\n    ')}`);
   console.log(`  Folgen unterwegs: ${folgen / 2} ohne „Ziel erreicht“ im Chat (am Ziel in ${amZiel} von ${folgen / 2})`);
 }

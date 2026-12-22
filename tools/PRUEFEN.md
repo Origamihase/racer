@@ -490,6 +490,15 @@ passt:
   Verschiebungen durch. Jetzt fährt er dafür durch einen Ort, in dem nur noch dieses Schild neu ist.
   `gluecksrad` ließ genau zwei Streams laufen; ein Rad kann dort in 7 bis 34 % der Zeit beginnen, und mit der Verschiebung 2
   waren es zu wenige. Jetzt kommen Streams dazu, bis jede Lage gebaut ist, höchstens sechs.
+  `memeslive` baute genau drei Bieterduelle und sah nach, dass darin kein Glücksrad dreht. In einem Drittel der Duelle war
+  aber keins fällig, in jedem 27. Lauf also in allen dreien nicht. Jetzt baut er weiter, bis eins fällig war.
+  Auch eine Mindestzahl braucht Abstand: `hymne` verlangte drei Hymnen in fünf Streams, gemessen waren es drei bis acht,
+  im Schnitt gut fünf. Rechnerisch fehlte damit in jeder fünften Nacht eine. Statt die Grenze zu senken, fährt der
+  Prüfstand weiter, bis es drei sind, höchstens zwanzig Streams. Das kostet nur in den seltenen Läufen Zeit.
+- **Bei etwas Seltenem die Würfe zählen, nicht die Treffer.** `fernziel` verlangte, dass in sechs Streams höchstens vier
+  Fernziele kommen. Gemessen waren es null bis vier, und rechnerisch wären es in jeder dreizehnten Nacht mehr gewesen.
+  Jetzt zählt er, bei wie vielen Geboten eins kommen darf (31 bis 35 in sechs Streams). Daraus und aus der eingestellten
+  Wahrscheinlichkeit folgt fast ohne Streuung, wie oft eins kommt (22.12.2026).
 - **Ein fester Zeitpunkt ist auch Glück.** `spielspass` ließ in jedem Stream nach 30 s drei haarscharfe Manöver folgen und
   verlangte das Lob des Studios in 3 von 10. Später kam „Five Jobs!“ ins Spiel, und das ruft Mini Adam genau dann. Das Lob
   entfiel seitdem in mehr als der Hälfte der Streams, mit der Verschiebung 12 in 8 von 10 (22.12.2026). Jetzt beginnt die
@@ -499,6 +508,10 @@ passt:
   ungefähr jedes dritte Mal durch, ohne dass sich im Spiel etwas geändert hatte (22.12.2026). Eine Grenze mit genug
   Abstand sieht dafür kleine Verschlechterungen nicht mehr. Die fängt eine zweite über alle Fälle zusammen: Über alle
   drei Fahrer (180 Streams) streut der Anteil nur um 2½ Punkte (`OPEN_KEPT`).
+  Eine Grenze kann auch zu eng sein, ohne dass sie je rot war. `ansagen` ließ bei 15 % der Gabelungen zu, dass OMI ihren
+  Satz nach einem Gebot nicht mehr richtigstellen kann; gemessen sind 5 bis 12 % von 140. `zielwahl` erlaubte 5 % lange
+  Runden; gemessen sind 0 bis 5 % von gut 80. Gefunden am 22.12.2026, als jede Prüfung einmal mitschrieb, wie weit sie
+  von ihrer Grenze weg war.
 
 **Eigener Zufall je Bereich** (`src/zufall.js`, Code-Audit 6, Befund 5): Was nur schmückt oder für sich läuft, zieht
 nicht mehr aus dem einen `Math.random`. `zufall('optik')` würfelt Regen, Spritzwasser, Klänge, Konfetti, die

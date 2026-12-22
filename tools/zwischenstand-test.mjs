@@ -88,7 +88,10 @@ function automat(target) {
 const automaten = ['Alsfeld', 'Gifhorn', 'Borken (Hessen)'].map(automat);
 let ziehungen = 0;
 let entschieden = 0;
-for (let seed = 1; seed <= 30; seed++) {
+// (Dreißig Ziehungen, und weitere, bis drei davon beim Ende die Wette entscheiden: In 13 Läufen waren es unter dreißig vier
+// bis neun, im Schnitt knapp sieben. Ohne die weiteren wäre der Prüfstand rechnerisch in jeder vierzehnten Nacht rot
+// geworden, 22.12.2026)
+for (let seed = 1; seed <= 30 || (seed <= 90 && entschieden < 3); seed++) {
   const { sec, a } = automaten[seed % 3];
   const sim = makeStream({ seed, wallet: 100 });
   const g = sim.game;

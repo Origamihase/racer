@@ -283,13 +283,21 @@ function runde(nr, opts = {}) {
   ok(w5.nr === 5 && w5.secs < 180 && w5.n === 30, 'Wette 5: 30 Kaugummis, kürzere Frist als die drei Minuten');
   // ohne K zieht Mini Adam selbst, aber gemächlich: Die Frist läuft ab, ohne dass er es schafft (17.12.2026: vorher
   // wartete die Runde ohne K für immer)
-  const O = runde(5, { name: 'Gifhorn', money: 50 });
-  O.kg.press();
-  O.step(KG.aus + 0.2);
-  O.kg.horn();
-  O.step(w5.secs + 4);
-  ok(O.kg.stats.ziehungen >= 10 && O.kg.stats.ziehungen < 30 && O.kg.run?.ergebnis !== 'ja', `ohne K: ${O.kg.stats.ziehungen} Ziehungen, nicht geschafft`);
-  ok(O.log.toast.some((x) => /Schnell! Jedes K/.test(x.text)), 'Geschicklichkeitsspiel: der Rand sagt nicht, dass K zu drücken ist');
+  // (über zwölf Saaten: Ein Scambetrug beendet auch diese Runde vorher, in 58 von 400 Runden schon vor der zehnten
+  // Ziehung; mit einer Saat hing es am Zufall des Automaten, 22.12.2026)
+  let ohneK = 0;
+  for (let seed = 1; seed <= 12; seed++) {
+    const O = runde(5, { name: 'Gifhorn', money: 50, seed });
+    O.kg.press();
+    O.step(KG.aus + 0.2);
+    O.kg.horn();
+    O.step(w5.secs + 4);
+    const { ziehungen, scam } = O.kg.stats;
+    if (!scam) ohneK++;
+    ok((scam || ziehungen >= 10) && ziehungen < 30 && O.kg.run?.ergebnis !== 'ja', `ohne K, Saat ${seed}: ${ziehungen} Ziehungen, ${scam} Scambetrug, nicht geschafft`);
+    ok(O.log.toast.some((x) => /Schnell! Jedes K/.test(x.text)), 'Geschicklichkeitsspiel: der Rand sagt nicht, dass K zu drücken ist');
+  }
+  ok(ohneK >= 1, 'ohne K: jede Runde endet mit einem Scambetrug (der Fall prüft die Frist nicht)');
   // K in schnellem Takt: Mini Adam schafft alle 30 in der Frist – außer ein Scambetrug beendet die Runde vorher (einer von
   // 25, also trifft es rund zwei von fünf Runden). Bis 22.12.2026 prüfte das eine einzige Runde auf 20 Ziehungen; mit der
   // Verschiebung 5 kam der Scambetrug nach 18 (Rüttel-Probe).
@@ -309,11 +317,13 @@ function runde(nr, opts = {}) {
   }
   ok(ohneScam >= 4 && mitScam >= 2, `geschickt gedrückt: ${ohneScam} Runden ohne Scambetrug, ${mitScam} mit (der Fall prüft nichts)`);
   // langsam gedrückt: zu wenige
-  const L = runde(5, { name: 'Gifhorn' });
-  L.kg.press();
-  L.step(KG.aus + KG.angebot + 0.2);
-  L.step(w5.secs + 3, (t) => Math.round(t * 30) % 45 === 0);
-  ok(L.kg.stats.ziehungen < 30 && L.log.toast.some((x) => /Ziehungen/.test(x.text)), `langsam: ${L.kg.stats.ziehungen} Ziehungen, Abrechnung am Rand`);
+  for (let seed = 1; seed <= 12; seed++) {
+    const L = runde(5, { name: 'Gifhorn', seed });
+    L.kg.press();
+    L.step(KG.aus + KG.angebot + 0.2);
+    L.step(w5.secs + 3, (t) => Math.round(t * 30) % 45 === 0);
+    ok(L.kg.stats.ziehungen < 30 && L.log.toast.some((x) => /\d Ziehung/.test(x.text)), `langsam, Saat ${seed}: ${L.kg.stats.ziehungen} Ziehungen, Abrechnung am Rand`);
+  }
 }
 
 // --- 4b. Es passiert immer etwas (der Besitzer, 17.12.2026: „Automaten TV läuft ziemlich lange, ohne, dass etwas

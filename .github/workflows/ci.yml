@@ -202,8 +202,9 @@ jobs:
   szenen:
     name: Szenen-Probe
     runs-on: ubuntu-latest
-    # lokal rund 3 + 2 Minuten (CI 14.12.2026: Szenen 15 Minuten); der Rechner der CI zeichnet rund fünfmal langsamer
-    timeout-minutes: 40
+    # lokal rund 3 + 2 Minuten; der Rechner der CI zeichnet rund fünfmal langsamer. (22.12.2026: in 12 grünen Läufen 21 bis
+    # 39 Minuten, je nach Rechner, und am Abend brachen zwei an den bis dahin 40 Minuten ab, ohne eine rote Messung)
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v6
 
