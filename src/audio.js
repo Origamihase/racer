@@ -410,6 +410,12 @@ export class Audio {
     this.tone(freq, 0.03, 'sine', vol);
   }
 
+  /** Ein Stift am Glücksrad schnellt am Zeiger vorbei (memes.js radDreht): ein kurzes, trockenes Klack. */
+  radKlack() {
+    this.noiseBurst(0.018, 0.075, { type: 'bandpass', freq: 2600, q: 2.4 });
+    this.tone(820, 0.022, 'triangle', 0.028);
+  }
+
   nomiChime() {
     this.tone(1318.5, 0.35, 'sine', 0.09);
     this.tone(987.8, 0.5, 'sine', 0.08, 0.14);

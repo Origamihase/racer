@@ -7,23 +7,25 @@ import { FAR_LAYER } from './farshadow.js';
 import { windGeo, windMaterials, WIND_TAKT_Z } from './wind.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { W } from '../curve.js';
+import { BANNER } from '../data-aufschriften.js';
 import {
   ROAD, signTexture, speedSignTexture, roundRect, grassTexture, fitTextCenter, masonryTexture,
 } from '../textures.js';
 import { buildElsa, animateElsa } from '../models/elsa.js';
-import { mulberry32, fbm1, smoothstep } from '../util.js';
+import { mulberry32, fbm1, ohneWurf, smoothstep } from '../util.js';
 import { MEDIAN_X, ONCOMING, GRASS_TINT } from './road.js';
 import { dropInGeo } from './kit/nature.js';
 import { neuePflanze } from './kit/baeume.js';
 import { box, rod, ball, lathe, bar, sweep, move, fuse, tone, blend } from './kit/shapes.js';
 import { PAL } from './kit/palette.js';
+import { zeichneBanner } from './kit/schilder.js';
 import { frei } from './kit/stil.js';
 import { bakenBetween, gelbRand, gelbLeit, gelbDecke, bauStil, BAU_FARBE } from './baustelle-plan.js';
 import { fieldTexture, FIELD_V } from './xxl/fieldtex.js';
 import { CROPS } from './xxl/fieldplan.js';
 import { LAYER } from './xxl/ground.js';
 import { ROW, RowCull, cullByRows } from './rowcull.js';
-import { schriftTextur } from '../schrift.js';
+import { schriftNeu, schriftTextur } from '../schrift.js';
 
 export const SEG = 100;
 // Äcker neben der Autobahn (XXL, wo die Karte Ackerland zeigt): Felder in Zellen längs der Strecke (Länge FC.len mit
@@ -127,12 +129,6 @@ function onBridgeLand(x, dz, m) {
   if (u > BRIDGE.join - BRIDGE.path - m && a < BRIDGE.cross + m) return true;
   return u < BRIDGE.foot + m && a < BRIDGE.crown + 1.5 * damTop(Math.max(0, u)) + m;
 }
-
-const BANNERS = [
-  'Grüße an Mini Adam!', 'Linke Spur freischalten: jetzt!', 'BrunnenTV Fanclub', 'Walte Walte Walte', 'Elsa ❤',
-  'Ehrenmenschen-Brücke', 'Rechts fahren, Adam!', 'Wir streamen in Full HD', 'Live-Eskalationen immer woanders',
-  'Ringtennis-Verein grüßt', 'Danke für alles ❤', 'Bimmel hurra!', 'Kanalpunkte-Wette läuft',
-];
 
 // ---------------------------------------------------------------------------
 // Geometrien für Instanzen: aus dem Natur-Baukasten (gleicher Ursprung, gleiche Maße wie die alten Klötze).
@@ -1250,7 +1246,8 @@ export class Scenery {
    * Kilometerschilder legten alle 500 m einen neuen Schlüssel an, nach rund 43 km waren BrunnenTV-Tafel, Elsa-Schild,
    * Ü-Wagen und Baustellenschild freigegeben und in schrift.js abgemeldet: im Linksverkehr Spiegelschrift.) Die Vorräte
    * leben so lange wie die Szenerie, ihre Texturen auch: Hier wird nichts freigegeben, und es gibt nur feste Schlüssel
-   * (Banner, Baken, Baustellenschilder, Ü-Wagen, Brunnen, Elsa). Was je Stelle neu wäre, nimmt leinwand().
+   * (Baken, Baustellenschilder, Ü-Wagen, Brunnen, Elsa). Was je Stelle neu wäre, nimmt leinwand() oder malt auf seine
+   * eigene (Banner, labelBridge).
    */
   canvasTex(key, w, h, draw, schrift = true) {
     if (this.texCache.has(key)) return this.texCache.get(key);
@@ -1450,40 +1447,25 @@ export class Scenery {
       m.receiveShadow = true;
       g.add(m);
     }
-    // 12 cm vor der Kappe und mit Polygon-Offset (sonst flimmert sie ab ≈ 650 m durch)
-    const banner = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.5, 8, 1), W.std({ ...FRONT, side: THREE.DoubleSide, roughness: 0.9 }));
+    // 12 cm vor der Kappe und mit Polygon-Offset (sonst flimmert sie ab ≈ 650 m durch). Jede Brücke hat ihr eigenes Tuch
+    // und wird neu bemalt, wenn sie in die Strecke kommt (labelBridge): So viele Sprüche es gibt, es bleiben ein paar
+    // Leinwände.
+    let tuch = null;
+    const map = ohneWurf(() => this.leinwand(1024, 170, (ctx) => { tuch = ctx; }));
+    const banner = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.5, 8, 1), W.std({ map, ...FRONT, side: THREE.DoubleSide, roughness: 0.9 }));
     banner.position.set(-1.5, 6.9, 5.7);
     g.add(banner);
     g.userData.banner = banner;
+    g.userData.tuch = tuch;
     return g;
   }
 
+  /** Spruch der Fans auf das Tuch einer Brücke malen (Texte mit Quelle: data-aufschriften.js BANNER). */
   labelBridge(b, rnd) {
-    const text = BANNERS[Math.floor(rnd() * BANNERS.length)];
-    const tex = this.canvasTex('banner:' + text, 1024, 170, (ctx, w, h) => {
-      ctx.fillStyle = '#fbfbf6';
-      ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = ['#c8102e', '#1d4f9a', '#111111', '#2d7a32'][text.length % 4];
-      ctx.font = 'bold 92px "Comic Sans MS", "Marker Felt", "Segoe Print", Arial, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      let size = 92;
-      while (ctx.measureText(text).width > w - 60 && size > 30) {
-        size -= 4;
-        ctx.font = `bold ${size}px "Comic Sans MS", "Marker Felt", "Segoe Print", Arial, sans-serif`;
-      }
-      ctx.fillText(text, w / 2, h / 2 + 4);
-      ctx.strokeStyle = 'rgba(0,0,0,0.15)';
-      for (let i = 0; i < 5; i++) {
-        ctx.beginPath();
-        ctx.moveTo(0, Math.random() * h);
-        ctx.bezierCurveTo(w * 0.3, Math.random() * h, w * 0.7, Math.random() * h, w, Math.random() * h);
-        ctx.stroke();
-      }
-    });
-    b.userData.banner.material.map = tex;
-    b.userData.banner.material.needsUpdate = true;
-    b.userData.banner.position.x = -12 + rnd() * 20;
+    const { banner, tuch } = b.userData;
+    zeichneBanner(tuch, tuch.canvas.width, tuch.canvas.height, BANNER[Math.floor(rnd() * BANNER.length)].t);
+    schriftNeu(banner.material.map);
+    banner.position.x = -12 + rnd() * 20;
   }
 
   /**

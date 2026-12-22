@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url';
 // Lauf 50838399699: Am Ende stand vorbau (88 s) allein. Auch die neuen langen Fahrten früh starten.
 const ZUERST = [
   'zielwahl', 'zwischenstopp', 'verkehrski', 'startorte', 'citykit-orte1', 'citykit-orte2', 'citykit-orte3', 'citykit-orte4', 'journey', 'memeslive', 'map',
-  'auftakt', 'kronen', 'dauerlauf', 'ansagen', 'baustellenschilder', 'vorbau', 'streamgags', 'stopp', 'nahansicht', 'fernziel', 'sprache',
+  'auftakt', 'kronen', 'dauerlauf', 'gluecksrad', 'ansagen', 'baustellenschilder', 'vorbau', 'streamgags', 'stopp', 'nahansicht', 'fernziel', 'sprache',
   'wertung', 'reihen', 'geld', 'citykit', 'prost', 'brunnen', 'flusskarte', 'bausteine', 'stadttiefe', 'laden2', 'taktgeber', 'tafelplatz', 'xxl',
   'spielspass', 'wiper', 'gehende', 'leine', 'course', 'testlauf3', 'lava', 'testlauf5', 'fangboden', 'rubriken', 'hymne', 'heyomi', 'trip',
   'winken2', 'testlauf4', 'testlauf6', 'album', 'wololo',

@@ -822,7 +822,8 @@ try {
           // (und mit Touch jede Aufschrift der Knöpfe: In 667 × 375 stieß „Bremse“ an den Rand des Kreises, „⛲ BrunnenTV
           // hier“ stand über der Pille; Code-Audit 11 R49-M1 – und die Schrift in Herrn Schönnbruns Wertung: hochkant stand
           // „spiegelgleich“ rechts neben der Karte über dem Bildrand; R49-M2)
-          return window.__sichtCheck().rows.filter((x) => x.szene === 'erster Start' || x.szene.startsWith('Untertitel') || x.szene.startsWith('Rahmen') || x.szene === 'Blitzerfoto' || x.szene === 'Tacho und Karte' || x.szene === 'BrunnenTV' || x.szene === 'Touch-Knöpfe' || x.szene === 'Wertung');
+          // (und das Glücksrad, mit und ohne Chat: Auf dem Handy steht es im Feld des Chats)
+          return window.__sichtCheck().rows.filter((x) => x.szene === 'erster Start' || x.szene.startsWith('Glücksrad') || x.szene.startsWith('Untertitel') || x.szene.startsWith('Rahmen') || x.szene === 'Blitzerfoto' || x.szene === 'Tacho und Karte' || x.szene === 'BrunnenTV' || x.szene === 'Touch-Knöpfe' || x.szene === 'Wertung');
         }, view);
         const wo = `${w} × ${h}${touch ? ' Touch' : ''}${view === 'drone' ? ' Drohne' : ''}`;
         pruefe(r.filter((x) => x.szene === 'erster Start').length >= 2, `${wo}: „erster Start“ nicht gemessen`);
@@ -833,6 +834,7 @@ try {
         pruefe(r.some((x) => x.szene === 'BrunnenTV' && x.kasten), `${wo}: Bauchbinde von BrunnenTV nicht gemessen`);
         pruefe(!touch || r.some((x) => x.szene === 'Touch-Knöpfe'), `${wo}: Aufschriften der Touch-Knöpfe nicht gemessen`);
         pruefe(r.some((x) => x.szene === 'Wertung' && x.kasten), `${wo}: Herrn Schönnbruns Wertung nicht gemessen`);
+        pruefe(r.filter((x) => x.was === 'Glücksrad' && x.kasten).length === 4, `${wo}: Glücksrad nicht gemessen`);
         for (const x of r.filter((y) => !y.ok)) karte.push(`${wo}: ${x.was} bei ${x.kasten}${x.frei === false ? ' in der freien Sicht' : ''}${x.andere.length ? ' über ' + x.andere.join(', ') : ''}`);
       }
       // quer auch die Schrift des Rahmens „© Keine Rechte“ in der Drohnenansicht: Dort liegen Tacho und Karte in der
@@ -842,13 +844,14 @@ try {
         const r = await pH.evaluate(() => {
           __MA.view = 'drone';
           __MA.step(1 / 30);
-          const rows = window.__sichtCheck().rows.filter((x) => x.szene === 'Rahmen keinerechte Schrift' || x.szene === 'Tacho und Karte');
+          const rows = window.__sichtCheck().rows.filter((x) => x.szene === 'Rahmen keinerechte Schrift' || x.szene === 'Tacho und Karte' || x.szene.startsWith('Glücksrad'));
           __MA.view = 'cockpit';
           return rows;
         });
         const wo = `${w} × ${h}${touch ? ' Touch' : ''} Drohne`;
         pruefe(r.some((x) => x.szene === 'Rahmen keinerechte Schrift') && r.some((x) => x.was === 'Tacho und Karte' && x.kasten), `${wo}: Schrift des Rahmens „keinerechte“ oder Tacho und Karte nicht gemessen`);
-        for (const x of r.filter((y) => !y.ok && y.szene === 'Rahmen keinerechte Schrift')) karte.push(`${wo}: ${x.was} – ${x.andere.join(', ')}`);
+        pruefe(r.filter((x) => x.was === 'Glücksrad' && x.kasten).length === 4, `${wo}: Glücksrad nicht gemessen`);
+        for (const x of r.filter((y) => !y.ok && (y.szene === 'Rahmen keinerechte Schrift' || y.szene.startsWith('Glücksrad')))) karte.push(`${wo}: ${x.was} bei ${x.kasten}${x.frei === false ? ' in der freien Sicht' : ''} – ${x.andere.join(', ')}`);
       }
     }
     // die Navi-Ansage der Drohne zwischen Info-Feld und Chat, neben dem Balken der linken Spur, in jeder Breite zwischen
@@ -874,7 +877,7 @@ try {
   }
   pruefe(!karte.length, karte.join(' · '));
   pruefe(!fehler.length, `${fehler.length} Fehler`);
-  console.log('✓ „So steuerst du“ liegt in Hoch- und Querformat weder auf der Navi-Zeile noch auf OMIs Gruß (hochkant auch in der Drohne nicht auf Tacho und Karte), Untertitel, Rahmen-Hinweis, Blitzerfoto und Kürbis nicht in der freien Sicht und der Hinweis unter keinem Untertitel');
+  console.log('✓ „So steuerst du“ liegt in Hoch- und Querformat weder auf der Navi-Zeile noch auf OMIs Gruß (hochkant auch in der Drohne nicht auf Tacho und Karte), Untertitel, Rahmen-Hinweis, Blitzerfoto, Kürbis und Glücksrad nicht in der freien Sicht und der Hinweis unter keinem Untertitel');
 
   // Speicher voll auf Handy und Tablet (Code-Audit 11, Runde 2, Befund V2): Die Zeile am Rand lag dort über den Pedalen,
   // OMIs Untertiteln und dem untersten Knopf der Pause. Jetzt in der Fahrt ein Hinweis oben, höchstens einer je Stream;

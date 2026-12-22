@@ -5,6 +5,7 @@
 // node tools/abspannzahlen-test.mjs
 import { renderAbspann } from './lib/abspann.mjs';
 import { node, all } from './lib/fakedom.mjs';
+import { vielfahrer } from './lib/gluecksrad.mjs';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { thanksGroups } from '../src/ui/abspann.js';
 import { fmtNum } from '../src/util.js';
@@ -21,20 +22,22 @@ const ok = (cond, msg) => {
 };
 const { Menus } = await import('../src/ui/menus.js');
 
-// Streams mit Live-Memes, lang genug für ein Glücksrad (frühestens nach 420 s, memes.js RAD)
+// Streams mit Live-Memes, lang genug für ein Glücksrad: Es kommt selten und erst nach zehn Brunnen, daher bekommen die
+// Streams den Spielstand eines Vielfahrers, und das erste Rad ist nach zehn Minuten fällig (tools/lib/gluecksrad.mjs)
 const STREAMS = [
   { seed: 175, driver: DRIVERS.gemuetlich, secs: 2400 },
   { seed: 249, driver: DRIVERS.zuegig, secs: 2400 },
   { seed: 323, driver: DRIVERS.mittel, secs: 2400 },
 ];
-// (ein Glücksrad kommt in gut jedem zweiten Stream zu 40 min – mit drei festen Keimen hing die Zahl am Verlauf: Nach dem
-// gewürfelten Auftakt der Bieterrunden, economy.js AUFTAKT, kam nur eins. Bis es zwei sind, laufen weitere Streams mit,
-// höchstens sechs)
+// (mit drei festen Keimen hing die Zahl der Räder am Verlauf: Nach dem gewürfelten Auftakt der Bieterrunden, economy.js
+// AUFTAKT, kam nur eins. Bis es zwei sind, laufen weitere Streams mit, höchstens sechs)
 for (let i = 0; i < 6; i++) STREAMS.push({ seed: 401 + 74 * i, driver: [DRIVERS.mittel, DRIVERS.zuegig, DRIVERS.gemuetlich][i % 3], secs: 2400, extra: true });
 const runs = [];
 for (const S of STREAMS) {
   if (S.extra && runs.reduce((n, R) => n + R.g.memes.raeder, 0) >= 2) break;
   const sim = makeStream({ driver: S.driver, seed: S.seed, live: true, endless: true });
+  vielfahrer(sim.game);
+  sim.game.memes.radT = 600;
   sim.step(S.secs);
   // die Pause kurz vor dem Ende: was sie zählt
   const pause = node('div');

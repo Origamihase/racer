@@ -25,6 +25,7 @@ export const HOMES = {
   brunnentv: 'Streifen unten: Bauchbinde der Sendung, links neben dem Untertitel',
   kamera: 'Streifen unten: Schildchen der Kamera, solange dort niemand spricht',
   funkloch: 'im Chat-Feld (ohne Chat: als Hinweis im Streifen oben)',
+  gluecksrad: 'linker Rand zwischen Info-Feld und Facecam; ist dort kein Platz, im Chat-Feld, und der Chat ist so lange weg',
   steuerung: 'Ecke unten links, wo sonst die Facecam steht (Touch und hochkant: auf dem Chat-Feld, der Streifen oben rückt darunter)',
   foto: 'Ecke unten rechts unter dem Mittelbildschirm (Touch, schmale Fenster bis 480 px und hochkant bis 900 px: auf dem Chat-Feld)',
   rahmen: 'Rand unten rechts: wer den Rahmen gekauft hat',
@@ -219,6 +220,63 @@ export function photoTop(W, H) {
   const w = Math.min(240, Math.max(176, 0.13 * W));
   const h = 0.75 * (w - 16) + 56;
   return H - 8 - h / 2 - (h * Math.cos(3 * DEG) + w * Math.sin(3 * DEG)) / 2;
+}
+
+/**
+ * Maße des Glücksrads (src/ui/gluecksrad.js) in CSS-Pixeln: Das Schild mit dem Ort steht unter dem Rad und ragt drauf
+ * Pixel über seinen Rand; es ist schild Pixel hoch (zwei Zeilen) oder, in einer Fläche unter flach Pixeln Höhe, eins (nur
+ * der Ort). In einer breiten, flachen Fläche (das Chat-Feld eines Handys quer) steht es neben dem Rad, luft Pixel
+ * daneben und mindestens neben breit. Der Zeiger steht rechts um zeiger × Durchmesser über. Der Durchmesser ist
+ * höchstens hoch × Fensterhöhe und max; unter links Pixeln (kleiner trüge es keine Namen) weicht das Rad vom linken Rand
+ * ins Chat-Feld aus, unter min wartet es. wer: Ein schmaleres Schild neben dem Rad nennt nur den Ort, nicht den Spender.
+ */
+const RAD_MASS = { schild: 46, eins: 27, drauf: 12, flach: 130, luft: 8, neben: 110, zeiger: 0.07, hoch: 0.3, max: 420, links: 120, min: 48, wer: 130 };
+
+/**
+ * Das Glücksrad in der Fläche f ({ left, top, right, bottom }), so groß es geht: { d (Durchmesser), seite (das Schild
+ * steht rechts neben dem Rad), eins (nur der Ort, nicht der Spender), left, top, width, height } – ort 'links' steht am
+ * linken Rand der Fläche, 'chat' am rechten. null: Dort passt keins.
+ */
+export function radForm(f, H, ort = 'links') {
+  if (!f) return null;
+  const M = RAD_MASS;
+  const w = f.right - f.left;
+  const h = f.bottom - f.top;
+  const max = Math.min(M.hoch * H, M.max);
+  const eins = h < M.flach;
+  const schild = eins ? M.eins : M.schild;
+  const unter = Math.min(w / (1 + M.zeiger), h - schild + M.drauf, max);
+  const neben = Math.min(h, (w - M.neben - M.luft) / (1 + M.zeiger), max);
+  // (daneben bleibt dem Schild wenig Breite: nur, wenn das Rad damit deutlich größer wird)
+  const seite = neben > (eins ? 1.05 : 1.35) * unter;
+  const d = Math.floor(seite ? neben : unter);
+  if (d < M.min) return null;
+  const breit = Math.ceil(d * (1 + M.zeiger));
+  const width = Math.floor(Math.min(w, seite ? breit + M.luft + 190 : Math.max(breit, 260)));
+  return { ort, d, seite, eins: seite ? width - breit - M.luft < M.wer : eins, left: Math.round(ort === 'chat' ? f.right - width : f.left), top: Math.round(f.top), width, height: seite ? d : d + schild - M.drauf };
+}
+
+/**
+ * Die beiden Flächen für das Glücksrad (der Eigentümer am 22.12.2026: „Das Rad soll auf keinen Fall in die
+ * Bildschirmmitte.“ – „Wenn du keinen Platz findest, blende den Chat aus, platziere dort das Rad“), beide außerhalb der
+ * freien Sicht: links die Spalte unter dem Info-Feld (info: seine Unterkante) bis über die Facecam oder die Touch-Knöpfe
+ * (unten: deren Oberkante; links: wie weit ein Rahmen-Streifen sie nach innen schiebt), nie bis in den Streifen der
+ * Untertitel, die in schmalen Fenstern bis in die Spalte reichen – im schmalen Format gibt es sie nicht –, rechts das
+ * Chat-Feld (chatTop: seine Oberkante, in der Drohnenansicht hochkant unter dem Kärtchen).
+ */
+export function radFlaechen(W, H, { touch = false, narrow = isNarrow(W, H), info = infoBottom(W, H), links = PAD, unten = H - PAD, chatTop = PAD } = {}) {
+  const f = freeView(W, H, { touch, narrow });
+  return {
+    links: narrow ? null : { left: links, top: info + 12, right: f.left - PAD, bottom: Math.min(unten - 12, f.bottom) },
+    chat: { left: W - PAD - chatWidth(W, H), top: chatTop, right: W - PAD, bottom: chatBottom(H) },
+  };
+}
+
+/** Wo das Glücksrad dreht: links, wenn es dort groß genug wird, sonst im Chat-Feld (radForm); null: gerade nirgends. */
+export function radPlatz({ links, chat }, H) {
+  const l = radForm(links, H, 'links');
+  if (l && l.d >= RAD_MASS.links) return l;
+  return radForm(chat, H, 'chat') || l;
 }
 
 /** Überschneiden sich zwei Rechtecke (mit Abstand pad)? */
