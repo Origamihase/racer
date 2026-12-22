@@ -172,9 +172,9 @@ for (const k of ['town', 'street', 'rest', 'terminal']) for (const n of city[k].
   stuecke++;
   ok(s.gross <= 0.65, `${n}: ein Teil von ${s.gross.toFixed(1)} m hängt in der Luft bei ${s.wo}`);
 }
-// Dasselbe für Kleinteile, enger gesucht. HAENGT: der Kranz aus Brezelteig am Rand der Markise und die Lampe in der
-// Glühweinhütte (ihre Aufhängung ist nicht gezeichnet).
-const HAENGT = new Set(['stallBakery', 'xmasGluehwein', 'xmasGluehweinWarm']);
+// Dasselbe für Kleinteile, enger gesucht (ein Sonnenschirm hing 19 cm über seiner Stange). HAENGT: die Brezeln am Rand der
+// Markise (ihr Faden ist nicht gezeichnet).
+const HAENGT = new Set(['stallBakery']);
 let klein = 0;
 for (const k of ['street', 'fountains']) for (const n of city[k].list()) {
   if ((nur && !n.includes(nur)) || TEIL.has(n) || HAENGT.has(n) || city[k].info(n).h < 0.5) continue;

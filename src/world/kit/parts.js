@@ -299,7 +299,7 @@ export function aufKrone(g, a, y, tiefer = 0) {
 export function spruce(b, x, y, z, r = 2.2, h = 8) {
   const { F } = b;
   const lo = b.lod > 0;
-  F.lathe(x, y, z, [[0.24, 0], [0.18, 0.25], [0.15, h * 0.2]], PAL.trunk, { seg: 6, top: false, ks: [0.8, 0.9, 1] });
+  F.lathe(x, y, z, [[0.24, 0], [0.18, 0.25], [0.15, h * 0.3]], PAL.trunk, { seg: 6, top: false, ks: [0.8, 0.9, 1] });
   // Krone: die Quirle der Landschaftsfichte (Paket B5, kit/baeume.js fichteKrone), in ihren eigenen Farben
   const key = JSON.stringify(['fichte', r, h, lo]);
   let g = KRONEN.get(key);

@@ -124,6 +124,7 @@ function huette(b, { quer, schnee }, waren, zeichen) {
     F.quad([-x, h - 0.01, -t], [x, h - 0.01, -t], [x, h - 0.01, 0], [-x, h - 0.01, 0], CITY.woodDark, { k: 0.9 });
     for (const y of [1.3, 1.72]) F.box(0, y, 0.25 - t, w - 0.5, 0.04, 0.26, CITY.wood, { skip: 'k' });
     lampe(b, 0, 2.28, -t / 2, 0.09);
+    F.rod([0, 2.34, -t / 2], [0, h, -t / 2], 0.012, CITY.ink, { seg: 3 });
     // Bretterfugen und ein Andreaskreuz auf der Brüstung, dunkle Pfosten, Tresen
     for (const s of [-1, 1]) {
       F.box(s * (x - 0.07), 0.13, 0.03, 0.15, h - 0.13, 0.12, CITY.woodDark, { skip: 'tb' });

@@ -1061,7 +1061,7 @@ function stall(b, goods) {
   const near = b.lod === 0;
   const w = 3.0;
   const d = 2.0;
-  for (const [x, z] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) F.cyl((x * w) / 2 - x * 0.08, 0, (z * d) / 2 - z * 0.08, 0.04, 0.04, 2.35, CITY.woodDark, { seg: 6 });
+  for (const [x, z] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) F.cyl((x * w) / 2 - x * 0.08, 0, (z * d) / 2 - z * 0.08, 0.04, 0.04, 2.44, CITY.woodDark, { seg: 6 });
   F.rbox(0, 0.78, 0.2, w - 0.1, 0.08, d * 0.62, 0.04, CITY.wood, { seg: 2 });
   F.rbox(0, 0, 0.2, w - 0.2, 0.78, d * 0.6, 0.04, mix(CITY.wood, 0xffffff, 0.15), { seg: 2, prof: [[0, 0], [0, 0.78]], top: false, ks: [0.8, 1] });
   // Satteldach aus Stoff, Streifen quer, Volant vorn (von beiden Seiten: von hinten sieht man seine Innenseite)
@@ -1126,7 +1126,7 @@ prop('cafeSet', 'market', (b) => {
   const near = b.lod === 0;
   // Sonnenschirm (Instanzfarbe), runder Tisch, zwei Stühle
   F.cyl(0, 0, 0, 0.22, 0.22, 0.06, IRON, { seg: 10 });
-  F.cyl(0, 0.06, 0, 0.03, 0.03, 2.25, PAL.frame, { seg: 6 });
+  F.cyl(0, 0.06, 0, 0.03, 0.03, 2.44, PAL.frame, { seg: 6 });
   const n = near ? 8 : 6;
   for (let i = 0; i < n; i++) {
     const a = (i / n) * TAU;
@@ -1302,11 +1302,11 @@ prop('chargeCanopy', 'charge', (b) => {
   const w = 10;
   const d = 6;
   // leicht geneigtes Dach mit Solarfeldern auf vier runden Stützen, darunter vier Säulen
-  for (const x of [-3.6, 3.6]) for (const z of [-2.1, 2.1]) F.cyl(x, 0, -d / 2 + z, 0.14, 0.12, 3.6 - z * 0.05, PAL.frame, { seg: near ? 10 : 6 });
+  for (const x of [-3.6, 3.6]) for (const z of [-2.1, 2.1]) F.cyl(x, 0, -d / 2 + z, 0.14, 0.12, 3.71 - z * 0.05, PAL.frame, { seg: near ? 10 : 6 });
   b.xf([0, 3.7, -d / 2], [0.05, 0, 0], 1, () => {
     F.rbox(0, 0, 0, w, 0.3, d, 0.3, PAL.frame, { seg: 3, bottom: true });
     for (let i = 0; i < 5; i++) for (let k = 0; k < 3; k++) G.box(-4 + i * 2, 0.3, -1.9 + k * 1.9, 1.85, 0.04, 1.75, mix(PAL.glassDark, CITY.ink, 0.3));
-    F.box(0, -0.06, d / 2 - 0.05, w - 0.6, 0.36, 0.1, PAL.signGreen);
+    F.box(0, -0.06, d / 2 - 0.04, w - 0.6, 0.37, 0.1, PAL.signGreen);
   });
   for (let i = 0; i < 4; i++) {
     const x = -3.75 + i * 2.5;
