@@ -419,7 +419,7 @@ export const SCHOENNBRUN = {
   name: 'Herr Schönnbrun',
   host: 'mit Herrn Schönnbrun',
   label: 'Herr Schönnbrun durchs Megafon',
-  gruss: ['Guten Abend, Herr Schönnbrun! 🎩', 'Herr Schönnbrun ist auf Sendung! ⛲', 'Hallo Herr Schönnbrun, schöne Hymne heute 🎺',
+  gruss: ['Willkommen, Herr Schönnbrun! 🎩', 'Herr Schönnbrun ist auf Sendung! ⛲', 'Hallo Herr Schönnbrun, schöne Hymne heute 🎺',
     'Herr Schönnbrun, Sie sehen gut aus! 🎩', 'Applaus für Herrn Schönnbrun 👏', 'Da ist er ja, Herr Schönnbrun höchstpersönlich ⛲',
     'Die Hymne! Gänsehaut 🎺', 'Bühne frei für Herrn Schönnbrun! 🎬'],
 };
@@ -758,9 +758,9 @@ export const CHAT = {
   fensterBald: ['Leute, bietet mal! ⏳', 'Wer bietet? Die Uhr läuft ⏳', 'Zehn Sekunden noch, kommt schon 😅',
     'Ich will weiterfahren, bietet jemand?', 'Nicht einschlafen, Chat! Bieten!',
     'Ich würde ja bieten, aber mein Taschengeld 😭', 'Früher gab es noch 300 Sekunden Verlängerung ⏳'],
-  fensterStill: ['…', 'Ist noch jemand da? 👀', 'Hm.', 'Schon spät heute 🥱', 'Ich glaub, das wars', 'Bietet keiner mehr?'],
+  fensterStill: ['…', 'Ist noch jemand da? 👀', 'Hm.', '[spaet] Schon spät heute 🥱', 'Ich glaub, das wars', 'Bietet keiner mehr?'],
   // niemand hat geboten: Der Stream ist vorbei (game.js streamOver)
-  streamEnde: ['Gute Nacht, Mini Adam! 🌙', 'Danke für den Stream ❤', 'Wir bleiben in Kontakt! 👋',
+  streamEnde: ['[spaet] Gute Nacht, Mini Adam! 🌙', 'Danke für den Stream ❤', 'Wir bleiben in Kontakt! 👋',
     'Tschüss, ihr Betrüger! 😂', 'Tschüss Partypeople! 🎉', 'Das war schön ⛲',
     'Bis bald zum nächsten Eskalationsstream! 🔥'],
   // der Zuschlag fünf Kilometer vor dem Brunnen (game.js zuschlag): Das Ziel steht fest

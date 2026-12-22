@@ -249,9 +249,11 @@ export const WALTE = {
  */
 export const ABBRUCH = {
   name: 'Streamabbruch',
-  start: 'Sammelaktion gestartet: »{name}« – Ziel: {ziel}. Wird sie voll, ist für heute Schluss 🌙',
-  chat: ['Nein, nicht abbrechen! 😭', 'Doch, ab ins Bett 😴', 'Dunkel und kalt ist es wirklich', 'Technik kaputt? Läuft doch 😂', 'Das wird teuer, das schafft ihr nie 😂'],
+  start: 'Sammelaktion gestartet: »{name}« – Ziel: {ziel}. Wird sie voll, ist für heute Schluss 👋',
+  chat: ['Nein, nicht abbrechen! 😭', '[spaet] Doch, ab ins Bett 😴', '[spaet] Dunkel und kalt ist es wirklich', 'Technik kaputt? Läuft doch 😂', 'Das wird teuer, das schafft ihr nie 😂'],
   voll: 'Die Sammelaktion ist voll: Technik kaputt, dunkel, kalt, reicht für heute. Gute Nacht! 🌙',
+  // solange die Reiseuhr noch keine Nacht zeigt
+  vollTag: 'Die Sammelaktion ist voll: Technik kaputt, reicht für heute. Bis zum nächsten Mal! 👋',
   omi: 'Der Chat hat entschieden: Für heute ist Schluss. Danke fürs Zuschauen.',
   // wer einzahlt (Besitzer, 29.11.2026: „Trolle und unzufriedene Leute im Chat oder im Lurk“); sonst ein Name aus dem Chat
   zahler: ['Ein Lurker', 'Jemand aus dem Lurk', 'Ein stiller Mitleser', 'Ein Troll', 'Ein unzufriedener Zuschauer', 'Anonym aus dem Lurk'],

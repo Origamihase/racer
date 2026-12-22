@@ -269,7 +269,7 @@ function ok(cond, msg) {
   const { VERHAFTET } = await import('../src/data.js');
   const { ABBRUCH } = await import('../src/data-memes.js');
   const { automatOf } = await import('../src/world/xxl/kaugummi.js');
-  const SATZ = { stream: 'Gute Nacht, Chat!', akku: 'Akku leer. Die Stream-Technik verabschiedet sich.', werkstatt: 'Bitte einen Werkstatttermin vereinbaren.', verhaftet: VERHAFTET.omi, abbruch: ABBRUCH.omi };
+  const SATZ = { stream: 'Tschüss, Chat!', akku: 'Akku leer. Die Stream-Technik verabschiedet sich.', werkstatt: 'Bitte einen Werkstatttermin vereinbaren.', verhaftet: VERHAFTET.omi, abbruch: ABBRUCH.omi };
   const saved = { perf: performance.now, setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout };
   let jetzt = 0;
   let timers = [];
@@ -590,7 +590,7 @@ function ok(cond, msg) {
   const FEST = new Map([
     ["'Akku leer. Die Stream-Technik verabschiedet sich.'", 'Streamende: danach keine Folge'],
     ["'Bitte einen Werkstatttermin vereinbaren.'", 'Streamende'],
-    ["'Gute Nacht, Chat!'", 'Streamende'],
+    ['istNacht(this.clock) ? ABSCHIED.nacht : ABSCHIED.tag', 'Streamende'],
     ['VERHAFTET.omi', 'Streamende'],
     ['VERHAFTET.durchsage', 'Streamende'],
     ['ABBRUCH.omi', 'Streamabbruch: Ende'],
@@ -1149,6 +1149,23 @@ for (const fall of ['vor dem Gong', 'im Gong', 'anderer Auftrag']) {
     ok(neu === 1 && navi.length === 1 && s.gongs.length === 1 && s.gongs[0].gehalten < 2 && !s.starts.length && !s.ended, `Zweiter Auftrag als Fortsetzung gezählt: ${JSON.stringify(navi)}`);
   } else ok(navi.length === 1 && s.gongs.length === 2 && s.gongs[0].gehalten < 2 && s.gongs[1].t >= 2 && s.starts.length === 1 && Math.abs(s.starts[0] - s.gongs[1].t - GONG.navi) <= 2 / 30 && s.ended, `Laden im Gong: ${JSON.stringify(navi)}`);
 }
+// Wird das Ziel in dieser Szene überboten, entfällt die zurückgestellte Durchsage nach ihr ohne zweiten Gong, und die des
+// neuen Ziels kommt ganz (Durchsicht PR 299: Die Messung hielt die alte für unerledigt, der Prüfstand wäre rot gewesen).
+{
+  const { saetze } = messen({ min: 1 / 60, laeufe: [['gemuetlich', 12]], vorbereiten: (g) => {
+    const proto = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(g), 'charging').get;
+    Object.defineProperty(g, 'charging', { get: () => (g.t >= 0.5 && g.t < 2) || proto.call(g), configurable: true });
+    let neu = false;
+    g.say('Navi-Probe alt', 'happy', { navi: true, wortlaut: () => (neu ? null : 'Navi-Probe alt') });
+    g.later(1.7, () => {
+      neu = true;
+      g.say('Navi-Probe neu', 'happy', { navi: true, wortlaut: () => 'Navi-Probe neu' });
+    });
+    g.later(2, () => g.sayHeld());
+  } });
+  const [alt, neu, ...rest] = saetze.filter((s) => s.text.startsWith('Navi-Probe'));
+  ok(!rest.length && alt.gongs.length === 1 && alt.gongs[0].gehalten < 2 && alt.dropped >= 2 && !alt.starts.length && neu?.text === 'Navi-Probe neu' && neu.gongs.length === 1 && neu.ended, `Überboten im Ladestopp: ${JSON.stringify([alt, neu, ...rest])}`);
+}
 
 const { sum, saetze } = messen({ min: 15, laeufe: [['mittel', 11], ['zuegig', 14], ['gemuetlich', 12], ['troedler', 13]] });
 const DT = 1 / 30;
@@ -1179,7 +1196,10 @@ for (const s of saetze.filter((x) => x.gongs)) {
     if (!satz) ohneSatz++;
     // Rüttel 2, gemütlich/12: Ladestopp im Navi-Gong. Die Szene darf ihn nur im Vorlauf
     // zurückstellen und danach muss derselbe Auftrag mit neuem Gong ganz gesprochen werden.
-    if (gg.gehalten !== undefined) {
+    // Wurde sein Ziel in der Szene überboten, entfällt er danach (die Nachfolgeansage prüft die Schleife unten).
+    if (gg.gehalten !== undefined && s.dropped !== undefined && s.ersetztDurch !== s.ziel) {
+      ok(!s.starts.length && s.drops.length === 1 && s.drops[0] > gg.gehalten, `${s.lauf} ${gg.t.toFixed(1)} s: in der Szene überbotene Navi-Durchsage kam trotzdem`);
+    } else if (gg.gehalten !== undefined) {
       ok(!satz && !weg && Math.abs(gg.gehalten - (gg.t + s.gongSec)) <= 2 * DT + 1e-6 && s.gongs.some((q) => q.t > gg.gehalten) && s.starts.length === 1 && s.starts[0] > gg.gehalten && s.ended, `${s.lauf} ${gg.t.toFixed(1)} s: zurückgestellte Navi-Durchsage ohne passenden Vorlauf, neuen Gong oder Satzende`);
     } else ok(satz || weg, `${s.lauf} ${gg.t.toFixed(1)} s: OMIs Gong zu „${s.text.slice(0, 50)}“ (${s.k}), aber der Satz beginnt nicht ${s.gongSec} s danach (Beginne ${s.starts.map((t) => t.toFixed(1)).join(', ') || 'keine'})`);
   }
@@ -1192,7 +1212,7 @@ ok(gongs >= 50 && ohneSatz <= 2, `OMIs Gongs: ${gongs} gezählt, ${ohneSatz} ohn
 const naviSaetze = saetze.filter((x) => x.k === 'Navi-Durchsage');
 for (const [i, s] of naviSaetze.entries()) {
   const neu = naviSaetze[i + 1];
-  if (s.ersetztDurch >= 0 && s.ziel >= 0 && s.ersetztDurch !== s.ziel && !s.gongs.length) {
+  if (s.ersetztDurch >= 0 && s.ziel >= 0 && s.ersetztDurch !== s.ziel && s.gongs.every((q) => q.gehalten !== undefined)) {
     ok(s.dropped !== undefined && s.started === null && neu?.lauf === s.lauf && neu.ziel === s.ersetztDurch && (neu.vorgemerkt ?? neu.t0) <= s.t0 + s.dropped && neu.ended, `${s.lauf}: überbotenes Ziel oder Nachfolgeansage falsch gesprochen`);
   } else ok(s.ended, `${s.lauf} ${s.t0.toFixed(0)} s: Navi-Durchsage „${s.text.slice(0, 50)}“ nicht ganz gesprochen`);
 }
