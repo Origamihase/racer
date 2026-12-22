@@ -18,6 +18,8 @@
 //   7. Der Chat: Was er dort schreibt, kommt nur am Markt und nur zur Marktzeit, die erste Zeile sofort.
 //   8. Mitleidskauf: Vom Halt einer Folge BrunnenTV aus erreicht Mini Adam in jedem der 33 Orte die Hütten, außerhalb der
 //      Marktzeit nicht (Teil von 3; was er kauft, prüfen fundstuecke-test und streamgags-test).
+//   9. Die Parkbucht am Bordstein ist leer, gleich davor steht das Parkschild; an der ersten Hütte bleibt vor dem Tresen
+//      Platz für Mini Adam und seine Kiste (Teil von 3; die Szene selbst prüft marktkauf-test).
 import { readFileSync } from 'node:fs';
 import { installDom } from './lib/fakedom.mjs';
 
@@ -27,9 +29,10 @@ const { createCityKit } = await import('../src/world/kit/city.js');
 const { places, townLen } = await import('../src/map/graph.js');
 const { townPlan, Towns } = await import('../src/world/xxl/towns.js');
 const { Raten } = await import('../src/world/xxl/raten.js');
-const { fanSpot, FAN_RAUM, sightBlockers, STREET } = await import('../src/world/kit/layout.js');
+const { fanSpot, FAN_RAUM, sightBlockers, STREET, aabb } = await import('../src/world/kit/layout.js');
 const { chargeOf } = await import('../src/world/xxl/charge.js');
-const { STOP_AFTER_SPOT, ZIEL_FENSTER } = await import('../src/world/xxl/plan.js');
+const { STOP_AFTER_SPOT, ZIEL_FENSTER, buchtOf } = await import('../src/world/xxl/plan.js');
+const { BUCHT, BUCHT_RAND } = await import('../src/world/xxl/marktbucht.js');
 const { StreamGags } = await import('../src/game/gags.js');
 const { MARKT_ORTE, MARKT_CHAT, MARKT_CHAT_ALLE, MARKT_KAUF, marktChat, marktOf, marktzeit } = await import('../src/data-weihnachtsmarkt.js');
 const { isWinter } = await import('../src/game/zustand.js');
@@ -45,7 +48,7 @@ const ok = (c, msg) => {
 };
 const city = createCityKit(W);
 const HUETTE = /^xmas(Gluehwein|Lebkuchen|Sterne|Mandeln)(Warm)?$/;
-const STRASSE = /^xmas(Bogen|Lichtmast)$/;
+const STRASSE = /^xmas(Bogen|Lichtmast|Parken)$/; // was am Bordstein steht, nicht auf dem Platz
 const BODEN = /^(pavement|plaza|lawn)/;
 
 // --- 1. Orte und Kalender --------------------------------------------------------------------------------------------
@@ -131,6 +134,8 @@ function gestellt(it) {
 }
 const huelleVon = (T) => [0, 1, 2].flatMap((k) => [T.reduce((a, t) => Math.min(a, t.b[2 * k]), Infinity), T.reduce((a, t) => Math.max(a, t.b[2 * k + 1]), -Infinity)]);
 const trifft = (a, b) => a[0] < b[1] && b[0] < a[1] && a[2] < b[3] && b[2] < a[3] && a[4] < b[5] && b[4] < a[5];
+/** Berühren sich zwei Grundflächen [x0, x1, z0, z1]? */
+const flachTrifft = (a, b) => a[0] < b[1] && b[0] < a[1] && a[2] < b[3] && b[2] < a[3];
 const minus = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const kreuz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const mal = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -188,11 +193,15 @@ for (const key of orte) {
       ok(false, `${wo}: kein Markt im Plan`);
       continue;
     }
-    // alles andere bleibt, wo es war
+    // alles andere bleibt, wo es war (nur eine Laterne, die in der Parkbucht stünde, rückt hinter ihren Bordstein)
     const neu = mit.items.filter((it) => !ohne.items.some((q) => gleich(it, q)));
     const weg = ohne.items.filter((it) => !mit.items.some((q) => gleich(it, q)));
     const sq = mit.squares[0];
-    for (const it of weg) ok(WEICHT.test(it.name) || (city.info(it.name).kind === 'tree' && it.x > STREET.curbR + sq.d0 && it.x < STREET.curbR + sq.d1 && -it.z > sq.u0 && -it.z < sq.u1), `${wo}: ${it.name} fehlt`);
+    const B = M.bucht;
+    const gerueckt = (it) => weg.some((q) => q.name === it.name && q.z === it.z && q.x < BUCHT_RAND && -q.z > B.u0 && -q.z < B.u1 && Math.abs(it.x - BUCHT_RAND - 0.45) < 0.01);
+    const umgezogen = neu.filter((it) => /^lamp/.test(it.name) && gerueckt(it));
+    for (const it of umgezogen) neu.splice(neu.indexOf(it), 1);
+    for (const it of weg) ok(WEICHT.test(it.name) || umgezogen.some((q) => q.name === it.name && q.z === it.z) || (city.info(it.name).kind === 'tree' && it.x > STREET.curbR + sq.d0 && it.x < STREET.curbR + sq.d1 && -it.z > sq.u0 && -it.z < sq.u1), `${wo}: ${it.name} fehlt`);
     ok(neu.every((it) => /^(xmas|advent)/.test(it.name) || (MARKT_ORTE[key].warm && city.info(it.name).kind === 'person') || (MARKT_ORTE[key].extra ?? []).includes(it.name)), `${wo}: fremde Bausteine ${neu.map((it) => it.name)}`);
     ok(JSON.stringify(ohne.walkers) === JSON.stringify(mit.walkers), `${wo}: die Gehenden gehen andere Wege`);
     // was dazugehört
@@ -234,6 +243,16 @@ for (const key of orte) {
       ok(sec.s0 - k.z < einfahrt.s0 - 0.3 || sec.s0 - k.z > einfahrt.s1 + 0.3, `${wo}: ein Lichtmast steht in der Einfahrt des Ladeparks`);
       lichter++;
     }
+    // die Parkbucht: dort, wo Straße und Wagen sie auch erwarten (plan.js buchtOf), leer, davor das Schild
+    const b = buchtOf(sec, 'winter');
+    ok(B && b && Math.abs(B.u0 + sec.s0 - b.s0) < 1e-9 && Math.abs(B.u1 + sec.s0 - b.s1) < 1e-9 && Math.abs(B.u0 - (sq.u0 + sq.u1) / 2 - BUCHT.ab) < 1e-9 && !buchtOf(sec, ''), `${wo}: Parkbucht ${JSON.stringify(B)} im Ort, ${JSON.stringify(b)} auf der Straße`);
+    const drin = mit.items.filter((it) => !BODEN.test(it.name) && it.fp.h > STREET.top + 0.05 && flachTrifft(aabb(it.fp.thin ?? it.fp), [STREET.curbR - 0.4, BUCHT_RAND, -B.u1, -B.u0]));
+    ok(!drin.length, `${wo}: in der Parkbucht steht ${drin.map((it) => it.name)}`);
+    const parken = neu.filter((it) => it.name === 'xmasParken');
+    ok(parken.length === 1 && parken[0].x - parken[0].fp.hw > STREET.curbR + 0.2 && parken[0].x + parken[0].fp.hw < BUCHT_RAND && B.u0 + parken[0].z > 0.3 && B.u0 + parken[0].z < 2.6, `${wo}: ${parken.length} Parkschilder, ${parken.map((it) => (B.u0 + it.z).toFixed(1))} m vor der Bucht`);
+    // die Hütte, an der Mini Adam einkauft: vorn frei, wo er auf seiner Kiste steht und wo die Kamera hinschaut
+    const kauf = H.find((it) => it.x === M.huetten[0].x && it.z === M.huetten[0].z);
+    ok(kauf.ry === 0 && !mit.items.some((it) => !BODEN.test(it.name) && it.fp.h > STREET.top + 0.3 && it !== kauf && Math.abs(it.fp.cx - kauf.x) < 0.9 + it.fp.hw && it.fp.cz - kauf.z > 1.4 && it.fp.cz - kauf.z < 3.6 + it.fp.hd && !(it.fp.thin && Math.abs(it.fp.thin.cx - kauf.x) > 1)), `${wo}: vor dem Tresen der ersten Hütte ist kein Platz`);
     // Mitleidskauf: wo der Wagen nach der Folge steht (überall im Fenster, in dem der Halt zählt), und mitten auf dem Platz
     const laden = (plan, u) => StreamGags.prototype.shopAt.call({ g: { world: { town: () => ({ plan }) } } }, sec, u);
     const halt = start ? (sq.u0 + sq.u1) / 2 : sec.spotS - sec.s0 + STOP_AFTER_SPOT;

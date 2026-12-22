@@ -19,6 +19,8 @@ const MAST_Z = 0.16; // so weit steht ein Mast hinter der Mitte des Schilds
 // Lichterketten über der Straße: so viele vor und hinter dem Platz, so weit auseinander und so weit vom Bordstein die
 // Masten (wie die Laternen); suche: so weit rückt eine, bis beide Masten Platz haben, rand: so nah am Ortsende keine mehr
 const BOGEN = { davor: 3, dahinter: 2, abstand: 22, d: 0.45, suche: 14, rand: 16 };
+// Parkschild: so weit vor der Bucht und vom Bordstein (hinter der Reihe der Laternen, vor dem Gehweg)
+const PARKEN = { vor: 0.7, d: 1.35, suche: 1.6 };
 const BODEN = /^(pavement|plaza|lawn)/;
 const GAESTE = ['adventmann_tasse', 'adventfrau_stand', 'adventkind_stand', 'adventfrau_tasse', 'adventmann_stand', 'adventkind_wave'];
 const AM_TISCH = ['adventmann_tasse', 'adventfrau_tasse'];
@@ -32,18 +34,21 @@ const huetteVon = (name, markt) => name + (markt.schnee ? '' : 'Warm');
  * entstünden am ersten Markt einer Fahrt zwei Dutzend neue auf einmal.
  */
 export const marktBausteine = (markt) => [
-  ...HUETTEN.map((name) => huetteVon(name, markt)), 'xmasTree', 'xmasTisch', markt.schild, 'xmasMast', 'xmasBogen', 'xmasLichtmast',
+  ...HUETTEN.map((name) => huetteVon(name, markt)), 'xmasTree', 'xmasTisch', markt.schild, 'xmasMast', 'xmasBogen', 'xmasLichtmast', 'xmasParken',
   ...WIRTE, ...(markt.warm ? [...GAESTE_WARM, ...AM_TISCH_WARM] : [...GAESTE, ...AM_TISCH]), ...markt.extra,
 ];
 
 /**
  * Stellt den Markt auf den Hauptplatz sq des Plans plan. markt: { schild (Baustein der Leuchtschrift), huetten (höchstens so
- * viele), warm (Gäste ohne Mütze und Schal), schnee (auf den Dächern), extra ([Baustein]: was dort noch liegt) }. h: was der
+ * viele), warm (Gäste ohne Mütze und Schal), schnee (auf den Dächern), extra ([Baustein]: was dort noch liegt), bucht ({ u0, u1,
+ * rand }: Parkbucht am Bordstein rechts bis rand, world/xxl/marktbucht.js, oder nichts) }. h: was der
  * Ortsplan weiß und kann: { sq, uc, centre (Baustein der Platzmitte oder null: Hauptbrunnen), md (Abstand der Mitte vom Bordstein), rnd, add, sx,
  *   toRoad, top, aabb, touches, frei(it) (Regeln des Orts: Brunnen, Fluss, Stele, Masten), fans() (hat die Fangruppe am
  *   Brunnen Platz?), infoOf, strasse: { u0, u1 (dort weitet sich die Straße zur Insel oder beginnt der Platz), len,
  *   leer ([{ side, u0, u1 }]: dort steht nichts am Bordstein, Einfahrten und Querstraßen) } }.
- * Ergebnis: plan.markt = { u0, u1 (Platz, längs der Straße), baum, huetten: [{ name, x, z, ry }], schild, boegen: [u] }.
+ * Ergebnis: plan.markt = { u0, u1 (Platz, längs der Straße), baum, huetten: [{ name, x, z, ry }], schild, boegen: [u],
+ *   bucht: { u0, u1, schild } oder null }. An der ersten Hütte kauft Mini Adam ein (game/marktkauf.js): Ihre Gäste stehen
+ *   an den Seiten, vor dem Tresen ist Platz für ihn und seine Kiste.
  */
 export function planMarkt(plan, markt, h) {
   const { sq, uc, centre, md, rnd, add, sx, toRoad, top, aabb, touches, infoOf } = h;
@@ -79,6 +84,16 @@ export function planMarkt(plan, markt, h) {
     weg(it);
     return null;
   };
+  // Die Parkbucht am Bordstein: Was in ihr stünde (in Bad Hersfeld eine Laterne), rückt auf den Gehweg gleich dahinter
+  const bucht = markt.bucht ?? null;
+  if (bucht) {
+    const flaeche = [sx(1, 0), bucht.rand, -bucht.u1, -bucht.u0];
+    for (const it of [...plan.items].filter((q) => fest(q) && touches(huelle(q), flaeche))) {
+      weg(it);
+      const { name, y, z, ry, tint } = it;
+      merke(add(name, bucht.rand + BOGEN.d, y, z, ry, { tint }));
+    }
+  }
   // Bäume an den Ecken des Platzes, die einer Hütte oder dem großen Baum im Weg stehen, weichen ihm
   const weicht = (x, z, w, d) => {
     const b = [x - w / 2, x + w / 2, z - d / 2, z + d / 2];
@@ -156,10 +171,16 @@ export function planMarkt(plan, markt, h) {
     const wirt = WIRTE[(i + erste) % WIRTE.length];
     add(wirt, wx, top + 0.13, wz, it.ry, kleid(wirt));
     const n = i < 4 ? 1 + Math.floor(rnd() * 2) : 1;
+    // (an der ersten kauft Mini Adam ein: Dort schauen sie von der Seite zu, und vor dem Tresen bleibt Platz)
+    const kauf = bucht && i === 0;
     for (let k = 0; k < n; k++) {
-      const [x, z] = vor(it, (n === 1 ? 0 : k ? 0.75 : -0.75) + (rnd() - 0.5) * 0.5, 2.35 + rnd() * 0.35);
+      const q = (n === 1 ? 0 : k ? 0.75 : -0.75) + (rnd() - 0.5) * 0.5;
+      const dz = 2.35 + rnd() * 0.35;
+      const dreh = (rnd() - 0.5) * 0.7;
+      const seite = k ? 1 : -1;
+      const [x, z] = kauf ? vor(it, seite * (1.62 + q * seite * 0.1), dz - 0.45) : vor(it, q, dz);
       const name = gaeste[g++ % gaeste.length];
-      dazu(stelle(name, x, z, it.ry + Math.PI + (rnd() - 0.5) * 0.7, kleid(name)));
+      dazu(stelle(name, x, z, it.ry + Math.PI + (kauf ? seite * 0.75 + dreh * 0.4 : dreh), kleid(name)));
     }
   }
   for (const it of huetten.filter((q) => q.name.startsWith('xmasGluehwein')).slice(0, 2)) {
@@ -188,10 +209,12 @@ export function planMarkt(plan, markt, h) {
     const { w, d } = infoOf(name);
     return [x - w / 2 - luft, x + w / 2 + luft, -u - d / 2 - luft, -u + d / 2 + luft];
   };
+  // (auch in der Parkbucht steht kein Mast)
+  const leer = bucht ? [...strasse.leer, { side: 1, u0: bucht.u0, u1: bucht.u1 }] : strasse.leer;
   /** Hat bei u eine Lichterkette Platz? Beide Masten frei, und oben hängt sie in keiner Krone und keinem Laternenarm. */
   const bogenBei = (u) => {
     if (u < BOGEN.rand || u > strasse.len - BOGEN.rand || boegen.some((v) => Math.abs(v - u) < BOGEN.abstand * 0.6)) return false;
-    if (strasse.leer.some((q) => u > q.u0 - 1 && u < q.u1 + 1)) return false;
+    if (leer.some((q) => u > q.u0 - 1 && u < q.u1 + 1)) return false;
     const amBoden = mx.map((x) => um('xmasLichtmast', x, u));
     const darueber = um('xmasBogen', (mx[0] + mx[1]) / 2, u);
     if (unten.some((q) => amBoden.some((b) => touches(q, b))) || oben.some((q) => touches(q, darueber))) return false;
@@ -205,11 +228,23 @@ export function planMarkt(plan, markt, h) {
     boegen.push(u);
     return true;
   };
-  for (const [anfang, dir, n] of [[strasse.u0 - 2, -1, BOGEN.davor], [strasse.u1 + 2, 1, BOGEN.dahinter]]) {
+  // Das Parkschild steht kurz vor der Bucht, hinter der Reihe der Laternen; sein Platz am Bordstein geht vor
+  let parkschild = null;
+  for (let k = 0; bucht && !parkschild && k <= PARKEN.suche; k += 0.2) {
+    const it = add('xmasParken', sx(1, PARKEN.d), top, -(bucht.u0 - PARKEN.vor - k), 0);
+    const b = aabb(it.fp);
+    if (unten.some((q) => touches(q, b)) || !h.frei(it)) weg(it);
+    else {
+      parkschild = it;
+      unten.push(b);
+    }
+  }
+  // (hinter der Bucht darf die erste weiter suchen: So hängt auch am Startort eine voraus)
+  for (const [anfang, dir, n, suche] of [[strasse.u0 - 2, -1, BOGEN.davor, BOGEN.suche], [Math.max(strasse.u1 + 2, bucht ? bucht.u1 + 1.5 : 0), 1, BOGEN.dahinter, BOGEN.suche + (bucht ? 8 : 0)]]) {
     // (die nächste zählt von der vorigen weiter; findet eine keinen Platz, bleibt ihre Stelle leer)
     let u = anfang;
     for (let i = 0; i < n; i++, u += dir * BOGEN.abstand) {
-      for (let k = 0; k <= BOGEN.suche; k += 0.5) {
+      for (let k = 0; k <= suche; k += 0.5) {
         if (!bogenBei(u + dir * k)) continue;
         u += dir * k;
         break;
@@ -217,5 +252,5 @@ export function planMarkt(plan, markt, h) {
     }
   }
 
-  plan.markt = { u0: sq.u0, u1: sq.u1, baum: baum ? { x: baum.x, z: baum.z } : null, huetten: huetten.map(({ name, x, z, ry }) => ({ name, x, z, ry })), schild: schild ? { name: schild.name, x: schild.x, z: schild.z } : null, boegen };
+  plan.markt = { u0: sq.u0, u1: sq.u1, baum: baum ? { x: baum.x, z: baum.z } : null, huetten: huetten.map(({ name, x, z, ry }) => ({ name, x, z, ry })), schild: schild ? { name: schild.name, x: schild.x, z: schild.z } : null, boegen, bucht: bucht ? { u0: bucht.u0, u1: bucht.u1, schild: parkschild ? { x: parkschild.x, z: parkschild.z } : null } : null };
 }

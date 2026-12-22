@@ -1,6 +1,6 @@
 // Bausteine des Weihnachtsmarkts: vier Hütten (Glühwein, Lebkuchen, Sterne, gebrannte Mandeln), der große Baum, der
-// Stehtisch, das leuchtende Schild und die Lichterketten über der Straße. Wo sie stehen, plant weihnachtsmarkt-plan.js,
-// in welchen Orten und wann, steht in data-weihnachtsmarkt.js. street.js meldet sie mit weihnachtsmarkt(prop) in seinem
+// Stehtisch, das leuchtende Schild, die Lichterketten über der Straße und das Parkschild vor der Bucht. Wo sie stehen, plant
+// weihnachtsmarkt-plan.js, in welchen Orten und wann, steht in data-weihnachtsmarkt.js. street.js meldet sie mit weihnachtsmarkt(prop) in seinem
 // Baukasten an.
 //
 // Nachts leuchtet, was auch tagsüber Licht wäre: die Rückwand in der Hütte wie ein Fenster (licht: true, citycore.js),
@@ -470,6 +470,33 @@ function schild(b, zeilen, y) {
   return { w: w + 0.1, d: 0.5, h: y + h + 0.9 };
 }
 
+/**
+ * Parkschild vor der Bucht am Bordstein (world/xxl/marktbucht.js): das blaue P, darunter eine kleine Tafel „MARKT“ in
+ * Leuchtschrift, obenauf Tannengrün mit Lämpchen und ein Stern. Die Unterkante liegt über den Köpfen. Schauseite +z, zum
+ * heranfahrenden Wagen; Ursprung in der Mitte am Boden.
+ */
+const PARKEN = { y: 2.86, s: 0.84, tafel: 2.42, w: 1.16, mast: 0.055 };
+function parkschild(b) {
+  const { F, G, L } = b;
+  const near = b.lod === 0;
+  const { y, s, tafel, w, mast } = PARKEN;
+  const hoch = y + s + 0.08;
+  F.lathe(0, 0, -0.1, [[mast * 2, 0], [mast * 2, 0.06], [mast * 1.2, 0.16], [mast, 0.3], [mast, hoch - 0.1]], EISEN, { seg: near ? 9 : 4, top: false, ks: [0.75, 0.82, 0.9, 0.95, 1] });
+  F.rbox(0, y - 0.05, 0, s + 0.1, s + 0.1, 0.09, 0.03, PAL.frame, { bottom: true, seg: near ? 2 : 1, prof: [[0, 0], [0, s + 0.1]] });
+  G.sign(0, y, 0.05, s, 'y:park');
+  F.box(0, tafel, 0, w, 0.34, 0.09, TANNE);
+  leuchtschrift(b, 'MARKT', 0, tafel + 0.07, 0.052, 0.2);
+  b.at(0, hoch + 0.2, 0.01, 0, () => L.extrude(stern(0.23, 0.1), -0.03, 0.03, LICHT.stern, { flat: true }));
+  if (near) {
+    for (const q of [-1, 1]) {
+      F.rod([0, hoch + 0.03, 0], [q * 0.3, hoch + 0.02, 0.01], 0.07, q > 0 ? TANNE : PAL.conifer[1], { seg: 6, caps: true });
+      F.rod([q * 0.26, hoch + 0.03, 0.004], [q * 0.56, hoch - 0.06, 0.004], 0.06, q > 0 ? PAL.conifer[1] : TANNE, { seg: 6, caps: true });
+      for (const [x, dy] of [[0.16, 0.03], [0.34, 0.02], [0.5, -0.03]]) lampe(b, q * x, hoch + dy, 0.075, 0.035, x === 0.34 ? LICHT.rot : LICHT.warm);
+    }
+  }
+  return { w: w + 0.04, d: 0.42, h: hoch + 0.44 };
+}
+
 // Mast des Schilds: Radius und Höhe (er steht hinter der Tafel, bis kurz unter ihre Oberkante)
 const MAST = { r: 0.08, h: 6.3 };
 // Wandfarben der Hütten: Holz natur, dunkles Holz, Schwedenrot, Tannengrün
@@ -498,4 +525,5 @@ export function weihnachtsmarkt(prop) {
   for (const [name, [zeilen, y]] of Object.entries(SCHILDER)) prop(name, 'market', (b) => schild(b, zeilen, y));
   prop('xmasBogen', 'market', lichterbogen);
   prop('xmasLichtmast', 'market', lichtmast);
+  prop('xmasParken', 'market', parkschild);
 }
