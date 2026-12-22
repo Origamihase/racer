@@ -76,9 +76,9 @@ function dachkante(g, name, fern) {
 // jedes Stück Geometrie mit der Nummer der Öffnung, zu der es gehört (0: zu keiner).
 function mitschrift() {
   const teil = Object.getPrototypeOf(new Bau().G);
-  const alt = { tris: teil._tris, box: teil.box, rbox: teil.rbox, quad: teil.quad, rect: teil.rect };
+  const alt = { tris: teil._tris, box: teil.box, rbox: teil.rbox, quad: teil.quad, rect: teil.rect, sign: teil.sign };
   const alteOeffnung = {};
-  const heft = { oeffnungen: [], stuecke: [], kaesten: [], schilder: [], untersichten: [], vordaecher: [] };
+  const heft = { oeffnungen: [], stuecke: [], kaesten: [], schilder: [], tafeln: [], untersichten: [], vordaecher: [] };
   let nummer = 0;
   let akt = 0;
   let dach = false;
@@ -100,6 +100,10 @@ function mitschrift() {
   teil.rect = function (x, y, z, w, h, farbe, opt) {
     if (heft.kaesten.length || opt?.uv) heft.schilder.push({ wand: this.bau.m.elements.join(), x, y, z, w, h, bild: !!opt?.uv });
     return alt.rect.call(this, x, y, z, w, h, farbe, opt);
+  };
+  teil.sign = function (x, y, z, w, key, ...a) {
+    heft.tafeln.push({ m: [...this.bau.m.elements], x, y, z, w, h: w / atlasAspect(key), key });
+    return alt.sign.call(this, x, y, z, w, key, ...a);
   };
   teil.quad = function (a, b, c, d, farbe, opt) {
     const von = this.p.length;
@@ -135,9 +139,9 @@ function mitschrift() {
   oeffnung('win', (x, y, w, h) => ({ x, y, w, h, z: 0.02 }));
   oeffnung('door', (x, w, h, farbe, o = {}) => ({ x, y: (o.y ?? 0) + 0.03, w, h: h - 0.03, z: 0.02 })); // (unten liegt der Boden der Veranda an)
   oeffnung('board', (x, y, w, key, o = {}) => ({ x, y, w, h: w / atlasAspect(key), z: (o.out ?? 0.09) + 0.006 }));
-  heft.leeren = () => ['oeffnungen', 'stuecke', 'kaesten', 'schilder', 'untersichten', 'vordaecher'].forEach(k => { heft[k].length = 0; });
+  heft.leeren = () => ['oeffnungen', 'stuecke', 'kaesten', 'schilder', 'tafeln', 'untersichten', 'vordaecher'].forEach(k => { heft[k].length = 0; });
   heft.zu = () => {
-    Object.assign(teil, { _tris: alt.tris, box: alt.box, rbox: alt.rbox, rect: alt.rect, quad: alt.quad });
+    Object.assign(teil, { _tris: alt.tris, box: alt.box, rbox: alt.rbox, rect: alt.rect, quad: alt.quad, sign: alt.sign });
     Object.assign(Bau.prototype, alteOeffnung);
   };
   return heft;
@@ -177,9 +181,40 @@ function davor(o, stuecke) {
 // Augen im Wagen, in den Koordinaten des Hauses: Häuser rechts stehen 7,4 m, links 9,7 m neben dem Fahrer, der Gehweg
 // liegt 12 cm über ihrem Fuß (layout.js). Je Seite aus drei Entfernungen.
 const AUGEN = [8.03, 14.07, 26.1].map(x => [-x, 1.2, 7.41]).concat([10.07, 17.03, 30.1].map(x => [x, 1.2, 9.71]));
-// parkingGarage und chargePark stehen in keinem Ort. shopDriving@platte: Der Leitkegel am Schild steckt in der Loggia.
-const FLIMMERT = new Set(['parkingGarage', 'shopDriving@platte']);
-const DAVOR = new Set(['chargePark']);
+// Bahnhof, Rathaus und Markthalle stehen nur hinter dem Platz am Brunnen, 23 oder 31 m neben dem Fahrer.
+const PLATZ = new Set(['station', 'townHall', 'marketHall']);
+const AUGEN_PLATZ = [23.4, 31.4].flatMap(z => [8, 14, 26].map(x => [-x, 1.2, z]));
+// Diese drei stehen in keinem Ort. shopDriving@platte: Der Leitkegel am Schild steckt in der Loggia.
+const KEIN_ORT = new Set(['parkingGarage', 'chargePark', 'busShelter']);
+const FLIMMERT = new Set([...KEIN_ORT, 'shopDriving@platte']);
+
+// Vom Schild s an der Front: der Anteil, den der Fahrer sieht, von der schlechtesten der sechs Stellen aus. Vordach und
+// Dachkante liegen weiter vorn als 30 cm und verdecken es doch, weil er von unten schaut. Nur Vorderseiten verdecken.
+function sicht({ m, x, y, z, w, h }, tris, augen) {
+  if (m[10] < 0.99) return 1; // (Seitenwand)
+  const frei = augen.map(auge => {
+    let n = 0;
+    for (let i = 0; i < 24; i++) {
+      const q = [x + w * (((i % 8) + 0.5) / 8 - 0.5), y + (h * (Math.floor(i / 8) + 0.5)) / 3, z + 0.004];
+      const p = [0, 1, 2].map(k => m[k] * q[0] + m[k + 4] * q[1] + m[k + 8] * q[2] + m[k + 12]);
+      const d = auge.map((v, k) => v - p[k]);
+      const verdeckt = tris.some(t => {
+        const nd = t.n[0] * d[0] + t.n[1] * d[1] + t.n[2] * d[2];
+        if (nd < 1e-9) return false;
+        const l = t.n.reduce((a, v, k) => a + v * (t.p[0][k] - p[k]), 0) / nd;
+        if (l < 0.0015 || l > 0.999) return false;
+        const r = p.map((v, k) => v + l * d[k]);
+        return t.p.every((a, k) => {
+          const [u, v] = [t.p[(k + 1) % 3], r].map(c => c.map((e, j) => e - a[j]));
+          return (u[1] * v[2] - u[2] * v[1]) * t.n[0] + (u[2] * v[0] - u[0] * v[2]) * t.n[1] + (u[0] * v[1] - u[1] * v[0]) * t.n[2] >= 0;
+        });
+      });
+      if (!verdeckt) n++;
+    }
+    return n / 24;
+  });
+  return Math.min(...frei);
+}
 
 function hausteile(heft, name, fern, g) {
   const wer = name + (fern ? ' fern' : ' nah');
@@ -189,9 +224,13 @@ function hausteile(heft, name, fern, g) {
   // Ohne das Schaufenster der Bank (davor steht der Geldautomat) und ohne die Ladenschilder (hinter Balkon und Loggia).
   const laden = /^(shop|oldTown)/.test(name);
   for (const o of heft.oeffnungen) {
-    if (DAVOR.has(name) || (laden && o.art === 'board') || (name.startsWith('shopBank') && o.h === 1.7)) continue;
+    if (KEIN_ORT.has(name) || (laden && o.art === 'board') || (name.startsWith('shopBank') && o.h === 1.7)) continue;
     const a = davor(o, heft.stuecke);
     if (a > 0.05) fehler.push(`${wer} – ${{ win: 'Fenster', door: 'Tür', board: 'Schild' }[o.art]} bei ${o.x.toFixed(2)} / ${o.y.toFixed(2)}: ein fremdes Bauteil darin oder dicht davor (${(a * 100).toFixed(0)} %)`);
+  }
+  for (const s of laden || KEIN_ORT.has(name) ? [] : heft.tafeln) {
+    const a = sicht(s, tris, PLATZ.has(name) ? AUGEN_PLATZ : AUGEN);
+    if (a < 0.8) fehler.push(`${wer} – Schild „${s.key}“: Der Fahrer sieht nur ${(a * 100).toFixed(0)} % davon, den Rest verdeckt das Haus`);
   }
   // Kästen ohne Vorderseite hinter einem Schild: Ein Feld (Schild oder Rahmen) muss sie ganz schließen, sonst scheint daneben der Himmel durch.
   for (const k of heft.kaesten) {

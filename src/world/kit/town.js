@@ -619,7 +619,11 @@ defs.hotel = {
         F.ball(s * 2.9, 1.7, 0.75, 0.5, CITY.leaf, { ws: 8, hs: 5 });
       }
     }
-    b.board(0, 3.75, 5.2, 'hotel');
+    // (auf der Vorderkante des Vordachs: An der Wand dahinter verdeckte es bis zu 71 % davon, der Fahrer schaut von unten)
+    b.at(0, 0, 1.88, 0, () => {
+      const sh = b.board(0, 3.58, 4.2, 'hotel');
+      b.at(0, 0, 0, Math.PI, () => G.rect(0, 3.55, 0, 4.26, sh + 0.06, PAL.darkMetal)); // Rückseite
+    });
     // Balkone in der Mittelachse
     for (let f = 1; f < 4; f++) {
       const y = 0.3 + 3.6 + f * 2.6 - 0.1;
@@ -830,7 +834,8 @@ defs.deptStore = {
     const d = 20;
     const info = house(b, { w, d, floors: 4, gh: 4.6, fh: 4.0, roof: 'flat', ground: 'shop', shop: 'toys', cols: 9, winW: 2.0, winH: 2.4, door: DOORS[2], flowers: null, chimney: false, corners: PAL.stone, awning: false, flatWin: true });
     const H = info.eaves;
-    b.at(0, 0, -1.2, 0, () => {
+    // (dicht an der Dachkante: 1,2 m dahinter verdeckte sie von der Straße aus die untere Hälfte der Buchstaben)
+    b.at(0, 0, -0.4, 0, () => {
       for (const s of [-1, 1]) F.cyl(s * 4.2, H, 0, 0.07, 0.07, 1.4, PAL.darkMetal, { seg: 5 });
       const sh = G.sign(0, H + 1.4, 0.08, 10, 's:kaufhaus'); // (schließt den Kasten vorn, wie am Hotel)
       G.box(0, H + 1.4, 0, 10, sh, 0.16, CITY.ink, { skip: 'f' });
