@@ -55,6 +55,11 @@ const REGELN = [
     muster: /Infarkt|Schlaganfall|Krematorium|Beerdigung|\bSarg\b|\bgestorben|\bverstorben|\bLeiche|Todesfall|Friedhof|Notarzt|Intensivstation|\bRIP\b/i,
   },
   {
+    name: 'Kein Satz mit traurigem Doppelsinn',
+    warum: 'Tribut-Ton: Harmlos gemeinte Sätze lesen sich seit Oktober 2026 anders – „soll im Spieleparadies abgeholt werden“, „geht nicht in das Licht“, die Mama, die nicht mehr am Bahnhof wartet (Durchsicht der Ortstexte, 22.12.)',
+    muster: /\b(?:ins|ans|in das) Licht\b|Adam[^.!?]*\bim \S*paradies|paradies[^.!?]*\babgeholt|(?:Mama|Mutter)[^.!?]*\bwartet\b[^.!?]*\b(?:nicht|umsonst|vergeblich)\b|\bKörper liegt\b|Adam[^!?]*\b(?:kippt um|(?:bricht|klappt|sackt) zusammen)\b|Adam.*[🧟🪦💀]|\bim Himmel\b|\bvon oben zu\b|\bletzte (?:Reise|Ruhe)\b/iu,
+  },
+  {
     name: 'Keine Politik',
     warum: 'Eigentümer 28.11. zu den Durchsagen: kein Maaßen, keine Politik',
     muster: /Maaßen|\bAfD\b|\bCDU\b|\bCSU\b|\bSPD\b|\bFDP\b|Bundeskanzler|Merkel|Scholz\b|Trump|Putin/,
@@ -111,9 +116,20 @@ for (const r of REGELN) {
   }
 }
 
-// Gegenprobe: Jede Regel schlägt an einem Beispiel an (ein Muster mit Tippfehler fände nie etwas und bliebe grün)
-const BEISPIELE = ['Malte grüßt', 'NOMI sagt', 'das Plüschtier', 'Frau Leber sagt', 'der Zukunftsadam', 'Herzinfarkt-TV', 'Herr Maaßen', 'bei eBay', 'Turbo-Tina sagt', 'Dagegen zahlen', 'Größte Spende', 'Hallo undefined!'];
-REGELN.forEach((r, i) => ok(r.muster.test(BEISPIELE[i]) && !(r.ausser && r.ausser({ text: BEISPIELE[i] })), `Regel „${r.name}“ erkennt ihr eigenes Beispiel nicht`));
+// Gegenprobe: Jede Regel schlägt an ihren Beispielen an (ein Muster mit Tippfehler fände nie etwas und bliebe grün)
+const DOPPELSINN = [
+  'Der kleine Adam möchte im Spieleparadies von Bocholt abgeholt werden.',
+  'Hier war Adam schon als Kind, im Blumenparadies 🌷',
+  '„Party People, geht nicht in das Licht!“',
+  'Eilmeldung: Adams Mama wartet diesmal nicht am Bahnhof in Siegen.',
+  'Null Uhr nachts. Der Körper liegt schon, der Rest fährt 🚲',
+  'Adam fährt im Einkaufswagen über die Straße. Und kippt um 🛒',
+  'Adam im Gruselkostüm: sieht aus wie immer 🧟',
+];
+const BEISPIELE = ['Malte grüßt', 'NOMI sagt', 'das Plüschtier', 'Frau Leber sagt', 'der Zukunftsadam', 'Herzinfarkt-TV', DOPPELSINN, 'Herr Maaßen', 'bei eBay', 'Turbo-Tina sagt', 'Dagegen zahlen', 'Größte Spende', 'Hallo undefined!'];
+REGELN.forEach((r, i) => {
+  for (const text of [].concat(BEISPIELE[i])) ok(r.muster.test(text) && !(r.ausser && r.ausser({ text })), `Regel „${r.name}“ erkennt ihr eigenes Beispiel nicht: ${text}`);
+});
 
 // Mini Adam schreibt nie im Chat (Eigentümer 08.12.2026): Adams eigene Sätze kommen nur als Zitat in „…“ vor. Audit 11
 // R4: Ein Zuschauer schrieb „Es tut mir so leid für alle, die ihre Kanalpunkte drauf gesetzt haben“ ohne Anführungszeichen

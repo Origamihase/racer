@@ -4,6 +4,7 @@ import { pick, fmtEuro, fmtCent, fmtKwh, fmtNum } from './util.js';
 import { SAMMLUNG, SAMMLUNG_TEXT, sammlerwert } from './data-sammlung.js';
 import { nickZu, NICK_TEILE } from './data-nicks.js';
 import { CHAT_MEHR } from './data-chat.js';
+import { MYSTERYBOX, BOX_DANACH, WITZE, PAKET_INHALT, LAEDEN, EINKAEUFE, MEGAFON } from './data-funde.js';
 
 // Der Name des Spiels ist „Mini Adam – Navi ferngesteuert BrunnenTV XXL“ (GAME_NAME: Über das Spiel, Seitentitel und
 // README sagen es so). Auf dem Titelbildschirm steht er unter dem großen „Mini Adam“: GAME_SUBTITLE, dahinter GAME_XXL
@@ -331,17 +332,6 @@ export const damageCost = (hits, marks, extra = 0) => REPARATUR.bump * hits + RE
 export const damageCount = (hits, marks, front = 0) =>
   [front ? `${front} Frontal-Rempler` : '', hits - front ? `${hits - front} Rempler` : '', marks ? `${marks} Kratzer` : ''].filter(Boolean).join(' · ');
 
-// Wofür gespendet wird (etwa jede dritte Spende nennt einen Zweck)
-export const SPENDEN_ZWECKE = [
-  'eine Runde Bananensaft', 'neue Wischerblätter', 'Strom für den Tesla', 'eine Powerbank fürs Sprachstudio',
-  'ein Eis für Mini Adam', 'die sechzehnte SIM-Karte', 'eine Dose Pfefferminz', 'die nächste Pandamütze', 'Popcorn an der Ladesäule',
-  'ein neues HDMI-Kabel', 'ein Putztuch für Elsas Krone', 'den Brunnen-Fonds', 'Konfetti-Nachschub', 'die Waschstraße',
-  'Meister Pünktlichs Wecker', 'Waltes Bahnticket', 'Pommes ohne Rückfragen', 'einen Ringtennis-Ring',
-  'frische 0-Euro-Scheine', 'ein Lob an den Wischer', 'Kaffee für die Polizei Gifhorn', 'einen Magneten aus jedem Ort',
-  'noch mehr Rahmen', 'die Streamkosten-Tabelle', 'die Drohnen-Akkus', 'einen Keks aus dem Zug',
-  'die richtige Currywurstbude', 'einen eindeutigen Wasserfall', 'neue Kaugummi-Münzen', 'gute Laune',
-];
-
 // Aktionen, die Zuschauer im Live-Bereich kaufen (needs: nur mit diesem Upgrade an Bord; das Megafon gehört zur
 // Ausstattung, sein Wunsch geht immer)
 export const AKTIONEN = [
@@ -389,12 +379,7 @@ export const HEY_OMI = [
   },
 ];
 // Was Brüll-William dann durchs Megafon ruft
-export const MEGAFON_WUENSCHE = [
-  'Achtung, Achtung! Der Chat wünscht allen eine gute Fahrt!',
-  'Hier spricht Mini Adam. Bitte einmal freundlich winken!',
-  'Durchsage vom Chat: Wer einen Brunnen sieht, bitte hupen!',
-  'Achtung! Hier fährt ein Plüschmann. Bitte nicht streicheln!',
-];
+export const MEGAFON_WUENSCHE = MEGAFON.map((e) => e.t);
 
 // BrunnenTV am Navi-Ziel der Reise: Mini Adam spricht durchs offene Fenster mit dem Megafon zum Brunnen (Stimme wie
 // bei der Taste H), {ort} = der Ort – kurz wie die Megafon-Wünsche (mit einem Ortsnamen von 20 Zeichen nicht länger
@@ -408,6 +393,8 @@ export const BRUNNEN_MEGAFON = [
   'Achtung! Wasser läuft, Kamera läuft. BrunnenTV!',
   'Hier spricht BrunnenTV. Bitte kräftig sprudeln!',
   'Bitte weiterplätschern! Hier ist BrunnenTV!',
+  // In Gifhorn hat Adam seine Ankunft wirklich durchs Megafon gemeldet, vor einem Café (Wiki, 06.02.2022)
+  'Wir sind erfolgreich in {ort} angekommen!',
 ];
 /**
  * Herr Schönnbrun (Wiki: der Held von BrunnenTV, mit eigenem Logo und eigener Hymne): In jeder Folge moderiert Mini
@@ -473,44 +460,31 @@ export const GAGS = {
       '[faehrt] 📦 Zustellversuch gescheitert – Empfänger nicht angetroffen (er fährt ja) 😅', '📦 Paket liegt jetzt in der Packstation in {stadt}'],
     leid: ['Das Leid mit der Paketsuche 😩', 'Schneckenpost halt 🐌', 'Wo ist das Paket?? 📦', 'Paketverfolgung ist mein Lieblingssport 😂', 'Nicht schon wieder die Schneckenpost 🐌'],
     abgeholt: '📦 Paket aus der Packstation in {stadt} abgeholt! Drin: {inhalt} 🎉',
-    inhalt: ['ein Plüsch-Brunnen für die Ablage', 'eine Kiste Bananensaft', 'neue Wischerblätter (endlich)', 'ein Wackel-Brunnen fürs Armaturenbrett', 'Socken mit Brunnen drauf'],
+    inhalt: PAKET_INHALT,
     jubel: ['ENDLICH! 📦', 'Das Paket ist da! 🎉', 'Schneckenpost hat geliefert 🐌🎉'],
     zurueck: '📦 Paket geht zurück an den Absender. Neue Sendung kommt bestimmt 🙄',
   },
   // „Schade Schokolade“: so tröstet der Chat, wenn etwas schiefgeht (Ausfahrt verpasst, niemand bietet, Rempler, Blitzer)
   schade: ['Schade Schokolade 🍫', 'Schade Schokolade!', 'schade schokolade 😅', 'Tja. Schade Schokolade 🍫', 'Schade Schokolade, Mini Adam 🍫'],
   // „Mitleidskauf“: Hält Mini Adam im Ort vor einem kleinen Laden, kauft er dort eine Kleinigkeit. laeden: je Laden
-  // des Baukastens [wo, was (eines davon), Preis von … bis (Euro)] – kurz, der Hinweis am Rand nennt beides
-  // (streamgags-test: nie länger als der längste Hinweis, den die Prüfung der freien Sicht misst); chat freut sich
+  // des Baukastens [wo, was (data-funde.js EINKAEUFE, eines davon), Preis von … bis (Euro), wenn dort keiner steht] –
+  // kurz, der Hinweis am Rand nennt beides (streamgags-test: nie länger als der längste Hinweis, den die Prüfung der
+  // freien Sicht misst); jemand sagt etwas zu genau diesem Kauf, chat freut sich
   mitleid: {
-    laeden: {
-      shopBakery: ['in der Bäckerei', ['eine Brezel', 'zwei Schnecken', 'ein Laugenbrötchen'], [2, 5]],
-      shopIce: ['in der Eisdiele', ['eine Kugel Vanille', 'ein Spaghetti-Eis', 'zwei Kugeln Schoko'], [2, 6]],
-      shopCafe: ['im Café', ['einen Kaffee', 'ein Stück Apfelkuchen'], [3, 6]],
-      shopKiosk: ['am Kiosk', ['saure Schnüre', 'eine Zeitung', 'eine Tüte Gummibärchen'], [2, 5]],
-      shopBooks: ['im Buchladen', ['ein Rätselheft', 'eine Brunnen-Postkarte'], [2, 7]],
-      shopFlowers: ['im Blumenladen', ['einen kleinen Kaktus', 'drei Tulpen'], [3, 7]],
-      shopToys: ['im Spielzeugladen', ['einen Flummi', 'ein Mini-Auto', 'Seifenblasen'], [2, 7]],
-      shopVeg: ['im Gemüseladen', ['zwei Bananen', 'einen Apfel', 'eine Gurke'], [2, 4]],
-      shopDoner: ['beim Imbiss', ['eine Portion Pommes', 'ein Ayran'], [3, 7]],
-      shopPizza: ['in der Pizzeria', ['ein Stück Pizza', 'eine Pizzaschnecke'], [3, 6]],
-      shopElectro: ['im Elektroladen', ['ein Ladekabel', 'zwei Batterien'], [4, 7]],
-    },
+    laeden: Object.fromEntries(Object.entries(LAEDEN).map(([laden, [wo, preis]]) => [laden, [wo, EINKAEUFE.filter((e) => e.laden === laden), preis]])),
     chat: ['Mitleidskauf! 🛍️', 'Adam unterstützt die kleinen Läden ❤', 'Der Laden freut sich 😊', 'Ehrenmann, kauft im Ort ein 🛍️',
       'Mitleidskauf, wie im Stream 😂', 'Lokal einkaufen, Herr Adam 👏'],
   },
   // „Mysteryboxen“: Ein Zuschauer schenkt eine (James nennt ihn im Chat); am Rand oben wackelt sie, dann springt sie
-  // auf (inhalt: [Art, Text] – kurz wie jeder Hinweis am Rand; sound bimmelt (Konfetti nicht mehr: SAMMELAKTIONEN), den witz
-  // erzählt der Schenker danach im Chat), der Chat fiebert mit (chat) und freut sich (danach)
+  // auf (inhalt: Fundstücke aus data-funde.js, kurz wie jeder Hinweis am Rand; art sound bimmelt (Konfetti nicht mehr:
+  // SAMMELAKTIONEN), bei art witz erzählt der Schenker danach einen der witze im Chat). Der Chat fiebert mit (chat),
+  // sagt etwas zum Fundstück und freut sich (danach)
   mystery: {
     james: '🎁 {name} schenkt Mini Adam eine Mysterybox!',
-    inhalt: [['sticker', 'Sticker »Brunnenfreund« ✨'], ['sticker', 'Sticker »Herr Schönnbrun« 🎩'], ['sound', 'Chat-Sound »Bimmel hurra« 🔔'],
-      ['witz', 'ein Brunnenwitz 😄'],
-      ['ding', 'ein Kühlschrankmagnet mit Brunnen 🧲'], ['ding', 'eine Rolle Pfefferminz 🍬'], ['ding', 'ein 0-Euro-Schein 💶'],
-      ['ding', 'ein Gutschein für einmal Wischen 🌧️']],
+    inhalt: MYSTERYBOX,
     chat: ['MYSTERYBOX! 🎁', 'Was ist drin?? 👀', 'Aufmachen, aufmachen! 🎁', 'Mysterybox-Unboxing live 😂'],
-    danach: ['Wow 😂', 'Bester Inhalt ever', 'Den will ich auch 😍', 'Mysterybox hat geliefert 🎁'],
-    witz: 'Treffen sich zwei Unterhosen. Fragt die eine: Warst du im Urlaub? Du bist so braun! 😄',
+    danach: BOX_DANACH.map((e) => e.t),
+    witze: WITZE,
   },
 };
 /**
@@ -1696,33 +1670,6 @@ export const RAHMEN = [
   { id: 'keinerechte', name: 'Keine-Rechte-Bildrahmen', price: 10.0, dur: 7 },
   { id: 'kuerbis', name: 'Kürbis im Stream', price: 4.9, dur: 6 },
 ];
-
-// ---------------------------------------------------------------------------
-// Erlogene Berufsbezeichnungen (aus dem Wiki) für den Abspann
-const BERUFE = [
-  { km: 0, job: 'Brownietester', src: '19.03.2020, Ersatzstream im Homeoffice' },
-  { km: 1, job: 'Briefmarkenautomatenbefüller', src: '26.03.2020, Ersatzstream im Homeoffice' },
-  { km: 2, job: 'Plumpsklo-Ingenieur', src: '20.09.2018, Münster' },
-  { km: 3, job: 'baut künstliche Maulwurfstunnel', src: '02.01.2020, Cuxhaven' },
-  { km: 4, job: 'Bildumdreher im Frankfurter Kunstmuseum', src: '05.03.2020, Werne' },
-  { km: 5, job: 'Krokodilwächter im Frankfurter Zoo', src: '26.05.2019, Fulda' },
-  { km: 6.5, job: 'Qualitätssicherung für Schilder (prüft die Druckauflösung)', src: '30.03.2017, München' },
-  { km: 8, job: 'wartet Schornsteine in Wolkenkratzern', src: '13.12.2019, Salzburg' },
-  { km: 10, job: 'richtet WLAN in Flugzeugen ein', src: '25.07.2019, Karlsruhe' },
-  { km: 12, job: 'schreibt die Algorithmen für die roten und orangenen Stau-Bereiche auf Navi-Karten', src: '23.05.2019, Freising' },
-  { km: 15, job: 'macht statistische Modelle für die Endzeit der Benzintankstellen', src: '07.10.2022, Golfen im Park' },
-  { km: 20, job: 'Teilchenbeschleuniger', src: '06.02.2021, Tesla-Navi ferngesteuert' },
-  // (aus dem Podcast: diesmal fast wahr – mit 15 aufs Gewerbeamt, Homepages für einen alten Architekten; und das
-  // Handwerk, das es geworden wäre)
-  { km: 30, job: 'jüngster Homepage-Unternehmer Schleswig-Holsteins', src: '21.02.2025, Henke’s Corner #72' },
-  { km: 45, job: 'Goldschmied in Travemünde', src: '21.02.2025, Henke’s Corner #72' },
-];
-
-export function berufFor(km) {
-  let best = BERUFE[0];
-  for (const b of BERUFE) if (km >= b.km) best = b;
-  return best;
-}
 
 // ---------------------------------------------------------------------------
 // „You had 5 Jobs“ – pro Fahrt fünf kleine Aufgaben. Geld gibt es dafür nur, weil jemand im Chat genau das

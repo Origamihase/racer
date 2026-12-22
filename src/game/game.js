@@ -6,9 +6,10 @@
 import { GONG } from '../speech.js';
 import { START_MINUTEN, dunklesDisplay, istNacht } from './tageszeit.js';
 import {
-  CHAT, BOTS, BOARD, JOB_TEMPLATES, REPARATUR, CREW, INCOME, viewerName, fillTemplate, alterReaction, berufFor, fmtBetrag, PARTYPEOPLE,
+  CHAT, BOTS, BOARD, JOB_TEMPLATES, REPARATUR, CREW, INCOME, viewerName, fillTemplate, alterReaction, fmtBetrag, PARTYPEOPLE,
   frontalCost, damageCost, BUSSGELD, RADIO_LINES, RADIO_ANSAGE, CHAT_CITIES, VERHAFTET, upgradeStufen,
 } from '../data.js';
+import { berufFor } from '../data-berufe.js';
 import { clamp, rand, chance, pick, shuffle, fmtCent, fmtEuro, fmtClock } from '../util.js';
 import { zufallKeim, folge } from '../zufall.js';
 import { Player } from './player.js';
@@ -23,6 +24,7 @@ import { StreamGags } from './gags.js';
 import { Memes } from './memes.js';
 import { Stammgaeste } from './stamm.js';
 import { DiscordFans } from './discordfans.js';
+import { Spendentexte } from './spendentexte.js';
 import { Wetten } from './wetten.js';
 import { Lava } from './lava.js';
 import { Linksfahrt } from './linksfahrt.js';
@@ -164,6 +166,8 @@ export class Game {
     this.stamm = new Stammgaeste(this);
     // die Discord-Fans (discordfans.js): echte Leute aus dem SkylineTV-Discord, eigener Zufall
     this.discord = new DiscordFans(this);
+    // was Zuschauer zu ihrer Spende schreiben (spendentexte.js): eigener Zufall
+    this.spendentexte = new Spendentexte();
     this.wetten = new Wetten(this);
     // „Der Boden ist Lava“ (lava.js): mit eigenem Zufall
     this.lava = new Lava(this);
@@ -298,6 +302,7 @@ export class Game {
     // Stammgäste dieselbe Folge wie die Gags; im Spiel bleibt der Keim derselbe)
     this.stamm.reset((this.stammSeed ?? this.streamT) ^ 0x5a17);
     this.discord.reset((this.stammSeed ?? this.streamT) ^ 0xd15c);
+    this.spendentexte.reset();
     // Spontan-Wetten (wetten.js): ebenso mit eigenem Zufall
     this.wetten.reset((this.stammSeed ?? this.streamT) ^ 0x3e77);
     this.lava.reset((this.stammSeed ?? this.streamT) ^ 0x1a7a);

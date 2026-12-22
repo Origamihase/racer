@@ -18,13 +18,15 @@ import { J } from './trip.js';
  * lange läuft die Runde mindestens (eco.sinceArrival), bevor abgestimmt wird – erst wird geboten (mit 40 s legte die
  * Abstimmung das Ziel so früh fest, dass die späten Etappen kürzer wurden als die frühen, tools/zielwahl-test.mjs) ·
  * chance: so oft gibt es in einer Runde, in der es passt, eine Abstimmung (einmal je Runde gewürfelt) · anteil: wo auf
- * dem Weg der Brunnen liegt (Anteil der Fahrzeit bis dorthin) · umweg: höchstens so viele Sekunden länger als der direkte Weg (Karte) ·
+ * dem Weg der Brunnen liegt (Anteil der Fahrzeit bis dorthin) · umweg: höchstens so viele Sekunden länger als der
+ * direkte Weg, so gerechnet, wie die Fahrt ihn fährt (zwischenUmweg) · karte: so viel länger darf ihn die Karte
+ * schätzen, bevor die Fahrt gefragt wird (sie schätzt ihn oft zu lang) ·
  * optionen: so viele Brunnen stehen zur Wahl (mindestens zwei, sonst keine Abstimmung) · abstimmung: so lange schreibt
  * der Chat seine Zahlen, nachdem Mini Adam zu Ende gesprochen hat · stimmen: so viele Zuschauer stimmen ab · album: so
  * viel Gewicht hat ein Brunnen, der schon im Album steht (Neues gewinnt öfter) · gifts: so viele Ortsspenden gibt es
  * am Zwischenstopp höchstens (am Ziel sind es bis zu acht) · akku: darunter (Prozent) kein Umweg ·
  * takt: so lange darf die ganze Runde samt Zwischenstopp höchstens dauern, im Tempo des Navis gerechnet (der Eigentümer am
- * 19.12.2026: „Über 20min sollte eine Fahrt zum nächsten Ziel nicht dauern“; 18 Minuten, weil der Wagen meist
+ * 19.12.2026: „Über 20min sollte eine Fahrt zum nächsten Ziel nicht dauern“; gut 18 Minuten, weil der Wagen meist
  * langsamer fährt als das Navi rechnet; ein Ladestopp in derselben Runde darf sie länger machen – Entscheidung des
  * Eigentümers 20.12.2026 zu Code-Audit 11 R33, Frage 1, „Runde darf länger werden“: Der Zwischenstopp prüft nur den Akku
  * (akku), keine Reserve für einen Ladestopp; tools/zwischenstopp-test.mjs zählt Runden mit Ladestopp nicht gegen die
@@ -45,14 +47,18 @@ export const ZWISCHEN = {
   // Versuche, 80 Abstimmungen). Bis dahin 0,7)
   chance: 1,
   anteil: [0.3, 0.65],
-  umweg: 240,
+  // (bis zum 22.12.2026 240 und takt 1080, gegen eine Schätzung der Karte, die im Mittel 20 s unter der gefahrenen Zeit
+  // lag und bis zu 125 s: Die Häufigkeit soll bleiben, R39-Frage 1 – über 24 Streams zu 60 min, Keime 700–723, fanden
+  // sich mit der Schätzung bei 50 % der Versuche zwei Brunnen, genau gerechnet mit 240/1080 bei 41 %, mit 260/1100 bei 50 %)
+  umweg: 260,
+  karte: 60,
   optionen: 3,
   abstimmung: 14,
   stimmen: [9, 16],
   album: 0.35,
   gifts: 5,
   akku: 40,
-  takt: 1080,
+  takt: 1100,
   halt: 60,
   blick: 40,
 };
@@ -98,22 +104,22 @@ const RASTHOF = /\(Rasthof\)/;
 /**
  * Die Brunnen, die als Zwischenstopp zur Wahl stehen: Orte, die auf dem Weg zum Ziel liegen (ZWISCHEN.anteil der
  * Fahrzeit bis dorthin, höchstens ZWISCHEN.umweg Sekunden Umweg, nur über Straßen), noch nicht in diesem Stream
- * besucht, nicht das Ziel und nicht der Ort, in dem der Wagen gerade ist. Gerechnet auf der Karte (graph.js): vom Wagen
+ * besucht, nicht das Ziel und nicht der Ort, in dem der Wagen gerade ist. Vorgewählt auf der Karte (graph.js): vom Wagen
  * zum Ort (D, trip.distances), dort hinein und wieder heraus, vom Ort zum Ziel (routeTo). Liefert bis zu
  * ZWISCHEN.optionen Ziele (navi.targets) mit Gewicht, verschieden weit auf dem Weg, oder weniger.
- * Der Weg zum Ort zählt, wie die Fahrt ihn fährt (trip.whatIf, wie bei den Geboten: Game.pickBidTarget): Die Karte
+ * Der Umweg zählt, wie die Fahrt ihn fährt (zwischenUmweg, wie bei den Geboten: Game.pickBidTarget): Die Karte
  * rechnet ab dem Knoten des Abschnitts und in jede Richtung – steht der Wagen in einem Ort oder hinter einer Gabelung,
  * kann die Fahrt dorthin viel weiter sein. Code-Audit 11 R33-Z1, 20.12.2026: Keim 721 (zügig) hatte eben an der Ladesäule
  * in Fulda geladen; die Karte nannte Kirchheim 205 s entfernt, die Fahrt 471 s, zur Wahl stand es mit „136 s Umweg“ – es
- * waren 372 s, und die Runde dauerte 21,9 Minuten.
+ * waren 372 s, und die Runde dauerte 21,9 Minuten. Bis zum 22.12.2026 fragte das Spiel die Fahrt nur nach dem Weg zum
+ * Brunnen, die Weiterfahrt schätzte die Karte: Von Bad Hersfeld (84 s Umweg genannt) waren es 154 s.
  * Bis zur Wahl fährt der Wagen weiter zum Ziel der Runde: Ein Brunnen, dessen Weg sich so bald von dem zum Ziel trennt,
  * dass die Fahrt die Weiterfahrt dorthin bis zur Wahl festlegt (zwischenFrei), steht nicht zur Wahl. Code-Audit 11
  * R39-Z1, 20.12.2026: Keim 704 (mittel) verließ einen Ladepark bei Bamberg, beim Ruf lag Coburg 214 s entfernt, zur
  * Wahl stand es mit 184 s Umweg; 18 s später legte die Fahrt am Knoten hinter dem Zubringer die Weiterfahrt zum Ziel
  * Kirchheim fest, Coburg lag hinter einer Wende 511 s entfernt. Der Chat wählte Coburg, gefahren waren es 523 s Umweg,
  * und die Runde dauerte 24,7 Minuten.
- * abstand (je Brunnen): so viel weiter ist die Fahrt zum Brunnen als zum Ziel (trip.whatIf) – wächst er bis zum Ruf
- * oder zur Wahl doch, wächst der Umweg um ebenso viel (zwischenMehr).
+ * umweg (je Brunnen): der Umweg in Sekunden. Beim Ruf und bei der Wahl rechnet das Spiel ihn neu (ziel.js).
  * @param {object} nv das Navi (navi.js) · @param {object} D trip.distances(true) · @param {()=>number} rnd
  * @param {Set<string>|null} album Orte im Album (navi.albumOrte) · @param {number} umwegMax so viele Sekunden Umweg
  * höchstens (die Zeit, die der Runde bleibt; ZWISCHEN.takt)
@@ -121,6 +127,10 @@ const RASTHOF = /\(Rasthof\)/;
 export function zwischenOrte(nv, D, rnd = Math.random, album = null, umwegMax = ZWISCHEN.umweg) {
   const ziel = nv.target;
   if (!ziel) return [];
+  // (fährt das Navi zum Ziel der Runde übers Wasser, gibt es keine Abstimmung: Der Umweg zählt gegen diesen Weg, die Karte
+  // hier kennt nur den über Straßen – siehe zwischenUmweg)
+  const zumZiel = direkterWeg(nv, ziel);
+  if (zumZiel.ueber.length) return [];
   const direkt = D.toPlace(ziel.place);
   if (!Number.isFinite(direkt.secs) || direkt.hops > 0) return [];
   const R = zuZiel(ziel.place);
@@ -141,14 +151,10 @@ export function zwischenOrte(nv, D, rnd = Math.random, album = null, umwegMax = 
     const weiter = R.secs[st];
     if (!Number.isFinite(weiter)) continue;
     const umweg = hin.secs + excursion(p).secs + weiter - direkt.secs;
-    if (umweg > umwegMax) continue;
+    if (umweg > umwegMax + ZWISCHEN.karte) continue;
     const neu = album && album.has(places[p].key) ? ZWISCHEN.album : 1;
-    cand.push({ t, anteil, umweg, hin: hin.secs, w: neu * (1 + Math.log2(places[p].n || 1)) * (1 - (0.5 * Math.max(0, umweg)) / ZWISCHEN.umweg) });
+    cand.push({ t, anteil, umweg, w: neu * (1 + Math.log2(places[p].n || 1)) * (1 - (0.5 * Math.max(0, umweg)) / ZWISCHEN.umweg) });
   }
-  // (die Fahrt zum Ziel der Runde, wie die Fahrt sie rechnet: ihr Vorlauf gegenüber der Karte – Rest des Abschnitts, Weg
-  // aus dem Ort – steckt auch im Weg zum Brunnen; nur was der Weg zum Brunnen darüber hinaus länger ist, ist Umweg)
-  const zumZiel = cand.length ? nv.trip.whatIf(ziel.place, true) : null;
-  const vorlauf = zumZiel ? zumZiel.secs - direkt.secs : 0;
   // gewürfelt nach Gewicht, die Orte nicht zu nah beieinander (verschiedene Stellen auf dem Weg)
   const out = [];
   while (out.length < ZWISCHEN.optionen && cand.length) {
@@ -157,18 +163,30 @@ export function zwischenOrte(nv, D, rnd = Math.random, album = null, umwegMax = 
     let i = 0;
     while (i < cand.length - 1 && (r -= cand[i].w) > 0) i++;
     const c = cand.splice(i, 1)[0];
-    // (fährt die Fahrt weiter zum Brunnen, als die Karte meint, ist der Umweg um so viel länger – passt er dann nicht
-    // mehr, steht der Ort nicht zur Wahl; kürzer rechnet ihn die Fahrt nie, die Karte bleibt die vorsichtige Schätzung)
-    const zum = nv.trip.whatIf(c.t.place, true);
-    const mehr = zum.secs - c.hin - vorlauf;
-    if (mehr > 0) c.umweg += mehr;
-    if (!(c.umweg <= umwegMax) || !zwischenFrei(nv, zumZiel, zum)) continue;
-    delete c.hin;
-    c.abstand = zum.secs - zumZiel.secs;
+    const u = zwischenUmweg(nv, ziel, c.t, zumZiel);
+    if (!(u.secs <= umwegMax) || !u.frei) continue;
+    c.umweg = u.secs;
     out.push(c);
     for (let k = cand.length - 1; k >= 0; k--) if (Math.abs(cand[k].anteil - c.anteil) < 0.04) cand.splice(k, 1);
   }
   return out.sort((a, b) => a.anteil - b.anteil);
+}
+
+/** Der direkte Weg zum Ziel der Runde, wie das Navi ihn von hier fährt (navi.js zielSetzen: auch mit einer Überfahrt). */
+const direkterWeg = (nv, ziel) => nv.trip.whatIf(ziel.place, nv.opening);
+/**
+ * Der Umweg über den Ort t zum Ziel der Runde, wie die Fahrt ihn von hier fährt (trip.whatIf mit danach): secs: so viele
+ * Sekunden (im Tempo des Navis) dauert der Weg durch den Ort hindurch und weiter zum Ziel länger als der direkte, nie
+ * weniger als 0 · frei: Der Weg zum Brunnen bleibt bis zur Wahl offen (zwischenFrei), und beide Wege führen nur über
+ * Straßen. zumZiel: der direkte Weg, wenn er schon gerechnet ist.
+ * (Beide im selben Modus wie das Navi. Bis zum 22.12.2026 zählten hier nur Straßen: Von Halsskov nach Malente fährt das
+ * Navi in 689 s mit der Fähre, über Straßen wären es 1371 s; Flensburg stand mit 181 s Umweg zur Wahl, gefahren waren es
+ * 863 s, und die Runde hätte 29 Minuten gedauert – von Codex bei der Durchsicht gefunden)
+ */
+export function zwischenUmweg(nv, ziel, t, zumZiel = direkterWeg(nv, ziel)) {
+  const ueber = nv.trip.whatIf(t.place, nv.opening, ziel.place);
+  const frei = !zumZiel.ueber.length && !ueber.ueber.length && zwischenFrei(nv, zumZiel, ueber);
+  return { secs: Math.max(0, ueber.secs - zumZiel.secs), frei };
 }
 
 /**
@@ -186,13 +204,4 @@ export function zwischenFrei(nv, zumZiel, zum) {
   if (k >= A.length || k >= B.length) return true;
   const gabel = k > 0 && (A[k - 1].fork || B[k - 1].fork);
   return B[k].s0 - (gabel ? J.lock : J.lockNode) > nv.trip.voraus(ZWISCHEN.blick);
-}
-
-/**
- * Um so viele Sekunden ist der Umweg zum Brunnen der Option o (zwischenOrte) gewachsen, seit sie zur Wahl steht: Die
- * Fahrt hat inzwischen eine Weiterfahrt festgelegt, die vom Brunnen wegführt (abstand, R39-Z1). Nie weniger als 0.
- */
-export function zwischenMehr(nv, ziel, o) {
-  const jetzt = nv.trip.whatIf(o.t.place, true).secs - nv.trip.whatIf(ziel.place, true).secs;
-  return Math.max(0, jetzt - o.abstand);
 }

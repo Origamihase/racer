@@ -11,7 +11,7 @@ import { ELSA_STATUE } from '../../world/scenery.js';
 import { curvePoint } from '../../curve.js';
 import { camerasAlong, triggerKmh } from '../../world/xxl/blitzer.js';
 import { tempoArt, tempoZahl } from '../../world/tempo-land.js';
-import { DS, ALL as DS_ALL } from '../durchsagen.js';
+import { DS, STAPEL, kern } from '../durchsagen.js';
 import { places } from '../../map/graph.js';
 import { secLinks, seiten } from '../../map/linksverkehr.js';
 import { ORT_CHAT, LAND_CHAT } from '../../data-orte-chat.js';
@@ -254,8 +254,13 @@ export const FACTS = {
  * Das Ortsgedächtnis des Chats (EreignissePart.ortChat): Ist der Chat gerade dran, erinnert er sich mit dem Anteil
  * share an den Ort oder das Land; danach frühestens wieder nach drin Sekunden (im Ort) oder ziel Sekunden (das Navi-Ziel,
  * ein Land). Auf dem Weg zum Ziel nimmt er höchstens den Anteil zielAnteil seiner Zeilen, der Rest bleibt für die Ankunft.
+ * (Seit dem 22.12.2026 hat jeder Ort mehr eigene Zeilen, im Schnitt sechs; der Eigentümer: „Jede Stadt soll weitere eigene
+ * individuelle Nachrichten im Chat … bekommen.“ Mit den Werten von vorher – share 0.45, drin [9, 16], ziel [45, 90],
+ * zielAnteil 0.5 – kam davon an einem Ziel nur gut die Hälfte, gemessen in vier Streams zu 40 Minuten.)
+ * Was eine Durchsage über den Ort erzählt, erzählt der Chat danach nicht noch einmal – und echo Sekunden, bevor die
+ * nächste gekauft wird, auch nicht vorweg (Durchsagen.erzaehlt).
  */
-export const ORTSGEDAECHTNIS = { share: 0.45, drin: [9, 16], ziel: [45, 90], zielAnteil: 0.5 };
+export const ORTSGEDAECHTNIS = { share: 0.6, drin: [8, 14], ziel: [28, 55], zielAnteil: 0.6, echo: 20 };
 // Radarwarner (Shop): so viele Meter vor dem Tempo-120-Schild eines Blitzers schlägt er an (ahead); erst piept das
 // Kästchen (audio.js RADAR_BEEP, gut 0,6 s), lead Sekunden später – wenn es fertig ist – folgen OMIs Gong und ihre Ansage
 // stale: so viele Sekunden darf OMIs Warnung warten (ein laufender Satz redet aus), danach ist der Blitzer vorbei
@@ -299,7 +304,8 @@ export class EreignissePart {
       const n = this.ortN.get(key) || 0;
       if (!drin && n >= Math.ceil(zeilen.length * O.zielAnteil)) continue;
       this.ortCtx = { drin };
-      const frei = zeilen.filter((l) => !this.ortUsed.has(l) && this.fits(l));
+      const bald = this.T.durchsage < O.echo;
+      const frei = zeilen.filter((l) => !this.ortUsed.has(l) && this.fits(l) && !this.ds.erzaehlt(key, kern(untag(l), key), bald));
       this.ortCtx = null;
       if (!frei.length) continue;
       const line = frei[Math.floor(this.chatRnd() * frei.length)];
@@ -382,8 +388,9 @@ export class EreignissePart {
   // --- Sprachdurchsagen ---------------------------------------------------------------
   /**
    * Ein Moment, zu dem die Zuschauer gern etwas sagen (durchsagen.js MOMENTS: blitz, rempler, folge, laden, spende,
-   * links; who: wer groß gespendet hat): Die nächste Durchsage wird bald gekauft (DS.after) und passt dann zum Moment –
-   * aber nie früher als DS.soon nach der letzten (Momente machen die Durchsagen passender, kaum häufiger).
+   * links, dazu schild, das Ortsschild; who: wer groß gespendet hat): Die nächste Durchsage wird bald gekauft (DS.after)
+   * und passt dann zum Moment – aber nie früher als DS.soon nach der letzten (Momente machen die Durchsagen passender,
+   * kaum häufiger).
    */
   dsMoment(kind, who) {
     this.ds.moment(kind, who);
@@ -410,9 +417,36 @@ export class EreignissePart {
     return studioFrei && this.t >= quietFrom + gap && this.t >= this.studio.until + gap;
   }
 
-  /** Stimmt jedes Stichwort der Durchsage d (when, FACTS) gerade? */
+  /**
+   * Der Ort, den die Zuschauer jetzt grüßen (places[].key, '' ohne): durch den der Wagen fährt, oder aus dem er vor
+   * weniger als DS.moment Sekunden hinausfuhr. (Vom Ende der Folge BrunnenTV bis zum Ortsende sind es nur 15 bis 25 s,
+   * und meist spricht erst das Studio: Ohne den Nachsatz bliebe in jedem zweiten Zielort die eigene Durchsage aus.)
+   */
+  dsHier() {
+    return placeKey(townHere(this)) || (this.t - this.ds.ortT < DS.moment ? this.ds.ort : '');
+  }
+
+  /**
+   * Stimmt jedes Stichwort der Durchsage d (when, FACTS) gerade? Die eigene Durchsage eines Orts (d.ort,
+   * data-orte-durchsagen.js) passt nur, wenn der Wagen durch ihn fährt (drin) oder er das Navi-Ziel ist (unterwegs) – wie
+   * das Ortsgedächtnis des Chats (ortChat). Hinter dem Ortsende passt eine Weile noch, was keins von beiden verlangt
+   * (dsHier).
+   */
   dsFits(d) {
-    return !d.when || d.when.split(' ').every((k) => FACTS[k](this));
+    const keys = d.when ? d.when.split(' ') : [];
+    const stimmt = () => keys.every((k) => FACTS[k](this));
+    if (!d.ort) return stimmt();
+    if (!hier(this, d.ort)) return this.dsHier() === d.ort && !keys.includes('drin') && !keys.includes('unterwegs') && stimmt();
+    this.ortCtx = { drin: placeKey(townHere(this)) === d.ort };
+    const ok = stimmt();
+    this.ortCtx = null;
+    return ok;
+  }
+
+  /** Die nächste Durchsage vom Stapel, die jetzt passt (durchsagen.js draw: Platz in STAPEL oder −1). */
+  dsDraw() {
+    const t = this.navi.target;
+    return this.ds.draw((d) => this.dsFits(d), this.dsHier(), t ? placeKey(t.place) : '');
   }
 
   /**
@@ -425,19 +459,26 @@ export class EreignissePart {
   updateDurchsagen() {
     const D = this.ds;
     const T = this.T;
-    // Szenen: ihr Ende ist ein Moment für die Zuschauer (Folge vorbei, frisch geladen)
+    // Szenen: ihr Ende ist ein Moment für die Zuschauer (Folge vorbei, frisch geladen); ebenso das Ortsschild
+    const ort = placeKey(townHere(this));
     if (this.charging && !D.wasCharging && this.speech.current?.opts.ds) this.speech.cancelCurrent(true);
     if (!this.charging && D.wasCharging) this.dsMoment('laden');
     if (!this.tv && D.wasTv) this.dsMoment('folge');
+    if (ort && D.wasOrt !== null && ort !== D.wasOrt) this.dsMoment('schild');
     D.wasCharging = !!this.charging;
     D.wasTv = !!this.tv;
+    D.wasOrt = ort;
+    if (ort) {
+      D.ort = ort;
+      D.ortT = this.t;
+    }
     // (hält eine Durchsage außer der Reihe die Lücke frei, dsHold – der Boden ist Lava –, wartet der Stapel; ebenso,
     // solange eine andere außer der Reihe gekauft ist und noch nicht sprach, D.extra: Bis 08.12.2026 kaufte der Stapel
     // dann seine nächste, die in jeder Lücke schneller war, und eine schon bezahlte Hymne verfiel nach einer Minute
     // ungehört; gefunden von der Gegenprobe der CI-Prüfung, Befund 1)
     if (T.durchsage <= 0 && !D.pending && !D.extra && this.t >= this.studio.until && this.t >= this.dsHold && !this.tv && !this.charging && !this.automat) {
       T.durchsage = D.gap();
-      const i = D.draw((d) => this.dsFits(d));
+      const i = this.dsDraw();
       if (i >= 0) {
         const name = D.buyer();
         this.donate(name, this.eco.durchsagePrice(), 'Sprachdurchsage', { label: 'Sprachdurchsagen' });
@@ -451,11 +492,11 @@ export class EreignissePart {
     }
     const P = D.pending;
     if (!P || this.t < P.at || !this.dsQuiet(this.voiceUntil > P.hold ? this.voiceUntil : P.before)) return;
-    let d = DS_ALL[P.i];
+    let d = STAPEL[P.i];
     if (!this.dsFits(d)) {
       D.putBack(P.i);
-      P.i = D.draw((x) => this.dsFits(x));
-      d = DS_ALL[P.i];
+      P.i = this.dsDraw();
+      d = STAPEL[P.i];
     }
     D.pending = null;
     if (!d) return;

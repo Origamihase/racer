@@ -23,7 +23,8 @@
  *   es dann gerade nicht, sieht es alle warte Sekunden wieder nach.
  * - Nur in der offenen Auktion mit einem Gebot von mindestens minBid Euro, wenn das Ziel noch mindestens drive Sekunden
  *   entfernt ist, der Runde noch rest Sekunden mehr bleiben als bis zum Zuschlag und das Navi in den nächsten ausfahrt
- *   Sekunden keine Ausfahrt nimmt: Dort schaut der Spieler auf die Straße.
+ *   Sekunden keine Ausfahrt nimmt: Dort schaut der Spieler auf die Straße. In der Ausfahrt zum Ziel und kurz vor den
+ *   letzten 5 km beginnt es auch nicht mehr (ziel.js zuschlagNah): Dort fällt der Zuschlag und bräche es ab.
  * - In einer ruhigen Pause (das nächste Gebot kommt erst in mehr als ruhig Sekunden) wartet es, solange in der Runde noch
  *   eine Zwischenstopp-Abstimmung kommen kann (ziel.js zwischenOffen).
  * - Gespendet wird share × Gebot, wie im Live-Bereich mindestens die Hälfte.

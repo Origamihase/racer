@@ -11,7 +11,7 @@ import { addEpisode, albumOf, suche } from '../album.js';
 import { episodeMemory } from '../gedaechtnis.js';
 import { places } from '../../map/graph.js';
 import { TAKT, taktFenster, FERNZIEL } from '../navi.js';
-import { ZWISCHEN, ZWISCHEN_TEXT, zwischenOrte, zwischenMehr, zwischenFrei } from '../zwischenstopp.js';
+import { ZWISCHEN, ZWISCHEN_TEXT, zwischenOrte, zwischenUmweg } from '../zwischenstopp.js';
 import { merkGebot } from '../gluecksrad.js';
 import { DS } from '../durchsagen.js';
 import { SYNC_CODE } from '../synccode.js';
@@ -19,6 +19,7 @@ import { fmtWaehrung } from '../../map/ladepreis.js';
 import { goalName } from '../../world/kit/layout.js';
 import { estimateSpeech, SATZ_PAUSE, GONG } from '../../speech.js';
 import { TROEDEL } from './stream.js';
+import { ortsspende } from '../spendentexte.js';
 import { folgeTexte, fuelle, ANTEIL, FAKT } from '../brunnentexte.js';
 import { MEGAFON_AUSLAND } from '../../data-memes.js';
 import { rubrikFor, ANTWORT_T, INTERVIEW, WUNSCHBRUNNEN, SPORT, WUENSCHE, WUNSCH } from '../rubriken.js';
@@ -776,6 +777,15 @@ export class ZielPart {
     return true;
   }
 
+  /**
+   * Fällt der Zuschlag gleich, weil der Wagen eben in die Ausfahrt zum Ziel fuhr oder in den nächsten secs Sekunden (im
+   * Tempo, das das Navi annimmt) auf 5 km am Brunnen ist? Das Glücksrad beginnt dann nicht mehr (memes.js updateRad).
+   */
+  zuschlagNah(secs) {
+    const { trip, km } = this.navi;
+    return this.abfahrtGenommen() || km - trip.reach(trip.voraus(secs)).km <= AUKTION.lock;
+  }
+
   zuschlag(abfahrt = false, fern = false) {
     const nv = this.navi;
     const t = nv.target;
@@ -804,6 +814,15 @@ export class ZielPart {
     // (aus dem Discord: „des spiel istgut“ – „und macht süchtig xd“, discordfans.js)
     this.discord?.moment('zuschlag', 2.5);
     this.announceTarget(t);
+  }
+
+  /** Die Ortsspenden am erreichten Ziel t (Beträge gifts), eine nach der anderen; was dabeisteht: spendentexte.js. */
+  ortsspenden(t, gifts) {
+    const texte = this.spendentexte.ortsspenden(places[t.place]?.key, gifts.length);
+    gifts.forEach((v, i) => this.laterGeld(1.8 + i * 1.1 + rand(0, 0.6), v, () => {
+      const name = viewerName();
+      this.donate(name, v, 'Ortsspende', { label: 'Ortsspenden', line: ortsspende(name, v, texte[i]) });
+    }));
   }
 
   onArrive(e) {
@@ -840,11 +859,7 @@ export class ZielPart {
     else if (dz <= -3 && zv < ZUFRIEDEN.happy) this.later(2.6, () => this.chat(this.chatLine(CHAT.schneller)));
     // bis hier steht die letzte Ortsspende spätestens im Chat (ein „5 Cent“-Angebot zum Ziel kommt erst danach)
     this.cent5.arrivedT = this.t + 2.4 + (gifts.length - 1) * 1.1;
-    gifts.forEach((v, i) => this.laterGeld(1.8 + i * 1.1 + rand(0, 0.6), v, () => {
-      // kurz gehalten, es kommen ja mehrere hintereinander: „Ortsspende von …: 5,00 €“
-      const name = viewerName();
-      this.donate(name, v, 'Ortsspende', { label: 'Ortsspenden', line: `Ortsspende von ${name}: ${fmtCent(v)}` });
-    }));
+    this.ortsspenden(t, gifts);
     this.later(1.2, () => this.chat(this.chatLine(CHAT.ortsspende)));
     // danach beginnt eine neue Bieterrunde beim ersten Zehner
     this.duel = null;
@@ -1917,12 +1932,11 @@ export class ZielPart {
     // R40-D2: Keim 700, nach einer Szene blieben der Runde 154 s, Darmstadt mit 164 s Umweg stand neben Langen und
     // Pfungstadt (136 s) zur Wahl; die R28-D1-Prüfung oben griff nur, wenn keiner mehr passte)
     const rest = Math.min(ZWISCHEN.umweg, this.zwischenRest());
-    const zumZiel = trip.whatIf(V.haupt.place, true);
     const opt = V.opt.filter((o) => {
-      if (V.szene && Math.max(0, o.umweg) > this.zwischenRest()) return false;
-      const zum = trip.whatIf(o.t.place, true);
-      const mehr = zum.secs - zumZiel.secs - o.abstand;
-      return !(mehr > 1 && o.umweg + mehr > rest) && zwischenFrei(this.navi, zumZiel, zum);
+      const u = zwischenUmweg(this.navi, V.haupt, o.t);
+      if (!u.frei || (u.secs > rest && (V.szene || u.secs > o.umweg + 1))) return false;
+      o.umweg = u.secs;
+      return true;
     });
     if (opt.length < 2) {
       this.zwVote = null;
@@ -1932,6 +1946,11 @@ export class ZielPart {
       V.opt = opt;
       V.stimmen = opt.map(() => 0);
     }
+    // (die Szene ist damit eingerechnet: Was jetzt ausgerufen wird, passt. Bliebe szene stehen, fiele die Abstimmung bei
+    // der Wahl aus, sobald der Wagen in der halben Minute bis dahin ein paar Sekunden langsamer fährt, als das Navi rechnet
+    // – 22.12.2026, Rüttel 1, Keim 702: „Zwischenstopp fällt aus: keine Zeit mehr“, nachdem der Chat abgestimmt hatte. Eine
+    // Szene während der Abstimmung setzt es wieder, zwischenTick)
+    V.szene = false;
     const [a, b, c] = V.opt.map((o) => o.t.name);
     const text = fillTemplate(ZWISCHEN_TEXT.ruf[V.opt.length > 2 ? 1 : 0], { a, b, c });
     this.voiceUntil = Math.max(this.voiceUntil, this.t + 1.2);
@@ -2032,13 +2051,11 @@ export class ZielPart {
     // vielleicht nicht mehr in ZWISCHEN.takt, so wie zwischenTick es zu Beginn verlangt hat: Dann fällt er aus.
     // Entscheidung des Eigentümers 19.12.2026, auf Code-Audit 11 R26, Frage 2 – R27-G-Antwort-i; bis dahin konnte die
     // Runde so über 20 Minuten dauern)
-    if (!aus && V.szene && Math.max(0, o.umweg) > this.zwischenRest()) aus = 'zeit';
     // (der Umweg, wie die Fahrt jetzt steht: Hat sie seit dem Ruf doch eine Weiterfahrt festgelegt, die vom Brunnen
     // wegführt, ist er länger – dann gilt der längere, für die Zeit der Runde wie für die Frist der Wette; passt er nicht
     // mehr, wie beim Ruf, fällt der Zwischenstopp aus. Code-Audit 11 R39-Z1)
-    const mehr = aus ? 0 : zwischenMehr(nv, V.haupt, o);
-    const umweg = aus ? 0 : o.umweg + mehr;
-    if (!aus && mehr > 1 && umweg > Math.min(ZWISCHEN.umweg, this.zwischenRest())) aus = 'zeit';
+    const umweg = aus ? 0 : zwischenUmweg(nv, V.haupt, o.t).secs;
+    if (!aus && umweg > Math.min(ZWISCHEN.umweg, this.zwischenRest()) && (V.szene || umweg > o.umweg + 1)) aus = 'zeit';
     if (aus) {
       this.ui.toast('🛑 ' + fillTemplate(ZWISCHEN_TEXT.aus, { grund: ZWISCHEN_TEXT.grund[aus] }), 'info', 'zwischen');
       return;
@@ -2051,7 +2068,7 @@ export class ZielPart {
     // angenommen hat, verfällt – R27-G-Antwort-b)
     const fahrt = nv.driveSecs();
     const uhr = fahrt > 0 && Number.isFinite(fahrt) ? nv.clockSecs() / fahrt : 1;
-    this.wetten.zwischenstopp(V.haupt, Math.max(0, umweg), uhr);
+    this.wetten.zwischenstopp(V.haupt, umweg, uhr);
     this.zwischen = { t: o.t, haupt: V.haupt, folge: false, t0: this.t, umweg };
     this.stats.zwischen = (this.stats.zwischen || 0) + 1;
     nv.zwischenZiel(o.t);
@@ -2099,10 +2116,7 @@ export class ZielPart {
     this.audio.jingle();
     this.ui.naviNews();
     this.burst(ZWISCHEN_TEXT.da, 2, 2.5);
-    this.eco.zwischenGifts(ZWISCHEN.gifts).forEach((v, i) => this.laterGeld(1.8 + i * 1.1 + rand(0, 0.6), v, () => {
-      const name = viewerName();
-      this.donate(name, v, 'Ortsspende', { label: 'Ortsspenden', line: `Ortsspende von ${name}: ${fmtCent(v)}` });
-    }));
+    this.ortsspenden(t, this.eco.zwischenGifts(ZWISCHEN.gifts));
     this.startBrunnenTV(t, sec, { way: true });
   }
 

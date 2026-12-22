@@ -502,7 +502,7 @@ export class WorldNavi {
    */
   zwischenZiel(t) {
     this.haupt = this.target;
-    this.zielSetzen(t);
+    this.zielSetzen(t, this.haupt);
   }
 
   /** Nach dem Zwischenstopp (oder wenn er verpasst ist): wieder zum Ziel der Runde. Liefert es (oder null). */
@@ -523,12 +523,12 @@ export class WorldNavi {
     return t;
   }
 
-  zielSetzen(t) {
+  zielSetzen(t, danach = null) {
     this.target = t;
     this.arrived = false;
     this.reached = null;
     this.missed = false;
-    this.trip.setTarget(t.place, this.opening);
+    this.trip.setTarget(t.place, this.opening, danach ? danach.place : -1);
     const g = this.trip.guidance();
     this.wende = !!(g.then && g.then.wende);
   }
