@@ -203,8 +203,11 @@ function structure(b, X) {
       const [za, zb] = [zs[i], zs[i + 1]];
       quadTo(F, [xo, capH - 0.32, za], [xo, capH - 0.32, zb], [xo, capH + 0.06, zb], [xo, capH + 0.06, za], [side, 0, 0], CAP_TOP);
       quadTo(F, [x, capH + 0.06, za], [xo, capH + 0.06, za], [xo, capH + 0.06, zb], [x, capH + 0.06, zb], UP, CAP_TOP);
+      // seine Innenseite über dem Gehweg: Ohne sie sah man unter dem Geländer durch das Gesims aufs Wasser
+      quadTo(F, [x, capH - 0.02, za], [x, capH - 0.02, zb], [x, capH + 0.06, zb], [x, capH + 0.06, za], [-side, 0, 0], CAP_TOP);
       quadTo(F, [x, capH - 0.32, za], [xo, capH - 0.32, za], [xo, capH - 0.32, zb], [x, capH - 0.32, zb], DOWN, CONCRETE, { k: 0.8 });
     }
+    for (const z of [L, -L]) quadTo(F, [x, capH - 0.32, z], [xo, capH - 0.32, z], [xo, capH + 0.06, z], [x, capH + 0.06, z], [0, 0, Math.sign(z)], CAP_TOP);
   }
 
   // Stirn der Flügelwand am Ende der Kappen: schließt unter dem Bankett bis zum Fuß des Damms (zum Wasser hin)
