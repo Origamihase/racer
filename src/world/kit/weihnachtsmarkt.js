@@ -21,6 +21,8 @@ const WARM = 0xd9a05e; // Holz in der Hütte, im Schein der Lampe
 const LEBKUCHEN = 0xa8622f;
 const ROST = 0x8f3b22; // Kupferkessel
 const GLUEHWEIN = 0x7d2230;
+/** So viele Ecken hat etwas Rundes auf dem Tresen: von Weitem fern, sonst nah (dort steht die Kamera beim Einkauf). */
+const rund = (b, fern, nah) => (b.lod ? fern : nah);
 const KUGELN = [PAL.red, CITY.gold, 0x3f8fd0, PAL.red, 0xf4a6c0, CITY.gold];
 
 // --- Formen ----------------------------------------------------------------------------------------------------------
@@ -92,7 +94,11 @@ function girlande(b, x0, x1, y, z, bogen, durch = 0.16, dick = 0.055) {
 }
 
 /** Becher: Radius r, Höhe h, mit einem hellen Streifen. */
-const becher = (b, x, y, z, col, r = 0.075, h = 0.15) => b.F.lathe(x, y, z, [[r * 0.8, 0], [r * 0.92, h * 0.3], [r * 0.98, h * 0.62], [r, h]], [col, SCHNEE, col], { seg: 6, crease: -1 });
+const becher = (b, x, y, z, col, r = 0.075, h = 0.15) => {
+  const seg = rund(b, 6, 10);
+  b.F.lathe(x, y, z, [[r * 0.8, 0], [r * 0.92, h * 0.3], [r * 0.98, h * 0.62], [r, h]], [col, SCHNEE, col], { seg, crease: -1 });
+  if (!b.lod) b.F.disc(x, y + h + 0.004, z, r * 0.84, GLUEHWEIN, { up: true, seg });
+};
 
 // --- Hütte -----------------------------------------------------------------------------------------------------------
 // Maße: Breite der Front, Tiefe, Wandhöhe, Oberkante des Tresens, Unterkante des Sturzes, Firsthöhe über der Wand
@@ -188,6 +194,8 @@ function huette(b, { quer, schnee }, waren, zeichen) {
 const reihe = (n, breit, teil) => {
   for (let i = 0; i < n; i++) teil(-breit / 2 + (breit * (i + 0.5)) / n, i);
 };
+/** Rechteck w × h um den Ursprung. */
+const rahmen = (w, h) => [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]];
 const TRESEN = HUETTE.tresen;
 const REGAL = [1.34, 1.76];
 const REGAL_Z = 0.25 - HUETTE.t;
@@ -195,8 +203,9 @@ const REGAL_Z = 0.25 - HUETTE.t;
 // Glühwein: Kupferkessel und Becher, im Regal Flaschen, auf dem First ein Becher so groß wie ein Fass
 const gluehwein = (b) => {
   const { F } = b;
-  F.lathe(-0.95, TRESEN, 0.06, [[0.2, 0], [0.26, 0.05], [0.28, 0.3], [0.3, 0.33]], ROST, { seg: 8, ks: [0.8, 1, 1.1, 1.2], top: false });
-  F.disc(-0.95, TRESEN + 0.3, 0.06, 0.28, GLUEHWEIN, { up: true, seg: 8 });
+  const seg = rund(b, 8, 16);
+  F.lathe(-0.95, TRESEN, 0.06, [[0.2, 0], [0.26, 0.05], [0.28, 0.3], [0.3, 0.33]], ROST, { seg, ks: [0.8, 1, 1.1, 1.2], top: false });
+  F.disc(-0.95, TRESEN + 0.3, 0.06, 0.28, GLUEHWEIN, { up: true, seg });
   F.rod([-0.8, TRESEN + 0.28, 0.1], [-0.58, TRESEN + 0.62, 0.16], 0.018, PAL.darkMetal, { seg: 4 });
   reihe(5, 1.8, (x, i) => becher(b, x + 0.5, TRESEN, 0.14 + (i % 2) * 0.16, [PAL.red, 0x3f7d55, 0x3f6fa8][i % 3]));
   for (const y of REGAL) reihe(7, 2.5, (x, i) => F.lathe(x, y, REGAL_Z, [[0.06, 0], [0.06, 0.17], [0.022, 0.24], [0.022, 0.3]], [GLUEHWEIN, 0x3f7d55][(i + (y > 1.5 ? 1 : 0)) % 2], { seg: 4, crease: -1 }));
@@ -234,7 +243,15 @@ const lebkuchen = (b) => {
     });
   });
   reihe(5, 2.6, (x, i) => {
-    for (let k = 0; k < 2 + (i % 2); k++) F.box(x, TRESEN + k * 0.07, 0.14, 0.36 - k * 0.03, 0.065, 0.3 - k * 0.03, k % 2 ? 0xbf7a42 : LEBKUCHEN, { skip: 'b' });
+    const n = 2 + (i % 2);
+    for (let k = 0; k < n; k++) F.box(x, TRESEN + k * 0.07, 0.14, 0.36 - k * 0.03, 0.065, 0.3 - k * 0.03, k % 2 ? 0xbf7a42 : LEBKUCHEN, { skip: 'b' });
+    if (b.lod) return;
+    // obenauf Zuckerguss: ein Rand und ein Herz (aus der Szene am Tresen blickt man darauf, scenes/marktkauf.js)
+    const [w, d] = [0.32 - (n - 1) * 0.03, 0.26 - (n - 1) * 0.03];
+    b.xf([x, TRESEN + n * 0.07 - 0.005, 0.14], [-Math.PI / 2, 0, 0], 1, () => {
+      F.extrude(rahmen(w, d), 0, 0.006, SCHNEE, { caps: 'f', holes: [rahmen(w - 0.036, d - 0.036)], sides: false });
+      b.at(0, -0.055, 0, 0, () => F.extrude(herz(0.12, 14), 0, 0.007, [PAL.red, SCHNEE, 0xf4a6c0][i % 3], { caps: 'f', sides: false }));
+    });
   });
   for (const y of REGAL) reihe(6, 2.5, (x, i) => F.box(x, y, REGAL_Z, 0.3, 0.16 + (i % 3) * 0.05, 0.18, [PAL.red, 0xf6e3b8, 0x3f7d55, 0xf4a6c0][(i + (y > 1.5 ? 2 : 0)) % 4], { skip: 'b' }));
 };
@@ -258,7 +275,11 @@ const sterne = (b) => {
   });
   reihe(4, 2.6, (x, i) => {
     F.box(x, TRESEN, 0.14, 0.52, 0.06, 0.36, CITY.woodDark, { skip: 'b' });
-    for (let k = 0; k < 3; k++) F.ball(x - 0.15 + k * 0.15, TRESEN + 0.12, 0.08 + (k % 2) * 0.14, 0.09, KUGELN[(i + k) % 6], { ws: 6, hs: 3 });
+    for (let k = 0; k < 3; k++) {
+      const z = 0.08 + (k % 2) * 0.14;
+      F.ball(x - 0.15 + k * 0.15, TRESEN + 0.12, z, 0.09, KUGELN[(i + k) % 6], { ws: rund(b, 6, 10), hs: rund(b, 3, 5) });
+      if (!b.lod) F.cyl(x - 0.15 + k * 0.15, TRESEN + 0.2, z, 0.022, 0.02, 0.03, CITY.gold, { seg: 5 });
+    }
   });
   for (const y of REGAL) reihe(7, 2.5, (x, i) => F.ball(x, y + 0.1, REGAL_Z, 0.1, KUGELN[(i * 2 + (y > 1.5 ? 1 : 0)) % 6], { ws: 5, hs: 3 }));
 };
@@ -278,12 +299,12 @@ const tuete = (b, x, y, z, r, h, seg = 7) => {
 };
 const mandeln = (b) => {
   const { F } = b;
-  F.lathe(0.95, TRESEN, 0.06, [[0.16, 0], [0.32, 0.12], [0.36, 0.26]], ROST, { seg: 10, ks: [0.8, 1, 1.2], top: false });
-  F.ball(0.95, TRESEN + 0.16, 0.06, 0.32, LEBKUCHEN, { ws: 9, hs: 4, sy: 0.5, lat: [0.1, Math.PI / 2] });
+  F.lathe(0.95, TRESEN, 0.06, [[0.16, 0], [0.32, 0.12], [0.36, 0.26]], ROST, { seg: rund(b, 10, 18), ks: [0.8, 1, 1.2], top: false });
+  F.ball(0.95, TRESEN + 0.16, 0.06, 0.32, LEBKUCHEN, { ws: rund(b, 9, 16), hs: rund(b, 4, 5), sy: 0.5, lat: [0.1, Math.PI / 2] });
   F.box(-0.4, TRESEN, 0.14, 1.7, 0.16, 0.34, CITY.woodDark, { skip: 'b' });
   reihe(5, 1.5, (x, i) => {
-    tuete(b, x - 0.4, TRESEN + 0.08, 0.14 + (i % 2 ? 0.07 : -0.05), 0.1, 0.34, 6);
-    F.ball(x - 0.4, TRESEN + 0.42, 0.14 + (i % 2 ? 0.07 : -0.05), 0.085, LEBKUCHEN, { ws: 5, hs: 2, sy: 0.7, lat: [0, Math.PI / 2] });
+    tuete(b, x - 0.4, TRESEN + 0.08, 0.14 + (i % 2 ? 0.07 : -0.05), 0.1, 0.34, rund(b, 6, 11));
+    F.ball(x - 0.4, TRESEN + 0.42, 0.14 + (i % 2 ? 0.07 : -0.05), 0.085, LEBKUCHEN, { ws: rund(b, 5, 11), hs: rund(b, 2, 3), sy: 0.7, lat: [0, Math.PI / 2] });
   });
   for (const y of REGAL) reihe(6, 2.5, (x, i) => F.lathe(x, y, REGAL_Z, [[0.1, 0], [0.1, 0.17], [0.07, 0.2]], [0xf6e3b8, PAL.red, 0xf2c98a][(i + (y > 1.5 ? 1 : 0)) % 3], { seg: 5 }));
 };

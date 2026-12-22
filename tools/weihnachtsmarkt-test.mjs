@@ -82,7 +82,8 @@ ok(xmas.filter((n) => HUETTE.test(n)).length === 8, `${xmas.filter((n) => HUETTE
 for (const n of xmas) {
   const nah = city.street.geo(n);
   const fern = city.street.geo(n, true);
-  ok(nah.info.tris <= 1900 && fern.info.tris <= 340, `${n}: ${nah.info.tris} / ${fern.info.tris} Dreiecke`);
+  // (an den Hütten steht beim Einkauf die Kamera, dort ist die Ware auf dem Tresen runder)
+  ok(nah.info.tris <= (HUETTE.test(n) ? 2700 : 1900) && fern.info.tris <= 340, `${n}: ${nah.info.tris} / ${fern.info.tris} Dreiecke`);
   // die angegebenen Maße umschließen, was gebaut ist: Mit ihnen rechnet der Plan
   const pts = dreieckeVon(city.street.build(n)).flatMap((t) => t.slice(0, 3));
   for (const [k, soll] of [[0, nah.info.w / 2], [2, nah.info.d / 2]]) {
