@@ -253,9 +253,12 @@ REGELN.forEach((r, i) => {
 {
   const ANREDE = /^(?:\[[^\]]*\] )?Leute[,!:](?! die\b)|, Leute\s*(?:[.!?:]|\P{L}*$)|\bWillkommen,? Leute\b/u;
   const PUBLIKUM = /\{n\} Leuten?\b|\b(?:Neue|Erste|Noch mehr) Leute\b|\bLeuten?\b[^,.!?:]*(?:\b(?:im|in den|in dem) (?:Stream|Chat)\b|\bzuschau|\bschau\w* zu\b|\bzu, )|\b(?:schau\w*|guck\w*) [^,.!?:]*\bLeuten? zu\b|\bChat\b[^!?]*\bden Leuten\b|\bLeute\b[^.!?:]*\bgegen mich gewettet\b/u;
+  // (eine Zuschauerzahl von damals, „vor 283 Leuten BrunnenTV erklärt“; nicht die Einwohner eines Orts, nicht „100 von 100
+  // Leuten mit Schirm“ – Hinweis von Codex zu PR 326: Zehn der 34 alten Zeilen fielen sonst nicht auf)
+  const ZAHL = /(?<!\bvon )\b\d[\d.]* Leuten?\b(?![^.!?]*\b(?:wohn\w*|im Dorf)\b)/u;
   const leute = (text) => {
     const aussen = text.replace(/„[^“]*“/g, '„…“');
-    return ANREDE.test(aussen) || PUBLIKUM.test(aussen);
+    return ANREDE.test(aussen) || PUBLIKUM.test(aussen) || ZAHL.test(aussen);
   };
   const treffer = texte.filter((t) => leute(t.text));
   ok(!treffer.length, `Die Zuseher heißen Partypeople, nicht Leute (Eigentümer 22.12.):\n${treffer.map((t) => `    ${t.datei}:${t.zeile}  „${t.text.slice(0, 100)}“`).join('\n')}`);
@@ -264,9 +267,9 @@ REGELN.forEach((r, i) => {
     'Raid! {name} kommt mit {n} Leuten vorbei. Willkommen!', '[glotz] Glotzometer sagt: {n} Leute im Stream 👀', 'Erste Leute da! „Ihr seid echte Menschen, ne?“ 👀',
     'Leute, ihr müsst mir wirklich helfen … das ist jetzt kein Spiel.', 'Five Jobs! Schaffe ich diese fünf Aufgaben in diesem Stream, Leute?',
     'Es sind nur die Leute am Meckern, die gegen mich gewettet haben.', 'Willkommen Leute zu diesem BrunnenTV Spezial!', 'Jedes Mal, Leute: Kanal anlegen! ⛲',
-    'Rekord? 2017 in Coburg schauten 49 Leute zu, bei 807 Abos.']) ok(leute(x), `Gegenprobe: „${x}“ fällt nicht auf`);
+    'Rekord? 2017 in Coburg schauten 49 Leute zu, bei 807 Abos.', 'Bad Kreuznach! Da hat Adam 2017 vor 283 Leuten BrunnenTV erklärt ⛲', '4.528 Leute hatten nichts dagegen 🎄❤️']) ok(leute(x), `Gegenprobe: „${x}“ fällt nicht auf`);
   for (const x of ['[glotz] Leute, die sich umdrehen: für Adam „mein liebster Moment“ 👀', 'Liebe Leute in {ort}: Was für ein Brunnen!', '[lange] „Es ist schon nicht leicht, Leute.“ Adam über den Beruf Streamer 😅',
-    'Zernez 2025: rund 1.000 Leute im Dorf, 3.934 im Stream.', 'Allegra Zernez! Beim Road Trip waren mehr Partypeople im Stream als Leute bei euch im Dorf.']) ok(!leute(x), `Gegenprobe: „${x}“ fällt auf`);
+    'Zernez 2025: rund 1.000 Leute im Dorf, 3.934 im Stream.', '187 Leute wohnen in Birx. Da kennt bald jeder Mini Adams Hupe persönlich 📯', 'Wetterbericht wie damals: ungefähr 100 von 100 Leuten mit Schirm ☔', 'Allegra Zernez! Beim Road Trip waren mehr Partypeople im Stream als Leute bei euch im Dorf.']) ok(!leute(x), `Gegenprobe: „${x}“ fällt auf`);
 }
 
 // Sperrklinke der Palette (Paket P10 des Umbaus zu „Stylized 3D“, plan/STIL.md): Der Anteil der Farbwerte im Quelltext
