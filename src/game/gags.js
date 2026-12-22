@@ -5,9 +5,11 @@
 // seine Zeilen direkt in den Chat (nie über Game.chat oder Game.bot – die würfeln Namen oder schieben die Uhr des
 // Chats) und rührt Geld und Stimmung nur an, wo die Welt mitspielt (Schranke, Laden). So verläuft ein Stream mit den
 // Gags genauso wie ohne sie – die Prüfstände mit festem Zufall (journey-, geld-, ansagen-test) bleiben, wie sie sind.
+// Was in der Mysterybox, im Paket und im Laden steckt (data-funde.js), zieht ein Stapel aus dem eigenen Bereich
+// 'fundstuecke' (zufall.js): Jedes Fundstück kommt einmal dran, bevor sich eines wiederholt.
 import { BOTS, SCHOENNBRUN, GAGS, viewerNameAt, fillTemplate, canBuy } from '../data.js';
 import { fmtCent, fmtNum, kontoStand } from '../util.js';
-import { folge } from '../zufall.js';
+import { folge, stapel, zufall } from '../zufall.js';
 import { schrankeOf } from '../world/xxl/schranke.js';
 import { places } from '../map/graph.js';
 import { STREET, isModellstadt } from '../world/kit/layout.js';
@@ -67,11 +69,14 @@ export const MITLEID = { stand: 1.5, kmh: 1, reach: 9, gap: 45, side: STREET.cur
 /**
  * Mysterybox (GAGS.mystery): erstmals nach first, dann alle every Sekunden schenkt jemand eine (in einer Szene wait
  * Sekunden später, steht oben am Rand gerade ein Hinweis, retry Sekunden später: Sie kommt sofort dorthin; James nennt
- * den Schenker im Chat). Am Rand oben wackelt sie shake Sekunden und springt dann auf (style.css .mystery-*); der
- * Hinweis steht show Sekunden – wartet ein anderer, bleibt das Ausgepackte noch read Sekunden zu lesen (ui.js hold).
- * Löst Dringendes sie vor dem Aufspringen ab, kommt dieselbe Box noch einmal.
+ * den Schenker im Chat). Am Rand oben wackelt sie shake Sekunden und springt dann auf (style.css .mystery-*), einen
+ * Witz erzählt der Schenker witz Sekunden später. Der Hinweis steht show Sekunden – wartet ein anderer, bleibt das
+ * Ausgepackte noch read Sekunden zu lesen (ui.js hold). Löst Dringendes sie vor dem Aufspringen ab, kommt dieselbe Box
+ * noch einmal.
  */
-export const MYSTERY = { first: [240, 420], every: [480, 840], wait: 10, retry: 1, shake: 1.6, read: 2.4, show: 5.5 };
+export const MYSTERY = { first: [240, 420], every: [480, 840], wait: 10, retry: 1, shake: 1.6, witz: 0.6, read: 2.4, show: 5.5 };
+
+const FUNDE = zufall('fundstuecke');
 
 export class StreamGags {
   /** game: das Spiel (ui, later, t, …); reset() sät den Zufall neu und setzt alle Gags zurück. on = false schaltet alle ab. */
@@ -80,6 +85,13 @@ export class StreamGags {
     this.on = true;
     // was der Chat in der SkylineTV-LIVE-Stadt zu ihren Szenen und Straßenschildern sagt (eigene Folge)
     this.modell = new ModellstadtChat(game);
+    this.fund = {
+      box: stapel(FUNDE, GAGS.mystery.inhalt),
+      witz: stapel(FUNDE, GAGS.mystery.witze),
+      danach: stapel(FUNDE, GAGS.mystery.danach),
+      paket: stapel(FUNDE, GAGS.paket.inhalt),
+      laden: Object.fromEntries(Object.entries(GAGS.mitleid.laeden).map(([laden, [, dinge]]) => [laden, stapel(FUNDE, dinge)])),
+    };
     this.reset(1);
   }
 
@@ -350,10 +362,15 @@ export class StreamGags {
     // abgeholt: in einer Folge am Ort der Packstation; gemeldet, sobald die Folge vorbei ist
     if (P.pack && g.tv && g.tv.place === P.pack.place) P.picked = true;
     if (P.picked && !g.tv) {
-      this.james(fillTemplate(G.abgeholt, { stadt: P.pack.name, inhalt: this.pick(G.inhalt) }));
-      const text = this.pick(G.jubel);
-      const name = this.name();
-      this.later(this.between(1, 2), () => this.say(text, name));
+      const drin = this.fund.paket();
+      this.james(fillTemplate(G.abgeholt, { stadt: P.pack.name, inhalt: drin.t }));
+      // erst der Jubel, dann sagt jemand etwas zu genau diesem Geschenk
+      let t = 0;
+      for (const text of [this.pick(G.jubel), drin.c]) {
+        if (!text) continue;
+        const name = this.name();
+        this.later((t += this.between(1, 2)), () => this.say(text, name));
+      }
       P.n++;
       Object.assign(P, { step: 0, due: g.t + this.between(...PAKET.again), pack: null, picked: false });
       return;
@@ -432,9 +449,10 @@ export class StreamGags {
     if (sec.kind !== 'stadt' || M.towns.has(key)) return;
     const shop = this.shopAt(sec, g.player.s - sec.s0);
     if (!shop) return;
-    const [where, things, [lo, hi]] = GAGS.mitleid.laeden[shop.name];
-    const what = this.pick(things);
-    const amount = Math.round(this.between(lo, hi) * 10) / 10;
+    const [where, , [lo, hi]] = GAGS.mitleid.laeden[shop.name];
+    const what = this.fund.laden[shop.name]();
+    // was es damals gekostet hat, sonst gewürfelt
+    const amount = what.preis || Math.round(this.between(lo, hi) * 10) / 10;
     M.towns.add(key);
     M.next = g.t + MITLEID.gap;
     // bezahlt wird aus der Kasse des Streams; im Minus kauft Mini Adam nichts (data.js canBuy: das gespeicherte Guthaben
@@ -446,12 +464,13 @@ export class StreamGags {
     M.n++;
     M.sum += amount;
     g.ui.money(-amount, 'Mitleidskauf');
-    g.ui.toast(`🛍️ Mitleidskauf ${where}: ${what} · −${fmtCent(amount)}`, 'good', 'mitleid');
+    g.ui.toast(`🛍️ Mitleidskauf ${where}: ${what.t} · −${fmtCent(amount)}`, 'good', 'mitleid');
     g.audio.coin();
     g.eco.cheer('mitleid');
     const lines = GAGS.mitleid.chat.slice();
     for (let i = 0, n = this.chance(0.5) ? 2 : 1; i < n; i++) {
-      const text = lines.splice(Math.floor(this.rnd() * lines.length), 1)[0];
+      // zuerst etwas zu genau diesem Kauf
+      const text = (!i && what.c) || lines.splice(Math.floor(this.rnd() * lines.length), 1)[0];
       const name = this.name();
       this.later(this.between(0.8, 1.6) + i * this.between(0.8, 1.4), () => this.say(text, name));
     }
@@ -482,23 +501,31 @@ export class StreamGags {
     this.boxes++;
     const M = GAGS.mystery;
     const name = this.name();
-    const [kind, what] = this.pick(M.inhalt);
+    const drin = this.fund.box();
     // wer sie schenkt, sagt James im Chat, und der Chat fiebert mit; dann wird ausgepackt
     this.james(fillTemplate(M.james, { name }));
     const hype = this.pick(M.chat);
     const hypeName = this.name();
     this.later(this.between(0.3, 0.9), () => this.say(hype, hypeName));
-    this.unbox({ name, kind, what, after: this.pick(M.danach), afterName: this.name(), afterT: this.between(1, 2) });
+    // danach sagt jemand etwas zu genau diesem Fundstück, jedes zweite Mal noch jemand etwas Allgemeines (und ohne
+    // eigene Zeile immer); den Witz erzählt vorher der Schenker
+    const witz = drin.art === 'witz' ? this.fund.witz().t : '';
+    const danach = drin.c ? [drin.c] : [];
+    if (!drin.c || this.chance(0.5)) danach.push(this.fund.danach());
+    let t = witz ? MYSTERY.witz : 0;
+    this.unbox({ name, drin, witz, danach: danach.map((text) => ({ text, name: this.name(), t: (t += this.between(1, 2)) })) });
   }
 
   /**
-   * Die Box b ({ name: wer sie schenkt, kind, what, after, afterName, afterT }) am Rand oben: Sie wackelt, springt mit
-   * einem Pling auf, dann steht da, was drin war (die Teile: style.css .mystery-*), und der Chat reagiert. Löst
-   * Dringendes sie vor dem Aufspringen ab, plingt nichts, und dieselbe Box kommt wieder, sobald der Rand frei ist.
+   * Die Box b ({ name: wer sie schenkt, drin: das Fundstück, witz, danach: [{ text, name, t }] }) am Rand oben: Sie
+   * wackelt, springt mit einem Pling auf, dann steht da, was drin war (die Teile: style.css .mystery-*), und der Chat
+   * reagiert, t Sekunden später. Löst Dringendes sie vor dem Aufspringen ab, plingt nichts, und dieselbe Box kommt
+   * wieder, sobald der Rand frei ist.
    */
   unbox(b) {
     const g = this.g;
-    const n = g.ui.toast(`🎁 Mysterybox: ${b.what}`, 'good', 'mystery', [['🎁', 'mystery-box'], [' Mysterybox: '], [b.what, 'mystery-what']]);
+    const what = b.drin.t;
+    const n = g.ui.toast(`🎁 Mysterybox: ${what}`, 'good', 'mystery', [['🎁', 'mystery-box'], [' Mysterybox: '], [what, 'mystery-what']]);
     // (ui.js toast gibt den Hinweis zurück: Er steht länger als andere, und was danach kommt, wartet, bis das
     // Ausgepackte zu lesen war – nur Dringendes nicht)
     const box = n && typeof n === 'object' ? n : null;
@@ -515,16 +542,18 @@ export class StreamGags {
       }
       open = true;
       g.audio.pling();
-      if (b.kind === 'sound') this.later(0.35, () => g.audio.pling());
+      if (b.drin.art === 'sound') this.later(0.35, () => g.audio.pling());
     });
     // der Witz selbst: vom Schenker, gleich nach dem Auspacken; dann sagt der Chat etwas dazu
-    if (b.kind === 'witz') {
-      this.later(MYSTERY.shake + 0.6, () => {
-        if (open) this.say(GAGS.mystery.witz, b.name);
+    if (b.witz) {
+      this.later(MYSTERY.shake + MYSTERY.witz, () => {
+        if (open) this.say(b.witz, b.name);
       });
     }
-    this.later(MYSTERY.shake + b.afterT, () => {
-      if (open) this.say(b.after, b.afterName);
-    });
+    for (const d of b.danach) {
+      this.later(MYSTERY.shake + d.t, () => {
+        if (open) this.say(d.text, d.name);
+      });
+    }
   }
 }

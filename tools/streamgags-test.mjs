@@ -370,6 +370,8 @@ function fakeGame(secs, { gate = true } = {}) {
   }
   let geo = 0;
   let glotz = 0;
+  let wuerfe = 0;
+  let gelegenheiten = 0;
   for (const seed of [1, 6]) {
     const sim = makeStream({ driver: DRIVERS.mittel, seed, endless: true });
     const { game } = sim;
@@ -398,10 +400,15 @@ function fakeGame(secs, { gate = true } = {}) {
       fn();
       ok(said.length - n === soll, `Seed ${seed}: Geo-Tracker um ${game.t.toFixed(1)} s ${said.length - n}×, erwartet ${soll}×`);
     });
+    const chance = game.gags.chance.bind(game.gags);
+    const wurf = (p) => {
+      if (p === TRACKER.geo) wuerfe++;
+      return chance(p);
+    };
     game.gags.updateTracker = () => {
-      game.gags.later = meldung;
+      Object.assign(game.gags, { later: meldung, chance: wurf });
       tracker();
-      game.gags.later = later;
+      Object.assign(game.gags, { later, chance });
       probe.updateTracker();
     };
     sim.step(2400);
@@ -414,10 +421,14 @@ function fakeGame(secs, { gate = true } = {}) {
     ok([...said, ...immer].every((x) => !/\[/.test(x.text)), `Seed ${seed}: ein Stichwort steht im Chat`);
     geo += g1.length;
     glotz += g2.length;
+    gelegenheiten += immer.length;
   }
-  ok(geo >= 3, `Geo-Tracker nur ${geo}× in 2 × 40 min`);
+  // Wie oft er sich meldet: Der Würfel fällt bei jeder Gelegenheit, also mindestens so oft, wie der zweite Tracker sich
+  // meldet (der trifft immer und wartet danach am längsten), und meistens trifft er. (Vorher stand hier „mindestens
+  // dreimal in 2 × 40 min“: eine Glückszahl, mit Rüttel 2 waren es am 22.12.2026 zwei von sechs.)
+  ok(wuerfe >= gelegenheiten && TRACKER.geo > 0.5 && geo >= 1, `Geo-Tracker ${geo}× in 2 × 40 min, gewürfelt ${wuerfe}× bei ${gelegenheiten} Gelegenheiten`);
   ok(/' · Quelle: ' \+ GAGS\.tracker\.seite/.test(read('src/ui/menus.js')), 'menus.js: die Einschaltquote nennt das Glotzometer nicht');
-  console.log(`  Tracker: ${geo} Meldungen des Geo-Trackers (immer der nächste Ort voraus), ${glotz} des ${T.seite} (immer die Zuschauerzahl) in 2 × 40 min`);
+  console.log(`  Tracker: ${geo} Meldungen des Geo-Trackers auf ${wuerfe} Würfe (immer der nächste Ort voraus; ${gelegenheiten} bei jeder Gelegenheit), ${glotz} des ${T.seite} (immer die Zuschauerzahl) in 2 × 40 min`);
 }
 
 // --- 6. Das Leid mit der Paketsuche: Schritt für Schritt, nie dort, wo er ist; Abholung an der Packstation ---------
@@ -478,7 +489,7 @@ function fakeGame(secs, { gate = true } = {}) {
   for (let i = 0; i < 30; i++) g.step(0.1);
   ok(!g.chat.some((m) => /abgeholt/.test(m.text)), 'Paket schon während der Folge abgeholt');
   g.tv = null;
-  for (let i = 0; i < 40; i++) g.step(0.1);
+  for (let i = 0; i < 45; i++) g.step(0.1);
   const got = g.chat.filter((m) => m.bot === 'james' && /^📦 Paket aus der Packstation in Hanau abgeholt! Drin: .+ 🎉$/.test(m.text));
   ok(got.length === 1 && g.chat.some((m) => P.jubel.includes(m.text)) && g.gags.paket.n === 1 && !g.gags.paket.pack, `Abholung: ${got.map((m) => m.text).join(' | ')}`);
   console.log(`  Paketsuche: ${chains} Sendungen in 2 × 60 min, Schritt für Schritt, das Paket nie im Ort des Wagens; Abholung in Hanau: ${got[0] ? got[0].text : '—'}`);
@@ -557,10 +568,11 @@ function fakeGame(secs, { gate = true } = {}) {
     const m = g.gags.mitleid;
     const toast = g.toasts[0] || '';
     const [where, things] = GAGS.mitleid.laeden.shopBakery;
-    ok(where === 'in der Bäckerei' && things.some((w) => new RegExp(`^🛍️ Mitleidskauf ${where}: ${w} · −\\d+,\\d0\\s€$`).test(toast)), `Mitleidskauf: ${toast}`);
+    const kauf = things.find((w) => new RegExp(`^🛍️ Mitleidskauf ${where}: ${w.t} · −\\d+,\\d0\\s€$`).test(toast));
+    ok(where === 'in der Bäckerei' && kauf, `Mitleidskauf: ${toast}`);
     ok(m.sum >= 2 && m.sum <= 5 && Math.abs(g.money - (100 - m.sum)) < 1e-9 && Math.abs(g.breakdown['Mitleidskäufe'] + m.sum) < 1e-9 && g.pops[0].v === -m.sum && g.eco.n === 1, `Mitleidskauf: ${m.sum} €, Kasse ${g.money}, Abrechnung ${g.breakdown['Mitleidskäufe']}`);
     standAt(g, town.s0 + 207, 3);
-    const chat = g.chat.filter((x) => GAGS.mitleid.chat.includes(x.text));
+    const chat = g.chat.filter((x) => GAGS.mitleid.chat.includes(x.text) || x.text === kauf?.c);
     ok(chat.length >= 1 && chat.length <= 2 && chat.every((x) => x.gag), `Mitleidskauf: ${chat.length} Zeilen im Chat`);
     // einmal je Ort: auch vor dem Buchladen weiter hinten nicht noch einmal
     g.t += MITLEID.gap;
@@ -604,7 +616,7 @@ function fakeGame(secs, { gate = true } = {}) {
   sim.step(600);
   ok(sim.game.gags.mitleid.n === 0 && !('Mitleidskäufe' in sim.game.breakdown), 'Mitleidskauf ohne Ort');
   // kurz wie jeder Hinweis am Rand (jeder Laden, jeder Kauf, der höchste Preis)
-  const longest = Object.values(GAGS.mitleid.laeden).flatMap(([where, things, [, hi]]) => things.map((what) => `🛍️ Mitleidskauf ${where}: ${what} · −${fmtCent(hi)}`)).sort((a, b) => chars(b) - chars(a))[0];
+  const longest = Object.values(GAGS.mitleid.laeden).flatMap(([where, things, [, hi]]) => things.map((w) => `🛍️ Mitleidskauf ${where}: ${w.t} · −${fmtCent(w.preis ?? hi)}`)).sort((a, b) => chars(b) - chars(a))[0];
   ok(chars(longest) <= chars(LONGEST_NOTICE), `Mitleidskauf: „${longest}“ ist länger als der längste Hinweis „${LONGEST_NOTICE}“`);
   console.log(`  Mitleidskauf: nach ${MITLEID.stand} s Stand vor einem kleinen Laden rechts (±${MITLEID.reach} m), einmal je Ort; nicht vor Bank, links, in Szenen, ohne Geld`);
 }
@@ -627,14 +639,16 @@ function fakeGame(secs, { gate = true } = {}) {
     ok(shown.length >= 4 && shown.length <= 8 && shown[0].t >= MYSTERY.first[0] && gaps.every((d) => d >= MYSTERY.every[0] - 0.1), `Seed ${seed}: Mysteryboxen um ${shown.map((x) => x.t.toFixed(0)).join(', ')} s`);
     for (const x of shown) {
       const what = x.parts && x.parts[2] && x.parts[2][0];
-      ok(x.kind === 'good' && !x.scene && x.parts.length === 3 && x.parts[0][1] === 'mystery-box' && x.parts[2][1] === 'mystery-what' && M.inhalt.some(([, w]) => w === what), `Seed ${seed}: Mysterybox ${JSON.stringify(x.parts)}`);
+      ok(x.kind === 'good' && !x.scene && x.parts.length === 3 && x.parts[0][1] === 'mystery-box' && x.parts[2][1] === 'mystery-what' && M.inhalt.some((e) => e.t === what), `Seed ${seed}: Mysterybox ${JSON.stringify(x.parts)}`);
       ok(x.text === `🎁 Mysterybox: ${what}`, `Seed ${seed}: Mysterybox-Text ${x.text}`);
       // wer sie schenkt, sagt James im selben Moment im Chat
       const james = log.chat.filter((m) => m.gag && m.bot === 'james' && m.t === x.t && /^🎁 \S+ schenkt Mini Adam eine Mysterybox!$/.test(m.text));
       ok(james.length === 1, `Seed ${seed}: James nennt den Schenker der Mysterybox nicht (${james.length})`);
       const hype = log.chat.filter((m) => m.gag && M.chat.includes(m.text) && m.t >= x.t && m.t <= x.t + 1);
-      const after = log.chat.filter((m) => m.gag && M.danach.includes(m.text) && m.t >= x.t + MYSTERY.shake + 1 - 1e-6 && m.t <= x.t + MYSTERY.shake + 2.05);
-      ok(hype.length === 1 && after.length === 1, `Seed ${seed}: Chat zur Mysterybox ${hype.length} + ${after.length}`);
+      // danach eine oder zwei Zeilen, die erste zu genau diesem Fundstück, wenn es eine hat
+      const drin = M.inhalt.find((e) => e.t === what);
+      const after = log.chat.filter((m) => m.gag && (M.danach.includes(m.text) || M.inhalt.some((e) => e.c === m.text)) && m.t >= x.t + MYSTERY.shake + 1 - 1e-6 && m.t <= x.t + MYSTERY.shake + MYSTERY.witz + 4.05);
+      ok(hype.length === 1 && (after.length === 1 || (after.length === 2 && drin?.c)) && (!drin?.c || after[0].text === drin.c), `Seed ${seed}: Chat zur Mysterybox „${what}“: ${hype.length} + ${after.map((m) => m.text).join(' | ')}`);
     }
     boxes += shown.length;
   }
@@ -642,9 +656,9 @@ function fakeGame(secs, { gate = true } = {}) {
   const css = read('docs/style.css');
   ok(/\.toast > \.mystery-box \{[^}]*animation: mystery-shake [^}]*mystery-pop [^}]*1\.6s/.test(css) && /\.toast > \.mystery-what \{[^}]*animation: mystery-in [^}]*1\.6s both/.test(css) && /@keyframes mystery-shake/.test(css), 'style.css: die Mysterybox wackelt nicht oder springt zur falschen Zeit auf');
   ok(MYSTERY.shake === 1.6 && MYSTERY.show > MYSTERY.shake + 3, 'Mysterybox: zu kurz zu sehen');
-  ok(M.inhalt.length >= 6 && M.inhalt.every(([k]) => ['sticker', 'sound', 'witz', 'ding'].includes(k)), 'Mysterybox: Inhalt unbekannt');
+  ok(M.inhalt.length >= 6 && M.inhalt.every((e) => ['sticker', 'sound', 'witz', undefined].includes(e.art)), 'Mysterybox: Inhalt unbekannt');
   // kurz wie jeder Hinweis am Rand
-  const longest = M.inhalt.map(([, w]) => `🎁 Mysterybox: ${w}`).sort((a, b) => chars(b) - chars(a))[0];
+  const longest = M.inhalt.map((e) => `🎁 Mysterybox: ${e.t}`).sort((a, b) => chars(b) - chars(a))[0];
   ok(chars(longest) <= chars(LONGEST_NOTICE), `Mysterybox: „${longest}“ ist länger als der längste Hinweis „${LONGEST_NOTICE}“`);
   // die Hinweise der Memes (memes.js, stream.js) ebenso: mit der längsten Taste und dem höchsten Betrag
   for (const t of [WALTE.tipp.replace('{taste}', 'Leertaste'), UEWAGEN.gesehen.replace('{taste}', 'Leertaste'), KNOELLCHEN.toast.replace('{betrag}', '100 €'), WISCHWASSER.voll, `📻 ${INSELRADIO.name}: ${INSELRADIO.gruss}`, `🎉 Sammelaktion geschafft: ${ABBRUCH.name}`]) {
@@ -655,17 +669,20 @@ function fakeGame(secs, { gate = true } = {}) {
     const sim = makeStream({ seed: 2 });
     sim.step(1);
     const gg = sim.game.gags;
-    const pick = gg.pick;
-    gg.pick = (list) => (list === M.inhalt ? M.inhalt.find(([k]) => k === 'witz') : pick.call(gg, list));
+    const { box } = gg.fund;
+    gg.fund.box = () => M.inhalt.find((e) => e.art === 'witz');
     gg.boxT = sim.game.t;
     sim.step(1 / 30);
-    gg.pick = pick;
+    gg.fund.box = box;
     const t0 = sim.game.t;
-    sim.step(MYSTERY.shake + 2.5);
+    sim.step(MYSTERY.shake + MYSTERY.witz + 2.5);
     const james = sim.log.chat.find((m) => m.bot === 'james' && /^🎁 \S+ schenkt Mini Adam eine Mysterybox!$/.test(m.text));
     const gifter = james && /^🎁 (\S+) schenkt/.exec(james.text)[1];
-    const witz = sim.log.chat.find((m) => m.gag && m.text === M.witz);
+    const witz = sim.log.chat.find((m) => m.gag && M.witze.some((w) => w.t === m.text));
     ok(gifter && witz && witz.name === gifter && witz.t >= t0 + MYSTERY.shake && witz.t <= t0 + MYSTERY.shake + 1.2, `Mysterybox mit Witz: ${JSON.stringify(witz)} (Schenker ${gifter})`);
+    // gelacht wird erst, wenn er erzählt ist und gelesen werden konnte
+    const lacht = sim.log.chat.filter((m) => m.gag && M.danach.includes(m.text));
+    ok(witz && lacht.length === 1 && lacht[0].t >= witz.t + 1 - 1e-6, `Mysterybox mit Witz: danach ${JSON.stringify(lacht)}`);
   }
   // sie kommt nur an einen freien Rand oben: sofort zu sehen, und das Pling passt zum Aufspringen
   {
@@ -707,10 +724,11 @@ function fakeGame(secs, { gate = true } = {}) {
       if (mode === 'abgelöst') box.gone = true;
       sim.step(MYSTERY.shake + 1);
       const first = plings;
-      const chatFirst = log.chat.filter((m) => m.gag && m.t >= t0 && GAGS.mystery.danach.includes(m.text)).length;
-      sim.step(MYSTERY.retry + MYSTERY.shake + 2.5);
+      const reaktion = (m) => GAGS.mystery.danach.includes(m.text) || GAGS.mystery.inhalt.some((e) => e.c === m.text);
+      const chatFirst = log.chat.filter((m) => m.gag && m.t >= t0 && reaktion(m)).length;
+      sim.step(MYSTERY.retry + MYSTERY.shake + MYSTERY.witz + 4.5);
       const chat = log.chat.filter((m) => m.gag && m.t >= t0);
-      const after = chat.filter((m) => GAGS.mystery.danach.includes(m.text)).length;
+      const after = chat.filter(reaktion).map((m) => m.text).join(' | ');
       const james = chat.filter((m) => m.bot === 'james' && /schenkt Mini Adam eine Mysterybox/.test(m.text)).length;
       return { first, plings, shown, chatFirst, after, james, gifts: game.gags.boxes };
     };
@@ -718,9 +736,9 @@ function fakeGame(secs, { gate = true } = {}) {
     const open = run('ausgepackt');
     const cut = run('abgelöst');
     ok(open.first >= base.first + 1 && cut.first === base.first, `Mysterybox: Pling ohne Box ${base.first}, ausgepackt ${open.first}, abgelöst ${cut.first}`);
-    ok(open.shown.length === 1 && open.after === 1 && open.james === 1, `Mysterybox ausgepackt: ${open.shown.length} × am Rand, Chat danach ${open.after}, James ${open.james}`);
+    ok(open.shown.length === 1 && open.after && open.james === 1, `Mysterybox ausgepackt: ${open.shown.length} × am Rand, Chat danach „${open.after}“, James ${open.james}`);
     const again = cut.shown.length === 2 && cut.shown[1].text === cut.shown[0].text && cut.plings >= base.plings + 1;
-    ok(again && cut.chatFirst === 0 && cut.after === 1 && cut.james === 1 && cut.gifts === open.gifts, `Mysterybox abgelöst: ${cut.shown.map((x) => x.text).join(' / ')}, ${cut.plings - base.plings} × Pling, Chat danach ${cut.chatFirst} → ${cut.after}, James ${cut.james}, Boxen ${cut.gifts}`);
+    ok(again && cut.chatFirst === 0 && cut.after === open.after && cut.james === 1 && cut.gifts === open.gifts, `Mysterybox abgelöst: ${cut.shown.map((x) => x.text).join(' / ')}, ${cut.plings - base.plings} × Pling, Chat danach ${cut.chatFirst} → „${cut.after}“ statt „${open.after}“, James ${cut.james}, Boxen ${cut.gifts}`);
   }
   // am Rand oben (ui.js): Was danach kommt, wartet, bis das Ausgepackte zu lesen war – Dringendes nicht
   {

@@ -4,7 +4,7 @@
 // Quelltext passt.
 import { BERUFE, WIKI_LISTE } from '../../src/data-berufe.js';
 import * as S from '../../src/data-spenden.js';
-import { abschnitt, anlaesse } from './quellen.mjs';
+import { abschnitt, anlaesse, punkt } from './quellen.mjs';
 
 export const DATEIEN = { spenden: 'src/data-spenden.js', berufe: 'src/data-berufe.js' };
 
@@ -43,9 +43,4 @@ export function tabelle() {
   out.push(...abschnitt('Erlogene Berufe', 'Im Abspann als „Erlogene Berufsbezeichnung des Tages“, je nach Strecke ein anderer.', 'Mini Adam, … | Stream',
     BERUFE.map((b, i) => ({ text: b.job, q: b.q ?? WIKI_LISTE, dazu: satz(punkt(b.src), dazu[i] && punkt(dazu[i])) }))));
   return out.join('\n') + '\n';
-}
-
-/** Mit großem Anfang und einem Punkt am Ende, wenn noch kein Satzzeichen dasteht. */
-function punkt(t) {
-  return t[0].toUpperCase() + t.slice(1) + (/[.!?…)“]$/.test(t) ? '' : '.');
 }

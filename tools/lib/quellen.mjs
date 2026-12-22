@@ -1,6 +1,6 @@
 // Belege aus dem SkylineTV-Wissensarchiv (backrooms/wissensarchiv): Das Feld q der Textdateien (src/data-aufschriften.js,
-// src/data-spenden.js, src/data-berufe.js) auflösen, prüfen und als Link in eine Liste zum Nachlesen und Nachhören
-// schreiben (plan/AUFSCHRIFTEN.md, plan/SPENDENTEXTE.md).
+// src/data-spenden.js, src/data-berufe.js, src/data-funde.js) auflösen, prüfen und als Link in eine Liste zum Nachlesen
+// und Nachhören schreiben (plan/AUFSCHRIFTEN.md, plan/SPENDENTEXTE.md, plan/FUNDSTUECKE.md).
 import { readFileSync, readdirSync } from 'node:fs';
 
 const ROOT = new URL('../../', import.meta.url);
@@ -99,9 +99,12 @@ function link(q) {
 
 /**
  * Ein Abschnitt einer Liste zum Nachlesen: Überschrift mit Anzahl, wo die Texte im Spiel stehen und eine Tabelle.
- * zeilen: [{ text, dazu, q }]
+ * zeilen: [{ text, dazu, q }], dazu: ein Text oder je weiterer Spalte einer
  */
 export const abschnitt = (titel, wo, spalte, zeilen) => [
   '', `## ${titel} (${zeilen.length})`, '', wo, '', `| ${spalte} | Quelle |`, `| ${spalte.replace(/[^|]+/g, ' --- ').trim()} | --- |`,
-  ...zeilen.map((z) => `| ${zelle(z.text)} | ${zelle(z.dazu)} | ${quellen(z.q).map(link).join('<br>')} |`),
+  ...zeilen.map((z) => `| ${[z.text, z.dazu].flat().map(zelle).join(' | ')} | ${quellen(z.q).map(link).join('<br>')} |`),
 ];
+
+/** Ein Anlass als Satz: mit großem Anfang und einem Punkt am Ende, wenn noch kein Satzzeichen dasteht. */
+export const punkt = (t) => t[0].toUpperCase() + t.slice(1) + (/[.!?…)“]$/.test(t) ? '' : '.');
