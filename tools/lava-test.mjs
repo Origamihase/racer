@@ -53,8 +53,11 @@ for (const seed of STREAMS) {
   // (bezahlt wird nur, was zu hören ist: Kommt die Brücke nicht rechtzeitig in Reichweite, entfällt der Kauf)
   const paid = spenden.filter((d) => d.what === 'Sprachdurchsage' && said.some((x) => Math.abs(x.t - d.t) < 0.01));
   ok(paid.length === said.length, `Saat ${seed}: ${paid.length} bezahlte Lava-Durchsagen, ${said.length} gesprochen`);
+  // (der Bonus kommt gut eine Sekunde nach dem Erfolg, in den letzten Sekunden der Probe also nicht mehr)
+  const wins = sim.log.toast.filter((x) => x.key === 'lava' && x.text.startsWith('🌉 Keine Lava!'));
+  const bezahlt = wins.filter((w) => w.t + 3 <= g.t);
   const bonus = spenden.filter((d) => d.label === 'Aktionen' && d.what === '');
-  ok(bonus.length >= L.stats.won && bonus.filter((d) => d.v >= LAVA.bonus[0] && d.v <= LAVA.bonus[1]).length >= L.stats.won, `Saat ${seed}: Bonus fehlt`);
+  ok(bonus.length >= bezahlt.length && bonus.filter((d) => d.v >= LAVA.bonus[0] && d.v <= LAVA.bonus[1]).length >= bezahlt.length, `Saat ${seed}: Bonus fehlt`);
   for (const x of said) {
     ok(x.voice === LAVA.voice, `Saat ${seed}: Lava mit Stimme ${x.voice}`);
     ok(!x.at.tv && !x.at.charging, `Saat ${seed}: Lava in einer Szene`);
@@ -67,10 +70,9 @@ for (const seed of STREAMS) {
     ok(r.length >= n && r[0].row.left === LAVA.T && r.every((y, i) => i === 0 || y.row.left < r[i - 1].row.left), `Saat ${seed}: Countdown am Rand fehlt oder springt`);
   }
   // der Käufer zahlt die Durchsage, bei Erfolg den Bonus
-  const wins = sim.log.toast.filter((x) => x.key === 'lava' && x.text.startsWith('🌉 Keine Lava!'));
   ok(wins.length === L.stats.won, `Saat ${seed}: ${wins.length} Erfolgsmeldungen, ${L.stats.won} geschafft`);
   ok(sim.log.toast.filter((x) => x.key === 'lava' && x.text.startsWith('🌋 Lava!')).length === L.stats.lost, `Saat ${seed}: Lava-Meldungen passen nicht`);
-  for (const w of wins) ok(sim.log.chat.some((c) => c.t >= w.t && c.t <= w.t + 3 && /auf der Brücke, als die Lava kam/.test(c.text)), `Saat ${seed}: Bonus nach dem Erfolg fehlt im Chat`);
+  for (const w of bezahlt) ok(sim.log.chat.some((c) => c.t >= w.t && c.t <= w.t + 3 && /auf der Brücke, als die Lava kam/.test(c.text)), `Saat ${seed}: Bonus nach dem Erfolg fehlt im Chat`);
   ok(rows.filter((y) => y.row && y.row.text === LAVA_TEXTE.zeile).every((y) => !y.tv), `Saat ${seed}: Lava-Zeile in BrunnenTV`);
 }
 ok(sum.started >= 5 && sum.started >= sum.bought * 0.3, `nur ${sum.started} Lava-Countdowns (${sum.bought} gewollt) in ${STREAMS.length} Streams zu 50 min`);

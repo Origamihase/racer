@@ -191,9 +191,14 @@ const NAH = { rechts: 20, links: 30 };
 function pruefeRuf(c, wo, z, v = c.v) {
   const { ort: o } = c;
   const kandidaten = o.schilder.filter((s) => s.vorn && s.seite === z.seite && (z.l.n ? s.n === z.l.n : (SCHILDER[s.n].wort ?? s.n) === z.wort));
-  const s = kandidaten.filter((q) => q.u > c.u).sort((a, b) => a.u - b.u)[0];
+  // (hängt es auf dieser Seite zweimal, gilt der Ruf dem zweiten, wenn das erste schon zu nah ist: In Wien steht „Eiscafe´“
+  // links zweimal, 218 m auseinander, und bei 282 km/h war das erste gerade da, als der Ruf zum zweiten kam. Rüttel-Probe,
+  // 22.12.2026, Verschiebungen 9 und 11)
+  const weit = Math.max(WEIT[z.seite], v * 3.5);
+  const voraus = kandidaten.filter((q) => q.u > c.u).sort((a, b) => a.u - b.u);
+  const s = voraus.findLast((q) => q.u - c.u <= weit) ?? voraus[0];
   const weg = s ? s.u - c.u : NaN;
-  ok(weg >= NAH[z.seite] && weg <= Math.max(WEIT[z.seite], v * 3.5), `${wo}, ${o.key}: „${c.text}“ kommt ${Math.round(weg)} m vor dem Schild (${Math.round(c.v * 3.6)} km/h)`);
+  ok(weg >= NAH[z.seite] && weg <= weit, `${wo}, ${o.key}: „${c.text}“ kommt ${Math.round(weg)} m vor dem Schild (${Math.round(c.v * 3.6)} km/h)`);
   if (!SCHILDER[s?.n]?.ruf) ok(DEPPEN.includes(s?.n), `${wo}: „${c.text}“, aber das ist kein Deppenapostroph`);
   // (im Linksverkehr ist das Bild gespiegelt, uiFacade tauscht die Seite)
   ok(new RegExp(z.seite === 'rechts' ? 'links' : 'rechts', 'i').test(seitenTausch(c.text)), `„${c.text}“ stimmt im Linksverkehr nicht`);
@@ -276,7 +281,22 @@ for (let saat = 1; saat <= 220; saat++) {
   if (g.tipps.length) ok(g.tipps[0].text.includes('(Leertaste)') && g.tipps[0].key === 'apostroph', `${wo}: Hinweis „${g.tipps[0].text}“`);
   if (kmh <= 100) ok(rufe > 0 && gerufen.size >= 2, `${wo}: nur ${gerufen.size} Rufe in ${strecke.length} Orten`);
 }
-for (const l of alle) if (!['jubel', 'alle'].includes(l.art)) ok(kommt.has(l.t), `„${l.t}“ kam in ${streams} Streams nie`);
+// Jede Zeile kommt vor. Was zu einem Schild gehört, wird dafür gebaut: ein Ort, in dem es vorn hängt, und zu allen anderen
+// hat der Chat schon etwas gesagt. (Rüttel-Probe, 22.12.2026, Verschiebungen 4, 9 und 10: Das „Mega-Datenvolumen“ riefen
+// sie in allen 220 Streams nur sechsmal, und eine seiner drei Antworten kam dabei gut jedes vierte Mal nie dran)
+for (const n of Object.keys(SCHILDER)) {
+  const key = ORTE.find((k) => ort(k).schilder.some((s) => s.n === n && s.vorn));
+  ok(key, `„${n}“ hängt in keinem der ${ORTE.length} Orte vorn an der Straße`);
+  const fehlt = new Set(alle.filter((l) => l.n === n).map((l) => l.t));
+  for (let saat = 1; key && saat <= 200 && fehlt.size; saat++) {
+    const g = spiel(saat, 1000);
+    for (const x of Object.keys(SCHILDER)) if (x !== n) g.jagd.dran.add(x);
+    g.fahrt(key, 50);
+    for (const c of g.said) fehlt.delete(zeile(c, key).l.t);
+  }
+  ok(!fehlt.size, `„${n}“: In 200 Fahrten durch ${key} kam nie ${[...fehlt].map((x) => `„${x}“`).join(', ')}`);
+}
+for (const l of alle) if (['suche', 'echo'].includes(l.art) || (l.art === 'ruf' && !l.n)) ok(kommt.has(l.t), `„${l.t}“ kam in ${streams} Streams nie`);
 
 // Am Fundort hängt es, und dort wird es gerufen, auch kurz nach einem anderen
 for (const [key, n] of FUNDORTE) {
@@ -381,7 +401,14 @@ for (const key of ORTE) {
       g.warte(1.2);
       ok(g.jagd.honk() && g.jagd.funde.size === 2, `${key}: Das zweite Schild daneben ist nicht zu finden`);
       g.warte(14);
-      ok(g.geld.length === 2 && new Set(g.said.map((c) => c.t)).size === g.said.length, `${key}: ${g.geld.length} Spenden für zwei Funde`);
+      ok(g.geld.length === 2, `${key}: ${g.geld.length} Spenden für zwei Funde`);
+      // zweimal Jubel, aber nur ein Gespräch, über das erste (Rüttel-Probe, 22.12.2026, Verschiebungen 5 und 6: Geprüft war,
+      // dass keine zwei Zeilen im selben Bild kommen. Der zweite Jubel fällt aber mitten in das Gespräch, und das darf er)
+      const zeilen = g.said.map((c) => zeile(c, key).l);
+      const jubel = zeilen.filter((x) => x.art === 'jubel').length;
+      const dazu = zeilen.filter((x) => x.art === 'dazu');
+      ok(jubel === [...g.jagd.funde].filter((n) => DEPPEN.includes(n)).length, `${key}: ${jubel}-mal Jubel für ${[...g.jagd.funde].join(' und ')}`);
+      ok(dazu.length >= 1 && dazu.every((x, i) => x.n === [...g.jagd.funde][0] && x.j === i), `${key}: Nach zwei Funden Schlag auf Schlag reden sie durcheinander (${dazu.map((x) => x.t).join(' | ')})`);
     }
   }
   ok(paare >= 3, `nur ${paare} Schilder nebeneinander`);

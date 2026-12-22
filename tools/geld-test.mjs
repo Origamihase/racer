@@ -410,14 +410,18 @@ console.log('Werkstatt-Rechnung (Reise):');
     g.stats.fines = fines;
     g.money = keep;
   }
-  // das Ende des Streams bucht die offene Runde (ein Rempler kurz davor) und eine Rechnung, die noch unterwegs war
+  // das Ende des Streams bucht die offene Runde (ein Rempler kurz davor) und eine Rechnung, die noch unterwegs war, dazu
+  // Geld, das nur noch auf seine Zeile wartet. (Rüttel-Probe, 22.12.2026, Verschiebung 4: Nach genau 60 Minuten stand der
+  // Wagen gerade am Brunnen, die Rechnung der Runde kam erst in drei Sekunden, und 305,55 € Ortsspenden waren unterwegs)
+  const unterwegs = { amount: 0, hits: 0, income: 0, ...g.billDue };
   {
-    const before = g.money;
-    const hits = g.damageBill.hits;
+    const before = g.money + g.geldOffen;
+    const hits = g.damageBill.hits + unterwegs.hits;
+    const offen = unterwegs.amount + R.bump;
     g.player.cooldown = 0;
     bump(g);
     g.end('quit');
-    ok(Math.abs(before - R.bump - g.money) < 1e-9 && g.over.money === Math.round(g.money * 100) / 100 && g.over.damage.hits === hits + 1 && Math.abs(g.over.breakdown.Schäden + paid + R.bump) < 1e-6, `Ende: offene Runde nicht gebucht (${before} → ${g.money} €, ${JSON.stringify(g.over.damage)})`);
+    ok(Math.abs(before - offen - g.money) < 1e-6 && g.over.money === Math.round(g.money * 100) / 100 && g.over.damage.hits === hits + 1 && Math.abs(g.over.breakdown.Schäden + paid + offen) < 1e-6, `Ende: offene Runde nicht gebucht (${before} → ${g.money} €, ${JSON.stringify(g.over.damage)})`);
   }
   {
     // (der Stream endet zwischen Ankunft und Rechnung: Sie ist abgerechnet, aber noch nicht gebucht)
@@ -425,8 +429,8 @@ console.log('Werkstatt-Rechnung (Reise):');
     const G = r.game;
     ok(G.over && r.bills.length === 0 && G.over.damage.hits === 1 && Math.abs(G.over.breakdown.Schäden + R.bump) < 1e-9, `Ende vor der Rechnung: ${JSON.stringify(G.over && G.over.damage)} · ${r.bills.length} Rechnungen`);
   }
-  // die Einnahmen aller Runden plus die der laufenden sind genau das Verdiente
-  const income = run.bills.reduce((a, b) => a + b.income, 0) + g.tally.income;
+  // die Einnahmen aller Runden (auch der, deren Rechnung noch unterwegs war) plus die der laufenden sind genau das Verdiente
+  const income = run.bills.reduce((a, b) => a + b.income, 0) + unterwegs.income + g.tally.income;
   ok(Math.abs(income - run.earned) < 1e-6, `Einnahmen der Runden ${income} € statt ${run.earned} €`);
   for (const b of run.bills) ok(b.toast.parts.map((x) => x[0]).join('') === b.toast.text, `Zeile in Teilen ≠ Text: ${b.toast.text}`);
   // umbrochen wird nur an Trennern ohne Klasse (ein Leerzeichen oder „ · “ mit geschütztem Leerzeichen davor), so steht
@@ -574,7 +578,10 @@ console.log('Die Leute des Streams (Reise):');
       const people = Number(x.text.match(/mit ([\d.]+) Partypeople/)[1].replace('.', ''));
       const hello = by(r, (m) => m.name === wer.name && m.t > x.t && m.t < x.t + 3 && wer.hallo.includes(m.text)).length;
       const raiders = by(r, (m) => m.t > x.t && m.t < x.t + 8 && wer.leute.includes(m.text)).length;
-      ok(x.text.startsWith(`Raid! ${wer.name} kommt mit `) && people >= CREW.raid.n[0] && people <= CREW.raid.n[1] && jump >= 0.9 * people && hello === 1 && raiders === 4, `${where}: Raid ${k + 1} (dran ist ${wer.name}): „${x.text}“, Sprung ${fmt(jump)}, Gruß ${hello}, Raider-Zeilen ${raiders}`);
+      // (gegrüßt wird in den acht Sekunden danach: Kommt der Raid ganz am Ende der 30 Minuten, sieht der Prüfstand das nicht
+      // mehr. Rüttel-Probe, 22.12.2026, Verschiebung 2: Raid nach 29:56, zwei der vier Zeilen fehlten)
+      const zuEnde = x.t + 8 > r.game.t;
+      ok(x.text.startsWith(`Raid! ${wer.name} kommt mit `) && people >= CREW.raid.n[0] && people <= CREW.raid.n[1] && jump >= 0.9 * people && (zuEnde || (hello === 1 && raiders === 4)), `${where}: Raid ${k + 1} (dran ist ${wer.name}): „${x.text}“, Sprung ${fmt(jump)}, Gruß ${hello}, Raider-Zeilen ${raiders}`);
       const later = by(r, (m) => m.name === 'James' && m.text.startsWith(wer.name + ' ') && !m.text.includes(' bietet ') && m.t > x.t);
       n.danach += later.length;
       if (min(r) - x.t / 60 > CREW.knolliEvery[1] + 0.5) ok(later.length >= 1, `${where}: ${wer.name} jubelt nach dem Raid nicht`);

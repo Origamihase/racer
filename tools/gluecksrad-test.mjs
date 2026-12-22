@@ -196,14 +196,21 @@ const ort = (name) => places.find((p) => p.name === name);
   }
   ok(n.ausfahrt > 0, 'Auswahl: Vor keiner Ausfahrt hätte sonst ein Rad gedreht (der Fall prüft nichts)');
   ok(n.orte.size >= 40, `Auswahl: Auf ${n.raeder} Rädern standen nur ${n.orte.size} verschiedene Orte`);
-  // jedes Feld kann gewinnen, keins gewinnt viel zu oft
+  // jedes Feld kann gewinnen, keins gewinnt viel zu oft. Die Grenze liegt viereinhalb Standardfehler neben dem Erwarteten:
+  // Fest bei 0,45 und 1,75 fiel mit gut 100 Rädern zu sechs Feldern jedes vierzigste Mal eins heraus (Verschiebung 3 der
+  // Rüttel-Probe am 22.12.2026), und mit 700 Rädern fiel ein Feld, das nur halb so oft gewinnt, gerade noch durch.
+  let geprueft = 0;
   for (const [felder, anzahl] of n.felder) {
-    if (anzahl < 100) continue;
+    const soll = anzahl / felder;
+    const grenze = 4.5 * Math.sqrt(soll * (1 - 1 / felder));
+    if (grenze > soll) continue;
+    geprueft += anzahl;
     for (let i = 0; i < felder; i++) {
-      const q = (n.sieger.get(`${felder}/${i}`) || 0) / (anzahl / felder);
-      ok(q > 0.45 && q < 1.75, `Auswahl: Feld ${i} von ${felder} gewinnt ${q.toFixed(2)}-mal so oft wie erwartet`);
+      const siege = n.sieger.get(`${felder}/${i}`) || 0;
+      ok(Math.abs(siege - soll) <= grenze, `Auswahl: Feld ${i} von ${felder} gewinnt ${siege}-mal, erwartet ${soll.toFixed(0)} ± ${grenze.toFixed(0)}`);
     }
   }
+  ok(geprueft >= 200, `Auswahl: Nur für ${geprueft} von ${n.raeder} Rädern geprüft, welches Feld gewinnt`);
   // zu wenige Orte, auf die je geboten wurde: kein Rad
   const wenig = nv.targets.filter((t) => t !== nv.target).slice(0, 4);
   g.save.geboten = Object.fromEntries(wenig.map((t) => [places[t.place].key, 3]));
@@ -312,7 +319,10 @@ function zuschlagWacht(g, seed) {
     return g.memes.radT > 0;
   };
   const zeilen = [];
-  for (const seed of [3, 8]) {
+  // (zwei Streams mit einem ersten Rad: Selten passt in einem über Stunden nichts zusammen, dann zählt der nächste. Mit der
+  // Verschiebung 3 der Rüttel-Probe kam am 22.12.2026 in Keim 3 bis zur zweiten Stunde keins.)
+  for (const seed of [3, 8, 13, 18, 23, 28]) {
+    if (zeilen.length === 2) break;
     const S = makeStream({ driver: DRIVERS.zuegig, seed, endless: true, live: true, album });
     const g = S.game;
     const nv = g.navi;
@@ -321,7 +331,8 @@ function zuschlagWacht(g, seed) {
     ok(nv.besuchteBrunnen() === 8, `Zehn Brunnen: Im Album stehen acht Orte, gezählt werden ${nv.besuchteBrunnen()}`);
     while (g.t < 7200 && !m.rad && S.step(0.5)) m.radT = Math.min(m.radT, g.t);
     const orte = new Set([...album.map((e) => e.p), ...S.log.tv.map((e) => ort(e.name)?.key)].filter(Boolean)).size;
-    ok(m.rad && orte >= 10, `Zehn Brunnen (Keim ${seed}): erstes Rad ${m.rad ? `nach BrunnenTV an ${orte} verschiedenen Orten` : 'nie'}`);
+    if (!m.rad) continue;
+    ok(orte >= 10, `Zehn Brunnen (Keim ${seed}): erstes Rad nach BrunnenTV an ${orte} verschiedenen Orten`);
     zeilen.push(`Keim ${seed}: nach ${orte} Orten (${(g.t / 60).toFixed(0)} min)`);
     // Gegenprobe im selben Stream, wenn sonst alles passt: Mit neun Orten dreht es nicht, mit zehn
     m.rad = null;
@@ -334,13 +345,19 @@ function zuschlagWacht(g, seed) {
     };
     ok(!mit(9) && mit(10), `Zehn Brunnen (Keim ${seed}): Mit neun Orten ${mit(9) ? 'dreht es' : 'dreht es nicht'}, mit zehn ${mit(10) ? 'dreht es' : 'dreht es nicht'}`);
   }
+  ok(zeilen.length === 2, `Zehn Brunnen: In sechs Streams kam nur in ${zeilen.length} ein erstes Rad`);
   console.log(`  Zehn Brunnen: ${zeilen.join(' · ')}`);
 }
 
 // --- Von der Spende bis zum neuen Ziel, und was ein Abbruch kostet -------------------------------------------
 {
   const n = { rad: 0, spenden: 0, cent: 0, platz: 0, klack: [], ab: { funk: 0, szene: 0, ueberfahrt: 0 }, nachgeholt: 0 };
-  for (const seed of [4, 9]) {
+  // Wie oft ein Rad beginnen könnte, hängt am Stream: gemessen in 7 bis 34 % der Zeit, am Stück bis 54 Minuten gar nicht.
+  // Reichen zwei Streams nicht für jede Lage, kommt der nächste dazu (bis 22.12.2026 blieb es bei zweien, und mit der
+  // Verschiebung 2 der Rüttel-Probe drehten darin nur fünf Räder bis zum neuen Ziel, Issue 236).
+  const gebaut = () => n.rad >= 6 && n.ab.funk > 0 && n.ab.szene > 0 && n.ab.ueberfahrt > 0 && n.nachgeholt >= 3 && n.cent >= 6 && n.platz >= 6;
+  for (const [i, seed] of [4, 9, 14, 19, 24, 29].entries()) {
+    if (i >= 2 && gebaut()) break;
     const S = makeStream({ driver: DRIVERS.mittel, seed, endless: true, live: true });
     const g = S.game;
     const nv = g.navi;
@@ -441,7 +458,7 @@ function zuschlagWacht(g, seed) {
     const summe = Object.values(g.save.geboten).reduce((a, b) => a + b, 0) - places.length;
     ok(summe === g.stats.naviChanges && summe > 20, `Spielstand (Keim ${seed}): ${summe} Gebote gemerkt, gefallen sind ${g.stats.naviChanges}`);
   }
-  ok(n.rad >= 6 && n.ab.funk > 0 && n.ab.szene > 0 && n.ab.ueberfahrt > 0 && n.nachgeholt >= 3 && n.cent >= 6 && n.platz >= 6, `Rad im Stream: zu wenig gebaut (${JSON.stringify(n)})`);
+  ok(gebaut(), `Rad im Stream: zu wenig gebaut (${JSON.stringify(n)})`);
   console.log(`  Im Stream: ${n.rad} Räder bis zum neuen Ziel (${Math.min(...n.klack)} bis ${Math.max(...n.klack)} Klacks), unterbrochen durch Funkloch ${n.ab.funk}×, Szene ${n.ab.szene}×, Überfahrt ${n.ab.ueberfahrt}×, ${n.nachgeholt} Drehungen ohne neue Spende nachgeholt`);
 }
 
