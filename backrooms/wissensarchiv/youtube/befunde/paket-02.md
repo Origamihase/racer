@@ -57,27 +57,27 @@ Kurzinhalt: USA-Tour 2024, Orlando (Florida). Adam spielt mit Flatrate-Karte in 
 
 ## KÖNNEN wir FLORIDA bitte VERLASSEN?! 😂 UNANGENEHMER Plüschtier KAUF 😅 USA TOUR 2024 (3xxKHPAClqY, 2024-02-08, video)
 https://youtu.be/3xxKHPAClqY
-Kurzinhalt: Kissimmee bei Orlando: Läden gegenüber einem fast leeren älteren Freizeitpark (Old Town o. ä.), dann Disney Springs mit Rainforest Café, Lego-Store, Kuscheltier-Werkstatt (Axolotl „Axel“), Ballonfahrt und M&M-Store; Begegnung mit österreichischem Austauschschüler.
-- [Ort] 0:07 – Kissimmee („bekannt von dem Song Kiss“), außerhalb Orlando.
+Kurzinhalt: Kissimmee bei Orlando: Läden gegenüber einem fast leeren älteren Freizeitpark (Old Town), dann Disney Springs mit Rainforest Café, Lego-Store, Kuscheltier-Werkstatt (Axolotl „Axel“), Ballonfahrt und M&M-Store; Begegnung mit österreichischem Austauschschüler.
+- [Ort] 0:07 – Kissimmee („Bekannt von dem Song Kiss Me.“, offenbar ein Witz mit dem Ortsnamen), außerhalb Orlando.
 - [Gag] 0:50 – Shrimp-Cocktail-Bild in einem Imbiss: „Was soll denn diese Scheiße?“ – schlürft man den mit Strohhalm?
 - [Ort] 1:31 – Wahrsage-/Liebesautomaten; Ergebnis Skorpion – „stimmt alles gar nicht“.
 - [Gag] 2:35 – „Wir haben nichts erwartet und wurden trotzdem enttäuscht.“
 - [Ort] 2:44 – Laden nur mit „Bekannt aus dem TV“-Teleshopping-Artikeln; US-Teleshopping „dreimal wilder als in Deutschland“.
-- [Ort] 3:02 – Fast verlassener Freizeitpark, Fahrgeschäfte außer Betrieb, „der größte Freefall-Tower der Welt“ (Spott der Kinder).
+- [Ort] 3:02 – Fast verlassener Freizeitpark, Fahrgeschäfte außer Betrieb, dazu ein offenbar kleiner Freefall-Tower, über den Adam spottet (4:54).
 - [Gag] 4:10 – Überlegt, „Florida Sunrise“ abends in die Badewanne zu packen und zu berichten.
-- [Gag] 5:51 – Getränk kostete 18 $: „Ich lache vor Verzweiflung.“
+- [Gag] 5:51 – Limonade und Brezel kosteten offenbar zusammen 18 Dollar (8:07): „Ich lache vor Verzweiflung.“
 - [Fakt] 6:00 – [kein Gag] Werbung air up (Duft-Pods für Wasser), Adam war mit der Flasche in Tschechien.
-- [Gag] 9:02–9:53 – Mischt alle sauren Süßigkeiten und versucht sie auf ex zu essen; Zunge „staubig wie nach paar Jährchen auf dem Friedhof“; spuckt es aus.
+- [Gag] 9:02–9:53 – Mischt alle sauren Süßigkeiten und versucht sie auf ex zu essen; die Zunge wird staubtrocken: „ach so fühlt sich das an wenn du dann halt schon paar Jährchen auf dem Friedhof liegst“ (YouTube-Untertitel); spuckt es aus.
 - [Ort] 10:27 – Rainforest Café mit T-Rex (sehr laut).
 - [Fakt] 10:43 – Adam ist zu ungeduldig für Lego (12 Stunden aufbauen); bei Super Mario Lego würde er schwach werden; Lego-Set 650 $.
 - [Mechanik] 12:12 – Spende: Selina spendet 55 € – Adam soll sich ein Maskottchen-Kuscheltier zusammenstellen („gib dir Mühe“). Umfrage im Chat zur Ausstattung (14:05).
 - [Gag] 12:20–13:49 – Adam führt Dialog mit dem Demo-Plüschtier (Axolotl): „Ich habe 230 verschiedene Namen, weil ich in 530 Staaten vertrieben werde“; nahm versehentlich das Demo-Exemplar.
-- [Gag] 14:22 – Vergleicht das Kuscheltier mit „Bernd das Brot“ – „ganz kleine Züge wie Bernd das Brot“.
+- [Gag] 14:22 – Adam fragt sein Plüsch-Axolotl: „Weißt du, an wen du mich erinnerst?“ – „Nee.“ – „Willst du es wissen?“ – „Nein.“ Er sagt es trotzdem: an Bernd das Brot, „der sieht immer auch alles negativ“ (YouTube-Untertitel).
 - [Gag] 15:26 – Beim Befüllen: „Ich habe angerufen – in den Club“ (Situationskomik beim Stopfen).
 - [Gag] 17:09 – Titelzitat: „Ganz kurz auch Florida kurz verlassen bitte“ – Drama, weil das Plüschtier zu dick wurde und das Kleid nicht passte.
 - [Person] 18:14 – Plüsch-Axolotl heißt jetzt „Axel“ („Axel ist echt ein unattraktiver Vorname“).
 - [Fakt] 18:30 – Axel bekommt Strand-/Sommerkleidung, Jeans passt nicht.
-- [Gag] 21:08 – Coca-Cola-Lippenstift als „Zaubertrick“-Dose.
+- [Gag] 21:08 – Mit einem Coca-Cola-Lippenstift in Dosenform will Adam zaubern: „Du kannst vor allem einen kleinen Zaubertrick machen, du zeigst halt so eine Dose.“ Dann kommen ihm Zweifel: „aus eurem naiven Standpunkt heraus, sieht das aus wie so eine Aluminiumdose?“
 - [Ort] 21:17 – Eisbär-Figur „Polar Bear“ (Coca-Cola-Store) zum Fotografieren.
 - [Ort] 22:48 – Ballonfahrt (Fesselballon) über Disney Springs: „Wir sind wieder einfach auf Ballon drauf.“
 - [Gag] 24:04 – Livestream-Rahmen sieht aus wie Trauerrahmen: „Ich bin da noch nicht gestorben – für die Todesanzeige oder was“ (Fakt, kein Gag-Vorschlag).
@@ -142,7 +142,7 @@ Kurzinhalt: Universal Studios Orlando: Minions-Bereich, nachgebaute US-Stadt mit
 - [Gag] 4:14 – Nach Gewinn: „Jetzt ist der Automat heiß“ – gewinnt Gummi-Entchen.
 - [Gag] 5:28 – „Die haben einfach Amerika nachgebaut, so sieht's ja auch auf den Schnellstraßen von Orlando aus.“
 - [Fakt] 5:37 – [kein Gag] Werbung air up (Cherry Cola, White Berry, Heidelbeere; Rabattcode).
-- [Person] 6:36 – Trifft Darstellerin „Marty“ (Zeitreise-Thema): „Are you time traveling or is it me?“; „dezenter Körperkontakt mit einer Frau des letzten Jahrhunderts“.
+- [Person] 6:36 – Trifft eine Darstellerin, offenbar Marilyn Monroe: „Are you time traveling or is it me?“; „dezenter Körperkontakt mit einer Frau des letzten Jahrhunderts“.
 - [Mechanik] 8:54 – Karikaturzeichner zeichnet Adam (5 Minuten).
 - [Fakt] 11:08 – Popcorn-Refill für 2,19 $ („Popcorn-Flatrate“).
 - [Ort] 11:23 – Zug aus „Zurück in die Zukunft 3“ (Schlussszene).
@@ -151,13 +151,13 @@ Kurzinhalt: Universal Studios Orlando: Minions-Bereich, nachgebaute US-Stadt mit
 - [Gag] 16:42 – Telefon-Gag: nur Rauschen – „ich glaub, ich hab mich verarschen lassen“.
 - [Gag] 17:04 – Lisa-Simpson-Plüsch sieht „unlizenziert“ aus („wie eine Sila Limson“).
 - [Gag] 17:46 – Knecht Ruprecht (Simpsons-Hund) für 25 $; Namensschilder-Regal ohne „Apu“ – Ironie.
-- [Gag] 18:42 – Teure Becher (19 $): Idee mit NFC-Chip, der Geräusche macht.
+- [Gag] 18:42 – Teure Becher (19 $): Adam würde Chips einbauen: „Und wenn die sich dann nähern, dass es dann so einen Sound macht.“ … „Und dann vielleicht auch, dass irgendwie Blut rausspritzt oder so.“ Offenbar geht es um Itchy und Scratchy.
 - [Ort] 19:03 – Duff-Stand; alkoholfreies Getränk „wie feinperlige Fanta“.
 - [Fakt] 20:00 – Adam mag die Simpsons-Halloween-Folgen (Treehouse of Horror) nicht.
 - [Mechanik] 20:31 – Automat mit Simpsons-Figuren-Motiven, 4 $ für alle vier.
 - [Ort] 21:38 – Winkelgasse (Harry Potter): „einer der Momente, für die wir nach Florida geflogen sind“; Ollivanders mit 1000 Zauberstäben, interaktive Zauberstäbe an Zauberstellen (Spruch „Legatum nervosa“/Hörfehler).
 - [Person] 22:55 – Deutsche Zuschauer erkennen Adam, waren gestern auch bei Disney – „schaust aus wie Sky“; erkannt an der Cap.
-- [Gag] 24:07 – Zauberstab-Gravur: Vorschläge „Max Mustermann“, „Hier könnte Ihre Werbung stehen“, „Kartoffelschuh“, „Eigentum der Stadtbibliothek“.
+- [Gag] 24:07 – Zauberstab-Gravur: Vorschläge „Max Mustermann“, „Hier könnte Ihre Werbung stehen“, „Kartoffelschuh“, „Eigentum der Stadtbibliothek Aachen“; die Gravur kostet 30 Dollar extra, Adam lässt es offenbar.
 - [Fakt] 24:44 – Zauberstab 75 $ – müsste schwerer sein, um so viel wert zu sein.
 - [Gag] 25:20 – „Ich habe gezaubert, ich bin ein Wizard!“ – später klappt es nicht, beim Mädchen danach schon: „Vielleicht bin ich nicht zum Zaubern bestimmt“ (28:46).
 - [Fakt] 27:26 – Butterbier 9 $: süß, gewöhnungsbedürftig, Adam mag es.
@@ -170,10 +170,10 @@ Kurzinhalt: Universal Studios Orlando: Minions-Bereich, nachgebaute US-Stadt mit
 
 ## 😁😂 KARNEVAL! Totale Eskalation beim ROSENMONTAGS Umzug in Fulda! (SCftwqZKT1U, 2024-02-22, video)
 https://youtu.be/SCftwqZKT1U
-Kurzinhalt: Rosenmontagsumzug in Fulda (Hessen): Adam als „rasender Reporter“ interviewt Narren, Kindertanzgruppen, Feuerwehr-/Polizei-Kostümierte, sammelt Kamelle; Baumer und Monte filmen, Kamera geht mehrfach verloren.
+Kurzinhalt: Rosenmontagsumzug in Fulda (Hessen): Adam als „rasender Reporter“ interviewt Narren, Kindertanzgruppen, Feuerwehr-/Polizei-Kostümierte, sammelt Kamelle; Bauma filmt, „Monte“ sitzt in der Regie, und der Kameramann geht mehrfach verloren.
 - [Ort] 0:00 – Fulda, Rosenmontag; Start mit Böllern durch die Fuldaer Karnevalsgesellschaft (FKG); Fuldaer Narrenruf (Adam muss „jedes Mal was Neues lernen“).
 - [Fakt] 0:00 – Clowns findet Adam „immer noch besorgniserregend“ (Horrorfilme).
-- [Gag] 0:50 – Schnaps geschenkt: „Ich hab die Heizkosten gespart.“
+- [Gag] 0:50 – Schnaps geschenkt: Er wärmt sofort durch: „Ich fühle mich, als hätte ich Heizkosten gespart.“
 - [Person] 0:58 / 28:52 – „Der Vermittler“ – wiederkehrender Mann, der Adam Leute vermittelt.
 - [Mechanik] 1:30 – Kaugummiautomat 50 Cent, nichts kommt raus: „Scam-Betrugs-Automat“, „doppelter Scam“ (2:15).
 - [Fakt] 2:00 – „Ich bin 90er-Kind.“
@@ -182,7 +182,7 @@ Kurzinhalt: Rosenmontagsumzug in Fulda (Hessen): Adam als „rasender Reporter�
 - [Ort] 6:02 – Wagen „Klimawandel kein Problem – wir haben ja die Arche“; Schild „Kein Sex in Hünfeld – Helios schließt Babystation“ [kein Gag, Lokalpolitik].
 - [Mechanik] 6:09 – Konfetti-/Süßigkeitenkanone mit Knall; Adam erschrickt bei jedem Schuss (6:58).
 - [Person] 7:43 – Kindertanzgruppe: 17 Tänzerinnen zwischen 6 und 12 Jahren, je zwei Beutel Süßigkeiten.
-- [Person] 8:06 – Baumer = Kameramann („mein Kamerapersonal“), drängelt sich durch; später „ein weiterer Fall von: wir haben den Kameramann verloren“ (22:44).
+- [Person] 8:06 – Bauma = Kameramann („mein Kamerapersonal“), drängelt sich durch; später „ein weiterer Fall von: wir haben den Kameramann verloren“ (22:44).
 - [Gag] 8:14 – Adam wollte nicht mit mehreren Kameras „den übelsten Flex rausholen“.
 - [Gag] 10:25 – „Merkt ihr manchmal, wenn ihr Süßigkeiten aus Frust esst … dann der eine Woche alte Tiramisu?“
 - [Gag] 10:34 – „Du kennst mich gar nicht, ich bin ein rasender Reporter“ – fragt nach der Toilettensituation am Fuldaer Bahnhof.
@@ -190,7 +190,7 @@ Kurzinhalt: Rosenmontagsumzug in Fulda (Hessen): Adam als „rasender Reporter�
 - [Gag] 13:01 – Vermesser-Kostüm mit Wasserwaage, Bier, Stabilo: Wortspiel „vermessen zu fragen, ob du als Vermesser …“.
 - [Gag] 13:42–14:53 – Currywurst-Running-Gag: Adam verspricht Jungs eine Currywurst, vergisst sie; Jungs rufen „Ach ja, die Currywurst!“ in Dauerschleife.
 - [Fakt] 13:49 – Adam gibt Wurst „mit Fleisch immer gerne aus“, obwohl Vegetarier.
-- [Gag] 15:32 – Mann ruft „Geht alle zu Glasfaser, euer Internet ist scheiße“.
+- [Gag] 15:32 – Eine Feiernde („Ich bin Samira, was geht?“) betont, sie sei nüchtern, und fragt, ob das ins Fernsehen kommt. Auf „Internet“ legt sie los: „Geht alle zu Glasfasern und nehmt alle Glasfasern, weil Glasfasern sind gut, euer Internet ist scheiße.“
 - [Person] 16:05 – Jemand hält ihn für „den vom Knossi“; Begegnung mit „Lisa“: „Adam trifft Lisa – ein Trauerspiel in drei Akten“ (16:38).
 - [Person] 16:48 – Frauen bieten an, Adams Security zu sein; „Ich schaff maximal zwei und dann trink ich mir einen und dann sind wir befreundet.“
 - [Fakt] 17:27 – Botschaft eines Narren: wer wegen Stress/Aggression da ist, soll heimgehen; Karneval = Freundschaft, Liebe.
@@ -198,8 +198,8 @@ Kurzinhalt: Rosenmontagsumzug in Fulda (Hessen): Adam als „rasender Reporter�
 - [Gag] 19:06 – „Ich bin bereit! Hallo, ich bin Reporter, ich bin bereit!“ – keiner wirft ihm was zu.
 - [Gag] 19:39 – Kostüm „Krankschreibung bis Mittwoch“ – „sehr gute Krankschreibung“.
 - [Gag] 20:19 – „Herzlich willkommen bei WhatsApp, mein Name ist Adam, ihr seid exklusiv in diesem Status dabei.“
-- [Mechanik] 20:39 – Erklärt Passanten: Twitch TV, „Sky“ eingeben; Jugendliche schicken den Link.
-- [Fakt] 21:05 – Adams Humor: Mix aus Stromberg und Jerks; „Bei Jerks ist Fremdscham nach Drehbuch, bei mir ist Fremdscham aus Versehen.“
+- [Mechanik] 20:39 – Erklärt Passanten den Sender: „Einfach bei Twitch TV Skyline TV live eingeben.“ Oder „Jugendlichen seines Vertrauens fragen. Die schicken einem den Link.“
+- [Fakt] 21:05 – Ein Narr geht als „Feinkost Kolinski“ aus der Serie „Die Discounter“, für Adam ein „Mix aus Stromberg und Jerks“. Manche Jerks-Folge hat er nicht zu Ende geschaut, „weil mir das so unangenehm war“: „Bei Jerks ist Fremdscham nach Drehbuch, bei mir ist Fremdscham aus Versehen.“
 - [Gag] 21:30 – Piratin-Interview: Piraten arbeiten zusammen, sonst bleibt „nicht mehr so viel zum Überfallen auf dem Schiffsverkehr“.
 - [Gag] 22:29 – Unbekannte Süßigkeitsmarke: „illegales Trolli-Lager“, „produced in Turkey“.
 - [Person] 23:10 – Monte (Regie) gibt Hinweise; am Ende „Monte war in der Regie“ (29:23).
@@ -231,17 +231,17 @@ Kurzinhalt: [kein Gag – Werbevideo] Adam als Tagespraktikant bei einem Energie
 - [Mechanik] 19:42 – Rennsimulator mit Wheelbase (25 Nm); Adam verliert gegen den CEO „um schlappe 10 Sekunden“ – „du solltest den enhanced Autopilot mitbestellen“ (21:50, Tesla-Bezug).
 - [Person] 20:44 – Social-Media-Mitarbeiterin hat Adam letztes Jahr auf einer Messe getroffen, bastelte Collage/„Altar“ für ihn; Adam hat das damalige Geschenk zu Hause aufgehängt.
 - [Gag] 21:33 – Montagsmaler/Gartic Phone: „Wellenbrecher Jürgen zieht durch“ – wie zeichnet man das?
-- [Fakt] 22:29 – Praktikums-Urkunde für Adam (Nachname im Transkript „Wolke“ – vermutlich Hörfehler) [Fakt].
+- [Fakt] 22:29 – Praktikums-Urkunde für Adam auf den Namen Adam Wolke.
 - [Idee] Spielmechanik „Tagespraktikum“: Station-Minispiel (Bohren mit Gefühl, Sortieranlage); Urkunde „Praktikum bestanden“ als Trophäe.
 
 ## MANGA, COSPLAY & ANIME 🥳& DIE EINSAMSTEN STÄNDE auf DER MESSE 🥹 (7Gos6aPOktI, 2024-03-02, video)
 https://youtu.be/7Gos6aPOktI
 Kurzinhalt: Adam auf der Mag-C (Manga/Comic-Convention) in Erfurt: viele Cosplay-Interviews, Yu-Gi-Oh-Karten, die „verlassensten Stände“, Tombola, selbst gemachter Crêpe am Husumer Crêpe-Stand, Synchronsprecher, Streamerinnen, Karikatur.
-- [Ort] 0:00 – Mag-C Erfurt (Messe); Halle riecht nach Dünger wegen eines Erdfasses („als wenn hier 5000 Kühe stehen würden“, 0:47).
-- [Person] 0:08 – Cosplayer „Tim“ alias „Wambo“, bekannt aus Lego-Weihnachtsstream Nr. 1 und Nr. 2.
-- [Gag] 1:18 – „Kontaktlinsen-Reinigungs-Aufbewahrungsflüssigkeit – mein liebstes längstes Wort, das ich regelmäßig benutze.“
+- [Ort] 0:00 – Mag-C Erfurt (Messe); Halle riecht nach Dünger wegen eines Erdfasses („als wenn hier so 5000 Kühe in der Halle stehen würden“, 0:47).
+- [Person] 0:08 – Tim „Wawambo“ (offenbar als Obelix verkleidet), bekannt aus Lego-Weihnachtsstream Nr. 1 und Nr. 2.
+- [Gag] 1:18 – „Kontaktlinsen-Reinigungs-Aufbewahrungsflüssigkeit, mein lieblingslängstes Wort, was ich regelmäßig benutze.“
 - [Mechanik] 1:41 – „Mikrofon-Flip“ als Belohnung/Ritual (wiederkehrend; 9:35 „neue Aktion: jede Kündigung beim Arbeitgeber ein Mikrofon-Flip“).
-- [Person] 1:49 – Yu-Gi-Oh-Cosplayer („Vagabund“) schenkt Adam eine Ultra-Rare-Karte; Adam nimmt nichts über ca. 20 € an, bekommt eine andere Karte.
+- [Person] 1:49 – Yu-Gi-Oh-Cosplayer („Vagabund“) schenkt Adam eine Ultra-Rare-Karte; Adam nimmt nichts über ca. 20 € an und lässt den Chat schätzen, lehnt also erst ab. Als er die Ersatzkarte (eine „Handtrap“) sieht, fragt er: „Kann ich doch die andere haben?“ – „Natürlich, wenn es dein Wunsch ist.“
 - [Ort] 3:07 – Werbung eines Cosplayers für eine Con in Rotenburg an der Fulda im September.
 - [Person] 4:01 – Monte wird als Streamer genannt, der „immer dafür kämpft, dass das Patriarchat erhalten bleibt“ (Ironie).
 - [Fakt] 4:33 – Freundeskreis-These: Zusammenarbeit mit Influencern (beginnend mit Knossi) habe Adam negativ verändert – „und ich gebe ihnen Recht“ (Selbstironie).
@@ -250,9 +250,9 @@ Kurzinhalt: Adam auf der Mag-C (Manga/Comic-Convention) in Erfurt: viele Cosplay
 - [Fakt] 6:29 – Am Vortag über 10.000 Besucher, heute weniger als die Hälfte – „vielleicht hab ich heute mehr Zuschauer als Leute auf der Messe“.
 - [Person] 6:46 – Julius: „Du bist der Main-Protagonist deiner eigenen Hauptstory“ (von letztem Jahr).
 - [Person] 7:20 – „Hübi“ (Bekannter) erwähnt; kleiner Bruder als Abführ-Security.
-- [Mechanik] 7:36 – Würfel-/Wettspiel mit Chat („Glückwunsch an die Leute, die auf mich gesetzt haben“).
+- [Mechanik] 7:36 – Offenbar Dart-Duell (dreimal die 19, dann „auf Ansage mit der 15“), auf das der Chat wetten kann („Großen Glückwunsch an die Leute, die jetzt an mich geglaubt haben und auf mich gesetzt haben“).
 - [Person] 8:41 – „Der Nerd“ aus „Beauty & the Nerd“ wieder getroffen (viral auf TikTok, Musikbox); hat Job gekündigt, sucht TV-Serien.
-- [Person] 9:35 – Sanremo-Bekanntschaft (Erinnerung unklar).
+- [Person] 9:35 – Jemand kennt Adam vom Festival San Hejmo, aus dem ersten Jahr dort (beide Abschriften hören „San Hemo“, offenbar das Festival am Flughafen Weeze); Adam kann sich nicht erinnern.
 - [Gag] 10:25 – Chat schreibt „Jinx“, Adam weiß nicht, was das ist (League-of-Legends-Figur).
 - [Gag] 11:12 – Ellenbogen-Berührung „leicht erotisch“; Adam lässt sich verkuppeln: „Magst du gerne Äpfel?“ – rote vs. grüne Äpfel, „dann wird das leider nichts“ (11:50).
 - [Fakt] 12:14 – Viele Cosplay-Waffen wurden an der Gepäckausgabe nicht reingelassen.
@@ -260,60 +260,60 @@ Kurzinhalt: Adam auf der Mag-C (Manga/Comic-Convention) in Erfurt: viele Cosplay
 - [Fakt] 14:18 – Adam bekommt in der Sonne „klassischen Sonnenbrand“, mal „die ersten drei Hautschichten“ weg.
 - [Mechanik] 16:27 – Tombola: Los 10 €, Adam gewinnt Kaktus; kauft Verlosungssachen bei leeren Ständen.
 - [Person] 17:14 – Bekannter Jugendlicher, letztes Jahr 17 und Adam doppelt so alt (also ca. 34) – „rein mathematisch geht das nicht mehr auf“.
-- [Fakt] 18:26 – Adam reflektiert, wie alt andere Streamer sind, „ob ich langsam mit TikTok aufhören soll“.
-- [Mechanik] 19:00 – Japanische Premium-Lucky-Bag 80 €; Figur 85 €; „man zahlt für die Überraschung“.
+- [Fakt] 18:26 – Adam reflektiert, wie alt andere Streamer sind, „ob ich langsam mit Twitch aufhören soll“.
+- [Mechanik] 19:00 – Japanische Premium-Lucky-Bag 80 €; drin sind eine Figur und Anhänger, der Chat schätzt sie auf 20 bis 30 €; „man zahlt für die Überraschung“.
 - [Fakt] 19:47 – Adam wäre gern „einmal so ein Losansager: Gewinne, Gewinne, Gewinne!“
 - [Person] 20:10 – RP-Streamer (100–500 Zuschauer), Eltern haben Softeis-/Mandelstand; spielt Figur „Erich, alter Taxifahrer“.
 - [Ort] 20:42 – „Husumer Crêpestube“ (Marcel und Gibbi): Adam macht erstmals selbst Crêpe; „Crêpe ist wie ein Auto, musst du mit Gefühl fahren“ (21:53); Banane-Nutella.
 - [Gag] 21:21 – „Heute große Sonderaktion: ich mach den, aber dafür 1 € günstiger.“
 - [Gag] 23:42 – „Warum gibt's beim Crêpestand keine Marktschreier?“ – „Lecker lecker lecker, Crêpe mit Zimt und Zucker!“
 - [Person] 24:24 – Sticker-Fan sucht „Jesus“ (Messe-Original).
-- [Person] 24:41 – Synchronsprecher (spricht Grover in neuer Percy-Jackson-Serie); Adam: „Hallo Leute, ich bin Adam und auch ich bin ein Synchronsprecher“ (Überzeichnung).
+- [Person] 24:41 – Synchronsprecher Tom Ferenc (spricht Grover in neuer Percy-Jackson-Serie); Adam: „Hallo Leute, ich bin Adam und auch ich bin ein Synchronsprecher“ (Überzeichnung).
 - [Person] 26:46 – Streamerin, Vollzeit Game-Designerin, 30–40 h Stream/Woche; Adam raidete sie vor 1,5 Jahren (damals 3 Zuschauer, jetzt 35–40); Name „Shiba“.
 - [Fakt] 28:15 – Karikatur aus Florida (5 Minuten, Freizeitpark) – Adam sieht „aus wie ein kleiner Junge“; vergleicht mit neuer Zeichnung hier.
 - [Idee] 29:09 – Adams Idee „Troll-Tombola“: jedes Los ist ein Freilos (Glücksrad mit nur „Noch mal“).
 - [Person] 29:41 – Streamerin „wfro“ (nennt sich so, „weil ich immer so froh bin“), knackt 6000 Follower; Adam empfiehlt ihr einen Follow.
-- [Person] 30:57 – Mann verschenkt gerettete Sushi-Sticker (70 € aufgekauft).
+- [Person] 30:57 – Mann im karierten Oberteil verschenkt Onigiri (Reisecken), die er auf der Messe für 70 € komplett aufgekauft und so vor dem Wegwerfen gerettet hat; Adam gibt ihm dafür einen Sticker von WeFro.
 - [Mechanik] 32:35 – Greifautomat/Ziehspiel 1 € – „der greift nicht richtig“.
 - [Idee] Durchsage „Gewinne, Gewinne, Gewinne!“ als Losansager; Weltobjekt „Troll-Tombola“ (nur Freilose); Minispiel „Crêpe mit Gefühl wenden“.
 
 ## ALLES ESSEN am TIMES SQUARE in NEW YORK! 😍😂 (Scambetrugs Edition) NYC Tag 1 (kXc8jkQ2MP0, 2024-03-07, video)
 https://youtu.be/kXc8jkQ2MP0
 Kurzinhalt: New York, Times Square im Regen; Gepäck noch nicht da (keine Cap). Adam testet „99-Cent-Pizza“, „German Döner Kebab“ (Bossbox), M&M-Store, Candy-Laden; Times-Square-Werbewand, auf die man sich buchen kann.
-- [Gag] 0:00 / 22:42 – Passant-Zitat (vermutlich Werbe-Animateur): „Ich bin der Erfinder von …, ich streame seit mehreren Jahren“ – als Intro.
+- [Gag] 0:00 / 22:42 – Adams eigener Angeber-Spruch als Intro: „Ich bin der Erfinder von IRL. Ich streame seit mehreren Jahren.“ Dazu ein knappes „Guten Tag.“ Am Ende gibt er ihn als Lebensregel mit, „zu Hause, aber auch auf der Arbeit, beachtet immer, ich bin der Erfinder von IRL.“
 - [Fakt] 0:16 – Gepäck verloren: „Ich habe noch nicht mal meine SkylineTV-LIVE-Cap“; Notfall-Pullis für 5 $.
 - [Fakt] 0:33 – U-Bahn vom Flughafen: wie in Thrillern, dunkel, mystisch; Metrocard mit 20 $ geladen, noch 8 $ übrig (16:37, NYC Tag 2).
 - [Ort] 1:22 – Times Square: „Elmos“-Kostümierte, legendäre rote Treppe (gesperrt wegen Rutschgefahr); früher im Stream von Rappern mit CDs „abgezogen“ worden.
 - [Fakt] 1:39 – Adam lebt auf Reisen nach deutscher Zeit, steht gegen 4 Uhr morgens Ortszeit auf; will „beweisen, dass New York doch schlafen kann“; hält nichts von Jetlag-Anpassung.
 - [Fakt] 2:37 – Nummerierte Straßen: „Once I have es gecheckt – direkt Effizienz aufgebaut.“
-- [Gag] 2:59–4:51 – „Fresh Pizza 99 Cent“ – am Ende bezahlt er 19 $ („ich hab das Gefühl, der hat Discount gegeben, als er die Kamera sah“); „Wohltäter – barmherziger …“.
+- [Gag] 2:59–4:51 – „Fresh Pizza 99 Cent“ – drinnen heißt es 1,50 $, Adam feilscht und zahlt am Ende doch nur die 99 Cent (sein Gefühl: der Verkäufer hat nachgegeben, weil er die Kamera sah). Weil die Pizza schmeckt, kehrt er nach einer Chat-Abstimmung um („Sorry, I forgot the tip.“) und gibt 20 $ Trinkgeld, kleiner hatte er es nicht: „Wie heißt das? Barmherziger, ne?“
 - [Gag] 3:58 – „Bin ich einfach zu gutmütig?“ (Trinkgeld-Diskussion, Chat ruft „Betrug“).
 - [Ort] 5:19 – „German Döner Kebab“ (Kette): Bestellterminal, „Boss Box“ 18,99 $ als Geschenkebox mit Döner, Cola, Pommes, Frühlingsrollen; vegetarische Variante.
 - [Gag] 6:55 – „Der Videotitel – das ist YouTube, das ist immer scamy.“
 - [Fakt] 9:39 – Adams Döner-Regel: „Der größte Fehler ist, kein Kraut reinzumachen – Rotkraut muss in den Döner, keine Kompromisse.“ Mag fluffiges Fladenbrot.
 - [Fakt] 11:04 – „Ich kann noch keine Schärfe ab.“
 - [Ort] 11:21 – M&M-Store (3 Stockwerke); personalisiertes M&M 20 $.
-- [Gag] 12:43 – Zahlt für nur drei M&Ms – „privat würde ich niemals“.
+- [Gag] 12:43 – Selbst bedruckte M&Ms für 20 $: „Ey, privat hätte ich niemals noch für 20 Dollar bezahlt, ne?“ Aus dem Spender mit „Elektronisches Grün“ kommen dabei nur drei Stück.
 - [Fakt] 13:43 – Lieblings-Traurig-Szene: M&M-Werbung/Szene mit traurigem M&M an der Gepäckaufbewahrung (Bezug zum verlorenen Gepäck).
 - [Gag] 14:24 – „Falls ihr Aldi-Fans seid, kann ich euch nur Aldo anbieten.“
 - [Ort] 14:38 – Madame Tussauds-Figur draußen (Late-Night-Host): „Ich glaub, ich werde alt – will ihm in die Wange kneifen wie die Omas.“
 - [Ort] 14:59 – „Weltgrößter Candy-Laden“ mit Trolli-Merch, eigener Freiheitsstatue aus Süßem, Gummi-Frühstück, Riesen-Gummihai.
 - [Gag] 15:07 – „Wenn es von Trolli solche Latschen gibt, dann kaufe ich sie.“
-- [Gag] 15:46 – „Ich versteh sie manchmal nicht, antworte irgendwas, und am Ende hat man sich gedanklich zugeprostet.“
-- [Gag] 17:26 – „Als nicht mehr ganz kleiner Streamer müsste ich mir traditionell die Zähne neu machen lassen … und Haartransplantation Türkei“ (Selbstironie).
+- [Gag] 15:46 – Adam über Gespräche auf Englisch: „Und dann antworte ich einfach irgendwas anderes, was ich auch selbst nicht verstehe. Und am Ende hat keiner irgendwen verstanden, aber man hat sich so gedanklich zugeprostet.“
+- [Gag] 17:26 – Als nicht mehr ganz kleiner Streamer müsse er sich „traditionell“ bald die Zähne neu machen lassen, dazu Haartransplantation in der Türkei, „das Komplettprogramm einfach“. Pointe: „Und darauf aufbauend überlege ich mir, ob ich mir jetzt nicht jeden Tag einfach diese sauren Streifen gönne.“
 - [Ort] 18:11 – Handlese-Laden: „past present future / love money marriage – Grundvokabel 5. Klasse“.
 - [Mechanik] 21:53 – Times-Square-Werbewand: Privatleute können 15 Sekunden pro Stunde buchen (Happy Birthday, Heiratsantrag); Adam will morgen mit Equipment darauf – Bucketlist-Punkt; Zuschauer drohen an, etwas zu buchen („schick doch lieber mir das Geld“, 23:37).
 - [Fakt] 23:05 – Hotel nahe Times Square („meine Hood“, 48–72 h dort); Erledigungen, um Koffer zu ersetzen.
-- [Idee] Weltobjekt „99-Cent-Pizza, die am Ende 19 $ kostet“; Durchsage „Rotkraut muss in den Döner – keine Kompromisse!“; Mechanik „Werbewand buchen“ (Zuschauer zahlen, damit Botschaft auf Riesenbildschirm erscheint).
+- [Idee] Weltobjekt „99-Cent-Pizza, die mit Trinkgeld am Ende über 20 $ kostet“; Durchsage „Rotkraut muss in den Döner – keine Kompromisse!“; Mechanik „Werbewand buchen“ (Zuschauer zahlen, damit Botschaft auf Riesenbildschirm erscheint).
 
 ## FERNSEHTEAM in NEW YORK GECRASHT 😂 SEILBAHN durch die STADT GEFAHREN 😱 NYC Tag 2 (kXXd296H_pE, 2024-03-10, video)
 https://youtu.be/kXXd296H_pE
 Kurzinhalt: New York Tag 2: Adam crasht eine TV-Liveschalte am Central Park (mit Rasierer), Pedicab-Tour durch den Central Park, Filmset vor dem Plaza Hotel (Kevin allein zu Haus), Seilbahn nach Roosevelt Island, abends 9/11-Memorial.
-- [Gag] 0:31–1:14 – Adam stellt sich hinter eine TV-Liveschalte und rasiert sich mit einem Werbe-Rasierer („Schleichwerbung – wir bringen ihn ins amerikanische Fernsehen“); Sender vermutlich Voice of America/Fox.
+- [Gag] 0:31–1:14 – Adam stellt sich hinter eine TV-Liveschalte und rasiert sich mit einem Werbe-Rasierer („Schleichwerbung – wir bringen ihn ins amerikanische Fernsehen“); Sender laut Nachfrage Voice of America.
 - [Fakt] 0:07 – Imbiss mit allem (Pizza, Nudeln, Döner, Sushi) wie „im Bahnhofsviertel Frankfurt“.
 - [Ort] 1:40 – Central Park: Rikschas pro Minute (bis 6 $/Minute), „Weed-Express“-Rikscha.
 - [Gag] 3:27 – Zwei Rikschafahrer streiten seit vier Tagen um einen Unfall – „wir entfernen uns vom Unfallort“.
-- [Fakt] 5:52 – Adam-Vermutung: Krankenwagen in den USA liefern sich Rennen ums Geld.
+- [Fakt] 5:52 – Vermutung des Rikschafahrers und eines Zuschauers: In den USA rufen Notfälle mehrere private Krankenwagen auf den Plan, die sich „ein Wettrennen machen, um das Geld zu kassieren“. Deshalb die vielen Sirenen.
 - [Fakt] 6:28 – Rikscha-Guide: Seen im Central Park künstlich, Felsen natürlich; mehr Schießpulver als bei Gettysburg; 461 Park Avenue/Billionaires' Row; Central Park Zoo entstand aus gespendeten Tieren.
 - [Ort] 9:37 – Filmset/Werbedreh („Legally Drunk“?) vor dem Plaza Hotel; Szene aus Kevin allein zu Haus 2.
 - [Fakt] 11:00 – [kein Gag] Kevin-2-Szene mit Donald Trump erwähnt (neutral).
@@ -324,9 +324,9 @@ Kurzinhalt: New York Tag 2: Adam crasht eine TV-Liveschalte am Central Park (mit
 - [Ort] 16:07 – Roosevelt Island Tramway (Seilbahn über die Stadt) – „sehr günstige Attraktion“.
 - [Gag] 17:23 – Adam springt heimlich im Aufzug, wenn er losfährt, aber „nicht zu doll, weil ich Angst habe, dass der Aufzug stehen bleibt“.
 - [Ort] 17:46 – Roosevelt Island Visitor Center; verlassenes Smallpox Hospital (Ruine wie Freizeitpark-Kulisse, 20:41).
-- [Person] 18:42 – Fans aus Braunschweig: „Fan der ersten Jahre“, kennt die „Flofahrt“ (frühes Format); bekommt Mini-Empire-State-Building; fliegen weiter nach Vegas.
+- [Person] 18:42 – Fans aus Braunschweig: „Fan der ersten Jahre“, hat damals schon Adams Floßfahrt gesehen (Adam: Braunschweig liegt „In der Nähe von Giffhorn“); bekommt Mini-Empire-State-Building; fliegen weiter nach Vegas.
 - [Gag] 19:22 – „Was in Vegas passiert, bleibt in Vegas.“
-- [Fakt] 21:12 – „Ich mag irgendwie dicke Tiere – ich streichel gerne Bäuchlein, wenn sie flauschig sind“; erwähnt „Anzeigenhauptmeister“ (Streamer-Titel-Vergleich).
+- [Fakt] 21:12 – „Ich mag irgendwie dicke Tiere … ich mag sie einfach streicheln“; er streichelt auch manchmal gern an den Bäuchlein, wenn sie flauschig sind; erwähnt „Anzeigenhauptmeister“ (Streamer-Titel-Vergleich).
 - [Gag] 21:52 – Pommes-/Imbisswagen-Chaos: „Das schaff ich doch safe nicht.“
 - [Ort] 22:24 – Erste Doppeldecker-Brücke (Queensboro Bridge), Skyline.
 - [Gag] 22:53 – Hotelzimmer-Ausblick auf eine Tanzschule; neue Zoom-Kamera kam mit dem Gepäck (nur Fakt, nicht als Gag gegen Dritte verwenden).
@@ -337,8 +337,8 @@ Kurzinhalt: New York Tag 2: Adam crasht eine TV-Liveschalte am Central Park (mit
 
 ## Ich wurde noch NIE SO GESCAMMED?! 😂 New York Tag 3 | USA Tour (Ww0mdnYFp9E, 2024-03-14, video)
 https://youtu.be/Ww0mdnYFp9E
-Kurzinhalt: Nur kurzes, übersetztes Transkript-Fragment: Wiedersehen mit dem Naked Cowboy am Times Square und Kauf eines Hop-on-Hop-off-Bustickets („Scam-Bus-Tour“). Laut Beschreibung außerdem Chelsea Market und Summit One Vanderbilt (im Transkript nicht enthalten).
-- [Person] 0:24 – Naked Cowboy (Times Square): „Wir sehen uns alle 5 Jahre!“ – Adam traf ihn vor ca. 4,5 Jahren erstmals für seine Comedy-Serie in Deutschland, „die keiner angeschaut hat“; heute schauen „mehrere Tausend“ live auf Twitch.
+Kurzinhalt: Dritter Tag in New York: Wiedersehen mit dem Naked Cowboy am Times Square, zäher Kauf eines Hop-on-Hop-off-Tickets und Fahrt mit beklebten Scheiben („Scam-Bus-Tour“), danach Party City, Chelsea Market mit Mini-Donuts, Taxi zum Grand Central und bis in die Nacht auf den Aussichtsturm Summit One Vanderbilt mit Spiegelraum und Cocktail.
+- [Person] 0:24 – Naked Cowboy (Times Square): „Wir sehen uns alle 5 Jahre!“ – Adam traf ihn erstmals 2014 beim Dreh für seine Comedy-Serie in Deutschland, „die keiner angeschaut hat“; heute schauen „mehrere Tausend“ live auf Twitch.
 - [Fakt] 0:45 – Der Naked Cowboy war in der ersten Episode von Adams (früherem) Format.
 - [Fakt] 1:31 – Naked Cowboy war mehrmals bei Stefan Raab (TV total).
 - [Gag] 1:53 – „Nächstes Mal treffen wir uns in Vegas und verzocken 50.000 Dollar an jedem Craps-Tisch, weil wir reich sind!“
@@ -407,8 +407,8 @@ Kurzinhalt: Texas, vor dem Roadtrip Houston–Dallas: Space Center Houston (Satu
 - [Ort] 1:18 – Space Center Houston: Tram-Tour, Rakete „Little Joe 2“, Saturn V (110 m, „gibt's auch als Lego“), ISS mit 26.000 km/h.
 - [Gag] 3:31 – „Fast so viel Angst wie wenn ich eine Monte-Produktion für 120.000 Zuschauer zu verantworten habe.“
 - [Gag] 3:47–6:17 – Fake-Präsentation des „neuen Streaming-Equipments“ (Modems, mobile Regie, Netzbündelung mit allen Knöpfen, 60 Hz) – „das ist zum 1. April, das schneiden wir raus“; „Kundenauftrag mit über 120.000 Zuschauern“.
-- [Gag] 4:19 – Chat-These: Hätte es Tinder gegeben, hätte der Astronaut gefragt, „ob sie mal andocken möchten“.
-- [Gag] 5:08 – Mond-Verschwörungs-Witz: „Es gibt dort kein Obst, kein Apollo 13“ – Running Gag „Obst“ (10:44: „Andreas, ist doch Obst im Haus!“; Zuschauer: „Dein Regisseur hat das Obst dahin drapiert“).
+- [Gag] 4:19 – Adam vor dem Foto eines Mondfahrers: Hätte es damals Tinder gegeben, hätte der Mann Leute gefragt, „ob sie da mal andocken möchten?“ These aus dem Chat: „er hätte ein Bild mit seiner Rakete gemacht.“
+- [Gag] 5:08 – Mond-Verschwörungs-Witz im Ton des Wutausbruchs von Andreas (offenbar aus „Frauentausch“): „Halt! Stopp! Jetzt rede ich!“ Dann: „Es ist noch nie jemand auf dem Mond gewesen!“ Es gebe dort „kein Obst, kein Apollo 13, sonst hätte ich schon längst eine Reise gebucht.“ – Running Gag „Obst“ (10:44: „Andreas, ist doch Obst im Haus!“; Zuschauer: „Dein Regisseur hat das Obst dahin drapiert“).
 - [Ort] 5:25 – Space Shuttle auf Boeing-747-Trägerflugzeug (begehbar); Adam: „Endlich mal wieder Livestream aus dem Flugzeug.“
 - [Gag] 8:12 – Zwei Trägerflugzeuge? „Dann hätte man singen können: Das sind Bibi und Tina auf Amadeus …“ (nur Titelanspielung).
 - [Ort] 8:28 – Skylab-Quartiere mit Astronauten-Figuren („realistischer als bei Madame Tussauds“, 9:17).
@@ -430,17 +430,17 @@ Kurzinhalt: Texas, vor dem Roadtrip Houston–Dallas: Space Center Houston (Satu
 https://youtu.be/Prc_B7Q2AHw
 Kurzinhalt: Gamescom LAN in Köln: Adam am eigenen Platz, Bierpong-Turnier, Trading-Card-Area (Pokémon, One Piece), Yu-Gi-Oh-Weltmeister, DJ-Pult, FIFA-Pack mit Icon, Tischkicker-/Tischtennis-Duell mit Kommentar, Age of Empires 2 im Team mit Soundalerts-Chaos.
 - [Ort] 0:00 – Gamescom LAN Köln, Adams Platz („wuselig“); Rucksack-auf-dem-Rücken-im-Bus-Kinder-Vergleich.
-- [Gag] 0:23 – Ein anderer Streamer hat eine eigene Abschirmung – „Besuch wie im Knast, Antrag auf der Webseite, Security mit Waffen – nein Spaß“; Spaß-Steigerung „doppelt, dreifach Spaß“.
+- [Gag] 0:23 – Rumathra hat eine eigene Abschirmung – „Besuch wie im Knast, Antrag auf der Webseite, Security mit Waffen – nein Spaß“; Spaß-Steigerung „doppelt, dreifach Spaß“.
 - [Ort] 1:10 – Bierpong-Turnierbaum (über Discord organisiert), Team „Totalausfall“ schon raus.
 - [Gag] 1:33 – Team holt ihn in ihren „Club“: „Club, in den ich niemals wollte“; Hauptbeschäftigung „zocken und ärgern“.
-- [Gag] 2:19 – „Wenn Caster aufs Klo gehen und das Mikro vergessen – ist das dann Podcast?“
+- [Gag] 2:19 – Adam zu den Turnier-Kommentatoren: „Wenn Caster auf den Klo gehen, ist es dann Podcast?“ (Pott-Cast) Antwort: „Wenn man vergisst, das Mikrofon auszuschalten, ja.“
 - [Mechanik] 2:27 – [Werbung] Soundalerts: Knöpfe gegen Kanalpunkte, TTS gegen Kanalpunkte, Video-Snippets einsenden, Rollen/Rechte für Mods; Chat spielt ständig Sounds („Kasse“, „Money“, „Ehrhorn“, Angriffssound).
 - [Ort] 3:37 – Relaxbereich, Rolltreppe ins Dunkle zur Schlaf-Area, Trading-Area (Pokémon-Packs, Mewtu First Edition 300–500 €).
 - [Fakt] 4:18 – Adam spielte als Kind Game Boy: Super Mario, SimCity, „so viel Tetris“; kein Pokémon.
 - [Person] 4:50 – Trymacs löste den Pokémon-Karten-Hype mit aus; Monte-Clip, wie viel Geld er für Karten „in den Sand gesetzt“ hat.
 - [Gag] 5:35 – Wiederkehrende Adam-Frage: „Mögt ihr gerne Äpfel?“ – „isst du mit Kern und Stiel?“ (Chat: 500 Leute behaupten es).
-- [Person] 7:12 – Yu-Gi-Oh-Weltmeister/Papierflieger-Meister war bei TV total (Raab); „Wenn man Raab die Hand schüttelt, ist man automatisch prominent“ (Chat).
-- [Fakt] 7:28 – [kein Gag] Gesprächspartner erwähnt Adams Ex – privat, nicht verwenden.
+- [Person] 7:12 – Der aktuelle Yu-Gi-Oh-Weltmeister war vor neun Jahren bei TV total (Raab), nachdem er dort einen Papierflieger-Meister gesehen hatte; „Wenn man Raab die Hand schüttelt, ist man automatisch prominent“ (Chat).
+- [Fakt] 7:28 – [kein Gag] Adam kündigt dem Gast im Stil einer Überraschungsshow „deine Ex“ an, der Gast steigt darauf ein. Um eine Ex von Adam geht es nicht; privat, nicht verwenden.
 - [Gag] 9:09 – Zu einem müden Bekannten: „Sieht aus wie Professor, nur dass du keine Leute belehren kannst“; Chat: „besser als meine Mutter“, „besser als Mona Lisa“.
 - [Mechanik] 10:55 – DJ-Pult ausprobiert, Vocals live entfernen, „ich drück nur Knöpfe und tu als ob“; DJ hasst das Air-Horn – Chat spielt es per Soundalerts ab (13:08).
 - [Gag] 13:53 – „Was haltet ihr von meinem Format: Influencer beim Essen nerven?“
@@ -448,7 +448,7 @@ Kurzinhalt: Gamescom LAN in Köln: Adam am eigenen Platz, Bierpong-Turnier, Trad
 - [Fakt] 14:52 – Age of Empires 2: Adam spielt die Portugiesen mit Feitorias, „Wirtschaft immer auf Vordermann“, „später Militärzünder“, gewinnt über meiste Burgen.
 - [Gag] 15:27 – „Ist das live?“ – „Wann habe ich jemals nicht live produziert?“
 - [Fakt] 17:07 – Will sich irgendwann einen ergonomischen Schreibtisch kaufen, nutzt aber den alten „noch zu Ende“.
-- [Person] 18:45 – Fahrer „heroest“: hat Adam einmal gefahren, Adam rief ihn um 4 Uhr morgens an, „dachte, das wäre eine Notfallnummer“.
+- [Person] 18:45 – Fahrer vom Hero Fest (Gaming-Messe in der Schweiz): hat Adam dort einmal gefahren, Adam rief ihn um 4 Uhr morgens an, „dachte, das wäre eine Notfallnummer“.
 - [Gag] 21:04 – „Wo bleibt Monte?“ (Running Gag).
 - [Mechanik] 21:13 – Erstes FIFA-Pack (700.000 Coins) – zieht direkt ein Icon (millionenschwer); „frag mal Trymacs“; Adam versteht nichts.
 - [Gag] 23:08–24:53 – Tischtennis/Rundlauf mit Live-Kommentar: „Lampe zählt nicht!“ – „Gegen Adam sieht jeder gut aus“ (Chat).
@@ -461,7 +461,7 @@ Kurzinhalt: Gamescom LAN in Köln: Adam am eigenen Platz, Bierpong-Turnier, Trad
 
 ## ENDLOSE GÄNGE! 😂 MEGA Walmart & URIGE Kleinstadt 🤗 Texas ROADTRIP Tag 1 (72rvW29AtHM, 2024-04-01, video)
 https://youtu.be/72rvW29AtHM
-Kurzinhalt: Texas-Roadtrip Tag 1: riesiger Walmart Supercenter (Spielzeug, Sport, Baumarkt, Autoservice) – Adam wird gebeten zu gehen; danach Kleinstadt Brenham mit Drugstore-Museum, Süßwarenladen, Riesen-Gummibär und Hutmacher (Hüte über 500 $, Biberfell).
+Kurzinhalt: Texas-Roadtrip Tag 1: riesiger Walmart Supercenter (Spielzeug, Sport, Baumarkt, Autoservice) – Adam wird gebeten, nicht mehr zu filmen; danach Kleinstadt Brenham mit Drugstore-Museum, Süßwarenladen, Riesen-Gummibär und Hutmacher (Hüte über 500 $, Biberfell).
 - [Ort] 0:04 – Walmart Supercenter: „für alles eine eigene Reihe“ – eine ganze Reihe nur Handtücher („genau mein Humor“, 1:07), Glühbirnen-Reihe, Rücklichtreihe, Fernseher, eigenes Auto-Center.
 - [Gag] 0:22 – Elektro-Einkaufswagen: „Damit machen wir uns verdächtig.“
 - [Fakt] 1:30 – Preise viel günstiger als in New York (Coca-Cola 2,48 $, Monopoly 20 $).
@@ -473,7 +473,7 @@ Kurzinhalt: Texas-Roadtrip Tag 1: riesiger Walmart Supercenter (Spielzeug, Sport
 - [Gag] 5:01 – Hello-Kitty-Bus für Kinder 349 $ ganz oben im Regal: „Da muss der mit dem Gabelstapler kommen.“
 - [Fakt] 5:45 – [kein Gag] Waffen-/Luftgewehrabteilung, „diese Woche fahren wir eh noch in einen Waffenstore“.
 - [Fakt] 6:42 – „In einem einzigen Walmart hätte ich alles ersetzen können, was mir im Koffer gefehlt hat.“
-- [Fakt] 7:11 – Rauswurf, nur ca. ein Viertel des Ladens gesehen; Dank an die „Planungsgruppe“ (Community plant Stopps).
+- [Fakt] 7:11 – Mitarbeiter bitten Adam, im ganzen Laden nicht zu filmen, damit endet die Tour; nur ca. ein Viertel des Ladens gesehen; Dank an die „Planungsgruppe“ (Community plant Stopps).
 - [Ort] 8:28 – Brenham (laut Chat ca. 18.000 Einwohner): „kleinste Stadt, die wir je in den USA besucht haben“.
 - [Mechanik] 8:58 / 18:16 – Chat-Ritual „Mitleidskauf“ – Adam soll in leeren Läden aus Mitleid etwas kaufen; am Ende: „Deshalb höre ich nicht mehr drauf, wenn ihr Mitleidskauf schreibt.“
 - [Ort] 9:07 – Drugstore-Museum (Apotheke von 1924) mit Spruch „Alkohol und Nikotin raffen die halbe Menschheit hin, aber ohne Schnaps und Rauch stirbt die andere Hälfte auch“.
@@ -511,12 +511,12 @@ Kurzinhalt: Texas-Roadtrip Tag 2: Lake Travis Zipline Adventure (mehrere Zipline
 https://youtu.be/jKAoJwmRK3o
 Kurzinhalt: Caggtus 2024 (Messe, Sonntag): Adam betreibt seinen eigenen „Scambetrugsstand“ und verkauft Mystery-Tüten mit Krempel aus seinen Streams (nur Kartenzahlung); dazu Interviews, Lola, Glücksrad eines Vereins mit miesem Witzebuch.
 - [Mechanik] 0:08 – „Scambetrugsstand“: Tüten klein/mittel/groß (groß 45 €, eine pro Person), selbst einen Tag lang gepackt; „wir nehmen nur Karte – es ist nicht so schwer, Dönermann um die Ecke …“; Running Gag: Kartenterminal scheitert ständig („Zahlung fehlgeschlagen“) – „es ist gar nicht so schwierig, Kartenzahlung in Deutschland 2024“.
-- [Brunnen] 0:39 – Adam bietet „die üblichen Kundenkarten“ an, u. a. die „BrunnenTV Loyalty Card“, eine „Feliger(?)-Karte“ und die echte „SkylineTV-LIVE-Telefonkarte vom Erfinder von i“.
-- [Gag] 0:46 – Wiederkehrender Insider „vom Erfinder von i“ (NYC-Zitat) als Markenclaim.
+- [Brunnen] 0:39 – Adam bietet „die üblichen Kundenkarten“ an, u. a. die „BrunnenTV Loyalty Card“, die „Vielfliegerkarte“ und die echte „SkylineTV-LIVE-Telefonkarte vom Erfinder von IRL“.
+- [Gag] 0:46 – Wiederkehrender Insider „vom Erfinder von IRL“ (NYC-Zitat) als Markenclaim.
 - [Mechanik] 0:53 – Zu jedem Gegenstand eine Geschichte aus dem Stream („Adam ist wie eine alte Oma, zu jedem Stück erzählt er was von damals“, Chat 11:00).
 - [Fakt] 1:01–2:05 – Inhalte: Twitch-Seidenschal, Twitch-Haustier-Merch, Frosch-Ding von der Gamescom.
 - [Fakt] 2:38 – XXL-Tüte mit dem Zauberstab aus Orlando – „der Stab an sich ist der übelste Scambetrug“.
-- [Fakt] 3:18 – Dildo-Kugelschreiber von Monte; Weihnachtskugel vom Monte-Event in Bispingen; „ich feier kein Weihnachten“.
+- [Fakt] 3:18 – Adams persönlicher Diddl-Block, passend zum Kugelschreiber; Weihnachtskugel vom Monte-Event in Bispingen; „ich feier kein Weihnachten“.
 - [Gag] 3:25 – „Ich sammle heute viele Kreditkartendaten“ (Ironie).
 - [Fakt] 4:24 – Tampa-Bay-Cap aus Kalifornien; „deshalb war ich damals auf dem Flohmarkt nicht so erfolgreich“ (vergisst Kassieren).
 - [Fakt] 5:45 – Original SkylineTV-LIVE-Mundschutz; Brille aus Mallorca-Stream.
@@ -530,15 +530,15 @@ Kurzinhalt: Caggtus 2024 (Messe, Sonntag): Adam betreibt seinen eigenen „Scamb
 - [Fakt] 13:18 – Foto vom „Korbschlittenrennen Madeira“ (10 €).
 - [Gag] 13:43 – „Ich habe so viel geschlafen, dass ich sogar verschlafen habe.“
 - [Fakt] 14:24 – Riesenrad-Foto aus Texas mit Cowboyhut und Popcorntüten (Sturm, „fast umgekippt“).
-- [Fakt] 14:48 – Original-Honig vom Airport (Flughafen-Doku-Livestream; Pushback-Fahrzeug, Flughafenfeuerwehr).
+- [Fakt] 14:48 – Original-Honig vom Airport Weeze (Flughafen-Doku-Livestream; Pushback-Fahrzeug, Flughafenfeuerwehr).
 - [Fakt] 16:24 – Pokémon-Karten in einer Tüte, eine angeblich PSA 10 für ca. 230 € – Adam hat es damals nicht geprüft.
 - [Fakt] 17:05 – McDonald's-Schnürsenkel von der Gamescom 2022; Münze vom Space Center Houston.
 - [Gag] 17:30 – „Ich habe das erste Mal das Gefühl, ich habe wirklich jemanden gescammt – fühlt sich gar nicht so gut an.“
 - [Fakt] 18:18 – Produktionsausweis vom „Megapark Closing“ (26.–29. Oktober 2023, Mallorca).
-- [Fakt] 18:42 – Telegram-Gruppen-Karte als Beigabe; Figur aus einem Tokio-Stream (Gewinner nie Versanddaten geschickt).
+- [Fakt] 18:42 – Komm-in-die-Gruppe-Karte als Beigabe, damit könne man „andere Leute motivieren, in die Gruppe zu kommen“; Figur aus einem Tokio-Stream (Gewinner nie Versanddaten geschickt).
 - [Fakt] 20:51 – [kein Gag] Frage nach Cannabis-Gesetz seit 1. April (Politik).
 - [Gag] 21:38–24:30 – Interview-Fragen eines Gasts: „Stell dir eine grüne Banane vor, die sich am Kaktus sticht – welches Geräusch macht sie?“, „explodierender Apfel – welches Geräusch?“ – Adam: „Willst du meine Interviews machen?“
-- [Gag] 22:41 – Gast imitiert Adam: „Hallo und herzlich willkommen bei SkylineTV, ich bin Adam …“; „Ich bin der Adam, ich hab … erfunden“ (25:04); Cap-Tausch, „in welcher Metaebene sind wir gerade?“.
+- [Gag] 22:41 – Gast imitiert Adam: „Hallo und herzlich willkommen bei SkylineTV, ich bin Adam …“; „Ja, hallo, ich bin der Adam. Ja, ich habe IRL erfunden.“ (25:04); Cap-Tausch, „in welcher Metaebene sind wir gerade?“.
 - [Gag] 23:03 – Chat: „Der neue Adam sieht viel besser aus als der alte.“
 - [Mechanik] 25:52 – Glücksrad eines ehrenamtlichen Kostüm-Vereins: Adam dreht 20+ Mal, um „Orange“ zu treffen und das Witzebuch zu gewinnen (Chat: „Scam“); für den guten Zweck.
 - [Gag] 26:13–34:50 – Adam liest unlustige Kinder-Witze vor (Kanarienvogel mit Benzin, Hotelzimmer/Bundeskanzlerin) – „Dieses Buch ist offiziell witzfrei deklariert, ich schenke es meinem größten Feind“; Codename der Mission „das doofe Buch“, geht an Lola.

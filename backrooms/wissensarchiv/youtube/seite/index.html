@@ -58,7 +58,7 @@ mark{background:var(--accent-soft);color:inherit;border-radius:2px;padding:0 1px
 <div class="wrap">
 <header>
   <h1>SkylineTV-Wissensarchiv</h1>
-  <p>Gesammeltes SkylineTV-LIVE-Wissen aus dem YouTube-Kanal, dem SkylineTV-Wiki, Presseberichten und dem Podcast: Gags, Fakten, Orte, Brunnen, Personen und Stream-Mechaniken, jeweils mit Quelle (bei Videos mit Zeitstempel). Echte Namen stehen hier nur als Fakt; im Spiel gelten Parodienamen.</p>
+  <p>Gesammeltes SkylineTV-LIVE-Wissen aus dem YouTube-Kanal, dem BrunnenTV-Kanal, den Twitch-Clips, dem SkylineTV-Wiki, Presseberichten, dem Podcast und den Nachrufen: Gags, Fakten, Orte, Brunnen, Personen und Stream-Mechaniken, jeweils mit Quelle (bei Videos mit Zeitstempel). Echte Namen stehen hier nur als Fakt; im Spiel gelten Parodienamen.</p>
   <div class="stats" id="stats">Archiv wird geladen …</div>
 </header>
 <div class="bar">
@@ -84,13 +84,19 @@ const $=id=>document.getElementById(id);
 function secs(t){if(!t)return 0;return t.split(':').reduce((a,b)=>a*60+(+b||0),0)}
 function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function zeitlink(t,u){
+  if(!t)return '';
+  const s=secs(t), q=u.includes('?')?'&':'?';
+  const l=/^https:\/\/(www\.)?(youtu\.be|youtube\.com)\//.test(u)?u+q+'t='+s:/^https:\/\/www\.twitch\.tv\/videos\//.test(u)?u+q+'t='+Math.floor(s/3600)+'h'+Math.floor(s%3600/60)+'m'+s%60+'s':'';
+  return l?`<a class="ts" href="${esc(l)}" target="_blank" rel="noopener">▶ ${esc(t)}</a>`:`<span class="ts">${esc(t)}</span>`;
+}
 function fmtDate(d){if(!d)return '';const p=d.split('-');return p.length<3?d:p[2]+'.'+p[1]+'.'+p[0]}
 fetch('archiv.json').then(r=>r.json()).then(d=>{
   D=d; d.e.forEach(e=>e.push(norm(e[3]+' '+(d.v[e[1]]?.[0]||''))));
   const years=[...new Set(Object.values(d.v).map(v=>v[1].slice(0,4)).filter(Boolean))].sort().reverse();
   years.forEach(y=>{const o=document.createElement('option');o.value=y;o.textContent=y;$('jahr').appendChild(o)});
   const vals=Object.values(d.v), cnt=a=>vals.filter(v=>a.includes(v[2])).length;
-  $('stats').innerHTML=`<span>${d.e.length.toLocaleString('de-DE')} Einträge</span><span>${cnt(['video','live','short'])} Videos</span><span>${cnt(['wiki']).toLocaleString('de-DE')} Wiki-Seiten</span><span>${cnt(['presse'])} Presseberichte</span>${cnt(['podcast'])?`<span>${cnt(['podcast'])} Podcast</span>`:''}${cnt(['nachruf'])?`<span>${cnt(['nachruf'])} Nachrufe</span>`:''}${cnt(['brunnentv'])?`<span>${cnt(['brunnentv'])} BrunnenTV-Folgen</span>`:''}${cnt(['twitch'])?`<span>${cnt(['twitch'])} Twitch-Videos und Clips</span>`:''}<span>Stand 12.12.2026</span>`;
+  $('stats').innerHTML=`<span>${d.e.length.toLocaleString('de-DE')} Einträge</span><span>${cnt(['video','live','short'])} Videos</span><span>${cnt(['wiki']).toLocaleString('de-DE')} Wiki-Seiten</span><span>${cnt(['presse'])} Presseberichte</span>${cnt(['podcast'])?`<span>${cnt(['podcast'])} Podcast</span>`:''}${cnt(['nachruf'])?`<span>${cnt(['nachruf'])} Nachrufe</span>`:''}${cnt(['brunnentv'])?`<span>${cnt(['brunnentv'])} BrunnenTV-Folgen</span>`:''}${cnt(['twitch'])?`<span>${cnt(['twitch'])} Twitch-Videos und Clips</span>`:''}${d.stand?`<span>Stand ${esc(d.stand)}</span>`:''}`;
   d.tags.forEach((t,i)=>{const b=document.createElement('button');b.className='chip';b.type='button';b.setAttribute('aria-pressed','false');b.dataset.i=i;
     const n=d.e.filter(e=>e[0]===i).length;
     b.innerHTML=`<span class="dot" style="background:var(${TAGCOL[i]})"></span>${TAGNAME[t]}<span class="n">${n.toLocaleString('de-DE')}</span>`;
@@ -124,9 +130,8 @@ function render(){
   if(!res.length){L.innerHTML='<li class="empty">Keine Einträge gefunden. Weniger Suchwörter oder andere Filter versuchen.</li>'}
   const frag=document.createDocumentFragment();
   res.slice(0,shown).forEach(e=>{const vv=D.v[e[1]]||['?','','','',''];const li=document.createElement('li');li.className='e';
-    const t=secs(e[2]);
     li.innerHTML=`<span class="tag" style="background:var(${TAGCOL[e[0]]})">${D.tags[e[0]]}</span><div class="txt">${hl(e[3],words)} ${e[4]?'<span class="kg">kein Gag</span>':''}</div>
-    <div class="meta">${e[2]&&vv[4]&&vv[4].includes('youtu')?`<a class="ts" href="${esc(vv[4])}?t=${t}" target="_blank" rel="noopener">▶ ${e[2]}</a>`:''}${vid?'':`<button type="button" data-v="${esc(e[1])}">${esc(vv[0])}</button>`}<span>${fmtDate(vv[1])}</span></div>`;
+    <div class="meta">${zeitlink(e[2],vv[4]||'')}${vid?'':`<button type="button" data-v="${esc(e[1])}">${esc(vv[0])}</button>`}<span>${fmtDate(vv[1])}</span></div>`;
     frag.appendChild(li)});
   L.appendChild(frag);
   L.querySelectorAll('button[data-v]').forEach(b=>b.onclick=()=>{vid=b.dataset.v;run();window.scrollTo(0,0)});

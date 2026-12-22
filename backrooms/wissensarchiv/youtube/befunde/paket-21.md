@@ -88,9 +88,9 @@ Kurzinhalt: 20-Sekunden-Teaser: Adam kündigt ein „Exklusiv-Interview“ mit �
 https://youtu.be/PpqstKuvs2g
 Kurzinhalt: Trailer für das alte Show-Format „SkylineTV – die Show“ (Reisecomedy mit Studiopublikum), hochgeladen kurz vor Start der Live-Tour ab 21.1.17.
 - [Fakt] 0:00 – SkylineTV als „Reiseshow“ auf skylinetv.com und YouTube; „in jeder Sendung gibt es die kompromisslose Eskalation direkt vor Ort mit den Menschen“.
-- [Gag] 0:21 – „aufwendige Experimente“, z. B. mit einem Currywurst-Verkäufer und „einigen Litern Wasser“.
-- [Ort] 0:30 – Jede Show ein anderer Teil der Erde: Totes Meer, Los Angeles, Peking.
-- [Gag] 0:55 – „Satire 18 %“, „Fremdscham in jeder Sendung“.
+- [Gag] 0:21 – „aufwendige Experimente“, z. B. „die schärfste Currywurst“, bei der der Verkäufer „mit einigen Litern Wasser erste Hilfe“ leistet.
+- [Ort] 0:30 – Jede Show ein anderer Teil der Erde: Totes Meer, Hongkong, Los Angeles, Ankara, Peking.
+- [Gag] 0:55 – „Trockenster Humor. Bissige Satire.“ „Und 18% Fremdscham in jeder Sendung.“.
 - [Mechanik] 1:26 – „Hätten Sie vielleicht 50 Cent? Eine kleine Spende von zwei Euro?“ – Sendung wird vor Studiopublikum aufgezeichnet; Spender können den Livestream auf skylinetv.com schauen oder herunterladen; Wochen später auf YouTube.
 - [Gag] 1:50 – „Die Sendung ist komplett selbst gemacht – ich habe sogar die Straßen selbst abgesperrt.“
 - [Gag] 1:58 – „SkylineTV ist verdammt sexy und für Zuschauer unter 25 Jahren eigentlich gar nicht geeignet.“
@@ -98,7 +98,7 @@ Kurzinhalt: Trailer für das alte Show-Format „SkylineTV – die Show“ (Reis
 - [Gag] 3:02 – „Abonniere SkylineTV und rette dadurch diesen Korb süßer Katzenbabys vor dem Ertrinken – schnell, schnell, schnell!“
 - [Fakt] Beschreibung – Trailer wegen Datenvolumen (5 GB im ICE) auf gut 3 statt 16 Minuten gekürzt („Millionen Deutschen wurden 13 Minuten geschenkt“); Twitter @Adam_Wolke_FFM; Facebook „skylinetvdieshow“; Extended-Version für Minipausen während der Live-Tournee; PayPal adam@skylinetv.com; Grußformel „Gruß zum Kuss, dein Julius“.
 - [Fakt] Titel – „inzwischen mache ich das Live-Format“: Übergang vom Show- zum Live-Format Anfang 2017.
-- [Idee] Durchsage „Rette die Katzenbabys – abonniere!“ als Chat-/Ladebildschirm-Gag; „Satire 18 %“-Anzeige als HUD-Spaßwert.
+- [Idee] Durchsage „Rette die Katzenbabys – abonniere!“ als Chat-/Ladebildschirm-Gag; „18 % Fremdscham“-Anzeige als HUD-Spaßwert.
 
 ## LIVE-Tour | Sa. 21.1.17 | Berlin | Tag 1 (sczCF5oOubM, 2017-01-23, video – Aufzeichnung Livestream 3:27:53)
 https://youtu.be/sczCF5oOubM
@@ -112,9 +112,9 @@ Kurzinhalt: Erster Live-Stream der SkylineTV-Live-Tour, 18–22 Uhr bei ca. 0 bi
 - [Mechanik] 3:25 – Telefonnummer für Anrufe im Stream (vom Bot gepostet: „Rufe zum Thema des Abends an“); „Audiodeskription“ für Leute, die es nicht sehen können.
 - [Person] 3:44 – Parallel-Sendung „MG Interaktiv“ (Massengeschmack-TV, wo Adam „ab und zu arbeitet“) startet nicht wegen Technik („Mac“), wird später abgebrochen (10:15); Adam hat Mitleid mit „CF“ (Massengeschmack-Macher), ursprünglich sollte Adam mit CF moderieren, weil „Thomas“ nicht da ist. Holger als Massengeschmack-Person erwähnt.
 - [Fakt] 4:08 – Überlegte Streamtip-Befehl „ein Kurzer muss getrunken werden“ – verworfen, „bei -2° als Schnapsleiche zu enden“.
-- [Mechanik] 4:40 – Chat bestimmt Richtung („Schreibt mal im Chat, ob ich über die Ampel soll oder geradeaus“) – Frühform der Navi-Steuerung durch Zuschauer!
+- [Mechanik] 4:40 – Chat bestimmt Richtung („Schreibt mal im Chat, ob ich jetzt hier über die Ampel soll oder ob ich geradeaus soll“) – Frühform der Navi-Steuerung durch Zuschauer!
 - [Gag] 5:00 – Spiel: wie lange dauert es, bis die Zuschauer uns auf Google Maps lokalisieren.
-- [Fakt] 5:40 – Konzept-Erklärung: „wir sind SkylineTV, wir sind immer auf den Straßen und nicht in irgendwelchen komischen Wohnzimmern“; Livestream direkt über Kamera, mit Chat, Telefon und Interviews – „eine sehr, sehr frische Idee, die wir testen“; Prophezeiung: in 10 Jahren machen große YouTuber das als Challenge – „denkt an mich“ (6:25).
+- [Fakt] 5:40 – Konzept-Erklärung: „wir sind SkylineTV, wir sind immer auf den Straßen und nicht in irgendwelchen komischen Wohnzimmern“; Livestream direkt über Kamera, mit Chat, Telefon und Interviews – „eine sehr, sehr frische Idee, die wir testen“; Prophezeiung: in zwei, drei Jahren machen große YouTuber das als „große challenge“ namens „24 stunden unterwegs“, die dann nur eine halbe Stunde dauert – „denkt an mich“ (6:25).
 - [Person] Tom – Kameramann/Partner, kennt sich in Berlin aus.
 - [Gag] 7:45 – Umfrage an Passanten „Mac oder Windows?“ – Antwort „Jesus“; Chat: „Jesus OS muss gut sein“.
 - [Fakt] 9:32 – Idee: in Städten Guides einbinden, „z. B. Osterholz-Scharmbeck nenne ich immer gerne als Beispiel“ (LTE-Verfügbarkeit prüfen).
@@ -122,7 +122,7 @@ Kurzinhalt: Erster Live-Stream der SkylineTV-Live-Tour, 18–22 Uhr bei ca. 0 bi
 - [Fakt] 11:46 – Erwähnt Handball-WM-Stream (500.000 Zuschauer).
 - [Gag] 12:12 – Nase läuft vor Kälte; „wenn keine Themenvorschläge kommen innerhalb 30 Minuten, lege ich was fest, und damit seid ihr ganz und gar nicht glücklich“.
 - [Fakt] 14:22 – Datenvolumen: HD-Stream ca. 5 GB pro 2 Stunden; Prepaid Vodafone 5 GB für ca. 30,99 €; durch Vertragsverlängerung bei T-Mobile 6 GB, verdoppelt auf 12, weil ihn der Verkäufer „in einem hessischen Kaff“ als Student eingetragen hat („der Typ hat's angekreuzt, nicht ich“; „ich studiere jeden Tag verschiedene Bücher“). Kein O2 („also nicht O2, nicht E-Plus“).
-- [Gag] 16:12 – Obststandverkäufer: „Ich bin Adam, wer bist du?“ – „Arabi“ – „Arabi bin ich auch, aber ich bin auch Adam“ – Verwirrung „Adam? Adam!“.
+- [Gag] 16:12 – Obststandverkäufer: „Ich bin Adam, wer bist du?“ – „Arabi“ – „Arabi bin ich auch, aber ich bin auch Adam“ – Verwirrung „Adam? Adam!“, bis sich einer mit „Ich bin Adem“ vorstellt; der Angesprochene war gar nicht der Verkäufer („Wer ist denn hier der Verkäufer?“).
 - [Gag] 16:45 – Granatapfel: „bei mir zu Hause spritzt schon das ganze Blut durch die Gegend, wenn ich das anfange zu pellen“.
 - [Mechanik] 17:04 – Chat bestimmt, was Adam kauft (Vorschläge: Melone und Kürbis, Ananas, 50 Zitronen, „kauf was und verschenk es auf der Straße“) – am Ende eine Birne.
 - [Gag] 17:35 – „Bald international: ab 1.1.2018 sind wir auf Türkisch, Albanisch und Farsi – wird synchronisiert.“
@@ -130,7 +130,7 @@ Kurzinhalt: Erster Live-Stream der SkylineTV-Live-Tour, 18–22 Uhr bei ca. 0 bi
 - [Fakt] 19:16 – Im Laden Kamera-Pause (keine Kundschaft filmen); Adam verlangt Quittung für die Birne „7 % Umsatzsteuer“ – Anekdote über verweigerte Quittung in Kreuzberger Bar (20:27).
 - [Gag] 21:40 – Geht bei Rot über die Ampel: „Ich hoffe, keiner petzt das.“
 - [Fakt] 21:49 – Chat: „Wenn du mal nach München kommst, können wir über DB Netz reden.“
-- [Fakt] 22:26 – Nightbot spinnt („Faschingsmodus“), Spam von Kuriso versehentlich; YouTube-App zeigt „offline“, obwohl live.
+- [Fakt] 22:26 – Nightbot greift laut Chat zu hart durch („Faschomodus“), offenbar wegen einer Nachricht in Großbuchstaben, Spam von Kuriso versehentlich; YouTube-App zeigt „offline“, obwohl live.
 - [Gag] 24:14 – Lauter Unfall-Knall eines Mercedes (Auto setzt auf, „Katalysator schleift“).
 - [Gag] 24:56 – „Wenn jemand nur SkylineTV kennt (und nicht Massengeschmack), dann habe ich es endgültig geschafft.“
 - [Person] 25:15 – Schwager hat eine Autoverkaufs-Anzeige geschrieben („Auto mit ein paar Macken“), die um 19 Uhr vorgelesen werden soll (einziges geplantes Element).
@@ -141,16 +141,16 @@ Kurzinhalt: Erster Live-Stream der SkylineTV-Live-Tour, 18–22 Uhr bei ca. 0 bi
 - [Ort] 29:21 – Berliner Spätis („cool“); Apothekenanzeige mit Uhrzeit und Temperatur (um 0 Grad).
 - [Gag] 29:49 – „Hat Berlin etwa die Fußbodenheizung ausgestellt?“
 - [Gag] 30:06 – Birnen-Verschenk-Aktion: „das ist eine echte Birne, also jetzt nicht zum Reinschrauben in die Lampe“; „Ich hatte 50 Birnen, das ist die letzte Birne“ (32:24).
-- [Fakt] 31:23 – Adams Anspruch: Qualität steigern gegenüber Handy-Livestreams, in denen nur Kommentare vorgelesen werden (Beispiel eines Rappers, Kamera halb verdeckt).
+- [Fakt] 31:23 – Adams Anspruch: Qualität steigern gegenüber Handy-Livestreams, in denen nur Kommentare vorgelesen werden (Beispiel: Rapper Majoe mit 2.000 bis 3.000 Zuschauern, das halbe Bild war die ganze Zeit verdeckt).
 - [Gag] 32:52 – Erklärt Format: „YouTube-Format, wo ich durch die Straßen gehe und eigentlich nur Unfug rede … in jeder Folge versuche ich, ein Mädel aufzureißen, aber das klappt halt auch nicht immer.“
-- [Person] 33:00 – Gast: indischer Student (Maschinenbau, aus Nashik, „Wine Capital of India“), seit 2 Jahren in Berlin; bekommt die Birne. Gespräch über Kulturunterschiede („hier zu wenige Leute“).
+- [Person] 33:00 – Gast: indischer Student (Wirtschaftsingenieurwesen an der HTW, aus Nashik, „Wine Capital of India“), seit 2 Jahren in Berlin; bekommt die Birne. Gespräch über Kulturunterschiede („hier zu wenige Leute“).
 - [Gag] 36:53 – „Hast du kleinere Städte besucht? Und bist du da gestorben, weil gar nichts los war?“
-- [Gag] 37:46 – „Ich rede sehr schnell … wenn ich viel Material produzieren möchte, werde ich immer schneller“; Chat: „Sprich langsamer, Adam“; „Adam der Troll“.
+- [Gag] 37:46 – „Ich rede auch sehr schnell, das ist das Problem. … Wenn ich dann sehr viel Material produzieren möchte, dann rede ich sehr schnell, und dann passiert es einfach, dass die Leute mich nicht verstehen“; Chat: „Sprich langsamer, Adam“; „Adam der Troll“.
 - [Fakt] 39:11 – Inder spricht vier Sprachen (Marathi, Gujarati, Hindi?, Englisch); Gespräch über deutsche Dialekte: Sächsisch „viele finden es nicht schön“, Plattdeutsch eigene Sprache, Adam mag Schweizerdeutsch; Anekdote Starbucks in der Schweiz (Kassiererin wechselt sofort in gutes Hochdeutsch, 42:12).
 - [Gag] 40:59 – „In welchem Callcenter haben sie dir das (Schwäbisch) beigebracht?“
 - [Fakt] 42:40 – Adams These: Jede Generation wird dazu erzogen, nicht zu nerven (Kinder mit Smartphone/Angry Birds in Zügen).
 - [Gag] 44:02 – Inder wartet draußen auf Freunde, die ewig im Laden einkaufen: „Also wer wartet hier jetzt auf wen?“; „Hast du Hausverbot?“ (49:47); Chat: „Ich glaube, dass die Freunde nicht existieren“ (54:40).
-- [Mechanik] 44:33 – Erste Spende/Gebot: „Verkehrsfunk-Moment“ – „Wir haben einen Spender von 5 €, der sich die Stadt Bonn wünscht“ (Malcolm). Spenden werden wie eine Verkehrsdurchsage zwischendurch „eingebunden“.
+- [Mechanik] 44:33 – Erste Spende/Gebot: „Das ist der Verkehrsfunk, der muss dann zwischendurch immer mit eingebunden werden. Wir haben einen Spender von 5 Euro, der sich die Stadt Bonn wünscht.“ (Malcolm). Spenden werden wie eine Verkehrsdurchsage zwischendurch „eingebunden“.
 - [Fakt] 45:13 – Indischer Laden: Masala, Brot; „Essen ist immer das Letzte, was man umstellen möchte“ – Adam konnte sich weder in China noch USA vorstellen, das Essen zu wechseln.
 - [Ort] 46:16 – Adam wohnt in Frankfurt in einem Viertel (Bahnhofsviertel), wo es mehr ausländische Essensläden als deutsche gibt, „jetzt gibt's da mal einen Rewe in der Kaiserstraße“.
 - [Fakt] 46:42 – Adam bietet Fisherman's Friend an, gefunden beim „Büro aufräumen seit 3 Jahren“ – sonst wächst auf gefundenem Essen „so ein Pelz drüber“; haltbar bis 2018. Chat liefert Fakt: Apotheker James Lofthouse entwickelte es gegen rauen Hals (49:13).
@@ -165,7 +165,7 @@ Kurzinhalt: Erster Live-Stream der SkylineTV-Live-Tour, 18–22 Uhr bei ca. 0 bi
 - [Fakt] [kein Gag] 55:59 – Chat redet über Trump/Anti-Trump-Demo (Politik).
 - [Fakt] 56:35 – Kamera: 4K-Kamera („diesen perversen Zoom“); Adam sieht weniger als die Zuschauer.
 - [Person] 57:05 – Anrufer: CF, Kollege bei Alster Film (wo Adam „Netzprediger“ moderiert) und Massengeschmack-TV-Macher, dessen Sendung MG Interaktiv ausfiel; Validierung per Insider („… hat Freund“). Anrufe gehen auf ein „zweckentfremdetes“ Handy (nicht Toms).
-- [Fakt] 58:18 – Adam wartet auf Aufzeichnung „Sky Frau“ (Alster-Film-Sache); Volker sitzt CF gegenüber.
+- [Fakt] 58:18 – Adam wartet auf die Aufzeichnung seiner neuen SkylineTV-Folge, die bei Alsterfilm produziert wurde und noch nicht per E-Mail da ist; Volker sitzt CF gegenüber.
 - [Mechanik] 59:22 – Adam wollte „Domian-mäßig“ auf Probleme der Anrufer eingehen (Themen wie „Trennung ja oder nein“) – „aber es kam einfach nichts“; „ich trenne mich seit drei Jahren von Sachen im Büro“.
 - [Person] 1:00:29 – Holger (Massengeschmack) im Chat; Chat: „Adam läuft langsam ins Nirvana“.
 - [Fakt] 1:01:01 – Nightbot nicht testbar ohne öffentlichen Stream; früher hatte Adam die Frankfurter Bahnhofstafel als Livestream gesendet und dadurch fünf Abonnenten verloren; jetzt „802 Zuschauer“ (vermutlich Abonnenten).
@@ -175,10 +175,10 @@ Kurzinhalt: Erster Live-Stream der SkylineTV-Live-Tour, 18–22 Uhr bei ca. 0 bi
 - [Fakt] 1:04:28 – Akku für 120 €, ca. ein halbes Kilo („fühlt sich in der Kälte an wie 5 kg“), Spezialanfertigung eines Spezialisten aus Hamburg.
 - [Fakt] 1:05:00 – Sponsoring: kein Sponsor gesucht (zu zeitaufwendig, Folge erst gestern Abend fertig); später evtl. „lokaler Restaurantbetreiber“; Holger als Sponsor? – lehnt mit Geste ab.
 - [Gag] 1:06:26 – CF warnt: Adam hält das Handy so, dass man CFs Telefonnummer sehen kann.
-- [Person] 1:07:24 – Idee (Tom): YouTuber Lars (Hamburg, trinkt bei Livestreams pro Spende einen Kurzen) während seines Streams in der Wohnung „auflauern“; Spenden erst senden, wenn er die Tür öffnet, hoffen, dass „Dauerspender Tim“ nicht zu früh zu viel gibt. [Dritte – kein Spott-Gag]
+- [Person] 1:07:24 – Idee (Tom): YouTuber Lars Golenia (Hamburg, trinkt bei Livestreams pro Spende einen Kurzen) während seines Streams in der Wohnung „auflauern“; Spenden erst senden, wenn er die Tür öffnet, hoffen, dass „Dauerspender Tim“ nicht zu früh zu viel gibt. [Dritte – kein Spott-Gag]
 - [Fakt] 1:08:10 – CFs Wunschstadt: seine Heimatstadt Gießen („ich kenne niemanden, der in Gießen aufgewachsen ist, die sind alle nur für zwei Jahre da gewesen“).
 - [Fakt] 1:08:38 – Stream-Delay ca. 8 Sekunden.
-- [Mechanik] 1:08:59 – Gebot: 5,10 € für Regensburg.
+- [Mechanik] 1:08:59 – Gebot: 5,01 € für Regensburg.
 - [Mechanik] 1:09:15 – „Adamsche Auktion“: der Höchstbietende gewinnt, aber was vorher geboten wurde, ist trotzdem weg – „so eine Art Mafia-Auktion“; alles wird am Ende summiert für die Produktion.
 - [Mechanik] 1:09:45 – Per Spende kann man nicht nur die Stadt bestimmen, sondern auch Aufgaben oder Texte zum Vorlesen (z. B. Beleidigungen eines Freundes, „gerne auch Werbung“); Adam würde genannte Domains aus „Dankbarkeit“ sogar besuchen und dort bestellen.
 - [Gag] 1:10:46 – Adam will eine Sendung über Apostroph-Fehler im Plural machen (Schild „Snack's“), „meistens ist es ein Akzent“.
@@ -186,18 +186,18 @@ Kurzinhalt: Erster Live-Stream der SkylineTV-Live-Tour, 18–22 Uhr bei ca. 0 bi
 - [Gag] 1:12:23 – „Coburg ist Niedersachsen, oder?“ – Passant: „Bayern, mein Lieber“; „Oh Gottes willen, gibt's da überhaupt Internet?“; Verwechslung mit „Cuxhaven/Kockenburg“.
 - [Person] 1:13:21 – „Bingo-Bär“ (NDR-Bingo-Moderator), der jedes Kaff kennt – Vorbild beim Städte-Auswendiglernen.
 - [Fakt] 1:13:30 – „Bei 50 € haben wir fast das Datenvolumen für einen Abend wieder rein.“
-- [Person] 1:13:56 – Schreck: Adam dachte an „Rosario/Romasini, bekannt aus Folge aus Berlin“ (früherer Gast).
+- [Person] 1:13:56 – Schreck: Adam liest „Rosario“ (offenbar ein Lokal) und glaubt kurz, vor dem Restaurant „Romasini“ zu stehen, „bekannt aus Folge aus Berlin“.
 - [Mechanik] 1:14:18 – Aufruf an Zuschauer: kommt vorbei (Chat: „runterkommen und ein Corona bringen“) – „ihr müsst halt rechnen, dass nach 30 Sekunden das Gespräch vorbei sein kann“.
 - [Mechanik] 1:14:34 – CF-Tipp: Live-Tracker, wo Adam gerade ist, und Spendenziele/Topliste einblenden; Bot nennt manchmal Standort („Gotzkowskystraße Ecke Turmstraße“, 1:15:21).
 - [Mechanik] 1:15:44 – Regel: Städtewünsche bis 21 Uhr, aber jede späte Bietung verlängert um 5 Minuten (Anti-Sniping), notfalls bis 22 Uhr. Gebot „50 € 1 Cent“ (1:15:36). CF: „wirtschaftlich genau richtig“.
 - [Fakt] 1:17:01 – Streamtip-Spenden kommen innerhalb weniger Sekunden an.
 - [Gag] 1:17:07 – Chat: „Komm mal nach Jena – hab kein Geld, arme Studentin“ – „Dann lösen wir einfach das System auf.“
 - [Fakt] 1:17:42 – Geplante Folgen: Polen, Florenz, Tel Aviv („richtig schöne Stadt, sympathische Leute“); Gag über früheren Guide, „der sich inzwischen schon Bart wachsen ließ“.
-- [Fakt] 1:18:30 – Adams allererster Urlaub im Leben vor anderthalb Jahren: Tunesien – „ziemlich langweilig“, ein paar Mädels kennengelernt; „man kann da nichts außer jede Menge Geld verlieren“ (Casino), „ein bisschen wie Las Vegas“.
+- [Fakt] 1:18:30 – Der Anrufer CF (nicht Adam) erzählt von seinem allerersten Urlaub im Leben vor anderthalb Jahren in Tunesien – „ziemlich langweilig“, ein paar Mädels kennengelernt; „man kann da nichts außer jede Menge Geld verlieren“ (Casino), „ein bisschen wie Las Vegas“.
 - [Ort] 1:19:38 – Waldenserstraße Ecke Waldstraße (Moabit).
 - [Gag] 1:19:46 – „Ich bin so ein bisschen wie beim letzten Klinikaufenthalt einfach verwirrt durch die Gegend am Rennen“; CF erinnert das an einen gemeinsamen Frankfurt-Dreh („da wusste ich wenigstens, wo wir gerade eskalieren“), will scherzhaft „Prozente“ für die Idee – „Anzeige ist raus“.
 - [Mechanik] 1:20:37 – Chat wünscht sich eine Technoparty; Ortskundige im Chat geben Richtungstipps („geradeaus und dann links, da ist mehr los“).
-- [Gag] 1:21:38 – CF: „Schon sehr beachtlich, wie viel Lungenvolumen du hast.“
+- [Gag] 1:21:38 – CF rät in einem einzigen Atemzug, der Chat solle „irgendein Wort sagen, weil aus jedem Wort, das man liest, weiß man automatisch irgendeine Lebensgeschichte“, bis ihm offenbar die Luft ausgeht. Adam: „das ist schon sehr beachtlich, wie viel Lungenvolumen du hast“
 - [Mechanik] 1:21:55 – Chat-Schätzspiel: „Wie viele Bänke gab es in den letzten 250 m im Hintergrund?“ – Gewinner bekommt „irgendwann noch mal eine Birne“; Adam zählt laut Bänke („als wenn es eine richtige Bankenarmut gibt“); Sieger Obsidian mit Tipp 14 (1:24:14).
 - [Fakt] 1:24:31 – Chat: „Die längste Bank der Welt steht in Rendsburg“ (bis China überholte).
 - [Fakt] 1:23:19 – Chat-Tipp Telekom-Dayflat 5 € pro Tag; Adam fürchtet Drosselung.
@@ -214,15 +214,15 @@ Kurzinhalt: Erster Live-Stream der SkylineTV-Live-Tour, 18–22 Uhr bei ca. 0 bi
 - [Person] 1:36:23 – „Romasini/Rumesini, bekannt aus der Berlin-Folge“ – Ziel per Bahn (vermutlich Lokal/Bar aus früherer Folge).
 - [Gag] 1:36:41 – „Seit zwei Stunden laufe ich durch die Gegend … ein Automatenkasino hinter dem anderen, ab und zu eine Kirche, und dann sind 50 Bänke von irgendwelchen Bürgerinitiativen vor dem Haus.“
 - [Fakt] 1:38:56 – Akkuwechsel 30 Sekunden – „5 Stunden Vorbereitungszeit“, damit der Stream nicht neu starten muss (YouTube besser als Facebook).
-- [Fakt] 1:39:48 – Als Kind mit ca. 12 wollte Adam unbedingt ein Laufband (Rolltreppen-/Laufband-Anekdote).
+- [Fakt] 1:39:48 – Als Kind mit ca. 12 wollte Adam unbedingt ein Laufband, gemeint ist offenbar eine Leuchtschrift: „ich wusste gar nicht dass man diese laufbänder so einstellen kann dass die von links nach rechts laufen“.
 - [Mechanik] 1:40:13 – Streamtip per PayPal: Grüße reinstellen oder Stadt wünschen; Höchstgebot 50 € Coburg, nächster Stream Montag 18 Uhr.
 - [Fakt] 1:40:51 – Chat: „Ab wann wirst du offiziell von der Bahn gesponsert?“ – Adam: gestern noch ein Bahnclip in der Sendung, künftig etwas weniger Bahn.
-- [Gag] 1:41:26 – Schild „Fahrschule Moabit – Angebot PKW 99 €“: Adam rechnet die Preisliste nach (Anmeldung 5 €, Übungsstunde 29 €, Überlandfahrten 37,50 €), entdeckt überklebte Folie („14 mal Theorieunterricht“) – „das neue Tipp für Schilder: Folie im ähnlichen Farbton drüber“.
+- [Gag] 1:41:26 – Schild „Fahrschule Moabit – Angebot PKW 99 €“: Adam rechnet die Preisliste nach (Anmeldung 5 €, Übungsstunde 29 €, Überlandfahrten 37,50 €), entdeckt überklebte Folie („14 mal Theorieunterricht“) – „das ist das neue tipp ex für schilder“: einfach Folie im ähnlichen Farbton drüberkleben.
 - [Person] 1:44:36 – Passant mit Kiste („ich hab eine Kiste für euch“; Adam dachte an Warmhaltebox/Pizza); „Ich habe eine BahnCard 100 – da werden wir die besten Freunde“; Chat: „chilliger Typ“, „Kistenträger“ (vgl. spätere versteckte-Kamera-Rolle „Kistenträger“). 56 Zuschauer.
 - [Gag] 1:46:14 – Passant warnt vor Pizza/Döner in der Nähe: „Durchfall-mäßig“ – Adam: „Ich mach keine Schleichwerbung.“
 - [Gag] 1:47:02 – Ausgedienter, hässlicher Weihnachtsbaum vor liebevoll gemachtem Papierschild; „Wer jetzt noch nicht seinen Weihnachtsbaum draußen hat, dem kann ich auch nicht mehr helfen“ (1:39:33).
 - [Ort] 1:47:13 – Plakat „Schnippeldisco im ZKU“ (Kochen mit geretteten Lebensmitteln); Chat stimmt aber für Bahn zum „Romasini“.
-- [Gag] 1:48:37 – „Die freundliche Bäckerei“ – von zwei findigen Studenten gegründet: „Die Brötchen schmecken voll scheiße, aber sie sind freundlich dabei.“
+- [Gag] 1:48:37 – „Die freundliche Bäckerei“ – von zwei findigen Studenten gegründet: „Die Brötchen schmecken voll scheiße, ja, aber das Wichtige ist, sie sind freundlich dabei.“
 - [Person] 1:49:24 – Chatter Alexander, „der war überall, wo wir schon waren“; Idee, ihn zu besuchen („beweg dein Arsch“) – er will lieber keinen Besuch.
 - [Gag] 1:51:20 – S-Bahnhöfe: „In Frankfurt wurden Sachen modernisiert, da riecht's nach Urin, aber du weißt nicht warum – hier weißt du wenigstens, warum es so riecht.“
 - [Gag] 1:51:51 – Berliner Ringbahn: „Er fährt Ring, ist ein Ringfahrer“; Frankfurter S2 fährt hin und zurück.
@@ -239,11 +239,11 @@ Kurzinhalt: Erster Live-Stream der SkylineTV-Live-Tour, 18–22 Uhr bei ca. 0 bi
 - [Mechanik] 2:00:13 – Snackautomat am Bahnsteig: Chat entscheidet, was gekauft wird (Vorschläge Milchschnitte, Teasers …); „eingefrorene Capri-Sonne“; Adam: „mein letztes Geld noch für Scheiße ausgeben“; kein Schwangerschaftstest im Automaten.
 - [Gag] 2:01:49 – Im Snackautomaten liegt ein Flyer „Professionelle Stimmbildung, klassischer Gesang“ mit schreiendem Kind: Adam macht live „Flyeranalyse“ (wechselnde Schriftarten Arial/„Times New Woman“, zwei Ausrufezeichen „das Sympathischste“, Weihnachtsbaumsymbol im Januar, „Massengeschmack-Orange“) und ruft die Nummer an (nicht erreichbar).
 - [Gag] 2:05:08 – „Wahnsinnig gute Idee, in die U-Bahn zu steigen, wo jedes Kind vorher weiß, dass man da keinen Empfang hat“ – Stream bricht ab, neuer Stream; U-Bahn-Tour kostete 15 Zuschauer (= 30 %, 2:09:39). Regel: „Wir fahren nicht so gerne U-Bahn im Livestream.“
-- [Ort] 2:05:18 – Starbucks/Kurfürstendamm-Gegend, wo Adam in der Berlin-Folge Flyer aus einem IKEA-Sack für „Romeo City“ verteilte; Waldorf Astoria (Dreh „der Rastermann, der schon sehr bekifft war“, 2:07:19).
+- [Ort] 2:05:18 – Starbucks/Kurfürstendamm-Gegend, wo Adam in der Berlin-Folge Flyer aus einem IKEA-Sack für das Restaurant „Romasini“ verteilte; Waldorf Astoria (Dreh „der Rastermann, der schon sehr bekifft war“, 2:07:19).
 - [Ort] 2:08:08 – Breitscheidplatz: dort drehte Adam das Pisa-„Bewegungs“-Experiment (Leute machten die Geste mit, einer fragte, ob es eine Demo für Erdogan sei). Ort des Anschlags („der Anschlagsort im Hintergrund“) – „mit gemischten Gefühlen“. [kein Gag]
 - [Gag] 2:08:00 – Chat: „Wenn bei MG-TV der Stream spackt, liegt es daran, dass sie gerade durch einen Tunnel fahren“ – „das ganze Studio ist ja in einem Wohncontainer“.
 - [Ort] 2:11:13 – Gedächtniskirche „mit gelber Uhr“.
-- [Person] 2:06:11 – „Romasini“/„Rumini“: Restaurant, das SkylineTV in der Berlin-Folge „als Verbrauchermagazin“ kritisch behandelt hatte – wegen eines chaotischen Flyers („Sky Sky Sky“ inflationär, „Glasckt“, „Hüftsteak“ mit Leerzeichen, Buchstaben, die „in der Luft hängen“ bzw. auf Pizzen liegen; „Altberliner Grillteller – mehr Text als Essen“). Live-Abgleich: Rotkohl/Sauerkraut-Fehler korrigiert, Preise überklebt (8,45 → 8,95 €), „keine Kartenzahlung“. [Reales Lokal – nur Fakt, kein Spott-Gag]
+- [Person] 2:06:11 – „Romasini“/„Rumini“: Restaurant, das SkylineTV in der Berlin-Folge „als Verbrauchermagazin“ kritisch behandelt hatte – wegen eines chaotischen Flyers („Sky Sky Sky“ inflationär, „GlasSekt“ mit großem S mitten im Wort, „Hüftsteak“ mit Leerzeichen, Buchstaben, die „in der Luft hängen“ bzw. auf Pizzen liegen; „Altberliner Grillteller – mehr Text als Essen“). Live-Abgleich: Rotkohl/Sauerkraut-Fehler korrigiert, Preise überklebt (8,45 → 8,95 €), „keine Kartenzahlung“. [Reales Lokal – nur Fakt, kein Spott-Gag]
 - [Gag] 2:19:37 – Gäste kommen heraus: „Ganz fantastisch, wirklich empfehlenswert“ – Adam: „Das ist so ein Moment, wo man einfach die Welt nicht versteht“; Witz, das seien „12 Komparsen“, die das Essen gut reden sollen.
 - [Fakt] 2:16:18 – Spendenerklärung: Crowdfunding (Startnext) mit Schwelle 5000 € (nach Umsatzsteuer gut 4000 €; Kosten für Komparsen, Reise) zur Finanzierung neuer Folgen; Streamtip für Live-Spenden mit Chat-Text (z. B. „Mario hat das Spiel nicht verstanden“) oder Stadtwunsch (Präfix „Stadt“).
 - [Fakt] 2:18:20 – Neue Folge (Bremen) wird kostenlos veröffentlicht („wenn ich sowieso um Spenden bitte, muss man die Folge nicht teuer bezahlen lassen“) – ausnahmsweise frei.
@@ -263,10 +263,10 @@ Kurzinhalt: Erster Live-Stream der SkylineTV-Live-Tour, 18–22 Uhr bei ca. 0 bi
 - [Gag] 2:42:33 – Großeinsatz Feuerwehr in der Nähe: „Ich glaube, jetzt sind die Hater zu weit gegangen.“
 - [Fakt] 2:44:16 – Adam guckt während aller Moderationen auf das Blinklicht des Akkus.
 - [Fakt] 2:44:32 – Chat-Wunsch altes Olympiastadion – zu weit; „all you can eat“ beim Sushi o. ä.
-- [Gag] 2:45:31 – Olli: „Berlin müsste man auch noch mal ein paar Logos anfertigen“ (Bezug auf Bremen-Logos).
+- [Gag] 2:45:31 – Olli lobt offenbar die Logo-Aktion, Adam stimmt zu: „In Berlin müsste man auch noch mal ein paar Logos anfertigen“ (Bezug auf Bremen-Logos).
 - [Mechanik] 2:47:05 – Überweisung zählt nur für die nächste Folge; Idee: Sofortüberweisung einbauen, an Datenbank koppeln, Bot reparieren. Bot bleibt trotz Defekt an, weil er Spam (z. B. Viagra-Werbung) unterbindet.
 - [Gag] 2:48:20 – Anrufer soll sich lauter stellen „und zusätzlich auch noch brüllen“ – „klingt wie Funkgerät, aber das ist die Audioqualität, die wir bei SkylineTV anstreben“.
-- [Person] 2:48:37 – Anrufer aus München (10 cm Schnee, „schön kuschelig zu Hause, um die Leute am Frieren zu beobachten“), vergeben, kennt Steffen K. (Coburg-Bieter, betreibt ein Portal/Studio); Adam: „Kann man dich bei Tinder finden?“ – Adam selbst hat kein Tinder, ist „eher Speeddating-mäßig unterwegs“ (2:52:31).
+- [Person] 2:48:37 – Anrufer aus München (10 cm Schnee, „schön kuschelig zu Hause, um die Leute am Frieren zu beobachten“), vergeben, kennt Steffen K. (Coburg-Bieter, betreibt das Portal „QSO4YOU“); Adam: „Kann man dich bei Tinder finden?“ – Adam selbst hat kein Tinder, ist „eher Speeddating-mäßig unterwegs“ (2:52:31).
 - [Gag] 2:50:30 – „Heiße Tomatensuppe – bestelle ich auch immer, wenn ich in der Bahn sitze und Angst habe, dass ich mich übergebe.“
 - [Gag] 2:50:38 – „Der Kameramann ist eingefroren, während er nach vorne lief – deswegen laufen wir jetzt konstant in der gleichen Geschwindigkeit nach vorne.“
 - [Gag] 2:51:29 – Lieblingselement: „dass wir an fremden Haustüren klingeln und uns keiner reinlässt“; Anrufer: „Die Straße ist auch ein guter Statist.“
@@ -301,7 +301,7 @@ Kurzinhalt: Erster Live-Stream der SkylineTV-Live-Tour, 18–22 Uhr bei ca. 0 bi
 - [Fakt] 3:22:18 – Kamera-Aufbau „wie Kofferpacken“: Kamera → Halterung (Amazon, kam drei Tage zu spät) → Mikroempfänger, Cube (sendet an YouTube) → LTE-Stick (evtl. Verstärkerantenne, „Ebene 5“) → Licht.
 - [Fakt] 3:23:40 – „Wie viele Kalorien hast du heute verbraucht?“ – „215“; Schrittzähler: 15.217 Schritte.
 - [Mechanik] 3:24:05 – Am Montag kann man „schon ab 90 Cent bestimmen, dass es nach Aachen geht, wenn nicht jemand mehr bietet“.
-- [Gag] 3:25:09 – „Weiß Adam, wo Aachen liegt?“ – „Aachen hat die Uniklinik – das allerschönste Gebäude, was ich jemals gesehen habe“; „Aachen ist ehrlich gesagt fast Holland“.
+- [Gag] 3:25:09 – „Weiß Adam, wo Aachen liegt?“ – „Aachen hat die Uniklinik – das allerschönste Gebäude, was ich jemals gesehen habe“; „Es ist ehrlich gesagt Holland, fast.“.
 - [Fakt] 3:25:43 – Abschluss: vier Stunden recht gut gestreamt, weniger Verzögerung als Fernsehkritik-TV auf Massengeschmack; erst nach 4 Stunden Schnee in Berlin; Zuschauer am Ende 72 („Zum Ende ein Rekord“); „gerne Montag einschalten, bevor es die anderen YouTuber nachmachen“.
 - [Gag] 3:27:24 – „Ich gehöre nicht zu den Leuten, die sagen: Sprengt den Like-Button.“ Verabschiedung: „Gute Nacht aus Berlin, macht's euch noch kuschelig und tschüss.“
 - [Idee] Navi-Mechanik „Höchstgebot bestimmt nächste Stadt“ direkt aus Tag 1: Mafia-/Adamsche Auktion (vorherige Gebote verfallen nicht), Anti-Sniping-Verlängerung um 5 Minuten, Mindestbetrag 90 Cent – ideal als Spielregel.

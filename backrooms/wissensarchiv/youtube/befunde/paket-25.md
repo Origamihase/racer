@@ -63,7 +63,7 @@ Kurzinhalt: Fast vierstündiger Donnerstags-Livestream aus dem verregneten Dresd
 - [Gag] 54:31 – Perückenladen: Adam fragt nach einer „sehr günstigen“ Perücke, ab 300 € – „Ich trage alles.“; 1:44:40 „Du hättest alternativ einfach Perücke kaufen können“.
 - [Ort] 56:01 – Rodizio (Lieblingsrestaurant von Bittersweet, 27 €).
 - [Ort] 56:23 – Curry 24 am Postplatz (Adresse Postplatz 1, laut Chat Wilsdruffer Straße 24), geöffnet 8–23 Uhr; „die schärfste Wurst der Stadt“; Stufen 1–7, Stufe 4 nur ab 18, für 6 und 7 muss man unterschreiben; Stufe 3 „30 mal schärfer als Tabasco“; die Wurst kostet nur 2,50 €.
-- [Mechanik] 56:42 – Currywurst-Schärfe-Challenge: der Chat soll Geld bieten, Stufe 7 und 6 fallen anfangs raus; Adam: „Wein tue ich auch bei Stufe 2.“ Knufchat TV bietet 5 € für Stufe 5 (57:55, gesendet 1:17:24 mit der Bedingung „Pappe ablecken“), Katharina Pol 2,50 € extra (1:19:28), Knufchat 6 € für Stufe 6 (1:21:42), 3 € für Milch (1:39:46), 7 € für Stufe 7 (1:53:55) – Adam: „noch eine Null dahinter“. Stufe 7 wird nicht gegessen („aus gesundheitlichen Gründen“, Verkäuferin verweigert sie, als Adam so aussieht 1:39:23).
+- [Mechanik] 56:42 – Currywurst-Schärfe-Challenge: der Chat soll Geld bieten, Stufe 7 und 6 fallen anfangs raus; Adam: „Wein tue ich auch bei Stufe 2.“ Knufchat TV bietet 5 € für Stufe 5 (57:55, gesendet 1:17:24 mit der Bedingung „Pappe ablecken“), Katharina 2,50 € extra (1:19:28), Knufchat 6 € für Stufe 6 (1:21:42), 3 € für Milch (1:39:46), 7 € für Stufe 7 (1:53:55) – Adam: „noch eine Null dahinter“. Stufe 7 wird nicht gegessen („aus gesundheitlichen Gründen“, Verkäuferin verweigert sie, als Adam so aussieht 1:39:23).
 - [Fakt] 58:56 – Verweis auf Bochum („diesmal schmeißen wir nichts weg, nicht so wie in Bochum“).
 - [Fakt] 59:43 – Adam: „ich war noch nie in vier Stunden Stream auf Klo.“
 - [Gag] 1:00:10 – Adam braucht Milch zum Löschen (Vanille); später bestellt er „sechs Pack Milch, drei Vanille, drei Kakao“ (1:38:24).
@@ -141,7 +141,7 @@ Kurzinhalt: Fast vierstündiger Donnerstags-Livestream aus dem verregneten Dresd
 - [Gag] 3:06:38 – „Adam, wann kommt eigentlich dein Denkmal hierher?“ – „dauert noch ein paar Tage“.
 - [Gag] 3:07:20 – Adam entdeckt die Handy-Taschenlampe als „neues Feature“; „Bei Adam leuchtet es in der Hose“ (Chat).
 - [Gag] 3:07:53 – Martin-Luther-Denkmal: „Er hämmerte seine Prothesen an die Wand.“
-- [Person] 3:08:17 – Chatter Mike Bachmann: „Hallo Adam, ich bin wieder da.“; Massengeschmack TV bietet im Chat an, Essen zu schicken (3:07:02).
+- [Person] 3:08:17 – Chatter Mike: „Hallo Adam, ich bin wieder da.“; Massengeschmack TV bietet im Chat an, Essen zu schicken (3:07:02).
 - [Fakt] 3:08:49 – fernsehkritik.tv führt zu Massengeschmack; Bittersweet mag „Netzprediger“ und „MG direkt“.
 - [Ort] 3:09:37 – Verkehrsmuseum (kleiner als das Deutsche Museum), Bergbaumuseum, „Schachties“ (Aue-Fans).
 - [Fakt] 3:11:39 – Gruß an „Massenkritiker“; „Grüße sind des Hörers Feind“ – Adam grüßt aber gern.
@@ -150,14 +150,14 @@ Kurzinhalt: Fast vierstündiger Donnerstags-Livestream aus dem verregneten Dresd
 - [Person] 3:16:55 – Bittersweet: beruflich Consultant/Projektleiter/Produktmanager (B2B-Einkaufssoftware), studiert nebenbei Wirtschaftsinformatik, früher Telekom-Hotline; liest E-Books, mehr Mangas als Bücher; spendet großzügig, sieht es als Hobby („der eine steckt's ins Auto, der andere in Livestream“).
 - [Fakt] 3:19:53 – Chat-Frage: Farbe der Sparkassen in Dresden – rot (3:25:21 „noch mal eine rote Sparkasse“).
 - [Gag] 3:21:15 – „Hast du eigentlich studiert?“ – Adam: „Ich studiere gerade den Chat.“
-- [Person] 3:21:15 – Katharina Pol: „grüß mal Emilie“.
+- [Person] 3:21:15 – Katharina: „grüß mal Emilie“.
 - [Gag] 3:22:03 – Radfahrer ohne Licht: „soll er herkommen und mich wegbimmeln … Traust du dich nicht?“ – „Man muss die Leute motivieren, erziehen.“
-- [Mechanik] 3:26:53 – Kitzi (Hörfehler „Pix“) zahlt 3 € für ein Selfie von Passanten mit den Dreien; erster Versuch scheitert („Sie sind mir nicht seriös“), zweiter klappt (3:38:40), Belohnung: das Yatzy-Würfelspiel („eine Kniffelkopie“).
+- [Mechanik] 3:26:53 – Kietzi (Hörfehler „Pix“) zahlt 3 € für ein Selfie von Passanten mit den Dreien; erster Versuch scheitert („Sie sind mir nicht seriös“), zweiter klappt (3:38:40), Belohnung: das Yatzy-Würfelspiel („eine Kniffelkopie“).
 - [Fakt] 3:27:53 – Jemand aus der Runde hat kein Handy, „nur Uhren“; Smartwatch praktisch bei 6 Stunden Autofahrt.
 - [Person] 3:29:34 – Chatter Time Factory = „der Faktenchecker“.
 - [Fakt] 3:29:49 – Adam hat Logo-Vorschläge für SkylineTV (u.a. von Time Factory und Chris MG), zeigt sie nächste Woche; danach CI/Farbwelt und Homepage, „die funktional bereits vorbereitet ist“.
 - [Fakt] 3:30:35 – Politische Themen werden im Stream bewusst nicht gesendet („wollen wir leider nicht“).
-- [Mechanik] 3:32:17 – Limbo-Wette unter einem Verkehrsschild: Kitzi 3 €, Quote 1,85; „Top, die Wette gilt“; Adam scheitert mehrfach („Das war doch noch Warmup. Jede Show braucht ein Warmup.“; „Die nachfolgenden Sendungen verschieben sich um wenige Stunden.“); Einsatz erhöht auf 8 €.
+- [Mechanik] 3:32:17 – Limbo-Wette unter einem Verkehrsschild: Kietzi 3 €, Quote 1,85; „Top, die Wette gilt“; Adam scheitert mehrfach („Das war doch noch Warmup. Jede Show braucht ein Warmup.“; „Die nachfolgenden Sendungen verschieben sich um wenige Stunden.“); Einsatz erhöht auf 8 €.
 - [Gag] 3:35:12 – „Ich brauche Zeugen … Jehovas.“
 - [Mechanik] 3:36:02 – 10 € für das Überreden einer Passantin zum Limbo; Ersatzvorschlag „Hopsasa“/Bocksprung über den Mülleimer; „Wann hattest du die letzten Bundesjugendspiele?“
 - [Gag] 3:37:54 – „wie schnell man mit billiger Scheiße Geld bekommt“; Adam: „Ich bin ja auch kein lustiger Mensch.“
@@ -168,7 +168,7 @@ Kurzinhalt: Fast vierstündiger Donnerstags-Livestream aus dem verregneten Dresd
 - [Ort] 3:42:30 – Seifenladen (Lush), Badekugeln; Adam: „Ich liebe alleine baden mit Badekugeln“ (Wasser wird lila).
 - [Fakt] 3:44:31 – Julius hat heute insgesamt 35 € gespendet, „bitte kein Alkohol oder Currywurst“ davon kaufen.
 - [Fakt] 3:46:30 – Adam gewann mit 12 Jahren seinen ersten Kunden für Homepages; Anekdote: „Adam, ich glaube, hier sind Hacker bei mir drin“ – es war eine optische Maus auf unebenem Untergrund. Darüber will er ein Buch schreiben (noch keine Seite), Scherz-Vorbestellung 10 €, mit Widmung 20 €.
-- [Brunnen] 3:48:53 – Brunnen in der Innenstadt: „Adam, bist du noch scharf? Dann würde ich dich jetzt abkühlen“ – Kopf unter Wasser für 5/10 €; Adam zögert (Erkältung); Schokosissi: „sonst ist er nächste Woche krank“; Bittersweet testet seine wasserdichte Uhr im Brunnenwasser („ist wirklich kalt“, „extra justiert“); Kitzi: 3 €, „wenn Adam gesund bleibt“ – „Das mache ich.“ Polarstorm als „einzige Meinung, die wirklich zählt“, der „nicht genug Eskalation“ schreiben werde. Adam ist „mit dem Chat auf Konfrontationskurs in letzter Zeit“ (3:49:39).
+- [Brunnen] 3:48:53 – Brunnen in der Innenstadt: „Adam, bist du noch scharf? Dann würde ich dich jetzt abkühlen“ – Kopf unter Wasser für 5/10 €; Adam zögert (Erkältung); Schokosissi: „sonst ist er nächste Woche krank“; Bittersweet testet seine wasserdichte Uhr im Brunnenwasser („ist wirklich kalt“, „extra justiert“); Kietzi: 3 €, „wenn Adam gesund bleibt“ – „Das mache ich.“ Polarstorm als „einzige Meinung, die wirklich zählt“, der „nicht genug Eskalation“ schreiben werde. Adam ist „mit dem Chat auf Konfrontationskurs in letzter Zeit“ (3:49:39).
 - [Gag] 3:53:15 – Lieblingsguides: „alle waren toll, bis auf Thomas Richter. Nein, Spaß, einfach nur irgendeinen Namen gesagt.“
 - [Fakt] 3:53:27 – Schönste Städte bisher (Kulisse): Frankfurt (Wolkenkratzer), Erfurt (Figuren), Dresden, Saarbrücken, Hamburg (St. Pauli wäre gewünscht gewesen).
 - [Fakt] 3:55:11 – Als Guide schreibt Adam zuerst den Gewinner des Gebots an.
@@ -197,7 +197,7 @@ Kurzinhalt: 15-minütiger Zusammenschnitt des Dresden-Streams mit Erzählstimme 
 - [Gag] 12:41 – Off: „Weil die Semperoper für Eskalationen nicht mehr zur Verfügung steht“, stürzt sich Adam auf eine Gruppe, die er für eine Demonstration hält („gegen alles“).
 - [Mechanik] 13:22 – Ergebnis der Abstimmung: nächste Woche 18 Uhr Darmstadt.
 - [Fakt] 13:31 – Frauenkirche fast ausschließlich durch Spendengelder entstanden.
-- [Fakt] 13:48 – Off (Hörfehler, unklar): Adam am Ende „im Bett mit Chat-Nutzerin Kitzi“ – vermutlich Anspielung auf das Selfie für Kitzi.
+- [Fakt] 13:48 – Off (Hörfehler, unklar): Adam am Ende „im Bett mit Chat-Nutzerin Kietzi“ – vermutlich Anspielung auf das Selfie für Kietzi.
 - [Gag] 14:36 – Off: Zurück am Hauptbahnhof „kommt der Stream langsam zum Ende“; Abspann-Formel „danke an die Kamera, danke an die Regie, danke an den Schnitt und danke an die Guides“; Off-Sprecher stellt sich scherzhaft als „Johannes Lemon“ vor (Hörfehler möglich): „das war Skyline TV live, nächste Woche geht es weiter am Donnerstag um 18 Uhr auf diesem Kanal. Abonnieren und so. Okay, gute Nacht.“
 - [Fakt] Beschreibung – Links: skylinetv.com/live (nächste Stadt bestimmen, alle Städte), Streamtip („Jeder Euro zählt (und zwar 1€!)“), Twitter Adam_Wolke_FFM, Facebook „skylinetvdieshow“, „Folgt noch nicht auf Instagram.“
 - [Idee] Off-Erzähler im Doku-Ton („der sadistische Guide“, „Adam sucht sich ein Opfer aus“) als Stil für Spiel-Durchsagen.

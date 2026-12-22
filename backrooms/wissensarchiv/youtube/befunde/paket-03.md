@@ -9,7 +9,7 @@ Kurzinhalt: Adam besucht live die Fitnessmesse FIBO in Köln (erster FIBO-Besuch
 - [Fakt] 0:55–1:11 – Adams größtes Problem: Süßigkeiten; Oster-Schokokorb „Katastrophe“; Chips gehen auch immer.
 - [Gag] 1:18–1:36 – Chat-Durchsagen beschimpfen Adam als „Lauch“: „pass auf Adam, dass du nicht von den ganzen Muskelmännern erdrückt wirst“, „geh an die Gewichte, du Lauch“.
 - [Ort] 0:00 ff. – FIBO, Messe Köln; Stand von Markus Rühl, großer Supplement-Stand mit 10-m-Bühne („Festival“), Polizei-Stand, Pole-Dance-Stand.
-- [Person] 2:06 – Kampfsportler (Ringen, Thaiboxen), will mit allen Kampfsportarten in der S-Bahn Leute mit zu lauter Musik ermahnen.
+- [Person] 2:06 – Kampfsportler (Ringen, Thaiboxen), humpelt nach einer Verletzung. Die Fantasie, mit allen Kampfsportarten in der S-Bahn Leute auf ihre zu laute Musik anzusprechen, hat offenbar Adam; der Kämpfer rät ab: „Einfach Stress fernhalten.“
 - [Person] 2:54–12:32 – Markus Rühl (Bodybuilder, echter Name, Fakt): Sprüche „nur Fleisch macht Fleisch“, „viel hilft viel“; lange Schlange (Fans zahlen 10 € Einkaufswert für Foto); Adam hat Angst vor seinem Händedruck („das quetscht alle meine kleinen Fingerchen“); Rühl betont, er sei „einer von euch“.
 - [Gag] 4:00 – Treffen mit Rühl verschoben: „so können wir jetzt weitere Zeit Clickbait…“.
 - [Fakt] 5:41 – Adam wiegt 79,2 kg („vor dem Konsum von Süßigkeiten“), „ist auch viel Muskelmasse“.
@@ -21,7 +21,7 @@ Kurzinhalt: Adam besucht live die Fitnessmesse FIBO in Köln (erster FIBO-Besuch
 - [Mechanik] 8:20 – „Zuschauerflex“: Adam zeigt dem Gegenüber die Live-Zuschauerzahl (ca. 6.600).
 - [Gag] 12:40 – „Schwarmintelligenz“: Chat als Rechts-/Steuerberatung; Umfrage „soll ich Steuern hinterziehen?“ – überraschend wenige sagen Nein.
 - [Person] 13:29–15:00 – Flying Uwe (Fitness-YouTuber): Adam ruft „Uwe Uwe“, er kommt runter; gemeinsame Liegestütze; „es gibt nichts Besseres als völlig verschwitzt ins Interview zu kommen“ (Titelbezug).
-- [Person] 15:08–19:00 – Inhaber des großen Supplement-Standes (Popup-Store, Bühne): früher Konkurrenz zu Karl S., jetzt Party zusammen; Los-Angeles-Anekdote „oben ohne durch den Aldi – Polizei kommt“.
+- [Person] 15:08–19:00 – Inhaber des großen Supplement-Standes (Popup-Store, Bühne): früher Konkurrenz zu Karl Ess, jetzt Party zusammen; Los-Angeles-Anekdote „oben ohne durch den Aldi – Polizei kommt“.
 - [Gag] 18:08 – Chat schreibt „der ist mies auf Stoff“; Adam liest Kommentare dem Gast vor.
 - [Fakt] 19:25–20:22 – Adam-Motivationsrede: kleine Schritte zählen; „Liebe Raucher, zwei Zigaretten weniger, dann seid ihr gut genug für mich“ – verrechnet sich bei den Nichtrauchern.
 - [Gag] 21:05–21:56 – Gruppen-„Ajambo“ (Adams Ruf/Ritual) mit Standpersonal: „alle machen mit, Ajambo“.
@@ -29,10 +29,10 @@ Kurzinhalt: Adam besucht live die Fitnessmesse FIBO in Köln (erster FIBO-Besuch
 - [Fakt] 22:49 – Adam liebt spontane Mini-Interviews und Events (gamescom, kleine Anime-Conventions) und Abende mit Leuten aus dem Business.
 - [Gag] 23:43 – „man kann noch so viel Sport machen, das fällt nicht auf, solange man einen Rucksack trägt“.
 - [Fakt] 24:22 – Adam: „ich wollte schon immer Kinderanimateur werden“ (Animations-Agentur, 4–6 Monate am Stück an Bord).
-- [Gag] 25:09–26:47 – Polizei-Stand: Polizeisport-Test „in einem Vierteljahr machbar“, nach Rucksack-Abnehmen „zwei Monate“; Adam will in einen Beruf ohne „Woodburger“, die sofort Handy rausholen – „dann bist du prädestiniert für den Flughafen“; Rollenspiel „ich muss zum Flieger! … ich darf hier filmen, ich bin freier Bürger“ – die Kollegen gehen in Habacht-Stellung.
+- [Gag] 25:09–26:47 – Polizei-Stand: Polizeisport-Test „in einem Vierteljahr machbar“, nach Rucksack-Abnehmen „zwei Monate“; Adam will in einen Beruf ohne „Wutbürger“, die sofort Handy rausholen – „dann bist du prädestiniert für den Flughafen“; Rollenspiel „ich muss zum Flieger! … ich darf hier filmen, ich bin freier Bürger“ – die Kollegen gehen in Habacht-Stellung.
 - [Person] 26:59 – „Reisender Extremsportler und Produktentwickler“ mit aufblasbarem Trainingskissen (300 g) – Adam: „sagst du das auch zu Mädels?“.
 - [Person] 27:48 – Sportstudentin (Lehramt), Kinder motivieren mit Wettkampf.
-- [Person] 28:34–30:11 – Sascha Huber (YouTuber): „Adam die Legende… du tauchst plötzlich aus dem Nichts auf“; gemeinsame Vergangenheit: Wald, Messe, Hütte im Bärenpark, Kanada, „Haare weggeschnitten“, Bruder-wild-Zeit; Huber erwartet ein Kind („großes Unboxing“).
+- [Person] 28:34–30:11 – Sascha Huber (YouTuber): „Adam die Legende… du tauchst plötzlich aus dem Nichts auf“; gemeinsame Vergangenheit: Wald, Messe, Hütte im Bärenpark, Kanada, „Haare weggeschnitten“, „7 vs. Wild“; Huber erwartet ein Kind („großes Unboxing“).
 - [Gag] 28:42 – „man erkennt mich an den mehreren Kameraperspektiven“.
 - [Person] 30:19 – Spider-Man-Darsteller auf Kindergeburtstagen, arbeitet im Movie Park als Patrick-Star-Kostüm („hallo, hier ist Pat Trick“).
 - [Person] 31:06 – Inhaber einer Pole-Dance-Schule, Pole-Trainerin (24) zeigt Übung; Adam probiert eine Einsteigerfigur.
@@ -66,9 +66,9 @@ Kurzinhalt: Adam bekommt eine exklusive Führung durch die Star-Wars-Fan-Ausstel
 - [Fakt] 20:28 – Lebensgroßes Schiff: 3 Jahre Bauzeit von Vater und Tochter (Tochter lernte dafür Statikerin), Foto mit George Lucas, fast 14 Jahre alt.
 - [Gag] 21:56 – Adam auf der Leiter am Schiff, Nervenkitzel.
 - [Gag] 23:08 – „da müssen doch 80.000 Leute dran gearbeitet haben“ – „bei uns auf dem Hof zwei“.
-- [Gag] 24:50 – „endlich mal ein Stream, wo nicht alle zehn Sekunden jemand nach einem Foto fragt“ (Kontrast zur FIBO zwei Tage vorher).
+- [Gag] 24:50 – „endlich mal ein Stream, wo nicht alle zwei Sekunden jemand nach einem Foto fragt“ (Kontrast zur FIBO zwei Tage vorher).
 - [Gag] 25:22 – Chat: „gibt es in der Nähe einen Bahnhof?“ – „man kann mit dem Zug anreisen, aber der ist im Maßstab 1:6“.
-- [Fakt] 27:37 – Hangar 94 im Maßstab 1:6 komplett nachgebaut; Modell von Daniel Beck aus Fulda.
+- [Fakt] 27:37 – Hangar 94 im Maßstab 1:6 komplett nachgebaut; Modell eines Bastlers aus Fulda.
 - [Gag] 28:38 – „In Amerika würden die hier noch ein paar Löcher reinmachen, dann wär's ein Minigolfparcours.“
 - [Gag] 29:51 – Großes Modell: „und so, liebe Kinder, ist man damals zum Mond geflogen“.
 - [Mechanik] 31:54 – „Kommt gerne mit dem Code Adam – es gibt zwar keine Prozente drauf“ (Community-Besucher).
@@ -81,8 +81,8 @@ https://youtu.be/0V_p1Y-0-hQ
 Kurzinhalt: Adam baut in einer Mall (Berlin, Freitag) ein riesiges Bällebad mit Kasse, Dschungel- und Lego-Bereich auf; Zuschauer und Passanten kommen, es gibt Witze-Challenges, einen „Bällemeister“, Wettrennen und Synchronsprünge mit Panikfee, Zimtstern und Aaronartig.
 - [Gag] 0:00 – Eröffnung: „kleines Bällebad für Nichtschwimmer und großes Bällebad“; Geräusch, wenn Bälle aufs Mikro prasseln.
 - [Fakt] 0:25 – Bälle extra geliefert und gereinigt, „wir dürfen sie alle bepissen, denn sie werden dann wieder gereinigt“.
-- [Gag] 0:41 – Chat: „Adam, richte die Cap“; Adam tritt auf Legosteine „AUA“ (wiederkehrend: 5:47, 11:36 „dieser Legostein tut weh wie ein Legostein“, 20:50).
-- [Ort] 1:07 – Event bewusst in einer Mall, „damit man unterwegs Leute abwerben kann“; Telefonzelle als „Gesangskabine“; Ort laut 12:18 Berlin.
+- [Gag] 0:41 – Chat: „Adam, richte die Cap“; Adam tritt auf Legosteine „AUA“ (wiederkehrend: 5:47, 11:36 „Dieser Nicht-Legostein tut weh wie ein Legostein“, 20:50).
+- [Ort] 1:07 – Event bewusst in einer Mall, „damit man unterwegs Leute abwerben kann“; Telefonzelle als „Gesangskabine“; Ort: Einkaufszentrum in Berlin, für eine Woche gemietet (von Adam angekündigt in obavHVQ5ZEM, 9:12).
 - [Mechanik] 2:04–3:50 – Adam als Kassierer („Herzlich willkommen bei BB“, eigenes Kassensystem, „Zahlung genehmigt“), Eintritt nach eigenem Ermessen, nimmt kein Geld von Minderjährigen; Autogrammkarten (DM-Premiumdruck).
 - [Gag] 2:45 – Entspannungsübung als künftiger Coach „auf Scam-Basis, 1,79 die Minute“.
 - [Gag] 2:29 – Fan wird gefragt, ob er Knossi oder Monte siezen würde (Streamer, Fakt).
@@ -92,13 +92,13 @@ Kurzinhalt: Adam baut in einer Mall (Berlin, Freitag) ein riesiges Bällebad mit
 - [Gag] 6:17–8:11 – Witze-Challenge (fünf Witze, wer nicht lacht, kriegt eine Cap): Sprengstoff-Schule-Witz, Spülmittel/Gleitgel (anzüglich), Schnecken und der Bus, Miss Piggy zählt bis 70; „jetzt extra hergefahren, zwei Stunden lang, am Ende einfach nur Witze erzählen“.
 - [Person] 8:27–11:04 – Offizieller „Bällemeister“ (Bademeister-Parodie, angeblich wegen TÜV vorgeschrieben): „es wurde gerannt am Beckenrand“, „bitte nicht mit Schuhen ins Becken“; Adam: „Herr Bällemeister, retten Sie mich – ein Piranha!“.
 - [Fakt] 9:00 – Gerücht: McDonald's habe die Bällebäder abgebaut, weil Kinder hineinmachen.
-- [Person] 10:18 – Ein Mod („der hat euch bestimmt schon mal wegmoderiert“).
+- [Person] 10:18 – Mod Delta ist live dabei: „Das ist Delta, das ist mein Mod. Der hat euch bestimmt schon mal wegmoderiert.“ Antwort: „Endlich macht's mal jemand.“
 - [Gag] 11:04 – Danny erzählt Witz: Robin Hood klaut Deo und verteilt es unter den Armen.
 - [Gag] 11:45 – „Komm doch rein, ich bin wirklich nett, ich bin kein übler Typ… seid ihr minderjährig? – oh, ich nehm alles zurück“.
-- [Person] 12:18 – Streamerin aus Berlin („letztes Mal habe ich doch so gestunken“), Streamer-Kollegen unterstützen sich.
+- [Person] 12:18 – Streamerin Cherry Berlin (Schreibweise unsicher) („letztes Mal habe ich doch so gestunken“), Streamer-Kollegen unterstützen sich.
 - [Gag] 13:06 – „ich wollte die Leute gar nicht glücklich machen, ich wollte einfach nur mein Bällebad – Spaß“.
-- [Gag] 14:20 – Farbsortieraktion der Bälle (wird nach einer Minute aufgegeben); „wir haben mehr verschiedene Farben als Ecken“.
-- [Ort] 14:55 – Dschungelbereich, Kokosnuss ohne Kokosnuss, braune Äpfel; Avocado-Klage „du drehst dich zehn Sekunden um, auf einmal Schimmel“.
+- [Gag] 14:20 – Farbsortieraktion der Bälle (Adam zweifelt: „Das klingt nach einer Idee, die ihr seit einer Minute höchstens habt und nach einer Minute wieder aufgebt.“ Sie sortieren aber wirklich weiter); „wir haben mehr verschiedene Farben als Ecken“.
+- [Ort] 14:55 – Dschungelbereich, Kokosnuss ohne Kokosnuss, braune Äpfel; Avocado-Klage „Du drehst dich einmal so zwei Sekunden um und auf einmal Schimmelpilze und Sporen, Karies und Baktus überall auf diese Avocado drauf.“.
 - [Mechanik] 15:56–16:34 – Werbeblock Getränkesponsor (Eistee/Energy, Rabattcode „Adam“/„Adam5“) [kein Gag – echte Marke].
 - [Fakt] 16:04 – Adam trinkt beim Sponsor gern Eistee, bei „krachen lassen“ Energy; Pombären Ketchup-Edition von vorgestern.
 - [Gag] 17:16 – „Wieso essen Leute gerne Schnecken? Weil sie kein Fastfood mögen.“
@@ -122,18 +122,18 @@ Kurzinhalt: Adam baut in einer Mall (Berlin, Freitag) ein riesiges Bällebad mit
 ## BACKSTAGE bei den STARS der 9/16 AWARDS! (p7tEgGT_PJ0, 2024-05-10, video)
 https://youtu.be/p7tEgGT_PJ0
 Kurzinhalt: Adam streamt backstage bei den 9/16 Awards (TikTok-Preisverleihung) im Deutschen Schauspielhaus Hamburg; sein Team produziert dort auch mehrere Streams (u. a. Knossi). Kurzinterviews mit Creatorn und Promis.
-- [Gag] 0:00 – Versprecher bei der Begrüßung: „jetzt werden wieder Mütter… nein, jetzt werden alle Leute begrüßt, auch Mütter… und Vetter“.
+- [Gag] 0:00 – Versprecher bei der Begrüßung: „Jetzt werden wieder Mütter… Nein, also, hallo, jetzt werden wieder alle Leute begrüßt, die zu Hause sind.“ Er rettet sich: „Jetzt werden auch Mütter begrüßt, meinte ich, und auch Väter und so weiter.“.
 - [Mechanik] 0:00 – Standard-Begrüßung „Party People“.
 - [Ort] 0:48 – Deutsches Schauspielhaus Hamburg, viele Katakomben; Steakhaus am Eingang (21:34).
-- [Person] 0:08 / 0:40 – „Jens aus Rastatt“ (Laudator, nervös vor der Bühne; seine Frau Lia); „gestern haben wir gesehen, wie groß geflext wird, wenn Jens am Mikrofon ist“.
+- [Person] 0:08 / 0:40 – „Jens aus Rastatt“ ist Knossi (Laudator, nervös vor der Bühne; seine Frau Lia); „gestern haben wir gesehen, wie groß geflext wird, wenn Jens am Mikrofon ist“.
 - [Fakt] 1:05 – Adam/sein Team produziert die Streams des Events (Kameras, Regie, Kooperation mit Tonmischern des Hauses); 9:02: eigene Streams, Knossi u. a.
-- [Gag] 1:12 – „obligatorische Obstschale zur Förderung der Mitarbeitermotivation“ – Adam hat die Weintrauben gemopst, „keine Gammeltraube dazwischen“.
+- [Gag] 1:12 – „der obligatorische Obstkorb zur Förderung der Mitarbeitermotivation“ – Adam hat die Weintrauben gemopst, „keine Gammeltraube dazwischen“.
 - [Fakt] 1:27 – Selbstbild: „ich bin immer der Mann des kleinen Flexes“.
-- [Gag] 1:34 – Jürgen-Klopp-Doppelgänger/Imitator am Set („what means Jürgen to you“).
-- [Gag] 3:04 – Outfit-Debatte: „angezogen wie für eine Grand-Show auf RTL“, „Konfirmation“; Chat soll entscheiden, Knopf auf oder zu.
+- [Gag] 1:34 – Eingespielter Rückblick, offenbar vom Liverpool-Besuch: Knossi („Jens“) fragt Fußballfans nach Jürgen Klopp („What means Jürgen to you?“) und packt den großen Flex aus, dass er ihn persönlich kennt. Adam: „Der hat richtig gezogen. Die Atmung stand still, sie war komplett hypnotisiert.“
+- [Gag] 3:04 – Outfit-Debatte: „angezogen wie für so eine Grandmother-Show auf RTL“, „Konfirmation“; Chat soll entscheiden, Knopf auf oder zu.
 - [Gag] 4:20 – Im Schauspielhaus stehen überall random Getränkekisten: „ich nehme mir gleich die ganze Kiste“.
-- [Gag] 4:44 – Garderobenschild „Steven Gätjen“ falsch geschrieben (Stefan/Steven) – „kollegialer Spaß oder Provokation?“; Gätjen moderiert, Adam bietet an zu „überbrücken“ („ich gehe schlafen, du überbrückst“).
-- [Fakt] 5:28 – Adam war bei Papaplatte- und anderen Twitch-Projekten zu sehen.
+- [Gag] 4:44 – Garderobenschild „Steven Gätjen“ falsch geschrieben (Stefan/Steven) – „kollegialer Spaß oder Provokation?“; Gätjen moderiert, weil die Gala in Verzug ist, soll Adam „überbrücken“. Gätjen: „Ich geh schlafen, du überbrückst.“ Adam: „Ja, das ist glaube ich auch als Kind schon mal mein Traum gewesen. Überbrücken, damit Steven Gätjen schlafen kann.“
+- [Fakt] 5:28 – Adam lobt Moderator Steven Gätjen: „Ich sah dich bei Papaplatte, ich sah dich bei anderen Twitch-Projekten, jetzt musst du einfach eine TikTok-Awards-Show moderieren.“
 - [Gag] 6:15 – „du bist noch keine KI“ – „ich bin noch normaler Bürger zum Anfassen“.
 - [Person] 6:30 – Finanz-Creatorin („Finanzen, Empowerment, Persönliches“).
 - [Fakt] 8:05 – Adam schaut First-Class-Flug-Berichte, findet aber Premium Economy bestes Preis-Leistungs-Verhältnis.
@@ -143,15 +143,15 @@ Kurzinhalt: Adam streamt backstage bei den 9/16 Awards (TikTok-Preisverleihung) 
 - [Person] 11:19 – Jeremy Fragrance (Parfum-Influencer, echter Name als Fakt): Parfum-Tipps („wie viele Sprühstöße?“), Motivationsrede „nutz das Testosteron… lern übers Internet“; Adam: „Waste of Sprays“ zu Leuten, die sich in der Umkleide in den Schritt sprühen.
 - [Gag] 11:45 – „Willkommen beim professionellen Making-Of-Stream“; Adam hat ausnahmsweise Parfum, gemischt mit zwei Deosorten.
 - [Person] 13:23 – Musikerin über TikTok als Vermarktungstool.
-- [Gag] 13:56 – Hitze im Haus, Schweißperlen, Handtuch; „hier sind nur Model-Influencer eingeladen und ich hänge so rum“.
+- [Gag] 13:56 – Creator-Kollege Benne (Schreibweise unsicher) schwitzt sichtbar und trägt ein Handtuch mit sich herum: „Ich glaube, hier sind nur so Model-Influencer eingeladen. Und ich hänge hier so rum.“ Adam: „Nein, du gehörst hier genau rein.“
 - [Mechanik] 14:35 – Chat-Abstimmung, wohin als Nächstes (Regie, Knossis Bude, Creator-Backstage) – Chat wählt Regie.
 - [Gag] 15:06–15:46 – Knossi beschwert sich, er will „eine Box, keine Kopfhörer“ – Box gehört eigentlich dem Schauspielhaus; „Trick 17: wir berechnen die Box und sagen ihm nicht, dass sie vom Schauspielhaus ist… ich bin ein knallharter Geschäftsmann“.
-- [Person] 16:02 – Anwalt-Creator über unwirksame AGB (Haftungsausschluss für körperliche Schäden), beide haben ihn „beim Monte-Event“ unterschrieben.
+- [Person] 16:02 – TikTok-Anwalt „Herr Anwalt“ (selbst in der Jury) über unwirksame AGB (Haftungsausschluss für körperliche Schäden), beide haben ihn „beim Monte-Event“ unterschrieben.
 - [Person] 17:15 – Twenty4Tim: Adam erkennt ihn zunächst nicht („in echt siehst du besser aus… der Glanz wird nicht übertragen“).
 - [Idee] 18:08 – Adam spielt mit dem Gedanken, testweise 6 Stunden IRL in High Heels zu streamen („man hört mich fünfeinhalb Stunden fluchen“).
-- [Gag] 18:42 – Knossis Streaming-Box ganz oben mit Blick auf den Saal: „du darfst jederzeit rein, sollst nur drei Getränke mitbringen“.
+- [Gag] 18:42 – Knossis Streaming-Box ganz oben mit Blick auf den Saal: „Du darfst jederzeit rein“, nur drei Getränke soll Adam mitbringen. Als er wirklich zu suchen beginnt, fliegt der Streich auf: „Nein, nein, das ist nur Spaß, sorry.“ … „Ich kann die Leute nicht so gut verarschen wie Jens.“
 - [Gag] 21:12 – Abschied: „dieser Stream ist jetzt beendet, ihr braucht gar nicht erst auf twitch.tv/skylinetv nachschauen“; „ihr blockiert so schön den Eingang vom Steakhaus – das würde der militanten Veganerin gefallen“.
-- [Idee] Durchsage „Obligatorische Obstschale zur Förderung der Mitarbeitermotivation“ (Weltobjekt/Raststätte).
+- [Idee] Durchsage „Der obligatorische Obstkorb zur Förderung der Mitarbeitermotivation“ (Weltobjekt/Raststätte).
 - [Idee] Chatzeile „Knopf auf oder zu?“ als Chat-Abstimmung.
 - [Idee] „Trick 17 – die Box geht auf die Rechnung“ als Gag des knallharten Geschäftsmanns.
 
@@ -162,7 +162,7 @@ Kurzinhalt: Kleiner, müder Stream vom Hamburger Hafengeburtstag: Essensstände,
 - [Fakt] 0:08 – Pandeyuca-Stand (Maniokmehl + Käse): „zwei Zutaten, das ist genau das Maximum, was ich selbst kochen könnte“.
 - [Gag] 0:16 – Frikadellenstand mit Rind, Kalb, Lamm, Elch, Reh, Hirsch, Wildschwein…: „die DNA von 80 verschiedenen Tieren“.
 - [Gag] 0:33 – Bäckerreim „hier läuft die Ware nicht vom Band, wir backen mit Herz und Hand“; Adam improvisiert einen Muttertags-Reim für Annikas Mutter („schenk dir ein Clip von SkylineTV LIVE“).
-- [Person] 0:56 – Zuschauerin, „eine der ersten Abonnentinnen“, „Gründerin“ des Kanals; Nils hilft beim Erinnern; Adam extrem müde.
+- [Person] 0:56 – Zuschauerin, eine der ersten zehn Abonnentinnen des Twitch-Kanals mit dem Abzeichen „Gründerin“, man hatte auf der gamescom schon gesprochen; Nils hilft beim Erinnern; Adam extrem müde.
 - [Fakt] 1:30 – Adam nimmt „wahnsinnig gerne Essen von Zuschauern an“; lehnt scharfe Takis ab („der Arzt hat gesagt, ich darf keine Takis essen“), Chat rät auch ab: „keine Mitläufer… die Community ist nicht auf Katastrophentourismus aus“; evtl. auf der gamescom.
 - [Gag] 2:02 – Burgerstand-Logo „so weit entfernt, dass es rechtlich vielleicht durchgeht“.
 - [Gag] 2:18–3:08 – Aloe-Vera-Taschentücher als Fehlkauf; Taschentuch-Tausch, „Sammlerwert“, „vollgerotzte Taschentücher von SkylineTV versteigern“.
@@ -172,7 +172,7 @@ Kurzinhalt: Kleiner, müder Stream vom Hamburger Hafengeburtstag: Essensstände,
 - [Gag] 3:41 – Tänzerin auf dem Dach: „holt doch die Frau da runter“.
 - [Fakt] 3:58 – Kickroller ohne Akku: „der Schmerz, wenn sich das Ding in die Ferse haut“.
 - [Fakt] 4:15 – Adam hat Trends wie Pokémon (Go) verpasst.
-- [Gag] 4:31 – Fächer-Beratung als Muttertagsgeschenk; „kleinkariert, so wie ihr manchmal im Chat“; Chat: „zu schwuler Hirsch“.
+- [Gag] 4:31 – Fächer-Beratung als Muttertagsgeschenk; „kleinkariert, so wie ihr manchmal im Chat“; Annika will damit Kameramann Flo kühlen, Adam: „Du fächerst dem Chat auch noch mit zu.“.
 - [Ort] 5:13 – Torwand/Happy Shots „für 10 hat man fünf Schüsse“.
 - [Fakt] 5:38 – Adam war bei einem Liverpool-Heimspiel im Publikum, Stimmung beeindruckend; könnte aber kein Fußballfan werden wegen fehlender Objektivität der Fans bei Fouls.
 - [Gag] 7:45 – „Kommst du aus Hamburg?“ – „aus Dortmund“ – „Distanzen gibt es überall“.
@@ -185,7 +185,7 @@ Kurzinhalt: Kleiner, müder Stream vom Hamburger Hafengeburtstag: Essensstände,
 - [Mechanik] 10:59 – Kanalpunkte-Wette, ob Annika aufs Forschungsschiff kommt.
 - [Gag] 11:06 – Profis haben Drehgenehmigung, „wir haben in Summe mehr Zuschauer als die Leute mit Drehgenehmigung (Offener Kanal Kiel, Büsum TV…)“.
 - [Gag] 11:43 – Adams gequälte „Dokumentarstimme“ für das Schlepper-Ballett: „ein Feuerwerk des Spiels auf der Wasseroberfläche des Hamburger Hafens“.
-- [Gag] 12:46 – Chat: „zwei Dieselschlepper erzeugen ein neues Elektroschlepperle“ – „so funktioniert Genetik nicht“; „Paarungsritual zwischen Schiffen“.
+- [Gag] 12:46 – Chat: „zwei Diesel-Schlepper erzeugen ein neues Elektroschleppi“ – „So funktioniert Genetik nicht.“ Nach einem derben Nachsatz gibt Adam auf: „Ja, ach komm, ich ziehe den kompletten Stream zurück.“; „Paarungsritual zwischen Schiffen“.
 - [Gag] 13:10 – Abschied: „ihr denkt, das wäre jetzt eine Abschiedsformulierung – hell yeah, da habt ihr recht“; „danke für den Applaus vor Ort, der sicherlich uns gewidmet ist“.
 - [Person] Flo (Kameramann), Annika (Kamera/Begleitung), Nils.
 - [Idee] Adams Dokumentarstimme als Sprachdurchsage-Stil (Brüll-William/Karla könnten „Doku-Modus“ sprechen).
@@ -199,10 +199,10 @@ Kurzinhalt: Adam auf der Leipziger Buchmesse (mit Manga-Comic-Con): Cosplay-Inte
 - [Gag] 0:00 – „Wo ist mein Cosplay? In die Bücherhallen geh ich ohne, um seriös wahrgenommen zu werden.“
 - [Gag] 0:08–1:04 – Cosplayer als Alex aus „Bibi und Tina“: „im Nachhinein hast du Benjamin Blümchen angehört, dass man das durchgewunken hat – deswegen sind wir alle so versaut geworden“ (anzüglich).
 - [Gag] 1:12 – These: Leute, die Bücher lesen, sterben aus, darum macht man eine Comicmesse.
-- [Gag] 1:28 – SpongeBob-Krabbenburger-Promo: „ist es für dich 3 Uhr morgens?“.
+- [Gag] 1:28 – SpongeBob-Cosplayer in Rolle: „Ich bin hier im Auftrag der großen Krabbe“, und im Rahmen einer Promoaktion „ist es für dich 3 Uhr morgens“. – „Ich hab so Hunger, geil.“ – „Ja, es ist immer Zeit für nen Krabbenburger.“
 - [Gag] 2:35 – Augenbinden-Cosplay; Foto zweimal missglückt; „tschechische Weisheit: nimm die Augenbinde wieder drauf und du hast noch mehr die Augen auf“; „Vorsicht Baum“.
-- [Gag] 3:47 – „Free Hugs“-Schild; Blitzer-Cosplay (Chat hilft: „Blitzer ist kein Pikachu“).
-- [Gag] 4:26 – Genshin-Köchin: „deine Kampfattacke: du versalzt das Essen“; Ente aus dem „HP Hotel“.
+- [Gag] 3:47 – „Free Hugs“-Schild; Adam begrüßt ein Cosplay des Pokémon Blitza mit „Pika, Pika!“, der Chat muss ihm helfen, dass das kein Pikachu ist.
+- [Gag] 4:26 – Genshin-Köchin: „deine Kampfattacke: du versalzt das Essen“; die Ente in ihrer Hand ist Lucifer aus der Serie „Hazbin Hotel“.
 - [Gag] 5:48 – Gummibärenbande-Cosplaygruppe, Adam scheitert an den Namen, singt Titellied an.
 - [Fakt] 6:11 – Adam schaute als Kind RTL II nachmittags: Mila Superstar, Hero/Ninja Turtles (Frank Zander); Fun Fact: Moana heißt in Deutschland Vaiana.
 - [Person] 7:38 – „Peter von der X-Force“ mit gepflegtem Bart, wird ständig angefasst – Adam: „mach ein Schild ‚bitte nicht streicheln‘“.
@@ -212,26 +212,26 @@ Kurzinhalt: Adam auf der Leipziger Buchmesse (mit Manga-Comic-Con): Cosplay-Inte
 - [Gag] 9:15 – Erschreck-Test bei einem Besucher („du bist wirklich nicht schreckhaft, Kompliment“).
 - [Gag] 9:41 – Diercke-Atlas; Freund kauft Bücher nur „für den Flex“ (Enzyklopädie für den Schrank) – Geschäftsidee: innen leere Bücher für schöne Bücherwände.
 - [Fakt] 10:05 – Adam kauft Romane mit großer Motivation, die dann nur im Schrank stehen.
-- [Gag] 10:14 – Chat fragt, wie man den Bart wachsen lässt: „halbes Jahr, Spitzen schneiden, dann Sprühkleber“.
+- [Gag] 10:14 – Chat will wissen, wie ein vollbärtiger Besucher seinen Bart pflegt: „halbes Jahr, Spitzen schneiden, dann Sprühkleber“.
 - [Gag] 11:01 – Adam spielt „Peter Zwegat“ an Ständen (Standgebühren zu teuer) – „Picknickdecke statt Stand“.
 - [Person] 11:35 – Lea (war beim Bällebad), bringt Bällebad-Fotos zum Unterschreiben – „da plant jemand gewerblichen Verkauf“.
 - [Gag] 12:00 – Karte „Migrantenanteil Vatikanstadt: 100 %“ – Adam: der Einzige, der ihn im Vatikan beim IRL-Stream erkannte, war Schweizer.
 - [Gag] 12:08 – „Aussprache von China ist regionsabhängig“ – „ich dachte, die ist trottelabhängig“.
 - [Gag] 12:33–13:06 – Stand „Buchmädchen“: einziger Mann vorm Stand; „Bücher sind die größeren Pornos“ (Titelbezug, New Romance; derb).
-- [Gag] 13:06 – Burger-King-Krone auf dem Kopf.
-- [Gag] 13:15–14:52 – Frosch-Postkarte „aus Versehen geklaut“ (Autorin schenkte sie, Adam kaufte das Buch dann doch nicht) – ein Radiosender („Geschenkeradio 104.3“) bezahlt nachträglich Karte und Buch, „Dreiecksbeziehung“; Autorin Frau Handel – „können wir einen Handel betreiben?“.
+- [Gag] 13:06 – Eine Zuschauerin läuft mit Burger-King-Krone über die Buchmesse: „Nur echt mit Burger King Krone?“ – „Ja, habe ich mir gegönnt.“
+- [Gag] 13:15–14:52 – Eine Zuschauerin beichtet eine halb geklaute Frosch-Postkarte: Die Autorin gab sie ihr zum Buch dazu, dann wollte sie das Buch doch nicht und behielt die Karte. Adam zieht für sie los und gibt sich am Stand als Radiomann aus: „Ich bin von Geschenkeradio 104.3. Wir haben hier eine Kandidatin, die sich gewünscht hat, ein Buch von hier zu bekommen.“ Er zahlt Buch und Karte bei Autorin Frau Handel: „können wir bitte einen Handel betreiben?“ … „Es ist nur eine Dreiecksbeziehung.“
 - [Person] 15:08 – Kleiner Streamer „Supergau“ („der Name ist Programm“), hat durch Adam mit IRL angefangen, nur auf Anime-Conventions: „Leute, die mich mögen, machen mich nach – Konzept meines Lebens“.
-- [Mechanik] 15:23 – Spende in bar „Pa-Donations“: 3,50 € – „kannst dir vor 10 Jahren Döner kaufen“; 99-Cent-Döner „Spiel mit dem Feuer“.
+- [Mechanik] 15:23 – Bargeld-Spende von Streamer zu Streamer: „Ich hab für dich ein paar Donations da.“ … „Hier hast du 3,50. Kannst du dir auch vor 10 Jahren Döner kaufen.“; 99-Cent-Döner „Spiel mit dem Feuer“.
 - [Person] 16:24 – Wauwau-Cosplay, Zuschauer vom Stand mit Quiz.
 - [Gag] 17:06 – Schild „Tanoshi“, Adam missdeutet Japanisch.
 - [Gag] 17:40 – Cosplay „Lady Gaga“ (Bad Romance) erraten.
 - [Gag] 19:02 – Gratis-Armband wird festgezurrt, anzüglicher Dialog „fester – ja, das reicht erstmal“.
-- [Gag] 19:16–23:28 – Wundertüte 15 € („im Wert von 25 €“): Adam packt aus, Helferin muss alles halten („halt mal kurz bitte – danke schön“ als Running Gag, 22:40–23:19), Inhalt u. a. „Ich hasse Menschen“-Buch, Panda, Link/Zelda-Motiv; „der Gag war in Gedanken besser konzipiert“.
+- [Gag] 19:16–23:28 – Wundertüte 15 € („im Wert von 25 €“): Adam packt aus, Helferin muss alles halten („halt mal kurz bitte – danke schön“ als Running Gag, 22:40–23:19), Inhalt u. a. „Ich hasse Menschen“-Buch, Panda, Link/Zelda-Motiv; „Sorry, der Gag war in Gedanken irgendwie besser konzipiert“ (23:28).
 - [Fakt] 21:02 – Kalkulation einer Kleinhändlerin: Bambus-Teil 52 Cent Einkauf, 3 € Verkauf; 500 Sticker unter 20 €; Adam kauft lieber bei Kleinhändlern („Preise fairer“, 24:43).
 - [Gag] 20:24 – „Multitasking“-Stift (schreibt und radiert) – „einmal klugscheißen, ein einziges Mal in meinem Leben“.
 - [Gag] 23:37–24:09 – Geister-Stand „Boo“: Postkarte „auf magische Weise rübergeflogen“, „bei uns spukt's“, „erste rauchende Tombola“; „Just Boo it“, „my weekend is all booked“.
 - [Gag] 24:09–25:07 – Tombola „keine Nieten außer mir“; Fettnäpfchen Monats-/Tagesphase („Messe geht nur bis deine Tage – Messe!“); Adam kauft zur Gewissensberuhigung zwei Lose, gewinnt Postkarte/Block.
-- [Gag] 26:36 – Antistress-Frosch: „schmeißt man die, wenn man verärgert ist?“ – Adam vergisst, ob er den Frosch bezahlt hat.
+- [Gag] 26:36 – Antistress-Frosch: „schmeißt man die, wenn man verärgert ist?“ – Der Chat erinnert Adam, dass sein bezahlter Frosch noch am Stand liegt, und er probiert es gleich beim zweiten: „Den habe ich auch bezahlt.“ – „Nee, den hast du nicht bezahlt.“ – „versuchen kann man es ja“.
 - [Idee] Running Gag „Halt mal kurz bitte – danke schön“ als Chat-Spam oder Beifahrer-Durchsage.
 - [Idee] Weltobjekt „Flexbücher – innen leer“ / „Wundertüte 15 €“ als Bonus-Item.
 - [Idee] Durchsage „Bitte nicht streicheln!“ (Schild an einer Figur).
@@ -259,14 +259,14 @@ Kurzinhalt: Adam streamt von der Aufstiegsfeier von Holstein Kiel (1. Bundesliga
 - [Gag] 9:02 – „ein Haufen von 500 verlorenen Seelen, die alle glauben, da kommt gleich ein Bus“; Mannschaft nahm Seiteneingang.
 - [Gag] 9:59 – Grillgeruch um Mitternacht bei Leuten mit offenem Fenster.
 - [Mechanik] 10:07 – Zuschauer spammen im offiziellen Stream der Landeshauptstadt Kiel (ca. 200 Zuschauer) „Adam will auch rein / let Adam in / Adam auf den Balkon“; die Stadt antwortet „SkylineTV wird nirgendwo hingeholt“ – Adam: „endlich entscheidet nicht nur Reichweite“ (ironisch).
-- [Gag] 11:16 – „International ist auf St. Pauli angekommen, hat sich verfahren“.
-- [Gag] 11:42 – Huckepack-Fan („wer reitet so spät… auf einem Holstein-Kiel-Fan“), „wenn man dich als Shuttle zum Kieler Bahnhof buchen könnte“.
+- [Gag] 11:16 – Neues vom Mannschaftsbus: „Der Bus ist auf Pauli angekommen, hab ich gehört. Hat sich verfahren.“.
+- [Gag] 11:42 – Huckepack-Fan („Wer reitet geschwind auf einem Holstein Kiel-Fan?“), „wenn man dich als Shuttle zum Kieler Bahnhof buchen könnte“.
 - [Gag] 12:18–13:50 – Gemeinsames Hinsetzen und Aufspringen: „die unkoordinierteste Musikaktion, die ich jemals gesehen habe… dafür haben wir 3 Minuten gehockt?“; „weitere Verzögerungstaktik“.
 - [Fakt] 13:26 – Adam hat seit Mittag nichts gegessen, nicht mal eine Bratwurst möglich.
 - [Gag] 14:46 – Spieler erscheinen auf dem Balkon: „aus Transparenzgründen darauf hinweisen, dass die Spieler nicht KI-generiert sind“.
 - [Gag] 15:34 – Chat (Spy80): „Wir wollten den Bus sehen und nicht die Spieler“.
 - [Gag] 17:11 – „Wir hatten nur eine Mission in diesem Stream: diesen Bus sehen“; Spieler fahren privat nach Hause „nach Suchsdorf oder so“.
-- [Person] 17:45 – Lola (Bekannte/Streamerin) soll in den Stream, kommt nicht; „Streamsniper“.
+- [Person] 17:45 – „Streamsniperin Lola“ steht am Rand und ziert sich erst: „einmal will ich dich wirklich in den Stream holen und dann kommst du nicht?“ – „Ja, aber gestern musste ich auch los.“ Dann redet sie doch noch mit.
 - [Person] Annika (Begleitung, 5:44).
 - [Idee] Running Gag „Der Bus kommt gleich!“ als Chat-Spam und Durchsage (Bus taucht nie auf).
 - [Idee] Mechanik „Fake-Schalte“: Hand ans Ohr und Pseudo-Moderation, um an Security vorbeizukommen (Minispiel).
@@ -295,17 +295,17 @@ https://youtu.be/t1fI5VnsV1s
 Kurzinhalt: Adam zum ersten Mal live beim Schlagermove in Hamburg (St. Pauli, Reeperbahn bis Landungsbrücken), fragt Feiernde nach Single-Status, Stimmung und Herkunft.
 - [Ort] 0:17 – Hamburg, Schlagermove: Reeperbahn, Davidwache, S-Bahn-Station Reeperbahn (S1/S3), Seitenstraßen, Landungsbrücken (15:36); ca. 500.000 Leute.
 - [Gag] 0:00 – „werde dabei natürlich einige kulturell hochwertige Gespräche führen“; „Vorsicht Wildpinkler – wie die Hunde“.
-- [Gag] 0:50 – „Internet, wir haben kein Internet“ (Verbindungsprobleme).
+- [Gag] 0:50 – Feiernde wollen offenbar wissen, was hier läuft („Was ist das?“). Antwort: „Internet.“ – „Wir haben kein Internet.“.
 - [Mechanik] 0:57 – „Live-Tinder“: Adam fragt „Bist du Single?“ – „Single, aber heute noch“.
 - [Gag] 1:28 – Gruppe will „ins Fernsehen“ – „schlechte Nachricht: wir sind im Internet“ – „ist mir scheißegal, will nur berühmt werden“ (wiederholt 10:06).
-- [Person] 1:52 – Selbstbewusste Frau aus Kollmar („Côte d'Azur des Nordens“, Häuschen mit Teichzugang, 5 Minuten vom Elbstrand), Single; „wer mich bekommt, kann sich glücklich schätzen“; erfundene Seite „singlefrau-vom-deich.com“ – Adam: „genau die Art von Wärme und Gesprächskultur, die ich erwartet habe“.
+- [Person] 1:52 – Selbstbewusste Frau aus Kollmar („Côte d'Azur des Nordens“, Häuschen „mit eigenem Deichzugang“, 5 Minuten vom Elbstrand), Single; „wer mich bekommt, kann sich glücklich schätzen“; erfundene Seite „singlefrau-vom-deich.com“ – Adam: „genau die Art von Wärme und Gesprächskultur, die ich erwartet habe“.
 - [Gag] 3:16 – Sonnenbrille „als wäre überall ein Sepia-Filter drauf“.
 - [Gag] 3:50 – Bekommt einen Hut geschenkt: „in meinem geringen Selbstwertgefühl lasse ich mich bestätigen“.
-- [Gag] 5:00 – „ich fühle mich zu deiner Mutter ein bisschen hingezogen… ich distanziere mich von mir selbst“.
+- [Gag] 5:00 – Zu einem Fan, der offenbar mit seiner Mutter da ist und kurz übersehen wurde: „zu deiner Mutter fühlte ich mich ein bisschen hingezogen. Rein inhaltlich.“ Kurz darauf: „ich distanziere mich von mir selbst auch“.
 - [Gag] 5:08 – Mann sucht „einen Mann für meine Frau“.
 - [Person] 6:01 – Frau mit Free Hugs „und Küssen“ (50–60 Umarmungen, 30 Küsse) – „gib die Liebe weiter“.
 - [Gag] 6:39 – „die kommen alle von Trymacs' Community… ihr seid safe alle jünger als Adam“.
-- [Gag] 7:24–7:58 – Adam erzählt: nach Kiel-Stream kommentierte jemand, er solle den norddeutschen Slang nicht durch den Kakao ziehen, „du Vogel“ – Adam: „ich komme selbst von hier“; „manchmal habe ich das Gewissen, wenn über Witze so sehr gelacht wird, dass es gar nicht angemessen ist“.
+- [Gag] 7:24–7:58 – Adam erzählt: nach Kiel-Stream kommentierte jemand, er solle den norddeutschen Slang nicht durch den Kakao ziehen, „du Vogel“ – Adam: „alter du Wellensittich. Ich komm selbst aus Schleswig-Holstein.“ Als darüber heftig gelacht wird: „Manchmal habe ich ein schlechtes Gewissen, wenn über Witze so sehr gelacht wird, dass es gar nicht angemessen ist im Verhältnis zu dem Witz selbst.“.
 - [Gag] 8:24 – Dixi-Klo auf dem LKW: „wie sehr muss das nerven, wenn jemand gerade sein Geschäft erledigen will“ – es sind sogar zwei.
 - [Gag] 9:15 – „Im Umgang mit Menschen möchte ich zukünftig souveräner werden“ – „wie bitte?“ – „ich meinte: geil, Schlagermove“.
 - [Fakt] 9:49 – Adam: „was immer gut klappt, ist Leute emotionalisieren mit Thesen gegen Fußballvereine“; Gesprächspartner ist HSV-Fan: „der HSV kann selbst nicht mehr schießen“.
@@ -313,10 +313,10 @@ Kurzinhalt: Adam zum ersten Mal live beim Schlagermove in Hamburg (St. Pauli, Re
 - [Gag] 11:05–11:19 – Wasserpistolen-Kampf mit einem Kind: „leider hat das Kind gewonnen“.
 - [Fakt] 12:15 – Motto „kunterbunt“, Adam hat das Motto wie immer nicht auf der Homepage gelesen; nächstes Mal mit Hawaiikette und Riesenbrille.
 - [Fakt] 12:44 – „wenn ich hier privat wäre – was ich niemals sein werde, aus technischen Gründen“.
-- [Gag] 13:00 – Weisheit „solange du Halli machst, hast du nicht gefeiert“.
+- [Gag] 13:00 – Weisheit eines Feiernden: „Hast du nicht gereiert, hast du nicht gefeiert.“ – Adam: „Auch eine weitere Weisheit des Tages.“.
 - [Gag] 13:29 – „Krankentransport“-Kostüm, krank mit „Hotteritis“.
 - [Gag] 13:43 – Fan will Backflip für Content machen – Adam: „nein, nein, kein Backflip“ – klappt; „wie konnte ich nicht an dich glauben“.
-- [Gag] 15:01 – Fan: „du bist mittlerweile einer meiner Lieblings-YouTuber“ – Adam hört Ironie heraus; „nach diesem Stream brauche ich zwei Wochen Urlaub“.
+- [Gag] 15:01 – Fan: „du bist mittlerweile einer meiner Lieblings-YouTuber“ – Adam hört Ironie heraus; er freut sich, „dass ich nach diesem Stream erstmal zwei Wochen Urlaub brauche“.
 - [Gag] 15:51 – „ich hätte es euch gerne erspart, aber hier läuft tatsächlich jetzt nochmal ‚Atemlos‘“ (Liedtitel).
 - [Gag] 16:04 – „immer mehr Leute setzen auf Windkraft“ (Windrad-Hut), „Strategie der Doppelbrille“; geklaute rosa Brille – „eingewilligte Übergabe“.
 - [Idee] Chatzeile/Durchsage „Bist du Single? – Single, aber heute noch!“.
@@ -325,21 +325,21 @@ Kurzinhalt: Adam zum ersten Mal live beim Schlagermove in Hamburg (St. Pauli, Re
 
 ## STREETFOOD TESTEN – in MEXIKO! Markt & Dino Park (qiWidVrKN8c, 2024-06-17, video)
 https://youtu.be/qiWidVrKN8c
-Kurzinhalt: Adam (mit Annika) in Monterrey, Mexiko: Stadtfahrt, Geldautomat-Suche, Markt mit KI-Song-Automat, Taschen- und Armbandkauf, Chat-Abstimmung für einen menschenleeren „Dinopark“ (eher Vogelpark), danach Markt im Zentrum mit Streetfood.
+Kurzinhalt: Adam (mit Annika) in Monterrey, Mexiko: Stadtfahrt, Geldautomat-Suche, Markt mit Taschen- und Armbandkauf, Chat-Abstimmung für einen menschenleeren „Dinopark“ (eher Vogelpark), danach Markt im Zentrum mit Streetfood.
 - [Ort] 0:00 – Monterrey, Mexiko (nicht Mexiko-Stadt); 6-spurige Straßen, 100 m lange Trucks, viele Baustellen, Kabelsalat nach einem Sturm; Dinopark/Vogelpark; Markt im Zentrum mit bunten Häusern.
 - [Mechanik] 0:16 – Stationen-Liste (Wasserfall, Markt, Park, Bootstour); „wenn wir das Gefühl haben: schön, aber waren Sie schon mal in Baden-Württemberg?, dann fahren wir zur nächsten“.
-- [Gag] 0:52 – „Mexico Terrorist“ – falsch verstanden.
-- [Person] 1:10–1:55 – Mexikaner mit „Mexican German“-T-Shirt spricht Deutsch und singt Oper auf Deutsch – Adam bekommt Lust auf Oper.
+- [Gag] 0:52 – Jemand ruft offenbar „Viva Mexico“, Adam versteht „Mexico Terrorist“ und fragt sich, ob er sich verhört hat.
+- [Person] 1:10–1:55 – Mexikaner behauptet „Ich kann nicht Deutsch sprechen, entschuldigen Sie.“ – Adam: „Doch, wie gut er Deutsch spricht.“ Er und sein Begleiter sind Opernsänger und geben eine Kostprobe auf Deutsch (offenbar aus einem Stück von Kurt Weill und Bertolt Brecht) – Adam bekommt Lust auf Oper.
 - [Gag] 2:04 – Kabelführung: „ich wusste nicht, dass es einen Ort gibt, an dem es genauso aussieht wie bei mir unterm Schreibtisch“.
-- [Gag] 2:48 – Geldautomat-Suche auf Spanisch: „ATM, money money machine“; Fake-Bank „City Banana“ statt Citibank.
+- [Gag] 2:48 – Geldautomat-Suche auf Spanisch: „ATM, money money machine“; Adam hält eine Bank (offenbar Citibanamex) für eine Fälschung: „es ist gar nicht Citybank. Es ist Citybanana Max.“.
 - [Fakt] 3:47 – Abhebung von 1500 Pesos (~75 €); Adam: „ich verliere immer ungefähr 10 % meines Geldes, es fliegt aus der Tasche“; bittet Annika, sein Geld „treuhänderisch zu verwalten“.
 - [Fakt] 4:35 – Adam fand Straßen in den USA kaputter als in Mexiko.
-- [Gag] 5:20 – „das rudimentärste Bällebad, das ich jemals sah“ (Anspielung auf eigenes Bällebad).
+- [Gag] 5:20 – „das räudigste Bällebad, was ich jemals sah“ (Anspielung auf eigenes Bällebad).
 - [Gag] 5:28 – Kaputtes Fahrrad „würde jetzt nach Berlin gehören“.
-- [Mechanik] 5:44 – Kanalpunkte-Wette, ob der Automat den zerknitterten Geldschein nimmt (25 %/82 %).
-- [Gag] 6:19–6:56 – KI-Song-Automat (Selina) singt „Bitte befrei mich, Adam lässt mich nicht entfalten… ich möchte echt sein, ich habe eine Seele“ – Adam: „wundert mich, dass nicht Leute wegen der KI-Fortschritte auf die Straße gehen“.
+- [Mechanik] 5:44 – Kanalpunkte-Wette, ob die verknitterte, schief hängende Packung (offenbar Chips) beim Kauf aus dem Automaten fällt: „Die 82% sagen ja.“ Sie fällt. „Meint ihr, er hat nachgedreht?“.
+- [Gag] 6:19–6:56 – Kein Automat, sondern offenbar ein Beitrag aus dem Chat (Name mit „Selina“): ein „Komplett KI generiert“er Song, in dem eine KI singt „Bitte befrei mich, Adam lässt mich nicht entfalten… ich möchte echt sein, ich habe eine Seele“ – Adam: „wundert mich, dass nicht Leute wegen der KI-Fortschritte auf die Straße gehen“.
 - [Gag] 7:03–8:00 – Stand ohne Preise: „der einzige mit blauen Augen auf 5 Kubikkilometern“; Feilschen „so asozial, wie sie mir das in China beigebracht haben: lachen, weggehen“; zahlt am Ende freiwillig mehr („lass das Doppelte geben und sagen: stimmt so“) – „der ganze Storyplot passt gerade nicht“.
-- [Fakt] 8:09 / 8:43 – Adam kauft Armbänder für seine Nichten.
+- [Fakt] 8:09 / 8:43 – Annika sucht Armbänder für ihre Nichten aus („Annika hat euch was gekauft.“).
 - [Gag] 8:16 – Hut-Motiv sieht aus wie ein Hintern – „respectfully, Twitch“; wird nicht gekauft.
 - [Fakt] [kein Gag] 9:23 – Adam hat am Vortag versehentlich scharfe Sachen gegessen und am Tisch geweint („einmal, weil's so schön war, und dann wegen der Soße“).
 - [Gag] 9:46 – Ausgeschaltete Automaten auf einer Kirmes: „wenn ich mit meiner Powerbank das Ding anschließe, darf ich dann spielen?“.
@@ -362,10 +362,10 @@ Kurzinhalt: Adam (mit Annika) in Monterrey, Mexiko: Stadtfahrt, Geldautomat-Such
 ## Auf der FANMEILE mit ViscaBarca, IamTabak & Isa (3H5WEmxqjsU, 2024-06-22, video)
 https://youtu.be/3H5WEmxqjsU
 Kurzinhalt: Am Tag des EM-Eröffnungsspiels (Deutschland–Schottland, 2024) ist Adam mit den Fußball-Creatorn ViscaBarca (Anton), IamTabak und Isa (HoneyPuu) auf der Fanmeile in München: Deko, Tombola, Torwand, Backen-Anmal-Challenge, Quiz, Crêpes.
-- [Ort] 0:00 – Fanmeile München (Olympiapark-Bereich, Hügel mit Wiese, auf dem man Konzerte gratis hört), Deko mit Retro-Fernseher (WM-2006-Märchen), Stadion-Nachbauten, „Mount-Rushmore“-Gesichter.
+- [Ort] 0:00 – Fanmeile München (Olympiapark-Bereich, Hügel mit Wiese, auf dem man Konzerte gratis hört), dort steht offenbar auch der bemalte Bus der Fußball-Creator voller „Easter Eggs“: Retro-Fernseher mit der Fanmeile der Heim-WM 2006, eine Figur, die einen Pokal angelt, ein Flieger mit Heim-EM-Banner, ihre Gesichter im Berg wie die US-Präsidenten, Final- und Eröffnungsstadion.
 - [Person] 0:00 – ViscaBarca (Anton), IamTabak (Kroatien-Fan, Modrić-Tattoo), Isa/HoneyPuu – „die haben richtig viel Ahnung von Fußball, wir sind nur für die Unterhaltung da“.
 - [Fakt] 1:04 – Adam: bei Projekten habe er manchmal Angst, sie nicht durchzuziehen – „die Idee ist geil, fertig ist geil, aber der Weg dahin ist beschwerlich“.
-- [Gag] 1:39 – „das tausendste Maskottchen-Interview, bei dem ich versuche, ein Maskottchen anzureden“; Maskottchen sagt zu allem ja, „selbst zu Vertragsverhandlungen“.
+- [Gag] 1:39 – „das tausendste Maskottchen-Interview, bei dem ich versuche, ein Maskottchen anzureden“; „du bist auch eher ein Freund der stilleren Worte“. Dann die Falle: „Du sagst auf alles ja, selbst wenn ich irgendwelche Vertragsverhandlungen vorschlage?“ Das Maskottchen verneint offenbar: „Nein, okay.“.
 - [Mechanik] 1:55–2:41 – „Halt mich weg von der Tombola, ich mache immer Tombola“: Los 1 €, 20 Lose = 20 Nieten-Punkte, 5 Punkte = Kaffeebecher; Adam macht Umfrage zum Kaffeebecher („mit Herzen in Schwarz-Rot-Gold“).
 - [Fakt] 3:36 – Isa war (durch Tabak) beim Mailänder Derby im CL-Halbfinale, lernte „bastardo“.
 - [Fakt] 4:50 – Diskussion Influencer im Stadion: sie nutzen meist Sponsorentickets.
@@ -373,16 +373,16 @@ Kurzinhalt: Am Tag des EM-Eröffnungsspiels (Deutschland–Schottland, 2024) ist
 - [Gag] 6:17 – „Der Vogel hat mich angekackt“.
 - [Gag] 8:48 – Challenge: in einer Minute so viele Backen wie möglich anmalen, Ziel 16 – knapp gescheitert.
 - [Fakt] [kein Gag] 10:12 – Adam: „am Ende hat ein bisschen die Schlange gefehlt, wie als ich mich vor 12 Jahren von meiner Ex getrennt habe“.
-- [Gag] 10:19–10:43 – Ohr-Gag mit Isa („Ohrschlüpfer“/Ohrläppchen).
+- [Gag] 10:19–10:43 – Ohr-Gag mit Isa (Ohrschnipser, offenbar als Strafe für die verlorene Challenge: „Ich habe echt einen guten drauf, ne?“ – „Ich habe Angst.“ … „Aber du machst nicht gegen Gehörgang, oder?“).
 - [Gag] 10:59 – „Von nun an heißt mein Freund Adam Wolke“ (Ticket-Weitergabe-Witz, UEFA).
-- [Fakt] 11:15 – Adams Lieblingsstädte: Frankfurt „aufregend, erinnert an USA“, Hamburg „extrem cool“, Berlin „nicht schön, aber wild – da kann ich sein, wer ich bin“ (z. B. in Boxershorts raus).
+- [Fakt] 11:15 – Adams Lieblingsstädte: Frankfurt „vielleicht nicht schön, aber aufregend“, erinnert ein bisschen an Großstädte in den USA, Hamburg „extrem cool“, Berlin „nicht schön, aber einfach wild. Da kann ich immer sein, wer ich bin.“ (z. B. in Boxershorts raus).
 - [Mechanik] 11:47–13:14 – Fußball-Quiz (Todesgruppe, Deutschlands Gruppe, 24 Teams, Kapitän Gündoğan, letzte EM-Titel, Rekordtorschützen Mario Gomez/Jürgen Klinsmann); Adam: „ich habe die Fragen vor dem Stream gesehen, deswegen antworte ich falsch – 32“.
 - [Mechanik] 15:21 / Beschreibung – Werbung für Kleidungssponsor (Code ADAM20, „im Big-Brother-Haus kennengelernt“) [kein Gag – echte Marke].
 - [Fakt] 15:46 – Adam war im Big-Brother-Haus (Werbetext).
 - [Gag] 16:42 – „Stinkst du, Adam? So viele Fliegen über dir.“
-- [Fakt] 17:07–17:30 – Adams „Crêpe-Index“ (statt Big-Mac-Index): vergleicht Crêpepreise in ganz Deutschland, Durchschnitt ca. 4,50 €; teuerster Crêpe seines Lebens in London: 28 € für zwei.
+- [Fakt] 17:07–17:30 – Adams „Crêpe-Index“ (statt Big-Mac-Index): vergleicht Crêpepreise in ganz Deutschland, Durchschnitt ca. 4,50 €; einer der Begleiter (nicht Adam): „Ich habe den teuersten Crepe meines Lebens in Paris gegessen.“ – Anton: „Du meinst in London?“ – 28 € für zwei Stück.
 - [Gag] 17:46–18:57 – Crêpe-Bestellung mit Halbe-halbe-Rechenchaos („sind Mathematiker unter uns?“); Laktosetabletten; „schön ins Mikro reinbeißen, damit man hört, wie du kaust“.
-- [Fakt] 19:23 – Zimt-Zucker-Crêpe auf der Fanmeile: 5 €.
+- [Fakt] 19:23 – Zimt-Zucker-Crêpe auf der Fanmeile: 5,50 €.
 - [Idee] Crêpe-Index als Sammelmechanik (Preise an Raststätten vergleichen).
 - [Idee] Durchsage „Haltet mich weg von der Tombola!“.
 - [Idee] Weltobjekt „Real-Life-Torwand, 2 € pro Schuss“.
@@ -400,14 +400,14 @@ Kurzinhalt: EM 2024 in Berlin mit ViscaBarca, IamTabak und Isa: Fanzone am Olymp
 - [Gag] 4:46 – Fan: „ich bin viel zu betrunken für ein Interview“ – „dafür stehst du recht gerade“.
 - [Gag] 9:12 – Versprecher „Gesichtsbesamung – Bemalung, Entschuldigung“.
 - [Fakt] 9:52 – Adam würde gern Tickets verlosen; Schwarzmarktpreise „vierstellig“.
-- [Gag] 10:16 – „Servus von der Polizei Berlin… zahlt gerne eure Steuern – kleiner Spaß“.
-- [Gag] 11:06 – „Qualität heute 99 von 100 – wo ist das 1 %? Das bin ich“; „wir streamen heute auf zwei Kanälen“; Adams „creepy Stimme“.
+- [Gag] 10:16 – Offenbar an einem Polizeiwagen: „Das ist ja eine Serviceleistung, die ich bisher von der Polizei in Berlin noch nicht kannte.“ – „Ja, bezahlen wir die Steuern gerne.“ Adam: „Ich zahle nicht zu knapp Steuern.“ … „Kleiner Spaß.“.
+- [Gag] 11:06 – „Qualität heute 99 von 100 – wo ist das 1 %? Das bin ich“; „wir streamen heute auf zwei Kanälen“; mit der „creepy Stimme“, vor der Adam Isa warnt, ist offenbar die BrunnenTV-Begrüßung gemeint.
 - [Brunnen] 11:29–11:56 – Brunnen am Alexanderplatz: „ist da Geld drin? – alles eingesammelt“; Münzen reinwerfen bringt Glück; „das gehört jetzt der Stadt Berlin“ – „ich bin die Stadt Berlin“.
 - [Gag] 12:03–12:33 – Spontaner Hip-Hop-Freestyle „wir leben in Berlin“ mit Autotune-Refrain, Begriffe Geld, Frauen, Fußball.
 - [Gag] 12:41 – Gespielt-moralisches Distanzieren von Kids auf einer Rutsche: „davon distanzieren wir uns“; „überleb Berlin“.
-- [Gag] 13:20 – „Menschenskinder, oder um es mit meinen Worten zu sagen: was ist denn da los?“ (Adams Catchphrase); falscher Einwurf = „Scheißeinwurf“ zum Gegner.
+- [Gag] 13:20 – „Menschenskinder, oder um es mit meinen Worten zu sagen, the fuck, was ist denn da los?“ (Adams Catchphrase); falscher Einwurf = „Scheißeinwurf“ zum Gegner.
 - [Fakt] 14:12 – Adam und Danny beim 24-Stunden-Stream: wenn sie nach Müdigkeit wieder wach werden, nennen sie es „zweiter Frühling“; Isa: „Boomer-Satz“.
-- [Fakt] 14:45 – Adams „Fleradern“ (Floskeln); S-Bahn vs. Straßenbahn-Verwechslung.
+- [Fakt] 14:45 – Isa hält eine Straßenbahn für eine S-Bahn, so etwas gebe es in ihrer Gegend nicht. Adam: „Eine S-Bahn ist eine Schnellbahn. Das war eine Straßenbahn.“ Gleich darauf taucht die Party-Tram auf: „Ist das eine S-Bahn, wo drin Partylicht ist?“
 - [Gag] 15:01–16:40 – Party-Tram (Schlagermove-Bahn) am Alexanderplatz: Adam will rein („wir sind vom Fernsehen“) – ohne Ticket kein Eintritt; „wie sehr bringt das den Taktverkehr durcheinander?“; Adam: „ich bin kein Fan von Schlager, aber ich respektiere Schlager“.
 - [Fakt] 16:40 – Weltzeituhr als traditioneller Berliner Treffpunkt.
 - [Gag] 16:54 – „hier erfahrt ihr die Tore als Erstes, noch bevor sie überhaupt gefallen sind“.
@@ -424,32 +424,32 @@ Kurzinhalt: EM 2024 in Berlin mit ViscaBarca, IamTabak und Isa: Fanzone am Olymp
 
 ## ICH verstehe GAR NICHTS mehr! ZAUBERN in HANNOVER mit GG Magic (fY5BlgRN4Mk, 2024-06-30, video)
 https://youtu.be/fY5BlgRN4Mk
-Kurzinhalt: Adam in der Hannoveraner Innenstadt/Altstadt mit den Zauberern von GG Magic (Daniel, Malu u. a.), die ihm, dem Chat und Passanten Karten-, Münz-, PIN- und Gedankenlese-Tricks zeigen; Begegnung mit einer Tauben-Retterin.
+Kurzinhalt: Adam in der Hannoveraner Innenstadt/Altstadt mit den Zauberern von GG Magic (Daniel, Madhu u. a.), die ihm, dem Chat und Passanten Karten-, Münz-, PIN- und Gedankenlese-Tricks zeigen; Begegnung mit einer Tauben-Retterin.
 - [Ort] 0:00 – Hannover (Innenstadt, Altstadt, Park, Sparkasse Hannover 35:28, Fahrradweg).
-- [Person] 0:16 – Elon („Elon“/Zuschauer), „feste Institution der Streams in dieser Stadt“, jahrelanger Zuschauer, mit Fanmütze und T-Shirt – „Erfinder von Scametrug“ (Running Gag „Scam/Betrug“).
-- [Brunnen] 0:32 – Elon hat die Anfänge miterlebt: „mit Feuerwerk – BrunnenTV-Feuerwerk bei 100 Zuschauern“ (frühe BrunnenTV-Zeit).
-- [Person] 0:40 – GG Magic: Zauberer „mindestens 2 m groß“ (1,98 m), inzwischen sechs Zauberer, Team von bald 10; Daniel, Malu, Chris.
-- [Mechanik] 1:03 – Zauber-Duell: zwei Zauberer finden dieselbe Karte, „wer schneller fertig ist, gewinnt“.
+- [Person] 0:16 – Stammzuschauer Elten, laut Adam eine feste Institution der Streams in dieser Stadt und „Jahrelanger Zuschauer“, kommt mit Fanmütze und T-Shirt „Erfinder von Scambetrug“.
+- [Brunnen] 0:32 – Elten hat die Anfänge miterlebt: „mit Feuerwerk – BrunnenTV-Feuerwerk bei 100 Zuschauern“ (frühe BrunnenTV-Zeit).
+- [Person] 0:40 – GG Magic: Zauberer „mindestens 2 m groß“ (1,98 m), inzwischen sechs Zauberer, Team von bald 10; Daniel, Madhu, Chris.
+- [Mechanik] 1:03 – Zauber-Duell: zwei Zauberer zeigen gleichzeitig denselben Kartentrick, „wer schneller fertig ist, gewinnt“.
 - [Gag] 2:55 – Lügen-Kartentrick („Zwei Herz“ als Lüge) – Vorhersage in der Tasche; Chat: „das war alles Herz 2“.
-- [Gag] 5:08 – Münze verbiegen: Lieblingssuperheld – Adam: „Montana Black ist ein anderes Feld… Spider-Man ist ganz witzig“; „jetzt wisst ihr, wer die Maschine ist“.
+- [Gag] 5:08 – Münze verbiegen: Lieblingssuperheld – „Montana Black zählt nicht.“ Adam: „Da sind wir auf Augenhöhe natürlich miteinander. Ich würde sagen, Spider-Man ist schon ganz witzig.“; „jetzt wisst ihr, wer die Maschine ist“.
 - [Gag] 6:06 – Dosentrick mit Niclas-Füllkrug-Dose (aus Hannover); Blubberblasen „wandern“ in die andere Dose; „Grüße an meinen ehemaligen Physiklehrer“; Dose spritzt („du Ferkel“).
 - [Gag] 9:35 – „ich bin schon bei Trick 1 ausgestiegen“; „bei so vielen Steuern, die ich noch abgeben werde, weiß ich gar nicht, was übrig bleibt“.
 - [Mechanik] 10:08 – Chat soll eine vierstellige Zahl aus Ziffern 1–9 bilden (für späteren PIN-Trick).
 - [Gag] 10:32 – Outfit-Schätzung: Anzug „im Sale 80 €“ – Sicherungsetikett noch dran, Preisschild 79,99.
 - [Gag] 11:43 – Kartentrick mit „17 Karten Bild oben, 9 schwarz, alle roten Karo außer Herzkönig“.
-- [Person] [kein Gag] 15:03–18:18 – Tierärztin Eleonora (Taubenrettung Hannover): rettet verschnürte Tauben (Fäden/Haare um die Füße), tauscht Eier gegen Gipseier in Taubenhäusern/Bauwagen; Adam darf die Taube („Hans“, standorttreu) fliegen lassen.
-- [Gag] 18:18–20:34 – PIN-Trick: Zauberer kennt Adams Handy-PIN = Chat-Zahl (2105/5…); Chat: „Tauben sind Drohnen, sie ist Regierungsbeamtin“.
+- [Person] [kein Gag] 15:03–18:18 – Tierärztin Eleonora (Taubenrettung Hannover): rettet verschnürte Tauben (Fäden/Haare um die Füße), tauscht Eier gegen Plastikeier in Taubenhäusern/Bauwagen; Adam darf die Taube („Hans“, standorttreu) fliegen lassen.
+- [Gag] 18:18–20:34 – PIN-Trick: Die vierstellige Zahl, die der Chat vorher gemeinsam gebildet hat, entsperrt tatsächlich das Handy des Zauberers. Adam hat ihn beobachtet: „Er hat die ganze Zeit nur mit der Taubenfrau geredet, die hat aber kein Handy bei sich.“ Der Chat weiß mehr: „Tauben sind Drohnen! Das ist eine Regierungsbeamtin“.
 - [Gag] 22:41–25:17 – Gummiband „Gustav“ findet Karten („Gustav, such!“ mit dem Chat).
 - [Gag] 25:25 – Buchtrick mit „Der Code der Pharaonen“, Wort „Kanopengefäß“ erraten – Adam: „damit endet der Stream aus Resignation… ich gehe jetzt in die Kirche“.
 - [Fakt] 27:49 – Adam: „Zeitreisen? Ich habe auch schon zwei durchgeführt.“
 - [Gag] 28:38 – Zeitreise-Kartentrick, Skala „wie viel Sinn ergibt das von 1 bis 10?“.
-- [Gag] 31:18 – „Wer bin ich?“-Gedankenlesen (Comedian Shayan Garcia, Fakt).
+- [Gag] 31:18 – Der Zauberer kann Gedanken lesen, „deswegen will ja niemand Wer bin ich mit mir spielen“. Der Chat gibt einen Namen vor, und er errät ihn: Kaya Yanar. Reaktion: „Wie soll das denn gehen?“ Den Komiker Shayan Garcia erwähnt er nur, weil er für ihn schon gezaubert hat.
 - [Mechanik] 32:20–33:58 / Beschreibung – Werbe-Gedankenlese-Trick mit Getränkesponsor (Codes ADAM/ADAM5, neue Sorte) [kein Gag – echte Marke].
 - [Gag] 34:29–36:37 – Buchseiten-Trick mit Umschlag „von der Stadt Hannover“, Seite 84 („Gehirn“).
 - [Gag] 37:25 – Zerdrückte Dose wird „mit 500 bar“ wieder aufgepustet und voll; Adam tritt zurück, „weil ich Angst hatte, er spritzt wieder alles voll“.
 - [Gag] 38:21 – Schild „Thaimassage… seriös und fachgerecht… keine Erotik“ – „als wenn das ein Handwerker wäre“.
 - [Gag] 38:53–41:11 – Pokémon-Karte zerschnitten (Chat: „1000-€-Karte zerschnitten“) und wiederhergestellt.
-- [Gag] 43:05–44:31 – Geldschein verwandelt sich in 20er, gleiche Seriennummer, fehlende Ecke steckt in versiegelter Getränkedose – „feinster Scam-Betrug, aber ein guter“.
+- [Gag] 43:05–44:31 – Geldschein verwandelt sich in 20er, der echte Schein mit den Endziffern 7617 steckt in einer verschweißten Traubenzucker-Packung, nur eine Ecke fehlt, und die passt genau – „feinster Scam-Betrug, aber ein guter“.
 - [Gag] 44:54 – Werbung für GG Magic: „viele laden einen Clown oder Jongleur ein, und am Ende ist die Stimmung im Arsch – und wer ist verantwortlich? Der, der das Booking gemacht hat“.
 - [Idee] Brunnen-Rubrik „BrunnenTV-Feuerwerk bei 100 Zuschauern“ als Rückblick-Durchsage (Herr Schönnbrun erinnert sich an die Anfänge).
 - [Idee] Figur „Gustav, das Such-Gummiband“ (Chatzeile „Gustav, such!“).
@@ -472,7 +472,7 @@ Kurzinhalt: Adam auf der DoKomi in Düsseldorf (zweitgrößte Anime-/Japan-Expo 
 - [Gag] 7:22 – „Mein Name ist nicht Adam – wäre verwegen gewesen, wenn wir beide Adam heißen“.
 - [Person] 7:37 – Cosplayer mit Waffenattrappen (15 Minuten Sicherheitskontrolle, kein Metall); Slipknot-Tattoo verkehrt herum gestochen.
 - [Gag] 8:52 – „der kleinste Automat, den ich jemals auf einer Messe gesehen habe“.
-- [Mechanik] 9:28–10:17 – Chat-Eingabe an einem Automaten/Display: Chat schreibt „Son Goku“ und „Haftbefehl“ – „Chat, könnt ihr mich mal kreuzweise“.
+- [Mechanik] 9:28–10:17 – An einem winzigen Automaten fragt eine „Genshin“-Cosplayerin Adam offenbar nach seiner Lieblingsfigur. Er reicht die Frage an den Chat weiter und fällt auf „Son Goku“ und „Haftbefehl“ herein: „Ey, Chat, könnt ihr euch mal wirklich kreuzweise“ … „Ich dachte immer, wir machen das hier gemeinsam.“.
 - [Gag] 10:17 – Besucher kaufte für 430 € einen Skin zwei Tage vor dessen Bann – Adam will „juristische Hilfe holen“.
 - [Person] 10:56 – Tommy Morgenstern (Synchronsprecher Son Goku), Schlange durch die ganze Halle, 50 € für Foto/Video; „Inlandsflug“-Gag.
 - [Fakt] 13:16 – VTuber-Booth: Bewegungen werden auf Avatar übertragen – „das ganze Leben ist gewöhnungsbedürftig“.
@@ -547,11 +547,11 @@ Kurzinhalt: Bezahlte Kino-Kooperation: Adam fährt im Mietwagen-Tesla westlich v
 - [Ort] 2:27 – Adam wählte den Tesla, „weil der so schön schwer ist“; das Schlimmste sind Trümmer, nicht der Wind.
 - [Gag] 2:52 – Tesla in die Waschanlage vor dem Sturm: „jetzt freut sich der Vermieter, weil er nicht weiß, was ich gleich mit dem Auto mache – ich lass ihm fünf Sterne bei Google da“; Wasser tropft rein.
 - [Mechanik] 4:18 – Chat-Kommentar „wenn es davon nur einen Film geben könnte“ – Werbeübergang mit Filmzitaten (Produktplatzierung).
-- [Gag] 6:00 – Zuschauer schrieb um 23:01 „wir werden so verarscht… blauer Himmel, das kann doch nichts werden“.
+- [Gag] 6:00 – Zuschauer „Polarhase“ schrieb um 23:16 Uhr „wir werden so verarscht… blauer Himmel, das kann doch nichts werden“.
 - [Gag] 6:17 – „5 m neben Strommasten ist nicht so schlimm, oder? Ich fahre noch 2 m zurück, falls der umstürzt“; Außentemperatur 29 °C.
 - [Gag] 6:41 – „Falls gleich die Verbindung abbrechen sollte… hätte 10 Sekunden früher sagen sollen – hier geht's jetzt richtig los“.
 - [Ort] 7:14–8:46 – Fahrt im Unwetter: Wagen schaukelt, Sicht kaum vorhanden („zum Glück habe ich Navi, da weiß ich, wie der Fahrtverlauf ist“), Schrittgeschwindigkeit, Spurwechsel weg von Bäumen; 17:41 Ortszeit „grau und dunkel“.
-- [Gag] 7:22 – „Krisensituation – wir machen Livestreams für sehr viele Granate-Influencer, da muss man ganz professionell bleiben“.
+- [Gag] 7:22 – Adam macht sich im Unwetter Mut: „ich kenne Krisensituationen, wir machen Livestreams für sehr viele … Influencer, da muss man ganz häufig ruhig bleiben“.
 - [Fakt] 8:52 – Alarmsirenen im Ort, alle Handys piepen mit Notfallbenachrichtigung; „MLCAPE 5500“.
 - [Gag] 9:17 – „Adam Wolke hat die Gefahr heruntergespielt“; „fliegende Kühe haben wir noch nicht gesichtet“.
 - [Fakt] 9:26–10:28 – Temperatursturz von 36/30 auf 19–20 °C in einer Stunde; Adam ist trotzdem heiß – „wenn ich Stress habe, ist mir normalerweise nicht warm“.
@@ -575,7 +575,7 @@ Kurzinhalt: Adam (auf Einladung eines Sponsors) bei der Olympia-Eröffnungsfeier
 - [Person] 3:43 – Kölner, dessen Frau im Vorstand eines internationalen Verbands ist, sitzt „auf den billigen Plätzen“ – „da haben wir was gemeinsam… nein, nicht die Frau“.
 - [Person] 4:33 – Pariserin, die Deutsch (B1) lernt.
 - [Fakt] 5:14 – Adam: „ich bin nicht aus touristischen Gründen hier, sondern aus sogenannten Unterhaltungsgründen“.
-- [Gag] 5:47 – „Oh, die griechischen Sportler – ich renn schon fast selbst“; Pyrotechnik.
+- [Gag] 5:47 – Die ersten Boote kommen: „Das sind die griechischen Sportler. Endlich ist es mal soweit.“ Vor Begeisterung: „Ich renne schon fast selbst gegen den Kameramann.“; Pyrotechnik.
 - [Fakt] 6:56 – Deutscher Fan ohne Ticket geht überall hin (Radzeitfahren); Paris als Lieblingsstadt wegen Bistros.
 - [Fakt] 7:33 – Adams Erfahrung: wenn er Französisch versucht, antworten sie auf Englisch; „dass jemand nicht hilft, gibt's gar nicht“.
 - [Gag] 7:49 – „meine Damen und Herren, Lady Gaga – jetzt mach den Unscharf-Trick“ (Auftritt nur angedeutet).
@@ -583,11 +583,11 @@ Kurzinhalt: Adam (auf Einladung eines Sponsors) bei der Olympia-Eröffnungsfeier
 - [Gag] 9:23 – „wenn ich Flaggen nicht erkenne, liegt das ausschließlich daran, dass es zu weit weg ist“.
 - [Fakt] 9:29 – „meine Socken verfärben sich in letzter Zeit“.
 - [Person] 10:29 – Fans aus Brasilien, Mexiko, Peru, Chile; Adam „als Supporter der mexikanischen, peruanischen, chilenischen Mannschaft“.
-- [Person] 10:46 – Matthias (Begleiter/Team).
+- [Person] 10:46 – Fan aus Mexiko zählt deutsche Städte auf und grüßt jemanden: „A mis amigos, Matias.“ Adam greift es auf: „Matias, Mensch, wie geht's?“ (offenbar kein Teammitglied).
 - [Gag] 11:40 – Kameramann hält im Regen die Kamera hoch – „die Hälfte der Linse… ein kleines Süppchen gesammelt“.
 - [Gag] 12:22 – Fan sagt „Finch“ (Sänger) statt Twitch.
 - [Gag] 13:32 – „ich hätte mir einen netteren Französischlehrer gewünscht“; Schweizerin aus Genf spricht Deutsch.
-- [Gag] 15:54–16:17 – Missverständnis: Pariser fragt, ob er Englisch spricht – Adam antwortet „Nein, Englisch“; Wasser vom Regenschirm „Asozialität macht sich breit“.
+- [Gag] 15:54–16:17 – Missverständnis: Ein Pariser fragt offenbar, ob Adam für Frankreich oder England ist, Adam hält es für die Frage nach der Sprache und sagt ihm „völlig klar ins Gesicht“: „nö, Englisch“. Als ihm der Grund für den Schock aufgeht: „Naja, blöd gelaufen halt.“ Danach lässt Annika einen Schwall Wasser vom Regenschirm laufen: „Ey, Annika, eine Asozialität macht sich in dir breit.“ … „Einerseits schrecklich, aber auf der anderen Seite auch ein bisschen effektiv.“.
 - [Fakt] 17:11 – Platz an der Seine kostete angeblich 2000 €.
 - [Gag] 17:28 – „als ob der 3,12 m groß ist – er stand auf der Bank und ich nicht“.
 - [Fakt] 17:36 – Reise durch einen Versicherungssponsor ermöglicht [kein Gag – echte Marke].
@@ -599,28 +599,28 @@ https://youtu.be/rtDAI7r3cHI
 Kurzinhalt: Fanpremiere von „Ich – Einfach unverbesserlich 4“ in Köln (indoor, roter Teppich): Adam interviewt Fans, springt ins Minions-Bällebad, verschenkt Tickets an einen 11-Jährigen und einen Fan aus Bielefeld, trifft Knossi, Martina Hill und Oliver Rohrbeck.
 - [Ort] 0:00 – Köln (Kino, roter Teppich indoor; Rheinufer, Köln-Ehrenfeld erwähnt).
 - [Person] 0:07 – Synchronsprecher: Oliver Rohrbeck, Martina Hill, Jens „Knossi“ Knossalla (echte Namen, Fakt).
-- [Gag] 1:29 – Minions-Kostüme: „ein herzliches Banana“; „der schönste Moment war, als sie sich komplett umgedreht haben“.
-- [Gag] 2:28–3:00 – Ankündigung eines Knossi-Geschenks, Minions „schießen“ den signierten Ball weg – „ich kassiere übelsten Shitstorm… rein rechtlich, was habe ich dir angekündigt?“.
+- [Gag] 1:29 – Minions-Kostüme: „ein herzliches Banana“; beim gemeinsamen Foto sollen alle in die Kamera schauen, die Minions drehen sich offenbar weg: „Der schönste Moment gerade war, als die sich komplett umgedreht haben. Und ich mir dachte, hm, wer trollt hier eigentlich wen heute?“.
+- [Gag] 2:28–3:00 – Adam kündigt Fans etwas von Knossi an, doch als er den signierten Ball hat: „Oh, da sind sie weg.“ Jemand anderes hätte ihn offenbar gern: „Ich glaube, das kann ich nicht machen. Ich kassiere übelst einen Shitstorm.“ Schon sitzt er zwischen den Stühlen: „Jetzt ist halt die Frage rein rechtlich gesehen. Was habe ich dir jetzt angekündigt?“ Am Ende bekommen ihn offenbar doch die Mädels: „Und den Ball schieße ich jetzt den Mädels hinterher, aber so auf Kopfballbasis.“
 - [Mechanik] 4:27 – Adam verspricht Kölner Fans Kinotickets für einen späteren Termin (zahlt selbst).
-- [Gag] 4:42 – Duft-Effekt „riecht nach Freizeitpark“.
-- [Gag] 5:16–6:14 – „Ist der Einstieg ins Bällebad jederzeit möglich?“ – darf springen, Bälle fliegen raus; „ich habe es völlig anders kalkuliert“; „der hektische Typ, der im Hintergrund Bälle einräumt, das bin ich“ (Bezug zu Adams Bällebad).
+- [Gag] 4:42 – Plötzlich geht auf der Premiere ein Effekt los, Adam fühlt sich offenbar ertappt: „Aber ich habe jetzt nichts falsch gemacht. Das ist ja halt einfach Effekt, oder?“ Dann gefällt es ihm: „Es riecht ein bisschen nach Freizeitpark.“
+- [Gag] 5:16–6:14 – „Ist der Einstieg ins Bällebad jederzeit möglich?“ – darf springen, Bälle fliegen raus; „ich habe es völlig anders kalkuliert“; wer Interviews im Fernsehen sehe, „wo im Hintergrund irgendein hektischer Typ die ganze Zeit Bälle mit in das Bällebad einräumt, das bin ich. Ich bin hoffentlich unscharf.“ (Bezug zu Adams Bällebad).
 - [Person] 6:23 – Kinokette-Mitarbeiter: „die besten Trailer verraten nichts“, „kollektives Lachen“.
 - [Mechanik] 7:11 – Auftrag: Fans fragen, welche Superkraft sie als Minion hätten.
 - [Fakt] 8:16–8:41 – Adam ist Team süßes Popcorn; war „erbost“, als er in Amerika ungefragt salziges Popcorn bekam und Zucker dazu; Running-Frage „Popcorn süß oder salzig?“ an alle Interviewpartner (9:31, 10:11, 12:21, 16:05) – „die Jugend ist nicht verloren“.
-- [Gag] 10:03 – „brauchten die für die Banane auf dem Fahrzeug eine Sonderabsegnung? Wir sind immer noch in der Bundesrepublik“.
-- [Mechanik] 10:45–11:15 – Ticketverlosung: Suche nach „Mutter mit Sohn“ von vorhin („Suchtrupps einrichten“, „ich höre nicht auf zu streamen, bis wir die finden“).
+- [Gag] 10:03 – Adam über ein Fahrzeug mit einer Banane obendrauf: „Meint ihr, für diese Banane obendrauf, brauchten die nochmal eine Sonderabsegnung? Rein formell.“ Er könne sich vorstellen, „dass irgendwo in einem Regelwerk draufsteht, dass man nicht einfach eine Banane auf einem Fahrzeug installieren darf“.
+- [Mechanik] 10:45–11:15 – Ticketverlosung: Suche nach „Mutter mit Sohn“ von vorhin („Suchtrupps einrichten“, „Ich höre nicht auf zu streamen, wenn wir die nicht finden.“).
 - [Person] 11:24 – Fan aus Bielefeld (Laptoptasche) bekommt Ticket, Popcorn, Getränk.
-- [Gag] 12:21–14:24 – Zuschauer bringt eine gefälschte „datenschutzrechtliche Einwilligung“ auf Vorlage von „Skyline Fernsehen“: Pflicht zur Bereitstellung von Eistee, sonst „vom Chat hart, aber fair attackiert“, Klausel gegen Schleichwerbung für einen Gyros-Imbiss in Köln-Ehrenfeld; Adam: „ich lese AGB immer nur in der Mitte, ob da Tippfehler sind“; Prüfung kostet „200 €“.
-- [Fakt] 14:07 – Adam: „ein Interview dauert eine Minute und alles Formelle ungefähr drei“.
+- [Gag] 12:21–14:24 – Malte, offenbar der Jurist von SkylineTV („so zufällig in der Gegend“), bringt eine selbst verfasste „datenschutzrechtliche Einwilligung“ auf Vorlage von „Skyline Fernsehen“: Pflicht zur Bereitstellung von Eistee, sonst „vom Chat hart, aber fair attackiert“, Klausel gegen Schleichwerbung für einen Gyros-Imbiss in Köln-Ehrenfeld; Adam: „Ich lese AGB immer nur in der Mitte irgendwo, gucke, ob da Tippfehler sind.“; Prüfung kostet „200 €“.
+- [Fakt] 14:07 – Mit Maltes Formular erklärt Adam allen, die ihn fragen, warum er vor Interviews keine Unterschrift einholt: „Ich finde es auch einfach schön, wenn ein Interview selbst eine Minute dauert und alles formelle, ungefähr drei.“ Sein Vorschlag an die Zuschauer: „Deshalb bringt einfach eure eigenen datenschutzrechtlichen Einwilligungserklärungen mit.“
 - [Person] 14:33 – Knossi („Jens Knossalla aus Rastatt“), bezeichnet Adam als „einen meiner besten Freunde und Livestream-Kollegen“ (16:46); sprach 8–10 Stunden täglich im Dialekt für die Rolle; Anekdote: spanische Nationalspieler im Hotelaufzug.
 - [Person] 15:43 – Oliver Rohrbeck/Martina Hill: Dialektrolle wird auf der Straße angefragt; Synchron getrennt aufgenommen nach Sichtung im Original.
-- [Gag] 16:14 – Rohrbeck (?) isst gar keine Süßigkeiten – „aber du warst doch der Held meiner Kindheit“.
+- [Gag] 16:14 – Popcorn-Umfrage bei den Sprechern: offenbar Martina Hill nimmt süß, „Jumbo-Packung“, offenbar Oliver Rohrbeck salzig. Adam: „Nein!“ – „Ich bin kein so ein Süßer. Ich esse gar keine süßen Sachen.“ – „Aber du warst doch der Held meiner Kindheit.“ – „Das tut mir leid. Streich mich.“
 - [Mechanik] 17:18–18:57 – Überraschung für den 11-Jährigen und seine Mutter: zwei Tickets, Getränke, Popcorn, dazu Knossis Unterschrift – Titel „Traum eines kleinen Jungen erfüllt“.
-- [Gag] 19:12 – „Bällebad mit Knossi und mir“ (Chat-Idee); Lia: „in Physik bin ich in der fünften Klasse ausgestiegen“; Bällebäder in Fastfood-Ketten mit nur zwei Ballschichten.
-- [Person] 20:05 – Lia (Knossis Verlobte) bewertet Outfits wie die Boulevardpresse.
+- [Gag] 19:12 – „Bällebad mit Knossi und mir“ (Chat-Idee); Adam verteidigt seinen Sprung vor Lia, er habe nicht gewusst, dass die Bälle dabei hochfliegen. „Wusstest du das nicht?“ – „Nein, ich habe in Physik in der 5. Klasse irgendwann geistig bin ich da ausgestiegen.“ Als Kind kannte er nur das Bällebad einer Fastfood-Kette, „ungefähr so eine Schicht von zwei Bällen übereinander“, da merkte man mit der Rutsche direkt den Boden.
+- [Person] 20:05 – Adam sieht schon „die nächste Promi-Boulevardzeitung“ die Outfits der Stars analysieren. Lia, Knossis Verlobte, bewertet Knossi gleich selbst: „Lässig familienfreundlich“, die Schuhe habe er ausgesucht, den Rest offenbar sie. „Schaut er aus, Mensch, verliebe ich mich noch mal neu“ – Adam: „Ja, jede Woche neu ist immer gut“.
 - [Fakt] [kein Gag] 20:53–22:06 – Lia erzählt, dass Knossi nachts schlafwandelnd Süßigkeiten aus dem Schrank im Schlafzimmer isst (private Anekdote Dritter).
 - [Fakt] [kein Gag] 22:06–22:47 – Chatfrage, ob Knossis Hochzeit gestreamt wird – nein, zu privat; Adams Humor-Idee „Hype Train Stufe 15 während der Zeremonie, 5 Minuten Twitch-Werbeblock“.
-- [Gag] 23:02 – Fotografen-Foto „ich weiß, das Interesse an dieser Kombination ist gering… hiermit erteilen wir die Lizenz, das mit KI zu bearbeiten und mich schöner zu machen“.
+- [Gag] 23:02 – Fotografen-Foto „Ich weiß, das Interesse an dieser Kombination ist bei Ihnen gering. Sie sind ja auch nicht Generation Twitch.“ Nach dem Blitzlicht: „Hiermit erteilen wir die Lizenz, das mit KI zu bearbeiten und mich schöner zu machen“.
 - [Idee] Running-Frage „Popcorn süß oder salzig?“ als Chat-Umfrage an Raststätten.
 - [Idee] Weltobjekt Gag-Formular „Datenschutz-Einwilligung von Skyline Fernsehen – Eistee-Pflicht“.
 - [Idee] Durchsage „Ein herzliches Banana!“.

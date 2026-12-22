@@ -2,15 +2,15 @@
 
 ## Berchtesgaden (Lost Place Hotel, Obersalzberg) | 26.10.17 | komplette Aufzeichnung (jn-wmgW15JA, Stream 26.10.2017, hochgeladen 2017-12-02, Aufzeichnung 4:59:03)
 https://youtu.be/jn-wmgW15JA
-Kurzinhalt: Adam allein mit Selfiestick (ohne Guide, ohne Kameramann) in Berchtesgaden, ersteigert für 50 €. Rundgang vom Bahnhof durch den fast menschenleeren Ort (Läden ohne Namen, Brunnen, „Bier Adam“), Fakten-Sammel-Challenge bei Passanten; danach aus dem Hotelzimmer: Zuschauer-Werbespots für Guide-Städte und Einspieler vom Vortag, u. a. ein Lost-Place-Hotel am Obersalzberg.
+Kurzinhalt: Adam allein mit Selfiestick (ohne Guide, ohne Kameramann) in Berchtesgaden, ersteigert für 50 €. Rundgang vom Bahnhof durch den fast menschenleeren Ort (Läden ohne Namen, Brunnen, „Bier Adam“), Fakten-Sammel-Challenge bei Passanten; danach aus dem Hotelzimmer: Zuschauer-Werbespots für Guide-Städte und Einspieler vom Vortag, u. a. das verlassene Luxushotel Geiger in Berchtesgaden und der Obersalzberg.
 
 ### Teil 1 (0:00:00 – ca. 1:30:00)
 - [Gag] 0:00:39 – Begrüßung „Willkommen aus Berchtesgaden. Immer da, wo ihr mich hinschickt.“ – 50 € kamen zusammen „damit ich an den südlichsten Zipfel von Bayern fahre“; Adam ist schon vorgestern angereist.
 - [Ort] 0:01:00 – Startpunkt „wie immer der Bahnhof“ (Berchtesgaden Hbf).
-- [Person] 0:01:05 – CF fasst den Chat zusammen („sofern es qualitativ hochwertig ist“), Malte moderiert den Chat, Christine nicht da („volle Eskalation auch heute im Chat“); später kommt Christine aus dem McDonald's dazu (1:02:18).
-- [Ort] 0:01:28 – Herzenswunsch: Start bei „richtig kristallklarem Wasser“ (Gebirgsbach) – „da kann sich Frankfurt was von abgucken“, Frankfurt solle Bergwasser in den Main leiten.
+- [Person] 0:01:05 – CF fasst den Chat zusammen („sofern es qualitativ hochwertig ist“), Malte moderiert den Chat, Christine nicht da („volle Eskalation auch heute im Chat“); später schreibt Christine aus dem McDonald's, es dauere noch, bis sie dabei ist (1:02:18).
+- [Ort] 0:01:28 – Herzenswunsch: Start bei „richtig kristallklarem Wasser“ (Gebirgsbach) – „da kann sich Frankfurt was von abgucken“, Frankfurt solle sich auch „ein richtiges, schönes Bergwasser in den Main fließen“ lassen: „So wie Michael Jackson in Mineralwasser“ badet (Whisper: „wartet“).
 - [Mechanik] 0:01:58 – Stream mit drei Netzen; bestes Netz hier „motherfucking O2, und zwar mit Abstand“ – „Ein Glück, dass ich mir bei O2 einen Vertrag geholt habe“ (0:40:37: „das erste Mal, dass O2 am besten ist“). [Marke nur als Fakt]
-- [Gag] 0:02:54 – Chat: „Gibt es O2 noch?“ – „Ja, aber nur in Berchtesgaden … die haben den Mast direkt auf mein Hotel gepackt.“
+- [Gag] 0:02:54 – Chat: „Gibt es O2 noch?“ – „Ja, aber nur in Berchtesgaden. Also überall anders sind die insolvent gegangen.“ Den Mast hätten sie direkt vor sein Hotel gepackt.
 - [Person] 0:02:33 – Hotelzimmer gespendet von Chris 96/97/98 (Variante des Chris-Nicks).
 - [Gag] 0:02:30 – „Die Geschäfte schließen um 18 Uhr, das heißt, wir haben schönes Wüstenrot-Flair.“
 - [Gag] 0:03:30 – Chat: „Zeig mal eine Perspektive mit einer Wolke“ – „Da sind zwei Chemtrails und eine Wolke. Und damit meine ich natürlich nur mich.“ (Adam Wolke).
@@ -19,11 +19,11 @@ Kurzinhalt: Adam allein mit Selfiestick (ohne Guide, ohne Kameramann) in Berchte
 - [Gag] 0:05:26 – Neuer Begrüßungsspruch an Passanten: „Hallo. Ich streame in Full HD.“ (mehrfach; 0:32:48: „Ich muss mir das mal abgewöhnen. Das sagt ja den Leuten nichts.“); will den Satz auch international in mehreren Sprachen üben (0:08:37).
 - [Mechanik] 0:05:21 – „Livestalking“ auf skylinetv.live: Zuschauer sehen live, wo Adam gerade ist („wenn ihr euch fragt, bin ich jetzt mitgenommen worden oder nicht“).
 - [Mechanik] 0:05:37 – X-Cuts: 20 €, wenn Adam 20 Fakten über Berchtesgaden sammelt („40 % von dem, was für diesen Ort zusammengegangen ist“); Fortschritt in Prozent (4 %, 8 % …).
-- [Ort] 0:06:19 – Brücke aus „Lippi Hollo“ (Hörfehler, Film-/Serienkulisse); Berchtesgaden „häufig Filmkulisse“.
+- [Ort] 0:06:19 – Eine Brücke sieht aus wie die aus dem Gruselfilm „Sleepy Hollow“ (Whisper: „die brücke aus lippi hollo“). Adam spinnt weiter: Berchtesgaden sei sowieso „häufig filmkulisse“, „so auch für das“ Sleepy Hollow.
 - [Ort] 0:07:08 – Wasserfall in der Stadt, sehr laut – „So was würde ich mir gerne ins Wohnzimmer stellen. Zusammen mit diesem Haus.“
 - [Fakt] 0:07:23 – Nach Bamberg (zu laut an der Straße) Mikrofoneinstellungen „in einem aufwendigen Verfahren“ überprüft.
 - [Mechanik] 0:09:25 – Spenden: 2,14 € für Köln-Hahnwald (Brechplanet) – „Wohnsitze von unter anderem Stefan Raab“, eigener privater Wachdienst („nach fünf Minuten von der Privatwache rausgeschmissen“); MC Daddy Cologne 4 € für Hahnwald; 5 € für Pfaffenhofen an der Ilm.
-- [Gag] 0:10:00 – „Meister Proper hat für Adam an der Ampel gedrückt.“ (Ampelsignal kam ohne Drücken).
+- [Gag] 0:10:00 – Das Ampelsignal kommt, obwohl Adam nicht gedrückt hat: „Wer hat denn da für mich gedrückt? Vielleicht aus der Entfernung.“ (9:07) Elten weiß es: Meister Proper habe für Adam an der Ampel gedrückt.
 - [Ort] 0:10:29 – Hotel Bavaria, steiler Weg nach oben („falls ihr gerade am Essen seid, packt es kurz runter“).
 - [Ort] 0:10:59 – Kehlsteinhaus (zu weit, Weg seit Samstag gesperrt, Busse fahren laut Passanten nicht mehr); Königssee (Chat: „fahr doch schnell mit dem Bus“).
 - [Ort] 0:11:21 – Adam war im Dokumentationszentrum am Obersalzberg (im Transkript verhört), „eines der am häufigsten besuchten Museen in Deutschland“, viele Touristen. [kein Gag – nur Ortsfakt]
@@ -38,7 +38,7 @@ Kurzinhalt: Adam allein mit Selfiestick (ohne Guide, ohne Kameramann) in Berchte
 - [Ort] 0:19:41 – Hotels: „Ranz-Hotel“ für später (nur „zur Tarnung“), Hotel Edelweiß, ein Kempinski-Hotel (Einspieler).
 - [Fakt] 0:20:00 – „Neues Winterkonzept“: Weil es früh dunkel wird, filmt Adam tagsüber vor und zeigt die Einspieler abends drinnen.
 - [Gag] 0:20:49 – Läden schließen „für ein paar Wochen“ (Saison).
-- [Mechanik] 0:21:03 – 10,29 € für die Kneipentour („entspricht 50 Gigabyte O2“); 11 € „Osnabrück in der Wüste“ von Anonym – Adam rätselt (Anspielung auf Gelbensande?).
+- [Mechanik] 0:21:03 – 10,29 € für die Kneipentour („entspricht 50 Gigabyte O2“); 11 € „Osnabrück in der Wüste“ von Anonym. Adam rätselt: „Also vielleicht gibt es ja in der Sahara irgendein Osnabrück. Oder es ist eine Anspielung auf Gelbensande. Ich werde den ganzen Abend knobeln.“ (Auflösung: Die Wüste ist ein Stadtteil von Osnabrück.)
 - [Gag] 0:22:01 – Mädels sagten, es ist kalt – „Du jaulst wie ein Hund“ – „Ja, ich habe einen Pulli mit.“
 - [Mechanik] 0:22:09 – QR-Code-Rubrik: „Hier ist euer QR-Code für diese Sendung … weil ihr so gern QR-Codes liebt“; der namenlose Schuhladen „verdient, dass der QR-Code gefilmt wird“.
 - [Ort] 0:23:29 – Ortskern ohne Ketten („kein Deichmann … gibt es einfach den Schuhladen“, „Der Spielzeugladen“, Buchladen, Elektro Wilch, Küchenstudio; „Die Läden haben keine Namen“); „Hier ist die Welt noch in Ordnung“; „Das will ich zu meiner Winterresidenz machen“; rote Sparkasse (0:29:45). [Marken nur als Fakt]
@@ -48,19 +48,19 @@ Kurzinhalt: Adam allein mit Selfiestick (ohne Guide, ohne Kameramann) in Berchte
 - [Ort] 0:27:35 – Panoramapark in Bischofswiesen (ca. 10 km), wo die Einwohner hingehen.
 - [Fakt] 0:29:17 – Morgen muss Adam in Hamburg sein: Aufstehen um 4 Uhr, Bus 4:45, vier- bis fünfmal umsteigen, gegen 14 Uhr in Hamburg (Google Maps: 163 Stunden zu Fuß).
 - [Gag] 0:30:23 – „Euronics ist so eine komische Kette für Leute, die keine Lizenz für irgendwas Hochwertiges bekommen“; Chat (Rolexes): „das Saturn für Arbeitslose“. [Marke nur als Fakt]
-- [Gag] 0:31:21 – „Meine Mutter hat gespendet, 3,33 Euro“ (Zuschauer-Nick) – Adam: klingt komisch vor Passanten; später „deine Mutter, deren Vater hat gespendet“ – für die Kneipentour.
-- [Mechanik] 0:31:10 – Spende für Schönberger Strand.
+- [Gag] 0:31:21 – „Meine Mutter hat gespendet, 3,33 Euro“ (Zuschauer-Nick) – Adam: klingt komisch vor Passanten; später spendet auch noch „Deine Mutter, deren Vater“ für die Kneipentour, und Adam rechnet nach: „Ist ja nicht mein Opa, weil ich kenne die Mutter nicht.“ (32:31)
+- [Mechanik] 0:31:10 – Spende für Schönberger Strand, offenbar weil man dort Straßenbahn fahren kann (Whisper: „und kann man straßen waren“).
 - [Ort] 0:33:01 – Speisekarte: „Saures Lüngerl mit Semmelknödel“; JFD 10 € per Streamtip: Lokal suchen, in dem Adam saure Lunge probiert (0:47:13).
-- [Gag] 0:34:04 – „Riedel Immobilien“: Schaufenster-Bildschirm zeigt nur drei gleich benannte Clips („Ihr müsst die Playlist auf Schleife stellen“) – Antipops; andere Immobilienfirma bekommt „Pops“ (0:46:55).
-- [Mechanik] 0:35:29 – Hans Meiser spendet („weiß definitiv, wo sein Geld hinkommt: unseriöse Aktienpakete oder SkylineTV Live“); 6,66 € für Leipzig Südfriedhof („Ich bin rot angelaufen“).
-- [Gag] 0:36:20 – Eisladen zeigt nachts Go-Kart-Videos im Fenster – „Was treibt jemanden dazu?“
+- [Gag] 0:34:04 – „Riedel Immobilien“: Schaufenster-Bildschirm zeigt nur drei gleich benannte Clips („Ihr müsst die Playlist auf Schleife stellen“) – dafür gehen später „Antiprops“ an Riedel und „Props“ an eine andere Immobilienfirma, bei der die Werbung tatsächlich läuft (0:46:55; Whisper: „Pops“ und „Antipops“).
+- [Mechanik] 0:35:29 – Ein Spender nennt sich „Hans Meiser“. Adam: Der wisse, wo sein Geld hinkommt, „Entweder in irgendwelche unseriösen Aktienpakete oder zu“ SkylineTV Live, und: „Bei beiden wird man das Geld eh nicht gut los.“ Dazu 6,66 € für den Südfriedhof in Leipzig („Ich bin rot angelaufen, weil ich mich schäme.“). [kein Gag]
+- [Gag] 0:36:20 – Eisladen zeigt nachts Go-Kart-Videos im Fenster – Adam versucht, sich in den Betreiber hineinzudenken: „oh ja, morgen früh, wenn ich das aufschließe um 10 Uhr, dann warten ganz viele Kunden, weil sie das Go-Kart-Video gesehen haben. Was treibt jemanden dazu?“
 - [Gag] 0:37:49 – Im Süden heißt eine Gaststätte „Wirtschaft“ – „Du hast noch nicht 15 Jahre im Bankwesen gearbeitet …“
-- [Gag] 0:38:29 – Überlegung, den Brunnenmann zu ergänzen durch eine Figur, die mit hoher Stimme zu Tieren spricht.
-- [Person] 0:39:28 – Passant „Malik“ (Tourist, Hotel Edelweiß): Fakten „gastfreundliche, traditionelle Gegend“ und „Hotel Edelweiß“; Adam: Wer Malik treffen will, ruft im Hotel Edelweiß an.
+- [Gag] 0:38:29 – Überlegung, den Brunnenmann zu ergänzen durch eine Figur, „die in einer derartig hohen Stimme zu Tieren spricht“, wie Adam offenbar gerade zu einem Hund. Einwand gegen sich selbst: „da sind die Tiere, glaube ich, immer relativ genervt“, „Und dann kommt wieder die“ PETA (Whisper: „Peter“).
+- [Person] 0:39:28 – Passant „Malik“ (Tourist, Hotel Edelweiß): Fakten „gastfreundliche, traditionelle Gegend“ und „Hotel Edelweiß“; Adam: Wer Malik treffen will, soll im Hotel Edelweiß anrufen. „Und die Rezeptionistin wird sagen, sie kommen von Adam Wolke. Verpissen Sie sich von hier.“ (42:00)
 - [Fakt] 0:40:00 – Chat: „Die GF-Polizei bräuchte acht Stunden bis zu Adam“ – Adam erklärt Passanten Gifhorn/Famila.
 - [Fakt] 0:42:09 – Lüneburg: Adam hat dort ein Hotelzimmer „verwüstet“, Rezeptionistin war gechillt.
 - [Fakt] 0:43:12 – 194 Zuschauer („195 mit mir mitgezählt“).
-- [Fakt] 0:45:31 – Huawei Mate 8 „am Sterben“ (lädt bei 1 % nicht weiter), per Vodafone-Vertragsverlängerung Huawei P10 Plus bekommen, ohne Multisim, Fingerabdruck/Spracherkennung nerven; „Ich spreche Huawei falsch aus“. [Marken nur als Fakt]
+- [Fakt] 0:45:31 – Huawei Mate 9 „am Sterben“ (lädt bei 1 % nicht weiter; Adam sagt ständig „Mate 8“, „so ein Tick von mir“), per Vodafone-Vertragsverlängerung Huawei P10 Plus bekommen, ohne Multisim, Fingerabdruck/Spracherkennung nerven; „Ich spreche Huawei falsch aus“. [Marken nur als Fakt]
 - [Gag] 0:48:05 – Traum: riesige Apotheken-Verpackung mit Müllsack überstülpen und Leute fragen, ob sie eine Tablette wollen.
 - [Fakt] 0:48:37 – Chat fragt nach Obersalzberg: „in ungefähr 65 Minuten“ (Einspieler).
 - [Brunnen] 0:49:24 – Chat entdeckt einen Brunnen (Marktbrunnen) vor Adam: „Ich glaube, man kann euch einfach nichts vormachen“, Chat „vollgekleistert mit Brunnen, Brunnen, Brunnen“; Adam erklärt Neulingen BrunnenTV („mit einer Stimme, die man sich definitiv nicht für seine eigene Haushaltshilfe wünscht“); BrunnenTV-Clip 0:51:14 (unverständlich, „Willkommen bei BrunnenTV …“), danach Kamera-Switch-Gesang „Switch die Kamera“.
@@ -68,30 +68,30 @@ Kurzinhalt: Adam allein mit Selfiestick (ohne Guide, ohne Kameramann) in Berchte
 - [Ort] 0:52:37 – Wegweiser: Weg der Seligpreisungen, Königliches Schloss, Heimatmuseum, Gaststätten.
 - [Fakt] 0:53:00 – Einheimische Passantin: „Lüngerl mit Knödel“ (gebeizte Lunge, Semmelknödel) gibt es im Gasthaus Neuhaus und beim neu eröffneten „Goldenen Bären“; „saure Zipfel“ gibt es in Nürnberg. Adam: „Ich bin aus Norddeutschland. Und ich lerne noch.“
 - [Gag] 0:55:08 – Verabschiedung „E-Betrüger“ (Tschüss, ihr Betrüger).
-- [Fakt] 0:55:45 – Frage an CF: Streamtip ist normale PayPal-Transaktion, Rückbuchung möglich („ich frage für einen Freund“).
-- [Fakt] 0:56:21 – Adam baut in seiner Sommerresidenz im Winter eine Holzbarrikade („dann könnte man eine Sauna daraus machen“).
+- [Fakt] 0:55:45 – Kaum weiß Adam, dass das Lüngerl wirklich aus Lunge ist, will er von CF wissen, ob man eine Streamtip-Spende wieder erstatten kann, offenbar die 10 €, für die er es probieren soll: „also ich frage für einen freund“. Die Gebühren müsste er trotzdem zahlen.
+- [Fakt] 0:56:21 – Im Hof des Gasthofs Neuhaus steht ein Holzhaus. Adam: „Und da ist eine Sauna oder was?“ Mit einer Holzbarrikade davor, „So wie ich das immer im Winter mache, in meiner Sommerresidenz, dann könnte man eine Sauna daraus machen.“
 - [Gag] 0:56:34 – Streamneustart „voraussichtlich fünf Sekunden … aus den zwei Sekunden wurden anderthalb“.
 - [Gag] 0:57:45 – Regie: „Der ganze Chat zieht sich jetzt einfach aus.“ / Fleischschluppe: „Zieh einen dicken Pulli an“ – nur ein Ausrufezeichen, „deswegen habe ich jetzt einen Dünnpulli angezogen“.
 - [Brunnen] 0:59:03 – Brunnenfigur einer Frau mit Krug: „Oh, das ist die betagte Dame aus Gifhorn. Sie hat Wasser mitgebracht“ und ein abgewandtes Kind („seit Jahren steht diese Mutter da und schüttet das Wasser aus“), Spinne hängt dran; „Wir müssen ein paar neue Insider finden“.
 - [Mechanik] 1:00:47 – Arbeiter Rainer: „Trink mal“, Ice Dragon 5 € – Adam wartet, bis Passanten weg sind, Wasserdruck zu stark („ich kann keinen Schluck nehmen“), keine Trinkwasser-Plakette gefunden; „Aber dafür kommentiere ich euch den Brunnen nicht mehr. Dieser Brunnen ist unheil.“
-- [Gag] 1:03:43 – Edeka: „Dieses Objekt ist alarmgesichert“ – Adam braucht noch ein Deo.
+- [Gag] 1:03:43 – Vor Edeka liest Adam vor: „dieses objekt ist alarm gesichert“. Er hat sein Deo vergessen und will trotzdem mit laufender Kamera hinein: „aber ich meine die video überwachen dann kann ich das jetzt auch“. Drinnen laggt es, also ist er gleich wieder draußen.
 - [Fakt] 1:08:17 – Zebrastreifen-Gag: „ich kann dann aufnehmen, wenn ich vom Auto erfasst werde“.
 - [Fakt] 1:09:07 – Ankündigung: Adam hat einen Ort besucht, „den man noch nicht betreten darf … ein Lost Place“, zeigt ihn „unzensiert“ als Einspieler; aus Vorsicht nicht live (Angst, jemand hetzt ihm die Polizei auf den Hals).
 - [Fakt] 1:09:57 – Tchibo-Kopfhörer-Ersatz nur bei Rewe für 7,99 €, unbequem („Fuck you, Kopfhörer“).
-- [Mechanik] 1:10:18 – Kneipentour 5 €, „Kleine Tourflip“ 18,62 €; Krakau Letzter, könnte mit 16 € aufholen.
+- [Mechanik] 1:10:18 – 5 € für die Kneipentour, die damit bei 18,62 € steht und führt; Krakau ist Letzter, könnte aber „mit nur 16 Euro“ aufholen.
 - [Ort] 1:10:47 – Galerie Eigenart; kein Weihnachtsschmuck im Ort, nur Rewe hat Schokolade.
 - [Fakt] 1:12:37 – Google meldet Urheberanspruch für einen privaten Generalprobe-Livestream (lizenzierte Musik).
-- [Gag] 1:13:07 – 10 € per Streamtip für Friseur („Lass dir die Frisur schnell…“) – Friseur hat zu.
+- [Gag] 1:13:07 – Vor einem Friseur bietet jemand aus dem Chat 10 € per Streamtip, wenn Adam sich „die Friese“ schneiden lässt. Adam: „Das kostet doch schon mehr als 10 Euro, die haben doch gar nicht auf.“ Nötig hätte er es aber, „Von daher ist es eine win-win Geschichte.“
 - [Person] 1:15:05 – „Die Wuchs“ (Chatter) würde sich ein Bild von Adam auf den Oberarm tätowieren lassen – Adam: „Dann werd doch mal Guide, dann machen wir das live“; Ice Dragon plant bereits die Tätowierung (1:25:08).
-- [Gag] 1:16:21 – Tankstelle: „Du weißt schon, dass Tankstellen kameraüberwacht sind.“ / Chat: „Anzeige ist raus“ – „Scheiße, scheiße.“ / „Wo ist die Oma?“
+- [Gag] 1:16:21 – Tankstelle: „Du weißt schon, dass Tankstellen kameraüberwacht sind.“ – Adam: „ja ja schon weg klar ist die kamera überwacht weil ich war ja da gerade“ / Chat: „Anzeige ist raus“ – „Scheiße, scheiße.“ / „Wo ist die Oma?“
 - [Gag] 1:17:39 – „Schließlich sind wir scheinbar in Dunkel-Deutschland.“
 - [Fakt] 1:19:03 – Fragerunde: Größe unbekannt („mit 16 gemessen“, Schätzungen 1,71–1,78/1,79, nicht 1,82); Augenfarbe weiß er nicht; Schuhgröße 43/44; Lieblingsfarbe für Schaukel „Gelb. Ich liebe Gelb für Kindersachen“; Haare nie gefärbt („ich bin nicht Holger K.“); Zähneputzen morgens und abends; rasiert sich alle 3–4 Tage; schläft nicht in Socken.
 - [Fakt] 1:21:12 – Zeugen Jehovas feiern keinen Geburtstag („zweimal in der Bibel … beides Mal ging es schief“). [kein Gag – Religion]
 - [Fakt] 1:21:35 – Serien: „Lost“ cool, nie zu Ende geguckt; ab und zu Simpsons; momentan gern „Die Höhle der Löwen“ („Casting auf Business-Ebene“); Dr. House; True Blood (zwei Staffeln, „frag mich nicht, wer mich dazu gezwungen hat“); Game of Thrones kennt er nicht. Adam war auf Hawaii in der Turtle Bay, wo „Lost“ gedreht wurde.
-- [Gag] 1:24:00 – „Falsche Bude, sorry.“ (GoT-Spoiler-Versuch).
+- [Gag] 1:24:00 – Frage aus dem Chat, ob Adam das Ende von „Game of Thrones“ kennt: „Ja, sie stirbt und er nicht, ne?“ Dann: „Ach so, oh. Falsche Bude, sorry.“ Er kennt die Serie gar nicht: „Scheiße, dass ich die Namen nicht kenne“, sonst hätte er alle getrollt.
 - [Fakt] 1:20:47 – Folge „Endlich Donnerstag“ bereits über die Playlist zu finden; weitere Uploads per LTE-Tagespass.
 - [Ort] 1:26:32 – „Willkommen aus dem Hotelzimmer“: Spiegel-im-Spiegel-Effekt; Gaststätten schließen spätestens um 20 Uhr (außer Bier Adam).
-- [Mechanik] 1:26:58 – Zuschauer-Werbespots: Aufruf über soziale Netzwerke, Werbung dafür zu machen, dass man Guide für seine Stadt sein soll. Flo Wine (Kiel, mit Nokia gefilmt): „Fällt euch eine Stadt ein, die noch schöner ist als Kiel? … Ja egal, spendet einfach“ – „ein wunderschöner Wahlwerbespot“; Kiel-Bezug: letztes Mal in Hannover gestrandet. Nussstulle wirbt für Bochum (mit Sissi; Hauptbahnhof mit Baustelle, Hochhäuser, „die wolkige Skyline“, Deichmann).
+- [Mechanik] 1:26:58 – Zuschauer-Werbespots: Aufruf über soziale Netzwerke, Werbung dafür zu machen, dass man Guide für seine Stadt sein soll. Flo Wine (Kiel, mit Nokia gefilmt): „Sag mal, fällt euch eigentlich eine Stadt ein, die noch schöner ist als Kiel? Also mir schon, ne?“ Darauf: „Ja egal, spendet einfach, mir scheißegal, tschüss.“ – „ein wunderschöner Wahlwerbespot“; Kiel-Bezug: letztes Mal in Hannover gestrandet. Nussstulle wirbt für Bochum (mit Sissi; Hauptbahnhof mit Baustelle, Hochhäuser, „die wolkige Skyline“, Deichmann).
 
 ### Teil 2 (ca. 1:30:00 – 2:28:00)
 - [Gag] 1:30:20 – Nussstulles Bochum-Spot (Aufzählung): „Countdown-Ampeln, alte Ampeln, rote Sparkassen, Kunst, die weg kann … Falsche Buden und richtige Buden, Spezialitäten, die jeder mag – außer Tim“, Ruhrpott-Alternativen Essen, Dortmund, Witten, Castrop-Rauxel; Schluss „Tschüss, ihr Betrüger. Not sponsored by Capri-Sonne.“
@@ -100,13 +100,13 @@ Kurzinhalt: Adam allein mit Selfiestick (ohne Guide, ohne Kameramann) in Berchte
 - [Gag] 1:32:23 – Julius' Goslar-Spot (mit Sebastian aka XIA085): „Was haben wir in Goslar Tolles? – Mülleimer … Bäume … Bänke … Straßenschilder … Kopfsteinpflaster … Bushaltestellen. – Aber haben wir hier auch Brunnen? – Ich glaube nicht. Schade.“
 - [Fakt] 1:33:22 – Adam hat Fotolia-Guthaben übrig und bietet Zuschauern lizenzierte Bilder an (auch privat, z. B. Hochzeitseinladung) – „Kommt, wir sind doch alle eine Familie“; Witz über gestellte Familienfotos, „meistens ist es die Oma … Ich war selbst mal eine“.
 - [Gag] 1:34:06 – Hannover-Spot: Bewerber hat „90 Minuten, um zu sagen, warum meine Stadt die beste ist“, vertrödelt sie (Nintendo DS als Stoppuhr, „meine Stadt ist cool, die beherbergt meine Wohnung … Pommes kann man kaufen, Bier kann man trinken“).
-- [Mechanik] 1:36:37 – Belohnung für Werbeclips: „Big Box Mix zweimal …“ (unklar).
-- [Mechanik] 1:37:28 – Stand: Kneipentour führt, Köln-Hahnwald Zweiter, Krakau ab 0 €; Adam macht „immer für das Werbung, was nicht führt“; Krakau: „internationaler Feiertag … es wird der Toten gedacht“; Köln-Hahnwald: Stefan Raabs Villa (nur Eingang sichtbar), Chat schlägt Raab als Guide vor – „Klar, ich frage mal an.“ Gebotsende 21 Uhr plus 5 Minuten Verlängerung.
+- [Mechanik] 1:36:37 – Belohnung für Werbeclips: der Bounty-Einspieler: „Big Box Mix zweimal Bounty.“ (4:41:10; an dieser Stelle versteht Whisper „zweimal Down Team“). Wer selbst so einen Clip macht und schickt, bekommt ihn zu hören. Marke nur als Fakt.
+- [Mechanik] 1:37:28 – Stand: Kneipentour führt, Köln-Hahnwald Zweiter, Krakau ab 0 €; Adam: „Ich werde immer für das jetzt Werbung machen, was nicht führt“; Krakau: „internationaler Feiertag … es wird der Toten gedacht“; Köln-Hahnwald: Stefan Raabs Villa (nur Eingang sichtbar), Chat schlägt Raab als Guide vor – „Klar, ich frage mal an.“ Gebotsende 21 Uhr plus 5 Minuten Verlängerung.
 - [Fakt] 1:38:27 – Adam lädt sehr wenig auf YouTube hoch; Aufzeichnungen/Highlights kommen absichtlich später, „damit das rechtlich noch geprüft werden kann“.
 - [Ort] 1:39:58 – Lost Place: ehemaliges Luxushotel „Hotel Geiger“ in Berchtesgaden (an der Berchtesgadener Straße, kurz hinter dem Ortsschild des Nachbardorfs): früher Promis, Adel, Thomas Mann, Königinmutter; Tourismusrückgang traf Luxushotels, Starkoch-Konzept scheiterte, 1999 Insolvenz, danach zwei Jahre beheizt und Drehort; jahrelang leer, Vandalismus; für 2,4 Mio. € ersteigert von einem Lokalpolitiker (Name im Transkript „Bartel Wilmer“), Adam wollte ihn interviewen. [kein Gag – Politik nur als Fakt]
 - [Gag] 1:41:42 – Wikipedia-Drehort-Recherche: Adam hat „Die Wilden Hühner“ komplett geschaut, dann „Freche Mädchen 2“ auf Netflix – Hotel nie gefunden; „Wer schreibt sowas in die Wikipedia?“ / „Fickt euch mit euren Kinderfilmen.“
 - [Mechanik] 1:44:30 – „Stefan sein Raab“ 2,51 € für Köln-Hahnwald („gegen die Streaming-Kosten von Freche Mädchen 2“).
-- [Person] 1:45:08 – Ice Dragon: Bei der Kneipentour ist er Kameramann („ins gemachte Nest“); Malte sorgt für die „Sightseeing-Interaktion“; „es handelt sich ja nicht mal richtig um Malte, sondern um Mal-LTE“.
+- [Person] 1:45:08 – Ice Dragon: Bei der Kneipentour ist er Kameramann („ins gemachte Nest“); Malte sorgt für die Sidekick-Interaktion (Whisper: „Side-Part-Interaktion“), „die ich sonst mir auch suchen müsste“; „es handelt sich ja nicht mal richtig um Malte, sondern um Mal-LTE“.
 - [Fakt] 1:45:54 – Bis 5 Uhr morgens Spenden-Einspieler gebaut: über 50 Clips thematisch zugeordnet, per Handbrake-Batch komprimiert – klappt trotzdem nicht; Stream-Deck-artige Tastatur mit Icons („Bahnhofs-Dings hat ein eigenes Icon“).
 - [Mechanik] 1:46:52 – Malte: in Augsburg erst Stadttour, dann Kneipen; in Erlangen ist er inhaltlich raus.
 - [Fakt] 1:48:00 – Für Köln und Bochum müsste Adam einen Kameramann suchen, sonst Selfie.
@@ -119,62 +119,62 @@ Kurzinhalt: Adam allein mit Selfiestick (ohne Guide, ohne Kameramann) in Berchte
 - [Gag] 2:11:02 – Spinnennetz: „ein deutlich besseres Netz als O2“.
 - [Gag] 2:12:11 – „Mein eigener Schatten hat mich gerade richtig erschrocken.“ / 2:24:12 „Ach du scheiß Vogel … Scheiß Quietschvogel.“
 - [Gag] 2:15:56 – „Die Sommerresidenz in Schleswig-Holstein von mir ist deutlich schöner.“
-- [Gag] 2:19:52 – Ein Logo an der Wand: „Hier das Logo für MassengeschmackTV“ (o. ä.).
+- [Gag] 2:19:52 – Vor einem Zeichen an der Wand der Hotelruine, gleich nach der Sauna: „Hier das Logo für Massengeschmack TV. Jedenfalls“ das von „vor zwei Jahren“.
 - [Fakt] 2:04:20 – Vergleich: alte Klinik (Ort unklar), wo vor zwei Jahren ein Obdachloser gefunden wurde.
 - [Gag] 2:23:05 – „Nervenkitzel genug … das nächste Mal, wenn ihr mich wieder herschickt, versuche ich den Rest – gesetzt dem Fall, es ist wieder Tag der offenen Tür.“
-- [Fakt] 2:26:28 – Titel stand fälschlich auf „live“ (Kommunikationskette Christine → CF → Adam); nicht live wegen Dunkelheit und Polizeigefahr („die Polizei in Berchtesgaden sagt dann: Ja, moin, ist ja Full HD“); Musik aus Bibliothek.
+- [Fakt] 2:26:28 – Titel stand fälschlich auf „live“ (Kommunikationskette Christine → CF → Adam); nicht live wegen Dunkelheit und Polizeigefahr („die Polizei in Berchtesgaden sagt dann, ja, moin, ist ja Full HD“, dazu Adam: „Ich bin das bayerisch nicht mächtig.“); Musik aus Bibliothek.
 - [Gag] 2:28:00 – Quentin: „diese Krebsmusik“ – „Ich habe monatelang auf dich gewartet und jetzt tauchst du auf.“
 - [Mechanik] 2:27:48 – BimBam hat einen Clip geschickt, der eingebaut werden soll.
 
 ### Teil 3 (ca. 2:28:00 – 3:50:00)
 - [Idee] 2:29:00 – Idee: GoPro mit Bewegungsmelder im Lost-Place-Hotel, um Vandalen zu filmen – scheitert daran, dass es dort keinen Strom gibt.
-- [Gag] 2:30:00 – Eigenes Hotel als „Ranzhotel“ ohne Minibar; Erwähnung des Berchtesgadener Anzeigers.
-- [Mechanik] 2:31:00 – Krakau übernimmt die Führung; Adam macht „aus strategischen Gründen“ Werbung für die Cocktail-Tour – Prinzip: immer für das werben, was nicht führt.
+- [Gag] 2:30:00 – Der Chat vermisst den Alkohol. Adam: „Hier ist keine Minibar, weil es so ein Ranzhotel ist.“ Zu bieten hat das Zimmer nur die Lokalzeitung: „Ich habe hier den Berchtesgadener Anzeiger.“ „Das war es.“
+- [Mechanik] 2:31:00 – Krakau übernimmt die Führung; Adam macht „aus strategischen Gründen“ Werbung für die Cocktail-Tour – Prinzip: immer für das werben, was nicht führt. Über den Feiertag in Krakau, eben noch das große Argument, heißt es jetzt: „Hat Vorteile, aber auch Nachteile. Ich sage jetzt natürlich eher Nachteile“.
 - [Mechanik] 2:32:00 – Rainer Winkel spendet 20 €; Adam muss um 4:45 Uhr den Bus nehmen.
-- [Person] 2:33:00 – Malte bekommt den Spitznamen „MSI“ (wegen „Stock im …“-Spruch); Witz über Asbest und Arztbesuch.
+- [Person] 2:33:00 – Adam wirbt mit Malte, dem Juristen, „mit dem immer Spaß vorprogrammiert ist, denn er hat einen Stock im Arsch“ (2:33:46). Im Chat wird daraus offenbar das Kürzel „MSI, Malte, Stock am Arsch“ (2:41:11); Witz über Asbest und Arztbesuch.
 - [Mechanik] 2:35:00 – Neues Spenden-Clip-System: über 50 Clips, Schlüsselwort-Algorithmus, eigene Clips pro Spender (Rainer-Clips, Holger-K.-Clips), mit Handbrake komprimiert; OBS „scheiße, aber umsonst“; Adam saß von 2:30 bis 5:20 Uhr morgens daran.
-- [Gag] 2:36:00 – Pizza mit Ersatz-SIM-Karten; polnisches „Pienkni“ und nickende Ausländer.
+- [Gag] 2:36:00 – Der Stream läuft nur über O2, also sind zwei von Adams vier SIM-Karten frei: „Dann kann ich gleich Pizza bestellen.“ Danach löst eine Spende für Krakau einen alten Clip mit ein paar Brocken Polnisch aus („Pienkni“), in dem es heißt: „Ich tue immer so, als wenn ich eben nicht sprechen kann. Und dann nicken die Leute immer aus Höflichkeit.“
 - [Fakt] 2:39:00 – Ein Zuschauer hat am 4.11. Geburtstag, Adam einen Tag früher (3.11.).
-- [Gag] 2:40:00 – Frühstück kostete „ein Hunni“ (bezahlt von Chris); die Rezeption gibt Adam ein Lunchpaket → Lunchpaket-Unboxing mit Tippspiel; „Genau-Sticker“ (Mindestbestellung 10.000).
+- [Gag] 2:40:00 – Das Hotelzimmer samt trockenem Frühstück hat offenbar „ein Hunni“ gekostet, bezahlt von Chris; die Rezeption gibt Adam ein Lunchpaket → Lunchpaket-Unboxing mit Tippspiel. Wer am genauesten rät, bekommt einen „Genau-Sticker“, gedruckt „für 180 Euro Druckkosten mit Mindestabnahme von 10.000 Stück, obwohl ich nur einen einzigen brauche“.
 - [Idee] 2:41:00 – Frühstücks-Überraschungsboxen wie Lootboxen.
 - [Gag] 2:42:00 – „Knifte“ = Butterbrot; Coriso als „Stalker Nummer eins“; zwei lose Muffins im Müllbeutel; Saft vom Discounter (nur Fakt).
 - [Mechanik] 2:46:00 – Spende für Garmisch-Partenkirchen und Leipzig-Südfriedhof als „verspätetes Halloween-Special“ (33,96 €).
-- [Gag] 2:47:00 – Malte benutzt Futur 2 – „Malte hat Deutsch studiert“; Wortspiel „Mal-LTE“.
+- [Gag] 2:47:00 – Malte schreibt offenbar im Chat: „In Augsburg wird der gleiche Feiertag gewesen sein, sogar zwei in Folge.“ Adam: „Ah, Malte, hast du Futur 2 benutzt?“ und „Zwei Futuristen, ein Gedanke.“ Dazu das Wortspiel, Malte habe „sogar lte in seinem namen“.
 - [Fakt] 2:50:00 – Countdown im Teleshopping-Stil; eine PayPal-Rückforderung kam, weil Emojis in Städtenamen nicht gingen – der Chat unterstützt jetzt UTF-8 MB4.
-- [Person] 2:51:00 – Geschenk von Christine: gehäkelte Kabelbinder aus Wollresten (Muster von 2013) für Adams chaotische Tasche; dazu eine Karte an „Adam Wolke“.
+- [Person] 2:51:00 – Geschenk von Christine: gehäkelte Kabelbinder aus Wollresten für Adams chaotische Tasche (man muss sie knoten), schon vor Monaten geschickt und zwischendurch verloren gegangen. Dabei liegt eine Karte, deren Design laut PS „von 2013 und von mir“ ist, also offenbar von Christine selbst; auf dem Brief steht „Adam Wolke“.
 - [Mechanik] 2:52:00 – Nick „Verlängerung“ 2,29 €; Hinweis: Grüße kosten 2 € mit Kommentar.
-- [Mechanik] 2:58:00 – Malte bietet 100,29 € für die Kneipentour Augsburg/Erlangen („Adams Choice … in Adams Geburtstag reinfeiern, Ice Dragon und Malte“) – die Kneipentour gewinnt.
+- [Mechanik] 2:58:00 – Unter dem Nick „Malte, lol sorry, wir sind gewohnt, dass es erst ab 2 Euro geht“ kommen 100,29 € (Adam: „Wer hat da jetzt ein Rad ab?“) für die Kneipentour Augsburg/Erlangen („Adams Choice … in Adams Geburtstag reinfeiern, Ice Dragon und Malte“) – die Kneipentour gewinnt.
 - [Fakt] 3:01:00 – Kneipentour-Stream könnte 5–6 Stunden dauern.
-- [Gag] 3:05:00 – „Malte ist kamerageil“: Spam-Spenden „Malte Malte …“ und „Ente Ente …“ (Entenhausen); Diskussion über Mindestbetrag (10 € vorgeschlagen); Malte stellt einen „Rechtscheck Sendung SkylineTV“ in Rechnung.
+- [Gag] 3:05:00 – „Malte ist kamerageil“: Spam-Spenden „Malte Malte …“ und „Ente Ente …“ (Entenhausen); Diskussion über Mindestbetrag (10 € vorgeschlagen); im eingespielten Clip witzelt offenbar Malte über eine Anwaltsrechnung für „Rechtscheck, Sendung Skyline TV vom Donnerstag“.
 - [Brunnen] 3:15:00 – Spende mit „schöner Brunnen“ löst einen BrunnenTV-Clip aus.
-- [Mechanik] 3:16:00 – Spende mit „Meine Mutter“ löst einen Graz-Clip aus („Mineralwasserflasche“).
-- [Gag] 3:20:00 – OBS meldet Verbindungsverlust; „Penthouse-Suite“; „O2-Vertrag seit 1969 nie benutzt außer heute“.
+- [Mechanik] 3:16:00 – Ein Spender namens „Meine Mutter“ gibt 3,33 € für Graz, und das Stichwort Graz löst einen Clip aus dem Graz-Stream aus: „Das sieht aus wie auf einer Mineralwasserflasche. So viele Berge sind hier schon.“
+- [Gag] 3:20:00 – OBS meldet Verbindungsverlust; „Penthouse-Suite“; „dieses wird euch präsentiert von“ O2, denn Adams O2-Vertrag war „never used since 1969 except today“.
 - [Ort] 3:22:00 / 3:32:00–3:37:00 – Einspieler Obersalzberg: Dokumentationszentrum (Museum, 3 € Eintritt), Bunker geschlossen, Blick auf das Kempinski-Hotel (früher Sperrgebiet, von den Amerikanern freigegeben). [kein Gag – nur Ortsfakt, keine Politik]
-- [Gag] 3:33:00 – Running Gag beim Einspieler: Suche nach der „Oma“.
+- [Gag] 3:33:00 – Running Gag beim Einspieler von der Bushaltestelle: „Irgendeine Oma hier noch zufällig? Dass man irgendeine Oma noch abfilmen kann?“ Als keine kommt: „Na gut, sonst passiert hier nichts. Tschüss ihr Betrüger.“
 - [Mechanik] 3:36:00 – Bug: Spender-Clips lagen in Unterordnern und wurden deshalb nicht gefunden.
 - [Mechanik] 3:39:00 – Bot-Stimme sagt an: „Derzeit schauen 188 Party People zu“; Adam nennt sie „Schlamparella“/„Tante“.
-- [Ort] 3:40:00 – Clip aus Schönau: Schafe auf steiler Wiese („wie die Kühe in Österreich“).
+- [Ort] 3:40:00 – Clip aus Schönau: Schafe auf steiler Wiese: „Die Schafe sind hier ernsthaft auf einer schiefen Wiese. Und die fallen nicht runter.“ Adam hat das schon bei den Kühen in Österreich nicht verstanden, sie müssten doch „herunter purzeln und dann hier aufs dach rauf“.
 - [Gag] 3:43:00 – CF imitiert live die Spendenstimme.
-- [Mechanik] 3:44:00 – Peter Zwegat 167,67 € für Krakau (etwa zwei Drittel der Datenkosten); Wunsch: Adam soll Geburtstag mit Freundin feiern.
-- [Gag] 3:45:00 – „Freizeitpark in Oklahoma“ neben der Sommerresidenz.
-- [Mechanik] 3:46:00 – „Herbert Herbert …“ = Herbert G. 2,14 € für Hahnwald („= 10 Meter Taxi“); „Boris B.“ 20 € für Garmisch; „Meister Proper“ 2 €.
+- [Mechanik] 3:44:00 – Ein Spender mit dem Nick „Peter Zwegat“ gibt 167,67 € für Krakau (etwa zwei Drittel der Datenkosten), ein anderer nennt sich „Adam soll Geburtstag mit Freundin feiern“ und gibt 7,01 €. Adam ist überrascht: „Ich habe eine Freundin, was? Ich habe drei Kinder, was?“
+- [Gag] 3:45:00 – Adam führt einen neuen Running Gag ein: Neben der Sommerresidenz in Schleswig-Holstein hat er jetzt „auch einen Freizeitpark in Oklahoma, wo ziemlich wirre Dinge passieren“. „haltet die Augen offen, irgendwo hab ich's eingebaut“.
+- [Mechanik] 3:46:00 – „Herbert Herbert Herbert …“ (laut Adam Herbert G.) 10 € für Krakau; ein Spender mit dem Nick „Immer wieder schön mit dir am Donnerstag“ 2,14 € für Köln-Hahnwald („Das entspricht 10 Meter Taxi in Köln-Hahnwald“); „Boris B.“ 20 € für Garmisch; „Meister Proper“ 2 €.
 - [Idee] 3:49:00 – Neue Rubrik: „Adam teach euch Sachen, die intellektuell wirken, aber völliger Mumpitz sind, Folge 1“ – einfach immer „wie heißt das auf Deutsch“ fragen.
 
 ### Teil 4 (ca. 3:50:00 – 4:59:03)
 - [Mechanik] 3:51:31 – Spenden-Einblendung läuft im Firefox, aber nicht in OBS („Scheiß OBS“); Adam vermutet, OBS verträgt keine zwei Browserquellen derselben Domain; Workaround: kurz ins Intro und zurück in die Szene wechseln, damit die Spenden nachladen.
 - [Gag] 3:53:04 – „Meister Proper in den Brunnen tun. Oh, schäumt das dann?“
-- [Gag] 3:53:20 – „Als Entwickler erwarte ich eine punktgenaue Dokumentation.“
+- [Gag] 3:53:20 – Adam glaubt den Fehler zu kennen: OBS vertrage keine zwei Browser. „Das ist nirgendwo dokumentiert. Als Entwickler erwarte ich eine punktgenaue Dokumentation.“ Gleich darauf wird er, offenbar aus dem Ohr, widerlegt: „du hast sechs browser eingeblendet im main bildschirm von der gleichen domain“.
 - [Idee] 3:54:27 – Vorlesestimme soll ersetzt werden: Anbindung an Amazon Web Services geplant, Wunschstimme „Hans“ („wie so ein alter, erfahrener Opa“); Ivona (von Amazon gekauft) und Acapella Group als Stimmen-Anbieter genannt.
 - [Gag] 3:55:37 – Chat: Adam kann im Hotel so schreien, weil er „alle Zimmer gebucht hat“ – „Ruhe!“; Skype-Bild wird dunkler, wenn er schreit.
 - [Gag] 3:56:12 – Frage nach dem Namen der Stimme: „Also als Erstes brauchst du jQuery.“
 - [Fakt] 3:56:29 – Nach 22 Uhr „können wir ein bisschen rumchillen“; Stream läuft weit über das reguläre Ende.
-- [Gag] 3:57:02 – Chat: „Es soll noch kreativer sein, ich schreibe Bücher“ – Adam verkneift sich den Konter („das ist zu gemein“).
+- [Gag] 3:57:02 – Eingespielter Clip zu einer 18-€-Spende, darin spricht offenbar Rainer (nicht der Chat und nicht Adam): „Es soll noch kreativer sein, ich schreibe Bücher, aktuell sieben Stück. Also noch kreativer könnte ich nur sein, wenn ich, nee, das sage ich nicht, das ist zu gemein.“ [kein Gag]
 - [Person] 3:57:10 – Rainer: „dem seine Clips immer ein bisschen leiser, aber das hat er zu verantworten.“
 - [Gag] 3:57:23 – Intro-Clip „Hallo Party People, das ist die Nussstulle“ soll zum Meme werden, jedes Mal beim Szenenwechsel.
-- [Mechanik] 3:57:31 – Spam-Spendername „Fuchs Fuchs Fuchs …“ (2 €).
+- [Mechanik] 3:57:31 – 2 € mit dem nächsten Tierwitz nach Ente und Gans: „Der Fuchs, Fuchs, Fuchs …“ hat die „Gans, Gans, Gans …“ gestohlen (Whisper: „ganz“). Spender ist „Der Füster“, vermutlich „Der Förster“.
 - [Person] 3:58:44 – Nussi bekommt mehr Promotion als gedacht – er fuhr extra zu den Orten und fotografierte „falsche Buden“ und richtige.
-- [Mechanik] 3:59:18 – Christina Kasperkopf 2,99 € – Hinweis: nicht per Streamtipp, sondern über die Webseite spenden.
-- [Fakt] 4:00:00 – Wiederholung des kompletten Lost-Place-Clips, während Adam am System bastelt.
+- [Mechanik] 3:59:18 – „Christinas Kasperkopf“ 2,99 € – Hinweis: nicht per Streamtipp, sondern über die Webseite spenden, wenn es für die Abstimmung zählen soll. Ganz sicher ist sich Adam bei dem Spender nicht: „vielleicht trollst du mich auch gerade“.
+- [Fakt] 4:00:00 – Adam kündigt „zur Wiederholung den kompletten Lost Place Clip“ an und bricht nach einer halben Minute ab: „Ja, war ein kleiner Spaß.“ (Whisper: „Klasspass“) Er wollte nur sehen, wie das Spendenprogramm auf den Szenenwechsel reagiert.
 - [Mechanik] 4:01:23 – CF liest übersprungene Spenden vor: Lili B. 20 € Krakau; „CFCF… Adam“ 2,01 € Kneipentour; BimBam 2 €; Holger (Spam-Name); Jackie 2 €; Rainer Winkel 23,99 € Kneipentour.
 - [Gag] 4:01:13 – „Adam, darf ich ein Kind von dir haben?“ – „Für die 20 € … Alimente kosten wahrscheinlich wesentlich mehr.“
 - [Mechanik] 4:02:44 – Dank per Zugtafel-Einblendung; Unterordner „Ice Dragon“ mit einem Clip wird nicht geladen.
@@ -188,28 +188,28 @@ Kurzinhalt: Adam allein mit Selfiestick (ohne Guide, ohne Kameramann) in Berchte
 - [Gag] 4:08:12 – Hotel als „alte Pension, die das nächste Lost Place wird“ – „Danke für das Lunchpaket. Aber das hat satirische Gründe.“
 - [Mechanik] 4:08:43 – Krakau Zweiter, Kneipentour führt → Werbung für Krakau (Feiertag „genauso wichtig wie Weihnachten oder Ostern“, geschmückte Friedhöfe).
 - [Fakt] 4:09:11 – Spende von 4,20 € mit Petitionsaufruf im Spendentext; Spendername aus Sonderzeichen wird im Chat korrekt angezeigt. [kein Gag – Politik]
-- [Person] 4:10:12 – Malte hat gezählt: bei ihm „124 Bahnhöfe“ (o. ä.); Chat: „Malte ist ein richtiger Star hier“; Malte: „ich bin ja auch kamerageil“; Skype blockiert durch CF im „Sprachstudio“.
+- [Person] 4:10:12 – Malte hat offenbar die Halte des angezeigten Regionalexpress nach Hamburg gezählt: „Das waren bei mir 124 Bahnhöfe oder so“; Chat: „Malte ist ein richtiger Star hier“; Malte: „ich bin ja auch kamerageil“; Skype blockiert durch CF im „Sprachstudio“.
 - [Gag] 4:10:37 – „Zur Belohnung noch einen Bounty-Clip? Nein, das wird zu primitiv.“
-- [Fakt] 4:10:52 – Heiko: „Heute ist auch nicht Endlich Donnerstag.“ – Adam: „Das stimmt.“ (Kontext unklar)
-- [Fakt] 4:11:21 – Zur „Polen-Geschichte“ (Versprecher Warschau): etwas ist „in den nächsten Wochen immer mal wieder verfügbar“, nicht jede Woche (Bezug im Transkript unklar).
+- [Fakt] 4:10:52 – Heiko: „Heute ist auch nicht Endlich Donnerstag.“ – Adam: „Das stimmt.“ (Es geht um Malte, der heute noch nicht angerufen hat: Es läuft keine Folge der Talkshow „Endlich Donnerstag“, und „Skype ist ja blockiert durch CF“, sagt Adam.)
+- [Fakt] 4:11:21 – Krakau als Ziel der Abstimmung („Diese Polen-Geschichte“, erst als „Warschau-Geschichte“ versprochen) ist „in den nächsten Wochen immer mal wieder verfügbar“, aber nicht jede Woche. Mitten in der Erklärung hakt das Netz.
 - [Mechanik] 4:13:06 – „Mach den Schrauber …“ 2 € Kneipentour; Holger K. 27 € Krakau (Clip „Hallo, darf ich vorbeikommen?“ – „Nee.“).
 - [Mechanik] 4:13:50 – Bug-Erklärung: Ist ein Ordner aufgebraucht (alle Ausschnitte gespielt), lädt das System keine neuen Clips daraus.
 - [Fakt] 4:14:00 – Technik im Hotel: LTE-Stick, LTE-WLAN-Router, O2-Karte nach einstündigem Netztest; Router hängt an der Powerbank („Steckdose ist zu weit“); Huawei-Router trennt nach 120 Minuten zwangsweise.
 - [Gag] 4:14:15 – „außerdem komme ich mit meinem fetten Bauch hier nicht weg.“
 - [Fakt] 4:15:25 – Bildschirmaufnahme in OBS funktioniert nicht.
 - [Fakt] 4:16:02 – Gebotsphase verlängert sich jeweils um 5 Minuten, wenn in den letzten 5 Minuten ein Gebot kommt; zwischenzeitlich bis 22:33 Uhr.
-- [Gag] 4:16:28 – Tele-DMW-Spende mit Clip: „Oh, mein Name ist Adam Wolke.“ – „Hallo, ich bin Malte.“ – „Er ist der Notar.“
-- [Gag] 4:16:52 – „Nach dem heutigen Abend sind alle Malte-Ausschnitte aufgebraucht.“; Rainer-Clip: „Ich bin mindestens auf dem Niveau von einem 10-Jährigen.“
+- [Gag] 4:16:28 – Tele-DMW-Spende mit Clip: „Oh, mein Name ist Adam Wolke.“ – „Hallo, ich bin Malte.“ – „Er ist Jurist.“ – „Ich bin der Notar.“ – „Er ist der Notar.“
+- [Gag] 4:16:52 – „Nach dem heutigen Abend sind alle Malte-Ausschnitte aufgebraucht.“; danach 13,80 € von „Rainer Winkel“ mit dem Clip „Ich bin mindestens auf dem Niveau von einem 10-Jährigen. Mindestens.“ Der echte Rainer sei der Spender offenbar nicht, „weil der Echte hat ja ein AI. Rainer mit AI, Leute.“ [kein Gag: echte Person]
 - [Fakt] 4:17:47 – Archiv für Clips: z. B. Bamberg noch kaum ausgeschnitten, nur aus Highlights; Clip-System „funktioniert zu 70 %, manchmal 50 %“.
 - [Fakt] 4:21:00 – „Neues Mikrofon“ 5 € Krakau; Sennheiser-Akku defekt (Wackelkontakt, Micro-USB), Adam zeigt das Akku-Problem „wofür das Geld draufgeht“.
 - [Fakt] 4:21:52 – Selbstbeschreibung: „jeden Donnerstag zwischen 18 und 22 Uhr live aus einer anderen Stadt in Deutschland“.
-- [Gag] 4:22:55 – Ein anderer Streaming-Sender musste am selben Abend einen Wald-Stream mangels LTE absagen – Adam: „Da lachen wir bei SkylineTV doch drüber“; bietet Hilfe für Streaming mit 3–4 Netzen an; „ich habe … vor falschen Buden gestreamt“.
+- [Gag] 4:22:55 – Rocket Beans wollten am selben Abend live aus einem Wald in Hamburg streamen und mussten das mangels LTE absagen – Adam: „Da lachen wir bei SkylineTV doch drüber“; bietet Hilfe für Streaming mit 3–4 Netzen an: „dann fragt mich. Bitte versucht nicht nochmal in irgendeinem Wald zu streamen.“; „ich habe … vor falschen Buden gestreamt“.
 - [Fakt] 4:23:45 – Adam hat am Anfang wochenlang Streaming-Technik allein getestet, damit „die Fails niemandem aufgefallen“ sind.
 - [Fakt] 4:25:08 – Geplant: an einem Donnerstag im November Test mit vier Netzen gleichzeitig (geliehenes Profi-Equipment gegen Gebühr, muss ins Ausland zurück).
 - [Mechanik] 4:26:05 – Der Malte-Ordner ist leer, alle Ausschnitte verbraucht – wird vom Server gelöscht, Backup lokal; „wie in einem kleinen Stickerheft“.
-- [Gag] 4:27:28 – Chat: „Adam, der Stuhl ist Lava“ – „Ich brauche doch nur aufzustehen.“; später „Boden, Tisch und Stuhl sind Lava“ → „Dann gehe ich aufs Bett und ihr seht das nicht.“
+- [Gag] 4:27:28 – Alter Clip, den eine Spende auslöst: „Adam, der Stuhl ist Lava.“ – „Ich brauche doch nur aufzustehen. Jetzt stehe ich.“ Ein Zuschauer zählt ihn zu seinen Lieblingsmomenten (4:29:01), und der Chat spielt live weiter: „Boden, Tisch und Stuhl sind Lava“ → „Dann gehe ich aufs Bett und ihr seht das nicht.“
 - [Fakt] 4:27:34 – Fest in Krakau ist Mittwoch und Donnerstag – kollidiert mit der Kneipentour.
-- [Gag] 4:27:45 – Clip „Ich bin pleite. Chef, gib mir eine Gehaltserhöhung.“ / „Scheiß Schirm! Scheiß Unwetter!“
+- [Gag] 4:27:45 – Ein Spender nennt sich „Ich bin pleite. Chef, gib mir eine Gehaltserhöhung.“ und gibt 2 €. Dazu läuft der Clip „Scheiß Schirm! Scheiß Unwetter!“, und Adam sorgt sich: „Ich möchte nicht, dass du dein ganzes Geld verlierst.“
 - [Fakt] 4:28:05 – Appell: „Spendet nur, was ihr spenden könnt.“
 - [Idee] 4:28:21 – Jackie: SkylineTV-Folge in Schnipsel zerteilen → „als Panini-Album … 70 Cent die Tüte für fünf Sticker“; Chat-Rechnung „4 × 3600 × 25 Einzelbilder“; „SkylineTV als Daumenkino“.
 - [Gag] 4:28:36 – Brötchen vor dem warmen Laptop-Lüfter „während wir einen Full-HD-Stream“ machen.
@@ -230,12 +230,12 @@ Kurzinhalt: Adam allein mit Selfiestick (ohne Guide, ohne Kameramann) in Berchte
 - [Gag] 4:40:42 – Lauter Ausruf um 23 Uhr: „Meint ihr, das war jetzt ein bisschen zu laut?“
 - [Mechanik] 4:41:08 – YouTube-Präsident: „Big Box Mix zweimal Bounty“; Chris 30 € per Streamtipp „schon mal für die Getränke nächste Woche“.
 - [Brunnen] 4:42:08 – BimBam schickt ein Video: knapp 3-minütiges „Liedchen“ von „Herrn Schönbrunn“ (Figur, die bei BrunnenTV die Brunnen bespricht), in anderthalb Tagen in Adobe Premiere gebaut, aus Creative-Commons-Material, mit deutschen Untertiteln; Premiere als Reaktionsvideo live. Kein Liedtext übernommen.
-- [Gag] 4:47:46 – Reaction-Video ausgerechnet für Adam, „der niemals lacht“.
+- [Gag] 4:47:46 – Bim Bam schickt ein Reaction-Video ausgerechnet an Adam: „Ich, der niemals lacht. Der überhaupt keine Reaktion zeigt.“ Man merke bei ihm nur an den Redepausen, „dass er gerade eine Emotion hat“. Zur Vorbereitung fehlt ihm noch etwas: „Ich brauche irgendwas zum Rumwerfen.“
 - [Fakt] 4:48:29 – Delay-Test über die Uhrzeit (23:13 Uhr).
 - [Brunnen] 4:53:01 – Reaktion: „Wo ist das ganze Material her?“; jetzt weiß Adam, wie Herr Schönbrunn aussieht (sonst nur im Hintergrund); Video soll auch zu BrunnenTV; bis 23:30 Abstimmung, welchen Brunnen BimBam als Nächstes macht.
 - [Fakt] 4:53:33 – Adam lacht nach innen – Erklärung mit Familiensituationen von früher. [kein Gag – Familie]
 - [Fakt] 4:54:30 – „Über fünf Stunden Stream haben wir hinter uns.“
-- [Person] 4:56:31 – Dank: CF („für Lau, für den Apfel und ein Ei“), Chat-Moderatoren Malte, CF und Christine, Spender (Dollar…, Enter…, Rainer Winkel, Holger K., Boris B.), Hoster, BimBam „für den besten Song“; Chat dankt auch den Hotelgästen.
+- [Person] 4:56:31 – Dank: CF („für Lau, für den Apfel und ein Ei“), Chat-Moderatoren Malte, CF und Christine, Spender (Dollar…, Ente…, Rainer Winkel, Holger K., Boris B.), Hoster, BimBam „für den besten Song“; Chat dankt auch den Hotelgästen.
 - [Fakt] 4:58:07 – Ausblick: morgen Livestalking, nächste Woche „Cocktailparty“/Kneipentour – „Malte und Co. werden das Niveau heben, ich werde es runterziehen.“
 - [Gag] 4:58:36 – Verabschiedung: „Tschüss, ihr Eskalatoren.“
 

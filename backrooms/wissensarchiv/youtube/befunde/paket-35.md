@@ -9,31 +9,31 @@ Kurzinhalt: Vierstündiger Donnerstagsstream (18–22 Uhr) in Mainz, Adam allein
 - [Mechanik] 1:08 – Tradition: Start immer am Hauptbahnhof; GPS-Position live auf skylinetv.live.
 - [Fakt] 2:36 – Caprisonne Granatapfel als „Allheilmittel“ gegen Restschnupfen, „kostete am Bahnhof 1 € noch was“; 1:49:57 „Schmeckt nach echten Granatapfeln … Ein Traum“; 3:29:46 will nach dem Stream „3 l Caprisonne auf ex“ trinken.
 - [Mechanik] 3:27 – Neue Lautsprecherbox (für vier Wochen bei Amazon „geliehen“, soll zurückgeschickt werden): Zuschauer schicken über die Homepage Sofortdurchsagen (Text-to-Speech, ca. 2 € pro Durchsage, 2:01:23 „letztendlich bin ich auch käuflich und das schon für 2 €“), werden ungefiltert vorgelesen. Viele beleidigende/geschmacklose Durchsagen; Adam überlegt Filter (Wiederholungsprüfung 50:36), Box leuchtet in verschiedenen Modi.
-- [Gag] 4:00 – Wiederkehrender Durchsage-Witz „Treffen sich zwei Unterhosen. Fragt die eine: Warst du im Urlaub? Du bist so braun.“ (auch 1:08:43, 3:39:32); Adam: wird „irgendwann den Rang ablaufen“ als meistgeschickte Durchsage (3:03:33).
+- [Gag] 4:00 – Wiederkehrender Durchsage-Witz „Treffen sich zwei Unterhosen. Fragt die eine: Warst du im Urlaub? Du bist so braun.“ (auch 1:08:43, 3:39:32); über eine andere Dauer-Durchsage sagt Adam später, sie werde „dem Unterhosenwitz irgendwann den Rang ablaufen“ (3:03:33).
 - [Gag] 8:20–11:59 – Gefummel, Lautsprecher am Rucksackgurt/Schulter zu befestigen: „Ich lief noch nie so scheiße rum … Hawaii-Hemden in der siebten Klasse“; „Ich bin ein Lautsprecher an einer Schulter“ (12:01).
-- [Person] 11:28 / 1:06:13 – Assistentin-Stimme „Veronika“ (TTS) für Zuschauerzahlen: „Hallo Adam, bin ich Veronika?“; erzählt Quatsch über Stanislav aus Bosnien, Arbeit im 24. Stock in Berlin; fragt „warum ist Mainz in des Landern?“.
+- [Person] 11:28 / 1:06:13 – Assistentin-Stimme „Veronika“ (TTS) für Zuschauerzahlen: „Hallo Adam, bin ich Veronika?“; erzählt Quatsch über Stanislav aus Bosnien, Arbeit im 24. Stock in Berlin; fragt „Adam, warum ist Mainz in zwei Bundesländern?“.
 - [Person] 0:21 / 3:50:06 – CF macht die Technik und flüstert Chatnachrichten ins Ohr; Mods im Chat: Eceagon/Ecce Dragon, Malte, CF.
-- [Person] 1:36 / 32:06 – Meister Proper (Zuschauer) kündigt Besuch an, spendet 20 € für Greifswald (33:53); Durchsage, er habe sich im ZDF-Gelände verlaufen (1:17:06).
+- [Person] 1:36 / 32:06 – Meister Proper (Zuschauer) kündigt Besuch an, spendet 20 € für Greifswald (33:53); Durchsage, er habe sich im ZDF-Fernsehgarten verlaufen: „Könntest du mich abholen?“ Adam: „Kann ich machen. Aber wenn ich mich da auch verlaufe, was machen wir dann?“ (1:17:06).
 - [Gag] 17:59 / 18:08 – „Wir sind alles Freunde, wir sind eine Klasse. Wir machen eine Klassenfahrt“ – Stream als „Klassenfahrt“ (Running Gag, auch 2:16:31, 2:38:33, 3:01:23).
 - [Ort] 12:37 / 33:30 – Deutschlands erste Mainzelmännchen-Ampel in Mainz (laut Adam eingeweiht 23.11.2016, 3:07:54); weitere Mainzelmännchen-Ampeln in der Stadt; zweite gesehen 3:00:05.
 - [Fakt] 34:14–42:50 / 40:09 – Mainzelmännchen-Vortrag („Bildungsauftrag“): seit den 60ern Werbetrenner des ZDF, Erfinder „Herr Gerlach“, noch per Hand gezeichnet, keine Frau dabei; ZDF hat Sitz in Mainz; „Mainzelmännchen heißen so, weil sie aus Mainz kommen“, angelehnt an Heinzelmännchen.
 - [Ort] 27:44 – Gelber/oranger Zebrastreifen „zugunsten des leicht orangenen ZDFs“; „Und die Autos halten hier sogar. Das ist quasi ein Anti-Frankfurt.“
-- [Brunnen] 35:22–37:06 – Chat will Brunnen: „Nein, heute Mainzelmännchen, heute kein Brunnen. Wir sind hier auf Klassenfahrt. Ich habe einen Bildungsauftrag.“ Dann doch „Es ist schon echt ein nicer Brunnen“; Kurz-BrunnenTV mit heiserer Stimme: „Das ist der Mainzer Brunnen … der große Brunnentest der Mainzelmännchen … mein Fazit: Schön.“ Adam klagt, BrunnenTV schon „10 000 mal gemacht mit dieser kranken Stimme, die mich komplett heiser macht“ und „die meisten Leute verstehen noch nicht mal, was dahinter steckt“.
+- [Brunnen] 35:22–37:06 – Chat will Brunnen: „Nein, heute Mainzelmännchen, heute kein Brunnen. Wir sind hier auf Klassenfahrt. Ich habe einen Bildungsauftrag.“ Dann doch „Es ist schon echt ein nicer Brunnen“; Kurz-BrunnenTV mit heiserer Stimme: „Das ist der Mainzer Brunnen … der große Brunnentest der Mainzelmännchen … Insgesamt mein Fazit: Schöner Brunnen.“ Adam klagt, BrunnenTV schon „10 000 mal gemacht mit dieser kranken Stimme, die mich komplett heiser macht“ und „die meisten Leute verstehen noch nicht mal, was dahinter steckt“.
 - [Brunnen] 20:45 / 26:31 – Ziel „Neubrunnenplatz“; 25:52 „Knapp am Brunnen vorbei“; 58:35 „da sind wir gleich wieder beim Brunnen … zwei gute Schleifen gelaufen“; 1:31:43 „Hier guckt mein Brunnen … ich zeige euch den Brunnen jetzt“; 1:36:14 „schöner Brunnen tatsächlich“; 1:44:39 nochmal Brunnen am Bibelturm-Platz; 47:39 Chat: „Lautsprecher in den Brunnen werfen“.
 - [Brunnen] 1:37:29 – Durchsage „Alles außer Wasser ist Lava“ → Adam muss Schuhe ausziehen und in den Brunnen steigen: „Oh, ihr seid echt Banane manchmal“; Chlorwasser „riecht richtig erfrischend“; Sand in der Socke (3:16:47).
 - [Mechanik] 32:17 / 47:21 / 1:18:08 – Chat-Spiel „Der Boden ist Lava“ per Durchsage mit Countdown 10–0; Adam muss sich hochstellen; „Muss schon runterzählen, sonst gildet das nicht.“
-- [Mechanik] 16:06 ff. – Ortsspenden/Abstimmung für nächsten Donnerstag auf skylinetv.live (z. B. 2,32 € für Uelzen, 5 € für Uppsala, Dortmund, Greifswald mit Malte, MS-Kirchen 100 € von „Elendiger aus Elend“ 1:30:54, Mecklenburg-Vorpommern/„Norddeutschland“); Abstimmung endet regulär 21 Uhr, verlängert sich um 5 Minuten bei neuem Gebot (2:51:03); Gewinner: Greifswald mit Malte (3:23:35), Kirchen 120 €.
+- [Mechanik] 16:06 ff. – Ortsspenden/Abstimmung für nächsten Donnerstag auf skylinetv.live (z. B. 2,32 € für Uelzen, 5 € für Uppsala, Dortmund, Greifswald mit Malte, Emskirchen 100 € von „Elendiger aus Elend“ 1:30:54, Mecklenburg-Vorpommern/„Norddeutschland“); Abstimmung endet regulär 21 Uhr, verlängert sich um 5 Minuten bei neuem Gebot (2:51:03); Gewinner: Greifswald mit Malte (3:23:35), Emskirchen kam auf 120 €.
 - [Mechanik] 41:15 – Guide-Text: wer Ort vorschlägt, schickt Text, was man dort machen kann (Malte für Greifswald).
 - [Fakt] 21:50 / 1:39:41 – Technik: Streaming über vier Provider/fünf Sticks (T-Mobile 1+2, Vodafone 1+2, O2), Hotspots „SkylineTV_1“ und „SkylineTV_2“, Rucksack „glüht“, „10 000 Powerbanks“, Funkmikrofon; Kosten trägt Adam teils selbst, Kostenübersicht im SkylineTV-Wiki.
 - [Fakt] 1:13:31 – Kein Kameramann, weil zu teuer/zu weit; Selfiestick statt fremdem Kameramann.
 - [Gag] 47:47 – Fiktiver „SkylineTV-Live-Merchandise-Store“: Currywurst Stufe 7, Pullover „von Malte in Kinderarbeit produziert“, Equipment für 5000 €.
 - [Gag] 48:30 – Bauschild: „Es gibt nicht einfach nur ein Bauvorhaben … Nein, es gibt ein Gesamtbauvorhaben in einzelnen Bauphasen.“
 - [Mechanik] 49:12–1:01:33 – Zuschauerwunsch: zu „Arens Friseur“ gehen und „von der Firma Lirsch grüßen“; Adam geht rein („Hi, ich bin so ein fancy YouTuber“), niemand kennt Lirsch: „Ja, das war ein großer Erfolg.“
-- [Gag] 55:54 – Thai-Laden heißt „Thai Country“: „Es heißt doch alles so in Mainz: Gummiband Country, BMW Country, Pommes Country.“
+- [Gag] 55:54 – Thai-Laden heißt „Thai Country“: „Das heißt doch alles so in Mainz.“ Es gebe Gummibären Country, „Autoläden heißen BMW Country, Pommesbuden heißen Pommes Country“.
 - [Person] 56:42 – Reaktorofen als „mein Streamer-Wiki“; Berlin-Mariendorf als Ortsvorschlag.
 - [Person] 51:04 – Gominister (Zuschauer) plant „Bier-Schnaps-Eskalation“ in Dortmund; Adam kann nicht saufen, muss am Folgetag nüchtern sein.
-- [Person] 29:00 – Durchsage „Hier spricht Trollschulz/Holger … Der Hausmeister des Miniaturwunderlandes hat mich endlich rausgelassen“ (Rückbezug Hamburg-Stream).
-- [Person] 1:21:22 / 1:24:22 – Durchsage-Running-Gag „Reiner ist der tollste Typ auf unserem Planeten … Reiner über alles“; Reiner aus MS-Kirchen spendet 11,11 € für Dortmund (1:40:17).
+- [Person] 29:00 – Durchsage von „Rollstuhl-Holger“: „Der Hausmeister des Miniatur Wunderlandes hat mich endlich rausgelassen. Adam, das wird Konsequenzen haben.“ Die „Wasserkosten für Venedig“ stelle er in Rechnung, er habe alles leersaufen müssen. Adam: „Das war kein Trinkwasser.“ … „Das tut mir sehr leid.“ (Rückbezug auf den Hamburg-Stream mit dem Chat-Insider „Rollstuhl-Holger“) [kein Gag: Behinderung]
+- [Person] 1:21:22 / 1:24:22 – Durchsage-Running-Gag „Reiner ist der tollste Typ auf unserem Planeten … Reiner über alles“; ein Spender „Reiner“ aus Emskirchen gibt 11,11 € für Dortmund (1:40:17). Offenbar der Drachenlord-Insider (Rainer Winkler, Gegend Emskirchen) [kein Gag: echte Person].
 - [Gag] 1:19:39 – Laden „Holz“: „dieses Holz aus Holz, ist alles aus Holz … Der Holzanteil überwiegt in diesem Laden, der Holz heißt.“
 - [Gag] 1:26:00 / 1:26:18 – In falschen Bus eingestiegen: „Falsche Bude. Falsche Bude.“ (wiederholt 3:13:27 Reisebus).
 - [Ort] 1:15:37 / 1:27:10 – Ratespiel welche Figur kommt: große Mickey-Maus-Figuren in der Stadt.
@@ -51,13 +51,13 @@ Kurzinhalt: Vierstündiger Donnerstagsstream (18–22 Uhr) in Mainz, Adam allein
 - [Fakt] 3:25:00 – Adam isst „extrem langsam“, deshalb keine XXL-Essenschallenges.
 - [Fakt] 3:08:36 – Ärger über Samsung-Updatestopp für S6; hatte S3 jahrelang; HDMI-Kabel für 9 € beseitigt Flimmern.
 - [Fakt] 3:45:15 – Auslandsminimum: Japan ca. 2000 €, mit Selfiestick ab ca. 1000 €; Kontakte in Asien (Tobias aus der Telegram-Gruppe).
-- [Mechanik] 3:48:00 – Geplant: „Quietsch-Booster“ für die Box (lauter, Sounds aus Bibliothek inkl. Alarmsignal), Musikauswahl in Arbeit.
+- [Mechanik] 3:48:00 – Geplant: „Cringe-Booster“ für die Box (lauter, Sounds aus Bibliothek inkl. Alarmsignal): „einmal können wir es ja noch übertreiben, danach kann ich das immer noch ausschalten“ (3:48:16). Musikauswahl in Arbeit.
 - [Fakt] 1:25:08 / 3:43:11 – Uploadplan: Hamburg (Miniaturwunderland, Elbphilharmonie, Nicole), Potsdam, Prora, Reichsparteitagsgelände/Jahrmarkt mit Mr. Monster Jammer; Sprecherstimme sprach „Mr. Monster Jammer“ falsch aus.
-- [Person] 1:50:50 / 3:52:26 – Paket von Andi Badran mit Kühlungsmechanik für den Rucksack, noch nicht ausgepackt.
+- [Person] 1:50:50 / 3:52:26 – Paket von Andi mit Kühlungsmechanik für den Rucksack, noch nicht ausgepackt.
 - [Gag] 3:46:44 – „Guck mal Leute, ist das ein Fernseher? Nein, das ist ein Aquarium in Full HD.“
 - [Gag] 3:49:22 – Auf TicTacs gesessen, Dose ausgekippt in der Hosentasche.
 - [Gag] 3:50:57 – Abschied: „Eure einzige Konstante im Leben ist dann nächsten Donnerstag wieder da von 18 bis 22 Uhr live in Full HD“; Outro-Gesang „Wir waren Mainz und wir streamen Full HD“ (3:51:28).
-- [Fakt] 3:51:51 – Lässt danach noch 2,5 Stunden laufen, um 20 GB O2-Datenvolumen am Abrechnungstag zu „verballern“.
+- [Fakt] 3:51:51 – Will danach noch ungefähr 2,5 Stunden laufen lassen, um 20 GB O2-Datenvolumen zu „verballern“, bläst es aber gleich wieder ab: „Ach nee, doch nicht.“ Er hat in den Rucksack gegriffen, und der ist zu warm (3:52:20).
 - [Idee] Durchsage „Der Boden ist Lava – 10, 9, 8 …“ als Spielereignis (Fahrer muss kurz anhalten/springen); „Alles außer Wasser ist Lava“ → nächster Brunnen muss angefahren werden.
 - [Idee] Brunnen-Rubrik „Heute kein Brunnen, ich habe einen Bildungsauftrag!“ als Ausrede-Durchsage, wenn Spieler einen Brunnen auslässt.
 - [Idee] Weltobjekt Münzpresse-Automat (Sammelmünze pro Stadt); Weltobjekt Mainzelmännchen-artige Ampel (Parodie).
@@ -81,7 +81,7 @@ Kurzinhalt: kein Transkript. Laut Beschreibung 5:10:28 Stream auf Malta; „Akku
 ## Habt ihr auch mal beim Familien-Karneval improvisiert? (CRT7L0JkKUM, 2023-02-20, short)
 https://youtu.be/CRT7L0JkKUM
 Kurzinhalt: Adam improvisiert einen Karnevals-Reim beim Kölner Familienkarneval.
-- [Gag] 0:01 – Spontaner Reim: „Familientag und da geht's rum rum rum, Süßigkeiten in die Fresse … Süßigkeiten machen fett, aber alle sind sehr nett“.
+- [Gag] 0:01 – Spontaner Reim: „Familientag und da geht's rum rum rum, Süßigkeiten in die Fresse, ab und zu dazwischen Presse und sie filmt, filmt, filmt. Süßigkeiten machen fett, aber alle sind sehr nett“.
 - [Ort] 0:01 – Kölner Karneval (Familientag).
 - [Idee] Gereimte Kurzdurchsage im Karnevalsstil als Stadt-Event Köln.
 
@@ -915,16 +915,16 @@ Kurzinhalt: Anzeige/Kampagne #LassReden der EU-Kommission; Adam erklärt das kos
 ## Alle HALLEN, alle STÄNDE: Das war die GAMESCOM 2026! (bRmQVkJgmsk, 2026-09-02, video)
 https://youtu.be/bRmQVkJgmsk
 Kurzinhalt: 72-minütiger Zusammenschnitt: Adam will auf der Gamescom 2026 (Köln) alle Hallen und Stände erkunden – Retro-Area, Tetris-Turnier, Polizei-Challenge, Barbershop-Stand, Brunnen im HyperX Secret Garden, Freundebuch, Cosplay, Brettspiel-/Magic-Stände.
-- [Gag] 0:00 – Start: Adam fährt ein 3D-gedrucktes Mofa – „Oh Gott.“
+- [Gag] 0:00 – Start auf einem 3D-gedruckten Mofa. Erst heißt es: „langsam ans Gas geben, sonst rutscht der Riemen durch“, gleich darauf: „Kannst einfach Gas geben.“ Ergebnis: „Oh Gott! Entschuldigung!“
 - [Mechanik] 0:36 – Vorsatz: keine Interviews mit Content Creatorn, nur Stände.
 - [Gag] 0:52 – Idee, im Creator-Bereich heimlich OBS zu öffnen und die Stand-Streamer per Bild-in-Bild „zur freien Verfügung“ auf SkylineTV zu streamen.
 - [Person] 2:49 – Chris Hülsbeck (Komponist der Turrican-Musik) an seiner Retro-Ausstellung, ca. 40 Maschinen, 20 Amigas.
 - [Person] 4:50 – Ein Fan „Ich bin dein persönlicher E-Sigi“ taucht immer wieder auf (Running Gag: zufällige Wiederbegegnungen, „Du bist nicht schon wieder!“).
-- [Fakt] 5:38 – Laut Gesprächspartner „Kebabs sind meine Mittag- und Abendessen gewesen die letzten paar Tage“ – Messeernährung.
+- [Fakt] 5:38 – Ein Cosplayer mit animiertem Bildschirmgesicht bestellt Crêpes. Adam: „ich finde es vorbildlich, dass du jetzt schon den Bildschirm noch an hast“. Der Cosplayer über seine letzten Messetage: „Um ehrlich zu sein, Crêpes sind eigentlich meine Mittagsessen und Abendessen gewesen.“
 - [Gag] 6:04 – Visitenkarte als Diskette: „Jetzt habe ich 1,44 Megabyte Speicherplatz.“
 - [Gag] 7:19–10:57 – Klassik-Tetris-Turnier (NES), Spieler werden „gerickrollt“; Adam: „Ich deklariere mich im Stream auch als Tetris-Profi, da muss ich immer bisschen abliefern“; lernt Quick-Tap.
-- [Fakt] 11:59–12:26 – Adam: „Ich liebe Retrospiele, aber ich hasse schwierige Spiele“ (Boulder Dash 2–3 Stunden gespielt, gehasst).
-- [Gag] 11:31 – „Da ich da noch nicht geboren wurde, habe ich wirklich die Welt verpennt – als Spermium.“
+- [Gag] 11:59 – Adam fragt den Mann, der den Klassiker Boulder Dash vorführt, wie viel Lebenszeit er darin verbracht hat. „Wenn ich ganz ehrlich bin, oh Gott, da kriege ich jetzt Hate-Kommentare auf Twitch.“ Es waren „gefühlt zwei bis drei Stunden, weil ich habe das Spiel gehasst, weil es so schwer war“. Löschen soll Adam den Hass nicht, also: „Okay, Leute, dann hatet gerne rein.“
+- [Gag] 11:31 – Ein Aussteller über den 80er-Klassiker: „Also wer Boulder Dash nicht kennt, hat die Welt verpennt.“ Adam: „Ehrlich gesagt, da ich da noch nicht geboren wurde, habe ich wirklich die Welt noch verpennt. Als Spermium habe ich es verpennt.“
 - [Mechanik] 13:16–15:16 – Polizei Hannover findet den Stream und winkt in die Kamera; Adam stellt Live-Challenges: in 60 s Wasser trinken (geschafft in 40 s, „Hydration immer wichtig“), 10 Liegestütze – Polizisten machen zu viert mit, Adam macht 20.
 - [Fakt] 15:20 – Challenge über 600 m Luftlinie, Bild lief über Server in Mitteleuropa zurück.
 - [Gag] 16:44 – Kamera an Pendelarm: „Liebe Kinder, wenn ihr auch so eine ominöse 5000-€-Kamera zu Hause habt, bitte macht das nicht nach.“
@@ -939,38 +939,38 @@ Kurzinhalt: 72-minütiger Zusammenschnitt: Adam will auf der Gamescom 2026 (Köl
 - [Gag] 24:40 – Pilz oder Hot-Button? „Zugeschlagen. Wer ist in der Leitung? – Gar keiner. Dann ist es ein Pilz. Schade.“ (Hot-Button-Gag, 26:12 „Hat wieder Hot-Button-Runde“).
 - [Gag] 26:28 – „Touch Grass Station“ mit echtem Gras: „Gras hat ja eigentlich eine coole Konsistenz. Toll. Gutes Gras.“
 - [Mechanik] 27:36 – Subway-Glücksrad (Cookie, Wrap, Baked Potato, Sub), über eine Stunde Wartezeit.
-- [Person] 27:57 – Cosplayerin „Lurgirly“ (Meme-Cosplay, „67“-Kette); spricht über Simon Unge (Rückmeldung als Privatperson).
+- [Person] 27:57 – Cosplayerin „Lurkgirly“ (Meme-Cosplay mit „67“-Kette) ist wie versprochen wieder da und spricht über Simon Unges Rückmeldung per Videobotschaft. Adam: „Ich merke, dass du das jetzt nicht als Lurkgirly gesagt hast, sondern als Privatperson.“
 - [Gag] 31:19 – 60 Jahre alter Bus am Stand: „Wie alt ist der Busfahrer? … Das war wegen den Matheaufgaben von damals.“; echter Helikopter der spanischen Küstenwache.
 - [Gag] 32:19 – Mario-Kart-Glücksspiel: „Ich war immer der Langweiligste bei Mario Kart, ich habe immer Mario genommen“; „Ich habe gewonnen und nichts bekommen – der Sieg ist Gewinn genug.“
 - [Gag] 32:49 – He-Man-Schwert: „Bei der Kraft von Grayskull, ich habe die Macht!“; „So schwer, dass mein Name nicht Adam ist.“
 - [Fakt] 33:55 – Adam kennt viele Cosplay-Figuren nicht, freut sich, wenn Leute es ihm sagen.
 - [Gag] 34:29–36:26 – Absurdes Gegen-Interview mit einem anderen Mikrofonträger (Einwohnerfragen, „Wofür steht das U in U-Bahn? – Uber“): „Hier wechselt das Konzept alle 15 Sekunden“; „Mein Kopf schmerzt jetzt.“
 - [Fakt] 36:40 – Adam würde gern etwas sammeln (Pokémon-Karten), scheitert an Zeit.
-- [Gag] 37:05 – Ermahnung „Don't touch“ – Adam: „Germans always touch because we are stupid“ – „Direkt zweite Ermahnung, weil ich generalisiert habe.“
+- [Gag] 37:05 – Adam begrüßt I-Aah, „den kenne ich“, fasst ihn offenbar an und wird ermahnt: „Don't touch.“ Er entschuldigt sich auf Englisch: In Deutschland klebe man immer Schilder zum Nichtanfassen hin, „because we are stupid“, er selbst sei das beste Beispiel. Antwort: Verallgemeinern sei nicht gut. Adam: „Direkt zweite Ermahnung bekommen, weil ich generalisiert habe, weil ich auf eigene Kosten Spaß gemacht habe.“
 - [Person] 38:16 – Cosplayer über fehlende Wertschätzung, heimliche Fotos, „for the love of the game“.
 - [Mechanik] 40:02 – Polaroid-Briefkasten-System: Foto + Nummer an Wand, fremden Besuchern Nachrichten schreiben; Adam bekommt sofort eine Nachricht; Witz „Warum können Seeräuber keine Kreise fahren? Weil sie Pi raten.“
 - [Person] 41:20 – Teletubbies-Darsteller: „Wo ist Lala? – Zu Hause mit Nono.“; Adam: „Mach auch mal TTS-Update auf das Teleskop.“
 - [Ort] 43:21 – Teppich-Stand: Evoli-Teppich 14 Stunden Arbeit, 450 €.
-- [Gag] 46:17 – „Gamescom Tag 8, das ist völlig normal“ (Erschöpfung); 23.000 Schritte.
+- [Gag] 46:17 – Adam zu jemandem, der offenbar übel zugerichtet geschminkt ist: „Oh, kann man dir helfen?“ – „Gamescom Tag 8, das ist völlig normal. Ich bin heute endlich mal ohne Schminke da.“ Er spielt mit: „Ich sehe, war auch die Parkplatzsuche erschwerend.“ Und zum Trost: „das meiste wächst sich auch wieder raus.“
 - [Gag] 47:29–48:17 – Piratenschiff-Stand (Sea of Thieves): „Liebes Piratenschiff, ich komme mit der Uzi“; Pathos-Reime „Erst wenn der letzte Rum getrunken …“.
 - [Gag] 48:26 – Gespielte Versteigerung der teuersten Figur (590 €, „Gamescom-Rabatt“: ursprünglich 890 €).
 - [Gag] 49:39 – LED-Schild per App: „Bis morgen habe ich das gecrackt, dann laufen da die Donation-Texte lang.“
 - [Fakt] 49:47 – Werbung Getränkepulver × Simpsons, Code ADAM 10 %. [kein Gag: Werbung]
-- [Gag] 50:57 – Scary-Movie-Telefon: Anrufer „Ich bin Influencer“, Adam hat „Prepaid und Festnetz – das ist der blanke Horror“.
+- [Gag] 50:57 – Am Scary-Movie-Stand geht Adam ans Telefon: „Moin, ich bin Influencer. Ich habe das Telefon kurz übernommen, weil der Kollege ist gerade auf der Toilette.“ Der Killer sorgt sich offenbar nur um die Rechnung, „Wer bezahlt mir jetzt das Telefonat?“, denn es ist prepaid: „wir aus den 80ern kommen nicht so gut mit der neuen Zeit zurecht.“ Adam: „Der Bre hat noch Prepaid und Festnetz-Anschluss. Das ist der blanke Horror.“
 - [Ort] 51:45–56:02 – Real-Life-Extraction-Shooter-Experience (Items: Zitronen, Blumensamen), Adam versteht mit Kopfhörern „kein Wort“.
 - [Gag] 55:45 – „Ich habe den fragilsten Körper gegeben, den ich jemals jemandem gegeben habe – Moment, warum gebe ich Leuten Körper?“
 - [Fakt] 56:26 – Bagger am Stand: mehrere Liter Diesel mussten abgepumpt werden.
-- [Gag] 57:45 – Aufblasbare Hai-Kostüme: „Nächstes Jahr 20 Stück kaufen und eine ganze Halle füllen“; versehentlich „Drück die Daumen, dass das Erste passiert (sterben)“ – „Entschuldigung!“
+- [Gag] 57:45 – Aufblasbare Hai-Kostüme: „Nächstes Jahr 20 Stück kaufen und eine ganze Halle füllen“; die Haie wollen drinbleiben, „bis wir entweder sterben oder die Dinge ausgehen“. Adam: „Drück die Daumen, dass das Erste passiert.“ – „Nein, das Erste ist Sterben.“ – „Nein, nein, nein, das war wirklich versehen.“ Und das Zweite? „Warte mal, Luft ausgehen ist doch auch nicht gut.“
 - [Gag] 58:33 – Wurfspiel daneben: „Wir schneiden das einfach raus … da bin ich wirklich nicht stolz drauf“ – gewinnt Brille: „Mit mir kann man Spaß haben.“
 - [Ort] 59:13 – Ferngesteuertes Kuh-Auto mit Allrad, „Security streicheln mit Auto“; Kuh angeschnallt, „die Leute klauen wie die Raben“.
-- [Person] 1:01:15 – Fan als „Redo“-Cosplay (Cap, hippelig, „Redo XXS: kleine Größen, große Preise“); Adam war mit Knossi bei ihm in Berlin zu Gast.
-- [Gag] 1:02:38 – „Mikes Mystery Box“ für 65 €: versiffte Cap, Funko Pop, Batman-Stift, Partyspiel.
-- [Gag] 1:04:39 – Badges raten (15); „Darf ich Lulu machen?“ (Fell/Plüsch streicheln) – „ASMR für den Chat“.
-- [Person] 1:05:14 – Fan schenkt „Mitleidskauf“-Tasche als Ersatz für Gutschein (Streamingverbot).
-- [Person] 1:06:33 – Cosplayerin „Jean Quinzel“, Dino-Gespräch vom Vorjahr.
-- [Gag] 1:07:08 – Roboter-Pferd: „Das letzte Mal, als ich mit einem Pferd zu tun hatte, hatte ich das Gefühl, es will nicht treten“; Roboter bietet VIP-Speedpass und „acht Securities“ Entourage an.
+- [Gag] 1:01:15 – Adam trifft offenbar den echten Gastronomen Redo, bei dem er mit Knossi in Berlin zu Gast war. Der behauptet: „Ich bin heute als Redo verkleidet.“ Adam spielt mit, „das ist ja ein geiles Cosplay“, und lobt: „Am meisten gefällt mir, dass er genauso hippelig ist wie der Redo.“ Redos nächster Laden soll „Redo XXS“ heißen, mit ganz kleinen Sachen: „Kleine Größen, große Preise.“
+- [Gag] 1:02:38 – „Mikes Mystery Box“ für 65 €: Adam ist entsetzt über eine „komplett versiffte Cap, die du hier in dieser Überraschungsbox hast“. Dann zeigt sich, dass der Käufer offenbar nur seine eigene alte Cap hineingelegt hat. „Zum Glück haben wir noch kurzfristig diesen Rufmord gestoppt.“ Wirklich drin: offenbar eine Turtles-Cap, Funko Pop, Batman-Stift, Partyspiel.
+- [Gag] 1:04:39 – Wie viele Badges trägt sein Gegenüber? Adam rät mit voller Überzeugung: „Es sind genau 32.“ – „Nein, das ist ein bisschen viel.“ – „Okay, warte, es sind genau 18.“ Es sind 15. Warum so viele, will der Chat wissen: „Das weiß keiner und das klären wir auch nicht auf.“ Dazwischen: „Darf ich Lulu machen?“ (Fell/Plüsch streicheln) – „ASMR für den Chat“.
+- [Gag] 1:05:06 – Adam fragt einen Fan, warum er nicht beim Meet & Greet war. „Ja, fand ich jetzt so unpersönlich.“ Adam: „Das ist das Persönlichste, was es gibt.“ Der Fan überreicht ihm eine Tasche „Mitleidskauf“ mit Adams Foto, darin offenbar eine Eintrittskarte, weil der versprochene Gutschein am Streamingverbot scheiterte. Adam: „Da kann ich immer die Mitleidskäufe reinmachen.“
+- [Person] 1:06:33 – „JeannieQuinzel“ traut sich nicht heran und wird Adam vorgestellt. Beide kennen sich vom Vorjahr, „Ganz kurz nach einem Stream“, mit einer lustigen Unterhaltung über Dinos.
+- [Gag] 1:07:08 – Roboter-Pferd: Adam will herausfinden, „wie echt du wirklich bist“: „Das letzte Mal, als ich mit einem Pferd zu tun hatte, hatte ich das Gefühl, es will mich treten. Wie ist es bei dir?“ Er tritt nicht, also bietet er dem Roboter eine Messeführung an: „Brauchst du VIP-Speedpass? Ich habe acht Securities um mich rum“, falls der mal „ein bisschen Entourage“ haben möchte.
 - [Ort] 1:07:24 – Hallen-Übersicht: Cosplay Village 5.1, Publisher 6–9, Halle 10 Vereine/Organisationen, Halle 11 Shopping.
-- [Gag] 1:08:03 – „Jetzt habe ich mir das Jahr 2026 vor 20 Jahren anders vorgestellt … dass Roboter uns was zeigen.“
+- [Gag] 1:08:03 – Nachdem Adam dem Roboter-Pferd alle Messehallen erklärt hat, fällt ihm auf, dass es andersherum gedacht war: „Jetzt habe ich mir natürlich das Jahr 2026, vor 20 Jahren anders vorgestellt. Ich dachte mir schon so, dass irgendwann Roboter anfangen, uns langsam auch irgendwie was zu zeigen“.
 - [Mechanik] 1:09:23 – Magic-Stand (Hobbit-Erweiterung): 15 Sekunden in rutschigem Goldbecken „Arkenstein“ suchen – Adam findet nichts: „Ich habe mich so konzentriert.“
 - [Fakt] 1:12:14 – Ende: Adam macht nächstes Jahr wieder Gamescom-Livestreams auf diesem Kanal.
 - [Idee] Brunnen-Rubrik „Messe-Brunnen“ mit Karten statt Wasser („Hier schöpft man das Wasser noch direkt“).
@@ -981,9 +981,9 @@ Kurzinhalt: 72-minütiger Zusammenschnitt: Adam will auf der Gamescom 2026 (Köl
 ## Wir laufen gemeinsam durch den Level-Infinite-Booth auf der gamescom! (wULHsTAhAIo, 2026-09-04, short)
 https://youtu.be/wULHsTAhAIo
 Kurzinhalt: Anzeige; Adam spielt am Stand Exterminauts und Dune: Awakening, dreht das Glücksrad.
-- [Fakt] 0:08 – „Qualifiziert als Schädlingsbekämpfer auf einem Alienplaneten“; Dune: Awakening für Konsolen am 22. September. [kein Gag: Werbung]
+- [Fakt] 0:08 – Nach einer Runde „Exterminauts“ am Stand von Level Infinite meldet Adam: „So, ich bin jetzt qualifiziert als Schädlingsbekämpfer auf einem Alienplaneten.“ Das mache Spaß, „Aber ist auch ein harter Job.“ Zweites Spiel: Dune: Awakening für Konsolen am 22. September. [kein Gag: Werbung]
 - [Fakt] 0:34 – „Ich liebe Glücksräder.“ – Gewinn: Sticker; „Jeder Dreh ein Gewinn.“
-- [Gag] 1:01 – „Oh ja, oh ja … ich muss weg, ich muss weg, ich muss weg.“
+- [Gag] 1:01 – Adam spielt „Dune: Awakening“ und lobt mittendrin den Stand, „Level Infinite bockt richtig“, dann wird es offenbar eng: „Oh ja, oh ja, oh ja. Oh, ich muss weg, ich muss weg, ich muss weg.“
 - [Idee] Glücksrad-Mechanik mit Stempelkarte („Jeder Dreh ein Gewinn“).
 
 ## Als Streamer im Allgäu im Dorf Pfronten (xDxgyfPCCAw, 2026-09-12, short)

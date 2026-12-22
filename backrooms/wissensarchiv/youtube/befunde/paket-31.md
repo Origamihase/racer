@@ -150,18 +150,18 @@ Kurzinhalt: Zusammenfassung des Streams aus dem Dorf Gelbensande bei Rostock: Ad
 - [Ort] 0:39 – Gelbensande: wenige Straßen im Ortskern, viele Blockwohnungen; erstes Schild mit dem Slogan „Wohnen und mehr“ (0:56).
 - [Person] 0:48 – Guide „Meister Proper“ (User, der für Gelbensande abgestimmt und gespendet hat) wollte um 19:30 dazustoßen; Adam startet nach erfolglosem Warten ohne ihn.
 - [Person] 1:13 – Gespräch mit einer zugezogenen Familie; Adam lässt sich „auch diesmal wieder ein arabisches Wort beibringen“ (3:56; offenbar ein wiederkehrendes Element). [kein Gag] (private Details Dritter)
-- [Fakt] 4:39 – „Wir sind im Wald mit 250 Leuten und wir senden in HD.“
+- [Fakt] 4:39 – „Wir sind im Wald mit 250 Leuten und wir streamen in HD.“
 - [Ort] 5:13 – Jagdschloss Gelbensande: um 1880 von einem Großherzog als Sommerresidenz der mecklenburgischen Großherzöge gebaut; Museum eines Vereins, elf Räume im Rundgang.
 - [Fakt] 6:00 – Das Schloss war ein Sommer- und Jagdhaus (Jagdgebiet in der Rostocker Heide); der Baumeister nannte es „Jagdhaus“, „eine sehr schüchterne Bezeichnung“.
 - [Ort] 6:42 – Die Herrschaften kamen mit der Eisenbahn zum Bahnhof Gelbensande (das Empfangsgebäude gibt es noch) und fuhren mit der Kutsche weiter.
 - [Fakt] 7:00 – Im Zimmer der Kammerfrau gab es eine zweite Ebene mit den Kleiderschränken der Großherzogin; 7:45 Saal mit originalem Flügel für Konzerte und Eheschließungen.
 - [Mechanik] 8:03 – Adam verteilt beim Warten seine Visitenkarten an Autos (laut Sprachstudio meist mit polnischen Kennzeichen).
 - [Ort] 8:20 – Wasserskianlage („Arena“), Ankunft nach Betriebsschluss: Gespräch mit dem Personal; Seilzug mit etwa 30 km/h.
-- [Fakt] 9:34 – Laut Personal stürzen beim allerersten Start rund 90 Prozent; der Bahnrekord liegt bei einer älteren Dame mit 196 Runden, über fünf Stunden am Stück (10:06).
+- [Fakt] 9:34 – Laut Personal stürzen beim allerersten Start 99 Prozent, ab dem dritten bis fünften Start noch etwa 50 Prozent; der Bahnrekord liegt bei einer älteren Dame mit 196 Runden, über fünf Stunden am Stück (10:06).
 - [Gag] 9:10 – „Ich frage für einen Freund“: Kann man Schläger nach Geschäftsschluss irgendwo hinlegen und Pfand zahlen?
 - [Gag] 11:02 – Dramatischer Monolog: „Ich verstehe das nicht … er hat Geld in dieses Projekt investiert … und jetzt stehe ich hier und warte auf ihn. Meister Proper!“
-- [Gag] 11:24 – Liegengelassene Pommes: Adam hofft, dass jemand „zehn Euro, wenn du die Pommes isst“ schreibt; 13:15 „Was hab ich nicht schon alles vom Boden gegessen“ (Vergleich mit der Frankfurter Kaiserstraße).
-- [Gag] 11:49 – „Zwischen 200 und 300 Zuschauern ist mir das völlig egal.“
+- [Gag] 11:24 – Liegengelassene Pommes: Adam hofft, dass jemand „zehn Euro, wenn du die Pommes isst“ schreibt; 13:15 „was habt ihr nicht schon alles vom Boden gegessen, oder?“ (Vergleich mit der Frankfurter Kaiserstraße).
+- [Gag] 11:49 – Vor 200 bis 300 Zuschauern eine fremde Pommes vom Boden zu essen, stört Adam nicht: „ist mir das völlig egal. Es geht mir nur um den Typen im Hintergrund.“ Zur Haltbarkeit fragt er den Chat: „Ist irgendjemand Mikroökonom, Biologe?“
 - [Gag] 12:14 – Ein brauner Transporter auf dem Parkplatz: Ist das Meister Proper? Chatvermutung: „Das ist kein Mensch.“
 - [Gag] 14:04 – „Dann spiele ich halt mit mir alleine Volleyball“; Adam tut so, als sei Meister Proper da.
 - [Gag] 14:12 – Ein Fake-Account „Meister Proper“ schreibt: „Ich stehe auf dem Parkplatz.“
@@ -170,7 +170,7 @@ Kurzinhalt: Zusammenfassung des Streams aus dem Dorf Gelbensande bei Rostock: Ad
 - [Gag] 16:25 – Chatidee: Blair-Witch-Project-Parodie am Parkplatz im Dunkeln („Wir werden Meister Proper niemals finden“, „Wir dürfen den Kampf nicht aufgeben“, 17:19 „Es ist ein Privatweg“).
 - [Fakt] 17:34 – In der Parodie fallen Sprüche über Russen, Polen und Geflüchtete. [kein Gag] (Politik/Herkunft)
 - [Mechanik] 18:00 – In der Parodie: „Es ist Chris, er gab uns 100 Euro“ (Spende von 100 Euro); „Die Spende von Chris war so hoch, ich kann sie nicht verarbeiten.“
-- [Gag] 18:42 – „Ich habe jetzt mehr Angst davor, dass ich anderen Leuten Angst mache.“
+- [Gag] 18:42 – Mitten in der Horror-Parodie fällt Adam ein, dass nebenan Leute schlafen und beim Blick durch die Gardine „nur so Licht sehen von so einem Typen“: „Ich habe jetzt mehr Angst davor, dass ich andere Leute Angst mache.“
 - [Mechanik] 18:51 – Bonus: zurück nach Rostock, nach einer Wette mit dem Chat isst Adam fast vier Big Macs.
 - [Fakt] 19:08 – Meister Proper meldete nach dem Stream, dass er sich unerwartet um seine Freundin kümmern musste. [kein Gag] (Gesundheit Dritter)
 - [Gag] 19:16 – Outro: „Abonniere, um Cholesterinbombe Adam in der nächsten Stadt live anzuschauen und über den Chat zu steuern.“
@@ -184,30 +184,30 @@ Kurzinhalt: Kompletter Donnerstags-Stream aus Gelbensande (Landkreis Rostock): P
 - [Fakt] Beschreibung – Die Chat-Aufzeichnung lässt sich synchron zum Stream auf skylinetv.live abspielen.
 - [Gag] 0:25 – Begrüßung: „Herzlich willkommen, schön dass ihr dabei seid. Die Leute schicken mich jedes Mal woanders hin …“; Gelbensande hat „kein gelbes Ortsschild“, sondern ein grünes, stark verblasstes.
 - [Gag] 2:15 – Das grüne Schild hat keine 50-km/h-Begrenzung: „De facto haben die gar kein Ortsschild, das ist einfach nur ein Verkehrshinweis.“
-- [Fakt] 1:38 – Adam hat extra zwei Hemden aufwendig gebügelt; es sind 23–24 Grad (laut wetter.com bleibt es trocken).
-- [Gag] 1:53 – „Ich habe auch extra für euch wieder die Hose mit Loch angezogen“ (Fortsetzung der Hosenpanne aus Bad Kreuznach); er hat nur zwei Hosen dabei.
+- [Fakt] 1:38 – Adam hat sein Hemd extra „aufwendig gebügelt“ und zieht es gleich zu Beginn aus; es sind 23–24 Grad (laut wetter.com bleibt es trocken).
+- [Gag] 1:53 – „Ich habe auch extra für euch wieder die Hose mit Loch angezogen“ (Fortsetzung der Hosenpanne aus Bad Kreuznach); er hat nur zwei Hosen, und bei der zweiten hakt offenbar der Reißverschluss.
 - [Gag] 2:36 – Rundgang „durch das Bankenviertel von Gelbensande“ (die Plattenbau-Blocks; Anspielung auf Frankfurt).
-- [Fakt] 2:51 – Adam hat immer „den Chip im Ohr“ (Chat- und Regie-Ohrhörer); der Chat bemerkt, dass die Straßenmarkierungen hier gelb sind.
-- [Person] 3:08 – „Heute ist wieder Chris aus Hamburg im Sprachstudio“: Er spricht die Highlights bzw. die Zusammenfassung.
-- [Fakt] 3:24 – Das Notebook kam nach dreieinhalb Wochen von der Reparatur in Polen zurück: 123 Euro wegen eines angeblichen Wasserschadens (Regen in der Hennigsdorf-Folge, Laptop hinten im Rucksack); 26:10 der kleine Laptop geht etwa alle sechs Monate kaputt.
+- [Fakt] 2:51 – Adam hat den Chat „ja immer hier im Ohr“ (über den Ohrhörer); der bemerkt, dass die Straßenmarkierungen hier gelb sind.
+- [Person] 3:08 – Das Team des Abends: „An der Kamera ist heute wieder Chris aus Hamburg. CF wieder im Sprachstudio“. Die Highlights spricht offenbar Johannes Lemon.
+- [Fakt] 3:24 – Das Notebook kam nach dreieinhalb Wochen von der Reparatur in Polen zurück: 123 Euro „aufgrund eines angeblichen Wasserschadens“. Adam sah zur Kontrolle seinen eigenen Stream aus Hennigsdorf an und musste zugeben: „ja okay, die dürften recht haben“, der Laptop steckte im Regen hinten im Rucksack; 26:10 der kleine Laptop geht etwa alle sechs Monate kaputt.
 - [Fakt] 4:44 – Technik: Gestreamt wird in 720p (HD), die Auflösung muss vorher festgelegt werden; „um zu erkennen, dass ich mich beim Rasieren geschnitten habe“.
 - [Gag] 5:17 – Schild „Wohnen und mehr“: Adam spielt einen Dialog mit einem Chef nach („Hast du noch eine Idee für den Friseursalon meiner Tante? – Frisuren und mehr“). Dazu: pinker Farbton, QR-Code-Fragmente („die Leute im Chat von SkylineTV LIVE lieben QR-Codes“), Times New Roman „vermittelt Tradition“, verschiedene Schriftarten „machen sich super im Logo“.
 - [Person] 6:08 – Guide Meister Proper (User, der für Gelbensande abgestimmt hat) wollte um 19:30 dazustoßen, eventuell mit Freundin.
-- [Ort] 6:25 – Rückbezug auf Soltau „vor wenigen Wochen“ (Fahrgeschäfte); 1:21:08 Vergleich: das Dorf sehe aus „wie der Heidepark Soltau in ungefähr fünf Jahren, wenn es genauso weiter verfällt“.
+- [Ort] 6:25 – Rückbezug auf Soltau „vor wenigen Wochen“ (offenbar die Kinderfahrzeuge aus der Spielhalle dort, etwa das Bobbycar; Adam will „diese Fahrwerke“ diesmal nicht ausprobieren); 1:21:08 Vergleich: das Dorf sehe aus „wie der Heidepark Soltau in ungefähr fünf Jahren, wenn es genauso weiter verfällt“.
 - [Fakt] 6:33 – Auf dem Parkplatz stehen viele Autos mit polnischen Kennzeichen (vermutlich Saisonarbeiter).
 - [Person] 6:45 – Längeres Gespräch mit einer zugezogenen Familie (Deutsch lernen, Schule, Internetkosten, Essen); Adam lässt sich wie schon in Stuttgart ein arabisches Wort beibringen (24:00). [kein Gag] (private Details Dritter)
 - [Fakt] 10:16 – Der Zug fährt nur zwölfmal am Tag; deshalb hat Adam sich ausnahmsweise ein Auto gemietet, sonst fährt er Zug.
 - [Ort] 10:57 – Im Ort gibt es nur das Schloss und einen kleinen Supermarkt (Nahkauf).
 - [Gag] 13:42 – Capri-Sonne heißt jetzt englisch: „Früher war das auf Deutsch … das macht mich sehr traurig.“ [kein Gag] (echte Marke)
 - [Fakt] 19:34 – Rückblick: In Bad Kreuznach hat Adam beim Minigolf 25 Packungen gekauft, bezahlt mit Zuschauergeld.
-- [Gag] 28:02 – „Couch-Potato ist kein deutsches Wort.“
-- [Gag] 28:26 – Adam will wiederkommen, „wenn der nächste Laptop kaputt ist … oder wenn mein Mietwagen kaputt geht“.
+- [Gag] 28:02 – Draußen sieht man in Gelbensande kaum jemanden. Adam sucht den deutschen Ausdruck für Leute, die lieber zu Hause bleiben, „wie sagt man auf Deutsch“, und landet doch bei: „naja, Couch Potato ist kein deutsches Wort“.
+- [Gag] 28:26 – Adam verplant beim Abschied die ganze Familie: Er kommt wieder, „wenn der nächste Laptop dann wieder kaputt ist“, mit Bauchweh zur Tochter, „Wenn du dann eine Ärztin bist in 20 Jahren“, und mit kaputtem Mietwagen zum Vater: „Vielleicht schon bald.“
 - [Mechanik] 29:15 – Abstimmung über die Stadt am nächsten Donnerstag: 2,34 Euro für Hodenhagen; Auslandsziele wie Barcelona mit Mindestsumme.
 - [Mechanik] 29:31 – Gebot „Internationale Raumstation ISS“ (20 Euro) mit einer Mindestsumme von 75.000 Euro (30:27); notfalls würde Adam die ISS im eigenen Studio nachbauen. Weitere Spaßgebote: letzte Woche „Candle-Light-Dinner mit Kathrin“, Nordkorea (32:44: Mindestwert „mindestens achtstellig“, er wurde nicht einmal gespeichert).
 - [Mechanik] 30:36 – Bitte um Sofortüberweisung wegen der Transaktionskosten; in der Kostenaufstellung fehlen noch Recherchefahrt, Benzin, Mietwagen und Equipment.
 - [Gag] 31:17 – Durch das Loch in der Hose rutscht das Handy herunter.
-- [Mechanik] 31:25 – Der Stream-Tipp-Alarm funktioniert nicht, aber der „kompetente Chef in der Regie“ sagt die Spenden durch.
-- [Person] 32:02 – Ein Spender lässt Nils Beckmann und Holger Kreymeier grüßen (1:24:46 noch einmal Holger Kreymeier).
+- [Mechanik] 31:25 – Der Stream-Tipp-Alarm funktioniert nicht, aber Adam hat „ja den kompetenten CF in der Regie“, der ihm die Spenden durchsagt.
+- [Person] 32:02 – Ein Spender, offenbar Bittersweet, lässt für 5 Euro Nils Beckmann und Holger Kreymeier grüßen. Adam ist bei den Namen unsicher, grüßt aber gern: „Also für so einen Preis grüßt man natürlich jeden beliebigen Menschen.“ (1:24:46 noch einmal Holger Kreymeier).
 - [Gag] 32:35 – Eine frühere Begegnungsstätte ist heute „ebenfalls eine Begegnungsstätte, aber für Graffiti-Sprayer der hiesigen Gelbensande-Szene“.
 - [Ort] 34:06 – Tante-Emma-Laden; Adam war schon am Dienstag zur Recherche da.
 - [Mechanik] 36:09 – Spaßgebot „Adams Sommerresidenz“ in der aktiven Abstimmung (38:04 anonym 20 Euro, 2:19:12 50 Euro); Adam würde dann tatsächlich eine Residenz vorbereiten.
@@ -216,116 +216,116 @@ Kurzinhalt: Kompletter Donnerstags-Stream aus Gelbensande (Landkreis Rostock): P
 - [Gag] 38:21 – Das enge T-Shirt und die Verkabelung erzeugen „eine Pseudo-Wampe“.
 - [Gag] 39:03 – Chat: Nach dem letzten Stream auch Capri-Sonne gekauft – „so ein trauriges Schicksal“.
 - [Fakt] 39:17 – Netz: Die Werte von Telekom, Vodafone und O2 schwanken; zusammengelegt ergeben sie HD. In Emskirchen und bei Sinsheim war jeweils ein Provider komplett stark und der andere gar nicht.
-- [Fakt] 39:47 – Hotels in Rostock sind gerade teuer (159 Euro statt zuletzt 99).
-- [Gag] 41:13 – Chat: Adam soll auf einen Pilz (Spielgerät) klettern; Antwort: „Nein Adam, lass es, ist zu hoch.“
+- [Fakt] 39:47 – Hotels in Rostock sind gerade teuer, 159 Euro fürs Zimmer. Ein Zuschauer hat dort nach eigenen Angaben zuletzt offenbar 19,90 Euro bezahlt. Darauf hatte Adam auch gehofft: „ja komm, Rostock, Ostdeutschland, easy cheesy“ … „und dann sah ich die Preise“.
+- [Gag] 41:13 – Der Chat will, dass Adam auf einen Pilz klettert. Adam: „das läuft bei mir anders“, erst müsse er den „Pilz essen und dann kletter ich“. Auf einen Baum hätte er auch Lust, aber dann heiße es wieder: „nein, Adam, lass es. Es ist zu hoch.“
 - [Gag] 41:39 – „Ich mach mal irgendeine kleine Mystery-Musik.“
-- [Gag] 42:05 – Christine im Chat: „Der Boden ist Lava.“
+- [Gag] 42:05 – Christine im Chat: „Der Boden ist Lava.“ Adam macht vor dem Schloss offenbar mit und sorgt sich dann: „hoffentlich hat jetzt nicht die Dame aus dem Fenster geschaut, die mich gleich empfangen wird“.
 - [Mechanik] 42:29 – Kommentare mit sehr vielen Ausrufezeichen beachtet die Regie bewusst nicht.
-- [Ort] 43:11 – Jagdschloss Gelbensande: Das Museum schließt eigentlich um 18 Uhr; Frau Martens vom Förderverein zeigt es nachträglich (1:01:10).
-- [Gag] 44:28 – Rechtschreibgag: „Schloss“ wird jetzt mit Doppel-s geschrieben.
+- [Ort] 43:11 – Jagdschloss Gelbensande: Das Museum hat eigentlich schon zu, im Sommer ab 17 Uhr (Adam nennt erst 18 Uhr, so lange hat das Restaurant auf, 59:01); zwei Damen vom Förderverein zeigen es ihm nachträglich (1:01:10).
+- [Gag] 44:28 – Adam bemerkt, dass man „Schloss“ jetzt mit Doppel-s schreibt. „Schon seit einigen Jahren“, sagt die Museumsdame. Adam: „Ich brauche immer ein bisschen länger, um mich auf solche Änderungen einzupassen.“ Die Umstellung kam bei ihm etwa in der ersten Klasse.
 - [Fakt] 45:22 – Sonderausstellung zu mecklenburgischen Hoftrachten und Hofuniformen (auch das Personal) bis Oktober; die Sammlung wurde durch den Krieg stark dezimiert.
 - [Fakt] 48:22 – Das Fürstenhaus war mit ganz Europa verwandt (Russland, Dänemark, Niederlande; Ausstellung zu Alexandrine von Dänemark).
-- [Gag] 49:33 – Das Schloss war angeblich ein Geschenk an Anastasia, das sie selbst bezahlte: „Manchmal gibt es auch Geschenke, bei denen man am Ende draufzahlt.“
+- [Gag] 49:33 – Das Schloss hat Anastasia angeblich als Geschenk für ihren Mann, den Großherzog, bauen lassen und selbst bezahlt. Adam: „manchmal gibt es auch Geschenke, über die man dann am Ende draufzahlt.“
 - [Ort] 49:41 – Ständige Residenzen waren Schwerin und Ludwigslust; Gelbensande war ein Sommer- und Jagdhaus in der Rostocker Heide.
 - [Fakt] 53:37 – 1945 wurde das Haus zum Lazarett; beim Auflösen des Krankenhauses Anfang der 80er fand man 160 originale Bauzeichnungen (Baumeister Möckel). Die Treppe im Kammerfrauzimmer wurde mit Spenden nachgebaut.
 - [Fakt] 55:18 – Badezimmer mit originaler Badewanne; eine Zeichnung zeigt eine Geheimtreppe aus dem Bad nach unten.
 - [Fakt] 55:42 – Eintritt 5 Euro; der Förderverein finanziert sich aus Eintritt und Mitgliedsbeiträgen. Geöffnet im Sommer 10–17 Uhr, im Winter 11–16 Uhr, mit Audioguide.
 - [Ort] 1:00:09 – Das Schloss liegt an der B 105 und eignet sich für eine Pause, wenn dort Stau ist.
-- [Gag] 1:02:53 – Chat: Ein Waldgang ist die perfekte Gelegenheit, „ein Herz für Black Metal zu entdecken“; Adam: „Man hört ja, wie die Vögel von den Bäumen Black Metal zwitschern.“
+- [Gag] 1:02:53 – Knautschbart im Chat: „dein Waldgang ist die perfekte Gelegenheit, dein Herz für den Black Metal zu entdecken“; Adam: „Man hört ja, wie die Vögel von den Bäumen Black Metal zwitschern.“
 - [Ort] 1:04:56 – „Das ist übrigens die Haupteinkaufsmeile von diesem Dorf“: ein Ergo-Center und ein „Top Kauf“ mit „Geöffnet“-Schild; 1:05:51 „Top Kauf, das neue Label für Tante Emma“.
 - [Gag] 1:05:10 – „Hätte ich das gewusst, hätte ich mir im Laden Meister Proper gekauft und herumgefragt, ob sie den Typen gesehen haben.“
 - [Mechanik] 1:06:41 – Chat-Abstimmung: losfahren oder weiter auf Meister Proper warten.
 - [Fakt] 1:07:57 – Wenn die Streambox neu startet oder umgestellt wird, muss man jedes Mal drei Minuten warten.
-- [Mechanik] 1:08:37 – Visitenkarten hinter die Scheibenwischer der Autos („Guerilla-Marketing“).
+- [Mechanik] 1:08:37 – Adam klemmt Visitenkarten hinter die Scheibenwischer geparkter Autos, bis alle weg sind, und rät selbst davon ab: „das ist wirklich so Billo-Marketing, was niemanden irgendwas bringt.“
 - [Gag] 1:11:14 – Chatzeile: „Mach mal bitte zwei Liegestütze, ich brauche das für eine Hausarbeit.“
-- [Gag] 1:12:46 – Ein Passant grüßt: „Hallo, wie geht's, YouTube live?“
+- [Gag] 1:12:46 – Adam spricht einen Passanten an und stellt sich dabei offenbar vor: „so, hallo, wie gehts, YouTube live“, die Leute hätten ihn hierher geschickt.
 - [Gag] 1:13:15 – Der Passant fragt nach einer „Autokontrolle“; Adam: „Ich kann ja kontrollieren, wenn Sie wollen, aber ich bin da nicht ausgebildet.“
 - [Fakt] 1:13:39 – Meister Proper soll angeblich in Ribnitz sein, 15 Minuten Wartezeit.
 - [Gag] 1:15:12 – „Zielführung starten“; Chat: „Mach mal einen Burnout.“
-- [Fakt] 1:15:27 – Das Autoradio muss wegen GEMA aus: „Ich muss dieses Radio bekämpfen.“
-- [Gag] 1:16:22 – Chat: Adam soll 50 Meter auf zwei Rädern fahren.
+- [Fakt] 1:15:27 – Das Autoradio muss wegen GEMA aus, außerdem soll das Navi mit Adam reden: „Ich muss dieses Radio bekämpfen. Dazu drücke ich einfach auf Radio, drücke jetzt auf Bekämpfen, das ist eine Sondertaste“.
+- [Gag] 1:16:22 – Bimbam wünscht sich statt eines Burnouts, „dass Adam auf zwei Rädern 50 Meter fährt“. Adam handelt offenbar herunter: „20 Meter, ich überleg es mir“.
 - [Fakt] 1:16:39 – Der Leihwagen ist ein Elektrofahrzeug (Carsharing-Leihwagen, laut 2:38:05 von einem Bahn-Anbieter); Adam versteht die Gangschaltung nicht.
-- [Mechanik] 1:17:12 – Chris spendet 40 Euro: „Zur Belohnung halte ich kurz an und sage danke.“
+- [Mechanik] 1:17:12 – Chris spendet 40 Euro: „Zur Belohnung halte ich kurz an und sage danke.“ Gemerkt hat es keiner: „habe gerade angehalten, man hat es noch nicht gesehen, weil im Hintergrund noch Green Box war“.
 - [Gag] 1:17:28 – Rechtfertigung fürs Auto: „Mir bleibt keine andere Wahl, die Züge fahren alle zwei Stunden.“
 - [Fakt] 1:18:17 – Am Schloss gibt es eine Kriegsgräberstätte (etwa 20 kleine Grabsteine im Quadrat), die Adam bewusst ausgelassen hat. [kein Gag]
 - [Mechanik] 1:19:01 – Spende eines Users „Boris Becker (Insolvenz)“: 2 Euro für London; 1:28:59 Antwort-User „Insolvenzverwalter von Boris Becker“. [kein Gag] (echte Person)
-- [Gag] 1:21:31 – Navi: „Hier biegen Sie links ab“, danach Stille: „Die Navi-Tante spricht nicht mehr … ich glaube, jetzt ist sie beleidigt.“
-- [Gag] 1:21:49 – Chat: Der Kameramann soll die Handbremse ziehen.
+- [Gag] 1:21:31 – Navi: „Hier biegen Sie links ab“, danach Stille: „die Navi-Tante spricht echt nicht mehr mit uns. Ich glaube, sie hat sich beleidigt.“ Dann findet Adam den Grund: „Ach nee, ist ja noch Musik.“
+- [Gag] 1:21:49 – Ein Zuschauer rät dem Kameramann, während der Fahrt die Handbremse zu ziehen und zu sagen, „es ist just a prank“. Der macht es offenbar wirklich. Adam: „Er hat's gemacht. Gab's irgendeinen Betrag dafür?“
 - [Ort] 1:23:36 – Klockenhagen, laut Adam „ein staatlich anerkannter Kurort, so wie irgendwie fast alles hier“; Supermärkte haben sonntags offen.
 - [Mechanik] 1:24:53 – Regel: Höchstens zwei zusätzliche Guides, insgesamt maximal drei Leute (z. B. für Saarbrücken).
 - [Ort] 1:25:36 – Fahrt Richtung Ribnitz-Damgarten zu einem See.
 - [Fakt] 1:27:01 – Adam sitzt nach eigener Aussage „zum ersten Mal seit sieben Jahren“ am Steuer.
 - [Gag] 1:26:42 – Beim Wenden mit Autoschlange dahinter: „Die Leute werden mich so hassen.“
-- [Fakt] 1:29:15 – Adam stellt für Spenden Rechnungen aus und führt Umsatzsteuer ans Finanzamt ab.
-- [Mechanik] 1:29:51 – Gag-Ortsvorschläge aus Leerzeichen und Sonderzeichen werden abgefangen (der User „1000 Sonderzeichen“).
-- [Ort] 1:30:39 – Wasserski-„Strand-Arena“: Ankunft nach Betriebsschluss, Gespräch mit dem Personal (Chefin Frau Kaiser).
+- [Fakt] 1:29:15 – Auf Spenden zahlt Adam Umsatzsteuer. Als jemand im Spaß 2 Euro zurückfordert, bietet er Erstattung samt „Storno-Rechnung“ an, „damit ich die Umsatzsteuer trotzdem nicht ans Finanzamt bezahlen muss“.
+- [Mechanik] 1:29:51 – Jemand hat 2 Euro für einen Ort ganz ohne Namen gespendet: „das Feld ist leer“. Adam wundert das nicht, er habe nicht geprüft, „ob nicht irgendwelche komischen ISO-Codes mit dabei sind, die auch komplette Leerzeichen darstellen“. Den Witz mit dem Leerzeichen hatte er erwartet.
+- [Ort] 1:30:39 – Wasserski-„Strand-Arena“: Ankunft nach Betriebsschluss, Gespräch mit dem Personal.
 - [Fakt] 1:31:30 – „Ich habe den Chat im Ohr. Normalerweise schicken die mich an größere Orte.“
 - [Gag] 1:32:45 – „Der heißt Meister Proper, ich weiß nicht, ob das Produktplatzierung ist oder nicht.“
 - [Fakt] 1:33:09 – Der Stream läuft nur einmal pro Woche, jeden Donnerstagabend.
-- [Fakt] 1:35:24 – Wasserski: Seilzug mit etwa 30 km/h, keine feste Altersgrenze (ab etwa 8 Jahren), unter 30 kg mit Schwimmweste; beim ersten Start fallen etwa 90–99 Prozent; maximal zehn Leute gleichzeitig; Bahnrekord einer älteren Dame: 196 Runden, gut fünf Stunden (1:42:43).
+- [Fakt] 1:35:24 – Wasserski: Seilzug mit etwa 30 km/h, keine feste Altersgrenze (ab etwa 8 Jahren), unter 30 kg mit Schwimmweste; beim ersten Start fallen „99,9 Prozent“, ab dem dritten bis fünften etwa die Hälfte; maximal zehn Leute gleichzeitig; Bahnrekord einer älteren Dame: 196 Runden, gut fünf Stunden (1:42:43).
 - [Gag] 1:35:56 – „Ich frage für einen Freund“: Kann man Minigolfschläger nach Geschäftsschluss gegen Pfand ausleihen und irgendwo liegen lassen?
-- [Gag] 1:45:38 – „Das habe ich in der Geschichte von SkylineTV noch nie gehabt: Einer kündigt sich an und kommt einfach nicht.“
+- [Gag] 1:45:38 – „ich habe das noch nie gehabt in der Geschichte von SkylineTV Live, dass jemand sich angekündigt hat und dann kommt er einfach nicht.“ Dabei hat Meister Proper für den Abend viel Geld gespendet.
 - [Fakt] 1:46:24 – Adam macht es als Hobby; „vielleicht kann ich irgendwann davon leben, wenn die Leute weiter so die Spendierhosen anhaben“; alles wird ins Projekt reinvestiert (z. B. Mikrofon).
 - [Fakt] 1:46:48 – Den Ort hat er am Dienstag vorher besichtigt; das fühle sich manchmal an wie eine Urlaubsbesichtigung.
 - [Ort] 1:47:52 – Vogelinsel im Naturschutzgebiet; Stand-up-Paddling ist dort nicht mehr erlaubt; Baggersee (1:49:05). Rückbezug auf Stuttgart (Bäume wegen Juchtenkäfern). [kein Gag] (Politik)
 - [Fakt] 1:49:51 – Saisonende im Oktober mit einer Halloween-Abschlussfahrt in Kostümen; zu Ostern hat das Wasser 3 Grad.
 - [Gag] 1:51:39 – Monolog: „Ich verstehe das nicht, er war doch immer so nett … er hat Geld in dieses Projekt investiert … und jetzt stehe ich hier und warte auf ihn. Meister Proper!“; 1:52:06 „Meister Proper, du bist doch ein Troll.“
-- [Gag] 1:52:39 – Liegengelassene Pommes: Adam wünscht sich, dass jemand „zehn Euro, wenn du die Pommes isst“ schreibt.
+- [Gag] 1:52:39 – Liegengelassene Pommes: Adam lässt sie groß ins Bild nehmen, damit jemand „10 Euro, wenn du diese Pommes isst“ schreibt: „Weil dann esse ich die Pommes einfach, weil ich Hunger habe und kriege noch 10 Euro.“
 - [Fakt] 1:53:25 – Freilichtmuseum mit Fachwerkhäusern aus dem 17./18. Jahrhundert, schließt um 17 Uhr.
-- [Brunnen] 1:54:42 – Thomas (Guide der Hamburg-Folge) „sucht schon seit Monaten leidenschaftlich Sachen, die alle den Namensbestandteil … haben“ (Transkript: „bühne“, vermutlich Brunnen).
-- [Mechanik] 1:55:07 – „Wie bei ProSieben im Abspann die Gewinnspiele“: Bei Adam sind es die Städtespenden. Die Abstimmung endet regulär um 21 Uhr und verlängert sich um fünf Minuten, solange Gebote eingehen.
-- [Gag] 1:55:34 – Pommes-Regel aus dem Chat: Wie lange darf sie am Boden gelegen haben?
+- [Person] 1:54:42 – Beim Ziel Lüneburg wäre Thomas dabei, der Guide der Hamburg-Folge. Er „sucht schon seit Monaten leidenschaftlich Sachen und Läden, die alle den Namensbestandteil Lüne haben“. Adam: „das ist schon allein ein ganzer Stream wert“.
+- [Mechanik] 1:55:07 – Adam kommt sich vor „wie irgendwie so bei ProSieben“: „immer wenn man einen kurzen Moment abspannen möchte, dann macht man so irgendwie komisches Gewinnspiel“. Bei ihm sind es die Stadtspenden. Die Abstimmung endet regulär um 21 Uhr und verlängert sich um fünf Minuten, solange Gebote eingehen.
+- [Gag] 1:55:34 – Zur Pommes auf dem Boden schreibt der Chat: „4-Stunden-Regel, wer kennt sie nicht?“ Adam: „Gut, aber ist es 4 Stunden her oder nicht? Das ist das Problem.“
 - [Person] 1:56:23 – Wuppertal mit Jasmin und Julian im Rennen (Jasmin ist aus Emskirchen); 2:00:17 Emskirchen ist wieder im Rennen.
 - [Gag] 1:58:26 – Adam kündigt an, am nächsten Tag ein Foto seiner Mückenstiche zu posten („diese Mückenbiester“).
-- [Gag] 2:00:11 – „Es gibt noch einen Alter-Moment“ (Code der Regie für eine besondere Chat- oder Spendennachricht).
+- [Gag] 2:00:11 – „Es gibt noch einen Alter-Moment“ (so kündigt die Regie besondere Spenden an). Dieses Mal: „Rudi Völler hat 100 Euro geschickt für Emskirchen.“ Dort freut sich Adam auf die Mutter von Jasmin: „Sie hat bestimmt wieder schöne Brettspiele rausgesucht.“
 - [Fakt] 2:00:42 – Die nächste Investition ist Hardware, damit es keine minutenlangen Ausfälle mehr gibt.
 - [Gag] 2:01:39 – Capri-Sonne als „würdiges Begrüßungsgeschenk“ für Meister Proper.
-- [Gag] 2:02:03 – Chat: Adam soll hingehen und ihn abklatschen; „Vielen Dank für diesen konstruktiven Vorschlag, ich liebe dafür den Chat.“
-- [Gag] 2:02:29 – Adam isst die Pommes vom Boden: „Was hab ich nicht schon alles vom Boden gegessen“ (Vergleich mit der Frankfurter Kaiserstraße).
-- [Gag] 2:06:25 – „Hätte ich doch nur eine Packung Meister Proper dabei“, als Guide-Ersatz zum Umarmen.
+- [Gag] 2:02:03 – Chat: Dave rät, Adam solle zu dem Unbekannten am Transporter hingehen und ihn „umklatschen“; „Vielen Dank für diesen konstruktiven Vorschlag, ich liebe dafür den Chat.“
+- [Gag] 2:02:29 – Adam isst die Pommes vom Boden: „eigentlich ist echt lecker“. Er verteidigt sich: „was habt ihr nicht schon alles vom Boden gegessen“, wer in der Frankfurter Kaiserstraße einen Döner holt, sei froh über so etwas.
+- [Gag] 2:06:25 – Weil der Guide fehlt, will Adam mit sich selbst Volleyball spielen und vermisst einen Ersatzmann: „Hätte ich doch nur eine Packung Meister Proper noch hier. Dann könnte ich mit ihm Runden drehen und ihn umarmen“. Zu Hause hatte er sich den Scherz mit der Packung extra verkniffen.
 - [Gag] 2:06:59 – Volleyball gefunden: „Willkommen bei Quarks & Co.“
-- [Gag] 2:07:33 – „Meister Proper – catch me if you can.“
+- [Gag] 2:07:33 – Eine Spende kommt von „Meister Proper, Catch Me If You Can“. Adam: „was ist das für ein Psychotyp?“ Ob das der echte Meister Proper ist, weiß er nicht, an der E-Mail-Adresse könnte er es aber sehen.
 - [Fakt] 2:07:51 – Meister Proper ist einer von 39 Spendern, die besonders viel gegeben haben.
-- [Fakt] 2:08:14 – Adam empfiehlt den Song „Plattenbau“ von Zugezogen Maskulin als eines seiner liebsten Rapvideos (passend zu den Plattenbauten); er sei „noch keine 30“.
-- [Brunnen] 2:11:53 – Über eine Erzählstimme: „Es ist nicht ganz die BrunnenTV-Stimme, aber es ist schon sehr nahe.“
+- [Fakt] 2:08:14 – Adam empfiehlt den Song „Plattenbau O.S.T.“ von Zugezogen Maskulin, passend zu den Plattenbauten von Gelbensande: „Das Video ist eines meiner Lieblings-Rap-Videos der letzten 35 Jahre und ich lebe noch nicht seit 30 Jahren.“
+- [Brunnen] 2:11:53 – Adam dankt für 20 Euro, offenbar mit verstellter Stimme: „Ich wünschte, ich könnte vier Stunden so streamen. Es ist nicht ganz die BrunnenTV-Stimme, aber es ist schon sehr in die Richtung.“
 - [Mechanik] 2:12:04 – Chatvorschlag: Bereits besuchte Orte sollten eine Zeit lang gesperrt sein. Adams Gegenidee: Bei einer Wiederholung könnte man die erste Folge 1:1 mit Komparsen nachspielen.
 - [Gag] 2:12:53 – Chatzeile von Stella: „Du nennst Meister Proper einen Psycho, aber frisst fremde Pommes vom Boden“; Adam kürt sie zur Gewinnerin des Abends.
-- [Gag] 2:15:27 – Volleyball gegen sich selbst mit Punktestand („1:0-Führung“, bis drei).
-- [Mechanik] 2:18:07 – 30 Euro für Limburg; 2:32:12 50 Euro für Wermelskirchen („entspricht noch einer halben Stunde Licht auf der Kamera“).
+- [Gag] 2:15:27 – Adam spielt Volleyball gegen sich selbst und begrüßt den abwesenden Guide als Gegner: „Okay, auf ein faires Spiel, Meister Proper. Das ist einfacher als ich dachte.“ Der Chat zählt mit, „1-0 für Adam“, gespielt wird bis drei.
+- [Mechanik] 2:18:07 – 30 Euro für Lüneburg von einem Spender, der sich offenbar nach Adams Fund Bodenpommes nennt; 2:32:12 50 Euro für Emskirchen von Rainer Winkel („entspricht noch einer halben Stunde Licht auf der Kamera“).
 - [Gag] 2:20:10 – Meister Proper spendet 10 Euro: „Ich glaube, ich wurde noch niemals so heavy getrollt.“
 - [Fakt] 2:22:46 – Adam fragt eine Mitarbeiterin nach Trinkgeld (5–10 Prozent, aufrunden, Münzen bei Kartenzahlung).
 - [Fakt] 2:24:45 – Die Kieler Woche war einmal ein Ziel, aber der Bahnverkehr wurde eingestellt.
-- [Fakt] 2:29:12 – Adam würde „wahnsinnig gerne mal kellnern“. Wochenrhythmus: Dienstag Stream vorbereiten, Donnerstag Stream, dann Bonusstream, Freitag bis Sonntag Privatleben. 2:29:36 „Ich bin einer, der Ironie so benutzt, dass nur ich sie merke.“
-- [Gag] 2:34:29 – Der Parkpilot piept ununterbrochen und Adam kriegt ihn nicht aus; Chat (Patrick): „ein Bug, startet das Auto neu“.
-- [Gag] 2:36:00 – Zieleingabe per Sprache („Okay Siri“), das Navi schlägt Gelbensande nicht vor.
-- [Gag] 2:37:00 – Adam fährt nur mit Standlicht.
+- [Fakt] 2:29:12 – Adam würde „wahnsinnig gerne mal kellnern“. Wochenrhythmus: Dienstag Stream vorbereiten, Donnerstag Stream, dann Bonusstream, Freitag bis Sonntag Privatleben. 2:29:36 Sein Plan als Kellner: „ich würde so gerne scheißfreundlich zu den Leuten sein und echt mal gucken, was da für Trinkgeld kommt“. Er sei einer, „der es versteht, Ironie dann so zu benutzen, dass ich sie nur selbst merke“.
+- [Gag] 2:34:29 – Adam will das Navi bedienen, doch der Parkpilot geht nicht weg: „Ich will doch nicht mehr parken.“ Patrick im Chat: „ein Bug, startet das Auto mal neu“. Ein anderer rät, „einfach hysterisch drauf eintreten“.
+- [Gag] 2:36:00 – Adam sagt zum Auto-Navi „Okay, Siri“ und schimpft, weil es Gelbensande nicht von selbst vorschlägt: „Er weiß doch, dass wir hier in der Nähe sind.“ … „Du Navi, bist deines Preises nicht wert.“
+- [Gag] 2:37:00 – Adam fährt durch die Nacht und wundert sich: „Komisch, dass ich mit 30 nicht den dritten Gang fahren kann und der dann anfängt so ein bisschen zu stolpern.“ Dann merkt er noch etwas: „ja, ich bin mit Standlicht gefahren“.
 - [Person] 2:37:16 – Spender Rainer Winkel (mehrfach 100 Euro für Emskirchen, 3:04:15); ein Zuschauer kam, weil ihm die Stuttgart-Aufzeichnung auf der YouTube-Startseite vorgeschlagen wurde.
 - [Gag] 2:38:12 – Spontane Autowerbung-Parodie für den Leihwagen („super dynamisches Getriebe … Chromfelgen“). [kein Gag] (echte Marke)
-- [Gag] 2:39:41 – Chatidee für die Navi-Stimme: eine arrogante Stimme, „Alter, fahr!“
+- [Gag] 2:39:41 – Chatidee für die Navi-Stimme: eine arrogante Stimme, etwa „Alter, fahr rechts ab“. Adam weiß, wie das klingen muss: „jeder hatte doch früher so eine Spießerin in der Klasse. Die so gesagt hat, kriege ich jetzt einen Punkt?“
 - [Ort] 2:45:24 – Freilichtmuseum Klockenhagen in Ribnitz-Damgarten, im Dunkeln.
 - [Gag] 2:46:45 – Am Eingang: automatisches Licht und QR-Codes; „QR-Codes sind immer gern gesehene Gäste des Hauses“ (Running Gag QR-Codes).
 - [Fakt] 2:47:38 – Das Kameralicht fällt aus (Batterien beim Sturz rausgefallen); zwei Handys dienen als Licht.
 - [Gag] 2:49:15 – Das Frankfurter Kennzeichen am Leihwagen: Jeder denkt, er sei von zu Hause mit dem Auto gekommen.
-- [Gag] 2:49:40 – Ersatzteile im Kofferraum: „Wo ist der Ersatz-Reißverschluss?“ – „präventiv“ nach letzter Woche.
+- [Gag] 2:49:40 – Adam kramt im Dunkeln an seinem Koffer: „Wo ist der fucking Reißverschluss?“ Dazu der Chat: „Gleich kommt die Oma aus Bad Kreuznach und filmt euch wieder.“ Adam: „Ja, das war letzte Woche eskalativ. Präventiv eskalativ.“
 - [Gag] 2:50:38 – Paranormal-Activity- und Blair-Witch-Parodie: „Nutze die einmalige Gelegenheit für dein persönliches Blair Witch Project“; 2:52:02 „Ich bin ein talentierter Bauchredner“.
-- [Gag] 2:53:20 – „Wo ist mein Geld, Meister Proper – das wird mich mein Leben lang beschäftigen.“
+- [Gag] 2:53:20 – In der Horror-Parodie ruft Adam in die Nacht: „Wo ist mein Guide Meister Proper? Das wird mich mein Leben lang beschäftigen, wo er geblieben ist.“
 - [Gag] 2:55:22 – „Robert will das für den Web-Video-Preis nominieren.“
 - [Gag] 2:56:47 – „Wir dürfen den Kampf nicht aufgeben. Kommt alle mit, wir stehen das zusammen durch“; 2:57:22 „Mein Gott, wir kommen hier nicht weiter, es ist ein Privatweg.“
 - [Gag] 2:58:00 – „Ich würde das nicht durchstehen, wenn ich nicht wüsste, dass wir live sind in Full HD.“
 - [Fakt] 2:58:33 – In der Parodie fallen Sprüche über Russen, Polen und Geflüchtete (Chatzitate, ironisch). [kein Gag] (Politik)
-- [Gag] 2:59:20 – Chatvorschlag: ganz trocken „Backe, backe Kuchen“ vortragen.
+- [Gag] 2:59:20 – Patrick schlägt für die Horror-Parodie vor, Adam könne „ganz trocken einfach ein Gedicht vortragen“. Adam fängt mit „Backe, backe Kuchen“ an und stockt: „Nee, ist ein Songtext, ne?“
 - [Mechanik] 3:00:52 – Parodie: „Gott, es ist Chris, er gab uns 100 Euro, wir müssen nach Lüneburg“; 3:01:39 Unterscheidung „nicht Kamera-Chris, sondern Spender-Chris“.
-- [Gag] 3:02:15 – „Ich habe jetzt mehr Angst davor, dass ich anderen Leuten Angst mache.“
-- [Person] 3:02:45 – Der Name „Fräulein Kassandra“ fällt: Adam ruft sie an einem Wohnmobil mit Rotlicht an und denkt sich eine Figur aus (Kontext im Transkript unklar).
-- [Fakt] 3:04:28 – Adam erzählt, dass er am Vortag im Musical war: Weil er mit Begleitung sieben Minuten vor Beginn durch die Reihe musste, regten sich andere Gäste auf; „das kompensiere ich alles am Donnerstagabend“.
-- [Gag] 3:07:04 – Schildkritik am „Nordkerzen“-Werbeschild: verblasst, „exklusiv“ mit k, Comic Sans („da kommt keiner dran vorbei“), „Minuten“ klein geschrieben, QR-Code auf der Webseite; „Burger-King-Niveau“ (Running Gag Schild- und Schriftkritik).
-- [Mechanik] 3:09:13 – 88,40 Euro für Lüneburg (Nickname „Wißkirchen“).
+- [Gag] 3:02:15 – Bei der Horror-Parodie steht Adam mit seiner Lampe plötzlich vor einem Wohnwagen, in dem offenbar jemand schläft. Was, wenn die nur „Licht sehen von so einem Typen, wie creepy kommt das?“ … „Ich habe jetzt mehr Angst davor, dass ich andere Leute Angst mache.“
+- [Person] 3:02:45 – Der Name „Fräulein Kassandra“ fällt: Adam steht nachts vor einem Wohnwagen, in dem es blinkt, hält ihn im Scherz für ein Bordell („Aber warum ist da kein Rotlicht?“) und spielt einen Kunden: „Fräulein Kassandra, na, wir haben doch einen Termin.“ [kein Gag] (Sexuelles)
+- [Fakt] 3:04:28 – Adam erzählt, dass er am Vortag im Musical war: Weil er mit Begleitung sieben Minuten vor Beginn durch die Reihe musste, regten sich andere Gäste auf („nächstes Mal ein bisschen zeitiger“). Adam nahm sich noch während der Vorstellung vor: „das kompensiere ich alles am Donnerstagabend.“ Sein Fazit: „Gut, war jetzt keine besonders lustige Story oder so. Es ging mir nur darum, mich mal kurz aufzuregen.“
+- [Gag] 3:07:04 – Schildkritik am „Nordkerzen“-Werbeschild: verblasst, „exklusiv“ offenbar mit c statt mit k, Comic Sans („da kommt keiner dran vorbei“), „Minuten“ klein geschrieben, QR-Code auf der Webseite; „Burger-King-Niveau“ (Running Gag Schild- und Schriftkritik).
+- [Mechanik] 3:09:13 – Jemand mit dem Nickname „Sorry, Emskirchen gibt es nicht für unter 400 Euro“ spendet 88,40 Euro für Lüneburg. Adam: „das heißt, es gibt einen Menschen auf der Welt, der so heißt“.
 - [Fakt] 3:09:28 – Die Spenden finanzieren auch den Recherchetag am Dienstag (Orte abfahren, Empfang prüfen), „gold wert“.
-- [Person] 3:13:20 – Der Kameramann heißt Christian.
+- [Person] 3:13:20 – Kameramann ist Chris. Gebucht ist er nur „bis zehn“ (3:11:11), also fragt Adam: „Kameramann Chris, ich überziehe hier gnadenlos. Wie geht es dir eigentlich so?“ – „Ganz gut.“
 - [Fakt] 3:13:06 – Werbung über AdWords sei „rausgeschmissenes Geld“; einen Livestream kann man auf YouTube nicht bewerben, deshalb machte Adam ein Fake-Trailer-Video (z. B. mit Julian in Solingen).
-- [Gag] 3:15:37 – Spott über ASMR-Videos („angenehme Töne zum Einschlafen“), danach „wir machen jetzt Auto-ASMR“.
-- [Fakt] 3:17:52 – Dank an die Unterstützer: „Diese Leute werde ich nie vergessen. In zehn Jahren, wenn mich jemand fragt, wie das damals war …“
-- [Gag] 3:18:39 – „Kann es sein, dass man Geräte einfach beleidigen kann und das macht diesem Gerät nichts aus? Was macht das mit den Kindern?“
+- [Gag] 3:15:37 – Adam versteht ASMR-Videos nicht: Da fangen Leute an, „ihre komische Erbsendose ganz leicht mit Fingerspitzen zu traktieren“, und nennen das „angenehme Töne zum Einschlafen“. Adam: „Hackts oder was? Wir machen jetzt Auto-ASMR.“
+- [Fakt] 3:17:52 – Dank an die Unterstützer: „Diese Leute werde ich nie, nie vergessen.“ Fragt ihn in zehn Jahren jemand, ob es schwierig war, „Dann werde ich sagen, ja, am Anfang schon, aber dann gab es auf einmal so ganz schnell so viele Leute, die da richtig auch krass unterstützt haben.“
+- [Gag] 3:18:39 – Adam führt mit dem Navi offenbar ein Selbstgespräch: „Okay, Siri, kann es sein, dass man Geräte einfach beleidigen kann und es macht diesen Gerät nichts aus?“ – „Das stimmt, Adam.“ Er macht sich Sorgen um die Kinder, die dann denken, „sie könnten alle Geräte“ beleidigen.
 - [Gag] 3:19:04 – Navi-Verwirrung (orange oder gelbe Route): „verdammte Axt“; Ankunft in Rostock laut Navi um 23:09.
 - [Mechanik] 3:19:20 – Outro des Sprachstudios: Die anschließende Fahrt nach Rostock, bei der Adam für eine 20-Euro-Spende vier Big Macs essen soll, ist als Bonusstream auf der Homepage verfügbar.
 - [Idee] Navi-Durchsage: „Hier biegen Sie links ab.“ … Stille … Adam: „Die Navi-Tante ist beleidigt.“ / Navi-Stimme „Alter, fahr!“.

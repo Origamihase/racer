@@ -76,7 +76,7 @@ Kurzinhalt: Livestream Nr. 9, Start am Münchner Hauptbahnhof (Vorplatz/Karstadt
 - [Gag] 1:15:42 – „Hier ist noch ein kleiner Saturn, das finde ich sehr urig“ (Marke: [kein Gag] als Werbung)
 - [Fakt] 1:17:04 – Adam kauft statt 100 g Gummibärchen lieber im Frozen-Yogurt-Laden einzeln zum „Vorzugspreis von 4,44 € für 100 g“
 - [Mechanik] 1:17:53 – Angebot aus dem Chat: 10 €, wenn Adam ein Schild in Comic Sans findet; Chat fragt nach Schildern mit Rechtschreibfehlern
-- [Gag] 1:18:29 – Passant behauptet, er arbeite in der Qualitätssicherung für Schilder (eigentlich Telemarketing)
+- [Gag] 1:18:29 – Adam behauptet gegenüber einem Passanten, er arbeite hauptberuflich in der Qualitätssicherung für Schilder; der Passant arbeitet im Telemarketing
 - [Gag] 1:21:55 – Passanten wird „Skyline Fernsehen“ genannt statt SkylineTV (damit sie nicht wiederfinden; auch 2:51:19 „für Skyline Fernsehen, nicht SkylineTV“)
 - [Gag] 1:22:54 – Verabschiedung „Tschüss, du Betrüger!“ – Adam erklärt: „eine Klausel, die ich öfters benutze, um Leute gebührend zu verabschieden“ (Running Gag, auch 1:27:59, 1:45:50, 1:58:53, 2:00:56, 3:34:54, 3:43:35, 3:45:42)
 - [Gag] 1:23:47 – „Kofferpacken ist vielleicht nicht das kreativste Spiel, aber ich wollte es mal spielen“; drittes Spiel braucht Würfel – vergessen
@@ -103,7 +103,7 @@ Kurzinhalt: Livestream Nr. 9, Start am Münchner Hauptbahnhof (Vorplatz/Karstadt
 - [Gag] 1:47:56 – Frankfurter Taxistand: erstes Taxi nie besetzt, Fahrer kommt aus der Ecke gerannt
 - [Gag] 1:49:21 – Adams These: Touristenläden haben immer krumme Preise (59,90)
 - [Person] 1:49:38 – Ramona vom Improvisationstheater; letzte Woche Spiele mit einem Lars gespielt
-- [Gag] 1:50:08 – „im Livestream wird es Gewohnheit, dass Leute Essen aktiv einfordern“
+- [Gag] 1:50:08 – Im Livestream wird es „zu einer Gewohnheit, dass die Leute ja Essen auch aktiv einfordern“
 - [Fakt] 1:51:15 – Würfel vergessen; Würfel-App ginge, aber Leute würden Manipulation vermuten, „weil ich Apps programmieren kann“
 - [Fakt] 1:51:49 – Hütchenspieler-Gag in Frankfurt: Ordnungsamt kam und hielt es für echt
 - [Mechanik] 1:52:35 – skylinetv.com/tour: bisherige Aufzeichnungen, seit letzter Woche jedes Mal Live-Mitschnitt plus Highlight-Video, aktuelle Stadtspenden live; Gebot mind. 20 € mit „Stadt <Name>“, Username frei wählbar
@@ -141,7 +141,7 @@ Kurzinhalt: Livestream Nr. 9, Start am Münchner Hauptbahnhof (Vorplatz/Karstadt
 - [Gag] 2:26:28 – Hofgarten: „ein sogenanntes Hofgarten-Gebot“; Dianatempel: „Diana-Gebot, damit wird man ewig gut tanzen“
 - [Mechanik] 2:26:50 – Adam kann für Gebote die Umsatzsteuer ausweisen (als Marketing, Namensnennung, z. B. kleines Radio)
 - [Fakt] 2:27:27 – Tom ruft an; Adam kann nicht rangehen, sonst bricht die Verbindung ab
-- [Mechanik] 2:29:29 – Zuschauerin „Kitzi“ bietet 20 €, wenn Adam auf der Eisbachwelle surft – abgelehnt (Erkältung „normalerweise alle zwei Jahre“, Nachtzug in nassen Sachen)
+- [Mechanik] 2:29:29 – Zuschauerin „Kietzi“ bietet 20 €, wenn Adam auf der Eisbachwelle surft – abgelehnt (Erkältung „normalerweise alle zwei Jahre“, Nachtzug in nassen Sachen)
 - [Mechanik] 2:30:27 – 77,77 € für Erfurt ist final; PayPal nimmt bei 1 € fast die Hälfte
 - [Gag] 2:31:33 – „Welches Gesetz würdest du für Bayern erlassen?“ – Ramona: Banner „Ramona ist toll“ jeden Morgen, alle müssen sie anfeuern
 - [Gag] 2:33:15 – Fernsehaffe aus einer Münchner Serie habe jetzt einen YouTube-Kanal „Monkeyline TV“; Adam googelte Affen als Haustier, Auto mit „Affenkindersitz“ schon gemietet
@@ -164,7 +164,7 @@ Kurzinhalt: Livestream Nr. 9, Start am Münchner Hauptbahnhof (Vorplatz/Karstadt
 - [Gag] 3:05:00 – Szene in Reimform an der Eisbachwelle mit David, Gegenstand Dreirad: „ist dieses Dreirad elektrischer Natur? – denn es ist elektrisch pur“ (3:08:38)
 - [Gag] 3:15:17 – Eisbachwelle abgestellt: „ihr habt die Surfmaut nicht gezahlt“
 - [Gag] 3:16:19 – Adam schaltet Hotspot aus „weil SMS vom Hodenarzt kam“ (Quatsch) [kein Gag: Gesundheit]
-- [Person] 3:14:15 – David wohnt seit 18 Jahren in München (Unterhaching/Fasanenpark-Gegend), kennt Steffen Kolb vom Koblenz-Stream
+- [Person] 3:14:15 – David wohnt seit 18 Jahren in München (Unterhaching/Fasanenpark-Gegend), kennt Steffen K. vom Koblenz-Stream
 - [Gag] 3:16:53 – Chat: „Ramona du Reim-Monster, reime auf Orange“ – Rebecca im Chat: „Branche“; „das gildet“
 - [Fakt] 3:17:53 – Adam ist 13.523 Schritte gelaufen
 - [Mechanik] 3:19:24 – Böller erst bei 100/101 Zuschauern; 95 → „fünf Leute müssen ihrer Großmutter Bescheid sagen“
@@ -199,10 +199,10 @@ Kurzinhalt: Vollaufzeichnung (3:45:54) des Erfurt-Streams; kein Transkript vorha
 https://youtu.be/w1QhkSRIuxc
 Kurzinhalt: 17-minütige Highlights aus Erfurt (Livestream Nr. 10, per Gebot gewählt): Jackpot-Spiele, Gast Tom von „Zentrum TV“ mit Produktionsanekdoten, „Schweinedrücker“-Gag in der Altstadt, Erfurter Frühlingsfest mit Autoscooter, Karussell und Tombola.
 - [Mechanik] 0:00 – „Im Livestream Nr. 10 macht Adam Erfurt wie von den Zuschauern gewünscht unsicher und beginnt mit den Jackpot-Spielen“
-- [Mechanik] 0:07 – Jackpot-Spiel: „kannst nicht verlieren, nur gewinnen“; Spiel mit einem Ding auf dem Kopf, das auf … fallen soll; aus Mitleid gibt Adam eine Bonus-Chance (0:35)
-- [Gag] 0:59 – Adam: „Ich gebe den Leuten immer zu viel von …“ (ärgert sich über die geschenkte Extrachance)
-- [Gag] 1:07 – Gewinner bekommt zum Glückwunsch eine Klorolle geschenkt; „Adam entsorgt die übrigen Klorollen“ (Klorollen-Spiel aus München angekündigt)
-- [Mechanik] 2:05 – Spiel um 5 €: wer (nicht) ins Mikrofon spricht, hat verloren (unklar, Hörfehler); Wiederaufnahme 5:56 „wer ins Mikrofon spricht, verloren“
+- [Mechanik] 0:07 – Jackpot-Spiel: „kannst nicht verlieren, nur gewinnen“; eine Klorolle auf dem Kopf soll beim Nicken auf die zweite Rolle in der Hand fallen; aus Mitleid gibt Adam dem Gegner eine Bonuschance (0:35) und verliert dadurch 40 Euro (1:08)
+- [Gag] 0:59 – Adam: „Ich gebe den Leuten immer zu viel.“ (ärgert sich über die geschenkte Extrachance)
+- [Gag] 1:07 – Nach dem Spiel will Adam die Klorollen loswerden: „Darf ich Ihnen eine Klorolle schenken?“ Niemand will sie, also hängt er sie an einen Laden und meldet sie drinnen: „die sieht so weit ganz frisch aus, also brauchen Sie die eigentlich? Sonst würde ich eine mitnehmen.“ – „ich muss ja irgendwie das Equipment loswerden“ (1:46)
+- [Mechanik] 2:05 – Spiel aus einer US-Show: „Fünf Euro, wenn Sie nicht in das Mikrofon sprechen.“ Wer antwortet, hat schon verloren, und sei es mit „Keine Lust“; noch einmal bei 6:01
 - [Mechanik] 2:57 – Spiel „anschauen und nicht lachen“ – Adam gewinnt und verteidigt den Jackpot
 - [Mechanik] 3:35 – nach dem dritten gewonnenen Spiel geht der Jackpot in den nächsten Donnerstag
 - [Person] 4:27 – „Tom von Zentrum TV“ findet Zeit, mit Adam über Produktionserfahrungen zu sprechen
@@ -211,17 +211,17 @@ Kurzinhalt: 17-minütige Highlights aus Erfurt (Livestream Nr. 10, per Gebot gew
 - [Gag] 6:46 – Stoff-/Spielzeugschwein, das grunzt, wenn man draufdrückt, lockt Touristen an; Adam lässt Passanten drücken: „du bist ein echter Schweinedrücker“ (8:10)
 - [Gag] 8:01 – „Die Leute in Erfurt mögen das Schwein auch, und denken sich: was ist das für ein gestörter Mensch“
 - [Gag] 8:33 – „Viel Spaß und immer ordentlich drücken – nicht nur auf der Toilette“
-- [Mechanik] 7:11 – 150 (Cent/€?) wurden für eine bestimmte Ansage gespendet (Hörfehler, unklar)
+- [Mechanik] 7:11 – 1,20 € Spende dafür, dass Adam „20 mal“ springt und dabei „Tschüss, du Betrüger“ sagt
 - [Ort] 8:40 – Erfurt: „pseudomäßiger Sightseeing-Part“ zum Rathaus, dann Erfurter Altstadt-Frühlingsfest (8:48–8:55)
-- [Fakt] 9:07 – Schokobananen in Erdbeere, Himbeere usw. auf dem Fest; Standbetreiberin nimmt sonst nur Geldspenden
-- [Ort] 10:27 – Schießbude: Adam schießt Rosen, um sie einer Dame zu schenken; „los ging's, leider verloren“ (11:14)
-- [Gag] 11:52 – „Ein ernst gemeintes Geschenk“; Adam fährt Autoscooter: „Ich bin alleine hier, natürlich“
-- [Gag] 12:54 – Im Karussell: „Ich denke viel über mein Leben nach … das Ding geht nur im Kreis“ (philosophischer Monolog, 13:06)
+- [Fakt] 9:07 – Schokobananen in Erdbeere, Himbeere usw. auf dem Fest; eine Frau am Stand schenkt Adam Fruchtspieße: „Normalerweise nehme ich nur Geldspenden an, aber das ist praktisch.“
+- [Ort] 10:27 – Schießbude: Adam schießt Rosen, um sie Damen zu schenken, „Von 10 Schüssen traf er 9.“ (10:56), das gibt eine schwarze und eine rote Rose; danach an der Losbude nur Nieten (11:14)
+- [Gag] 11:52 – Adam schenkt einer Passantin die rote Rose, „das ist ein ernst gemeintes Geschenk“, und wirbt um Begleitung für den Autoscooter: „ich bin alleine hier, zufällig“
+- [Gag] 12:54 – Oben auf dem Irrgarten gibt Adam den Nachdenklichen: „Ich denke viel über mein Leben nach und beobachte dieses Fest.“ Im Kettenkarussell danach wird ihm schwindelig: „Das Ding geht nur im Kreis.“ (13:10)
 - [Mechanik] 13:36 – „Wenig los, Adam kauft weitere 33 Lose zum Vorzugspreis“; zwei Polinnen helfen ihm vor dem Festgelände (13:43)
 - [Gag] 13:59 – Niemandem fällt auf, dass Adam die 10 Punkte noch in der Hand hält, nicht eingelöst; er tauscht gegen Hello-Kitty-Gewinn (14:18)
 - [Gag] 14:51 – lange Geschichte, warum er rote Rose vs. Hello Kitty wählte
 - [Fakt] 15:26 – „Ich habe unter 1000 Abonnenten“
-- [Mechanik] 16:42 – Abschluss: „Tschüss Betrüger“-Anklang; „nächsten Donnerstag geht es weiter, wie immer live ab 18 Uhr“ (16:51)
+- [Mechanik] 16:42 – Abschluss: „Tschüss, ihr Betrüger. Also nicht alle, nur die Haters.“; „nächsten Donnerstag geht es weiter, wie immer live ab 18 Uhr“ (16:51)
 - [Brunnen] – keine Brunnenerwähnung im Transkript
 - [Idee] Weltobjekt „Grunzschwein“, das man drücken kann; Chatzeile „Schweinedrücker!“
 - [Idee] Durchsage „Viel Spaß und immer ordentlich drücken!“ beim Hupen/Boost

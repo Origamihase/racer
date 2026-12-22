@@ -7,8 +7,8 @@ Kurzinhalt: Statt eines Ortes haben die Zuschauer einen Studio-Talk gewählt: �
 ### Teil 1 (0:00:00 – ca. 0:33:00)
 - [Fakt] 0:00:30 – Die Zuschauer haben diesmal „nicht für einen Ort abgestimmt, sondern für einen Tag“.
 - [Mechanik] 0:01:21 – „Endlich Donnerstag“: von den Zuschauern gewünscht als Parodie auf „Endlich Montag“ von Massengeschmack TV; Talkformat, vier Stunden, im selben Studio, in dem Adam und Holger K. ihre MG-Sendungen moderieren.
-- [Fakt] 0:02:10 – Adam kam verspätet wegen Notarzteinsatz zwischen Hannover und Hamburg, Zug umgeleitet; trotzdem pünktlich um 18 Uhr gestartet – „der große Unterschied“ zu Endlich Montag.
-- [Person] 0:02:44 – Holger K. = Holger Kreimeier, MG-Chef, „Lebemann und Galionsfigur … ein normaler Typ eigentlich, aber er wird immer gehypt“; von den Zuschauern per Abstimmung gewünscht, kommt erst ab 21 Uhr für eine Stunde (am nächsten Tag hat er Fernsehkritik-TV-Sendung).
+- [Fakt] 0:02:10 – Adam kam verspätet wegen Notarzteinsatz zwischen Hannover und Hamburg, Zug umgeleitet; trotzdem pünktlich um 18 Uhr gestartet – „leider ein großer Unterschied“ zu Endlich Montag.
+- [Person] 0:02:44 – Holger K. = Holger Kreymeier, MG-Chef, „Lebemann und Galionsfigur … ein normaler Typ eigentlich, aber er wird immer gehypt“; von den Zuschauern per Abstimmung gewünscht, kommt erst ab 21 Uhr für eine Stunde (am nächsten Tag hat er Fernsehkritik-TV-Sendung).
 - [Person] 0:03:28 – Gast Cynthia: aus der Konstanz-Folge bekannt (mit Till und einer Freundin „auf der Straße aufgegabelt“), später in Ravensburg wiedergetroffen; geht in zwei Wochen bis Mitte Februar nach Afrika (Südafrika), danach evtl. Asien; seit drei Wochen in Hamburg. [kein Gag – private Pläne nur als Fakt]
 - [Mechanik] 0:04:58 – Studio-Spielereien: Knopfdruck → Bot-Stimme „Derzeit schauen 132 Party People zu“; Abfahrtstafel Frankfurt Hbf auf dem Fernseher („Die Regionalbahn nach Alzey hat wieder Verspätung“); Skype-Anrufe unter „Adam Wolke Entertainment“.
 - [Fakt] 0:05:09 – 132 Zuschauer in den ersten sechs Minuten, rund 30 mehr als der gefeierte 100er-Rekord in Saarbrücken vor einigen Monaten.
@@ -16,61 +16,61 @@ Kurzinhalt: Statt eines Ortes haben die Zuschauer einen Studio-Talk gewählt: �
 - [Gag] 0:08:15 – Anruf-Formen laut Adam: Anrufer quatscht uns an die Wand, wir quatschen den Anrufer an die Wand, oder er legt auf und wir merken es zehn Minuten nicht.
 - [Gag] 0:08:52 – Chat: Bei Bionade aufs MHD achten – „0518 … 18. Mai, irgendein unbekanntes Jahr“.
 - [Fakt] 0:09:39 – Gedreht auf einem Einbeinstativ, daher wackeliges Bild.
-- [Mechanik] 0:09:42 – Insider-Fragen aus dem Chat: Sparkassenfarbe, Ringtennisverein, Süßkartoffeln, fahren hier Busse („Die Antwort ist ja, hier fahren Busse“), Fressekalation („voraussichtlich nicht“).
-- [Person] 0:11:01 – Malte („Jurist“) ruft per Skype an; Adam: „Ich bin der Redakteur, der dich castet“; angehender Jurist, „vielleicht Richter, Staatsanwalt oder Anwalt oder alles zusammen“, berät Adam in Rechtsfragen; war in Bamberg dabei, soll Augsburg vorstellen.
-- [Mechanik] 0:11:46 – Voraussetzung für einen SkylineTV-Live-Ort: Adam war vorher noch niemals in der Stadt.
+- [Mechanik] 0:09:42 – Insider-Fragen aus dem Chat: Sparkassenfarbe (in Hamburg „blaue aber die werden jetzt gerade renoviert“), Ringtennisverein, Süßkartoffeln („da weiß ich gar nicht, was jetzt die Frage ist“), fahren hier Busse („Die Antwort ist ja, hier fahren Busse. Wie viele sogar.“), Fresseskalation („Voraussichtlich nicht“).
+- [Person] 0:11:01 – Malte („Jurist“) ruft per Skype an; auf seine Frage „Bin ich live?“ schwindelt Adam: „Nee, ich bin der Redakteur, der dich castet, der herausfinden möchte, ob du geeignet für diese Sendung bist.“ Malte spielt mit: „Ach so, ja, ich bin auch schon voll aufgeregt“; angehender Jurist, „vielleicht Richter, Staatsanwalt oder Anwalt oder alles zusammen“, berät Adam in Rechtsfragen; war in Bamberg dabei, soll Augsburg vorstellen.
+- [Gag] 0:11:41 – Malte will Adam als Stadtführer Augsburg zeigen, aber auch Regensburg wäre kein Problem: „Regensburg kann ich dir auch vorstellen da war ich auch noch nie das ist die Voraussetzung dafür, dass ich bei Skyline TV live auftauche“. Adam: „da freue ich mich immer ganz besonders drüber“.
 - [Fakt] 0:11:55 – Augsburg-Erinnerung: Bei Dauerregen saß Adam zweieinhalb Stunden in einem veganen Café und schaute zu.
 - [Gag] 0:13:13 – Adam hat „ungefähr zwei Paletten Toffifee“ (wegen eines Bahn-Gutscheins in den Packungen); Malte will eins an seine Packstation geschickt bekommen. Marke nur als Fakt.
 - [Fakt] 0:13:27 – Adam arbeitet seit 1 Uhr nachts, „17 Stunden“.
-- [Gag] 0:14:01 – Fletball mit Toffifee wäre möglich, aber „sind wir versichert?“; Fletball „haben wir in Buxtehude gefunden“.
+- [Gag] 0:14:01 – Fletball mit Toffifee wäre möglich, aber sind alle versichert? Man könne den Ball ja nur ein bisschen hin und her geben: „So eine Entspannungsübung, die habe ich beim Psychologen gelernt.“ Fletball „haben wir in Buxtehude gefunden, dieses Spiel. Wahnsinnig gut, mit so einem klebrigen“ Toffifee dazu.
 - [Fakt] 0:14:39 – Stream läuft über das Studio-WLAN von Alsterfilm, Telekom-LTE als Reserve; Adams Speedtest zeigt, dass LTE schneller ist als das Studio-Internet („jeder hat das Internet, was er verdient“); Chat-Idee: Holger soll sich pro Sendetag einen Telekom-Datenpass holen.
 - [Person] 0:15:11 – Kamerakind heute: Chris von MG.
-- [Gag] 0:16:24 – „Das ist genau wie wenn ich beim Arzt bin, dann kriege ich auch mal so gute Werte.“
-- [Gag] 0:17:13 – Adam bat, keine Insider zu bringen, „und dann wurde die ganze Zeit für irgendwas mit Holger K. abgestimmt“.
-- [Fakt] 0:19:00 – Malte war früher Zuschauer und hat sich im Publikum der SkylineTV-Folge 7 gesehen.
+- [Gag] 0:16:24 – Beim Speedtest schlägt Adams Handy das Studio-WLAN: „aus gutem Internethause, komme ich“. Er kommt in Fahrt: „Das ist genau wie wenn ich beim Arzt bin, dann kriege ich auch mal so gute Werte.“
+- [Gag] 0:17:13 – Adam bat, keine Insider zu bringen, „und dann wurde ganze Zeit abgestimmt für irgendwas mit HolgerK und keiner wusste, wer HolgerK ist, also die Hälfte aber nicht alle“.
+- [Fakt] 0:19:00 – Malte ist ein Zuschauer der frühen Stunde („du bist früher Zuschauer und hast uns öfters schon mal als Guide begleitet“) und hat sich im Publikum der SkylineTV-Folge 7 gesehen.
 - [Fakt] 0:19:26 – Veröffentlichung laut Malte: Folgen 1–5 auf YouTube und skylinetv.com, Folge 6 (Wien) nur auf skylinetv.com, Folge 7 auf beiden, Folge 8 (Bremen) nur auf YouTube; Audiokommentare zu 7 und 8 stehen noch aus.
-- [Idee] 0:20:00 – Audiokommentar künftig live mit Zuschauerfragen, „wenn ich gar keinen Content mehr habe“; die bisherigen Audiokommentare entstanden 2016.
+- [Idee] 0:20:00 – Audiokommentar künftig live mit Zuschauerfragen, „wenn ich gar keinen Content mehr habe“; die bisherigen Audiokommentare stammen aus grauer Vorzeit: „da hatten wir 2016. Da wusste man noch gar nicht, dass man live gehen kann in Full HD.“
 - [Mechanik] 0:20:44 – Spende „982. Bremer Freimarkt“ 2,24 €; Spenden laufen auf eine Orts-Liste (Bremer Freimarkt, Altschauerberg, Berchtesgaden …).
-- [Mechanik] 0:21:35 – „Bahnhofstafel spenden“ als Ruf/Knopf.
-- [Idee] 0:21:41 – Themenvorschläge für Anrufe: bei Endlich Montag eher Politik/Verbraucherschutz/Zukunft/Gesellschaft; Adams Vorschlag: „Falsche Bude“ – „Hattet ihr schon mal das Gefühl, in eurem Leben an einer falschen Bude gewesen zu sein?“
+- [Gag] 0:21:30 – Offenbar Malte, der von zu Hause aus zugeschaltet ist: „Ah, hier ist der Knopf. Ich habe den Knopf bei mir auf dem Sofa gefunden.“ Er spielt sofort damit herum: „Bahnhofstafel spenden, Bahnhofstafel spenden. Wie ein kleines Kind.“
+- [Idee] 0:21:41 – Themenvorschläge für Anrufe: bei Endlich Montag eher Politik/Verbraucherschutz/Zukunft/Gesellschaft; Adams Vorschlag: „Falsche Bude“ – „Hattet ihr schon mal das Gefühl, in eurem Leben an einer falschen Bude gewesen zu sein? War vielleicht euer Arbeitsplatz in den letzten Jahren eine falsche Bude?“
 - [Gag] 0:22:42 – Malte erzählt eine erfundene Schmuddel-Geschichte zum Thema „falsche Bude“ (Puppen-Etablissement verwechselt); Chat findet sie nicht gut. Nur als Fakt, Inhalt nicht weiterverwenden. [kein Gag]
-- [Mechanik] 0:26:08 – Zuschauerzahl per Bot: „sie zählt die ganzen Leute erst alle zusammen“ – 158.
+- [Gag] 0:26:08 – Adam fragt seinen Bot nach der Zuschauerzahl, und es passiert nichts. „Eine Sekunde, sie zählt die ganzen Leute erstmal alle zusammen.“ Stille. Dann verkündet er selbst: „156. Er hat zu mir geflüstert. Ist ein bisschen schüchtern heute.“ In diesem Moment meldet sich der Bot doch noch: 158.
 - [Mechanik] 0:26:58 – Meister Proper 15 € für Berchtesgaden, Clip „Meister Proper in den Brunnen tun. Oh, schäumt das dann?“
 - [Fakt] 0:27:28 – Adam hat heute ca. sieben Stunden an den Spenden-Alerts gearbeitet, „mit einer künstlichen Intelligenz ausgestattet“; bei einem bestimmten Spender hätte ein eigener Clip kommen sollen.
 - [Fakt] 0:28:26 – Chat beschwert sich über ruckelnde Einspieler – Adam schaltet sie vorerst ab („so viel Arbeit dahinter“).
 - [Gag] 0:28:54 – „Adam, wie geht es eigentlich deinen drei Kindern?“ – „Ach ja, genau, hab ich schon wieder ganz vergessen.“
-- [Gag] 0:29:11 – „Ich habe Angst vor Repressionen.“
+- [Gag] 0:29:11 – „Ich habe Angst vor Repressionen“, liest Adam offenbar aus dem Chat vor. Er macht daraus eine Frage an Cynthia: „Hast du Angst vor Heimweh?“ Sie nimmt sie ernst: „Ich? Ja, schon.“
 - [Idee] 0:29:21 – Erstes ernstes Thema: Heimweh; „ruft gerne an, wenn ihr Gefühle habt, die ihr nicht loswerdet“.
 - [Person] 0:30:50 – Anrufer Peter (Timo) aus Duisburg: Adam „war noch nicht mit der Sendung“ in Duisburg; Empfehlung Bahnhofsumgebung, „Oh, ich wurde erkannt“; muss zu einem Discounter einkaufen.
 - [Gag] 0:32:42 – „Jetzt hast du mir die Toffifee in die Kamera gehalten. Jetzt habe ich selber Bock.“ – „Fahr 500 Kilometer, dann kannst du einen abhaben.“
 - [Fakt] 0:32:52 – Spenden für Altschauerberg (10 €); Anrufer: am Altschauerberg selbst kein Empfang, Adam streamte damals in Emskirchen. [kein Gag – realer Ort einer Privatperson, nur Ortsfakt]
-- [Fakt] 0:33:12 – Emskirchen-Erinnerung: Im Restaurant oben wurde Adam ein Bier gebracht, das jemand telefonisch bestellt hatte.
+- [Fakt] 0:33:12 – Emskirchen-Erinnerung: Adam saß auf der Terrasse eines Restaurants, als unten jemand per Telefon ein Bier für ihn bestellte. Die Kellnerin brachte es, denn sie glaubte, er habe von oben angerufen: „haben Sie nicht gerade angerufen?“ – „ich sitze doch hier gerade. Wie hätte ich denn gerade angerufen sollen?“ (0:33:42)
 
 ### Teil 2 (ca. 0:33:00 – 1:10:30)
 - [Fakt] 0:34:03 – Anrufer erzählt eine Schlägerei-Anekdote von der Emskirchener Kerwa und empfiehlt eine Pension im Erlengrund („35 € die Nacht mit Frühstück“). [kein Gag – Dritte/Privatleute]
 - [Fakt] 0:35:45 – Adam zu Cynthia: Emskirchen ist „eigentlich kein großes Dorf“, „damit trollen die mich immer“ – Bezug zu einem bekannten Streamer aus der Gegend; „Kennst du den? – Nein. – Ist auch besser so.“ [kein Gag – reale Person, nicht verspotten]
-- [Fakt] 0:36:16 – Kamerawackeln kommt vom Laptop („Wenn der Laptop wackelt, dann wackelt das Bild“), der sehr heiß wird.
-- [Gag] 0:37:56 – Anrufer: „dass das bitte gar nicht ausgestrahlt werden darf … Tschüss“ – Adam: „Das sind immer so diese Leute, die reden, obwohl sie sehen, da ist eine Kamera.“
+- [Fakt] 0:36:16 – Der Chat schimpft über das wackelnde Bild. Adam nimmt Kameramann Chris in Schutz („Du bist doch hier die sanfteste“ Pfote überhaupt), dann findet er den Fehler: Das Wackeln kommt vom Laptop („Wenn der Laptop wackelt, dann wackelt das Bild“), der sehr heiß wird.
+- [Gag] 0:37:56 – Skype klingelt schon wieder: „Ist es schon wieder Malte? Oder ist es der Malte von vorhin?“ Es ist der Malte, der gerade live eine peinliche Geschichte erzählt hat: „ich möchte gerade nur eben kurz sagen, dass das bitte gar nicht ausgestrahlt werden darf. Das ist sehr wichtig, danke. Tschüss.“ Adam: „Das sind immer so diese Leute, die dann reden, obwohl sie sehen, da ist eine Kamera.“
 - [Idee] 0:38:14 – Plan „SkylineTV live in Südafrika“: Adam besucht Cynthia in Kapstadt, angepeilt Dezember (dort Sommerferien ab 7.12., Cynthia arbeitet an einer Schule); gleiche Zeitzone, ca. 30 °C, Flüge ca. 600–850 €; Selfie-Stick oder Kameramann vor Ort; Spots z. B. Waterfront am Hafen.
 - [Gag] 0:39:28 – „Du hast ab dem 7. Dezember Sommerferien? Alleine das klingt so geil, dass man mal hinfahren muss.“
-- [Gag] 0:39:52 – „Eigentlich würde es reichen, wenn ich mir 23 neue Sticks kaufe“ – LTE-Netze in Afrika sind andere.
+- [Fakt] 0:39:52 – Für Südafrika bräuchte Adam nur ein paar neue LTE-Sticks (die Abschrift schreibt „23“, gemeint sind vermutlich zwei, drei), weil dort andere Funknetze gelten. Kosten: noch einmal etwa die Hälfte des Flugpreises.
 - [Mechanik] 0:40:34 – Im Ausland (außer Schweiz, Polen, Österreich) streamt Adam vorsichtiger – Risiko, dass Behörden Equipment einsacken; „die Eskalation besteht dann darin, dass man sehr viele schöne Plätze sieht“.
 - [Idee] 0:41:18 – Spenden-Motivation für Südafrika Anfang Dezember; „entweder wird es Emskirchen oder Südafrika“.
 - [Person] 0:41:58 – Adam: Weihnachten „sitze ich zu Hause mit meiner Zeugen-Jehovas-Familie … und dann lesen wir den Wachturm“. [kein Gag – Familie/Religion]
 - [Gag] 0:44:25 – Chat: „Auf nach Swasiland“ / ständig Vorschlag „SkylineTV live in Tschernobyl“ – „Ist das LTE dann stärker, weil das eh alles verseucht ist?“; solche Vorschläge „klingen in den ersten zehn Minuten witzig, genau wie mich nach Buxtehude zu schicken oder ein zweites Mal nach Emskirchen“.
-- [Gag] 0:45:38 – „Frage aus der Kategorie Adams blöde Frage“: Ist die Hauptsaison im afrikanischen oder im deutschen Sommer?
-- [Fakt] 0:46:44 – Chat: Fletball-Kosten schätzen lassen – Cynthia tippt 17 €.
+- [Gag] 0:45:38 – „Frage aus der Kategorie Adams blöde Frage“: Ist die Hauptsaison im afrikanischen oder im deutschen Sommer? Beim Nachdenken verheddert er sich: „haben die sommer was ist dort im sommer das macht mich wirklich kirre“. (Hauptsaison ist im Dezember.)
+- [Fakt] 0:46:44 – Chat: Fletball-Kosten schätzen lassen – Cynthia tippt 17 €. Auflösen kann Adam das nicht: „Ich weiß die Antwort noch nicht.“ Das Spiel hatte er im Stream gekauft, „war ja schon irgendwie teuer“.
 - [Person] 0:47:34 – Cynthia reist ab 13. Februar von Kapstadt nach Bangkok, dann Myanmar oder Vietnam, danach zur Familie auf den Philippinen. [kein Gag – private Details]
-- [Fakt] 0:49:06 – Adam: „Ich wohne jetzt in Krakau“ – „Big-Business-Mann“, abwechselnd eine Woche Deutschland, eine Woche Polen; teilt sich dort eine Wohnung; ab übernächster Woche Mindestgebot für Polen-Orte auf null; Flüge Frankfurt–Krakau mit Billigflieger für 14–19 € unter der Woche.
-- [Fakt] 0:50:28 – Krakau wirkt sehr jung (Touristen, Studenten); „ich habe nichts gegen deutsche Senioren, ich war selbst einmal ein deutscher Senior“.
+- [Fakt] 0:49:06 – Adam: „Ich wohne jetzt in Krakau“, das glaube ihm jetzt „eh kein Schwein“. Er sagt es lieber selbst, „bevor ihr das eh irgendwann mal am Livestalking merkt“. „Big-Business-Mann“, abwechselnd eine Woche Deutschland, eine Woche Polen; teilt sich dort eine Wohnung; ab übernächster Woche Mindestgebot für Polen-Orte auf null; Flüge Frankfurt–Krakau mit Billigflieger für 14–19 € unter der Woche.
+- [Fakt] 0:50:28 – Krakau wirkt sehr jung (Touristen, Studenten), zurück in Deutschland „sieht man nur alte Leute von heute. Also nicht von heute, sondern von früher.“ Dann rudert Adam zurück: „ich habe nichts gegen deutsche Senioren, ich war selbst einmal ein deutscher Senior“.
 - [Mechanik] 0:51:12 – Aufruf an Zuschauer, „Wahlwerbespots“ für ihre Stadt/als Guide einzuschicken (in Krakau gedreht, in der offiziellen SkylineTV-Telegram-Gruppe) – es kamen „ganze drei Clips“, u. a. von Nussstulle; sollen als Pausenfüller laufen.
-- [Idee] 0:52:28 – Livestream-Setup „für drinnen“ wird vorbereitet für die dunkle Jahreszeit („wenn man wieder in irgendeinem verrotteten Dorf gelandet ist“); Wüstenrot „war immer noch besser als Gefforn“.
+- [Idee] 0:52:28 – Livestream-Setup „für drinnen“ wird vorbereitet für die dunkle Jahreszeit („wenn man wieder in irgendeinem verrotteten Dorf gelandet ist“); gemeint ist Wüstenrot vor einer Woche: „ich will nicht sagen, wie wüstenrot verrottet war, es war immer noch besser als“ Gifhorn.
 - [Gag] 0:53:04 – Wunsch: Geburtstagslied für den Holländer – „Wir können ja nicht zu einer stockenden Melodie singen.“
 - [Person] 0:54:04 – Cynthia fühlt sich in Deutschland am meisten zu Hause (hier Schule und Studium), Familie auf den Philippinen; Gespräch über Zufriedenheit mit weniger Besitz. [kein Gag – private Details]
 - [Fakt] 0:56:52 – Adam hat zwischendurch Geflüchtete interviewt; Eindruck „weniger ist manchmal mehr“. [kein Gag – Politik]
-- [Gag] 0:57:31 – „Das heißt aber nicht, dass ihr nicht Spenden braucht für den nächsten Ort.“
+- [Gag] 0:57:31 – Cynthia und Adam sind sich gerade einig, dass Menschen mit weniger oft glücklicher und dankbarer sind. Da fällt Adam sein Spendentopf ein: „Das heißt aber nicht, dass ihr nicht Spenden braucht für den nächsten Ort. Also das hat damit überhaupt nichts zu tun.“
 - [Person] 0:58:46 – Cynthia hat ihr Studium abgeschlossen, ist jetzt Sozialpädagogin; Bachelornote nennt sie nicht, Chat schätzt (2,7 / 2,3 / 4,0 / 1,8) – Adam: „klingt nach einer geschmeidigen 2,1. Kleiner Spaß.“; Spruch „Die Acht, die lacht“.
-- [Fakt] 0:59:26 – Chat wünscht Schwäbisch – Cynthia: „Ich kann das, aber ich werde das ja nicht tun.“
+- [Fakt] 0:59:26 – Der Chat wünscht sich von Cynthia einen Satz im Dialekt. Adam rätselt über ihre Muttersprache, bis sie ihn auf Schwäbisch bringt: „Ach so! Ah, da habe ich überhaupt nicht gedacht.“ Cynthia: „Ich kann das, aber ich werde das ja nicht tun.“
 - [Person] 1:00:46 – Rückblick Ravensburg-Kameramann („Chris“): sehr teuer, Kamera fiel am Anfang herunter, zoomte ständig nah auf Gesichter; HDMI-Kabel brach, Ersatzkabel musste aus seiner Wohnung geholt werden (Start in Weingarten); am Bahnhof wollte er sein Kabel zurück – Adam bereut, nicht schlagfertig gewesen zu sein. [kein Gag – Privatperson/Familie]
 - [Gag] 1:03:40 – „Ich komme mir vor wie in so einer Sendung: SkylineTV live – 20 Jahre danach.“
 - [Fakt] 1:03:54 – Sophia und Till (Konstanz-Folge) haben ihr Studium abgeschlossen. [kein Gag – Dritte]
@@ -85,101 +85,101 @@ Kurzinhalt: Statt eines Ortes haben die Zuschauer einen Studio-Talk gewählt: �
 - [Idee] 1:09:40 – „Rechtlicher Trick“ für Südafrika: Mindestsumme für Deutschland 3.000 €, für Kapstadt 12 € – „haarscharf am Konzept vorbei“.
 
 ### Teil 3 (ca. 1:10:30 – 1:45:40)
-- [Mechanik] 1:10:28 – Bot-Meldung „Spender werden ignoriert heute“ (Spende 2,21 € für den Bremer Freimarkt); Berchtesgaden führt.
+- [Gag] 1:10:28 – Protest per Spendername: Seit die Einspieler abgeschaltet sind, nennt sich jemand „Spender werden ignoriert heute“ und zahlt 2,21 € für den Bremer Freimarkt. Adam liest den Namen brav vor und bedankt sich: „Ja, also vielen Dank. Spender werden ignoriert. Ich gucke gleich nochmal in Ruhe.“ (1:11:39) In der Abstimmung führt Berchtesgaden.
 - [Fakt] 1:10:36 – Adam war als Teenager auf Klassenfahrt in Berchtesgaden (14 Stunden Bus); Bezug Obersalzberg nur als historischer Ort erwähnt. [kein Gag – Obersalzberg nur Ortsfakt, keine Politik]
-- [Fakt] 1:11:37 – Krakau–Frankfurt fährt Adam auch 14 Stunden mit Zug/Bus (über Berlin).
+- [Fakt] 1:11:37 – Auf Klassenfahrt nach Berchtesgaden saß Adam 14 Stunden im Bus: „Fand ich unmöglich. Und jetzt fahre ich 14 Stunden mit dem Zug von Krakau nach Frankfurt.“ (Später nennt er dafür einen 14-Stunden-Bus über Berlin, 1:35:46.)
 - [Person] 1:11:55 – Cynthia: keine doppelte Staatsbürgerschaft (Mutter war bei ihrer Geburt schon Deutsche); spricht Tagalog, bilingual aufgewachsen. [kein Gag – private Details]
 - [Fakt] 1:12:45 – Malte: Hin- und Rückflug zusammen ist oft billiger als nur Hinflug; Adam: „Gabelflüge“ und Aussteigen beim Umstieg – „Kranke Welt“.
 - [Fakt] 1:13:24 – Der „Endlich Donnerstag“-Schriftzug ist in Paint gemacht, absichtlich mit vielen verschiedenen Schriftarten.
 - [Fakt] 1:15:00 – Chat vermisst 0900-Nummer und „sexy Sport-Quiz“ – „kommt ab 24 Uhr, wenn wir nicht mehr online sind“; die SkylineTV-Live-Wahlbewegung wird übermorgen aktualisiert.
-- [Fakt] 1:15:25 – Adam war in China und fand das Handeln dort witzig (Preis sinkt, wenn man lachend weitergeht).
+- [Fakt] 1:15:25 – Adam war in China und fand das Handeln dort witzig (Preis sinkt, wenn man weitergeht). Wer dabei noch lacht, bekommt es „um 80.000 Prozent“ günstiger. Adam rechnet nach: „Oder müsste man da absolut gehen von der 100 aus? Das heißt so um 99,8 Prozent“.
 - [Gag] 1:16:37 – Big-Mac-Index-Gespräch; Adam regt sich über einen Burger mit losen Nuggets auf („warum macht ihr das nicht zu einem Patty?“) – Marken nur als Fakt.
-- [Fakt] 1:18:07 – Alter: Cynthia 22, Adam 27 (Oktober 2017).
-- [Idee] 1:18:23 – Für den Holger-Teil geplant: Gespräch über die Preissenkung eines 1,69-€-Burgers, von dem Holger „großer Fan“ ist.
+- [Gag] 1:18:04 – Für einen Burger, aus dem lose Nuggets fallen, ist Adam vielleicht zu alt: „Ich bin 22 und das ist halt wahrscheinlich...“ Cynthia stutzt: „22? Also, ich bin ja älter als du.“ Sie ist 27. Adam: „Ich wundere mich, dass du das so freizügig sagst.“ Zwei Wochen vorher ließ er die Schätzung 35 aus dem Chat gelten (9gUbPeF9DaI, 3:55:39).
+- [Idee] 1:18:23 – Für den Holger-Teil geplant: Gespräch über die Preissenkung eines 1,69-€-Burgers, von dem Holger „großer Fan“ ist, „von diesen rot angestrichenen Burgern“.
 - [Idee] 1:18:47 – Unterwegs Nuggets aus dem Burger in eine leere Nuggets-Box umpacken (Chat-Tipp: im Burger günstiger als einzeln).
-- [Mechanik] 1:19:16 – „Big Box Mix zweimal Chili-Soße“ als Chat-Insider.
-- [Idee] 1:19:26 – „An Enten spenden“: Adam plant eine Aktion gegen Entenfüttern (Übermästung, Brot landet im See), angeregt durch ein Schild in einem Park im Frankfurter Umland – „lasse ich von jedem übersetzen, den ich treffe“.
+- [Gag] 1:19:16 – Elten will wissen, ob es auf den Philippinen auch „die Big Box Mix zweimal Chili-Soße“ gibt. Cynthia muss passen: „ich esse dort nie Fast Food“.
+- [Idee] 1:19:26 – „An Enten spenden“: Adam erklärt, warum Entenfüttern schadet (Übermästung, das Futter landet im See; so stand es auf einem Schild in einem Park im Frankfurter Umland), und kündigt an: „deswegen mache ich bald eine Aktion dagegen. Nicht gerade spontan beschlossen.“ Übersetzen soll das jeder, den er trifft, „egal ob er jetzt noch eine zweite Sprache spricht“.
 - [Gag] 1:20:31 – „Hungry Adam“: „Ich betreibe mein Instagram-Profil aktiv … naja, ab und zu.“
 - [Mechanik] 1:20:41 – Bahnhofstafel Frankfurt: „Regionalexpress nach Fulda, heute Gleiswechsel – damit ihr Bescheid wisst.“
-- [Fakt] 1:21:19 – Ringtennis: Sportart aus „Schlag den Raab“; Adam überlegte vor dem Fletball-Turnier ein Ringtennisturnier, fand die Sportart aber „so langweilig … kein Spannungsbogen“ – Ringtennisverein bleibt nur Insider.
+- [Fakt] 1:21:19 – Chatfrage: „Gibt es auf den Philippinen Ringtennisvereine?“ Cynthia kennt den Sport nicht, also erklärt ihn Adam (Sportart aus „Schlag den Raab“). Vor dem Fletball-Turnier hatte er an ein Ringtennisturnier gedacht, sah sich den Sport dann aber wirklich an: „wir hatten echt eine schöne Zeit miteinander, was Ringtennis angeht, mit diesem Insider“, nur komme „überhaupt kein Spannungsbogen auf mit dieser Sportart“.
 - [Fakt] 1:24:20 – Süßigkeiten sind in Deutschland erstaunlich günstig; in Polen und auf den Philippinen teuer.
-- [Fakt] 1:24:32 – Adam hat seit drei Wochen einen zweiten Wohnsitz in Polen (vorher zwei Tage zur Wohnungssuche dort); „viel TV Polonia geguckt“.
-- [Gag] 1:25:01 – „Rat mal, wer gerade anruft. Till? – Nein, leider nicht … Malte. Schon wieder.“ – „Er liebt bestimmt kurze Prozesse als Richter.“
+- [Fakt] 1:24:32 – Adam hat seit drei Wochen einen zweiten Wohnsitz in Polen (vorher zwei Tage zur Wohnungssuche dort); „viel TV Polonia geguckt“ und so die Sprache halbwegs gelernt. Seitdem erzählt er ständig von Polen: „fühle ich mich ja voll so, als hätte ich da voll die Ahnung“.
+- [Gag] 1:25:01 – „Rat mal, wer gerade anruft. Till? – Nein, leider nicht … Malte. Schon wieder.“ – „Wollen wir kurz einen Prozess mit ihm machen? Ich meine, er liebt bestimmt kurze Prozesse als Richter.“
 - [Gag] 1:25:29 – Skype auf dem Handy lässt sich nicht deaktivieren – „wie so ein Virus“.
-- [Gag] 1:25:46 – „Es gibt so viele Malte: den Spenden-Malte, den Kamera-Malte, den Eis-Malte …“
+- [Gag] 1:25:46 – Adam begrüßt Malte „zum dritten Mal“, der stellt sich dumm: „Ich hab doch heute noch gar nicht angerufen.“ Adam spielt mit: „Das war der andere Malte. Du weißt, es gibt so viel Malte.“ Es folgen Spenden-Malte, Kamera-Malte, Eis-Malte, Bim-Malte und Bitter-Malte. Malte bleibt dabei: „Natürlich ist es meine erste Anfrage.“
 - [Person] 1:26:01 – Maltes „Lebensberatung“: Er gibt an der Uni eine Übung zu „Grundkurs Strafrecht 1“ (zwei Gruppen, je 90 Min., 12–13 Termine); Cynthia empfiehlt als Sozialpädagogin einen interaktiven Einstieg; Malte studierte in Greifswald; „Vorlesungsbegleitendes Kolloquium“ (VK).
-- [Gag] 1:29:15 – Malte über sich: „weil ich ein Jurist bin und dementsprechend einen Stock im Arsch habe“ – Adam: Stöcke ziehen als Kennenlernspiel, „Mikado mit Arsch“; Vorstellungsrunde in Reimform.
-- [Gag] 1:32:16 – Adam: „Kolloquium … ich schmeiße mich jedes Mal weg, wenn ich das höre.“
-- [Fakt] 1:33:28 – Ernstes Thema: Angst, im Schlaf zu sterben; Adam: eher Sorge vor plötzlichen Unfällen; keine Flugangst trotz vieler 19-€-Flüge nach Krakau; Klatschen bei der Landung „haben sich die Leute abgewöhnt“. [kein Gag – Tod/Gesundheit]
+- [Gag] 1:29:15 – Malte über sich: „vielleicht liegt es nur daran, dass ich halt ein Jurist bin und dementsprechend einen Stock am Arsch habe“. Adam macht daraus ein Kennenlernspiel für Maltes Studenten: „Wer den längsten Stock aus dem Arsch zieht, hat gewonnen. Also so Mikado halt nur irgendwie mit Arsch.“ Zweiter Vorschlag: eine Vorstellungsrunde in Reimform.
+- [Gag] 1:32:16 – Maltes Kurs hieß an seiner Uni „Vorlesungsbegleitendes Kolloquium“. Adam liebt das Wort: „ich schmeiße mich jedes Mal weg, wenn ich das höre, wie man sieht“. Maltes Mutter dachte am Telefon eher: „ist der Junge bekloppt? Dem kann es doch nicht gut gehen.“
+- [Fakt] 1:33:28 – Ernstes Thema: Adam denkt „alle paar Wochen“ beim Einschlafen: „hoffentlich sterbe ich nicht im Schlaf“. Maltes Rat: „geh einfach nicht mehr schlafen. Das ist die optimale Lösung.“ Malte selbst sorgt sich eher vor plötzlichen Unfällen (Bus, Dach, Flugzeug). Adam hat trotz vieler 19-€-Flüge nach Krakau keine Flugangst; das Klatschen bei der Landung „haben sich die Leute inzwischen auch abgewöhnt“. [kein Gag – Tod/Gesundheit]
 - [Idee] 1:37:26 – Gedankenspiel Fahrschulauto als Kontrollgefühl für Beifahrer – Malte: würde eher zu mehr Unfällen führen.
 - [Fakt] 1:38:29 – Gespräch, wie Menschen (auch im SkylineTV-Chat) reagieren würden, wenn jemand plötzlich stirbt. [kein Gag – Tod]
 - [Fakt] 1:39:06 – „Es ist mein Format, das hat nichts mit Massengeschmack zu tun. Ich distanziere mich von allem, was gerade gesagt wurde.“ (nach einer Bemerkung über eine reale Person) [kein Gag]
 - [Fakt] 1:39:58 – Fall eines Mannes, der am Geldautomaten zusammenbrach und ignoriert wurde (Ort von Adam falsch zugeordnet, laut Chat Ruhrgebiet); Diskussion über unterlassene Hilfeleistung. [kein Gag]
 - [Fakt] 1:42:12 – MG-Stammanrufer „Physik-Kevin“ ist verstorben; Holger telefonierte mit dem Vater, Beileid im MG-Forum. [kein Gag – Tod einer realen Person]
-- [Idee] 1:44:09 – Homepage-Update ab 1. Dezember: Spender sollen eine Anschrift angeben; Adam würde zu Weihnachten gerne etwas verschicken – Chat: „Deine 10 Top-Spender kriegen eine Autogrammkarte.“
+- [Idee] 1:44:09 – Homepage-Update ab 1. Dezember: Spender sollen eine Anschrift angeben; „Leute, versteht ihr jetzt, dass ich alle eure Daten brauche?“ Adam denkt an Weihnachtspost mit „selbst gebastelten Stoffdecken“. Offenbar Malte hat eine schlichtere Idee: „deine 10 Top-Spender, die kriegen eine Autogrammkarte“. Adam: „damit würde ich es mir einen Tick einfacher machen“.
 
 ### Teil 4 (ca. 1:45:40 – 2:16:40)
 - [Person] 1:45:53 – Malte ist wissenschaftlicher Mitarbeiter („Assistent vom Professor“), schreibt seine Doktorarbeit, will später eher Anwalt als Richter werden; keine Sekretärin.
-- [Fakt] 1:47:04 – Malte sah eine tote Katze am Gleis in Fulda; Gespräch, ob man das der Bahn meldet. [kein Gag – Tier/Tod]
-- [Gag] 1:50:36 – „Der Bahn eine E-Mail schreiben … nach drei Wochen kriegt man eine Antwort und 500 Bahn-Bonuspunkte“ – Fachgespräch über Bonuspunkte (Upgrade, Freifahrt), Malte: „Ich bin nicht mehr so in dieser Punkteszene.“
+- [Fakt] 1:47:04 – Adam sah auf der Anreise beim Umsteigen in Fulda eine tote Katze am Gleis und fragt, wem man so etwas meldet; Malte rät zur Bahn statt zur Polizei. [kein Gag – Tier/Tod]
+- [Gag] 1:50:36 – „Der Bahn eine E-Mail schreiben … nach drei Wochen kriegt man eine Antwort und 500 Bahn-Bonuspunkte“ – Fachgespräch über Bonuspunkte (Upgrade, Freifahrt), „Ich bin jetzt nicht mehr so in dieser Punkteszene.“ (Adam oder Malte)
 - [Fakt] 1:51:25 – Die Notarzt-Umleitung auf Adams Anreise: Adam spricht sachlich über Schienensuizide und den Werther-Effekt. [kein Gag – Suizid]
 - [Fakt] 1:52:53 – Chat-Spekulationen zu Adams Familie (Partner der Mutter) – private Familiendetails. [kein Gag – Familie]
-- [Person] 1:53:57 – Verabschiedung von Cynthia: „spätestens in Südafrika“; Adam will „wie so eine Oma“ sein, die einem immer Sachen mitgibt (Toffifee, Pfandflasche).
+- [Person] 1:53:57 – Verabschiedung von Cynthia: „spätestens in Südafrika“; Adam will „wie so eine Oma“ sein, die einem immer Sachen mitgibt: erst zwei Toffifee, dann „Hier hast du noch eine Pfandflasche. Wobei, die wird vom Getränkemarkt abgeholt.“ Offenbar würde er ihr auch noch Bountys „von drüben klauen“.
 - [Fakt] 1:55:59 – Spenden-Einblendungen funktionierten beim Test, im Stream nicht – Adam lädt zu einem Test-Stream am Sonntag um 15 Uhr („unmenschliche Uhrzeit“) ein, evtl. nicht gelistet, Zugang über skylinetv.live.
 - [Gag] 1:57:35 – „Wer will als Nächstes auf die Fresse hier auf dem Sofa?“; zweite Bionade „sogar ohne Etikett, wie professionell“.
-- [Ort] 1:58:33 – Werbeclip-Einspieler aus Gotha (Sebastian/„Julius“): „Wir haben Mülleimer, Bäume, Bänke … Kopfsteinpflaster … Bushaltestellen – Aber haben wir hier auch Brunnen? – Ich glaube nicht. – Schade.“
+- [Ort] 1:58:33 – Werbeclip-Einspieler aus Goslar (Julius trifft „in meiner Hood“ Sebastian alias XIA085): „Wir haben Mülleimer, Bäume, Bänke … Kopfsteinpflaster … Bushaltestellen – Aber haben wir hier auch Brunnen? – Ich glaube nicht. – Schade.“
 - [Ort] 1:59:17 – Werbeclip von Nussstulle für Bochum: „Hallo Party People, das ist die Nussstulle“; Aufzählung u. a. Hauptbahnhof mit Baustelle, Countdown-Ampeln, „rote Sparkassen“, „falsche Buden und richtige Buden“, „schöner Brunnen“; Begleitung auch nach Essen, Dortmund, Witten, Castrop-Rauxel; Schluss „Tschüss, ihr Betrüger“, „Not sponsored by …“.
 - [Fakt] 2:00:50 – Dritter Clip muss nachgereicht werden.
 - [Person] 2:01:02 – CF kommt ins Studio: „Ich bin die Regie, die Adam immer ins Ohr spricht, was ihr im Chat schreibt“ – sonst sitzt er im „Sprachstudio“; bekommt endlich ein Toffifee („Oh mein Gott, es ist real“).
-- [Fakt] 2:02:37 – Ruckeln: CF rät, OBS im Taskmanager höhere Priorität zu geben; Studio-PC mit Windows 10 („Die haben mir das draufgemacht“).
+- [Fakt] 2:02:37 – Ruckeln: CF rät, OBS im Taskmanager höhere Priorität zu geben; dabei entdeckt er auf Adams Rechner Windows 10: „Ach, du Scheiße.“ Adam verteidigt sich: „Die haben mir das drauf gemacht. Ich habe gesagt, ich will einfach nur einen modernen Computer.“
 - [Mechanik] 2:03:37 – CF liest den Chat vor, während Adam redet („und so geht das die ganze Zeit in meinem Ohr“) – „Ist euch schon mal aufgefallen, dass es keine Pause gibt?“
 - [Fakt] 2:04:44 – Equipmentwert: Studio-Setup ca. 3.500 €, das Straßen-Equipment etwa das Doppelte (inkl. einer Sony-AX100-Kamera für ca. 2.000 €).
-- [Fakt] 2:05:02 – Selbstbeschreibung: „jeden Donnerstag von 18 bis 22 aus einer anderen Stadt, wo die Leute dich hinschicken“.
-- [Gag] 2:06:16 – CF: „In meinem eigenen Stream würde ich niemals zu Spenden aufrufen, aber bei anderen ist das so einfach“ – Stream-Tipp-Link für einen besseren Laptop.
-- [Fakt] 2:07:20 – „Full HD ist kein geschützter Begriff“; das Studio behauptet HD-Stream, hat aber die Bitrate heruntergedreht.
+- [Fakt] 2:05:02 – CF erklärt für neue Zuschauer, was Adam sonst macht: „normalerweise streamst du ja jeden Donnerstag von 18 bis 22 aus einer anderen Stadt, wo die Leute dich hinschicken“.
+- [Gag] 2:06:16 – CF: „In meinem eigenen Stream würde ich niemals zu Spenden aufrufen, aber bei anderen ist das so einfach“, „weil du musst kein schlechtes Gewissen haben, weil dich erreicht das Geld ja sowieso nicht“. Anlass ist der Stream-Tipp-Link für einen besseren Laptop.
+- [Fakt] 2:07:20 – Adams Rechner ist ein Gaming-Rechner: „wenn ich hier drauf drücke, dann wird es sogar lauter, weil es ein Gaming-Rechner ist“. Das sei „wie Full-HD. Das ist kein geschützter Begriff.“ Auch das Studio werbe mit HD, habe aber die Bitrate heruntergedreht. Dann fällt auf, dass das wohl intern bleiben sollte: „wie war das mit Firmeninterner? Ach, der Chat wieder.“
 - [Brunnen] 2:08:00 – CF: Wenn das Getränk umfällt, „ist es BrunnenTV“.
 - [Gag] 2:08:24 – „Wenn ich eine Bahnhofstafel brauche, dann ist sie sofort da.“
-- [Gag] 2:09:13 – Getränkewünsche aus dem Chat: Uludağ, Bier, „Wurstwasser“.
+- [Gag] 2:09:13 – Auch der Chat bekommt etwas angeboten: „Was wollt ihr trinken?“ Gewünscht werden Kiba (Kietzi, „wieder mit deinem Kiba“), Uludağ, Bier, „Wurstwasser“ und von Sissi ein All-you-can-eat-Sushi-Buffet „zu trinken“.
 - [Idee] 2:09:39 – Folgennummern: Fans führen Excel-Tabellen; Idee „zur 100. Folge Regiebox und Kamerabox öffnen“; CF: einfach auf skylinetv.live „100. Folge, egal wo“ eintragen – Chronologie egal („Windows 8, Windows 10 – wo ist Windows 9?“); Chat: 50. Folge Anfang Januar 2018.
 - [Fakt] 2:10:49 – Zuschauer spenden zunehmend für Sachen statt Orte (z. B. Bremer Freimarkt).
-- [Gag] 2:11:13 – Frage, warum CF heute ohne Brille ist: „Dafür habe ich heute einen roten Kopf. Den hatte ich noch daheim.“
-- [Mechanik] 2:12:04 – Adams Geste beim Vorlesen: signalisiert, dass er gerade Chattext vorliest und nicht eigene Worte spricht.
-- [Mechanik] 2:12:52 – Regie-Codes: „[privat]“ in eckigen Klammern für Interna; Adam gibt dezente Hinweise, die wie normale Sprüche wirken.
-- [Fakt] 2:13:45 – Telekom-Datenvolumen: 9,6 von 12 GB verbraucht; Wechsel vom Alsterfilm-WLAN auf eigenen Hotspot.
-- [Fakt] 2:14:17 – CF-„Real Talk“: Adam und CF machen eine eigene Sendung auf Massengeschmack.tv; Endlich-Montag-Parodie sei ein Insider, der neue Zuschauer ausschließt – „Adam befreit sich von allem an Insidern, um eine neue Reichweite zu erreichen. Und ihr blockiert ihn dabei.“
+- [Gag] 2:11:13 – Frage, warum CF heute ohne Brille ist: „Weil ich dafür heute einen roten Kopf habe. Den habe ich einfach mitgebracht, den hatte ich noch daheim.“
+- [Mechanik] 2:12:04 – Adams Geste beim Vorlesen: signalisiert, dass er gerade Chattext vorliest und nicht eigene Worte spricht. Sonst schreibe jemand „Uludak, Kaka, Nussi, und dann sage ich das laut und man denkt, ich sage das so aus freien Stücken heraus“.
+- [Mechanik] 2:12:52 – CF gibt aus Versehen etwas Internes als Chatnachricht aus und merkt: „Achso, ich habe das privat auch vorher vergessen.“ Sonst spricht er Adam bei Interna die Klammern mit ins Ohr: „eckige Klammer auf, privat, eckige Klammer zu“. Adam antwortet dann mit „dezente Hinweise, die ihr als ganz normale Sprüche zwischendurch erkennt“.
+- [Fakt] 2:13:45 – Telekom-Datenvolumen: 9,6 von 12 GB verbraucht; Adam will noch einen Tagespass nachkaufen, hängt aber im Studionetz fest: „Ich möchte nicht für das Alsterfilm WLAN einen Datenpass machen.“ Danach Wechsel auf den eigenen Hotspot.
+- [Fakt] 2:14:17 – CF-„Real Talk“: Adam und CF machen eine eigene Sendung auf Massengeschmack.tv; Endlich-Montag-Parodie sei ein Insider, der neue Zuschauer ausschließt – „Adam befreit sich so von allem, was er kann an Insidern, dass er eine neue Reichweite erreicht. Und ihr blockiert ihn dabei.“
 - [Idee] 2:15:27 – Gedankenspiel: Webcam bei einem Troll-Spender aufstellen, um zu sehen, wie er lacht. [kein Gag – reale Person]
 - [Fakt] 2:16:13 – Netzwechsel: kurzer Stream-Neustart, Zuschauer sollen nach 20 Sekunden mit F5 neu laden.
 
 ### Teil 5 (ca. 2:16:40 – 2:47:40)
 - [Fakt] 2:17:20 – Nach dem Netzwechsel online mit T-Mobile; Reserve: Vodafone, dann O2 zuschalten (Netzbündelung). „Heute die meisten Hänger im Stream ever.“
 - [Mechanik] 2:17:45 – Spenden: 2,13 € Bremer Freimarkt; Julius 2,02 € Goslar; Meister Proper 10 € Berchtesgaden.
-- [Gag] 2:18:06 – CF-Running-Gag: kritisiert Insider – und reicht dann ein Bounty („In dieser Sendung am Montag ist Holger Kreimeier ja immer Bounty“). Marke nur als Fakt.
+- [Gag] 2:18:06 – CF hat gerade noch gegen Insider gepredigt, da bekommt er offenbar vom Kameramann ein Bounty hingehalten: „Lieber Kameramann, ehrlich, ich hab doch gerade gesagt, dass ich das mit den Insidern einfach nicht gut finde.“ Dann erklärt er den Insider doch: In der Talksendung „Endlich Montag“ isst Holger Kreymeier immer Bounty. Marke nur als Fakt.
 - [Idee] 2:18:30 – CF: Adam könnte einen guten „Domian-Ableger“ geben – eigene Interpretation eines Anrufer-Talks.
 - [Mechanik] 2:19:02 – Einspieler „Bounty Time“ per Knopf; danach „Nie wieder WLAN mit Alsterfilm“ – jetzt flüssig.
-- [Gag] 2:19:32 – CF: „Bin ich eigentlich das Vorprogramm von Holger K.?“
+- [Gag] 2:19:32 – CF: „Bin ich eigentlich das Vorprogramm von Holger K., sehe ich das richtig?“ – „Ja, im Prinzip ja.“ – „Oh, ist das eine Ehre?“ Adam, offenbar über Holger: „Ich hab ihn als das Highlight aufgespart.“
 - [Person] 2:20:08 – CF-Geschenk: ein Wasserfarben-Set, weil Adam im Unwetter-Ersatzstream (Talkstream wegen Wetter) „farblich geglänzt“ hat und das zu wenig Abwechslung war; „CF spendet Wasserfarben“ – „dann fahre ich nächsten Donnerstag nach Wasserfarben, falls das gewinnen sollte“.
-- [Fakt] 2:21:50 – Chris (2 €, zwei Wochen nicht zugeschaut) – Adam soll ihm per Mail antworten, ob er Süßigkeiten mag, damit ein „bayerisches Paket“ zurückgeschickt werden kann.
+- [Fakt] 2:21:50 – Chris (2 €) hat zwei Wochen nicht zugeschaut und versteht nicht, was hier los ist. Nebenbei soll er Adam per Mail beantworten, ob er gerne Süßigkeiten mag, „damit ich dieses bayerische Paket wieder zurückschicken kann“.
 - [Fakt] 2:23:09 – Seit drei Tagen „Mitte Oktober“ – die Aufzeichnungen sollen jetzt nacheinander erscheinen.
 - [Idee] 2:23:17 – Für die Gifhorn-Aufzeichnung sucht Adam Synchronsprecher für eine frustrierte Frau und zwei Polizisten (Stimmen übersynchronisieren) – Bewerbung per Mail; Sissi meldet sich für die Frauenstimme. [kein Gag – Polizisten/Passanten nicht verspotten]
 - [Fakt] 2:24:25 – Ruckeln lag nicht an Einstellungen, sondern am Internet bzw. an der Position des Laptops zum WLAN.
-- [Gag] 2:25:30 – Anrufer Lorenz: „Jetzt hast du mich auf dem falschen Fuß erwischt“ – „Füße wechseln … gegen den Verschleiß“; wollte sich als Inhaber des Zeitungsladens am Bahnhof Fulda ausgeben, der seine Katze sucht.
-- [Mechanik] 2:26:49 – Bot: „Derzeit schauen 205 Party People zu.“ – CF: „Ich finde es nicht gut, dass du immer mehr die Regie ersetzt mit solchen Spielereien.“
+- [Gag] 2:25:30 – Anrufer Lorenz: „Jetzt hast du mich aber auf den falschen Fuß erwischt.“ Seinen ersten Anruf hatte Adam verpasst: „Das heißt, du hast innerhalb von 20 Minuten deinen Fuß gewechselt?“ Ja, „um gegen den unaufhörlichen Verschleiß vorzugehen, von Füßen“. Eigentlich wollte Lorenz sich als Inhaber des Zeitungsladens am Bahnhof Fulda ausgeben, der seine schwarz-weiße Katze sucht. Adam prüft das nach: „gegenüber von deinem Kiosk, was ist denn da für ein Laden?“ – „Da habe ich mich nicht gut genug informiert“.
+- [Mechanik] 2:26:49 – Adam will Zeit schinden: „Wie viele Zuschauer sind wir eigentlich hier, Frau Bot?“ – „Derzeit schauen 205 Party People zu.“ – CF: „Ich finde es nicht gut, dass du immer mehr die Regie ersetzt mit solchen Spielereien.“
 - [Fakt] 2:27:20 – Gesprächsthema Selbstbedienungskassen: in Polen und London verbreitet; Anrufer: gleiche Kassen-Animation in einer deutschen und einer britischen Supermarktkette; Schummel-Trick beobachtet (nicht nachahmen). Marken nur als Fakt.
 - [Person] 2:30:20 – Lorenz fand das Format über den Emskirchen-Livestream; schaut seit ca. fünf Streams.
 - [Fakt] 2:31:10 – Letzte Woche war Wüstenrot mit Ice Dragon („wenigstens einer, der mich beschützt, wenn die wütende Oma mit der Mistgabel rauskommt“).
 - [Fakt] 2:31:50 – Spielautomaten-Szene in Wüstenrot polarisierte; Adam: bewusst das typische Verhalten von jemandem im Bann des Glücksspiels nachgespielt; gut, dass viele kritisch reagierten; Chat-Rufe „wirf Geld rein – nein, tu es nicht“. [kein Gag – Glücksspielsucht als ernstes Thema]
 - [Mechanik] 2:34:00 – Das funktioniert nur, weil CF als Sprachstudio Chatkommentare ins Ohr gibt – Adam bekommt den Chat nur per Audio und kann ihn so visuell umsetzen; CF: „Das Sprachstudio ist eine Idee von dir gewesen.“
-- [Mechanik] 2:35:00 – Adam hat sich ein Steuerpult mit Arcade-Buttons gebastelt, das eigene Webseiten im Hintergrund aufruft (unabhängig von OBS); CF hat ein „Ersatzsprachstudio“ für die Ohren.
-- [Gag] 2:35:41 – Adams „Alter-Moment“-Sound zum ersten Mal gezeigt.
+- [Mechanik] 2:35:00 – Adam zeigt ein Tastengerät als „Ersatzsprachstudio“ und beichtet das offenbar CF, den es ersetzt: „habe ich dir gar nicht erzählt, dass ich mir das geholt habe. Ich habe mich nicht getraut.“ Ein Tastendruck ruft im Hintergrund seine eigene Website auf, unabhängig von OBS. CF hat sich so etwas selbst gebastelt, „über Arcade-Buttons“.
+- [Gag] 2:35:41 – Chris schickt 40 €, und offenbar CF ruft „Alter“, so wie sonst nur in Adams Ohr, wenn eine große Spende kommt: „Die Leute wissen auch gar nicht, wie der Alter-Moment klingt. Jetzt habe ich es zum ersten Mal eigentlich erst gezeigt.“ Unterwegs würde er Adam jetzt noch 20 Minuten lang drängen: „Jetzt fahr doch mal rechts ran.“
 - [Mechanik] 2:36:04 – Chris 40 € für „Blind Booking Europa“ – liegt damit vor Berchtesgaden.
 - [Mechanik] 2:36:32 – Spenden-Clip-System: lädt Clips aus dem Netz, spielt sie einmal unsichtbar und stumm vor, dann für alle; Clips unkomprimiert in Full HD (ca. 0,5 GB pro Clip) – daher Ruckeln; nächstes Mal komprimieren.
 - [Mechanik] 2:36:36 – Spendernamen: „Rolf Eden“ 6 € Bremer Freimarkt; „Verband der verbitterten, nie vorgelesenen Spender“ 6 € Bremer Freimarkt (Clip „Ich springe gerne auf Papphaufen“).
 - [Fakt] 2:37:19 – Für einen bestimmten Spendernamen hatte Adam eigene Zitat-Clips vorbereitet, die bei abweichender Schreibweise nicht greifen. [kein Gag – reale Person]
 - [Gag] 2:39:03 – „Tschüss, du Betrüger“ – „Warum bezeichne ich die Leute als Betrüger? Die haben mir gar nichts getan.“
-- [Gag] 2:41:16 – Meister-Proper-Spende → CF: „Wir sind von Meister Proper TV“; Statistik: CF war schon „für Arte, Meister Proper TV, SkylineTV, Endlich Donnerstag“ tätig.
-- [Gag] 2:41:47 – CF wird mit Schaumstoff beworfen („Eskalation“).
+- [Gag] 2:41:16 – Zur Spende von Meister Proper läuft ein Clip aus einem früheren Stream: „Soll ich Werbung machen?“ – „Sehr gerne, weil wir von Meister Proper TV sind.“ – „Ehrlich?“ Darauf der Vorschlag an den Chat, eine Statistik über Adams angebliche Sender zu führen: „Du warst jetzt schon für Arte tätig, für Meister Proper TV, für Skyline Fernsehen.“
+- [Mechanik] 2:41:39 – Zur Spende von „Spender werden ignoriert heute“ (2,21 € für den Bremer Freimarkt) läuft der Clip mit Tims Schaumstoffpfeil-Flinte aus Braunschweig: „Tut das sehr weh?“ – „Nein, das ist nur Schaumstoff.“ – „Oh, krass.“ Kommentar im Studio: „Eskalation.“
 - [Mechanik] 2:42:13 – Kimon 5 € Garmisch-Partenkirchen (Clip „Mein Name ist Kowalski … QR-Code scannen klappt nicht“).
-- [Gag] 2:42:55 – Adam: „Ich habe eine Ausbildung … Fresenius-Institut, freier Berater für psychologische Probleme“ – „Auch für Endlich Donnerstag gibt es mittlerweile ein Fresenius-Institut.“
+- [Gag] 2:42:55 – Wer Probleme hat, soll anrufen: „Ich habe nämlich eine Ausbildung.“ Der andere bremst: „Das darf man nicht, ne?“ Erlaubt sei nur „freier Berater für psychologische Probleme“, und zwar vom Fresenius-Institut, „weil es gibt für alles ein Fresenius-Institut. Auch für Endlich Donnerstag gibt es mittlerweile schon ein Fresenius-Institut.“
 - [Mechanik] 2:44:01 – Julius 2,02 € Goslar (Clip „Mega-Challenge auf YouTube: Wir sind einfach bei Rot gegangen“).
 - [Idee] 2:44:32 – Videoanrufe zulassen und auf dem Studio-Fernseher hinten einblenden (der ist ein älteres Modell).
 - [Fakt] 2:46:18 – Jakuno 2 € Göppingen – „ungefähr ein Sechzehntel des Datenvolumens, das wir heute verbraucht haben“; Adam hat einen Flyer aus Polen mitgebracht.
@@ -189,49 +189,49 @@ Kurzinhalt: Statt eines Ortes haben die Zuschauer einen Studio-Talk gewählt: �
 - [Mechanik] 2:47:38 – 2 € für Göppingen mit Clip „Hallo, darf ich vorbeikommen? – Nee.“
 - [Fakt] 2:47:52 – CF empfiehlt ein emotionales Story-Game ausdrücklich selbst zu spielen statt als Let's Play; Adam kennt es nur aus dem Let's Play eines anderen Streamers. Marke/Titel nur als Fakt.
 - [Fakt] 2:49:50 – Adam kommt kaum zum Zocken – in freier Zeit schneidet er Aufzeichnungen nach, z. B. weil sich Passanten über ihr Bildrecht beschwert haben. [kein Gag – Passanten]
-- [Fakt] 2:51:10 – Adam fand ein Staffelfinale einer deutschen Anwaltsserie bewegend; suchte in Köln einmal die Kanzlei der Serie und fand nur eine Schaufenster-Kulisse.
+- [Fakt] 2:51:10 – Adam fand ein Staffelfinale der deutschen Anwaltsserie „Danni Lowinski“ bewegend; suchte in Köln einmal die Kanzlei der Serie und fand nur eine Schaufenster-Kulisse.
 - [Fakt] 2:52:21 – Bemerkung über die eigene Familie und Zeugen Jehovas („Mama, die das guckt in Full HD“). [kein Gag – Familie/Religion]
-- [Mechanik] 2:52:57 – Bot: „213 Zuschauer sind wir gerade.“
+- [Gag] 2:52:42 – Adam über sich: Ist er zwei Tage am Stück allein, „dann denkt man sich irgendwann, komm, wie viele Zuschauer sind wir?“ – „Bis du dann Stimmen hörst.“ Prompt kommt die Antwort: „Frage Adam, 213 Zuschauer sind wir gerade.“
 - [Gag] 2:53:37 – „Verschwörungstheoretiker“ 2,95 € für Bielefeld – Clip „Scheiße, Schirm kaputt.“
-- [Fakt] 2:53:47 – CF-Erinnerung an seinen Guide-Stream in Soltau (Heide-Park): „Currywurst Stufe 7“ als Strafe für Adam – „hat auch scheiße geschmeckt“; Adam will im Winter mehr solcher Spielchen in Spielhallen machen.
-- [Fakt] 2:54:30 – Adam war als Kind zweimal in Polen; Freizeitparks um Krakau sind kaum günstiger als in Deutschland; ein Filmpark bei Krakau sei interessant.
-- [Person] 2:55:57 – Cynthia erzählte privat, dass Kameramann Tom Knoll in der Konstanz-Aufnahme „überhaupt keine Rolle gespielt“ habe, obwohl sie ihn ständig einband; Adam: Tom sorgte mit Zwischenkommentaren für einen günstigen Verlauf; „Vielleicht gibt es bald ein Wiedersehen mit Tom.“
+- [Fakt] 2:53:47 – CF hat zur Erinnerung an seinen Guide-Stream in Soltau den scharfen Schokoriegel mitgebracht, den er damals nach seiner 3:6-Niederlage gegen Adam als Strafe essen musste, und bietet ihm einen an. Adam lehnt ab. „Das ist das Problem, die Leute wissen ja gar nicht, wie scheiße das in Wirklichkeit geschmeckt hat.“ Currywurst Stufe 7 sei wenigstens Currywurst. Solche Spielchen will Adam im Winter aber öfter machen, zum Beispiel in Spielhallen.
+- [Fakt] 2:54:30 – CF war schon zweimal in Polen und spielte dort als Kind in einem riesigen Spielparadies, „irgendwie zwei Mark pro Person“. Adam hat sich rund um Krakau umgesehen: Freizeitparks seien inzwischen „kaum günstiger als in Deutschland“, interessant sei ein Filmpark.
+- [Person] 2:55:57 – Cynthia erzählte privat, dass Kameramann Tom Knoll in der Konstanz-Aufnahme „überhaupt keine Rolle gespielt“ habe, obwohl sie ihn ständig einband; Adam gab ihr damals recht: „ich habe mich auch immer total darüber aufgeregt, dass du ihn ständig angesprochen hast, weil er hat keine Rolle gespielt. Voll egomäßig.“ Dabei sorgte Tom mit Zwischenkommentaren für einen günstigen Verlauf; „Vielleicht gibt es bald ein Wiedersehen mit Tom.“
 - [Mechanik] 2:57:10 – Gebotsphase verlängert sich jeweils um 5 Minuten plus Transaktionszeit.
 - [Mechanik] 2:57:33 – Adams Konzept: „Was zuerst ansteht, rede ich als Erstes schlecht, damit andere noch für was anderes bieten … Hauptsache, der Preis ist oben“; von Berchtesgaden müsste er danach wieder nach Hamburg.
 - [Fakt] 2:57:56 – Den Sonntag-15-Uhr-Teststream sagt Adam wieder ab – er weiß jetzt, woran es lag.
-- [Gag] 2:58:12 – „Endlich-Donnerstag-Verbot.“
-- [Person] 2:58:46 – Anruferin Kizi (Julia): macht für Adam Einblendungen/Grafiken (Adam kommt „16 Stunden vorher“ mit Wünschen, sie rendert nachts); war Guide in Hennigsdorf bei Berlin; „Adam ist übrigens eine Spracheinheit.“
-- [Fakt] 3:00:10 – Kizis Wunschthema ist ein Erwachsenenthema (Körper/Piercings) – Talk wird anzüglich; nur als Fakt, Inhalt nicht weiterverwenden. [kein Gag]
+- [Gag] 2:58:12 – Vor dem Sofa ist offenbar etwas danebengegangen oder liegen geblieben, und Holger „kommt ja gleich auf deinen Platz und tritt dann da rein“. Die Strafe steht schon fest: „Dann kriegst du wieder ein Jahr. Endlich Donnerstag-Verbot.“
+- [Person] 2:58:46 – Anruferin Kietzi (Julia): macht für Adam Einblendungen/Grafiken (Adam kommt „16 Stunden vorher“ mit Wünschen, sie rendert nachts); war Guide in Hennigsdorf bei Berlin und auf der Livetour in Berlin. Wer spricht Hennigsdorf richtig aus? „Du hast es doch falsch ausgesprochen, Schnapsnase.“ – „Ich hab das Adam ausgesprochen. Adam ist übrigens eine Spracheinheit.“
+- [Fakt] 3:00:10 – Kietzis Wunschthema ist ein Erwachsenenthema (Körper/Piercings) – Talk wird anzüglich; nur als Fakt, Inhalt nicht weiterverwenden. [kein Gag]
 - [Gag] 3:03:24 – „Wir sind für jedes Thema offen.“ – „An eure Twitter-Screenshots, Leute.“
 - [Person] 3:07:00 – Holger K. kommt dazu („Lebemann und Galionsfigur“), CF will gehen, bleibt aber; Adam hat „eine Dreiviertelstunde getestet“, dass die Anruferin alle drei Mikros hört.
 - [Gag] 3:08:55 – „Das ist riesig, als wenn das Konzept schon zehn Jahre besteht. – Ja, ich habe alle zehn Folgen gesehen.“; CF versteckt sich hinter der Bahnhofstafel.
-- [Fakt] 3:11:17 – Holger: Bei Endlich Montag spricht er solche Themen nicht an – „Diese Themen, die du nicht ansprichst, besprechen wir jetzt hier.“
+- [Fakt] 3:11:17 – Holger wird erklärt, wo er hier gelandet ist: „Diese Themen, die du nicht ansprichst, die besprechen wir jetzt hier.“ Gemeint ist seine Talksendung „Endlich Montag“, auf die der Abend anspielt, „was sehr unvorteilhaft ist, weil die meisten das nicht kennen“.
 - [Gag] 3:14:04 – CF: „Kann das rausgeschnitten werden?“ – „Einfach einen schwarzen Balken drüberlegen.“ – „Einen rosa Balken.“
-- [Gag] 3:14:30 – Chat-Insider „Rettich“ (wiederkehrende Chatfrage) kommt heute erstaunlich selten – CF: „Endlich Rettich-Talk“ als Streamtitel-Idee. Nur Insider-Wort, Inhalt nicht weiterverwenden.
+- [Gag] 3:14:30 – Chat-Insider „Rettich“ (wiederkehrende Chatfrage) kommt heute erstaunlich selten – CF: „Endlich Rettich-Talk“ als Streamtitel-Idee. Nur Insider-Wort, Inhalt nicht weiterverwenden. [kein Gag]
 
 ### Teil 7 (ca. 3:17:40 – 3:49:40)
-- [Gag] 3:17:47 – Holger: „Bei uns hat ein Schlachter neu aufgemacht. Da gab es kostenlos Würstchen zur Einführung.“ – Adam: „Metzgerwitze sind sowieso das Beste.“
-- [Fakt] 3:17:57 – Adam warnt ernsthaft vor dem Chat-Insider (eine historische Foltermethode) – „wenn nur einer das heute Abend nicht macht, hat sich die Sendung gelohnt“.
+- [Gag] 3:17:47 – In der Runde wird vom neuen Schlachter an der Ecke erzählt: „Da gab es kostenlos Würstchen zur Einführung. Da habe ich gedacht, nee.“ – „Ach, Metzgerwitz ist sowieso das Beste.“ [kein Gag]
+- [Fakt] 3:17:57 – Adam warnt ernsthaft vor dem Chat-Insider (eine historische Foltermethode) – „Und wenn nur einer das jetzt nicht macht heute Abend, obwohl er es vorgehabt hat, dann hat sich die ganze Sendung schon gelohnt.“ [kein Gag]
 - [Fakt] 3:19:02 – Parodie-Idee: „das große, durchgestrichene TV Total, SkylineTV …“ auf einer Farm – nur Insider, nicht weiterverwenden. [kein Gag]
-- [Fakt] 3:21:55 – Adam hatte für eine Netzpranger-Ausgabe auf Massengeschmack.tv mal einen Scherzartikel aus dem Sexshop gekauft (Werbung „Testabo, 14 Tage kostenfrei“). [kein Gag – Erwachsenenthema]
-- [Person] 3:23:29 – Holgers Buch: „Schalten Sie mal wieder ab – Ein Fernsehkritiker zwischen Webvideo und Wahnsinn“, 248 Seiten, 8 Kapitel, 19,95 € (Buchpreisbindung), ISBN, bei einem Online-Händler gelistet; Vorwort 7 Seiten nur mit Titelvorschlägen der Zuschauer, 6 Seiten Unterstützernamen; Cover mit intaktem Fernseher vorne, „auf der Rückseite habe ich draufgeschlagen“.
+- [Fakt] 3:21:55 – Adam hatte für eine Ausgabe seiner Sendung „Netzprediger“ auf Massengeschmack.tv mal einen Scherzartikel aus dem Sexshop gekauft (Werbung „Testabo, 14 Tage kostenfrei“). [kein Gag – Erwachsenenthema]
+- [Person] 3:23:29 – Holgers Buch: „Schalten Sie mal wieder ab – Ein Fernsehkritiker zwischen Webvideo und Wahnsinn“, 248 Seiten, 8 Kapitel, 19,95 € (Buchpreisbindung), ISBN, bei einem Online-Händler gelistet; Vorwort 7 Seiten nur mit Titelvorschlägen der Zuschauer, 6 Seiten Unterstützernamen; Cover mit intaktem Fernseher vorne. „Wie kommt das?“ – „Auf der Rückseite habe ich draufgeschlagen.“ – „Da muss ich mir jetzt das Buch kaufen, um die Rückseite zu sehen.“
 - [Fakt] 3:24:30 – MG-Film über ein Studio und Geflüchtete, finanziert per Kickstarter; Blu-ray hängt von Festivals ab. [kein Gag – Politik]
-- [Fakt] 3:24:48 – Dank an den Hoster von skylinetv.live (QSO4U, Steffen) – Schutz gegen DDoS; die Hoster kommen auch in Holgers Buch vor.
-- [Person] 3:26:40 – Kizi (Julia) ist 31/fast 32. [kein Gag – private Details]
+- [Fakt] 3:24:48 – Dank an den Hoster von skylinetv.live (QSO4U, Steffen) – Schutz gegen DDoS. Die beiden kommen auch in Holgers Buch vor: „Das sind nicht gerade angenehme Dinge, die dort enthüllt werden.“ – „Was? Jetzt müssen wir das auch noch kaufen.“
+- [Person] 3:26:40 – Kietzi (Julia) ist 31/fast 32. [kein Gag – private Details]
 - [Fakt] 3:28:01 – Adam macht eine abwertende Bemerkung über Körpergewicht und versucht sie zurückzunehmen („Völlig falscher Ansatz. Ich mach's noch mehr kaputt.“). [kein Gag – Körper/Gesundheit]
-- [Gag] 3:30:22 – „Möchtet ihr eine 2-Meter-Frau spenden, dann schickt sie an die E-Mail-Adresse …“
-- [Fakt] 3:30:57 – Kizi verabschiedet sich nach 33 Minuten über der Zeit.
-- [Gag] 3:31:27 – Adam hatte als YouTube-Titel „Sextalk mit Holger Kreimeier“ eingetragen – später „Buchtalk“ („Bounty-Talk hätte ich noch machen können“).
-- [Fakt] 3:31:40 – Die bunten Tuben (Gleitgel) hat CF Adam im Buxtehude-Stream geschenkt; Holger dachte, es seien Wasserfarben.
+- [Gag] 3:30:22 – Beim Thema Körpergröße sagt jemand auf dem Sofa, er suche sich ja auch keine 2-Meter-Frau. Daraus wird sofort ein Spendenaufruf: „Möchtet ihr eine 2-Meter-Frau spenden, dann schickt sie einfach an die E-Mail-Adresse …“ – „Gibt es sowas überhaupt?“ – „Dass du eine große Frau an Adam … schickst?“ – „Ne, eine Zwei-Meter-Frau.“
+- [Gag] 3:31:09 – Offenbar CF räumt das Sofa für Holger: „ich bin schon 33 Minuten über der Zeit“, eigentlich müsse er „jetzt schon den vollen Tagessatz“ berechnen. „Deswegen überlasse ich euch das Mikrofon“. Anruferin Kietzi verabschiedet sich erst knapp zwei Minuten später.
+- [Gag] 3:31:27 – Adam hatte als YouTube-Titel „Sextalk mit Holger Kreymeier“ eingetragen – später „Buchtalk“ („Bounty-Talk hätte ich noch machen können“).
+- [Fakt] 3:31:40 – Offenbar Holger entdeckt bunte Tuben auf dem Tisch. Adam: „Das ist Gleitgel in verschiedenen Farben.“ – „Ach was.“ Dann zählt er auf: von CF mitgebracht, im Stream gekauft, im Stream von Buxtehude geschenkt bekommen. „Was ist denn nun wirklich?“ – „Wasserfarben.“
 - [Fakt] 3:32:51 – Bemerkung über Krakau mit historischem Bezug – Adam wechselt sofort das Thema. [kein Gag – NS-Geschichte, keine Politik]
 - [Mechanik] 3:33:13 – Adams Tastenpult (ca. 150 €, Tasten mit Mini-Displays): Zugtafel einblenden, Bot-Ansage („221 Zuschauer hat SkylineTV live. Beachte aber auch die zahlreichen Zuschauer der Aufzeichnung.“), Bounty-Einspieler, Screenshot-Knopf. Holger will den Bounty-Einspieler für Endlich Montag verwenden.
-- [Gag] 3:34:12 – Halbes Bounty auf dem „vollgepupsten Sofa“ – „Das ist die Mutprobe.“
+- [Gag] 3:34:12 – Von CF liegt noch ein halbes Bounty da, „der lässt hier die Sachen liegen“. – „Ja, jetzt muss ich das in diesem vollgepupsten Sofa essen, oder was?“ – „Das ist doch die Mutprobe.“ Vor dem Essen wird noch gepustet: „Der ist doch nicht heiß. Warum pustest du denn?“
 - [Fakt] 3:35:52 – Auf der Bounty-Homepage musste Adam sein Geburtsdatum eingeben – „so ein bisschen scheinheilig“. Marke nur als Fakt.
-- [Gag] 3:36:35 – Holger holt eine echte „Big Box“ mit Bounty („immer 30 Stück drin“); Holger: „Ich wollte das Buch erst ‚Meuterei mit Bounty‘ nennen.“
-- [Gag] 3:41:30 – Chat-Wunsch: Mängelexemplar für 3 € – „einfach einen kurzen Riss ins Cover“.
+- [Gag] 3:36:35 – Adam bittet die Zuschauer, Holger eine „Big Box“ Bounty zu schicken. Nicht nötig: „Haben wir.“ – „Da sind immer 30 Stück drin.“ Offenbar Holger will sie holen, aber „da geht schon jemand“. Dann zu seinem Buch: „Ich wollte das Buch erst Meuterei mit Bounty nennen“ – „Zu viel des Guten.“ – „Das wäre zu viel des Bounty gewesen.“
+- [Gag] 3:41:30 – Kolumbo aus dem Chat wünscht sich ein Mängelexemplar für 3 €. Adam sucht gleich nach der Lücke in der Buchpreisbindung: „Könntest du nicht einfach auf dem Cover einen kurzen Riss machen und das dann eben reduziert anbieten?“
 - [Fakt] 3:42:02 – Buchkapitel „Das eigene Studio – Traum und Albtraum“; Holger erzählt darin auch, wie Adam von sich aus zu MG kam.
 - [Idee] 3:43:42 – Hörbuch-Idee: aus CFs Einspieler-Samples zusammenbauen.
-- [Idee] 3:44:16 – Adams Buchideen: ein „Troll-Reiseführer“ über SkylineTV-Städte mit Infos zu Brunnen, Pappstapeln und Pappmüll-Terminen, der wie ein echter Reiseführer aussieht („95 % geprellte Kunden, 5 % lachen sich scheckig“); oder ironisch „Die Rolle des Mannes in der heutigen Zeit“ (Frauenparkplätze) – CF: „Lieber das Erste.“
+- [Idee] 3:44:16 – Adams Buchideen: ein „Troll-Reiseführer“ über SkylineTV-Städte mit Infos zu Brunnen, Pappstapeln und Pappmüll-Terminen, der wie ein echter Reiseführer aussieht und dann ahnungslos verschenkt wird, „irgendwie Tante Irmgard oder so“ (95 % geprellte Kunden, „die anderen 5% lachen sich dann scheckig“); oder ironisch „Die Rolle des Mannes in der heutigen Zeit“ (Frauenparkplätze) – offenbar Holger: „Lieber das erste nehmen, glaube ich.“ Das zweite könne Mario besser schreiben.
 - [Fakt] 3:45:58 – Adam ging als Kind mit 9–10 Jahren selbst zu einem Verlag mit einem Notizbuch-Manuskript; Rat: erst Schülerzeitung – „dann habe ich gesagt, leck mich“.
 - [Fakt] 3:47:06 – Mögliche Buchthemen: Leben bei den Zeugen Jehovas [kein Gag – Religion/Familie], jahrelang mit Bahncard 100 (1.000–2.000 km pro Woche).
 - [Fakt] 3:47:53 – Beim Unwetter vor zwei Wochen zeigte das Taxameter über 700 € – bezahlt von der Bahn.
@@ -247,20 +247,20 @@ Kurzinhalt: Statt eines Ortes haben die Zuschauer einen Studio-Talk gewählt: �
 - [Fakt] 3:54:17 – Auf der Rückfahrt von Krakau: polnische Strecke null Minuten Verspätung, nach dem Personalwechsel in Frankfurt (Oder) stand der Zug eine halbe Stunde – Anschluss in Berlin gefährdet.
 - [Person] 3:55:31 – Holger stammt aus einer Eisenbahnerfamilie; Fotos für sein Buch entstanden am Güterbahnhof hinter dem Hamburger Hbf, wo sein Vater arbeitete („Pünktlich wie die Deutsche Eisenbahn“ – alte D-Züge unbequem, aber pünktlich). [kein Gag – Familie]
 - [Mechanik] 4:00:16 – Ergebnis der Abstimmung: Berchtesgaden hat gewonnen (= der Stream vom 26.10.2017, Paket 52). Ortsbezug nur neutral. [kein Gag – keine Politik]
-- [Person] 4:00:37 – Anrufer Ice Dragon („Ehrenmann“): ruft an, „damit Malte nicht anruft“; war Kameramann in Bamberg, auf dem Oktoberfest München und in Wüstenrot – „meine Rettung in den letzten Wochen im süddeutschen Raum“; seine Aufgabe laut Adam: in erster Linie dokumentieren, durch seine Präsenz trauen sich „Hater“ nicht.
-- [Gag] 4:01:12 – Katja freut sich auf normale Folgen – findet Endlich Donnerstag „anders erwartet“.
+- [Person] 4:00:37 – Anrufer Ice Dragon („Ehrenmann“): ruft an, „damit Malte nicht anruft“ (Adam: „Da hast du knapp Glück gehabt, weil ich ihn gerade versucht habe zurückzurufen.“); war Kameramann in Bamberg, auf dem Oktoberfest München und in Wüstenrot – „meine Rettung in den letzten Wochen im süddeutschen Raum“; seine Aufgabe laut Adam: in erster Linie dokumentieren, durch seine Präsenz trauen sich „Hater“ nicht.
+- [Gag] 4:01:12 – Katja freut sich im Chat, „wenn wieder normale Folgen kommen“. Im Studio wird das übersetzt: „Also weil sie endlich Donnerstag Scheiße findet.“ – „Anders erwartet hatte, genau.“ – „Okay.“ – „Aber immerhin flüssig.“
 - [Ort] 4:01:23 – Chat zu Berchtesgaden: „sehr bergig, am Fuß des Watzmann“ – bitte hoch zum Kehlsteinhaus. [kein Gag – nur Ortsfakt]
 - [Mechanik] 4:01:52 – Bot: „208 Eskalatoren sind gerade live dabei.“
-- [Gag] 4:04:36 – Ice Dragon schuldet Adam noch eine Mail – „Ich wollte dir meine Bartreste schicken.“
-- [Mechanik] 4:05:04 – Chris (der „100-€-Chris“) schenkt Adam Geld für das Zugticket nach Berchtesgaden; Streamtipp-Texte werden abgeschnitten.
-- [Gag] 4:05:42 – Chris-Liste: „nicht Kamera-Chris, nicht Ravensburg-Chris, sondern Ice-Dragon-Chris“ – später auch „Coriso-Chris“, „Chris 86, 87, 88“.
+- [Gag] 4:04:36 – Ice Dragon mahnt Adam am Telefon: „Du schuldest mir übrigens noch eine E-Mail.“ Versprochen war sie für Mittwoch, „jetzt ist Donnerstag“. – „Was war denn das?“ – „Das hast du in der Hand.“ – „Ach ja! Stimmt, ich wollte dir meine Bartreste schicken.“
+- [Mechanik] 4:05:04 – Chris (der „100-€-Chris“) schenkt Adam Geld für das Zugticket nach Berchtesgaden, obwohl er ihn lieber per Blind Booking durch Europa geschickt hätte, er habe nur „leider das Ende der Spendenphase verpasst“; Streamtipp-Texte werden abgeschnitten.
+- [Gag] 4:05:42 – Adam dankt einem Spender namens Chris, und gleich mehrere fühlen sich angesprochen: „Hinter der Kamera ist auch ein Chris aufgesprungen.“ – „Welcher Chris denn jetzt?“ – „Der 100 Euro Chris.“ Kurz darauf braucht der nächste schon eine Abgrenzung: „also nicht Kamera-Chris und auch nicht Ravensburg-Chris, sondern hier, Ice Dragon-Chris“.
 - [Fakt] 4:07:12 – Holgers Buch im Eigenverlag (Alsterfilm Productions): Über den Online-Händler bleiben ihm 16,72 € inkl. Porto; Direktkauf im MG-Shop hilft mehr; Widmung möglich; E-Book geplant, Hörbuch aufwendig; ca. 400 Vorbestellungen, Newsletter an 18.000 registrierte MG-Nutzer.
 - [Fakt] 4:12:15 – Adam: Die Bounty-Clips waren kaum Arbeit verglichen mit dem „System mit künstlicher Intelligenz“, das Ausschnitte passend zur Spende wählt (nach Betrag, Spender, Ziel; jeder Ausschnitt nur einmal) – heute gescheitert an unkomprimierten Videos und einer Schleife; Stammspender wie Meister Proper hatten eigene Clips.
-- [Idee] 4:13:28 – Profi-Equipment-Traum: Set mit neun SIM-Karten, 4K, 360°, Satelliten-Fallback für ca. 22.000 € (+3.000 € 4K-Modul, Dachantenne → ca. 35.000 €) – „dann könnt ihr mich wirklich überall hinschicken“; Spendenbalken vorbereitet, steht bei 0,05 %.
+- [Idee] 4:13:28 – Profi-Equipment-Traum: Set mit neun SIM-Karten, 4K, 360°, Satelliten-Fallback für ca. 22.000 € (+3.000 € 4K-Modul, Dachantenne → ca. 35.000 €) – „ihr könnt mich dann wirklich überall hinschicken“, offenbar auch wieder nach Gelbensande. Einen Spendenbalken hat er schon vorbereitet: „das Problem ist, man sieht den Balken nicht, weil er bei 0,05% ist“.
 - [Fakt] 4:15:37 – Aktuelles Straßen-Setup: Ice Dragon findet es weder zu schwer noch zu kompliziert, nur der große Scheinwerfer oben stört; im Rucksack: zwei WLAN-Boxen, Ethernet-Box, Encoder, WLAN-Router und drei weitere Boxen, 13 Kabel.
-- [Gag] 4:18:00 – Holger: Gäste ohne Vorbereitung ihr Buch vorstellen lassen, „um daraufhin dieses Buch nie zu lesen“ – diesmal liest er es gern.
+- [Gag] 4:18:00 – Adam erfüllt sich einen Moderatorentraum, offenbar nach dem Vorbild von Stefan Raab (Whisper „ratmäßig“): Gäste mit ihren Büchern vorstellen, „auf die ich mich nicht vorbereitet habe“, „um daraufhin dieses Buch nie zu lesen“. Holgers Buch liest er aber gern, er kommt ja selbst darin vor: „Ja, alleine deswegen schon.“
 - [Person] 4:18:04 – Abschluss-Dank: Holger K., CF, Cynthia, Spender, Kamera-MG-Chris (vier Stunden Kamera, Bühne eingerichtet); Abspann mit „Bounty“.
 
-Zusammenfassung: Studio-Talk „Endlich Donnerstag“ bei Massengeschmack in Hamburg mit Cynthia (Südafrika-Plan, Krakau-Wohnsitz von Adam), Skype-Anrufern (Malte, Lorenz, Kizi, Ice Dragon), CF als Studiogast (Wasserfarben-Geschenk, Real Talk über Insider) und Holger K. (Buch „Schalten Sie mal wieder ab“); Technikprobleme im Studio-WLAN, Abstimmung gewonnen von Berchtesgaden.
+Zusammenfassung: Studio-Talk „Endlich Donnerstag“ bei Massengeschmack in Hamburg mit Cynthia (Südafrika-Plan, Krakau-Wohnsitz von Adam), Skype-Anrufern (Malte, Lorenz, Kietzi, Ice Dragon), CF als Studiogast (Wasserfarben-Geschenk, Real Talk über Insider) und Holger K. (Buch „Schalten Sie mal wieder ab“); Technikprobleme im Studio-WLAN, Abstimmung gewonnen von Berchtesgaden.
 
 FERTIG: 1 Videos gelesen

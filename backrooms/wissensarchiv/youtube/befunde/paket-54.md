@@ -8,8 +8,8 @@ Kurzinhalt: Zweites SkylineTV LIVE in Augsburg, diesmal mit Malte (Jurist, wohnt
 - [Gag] 0:00:01 – Begrüßung „Hey Party People!“ / „Willkommen aus Augsburg!“ – „zweites Mal Augsburg, diesmal mit Malte“.
 - [Person] 0:00:26 – Malte, „bekannt aus Funk und Fernsehen“ und den Folgen Bamberg u. a., „unser Jurist“, der aufklärt, „was ist erlaubt und was nicht“; Adam neckt ihn mit „Stock im Arsch“ (Running Gag des Abends).
 - [Fakt] 0:00:44 – Malte wohnt seit ein paar Monaten in Augsburg, kennt sich „genauso gut aus wie in Bamberg oder München“ (also kaum).
-- [Mechanik] 0:01:02 – Malte: „Ich werde einfach jedes Mal wieder für eine Stadt spenden“ und „mit Malte als Guide“ reinschreiben.
-- [Gag] 0:01:11 – Malte ruft eine Kette „Ente, Ente, Ente …“ und dann „Motorrad“ (Insider-Spruch).
+- [Mechanik] 0:01:02 – Malte: „Ich werde einfach jedes Mal wieder für eine Stadt spenden“ und „mit Malte als Guide“ reinschreiben, „weil ich bin kamerageil“ (Whisper: „Kamera-Guy“).
+- [Gag] 0:01:11 – Malte ruft eine Kette „Ente, Ente, Ente …“ und dann „Motorrad“ (Rückgriff auf den Spender „Malte“ der Vorwoche, der 2 € für „Ente, Ente, Ente …“ gab: jn-wmgW15JA, 3:07:51).
 - [Person] 0:01:18 – Kamera: „unser Ehrenmann Ice Dragon“ (später auch „Ezala/Als Dürken“ transkribiert), macht ehrenamtlich Kamera; Adam fordert eine „Dankeschön-Welle“.
 - [Person] 0:01:37 – Im „Sprachstudio“: CF, fasst den Chat zusammen und kontrolliert den Stream-Titel.
 - [Mechanik] 0:01:52 – Stream in Full HD auf YouTube, Twitch und (vielleicht) Facebook; Facebook-Stream-Schlüssel war nach einem Tag ungültig – „Facebook … das ist eh kompliziert“.
@@ -30,7 +30,7 @@ Kurzinhalt: Zweites SkylineTV LIVE in Augsburg, diesmal mit Malte (Jurist, wohnt
 - [Ort] 0:11:17 – Weg Richtung Fußgängerzone, Plan: Bars anschauen, „residieren und dinieren“ – „das möglichst lange“.
 - [Mechanik] 0:11:43 – Spenden für nächste Orte: 7 € für etwas „mit Ruth“; 10 € für „Bochum mit Nussstulle und Capandra“; Ortsbewerbungen u. a. Kiel mit Florian, Hannover, Bochum.
 - [Gag] 0:12:30 – Adam versucht Nussstulles Begrüßung nachzumachen: „hallo Party People, hier ist die Nussstulle“.
-- [Mechanik] 0:12:51 – Malte spendet 3,52 € für „Ente (Wipperfurt)“; Meister Proper 25 € für „Köln mit Julian“.
+- [Mechanik] 0:12:51 – Ein Spender nennt sich „Malte war es nicht“ und gibt 3,52 € für „Ente“ in Wipperfürth (Whisper: „für ente in klammern wipperfurt“), offenbar ein Ort, der wirklich so heißt. In der Vorwoche hatte Adam bei der Enten-Spende noch gefragt, ob das Malte war. Adam bedankt sich, das helfe ihm „kennenzulernen“, wo das liegt; Meister Proper 25 € für „Köln mit Julian“.
 - [Fakt] 0:13:21 – Köln: „die größte deutsche Stadt, bei der SkylineTV live noch nie war“; Julian „hat immer Zeit“.
 - [Fakt] 0:13:41 – Sendezeit: jeden Donnerstag von 18 bis 22 Uhr SkylineTV live; Malte: „Da weiß meine Sekretärin immer genau, da kann der Malte nicht.“
 - [Fakt] 0:14:02 – Das Parkhaus hat der Ehrenmann (Kamera) bisher ausgelegt.
@@ -42,74 +42,74 @@ Kurzinhalt: Zweites SkylineTV LIVE in Augsburg, diesmal mit Malte (Jurist, wohnt
 - [Gag] 0:18:53 – „es wird kompliziert, wenn der Kameramann auch aufs Klo muss“ – Kamera wird „lieblos“ auf dem Tisch abgestellt.
 - [Gag] 0:20:00 – Malte: „es fahren übrigens auch Busse“ (Insider aus dem Chat).
 - [Mechanik] 0:21:18 – Stream-Titel-Vorschlag „Pinkelpause mit Malte …“; Chat kann abstimmen, wie lange bis der Sicherheitsdienst sie rausschmeißt.
-- [Idee] 0:22:30 – Maltes Vorschlag: Passanten raten lassen, was Malte beruflich macht (akzeptiert: Jurist).
+- [Idee] 0:22:30 – Offenbar Adams Vorschlag an Malte: „dass wir andere Leute fragen und schätzen lassen, was du beruflich machst. Beziehungsweise was du beruflich machen wirst.“ Malte: „Okay, was sind akzeptierte Antworten?“ (Jurist).
 - [Gag] 0:22:42 – Chat (Rebecca): Malte soll den Tisch sauber machen; Running Gag „Tisch ablecken“ beginnt.
-- [Gag] 0:25:13 – „Und so mache ich mein Geld, Leute. Ich ziehe die Wertbons von den … Toiletten ab.“
+- [Gag] 0:25:13 – Malte, der in Augsburg wohnt, lässt sich offenbar Ice Dragons 50-Cent-Wertbon von der Toilette geben: „Und so mache ich mein Geld, Leute.“ Er hole sich die Bons „Von den Touristen, die hier nie wieder hinkommen.“
 - [Mechanik] 0:25:28 – Spender „Rainer Winkler“ (Chat-Nick) schickt 10 € per Streamtip „schön sauber ablecken“, später 20 € „für Malte“; Diskussion über PayPal-Gebühren, 7 % vs. 19 % Umsatzsteuer („wir essen ja außer Haus“).
-- [Gag] 0:26:29 – „Du putzt den Richtertisch. BAM!“ – Malte sei nur Jurist, weil er heimlich den Richtersaal putzt.
+- [Gag] 0:26:29 – Malte wischt offenbar den Tisch vor dem Schnellrestaurant. „Du machst das gut, machst du das öfter?“ – „Ja, ich mach das beruflich.“ – „Du putzt den Richtertisch. BAM!“ – „Du bist also nur ein Jurist, weil du eigentlich heimlich den Richtersaal putzt.“ – „Genau.“
 - [Gag] 0:28:14 – Malte: „ich weiß ja, dass ich jetzt kein Ryan Gosling bin. Aber direkt danach komme ich.“
 - [Gag] 0:28:59 – Malte nennt Adam „unser Lieblingswölkchen, nämlich Bienchen-Adam“.
 - [Gag] 0:30:21 – Kompromiss: Adam soll Malte Alkohol im Wert von 10 € ausgeben – Malte leckt die Stelle am Tisch dann tatsächlich ab; Chat: „lecker“, „Content“. Ursprünglicher Plan: Cocktails trinken, Adams Geburtstag reinfeiern.
 - [Fakt] 0:30:43 – Akkus reichen eigentlich nicht für lange; Adam hat Kabel zum Nachladen dabei.
-- [Fakt] 0:32:20 – Adam: wie im „Endlich Donnerstag“-Stream „direkt am Anfang das Niveau so tief setzen“.
+- [Fakt] 0:32:20 – Offenbar Malte nach dem Tischlecken: Er wollte es „nur schon wieder so machen, wie in dem Endlich Donnerstag Stream, dass ich direkt am Anfang das Niveau so tief setze, dass wir schon wissen, wo es heute hingeht.“ – „Ja, das stimmt. Und da sind wir hier bei McDonalds auch genau richtig.“
 - [Mechanik] 0:32:35 – Spenden: Rebecca 5 € für Bochum; 2,14 € „von Düsseldorf für Köln mit Julian“.
 - [Fakt] 0:32:53 – Malte: Er hat mit Städte-als-Spendername angefangen – „als Emskirchen 2 Euro für Emsdetten gespendet“ – „Ich habe da ein Patent drauf.“
-- [Gag] 0:33:32 – Chat-Frage „wie alt ist Malte“ – „ich bin 50“; Jura-Fun-Fact: wegen Micky Maus wurden in den USA die Urheberrechtsfristen verlängert.
+- [Gag] 0:33:32 – Ein Zuschauer namens „Mickey Maus“ fragt, wie alt Malte ist. Antwort: „ich bin 50“, aber Mickey Maus sei ja auch „ganz schön alt geworden“. Dazu der Jura-Fun-Fact: wegen Micky Maus wurden in den USA die Urheberrechtsfristen verlängert.
 - [Mechanik] 0:34:20 – Malte als Jurist: „Aus juristischen Gründen bitte keine Gäste von Restaurants belästigen, auch nicht im Außenbereich.“
 - [Ort] 0:34:41 – Einkaufsstraße, „ist ja noch was los hier“ – „eine richtige Großstadt, eine Weltstadt“ im Vergleich zu Berchtesgaden, Wüstenrot „und Konsorten“.
 - [Gag] 0:35:16 – Chat-Idee: in einen Mobilfunkladen rufen „wir streamen in HD“; heute mit drei Providern gestreamt (einer „kackte zwischendurch ab“). Marken nur als Fakt.
 - [Gag] 0:35:35 – Insider-Chatfrage: „Welche Farben haben eigentlich die Sparkassen in Augsburg?“
-- [Gag] 0:35:55 – Malte: „Ich mag einfach spontan stehen bleiben und dann gucken, wen ich beschuldigen kann.“
-- [Fakt] 0:36:39 – Adam: In Bayern schließen alle Geschäfte spätestens um 20 Uhr (Ausnahme Bahnhöfe, z. B. Drogerie im Münchner Ostbahnhof) – „13 Mal erklärt“; „Das ist keine Zuschauerbeleidigung, sondern das ist Notwehr.“
+- [Gag] 0:35:55 – Offenbar Adam beschwert sich bei Malte: „man hört dich gar nicht mehr, weil du einfach wegläufst.“ Malte: „Wir sind die ganze Zeit gelaufen. Du bist einfach stehen geblieben.“ Adam: „Ich mag einfach spontan stehen bleiben und dann gucken, wen ich beschuldigen kann.“
+- [Fakt] 0:36:39 – Offenbar Malte (nicht Adam) erklärt dem Chat zum gefühlt 13. Mal: „In Bayern machen alle Geschäfte spätestens um 20 Uhr zu.“ Ausnahme sind Bahnhöfe, und wer wieder mit der Drogerie im Münchner Ostbahnhof komme, sei ein Idiot. Einwurf: „Zuschauer beleidigen.“ – „Das ist keine Zuschauerbeleidigung, sondern das ist Notwehr.“
 - [Mechanik] 0:37:01 – „Die Stadt Bochum“ spendet 2,03 € für Köln mit Julian. Stand der Ortsliste: 1. Köln mit Julian, 2. Bochum mit Nussstulle und Capandra, 3. „Adam zappt vier Stunden durch seine 450 polnischen Pay-TV-Sender“; außerdem etwas mit Ruth, die bei „MG Direkt“ Holger angerufen hat.
 - [Idee] 0:37:23 – Maltes Vorschlag als Spendenziel: „Heimatstadt eines Guides mit Guide“ (offen gehalten).
 - [Mechanik] 0:38:15 – Spende „Rocket Beans Technik“ (Bezug auf deren Wald-Stream mit Internetproblemen) und 2,04 € für „die große Fletball-Meisterschaft (ohne Unwetter)“.
-- [Gag] 0:38:55 – Malte über einen „gut aussehenden Mann“ auf Twitch, der mit mieser Technik durch eine ostdeutsche Stadt streamte – Anspielung auf Adam selbst.
+- [Gag] 0:38:55 – Malte über einen „gut aussehenden Mann“ auf Twitch, der mit mieser Technik durch eine ostdeutsche Stadt streamte – damit meint er offenbar sich selbst: Malte streamt auch auf seinem eigenen Twitch-Kanal (5:36:56), zuletzt aus Greifswald (5:38:51). Antwort: „alle inklusive mir wissen gar nicht, worauf du anspielst. Außer vielleicht zwei Leute.“
 
 ### Teil 2 (ca. 0:39:00 – 1:15:00)
 - [Mechanik] 0:39:18 – Spende „Hans Meiser Notruf“ 15 € für Köln.
 - [Fakt] 0:39:24 – Obdachloser mitten in der Einkaufszone – nur als Beobachtung erwähnt. [kein Gag]
 - [Fakt] 0:39:43 – Malte: „Ich bleibe mal in meinem Kiez, weil da gibt es ja alles.“
 - [Ort] 0:39:47 – „Lost Place“: leerstehendes ehemaliges Kaufhaus in der Innenstadt (laut Passant früher ein Kaufhaus „mit allem unter einem Dach“, seit sechs bis acht Jahren leer); Adam fragt, wie es damals roch – „Plastik, Leder und allem Möglichen“.
-- [Gag] 0:41:30 – Stadtverkehrsauto mit Warnlicht: „wie viel Eskalation wird das geben?“ – Malte: „Ich habe nämlich von den meisten Sätzen keine Ahnung.“
-- [Mechanik] 0:42:00 – Spende „Fred Fußbräuch“ 6,75 € für Köln – „Köln konnte den Vorsprung weiter ausbauen“.
+- [Gag] 0:41:30 – Stadtverkehrsauto mit Warnlicht: „wie viel Eskalation wird das geben?“ – Malte glaubt, „da gibt es ein paar Gesetze oder Verordnungen, die dir das verbieten“, sicher ist sich der Jurist nicht: „Ich habe nämlich von den meisten Gesetzen keine Ahnung.“ (Whisper: „Sätzen“)
+- [Mechanik] 0:42:00 – Spende von „Fred Fussbroich“ (Whisper: „Fußbräuch“, offenbar nach der Kölner Fernsehfamilie) 6,75 € für Köln; erst versteht Adam „Ein Fußbereich, habe ich das richtig verstanden?“ – „Köln konnte den Vorsprung weiter ausbauen“. [kein Gag: Nick spielt auf echte Person an]
 - [Idee] 0:43:13 – Malte überlegt, für nächste Woche „Greifswald mit Malte“ zu spenden.
 - [Brunnen] 0:43:25 – Chat (Whip) will, dass sie auf einen Kran klettern: „Schöner Kran!“ – BrunnenTV-Spruch auf einen Kran übertragen.
 - [Mechanik] 0:43:41 – Nussstulle spendet 5 € – versehentlich für Köln statt für Bochum (falscher Dropdown-Eintrag); sein Werbeclip lief schon zweimal.
 - [Gag] 0:44:09 – Werbepreise bei SkylineTV LIVE (Spaß): vor 19 Uhr billiger, „Primetime“ über 150 €, „20:13 kurz vor dem Spielfilm“ am teuersten.
-- [Ort] 0:44:32 – Chat schickt sie in die Bar „Peaches“ (Cocktailbar; Adam war beim ersten Augsburg-Stream dort: Getränke an den Tisch, aber sofort bezahlen).
+- [Ort] 0:44:32 – Chat schickt sie in die Bar „Peaches“ (Cocktailbar; offenbar Malte, nicht Adam, war schon „ein oder zweimal“ dort und wundert sich: Man bekommt die Getränke an den Tisch gebracht, „aber musst sofort bezahlen“, obwohl nicht viel los war. Ein Donnerstag könne es nicht gewesen sein, da laufe ja SkylineTV).
 - [Fakt] 0:45:27 – Im Twitch-Chat schrieb letztes Mal ein Zuschauer („XxinterTwitcherXx“) einen Monolog, weil alle nur auf den YouTube-Chat achten („Ich bin dein einziger Zuschauer hier … Nie wieder.“); Hauptchat ist YouTube.
 - [Fakt] 0:46:15 – Adams Sprecher ist krank; Adam hat eine Aufzeichnung fertig geschnitten, Stimmen von Zuschauern übersprochen (Smash, Sissy, Ice Dragon als Polizist am Anfang), Malte gab die Rechtsberatung; Ärger mit dem Schnittprogramm (Ton wird bei mehreren Zensuren asynchron) – „Wutvideo“ angekündigt.
 - [Mechanik] 0:49:26 – „Rainer Winkel“ spendet 20 € für „Malta“ statt Malte – Malte: nur wenn jemand das Flugticket zahlt.
 - [Fakt] 0:49:39 – Malte hält am Freitag um 24 Uhr einen Vortrag bei der „24-Stunden-Vorlesung“ in Greifswald (jährlich, vom AStA) über ein Urteil des Bundesverfassungsgerichts. [kein Gag – Politik]
 - [Gag] 0:50:27 – Adam nimmt im „Herbst-Sale“ einen Kasten vom Ladenständer – Malte: „Dann würde der Knast drohen“; Adam legt ihn auf den Boden („wie so ein Sim, der nicht weiß, was er mit dem Gegenstand anfangen soll“) und Malte rennt weg – „Malte, wir haben Zeugen!“; Adam bringt ihn zurück.
 - [Gag] 0:51:58 – Jugendliche dürfen ins Mikro „fluchen“ – „Fui Daibel“; Mädchen heißt „Skyler“ – „Rat mal, wie unser Kanal heißt“ – „Skyline TV“.
-- [Gag] 0:53:26 – Chat (Holländer): in den Pappkarton springen; Malte erklärt Sachbeschädigung („wenn du nur 10 Gramm wiegen würdest …“).
+- [Gag] 0:53:26 – Chat (Holländer): in den Pappkarton springen; Malte erklärt Sachbeschädigung: „wenn du nur 10 Gramm wiegen würdest, dann würdest du es wahrscheinlich nicht kaputt machen, dann wäre es okay.“ Offenbar Adam über sich: „Aber ich bin halt eine fette Sau und deshalb ist es nicht okay.“
 - [Gag] 0:54:24 – Malte über sich: „meine Stockumarschigkeit“; Adam: „eine sehr gute Symbiose“.
 - [Fakt] 0:54:52 – Adam (selbstironisch): Leute, die beim Gehen auf YouTube/Instagram streamen, „finde ich ekelerregend“.
 - [Mechanik] 0:55:03 – Bitte an Zuschauer: Daumen hoch und mehrere Fenster offen lassen, damit „wir mehr Zuschauer haben als Endlich Montag bei Massengeschmack“.
 - [Fakt] 0:55:56 – Fehlende Aufzeichnungen: Sprecher krank; Gifhorn und „Endlich Donnerstag“ fertig (nicht gelistet in der Aufzeichnungs-Playlist), Highlights werden am Wochenende besprochen; „ein Format, was von dem Engagement von vielen einzelnen Leuten abhängig ist“.
 - [Gag] 0:56:30 – „Und hier kommt jetzt eine weiße Sparkasse“ – Déjà-vu, Adam lief damals hier vorbei.
 - [Ort] 0:56:47 – Christkindlmarkt wird aufgebaut, noch nicht geöffnet.
-- [Gag] 0:57:06 – Jugendgruppe läuft hinterher, „Grüße meine Mama!“ – Adam: „Ich grüße alle Mütter mit euch.“
-- [Fakt] 0:58:10 – Zuschauerzahl gerade „7286“ / „7287“ (Hörfehler möglich; später werden 568/588 genannt).
-- [Fakt] 0:59:01 – Ladenöffnungs-Running-Gag: Chat nennt Supermarkt bis 23 Uhr in Freising bzw. Freiburg – Adam: Bahnhof/Flughafen gilt nicht, Freiburg liegt in Baden-Württemberg.
+- [Gag] 0:57:06 – Jugendgruppe läuft hinterher, „Grüße meine Mama!“ – am Mikrofon schaukelt sich das Grüßen dann hoch: „Ich grüße meine Mama.“ – „Und ich grüße auch seine Mama.“ – „Ich grüße alle Mütter mit euch.“ – „Ich grüße meine Schule.“ (0:57:53)
+- [Fakt] 0:58:10 – Zuschauerzahl, offenbar im Spaß übertrieben: „7286. Ich höre gerade 7287. Oh, es schalten einige jetzt ab.“ – „Ja, wen wundert's.“ Gegen 1:17:13 sind es „211 Leute“.
+- [Fakt] 0:59:01 – Ladenöffnungs-Running-Gag: Chat nennt Supermarkt bis 23 Uhr in Freising bzw. Freiburg – Adam: Bahnhof/Flughafen gilt nicht. Hat ein Laden einfach so in der Stadt nach 20 Uhr auf, „dann muss da jemand irgendwen verklagen“. Und Freiburg liegt in Baden-Württemberg.
 - [Brunnen] 0:59:30 – „Ist das ein Brunnen hier rechts?“ – „ist aber leider aus“; am Marktplatz war auch ein Brunnen, der aus ist; Chat schreibt „Brunnen“ – „Nee, ausgeschalteter Brunnen, das finde ich blöde.“
 - [Brunnen] 1:01:38 – Malte kennt einen kleinen Brunnen in einem Innenhof in den „Häuserschluchten“; „da hinten wird übrigens der nächste Brunnen kommen, der ist auch ausgeschaltet“.
 - [Fakt] 1:00:00 – Erinnerung erstes Augsburg: Adam rannte bei Regen durch die Stadt, um einen Mikrofonhalter zu leihen, kaufte noch Klebeband im Discounter – „25 vor“, der Stream wurde knapp.
 - [Gag] 1:00:46 – „Fahrradfahrer, du musst erst klingeln und dann an uns vorbeifahren, nicht … vorbeifahren und dann klingeln.“
 - [Ort] 0:59:50 – Cocktailbar-Kette, Hotel „Drei Mohren“ (umbenannt; Malte kommentiert sarkastisch) [kein Gag – Politik/Rassismus-Thema].
 - [Brunnen] 1:03:36 – „Was ist das hier rechts? Das ist ein Brunnen. – Der ist aus.“ Malte hat sich eine Liste mit allen Brunnen in Augsburg rausgesucht; Adam rätselt, wo das Wasser rauskommt und abfließt.
-- [Gag] 1:03:25 – Adam: „Ich komme jetzt aus Edlemhausen“ – Malte: „Ich komme aus Vermögenhausen.“
+- [Gag] 1:03:25 – Adam und Malte schauen in ein vornehmes Lokal und frotzeln: „Ich komme jetzt aus Edlemhausen, versteht mich nicht falsch, aber du halt nicht.“ – „Doch, ich komme aus Vermögenhausen. Mein Vater hat für die Steinkohlefirma gearbeitet.“
 - [Ort] 1:04:42 – Königsplatz: laut Passanten Treffpunkt einer Trinkerszene, Punks in der Innenstadt. [kein Gag – Passanten]
 - [Mechanik] 1:05:00 – Berufsquiz mit Passanten: raten, was Malte macht; Malte ist Promotionsstudent, unterrichtet Erstsemester, setzt Fußnoten in einen Aufsatz seines Chefs; Jura studiert, erstes Staatsexamen, zweites fehlt noch (Richter nur mit sehr guter Note).
-- [Fakt] 1:06:16 – Adam hat in Berchtesgaden letzte Woche bei einem Supermarkt etwas gekauft und noch nicht an die Leute ausgegeben.
+- [Fakt] 1:06:16 – Trostpreis im Berufsquiz: Wer miträt, „bekommt das, was ich in Berchtesgaden jetzt mal beim Rewe gekauft habe und noch nicht an die Leute ausgegeben“ habe, also Restbestand aus der Folge der Vorwoche.
 - [Fakt] 1:07:44 – Adam: „Ich feier keine Weihnachten“ (Zeuge Jehovas, als Fakt). [kein Gag – Religion]
 - [Fakt] 1:07:54 – Adam war gestern in Krakau beim Friseur („weil die Friseure billig sind“); wohnt dort 2–3 Tage.
 - [Fakt] 1:08:08 – Flug heute mit Linienflug für 110 € statt 19 € Billigflieger; Adam hat „aus dem Flugzeug das erste Mal gestreamt“ – zwei Minuten live auf der offiziellen Adam-Wolke-Facebook-Seite über den Bord-Hotspot.
 - [Fakt] 1:08:37 – Adam hat „in wenigen Stunden“ Geburtstag (also 3.11.) und wird laut Malte 29; „nicht gewohnt, das zu feiern“.
 - [Mechanik] 1:09:09 – Zweites Berufsquiz mit einer 19-jährigen Passantin: Chat tippt Pflege, Erzieherin; Lösung Fachpraktikerin Küche – „Das hat mehr Spaß gemacht, als ich vorher dachte.“
-- [Fakt] 1:11:38 – Zuschauerzahl „568 … 588“.
+- [Fakt] 1:11:38 – Unter „568 Zuschauer[n]“ werde schon jemand richtig getippt haben, heißt es beim Berufsquiz, gleich darauf sind es 588. Offenbar wieder scherzhaft übertrieben: Gegen 1:17:13 sind es „211 Leute“.
 - [Gag] 1:12:06 – Malte: „Das einzige, was ich kochen kann, sind Pfannkuchen“ – nicht Berliner, „so was wie Crêpe“.
 - [Fakt] 1:12:43 – Visitenkarten: Adam hat „noch 12.000 gedruckt“.
 - [Ort] 1:13:15 – Bar „Peaches“ neben einem Discounter, in dem Adam beim ersten Mal war; das vegane Restaurant von damals ist nicht mehr auffindbar.
@@ -120,41 +120,41 @@ Kurzinhalt: Zweites SkylineTV LIVE in Augsburg, diesmal mit Malte (Jurist, wohnt
 - [Fakt] 1:16:06 – Aushang an der Bar: Jeder Gast erklärt sich mit Film-/Fotoaufnahmen einverstanden, Widerspruch an der Kasse – Malte: geht bei Livestream nicht, außer mit „30 Sekunden Pufferzeit“ wie beim Superbowl.
 - [Fakt] 1:16:43 – Adam hat sich eine Multi-SIM bestellt, kann ab nächster Woche gleichzeitig telefonieren (aktuelle SIM nur Daten).
 - [Brunnen] 1:16:52 – „Handytime! Jeder von uns guckt jetzt aufs Handy. Ich gucke jetzt, wo der Brunnen ist.“
-- [Mechanik] 1:17:05 – Spende „Brunnen in 86554“ (Postleitzahl als Ort) – 15 €; 211 Zuschauer.
-- [Fakt] 1:17:20 – Spendenpräfixe: Sprachstudio hat „echt viel Wikipedia gewälzt“, z. B. Augsburger Ortsteilnamen wie „Bärenkeller“ („Sympathisch wie der Ortsteilname …“) – wiederkehrende Formel beim Vorlesen.
-- [Mechanik] 1:17:27 – „Rainer Winkel“ 15 € für „Hörsaal Uni Greifswald bei der 24-Stunden-Vorlesung“; Adam ist nächste Woche Freitag in Hamburg zum Moderieren für Massengeschmack; Idee: Donnerstag streamen, danach nach Greifswald fahren.
+- [Brunnen] 1:17:05 – Bei der Brunnensuche auf dem Handy taucht ein Ort auf, der selbst so heißt: „Guck mal, wäre das nicht ein Ort, wo du streamen könntest? Brunnen in 86554.“ – „Das klingt gut.“ Gemeint ist offenbar die Gemeinde Brunnen in Oberbayern. Dabei fällt die Zuschauerzahl: „211 Leute“.
+- [Fakt] 1:17:20 – Spendenpräfixe: offenbar Adam selbst hat „diesmal … echt viel Wikipedia gewälzt für diese Spendenpräfixe“, z. B. Augsburger Ortsteilnamen wie „Bärenkeller“ („Sympathisch wie der Ortsteilname …“) – wiederkehrende Formel beim Vorlesen.
+- [Mechanik] 1:17:27 – Ein Zuschauer spendet 15 € für „Hörsaal Uni Greifswald bei der 24-Stunden-Vorlesung“; Adam ist nächste Woche Freitag in Hamburg zum Moderieren für Massengeschmack; Idee: Donnerstag streamen, danach nach Greifswald fahren.
 - [Fakt] 1:18:18 – „am Donnerstagabend zwischen 18 und 22 Uhr … denn da bin ich immer für euch da“.
 - [Fakt] 1:18:42 – Drehgenehmigungen: teuerste angefragte 375–400 €; Adam hat „echt wenig bezahlt“; BahnCard-100-Spot (auf dem SkylineTV-Kanal) wurde gar nicht im ICE gedreht.
 - [Idee] 1:19:39 – Adams Plan: Videoreihe „Lost Places“ – ein „völlig loster“ Ort wird beleuchtet, vorher Spinnweben vom Halloween-Verleih platzieren; z. B. leerer Hamburger Hauptbahnhof um 4 Uhr früh (erste Bahn ab Altona).
-- [Mechanik] 1:20:00 – „Rainer Winkel“ 45 € für Bochum – Nussstulle fiebert mit, wirbt „seit Monaten penetrant“ im Chat dafür, Guide zu werden, um endlich sagen zu können „Hallo, hier ist die Nussstulle“.
-- [Fakt] 1:20:35 – Maltes WhatsApp-Gruppe hat zufällig gemerkt, dass er live ist; er grüßt die Gruppe „Recht auf Rausch“.
+- [Mechanik] 1:20:00 – Ein Zuschauer spendet 45 € für Bochum – Nussstulle fiebert mit, wirbt „seit Monaten penetrant immer wieder im Chat und in anderen Örtlichkeiten, wie zum Beispiel dem Pissoir“ dafür, Guide zu werden, um endlich sagen zu können „Hallo, hier ist die Nussstulle“.
+- [Fakt] 1:20:35 – Maltes WhatsApp-Gruppe hat zufällig gemerkt, dass er live ist: „Das ist gute Suchmaschinenoptimierung.“ Er grüßt die Gruppe „Recht auf Rausch“.
 - [Mechanik] 1:20:58 – „Knecht Ruprecht“ 22 € für Köln mit Julian; als Dankeschön „ein Motiv davon, wie Malte sich die Schnürbänder macht“.
-- [Mechanik] 1:21:22 – Spende über Streamtip statt Website für „Altschauerberg“ – Adam: „ihr müsst über die Seite spenden“; „Rainer Winkel“ weitere 40 € für Bochum. [kein Gag – realer Ort einer Privatperson, nur Ortsfakt]
+- [Mechanik] 1:21:22 – Spende über Streamtip statt Website für „Altschauerberg“ – Adam: „ihr müsst über die Seite spenden“; derselbe Zuschauer wie um 1:20:00 gibt weitere 40 € für Bochum. [kein Gag – realer Ort einer Privatperson, nur Ortsfakt]
 - [Fakt] 1:22:09 – Adams Spendenoption „vier Stunden polnisches Pay-TV gucken“: er würde synchronisieren und „Real Talk“ erzählen; in Polen spricht ein „Lektor“ alle Stimmen über englische Originale, dadurch gibt es unzählige Sender (mehrere Discovery-, AXN-Ableger, Kochsender, jeder Filmverleiher hat einen Sender).
 - [Fakt] 1:22:50 – Nächste Woche ist Adam nicht in Krakau.
 - [Fakt] 1:23:13 – Adam war auf dem Obersalzberg (Bezug zur Berchtesgaden-Folge).
-- [Gag] 1:23:42 – Malte allein mit der Kamera: „Ich habe endlich wieder die Macht über SkylineTV Live“; wenn er wegrennt, gehört ihm das Equipment – „7836 Euro für die Kamera … 7.000 SIM-Kartenverträge“.
+- [Gag] 1:23:42 – Malte allein mit der Kamera: „Ja, endlich ist es wieder meine Sendung. Mein Schatz. Ich habe endlich wieder die Macht über SkylineTV Live“; wenn er wegrennt, gehört ihm das Equipment – „7836 Euro für die Kamera … 7.000 SIM-Kartenverträge“.
 - [Gag] 1:24:17 – „Vielleicht bin ich einfach der ganz normale Jurist, der einen Stock im Arsch hat.“
 - [Gag] 1:25:04 – Schild „Feuerwehrzufahrt freihalten“ vor einem Parkplatz – welche Zufahrt ist gemeint?
 - [Fakt] 1:25:41 – Adam erklärt dem Barbetreiber das Konzept: „die Sendung besteht aus 80 % Smalltalk, 10 % … Zeit ziehen“.
 - [Brunnen] 1:25:59 – „wir haben den Brunnen da gesehen, wir haben den Brunnen am Rathausplatz gesehen“; Idee: „vielleicht kriegen wir den Brunnen auf den Tisch, einen Schokobrunnen“.
 - [Ort] 1:26:25 – Bar „Peaches“ (Augsburg, neben einem Discounter): rote Hochsofas, Happy Hour 19–22 Uhr, Aktion „5 gleiche Drinks bestellen, 4 bezahlen“, Logo „sieht ein bisschen so aus wie Ärsche“; Kellnerin stellt sich als „Frau Peaches“ vor. Barname nur als Fakt.
 - [Fakt] 1:26:52 – Adam hängt im eigenen Stream „eineinhalb Stunden hinter uns“; „ich bin überhaupt schon ein bisschen kamerageil“.
-- [Mechanik] 1:29:22 – Großspenden kurz hintereinander: Meister Proper 100 € für Köln („bei dieser Summe musst du auch selbst mit dabei sein … offiziell ein Heiratsantrag“), „Rainer Winkel“ 100 € für Bochum, dann Meister Proper 180 € für Mannheim; „hat alles blitzeblank geputzt“ (Meister-Proper-Wortspiel).
+- [Mechanik] 1:29:22 – Großspenden kurz hintereinander: Meister Proper 100 € für Köln („bei dieser Summe musst du auch selbst mit dabei sein … offiziell ein Heiratsantrag“), ein anderer Zuschauer 100 € für Bochum, dann Meister Proper 180 € für Mannheim; „hat alles blitzeblank geputzt“ (Meister-Proper-Wortspiel).
 - [Fakt] 1:29:55 – Einspieler-Clips sollen künftig auch unterwegs abspielbar werden; darum kümmert sich Ice Dragon.
 - [Mechanik] 1:31:35 – Chat entscheidet die Drinks: „die meisten wollen den Eimer“ (3 Liter) – zu viel; Malte nimmt „Liebestraum“, Adam „Ego Zombie“; Malte rechnet 5 Eimer = 15 Liter, nur 12 bezahlen.
 - [Fakt] 1:34:05 – Ice Dragon trinkt keinen Alkohol (fährt); er fährt später nach Nürnberg; Malte hat Führerschein, aber kein eigenes Auto.
-- [Mechanik] 1:34:40 – Kuno 2 € für Göppingen („hatten wir bisher ungefähr in jedem Stream gefühlt, kam aber nie dran“); „Hans Meiser Notruf“ 16 € für Köln mit Julian – Adam fürchtet, Hans Meiser würde die Sendung schlechtreden („immer diese Insider“).
+- [Mechanik] 1:34:40 – Kuno 2 € für Göppingen („hatten wir bisher ungefähr in jedem Stream gefühlt, kam aber nie dran“); „Hans Meiser Notruf“ 16 € für Köln mit Julian – Adam fürchtet, Hans Meiser würde die Sendung schlechtreden („immer diese Insider“). [kein Gag]
 - [Fakt] 1:34:51 – Alles auf eine Rechnung; Adam: kann er „sogar absetzen, weil das Beruf ist“.
-- [Gag] 1:36:53 – Zur Kellnerin: „der verdient hier 10.000 damit“ – „Das stimmt auch gar nicht. Der Kameramensch kriegt da gar nichts.“
+- [Gag] 1:36:53 – Zur Kellnerin: „der verdient hier 10.000 damit“ – „Das stimmt auch gar nicht. Der Kameramensch kriegt da gar nichts. Nur weil die dreimal innerhalb von 5 Minuten 100 Euro, 100 Euro und 180 Euro schicken.“
 - [Gag] 1:37:39 – Prost-Runde: auf Malte, Ice Dragon, den Chat, den Hoster der Seite, CF und Sprachstudio, Christine („die den Chat moderiert“) – Ritual.
-- [Fakt] 1:38:20 – Adam isst „sehr schnell“; Sorge, mit Pizza stundenlang zu „versacken“.
+- [Fakt] 1:38:20 – Adam isst „sehr schnell“; Sorge, dass sie wegen der Pizza sonst „hier stundenlang“ abhängen. Den Rest würde er einfach mitnehmen: „die anderen drei Viertel“.
 - [Gag] 1:39:27 – „Du musst ja auch ne Karte geben“ sei der „15. häufigste Kommentar im Chat“.
 - [Gag] 1:40:14 – Malte: „Diese Show wird auch irgendwann ein Grund sein, warum ich irgendwo nicht eingestellt werde.“
-- [Brunnen] 1:41:05 – Malte liest seine Liste der Augsburger Brunnen vor: Augustusbrunnen, Georgsbrunnen, Handwerkerbrunnen, Herkulesbrunnen, Mannabrunnen (transkr. „Mansubrunnen“), Merkurbrunnen, Neptunbrunnen, Prinzregentenbrunnen, Reichenberger Brunnen (abgebrochen mit „Alexa, stopp“).
-- [Mechanik] 1:41:49 – Spende „Air Berlin Insolvenzverwaltung“ 5 € für Köln mit Julian.
-- [Mechanik] 1:42:04 – Jonas spendet 40 € „eine Runde Pizza für alle“ – Wortklauberei „eine Runde Pizza“; Donnerstags-Pizza 4,50 € statt 6,50 €, Grande (50 cm) 10,50 € statt 16,50 €.
-- [Mechanik] 1:44:01 – „Steffi Graf“ spendet 30 € für Köln mit Julian – „der Vorsprung wurde weiter ausgebaut“.
+- [Brunnen] 1:41:05 – Malte liest vor, „was für Brunnen es gibt in Augsburg, die ich alle abgeklappert habe“: Augustusbrunnen, Georgsbrunnen, Handwerkerbrunnen, Herkulesbrunnen, Manzù-Brunnen (transkr. „Mansubrunnen“), Merkurbrunnen, Neptunbrunnen, Prinzregentenbrunnen, Reichenberger Brunnen (abgebrochen mit „Alexa, stopp“).
+- [Mechanik] 1:41:49 – Spende „Air Berlin Insolvenzverwaltung“ für Köln mit Julian: „Da scheint immer noch 5 Euro übrig gewesen zu sein“.
+- [Mechanik] 1:42:04 – Jonas spendet 40 € „eine Runde Pizza für alle“ – Wortklauberei: Auch „eine Runde, kleine Margarita ist auch rund“. Hat er „Runde“ groß geschrieben oder klein? „Scheiße, er hat es groß geschrieben.“ Also muss für alle bestellt werden; Donnerstags-Pizza 4,50 € statt 6,50 €, Grande (50 cm) 10,50 € statt 16,50 €.
+- [Mechanik] 1:44:01 – „Steffi Graf“ spendet 30 € für Köln mit Julian – „der Vorsprung wurde weiter ausgebaut“. [kein Gag]
 - [Person] 1:44:45 – Kevin J (der „Neusäßer“) ist krank, wäre sonst gekommen.
 - [Fakt] 1:45:45 – Malte mag keinen Fisch („kein Tonno für Malte, niemals“), keine Champignons/Pilze und keine Fischstäbchen.
 - [Gag] 1:46:03 – „Wer kommt eigentlich auf die Idee, Ananas auf die Pizza zu machen?“ – Ice Dragon protestiert mit „Hey“.
@@ -164,7 +164,7 @@ Kurzinhalt: Zweites SkylineTV LIVE in Augsburg, diesmal mit Malte (Jurist, wohnt
 - [Gag] 1:49:46 – „bei Twitch ignorieren wir doch rigoros“.
 - [Gag] 1:50:23 – Chat: „Malte darf sich nichts aussuchen“ – „offiziell kommt das auf den Tisch, was der Chat sagt“.
 - [Fakt] 1:51:09 – Adam fährt nachher mit dem Nachtzug und will im Stream nachprüfen, ob die Happy-Hour-Preise stimmten.
-- [Gag] 1:52:15 – Lautere Musik bis 21:59 – „dann hat uns YouTube endgültig gefickt“ (Urheberrechtsansprüche für 17 Titel).
+- [Gag] 1:52:15 – Kapandra fragt zur Happy Hour, die um 22 Uhr endet: „gibt es noch ein to go um 21 59“? Sorgen macht eher die immer lautere Musik: „dann hat uns YouTube endgültig gefickt“. Danach kommt erfahrungsgemäß die Mail, „wo dann drin steht“: Urheberrechtsansprüche für 17 Titel.
 - [Gag] 1:52:40 – Malte: „Ich bestelle heimlich alkoholfrei.“
 - [Fakt] 1:52:43 – Chat: wenn er betrunken ist, „versagt er wieder in der Spielhalle“ (Rückbezug auf eine frühere Folge).
 
@@ -179,41 +179,41 @@ Kurzinhalt: Zweites SkylineTV LIVE in Augsburg, diesmal mit Malte (Jurist, wohnt
 - [Fakt] 1:59:28 – Steckdosensuche zum Akku-Laden: Adam will „Ladezyklen von zu Hause sparen“.
 - [Fakt] 2:00:26 – Adam hat früher Werbung für den Kanal geschaltet; einen Livestream kann man nicht direkt bewerben, nur Videos.
 - [Gag] 2:00:54 – Adam bereut, Karten verteilt zu haben: „Ich muss mir Karten machen für Skyline Fernsehen, wo man nicht auf diesen Kanal kommt.“
-- [Gag] 2:01:09 – Cocktail: „schmeckt man den Alkohol gar nicht raus“ – Malte isst Melone statt Zitrone.
+- [Gag] 2:01:09 – Cocktail: „schmeckt man den Alkohol gar nicht raus“ – Kapandra schreibt, Malte lecke die Zitrone: „Das ist keine Zitrone, das ist Melone.“
 - [Fakt] 2:02:01 – Sorge vor GEMA-Musik in der Bar, die „uns nachher um die Ohren fliegt“ (Urheberrechts-Sperre).
 - [Mechanik] 2:03:45 – Chat führt einen „Malte-dicht-Counter“ (später Werte wie „102“, „plus plus Semikolon“, auch „Adam-dicht-Counter plus 1“) – Chat-Ritual des Abends.
-- [Brunnen] 2:03:55 – „die Leute wollen auf jeden Fall noch in den Brunnen“ – Malte will rausfinden, wo der Brunnen in den kleinen Gässchen ist.
+- [Brunnen] 2:03:55 – „die Leute wollen auf jeden Fall noch“ zum Brunnen, „und ich bin guter Dinge, dass das jetzt mit einem Zombie, der eigentlich für zwei Personen gedacht ist, eine gute Idee ist“ – Malte will rausfinden, wo der Brunnen in den kleinen Gässchen ist.
 - [Gag] 2:05:31 – Twitch-Kommentar („den wir gar nicht beachten“): das beste Getränk, „weil man den Alkohol nicht rausschmeckt“.
 - [Fakt] 2:05:47 – 227 Zuschauer, „falls ihr das seht, … weil YouTube das noch nicht weggestrikt hat“.
 - [Gag] 2:06:05 – Händewaschen-Debatte: „Wegen Parkhaus 1, Parkhaus 2 und Parkhaus 3 heute“; Chat soll zurückspulen, ob Adam mit links etwas angefasst hat.
-- [Mechanik] 2:06:55 – Idee Pizza-Wettessen; Adam ist dafür bekannt, „im Stream langsam [zu essen]“.
+- [Mechanik] 2:06:55 – Kryptonix fragt nach einem Pizza-Wettessen. Ironische Antwort: „Das wäre eine gute Idee. Fordere jemand, der dafür bekannt ist, dass er im Stream langsam isst, zum Wettessen heraus.“
 - [Gag] 2:07:37 – Malte im Mikro: „Hey Party People, wie geht es euch? Ich bin Malte …“ – Adam nimmt ihm „aus seiner beruflichen Perspektive“ das Mikro weg.
 - [Fakt] 2:07:55 – Adam hat vor drei Wochen in Krakau in einer Karaoke-Bar gefilmt; möchte einen Vergleich mit einer deutschen Karaoke-Bar.
-- [Gag] 2:08:25 – Malte singt gegen den YouTube-Algorithmus an: „Oh Chat, bitte spendet mehr, wir brauchen eure Kohle“ (selbst gedichtet).
-- [Gag] 2:09:03 – Malte: „das ist alles nur gespielt. Ich bin ein professionell engagierter Schauspieler, weil die Uni zahlt halt so wenig.“
-- [Fakt] 2:09:30 – Köln führt; noch 48 Minuten bis zur Entscheidung (Abstimmung endet 21 Uhr); Bochum Zweiter dank „Rainer Winkel“; Nussstulle: „Köln kenne ich sogar noch besser als Essen“.
+- [Gag] 2:08:25 – Malte singt gegen den YouTube-Algorithmus an: „Oh Chat, bitte spendet mehr, wir brauchen eure Kohle. Damit Adam sich auch weiterhin seine Sommerresidenz“ in Schleswig-Holstein erhält. Christine im Chat: „scheiß Cover-Version“ (2:08:59).
+- [Gag] 2:09:03 – Julian fragt, ob Malte „keine Angst“ hat, dass ihn seine Erstsemester so sehen. Malte wendet sich direkt an die Erstis: „wenn ihr mich gerade seht, das ist alles nur gespielt. Ich bin ein professionell engagierter Schauspieler, weil die Uni zahlt halt so wenig.“
+- [Fakt] 2:09:30 – Köln führt; noch 48 Minuten bis zur Entscheidung (Abstimmung endet 21 Uhr); Bochum Zweiter dank mehrerer Spenden eines einzelnen Zuschauers; Nussstulle: „Köln kenne ich sogar noch besser als Essen“.
 - [Fakt] 2:10:16 – „Nussstulle“ als Anspielung auf eine bekannte Zeichentrickserien-Folge; Adam hat die Serie neu mit polnischer IP nachgeschaut, „vier Staffeln hinterher“.
-- [Fakt] 2:10:59 – Monetarisierung: Adam bekommt „alle sechs Monate … mal 40 Dollar von Google“; bei Malte sind 90 % der Videos werbeunfreundlich.
+- [Fakt] 2:10:59 – Monetarisierung: Adam bekommt „alle sechs Monate … mal 40 Dollar von Google“; „tatsächlich sind bei mir auch 90% der Videos werbeunfreundlich“, offenbar Adams eigene, was er auf die Länge schiebt. Davor der Kommentar: „Als ob das was einbringt bei den 32 Zuschauern.“
 - [Fakt] 2:12:00 – Ice Dragon hat eine App, mit der er das Kamerabild sieht.
-- [Gag] 2:12:39 – Malte parodiert eine Stream-Begrüßung: „Hey Adam! Willkommen zu SkylineTV Live, die Show.“
+- [Gag] 2:12:39 – Ein Zuschauer rät, den Stream bei einem Strike einfach neu zu synchronisieren. Malte führt offenbar gleich die harmlose Fassung vor: „Wir haben heute ein ganz spannendes Thema und ich habe überhaupt nichts komisches gesagt, was nur Besoffene sagen oder wofür ich irgendwann belangt werden könnte.“ Adam: „So ging noch nie irgendein Stream los.“
 - [Gag] 2:13:23 – „Ich habe mich voll unter Kontrolle. 17 plus 4 ist 21.“
 - [Gag] 2:13:30 – Chat: „Malte, hast eine schöne Glatze.“ – „Vielen lieben Dank. Du auch.“
 - [Mechanik] 2:14:01 – Steckdosen an der Wand entdeckt – „Chat. Chat.“ – Umsetzen; Malte bekommt dafür „Dicht-Counter minus minus“.
-- [Mechanik] 2:16:02 – Schätzspiel: Chat tippt, wie lange Adam für eine ganze Pizza braucht; Preis: „eine kostenlose Rechtsberatung einzulösen innerhalb von drei Jahren“ (Malte darf aber eigentlich keine Rechtsberatung machen).
-- [Fakt] 2:17:28 – Malte hatte früher im Internet den Nick „Mino“.
-- [Gag] 2:17:43 – Chat (Elton): „Hashtag Leckmalte“.
+- [Mechanik] 2:16:02 – Schätzspiel: Chat tippt, wie lange Malte für eine ganze Pizza braucht; Preis: „eine kostenlose Rechtsberatung einzulösen innerhalb von drei Jahren“ (Malte darf aber eigentlich keine Rechtsberatung machen).
+- [Fakt] 2:17:28 – Adam verlegt Kabel und ruft: „Amüsier die Leute!“ Malte sträubt sich, Bimbam schreibt: „Malte ist nicht aminös.“ Malte findet das doppelt lustig, „weil im Internet hatte ich früher den Nick Mino“.
+- [Gag] 2:17:43 – Elten wünscht im Chat: „Adam soll ein Pizzastück anlecken und Malte soll es dann essen.“ Dazu „Hashtag Leckmalte“.
 - [Ort] 2:18:42 – Malte: „Meine Empfehlung, Peaches ist ein guter Laden.“
 - [Fakt] 2:19:31 – Adam verlegt Kabel: „Ich habe jetzt alles eingesteckt, was es einzustecken gibt hier in Augsburg“; LTE-Router mit grünem und blauem Lämpchen.
 - [Fakt] 2:20:44 – Adam lässt Essensreste immer einpacken und isst sie im Nachtzug – „ich habe nicht irgendwas liegen lassen“ (Chat-Bezug auf Wüstenrot, wo das Team die Pizza mitnahm).
 - [Fakt] 2:21:06 – Ein Netz geht drinnen schlecht, „zum Glück haben wir ja drei Netze“; CF ist per Skype über Adams Handy zugeschaltet – entfernt sich Adam vom Kameramann (der die Hotspots trägt), bricht Skype ab.
-- [Gag] 2:23:23 – „Copyright Strike Inca“ / Kellnerin nähert sich Ice Dragon.
+- [Gag] 2:23:23 – Wegen der Musik meldet offenbar der Chat einen „Copyright Strike“ incoming (Whisper hört „Inca“). Als die Kellnerin dem Kameramann nahe kommt, heißt es, sie habe an Ice Dragon „ein bisschen geschnüffelt“.
 - [Fakt] 2:24:12 – Chat: Pizza besser als die von „Gino“ (Bezug auf Emskirchen-Folge, wo man verfolgt wurde).
-- [Mechanik] 2:25:29 – Ergebnis Pizza-Wettessen: 7 Minuten 15,65 Sekunden; Sprachstudio wertet aus.
+- [Mechanik] 2:25:29 – Malte schafft seine Pizza gegen die Uhr in „7 Minuten 15 und 65 Hundertstel“, vorher staunt ein Zuschauer: „Junge, wie schnell kann Malte essen?“ (2:24:40); Sprachstudio wertet aus.
 - [Fakt] 2:26:32 – Ein Fake-Account tarnt sich im Chat als SkylineTV.
 - [Mechanik] 2:27:53 – Chris (Chris8692, „Ehrenmann aus dem Chat“) spendet 225 € für „Bochum mit Nussstulle und Capandra“ – Bochum geht in Führung; größte Einzelspende bisher war für Graz (über 300 €).
 - [Gag] 2:28:41 – Adam: Damit finanzierst du „das Datenvolumen für zwei Minuten … eher zwei Monate … mit O2 gerechnet 15 Jahre“.
 - [Gag] 2:29:16 – Dank an Chris: „das Pizzastück ist deswegen für dich. Das Angebissene.“
-- [Gag] 2:30:41 – Adam liest einen Chatspruch vor: Leute gucken, wie er „in einer Bar sitzt und Pizza frisst“.
+- [Gag] 2:30:41 – Verwunderung über das Publikum: Bei Stadttouren sei das Zuschauen verständlich, aber auch, „wenn du in einer Bar sitzt und“ Pizza „frisst wie ein Schwein“? Angeblich steht das so im Chat, dann das Geständnis: „also okay, es wurde aber nicht geschrieben“.
 - [Fakt] 2:30:47 – „Wie viele Chris“: MG-Chris, Ice-Dragon-Chris, Chris aus dem Chat (Chris86…).
 - [Idee] 2:31:00 – Für Bochum/NRW soll ein neuer Kameramann her, evtl. „Chris MG“ fragen – Ice Dragon wäre es zu weit.
 
@@ -221,16 +221,16 @@ Kurzinhalt: Zweites SkylineTV LIVE in Augsburg, diesmal mit Malte (Jurist, wohnt
 - [Gag] 2:31:33 – Malte will Kameramann werden: „Ich kann vieles. Ich kann Jura.“ – Adam: mit zu vielen Titeln „lässt du die Kamera fallen“.
 - [Mechanik] 2:31:53 – Pizza-Tippspiel gewonnen von Rudi Buddeln (Tipp 7 Minuten 25); Gewinn Malte: „Bitte hol ihn dir morgen früh unter dem Tisch bei Peaches ab.“
 - [Fakt] 2:32:19 – Rückbezug: „Frau aus dem Oktoberfest“-Ausschnitt mit Malte („ein sehr witziger Ausschnitt“).
-- [Fakt] 2:32:23 – Twitch-Frage, ob Adam normalerweise keinen Alkohol trinkt – „Das ist ja das Problem.“ Malte trinkt normalerweise auch wenig, hatte aber „ein bisschen Übung“ die Tage davor.
+- [Fakt] 2:32:23 – Twitch-Frage, ob Adam normalerweise keinen Alkohol trinkt – „Das ist ja das Problem.“ Malte trinkt normalerweise auch wenig, hatte aber „ein bisschen Übung“: „Also ich habe Freitag getrunken, ich habe Samstag getrunken. Sonntag habe ich getrunken und Montag habe ich getrunken.“
 - [Brunnen] 2:33:20 – Malte: „ich glaube nicht, dass der Brunnen an ist, an den ich denke“ – Adam könnte trotzdem mit der „BrunnenTV-Stimme“ ankommen; Brunnen liegt zwischen Wohngebäuden.
 - [Fakt] 2:34:21 – Nachtruhe erst ab 22 Uhr (Malte als Jurist).
 - [Fakt] 2:35:04 – Malte erzählt auf Chatfrage („Rollstuhl“) von Gewicht und Familie seines Vaters, Grüße an Eltern und Schwester. [kein Gag – Gesundheit/Familie Dritter]
 - [Mechanik] 2:37:55 – Meister Proper spendet (später: 200 €) für Köln – Köln wieder vorn; Adam: „würde mich wirklich freuen, wenn du mit dabei bist“.
 - [Fakt] 2:38:31 – Rechnung bei Peaches 41,70 € (Malte nennt erst scherzhaft „287 Euro“); Adam gibt 50 €, also 8,30 € Trinkgeld; Bewirtungsbeleg: „Anlass der Bewirtung: Eskalationsstream von Augsburg (Teil 2) – Malte zeigte danach diverse Brunnen“.
-- [Gag] 2:41:15 – Großzügiges Trinkgeld „ist einfach wegen einer Drehgenehmigung. Da packe ich immer so viel zu.“
-- [Gag] 2:41:36 – Kellnerin dachte „big YouTube-Money“.
+- [Gag] 2:41:15 – Großzügiges Trinkgeld „ist einfach wegen einer Drehgenehmigung. Da packe ich immer so viel zu.“ Den Zuschauern entgehe das sonst: „ich bedanke mich immer ganz fruchtig“.
+- [Gag] 2:41:36 – Warum die Kellnerin so freundlich war: „Sie dachte, oh mein Gott, big YouTube-Money.“ – „Genau. Sie hat nämlich die Einkommen gesehen von diesem Julien Bam.“
 - [Fakt] 2:41:50 – Chat: viele Fünfer „aus dem Spielautomat?“ – „Das habe ich von der Bank.“
-- [Gag] 2:42:21 – Adam: „Ich bin kerngesund, ich habe super gute Blutwerte.“
+- [Gag] 2:42:21 – Einer trinkt aus dem Cocktail des anderen und hat „den Strohhalm vorher umgedreht. Was im Prinzip schwachsinnig ist“, denn: „Dein Speichel ist ja immer noch auf der anderen Seite und den sauge ich ja trotzdem hoch.“ Der andere, offenbar Adam, beruhigt: „Ich bin Speichelarm“, kerngesund und „ich habe super gute Blutwerte“.
 - [Mechanik] 2:44:46 – Stand Counter: „Malte dicht Counter 15, Adam dicht Counter 9“.
 - [Fakt] 2:44:33 – Chat: „nach zwei Zombies wäre Fletball lustig“ – Fletball liegt im Koffer.
 - [Fakt] 2:45:48 – Rucksack „für die 1000 Kabel“; alles andere klebt an der Kamera; „Ist da eine Bombe drin? – Im Prinzip schon.“
@@ -240,8 +240,8 @@ Kurzinhalt: Zweites SkylineTV LIVE in Augsburg, diesmal mit Malte (Jurist, wohnt
 - [Fakt] 2:49:44 – Malte hat ein Absperr-Gerät (rot-weißer Poller) von einem Laden mitgenommen; Adam schimpft („Wir haben noch nie bei SkylineTV live irgendwelche Sachen asozial gemacht“) und bringt es zurück; ein Anwohner droht mit Polizei, weil es einen Meter versetzt steht. Nur als Fakt. [kein Gag – Privatperson]
 - [Gag] 2:52:47 – „Gleich kommt Polizei Gifhorn“ / „Polizei gefroren“ – Running Gag aus der Gifhorn-Folge (Hörfehler für „Polizei Gifhorn“).
 - [Gag] 2:54:00 – „es gibt YouTuber, die machen Bombenpranks … Wir haben … das ohnehin schon lose Teil einen Meter weiter … gestellt.“ – „Man kann in Deutschland einfach nicht eskalieren.“
-- [Fakt] 2:54:17 – Bei Polizei müsste Adam wieder Stimmen von Smash und Sissy drüberlegen lassen (wie in der Gifhorn-Aufzeichnung); Aufnahme diesmal auch auf SD-Karte; Malte: Panoramafreiheit.
-- [Fakt] 2:55:36 – Livetracking läuft noch; wird wegen „Polizei“ scherzhaft ausgeschaltet.
+- [Fakt] 2:54:17 – Bei Polizei müsste Adam wieder Stimmen von Smash und Sissy drüberlegen lassen (wie in der Gifhorn-Aufzeichnung); Aufnahme diesmal auch auf SD-Karte; die Aufnahme sei von der Panoramafreiheit gedeckt: „das ist noch unillegaler als letztes Mal“.
+- [Fakt] 2:55:36 – Adams Live-Standort („Livestalking“) läuft noch. Wegen der Polizei Gifhorn will er ihn abschalten, rechnet dann aber nach: „der läuft noch 45 Minuten, das dürfte noch gehen. In der Zeit muss Polizei“ Gifhorn „erst mal hierher kommen.“
 - [Brunnen] 2:56:24 – Malte sucht per Karten-App den Brunnen: „in irgendeinem dieser Häuser, da muss man reingehen in den Innenhof … total versteckt“.
 - [Mechanik] 2:56:43 – „Hört ihr die Glocken? Also die Spendenphase dürfte jetzt vorbei sein.“ – trotzdem noch 10 € von „Holger K. Superstar“ für Bochum („der hält immer sein Buch in die Kamera“).
 - [Gag] 2:58:18 – Polizei-Erklärung „in reinstem Hochdeutsch“ – „Hochdeutsch darfst du hier nicht reden. – Schwäbisch.“
@@ -251,75 +251,75 @@ Kurzinhalt: Zweites SkylineTV LIVE in Augsburg, diesmal mit Malte (Jurist, wohnt
 - [Gag] 3:03:26 – Mühle am Wasser – „Ist das die Rügenwalder Mühle?“ (Marke nur als Fakt).
 - [Fakt] 3:03:48 – Gifhorn-Polizist prüfte SD-Karte, erkannte dann einen „WLAN-Router“; Adam: „Wir haben fünf verschiedene WLAN-Netzwerke. SkylineTV-1, _2, _3 …“.
 - [Ort] 3:04:56 – Nagahama-Allee: Nagahama ist japanische Partnerstadt von Augsburg.
-- [Fakt] 3:05:42 – Malte erinnert an Bamberg: Adam war im Hotel, Malte draußen mit „Ice Dragon Chris“.
+- [Fakt] 3:05:42 – Adam richtet die Technik, Malte will solange den Chat unterhalten. In Bamberg war Adam im Hotel und Malte draußen mit „Ice Dragon Chris“, da habe er „nicht so viel gesagt, nur so ein bisschen“. Kaum fängt er an, ist es vorbei: „Aber jetzt ist der Adam ja auch schon fertig.“
 - [Fakt] 3:06:26 – Nächste Woche testet Adam eine geliehene neue Box (40 € Leihe, ca. 2 h Akku; eigener Akku würde ~200 € kosten), weil die jetzige trotz drei Netzen zwischendurch schlappmacht.
 - [Mechanik] 3:07:38 – Regel: Spende nach Ende der Spendenphase zählt noch, wenn der PayPal-Zahlungsdialog vorher geöffnet war („Transaktionszeit wird berücksichtigt“).
 
 ### Teil 6 (ca. 3:08:00 – 3:45:30)
 - [Mechanik] 3:08:05 – Chris spendet weitere 150 € für Bochum (Sprachstudio liefert „die Verifizierung“), trotzdem führt Köln; Adam: „Alter.“
 - [Gag] 3:08:38 – Adam würde Chris gern einen Poller als Geschenk schicken – Malte interveniert „aus juristischen Gründen“; „dann gibt es kein SkylineTV Live mehr. Nie mehr.“
-- [Fakt] 3:09:12 – Malte: Adam streamt „jeden Donnerstag von 18 bis 22 Uhr bei jedem Wetter“, auch über Weihnachten/Silvester.
+- [Fakt] 3:09:12 – Adam will offenbar weiter senden: „jeden Donnerstag von 8 bis 22 Uhr bei jedem Wetter“ (gemeint ist 18 Uhr). Malte ergänzt: „Und auch über Weihnachten, weil du hast genau geschaut, was für Wochentage das sind“, ebenso Silvester und Neujahr.
 - [Gag] 3:09:49 – Malte spielt Telefonat mit der Polizei: „Ja, hier ist SkylineTV-Rechtsberatung … Den Poller haben wir mitgebracht“ aus dem „Fachgeschäft … für Poller“; tippt zum Schein die 110 („Ich missbrauche doch keine Notrufleitung“).
-- [Fakt] 3:11:19 – Chat: Es gibt einen Online-Shop nur für Poller – Adam: „ich werde nicht das Spendengeld für irgendwelche Poller ausgeben“.
+- [Fakt] 3:11:19 – Heiko nennt im Chat einen Online-Shop nur für Poller, „und das stimmt sogar“. – „Du meinst, es gibt wirklich einen Online-Shop nur für Poller?“ – „Ja, wo willst du Poller sonst kaufen?“ Adam: „ich werde nicht das Spendengeld für irgendwelche Poller ausgeben“.
 - [Mechanik] 3:11:57 – Spenden: Herbert G. 50 € für Köln, Boris B. 30 € für Bochum.
 - [Gag] 3:12:23 – „Oh guck mal, da ist ein Igel. – Echt jetzt? – Ja, der ist jetzt in einem Auto.“
 - [Fakt] 3:12:39 – Chat: „wir sind an einer Spielstraße, wir laufen zu schnell“; Wohngebiet, leise sein.
 - [Brunnen] 3:13:08 – Am versteckten Brunnen: er ist aus („vor ein paar Wochen war der noch an“). Malte war früher allein mit Handy hier, um „so eine BrunnenTV-Parodie“ zu machen, traute sich aber tagsüber nicht, „hier rumzubrüllen wie BrunnenTV“.
 - [Brunnen] 3:13:51 – Ersatzideen: BrunnenTV bei einer Mühle mit Wasserrad („Mühlenbrunnen“); Malte hat „35 verschiedene Brunnen rausgesucht, die sind alle aus“; Adam: „Hauptsache Brunnen“; Uni-Brunnen im Univiertel (6 km, ebenfalls aus) – Taxi-Idee.
-- [Gag] 3:14:50 – „Kameramann, ist es weit? – Äh, nee, blau.“
-- [Fakt] 3:15:11 – Twitch-Zuschauer Johnny begrüßt – „dass du unser einziger Twitch-Zuschauer bist“ – tatsächlich 14 auf Twitch.
+- [Gag] 3:14:50 – Sind sechs Kilometer bis zum Uni-Brunnen weit? Aus „weit“ wird bei der Frage an Ice Dragon „weiß“: „Kameramann, ist es weiß?“ – „Äh, nee, blau.“
+- [Gag] 3:15:11 – Johnny ist neu auf Twitch und fragt, was das hier für ein kranker Stream sei. Begrüßung: „willkommen, dass du unser einziger Twitch-Zuschauer bist, genau für dich machen wir das“. Dann der Blick auf die Zahl: „Oh, wir haben 14 auf Twitch, Malte. Für euch 14 Leute auf Twitch machen wir das nur“.
 - [Mechanik] 3:15:27 – Adam erklärt das Konzept: jeden Donnerstag 18–22 Uhr dort, wo die Zuschauer ihn hinschicken; Abstimmung auf der Homepage bis 21 Uhr, verlängert sich um 5 Minuten bei Spenden „plus Transaktionszeit“.
-- [Gag] 3:15:51 – Malte: „Als dein Nicht-Jurist rate ich dir, nach 35 BGB-Eskalationsgesetz …“ nicht in den Brunnen zu springen – „Ich frage erst mal, was die Leute bieten.“
-- [Mechanik] 3:16:09 – „Köln mit Bochum“ (Willi) spendet 50 € für Bochum mit Nussstulle; Capandra 3,70 € für Bochum („für dich selbst quasi gespendet“).
+- [Gag] 3:15:51 – Malte will vom Chat offenbar wissen, was es ihm wert ist, „wenn ich hier reinspringe“. Adam: „Als dein Nicht-Jurist rate ich dir, nach 35 BGB-Eskalationsgesetz, dass du nicht im besoffenen Zustand in diesen Dings springst.“ – „Ich bin nicht besoffen.“ – „Achso. Dann ist es okay.“ Malte: „Ich frage doch erstmal, was die Leute bieten“. Rudi Buddeln macht daraus im Chat das „Skyline-Eskalation-Gesetz“ (3:19:25).
+- [Mechanik] 3:16:09 – „Köln mit Bochum“ (Willi) spendet 50 € für Bochum mit Nussstulle. Staunen: „Unfassbar. Und dafür, dass wir nur ein Poller hier hin...“; Kapandra 3,70 € für Bochum („für dich selbst quasi gespendet“).
 - [Ort] 3:16:47 – Augsburger Puppenkiste: Adam fragte beim ersten Augsburg-Stream an; Vorstellungen nachmittags, Empfang im Keller schwierig; Kartenverkauf 10–18 Uhr, nachts zu. Chat-Hinweis: auf Schilder „Puppenkiste“ achten.
-- [Fakt] 3:17:53 – Streamende eigentlich 0:30 Uhr, weil der Spenden-Ort „Kneipentour Augsburg … mit Adams Geburtstag reinfeiern, Ice Dragon und Malte“ hieß – „Vertrag ist Vertrag“; die Ansage-Stimme las den Spendentext damals mit „Ente, Ente, Ente …“ vor.
-- [Fakt] 3:19:05 – Adam: „Ich übernehme die volle Verantwortung“, falls Polizei kommt – Ice Dragon soll einfach draufbleiben.
+- [Fakt] 3:17:53 – Streamende eigentlich 0:30 Uhr, weil der Spenden-Ort „Kneipentour Augsburg … mit Adams Geburtstag reinfeiern, Ice Dragon und Malte“ hieß – „Vertrag ist Vertrag“; Wie las die Ansage-Stimme das damals vor? „Ente, ente, ente, ente“. – „Das war eine andere Spende.“
+- [Gag] 3:19:05 – Ein Auto kommt „verdächtig langsam“ näher, Adam rechnet mit der Polizei und wird Ice Dragon gegenüber feierlich: „Ich übernehme die volle Verantwortung. Du kannst gerne die Aufnahme dann beenden, aber bleib einfach drauf.“ Dann: „Ist keine Polizei, oder?“ – „Nein.“ – „Okay, hat sich erledigt.“
 - [Gag] 3:19:37 – „heute ist ein bisschen anders strukturiert, diesmal haben wir Cocktails getrunken, das war ein großer Fehler“.
 - [Gag] 3:20:30 – „Warum werden wir eigentlich die ganze Zeit beobachtet? – Weil wir hier in Deutschland sind.“ – bei ca. 218–230 Zuschauern steht immer einer zufällig an der Straße.
 - [Gag] 3:21:07 – „Oh, Katze. Hallo, Katze.“ – „Vielleicht sollte man Malte nie alleine lassen.“
 - [Ort] 3:23:03 – Malte: „wir gehen jetzt in Puppenkiste“ – nicht zu verwechseln mit einem gleichnamigen Etablissement „zwei Straßen weiter“.
 - [Gag] 3:23:16 – Spenden vorlesen: „Leider nicht [weitergehen], denn aus Respekt halte ich dabei immer an.“
-- [Mechanik] 3:23:37 – Herbert B. 15 € für Bochum, Nussstulle 15 € für Bochum; Rätsel-Spende „Smash- und Sissy-Fan mit vier Buchstaben und einer Zahl (Jump House)“ 50 € für Köln – Auflösung „JPA108“ (Hörfehler möglich); Herbert K. 25 €, Huki 3 € für Bochum verlängern die Spendenphase; „meine Mutter“ 3,33 € für Peaches.
+- [Mechanik] 3:23:37 – Herbert B. 15 € für Bochum, Nussstulle 15 € für Bochum; Rätsel-Spende „Smash- und Sissy-Fan mit vier Buchstaben und einer Zahl (Jump House)“ 50 € für Köln – Auflösung offenbar „DJPA108“ (Whisper hört „die jp a108“), also vier Buchstaben und eine Zahl. DJPA bietet auch in anderen Streams mit; Herbert K. 25 €, Huki 3 € für Bochum verlängern die Spendenphase; „meine Mutter“ 3,33 € für Peaches.
 - [Gag] 3:26:19 – Malte: „juristisch gesehen ist 0,00 keine Zahl“.
-- [Fakt] 3:27:38 – Puppenkiste montags geschlossen; gestern war Feiertag.
+- [Gag] 3:27:38 – Die Puppenkiste ist zu, die Erklärung schnell gefunden: „Montag ist die Kiste geschlossen.“ – „Ach, Moment. Heute ist ja gar kein Montag.“ Der Feiertag am Vortag hat sie durcheinandergebracht, es ist Donnerstagabend kurz vor zehn.
 - [Ort] 3:28:48 – Irish Pub (Augsburg): Malte wäre fast in die Wohnung darüber gezogen (WG-Zimmer, ca. 16 m², 400 € warm) – „pro: direkt über einem Pub, contra: direkt über einem Pub“; sie sitzen draußen, drinnen zu laut.
 - [Fakt] 3:30:42 – Malte mag Tiere, hätte gern Hund oder Katze, geht wegen Wohnsituation nicht.
 - [Fakt] 3:31:41 – Malte hat kein Sprachstudio im Ohr – „aus Budgetgründen nicht eingeführt“.
-- [Fakt] 3:32:22 – Malte mag die Wissenschaftssendungen eines bekannten TV-Astrophysikers; sein Vater schaute früher die Sendung auf BR Alpha.
+- [Fakt] 3:32:22 – Smash schreibt: „jetzt redet er wieder Lesch“. Malte mag den Astrophysiker Harald Lesch: „ich mag ihn, keine Ahnung, ob ich ihn mag oder nicht. Aber ich finde zum Beispiel zumindest die Formate, die der Lesch macht, ganz lustig.“ Sein Vater schaute früher immer „Alpha Centauri“ auf BR Alpha.
 - [Fakt] 3:33:22 – „Hashtag endlich wieder sitzen.“
 - [Fakt] 3:33:54 – Malte wohnt im Augsburger Universitätsviertel; laut ihm leben dort viele russischsprachige Familien und Studenten; das Viertel entstand in den 70ern.
 - [Fakt] 3:35:06 – Facebook-Livestreams enden automatisch nach vier Stunden (22 Uhr).
-- [Fakt] 3:35:45 – Getränke: Adam mag kein Guinness; Chat schlägt Cider vor – „das würde ich trinken“; Adam stellt den Aschenbecher weg („körperliche Bedrohung für Adam“).
+- [Fakt] 3:35:45 – Getränke: Adam mag kein Guinness; der Chat schlägt Cider vor, „das würde ich trinken“ sagt er aber offenbar zum Äbbelwoi (Whisper hört „Abelboy“). Dass Cider Apfelwein ist, erfährt er erst um 3:51:37; Adam stellt den Aschenbecher weg („körperliche Bedrohung für Adam“).
 - [Mechanik] 3:36:07 – „Malte dicht Counter wieder auf null“ – Diskussion, ob ein Counter sinken kann; Sprachstudio: es bräuchte einen „Malte-nüchtern-Counter“.
 - [Gag] 3:37:01 – „Der Boden ist Lava.“
 - [Person] 3:37:20 – Passantin Lisa (angehende Schulleiterin) gibt Augsburg-Tipps: Kahnfahrt (Lokal am Wasser, Glühwein, Stehtisch am Ufer), „Bobs“ in der Maximilianstraße (Rock-Kneipe mit Holzofenpizza), „Haifischbar“, „Anna Pam“ – alles zu Fuß; „Peaches“ sei „Mainstream“. [kein Gag – Privatperson]
 - [Gag] 3:37:34 – Adam: „Ich bin so ein kleiner Bastler. Ich bastel wochenlang und dann am Ende finde ich eine Lösung“ (YouTube-Livestream).
-- [Gag] 3:38:28 – Malte (ironisch): „Ich bin ein Saubreiß.“
+- [Gag] 3:38:28 – Die Passanten hören, dass die beiden keine „Mega-Schwaben“ sind. Malte: „Ich bin ein“ Saupreiß. – „Ja, das wollte ich jetzt so nicht sagen, aber wenn du es jetzt selber wirklich zugibst, dann kann man das auch unterschreiben.“
 - [Gag] 3:38:49 – „vorher hat keiner Zeit von den zwölf Zuschauern, die ich habe“.
 - [Fakt] 3:39:40 – Sparkassen-Insider aufgelöst: Am Rathausplatz/neben der öffentlichen Toilette gibt es eine weiße Sparkasse.
 - [Fakt] 3:42:00 – Malte wohnt erst seit drei Monaten in Augsburg und kennt die Kult-Kneipen nicht: „Ich kann nur Brezen.“
-- [Fakt] 3:44:00 – Eishockey-Fan unter den Passanten (Garmisch); Augsburger Panther erwähnt.
+- [Gag] 3:43:49 – Aus der Passantenrunde kommt ein Gruß an das „Peaches“ in Garmisch-Partenkirchen und an den dortigen Lieblings-Eishockeyverein, offenbar den SC Riessersee (Whisper hört „Estirissasee“). Malte stimmt offenbar sofort zu, kennt den Verein aber gar nicht: „Nee.“ – „Ach so, der macht immer nur Gaudi.“ In Augsburg müsse man eigentlich für die Panther sein.
 - [Fakt] 3:44:42 – Visitenkarten: „Die Leute haben mir mal 10.000 Mal gesagt, Adam, jetzt druck mal Visitenkarten aus.“
 - [Fakt] 3:44:49 – Das Mikro ist Funk – „moderne Technik“.
-- [Ort] 3:45:03 – Pub „Murdochs“ in Augsburg; Schwester-Pub in Pfersee (Löwenstraße).
+- [Ort] 3:45:03 – Pub „Murdochs“ in Augsburg; Schwester-Pub in Pfersee (Löwenstraße), offenbar „O'Sullivan's“ (Whisper hört „O'Sullibans“).
 
 ### Teil 7 (ca. 3:45:30 – 4:18:00)
 - [Gag] 3:45:37 – Adam bietet einem Passanten an, das Format jeden Samstag zu übernehmen – „ich schicke dir immer das ganze Equipment einfach nach Augsburg“.
 - [Fakt] 3:45:57 – Auf Adams Visitenkarte steht seine private Handynummer („ich hab gar keine Geschäftsnummer“).
 - [Mechanik] 3:46:52 – Running Gag „Telefonbestellung“: In Emskirchen bestellte ein Zuschauer telefonisch ein Bier an Adams Tisch; der Emskirchen-Kameramann war „teuer, aber auch gut“.
 - [Fakt] 3:48:27 – Getränke im Pub: Malte nimmt großes Guinness, Adam einen Cider (4,05 €) bzw. Guinness Black („ein bisschen süßer“); Adam kriegt Bier „überhaupt nicht schnell runter“.
-- [Fakt] 3:50:34 – Gag aus dem Sprachstudio: „Polizei Augsburg hat angerufen … dass du doch bitte den Pfosten wieder zurückstellen sollst“.
+- [Gag] 3:50:34 – Meldung aus dem Sprachstudio: „Polizei Augsburg hat angerufen bei der Geschäftsnummer und wurde weitergeleitet an“ CF, „dass du doch bitte den“ Pfosten „wieder zurückstellen sollst.“ – „Ich verstehe.“ Kurz vorher hatte Adam erklärt, er habe gar keine Geschäftsnummer (3:46:01).
 - [Fakt] 3:51:14 – Bisher zwei Cocktails, davon „ein Zombie für zwei Personen“.
 - [Fakt] 3:51:39 – Adam als Frankfurter kennt Apfelwein („häufig auch süß gespritzt“), wusste aber nicht, dass Cider Apfelwein ist.
 - [Person] 3:51:56 – Passant mit Zigarettenspitze (Halloween-Requisit; Halloween-Party in der „Rockfabrik“ mit über 2000 Leuten), gebürtiger Augsburger: in Augsburg ist mehr los als in manchen Großstädten. [kein Gag – Privatperson]
 - [Fakt] 3:53:41 – Adam: Durch die Donnerstagsstreams 18–22 Uhr hat er „ein sehr gutes Portfolio“, wo abends etwas los ist – „Augsburg ist richtig prächtig“.
-- [Mechanik] 3:54:26 – Abstimmungsphase vorbei – „Wir stoßen erst mal an“.
-- [Gag] 3:55:06 – Verpasstes Wortspiel „Guinness – genieß es“.
+- [Mechanik] 3:54:26 – Die Abstimmung ist vorbei, das Ergebnis kennen die beiden noch nicht. Angestoßen wird trotzdem, „auf was auch immer“ entschieden worden ist: „Wir stoßen erst mal an, boah.“
+- [Gag] 3:55:06 – Adam verabschiedet einen Gast, der noch ein Guinness am Tisch stehen hat, mit „Genieß es.“ (3:54:08) Eine Minute später weist offenbar der Chat auf das verpasste Wortspiel hin: „Wo ist da das Wortspiel?“ – „Guinness, genieß es. Es geht um das S.“
 - [Fakt] 3:55:35 – Maltes Schwester wohnt in Köln (wird aber nicht Guide). [kein Gag – Familie]
 - [Person] 3:55:43 – Julian (Sprechplanet) aus Köln: Moderationserfahrung, war schon in Dortmund dabei; von ihm stammt der Insider „Falsche Bude“ – „Das fing damals erst mit ihm an“ (Dortmund-Stream, „richtiges Fremdschämen“).
 - [Idee] 3:56:45 – Malte: die „falsche Bude“ in Dortmund wiederfinden und der gleichen Bedienung 20 € Trinkgeld geben.
-- [Mechanik] 3:56:56 – Telefonbestellung wieder passiert: Ein Zuschauer ruft im Pub an und bestellt zwei Guinness an den Tisch – Adam zahlt („immer so ein Running Gag“), bittet aber, beim nächsten Anruf nicht mehr ranzugehen; Zuschauer „Haterschaft“ zahlt per PayPal nach („Sorry für die Bestellung … auf geht's in deinen Geburtstag“).
-- [Gag] 3:58:43 – Zwei Leute reklamieren die Telefonbestellung für sich.
+- [Mechanik] 3:56:56 – Telefonbestellung wieder passiert: Ein Zuschauer ruft im Pub an und bestellt zwei Guinness an den Tisch – Adam zahlt („immer so ein Running Gag“), bittet aber, beim nächsten Anruf nicht mehr ranzugehen; Zuschauer „Haiderschaf“ (nennt sich auch „Haiderschaf-Offiziell“, macht auch in anderen Streams Telefonstreiche) zahlt per PayPal nach („Sorry für die Bestellung … auf geht's in deinen Geburtstag“).
+- [Gag] 3:58:43 – Wer hat die zwei Guinness bestellt? „es reklamieren schon zwei Leute diese Tat für sich“. Als Haiderschaf die 10 Euro überweist, die logische Folge: „Also eigentlich müsste jetzt auch noch ein Zweiter kommen und ein Zweiter dann 10 Euro bezahlen.“ (4:04:38)
 - [Mechanik] 4:00:42 – Ergebnis der Abstimmung: nächste Woche Köln mit Julian (Sprechplanet), der im Chat zusagt; Bochum mit Nussstulle bekam rund 700 € – „doppelt so viel wie bei Augsburg mit mir“; Nussstulle schreibt „ich bin beleidigt“; Idee: Nussstulle moderiert die ersten zwei Stunden in Köln.
 - [Fakt] 4:01:59 – Adam teilt nach dem Stream seine sozialen Netzwerke; bekommt nach jedem Stream Mails und beantwortet „inzwischen sogar jede Mail“ („ich hake das einfach grün ab“).
 - [Fakt] 4:03:07 – Ice Dragon hat Urlaub und macht „vier, fünf Stunden Kamera“; hat die Kamera „noch keinmal fallen gelassen“ (Seitenhieb auf die Weingarten-Geschichte).
@@ -328,15 +328,15 @@ Kurzinhalt: Zweites SkylineTV LIVE in Augsburg, diesmal mit Malte (Jurist, wohnt
 - [Ort] 4:06:27 – Ramschladen-Kette, die sie auch in Bamberg gesucht hatten (Marke nur als Fakt).
 - [Fakt] 4:07:23 – 22:33 Uhr, „Wir überziehen massiv“; Mikroempfänger blinkt rot, Ersatzmikro im Rucksack, später Powerbank am Empfänger.
 - [Fakt] 4:07:53 – Adams Geburtstag: „Ich sage immer andere Sachen“ – nannte anfangs bewusst einen anderen Termin.
-- [Fakt] 4:08:37 – Adam mag keine Kohlensäure; „Weil ich aus Polen gerade komme“; wiederholt den Flugzeug-Livestream (nicht in Full HD).
+- [Fakt] 4:08:37 – Adam bekommt den Cider nicht runter: „ich mag keine Kohlensäure“. – „Warum rollst du das“ R „so?“ – „Weil ich aus Polen gerade komme. Ich war bis heute in Krakau.“ Dann erzählt er noch einmal von seinem Livestream aus dem Flugzeug, „für die Leute, die jetzt erst zugeschaltet haben“. Ice Dragon trocken: „Aber der war nicht in Full HD.“
 - [Gag] 4:09:21 – Spender des Tages „Herbert K., Herbert G., Herbert B., Herbert A. – waren heute alle da“; Chat: „Herbert Brunnenmeier“.
 - [Gag] 4:09:37 – Idee: in Bars künftig vorher sagen, „wenn Leute per Telefon anrufen, bitte nicht servieren“.
 - [Gag] 4:10:58 – Malte: „Es ist Bonus, Adam hat Feierabend, deshalb darf ich jetzt das Mikrofon halten.“ – „Das Sidekick-Leben ist schwierig.“
-- [Gag] 4:13:16 – „Ich mag kein Bier, Malte.“ – „Trink den Insider aus.“ (Cider/Insider-Flachwitz).
+- [Gag] 4:13:16 – „Ich mag kein Bier, Malte.“ – „Trink den Insider aus.“ Und wenn man eine Zitrone hineintut, „ist die Zitrone dann dein Insider?“ (in Cider). – „Hast du dir denn echt selbst ausgedacht? Ich dachte, dann hättest du aus dem Chat.“ – „Das war echt so schlecht.“
 - [Idee] 4:14:07 – Guide-Suche über eine regionale Studenten-App: klappte in Wüstenrot nicht (alle aus Nachbardörfern); Malte schlägt vor, dort die Streams zu bewerben.
 - [Fakt] 4:15:43 – Adam ist „mehr so ein Cocktailtyp als Biertyp“; Spende lautete eigentlich „Kneipentour“, Adam machte „Cocktailtour“ daraus.
 - [Fakt] 4:16:40 – Kameramann in Emskirchen kostete 250–300 € Tagesgage inkl. Anfahrt – „das könnte ich mir so nicht jede Woche leisten“, sonst Selfie-Stick.
-- [Fakt] 4:17:07 – Malte: Mit Kameramann nehmen Leute es ernster („was ist das für eine Produktion?“), mit Selfie-Stick „rufen sie die Polizei“.
+- [Fakt] 4:17:07 – Malte: Mit Kameramann nehmen Leute es ernster („was ist das für eine Produktion?“), mit Selfie-Stick „rufen sie die Polizei“. – „Außer ich ziehe mit dir lang, dann rufen sie trotzdem die Polizei.“
 - [Fakt] 4:17:44 – Adam hat für Gifhorn nachgesehen, ob es eine Polizeimeldung gab; will morgen Augsburger Meldungen („Unbekannte mit Kamera haben Pfosten …“) prüfen.
 
 ### Teil 8 (ca. 4:18:00 – 4:49:00)
@@ -352,127 +352,127 @@ Kurzinhalt: Zweites SkylineTV LIVE in Augsburg, diesmal mit Malte (Jurist, wohnt
 - [Fakt] 4:24:39 – Adam: „bei mir geht es auch nach Charakter“; der Chat sagte oft „Adam, klär sie dir“.
 - [Mechanik] 4:25:20 – Strawpoll-Abstimmung im Chat: „Bobs“ oder „Haifischbar“ – Haifischbar gewinnt mit 65 % (33 Stimmen bzw. 31 zu 17); Adam: „man sollte ein Abstimmungssystem für die nächste Stadt erfinden, bei dem sich die Zahlen dynamisch ändern“ – Malte: „so ein System gibt es schon auf skylinetv.live“.
 - [Fakt] 4:26:16 – Malte zählt Multistream-Plattformen auf (YouTube, Facebook, Instagram, …) plus Spaßnamen.
-- [Fakt] 4:28:00 – Malte: Im Berliner Jodel sagt man auf „Wo feiern?“ immer einen bestimmten Club; in Augsburg sagen sie „Brezen“ (Bar).
+- [Fakt] 4:28:00 – Malte: „Kennst du das Matrix in Berlin?“ – „Nein, ich war im“ Berghain. Im Berliner Jodel wird auf die Frage nach guten Clubs immer das Matrix empfohlen, in Augsburg eine Bar namens „Brezen“. Das sei „so wie der Chat bei uns, der sagt halt ab und zu mal auch Sachen, die man vielleicht besser nicht machen sollte“.
 - [Fakt] 4:29:04 – Adam: „Der [Cider] hat Kohlensäure und ich bin allergisch gegen Kohlensäure“ (scherzhaft); Malte: „vomit-free since 93“.
 - [Idee] 4:29:40 – Malte fordert, den Nightbot so einzustellen, dass er nach Ende der Spendenphase „gewonnen hat …“ statt „es führt gerade …“ sagt – Adam verspricht es bis nächste Woche („Hashtag Ankündigungsadam“).
 - [Fakt] 4:30:00 – Uploads hängen an anderen Beteiligten („Das ist immer jemand anders“); Gifhorn-Aufzeichnung nach Maltes rechtlicher Prüfung angepasst, Personen unkenntlich gemacht; Adam plant „einen extra Highlight-Clip nur von dieser Polizei-Eskalation“.
-- [Gag] 4:31:52 – Adam: Er wollte sowieso mal „ein bisschen soziale Arbeit machen“ – Chat: „Kann Adam jedes Jahr aus einer anderen JVA streamen?“
+- [Gag] 4:31:52 – Adam: Er wollte sowieso mal „ein bisschen soziale Arbeit machen“ – Chat: Kann Adam jedes Jahr aus einer anderen Justizvollzugsanstalt streamen? – „Kann man in dem Gefängnis streamen in Full HD?“ – Dafür müsste Malte aber mit hinein: „Dann müssen wir noch ein paar“ Poller „hier abbauen.“
 - [Gag] 4:32:14 – Malte: Im Knast-Fall müsse Adam ihn als dauerhaften Sidekick einstellen, „und ich bitte darum, dass du mehr bezahlst als ein gewisser Holger K.“ – „Kenne ich nicht.“
-- [Gag] 4:33:02 – „Guinness Show der Rekorde“.
+- [Gag] 4:33:02 – Vor ihnen stehen vier Gläser, der Aufbruch zieht sich: „Guinness Show der Rekorde. Heute Livestream“ bis „5 Uhr.“ – „Wir legen einfach die Kamera auf den Tisch.“
 - [Ort] 4:33:24 – Haifischbar laut Karten-App ca. 130 m entfernt, nahe Puppenkiste, schließt um 1 Uhr nachts.
 - [Fakt] 4:34:05 – Adam korrigiert Chat-Darstellung zu Gifhorn: Die Frau sei nie gezielt gefilmt worden, nur beim Ansprechen kurz im Bild; Malte erklärt Einwilligung abgebildeter Personen. [kein Gag – Privatperson]
-- [Fakt] 4:35:40 – Trinkgeld-Diskussion: Adam „gebe immer 45 %“ (Spaß) – „so wie damals in Bamberg“.
-- [Gag] 4:36:03 – Malte grüßt einen Freund, dessen Netflix-Account er bezahlt – „das war keine Bedrohung und keine Nötigung“.
+- [Fakt] 4:35:40 – Vorwurf beim Bezahlen: Es gebe offenbar wieder nur zehn Cent Trinkgeld, „so wie damals in“ Bamberg. – „Stimmt doch gar nicht, ich gebe immer 45%.“ – „Stimmt doch, Alter.“
+- [Gag] 4:36:03 – Malte grüßt einen Freund, dessen Netflix-Account er bezahlt: „Wenn du weiter Netflix haben willst, na dann weißt du Bescheid.“ Der Jurist sichert sich sofort ab: „das war übrigens keine Bedrohung und keine Nötigung und so, das war einfach nur zu deiner eigenen Sicherheit, könnte man sagen.“
 - [Fakt] 4:37:03 – Die Telefon-Guinness wurden kassiert; in Emskirchen bei „Gino“ dagegen: „wenn Sie es nicht bestellt haben, müssen Sie es auch nicht bezahlen“.
-- [Gag] 4:37:51 – Chat „Haterschaft“: „ich habe angerufen, dass die zahlen wollen“.
+- [Gag] 4:37:51 – Die Bedienung kommt zum Kassieren, Adam scherzt, bestimmt habe wieder jemand angerufen, „dass wir gerne zahlen würden“. Eine Minute später meldet sich Zuschauer Haiderschaf: „ich habe angerufen, dass die zahlen wollen.“
 - [Fakt] 4:38:09 – Malte erzählt von einem Kumpel, der betrunken Gläser klaut (Totenkopfgläser in Brüssel).
 - [Fakt] 4:39:55 – Bewirtungsbeleg: Adam verlangt Rechnungen auch für 18 € Bier, weil er die Umsatzsteuer zurückbekommt (19 % beim Servieren am Platz, 7 % außer Haus).
 - [Idee] 4:40:55 – Chat: übrig gebliebenes Bier „Julian für nächste Woche mitbringen“; Adam packt Reste immer für die Fahrt ein.
-- [Fakt] 4:41:25 – Twitch-Zuschauer aus Köln will nächste Woche vorbeikommen; Malte schlägt ein bekanntes Kölner Großbordell als „Eskalations“-Ziel vor (nur als Fakt).
+- [Fakt] 4:41:25 – Twitch-Zuschauer aus Köln will nächste Woche vorbeikommen; als „Eskalations“-Ziel für Köln fällt der Name eines bekannten Großbordells (nur als Fakt). [kein Gag]
 - [Fakt] 4:42:41 – Adams Heimweg: Nachtzug bzw. IC um 3:57 Uhr nach Frankfurt (0:32-Uhr-Zug braucht 5 Stunden); Malte hätte ein günstiges Hostel empfohlen.
 - [Gag] 4:43:49 – „Ich habe doch drei Kinder.“ (Running Gag).
 - [Mechanik] 4:44:54 – Stream-Titel: „innerhalb der nächsten 10 Minuten wird das Guinness leer getrunken“; Stream mit knapp 5 Mbps.
-- [Fakt] 4:45:30 – BahnCard-100-Spot: gedreht mit Tom Knoll und einer Schaffnerin; die Mütze des Bahnkostüms ging verloren – 200 € an den Kostümverleih.
+- [Fakt] 4:45:30 – BahnCard-100-Spot: gedreht mit Tom Knoll und einer Darstellerin im geliehenen Bahnkostüm; die Mütze blieb liegen und kostete 200 € beim Kostümverleih, „weil das Kostüm nicht komplett war“. Malte hatte die Schaffnerin für echt gehalten: „Das sah schon ziemlich echt aus.“
 - [Fakt] 4:46:36 – Wetter: „Es wurde Regen angesagt, deshalb regnet es nicht“; Malte schaut ein Wetterportal mit Wettermodellen, versteht sie aber nicht; 182 Zuschauer.
 - [Fakt] 4:47:28 – Chat warnt vor Start am Kölner Hauptbahnhof (Domplatte); Adam: genau solche Leute bauen im Stream Vorurteile ab. [kein Gag – Politik]
 - [Gag] 4:48:07 – Chat: „Julian ist 2,20 Meter“ – Adam: „Ich bin ja 1,45 Meter“, Malte: „Ich bin ja auch 2,87 Meter.“
 - [Fakt] 4:48:27 – Malte fuhr gestern mit dem Zug von Greifswald nach Augsburg (rund 800 km).
 
 ### Teil 9 (ca. 4:49:00 – 5:21:30)
-- [Fakt] 4:48:50 – Malte erzählt Zugerlebnisse (ICE Binz–München; Streit um Erste-Klasse-Plätze; Kontrollen von Fahrgästen) und ärgert sich, dass die Bahn keine Reservierungspflicht wie in Frankreich hat. [kein Gag – Dritte/Behinderung/Herkunft]
+- [Fakt] 4:48:50 – Malte erzählt von Fahrkartenkontrollen im ICE Binz–München. Dazwischen berichtet Adam vom Streit um Erste-Klasse-Plätze auf seiner heutigen Fahrt nach Augsburg und schimpft, die Bahn „muss das machen wie in Frankreich und Co“, also Fahrten nur mit Sitzplatzreservierung. [kein Gag – Dritte/Behinderung/Herkunft]
 - [Fakt] 4:50:01 – Adam fuhr heute erste Klasse vom Frankfurter Flughafen nach Augsburg, weil das Ticket günstig war (eine Woche vorher gebucht).
 - [Fakt] 4:52:52 – Adam erinnert an den Oktoberfest-Dreh in München: fuhr mit Ice Dragon zum Parkplatz, um den Koffer zu holen; war schon krank und hat danach „alle angesteckt“.
 - [Fakt] 4:53:19 – Adam: „ich habe nie gekotzt von Alkohol“; Nachtverbindungen im ICE sind „immer die entspanntesten“.
 - [Fakt] 4:53:44 – Adams Nachtzug-Anekdote: Frau, deren Wecker im ICE-Ruheabteil etwa 30-mal alle drei Minuten klingelte; ein dienstfreier Zugbegleiter kannte sie schon. Adam bereitete sich da auf eine Sendung für Massengeschmack („Netzprediger“) vor. [kein Gag – Gesundheit/Dritte]
 - [Fakt] 4:57:54 – Noch 35 Minuten bis Mitternacht; SD-Karten-Wechsel.
-- [Gag] 4:58:19 – „Das sind Malte und Adam, sie stellen … alle Sachen einen Meter weiter weg hin.“
+- [Gag] 4:58:19 – Beim Aufbruch aus dem Pub wird noch etwas auf dem Tisch zurechtgerückt, frei nach dem Ärger um den Poller: „Das muss immer alles einen Meter weiter weg stehen, Malte.“ – „Das sind Malte und Adam, Malte und Adam, sie stellen entfernt alle Sachen hin.“ Offenbar hat auch die Bedienung etwas verrückt: „Das darf sie aber auch nicht, da rufe ich gleich mal die Polizei.“
 - [Ort] 4:59:10 – Augsburger Puppentheatermuseum („Die Kiste“) mit Puppen im Schaufenster – Adam findet sie „übertrieben hässlich“; Malte improvisiert ein Märchen („als ein Frettchen eine nette Dame mit riesengroßen Augen traf“).
 - [Person] 4:59:49 – Mod Christine ist müde – Adam scherzt, sie arbeite „für den Pauschaltarif“, alle anderen ehrenamtlich.
 - [Brunnen] 5:00:17 – „Wo ist denn jetzt der Brunnen? – Wir waren schon beim Brunnen.“ (Running Gag des Abends; wiederholt 5:21:13: „Jahrelang habe ich mich heute auf den Brunnen vorbereitet. – Doch, der Brunnen war aus.“)
-- [Gag] 5:00:53 – „es sollte noch zwei Kategorien geben: witzig und nicht witzig“.
-- [Gag] 5:01:01 – „Bar! Bar! – Keine Kartenzahlung? – Nee, Bar!“
+- [Gag] 5:00:53 – Moderatorin Christine schreibt im Chat „haha sehr witzig“. Es wird gerätselt, ob das nun selbst ein Witz war, und am Ende steht der Vorschlag: „ich finde, es sollte noch zwei Kategorien geben, witzig und nicht witzig.“
+- [Gag] 5:01:01 – Auf der Suche nach der Haifischbar: „Hier stehen noch so viele Menschen, hier muss doch irgendwann eine Bar sein. Bar! Bar!“ – „Keine Kartenzahlung?“ – „Nee, Bar!“
 - [Gag] 5:01:05 – „Das Guinness geht in das Buch der Rekorde … von Stream-Rekorden her.“
 - [Ort] 5:01:34 – Haifischbar (Augsburg): drinnen voll und laut; laut Augsburger Regelung ab 23 Uhr kein Ausschank draußen, daher Cocktails im To-go-Becher und „innerhalb von zwei Minuten verschwinden“.
-- [Gag] 5:02:12 – Malte als Jurist zu Passanten: „Wenn ihr jetzt mit mir redet, dann willigt ihr konkludent ein. Vorausgesetzt, ihr seid noch einwilligungsfähig.“
+- [Gag] 5:02:12 – Malte als Jurist zu Passanten: „Wenn ihr jetzt mit mir redet, dann willigt ihr konkludent ein. Vorausgesetzt, ihr seid noch einwilligungsfähig.“ Nachsatz: „Ich wäre wahrscheinlich nicht mehr einwilligungsfähig.“
 - [Fakt] 5:03:01 – Malte erklärt Passanten das Format: Adam „jeden Donnerstag von 18 bis 22 Uhr live in jeder Woche einer anderen Stadt“; Adam wohne „in Frankfurt oder auch in Krakau“.
 - [Fakt] 5:04:28 – „schon fast sechs Stunden lang“ – seit 18 Uhr.
-- [Gag] 5:05:43 – Malte: „Ich bin auch total kamerageil … Premium-Time“ – in ein paar Jahren werde ihn das bei der Jobsuche „den Kopf kosten“; Passant spielt Staatsanwalt-Personaler, der den Poller-Clip findet.
+- [Gag] 5:05:43 – Malte: „Ich bin auch total kamerageil.“ Deshalb solle Adam in den Bars immer selbst fragen gehen, dann bleibe mehr Kamerazeit für Malte, „Premium-Time“. In ein paar Jahren werde ihn das bei der Jobsuche allerdings „den Kopf kosten“, und das Bewerbungsgespräch spielt er offenbar gleich selbst vor: „Wir haben da was gefunden auf YouTube.“ Er habe doch fast etwas geklaut und woanders hingestellt: „Also wie sollen sie denn da später bei uns als Staatsanwalt arbeiten?“
 - [Fakt] 5:07:33 – 138 Nachrichten in der SkylineTV-Telegram-Gruppe, Adam liest sie morgen.
 - [Ort] 5:08:09 – „Bob's Punk Rock Pizzeria“, 500 m bzw. 10 Minuten zu Fuß – Chat will dorthin.
 - [Fakt] 5:09:33 – To-go-Cocktails „Sex on the Beach“ je 6,80 € (13,60 €); Adam hat kaum noch Bargeld, Malte zahlt, Adam schickt per PayPal zurück („Gute Abwicklung, gerne wieder.“).
-- [Idee] 5:09:51 – Malte: einfach selbst für „Augsburg mit Malte“ spenden, dann „sauft ihr für 500 Euro“; Plan einer eigenen „SkylineTV-Kopie“ mit Adam nur hinter der Kamera.
+- [Idee] 5:09:51 – Malte: einfach selbst für „Augsburg mit Malte“ spenden, dann „sauft ihr für 500 Euro“; Plan einer eigenen „SkylineTV-Kopie“ mit Adam nur hinter der Kamera. Für vielleicht 400 Euro Spenden sei das „wesentlich billiger“ als eine eigene Ausrüstung. Der Haken: „ich habe nicht mal 400 Euro, ich bin halt arm“.
 - [Idee] 5:14:14 – Chat: „Malte sollte eine SkylineTV-betrunken-Version machen“ – „jeden Samstag von 2 bis 5 Uhr nachts“.
-- [Fakt] 5:12:39 – Malte (scherzhaft): neue Zeitrechnung mit Jahr 1 = 1992 („Anno Domini, das Jahr des Herrn“) – sein Geburtsjahr; er hat eine Fahrkarte nach Krakau dabei (Adams).
-- [Fakt] 5:14:22 – Augsburg hat keine S-Bahn, nur „S-Bahn-Vorlaufbetrieb“; Adam über Karlsruher Stadtbahn (Straßenbahn auf Eisenbahngleisen) und dass das „U“ in U-Bahn für „unabhängig“ stehe.
+- [Gag] 5:12:12 – Malte findet, man sei jetzt schon im Jahr 2017 und müsse mit dem Zählen mal wieder von vorn anfangen. „Ich würde mal ganz spontan und demütig sagen“, als neues Jahr 1 komme nur eines in Frage: 1992, sein Geburtsjahr. „Das Jahr 1992, das ist das Anno Domini“. Dann kommt Adam mit einer Fahrkarte für Krakau in der Hand zurück.
+- [Fakt] 5:14:22 – Augsburg hat keine S-Bahn, nur „S-Bahn-Vorlaufbetrieb“; Malte erklärt die Karlsruher Stadtbahn (Straßenbahn auf Eisenbahngleisen) und, während Adam die Cocktails holt, dass das „U“ in U-Bahn nicht für unterirdisch, sondern für „unabhängig“ stehe.
 - [Fakt] 5:16:19 – Malte war mit dem Fachschaftsrat Jura (Greifswald) in Karlsruhe beim Bundesverfassungsgericht.
-- [Gag] 5:16:55 – Malte: „Mit Malte an der Seite hat man nicht verloren. Außer du bist mit mir in einer Handballmannschaft.“
+- [Gag] 5:16:55 – Aus dem Chat: „Mit Malte an der Seite hat man nicht verloren.“ Malte schränkt ein: „Außer du bist mit mir in einer Handballmannschaft“, da sei er ganz schlecht. Man solle dann lieber gegen die eigene Mannschaft wetten, sonst habe man doppelt verloren: „Du verlierst nicht nur das Spiel, sondern auch die Wette.“
 - [Gag] 5:17:54 – To-go-Cocktail „sieht aus wie ein Bubble Tea“ – „Sex on the Bubble Tea“.
 - [Fakt] 5:19:22 – Adam: „schon richtig gespannt, wie ich diese sechs Stunden Stream zusammenfasse“ – Malte: „Jede Sekunde ist ja ein Highlight.“
-- [Gag] 5:20:03 – Malte spricht „Berlinerisch“: „Malte unverputzt“ als Fernseh-Essens-Show-Titel.
+- [Gag] 5:20:03 – Malte denkt sich einen Titel für eine eigene Essens-Testshow im Fernsehen aus: „Malte unverputzt“ (Whisper hört „Malte und verputzte“), denn „wenn ich es dann nicht gegessen habe, dann ist es verputzt“. Ob das noch Berlinerisch sei? „Das weiß ich nicht.“
 - [Brunnen] 5:21:12 – Baustelle mit vielen Absperrungen – „BaustellenTV“ (Wortspiel auf BrunnenTV), Anspielung auf den Poller.
 
 ### Teil 10 (ca. 5:21:30 – 5:53:30)
-- [Gag] 5:21:41 – Dialekt-Chaos: Malte soll „auf Kölsch“ reden, fängt mit „norddeutschem Platt“ an; Maltes Vater lernte bis zwei Jahre Plattdeutsch, dann Hochdeutsch „wegen der Behörden“.
+- [Gag] 5:21:41 – Dialekt-Chaos: Aus dem Chat kommt schon die Bitte „hör auf so zu reden“. Malte soll „auf Kölsch“ reden und fängt mit norddeutschem Platt an. – „Das ist doch kein Kölsch, das ist doch norddeutsch.“ – „Ich habe gerade gesagt, dass ich da mal anfange.“ Sein Kölsch klingt danach so: „jetzt reden wir mal auf Kölsch, wa?“ (5:22:12); Maltes Vater lernte bis zwei Jahre Plattdeutsch, dann Hochdeutsch „wegen der Behörden“.
 - [Gag] 5:23:12 – „Warum hast du jetzt eigentlich das Mikrofon genommen? – Das ist versicherungstechnisch.“
 - [Gag] 5:23:25 – „Oh, hier wird der rote Teppich von uns ausgerollt.“
 - [Ort] 5:24:19 – Bar „Anna Pam“ am Brauhaus-Schild (Marke nur als Fakt) – sie gehen weiter, weil sie davor „rumgrölen“.
-- [Gag] 5:24:53 – Chat (Bim Bam) will französischen Akzent – Adam radebrecht Schulfranzösisch („Mon Dieu. Merde.“); Malte hatte Französisch-Leistungskurs, Adam behauptet Russisch-LK.
-- [Fakt] 5:26:12 – Adam an Neueinschalter: „das ist jetzt irgendwie nicht repräsentativ“, nächste Woche mit Julian werde es kontrollierter.
+- [Gag] 5:24:53 – Chat (Bim Bam) will französischen Akzent – Malte radebrecht Schulfranzösisch („Mon Dieu. Merde.“); Malte hatte Französisch-Leistungskurs, Adam behauptet Russisch-LK.
+- [Gag] 5:26:12 – Adam beruhigt alle, die gerade erst eingeschaltet haben: „Also das ist jetzt irgendwie nicht repräsentativ, was hier gerade passiert.“ Nächste Woche komme Julian, „der ist immer sehr kontrolliert“. Dann fällt ihnen ein, was wirklich typisch war: „repräsentativ ist, als“ sie in Dortmund „die Pommesbude verlassen haben, ohne zu bezahlen“.
 - [Fakt] 5:26:43 – Rückblicke auf frühere Folgen: in Solingen eine Gummipuppe „gesprengt“; in Dortmund die Pommesbude verlassen, ohne zu bezahlen, obwohl die Pommes schon in der Fritteuse waren; Hamburg mit „Tierbestatter“.
 - [Fakt] 5:27:24 – „Meine Mutter“ (Spendername) hat letzte und diese Woche gespendet.
 - [Gag] 5:27:32 – Läden lassen kurz vor null die Rollläden runter – „wenn ich … mich stärker artikuliere, dann gehen immer gleich die Rollläden zu“.
-- [Fakt] 5:28:14 – Adam zu Passantinnen: „Die Leute schicken mich immer woanders hin. Jetzt haben sie mich nach Augsburg geschickt.“ – war schon in Berchtesgaden und Wüstenrot.
+- [Gag] 5:28:14 – Adam zu Passantinnen: „Die Leute schicken mich immer woanders hin. Jetzt haben sie mich nach Augsburg geschickt.“ – „Warum?“ – „Das ist eine gute Frage. Liebe Leute, warum habt ihr mich eigentlich nach Augsburg geschickt?“ – war schon in Berchtesgaden und Wüstenrot.
 - [Fakt] 5:28:51 – „Normalerweise geht das von 18 bis 22 Uhr“, heute überzogen, weil Adam um 0 Uhr Geburtstag hat.
 - [Ort] 5:30:11 – Passantentipps: Clubs vorne, Bars in der Maximilianstraße; die Bar „Brezen“ – gilt laut Jodel als Standardantwort auf „Wo kann man in Augsburg hin?“.
 - [Fakt] 5:31:13 – Adam: „Ich bin es nicht gewöhnt, meinen Geburtstag zu feiern, weil ich bei Zeugen Jehovas aufgewachsen bin.“ [kein Gag – Religion]
 - [Fakt] 5:31:49 – Mitternacht: Passantinnen singen Adam ein Geburtstagsständchen; Adam wird 29 (Geburtstag 3.11.).
-- [Fakt] 5:33:02 – Visitenkarten haben „nur 50 Euro gekostet“, darauf Telefonnummer und Mailadresse.
-- [Mechanik] 5:33:36 – Chat gratuliert massenhaft – Adam: „Das ist aber lieb, ich bin das gar nicht gewöhnt“; Chatfrage „Wie kann man am 3.11. Geburtstag haben?“
+- [Gag] 5:33:02 – Auf Drängen der Zuschauer („Adam, druck dir endlich Karten“) verteilt Adam jetzt Visitenkarten mit Telefonnummer und Mailadresse. – „Hey, bist du schon so professionell unterwegs?“ – „Ja, aber es hat nur 50 Euro gekostet. Mehr hätte ich auch nicht investiert.“
+- [Mechanik] 5:33:36 – Chat gratuliert massenhaft – Adam: „das ist aber lieb, ich bin das gar nicht gewöhnt, bis auf die ganzen 10.000 Mails, die ich immer bekomme zum Geburtstag“. Auf die Chatfrage „Wie kann man am 3.11. Geburtstag haben?“ kontert er mit dem Namen des Zuschauers: Wie könne man denn so heißen?
 - [Fakt] 5:35:04 – Malte kann auf YouTube nicht streamen, da man laut ihm erst ab 100 Abonnenten live gehen kann.
 - [Fakt] 5:35:14 – Adam bekommt per App einen Gratis-Cookie einer Sandwichkette zum Geburtstag (Marke nur als Fakt); Malte: die Filiale in Greifswald akzeptiert keine Gutscheine.
 - [Fakt] 5:36:12 – Adams Koffer ist im Auto am Parkhaus beim Hauptbahnhof; Zug um 0:32 Uhr ist knapp (15 Minuten zu Fuß); alternativ später IC.
 - [Fakt] 5:36:56 – Malte macht manchmal einen „Close-up-Stream“ auf seinem eigenen Twitch-Kanal (halbe bis eine Stunde).
 - [Idee] 5:38:07 – Chat sammelt Namensvorschläge für einen Malte-Ableger: „Malte TV Live“, „Anwalt.TV“ – „ein SkylineTV-Live-Klon, der erfolgreicher werden möchte“, in 720p oder 360p, „jedes Mal aus der gleichen Stadt“.
 - [Gag] 5:40:03 – Adam: „Es wurde noch nie so viel Unfug geredet wie in diesem Stream, und ich werde noch nie so viele Probleme haben, diesen Stream zusammenzuschneiden.“
-- [Gag] 5:40:35 – Malte sagt ständig „Maifi“/„mai mai“ – Adam: „In welchem deutschen Dialekt gibt es Maifi?“ – „Bayerisch.“
+- [Gag] 5:40:35 – Malte sagt ständig „Maifi“/„mai mai“ – Adam: „In welchem deutschen Dialekt gibt es Maifi?“ – „Meinst du Wifi?“ – „Na, Mifi.“ (5:41:23) Die Auflösung kommt acht Minuten später am Königsplatz: „Bayerisch.“ (5:49:33)
 - [Fakt] 5:40:57 – Adam-Anekdote: Ein Betrunkener sagte drei Stunden lang „nur noch zehn Minuten“, sie liefen von halb eins bis sechs Uhr morgens durch Dörfer.
 - [Gag] 5:42:40 – Malte: „Wenn nicht, kannst du bei mir schlafen.“ – „So fangen die besten Geschichten an.“
 - [Gag] 5:43:07 – Adam zu Malte: „du bist schon gerade ziemlich am Grölen“ – „Bin ich laut oder nicht?“ – Ice Dragon hört ihn trotz Kopfhörern.
-- [Ort] 5:43:52 – Zeughaus Augsburg (Malte auf Niederländisch: „kijk maar, da ist de Zeughaus“).
-- [Gag] 5:44:01 – Chat: „der wahre Ehrenmann“ ist der arme Kameramann; „Wir streamen immer noch in Full HD.“ – „Du redest mittlerweile in Full HD.“
-- [Fakt] 5:44:51 – Malte ist Hertha-Fan (oder Union, „eins von beiden“), schwärmt von einem früheren Dortmunder Torwart.
+- [Ort] 5:43:52 – Zeughaus Augsburg (Malte auf Niederländisch: „kijk maar, da ist de Zeughaus.“ – „Wie viele Sterne hat de Zeughaus?“, Anspielung auf die 4,7 Google-Sterne des Vogeltors, 3:02:50).
+- [Gag] 5:44:01 – Chat: „der wahre Ehrenmann“ ist der arme Kameramann; „Wir streamen immer noch in Full HD.“ – „Du redest mittlerweile in Full HD.“ Malte bestätigt das sofort: „Das wissen die wenigsten, weil die wenigsten schauen meinen Audio-Stream in 1080p.“ (5:45:17)
+- [Gag] 5:44:51 – Malte gibt immer noch den Berliner: „Also ich bin natürlich Fan von Hertha oder von Union Berlin, eins von beiden.“ Trotzdem schwärmt er von einem früheren Torwart von Borussia Dortmund, offenbar Eike Immel: „richtig guter Torwart. Das wissen die wenigsten.“
 - [Fakt] 5:46:35 – Malte spielte gern „Golden Sun“ auf dem Game Boy Advance.
 - [Fakt] 5:46:08 – Adam will Ice Dragon auf der Fahrt erzählen, „was alles an Sachen noch geplant ist“; Ice Dragon fährt Richtung Nürnberg.
-- [Gag] 5:48:14 – Malte: „Hilfe, Adam. Du bist mein bester Freund.“
+- [Gag] 5:48:14 – Malte: „Hilfe, Adam. Du bist mein bester Freund.“ – „Ja, aber schrei doch nicht so. Warum schreist du denn so?“ – „Wir sind ja am“ Königsplatz. „Das ist erlaubt.“ – „Ach so, ja dann.“
 - [Ort] 5:48:20 – Königsplatz (Busknoten).
 - [Brunnen] 5:49:16 – Am Königsplatz: „Hier sind Brunnen!“ – Chat schreibt „Brunnen, Brunnen, Brunnen“ – endlich BrunnenTV: Malte kommentiert einen trockenen Steinbrunnen („Willkommen bei BrunnenTV“): Vergleich mit einem runden Stein mit Strich an der TU Dortmund (Zeichen für „leere Menge“) – „kein Wasser fließt durch, das ist eine leere Menge“; dann im Brunnen-TV-Stil „schöner Stein, schöner Stein“.
 - [Gag] 5:52:02 – Polizeiwagen im Hintergrund fährt wieder weg – Malte: „Einsatzfahrzeuge haben keine Persönlichkeitsrechte.“
-- [Brunnen] 5:52:37 – „Der Chat will noch eine Adam-Version von BrunnenTV“ – Adam stellt sich vor: „Hey, ich bin der Schönbrunnen und bin heute gut drauf“, dann eine selbst improvisierte Reim-Nummer über einen Brunnen, der „die Leitung auf“ hat und sein Smartphone „ersoffen“ ist (eigener Reim, kein fremder Songtext).
+- [Brunnen] 5:52:37 – „Der Chat will noch eine Adam-Version von BrunnenTV“ – Adam stellt sich vor: „Hey, ich bin der Schönbrunnen und bin heute gut drauf“, dann eine selbst improvisierte Reim-Nummer über einen Brunnen, der „die Leitung auf“ hat und in dem sein Smartphone „ersoffen“ ist. Der Schlussreim lautet offenbar: Smartphone Schrott, „Brunnen trotzdem top“. Vorher sucht Adam noch den richtigen Ton: „Ich weiß gar nicht, wie die Stimmlage ist.“ (eigener Reim, kein fremder Songtext)
 
 ### Teil 11 (ca. 5:53:30 – 6:08:03, Ende)
-- [Brunnen] 5:53:30 – Malte setzt die BrunnenTV-Nummer mit einem Krokodil-Kinderlied-Zitat fort (fremdes Lied, nicht zitieren) und dreht sich mit dem Mikro im Kreis – „Hör auf! Stopp! Ich falle!“
+- [Brunnen] 5:53:30 – Malte setzt die BrunnenTV-Nummer mit einem Krokodil-Kinderlied-Zitat fort (fremdes Lied, nicht zitieren) und danach drehen sich offenbar alle im Kreis: „Adam, hör auf, dich zu drehen“. – „Wie, ich drehe mich?“ Er gehe doch nur um Ice Dragon herum, aber der „dreht sich schneller“. – „Hör auf! Nein! Stopp!“ – „Ich falle!“
 - [Gag] 5:54:16 – „Aus versicherungstechnischen Gründen muss ich das Mikrofon geben.“ (Running Gag zum Schluss).
 - [Gag] 5:54:42 – Malte könnte „in den Brunnen pissen … aber ich mache es nicht“ – geht stattdessen zur Fast-Food-Toilette („ich bin ja zivilisiert“).
 - [Fakt] 5:54:54 – Malte überlegt, mit dem Leihfahrrad heimzufahren – Chat und Adam raten ab. [kein Gag – Alkohol/Verkehr]
-- [Fakt] 5:55:40 – Adams Zug: „Der Zug ist safe verpasst“, fährt in 10 Minuten; Adam will mit Ice Dragon fahren.
+- [Fakt] 5:55:40 – Adams Zug: „Der Zug ist safe verpasst“, fährt in 10 Minuten; Adam möchte Ice Dragon endlich Feierabend geben und nimmt offenbar den Zug nach drei Uhr (6:00:14).
 - [Idee] 5:55:48 – Chatwunsch: Adam und Malte im „Skyline Park“ (Freizeitpark).
 - [Gag] 5:55:56 – Malte: „Ich habe gar keinen Führerschein. Das darf meine Oma nicht wissen“ (150 € geschenkt) – „Quatsch, ich habe einen Führerschein.“
 - [Fakt] 5:56:15 – Chat: „Ich liebe Malte.“ – „Ja, ich liebe mich auch.“
-- [Gag] 5:58:15 – Malte: „der beste SkylineTV-Livestream aller Zeiten“; Malte-Sprechchöre im Chat und vor Ort.
+- [Gag] 5:58:15 – Rückblick auf den „Skyline TV Livestream aller Zeiten“: „wie sind wir eigentlich hergekommen“, „da war irgendwie so ein komischer Typ, der hat gespendet für“ – offenbar – „Malte ist kamerageil“. Darauf rufen alle nur noch „Malte, Malte, Malte!“
 - [Gag] 5:58:42 – Chat: „in diesem Semester werden alle Veranstaltungen mit Malte abgesagt“ – „Da wär ich ganz froh drüber.“
-- [Fakt] 5:59:30 – Malte: „vomit-free since 93 … eigentlich since 92, aber das reimt sich nicht so gut“.
+- [Fakt] 5:59:30 – Malte: „vomit-free since 93 … eigentlich since 92, aber das reimt sich nicht so gut“. Der Spruch stammt offenbar aus „How I Met Your Mother“ (Whisper: „Raum mit der Mutter“): „wie hieß der noch, der Typ“ – der Name fällt Malte nicht ein, nur „der Architekt“.
 - [Gag] 6:00:13 – „Hashtag Malte loben“.
-- [Gag] 6:00:24 – „Das ist ein autonomes Auto.“ (Wortspiel).
+- [Gag] 6:00:24 – Das Auto bestimme selbst, wann es fährt: „Das ist ein autonomes Auto. Dann zündet das andere“ Autos an, „weil es ist autonom.“ (Wortspiel: autonomes Fahren und die Autonomen) [kein Gag]
 - [Gag] 6:01:21 – Malte radebrecht Spanisch („hablo todos los idiomas“) und Polnisch („Dobra … Krakau“) – Adam: „Ich bin eine andere Wolke, ich zeige überhaupt keine Emotionen.“ (Wolke = Adams Nachname).
 - [Fakt] 6:02:19 – Malte: „Es fühlt sich jedes Mal an wie das erste Mal, weil ich es immer wieder vergesse.“
 - [Mechanik] 6:02:30 – Chat-Dank: „Danke @SkylineTV, @CF, @Christine, @Malte, @Chat“; Chatter Holländer: „Eskalation Count 9“; Malte versucht beim Gehen Ice Dragon zu umarmen.
-- [Fakt] 6:03:14 – Chat: „die Verlängerung“ läuft seit zweieinhalb Stunden; Akkus blinken „mittelrot“.
+- [Fakt] 6:03:14 – Der Chat will „heute Verlängerung“, es seien ja 1000 Euro eingespielt worden. Malte fragt nach: „Verlängerung? Ja oder nein?“ Adam: „Die Verlängerung“ läuft „schon seit zweieinhalb Stunden.“ Außerdem seien die Akkus am Ende: „Es blinkt hier alles mittelrot.“
 - [Gag] 6:03:46 – Malte: „Ich bin nicht nüchtern, ich bin ein Pegeltrinker.“
 - [Mechanik] 6:03:55 – Verabschiedungs-Dankesrunde (Ritual): Christine (Chat-Moderation), CF im Sprachstudio (fasst Chat zusammen, achtet auf Stream-Titel), Ehrenmann Ice Dragon („ehrenamtlich … seit der ersten Stunde“), Malte („dass du am Anfang auch nüchtern warst“), der Hoster der Website (QS4U), alle Party People für die „Spendeneskalation“.
 - [Fakt] 6:05:15 – Das viele Spendengeld ermöglicht einen „schönen, fähigen Kameramann für Köln“ – „Schöner Kameramann. Schön, schön, schön.“ (BrunnenTV-Anklang).
 - [Fakt] 6:05:30 – Zusammenfassung kommt, sobald der Sprecher gesund ist; sonst wird die Aufzeichnung vorher öffentlich gestellt (wie beim Oktoberfest); Gifhorn-Aufzeichnung ist fertig.
 - [Fakt] 6:06:14 – Zum Ende (halb eins) noch 172 bzw. 154 Zuschauer.
-- [Fakt] 6:06:30 – Adam nutzt ein Ersatzhandy ohne funktionierendes Dual-SIM (vorher eines mit Dual-SIM), zeigt versehentlich eine SIM-Nummer (nur Daten-SIM) – muss sie später „mit den komischen Magix-Filtern“ zensieren.
+- [Fakt] 6:06:30 – Adam nutzt ein Ersatzhandy ohne funktionierendes Dual-SIM (vorher eines mit Dual-SIM), Malte hält zum Beweis sein eigenes Handy mit zwei SIM-Karten in die Kamera. Adam: „die sehen doch deine Nummer, verdammte Axt“ – das muss er dann wieder „mit den komischen“ Magix-Filtern zensieren. Malte beruhigt: nur eine Daten-Karte, „die können mich nicht mal anrufen“. Adam: „Okay, dann ruft nicht Malte an.“
 - [Gag] 6:07:36 – Abschied: „Also es hat mich sehr gefreut, war ein bisschen chaotisch, ich weiß.“ – Malte: „Malte ist euer Guide, ich bin kamerageil“ + Malte-Sprechchor, „Tschüss“.
 - [Idee] 0:00:00–6:08:03 (gesamt) – Für das Spiel: Durchsage „Malte-dicht-Counter plus eins“ als Chat-Zähler; Telefonbestellung als Zufallsereignis („Ein Zuschauer hat zwei Bier an Ihren Tisch bestellt“); Brunnen „ist leider aus“ als wiederkehrender Zustand ausgeschalteter Brunnen; „aus versicherungstechnischen Gründen“ als Sidekick-Spruch; Poller-Objekt mit Gag „einen Meter weiter weg gestellt“ (ohne Dritte zu verspotten); „Schöner Kran!“/„schöner Stein“/„BaustellenTV“ als Brunnen-Rubrik-Ableger.
 

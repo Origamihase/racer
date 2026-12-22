@@ -30,7 +30,7 @@ Fast jeder Städte-Stream beginnt am Bahnhof, weil Adam mit dem Zug anreist. Dar
 - 2018-03-14 · https://youtu.be/mfL9SKugyqo?t=256 · Düsseldorf: Start „tendenziell wie immer am Hauptbahnhof“
 - 2018-05-01 · https://youtu.be/aYZgTYqSG70?t=16 · Mainz: „Wir starten traditionell am Hauptbahnhof“
 - 2018-05-20 · https://youtu.be/aNI0JC6-m9M?t=589 · Greifswald: Bahnhof „erinnert an Mainz, nur ohne Leute“, Vorplatz ohne Bank
-- 2018-03-11 · https://youtu.be/fssRLdvwYOA?t=142 · Oświęcim: „traditionell“ Start am Bahnhof
+- 2018-03-11 · https://youtu.be/fssRLdvwYOA?t=142 · Oświęcim: „traditionell“ Start am Bahnhof **[nicht fürs Spiel: Stream aus Oświęcim]**
 - 2018-07-21 · https://youtu.be/6d8w-vcrk18?t=194 · Wolfsburg: VW-Logo hinter dem Schriftzug, „im Prinzip der VW-Hauptbahnhof“
 - 2025-01-03 · https://youtu.be/ow8tRU17ptg?t=528 · 2025: die Kölner Hohenzollernbrücke als „Legendenbrücke“, auf der der ICE immer stehen bleibt
 - insgesamt rund 25 Erwähnungen
@@ -112,20 +112,20 @@ Ein wiederkehrender Befund: Alle Einkaufszentren heißen „Passage, Galerie ode
 Zwei Streams 2017: am 4.5.17 im Regen mit vegetarischem Lokal, der „weißen Sparkasse“ und einem frühen Brunnen-Moment, der später als erster BrunnenTV-Brunnen gilt. Am 2.11.17 folgte die „Sauf-Tour mit Malte“, bei der Malte zwei abgeschaltete Brunnen zeigen will und selbst die Schönbrunn-Stimme macht.
 - 2017-03-31 · https://youtu.be/jxYlIGuXPlo?t=415 · Tipps vorab: Puppenkiste, Mozarthaus, Rathausplatz, „Fuggerstadt“
 - 2017-05-06 · https://youtu.be/g9CFsU0o6gQ?t=441 · erste Station „die weiße Sparkasse“ (Running Gag Sparkassen-Farben)
-- 2017-05-06 · https://youtu.be/g9CFsU0o6gQ?t=484 · Brunnen-Moment („schönbronn“), später der „letzte Brunnen in Augsburg“
+- 2017-05-06 · https://youtu.be/g9CFsU0o6gQ?t=484 · „Schöner Brunnen, spritzt hoch, spritzt hoch.“ Das ist offenbar die allererste BrunnenTV-Ansage, später der „letzte Brunnen in Augsburg“
 - 2017-05-06 · https://youtu.be/g9CFsU0o6gQ?t=802 · Rummel mit Zuckerwatte
 - 2017-12-24 · https://youtu.be/H-UyQWIEqDo?t=540 · Vogeltor („4,7 Sterne auf Google Maps“), Teil der alten Stadtmauer
-- 2017-12-24 · https://youtu.be/H-UyQWIEqDo?t=658 · Augsburger Puppenkiste, Schild „Bitte Ruhe vor dem Lokal“
+- 2017-12-24 · https://youtu.be/H-UyQWIEqDo?t=658 · Augsburger Puppenkiste, Schild „Nach 20 Uhr bitte Ruhe vor dem Lokal“: „Mal ganz ehrlich, waren wir in diesem Stream jemals laut?“
 - 2017-12-24 · https://youtu.be/H-UyQWIEqDo?t=817 · Puppentheatermuseum „Die Kiste“, Adam findet die Puppen „übertrieben hässlich“
-- 2017-12-24 · https://youtu.be/H-UyQWIEqDo?t=1107 · Malte: „Ich bin der Schönbrunn und bin gut drauf.“
+- 2017-12-24 · https://youtu.be/H-UyQWIEqDo?t=1107 · Malte kommentiert einen abgeschalteten Steinbrunnen: „Schön, schöner Stein!“ Auf Chatwunsch folgt „eine Adam-Version“: „ich bin der Schönbrunnen und bin heute gut drauf.“
 - insgesamt 20 Erwähnungen
 
 ### Bad Godesberg (Bonn)
-Stream am 11.5.17 mit Einspieler aus dem Haribo-Fabrikverkauf, der Godesburg und dem Brunnen am Hauptplatz. Dort ruft Adam BrunnenTV ausdrücklich aus („Willkommen im zweiten Video zu BrunnenTV“). Ein Jugendlicher nennt den Ort ein „heißes Pflaster“. 2025 kommt Adam zum Karneval zurück.
-- 2017-05-14 · https://youtu.be/DzLLyDbcqIA?t=160 · Haribo-Fabrikverkauf: Gemüse-Fruchtgummi, Liegefigur für 17 €
-- 2017-05-14 · https://youtu.be/DzLLyDbcqIA?t=1910 · „heißes Pflaster, nachts sollte man nicht rausgehen“ **[kein Gag]**
+Stream am 11.5.17 mit Einspieler aus dem Haribo-Fabrikverkauf, der Godesburg und dem Brunnen am Hauptplatz. Dort ruft Adam BrunnenTV ausdrücklich aus („Willkommen im zweiten Video zu BrunnenTV“). Im Chat gilt der Ort als „heißes Pflaster“, der begleitende Schüler wohnt seit 15 Jahren dort und widerspricht. 2025 kommt Adam zum Karneval zurück.
+- 2017-05-14 · https://youtu.be/DzLLyDbcqIA?t=160 · Haribo-Fabrikverkauf als Einspieler: Gemüse-Fruchtgummi, „Sitztruhe“ für 17 €
+- 2017-05-14 · https://youtu.be/DzLLyDbcqIA?t=1910 · im Chat: „ein heißes Pflaster“, nachts solle man nicht rausgehen; der begleitende Schüler hat in 15 Jahren nichts Schlimmes erlebt **[kein Gag]**
 - 2017-05-14 · https://youtu.be/DzLLyDbcqIA?t=3221 · Ausblick von der Godesburg, „die Stadt in Miniatur“
-- 2017-05-14 · https://youtu.be/DzLLyDbcqIA?t=4546 · gegenüber dem Jugendkanal „Bad Godesberg TV“
+- 2017-05-14 · https://youtu.be/DzLLyDbcqIA?t=4546 · der YouTube-Kanal des begleitenden Schülers heißt „GodesbergTV“: „Aber Godesberg, nicht Godesburg.“
 - 2017-05-14 · https://youtu.be/DzLLyDbcqIA?t=5583 · BrunnenTV am Brunnen nahe Hauptplatz
 - 2025-03-09 · https://youtu.be/vi9jLkqra8A?t=246 · 2025: Rathaussturm mit Kanonen, „scheiße, war das laut“
 - 2025-03-09 · https://youtu.be/vi9jLkqra8A?t=522 · 2025: Rede über den „kaputten Brunnen“ am Bahnhof
@@ -158,7 +158,7 @@ Stream am 1.3.18. Adam verballhornt den Namen („Gremsdings“, „Gremsbumms�
 Stream am 31.8.17 mit Malte als „Juristen“-Begleiter. Adam sucht lange einen Brunnen, findet ihn unbeleuchtet und erklärt BrunnenTV. Dabei nennt er seinen „Lieblingsbrunnen“ und den Klassiker „Stein in den Brunnen werfen“.
 - 2017-09-22 · https://youtu.be/CwcATwClfWg?t=1580 · Mahnmal für die Hexenverfolgung, Hexen-Stadtführung **[kein Gag]**
 - 2017-09-22 · https://youtu.be/CwcATwClfWg?t=2615 · sieben Hügel wie Rom, Schlenkerla-Rauchbier, Klein-Venedig, Altes Rathaus im Fluss
-- 2017-09-22 · https://youtu.be/CwcATwClfWg?t=7693 · „Immer noch keinen Brunnen in Bamberg gesehen“
+- 2017-09-22 · https://youtu.be/CwcATwClfWg?t=7693 · nach gut zwei Stunden immer noch keinen Brunnen in Bamberg gesehen, Adam will die Leute danach fragen
 - 2017-09-22 · https://youtu.be/CwcATwClfWg?t=8627 · BrunnenTV am unbeleuchteten Brunnen
 - 2017-09-22 · https://youtu.be/CwcATwClfWg?t=10878 · Kneipenmeile Sandstraße, „alle Brücken führen zur Sandstraße“
 - 2017-09-22 · https://youtu.be/Ug-_17YMpTw?t=199 · Geyerswörthsteg, Gespräch über das beste Bier
@@ -177,10 +177,10 @@ Die meistbesuchte Stadt. 2015 drehte Adam hier Folge 4 der aufgezeichneten Show 
 - insgesamt rund 60 Erwähnungen
 
 ### Bielefeld (NRW)
-Stream am 15.2.18: Dürkopp-Werke, „Disco-Ampel“, Universität „wie ein Raumschiff“. Die Schwarze-Brunnen-Straße „hat keinen Brunnen“, und ein witziger Brunnen ist aus.
-- 2018-04-01 · https://youtu.be/Lj-wsEu6bNQ?t=78 · Schwarze-Brunnen-Straße ohne Brunnen
+Stream am 15.2.18: Dürkopp-Werke, „Disco-Ampel“, Universität „wie ein Raumschiff“. Die „schöne Brunnenstraße“ „hat gar keinen Brunnen“, und ein witziger Brunnen ist aus.
+- 2018-04-01 · https://youtu.be/Lj-wsEu6bNQ?t=78 · „Oh, schöne Brunnenstraße, schöne Brunnenstraße. Aber die Brunnenstraße hat gar keinen Brunnen.“
 - 2018-04-01 · https://youtu.be/Lj-wsEu6bNQ?t=157 · „Geile Ampel … das ist hier Disco-Ampel“
-- 2018-04-01 · https://youtu.be/Lj-wsEu6bNQ?t=203 · Mirabellenplatz, benannt nach einer Hündin
+- 2018-04-01 · https://youtu.be/Lj-wsEu6bNQ?t=203 · Kachelhaus („Das Haus ist komplett eingekachelt“) und gegenüber der Mirabellenplatz mit einem 400 Jahre alten Baum, Wortspiel zum Namen: „Weil da eine Mira war und die den ganzen Tag nur rumgebellt ist.“
 - 2018-04-01 · https://youtu.be/Lj-wsEu6bNQ?t=405 · Jahnplatz, ein „Komparse“ ruft „Ich will nicht interviewt werden“
 - 2018-04-01 · https://youtu.be/Lj-wsEu6bNQ?t=766 · Uni „wie ein Raumschiff“, Treppe ins Nichts
 - insgesamt 9 Erwähnungen
@@ -209,7 +209,7 @@ Stream am 24.8.17 mit Floßfahrt auf der Oker und Konfetti. Der Begleiter erzäh
 - 2017-09-14 · https://youtu.be/k_t2WNsJzYc?t=12 · Kurt-Schumacher-Straße, leerstehende Läden
 - 2017-09-14 · https://youtu.be/k_t2WNsJzYc?t=473 · Floßfahrt auf der Oker, „andere streamen nicht in Full HD“
 - 2017-09-14 · https://youtu.be/k_t2WNsJzYc?t=516 · Buchler-Villa, Buchler-Werke
-- 2017-09-14 · https://youtu.be/k_t2WNsJzYc?t=939 · Strandbar, Flunkyball „aus dem Buxtehude-Stream bekannt“
+- 2017-09-14 · https://youtu.be/k_t2WNsJzYc?t=939 · Strandbar, das „aus dem Buxtehude-Stream bekannte“ Fletball, diesmal ohne Fleth
 - 2024-11-29 · https://youtu.be/hTPANuVQmSE?t=8 · 2024: Staatstheater Braunschweig mit Riesen-Weltkugel
 - insgesamt 10 Erwähnungen
 
@@ -269,7 +269,7 @@ Stream am 6.7.17. Adam schläft in der alten Poststation „Goldener Hirsch“, 
 ### Erfurt (Thüringen)
 Erst 2017 ein Stream mit Altstadt-Frühlingsfest und Schießbude, ab 2023 regelmäßig zur Messe MAG-C und 2025 zur Modellbaumesse.
 - 2017-04-07 · https://youtu.be/w1QhkSRIuxc?t=520 · „pseudomäßiger Sightseeing-Part“, Frühlingsfest
-- 2017-04-07 · https://youtu.be/w1QhkSRIuxc?t=627 · Schießbude: Rosen für eine Dame, „leider verloren“
+- 2017-04-07 · https://youtu.be/w1QhkSRIuxc?t=627 · Schießbude: „Von 10 Schüssen traf er 9“, dafür gibt es eine schwarze und eine rote Rose zum Verschenken; an der Losbude danach nur Nieten
 - 2023-02-12 · https://youtu.be/TRqT3vSdwxg?t=0 · 2023: MAG-C Erfurt
 - 2024-03-02 · https://youtu.be/7Gos6aPOktI?t=0 · 2024: Halle riecht „als wenn hier 5000 Kühe stehen würden“
 - 2025-02-23 · https://youtu.be/iELgQN57kLc?t=0 · 2025: Messe „Modell Leben“
@@ -307,7 +307,7 @@ Adams Wohnort und Heimatstadt („Mainhattan“, „Skyline-Stadt“). Von hier 
 Stream am 10.8.17: Jagdschloss der mecklenburgischen Großherzöge, Wasserski-Anlage nach Betriebsschluss, Freilichtmuseum im Dunkeln. Adam vergleicht das Dorf mit dem verfallenden Heide-Park.
 - 2017-08-23 · https://youtu.be/1Nlgg8Q7lFk?t=313 · Jagdschloss, um 1880 als Sommerresidenz gebaut
 - 2017-08-23 · https://youtu.be/dlHhuuqDtjI?t=385 · „wie der Heidepark Soltau in ungefähr fünf Jahren“
-- 2017-08-23 · https://youtu.be/dlHhuuqDtjI?t=2591 · Frau Martens vom Förderverein öffnet das Museum nachträglich
+- 2017-08-23 · https://youtu.be/dlHhuuqDtjI?t=2591 · zwei Damen vom Förderverein zeigen das Museum im Jagdschloss nachträglich
 - 2017-08-23 · https://youtu.be/dlHhuuqDtjI?t=3896 · „Top Kauf, das neue Label für Tante Emma“
 - 2017-08-23 · https://youtu.be/dlHhuuqDtjI?t=5016 · Klockenhagen, „ein staatlich anerkannter Kurort, so wie irgendwie fast alles hier“
 - 2017-08-23 · https://youtu.be/dlHhuuqDtjI?t=9924 · Freilichtmuseum Klockenhagen im Dunkeln
@@ -396,7 +396,7 @@ Stream am 9.11.17 mit Julian Schlichting als Fernseh-Tour: WDR, Dom, TV-Total-Ki
 - 2018-01-02 · https://youtu.be/98W60YgYYrU?t=136 · Hohenzollernbrücke mit Liebesschlössern
 - 2018-01-02 · https://youtu.be/98W60YgYYrU?t=375 · der legendäre TV-Total-Kiosk
 - 2018-01-02 · https://youtu.be/98W60YgYYrU?t=618 · Schanzenstraße, Schlag-den-Star-Studio
-- 2023-02-22 · https://youtu.be/pCal9GzbbYg?t=869 · 2023: Kölner Karneval, „Feiern ohne Suff und Stoff“
+- 2023-02-22 · https://youtu.be/pCal9GzbbYg?t=869 · 2023: Kölner Karneval, „Feiern ohne Zoff und Stoff“, alkoholfreie Party für bis zu 900 Kinder und Jugendliche
 - 2023-08-28 · https://youtu.be/0ddoDm6SZcE?t=0 · 2023: „die legendäre Rolltreppe, hier stand Monte damals“
 - 2025-01-03 · https://youtu.be/ow8tRU17ptg?t=303 · 2025: komplette Innenstadt Böllerverbotszone
 - 2025-01-03 · https://youtu.be/ow8tRU17ptg?t=528 · Hohenzollernbrücke als „Legendenbrücke“
@@ -406,7 +406,7 @@ Stream am 9.11.17 mit Julian Schlichting als Fernseh-Tour: WDR, Dom, TV-Total-Ki
 ### Konstanz (Baden-Württemberg) und der Abstecher nach Kreuzlingen
 Stream am 18.5.17: Spieleladen in der Altstadt, Imperia am Hafen, Peter-Lenk-Kunstwerk und mehrere BrunnenTV-Takes. Danach geht Adam zu Fuß über die Grenze: „Willkommen zu SkylineTV LIVE aus der Schweiz“.
 - 2017-05-20 · https://youtu.be/Kj4ybwL1-0Y?t=92 · Spieleladen, vor 24 Jahren von vier Studenten gegründet
-- 2017-05-20 · https://youtu.be/Kj4ybwL1-0Y?t=1801 · Adam gibt sich als „katholisches Fernsehen“ aus, das „über diesen Skandal“ berichtet
+- 2017-05-20 · https://youtu.be/Kj4ybwL1-0Y?t=1801 · Adam gibt sich als „katholisches Fernsehen“ aus, das „über diesen Skandal“ berichtet; die Damen: „Ich halte nicht viel vom Herrn Lenk.“
 - 2017-05-20 · https://youtu.be/Kj4ybwL1-0Y?t=1939 · dritte BrunnenTV-Folge
 - 2017-05-20 · https://youtu.be/Kj4ybwL1-0Y?t=5556 · Imperia: „vor fünf Stunden stand ich hier drauf“
 - 2017-05-20 · https://youtu.be/Kj4ybwL1-0Y?t=7560 · Kreuzlingen: „Bitte Vodafone nicht zu viel berechnen, ich bin noch nicht da“
@@ -456,7 +456,7 @@ Stream am 17.8.17 („Hotelzimmer zerstört, Bouldern“). Adam sammelt alles mi
 Stream am 3.5.18 mit Tim: Hundertwasser-Zitadelle, Roland, Dom (200 € für die Drehgenehmigung) und Curry 54. Am 13.12.18 folgte ein Weihnachtsmarkt-Stream.
 - 2017-03-25 · https://youtu.be/LGfQ7_gUVdw?t=3032 · 2017: „schöner Bahnhof“, Adam ist schon durchgefahren
 - 2018-05-20 · https://youtu.be/AO8nO76RtXI?t=338 · Gedenktafel: ein sowjetischer Hauptmann fing ein Mädchen auf **[kein Gag]**
-- 2018-05-20 · https://youtu.be/AO8nO76RtXI?t=462 · „50-Meter-Sprint durch den Brunnen“
+- 2018-05-20 · https://youtu.be/AO8nO76RtXI?t=462 · Adam rennt selbst: „hier sehen Sie einen Adam Wolke, der sich gerade bereit macht für seinen 50-Meter-Sprint durch den Brunnen am Ulrichsplatz.“
 - 2018-05-20 · https://youtu.be/AO8nO76RtXI?t=553 · Kaiser Otto, Magdeburger Roland („kann sich jeder kaufen“)
 - 2018-05-20 · https://youtu.be/AO8nO76RtXI?t=936 · Grüne Zitadelle, letztes Werk von Hundertwasser
 - 2018-05-20 · https://youtu.be/AO8nO76RtXI?t=1171 · Dom: 200 € Drehgenehmigung, Adam zeigt seinen Geiz
@@ -519,11 +519,11 @@ Stream am 25.5.17 zum Blutritt. Adam sagt „Basilikum basilica“, besteigt die
 - insgesamt 18 Erwähnungen
 
 ### Reihen bei Sinsheim (Baden-Württemberg)
-Stream am 27.4.17 im Dorf, für das ein Zuschauer bei jeder Abstimmung bietet. Die Postfiliale ist eine Stunde am Tag offen, der Edeka ist „halb“. Zum Reihen-Insider wurde Marco Schirmers ehemaliges Wohnhaus.
+Stream am 27.4.17 im Dorf, für das ein Zuschauer bei jeder Abstimmung bietet. Die Postfiliale ist eine Stunde am Tag offen, der Edeka ist „halb“. Ersteigert hat es Zuschauer Bittersweet, der früher hier wohnte.
 - 2017-04-29 · https://youtu.be/DpMZB71JMDM?t=330 · „Meine Lieblings-Poststelle“: Montag–Samstag 11–12 Uhr
 - 2017-04-29 · https://youtu.be/DpMZB71JMDM?t=382 · Mini-Edeka, „günstige Kopie aus Fernost – also aus Baden-Württemberg“
 - 2017-04-29 · https://youtu.be/DpMZB71JMDM?t=4157 · Schild „Sehenswürdigkeiten in Reihen“, „wie Warnhinweise auf Zigaretten“
-- 2017-04-29 · https://youtu.be/DpMZB71JMDM?t=14037 · Marco Schirmers ehemaliges Wohnhaus **[kein Gag: private Details]**
+- 2017-04-29 · https://youtu.be/DpMZB71JMDM?t=14037 · Adam überlegt, irgendwo zu klingeln und Grüße von Zuschauer Bittersweet auszurichten, der früher hier wohnte: Er „hat ein Telegramm geschickt: I love you“ **[kein Gag: private Details]**
 - 2017-05-14 · https://youtu.be/DzLLyDbcqIA?t=0 · Bad Godesberg wird gleich mit Reihen verglichen
 - 2017-06-27 · https://youtu.be/woN87naqlSU?t=5 · „da ist jemand, egal für welchen Ort abgestimmt wird“
 - insgesamt 18 Erwähnungen
@@ -579,10 +579,10 @@ Stream am 13.9.18: Porta Nigra, Karl-Marx-Statue, Römerbrücke, Shot-Bar. Zusch
 
 ### Wacken (Schleswig-Holstein)
 2024 „mein erstes Mal Wacken“, 2025 noch einmal. Adam sammelt Camps, Dorfstände, Merch und Souvenirs.
-- 2024-08-31 · https://youtu.be/DEDUCnEXSjw?t=355 · Camp „Lütchen Bornholm“ mit drei Generationen
+- 2024-08-31 · https://youtu.be/DEDUCnEXSjw?t=355 · Camp „Lütjen Bornholt“ (Schreibweise nach Gehör) mit drei Generationen und eigenem Duschsystem
 - 2024-08-31 · https://youtu.be/DEDUCnEXSjw?t=907 · Dorf Wacken: Ortsschilder werden vorher abmontiert
 - 2024-08-31 · https://youtu.be/DEDUCnEXSjw?t=1082 · „Heavy Metal Cheese“
-- 2025-08-16 · https://youtu.be/iEuybtca6M8?t=1003 · 2025: Wacken-Monopoly, „den schlechtesten Wortwitz des Tages“
+- 2025-08-16 · https://youtu.be/iEuybtca6M8?t=1003 · 2025: Wacken-Monopoly und Wacken-Uhren, dazu „den schlechtesten Wortwitz des Tages“: „Hat die Uhr auch einen Wacker?“
 - 2025-08-16 · https://youtu.be/iEuybtca6M8?t=1833 · Rendsburger Fans: „Die fährt nie, scheiß Schwebefähre“
 - 2025-10-23 · https://youtu.be/qprz8VpPekI?t=1241 · Original-Wacken-Pflaster als Souvenir
 - insgesamt 11 Erwähnungen
@@ -593,7 +593,7 @@ Stream am 7.9.17 mit Marco von ehrlichesessen. Gezeigt werden der Käsepalast, d
 - 2017-09-22 · https://youtu.be/myxxHMXZPEg?t=494 · Gezeiten-Brunnen mit „inspirierend aufgehängtem Turnschuh“
 - 2017-09-22 · https://youtu.be/myxxHMXZPEg?t=578 · BrunnenTV mit Achsel-Gag
 - 2017-09-22 · https://youtu.be/myxxHMXZPEg?t=628 · „Ich liebe stillgelegte Gleise“
-- 2017-09-22 · https://youtu.be/myxxHMXZPEg?t=645 · „hier ist tatsächlich der Jadebusen“
+- 2017-09-22 · https://youtu.be/myxxHMXZPEg?t=645 · „So Partypeople, hier ist tatsächlich der Jadebusen, genießt den Ausblick“; in Wirklichkeit steht Adam noch am Hafen
 - 2017-09-22 · https://youtu.be/myxxHMXZPEg?t=691 · verrostete Minigolfanlage
 - insgesamt 9 Erwähnungen
 
@@ -611,7 +611,7 @@ Orte mit ein bis drei Belegen, alphabetisch:
 - 2018-09-13 · https://youtu.be/4hRfJtky5UQ?t=567 · Ahlen: Late-Night-Shopping „der Hit“, aber keiner an der Kasse (2018)
 - 2024-11-13 · https://youtu.be/dcHRftNgLNA?t=16 · Alsdorf: Energiemuseum in der Grube Anna 2 (2024)
 - 2023-12-16 · https://youtu.be/GlUFEMIJ6Hs?t=0 · Bad Hersfeld: Lullusfest, „was machst du in Hersfeld, hier ist nichts los“ (2023)
-- 2022-03-25 · https://youtu.be/80jJ5wVKZ_c?t=16 · Bad Homburg: Bahnhof „sauber wie ein Freizeitpark“, viele Banker (2022)
+- 2022-03-25 · https://youtu.be/80jJ5wVKZ_c?t=16 · Bad Homburg: Bahnhof sauber „wie ein Freizeitpark“, Adam vermutet dort reiche Banker (2022)
 - 2020-01-11 · https://youtu.be/ebEfzu1IA5U?t=0 · Baden-Baden: Spielbank (2020)
 - 2017-12-02 · https://youtu.be/7eHTOjdFKI0?t=118 · Berchtesgaden: Lost Place Hotel, Obersalzberg **[kein Gag]** (Stream 26.10.17)
 - 2021-11-03 · https://youtu.be/bYba-jXPI6Q?t=0 · Geiselwind: Freizeit-Land, Geisterhaus (2021)
@@ -630,7 +630,7 @@ Orte mit ein bis drei Belegen, alphabetisch:
 - 2025-03-07 · https://youtu.be/5WrMvEulhHk?t=122 · Hanau: Fasching (2025)
 - 2025-03-02 · https://youtu.be/1icj1i8DIMk?t=588 · Husum: Krokusblüte, Adam war schon dort (2025)
 - 2018-04-12 · https://youtu.be/bdOKRYb-va4?t=267 · Ingolstadt: Donau, Saturn Arena, Audi Forum (Stream 15.3.18)
-- 2024-08-07 · https://youtu.be/Q80jzouIKCY?t=27 · Kelkheim(?): Einsatz als Wohnungssanierer (2024)
+- 2024-08-07 · https://youtu.be/Q80jzouIKCY?t=27 · Kelkheim im Taunus: Praktikum bei einer Sanierungsfirma, „Party People, es ist wieder Praktikumszeit.“ (2024)
 - 2024-11-19 · https://youtu.be/Y9PHiBktB7o?t=18 · Königsbrunn: Supermarkt mit 18 m langem Leergutautomaten (2024)
 - 2023-02-20 · https://youtu.be/11-kviu62hQ?t=16 · Leipzig: Messen (Haus-Garten-Freizeit, Buchmesse, Caggtus), mehrmals 2023–2026
 - 2023-04-17 · https://youtu.be/wetqt_V8Um8?t=0 · Lügde: brennende Osterräder, „mit GD geschrieben“ (2023)
@@ -701,7 +701,7 @@ Nur auf der Durchreise: Skandinavien-Tour 2024 über die Storebælt-Brücke, Kop
 TwitchCon 2023 und die Olympischen Spiele 2024 (Eröffnung im Ausnahmezustand, Fanzone, Brückenfakten).
 - 2023-08-13 · https://youtu.be/rlFmgzPZrJs?t=0 · TwitchCon Paris 2023, Stand „Twitch Deutschland“
 - 2024-07-31 · https://youtu.be/JPueL2uHDsg?t=0 · Olympia-Eröffnung: Stadt „auf den Kopf gestellt“
-- 2024-08-10 · https://youtu.be/hA0KKxJvyhM?t=0 · Place de la Concorde, Eiffelturm-Täuschung
+- 2024-08-10 · https://youtu.be/hA0KKxJvyhM?t=0 · „Partypeople, herzlich willkommen aus Paris!“, Place de la Concorde, Eiffelturm-Täuschung
 - 2024-08-10 · https://youtu.be/hA0KKxJvyhM?t=1030 · Fanzone, Adam darf nur „grün“ klettern
 - insgesamt 6 Erwähnungen
 
@@ -799,7 +799,7 @@ Erster Besuch knapp zwei Monate vor dem ersten Lockdown (Stream aus dem Flugzeug
 
 ### Malta
 Stream am 7.6.18 mit Fähre, Mdina und Nationalfeiertag in Valletta.
-- 2018-06-29 · https://youtu.be/Kw387jcei5E?t=4 · live von der Fähre
+- 2018-06-29 · https://youtu.be/Kw387jcei5E?t=4 · live von der 25-minütigen Fähre von Gozo zur Hauptinsel Malta
 - 2018-06-29 · https://youtu.be/Kw387jcei5E?t=407 · Mdina, Drehort von Game of Thrones
 - 2018-06-29 · https://youtu.be/Kw387jcei5E?t=796 · Valletta, Nationalfeiertag
 
@@ -816,11 +816,11 @@ Stream am 7.6.18 mit Fähre, Mdina und Nationalfeiertag in Valletta.
 ## 2.16 Niederlande
 
 ### Amsterdam, Dinxperlo und Rotterdam
-Dinxperlo 2018 als Grenzort zu Bocholt. Amsterdam war schon 2019 geplant und kam 2022 mit Knossi („Knossis 2. Heimat“). Rotterdam 2024 zur TwitchCon.
+Dinxperlo 2018 als Grenzort zu Bocholt. Amsterdam kam 2022 mit Knossi („Knossis 2. Heimat“). Rotterdam 2024 zur TwitchCon.
 - 2018-06-19 · https://youtu.be/dETFBlka8cc?t=972 · Dinxperlo: Aldi Nord direkt an der Grenze
 - 2018-06-19 · https://youtu.be/i18ttNga9wE?t=8306 · Grenzstraße: links Deutschland, rechts Niederlande
 - 2018-06-19 · https://youtu.be/i18ttNga9wE?t=9064 · „Promis“ und Frikandel
-- 2019-02-05 · https://youtu.be/f5Xm8FcgHcM?t=583 · Plan „Komm, wir fahren nach Amsterdam“
+- 2019-02-05 · https://youtu.be/f5Xm8FcgHcM?t=583 · zwei Damen wollen „das Amsterdam-Lied singen“: „Das ist unser Urlaubsziel für nächstes Jahr.“
 - 2022-07-21 · https://youtu.be/UjbooTZ-VTk?t=158 · Amsterdam: Coffeeshop Greenhouse, Automatenrestaurant
 - 2024-07-24 · https://youtu.be/QtIUi7hYbXo?t=0 · TwitchCon Rotterdam, „ohne Ausschluss von der Messe“
 - insgesamt 11 Erwähnungen
@@ -840,11 +840,11 @@ Skandinavien-Tour im Januar 2024. Höhepunkte sind die Atlantikstraße, der Geir
 ## 2.18 Österreich
 
 ### Graz, Wien, Feldkirch und die Alpen
-Graz am 14.9.17 mit Shakegirl und Georg, Wien im Dezember 2018 (Naschmarkt-Abzocke, Prater). 2022 Gleitschirmfliegen und Weihnachtsmarkt Feldkirch mit Krampussen.
-- 2017-10-04 · https://youtu.be/0HELCCdt_1w?t=67 · Graz: Brunnen mit herausguckendem Kabel
-- 2017-11-07 · https://youtu.be/hsQVikM5sw8?t=1093 · der „Grazer Fleischautomat“ (Rückbezug in Gifhorn)
+Graz am 14.9.17 mit Shakegirl und Georg, Wien am 25.10.18 (Naschmarkt-Abzocke, Prater). 2022 Gleitschirmfliegen und Weihnachtsmarkt Feldkirch mit Krampussen.
+- 2017-10-04 · https://youtu.be/0HELCCdt_1w?t=67 · Graz: Brunnen mit herausguckendem Kabel, kommentiert „in so einer creepy Stimme, dass man gar nicht dahinter kommt, dass ich dahinter stecke“
+- 2017-11-07 · https://youtu.be/hsQVikM5sw8?t=1093 · „das ist nicht der Grazer Fleischautomat“: Rückbezug im Gifhorner Hotel, wo Adam sein heißgelaufenes Übertragungsgerät im Kühlschrank kühlt
 - 2018-12-04 · https://youtu.be/-h7CoEofYqk?t=65 · Wien: zwei Kilo Süßes statt einem eingepackt
-- 2018-12-04 · https://youtu.be/-h7CoEofYqk?t=1102 · Prater: Geisterbahn geschlossen
+- 2018-12-04 · https://youtu.be/-h7CoEofYqk?t=1102 · Prater: Kartbahn leer, in der Geisterbahn „Geisterschloss“ ist es stockdunkel: „Hauptsache ist Dunkelheit in HD.“
 - 2022-05-29 · https://youtu.be/Bo4WxVjRkkI?t=9 · Gleitschirmstart mit Blick auf Dachstein und Großglockner
 - 2022-12-19 · https://youtu.be/ynuKJTaPL-g?t=470 · Feldkirch: Krampusse
 - insgesamt 16 Erwähnungen
@@ -859,8 +859,8 @@ Krakau-Bonusstream Ende 2017 („teuerste Kutschfahrt ever“), Danzig am 16.11.
 - 2018-01-03 · https://youtu.be/M3eXZ3FXdUs?t=672 · Danzig: Neptunbrunnen, Adam geht vorbei
 - 2018-01-03 · https://youtu.be/M3eXZ3FXdUs?t=851 · Zuschauer fordern „ihre frische Portion BrunnenTV“
 - 2018-01-14 · https://youtu.be/RcP7Pqr78vY · Bahnstrecke Oświęcim–Krakau in der Holzklasse
-- 2018-03-11 · https://youtu.be/fssRLdvwYOA?t=142 · Oświęcim: die meisten Besucher kommen wegen des Lagers **[kein Gag]**
-- 2018-03-11 · https://youtu.be/fssRLdvwYOA?t=5484 · „Der Brunnenverein“ spendet 10 €
+- 2018-03-11 · https://youtu.be/fssRLdvwYOA?t=142 · Oświęcim: die meisten Besucher kommen wegen des Lagers **[kein Gag]** **[nicht fürs Spiel: Stream aus Oświęcim]**
+- 2018-03-11 · https://youtu.be/fssRLdvwYOA?t=5484 · „Der Brunnenverein“ spendet 10 € **[nicht fürs Spiel: Stream aus Oświęcim]**
 - insgesamt 34 Erwähnungen
 
 ## 2.20 Portugal
@@ -871,7 +871,7 @@ Oktober 2022 mit Reved („Das ist also die Insel von Unge!“) und Januar 2024 
 - 2022-10-15 · https://youtu.be/Sj7YzOXpNjc?t=660 · steilste Seilbahn, 30 € für 1,5 Minuten, „scam-betrugsmöglichkeiten auf madeira“
 - 2022-10-15 · https://youtu.be/Sj7YzOXpNjc?t=1175 · CR7-Museum
 - 2024-01-07 · https://youtu.be/aW3LTbZewEs?t=49 · Korbschlitten auf öffentlicher Straße, „Anarchie“
-- 2024-01-07 · https://youtu.be/aW3LTbZewEs?t=449 · „das erste Mal in meinem Leben auf einem Weihnachtsmarkt mit Hitze“
+- 2024-01-07 · https://youtu.be/aW3LTbZewEs?t=449 · „Das erste Mal in meinem Leben bin ich zur Weihnachtszeit oder jetzt kurz danach auf einem Markt, in dem eine Hitze ist.“
 - 2024-01-07 · https://youtu.be/aW3LTbZewEs?t=913 · „schöner Doppelbrunnen“
 - insgesamt 10 Erwähnungen
 
@@ -898,14 +898,14 @@ Skandinavien-Tour 2024.
 Jedes Jahr im Oktober 2022–2025 Hero Fest, „quasi die Gamescom der Schweiz“.
 - 2022-10-22 · https://youtu.be/7jWGNa7FQm0?t=7 · 2022: Hero Fest, Cosplay und Gaming
 - 2022-10-23 · https://youtu.be/kGGewwvJBLs?t=1047 · „BrunnenTV ist ein seriöses Format, die brauchen echte Brunnen“
-- 2023-10-23 · https://youtu.be/x76mW1qgVns?t=0 · 2023: Wiedersehen mit dem Veranstalter
+- 2023-10-23 · https://youtu.be/x76mW1qgVns?t=0 · 2023: erstes Treffen mit Dave, dem Chef der Comic-Con Freiburg: „Endlich sehen wir uns.“
 - 2025-10-10 · https://youtu.be/jrDdSK-KP8A?t=944 · 2025: UFO-Burger für 27 Franken
 - insgesamt 14 Erwähnungen
 
 ### Genf
 2019: „Wer spricht überhaupt Deutsch in Genf?!“ und eine illegal betretene Eisbahn.
 - 2019-06-14 · https://youtu.be/DJvHJpLwkvs?t=30 · McDonald's: meist nur Französisch
-- 2019-06-14 · https://youtu.be/DJvHJpLwkvs?t=660 · UNO-Viertel
+- 2019-06-14 · https://youtu.be/DJvHJpLwkvs?t=660 · offenbar ein Straßenbahndepot, das Adam als „Genfer Friedenskreis“ verkauft: „Hier machen die ganzen Bahnen Bubu.“
 - 2019-06-17 · https://youtu.be/ah46fxqavtk?t=2 · Eisbahn, Frage an den „Juristen“ im Chat
 
 ### Zürich, Rheinfall, Romanshorn und Kronberg (Alpentour 2022)
@@ -915,7 +915,7 @@ April 2022 mit dem Streaming-Tesla: Zürich mit Cynthia, Bootstour zum Rheinfall
 - 2022-04-19 · https://youtu.be/WR8rOduG4tA?t=50 · Rheinfall, „größter Wasserfall Europas“, Adam dachte, er sei größer
 - 2022-04-23 · https://youtu.be/3-VHUGBulVs?t=793 · SBB: Steckdosen Typ J, der Stecker passt nicht
 - 2022-04-23 · https://youtu.be/3-VHUGBulVs?t=956 · Sommerrodelbahn, „richtig asozial gekippt“
-- 2017-05-20 · https://youtu.be/Kj4ybwL1-0Y?t=7560 · 2017: Kreuzlingen, „Ich dachte, Schweiz ist Berge und Heidi“
+- 2017-05-20 · https://youtu.be/Kj4ybwL1-0Y?t=7560 · 2017: Kreuzlingen, die Schweiz hatte er sich „ganz anders vorgestellt“, mehr mit Bergen und Heidi
 - insgesamt 16 Erwähnungen
 
 ## 2.23 Spanien
@@ -1012,7 +1012,7 @@ Texas-Roadtrip im Frühjahr 2024: Houston Space Center, Walmart, Brenham, Ziplin
 Weihnachten 2015 grüßt Adam vom Toten Meer, wo Material für Januar bis April gedreht wird. Das Land wird nicht genannt. Angekündigt wurden für 2016 Pisa, Florenz, Tel Aviv, Jerusalem und Polen.
 - 2015-12-24 · https://youtu.be/3n14fD85WqY?t=0 · Weihnachtsgrüße vom Toten Meer
 - 2015-12-24 · https://youtu.be/3n14fD85WqY?t=18 · Ziele 2016: Pisa, Florenz, Tel Aviv, Jerusalem, Polen
-- 2017-01-05 · https://youtu.be/PpqstKuvs2g?t=30 · „Jede Show ein anderer Teil der Erde: Totes Meer, Los Angeles, Peking“
+- 2017-01-05 · https://youtu.be/PpqstKuvs2g?t=30 · Trailer: jede Show ein anderer Teil der Erde (Totes Meer, Hongkong, Los Angeles, Ankara, Peking)
 
 ---
 
@@ -1034,7 +1034,7 @@ Vom verfallenen Heide-Park 2017 über Ratanga Junction in Kapstadt bis zu Disney
 - 2018-01-23 · https://youtu.be/UpscqyLN138?t=12091 · Ratanga Junction: 1999 eröffnet, Flop
 - 2021-11-03 · https://youtu.be/bYba-jXPI6Q?t=0 · Freizeit-Land Geiselwind, Geisterhaus
 - 2023-10-03 · https://youtu.be/Bzil1ecri0A?t=0 · Europa-Park, Traumatica mit Knossi
-- 2024-02-08 · https://youtu.be/3xxKHPAClqY?t=182 · Kissimmee: fast verlassener Park, „der größte Freefall-Tower der Welt“
+- 2024-02-08 · https://youtu.be/3xxKHPAClqY?t=182 · Kissimmee: fast verlassener Park mit einem kleinen Freefall-Tower, über den Adam spottet
 - 2024-02-11 · https://youtu.be/0yXq7OvClrE?t=0 · Epcot, Test Track
 - 2025-10-20 · https://youtu.be/p1glF6yOXBY · Movie Park, Operation Enterprise mit Nici
 - 2025-10-30 · https://youtu.be/jJMREOaqysk?t=0 · Movie Park Halloween Horror Festival
@@ -1092,8 +1092,8 @@ Ab 2022 jedes Jahr, dazu ab 2024 die Gamescom LAN. Feste Orte sind „die legend
 ### Comic Cons, Anime- und Cosplay-Messen
 MAG-C Erfurt, DoKomi Düsseldorf, German Comic Con Dortmund, Comic Con Freiburg, Polaris Hamburg, Leipziger Buchmesse mit Manga-Hallen, dazu Anime-Messen in Berlin.
 - 2022-09-23 · https://youtu.be/WXz9liC7OtA?t=0 · 2022: Comic Con Freiburg
-- 2022-11-05 · https://youtu.be/wRWwTjtKUaw?t=0 · 2022: Anime-Messe in Berlin, gleiches Gelände wie die Venus
-- 2022-11-05 · https://youtu.be/wRWwTjtKUaw?t=487 · Butler-Café: Adam will sich von einer Tsundere „anbitchen lassen“
+- 2022-11-05 · https://youtu.be/wRWwTjtKUaw?t=0 · 2022: Messe „MEX“ in Berlin (Japan, Cosplay, Entertainment), gleiches Gelände wie die Venus
+- 2022-11-05 · https://youtu.be/wRWwTjtKUaw?t=487 · Host-Club, laut Team „genau das Gegenteil“ eines Maid-Cafés: Adam will sich von einer Tsundere „ein bisschen anbitchen lassen“
 - 2023-02-12 · https://youtu.be/TRqT3vSdwxg?t=237 · MAG-C: Maid-Café
 - 2023-12-08 · https://youtu.be/Rk8wBt3yK2A?t=0 · Comic Con Dortmund: alle Lose kaufen
 - 2024-03-02 · https://youtu.be/7Gos6aPOktI?t=786 · MAG-C 2024: „die verlassensten Stände“
@@ -1117,7 +1117,7 @@ Grüne Woche (2025, 2026 mit Bürstenfrau und BrunnenTV-Spezial), Haus-Garten-Fr
 Ab 2022 Festivalsommer: Natural High, Rock am Ring, Splash, Parookaville, San Hejmo, Airbeat One, Lollapalooza, Wacken, Deichbrand und ein Festival ohne Bands. Typisch sind Camping-Rundgänge und Festival-Supermärkte.
 - 2022-07-15 · https://youtu.be/uVCZlG6ZH1w?t=99 · 2022: Natural High (Festival ohne Alkohol)
 - 2023-06-09 · https://youtu.be/bpzrwyqJ38g?t=443 · Rock am Ring: Festival-Lidl bis 4 Uhr
-- 2023-07-03 · https://youtu.be/Pqn6IuXgWUw?t=374 · Splash: „das ist mein Splash gewesen“
+- 2023-07-03 · https://youtu.be/Pqn6IuXgWUw?t=374 · Splash: Wand mit alten Plakaten seit 1998, „guck mal, das ist mal ein Splash gewesen“
 - 2023-07-29 · https://youtu.be/l64exJ41IIU?t=1268 · Parookaville: Festival auf der Landebahn von Weeze
 - 2023-08-24 · https://youtu.be/gfpDB6KsCCs?t=378 · Airbeat One: Bühne als 1:1-Brandenburger-Tor
 - 2023-09-18 · https://youtu.be/MgUPK4Bo2OQ?t=0 · Lollapalooza Berlin
@@ -1177,16 +1177,19 @@ Wenige, aber typische Stellen: Autobahnanschlüsse als Ortsmerkmal, Autofahren i
 BrunnenTV ist der wichtigste Running Gag rund um Orte. Adam kommentiert einen Brunnen mit verstellter „Krimi-Stimme“, ist selbst nicht im Bild, und Zuschauer schneiden die Sequenz aus und laden sie auf einen eigenen YouTube-Kanal „BrunnenTV“. Die Figur hinter der Stimme heißt Herr Schönbrunn (auch Schönbrun, Schönnbrun geschrieben). Ihr Lieblingssatz ist „Schöner Brunnen“. Nach einem großen Finale 2018 erklärt Adam das Format für beendet. Es kommt aber immer wieder zurück, bis zur „Special-Grüne-Woche-Edition“ 2026.
 
 ### BrunnenTV – Entstehung und Prinzip
-Erste Vorläufer gibt es schon 2015 in Montpellier und im Mai 2017 in Augsburg. In Bad Godesberg (Stream 11.5.17) sagt Adam ausdrücklich, er habe gehofft, jemand lade den Brunnen-Ausschnitt auf einen Kanal „BrunnenTV“ hoch, „aber es hat keiner gemacht“. Deshalb ruft er das „zweite Video zu BrunnenTV“ aus. Konstanz zählt er als dritte Folge, Ravensburg als „ich glaube fünfte“. Das Prinzip erklärt er danach in fast jedem Stream neu: Brunnen ansagen, komische Stimme, nur der Brunnen im Bild, „findige Zuschauer“ schneiden aus. **Widerspruch in der Zählung:** In Landshut nennt der Befund den Take an der Mühleninsel „ersten BrunnenTV-Take“, gemeint ist wohl der erste in diesem Stream.
+Erste Vorläufer gibt es schon 2015 in Montpellier und im Mai 2017 in Augsburg („Schöner Brunnen, spritzt hoch, spritzt hoch.“). In Bad Godesberg (Stream 11.5.17) sagt Adam ausdrücklich, er habe gehofft, jemand lade den Brunnen-Ausschnitt auf einen Kanal „BrunnenTV“ hoch, „aber es hat keiner gemacht“. Deshalb ruft er das „zweite Video zu BrunnenTV“ aus. Konstanz zählt er als dritte Folge, Ravensburg als „ich glaube fünfte“. Das Prinzip erklärt er danach in fast jedem Stream neu: Brunnen ansagen, komische Stimme, nur der Brunnen im Bild, „findige Zuschauer“ schneiden aus. **Widerspruch in der Zählung:** In Landshut nennt der Befund den Take an der Mühleninsel „ersten BrunnenTV-Take“, gemeint ist wohl der erste in diesem Stream.
 - 2015-05-12 · https://youtu.be/5LuiPJK5fo4?t=456 · 2015 Montpellier: „Ah, warte, da ist ein Brunnen“ (Vorläufer)
-- 2017-05-06 · https://youtu.be/g9CFsU0o6gQ?t=484 · Augsburg 4.5.17: Brunnen-Moment „schönbronn“
+- 2017-05-06 · https://youtu.be/g9CFsU0o6gQ?t=484 · Augsburg 4.5.17: „Schöner Brunnen, spritzt hoch, spritzt hoch.“ (offenbar die allererste BrunnenTV-Ansage)
 - 2017-05-14 · https://youtu.be/DzLLyDbcqIA?t=5583 · Bad Godesberg: „Willkommen im zweiten Video zu BrunnenTV“
+- 2017-05-14 · https://youtu.be/DzLLyDbcqIA?t=5612 · Bad Godesberg: die ganze zweite Folge dauert eine Viertelminute, Schluss mit „Schöner Brunnen.“
 - 2017-05-20 · https://youtu.be/Kj4ybwL1-0Y?t=1939 · Konstanz: „Wir sammeln die tragikomischsten Brunnen“, „3, 2, 1, willkommen zu BrunnenTV“
 - 2017-05-28 · https://youtu.be/EDj1s8gKIN8?t=10632 · Ravensburg: „keiner weiß, wer dahinter steckt“, Adam nie im Bild
 - 2017-07-25 · https://youtu.be/XPobwL75B_Q?t=1142 · Landshut: „BrunnenTV, mein Lieblings-YouTube-Kanal noch vor SkylineTV“
 - 2017-08-03 · https://youtu.be/pybrIitrUk8?t=13381 · Stuttgart: „Jeder, der einfach auf BrunnenTV stößt, denkt sich: What the fuck?“
-- 2018-03-11 · https://youtu.be/fssRLdvwYOA?t=5484 · Oświęcim: „das gäbe es längst nicht mehr, wenn es nicht den Rückhalt der Live-Community gäbe“
-- insgesamt rund 45 Erklärungen und Takes
+- 2018-03-11 · https://youtu.be/fssRLdvwYOA?t=5484 · Oświęcim: „das gäbe es längst nicht mehr, wenn es nicht den Rückhalt der Live-Community gäbe“ **[nicht fürs Spiel: Stream aus Oświęcim]**
+- 2017-12-02 · https://youtu.be/jn-wmgW15JA?t=3011 · Berchtesgaden: Adam verrät den Trick, „und dadurch dass man mich nicht sieht kann man nicht zuordnen dass es von mir ist“; Einwand: „wie kannst du ein Insider sein, wenn du es erklärst“
+- 2018-01-05 · https://youtu.be/dEbgyKT-xbo?t=11607 · Danzig: noch eine Erklärung „für alle, die jetzt zum ersten Mal einschalten, weil sie sonst immer ProSieben gucken und mich dort vermisst haben“
+- insgesamt rund 50 Erklärungen und Takes
 
 ### Der Kanal „BrunnenTV“ und die Zuschauer, die ihn führen
 Der Kanal wurde von Zuschauern geführt. Genannt wird vor allem Bimbam bzw. „Bim Bam“. Im August 2017 hat der Kanal „knapp 100“ Abonnenten und wird als „unser Trollkanal“ bezeichnet. Adam betont, er habe damit nichts zu tun. Zuschauer fordern ihre Portion BrunnenTV ein, auch wenn Adam einen Brunnen übergehen will.
@@ -1198,19 +1201,28 @@ Der Kanal wurde von Zuschauern geführt. Genannt wird vor allem Bimbam bzw. „B
 - 2017-12-02 · https://youtu.be/7eHTOjdFKI0?t=720 · Abschlussvideo zu BrunnenTV von Zuschauer „Bim Bam“
 - 2018-01-03 · https://youtu.be/M3eXZ3FXdUs?t=851 · Danzig: Zuschauer fordern „ihre frische Portion BrunnenTV“
 - 2018-09-22 · https://youtu.be/K-63iuFbHcc?t=987 · Trier: Zuschauer haben den Brunnen unter „Trier“ angegeben
-- insgesamt 16 Erwähnungen
+- 2017-05-14 · https://youtu.be/DzLLyDbcqIA?t=7297 · eine halbe Stunde nach Adams Aufruf schreibt im Chat jemand namens BrunnenTV: „ja, unsere Arbeit hat Früchte getragen, sehr schön“, Adam will ihn „bei YouTube finden und abonnieren“
+- 2017-06-18 · https://youtu.be/xiTq20NvYaM?t=8527 · Buxtehude: Vivi hält BrunnenTV für einen Scherz, Adam bietet ihr mitten auf dem Platz den Gegenbeweis samt Hotspot an
+- 2017-11-08 · https://youtu.be/9gUbPeF9DaI?t=11038 · Ersatzstream in Osthessen: Adam vertont live einen Brunnenclip von BimBam, den er nie gesehen hat; „ich kann mich da jetzt überhaupt gar nicht vorbereiten“
+- 2017-11-08 · https://youtu.be/9gUbPeF9DaI?t=13865 · danach will er Brunnen lieber wieder selbst besuchen, „damit das nicht zur Gewohnheit wird, dass ich irgendwelche Pseudo-Brunnenaufnahmen synchronisieren muss“
+- insgesamt 20 Erwähnungen
 
 ### Herr Schönbrunn – die Figur hinter der Stimme
-Die Brunnenstimme gehört zu einer Figur, die in den Transkripten „Schönbrunn“, „Schönbrun“ oder „Schönnbrun“ heißt. Malte macht sie im November 2017 nach („Ich bin der Schönbrunn und bin gut drauf“). In Kapstadt verwechselt jemand einen Wachmann mit ihm, und eine Spende für „Schöner Brunnen“ klärt Adam auf: „Hey, die Stimme habe ich doch gar nicht nachgemacht.“ 2023 führt Adam die Stimme Synchronsprechern vor. 2026 tritt „Herr Schönnbrun“ in der Grüne-Woche-Edition auf.
-- 2017-05-06 · https://youtu.be/g9CFsU0o6gQ?t=484 · Augsburg: „schönbronn“
-- 2017-12-24 · https://youtu.be/H-UyQWIEqDo?t=1107 · Malte: „Ich bin der Schönbrunn und bin gut drauf.“
+Die Brunnenstimme gehört zu einer Figur, die in den Transkripten „Schönbrunn“, „Schönbrun“ oder „Schönnbrun“ heißt. Malte macht sie im November 2017 nach („ich bin der Schönbrunnen und bin heute gut drauf“). In Kapstadt verwechselt jemand einen Wachmann mit ihm, und eine Spende für „Schöner Brunnen“ klärt Adam auf: „Hey, die Stimme habe ich doch gar nicht nachgemacht.“ 2023 führt Adam die Stimme Synchronsprechern vor. 2026 tritt „Herr Schönnbrun“ in der Grüne-Woche-Edition auf.
+- 2017-05-06 · https://youtu.be/g9CFsU0o6gQ?t=484 · Augsburg: „Schöner Brunnen, spritzt hoch, spritzt hoch.“
+- 2017-12-24 · https://youtu.be/H-UyQWIEqDo?t=1107 · Malte kommentiert einen abgeschalteten Steinbrunnen („Schön, schöner Stein!“), auf Chatwunsch als „Adam-Version“: „ich bin der Schönbrunnen und bin heute gut drauf.“
 - 2018-01-23 · https://youtu.be/UpscqyLN138?t=10452 · Kapstadt: „Der Schönbrun ist nicht so grün“
 - 2018-01-23 · https://youtu.be/UpscqyLN138?t=12202 · Spende „Schöner Brunnen“, es gibt auch einen Ort Schönbrunn in Baden
-- 2017-08-23 · https://youtu.be/dlHhuuqDtjI?t=7913 · Gelbensande: „nicht ganz die BrunnenTV-Stimme, aber schon sehr nahe“
+- 2017-08-23 · https://youtu.be/dlHhuuqDtjI?t=7913 · Gelbensande: „Es ist nicht ganz die BrunnenTV-Stimme, aber es ist schon sehr in die Richtung.“
 - 2017-07-25 · https://youtu.be/XPobwL75B_Q?t=7000 · Landshut: Spielzeugkrebs, „Das ist ja die BrunnenTV-Stimme!“
 - 2023-10-02 · https://youtu.be/MxbZsz6V8Lo?t=1192 · 2023 Video Days: Synchronsprecher geben der Brunnenstimme „zehn von zehn“
 - 2026-01-24 · https://youtu.be/im9BUIO-bAs?t=1389 · 2026: Herr-Schönnbrun-Stimme an einem mobilen Zimmerbrunnen
-- insgesamt 9 Erwähnungen
+- 2017-12-02 · https://youtu.be/jn-wmgW15JA?t=17212 · Berchtesgaden: Bim Bam hat ein Lied vom Herrn Schönbrunn geschrieben, „es wollte auf die Welt, habe ich im Nachhinein fast das Gefühl“
+- 2017-12-02 · https://youtu.be/jn-wmgW15JA?t=17633 · das Lied soll auf BrunnenTV laufen, „weil die Leute da noch denken, der Typ hat das selbst gemacht. Der Herr Schönbrunn.“
+- 2017-10-04 · https://youtu.be/Hy8dqfKvJkU?t=1014 · Graz: Shakegirl filmt den Brunnensprecher offenbar bei der Arbeit, „Oh ja, da sieht man, mit welchem Enthusiasmus ich das immer mache.“ – „Er macht mir Angst.“
+- 2024-06-26 · https://youtu.be/WKf7t7L58ug?t=672 · Berlin 2024: Warnung an Isa, „Schreck dich nicht über meine creepy Stimme.“ … „Das ist normal, das mache ich seit Jahren so. Das ist auch kein Grund, sich zu schämen.“
+- 2026-09-02 · https://youtu.be/bRmQVkJgmsk?t=1522 · Gamescom 2026: Ein Standbetreuer bewegt zur Brunnenstimme die Lippen, „Endlich habt ihr ein Gesicht zu mir.“
+- insgesamt 14 Erwähnungen
 
 ### „Schöner Brunnen!“ – der Satz
 Der Standardsatz der Figur. Er ist so fest, dass er in Transkripten verhört wird („schöner Mund“) und Adam ihn auch an Hundebrunnen, Doppelbrunnen und digitalen Brunnen sagt.
@@ -1222,7 +1234,10 @@ Der Standardsatz der Figur. Er ist so fest, dass er in Transkripten verhört wir
 - 2025-06-01 · https://youtu.be/scseaZ5VoeQ?t=827 · Jerewan: im Transkript „schöner Mund“
 - 2023-10-10 · https://youtu.be/_XBW3Q8vrkQ?t=470 · Maker Faire: „schöner Brunnen“, verhört als „schöner Mund“
 - 2026-09-02 · https://youtu.be/bRmQVkJgmsk?t=1489 · Gamescom 2026: „Hier schöpft man das Wasser noch direkt. Gute Qualität. Tolles Wasser.“
-- insgesamt 15 Erwähnungen
+- 2024-03-14 · https://youtu.be/Ww0mdnYFp9E?t=764 · New York, Chelsea Market: „Willkommen am Brunnen im Haus. Schöner Brunnen.“ (Whisper hört jedes Mal „Mund“)
+- 2018-06-29 · https://youtu.be/Kw387jcei5E?t=1210 · Valletta 2018: „Willkommen bei BrunnenTV. Das ist so ein schöner Brunnen.“
+- 2024-01-12 · https://youtu.be/XRwjv__9TuI?t=7073 · Stavanger: Adam als Kreuzfahrturlauber, „Leute, ich bin auch mit der Margret angereist.“ … „Einen schönen Brunnen!“
+- insgesamt 18 Erwähnungen
 
 ### Das Staffelfinale am Schönen Brunnen in Nürnberg
 Am „Schönen Brunnen“ auf dem Nürnberger Hauptmarkt (Stream 1.2.18) „gibt der Brunnen Adams erfundenem Charakter den Rest“. Die Figur hält einen Monolog über die lange Suche nach dem einen Brunnen, der sie verzaubert, „die große Liebe“. Zum ersten Mal sagen alle Leute: „Ja, schöner Brunnen.“ In Ludwigsburg nennt Adam das „das große Staffelfinale“.
@@ -1230,6 +1245,10 @@ Am „Schönen Brunnen“ auf dem Nürnberger Hauptmarkt (Stream 1.2.18) „gibt
 - 2018-03-19 · https://youtu.be/yrzbjK958EI?t=187 · Goldener Ring im Gitter, Legende vom Lehrling
 - 2018-03-19 · https://youtu.be/yrzbjK958EI?t=341 · der Monolog, „wirklich, wirklich, wirklich …“
 - 2018-03-20 · https://youtu.be/lO2fVi53ztY?t=6504 · Ludwigsburg: „das große Staffelfinale“
+- 2018-02-02 · https://youtu.be/15dMc9rcCLo?t=2525 · Vollaufzeichnung: Der Ring soll Glück bringen oder schwanger machen, „Ja, wie funktioniert das biologisch?“ – „Das ist schwierig zu erzählen.“
+- 2018-02-02 · https://youtu.be/15dMc9rcCLo?t=3045 · Chatfrage zur Legende: „War die Tochter heiß?“ Wer einen Ring so perfekt schmiedet, dass nicht mal der Meister die Naht sieht: „dann war sie heiß.“
+- 2018-02-02 · https://youtu.be/15dMc9rcCLo?t=3276 · Adam will zum Ring hochklettern: „Rollt mit eurem Koffer einfach weiter, denn ich muss hier illegale Sachen machen.“
+- 2018-02-02 · https://youtu.be/15dMc9rcCLo?t=3629 · Bilanz von Guide Florian: Eine Marktfrau habe „in 50 Jahren Marktgeschichte noch nicht so was erlebt“; man solle künftig „nur noch die Leute“ filmen
 
 ### Brunnen-Mutproben und Chat-Gebote
 Der Chat bietet Geld dafür, dass Adam in einen Brunnen springt, daraus trinkt oder den Kopf hineinsteckt. Adam lehnt am Anfang ab, weil er sonst krank werde und „nächste Woche keinen Stream“ mache. Später trinkt er trotzdem: in Bocholt mit Übelkeit, in Basel mit nassem Maul. In Mainz steigt er barfuß hinein, in Koblenz lässt er sich vom Spuckbrunnen treffen.
@@ -1238,10 +1257,16 @@ Der Chat bietet Geld dafür, dass Adam in einen Brunnen springt, daraus trinkt o
 - 2017-05-20 · https://youtu.be/Kj4ybwL1-0Y?t=11746 · Konstanz: 5 € „dafür, dass du jetzt aus dem Brunnen trinkst“
 - 2017-07-25 · https://youtu.be/XPobwL75B_Q?t=1206 · Landshut: 6 €, wenn Adam in den Brunnen steigt
 - 2018-05-01 · https://youtu.be/RaxZ46YXOaU?t=5849 · Mainz: „Alles außer Wasser ist Lava“, barfuß in den Brunnen
+- 2018-05-01 · https://youtu.be/RaxZ46YXOaU?t=5960 · Mainz: nach dem Fußbad einhändig in die Schuhe, „Nachher muss halt die S-Bahn dran glauben.“
 - 2018-06-19 · https://youtu.be/i18ttNga9wE?t=6937 · Bocholt: trinkt, „Deutschland hat sehr sauberes Grundwasser“, danach Übelkeit, Spende 65 €
 - 2018-06-25 · https://youtu.be/GRBA3CXbrhk?t=6890 · Koblenz: Spuckbrunnen trotz Pinkel-Warnung, „wie schmeckt Urin in Koblenz?“
 - 2025-07-23 · https://youtu.be/lbItN-BYlKE?t=1668 · Basel 2025: „Jeder Schluck entspricht im Restaurant 3 Franken“
-- insgesamt 16 Erwähnungen
+- 2017-09-22 · https://youtu.be/AFPJAWJTuzs?t=5814 · Wilhelmshaven: 100 Euro fürs Hochklettern am Tidebrunnen? Adams Regel: „erstmal schicken und dann wird da sowieso nichts geschickt.“
+- 2018-05-20 · https://youtu.be/CcC1Kzms8r4?t=2447 · Magdeburg: Soll Adam durch den Brunnen rennen? „Also, ich habe jetzt nur nachgedacht.“ – „Du hast laut nachgedacht.“
+- 2018-05-20 · https://youtu.be/CcC1Kzms8r4?t=2939 · kurz danach: „Ja, irgendwie ist meine Hose halb nass.“ – „Ja, ich frag mich nur warum.“
+- 2021-10-14 · https://youtu.be/yRfbcfxJWC4?t=63 · 2021: Ein Kind schimpft offenbar über Adams Füße im Brunnen: „Mit der Stinkefuße das Wasser!“
+- 2018-06-24 · https://youtu.be/SrPchdojOIc?t=914 · Koblenz: Niemand will mit Adam reden, „rieche ich vielleicht ein bisschen nach Urin, weil ich war vorhin in einem Brunnen drin“
+- insgesamt 22 Erwähnungen
 
 ### Geld in den Brunnen
 Münzwürfe sind ein eigener Strang. Bremens Gast spottet über Leute, die Geldscheine in Brunnen versenken. Adam erzählt, er habe „bestimmt zweimal im Leben“ Geld in einen Brunnen geworfen, in London sogar Scheine. In Rom wirft er trotz „sonst steigt der Meeresspiegel“, und 2026 auf der Grüne Woche lässt er den Chat Wünsche nennen.
@@ -1249,6 +1274,7 @@ Münzwürfe sind ein eigener Strang. Bremens Gast spottet über Leute, die Gelds
 - 2017-09-22 · https://youtu.be/CwcATwClfWg?t=8833 · Bamberg: „Stein in den Brunnen werfen“ als SkylineTV-Klassiker
 - 2018-03-20 · https://youtu.be/lO2fVi53ztY?t=7911 · „Bestimmt zweimal in meinem Leben, zum Beispiel in London, manchmal sogar ganze Scheine.“
 - 2022-12-02 · https://youtu.be/b2Pq4dgkSMg?t=1038 · Rom: „Ich schmeiße nie Münzen in Gewässer, weil sonst der Meeresspiegel steigt“
+- 2022-12-02 · https://youtu.be/b2Pq4dgkSMg?t=1064 · Rom: Adam zeigt vor dem Münzwurf seine SkylineTV-LIVE-Münze herum: „Das ist eine 0-Cent-Münze, oder?“
 - 2024-06-26 · https://youtu.be/WKf7t7L58ug?t=689 · Berlin 2024: „das gehört jetzt der Stadt Berlin“ – „ich bin die Stadt Berlin“
 - 2026-01-24 · https://youtu.be/im9BUIO-bAs?t=1441 · 2026: Münze geht nicht unter, Adam schaltet den Brunnen versehentlich aus
 
@@ -1256,13 +1282,16 @@ Münzwürfe sind ein eigener Strang. Bremens Gast spottet über Leute, die Gelds
 Oft ist der Brunnen abgeschaltet, abgesperrt oder ohne Wasser. Das wird selbst zum Gag: Im Winter werden Brunnen abgestellt, in Kapstadt fehlt Wasser, in Bern sagt Adam „BrunnenTV ist ein seriöses Format, die brauchen echte Brunnen“.
 - 2017-09-22 · https://youtu.be/CwcATwClfWg?t=8701 · Bamberg: Sprachstudio, im Winter werden die Brunnen abgeschaltet, BrunnenTV soll trotzdem weitergehen
 - 2017-12-24 · https://youtu.be/H-UyQWIEqDo?t=589 · Augsburg: auch Maltes zweiter Brunnen ist aus
+- 2017-12-24 · https://youtu.be/hVvaesQ4uh0?t=11864 · Augsburg: „Wir können durchaus zum Univiertel fahren, zu dem Brunnen, der auch aus ist“ – „Aber die Frage ist, was machen wir dann?“
 - 2018-01-09 · https://youtu.be/WfpILV84dy0?t=1009 · Lahnstein: Münzbrunnen ausgeschaltet, Zuschauer verlangen trotzdem ihren Ausschnitt
-- 2018-03-11 · https://youtu.be/fssRLdvwYOA?t=4962 · Oświęcim: „bei abgesperrtem Brunnen kann man gar kein BrunnenTV machen“
+- 2018-03-11 · https://youtu.be/fssRLdvwYOA?t=4962 · Oświęcim: „bei abgesperrtem Brunnen kann man gar kein BrunnenTV machen“ **[nicht fürs Spiel: Stream aus Oświęcim]**
 - 2018-01-23 · https://youtu.be/UpscqyLN138?t=2629 · Kapstadt: „Ein Brunnen ohne Wasser“
 - 2022-10-23 · https://youtu.be/kGGewwvJBLs?t=1047 · Bern: „BrunnenTV ist ein seriöses Format, die brauchen echte Brunnen“
 - 2025-03-25 · https://youtu.be/t0DozIeITSU?t=1044 · Hameln 2025: erleichtert, weil der Brunnen „nicht aktiv“ ist
 - 2025-06-01 · https://youtu.be/scseaZ5VoeQ?t=1640 · Jerewan: „da ist noch nicht mal mehr Wasser drin“
-- insgesamt 14 Erwähnungen
+- 2018-03-06 · https://youtu.be/uhSYD9Nwb7w?t=15689 · Dudweiler: Der Brunnen bei der Brunnenapotheke ist abgestellt, Adam probt trotzdem die Stimme: „Gruseliger Ton, meint gerade jemand.“
+- 2018-02-02 · https://youtu.be/15dMc9rcCLo?t=9350 · Nürnberg: Rundgang um das trockene Ehekarussell, „Das Umwerben oder so. Oder das Tanzen auf einem riesigen Maiskolben.“
+- insgesamt 17 Erwähnungen
 
 ### Achseln und Lieblingsbrunnen
 Im Spätsommer 2017 hat Adam einen „Lieblingsbrunnen“: „der mit den schönen Achseln der Mädchen“. Gemeint ist wohl eine Brunnenfigur mit erhobenen Armen, der Bezug zu Lüneburg ist im Befund vermerkt.
@@ -1271,24 +1300,29 @@ Im Spätsommer 2017 hat Adam einen „Lieblingsbrunnen“: „der mit den schön
 - 2017-09-22 · https://youtu.be/myxxHMXZPEg?t=578 · Wilhelmshaven: „die haben ihre Arme hoch und ich gucke schon da – die Achseln“
 
 ### Das Ende von BrunnenTV – und die Rückkehr
-Schon im Mai 2018 klagt Adam, er habe BrunnenTV „10 000 mal gemacht mit dieser kranken Stimme, die mich komplett heiser macht“. Im Bocholt-Stream ist es „doch schon längst durch“, und der Versuch auf Niederländisch scheitert. Danach kommt das Format immer wieder als Rückblende zurück. 2024 sagt Adam, ein bekannter Streamer (laut Befund vermutlich Papaplatte) habe „BrunnenTV wieder populär gemacht“, und er denkt an ein Revival. Ab 2025 verspricht er „die brunnaktive Zeit“.
+Schon im April 2018 klagt Adam, er habe BrunnenTV „10 000 mal gemacht mit dieser kranken Stimme, die mich komplett heiser macht“. Im Bocholt-Stream ist es „doch schon längst durch“, und der Versuch auf Niederländisch scheitert. Danach kommt das Format immer wieder als Rückblende zurück. 2024 sagt Adam, ein bekannter Streamer (laut Befund vermutlich Papaplatte) habe „BrunnenTV wieder populär gemacht“, und er denkt an ein Revival. Ab 2025 verspricht er „die brunnaktive Zeit“.
 - 2018-05-01 · https://youtu.be/RaxZ46YXOaU?t=2122 · Mainz: „10 000 mal gemacht mit dieser kranken Stimme“, „die meisten verstehen noch nicht mal, was dahinter steckt“
+- 2018-05-01 · https://youtu.be/RaxZ46YXOaU?t=2177 · Mainz: „Es ist nur noch ein Wort im Chat und das ist Brunnen.“ Also Sparmodus: „Ich bin entschuldigt, weil ich bin erkältet gewesen“
 - 2018-06-19 · https://youtu.be/i18ttNga9wE?t=13641 · Bocholt: „das ist doch schon längst durch“
 - 2018-06-19 · https://youtu.be/i18ttNga9wE?t=14140 · BrunnenTV auf Niederländisch: „Es ist das erste Mal, dass es nicht geklappt hat … ich habe versagt.“
 - 2024-03-24 · https://youtu.be/d4tPwPF9q9k?t=660 · Houston: „Brunnen TV ist immer ausgerichtet auf authentische Berichterstattung.“
-- 2024-06-30 · https://youtu.be/fY5BlgRN4Mk?t=32 · Elon erinnert sich an „BrunnenTV-Feuerwerk bei 100 Zuschauern“
+- 2024-06-30 · https://youtu.be/fY5BlgRN4Mk?t=32 · Stammzuschauer Elten erinnert sich an „BrunnenTV-Feuerwerk bei 100 Zuschauern“
 - 2024-09-12 · https://youtu.be/dxQ0-CeHdpg?t=663 · ein Streamer habe „BrunnenTV wieder populär gemacht“
 - 2025-03-25 · https://youtu.be/t0DozIeITSU?t=1044 · „Der Sommer beginnt und damit auch die brunnaktive Zeit“
 - 2026-01-24 · https://youtu.be/im9BUIO-bAs?t=1389 · 2026: „Special-Grüne-Woche-Edition BrunnenTV“
-- insgesamt 14 Erwähnungen
+- 2026-09-02 · https://youtu.be/bRmQVkJgmsk?t=1522 · Gamescom 2026: BrunnenTV mit Leihgesicht, „Das hat fast geklappt auch mit der Lippenbewegung.“ – „Das war ich ja.“
+- insgesamt 16 Erwähnungen
 
 ### Verzeichnis: alle Brunnen-Erwähnungen nach Ort
-Jede Brunnen-Zeile der Eingangsdatei, nach Ort alphabetisch (ohne Land: Deutschland).
-- 2017-05-06 · https://youtu.be/g9CFsU0o6gQ?t=484 · Augsburg (Mai 2017): Brunnen-Moment „schönbronn“
+Jede Brunnen-Zeile der ersten Lesung und die Brunnen-Funde der zweiten (Dezember 2026), nach Ort alphabetisch (ohne Land: Deutschland).
+- 2017-05-06 · https://youtu.be/g9CFsU0o6gQ?t=484 · Augsburg (Mai 2017): „Schöner Brunnen, spritzt hoch, spritzt hoch.“
 - 2017-12-24 · https://youtu.be/H-UyQWIEqDo?t=208 · Augsburg (Nov. 2017): Malte erzählt vom Brunnen, der damals aus war
 - 2017-12-24 · https://youtu.be/H-UyQWIEqDo?t=589 · Augsburg: Maltes Brunnen in den Gässchen ist aus, er wollte selbst eine Parodie drehen
 - 2017-12-24 · https://youtu.be/H-UyQWIEqDo?t=1107 · Augsburg: Steinbrunnen, Malte als Schönbrunn
+- 2017-12-24 · https://youtu.be/hVvaesQ4uh0?t=11600 · Augsburg (Nov. 2017): nachts am Brunnen im Wohngebiet, „Die brechen bestimmt ein. So, lass mal hier weg.“
+- 2017-12-24 · https://youtu.be/hVvaesQ4uh0?t=20979 · Augsburg (Nov. 2017): in einer Viertelstunde fährt der Zug, der Chat schreibt „Brunnen, Brunnen, Brunnen.“
 - 2017-05-14 · https://youtu.be/DzLLyDbcqIA?t=5583 · Bad Godesberg (2017): zweites BrunnenTV-Video
+- 2017-05-14 · https://youtu.be/DzLLyDbcqIA?t=7297 · Bad Godesberg (2017): im Chat meldet sich jemand namens BrunnenTV
 - 2025-03-09 · https://youtu.be/vi9jLkqra8A?t=522 · Bad Godesberg (2025): der „kaputte Brunnen“ am Bahnhof
 - 2017-08-13 · https://youtu.be/M79r0QA5ZJU?t=5145 · Bad Kreuznach: „Du bist noch an einem Brunnen vorbei“
 - 2017-08-13 · https://youtu.be/M79r0QA5ZJU?t=7268 · Bad Kreuznach: BrunnenTV-Erklärung vor 283 Zuschauern
@@ -1306,41 +1340,55 @@ Jede Brunnen-Zeile der Eingangsdatei, nach Ort alphabetisch (ohne Land: Deutschl
 - 2017-12-02 · https://youtu.be/7eHTOjdFKI0?t=240 · Berchtesgaden: Mutter mit Kind, die Wasser ausschüttet, „statt ihrer mütterlichen Pflicht nachzukommen“
 - 2017-12-02 · https://youtu.be/7eHTOjdFKI0?t=257 · Berchtesgaden: zweiter Brunnen, Wasserdruck „einfach zu viel“
 - 2017-12-02 · https://youtu.be/7eHTOjdFKI0?t=720 · Berchtesgaden: Abschlussvideo von Bim Bam
+- 2017-12-02 · https://youtu.be/jn-wmgW15JA?t=3011 · Berchtesgaden: Marktbrunnen, der Trick hinter BrunnenTV
+- 2017-12-02 · https://youtu.be/jn-wmgW15JA?t=3575 · Berchtesgaden: Darf man die Brunnenfigur filmen? „ich muss die mutter fragen die mutter ist aber abgewendet“
+- 2017-12-02 · https://youtu.be/jn-wmgW15JA?t=4706 · Berchtesgaden: „Lautes Brunnengeräusch, aber man weiß nicht wo.“
+- 2017-12-02 · https://youtu.be/jn-wmgW15JA?t=17212 · Berchtesgaden: Bim Bams Lied vom Herrn Schönbrunn
 - 2024-06-26 · https://youtu.be/WKf7t7L58ug?t=689 · Berlin (2024): Brunnen am Alexanderplatz, Münzen
+- 2024-06-26 · https://youtu.be/WKf7t7L58ug?t=672 · Berlin (2024): „Meine Community lässt mich sonst nicht in Ruhe.“
 - 2022-10-23 · https://youtu.be/kGGewwvJBLs?t=1047 · Bern: Brunnen nicht aktiv, „seriöses Format“
 - 2025-10-10 · https://youtu.be/jrDdSK-KP8A?t=1264 · Bern (2025): Redewendung „Das Kind ist in den Brunnen gefallen“
-- 2018-04-01 · https://youtu.be/Lj-wsEu6bNQ?t=78 · Bielefeld: Schwarze-Brunnen-Straße ohne Brunnen
+- 2018-04-01 · https://youtu.be/Lj-wsEu6bNQ?t=78 · Bielefeld: „die Brunnenstraße hat gar keinen Brunnen“
 - 2018-04-01 · https://youtu.be/Lj-wsEu6bNQ?t=540 · Bielefeld: witziger Brunnen, leider aus
 - 2018-06-19 · https://youtu.be/i18ttNga9wE?t=3305 · Bocholt: Wasserobjekt „auf den Sand gesetzt“
 - 2018-06-19 · https://youtu.be/i18ttNga9wE?t=6937 · Bocholt: aus dem Brunnen getrunken
+- 2018-06-19 · https://youtu.be/dETFBlka8cc?t=757 · Bocholt (Zusammenfassung): „Meinst du, es heulen wieder Leute rum, wenn ich jetzt hier was trinke?“
 - 2018-06-19 · https://youtu.be/i18ttNga9wE?t=13641 · Bocholt: „das ist doch schon längst durch“
 - 2018-06-19 · https://youtu.be/i18ttNga9wE?t=14106 · Bocholt: Erklärung, „vor ein paar Monaten diese Zeit“
 - 2018-06-19 · https://youtu.be/i18ttNga9wE?t=14140 · Bocholt: BrunnenTV auf Niederländisch gescheitert
 - 2018-01-06 · https://youtu.be/iuLY_5R3ZRc?t=890 · Bochum: am Platz „kein aktiver Brunnen“
 - 2017-09-14 · https://youtu.be/k_t2WNsJzYc?t=81 · Braunschweig: „Meister Proper in den Brunnen tun“ (Transkript unklar)
+- 2017-09-14 · https://youtu.be/puFlEtgZFv4?t=9465 · Braunschweig: „Ach, jetzt wollt ihr natürlich den Brunnen, ne? Ich habe euch getriggert.“
 - 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=1166 · Bremen: Bremer Loch, Geld in den Gulli
+- 2017-06-18 · https://youtu.be/xiTq20NvYaM?t=8206 · Buxtehude: „Stimmt, wir haben einen Brunnen. Das machen wir gleich.“
 - 2018-01-03 · https://youtu.be/M3eXZ3FXdUs?t=672 · Danzig: Neptunbrunnen, Adam geht vorbei
 - 2018-01-03 · https://youtu.be/M3eXZ3FXdUs?t=851 · Danzig: Zuschauer fordern BrunnenTV in einer Sprache ihrer Wahl
+- 2018-01-05 · https://youtu.be/dEbgyKT-xbo?t=11702 · Danzig: Umfrage zur Sprache von BrunnenTV, Polnisch vorn, dahinter Türkisch: „wollt ihr mich verarschen?“
+- 2018-01-05 · https://youtu.be/dEbgyKT-xbo?t=11804 · Danzig: im Ausland noch unangenehmer, weil „die Leute das auch noch verstehen können, was für ein Scheiß ich rede“
 - 2017-04-22 · https://youtu.be/Sjnbu_zuts4?t=4870 · Darmstadt: Eis tropft in den Brunnen
 - 2017-04-22 · https://youtu.be/Sjnbu_zuts4?t=4961 · Darmstadt: Gebote fürs Springen und Trinken, „kein Trinkwasser“
-- 2017-04-26 · https://youtu.be/-6Vceruwfqc?t=202 · Darmstadt (Highlights): „sich die Füße im Grünen waschen“
+- 2017-04-26 · https://youtu.be/-6Vceruwfqc?t=202 · Darmstadt (Highlights): laut Sprecher der einstimmige Beschluss, „sich heute ausnahmsweise mal nicht die Füße im Brunnen zu waschen“
 - 2017-04-16 · https://youtu.be/raFqj8-ygZ0?t=664 · Dresden: Wasserspiel an der Prager Straße, Idee mit Handmikro ins Wasser
 - 2017-04-16 · https://youtu.be/raFqj8-ygZ0?t=13733 · Dresden: Kopf unter Wasser, Bittersweet testet seine Uhr
 - 2017-04-07 · https://youtu.be/w1QhkSRIuxc · Erfurt: keine Brunnenerwähnung im Transkript
 - 2023-08-24 · https://youtu.be/gfpDB6KsCCs?t=953 · Airbeat One: „künstliche Brunnen“, bruchstückhaft
 - 2026-09-02 · https://youtu.be/bRmQVkJgmsk?t=1489 · Gamescom 2026: HyperX Secret Garden, spontanes BrunnenTV
+- 2026-09-02 · https://youtu.be/bRmQVkJgmsk?t=1522 · Gamescom 2026: Der Standbetreuer leiht der Stimme sein Gesicht
 - 2024-09-12 · https://youtu.be/dxQ0-CeHdpg?t=663 · Gamescom 2024: digitaler Brunnen im Videospiel
 - 2024-09-06 · https://youtu.be/3tvfJlWPcZs?t=943 · Gamescom 2024: Revival-Idee
-- 2017-08-23 · https://youtu.be/dlHhuuqDtjI?t=6882 · Gelbensande: Thomas sucht Dinge mit „Brunnen“ im Namen (Transkript: „bühne“)
 - 2017-08-23 · https://youtu.be/dlHhuuqDtjI?t=7913 · Gelbensande: „nicht ganz die BrunnenTV-Stimme“
 - 2018-06-12 · https://youtu.be/hwIbo9D8WAI?t=4943 · Gifhorn: „ist das Trinkwasser?“
 - 2024-01-12 · https://youtu.be/XRwjv__9TuI?t=693 · Göteborg: „die schönsten Brunnen der Welt“
-- 2017-10-04 · https://youtu.be/0HELCCdt_1w?t=67 · Graz: Brunnen voller Kabel, „Kopie-Stimme“
-- 2018-05-20 · https://youtu.be/3Bz2WAeyeXI?t=380 · Greifswald: „Brunnenzimmer“ (Hörfehler, unklar)
+- 2017-10-04 · https://youtu.be/0HELCCdt_1w?t=67 · Graz: Brunnen mit herausguckendem Kabel, „in so einer creepy Stimme“
+- 2017-10-04 · https://youtu.be/Hy8dqfKvJkU?t=947 · Graz: Lampenfieber, „Ich hätte mich gar nicht auf diesen Brunnen vorbereitet. Es kommt alles so früh.“
+- 2017-10-04 · https://youtu.be/Hy8dqfKvJkU?t=1014 · Graz: nach dem langgezogenen „Schön“: „Mir ist ein bisschen schwindelig geworden gerade.“
+- 2017-10-04 · https://youtu.be/8L9Rw61VUUk?t=4593 · Graz (Stadtpark): „Ich drehe die Kamera, damit ich die Leute filme, die nicht gefilmt werden möchten.“
 - 2018-05-20 · https://youtu.be/aNI0JC6-m9M?t=7947 · Greifswald: Bodenfontäne am Rubenow-Denkmal
 - 2018-05-20 · https://youtu.be/aNI0JC6-m9M?t=8055 · Greifswald: „Die Leute schreien wieder nach Brunnen“
 - 2026-01-24 · https://youtu.be/im9BUIO-bAs?t=1441 · Grüne Woche 2026: Münzwurf, Brunnen versehentlich ausgeschaltet
 - 2026-01-24 · https://youtu.be/im9BUIO-bAs?t=1389 · Grüne Woche 2026: Special-Edition mit Herr-Schönnbrun-Stimme
+- 2017-07-06 · https://youtu.be/wJGwctgE_lU?t=13616 · Hamburg (Bonusstream mit CF, 2017): heimlicher Dreh am kleinen Brunnen im Lokal
+- 2018-04-02 · https://youtu.be/s-PawEX72hw?t=11748 · Hamburg (Miniatur Wunderland, 2018): leise Kurzfassung am Mini-Brunnen in Knuffingen, „Ja, sonst hauen mich die Leute im Chat.“
 - 2022-08-09 · https://youtu.be/_kStNUwezjY?t=1187 · Hamburg (2022): Alsterfontäne mit Regenbogen
 - 2025-03-25 · https://youtu.be/t0DozIeITSU?t=393 · Hameln: „Gibt bestimmt auch einen Brunnen für BrunnenTV“
 - 2025-03-25 · https://youtu.be/t0DozIeITSU?t=1044 · Hameln: inaktiver Brunnen, „brunnaktive Zeit“
@@ -1354,7 +1402,7 @@ Jede Brunnen-Zeile der Eingangsdatei, nach Ort alphabetisch (ohne Land: Deutschl
 - 2025-06-01 · https://youtu.be/scseaZ5VoeQ?t=827 · Jerewan: Chat „In Armenien gibt es schöne Brunnen“
 - 2025-06-01 · https://youtu.be/scseaZ5VoeQ?t=1433 · Jerewan: Kopf, der im Brunnen versunken ist
 - 2025-06-01 · https://youtu.be/scseaZ5VoeQ?t=1640 · Jerewan: kein Wasser drin
-- 2024-04-14 · https://youtu.be/jKAoJwmRK3o?t=39 · Caggtus 2024: „BrunnenTV Loyalty Card“
+- 2024-04-14 · https://youtu.be/jKAoJwmRK3o?t=39 · Caggtus 2024: „die üblichen Kundenkarten“, darunter die „BrunnenTV Loyalty Card“ und die „Vielfliegerkarte“
 - 2018-01-23 · https://youtu.be/UpscqyLN138?t=2142 · Kapstadt: kaum Brunnen wegen Dürre
 - 2018-01-23 · https://youtu.be/UpscqyLN138?t=2629 · Kapstadt: „Ein Brunnen ohne Wasser“
 - 2018-01-23 · https://youtu.be/UpscqyLN138?t=5823 · Kapstadt: Zählt das Meer? „Leider nicht, Jeff.“
@@ -1372,6 +1420,7 @@ Jede Brunnen-Zeile der Eingangsdatei, nach Ort alphabetisch (ohne Land: Deutschl
 - 2017-05-20 · https://youtu.be/Kj4ybwL1-0Y?t=11746 · Konstanz: PayPal-Spende fürs Trinken
 - 2025-11-05 · https://youtu.be/nhZaoI9wXOE?t=484 · Weihnachtsmarkt (2025, „erster des Jahres“): „eigentlich so ein Trinkbrunnen, oder?“
 - 2018-01-09 · https://youtu.be/WfpILV84dy0?t=1009 · Lahnstein: Münzbrunnen aus
+- 2018-01-08 · https://youtu.be/Z273llf3ERk?t=14307 · Lahnstein: herrenlose Inlineskates am Brunnen, „dann freut er sich, dass in Lahnstein nichts wegkommt.“
 - 2017-07-25 · https://youtu.be/XPobwL75B_Q?t=1142 · Landshut: BrunnenTV-Take an der Mühleninsel
 - 2017-07-25 · https://youtu.be/XPobwL75B_Q?t=1206 · Landshut: 6 € fürs Reinsteigen, „Wenn ich selber pinkle, ist es dann BrunnenTV?“
 - 2017-07-25 · https://youtu.be/XPobwL75B_Q?t=5240 · Landshut: Angelspiel angekündigt
@@ -1386,42 +1435,60 @@ Jede Brunnen-Zeile der Eingangsdatei, nach Ort alphabetisch (ohne Land: Deutschl
 - 2017-08-31 · https://youtu.be/-o6f2Zr1xNM?t=5979 · Lüneburg: „Typ vom Brunnen“
 - 2024-01-07 · https://youtu.be/aW3LTbZewEs?t=607 · Madeira: „ich liebe auch so Wasserspielchen“
 - 2024-01-07 · https://youtu.be/aW3LTbZewEs?t=913 · Madeira: Doppelbrunnen
-- 2018-05-20 · https://youtu.be/AO8nO76RtXI?t=462 · Magdeburg: 50-Meter-Sprint durch den Brunnen
+- 2018-05-20 · https://youtu.be/AO8nO76RtXI?t=462 · Magdeburg: Adam sprintet selbst 50 Meter durch den Brunnen am Ulrichsplatz
 - 2018-05-20 · https://youtu.be/AO8nO76RtXI?t=953 · Magdeburg: Idee für einen 360°-Stream am Brunnen
+- 2018-05-20 · https://youtu.be/CcC1Kzms8r4?t=2447 · Magdeburg: „Also, ich habe jetzt nur nachgedacht.“ – „Du hast laut nachgedacht.“
 - 2018-05-01 · https://youtu.be/RaxZ46YXOaU?t=2122 · Mainz: „heute kein Brunnen … Bildungsauftrag“, dann doch, heiser
+- 2018-05-01 · https://youtu.be/RaxZ46YXOaU?t=2177 · Mainz: BrunnenTV im Sparmodus, „Ich bin entschuldigt, weil ich bin erkältet gewesen“
 - 2018-05-01 · https://youtu.be/RaxZ46YXOaU?t=1245 · Mainz: Neubrunnenplatz und mehrere Brunnen-Schleifen
 - 2018-05-01 · https://youtu.be/RaxZ46YXOaU?t=5849 · Mainz: Lava-Spiel, in den Brunnen
+- 2018-05-01 · https://youtu.be/RaxZ46YXOaU?t=10745 · Mainz: Kann die Universalfernbedienung Brunnen ausschalten? „Nee, aber deine anderen Geräte vielleicht zu Hause.“
 - 2018-05-01 · https://youtu.be/aYZgTYqSG70?t=200 · Mainz (Zusammenfassung): „echt ein schöner Brunnen“
 - 2018-05-01 · https://youtu.be/aYZgTYqSG70?t=647 · Mainz: Adam hat Durst, aber keinen Bock
 - 2023-10-10 · https://youtu.be/_XBW3Q8vrkQ?t=470 · Maker Faire 2023: „schöner Brunnen“
+- 2018-06-29 · https://youtu.be/Kw387jcei5E?t=1210 · Malta (Valletta): BrunnenTV-Comeback am Brunnen vor dem Stadttor
+- 2018-07-01 · https://youtu.be/XuR-yL3Ily0?t=18040 · Malta (Valletta): „Und wo ist der Brunnen? Links oder rechts?“ – „Nein, da vorne. Siehst du nichts?“
+- 2018-07-01 · https://youtu.be/XuR-yL3Ily0?t=18359 · Malta (Valletta): der Brunnen ist zu groß fürs Bild, Adam will „schon gerade fragen, wie da wohl die Wassertemperatur ist“
 - 2024-01-26 · https://youtu.be/CEKhS2Jxkeg?t=31 · Miami: „schöner Hundebrunnen“
 - 2024-01-26 · https://youtu.be/CEKhS2Jxkeg?t=105 · Miami: „ein sehr, sehr süßer Brunnen“
 - 2015-05-12 · https://youtu.be/5LuiPJK5fo4?t=456 · Montpellier: „da ist ein Brunnen“
 - 2018-06-26 · https://youtu.be/8aEVevIBkFo?t=282 · Montanejos: Quellwasser, Baden
 - 2018-06-26 · https://youtu.be/8aEVevIBkFo?t=332 · Montanejos: Quellwasser trinken
 - 2017-03-31 · https://youtu.be/jxYlIGuXPlo · München (2017): keine Brunnenerwähnung im Transkript
-- 2017-10-08 · https://youtu.be/tsrvTDiWvLI?t=2516 · München (Oktoberfest): „Betrug, falscher Brunnen“
+- 2017-10-08 · https://youtu.be/tsrvTDiWvLI?t=2516 · München (Oktoberfest): Das Licht am Brunnen geht nicht an: „Betrug, falsche Bude!“
 - 2017-10-15 · https://youtu.be/uo8agJSjyG4?t=396 · München: „Brunnengalerie“ (Hörfehler möglich)
+- 2018-09-27 · https://youtu.be/v7vaRUgBeNw?t=879 · Münster: „Jeden Donnerstag BrunnenTV oder Unterhosenwitz?“ Adam nimmt den Witz
 - 2024-03-17 · https://youtu.be/9PUvPoFZeWc?t=517 · New York: „schöner Brunn(en)“ beim Jubel
+- 2024-03-14 · https://youtu.be/Ww0mdnYFp9E?t=764 · New York (Chelsea Market): „Willkommen am Brunnen im Haus. Schöner Brunnen.“
+- 2024-03-14 · https://youtu.be/Ww0mdnYFp9E?t=804 · New York: im Taxi mit der „BrunnenTV-Loyalty-Karte“ zahlen?
 - 2018-03-19 · https://youtu.be/yrzbjK958EI?t=171 · Nürnberg: Schöner Brunnen
 - 2018-03-19 · https://youtu.be/yrzbjK958EI?t=187 · Nürnberg: goldener Ring
 - 2018-03-19 · https://youtu.be/yrzbjK958EI?t=341 · Nürnberg: BrunnenTV-Höhepunkt
-- 2018-03-10 · https://youtu.be/qbkuRuKslQg?t=392 · Oświęcim: Fontäne „nicht zum Trinken“
-- 2018-03-10 · https://youtu.be/qbkuRuKslQg?t=439 · Oświęcim: BrunnenTV mit komischer Stimme **[kein Gag: Ort des Lagers]**
-- 2018-03-11 · https://youtu.be/fssRLdvwYOA?t=4962 · Oświęcim: Brunnen abgesperrt
-- 2018-03-11 · https://youtu.be/fssRLdvwYOA?t=5202 · Oświęcim: „wie bei mir im Garten“
-- 2018-03-11 · https://youtu.be/fssRLdvwYOA?t=5484 · Oświęcim: Brunnenverein spendet 10 €
-- 2018-03-11 · https://youtu.be/fssRLdvwYOA?t=5671 · Oświęcim: „Hut ab an alle, die gerade erst eingeschaltet haben, als ich die Stimme gewechselt habe“
+- 2018-02-02 · https://youtu.be/15dMc9rcCLo?t=2525 · Nürnberg (Vollaufzeichnung): Ring am Schönen Brunnen, Glück oder Kind
+- 2018-02-02 · https://youtu.be/15dMc9rcCLo?t=3629 · Nürnberg (Vollaufzeichnung): Florian beobachtet das Publikum, „Gesicht war im Eimer“
+- 2018-02-02 · https://youtu.be/15dMc9rcCLo?t=9350 · Nürnberg (Vollaufzeichnung): das trockene Ehekarussell, Figur für Figur
+- 2017-11-08 · https://youtu.be/9gUbPeF9DaI?t=11038 · Osthessen (Ersatzstream 2017): Adam vertont BimBams Museumsbrunnen live
+- 2018-03-10 · https://youtu.be/qbkuRuKslQg?t=392 · Oświęcim: Fontäne „nicht zum Trinken“ **[nicht fürs Spiel: Stream aus Oświęcim]**
+- 2018-03-10 · https://youtu.be/qbkuRuKslQg?t=439 · Oświęcim: BrunnenTV mit komischer Stimme **[kein Gag: Ort des Lagers]** **[nicht fürs Spiel: Stream aus Oświęcim]**
+- 2018-03-11 · https://youtu.be/fssRLdvwYOA?t=4962 · Oświęcim: Brunnen abgesperrt **[nicht fürs Spiel: Stream aus Oświęcim]**
+- 2018-03-11 · https://youtu.be/fssRLdvwYOA?t=5202 · Oświęcim: „wie bei mir im Garten“ **[nicht fürs Spiel: Stream aus Oświęcim]**
+- 2018-03-11 · https://youtu.be/fssRLdvwYOA?t=5484 · Oświęcim: Brunnenverein spendet 10 € **[nicht fürs Spiel: Stream aus Oświęcim]**
+- 2018-03-11 · https://youtu.be/fssRLdvwYOA?t=5671 · Oświęcim: „Hut ab an alle, die gerade erst eingeschaltet haben, als ich die Stimme gewechselt habe“ **[nicht fürs Spiel: Stream aus Oświęcim]**
 - 2017-05-28 · https://youtu.be/EDj1s8gKIN8?t=10563 · Ravensburg: subtiler Wasserlauf als fünfte Folge
 - 2017-05-28 · https://youtu.be/EDj1s8gKIN8?t=2137 · Ravensburg: „was extra Nices rausgesucht“ (später vergessen)
+- 2017-05-28 · https://youtu.be/EDj1s8gKIN8?t=6624 · Ravensburg: „Stimmt, den Brunnen habe ich vergessen unten.“
 - 2017-05-28 · https://youtu.be/EDj1s8gKIN8?t=10537 · Ravensburg: Bimbam führt den Kanal
 - 2017-05-28 · https://youtu.be/EDj1s8gKIN8?t=10632 · Ravensburg: Adam nie im Bild
 - 2017-05-28 · https://youtu.be/EDj1s8gKIN8?t=11238 · Ravensburg: „der Ausschnitt ist angekommen“
 - 2017-04-29 · https://youtu.be/DpMZB71JMDM?t=9010 · Reihen bei Sinsheim: Wasseraufbereitung für Brunnenwasser
 - 2022-12-02 · https://youtu.be/b2Pq4dgkSMg?t=789 · Rom: BrunnenTV „mitten in Rom“
+- 2022-12-02 · https://youtu.be/b2Pq4dgkSMg?t=808 · Rom: mitten durch eine Touristengruppe, „hat sich so ein bisschen angefühlt wie Tauben.“
 - 2022-12-02 · https://youtu.be/b2Pq4dgkSMg?t=1038 · Rom: Münzwurf
 - 2017-02-01 · https://youtu.be/UOBSMzpMcIM?t=2277 · Saarbrücken: Absinthbrunnen
+- 2018-03-06 · https://youtu.be/uhSYD9Nwb7w?t=15689 · Saarbrücken-Dudweiler: abgestellter „doppelter Brunnen“ bei der Brunnenapotheke
 - 2017-06-26 · https://youtu.be/AeJ23Dr3bjQ?t=64 · Schweiz (Clip): Rohr „schmeckt nach Brunnen“
+- 2018-08-27 · https://youtu.be/RGbLlH2SLKc?t=343 · Stade: zur 1000-Jahr-Feier 1994 bekam die Stadt Brunnen von der Großindustrie geschenkt
+- 2024-01-12 · https://youtu.be/XRwjv__9TuI?t=7073 · Stavanger: BrunnenTV als Kreuzfahrturlauber
 - 2017-08-03 · https://youtu.be/pybrIitrUk8?t=6359 · Stuttgart: Chat ruft „Brunnen“
 - 2017-08-03 · https://youtu.be/pybrIitrUk8?t=6403 · Stuttgart: Meister Proper bekommt einen Brunnen
 - 2017-08-03 · https://youtu.be/pybrIitrUk8?t=13136 · Stuttgart: „mit dreckigen Stimmen … wie Dirty Talk“
@@ -1430,9 +1497,11 @@ Jede Brunnen-Zeile der Eingangsdatei, nach Ort alphabetisch (ohne Land: Deutschl
 - 2018-09-22 · https://youtu.be/K-63iuFbHcc?t=946 · Trier: BrunnenTV
 - 2018-09-22 · https://youtu.be/K-63iuFbHcc?t=987 · Trier: Upload unter „Trier“
 - 2021-10-14 · https://youtu.be/yRfbcfxJWC4?t=59 · Twitch-Clip 2021: Füße im Wasser, „mir war warm“
+- 2021-10-14 · https://youtu.be/yRfbcfxJWC4?t=63 · Twitch-Clip 2021: Ein Kind schimpft: „Mit der Stinkefuße das Wasser!“
 - 2023-10-02 · https://youtu.be/MxbZsz6V8Lo?t=1192 · Video Days 2023: Brunnenstimme für Synchronsprecher
 - 2017-09-22 · https://youtu.be/myxxHMXZPEg?t=494 · Wilhelmshaven: Gezeiten-Brunnen mit Turnschuh
 - 2017-09-22 · https://youtu.be/myxxHMXZPEg?t=578 · Wilhelmshaven: bunter Brunnen, Achseln
+- 2017-09-22 · https://youtu.be/AFPJAWJTuzs?t=8412 · Wilhelmshaven (Vollaufzeichnung): „BrunnenTV, erster Take Staffel 17, Ausgabe 573.“
 - 2022-04-16 · https://youtu.be/O5l2BqdxN4k?t=370 · Zürich: Brunnen werden mit Rosen gefüllt
 - 2018-06-19 · https://youtu.be/i18ttNga9wE?t=8970 · Dinxperlo (NL): „Brunnen nicht“
 

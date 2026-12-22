@@ -25,7 +25,7 @@ Kurzinhalt: Donnerstags-Stream in Darmstadt mit den Gästen/Guides Patrick (Math
 - [Fakt] 9:26 – Adam braucht Kopfhörer, weil die Regie ständig Störgeräusche hat
 - [Gag] 10:35 – Im Rucksack stecken Stöcke (für die 1000-Abo-Feier, eigentlich zwei Raketen); eine Frau sagt, er treffe ständig Leute damit; ein Stock brach ab, als er gegen jemanden rannte – „Achtung Schwertransport“ (11:49)
 - [Fakt] 11:13 – In Darmstadt gibt es keine Schließfächer (deshalb alles im Rucksack)
-- [Person] 11:21 – Chatterin „Elten“ (Ostergeld); 1:24:29 warnt, Adam werde sonst krank
+- [Person] 11:21 – Stammzuschauer „Elten“ (Ostergeld); 1:24:29 warnt, Adam werde sonst krank
 - [Ort] 12:30 – Luisenplatz mit Monument „Langer Lui“ („Louis W.“)
 - [Gag] 13:10 – Adam hat Böller und Knalldinger dabei; hoffte, wieder „eine Eisschale“ zu finden, die man beschädigen kann
 - [Gag] 13:28 – Chat fordert Verdauungswitze / Wortspiele mit „Darmstadt“ (später „Darmstadion“, 2:46:11)
@@ -137,7 +137,7 @@ Kurzinhalt: Donnerstags-Stream in Darmstadt mit den Gästen/Guides Patrick (Math
 - [Gag] 3:33:05 – Katrin als „Eskalationsmotivator“ buchen
 - [Fakt] 3:34:00 – Chat streitet, ob 5 € für 2 Min Abwasch Mindestlohn sind
 - [Gag] 3:36:12 – Gefakte „Zuhälterschelle“ für Patrick per Chat-Abstimmung, mehrere Takes („3, 2, 1“); Klatsch-Sound soll in der Zusammenfassung eingebaut werden
-- [Gag] 3:37:55 – Adam verspricht den Namen von „Kitzi/Kitschi“; Parodie-Format „Adam fährt zu Kitzi, um zu sagen, dass sie nicht Kitschi heißt“ (Samstag 18 Uhr)
+- [Gag] 3:37:55 – Adam verspricht den Namen von „Kietzi/Kitschi“; Parodie-Format „Adam fährt zu Kietzi, um zu sagen, dass sie nicht Kitschi heißt“ (Samstag 18 Uhr)
 - [Ort] 3:38:19 – Ludwig-Metzger-Platz, Volkshochschule („Kurse wie Pyrotechnik für Anfänger“), Stadtbibliothek
 - [Gag] 3:39:37 – „wie schon die alten Römer gesagt haben: Yolo“
 - [Gag] 3:40:04 – Zweite Rakete aus einem Gulli gestartet („bester Chatkommentar des Abends“); Fahrradfahrer „sind selbst schuld, Schrittgeschwindigkeit“
@@ -160,17 +160,17 @@ Kurzinhalt: Donnerstags-Stream in Darmstadt mit den Gästen/Guides Patrick (Math
 https://youtu.be/-6Vceruwfqc
 Kurzinhalt: 13-minütige Zusammenfassung des Darmstadt-Streams, geschnitten von Wasted Time Factory / Polarstorm mit erfundener Erzählerstimme (Johannes Lemon), die den Abend als Flucht vor der „Mafia“ und vor „El Topo“ dramatisiert.
 - [Person] Beschreibung – Schnitt: Wasted Time Factory / Polarstorm; Guides Patrick und Kathrin
-- [Gag] 0:06 – Ankündigung: „sinnlose Gewalt, Action, Drama … wirklich der wahre Chef und Rock'n'Roll“
+- [Gag] 0:06 – Ankündigung: „sinnlose Gewalt, Action, Drugs und Rock'n'Roll“
 - [Gag] 0:28 – Adam = „unser Eskalationsspezialist“ auf der „Flucht vor der Mafia“, begleitet von den „coolsten Homies der Stadt“
 - [Gag] 1:18 – „nach einer Überdosis Schlumpfeis“ Kontakt zum örtlichen „Sprengstofffabrikanten“ (Anruf ca.-50-Teile)
-- [Person] 2:13 – Patrick als „ehemaliger Schauspieler und Teilzeit-Darmstädter Pianist“
-- [Person] 2:45 – Erfundene Figur „El Topo“, „der stets in Blau gekleidete“ (= der genervte Ladenbesitzer am Papphaufen), „Adams alter Arbeitgeber“
+- [Person] 2:13 – Der Sprecher macht aus einem Passanten den „ehemaligen Schauspieler und Teilzeit-Darmstädter Keanu Reeves“, der auf die Gruppe aufmerksam wird
+- [Person] 2:45 – Erfundene Figur „El Topo“, „der stets in Blau gekleidete“ (offenbar eines der Kinder, die der Gruppe wegen der Knallerbsen nachlaufen), „Adams alter Arbeitgeber aus Syndikatstagen“
 - [Gag] 2:52 – „geistesgegenwärtig, aber mit voller Hose ergreift unsere Gruppe die Flucht“
-- [Gag] 3:14 – Umgedichtet: Adam leugne „die Existenz von Teflon, China, dem Mond und des Sandmännchens“; „heute ausnahmsweise nicht die Füße im Grünen waschen“ (Brunnen-Challenge abgelehnt)
-- [Brunnen] 3:22 – Brunnen-Szene als „sich die Füße im Grünen waschen“ zusammengefasst
+- [Gag] 3:14 – Umgedichtet: Adam leugne „die Existenz von Teflon, China, dem Mond und des Sandmännchens“; „sich heute ausnahmsweise mal nicht die Füße im Brunnen zu waschen“ (Brunnen-Challenge abgelehnt)
+- [Brunnen] 3:22 – Brunnen-Szene als „sich heute ausnahmsweise mal nicht die Füße im Brunnen zu waschen“ zusammengefasst
 - [Gag] 3:47 – Hunde-Challenge zusammengefasst, „jawohl super, ganz fein“
 - [Gag] 4:48 – Adams „viertliebste Beschäftigung“: den Knallern Feuer geben; „der weltgrößte Jengaturm“
-- [Gag] 7:39 – Sprung in den Kartonhaufen als „wunderschöner eingesprungener doppelter Flachkörper“, ruft „den Schiedsrichter“ auf den Plan
+- [Gag] 7:39 – Sprung in den Kartonhaufen als „wunderschön eingesprungene doppelte Flachköpper“, ruft „den Schiedsrichter“ auf den Plan
 - [Gag] 8:48 – „durch diesen völlig unerwarteten Flirt-Erfolg“ („hey, lass uns doch mal treffen“ zu Katrin) wird Adam übermütig
 - [Gag] 9:16 – „Und nun zu etwas völlig anderem“ – Logovorschläge
 - [Gag] 9:48 – 21 Uhr nächste Station: „irgendwo in Ostdeutschland“ (Reihen bei Sinsheim)
@@ -182,9 +182,9 @@ Kurzinhalt: 13-minütige Zusammenfassung des Darmstadt-Streams, geschnitten von 
 
 ## LIVE-Aufzeichnung | Reihen bei Sinsheim | 27.4.17 (DpMZB71JMDM, 2017-04-29, video, 4:02:13)
 https://youtu.be/DpMZB71JMDM
-Kurzinhalt: Erstmals ein Dorf bei SkylineTV Live: Zuschauer „bittersweet“ (Marco Schirmer, früher dort wohnhaft) hat Reihen bei Sinsheim ersteigert, erscheint aber nicht als Guide. Adam ist ohne Guide und fast ohne Netz unterwegs (nur Vodafone, Regie per Telefon), besucht Bäckerei im Mini-Edeka, Post mit einer Stunde Öffnungszeit, Bach mit Papierschiff, Sportplatz, Feuerwehr, Pension/Metzgerei „Adler“ mit Essen und Kegelbahn. Jackpot (70 €) wird erstmals verloren. Nächste Stadt: Augsburg.
+Kurzinhalt: Erstmals ein Dorf bei SkylineTV Live: Zuschauer Bittersweet (früher dort zu Hause) hat Reihen bei Sinsheim ersteigert, erscheint aber nicht als Guide. Adam ist ohne Guide und fast ohne Netz unterwegs (nur Vodafone, Regie per Telefon), besucht Bäckerei im Mini-Edeka, Post mit einer Stunde Öffnungszeit, Bach mit Papierschiff, Sportplatz, Feuerwehr, Pension/Metzgerei „Adler“ mit Essen und Kegelbahn. Jackpot (70 €) wird erstmals verloren. Nächste Stadt: Augsburg.
 - [Gag] 0:28 – Begrüßung: „willkommen bei Skyline TV Live aus Reihen bei Sinsheim, einem Dorf nahe einer kleinen Stadt“
-- [Person] 1:19 – Kamera Tom, Regie CF „aus Hamburg“; Dorf ersteigert von „bittersweet“ (Marco Schirmer) – „erstmals ein Dorf in der Geschichte von Skyline TV Live“
+- [Person] 1:19 – Kamera Tom, Regie CF „aus Hamburg“; Dorf ersteigert von Zuschauer Bittersweet – „erstmals ein Dorf in der Geschichte von Skyline TV Live“
 - [Fakt] 1:54 – Running Gag: Adam sagt vorab „der Stream wird total scheiße“ (Erfurt: zwei Stunden geschlafen; Darmstadt: Stress mit Projekt) – dann wird's doch gut; „Guide-Distanzierung“ steht auf seinem Skript (1:12:07)
 - [Gag] 2:27 – „bittersweet, du Heini … dieses Dorf ersteigerst und dann noch nicht mal als Guide zur Verfügung stellst – das vergesse ich nie“
 - [Fakt] 3:14 – Chat diesmal nicht synchronisiert: Adam hat keinen YouTube-Zugang, mit T-Mobile „nur EDGE“; nur Vodafone funktioniert („wenn Vodafone mal Sponsoring anfragt…“) [echte Marke, nur Fakt]
@@ -225,7 +225,7 @@ Kurzinhalt: Erstmals ein Dorf bei SkylineTV Live: Zuschauer „bittersweet“ (M
 - [Gag] 1:03:13 – Chat: „ohne Bier aufs Dorffest ist sozialer Selbstmord“
 - [Mechanik] 1:04:03 – Ausland bieten: Mindestbeträge auf skylinetv.com/tour („weil irgendein Lustmolch mich nach Hawaii schickt und dafür 35 € schickt“); günstig: Polen, Dänemark, Niederlande („von allem spreche ich ein bisschen die Sprache: zwei Worte“); Syrien nicht in der Liste [kein Gag]
 - [Gag] 1:05:28 – „gefährliche Kreuzung, oh Gott oh Gott, ich habe Angst“
-- [Gag] 1:06:18 – „Fake House number one, totally Greenscreen“ – Dorf sehe gefakt aus, „alles Textur, alles reingerendert“ (Highlight)
+- [Gag] 1:06:18 – „Fake House number one … das ist totally Greenscreen hier“ – Dorf sehe gefakt aus, „alles Textur, alles reingerendert“ (Highlight)
 - [Ort] 1:08:11 – Bürgermeisteramt/Verwaltungsstelle (Bürgermeister hat auf Anfrage nicht geantwortet)
 - [Mechanik] 1:09:01 – Jackpot-Spiele mitgebracht: Tic-Tac-Dose (Tic Tacs mit dem Mund fangen), Tennisball + Eimer, „Packesel“ (in Sinsheim gekauft, eingeschweißt, „um 1 € vergünstigt“)
 - [Ort] 1:09:17 – Schild „Sehenswürdigkeiten in Reihen“: Kirchen, alte Ziegelei, historische Bogenbrücke, Fachwerkhaus, Köllersche Mühle, alter Bahnhof – „beschrieben wie Warnhinweise auf Zigaretten“
@@ -235,7 +235,7 @@ Kurzinhalt: Erstmals ein Dorf bei SkylineTV Live: Zuschauer „bittersweet“ (M
 - [Mechanik] 1:16:52 – Jackpot-Spiel Tennisball in Eimer (zweimal aufkommen, dann im Eimer landen; später einmal): Passant gewinnt 70 € – erstmals verliert Adam den Jackpot nach sechs Siegen in Folge; „laber nicht“; Gewinner bekommt auch den Eimer; Chat feiert sein Gesicht (Highlight: „es geht mittlerweile um 70 fucking Euro“)
 - [Mechanik] 1:24:40 – Debatte: Jackpot jedes Mal bei 10 € neu starten (Vorschlag „Smash“)
 - [Fakt] 1:20:23 – Tom kam aus Berlin; Adam fährt morgen nach Hamburg
-- [Gag] 1:25:22 – Chatterin „Elten“: „morgen ist Adam im Dorf das Gesprächsthema“
+- [Gag] 1:25:22 – Stammzuschauer „Elten“: „morgen ist Adam im Dorf das Gesprächsthema“
 - [Mechanik] 1:26:15 – Feuerwerk bei 100 Zuschauern: Adam hat kein Feuerwerk mehr; Aufruf, Silvesterreste zu sammeln und mitzubringen, „über das ganze Jahr portionieren“
 - [Gag] 1:27:29 – Chat-Wortspiel „Wo fahren die ganzen Autos hin? – hinterher“; Sportplatz leer: „die haben mich verarscht, da trainiert gar keiner“
 - [Mechanik] 1:29:22 – Chat-Insider: im Restaurant fragen, ob es Süßkartoffeln gibt (Adam versteht den Witz nicht; Antwort: nein, 2:45:37); „klingt kompliziert, da muss mindestens 100 € geschickt werden“
@@ -278,7 +278,7 @@ Kurzinhalt: Erstmals ein Dorf bei SkylineTV Live: Zuschauer „bittersweet“ (M
 - [Mechanik] 2:58:13 – Gebot 10 € für Spülmittel auf die Pommes – Adam lehnt ab (Warnsymbol); liebt Mayonnaise
 - [Gag] 3:01:43 – „die Leute gucken zu, wie ich esse … ich kann es manchmal selbst nicht erklären, das Konzept“; in Großstädten „springe ich in Pappkartons, aber die Polizei ist noch nicht vorbeigekommen, weil ich schneller bin“
 - [Fakt] 3:04:25 – Gespräch über Rundfunklizenz für Livestreams (kleine Lizenz ~30 €/Monat, ab 5000 Zuschauern große)
-- [Mechanik] 3:05:11 – Gebot von „Kitzi“: 30 Pommes in den Mund stopfen – Abbruch bei 14; weitere Kitzi-Gebote: 10 € Typ füttern, 15 € drei Strikes beim Kegeln, 15 € Wirtin zum Veganismus bekehren (Adam „bekehrt“ sie zum Vegetarier „für einen Tag“, 3:16:37)
+- [Mechanik] 3:05:11 – Gebot von „Kietzi“: 30 Pommes in den Mund stopfen – Abbruch bei 14; weitere Kietzi-Gebote: 10 € Typ füttern, 15 € drei Strikes beim Kegeln, 15 € Wirtin zum Veganismus bekehren (Adam „bekehrt“ sie zum Vegetarier „für einen Tag“, 3:16:37)
 - [Person] 3:09:56 – Gast mit eigenem Afrika-/Ghana-YouTube-Kanal (71 → 75 Abonnenten während des Gesprächs); Adam: „thematisch vielfältiger als Schmink-Tutorials“
 - [Gag] 3:15:04 – Gebot: Mayonnaise auf den Kopf schütten – abgelehnt; „2 € wenn du eine Atombombe baust“ = Spaßgebote ignorieren
 - [Mechanik] 3:20:50 – Kegeln mit dem Wirt: Fachbegriffe Kranz, „Alle Neune“, Asphalt (Fehlwurf), Bande; Adam erfindet „Omnimus Kalisus“ („zwei von sechs weg“) und „Omnimus Bacterius“ („alle abräumen auf einmal“); „wer hat von mir noch nicht auf die Fresse bekommen beim Kegeln“ (Highlight: „Lokalmatador“ gegen Adam)
@@ -286,7 +286,7 @@ Kurzinhalt: Erstmals ein Dorf bei SkylineTV Live: Zuschauer „bittersweet“ (M
 - [Person] 3:45:07 – Wirt/Gast zeigt Fotos: Schafe einer bedrohten Rasse („noch 12 Bucklinien“), Hühner, Oldtimer-Restauration mit selbst gebauten Reparaturblechen aus Betonformen; Einladung für nächstes Mal
 - [Ort] 3:51:21 – Kaputte Luxor-Waschmaschine und Fernseher am Straßenrand; „Döner zum Ochsen“ handschriftlich, Pizzeria: „falsche Bude“ (Adam ist pappsatt)
 - [Gag] 3:52:08 – Chat schlägt anstößige Suche vor; Adam weist das zurück („völlig unnötiger Ausdruck“)
-- [Ort] 3:53:57 – Marco Schirmers ehemaliges Wohnhaus gegenüber dem Torbogen; Adam: „Marco Schirmer hat ein Telegramm geschickt: I love you“; „wir sind hier von Bimmelbingo von Pro7“ (Parodie)
+- [Ort] 3:53:57 – Adam überlegt, noch einmal irgendwo zu klingeln und auszurichten, Zuschauer Bittersweet, der das Dorf ersteigert hat und früher hier wohnte, „hat ein Telegramm geschickt: I love you“; „wir sind hier von Bimmelbingo von Pro7“ (Parodie)
 - [Gag] 3:55:56 – „die Leute, die diese Stadt ersteigern, haben VIP-Status; die Zweitmeistbietenden haben leider gar nichts – das ist eine kapitalistische Welt hier bei Skyline TV Live“
 - [Fakt] 3:56:33 – April war anstrengend, wenig Schlaf; Adam zahlt die Differenz aus eigenem Verdienst, Differenz wird geringer dank Unterstützung
 - [Person] 3:57:45 – Dank: CF (Regie, Chat-Moderation), Tom (Kamera), Polarstorm (Highlights, „sehr eigener Stil“); Logovorschläge von Polarstorm, Chris aus Hamburg, Julia u. a.; weitere Entwürfe an Adams Mailadresse

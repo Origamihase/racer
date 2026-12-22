@@ -2,7 +2,7 @@
 
 ## LIVE | Berlin | 23.3.17 | mit Lars Golenia (LGfQ7_gUVdw, 2017-03-25, video, 4:02:09)
 https://youtu.be/LGfQ7_gUVdw
-Kurzinhalt: Komplette Aufzeichnung des 8. Livestreams, Start der neuen "unendlichen" Tournee am Berliner Alexanderplatz. Gäste: Denise (Rohkost-Veganerin, Massengeschmack-Zuschauerin), YouTuber Lars Golenia (Impro-Spiele), später Zuschauerin Julia/"Kitzi" (Hula-Hoop), die Adam mit dem Auto herumfährt: vegane Restaurantsuche in der falschen Kopernikusstraße, Einkaufswagenfahrt, Tunnel am Hauptbahnhof, am Ende in den ÖBB-Euronight Richtung Frankfurt.
+Kurzinhalt: Komplette Aufzeichnung des 8. Livestreams, Start der neuen "unendlichen" Tournee am Berliner Alexanderplatz. Gäste: Denise (Rohkost-Veganerin, Massengeschmack-Zuschauerin), YouTuber Lars Golenia (Impro-Spiele), später Zuschauerin Julia/"Kietzi" (Hula-Hoop), die Adam mit dem Auto herumfährt: vegane Restaurantsuche in der falschen Kopernikusstraße, Einkaufswagenfahrt, Tunnel am Hauptbahnhof, am Ende in den ÖBB-Euronight Richtung Frankfurt.
 
 - [Fakt] 0:00 – 8. Livestream, Berlin als Startstadt der neuen Tournee, „die unendlich sein wird“, wie bei einer Big-Brother-Staffel, die angeblich die letzte war.
 - [Fakt] 0:16 – Adam war erkältet, jetzt wieder gesund („jeder hatte sie diesen Winter“).
@@ -24,16 +24,16 @@ Kurzinhalt: Komplette Aufzeichnung des 8. Livestreams, Start der neuen "unendlic
 - [Gag] 7:01 – Adam redet mit der Regie, und keiner kriegt es mit; Denise: „Er hört manchmal Stimmen.“ / Adam: „Amateurfehler“.
 - [Ort] 7:41 – Fernsehturm Berlin: Steinbank, an der er für die reguläre SkylineTV-Show die Folge „Technoparty“ gedreht hat; Frühstück mit Zähneputzen ohne Wasser am Kirchplatz; vor dem Saturn Leute angerempelt (nie ausgestrahlt); „Pakettyp/Kartonträger“-Szene, eine Station mit der Straßenbahn.
 - [Fakt] 8:35 – Denise findet Berlin lockerer als Hamburg; „noch voller als mein Livestream“.
-- [Gag] 9:06 – Running Gag: In jedem Stream muss geklärt werden, ob es in der Stadt einen Ringtennis-Verein gibt („ich werde das immer gefragt“). Denise kennt keinen und denkt an Discgolf.
-- [Person] 9:44 – Denise kommt aus Lübz in Mecklenburg-Vorpommern („da wo das Bier herkommt“) und arbeitet bei der Stiftung Preußischer Kulturbesitz; Adam: Museen, „wo wir am besten keine Drehanfrage stellen“.
-- [Gag] 10:19 – Einkaufszentrum „Alexa“ am Alexanderplatz: „Wie oft reagiert da wohl die Alexa-Lautsprecherbox?“; den Gag wollte er schon immer machen.
+- [Gag] 9:06 – Running Gag: In jedem Stream muss geklärt werden, ob es in der Stadt einen Ringtennis-Verein gibt („ich werde das immer gefragt“). Denise weiß es nicht („Möglicherweise.“); eine danach angesprochene Person aus Mecklenburg-Vorpommern denkt an Discgolf.
+- [Person] 9:44 – Die nach dem Ringtennisverein gefragte Person (nicht Denise) kommt aus Lübz in Mecklenburg-Vorpommern („da, wo das Bier herkommt“) und arbeitet bei der Stiftung Preußischer Kulturbesitz. Adam: „eines dieser ganzen Museen, wo wir am besten keine Drehanfrage stellen, weil wir dann rausgeschmissen werden, wenn wir damit fertig sind“.
+- [Gag] 10:19 – Einkaufszentrum „Alexa“ am Alexanderplatz: „Wie oft reagiert da wohl die Alexa-Lautsprecherbox?“ – „Sehr, sehr oft.“
 - [Gag] 10:43 – Bei den drei orangenen „CCC“-Buchstaben will er jedes Mal sagen: „Da ist der Computerclub“ (es ist ein Schuhgeschäft).
 - [Ort] 11:13 – Rohkost-Tipps von Denise: Lokale in der Warschauer Straße; sie geht abends vegan essen.
 - [Gag] 12:06 – Adam fühlt sich „wie bei Schwiegertochter gesucht“, versucht jeden zu verkuppeln; Vorstellung per Alliteration: „die DM-Gesundheitsexpertin Denise“.
 - [Fakt] 12:52 – Geplant: um 22 Uhr live in den Euronight-Nachtzug steigen, ohne Drehgenehmigung („sagen wir, es ist Satire, wenn wir erwischt werden“), mindestens von Berlin Hbf bis Südkreuz.
 - [Person] 13:23 – An der Kamera: Tom.
 - [Ort] 13:23 – Polizeiauto fährt auf den Straßenbahnschienen, „das machen die in Frankfurt auch ganz gerne“.
-- [Mechanik] 14:02 – Pseudo-Gebot: Zuschauer Massenkritik würde 10 € spenden, wenn Tom im Mülleimer nach Essen sucht (Anspielung auf die Bochum-Folge).
+- [Mechanik] 14:02 – Pseudo-Gebot: Zuschauer Massenkritik würde 10 € spenden, wenn Tim im Mülleimer nach Essen sucht (Anspielung auf die Bochum-Folge).
 - [Mechanik] 14:25 – Aufzeichnung immer freitags 22 Uhr, dazu eine 10-Minuten-Highlight-Fassung, „damit jeder ins Wochenende starten kann und nicht das Gefühl hat, er wurde hintergangen“.
 - [Person] 14:41 – Zuschauerin „Kapandra“: ihre Tochter hat Schwimmunterricht, deshalb verpasst sie den Anfang; Adam macht später extra für sie eine Zusammenfassung (57:40, 59:02).
 - [Gag] 15:12 – Begrüßungsritual: „Hallo Party People, Copyright bei Adam Wolke, Copyright bei CF“; wer es weiter aufgreift, muss sein eigenes Copyright anhängen („Schachtelsätze“).
@@ -48,7 +48,7 @@ Kurzinhalt: Komplette Aufzeichnung des 8. Livestreams, Start der neuen "unendlic
 - [Person] 19:33 – Lars Golenia ist YouTuber; den Namen halten Leute für einen Künstlernamen, ist aber echt und selten.
 - [Gag] 20:12 – Adam sammelt Müll ein: „sonst wär das völlig asozial“.
 - [Gag] 20:53 – Wegbeschreibung für Denise: „Du musst die U15 nehmen, die ist neu gebaut, die fährt im CCC“ (frei erfunden; Chat korrigiert U5, 22:39). Später fällt die Pointe wieder: „nicht die U15“ (3:06:18).
-- [Gag] 21:42 – Volle Aufzugschlange, eine Passantin: „Ich warte auf die schlauen Antworten, meine Mutter hat mich immer belohnt für dumme Fragen.“ Später nennt jemand Adam „dummer Quatscher“, Adam: „Ich bin ein Quatschkopf, das stimmt.“
+- [Gag] 21:42 – Volle Aufzugschlange, jemand schimpft: „Stellen Sie doch keine schlauen Fragen, wenn Sie nichts gesehen haben.“ Offenbar Adam kontert: „Ich warte auf die schlauen Antworten. Meine Mutter hat mich immer belohnt für dumme Fragen.“ „Seitdem stelle ich die immer.“ Später nennt jemand Adam „dummer Quatscher“, Adam: „Ich bin ein Quatschkopf, das stimmt.“
 - [Gag] 23:16 – „Der eine steht ja immer noch da“: ein Passant steht seit Ewigkeiten am selben Fleck.
 - [Ort] 24:16 – S7 Richtung Ahrensfelde, Umsteigen Warschauer Straße.
 - [Mechanik] 24:41 – Mit jedem Gast werden jetzt Impro-Spiele gespielt, dazu aktuelle Themen der Woche.
@@ -59,20 +59,20 @@ Kurzinhalt: Komplette Aufzeichnung des 8. Livestreams, Start der neuen "unendlic
 - [Fakt] 28:24 – Nach dem Neustart des Streams 27 Zuschauer.
 - [Fakt] 28:32 – [kein Gag] Gesprächsthema: Ein bekannter Rapper hatte bei einem Auftritt einen Fan geschlagen; Adam und Lars diskutieren es, später Passanten-Umfrage dazu (43:00).
 - [Gag] 29:03 – Lars ist „rein privat und aus reiner Höflichkeit“ in Berlin, Adam: „bei dir ist das eher: ich kann nicht nein sagen“.
-- [Person] 30:25 – Eine Frau sieht aus wie die „Rosenfrau vom letzten Mal“ (eine talentierte Sängerin).
+- [Person] 30:25 – Eine Frau sieht aus wie die „Rosenfrau vom letzten Mal“, läuft aber zu schnell weg, um „von uns eingefangen“ zu werden. Gleich danach lobt Adam jemand anderen: „eine sehr talentierte Sängerin“ hinter der Uhr, an der er vorhin schon vorbeigelaufen ist.
 - [Gag] 32:40 – Chat-Aufträge übers Ohr „wie bei Schillerstraße“; erster Chat-Auftrag: unauffällig mit Lars flirten.
 - [Mechanik] 33:38 – Bayerische Schüler auf Klassenfahrt: für 5 € sollen drei aufeinander 10 Sekunden lang stehen. Danach sollen alle den Stream auf dem Handy öffnen.
 - [Fakt] 35:47 – Lars kommt aus Sachsen, spricht aber keinen Dialekt.
 - [Gag] 36:19 – Adam macht allen Menschen Komplimente: „auch wenn Männer einen Rock anhaben, sage ich, dass das ein schicker Rock ist“.
 - [Mechanik] 36:59 – 1,23 € dafür, dass Julia in den Stream kommt („Insider“); Julia von Massengeschmack ist Berlinerin, „Zweizimmerwohnung und Katzen“.
 - [Fakt] 37:40 – Adam hat angenuckelte Apfelsaftflaschen dabei. Lars hat Leitungswasser in eine nobel aussehende Flasche abgefüllt, war gestern in Bremen und hat Hamburg davor zwei Jahre nicht verlassen.
-- [Fakt] 38:11 – Serien-Talk: Adam will endlich mit jemandem über „Jerks“ reden; Lars mag Prison Break und Breaking Bad.
+- [Fakt] 38:11 – Serien-Talk: Adam will endlich mit jemandem über „Jerks“ reden; Lars kennt die Serie nicht. Junge Passanten, darunter der kurz danach vorgestellte SnapeTV, schwärmen stattdessen von Prison Break und Breaking Bad.
 - [Person] 41:16 – Straßen-YouTuber „Snape TV“ (Street-Prank/Street-Comedy, ca. 2200 Abos) taucht auf, Adam: „Das ist mehr als ich“; macht später eine Passanten-Umfrage im Stream.
 - [Fakt] 41:47 – Adam hat für 65 $ Facebook-Werbung gebucht, „jetzt geht's aufwärts“. Er wollte die 2000-Abo-Marke „wie Snape“ erreichen.
 - [Mechanik] 42:35 – 5 € für Stuttgart (Gebotsschluss 21 Uhr).
-- [Gag] 47:36 – Adam zu Lars: „Du Sack lässt andere Leute einfach für dich arbeiten.“
+- [Gag] 47:36 – Offenbar Lars zu Adam, der SnapeTV die Umfrage machen ließ: „So’n fauler Sack, lässt andere Leute einfach für dich arbeiten.“ Adam: „Ich wollte mal gucken, wie es so läuft“.
 - [Ort] 47:43 – Rettungswagen steht stundenlang am Alexanderplatz, Sanitäter warten am Aufzug (Running Situation: „ständig Krankenwagen“, 1:14:29, 1:21:01).
-- [Mechanik] 48:47 – Zuschauer Tim spendet 11,11 € für Magdeburg; später Nightbot-Fehler (11,1 statt 111?): „Tim tastet sich ran“ (55:41).
+- [Mechanik] 48:47 – Zuschauer Tim spendet 11,11 € für Magdeburg; später zeigt der Nightbot ein falsches Höchstgebot, die Regie soll es korrigieren: „Tim spendet doch keine 11,11 Euro. Wenn, dann spendet er 111,11 Euro. Er tastet sich ran.“ (55:41).
 - [Gag] 49:04 – „Liebe Regie“: Adam holt das Ding raus, wenn er mit der Regie redet.
 - [Mechanik] 49:28 – Korrektur: Spenden für die Stadt nur bis Donnerstag 21 Uhr; wer 5 Minuten vor 21 Uhr spendet, verlängert um 5 Minuten. Spenden per Streamtip/PayPal mit „Stadt <Name>“, damit der Bot es erkennt.
 - [Ort] 50:32 – Magdeburg: „schöner Bahnhof“ (Adam ist schon durchgefahren).
@@ -82,10 +82,10 @@ Kurzinhalt: Komplette Aufzeichnung des 8. Livestreams, Start der neuen "unendlic
 - [Fakt] 53:49 – Adam: „Ich bin so ein Weltschmerztyp“, liest Nachrichten und will darüber reden.
 - [Gag] 54:05 – Lars saß im Fernbus neben einer Geschäftsfrau, die sich am Telefon immer mit „Griffig“ meldete; das Wort hat für ihn jede Bedeutung verloren.
 - [Gag] 54:44 – Rettungseinsatz: Ein Bürostuhl wird gebracht, Adam spottet über Leute, die für kleine Wehwehchen den Notarzt rufen; „mit Blaulicht über den Platz vorfahren und dann auf den Aufzugknopf drücken“ (56:13).
-- [Fakt] 55:33 – Lars' Schal ist von einer deutschen Wrestling-Liga.
-- [Person] 56:44 – Zuschauerin „Kitzi“ (Julia) schreibt: „Ich fahre euch, Adam, bin mit dem Auto, wo soll ich hin?“; „Liebe Kitzi, komm zum Alexanderplatz.“
+- [Fakt] 55:33 – Was auf seinem Schal steht, weiß Lars selbst nicht („Auf meinem Schal? Weiß ich gar nicht.“): wXw, „eine deutsche Wrestling-Liga“.
+- [Person] 56:44 – Zuschauerin Kietzi (Julia) schreibt: „Ich fahre euch, Adam, bin mit dem Auto, wo soll ich hin?“; „Komm doch einfach, liebe Kietzi, zum Alexanderplatz, oder?“
 - [Gag] 56:52 – „Wir laufen keinen Kreis, wir laufen so eine Delle, weil da kein Empfang ist.“
-- [Mechanik] 57:56 – 20 € von Herbert GP für Zwickau („auch so ein Chauvi, der immer wieder mitbietet“).
+- [Mechanik] 57:56 – 20 € von Herbert G. für Zwickau („auch so ein Schlawiner, der immer wieder mit am Ball ist“).
 - [Gag] 58:20 – Lars: „Ich bin immer positiv drauf“, Adam: „Das macht das Licht, wie bei den Rocket Beans“; für Presseschlau sei Lars „immer höchst professionell geschminkt“.
 - [Gag] 58:53 – Wie man Adam erreicht: „per Fax“.
 - [Mechanik] 59:02 – Zusammenfassung für Kapandra: Stream donnerstags 18–22 Uhr (wie bei der Tour Januar/Februar), Freitag 22 Uhr 10-Minuten-Zusammenfassung plus komplette Aufzeichnung, wechselnde Regie, Impro-Spiele, aktuelle Themen; Gebote bis 21 Uhr mit 5-Minuten-Verlängerung; in Deutschland ab 0 €, andere Länder mit festen Mindestbeträgen.
@@ -94,10 +94,10 @@ Kurzinhalt: Komplette Aufzeichnung des 8. Livestreams, Start der neuen "unendlic
 - [Gag] 1:02:08 – „Wahnsinn, dieser Wolkenkratzer, seit wann steht der eigentlich da?“
 - [Gag] 1:03:00 – „Jedes Mädchen, das mir gerne seine Nummer zukommen lassen möchte, einfach per E-Mail.“
 - [Mechanik] 1:03:31 – 50 € von „Lupferkönig“ für München („da habe ich drei Viertel der Fahrt Frankfurt–hin und zurück schon drin“). München gewinnt am Ende (2:56:24).
-- [Ort] 1:03:41 – Adam über Zwickau: „nicht so der Reisewert“, aber lustige Akzente.
-- [Gag] 1:04:19 – Straßenbahnlärm: „Ich glaube, der guckt auch den Livestream und weiß, wie er fahren muss“; „unter zwei Promille fahr ich nicht“.
+- [Ort] 1:03:41 – Offenbar der Sachse Lars über das bisherige Gebot: „Zwickau ist wirklich nicht so der Rede wert“, aber man fange dort „bestimmt eine Menge lustiger Akzente ein“. Adam findet das lästig, „wenn man die Leute da nicht versteht“. – „Musst du den Übersetzer mitnehmen.“
+- [Gag] 1:04:19 – Eine Kehrmaschine kurvt laut um die beiden herum: „Ich glaube, der guckt auch den Livestream“ und wisse deshalb, „wie er fahren muss, damit er keine Empfangsschwierigkeit hat“. Zum Fahrstil: „Ey, unter zwei Promille fahr ich noch nicht mal so.“
 - [Gag] 1:04:50 – Impro-Geschichte mit Lars: Lars schlägt am Alex jemanden k.o., liegt blutend da, der Krankenwagen holt erst jemanden aus dem Aufzug; jemand ruft „Sie sind doch der Wolke!“, Adam: „Und wer hat den zweitbeliebtesten Kanal auf YouTube?“ Im Krankenhaus besucht Lars keiner, „weil alle woanders wohnen“.
-- [Gag] 1:07:40 – Fortsetzung: Lars fährt eine Kehrmaschine, weil er sich eine Wohnung in Hamburg leisten will; Beförderung mit „Gehaltserhöhung um 1 € netto“; Lars schickt Adam als Kehrwagenfahrer „in die hässlichste Gegend von Berlin: zum Alexanderplatz“; Adam verlässt den Wagen wegen fehlendem LTE und versteckt sich „in einem Bezahlklo für 50 Cent“.
+- [Gag] 1:07:40 – Fortsetzung: Lars fährt eine Kehrmaschine, weil er sich eine Wohnung in Hamburg leisten will; ein neuer „Idiot“ (Adam) übernimmt den Kehrwagen und tröstet sich mit einer Gehaltserhöhung: „ich bekam dann 2000 Euro netto“; Lars schickt Adam als Kehrwagenfahrer „in die hässlichste Gegend von Berlin: zum Alexanderplatz“; Adam verlässt den Wagen wegen fehlendem LTE und versteckt sich „in einem Bezahlklo für 50 Cent“.
 - [Mechanik] 1:11:53 – Der Nightbot ist streng eingestellt und modet Leute bei Großbuchstaben oder zu vielen Zeichen (z. B. User Bimbam).
 - [Mechanik] 1:12:24 – Impro-Spiel mit einem Passanten, den man abrufen kann, wenn man nicht weiterweiß; 3,60 € von Indigo dafür. Scheitert, weil die angesprochene Frau kein Deutsch spricht.
 - [Mechanik] 1:14:38 – Impro-Spiel „Nur Fragen“: Dialog nur in Fragen, Themen gibt der Chat vor (u. a. Peniswitze in Frageform, Alkoholismus: „10 € für einen Kurzen – weiß deine Mutter davon?“).
@@ -106,32 +106,32 @@ Kurzinhalt: Komplette Aufzeichnung des 8. Livestreams, Start der neuen "unendlic
 - [Fakt] 1:19:39 – Adam wollte einmal Lars' Sonntags-Stream in Hamburg mit Kamera stürmen; Lars wohnt im 5. Stock.
 - [Mechanik] 1:20:29 – Es gehen auch konkrete Orte: Zuschauer Marius wünschte sich „Bonames“, also fuhr Adam in Frankfurt nach Bonames; Lokale sind möglich, wenn Empfang da ist.
 - [Fakt] 1:21:08 – Chat fragt Lars: „Freust du dich auf Fixi?“ (Anspielung, unklar).
-- [Gag] 1:21:35 – User Global Beam hat Lars abonniert, es stehen noch 929 Abos da, er wollte unbedingt Nummer 930 sein; Adam: „Dann sag deiner Mutter, sie soll ein Fake-Account machen.“
+- [Gag] 1:21:35 – User Global Beam hat gerade SkylineTV abonniert, trotzdem stehen noch 929 Abos da: „Dabei wollte ich doch unbedingt die Nummer 930 sein.“ Adams Rat: „dann sag mal deiner Mutter Bescheid“, die solle mit einem Fake-Account die 929 werden, „Dann bist du der 930. Vorher natürlich nochmal deabonnieren“.
 - [Gag] 1:21:58 – Chat will eine freundschaftliche Umarmung: „Dazu müssen wir erst Freunde sein … zum Abschied geht das, weil ich mich freue, hier weg zu sein.“
-- [Gag] 1:23:15 – „Ich heule nächsten Donnerstag um 18 Uhr“, „Bienchen Adam“.
+- [Gag] 1:23:15 – Adam erzählt von einer Mutter in einem Frankfurter Museum, die ihren fast weinenden Jungen fürs Foto anfuhr: „so jetzt lacht doch mal!“ Jungen dürften ja nicht weinen. „Aber ich mache den Trend nicht mit. Ich heule nächsten Donnerstag um 18 Uhr.“ – „Wieso? Kommt doch Bienchen Adam oder was?“
 - [Gag] 1:23:29 – Zuschauer Ingo fragt, was er für einen Kasten am Rücken hat; Adam vermutet, er kommt über die 65-$-Facebook-Werbung, weil er Fragen stellt, die nur Neulinge stellen.
 - [Mechanik] 1:24:04 – Chatfrage: „Was passiert bei 100 Zuschauern?“ – Adam hat die Silvesterknaller (Knallfrösche) zu Hause vergessen. Später fragt Patrick, ob bei 100 Zuschauern ein Molotow-Cocktail gezündet wird (1:26:22).
 - [Gag] 1:25:39 – Adam sucht sein Mikro: „ich Dümmerchen … ich kenne mich halt nicht so aus mit Computern“.
 - [Ort] 1:24:52 – Treffpunkt mit Julia: hinter der Weltzeituhr zwischen S-Bahnhof und Sparkasse.
-- [Gag] 1:27:12 – Abschiedsumarmung „wie nach einem Date“, sodass man denkt: „Was macht er dann nächsten Donnerstag, wenn er mit mir Tomate-Mozzarella isst?“; Lars' Standardmasche ist Tomate-Mozzarella, Adam gibt sich Mühe mit Dosenravioli.
+- [Gag] 1:27:12 – Abschiedsumarmung „wie nach einem Date“, sodass man denkt: „Was macht er dann nächsten Donnerstag, wenn er mit mir Tomate-Mozzarella isst?“; Tomate-Mozzarella ist Adams eigene „Standardmasche“ für Dates: „die ist dann immer total versifft“, er kann es überhaupt nicht, „aber dann sehen die, hey, ich gebe mir Mühe“. Offenbar Lars schlägt Dosenravioli vor.
 - [Fakt] 1:27:45 – Lars ist verlobt; „sie hat mich aufgerissen“.
 - [Ort] 1:28:59 – Demonstration gegen Rassismus am Alexanderplatz (Internationaler Tag gegen Rassismus); Adam scherzt über „Wir stehen auf gegen …“: „auf dem Alexanderplatz steht doch eh jeder“. [kein Gag, Politik]
 - [Mechanik] 1:30:21 – Jackpot-Spiele: drei wechselnde Geldspiele, nur mit Passanten; der Jackpot wächst bei jedem Spiel, das Adam gewinnt, um 10 €; Ziel „irgendwann 180 Millionen“ bzw. „heute geht's um 1 Million Euro“ (1:38:44). Vergleich mit der Fernsehshow eines Entertainers, der den Parcours vorher kennt.
 - [Gag] 1:31:18 – Würfel vergessen; das Klorollen-Spiel hat er sich ausgedacht, als er zwei Klorollen ins Badezimmer trug, „mal gucken, ob es so gut klappt wie in der Probe, die ich nicht durchgeführt habe“.
 - [Fakt] 1:31:43 – „Meine Tüte, mit der ich immer herumrenne“.
 - [Gag] 1:32:25 – Der Geldautomat gibt ihm sonst immer 50er; „jedes Mal schrei ich den Automaten an und werde rausgeschmissen“.
-- [Mechanik] 1:33:01 – Erstes Klorollen-Spiel mit finnischen Touristen auf Englisch, unentschieden, Verlängerung; sie verlieren, Jackpot steigt auf 20 € (1:37:36).
+- [Mechanik] 1:33:01 – Erstes Klorollen-Spiel auf Englisch: Finnische Touristen lehnen ab, sie suchen ein Restaurant. Italienische Touristen spielen mit (ab 1:34:31), nach fünf Runden unentschieden, Verlängerung; sie verlieren, Jackpot steigt auf 20 € (1:37:36).
 - [Gag] 1:39:11 – „Es ist häufig so, dass ich bei Treffen mit Mädchen mit Klorollen auftrete. Man muss nicht alles verstehen.“
-- [Person] 1:40:08 – Julia/Kitzi ist Hula-Hoop-Tänzerin (nicht zertifiziert), Instagram „Kitzi“, Twitter „Lacrimae Video“ (Latein: „Tränen“ und „ich sehe“, 3:41:20); trinkt vor dem Hoopen immer kurz etwas.
+- [Person] 1:40:08 – Julia/Kietzi ist Hula-Hoop-Tänzerin (nicht zertifiziert), Instagram „Kietzi“, Twitter „Lacrimae Video“ (Latein: „Tränen“ und „ich sehe“, 3:41:20); trinkt vor dem Hoopen immer kurz etwas.
 - [Gag] 1:41:07 – Chat verwechselt Julia mit einer Anruferin, die stundenlang bei einem Massengeschmack-Format anruft; Julia ist die, „die im Forum gekickt wurde“ (inzwischen wieder entsperrt, 2:37:24).
-- [Gag] 1:43:45 – „Ich müsste eigentlich einen Spendentopf aufstellen, bis die Polizei kommt.“
+- [Gag] 1:43:45 – Adam fragt, wie lange man so etwas macht. Julia hoopt, überlegt sich einen „Spendentopf“ und will weitermachen, „Bis die Polizei kommt und sagt, dass ich woanders hinfahren soll“. – „Nur weil du hula-hoopst?“ – „Nee, weil mein Auto hier steht.“ Adam: „ich zahl das. Das ist alles Produktionskosten.“
 - [Gag] 1:46:38 – „Wenn ich eins nicht gedacht hätte, dann dass man hier hula-hoopen kann.“
 - [Mechanik] 1:50:17 – Ankündigung: Ab nächster Woche gibt es einen offiziellen SkylineTV-Instagram-Account („bevor sich jemand den Namen sichert“); Adam will Essensfotos aus der Bahn-Lounge in Hamburg posten. Daneben gibt es Facebook, Twitter und Adams private Facebook-Seite für „total sinnlose“ Handystreams.
 - [Gag] 1:51:18 – Ringtennis noch einmal mit Julia: „Wie soll ich da den Ball treffen? Mit dem Rand, da ist ein Loch drin.“ Beim Federball treffe er immer mit dem Rand.
-- [Fakt] 1:52:02 – Lars ist um 19:30 Uhr planmäßig gegangen; „Rest in peace, Kopfhörer“.
+- [Fakt] 1:52:02 – Lars ist um 19:30 Uhr planmäßig gegangen; danach, offenbar wegen eines lauten Geräuschs am Mikro: „Rest in Peace, Kopfhörer-Hörer. Das sagt man immer bei Alsterfilm.“
 - [Fakt] 1:52:34 – Ein Hula-Hoop-Reifen kostet 40 €.
-- [Mechanik] 1:54:35 – Jackpot-Spiel um 20 €: Wer länger hoopt, Adam gegen einen Passanten aus der Schweiz (seit Oktober in Berlin). Der Passant gewinnt mit dem schwierigeren kleinen Reifen („in der Schweiz lernt man das in der Primarschule“), Jackpot geknackt.
-- [Gag] 1:57:47 – Passant fragt: „Macht YouTube nicht mehr lange, weil jetzt insolvent?“; Adam: „Skyline TV klingt wie ein Fernsehsender, ist aber YouTube.“ Der Passant macht Werbung für seine App.
+- [Mechanik] 1:54:35 – Jackpot-Spiel um 20 €: Wer länger hoopt, Adam gegen einen Passanten aus der Schweiz (seit Oktober in Berlin). Adam gibt ihm den größeren Reifen („Der ist fairer“) und nimmt selbst den schwierigeren kleinen. Der Passant gewinnt („in der Schweiz lernt man das in der Primarschule“), Jackpot geknackt.
+- [Gag] 1:57:47 – Der Gewinner will wissen, für wen Adam das macht. Adam, gerade um 20 Euro ärmer: „YouTube.“ – „Nicht mehr lange, weil jetzt insolvent.“ Vorher schon: „Also ich weiß, das klingt wie ein Fernsehsender, ist aber eigentlich ein YouTube-Kanal.“ (1:55:08) Der Passant macht Werbung für seine App.
 - [Gag] 1:58:40 – „Jetzt zieh ich mich so an, dass ich nie wieder erkältet sein werde.“
 - [Gag] 1:59:42 – „Ich bin ein schlechter Verlierer“, will es „in der Zeitlupe vergleichen“.
 - [Mechanik] 2:00:27 – Klorollen-Spiel, Regeln: zwei markierte Klorollen; mit einer Hand eine Rolle hochwerfen, sodass sie auf der anderen landet; Körper und zweite Hand verboten; fällt sie zu Boden, ist die Runde verloren; „solange sie noch drauf ist, kann man sie retten“. 5 Runden, Gewinner bekommt 10 € „und eine Statue, die ich noch erstellen muss“.
@@ -144,13 +144,13 @@ Kurzinhalt: Komplette Aufzeichnung des 8. Livestreams, Start der neuen "unendlic
 - [Fakt] 2:08:50 – Technik: Datenbündelung aus zwei Mobilfunknetzen (Handy und Stick); wenn Adam sich vom Hotspot entfernt, wird der Stream asynchron.
 - [Gag] 2:11:51 – Ein Chatter meldet zum Spaß „asynchron“; „Adam, bedenke immer die 30 Sekunden Verzögerung“.
 - [Gag] 2:12:07 – „Hey Julia, wollen wir eine Bank ausrauben?“ – „Nein.“
-- [Gag] 2:12:29 – Running Gag: ein Berliner Restaurant mit schlecht gemachten Flyern (Buchstaben kleben über den Tellern, 80 Fehler, nur ein „Te“ korrigiert) wurde in der Berlin-Folge vorgestellt; „es ist ein Running Gag, sich über das Restaurant lustig zu machen“; dessen Flyer-Verteiler begegnen Adam ständig.
+- [Gag] 2:12:29 – Running Gag: ein Berliner Restaurant mit schlecht gemachten Flyern (Buchstaben kleben über den Tellern, 80 Fehler, nur ein „Te“ korrigiert) wurde in der Berlin-Folge vorgestellt; „es ist ein Running Gag, sich über das Restaurant lustig zu machen“; Julia kennt es von den Männern, „die mir immer begegnen und Flyer geben“: Frage sie nach veganem Essen, „dann sagen sie, ja, ja, ja“, und reichen ihr eine Karte „mit Hühnchen und so“.
 - [Gag] 2:14:19 – „Wir haben jetzt hier ein Taxi“; ab 2:18:16 „Willkommen wieder bei Taxi TV“. In Hamburg hatte ein Taxi Videos von einem umstrittenen Publizisten gezeigt. [kein Gag, Politik]
 - [Fakt] 2:14:36 – Julia: „Ich fahre nur nach Navi … ich bin eine verpeilte Fahrerin.“
 - [Gag] 2:15:24 – Friedensdemo: „Pazifisten, die hauen dann immer so aufs Maul.“
 - [Gag] 2:16:36 – Veganer Burgerladen in Kreuzberg: „drei Körner garniert mit Staubkorn“, „drei Krümelburger“.
 - [Gag] 2:19:40 – Chat: „Fahren in Berlin Busse?“ – Adam: „Nein, gar keine, gibt nur Straßenbahn.“
-- [Fakt] 2:19:15 – Rapper-Herkunft: Der Rapper aus dem Prügel-Thema stammt aus Friedberg und „tut auf Frankfurt“; ein Berliner Rap-Duo wird erwähnt.
+- [Fakt] 2:19:15 – Rapper-Herkunft: Der Rapper aus dem Prügel-Thema stammt aus Friedberg und „tut auf Frankfurt“; aus Berlin kommt das Rap-Duo SXTN, „das beste Team“.
 - [Idee] 2:20:56 – Adam: „Lass uns durchbrennen, nach Hamburg fahren“, später „Hamburg oder die Türkei“ (2:24:11); Idee: nach 22 Uhr einfach ins Auto steigen und weiterfahren.
 - [Fakt] 2:21:03 – Julia muss morgen arbeiten und ihre Katzen füttern.
 - [Gag] 2:21:58 – „Du hast im Trailer versprochen, dass live Straftaten begangen werden“, Adam: „Wir haben heute noch keine Straftaten gemacht.“ Später, beim Wendeverbot: „wenn überhaupt eine Ordnungswidrigkeit“ (3:40:15).
@@ -170,20 +170,20 @@ Kurzinhalt: Komplette Aufzeichnung des 8. Livestreams, Start der neuen "unendlic
 - [Mechanik] 2:33:30 – Verworfene Idee: 100 Lebenszeit-Abos für je 100 €, mit denen man ein Leben lang die Ziele bestimmt („wirtschaftlich so ein Schwachsinn“); die „abgespeckte Variante“ ist das Wochengebot.
 - [Gag] 2:34:01 – Chat: „Voll verfahren, das neue Autoformat.“
 - [Gag] 2:35:31 – Adam hat eine „Julia-Card 100“: kann jederzeit Julia bestellen, die ihn hinfährt.
-- [Fakt] 2:39:02 – Adam plant „eine richtig fette Homepage“ und mehr Geld für die Facebook-Kampagne.
+- [Fakt] 2:39:02 – Adam plant „eine richtig fette Homepage“ und witzelt über sein Werbebudget: „Ich ballere das nächste Mal 2 Dollar mehr in die Facebook-Kampagne. Da kann es dann sein, dass es mehr Gebote gibt“.
 - [Fakt] 2:39:25 – Kein Akkuwechsel heute: 200 € in bessere Akkus investiert; „die Rechnung geht nicht immer auf“, wenn jeder 10 € schickt, rechnet sich ein Abend.
 - [Gag] 2:40:10 – „Wir suchen ein veganes Restaurant, ungefähr seit drei Stunden.“
-- [Gag] 2:41:49 – Julias Handy hat eine Wärmebildkamera: Adam ist „nur 32 Grad“; Chat: „Ist das ein veganes Handy?“
+- [Gag] 2:41:49 – Julias Handy hat eine Wärmebildkamera: Adam ist „nur 32 Grad“; Kuriso fragt nach dem Modell, es ist ein Caterpillar S60. Offenbar Adam: „Caterpillar, ein veganes Handy?“ – „Nein.“
 - [Gag] 2:43:04 – Street-View-Bilder sind alle von 2008: „für umsonst historische Touren machen“.
 - [Gag] 2:44:16 – Ein freier Parkplatz in Berlin: „Das ist doch ein Scherz!“
 - [Gag] 2:46:34 – Parkautomat (3 Minuten = 10 Cent, 30 Minuten = 1 €); Adam kennt „ein todsicheres System“ wie beim Spielautomaten: Knöpfe im richtigen Takt drücken, „dann kannst du es verdreifachen“.
 - [Gag] 2:48:39 – Rucksack mitnehmen, weil Zuschauer wissen, dass darin noch eine Klorolle steckt, „und wenn der wirklich kacken will, wird das Auto aufgebrochen“.
 - [Ort] 2:48:56 – Boxhagener Platz („Boxi“) in Friedrichshain; Julias erste Wohnung lag um die Ecke (180 € warm, Außentoilette auf der halben Treppe); „am Wochenende musst du dich da durchboxen“.
-- [Gag] 2:52:25 – München/Isar: Adam „war schon mal an der Isa, aber das war in Frankfurt und die hieß halt Isa“.
+- [Gag] 2:52:25 – München/Isar: „Ich bin schon mal an die Isa gegangen, aber das war in Frankfurt und die hieß halt die Isa.“ (Adams Wortspiel mit einer Frau, die offenbar Isa hieß).
 - [Mechanik] 2:53:54 – Spendenaktion Einkaufswagen: Für 5 € fährt Julia Adam im Einkaufswagen; „Möchten Sie den Herrn Wolke in diesem wunderschönen Coupé aus Drahtgestell sehen?“ Die 5 € kommen (2:57:44).
 - [Gag] 2:54:28 – Chat: „Kannst du Taekwondo oder Karate?“ – „Ich kann vielleicht das Krokodil machen.“ / Chat: „Für Julia würde Adam bis zum Mond fliegen.“
 - [Mechanik] 2:56:24 – Gebotsende: München mit 50 € gewinnt.
-- [Person] 2:56:51 – Smash (war in Saarbrücken mit Freundin Gast) findet Julia „einen der sympathischsten Gäste bisher“.
+- [Person] 2:56:51 – Smash (war in Saarbrücken mit Freundin Gast) findet Julia „eindeutig einer der sympathischsten Guides bisher“.
 - [Fakt] 2:58:28 – „Bei solchen Aktionen sind immer total viele am Ball“: 105–107 Zuschauer während der Parkplatzsuche.
 - [Mechanik] 2:59:25 – Die Regie bannt einen Troll („rechts auf die drei Punkte“); „praktisch, eine Regie zu haben“.
 - [Fakt] 3:00:22 – Adam war letztes Jahr in Tel Aviv und Jerusalem und hat dort ein bisschen gedreht.
@@ -192,12 +192,12 @@ Kurzinhalt: Komplette Aufzeichnung des 8. Livestreams, Start der neuen "unendlic
 - [Gag] 3:03:34 – Adam erzählt von einem Frühstücksbuffet in Frankfurt, wo das Personal Orangensaft im Supermarkt nebenan kaufte und umfüllte: „frisch gezapft vom Konzentrat“.
 - [Gag] 3:05:21 – Im Bochum-Stream gab es „totale Bandenkriege im Chat“, weil sie im falschen Currywurst-Laden waren; Korrektur aus dem Chat: das war in Dortmund (3:20:02).
 - [Gag] 3:06:02 – Pointe des Abends: Sie waren in der falschen Kopernikusstraße (falscher Bezirk); der „vegane“ Laden hatte Currywurst und Schnitzel. Später: „veganischer Burrito in einem veganischen Laden, wo es sonst nur Fleisch gibt“ (3:45:45).
-- [Idee] 3:06:27 – Adam: „Sky TV Delivery – neues Konzept“ (Zuschauer bringen Essen).
+- [Idee] 3:06:27 – Ein Zuschauer ist zu weit weg, „Sonst würde ich sagen, bringt mir den Burrito.“ Adam: „Nächstes Mal. SkylineTV Delivery.“ Neues Konzept: Das Stream-Team liefert Essen an Zuschauer.
 - [Gag] 3:07:39 – „Ich finde, da sind Stückchen drin … schmeckt wie Hühnchen.“
 - [Fakt] 3:08:54 – Julia ist gebürtige Berlinerin, bekommt nach 10 Monaten woanders Heimweh.
 - [Gag] 3:09:30 – „Möchtest du ewiger Bahnkunde sein oder irgendwann auf einen Pilotenschein umsteigen?“
 - [Gag] 3:11:28 – Einkaufswagenfahrt: „Willkommen bei Sky TV on tour: wenn ich sage, ich bin unterwegs, meine ich natürlich im Einkaufswagen“; „wie in einer völlig verlotterten Achterbahn“, „Zumutung, total“.
-- [Gag] 3:11:52 – Am Geldautomaten im Einkaufswagen: „Ich muss meine PIN eingeben, die 9375 heißt“ (Witz); „Essen auf Rädern“ (3:12:56).
+- [Gag] 3:11:52 – Im rollenden Einkaufswagen spielt Adam Autoschalter: „ich muss zum Automaten, ich muss noch Geld holen, fahr vor, das ist ja in Amerika gang und gäbe“; dann sagt er laut eine PIN auf (Witz); „Essen auf Rädern“ (3:12:56).
 - [Gag] 3:13:36 – Der Einkaufswagen kippt um, der Burrito fällt auf den Boden: „Ich wusste es, ich wusste, dass das eskaliert“; „passiert mir jedes Mal“; „biologisch abbaubar, Leute“; er markiert die Bodenseite mit Edding und isst den Rest im Nachtzug.
 - [Gag] 3:15:17 – „Ich habe noch nie so teuer gegessen, und zwar vegan.“
 - [Gag] 3:16:24 – Denise ist im Lokal nicht mehr aufzufinden: „Vielleicht ist sie auch aus dem Einkaufswagen gekippt.“
@@ -205,7 +205,7 @@ Kurzinhalt: Komplette Aufzeichnung des 8. Livestreams, Start der neuen "unendlic
 - [Gag] 3:17:30 – „Der Unfall ist schon auf Twitter“; Julia ist die „Quotenfrau“.
 - [Fakt] 3:18:59 – Musik im Auto führt zu einer Urheberrechts-Mail von YouTube; Adam erinnert an einen Handball-WM-Stream auf YouTube, der wegen eines Urheberrechtsanspruchs mitten im Spiel verschwand (3:22:16).
 - [Gag] 3:19:44 – Chat: „Kann Adam mal viral niesen?“ / „Julia, wirf Adam bei voller Fahrt aus dem Auto“, Adam: „Dann sag vorher Bescheid, damit ich den Burrito noch in die Hand nehmen kann.“
-- [Gag] 3:21:59 – Chat: „Nicht mal die einfachsten Ereignisse kann sich dieser Adam Wilke merken.“
+- [Gag] 3:21:59 – Zuschauer Safeclick hakt nach der Verwechslung von Bochum und Dortmund nach: „nicht mal die einfachsten Ereignisse, kann sich dieser Adam Wilke merken“. Adams Nachnamen hat er dabei selbst falsch: „Wilke?“ Die Retourkutsche zu Safeclicks Namen: „Kann ich mir nicht mehr merken.“ (3:22:11)
 - [Fakt] 3:22:49 – Julia hoopt morgens 8–9 Uhr im Treptower Park; man kann vorbeikommen und mitmachen. Sie hoopt erst seit anderthalb Jahren (3:24:29), fuhr früher 20 km mit dem Rad zur Arbeit.
 - [Gag] 3:25:36 – Global Beam: „Im Smart-TV sitzt Adam in einem Eimer vor einem ICE.“
 - [Fakt] 3:25:50 – Julias Katzen heißen Loki und Luca (Mischlinge, getigert und schwarz), sind nicht vegan.
@@ -216,7 +216,7 @@ Kurzinhalt: Komplette Aufzeichnung des 8. Livestreams, Start der neuen "unendlic
 - [Gag] 3:34:45 – „Seit einer Dreiviertelstunde sind wir auf dem Weg zum Hauptbahnhof, in 2 Minuten 50 sind wir da.“
 - [Ort] 3:36:14 – Berlin Hauptbahnhof: „Was für eine Aussicht, so viel Glitzer.“
 - [Fakt] 3:36:50 – Julia hat schon in Dortmund, Frankfurt und Neu-Isenburg gewohnt.
-- [Ort] 3:37:08 – Falsch abgebogen in den Tunnel unter dem Regierungsviertel: einmal hin, einmal zurück. Chat-Prophezeiung: „in 30 Sekunden laggt es“; Adam: „Im Tunnel hat man stets guten Empfang“, „ich bin wahnsinniger Fan von Stadttunneln“; „der Tunnel hat WLAN, ich habe mich schnell eingeloggt“ (Witz). In der 10-Minuten-Fassung komme „zweimal die komplette Tunnelfahrt“ (3:44:19).
+- [Ort] 3:37:08 – Falsch abgebogen in den Tunnel unter dem Regierungsviertel: einmal hin, einmal zurück. Adam sagt den Chat voraus: „Ich lese jetzt schon mal aus dem Chat vor. Ich mache Wahrsagung in 30 Sekunden. Es laggt.“ Dazu: „Im Tunnel hat man stets guten Empfang“, „ich bin wahnsinniger Fan von Stadttunneln“; „der Tunnel hat WLAN, ich habe mich schnell eingeloggt“ (Witz). In der 10-Minuten-Fassung komme „zweimal die komplette Tunnelfahrt“ (3:44:19).
 - [Ort] 3:38:51 – Am Reichstag vorbei.
 - [Gag] 3:39:26 – Wendeverbot: „Wenn das Navi sagt, du darfst wenden, dann ist da was Wahres dran.“
 - [Gag] 3:39:51 – Bus mit der Aufschrift „... Connection“: „Der Zusatz Connection weist darauf hin, dass es eine Mafia ist.“
@@ -246,7 +246,7 @@ Kurzinhalt: 10-Minuten-Zusammenfassung (tatsächlich ca. 14 Min.) des Berlin-Str
 - [Mechanik] 2:06 – Sprecher erklärt: Weil der Stream jetzt jeden Donnerstag läuft, kann man über die Themen der letzten Tage reden; Adam quatscht mit Lars und Passanten über aktuelle Serien und Filme.
 - [Mechanik] 2:40 – Bayerische Schüler sollen sich zu dritt aufeinander stapeln.
 - [Gag] 3:13 – Rettungseinsatz: Ein Bürostuhl wird gebracht; Krankenwagen fährt mit Blaulicht über den Platz und drückt dann auf den Aufzugknopf.
-- [Person] 3:37 – Kitzi bietet an: „Ich fahre euch, bin mit dem Auto, wo soll ich hin?“
+- [Person] 3:37 – Kietzi (Julia) bietet an: „Ich fahre euch, bin mit dem Auto, wo soll ich hin?“
 - [Mechanik] 3:44 – Zusammenfassung für Userin Kapandra, deren Kind im Schwimmbad war (Zeitplan, Regie, Gebote bis 21 Uhr mit 5-Minuten-Verlängerung).
 - [Mechanik] 4:46 – Impro-Spiel „Ja genau“ mit Lars (Kehrwagen, Wohnung in Hamburg, „die überfahrene Person war deine Mutter“).
 - [Mechanik] 6:04 – Impro-Spiel „Nur Fragen“, Themen aus dem Chat, u. a. Alkoholismus.
@@ -260,10 +260,10 @@ Kurzinhalt: 10-Minuten-Zusammenfassung (tatsächlich ca. 14 Min.) des Berlin-Str
 - [Gag] 11:12 – Sprecher: An der Adresse aus dem Chat stellen die beiden fest, dass die Bezeichnung „veganes Restaurant“ nicht ganz zutrifft.
 - [Gag] 11:58 – Einkaufswagenfahrt: „ganz seltsames Gefühl … Vertrauensspiel“, „völlig verlotterte Achterbahn, Zumutung“ (12:12).
 - [Gag] 13:00 – „Ich wusste, dass das eskaliert, ich wollte nie, dass es eskaliert.“
-- [Gag] 13:18 – Sprecher: armer Burrito, die Hälfte auf dem Boden, angebissen von zwei Menschen.
+- [Gag] 13:18 – Vorgelesen, offenbar aus dem Chat: „Adam, verschenke doch den Burrito an arme Passanten.“ Adam: „Genau!“ Die Hälfte lag schließlich auf dem Boden, „und angebissen wurde von zwei Menschen“.
 - [Fakt] 13:54 – Julia bringt Adam pünktlich zum Euronight.
 - [Fakt] 14:05 – Adam erzählt vom Upgrade samt Frühstück auf der Nachtzugfahrt Hamburg–Wien.
-- [Person] 14:24 – Der Off-Sprecher stellt sich am Ende mit Namen (Johannes) vor: „Das war SkylineTV Live aus Berlin“, Hinweis auf Abo und Spendenlink.
+- [Person] 14:24 – Der Off-Sprecher stellt sich am Ende mit Namen (Johannes Lemon) vor: „Das war SkylineTV Live aus Berlin“, Hinweis auf Abo und Spendenlink.
 - [Fakt] Beschreibung – Links: Tourseite skylinetv.com/live, Streamtip-Spendenlink („Jeder Euro zählt (und zwar 1€!)“), Twitter, Facebook, private Facebook-Seite für Handystreams; „Folgt nicht auf instagram“.
 - [Idee] Off-Sprecher-Kommentare im Stil der Highlights („wie in jedem Livestream muss die wichtigste Frage überhaupt geklärt werden“) als Durchsage-Stimme im Spiel.
 
@@ -277,20 +277,20 @@ Kurzinhalt: Highlights des 9. Livestreams in München mit Off-Sprecher: Gast Shi
 - [Gag] 0:15 – Hinter einer Litfaßsäule ein Kran mit dem Logo einer Supermarktkette: „sind nicht nur als Unternehmen beschäftigt, sondern auch ein Kranunternehmen hier in München“.
 - [Person] 1:10 – Gast Shirley („Chirley“): findet faszinierend, dass Adam wieder eine Regie für den Kopfhörer organisiert hat; zeigt ihre neuen Ohrlöcher; bewundert die Technik.
 - [Ort] 2:14 – Bubble-Tea-Laden: Shirley nimmt schwarzen Tee mit Maracuja-Topping, Adam einen grünen Apfel-Bubble-Tea; der Sprecher: einer der Tees „muss offenbar nochmal in die Qualitätssicherung“.
-- [Gag] 3:07 – Adam und Shirley singen miteinander, Thema Liebe, dann Verabschiedung.
-- [Ort] 3:42 – U-Bahn-Station: Adam hält jemandem ein Busticket hin; danach Gespräch mit einem Typen, der die ganze Zeit danebensteht.
-- [Mechanik] 4:35 – Spiel „Kofferpacken“ (Merk-Kettenspiel), Adam: „kannst nicht verlieren, aber gewinnen kannst du mir“.
-- [Person] 5:49 – Passant arbeitet in der Qualitätssicherung für Schilder (prüft die Druckauflösung), war früher im Telemarketing; die Situation wird gegen Ende „noch abstruser“.
+- [Gag] 3:07 – Adam und Shirley singen miteinander, danach wird Shirley laut Sprecher „hypnotisiert und verabschiedet“ (3:10).
+- [Ort] 3:42 – Abschieds-„Hypnose“ für Shirley: „jetzt gehst du in die U-Bahn-Station und suchst den ADAC Postbus, hältst dort ein Flixbus-Ticket hin und sagst dann: mein Freund, mein Freund, mein Freund“. Danach Gespräch mit einem Typen, der schon die ganze Zeit danebensteht.
+- [Mechanik] 4:35 – Spiel „Kofferpacken“ (Merk-Kettenspiel), Adam: „Du kannst nichts verlieren, aber gewinnen kannst du, was haben wir diesmal im Jackpot? 20 Euro“.
+- [Person] 5:49 – Adam erzählt einem Passanten, er arbeite hauptberuflich in der „Qualitätssicherung für Schilder“ und prüfe Druckauflösung und Apostrophe; der Passant selbst ist im Telemarketing; die Situation wird gegen Ende „noch abstruser“.
 - [Mechanik] 8:10 – Erstes Jackpot-Spiel um 20 €: Adam spielt Kofferpacken und gewinnt beim siebten Begriff, der Jackpot wächst.
 - [Mechanik] 8:35 – Spiel um 30 €: nicht zu grinsen; laut Sprecher konnte Adam den Jackpot wieder halten.
 - [Gag] 8:49 – Eine Zeitungsbox als Spendensystem: „wie eine Altkleidersammlung, nur eben mit Zeitungen“ für Bedürftige.
 - [Person] 9:05 – Adam trifft Ramona („Impro-Ramona“) und Tobi, die ihm Sehenswürdigkeiten zeigen; Gespräch über Improvisationstheater.
 - [Ort] 9:28 – Englischer Garten; dort Impro-Theater-Spielkonzepte.
-- [Gag] 9:44 – Impro-Reimgeschichte über einen Hasen.
-- [Gag] 10:01 – Dreirad-Szene: „Die Straßen sind nicht dreiradkonform.“
+- [Gag] 9:44 – Impro-Szene in Reimen: „Oh, du holder Bruder.“ – „Oh, du übernimmst ganz schön das Ruder.“
+- [Gag] 10:01 – Dreirad-Szene: „Dann kennst du nicht die Qualen mit dem Dreirad auf den Straßen, denn die ganzen Trassen sind nicht dreiradkonform.“
 - [Mechanik] 10:16 – Die Marke von 100 gleichzeitigen Zuschauern wird erreicht; zur Feier werden in einer gefundenen Eiswaffel extra dafür gespendete Böller gezündet. Adam: Er hatte am 31.12. extra welche gekauft, weil er sich jedes Silvester ärgerte, keine gekauft zu haben (10:42).
 - [Gag] 11:09 – Zum Ende spenden mehrere User Beträge mit fragwürdigen Forderungen; Adam: „Ihr könnt nicht einfach 1,11 € senden und dann sagen …“; Witz mit „Antrag auf Käuferschutz“; die Eiswaffel ist nach den Böllern „noch ganz“.
-- [Mechanik] 12:16 – 1,23-€-Spende mit einem schwülstigen Pferdegeschichten-Text, den Adam vorliest („willst du nicht der netten jungen Stute ein paar Tricks aus der Hand füttern …“); Spendentexte werden vorgelesen.
+- [Mechanik] 12:16 – 1,23-€-Spende mit einem schwülstigen Pferdegeschichten-Text, den Adam vorliest („Willst du nicht die nette junge Stute mal ein paar Tic Tacs aus der Hand füttern lassen“); Spendentexte werden vorgelesen.
 - [Person] 12:50 – Der Off-Sprecher nennt am Ende seinen Namen (Johannes); „nächste Woche Donnerstag geht es weiter, ab 18 Uhr“.
 - [Idee] Jackpot-Minispiele „Kofferpacken“ und „Nicht grinsen“; Böller in der Eiswaffel als Belohnung beim Zuschauer-Meilenstein 100; Shirleys Bubble Tea in der „Qualitätssicherung“ als Gag-Zeile.
 

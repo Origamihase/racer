@@ -4,15 +4,16 @@ Hier liegt, was nicht zum Spiel gehört, aber zu gut ist, um verloren zu gehen. 
 
 ## wissensarchiv/ – SkylineTV-Wissensarchiv
 
-Ziel: „soviel wie möglich an SkylineTV-Live-Wissen sammeln“. Der Stand vom 12.12.2026 umfasst sieben Quellen mit zusammen 32.113 Einträgen, jeder mit Quelle:
+Ziel: „soviel wie möglich an SkylineTV-Live-Wissen sammeln“. Der Stand vom 22.12.2026 umfasst sieben Quellen mit zusammen 41.232 Einträgen, jeder mit Quelle:
 
 - **YouTube:** Der Kanal @SkylineTV ist komplett erfasst, 623 Videos. Alle 623 sind vollständig gelesen: 583 über YouTube-Transkripte, 9 über Gemini-Transkripte von Michael und 31 lange Aufzeichnungen von 2017/18 über Whisper. Whisper tippt auf Michaels Laptop die Tonspur ab. Darin steckt unter anderem die Entstehung von BrunnenTV (Augsburg, 04.05.2017).
+  Am 22.12.2026 kam die zweite Lesung dazu: 317 Videos noch einmal von der ersten bis zur letzten Minute, 286 davon mit YouTube-Untertiteln und Whisper-Text nebeneinander. Das brachte 8.975 neue Einträge (`paket-70.md` bis `paket-124.md`) und 4.076 Berichtigungen. Die übrigen Videos folgen, sobald Whisper mit ihnen fertig ist.
 - **Twitch:** Alle 1.018 Clips und 7 VODs von skylinetvlive (2019 bis 2026), abgetippt mit Whisper und gelesen, 2.345 Einträge (`twitch/befunde/paket-01.md` bis `paket-05.md`, nach Datum geordnet). Ein VOD (1134958247) ist nur für Abonnenten und fehlt.
 - **BrunnenTV-Kanal:** Alle 94 Videos des Kanals @BrunnenTV (2017 bis 2022), abgetippt mit Whisper, 365 Einträge (`brunnentv/befunde.md`), mit einer Auswertung des Formats am Ende.
 - **SkylineTV-Wiki:** Der Export vom 15.11.2026 ist vollständig gelesen, 1.863 Seiten mit Inhalt.
 - **Presse:** 41 selbst recherchierte Berichte (dazu der StreamRecorder-Profiltext) und 153 weitere aus Michaels Gemini-Pressespiegel. Bei jedem steht, ob der Link geprüft wurde.
 - **Podcast:** Henke's Corner #72 (funk), die einzige Podcastfolge mit Adam, vollständig ausgewertet.
-- **Nachrufe:** Reaktionen anderer Streamer auf Adams Tod (Zusammenschnitt X24jN1hYF_U und vier Videos fremder Kanäle), der Jahresrückblick von Simplicissimus (7HxkY_QPg7U), Knossis Abschiedsstream und Verenas Streams danach, zusammen 392 Einträge. Alles zu Tod und Trauer ist „[kein Gag]“. Verena erzählt dort freiwillig öffentlich, wie sie und Adam sich kennengelernt haben (TwitchCon Paris 2023, das „Date, das gar kein Date war“, der erste Kuss). Diese Geschichten dürfen laut Michael ins Spiel. Alle Beteiligten haben ihre Geschichten selbst öffentlich erzählt; auf Michaels Wunsch stehen sie hier im Archiv.
+- **Nachrufe:** Reaktionen anderer Streamer auf Adams Tod (Zusammenschnitt X24jN1hYF_U und vier Videos fremder Kanäle), der Jahresrückblick von Simplicissimus (7HxkY_QPg7U), Knossis Abschiedsstream, sein Erinnerungsvideo „Die besten Momente von Adam & Knossi“ (TpIb4HGHoDU) und Verenas Streams, zusammen 429 Einträge. Alles zu Tod und Trauer ist „[kein Gag]“. Verena erzählt dort freiwillig öffentlich, wie sie und Adam sich kennengelernt haben (TwitchCon Paris 2023, das „Date, das gar kein Date war“, der erste Kuss). Diese Geschichten dürfen laut Michael ins Spiel. Alle Beteiligten haben ihre Geschichten selbst öffentlich erzählt; auf Michaels Wunsch stehen sie hier im Archiv.
 
 Lebensdaten laut Michael: 03.10.1988 bis 18.10.2026. Abweichende Angaben in einzelnen Quellen sind dort vermerkt.
 
@@ -21,7 +22,8 @@ Lebensdaten laut Michael: 03.10.1988 bis 18.10.2026. Abweichende Angaben in einz
 | `AUSWAHL.md` | 59 nummerierte Vorschläge fürs Spiel mit Status (neu / teilweise drin); Michael entscheidet |
 | `pruefung/erfunden-*.md` | Prüfung vom 29.11.2026: Inhalte im Spiel ohne SkylineTV-Bezug (umgesetzt in PR #115) |
 | `youtube/themen/*.md` | Themenübersichten: Running Gags, Personen, Mechaniken, Orte und Brunnen, Adam und SkylineTV |
-| `youtube/befunde/paket-NN.md` | Befunde pro Video, Einträge `[Gag\|Ort\|Brunnen\|Person\|Mechanik\|Fakt\|Idee] mm:ss – …` |
+| `youtube/themen/_eingang/*.txt` | die Einträge aus `paket-01.md` bis `paket-69.md` nach Art sortiert, Vorlage der Themenübersichten |
+| `youtube/befunde/paket-NN.md` | Befunde pro Video, Einträge `[Gag\|Ort\|Brunnen\|Person\|Mechanik\|Fakt\|Idee] mm:ss – …`; ab `paket-70.md` die zweite Lesung. „(Whisper)“ am Ende heißt: beim zweiten Lesen gefunden, der Wortlaut folgt dem Whisper-Text |
 | `youtube/eintraege.json`, `youtube/videos.json` | alle YouTube-Einträge maschinenlesbar und der Index aller 623 Videos |
 | `wiki/befunde/paket-NN.md`, `wiki/seiten.json`, `wiki/pakete.json` | Befunde pro Wiki-Seite, Seitenliste, Lesepakete |
 | `presse/befunde.md` | Presseberichte mit Link, Prüfvermerk und Widersprüchen; `Pressespiegel-Gemini.txt` ist Michaels Vorlage |
@@ -34,6 +36,10 @@ Lebensdaten laut Michael: 03.10.1988 bis 18.10.2026. Abweichende Angaben in einz
 | `LESEAUFTRAG.md`, `wiki/LESEAUFTRAG.md`, `youtube/themen/AUFTRAG.md` | Aufträge, nach denen gelesen und zusammengefasst wurde |
 | `youtube/*.py`, `wiki/*.py` | Werkzeuge: `ingest.py`, `gemini_ingest.py` und `whisper_ingest.py` (Transkripte → Archiv), `batch.py`/`mark.py` (Lesepakete), `sammeln.py`, `site2.py`, `wiki_ingest.py`, `wiki_pakete.py` |
 
-Rohtexte sind absichtlich nicht im Repository, weil das Repository öffentlich ist: YouTube-, Twitch-, Whisper- und Podcast-Transkripte, Wiki-Seiten im Volltext und das Pressespiegel-PDF. Sie liegen weiter in den Projektdateien (`youtube/roh/`, `wiki/roh/`, `podcast/roh/`, `whisper/`).
+Rohtexte sind absichtlich nicht im Repository, weil das Repository öffentlich ist: YouTube-, Twitch-, Whisper- und Podcast-Transkripte, Wiki-Seiten im Volltext und das Pressespiegel-PDF. Sie liegen weiter in den Projektdateien (`youtube/roh/`, `wiki/roh/`, `podcast/roh/`, `whisper/`). Der Ordner hier ist eine Kopie, geändert wird in den Projektdateien.
+
+Nachnamen, Adressen, Telefonnummern und PINs von Privatpersonen gehören nicht hierher, auch wenn sie im Stream zu hören waren. Wer doch auf eine Stelle stößt, kürzt sie („Frau L.“).
+
+Datum: Vorn in den Belegen der Themenübersichten und in `videos.json` steht der Tag, an dem das Video hochgeladen wurde. Der Tag des Streams steht im Titel des Videos und ist oft Wochen früher.
 
 Markierungen: Einträge mit „[kein Gag]“ bleiben als Wissen erhalten, kommen aber nie ins Spiel. Dazu gehören Adams Tod, „Zukunftsadam“, Politik, echte Marken, Gesundheit echter Menschen, Privates Dritter und Streit mit anderen Personen. Echte Personen erscheinen im Spiel nur unter Parodienamen.

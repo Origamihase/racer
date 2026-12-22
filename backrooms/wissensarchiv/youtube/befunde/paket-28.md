@@ -2,9 +2,9 @@
 
 ## LIVE-Aufzeichnung | Ravensburg und Weingarten | 25.5.17 (EDj1s8gKIN8, 2017-05-28, Video/Komplettaufzeichnung 3:23:05)
 https://youtu.be/EDj1s8gKIN8
-Kurzinhalt: Donnerstags-Stream; Chat hatte Ravensburg gewählt, Adam startet wegen technischer Probleme (Kamerakabel kaputt, ca. 1 Std. Verspätung, zeitweise 480p) in der Nachbarstadt Weingarten am Vorabend des Blutritts, fährt per Taxi nach Ravensburg, trifft die Guides Sinja und Sophia (aus Konstanz-Folge bekannt), Aufstieg zur Veitsburg mit Sonnenuntergang, Getränke, Brunnen TV, Verabschiedung am Bahnhof.
+Kurzinhalt: Donnerstags-Stream; Chat hatte Ravensburg gewählt, Adam startet wegen technischer Probleme (Kamerakabel kaputt, ca. 1 Std. Verspätung, zeitweise 480p) in der Nachbarstadt Weingarten am Vorabend des Blutritts, fährt per Taxi nach Ravensburg, trifft die Guides Cynthia und Sophia (aus Konstanz-Folge bekannt), Aufstieg zur Veitsburg mit Sonnenuntergang, Getränke, Brunnen TV, Verabschiedung am Bahnhof.
 - [Fakt] Beschreibung – „Kamera fünf Minuten vor Beginn an der Halterung anfassen? Keine gute Idee.“ Stream lief zeitweise nur in 480p.
-- [Gag] 0:25 – Kaltstart mitten in der Menge: „hey na woll ins Fernsehen ja dann lass mal loslegen … willkommen bei Sky TV“.
+- [Gag] 0:25 – Kaltstart mitten in der Menge: „Okay, hey, na, wollt ihr ins Fernsehen? … Dann lass mal loslegen. Also, hi, willkommen bei SkylineTV“.
 - [Fakt] 0:49 – Adam erklärt: „eigentlich wurde ich nach Ravensburg geschickt jetzt sind wir aber in Weingarten“ (Nachbarstadt, 10 Min. Bus).
 - [Gag] 0:57 – Zuschauer „kommen aus Honolulu und so“ (Übertreibung über Herkunft des Publikums).
 - [Ort] 1:21 – Weingarten: Blutritt/Blutfreitag, religiöses Fest mit Reiterprozession, Heilig-Blut-Reliquie in goldenem Gefäß; Lichterprozession am Vorabend ab Basilika Weingarten zum Kreuzberg (21 Uhr), Messe die ganze Nacht durch.
@@ -12,7 +12,7 @@ Kurzinhalt: Donnerstags-Stream; Chat hatte Ravensburg gewählt, Adam startet weg
 - [Mechanik] 3:06 – Chat-Anweisungen kommen per Knopf im Ohr: „ich krieg immer über mein Ohr … so ganz wirre Anweisungen“.
 - [Fakt] 4:24 – Konzept laut Adam: „verspätet auf Sendung gehen und dann durch die Stadt ziehen“, Leute schicken ihn jedes Mal woanders hin; seit Wochen Süddeutschland (Konstanz, Augsburg).
 - [Fakt] 5:33 – „vier Stunden am Stück live“.
-- [Gag] 7:03 – Passant: Rucksack kurz vorm Explodieren „wie so ein Sprudelbrunnen“, auf Raten bezahlt (14 € im Monat).
+- [Gag] 7:03 – Adam im Quatschgespräch mit einem Passanten: Sein Rucksack sei „gerade kurz davor zu explodieren“, beim Öffnen springe alles heraus „Wie bei so einem Sprudelbrunnen.“ Bezahlt habe er ihn auf Raten („110. In fünf Raten.“).
 - [Gag] 7:27 – Adam: „Skyline TV … immer donnerstags mit einer Stunde Verspätung“.
 - [Fakt] 7:54 – YouTube-Kanal hat zu dem Zeitpunkt ca. 1068 Abonnenten.
 - [Fakt] 9:09 – Adam wohnt in Frankfurt.
@@ -26,48 +26,48 @@ Kurzinhalt: Donnerstags-Stream; Chat hatte Ravensburg gewählt, Adam startet weg
 - [Gag] 23:07 – Adam schenkt einem Herrn eine Kerze, „einfach weil sie aus Bremen kommen“.
 - [Person] 23:15–34:19 – Pensionierter Polizist (Hauptkommissar, früher Bremen) im Gespräch über Bürger-Polizei-Verhältnis, Bodycams, ACAB-Kommentare [kein Gag].
 - [Fakt] 33:16 – Adam: Skyline TV ist „Berufung“, finanziert aus Privatvermögen; Kameramann wird meist gebucht, Tom (aus Berlin) ist bei etwa der Hälfte bis drei Viertel der Folgen dabei.
-- [Mechanik] 34:50 – Gebote für Hamburg; Holger Kreymeier würde in Hamburg mitkommen und will unbedingt über den Kiez; Personenschützer koste etwa 200 €. Erwähnung „Smash in Saarbrücken“ als Begleiter-Angebot.
+- [Mechanik] 34:50 – Gebote für Hamburg; Holger Kreymeier würde in Hamburg mitkommen und will unbedingt über den Kiez; Adam: „was kostet ein Personenschützer? 200 Euro oder so?“ Der müsse nur die Leute aus dem Bild halten, die die ganze Zeit sagen: „Hallo, ich bin im Fernsehen, ich bin besoffen auf dem Kiez“. Erwähnung „Smash in Saarbrücken“ als Begleiter-Angebot.
 - [Brunnen] 35:37 – „Brunnen TV liebe Leute finden wir in Ravensburg da habe ich schon was extra Nices rausgesucht“ (wird später vergessen).
 - [Ort] 35:55 – Basilika Weingarten (Adam: „Basilikum basilica“), Zentrum der Feierlichkeiten.
-- [Gag] 37:01 – Herzstand (Lebkuchenherzen, 5 €): Chat will, dass Adam ein Herz für Sinja/Sophia kauft; Chat wünscht „Bück dich“, Adam kauft neutrales „Ich bin eigentlich blond“ (38:39); Chat enttäuscht (41:33).
+- [Gag] 37:01 – Herzstand (Lebkuchenherzen, 5 €): Chat will, dass Adam ein Herz für Cynthia kauft; Chat wünscht „Bück dich“, Adam kauft neutrales „Ich bin eigentlich blond“ (38:39); Chat enttäuscht (41:33).
 - [Gag] 37:09 – Adam verwechselt Städte: „willkommen aus Bad Godesberg … ich verwechsel mal die Folgen“; 39:54 „hallo willkommen in Konstanz nee warte mal Weingarten sorry ich komme mit diesem Wochenrhythmus nicht zurecht“.
-- [Fakt] 37:16 – Süßigkeiten 100 g für 1,50 €; Verweis auf Bonn-Folge mit Haribo.
+- [Fakt] 37:16 – Süßigkeitenstand in Weingarten, 100 g für 1,50 €. Adam über gelb-schwarze Kugeln: „Hier sind Kombinationen dabei, wo ich sogar sagen würde, das hat sich Haribo in Bonn nicht getraut, als wir dort waren.“ (Bezug auf die Bad-Godesberg-Folge zwei Wochen vorher)
 - [Gag] 38:47 – „Ich bin eigentlich blond“ – „das könnte auch auf dem Kalender meiner Mutter stehen“.
 - [Ort] 40:28 – Vatertag/Christi Himmelfahrt; Bollerwagen-Gespräch.
 - [Gag] 42:43–50:01 – Bus-Chaos: Bus nach Ravensburg fährt wegen Feiertagsfahrplan nicht, Adam rennt mit Kamera zum Charlottenplatz, „ich komme nicht von hier ich bin ein Idiot tschüss“ (45:27); Passantin „zu 99 % sicher“ rechts.
 - [Gag] 43:05 – „weil er weiß Skyline ist unterwegs“ (Bus soll warten); Adam will sich notfalls vor den Bus stellen.
 - [Mechanik] 43:46 – Begrüßung: „hallo liebe 128 Party People“ (Party People = Anrede für Zuschauer).
 - [Ort] 44:04 – Ravensburg, „die Stadt der Türme“.
-- [Person] 50:09–54:57 – Freundliche ältere Frau an der Bushaltestelle (schwerhörig, liest von den Lippen) gibt Tipps: Pferde übernachten in der Tiefgarage am Stadtgarten (40–50 Pferde); wünscht „Frieden und Freude ins Herz“.
-- [Fakt] 50:40 – Adam: „ich bin jemand der sehr wenig mit dem Mund redet … habe früher immer versucht Bauch zu reden“.
+- [Person] 50:09–54:57 – Freundliche ältere Frau an der Bushaltestelle (schwerhörig, liest von den Lippen) gibt Tipps: Pferde übernachten in der Tiefgarage am Stadtgarten (40–50 Pferde); wünscht zum Abschied Frieden, „Freude ins Herz und gute Gespräche mit den Menschen“. Adam: „Dankeschön, ein gutes habe ich ja schon geführt.“
+- [Fakt] 50:40 – Adam zu einer Dame, die von den Lippen liest: „Ich bin nämlich jemand, der sehr wenig mit dem Mund redet.“ Er habe früher Bauchreden geübt, „also mit geschlossenen Lippen. Und jetzt merke ich, dass das keine gute Idee war.“
 - [Fakt] 52:10 – Adam aufgewachsen in Schleswig-Holstein, „ganz im Norden“; wohnt in Frankfurt.
 - [Gag] 52:34 – „ich mach auch Quatsch ganz viel Quatsch … Schabernack“.
 - [Gag] 55:15 – Chat soll kein Taxi bestellen: „dann gibt's hier eine Taxi-Polonaise“; CF ruft Taxi.
 - [Gag] 56:32 – Adam empfiehlt jedem jemanden im Ohr, auch privat bei Dates.
 - [Mechanik] 57:43 – Chat soll Taxipreis schätzen; Holger schätzt 12,34 € und soll ein „Bück dich“-Herz bekommen (1:08:12).
 - [Gag] 59:47 – Taxi fährt zunächst weg: „Mac Mac … Servicewüste Taxi“.
-- [Fakt] 58:56 – Ravensburg hat am Bahnhof keine Schließfächer; Paket von Zuschauer „Polarstorm“ kann deshalb nicht live ausgepackt werden.
+- [Fakt] 58:56 – Ravensburg hat am Bahnhof keine Schließfächer, „totally null“. Adam: „Statt einfach mal vielleicht drei Stück aufzustellen oder so. Oder vielleicht einfach nur fünf und dann guckt da einmal im Jahr irgendjemand nach.“ Ein großes Paket von Zuschauer „Polarstorm“ kann deshalb nicht live ausgepackt werden.
 - [Mechanik] 1:02:48 – Abstimmung über skylinetv.live; Stand: Duisburg-Marxloh 30 € vorn, dann Gießen mit CF.
 - [Fakt] 1:09:01 – Neues mobiles WLAN-Gerät (MiFi, ca. 120 €), damit Bild/Ton nicht asynchron werden; nächste Woche wieder T-Mobile für 720p.
-- [Gag] 1:09:16 – Taxi soll vor Laden halten: „das ist doch kein YouTube das ist ein Deichmann“.
-- [Person] 1:09:30 – Guides Sinja und Sophia (Studentinnen aus der Region, waren in der Konstanz-Folge dabei, wo Adam sie am Frozen Yoghurt abfing). Echte Namen nur als Fakt.
+- [Gag] 1:09:16 – Taxi soll vor Laden halten: „das ist doch kein Utopia, das ist ein Deichmann“. Treffpunkt war der Laden Utopia am Marienplatz (1:00:40), er ist gleich in der Nähe: „Ja, da habe ich mich verguckt.“
+- [Person] 1:09:30 – Guides Cynthia und Sophia (Studentinnen aus der Region, waren in der Konstanz-Folge dabei, wo Adam sie am Frozen Yoghurt abfing). Echte Namen nur als Fakt.
 - [Person] 1:12:50 – Kameramann diesmal Chris (Christian) aus Ravensburg; dessen schwangere Freundin fuhr mehrmals hin und her, um ein Ersatz-HDMI-Kabel zu bringen.
-- [Mechanik] 1:15:07 – Spoiler-Hand: „sobald ich die Hand runter gehoben habe dann spoilern wir nicht mehr über La La Land“.
+- [Mechanik] 1:15:07 – Spoiler-Warnung per Hand: „sobald ich die Hand runtergehoben habe, dann spoilern wir nicht mehr über La La Land.“ Wer den Film noch sehen will, solle auf die Hand schauen, „bis er völlig hypnotisiert dann wieder wegguckt“. Danach die Entwarnung: „So, jetzt könnt ihr weiter wieder zuhören. Am Ende sterben alle.“
 - [Fakt] 1:19:47 – Adam hat auf skylinetv.live einen Splitscreen gebaut (Stream plus Chat mit Geboten).
 - [Ort] 1:20:28 – Gedichttafel „Mein Ravensburg im Schwabenland … am Schussenstrand“; Mehlsack (Turm), Duale Hochschule, Bar Baltes, Veitsburg (Aufstieg ca. 15 Min.), Marienplatz, Frauentor, Jugendherberge auf der Burg.
 - [Mechanik] 1:21:30 – Gebot: 5 €, wenn Adam mit Guide „Aram sam sam“ singt; Text wird nicht gekonnt (2:12:29).
 - [Fakt] 1:23:16 – Adam: „weil ich Norddeutscher bin … bei mir ist halt alles flach“.
-- [Gag] 1:25:29 – Chat als Expertenrat: „wir haben Rechtsanwälte, Mediziner … einfach fragen“.
+- [Gag] 1:25:29 – Adam preist den Chat als Expertenrat an: „Wir haben da Rechtsanwälte, Mediziner. Wenn ihr irgendwie eine Frage habt, auch jetzt in einem Bereich, bei dem normalerweise eine Beratung gesetzeswidrig wäre, einfach fragen, da ist immer jemand dabei.“
 - [Gag] 1:27:11 – „welche Webcam Party People kann euch das sonst liefern“ (Sonnenuntergang auf der Veitsburg).
 - [Fakt] 1:31:33 – In Frankfurt orientiert sich Adam an Wolkenkratzern (Commerzbank Tower).
-- [Gag] 1:32:41 – Chat will, dass Adam „ich bin der König der Welt“ schreit.
-- [Mechanik] 1:29:16 – Städteauswahl auf skylinetv.live: Duisburg-Marxloh 32,22 €, Gießen, Hamburg-Kiez, Haßloch, Köln, Düsseldorf, Reinsheim/Sinsheim („der Typ, der immer auf Rein bietet“), Berlin.
+- [Gag] 1:32:41 – Der Chat verlangt, dass Adam auf der Veitsburg ohne Vorwarnung „ich bin der König der Welt“ über den Platz schreit. Adam: „Ich soll schreien, aber ohne vorher Bescheid zu sagen. Jetzt habe ich es eh rausgequatscht.“ Er lässt es, damit ihm die Guides nicht weglaufen: „ich will euch noch behalten“.
+- [Mechanik] 1:29:16 – Städteauswahl auf skylinetv.live: Duisburg-Marxloh 32,22 €, Gießen, Hamburg-Kiez, Haßloch, Köln mit „Klingelstreich bei RTL“, Düsseldorf, Reihen bei Sinsheim („Das finde ich immer die witzigste Spende am Abend.“ – „Der Typ, der immer auf Reihen bietet.“), Berlin.
 - [Gag] 1:38:21 – Adam ändert live in der Datenbank die Abstimmungsfrist: „für viele ein wahnsinnig langweiliger Moment“.
 - [Gag] 1:43:24 – Chat-Frage Katzen oder Hunde; Adam: „ich hasse auch Katzen über alles … die benehmen sich wie die Väter … zum Vatertag“, Hunde sind treu, „ich bin halt auch eher so ein treuer Typ“.
 - [Fakt] 1:44:11 – Mutter und Stiefvater von Adam haben Katzen.
 - [Gag] 1:45:56 – Katze einer Bekannten versucht ihr Essen auf dem Fliesenboden einzugraben.
 - [Fakt] 1:55:44 – Adam hat sich letzte Woche (Duisburg) betrunken, im Zug war ihm übel.
-- [Fakt] 1:56:41 – Adam hat zu Hause im Bett ein Einhorn-Kuscheltier, hat im Jackpot-Spiel ein Einhorn an ein Kind verschenkt; Chat und Guides „einhornmäßig“.
+- [Fakt] 1:56:41 – Pointe des Geheimplans von 1:49:06: Adam weiß von Sophia, dass Cynthia zwei Stoff-Einhörner hat, und schwärmt scheinbar zufällig: „weil ich liebe Einhörner. Ich habe bei mir zu Hause im Bett ein Einhorn.“ Die Ahnungslose: „Also wir lieben Einhörner.“ Adams Einhorn im Bett ist also offenbar nur gespielt; eines aus dem Jackpot-Spiel hatte er am selben Tag an ein Kind verschenkt.
 - [Fakt] 1:58:14 – Adam liebt schwarzen Reis; Lieblingsgericht: schwarzer Reis mit Süß-Sauer-Soße im Soul Kitchen, Weserstraße Frankfurt (Bahnhofsviertel).
 - [Gag] 1:57:07 – Süßkartoffel-Running-Gag: „die haben es immer mit Süßkartoffeln schon seit irgendwie 10 Folgen“.
 - [Mechanik] 1:59:10 – 30 € für Hamburg; Hamburg-Kiez führt knapp vor Gießen.
@@ -75,12 +75,12 @@ Kurzinhalt: Donnerstags-Stream; Chat hatte Ravensburg gewählt, Adam startet weg
 - [Fakt] 2:03:40 – Eine Zuschauerin hat das Intro für die Highlights gebastelt.
 - [Idee] 2:04:56 – Adams Geschäftsidee: „Klassenfahrten für Party People ab 25“ mit Schauspielern als Lehrer, die um 22 Uhr Ruhe fordern, Strafzahlung 500 € bei Nichtteilnahme. (Spiel-Event/Durchsage)
 - [Ort] 2:06:41 – Kiez Hamburg: bei Adams Besuchen immer Schlägereien, fliegende Tischbänke, Kellner schlägt Gast.
-- [Gag] 2:08:11 – Gebote: 9 € für Solingen, 2 € für Reinsheim („meine Lieblingsstadt“), 5 € für „Ponyville“; Adam: Vorschläge werden schöner, je mehr er trinkt. Ponyville liegt in Guatemala (2:14:09); Adam würde sonst auf eine Koppel in Schleswig-Holstein gehen, „ich selbst bin auch auf einer Koppel aufgewachsen“.
+- [Gag] 2:08:11 – Gebote: 9 € für Solingen, 2 € für Reihen bei Sinsheim („Das ist meine Lieblingsstätte“), 5 € für „Ponyville“; Adam: Vorschläge werden schöner, je mehr er trinkt. Ponyville liegt in Guatemala (2:14:09); Adam würde sonst auf eine Koppel in Schleswig-Holstein gehen, „ich selbst bin auch auf einer Koppel aufgewachsen“.
 - [Gag] 2:14:27 – Running Gag „Sprung in die Kartons“: entstanden in Darmstadt, Adam sprang in einen Kartonstapel eines Ladens.
-- [Fakt] 2:15:15 – Kindheit: Pippi Langstrumpf, Michel aus Lönneberga, Karlsson vom Dach („Propeller am Hintern“).
+- [Fakt] 2:15:15 – Kinderserien am Tisch: Ein Guide kennt Adams Anime-Tipp nicht, „Ich bin eher so das Pippi Langstrumpf-Kind“ (und Michel aus Lönneberga). Über Karlsson vom Dach, „Der einen Propeller am Hintern hat“, fällt das Urteil: „was ist das für ein Scheiß? Und das habe ich mir als Kind gedacht.“
 - [Gag] 2:16:53 – Adam liebt es, Gespräche abrupt mit der nächsten Chatfrage zu beenden: „dann fühle ich mich so männlich weil dann habe ich das Gefühl ich habe die Macht“.
 - [Fakt] 2:17:45 – Chat hat „Zoom-Allergie“ seit einer Ausgabe, in der ständig gezoomt wurde.
-- [Fakt] 2:19:20 – Adam trinkt beim Fahren keinen Alkohol.
+- [Fakt] 2:19:20 – Ein Guide muss noch fahren und probiert Adams Wodka-Saft deshalb nicht („ich möchte einfach, wenn ich fahre, keinen Alkohol trinken“). Adam: „Das finde ich sehr vorbildlich.“
 - [Fakt] 2:19:59 – Hamburg ist sehr einfach, da kann Tom mitkommen.
 - [Gag] 2:22:28 – „Bienchen Adam“: frühere YouTube-Rolle, in der Adam einen Dagi-Bee-Fan mit Fanshop-Mütze spielte; Chat erkennt das wieder; User „bienchenadam“ spendet 1 €.
 - [Fakt] 2:23:28 – Adam verliert seit zwei Jahren Haare: „meine drei Haare“; macht Sport, trinkt wenig, raucht nicht.
@@ -88,7 +88,7 @@ Kurzinhalt: Donnerstags-Stream; Chat hatte Ravensburg gewählt, Adam startet weg
 - [Mechanik] 2:28:45 – Gebot 3 €, wenn Adam Sophia die Haare flicht; Adam lehnt ab (Mutter ließ sich früher immer die Haare flechten).
 - [Fakt] 2:32:09 – Adam schätzt Alter falsch (36, 46); Sophia 26.
 - [Fakt] 2:32:35 – Adam ist bei Zeugen Jehovas aufgewachsen, Geburtstag wurde nie gefeiert, „weiß das gar nicht so richtig“; nennt dann sein Alter 28 (2017).
-- [Gag] 2:32:01 – „Guides“: „ein Begriff der wird bei Skyline TV Live gebräuchlich verwendet“.
+- [Gag] 2:32:01 – „Guides“: Auf den Einwand „Die sich nicht auskennen in Ravensburg“ erklärt Adam: „das ist ein Begriff, der wird bei Skyline TV Live immer missbräuchlich verwendet“.
 - [Gag] 2:31:03 – „ich beobachte mit Besorgnis, dass häufig Zwischenrechnungen ausgestellt werden“.
 - [Gag] 2:36:30 – Gebot 5 €, wenn Adam die Treppe runterpurzelt; Adam: „aus versicherungstechnischen Gründen sobald ich auch nur einen Schluck Alkohol getrunken habe keine Stunts mehr … bin ja sonst als Stuntman aktiv“.
 - [Fakt] 2:40:05 – Adam lernt als Hobby Sprachen oberflächlich: etwas Türkisch, Polnisch, wenig Englisch, Schulfranzösisch.
@@ -96,9 +96,9 @@ Kurzinhalt: Donnerstags-Stream; Chat hatte Ravensburg gewählt, Adam startet weg
 - [Fakt] 2:43:13 – Adam ist großer Fan von Nachtaktivitäten, „die Nacht hat eine ganz eigene Magie“.
 - [Fakt] 2:45:28 – Adam merkt im Stream nicht, ob er Hunger hat.
 - [Ort] 2:46:53 – Schöne Deko-Apotheke in Ravensburg, Eiscafés, Bachstraße, Marienplatz; Döner rechts (Chat riecht/sieht mit).
-- [Idee] 2:49:50 – Adams neue Leidenschaft „falsches Präteritum“: „ich kufe ein Ticket“ (Chatzeile/Sprachgag).
+- [Idee] 2:49:50 – Adams neue Leidenschaft „falsches Präteritum“: „Ich kuf dieses Ticket bereits.“ (kaufen – kuf, nach dem Muster fahren – fuhr); er möchte das im Stream mit dem Chat weiterentwickeln (Chatzeile/Sprachgag).
 - [Fakt] 2:50:19 – Am Freitag moderiert Adam die Tech-Sendung „Netzprediger“ auf Massengeschmack.tv; Samstag Freunde in Hamburg.
-- [Gag] 2:52:31 – Spontan kauft Adam am Imbiss „Walfisch“ eine Blume für 5 € als Geschenk für Sinja; Dank am Ende an „Walfisch für diese ultrateure Blume“.
+- [Gag] 2:52:31 – Spontan kauft Adam am Imbiss „Walfisch“ eine Blume für 5 € als Geschenk für die beiden Guides (Cynthia überlässt sie Sophia, weil sie selbst bald umzieht); Dank am Ende an „Walfisch für diese ultrateure Blume“.
 - [Brunnen] 2:55:37 – Brunnen TV: „ich habe ja so eine Reihe … immer wenn ich ein Brunnen sehe dann mache ich einen ganz kleinen Ausschnitt“; Zuschauer Bimbam führt den Brunnen-TV-Kanal; „sieht aus wie irgendein gestörter Mensch der einfach nur Brunnen dokumentiert“.
 - [Brunnen] 2:56:03 – Eigentlicher Brunnen wäre am Marienplatz gewesen (verpasst); stattdessen ein Wasserlauf/Kanal: „Brunnen TV die ich glaube fünfte los geht's meine Damen und Herren … ein ganz ganz subtiler Brunnen das ist einfach horizontal geteilt“ (2:56:53).
 - [Brunnen] 2:57:12 – Brunnen TV „insidermäßig“: „keiner weiß wer dahinter steckt“; Adam ist nie im Bild, nur das Gewässer, er spricht dazu.
@@ -110,7 +110,7 @@ Kurzinhalt: Donnerstags-Stream; Chat hatte Ravensburg gewählt, Adam startet weg
 - [Fakt] 3:05:56 – Adam „hasst“ Katzen, bekommt auf Facebook trotzdem ständig Katzenvideos: „Facebook muss doch langsam herausbekommen dass ich Katzen hasse“.
 - [Fakt] 3:07:34 – Adam hat neu einen Instagram-Account (hungry_adam_ffm), will „sinnfreie Essensfotos“ posten.
 - [Fakt] 3:11:07 – Auf Facebook (Adam Wolke) macht Adam spontane Handy-Livestreams, z. B. über einen Sparkassen-Automaten, der wie ein Spielautomat aussieht; „das ist so Content der ist überhaupt nicht hochwertig“.
-- [Gag] 3:09:25 – Guide hält die Kamera: „ich wollte schon immer Kamerakind sein“.
+- [Gag] 3:09:25 – Adam übernimmt selbst die Kamera, ein Guide nimmt das Mikrofon: „ich wollte schon immer Kamerakind sein“.
 - [Gag] 3:09:50 – Konstanz: Schild „zum Zoll rechts“ – „gibt's überhaupt noch irgendwas zu verzollen heutzutage“.
 - [Ort] 3:12:39 – Bahnhof Ravensburg, Zug 22:53 nach Ulm (über Meckenbeuren/Friedrichshafen), 1:19 Std. Wartezeit in Ulm.
 - [Gag] 3:13:13 – Zug auf Gleis zwei steht dunkel: „ob es heute zu einem Crash kommt weil der einfach kein Platz macht“.
@@ -118,7 +118,7 @@ Kurzinhalt: Donnerstags-Stream; Chat hatte Ravensburg gewählt, Adam startet weg
 - [Gag] 3:17:48 – Adam tut bei Versprechern so, als sei er gerade sechs Monate in L.A. gewesen: „wie heißt denn das auf Deutsch noch mal“.
 - [Fakt] 3:20:44 – Reguläres Ende 22 Uhr; nächste Woche Hamburg.
 - [Gag] 3:21:40 – Adam: „ich vertrage auch nicht viel Alkohol“ – „ist jetzt glaube ich unglaubwürdig“.
-- [Person] 3:22:22 – Dank an Chris (Kamera, „nicht der Chris von Alzerfilm“), CF (Regie), Polarstorm (Highlight-Schnitt).
+- [Person] 3:22:22 – Dank an Chris (Kamera, „nicht der Chris von Alsterfilm“), CF (Regie), Polarstorm (Highlight-Schnitt).
 - [Gag] 3:23:01 – Verabschiedung: „Tschüss bis nächste Woche … wir bleiben in Kontakt“ (wiederkehrender Abschiedsspruch „wir bleiben in Kontakt“).
 - [Idee] Brunnen-Rubrik „Der subtile Brunnen“: Wasserlauf, der als Brunnen durchgeht (Weltobjekt Ravensburg).
 - [Idee] Weltobjekt Lebkuchenherz-Stand mit Sprüchen („Ich bin eigentlich blond“) als Sammelobjekt.
@@ -170,22 +170,22 @@ https://youtu.be/1uBMOboKq7c
 Kurzinhalt: Buxtehude-Stream mit Vivi Joy: Spielwarenladen „Spiel & Sport“, langes Gespräch mit einem Senior vor einer Seniorenresidenz, Ballspiel über das Fleet, improvisiertes Gewitter-Märchen, Zuschauer Lukas, Twister. Sprecher Johannes Lemmen.
 - [Fakt] 0:04 – Start „um 18 Uhr pünktlich wie immer hier aus Buxtehude“.
 - [Ort] 0:13 – Laden „Spiel und Sport“ (seit 64 Jahren), direkt am Bahnhof; Modelleisenbahnen (Märklin H0), Adam fragt nach „erster Klasse“ zum Zusammensetzen.
-- [Gag] 0:54 – Adam kauft für 4 € ein Spielzeug (trampolinartig mit Ball); winkt Leuten im Schaufenster.
-- [Fakt] 1:38 – „das ist meine Investition auch für die Zukunft, mit dem Tester ist es ähnlich“.
+- [Gag] 0:54 – Adam sucht sich Sachen aus: etwas „für 4 Euro“ und eine Wurfscheibe mit Ball, „so ein bisschen wie ein Trampolin“. Dabei steht man im Laden selbst im Schaufenster, manchmal schauen die Leute von draußen herein.
+- [Fakt] 1:38 – „das ist meine Investition auch für die Zukunft, Mit dem Twister ist es ähnlich“.
 - [Ort] 1:52 – Gewitter angesagt; Seniorenresidenz in Buxtehude.
 - [Person] 2:00–8:13 – Älterer Buxtehuder erzählt von seinem Leben, der Pflege seiner Frau, Kennenlernen beim Tanzen in Stade, Ratschlag zum Streiten („nie du sagen, wir sagen“), Geburt der Tochter als schönstes Erlebnis [kein Gag – private, ernste Details].
 - [Mechanik] 6:52 – Er erklärt, was es beim Pflegeheim-Bingo zu gewinnen gibt.
 - [Ort] 9:14 – Märchen vom Hasen und dem Igel spielt in Buxtehude; Adam erzählt es nach („73 mal … stirbt er aus Erschöpfung“).
 - [Ort] 11:57 – Adam und Vivi an je einer Seite des Fleets, werfen sich einen Ball zu; Ball landet im Wasser/gegen Baum („nicht wieder Baum“).
-- [Gag] 16:12 – „hallo wir wollen keinen Ärger“.
-- [Fakt] 16:12 – Nächste Woche: Chat-Team hat gewonnen „in Klammern Kieler Woche“ (Kiel).
+- [Gag] 16:12 – Adam führt „unseren tollen 4K-Zoom“ vor und holt offenbar Fremde heran: „Hallo. Wir wollen keinen Ärger. Tschüss.“.
+- [Fakt] 16:12 – Ergebnis der Städtewahl: „Nächste Woche geht es nach Kiel. Kiel hat gewonnen, in Klammern Kieler Woche.“
 - [Gag] 16:52 – Improvisationsszene: Vivi spielt, ihr Freund sei sauer wegen des Streams und sie brauche ein Hotelzimmer; Adam ohne Smartphone und ohne Chatstimme im Ohr.
 - [Gag] 20:05 – Beim Gewitter improvisiertes Märchen „es war ein König …“.
 - [Gag] 20:44 – Damentoilette, weil die Herrentoilette gesperrt war.
 - [Idee] 21:17 – Vorschlag: Geschenke für spontan vorbeischauende Zuschauer einführen.
 - [Person] 22:11 – Spontan dazugekommener Zuschauer (laut Beschreibung Lukas).
 - [Mechanik] 22:27 – Twister mit Regel: „du musst eine verrückte Bewegung ausführen“; Chat entscheidet, Adam hat verloren.
-- [Mechanik] 23:38 – User „Meister Proper“ spendete für eine Aktivität ohne vorher zu fragen (Baden), fällt wegen Dunkelheit und Regen aus.
+- [Mechanik] 23:38 – User „Meister Proper“ spendete für eine Aktivität ohne vorher zu fragen (Baden), wegen Dunkelheit und Regen löst Adam das mit einer Live-Dusche im Hotelzimmer ein: „Glücklicherweise muss ich nicht im Fleth baden“.
 - [Fakt] 25:08 – Abschluss Johannes Lemmen: „live sehen wir uns am Donnerstag wieder“.
 - [Idee] Weltobjekt Buxtehude: Hase-und-Igel-Rennen als Minispiel (Igel ist immer schon da).
 
@@ -213,7 +213,7 @@ Kurzinhalt: Ersatzstream: Adam sollte zur Kieler Woche nach Kiel, strandete aber
 - [Fakt] 0:06 – „Skyline TV Live geht wie immer pünktlich los“ (Ironie); Adam steht nicht in Kiel, nach mehrstündigem außerplanmäßigem Halt in Hannover.
 - [Ort] 0:21 – Hannover: Zugverkehr in den Norden wegen Sturm bis zum nächsten Morgen eingestellt; Chaos am Hauptbahnhof Hannover (Clips).
 - [Ort] 0:29 – Start „vom höchsten Punkt Hannovers“.
-- [Person] 0:29 – Ersatzkameramann imp.
+- [Person] 0:29 – Ein spontan eingesprungener Ersatzkameramann (laut Aufzeichnung Jan) filmt; YouTuber imp stößt erst später dazu.
 - [Mechanik] 0:46 – Chat-Wunsch (Patrick): Adam soll 100 m sprinten – auf dem Sportplatz im Regen.
 - [Gag] 1:16 – Adam gewinnt Elfmeterschießen „durch Unterschätzung“: „Leute unterschätzen ich hab seit einigen Jahren kein Fußball mehr gespielt“; Flecken auf den Klamotten.
 - [Person] 1:40 – Zuschauer Elton kommt dazu.
@@ -224,7 +224,7 @@ Kurzinhalt: Ersatzstream: Adam sollte zur Kieler Woche nach Kiel, strandete aber
 - [Fakt] 5:26 – Unterhaltung über Eintreibung von Rundfunkbeiträgen.
 - [Ort] 5:49 – Zentrum Hannover: Schild auf der Fahrbahn vom Sturm abgebrochen.
 - [Person] 6:13 – Youtuber „Tanzverbot“ wird als Gast für Skyline TV in Berlin am nächsten Donnerstag vorgeschlagen; Thema: Fans klingeln an seiner Haustür [kein Gag].
-- [Fakt] 8:21 – Gespräch über ein Fan-Event eines YouTubers in Hamburg (Eintritt, T-Shirts für 25 € mit „Comic-Bürger“-Motiv), Kritik an intransparenten Gewinnspielen und Schleichwerbung.
+- [Fakt] 8:21 – Gespräch über den Pop-up-Store der YouTuberin Dagi Bee in Hamburg (2,19 € Eintritt, T-Shirts für 25 € mit „Comic-Burger“-Motiv), Kritik an intransparenten Gewinnspielen und Schleichwerbung.
 - [Fakt] 11:12 – Nächsten Donnerstag: Berlin-Hennigsdorf („Eskalationen betreiben“). Sprecher Johannes Lemmen.
 - [Idee] Ereignis „Unwetter Deluxe“: Zugverkehr eingestellt, Route wird spontan auf Ersatzstadt umgeleitet.
 - [Idee] Weltobjekt Shisha-Bar „Skyline“ (Namensgag).
@@ -261,10 +261,10 @@ Kurzinhalt: Aus einem Berlin-Stream: Chat will, dass Begleiterin Julia Adam im E
 - [Mechanik] 0:13 – Chat präferiert Transport Adams im Einkaufswagen; „Fährst du für fünf Euro in dem Ding? Ja.“ (0:21).
 - [Gag] 0:37 – „Wie in einer verlotterten Achterbahn.“
 - [Gag] 0:45 – „Dort ist ein Hubbel. Nein! Nein!“
-- [Gag] 0:45 – Adam sagt beim Bezahlen versehentlich laut seine PIN („der 3576 heißt“) [kein Gag – Datenschutz, nicht verwenden].
+- [Gag] 0:45 – Adam sagt mitten in der Fahrt im Einkaufswagen versehentlich laut seine PIN [kein Gag – Datenschutz, nicht verwenden].
 - [Gag] 1:01 – „Selbst der Kameramann kackt ab. Es ist eine Zumutung.“
 - [Gag] 1:07 – „Essen auf Rädern“ (Adam isst im Wagen).
-- [Fakt] 1:14 – Stream bricht wegen LTE-Ausfall ab.
+- [Fakt] 1:14 – Adam täuscht einen „LTE-Ausfall“ vor, um aus dem holpernden Einkaufswagen zu kommen: „Der Stream ist weg.“ – „Echt?“ – „Nein“.
 - [Gag] 1:39 – Catchphrase: „Ich wusste, dass das eskaliert. Ich wollte nie, dass es eskaliert.“ – „Das sagt Adam nach jedem Stream.“
 - [Person] Julia – Begleiterin in Berlin/Hennigsdorf (laut Highlight aus Hamburg „Jules von sprechplanet.de“, vermutlich dieselbe).
 - [Idee] Fahrzeug „Einkaufswagen“ als Bonus-Vehikel mit Hubbel-Ereignis; Durchsage „Ich wollte nie, dass es eskaliert“.
@@ -287,12 +287,12 @@ Kurzinhalt: Adam wurde per Abstimmung nach Emskirchen (Mittelfranken) geschickt,
 - [Mechanik] 0:20 – Adam hält sich an seine eigenen Abstimmungsregeln und startet live am Bahnhof; begrüßt ankommende Fahrgäste.
 - [Fakt] 1:16 – Adam betont im Chat, dass es in Altschauerberg kein LTE gibt und ein Besuch beim Drachenlord nicht eingeplant ist [kein Gag – Privatperson].
 - [Gag] 1:47 – Hindenburgstraße als „ganz ganz gefährlicher Ort … eine der meistbefahrenen Straßen“, „man versteht sein eigenes Wort nicht mehr“ (Ironie, kaum Verkehr).
-- [Gag] 3:06 – Sonnenterrasse: nach sieben Minuten kann Adam bestellen, nach weiteren sechseinhalb Minuten kommen die Getränke – und es ist das falsche (regionales Bier statt Bestellung).
-- [Gag] 4:19 – Adam überreicht einem Falschparker eine „Spende … weil wir protestieren gegen die verkehrsbedingten Staus“; „wir bleiben Eskalationen“.
-- [Gag] 4:37 – „da kommt natürlich die Polizei“ – Katz-und-Maus-Spiel.
+- [Gag] 3:06 – Sonnenterrasse: nach sieben Minuten kann Adam bestellen, nach weiteren sechseinhalb Minuten kommen die Getränke – doch statt Baileys kommt etwas anderes, dazu ein regionales Bier, das offenbar ein Anrufer für Adam bestellt hat: „ich bin ja gerade hier, ich kann am Telefon nichts bestellen“.
+- [Gag] 4:19 – Adam verschenkt eines seiner Verkehrsschilder: „Das ist eine Spende, weil wir protestieren gegen den Verkehrsstau hier“, „falls Sie Halteverbot brauchen, das ist bestimmt zum Aussteigen ganz gut“. Abschied: „Wir bleiben in Kontakt.“
+- [Gag] 4:37 – „Oh, Eskalation, da kommt tatsächlich die Polizei.“ Adam will wegrennen: „Wir machen so Katz-und-Maus-Spiel.“
 - [Mechanik] 5:59 – Adam bietet an, einen überbackenen Döner (von der Karte) auszugeben.
 - [Ort] 6:38 – Haupteinkaufsstraße und Pavillon als „Emskirchener Begegnungsstätte“, Treffpunkt der Jugend – von vielen empfohlen.
-- [Gag] 7:11 – Jugendliche geben Adam Gelegenheit, eine „überteuerte Kreidebombe“ auszuprobieren; Feuerzeug fehlt fast; Finger riechen nach Feuerwerk.
+- [Gag] 7:11 – Jugendliche geben Adam Gelegenheit, eine „überteuerte Kreidebombe“ auszuprobieren; das Feuerzeug leiht er sich. Ergebnis: „Es raucht minimal.“ – „Oh, warum ist mein Finger eigentlich schwarz?“
 - [Ort] 7:41 – Adams günstig gebuchtes Zimmer in der alten Poststation „Goldener Hirsch“: früher Besuch u. a. von Kaiserin Maria Theresia, Beethoven, Schiller, Casanova (und laut Sprecher Günther Jauch).
 - [Person] 8:06 – Mann, der das Gebäude seit Jahren saniert, erzählt von Absperrungen bei Ministerbesuch (Soldaten mit MP), ZDF/BR-Drehs, Casanova-Tanzfest.
 - [Gag] 9:01 – Adam: „ich selbst bin ja auch so ein kleiner Casanova, aber neuer, moderner“.

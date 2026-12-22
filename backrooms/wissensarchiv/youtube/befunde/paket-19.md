@@ -2,29 +2,29 @@
 
 ## Saarbrücken (Rumgefresse und Neujahrsempfang) | 4.1.18 | Zusammenfassung (NCXEO4sbsfk, 2018-03-08, Video/Zusammenfassung)
 https://youtu.be/NCXEO4sbsfk
-Kurzinhalt: Erster Stream 2018 in Saarbrücken: "offizieller Neujahrsempfang" bei Zuschauerinnen zu Hause (drei Mädels), danach Busfahrt und Ess-Challenge in einem Buffet-Restaurant, bei dem nach Gewicht gezahlt wird. Wiki-Artikel "04.01.2018 Saarbrücken (Neujahrsempfang)".
+Kurzinhalt: Erster Stream 2018 in Saarbrücken: "offizieller Neujahrsempfang" bei den Zuschauern Smash und Sissi („Pichuko“) zu Hause, danach Busfahrt und Ess-Challenge in einem Buffet-Restaurant, bei dem nach Gewicht gezahlt wird. Wiki-Artikel "04.01.2018 Saarbrücken (Neujahrsempfang)".
 - [Fakt] Beschreibung – Eskalation jeden Donnerstagabend 18–22 Uhr live, Zuschauer bestimmen den Ort per Spende auf skylinetv.live (GPS-Position, Orts-Abstimmung); Spenden finanzieren "Kampf gegen die Datenvolumenkosten"; Mailadresse "für exe-Dateien, Feedback und Co"; Instagram-Name "hungry_adam_ffm"; Twitter "Adam_Wolke_FFM".
 - [Mechanik] Beschreibung – Aufzeichnungen gibt es auch "mit mitlaufendem Chat" auf der Homepage, zu jedem Stream ein Wiki-Artikel.
 - [Ort] 0:04 – Saarbrücken, Neujahrsempfang in einer Privatwohnung; der Ort wurde von den Zuschauern "für Neujahr" abgestimmt.
 - [Gag] 0:12 – Gastgeberinnen haben "Gaben auf den Tisch gestellt": Süßigkeiten, die in jedem Bundesland anders heißen.
 - [Gag] 0:29 – „eine Banane für drei Leute“.
 - [Gag] 0:38 – Neujahrsvorsätze-Runde: Vorsatz "nicht zu besoffen zum Zug" hat gleich geklappt; Adam: gesünder essen, "weniger essen" – wird im selben Stream gebrochen (6:04).
-- [Gag] 1:16 – Neujahrsanstoßen mit Schnaps; Diskussion über Kinder-/Billig-Sekt ("Robby Bubble") und Prozentzahlen.
-- [Gag] 1:49 – Spiel: Gastgeberin soll "die fünfte CD aus der dritten Reihe" zeigen; Frage nach dem Lieblingsalbum; Adams Lieblingsalbum hat er nur auf Schallplatte, von einer lokalen Band.
+- [Gag] 1:16 – Neujahrsanstoßen mit Crémant (12,5 Prozent). Dem Chat ist das zu wenig: „Trink mal Schnaps und nicht so ein Robby Bubble“. Ein Zuschauer legt fest, alles unter 40 Prozent sei Robby Bubble. Folgerung am Tisch: „Auch der Wodka mit 37,5% ist dann auch nur Kindersekt.“
+- [Gag] 1:49 – Spiel: Gastgeberin soll "die fünfte CD aus der dritten Reihe" zeigen; Frage nach dem Lieblingsalbum; Smash hat sein Lieblingsalbum nur auf Schallplatte, von einer lokalen Band, die er so oft live gesehen hat wie keine andere. Zu einer japanischen Mädelsband im Regal heißt es: „So lustig, wenn es irgendwie so viele Mädels sind und die nennen sich einfach Klaus.“
 - [Gag] 2:48 – Alle schick in Silber/Schwarz angezogen, "wie beim Neujahrsempfang des Bundespräsidenten".
-- [Fakt] 3:12 – Über der Tür hängt eine Flagge mit Unterschrift eines ehemaligen saarländischen Ministerpräsidenten; zweite Flagge: Nauru ("kleinster Inselstaat", Phosphat-Vorkommen aus Vogelkot) – Adam doziert Länderwissen.
+- [Fakt] 3:12 – Über der Tür hängt ein Saarland-Wappen mit der Unterschrift eines ehemaligen Ministerpräsidenten, dazu die Flagge von Nauru. Gastgeber Smash erklärt die Insel: „der drittkleinste Flächenstaat der Erde“, reich an Phosphat durch „vertrocknete Vogel-Exkremente“. Und woher kommt die Liebe zu Nauru? „Einfach, weil es lustig ist.“
 - [Person] 4:14 – Gastgeberin: ihr Highlight der letzten Zeit war der Eskalationsstream mit Malte. (Malte = wiederkehrende Figur/Mod, im Spiel "Walte")
 - [Gag] 4:22 – „hey, der Bus wartet nicht“ – Aufbruch im Laufschritt zum Bus.
 - [Gag] 4:45 – Adam an der Bushaltestelle zu Unbekanntem: „wartest du auch auf den Bus? magst du gerne Äpfel?“
 - [Gag] 5:21 – Busfahrt "in Full HD".
 - [Mechanik] 6:04 – Ess-Challenge im Restaurant: wer am meisten isst, gewinnt; der Chat soll mitbestimmen; bezahlt wird nach Tellergewicht (7:38 "einmal ein Teller wiegen").
-- [Gag] 6:20 – Bedienung bringt Gerichte, die keiner bestellt hat, Verwirrung, wer was bekommt.
-- [Fakt] 9:10 – Statistik vorgelesen: Saarländer kaufen angeblich doppelt so viel (Liter-Flaschen) wie der Rest der deutschen Haushalte.
+- [Gag] 6:20 – Die Bedienung bringt zwei Säfte, weiß nicht mehr, welcher welcher ist, und riecht vor dem Servieren daran. Dann kommen Getränke, die am Tisch niemand wollte: Zuschauer haben im Restaurant angerufen und bestellt. Adam bittet: „Aber wenn noch mal jemand anruft, dann einfach nicht mehr nehmen.“ Und zum Chat: „Immer wieder das Gleiche mit euch.“
+- [Fakt] 9:10 – Statistik vorgelesen: Saarländer verbrauchen im Schnitt angeblich doppelt so viel Maggi wie der Rest der deutschen Haushalte: „Einen Liter pro Jahr.“ Antwort am Tisch: „Ich kaufe mir öfter als einmal im Jahr eine Liter Flasche“.
 - [Gag] 11:25 – Essen landet bei der Biotonne.
-- [Gag] 12:23 – Jemand klaut Adam das Essen vom Teller: „da kann ich einfach mein Essen klauen“.
+- [Gag] 12:23 – Beim Wettessen nach Gewicht klaut Smash Adam das Essen vom Teller. Adam protestiert: „Nein, das gilt nicht. Er kann nicht einfach mein Essen klauen.“ Smash lässt sich die Beute gutschreiben: „Noch weitere 19 Gramm von seinem Teller weg auf mein Konto.“
 - [Gag] 13:01 – „ich bin der Gewinner der Herzen aufgrund von Diebstahl“ / „zweiter Gewinner der Herzen“; Chat meint "Adam hat gewonnen".
 - [Mechanik] 13:17 – Challenge-Regel (mit "Rechtsanwaltskanzlei" geklärt): was vom eigenen Teller verschwindet und gegessen wird, wird abgezogen.
-- [Gag] 13:42 – „das ist als würde es uns nicht schon schlecht genug gehen“ – alle überfressen.
+- [Gag] 13:42 – Völlig überfressen entdecken sie draußen eine Brunnenapotheke: „Als würde es uns nicht schon schlecht genug gehen.“ Es folgt trotzdem „Willkommen bei BrunnenTV!“ und danach der Plan: „Wir gehen jetzt noch Döner essen.“
 - [Idee] Durchsage/Chatzeile: „Gewinner der Herzen aufgrund von Diebstahl!“ (z. B. wenn ein Gegner einem den Platz klaut).
 - [Idee] Weltobjekt: Neujahrs-Flagge von Nauru an einer Haustür; Mini-Event "Ess-Challenge nach Tellergewicht".
 
@@ -273,7 +273,7 @@ Kurzinhalt: Kompletter Donnerstagsstream in Düsseldorf bei Dauerregen, eine Woc
 - [Fakt] 2:17 – Adam besitzt "genau eine SIM-Karte" (Witz); heute zweimal Telekom, Vodafone, O2.
 - [Ort] 4:16 – Start "tendenziell wie immer am Hauptbahnhof", dann Immermannstraße (Japan-Viertel).
 - [Fakt] 5:05 – Stadtsparkasse Düsseldorf hat einen Japan-Counter mit japanischen Schriftzeichen; Adam hat diesmal genug Geld abgehoben, weil er "die Kosten eines Streams immer unterschätzt" hat.
-- [Ort] 5:39 – Bubble-Tea-Laden (in Frankfurt seien die vor sechs Jahren alle eingegangen), immer voll; Treffen mit Julian (aus dem Solingen-Stream).
+- [Ort] 5:39 – Bubble-Tea-Laden (in Frankfurt sei das „alles vor sechs Jahren schon eingestellt worden“), immer voll; Treffen mit Julian (aus dem Solingen-Stream).
 - [Ort] 9:01 – Japanische Buchhandlung "Nippon"; 16:10 Düsseldorf hat die größte japanische Community Deutschlands, vielleicht Europas.
 - [Fakt] 9:50 – Adam rennt immer: hat gelesen, kleine und mittelgroße Menschen leben lange, wenn sie schnell rennen – „deswegen renne ich wie ein Gestörter durch Frankfurt“.
 - [Mechanik] 10:55 – Chat-Raten: welche Fächer unterrichtet der Holländer? Format "Fach & Fach", Adam sucht mit Strg+F; Gewinner bekommt "die japanische Buchhandlung komplett" (Witz).

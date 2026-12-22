@@ -4,54 +4,54 @@
 https://youtu.be/Kw387jcei5E
 Kurzinhalt: Zusammenfassung des Malta-Streams: Fährfahrt zwischen den Inseln zur Hauptinsel, Mietwagenfahrt im Linksverkehr mit Guide „Mister Monster Jam“, Mdina (Game-of-Thrones-Drehort), Valletta zum Nationalfeiertag mit Feuerwerk/Show, viele Katzen.
 - [Fakt] Beschreibung: LIVE jeden Donnerstagabend 18–22 Uhr, „wohin ihr mich hinschickt“; skylinetv.live mit GPS-Position und Orts-Abstimmung für nächsten Donnerstag; Spenden für Ort oder Durchsage („Kampf gegen die Datenvolumenkosten“); Mail „für exe-Dateien, Feedback und Co“; Instagram „hungry_adam_ffm“, Twitter „Adam_Wolke_FFM“; Wiki-Artikel zu jedem Stream auf skylinetv.live/wiki.
-- [Ort] 0:04 – Live vom Boot auf der 25-minütigen Fähre von einer der Inseln zur Hauptinsel Malta; als Passagier ohne Auto ca. 10 Euro.
-- [Person] 0:30 – Guide „Mister Monster Jam“ (Hörfehler-Schreibweise) erwartet Adam an der Anlegestelle, begleitet den ganzen Stream.
-- [Gag] 0:44 – „ich schmeiße euch den hunden raus“ (Drohung an Zuschauer, sinngemäß).
+- [Ort] 0:04 – Live vom Boot auf der 25-minütigen Fähre von Gozo zur Hauptinsel Malta; als Passagier ohne Auto ca. 10 Euro.
+- [Person] 0:30 – Guide MrMonsterJam (Zuschauer, im Video „Mister Monster Jam“) erwartet Adam an der Anlegestelle, begleitet den ganzen Stream.
+- [Gag] 0:44 – Durchsage aus der Box kurz vor dem Anlegen der Fähre: „Ich schmeiß euch die Prügel raus.“ Adams Reaktion in der Vollaufzeichnung (XuR-yL3Ily0, 0:31:00): „Ein Glück war das auf Deutsch.“
 - [Gag] 1:17 – „es ist egal wie schön die ecke ist, es gibt immer müll“.
 - [Mechanik] 1:17 – Zuschauer-Abstimmung: Bus/Menschenmenge oder Auto mit Adam am Steuer im Linksverkehr; 64 % für Auto im Linksverkehr.
-- [Gag] 1:33 – Adam will im Automatikwagen auf die Kupplung treten; Einblendung: Adams Kompetenzen bezüglich Automatik und Linksverkehr „noch ausbaufähig“, Zuschauer sollen ihm Hinweise geben („Stoppschild, der Verkehr kommt jetzt von rechts“).
-- [Mechanik] 3:20 – Zuschauer lassen Texteingaben über die Lautsprecherstimmen vorlesen (Durchsagen), z. B. „möge die Macht mit euch sein, Leben lang“ (3:37).
+- [Gag] 1:33 – Adam bittet seinen Begleiter einzusteigen und weiß schon, was passiert: „Und es ist genau das, er steigt links“, also offenbar auf der falschen Seite. Am Steuer sucht Adam dann im Automatikwagen das dritte Pedal: „Oh, scheiße. Ich wollte jetzt auf die Kupplung treten, das geht aber nicht.“ Der Sprecher nennt Adams Fahrkompetenzen „noch ausbaufähig“, Zuschauer sollen ihm Hinweise geben („Stoppschild, der Verkehr kommt jetzt von rechts“).
+- [Mechanik] 3:20 – Zuschauer lassen Texteingaben über die Lautsprecherstimmen vorlesen (Durchsagen), z. B. „Möge die Macht mit euch sein.“ – „Lebt lang und in Frieden.“ (3:42).
 - [Fakt] 2:36 – Erwähnt: auf Malta gibt es 365 Kirchen, für jeden Tag eine; Bunker/Luftangriffe im Krieg erwähnt.
 - [Fakt] 4:02 – Guide bringt Adam „Kinnie“ (Hörfehler „kimi“) mit, ein nur auf Malta gebrauter Softdrink.
-- [Gag] 4:50 – Adam beim Linksverkehr: „ich bin nicht rechts, so wie das jetzt klingt“.
-- [Mechanik] 4:59 – Durchsage/Frage nach dem Wetter in Siegen: aktuell 19 Grad.
+- [Gag] 4:50 – Adam beim Linksverkehr: „Ich bin eigentlich rechts. Also ich bin nicht rechts, so wie das jetzt klingt.“.
+- [Mechanik] 4:59 – Eine Durchsage ruft: „Okay, Google. Wie ist das Wetter in Siegen?“ Prompt antwortet Adams Handy: „In Siegen sind es aktuell 19 Grad und es ist bewölkt.“
 - [Ort] 5:10 – Wilde Autofahrt nach Mdina („Diener Land“ Hörfehler) über typisch maltesische Straßen; Häuser zwei Etagen hoch mit kleinen Balkonen.
-- [Gag] 5:50 – Durchsage „bitte lassen Sie Ihre Katzen nicht unbeabsichtigt …“; Katze-vs.-Hund-Diskussion im Chat.
-- [Mechanik] 6:14 – Umfrage wird erstellt, um „endlich zu klären“, welches Tier besser ist (Katze oder Hund).
+- [Gag] 5:50 – Durchsage „Sicherheitshinweis, bitte lassen Sie Ihre Katzen nicht unbeaufsichtigt. Please don't lassen your Katze außer Augen.“ In der anschließenden Diskussion mit dem Guide hält Adam zu den Katzen, denen alles egal ist: „Aber deswegen sind mir Katzen sympathisch.“
+- [Mechanik] 6:14 – Umfrage wird erstellt, um „endlich zu klären“, welches Tier besser ist (Katze oder Hund). Ergebnis: „Die Umfrage Hund versus Katze ist übrigens 50-50.“
 - [Ort] 6:47 – Mdina: komplett mittelalterliche Stadt, kaum bewohnt, Filmkulisse für viele Serien, u. a. Game of Thrones (mind. zwei Drehorte, berühmtes Tor).
-- [Gag] 7:11 – Chatter „Chris“ beschreibt Filmidee: ein riesiger eiserner Würfel fällt vom Himmel und begräbt Adam; Adam spielt die Szene mit Durchsagen nach („die Würfel sind gefallen“, 7:36); „ich fühle mich wie ein Begattungs-Saddam“ (Hörfehler-Wortspiel, 7:28).
+- [Gag] 7:11 – Chatter „Chris“ beschreibt Filmidee: ein riesiger eiserner Würfel fällt vom Himmel und begräbt Adam; Adam spielt die Szene und lässt sich den Text live schreiben: „Okay, Chat, ganz schnell, der Dialog.“ Er muss Sätze rufen wie „Ich fühle mich wie ein Begattungs-Adam!“ und „Die Würfel sind gefallen!“, zwischendurch beschwert er sich: „Was schreibt ihr mir für eine Scheiße da rein?“
 - [Gag] 8:00 – „oh mein Gott, es kommt direkt auf uns zu – das Ding steht hier seit zehn Minuten“ (über den Würfel); anzügliche Würfel-Ecken-Witze.
-- [Gag] 8:38 – Durchsage: im Restaurant sei „der König von Game of Thrones gestorben“; Adam: „ich glaube, er ist in dieser Maschine hier gestorben“.
-- [Gag] 8:55 – Durchsage-Reihe absurder Verbote („Trompeten verboten … verboten sich eine Schleife um den Penis zu wickeln, während man Segway fährt“).
-- [Gag] 9:12 – Durchsage „Lästern flüstern, die neue Show mit Adam …“.
+- [Gag] 8:38 – Adam gibt einen Hinweis aus dem Chat weiter: „ich höre gerade in dem Restaurant ist der König von Game of Thrones gestorben.“ Am Stadttor zweifelt er: „Na, ich glaube aber nicht, dass er hier direkt im Tor gestorben ist. Ich glaube, er ist in dieser Maschine hier gestorben.“
+- [Gag] 8:55 – Adam deutet die Verbotsschilder am Stadttor von Mdina um: „Habt ihr jemals schon mal gesehen, dass Trompeten verboten ist? Elektronische Fledermäuse sind auch verboten.“ Das Segway-Schild legt er anzüglich aus.
+- [Gag] 9:12 – Adam flüstert in der stillen Altstadt ins Mikrofon: „Flüstern, flüstern. Die neue Show mit Adam.“ Präsentiert würden die „schönen Flüstereinheiten“ von einer Passantin: „Sie heißt diese Frau.“ Sie merke nichts davon, „denn ich flüster“.
 - [Gag] 10:21 – „ich distanziere mich davon“ (Adam zu Durchsage).
-- [Gag] 10:28 – Rubrik/Running Gag per Durchsage: „Es ist Zeit für eine neue Anekdote über Frau Lieber“ (Zuschauer erzählt Lehrerin-Geschichte; Lehrerin als „dumme Nuss“). [kein Gag: Privatperson]
+- [Gag] 10:28 – Rubrik/Running Gag „Zeit für eine neue Anekdote“ über die frühere Lehrerin Frau L.: Adam erzählt selbst, wie sie angeblich empört den Unterricht verließ, in Wahrheit aber nur zu einem wichtigen Telefonat musste. [kein Gag: Privatperson]
 - [Fakt] 10:59 – In Mdina fast alle Läden außen an der Stadtmauer, im Stadtkern nichts.
-- [Ort] 11:21 – Kirche mit einer der größten Kuppeln der Welt (Mosta vermutlich, nicht genannt).
-- [Gag] 11:31 – Die maltesische Nationalhymne läuft per Durchsage, allerdings „mit modifiziertem Meister-Proper-Text“.
-- [Fakt] 12:16 – Adams auffälliger Rucksack mit Lüfter, gebastelt von „Andi Barnim“ (Hörfehler), gegen Überhitzen des Equipments; mit ca. 8 Batterien oder Powerbank betrieben; mehrere Besuche beim Schneider zum Anpassen; die Angestellte begrüßte ihn stets mit „ich hab nix da“ (12:41).
-- [Gag] 13:09 – Einblendung: „zuerst Rückspiegel, Seitenspiegel, Schulterblick“.
+- [Ort] 11:21 – Kirche mit einer der größten Kuppeln der Welt (Mosta: „Da vorne ist die Kapelle von Mosta. Kapelle oder Kirche, bin mir nicht sicher.“).
+- [Gag] 11:31 – Adam singt „die maltesische Nationalhymne, allerdings mit modifizierten Meister-Proper-Text“, wie der Sprecher ankündigt, also ein Loblied auf den Großspender in Fantasie-Maltesisch.
+- [Fakt] 12:16 – Adams auffälliger Rucksack mit Lüfter, gebastelt von Zuschauer Andi, gegen Überhitzen des Equipments; mit ca. 8 Batterien oder Powerbank betrieben; mehrere Besuche beim Schneider zum Anpassen; die Angestellte begrüßte ihn stets mit „Chef is nix da“ (12:44).
+- [Gag] 13:09 – Vor dem Anfahren wird offenbar vom Guide die Fahrschul-Liste abgefragt: „So Adam, jetzt müssen wir blinken. Zuerst Rückspiegel, Seitenspiegel, Schulterblick und dann anfangen.“
 - [Ort] 13:16 – Fahrt in die Hauptstadt Valletta zu den Feierlichkeiten des Nationalfeiertags, großes Feuerwerk geplant.
 - [Mechanik] 13:25 – Umfrage „ob ich heute noch einen Unfall baue“: 54 % ja – Adam: „was seid ihr für Mistkerle“.
-- [Gag] 13:40 – Enge Durchfahrt/Streit mit LKW-Fahrer: „der haut mir gleich aufs Maul“.
+- [Gag] 13:40 – Adam blockiert als Linksverkehr-Neuling die Überholspur und wird bedrängt: „Warum fährt er mich rauf?“ – „Ja, weil du auf der Überholspur bist.“ Der Hintermann hupt, Adam: „Der haut mir gleich aufs Maul“, seine Ausrede: „Ich bin doch Tourist, ich weiß es doch alles nicht.“
 - [Fakt] 14:16 – Eisenbahnstrecke Mdina–Valletta aus Kolonialzeit nicht mehr in Betrieb, nur noch ein Bahnhof; Valletta hat nur ca. 6500 Einwohner.
-- [Gag] 14:47 – Show zum Nationalfeiertag mit „seltsam geformten Objekten“.
-- [Fakt] 16:10 – Bier, das „jeder Malteser“ trinkt (Cisk vermutlich, Name nicht klar); „schöner Götterfunken“ per Durchsage.
-- [Gag] 16:50 – Adam auf Englisch zu Passanten: „excuse me, you happy end Walter?“ (Running Gag „Walter“).
+- [Gag] 14:47 – Show zum Nationalfeiertag mit seltsam geformten Objekten, Adam deutet sie als Zahnarztstück: „Wo wir vorhin schon bei Karius und Baktus waren, hier wird wieder ein Zahn hochgehoben, glaube ich.“
+- [Fakt] 16:10 – Adam singt zur Musik der Feiertagsshow ein selbst erfundenes Lied: „Hey, Malta, wir sind hier. Hier gibt es gutes Bier.“ Die Getränke seien süß-sauer, „Die trinkt hier jeder Malteser Bauer.“ Zur Musik meint er: „Schöner Götterfunken ist das, ne?“
+- [Gag] 16:50 – Adams Notfallfrage an Passanten, auf Englisch gestellt und von Whisper übersetzt: „Entschuldigung, bist du in Malta glücklich?“
 - [Person] 18:00 – Gespräch mit Fotografen wird heikel; einer möchte nach einer politischen Aussage nicht auf YouTube auftauchen. [kein Gag]
 - [Gag] 19:33 – Chaos am Zebrastreifen: „selbst der kleine Verkehrspolizist kann sich nicht durchsetzen“.
-- [Fakt] 20:02 – Geschichte über gefälschte maltesische Euro-Münzen.
-- [Gag] 20:38 – „hier ist jetzt das Schwein von Malta – das einzige Schwein“.
-- [Gag] 20:54 – Burger King hat Schranken zu; Wortspiel „Burger-Kinder“.
-- [Gag] 23:02 – „lasst es uns das Taj Mahal nennen“ (über ein Gebäude).
+- [Fakt] 20:02 – Die Münzen im Brunnen vor dem Stadttor von Valletta: „wenn die Polizei gefälschte Münzen findet, wirfen die einfach in den Brunnen.“
+- [Gag] 20:38 – vor Tierfiguren in Valletta: „Hier ist jetzt das Schwein von Malta. Ist das ein hochnäsiges Schwein?“ Zusammen seien es die „valettanischen Stadtmusikanten“, offenbar bei Bremen geklaut.
+- [Gag] 20:54 – Burger King hat Schranken zu; es sei „der einzige Burger King, den ich auf der ganzen Isle gesehen habe“, sagt Adam. Eine Einheimische zählt ihm sofort weitere auf, darunter einen am Flughafen; laut Adam liegen „die alle hier in diesem Ballungsraum“.
+- [Gag] 23:02 – „lasst es uns das Taj Mahal nennen“ (offenbar Wortspiel „Tatsch-Mahal“ über ein öffentliches Touch-Display).
 - [Fakt] 24:08 – Katzen-Episode; nach Kommentaren von Katzenliebhabern stellen Adam und Guide klar, dass die Katze von sich aus immer wieder zu ihnen kam; sehr zutrauliche Katzen.
 - [Fakt] 25:17 – Outro: „abonniere, um mit Adam gemeinsam live auf noch mehr Inseln zu reisen – oder aufs Festland“, jeden Donnerstag live.
-- [Idee] Durchsage „Bitte lassen Sie Ihre Katzen nicht unbeabsichtigt …“ / Malta-Strecke mit Linksverkehr-Modus, Zuschauerumfrage „Baut Adam heute einen Unfall?“ als Wett-Mechanik.
+- [Idee] Durchsage „Bitte lassen Sie Ihre Katzen nicht unbeaufsichtigt …“ / Malta-Strecke mit Linksverkehr-Modus, Zuschauerumfrage „Baut Adam heute einen Unfall?“ als Wett-Mechanik.
 - [Idee] Weltobjekt: riesiger Eisenwürfel, der vom Himmel fällt (Zuschauer-Event).
 
 ## Valencia | 14.6.18 | Zusammenfassung (j_mqexUfTEM, 2018-07-01, video)
 https://youtu.be/j_mqexUfTEM
-Kurzinhalt: Adam in Valencia mit spanischer SIM-Karte: Sightseeing-Bus-Tour, Stadt, Strand, Einspieler vom Vortagesausflug nach Montanejos (warme Flussbäder), abends Containern mit Obdachlosen und das Spiel „Pendel-Epub“.
+Kurzinhalt: Adam in Valencia mit spanischer SIM-Karte: Sightseeing-Bus-Tour, Stadt, Strand, Einspieler vom Vortagesausflug nach Montanejos (warme Flussbäder), abends Containern mit Obdachlosen und das Spiel „Pendelipub“.
 - [Gag] 0:04 – Begrüßung „Herzlich willkommen, es ist SkylineTV live aus Valencia“; Handy mit spanischer SIM, sogar die Lautsprecherdurchsagen laufen auf Spanisch; „jetzt hering das problem“ (Hering-Erwähnung, sinngemäß unklar).
 - [Fakt] 0:24 – Adams Filmregel: keine Gesichter von Unbeteiligten, „von hinten ist in Ordnung“.
 - [Ort] 0:39 – Breiter Strand erinnert ihn an Sankt Peter-Ording.
@@ -85,11 +85,11 @@ Kurzinhalt: Adam in Valencia mit spanischer SIM-Karte: Sightseeing-Bus-Tour, Sta
 - [Fakt] 15:46 – Erwähnt: „Hamburg nächste Woche“.
 - [Person] 16:14 – Obdachlose zeigen Adam das Containern: Läden stellen Müll raus, original verpackte Lebensmittel, frisch gepresster Orangensaft; Reste gehen an Caritas. Adam: „das ist Müll, der sich gewaschen hat“ (16:44); „ich fliege morgen, ich würde diesen Salat nicht essen“ (16:51). [kein Gag: Privatpersonen]
 - [Mechanik] 17:45 – Zuschauer spendet/schickt Geld für den Obdachlosen (Betrag „75 Euro“ unklar); Diskussion im Chat, ob man Geld geben soll.
-- [Gag] 18:09 – Adam erfindet das Spiel „Pendel-Epub“ (Hörfehler, Kopfhörer/Funkempfänger in die Hose „einpendeln“): Werbe-Parodie „du wolltest schon immer ein Superheld sein … so wirst du eine große Prinzessin“; Set aus vier Sennheiser-Funkempfängern à 1000 Euro.
-- [Gag] 19:14 – „Do you have the game?“ – Adam bewirbt „Pendel-Epub, mein Spiel im Livestream“.
-- [Gag] 21:56 – Outro: „abonniere und drücke die Glocke und du erhältst ein Set Pendel-Epub“.
+- [Gag] 18:09 – Adam erfindet das Spiel „Pendelipub“ (Kopfhörer/Funkempfänger in die Hose „einpendeln“): Werbe-Parodie „du wolltest schon immer ein Superheld sein … so wirst du eine große Prinzessin“; Set aus vier Sennheiser-Funkempfängern à 1000 Euro.
+- [Gag] 19:14 – „Do you have the game?“ – Adam bewirbt „Pendelipub, mein Spiel im Livestream“.
+- [Gag] 21:56 – Outro: „abonniere und drücke die Glocke und du erhältst ein Set Pendelipub“.
 - [Idee] Durchsage im Einblendungsstil „… oder wie die Spanier sagen würden: …“; Weltobjekt Magnetstand („Magneto!“).
-- [Idee] Spielmechanik/Gag-Item „Pendel-Epub“ (Fake-Werbespot als Durchsage).
+- [Idee] Spielmechanik/Gag-Item „Pendelipub“ (Fake-Werbespot als Durchsage).
 
 ## Adam wühlt mit Obdachlosen in Spanien im Müll rum - Containern gezeigt bekommen (gdjDsYByafw, 2018-07-15, video)
 https://youtu.be/gdjDsYByafw
@@ -100,155 +100,155 @@ Kurzinhalt: Ausschnitt aus dem Valencia-Stream (14.6.18), Containern mit Obdachl
 https://youtu.be/6d8w-vcrk18
 Kurzinhalt: Kompletter 4-Stunden-Stream aus Wolfsburg (nach Malta und Valencia): Hauptbahnhof, Autostadt (keine Drehgenehmigung), Designer Outlet, menschenleere Porschestraße/Innenstadt, verzweifelte Suche nach Mitspielern für ein selbst gebuchtes Fußballturnier ab 21 Uhr im Soccer-Park am Allerpark; Clip-Würdigung für Spender „Chris“; am Ende Turnier mit wenigen Zuschauern.
 - [Gag] 0:22 – Begrüßung „Hey Party People“; „letzte Woche Valencia, vorletzte Malta – die konsequente Fortführung dieser schönen Auslandsstädte ist Wolfsburg“.
-- [Person] 1:26 – Heute dabei als Kameramann: „CF“ / Chris aus Hamburg („Christoph aus Hamburg“), liest Adam den Chat ins Ohr vor, prüft Technik; „er ist mein Check24“ und „der absolute Ehrenmann im Durchsagen von Chat-Nachrichten“ (1:43). Hat heute (oder kürzlich) Geburtstag (12:36).
-- [Person] 1:51 – Moderatoren im Chat (Namen unklar, „Eis zeigen meinte“ Hörfehler – später „Moderatoren Eis zu legen meinte“ 3:54:18).
+- [Person] 1:26 – Kameramann ist heute Chris aus Hamburg. Nicht mit ihm zu verwechseln ist CF, ebenfalls aus Hamburg: Er ist bei Adam im Ohr, liest ihm den Chat vor und prüft die Technik. „Er ist mein Check24, was die ganze Technik angeht“ und „der absolute Ehrenmann im Durchsagen von Chatnachrichten“ (1:43). Geburtstag hat heute „Kamera-Ehrenmann“ Eisdragon (12:36).
+- [Person] 1:51 – Moderatoren im Chat bei YouTube und Twitch: Eisdragon, Malte und CF (am Ende bedankt sich Adam noch einmal bei allen dreien, 3:54:20).
 - [Mechanik] 2:00 – Chat-Regel: anstößige Kommentare erlaubt, „vieles durchgehen bis auf 88 und Co“; gleiches gilt für die Sprachbox.
 - [Mechanik] 2:57 – Sprachbox: Kommentare über die Homepage einsenden, Auswahl verschiedener Stimmen; Leute schicken Songtexte als Sprachnachricht (Adam findet das „unheimlich interessant“). Homepage zeigt, wo Adam gerade ist.
 - [Ort] 3:14 – Start am Hauptbahnhof Wolfsburg, VW-Logo hinter dem Bahnhofsschriftzug: „im Prinzip ist das der VW-Hauptbahnhof“.
-- [Gag] 3:45 – „ich bin so einer, der gerne mit Farbe spielt“ (frisch gestrichene Wand).
+- [Gag] 3:45 – Adam prüft, ob etwas frisch gestrichen ist, und wird enttäuscht: „Schade, ich dachte, ich habe jetzt Farbe hier.“ Denn: „ich bin so einer, der gerne mit Farbe spielt“.
 - [Fakt] 4:24 – Adam hat Rückenschmerzen („ich hab ein bisschen Rücken“), weil er auf einem Geburtstag ca. viereinhalb Stunden Tennis gespielt hat – Running Theme des ganzen Streams.
 - [Gag] 5:12 – Challenge: ob wir heute ein Auto sehen, das kein Volkswagen ist, und jemanden, der nichts mit VW zu tun hat.
-- [Fakt] 5:28 – Autostadt hat die Drehanfrage abgelehnt; Adam wundert sich, weil Miniatur Wunderland, Bahn-Forum und Stadtbibliothek Ludwigshafen/Ludwigsburg erlaubt hatten.
+- [Fakt] 5:28 – Autostadt hat die Drehanfrage abgelehnt; Adam wundert sich, weil Miniatur Wunderland, S21-Bahnforum und Stadtbibliothek Ludwigshafen/Ludwigsburg erlaubt hatten.
 - [Mechanik] 5:57 – Gebote kommen für Sachen rein, „bei denen man noch gar nicht weiß, ob das klappt“; man kann Adam Städte vorschlagen, er prüft dann.
-- [Mechanik] 6:40 – Spenden für nächsten Donnerstag schon während des Streams möglich; User „Roter Platz“ spendet 270 für Russland („netter Versuch“); Russland taucht neben dem Mindestbetrag auf.
-- [Fakt] 7:04 – Erwähnt: Gemeinde Friedeburg.
+- [Mechanik] 6:40 – Spenden für nächsten Donnerstag schon während des Streams möglich; User „Roter Platz“ spendet 2,71 Euro für Russland („netter Versuch“), denn „Russland taucht nirgendwo bei den Minimums auf“.
+- [Fakt] 7:04 – Adam löst die Russland-Spende von eben auf: Gemeint sei wohl wieder das Dorf in der Gemeinde Friedeburg, das sich mit ß schreibt: „Das ist doch mit SZ wieder, oder?“
 - [Person] 7:21 – Heute kein Guide; stattdessen „Fräulein Kassandra“ als „meine automatische Assistentin“ (Sprachstimme): „na klar, ich habe ja keinen freien Willen, somit bin ich immer willig“ (7:55).
-- [Gag] 8:18 – Spende von der schwedischen „Nationalmannschaft“ für Russland (WM-Zeit).
+- [Gag] 8:18 – Ein Spender nennt sich „Schwedens Nationalmannschaft“ und gibt während der WM Geld für Russland. Adam: „Krass, gerade noch ein Spiel gehabt gestern oder so und jetzt eine Spende für Russland.“
 - [Fakt] 8:26 – Adam will einmal pro Stream kurz (ca. eine Stunde nach Start) über die Fußball-WM reden und dann nie wieder; WM 2018 läuft.
 - [Gag] 8:57 – Chat-Vorschlag: „geh zum Schichtwechsel auf den Parkplatz und nerv die genervten Bandarbeiter“.
 - [Ort] 9:20 – Designer Outlet Center direkt neben dem Hauptbahnhof; Adam: Outlet heißt doch eigentlich „außerhalb“ – „jetzt habt ihr so etwas mitten in die Stadt gebaut“ (10:34).
 - [Gag] 10:11 – „irgendwann nehme ich so was ernst und steige einfach in den Bus“ (Chat-Vorschläge).
 - [Ort] 10:42 – Stadion (VW-Arena) gesehen; Laufband/Rollbahn zur Autostadt.
-- [Gag] 11:07 – Adam kommentiert die Ansage zur Videoüberwachung der Autostadt; Durchsage „bitte achten Sie darauf, dass Ihre Kinder nicht auf dem Laufband herumtollen“.
+- [Gag] 11:07 – Adam liest das Hinweisschild zur Videoaufzeichnung in der Autostadt vor: „Ist ja kein Problem, machen wir ja auch.“ Gelöscht werde nach den gesetzlichen Datenschutzbestimmungen: „Also sofort, weil, naja, keine Ahnung.“ Das nächste Schild bittet darum, Kinder nicht auf dem Laufband herumtollen zu lassen.
 - [Fakt] 11:55 – Adam hat die laute Stimme extra lauter programmiert und erschrickt selbst.
 - [Gag] 12:56 – Angst, gleich gegen einen Pfosten zu knallen; „Moonwalk“-Gags im Chat.
 - [Gag] 14:28 – Laufband: „rechts ein Gehege, um das sich die Deutsche Bahn kümmert, links eins von der Volkswagen AG bzw. der Autostadt GmbH“.
-- [Mechanik] 14:52 – Spende 5 Euro für „Negernbötel“ („ist ein normaler Ort“); weitere Spende für „Nicht Radio oder Bim Bam“ (44:03).
-- [Fakt] 15:09 – Auf der SkylineTV-Startseite stand ein Satz („Sicherheitsbehörden schrecken auf …“), den er entfernt hat: „aus dem Template“, „bei Textbroker eingekauft, 1000 Wörter nur 2 Cent, und so liest sich das dann auch“.
-- [Mechanik] 15:41 – Spende „Profi Llambi“ 5 Euro für „4 Stunden Autobahn“; später 25 Euro dafür (23:32) – führt evtl. Adam: „ihr könnt mich auch für den Mindestlohn von 400 Euro ins Ausland schicken … oder auf die Autobahn stecken, es ist ungefähr das gleiche Niveau“.
+- [Mechanik] 14:52 – Ein Spender namens „Nicht Radio oder Bimbam“ gibt 5 Euro für Negernbötel. Adam: „Das ist ein normaler Ort.“ Später wird der Spieß umgedreht: „Negernbötel, Kreis Segeberg“ spendet 5 Euro für „Nicht Radio oder Bimbam“ (44:11).
+- [Fakt] 15:09 – Auf der SkylineTV-Startseite stand ein Satz („Sicherheitsbehörden schrecken auf …“), den er entfernt hat. Er war im Template der Homepage noch drin, „weil ich so ein Eskalationsdesign installiert habe“, und stammte nicht von ihm: „bei Textbroker eingekauft, 1000 Wörter nur 2 Cent, und so liest sich das dann auch“.
+- [Mechanik] 15:41 – Spende von „Wambo“ (offenbar Stammzuschauer Wawambo): 5 Euro für vier Stunden Autobahn, später legt er 25 Euro nach (23:32) und führt damit wohl. Adams Alternative: Für mindestens 400 Euro könne man ihn auch „willkürlich ins Ausland schicken“, er suche sich dann etwas Last-Minute-Mäßiges aus. Oder eben zur Autobahn: „es ist ungefähr das gleiche Niveau“.
 - [Idee] 15:48 – ORIGINAL Adam-Idee: „ich würde gern mich ins Auto setzen und ihr sagt, wo es langgeht – ihr spielt quasi das Navi“ (genau die Kernmechanik des Spiels!).
 - [Gag] 16:03 – „umgebauter Teletubbie-Hügel“ (künstliche Hügel der Autostadt); Running Gag Hügel (28:06 „wirkt moderner, wenn ein Unternehmen Hügel vor dem Fabrikgelände baut“; 29:52 Chat: „die Hügel sind wichtig, um Wind zu brechen“).
 - [Person] 16:44 – Kassandra erklärt: „die Autostadt ist vieles … ein Museum, ein Freizeitpark und ganz wichtig: eigene Security“.
 - [Fakt] 17:09 – Wikipedia: Autostadt flächenmäßig einer der größeren deutschen Freizeitparks, 28 Hektar, über 34 Mio. Besucher.
 - [Fakt] 19:08 – Ort-Spenden: 10 Euro für Lüneburg; Autostadt schließt offiziell 18 Uhr; Ritz-Carlton-Hotel.
-- [Fakt] 20:06 – Rucksack leuchtet heute nicht, weil der Kameramann die Kamera trägt.
-- [Mechanik] 20:22 – Zuschauer „Number One“ will ihn nach „Martinsmittel …“ schicken, „das mystische Dorf, einfach mal googeln“.
-- [Gag] 20:44 – Rätsel um ein Kürzel/Buchstaben: „wenn man die letzten fünf Buchstaben hat, kann es immer noch Karstadt heißen“; in Solingen hielt ihn „Julian“ davon ab, irgendwo raufzugehen.
+- [Fakt] 20:06 – Rucksack leuchtet heute nicht, weil der leuchtende Streaming-Rucksack beim Kameramann ist; Adam trägt „einen nicht leuchtenden Rucksack“.
+- [Mechanik] 20:22 – Spender „Satanist Number One“ will ihn nach Martinsbüttel schicken, „das mystische Dorf, einfach mal googeln“. Adam: „Das hört sich nach kranker Scheiße an.“
+- [Gag] 20:44 – Adam setzt sich vor einen großen Schriftzug am Wasser (offenbar „Autostadt“): „Ich setze mich hier öfters hin und denke immer darüber nach, was diese Buchstaben heißen könnten.“ Er kommt nicht drauf, nur so viel: „wenn man die letzten fünf Buchstaben hat, kann es immer noch Karstadt heißen“; in Solingen hielt ihn „Julian“ davon ab, irgendwo raufzugehen.
 - [Fakt] 21:30 – Koblenz-Video kommt in 3–4 Tagen; Probleme: Laptop flimmert, Magix Video Deluxe hat Tonprobleme mit MTS-Dateien.
 - [Mechanik] 22:17 – Neue Abstimmungsregel geplant: Spenden zählen nur bis ca. 10 Minuten nach Streamende; spätere Kreditkarten-Abbuchungen zählen für übernächste Woche (wegen Spende um 2 Uhr nachts und Rückbuchung um Kieler Woche).
-- [Gag] 24:13 – Adam hat eine Halle/ein Soccerfeld gebucht und muss Mitspieler „zusammentrommeln“, „ohne dass ich Geld habe“; Betreiber antwortet „sehr geehrter Wolke, das ist völlig okay, wenn Sie Ihren Dokumentarfilm darin machen“.
+- [Gag] 24:13 – Adam hat eine Halle/ein Soccerfeld gebucht und muss Mitspieler „zusammentrommeln“, „ohne dass ich einen Guide habe“; Betreiber antwortet „sehr geehrter Wolke, das ist völlig okay, wenn Sie Ihren Dokumentarfilm darin machen“.
 - [Gag] 25:25 – Sturmböen, Regen; „ich war so viel im Ausland, so ungewöhnlich, dass hier alle Deutsch sprechen“.
-- [Fakt] 26:01 – „Fußballfreie Zone“: man redet eine Stunde über Fußball und danach nie wieder.
+- [Fakt] 26:01 – „Fußballfreie Zone“: „wir reden in einer Stunde kurz über Fußball und danach nie wieder während der WM. Egal wie Deutschland abkackt, okay?“
 - [Gag] 26:47 – „hier ist die Skyline der Autostadt“.
-- [Mechanik] 27:05 – Chatter „Schiller“ schlägt Massagestudio hinter dem Outlet vor (offen bis 19 Uhr).
-- [Mechanik] 30:19 – Durchsage über Lautsprecher: „Wolfsburg – Adam möchte mit Ihnen Fußball spielen, bitte kommen Sie ab 21 Uhr zahlreich vorbei“; Adresse Soccer/Experience Park am Allerpark 1 (wiederholt mehrfach, z. B. 2:15:51).
+- [Mechanik] 27:05 – Chatter „Schiller“ (oder „Chiller“) schlägt ein Massagestudio unter dem Designer Outlet vor, das auch nach 19 Uhr noch offen hat: „wir könnten zusammenlegen“.
+- [Mechanik] 30:19 – Durchsage über Lautsprecher: „Wolfsburg – Adam möchte mit Ihnen Fußball spielen, bitte kommen Sie ab 21 Uhr zahlreich vorbei“; Adresse laut Fräulein Kassandra: Hygia Experience Park, Am Allerpark 1 (wiederholt mehrfach, z. B. 2:15:51).
 - [Fakt] 30:42 – Wollte eine halbe Stunde buchen, musste eine Stunde nehmen; 60 Euro bezahlt (1:56:19, Preis 30 Euro pro halbe Stunde) – „da müssen 100 Leute kommen“.
-- [Gag] 31:09 – Getränke „aus dem Hotel geklaut“.
+- [Gag] 31:09 – Regen auf der Kameralinse, Adam holt etwas zum Abwischen hervor (offenbar Tücher): „die habe ich aus dem Hotel geklaut“. Zuerst sind die Zuschauer dran: „erst die Linse, also erst ihr“.
 - [Fakt] 31:26 – Ca. 230 Zuschauer auf YouTube, mehr als in Valencia; später 259 (1:07:09), 300 bzw. 350 (1:44:03).
 - [Gag] 31:47 – „ihr seid Freunde der einfachen Unterhaltung“.
-- [Gag] 34:04 – „selbst die Brücke ist umgekippt … ich werde an Wolfsburg verweigert“ (Absperrungen); Doppelregenbogen (34:27).
-- [Gag] 35:12 – Durchsage-Text: „der Wolfsburger Wind hat eine gute Eigenschaft, er weht stets nur in eine Richtung …“.
-- [Gag] 37:14 – „am Ende des Regenbogens liegen 100 Gramm Gold“.
-- [Fakt] 37:45 – Heute alle fünf Verbindungen (Bonding-Modems) aktiv; „Welcome back to Germany“, im Ausland „schmeißt sogar Vodafone die Prügel raus“ (Datenvolumen).
+- [Gag] 34:04 – Sturmschaden an der Brücke: „Selbst die Brücke … die ist hochgeweht, alter Verwalter.“ Dahinter offenbar ein „ICE, der an Wolfsburg vorbeifährt“; Doppelregenbogen (34:27).
+- [Gag] 35:12 – Durchsage-Text: „der Wolfsburger Wind hat eine gute Eigenschaft, er weht stets nur in eine Richtung. Die Leute verlassen sich drauf und nehmen dadurch zum Beispiel Verkehrsmittel in eine bestimmte Richtung.“ Schlusssatz: „Mal gucken, wohin sie der Wind trägt.“
+- [Gag] 37:14 – Im Chat heißt es, „am Ende des Regenbogens liegen 100 Gramm Gold“. Adam gibt sich beeindruckt: Mit einer Menge habe er ja gerechnet, aber gleich mit so viel?
+- [Fakt] 37:45 – Heute alle fünf Verbindungen (Bonding-Modems) aktiv; „Welcome back to Germany“: Weil er zuletzt im Ausland war, sei „noch unheimlich viel Datenvolumen“ übrig, „so schmeiß ich sogar bei Vodafone die Prügel raus“.
 - [Person] 38:01 – Running Gag „Chris 86 87 88 89“: Großspender, dessen Jahreszahl im Namen Adam nie richtig weiß; Adam hat einen Clip über ihn vorbereitet.
 - [Mechanik] 38:26 – Chatter „Kontrastprogramm“ gibt Navi-Befehle: „du musst hier sofort rechts abbiegen, egal was im Weg ist“ – Adam befolgt sie wörtlich (Zuschauer als Navi).
 - [Gag] 38:59 – „ich hab Bock auf Pumpernickel“ – nur wegen des Wortes.
-- [Fakt] 39:14 – Beim Fußballturnier tritt er in kurzer Hose an: „dann seht ihr meine übermäßig blassen Beine“.
+- [Fakt] 39:14 – Beim Fußballturnier tritt er in kurzer Hose an: „dann seht ihr meine übermäßig behaarten Beine“.
 - [Gag] 39:51 – Regen bei Sonne: „sind wir hier auf Hawaii oder so?“
-- [Gag] 41:02 – Sprachbox liest „Schiffer“ als Claudia Schiffer vor.
+- [Gag] 41:02 – Adam will herausfinden, aus welchem Lied eine englische Durchsage stammt, und spricht die Zeile ins Handy. Die Spracheingabe macht aus „shiver“ hartnäckig Claudia Schiffer. Neuer Versuch: „So, schon besser. Immer noch Claudia Schiffer.“
 - [Mechanik] 41:37 – Stimmen kann man noch nicht gratis testen; Adam arbeitet an Hörbeispielen; bald mehr Stimmen, auch „ordentliche deutsche“; Stimmen laufen teilweise übers Handy, Lizenzen bezahlt.
 - [Mechanik] 42:12 – Spende „Nina“ für Braunschweig („gleich nebenan“).
 - [Gag] 42:48 – „der Fußweg ist nur hier, um eine Quote zu erfüllen, wie bei Frauen in Vorständen“.
 - [Gag] 43:25 – Chat fragt nach dem „Unterhosen-Witz“ der Jukebox.
-- [Gag] 44:23 – Chat: „typisch abgasverseuchter Weltkonzern“; Poller eingeklappt.
+- [Gag] 44:23 – Eine Durchsage hält Adam vor, den „abgasverseuchten Weltkonzern“ auch noch groß zu bewerben: „Warum gibst du dich für sowas her?“ Adam: „ich fahre jedes Mal dahin, wo die Leute für abstimmen“. Dann beschäftigt ihn Wichtigeres: „Warum sind die Poller eingeklappt? Das triggert mich.“
 - [Mechanik] 44:54 – „Simon“ 4 Euro für Freiburg im Breisgau.
-- [Gag] 46:04 – Witz: Wolfsburg liege auf einer spanischen Insel / Mikrostaat „mit nur zwei Einwohnern, aber 2000 Autos“.
+- [Gag] 46:04 – Chatfrage: Auf „welcher spanischen Insel liegt Wolfsburg“? Adam: „Auf der Santa della Calla Mobile Island“, einem Mikrostaat: „zwei Einwohner, aber 15.000 Autos“.
 - [Gag] 47:02 – Suche nach dem Outlet-Haupteingang durchs Parkdeck und Tunnel: „wollen Sie uns verarschen … das ist doch alles wertvolle Sendezeit“; „ich sehe Licht am Ende des Tunnels“ (48:31).
 - [Gag] 51:00 – Doku-Parodie: „Wolfsburg ist ein riesiger Lost Place, in Wolfsburg leben offiziell keine Menschen mehr … wie Tschernobyl“, D-Mark-Preise im Schaufenster.
 - [Gag] 52:05 – „warum zum Teufel gibt es Strandkörbe unterhalb von Norddeutschland“ – außer zum Warten auf die Frau mit dem fünften Paar Schuhe.
-- [Gag] 53:13 – Geschenk für den Sieger des „großen Pokerturniers“ (gemeint Fußball) kaufen.
+- [Gag] 53:13 – In einem Deko-Laden will Adam ein Geschenk „für den Sieger des großen Kickerturniers“ kaufen, seines Fußballspiels am Abend um 21 Uhr.
 - [Gag] 54:42 – Werbeplakat-Models: „warum haben die alle den Mund auf … macht doch einfach den Mund zu“; „der Ober-Gangster“ (57:10); Coupon-Gags „Coupons geben mir das Gefühl, dass es reduzierte Ware gibt“ (55:47).
 - [Gag] 55:20 – Outlet erinnert an Prora: halb angefangene Bauprojekte.
 - [Gag] 55:38 – Chat „Toilettendeckel“ sucht Partnerin – „ich dachte, Toilettendeckel sind Einzelgänger“.
 - [Ort] 56:13 – Porschestraße: „der Inbegriff der Innenstadt“.
 - [Gag] 59:40 – Durchsage „hier spricht Meister Proper … die Wahrheit ist endlich gekommen, ich habe keine Lust mehr, mich zu verstecken“.
 - [Fakt] 1:00:30 – Adams Fußballmeinung: Männer-WM interessiert ihn nicht, er ist großer Fan der Frauen-WM (nächste 2019 ab 7. Juni); war im Stadion beim Spiel gegen Südkorea in Frankfurt; Männerfußball „durchkommerzialisiert“.
-- [Gag] 1:01:33 – Chatfrage „hast du früher beim Fußball immer ein Tor gepackt?“ – „der kleine dicke Junge, den man einfach irgendwo parkt“.
+- [Gag] 1:01:33 – Chatter Hans Hansen fragt: „Wurdest du früher beim Fußballspielen immer im Tor geparkt?“ – Adam: „Hey, was hältst du mich für so einen kleinen, dicken Jungen, den man einfach irgendwo parkt? Wie so ein Volkswagen-Auto?“
 - [Gag] 1:02:28 – VW-Tankstellen „heißen einfach Diesel“.
 - [Gag] 1:02:53 – Hipster auf Paletten: „wir sind so trendy, wir brauchen gar keine Stühle“.
 - [Gag] 1:03:19 – „von zehn Leuten kommt allerhöchstens 0,2“; Plan: Werbestand aufbauen „bis das Ordnungsamt kommt“.
 - [Fakt] 1:05:30 – Frage, wie er 250 Abos an einem Tag bekam: Trailer (4 Tage Vollzeit geschnitten) wurde von einem User auf ein Imageboard geklaut/hochgeladen; Adam distanziert sich von politischen Inhalten dort. [kein Gag: Politik]
-- [Fakt] 1:20:14 – Polizei-Episode: bei einem früheren Stream angeblich Leute gefilmt, die nicht einverstanden waren.
-- [Fakt] 1:20:45 – Erwähnt: „Gefahren“-Streams (Nachgefahren?) mit Insider, „ist ein bisschen Insider“.
-- [Fakt] 1:22:49 – Chat „mit der neuen DSGVO wird alles schwieriger“.
+- [Fakt] 1:20:14 – Zu Passanten aus Gifhorn: Dort war er vor drei Wochen zweimal. „Da habe ich sogar die Polizei besucht. Die haben mich diesmal reingelassen.“ – „Diesmal?“ Beim ersten Mal hatte sie ihn abgefangen, weil er angeblich Leute gefilmt hätte, die nicht einverstanden waren.
+- [Fakt] 1:20:45 – Adam fragt die Gifhorner nach dem Supermarkt Famila in Gifhorn: „Weil da war ich nämlich zuletzt, aber ich kam nicht rein. Das ist eine lange Geschichte, das ist ein bisschen insider.“
+- [Fakt] 1:22:49 – Der Chat meldet, die Ampel sei rot gewesen. Adam: „Wir sind über rot gegangen? Oh nein. Mit der neuen DSGVO wird alles schwieriger.“
 - [Gag] 1:23:06 – Schaufenster mit Originalfoto der „schrecklich netten Familie“ – „kann mir keiner erzählen, dass das lizenziert ist“.
 - [Gag] 1:24:37 – Alles schließt um 19 Uhr: „was ist das für ein kleines Kaff, wo alles um 19 Uhr zumacht“; Kasse offen gelassen „damit man nicht auf gute Ideen kommt“.
 - [Fakt] 1:25:14 – „wenn ich eines kann, dann ist es im Stream Eis essen“; Running Gag Eis essen („Kontrastprogramm: alles, aber bitte kein Eis essen“, 1:28:04); Adam „kann kein Eis essen, hat das schon mehrmals bewiesen“ (1:51:48).
-- [Gag] 1:25:23 – Chat „Schiller“: „das Wolfsburg-Spiel ist nur, damit die Leute morgen um 6 zur Frühschicht antreten“.
+- [Gag] 1:25:23 – Chatter „Schiller“ erklärt, warum in Wolfsburg alles um 19 Uhr schließt: „nur damit die Leute morgen um sechs zur Frühschicht antreten“.
 - [Mechanik] 1:28:13 – Durchsagen-Preis soll wieder auf 3 Euro, sobald der „moderierte Modus“ programmiert ist (Filter gegen das Schlimmste).
-- [Gag] 1:30:06 – Spruch-Wettbewerb Werbeslogan „ein Mega-Datenvolumen für viele mobile Geräte“ (O2-Schaufenster); Fernseher im Schaufenster verkehrt herum (1:30:45) – „O2 macht viel Umsatz, weil die Leute die Angebote erst verstehen, wenn sie einen Handstand machen“ (1:31:52).
-- [Gag] 1:33:02 – Durchsage „dieser Schritt wurde präsentiert von Pendel-Epub“ (Running Gag aus Valencia); „Reiner Winkler“-Durchsagen.
+- [Gag] 1:30:06 – Spruch-Wettbewerb Werbeslogan „ein Mega-Datenvolumen für viele mobile Geräte“ (O2-Schaufenster); Fernseher im Schaufenster verkehrt herum (1:30:45) – „O2 macht wahnsinnig viel Umsatz in Wolfsburg, weil die Leute auf Angebote aufmerksam werden, die sie erst lesen und verstehen können, wenn sie auf einem Handstand machen.“ (1:31:52).
+- [Gag] 1:33:02 – Durchsage „dieser Schritt wurde präsentiert von Pendelipub“ (Running Gag aus Valencia); „Reiner Winkler“-Durchsagen.
 - [Mechanik] 1:33:18 – Moderation: Hitler-Gruß-Texte u. ä. werden gefiltert (strafrechtlich relevant). [kein Gag]
 - [Gag] 1:35:04 – Preisschild „499“ wegwischen: „keine Sachbeschädigung, ich mache ja nur sauber“.
 - [Fakt] 1:35:38 – Sonnenuntergang ca. 21:45, heute längster Tag des Jahres (1:36:22).
 - [Gag] 1:37:08 – Laden mit nur einer Tür in riesiger Fassade.
-- [Mechanik] 1:39:17 – „Ingo und Flamingo“ (= „Ingo ohne Flamingo“?) fast 40 Euro, damit er nächsten Donnerstag wieder nach Wolfsburg fährt.
+- [Mechanik] 1:39:17 – Zuschauer „Ingo ohne Flamingo“ spendet fast 40 Euro, damit Adam nächsten Donnerstag wieder nach Wolfsburg fährt.
 - [Fakt] 1:40:05 – Auf der Homepage sieht man live, wo Adam ist: „ihr habt mehr Überblick über meine Position als ich selbst“.
-- [Person] 1:40:36 – Durchsage-Spende „Achtung Adam, ich bin's, der Wii-Fan (?) – danke für den schönen Trailer“; neuer SkylineTV-Live-Trailer fertig.
+- [Person] 1:40:36 – Durchsage-Spende „Achtung Adam, ich bin's, … danke für den schönen Trailer. Ich habe mich sehr gefreut, dass du dabei an mich gedacht hast.“ Der Name ist nicht sicher zu verstehen, offenbar Vivien. Adam hat sie in den neuen SkylineTV-LIVE-Trailer eingebunden, der endlich fertig ist.
 - [Mechanik] 1:41:03 – Mindestbetrag für Schweden = gleich wie anderes skandinavisches Land in der Auflistung (Orte-Liste mit Mindestbeträgen).
 - [Fakt] 1:42:43 – Adam erklärt Passanten das Format: jedes Mal andere Stadt, immer 18–22 Uhr.
 - [Gag] 1:44:22 – „das ist doch ein Glory Hole, erzählt mir doch nichts“ (Wandöffnung).
 - [Gag] 1:44:40 – VW Financial Services: „hier ist das Geld sicher im Fernseher investiert“.
-- [Mechanik] 1:45:04 – Christian Philips 31,56 Euro für Dortmund mit „Gong-Minister“.
+- [Mechanik] 1:45:04 – Zuschauer Christian spendet 31,56 Euro für Dortmund mit dem „Gorminister“ als Guide (offenbar). Adam: „da müssen wir aber trinken“, denn der Gorminister „macht nichts anderes“.
 - [Gag] 1:46:13 – „hier präsentiere ich euch den schönsten Backwerk-Eingang“.
 - [Gag] 1:47:18 – „Alles muss raus – warum muss alles raus? Ist das nur seine persönliche Vorliebe?“
-- [Fakt] 1:47:47 – Vergleich mit Ingolstadt: Stream mit Malte (Walte!), „die Wirte-Oma“ hat sie zusammengefaltet.
-- [Fakt] 1:48:44 – Fitnessclub „Hydra“ (Hörfehler, Soccer-Halle) am Allerpark/Stadion.
+- [Fakt] 1:47:47 – Vergleich mit Ingolstadt: Der Stream mit Malte war „von der Action ein bisschen intensiver“, mit der netten Oma, „die uns dann zusammengefaltet hat, weil wir uns da touristisch noch nicht so bewandert haben“.
+- [Fakt] 1:48:44 – Das gemietete Fußballfeld liegt bei „Hygia Fitness“ im Hygia Experience Park am Allerpark, beim Stadion.
 - [Gag] 1:50:19 – „ich würde jetzt einfach irgendwo reingehen und eine Stunde lang Döner fressen“.
 - [Gag] 1:52:04 – „türkischer Edeka“ als Imitat.
-- [Fakt] 1:52:13 – Chat: Geburtstagsgeschenk bei Subway holen (für Kameramann?).
+- [Fakt] 1:52:13 – Im Chat will jemand noch seinen „Geburtstagscookie holen bei Subway“ – Adam: „Stimmt, kann ich dir mitbringen. Oh, er ist da. Er schaut sogar zu.“ Offenbar ist es Kameramann Eisdragon, der an diesem Tag Geburtstag hat (12:36).
 - [Gag] 1:57:43 – Riesiges Fahrradschloss: „es ist völlig in Ordnung, wenn ihr verliebt seid … aber muss es gleich so eine riesen Apparatur sein“.
 - [Fakt] 1:58:42 – Die laute Stimme in der selbst programmierten Android-App: Lautstärke 0–1, 1,0 war viel zu laut („50-fach multipliziert“).
 - [Gag] 1:59:58 – Chat: Verkehrszähler messen Abgaswerte, „Straße extra gesperrt für bessere Messwerte“.
 - [Gag] 2:00:08 – Rätselhafter Kreuz-Schatten auf einem Gebäude.
 - [Mechanik] 2:01:02 – Adam installiert die App „Jodel“, um Leute für Fußball zu finden; Anmeldefragen (Geschlecht, Alter – „oh Gott, ich werde alt“); 2:16:52 „das Wolfsburger Jodel ist ziemlich tot“.
-- [Person] 2:06:18 – Passant vertreibt Werbeartikel (Badeente, Gartenzwerg, Kuli) an Supermärkte; Adam fragt nach Konditionen für seinen künftigen Shop.
+- [Person] 2:06:18 – Ein Passant arbeitet beim VfL Wolfsburg im Merchandise und bringt die Fanartikel in Supermärkte und Sportgeschäfte. „Das Verrückte? Keine Ahnung“, Bestseller sind „Badeente, Gartenzwerg, Kugelschreiber“. Adam fragt nach Konditionen für seinen künftigen Shop.
 - [Fakt] 2:07:26 – Adam sucht Magnete (Souvenir-Sammlung).
-- [Fakt] 2:07:57 – „ich war schon in Orten, die hießen Elend“ – Dorf im Nordharz mit 30 Einwohnern, sogar zweimal.
+- [Fakt] 2:07:57 – Wolfsburg als Strafe? Adam ist anderes gewohnt: „ich war schon in Orten, die hießen Elend“, 30 Einwohner. In Torfhaus im Harz war er sogar zweimal, im Winter: „da war wirklich gar nichts“.
 - [Gag] 2:10:49 – „das Schöne an Adam: wenn er schneller redet, redet er gar nicht schneller“ – „haben wir einen Philosophen unter uns, hallo Herr Philosoph, was ist Leben?“
-- [Gag] 2:11:05 – Jodel: jemand schreibt „ich will ein Kind von dir“; „du wirkst wie Oliver Pocher“ (Running Vergleich, auch 1:06:30).
+- [Gag] 2:11:05 – Antworten auf den Jodel-Aufruf: „ich will ein Kind von dir“ und „hau einfach ab“. Letzteres ist Adam nicht konstruktiv genug: „wenn jemand geschrieben hätte, hau einfach ab, du wirkst wie Oliver Pocher, dann wäre das in Ordnung gewesen“ (Running Vergleich, auch 1:06:30).
 - [Fakt] 2:12:04 – Echtheitsprüfung „Meister Proper“: Adam kennt seine Mailadresse grob auswendig und fragt nach Buchstaben/Sonderzeichen.
 - [Gag] 2:12:30 – Kaputte Fahrräder: „in Wolfsburg fahren alle nur Auto … hier fehlt sogar der Lenker – warum klaut jemand einen Lenker und nicht das ganze Fahrrad?“
 - [Fakt] 2:13:13 – Chat: Adams Webseite hat noch nicht mal ein Favicon.
-- [Gag] 2:13:31 – „das ist auch so ein deutsches Phänomen – in Indien laufen alle über die Gleise“.
+- [Gag] 2:13:31 – An den Bahngleisen: Dass man da nicht rüberdarf, sei typisch deutsch, in Indien liefen alle über die Gleise. „Ich war schon ganz häufig in Indien und zwar kein einziges Mal.“
 - [Gag] 2:13:47 – „selbst die Radiosender sind hier komplett Volkswagen AG“.
-- [Gag] 2:14:02 – Neue Anekdote über „Frau Lieber“ (Lehrerin eines Zuschauers, Bildinterpretation „ein bisschen trüb“). Running Gag aus Malta. [kein Gag: Privatperson]
+- [Gag] 2:14:02 – Neue Anekdote über eine frühere Deutschlehrerin Adams (Bildinterpretation „ein bisschen trüb“). Running Gag aus Malta. [kein Gag: Privatperson]
 - [Gag] 2:16:21 – „es kommt mir langsam echt ein bisschen spanisch vor“ – leere Stadt, ist das „nur so eine Planstadt“?
 - [Mechanik] 2:20:56 – Chat schlägt Radio 38 (Region Braunschweig) vor; Adam sucht vergeblich die Hörertelefon-Nummer, Chat schickt laufend verschiedene Nummern (2:32:28 „ihr verarscht mich doch“).
 - [Gag] 2:19:13 – Gummi-Bodentextur: „sowas kann ich mir für unsere Wohnung auch vorstellen“.
 - [Gag] 2:19:54 – Google Maps schlägt als nächsten Beachclub einen 203 km entfernten vor.
 - [Gag] 2:24:45 – Security der Autostadt verweist Adam vom Privatgelände; Kamera zeigt nur noch „wunderschönen Fußboden … bis zum Bordstein“ (2:26:02).
 - [Gag] 2:32:46 – Chat-Idee: Peugeot zerkratzen „Grüße von der Autostadt“ – „gerade keine Zeit dafür, schade“.
-- [Fakt] 2:33:37 – „Ich hole jeden Monat im Durchschnitt einen Ehrenmann“; letzter Monat „Meister Proper“, jetzt Chris.
+- [Fakt] 2:33:37 – „Ich huldige jeden Monat im Durchschnitt einen Ehrenmann“; letzten Monat in Gifhorn „Meister Proper“, jetzt Chris.
 - [Person] 2:34:57 – Clip über Zuschauer „Chris 86/87/88/89“ (eigentlich Chris 87; Adam ging aus Unsicherheit immer mehr Jahreszahlen durch, Spektrum bis 1995); einer der Hauptgründe für Full-HD.
-- [Fakt] 2:36:37 – Rekord: in Magdeburg stellte Chris mit 650 Euro die höchste Einzelspende in der Geschichte von SkylineTV auf; später von „Meister Proper“ mit 651 Euro überboten (2:37:10). Weitere Chris-Spenden: 350, 400, 222,22, 120, 225, 150 Euro (2:37:43–2:39:10).
-- [Gag] 2:37:19 – Chat/Ankündigung: übrig gebliebene Currywurst mit einer Million Scoville essen, wenn noch einmal so hohe Spende kommt.
-- [Fakt] 2:39:35 – Chris erfand Aufgaben: Einkaufswagen im Kreis um ein Auto stellen, Kanonen-Aktion (Spuren auf dem Rucksack); schickte ein Quiz zur Kieler Woche, das wegen Unwetter ausfiel und auf dem Oktoberfest nachgeholt wurde (Umschläge, Fragen, Gewinne gleich mitgeschickt), sogar eine komplette Ganzkörper-Kostüm-Ausleihe (2:41:52).
+- [Fakt] 2:36:37 – Rekord: in Magdeburg stellte Chris mit 650 Euro die höchste Einzelspende in der Geschichte von SkylineTV auf; schon zwei Minuten später von „Meister Proper“ mit 651 Euro überboten (2:37:10). Weitere Chris-Spenden: 350, 400, 222,22, 120, 225, 150 Euro (2:37:43–2:39:10).
+- [Gag] 2:37:19 – Rückblick auf Magdeburg: Zuschauer Paule hatte versprochen, die übrig gebliebene Currywurst mit 1 Million Scoville zu essen, „wenn noch einmal eine so hohe Spende eingeht“. Dann legte Meister Proper 651 Euro nach, „dem kommt er nun nach“.
+- [Fakt] 2:39:35 – Chris erfand Aufgaben: Einkaufswagen im Kreis um ein Auto stellen, Kanonen-Aktion (Spuren auf dem Rucksack); schickte ein Quiz zur Kieler Woche, das wegen Unwetter ausfiel und auf dem Oktoberfest nachgeholt wurde (Umschläge, Fragen, Gewinne gleich mitgeschickt), sogar seine komplette „Lederhosenmontur“ lieh er Adam fürs Oktoberfest (2:41:52).
 - [Fakt] 2:42:18 – „sei gesegnet“ – Lied „Der Herr segne dich“, das ihm eine nette Frau in Lübeck gezeigt hat (Running Callback).
 - [Mechanik] 2:34:01 – Stream kurz unterbrochen (Regiesoftware), Zuschauer sollen F5 drücken.
-- [Person] 2:43:54 – Zuschauer „YouTube Co“ (Google?) und „Peter“ kommen vorbei, waren schon beim letzten „Gefahren“-Stream; „Meister Proper“ angeblich auf dem Parkplatz (2:31:26, 2:48:10).
+- [Person] 2:43:54 – Drei Zuschauer warten vor der Soccerhalle, darunter „Gugu aus dem Gifhorn-Stream Nummer 2“ und Peter. Adam: „Jetzt müssen wir schon die Gifhorn-Streams nummerieren.“ Meister Proper steht angeblich auf dem Parkplatz (2:31:26, 2:48:10).
 - [Gag] 2:45:38 – „es gibt nichts Schöneres, als wenn der Betreiber rausguckt und einen Typen vor der Kamera Spenden vorlesen sieht“.
-- [Mechanik] 2:46:02 – Spenden für „Blind Booking Welt“-Kampagne (Adam fliegt irgendwohin, Ziel geheim bis Stream-Start); Heilbronn (51 Euro), Dortmund (330), Garmisch-Partenkirchen 5 Euro, „54 Stunden am Grünten“.
+- [Mechanik] 2:46:02 – Spenden für „Blind Booking Welt“-Kampagne (Adam fliegt irgendwohin, Ziel geheim bis Stream-Start); Heilbronn (51 Euro), Dortmund (330), Garmisch-Partenkirchen 5 Euro, 5 Euro für vier Stunden lang Trampen (3:00:56: „Trampen ist jetzt Kult, habe ich gelesen“).
 - [Gag] 2:51:38 – „hätten wir einen Unbekannten verloren – emotional genauso heftig wie einen guten Freund“.
 - [Mechanik] 2:53:02 – Online-Turniergenerator (englische Seite): „SkylineTV-Live-Turnier, weil in Wolfsburg nicht so viel los ist“, 10 Spiele, Ranking aktualisiert sich selbst, Spiele je ca. 2–3 Minuten.
-- [Gag] 2:53:11 – Passant „wie mein Guide aus Bad Malente“.
+- [Gag] 2:53:11 – Ein Besucher bringt zwei Spieler zum Fußballturnier mit, will aber selbst nicht unbedingt mitspielen. Adam: „Was machst du denn hier? Du bist ja wie mein Guide aus Bad Malente.“
 - [Gag] 3:02:08 – „ich wollte so amateurhaft spielen – ach du Scheiße“; „ich bin ein bisschen verweichlicht gegenüber so hammerharten Bällen“ (3:03:23).
 - [Gag] 3:20:40 – Atemgeräusche übers Funkmikro: „das klingt wie ein Porno“.
-- [Mechanik] 3:21:47 – „Rollstuhlfahrer“ (Nick) spendet 100 Euro; Spende 10 Euro für „Adam versus Malte mit Mister Monster Jam als Kommentator“ (3:35:41).
-- [Fakt] 3:33:46 – Mitspieler spielen offenbar im Verein (Gardelegen; „spielst du beim FC Bayern?“).
+- [Mechanik] 3:21:47 – Zuschauer „Rollstuhl Holger“ (bekannter Name aus den Durchsagen) spendet 100 Euro; Spende 10 Euro für „Adam versus Malte mit Mister Monster Jam als Kommentator“ (3:35:41).
+- [Fakt] 3:33:46 – Die beiden Gegner spielen seit etwa zehn Jahren im Verein, der eine bei Lupo Martini Wolfsburg, der andere beim SSV 80 Gardelegen. Adam: „Okay, dann ist das eigentlich ja ein Spaziergang heute mit uns, oder?“
 - [Fakt] 3:47:33 – Fazit: nach drei Stunden leerer Innenstadt „mehr Leute auf einem Haufen als in der gesamten Innenstadt“; Adam „hat alles gegeben, aber es reichte nicht“; eingeklemmter Nerv.
 - [Mechanik] 3:52:14 – Nächste Woche: Blind Booking führt (Mindestsumme erreicht); bei Sieg erfährt niemand bis Donnerstag 18 Uhr, wo er ist – „geht nicht über Los und zieht nicht 5000 Dollar ein“ (3:55:42); Ziel womöglich, „womit man am allerwenigsten gerechnet hat“.
-- [Fakt] 3:54:09 – Dank an CF (Chris aus Hamburg) für Chat-Vorlesen: „dafür müsste ich 5000 Stimmen-Stunden aufholen“; an Moderatoren auch für „gesundheitliche Beratung“; Julia fürs Rendern.
+- [Fakt] 3:54:09 – Dank an Kameramann Chris aus Hamburg und an CF, der den Chat zusammenfasst: „Dafür müsste ich 5000 Stunden aufholen“. Dazu die Moderatoren Eisdragon und Malte (auch für „gesundheitliche“ Beratung), Julia für die Intro-Buchstaben und Jana für den Schnitt.
 - [Fakt] 3:55:58 – „Sorry Wolfsburg, aber die Autostadt GmbH hat mir einfach keine Drehgenehmigung gegeben.“
 - [Idee] Spielmodus „Leere Stadt“: Wolfsburg als Geisterstadt-Level, in dem man Fußballmitspieler einsammeln muss (Durchsage „Wolfsburg, Adam möchte mit Ihnen Fußball spielen“).
 - [Idee] Chatzeile im Stil „du musst hier sofort rechts abbiegen, egal was im Weg ist“ (Navi-Troll); Fräulein-Kassandra-Durchsage „ich habe ja keinen freien Willen“.
@@ -281,17 +281,17 @@ Kurzinhalt: 25-minütige Zusammenfassung des Wolfsburg-Streams (siehe komplette 
 - [Gag] 0:05 – Intro „SkylineTV live heute aus Wolfsburg – hey Party People“.
 - [Mechanik] 0:18 – „auch in Wolfsburg können wieder live Texte durch verschiedene Computerstimmen vorgelesen werden“.
 - [Person] 1:42 – „Calling Kassandra“: Kassandra erklärt die Autostadt („ganz wichtig: eigene Security“).
-- [Ort] 6:51 – Zwangsarbeiter-Denkmal von Klaus Gottschick (nur in der Zusammenfassung). [kein Gag]
+- [Ort] 6:51 – Zwangsarbeiter-Denkmal von Klaus Gottschick am Sara-Frenkel-Platz; Fräulein Kassandra liefert die Auskunft (auch in der kompletten Aufzeichnung ab 1:12:39). [kein Gag]
 - [Fakt] 6:54 – Spielhalle: Adam erzählt, er habe „100 Abonnenten verloren, nur weil ich eine Stunde Merkur auf zwei Euro gespielt habe an zwei Automaten gleichzeitig, während ich mir eine Pizza reingestellt habe“ (7:37). [kein Gag: Glücksspiel]
 - [Fakt] 7:45 – Sucht Magnete, Wolfsburg-Souvenir.
 - [Gag] 9:36 – Werbeslogan-Wettbewerb „Mega-Datenvolumen für viele mobile Geräte“; verkehrt herum hängende Fernseher (10:02).
 - [Gag] 16:08 – Kaputte Fahrräder: „sogar der Lenker fehlt“.
-- [Gag] 16:16 – Frau-Lieber-Anekdote (Lehrerin). [kein Gag: Privatperson]
-- [Fakt] 18:32 – Einblendung: „jeden Monat im Durchschnitt einen Ehrenmann“, letzten Monat „Ingo von Meister Proper“ (?), jetzt Chris: unzählige Spenden, Spielideen mit Material bis hin zum Kostüm-Ausleihen.
-- [Person] 18:56 – Vor der Sporthalle warten Zuschauer „Google/YouTube Co“ und „Peter“, die schon beim letzten „Gefahren“-Stream vorbeischauten.
+- [Gag] 16:16 – Anekdote über eine frühere Deutschlehrerin Adams. [kein Gag: Privatperson]
+- [Fakt] 18:32 – Einblendung: „jeden Monat im Durchschnitt einen Ehrenmann“, letzten Monat war es in Gifhorn Meister Proper, jetzt Chris: unzählige Spenden, Spielideen mit Material bis hin zum Kostüm-Ausleihen.
+- [Person] 18:56 – Vor der Sporthalle warten die Zuschauer Gugu und Peter, die schon beim letzten Gifhorn-Stream vorbeischauten.
 - [Gag] 20:38 – Einblendung: wegen Funkmikro ist Adams Atmung für jeden gut zu hören.
 - [Gag] 22:02 – Einblendung: „gegen den Rest inklusive der deutschen Kartoffel Adam“.
-- [Fakt] 23:40 – Ergebnis: „erfolgreicher 5:2-Verlust“ von Adam, Google und Peter.
+- [Fakt] 23:40 – Ergebnis: „erfolgreicher 5:2-Verlust“ von Adam, Gugu und Peter.
 - [Gag] 25:09 – Outro: „abonnieren, um das volle Paket an Streams von Adam zu erhalten – einzeln und in der preisgekrönten Konferenzschaltung“.
 
 ## Kompletter Spaziergang mit imp durch Hannover (Rohmaterial für den Trollstream) (xno3XUE_zvc, 2018-08-12, video)
@@ -324,11 +324,11 @@ Kurzinhalt: Ungeschnittener Abend-Spaziergang (Teil des „Trollstreams“, in d
 - [Gag] 25:51 – Frage an imp: „was spielst du lieber, Fortnite oder Solitär?“ – Adam würde „ungelogen Solitär“ sagen; schwankt zu Minesweeper.
 - [Fakt] 26:31 – Fortnite: „30 GB runterladen“; YouTube zeigt ihm nur Zwölfjährige.
 - [Fakt] 28:27 – Moderatorin löscht Beleidigungen gegen andere, lässt aber alles gegen Adam durch, „weil mich das nicht interessiert“.
-- [Person] 28:58 – Holger (Massengeschmack/„Netzträger“-Kontext) erwähnt; YouTuber-Szene-Talk (Bibi, Dagi, Kuchen-TV, Kollegah/Farid Bang/Echo) – [kein Gag: echte Personen].
+- [Person] 28:58 – Holger (Massengeschmack/„Netzprediger“-Kontext) erwähnt; YouTuber-Szene-Talk (Bibi, Dagi, Kuchen-TV, Kollegah/Farid Bang/Echo) – [kein Gag: echte Personen].
 - [Fakt] 29:24 – Adam mag auf YouTube am meisten Troll-Anrufe/„Domian“-artige Formate (Marcus …).
 - [Fakt] 30:20 – Adam mag Musicals/Theater nicht, „weil ich nicht will, dass sie singen“.
 - [Fakt] 34:48–49:32 – Lange Gespräche über Politik, Rechts/Links, Medien, Anschläge, Twitter-Blocks. [kein Gag: Politik]
-- [Fakt] 40:35 – Adam war Gast in der Sendung „Netzträger“ (Massengeschmack); eine Doku stellte Gäste in falsches Licht, Bekannte schrieben ihn an. [kein Gag]
+- [Fakt] 40:35 – Adam moderierte die Sendung „Netzprediger“ auf Massengeschmack (die Untertitel hören „netz träger“); eine Doku stellte zwei seiner Gäste in falsches Licht, Bekannte schrieben ihn deshalb an. [kein Gag]
 - [Ort] 49:37 – Kiosk (vermutlich „HashtagKiosk“-artig): Getränkeregal-Beschreibung „für die, die den Tab woanders haben“: Durstlöscher (Banane 8 %, Kirsche 4 %), Krombacher, Herrenhäuser, Jever, Monster; Adam ist von Durstlöscher „angefixt“.
 - [Fakt] 51:03 – Adam: „ich interessiere mich nicht für Alkohol“; Geld lieber für Erste-Klasse-Zugtickets; im Club in Frankfurt verzichtet er auf das 8-Euro-Getränk.
 - [Gag] 52:29 – Keine Quittung am Kiosk; „ich schreibe meine eigene Quittung … wenn das Finanzamt Frankfurt fragt, zeige ich den Videoausschnitt“ (53:31).
@@ -370,7 +370,7 @@ Kurzinhalt: Kurze Vorab-Ansage zum Stream in Sülze (Wohnplatz an der Sülz), wo
 - [Gag] 0:00 – „Hallo Partypeople“; letzte Woche „live mit Vivi in Hamburg sehr viel Spaß“.
 - [Ort] 0:08 – Sülze: „keine Stadt, kein Dorf, es ist ein Wohnplatz“ mit einer Handvoll kurzer Straßen, grenzt an die Sülz (Kürten).
 - [Fakt] 0:30 – Durchschnittlich 0,27 Mbit/s – „das reicht für gar nichts, kein Skype“; das Zehnfache wäre nötig; hinter dem Ortsschild kein deutsches LTE-Netz.
-- [Gag] 1:04 – „es geht morgen ums Überleben“; Sicherheitshinweis: bei Netzausfall Ruhe bewahren und abwarten, auch 60 Minuten oder länger „gehört das so“.
+- [Gag] 1:04 – „es geht morgen ums Überleben“; Sicherheitshinweis: bei Netzausfall Ruhe bewahren und abwarten, auch 60 Minuten oder länger: „Das gehört so.“
 - [Gag] 1:19 – „Mama, es geht mir gut“: Proviant, Funkgerät, um Behörden im Notfall zu kontaktieren; „Meister Proper“ kommt vorbei; Adam hat 25 Mobilfunknetze (?) und fragt Anwohner nach WLAN.
 - [Gag] 1:36 – „auf dem Weg nach Sülze liegt zum Beispiel Köln, da hättet ihr mich auch einstecken können“; „ihr habt alle gedacht, Sülze klingt voll lustig“ (Hörtext „Schulze wird spitze“).
 - [Gag] 1:52 – „nur halt leider in der Live-Bildqualität eines Tamagotchis“.
@@ -411,16 +411,16 @@ Kurzinhalt: Zweimal in Folge wurde „Wolfsburg“ abgestimmt – Adam fährt di
 
 ## Stade | 5.7.18 | Zusammenfassung (RGbLlH2SLKc, 2018-08-27, video)
 https://youtu.be/RGbLlH2SLKc
-Kurzinhalt: Stream in Stade („wenn möglich mit Shirley“): Nudelschmiede, Zuschauerbesuch, Stadtführung mit Christiane Brammer (Hafen, Wikinger, Schwedenspeicher), Krakauer, Bubble Tea mit Shirley im Hotelzimmer, Weinfest, Badminton.
+Kurzinhalt: Stream in Stade („wenn möglich mit Shirley“): Nudelschmiede, Zuschauerbesuch, Stadtführung mit Christiane (Hafen, Wikinger, Schwedenspeicher), Krakauer, Bubble Tea mit Shirley im Hotelzimmer, Weinfest, Badminton.
 - [Mechanik] 0:05 – Abgestimmter Ort: „Stade (in Klammern: wenn möglich mit Shirley)“; Shirley kann erst ab 20 Uhr.
 - [Person] Shirley – Begleiterin/Bekannte (Streamerin?), mixt Bubble Tea.
 - [Ort] 0:21 – Nudelschmiede: Biernudeln, Nudelsträuße als Geschenkidee.
 - [Person] 1:15 – Spontaner Zuschauerbesuch aus Lüneburg; Freilos – „Freilos ist das Geilste, was es gibt“.
 - [Gag] 1:38 – Durchsage-Witz: zwei Unterhosen, „fragt die eine: warst du im Urlaub, du bist so braun“ (Unterhosen-Witz der Jukebox, auch im Valencia-Stream).
 - [Gag] 1:49 – Rätsel per Durchsage: „was sagt die Mutter zu ihrem Kind … was sagt der Vater“.
-- [Person] 2:12 – Stadtführerin Christiane Brammer: Stader Hafen, Stapelrecht, Wikingerüberfälle, Grafenfamilie Harsefeld, Schwedenspeicher, Heinrich der Löwe.
+- [Person] 2:12 – Stadtführerin Christiane: Stader Hafen, Stapelrecht, Wikingerüberfälle, Grafenfamilie Harsefeld, Schwedenspeicher, Heinrich der Löwe.
 - [Gag] 2:38 – Durchsage an Passantin: „ich wollte nur sagen, dass Sie äußerst adrett gekleidet sind“; Durchsage bietet Kaffee an.
-- [Gag] 3:31 – Durchsage „bitte passen Sie auf, da haben wir Trickbetrüger … Polizei, Polizei, Polizei – kleiner Spaß“.
+- [Gag] 3:31 – Eine Durchsage warnt die Stadtführerin: „Adam ist ein Trickbetrüger.“ … „Adam möchte nur Ihre Brieftasche.“ Adam rät ihr, darauf zu achten. Sie: „Ich habe keine dabei.“ – Adam: „Ah, nicht mehr. Nein, Spaß.“
 - [Fakt] 4:25 – Kleinkriminelle wurden früher in das Wasser der Schwinge getaucht (kein Galgen auf dem Kirchplatz).
 - [Gag] 4:49 – Durchsage spielt „Der Herr segne dich“-Text (Running Callback, Lübeck).
 - [Ort] 5:07 – Altes Rathaus, Ratskeller-Brauerei mit drei Sorten Bier (blonde, rote, schwarze „Gertrud“); lateinischer Spruch am Portal.
@@ -430,10 +430,10 @@ Kurzinhalt: Stream in Stade („wenn möglich mit Shirley“): Nudelschmiede, Zu
 - [Mechanik] 7:49 – „Ja, ich frage mal kurz die Zuschauer. Wir stimmen so was nämlich immer ab. Habt ihr Hunger?“ (mit Whisper geprüft): Abstimmung, dass Adam eine Krakauer von der „Keiler-Hütte“ isst.
 - [Fakt] 8:39 – Adam trägt jetzt zwei Handys („eine Stimme im Ohr“), früher eins.
 - [Ort] 9:03 – Adams Hotelzimmer (Apartmenthotel) – Bubble Tea mit Shirley; Gespräch über Tapioka und Schulzeit.
-- [Gag] 9:41 – „Frau Lieber“ wieder Thema (Lehrerin-Running-Gag): ein Satz, den sie jede Woche brachte. [kein Gag: Privatperson]
-- [Ort] 10:48 – Weinfest, Park; Durchsage „Paprika, Paprika“ – 5-Euro-Spende.
+- [Gag] 9:41 – Adams frühere Deutschlehrerin wieder Thema (Lehrerin-Running-Gag): ein Satz, den sie jede Woche brachte. [kein Gag: Privatperson]
+- [Ort] 10:48 – Weinfest, Park; am Chipsstand lässt Adam die Zuschauer die Sorte wählen („Chat, Paprika?“ – „alle Paprika“), „Schnäppchen für 5 Euro“.
 - [Fakt] 12:09 – Shirley-Anekdote: Lehrer sagte, sie rede viel zu schnell. Adam: hat sich für Hamburg die Haare schneiden lassen, „keiner von euch hat es gemerkt“.
-- [Gag] 12:40 – Running Gag: Lautsprecher-Dame, die „wieder ihren Busen aufgelegt“ hat – „kann kein Zufall sein, das ist sexuelle Belästigung, über die spricht halt keiner“.
+- [Gag] 12:40 – Fortsetzung von Adams Friseur-Anekdote: Vor Hamburg ließ er sich die Haare schneiden, dieselbe Friseurin war „wieder da und die hat wieder ihren Busen auf und abgelegt. Das kann kein Zufall sein.“ [kein Gag]
 - [Gag] 12:57 – Badminton-Challenge: wie viele Ballwechsel schafft Adam (Zählen bis 55); „wie viele Rollen schafft Adam“.
 - [Gag] 14:38 – Chatfrage, ob er den Federball … „einführen“ – „das bringt Klicks“.
 - [Gag] 15:04 – Outro: „bis bald zum nächsten Eskalationsstream“; „Adam macht in anderen Städten noch einiges mehr als Badminton“.
@@ -465,21 +465,21 @@ https://youtu.be/__8IG2GAO64
 Kurzinhalt: Stream am Chiemsee: Dampflok-Fan Alex, Chiemsee-Bahn, Leihboot mit Adam am Steuer, Herreninsel/Krautinsel/Fraueninsel, Geocache am Fernglas, Anrufe bei Auskunftsnummern 11833/11880, Gespräche mit Touristen.
 - [Gag] 0:06 – Begrüßung „18 Uhr, willkommen bei SkylineTV live … ich bin am Chiemsee“.
 - [Person] 0:13 – Zufällig vor Streambeginn: Alex, fasziniert von Dampfloks, erklärt die Chiemsee-Bahn; „die Zuschauer wollen mich immer nur laufen sehen“.
-- [Gag] 0:48 – „haltet euch fest, Party People“ – Zug ruckelt („das war ich nicht“).
+- [Gag] 0:48 – „haltet euch fest, Party People“ – dann ein lautes Geräusch, offenbar die Zugpfeife: „Sorry, Leute, das war ich nicht. Das war Popeye.“.
 - [Mechanik] 1:14 – Zuschauer senden Durchsage mit Anspielung auf RollerCoaster Tycoon.
 - [Ort] 1:21 – Bootsverleih am Chiemsee, Adam fährt selbst („die ziehen schon an mir vorbei, ich muss Vollgas geben“); später 60 Euro bezahlt (11:15).
-- [Mechanik] 1:46 – Umfrage „fällt Adam ins Wasser?“: 10 ja, 13 nein – „danke für diese hohe Wahlbeteiligung“.
+- [Mechanik] 1:46 – Umfrage „fällt Adam ins Wasser?“: 10 ja, 13 sagen, „nee, nicht Adam, aber die Kamera fällt ins Wasser“ – „danke für diese hohe Wahlbeteiligung“.
 - [Gag] 1:55 – Einblendung: „eine Seefahrt, die ist lustig … so schön, dass Adam die Orientierung verliert“.
-- [Gag] 2:04 – Durchsage: „Hallo, hier spricht Lehrerin Frau Lieber, ich beobachte dich, steig sofort aus“ (Running Gag Frau Lieber als Durchsage-Figur); „Daria, Daria, die Katze“.
-- [Gag] 2:22 – „große Entdecker befuhren vor mehreren hundert Jahren ohne Smartphone die Weltmeere“.
-- [Mechanik] 2:47 – Durchsage-Navi: „rechts hinten rechts halten – du kommst schon wieder vom Kurs ab“ (Zuschauer steuern das Boot).
-- [Gag] 3:12 – „dieses blöde Boot“ (Durchsage-Stimme lauter).
+- [Gag] 2:04 – Durchsage im Namen von Adams früherer Lehrerin, deren Nachname dabei zum Krankheits-Wortspiel wird: „Hallo Adam. Hier spricht deine Lehrerin“ … „Ich beobachte dich. Steig sofort aus.“ [kein Gag]
+- [Gag] 2:22 – „Große Entdecker bereisten schon vor mehreren hundert Jahren ohne Smartphone die Weltmeere“.
+- [Mechanik] 2:47 – Durchsage-Navi: „rechts halten, rechts halten“ … „du kommst schon wieder vom Kurs ab“ (Zuschauer steuern das Boot).
+- [Gag] 3:12 – Ein anderes Schiff bringt Adams Leihboot zum Schaukeln: „dann kommen jetzt Wellen“, „weil dieses blöde Boot gekommen ist“.
 - [Ort] 3:19 – Herreninsel (meiste Einwohner), Krautinsel (unbewohnt, nur Schafe, die im Winter weggefahren werden): „hallo Nachbarn“.
 - [Mechanik] 3:58 – Zuschauerforderung: Wasserqualität testen – Adam trinkt Seewasser („schmeckt gut“).
 - [Fakt] 4:05 – Bootsführerschein ab 15 km/h nötig; Adam fährt 12,8 km/h („schneller, schneller“).
 - [Gag] 4:22 – Aussteigen aus dem Boot schwieriger als erwartet; „warum ist es so heiß, das ist doch nur Mitte Juli“.
 - [Gag] 4:42 – „ganz komisches Gefühl, mit euch jetzt auf einer Insel in Bayern zu sein“.
-- [Person] 4:54 – Touristen aus Magdeburg; Adam grüßt „Martina und Meister Proper“ (Zuschauer).
+- [Person] 4:54 – Touristen aus Magdeburg; Adam grüßt die Zuschauer „Sergio Marquina und Meister Proper und auf Twitch ist Stammi“.
 - [Gag] 5:31 – Adam bietet Rauchern etwas an: „ich versuche mir was zu verdienen … ich komme aus Frankfurt, Nähe Bahnhofsviertel, habe mir das angewöhnt“.
 - [Fakt] 6:22 – Gemeinde Chiemsee mit ca. 260 ha kleinste Oberbayerns: Herrenchiemsee (ehem. Augustiner-Chorherrenstift – „neues Wort“), Fraueninsel, Krautinsel.
 - [Fakt] 7:00 – Fraueninsel: keine Autos, trotzdem Werbung für Taxi-/Flughafen-Shuttle – Adam ruft an und will ein Taxi zur Fraueninsel / zum Flughafen (7:14–7:54).
@@ -492,8 +492,8 @@ Kurzinhalt: Stream am Chiemsee: Dampflok-Fan Alex, Chiemsee-Bahn, Leihboot mit A
 - [Gag] 13:04 – Adam fragt Passantin, ob sie ein Buch empfehlen kann (Andreas Gruber) und schiebt einen Troll-Buchtitel nach. [kein Gag]
 - [Gag] 16:26 – „viele Leute am Chiemsee zieren sich … ich war in vielen Teilen der Welt und dort winken die Leute fröhlich in die Kamera“.
 - [Gag] 17:15 – Zu Paar: „diese Route würde ich in den Flitterwochen auch wählen“; Duzen/Siezen-Unsicherheit.
-- [Gag] 18:02 – Mini-Fahrzeug hinter Schranke: Privatgelände, „aber nur die Schranke hier links ist frei“.
-- [Fakt] 18:36 – „das ist mein liebster Moment, wo sich Leute umdrehen“.
+- [Gag] 18:02 – Mini-Fahrzeug hinter Schranke: „Das ist Privatgelände, ja. Aber nur auf der Schranke. Hier links ist er noch frei.“
+- [Fakt] 18:36 – „Das ist auch mein liebster Moment, wo sich Leute umdrehen und ihr seht es doch nicht mal, weil es einfach so dunkel ist.“
 - [Fakt] 18:50 – Outro: „abonnieren, um mit Adam live Gewässer und Festland zu bereisen“; Kanal-Playlist mit Highlight-Clips.
 - [Idee] Boot-Level mit Zuschauer-Navi; Wett-Mechanik „Fällt Adam ins Wasser?“; Auskunft-Anruf als Mini-Event („Sind Sie ein Computer?“).
 

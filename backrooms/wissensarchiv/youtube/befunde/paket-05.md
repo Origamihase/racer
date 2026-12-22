@@ -88,17 +88,17 @@ Kurzinhalt: Adam läuft mit Kamera und Chat über die Essen Motor Show 2024, sch
 - [Fakt] 1:16 – Lenkradveredelung in Handarbeit 1.176 €; Adam: Twitch-Violett wäre Farbe 157.
 - [Fakt] 1:47 – Adam: „Ich habe ja leider noch kein eigenes Auto“, würde als Erstes immer die Felgen ändern.
 - [Gag] 2:03 – Adam „hackt“ ein Messe-Terminal: öffnet Instagram, Facebook, LinkedIn, kommt nicht mehr zurück („Entschuldigung, ich habe LinkedIn aktiviert“).
-- [Person] 3:09 – Mini Adam (Plüschfigur) ist dabei: „Mini Adam, geht’s dir gut? … wie du da nach hinten guckst, hast du alles im Auge?“
+- [Person] 3:09 – Mini Adam (Plüschfigur) ist dabei: „Mini Adam, geht’s dir gut? … wie du da nach hinten guckst, hast du alles im Auge?“ – „Nee.“ – „Wieso nicht?“ – „Nicht mein Job.“
 - [Fakt] 3:26 – Pinker BMW mit Luftfahrwerk; Adam: „ich bin nämlich ein Amateur“.
 - [Mechanik] 4:07 – Glücksrad an einem Stand; Adam lehnt Vordrängeln ab („wäre unfair“), dreht dann doch; Hauptgewinn ein Kleidungsstück in kleinster Größe. Selbstbeschreibung: „so ein Live-Influencer-Dings, Witze, dies, das, ab und zu mal auch ernst, real Talk“.
-- [Gag] 5:04 – Adam ruft „Düsseldorf!“ – Missverständnis, weil keiner reagiert (wohl „Essen“ gemeint).
+- [Gag] 5:04 – Adam heizt am Glücksrad das Publikum an: „Düsseldorf, seid ihr gut drauf?“ – „Das ist Essen, nicht Düsseldorf.“ – „Ah, vergessen.“ Nach dem Gewinn ruft er trotzdem: „Juhu, danke Düsseldorf! Ich habe den Hauptgewinn.“ (YouTube-Untertitel)
 - [Person] 6:47 – Besucher mit VW Karmann (1973, H-Kennzeichen, Doppelvergaser), erzählt von Oldtimer-Stadtrallyes nach Bordkarte mit Genauigkeitsaufgaben.
 - [Fakt] 8:04 – Adam trägt jedes Jahr alle Messen Deutschlands in seinen Kalender ein, „um dann 95 % nicht zu besuchen“.
 - [Fakt] 8:20 – Besucher: „Ich habe gedacht, du wärst größer“ – Adam ist 1,74 m; „short Kings“, „es gibt eine Frau, die ist immer kleiner“.
 - [Gag] 11:52 – Adam fragt einen Porsche-Tuner, ob es respektlos wäre, den Wagen auf dem Rasthof als Stehtisch für die Snackpause zu benutzen – „das ist der heftigste Flex“; später erneut: auf einem Auto „auf einem Rasthof ein bisschen Imbiss verspeisen“ (21:56).
-- [Fakt] 12:16 – Umbau: GMC-LKW-Kabine auf Capri-Rahmen, 1971/72 LT1-Motor.
-- [Fakt] 13:06 – Trabant P50 von 1960, 65 PS (Hörfehler möglich).
-- [Mechanik] 13:47 – Boxautomat: Chat tippt vorher, Besucher schafft 491 statt über 500 und verstaucht sich fast den Arm.
+- [Fakt] 12:16 – Umbau: GMC-LKW-Kabine auf Caprice-Rahmen, 1971/72 LT1-Motor.
+- [Fakt] 13:06 – Trabant P50 von 1960, 65 PS dank „Zweitakt-Wartburg-Motor“ (kein Hörfehler, beide Abschriften nennen 65 PS).
+- [Mechanik] 13:47 – Boxautomat: Chat tippt vorher, Besucher schafft erst 414, dann 491 (Whisper hört 499) statt über 500 und klagt: „Ich habe mir für unter 500 gerade den kompletten Arm verstaucht.“.
 - [Person] 14:37 – Künstlerin malt handgefertigte Auto-Unikate (20–30 Stunden, 1.200–1.500 €).
 - [Fakt] 15:52 – Original-Mantas aus „Manta Manta“ 1 und 2; Adam hat die Filme nicht geschaut.
 - [Gag] 16:45 – Fachfrage an den Chat, warum Lautsprecher durchgestrichen sind – Chat: „Nippelschutz“.
@@ -109,7 +109,7 @@ Kurzinhalt: Adam läuft mit Kamera und Chat über die Essen Motor Show 2024, sch
 - [Gag] 19:49 – Pflegemittel-Tester mit Fingerabdruck in der Creme; „muss man lecken?“; Adam: wenn er später Durchfall bekomme, sei der Aussteller schuld.
 - [Person] 20:21 – Zwei junge Besucher kamen 3,5 Stunden spontan angefahren, einer hat die Nacht Minecraft gespielt; Adam appelliert an dessen Kollegen, mehr Zeit für den Server aufzuwenden.
 - [Person] 21:08 – Besucherin Lara (Laura „zu Hause, Stubenhocker“), Gespräch über ChatGPT in der Schule.
-- [Person] 21:41 – Besucher mit Tamagotchi-Werkstatt (Jailbreak), Schwerpunkt Autoradios.
+- [Gag] 21:41 – Adam stellt sich im Scherz selbst vor: „Ja, sonst bin ich einfach nur auf Twitch unterwegs.“ Normalerweise sitze er zu Hause: „Ich habe so eine kleine Tamagotchi-Werkstatt und die jailbreak ich immer.“ Das Gegenüber nennt offenbar Autoradios als Schwerpunkt.
 - [Fakt] 22:43 – Aussteller trailert sein auffälliges Auto, weil er sonst ständig angehalten wird.
 - [Fakt] 23:23 – Gespräch über E-Auto mit Batterietauschstation; Adam: E-Auto-Brände sind selten, werden aber überproportional gemeldet.
 - [Fakt] 24:13 – Verabschiedung „Macht es gut, vielen Dank, bis dann, ciao“ + VIP-Outro.
@@ -122,7 +122,7 @@ https://youtu.be/ow8tRU17ptg
 Kurzinhalt: Silvester-Stream 2024/25 in der Kölner Innenstadt (Neumarkt, Rheinufer, Hohenzollernbrücke, Dom/Hauptbahnhof) mit Kameramann Flo; Adam interviewt Feiernde zu Vorsätzen, wird fast von Böllern getroffen und erlebt den Jahreswechsel auf einer Treppe am Hauptbahnhof. „Das größte SkylineTV-Silvester bisher.“
 - [Gag] 0:00 – Begrüßung „Party People, herzlich willkommen, das Jahr 2025 ist da … Böller zwischen den Beinen, Böller am Ohr“.
 - [Ort] 0:08 – Kölner Innenstadt, anfangs ruhig („Ruhe vor dem Sturm“).
-- [Person] 0:17 – Studenten aus Marokko (Elektrotechnik); Adam wird auf „Tingeltangel-Bob“-Frisur angesprochen und erzählt, die Simpsons-Folgen mit Tingeltangel-Bob hätten ihn als Kind genervt, ebenso die Halloween-Folgen („unrealistisch“).
+- [Person] 0:17 – Studenten aus Marokko (Elektrotechnik); Adam fragt einen von ihnen, wie oft er schon auf seine Frisur „von Tingeltangel-Bob“ angesprochen wurde („Ich war niemals bei Friseur hier.“), und erzählt, die Simpsons-Folgen mit Tingeltangel-Bob hätten ihn als Kind genervt, ebenso die Halloween-Folgen („unrealistisch“).
 - [Person] 0:39 – Mini Adam „wärmt sich im Rucksack auf“, darf an Silvester nicht raus („Silvester ist noch nichts für dich“); Adam: „ich rede immer mit dieser Puppe hier“; Mini Adam „sag hallo“ – „ich will nicht zurück da!“ (1:03). Später 20:56 „Mini Adam, stoßen wir gleich zusammen an“ und Begründung, warum er im Rucksack bleiben soll (Bowskis mit Bierflaschen).
 - [Fakt] 1:12 – Candy Shop hat an Silvester um 19:31 Uhr noch offen; Adams Vorsatz für 2025: nicht so viel Süßes essen; Einkauf „im Wert von 500 €“ fällt aus, weil Filmen verboten ist.
 - [Gag] 1:45 – Adams Taxi-Anekdote: Quittung für eine 8-€-Fahrt verlangt, Fahrer ohne Quittungsblock, Kartenterminal fährt nicht hoch, Fahrer genervt („für 8 €?“) – Adam stellte „meine ganze Existenz als Fahrgast in Frage“; Spitzenverdiener-Witz.
@@ -130,30 +130,30 @@ Kurzinhalt: Silvester-Stream 2024/25 in der Kölner Innenstadt (Neumarkt, Rheinu
 - [Person] 3:09 – Gespräch über ein Monte-Event: „Jesus“ ging jedem Interview aus dem Weg; Ronny Berger wird gern „gedroppt“, weil er sich vorab für Dinge entschuldigt; Ronny verschenkte letztes Jahr eine Banane beim Wichteln, dieses Jahr bastelte er vier Stunden ein Geschenk (Zuschauer darf einen Tag bei ihm putzen), Monte zog es im eigenen Stream; Joe Kelly – „drei Wochen Content“.
 - [Person] 4:38 – Familie mit Tradition 12 Trauben um Mitternacht.
 - [Ort] 5:03 – Komplette Kölner Innenstadt ist Böllerverbotszone; man müsste auf die andere Rheinseite; Brücken werden gesperrt (5:20, 8:17 „sie werden euch komplett abschotten von der Außenwelt“).
-- [Gag] 5:42 – „404 Bits von …“ – Spendenhinweis während Böllern (Hörfehler möglich).
+- [Gag] 5:42 – „Oh, 404 Bits … Neue Eilmeldung.“ Mitten im Böllern liest Adam eine Bits-Spende vor (Name nicht verständlich).
 - [Ort] 5:50 – Jemand zündet ca. 3 m vom Polizeiwagen in der Verbotszone; Megafon-Durchsage „Ist das euer Ernst?“; Adam: „wenn die Polizei hilft, das Feuerwerk zu verbessern, kann man die Tipps mitnehmen“.
 - [Fakt] 7:43 – Adam: „Es hat ungefähr drei Jahre gedauert, bis ich kapiert habe, dass man diese Knaller von der Hand aus startet.“
 - [Ort] 8:48 – Hohenzollernbrücke: „diese legendäre Brücke, auf der ich in meinem Zug stehe im ICE, kurz bevor sie durchsagen, dass sich die Einfahrt verzögert“ – Moment, in dem Omas hektisch den Anschluss checken („Legendenbrücke“).
 - [Fakt] 9:06 – Partyboot am Rhein, noch nicht voll.
-- [Gag] 9:32 – Nach einem lauten Knall: „ich muss kurz testen … ich hab noch Stereo … Dolby-Surround-Test“.
+- [Gag] 9:32 – Nach einem lauten Knall: „Warte mal, ich muss kurz testen. Doch, ich höre noch Stereo.“ … „Ich mache noch kurz Dolby Surround-Test. Ja, passt.“.
 - [Gag] 10:03 – „Ich wollte Krisengebiet, ich habe Krisengebiet bekommen“ – Böller explodiert genau zwischen Adams Beinen (10:23); Senderidee „Zwischen-den-Beinen-TV“ (11:05).
 - [Ort] 10:50 – Riesenrad auf der anderen Rheinseite; Weihnachtsmarkt-Buden noch offen (12:03).
 - [Gag] 11:05 – Gruppe auf „gediegener Klassenfahrt“ – „ihr könnt immer noch ins Museum fürs Alibi“.
 - [Person] 13:03 – Junger Mann: Vorsatz „dass ich nächstes Jahr nicht heirate, weil meine Mama drängt“. [kein Gag: Privates Dritter]
 - [Fakt] 13:40 – Adam: „meine Erfahrung als wirklich jahrelanger Kraftaufbau-Trainer“ (ironisch); „die Jacke macht mich ein bisschen dicker, aber ansonsten bin ich fit“; Vorsatz „wieder auf die 100 Liegestütze kommen“ (14:10, Gelächter).
-- [Fakt] 14:15 – Adam: „Süßigkeiten sind echt mein Laster“; zum Jahresende noch eine ganze Packung Kinderschokolade; im Dezember Zucker-Reduktion probiert, „richtig auf Schmacht/Entzug“, isst dann Nudeln um 24 Uhr.
-- [Gag] 15:03 – Passantin: „Du bist so schon ein süßer Mann, brauchst gar nichts Süßes.“
+- [Fakt] 14:15 – Adam: „Süßigkeiten sind echt mein Laster“; zum Jahresende musste noch eine ganze Packung Kinder Bueno dran glauben; im Dezember Zucker-Reduktion probiert, „richtig auf Schmacht/Entzug“, isst dann Nudeln um 24 Uhr.
+- [Gag] 15:03 – Ein Passant tröstet den Zuckersüchtigen: „Du bist so schon ein süßer Mann, brauchst gar nichts Süßes.“ Adam bedankt sich für so ein Kompliment „von so einem süßen Mann“.
 - [Gag] 15:12 – Kameramann wird für Personenschutz gehalten („sieht so böse aus“).
-- [Fakt] 16:23 – Passanten-Musiker spielt „Bilis“-Song in den Stream; Adam wird mehrfach gefragt, ob er „von 1Live“ sei (19:02) – Verwechslung mit Radiosender.
+- [Fakt] 16:23 – Ein Passant singt für den Stream „das neue Lied“ von Billie Eilish, Adam lobt ihn als textsicher („Sehr, sehr geil.“); Adam wird mehrfach gefragt, ob er „von 1Live“ sei (19:02) – Verwechslung mit Radiosender.
 - [Person] 18:04 – Indonesierin feiert erstes Silvester in Deutschland; Adam: „Deutsch ist schon eine blöde, anstrengende Sprache“.
 - [Person] 19:11 – 16-Jähriger mit Ziel Fußballprofi; Mann aus Pakistan mit vier Kindern; Frau aus Namibia (Silvester dort: viel Fleisch, Familie).
 - [Gag] 21:28 – „Typischer Adam-Move“: bessere Position suchen und dann gar nichts sehen; Security lässt sie auf die Treppe.
 - [Fakt] 21:45 – Früherer Silvester-Stream war „auf dem Berg“ (landschaftlich schön); dieser sei „der spektakulärste Jahresübergang, den wir jemals hatten“.
-- [Mechanik] 21:54 – Countdown-Ritual: „Macht es euch doppelt gemütlich, packt euch in die Decke, feiert, dass ihr zu Hause seid“ – „Happy New Year, liebe Live-Community“.
+- [Mechanik] 21:54 – Countdown-Ritual: „Macht es euch doppelt gemütlich, packt euch in die Decke, feiert, dass ihr gerade zu Hause seid“ – „Happy New Year, liebe Live-Community“.
 - [Gag] 23:22 – „Die Deutsche Bahn hätte jetzt den Hauptbahnhof kurz abbauen können, damit die Sicht uneingeschränkt ist.“
 - [Gag] 23:31 – „Ich habe letztes Jahr zuletzt geduscht.“
 - [Fakt] 25:00 – Kameramann Flo: erster großer Silvester-Stream in einer Großstadt; Vergleich: Karneval „immer noch das Asozialste“, Schlagermove mit betrunkenen Älteren.
-- [Gag] 25:32 – Adam bereut, nicht in den Süßigkeitenladen gegangen zu sein; „ich kann jederzeit damit aufhören“, „wie soll ich euch entertainen, wenn ich unterzuckert bin?“ – Sonderregelung für den Feiertag 1. Januar.
+- [Gag] 25:32 – Adam bereut, nicht in den Süßigkeitenladen gegangen zu sein; „ich kann jederzeit damit aufhören“, „wie soll ich euch entertainen, wenn ich unterzuckert bin?“ – erst die Ausrede „1. Januar ist Feiertag“, dann findet jemand das Schlupfloch: „Naja, offiziell hast du noch nicht geschlafen.“ Adam: „Sehr geil! Wir haben eine Sonderregelung gefunden.“
 - [Idee] Durchsage „Zwischen-den-Beinen-TV meldet: Böller-Alarm!“ für Böller-Hindernisse auf der Strecke.
 - [Idee] Brunnen-/Brücken-Rubrik „Legendenbrücke“: ICE-Verspätungsdurchsage vor Köln Hbf.
 - [Idee] Mini Adam als Rucksack-Begleiter, der rauswill („Ich will nicht zurück da!“).
@@ -166,24 +166,24 @@ Kurzinhalt: Adam verteilt auf dem Weihnachts-/Neujahrsmarkt in Speyer selbst ges
 - [Ort] 0:40 – Speyer, Kaiserdom („die größte Attraktion“), Weihnachtsmarkt als Anwärter auf den spätesten Weihnachtsmarkt / Neujahrsmarkt.
 - [Gag] 1:03 – Running Gag „Unser allerletzter Weihnachtsbaum der Saison 24/25 – wir haben ihn gefunden und verabschieden uns damit offiziell von Weihnachten“, bei jedem weiteren Baum wiederholt (1:10, 1:18, 1:27, 23:29).
 - [Gag] 1:42 – „VIP Fast Lane“: Außenbereich frei, aber der Gang des Markts absichtlich eng gemacht.
-- [Fakt] 2:22 – Keks-Sprüche (Beispiele): „Du hast den Herd angelassen“, „Ich habe heute keine Rosen für dich“, „Dies ist ein Platzhalter, bitte nicht vorlesen“, „Lies gern vor, und danach machen wir das Foto – nein, du bekommst heute kein Foto“, „Dein Handyakku ist zwischen 40 und 50 %“ (Treffer: 69 %), „Es bleibt leider regnerisch“, „Herzlichen Glückwunsch, Sie haben 0 € gewonnen“, „Gut für eine Kugel Eis, einlösbar ab 17:25“, „Dein Weg zum Erfolg ist die Schlange zum Glühweinstand“, „Kauf das Handwerkszeug hinter dir und du wirst glücklich“, „Glückwunsch zum echten Scam-Betrug“, „Du wirst morgen Glück haben, aber heute hast du nur diesen Keks“, „Dein Start-up wird scheitern“, „Nehmen Sie nächstes Mal Ihre Lesebrille mit“, „An deiner Stelle würde ich jetzt einfach gehen“, „Der Weihnachtsmann war selbst nicht brav“, „Der Typ von Monte hat dich im Auge“, „Ich rauche für hohe Krankenkassenbeiträge“, „Wegen des Sidekick-Spruchs gibt es 7 Jahre schlechten Sex“.
+- [Fakt] 2:22 – Keks-Sprüche (Beispiele): „Du hast den Herd angelassen“, „Ich habe heute keine Rosen für dich“, „Dies ist ein Platzhalter, bitte nicht vorlesen“, „Nein, du bekommst heute kein Foto“ (vorher verspricht Adam: „Lies gern vor und danach machen wir das Foto“), „Dein Handyakku ist zwischen 40 und 50 %“ (Treffer: 69 %), „Es bleibt leider regnerisch“, „Herzlichen Glückwunsch, Sie haben 0 € gewonnen“, „Gutschein für eine Kugel Eis“, einlösbar ab 1.7.2025, „Dein Weg zum Erfolg ist die Schlange zum Glühweinstand“, „Kauf das Handwerkszeug hinter dir und du wirst glücklich“, „Glückwunsch zum echten Scam-Betrug“, „Du wirst morgen Glück haben, aber heute hast du nur diesen Keks“, „Dein Start-up wird scheitern“, „Nehmen Sie nächstes Mal Ihre Lesebrille mit“, „An deiner Stelle würde ich jetzt einfach gehen“, „Der Weihnachtsmann war selbst nicht brav“, „Der Typ von Monte hat dich im Auge“, „Ich rauche für hohe Krankenkassenbeiträge“, „Wegen des Sidekick-Spruchs gibt es 7 Jahre schlechten Sex“.
 - [Person] 3:22 – Zuschauer, der Adam zuletzt beim Tannenbaum-Werfen gesehen hat.
 - [Gag] 6:22 – Extra-Keks für Hunde dabei, aber Hundebesitzer will nicht.
-- [Fakt] 6:30 – Adam: leuchtendes farbiges Logo zieht ihn an – Kindheitserinnerung an das McDonald’s-Zeichen und „Hamburger für eine Mark“. [kein Gag: Marke]
+- [Fakt] 6:30 – Adam: leuchtendes farbiges Logo zieht ihn an – Kindheitserinnerung an das McDonald’s-Zeichen und „Hamburger für eine Mark und Bällebad“ (Nachsatz: „Beides haben sie jetzt abgeschafft“). [kein Gag: Marke]
 - [Person] 6:54 – Cutter Matthias („ich hoffe Matthias lässt das drin – am Ende habe ich noch das letzte Wort“).
-- [Gag] 8:18 – „Minianstein“-Wortspiel (Hörfehler, unklar).
+- [Gag] 8:18 – Adam warnt Bauma vor einer kleinen Stufe: „Vorsicht, Mini-Kantstein.“ Der heiße so, „weil er sich manchmal benimmt wie eine Kant“ (Wortspiel, Pointe nicht sicher zu verstehen).
 - [Gag] 10:05 – Adam verwechselt Kekse (falscher Spruch für einen älteren Mann) – „offenbar bin ich der wahre Scam-Betrüger“ (10:46).
 - [Gag] 11:40 – Adam übertreibt das „kein Foto“-Spiel, Jungs laufen weg, er muss ihnen hinterherlaufen („ich komme doch immer zurück, das sind doch nur Scherze“).
-- [Person] 12:26 – Fan „der Typ von Monte“ (arbeitet mit Monte), ganze Familie schaut mit.
-- [Fakt] 13:11 – Adam tritt Pappe platt: „nichts Schlimmeres als Leute, die in meinem Pappmüll die Pappe reinwerfen“.
+- [Person] 12:26 – Ein Fan, dessen ganze Familie zuschaut, fragt: „Arbeitest du mit Monte?“ Adam: „Deswegen bin ich der Typ von Monte.“ Der zweite Keks des Fans sagt prompt: „Der Typ von Monte hat dich im Auge.“ Adam beschwichtigt: „So Bro-mäßig halt.“
+- [Fakt] 13:11 – Adam tritt Pappe platt: „es gibt nichts Schlimmeres als die Leute, die immer in den Pappmüll die Pappe reinwerfen“ (unzerkleinert).
 - [Fakt] 13:27 – Rekordverdächtig: dritter oder vierter Crêpes-Stand.
-- [Gag] 14:00 – Letzter Keks an ein Paar: Spruch „und jetzt küsst …“ – Adam flüchtet, weil sie offenbar ein Date hatten.
+- [Gag] 14:00 – Letzter Keks an ein Paar: Spruch „Und jetzt küsst ihr euch.“ – Adam flüchtet, weil sie offenbar ein Date hatten.
 - [Fakt] 14:38 – Adam: Viele Leute haben sich über die SkylineTV-Live-Community kennengelernt; er vermutet, bei Gronkh finden sich die zuverlässigsten Paare.
 - [Fakt] 15:24 – Werbeblock Snocks (Code Adam20). [kein Gag: Werbung]
 - [Fakt] 16:29 – Fan kennt Adam vom eigenen Kanal → „Scheiße, dann habe ich leider keinen Glückskeks für dich“ (Running Gag, wer ihn über wen kennt; später „Sidekick von Knossi“ 19:30).
 - [Fakt] 17:55 – Adam über seinen Werdegang: eher „Typ 2“ – jahrelang hunderte Kilometer mit der Deutschen Bahn gefahren, mit einem Bruchteil der heutigen Zuschauer, und nebenbei gejobbt; Rat an einen angehenden Koch-Creator: nebenbei aufbauen; „Schweizerdeutsches Sprichwort: Fang einfach an, die ersten Videos guckt eh keiner“; bietet ihm das Du an („der schönste Moment“ 19:06).
 - [Gag] 19:06 – Stand hat „Brezel“ falsch geschrieben; Handbrot – „mit den gleichen Händen angefasst wie das Geld“.
-- [Person] 20:13 – Selbsternannter EU-Tourismusexperte für Speyer (Baumkuchen „bei Aldi 2,97“).
+- [Person] 20:13 – Adam begrüßt Besucher als Fremdenführer: „Wenn ihr Fragen habt, ich bin euer Tourismusexperte für Speyer.“ Die erste Frage nach Baumkuchen beantwortet er mit einem Angebot vom Discounter (2,79 €, YouTube hört 2,97) „und ihr seid dabei“.
 - [Fakt] 20:21 – Speyerer Doppelwaffeln mit Eierlikör/Baileys und Sahne; Adam nimmt Banane-Nutella und teilt die Waffel mit einem Fremden („ich bin ein sogenannter unkonventioneller Typ“).
 - [Gag] 22:27 – Mann merkt erst spät, dass er live im Internet ist („was dachten Sie, was der Kameramann mit dem großen Licht macht?“).
 - [Gag] 22:59 – Chat: „Adam, heute ist der 5. Januar, du hast Silvester gesagt, du willst keine Süßigkeiten mehr“ – Ausrede: chinesisches Neujahr kommt noch.
@@ -199,18 +199,18 @@ Kurzinhalt: Adam gibt sich auf der PSI-Messe (Werbeartikel, Incentives, Merchand
 - [Gag] 1:26 – Logo auf Rucksack mit Disclaimer „das ist nicht die Rucksackmarke“.
 - [Mechanik] 2:06 – Running Gag „Was wäre die Mindestmenge?“ und „Ist das lootbar?“; Spielkarten ab 100 Stück, Holz-Powerbank ab 50, Gummibärchen-Eigenkreation ab 300 kg, Kartonagen 25 Stück für 6 €.
 - [Gag] 2:53 – Visitenkarte: „die ist eigentlich 5000 € wert“.
-- [Person] 3:38 – Mini Adam steht an einem Stand: „Bist du der echte Mini Adam? Du bist doch zu Hause … du siehst auch viel frischer aus“; Aussteller: „der ist selbst hierher gelaufen“ (5:00); weitere Mini-Adam-„Verteilerin“ (6:15) – Adam: „ich wusste nichts von dieser kranken Scheiße“.
+- [Person] 3:38 – Mini Adam steht an einem Stand: „Bist du der echte Mini Adam? … Nein, das kann nicht sein, du bist zu Hause. … Wie kannst du hier sein? Du siehst auch viel frischer aus.“; Aussteller: „der ist selbst hierher gelaufen“ (5:00); weitere Mini-Adam-„Verteilerin“ (6:15) – Adam: „ich wusste nichts von dieser kranken Scheiße“.
 - [Person] 19:06 – Der Mini-Adam-Hersteller („Standables“) ist auf der Messe: Mini Adam hat dort eine „Fußfessel“, „läuft sonst überall rum und sammelt Sachen ein“; Ur-Standable gezeigt; Figur hat ein Skelett (CE-konform); ein, zwei Fachbesucher erkannten Mini Adam; Adam will sich einen „Voodoo-Mini-Adam“ bestellen, eine andere Figur ist „ein italienischer Mini Adam, spricht kein Deutsch“ (20:16).
 - [Fakt] 5:08 – Werbeartikel aus Klemmbausteinen (Containerschiff), Firma aus Niederlanden/Taiwan.
 - [Gag] 6:48 – Adams Federtasche in der Schulzeit „wie der Marianengraben“, nie erschlossen, mit „verschiedenen Tierarten“ darin.
-- [Gag] 7:56 – Aussteller laden Adam ein, er: „ich bin nur zum Looten da, nicht für Werbung“; Link verbreitet sich in der Messe-WhatsApp-Gruppe (8:22).
-- [Fakt] 8:56 – „Ein Kilo Gummibärchen ist eigentlich meine Tagesdosis.“
-- [Gag] 9:36 – Scharfes Gummibärchen („Raketen“): Zungenspitze betäubt, Adam läuft rot an.
+- [Gag] 7:56 – Aussteller laden Adam ein, er: „Ich bin nur zum Looten da, nicht fürs Werbemachen.“ Als sie „Aber wir haben noch mehr“ sagen, kippt er sofort um: „Ach so, ja, dann ja.“ Link verbreitet sich in der Messe-WhatsApp-Gruppe (8:22).
+- [Fakt] 8:56 – Auf die Auskunft, eine eigene Gummibärchen-Sorte gebe es ab 300 Kilo: „300 Kilogramm Gummibärchen ist eigentlich meine Tagesdosis.“
+- [Gag] 9:36 – Scharfes Gummibärchen („Raketen“): Adams Zungenspitze ist betäubt. Sein Begleiter, der gern scharf isst, erwischt offenbar mehr davon, Adam erschrocken: „Du läufst rot an. Scheiße. Ich brauche den noch.“
 - [Fakt] 10:10 – Ca. 5 kg Gummibärchen gelootet; „unseriöser Touch mit diesen Tüten“; „Gewichtstraining“.
 - [Gag] 10:59 – Mini Adam liegt auf dem Boden: „das ist fahrlässig, du wirst übertrampelt“.
 - [Gag] 14:39 – Adventskalender-Idee für SkylineTV Live: hinter einigen Türen gar nichts – „der Top-Troll“.
 - [Gag] 15:20 – Bedrucktes Toilettenpapier („das geht mir am Arsch vorbei“).
-- [Fakt] 17:52 – Individuelle Quietscheentchen (Lufthansa-Ente mit Rollkoffer) – Adam kennt das von Launchbildern der Lufthansa-Lounge. [kein Gag: Marke]
+- [Fakt] 17:52 – Individuelle Quietscheentchen (Lufthansa-Ente mit Rollkoffer) – Adam kennt das von Bildern aus der Lufthansa-Lounge. [kein Gag: Marke]
 - [Mechanik] 21:13 – Kanalpunkte-Wette: Schafft Adam es, in 90 Sekunden alles zurück in die Tüten zu packen? Er schafft es (Uhr zeigte 91 s, „aber ich habe es vorher geschafft“); „Meine Knie tun weh, meine Gelenke sind am Arsch“.
 - [Fakt] 21:05 – Aufruf „Lasst ein Abo da hier auf YouTube für die nächste geile Zusammenfassung der nächsten wirren Streams“.
 - [Idee] Weltobjekt „Mini-Adam-Klon“, der überall auf einer Messe-Strecke auftaucht und Sachen einsammelt.
@@ -235,7 +235,7 @@ Kurzinhalt: Adam „frisst sich“ über die Grüne Woche in Berlin (Messe Berli
 - [Gag] 10:55 – „Wie schlimm ist der Bierbart?“ – „ich dachte, da züchte ich gerade eine eigene Hefebrauerei“.
 - [Gag] 11:21 – „Da wir jetzt in Baden-Württemberg sind, begrüße ich euch zur dänischen …“ (Verwechslung).
 - [Fakt] 11:43 – Adam mag süße Getränke, Stout „sehr schokoladig“, ihm passt alles, was „nichts mehr mit Bier zu tun hat“ (41:07).
-- [Gag] 12:55 – Fan: „Ich habe noch nie einen YouTuber getroffen“ – Adam: „Es gibt einen Zoo von uns in Berlin-Mitte, da kannst du 20 € zahlen.“
+- [Gag] 12:55 – Fan: „Ich habe noch nie einen YouTuber getroffen“ – Adam: „Es gibt einen Zoo von uns, da kann man sich die alle angucken, Berlin Mitte … kannst du 20 Euro zahlen“, dann sieht man alle, „die gerade irgendwie nicht genug Reichweite haben“.
 - [Gag] 13:18 – Honigwein aus dem Horn: „schmeckt nicht gut“.
 - [Fakt] 14:42 – Apfelstand mit einer Tonne Äpfeln; Adam: „eine graue Herbstrenette hatte ich bei meinem alten Wohnsitz in der Nachbarschaft … die hat noch nicht mal den Kindern das Ballspielen gegönnt“ (Wortspiel Nachbarin/Apfelsorte).
 - [Fakt] 15:47 – Adam: „Ich kann Schärfe kaum ab“; trinkt versehentlich einen Chili-Shot; Fans gaben ihm direkt Profi-Level-Soße (17:30) – „Deine Community ist sehr vertrauenswürdig – meistens“.
@@ -271,27 +271,27 @@ Kurzinhalt: Adam probiert auf der ISM 2025 in Köln (größte Süßwarenmesse de
 - [Gag] 1:26 – Selbstbetrug-Logik: „dann mach ich die zweite Packung auf, dann sieht es nicht so aus, als hätte ich eine komplett leer gefressen“.
 - [Ort] 2:57 – Aachener Printen (Backstube in Aachen).
 - [Fakt] 5:15 – Capri-Sonne-Kaubonbons und Wassereis angekündigt; Adam kennt den Namen „Capri-Sonne“ von früher.
-- [Mechanik] 6:17 – Abo-Aufruf: „… Prozent haben immer noch kein Abo hier, drückt den roten Button – warum ist der rot? Rot ist gefährlich, trotzdem Abo“.
+- [Mechanik] 6:17 – Abo-Aufruf: „… schlag mich tot Prozent haben immer noch kein Abo hier auf diesem Kanal dagelassen.“ Zum roten Button: „Warum ist da eigentlich rot? Wegen YouTube wahrscheinlich. Aber rot ist ja eigentlich gefährlich. Lass trotzdem ein Abo da.“ – „Gewissenskonflikt.“
 - [Gag] 6:42 – Knusperherz „in meinen frechen Jugendjahren als sogenannte Omakekse eingeordnet“.
 - [Gag] 7:06 – „Willst du nicht was anderes gucken als so einen Typen, der dir die ganze Zeit ins Mikrofon schmatzt?“
-- [Gag] 7:47 – Mindestabnahme eine Palette – Adam erklärt, was eine Europalette ist, und korrigiert „vielleicht schaffe ich die innerhalb von einem Monat“.
-- [Gag] 8:25 – Nachgebauter Kiosk: „zwei weiße Mäuse, drei Frösche und die Lakritzraute“; „ich zahl mit meinem iPhone einfach alles“.
+- [Gag] 7:47 – Mindestabnahme eine Palette – Adam: „Aber das fresse ich teilweise in zwei Wochen weg.“ Dann wird ihm klar, dass eine ganze Europalette voller Kartons gemeint ist: „Vielleicht esse ich das innerhalb von einem Monat weg. Ich brauche doppelte Zeit vielleicht.“
+- [Gag] 8:25 – Nachgebauter Kiosk: „zwei weiße Mäuse, drei Frösche und die Lakritzraute“; „Aber wo ist eine Tüte? Ich brauche Hygiene in diesem Land.“ Bezahlt wird angeblich nur in bar: „Nur bar ist das Wahre. Mich können sie nicht ausspionieren. Ich zahle mit meinem iPhone einfach alles bar.“
 - [Fakt] 8:48 – Lakritz ist „jetzt nicht so meine Lieblingsspeise“.
 - [Fakt] 9:14 – Adam sortiert bestimmte Mischungen aus der Gummitüte aus (Perlen auf Gummi).
-- [Fakt] 10:15 – Candy-Chili-Roulette – Adam: „ich liebe scharf nicht“; später „ich mag gar nicht scharf“ (18:47).
+- [Fakt] 10:15 – Candy-Chili-Roulette – der Begleiter liebt scharf, Adam: „Ich nicht. Ich esse das jetzt nur wegen der 50-50 Chance.“; später „ich mag gar nicht scharf“ (18:47).
 - [Fakt] 11:01 – Adam fühlt sich „schon ein bisschen dizzy von diesem ganzen Zucker“; Packungen schwer zu öffnen – „nächstes Jahr mit Schere“.
 - [Gag] 12:12 – Adam erklärt einem Aussteller auf Englisch: „Two channels – the one Naschkatze 3000, the other one SkylineTV Live“.
 - [Gag] 12:26 – Bonbon fällt herunter, Adam: „wir drehen es einfach komplett noch mal neu“ – Szene wird live wiederholt.
-- [Fakt] 13:21 – Adam mag das Werther’s-Original-artige Karamellbonbon nicht („ich habe es damals nie gegessen“). Erwähnung Bundestagswahl. [kein Gag: Politik]
+- [Fakt] 13:21 – Adam mag das Werther’s-Original-artige Karamellbonbon nicht („ich habe es damals nie gegessen“). Er inszeniert das als Bekenntnis: „Bald sind Bundestagswahlen und ich mag nicht Wärters Original.“ Urteil: „Das schmeckt wie Opa-Bonbon.“ [kein Gag: Politik]
 - [Gag] 14:37 – „Naranja“ klingt für Adam wie ein Fluch: „du dreckige Naranja!“
 - [Fakt] 15:26 – Exkurs über Aussprache englischer Namen (Zuckerberg) und Plattformpolitik. [kein Gag: Politik]
-- [Gag] 16:32 – Aussteller bringt Adam einen Text bei – „Hallo Leute, ich bin Adam und ich habe in meinem Leben noch nie was Besseres probiert.“
+- [Gag] 16:32 – Aussteller bringt Adam einen Text bei – „Hallo, Leute. Ich bin Adam. Ich habe in meinem Leben noch nie was Besseres probiert.“ Dann versichert Adam: „In keinster Weise wurde mir dieser Text höflich aufgezwungen.“
 - [Fakt] 16:59 – Natürliche Farbstoffe: Blau lässt sich kaum natürlich herstellen.
 - [Person] 21:00 – Mini Adam ist dabei: „Mini Adam, guck mal, lecker … du bist gegen Nüsse allergisch“.
 - [Gag] 21:31 – „Wir wurden schon 50-mal nach Asien geschickt“ (Aussteller filmen Adam); „was denken die, wer von uns der Host ist?“ – Adam hat Mikro und Cap.
 - [Person] 22:51 – Koala-Keks-Maskottchen „Herr Koala“ aus Adams Kindheit tanzt, gibt Adam Beutel, Koala-Socken und Postkarte („danke für die Rückgabe des heiligen Mikrofons“); „Koala Dance Party“.
 - [Gag] 24:03 – „Man muss gar keinen Alkohol trinken, um so gut drauf zu sein – man muss einfach nur Koalas essen.“
-- [Fakt] 26:32 – Adam trägt „wirklich nur noch bunte Socken“, heute Entensöckchen bzw. Schneemänner.
+- [Fakt] 26:32 – Adam trägt „wirklich nur noch bunte Socken“, heute „süße Entensöckchen“ und dazu Schneemänner („Das trag ich drunter.“). Vorher fragt er „nur so für einen Freund“ nach der Größe der Koala-Socken.
 - [Idee] Durchsage „Ich habe in meinem Leben noch nie was Besseres probiert“ bei jedem Snack-Pickup.
 - [Idee] Weltobjekt „Candy-Chili-Roulette“: zufällig süß oder scharf (scharf = Adam läuft rot an).
 - [Idee] Mini Adam mit Nussallergie als Snack-Warner.
@@ -301,7 +301,7 @@ https://youtu.be/HCFXGOTeka4
 Kurzinhalt: Fortsetzung auf der ISM 2025 in Köln: Adam probiert sich bis über 60 Stände durch, wird von Katjes, Wick und Trolli mit Säcken voller Ware beschenkt und stellt laut Beschreibung einen Loot-Rekord für SkylineTV-Videos auf. Mod Malte ist dabei.
 - [Fakt] 0:00 – Bereits über 30 Stände, „so langsam komme ich an meine Grenzen, aber für euch ziehe ich weiter durch“.
 - [Person] 2:31 – Malte wird häufig angesprochen („Bo Malte“, „Malte, gibt’s was umsonst?“ 3:03, „Malte, Milkhoney als Brezelvariante“ 19:43, „Stand 59, Malte“ 20:46).
-- [Gag] 1:14 – Kekse aus der Schublade mit unbekanntem Beigeschmack – „wie viel Nikotin ist in den Keksen?“; Vergleich „wie wenn man seinen Eltern Zigaretten aus Polen mitbringt“.
+- [Gag] 1:14 – Ein Aussteller holt nach dem Keksprobieren plötzlich Nikotinbeutel unter der Ladentheke hervor. Adam wundert sich über den Beigeschmack der Kekse und überlegt, wie viel Nikotin drin war. Weiterverschenken will er die Beutel nicht: „Ja, aber ich will Knossi auch nicht süchtiger machen. Das ist ein bisschen wie, wenn man seinen Eltern Zigaretten mitbringt aus Polen.“ [kein Gag]
 - [Mechanik] 2:05 – Stand-Zählung live (Stand 32, 38 Produkte, 47, 50, 51, 59, über 60).
 - [Fakt] 3:29 – Adam schätzt: 40 % Pralinen, 15–20 % Gummiware.
 - [Fakt] 3:38 – Eines von Adams ersten YouTube-Videos (vor ca. 12 Jahren, nie veröffentlicht): Versuch, 40 Chicken McNuggets zu essen (Gutscheine für zweimal 20er); geschafft, am nächsten Tag mit der Bahn nach Norddeutschland, mit Übelkeit. [kein Gag: Marke]
@@ -323,11 +323,11 @@ Kurzinhalt: Fortsetzung auf der ISM 2025 in Köln: Adam probiert sich bis über 
 - [Gag] 18:01 – „Darf ich lasziv posen?“ – Foto mit Candy-Maskottchen, Adam findet sein Foto „legendär“ wegen des geduldigen Herrn links im Bild.
 - [Fakt] 21:04 – Saure Glühwürmchen (Trolli), neue Sorten; Adam ist sauer-empfindlich, findet es „sauer, aber geil“.
 - [Fakt] 22:02 – Energy-Gummi: acht Stück entsprechen einer Dose Energydrink.
-- [Fakt] 22:56 – Trolli-Burger aus der Kindheit, gekauft im Baumarkt für 99 Cent; Adam isst ihn immer komplett („dann habe ich erstmal zehn Minuten was zu kauen“), statt Schichten abzupulen.
+- [Fakt] 22:56 – Trolli-Burger aus der Kindheit, gekauft im Baumarkt für 99 Cent; Adam isst ihn immer komplett („dann habe ich erstmal für zwei Minuten was zu kauen“), statt Schichten abzupulen.
 - [Fakt] 25:34 – Musterbeutel „heilig, bei Ebay 80 € pro Tüte“; Glühwürmchen-Socken – „influencer Veto, die muss ich leider wegnehmen“.
 - [Fakt] 26:08 – Weinangebot: Adam hat gute Erfahrungen mit dem Statement „ich trinke halt nichts“ (jemand scherzt „trockener Alkoholiker“).
 - [Fakt] 26:47 – Adam: „Ich bin jetzt nicht der allergrößte Kaffeegenießer“.
-- [Fakt] 27:47 – Fazit: über 60 Stände besucht; „Lasst einen Daumen hoch da, da bettel ich ja nie drum“; „Waser zwei Daumen“ (Hörfehler).
+- [Fakt] 27:47 – Fazit: über 60 Stände besucht; „Lasst einen Daumen hoch da, da bettel ich ja nie drum“; dann der Versprecher „gib diesen Daumen ein Video hoch“ und das Serienzitat „Was hat zwei Daumen und scheißt auf dein Gelaber? Dr. Bob Kelso, habe die Ehre.“ (aus „Scrubs“).
 - [Idee] Stand-Zähler-HUD „Stand Nr. 50 – Adam muss sich setzen“.
 - [Idee] Übertreibungs-Durchsage nach Katjes-Muster für eine riesige Raststätte („so groß, dass du irgendwann in der Schweiz bist“).
 - [Idee] Lakritz-Hering als Stimm-Power-up (passt zu Elsa).
@@ -343,18 +343,18 @@ Kurzinhalt: Adam ist anderthalb Tage live auf der Spielwarenmesse in Nürnberg (
 - [Gag] 4:08 – Spielzeug-Lkw piept „vorschriftsmäßig nach deutscher DIN-Norm“ beim Rückwärtsfahren; Modell-Bahnübergang schließt zu spät – „ganz leichte Sicherheitsbedenken“ (Regionalexpress und ICE „ein bisschen knapp“).
 - [Fakt] 5:09 – Schlaf-Kuscheltier für Babys (0–18 Monate), kann drei Ansagen aufnehmen; Gag über „Unglück“ (Kind scheißt/kotzt drauf).
 - [Person] 6:48 – Influencerin mit TikTok-Hit „Peanut der Affe“ und furzender Yoga-Ziege („Namaste“).
-- [Fakt] 10:30 – Adam stellt sich internationalen Ausstellern als „SkylineTV Live“ vor, zeigt Cap und Mikro.
+- [Fakt] 10:30 – Adam stellt sich internationalen Ausstellern als „SkylineTV Live“ vor, will dafür auf seine Cap zeigen, trägt aber die falsche und zeigt aufs Mikrofon.
 - [Gag] 10:46 – „Bubbles in der Bubble“ – Seifenblase in der Seifenblase, „das ist gekauft“.
 - [Fakt] 11:01 – Werbeblock Holy Milkshake; Adam: Karamell sei seine Lieblingssorte, „überproportional viele Party People“ lieben die Milkshakes. [kein Gag: Werbung]
 - [Gag] 12:58 – Fischertechnik malt Mandala – „Sätze, die in meiner Kindheit nicht auf der Bingokarte standen: Mama, Papa, mein Fischertechnik-Gerät hat gerade ein Mandala gemalt“.
-- [Gag] 13:38 – Riesige Bausteine: „sorry, ich habe sie angesabbert“.
+- [Gag] 13:38 – Adam begrüßt das Klemmbaustein-Maskottchen „Mr. Blue Bricks“ („Die Bricks werden auch immer größer bei Ihnen, oder?“) und muss sich gleich entschuldigen: „Oh, sorry. Ich habe Sie angesabbert. Ich mache es kurz weg.“
 - [Mechanik] 15:01 – Reaktionsspiel mit Leuchtknöpfen gegen einen Gegner (8 Sekunden), „noch eine Runde auf Ehre“.
 - [Person] 17:05 – Klemmbaustein-Hersteller, der einen Rechtsstreit gegen Lego verlor und eigene Figuren entwickelte („Lego muss halt mal langsam Konkurrenz bekommen“). [kein Gag: Marke]
 - [Gag] 18:10 – Flachwitz-Kartenspiel: „Mathelehrer teilt mit: Schüler kann nicht alleine dividieren“; Adam übt sich darin, nicht zu lachen.
 - [Gag] 19:20 – Balance-Spiel: „wenn ich Muskelkater bekomme, würde ich gerne Pay-to-win ausprobieren – Alexa, mach zweites Level“.
-- [Mechanik] 19:58 – Frisbee-Bierflaschen-Spiel (Deutscher Spielzeugpreis 2024): Flasche mit Frisbee runterschießen, zwei Punkte, einhändig fangen.
-- [Person] 21:42 – Schweizer Holzspielwaren-Händler (wird am 30. März 64, Frau „Ursula“, 1,80 m/76 kg, 2–3 kg Früchte und 4 l Milch pro Woche, Zwillingsbruder) hält einen langen Monolog; Adam: „Stellen Sie diesen Mann direkt ein … ich kann eine komplette Show draus machen“ (24:41). [kein Gag: Privatperson]
-- [Fakt] 24:50 – Living-Puppets-Hersteller (ca. 250 Figuren, 25 Jahre).
+- [Mechanik] 19:58 – Frisbee-Bierflaschen-Spiel: Flasche mit Frisbee runterschießen, zwei Punkte, einhändig fangen.
+- [Person] 21:42 – Schweizer Holzspielwaren-Händler (wird am 30. März 64, Frau „Ursula“, 1,80 m/76 kg, 2–3 kg Früchte und 4 l Milch pro Woche, Zwillingsbruder) hält einen langen Monolog; Der Stand gehört ihm gar nicht: „ich bin ein Kunde und das ist nicht mein Laden“. Adam zum echten Standchef: „Stellen Sie diesen Mann direkt ein.“ (24:43). [kein Gag: Privatperson]
+- [Fakt] 24:50 – Living-Puppets-Hersteller (ca. 250 Figuren, 25 Jahre). Adam: „Nur zwei, drei Figuren und ich kann eine komplette Show draus machen.“
 - [Gag] 25:09 – Feuerwerksbatterie mit 96 Schuss: „Wer ist nicht manchmal im vergoldeten VW Polo unterwegs und hat den Kofferraum voller Silvesterkracher – Golf, oh, was hab ich gesagt, Polo, shit“.
 - [Fakt] 25:26 – Fazit: anderthalb Tage live, „ein paar geile Sachen, ein-, zweimal war auch Schrott“.
 - [Idee] Minispiel „Besieg Adam“ mit gelooteten Messe-Gegenständen (Frisbee, Ball).
@@ -445,7 +445,7 @@ https://youtu.be/1icj1i8DIMk
 Kurzinhalt: Adam ist auf der Gamescom LAN in Köln („unser fast zweites Zuhause“), besucht Henke, Streamer-Kollegen, DJ- und TikTok-Bereiche und verschenkt zwei echte 2-g-Goldbarren an Zuschauer.
 - [Ort] 0:00 – Gamescom LAN, Köln: „schon fast unser zweites Zuhause“, im Vergleich zum Vorjahr größer.
 - [Person] 0:15 – Henke (Bühne, „Henkes Corner“-Podcast): Adam „crasht“ rein; Podcast-Aufnahme um 9 Uhr (Adam wollte 8 Uhr, wäre „gemütlich um 5:45 aufgestanden“).
-- [Fakt] 0:47 – Adam: „weil ich Boomer rede … das ist norddeutsch bedingt“.
+- [Fakt] 0:47 – Adam will einen Instagram-Beitrag „retweeten“ und wird gefragt, wie alt er ist. „Ah, weil ich boomerhaft rede?“ – „Ja, du bist ein Boomer, Adam.“ – „Das ist Slang bei mir. Das ist norddeutsch bedingt.“
 - [Gag] 1:10 – Adam am Hallenmikrofon: „Achtung, Achtung, dies ist eine wichtige Durchsage …“ (Rest Wahlaufruf). [kein Gag: Politik, nur der Durchsage-Anfang]
 - [Gag] 1:18 – Adam soll für einen Kollegen „über die Paketboten in Deutschland reden“ – „was ist das für ein komisches Thema?“.
 - [Mechanik] 3:00 – Pokémon-Karten-Opening: „wie viel Prozent Glücksspiel? – 5 %“; bei teurer Karte „halbe-halbe für karitativen Zweck“; Karten kommen ins nächste Verlosungspaket.
@@ -454,7 +454,7 @@ Kurzinhalt: Adam ist auf der Gamescom LAN in Köln („unser fast zweites Zuhaus
 - [Mechanik] 5:31 – Goldbarren-Verlosung (2 g, Goldpreis ca. 90 €/g → ca. 180 €): Barren 1 an den Schnellsten, der zum Eingang der Creator Lounge kommt; Barren 2 an den Ersten, der in Paint einen Goldbarren malt (17:41). Adam hatte den Barren versehentlich zwischen Süßigkeiten gestopft.
 - [Gag] 6:11 – „Wo sind die guten alten Zeiten, wo ich auf jedem zweiten Bildschirm lief?“
 - [Gag] 7:16 – Streamerin will Gold sehen – „ich habe das Gefühl, ein Diebstahlsakt wird sich gleich ereignen“; „hast du Fettfinger?“.
-- [Person] 8:03 – Ronny (Berger) und Thailand-Reise; „Chef Strubbel“ für den Sommer eingeplant.
+- [Person] 8:03 – Ronny (Berger) und Thailand-Reise; Streamer Chefstrobel (beide Abschriften hören „Chef Strubbel“) ist offenbar für den Sommer eingeplant.
 - [Fakt] 8:44 – Adam mag keine scharf-süßen Chips, liest Zutatenliste und meidet Chili.
 - [Person] 9:01 – Abu Goku (Name am Rechner und am Stuhl).
 - [Ort] 9:48 – Crêpes-Verkäufer fahren nach Husum (Krokusblüte); Adam war schon in Husum: Stadtwiese voller Krokusse, Kommunales Kino.

@@ -35,17 +35,17 @@ https://youtu.be/9jcXAYuVdzQ
 Kurzinhalt: Ausschnitt aus einer Radiosendung (Einslive „Lateline“), in der Adam als Anrufer mit Jan Böhmermann eigentlich über Jobs reden sollte, beide aber nur über Frankfurt, das Bahnhofsviertel und das Saarland als „Fassadenwelt“ blödeln.
 - [Person] 0:15 – Jan Böhmermann (Moderator der Lateline), Adam ruft in die Sendung an.
 - [Gag] 0:00 – Einstieg mit Rülpsen („geröbst“); Adam: „ich habe gerade mit dir synchron geröbst“ (0:30) – Idee „Synchronröbsing“ bei Olympia mit Badekäppchen, „20 Rülpser pro Minute“ (0:39–0:54).
-- [Ort] 0:54 – Frankfurt Hauptbahnhof, Bahnhofsviertel; Böhmermann lief zum Musikmesse/Veranstaltungsort, „ein Gang nach Cabanossi“ (1:02).
+- [Ort] 0:54 – Frankfurt Hauptbahnhof, Bahnhofsviertel; Böhmermann lief für eine Live-„Lateline“ zum Main Tower, „ein Gang nach Cabanossi“ (1:02).
 - [Fakt] 1:44 – Adam wohnt (2014) im Frankfurter Bahnhofsviertel, „zwei Straßen weiter“ von der Rotlichtstraße, fünfter Stock mit Blick auf die Skyline; „hier oben mach ich meine eigene Party“.
 - [Gag] 2:00 – Adam gehe nur in einer Plastikblase („wie diese Plastikbälle, wo man die Straße runterrollt“) durchs Viertel.
-- [Gag] 1:19 – Leute im Bahnhofsviertel haben eine Fassade, „nach 5–7 Jahren ganz kuschelweicher Schmusebär“.
+- [Gag] 1:19 – Leute im Bahnhofsviertel haben eine Fassade, Böhmermann nennt das den „Steinbrück-Effekt“: „irgendwann so nach 5, 6, 7, 8, 9, 10 Jahren ist er ein ganz kuschelweicher Schmusebär“.
 - [Ort] 2:23 – Böhmermann erzählt von hr3 (Bertramstraße, Frankfurt-Dornbusch); Lateline-Redaktion sitzt in Frankfurt.
 - [Fakt] 3:50 – Adam brauchte lange, bis er einen funktionierenden Stream fand, landete erst bei „103.7 unser Ding“.
 - [Gag] 4:06 – Lateline wird im Saarland nicht übertragen; Running-Thema: Saarland als Fassade, wie Kulisse bei der „Truman Show“ (5:50), Schauspieler drehen sich im Kreis für 4,50 € (5:58).
 - [Gag] 6:22 – Böhmermanns Hotel in Saarbrücken sah aus „wie eine Geheimdienstzentrale“ aus Waschbeton.
 - [Gag] 7:24 – „Es gibt gar keine Autobahn ins Saarland“, Zug über Mannheim mit Dampflok und vergitterten Waggons, andere Spurbreite, NTSC statt PAL, kein Fleisch einführen „wie nach Australien“.
 - [Fakt] 8:26 – Adam erwähnt, die Eltern einer Freundin stammten aus dem Saarland. [kein Gag: private Details Dritter]
-- [Gag] 9:44 – „Wir haben übrigens gar nicht über das Thema geredet“ – „war eh alles nur falsche Angaben“.
+- [Gag] 9:44 – „Wir haben übrigens gar nicht über das Thema geredet“ – „Das war eh alles nur … Fassade.“ – „Falsche Angaben, ja genau.“ (Pointe greift den Fassaden-Witz auf).
 - [Gag] 9:37 – Böhmermann: „aus deiner Puffwohnung im Frankfurter Bahnhofsviertel … immer schön Butterflymesser in der Tasche“. [Spott über Regionen/Bewohner – nicht als Gag gegen echte Menschen verwenden]
 - [Idee] Navi-Durchsage beim Grenzübertritt ins Saarland: „Achtung, Sie verlassen die Autobahn. Ins Saarland gibt es keine Autobahn.“ (harmloser Fantasie-Gag, ohne Leute zu verspotten)
 - [Idee] Chat-Ritual „Synchronröbsen“ (alle Zuschauer rülpsen gleichzeitig) als Aktion.
@@ -101,7 +101,7 @@ Kurzinhalt: Ungekürzter animierter „Faktencheck“-Clip aus SkylineTV Folge 1
 - [Gag] 1:50 – Central Park „genauso groß wie meine Sommerresidenz in Schleswig-Holstein“.
 - [Fakt] 2:07 – 41 % der Einwohner nicht in den USA geboren, jeder 38. US-Einwohner wohnt in NYC; alle vier Minuten ein Kind geboren; über 10.000 km Straßennetz; 4,9 Mio. U-Bahn-Fahrgäste täglich.
 - [Fakt] 2:38 – U-Bahn in Filmen (Stirb langsam, Ghost, Spider-Man 2 – in Wirklichkeit in Chicago gedreht).
-- [Fakt] 3:17 – „sicherste Großstadt der USA“: Polizei zählte nur „4 114“ (Hörfehler, vermutlich 414) Morde. [kein Gag]
+- [Fakt] 3:17 – „sicherste Großstadt der USA“: Polizei zählte nur 414 Morde im Vorjahr, 20 % weniger als 2011. [kein Gag]
 - [Fakt] 3:32 – Früher gab es einen einzigen Umzugstag im Jahr; deshalb wurde das Empire State Building in 13 Monaten gebaut (ein Geschoss pro Woche).
 - [Gag] 4:11 – NYC zahle Obdachlosen ein One-Way-Ticket bei Wohnungsnachweis woanders – Adam wollte Frankfurt als Wohnort angeben und kassieren, aber deutsche Touristen brauchen ohnehin einen Rückflug.
 - [Idee] Faktencheck-Durchsage im Navi bei jeder Stadt („Diese Stadt hat 500 Hochhäuser mehr als die SkylineTV-Stadt“).
@@ -216,9 +216,9 @@ Kurzinhalt: Ausschnitt aus Folge 2 im Stil einer Erfolgsreportage: Adam Wolke fe
 - [Fakt] 0:36 – Kanal SkylineTV startete 2014 mit 5 Abonnenten, April 2015: 163 Abonnenten.
 - [Gag] Beschreibung – „nur um die 0,009 % von den Abonnenten, die Dagi Bee hat“; „Sommerresidenz in Schleswig-Holstein“ (wiederkehrender Gag, vgl. Folge 1).
 - [Gag] 1:01 – Nach vier Tagen Abwesenheit „manchmal sogar zwei Abonnenten mehr“.
-- [Gag] 1:16 – Platz „7 Millionen 521.617“ der meistabonnierten Kanäle weltweit, noch vor „Erika’s Testkanal“ (162 Abonnenten – „mit Apostroph geschrieben, völlig unprofessioneller Schachzug“).
+- [Gag] 1:16 – Platz 7.520.617 der meistabonnierten Kanäle weltweit, noch vor „Erika’s Testkanal“ (162 Abonnenten – „mit Apostroph geschrieben, völlig unprofessioneller Schachzug“).
 - [Gag] 1:47 – Drama: Am 15. Januar 2015 deabonnierte User „GangsterRobbie98“ (Begründung: „unerträgliche monotone Sprechweise“, SkylineTV sei „alles fake“).
-- [Gag] 1:54 – Festnetzanruf in seiner „Wolkenkratzer-Wohnung in Frankfurt“: „Hier ist Adam.“ – „Hier ist auch Adam, Teammanager“ – „Das bin ich ja selbst“ (Adam macht alles selbst: Show, Kamera, Management).
+- [Gag] 1:54 – Festnetzanruf in seiner „Wolkenkratzer-Wohnung in Frankfurt“: „Hier ist Adam.“ – „Hier ist auch Adam, dein Manager“ – „Das bin ich ja selbst“ (Adam macht alles selbst: Show, Kamera, Management).
 - [Gag] 3:00 – Fan-Statement soll „energischer“ wiederholt werden: „SkylineTV ist die beste Show der Welt, und ich schaue sie jeden Tag.“
 - [Ort] 3:19 – SkylineTV Folge 2 aus Montpellier.
 - [Idee] Durchsage „Achtung: Sie haben einen Abonnenten verloren – GangsterRobbie98“ als Pech-Ereignis; Abo-Zähler „163“ als Easter Egg.
@@ -244,7 +244,7 @@ Kurzinhalt: Zweite SkylineTV-Folge (Alsterfilm-Studio Hamburg): Abonnenten-Repor
 - [Gag] 4:09 – „Folge 2 von SkylineTV, live auf YouTube, ZDFneo und Tele 5“ (Fake), „jeden Monat eine Folge – bis zum Burnout oder bis ich keine Kohle mehr habe“.
 - [Mechanik] 4:49 – Ab jetzt in jeder Folge ein lokaler Guide; Folge 2: Jasmin, Spitzname „Fruchtzwerg“ (vgl. Kassandra-Stimme Jasmin).
 - [Ort] 5:04 – Montpellier, Place de la Comédie („weltweit größte Fußgängerzone“, laut Stadtrundfahrt); ca. 260.000 Einwohner, davon ca. 80.000 Studenten (Taxifahrer-Info); an jedem dritten Platz ein Karussell.
-- [Fakt] 6:43 – Adam verweist auf seine eigene Airbnb-Wohnung in Frankfurt („guck, mein Vermieter, das nicht“). Jasmin hat 5 Monate in Paris gelebt, war ca. 8 Mal in Montpellier.
+- [Fakt] 6:43 – Adam verweist auf seine eigene Airbnb-Wohnung in Frankfurt und hofft offenbar, dass „mein Vermieter das nicht“ sieht. Jasmin hat 5 Monate in Paris gelebt, war ca. 8 Mal in Montpellier.
 - [Brunnen] 7:36 – „Ah, warte, da ist ein Brunnen – warte mal ganz kurz.“ (Adam unterbricht für einen Brunnen in Montpellier – früher BrunnenTV-Vorläufer)
 - [Gag] 8:27 – Hitze: Adam zieht sich aus, Jasmin „hat Gott sei Dank Bikini dabei“.
 - [Gag] 8:59 – „Hast du schon mal einen glücklichen Raucher gesehen?“; E-Zigaretten-Läden an jeder Ecke, Geschmack „Marzipan“ (10:50).
@@ -257,10 +257,10 @@ Kurzinhalt: Zweite SkylineTV-Folge (Alsterfilm-Studio Hamburg): Abonnenten-Repor
 - [Gag] 23:08 – Am Bahnhof gekauftes Wörterbuch Deutsch–Französisch mit Kategorie „Flirt“ und „Rauschseite“ („Zwischen Leber und Milz ist noch Platz für einen Pilz“, „Auf einem Bein steht man nicht schlecht“, „Wo ist die Toilette?“ 24:43); Adam testet die Flirtsätze an Französinnen.
 - [Person] 29:09 – Französische Passantin mit Deutschkenntnissen, die ein Freund nur Flüche gelehrt hat („Verpiss dich, du kleiner Ochsenpimmel“ 30:02), „Ich möchte mit dir den Beischlaf vollziehen“, „Du hast sehr schöne Schultern, ich möchte, dass du mich auf ihnen trägst“ (30:47).
 - [Gag] 32:36 – Adam verwechselt Deo mit Wasserspray für den Strand; Streich: Wasserspray als „Gefahrenabwehrspray“ ausgeben.
-- [Gag] 35:01 – Adam will Passanten die „modische Brille“ für 20 € abkaufen; „Sie sehen ein bisschen aus wie ein Idiot, aber das ist nicht schlimm“.
-- [Person] 35:46 – Deutsches Rentnerpaar: 7 Monate Deutschland, 5 Monate Frankreich („ergibt 12, ein Jahr schnell rum“); Tipps: Grand Carnon, Palavas, Kanäle von Sète („das kleine Venedig Südfrankreichs“, Fischerstechen).
+- [Gag] 35:01 – Adam will Passanten die „modische Brille“ für 20 € abkaufen; als er die Damenbrille anprobiert, hört er: „Also du siehst ein bisschen aus wie ein Idiot“.
+- [Person] 35:46 – Deutsches Rentnerpaar: 7 Monate Deutschland, 5 Monate Frankreich („ergibt 12, ein Jahr schnell rum“); Tipps: La Grande-Motte, Carnon, Palavas, Kanäle von Sète („das kleine Venedig Südfrankreichs“, Fischerstechen).
 - [Gag] 37:39 – Adam fragt nach einer Quelle mit gutem Wasser, „weil ich mit dem Lastwagen hier bin und gerne Wasser nach Deutschland importiere“ – fürchtet rechtliche Probleme.
-- [Fakt] 41:02 – Französisch-Schulbuch-Figuren (Fabian, Clément, Féron …), deutsches Lehrbuch der Französin: „die blonde Julia“, „Heike aus Ostdeutschland“.
+- [Fakt] 41:02 – Figuren aus Adams Französisch-Schulbuch: der Papagei Arthur („Arthur Le Perroquet“), Luc, der Sportliche, und Fabien aus Clermont-Ferrand („ich glaube sie waren Gaga“); im Deutschbuch der Französin: „die blonde Julia“ und Heiko aus Ostdeutschland.
 - [Mechanik] 43:21 – SkylineTV ist unabhängig, ohne Netzwerk, keine Schleichwerbung; „Spendenampel“ (zeigt Stand der SkylineTV-Kasse; gelieferte Ampel defekt – Batteriekontakt fehlt, „dieser Typ hat einen einzigen Job“, Beschwerdebrief; sonst stünde sie „auf Gelb“).
 - [Mechanik] 45:50 – Eigene Paywall auf skylinetv.com: neue Folge 14 Tage vorher, Making-of, Audiokommentar, „ab 90 Cent“, Regler zum Hochstellen; Abstimmung, wohin Folge 5 geht; „Bonus Premium Deluxe Platinum Kunden“.
 - [Fakt] 45:02 – Zuschauer-Zitat aus einem Massengeschmack-Format: würde „pro Folge 10 € spenden“; Adam: „selbst wenn es nur von den 20 Zuschauern ist“, „momentan recht knapp“.
@@ -438,7 +438,7 @@ https://youtu.be/0HELCCdt_1w
 Kurzinhalt: Zusammenfassung eines Livestreams aus Graz mit der Streamerin Shakegirl (streamt parallel auf ihrem Kanal) und dem Fahrer Georg: Kunsthaus, Brunnen-Kommentar, Murinsel, Schlossberg, Regen, Lokal „Propeller“, Fleischautomat, Studenten-WG, Straßenbahn, kaputte Schirme. Mit Doku-Erzählstimme.
 - [Person] 0:10 – Shakegirl (Begleiterin, streamt parallel, Bild-in-Bild) und Georg (fährt, „hilfsbereit“, hält den Stream am Laufen; später „Schirm-Reparateur“ 12:30).
 - [Ort] 0:59 – Graz, Kunsthaus (bereits geschlossen, die drei begutachten das Modell am Eingang).
-- [Brunnen] 1:07 – „Auch diesmal geht Adam einer altbekannten Tradition nach und kommentiert einen Brunnen.“ Adam erzählt: Leute schneiden diesen Brunnen-Ausschnitt aus dem Stream und laden ihn hoch; er spricht dabei „in so einer Kopie-Stimme“, dass man nicht merkt, dass er dahintersteckt – „bei YouTube Brunnen…“ (Hinweis auf BrunnenTV-Kanal mit verstellter Stimme, Transkript unklar 1:23–1:30). Brunnen mit herausguckendem Kabel, „alles voller Kabel da drin“ (1:58–2:06).
+- [Brunnen] 1:07 – „Auch diesmal geht Adam einer altbekannten Tradition nach und kommentiert einen Brunnen.“ Adam erzählt: Leute schneiden diesen Brunnen-Ausschnitt aus dem Stream und laden ihn hoch; er spricht dabei „in so einer creepy Stimme, dass man gar nicht dahinter kommt, dass ich dahinter stecke“. Wer bei YouTube BrunnenTV eingibt, merke deshalb gar nicht, dass es zu SkylineTV gehört. Dann die Vorführung (1:36): Er habe die Leute gefragt, der eine wusste es nicht, der nächste auch nicht. „Und was hat der Dritte gesagt?“ – „Schöner Brunnen.“ Danach: „das geht immer ein bisschen auf die Stimmbänder“. Das Kabel, das „rausguckt“ (2:05), gehört nicht zum Brunnen, sondern zu Adams Kamera-Gestell.
 - [Ort] 2:32 – Murinsel, Weg Richtung Schlossberg, Tunnel und Stufen (3:25).
 - [Gag] 2:58 – „Wir sind einfach bei Rot gegangen“ – Polizeisirene.
 - [Gag] 3:44 – Adam erzählt, Leute aus manchen Ländern nicken nur, obwohl sie nichts verstanden haben.
@@ -447,16 +447,16 @@ Kurzinhalt: Zusammenfassung eines Livestreams aus Graz mit der Streamerin Shakeg
 - [Fakt] 4:44 – Stream über drei österreichische Mobilfunknetze „ununterbrochen in Full HD“ (Bonding-Setup).
 - [Gag] 5:47 – Viel Polizei: „Das ist schon die dritte Polizei – meinst du, die haben uns auf dem Kieker?“
 - [Gag] 6:52 – „Es ist geschäftsschädigend, wenn die Leute, die ich hier anschleppe, mehr Mut haben als ich.“
-- [Gag] 7:19 – Regen, Schirm kaputt; Fleischautomat (Steak 17,50 €) – „Kühlkette unterbrochen, sobald ich es in der Hand habe“.
+- [Gag] 7:19 – Regen, Schirm kaputt; Fleischautomat (Steak 17,50 €) – „sobald ich es in der Hand habe, ist auch die Motherfucking-Kühlkette unterbrochen“.
 - [Ort] 7:44 – Lokal „Propeller“: Georg und Shakegirl trinken Bier, Adam nimmt „den einzigen Cocktail, den das Lokal zu bieten hat“.
-- [Mechanik] 8:35 – Rufe aus dem Chat nach einem Einkauf am Fleischautomaten werden lauter; Adam kauft eine Wurst (Fach 24) – „hier braucht doch mal eine Extrawurst“.
-- [Gag] 10:11 – Während Shakegirl auf Toilette ist, hinterlässt Adam auf ihrem Touchscreen „Botschaften, die zu einer Sperrung führen sollen“ (Stream-Streich).
+- [Mechanik] 8:35 – Rufe aus dem Chat nach einem Einkauf am Fleischautomaten werden lauter; Adam kauft eine Wurst (Fach 24) – „Ihr braucht doch immer so eine Extrawurst“.
+- [Gag] 10:11 – Während Shakegirl auf Toilette ist, hinterlässt Adam auf ihrem Twitch-Stream „Botschaften, die zu einer Sperrung führen sollen“ (Stream-Streich).
 - [Ort] 11:34 – Studenten-WG/Gemeinschaftsraum, „das Vertrauen der Studenten konnte gewonnen werden“.
-- [Gag] 13:18–14:53 – Straßenbahn hält extra an; Straßenbahnfahrer mit Klingel; „er sitzt im Trockenen“ während Adam mit kaputtem Schirm im Wind steht.
-- [Gag] 15:18 – Adam fragt Passanten „ob Sie noch einen Schirm haben zu verlieren“.
-- [Gag] 15:44 – „Ach du Scheiße, hier ist eine ganze Tonne umgefallen“; Gutscheine für 20 Chicken Nuggets gefunden (15:59).
+- [Gag] 13:18–14:53 – Der Straßenbahnfahrer steigt eigens aus, um das Filmen zu verbieten. Adam: „Ich werde mir umgehend eine Drehgenehmigung besorgen.“ (13:28) Als die Bahn klingelnd weiterfährt, gibt er sich geschlagen: Der Fahrer habe „trotzdem gewonnen, weil ich renne hier rum mit einem halben Schirm“, „und der sitzt im Trockenen“.
+- [Gag] 15:18 – Adam klingelt bei der Polizei: „Adam Wolke ist mein Name“, live in Full HD, „Ich wollte fragen, ob sie noch einen Schirm haben zufällig.“ Nach dem Nein: „dann probiere ich es weiter in der nächsten Bude. Dann war das die falsche Bude.“
+- [Gag] 15:44 – „Ach du Scheiße, hier ist eine ganze Tanne umgefallen.“ – „Das ist doch keine Tanne, das ist ein Busch.“ Danach am Bestellschalter (15:58): Adam fragt nach Gutscheinen für 20 Chicken Nuggets, begründet es mit „Ich komme aus Wien“ und fragt zurück: „15? 15 Gigabyte?“
 - [Gag] 16:41 – Abmoderation: „Abonniere und drücke auf die Glocke … um das leckere Komplett-Menü von SkylineTV LIVE zu bekommen“, donnerstags 18–22 Uhr.
-- [Idee] Brunnen-Rubrik „Brunnen mit herausguckendem Kabel“; Fleischautomat als Weltobjekt („Extrawurst Fach 24“); Regen-Event „Schirm kaputt“.
+- [Idee] Mini Adam, bei dem überall Kabel aus dem Kamera-Gestell gucken („alles voller Kabel da drin“); Fleischautomat als Weltobjekt („Extrawurst Fach 24“); Regen-Event „Schirm kaputt“.
 
 ## Graz mit Shakegirl und Georg | 14.9.17 | Aufzeichnung mit Shakegirls Kameraperspektive (8L9Rw61VUUk, 2017-10-04, video)
 https://youtu.be/8L9Rw61VUUk
@@ -483,7 +483,7 @@ Kurzinhalt: Vierstündiger Livestream vom Rand des Oktoberfests 2017 in München
 - [Ort] 12:28 – Oktoberfest-Gelände, Grenze „wo das Banner hängt“; Ausgang mit Sperrschildern; Schwanthalerstraße (40:14); Ganghoferstraße 23 (Lottoannahmestelle, 42:23); Hauptbahnhof.
 - [Fakt] 13:01 – Maß Bier „10,80 € für eine Maß, in der nur 0,9 drin sind“; Durchschnittspreis ca. 11 € (1:27:45).
 - [Person] 13:17 – Spender „Chris 86/87“ („nach jahrelangen Spenden habe ich gemerkt, dass er eigentlich 87 heißt – ist ein Jahr älter geworden“), hat versiegelte Quiz-Umschläge mit Geld gepackt (1:11:19).
-- [Mechanik] 22:36 – Spenden werden live angesagt: „Der Deutsche Presserat hat gespendet – 11 Euro für Siegen“ (Spendernamen als Witz-Nicks), „Holger K. 5 Euro“ (28:30), „Minister“ (User im Chat), „Boris Becker Insolvenzverwaltung“ und „Hans Meiser Notruf“ spenden 5 € (2:39:47), „Meister Proper“ 15 € (2:01:15), „Patrick Baum“, „Simon 5 Euro für Köln“ (1:09:00), „Alexander 12,21 für Ilmenau“ (3:00:14).
+- [Mechanik] 22:36 – Spenden werden live angesagt: „Der Deutsche Presserat hat gespendet – 11 Euro für Siegen“ (Spendernamen als Witz-Nicks), „Holger K. 5 Euro“ (28:30), „Minister“ (User im Chat), „Boris Becker Insolvenzverwaltung“ und „Hans Meiser Notruf“ spenden 5 € (2:39:47), „Meister Proper“ 15 € (2:01:15), „Patrick“, „Simon 5 Euro für Köln“ (1:09:00), „Alexander 12,21 für Ilmenau“ (3:00:14).
 - [Mechanik] 25:02 – Challenge von Zuschauer „Foxi LP/Kukksi“: 5 € → Adam soll am Kiosk Rubbellose kaufen; juristischer Streit, ob eine Ortsspende zweckgebunden ist (30:04). Kein Lottoladen in der Nähe, erster Kiosk verkauft keine Lose → Adam kauft „indische Kekse aus Britannien“ (47:08); dann Bayern-Lose statt Rubbellose; Quittung verlangt („wegen Umsatzsteuer“, 45:02; BGB-Diskussion 53:32); Passant aus Pakistan rubbelt, alle Nieten bzw. „Zweite Chance“ (59:05–1:02:31).
 - [Gag] 44:36 – Adams Kostenrechnung: von 5 € Spende gehen PayPal, Bank, Steuer ab – „Adam zahlt drauf“.
 - [Mechanik] 30:28 – Vorfall: ein Spender wollte sein Geld zurück, „weil es einfach nicht vorgelesen wurde“; Adam: „Wir arbeiten mit großen technologischen Verfahren daran“ (Spenden-Vorlese-Funktion).
@@ -492,7 +492,7 @@ Kurzinhalt: Vierstündiger Livestream vom Rand des Oktoberfests 2017 in München
 - [Ort] 33:01 – Dirndl-Laden „ab 29 Euro“.
 - [Fakt] 34:03 – Adam erzählt vom früheren Verbot der Stadt München für englische Pressefotografen (Oben-ohne-Fotos). [neutral]
 - [Gag] 37:57–41:03 – Car-Sharing-Smart von Zuschauer „Sprachstudio“ fernreserviert (leuchtet gelb), aber für drei Personen zu klein – wieder abgegeben; Display „wie ein Nokia 3330“.
-- [Brunnen] 41:56 – „Siehst du, jetzt gleich kommt eine richtige Fontäne aus dem Brunnen heraus und das Licht geht an – geht nicht an. Betrug, falscher Brunnen.“
+- [Brunnen] 41:56 – „Siehst du, jetzt gleich kommt eine richtige Fontäne aus dem Brunnen heraus und das Licht geht an – geht nicht an. Betrug, falsche Bude!“
 - [Fakt] 42:28 – Recherche: die Bamberger Firma aus der Bamberg-Folge sei insolvent. [kein Gag]
 - [Gag] 52:13 – Adam glaubt im Laden, der Verkäufer sei derselbe wie vorher. [kein Gag: abwertend]
 - [Fakt] 54:45 – Bundestagswahl 2017 war in der Woche; Adam hatte Briefwahl, erinnert sich an Frankfurter Kommunalwahl mit Panaschieren/Kumulieren. [Politik – kein Gag]
@@ -502,7 +502,7 @@ Kurzinhalt: Vierstündiger Livestream vom Rand des Oktoberfests 2017 in München
 - [Mechanik] 1:11:27 – Quiz-Spiel: Adam tritt gegen Passanten an, wer richtig antwortet und Adam nicht, bekommt das Geld (10 €) aus Chris’ Umschlag. Fragen: Besucherzahl 2016 (5,6 Mio.), erste Wiesn 1810 (Hochzeit Ludwig/Therese), 2017 = 184. Oktoberfest, Fläche, Sitzplätze ca. 119.000 (1:50:49) – Adam ändert seine Schätzung, Chat entscheidet „28.000“.
 - [Person] 1:12:52 – Zuschauerin, die Adam „seit Monaten“ verfolgt (mit zwei Kindern), aus Landshut, trifft ihn vor Ort.
 - [Person] 1:22:40 – Passantin aus Bayern erklärt Tracht: Dirndl bis zum Knie, Volksfeste in Niederbayern, „Power-Blasmusik“.
-- [Fakt] 1:25:30 – Adam erklärt das Konzept: „Jeden Donnerstag dahin, wo die Leute mich hinschicken“, letzte Woche „Buxtehude, Jadebusen“; Highlight-Fassungen; „manchmal voll langweilig“.
+- [Fakt] 1:25:30 – Adam erklärt das Konzept: „Jeden Donnerstag dahin, wo die Leute mich hinschicken“, letzte Woche „Buxtehude, Jadebusen“; Highlight-Fassungen; „manchmal klappt das, manchmal nicht, manchmal ist es voll langweilig“.
 - [Gag] 1:28:21 – Adam hat Schals von vielen Fußballvereinen dabei, um immer den „richtigen“ zu tragen.
 - [Ort] 1:40:31 – „Wiesn-Cam“ (Webcam am Eingang) – Adam sucht sich im Webcam-Bild.
 - [Person] 1:51:43 – Rettungswagen-Fans/Fahrzeug-Spotter („Lieblingsrettungswagen aus Hamburg“), „Einsatzkräfte in Uniform haben keine Persönlichkeitsrechte“ (Missverständnis); einer fuhr nachts mit Flixbus, „schläft am Bahnhof“; Diskussion Flixbus vs. BahnCard 100 (1:56:36).
@@ -557,17 +557,17 @@ Kurzinhalt: Zusammenfassung des Streams aus Gifhorn: Start im Café des historis
 - [Ort] 3:04 – Supermarkt-Fachmarktzentrum mit überdachtem Parkplatz, Schuh- und Modeläden.
 - [Gag] 3:30 – Kinder-Schaukelauto am Eingang: Adam wirft Münzen ein, während ein Kind darin sitzt – „mal gucken, wie er reagiert, wenn das Auto wirklich losfährt“.
 - [Gag] 4:32 – Einkaufswagen-Euro-Idee: Adam kauft einer „betagten Dame“ den Einkaufswagen ab.
-- [Fakt] 5:32 – Adam bemerkt ein Symbol auf einem Wagen; „aus sicherer Distanz beobachtete eine besorgte Passantin das Geschehen“. [kein Gag]
-- [Person] 5:48 – Mitarbeiterin des Markts spricht ihn an („Ich arbeite hier“), will nicht sagen, wo; „Deutsche gute Teams, ja ja“ (unverständlich).
+- [Fakt] 5:32 – Adam bemerkt ein Symbol auf einem Wagen; der Off-Sprecher: „Aus sicherer Distanz beobachtete eine besorgte Gifhornerin das Geschehen, die weder von Adam noch vom Chat bemerkt und keine Sekunde gefilmt wurde.“. [kein Gag]
+- [Person] 5:48 – Mitarbeiterin des Markts spricht ihn an („Ich arbeite hier“), will nicht sagen, wo; sein Argument „Ja, aber ich filme ja in Full HD“ hilft nicht, also zieht er ab: „na dann sollte ich schleunigst das Weite suchen.“ Und zum Abschied: „Falsche Bude. Tschüss.“ (6:29).
 - [Gag] 6:44 – „Komisch, dass sie das Argument mit Full HD nicht gelten lässt.“
 - [Fakt] 7:26 – Chat-Kommentar „gib dem Penner den Euro“ – Adam rügt: „super, Katja, schönes Vokabular“. Mann uriniert gegen den Supermarkt: „Dafür gibt es keinen Euro.“ (7:35) [Passanten nicht verspotten]
-- [Gag] 8:09 – „Habt ihr nicht damit gerechnet, dass deeskaliert wird? Ich kam in friedlicher Mission.“
+- [Gag] 8:09 – „Habt ihr nicht damit gerechnet, dass hier eskaliert wird, oder was? Ich kam in friedlicher Mission.“
 - [Mechanik] 8:58 – Polizeikontrolle: Adam erklärt „Ich mache einen Livestream, ich bin immer da, wo mich Leute hinschicken, jeden Donnerstag woanders“; Polizist verwechselt Datenschutz mit „Urheberrecht“, Diskussion über WLAN-Adapter/Server statt Speicherkarte; Platzverweis „zu Ihrer eigenen Sicherheit filmen Sie hier nicht mehr“ (11:13).
-- [Gag] 12:23 – „Ich hatte jetzt quasi Hausarrest bekommen“ – Stream aus dem Hotelzimmer, „ein Gläschen Leitungswasser gezwitschert“.
+- [Gag] 12:23 – „Ich hatte jetzt quasi Hausarrest bekommen“ – Stream aus dem Hotelzimmer, ein Weingläschen „gezwitschert mit Leitungswasser“.
 - [Ort] 12:38 – Eigentlicher Plan: Lost Place „altes Klinikum“ in Gifhorn (Schwesternwohnheim, Akten, Leichenhaus im Keller), gerade im Abriss.
 - [Person] 14:58 – Jurist Malte per Skype: Fokus darf nicht auf Einzelpersonen liegen; wird der Ort gefilmt, gilt kein Persönlichkeitsrecht; Idee eines Live-Verpixelungs-Systems (16:24).
 - [Gag] 17:25 – Running-Formulierung „zu Ihrer eigenen Sicherheit“ (vom Polizisten übernommen).
-- [Ort] 18:13 – Hotel-„Katakomben“: Selbstbedienungs-Minibar mit Zettel-Liste; Adam zieht den Kühlschrankstecker fürs Stromkabel des Streams; „das ist nicht der Grazer Fleischautomat“ (19:52, Rückbezug auf Graz).
+- [Ort] 18:13 – Hotel-„Katakomben“: Selbstbedienungs-Minibar mit Zettel-Liste; im Kühlschrank kühlt Adam sein heißgelaufenes Übertragungsgerät; weil der Kühlschrank brummt, droht er ihm: „Wenn du mir auf den Sack gehst, ich ziehe den Stecker.“ (19:50); „das ist nicht der Grazer Fleischautomat“ (19:52, Rückbezug auf Graz).
 - [Gag] 21:42 – Verabschiedung: „Gute Nacht … bis zum nächsten Mal, bis zur nächsten Konfrontation mit der Polizei.“
 - [Idee] Wasserturm-Weltobjekt mit Café oben; Kinder-Schaukelauto als Mini-Fahrzeug („Adam wirft 2 Euro ein“); Event „Hausarrest – Stream aus dem Hotel“ und Durchsage „Zu Ihrer eigenen Sicherheit“.
 

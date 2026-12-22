@@ -4,46 +4,46 @@
 https://youtu.be/zpNCJGnCemE
 Kurzinhalt: Englisch untertitelte Highlights des Donnerstags-Streams in Landshut während der "Landshuter Hochzeit" (Tribünenfest). Adam zieht mit dem 26-jährigen Guide Max und einer Zuschauer-Geschenkbox durch Altstadt und Isarufer, verschenkt Sachen, mixt Kirsch-Banane, Konfetti-Eskalation, Spendenbrief von Chris.
 - [Mechanik] 0:05 – Adam wurde per Abstimmung nach Landshut „geschickt“ (Abstimmung auf skylinetv.live in der Woche davor, 6:03).
-- [Gag] 0:09 – Begrüßung „Hey partypeople! On time as usual“ (pünktlich wie immer) – wiederkehrende Begrüßung „Partypeople“.
+- [Gag] 0:09 – Begrüßung „Hey Party People, pünktlich wie immer willkommen.“ – wiederkehrende Begrüßung „Partypeople“.
 - [Person] 0:13 – Max, 26, lokaler Guide in Landshut; später erzählt er von geplanter Wohnwagenreise durch Ost-/Nordeuropa (15:35).
 - [Mechanik] 0:13 – Zuschauer-Geschenkbox mit „unverbrauchten Items“, die Adam herumträgt und an Passanten verteilt (Cowboyhut, komische Unterhose, Wasserpistole, Wunderknete/Hüpfknete, magischer Sand, Wunderkerzen, Brille).
 - [Ort] 0:28 – Landshuter Hochzeit: nur alle vier Jahre, erinnert an Hochzeit von 1475, eines der größten Feste Europas im Mittelalter; dauert 3 Wochen / 4 Wochenenden (0:55).
-- [Gag] 0:55 – Adam fragt Passanten: „Ich sammle Pfandflaschen für meinen Lebensunterhalt – kann man davon in Landshut leben?“ – Antwort: ja, gerade jetzt beim Fest.
-- [Ort] 1:03 – St. Martin (Landshut) mit dem höchsten Backsteinturm der Welt (130 m, 15:01); Adam: „I love brick towers.“
+- [Gag] 0:55 – Adam stellt einen Pfandsammler vor: „Er sammelt Flaschen und lebt davon.“ Kann man in Landshut gut davon leben? Während der Landshuter Hochzeit „geht es wunderbar“, die Leute „sitzen auf den Tribünen“ und trinken wie die Weltmeister. [kein Gag]
+- [Ort] 1:03 – St. Martin (Landshut) mit dem höchsten Backsteinturm der Welt (130 m, 15:01); Adam: „Ich liebe Backstein.“
 - [Ort] 1:13 – Isarufer in Landshut.
-- [Gag] 1:40 – Panne: Ein Geschenk (Brennglas/Feuerzeug-Objekt) fällt ins Gebüsch, Frage „Habt ihr Ameisen verbrannt?“ – „Versehentlich.“
-- [Gag] 2:19 – Box-Inhalt lag 6 Monate im Auto; Sauerkirsch- und Bananennektar entdeckt.
+- [Gag] 1:40 – Panne: Ein Böller fällt ins Gebüsch. „Habt ihr ein paar Ameisen verbrannt?“ – „Aus Versehen, ich konnte nichts dafür.“ Auf Adams Angebot „Willst du auch mal knallen?“ folgt „Nein, danke.“ – „Wie höflich.“
+- [Gag] 2:19 – Der Böller zündet nicht: „Brauchen die in Landshut länger?“ – „Der liegt ja schon ein halbes Jahr“ im Auto. In der Geschenkekiste, die vor zwei Wochen noch nicht ganz ausgepackt war, finden sich dann Sauerkirsch- und Bananennektar.
 - [Mechanik] 2:43 – Zuschauer (aus NRW) hat Geld geschickt, damit Adam mit einem Mann zusammen Kirsch-Banane trinkt – „romantisches Date“ mit Kerzen und Blättern.
-- [Gag] 2:51 – „Das Einzige, was ich wirklich gut kann, ist Kirsch-Banane mixen“ – und mixt es falsch („so mixt man es NICHT“, 3:01). Fazit des Dates: „Schmeckt nach Plastik.“ (3:22)
+- [Gag] 2:51 – „Ich laber viel, wenn der Tag lang ist, aber eins bin ich und zwar ein Kiba-Mixer“ – und mixt es falsch: So „macht man eben keinen“ Kiba (3:02). Fazit des Dates: „es schmeckt so schön nach Plastik“ (3:21).
 - [Gag] 4:30 – Adam mixt Kirsch-Banane „live im Mund“.
 - [Person] 3:50 – Chatter „Polarstorm“ erklärt magischen Sand; magischer Sand gesponsert von „Bittersweet“, treuer Zuschauer (4:19).
-- [Gag] 4:10 – „Eine Aufmerksamkeit des Hauses.“
+- [Gag] 4:10 – Zum magischen Sand: „Eine Spende des Hauses von Bittersweet.“
 - [Gag] 4:47 – Wunderkerzen: „Wooo. Silvester!“
 - [Gag] 5:07 – Adam verschenkt die leere Box samt Deckel an Passanten.
 - [Gag] 5:24 – Wasserpistolen-Schlacht angeboten, Gegner flieht während Adam auffüllt.
-- [Gag] 5:46 – Erotikshop-Schild in der Kinder-Festmeile.
+- [Gag] 5:46 – Adam stellt sein kleines Verkehrsschild „Kinder“ vor einen Erotikshop: „Kinder! Hier sind Kinder! Ist das okay?“ – „Nö.“
 - [Fakt] 6:14 – Laut Passant verkauft McDonald’s während der Landshuter Hochzeit sogar Bier (zumindest vor 8 Jahren). [kein Gag – Marke]
-- [Gag] 6:51 – Passant merkt Kamera nicht: „Du dachtest, ich rede normal mit dir, halte aber ein Mikro?“
+- [Gag] 6:51 – Passant merkt Kamera nicht: Ob er die nicht gesehen habe? „Ich spreche dich einfach so an, aber dann habe ich doch kein Mikro in der Hand.“
 - [Mechanik] 7:13 – Versteigerung einer Brille für 10 Cent „für den guten Zweck – zur Finanzierung des Streams, weil ich drei Provider habe“.
 - [Fakt] 7:22 – „Wetter.com sagt, die Sonne kommt.“
 - [Gag] 8:45 – Adam imitiert, wie er mit zugeklebtem Mikro klingen würde: unverständliches Gebrabbel „Tschüss, du Betrüger“.
 - [Gag] 9:22 – Passant: „Das Netz ist überlastet“ – Adam: „Er hat kein Netz, aber wir streamen in HD!“ als Mitsing-Chor (9:29).
 - [Gag] 9:42 – „Regie, wie viele Zuschauer haben wir gerade?“ – „166.000“ (Scherz).
 - [Gag] 10:24 – Käse auf dem Tisch: Edamer und Camembert.
-- [Gag] 10:43 – Mädchen bringen Adam den Knicks bei; „Das sieht erbärmlich aus“, „Ein Mann macht das gar nicht“ (11:09). Adam: „Ich mach jeden Tag Beintraining.“
-- [Gag] 11:27 – „Woher kommst du? – Frankfurt. – Oh, das ist weit weg.“ – Adam: „Ihr verweigert mir meine Chancen, nur weil ich aus Frankfurt bin?!“
+- [Gag] 10:43 – Mädchen bringen Adam den Knicks bei; Adam prahlt: „ich trainier nämlich jeden Tag Beine, das ist easy“. Urteil: „Weil du ein Mann bist und keine Frau, schaut scheiße aus.“ Wie macht es denn ein Mann? „Ein Mann macht es nicht.“ (11:15)
+- [Gag] 11:27 – „Woher kommst du? – Frankfurt. – Oh, das ist weit weg.“ – Adam: „Nur weil ich aus Frankfurt komme? Deswegen habe ich keine Chancen mehr bei dir.“
 - [Brunnen] 11:46 – „Wir gehen gleich rüber zum Brunnen und spielen das Angelspiel“ (Kinder-Angelspiel am Brunnen).
 - [Ort] 12:06 – Sehenswürdigkeiten: St. Martin, Burg Trausnitz.
 - [Fakt] 12:24 – In Bayern trinkt man bei der Arbeit Bier? – „Früher vielleicht.“
-- [Gag] 12:45 – Konfetti-Eskalation mit Max auf der Festmeile: „He escalates“, Polizei fährt vorbei (13:34); Chat: „Ist Papier, Adam, umweltfreundlich.“
+- [Gag] 12:45 – Konfetti-Eskalation durch Begleiter Martin auf der Festmeile: „Er eskaliert.“ Adam forscht nach: „Max, hast du damit was zu tun?“ – „Nein.“, Polizei fährt vorbei (13:34); Chat: „Ist Papier, Adam, umweltfreundlich.“
 - [Fakt] 13:17 – Gruß bei der Landshuter Hochzeit: „Hallooo!“ (Hallo-Ruf).
-- [Gag] 13:45 – Kameraleute wollen am wenigsten interviewt werden: „No interview!“
-- [Person] 14:05 – Martin (Begleiter/Kameramann?) geht versehentlich verloren.
+- [Gag] 13:45 – Kameraleute wollen am wenigsten interviewt werden: „Interview, nein, danke.“ – „Ach so, schade. Aber andere Leute filmen.“
+- [Person] 14:05 – Max und Adam verlieren ihren Begleiter Martin versehentlich (Kameramann war an dem Abend Markus).
 - [Ort] 14:23 – Tipps: Biergärten, Isar, Bar „Tigerlilly“ (Chatempfehlung); gelbe „Sparkasse“-Fassade, die keine ist (14:31).
 - [Fakt] 14:41 – Sonntags zwei Sicherheitszonen, Straßen mit Müllwagen als Barrieren gesperrt. [kein Gag]
-- [Gag] 15:11 – Bairischer Spruch „Wir san vorn, und wo mir san, is vorn“ sinngemäß – Adam lässt übersetzen.
+- [Gag] 15:11 – Bairischer Spruch eines Passanten, sinngemäß: Wo wir sind, ist vorn, und wo wir herkommen, da wollt ihr hin. Adam lässt übersetzen: „Wir sind vorne und da wollt ihr hin.“
 - [Fakt] 15:44 – Max spricht über Trennung/Ex. [kein Gag – privat Dritter]
-- [Gag] 16:25 – Adam räumt seinen Rucksack aus: alte Ohrstöpsel, Rechnung vom Restaurant „Jam Jam“ in Hamburg, viele Center-Shock-Kaugummis, die er an Max verteilt (7, 8, 9 Stück).
+- [Gag] 16:25 – Adam räumt seinen Rucksack aus: „die anderen Kopfhörer“, die Quittung von „Yam Yam“ in Hamburg, viele Center-Shock-Kaugummis, die er an Max verteilt (7, 8, 9 Stück).
 - [Fakt] 16:58 – Technik im Rucksack: Laptop-Ladekabel, zweites LTE-Modem, WLAN-Hotspot, Laptop.
 - [Fakt] 17:07 – Adam erzählt von Heiraten bei den Zeugen Jehovas (oft sehr früh, mit 18, nach 6–8 Monaten Kennenlernen). [kein Gag – Religion/privat]
 - [Fakt] 17:53 – Adam lebte fast mit Ex-Freundin zusammen (sie saß hinter ihm auf dem Sofa, während er an Bachelorarbeit schrieb). [kein Gag – privat]

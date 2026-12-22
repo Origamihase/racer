@@ -10,23 +10,23 @@ Kurzinhalt: Zusammenfassung des Donnerstagsstreams vom 8.2.2018 in Ludwigsburg m
 - [Person] 0:25 – Sabrina, Ortskundige aus Ludwigsburg, studiert Regie an der Filmakademie (8:35); erste Frage an sie: „Magst du gerne Äpfel?“
 - [Ort] 0:33 – Stadtbücherei Ludwigsburg: 3D-Drucker-Vorführung, Druckplatte 60 °C, Düse 210 °C, Drucker ca. 2200 Euro, Material aus Zuckerrohr/Maisstärke (PLA), Druck eines Teils 90 Cent.
 - [Ort] 4:26 – Filmakademie Ludwigsburg: Animationsstudenten drehen eine Taucherglocken-Einstellung vor Greenscreen.
-- [Gag] 6:09 – Studenten erzählen, der YouTube-Chat vermute, hier sei die Mondlandung gedreht worden, ebenso „Tesla-Flug“ und Adams Stream „in Kapstadt“ (Running Gag: Adams Auslandsstreams seien gefälscht).
+- [Gag] 6:09 – Adam erzählt den Filmstudenten, der YouTube-Chat vermute, hier seien die Mondlandung, der „Tesla-Flug“ und sein Stream in Kapstadt gedreht worden. Ein Student spielt sofort mit: „Aber die Mondlandung war schon das Größte, was wir hier so gedreht haben, also auch so retrospektiv.“ – „Lange gedauert?“ – „Schon, ja, auch gerade Postproduktion und so.“ (Running Gag: Adams Auslandsstreams seien gefälscht.)
 - [Ort] 8:54 – Marktplatz Ludwigsburg: Marktfest und Weihnachtsmarkt; dort war mal „das schlechteste Restaurant“; evangelische und katholische Kirche – „wenn man unentschlossen ist, wechselt man zwischendurch“.
-- [Fakt] 9:11 – Adam hat „eine lange Tradition“, auf Dinge draufzuspringen (hier ein Bücherstapel/Bücherschrank).
+- [Fakt] 9:11 – Adam erklärt seine Kartonsprünge: „Ich habe eine lange Tradition, dass ich auf irgendwelche Pappstapel drauf springe.“ Gleich danach schaut er sich Bücher an.
 - [Ort] 10:39 – Weltgrößtes Sparschwein (Ludwigsburg).
 - [Gag] 11:20 – In der Wohnung gibt es Schoko-Pizza; Adam bietet an: „Möchtest du einen komischen Pilz?“ (Schoko-Süßigkeit).
 - [Gag] 11:48 – Vor dem Schminken: Adam wollte sich rasieren, „dann hab ich mir gedacht: ach nein, doch nicht, für den Stream“.
 - [Gag] 12:56 – Sabrinas Fazit: „Das Make-up ist grauenhaft, das hab ich völlig versaut, aber die Augen … sind eine wahre Freude.“
-- [Gag] 13:07 – „Internationaler Flüssigkeitstag“: „Wir huldigen quasi in Gemeinschaft weltweit der Flüssigkeit.“
+- [Gag] 13:07 – Das Robbenkostüm sei „auch für den internationalen Flauschigkeitstag ein geeignetes Kostüm“: „Wir huldigen quasi in Gemeinschaft weltweit der Flauschigkeit.“ Auf den Tag war Adam schon beim Streicheln eines flauschigen Hundes gekommen (9:55).
 - [Gag] 13:35 – Kegelrobben-Kostüm; Adam: „Ich hab das Gefühl, du willst mir eine Robbe aufbinden.“
 - [Gag] 14:14 – Maske mit Notleuchte („die man aktiviert, wenn man im Wasser treibt“) und kleiner Discokugel.
 - [Gag] 14:30 – Erster Blick in den Spiegel: „Ach du Scheiße, Alter.“
-- [Gag] 14:54 – Neue Figur „Amanda“: „Warum macht nicht meine Frau SkylineTV live? Hey, wir Frauen können das doch auch!“
-- [Fakt] 15:02 – Zuschauerzahl: „damals waren 270 Zuschauer live, jetzt 195 – was sagt uns das denn?“
+- [Gag] 14:54 – Neue Figur „Amanda“: Zuschauer Heiko tauft sie: „Adam hat eine neue Figur, Amanda.“ Amanda übernimmt sofort und fragt, warum nicht auch einmal eine Frau SkylineTV live macht: „Hey, wir Frauen können das doch auch.“
+- [Fakt] 15:02 – Amanda stichelt gegen Adam: „Als Adam vorhin noch da war, da waren es nur 170 Zuschauer live. Jetzt sind es 195.“ Und dann spitz: „Na, was sagt uns das denn?“
 - [Gag] 15:10 – Amanda: „Ich hatte gestern drei Dates“ – zwei Reinfälle, „und der dritte ist noch nicht mal gekommen“.
 - [Gag] 15:25 – Amanda: Ohrringe „günstig auf otto.de“ mit Clubkarte; ihr Parfum „hat mich noch niemals im Stich gelassen“.
-- [Mechanik] 15:34 – Chat liefert Themen für einen Battle-Rap: „aussterbende Haubensack…“, „flauschige Robben“, Raupen; später „Gurkensalat“ (von Rebecca, 17:21).
-- [Gag] 17:21 – Gurkensalat-Rap: Der Gurkensalat „meldet sich“ die ganze Nacht im Darm.
+- [Mechanik] 15:34 – Chat liefert Themen für einen Battle-Rap: aussterbende Robben (von Mojo), flauschige Raupen; später „Gurkensalat“ (von Rebecca, 17:21).
+- [Gag] 17:21 – Gurkensalat-Rap: Der fertige Gurkensalat meldet sich die ganze Nacht im Darm. Lehre daraus: „Beim nächsten Mal kaufe ich mir eine ganze Gurke und mache die Scheiße selbst. Keine Zusatzstoffe oder Eigelb.“
 - [Ort] 17:45 – Wegen Adams Verkleidung gibt es im Flint (Bar/Club) ein Freigetränk; Begrüßung durch den DJ.
 - [Gag] 18:09 – Outro: „Abonniere und drücke auf die Glocke, um jeden Donnerstagabend live dabei zu sein … garantiert ohne Amanda.“
 - [Idee] Amanda als Zweitfigur/Verkleidungs-Event: Adam-Figur bekommt Kegelrobben-Kostüm und Schminke, Durchsage „Garantiert ohne Amanda!“ (Sprachdurchsage/Kostüm-Skin).
@@ -59,7 +59,7 @@ Kurzinhalt: Vollständiger knapp vierstündiger Donnerstagsstream aus Ludwigsbur
 - [Fakt] 45:28 – Adam sieht sich als Erfinder: Er will ein Besteck erfinden, das Gabel, Messer und Löffel in einem ist.
 - [Fakt] 49:11 – Adam wollte einmal einen RTL-Beitrag (17:30 Uhr, Konstablerwache Frankfurt) crashen, hat aber den falschen Moment erwischt – „irgendwann schlage ich zurück“.
 - [Fakt] 49:47 – Adam war früher bei einer TV-Produktion im Studio und hat Oliver Pocher nach der Sendung angesprochen (Foto).
-- [Gag] 51:06 – Adam ist aus dem WLAN rausgegangen und hat „das Sprachstudio verloren“.
+- [Gag] 51:06 – Adam hat das Sprachstudio verloren: „Sorry, ich bin aus dem WLAN rausgegangen.“
 - [Fakt] 51:35 – „Ich habe Hunger“: heute nur ein Brötchen gegessen, morgen auch nichts, weil am nächsten Abend ein Ess-Livestream in Hamburg ansteht.
 - [Ort] 53:04 – Animationsinstitut der Filmakademie Ludwigsburg: Projekt „Tiefenrausch“ (Taucherglocke, Greenscreen, Gesicht real gefilmt); Präsentation auf der FMX in Stuttgart.
 - [Gag] 59:48 – Chat vermutet, hier seien Mondlandung, „Tesla-Flug“ und Adams Kapstadt-Stream gedreht worden.
@@ -79,7 +79,7 @@ Kurzinhalt: Vollständiger knapp vierstündiger Donnerstagsstream aus Ludwigsbur
 - [Brunnen] 1:48:24 – Adam erklärt BrunnenTV: Immer wenn er früher zufällig an einem Brunnen vorbeiging, hat er ihn aus dem Off kommentiert (man sah nur den Boden); findige Leute schnitten das zusammen und luden es auf YouTube-Kanälen wie „BrunnenTV“ hoch, „und die Leute liebten es“. Es gab sogar „das große Staffelfinale“.
 - [Gag] 1:48:05 – Ev. und kath. Kirche am Marktplatz: „Wenn man unentschlossen ist, wechselt man zwischendurch.“
 - [Ort] 1:49:16 – Ehemaliger königlicher Pferdestall, heute Einkaufszentrum.
-- [Person] 1:49:43 – Chat: „Entdecke Wüstenrot“ – Gemeinde Wüstenrot lädt ihn ein; Christoph Wagner bietet eine Führung an. Seit dem Wüstenrot-Stream bekommt Adam Kommentare von „Dorfkindern“.
+- [Person] 1:49:43 – Chat: „Entdecke Wüstenrot“ – Gemeinde Wüstenrot lädt ihn ein; Christoph bietet eine Führung an. Seit dem Wüstenrot-Stream bekommt Adam Kommentare von „Dorfkindern“.
 - [Fakt] 1:52:47 – Adam versucht „seit einem Jahr“, ein Sofa zu verkaufen.
 - [Gag] 1:53:34 – Adam vor dem Sprung auf den Bücherschrank: „Ich bin Stuntman … aktiv an der Filmakademie.“
 - [Ort] 1:59:35 – Wilhelmgalerie (Einkaufspassage), Läden bis 20 Uhr.
@@ -107,7 +107,7 @@ Kurzinhalt: Vollständiger knapp vierstündiger Donnerstagsstream aus Ludwigsbur
 - [Gag] 2:48:22 – „Dieser Stream hier, das ist Urlaub.“
 - [Gag] 2:48:34 – Gepäckablage im ICE: „Das ist mein Zentrallager Süddeutschland.“
 - [Gag] 2:53:10 – Mit Hut: „Sehe ich nicht aus wie Zuhälter Number One?“
-- [Gag] 2:54:05 – Internationaler Flüssigkeitstag (am 23.): Adam hat ihn „am korrekten Tag“ gefeiert, „wir huldigen in Gemeinschaft weltweit der Flüssigkeit“, ca. 70 Beteiligte, erste Veranstaltung.
+- [Gag] 2:54:05 – Internationaler Flauschigkeitstag (am 23.): Adam hat ihn „am korrekten Tag“ gefeiert, „wir huldigen in Gemeinschaft weltweit der Flauschigkeit“, ca. 70 Beteiligte, erste Veranstaltung.
 - [Gag] 2:55:09 – Wenn Adam sich immer so schminken würde, „würden die Streams immer erst um 19 Uhr beginnen“.
 - [Gag] 2:58:25 – Kegelrobben-Kostüm: „Ich hab das Gefühl, du willst mir eine Robbe aufbinden.“
 - [Mechanik] 3:03:20 – Kalender-Verlosung: Interessenten schreiben an Adams Mailadresse; bei mehreren Verlosung im nächsten Livestream, sonst wird gespendet.
@@ -116,7 +116,7 @@ Kurzinhalt: Vollständiger knapp vierstündiger Donnerstagsstream aus Ludwigsbur
 - [Gag] 3:06:59 – Spiegel: „Ach du Scheiße, Alter.“
 - [Fakt] 3:09:26 – Schoko-Pizza (Dr. Oetker, 3:13:36) schmeckt „wie rohe Schokotaler“; Adam leicht positiv überrascht.
 - [Gag] 3:10:17 – Kegelrobben-Geräusche aus dem Chat, vorgelesen übers Sprachstudio.
-- [Fakt] 3:12:42 – Zuschauer: damals 270 live, jetzt 195.
+- [Fakt] 3:12:42 – Zuschauer: damals 170 live, jetzt 195.
 - [Fakt] 3:14:33 – Homepage hängt hinterher mit der Aktualisierung der Streams.
 - [Gag] 3:15:05 – Amanda-Sprüche: „Ich bin am Ende“, „Ich bin eine Frau“, „Ich nehme, was ich brauche“, „Frauen können alles“.
 - [Mechanik] 3:20:31 – Auflösung der Ortsabstimmung: „Es geht nicht nach Bad Mergentheim … nicht nach Siegen … es geht nach Bielefeld“; mit 58,33 Euro „geht es halt schon in eine Stadt“. Adam überlegt, „als Troll“ eine Folge vor dem Greenscreen zu machen (Bielefeld-Verschwörung).
@@ -164,7 +164,7 @@ Kurzinhalt: Kompletter Donnerstagsstream vom 1.3.2018 aus Bad Malente-Gremsmühl
 - [Gag] 28:01 – „Normalerweise kommen die Restaurants zu uns und bieten uns 250 Euro“ (Ironie, weil alles zu hat).
 - [Ort] 29:02 – Wegweiser zum Labyrinth (von der Kirche angelegt).
 - [Mechanik] 30:42 – Adam hat sich eine Sprach-App programmiert: „Okay Google, wie viele Zuschauer sind wir gerade?“ – Antwort erst „Ich habe dich leider nicht verstanden“, dann „Bitte nenne mir die Zuschauerzahl“; „das ist mein Assistent, wir müssen uns ein bisschen warmspielen“.
-- [Gag] 32:46 – Unrasiert: „Ich sehe aus wie 16 – eigentlich bin ich zwölf.“
+- [Gag] 32:46 – Unrasiert: Er sehe aus wie 16 Jahre alt. „Eigentlich bin ich zwölf. Das glaubt mir doch keiner.“
 - [Fakt] 33:29 – Döner in Malente 3,50 Euro; Sultan Döner Imbiss (38:04).
 - [Ort] 35:05 – Modellbahnladen „Landebahn“ o. Ä. – Adam hat viermal angerufen, schon zu.
 - [Ort] 38:28 – Rathaus mit leuchtenden Buchstaben – „ganz rechts sogar ein WLAN-Router, damit wir hier weiter in Full HD“ streamen.
@@ -178,7 +178,7 @@ Kurzinhalt: Kompletter Donnerstagsstream vom 1.3.2018 aus Bad Malente-Gremsmühl
 - [Fakt] 48:45 – Handschuhe mit Eiskratzer für 1,99 Euro gekauft.
 - [Fakt] 51:21 – „Ich glaube, meine Finger sind abgestorben.“ Fräulein Kassandra ist offline, weil Telekom komplett tot ist (51:45).
 - [Gag] 53:17 – Einkaufsliste: Block für den Punktestand, Hosenträger für die Rolle „Adam, der Vollerwerbslandwirt“.
-- [Fakt] 55:32 – Die Zusammenfassungen der Folgen schneidet laut Adam Diana.
+- [Fakt] 55:32 – Die Zusammenfassungen der Folgen schneidet laut Adam Jana (die Untertitel hören erst „jana“, dann „diana“).
 - [Gag] 55:58 – Proteinriegel: „Ich bin ja so ein kleiner Bodybuilder.“
 - [Fakt] 58:15 – Quittung fürs „Finanzamt Frankfurt“; Gag mit Tampons auf der Rechnung (1:24:03).
 - [Fakt] 59:04 – Erinnerung: Granini-Flaschen gab es früher am Frankfurter Hauptbahnhof für 99 Cent.
@@ -248,30 +248,30 @@ Kurzinhalt: Zusammenfassung des Streams vom 15.2.2018 in Bielefeld mit der Chans
 - [Gag] 0:29 – Neues Rathaus mit „Bürgerberatung“: „klingt ein bisschen wie Eheberatung, nur halt für Bürger“; das „alte Rathaus“ ist nicht das älteste.
 - [Gag] 0:52 – Typische Bielefelder Verbindungsbrücke: „Gebäude im Erdgeschoss zu verbinden kann ja jeder – wir machen das erst ab dem ersten Stock.“
 - [Gag] 1:00 – Running Gag des Abends: „gebuchte Komparsen“, die angewiesen sind, nicht zu reden; Melle hat zahlreiche Komparsen organisiert, „um Bielefeld als echte Stadt darzustellen“ (3:01); später „Komparse 23“ (5:42) und „Gruppe 2“ (7:02).
-- [Brunnen] 1:18 – „Bielefeld gibt es so schöne … Brunnen“ – die Schwarze-Brunnen-Straße „hat keinen Brunnen“.
+- [Brunnen] 1:18 – „Oh, schöne Brunnenstraße, schöne Brunnenstraße. Aber die Brunnenstraße hat gar keinen Brunnen.“
 - [Ort] 1:26 – Dürkopp-Werke (früher Nähmaschinen), Backsteinbauten zu Wohnungen umgebaut; künstlicher Teich, derzeit leer.
 - [Gag] 2:12 – Zaubertrick mit Taschentuch misslingt; „Scheiße, ich hab Scheiße gesagt vor den Kindern.“
 - [Ort] 2:37 – „Geile Ampel … das ist hier Disco-Ampel“; Altstadt, Fußgängerzone, Altes Theater (früher Rathaus).
 - [Gag] 2:53 – Erfundene Stadtgeschichte: 1743 großer Skandal, weil „noch nie jemand ein Bild gemalt hat in 25 zu 9“.
-- [Ort] 3:23 – „Kaffeehaus“, weil „komplett eingekesselt“ (Wortwitz); gegenüber der Mirabellenplatz – benannt nach einer Hündin namens Mirabelle, Baum 400 Jahre alt.
+- [Ort] 3:23 – Kachelhaus mit Meißner Kacheln: „Das Haus ist komplett eingekachelt, deswegen heißt es Kachelhaus. Wer hätte es gedacht?“ Gegenüber liegt der Mirabellenplatz mit seinem 400 Jahre alten Mirabellenbaum. Wortspiel zum Namen: „Weil da eine Mira war und die den ganzen Tag nur rumgebellt ist.“
 - [Gag] 3:47 – „Magst du gerne Mirabellen?“; die Früchte sehen aus „wie die Pflanze von Super Mario“.
-- [Gag] 4:03 – Melle gibt Gesangsunterricht: Korken zwischen die Zähne, dreimal „USA“ sagen.
+- [Gag] 4:03 – Melle gibt Gesangsunterricht: Korken zwischen die Zähne, dann dreimal hintereinander die Vokale aufsagen. „Bevor man richtig singen kann, muss man erst mal richtig artikulieren können.“
 - [Mechanik] 4:47 – Full-HD-Hymne mit Melle: „Wir sind in Bielefeld und streamen Full HD“.
 - [Gag] 5:49 – Zeitungsmeldung: Ein Mann aus Bielefeld bekommt täglich Essen geliefert, das er nicht bestellt hat; Pizzerien rufen inzwischen vorher an.
 - [Ort] 6:45 – Jahnplatz, „das Zentrum von Bielefeld“; ein „Komparse“ ruft „Ich will nicht interviewt werden“.
-- [Gag] 7:09 – Passant: „Sie sind die allererste Person, die uns offensiv anspricht“; Adams Mütze hat noch das Etikett dran.
-- [Gag] 7:50 – Verwechslung: Eine Frau mit Tennisschläger wird für eine gebuchte Komparsin gehalten – „Sie wissen gar nichts von uns – Missverständnis.“
-- [Gag] 8:35 – Chatfrage, was hinter dem Bauzaun ist: Das sei das Ende von Bielefeld; dahinter das neue Einkaufszentrum Lumen.
+- [Gag] 7:09 – Nach lauter schweigenden „Komparsen“ kommt eine Passantin von selbst auf Adam zu. Er staunt: „Sie sind die allererste Person, die uns offensiv anspricht.“ Sie befreit seine Mütze vom Plastik-Etikett, das er laut Komplettaufzeichnung seit einem Jahr daran hatte. Adam: „Vielen lieben Dank, weil ich wusste, dass ich damit sehr unseriös aussah.“
+- [Gag] 7:50 – Telefonstreich: Im Fenster über einem Sportgeschäft hantiert eine Frau mit Tennisschlägern, also ruft Adam dort an: „Ich hätte gern die Frau mit den Tennisschlägern gesprochen.“ Es meldet sich ein Mann: „Aber Sie sind jetzt nicht die Dame mit den Tennisschlägern, oder?“ Gleich danach hält Adam einen Passanten für einen gebuchten Komparsen: „Sie wissen gar nichts von uns. Sorry, Missverständnis.“
+- [Gag] 8:35 – Chatfrage, was hinter dem Bauzaun ist: Nur Fassade, „da endet Bielefeld“. Rechts daneben steht das neue Einkaufszentrum Loom.
 - [Brunnen] 9:00 – „Ein witziger Brunnen – schade, dass er aus ist.“
 - [Gag] 9:28 – Verschwörung: Am Hauptbahnhof steht nicht „Hauptbahnhof“, sondern Werbung für die Seidensticker-Halle.
 - [Gag] 9:44 – Das „Bielefelder Dohlen-Problem“: Seit zwei Dohlen in den 60ern aus der Uni ausgebüxt seien, verdrängen sie die Tauben – stehen aber unter Naturschutz.
 - [Mechanik] 11:04 – Melle singt im Bus die eingegangenen Spenden vor („Hey Big Spender“).
-- [Mechanik] 12:31 – Große Spende von 313 Euro (Spendername im Transkript unklar) mit dem Wunsch „Ausland mit Malte“.
-- [Ort] 12:46 – Universität Bielefeld, sieht aus „wie ein Raumschiff“; Treppe ins Nichts (14:04); See, auf dem manchmal Kanu gefahren wird (15:00).
+- [Mechanik] 12:31 – Spende von Holger K. über 33 Euro mit dem Wunsch „Ausland mit Malte“.
+- [Ort] 12:46 – Universität Bielefeld, sieht aus „wie ein Raumschiff“; Treppe ins Nichts (14:04); Hallenbad mitten in der Uni (15:00): „Hier schwimmen auch manchmal Leute und die anderen essen dann hier.“ Manchmal wird darin sogar Kanu gefahren.
 - [Fakt] 12:55 – Sketch mit einem Verschwörungsprofessor („Professor Eduard“), Zahlenmystik zum Uni-Gebäude [kein Gag, politische Anspielungen].
-- [Gag] 14:36 – „Spontane Theateraufführung“ der „Gruppe der Unsichtbaren“; Truman-Show-Anspielung: „Der Zugriff auf die Welt ist nicht erlaubt.“
+- [Gag] 14:36 – „Spontane Theateraufführung“ der „Gruppe der Unsichtbaren“; an einem Info-Terminal der Uni ist ausgerechnet der verlinkte Uni-Kanal gesperrt: „Ihr setzt einen Link zu eurem eigenen YouTube-Kanal und dann darf man da nicht draufgehen.“
 - [Gag] 15:29 – „Das Motto dieser CeBIT ist Bielefeld.“
-- [Mechanik] 16:12 – Meister Proper spendet 250 Euro; zu seinen Ehren gibt es „ab nächster Woche“ einen Judo-Kurs auf dem Uni-Gelände (Spendenwunsch-Gag).
+- [Mechanik] 16:12 – Meister Proper spendet 250 Euro; zu seinen Ehren gibt es „ab nächster Woche“ einen Jodelkurs auf dem Uni-Gelände, der gleich einer Passantin angeboten wird. Auf die Frage, zu wessen Ehren, heißt es: „Von Meister Proper. Keine Ahnung, was das ist.“ Er habe aber 250 Euro gespendet, „damit wir diesen Kurs aufbauen können“.
 - [Mechanik] 16:43 – „Die Eskalation nimmt diesmal hohe Ausmaße an“: Stream-Verlängerung mit weiteren Gesangseinlagen.
 - [Gag] 18:11 – Outro: „Das war SkylineTV live aus Bielefeld mit Melle – abonniere, um Adam in anderen Orten zu sehen, die es wirklich [gibt].“
 - [Idee] Level „Bielefeld“: Stadt existiert nur aus Kulissen und Komparsen mit Nummern („Komparse 23“, „Gruppe 2“); Chatzeile „Bielefeld gibt's doch gar nicht“.
@@ -294,7 +294,7 @@ Kurzinhalt: 15-minütige Zusammenfassung des Malente-Streams (siehe komplette Au
 - [Fakt] 8:26 – Luftballon hochhalten „habe ich früher in meiner Kindheit immer gespielt“.
 - [Gag] 8:41 – Fake-Überraschungsei enthält Spülmaschinentabs-artigen Inhalt; Mädchen-Ü-Ei mit „Power Girls“-Figur und Gewinncode.
 - [Mechanik] 9:40 – Flederball mit fünf Punkten Vorsprung für den Gegner; Ballon „dient zusätzlicher Irritation“.
-- [Fakt] 10:20 – Rekord-Einzelspende: 500 Euro von Zuschauer Tim (Transkript „Tim Wu Hongbo“) ermöglichen den Stream in London.
+- [Fakt] 10:20 – Rekord-Einzelspende: 500 Euro von Zuschauer Tim „Wawambo“ (Transkript „Tim Wu Hongbo“) ermöglichen den Stream in London, wo er eine Woche später der Guide ist.
 - [Gag] 10:54 – Weil Adam Tim nicht vor Ort umarmen kann, „stellt er sich den Ball als Tim vor“.
 - [Gag] 11:42 – Chat: „Warum steht im dunklen Bereich der Halle ein kleines Mädchen im weißen Kleid?“
 - [Mechanik] 11:59 – Frisbee-Wette: 100 Euro, wenn Adam von der gelben Linie in den Eimer trifft (er will nur 1,50 Euro), je zehn Versuche – Treffer („Tor, Tor, Tor“).
@@ -318,8 +318,8 @@ Kurzinhalt: Zusammenfassung des Auslandsstreams vom 8.3.2018 aus London-Camden T
 - [Ort] 9:43 – Mit Taxi und Bus zur Station King's Cross; Foto beim „Hogwarts Express“ (Harry Potter, 11:05).
 - [Mechanik] 11:25 – Chat (Patrick): „Holt euch bitte die Oyster Card.“
 - [Ort] 11:48 – Fahrt im Doppeldeckerbus.
-- [Gag] 14:51 – Chat-Aufforderung „Spring rein!“.
-- [Fakt] 18:04 – Long Island Ice Tea in der Bar, Preis ca. 25,5 (Pfund) – Adam entsetzt.
+- [Gag] 14:51 – Vor dem Fenster einer Londoner Bar mit Bällebad für Erwachsene feuern Adam und Tim die Leute drinnen an: „spring rein“.
+- [Fakt] 18:04 – Zwei Cocktails, ein Long Island Iced Tea und ein Old Fashioned, kosten in der Londoner Bar zusammen 25 Pfund – Adam ist entsetzt.
 - [Ort] 18:31 – LEGO-Skyline von London (Architektur-Set), „das ist London, das passt“; recht teuer.
 - [Gag] 20:34 – Outro: „Adam ist jeden Donnerstagabend live woanders, auch im Ausland – abonniere den Kanal und drücke auf das Glocken-Symbol.“
 - [Idee] London-Level mit Doppeldeckerbus, Oyster Card als Sammelobjekt und Hogwarts-Express-Fotospot; Navi-Stimmen auch auf Englisch.
@@ -331,44 +331,44 @@ Kurzinhalt: Zusammenfassung des Streams vom 15.3.2018 aus Ingolstadt („Autosta
 - [Person] 0:16 – Guide ist Zuschauer und Moderator Malte, Jurist; trägt heute Kontaktlinsen statt Brille, eine verrutscht (Stärken −0,75 und −1,25).
 - [Mechanik] 0:38 – Adams Lautsprecher: künstliche Assistentin sagt die Zuschauerzahl an, Zuschauer lassen über die Homepage sofort Nachrichten vorlesen.
 - [Gag] 1:03 – Kassandra: „Hallo, ich bin es wieder, Fräulein Kassandra … ich bin eine von Adam programmierte und zugelassene nach § 53 des Eskalationsgesetzes.“
-- [Gag] 1:22 – Öffentliches Klohäuschen: kein Wechselgeld, man muss passend zahlen.
-- [Gag] 1:29 – Treffpunkt-Panne: Adam stand eine halbe Stunde vorher am vereinbarten Parkplatz – „und wisst ihr, wer nicht da war?“; eigentlich sollte es am „Alten Volksfestplatz“ losgehen.
-- [Gag] 1:53 – Chat: „Bleibt mal weg von den Polizeiautos, das endet nicht gut.“
-- [Mechanik] 2:02 – Malte behauptet, in Ingolstadt lebten fast nur Zugezogene; Spiel: Adam rät bei Passanten, ob sie zugezogen oder einheimisch sind (Trefferquote „ein Drittel“, 11:49).
-- [Fakt] 2:19 – Eine Stunde im Café, kein anderer Gast; mit Trinkgeld 7 Euro für ein (natürlich veganes) Getränk.
+- [Gag] 1:22 – Das öffentliche Klohäuschen ist gratis, nimmt aber laut Aufschrift nur bestimmte Münzen und gibt kein Wechselgeld. Folgerung: „Also man muss die 0 Euro exakt bezahlen.“
+- [Gag] 1:29 – Treffpunkt-Panne: Malte und Kameramann Eisdragon warten am vereinbarten Parkplatz, „und wisst ihr, wer nicht da war? Adam.“ Der stand eine halbe Stunde zu früh auf dem falschen Platz, war stolz auf sein Timing und „wunderte ich mich, wo ihr seid“. Verwechselt wurden Festplatz und alter Volksfestplatz.
+- [Gag] 1:53 – Chat: „Bleib mal weg von den Polizei-Autos, das endet nicht gut“. Unschuldige Antwort: „Ach, hatten wir schon jemals Ärger mit der Polizei bei SkylineTV live? Ich glaub nicht.“
+- [Mechanik] 2:02 – Malte behauptet, in Ingolstadt lebten fast nur Zugezogene; Spiel: Malte muss bei Passanten raten, ob sie zugezogen oder einheimisch sind (Trefferquote „ein Drittel“, 11:49).
+- [Fakt] 2:19 – Eine Stunde im Café, kein anderer Gast; mit Trinkgeld 7 Euro für einen kleinen Salat und einen „natürlich veganen Drink“. Begründung, offenbar ironisch: „Ich kann jetzt sonst nirgendwo anders einen Salat essen. Dafür gehe ich halt in ein veganes Café.“
 - [Mechanik] 2:26 – Chatfrage des Abends: Unterschied zwischen Landmilch und Weidemilch; Auflösung: Für das Weidemilch-Siegel müssen Kühe mindestens 120 Tage je sechs Stunden auf der Weide sein (4:36).
 - [Gag] 3:07 – Sprachnachricht: „Ich möchte ein Spiel spielen.“
 - [Gag] 3:35 – „Es gibt öfters in Streams den Vorfall, dass man in eine falsche Bude kommt – ich finde, das gehört eindeutig dazu.“
-- [Gag] 4:18 – Passantin aus Polen spricht so bayerisch, dass sie für einheimisch gehalten wird.
+- [Gag] 4:18 – Passantin aus Polen lebt seit 30 Jahren in Ingolstadt. Adam staunt: „ihr Deutsch, das klingt schon ziemlich bayerisch“.
 - [Ort] 4:27 – Apotheke laut Malte angeblich „1837 als allererste Apotheke in Bayern“ errichtet (wird angezweifelt).
 - [Ort] 5:05 – Burger-Restaurant Hans im Glück.
 - [Gag] 5:39 – Mobilfunk-Werbeparodie mit „100 Gigabyte gratis“ und Widerruf: „Ich muss noch mal kurz sagen, dass das alles scheiße ist … ich werde dafür bezahlt“ [Marke, kein Werbe-Gag].
-- [Ort] 6:10 – Audi-Betriebskrankenkasse, Rathaus, Spielplatz („die Schaukeln sind heute niedriger“).
-- [Gag] 7:10 – Kassandra liest eine Werbeparodie auf einen Audi-Finanzdienst vor (Rendite „bis zu 5,3“) [Marke, kein Werbe-Gag].
-- [Gag] 8:05 – „Die sinnloseste Absperrung in Ingolstadt“: angeblich zweimal fast abgebaut, aber in der Kette lebten 33 Krötenarten – „was du jetzt machst, ist Tierquälerei und wird angezeigt nach § 44“. Wettstreit: Wer steht länger auf der Kette (25 Sekunden).
+- [Ort] 6:10 – Audi-Betriebskrankenkasse, dazu Maltes Erklärung fürs Rathaus: Wer hineinging, bekam eine Frage gestellt, und weil niemand sie beantworten konnte, „haben sie geraten. Deshalb das Rathaus.“ Auf dem Spielplatz wird über zu niedrige Rutschen geklagt: „Wie heißen die Dinger, wo man so schaukeln, sind auch immer niedriger.“ – „Genau, das ist eine Schaukel.“
+- [Gag] 7:10 – Malte spielt vor der Audi-Bank den Werbesprecher: „Renditen von bis zu 5,3 Audis“, nach 30 Jahren seien es schon über acht Audis. Adam: „Das überzeugt mich jetzt nicht so ganz, weil ich brauche doch nur ein Audi.“ Erst der versprochene Kurze zum Vertragsabschluss überzeugt ihn. [Marke, kein Werbe-Gag].
+- [Gag] 8:05 – „Die sinnloseste Absperrung in Ingolstadt“: angeblich zweimal fast abgebaut, aber in der Kette lebten 33 Krötenarten – „was du jetzt machst, ist Tierquälerei und wird angezeigt nach § 44“. Wettstreit: Wer steht länger auf der Kette (Bestzeit 4,2 Sekunden).
 - [Ort] 9:03 – Am Ufer der Donau: „spielt Adam mit seinem Leben“.
 - [Mechanik] 9:11 – Spiel: Jeder hat zehn Versuche, Insassen vorbeifahrender Autos zuzuwinken und zum Hupen zu bringen; wer die meisten Huper kassiert, gewinnt.
 - [Mechanik] 10:33 – Full-HD-Hymne „Wir sind in Ingolstadt und streamen in Full HD“.
-- [Gag] 11:21 – Sprachnachrichten-Witz: „Treffen sich zwei … fragt die eine: Warst du im Urlaub? Du bist so braun.“ (in Potsdam als Unterhosen-Witz wiederholt).
-- [Mechanik] 11:58 – Als Preis für richtig erratene Einheimische gibt es südafrikanische Rand; 20-Rand-Schein: vorne Nelson Mandela, hinten ein Tier (12:18).
+- [Gag] 11:21 – Sprachnachrichten-Witz: Treffen sich zwei Unterhosen. Fragt die eine: „warst du im Urlaub? Du bist so braun.“ (in Potsdam wiederholt)
+- [Mechanik] 11:58 – Trostpreis im Ratespiel: Wer falsch eingeschätzt wird, bekommt südafrikanische Rand. Adam erklärt den Schein (12:18): „vorne ist Nelson Mandela drauf und hinten eine ausgestorbene Tierart.“ – „Wow, der Elefant.“ – „Oh, den gibt's aber noch.“
 - [Gag] 12:09 – Standardfrage an Passanten: „Mögt ihr gerne Äpfel?“
 - [Gag] 12:57 – Sprachnachricht mit „666“-Schulwitz.
-- [Fakt] 13:07 – „Audi-Döner“ in der Stadt.
-- [Mechanik] 13:43 – Lauf-Spiel von einer Seite zur anderen mit Zeitmessung (11,78 Sekunden).
+- [Fakt] 13:07 – Der „Audi-Döner“ ist der Döner aus der Werkskantine, den es dort immer gibt. Ein Mitarbeiter hat in Ingolstadt nur den gegessen und urteilt: „Dortmund ist besser, der Döner.“
+- [Mechanik] 13:43 – „Das Spiel heißt DDR. Und man muss einfach von der einen Seite zur anderen.“ Dazwischen ist der Boden Lava. Gestoppt werden 11,78, 8,50, 6,98 und 10,2 Sekunden.
 - [Gag] 13:58 – Sprachnachricht: „Du mit deiner Michael-Kessler-Nase!“
 - [Ort] 15:23 – Saturn Arena (Eishockey-Arena, 21:28).
 - [Fakt] 15:37 – „Frankenstein hat hier studiert“ (Ingolstadt als Frankenstein-Ort).
-- [Gag] 16:58 – Sprachnachricht: „200 Zuschauer sind eindeutig viel zu wenig dafür, dass es drei innovative Moderatoren sind.“
-- [Gag] 17:46 – Kassandra: Alle wollen HD – „ich bin lieber nackt“.
-- [Mechanik] 18:09 – Adam hat sich „die Idee zur Brust genommen, die ich schon seit langem habe“: eine Universalfernbedienung, um Fernseher in Läden umzuschalten; Batterien fehlen.
-- [Person] 18:24 – Mister Monster Jam meldet sich per Sprachnachricht, er stehe mit rotem VW draußen.
+- [Gag] 16:58 – Ein Passant bekommt das Mikrofon und wirbt gleich für den Kanal: „200 Zuschauer sind eindeutig viel zu wenig dafür, dass es drei innovative Moderatoren sind und einer davon die Kamera halten muss.“ Er wird sofort befördert: „Du bist Moderator geworden! Ist ein Upgrade, ne?“ Mit Einschränkung: „Wahrscheinlich noch Praktikant, unbezahlt, wir wissen nicht.“
+- [Gag] 17:46 – Kassandra über den SkylineTV-Pulli: „Alle wollen so einen Hoodie haben. Ich nicht.“ Warum nicht? „Weil ich bin lieber nackt. Jetzt auch gerade.“ Adam streng: „Zieh dir was Warmes an.“ – „Okay, dann hätte ich gerne einen SkylineTV-Hut.“
+- [Mechanik] 18:09 – Adam hat sich „die Idee zur Brust genommen, die ich schon seit langem habe“: eine Universalfernbedienung, um Fernseher in Läden umzuschalten; Batterien fehlen: „Vier von den kleinen, die habe ich zu Hause, weil ich sie versehentlich bestellt habe“.
+- [Person] 18:24 – Mister Monster Jam lockt die beiden mit einer Nachricht in den Park, er stehe dort mit rotem VW. Es ist ein Streich (19:26): „ich glaube, er hat uns verarscht.“ Am Ende (23:28) schickt er ein „offizielles Sorry“ für den Prank.
 - [Fakt] 18:58 – Malte zeigt das SkylineTV-live-Wiki: riesige Episodenliste, viele Streams mit Artikeln (Berlin, München, Oktoberfest), gepflegt u. a. von Malte.
-- [Gag] 19:45 – Sprachnachricht: „Malte ist auch süß ohne seine Brille, frag ihn, ob er heute Abend Zeit hat.“
-- [Gag] 19:54 – Chatfrage: „Warum lauft ihr nicht mal vorwärts?“ – Adam: „Warum laufen Leute rückwärts?“ (Kameramann läuft rückwärts).
-- [Gag] 20:26 – Ein Hubschrauber kreist über ihnen („die haben doch Infrarot“) – „ich krieg tatsächlich ein bisschen Angst“; 21:31: „30 Minuten durch die Pampa gelaufen, verfolgt durch den Helikopter“.
-- [Ort] 21:40 – Taxi zum Audi Forum; dort arbeitet Lukas in einem unabhängigen Kino; Belohnung 20 südafrikanische Rand.
+- [Gag] 19:45 – Kassandra beschwert sich, weil Adam sie nicht so helle fand. Er: „Ja, weil einerseits deine Grammatik furchtbar ist und zweitens machst du dich einfach an jeden ran.“ Sie liefert sofort den Beweis: „Malte ist auch ein Süßer ohne seine Brille. Frag ihn, ob er heute Abend Zeit hat.“ Malte hat leider schon was vor: „Ich bin heute Abend bei SkylineTV live.“
+- [Gag] 19:54 – Bimbam fragt: „warum geht ihr nicht mal eine Weile rückwärts und lässt den Cam vorwärts laufen?“ Sie probieren es aus und stutzen: „Warum laufen Leute rückwärts? Ach so, weil sie uns filmen müssen.“
+- [Gag] 20:26 – Ein Hubschrauber kreist über ihnen („die haben doch Infrarot“) – „ich krieg tatsächlich ein bisschen Angst“; 21:31, auf die Zuschauerfrage, ob noch was passiert: „Wir gucken uns jetzt diese Autos an, für die wir 30 Minuten durch die Pampa gelaufen sind. Verfolgt wurden durch ein Helikopter.“
+- [Ort] 21:40 – Taxi zum Audi Forum; dort arbeitet Lukas in einem unabhängigen Kino; versprochen hat Adam ihm 20 südafrikanische Rand, er hat aber nur noch einen Schein über 200 (23:21): „wechseln kann ich leider nicht“. – „Also, wenn du willst, kannst du auch die 200 haben.“
 - [Gag] 22:06 – Adam fragt den Taxifahrer nach zwei AAA-Batterien.
-- [Gag] 22:36 – Muss man beim Audi-Vorstellungsgespräch den Autoschlüssel zeigen? Adam ist „passionierter Bahnfahrer“; Sorge, dass ein neues Auto vom Werk wieder eingesammelt wird („Zettel an die Windschutzscheibe kleben“).
+- [Gag] 22:36 – Muss man beim Audi-Vorstellungsgespräch den Autoschlüssel zeigen? Und was, wenn man dort sagt, „dass man so passionierter Bahnfahrer ist und Autofahren absolut nicht leiden kann“? – „es ist hier auch ein Bahnhof im Werk. Also ist das gar kein Problem.“ Sorge, dass ein neues Auto vom Werk wieder eingesammelt wird („Zettel an die Windschutzscheibe kleben“).
 - [Gag] 23:53 – Outro: „Abonniere oder spende auf skylinetv.live dein erstgeborenes Baby, um Adam jeden Donnerstag live woanders erleben zu können.“
 - [Idee] Minispiel „Hup-Challenge“: Autos zuwinken, Hupen zählen; Minispiel „Zugezogen oder einheimisch?“ mit Rand als Belohnung.
 - [Idee] Weltobjekt Universalfernbedienung: schaltet Fernseher in Schaufenstern um (z. B. Menü auf Griechisch).
@@ -377,27 +377,27 @@ Kurzinhalt: Zusammenfassung des Streams vom 15.3.2018 aus Ingolstadt („Autosta
 https://youtu.be/00_TUR7pJ64
 Kurzinhalt: Zusammenfassung des improvisierten Streams vom 22.3.2018 aus Potsdam: Hamburg mit Holger K. (Gewinner der Abstimmung) klappte nicht, Kameramann Tom kam zu spät. Adam und Guide Svenja ziehen durch die Innenstadt, neue Sprachassistentin Veronika, Universalfernbedienung, Fahrt zum Filmpark Babelsberg und Besuch der Kneipe „Hohle Birne“.
 - [Person] 0:05 – Kameramann Tom verspätet sich; Adam und Guide Svenja halten die Kamera abwechselnd („ein bisschen improvisiert“).
-- [Mechanik] 0:36 – Abgestimmt wurde für Hamburg mit Holger K. (Altstadt/Neustadt), das ging nicht; Adam hat die Spender angeschrieben. Zuschauer sollen raten, wo er stattdessen ist („Bayern, NRW, Niedersachsen, Brandenburg oder sonst irgendwo“).
+- [Mechanik] 0:36 – Abgestimmt wurde für Hamburg mit Holger K. (Altstadt/Neustadt), das ging nicht; Adam hat die Spender angeschrieben. Zuschauer sollen raten, wo er stattdessen ist („Bayern, Nordrhein-Westfalen, Niedersachsen, Brandenburg oder sonst irgendwo“). Helfen könne er dabei nicht: „Ich weiß es ja nicht, ihr müsst ja immer noch Tipps abgeben.“
 - [Ort] 1:01 – Skaterpark mit vielen Graffitis.
 - [Mechanik] 1:08 – Adam stellt seine neue Sprachassistentin Veronika vor (= Weronika), die den Chat vorliest und kleine Dialoge führen kann.
 - [Gag] 2:08 – Buchhandlung „Das internationale Buch“ – „klingt so, als hätten sie nur ein Buch“.
 - [Fakt] 2:37 – Adam hat „immer viele Geschäftskonzepte“ und möchte in die Gastronomie (Döner-Laden-Idee).
-- [Mechanik] 4:15 – Visitenkarten-Tausch: Adam bekommt eine Karte der Goldschmiede im Hofgarten; später Tausch mit Matthias (10:36).
-- [Person] 5:04 – Kameramann Tom und Zuschauerin Julia stoßen dazu; „wir spielen seit Jahren Verstecken“.
+- [Mechanik] 4:15 – Visitenkarten-Tausch: Adam nimmt sich eine Karte der Goldschmiede im Hof und packt dafür eigene in deren Kartenhalter; später Tausch mit Matthias (10:36).
+- [Person] 5:04 – Kameramann Tom und Zuschauerin Julia stoßen dazu; „Hallo Adam, warum versteckst du dich denn hier?“ Aus Toms Verspätung wird ein Spiel: „Wir spielen seit Jahren Verstecken. Und es war heute eine große Freude, weil heute ging es echt lange.“
 - [Gag] 5:54 – Klassiker an Julia: „Magst du gerne Äpfel?“ – „nur die roten“; Diskussion „ein Apfel ersetzt eine ganze Mahlzeit“, Apfelessig als Haushaltsmittel.
 - [Gag] 6:45 – Frage nach der Lieblingsfarbe: „Das sind so elementare Sachen, dass ich sie gerne doppelt und dreifach frage“ (Lila, Blau).
-- [Gag] 7:23 – Party-Popper als „große Kanone“; „Party Pop – ich glaube, das ist eine Abkürzung für Meister Proper“.
+- [Gag] 7:23 – Party-Popper als „große Kanone“; „Party Popper, ich glaub das ist ne Abkürzung für Meister Proper“. Nach der großen Ankündigung zündet sie nicht, also fragt Adam in einem Laden: „Wir kriegen die Party-Konfetti-Kanone nicht abgeschossen. Hat der jemand vielleicht Ahnung von?“
 - [Gag] 8:43 – Nach dem Konfetti: Visitenkarte hinterlassen, „wie asozial ist das auf einer Skala von 1 bis 10?“ – „Ich habe jemanden beauftragt, Karten auszuteilen, leider hat er versagt.“
 - [Fakt] 9:10 – Julia friert, Adam leiht ihr seine Handschuhe.
 - [Mechanik] 9:57 – Universalfernbedienung: Beim ersten Fernseher Glück – Menüsprache auf Griechisch gestellt; Codes 911 und 976 klappen bei einem anderen Gerät nicht (12:08).
 - [Gag] 12:51 – Sprachnachricht: „Treffen sich zwei Unterhosen, fragt die eine: Warst du im Urlaub? Du bist so braun.“
 - [Ort] 13:33 – Filmpark Babelsberg: keine Drehgenehmigung, der Park hat zu.
 - [Gag] 14:22 – Adam ruft in der Kneipe „Hohle Birne“ an: „Am Telefon war eine hohle Birne – und damit meine ich den Laden.“
-- [Gag] 15:17 – Sprachnachricht „Ich will ein Kind von dir“ direkt gefolgt von der Navi-Ansage „dem Straßenverlauf 30 Kilometer folgen“.
-- [Ort] 16:05 – Hohle Birne: erst heißt es, es sei nichts los; dann kommt der Inhaber, langes Gespräch über Babelsberg, den Sandmann und seinen Freund Frank Zander.
+- [Gag] 15:17 – Im Auto folgen sie laut Komplettaufzeichnung nicht nur dem Navi, sondern auch den Durchsagen der Zuschauer. Auf „Svenja, ich will ein Kind von dir.“ folgt „Achtung, Straßenverlauf, 30 Kilometer folgen.“, und das ginge direkt auf die Autobahn A10. Zuschauer Rudi Buddeln zählt mit: „noch 29,995 Kilometer“. Antwort: „Ja, danke fürs Zählen.“
+- [Ort] 16:05 – Hohle Birne: erst heißt es, es sei nichts los; dann kommt der Inhaber, langes Gespräch über Babelsberg, seine Zeit als Stuntman und seinen Freund Frank Zander. Der Name kommt laut Wirt von einem hohlen Birnbaum hinten im Biergarten: „Deswegen heißt es hohle Birne.“
 - [Fakt] 18:00 – „Obwohl ich jeden Donnerstag vier Stunden in der Kälte rumrenne, werde ich nicht krank“; Svenja hatte letzte Woche Grippe.
-- [Gag] 19:30 – Adam fragt nach einem Paket mit seltenen Biersorten – „ich frage für meinen Freund“.
-- [Fakt] 20:49 – Kneipengeschichte: Ein Freund des Wirts ist vor Lachen vom Hocker gefallen.
+- [Gag] 19:30 – Ein Zuschauer fragt den Wirt über Adams Lautsprecher, ob er auch Pakete mit seltenen Biersorten verschickt: „Ich frage für meinen Freund.“ Der Wirt antwortet der Box: „Ja, schönen Gruß an deinen Freund. Guck mal ins Internet rein.“
+- [Fakt] 20:49 – Frage an den Wirt: „Was war die größte Eskalation im Laden?“ Ein Gast fiel vor Lachen vom Hocker, der Wirt wollte ihn rausschmeißen: „Ich dachte, der ist besoffen vom Hocker her gefallen.“ – „Ach so, der hat sich einfach nur totgelacht.“ Seitdem sind die beiden befreundet.
 - [Mechanik] 21:13 – Spende „für die Rentenkasse“ des Wirts.
 - [Gag] 21:44 – Outro: „Das war SkylineTV live aus Potsdam, etwas improvisiert … abonniere, um jeden Donnerstagabend an einem anderen Ort live dabei zu sein.“
 - [Idee] Stimmen-Roster für das Navi: Fräulein Kassandra, Veronika/Weronika und „der Macho-Typ“ – jeweils mit eigener Persönlichkeit; Sprachnachricht „Ich will ein Kind von dir“ als seltene Zufallsdurchsage.

@@ -7,32 +7,32 @@ Kurzinhalt: SkylineTV LIVE aus Hamburg mit Gast Holger K. (Holger Kreymeier, „
 ### Teil 1 (0:00:00 – ca. 0:40:10)
 - [Gag] 0:00:00 – Begrüßung „Hey Party People! 18 Uhr, es ist Donnerstag“, erste Sendung nach der Zeitumstellung – ab jetzt länger hell; „Mein Name ist Adam, ich bin jeden Donnerstag zwischen 18 und 22 Uhr in einer anderen Stadt.“
 - [Mechanik] 0:00:20 – Die Zuschauer haben nicht nur für Hamburg abgestimmt, sondern auch dafür, dass der „Lebemann Holger K.“ wieder dabei ist (Gast per Abstimmung); Hamburg-Termin war schon letzte Woche geplant, mit Spendern abgesprochen.
-- [Person] 0:00:26 – CF ist noch nicht im Ohr, weil er Adam eine vergessene Powerbank bringt (Adam hatte Gepäck bei ihm gelassen, „um Hotelkosten zu sparen“); 0:30:34 CF kommt kurz vorbei, bringt sogar zwei Powerbanks („damit können wir zwölf Stunden durchziehen“), lehnt Taxigeld ab und darf selbst nicht ins Bild: „für mich wurde nicht gewartet … nur für den, für den gestimmt wurde“.
+- [Person] 0:00:26 – CF ist noch nicht im Ohr, weil er Adam eine vergessene Powerbank bringt (Adam hatte Gepäck bei ihm gelassen, „um Hotelkosten zu sparen“); 0:30:34 CF kommt kurz vorbei, bringt sogar zwei Powerbanks („damit können wir zwölf Stunden durchziehen“), lehnt Taxigeld ab und darf selbst nicht ins Bild: „für mich wurde nicht gewotet … nur für den, für den gestimmt wurde“.
 - [Fakt] 0:00:40 – „Ich habe doch immer zwölf Jobs. Ich habe hier die ganze Technik und alles.“ Homepage gehostet von QS4U; Kamera „unser MG Chris“.
 - [Person] 0:01:18 – Passant (stellt sich als aus Venezuela stammend vor) diskutiert über Kapitalismus, empfiehlt Adam „Das Kapital“ (drei Bände) und ein Buch über Wetter; „Bildungsfernsehen“ – „ein Literaturformat“. Holger soll „Cutshare“ (Faust-Gruß) machen. [Politik – nur Fakt, kein Gag]
-- [Fakt] 0:03:08 – „Rein bei Sinsheim“ war für Adam eine nette, „nicht so kapitalistische“ Ortschaft; Leute wollen ihn öfter nach Nordkorea schicken, steht aber nicht in der Liste. [kein Gag]
+- [Fakt] 0:03:08 – Reihen bei Sinsheim, wo Adam selbst schon gestreamt hat, war für ihn eine nette, „nicht so kapitalistische“ Ortschaft; Leute wollen ihn öfter nach Nordkorea schicken, steht aber nicht in der Liste. [kein Gag]
 - [Ort] 0:07:46 – Mönckebergstraße („haben wir schon mal im Livestream abgegangen“), großer Elektronikmarkt (laut Adam größtes Elektronik-Kaufhaus Europas); überall Geschrei – „Weil Hamburg Bekloppte hat“ (Holger).
 - [Mechanik] 0:09:25 – Adams „Assistentin“: eine Bluetooth-Lautsprecherbox im Rucksack („Ratet mal, was in meinem Rucksack ist. Tick-Tack.“), die per Text-zu-Sprache Chat-Kommentare und Spenden durchsagt; erste Box musste er zurückschicken, weil sie die Verbindung zu spät aufbaute (mehrere Sekunden Verzögerung).
-- [Person] 0:10:24 – Vorstellung der Stimme: „Kassandra. – Ah, Frau Kassandra.“ – „Ich höre mich bereits aus Malente“; sie liest Kommentare von Bittersweet und Heiko Schlinge; mit „zwei anderen Stimmen kann man auch über Lautsprecherbox Durchsagen machen“; Kassandra: „Ich freue mich, wenn ich wieder durch den Lautsprecher schreien darf.“
-- [Gag] 0:11:02 – Durchsage-Running-Gag „Achtung, treffen sich zwei Unterhosen …“ – „Das kommt jedes Mal“ (wiederkehrender Zuschauerwitz über die Box). Viele Durchsagen beginnen mit „Achtung!“.
+- [Person] 0:10:24 – Vorstellung der Stimme: „Kassandra. – Ah, Frau Kassandra.“ – „Ich höre mich bereits aus Malente“; sie liest Kommentare von Bittersweet und Heiko; mit „zwei anderen Stimmen kann man auch über Lautsprecherbox Durchsagen machen“; Kassandra: „Ich freue mich, wenn ich wieder durch den Lautsprecher schreien darf.“
+- [Gag] 0:11:02 – Durchsage-Running-Gag „Achtung, treffen sich zwei Unterhosen …“ – „Das kommt jedes Mal.“ Urteil danach: „Das war ein Brüller, du.“ – „Vor allem, weil das jedes Mal kommt.“ (wiederkehrender Zuschauerwitz über die Box). Viele Durchsagen beginnen mit „Achtung!“.
 - [Fakt] 0:11:23 – Straßenmission mit Zeitschriftenständer: Adam sagt, er sei „Insider“ / wurde „infiltriert“, erklärt Regeln der Gemeinschaft (man spricht erst an, wenn jemand Interesse zeigt) und bietet sich scherzhaft als „Aussteigerberater“ an. [Religion – nur Fakt, kein Gag]
 - [Gag] 0:13:44 – „Achtung, jeder, der mir auf den Kopf fasst, kriegt 5 Euro.“ – „Das Angebot nimmt keiner an.“
-- [Person] 0:13:56 – Grüße von „Winterlandschaft“ (ruft laut Holger sonst bei Adam auf Holgers Kanal an).
-- [Fakt] 0:14:17 – „Hamburg hat eine sehr hohe Pollerdichte“, Frankfurter Bahnhofsviertel auch.
+- [Person] 0:13:56 – Grüße von „Winterlandschaft“ an Holger, der grüßt zurück: „Viele Grüße bis übernächsten Montag.“ Dann fragt er Adam: „Ist er bei dir auch immer dabei?“ – „Nö, gar nicht. Der ruft nur bei dir an, auf deinem YouTube-Kanal.“
+- [Fakt] 0:14:17 – Adam wäre fast über einen Poller gestolpert: „Hamburg hat eine sehr hohe Pollerdichte“. Das Frankfurter Bahnhofsviertel dagegen „hat eine hohe“ Pullerdichte (Wortspiel).
 - [Gag] 0:14:33 – Der „Piepser“ (Diebstahlsicherung) ist wieder dabei: Adam wollte einmal einen Pelz kaufen, Zuschauer rieten ab (obwohl Kunstpelz), die Verkäuferin gab ihm dann nur den Piepser; Test am Ladeneingang klappt nicht („vielleicht noch im Koffer“).
-- [Fakt] 0:15:27 – „Mit Hotels höre ich auf … Der Drops ist gelutscht“ (Hotelzimmer-Aktionen brachten wenig Zuschauer). „Achtung, Bounty Time“ – Holger hat kein Bounty dabei.
-- [Person] 0:16:07 – Vorstellung Holger K. Kreymeier: „Lebemann und Galionsfigur“ (so von seinen Zuschauern genannt), Portal massengeschmack.tv („eine Art Netflix, nur selbst gemacht“), Sendung „Fernsehkritik-TV“; Domain „war noch frei“. Neue Zuschauer kamen u. a. durch den „Amtskirchen-Stream“ (o. Ä.) dazu.
+- [Fakt] 0:15:27 – Offenbar Holger fragt, ob Adam alles „für die Quote“ mache. Im Gegenteil: „Die Leute schalten immer ab, wenn ich“ Blödsinn mache. Auch zerstörte Hotelzimmer brachten nicht mehr Zuschauer: „Nee, mit Hotels höre ich auf.“ … „Der Drops ist gelutscht.“ Dann die Durchsage „Achtung, Bounty Time“ (Holgers Riegel aus „Endlich Montag“), und keiner hat eins dabei. Dafür hätte man ja ins Studio kommen müssen, „Da gibt es auch die Bounty“. – „Man kann Bounty überall kaufen.“
+- [Person] 0:16:07 – Vorstellung Holger K. Kreymeier: „Lebemann und Galionsfigur“ (so von seinen Zuschauern genannt), Portal massengeschmack.tv („eine Art Netflix, nur selbst gemacht“), Sendung „Fernsehkritik-TV“; Domain „war noch frei“. Neue Zuschauer kamen u. a. durch den Emskirchen-Stream dazu.
 - [Fakt] 0:18:16 – Adam ist „Account-Sharer“: kauft Familien-Bundles (Netflix Ultra-HD, Spotify, Maxdome), kündigt Maxdome alle vier Wochen und bekommt dann ein Angebot für 2,88 €; hat Holger ein Netflix-Konto angeboten.
 - [Mechanik] 0:19:51 – Durchsage per Box: Werbung für Massengeschmack-Formate (MG Interaktiv, Netzprediger, Sprechplanet).
 - [Person] 0:20:02 – Fräulein Kassandra vs. Veronika: „Veronika ist die polnische Putze, die diesen polnischen Akzent hatte. Die war als Erstes.“ – „Man kann zwischen drei Stimmen auswählen und jede Woche assistiert mir auch immer eine andere Stimme.“ Holger: „Klingt für mich alle gleich.“
 - [Gag] 0:20:15 – Box-Durchsage: „Wo geht es hier zur Herbertstraße? … Es liegt in der Natur des Mannes …“ (Chatwitz).
-- [Ort] 0:20:25 – Kino-Event-Screening eines Spielberg-Films („Steven Screenberg“), Fragen an Wartende.
-- [Gag] 0:23:13 – Kamera-Kettenreaktion mit genervtem Passanten – „Das war Domino Day vom Feinsten.“ Adam sagt jedes Mal vorher: Er übernimmt die volle Verantwortung, Kameraleute sollen kuriose Reaktionen ruhig mitnehmen, er kann später schneiden.
+- [Ort] 0:20:25 – Vor einem Kino steht eine Schlange, Adam liest das Plakat vor: „Ready Player One Event Screening, was ist denn das?“ – „Screening von einem Kinofilm.“ – „Aber ihr wisst alle noch nicht“, welcher? – „Ready Player One.“ – „Achso“, das mache Sinn. „Was ist das?“ – „Ein Film.“ – „Von Steven Screenberg.“ Zweimal läuft er noch zurück, um nachzufragen. Beim dritten Mal heißt es, offenbar von Holger: „Nein, hör auf jetzt.“ – „Ja, okay. Ich will es ja nur vervollständigen.“ (0:22:22)
+- [Gag] 0:23:13 – Kamera-Kettenreaktion mit genervtem Passanten – „Das war Domino Day vom Feinsten.“ Dafür müsse der Mann Verständnis haben, mit dieser Erklärung hätte er gleich gesagt: „Entschuldigung, Entschuldigung, ich entspann mich jetzt mal.“ Adam sagt jedes Mal vorher: Er übernimmt die volle Verantwortung, Kameraleute sollen kuriose Reaktionen ruhig mitnehmen, er kann später schneiden.
 - [Ort] 0:22:26 – Fruchtgummiladen (Kette, „selbst Osnabrück hat einen“) – Box: „Man munkelt, Haribo möchte jetzt auch Gummibären verkaufen.“ Holger kauft „nach intensiver Kurzberatung“ rote Grütze.
-- [Gag] 0:25:13 – Papphaufen-Wunsch aus dem Chat: Adam macht eine „Umfrage zum Thema Müll rausbringen“ mit einem Mitarbeiter, der wortlos weggeht.
+- [Gag] 0:25:13 – Papphaufen-Wunsch aus dem Chat: Adam will erst klären, ob der Haufen Pappmüll ist, und tarnt das als „ganz kurze Umfrage zum Thema Müll rausbringen“. Der angesprochene Mann geht wortlos weg, Adam baut es sofort in die Frage ein: „Und wenn sie dann darüber informiert werden oder gefragt werden, dann laufen sie einfach weg, ohne ein Wort zu sagen.“ – „Ich glaube, der hat mich nicht mehr gehört.“
 - [Brunnen] 0:25:37 – Adam: „Ich habe nämlich den Zuschauern jetzt so langsam das mit den Brunnen abtrainiert. Und jetzt fordern sie nach wie vor, dass ich hier in Papphaufen springe.“
 - [Fakt] 0:25:43 – Jubiläum: „Vor einem Jahr gab es die erste reguläre Donnerstags-Live-Ausgabe. Und seitdem ununterbrochen jeden Donnerstag. Eigentlich müssen wir das feiern.“
-- [Gag] 0:27:24 – Aufkleber auf der Fruchtgummi-Tüte: Adam ruft beim Hersteller an, landet auf dem Anrufbeantworter (Bürozeiten vorbei) und spricht auf: „Warum ist da ein Aufkleber drauf?“ – Holger: „Die sind aber sehr lecker.“
+- [Gag] 0:27:24 – Auf Holgers Fruchtgummi-Tüte klebt ein Aufkleber, und Adam muss wissen, warum: „das sind halt Sachen, die beschäftigen mich sonst den ganzen Abend“. Er warnt Holger vor („zur not sagst du einfach kurz du gehörst nicht zu mir“) und ruft beim Hersteller an, wo nur noch das Band läuft. Also spricht er seine Frage höflich auf: „an sich schmecken ja die bärchen ganz gut aber warum ist dann aufkleber drauf“. Holger ruft dazwischen: „Die sind aber sehr lecker.“ Nach dem Tschüss horcht Adam noch einmal: „Hallo? Achso, ist ja keiner da.“ (0:29:30)
 - [Mechanik] 0:30:05 – Hinweis auf die „erste Station“ (Überraschung): „Teuer.“
 - [Fakt] 0:31:51 – Adams Technik-„Making-of“: Er beschriftet jedes Gerät (Powerbank 1 gekauft am 29.12.2017, drei weitere „wegen Südafrika“), macht für jeden Ladezyklus einen Punkt, um zu wissen, wann eine Bank „abkackt“; auch HDMI-Kabel haben Labels (Hinweis von Ice Dragon).
 - [Ort] 0:32:41 – Holger: Früher war hier ein Plattenladen „Sonnenberg“ (seine Kindheit); Europapassage (strenges Sicherheitspersonal, keine Drehgenehmigung); Petrikirche (bis aufs Dach begehbar); Rathaus („unser wunderschönes Rathaus“). Holger über den neuen Bürgermeister („ein bisschen blass“) [Politik – nur Fakt].
@@ -40,15 +40,15 @@ Kurzinhalt: SkylineTV LIVE aus Hamburg mit Gast Holger K. (Holger Kreymeier, „
 - [Gag] 0:34:54 – „Zeit-Sushi“: Restaurant, in dem nach 30/60 Minuten abgerechnet wird – Adams Fantasie von kleinen Türstehern, die einen „mit Tai Chi“ hinausschieben.
 - [Fakt] 0:35:36 – Adam geht immer etwas langsamer, damit der Kameramann den Gast voll im Bild hat („Angewohnheit, Tick von mir“).
 - [Ort] 0:35:48 – HSV-Fanshop; Holger zum drohenden Abstieg in die zweite Liga.
-- [Gag] 0:37:31 – Chat: „Habt ihr diesmal keine Bodega dabei?“ – heute „harmloser Teil der Stadt“. 0:37:56 Heiko Schlinge: „Tesla Björn“ hatte über 500 Zuschauer, obwohl er nur einen anderen E-Wagen geladen hat – Adam: „Ich freue mich immer, wenn andere ganz viele Zuschauer haben.“
-- [Gag] 0:38:23 – Box-Durchsagen: Holger und Adam sollen ein Hamburg-Volkslied über die Reeperbahn singen (singen „im Kanon“; Hans Albers erklärt – Text nicht zitiert); „Achtung, hier spricht die Polizei Hamburg. Halten Sie Abstand von dem Lebemann Holger K. Er ist bewaffnet und höchst gefährlich.“
+- [Gag] 0:37:31 – Chat: „habt ihr diesmal keinen Bodyguard dabei?“ (Beim letzten Hamburg-Stream über den Kiez lief ein Security-Mann mit.) Antwort: Heute sind sie „sozusagen im harmlosen teil der stadt“. 0:37:56 Zuschauer Heiko: Tesla Björn hatte heute „über 500 zuschauer obwohl er nur einen“ Nissan Leaf geladen hat – Adam: „Ich freue mich immer, wenn andere ganz viele Zuschauer haben.“
+- [Gag] 0:38:23 – Box-Durchsagen: Holger und Adam sollen ein Hamburg-Volkslied über die Reeperbahn singen (singen „im Kanon“; Hans Albers erklärt – Text nicht zitiert); „Achtung, hier spricht die Polizei Hamburg. Halten Sie Abstand von dem Lebemann Holger K. Er ist bewaffnet und höchst gefährlich.“ Und weiter: „Die Kollegen aus Gifhorn sind informiert.“ (Anspielung auf den Running Gag Polizei Gifhorn)
 
 ### Teil 2 (ca. 0:40:10 – 1:20:30)
 - [Fakt] 0:40:31 – Zurückspulen versehentlich deaktiviert: „Ultra Fast“-Modus mit ca. 2,5 Sekunden Delay, dabei speichert YouTube nichts zum Zurückspulen.
 - [Fakt] 0:41:12 – Holger: „Jetzt fängt SkylineTV Live wieder an, Spaß zu machen“ (Helligkeit); Adam: Im Winter 18 Uhr anzufangen ergab wenig Sinn, „aber ich wollte einfach durchhalten“.
 - [Ort] 0:41:41 – Hamburger Börse (Holger wusste nicht, dass Hamburg eine hat); Holger dichtet das Reeperbahn-Lied auf „Börse nachmittags um zwei“ um („die zweite Strophe wird verboten“).
 - [Brunnen] 0:42:28 – Chat fordert „Brunnen, Papphaufen“; 0:42:44 – Chat: „Brunnen TV ist Geschichte?“ – Adam: „Naja, wir können es doch nicht mehr toppen. Also Nürnberg.“ (BrunnenTV-Höhepunkt war laut Adam Nürnberg)
-- [Mechanik] 0:42:48 – Neue Zuschauer-Idee: Geburtstagslieder für einzelne Zuschauer – Zuschauerin Capandra hat heute Geburtstag; letzte Woche wurde auch dafür abgestimmt, dass Adam Capandras Geburtstag feiert. Deshalb morgen ein „Bonus-Stream“: Adam steigt auf der Fahrt in NRW aus, filmt „zwei Stunden lang in Full HD“ mit Selfiestick (ca. 15–16 Uhr), Infos auf Twitter.
+- [Mechanik] 0:42:48 – Neue Zuschauer-Idee: Geburtstagslieder für einzelne Zuschauer – Zuschauerin Kapandra hat heute Geburtstag; letzte Woche wurde auch dafür abgestimmt, dass Adam Kapandras Geburtstag feiert. Adam: „ich will jetzt halt auch nicht, dass Kapandra traurig ist“. Deshalb morgen ein „Bonus-Stream“: Adam steigt auf der Fahrt in NRW aus, filmt „zwei Stunden lang in Full HD“ mit Selfiestick (ca. 15–16 Uhr), Infos auf Twitter.
 - [Fakt] 0:44:01 – Holger versteht Plattdeutsch, spricht es kaum; Norddeutsch „snacken“ – Adam: „du klingst dann ein bisschen wie Captain Iglo“.
 - [Ort] 0:44:46 – Mahnmal St. Nikolai (Kriegsmahnmal, Aufzug zur Aussichtsplattform dank Förderverein); der Michel.
 - [Fakt] 0:45:23 – Chat fragt nach Drachenlord – Holger kennt ihn „nicht persönlich“. [kein Gag]
@@ -57,19 +57,19 @@ Kurzinhalt: SkylineTV LIVE aus Hamburg mit Gast Holger K. (Holger Kreymeier, „
 - [Gag] 0:53:19 – Chat (Marcel): „Ich lasse mir von keiner Religion etwas verbieten“ – Adam: „Die SkylineTV-Religion meint es doch nur gut mit dir.“
 - [Fakt] 0:53:30 – Holger war in der 8. Klasse im Schüleraustausch in Aarhus; Adam: In Polen sprechen viele kaum Englisch, obwohl Englisch im TV im Hintergrund läuft (Voice-over) – „kein Wunder, dass ich Polnisch gelernt habe“.
 - [Mechanik] 0:54:28 – Rätsel um die Überraschungsstation: „teuer“ und „hat was mit Musik zu tun“; auf skylinetv.live sieht man die Position – Chat tippt sofort „Elphi“.
-- [Gag] 0:55:57 – Holger: „Hier jetzt einen Sound einfügen, der mysteriös klingt. Fragezeichen. Boing.“ – sein typischer „Boing“-Sound aus Fernsehkritik-TV.
-- [Fakt] 0:56:34 – Adam war mit Stream schon mal im Miniatur Wunderland (vor ca. anderthalb Jahren privat zuletzt), heute vorab zum Empfangtesten.
+- [Gag] 0:55:57 – Beim Rätselraten um die erste Station bestellt Adam (offenbar) Effekte: „Hier jetzt einen Sound einfügen, der mysteriös klingt. Fragezeichen.“ Holger liefert sein Geräusch aus Fernsehkritik-TV live: „Boing.“ – „Mach ich doch immer so gern.“ Adam: „Die MP3-Datei ist wahrscheinlich auch die am häufigsten verwendete Datei bei dir.“ – „Das kann sein. Boing.“ (0:56:18)
+- [Fakt] 0:56:34 – Mit dem Stream ist es offenbar Adams erstes Mal im Miniatur Wunderland, zuletzt war er „vor anderthalb Jahren dort“. Heute war er schon vorab allein da und hat alle zwei Meter die Leute zur Seite gebeten: „ich muss Empfang testen“.
 - [Gag] 0:57:12 – Papphaufen-Sprung: Adam fragt einen Mitarbeiter nach leeren Kisten und Kissen („Aufprallschutz“), baut am Fleet einen Haufen; Holger moderiert: „eine unglaubliche akrobatische Leistung von Adam Wolke“; Adam springt, landet aber nicht auf den Kissen. Er erklärt einem Mitarbeiter: „Das ist halt so ein Running Gag, dass ich auf Pappstapel raufspringe. Ich weiß nicht, wie das entstanden ist.“ Holger distanziert sich „von dieser Peinlichkeit“. Box: „Achtung, ich beobachte euch … Gruß vom Meister Proper.“
 - [Ort] 1:00:30 – „Fleetperle“ (Ort am Fleet); Speicherstadt („da war ich letztes Mal auch schon“).
 - [Gag] 1:03:02 – Box: „5 Euro, wenn du ein Boot aus der Pappe baust und damit die Elbe überquerst.“ Adam: „Der zweite Teil wird seriöser.“
 - [Fakt] 1:03:43 – Holger: „Der Zeitplan wird nicht eingehalten, weil du andauernd irgendwelche dummen Ideen hast.“
-- [Ort] 1:05:26 – Neues Viertel (Überseequartier/HafenCity): „Marco-Polo-Terrassen“, Immobilien „im Puls der Stadt für nur 800.000 Euro“.
-- [Fakt] 1:07:15 – Holger fuhr als Kind nach Helgoland (Seekrankheit), mag Bahnen lieber als Schiffe; Adam: Helgoland hat LTE (Telekom, Vodafone) – „eigentlich kann ich auch nach Helgoland“, man müsste dort übernachten; Duty-free am Flughafen „trotzdem das Anderthalbfache“; Holger erinnert an „Butterfahrten“.
+- [Ort] 1:05:26 – Neues Viertel (Überseequartier/HafenCity): Adam lästert: „Überall gibt es irgendwelche Bushaltestellen mit Terrassen, es gibt Marco Polo Terrassen und irgendwelche komischen anderen französischen Namen mit Terrassen.“ Dazu Schilder für Immobilien, die „total fancy“ sind, „denn da kann man leben und arbeiten direkt im Puls der Stadt für nur 800.000 Euro“.
+- [Fakt] 1:07:15 – Holger fragt offenbar, ob Adam „ein Faible für Schiffe und Wasser“ hat. Adam: „Ich bin als Kind mal nach Helgoland gefahren.“ Dabei wurde ihm schlecht, Bahnen sind ihm „Auf jeden Fall“ lieber. Trotzdem lockt die Insel: Helgoland hat LTE (Telekom, Vodafone) – „eigentlich kann ich auch nach Helgoland“, man müsste dort übernachten; Duty-free am Flughafen „trotzdem das Anderthalbfache“; Holger erinnert an „Butterfahrten“.
 - [Ort] 1:08:02 – Der Michel: früheres Wahrzeichen, heute eher die Elphi.
-- [Gag] 1:09:19 – Touristen aus Köln bitten das Kamerateam um ein Foto – Adam dachte, sie wollten ein Foto mit Holger („So bekannt und so“) – Holger: „Interessant sind wir auch nicht, Adam.“
-- [Fakt] 1:10:47 – Holger hat Orientierungsprobleme („Mario lacht sich immer schon drüber krank“); Adam beobachtet, nach wie vielen Malen Tourbegleiter den Weg zum Hotel kennen.
+- [Gag] 1:09:19 – Touristen aus Köln, Bremen und Göttingen halten das Kamerateam für Fotografen: „Kannst du noch ein Foto machen vielleicht?“ – „Mit der Kamera.“ – „Achso, ich dachte von mir.“ Auch Adam hatte gedacht, sie wollten eins von Holger („So bekannt und so“). Holger: „Interessant sind wir auch nicht, Adam.“ Es sei „schon irgendwie dreist, ein Kamerateam anzusprechen“, als hätten sie „gerade nichts anderes zu tun“.
+- [Fakt] 1:10:47 – Holger hat Orientierungsprobleme („Mario lacht sich immer schon drüber krank“); Adam beobachtet auf Touren, ab wann sich jemand den Weg zurück zum Hotel merkt: „da gibt es einige, die wissen es nach dem fünften Mal noch nicht. Bei denen gebe ich dann immer die Hoffnung auf“. Andere können es nach dem ersten Mal.
 - [Mechanik] 1:12:48 – Bluetooth war zehn Minuten aus, dann kommen alle Durchsagen nach: „Sprachstudio ist wieder einsatzbereit. Dies ist kein Fake. Verifizierungscode: Cocktails.“ (CF wieder im Ohr)
-- [Fakt] 1:13:19 – Chat: Die Box-Stimme klinge wie ein bestimmter Synchronsprecher – Adam: „Diese Stimme gibt es tatsächlich nirgendwo. Ich habe sie manipuliert … stundenlang mit automatischer Sprachausgabe beschäftigt, nur für diesen Stream“ (eine selbst angepasste männliche Stimme; Spitzname im Transkript unklar).
+- [Fakt] 1:13:19 – Chat über die männliche Box-Stimme „Horst“: „Der Typ spricht wie Billy aus“ Saw (Whisper hört „Zorn“, gemeint ist offenbar die Puppe aus dem Horrorfilm). Adam: „diese Stimme gibt es tatsächlich nirgendwo. Ich habe sie manipuliert.“ Er hat sich „stundenlang, nur für diesen Stream“ mit automatischer Sprachausgabe beschäftigt.
 - [Fakt] 1:14:04 – Adam koppelt vier Mobilfunkbetreiber – „O2 ist immer die Rettung.“
 - [Ort] 1:13:49 – Elbphilharmonie: Rolltreppe zur Plaza, Zutritt spontan gratis (Vorverkauf ca. 2 €), begrenztes Kontingent; um 20 Uhr Konzert.
 - [Gag] 1:14:41 – Drehgenehmigung + „TV-Pass“ – trotzdem müssen sie anstehen; Holger klärt es hin und her. Box-Durchsagen in der Schlange („Achtung, schubs mal …“, „Nur … hier“, „Macht Platz für den Lebemann“) – Adam muss die Box leiser machen; ein Ordner reagiert genervt – „ich glaube, die Sofortdurchsage hat ihm den Rest gegeben“.
@@ -87,18 +87,18 @@ Kurzinhalt: SkylineTV LIVE aus Hamburg mit Gast Holger K. (Holger Kreymeier, „
 - [Fakt] 1:28:09 – Adam war früher oft bei Klassik-Veranstaltungen, weil seine Ex-Partnerin in dem Bereich musikalisch arbeitete – fühlte sich dort „wie etwas, wo ich nicht zugehören möchte“. [Privates – kein Gag]
 - [Fakt] 1:28:36 – Kamera: Sony X100 (o. Ä.), für drei Jahre versichert.
 - [Ort] 1:29:08 – Plaza der Elphi: 360-Grad-Rundgang, Sonnenuntergang, König-der-Löwen-Theater und Fähre, Nikolaikirche, Rathaus; Holger kaufte im Souvenirshop eine kleine Elphi-Dose mit Bonbons (4,70 €); Wohnungen im Gebäude (Holger nennt eine Promi-Wohnung für 2,1 Mio. €), Bau kostete Hunderte Millionen. Holger: „Hier fahre ich öfters nach oben, um nachzudenken.“
-- [Fakt] 1:31:27 – Adam bezeichnet sich als „Wolkenkratzer-Fan“, schätzt Höhen; ihm würde Hamburg mit echten Wolkenkratzern besser gefallen; mag New York.
-- [Gag] 1:33:40 – Hering: „Wolkenkratzer ist ein wunderschönes Wort“ – Holger: „Meine Freundin zum Beispiel ist auch ein guter Wolkenkratzer.“
+- [Fakt] 1:31:27 – Adam bezeichnet sich als „Wolkenkratzer-Fan“, schätzt die Höhe der Plaza auf 80 Meter und rudert sofort zurück: „wahrscheinlich habe ich jetzt auch voll daneben gehauen“. Ihm würde Hamburg mit echten Wolkenkratzern besser gefallen. Holger ist offenbar skeptischer, findet aber New York „auch toll“ (1:33:10).
+- [Gag] 1:33:40 – Zuschauer Hering: „Wolkenkratzer, ist ein wunderschönes Wort.“ Adam, der mit Künstlernamen Wolke heißt: „da kann ich natürlich viele Witze drüber machen“. Einen macht er sofort: „meine freundin zum beispiel ist auch ein guter wolkenkratzer“.
 - [Ort] 1:33:45 – Blick auf den Hamburger Dom (Kirmes) mit Riesenrad – Chat: „Geh aufs Riesenrad!“; der Dom läuft nur rund einen Monat.
 - [Fakt] 1:35:09 – „Hätte ich gewusst, dass der März so kalt ist, ich hätte niemals SkylineTV Live durch den Winter gezogen.“
-- [Person] 1:34:10 – CF meldet, dass „Nicole“ angerufen hat – Holgers Scherz „Holgers Neue“; tatsächlich die Führerin vom Miniatur Wunderland.
+- [Person] 1:34:10 – CF meldet, dass „Nicole“ angerufen hat. Der Chat will wissen, wer das ist, offenbar Adam antwortet: „Holgers Neue.“ Dann: „Nein, kleiner Spaß, das ist die Dame von Miniatur Wunderland“. Es hilft nichts: „Es wird immer noch gemutmaßt, welche Nicole. Von ein bisschen Frieden oder sowas.“ (1:36:21)
 - [Mechanik] 1:35:53 – Wegen Sommerzeit evtl. falsch eingestellt: Spendenphase könnte schon um 20 Uhr enden, Adam verlängert notfalls manuell per TeamViewer; Abstimmung eigentlich bis 21 Uhr.
 - [Fakt] 1:37:16 – Holger empfiehlt den „Blue Port“ (Hafen blau beleuchtet, Lichtkünstler, im August) – laut Chat dieses Jahr nicht.
 - [Gag] 1:37:59 – Chat-Wort „fingerkalt“ – „ein Wort laut neuer Rechtschreibverordnung von 2018“.
-- [Fakt] 1:39:58 – Adam hat um halb fünf morgens Holgers Studio verlassen (Karten vorbereiten), ab Hannover lag Schnee.
-- [Gag] 1:41:21 – Kurtaxe: „Noch nie mitgefahren, aber immer bezahlt.“ Adam beginnt im Spaß, eine IBAN für die „Stadt Hamburg“ vorzulesen, damit Werbung honoriert wird („Unaufgefordert“).
+- [Fakt] 1:39:58 – Ende März liegt in Norddeutschland noch Schnee, auf Adams Fahrt plötzlich „ab Hannover“. Holger (offenbar) hat „heute morgen um halb fünf“ sein Studio verlassen, draußen erwartete ihn eine weiß bedeckte Stadt: „bin nach hause gestampft durch den schnee und engel sangen jingle bells“.
+- [Gag] 1:41:21 – Ein Zuschauer schreibt: „meine freundin und ich werden hamburg besuchen dank euch“. Adam ruft sofort nach der Stadt Hamburg und ihrer Tourismusabgabe. Zur Kurtaxe fällt der alte Taxi-Witz: „Noch nie mitgefahren, aber immer bezahlt.“ Adam beginnt im Spaß, eine IBAN für die „Stadt Hamburg“ vorzulesen, damit Werbung honoriert wird („Unaufgefordert“).
 - [Fakt] 1:42:28 – Adam findet den Elphi-Eingangsbereich nicht schön („U-Bahn-Stationen in Polen sehen schicker aus“), Aussicht genial – „Ich klinge wie eine verwöhnte Göre“.
-- [Fakt] 1:43:34 – Adam wurde laut eigener Aussage seit einem Jahr nicht mehr auf der Straße erkannt, außer einmal am ZOB.
+- [Fakt] 1:43:34 – Der Chat wundert sich, „dass euch auch niemand erkennt“. – „Ja, Wahnsinn. Die trauen sich alle nicht, uns anzusprechen.“ Adam wurde laut eigener Aussage seit einem Jahr nicht mehr auf der Straße erkannt, außer einmal am ZOB: „ist auch gut so“.
 - [Fakt] 1:44:16 – 267 Zuschauer, davon 19 auf Twitch; später 24 auf Twitch, 277 laut Assistentin. Parallel-Streaming dank „meiner Bastelei“; Teaser: in wenigen Wochen „eine nächste Stufe“ (nicht Facebook, das ist ihm „zu blöd“; nicht Instagram).
 - [Fakt] 1:44:51 – Adam ist bei Instagram „Hungry Adam FFM“ (nur Essensfotos).
 - [Mechanik] 1:45:27 – Erklärung für Neue: Auf skylinetv.live spendet man für einen Ort für nächsten Donnerstag (jeder Betrag ist Spende, beeinflusst das Ziel); außerdem kostenpflichtige „Sofortdurchsage über einen Lautsprecher“. Führend: Reichsparteitagsgelände Nürnberg mit Mr. Monster Jammer.
@@ -109,49 +109,49 @@ Kurzinhalt: SkylineTV LIVE aus Hamburg mit Gast Holger K. (Holger Kreymeier, „
 - [Fakt] 1:49:42 – Auf Twitch sind meist ca. sechs Zuschauer; Adam führt angeblich eine Excel-Tabelle der Chatnamen („Ich habe euch alle auf dem Kieker“).
 - [Ort] 1:51:28 – Ankunft Miniatur Wunderland, „Punkt 20 Uhr … ich glaube, ich war noch nie so pünktlich im Stream“; Box wird leiser gemacht („ich will nämlich nochmal wiederkommen“). Teddy-Ticket („damit kann ich einen Teddybär mit reinnehmen“ – laut Nicole eher ein Gag); Adam bringt Schokolade aus der hauseigenen Mini-Schokoladenfabrik (Kooperation mit einem Schokoladenhersteller; anfangs war die Schokolade „ratzfatz alle“, jetzt lädt sie „wie in einem schlechten Livestream“ nach).
 - [Person] 1:55:28 – Nicole (Miniatur Wunderland) führt; drei Etagen, neuester Abschnitt vor drei Wochen fertig; Besucherherkunfts-Anzeige (sechs aus Tonga, fünf aus dem Vatikan), Promi-Wand; alle zwölf Minuten drei Minuten Nacht; „Du musst den Verstand jetzt ein bisschen weglegen“ (bunte Elche).
-- [Gag] 2:02:43 – Promi-Foto eines Comedians: „Guckt euch mal seine Haare an. Wo ihr immer meine Haarpracht fertigmacht.“
+- [Gag] 2:02:43 – An der Promi-Wand hängt ein altes Foto von Mario Barth. Adam: „Guckt euch mal Mario Barths Haare an. Jetzt mal ganz ehrlich, wo ihr immer meine Haarpracht fertig macht.“ Da sei er noch jung gewesen, „jetzt kaschiert das RTL“.
 - [Ort] 2:04:14 – Pläne: gläserne Brücke über das Fleet ins zweite Speichergebäude, 3000 m² mehr. Adam war vor drei, vier Jahren erstmals dort (schon damals „Platzproblem“, Flughafen noch nicht gebaut).
 
 ### Teil 4 (ca. 2:05:40 – 2:48:30)
-- [Ort] ca. 2:06 – Rundgang Venedig/Italien im Miniatur Wunderland: James-Bond-Gondelszene, „Wackelhaus“ mit versteckter Erwachsenen-Szene; Adam: „Diese anderen Szenen zeigen wir nicht“.
-- [Gag] ca. 2:08 – Geklaute Figuren heißen dort „entführt“ statt gestohlen (u. a. eine Bud-Spencer-Figur, eine Frau mit Hummer auf der Nase).
-- [Fakt] ca. 2:10 – Venedig: 35.000 Arbeitsstunden in 15 Monaten, 208 Häuser; Italien geplant 2013–2015, fertig 2016; Venedig vor drei Wochen fertig; nächstes Projekt: Monaco-Rennstrecke.
-- [Gag] ca. 2:12 – Knopfdruck-Aktionen: Gondelbauer; ein Angler zieht den Stöpsel und lässt das Wasser ab.
-- [Gag] ca. 2:15 – Super-Mario-Figur auf der Petersdom-Kuppel; Adam: „Von dem bin ich auch Fan“.
-- [Fakt] ca. 2:16 – Maßstab 1:87 (H0).
-- [Person] ca. 2:17 – Chatter/Mod „Monster Jammer“ bekommt einen „halben Herzkasper“, als Holgers Finger den Figuren nahe kommt.
-- [Fakt] ca. 2:19 – Vulkan bei Nacht; ca. 300 Knopfdrücker in der Anlage; Michelangelo malt von einem Trampolin aus; Elektro-Abteilung mit 20–30 Leuten.
-- [Mechanik] ca. 2:20 – Adams „geheime interne Mitteilung“ (Technik-Ansage über Box 2 / Kabel 1), etwa alle zwei Stunden.
-- [Gag] ca. 2:22 – Adam und Holger stecken die Köpfe durch eine Luke in der Schweiz-Anlage: „sehe aus wie King Kong“; dazu ein „Wurstauto“.
-- [Fakt] ca. 2:23 – Adam ist großer Fan von Geisterbahnhöfen, Bunkern und Katakomben.
-- [Fakt] ca. 2:24 – Schattenbahnhöfe: 15,4 km Gleis, 1000 Züge (300 fahrend, 700 abgestellt), Lok-Werkstatt mit 6–7 Leuten.
-- [Fakt] ca. 2:25 – Adam: „Wir streamen mit fünf … vier Mobilfunkprovidern.“
-- [Fakt] ca. 2:27 – Figuren kosten ca. 1 € bis 8,50 €; Karnevalsfiguren je 4–5 Stunden Arbeit; Kameras in der Anlage verbaut.
-- [Fakt] ca. 2:28 – Adam hatte als Kind eine Lego-Eisenbahn; Holger mit seinem Bruder eine Modelleisenbahn.
-- [Gag] ca. 2:29 – Rund 6000 km Kabel; ab 4 Uhr morgens wird gesaugt, Figuren verschwinden im Staubsauger; der Flughafen wird jeden Donnerstag gesaugt.
-- [Ort] ca. 2:31 – „Bunker der Verschwörung“: Lagerraum der Bielefeld-Verschwörung, Bernsteinzimmer, Mondlandungs-Filmstudio, Elvis, Marilyn, Paul McCartney, Men in Black; Suche nach Lady Di, Hashtag #MiWuLa.
-- [Gag] ca. 2:32 – Chat: „Justin Shedd kommt aus Bielefeld“ (Verschwörungs-Running-Gag passt zum vorigen Bielefeld-Stream).
-- [Fakt] ca. 2:35 – St. Moritz heißt in der Anlage aus rechtlichen Gründen „St. Max“.
-- [Fakt] ca. 2:36 – Adam würde ein Fernglas mitbringen; mag, dass es keine Glasscheiben gibt.
-- [Gag] ca. 2:37 – Neuschwanstein-Pferd wurde zum dritten Mal „entführt“.
-- [Gag] ca. 2:38 – Kuh-Knopf; Adam erinnert an den Graz-Stream, wo er staunte, dass Kühe am Hang stehen: „der primitive Flachland-Einwohner“.
-- [Ort] ca. 2:40 – Flughafen Knuffingen (Hamburg-Vorbild): Modell der Regierungsmaschine mit dem Bundespräsidenten (neutral, [kein Gag] politisch).
-- [Gag] ca. 2:42 – Eine Concorde fiel aus dem Wolkenlift; Fahrzeuge fahren per Magnetdraht (Car-System); Air Berlin fliegt dort noch („retro“).
-- [Fakt] ca. 2:44 – Das Modell hatte die Leitlinien angeblich vor dem echten Flughafen.
-- [Gag] ca. 2:46 – Oma auf dem Gabelstapler; Space-Shuttle-Landung mit Feuerwehreinsatz.
+- [Ort] 2:05:56 – Rundgang Venedig/Italien im Miniatur Wunderland: James-Bond-Gondelszene, „Wackelhaus“ mit versteckter Erwachsenen-Szene; Adam: „Diese anderen Szenen zeigen wir nicht“.
+- [Gag] 2:06:38 – Geklaute Figuren heißen dort „entführt“: „Wir hoffen immer, mit viel Lösegeld kommen die wieder.“ Auf „Bud Spencer wurde auch geklaut“ folgt prompt die Korrektur: „Entführt, der wurde entführt.“ Auch eine Frau mit einem Hummer an der Nase fehlt: „die gesamte Frau, ist weg. Und die Nase natürlich auch.“ – „Nee, doch, der Hummer klebt noch.“
+- [Fakt] 2:08:34 – Venedig: 35.000 Arbeitsstunden in 15 Monaten, 208 Häuser; Italien geplant 2013–2015, fertig 2016; Venedig vor drei Wochen fertig; nächstes Projekt: Monaco-Rennstrecke.
+- [Gag] 2:09:31 – Knopfdruck-Aktionen: Gondelbauer; ein Angler zieht den Stöpsel und lässt das Wasser ab.
+- [Gag] 2:12:40 – Auf der Petersdom-Kuppel sitzt Super Mario. Adam: „Von dem bin ich auch Fan.“ Nicole erklärt, wie er dahin kam: Auf ihren Fotos konnten die Modellbauer oben an den Fenstern nichts erkennen, „das sieht so aus wie Super Mario, wie diese Knollennase“. Also bauten sie ihn.
+- [Fakt] 2:13:42 – Maßstab 1:87 (H0). Beim Petersdom ist gemogelt: „Der wäre eigentlich noch größer, wenn wir den 1 zu 87 gebaut hätten. Aber das fällt gar nicht auf.“
+- [Person] 2:14:08 – MrMonsterJam leidet im Chat mit: „ich bekomme einen halben Herzkasper, wenn Holger mit seinem Finger da so nah dran geht“.
+- [Fakt] 2:15:11 – Vulkan bei Nacht; ca. 300 Knopfdrücker in der Anlage; Michelangelo malt von einem Trampolin aus; Elektro-Abteilung mit 20–30 Leuten.
+- [Mechanik] 2:17:28 – Etwa alle zwei Stunden macht Adam eine geheime interne Durchsage, „die keiner versteht weil ich von box 2 und kabel 1 rede“ (es geht um Zugangsdaten und Akkustand). Die Auflösung liefert er mit: Kabel 1 sei nicht der Sender, „sondern mein allererstes Kabel, was ich manchmal einsetze“.
+- [Gag] 2:19:35 – Adam und Holger krabbeln unter der Schweiz-Anlage durch und tauchen mitten in den Bergen wieder auf. Adam: „schätze ich sehe aus wie king kong“. Kaputt machen will er nichts, er möchte ja wiederkommen, „nicht wie king kong“. Von dort oben entdeckt er ein Wurstauto.
+- [Fakt] 2:21:43 – Adam ist großer Fan von Geisterbahnhöfen, Bunkern und Katakomben.
+- [Fakt] 2:23:42 – Schattenbahnhöfe: 15,4 km Gleis, 1000 Züge (300 fahrend, 700 abgestellt), Lok-Werkstatt mit 6–7 Leuten.
+- [Gag] 2:24:40 – Der Chat fragt, ob es unter der Anlage wärmer ist. Adam hat eine Erklärung im Rucksack: „Generell ist es halt warm, weil wir streamen ja mit fünf verschiedenen Mobilfunkprovidern oder vier.“
+- [Fakt] 2:25:21 – Figuren kosten ca. 1 € bis 8,50 €; Karnevalsfiguren je 4–5 Stunden Arbeit; Kameras in der Anlage verbaut.
+- [Fakt] 2:27:26 – Holger hatte als Kind mit seinem Bruder eine Modelleisenbahn. Adam (offenbar) hatte die günstigere von Lego und baute „immer kleine Blöckchen“ auf die Strecke, „damit der Zug eskalieren also kurz eine Pause einlegen kann“.
+- [Gag] 2:28:03 – Rund 6000 km Kabel liegen im Miniatur Wunderland. Adam: „das ist doppelt so viel als wir im rucksack haben“. Ab 4 Uhr morgens wird gesaugt, Figuren verschwinden im Staubsauger; der Flughafen wird jeden Donnerstag gesaugt.
+- [Ort] 2:29:12 – „Bunker der Verschwörung“ zum Mitraten für den Chat (offenbar Holger: „Ein Fall für“ Hoaxilla-TV). Zu sehen sind die Abstellkammer der Bielefeld-Verschwörung, das Bernsteinzimmer, das Filmstudio der Mondlandung, ein Alien, Men in Black, Elvis, Marilyn und eine Doppelgängerparty: „Paul McCartney ist tot Michael Jackson lebt noch“ (2:30:53). Nur Lady Di findet keiner, die sollen die Partypeople beim nächsten Besuch suchen und ein Foto schicken (Hashtag #MiWuLa).
+- [Gag] 2:29:24 – Direkt vor dem „Bunker der Verschwörung“ fällt auf, dass Justin im Chat ausgerechnet aus Bielefeld kommt (passt zur Bielefeld-Verschwörung und zum Bielefeld-Stream im Februar).
+- [Fakt] 2:34:59 – St. Moritz heißt in der Anlage aus rechtlichen Gründen „St. Max“.
+- [Fakt] 2:36:18 – Adam würde ein Fernglas mitbringen; mag, dass es keine Glasscheiben gibt.
+- [Gag] 2:37:10 – Nicole will das prominenteste Entführungsopfer zeigen, das Pferd bei Neuschwanstein: „Ich hoffe, das ist wieder da.“ – „Nein, es ist schon wieder weg.“ Am Samstag stand es noch, es ist schon das dritte Mal. Nicole überlegt (offenbar): „Vielleicht setzen wir das unter Strom“, und zieht sofort zurück: „Nein, das machen wir nicht. Ich nehme alles zurück.“
+- [Gag] 2:39:04 – Auf Knopfdruck bewegen die Kühe auf der Alm ihre Köpfe. Adam wundert sich seit seinem Graz-Stream, dass Kühe am Berg gerade stehen: „das ist kapiere ich immer noch nicht“, irgendwann müssten sie doch aus Versehen umkippen. „da spricht nur der primitive flachland einwohner aus mir“.
+- [Ort] 2:40:57 – Flughafen Knuffingen (Hamburg-Vorbild): Modell der Regierungsmaschine mit dem Bundespräsidenten (neutral, [kein Gag] politisch).
+- [Gag] 2:41:45 – Eine Concorde fiel aus dem Wolkenlift; Fahrzeuge fahren per Magnetdraht (Car-System); Air Berlin fliegt dort noch („retro“).
+- [Fakt] 2:45:49 – Die Leitlinien auf dem Rollfeld hatte das Modell laut Nicole vor dem echten Hamburger Flughafen: „wir behaupten natürlich dass die sich an uns orientiert“ haben. Dass es sie anderswo längst gab, lasse man „völlig unter den tisch fallen“.
+- [Gag] 2:47:41 – Oma auf dem Gabelstapler; Space-Shuttle-Landung mit Feuerwehreinsatz.
 - [Idee] Brunnen-Rubrik/Weltobjekt „Miniaturwelt“: Knopfdruck-Objekte am Streckenrand (Angler zieht Stöpsel, Vulkan), Durchsage „Figur entführt!“ als Running Gag.
 
 ### Teil 5 (ca. 2:48:30 – 3:32:00)
-- [Gag] 2:48:37 – Erklärung des Feuerwehreinsatzes am Space Shuttle: „Denn da ist ein Alien drin.“ Das Alien blinkt im Cockpit; Chat-Kommentar dazu wird von Adam überspielt.
+- [Gag] 2:48:37 – Erklärung des Feuerwehreinsatzes am Space Shuttle: „Denn da ist ein Alien drin.“ Das Alien blinkt im Cockpit. Dazu schreibt ein Zuschauer (offenbar Ice Cold): „Das Alien im Cockpit, das sieht aus wie meine Ex“ (2:52:26). Adam liest es vor und geht nicht weiter darauf ein: „Gehen wir links lang oder rechts lang?“
 - [Gag] 2:50:14 – Gang durch die „Wolke“ (enge Stelle hinter den Kulissen): „Ich bin zu dick“ – „ihr seid jetzt 1 zu 87“.
 - [Gag] 2:50:22 – Begrüßung mittendrin: „Jo, Party People, bei YouTube und bei Twitch.“ Bitte, den Stream zu teilen.
 - [Fakt] 2:51:41 – Miniatur Wunderland: ca. 1,6 Mio. kWh Strom pro Jahr; Fahrzeuge haben eigene Akkus; Biene (Sondermodell, fliegt einmal pro Stunde) und Millennium Falcon.
-- [Gag] 2:52:45 – Chat/Box ruft mehrfach hintereinander „Pass auf, du Schnörer“ (Hörfehler, Spam-Durchsage).
-- [Fakt] 2:54:19 – Adam wiederholt: „großer Freund von Schattenbahnhöfen“.
+- [Ort] 2:52:45 – Auf dem engen Weg hinter die Kulissen warnt jemand, offenbar vor Schnüren: „Pass auf, du schnörer“ (verhört). Eine Durchsage ist das nicht, denn die Box ist im Miniatur Wunderland ausgeschaltet (1:55:53).
+- [Fakt] 2:54:19 – Adam: „ein großer Freund von Schattenbahnhöfen, wo Züge sich ein bisschen ausruhen können“.
 - [Gag] 2:54:29 – Staubsauger-Auto auf dem Flughafen: früher drei „Mad-Max-Mobile“, heute ein blauer Staubsauger-Elefant (Flughafen), ein Krokodil (Amerika) und ein Mad-Max-Mobil (Knuffingen); Adam/Holger: sieht aus wie der blaue Elefant aus der Kindersendung mit der Maus.
 - [Fakt] 2:55:49 – Car-System-Auto aufgeschraubt: Akku, Motor, Magnetschleifer am Metalldraht in der Straße; Reifenwechsel einmal im Jahr; Laden über Spiegel/Ladekontakte in Ladeboxen.
-- [Gag] 2:58:15 – Live-Panne: Auto steht in der Ladebox ohne Kontakt (Ladezustand 0); Adam soll es anschieben – „Lieber nicht das Auto schieben“; nach Funkspruch blinkt es: „Perfekt … So löst man das.“ Danach 2,59 geladen.
-- [Gag] 3:02:06 – Grüße: „Duke grüßt seine Mutter“; Chat lobt, dass Adam „Elektroniker“ statt „Elektriker“ sagt – Adam: „Ich hätte noch Mechatroniker im Repertoire gehabt.“
+- [Gag] 2:58:15 – Live-Panne im Miniatur Wunderland: Ein Auto steht in der Ladebox ohne Kontakt (Ladezustand 0). Führerin Nicole fragt per Funk: „Soll ich das ein bisschen weiter nach vorne schieben, damit es Kontakt hat?“ – „Lieber nicht das Auto schieben“. Sie schiebt am Ende doch ein bisschen, das Auto blinkt: „Perfekt.“ … „So löst man das.“ Danach 2,59 geladen.
+- [Gag] 3:02:06 – Grüße: „Duke grüßt seine Mutter“; Bei der Frage nach den Akkus passt Nicole (offenbar): „Aber da bin ich zu wenig Elektroniker“ (3:00:52). Der Chat lobt, dass sie Elektroniker gesagt hat „und nicht Elektriker“. Sie: „Ich hätte noch Mechatroniker im Repertoire gehabt.“
 - [Fakt] 3:02:40 – Es gibt einstündige Führungen hinter die Kulissen (Italien-Führung und klassische Führung); Adams Tour ist individuell gemischt.
 - [Ort] 3:04:21 – Knuffingen: fiktiver Ort (von „knuffig“, Chef wollte Name auf „-ingen“), Schloss = zweimal der Bausatz des Bahnhofs Baden-Baden; brennt oft, weil die Gründer Feuerwehr-Fans sind (als Kinder am Grindel Feuerwehren hinterhergeradelt); Großbrand mit ca. 40 Fahrzeugen, brennender Viehtransporter auf der Brücke, Blitzer, THW.
 - [Fakt] 3:07:01 – Adam erinnert sich an seinen früheren Besuch: Knuffingen brannte „ordentlich … schönes, orangenes Licht“.
@@ -160,11 +160,11 @@ Kurzinhalt: SkylineTV LIVE aus Hamburg mit Gast Holger K. (Holger Kreymeier, „
 - [Gag] 3:11:45 – Chat-Frage: Der Modellbau-Fernseher in jedem Haus ist ja ein Empfangsgerät – zahlt jedes Haus Rundfunkbeitrag? „Natürlich. Das sind ja alles Haushalte.“
 - [Fakt] 3:12:11 – Schienenreinigungszüge mit Filz.
 - [Fakt] 3:13:20 – Teile der Anlage sind Fliegengitter mit Gips; wer drauftritt, bricht durch. Holzstufe für Kinder, auch Erwachsene stellen sich drauf (Adam: „ganz knuffig“).
-- [Brunnen] 3:14:58 – Nicole zeigt einen Mini-Brunnen in Knuffingen (Chat hatte gefragt, Holger wollte es nicht weitergeben: „Ob jetzt hier ein Brunnen ist, ist doch egal“).
+- [Brunnen] 3:14:58 – Nicole zeigt einen Mini-Brunnen in Knuffingen. Der Chat hatte eben danach gefragt, und Adam (offenbar) hatte es verschwiegen: „Ich habe sie halt nicht weitergegeben, weil ich mir dachte, ach come on. Ob jetzt hier ein Brunnen ist, ist doch egal.“ Nicole: „Ich dachte, das wäre wichtig.“
 - [Fakt] 3:15:26 – Adam erklärt BrunnenTV: „BrunnenTV hieß das immer“ – Fans schnitten die Ausschnitte auf einem separaten YouTube-Kanal zusammen; er präsentiert „mit so einer Psychostimme“ und sagt am Ende „schöner Brunnen“; „bestimmt so 30, 40 Stück“ Brunnen in Deutschland dokumentiert.
 - [Brunnen] 3:16:05 – Schnelle Mini-Ausgabe BrunnenTV (leise, weil dunkel): „Na, schönen guten Tag … selbst hier in Hamburg, in der Speicherstadt, gibt's einen Brunnen … Schöner Brunnen.“
 - [Fakt] 3:16:24 – Adam: „geht auch immer sehr auf die Stimmbänder … die Leute lieben das … ich verstehe bis heute nicht, warum.“
-- [Brunnen] 3:16:32 – Nicole bietet noch den Trevi-Brunnen im Mini-Rom an – „da bringst du die Leute wirklich auf die falschen Gedanken … Brunnen, Brunnen, Brunnen.“ Chat: „voll verstörend“; Holger: „ich dachte, die Staffel ist vorbei.“
+- [Brunnen] 3:16:32 – Nicole bietet noch den Trevi-Brunnen im Mini-Rom an – „da bringst du die Leute wirklich auf die falschen Gedanken … Brunnen, Brunnen, Brunnen.“ Chat: „voll verstörend“; Adam (offenbar): „Ja, deswegen, ich dachte, die Staffel ist vorbei.“
 - [Mechanik] 3:17:11 – Kleine Spenden („Unterstützungen“) für die nächsten Stationen werden gesammelt und später gemeinsam abgearbeitet, damit nicht ständig unterbrochen wird („dann geht es um zwei Euro, die für Dresden gespendet wurden … zwei Euro für [Ort] Nürnberg“). Spenden = Stimmen für den nächsten Stream-Ort.
 - [Fakt] 3:18:01 – Adam: „Aber ich liebe Zahlen.“
 - [Fakt] 3:18:45 – Adam: kein Männerfußball-Fan, schaut nur Frauenfußball (Eintritt 3–4 €, mag den „Commerzfußball“ nicht; Frankfurt führt lange).
@@ -172,7 +172,7 @@ Kurzinhalt: SkylineTV LIVE aus Hamburg mit Gast Holger K. (Holger Kreymeier, „
 - [Fakt] 3:20:23 – Miniatur Wunderland eröffnet am 16.08.2001.
 - [Ort] 3:20:42 – Leitstand: einer für Flughafen, einer fürs Car-System, vier Bahnfahrer; jeder Zug hat eine vierstellige Nummer; Zweileiter- und Dreileiter-System, Fahrgäste „steigen nur um, wenn keiner guckt“.
 - [Fakt] 3:22:49 – ca. 330 Mitarbeiter, per Funk vernetzt.
-- [Gag] 3:23:24 – Chat vermisst Holger; Adam verwechselt Star Trek und Star Wars („ich kriege jetzt Haue vom Chat“).
+- [Gag] 3:23:24 – Der Chat vermisst Holger. Adam fragt ihn, ob er beim Raumschiff geblieben sei, „bei diesem Star Trek, Star Wars, ich kann das nicht auseinanderhalten“, und rechnet sofort mit Hatespeech aus dem Chat (die Abschrift hört „Heidschniebe“). Holger: „Nein, ich war immer bei euch. Aber es geht ja gerade nicht um mich, es geht ja ums Wunderland.“
 - [Person] 3:23:59 – Leitstand-Mitarbeiter Daniel erklärt Fehlermeldungen („unbekannte Zugfahrten“ = Geisterzug), Bahnsoftware in Delphi (gekauft), Car-/Licht-/Airport-Software von einem der Gründer-Zwillinge selbst programmiert; Betrieb ca. 7–1 Uhr.
 - [Mechanik] 3:27:44 – „Der Chat, den ich im Ohr habe, den kriege ich zusammengefasst von meinem Sprachstudio“ – Adam bekommt den Chat per Ohr vorgelesen/zusammengefasst.
 - [Gag] 3:29:04 – Lokwerkstatt-Zettel „Antrieb 2 ist tot“; Adam über die echten Züge desselben Typs: „die sind häufig entweder kaputt oder verspätet. Also es ist schon realistisch.“
@@ -186,8 +186,8 @@ Kurzinhalt: SkylineTV LIVE aus Hamburg mit Gast Holger K. (Holger Kreymeier, „
 - [Ort] 3:37:30 – Mini-Hamburg: Michel (nach Originalplänen, noch grün wie in Holgers Kindheit), Elbphilharmonie, Köhlbrandbrücke, Hauptbahnhof, Dammtor, Altona, Süllberg; austauschbare Platte für Weihnachtsmarkt; statt Oktoberfest gibt es die Love Parade.
 - [Ort] 3:38:22 – Kunstaktion vom G20-Gipfel in Hamburg (verhüllte Figuren am Rathaus) im Modell verewigt ([kein Gag], politisch).
 - [Gag] 3:39:12 – Adams Dauerfrage „Warum fährt die U-Bahn in Hamburg oberirdisch?“ (Hochbahn auf Stelzen) – Holger hat es ihm schon im letzten Stream erklärt; Vorschlag: ein Kärtchen mit der Antwort, „das gehört dann zu den Standardfragen“.
-- [Gag] 3:40:22 – Im Miniatur Wunderland gibt es ein Mini-Miniatur-Wunderland mit Mini-ICE; Adam: „Ich bin ein großer Freund von solchen Inceptions“, will nächstes Mal darin das nächste Miniatur Wunderland suchen.
-- [Ort] 3:41:05 – Reeperbahn/Herbertstraße im Modell; Holger hat „immer ein bisschen Probleme“, mit der Kamera dort vorbeizugehen.
+- [Gag] 3:40:22 – Im Miniatur Wunderland gibt es ein Mini-Miniatur-Wunderland mit Mini-ICE; Adam: „Ich bin ein großer Freund von solchen Inceptions“, will nächstes Mal darin das nächste Miniatur Wunderland suchen und grübelt, wie man das schreibt: „drückt man das dann in potenzen aus“ (3:42:55).
+- [Ort] 3:41:05 – Reeperbahn/Herbertstraße im Modell; Adam (offenbar) hat „immer ein bisschen Probleme“, mit der Kamera dort vorbeizugehen, und erinnert Holger an den Ärger beim Kiez-Stream 2017: „Ja, du erinnerst dich, ne?“
 - [Fakt] 3:43:24 – Wasser-Effekt über aufgefächerten Fadenstoff mit Luft; Krankenhaus Altona mit Klinik-Clowns; rotes Sofa; Adam: „eines meiner Mini-Highlights“.
 - [Fakt] 3:45:58 – Zwischenstand: 24 „Party People“ auf Twitch, 260 auf YouTube; Spenden werden später durchgegangen.
 - [Gag] 3:46:30 – Erinnerung an einen früheren Hamburg-Stream: eine Schnellrestaurant-Filiale am Hauptbahnhof, die keine Gutscheine akzeptierte (neutral, [kein Gag] Marke).
@@ -196,7 +196,7 @@ Kurzinhalt: SkylineTV LIVE aus Hamburg mit Gast Holger K. (Holger Kreymeier, „
 - [Fakt] 3:49:24 – Keine fahrenden Züge mit Kamera (Signal wäre weg).
 - [Gag] 3:49:42 – Captain Blaubär auf dem weißen Segelschiff.
 - [Fakt] 3:50:12 – HafenCity später ergänzt (vorher stand dort ein Leuchtturm).
-- [Gag] 3:51:09 – Oberleitung ist nur Attrappe – „damit man sich wahnsinnig drin verheddern kann“.
+- [Gag] 3:51:09 – Ausgerechnet ein Zuschauer namens Dampflok-Fan fragt, ob die Oberleitung in Betrieb ist. Nicole: „Nein, nein, nein. Wir müssten immer mit einem Lötkolben unterwegs sein.“ Sie ist nur Attrappe, „damit man sich wahnsinnig drin verheddern kann“.
 - [Gag] 3:52:19 – Kameramänner verloren? Adam: in Nürnberg im Legoladen „mutwillig weggelaufen … einen makaberen Spaß mit mir getrieben“; „Ich habe immer sehr anhängliche Kameramänner … So ein bisschen wie bei einem Hund.“
 - [Fakt] 3:53:05 – ca. 1,4 Mio. Besucher pro Jahr, 365 Tage geöffnet.
 - [Fakt] 3:53:28 – Skandinavien mit echtem Wasser; Adam: „Ich liebe Modellbahn mit echtem Wasser“ – bei ihm würde es „böse enden“.
@@ -206,49 +206,49 @@ Kurzinhalt: SkylineTV LIVE aus Hamburg mit Gast Holger K. (Holger Kreymeier, „
 - [Fakt] 3:57:32 – Filmzitat „Carrie“ (Hand aus dem Grab) im Modell; Holger war am Samstag schon einmal da.
 - [Gag] 3:57:46 – Chat: Adam soll sein Mikro auf ein Modell legen; Adam: „Die denken immer, ich mach Unfug, aber ich mach eigentlich nie Unfug.“
 - [Gag] 3:58:10 – Schild „Kein Trinkwasser“/„Baden verboten“ am Becken; später Adam: „Ich wollte eben was draus trinken.“
-- [Gag] 4:00:00 – Aus Versehen eine Erwachsenen-Szene im Vollbild gefilmt; Adam erschrocken: „Scheiße, die Twitch-Partnerschaft“, Twitch habe sehr strenge Regeln.
-- [Person] 4:00:56 – Schiffefahrer hinter dem Berg steuert die Schiffe manuell per Fernbedienung (keine feste Route, je Schiff eigene Fernbedienung, Lieblingsschiff Euro Express, darf nicht schnell fahren, seit knapp zwei Jahren dabei); Berufsbezeichnung „Schiffefahrer“ – „du bist Kapitän“.
+- [Gag] 4:00:00 – Adam kündigt sein Versehen vorher an: „Wenn ihr sensibel seid, bitte jetzt weggucken, weil wir jetzt in Vollbild aus Versehen das kurz auch noch mitnehmen.“ Zu sehen ist eine Erwachsenen-Szene im Modell. Dann fällt ihm Twitch ein: „Scheiße, die Twitch-Partnerschaft“ (4:00:17), und jetzt heißt es: „Ich wollte es nicht filmen.“ [kein Gag]
+- [Person] 4:00:56 – Schiffefahrer hinter dem Berg steuert die Schiffe manuell per Fernbedienung (keine feste Route, je Schiff eigene Fernbedienung, am liebsten mag er die AIDA, leichter fährt sich die Euro Express, darf nicht schnell fahren, seit knapp zwei Jahren dabei).
 - [Gag] 4:05:30 – Adam: „Ich wollte eben was draus trinken, aber kein Trinkwasser habe ich dann gelesen.“
-- [Fakt] 4:07:58 – Chat: „Adams Windschutz, den er in Nürnberg bekommen hat, macht voll was her“ – Holger hört Passanten sagen „SkylineTV heißt das“, dank Mikrofon-Windschutz (Geschenk von Zuschauer „Eisbergen“) und dem Pulli von Malte.
+- [Fakt] 4:07:58 – Chat: „Adams Windschutz, den er in Nürnberg bekommen hat, macht voll was her“ – Adam (offenbar) hat im Hintergrund viele Leute sagen hören: „SkylineTV heißt das“, dank Mikrofon-Windschutz (Geschenk von Ice Dragon in Nürnberg, die Abschrift hört „Eisbergen“) und dem Pulli von Malte.
 - [Gag] 4:09:17 – Reihe ICEs und doppelstöckiger Regionalexpress: „Das lässt meine kleinen Eisenbahnaugen glühen.“
 - [Fakt] 4:09:34 – Modell der Fernsehserie „Schwarzwaldklinik“; Gespräch über Retro-Serien (Dallas, Denver).
 - [Gag] 4:11:10 – „Liebe 200 noch was Leute auf YouTube und 32 auf Twitch – wir müssen uns jetzt alle klein machen“; MG Chris kommt mit der Kamera schneller durch die Engstelle; Adam: „aber ich bin kein Fettsack“ (Selbstironie).
 - [Gag] 4:11:49 – Zwei Nonnen sitzen „am Ende der Welt“ an der Kante; Chat: „wenigstens sind die Nonnen nicht nackt“; Bankraub im stehengebliebenen Dorf; Mitteldeutschland berücksichtigt alle Bundesländer.
-- [Gag] 4:14:37 – Getränke-Truck mit über 120 LEDs (Marke neutral, [kein Gag]).
+- [Gag] 4:14:37 – Getränke-Truck mit 142 LEDs: „120?“ – „142.“ – „22 mehr.“ (Marke neutral, [kein Gag]).
 - [Idee] Chat-Zeile „Bitte keinen gelben Schnee essen“; Durchsage „Kein Trinkwasser!“ an Brunnen-Stationen; Weltobjekt „Schreiende Figur“ als Diebstahlschutz-Gag; Running Gag „Warum fährt die U-Bahn oberirdisch?“ mit Antwortkärtchen.
 
 ### Teil 7 (ca. 4:14:45 – 4:57:50)
-- [Gag] 4:14:50 – Chat rät, welcher Prominente hinter dem Zaun versteckt ist (Filmanspielung) – „Müsst ihr weiterraten.“
+- [Gag] 4:14:50 – Ratespiel für die Partypeople: Welche Filmszene steckt bei dem grünen Auto hinter dem Zaun? „Manta Manta wurde gerade im Chat vermutet.“ Auch Go Trabi Go (offenbar) ist falsch: „Nee. Müsst ihr weiterraten.“ Aufgelöst wird es nicht.
 - [Gag] 4:15:28 – Holger fragt, ob Adam zum Getränke-Truck „die Hymne dazu gesungen“ hat (Weihnachts-Werbelied; kein Text zitiert, Marke neutral).
 - [Gag] 4:17:22 – Chatter mit derbem Nicknamen bittet um ein Autogramm; Adam liest den Namen mehrfach vor: „So heißt er halt.“
 - [Fakt] 4:18:06 – Las Vegas-Abschnitt: Adam erfüllt den Wunsch eines Zuschauers, der per E-Mail an seine Kontaktadresse (adam@skylinetv…) geschrieben hatte.
-- [Gag] 4:18:30 – Chat (Monster Jammer): „Adam, die Automaten wollen geben“ – Adam: „ich kenne ein System, das ist wirklich todsicher“; Anspielung auf Verluste „letztes Mal in Wüstenrot“; will mit den Zuschauern nochmal zocken gehen (Holger: „Ich bin dabei“).
+- [Gag] 4:18:30 – Chat (Monster Jammer): „Adam, die Automaten wollen geben“ – Adam: „ich kenne ein System, das ist wirklich todsicher“; Anspielung auf Verluste „letztes Mal in Wüstenrot“; will mit den Zuschauern nochmal zocken gehen. Holger (offenbar): „Ich bin dabei.“ – „Ja, ich glaube, mit dir kann man gut zocken gehen.“ – „Ja, zu gut.“ (4:19:29)
 - [Mechanik] 4:19:48 – Spontanes Hochzeits-Angebot: „Einfach zwei Nicknamen in den Chat schreiben“, Adam sucht im Mini-Vegas einen Priester.
-- [Mechanik] 4:20:13 – Abstimmung über nächste Orte per Geboten: Ein Ort und Kappeln (?) werden morgen im Bonusstream besucht, weil sie letzte Woche Zweiter wurden („kann ich noch einbauen auf der Rückfahrt“).
+- [Mechanik] 4:20:13 – Abstimmung über nächste Orte per Geboten: Zuschauerin Kapandra wird morgen im Bonusstream besucht, weil ihr Wunschort Wattenscheid letzte Woche Zweiter der Abstimmung wurde („kann ich noch einbauen auf der Rückfahrt“).
 - [Fakt] 4:22:04 – Las Vegas „könnte zu einem meiner Lieblingsabschnitte gehören“; Nicoles Lieblingswelt: Flughafen, Hamburg, aktuell Venedig.
 - [Fakt] 4:23:45 – Schiffsautomatik: 2005 mit Ultraschall/Infrarot versucht, scheiterte (Raum muss menschenleer sein); jetzt Tests mit Highspeed-Kameras.
 - [Gag] 4:25:07 – Fehlercode-Idee: Hamburger U-Bahn fährt versehentlich nach Amerika – „fehlgeleitet“; ein ICE fährt tatsächlich in Amerika (Testfahrten 1993).
-- [Fakt] 4:25:44 – Adam war allein in China (Peking – Shanghai – Hongkong), Züge mit exakt gleichen Toiletten wie im ICE; in Macau im Casino an Automaten.
-- [Person] 4:26:32 – Holger erzählt, er habe dort einst eine Firmen-Weihnachtsfeier eines Verlags gefeiert, bei dem er arbeitete.
+- [Fakt] 4:25:44 – Adam war allein in China (Peking – Shanghai – Hongkong), Züge mit exakt gleichen Toiletten wie im ICE; in Macau im Casino an Automaten: „Die Automaten wollten wirklich geben, wo wir gerade noch bei dem Thema waren.“
+- [Person] 4:26:32 – Vor dem Modell des Feuerschiffs (offenbar, die Abschrift hört „feierschirm“) sagt Holger, dort habe er gefeiert. Rückfrage: „in echt oder im wunderland“? In echt: Es war die Weihnachtsfeier des Verlags, bei dem er damals arbeitete.
 - [Gag] 4:27:18 – Mini-Love-Parade; Hamburger Variante ist der „Schlagermove“.
 - [Gag] 4:27:38 – Echte Hausdurchsage des Miniatur Wunderlands (Küche bis 23 Uhr) wird live mitgehört; Missverständnis, ob es danach noch Getränke gibt.
-- [Fakt] 4:28:49 – Bordbistro im Modell mit Sitzgarnituren aus alten Zugsitzen; Chat: Kann man dort mit Miniatur-Geld bezahlen?
-- [Gag] 4:30:30 – Filmszenen: E.T.; Adam: Mutter habe abgeschaltet; „Ich benutze meine Vergangenheit immer als Ausrede, wenn ich irgendwie Ausflüchte brauche.“
+- [Gag] 4:28:49 – Im echten Bistro des Miniatur Wunderlands sitzt man auf Bänken „aus alten Zugsitzen“. Zuschauer Easy Life fragt, „ob es dort auch das Essen in Miniaturform gibt“. Nächste Idee: Dann müsste man dort auch mit „miniatur geld bezahlen“ dürfen.
+- [Gag] 4:30:30 – Filmszene aus E.T.: „Jeder Mensch sollte E.T. gesehen haben.“ Adam (offenbar) erinnert sich nur grob: „Der ist halt vor dem Mond mit dem Fahrrad langgefahren.“ – „Ja, geflogen.“ Dann habe seine Mutter abgeschaltet, das sei „ein dämonischer Film“. Er gibt zu: „Ich benutze meine Vergangenheit immer als Ausrede, wenn ich irgendwie Ausflüchte brauche.“
 - [Fakt] 4:32:19 – Italien: 100 m² geplant, 60. Plan, 190 m² gebaut; Eröffnung 2015 → 2016; Südtirol kam auf den Venedig-Platz und blieb.
 - [Fakt] 4:34:05 – Adam: „Ich habe genau wie unsere Kameramänner Augen auch hinten dran.“
 - [Fakt] 4:35:13 – Adam bekommt seit Jahren den Newsletter des Miniatur Wunderlands (Gratis-Eintritt für Bedürftige an bestimmten Tagen, Rettungsgassen-Video).
 - [Fakt] 4:35:59 – Gerrits Tagebuch (ca. Folge 58/59) und Italien-Blog (ca. 29 Folgen) auf YouTube.
-- [Idee] 4:38:56 – Adams Fantasie: eine „SkylineTV-LIVE-Stadt“ als Modellbahn, „mit ganz vielen Brunnen, Pappaufstellern, Straßen benannt nach den einzelnen Zuschauern“ – ca. 600 Straßen, jedes Jahr Anbau. (Direkt als Spielwelt-Idee nutzbar.)
-- [Gag] 4:40:00 – Tonausfall: Stecker rausgezogen; „Test 1, 2, 3, 4, 5“; „Nein, Josh, du bist nicht das Problem. Ich bin das Problem.“
+- [Idee] 4:38:56 – Adams Fantasie: eine „SkylineTV-LIVE-Stadt“ als Modellbahn, „mit ganz vielen Brunnen, Papphaufen, Straßen, die sind dann benannt nach den einzelnen Zuschauern“ – „weil so viele habe ich eh nicht“, das seien ungefähr 600 Straßen, und jedes Jahr wird angebaut. (Korrigiert 07.12.: im Transkript „Papphaufen“, nicht Pappaufsteller; vgl. 0:42:28 Chat „Brunnen, Papphaufen“ und den Papphaufen-Sprung 0:57:12.) (Direkt als Spielwelt-Idee nutzbar.)
+- [Gag] 4:40:00 – Tonausfall: Stecker rausgezogen; „Test 1, 2, 3, 4, 5“; Zuschauer Josh sucht den Fehler offenbar bei sich. Adam im Ton einer Trennung: „Nein, Josh, du bist nicht das Problem. Ich bin das Problem.“ Und dann: „Aber wir haben uns beide verändert.“ (4:42:39)
 - [Gag] 4:43:00 – Das Wackelhaus wackelt wieder; Terence-Hill-Figur, daneben nur noch der Stumpf der „entführten“ Bud-Spencer-Figur.
 - [Fakt] 4:44:18 – Vulkanausbruch: Lava aus Industrieketten mit Plexiglas, Silikon und seitlichen LEDs; Lautsprecher macht den Lärm; Züge fahren unrealistischerweise weiter.
 - [Fakt] 4:48:56 – 270.000 Figuren, manche kommen mehrmals vor.
 - [Gag] 4:49:32 – Adam lobt das Vokabular „die Leute werden halt entführt“ – passe „sehr mit dem Konzept von SkylineTV zusammen, bei dem man trocken einfach von Dingen ausgeht“.
 - [Mechanik] 4:50:26 – Nach dem Rundgang „Sachen abarbeiten“ per TeamViewer und Spiele; Adam will die „Jackpot-Spiele“ von früher wieder einführen.
-- [Mechanik] 4:50:53 – Coupon-Code „SkylineTV4Life“ (Prozente, zum Tracking).
+- [Gag] 4:50:48 – Adam erfindet zum Abschied einen Coupon-Code für Wunderland-Besucher, offenbar „SkylineTV LIVE“. Der „gibt halt“ null Prozent, aber „man weiß dann halt“, woher die Leute kommen: „das ist das tracking“.
 - [Person] 4:51:09 – Nicole ist auch Massengeschmack.tv-Zuschauerin.
-- [Idee] 4:51:17 – Holger schlägt ein Format vor: SkylineTV baut Folge für Folge eine Modellstadt (Tutorial), mit Straßen nach Zuschauernamen, Sammelzeitschrift für 7,90 € statt 8,90 €; „Man könnte das Studio bauen“.
-- [Gag] 4:52:22 – Mehrstimmiges „Ich fahr schon.“ (Echo-Gag im Aufzug).
+- [Idee] 4:51:17 – Nicole (offenbar), selbst Massengeschmack-Zuschauerin, schlägt Holger ein neues Format vor: SkylineTV baut Folge für Folge eine Modellstadt (Tutorial), mit Straßen nach Zuschauernamen, Sammelzeitschrift für 7,90 € statt 8,90 €; „Man könnte das Studio bauen“.
+- [Ort] 4:52:21 – Weg hinunter zum Restaurant: „Wo geht's eigentlich runter?“ – „Ich fahr schon.“ (Die Wiederholungen sind eine Schleife der Abschrift, kein Echo-Gag.)
 - [Fakt] 4:54:28 – Adams Getränkevorlieben: Saft ohne Kohlensäure, vorzugsweise Apfelsaft, auch Bananensaft oder Maracujasaft; „manchmal werde ich betrogen“ (Apfelschorle statt Saft).
 - [Fakt] 4:54:42 – SkylineTV-LIVE-Wiki (skylinetv.live/wiki): eigener Artikel über Adam, dort steht „ich mag gern Bananensaft“ – „Ich frage mich, woher die Leute das wissen“; dort komplette Staffel-/Folgenliste.
 - [Gag] 4:55:09 – Chat: „Hast du denn auch ein Ticket für die erste Klasse?“ – Adam: „Ich habe das Ticket kaufen wollen. Mein Hund hat es gegessen.“
@@ -260,7 +260,7 @@ Kurzinhalt: SkylineTV LIVE aus Hamburg mit Gast Holger K. (Holger Kreymeier, „
 
 ### Teil 8 (ca. 4:57:50 – 5:09:07, Ende)
 - [Mechanik] 4:57:56 – Weitere Spendendurchsagen per Box für das Nürnberg-Ziel („plus Volksfestbesuch mit Monster Jammer. Ohne Trollen.“ – der Zusatz „Ohne Trollen“ wird jedes Mal mitvorgelesen) und für „Dresden mit Bittersweet“.
-- [Gag] 4:58:04 – Kassandra hängt an jede Spende einen frechen Kommentar an (z. B. „du lieber dicker Knuddelbär“); Adam: „Ich kann nichts dafür, was Fräulein Kassandra dann immer danach formuliert.“
+- [Gag] 4:58:04 – Kassandra hängt an jede Spende einen frechen Kommentar an (z. B. für Tim alias Wawambo: „du lieber dicker Knuddelbär“); Adam: „Ich kann nichts dafür, was Fräulein Kassandra dann immer danach formuliert.“
 - [Gag] 4:58:40 – Box: „Oh, weißt du, Adam, wer noch dabei sein wird?“ – „Nein.“ – „Meister Proper“ (Spendername; Meister-Proper-Running-Gag).
 - [Mechanik] 4:58:32 – „alle Spenden, die während der Abstimmungsphase zusammenkommen“: Ortsabstimmung per Spende für den nächsten Donnerstag; Stand auf der Homepage mit allen Spendern.
 - [Gag] 4:59:25 – Snack-Wurst „muss mit, weißt du doch“ (Marke neutral); Adam: „Ich bin natürlich sehr dehydriert.“
@@ -268,22 +268,22 @@ Kurzinhalt: SkylineTV LIVE aus Hamburg mit Gast Holger K. (Holger Kreymeier, „
 - [Gag] 5:00:38 – User „Stadt Dresden“ spendet 10 € – „Wow, eine ganze Stadt?“
 - [Gag] 5:01:35 – „Ein anonymer Mensch oder Tier oder Reptiloid spendete 5 Euro“ – Standardformel für anonyme Spenden.
 - [Fakt] 5:01:55 – Spenden finanzieren u. a. das Mobilfunk-Datenvolumen des Tages.
-- [Gag] 5:02:33 – „Und warum gerade 6,99 Euro?“ – „Das ist ein Schnäppchenpreis.“
+- [Gag] 5:02:33 – Simon spendet 6,99 Euro, Fräulein Kassandra (die Durchsage-Stimme) antwortet: „Danke Simon. Darf ich deine Simone sein?“ Adam (offenbar): „Und warum gerade 6,99 Euro“? – „Das ist ein Schnäppchenpreis.“
 - [Mechanik] 5:02:50 – Endstand Ortsabstimmung: Nürnberg (Reichsparteitagsgelände + Volksfestbesuch) mit 92 €; Monster Jammer ist dort Guide („hat Kontakte“). ([kein Gag] – historischer Ort mit politischem Bezug, nur neutral.)
 - [Gag] 5:03:29 – „Das ist in Full HD.“ – Zug-Restaurant-Sitze wirken „als wenn wir echt im Zug sitzen würden“; Idee Greenscreen/Film hinter dem Fenster.
-- [Fakt] 5:04:33 – Morgen (Freitag) Bonusstream ab ca. 15 Uhr: Adam besucht eine Zuschauerin (Name im Transkript unklar, „Kathandra“/„Cap Panda“), gratuliert ihr zum Geburtstag; ihr Ort wurde letzte Woche Zweiter der Ortsabstimmung, daher ICE-Ticket so gebucht, dass er dort vorbeifährt („lasse mich nicht lumpen“). Ankündigung über Twitter/Facebook.
+- [Fakt] 5:04:33 – Morgen (Freitag) Bonusstream ab ca. 15 Uhr: Adam besucht die Zuschauerin Kapandra, gratuliert ihr zum Geburtstag; ihr Ort Wattenscheid (die Abschrift hört „Buttonscheid“) wurde letzte Woche Zweiter der Ortsabstimmung, daher ICE-Ticket so gebucht, dass er dort vorbeifährt („lasse mich nicht lumpen“). Ankündigung über Twitter/Facebook.
 - [Fakt] 5:05:21 – „morgen wieder 10.000 Verbindungen“ – Adam hat seinen eigenen Zeitplan nicht im Kopf.
-- [Gag] 5:05:28 – „Fletball“: von Adam in Buxtehude mit Wiwi erfunden – über ein Fleet mit Netzschlägern und „Fletball-geeichtem Ball“ hin und her spielen; Chat fordert eine Runde, Ausrüstung nicht dabei.
-- [Person] 5:06:15 – Dank an MG Chris (Kamera), Holger, Miko, CF (ehrenamtlich, Powerbank, fasst den Chat zusammen und sorgt für die Chat-Aufzeichnung); Sonntag ist Adam Gast bei CFs Twitch-Stream (CF moderiert dort).
+- [Gag] 5:05:28 – „Fletball“: von Adam in Buxtehude mit Vivi erfunden – über ein Fleet mit Netzschlägern und „Fletball-geeichtem Ball“ hin und her spielen; Chat fordert eine Runde, Ausrüstung nicht dabei.
+- [Person] 5:06:15 – Dank an MG Chris (Kamera), Holger, Nicole (offenbar, die Abschrift hört „Miko“), CF (ehrenamtlich, Powerbank, fasst den Chat zusammen und sorgt für die Chat-Aufzeichnung); am Ostersonntag ist Holger (offenbar) zu Gast in CFs Twitch-Stream, Adam schaut dort vor allem in den Chat, „weil da moderiere ich“.
 - [Fakt] 5:07:43 – Hinweis auf die Plattform Massengeschmack.tv (neue Folge FKTV).
-- [Gag] 5:07:53 – Verabschiedung: „Macht es gut, puschelt euch ein.“ Sommerzeit hat begonnen, nächste Woche „in aller Helligkeit um 18 Uhr, dann aus Nürnberg“.
+- [Gag] 5:07:53 – Verabschiedung: „Macht es gut, kuschelt euch ein.“ Sommerzeit hat begonnen, nächste Woche „in aller Helligkeit um 18 Uhr, dann aus Nürnberg“.
 - [Mechanik] 5:08:02 – „Lasst doch ein Sub da … ein Abo, ein Favorit … macht ein Dislike oder sonst irgendwas, Hauptsache Interaktion.“ Gruß „bis nächsten Donnerstag und bis morgen beim Bonusstream“.
 - [Gag] 5:08:46 – Nachspann bei noch laufendem Stream: „Leute, schaltet ab. Es gibt hier wirklich nichts mehr zu sehen … Bitte gehen Sie weiter.“
 - [Fakt] 5:09:03 – „So, vier Netze bis zum Ende durchgehalten.“ (Bonding mit vier Mobilfunknetzen.)
 
 ### Ideen-Sammlung Paket 62
 - Idee: Sprachdurchsage „Figur entführt!“ – Running Gag aus dem Miniatur Wunderland (gestohlene Figuren heißen „entführt“), passt laut Adam zum trockenen SkylineTV-Stil.
-- Idee: Spielwelt/Bonuslevel „SkylineTV-LIVE-Stadt“ (Adams eigene Fantasie, 4:38:56): Modellstadt mit vielen Brunnen, Pappaufstellern und Straßen nach Zuschauernamen.
+- Idee: Spielwelt/Bonuslevel „SkylineTV-LIVE-Stadt“ (Adams eigene Fantasie, 4:38:56): Modellstadt mit vielen Brunnen, Papphaufen und Straßen nach Zuschauernamen.
 - Idee: BrunnenTV-Mini-Rubrik „Brunnen in der Miniaturwelt“ – Adams Kurz-Ausgabe aus der Speicherstadt; Running Gag „Brunnen, Brunnen, Brunnen“ wenn jemand einen weiteren Brunnen (Trevi) erwähnt.
 - Idee: Spenden-Durchsagen im Stil von Fräulein Kassandra mit frechem Nachsatz; Standardformel „Ein anonymer Mensch oder Tier oder Reptiloid spendete …“; Zusatz „Ohne Trollen.“
 - Idee: Chat-Zeilen: „Adam, die Automaten wollen geben“, „Bitte keinen gelben Schnee essen“, „Hast du ein Ticket für die erste Klasse?“ – Antwort-Durchsage „Mein Hund hat es gegessen.“

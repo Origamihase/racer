@@ -162,14 +162,14 @@ export const ALTER_FRAGE = {
 /**
  * Frau Eber, Adams ehemalige Lehrerin (Besitzer, 08.12.2026: „Bau bitte Frau Eber ein. Beschimpfungen dürfen sein
  * (aber lieber clever und nicht zu derb)“). Eine echte Privatperson: im Spiel nur unter diesem Parodienamen, nie ein
- * Bild von ihr. Die Frage stellte der Chat in Malta wirklich, und Adam antwortete „Nja, Frau Leber war das Schlimmste.“;
+ * Bild von ihr. Die Frage stellte der Chat in Malta wirklich, und Adam antwortete „Nja, Frau L. war das Schlimmste.“;
  * im Spiel zitiert ihn ein Zuschauer (Mini Adam schreibt nicht in den Chat)
  * (07.06.2018, 4:10:19, https://youtu.be/XuR-yL3Ily0?t=15019). Was der Chat danach schreibt, hat jedes Mal eine
  * Geschichte von ihm zum Grund: das Buch auf den Tisch geknallt, „So ein Unfug“ und raus zum Telefonat, danach „Jetzt
  * hoffe ich, dass da mehr Qualität drin ist“, „die dumme Nuss“ (alles Malta, 2:46:47–2:49:14); der Tadel für „Schule
  * darf keinen Spaß machen“ und „unsozial auch während der Pausen“ (Hamburg 29.03.2018, 0:45:43); „In den ersten zehn
  * Minuten ist sie zu jedem nett“ (Magdeburg 03.05.2018, https://youtu.be/CcC1Kzms8r4?t=9060). Seine derben Wörter
- * bleiben draußen, und das Wortspiel mit der Krankheit (Malta 1:39:11) auch: keine Gags über Krankheiten.
+ * bleiben draußen, Witze mit Krankheiten auch.
  */
 export const FRAU_EBER = {
   frage: [
@@ -198,7 +198,7 @@ export const FRAU_EBER = {
  * genau diese Durchsage gesagt; beide Abschriften (YouTube und Whisper) sind verglichen.
  */
 export const DURCHSAGE_ANTWORT = {
-  // Meister Pünktlich hat Frau Eber getroffen (Magdeburg 03.05.2018, 2:30:53: „Übrigens, ich habe vorhin Frau Leber
+  // Meister Pünktlich hat Frau Eber getroffen (Magdeburg 03.05.2018, 2:30:53: „Übrigens, ich habe vorhin Frau L.
   // getroffen.“ – „Eine nette Frau.“ – „Nein, nein, … ohne Scheiß. In den ersten zehn Minuten ist sie zu jedem nett. Aber
   // dann …“)
   eber: ['In den ersten zehn Minuten ist sie zu jedem nett. Aber dann … 😬', 'Nett? Die ersten zehn Minuten vielleicht. Aber dann … 😬'],

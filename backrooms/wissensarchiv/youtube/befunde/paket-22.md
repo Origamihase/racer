@@ -161,7 +161,7 @@ Kurzinhalt: Tag 5 der ersten Live-Tour, vier Stunden zu Fuß durch die Saarbrüc
 - [Ort] 2:48:04 – Lokal „Baker Street“ (viktorianisch-britisch eingerichtet, dunkelrote Ledersessel, Kamin, britisches Bier, viele Teesorten). Gag 3:03:12: „deshalb heißt die Baker Street in London so, die haben sich nach diesem Lokal benannt“.
 - [Gag] 2:48:52 – Adam zum Barkeeper: „wir müssen uns betrinken im laufenden Livestream“, er sei „Gelegenheitsalkoholiker“. Getränk: ein fruchtiger Longdrink (englischer Likör mit Ginger, Sprite, „Gürkchen und Zitrönchen“).
 - [Fakt] 2:50:03 – Innen im Lokal kein Empfang („Betonwände wie letztes Mal“), am Fenster geht es.
-- [Mechanik] 2:51:33 – Potsdam 70 € (User „hdgdl“), dann 110 € (2:56:30), „einmal hin und zurück für mich“; höchstes Gebot der Tour bis dahin (Saarbrücken lag bei etwa 66 €).
+- [Mechanik] 2:51:33 – Potsdam 70 € (User „hdgdl“), dann 110 € (2:56:30), „das ist einmal hin und zurück, glaube ich, dann für mich nach Potsdam“ (bei 70 €); höchstes Gebot der Tour bis dahin (Saarbrücken lag bei etwa 66 €).
 - [Mechanik] 2:53:51 – Chat schlägt Getränke vor (Zombie, Piña Colada, Bananenweizen für Smash), Cocktails gibt es nicht.
 - [Fakt] 2:54:44 – Die SPD Saar bietet 101 € für Neunkirchen, „damit ist das Datenvolumen für diese Woche zusammen“ [kein Gag, Politik].
 - [Person] 2:59:13 – Chat: Adam hat „fast so viel eingenommen wie Holgers legendäre Spendennacht“, „und seine Haare sind nicht mehr blau“ (Spendennacht bei Massengeschmack, laut Adam 4–5000 €).
@@ -243,13 +243,13 @@ Kurzinhalt: Ankündigungstrailer: Nach der Februar-Tour gibt es SkylineTV LIVE j
 - [Gag] 1:50 – „Live einkaufen“: der Pferdeballon für 8 €: „haben Sie Pferde mit mehr Beinen? Weil der hat nur zwei Beine – haben Sie welche mit vier?“
 - [Gag] 2:05 – Clip: „hallo, ich möchte diese blauen Handschuhe käuflich erwerben – ich bin Handschuhvertreter und sehe eine Absatzmöglichkeit“.
 - [Gag] 2:13 – „Live Straftaten“: Schwarzfahr-Clip, „das ist nur Satire“.
-- [Gag] 2:30 – Panne-Clip: „au scheiße, ist nicht dein Ernst jetzt, Alter – sorry sorry sorry Jungs“.
+- [Gag] 2:30 – „Live Ärger machen“: Leute wollen offenbar gleich ins Kino, Adam fragt: „Was guckt ihr?“ und verrät: „Der stirbt am Ende.“ – „Au scheiße, ist nicht dein Ernst jetzt, Alter!“ – „Sorry, sorry, sorry.“ Im nächsten Clip bittet jemand die Jungs, „das hier zu unterlassen“.
 - [Gag] 2:37 – Propeller-Clip aus Saarbrücken: „rat mal, was es gekostet hat – 100 €“.
 - [Gag] 2:44 – „im Rathaus geht im Moment ein Vortrag, den mal crashen“.
 - [Gag] 2:53 – Comic-Sans-Clip: „was ist denn hier mit der Schrift? Comic Sans – und seitdem kann er mich mal kreuzweise“.
 - [Gag] 3:01 – Clip: „große Portion“ – „oh, falsche Bude, die sagen falsche Bude … Bude-Entschuldigung“ (Rigatoni-Buden Saarbrücken).
 - [Gag] 3:17 – „Live Menschen kennenlernen“, Passanten-Clips (Lob für günstiges, leckeres Essen mit gutem Service).
-- [Gag] 3:33 – „12 Grad aktuell, Patrick?“ – „es geht ja noch, kurze Hose“ – „was zum Teufel ist hier los, wie ertragen Sie das?“ (Kurze-Hose-Running-Gag).
+- [Gag] 3:33 – Coburg bei „Minus 12 Grad aktuell“: „Ja, das geht ja noch.“ – „Kurze Hose, was zum Teufel ist hier los? Wie ertragen Sie das denn?“ (Kurze-Hose-Running-Gag).
 - [Gag] 3:40 – „Live flirten“: Propeller-Flirt aus Saarbrücken („eigentlich ist der Plan, dass ich damit jemanden aufreißen soll“, „Delle, das hatte ich bei den Proben nicht“), „fast so schöne Augen wie ihr sie habt“.
 - [Gag] 4:02 – Werbespruch: „sei dabei, solange die Server von YouTube noch frei sind“; Feuerwerk-Clip „wir haben jetzt 100 Zuschauer live – oh holy“.
 - [Gag] 4:09 – „ich habe es einmal angehustet, aber ansonsten …“.
