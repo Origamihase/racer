@@ -155,9 +155,14 @@ const SHOPS = {
   travel: { awn: 1, icon: 'globe' },
 };
 
+/** So breit ist das Schild key über einem Laden der Breite w (0,52 m hoch, dazu 3 cm Rand). */
+const schildBreite = (w, key) => Math.min(w - 0.5, 0.52 * atlasAspect(key));
+
 /**
  * Ladenfront über die ganze Hausbreite w (Wandebene z = 0): Sockel, Schaufenster, verglaste Tür, Schild, Markise.
- * y0 = Oberkante des Haussockels. Gibt zurück, wie weit die Front nach vorn übersteht.
+ * y0 = Oberkante des Haussockels. o.gang = { z, y }: Vor der Wand liegt ein Laubengang, seine Straßenseite bei z, sein
+ * Sturz ab der Höhe y. Schild und Ladenzeichen hängen dann dort: An der Wand dahinter standen Bögen und Pfeiler vor der
+ * Schrift. Gibt zurück, wie weit die Front nach vorn übersteht.
  */
 function shopFront(b, w, key, y0, o = {}) {
   const { G } = b;
@@ -177,17 +182,16 @@ function shopFront(b, w, key, y0, o = {}) {
   if (b.lod === 0 && ww > 2.4) G.rect(wc, y0 + 0.5, 0.04, 0.06, 1.7, frame);
   b.door(dx, doorW, 2.2, o.door ?? DOORS[0], { y: y0, glass: true, frame, steps: y0 > 0.2 });
   // Schild über der Front
-  const sw = Math.min(w - 0.5, 0.52 * atlasAspect(key));
-  const sy = y0 + 2.62;
-  b.board(0, sy, sw, key);
-  let over = 0.1;
+  const vor = o.gang ? o.gang.z : 0;
+  b.at(0, 0, vor, 0, () => b.board(0, o.gang ? o.gang.y - 0.01 : y0 + 2.62, schildBreite(w, key), key));
+  let over = vor + 0.1;
   if (shop.awn >= 0 && o.awning !== false) {
     b.awning(wc, y0 + 2.5, ww + 0.3, 1.05, 0.42, PAL.awning[shop.awn]);
-    over = 1.1;
+    over = Math.max(over, 1.1);
   }
   if (shop.icon && o.icon !== false) {
-    hangIcon(b, left ? w / 2 - 0.25 : -w / 2 + 0.25, y0 + 4.1, shop.icon, left ? -1 : 1);
-    over = Math.max(over, 1);
+    b.at(0, 0, vor, 0, () => hangIcon(b, left ? w / 2 - 0.25 : -w / 2 + 0.25, o.gang ? o.gang.y + 0.4 : y0 + 4.1, shop.icon, left ? -1 : 1));
+    over = Math.max(over, vor + 1);
   }
   return over;
 }
@@ -400,8 +404,11 @@ function stoop(b, x, dw, base) {
   return n * run + 0.1;
 }
 
-/** Holzbalkon über die ganze Front (Alpen): Boden, Brüstung mit Brettfugen, Konsolen, Blumenkasten. */
-function balcony(b, w, y, jet, o) {
+/**
+ * Holzbalkon über die ganze Front (Alpen): Boden, Brüstung mit Brettfugen, Konsolen, Blumenkasten. frei: So weit links und
+ * rechts der Mitte steht keine Konsole – dort hängt das Ladenschild.
+ */
+function balcony(b, w, y, jet, o, frei = 0) {
   const { F, G } = b;
   const near = b.lod === 0;
   const col = o.col ?? CITY.woodDark;
@@ -414,7 +421,10 @@ function balcony(b, w, y, jet, o) {
     const k = mix(col, CITY.ink, 0.3);
     for (let x = -bw / 2 + 0.3; x < bw / 2 - 0.2; x += 0.3) G.rect(x, y + 0.08, jet + bd + 0.004, 0.07, 0.78, k);
     const nk = Math.max(2, Math.round(bw / 2.4) + 1);
-    for (let i = 0; i < nk; i++) F.box(-bw / 2 + 0.5 + (i * (bw - 1)) / (nk - 1), y - 0.75, jet + 0.35, 0.14, 0.6, 0.7, col);
+    for (let i = 0; i < nk; i++) {
+      const x = -bw / 2 + 0.5 + (i * (bw - 1)) / (nk - 1);
+      if (Math.abs(x) - 0.07 >= frei) F.box(x, y - 0.75, jet + 0.35, 0.14, 0.6, 0.7, col);
+    }
   }
   if (o.flowers) {
     F.box(0, y + 0.95, jet + bd - 0.12, bw - 0.3, 0.2, 0.26, col);
@@ -480,7 +490,9 @@ export function house(b, p) {
   if (jet > 0) {
     body(base, base + gh, d, -d / 2);
     T.rbox(0, base + gh, zc, w, H - base - gh, dd, R, wand, { prof: [[0, 0], [0, H - base - gh - 0.5], [0, H - base - gh]], ks: [0.82, 1.06, 0.65], top: false, bottom: true });
-    if (near) for (let i = 0; i <= cols; i++) F.box(-w / 2 + 0.2 + ((w - 0.4) * i) / cols, base + gh - 0.3, jet / 2, 0.16, 0.3, jet, PAL.timber, { skip: 'k' });
+    // Balkenköpfe unter dem vorkragenden Geschoss, über einem Laden flacher: Mit 30 cm reichten sie 4 cm in sein Schild
+    const kopf = shop ? 0.2 : 0.3;
+    if (near) for (let i = 0; i <= cols; i++) F.box(-w / 2 + 0.2 + ((w - 0.4) * i) / cols, base + gh - kopf, jet / 2, 0.16, kopf, jet, PAL.timber, { skip: 'k' });
   } else if (p.lowerCol !== undefined && floors > 1) {
     // Erdgeschoss fest gefärbt (Putz, dunkles Holz), darüber die Tönung (Holz, Putz)
     F.rbox(0, base, -d / 2, w, gh, d, R, p.lowerCol, { prof: [[0, 0], [0, gh]], ks: [0.9, 1], top: false });
@@ -669,9 +681,13 @@ export function house(b, p) {
       }
     });
   }
+  // Laubengang (unten): so tief, sein Sturz so hoch über dem Sockel
+  const gang = p.arcade && floors > 1;
+  const ad = p.setback ?? 2.1;
+  const ah = gh - 0.15;
   // Erdgeschoss
   if (shop) {
-    over = Math.max(over, shopFront(b, w, p.shop, base, { doorLeft: p.doorLeft, door: p.door, frame, awning: p.awning, icon: p.icon }));
+    over = Math.max(over, shopFront(b, w, p.shop, base, { doorLeft: p.doorLeft, door: p.door, frame, awning: p.awning, icon: p.icon, gang: gang ? { z: ad, y: base + ah } : undefined }));
   } else if (garage) {
     G.box(gx, base * 0.3, 0.03, gw + 0.2, 2.25, 0.06, frame, { skip: 'kb' });
     for (let i = 0; i < 4; i++) G.rect(gx, base * 0.3 + 0.06 + i * 0.53, 0.065, gw, 0.49, p.door ?? DOORS[3], { g: [0.92, 1.03] });
@@ -695,10 +711,8 @@ export function house(b, p) {
   }
   // Laubengang vor dem Erdgeschoss (Bern, Thun, Innsbruck, Turin): Pfeiler zwischen den Achsen, Bögen darüber,
   // dunkle Decke; der Gang liegt vor der Fassade, auf dem Vorplatz des zurückgesetzten Hauses (setback = Tiefe)
-  if (p.arcade && floors > 1) {
-    const ad = p.setback ?? 2.1;
+  if (gang) {
     const aw = w / cols;
-    const ah = gh - 0.15;
     T.box(0, base + ah, ad / 2, w, gh - ah + 0.35, ad, wand, { skip: 'k', g: [0.9, 1] });
     F.box(0, base + ah - 0.02, ad / 2, w - 0.1, 0.03, ad - 0.1, 0x6a645c, { skip: 't' });
     for (let i = 0; i <= cols; i++) {
@@ -769,10 +783,11 @@ export function house(b, p) {
     over = Math.max(over, 0.85);
   }
   // Holzbalkon vor dem ersten Stock (Alpen): Boden, Brüstung mit Brettern, Blumenkästen, Konsolen
-  if (p.balcony && floors > 1) over = Math.max(over, balcony(b, w, base + gh, jet, p.balcony));
+  if (p.balcony && floors > 1) over = Math.max(over, balcony(b, w, base + gh, jet, p.balcony, shop ? schildBreite(w, p.shop) / 2 + 0.03 : 0));
   // Vordach über dem Erdgeschoss (Japan)
   if (p.eave) {
-    const y = base + gh + 0.05;
+    // (über einem Laden höher: Seine Traufe hing 7 cm vor dem Schild)
+    const y = base + gh + (shop ? 0.17 : 0.05);
     b.at(0, 0, jet, Math.PI / 2, () => F.extrude([[0, y], [0, y + 0.14], [-0.95, y - 0.24], [-0.95, y - 0.38]], -w / 2 - 0.12, w / 2 + 0.12, p.eave, { g: [0.86, 1.02], crease: 2 }));
     over = Math.max(over, 1.0);
   }
