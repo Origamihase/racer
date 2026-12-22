@@ -214,8 +214,50 @@ const gleich = (ort, a, b) => gleicheGeschichte(kern(a, ort), kern(b, ort));
   ok(lage(dort, -1) === 'false,false,false' && g.dsHier() === 'Aachen', 'im nächsten Ort passt noch die Durchsage des letzten');
   g.ds.ortT = g.t - DS.moment - 1;
   ok(lage(-1, dort) === 'false,false,false' && g.dsHier() === '', 'eine Minute hinter dem Ortsende passt sie immer noch');
+  // nach einer Überfahrt liegt der Ort nicht mehr gleich hinter dem Wagen
+  for (const kind of ['faehre', 'zug', 'flug']) {
+    g.ds.ort = 'Bielefeld';
+    g.ds.ortT = g.t - 1;
+    g.world.trip = echt; // (die Hymne auf der Fähre fragt nach der Strecke)
+    g.onTrip({ type: 'transit', kind });
+    ok(lage(-1, dort) === 'false,false,false' && g.dsHier() === '', `nach der Überfahrt (${kind}) passt die Durchsage des Orts davor noch`);
+  }
   ok(g.ortCtx === null, 'dsFits lässt den Zusammenhang fürs Ortsgedächtnis stehen');
   g.world.trip = echt;
+}
+
+// --- im Stream über eine Überfahrt: drüben grüßt niemand mehr den Ort davor -----------------------------------------------
+// (Code-Audit 11 R61-I7, 22.12.2026: Mit 100 km/h auf dem Zubringer ist der Wagen 34 s nach dem Ortsende drüben, die
+// Durchsage zum alten Ort galt 45 s: „Moin Sylt!“ in Niebüll, „Grüße nach Kapstadt“ am Frankfurter Flughafen)
+{
+  const ueber = {};
+  for (const [name, ziel] of [['Sylt', 'Hamburg'], ['Kapstadt', 'Frankfurt am Main'], ['Funchal', 'Frankfurt am Main']]) {
+    const von = places.find((p) => p.name === name);
+    const nach = places.findIndex((p) => p.name === ziel);
+    ueber[name] = 0;
+    for (let seed = 701; seed <= 704; seed++) {
+      const sim = makeStream({ driver: DRIVERS.zuegig, seed, endless: true, start: von.node, place: von.i });
+      const g = sim.game;
+      // der Chat bietet nur auf das Ziel drüben
+      const biete = g.navi.overbid;
+      g.navi.overbid = function (s, wer, inc, t) {
+        return biete.call(this, s, wer, inc, this.targets[nach] || t);
+      };
+      let da = -1;
+      for (let i = 0; i < 400 && (da < 0 || g.t < da + DS.moment); i++) {
+        sim.step(0.5);
+        const sec = g.world.trip().section;
+        if (sec.kind === 'zub' || sec.kind === 'term') g.player.speed = Math.max(g.player.speed, 100 / 3.6);
+        if (da < 0 && sec.kind === 'term' && sec.arrival) da = g.t;
+      }
+      if (da < 0) continue;
+      ueber[name]++;
+      const spaet = sim.log.speak.find((s) => s.t > da && EIGENE.some((d) => d.ort === von.key && d.text === s.text));
+      ok(!spaet, `${name} (Keim ${seed}): ${(spaet?.t - da).toFixed(0)} s nach der Überfahrt kam noch „${spaet?.text}“`);
+    }
+    ok(ueber[name] >= 3, `${name}: nur ${ueber[name]} von 4 Streams kamen über die Überfahrt`);
+  }
+  console.log(`  Überfahrten: ${Object.entries(ueber).map(([k, n]) => `${k} ${n}×`).join(', ')}, danach keine Durchsage zum Ort davor`);
 }
 
 // --- keine Durchsage bleibt für immer liegen, und bei der Ankunft ist immer noch eine da (durchsagen.js eigene) -----------

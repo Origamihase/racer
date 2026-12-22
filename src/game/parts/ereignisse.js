@@ -420,7 +420,9 @@ export class EreignissePart {
   /**
    * Der Ort, den die Zuschauer jetzt grüßen (places[].key, '' ohne): durch den der Wagen fährt, oder aus dem er vor
    * weniger als DS.moment Sekunden hinausfuhr. (Vom Ende der Folge BrunnenTV bis zum Ortsende sind es nur 15 bis 25 s,
-   * und meist spricht erst das Studio: Ohne den Nachsatz bliebe in jedem zweiten Zielort die eigene Durchsage aus.)
+   * und meist spricht erst das Studio: Ohne den Nachsatz bliebe in jedem zweiten Zielort die eigene Durchsage aus.) Eine
+   * Überfahrt beendet das (onTrip 'transit' leert ds.ort): Wer schnell zum Terminal fuhr, war 30 s nach dem Ortsende in
+   * Frankfurt gelandet und hörte dort „Grüße nach Kapstadt“ (Code-Audit 11 R61-I7).
    */
   dsHier() {
     return placeKey(townHere(this)) || (this.t - this.ds.ortT < DS.moment ? this.ds.ort : '');

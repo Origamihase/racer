@@ -947,8 +947,11 @@ export class ZielPart {
       if (this.navi.stopping && this.halt) this.arriveAtFountain();
     } else if (e.type === 'charge') this.akku.start(e);
     else if (e.type === 'enter' && e.sec.kind === 'stadt' && this.navi.target && e.sec.place === this.navi.target.place) this.hymneAmZiel(e.sec.place);
-    else if (e.type === 'transit' && e.kind === 'faehre') this.hymne('meer');
-    else if (e.type === 'fork') {
+    else if (e.type === 'transit') {
+      // (drüben liegt der Ort von vorher nicht mehr gleich hinter dem Wagen: dsHier)
+      this.ds.ort = '';
+      if (e.kind === 'faehre') this.hymne('meer');
+    } else if (e.type === 'fork') {
       // anders gefahren als angesagt: Die Fahrt plant von dort neu, und OMI sagt es (am geplanten Ladestopp vorbei:
       // der Stopp ist weg, die nächste Warnung bietet den nächsten Park an)
       if (e.wrong) this.say(e.stop ? REISE_AKKU.missed : 'Route wird neu berechnet.', 'think', { priority: false });
