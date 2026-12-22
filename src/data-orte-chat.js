@@ -1154,6 +1154,9 @@ export const ORT_CHAT = {
     'Wasserturm Gifhorn: Feuerwehrmann klopft oben von außen ans Fenster, ein Kaffee to go ☕',
     'In Gifhorn vom Weihnachtsmarkt geschickt? Adam macht den kleinsten Weihnachtsmarkt auf 🎄',
     'Gifhorn 2026: „Fünf Euro, wenn du nicht mehr verkaufst.“ Der Spaß hat dann zehn gekostet 💸',
+    'La Famila in Gifhorn, Adam 2017 begeistert: „Krass, oder? Überdachter Parkplatz.“ 🛒',
+    'Ein Euro übrig auf dem Parkplatz von La Famila: „Ich werd den Euro nicht los“ 🪙😂',
+    'Gifhorn 2018: Adams „Lieblingsstelle“? Der Parkplatz von La Famila 🛒❤️',
   ],
   'Gmund am Tegernsee': [
     'Gmund am Tegernsee 2020: ein ganzer Stream als Gruß vom See. Postkarten waren wohl aus 📮',
@@ -1541,6 +1544,7 @@ export const ORT_CHAT = {
     'Kapstadt sah so gut aus, dass der ganze Chat Greenscreen geschrieben hat 🏔️',
     '„Ich dachte, das ist irgendein Sand.“ Am Strand von Kapstadt stand Adam dann auf Holz 🪵',
     'Flug nach Kapstadt: Reisekissen für 43 €. Adam hat lieber den Kopf hängen lassen 😴💸',
+    'Was „Kapstadt dringend braucht“? Laut Adam 2018 ein La Famila 🛒😂',
   ],
   Karlsruhe: [
     'In Karlsruhe war Adam 2019 angeblich Techniker für WLAN in Flugzeugen ✈️',
@@ -2196,6 +2200,7 @@ export const ORT_CHAT = {
     'New York, „The Beam“ in luftiger Höhe: Adam nennt ihn nur noch den Scam-Balken 🏗️',
     'New York 2024: 20 $ für bunte Schokolinsen. „Das sind nur drei Stück gewesen“ 😳',
     'LED-Wand am Times Square, Adam ganz groß im Bild. Und die Leute? Alle am Telefonieren 📺',
+    'New York 2024: Adam fragt, ob er mit der Guthabenkarte von La Famila zahlen kann 💳😂',
   ],
   'Newport Beach': [
     'Newport Beach 2022: Ein Fotograf hatte im Chat eingeladen – und Adam kam vorbei 📸',
@@ -2402,6 +2407,7 @@ export const ORT_CHAT = {
     'Schokohasen in Potsdam, Adam rechnet hoch: „kostet das 8,6 Milliarden Euro“ 🐰',
     'Weronika soll in Potsdam die Zuschauer zählen. Sie fängt an, alle 190 vorzulesen 🔢',
     'Potsdam 2018: „Winter ist Eskalation gestrichen.“ Offiziell von der Homepage entfernt ❄️',
+    'Potsdam 2018: Adam fragt nach La Famila, der Passant versteht Family 😂🛒',
   ],
   Prag: [
     'Prag 2021: Spielemuseum mitten im Einkaufszentrum 🕹️',
@@ -3230,6 +3236,7 @@ export const ORT_CHAT = {
     'Fußball in Wolfsburg, Mikrofon in der Hand: „1000 Euro-Mikrofon, das geht immer gut“ ⚽🎤',
     'Adam sucht in Wolfsburg einen Beachclub. Der nächste ist laut Karte 203 km weg 🏖️',
     'Laut Durchsage weht der Wind in Wolfsburg nur in eine Richtung. Einbahnwind quasi 🌬️',
+    'Wolfsburg 2018: Adam sucht ein La Famila. Antwort eines Passanten: Nö, in Gifhorn 🛒😂',
   ],
   Worms: [
     'Worms 2021: Start unter der Nibelungenbrücke, Ende oben drauf, schon in Hessen 🌉',

@@ -637,6 +637,20 @@ export class Audio {
     this.tone(900, 0.4, 'square', 0.04, 0, 1300);
   }
 
+  /** Ding-Dong aus dem Lautsprecher eines Markts, gleich wird jemand ausgerufen (La Famila, game/lafamila.js). */
+  marktGong() {
+    [[0, 830.6], [0.45, 622.25]].forEach(([t, f]) => {
+      this.tone(f, 0.75, 'sine', 0.11, t);
+      this.tone(f * 3, 0.25, 'sine', 0.012, t);
+    });
+  }
+
+  /** Die Frequenzen gehen weg (La Famila): ein Pfeifen, das nach unten rutscht, dann secs Sekunden Rauschen wie zwischen zwei Sendern. */
+  rauschen(secs) {
+    this.tone(2600, 0.7, 'sine', 0.035, 0, 180);
+    this.noiseBurst(secs, 0.1, { type: 'bandpass', freq: 2600, q: 0.6, when: 0.15, slideTo: 900 });
+  }
+
   /** Das Abspielgerät für Wololo (einmal gebaut; null, wo es keins gibt, etwa ohne Browser). */
   clipGeraet() {
     if (!this.wololoEl) {

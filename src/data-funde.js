@@ -31,6 +31,8 @@ export const MYSTERYBOX = [
   { t: 'eine Weihnachtskugel 🎄', c: 'Adam: „Ich feiere irgendwie kein Weihnachten. Deswegen hast du hier eine wunderschöne Weihnachtskugel.“ 😂', q: 'jKAoJwmRK3o?t=215' },
   // eine von mehreren Karten, mit denen er in Amerika „so ein bisschen auf lustig“ fragte, ob er damit bezahlen kann
   { t: 'eine Kundenkarte von BrunnenTV ⛲', c: 'Die BrunnenTV Loyalty Card! Damit wollte Adam in Amerika bezahlen 😂', q: 'jKAoJwmRK3o?t=40 qprz8VpPekI?t=824' },
+  // … und an einer Kasse in New York wollte er mit dieser hier zahlen. Danach nahm er die Kreditkarte
+  { t: 'eine Guthabenkarte von La Famila 🛒', c: 'Damit wollte Adam in New York bezahlen! 😂', q: 'kXXd296H_pE?t=275' },
   { t: 'eine Telefonkarte vom Erfinder von IRL ☎️', c: '„Vom Erfinder von IRL mit eigener Telefonkarte“ 😂', q: 'jKAoJwmRK3o?t=45' },
   // „gekauft für den Stream, aber niemals im Stream verwendet“. Jetzt war es das Richtige für die Rückfahrt von zwei Käufern
   { t: 'ein Musikinstrument, wie neu 🎺', c: 'Adam: „Hauptsache, ich bin’s los“ 😂', q: 'jKAoJwmRK3o?t=400' },

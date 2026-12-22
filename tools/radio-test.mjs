@@ -830,6 +830,7 @@ ok(![...RADIO_ANSAGE.pushdontblush, ...RADIO_ANSAGE.pushdontblushEnde, ...RADIO_
   const menus = readFileSync(new URL('../src/ui/menus.js', import.meta.url), 'utf8');
   ok(/slider\('radioVolume', '📻 Radio'/.test(menus) && /this\.h\.setting\(key, parseFloat/.test(menus), 'Regler Radio-Lautstärke fehlt in den Einstellungen');
   ok(/gain: settings\.radioVolume \* settings\.volume/.test(mainSource()), 'Regler wirkt nicht aufs Radio');
+  ok(/gain: [^,]*\(game\.radioStumm \? 0 : 1\)/.test(mainSource()), 'das Radio spielt weiter, während der Hausmeister von La Famila alle Frequenzen löscht');
 }
 
 console.log(`radio-test: ${fails ? fails + ' Fehler' : 'alles gut'} (${checks} Prüfungen)`);

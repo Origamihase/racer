@@ -13,6 +13,7 @@ import { m } from '../scenes/context.js';
 import { SPIEGEL } from '../world/spiegel.js';
 import { fernZoom } from '../models/vehicles.js';
 import { vorsSchild, mitBlitz, glanz, zeichenImFoto, kringel } from './beweisfoto.js';
+import { mitSelfie } from './selfie.js';
 
 // Bildeffekte über dem fertigen Bild aus Welt und Cockpit (sonst wirkt das Cockpit wie aufgeklebt):
 // Vignette, Blitz und Überblendung per Mischung; Frosch-Grünstich und Funkloch-Bildstörung brauchen
@@ -101,8 +102,9 @@ let albumCam = null;
 let albumCanvas = null;
 export let albumLast = null; // zuletzt aufgenommen (Prüfbilder, __MA.album): { n, pose (Blickwinkel), chars, type, stored, ms }
 
-// das Spiel bestellt ein Foto: vom Blitzer ({ kmh, clock, limit }, ui.photo) oder von einem gefundenen Schild ({ schild },
-// ui.beweisfoto); aufgenommen wird es im nächsten Bild vor der Welt (renderFrame)
+// das Spiel bestellt ein Foto: vom Blitzer ({ kmh, clock, limit }, ui.photo), von einem gefundenen Schild ({ schild },
+// ui.beweisfoto) oder das Selfie vor La Famila ({ selfie: Ortsdurchfahrt, fertig(url) }); aufgenommen wird es im nächsten
+// Bild vor der Welt (renderFrame)
 let photoRequest = null;
 export function requestPhoto(o) {
   photoRequest = o;
@@ -207,6 +209,7 @@ export function renderFrame(cockpitOn) {
   }
   if (photoRequest) {
     if (photoRequest.schild) takeBeweis(photoRequest.schild);
+    else if (photoRequest.selfie) takeSelfie(photoRequest);
     else takePhoto(photoRequest);
     photoRequest = null;
     // Beim Blitzerfoto wirft der eigene Wagen Schatten, im Cockpit ist er ausgeblendet.
@@ -360,6 +363,16 @@ function takeBeweis(schild) {
   const z = zeichenImFoto(photoCam, schild, photoCtx, schild.zeichen, SPIEGEL.on);
   if (z) kringel(photoCtx, z, schild.name[schild.zeichen] === ' ');
   encodePicture(photoCanvas, 'image/jpeg', 0.82).then((url) => m.ui.beweisfoto(url, schild.titel, schild.ort));
+}
+
+/** Das Selfie vor La Famila in der Ortsdurchfahrt selfie (selfie.js); fertig(url) bekommt es, sobald es kodiert ist. */
+function takeSelfie({ selfie, fertig }) {
+  const { renderer, tesla, photoCam } = m;
+  const famila = m.xxl.towns.famila(selfie);
+  if (!famila || renderer.getContext().isContextLost()) return;
+  photoCam.aspect = 4 / 3;
+  mitSelfie(photoCam, famila, () => mitBlitz(tesla.cabinLight, photoCam, knipsen));
+  encodePicture(photoCanvas, 'image/jpeg', 0.85).then((url) => url && fertig(url));
 }
 
 /**

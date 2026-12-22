@@ -70,7 +70,7 @@ function imLand(g, cc) {
 /** Der Streckenrekord des echten Streams: 14 Stunden 36 Minuten Sendezeit (06.02.2021), in Sekunden (Hugo, FACTS). */
 export const REKORD_AIR = 14.6 * 3600;
 
-// (FREQUENZEN LÖSCHEN: der Hausmeister vom ersten Gifhorn-Stream, Podcast Henke's Corner #72)
+// (FREQUENZEN LÖSCHEN: der Hausmeister von La Famila in Gifhorn, data-lafamila.js)
 const POLICE_TEXTS = ['POLIZEI GIFHORN', 'GUTE FAHRT, ADAM!', 'GIFHORN GRÜSST', 'BITTE LÄCHELN', 'FREQUENZEN LÖSCHEN!'];
 /** Zu einem Rahmen schreibt der Chat mit diesem Anteil etwas, das nur zu genau diesem passt (rahmenSpruch). */
 const RAHMEN_EIGEN = 0.6;
@@ -765,6 +765,30 @@ export class EreignissePart {
     return r.nurEigen || this.chatRnd() < RAHMEN_EIGEN ? CHAT[r.chat] : CHAT.rahmen;
   }
 
+  /**
+   * Das Bild ist sek Sekunden weg, wie in jedem Funkloch. text: was so lange im Chat-Feld steht (sonst das Übliche) · stumm:
+   * Auch das Autoradio schweigt (radioStumm) · danach: was kommt, wenn es wieder da ist (sonst funklochVorbei).
+   */
+  bildWeg(sek, { text, stumm = false, danach = null } = {}) {
+    this.funkloch = sek;
+    this.funklochT = this.t;
+    this.funklochStumm = stumm;
+    this.funklochDanach = danach;
+    this.fx.glitch(sek);
+    this.ui.funkloch(true, text);
+  }
+
+  /** Das Bild ist nach einem Funkloch wieder da. */
+  funklochVorbei() {
+    this.burst(CHAT.funklochBack, 3, 1.5);
+    this.later(1.2, () => this.bot('nora', 'Verbindung zum Streaming-Server steht wieder. Weiter geht’s!'));
+    // und aus dem Chat meldet sich jemand, den man kennt (CREW.back)
+    const who = pick(CREW.back);
+    this.later(1.2 + CREW.backAfter, () => this.chat(pick(CREW_LINES.back), who, this.crewBadge(who)));
+    // und Mini Adam ruft den Sync-Code aus: Die Aufnahme muss wieder zum Chat passen (synccode.js)
+    this.later(SYNC_CODE.nachFunkloch, () => this.syncRuf());
+  }
+
   updateEvents(dt, camera) {
     const p = this.player;
     const T = this.T;
@@ -796,13 +820,10 @@ export class EreignissePart {
       this.funkloch -= dt;
       if (this.funkloch <= 0) {
         this.ui.funkloch(false);
-        this.burst(CHAT.funklochBack, 3, 1.5);
-        this.later(1.2, () => this.bot('nora', 'Verbindung zum Streaming-Server steht wieder. Weiter geht’s!'));
-        // und aus dem Chat meldet sich jemand, den man kennt (CREW.back)
-        const who = pick(CREW.back);
-        this.later(1.2 + CREW.backAfter, () => this.chat(pick(CREW_LINES.back), who, this.crewBadge(who)));
-        // und Mini Adam ruft den Sync-Code aus: Die Aufnahme muss wieder zum Chat passen (synccode.js)
-        this.later(SYNC_CODE.nachFunkloch, () => this.syncRuf());
+        const danach = this.funklochDanach;
+        this.funklochDanach = null;
+        if (danach) danach();
+        else this.funklochVorbei();
       }
     }
     // (nie mitten in einer Szene – Folge, Ladestopp, Halt am Brunnen: Das Funkloch wartet, bis sie vorbei ist; höchstens
@@ -810,11 +831,8 @@ export class EreignissePart {
     if (T.funkloch <= 0 && p.s > 1500 && !this.tv && !this.charging && !this.automat && !this.halt && !this.navi.stopping) {
       T.funkloch = rand(FUNKLOCH.gap[0], FUNKLOCH.gap[1]);
       if (!this.up.starlink) {
-        this.funkloch = rand(2.2, 3.2);
-        this.funklochT = this.t;
+        this.bildWeg(rand(2.2, 3.2));
         this.eco.cheer('funkloch');
-        this.fx.glitch(this.funkloch);
-        this.ui.funkloch(true);
         this.burst(CHAT.funkloch, 5, 1.6);
         const omi = BOARD.funkloch[this.funklochN++ % BOARD.funkloch.length];
         if (chance(0.5)) this.later(0.5, () => this.say(omi, 'worried', { priority: false }));

@@ -194,7 +194,7 @@ export class UI {
     // Funkloch: Der Stream ist weg – das steht dort, wo er fehlt, im Chat-Feld an Stelle der Nachrichten
     this.funklochEl = el('div', 'funkloch hidden', this.chatEl);
     el('span', 'funkloch-icon', this.funklochEl, '📡');
-    el('span', 'funkloch-text', this.funklochEl, FUNKLOCH);
+    this.funklochText = el('span', 'funkloch-text', this.funklochEl, FUNKLOCH);
 
     // --- Streifen unten: BrunnenTV als Bauchbinde, daneben der Untertitel – OMI, das Sprachstudio, die
     // Sprachdurchsage und der Megafon-Wunsch sprechen alle hier, einer nach dem anderen, jeder mit seinem Zeichen
@@ -263,6 +263,7 @@ export class UI {
     this.rahmenList = [];
     this.photos = [];
     this.beweise = [];
+    this.selfies = [];
     // die Animationen des HUD, die die Pause angehalten hat (anhalten)
     this.angehalten = [];
 
@@ -694,6 +695,7 @@ export class UI {
     this.rahmenList = [];
     this.photos = [];
     this.beweise = [];
+    this.selfies = [];
     this.jobsDone = null;
     this.subEl.classList.add('hidden');
     this.brunnenTV(0);
@@ -1056,13 +1058,14 @@ export class UI {
     return this.speak('quelle', text, Math.max(1.2, dur), label);
   }
 
-  /** Funkloch: Der Stream ist weg. Das steht im Chat-Feld, wo er fehlt – ist der Chat abgeschaltet, als Hinweis. */
-  funkloch(on) {
+  /** Funkloch: Der Stream ist weg. Das (text) steht im Chat-Feld, wo er fehlt – ist der Chat abgeschaltet, als Hinweis. */
+  funkloch(on, text = FUNKLOCH) {
+    this.funklochText.textContent = text;
     this.funklochEl.classList.toggle('hidden', !on);
     this.chatEl.classList.toggle('funk', on);
     this.liveBadge.classList.toggle('offline', on);
     this.liveBadge.textContent = on ? '● OFFLINE' : '● LIVE';
-    if (on && !this.chatOn) this.toast('📡 ' + FUNKLOCH, 'info', 'funk');
+    if (on && !this.chatOn) this.toast('📡 ' + text, 'info', 'funk');
     else this.dropKey('funk');
   }
 
@@ -1233,6 +1236,11 @@ export class UI {
   beweisfoto(url, titel, ort) {
     // (eine Zeile von höchstens 31 Zeichen, wie unter dem Blitzerfoto: „Bad Homburg vor der Höhe“ steht allein da)
     this.polaroid(this.beweise, { url, alt: titel, ort }, '📸 ' + titel, ort.length > 19 ? ort : 'Gefunden in ' + ort);
+  }
+
+  /** Das Selfie vor La Famila (main/selfie.js): titel und eine Zeile darunter. */
+  selfie(url, titel, zeile, ort) {
+    this.polaroid(this.selfies, { url, alt: titel, ort }, '🤳 ' + titel, zeile);
   }
 
   cameraLabel(text) {
