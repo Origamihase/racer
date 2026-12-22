@@ -3,6 +3,7 @@
 // damit man sie aus dem Auto erkennt. Maße und Bezugspunkt wie in ortsbild-bau.js: Jedes Teil steht um x = 0, die
 // Vorderkante liegt bei z = 0, +z zeigt zur Straße.
 import { ShapeUtils, Vector2 } from 'three';
+import { rng } from './citycore.js';
 import { PAL as P } from './palette.js';
 import { bauwerk } from './ortsbild-bau.js';
 import { tube } from './mensch.js';
@@ -742,6 +743,48 @@ function fachwerk(b, w, h, n, wo = () => false) {
   }
 }
 
+/** Natursteinverband auf einer geneigten Wand. Alle vier Seiten des Turms teilen dieselben
+ * Lagenhöhen, die Steinbreiten und Farben wechseln von Seite zu Seite. */
+function burgmauer(b, breite, hoehe, front, keim, oben = breite) {
+  const { F, lod } = b;
+  const wurf = rng(keim);
+  const lage = rng(73);
+  const moertel = 0x81796c;
+  const farben = [0xaaa594, 0x96928a, 0xb5ac9f, 0x9c998e, 0xa39b91, 0xaaa59f, 0x928e87];
+  const ecke = (x, y, tiefe = 0) => [x * (1 + (oben / breite - 1) * y / hoehe), y, front(y) - tiefe];
+  // Mörtelbett hinter den versetzten Stoßfugen. An den T-Stößen kann beim Rastern sonst ein Pixel Himmel durchscheinen.
+  const r = breite / 2;
+  F.quad(ecke(-r, 0, 0.1), ecke(r, 0, 0.1), ecke(r, hoehe, 0.1), ecke(-r, hoehe, 0.1), moertel);
+  const lagen = Math.round(hoehe / (lod ? 1.1 : 0.6));
+  let y = 0;
+  for (let i = 0; i < lagen; i++) {
+    const bis = i + 1 === lagen ? hoehe : (i + 0.8 + lage() * 0.4) * hoehe / lagen;
+    const rand = Math.min(breite / 3, (i % 2 ? 0.72 : 1.2) + wurf() * 0.18);
+    const n = Math.max(1, Math.round((breite - 2 * rand) / (lod ? 1.9 : 1.12)));
+    let x = -r;
+    for (let j = 0; j <= n + 1; j++) {
+      const aussen = j === 0 || j === n + 1;
+      const versatz = j > 0 && j < n ? wurf() * 0.48 - 0.24 : 0;
+      const ende = j === n + 1 ? r : (breite - 2 * rand) * ((j + versatz) / n - 0.5);
+      const farbe = aussen ? 0xb9ae9d : farben[Math.floor(wurf() * farben.length)];
+      const k = 0.79 + 0.2 * y / hoehe + wurf() * 0.1;
+      const a = ecke(x, y), c = ecke(ende, bis), d = ecke(x, bis);
+      if (lod) F.quad(a, ecke(ende, y), c, d, farbe, { k });
+      else {
+        // Die schmalen Mörtelfugen sind ungleich breit, jeder Stein unten etwas dunkler.
+        const u = ecke(ende - 0.03 - 0.04 * wurf(), y);
+        const v = ecke(ende - 0.03 - 0.04 * wurf(), bis - 0.03 - 0.045 * wurf());
+        const w = ecke(x, bis - 0.03 - 0.045 * wurf());
+        F.quad(a, u, v, w, farbe, { k, g: [0.83, 1.1] });
+        F.quad(u, ecke(ende, y), c, v, moertel, { k });
+        F.quad(w, v, c, d, moertel, { k });
+      }
+      x = ende;
+    }
+    y = bis;
+  }
+}
+
 // Wüstenrot, Burg Maienfels über dem Brettachtal: Hinter der langen grauen Mauer steht links das große Fachwerkhaus mit Walmdach,
 // davor ein Flügel mit langem Ziegeldach. Rechts ragt der kleine Eckturm auf, mit weißem Fachwerk, schwarzen Kreuzen und rotem
 // Zeltdach. Darin hingen lange die Glocken der Kirche unterhalb.
@@ -750,24 +793,65 @@ export const burgMaienfels = bauwerk(29, 15, 18, b => {
   const mauer = 0xb1a996;
   const quader = 0xa0988a;
   const ziegel = 0xa24a35;
+  // Die Scharten folgen der Neigung der Mauer, mit 1,5 cm Abstand gegen Flimmern.
+  const scharte = (x, y, w, h, front) => {
+    const ecke = (s, v) => [x + s * w / 2, v, front(v) + 0.015];
+    G.quad(ecke(-1, y), ecke(1, y), ecke(1, y + h), ecke(-1, y + h), P.ink);
+  };
+  // Naturstein und Rundbogen nach https://commons.wikimedia.org/wiki/File:BurgMaienfelsEingang.jpg
+  const ring = v => -3.6 - 0.3 * v / 7;
+  const turm = v => 2.8 - 0.2 * v / 9.6;
   // Fels und Ringmauer
   for (const [x, z, r, h] of [[-9.4, -4.6, 6, 2], [-1.8, -4.3, 5.2, 2.5], [9.8, -5, 5.4, 2.8]]) F.ball(x, 0, z, r, 0x8f8471, { sy: h / r, sz: 0.72, lat: [0, Math.PI / 2], ws: lod ? 8 : 11, hs: lod ? 2 : 3, facet: true, a0: x });
-  F.frust(3.4, 0, -4.6, 17.4, 2, 17.4, 1.4, 7, mauer, { skip: 'b', g: [0.82, 1.04] });
-  F.box(3.4, 7, -4.6, 17.4, 0.35, 1.7, P.stone);
-  F.box(2.2, 0, -10, 20.6, 6.6, 9.4, quader, { skip: 'b' }); // Burghof dahinter, bis unter die Mauerkrone gefüllt
-  if (!lod) for (const [x, y] of [[-3.6, 5.4], [0.3, 5.6], [6.2, 5.2]]) G.rect(x, y, -3.84, 0.3, 1.1, P.ink);
+  F.frust(3.4, 0, -4.6, 17.4, 2, 17.4, 1.4, 7, mauer, { skip: 'bf', g: [0.82, 1.04] });
+  b.at(3.4, 0, 0, 0, () => burgmauer(b, 17.4, 7, ring, 13));
+  F.box(3.4, 7, -4.6, 17.4, 0.35, 1.7, P.stone, { skip: 'f' });
+  for (let i = 0; i < 12; i++) F.rect(3.4 + (i - 5.5) * 1.45, 7, -3.75, 1.45, 0.35, P.stone, { k: i % 2 ? 0.9 : 1.06 });
+  F.box(2.2, 0, -10, 20.6, 6.6, 9.4, quader, { skip: 'brl' }); // Burghof dahinter, bis unter die Mauerkrone gefüllt
+  for (const s of [-1, 1]) b.at(2.2 + s * 10.3, 0, -10, s * Math.PI / 2, () => burgmauer(b, 9.4, 6.6, () => 0, 45));
+  // Bewuchs auf der niedrigeren Außenmauer wie auf der Gesamtansicht (plan/ORTE.md).
+  if (!lod) {
+    const gruen = rng(418);
+    for (const [z, laenge] of [[-9.4, 3], [-9.9, 5], [-10.4, 2], [-10.9, 3], [-11.4, 1], [-13.7, 2], [-14.1, 3]]) {
+      for (let i = 0; i < laenge; i++) {
+        const r = 0.44 + gruen() * 0.15 - i * 0.056;
+        F.ball(12.51, 6.53 - i * 0.42, z + gruen() * 0.2, r, i % 2 ? 0x506334 : 0x607a41,
+          { sx: 0.65, sy: 1.09, ws: 5, hs: 4, facet: true, a0: gruen() * TAU });
+      }
+    }
+  }
+  if (!lod) for (const [x, y] of [[-3.6, 5.4], [0.3, 5.6], [6.2, 5.2]]) scharte(x, y, 0.3, 1.1, ring);
   // Pforte zur Kirche, darüber der Abwurferker an der Ringmauer
   b.at(3.4, 0, -3.72, 0, () => {
-    const bogen = [[-1.05, 0.9], [1.05, 0.9], [1.05, 2.9], [0.75, 3.6], [0, 3.95], [-0.75, 3.6], [-1.05, 2.9]];
-    F.extrude(bogen.map(([x, y]) => [x * 1.3, y < 1 ? y : y * 1.08 - 0.1]), -0.4, 0.12, P.stone);
-    F.extrude(bogen, 0.12, 0.16, P.walnut);
+    // Dunkle Holzpforte im Rundbogen, die Keilsteine laufen strahlenförmig auf den Schlussstein zu.
+    const bogen = (i, r) => [r * Math.cos(i * Math.PI / 11), 2.8 + r * Math.sin(i * Math.PI / 11)];
+    const rund = Array.from({ length: 12 }, (_, i) => bogen(i, 1.1));
+    F.extrude([[-1.1, 0.9], [1.1, 0.9], ...rund], -0.25, 0.16, P.walnut);
+    for (let i = 0; i < 11; i++) {
+      const r = i === 5 ? 1.5 : 1.4;
+      F.extrude([rund[i], bogen(i, r), bogen(i + 1, r), rund[i + 1]], -0.22, i === 5 ? 0.43 : 0.34, P.stone, { k: i % 2 ? 1.08 : 0.88 });
+    }
+    for (const s of [-1, 1]) {
+      for (let i = 0; i < 4; i++) F.box(s * 1.25, 0.9 + i * 0.475, 0.06, 0.3, 0.475, 0.56, P.stone, { k: i % 2 ? 0.86 : 1.02, skip: 'tb' });
+      if (!lod) {
+        for (const y of [1.35, 2.5]) F.box(s * 0.65, y, 0.21, 0.9, 0.1, 0.07, P.ink, { skip: 'k' });
+        G.ball(s * 0.16, 1.94, 0.19, 0.075, 0xb18a54, { ws: 6, hs: 3 });
+      }
+    }
+    if (!lod) {
+      for (let i = 0; i < 10; i++) F.rect((i - 4.5) * 0.22, 0.9, 0.18, 0.204, 1.9, P.walnut, { k: i % 2 ? 1.51 : 1.22 });
+      for (let i = 0; i < 11; i++) F.tri([0, 2.8, 0.18], [...rund[i], 0.18], [...rund[i + 1], 0.18], P.walnut, { k: i % 2 ? 1.48 : 1.18 });
+    }
     for (let i = 0; i < 3; i++) F.box(0, 0, 0.5 + i * 0.5, 2.8 + i * 0.3, 0.9 - i * 0.3, 1, P.stone, { skip: 'b' });
-    F.box(0, 5.2, 0.45, 1.7, 2.1, 1.2, quader);
+    F.box(0, 5.2, 0.45, 1.7, 2.1, 1.2, quader, { skip: 'f' });
+    b.at(0, 5.2, 1.05, 0, () => burgmauer(b, 1.7, 2.1, () => 0, 48));
+    F.box(0, 5.08, 0.45, 1.88, 0.16, 1.26, P.stone);
     F.frust(0, 7.3, 0.45, 2.1, 1.6, 1.5, 0.2, 0.9, ziegel);
     for (const s of [-1, 1]) F.frust(s * 0.6, 4.6, 0.2, 0.3, 0.3, 0.3, 0.9, 0.6, quader);
   });
   // Flügel links mit langem Dach
-  F.box(-9.6, 0, -5.4, 9, 5.4, 5.4, mauer, { skip: 'tb', g: [0.84, 1.04] });
+  F.box(-9.6, 0, -5.4, 9, 5.4, 5.4, mauer, { skip: 'tbf', g: [0.84, 1.04] });
+  b.at(-9.6, 0, -2.7, 0, () => burgmauer(b, 9, 5.4, () => 0, 75));
   b.gable(-9.6, 5.4, -5.4, 9, 5.4, 3.6, ziegel, { axis: 'x', giebel: mauer, og: 0.3 });
   b.at(-9.6, 0, -2.7, 0, () => { for (const x of [-2.8, 0, 2.8]) b.win(x, 2.6, 0.9, 1.5, { cross: 1, frame: P.frame }); });
   // großes Haus dahinter: unten Mauerwerk, darüber zwei Geschosse Fachwerk
@@ -784,8 +868,10 @@ export const burgMaienfels = bauwerk(29, 15, 18, b => {
   });
   // Eckturm rechts
   b.at(10.2, 0, -5.6, 0, () => {
-    F.frust(0, 0, 0, 5.6, 5.6, 5.2, 5.2, 9.6, quader, { skip: 'b', g: [0.84, 1.05] });
-    for (const y of [3.4, 6.6]) G.rect(0, y, 2.74, 0.34, 1.3, P.ink);
+    for (let i = 0; i < 4; i++) b.at(0, 0, 0, i * Math.PI / 2, () => burgmauer(b, 5.6, 9.6, turm, 27 + i, 5.2));
+    for (const y of [3.4, 6.6]) scharte(0, y, 0.34, 1.3, turm);
+    b.at(0, 0, 0, Math.PI / 2, () => scharte(0, 5.4, 1.35, 0.36, turm));
+    F.box(0, 9.35, 0, 5.52, 0.25, 5.52, P.stone, { skip: 't' });
     F.box(0, 9.6, 0, 5.7, 3.1, 5.7, P.wall[6]);
     b.at(0, 9.6, 2.85, 0, () => b.sides(5.7, 5.7, breite => fachwerk(b, breite - 0.08, 3.1, 3, i => i === 1), 'frlk'));
     b.hip(0, 12.7, 0, 5.7, 5.7, 4.6, P.roof[1], { oe: 0.45 });

@@ -2,6 +2,15 @@
 
 Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
 
+## Burg Maienfels in Wüstenrot
+
+- **PR / Commit & Datum** [#366](https://github.com/Origamihase/racer/pull/366) · `2465e47`, `324f490` · 22.12.2026
+- **Kategorie** Grafik und Spielwelt
+- **Ausgangslage** Von den senkrechten Schießscharten verschwanden an der geneigten Ringmauer links 20 und rechts 40 cm. Am Eckturm stand die obere Scharte bis zu 10,45 cm vor der Wand. Der Eigentümer wollte die glatte Mauer auflockern und die Gesamtform beibehalten.
+- **Änderung** Die Scharten folgen den Wandflächen. Unterschiedlich breite graue Natursteine, versetzte Fugen, das Rundbogentor und eine waagerechte Scharte an der Turmseite orientieren sich an der [Eingangsseite](https://commons.wikimedia.org/wiki/File:BurgMaienfelsEingang.jpg), der Bewuchs an der [Gesamtansicht](https://commons.wikimedia.org/wiki/File:Burg_Maienfels_gesamt_20060916.jpg). Die Fernform fasst Steine zusammen. Keine neuen Materialien oder Texturen.
+- **Verifikation** Der erweiterte Fassadentest prüft den Abstand der Scharten oben und unten und tastet je 40 Stellen an Ringmauer und Turm auf Lücken und Farbwechsel ab. Auf `777c70c` meldet er 13 Abweichungen, davon sieben an den bisherigen Scharten. Die Korrektur ist im Spiel aus drei Positionen und mit `ortsbau-test` aus sieben Nah- und drei Fernwinkeln geprüft.
+- **Folgehinweise für Claude Code** Die Prüfung von #360 bis #364 ist [am Brett dokumentiert](https://github.com/Origamihase/racer/issues/305#issuecomment-7966523685). An der Burg bleibt technisch nichts offen. Das Modell vereinfacht den Grundriss und die Türbeschläge. Aus den Fotos lässt sich die genaue Lage des Abwurferkers nicht bestimmen. [Hinweise zu den Bildquellen für Zgorzelec und Stavanger](https://github.com/Origamihase/racer/issues/305#issuecomment-7966078564) stehen ebenfalls am Brett.
+
 ## Geschlossene Giebel an Wahrzeichen, Markthalle und Hoftor
 
 - **PR / Commit & Datum** [#352](https://github.com/Origamihase/racer/pull/352) · `6cb303d` · 22.12.2026
