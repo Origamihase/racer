@@ -523,7 +523,8 @@ landmark('eisernerSteg', { places: ['Frankfurt am Main'], slot: 'river', title: 
   F.box(0, deckY - 0.5, zc, 2 * half + 6, 0.5, 5, 0xb9b2a8, { g: [0.85, 1] });
   const fields = [[-half - 3, piers[0], 6], [piers[0], piers[1], 9.5], [piers[1], half + 3, 6]];
   for (const sz of [-1, 1]) for (const [x0, x1, rise] of fields) truss(b, x0, x1, deckY, 1.2, rise, zc + sz * 2.6, green);
-  // Portale über den Pfeilern
+  // Portale über den Pfeilern: zwei Pfosten, zwei Riegel
+  for (const x of piers) for (const s of [-1, 1]) F.rod([x, deckY, zc + s * 2.6], [x, deckY + 4.7, zc + s * 2.6], 0.26, green, { seg: 4, caps: true });
   for (const x of piers) for (const yy of [deckY + 1.2, deckY + 4.6]) F.rod([x, yy, zc - 2.6], [x, yy, zc + 2.6], 0.2, green, { seg: 4 });
   // Treppen hinauf zum Steg auf beiden Ufern
   for (const s of [-1, 1]) {
@@ -838,7 +839,7 @@ landmark('michel', { places: ['Hamburg'], slot: 'skyline', title: 'Michel' }, (b
     }
     F.lathe(tx, 0, tz, [[6.3, 97.8], [7.45, 98.6], [7.45, 99.4], [6.4, 101.1], [6.3, 101.1], [6.1, 102.2], [5.5, 104.3], [4.6, 106.4], [3.4, 108.3], [2.4, 109.9], [2.3, 109.9], [2.3, 112.4], [1.3, 112.7], [0.9, 116.7], [0.6, 121], [0.15, 127]], M.green, { seg: near ? 12 : 8, bottom: true, g: [0.9, 1.08] });
     F.ball(tx, 127.5, tz, 0.8, CITY.gold, { ws: 8, hs: 4 });
-    if (near) G.rect(tx + 1.6, 129, tz, 3.2, 1.6, CITY.gold);
+    if (near) G.rect(tx + 1.6, 128.2, tz, 3.2, 1.6, CITY.gold);
   });
   return { w: 61.2, d: 44, h: 112.5 };
 });
@@ -937,6 +938,7 @@ export function crane(b, raised = false) {
       F.box(sx * 11, 0, z, 4, 1.6, 3, 0xd9534a, { g: [0.8, 1] });
     }
     F.box(0, 40, z, 20, 2.4, 2.4, legs);
+    F.box(0, 46.6, z, 19, 1.6, 2.4, legs); // trägt das Heck (sonst hingen Heck, Maschinenhaus und Ausleger in der Luft)
   }
   for (const sx of [-1, 1]) F.box(sx * 9.5, 46.6, -37, 2.6, 2.4, 33, legs);
   // Heck mit Maschinenhaus, Ausleger am Gelenk z = −48
@@ -952,7 +954,7 @@ export function crane(b, raised = false) {
       F.box(0, -3, -37, 5, 3, 6, steel);
       F.box(1.5, -6, -36, 3, 3, 3, 0xf0e9da);
       F.box(0, -25, -37, 2.5, 0.8, 12, 0xe8c95a);
-      for (const dz of [-4, 4]) F.rod([0, -3, -37 + dz], [0, -24.2, -37 + dz], 0.1, PAL.darkMetal, { seg: 3 });
+      for (const dz of [-4, 4]) F.rod([0, -3, -37 + dz * 0.7], [0, -24.2, -37 + dz], 0.1, PAL.darkMetal, { seg: 3 });
     }
   };
   const th = raised ? 1.3 : 0.07;

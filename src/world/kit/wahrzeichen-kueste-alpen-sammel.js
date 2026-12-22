@@ -112,8 +112,9 @@ landmark('kielFaehre', { places: ['Kiel'], slot: 'skyline', far: true, title: 'F
     F.box(-12, 21, zs, L - 60, 6, 22, C.deck, { g: [0.92, 1.03] });
     F.box(-18, 27, zs, L - 84, 5, 20, C.deck);
     F.box(48, 27, zs, 14, 6, 21, C.deck);
+    // Fensterbänder an der Wand ihres Decks (jedes Deck ist je Seite 1 m schmaler als das darunter)
+    for (const [x, y, w, z] of [[-8, 8, L - 34, 13], [-8, 16.8, L - 44, 12], [-12, 22.8, L - 64, 11], [-18, 28.6, L - 88, 10]]) G.rect(x, y, zs + z + 0.05, w, 1.6, C.win);
     b.at(0, 0, zs + 13.02, 0, () => {
-      for (const [y, w] of [[8, L - 34], [16.8, L - 44], [22.8, L - 64], [28.6, L - 88]]) G.rect(-8, y, 0.03, w, 1.6, C.win);
       if (near) for (let i = 0; i < 9; i++) F.box(-60 + i * 12, 19.2, -0.2, 7, 1.6, 1.6, C.boat);
     });
     G.rect(48, 30, zs + 10.52, 14, 1.8, C.win);
@@ -121,7 +122,7 @@ landmark('kielFaehre', { places: ['Kiel'], slot: 'skyline', far: true, title: 'F
       F.rbox(x, 32, zs, 7, 9, 5, 1.6, C.funnel, { seg: 3 });
       F.box(x, 37.5, zs, 7.1, 1.6, 5.1, C.funnelBand);
     }
-    F.cyl(36, 33, zs, 0.25, 0.18, 9, C.steel, { seg: 5 });
+    F.cyl(48, 33, zs, 0.25, 0.18, 9, C.steel, { seg: 5 }); // Mast auf der Brücke
   });
   return { w: 136, d: 66.6, h: 28 };
 });

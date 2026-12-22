@@ -133,7 +133,10 @@ export function registerWienRomAmerika(T) {
           pinnacle(b, tx + px * 7.2, tz + pz * 7.2, 46, 50, 1.4, 5, C.stoneDark);
           pinnacle(b, tx + px * 5.8, tz + pz * 5.8, 74, 78, 1.2, 6, C.stoneDark);
         }
-        for (let k = 0; k < 4; k++) b.at(tx, 0, tz, (k * Math.PI) / 2, () => { lancet(b, 0, 26, 3.2, 14, C.pane); lancet(b, 0, 56, 2.6, 13, C.pane); });
+        for (let k = 0; k < 4; k++) b.at(tx, 0, tz, (k * Math.PI) / 2, () => {
+          b.at(0, 0, 8, 0, () => lancet(b, 0, 26, 3.2, 14, C.pane));
+          b.at(0, 0, 6.5, 0, () => lancet(b, 0, 56, 2.6, 13, C.pane));
+        });
       }
       F.ball(tx, 137.6, tz, 0.9, C.gold, { ws: 6, hs: 4 });
       // Nordturm, unvollendet, mit kleiner Kupferhaube
@@ -322,7 +325,7 @@ export function registerWienRomAmerika(T) {
         F.box(0, 34.4, s / 2 + 0.15, s + 0.4, 0.8, 0.3, C.white);
         // Glockenstube: weiße Bögen, dunkle Öffnungen
         F.box(0, 35.2, s / 2 - 0.5, s, 7, 1.0, C.white, { skip: 'k' });
-        for (const x of [-2.6, 0, 2.6]) G.extrude(arch(x, 1.8, 35.8, 5.2, near ? 6 : 4), 0.52, 0.55, C.pane, { caps: 'f', sides: false });
+        for (const x of [-2.6, 0, 2.6]) G.extrude(arch(x, 1.8, 35.8, 5.2, near ? 6 : 4), s / 2 + 0.02, s / 2 + 0.05, C.pane, { caps: 'f', sides: false });
         F.box(0, 42.2, s / 2 - 0.3, s + 0.6, 0.7, 0.6, C.white, { skip: 'k' });
         if (near) G.rect(0, 43.6, s / 2 + 0.02, s - 2, 2.6, mix(C.white, C.trav, 0.4));
       });

@@ -603,7 +603,7 @@ export function registerHeimat(T) {
         F.rod([x, 99, tz], [x, 101.4, tz], 0.18, C.dark, { seg: 4 });
       }
       // Westfront zwischen den Türmen
-      F.box(0, 0, tz - 1, gap + 0.4, 34, TW - 2, C.stone, { g: [0.84, 1.03] });
+      F.box(0, 0, tz - 0.5, gap + 0.4, 34, TW - 1, C.stone, { g: [0.84, 1.03] });
       F.extrude([[-gap / 2 - 0.2, 34], [gap / 2 + 0.2, 34], [0, 44]], tz - 0.2, tz + TW / 2 - 1, C.stone, { crease: 2 });
       b.at(0, 0, tz + TW / 2 - 0.98, 0, () => {
         G.extrude(arch(0, 4.6, 0.2, 9.5, near ? 10 : 6, true), 0.01, 0.02, C.gate, { caps: 'f', sides: false });
