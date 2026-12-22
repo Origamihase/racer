@@ -734,7 +734,8 @@ export function house(b, p) {
       const x = -w / 2 + aw * i + (i === 0 ? 0.25 : i === cols ? -0.25 : 0);
       // (Pfeiler und Zwickel stehen frei vor der Fassade: Unter dem Gang und schräg von der Seite sieht man auch ihre
       // Rückseite; ohne sie sah man durch sie hindurch – Code-Audit 6, Durchsicht-Prüfung)
-      T.box(x, 0, ad - 0.3, 0.5, base + ah, 0.6, wand, { skip: 'b', g: [0.86, 1] });
+      // (sie stehen auf dem Boden des Gangs, haus-regionen.js yard: 0,13; in ihm flimmerten sie mit seiner Kante)
+      T.box(x, 0.13, ad - 0.3, 0.5, base + ah - 0.13, 0.6, wand, { skip: 'b', g: [0.86, 1] });
       if (near && i < cols) {
         // Bogen: zwei Zwickel unter dem Sturz
         const xm = -w / 2 + aw * (i + 0.5);
