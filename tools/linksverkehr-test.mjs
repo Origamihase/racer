@@ -181,8 +181,42 @@ await loadLandscape();
     ['X kauft den Keine-Rechte-Bildrahmen', 'X kauft den Keine-Rechte-Bildrahmen'],
     ['Er sagte „links“, dann rechts', 'Er sagte „links“, dann links'],
     ['Linksverkehr in Linkenheim', 'Linksverkehr in Linkenheim'],
+    // Rechte an etwas, Verweise und Seiten, die überall gelten
+    ['Wir haben diverse Rechte. Okay, wir haben doch keine Rechte.', 'Wir haben diverse Rechte. Okay, wir haben doch keine Rechte.'],
+    ['Vorsicht mit Links: Der Chat hat schon mal eine Webseite lahmgelegt', 'Vorsicht mit Links: Der Chat hat schon mal eine Webseite lahmgelegt'],
+    ['Gas ist rechts, Trödeladam 😂', 'Gas ist rechts, Trödeladam 😂'],
+    ['Im Boot sitzen alle links. Nur Adam nicht.', 'Im Boot sitzen alle links. Nur Adam nicht.'],
+    // … und was daneben weiter getauscht wird
+    ['Links. Links. Links. Wer schaltet endlich die linke Spur frei?', 'Rechts. Rechts. Rechts. Wer schaltet endlich die rechte Spur frei?'],
+    ['Hier gilt das Rechtsfahrgebot, nicht das Linksfahrgebot.', 'Hier gilt das Linksfahrgebot, nicht das Rechtsfahrgebot.'],
+    ['Er kauft die Linke-Spur-Sammelaktion für die Linke Spur.', 'Er kauft die Rechte-Spur-Sammelaktion für die Rechte Spur.'],
   ];
   for (const [a, b] of T) ok(seitenTausch(a) === b, `Seiten: „${a}“ → „${seitenTausch(a)}“`);
+  // Kein Text der Datentabellen verliert im Linksverkehr ein Hauptwort (Rechte an etwas, Links als Verweise) oder ein
+  // Pedal. (Code-Audit 11 R61-I1, 22.12.2026: Die Durchsage zu Osijek hieß dort „Wir haben diverse Linke. Okay, wir
+  // haben doch keine Linke.“, der Chat warnte „Vorsicht mit Rechts“ und fand das Gas links.)
+  const texte = new Set();
+  const sammle = (x) => {
+    if (typeof x === 'string') texte.add(x);
+    else if (x && typeof x === 'object') for (const y of Object.values(x)) sammle(y);
+  };
+  const src = new URL('../src/', import.meta.url);
+  for (const f of readdirSync(src)) if (/^data.*\.js$/.test(f)) sammle({ ...(await import(new URL(f, src))) });
+  const ZITAT = /„[^“]*“/g;
+  const HAUPTWORT = /[a-zäöüß]+,? (?:Links|Rechte|Linke)(?![-\wäöüß]| [A-ZÄÖÜ])/g;
+  const PEDAL = /\b(?:Gas|Bremse|Kupplung|Pedal)\b[^.!?]*\b(?:links|rechts)\b/;
+  const verdreht = (t) => {
+    const [vor, nach] = [t, seitenTausch(t)].map((x) => x.replace(ZITAT, ''));
+    return (vor.match(HAUPTWORT) || []).join() !== (nach.match(HAUPTWORT) || []).join() || (PEDAL.test(vor) && vor !== nach);
+  };
+  ok(texte.size > 8000, `nur ${texte.size} Texte in den Datentabellen gefunden`);
+  let hauptwoerter = 0;
+  for (const t of texte) {
+    if (HAUPTWORT.test(t)) hauptwoerter++;
+    HAUPTWORT.lastIndex = 0;
+    ok(!verdreht(t), `Linksverkehr verdreht ein Wort, das keine Straßenseite nennt: „${t}“ → „${seitenTausch(t)}“`);
+  }
+  ok(hauptwoerter >= 2, `nur ${hauptwoerter} Texte mit Rechten oder Verweisen gefunden (Muster kaputt?)`);
   ok(seiten('links') === 'links', 'ohne Linksverkehr getauscht');
   SPIEGEL.on = true;
   ok(seiten('links') === 'rechts' && seiten(FEST + 'links') === 'links', 'seiten im Linksverkehr / FEST');
