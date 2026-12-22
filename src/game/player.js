@@ -24,6 +24,8 @@ const SHOULDER_X = 7.9; // ab hier steht der Tesla mehr als halb auf dem Standst
 const LANES = [0, 1, 2, 3].map((i) => ROAD.laneCenter(i));
 // Spurmitten zählen für Assistent und Spurwechsel per Tipp nur, wenn sie so weit innerhalb der Grenzen liegen (m)
 const LANE_MARGIN = 0.3;
+// so langsam (m/s) ist der Wagen, wenn ihn Wisch, Tipp und Assistent in eine Parklücke führen: Dann hält er noch in ihr
+const PARK_V = 10;
 const H = STEER.h;
 const G = 9.81;
 
@@ -222,6 +224,7 @@ export class Player {
     this.limits = { left: LEFT_LIMIT, right: RIGHT_LIMIT, shoulder: SHOULDER_X, lanes: null, extraLane: null, vmax: Infinity, decel: 0, posted: 0, slack: 0, slackR: 0, back: 0, laneDrift: 0 };
     this.lanes = [];
     this.laneKey = null;
+    this.parkWisch = false; // auf dem Handy nach rechts gewischt, bevor die Parklücke anfängt (siehe update)
     this.setLimits(this.limits);
   }
 
@@ -265,8 +268,11 @@ export class Player {
     // befahrbare Spuren (unsere Richtung, nicht gesperrt, innerhalb der Grenzen) für den Spurhalteassistenten und den
     // Spurwechsel per Tipp: nur neu bestimmen, wenn sich etwas daran geändert hat, und ohne neue Felder
     const lanes = L.lanes || LANES;
-    if (lanes === this.laneKey && L.left === this.laneL && L.right === this.laneR && L.extraLane === this.laneX) return;
+    // (die Spur in eine Parklücke, slackR, zählt schon, bevor der ganze Wagen hineinpasst, und nur, wenn er langsam ist)
+    const hinein = L.slackR > 0 && this.speed < PARK_V;
+    if (lanes === this.laneKey && L.left === this.laneL && L.right === this.laneR && L.extraLane === this.laneX && hinein === this.laneP) return;
     this.laneKey = lanes;
+    this.laneP = hinein;
     this.laneL = L.left;
     this.laneR = L.right;
     this.laneX = L.extraLane;
@@ -278,7 +284,7 @@ export class Player {
       const ln = i < lanes.length ? lanes[i] : L.extraLane;
       if (ln === null || ln === undefined) continue;
       const x = typeof ln === 'number' ? ln : ln.dir === undefined || ln.dir > 0 ? (ln.closed ? NaN : ln.x) : NaN;
-      if (x >= lo && x <= hi) out.push(x);
+      if (x >= lo && (i === lanes.length && L.slackR > 0 ? hinein : x <= hi)) out.push(x);
     }
     // keine Spur passt (Engstelle): die Mitte des freien Raums
     if (!out.length) out.push((L.left + L.right) / 2);
@@ -419,8 +425,12 @@ export class Player {
       if (keyed) C.setKey(keyNow, t0, this, copt);
       else C.cancelPress();
     }
-    // Spurwechsel-Wunsch (Wischen auf dem Handy)
-    if (ctl.lane) C.requestLane(Math.sign(ctl.lane), this, copt);
+    // Spurwechsel-Wunsch (Wischen auf dem Handy). Wer kurz vor der Parklücke am Weihnachtsmarkt nach rechts wischt, meint
+    // sie: Der Wagen merkt sich das, bis sie da ist und er langsam genug, um in ihr zu halten – oder bis die Hand lenkt.
+    // (Sonst galt der Wisch nur auf zwei Metern Straße)
+    const wisch = Math.sign(ctl.lane || 0);
+    if (wisch) this.parkWisch = !C.requestLane(wisch, this, copt) && wisch > 0;
+    else if (this.parkWisch) this.parkWisch = this.limits.slackR > 0 && !keyNow && !C.analog && !C.requestLane(1, this, copt);
     // Krümmung: der Aufrufer misst sie am Bildanfang; innerhalb des Bildes wird sie aus dem letzten Wert
     // fortgeschrieben (stetige Klothoiden genau, Sprünge bleiben Sprünge) – das hält auch Kurven bildratenfest
     const s0 = this.s;

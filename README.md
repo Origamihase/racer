@@ -65,9 +65,9 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
   Adams Streams wirklich vor ([plan/FUNDSTUECKE.md](plan/FUNDSTUECKE.md)).
 - **Weihnachtsmärkte:** Vom 1. November bis zum 6. Januar stehen auf 33 Brunnenplätzen Hütten, ein großer Baum und
   Lichterketten über der Straße – überall dort, wo Adam wirklich auf einem Weihnachtsmarkt war ([INSIDER.md](INSIDER.md)).
-  Rechts hinter dem Brunnen parken Autos, und eine Lücke mit einem weißen P ist immer frei. Wer dort anhält, schaut zu,
-  wie Mini Adam auf seine Kiste steigt und an der ersten Hütte einen Mitleidskauf macht, mit Sätzen, die in Adams Streams
-  wirklich fielen.
+  Rechts hinter dem Brunnen parken Autos, und eine Lücke mit einem weißen P ist immer frei. Auf dem Handy führt ein Wisch
+  nach rechts hinein. Wer dort anhält, schaut zu, wie Mini Adam auf seine Kiste steigt und an der ersten Hütte einen
+  Mitleidskauf macht, mit Sätzen, die in Adams Streams wirklich fielen.
 - **OMI**, der Boardcomputer (schwarze Kugel mit zwei Augen auf dem Armaturenbrett), sagt
   **„Die linke Fahrspur ist freigeschaltet.“**, sobald ein Zuschauer dafür gespendet hat. Dann darfst du
   eine Minute lang ganz links fahren. Geld bringt das keins – aber wer die Spur nutzt, macht den Chat
