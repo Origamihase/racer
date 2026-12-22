@@ -107,6 +107,8 @@ export function registerWienRomAmerika(T) {
           for (let i = 0; i < n; i++) lancet(b, -(L1 - L0) / 2 + 2 + ((i + 0.5) * (L1 - L0 - 4)) / n, 4, 3.4, 15, C.pane);
         });
       }
+      // Traufgesims unter dem Dachüberstand (das Dach selbst hat keine Unterseite)
+      F.box((L0 + L1) / 2, eh - 0.4, zc, L1 - L0, 0.4, wd + 1.2, C.stone);
       // das steile Dach mit dem Zickzackband auf beiden Seiten
       const rh = 34;
       const cols = [C.roofY, C.roofG, C.roofK, C.roofW, C.roofG];
@@ -280,7 +282,7 @@ export function registerWienRomAmerika(T) {
           F.box(cx + Math.sin(a) * 23.6, 30, dz + Math.cos(a) * 23.6, 2.2, 16, 2.2, C.travLight);
         }
       }
-      F.cyl(cx, 46, dz, 24, 24, 2, C.travLight, { seg: near ? 28 : 14 });
+      F.cyl(cx, 46, dz, 24, 24, 2, C.travLight, { seg: near ? 28 : 14, bottom: true });
       F.lathe(cx, 48, dz, [[23, 0], [22.6, 6], [20.5, 14], [16.5, 22], [10.5, 28.5], [5, 31.5]], C.dome, { seg: near ? 28 : 14, g: [0.92, 1.1] });
       if (near) for (let i = 0; i < 16; i++) {
         const a = (i / 16) * TAU;
@@ -292,7 +294,7 @@ export function registerWienRomAmerika(T) {
         }
       }
       F.cyl(cx, 79.5, dz, 4.2, 4.2, 7, C.travLight, { seg: near ? 12 : 8, top: false });
-      F.lathe(cx, 86.5, dz, [[4.6, 0], [3.6, 2.2], [1.2, 4.6], [0.4, 6.4]], C.dome, { seg: near ? 12 : 8 });
+      F.lathe(cx, 86.5, dz, [[4.6, 0], [3.6, 2.2], [1.2, 4.6], [0.4, 6.4]], C.dome, { seg: near ? 12 : 8, bottom: true });
       F.ball(cx, 93.2, dz, 0.9, C.gold, { ws: 8, hs: 4 });
       // seitliche kleine Kuppeln
       for (const s of [-1, 1]) {
@@ -467,7 +469,7 @@ export function registerWienRomAmerika(T) {
     // Fahrbahn mit Fachwerkträger an den Seiten
     F.box(0, deck, zc, 2 * half, 1.6, 15, C.orangeDark, { g: [0.85, 1] });
     for (const s of [-1, 1]) F.box(0, deck + 1.6, zc + s * 7.3, 2 * half, 1.4, 0.5, C.orange);
-    if (near) for (const s of [-1, 1]) b.at(0, 0, zc + s * 7.55, s > 0 ? 0 : Math.PI, () => G.rect(0, deck - 2.4, 0.02, 2 * half, 2.4, mix(C.orangeDark, 0x000000, 0.25)));
+    if (near) for (const s of [-1, 1]) F.box(0, deck - 2.4, zc + s * 7.53, 2 * half, 2.4, 0.08, mix(C.orangeDark, 0x000000, 0.25));
     F.box(0, deck - 2.4, zc, 2 * half, 2.4, 13.5, C.orangeDark);
     // Pylone: zwei Beine mit Stufen, Querriegel, Sockel im Wasser
     for (const sx of [-1, 1]) {

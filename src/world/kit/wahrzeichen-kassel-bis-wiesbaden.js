@@ -64,7 +64,7 @@ landmark('herkules', { places: ['Kassel'], slot: 'skyline', far: true, title: 'H
       prev = yt + 0.12;
     }
     W.pool(0, 0.18, -11, 11, K.water, { rings: 0.4 });
-    F.lathe(0, 0, -11, [[10.9, 0], [11.8, 0], [11.8, 0.6], [10.9, 0.6]], K.cascade, { seg: near ? 20 : 12, crease: 0.3, top: false });
+    F.lathe(0, 0, -11, [[10.9, 0], [11.8, 0], [11.8, 0.6], [10.9, 0.6], [10.9, 0.1]], K.cascade, { seg: near ? 20 : 12, crease: 0.3, top: false });
     // Oktogon (offenes Achteck, 70 m, 33 m hoch, Arkaden in drei Geschossen), Pyramide (26 m) an der Talseite,
     // obenauf die Figur – das Bauwerk um 1,3 größer als der Berg, damit es von unten so mächtig wirkt wie echt
     const oz = -262;
@@ -118,7 +118,7 @@ landmark('frauenkircheDresden', { places: ['Dresden'], slot: 'square', title: 'F
     // Unterbau: Quadrat mit abgeschrägten Ecken (dort die Treppentürme), Felder zwischen Lisenen
     const body = chamfer(42, 42, 9, 0, zc);
     prism(F, body, 0, H0, D.sand, { g: [0.86, 1.02] });
-    prism(F, grow(chamfer(42, 42, 9, 0, zc), 0.6), H0 - 0.6, H0 + 0.6, D.light);
+    prism(F, grow(chamfer(42, 42, 9, 0, zc), 0.6), H0 - 0.6, H0 + 0.6, D.light, { bottom: true });
     for (let s = 0; s < 4; s++) {
       b.at(0, 0, zc, (s * Math.PI) / 2, () => b.at(0, 0, 21, 0, () => {
         for (let k = -1; k <= 1; k++) {
@@ -171,7 +171,7 @@ landmark('frauenkircheDresden', { places: ['Dresden'], slot: 'square', title: 'F
       const a = ((i + 0.5) / 8) * TAU;
       F.cyl(Math.sin(a) * 3.9, ly + 0.6, zc + Math.cos(a) * 3.9, 0.4, 0.36, 7.4, D.light, { seg: 6, top: false });
     }
-    F.cyl(0, ly + 8, zc, 4.7, 4.7, 0.8, D.light, { seg: near ? 12 : 8 });
+    F.cyl(0, ly + 8, zc, 4.7, 4.7, 0.8, D.light, { seg: near ? 12 : 8, bottom: true });
     F.lathe(0, ly + 8.8, zc, [[4.0, 0], [3.6, 1.6], [2.4, 3.4], [1.0, 4.8], [0.6, 5.4], [0.5, 9.4], [0.25, 11.6]], D.sand, { seg: near ? 12 : 8 });
     F.ball(0, ly + 12.6, zc, 0.85, D.gold, { ws: 8, hs: 5 });
     F.box(0, ly + 13.2, zc, 0.24, 3.4, 0.24, D.gold);
@@ -235,7 +235,7 @@ landmark('kaiserburg', { places: ['Nürnberg'], slot: 'skyline', far: true, titl
     b.hip(-56, 41, -26, 9, 9, 8, C.roof, { oe: 0.4 });
     b.at(-56, 0, -21.5, 0, () => { G.rect(0, 30, 0.03, 1.4, 2.6, C.pane); G.rect(0, 36, 0.03, 1.4, 2.4, C.pane); });
     F.cyl(-36, 19, -34, 7.2, 6.6, 26, C.sandLight, { seg: near ? 14 : 8, top: false, g: [0.86, 1.04] });
-    F.cyl(-36, 45, -34, 7.4, 7.4, 1.0, C.sand, { seg: near ? 14 : 8 });
+    F.cyl(-36, 45, -34, 7.4, 7.4, 1.0, C.sand, { seg: near ? 14 : 8, bottom: true });
     F.lathe(-36, 46, -34, [[7.0, 0], [5.2, 6], [2.2, 13], [0.3, 18]], C.roof, { seg: near ? 14 : 8, g: [0.86, 1.06] });
     F.ball(-36, 64.4, -34, 0.6, CITY.gold, { ws: 6, hs: 3 });
     if (near) for (let i = 0; i < 4; i++) {
@@ -248,7 +248,7 @@ landmark('kaiserburg', { places: ['Nürnberg'], slot: 'skyline', far: true, titl
     // Fünfeckturm (fünfeckig, flaches Zeltdach)
     const five = ngon(5, 6.2, Math.PI / 2, 0, 0, 24, -30);
     prism(F, five, 19, 44, C.sand, { g: [0.86, 1.03] });
-    spire(F, grow(five, 0.5), 44, 50, C.roof, { ax: 24, az: -30 });
+    spire(F, grow(five, 0.5), 44, 50, C.roof, { ax: 24, az: -30, bottom: true });
     // Osten: Kaiserstallung (lang, sehr steiles Dach mit zwei Gaubenreihen) und Luginsland
     castleHouse(b, 58, 19, -27, 46, 14, 12, 17, { dormers: 7, rows: 2, step: 4 });
     if (near) b.at(58, 0, -20, 0, () => {
@@ -448,7 +448,7 @@ const ERF = { stone: 0xcdbfa4, light: 0xdfd3bb, dark: 0xa89a80, slate: 0x5c6068,
 export function gothicSpire(b, x, z, s, y, h, col, o = {}) {
   const { F } = b;
   const oct = ngon(8, s * 0.62, Math.PI / 8, 0, 0, x, z);
-  spire(F, oct, y, y + h, col, { ax: x, az: z, g: [0.9, 1.08] });
+  spire(F, oct, y, y + h, col, { ax: x, az: z, g: [0.9, 1.08], bottom: true });
   if (!b.lod && o.pinnacles !== false) {
     for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
       const px = x + sx * s * 0.42;
@@ -551,7 +551,7 @@ landmark('festungMarienberg', { places: ['Würzburg'], slot: 'skyline', far: tru
     });
     // Bergfried (rund, mit Haube) und die Marienkirche (Rundbau mit Kuppel) im Hof
     F.cyl(-12, y0 + 6, zc + 4, 6.5, 6.2, 34, C.wall, { seg: near ? 14 : 8, top: false, g: [0.86, 1.04] });
-    F.cyl(-12, y0 + 40, zc + 4, 7.0, 7.0, 1.0, C.stone, { seg: near ? 14 : 8 });
+    F.cyl(-12, y0 + 40, zc + 4, 7.0, 7.0, 1.0, C.stone, { seg: near ? 14 : 8, bottom: true });
     F.lathe(-12, y0 + 41, zc + 4, [[6.4, 0], [6.2, 2.2], [4.6, 4.6], [2.0, 6.6], [0.9, 7.4], [0.9, 9.4], [0.2, 11.4]], C.copper, { seg: near ? 14 : 8, g: [0.88, 1.08] });
     F.cyl(14, y0 + 6, zc - 2, 9, 9, 18, C.wall, { seg: near ? 16 : 10, top: false, g: [0.86, 1.04] });
     F.lathe(14, y0 + 24, zc - 2, [[9.4, 0], [8.6, 3], [6.4, 6], [3.2, 8.2], [1.4, 9]], C.copper, { seg: near ? 16 : 10, g: [0.88, 1.08] });
@@ -621,7 +621,7 @@ landmark('heidelbergerSchloss', { places: ['Heidelberg'], slot: 'skyline', far: 
     // Glockenturm: unten viereckig, oben achteckig mit dunklem Helm
     F.box(-56, y0, -66, 11, 30, 11, C.red, { g: [0.84, 1.03] });
     prism(F, ngon(8, 5.4, Math.PI / 8, 0, 0, -56, -66), y0 + 30, y0 + 40, C.redLight);
-    F.lathe(-56, y0 + 40, -66, [[5.6, 0], [4.0, 3], [1.4, 6], [1.0, 8], [0.2, 11]], C.roof, { seg: 8, a0: Math.PI / 8 });
+    F.lathe(-56, y0 + 40, -66, [[5.6, 0], [4.0, 3], [1.4, 6], [1.0, 8], [0.2, 11]], C.roof, { seg: 8, a0: Math.PI / 8, bottom: true });
     // Gesprengter Turm: halber Rundturm, das abgesprengte Stück liegt im Graben
     ruinTower(b, 48, y0 - 16, -60, 10, 34, 3.2, C.red, -0.4 * Math.PI, 0.9 * Math.PI);
     b.xf([56, y0 - 18, -46], [0.5, 0.3, 0.9], 1, () => F.box(0, 0, 0, 9, 7, 5, C.redDark, { g: [0.8, 1] }));
@@ -646,7 +646,7 @@ function stairTower(b, x, z, r, y1, ch, col, roof) {
   const { F } = b;
   const seg = b.lod ? 8 : 12;
   F.cyl(x, 0, z, r, r * 0.96, y1, col, { seg, top: false, g: [0.86, 1.03] });
-  F.cyl(x, y1, z, r + 0.35, r + 0.35, 0.6, MZ.redLight, { seg });
+  F.cyl(x, y1, z, r + 0.35, r + 0.35, 0.6, MZ.redLight, { seg, bottom: true });
   F.lathe(x, y1 + 0.6, z, [[r + 0.25, 0], [0.12, ch]], roof, { seg });
 }
 
@@ -681,7 +681,7 @@ landmark('mainzerDom', { places: ['Mainz'], slot: 'skyline', title: 'Dom St. Mar
     F.box(wx, 45.6, zc, 18, 0.9, 18, C.redLight);
     prism(F, ngon(8, 9.4, Math.PI / 8, 0, 0, wx, zc), 46.5, 56, C.redLight, { g: [0.9, 1.04] });
     if (near) b.at(wx, 0, zc + 8.5, 0, () => b.sides(17, 17, () => { for (const x of [-4.5, 0, 4.5]) flatArch(b, x, 36, 2.2, 6.5, C.redLight, C.pane, 0.2); }));
-    F.lathe(wx, 56, zc, [[9.6, 0], [8.4, 2.4], [6.8, 3.4], [6.2, 5.4], [5.0, 7.2], [3.8, 7.6], [3.4, 9.6], [2.2, 11.4], [1.4, 12.2], [1.2, 15], [0.5, 20], [0.15, 24]], [C.roof, C.roof, C.roof, C.roofDark, C.roof, C.roof, C.roof, C.roof, C.roof, C.roof, C.roof], { seg: 8, a0: Math.PI / 8, crease: 0.4, g: [0.88, 1.08] });
+    F.lathe(wx, 56, zc, [[9.6, 0], [8.4, 2.4], [6.8, 3.4], [6.2, 5.4], [5.0, 7.2], [3.8, 7.6], [3.4, 9.6], [2.2, 11.4], [1.4, 12.2], [1.2, 15], [0.5, 20], [0.15, 24]], [C.roof, C.roof, C.roof, C.roofDark, C.roof, C.roof, C.roof, C.roof, C.roof, C.roof, C.roof], { seg: 8, a0: Math.PI / 8, crease: 0.4, g: [0.88, 1.08], bottom: true });
     F.ball(wx, 80.4, zc, 0.6, C.gold, { ws: 6, hs: 4 });
     // Osten (rechts): Apsis, achteckiger Vierungsturm mit Spitzhelm
     const ex = 36;
@@ -692,7 +692,7 @@ landmark('mainzerDom', { places: ['Mainz'], slot: 'skyline', title: 'Dom St. Mar
       const a = (i / 8) * TAU;
       b.at(ex + Math.sin(a) * 7.55, 0, zc + Math.cos(a) * 7.55, a, () => flatArch(b, 0, 38, 1.6, 4.4, C.redLight, C.pane, 0.2));
     }
-    spire(F, ngon(8, 8.6, Math.PI / 8, 0, 0, ex, zc), 46, 62, C.roof, { ax: ex, az: zc, g: [0.88, 1.08] });
+    spire(F, ngon(8, 8.6, Math.PI / 8, 0, 0, ex, zc), 46, 62, C.roof, { ax: ex, az: zc, g: [0.88, 1.08], bottom: true });
     F.ball(ex, 62.4, zc, 0.5, C.gold, { ws: 6, hs: 3 });
     prism(F, halfDisc(8, near ? 8 : 5, ex + 6, zc, 1).map(([x, z]) => [ex + 6 + (z - zc), -(x - (ex + 6)) + zc]), 0, 24, C.red, { g: [0.84, 1.02] });
     // Vier Treppentürme an den Enden
@@ -734,9 +734,9 @@ landmark('kurhaus', { places: ['Wiesbaden'], slot: 'square', title: 'Kurhaus' },
       for (const x of [-10.8, 10.8]) G.extrude(arch(x, 4, 2.35, 8, near ? 8 : 5), 0.02, 0.03, C.pane, { caps: 'f', sides: false });
     });
     F.cyl(0, 24.4, zf - 18, 11, 11, 4, C.stone, { seg: near ? 20 : 10, top: false });
-    F.lathe(0, 28.4, zf - 18, [[11.6, 0], [11.0, 2.2], [9.2, 4.6], [6.2, 6.8], [3.0, 8.0], [2.0, 8.3]], C.copper, { seg: near ? 20 : 10, g: [0.88, 1.08] });
+    F.lathe(0, 28.4, zf - 18, [[11.6, 0], [11.0, 2.2], [9.2, 4.6], [6.2, 6.8], [3.0, 8.0], [2.0, 8.3]], C.copper, { seg: near ? 20 : 10, g: [0.88, 1.08], bottom: true });
     F.cyl(0, 36.7, zf - 18, 1.8, 1.7, 2.4, C.column, { seg: 8 });
-    F.lathe(0, 39.1, zf - 18, [[2.2, 0], [1.4, 1.2], [0.2, 2.6]], C.copper, { seg: 8 });
+    F.lathe(0, 39.1, zf - 18, [[2.2, 0], [1.4, 1.2], [0.2, 2.6]], C.copper, { seg: 8, bottom: true });
     F.ball(0, 41.9, zf - 18, 0.4, C.gold, { ws: 6, hs: 3 });
     // Flügel mit Bogenfenstern und Balustrade, Eckpavillons
     for (const s of [-1, 1]) {

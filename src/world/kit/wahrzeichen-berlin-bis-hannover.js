@@ -63,7 +63,7 @@ landmark('rheinturm', { places: ['Düsseldorf'], slot: 'skyline', far: true, tit
     // Korb: Kelch, Fensterband, flaches Dach
     F.lathe(0, 158, 0, [[4.6, 0], [12.5, 12], [13, 13]], 0xe7e3da, { seg: near ? 24 : 12, top: false });
     G.lathe(0, 171, 0, [[13.05, 0], [13.05, 6]], 0x5f7891, { seg: near ? 24 : 12, top: false });
-    F.lathe(0, 177, 0, [[13, 0], [12.6, 1.2], [6, 5]], 0xe7e3da, { seg: near ? 24 : 12 });
+    F.lathe(0, 177, 0, [[13, 0], [12.6, 1.2], [6, 5]], 0xe7e3da, { seg: near ? 24 : 12, bottom: true });
     F.lathe(0, 182, 0, [[4.2, 0], [3.8, 14]], CONCRETE, { seg: 12 });
     antenna(b, 196, 240, 1.8, 0.6, 4, [0xf0eee8, 0xf0eee8, 0xf0eee8, 0xd9573e]);
     // Lichtzeitpegel: senkrechte Reihe kleiner Lichter an der Schauseite des Schafts
@@ -87,7 +87,7 @@ landmark('fernsehturmStuttgart', { places: ['Stuttgart'], slot: 'skyline', far: 
     F.lathe(0, 132, 0, [[3.0, 0], [7.5, 6]], 0xe7e3da, { seg: 16, top: false });
     F.lathe(0, 138, 0, [[7.5, 0], [7.5, 12]], 0xe7e3da, { seg: 16, top: false });
     for (let i = 0; i < 4; i++) G.lathe(0, 139 + i * 2.9, 0, [[7.56, 0], [7.56, 1.6]], 0x5f7891, { seg: 16, top: false });
-    F.lathe(0, 150, 0, [[8.4, 0], [8.4, 0.8], [4, 2.4], [2.2, 6]], 0xe7e3da, { seg: 16 });
+    F.lathe(0, 150, 0, [[8.4, 0], [8.4, 0.8], [4, 2.4], [2.2, 6]], 0xe7e3da, { seg: 16, bottom: true });
     antenna(b, 156, 216.6, 1.6, 0.5, 6);
   });
   return { w: 23, d: 25.5, h: 185 };
@@ -194,8 +194,7 @@ landmark('frauenkirche', { places: ['München'], slot: 'skyline', title: 'Frauen
     }
     prism(F, choir.map(([x, z]) => [x, z]), 0, 30, brick, { g: [0.85, 1.02] });
     for (const s of [-1, 1]) {
-      const q = [[s * 20.3, 30, -5], [s * 20.3, 30, -101], [s * 16, 36, -101], [s * 16, 36, -5]];
-      F.quad(...(s > 0 ? q : q.reverse()), tile);
+      F.extrude([[s * 16, 30], [s * 20.3, 30], [s * 16, 36]], -101, -5, tile);
     }
     F.box(0, 36, -53, 33, 0.8, 96, tuff);
     b.gable(0, 37, -53, 35, 96, 28, tile, { axis: 'z', oe: 1, og: 0, ridge: near });
@@ -290,7 +289,7 @@ landmark('voelkerschlachtdenkmal', { places: ['Leipzig'], slot: 'skyline', title
       const a = ((i + 0.5) / n) * TAU;
       const x = Math.cos(a) * 17.6;
       const z = zc + Math.sin(a) * 17.6;
-      F.lathe(x, 66, z, [[1.9, 0], [2.1, 4], [1.8, 9], [1.2, 11.5], [1.4, 12.6], [0.6, 14], [0, 14.4]], 0xc2b399, { seg: near ? 8 : 5, g: [0.9, 1.05] });
+      F.lathe(x, 66, z, [[1.9, 0], [2.1, 4], [1.8, 9], [1.2, 11.5], [1.4, 12.6], [0.6, 14], [0, 14.4]], 0xc2b399, { seg: near ? 8 : 5, g: [0.9, 1.05], bottom: true });
     }
     F.box(0, 78, zc, 8, 3, 8, stone);
     F.box(0, 81, zc, 9, 0.6, 9, terr);
@@ -440,7 +439,7 @@ landmark('fuldaerDom', { places: ['Fulda'], slot: 'square', title: 'Dom St. Salv
       prism(F, chamfer(8.3, 8.3, 1.2, tx, tz), 36, 42.7, D.stone, { g: [0.9, 1.04] });
       F.box(tx, 26.5, tz, 9.0, 0.6, 9.0, D.light);
       F.box(tx, 35.6, tz, 9.1, 0.7, 9.1, D.light);
-      prism(F, chamfer(9.4, 9.4, 1.5, tx, tz), 42.2, 42.75, D.light);
+      prism(F, chamfer(9.4, 9.4, 1.5, tx, tz), 42.2, 42.75, D.light, { bottom: true });
       b.at(tx, 0, zf, 0, () => b.sides(8.3, 8.3, (w, side) => {
         const inner = (side === 'r' && s < 0) || (side === 'l' && s > 0);
         const back = side === 'k';
@@ -478,9 +477,9 @@ landmark('fuldaerDom', { places: ['Fulda'], slot: 'square', title: 'Dom St. Salv
       F.box(cx, 11.3, cz, 11.8, 0.8, 11.8, D.light);
       F.box(cx, 0, cz, 11.6, 0.9, 11.6, D.light, { skip: 'b' });
       F.cyl(cx, 12.1, cz, 4.3, 4.3, 1.6, D.stone, { seg: near ? 12 : 8, top: false });
-      F.lathe(cx, 13.7, cz, [[4.75, 0], [4.6, 1.5], [4.0, 2.9], [2.9, 4.0], [1.4, 4.7], [0.8, 4.8]], D.roof, { seg: near ? 12 : 8, g: [0.88, 1.06] });
+      F.lathe(cx, 13.7, cz, [[4.75, 0], [4.6, 1.5], [4.0, 2.9], [2.9, 4.0], [1.4, 4.7], [0.8, 4.8]], D.roof, { seg: near ? 12 : 8, g: [0.88, 1.06], bottom: true });
       F.cyl(cx, 18.4, cz, 0.85, 0.8, 1.4, D.light, { seg: 6, top: false });
-      F.lathe(cx, 19.8, cz, [[1.05, 0], [0.8, 0.6], [0.2, 1.4]], D.roof, { seg: 6 });
+      F.lathe(cx, 19.8, cz, [[1.05, 0], [0.8, 0.6], [0.2, 1.4]], D.roof, { seg: 6, bottom: true });
       F.ball(cx, 21.4, cz, 0.3, D.gold, { ws: 6, hs: 3 });
       F.box(cx, 21.6, cz, 0.14, 1.3, 0.14, D.gold);
       F.box(cx, 22.4, cz, 0.7, 0.14, 0.14, D.gold);
@@ -557,7 +556,7 @@ export function galleryMill(b, x, z) {
     });
   }
   // 4) Krühring und Kappe (halbes Ellipsoid), Windrose hinten
-  F.cyl(x, 14.2, z, 2.95, 2.95, 0.4, M.zincDark, { seg: near ? 12 : 8 });
+  F.cyl(x, 14.2, z, 2.95, 2.95, 0.4, M.zincDark, { seg: near ? 12 : 8, bottom: true });
   F.ball(x, 14.6, z, 1, M.cap, { lat: [0, Math.PI / 2], ws: near ? 14 : 8, hs: near ? 5 : 3, sx: 2.2, sz: 3.0, sy: 4.4, g: [0.9, 1.08] });
   F.rod([x, 15.4, z - 2.4], [x, 15.6, z - 4.6], 0.15, M.stock, { seg: 4 });
   F.rod([x, 14.3, z - 2.6], [x, 15.5, z - 4.4], 0.1, M.stock, { seg: 4 });
@@ -641,7 +640,7 @@ landmark('muehlenmuseum', {
   F.box(0, 0, -15, 54, 0.08, 30, mix(PAL.grass[0], PAL.grass[1], 0.4), { skip: 'b' });
   F.poly([[-3, 0.1, 0], [3, 0.1, 0], [10, 0.1, -9], [7, 0.1, -10], [-1.5, 0.1, -2.5], [-12, 0.1, -6.5], [-13.5, 0.1, -5]], MILL.path, { flat: true });
   W.pool(19, 0.16, -6.5, 4.6, 0x7cc0dc, { rings: 0.3 });
-  F.lathe(19, 0, -6.5, [[4.5, 0], [5.2, 0], [5.2, 0.35], [4.5, 0.35]], PAL.stone, { seg: near ? 16 : 10, crease: 0.3, top: false });
+  F.lathe(19, 0, -6.5, [[4.5, 0], [5.2, 0], [5.2, 0.35], [4.5, 0.35], [4.5, 0.1]], PAL.stone, { seg: near ? 16 : 10, crease: 0.3, top: false });
   galleryMill(b, 9, -16.7);
   postMill(b, -15, -12);
   ballTree(b, -24, 0.08, -24, 2.6, 7.5, PAL.crown[1]);
@@ -686,8 +685,8 @@ landmark('neuesRathaus', { places: ['Hannover'], slot: 'skyline', far: true, tit
         F.box(px, 0, pz, 18, 27, 18, H.stone, { g: [0.84, 1.02] });
         F.box(px, 26.4, pz, 18.8, 1.0, 18.8, H.cornice);
         b.hip(px, 27.4, pz, 18, 18, 11, H.copper, { oe: 0.3 });
-        F.cyl(px, 37.8, pz, 1.1, 1.0, 2.6, H.cornice, { seg: 6 });
-        F.lathe(px, 40.4, pz, [[1.4, 0], [1.0, 0.8], [0.3, 2.4], [0.08, 3.6]], H.copper, { seg: 6 });
+        F.cyl(px, 37.8, pz, 1.1, 1.0, 2.6, H.cornice, { seg: 6, bottom: true });
+        F.lathe(px, 40.4, pz, [[1.4, 0], [1.0, 0.8], [0.3, 2.4], [0.08, 3.6]], H.copper, { seg: 6, bottom: true });
       }
     }
     // Mittelrisalit vorn: Portal mit drei Bögen, darüber hohe Fenster und ein Giebel
@@ -741,7 +740,7 @@ landmark('neuesRathaus', { places: ['Hannover'], slot: 'skyline', far: true, tit
     }
     const ds = near ? 20 : 12;
     F.cyl(0, 36.4, zc, 11.6, 11.6, 17.6, H.stone, { seg: ds, top: false, g: [0.9, 1.04] });
-    F.cyl(0, 53.6, zc, 12.4, 12.4, 1.0, H.cornice, { seg: ds });
+    F.cyl(0, 53.6, zc, 12.4, 12.4, 1.0, H.cornice, { seg: ds, bottom: true });
     if (near) {
       for (let i = 0; i < 10; i++) {
         const a = ((2 * i + 0.5) / 20) * TAU;
@@ -768,7 +767,7 @@ landmark('neuesRathaus', { places: ['Hannover'], slot: 'skyline', far: true, tit
       const a = (i / 8) * TAU;
       F.cyl(Math.sin(a) * 2.25, 83.6, zc + Math.cos(a) * 2.25, 0.22, 0.2, 5.2, H.cornice, { seg: 5, top: false });
     }
-    F.cyl(0, 88.8, zc, 3.2, 3.2, 0.5, H.cornice, { seg: near ? 12 : 6 });
+    F.cyl(0, 88.8, zc, 3.2, 3.2, 0.5, H.cornice, { seg: near ? 12 : 6, bottom: true });
     if (near) F.torus(0, 89.9, zc, 3.1, 0.07, H.cornice, { seg: 12, tube: 3 });
     F.lathe(0, 89.3, zc, [[2.3, 0], [2.1, 1.4], [1.3, 3.0], [0.5, 4.2], [0.2, 7.0]], H.copper, { seg: near ? 10 : 6 });
     F.ball(0, 96.7, zc, 0.5, H.gold, { ws: 6, hs: 4 });

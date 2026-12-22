@@ -184,7 +184,7 @@ export function registerTuermeLondonAmsterdam(T) {
       }
       F.box(0, y - 0.05, 0, 4.0, 0.8, 4.0, C.roof);
       F.cyl(0, y + 0.7, 0, 0.32, 0.22, 9, C.bronze, { seg: 6 });
-      if (near) for (let i = 0; i < 9; i++) F.cyl(0, y + 1.8 + i * 0.75, 0, 0.75 - i * 0.03, 0.75 - i * 0.03, 0.18, C.bronze, { seg: 8 });
+      if (near) for (let i = 0; i < 9; i++) F.cyl(0, y + 1.8 + i * 0.75, 0, 0.75 - i * 0.03, 0.75 - i * 0.03, 0.18, C.bronze, { seg: 8, bottom: true });
       F.ball(0, y + 9.9, 0, 0.45, C.bronze, { ws: 6, hs: 4 });
     });
   }

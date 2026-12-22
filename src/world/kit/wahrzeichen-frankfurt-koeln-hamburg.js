@@ -27,7 +27,7 @@ function messeturm(b) {
   const cyl = circle(18, near ? 28 : 16);
   prism(F, cyl, 150, 184, mix(red, 0xffffff, 0.06), { smooth: 0.8 });
   // Pyramide: hellgraues Blech, etwas steiler als 45°
-  spire(F, chamfer(34, 34), 184, 214, 0xe2ddd8, { g: [0.9, 1.08] });
+  spire(F, chamfer(34, 34), 184, 214, 0xe2ddd8, { g: [0.9, 1.08], bottom: true });
   F.cyl(0, 214, 0, 0.35, 0.1, 5, 0xd8d2cc, { seg: 4 });
   // Fensterschlitze als senkrechte Streifen
   const slot = 0x5b6880;
@@ -443,7 +443,7 @@ landmark('roemer', { places: ['Frankfurt am Main'], slot: 'square', title: 'Röm
   b.at(-4.5, 0, 0, 0, () => {
     roemerHouse(b, 11.8, 20.2, { portals: 2, cols: 5, clockAt: 9.3, plaster: 0xeccabb });
     // Balkon über den Portalen: Platte auf Konsolen, steinerne Brüstung
-    F.box(0, 4.55, 0.7, 9.6, 0.24, 1.0, R.coping, { skip: 'b' });
+    F.box(0, 4.55, 0.7, 9.6, 0.24, 1.0, R.coping);
     F.box(0, 4.79, 1.14, 9.6, 0.95, 0.14, R.coping, { g: [0.92, 1.02] });
     for (const sx of [-1, 1]) F.box(sx * 4.73, 4.79, 0.7, 0.14, 0.95, 0.9, R.coping);
     if (near) for (let i = 0; i < 6; i++) F.box(-4 + i * 1.6, 3.95, 0.45, 0.3, 0.6, 0.5, R.coping, { skip: 't' });
@@ -558,13 +558,13 @@ function domTower(b, side) {
     const cx = side * (4.25 + w / 2);
     prism(F, chamfer(w, w, 0.6, cx, zc), y0, y1, DOM.stone, { g: [0.78, 1.02] });
     // Gesims am Kopf jedes Geschosses
-    prism(F, chamfer(w + 1.2, w + 1.2, 0.8, cx, zc), y1 - 1.2, y1, DOM.light, { g: [0.95, 1.05] });
+    prism(F, chamfer(w + 1.2, w + 1.2, 0.8, cx, zc), y1 - 1.2, y1, DOM.light, { g: [0.95, 1.05], bottom: true });
     // Eckpfeiler laufen über die Kanten
     for (const [dx, dz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
       const x = cx + dx * (w / 2 - 0.4);
       const z = zc + dz * (w / 2 - 0.4);
       prism(F, chamfer(2.4, 2.4, 0, x, z), y0, y1 + (y1 === 97 ? 0 : 0.6), DOM.light, { top: y1 !== 97, g: [0.82, 1] });
-      if (y1 === 97) spire(F, chamfer(3, 3, 0, x, z), 97, 109, DOM.spire, { ax: x, az: z });
+      if (y1 === 97) spire(F, chamfer(3, 3, 0, x, z), 97, 109, DOM.spire, { ax: x, az: z, bottom: true });
     }
     // Fenster auf allen vier Seiten
     b.at(cx, 0, zc + w / 2, 0, () => b.sides(w, w, (len, face) => {

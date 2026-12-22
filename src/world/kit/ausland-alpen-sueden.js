@@ -275,7 +275,7 @@ export function registerAlpenSueden(T) {
     spire(F, chamfer(s + 0.6, s + 0.6, 0, 0, tz), 28.25, 37, C.roof, { ax: 0, az: tz, g: [0.86, 1.06] });
     F.box(0, 35.4, tz, 1.8, 3.4, 1.8, C.sandLight);
     if (near) for (let k = 0; k < 4; k++) b.at(0, 0, tz, (k * Math.PI) / 2, () => G.extrude(arch(0, 0.9, 37.0, 1.4, 5), 0.9, 0.93, C.dark, { caps: 'f', sides: false }));
-    spire(F, chamfer(2.2, 2.2, 0, 0, tz), 38.8, 42.5, C.roofDark, { ax: 0, az: tz });
+    spire(F, chamfer(2.2, 2.2, 0, 0, tz), 38.8, 42.5, C.roofDark, { ax: 0, az: tz, bottom: true });
     F.ball(0, 42.8, tz, 0.35, CITY.gold, { ws: 6, hs: 4 });
     // Laubenhäuser links und rechts (Front 1,5 m hinter dem Turm)
     laubenHaus(b, -22, -5, -1.5, 13.4, C.sand);
@@ -539,7 +539,7 @@ export function registerAlpenSueden(T) {
     // oben: helle Kirche mit zwei Glockentürmen, Hang mit Bäumen
     const cy = 26;
     const cz = -56;
-    F.box(0, 0, cz - 15, 100, cy, 34, C.wall, { skip: 'tbf' });
+    F.box(0, 0, cz - 15, 100, cy, 34, C.wall, { skip: 'tb' });
     F.quad([-50, cy, cz + 2], [50, cy, cz + 2], [50, cy, cz - 32], [-50, cy, cz - 32], C.green);
     F.box(10, cy, cz - 9, 18, 13, 18, C.church, { g: [0.88, 1.04], skip: 'tb' });
     b.at(10, 0, cz - 9, 0, () => F.extrude([[-9, cy + 13], [9, cy + 13], [0, cy + 17.5]], -9, 9, C.church));

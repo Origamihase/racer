@@ -60,7 +60,7 @@ export function registerHeimat(T) {
     const near = !b.lod;
     const R = w / 2 / Math.cos(Math.PI / 8);
     prism(F, ngon(8, R, Math.PI / 8, 0, 0, x, z), y, y + 6.2, c.tower, { g: [0.9, 1.03] });
-    prism(F, ngon(8, R + 0.35, Math.PI / 8, 0, 0, x, z), y + 6.2, y + 6.8, c.band);
+    prism(F, ngon(8, R + 0.35, Math.PI / 8, 0, 0, x, z), y + 6.2, y + 6.8, c.band, { bottom: true });
     prism(F, ngon(8, R + 0.25, Math.PI / 8, 0, 0, x, z), y, y + 0.5, c.band);
     if (near) {
       for (let k = 0; k < 8; k++) {
@@ -71,7 +71,7 @@ export function registerHeimat(T) {
     }
     F.lathe(x, y + 6.8, z, onion(R * 0.98, 9.5), c.copper, { seg: near ? 16 : 8, g: [0.88, 1.08] });
     F.cyl(x, y + 15.6, z, 0.55, 0.45, 1.6, c.copperDark, { seg: 6 });
-    F.lathe(x, y + 17.2, z, onion(0.9, 2.2), c.copper, { seg: near ? 10 : 6 });
+    F.lathe(x, y + 17.2, z, onion(0.9, 2.2), c.copper, { seg: near ? 10 : 6, bottom: true });
     F.ball(x, y + 19.6, z, 0.38, c.gold, { ws: 8, hs: 4 });
     F.box(x, y + 19.9, z, 0.14, 1.6, 0.14, c.gold);
   }
@@ -182,7 +182,7 @@ export function registerHeimat(T) {
       }
       const R = 3.9 / Math.cos(Math.PI / 8);
       prism(F, ngon(8, R, Math.PI / 8, 0, 0, px, pz), 50, 58.5, C.tower, { g: [0.9, 1.03] });
-      prism(F, ngon(8, R + 0.35, Math.PI / 8, 0, 0, px, pz), 58.5, 59.2, C.band);
+      prism(F, ngon(8, R + 0.35, Math.PI / 8, 0, 0, px, pz), 58.5, 59.2, C.band, { bottom: true });
       if (near) {
         for (let k = 0; k < 8; k++) {
           const a = ((k + 0.5) / 8) * TAU;
@@ -193,7 +193,7 @@ export function registerHeimat(T) {
       // Kuppel mit Laterne und der Wetterfigur (schlank, golden)
       F.lathe(px, 59.2, pz, dome(R * 0.95, 5.6, near ? 6 : 4), C.copper, { seg: near ? 16 : 8, g: [0.9, 1.08] });
       F.cyl(px, 64.6, pz, 0.9, 0.8, 2.2, C.copperDark, { seg: near ? 8 : 6 });
-      F.lathe(px, 66.8, pz, dome(1.05, 1.1, 3), C.copper, { seg: near ? 8 : 6 });
+      F.lathe(px, 66.8, pz, dome(1.05, 1.1, 3), C.copper, { seg: near ? 8 : 6, bottom: true });
       F.cyl(px, 67.8, pz, 0.08, 0.08, 1.4, C.gold, { seg: 4 });
       F.lathe(px, 69.1, pz, [[0.22, 0], [0.3, 0.6], [0.2, 1.4], [0.12, 1.8], [0, 2.0]], C.gold, { seg: 6 });
     });
@@ -253,7 +253,7 @@ export function registerHeimat(T) {
       F.lathe(0, y0 + 30, tz, [[9.3, 0], [10.3, 0.6], [10.3, 1.6], [9.4, 2.0]], C.light, { seg });
       for (const y of [10.6, 19.4]) F.lathe(0, y0 + y, tz, [[9.5, 0], [9.72, 0.2], [9.72, 0.7], [9.45, 0.9]], C.light, { seg });
       F.lathe(0, y0 + 32, tz, [[9.0, 0], [9.0, 9.5]], C.stoneDark, { seg, g: [0.8, 1] });
-      F.lathe(0, y0 + 41.5, tz, [[9.4, 0], [10.4, 0.7], [10.4, 1.7], [9.8, 2.0]], C.light, { seg });
+      F.lathe(0, y0 + 41.5, tz, [[9.4, 0], [10.4, 0.7], [10.4, 1.7], [9.8, 2.0]], C.light, { seg, bottom: true });
       // Kuppel: leicht spitz, mit Rippen; Laterne mit Bögen; Figur
       const prof = [[9.6, 0], [9.2, 2.6], [8.0, 5.2], [6.0, 7.6], [3.6, 9.4], [1.8, 10.4]];
       F.lathe(0, y0 + 43.5, tz, prof, C.copper, { seg, g: [0.86, 1.1] });
@@ -451,7 +451,7 @@ export function registerHeimat(T) {
       F.box(0, 0, tz, S, 46, S, C.stone, { g: [0.84, 1.03] });
       for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
         loft(F, [[chamfer(2.6, 2.6, 0, sx * (S / 2 - 0.6), tz + sz * (S / 2 - 0.6)), 0], [chamfer(1.8, 1.8, 0, sx * (S / 2 - 0.6), tz + sz * (S / 2 - 0.6)), 46]], C.light, { g: [0.84, 1.03] });
-        if (near) spire(F, chamfer(1.9, 1.9, 0, sx * (S / 2 - 0.6), tz + sz * (S / 2 - 0.6)), 46, 51, C.light, { ax: sx * (S / 2 - 0.6), az: tz + sz * (S / 2 - 0.6) });
+        if (near) spire(F, chamfer(1.9, 1.9, 0, sx * (S / 2 - 0.6), tz + sz * (S / 2 - 0.6)), 46, 51, C.light, { ax: sx * (S / 2 - 0.6), az: tz + sz * (S / 2 - 0.6), bottom: true });
       }
       for (const y of [14, 30, 45.2]) F.box(0, y, tz, S + 0.6, 0.8, S + 0.6, C.light);
       b.at(0, 0, tz + S / 2, 0, () => b.sides(S, S, (len, face) => {
@@ -465,9 +465,9 @@ export function registerHeimat(T) {
       }, 'frl'));
       // --- Sterngalerie und Achteck mit hohen Fenstern ---------------------------------------------------------------
       const R8 = 6.4;
-      prism(F, ngon(8, R8 + 1.4, Math.PI / 8, 0, 0, 0, tz), 46, 47.2, C.light);
+      prism(F, ngon(8, R8 + 1.4, Math.PI / 8, 0, 0, 0, tz), 46, 47.2, C.light, { bottom: true });
       prism(F, ngon(8, R8, Math.PI / 8, 0, 0, 0, tz), 47.2, 72, C.stone, { g: [0.88, 1.04] });
-      prism(F, ngon(8, R8 + 0.5, Math.PI / 8, 0, 0, 0, tz), 71.4, 72.4, C.light);
+      prism(F, ngon(8, R8 + 0.5, Math.PI / 8, 0, 0, 0, tz), 71.4, 72.4, C.light, { bottom: true });
       for (let k = 0; k < 8; k++) {
         const a = (k / 8) * TAU;
         const r = R8 * Math.cos(Math.PI / 8) + 0.02;
@@ -476,7 +476,7 @@ export function registerHeimat(T) {
         const ca = Math.PI / 8 + (k / 8) * TAU;
         const px = Math.cos(ca) * (R8 + 0.3);
         const pz = tz + Math.sin(ca) * (R8 + 0.3);
-        if (near) spire(F, chamfer(0.9, 0.9, 0, px, pz), 72.4, 77, C.light, { ax: px, az: pz });
+        if (near) spire(F, chamfer(0.9, 0.9, 0, px, pz), 72.4, 77, C.light, { ax: px, az: pz, bottom: true });
       }
       if (!near) for (let k = 0; k < 8; k += 2) {
         const a = (k / 8) * TAU;
@@ -491,8 +491,7 @@ export function registerHeimat(T) {
       b.gable(0, 25, nz0 - NL / 2, 15, NL, 13, C.slate, { axis: 'z', oe: 0.4, og: 0, ridge: near });
       for (const sx of [-1, 1]) {
         F.box(sx * 11, 0, nz0 - NL / 2, 7, 13, NL, C.stone, { g: [0.84, 1.02] });
-        const q = [[sx * 14.6, 13, nz0], [sx * 14.6, 13, nz0 - NL], [sx * 7.4, 19.5, nz0 - NL], [sx * 7.4, 19.5, nz0]];
-        F.quad(...(sx > 0 ? q : [...q].reverse()), C.slate);
+        F.extrude([[sx * 7.4, 13], [sx * 14.6, 13], [sx * 7.4, 19.5]], nz0 - NL, nz0 - 0.05, C.slate); // geschlossen: durch die offene Stirn sah man den Himmel
         b.at(sx * 14.5, 0, nz0 - NL / 2, (sx * Math.PI) / 2, () => {
           for (let i = -2; i <= 2; i++) {
             lancet(b, i * 9.5, 3, 3, 8, C.pane);
@@ -566,9 +565,9 @@ export function registerHeimat(T) {
         // zwei Achteckgeschosse, Wimperge, Helm
         const R = 5.4;
         prism(F, ngon(8, R, Math.PI / 8, 0, 0, x, tz), 44, 58, C.stone, { g: [0.88, 1.03] });
-        prism(F, ngon(8, R + 0.4, Math.PI / 8, 0, 0, x, tz), 57.4, 58.4, C.light);
+        prism(F, ngon(8, R + 0.4, Math.PI / 8, 0, 0, x, tz), 57.4, 58.4, C.light, { bottom: true });
         prism(F, ngon(8, R - 0.4, Math.PI / 8, 0, 0, x, tz), 58.4, 70, C.stone, { g: [0.88, 1.03] });
-        prism(F, ngon(8, R, Math.PI / 8, 0, 0, x, tz), 69.4, 70.4, C.light);
+        prism(F, ngon(8, R, Math.PI / 8, 0, 0, x, tz), 69.4, 70.4, C.light, { bottom: true });
         for (let k = 0; k < 8; k++) {
           const a = (k / 8) * TAU;
           for (const [r, y, h, w] of [[R, 46.5, 9, 2.2], [R - 0.4, 60, 8.5, 1.9]]) {
@@ -585,7 +584,7 @@ export function registerHeimat(T) {
           const px = x + ex * (TW / 2 - 0.8);
           const pz = tz + ez * (TW / 2 - 0.8);
           prism(F, chamfer(1.4, 1.4, 0, px, pz), 44, 48, C.light);
-          spire(F, chamfer(1.5, 1.5, 0, px, pz), 48, 52, C.light, { ax: px, az: pz });
+          spire(F, chamfer(1.5, 1.5, 0, px, pz), 48, 52, C.light, { ax: px, az: pz, bottom: true });
         }
         // steinerner Helm mit Krabben (nah) und Kreuzblume
         spire(F, ngon(8, R - 0.2, Math.PI / 8, 0, 0, x, tz), 70.4, 99, C.dark, { ax: x, az: tz, g: [0.88, 1.08] });
@@ -619,8 +618,7 @@ export function registerHeimat(T) {
       b.gable(0, 30, nz0 - NL / 2, 14, NL, 12, C.slate, { axis: 'z', oe: 0.4, og: 0, ridge: near });
       for (const sx of [-1, 1]) {
         F.box(sx * 11.5, 0, nz0 - NL / 2, 9, 19, NL, C.stone, { g: [0.84, 1.02] });
-        const q = [[sx * 16.2, 19, nz0], [sx * 16.2, 19, nz0 - NL], [sx * 7, 24, nz0 - NL], [sx * 7, 24, nz0]];
-        F.quad(...(sx > 0 ? q : [...q].reverse()), C.slate);
+        F.extrude([[sx * 7, 19], [sx * 16.2, 19], [sx * 7, 24]], nz0 - NL, nz0, C.slate);
         b.at(sx * 16, 0, nz0 - NL / 2, (sx * Math.PI) / 2, () => {
           for (let i = -3; i <= 3; i++) {
             lancet(b, i * 8.6, 4, 3, 11, C.pane);
@@ -853,7 +851,7 @@ export function registerHeimat(T) {
               if (near) G.rect(0, 4.6, 0.03, 0.18, top - 4, C.beam);
             });
           }
-          spire(F, ngon(8, R + 0.25, Math.PI / 8, 0, 0, ex, ez), top + 0.6, top + 9.5, C.slate, { ax: ex, az: ez, g: [0.9, 1.08] });
+          spire(F, ngon(8, R + 0.25, Math.PI / 8, 0, 0, ex, ez), top + 0.6, top + 9.5, C.slate, { ax: ex, az: ez, g: [0.9, 1.08], bottom: true });
           F.ball(ex, top + 9.7, ez, 0.2, C.gold, { ws: 6, hs: 3 });
         }
       });
@@ -905,7 +903,7 @@ export function registerHeimat(T) {
         b.at(sx * (NW / 2 - 1.5), 0, -8, (sx * Math.PI) / 2, () => ruinWall(b, -6, 6, 0, 34, 0, 3, [[0, 18, 2.6, 5]], C.stone));
       }
       ruinWall(b, -NW / 2, NW / 2, 12, 34, z0 + 3, 3, [[0, 14, 8, 12], [-7, 27, 2.4, 4.5], [7, 27, 2.4, 4.5]], C.stone);
-      F.box(0, 34, -8, NW + 0.6, 0.6, 12.6, C.stoneLight, { skip: 'b' });
+      F.box(0, 34, -8, NW + 0.6, 0.6, 12.6, C.stoneLight);
       // --- Langhaus: Hochschiffwände auf Arkaden, niedrige Seitenschiffmauern --------------------------------------
       const arc = [];
       for (let i = 0; i < 8; i++) arc.push([-NL / 2 + 3 + i * 6, 0.6, 4.2, 9.5]);
@@ -1157,7 +1155,7 @@ export function registerHeimat(T) {
     for (const [x, z, r, h] of [[-38, -48, 2.8, 58], [-31, -50, 2.1, 44], [-24, -46, 3.2, 66], [8, -52, 2.4, 50], [15, -55, 3.0, 61], [22, -50, 1.9, 38]]) {
       F.cyl(x, 0, z, r, r, h, C.steel, { seg, g: [0.86, 1.05] });
       F.lathe(x, h, z, dome(r, r * 0.6, 3), C.steel, { seg });
-      for (let y = 10; y < h - 2; y += near ? 9 : 18) F.cyl(x, y, z, r + 0.7, r + 0.7, 0.3, C.steelDark, { seg });
+      for (let y = 10; y < h - 2; y += near ? 9 : 18) F.cyl(x, y, z, r + 0.7, r + 0.7, 0.3, C.steelDark, { seg, bottom: true });
     }
     // Kugelbehälter
     for (const [x, z, r] of [[48, -50, 7], [64, -52, 6], [56, -66, 6.5]]) {
@@ -1226,7 +1224,7 @@ export function registerHeimat(T) {
     });
     // Hauptturm hinten (quadratisch, hoch) und schlanker Treppenturm
     F.box(-26, y0, z0 - 6, 7, 40, 7, C.wall, { g: [0.88, 1.03] });
-    spire(F, chamfer(7.6, 7.6, 0, -26, z0 - 6), y0 + 40, y0 + 52, C.slate, { ax: -26, az: z0 - 6 });
+    spire(F, chamfer(7.6, 7.6, 0, -26, z0 - 6), y0 + 40, y0 + 52, C.slate, { ax: -26, az: z0 - 6, bottom: true });
     for (const [x, z, r, h] of [[1.5, z0 + 7, 2.4, 40, 12], [-18, z0 + 9, 2.0, 32, 10], [-2, z0 - 16, 2.6, 36, 11], [12, z0 + 2, 1.7, 26, 8]]) {
       roundTower(b, x, y0, z, r, h, C.wall, C.slate);
       F.ball(x, y0 + h + r * 1.9 + 0.2, z, 0.3, C.gold, { ws: 6, hs: 3 });
@@ -1237,8 +1235,8 @@ export function registerHeimat(T) {
     b.gable(16, y0 + 14, z0 + 8, 18, 10, 5, C.slate, { axis: 'x', oe: 0.3, og: 0.2, ridge: near });
     F.box(30, y0, z0 + 10, 12, 18, 12, C.brick, { g: [0.86, 1.02] });
     for (const sx of [-1, 1]) {
-      F.cyl(30 + sx * 5.5, y0 + 18, z0 + 15.5, 1.0, 1.0, 3, C.brick, { seg: 8 });
-      spire(F, ngon(8, 1.2, 0, 0, 0, 30 + sx * 5.5, z0 + 15.5), y0 + 21, y0 + 25, C.slate, { ax: 30 + sx * 5.5, az: z0 + 15.5 });
+      F.cyl(30 + sx * 5.5, y0 + 18, z0 + 15.5, 1.0, 1.0, 3, C.brick, { seg: 8, bottom: true });
+      spire(F, ngon(8, 1.2, 0, 0, 0, 30 + sx * 5.5, z0 + 15.5), y0 + 21, y0 + 25, C.slate, { ax: 30 + sx * 5.5, az: z0 + 15.5, bottom: true });
     }
     b.at(30, 0, z0 + 16.02, 0, () => {
       G.extrude(arch(0, 3.2, y0, 5, near ? 8 : 5), 0, 0.02, 0x3b322c, { caps: 'f', sides: false });
@@ -1299,7 +1297,7 @@ export function registerHeimat(T) {
       F.rod([cx + dx, yT - 0.8, zr + 0.6], [cx + dx, yT - 2.2, zr + 1.3], 0.16, C.steelDark, { seg: 4 });
       F.rod([cx + dx, yT - 2.2, zr + 1.3], [cx + dx, cy + 3.1, zr + 0.3], 0.16, C.steelDark, { seg: 4 });
     }
-    F.rbox(cx, cy, zr, cl, 3.1, 2.6, 0.9, C.car, { seg: 3 });
+    F.rbox(cx, cy, zr, cl, 3.1, 2.6, 0.9, C.car, { seg: 3, bottom: true });
     F.rbox(cx, cy + 3.0, zr, cl - 1.2, 0.35, 2.3, 0.6, C.roof, { seg: 2 });
     for (const s of [-1, 1]) b.at(cx, 0, zr + s * 1.31, s > 0 ? 0 : Math.PI, () => {
       G.rect(0, cy + 1.3, 0.02, cl - 2.4, 1.2, C.window);
@@ -1358,7 +1356,7 @@ export function registerHeimat(T) {
       const cz = -16;
       F.box(cx, 0, cz, 10, 9, 10, C.chapel, { g: [0.88, 1.02] });
       b.hip(cx, 9, cz, 10, 10, 2, C.roof, { oe: 0.3 });
-      F.cyl(cx, 11, cz, 2.2, 2.2, 4, C.chapel, { seg: near ? 12 : 8 });
+      F.cyl(cx, 11, cz, 2.2, 2.2, 4, C.chapel, { seg: near ? 12 : 8, bottom: true });
       F.lathe(cx, 15, cz, onion(2.3, 5.6), C.gold, { seg: near ? 14 : 8 });
       F.box(cx, 20.6, cz, 0.16, 1.6, 0.16, C.gold);
       for (const [dx, dz] of [[-3.6, -3.6], [3.6, -3.6], [-3.6, 3.6], [3.6, 3.6]]) {

@@ -186,10 +186,10 @@ landmark('syltLeuchtturm', { places: ['Sylt'], slot: 'skyline', title: 'Leuchttu
     const r0 = 3.4 - (i * 1.1) / bands;
     F.lathe(lx, y0, lz, [[r0, 0], [r0 - 1.1 / bands, 26 / bands]], i % 2 ? C.white : C.red, { seg: near ? 14 : 8, top: false, g: [0.92, 1.04] });
   }
-  F.cyl(lx, ly + 26, lz, 3.4, 3.4, 0.5, C.black, { seg: near ? 14 : 8 });
+  F.cyl(lx, ly + 26, lz, 3.4, 3.4, 0.5, C.black, { seg: near ? 14 : 8, bottom: true });
   if (near) F.torus(lx, ly + 27.4, lz, 3.25, 0.06, C.black, { seg: 14, tube: 3 });
   G.lathe(lx, ly + 26.5, lz, [[1.8, 0], [1.8, 2.8]], C.lantern, { seg: near ? 12 : 8, top: false, k: 1.15 });
-  F.lathe(lx, ly + 29.3, lz, [[2.2, 0], [1.8, 1.0], [0.6, 2.4], [0.3, 3.2]], C.black, { seg: near ? 12 : 8 });
+  F.lathe(lx, ly + 29.3, lz, [[2.2, 0], [1.8, 1.0], [0.6, 2.4], [0.3, 3.2]], C.black, { seg: near ? 12 : 8, bottom: true });
   F.ball(lx, ly + 32.7, lz, 0.4, C.black, { ws: 6, hs: 3 });
   b.at(lx, 0, lz + 3.2, 0, () => { G.rect(0, ly + 0.3, 0.03, 1.2, 2.2, 0x5a3a2a); G.rect(0, ly + 9, 0.03, 0.7, 1.0, 0x5e7a8c); });
   // Wärterhäuschen
@@ -407,7 +407,7 @@ landmark('kirmes', {
   }
   // Wagenzug auf dem höchsten Punkt
   const top = path.reduce((a, q) => (q[1] > a[1] ? q : a), path[0]);
-  for (let k = 0; k < 3; k++) F.rbox(top[0] - 1.2 + k * 1.3, top[1] + 0.2, top[2], 1.2, 0.9, 1.6, 0.3, GONDOLA[k], {});
+  for (let k = 0; k < 3; k++) F.rbox(top[0] - 1.2 + k * 1.3, top[1] + 0.2, top[2], 1.2, 0.9, 1.6, 0.3, GONDOLA[k], { bottom: true });
   // Buden mit gestreiften Dächern, Lichterketten
   for (let i = 0; i < 5; i++) {
     const x = -46 + i * 12.5;
@@ -566,7 +566,7 @@ landmark('flughafen', { places: ['Weeze', 'Hahn', 'Memmingen', 'Lahr'], slot: 's
   F.cyl(45, 0, -22, 2.6, 2.3, 30, C.concrete, { seg: near ? 12 : 8, g: [0.86, 1.04] });
   F.lathe(45, 30, -22, [[2.4, 0], [5.2, 1.6], [5.2, 2.2]], C.concrete, { seg: 10, top: false });
   F.lathe(45, 32.2, -22, [[5.2, 0], [5.6, 3.2]], C.glassDark, { seg: 10, top: false });
-  F.lathe(45, 35.4, -22, [[6.0, 0], [5.6, 0.6], [1.0, 1.2]], C.white, { seg: 10 });
+  F.lathe(45, 35.4, -22, [[6.0, 0], [5.6, 0.6], [1.0, 1.2]], C.white, { seg: 10, bottom: true });
   F.cyl(45, 36.6, -22, 0.12, 0.08, 6, C.prop, { seg: 4 });
   // Flugzeug auf dem Vorfeld
   cargoPlane(b, 20, -56, 0.35);
@@ -582,7 +582,7 @@ const BU = { wall: 0xe4d9c4, wallShade: 0xc9bca4, roof: 0x6a7480, roofRed: 0xb55
 export function roundTower(b, x, y, z, r, h, wall, roof) {
   const { F } = b;
   F.cyl(x, y, z, r, r * 0.96, h, wall, { seg: b.lod ? 8 : 12, top: false, g: [0.86, 1.04] });
-  F.lathe(x, y + h, z, [[r + 0.5, 0], [0.15, r * 1.9]], roof, { seg: b.lod ? 8 : 12 });
+  F.lathe(x, y + h, z, [[r + 0.5, 0], [0.15, r * 1.9]], roof, { seg: b.lod ? 8 : 12, bottom: true });
 }
 
 landmark('burgBerg', { places: ['Cochem', 'Nürburg', 'Eltz', 'Burghausen'], slot: 'skyline', far: true, title: 'Burg' }, (b) => {
