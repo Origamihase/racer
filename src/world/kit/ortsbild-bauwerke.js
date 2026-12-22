@@ -542,7 +542,7 @@ export const domKultury = teil(23, 15, 23.9, b => {
   const sockel = 1.5;
   const wand = -4.9; // Vorderkante der Hauptwand
   const tief = 9.8;
-  F.box(0, 0, -8.7, 22, sockel, 12.4, P.granite, { skip: 'b' });
+  F.box(0, 0, -8.7, 22, sockel - 0.1, 12.4, P.granite, { skip: 'tb' });
   F.box(0, sockel - 0.25, -8.7, 22.3, 0.25, 12.7, P.stone, { skip: 'b' });
   const stufen = lod ? 3 : 6;
   for (let i = 0; i < stufen; i++) F.box(0, 0, -2.5 + ((stufen - i) * 2.3) / stufen / 2, 9.6, (sockel * (i + 1)) / (stufen + 1), ((stufen - i) * 2.3) / stufen, P.stone, { skip: 'bk' });
@@ -585,7 +585,12 @@ export const domKultury = teil(23, 15, 23.9, b => {
   const gy = kopf + 1.6;
   F.extrude([[-4.8, gy], [4.8, gy], [0, gy + 2.3]], wand - 0.1, vorn + 0.55, sand);
   F.extrude([[-5.1, gy], [0, gy + 2.6], [5.1, gy], [4.3, gy], [0, gy + 2.2], [-4.3, gy]], wand - 0.2, vorn + 0.9, hell);
-  if (!lod) for (const [x, r] of [[0, 0.5], [-1.25, 0.36], [1.25, 0.36], [-2.3, 0.26], [2.3, 0.26]]) b.organisch(() => F.ball(x, gy + 0.15 + r, vorn + 0.6, r, hell, { sy: 1.3, sz: 0.4, ws: 8, hs: 5 }));
+  // Figuren im Giebelfeld, zur Mitte hin größer
+  if (!lod) for (const [x, h] of [[0, 1.6], [-0.95, 1.15], [0.95, 1.15], [-1.8, 0.85], [1.8, 0.85], [-2.6, 0.58], [2.6, 0.58]]) b.organisch(() => {
+    F.frust(x, gy, vorn + 0.6, h * 0.5, h * 0.3, h * 0.28, h * 0.2, h * 0.6, hell, { skip: 'bt' });
+    F.ball(x, gy + h * 0.6, vorn + 0.6, h * 0.21, hell, { sy: 0.75, sz: 0.65, ws: 8, hs: 5 });
+    F.ball(x, gy + h * 0.86, vorn + 0.64, h * 0.14, hell, { ws: 7, hs: 5 });
+  });
   // Viktoria aus Bronze auf der Giebelspitze
   b.at(0, gy + 2.55, vorn + 0.2, 0, () => {
     F.lathe(0, 0, 0, [[0.42, 0], [0.3, 0.5], [0.2, 1], [0.26, 1.35], [0.1, 1.6]], BRONZE, { seg: lod ? 6 : 10 });
@@ -694,7 +699,7 @@ export const mercateum = teil(16, 16, 10.8, b => {
     G.disc(0, 0.24, 0, 7.35, P.water, { up: true, seg: o.seg });
     F.cyl(0, 0.05, 0, 4.7, 4.7, boden - 0.05, P.concrete, o);
     for (const a of [0.62, -2.2]) b.at(0, 0, 0, a, () => {
-      F.box(0, 0.3, 6.1, 2, boden - 0.3, 4.2, P.wood);
+      F.box(0, 0.3, 6.1, 2, boden - 0.28, 4.2, P.wood);
       for (const s of [-1, 1]) {
         F.box(s * 0.95, boden + 0.85, 6.4, 0.08, 0.08, 3.6, P.steel);
         for (const z of lod ? [4.7, 8.1] : [4.7, 5.8, 6.9, 8.1]) F.box(s * 0.95, boden, z, 0.07, 0.85, 0.07, P.steel);
@@ -724,7 +729,7 @@ function fachwerk(b, w, h, n, wo = () => false) {
   const { F, lod } = b;
   const holz = 0x3f322b;
   const balken = (p, q, r = 0.11) => F.rod([...p, 0.05], [...q, 0.05], r, holz, { seg: 4 });
-  for (const y of [0.12, h - 0.12]) F.box(0, y - 0.12, 0.05, w, 0.24, 0.14, holz);
+  for (const y of [0.01, h - 0.25]) F.box(0, y, 0.05, w, 0.24, 0.14, holz);
   for (let i = 0; i <= n; i++) F.box((i / n - 0.5) * (w - 0.2), 0.24, 0.05, 0.2, h - 0.48, 0.14, holz);
   for (let i = 0; i < n; i++) {
     const x = ((i + 0.5) / n - 0.5) * (w - 0.2);
@@ -820,7 +825,10 @@ export const holzbergturm = teil(12, 12, 30, b => {
         const zz = s * 0.85;
         const x = [-1.7 * -s, 1.7 * -s];
         F.extrude([[x[0], ya], [x[1], yb], [x[1], yb - 0.3], [x[0], ya - 0.3]], zz - 0.6, zz + 0.6, dunkel);
-        if (!lod) for (const q of [-0.62, 0.62]) F.rod([x[0], ya + 1, zz + q], [x[1], yb + 1, zz + q], 0.045, stahl, { seg: 4 });
+        if (!lod) for (const q of [-0.55, 0.55]) {
+          F.rod([x[0], ya + 1, zz + q], [x[1], yb + 1, zz + q], 0.045, stahl, { seg: 4 });
+          for (const t of [0.04, 0.5, 0.96]) F.box(x[0] + (x[1] - x[0]) * t, ya + (yb - ya) * t - 0.1, zz + q, 0.06, 1.1, 0.06, stahl, { skip: 'tb' });
+        }
       }
       F.box(2.05, y + h / 2 - 0.12, 0, 0.8, 0.12, 2.9, dunkel);
       if (k) F.box(-2.05, y - 0.12, 0, 0.8, 0.12, 2.9, dunkel);

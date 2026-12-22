@@ -355,7 +355,7 @@ export const lutherBirx = teil(17, 11, 16.6, b => {
   F.box(xm, 0, z, l, 5.6, 7.4, quader, { skip: 'tb', g: [0.88, 1.05] });
   F.box(xm, 0, z, l + 0.3, 0.7, 7.7, P.granite, { skip: 'b' });
   F.box(xm, 5.3, z, l + 0.2, 0.32, 7.6, hell);
-  b.gable(xm, 5.6, z, l, 7.4, 4.4, 0xa8513a, { axis: 'x', giebel: quader, og: 0.3, oe: 0.4 });
+  b.gable(xm, 5.6, z, l, 7.4, 4.4, 0xa8513a, { axis: 'x', giebel: quader, og: 0.2, oe: 0.4 });
   b.at(xm, 0, z + 3.7, 0, () => {
     for (const x of [-3.5, 0, 3.5]) fensterpaar(b, x, 1.7, 2.9, hell);
     if (!lod) for (const x of [-1.75, 1.75]) F.box(x, 0, 0.1, 0.5, 5.3, 0.22, hell, { skip: 'bk' });
