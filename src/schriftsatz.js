@@ -19,7 +19,8 @@ export const SCHRIFTEN = {
 function stuecke(text) {
   const out = [];
   for (const wort of text.split(' ')) {
-    const m = /^(\p{L}{4,}-)(.+)$/u.exec(wort);
+    // (ohne \p{L}: Den Ausdruck schriebe esbuild für die Zielbrowser um, siehe tools/mindestbrowser-test.mjs)
+    const m = /^([^\s\d-]{4,}-)(.+)$/.exec(wort);
     (m ? [m[1], m[2]] : [wort]).forEach((t, i) => out.push({ t, luecke: i === 0 }));
   }
   return out;
