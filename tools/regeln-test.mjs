@@ -95,6 +95,16 @@ const REGELN = [
     muster: /\bAltschauerberg\b|\bEmskirchen\b|\bDrachenlord\b/i,
   },
   {
+    name: 'Kein Witz aus dem Stream an der Gedenkstätte',
+    warum: 'Am 11.1.2018 war Adam in der Gedenkstätte Auschwitz und bat den Chat, dort keine Witze zu machen. Zehn harmlos gemeinte Zeilen hatten trotzdem diesen Stream als Quelle, eine davon war genau diese Bitte. Aus beiden Aufzeichnungen kommt nichts ins Spiel (Abgleich mit dem Wissensarchiv, 22.12.)',
+    muster: /fssRLdvwYOA|qbkuRuKslQg|\bAuschwitz\b|O[śs]wi[ęe]cim|\bkeine Witze über den Ort\b|\bviolette[nr]? Quadrate\b|\bGesamtsituation\b|\bLäden, die so heißen wie ich\b|\bunter besonderem Druck\b|\bsprachlos, sprachlos\b|\bnach Südafrika!“|\bfand den eh fürchterlich\b|\bdenkt, der Stream ist vorbei\b/iu,
+  },
+  {
+    name: 'Kein berichtigtes Jahr kommt zurück',
+    warum: 'Das Wissensarchiv nannte bis zum 22.12. zu jedem Video den Tag, an dem es hochgeladen wurde. Zehn Chatzeilen hatten deshalb ein falsches Jahr: In New York war Adam 2019, in Seattle 2021. Für jede Zeile mit einer Jahreszahl zählt der Tag des Streams',
+    muster: /\bBaden-Baden 2020\b|\b2024 war es der „schöne Doppelbrunnen“|\bKatzencafé München 2020\b|\b(?:New York|NYC) 2020\b|\bSeattle 2022\b|\bDortmund 2019: Mitten im Abo-Aufruf\b|\bAb 400 € hieß es 2017\b/u,
+  },
+  {
     name: 'Keine Politik',
     warum: 'Eigentümer 28.11. zu den Durchsagen: kein Maaßen, keine Politik',
     muster: /Maaßen|\bAfD\b|\bCDU\b|\bCSU\b|\bSPD\b|\bFDP\b|Bundeskanzler|Merkel|Scholz\b|Trump|Putin/,
@@ -247,7 +257,33 @@ const UNGLUECK = [
   'Erfurt! Irgendwann springe ich aus dem Hinterhalt und spiele Ringtennis!',
   '[unterwegs] Trier per Tesla? 2021 zweimal angepeilt, zweimal nicht angekommen 🚗',
 ];
-const BEISPIELE = ['Malte grüßt', 'NOMI sagt', 'das Plüschtier', ['Frau L. sagt', 'Frau Lustig sagt'], 'der Zukunftsadam', ['Herzinfarkt-TV', 'Meine Lunge pfeift'], 'Achtung, Achtung, ich bin ein Kind! Grüße nach Mainz!', HOERFEHLER, DOPPELSINN, ABSCHIED, HEUTE_TRAURIG, KUMMER, UNGLUECK, 'Köln 2020 war nur Ersatz: Altschauerberg hatte kein LTE 📵', 'Herr Maaßen', 'bei eBay', 'Turbo-Tina sagt', 'Dagegen zahlen', 'Größte Spende', 'Hallo undefined!', ['Raid von Zarbex', 'ZABEX IST DA', 'Knossis Raid', 'MontanaBlack bietet']];
+const GEDENKSTAETTE = [
+  '[lange] Stundenlang dabei und kein Kaffee? Adam fand den eh fürchterlich ☕',
+  '[ort] Läden, die Adam heißen? „ich liebe Läden, die so heißen wie ich“ 🏪',
+  '[netz] Keine violetten Quadrate im Gesicht heute. Bild top 👌',
+  '[steht netz] Stillstand? Wer in Full HD streamt, „steht unter besonderem Druck“ 😬',
+  'Neu? Regel Nummer eins: keine Witze über den Ort 😇',
+  '350 € für Kapstadt damals, und Adam war „sprachlos, sprachlos und sprachlos“',
+  'Fühlt sich an wie „dann geht\'s nach Südafrika!“ 🎉',
+  'Hennigsdorf 2017: Adam stößt wo an und denkt, der Stream ist vorbei. War er nicht 😅',
+  'Heute bin ich sogar mit der Gesamtsituation zufrieden 😌',
+  'Ich bin einfach mit der Gesamtsituation unzufrieden 😤',
+  'fssRLdvwYOA?t=2206',
+  'qbkuRuKslQg',
+];
+const FALSCHES_JAHR = [
+  'Baden-Baden 2020, Bulldoggen-Besuch: „Wie bereits 15 Mal erwähnt, liebt er Hunde.“ 🐶',
+  '2024 war es der „schöne Doppelbrunnen“. Heute geht’s zum Rathausplatz in Funchal ⛲',
+  'Katzencafé München 2020, die Katze will nicht. „Jegliche Kommunikation ist beendet“ 🐈',
+  'New York 2020: Slang-Lektion „What\'s poppin\', bro?“ – demnächst auch für Oma 👵',
+  'NYC 2020: Adam fragt nach dem unbeliebtesten Cupcake im Laden. Grüne Glasur 🧁',
+  'New York 2020, auf Englisch: „Hi, are you doing also a livestream like me?“ 📱',
+  'Seattle 2022: Adam reitet das Bronze-Schwein am Pike Place Market 🐷',
+  '„Hier ist gestreut. Nein, das ist Schnee. Okay, Fehlalarm, sorry.“ Seattle 2022 ❄️',
+  'Abo! Dortmund 2019: Mitten im Abo-Aufruf klingelt schon wieder das Telefon ☎️',
+  'Großes Gebot! Ab 400 € hieß es 2017: „Ihr könnt mich auch … einfach willkürlich ins Ausland schicken“ 😂',
+];
+const BEISPIELE = ['Malte grüßt', 'NOMI sagt', 'das Plüschtier', ['Frau L. sagt', 'Frau Lustig sagt'], 'der Zukunftsadam', ['Herzinfarkt-TV', 'Meine Lunge pfeift'], 'Achtung, Achtung, ich bin ein Kind! Grüße nach Mainz!', HOERFEHLER, DOPPELSINN, ABSCHIED, HEUTE_TRAURIG, KUMMER, UNGLUECK, 'Köln 2020 war nur Ersatz: Altschauerberg hatte kein LTE 📵', GEDENKSTAETTE, FALSCHES_JAHR, 'Herr Maaßen', 'bei eBay', 'Turbo-Tina sagt', 'Dagegen zahlen', 'Größte Spende', 'Hallo undefined!', ['Raid von Zarbex', 'ZABEX IST DA', 'Knossis Raid', 'MontanaBlack bietet']];
 REGELN.forEach((r, i) => {
   for (const text of [].concat(BEISPIELE[i])) ok(r.muster.test(text) && !(r.ausser && r.ausser({ text })), `Regel „${r.name}“ erkennt ihr eigenes Beispiel nicht: ${text}`);
 });

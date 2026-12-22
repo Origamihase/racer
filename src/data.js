@@ -651,7 +651,7 @@ export const CHAT = {
     'Besser als Fernsehen. Eine Reisecomedy, wie Adam sagt 📺', 'Wer jetzt abschaltet: Tschüss, du Betrüger! 😂',
     'Hypetrain Level 11, jetzt muss getanzt werden! 🚂🕺', 'Ehrenmann, weil ehrenamtlich 🙏', 'LIVE-ESKALATION 🔥',
     'Live ist live ❤', 'Kuss geht raus, Mini Adam! 😘', 'Ich bleib bis zum Abspann',
-    'Heute bin ich sogar mit der Gesamtsituation zufrieden 😌',
+    '[netz] Full HD! „Ich bin sehr zufrieden, dass man es sieht.“ 😌',
     'Mini Adam fährt, der Chat lenkt. Alles machen, was die anderen sagen ❤',
     'Das kommt zum Clip des Jahres. Diesmal wirklich 🎬', 'Wenn die Leute lachen, ist das das größte Trinkgeld 😂',
     'Ich wusste, dass das eskaliert 😂'],
@@ -667,7 +667,7 @@ export const CHAT = {
     '[langsam] Trödel-Adam 🐌', 'Chat schläft. Der Schlaf-Stream ist doch samstags 💤',
     'Weckt mich, wenn ein Brunnen kommt', 'Hab nebenbei den Müll getrennt. Rechts Plastik, links Restmüll ♻️',
     'Ich wusste, dass das eskaliert … tut es aber nicht 😴', 'zzz',
-    'Ich bin einfach mit der Gesamtsituation unzufrieden 😤', '[ziel sonstwo] Hauptsache ankommen. Notfalls in Siegen 😂',
+    '[ziel sonstwo] Hauptsache ankommen. Notfalls in Siegen 😂',
     '[langsam] Schneller, beim Drive-in werden die Pommes kalt 🍟'],
   // Running Gags aus dem Stream (Recherche memes-A, die stärksten zuerst), jede Zeile nur, wenn sie zum Moment passt
   // (Stichworte: game.js FACTS) – sonst plaudert der Chat wie immer (Game.updateChat, MEME_SHARE)

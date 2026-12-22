@@ -318,8 +318,9 @@ export const FLEETBALL = {
  * Die Glücksradspende (Community-Wiki, Seite „Glücksrad“; Regeln, Ablauf und Belege: game/gluecksrad.js): Wer mindestens
  * die Hälfte des führenden Gebots gibt, lässt ein Rad mit Orten drehen, auf die schon einmal geboten wurde. Wo es stehen
  * bleibt, ist das neue Ziel – die Navi-Durchsage bleibt dieselbe wie bei jedem Gebot. Der Chat zitiert Adam vor einem
- * Glücksrad am 04.09.2026 (https://youtu.be/wULHsTAhAIo?t=34): „Ich liebe Glücksräder!“, „Gutes Glücksrad. Jeder Dreh
- * ein Gewinn.“ siegen: nur, wenn Siegen auf dem Rad steht. wer, wahl: die Einblendung am Rand (ui/gluecksrad.js).
+ * Glücksrad auf der Gamescom im August 2026 (https://youtu.be/wULHsTAhAIo?t=34): „Ich liebe Glücksräder!“, „Gutes
+ * Glücksrad. Jeder Dreh ein Gewinn.“ siegen: nur, wenn Siegen auf dem Rad steht. wer, wahl: die Einblendung am Rand
+ * (ui/gluecksrad.js).
  */
 export const GLUECKSRAD = {
   james: '🎡 Glücksradspende von {name}: {betrag}! Das Rad wählt aus allen Orten, auf die je geboten wurde.',
