@@ -21,7 +21,7 @@ import { aussteigen, playerCam } from './aussteigen.js';
  * Kameras im Rahmen der Hütte (Ursprung: ihre Mitte am Boden, +z von der Front weg zum heranfahrenden Wagen, der Wagen
  * steht bei −x): pos, look, fov (Grad hoch) und quer (so viele Grad mindestens breit, fürs Hochformat). x zählt ab Mini
  * Adam. hin: Dorthin gleitet die Kamera, solange die Einstellung steht. Die Einstellung stand schaut auf den, der dort steht
- * (look x zählt ab ihm), und rückt weiter zur Seite, wenn er sonst hinter Mini Adams Kopf stünde (standSeite).
+ * (look x zählt ab ihm), und rückt näher heran, wenn er sonst hinter Mini Adams Kopf stünde (standNah).
  */
 export const MK_SHOTS = {
   totale: { pos: [1.5, 1.75, 6.4], look: [-0.75, 1.2, 0.6], fov: 46, quer: 40, hin: [-0.25, 0, -0.5] },
@@ -141,8 +141,8 @@ export function wagenSchwenk(x, z, lx, lz, halb, wx, wz) {
   return fehlt > 0 && fehlt <= MK_WAGEN.grad * RAD ? fehlt : 0;
 }
 
-/** So viel weiter rechts steht die Kamera über Mini Adams Schulter (er bei x), wenn der am Stand (wirt) links von ihm steht. */
-export const standSeite = (x, wirt) => Math.max(0, x - wirt - 0.25) * 1.5;
+/** So viel näher steht die Kamera an Mini Adams Schulter (er bei x), wenn der am Stand (bei wirt) links von ihm steht. */
+export const standNah = (x, wirt) => Math.max(0, x - wirt) * 0.55;
 
 /** Stellt die Kamera auf die Einstellung name; nach dem Schnitt gleitet sie noch ein Stück (hin). */
 function kamera(name, dauer) {
@@ -158,7 +158,7 @@ function kamera(name, dauer) {
   // (die Hütte steht bis zu 20 m vom Wagen: Steigt die Straße oder biegt sie ab, geht die Kamera mit)
   const ort = (v, px, py, pz) => curvePoint(v.set(x + px, py, pz).applyMatrix4(r.rahmen.matrixWorld));
   const stand = name === 'stand';
-  ort(m.camera.position, s.pos[0] + (stand ? standSeite(x, r.wirt) : 0) + s.hin[0] * k, s.pos[1] + s.hin[1] * k, s.pos[2] + s.hin[2] * k);
+  ort(m.camera.position, s.pos[0] + s.hin[0] * k, s.pos[1] + s.hin[1] * k, s.pos[2] - (stand ? standNah(x, r.wirt) : 0) + s.hin[2] * k);
   m.setFov(s.fov, s.quer);
   // (im Hochformat ist neben Mini Adam kein Platz, er steht in der Mitte – und tiefer: Oben liegen die Hinweise)
   const quer = smoothstep(0.7, 1.4, m.camera.aspect);
@@ -232,6 +232,9 @@ export function mkPlace(dt) {
     // was zwei Seiten hat, dreht er einmal um
     if (R.szene.ding === 'wende' && zeigt) ding.rotation.y = Math.PI * smoothstep(0.9, 1.3, R.phase === 'ein' ? 9 : tp);
   }
+  // Einmal im Dunkeln mitzeichnen, gleich nach dem Schnitt: Sonst ruckelt das Bild, wenn die Grafikkarte sie zum ersten Mal
+  // sieht – mitten im Bezahlen
+  if (R.phase === 'aus' && m.fxState.fade > 0.8) ding.visible = geld.visible = true;
   // Blick und Miene: zu den Leuten am Stand, beim Zeigen erst aufs Ding, dann in die Kamera
   adam.root.rotation.y = zeigt ? 0.1 : Math.PI;
   const miene = R.phase === 'rede' ? `${R.i}` : R.phase;

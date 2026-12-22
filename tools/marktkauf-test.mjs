@@ -12,6 +12,8 @@
 //   4. Ohne Geld bleibt er sitzen und sagt es einmal. Kommt Geld, steigt er doch noch aus.
 //   5. Im Spiel: Vieles ruht wie am Kaugummiautomaten, die Hupe und Taste K gehören nicht dazu, und endet der Stream
 //      mittendrin, ist nichts doppelt gebucht.
+//   6. Das Bild: In jedem Ort sieht jede Kamera, wen sie zeigen soll, im Fenster wie auf dem Handy, und niemand steht davor.
+//      Zu jedem Einkauf gibt es das Mitbringsel, und er hält es in den Händen.
 import { installDom } from './lib/fakedom.mjs';
 
 installDom();
@@ -408,6 +410,164 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
     g.start({ upgrades: {}, best: {}, wallet: 0 });
     ok(!g.automat && !g.markt.done.has(sec), `${wann}: Der nächste Stream beginnt mitten in der Szene`);
   }
+}
+
+// --- 6. Das Bild: Kameras, Mini Adam und sein Einkauf -----------------------------------------------------------------------
+{
+  const { PerspectiveCamera, Group, Vector3, Matrix4 } = await import('three');
+  const { setSceneContext } = await import('../src/scenes/context.js');
+  const { setFov } = await import('../src/main/kameras.js');
+  const { mkRun, mkBegin, mkPlace, mkTick, wagenSchwenk, MK_WAGEN } = await import('../src/scenes/marktkauf.js');
+  const { MITBRINGSEL, haltVon } = await import('../src/models/mitbringsel.js');
+  const { segHitsBox, STREET } = await import('../src/world/kit/layout.js');
+  ok([...MITBRINGSEL].sort().join() === Object.values(MARKT_SZENE).map((z) => z.ding).sort().join(), `Mitbringsel ${[...MITBRINGSEL].sort()} passen nicht zu den Einkäufen`);
+
+  const camera = new PerspectiveCamera(60, 1, 0.05, 4000);
+  const wagen = { adam: { root: { visible: true } }, cabinLight: { userData: {}, target: { userData: {} } } };
+  const ton = [];
+  const kontext = {
+    camera, setFov, view: 'cockpit', UP_AXIS: new Vector3(0, 1, 0), carMatrix: new Matrix4().makeTranslation(BUCHT.x, 0, 0), updateCarMatrix() {}, tesla: wagen,
+    simT: 0, worldT: 0, drone: { init: true }, fxState: { fade: 0 }, audio: { kgAussteigen: () => ton.push('aus'), kgEinsteigen: () => ton.push('ein') }, cockpit: { placeCamera() {} }, placeDrone() {}, game: null, xxl: null,
+  };
+  setSceneContext(kontext);
+  const FENSTER = [['im Fenster', 1920, 1080], ['auf dem Handy', 390, 844], ['auf dem Handy quer', 844, 390]];
+  const BODEN = /^(pavement|plaza|lawn)/;
+  const v = new Vector3();
+  /** Beginnt die Szene in der Bucht von sec (Wagen bei s); weiter(phase, i, t): bis t Sekunden in dieser Phase. */
+  const beginne = (sec, plan, s, was = null) => {
+    const S = spiel([sec], () => plan);
+    const M = S.g.markt;
+    S.trip.s = s;
+    S.g.player.x = BUCHT.x;
+    if (was) M.angebot = () => [was];
+    S.step(PARK.stand + 0.1);
+    const gruppe = new Group();
+    gruppe.position.z = s - sec.s0;
+    gruppe.updateMatrixWorld(true);
+    Object.assign(kontext, { game: Object.assign(S.g, { over: null }), xxl: { town: () => ({ plan, group: gruppe }) } });
+    ok(mkBegin(M.run), 'Die Szene beginnt nicht');
+    /** Das Bild jetzt; gibt zurück, wo die Kamera steht (Ort). */
+    const bild = () => {
+      kontext.worldT = S.g.t;
+      const { inside } = mkPlace(0.05);
+      camera.updateMatrixWorld(true);
+      return { inside, auge: camera.position.clone().applyMatrix4(new Matrix4().copy(gruppe.matrixWorld).invert()) };
+    };
+    return { S, M, gruppe, bild };
+  };
+  /** Punkt p der Welt im Bild: x und y von −1 bis 1, hinter der Kamera null. */
+  const imBild = (p) => {
+    v.copy(p).project(camera);
+    return v.z < 1 ? [v.x, v.y] : null;
+  };
+  const kopf = (h = 0.1) => mkRun.adam.head.localToWorld(new Vector3(0, h, 0));
+
+  for (const [sec, plan] of [...plaene].filter(([k]) => typeof k === 'object')) {
+    const ort = places[sec.place].name + (sec.start ? ' (Startort)' : '');
+    const b = buchtOf(sec);
+    const huette = plan.markt.huetten[0];
+    const wirt = plan.items.find((it) => it.name.startsWith('adventwirt') && Math.abs(it.x - huette.x) < 1 && Math.abs(it.z - huette.z) < 1);
+    // (das Schild hängt über den Dächern)
+    const steht = plan.items.filter((it) => it !== wirt && !BODEN.test(it.name) && !it.name.startsWith('xmasSchild') && !(it.x === huette.x && it.z === huette.z) && it.fp.h > STREET.top + 0.3);
+    // vorn und hinten in der Bucht
+    for (const s of [b.s0 + 7.6, b.s1 - 9]) {
+      const { S, M, gruppe, bild } = beginne(sec, plan, s);
+      const zumWirt = new Vector3(wirt.x, STREET.top + 0.13 + 1.42, wirt.z).applyMatrix4(gruppe.matrixWorld);
+      /** Steht zwischen der Kamera (auge, Ort) und p (Welt) etwas im Weg? */
+      const davor = (auge, p) => {
+        const z = p.clone().applyMatrix4(new Matrix4().copy(gruppe.matrixWorld).invert());
+        return steht.filter((it) => it.fp.h > Math.min(auge.y, z.y) && segHitsBox(auge.x, auge.z, z.x, z.z, it.fp.thin ?? it.fp, 0.05)).map((it) => it.name);
+      };
+      const zeige = (name, treffer) => {
+        for (const [wo, B, H] of FENSTER) {
+          globalThis.window = { innerWidth: B, innerHeight: H };
+          const { inside, auge } = bild();
+          const im = steht.filter((it) => it.fp.h > auge.y && Math.hypot(it.x - auge.x, it.z - auge.z) < 0.45).map((it) => it.name);
+          ok(!inside && !im.length && auge.y > STREET.top + 1, `${ort}, ${name}: Die Kamera steckt in ${im}`);
+          treffer(wo, auge, H > B);
+        }
+      };
+      S.step(KAUF.aus - 0.3);
+      zeige('Totale', (wo, auge) => {
+        const [a, f] = [imBild(kopf()), imBild(mkRun.kiste.getWorldPosition(new Vector3()))];
+        ok(a && f && Math.max(...[a, f].flat().map(Math.abs)) < 0.85 && !davor(auge, kopf()).length, `${ort}, Totale ${wo}: Mini Adam bei ${a}, die Kiste bei ${f}, davor ${davor(auge, kopf())}`);
+      });
+      // Mini Adam spricht: mit den Augen der Leute am Stand
+      M.phase('rede');
+      M.run.satz.los(9);
+      M.run.t0 = -9;
+      S.step(0.5);
+      zeige('Mini Adam spricht', (wo, auge, hoch) => {
+        const a = imBild(kopf());
+        const oben = imBild(kopf(0.3))?.[1];
+        ok(a && Math.abs(a[0]) < 0.35 && Math.abs(a[1]) < 0.6 && !davor(auge, kopf()).length, `${ort}, er spricht ${wo}: Mini Adam bei ${a}, davor ${davor(auge, kopf())}`);
+        // (hochkant liegen die Hinweise über der Mitte: Dort hört seine Kappe darunter auf)
+        ok(!hoch || oben < 0.3, `${ort}, er spricht ${wo}: Die Kappe reicht bis ${oben?.toFixed(2)}, unter die Hinweise`);
+        ok(Math.hypot(auge.x - wirt.x, auge.z - wirt.z) > 0.3, `${ort}, er spricht ${wo}: Die Kamera steckt im Kopf am Stand`);
+      });
+      // jemand am Stand spricht: über Mini Adams Schulter, und sein Kopf verdeckt niemanden
+      M.run.satz.wer = 'stand';
+      S.step(0.1);
+      zeige('Am Stand spricht jemand', (wo, auge) => {
+        const w = imBild(zumWirt);
+        const [k, d] = [kopf().sub(camera.position), zumWirt.clone().sub(camera.position)];
+        const winkel = k.angleTo(d) - Math.asin(0.2 / k.length()) - Math.asin(0.12 / d.length());
+        ok(w && Math.max(...w.map(Math.abs)) < 0.5 && winkel > 0 && !davor(auge, zumWirt).length, `${ort}, am Stand spricht jemand ${wo}: bei ${w}, ${((winkel * 180) / Math.PI).toFixed(1)}° neben Mini Adams Kopf, davor ${davor(auge, zumWirt)}`);
+      });
+      M.phase('zeigen');
+      S.step(0.6);
+      zeige('Er zeigt es', (wo, auge, hoch) => {
+        const [a, d] = [imBild(kopf()), imBild(mkRun.ding.getWorldPosition(new Vector3()))];
+        ok(a && d && Math.abs(a[0]) < 0.35 && Math.abs(d[0]) < 0.35 && d[1] > -0.7 && a[1] < 0.75 && !davor(auge, kopf()).length, `${ort}, er zeigt es ${wo}: Mini Adam bei ${a}, das Ding bei ${d}, davor ${davor(auge, kopf())}`);
+        ok(!hoch || imBild(kopf(0.3))[1] < 0.3, `${ort}, er zeigt es ${wo}: Die Kappe reicht unter die Hinweise`);
+      });
+      M.finish();
+      mkTick();
+      ok(!mkRun.on && !gruppe.children.length && wagen.adam.root.visible && !wagen.cabinLight.userData.woanders, `${ort}: Nach der Szene bleibt etwas am Ort`);
+    }
+  }
+
+  // Die ganze Szene, Bild für Bild: zu jedem Einkauf ein Mitbringsel, es kommt nach dem Geld und liegt in beiden Händen
+  globalThis.window = { innerWidth: 1920, innerHeight: 1080 };
+  const { sec, plan } = plaene.get('Speyer');
+  for (const was of einkaeufe) {
+    const { S, M, bild } = beginne(sec, plan, buchtOf(sec).s0 + 12, was);
+    const { ding } = MARKT_SZENE[was.t];
+    ton.length = 0;
+    const gesehen = { geld: 0, ding: 0, aussen: 0, innen: 0, dunkel: false };
+    let weg = 0;
+    for (let i = 0; i < 1200 && M.run; i++) {
+      S.step(0.05);
+      mkTick();
+      if (!M.run) break;
+      const { inside } = bild();
+      gesehen[inside ? 'innen' : 'aussen']++;
+      ok(wagen.adam.root.visible === inside && mkRun.rahmen.visible === !inside, `„${was.t}“: Mini Adam ist zweimal oder gar nicht da`);
+      if (inside) continue;
+      // (gleich nach dem Schnitt, im Dunkeln, zeichnet die Grafikkarte beides einmal mit, damit es später nicht ruckelt)
+      if (M.run.phase === 'aus') {
+        ok(mkRun.ding.visible === kontext.fxState.fade > 0.8 && mkRun.geld.visible === mkRun.ding.visible, `„${was.t}“: beim Aussteigen ist es bei ${kontext.fxState.fade.toFixed(2)} Dunkelheit ${mkRun.ding.visible ? 'da' : 'nicht da'}`);
+        gesehen.dunkel = gesehen.dunkel || mkRun.ding.visible;
+        continue;
+      }
+      gesehen.geld += mkRun.geld.visible ? 1 : 0;
+      gesehen.ding += mkRun.ding.visible ? 1 : 0;
+      ok(!mkRun.ding.visible || (gesehen.geld && ['gabe', 'zeigen', 'ein'].includes(M.run.phase)), `„${was.t}“: Das Mitbringsel ist vor dem Bezahlen da`);
+      if (M.run.phase !== 'zeigen') continue;
+      const mitte = mkRun.ding.getWorldPosition(new Vector3());
+      for (const arm of [mkRun.adam.armL, mkRun.adam.armR]) weg = Math.max(weg, arm.userData.hand.getWorldPosition(new Vector3()).distanceTo(mitte));
+    }
+    const { halb, tief } = haltVon(ding);
+    ok(!M.run && !mkRun.on && gesehen.dunkel && gesehen.geld > 8 && gesehen.ding > 20 && gesehen.innen > 8, `„${was.t}“: ${JSON.stringify(gesehen)}`);
+    ok(weg < Math.hypot(halb, tief) + 0.05, `„${was.t}“: Eine Hand ist ${(weg * 100).toFixed(0)} cm vom Mitbringsel weg`);
+    ok(ton.join() === 'aus,ein', `„${was.t}“: Türen ${ton}`);
+  }
+
+  // Die Totale dreht sich zum Wagen, wenn er dann ins Bild passt, sonst nicht
+  const grad = Math.PI / 180;
+  const schwenk = (x, z) => wagenSchwenk(1.5, 6.4, -0.75, 0.6, 35 * grad, x, z) / grad;
+  ok(schwenk(-10, -8) === 0 && schwenk(-10, 0) > 3 && schwenk(-10, 0) <= MK_WAGEN.grad && schwenk(-10, 6) === 0, `Schwenk zum Wagen: ${[-8, 0, 6].map((z) => schwenk(-10, z).toFixed(1))}`);
+  console.log('Kameras in allen Orten und alle Mitbringsel geprüft');
 }
 console.log(`${geprueft} Punkte geprüft, ${fehler} Fehler`);
 process.exit(fehler ? 1 : 0);

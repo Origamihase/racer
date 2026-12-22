@@ -83,8 +83,7 @@ const zeichen = (t) => [...t].length;
 function spiel(laden = null, place = 165) {
   const wartet = [];
   const ort = { kind: 'stadt', place, s0: 0, s1: 800 };
-  // (der Weihnachtsmarkt ist kein Laden, sondern der Platz neben dem Wagen)
-  const plan = laden === 'weihnachtsmarkt' ? { items: [], markt: { u0: 180, u1: 220, huetten: [{}] } } : { items: [{ name: laden, x: MITLEID.side + 4, z: -200 }] };
+  const plan = { items: [{ name: laden, x: MITLEID.side + 4, z: -200 }] };
   const g = {
     t: 0, viewers: 1000, money: 100, breakdown: {}, tv: null, charging: null, automat: null, halt: null,
     chat: [], hinweise: [], navi: { target: null, stopping: null }, eco: { cheer() {} },
@@ -199,13 +198,32 @@ try {
   }
 
   // die Läden: jeder mit seinem eigenen Stapel. Auf dem Weihnachtsmarkt einmal in Köln, wo Adam nichts gekauft hat (dort
-  // kommt alles), und in jedem Ort, in dem er etwas gekauft hat (dort kommt nur das)
+  // kommt alles), und in jedem Ort, in dem er etwas gekauft hat (dort kommt nur das). Dort kauft Mini Adam nicht nebenbei,
+  // sondern in einer Szene (game/marktkauf.js; was der Chat dazu sagt, prüft tools/marktkauf-test.mjs)
   const vonDort = [...new Set(EINKAEUFE.filter((e) => e.ort).map((e) => e.ort))];
   ok(vonDort.length === 13 && !vonDort.includes('Köln'), `Einkäufe von ${vonDort.length} Weihnachtsmärkten: ${vonDort}`);
-  for (const [laden, [wo, [lo, hi]], ort] of [...Object.entries(LAEDEN), ...['Köln', ...vonDort].map((o) => ['weihnachtsmarkt', LAEDEN.weihnachtsmarkt, o])]) {
+  for (const ort of ['Köln', ...vonDort]) {
+    const laden = 'weihnachtsmarkt';
+    const [wo] = LAEDEN[laden];
     const dinge = EINKAEUFE.filter((e) => e.laden === laden && (!vonDort.includes(ort) || e.ort === ort));
-    const danachAlle = laden === 'weihnachtsmarkt' ? MARKT_KAUF : GAGS.mitleid.chat;
-    const g = spiel(laden, ort && places.findIndex((p) => p.key === ort));
+    const g = spiel(null, places.findIndex((p) => p.key === ort));
+    const kam = [];
+    for (let i = 0; i < 3 * dinge.length; i++) {
+      const sec = g.world.trip().section;
+      const da = g.gags.angebot(laden, sec.place);
+      const e = g.gags.fund.laden[laden]((x) => da.includes(x));
+      g.money = 100;
+      const bezahlt = g.gags.kaufe(laden, e, sec);
+      const text = g.hinweise.at(-1).text;
+      ok(da.length === dinge.length && dinge.includes(e) && text === `🛍️ Mitleidskauf ${wo}: ${e.t} · −${fmtCent(bezahlt)}`, `${laden} in ${ort}: am Rand steht „${text}“`);
+      ok(Math.abs(100 - g.money - bezahlt) < 1e-9 && (e.preis ? bezahlt === e.preis : bezahlt > 0), `${laden} in ${ort}: „${e.t}“ für ${bezahlt} €`);
+      kam.push(e.t);
+    }
+    runden(`${laden} in ${ort}`, dinge, kam);
+  }
+  for (const [laden, [wo, [lo, hi]]] of Object.entries(LAEDEN).filter(([l]) => l !== 'weihnachtsmarkt')) {
+    const dinge = EINKAEUFE.filter((e) => e.laden === laden);
+    const g = spiel(laden);
     const kam = [];
     for (let i = 0; i < 3 * dinge.length; i++) {
       g.gags.mitleid.towns.clear();
@@ -229,9 +247,9 @@ try {
       kam.push(e.t);
       ok(e.preis ? bezahlt === e.preis : bezahlt >= lo && bezahlt <= hi, `„${e.t}“ kostet ${bezahlt} € statt ${e.preis ?? `${lo} bis ${hi}`} €`);
       const danach = g.chat.slice(c0).map((m) => m.text);
-      ok(passt(laden, e, danach, EINKAEUFE, danachAlle) && (!e.c || danach.includes(e.c)), `${laden} „${e.t}“: danach ${danach.join(' | ')}`);
+      ok(passt(laden, e, danach, EINKAEUFE, GAGS.mitleid.chat) && (!e.c || danach.includes(e.c)), `${laden} „${e.t}“: danach ${danach.join(' | ')}`);
     }
-    runden(ort ? `${laden} in ${ort}` : laden, dinge, kam);
+    runden(laden, dinge, kam);
   }
 } finally {
   Math.random = echt;

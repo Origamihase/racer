@@ -253,14 +253,15 @@ for (const key of orte) {
     // die Hütte, an der Mini Adam einkauft: vorn frei, wo er auf seiner Kiste steht und wo die Kamera hinschaut
     const kauf = H.find((it) => it.x === M.huetten[0].x && it.z === M.huetten[0].z);
     ok(kauf.ry === 0 && !mit.items.some((it) => !BODEN.test(it.name) && it.fp.h > STREET.top + 0.3 && it !== kauf && Math.abs(it.fp.cx - kauf.x) < 0.9 + it.fp.hw && it.fp.cz - kauf.z > 1.4 && it.fp.cz - kauf.z < 3.6 + it.fp.hd && !(it.fp.thin && Math.abs(it.fp.thin.cx - kauf.x) > 1)), `${wo}: vor dem Tresen der ersten Hütte ist kein Platz`);
-    // Mitleidskauf: wo der Wagen nach der Folge steht (überall im Fenster, in dem der Halt zählt), und mitten auf dem Platz
+    // Mitleidskauf im Vorbeigehen: Neben dem Markt gibt es ihn zur Marktzeit nicht, dort kauft Mini Adam in der Szene ein
+    // (Parkbucht, tools/marktkauf-test.mjs). Wo der Wagen nach der Folge steht (überall im Fenster, in dem der Halt zählt)
     const laden = (plan, u) => StreamGags.prototype.shopAt.call({ g: { world: { town: () => ({ plan }) } } }, sec, u);
     const halt = start ? (sq.u0 + sq.u1) / 2 : sec.spotS - sec.s0 + STOP_AFTER_SPOT;
     for (const u of [halt - ZIEL_FENSTER.before, halt, halt + ZIEL_FENSTER.after]) {
-      ok(laden(mit, u) === 'weihnachtsmarkt' && laden(ohne, u) !== 'weihnachtsmarkt', `${wo}: beim Halt ${u.toFixed(0)} liegt ${laden(mit, u)} neben dem Wagen, außerhalb der Zeit ${laden(ohne, u)}`);
+      ok(laden(mit, u) === null, `${wo}: beim Halt ${u.toFixed(0)} liegt ${laden(mit, u)} neben dem Wagen`);
     }
-    // (am Platz stehen nur Hütten: Davor und dahinter kauft er nichts vom Markt)
-    ok([sq.u0 - 1, sq.u1 + 1].every((u) => laden(mit, u) !== 'weihnachtsmarkt') && H.every((h) => -h.z > M.u0 && -h.z < M.u1), `${wo}: der Markt reicht über seinen Platz hinaus`);
+    // (davor und dahinter wie außerhalb der Zeit)
+    ok([sq.u0 - 1, sq.u1 + 1].every((u) => laden(mit, u) === laden(ohne, u)) && H.every((h) => -h.z > M.u0 && -h.z < M.u1), `${wo}: der Markt reicht über seinen Platz hinaus`);
     // die Brunnen und die Fangruppe
     ok(JSON.stringify(ohne.fountains) === JSON.stringify(mit.fountains), `${wo}: andere Brunnen`);
     for (const f of mit.fountains) ok(sightBlockers(mit, f).length <= sightBlockers(ohne, f).length, `${wo}: ${sightBlockers(mit, f).map((it) => it.name)} vor dem Brunnen`);

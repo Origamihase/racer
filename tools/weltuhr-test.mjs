@@ -123,6 +123,7 @@ console.log('2. src/main/*.js und src/scenes/*.js: simT nur für die Kamera');
   const fahrt = ohneKommentare(read('main/fahrt.js'));
   ok(/xxl\.update\(p\.s, p\.x, w, p\.speed, worldT\);/.test(fahrt) && /m\.gegen\.update\(dt, xxl\.trip, p, xxl\.shear, worldT\);/.test(fahrt), 'main/fahrt.js: Orte und Gegenverkehr bekommen nicht die Weltuhr');
   ok(/r\.adam\.animate\(m\.worldT, /.test(read('scenes/kaugummi.js')), 'scenes/kaugummi.js: die Figur der Ziehung rechnet nicht auf der Weltuhr');
+  ok(/\badam\.animate\(m\.worldT, /.test(read('scenes/marktkauf.js')), 'scenes/marktkauf.js: die Figur am Weihnachtsmarkt rechnet nicht auf der Weltuhr');
 }
 
 // --- 3. HUD: Gutschrift und Kameraname in Spielzeit ---------------------------------------------------------------------

@@ -236,8 +236,8 @@ export const MARKT_SZENE = {
   },
   // rJJsTw6PGz8 10:30, 10:43
   'eine Schokobanane': { ding: 'schokobanane', rede: [['adam', 'Verfügen Sie über sogenannte Ladenhüter?'], ['adam', 'Haben Sie so eine Banane einfach mit Schokoüberzug?']], dazu: 'Ja, dann machen wir es so.' },
-  // rJJsTw6PGz8 4:09, 12:20
-  'ein hässliches Schild': { ding: 'schild', rede: [['adam', 'Ein Stand für Mitleidskäufe, Leute.']], dazu: 'Das ist schon sehr primitiv, das gefällt mir schon sehr gut.' },
+  // rJJsTw6PGz8 4:09 (damals noch mit „Leute“ am Ende, die Zuseher heißen im Spiel aber Partypeople), 12:20
+  'ein hässliches Schild': { ding: 'schild', rede: [['adam', 'Ein Stand für Mitleidskäufe.']], dazu: 'Das ist schon sehr primitiv, das gefällt mir schon sehr gut.' },
   // ynuKJTaPL-g 0:58, 1:00, 1:07
   'zehn Zimtsterne': {
     ding: 'zimtsterne', rede: [['adam', 'Was sind die leckersten Kekse, die Sie haben?'], ['stand', '… natürlich die Zimtsterne.']],
@@ -273,7 +273,7 @@ export const MARKT_SZENE = {
   'gebrannte Mandeln': { ding: 'mandeln', rede: [['adam', GESCHAEFT]], dazu: 'Was ist denn das für eine geile Quittung hier?' },
   'eine Handvoll Lose': { ding: 'lose', rede: [['adam', GESCHAEFT]], dazu: SCHLIMMER },
   // rJJsTw6PGz8 4:09, QFg1HIviH9Q 5:55
-  'drei Würste': { ding: 'wuerste', rede: [['adam', 'Ein Stand für Mitleidskäufe, Leute.']], dazu: 'Ich würde diese drei Würste verschenken.' },
+  'drei Würste': { ding: 'wuerste', rede: [['adam', 'Ein Stand für Mitleidskäufe.']], dazu: 'Ich würde diese drei Würste verschenken.' },
   // f5Xm8FcgHcM 10:24, 11:04
   'eine Postkarte': { ding: 'postkarte', rede: [['adam', 'Guck mal da, wie schön, oder?']], dazu: 'Ich dachte, ich schenke Ihnen das einfach mal.' },
   // Ku4PjFMt8CM 10:24, 10:26
