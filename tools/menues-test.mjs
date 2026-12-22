@@ -812,7 +812,7 @@ let credits;
     if (vip) add(want.vips, vip[1], 0);
   }
   for (const t of sim.log.toast) {
-    const raid = /^👑 Raid von (.+): \+([\d.]+) Zuschauer$/.exec(t.text);
+    const raid = /^(?:👑|🚲) Raid von (.+): \+([\d.]+) Zuschauer$/u.exec(t.text);
     if (raid) add(want.raids, raid[1], +raid[2].replace(/\./g, ''));
   }
   const F = g.supporters();
@@ -843,7 +843,7 @@ let credits;
     // höchste Summe zuerst
     ok(grp.names.every((x, i) => i === 0 || id === 'vips' || id === 'abos' || m.get(grp.names[i - 1].name).sum >= m.get(x.name).sum), `Danke an, ${id}: nicht nach Summe geordnet`);
   }
-  ok(byId.raids?.names.every((x) => x.name === 'König Knolli'), 'Raids: nur König Knolli raidet');
+  ok(byId.raids?.names.every((x) => x.name === 'König Knolli' || x.name === 'Scarbex'), 'Raids: nur König Knolli und Scarbex raiden');
   ok(!('top' in F), 'keine eigene Zeile „Größte Spende“ mehr (Besitzer, 25.11.)');
   const sum = (m) => [...m.values()].reduce((a, e) => a + e.sum, 0);
   ok(byId.spenden.sub.endsWith(fmtBetrag(Math.round(sum(want.spenden) * 100) / 100)), `Spenden: Summe ${byId.spenden.sub}`);

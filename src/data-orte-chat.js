@@ -91,6 +91,7 @@ export const ORT_CHAT = {
     'Automaten-TV statt BrunnenTV? In Amsterdam kommt sogar der Käse aus dem Automaten 🧀',
     'Rauswurf in Amsterdam: „Ich habe ihn nicht entwendet, ich habe nur simuliert“ 🚜',
     'Laufbandrad ab Amsterdam 2025: laut Wiki fast 120 Stunden am Stück live 🚲',
+    'Adam und Scarbex liefen 2025 von Amsterdam nach Hamburg Fahrrad. Ja, liefen: Laufbandrad 😂🚲',
   ],
   Anaheim: [
     'Anaheim? Freizeitpark-Stream 2022, sogar mit Bootsfahrt ⛵',
@@ -284,6 +285,7 @@ export const ORT_CHAT = {
     'Barcelona 2025: Einer verlangt 5000, dann nur noch 250. Handeln kann der 💶',
     'Barcelona 2026, Adam und die Schranke: „Schranke schlägt zurück“ heißt der Clip 🚧',
     'Zwölf Stunden Barcelona am Stück, 2025 mit König Knolli. Siesta fiel aus 😴',
+    'Barcelona 2026: Adam und Scarbex kommen im Liegen an. So reist man, acht Tage lang 😄🚲',
   ],
   Basel: [
     'Basel: „Jeder Schluck entspricht im Restaurant 3 Franken“. Adam trinkt aus dem Brunnen ⛲',
@@ -1275,6 +1277,7 @@ export const ORT_CHAT = {
     'Hamburg 2022: Adam verteilt Gratis-Umarmungen 🤗',
     'Döner-Eröffnung Hamburg: Schlange bis ins Parkhaus, Adam „krisenreportermäßig“ dabei 🥙',
     'Hamburg! Ziel der Laufbandrad-Tour 2025 ab Amsterdam 🚲',
+    'Hamburg 2025: Adam und Scarbex rollen nach sechs Tagen Laufbandrad ins Ziel 🏁',
     'Hamburg 2018, Gebot aus dem Chat: fünf Euro fürs Papp-Boot, einmal über die Elbe 🚣',
     'Filmverbot im Hamburger Park. Adam: „Dürfen wir den Boden filmen oder auch nicht?“ 🎥',
     'Hamburg 2018: Limousine gemietet und am Hauptbahnhof Fahrgäste gesucht. Alles gratis 🚘',
@@ -1699,6 +1702,7 @@ export const ORT_CHAT = {
     'Köln, Gamescom: die legendäre Rolltreppe! Da stand damals Bontana 🙌',
     'Gamescom 2023: bis zu 21.000 Partypeople gleichzeitig im Stream. Und heute? 👀',
     'Gamescom 2022: Für die Fans war Adam einfach der Typ von König Knolli 😂',
+    'Gamescom 2025: Ein Fan will Scarbex treffen, Adam ruft ihn „ganz schnell“ in die Halle. Nur ein Spaß 😂',
     'Treffen hinter Halle 8? Gibt\'s seit 2024 nicht mehr, „alles ausradiert“ 🥲',
     'Hohenzollernbrücke = Legendenbrücke. Da steht der Zug, bevor die Verspätung kommt 🚆',
     'Köln 2019, Stilberatung im Karnevalsladen. Ergebnis: pinkes Tutu und Flamingomütze 🦩',

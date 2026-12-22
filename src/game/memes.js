@@ -392,10 +392,13 @@ export class Memes {
     this.g.later(this.between(2.6, 3.6), () => this.say(b, nb));
   }
 
-  /** König Knolli raidet (stream.js raid): Manchmal wird der Tigerangriff geprobt. */
-  raid() {
+  /**
+   * Ein Raid (stream.js raid), wer: sein Stichwort (grosse.js RAIDER id). Manchmal fällt dem Chat etwas zu ihm ein: Bei
+   * König Knolli wird der Tigerangriff geprobt, bei Scarbex geht es um die Radtouren.
+   */
+  raid(wer) {
     if (!this.active || !this.chance(0.5)) return;
-    this.g.later(this.between(4.5, 6), () => this.say(this.fresh(MEME_CHAT.filter((l) => l.startsWith('[raid]')))));
+    this.g.later(this.between(4.5, 6), () => this.say(this.fresh(MEME_CHAT.filter((l) => l.startsWith(`[${wer}]`)))));
   }
 
   /**
@@ -577,7 +580,7 @@ export class Memes {
     if (!this.radFrei() || nv.opening || !nv.target || nv.bid < RAD.minBid || g.crossWas) return;
     // (der Eigentümer am 22.12.2026: „nicht vor 10 besuchten Brunnen (an unterschiedlichen Orten)“)
     if (nv.besuchteBrunnen() < RAD.brunnen) return;
-    // (nicht mitten in einem Rennen, ziel.js rennenLaeuft: Bieter-Chaos; ein Bieterduell oder BontanaBack nur, solange es
+    // (nicht mitten in einem Rennen, ziel.js rennenLaeuft: Bieter-Chaos; ein Bieterduell oder ein Großbieter nur, solange es
     // läuft – g.duel bleibt nach dem Duell bis zum Zuschlag gesetzt, ist es entschieden, darf das Rad in derselben Runde
     // wieder drehen: für Duelle dieselbe Regel wie für die Zwischenstopp-Abstimmung, ziel.js duellLaeuft. Entscheidung
     // des Eigentümers 19.12.2026, Code-Audit 11 R27-G-Antwort-a)

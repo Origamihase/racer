@@ -12,6 +12,7 @@ import { FIVE_JOBS, FIVE_JOBS_TEXT } from '../fivejobs.js';
 import { DS } from '../durchsagen.js';
 import { istNacht } from '../tageszeit.js';
 import { SYNC_CODE } from '../synccode.js';
+import { RAIDER } from '../grosse.js';
 
 // „5 Cent, wenn du …“: Nur bei einem Teil der Angebote (LAGE_SHARE) achtet der Chat auf die Lage, die übrigen kommen
 // aus dem großen Vorrat – sonst gäbe es fast nur Regen- und Brunnen-Angebote, denn eins von beiden ist fast immer.
@@ -350,8 +351,9 @@ export class StreamPart {
   }
 
   /**
-   * Reise: die Leute des Streams (data.js CREW) – König Knollis Raid und sein Jubel danach, die Mods, die
-   * Discord-Erinnerung und das stille Herz. Ihre Uhren laufen nicht, solange der Stream im Funkloch hängt.
+   * Reise: die Leute des Streams (data.js CREW) – die Raids von König Knolli und Scarbex (grosse.js: im Wechsel) und
+   * ihr Jubel danach, die Mods, die Discord-Erinnerung und das stille Herz. Ihre Uhren laufen nicht, solange der Stream
+   * im Funkloch hängt.
    */
   updateCrew(dt) {
     const T = this.crewT;
@@ -362,19 +364,19 @@ export class StreamPart {
     for (const k in T) T[k] -= dt;
     if (T.raid <= 0) {
       T.raid = M(CREW.raid.every);
-      T.knolli = M(CREW.knolliEvery);
+      T[this.grosse.raider.id] = M(CREW.knolliEvery);
       this.raid();
     }
-    if (T.knolli <= 0) {
-      T.knolli = M(CREW.knolliEvery);
-      const name = CREW.knolli;
+    for (const { id, name, zeichen, jubel: jubelt, danke } of RAIDER) {
+      if (T[id] > 0) continue;
+      T[id] = M(CREW.knolliEvery);
       if (chance(0.5)) {
         const v = randInt(CREW.cheer[0], CREW.cheer[1]);
-        this.donate(name, v, '', { line: fillTemplate(CREW_LINES.cheer, { name, betrag: fmtCent(v) }) });
+        this.donate(name, v, '', { line: fillTemplate(CREW_LINES.cheer, { name, betrag: fmtCent(v), zeichen }) });
       } else this.donate(name, randInt(CREW.gift[0], CREW.gift[1]), '');
       this.later(1.4, () => {
         const jubel = chance(0.5);
-        const line = pick(jubel ? CREW_LINES.knolliJubel : CREW_LINES.danke);
+        const line = pick(jubel ? jubelt : danke);
         // (seinen Jubel schreibt er oft selbst, den Dank an ihn nie – der kommt dann von einem Zuschauer, dessen Name der
         // Zufall des Chats würfelt: So zieht das übrige Spiel so viel aus Math.random wie bisher. Code-Audit 11 R40-C1,
         // 20.12.2026: In jedem vierten Fall schrieb König Knolli selbst „Danke, König Knolli! 👑“)
@@ -415,21 +417,22 @@ export class StreamPart {
   }
 
   /**
-   * König Knolli raidet (Reise): Nora sagt es an, die Zuschauerzahl springt (CREW.raid, verblasst langsam), er grüßt,
-   * und seine Leute sagen Hallo.
+   * König Knolli oder Scarbex raidet (Reise; wer dran ist: grosse.js): Nora sagt es an, die Zuschauerzahl springt
+   * (CREW.raid, verblasst langsam), er grüßt, und seine Leute sagen Hallo.
    */
   raid() {
     const R = CREW.raid;
+    const wer = this.grosse.raidet();
     const n = Math.round(rand(R.n[0], R.n[1]) / 100) * 100;
     this.eco.raidIn(n, R.fade);
     this.viewers = this.eco.viewers;
-    this.thank('raids', CREW.knolli, n);
-    this.bot('nora', fillTemplate(CREW_LINES.raid, { name: CREW.knolli, n: fmtNum(n) }));
-    this.ui.toast(`👑 Raid von ${CREW.knolli}: +${fmtNum(n)} Zuschauer`, 'good', 'raid');
+    this.thank('raids', wer.name, n);
+    this.bot('nora', fillTemplate(CREW_LINES.raid, { name: wer.name, n: fmtNum(n) }));
+    this.ui.toast(`${wer.zeichen} Raid von ${wer.name}: +${fmtNum(n)} Zuschauer`, 'good', 'raid');
     this.raidT = this.t;
-    this.memes.raid();
-    this.later(1.3, () => this.chat(pick(CREW_LINES.knolliHallo), CREW.knolli));
-    shuffle([...CREW_LINES.raider]).slice(0, 4).forEach((line, i) => this.later(2.2 + i * rand(0.5, 1.1), () => this.chat(line)));
+    this.memes.raid(wer.id);
+    this.later(1.3, () => this.chat(pick(wer.hallo), wer.name));
+    shuffle([...wer.leute]).slice(0, 4).forEach((line, i) => this.later(2.2 + i * rand(0.5, 1.1), () => this.chat(line)));
   }
 
   updateChat(dt, kappa = 0) {

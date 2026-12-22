@@ -16,7 +16,7 @@ import { Player } from './player.js';
 import { SAMMLUNG, SAMMLUNG_PAAR, SAMMLUNG_CHAT } from '../data-sammlung.js';
 import { damageLine } from './damage.js';
 import { WorldNavi } from './navi.js';
-import { Economy, BONTANA, PACE } from './economy.js';
+import { Economy, PACE } from './economy.js';
 import { Satisfaction } from './satisfaction.js';
 import { RouteLog } from './routelog.js';
 import { WaveRule, WAVE, chatGap } from './wave.js';
@@ -24,6 +24,7 @@ import { StreamGags } from './gags.js';
 import { Memes } from './memes.js';
 import { Stammgaeste } from './stamm.js';
 import { DiscordFans } from './discordfans.js';
+import { Grosse } from './grosse.js';
 import { Spendentexte } from './spendentexte.js';
 import { Wetten } from './wetten.js';
 import { Lava } from './lava.js';
@@ -174,6 +175,8 @@ export class Game {
     this.stamm = new Stammgaeste(this);
     // die Discord-Fans (discordfans.js): echte Leute aus dem SkylineTV-Discord, eigener Zufall
     this.discord = new DiscordFans(this);
+    // die großen Streamer (grosse.js): wer als Nächster raidet und wer als Nächster groß bietet
+    this.grosse = new Grosse();
     // was Zuschauer zu ihrer Spende schreiben (spendentexte.js): eigener Zufall
     this.spendentexte = new Spendentexte();
     this.wetten = new Wetten(this);
@@ -273,7 +276,8 @@ export class Game {
     this.aussen = aussenTemp(this.streamT, salt);
     this.world.setZustand?.({ salt, winter: this.aussen <= 0 });
     this.memes.reset(this.stammSeed ?? this.streamT);
-    this.raidT = -1e9; // wann König Knolli zuletzt raidete (FACTS.raid)
+    this.raidT = -1e9; // wann zuletzt jemand raidete (FACTS.raid; wer: grosse.raidVon)
+    this.grosse.reset(save.stats?.runs);
     this.wunschOffen = null; // ein Wunsch aus dem Wunschbrunnen, der sich noch erfüllen kann (Game.wunschTick)
     this.tvLastRubrik = null;
     // das Gedächtnis der Folgen gehört zum Stream wie tvLastRubrik: das Besondere der Folge davor (spezial.js) und die
@@ -340,7 +344,7 @@ export class Game {
     this.zufrieden.reset();
     // wann die Leute des Streams das nächste Mal vorbeischauen (Sekunden; updateCrew)
     const M = (r) => rand(r[0], r[1]) * 60;
-    this.crewT = { raid: M(CREW.raid.first), knolli: Infinity, mod: M(CREW.modEvery), discord: M(CREW.discordEvery), heart: M(CREW.heartEvery) };
+    this.crewT = { raid: M(CREW.raid.first), knolli: Infinity, scarbex: Infinity, mod: M(CREW.modEvery), discord: M(CREW.discordEvery), heart: M(CREW.heartEvery) };
     this.viewers = this.eco.viewers;
     this.peakViewers = 240;
     // Einschaltquote (QUOTE_DT): Zuschauer je Schritt mit ihrer Sendezeit (a) und die Folgen mit ihrer Sendezeit, für
@@ -798,25 +802,25 @@ export class Game {
   }
 
   /**
-   * BontanaBack eskaliert (Reise, economy.js BONTANA): Sein Auftritt steht am Rand, der Chat dreht durch, er selbst
-   * grüßt kurz, wer vorn lag, hält tapfer dagegen – und nach seinem letzten Gebot steht die Summe am Rand. James meldet
-   * jedes Gebot wie immer.
+   * BontanaBack oder Scarbex eskaliert (Reise, economy.js BONTANA; wer dran ist: grosse.js): Sein Auftritt steht am
+   * Rand, der Chat dreht durch, er selbst grüßt kurz, wer vorn lag, hält tapfer dagegen – und nach seinem letzten Gebot
+   * steht die Summe am Rand. James meldet jedes Gebot wie immer.
    */
   bontanaChat(plan, bidder) {
     const nv = this.navi;
-    const him = bidder === BONTANA.name;
+    const wer = this.grosse.bieter();
+    const him = bidder === wer.name;
     if (plan.first) {
-      this.ui.toast(`🔥 ${BONTANA.name} steigt ein: ${fmtEuro(nv.bid)}!`, 'good', 'bontana');
-      this.burst(CHAT.bontana, 3, 2.5);
-      this.later(1.1, () => this.chat(this.chatLine(CHAT.bontanaSelbst), BONTANA.name));
+      this.ui.toast(`🔥 ${wer.name} steigt ein: ${fmtEuro(nv.bid)}!`, 'good', 'bontana');
+      this.burst(wer.rein, 3, 2.5);
+      this.later(1.1, () => this.chat(this.chatLine(wer.selbst), wer.name));
     } else if (him && plan.last) {
-      this.ui.toast(`🔥 ${BONTANA.name} ESKALIERT: ${fmtEuro(nv.bid)} für ${nv.target.name}!`, 'good', 'bontana');
-      // sein Schlusswort (ohne Zufall: der n-te Auftritt wählt die Zeile), dann ist der Chat außer sich
-      const last = CHAT.bontanaSchluss;
-      this.later(0.9, () => this.chat(last[Math.max(0, this.eco.bontana.n - 1) % last.length], BONTANA.name));
-      this.burst(CHAT.bontanaEnde, 4, 3);
-    } else if (him) this.burst(CHAT.bontana, 2, 2);
-    else if (chance(0.7)) this.later(0.6, () => this.chat(this.chatLine(CHAT.bontanaKonter)));
+      this.ui.toast(`🔥 ${wer.name} ESKALIERT: ${fmtEuro(nv.bid)} für ${nv.target.name}!`, 'good', 'bontana');
+      // sein Schlusswort, dann ist der Chat außer sich
+      this.later(0.9, () => this.chat(this.chatLine(wer.schluss), wer.name));
+      this.burst(wer.ende, 4, 3);
+    } else if (him) this.burst(wer.rein, 2, 2);
+    else if (chance(0.7)) this.later(0.6, () => this.chat(this.chatLine(wer.konter)));
   }
 
   burst(pool, n = 3, spread = 2.5) {

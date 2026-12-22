@@ -66,13 +66,16 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
   eine Minute lang ganz links fahren. Geld bringt das keins – aber wer die Spur nutzt, macht den Chat
   froh, und die nächste Freischaltung kommt etwas schneller. Sonst gilt das Rechtsfahrgebot.
 - **„Das Navi-Ziel wurde geändert.“** Die Zuschauer überbieten sich in Zehnern, bis in die Hunderte (und selten
-  treibt BontanaBack eine Runde in die Tausender), das Navi plant die Route über echte Straßen neu – Ausfahrt,
+  treibt BontanaBack oder Scarbex eine Runde in die Tausender), das Navi plant die Route über echte Straßen neu – Ausfahrt,
   Landstraße, Ortsdurchfahrt. Jedes Gebot landet in der Stream-Kasse, zurück gibt es nichts. Geboten wird nur auf Orte,
   die in die Zeit der Runde passen: Das erste Ziel liegt ein paar Minuten entfernt, jedes weitere 10 bis 20 Minuten.
   Sobald Mini Adam die Ausfahrt zum Ziel genommen hat (oder 5 km davor), fällt der Zuschlag, und das Ziel steht fest.
   Die Ausnahme sind Fernziele: Ab 30 Brunnen-Orten im Album bietet ganz selten jemand 250 € und mehr für einen Ort 25
   bis 60 Minuten entfernt – mit sofortigem Zuschlag, großer Ansage und doppelten Ortsspenden bei der Ankunft.
   Am Brunnen gibt es Ortsspenden – danach beginnt die nächste Runde wieder bei 10 €.
+- **Große Streamer:** König Knolli und Scarbex raiden den Stream im Wechsel und bringen Zehntausende Partypeople mit,
+  danach jubeln sie weiter und spenden ein paar Euro. BontanaBack und Scarbex wechseln sich beim großen Bieten ab. Wer
+  anfängt, ist von Stream zu Stream verschieden.
 - **Zwischenstopp:** Ist das Ziel noch weit, ruft Mini Adam manchmal „Zwischenstopp! Eins in den Chat für …, zwei
   für …“. Der Chat stimmt mit Zahlen ab (bei Gleichstand entscheidet die letzte Nachricht), und das Navi fährt erst
   den gewählten Brunnen an: eine Folge BrunnenTV unterwegs, ein paar Ortsspenden, dann weiter zum Ziel der Runde.

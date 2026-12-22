@@ -1284,6 +1284,19 @@ export const CHAT_MEHR = {
   bontanaEnde: [
     '„Es bleibt Italien!“ So ungefähr fühlt sich das an 😂',
   ],
+  // Scarbex bietet groß (grosse.js). Adam über ihn, der an einem Tag mit dem einen dreht und am nächsten mit dem anderen
+  // (Twitch-Clip 13.08.2024): „Wie schaffst du das einfach so schnell …“; dazu die Räder vom ersten Tag der Liegeradtour
+  // (Clip 03.05.2026), die Croutons (https://youtu.be/oYrL-wvrlKM) und Adams Gedicht zur Laufbandrad-Tour
+  // (https://youtu.be/LhKE0J8pkpo)
+  scarbex: [
+    'Schon wieder ein Gebot? „Wie schaffst du das einfach so schnell?“ 😂',
+    'Nicht zu dicht auffahren! Neben Scarbex war 2026 nach 30 Metern alles verkeilt 😂',
+    'Beim Salat will Scarbex nur die Croutons. Beim Navi will er alles 🥗😂',
+    'Sechs Tage Laufbandrad, acht Tage Liegerad. Der hat Ausdauer, auch beim Bieten 🚲',
+  ],
+  scarbexEnde: [
+    '„Und so machten wir heute übel Strecke.“ Adams Tourgedicht passt auch aufs Navi 🚲',
+  ],
   brunnenJubel: [
     'Live-Bewertung wie bei Adam: stabile 8 von 10 für die Folge! 📺',
     '„War ein sanfter zum Einstieg“ – so lief BrunnenTV in Armenien an ⛲',

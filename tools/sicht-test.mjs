@@ -137,7 +137,8 @@ const maxLen = (x) => Math.max(...flat(x).map((t) => t.replace(/^\[[^\]]*\] /, '
 const town = (list, key) => list.map((t) => t.replace('{' + key + '}', 'x'.repeat(20)));
 // die Sätze, die eine Folge über ihren Brunnen sagt (brunnentexte.js), an jedem Ort mit seinen Namen eingesetzt
 const { folgeTexte, fuelle } = await import('../src/game/brunnentexte.js');
-const { INTERVIEW, WUNSCHBRUNNEN, WUENSCHE, WUNSCH } = await import('../src/game/rubriken.js');
+const { INTERVIEW, WUNSCHBRUNNEN, WUENSCHE, WUNSCH, wunschTexte } = await import('../src/game/rubriken.js');
+const { RAIDER } = await import('../src/game/grosse.js');
 const { places: allPlaces } = await import('../src/map/graph.js');
 const ortTexte = { omi: [], mega: [] };
 for (const p of allPlaces) {
@@ -150,7 +151,7 @@ for (const p of allPlaces) {
     ortTexte.omi.push(...f.a.map((l) => fuelle(l, T, '9.999')));
   }
   // der Wunschbrunnen: OMIs Regel und ihr Satz, wenn sich ein Wunsch erfüllt (mit dem längsten Wunsch)
-  const kurz = Object.values(WUENSCHE).map((w) => w.kurz).reduce((x, y) => (y.length > x.length ? y : x));
+  const kurz = Object.keys(WUENSCHE).flatMap((k) => RAIDER.map((gast) => wunschTexte(k, gast).kurz)).reduce((x, y) => (y.length > x.length ? y : x));
   for (const l of [...WUNSCHBRUNNEN.omi, ...WUNSCH.omi]) ortTexte.omi.push(fuelle(l, T, '9.999').replace('{wunsch}', kurz).replaceAll('{ort}', T.ort));
 }
 const spoken = {

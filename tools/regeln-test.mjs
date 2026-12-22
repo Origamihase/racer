@@ -101,6 +101,11 @@ const REGELN = [
     // genau das Wort allein ist ein Vergleich im Code (typeof x === 'undefined'), kein Satz
     ausser: (t) => /^(undefined|NaN)$/.test(t.text),
   },
+  {
+    name: 'Die großen Streamer nur mit Parodienamen',
+    warum: 'Crew-Liste des Eigentümers: König Knolli und BontanaBack; am 22.12. kam Scarbex dazu (src/game/grosse.js)',
+    muster: /\bZar?bex|\bKnossi|\bMontana ?Black/i,
+  },
 ];
 
 const texte = alleTexte().filter((t) => {
@@ -170,7 +175,7 @@ const HEUTE_TRAURIG = [
   '[lange] Fühlt sich an wie „der längste Winter meines Lebens“. Sagt Adam alle zwei Stunden 🥶',
   '[studio] Das Sprachstudio übt schon. Adam macht weiter, „bis KI mich komplett ersetzt“ 🤖',
 ];
-const BEISPIELE = ['Malte grüßt', 'NOMI sagt', 'das Plüschtier', 'Frau Leber sagt', 'der Zukunftsadam', 'Herzinfarkt-TV', DOPPELSINN, ABSCHIED, HEUTE_TRAURIG, 'Herr Maaßen', 'bei eBay', 'Turbo-Tina sagt', 'Dagegen zahlen', 'Größte Spende', 'Hallo undefined!'];
+const BEISPIELE = ['Malte grüßt', 'NOMI sagt', 'das Plüschtier', 'Frau Leber sagt', 'der Zukunftsadam', 'Herzinfarkt-TV', DOPPELSINN, ABSCHIED, HEUTE_TRAURIG, 'Herr Maaßen', 'bei eBay', 'Turbo-Tina sagt', 'Dagegen zahlen', 'Größte Spende', 'Hallo undefined!', ['Raid von Zarbex', 'ZABEX IST DA', 'Knossis Raid', 'MontanaBlack bietet']];
 REGELN.forEach((r, i) => {
   for (const text of [].concat(BEISPIELE[i])) ok(r.muster.test(text) && !(r.ausser && r.ausser({ text })), `Regel „${r.name}“ erkennt ihr eigenes Beispiel nicht: ${text}`);
 });

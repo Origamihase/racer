@@ -4,9 +4,10 @@
 // - Gebote in Zehnern: Jedes Gebot und jeder Schritt ein Vielfaches von 10 €, jede Runde beginnt mit
 //   einem Zehner (im Chaos auch mal 20 oder 30 €); gewöhnliche Runden enden bei Zehnern bis wenigen Hundert Euro
 //   (Median, 9. Dezil und Höchstes stehen in der Ausgabe, die Grenzen bei TOPS). Die Kasse bucht jedes Gebot ganz.
-// - BontanaBack (economy.js BONTANA): ab der dritten Runde, höchstens zweimal je Stream, nie zwei Runden hintereinander;
-//   er und wer vorn lag im Wechsel, sein letztes Gebot auf einer 500er-Marke von 1.000 bis 3.000 €. Geprüft an der
-//   Stream-Kasse allein (viele Streams) und im echten Spiel (lange Streams: Rand, Chat, James).
+// - Die Großbieter BontanaBack und Scarbex (economy.js BONTANA, im Wechsel: grosse.js): ab der dritten Runde, höchstens
+//   zweimal je Stream, nie zwei Runden hintereinander; er und wer vorn lag im Wechsel, sein letztes Gebot auf einer
+//   500er-Marke von 1.000 bis 3.000 €. Geprüft an der Stream-Kasse allein (viele Streams) und im echten Spiel (lange
+//   Streams: Rand, Chat, James).
 // - Werkstatt-Rechnung (data.js REPARATUR): An jedem Ziel kostet jeder zählende Rempler der Runde bump, jeder Kratzer
 //   (jede Schramme, auch über die drei gezeichneten je Seite hinaus) mark Euro, immer ganz abgebucht, auch ins Minus;
 //   die Zeile der Runde am Rand nennt Einnahmen und in eigener Zeile „Schäden −… € (N Rempler · M Kratzer)“, was am
@@ -15,14 +16,15 @@
 // - Zufriedenheit des Chats (satisfaction.js): die Formel an gestellten Fahrten (Gleichgewicht je Tempo, Stehen, neuer
 //   Plan, Umweg, Urteil am Ziel), im Spiel geordnet nach Fahrer (zügig > mittel > gemütlich), und ihre Wirkung auf
 //   Spenden, Abos, VIP, Zuschauer und den Ton des Chats.
-// - Die Leute des Streams (data.js CREW): wie oft König Knolli raidet und jubelt, die Mods (mit MOD), Discord, die
-//   Meldung nach dem Funkloch und das stille Herz; der Abspann der Reise mit der Zeile des Gedenkens im Wortlaut.
+// - Die Leute des Streams (data.js CREW): wie oft König Knolli und Scarbex raiden und jubeln, die Mods (mit MOD), Discord,
+//   die Meldung nach dem Funkloch und das stille Herz; der Abspann der Reise mit der Zeile des Gedenkens im Wortlaut.
 import { PRUEF_UHR } from './lib/pruefuhr.mjs';
 import { readFileSync } from 'fs';
 import { PerspectiveCamera } from 'three';
 import { Trip, J } from '../src/game/trip.js';
 import { Game } from '../src/game/game.js';
 import { Economy, BONTANA } from '../src/game/economy.js';
+import { RAIDER, GROSSBIETER } from '../src/game/grosse.js';
 import { Satisfaction, ZUFRIEDEN } from '../src/game/satisfaction.js';
 import { clamp, fmtNum } from '../src/util.js';
 import { limitsFor, Arrival, AUTO } from '../src/world/xxl/plan.js';
@@ -105,7 +107,9 @@ function journey(driver, minutes, seed, hook = null) {
   game.endless = true;
   // (Gags, Memes, Stammgäste … mit der Saat des Streams: jeder Lauf gleich, Audit 4, Befund 3)
   game.stammSeed = seed;
-  game.start({ upgrades: {}, best: {} });
+  // (runs: Wer den ersten Raid und wer das erste Großgebot hat, wechselt von Stream zu Stream, grosse.js)
+  const runs = hook?.runs ?? seed;
+  game.start({ upgrades: {}, best: {}, stats: { runs } });
   const p = game.player;
   p.s = trip.s;
   p.x = trip.x;
@@ -114,7 +118,7 @@ function journey(driver, minutes, seed, hook = null) {
   const lim = { left: 0, right: 0, shoulder: 0, lanes: null, extraLane: null, vmax: Infinity, decel: 0, slack: 0, closing: 0 };
   p.lawful = true; // ein braver Fahrer: auch sein Pedal hält die Tempolimits (Player.lawful)
   const sloppy = new WeakMap();
-  const run = { rounds: [[]], bids: 0, booked: 0, bidSum: 0, earned: 0, bills: [], zSum: 0, zN: 0, viewSum: 0, raids: [], live: 0 };
+  const run = { runs, rounds: [[]], bids: 0, booked: 0, bidSum: 0, earned: 0, bills: [], zSum: 0, zN: 0, viewSum: 0, raids: [], live: 0 };
   // (der Sprung des Raids im selben Bild gemessen: Die Zahl je Sekunde verfehlt ihn, wenn gleich danach ein Funkloch
   // beginnt; dazu die Zeit ohne Funkloch bis dahin, denn nur dann laufen die Uhren der Leute – CI-Prüfung vom 08.12.2026)
   const raid = game.raid.bind(game);
@@ -202,7 +206,7 @@ for (const d of DRIVERS) {
   for (let k = 0; k < STREAMS; k++) list.push(journey(d, MINUTES, 1000 + 7919 * k));
   runs.set(d.name, list);
   const all = list.flatMap((r) => r.rounds.filter((x) => x.length));
-  // (gewöhnliche Runden: ohne BontanaBack, der wird unten für sich geprüft)
+  // (gewöhnliche Runden: ohne Großbieter, die werden unten für sich geprüft)
   const rounds = all.filter((x) => !x.some((b) => b.kind === 'bontana'));
   const tops = rounds.map((x) => x[x.length - 1].bid);
   const sums = rounds.map((x) => x.reduce((s, b) => s + b.bid, 0));
@@ -216,29 +220,29 @@ for (const d of DRIVERS) {
   ok(med >= TOPS.median[0] && med <= TOPS.median[1] && p90 >= TOPS.p90[0] && p90 <= TOPS.p90[1] && max <= TOPS.max, `${d.name}: Höchstgebot je Runde Median ${med} €, 9. Dezil ${p90} €, höchstens ${max} € (erlaubt ${JSON.stringify(TOPS)})`);
   const money = list.map((r) => r.game.money);
   const mins = list.reduce((s, r) => s + r.game.t, 0) / 60;
-  console.log(`  ${d.name} (${d.cruise} km/h), ${STREAMS} Streams zu ${MINUTES} min: ${all.length} Runden (${all.length - rounds.length} mit BontanaBack), ${fmt(bids.length / all.length, 1)} Gebote je Runde · Höchstgebot Median ${med} €, 9. Dezil ${p90} €, höchstens ${max} € · Summe der Gebote je Runde Median ${fmt(q(sums, 0.5))} €, 9. Dezil ${fmt(q(sums, 0.9))} € · Gebote ${fmt(list.reduce((s, r) => s + r.bidSum, 0) / mins, 1)} €/min von ${fmt(money.reduce((a, b) => a + b, 0) / mins, 1)} €/min · je Stream ${fmt(money.reduce((a, b) => a + b, 0) / STREAMS)} €`);
+  console.log(`  ${d.name} (${d.cruise} km/h), ${STREAMS} Streams zu ${MINUTES} min: ${all.length} Runden (${all.length - rounds.length} mit Großbieter), ${fmt(bids.length / all.length, 1)} Gebote je Runde · Höchstgebot Median ${med} €, 9. Dezil ${p90} €, höchstens ${max} € · Summe der Gebote je Runde Median ${fmt(q(sums, 0.5))} €, 9. Dezil ${fmt(q(sums, 0.9))} € · Gebote ${fmt(list.reduce((s, r) => s + r.bidSum, 0) / mins, 1)} €/min von ${fmt(money.reduce((a, b) => a + b, 0) / mins, 1)} €/min · je Stream ${fmt(money.reduce((a, b) => a + b, 0) / STREAMS)} €`);
 }
 
-// --- BontanaBack ---------------------------------------------------------------------------------------------------
-/** Prüft eine Eskalation (die Gebote einer Runde mit kind 'bontana', in Reihenfolge); vollständig: endet mit seinem letzten. */
-function escalation(list, where) {
+// --- BontanaBack und Scarbex ---------------------------------------------------------------------------------------
+/** Prüft eine Eskalation von name (die Gebote einer Runde mit kind 'bontana', in Reihenfolge); vollständig: endet mit seinem letzten. */
+function escalation(list, where, name) {
   const T = BONTANA;
-  ok(list[0].first && list[0].round >= T.from, `${where}: BontanaBack kommt in Runde ${list[0].round} (frühestens ${T.from})`);
+  ok(list[0].first && list[0].round >= T.from, `${where}: ${name} kommt in Runde ${list[0].round} (frühestens ${T.from})`);
   list.forEach((b, k) => {
     const his = k % 2 === 0;
-    ok((b.bidder === T.name) === his, `${where}: Gebot ${k + 1} der Eskalation von ${b.bidder}`);
+    ok((b.bidder === name) === his, `${where}: Gebot ${k + 1} der Eskalation von ${b.bidder} (dran ist ${name})`);
     if (!his) ok(T.rival.includes(b.inc), `${where}: Antwort +${b.inc} € statt ${T.rival.join('/')}`);
-    else if (b.last) ok(b.bid % T.mark === 0 && b.bid >= T.floor && b.bid <= T.cap, `${where}: BontanaBack endet bei ${b.bid} €`);
+    else if (b.last) ok(b.bid % T.mark === 0 && b.bid >= T.floor && b.bid <= T.cap, `${where}: ${name} endet bei ${b.bid} €`);
     else {
       const [a, z] = k ? T.then : T.first;
-      ok(b.inc >= a && b.inc <= z, `${where}: BontanaBack legt ${b.inc} € drauf (erwartet ${a}–${z})`);
+      ok(b.inc >= a && b.inc <= z, `${where}: ${name} legt ${b.inc} € drauf (erwartet ${a}–${z})`);
     }
   });
   const done = list[list.length - 1].last;
   if (done) ok(T.bids.includes(list.length), `${where}: Eskalation mit ${list.length} Geboten`);
   return done;
 }
-console.log('BontanaBack (Reise):');
+console.log('BontanaBack und Scarbex (Reise):');
 {
   // die Stream-Kasse allein: 400 Streams zu 12 Runden, je Runde so viele Gebote, dass jede Eskalation zu Ende kommt
   const T = BONTANA;
@@ -263,49 +267,52 @@ console.log('BontanaBack (Reise):');
       }
       if (list.length) {
         rounds.push(r);
-        ok(escalation(list, `Kasse, Stream ${st}, Runde ${r}`), `Kasse: Eskalation in Runde ${r} bleibt unvollständig`);
+        ok(escalation(list, `Kasse, Stream ${st}, Runde ${r}`, T.name), `Kasse: Eskalation in Runde ${r} bleibt unvollständig`);
         finals.push(list[list.length - 1].bid);
       }
       const blocked = rounds.length >= T.max || rounds.includes(r - 1) || r < T.from;
       if (!blocked || rounds.includes(r)) eligible++;
       if (rounds.includes(r)) came++;
     }
-    ok(rounds.length <= T.max && rounds.every((r, i) => r >= T.from && (i === 0 || r - rounds[i - 1] > 1)), `Kasse: BontanaBack in den Runden ${rounds.join(', ')}`);
+    ok(rounds.length <= T.max && rounds.every((r, i) => r >= T.from && (i === 0 || r - rounds[i - 1] > 1)), `Kasse: Großbieter in den Runden ${rounds.join(', ')}`);
     per[rounds.length]++;
   }
   const share = came / eligible;
-  ok(Math.abs(share - T.chance) < 0.05, `Kasse: BontanaBack in ${fmt(100 * share)} % der möglichen Runden (soll ${fmt(100 * T.chance)} %)`);
+  ok(Math.abs(share - T.chance) < 0.05, `Kasse: Großbieter in ${fmt(100 * share)} % der möglichen Runden (soll ${fmt(100 * T.chance)} %)`);
   console.log(`  Kasse allein, 400 Streams zu 12 Runden: in ${fmt(100 * share, 1)} % der möglichen Runden, je Stream 0/1/2-mal: ${per.join(' / ')} · Endstand Median ${q(finals, 0.5)} €, 9. Dezil ${q(finals, 0.9)} €, höchstens ${Math.max(...finals)} €`);
   // im echten Spiel: alle Streams von oben, dazu lange Streams des zügigen Fahrers (viele Runden) – mindestens drei
-  // und so viele mehr, bis drei Eskalationen ganz geprüft sind (höchstens 36): Ob BontanaBack vor der Ankunft
-  // zum Zug kommt, hängt am Zufall jedes Streams (und seit dem Zuschlag 5 km vor dem Brunnen auch am Weg dorthin;
-  // in 36 langen Streams kommt er etwa zehnmal, mal zwei-, mal sechsmal in zwölf)
+  // und so viele mehr, bis drei Eskalationen ganz geprüft sind (höchstens 36): Ob ein Großbieter vor der Ankunft
+  // zum Zug kommt, hängt am Zufall jedes Streams (und seit dem Zuschlag 5 km vor dem Brunnen auch am Weg dorthin). Wer
+  // dran ist, wechselt mit jedem Auftritt, und den ersten eines Streams hat mal Scarbex, mal BontanaBack (grosse.js)
   let shown = 0;
   let complete = 0;
   let count = 0;
   let long = 0;
   const tops = [];
+  const auftritte = Object.fromEntries(GROSSBIETER.map((w) => [w.name, 0]));
   const streams = [...runs.values()].flat();
   for (let i = 0; i < streams.length || (long < 36 && (long < 3 || complete < 3)); i++) {
-    const r = i < streams.length ? streams[i] : journey(DRIVERS[0], 90, 4304 + 62 * long++);
+    const r = i < streams.length ? streams[i] : journey(DRIVERS[0], 90, 4304 + 62 * long++, { runs: long });
     const where = `Spiel, Stream ${i}`;
     const esc = r.rounds.map((x) => x.filter((b) => b.kind === 'bontana')).filter((x) => x.length);
     const at = esc.map((x) => x[0].round);
-    ok(esc.length <= BONTANA.max && at.every((n, j) => j === 0 || n - at[j - 1] > 1), `${where}: BontanaBack in den Runden ${at.join(', ')}`);
+    ok(esc.length <= BONTANA.max && at.every((n, j) => j === 0 || n - at[j - 1] > 1), `${where}: Großbieter in den Runden ${at.join(', ')}`);
     count += esc.length;
-    for (const x of esc) {
-      if (!escalation(x, where)) continue;
+    for (const [k, x] of esc.entries()) {
+      const wer = GROSSBIETER[(1 - (r.runs % 2) + k) % 2];
+      auftritte[wer.name]++;
+      if (!escalation(x, where, wer.name)) continue;
       complete++;
       tops.push(x[x.length - 1].bid);
       // am Rand: Auftritt und Endstand; im Chat: er selbst und der Chat außer sich
       const t0 = x[0].t;
       const t1 = x[x.length - 1].t;
       const edge = r.toasts.filter((m) => m.key === 'bontana' && m.t >= t0 - 0.01 && m.t <= t1 + 0.01);
-      const own = r.chat.some((m) => m.name === BONTANA.name && m.t >= t0 && m.t <= t1 + 3);
-      const said = r.chat.some((m) => m.name === BONTANA.name && CHAT.bontanaSchluss.includes(m.text) && m.t >= t1 && m.t <= t1 + 2);
-      const wild = r.chat.filter((m) => m.t >= t0 && m.t <= t1 + 4 && [...CHAT.bontana, ...CHAT.bontanaEnde].some((l) => l === m.text || (l[0] === '[' && l.slice(l.indexOf(']') + 2) === m.text))).length;
+      const own = r.chat.some((m) => m.name === wer.name && wer.selbst.includes(m.text) && m.t >= t0 && m.t <= t1 + 3);
+      const said = r.chat.some((m) => m.name === wer.name && wer.schluss.includes(m.text) && m.t >= t1 && m.t <= t1 + 2);
+      const wild = r.chat.filter((m) => m.t >= t0 && m.t <= t1 + 4 && [...wer.rein, ...wer.ende].some((l) => l === m.text || (l[0] === '[' && l.slice(l.indexOf(']') + 2) === m.text))).length;
       const james = r.chat.filter((m) => m.name === 'James' && m.t >= t0 - 0.01 && m.t <= t1 + 0.01 && m.text.includes(' bietet ')).length;
-      ok(edge.length === 2 && /steigt ein/.test(edge[0].text) && /ESKALIERT: [\d.]+\s€ für /.test(edge[1].text) && own && said && wild >= 3 && james >= x.length, `${where}: Eskalation zeigt Rand ${edge.map((m) => m.text).join(' | ')}, er selbst ${own}, Schlusswort ${said}, Chat ${wild} Zeilen, James ${james}`);
+      ok(edge.length === 2 && edge[0].text.startsWith(`🔥 ${wer.name} steigt ein: `) && edge[1].text.startsWith(`🔥 ${wer.name} ESKALIERT: `) && /: [\d.]+\s€ für /.test(edge[1].text) && own && said && wild >= 3 && james >= x.length, `${where}: Eskalation von ${wer.name} zeigt Rand ${edge.map((m) => m.text).join(' | ')}, er selbst ${own}, Schlusswort ${said}, Chat ${wild} Zeilen, James ${james}`);
       shown++;
     }
   }
@@ -334,7 +341,7 @@ console.log('BontanaBack (Reise):');
     const don = zieh(Date.UTC(2026, 10, 19, 18, 0, 0));
     ok(nichtMal.length === 1 && sa > 0 && don === 0, `Wochentag: „Und das ist nicht mal Donnerstag“ am Samstag ${sa}×, am Donnerstag ${don}× von 400`);
   }
-  console.log(`  im Spiel: ${count} Auftritte in ${streams.length + long} Streams (die von oben und ${long} × 90 min zügig), ${complete} vollständig, ${shown} mit Rand, Chat und James · Endstand ${tops.join(', ')} €`);
+  console.log(`  im Spiel: ${count} Auftritte (${Object.entries(auftritte).map(([name, k]) => `${name} ${k}`).join(', ')}) in ${streams.length + long} Streams (die von oben und ${long} × 90 min zügig), ${complete} vollständig, ${shown} mit Rand, Chat und James · Endstand ${tops.join(', ')} €`);
 }
 
 // --- Werkstatt-Rechnung je Runde -----------------------------------------------------------------------------------
@@ -521,7 +528,7 @@ console.log('Zufriedenheit des Chats (Reise):');
   const [mz, mm, mg] = DRIVERS.map((d) => mean(d.name));
   ok(mz > mm + 3 && mm > mg + 3, `im Spiel nicht geordnet: zügig ${fmt(mz, 1)}, mittel ${fmt(mm, 1)}, gemütlich ${fmt(mg, 1)}`);
   // Wirkung: derselbe Stream mit festgehaltener Zufriedenheit 90 und 10
-  // (drei Streams je Wert: Eine einzelne große Spende soll den Vergleich nicht kippen. Ohne König Knollis Raid: Er
+  // (drei Streams je Wert: Eine einzelne große Spende soll den Vergleich nicht kippen. Ohne Raids: Jeder
   // bringt 20.000 bis 50.000 Leute, mehr als der Stream sonst hat, und wie viele, würfelt der Stream. Ob der größere Raid
   // in die Läufe mit 90 oder mit 10 fiel, entschied den Vergleich der Zuschauer, Rüttel-Probe 17.12.2026: ×1,07 bis
   // ×1,82 mit Verschiebung 0 bis 3. Ohne ihn gemessen: Zuschauer ×1,30 bis ×1,37, Spenden, Abos, VIP ×1,84 bis ×2,15,
@@ -546,33 +553,40 @@ console.log('Die Leute des Streams (Reise):');
   const all = [...runs.values()].flat();
   const min = (r) => r.game.t / 60;
   const by = (r, f) => r.chat.filter(f);
-  const n = { raid: 0, knolli: 0, dank: 0, mod: 0, discord: 0, heart: 0, back: 0, funkloch: 0, minutes: 0 };
+  const n = { raid: 0, danach: 0, dank: 0, mod: 0, discord: 0, heart: 0, back: 0, funkloch: 0, minutes: 0 };
+  const raidN = Object.fromEntries(RAIDER.map((w) => [w.name, 0]));
   for (const [i, r] of all.entries()) {
     const where = `Stream ${i}`;
     n.minutes += min(r);
-    const raids = by(r, (m) => m.name === 'Nora' && m.text.startsWith('Raid! ' + CREW.knolli));
+    const raids = by(r, (m) => m.name === 'Nora' && m.text.startsWith('Raid! '));
     n.raid += raids.length;
-    // (der erste nach CREW.raid.first Minuten Stream ohne Funkloch: Im Funkloch stehen die Uhren der Leute)
-    const live = r.raids[0]?.live ?? -1;
-    ok(raids.length === 1 && live >= CREW.raid.first[0] * 60 - 1 && live <= CREW.raid.first[1] * 60 + 1, `${where}: ${raids.length} Raids, der erste nach ${raids.length ? fmt(raids[0].t / 60, 1) : '–'} min (${fmt(live / 60, 1)} min ohne Funkloch)`);
-    for (const x of raids) {
+    // (der erste nach CREW.raid.first Minuten Stream ohne Funkloch, jeder weitere CREW.raid.every danach: Im Funkloch
+    // stehen die Uhren der Leute. Nur ein Wunsch aus dem Wunschbrunnen holt einen nach vorn)
+    const live = r.raids.map((x) => x.live);
+    const passt = (v, [a, b]) => v >= a * 60 - 1 && v <= b * 60 + 1;
+    const gewuenscht = (x) => r.toasts.some((m) => m.text.startsWith('⛲ Wunsch erfüllt: ein Raid von ') && m.t <= x.t && m.t > x.t - 10);
+    ok(raids.length >= 1 && raids.length === live.length && live.every((v, k) => (k ? passt(v - live[k - 1], CREW.raid.every) || gewuenscht(raids[k]) : passt(v, CREW.raid.first))), `${where}: ${raids.length} Raids nach ${live.map((v) => fmt(v / 60, 1)).join(', ')} min ohne Funkloch`);
+    for (const [k, x] of raids.entries()) {
+      // im Wechsel, und wer anfängt, wechselt von Stream zu Stream (grosse.js)
+      const wer = RAIDER[(r.runs + k) % 2];
+      raidN[wer.name]++;
       const jump = r.raids.find((y) => Math.abs(y.t - x.t) < 0.01)?.jump ?? 0;
       const people = Number(x.text.match(/mit ([\d.]+) Partypeople/)[1].replace('.', ''));
-      const hello = by(r, (m) => m.name === CREW.knolli && m.t > x.t && m.t < x.t + 3 && CREW_LINES.knolliHallo.includes(m.text)).length;
-      const raiders = by(r, (m) => m.t > x.t && m.t < x.t + 8 && CREW_LINES.raider.includes(m.text)).length;
-      ok(people >= CREW.raid.n[0] && people <= CREW.raid.n[1] && jump >= 0.9 * people && hello === 1 && raiders === 4, `${where}: Raid mit ${people} Partypeople, Sprung ${fmt(jump)}, Gruß ${hello}, Raider-Zeilen ${raiders}`);
-      const later = by(r, (m) => m.name === 'James' && m.text.startsWith(CREW.knolli) && m.t > x.t);
-      n.knolli += later.length;
-      if (min(r) - x.t / 60 > CREW.knolliEvery[1] + 0.5) ok(later.length >= 1, `${where}: König Knolli jubelt nach dem Raid nicht`);
-      for (const m of later) ok(/(jubelt mit|hat) \d+,00\s€/.test(m.text), `${where}: Knolli-Spende „${m.text}“`);
+      const hello = by(r, (m) => m.name === wer.name && m.t > x.t && m.t < x.t + 3 && wer.hallo.includes(m.text)).length;
+      const raiders = by(r, (m) => m.t > x.t && m.t < x.t + 8 && wer.leute.includes(m.text)).length;
+      ok(x.text.startsWith(`Raid! ${wer.name} kommt mit `) && people >= CREW.raid.n[0] && people <= CREW.raid.n[1] && jump >= 0.9 * people && hello === 1 && raiders === 4, `${where}: Raid ${k + 1} (dran ist ${wer.name}): „${x.text}“, Sprung ${fmt(jump)}, Gruß ${hello}, Raider-Zeilen ${raiders}`);
+      const later = by(r, (m) => m.name === 'James' && m.text.startsWith(wer.name + ' ') && !m.text.includes(' bietet ') && m.t > x.t);
+      n.danach += later.length;
+      if (min(r) - x.t / 60 > CREW.knolliEvery[1] + 0.5) ok(later.length >= 1, `${where}: ${wer.name} jubelt nach dem Raid nicht`);
+      for (const m of later) ok(new RegExp(`(jubelt mit \\d+,00\\s€! ${wer.zeichen}|hat \\d+,00\\s€ gespendet!)$`, 'u').test(m.text), `${where}: Spende von ${wer.name} „${m.text}“`);
     }
     // (niemand von den Leuten des Streams nennt sich selbst: Der Dank an König Knolli kommt nie von ihm. Code-Audit 11
     // R40-C1, 20.12.2026: Nach seinem Jubel schrieb er in jedem vierten Fall selbst „Danke, König Knolli! 👑“,
     // „Der König hat gesprochen 👑“ oder „Knolli ❤“)
-    const leute = [CREW.knolli, ...CREW.mods, ...CREW.discord, ...CREW.back];
-    const selbst = by(r, (m) => !m.bot && leute.includes(m.name) && (m.text.includes(m.name) || (m.name === CREW.knolli && CREW_LINES.danke.includes(m.text))));
+    const leute = [...RAIDER.map((w) => w.name), ...GROSSBIETER.map((w) => w.name), ...CREW.mods, ...CREW.discord, ...CREW.back];
+    const selbst = by(r, (m) => !m.bot && leute.includes(m.name) && (m.text.includes(m.name) || RAIDER.some((w) => m.name === w.name && w.danke.includes(m.text))));
     ok(!selbst.length, `${where}: ${selbst.length}× nennt sich einer selbst, etwa ${selbst[0]?.name}: „${selbst[0]?.text}“`);
-    n.dank += by(r, (m) => CREW_LINES.danke.includes(m.text)).length;
+    n.dank += by(r, (m) => RAIDER.some((w) => w.danke.includes(m.text))).length;
     const mods = by(r, (m) => CREW_LINES.mod.includes(m.text));
     n.mod += mods.length;
     ok(mods.every((m) => m.badge === 'MOD' && CREW.mods.includes(m.name)), `${where}: Mod-Zeile ohne Abzeichen oder von Unbekannt`);
@@ -598,8 +612,9 @@ console.log('Die Leute des Streams (Reise):');
   }
   const per = (k) => fmt((60 * n[k]) / n.minutes, 1);
   ok(n.funkloch >= 3, `nur ${n.funkloch} Funklöcher geprüft`);
-  ok(n.dank >= 3, `nur ${n.dank}× Dank an König Knolli geprüft`);
-  console.log(`  ${all.length} Streams, ${fmt(n.minutes / 60, 1)} h: je Stunde Raids ${per('raid')}, Knolli danach ${per('knolli')} (Dank an ihn ${n.dank}×, nie von ihm selbst), Mod-Zeilen ${per('mod')}, Discord ${per('discord')}, Herzen ${per('heart')} · nach ${n.funkloch} Funklöchern ${n.back}× „läuft wieder“`);
+  ok(n.dank >= 3, `nur ${n.dank}× Dank an König Knolli oder Scarbex geprüft`);
+  ok(Object.values(raidN).every((k) => k >= 3), `Raids je Name: ${JSON.stringify(raidN)}`);
+  console.log(`  ${all.length} Streams, ${fmt(n.minutes / 60, 1)} h: je Stunde Raids ${per('raid')} (${Object.entries(raidN).map(([name, k]) => `${name} ${k}`).join(', ')}), ihre Spenden danach ${per('danach')} (Dank an sie ${n.dank}×, nie von ihnen selbst), Mod-Zeilen ${per('mod')}, Discord ${per('discord')}, Herzen ${per('heart')} · nach ${n.funkloch} Funklöchern ${n.back}× „läuft wieder“`);
   // der Zuschauerrekord: Was der Chat dabei über die Zahl von heute sagt, stimmt (Stichworte ueber…/unter…, FACTS).
   // Code-Audit 11 R41-D1, 20.12.2026: Der erste Rekord kommt bei 600 bis 1.000 Zuschauern (best ist mindestens 500),
   // jeder spätere erst über der Spitze eines Raids (rund 50.000) – „… 6.500 Zuschauer gerade“. Heute mehr! 🚀“ kam beim
@@ -632,7 +647,7 @@ console.log('Die Leute des Streams (Reise):');
   }
   // der Abspann der Reise: die Leute mit ihren Berufen, und am Ende die Zeile des Gedenkens im Wortlaut
   const names = ABSPANN_REISE.map(([, v]) => v).join(' | ');
-  const want = ['Elti und IceBonbon', 'Arno Nühm', 'Wils, Walte, AchPünktchen, Delta34st, Eismann077, Cptbalu1991, Kieskauer und Muyinnchen', 'Wils und DomZe', 'König Knolli'];
+  const want = ['Elti und IceBonbon', 'Arno Nühm', 'Wils, Walte, AchPünktchen, Delta34st, Eismann077, Cptbalu1991, Kieskauer und Muyinnchen', 'Wils und DomZe', 'König Knolli und Scarbex'];
   ok(want.every((w) => ABSPANN_REISE.some(([, v]) => v === w)), `Abspann: ${names}`);
   // nicht im Abspann (Eigentümer, 23.11.2026): kein „Großbieter vom Dienst“ (BontanaBack steht bei den Navi-Geboten), keine Drohne
   ok(![...ABSPANN_CREW, ...ABSPANN_REISE].some(([k, v]) => /Großbieter|Drohne/.test(k) || v === 'BontanaBack' || v === 'die Drohne'), `Abspann mit Großbieter oder Drohne: ${names}`);

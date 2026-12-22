@@ -220,8 +220,9 @@ export const FACTS = {
   geladen: (g) => g.ds.just('geladen'),
   spende: (g) => g.ds.just('spende'),
   // … und für die Memes aus Wiki, Medien und Podcast (data-memes.js, game/memes.js): der Ort ist das Navi-Ziel oder
-  // der Wagen fährt gerade durch ihn · polen/frankreich ebenso fürs Land · raid König Knolli raidet seit höchstens
-  // anderthalb Minuten · uewagen ein Übertragungswagen steht gerade voraus am Rand
+  // der Wagen fährt gerade durch ihn · polen/frankreich ebenso fürs Land · raid jemand raidet seit höchstens anderthalb
+  // Minuten, knolli/scarbex: König Knolli oder Scarbex (grosse.js) · uewagen ein Übertragungswagen steht gerade voraus
+  // am Rand
   hamburg: (g) => hier(g, 'Hamburg'),
   // Frau Eber (data-memes.js): in Mdina erzählte Adam ihre Unfug-Geschichte
   mdina: (g) => hier(g, 'Mdina'),
@@ -243,6 +244,8 @@ export const FACTS = {
   polen: (g) => imLand(g, 'PL'),
   frankreich: (g) => imLand(g, 'FR'),
   raid: (g) => g.t - g.raidT < 90,
+  knolli: (g) => FACTS.raid(g) && g.grosse?.raidVon?.id === 'knolli',
+  scarbex: (g) => FACTS.raid(g) && g.grosse?.raidVon?.id === 'scarbex',
   uewagen: (g) => !!(g.memes && g.memes.wagen && g.memes.wagen.seen),
   // … und fürs Ortsgedächtnis des Chats (data-orte-chat.js, EreignissePart.ortChat): drin der Wagen ist in dem Ort,
   // an den der Chat sich erinnert · unterwegs der Ort ist erst das Navi-Ziel
