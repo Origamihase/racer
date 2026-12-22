@@ -1040,11 +1040,10 @@ export function hinterhaus(b, p) {
     T.tri([-w / 2, H, 0], [w / 2, H, 0], [0, yr, 0], WHITE);
     F.quad([-X, ye - t, og], [0, yr - t, og], [0, yr, og], [-X, ye, og], brett);
     F.quad([0, yr - t, og], [X, ye - t, og], [X, ye, og], [0, yr, og], brett);
+    // (Umlauf wie bei der Traufe längs der Straße: Die Vorderseite zeigt nach unten, sonst ist die Untersicht unsichtbar)
     for (const s of [-1, 1]) {
-      const a = [s * X, ye - t, og];
-      const c = [s * w / 2, ye - t, -d];
-      if (s < 0) F.quad(a, [s * w / 2, ye - t, og], c, [s * X, ye - t, -d], FENSTER.untersicht);
-      else F.quad([s * w / 2, ye - t, og], a, [s * X, ye - t, -d], c, FENSTER.untersicht);
+      const [x0, x1] = s < 0 ? [-X, -w / 2] : [w / 2, X];
+      F.quad([x0, ye - t, og], [x0, ye - t, -d], [x1, ye - t, -d], [x1, ye - t, og], FENSTER.untersicht);
     }
     hTop = yr;
   } else if (roof === 'hip') {
