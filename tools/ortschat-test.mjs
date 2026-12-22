@@ -49,6 +49,20 @@ const summe = chatZeilen.length + ortZeilen.length + landZeilen.length;
   // drin/unterwegs gelten nur im Ortsgedächtnis (dort setzt ortChat den Zusammenhang): anderswo fiele die Zeile nie
   ok(chatZeilen.every((l) => !tags(l).some((k) => k === 'drin' || k === 'unterwegs')), 'drin/unterwegs in CHAT');
   ok(orte.every((z) => !(tags(z.l).includes('drin') && tags(z.l).includes('unterwegs'))), 'drin und unterwegs zugleich');
+  // „hier“ und „dieses Dorf“ stimmen nur, solange der Wagen dort fährt: Eine Zeile ohne drin kommt auch auf der ganzen
+  // Fahrt dorthin. Und keine schickt den Wagen in eine Richtung: Wohin es hinter dem Ort geht, bestimmt der Chat. Was
+  // jemand in „…“ gesagt hat, zählt nicht. (Code-Audit 11 R61-I5, 22.12.2026: mitten in einer anderen Stadt „Dieses Dorf
+  // heißt Rex.“, vor der Grenze „Schweiz! Adam spricht hier Hochdeutsch“, auf dem Weg „hierher gelotst“, „Ab Ellwangen
+  // Richtung Süden!“)
+  const falschDa = (l) => {
+    const t = untag(l).replace(/„[^“]*“/g, '');
+    if (!tags(l).includes('drin') && /(?<!\p{L})(?:hier|hierher|hergelotst|diese[ms]? (?:Dorf|Ort|Stadt|Insel)|dieser Ort)(?!\p{L})/iu.test(t)) return 'zeigt auf den Ort, kommt aber auch auf dem Weg dorthin';
+    if (t.split(/[.!?]+ /).some((s) => /^(?:Ab|Von|Weiter|Jetzt|Gleich) (?:.* )?Richtung /.test(s) && !/ (?:ging|fuhr|kam|lief|startete)/.test(s))) return 'behauptet eine Fahrtrichtung';
+    return '';
+  };
+  for (const z of orte) ok(!falschDa(z.l), `${z.key}: die Zeile ${falschDa(z.l)}: ${z.l}`);
+  for (const l of ['Dieses Dorf heißt Rex.', '[unterwegs] Der Chat hat Adam hierher gelotst', 'Schweiz! Adam spricht hier Hochdeutsch', 'Ab Ellwangen Richtung Süden! Der Chat weiß ja, wo Süden ist']) ok(falschDa(l), `Gegenprobe: „${l}“ fällt nicht auf`);
+  for (const l of ['[drin] Krakau! Hier spielt der Trompeter', 'Adam: „Ich bin zum ersten Mal hier“', 'Ab Ellwangen ging\'s 2021 Richtung Süden!', 'Hierarchie, Papier und Klavier']) ok(!falschDa(l), `Gegenprobe: „${l}“ fällt zu Unrecht auf`);
   console.log(`  Vorrat: ${summe} Zeilen (CHAT ${chatZeilen.length}, davon ${mehr.length} neu aus data-chat.js · ${ortZeilen.length} Zeilen zu ${Object.keys(ORT_CHAT).length} Orten · ${landZeilen.length} zu ${Object.keys(LAND_CHAT).length} Ländern)`);
 }
 
@@ -113,7 +127,8 @@ function pruefe(seed, mins, ort, ausland) {
       else ok(r.here === z.key || r.ziel === z.key, `${z.key} weder hier noch Ziel (hier ${r.here || '–'}, Ziel ${r.ziel}): ${r.line}`);
       if (r.here === z.key && ort < 0) drinN++;
     } else {
-      ok(r.land === z.key || r.zielLand === z.key, `Land ${z.key} weder hier noch Ziel: ${r.line}`);
+      if (tg.includes('drin')) ok(r.land === z.key, `[drin] Land ${z.key} außerhalb (in ${r.land || 'DE'}): ${r.line}`);
+      else ok(r.land === z.key || r.zielLand === z.key, `Land ${z.key} weder hier noch Ziel: ${r.line}`);
       if (ort >= 0 && r.land === z.key) land.hier++;
       else if (ort >= 0) land.weg++;
     }

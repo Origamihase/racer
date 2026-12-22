@@ -8,9 +8,10 @@
 // pruefung/orte-2212/quellen.md. Mini Adam schreibt nie im Chat: Was Adam gesagt hat, zitiert ein Zuschauer in „…“.
 //
 // Das Ortsgedächtnis des Chats: Fährt Mini Adam durch einen Ort (Stichwort drin) oder ist der Ort sein Navi-Ziel
-// (unterwegs; ohne Stichwort gilt die Zeile in beiden Fällen), erinnert sich der Chat an das, was Adam dort erlebt hat
-// (game/parts/ereignisse.js ortChat). Schlüssel: places[].key (map/data.js). LAND_CHAT ebenso für ein Land im
-// Ausland (Ländercode wie places[].cc): Er fährt dort, oder das Ziel liegt dort.
+// (unterwegs; ohne Stichwort gilt die Zeile in beiden Fällen, darum steht „hier“ nur in einer Zeile mit drin), erinnert
+// sich der Chat an das, was Adam dort erlebt hat (game/parts/ereignisse.js ortChat). Schlüssel: places[].key
+// (map/data.js). LAND_CHAT ebenso für ein Land im Ausland (Ländercode wie places[].cc): Er fährt dort, oder das Ziel
+// liegt dort.
 export const ORT_CHAT = {
   Aachen: [
     '[unterwegs] Auf nach Aachen! Endlich die Uniklinik, „das allerschönste Gebäude der Welt“ 😂',
@@ -531,7 +532,7 @@ export const ORT_CHAT = {
     'Brenham, Texas: Der Hut war teurer als Mini Adams ganzer Kleiderschrank 🤠💸',
   ],
   Bruchsal: [
-    'Bruchsal 2023: Navi-Europa-Edition geschafft, ab hier nur noch heim nach Frankfurt 🏠',
+    '[drin] Bruchsal 2023: Navi-Europa-Edition geschafft, ab hier nur noch heim nach Frankfurt 🏠',
     'Die Rückfahrt ab Bruchsal gab\'s 2023 nur für VIPs zu sehen 🔒',
     'Bruchsal 2023: Nach der Europa-Tour will das Navi nur noch aufs Sofa 🛋️',
     'Ab Bruchsal ging\'s 2023 nach Hause. Und der Chat so: Nur noch ein Ziel, bitte! 🧭😄',
@@ -867,7 +868,7 @@ export const ORT_CHAT = {
   Ellwangen: [
     'Ellwangen! 2021 startete da die „Kurze Fahrt Richtung Süden“ 🚗',
     'Von Ellwangen aus in den Süden, sagte Adam. Angekommen ist er in Jettingen 🧭',
-    'Ab Ellwangen Richtung Süden! Seit Danzig weiß der Chat ja, wo Süden ist 🧭',
+    'Ab Ellwangen ging\'s 2021 Richtung Süden! Seit Danzig weiß der Chat ja, wo Süden ist 🧭',
   ],
   Elmshorn: [
     'Elmshorn 2022! Orkan, und Adam warnt die Leute vor dem Sturm 🌪️',
@@ -1627,7 +1628,7 @@ export const ORT_CHAT = {
     'Von Koblenz direkt nach Malta: Der Chat hat dafür 515 € hingelegt. Fernweh ist teuer 🇲🇹',
   ],
   Konstanz: [
-    'Konstanz! Hier schleppte Adam 2017 den ganzen Abend ein Rohr vom Sperrmüll mit 😂',
+    '[drin] Konstanz! Hier schleppte Adam 2017 den ganzen Abend ein Rohr vom Sperrmüll mit 😂',
     'Konstanz, oder wie Adam 2017 sagte: „Konstant“. „Ich bin im Lernprozess“ 😅',
     '[drin] Wie viele Seehasen findet ihr am Kaiserbrunnen? 🐇',
     '[drin] Am Hafen: „Essen Sie den Nebel“. Laut Adam ein Mahnmal gegen Nebel-Esser 🌫️',
@@ -2377,7 +2378,7 @@ export const ORT_CHAT = {
   ],
   'Pont-de-l\'Isère': [
     'Neujahr 2023: Navi ferngesteuert endet in Pont-de-l\'Isère, Frankreich 🇫🇷',
-    '[unterwegs] Pont-de-l\'Isère! Neujahr 2023 hat der Chat Adam per Navi hierher gelotst 🧭',
+    '[unterwegs] Pont-de-l\'Isère! Neujahr 2023 hat der Chat Adam per Navi dorthin gelotst 🧭',
     'Pont-de-l\'Isère, 45. Breitengrad: Der Chat parkt Adam auf halbem Weg zum Nordpol 🧭',
     '1. Januar 2023: Andere schlafen aus, der Chat lenkt Adam quer durch Frankreich 🥱🧭',
   ],
@@ -2462,7 +2463,7 @@ export const ORT_CHAT = {
   ],
   Rex: [
     'Rex bei Fulda hatte 2023 einen eigenen VIP-Stream. Drei Buchstaben, volles Programm 🦖😎',
-    'Dieses Dorf heißt Rex. Den Ort kann nicht mal unser Chat falsch schreiben 🦖',
+    '[drin] Dieses Dorf heißt Rex. Den Ort kann nicht mal unser Chat falsch schreiben 🦖',
   ],
   'VVG der Stadt Riedlingen': [
     'Riedlingen 2026: Festival ohne Bands. Klingt nach dem leisesten Festival des Jahres 🎪',
@@ -2800,7 +2801,7 @@ export const ORT_CHAT = {
   ],
   'Staufen im Breisgau': [
     'Staufen! Silvester 2022 hat Adam oben auf der Burg Staufen gefeiert 🎆',
-    '[unterwegs] Staufen im Navi? Silvester 2022 hat der Chat Adam per Navi von Heidelberg hergelotst 🧭',
+    '[unterwegs] Staufen im Navi? Silvester 2022 hat der Chat Adam per Navi von Heidelberg dorthin gelotst 🧭',
     'Staufen: Adam fängt 2022 an und hört 2023 auf. Der Stream ging zwei Stunden 🎆',
     'Silvester 2022, Staufen: Erst rutscht Adam, dann fällt ein Handy. Beide laufen noch 📱',
   ],
@@ -3268,7 +3269,7 @@ export const ORT_CHAT = {
     'Popcornmaschine an der Ladesäule: „Ich wohne hier!“ Start der Fahrt war Wächtersbach 🍿',
   ],
   'Würzburg': [
-    '[unterwegs] Auf nach Würzburg! 2021 hat der Chat Adam per Navi schon mal hergelotst 🧭',
+    '[unterwegs] Auf nach Würzburg! 2021 hat der Chat Adam per Navi schon mal dorthin gelotst 🧭',
     'Mystery-Aktion 2020: Adam fährt im Pyjama-Stream von Hamburg nach Würzburg 😴🚗',
     'Fans aus Würzburg schenken Adam eine Tasche. Und dazu, natürlich, eine Bürste 🎒',
   ],
@@ -3340,7 +3341,7 @@ export const LAND_CHAT = {
     'Kanada fährt auch in km/h. In Vancouver sah Adam ein Schild mit maximal 105 🇨🇦',
   ],
   CH: [
-    'Schweiz! Adam spricht hier Hochdeutsch, Schweizerdeutsch klänge nach Nachmachen 🇨🇭',
+    '[drin] Schweiz! Adam spricht hier Hochdeutsch, Schweizerdeutsch klänge nach Nachmachen 🇨🇭',
     'Schweiz! Adam hat gelernt: Znüni ist die Pause am Vormittag ☕',
     'Schweiz! Ist Mini Adam jetzt ein Autoli? Adam blickt bei der -li-Regel nicht durch 🤷',
     'Schweizer Preise? „In der Schweiz verdient man ja auch mehr“ – Adams Standardsatz 💸',
@@ -3362,7 +3363,7 @@ export const LAND_CHAT = {
     'Spanien! Wie in Bilbao: „Jeder redet seine Sprache und keiner versteht sich.“ 🇪🇸',
   ],
   FI: [
-    'Finnland! Hier stand Adam erstmals „vernünftig auf Schienen“. Also auf Skiern ⛷️',
+    '[drin] Finnland! Hier stand Adam erstmals „vernünftig auf Schienen“. Also auf Skiern ⛷️',
     'Finnland 2025: Nachts heulte in der Hütte eine Sirene, und alle verdächtigten sich 🚨',
   ],
   FR: [
@@ -3385,7 +3386,7 @@ export const LAND_CHAT = {
     'Italien! „Das ist doch ganz einfach. Torto alla Limonata.“ Torta, Adam. Torta 🍋',
   ],
   JO: [
-    'Jordanien: Hier hupen sich Leute an, weil sie sich kennen 📯',
+    '[drin] Jordanien: Hier hupen sich Leute an, weil sie sich kennen 📯',
     '„Das ist Jordanien, es kann alles passieren“ 🚂',
   ],
   JP: [
@@ -3409,7 +3410,7 @@ export const LAND_CHAT = {
     'Norwegen! Da hatte ein Troll „meine Nase“, sagt Adam 😂',
     'Norwegen = Russ-Busse mit Musik. Adam ist 2023 einfach mal eingestiegen 🚌',
     'Vertrauenskasse in Norwegen. In Deutschland „nach einem Tag zerstört“ 😂',
-    'Norwegen! Einer erzählte Adam, er sei neu hier. Adams Antwort: „Ich auch.“ 😂',
+    '[drin] Norwegen! Einer erzählte Adam, er sei neu hier. Adams Antwort: „Ich auch.“ 😂',
     'Norwegen Ende April 2023: Schneeballschlacht, und die Kamera kriegt was ab ❄️',
   ],
   PL: [
