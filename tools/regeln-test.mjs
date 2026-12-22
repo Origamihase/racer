@@ -80,6 +80,11 @@ const REGELN = [
     muster: /(?<!Mini |Kanzler )\bAdam (?:wäre|würde|hätte)\b|(?<!Mini )\bAdam hat die Gefahr\b|\bnäher an Adams\b|\bAdams \S*traum näher\b|\bich bin noch (?:der echte )?Adam\b|\bich fühle mich einsam\b|\bChance verdient\b|\bjetzt Rentner\b|\bMama\b.*\bIch warte\b|\bhat es überlebt\b|\bBucketlist\b|\bErlösung\b|\bverlorene[nr]? Seelen\b|\bmeines Lebens\b|\bmich komplett ersetzt\b/iu,
   },
   {
+    name: 'Kein Ortswitz, der an ein echtes Unglück am selben Ort erinnert',
+    warum: 'Durchsicht aller Ortstexte, 22.12.: der Freefall-Turm bei Orlando (dort verunglückte 2022 ein Jugendlicher), das „Unglück“ in der alten Grube von Alsdorf (1930), im Auto um den Brunnen von Mannheim (2025), die Schießbude in Erfurt (2002). Die Weihnachtsmärkte prüft weihnachtsmarkt-test',
+    muster: /\b(?:Orlando|Kissimmee|Florida)\b.*\bFree-?fall|\bFree-?fall.*\b(?:Orlando|Kissimmee|Florida)\b|\bUnglück\b.*\bAlsdorf\b|\bAlsdorf\b.*\bUnglück\b|\bErfurt(?:er)?\b.*(?:Schießbude|\bHinterhalt\b)|\b(?:Berlin|Magdeburg|Mannheim|Leipzig|Volkmarsen|Trier|Münster)\b.*\b(?:mit dem|im|per) (?:Auto|Tesla|Wagen)\b.*(?:\b(?:um|über|durch|auf) (?:den|die) (?:Brunnen|Platz|Markt|Innenstadt|Fußgängerzone)|\bangepeilt)|\bTesla\b.*\bangepeilt\b/iu,
+  },
+  {
     name: 'Keine Politik',
     warum: 'Eigentümer 28.11. zu den Durchsagen: kein Maaßen, keine Politik',
     muster: /Maaßen|\bAfD\b|\bCDU\b|\bCSU\b|\bSPD\b|\bFDP\b|Bundeskanzler|Merkel|Scholz\b|Trump|Putin/,
@@ -194,7 +199,15 @@ const HEUTE_TRAURIG = [
   '[lange] Fühlt sich an wie „der längste Winter meines Lebens“. Sagt Adam alle zwei Stunden 🥶',
   '[studio] Das Sprachstudio übt schon. Adam macht weiter, „bis KI mich komplett ersetzt“ 🤖',
 ];
-const BEISPIELE = ['Malte grüßt', 'NOMI sagt', 'das Plüschtier', 'Frau Leber sagt', 'der Zukunftsadam', 'Herzinfarkt-TV', 'Achtung, Achtung, ich bin ein Kind! Grüße nach Mainz!', HOERFEHLER, DOPPELSINN, ABSCHIED, HEUTE_TRAURIG, 'Herr Maaßen', 'bei eBay', 'Turbo-Tina sagt', 'Dagegen zahlen', 'Größte Spende', 'Hallo undefined!', ['Raid von Zarbex', 'ZABEX IST DA', 'Knossis Raid', 'MontanaBlack bietet']];
+const UNGLUECK = [
+  'Kissimmee: „Der größte Freefall Tower der Welt“, so erzählen es die Kinder 🎢',
+  'Achtung, Achtung. Unglück im Plasmareaktor von Alsdorf. Chat, wer von euch war das?',
+  'Mannheim 2022: Einmal mit dem Auto um den Brunnen, schon ist eine Viertelstunde weg ⛲🚗',
+  'Erfurter Schießbude: zwei Rosen und „Ich bin ein Naturtalent“ 🌹',
+  'Erfurt! Irgendwann springe ich aus dem Hinterhalt und spiele Ringtennis!',
+  '[unterwegs] Trier per Tesla? 2021 zweimal angepeilt, zweimal nicht angekommen 🚗',
+];
+const BEISPIELE = ['Malte grüßt', 'NOMI sagt', 'das Plüschtier', 'Frau Leber sagt', 'der Zukunftsadam', 'Herzinfarkt-TV', 'Achtung, Achtung, ich bin ein Kind! Grüße nach Mainz!', HOERFEHLER, DOPPELSINN, ABSCHIED, HEUTE_TRAURIG, UNGLUECK, 'Herr Maaßen', 'bei eBay', 'Turbo-Tina sagt', 'Dagegen zahlen', 'Größte Spende', 'Hallo undefined!', ['Raid von Zarbex', 'ZABEX IST DA', 'Knossis Raid', 'MontanaBlack bietet']];
 REGELN.forEach((r, i) => {
   for (const text of [].concat(BEISPIELE[i])) ok(r.muster.test(text) && !(r.ausser && r.ausser({ text })), `Regel „${r.name}“ erkennt ihr eigenes Beispiel nicht: ${text}`);
 });

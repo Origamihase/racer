@@ -37,7 +37,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'kevin', text: 'Sind wir schon im Angelcamp? Nein, das hier ist erst Alfeld!', when: 'drin' },
   ],
   Alsdorf: [
-    { voice: 'kassandra', text: 'Achtung, Achtung. Unglück im Plasmareaktor von Alsdorf. Chat, wer von euch war das?' },
+    { voice: 'kassandra', text: 'Achtung, Achtung. Störung im Plasmareaktor von Alsdorf. Chat, wer von euch war das?' },
     { voice: 'weronika', text: 'Im Toilettenwagen von Alsdorf spukt es. Eine Stimme ruft: Händewaschen!' },
     { voice: 'william', text: 'Glück auf, Alsdorf! Dieser Stream wird aus technischen Gründen nicht abgebrochen!' },
   ],
@@ -547,7 +547,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'kassandra', text: 'Der Börsenbericht: Erfurt ist die reichste Stadt der Welt. Niemand möchte fünf Euro.' },
     { voice: 'karla', text: 'In Erfurt klemmte mal eine Klorolle an der Ladentür. Das war ein Geschenk von Adam.' },
     { voice: 'kevin', text: 'Tschüss, du Betrüger! So sagt man in Erfurt Auf Wiedersehen!' },
-    { voice: 'william', text: 'Erfurt! Irgendwann springe ich aus dem Hinterhalt und spiele Ringtennis!' },
+    { voice: 'william', text: 'Erfurt! Genau dann, wenn keiner damit rechnet, spiele ich Ringtennis!' },
     { voice: 'weronika', text: 'Unter uns: Die Leute in Erfurt sind alle Komparsen. Adam hat sie bestellt.' },
   ],
   Erkelenz: [
