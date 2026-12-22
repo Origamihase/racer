@@ -505,13 +505,16 @@ export class ZielPart {
       } else this.burst(CHAT.ortChanged, 2, 3);
     }
     if (snatched) this.later(1, () => this.burst(CHAT.brunnenWeg, 2, 2.5));
-    if (t.special === 'siegen') this.later(1.4, () => this.chat('SIEGEN SETZT SICH DURCH?! 😱'));
-    // Trier: 2021 zweimal angesteuert, nie erreicht (data-memes.js) – der Chat glaubt nicht daran
-    if (t.special === 'trier') this.later(1.4, () => this.chat(pick(['TRIER?! Das schaffen wir nie 😂', 'Trier … der dritte Versuch 🍷', 'Ich glaub es erst, wenn wir da sind'])));
     // OMI und der Hinweis aufs neue Ziel kommen erst, wenn es kurz stehen bleibt – im Chaos und im Duell kämen sie
     // nicht hinterher
     if (next.delay > 6) {
       if (chaos) this.later(rand(2.5, 4), () => this.chat(this.chatLine(CHAT.bidCalm)));
+      // Auch der Chat staunt erst dann über Siegen und Trier, und nicht, wenn sein Satz eben erst dastand. (Im Duell kommt
+      // der Ort mit jedem zweiten Gebot wieder: „SIEGEN SETZT SICH DURCH?!“ stand dreimal in 16 Sekunden im Chat, und
+      // zweimal war Siegen gleich wieder überboten. Rüttel-Probe, 22.12.2026)
+      // Trier: 2021 zweimal angesteuert, nie erreicht (data-memes.js) – der Chat glaubt nicht daran
+      const staunen = { siegen: ['SIEGEN SETZT SICH DURCH?! 😱'], trier: ['TRIER?! Das schaffen wir nie 😂', 'Trier … der dritte Versuch 🍷', 'Ich glaub es erst, wenn wir da sind'] }[t.special];
+      if (staunen && !staunen.every((l) => this.eben(l))) this.later(1.4, () => this.chat(this.chatLine(staunen)));
       this.announceTarget(t);
       // das Ziel steht eine Weile (nicht BontanaBacks Auftritt): Einmal je Stream bietet derselbe Bieter gleich noch
       // einmal, einen Cent mehr (memes.js)
@@ -1672,13 +1675,14 @@ export class ZielPart {
 
   /**
    * Wunschbrunnen (rubriken.js): Ein Zuschauer wirft die Münze und wünscht sich etwas, das gerade gehen kann (Regen nur,
-   * wenn es nicht schon regnet; ein Raid nur, wenn der letzte eine Weile her ist). Ob er sich erfüllt, steht mit dem
-   * Zufall der Folge schon fest; wann, zeigt die nächste Runde (endBrunnenTV, wunschTick).
+   * wenn es nicht schon regnet und in dieser Stunde noch ein Schauer frei ist, regenFrei; ein Raid nur, wenn der letzte
+   * eine Weile her ist). Ob er sich erfüllt, steht mit dem Zufall der Folge schon fest; wann, zeigt die nächste Runde
+   * (endBrunnenTV, wunschTick).
    */
   wunschStart(tv) {
     const R = tv.rng;
     const W = WUNSCHBRUNNEN;
-    const kinds = Object.keys(WUENSCHE).filter((k) => (k === 'regen' ? !this.weather.active && !(this.weather.front > 0) : k === 'raid' ? this.raidWish() : true));
+    const kinds = Object.keys(WUENSCHE).filter((k) => (k === 'regen' ? !this.weather.active && !(this.weather.front > 0) && this.regenFrei() : k === 'raid' ? this.raidWish() : true));
     const kind = kinds[Math.floor(R() * kinds.length)];
     const name = viewerNameAt(Math.floor(R() * 9973));
     tv.wunsch = { kind, name, ok: R() < WUNSCH.chance };
@@ -1732,7 +1736,10 @@ export class ZielPart {
     this.wunschOffen = null;
     const R = w.rng;
     const pickR = (list) => list[Math.floor(R() * list.length)];
-    if (!w.ok) {
+    const W = this.weather;
+    const regnet = W.active || W.front > 0;
+    // (kam seit dem Wunsch schon der letzte Schauer dieser Stunde, regenFrei, bleibt es trocken: Der Chat merkt es)
+    if (!w.ok || (w.kind === 'regen' && !regnet && !this.regenFrei())) {
       this.chat(pickR(WUNSCH.nicht).replace('{ort}', w.ort), w.name);
       this.stats.wuensche = { ...(this.stats.wuensche || {}), nicht: ((this.stats.wuensche || {}).nicht || 0) + 1 };
       return;
@@ -1740,8 +1747,7 @@ export class ZielPart {
     const kind = w.kind === 'raid' && !this.raidWish() ? 'geld' : w.kind;
     const D = WUENSCHE[kind];
     if (kind === 'regen') {
-      const W = this.weather;
-      if (!W.active && !(W.front > 0)) {
+      if (!regnet) {
         W.cool = 0;
         W.calm = Math.max(W.calm, 30);
       }

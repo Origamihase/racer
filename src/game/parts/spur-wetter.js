@@ -7,8 +7,10 @@ import { clamp, rand, chance, pick, damp } from '../../util.js';
  * So lange (Sekunden) bleibt es nach einem Schauer trocken, bevor der nächste aufzieht (der erste kommt bald nach dem
  * Start, game.js). Der Eigentümer, 19.12.2026: „13 Regenschauer ist viel, ich denke an maximal 5 pro Stunde.“ – mit
  * Vorlauf und Schauer liegen so mindestens 12 Minuten zwischen zwei Anfängen (bis dahin 3 bis 5 Minuten).
+ * stunde: Mehr als diese fünf fangen auch dann nicht in einer Stunde an, wenn der Wunschbrunnen einen Schauer früher
+ * bringt (regenFrei; Rüttel-Probe 22.12.2026: Mit ihm waren es sechs, der dritte keine drei Minuten nach dem zweiten).
  */
-export const REGEN = { trocken: [700, 950] };
+export const REGEN = { trocken: [700, 950], stunde: 5 };
 
 export class SpurWetterPart {
   // --- Linke Spur ------------------------------------------------------------
@@ -106,6 +108,12 @@ export class SpurWetterPart {
   }
 
   // --- Wetter ------------------------------------------------------------------
+  /** Darf noch ein Schauer aufziehen? Nur, wenn mit ihm höchstens REGEN.stunde in einer Stunde anfangen (starts: die letzten). */
+  regenFrei() {
+    const S = this.weather.starts;
+    return S.length < REGEN.stunde || this.t - S[0] >= 3600;
+  }
+
   // Regen kommt als Schauer: gut 30 bis 75 s, dazwischen mindestens elf Minuten trocken (REGEN). Der erste erst nach einem
   // trockenen Start und nur, wenn eine Weile kein Rempler war (geschickte Spieler bekommen ihn eher). Alles
   // läuft nach Fahrzeit, nicht nach Strecke. Vor dem Schauer zieht der Himmel ein paar Sekunden lang zu
@@ -124,10 +132,12 @@ export class SpurWetterPart {
         W.target = W.next;
         W.dur = rand(28, 70);
         W.announced = false;
+        W.starts.push(this.t);
+        if (W.starts.length > REGEN.stunde) W.starts.shift();
       }
     } else if (!W.active) {
       W.cool -= dt;
-      if (W.cool <= 0 && (W.calm >= 30 || W.cool <= -60)) {
+      if (W.cool <= 0 && (W.calm >= 30 || W.cool <= -60) && this.regenFrei()) {
         W.front = rand(6, 9);
         W.next = rand(0.6, 1);
       }

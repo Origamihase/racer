@@ -9,6 +9,7 @@ import { folgeTexte, fuelle } from '../src/game/brunnentexte.js';
 import { INTERVIEW, WUNSCHBRUNNEN, SPORT, WUENSCHE, WUNSCH, RUBRIKEN, ANTWORT_T, rubrikFor } from '../src/game/rubriken.js';
 import { WETTEN } from '../src/game/wetten.js';
 import { TV } from '../src/world/xxl/brunnentv.js';
+import { REGEN } from '../src/game/parts/spur-wetter.js';
 import { VOICES, SCHOENER_BRUNNEN } from '../src/data.js';
 import { estimateSpeech } from '../src/speech.js';
 import { mulberry32 } from '../src/util.js';
@@ -235,7 +236,10 @@ function episodes(sim, n, secs = 2400) {
       const done = log.toast.find((x) => x.key === 'wunsch' && x.t > e.t1 && x.t < end);
       const nicht = log.chat.find((m) => m.t > e.t1 && m.t < end && m.name === e.wunsch.name && WUNSCH.nicht.some((l) => m.text.startsWith(l.split('{')[0])));
       ok(!!done !== !!nicht, `Seed ${seed}: Wunsch weder erfüllt noch abgesagt (oder beides)`);
-      ok(!!done === e.wunsch.ok, `Seed ${seed}: Wunsch erfüllt ${!!done}, ausgelost ${e.wunsch.ok}`);
+      // (ein ausgeloster Regen bleibt aus, wenn die Stunde ihre Schauer schon hatte: regenFrei, gebaut in taktgeber)
+      const schauer = nicht ? rain.filter((t, i) => (!i || t - rain[i - 1] > 1) && t <= nicht.t && nicht.t - t < 3600).length : 0;
+      const voll = e.wunsch.kind === 'regen' && schauer >= REGEN.stunde;
+      ok(!!done === e.wunsch.ok || (voll && !done), `Seed ${seed}: Wunsch erfüllt ${!!done}, ausgelost ${e.wunsch.ok}`);
       if (nicht) res.nicht++;
       if (!done) continue;
       ok(done.t - e.t1 >= WUNSCH.delay[0] - 0.5, `Seed ${seed}: Wunsch zu früh erfüllt (${(done.t - e.t1).toFixed(0)} s)`);
