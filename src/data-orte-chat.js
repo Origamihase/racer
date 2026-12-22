@@ -3289,7 +3289,7 @@ export const ORT_CHAT = {
     '„Nicht mal das Outlet findet man hier ohne Auto.“ Wolfsburg 2018. Diesmal haben wir eins 🚗',
   ],
   Worms: [
-    'Worms 2021: Start unter der Nibelungenbrücke, Ende oben drauf, schon in Hessen 🌉',
+    'Worms 2021: Start unter der Nibelungenbrücke, Ende obendrauf, schon in Hessen 🌉',
     'Ortswahl 2018: „Worms rollt das Feld von hinten auf.“ Gewonnen hat dann Malente 😅',
     'BrunnenTV aus Worms 2021: Es ist „wichtig, dass bestimmte Brunnen richtig laufen“ ⛲😌',
     'Siegfried aus Worms hatte was gegen Drachen. IceDrache fährt da lieber schnell vorbei 🐉⛲',

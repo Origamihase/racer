@@ -343,7 +343,7 @@ export const ECHT = {
     fakt: 'Der achteckige Ziegelbrunnen an der Alten Liebe in Cuxhaven stammt von 1927.',
   },
   'Davos': {
-    mega: ['Hals und Beinbruch!', 'Hallo, Skistürze-Brunnen!'],
+    mega: ['Hals- und Beinbruch!', 'Hallo, Skistürze-Brunnen!'],
     chat: ['Zwei Ski, aber wo ist die Piste? ⛷'],
     omi: ['Kopf voraus ins Wasser. Die beiden Ski zeigen schon in verschiedene Richtungen.'],
     fakt: 'Davos hat dem Skifahren auch einen Brunnen mit dem Namen Skistürze gewidmet.',
