@@ -478,11 +478,14 @@ passt:
 - **Am Ende eines Laufs ist noch etwas unterwegs.** Was auf ein Ereignis erst folgt (der Gruß nach dem Raid, der Clip
   nach dem Kauf, die Rechnung nach der Ankunft), fehlt, wenn der simulierte Stream genau dazwischen aufhört. Entweder
   zählen Ereignisse kurz vor dem Ende nicht mit, oder das Offene wird dazugerechnet. `geld` fiel dadurch am 22.12.2026
-  zweimal durch: ein Raid vier Sekunden vor dem Ende (Verschiebung 2) und eine Ankunft drei Sekunden davor (4).
+  zweimal durch: ein Raid vier Sekunden vor dem Ende (Verschiebung 2) und eine Ankunft drei Sekunden davor (4). Bei
+  `streamgags` kam die letzte Mysterybox eine Zehntelsekunde vor dem Ende der Stunde (1) und eine Sekunde davor (3).
 - **„Jede Zeile kommt vor“ braucht ihre Lage.** Kommt etwas in allen Streams zusammen im Mittel zweimal vor, fehlt es in
   jedem siebten Lauf ganz, bei fünfmal in jedem hundertfünfzigsten, bei zehnmal praktisch nie. `schilderjagd` wartete in
   220 Streams auf drei Antworten zu einem Schild, das dort sechsmal gerufen wird, und fiel mit drei von zwölf
   Verschiebungen durch. Jetzt fährt er dafür durch einen Ort, in dem nur noch dieses Schild neu ist.
+  `gluecksrad` ließ genau zwei Streams laufen; ein Rad kann dort in 7 bis 34 % der Zeit beginnen, und mit der Verschiebung 2
+  waren es zu wenige. Jetzt kommen Streams dazu, bis jede Lage gebaut ist, höchstens sechs.
 - **Ein fester Zeitpunkt ist auch Glück.** `spielspass` ließ in jedem Stream nach 30 s drei haarscharfe Manöver folgen und
   verlangte das Lob des Studios in 3 von 10. Später kam „Five Jobs!“ ins Spiel, und das ruft Mini Adam genau dann. Das Lob
   entfiel seitdem in mehr als der Hälfte der Streams, mit der Verschiebung 12 in 8 von 10 (22.12.2026). Jetzt beginnt die
