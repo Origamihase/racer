@@ -606,6 +606,7 @@ const stelle = (W, H, touch, drohne) => {
           const innen = x - breite(s) * px;
           const tief = Math.abs(y) + px * 0.5;
           if (innen < d * 0.085 || tief / innen > Math.tan(TAU / n / 2) || Math.hypot(x, tief) > d * 0.44) ok(false, `Namen: „${s}“ ragt bei ${d} px und ${n} Feldern aus seinem Feld (${px} px)`);
+          if (px < 6.5) ok(false, `Namen: „${s}“ steht bei ${d} px und ${n} Feldern in ${px} px – zu klein zum Lesen, dann besser gekürzt`);
           if (s.endsWith('…') && d >= 180) gekuerzt++;
           if (d >= 180) klein = Math.min(klein, px);
         }
@@ -617,7 +618,7 @@ const stelle = (W, H, touch, drohne) => {
     ok(zeilen.join('').replace(/[ -]/g, '') === p.name.replace(/[ -]/g, ''), `Namen: „${p.name}“ verliert beim Teilen Buchstaben (${zeilen.join(' / ')})`);
     ok(p.name.startsWith(radName(p.name)) && !radName(p.name).includes('('), `Namen: „${p.name}“ heißt auf dem Rad „${radName(p.name)}“`);
   }
-  ok(gekuerzt === 0 && klein >= 6.5, `Namen: ${gekuerzt}× auf Rädern ab 180 px gekürzt, kleinste Schrift ${klein} px`);
+  ok(gekuerzt === 0, `Namen: ${gekuerzt}× auf Rädern ab 180 px gekürzt`);
   ok(mal(100, places.slice(0, 6).map((p) => p.name)).length === 0, 'Namen: auf einem Rad von 100 px, wo sie nicht mehr zu lesen sind');
   console.log(`  Namen: alle ${places.length} Orte bleiben in ihrem Feld, ab 180 px ungekürzt und mindestens ${klein} px groß`);
 }
