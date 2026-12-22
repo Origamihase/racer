@@ -923,6 +923,7 @@ export class Menus {
     line('Zuschauer-Spitze', fmtNum(o.peakViewers));
     // die Running Gags (game/gags.js); der Verein steht weder hier noch im Abspann (Eigentümer, 24.11.2026)
     if (o.gags?.mitleid.n) line('Mitleidskäufe', fmtNum(o.gags.mitleid.n) + ' · ' + fmtCent(o.gags.mitleid.sum));
+    if (o.gags?.deppen?.n) line('Deppenapostrophe gefunden', `${o.gags.deppen.n} von ${o.gags.deppen.alle}`);
     line('Wischer: gezuckt / gewischt', fmtNum(st.twitches) + ' / ' + fmtNum(st.wipes));
     // die Memes aus Wiki, Medien und Podcast (game/memes.js): nur, was es in diesem Stream gab
     const M = o.memes;
@@ -937,15 +938,17 @@ export class Menus {
     el('div', 'beruf-k', beruf, 'Erlogene Berufsbezeichnung des Tages');
     el('div', 'beruf-v', beruf, 'Mini Adam, ' + o.beruf.job);
     el('div', 'beruf-src', beruf, '(aus dem Stream vom ' + o.beruf.src + ')');
-    if (o.photos && o.photos.length) {
-      el('h3', '', right, 'Blitzerfotos');
+    // die Polaroids des Streams (ui.js polaroid): vom Blitzer und von den gefundenen Schildern (game/schilderjagd.js)
+    for (const [titel, fotos, unter] of [['Blitzerfotos', o.photos, (p) => p.kmh + ' km/h'], ['Beweisfotos', o.beweise, (p) => p.ort]]) {
+      if (!fotos?.length) continue;
+      el('h3', '', right, titel);
       const ph = el('div', 'over-photos', right);
-      for (const p of o.photos.slice(-3)) {
+      for (const p of fotos.slice(-3)) {
         const f = el('figure', '', ph);
         const img = el('img', '', f);
         img.src = p.url;
-        img.alt = 'Blitzerfoto';
-        el('figcaption', '', f, p.kmh + ' km/h');
+        img.alt = p.alt;
+        el('figcaption', '', f, unter(p));
       }
     }
     const credit = (grid, k, lines, wide) => {

@@ -311,7 +311,8 @@ export function createCityKit(F, { bend = null } = {}) {
      * group.layout, der Lageplan für das Navi (layout.js townLayout, im selben Rahmen); an einer Säule mit Ladestopp
      * group.popcornStand (LOD mit Maschine und Eimer, versteckt: rest.js POPCORN_STAND), group.walte (Walte hinter dem
      * Zielbrunnen, versteckt: nur in einer Folge mit ihm, scenes/tv.js); mit plan.river group.river
-     * (Wasser, Kaimauern und Straßenbrücke, river.js).
+     * (Wasser, Kaimauern und Straßenbrücke, river.js); group.schilder, welche Aufschrift wo hängt (schilder.js
+     * schildwahl: [{ it, feld, lage }], vollständig, sobald keine Fernfassung mehr fehlt).
      * lazy: die verschmolzenen Stücke und die Wahrzeichen entstehen erst mit group.step() (eines je Aufruf, zuerst
      * alle Fernfassungen, dann die nahen vom Ortsbeginn an; true, solange noch etwas fehlt; group.pending zählt den
      * Rest, group.pendingFar die fehlenden Fernfassungen): eine Großstadt braucht am Stück über 100 ms, in Schritten
@@ -388,7 +389,8 @@ export function createCityKit(F, { bend = null } = {}) {
       const cx = (STREET.curbL + STREET.curbR) / 2;
       // welche Aufschrift an welchem Laden, Plakat und Fan-Schild dieses Orts hängt (schilder.js)
       const wahl = schildwahl(plan.place);
-      const schildAn = (it) => (wahl && !EIGENES_SCHILD.has(it.name) ? (grundfeld, film) => wahl(it, grundfeld, { film, hinten: !!it.tiefe }) : null);
+      const schildAn = (it) => (wahl && !EIGENES_SCHILD.has(it.name) ? (grundfeld, film, lage) => wahl(it, grundfeld, { film, hinten: !!it.tiefe, lage }) : null);
+      root.schilder = wahl?.haengt ?? [];
       // eine Stufe (nah bei 0, fern ab farAt) in ihre LOD hängen; mit nur einer Stufe zeigt die LOD diese
       const level = (lod, obj, at) => {
         padBounds(obj);

@@ -12,6 +12,7 @@ import { carMatrix, localToWorld, tmpV, tmpV2 } from './kameras.js';
 import { m } from '../scenes/context.js';
 import { SPIEGEL } from '../world/spiegel.js';
 import { fernZoom } from '../models/vehicles.js';
+import { vorsSchild, mitBlitz, glanz, zeichenImFoto, kringel } from './beweisfoto.js';
 
 // Bildeffekte über dem fertigen Bild aus Welt und Cockpit (sonst wirkt das Cockpit wie aufgeklebt):
 // Vignette, Blitz und Überblendung per Mischung; Frosch-Grünstich und Funkloch-Bildstörung brauchen
@@ -100,7 +101,8 @@ let albumCam = null;
 let albumCanvas = null;
 export let albumLast = null; // zuletzt aufgenommen (Prüfbilder, __MA.album): { n, pose (Blickwinkel), chars, type, stored, ms }
 
-// das Spiel bestellt ein Blitzerfoto (ui.photo); aufgenommen wird es im nächsten Bild vor der Welt (renderFrame)
+// das Spiel bestellt ein Foto: vom Blitzer ({ kmh, clock, limit }, ui.photo) oder von einem gefundenen Schild ({ schild },
+// ui.beweisfoto); aufgenommen wird es im nächsten Bild vor der Welt (renderFrame)
 let photoRequest = null;
 export function requestPhoto(o) {
   photoRequest = o;
@@ -204,7 +206,8 @@ export function renderFrame(cockpitOn) {
     cockpit.rear.render(renderer, scene, localToWorld, simT, m.settings.quality, redrawAll);
   }
   if (photoRequest) {
-    takePhoto(photoRequest);
+    if (photoRequest.schild) takeBeweis(photoRequest.schild);
+    else takePhoto(photoRequest);
     photoRequest = null;
     // Beim Blitzerfoto wirft der eigene Wagen Schatten, im Cockpit ist er ausgeblendet.
     if (cockpitOn) renderer.shadowMap.needsUpdate = m.quality.shadows;
@@ -303,27 +306,35 @@ function postPass() {
   renderer.render(postScene, m.compCam);
 }
 
-/** Blitzerfoto: der Tesla von vorne, Mini Adam hinterm Steuer, im Blitzlicht (limit: das Tempolimit am Blitzer). */
-function takePhoto({ kmh, clock, limit = 120 }) {
-  const { renderer, tesla, U, photoCam } = m;
-  // ohne Grafik-Kontext kein Foto aus der leeren Leinwand (wie beim Standbild der Folge, takeAlbumShot; Audit 9, ZS7)
-  if (renderer.getContext().isContextLost()) return;
-  // immer 4:3 (wie das Polaroid), auch auf dem Handy hochkant: das Bild wird dafür verzerrt gerendert
-  // und beim Kopieren ins 4:3-Foto wieder entzerrt
-  photoCam.aspect = 4 / 3;
-  photoCam.updateProjectionMatrix();
-  photoCam.position.copy(localToWorld(tmpV2.set(2.6, 1.55, -10.5)));
-  photoCam.lookAt(localToWorld(tmpV2.set(-0.3, 1.05, -0.3)));
-  const light = tesla.cabinLight.intensity;
-  tesla.cabinLight.intensity = 5;
+/**
+ * Die Welt mit photoCam auf die Leinwand der Fotos (photoCtx): immer 4:3 (wie das Polaroid), auch auf dem Handy hochkant:
+ * das Bild wird dafür verzerrt gerendert und beim Kopieren ins 4:3-Foto wieder entzerrt.
+ */
+function knipsen() {
+  const { renderer, U, photoCam } = m;
   // nur ein Hauch Blitz über dem ganzen Bild (mehr macht das Foto grau und flau)
   const fl = U.uFlash.value;
   U.uFlash.value = 0.01;
   renderer.shadowMap.needsUpdate = m.quality.shadows;
   renderWorld(photoCam, { cockpitOn: false, drops: false });
   U.uFlash.value = fl;
+  photoCtx.drawImage(renderer.domElement, 0, 0, renderer.domElement.width, renderer.domElement.height, 0, 0, photoCanvas.width, photoCanvas.height);
+}
+
+/** Blitzerfoto: der Tesla von vorne, Mini Adam hinterm Steuer, im Blitzlicht (limit: das Tempolimit am Blitzer). */
+function takePhoto({ kmh, clock, limit = 120 }) {
+  const { renderer, tesla, photoCam } = m;
+  // ohne Grafik-Kontext kein Foto aus der leeren Leinwand (wie beim Standbild der Folge, takeAlbumShot; Audit 9, ZS7)
+  if (renderer.getContext().isContextLost()) return;
+  photoCam.aspect = 4 / 3;
+  photoCam.fov = 24;
+  photoCam.updateProjectionMatrix();
+  photoCam.position.copy(localToWorld(tmpV2.set(2.6, 1.55, -10.5)));
+  photoCam.lookAt(localToWorld(tmpV2.set(-0.3, 1.05, -0.3)));
+  const light = tesla.cabinLight.intensity;
+  tesla.cabinLight.intensity = 5;
+  knipsen();
   tesla.cabinLight.intensity = light;
-  photoCtx.drawImage(renderer.domElement, 0, 0, renderer.domElement.width, renderer.domElement.height, 0, 0, 360, 270);
   // Datenzeile wie bei echten Blitzern
   photoCtx.fillStyle = 'rgba(0,0,0,0.55)';
   photoCtx.fillRect(0, 238, 360, 32);
@@ -333,6 +344,22 @@ function takePhoto({ kmh, clock, limit = 120 }) {
   photoCtx.fillText(`${kmh} km/h   ${clock}   ERLAUBT ${limit}`, 10, 260);
   // kodiert wird abseits des Bildes (Audit 3, Befund 13): toBlob nimmt den Inhalt jetzt, das JPEG kommt ein paar ms später
   encodePicture(photoCanvas, 'image/jpeg', 0.82).then((url) => m.ui.photo(url, kmh, clock));
+}
+
+/**
+ * Beweisfoto von einem gefundenen Schild (game/schilderjagd.js): schild = { group, it, lage, feld, name, zeichen (Nummer des
+ * falschen Zeichens im Namen), titel, ort }.
+ */
+function takeBeweis(schild) {
+  const { renderer, tesla, photoCam } = m;
+  if (renderer.getContext().isContextLost()) return;
+  photoCam.aspect = 4 / 3;
+  vorsSchild(photoCam, schild);
+  mitBlitz(tesla.cabinLight, photoCam, knipsen);
+  glanz(photoCtx);
+  const z = zeichenImFoto(photoCam, schild, photoCtx, schild.zeichen, SPIEGEL.on);
+  if (z) kringel(photoCtx, z, schild.name[schild.zeichen] === ' ');
+  encodePicture(photoCanvas, 'image/jpeg', 0.82).then((url) => m.ui.beweisfoto(url, schild.titel, schild.ort));
 }
 
 /**

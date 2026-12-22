@@ -694,6 +694,23 @@ export const PIKTOGRAMME = {
     for (let i = 0; i < 6; i++) eck(c, i % 2 ? F.weiss : F.ziegel, [[0, -0.29], [-0.42 + i * 0.14, 0.01], [-0.42 + (i + 1) * 0.14, 0.01], ...(i > 2 ? [[0.6, 0.01], [0.6, -0.29]].slice(0, i === 5 ? 2 : 0) : [])]);
     c.restore();
   },
+  // Testkanal: ein Fernseher zeigt das Testbild
+  testbild(c) {
+    for (const x of [-0.2, 0.2]) strich(c, F.tinte, 0.05, [[x * 0.4, -0.36], [x, -0.5]]);
+    kasten(c, F.nuss, -0.5, -0.38, 1, 0.8, 0.08);
+    kasten(c, F.tinte, -0.43, -0.31, 0.86, 0.66, 0.05);
+    [F.weiss, F.gelb, F.eis, F.gruen, F.pink, F.rot, F.blau].forEach((f, i) => kasten(c, f, -0.385 + i * 0.11, -0.265, 0.11, 0.36));
+    for (let i = 0; i < 7; i++) kasten(c, i % 2 ? F.hell : F.schiefer, -0.385 + i * 0.11, 0.095, 0.11, 0.2);
+    for (const x of [-0.3, 0.3]) kasten(c, F.balken, x - 0.07, 0.42, 0.14, 0.07, 0.02);
+  },
+  // Qualitätssicherung für Schilder: Unter der Lupe liegt ein Apostroph
+  lupe(c) {
+    strich(c, F.nuss, 0.13, [[0.2, 0.2], [0.42, 0.42]]);
+    rund(c, F.stahl, -0.09, -0.09, 0.38);
+    rund(c, F.weiss, -0.09, -0.09, 0.31);
+    rund(c, F.rot, -0.07, -0.17, 0.095);
+    eck(c, F.rot, [[-0.165, -0.17], [0.025, -0.17], [0.02, -0.08], [-0.05, 0.03], [-0.13, 0.1], [-0.08, -0.06]]);
+  },
   // „We never close“: Ladentür mit dem Schild „ZU“
   tuer(c) {
     kasten(c, F.balken, -0.32, -0.46, 0.64, 0.92, 0.02);

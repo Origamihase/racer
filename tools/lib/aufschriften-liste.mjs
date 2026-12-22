@@ -3,6 +3,7 @@
 // (lib/quellen.mjs). Neu schreiben: node tools/aufschriften-liste.mjs; tools/aufschriften-test.mjs prüft, dass sie zum
 // Quelltext passt.
 import * as A from '../../src/data-aufschriften.js';
+import { APOSTROPH, SCHILDER } from '../../src/data-apostroph.js';
 import { abschnitt, anlaesse } from './quellen.mjs';
 
 export const DATEI = 'src/data-aufschriften.js';
@@ -28,6 +29,22 @@ export const klartext = (f) => {
   return (f.s ? `${t} – ${f.s}` : t).replace(/-\|(?=\p{Ll})/gu, '').replaceAll('|', ' ');
 };
 
+/** Was der Chat ruft, wenn er ein Schild mit Deppenapostroph entdeckt (src/data-apostroph.js): { text, dazu: wann, q }. */
+function deppenapostroph() {
+  const zeilen = (liste, dazu) => liste.map((l) => ({ text: l.t, dazu, q: l.q }));
+  return [
+    ...zeilen(APOSTROPH.suche, 'Gleich kommt das erste.'),
+    ...zeilen(APOSTROPH.ruf, 'Jemand entdeckt eins.'),
+    ...zeilen(APOSTROPH.echo, 'Ein anderer stimmt ein.'),
+    ...zeilen(APOSTROPH.jubel, 'Mini Adam hat gehupt: gefunden.'),
+    ...zeilen([APOSTROPH.alle], 'Alle in einem Stream gefunden.'),
+    ...Object.entries(SCHILDER).flatMap(([n, S]) => [
+      ...zeilen(S.ruf ?? [], `Jemand entdeckt „${n}“.`),
+      ...S.dazu.map((d) => ({ text: d.z.join(' – '), dazu: `Zu „${n}“.`, q: d.q })),
+    ]),
+  ];
+}
+
 /** Der ganze Inhalt von plan/AUFSCHRIFTEN.md. */
 export function tabelle() {
   const warum = anlaesse(DATEI);
@@ -44,5 +61,6 @@ export function tabelle() {
   for (const [name, titel, wo] of LISTEN) {
     out.push(...abschnitt(titel, wo, 'Aufschrift | Anlass', A[name].map((f, i) => ({ text: klartext(f), dazu: (warum[name][i] ?? '') + (f.ort ? ` Hängt zuerst in ${f.ort}.` : ''), q: f.q }))));
   }
+  out.push(...abschnitt('Deppenapostroph', 'Was der Chat zu den falschen Apostrophen auf den Ladenschildern sagt. {wort} ist das, was auf dem Schild steht, {seite} rechts oder links. Aus [`src/data-apostroph.js`](../src/data-apostroph.js).', 'Zeile | Wann', deppenapostroph()));
   return out.join('\n') + '\n';
 }

@@ -569,6 +569,33 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     for (const k of empf) ok(new RegExp(`g\\.${k}\\??\\.`).test(horn), `Wetten.horn wägt den Empfänger der Hupe „${k}“ nicht ab (Game.honk fragt ihn nach der Wette)`);
   }
 
+  // … und ein Ladenschild mit Deppenapostroph, das der Chat eben gerufen hat (schilderjagd.js, 22.12.2026). Eins, das
+  // noch keiner gerufen hat, hält eine Wette nicht auf: Am Rand steht ja „Annehmen: Hupen“.
+  {
+    const { DEPPEN } = await import('../src/game/schilderjagd.js');
+    const S = makeStream({ driver: DRIVERS.mittel, seed: 3, endless: true });
+    const g = S.game;
+    for (let i = 0; i < 400 && g.world.trip().section.kind !== 'ab'; i++) S.step(1);
+    S.step(5);
+    const sec = { ...g.world.trip().section, place: 0 };
+    const schild = (name) => ({ name, u: g.player.s + 20 - sec.s0, rechts: true, vorn: true, wort: name, fund: 'Deppenapostroph', da: true, schild: {} });
+    const J = g.gags.jagd;
+    const wette = () => (g.wetten.offer = { kind: 'sauber', w: WETTEN.sauber.make(g, () => 0), name: 'Prüfer', text: 'Eine Minute ohne Kratzer', until: g.t + 12 });
+    const st = schild(DEPPEN[0]);
+    J.fahrt = { sec, alle: [st], gerufen: st };
+    ok(!g.wetten.quiet(), 'Ein Wettangebot ist möglich, während der Chat auf das gerufene Ladenschild wartet');
+    wette();
+    g.honk();
+    ok(J.funde.size === 1 && !g.wetten.bet, `Erste Hupe mit Angebot neben dem gerufenen Ladenschild: gefunden ${J.funde.size}, Wette ${g.wetten.bet ? 'angenommen' : 'offen'}`);
+    g.honk();
+    ok(J.funde.size === 1 && !!g.wetten.bet, `Zweite Hupe am Ladenschild: gefunden ${J.funde.size}, Wette ${g.wetten.bet ? 'angenommen' : 'nicht angenommen'}`);
+    g.wetten.bet = null;
+    J.fahrt = { sec, alle: [schild(DEPPEN[1])], gerufen: null };
+    wette();
+    g.honk();
+    ok(J.funde.size === 1 && !!g.wetten.bet, 'Ein Ladenschild, das noch keiner gerufen hat, nimmt der Wette die Hupe weg');
+  }
+
   // Im Schritt über die Gabelung: Der Wagen ist schon dort, Trip entscheidet erst nach Game.update.
   // Rüttel 3: Bei 14 950,02 m kam ein Schwertransport auf die Autobahn, die der Wagen bei 14 950 m verließ.
   {
