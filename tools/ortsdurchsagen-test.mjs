@@ -63,7 +63,10 @@ const EIGENE = STAPEL.slice(ALL.length);
   // Ohne passendes Stichwort behauptet eine Durchsage nichts über den Weg, das Wetter und die Uhrzeit dieses Streams: Was
   // damals so war, steht in der Vergangenheit. (Code-Audit 11 R61-I3, 22.12.2026: Auf der Fahrt
   // nach Dublin hieß es „Dublin wird verlassen. Der Chat möchte nach Reihen bei Sinsheim.“, bei Sonne „Elmshorn! Sturm!“,
-  // mittags „Wo kann man um diese Zeit noch Margarine kaufen?“)
+  // mittags „Wo kann man um diese Zeit noch Margarine kaufen?“) Und nichts über den Zustand des Brunnens und die Leute
+  // auf der Straße: Ob der Brunnen läuft, aus oder leer ist, würfelt jede Durchfahrt (game/zustand.js), und die
+  // Passanten gehen immer. (R61-I4: „Störungsmeldung aus Solingen: Der Brunnen ist ausgelaufen.“, und eine Minute später
+  // lief er)
   const DAMALS = /\b(?:damals|war|waren|mal)\b/i;
   const behauptet = (d) => {
     const t = d.text;
@@ -72,12 +75,16 @@ const EIGENE = STAPEL.slice(ALL.length);
     if (/\b(?:Sturm|Orkan|Gewitter)\b|\b[Gg]utes Wetter\b|\bEs ist (?:[a-zäöüß]+ )*(?:kalt|warm|heiß)\b/.test(t) && !DAMALS.test(t) && !w.includes('regen')) return 'das Wetter';
     if (/\bum diese Zeit\b|(?<!\b(?:bis|nach|um) )\bMitternacht\b/.test(t) && !w.includes('spaet')) return 'die Uhrzeit';
     if (/\b(?:Heute ist|heute ist) \S+tag\b|(?:Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag), live\b/.test(t) && !w.includes('donnerstag')) return 'den Wochentag';
+    if (/\b(?:Brunnen|Loch) (?:läuft|(?:ist|sind)(?: (?:auch|heute|gerade|leider|noch))* (?:aus|leer|kaputt|trocken|ausgelaufen|zugefroren|abgestellt|außer Betrieb))[.,!]/.test(t)) return 'den Zustand des Brunnens';
+    if (/\b[Aa]ber aus!/.test(t) && !DAMALS.test(t)) return 'den Zustand des Brunnens';
     return '';
   };
   for (const d of EIGENE) ok(!behauptet(d), `${d.ort}: die Durchsage behauptet ${behauptet(d)}, das kann in diesem Stream falsch sein: „${d.text}“`);
   for (const [text, was, when] of [['Kurze Durchsage: Dublin wird verlassen. Der Chat möchte nach Reihen bei Sinsheim.', 'den Weg'], ['Zwischenstand: Ab Bruchsal geht es nach Hause.', 'den Weg'],
     ['Elmshorn! Sturm! Holt die Preisschilder rein! Sofort!', 'das Wetter'], ['Entschuldigung, Dortmund. Wo kann man um diese Zeit noch Margarine kaufen?', 'die Uhrzeit'],
-    ['Hallo Walldorf! Park am Flughafen, Donnerstag, live.', 'den Wochentag'], ['Bekanntmachung: Heute ist Donnerstag.', '', 'donnerstag'], ['Das war kalt! Grüße zum Timmendorfer Strand!', ''], ['Ab Bruchsal ging es damals nach Hause.', '']]) ok(behauptet({ text, when }) === was, `Gegenprobe „${text}“: behauptet „${behauptet({ text, when })}“ statt „${was}“`);
+    ['Hallo Walldorf! Park am Flughafen, Donnerstag, live.', 'den Wochentag'], ['Bekanntmachung: Heute ist Donnerstag.', '', 'donnerstag'],
+    ['Störungsmeldung aus Solingen: Der Brunnen ist ausgelaufen. Das Loch ist auch ausgelaufen.', 'den Zustand des Brunnens'], ['Schöner Brunnen! Aber aus! Aus! Aus! Grüße nach Wilhelmshaven!', 'den Zustand des Brunnens'],
+    ['Arona! Kein Mensch auf der Straße, aber der Brunnen läuft! Das ist Urlaub!', 'den Zustand des Brunnens'], ['Der Schlossparkbrunnen in Ismaning läuft wieder. Er hatte nur eine sehr lange Werbepause.', ''], ['Der Brunnen in Pfungstadt ist lang und schmal.', ''], ['Das war kalt! Grüße zum Timmendorfer Strand!', ''], ['Ab Bruchsal ging es damals nach Hause.', '']]) ok(behauptet({ text, when }) === was, `Gegenprobe „${text}“: behauptet „${behauptet({ text, when })}“ statt „${was}“`);
   // Im Linksverkehr tauscht main.js links und rechts in jedem Text (linksverkehr.js seiten): „In Mellieha fährt man
   // links!“ hieße dort „rechts“
   for (const p of places.filter((q) => LINKS.has(q.cc))) {

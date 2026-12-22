@@ -8,8 +8,9 @@
 // den Ort fährt oder der Ort sein Navi-Ziel ist, und jede höchstens einmal je Stream (game/durchsagen.js draw). voice und
 // when wie bei DURCHSAGEN in data.js; dazu when 'drin' (nur im Ort) und 'unterwegs' (nur auf dem Weg dorthin). Ohne
 // Stichwort muss der Satz in beiden Fällen stimmen: Er sagt nicht „hier“ und behauptet nichts über Wetter, Tempo oder
-// Uhrzeit und nichts über den Weg, den das Navi gerade fährt – was damals so war, steht in der Vergangenheit („Ab
-// Bruchsal ging es damals nach Hause“). Es sprechen Zuschauer, also grüßen sie und reden über Adam, nie als Adam.
+// Uhrzeit, nichts über den Weg, den das Navi gerade fährt, und nicht, dass der Brunnen des Orts läuft, aus oder leer
+// ist (das würfelt jede Durchfahrt neu, game/zustand.js) – was damals so war, steht in der Vergangenheit („Ab Bruchsal
+// ging es damals nach Hause“). Es sprechen Zuschauer, also grüßen sie und reden über Adam, nie als Adam.
 export const ORT_DURCHSAGEN = {
   Aachen: [
     { voice: 'kassandra', text: 'Werbepause: Aachen ist wieder im Angebot. Der Preis beginnt bei neunzig Cent.' },
@@ -71,7 +72,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'kassandra', text: 'Zwischenstand: Arnhem lag im Navi schon einmal vorn. Dann kam Gifhorn.' },
   ],
   Arona: [
-    { voice: 'william', text: 'Arona! Kein Mensch auf der Straße, aber der Brunnen läuft! Das ist Urlaub!' },
+    { voice: 'william', text: 'Arona! Kein Mensch auf der Straße, aber der Brunnen lief! Das war Urlaub!' },
     { voice: 'kassandra', text: 'Amtliche Mitteilung: Der Brunnen von Las Américas wurde bereits von BrunnenTV geprüft.' },
   ],
   Aschaffenburg: [
@@ -1644,7 +1645,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'karla', text: 'Hallo Soest! Beim Bördetag war Adam über drei Stunden euer Heimatfernsehen.' },
   ],
   Solingen: [
-    { voice: 'kassandra', text: 'Störungsmeldung aus Solingen: Der Brunnen ist ausgelaufen. Das Loch ist auch ausgelaufen.' },
+    { voice: 'kassandra', text: 'Störungsmeldung aus Solingen: Der Brunnen war ausgelaufen. Das Loch war auch ausgelaufen.' },
     { voice: 'william', text: 'Vögelchen! Komm mal wieder her! Wirst du wohl herfliegen! Grüße nach Solingen!' },
     { voice: 'karla', text: 'Hallo Solingen! Drei Kekse für eine Zugfahrt mit Maske. Das ist ein fairer Preis.' },
   ],
@@ -1930,7 +1931,7 @@ export const ORT_DURCHSAGEN = {
   ],
   Wilhelmshaven: [
     { voice: 'kassandra', text: 'Fahrplanauskunft Wilhelmshaven: Der Bus hat zu. Bitte nehmen Sie einen anderen.' },
-    { voice: 'william', text: 'Schöner Brunnen! Aber aus! Aus! Aus! Grüße nach Wilhelmshaven!' },
+    { voice: 'william', text: 'Schöner Brunnen! War aber aus! Aus! Aus! Grüße nach Wilhelmshaven!' },
     { voice: 'karla', text: 'Moin Wilhelmshaven! Gewählt wurde damals der Jadebusen. Ihr wart die Stadt daneben.' },
     { voice: 'weronika', text: 'Schätzfrage in Wilhelmshaven. Wie viele Menschen begegnen uns gleich? Mein Tipp: minus einer.' },
   ],

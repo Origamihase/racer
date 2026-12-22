@@ -26,7 +26,7 @@ import { vorOrt } from '../../ortsform.js';
 import { rubrikFor, ANTWORT_T, INTERVIEW, WUNSCHBRUNNEN, SPORT, WUENSCHE, WUNSCH } from '../rubriken.js';
 import { meter, wertungFor, WERTUNG_CHAT } from '../wertung.js';
 import { EROEFFNUNG, FRAGE, FRAGE_ANTEIL, ANTWORT_CHAT, KAMERA, RUF_FRUEH } from '../eroeffnung.js';
-import { ZUSTAND_TEXTE } from '../zustand.js';
+import { ZUSTAND_TEXTE, zustandChat } from '../zustand.js';
 import { FINALE, FINALE_AT, ERZAEHLUNG, FINALE_GRUSS, FINALE_CHAT, FINALE_LACHEN, LACHEN_NACH, FINALE_OMI, isFinale, sucheZeile, visT } from '../finale.js';
 
 /**
@@ -1367,7 +1367,7 @@ export class ZielPart {
         }
         const Z = ZUSTAND_TEXTE[tv.zustand];
         if (Z) {
-          const line = fuelle(this.tvFresh(Z.chat, R, (this.tvChatSeen ??= [])), T || {}, tv.n);
+          const line = fuelle(this.tvFresh(zustandChat(tv.zustand, tv.name), R, (this.tvChatSeen ??= [])), T || {}, tv.n);
           this.later(1.2 + R(), () => this.chat(line, viewerNameAt(Math.floor(R() * 9973))));
           if (tv.debate) this.later(3.2, () => this.chat(this.chatLine(BRUNNEN_DEBATTE[tv.debate])));
           return;
