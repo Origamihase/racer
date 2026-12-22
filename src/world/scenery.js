@@ -318,7 +318,7 @@ export class Scenery {
       glassBlue: W.std({ color: 0x5f7fa3, metalness: 0.8, roughness: 0.15, envMapIntensity: 1.2 }),
     };
     this.mats.grass.color = GRASS_TINT;
-    this.mats.field = W.lambert({ map: fieldTexture(), vertexColors: true, side: THREE.DoubleSide, ...LAYER.patch });
+    this.mats.field = W.lambert({ map: fieldTexture(), vertexColors: true, side: THREE.DoubleSide, ...LAYER.feld });
     // Gebiete anderer Straßen (Keil an Knotenpunkten, vor dem Anfang und hinter dem Ende der Autobahn) bleiben frei
     // (setzt die Welt). keepOut(x, s, fahrbahn) → true: dort steht nichts (fahrbahn: ein Stück auf der Fahrbahn, es
     // braucht nur sie) · noCross(s0, s1) → true: keine Brücken, Schilderbrücken und Lärmschutzwände in diesem Stück.

@@ -20,8 +20,13 @@ const TILE = 7; // Meter je Texturkachel
 export const STENCIL_BACK = 1;
 const BACK = { stencilWrite: true, stencilRef: STENCIL_BACK, stencilZPass: THREE.ReplaceStencilOp };
 // Schichten (Polygon-Offset): Boden ganz unten, darüber Bankette, Flicken, Asphalt, Markierungen (siehe roadkit.js)
+// feld: die Äcker der Autobahn (scenery.js), auf Höhe des Bodens. Sie laufen unter den Rampen der Ausfahrten durch und
+// liegen deshalb hinter deren Banketten: Mit dem Versatz der Flicken schienen sie ab gut 20 m Entfernung durch den
+// Grasstreifen, der nur 2 cm höher liegt, und die Grenze zwischen Gras und Korn wanderte vor dem Wagen her (Code-Audit 11,
+// R62-L14, 22.12.2026)
 export const LAYER = {
   ground: { polygonOffset: true, polygonOffsetFactor: 4, polygonOffsetUnits: 8, ...BACK },
+  feld: { polygonOffset: true, polygonOffsetFactor: 2.5, polygonOffsetUnits: 5, ...BACK },
   verge: { polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4, ...BACK },
   patch: { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2, ...BACK },
   under: { polygonOffset: true, polygonOffsetFactor: 0.5, polygonOffsetUnits: 1, ...BACK },

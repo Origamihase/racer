@@ -12,13 +12,21 @@
 //  3. Jede Tafel hat einen Rücken (R62-L11): Ein Bild auf einem Rechteck ist nur von vorn zu sehen. Bis zum 22.12.2026
 //     stand hinter den Namen der Flüsse, den Tempo- und Baustellenschildern, den Kilometertafeln und der BrunnenTV-Tafel
 //     nur der Pfosten: im Spiegel, und bei den Flussnamen der Gegenrichtung auch vorn, sah man ein Schild ohne Tafel.
+//  4. Nichts scheint durch den Rasen (R62-L13 und L14): Bankette und Böschungen sind mit Tiefenversatz gezeichnet
+//     (xxl/ground.js LAYER), damit Asphalt und Markierungen sicher darauf liegen. Eine Fläche knapp darunter mit weniger
+//     Versatz gewinnt deshalb in der Ferne. So zeigte sich der Sockel der Brückenpfeiler als grauer Splitter in der
+//     Böschung, und an Ausfahrten wich das Bankett der Rampe ab gut 20 m Entfernung dem Acker darunter.
 //   node tools/vorderseiten-test.mjs
 import { makeWorld, THREE, G } from './lib/xxlwelt.mjs';
 
 const { autoTarget } = await import('../src/world/xxl/world.js');
+const { LAYER } = await import('../src/world/xxl/ground.js');
 
 // So nah hinter dem Bild (m) muss etwas liegen: ein Blech, eine Hauswand, die Karosserie
 const RUECKEN = 0.35;
+// So viel Fläche (m²) darf unter einem Rasen durchscheinen, und so tief (m) reicht sein Versatz: Bei f Bildpunkten
+// Brennweite liegt er in r Metern Entfernung je Stufe r / f Meter tiefer (1080 Zeilen, 60 m)
+const RASEN = { tief: 0.06, flaeche: 0.3, voraus: 150 };
 // m² je Netz. wasser: Fernfassungen der Brunnen, dort hat ein Strahl drei Seiten mit runden Normalen (bis 0,38 gemessen)
 const ERLAUBT = { fest: 0.1, wasser: 0.6 };
 // [Start, Ziel, erst ohne Bild bis in einen Abschnitt dieser Art, dann so viele Sprünge, Meter je Sprung]
@@ -143,6 +151,63 @@ function offen(o) {
   return n;
 }
 
+const versatz = (o) => (o.material.polygonOffset ? o.material.polygonOffsetFactor : 0);
+const FELD = 5; // Raster der Rasenflächen (m)
+/**
+ * Was unter den Rasenflächen von wurzel durchscheint, je Paar von Netzen: Map „unten unter oben“ → { flaeche (m²), wo }.
+ * Es zählen Dreiecke, die nach oben schauen und ganz unter dem Rasen liegen, höchstens so tief wie sein Versatz reicht.
+ * Rasen unter Rasen sieht man nicht: wiese sind die Stoffe, die ohne Versatz so aussehen (die Böschungen der Flüsse).
+ */
+function durchschein(wurzel, wiese = []) {
+  const rasen = new Map();
+  const drei = (o, tu) => {
+    const { position: P } = o.geometry.attributes;
+    const I = o.geometry.index;
+    const { start, count } = o.geometry.drawRange;
+    for (let i = start; i + 2 < Math.min(start + count, (I ?? P).count); i += 3) {
+      const e = [0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(P, I ? I.getX(i + k) : i + k).applyMatrix4(o.matrixWorld));
+      if (Math.max(...e.map((q) => q.z)) < -RASEN.voraus || Math.min(...e.map((q) => q.z)) > 10) continue;
+      const n = new THREE.Vector3().crossVectors(B.subVectors(e[1], e[0]), C.subVectors(e[2], e[0]));
+      const flaeche = n.length() / 2;
+      if (flaeche > 1e-3 && (n.divideScalar(2 * flaeche), n.y > 0.3)) tu(e, n, flaeche);
+    }
+  };
+  const flach = (o) => o.isMesh && !o.isInstancedMesh && !Array.isArray(o.material) && !o.material.transparent && o.geometry.attributes.position && o.name !== 'XXL-Boden';
+  const alle = [];
+  wurzel.traverseVisible((o) => flach(o) && alle.push(o));
+  for (const o of alle) {
+    if (versatz(o) < 2) continue;
+    drei(o, (e, n) => {
+      const [x, z] = ['x', 'z'].map((a) => [Math.min(...e.map((q) => q[a])), Math.max(...e.map((q) => q[a]))].map((v) => Math.floor(v / FELD)));
+      for (let a = x[0]; a <= x[1]; a++) for (let b = z[0]; b <= z[1]; b++) {
+        const key = `${a},${b}`;
+        if (!rasen.has(key)) rasen.set(key, []);
+        rasen.get(key).push({ o, e, n });
+      }
+    });
+  }
+  const aus = new Map();
+  const seite = (p, q, m) => (q.x - p.x) * (m.z - p.z) - (q.z - p.z) * (m.x - p.x);
+  for (const o of alle) {
+    if (versatz(o) >= 2 || wiese.includes(o.material)) continue;
+    drei(o, (e, _, flaeche) => {
+      const m = N.copy(e[0]).add(e[1]).add(e[2]).divideScalar(3);
+      for (const r of rasen.get(`${Math.floor(m.x / FELD)},${Math.floor(m.z / FELD)}`) ?? []) {
+        const tief = (versatz(r.o) - versatz(o)) * RASEN.tief;
+        const s = [0, 1, 2].map((k) => Math.sign(seite(r.e[k], r.e[(k + 1) % 3], m)));
+        if (s[0] !== s[1] || s[1] !== s[2]) continue;
+        if (!e.every((q) => { const h = A.subVectors(r.e[0], q).dot(r.n); return h > 0.004 && h < tief; })) continue;
+        const key = `${pfad(o)} unter ${pfad(r.o)}`;
+        const q = aus.get(key) ?? { flaeche: 0, wo: m.toArray().map((v) => v.toFixed(1)).join(' / ') };
+        q.flaeche += flaeche;
+        aus.set(key, q);
+        break;
+      }
+    });
+  }
+  return aus;
+}
+
 // --- Gegenprobe: ein gewendetes und ein richtiges Netz, eine gespiegelte Instanz ---------------------------------------
 {
   const stoff = new THREE.MeshBasicMaterial();
@@ -167,6 +232,21 @@ function offen(o) {
   schild.add(new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateY(Math.PI), stoff));
   schild.updateMatrixWorld(true);
   ok(tafel(bild) && !tafel(pfosten) && ohne === 4 && offen(bild) === 0, `Gegenprobe: ein Schild ohne Blech ist an ${ohne} von 4 Stellen offen, mit Blech an ${offen(bild)}`);
+}
+
+{
+  // eine graue Platte 3 cm unter dem Rasen scheint durch, 30 cm darunter oder mit demselben Versatz nicht
+  const wiese = new THREE.Mesh(new THREE.PlaneGeometry(20, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial(LAYER.verge));
+  const platte = (y, stoff) => {
+    const g = new THREE.Group();
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial(stoff));
+    p.position.set(3, y, -4);
+    g.add(wiese.clone(), p);
+    g.updateMatrixWorld(true);
+    return [...durchschein(g).values()].reduce((q, v) => q + v.flaeche, 0);
+  };
+  const [knapp, tief, gleich] = [platte(-0.03), platte(-0.3), platte(-0.03, LAYER.verge)];
+  ok(Math.abs(knapp - 4) < 1e-6 && tief === 0 && gleich === 0, `Gegenprobe: unter dem Rasen scheinen ${knapp} m² durch (3 cm tief), ${tief} (30 cm), ${gleich} (gleicher Versatz)`);
 }
 
 // --- Die Fahrten ---------------------------------------------------------------------------------------------------------
@@ -230,6 +310,7 @@ for (const [start, ziel, bis, spruenge, meter] of FAHRTEN) {
     arten[xxl.trip.section.kind] = (arten[xxl.trip.section.kind] ?? 0) + 1;
     pruefe(`${start} → ${ziel} bei ${(welt.p.s / 1000).toFixed(1)} km`);
     pruefeTafeln(welt.scene, `${start} → ${ziel} bei ${(welt.p.s / 1000).toFixed(1)} km`);
+    for (const [was, { flaeche, wo }] of durchschein(welt.scene, [xxl.bridges.bankMat, xxl.bridges.plugMat])) ok(flaeche <= RASEN.flaeche, `${start} → ${ziel} bei ${(welt.p.s / 1000).toFixed(1)} km: ${flaeche.toFixed(1)} m² scheinen durch den Rasen, ${was}, zuerst bei ${wo}`);
   }
 }
 ok(zahl.netze > 2000 && zahl.tafeln > 80 && ['stadt', 'zub', 'ab', 'land', 'ramp', 'conn', 'park', 'term'].every((a) => arten[a]), `zu wenig gesehen: ${zahl.netze} Netze, ${zahl.tafeln} Tafeln, Abschnitte ${JSON.stringify(arten)}`);
