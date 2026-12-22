@@ -60,6 +60,11 @@ const REGELN = [
     muster: /\bich bin ein Kind\b/i,
   },
   {
+    name: 'Kein berichtigter Hörfehler kommt zurück',
+    warum: 'Zweites Lesen der Transkripte, 22.12.: So stand es in Archiv und Spiel, gesagt wurde in beiden Abschriften etwas anderes („weltweit der Flauschigkeit“, „Nee, Deutsche Autobahn“, „dass hier eskaliert wird“, „falsche Bude“ …), oder es sprach nicht Adam',
+    muster: /weltweit der Flüssigkeit|Autobahn ist ein Gott|aber 2\.?000 Autos|dass deeskaliert wird|Limousine Zwetschgen|Gummiband Country|Betrug, falscher Brunnen|Hallo hundert Leute|ich bin ein Unbekannter|Ein Kilo Gummibärchen|vernünftig auf Schienen|der tackert sich ein|Uhr auch einen Wecker|von dem Song Kiss“|Das ist Berg\.|wie ein Kinderclown|Adams erster Urlaub|Splash war Adam|Kinder schätzen Adam auf|Mate-Tee\? „ich liebe|Klopf, klopf und tschüss/i,
+  },
+  {
     name: 'Kein Satz mit traurigem Doppelsinn',
     warum: 'Tribut-Ton: Harmlos gemeinte Sätze lesen sich seit Oktober 2026 anders – „soll im Spieleparadies abgeholt werden“, „geht nicht in das Licht“, die Mama, die nicht mehr am Bahnhof wartet (Durchsicht der Ortstexte, 22.12.)',
     muster: /\b(?:ins|ans|in das) Licht\b|Adam[^.!?]*\bim \S*paradies|paradies[^.!?]*\babgeholt|(?:Mama|Mutter)[^.!?]*\bwartet\b[^.!?]*\b(?:nicht|umsonst|vergeblich)\b|\bKörper liegt\b|Adam[^!?]*\b(?:kippt um|(?:bricht|klappt|sackt) zusammen)\b|Adam.*[🧟🪦💀]|\bim Himmel\b|\bvon oben zu\b|\bletzte (?:Reise|Ruhe)\b/iu,
@@ -137,6 +142,15 @@ for (const r of REGELN) {
 }
 
 // Gegenprobe: Jede Regel schlägt an ihren Beispielen an (ein Muster mit Tippfehler fände nie etwas und bliebe grün)
+const HOERFEHLER = [
+  'Schluck Wasser? „Wir huldigen in Gemeinschaft weltweit der Flüssigkeit“ 💧',
+  '[ab] „Die deutsche Autobahn ist ein Gott“ 🙏',
+  'Wolfsburg laut Adam: Mikrostaat „mit nur zwei Einwohnern, aber 2000 Autos“ 🚗',
+  '„Habt ihr nicht damit gerechnet, dass deeskaliert wird?“ 😌',
+  'Oktoberfest 2017: keine Fontäne, kein Licht. „Betrug, falscher Brunnen“ ⛲',
+  'Kissimmee, „bekannt von dem Song Kiss“. Na klar, Adam 😂',
+  'Adams erster Urlaub war „ziemlich langweilig“. Diese Strecke auch 😴',
+];
 const DOPPELSINN = [
   'Der kleine Adam möchte im Spieleparadies von Bocholt abgeholt werden.',
   'Hier war Adam schon als Kind, im Blumenparadies 🌷',
@@ -180,7 +194,7 @@ const HEUTE_TRAURIG = [
   '[lange] Fühlt sich an wie „der längste Winter meines Lebens“. Sagt Adam alle zwei Stunden 🥶',
   '[studio] Das Sprachstudio übt schon. Adam macht weiter, „bis KI mich komplett ersetzt“ 🤖',
 ];
-const BEISPIELE = ['Malte grüßt', 'NOMI sagt', 'das Plüschtier', 'Frau Leber sagt', 'der Zukunftsadam', 'Herzinfarkt-TV', 'Achtung, Achtung, ich bin ein Kind! Grüße nach Mainz!', DOPPELSINN, ABSCHIED, HEUTE_TRAURIG, 'Herr Maaßen', 'bei eBay', 'Turbo-Tina sagt', 'Dagegen zahlen', 'Größte Spende', 'Hallo undefined!', ['Raid von Zarbex', 'ZABEX IST DA', 'Knossis Raid', 'MontanaBlack bietet']];
+const BEISPIELE = ['Malte grüßt', 'NOMI sagt', 'das Plüschtier', 'Frau Leber sagt', 'der Zukunftsadam', 'Herzinfarkt-TV', 'Achtung, Achtung, ich bin ein Kind! Grüße nach Mainz!', HOERFEHLER, DOPPELSINN, ABSCHIED, HEUTE_TRAURIG, 'Herr Maaßen', 'bei eBay', 'Turbo-Tina sagt', 'Dagegen zahlen', 'Größte Spende', 'Hallo undefined!', ['Raid von Zarbex', 'ZABEX IST DA', 'Knossis Raid', 'MontanaBlack bietet']];
 REGELN.forEach((r, i) => {
   for (const text of [].concat(BEISPIELE[i])) ok(r.muster.test(text) && !(r.ausser && r.ausser({ text })), `Regel „${r.name}“ erkennt ihr eigenes Beispiel nicht: ${text}`);
 });

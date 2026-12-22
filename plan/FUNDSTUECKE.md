@@ -59,7 +59,7 @@ Etwa alle zehn Minuten schenkt jemand Mini Adam eine. Was drin war, steht am Ran
 | ein Blechschild »VIP Lounge« 😎 | Das hat Adam damals nur gekauft, weil der Chat es wollte 😎 |  | [Wiki: 13.03.2022 Auf dem Flohmarkt](https://skylinetv.live/wiki/index.php?title=13.03.2022_Auf_dem_Flohmarkt) |
 | ein Massagegerät in Autoform 🚗 | Mit Massagerollen statt Rädern 😂 |  | [Wiki: 13.03.2022 Auf dem Flohmarkt](https://skylinetv.live/wiki/index.php?title=13.03.2022_Auf_dem_Flohmarkt) |
 | eine Flachfeile 🔧 | Die hat Adam mal heimlich auf einen fremden Flohmarktstand gelegt. Hat keiner gemerkt 😂 | Für 1,50 € gekauft, „in künstlich gehobenem Deutsch“. Dann legte er sie heimlich auf den Stand einer Verkäuferin, die gerade zusammenpackte, und sie packte sie einfach mit ein. | [Wiki: 20.02.2022 Auf dem Flohmarkt](https://skylinetv.live/wiki/index.php?title=20.02.2022_Auf_dem_Flohmarkt) |
-| eine Klorolle 🧻 | Herzlichen Glückwunsch! Wie damals beim Klorollen-Spiel 🧻 | Wer beim Klorollen-Spiel gewann, bekam eine geschenkt, dazu das Geld. | [LIVE-Highlights \| Erfurt \| 6.4.17 \| Frühlingsfest und Tom von Zentrum TV, 1:07](https://youtu.be/w1QhkSRIuxc?t=67) |
+| eine Klorolle 🧻 | Herzlichen Glückwunsch! Wie damals beim Klorollen-Spiel 🧻 | Das Klorollen-Spiel ging verloren, Adam zahlte 40 Euro und fragte: „Darf ich Ihnen eine Klorolle schenken?“ | [LIVE-Highlights \| Erfurt \| 6.4.17 \| Frühlingsfest und Tom von Zentrum TV, 1:07](https://youtu.be/w1QhkSRIuxc?t=67) |
 | ein völlig kaputter Schirm ☂️ | Adam: „Falls du möchtest, dann kannst du dich schützen“ 😂 |  | [Graz mit Shakegirl und Georg \| 14.9.17 \| Aufzeichnung mit Shakegirls Kameraperspektive, 3:17:48](https://youtu.be/8L9Rw61VUUk?t=11868) |
 
 ## Nach dem Auspacken (7)

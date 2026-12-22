@@ -1356,7 +1356,7 @@ export const STUDIO = {
       blech: ['Die machen sich Sorgen um den Lack.', 'Die Rempler haben sie erschreckt.', 'Sie wünschen sich etwas mehr Abstand zu den anderen.'],
       langsam: ['Sie gähnen und wollen Tempo.', 'Jemand fragt, ob die Handbremse noch angezogen ist.', 'Ein bisschen mehr Strom, wünschen sie sich.',
         // belegt: wJGwctgE_lU (Social Eating 2017) 1:29:08: Der Chat schreibt alle 30 Sekunden „jetzt eskalier mal“ ·
-        // GRBA3CXbrhk (Koblenz 31.05.2018) 2:12:50 „fahren die mit Blaulicht 20 km/h zum Einsatz?“ · coOu_iPZ6xQ (Sülze
+        // GRBA3CXbrhk (Koblenz 31.05.2018) 2:12:50 „was machen Sie denn da mit dem Blaulicht, fahren damit … mit 20 km/h dann zum Einsatz?“ · coOu_iPZ6xQ (Sülze
         // 16.08.2018) 13:45 „der Stein soll an einem Schneckenrennen teilnehmen – der Stein wird gewinnen“ · yrzjiFv1ucU
         // (Elend 28.12.2017) 10:30: die Dampflok „mit ihren 2 km/h“ · XuR-yL3Ily0 (Malta) 4:02:09 „Vorhin hat jemand
         // geschrieben: langweiligster Stream ever“ und 59:18 „ich würde dir empfehlen, dass du die Zusammenfassung anguckst“

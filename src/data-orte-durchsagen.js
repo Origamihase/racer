@@ -1820,7 +1820,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'weronika', text: 'Vancouver, euer Briefkasten hatte da wohl seine rebellische Phase.' },
     { voice: 'kassandra', text: 'Die Zeitansage: In Vancouver geht die Dampfuhr falsch. Bitte pünktlich zu spät kommen.' },
     { voice: 'kevin', text: 'Ein Hüpfkästchen in Vancouver! Adam hat das nie verstanden! Ich zeig euch das!' },
-    { voice: 'karla', text: 'Hello Vancouver! Klopf, klopf und tschüss, tschüss, tschüss. Mehr Deutsch braucht ihr nicht.' },
+    { voice: 'karla', text: 'Hello Vancouver! Tschüss, tschüss, tschüss. Mehr Deutsch braucht ihr nicht.' },
   ],
   Vatikanstadt: [
     { voice: 'karla', text: 'Ciao Vatikanstadt! Ein bisschen unseriös, aber mit Liebe gemacht. Das ist SkylineTV LIVE.' },

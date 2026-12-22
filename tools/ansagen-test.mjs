@@ -826,7 +826,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
     'Woher man Adam kennt? „Ich bin der Notar, der nie im Bild ist.“ 😂',
     '[lange] „So langsam komme ich an meine Grenzen, aber für euch ziehe ich weiter durch“ 💪',
     '[steht ort] „Hier wird nicht grün …“ Und der Chat verliert langsam die Geduld 🚦',
-    'Schneller! Adam guckt eh alles in 1,5-fach, „normale Menschen reden viel zu langsam“ ⏩',
+    'Schneller! Adam guckt eh alles in 1,5-fach. Danach reden ihm normale Menschen viel zu langsam ⏩',
     'Mehr Tempo! Adam lief 2017 im Regen 100 m in rund 13,79 s, das geht doch 🏃',
     '[land] Nur Landstraße? Adam behauptete mal: „Es gibt gar keine Autobahn ins Saarland“ 😂',
     // (data-orte-durchsagen.js: der Brunnen heißt so)
