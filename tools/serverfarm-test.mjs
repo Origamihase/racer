@@ -191,7 +191,7 @@ const zeilen = new Map();
     [47, 3.1, 6.3], [60, 9.7, 4.1],
   ];
   const ziele = [[-22, 2, -9], [-13, 6, -9], [-8, 2.5, -7], [1.7, 6.5, -4], [6, 1.5, -2.4], [14.7, 3, -2.4], [23, 6, -5]];
-  const licht = FARM_LEBEN.takte.flatMap((_, i) => flaechen(kit.geo('msSfLicht' + i, false)));
+  const licht = FARM_LEBEN.takte.flatMap((_, i) => ruht('msSfLicht' + i, FARM_LEBEN.lichter));
   for (const [form, T] of [['nah', [...nah, ...licht, ...luefter, ...loeffel, ...tier, ...leute.flat()]], ['fern', fern]]) {
     const am = { flimmert: { n: 0 }, hohl: { n: 0 } };
     let blicke = 0;

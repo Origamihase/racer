@@ -356,7 +356,7 @@ function serverfarm(core, it, { geo }, padBounds) {
   const luefter = teil('msSfLuefter', FARM_LEBEN.luefter);
   const loeffel = teil('msSfLoeffel', FARM_LEBEN.topf);
   const tier = teil('msSfHoernchen', FARM_LEBEN.hoernchen);
-  const lichter = FARM_LEBEN.takte.map((_, i) => teil('msSfLicht' + i));
+  const lichter = FARM_LEBEN.takte.map((_, i) => teil('msSfLicht' + i, FARM_LEBEN.lichter));
   g.userData.update = (t, carU) => {
     const weg = carU === undefined ? 40 : -it.z - carU;
     g.visible = Math.abs(weg) < FARM_LEBEN.sicht;
