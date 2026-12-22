@@ -1064,7 +1064,8 @@ export function hinterhaus(b, p) {
     hTop = H + rh;
   } else {
     // flach: Attika mit Abdeckung (oben die Dachfläche), ein Aufbau für die Silhouette
-    F.box(0, H + par, -d / 2, w + 0.16, 0.15, d + 0.16, mix(PAL.stone, 0x8d8a86, 0.5), { skip: 'kb', g: [0.92, 1.02] });
+    // (mit Unterseite: Sie steht 8 cm vor, und darunter schien der Himmel als feine Linie über der Wand durch)
+    F.box(0, H + par, -d / 2, w + 0.16, 0.15, d + 0.16, mix(PAL.stone, 0x8d8a86, 0.5), { skip: 'k', g: [0.92, 1.02] });
     hTop = H + par + 0.15;
     if (p.aufbau !== false) {
       const ah = p.aufbau ?? 2.4;

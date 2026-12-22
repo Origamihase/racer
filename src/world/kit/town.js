@@ -244,8 +244,8 @@ defs.busShelter = {
     // Haltestellenschild
     const sx = w / 2 + 0.75;
     F.cyl(sx, 0.08, -0.3, 0.045, 0.045, 2.9, PAL.steel, { seg: 6 });
-    for (const s of [0, Math.PI]) b.at(sx, 0, -0.3, s, () => G.sign(0, 2.35, 0.03, 0.62, 'y:bus'));
-    G.box(sx, 2.33, -0.3, 0.66, 0.66, 0.05, PAL.frame, { skip: 'fk' });
+    for (const s of [0, Math.PI]) b.at(sx, 0, -0.3, s, () => G.sign(0, 2.35, 0.025, 0.62, 'y:bus'));
+    G.box(sx, 2.35, -0.3, 0.62, 0.62, 0.05, PAL.frame, { skip: 'fk' }); // (die Schilder schließen den Kasten vorn und hinten)
     return { w: w + 1.4, d: d + 0.6, h: 3.1 };
   },
 };
@@ -630,8 +630,9 @@ defs.hotel = {
     // Dachschrift und Fahnen
     b.at(0, 0, -0.9, 0, () => {
       for (const s of [-1, 1]) F.cyl(s * 2.2, H + 2.5, 0, 0.05, 0.05, 1.0, PAL.darkMetal, { seg: 5 });
-      G.box(0, H + 3.45, 0, 5.4, 1.4, 0.12, CITY.ink, { skip: 'f' });
-      G.sign(0, H + 3.5, 0.065, 5.2, 's:hotel');
+      // (Kasten so groß wie das Schild, das ihn vorn schließt: Ringsum größer blieb eine Lücke, durch die der Himmel schien)
+      const sh = G.sign(0, H + 3.5, 0.06, 5.2, 's:hotel');
+      G.box(0, H + 3.5, 0, 5.2, sh, 0.12, CITY.ink, { skip: 'f' });
     });
     if (near) for (const s of [-1, 1]) b.xf([s * 5, 3.9, 0.1], [0.6, 0, 0], 1, () => flag(b, 0, 0, 0, 2.4, s > 0 ? FLAG.pink : FLAG.mint, 1.1));
     return { ...info, h: H + 5, over: 2.2 };
@@ -830,8 +831,8 @@ defs.deptStore = {
     const H = info.eaves;
     b.at(0, 0, -1.2, 0, () => {
       for (const s of [-1, 1]) F.cyl(s * 4.2, H, 0, 0.07, 0.07, 1.4, PAL.darkMetal, { seg: 5 });
-      G.box(0, H + 1.3, 0, 10.4, 2.6, 0.16, CITY.ink, { skip: 'f' });
-      G.sign(0, H + 1.4, 0.085, 10, 's:kaufhaus');
+      const sh = G.sign(0, H + 1.4, 0.08, 10, 's:kaufhaus'); // (schließt den Kasten vorn, wie am Hotel)
+      G.box(0, H + 1.4, 0, 10, sh, 0.16, CITY.ink, { skip: 'f' });
     });
     return { ...info, h: H + 4 };
   },
