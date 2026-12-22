@@ -11,7 +11,7 @@ import { addEpisode, albumOf, suche } from '../album.js';
 import { episodeMemory } from '../gedaechtnis.js';
 import { places } from '../../map/graph.js';
 import { TAKT, taktFenster, FERNZIEL } from '../navi.js';
-import { ZWISCHEN, ZWISCHEN_TEXT, zwischenOrte, zwischenMehr, zwischenFrei } from '../zwischenstopp.js';
+import { ZWISCHEN, ZWISCHEN_TEXT, zwischenOrte, zwischenUmweg } from '../zwischenstopp.js';
 import { merkGebot } from '../gluecksrad.js';
 import { DS } from '../durchsagen.js';
 import { SYNC_CODE } from '../synccode.js';
@@ -1919,10 +1919,10 @@ export class ZielPart {
     const rest = Math.min(ZWISCHEN.umweg, this.zwischenRest());
     const zumZiel = trip.whatIf(V.haupt.place, true);
     const opt = V.opt.filter((o) => {
-      if (V.szene && Math.max(0, o.umweg) > this.zwischenRest()) return false;
-      const zum = trip.whatIf(o.t.place, true);
-      const mehr = zum.secs - zumZiel.secs - o.abstand;
-      return !(mehr > 1 && o.umweg + mehr > rest) && zwischenFrei(this.navi, zumZiel, zum);
+      const u = zwischenUmweg(this.navi, V.haupt, o.t, zumZiel);
+      if (!u.frei || (u.secs > rest && (V.szene || u.secs > o.umweg + 1))) return false;
+      o.umweg = u.secs;
+      return true;
     });
     if (opt.length < 2) {
       this.zwVote = null;
@@ -1932,6 +1932,11 @@ export class ZielPart {
       V.opt = opt;
       V.stimmen = opt.map(() => 0);
     }
+    // (die Szene ist damit eingerechnet: Was jetzt ausgerufen wird, passt. Bliebe szene stehen, fiele die Abstimmung bei
+    // der Wahl aus, sobald der Wagen in der halben Minute bis dahin ein paar Sekunden langsamer fährt, als das Navi rechnet
+    // – 22.12.2026, Rüttel 1, Keim 702: „Zwischenstopp fällt aus: keine Zeit mehr“, nachdem der Chat abgestimmt hatte. Eine
+    // Szene während der Abstimmung setzt es wieder, zwischenTick)
+    V.szene = false;
     const [a, b, c] = V.opt.map((o) => o.t.name);
     const text = fillTemplate(ZWISCHEN_TEXT.ruf[V.opt.length > 2 ? 1 : 0], { a, b, c });
     this.voiceUntil = Math.max(this.voiceUntil, this.t + 1.2);
@@ -2032,13 +2037,11 @@ export class ZielPart {
     // vielleicht nicht mehr in ZWISCHEN.takt, so wie zwischenTick es zu Beginn verlangt hat: Dann fällt er aus.
     // Entscheidung des Eigentümers 19.12.2026, auf Code-Audit 11 R26, Frage 2 – R27-G-Antwort-i; bis dahin konnte die
     // Runde so über 20 Minuten dauern)
-    if (!aus && V.szene && Math.max(0, o.umweg) > this.zwischenRest()) aus = 'zeit';
     // (der Umweg, wie die Fahrt jetzt steht: Hat sie seit dem Ruf doch eine Weiterfahrt festgelegt, die vom Brunnen
     // wegführt, ist er länger – dann gilt der längere, für die Zeit der Runde wie für die Frist der Wette; passt er nicht
     // mehr, wie beim Ruf, fällt der Zwischenstopp aus. Code-Audit 11 R39-Z1)
-    const mehr = aus ? 0 : zwischenMehr(nv, V.haupt, o);
-    const umweg = aus ? 0 : o.umweg + mehr;
-    if (!aus && mehr > 1 && umweg > Math.min(ZWISCHEN.umweg, this.zwischenRest())) aus = 'zeit';
+    const umweg = aus ? 0 : zwischenUmweg(nv, V.haupt, o.t).secs;
+    if (!aus && umweg > Math.min(ZWISCHEN.umweg, this.zwischenRest()) && (V.szene || umweg > o.umweg + 1)) aus = 'zeit';
     if (aus) {
       this.ui.toast('🛑 ' + fillTemplate(ZWISCHEN_TEXT.aus, { grund: ZWISCHEN_TEXT.grund[aus] }), 'info', 'zwischen');
       return;
@@ -2051,7 +2054,7 @@ export class ZielPart {
     // angenommen hat, verfällt – R27-G-Antwort-b)
     const fahrt = nv.driveSecs();
     const uhr = fahrt > 0 && Number.isFinite(fahrt) ? nv.clockSecs() / fahrt : 1;
-    this.wetten.zwischenstopp(V.haupt, Math.max(0, umweg), uhr);
+    this.wetten.zwischenstopp(V.haupt, umweg, uhr);
     this.zwischen = { t: o.t, haupt: V.haupt, folge: false, t0: this.t, umweg };
     this.stats.zwischen = (this.stats.zwischen || 0) + 1;
     nv.zwischenZiel(o.t);

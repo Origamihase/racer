@@ -1770,11 +1770,8 @@ export class MapPlanner {
       if (c.kind === 'term') return null;
     }
     this.sure = false;
-    const f = path.frontier;
-    if (trip && f && f.t === 'node') {
-      const pick = trip.pickLeave(f.n, f.via);
-      if (!pick.goal && pick.t && pick.t.type === 'enter' && G.edgeLen(G.deEdge(pick.t.de)) > 0) return this.headStart(pick.t.de);
-    }
+    const pick = trip ? trip.pickNext(path) : null;
+    if (pick && !pick.goal && pick.t && pick.t.type === 'enter' && G.edgeLen(G.deEdge(pick.t.de)) > 0) return this.headStart(pick.t.de);
     return null;
   }
 
