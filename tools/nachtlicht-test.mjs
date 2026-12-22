@@ -413,6 +413,19 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
     ok(!um[0] && !um[1], `${name}: Beim Wechsel zur Nahform gehen ${um[0] / 2} Fenster an und ${um[1] / 2} aus`);
   }
   ok(haeuser > 500, `Nur ${haeuser} Häuser mit hellen Fenstern gefunden`);
+
+  // Die Szenen der SkylineTV-LIVE-Stadt: Dort sitzen die Scheiben auch in Zügen und Kabinen mit runder Front, darum zählt
+  // die helle Fläche. An Bauplatz und Anbau hatten die Rohbauten fern gar kein Fenster: Beim Heranfahren ging das Licht an.
+  const stadt = kits.find(([n]) => n === 'modellstadt')[1];
+  const hell = (g) => [...dreiecke(g?.gloss, 'gloss', true), ...dreiecke(g?.light, 'light')].filter((t) => t.lampe).reduce((a, t) => a + Math.hypot(...kreuz(minus(t.q[1], t.q[0]), minus(t.q[2], t.q[0]))) / 2, 0);
+  let szenen = 0;
+  for (const name of stadt.list()) {
+    const [nah, weit] = [hell(stadt.geo(name)), hell(stadt.geo(name, true))];
+    if (nah + weit < 4) continue; // (einzelne Lämpchen: ab 260 m kleiner als ein Bildpunkt)
+    szenen++;
+    ok(Math.abs(nah - weit) < 0.1 * nah, `${name}: helle Fläche nah ${nah.toFixed(1)} m², fern ${weit.toFixed(1)} m²`);
+  }
+  ok(szenen >= 12, `Nur ${szenen} Szenen der SkylineTV-LIVE-Stadt mit Licht gefunden`);
 }
 
 // --- 5. Verkehr: vorn weiß, hinten rot ---------------------------------------------------------------------------------
