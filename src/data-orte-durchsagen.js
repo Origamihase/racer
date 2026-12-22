@@ -1713,7 +1713,7 @@ export const ORT_DURCHSAGEN = {
   Stuttgart: [
     { voice: 'kassandra', text: 'Entwarnung: In Stuttgart ist jemand blau geworden. Es war nur die Farbkanone.' },
     { voice: 'william', text: 'Mein Ohr! Mein Ohr! Die Farbkanone! Grüße nach Stuttgart!' },
-    { voice: 'karla', text: 'Hallo Stuttgart! Nicht wundern, Mini Adam sieht immer so aus. Er rechnet das ab.' },
+    { voice: 'karla', text: 'Hallo Stuttgart! Nicht wundern, Mini Adam sieht immer so aus. Das ist Arbeit, das rechnet er ab.' },
     { voice: 'weronika', text: 'Hallo Stuttgart. Bei euch wächst der Müll noch an Bäumen. Bitte nicht pflücken.' },
   ],
   'Sisä-Savon seutukunta': [

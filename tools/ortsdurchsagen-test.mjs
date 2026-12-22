@@ -231,7 +231,7 @@ const gleich = (ort, a, b) => gleicheGeschichte(kern(a, ort), kern(b, ort));
       schon.add(k);
       wege++;
       D.used = new Set(gesagt);
-      if (!bietet(key, true, 'nichts').length) leer.push(`${name} nach ${gesagt.map((i) => `„${STAPEL[i].text}“`).join(' und ')}`);
+      if (!bietet(key, true, 'nichts').length) leer.push(`${name} nach ${gesagt.map((i) => `„${STAPEL[i].text}“`).join(' und ') || 'keiner einzigen'}`);
       const weg = new Set([...bietet(key, false, 'alles'), ...bietet(key, false, 'nichts')]);
       for (const i of weg) weiter([...gesagt, i]);
     };
