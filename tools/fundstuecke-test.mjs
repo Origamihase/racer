@@ -12,7 +12,7 @@ import { anlaesse, quellenFehler } from './lib/quellen.mjs';
 import { DATEI, LISTEN, tabelle } from './lib/fundstuecke-liste.mjs';
 import { BRUNNEN_MEGAFON, GAGS, MEGAFON_WUENSCHE } from '../src/data.js';
 import * as daten from '../src/data-funde.js';
-import { MARKT_CHAT, MARKT_CHAT_ALLE, MARKT_KAUF, MARKT_ORTE } from '../src/data-weihnachtsmarkt.js';
+import { MARKT_CHAT, MARKT_CHAT_ALLE, MARKT_KAUF, MARKT_ORTE, OHNE_MARKT } from '../src/data-weihnachtsmarkt.js';
 import { MITLEID, MYSTERY, PAKET, StreamGags } from '../src/game/gags.js';
 import { places } from '../src/map/graph.js';
 import { fmtCent } from '../src/util.js';
@@ -68,7 +68,7 @@ const zeichen = (t) => [...t].length;
     ok(LAEDEN[e.laden], `„${e.t}“: Den Laden ${e.laden} gibt es nicht`);
     // (auf dem Weihnachtsmarkt ist belegt, was es kostete, bis zum Elch für 15 €)
     ok(e.preis === undefined || (e.preis > 0 && e.preis <= (e.ort ? 15 : LAEDEN[e.laden][1][1]) && Number.isInteger(e.preis * 100)), `„${e.t}“ kostet ${e.preis} €`);
-    ok(e.laden === 'weihnachtsmarkt' ? MARKT_ORTE[e.ort] : e.ort === undefined, `„${e.t}“: In ${e.ort} steht kein Weihnachtsmarkt`);
+    ok(e.laden === 'weihnachtsmarkt' ? MARKT_ORTE[e.ort] || OHNE_MARKT.includes(e.ort) : e.ort === undefined, `„${e.t}“: In ${e.ort} war Adam auf keinem Weihnachtsmarkt`);
   }
   for (const [laden, [wo, [lo, hi]]] of Object.entries(LAEDEN)) {
     const n = EINKAEUFE.filter((e) => e.laden === laden).length;
@@ -199,9 +199,9 @@ try {
   }
 
   // die Läden: jeder mit seinem eigenen Stapel. Auf dem Weihnachtsmarkt einmal in Köln, wo Adam nichts gekauft hat (dort
-  // kommt alles), und in jedem Ort, in dem er etwas gekauft hat (dort kommt nur das)
-  const vonDort = [...new Set(EINKAEUFE.filter((e) => e.ort).map((e) => e.ort))];
-  ok(vonDort.length === 13 && !vonDort.includes('Köln'), `Einkäufe von ${vonDort.length} Weihnachtsmärkten: ${vonDort}`);
+  // kommt alles), und in jedem Ort, in dem er etwas gekauft hat (dort kommt nur das; ohne die Orte aus OHNE_MARKT)
+  const vonDort = [...new Set(EINKAEUFE.filter((e) => MARKT_ORTE[e.ort]).map((e) => e.ort))];
+  ok(vonDort.length === 11 && !vonDort.includes('Köln'), `Einkäufe von ${vonDort.length} Weihnachtsmärkten: ${vonDort}`);
   for (const [laden, [wo, [lo, hi]], ort] of [...Object.entries(LAEDEN), ...['Köln', ...vonDort].map((o) => ['weihnachtsmarkt', LAEDEN.weihnachtsmarkt, o])]) {
     const dinge = EINKAEUFE.filter((e) => e.laden === laden && (!vonDort.includes(ort) || e.ort === ort));
     const danachAlle = laden === 'weihnachtsmarkt' ? MARKT_KAUF : GAGS.mitleid.chat;
