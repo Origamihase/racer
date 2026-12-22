@@ -39,10 +39,10 @@ function farbe(t, q) {
 }
 
 /**
- * Ein Blick vom Auge o auf das Ziel, w × w Bildpunkte: { flaeche, flimmert, hohl, wo } in Bildpunkten eines Bildschirms mit
+ * Ein Blick vom Auge o auf das Ziel, w × w Bildpunkte: { flaeche, flimmert, liegend, hohl, wo } in Bildpunkten eines Bildschirms mit
  * 1080 Zeilen und 60 Grad. flimmert: Die beiden vordersten Flächen liegen in derselben Ebene (bis 0,3 mm) und haben
- * verschiedene Farben. hohl: Vorn liegt eine Rückseite (die das Spiel nicht zeichnet) und die nächste
- * gezeichnete Fläche mehr als 5 cm dahinter.
+ * verschiedene Farben; liegend: davon auf waagerechten Flächen (Sockel, Stufen, Schwellen). hohl: Vorn liegt eine
+ * Rückseite (die das Spiel nicht zeichnet) und die nächste gezeichnete Fläche mehr als 5 cm dahinter.
  */
 export function blick(tris, o, ziel, fov, w) {
   const f = sub(ziel, o);
@@ -94,7 +94,7 @@ export function blick(tris, o, ziel, fov, w) {
       }
     }
   }
-  const out = { flimmert: 0, hohl: 0, flaeche: 0, wo: '' };
+  const out = { flimmert: 0, liegend: 0, hohl: 0, flaeche: 0, wo: '' };
   const gross = (540 / Math.tan(Math.PI / 6) / S) ** 2;
   for (let k = 0; k < w * w; k++) {
     const dx = ((k % w) + 0.5 - w / 2) / S;
@@ -111,6 +111,7 @@ export function blick(tris, o, ziel, fov, w) {
     const [fa, fb] = [farbe(a, q), farbe(b, q)];
     if (Math.max(...fa.map((v, j) => Math.abs(v - fb[j]))) < 0.06) continue;
     out.flimmert += gross;
+    if (a.n[1] > 0.9) out.liegend += gross;
     out.wo = q.map((v) => v.toFixed(1)).join(' / ');
   }
   return out;

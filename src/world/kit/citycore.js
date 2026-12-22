@@ -1391,7 +1391,24 @@ class Part {
     }
     if (o.sides !== false) {
       const crease = o.crease ?? 0.8;
-      for (const loop of [outer, ...holes]) {
+      // Reicht ein Loch bis an den Rand der Wand (ein Tor bis zum Boden), ist sie dort offen, ohne Schwelle und ohne
+      // Unterseite: Die Schwelle läge in der Ebene dessen, worauf die Wand steht, und flimmerte mit ihm.
+      const rand = [...outer];
+      const offen = new Set();
+      const auf = (a, b, r) => {
+        const [ex, ey, x, y] = [b[0] - a[0], b[1] - a[1], r[0] - a[0], r[1] - a[1]];
+        const l = Math.hypot(ex, ey) || 1;
+        const t = (ex * x + ey * y) / l;
+        return Math.abs(ex * y - ey * x) < 1e-4 * l && t > -1e-4 && t < l + 1e-4;
+      };
+      for (const h of holes) h.forEach((p, i) => {
+        const q = h[(i + 1) % h.length];
+        const k = rand.findIndex((a, j) => auf(a, rand[(j + 1) % rand.length], p) && auf(a, rand[(j + 1) % rand.length], q));
+        if (k < 0) return;
+        rand.splice(k + 1, 0, q, p);
+        offen.add(p);
+      });
+      for (const loop of [rand, ...holes]) {
         const n = loop.length;
         const en = [];
         for (let i = 0; i < n; i++) {
@@ -1409,6 +1426,7 @@ class Part {
         for (let i = 0; i < n; i++) {
           const p = loop[i];
           const q = loop[(i + 1) % n];
+          if (offen.has(loop === rand ? q : p)) continue;
           if (o.down !== undefined && en[i][1] < -0.5) {
             // Untersicht (z. B. unter dem Dachüberstand) in eigener, heller Farbe
             const base = D.length / 3;

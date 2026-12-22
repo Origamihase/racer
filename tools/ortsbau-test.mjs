@@ -6,6 +6,8 @@
 //      durchsicht-test: Hier zählt auch die fehlende Fläche, hinter der noch etwas steht.
 //   3. Nichts hängt in der Luft: Segel, Säulen, Riegel, Seile und Fensterbänder berühren, was sie hält.
 //   4. Die Uhr eines Torturms sitzt über dem Tor, nicht davor.
+//   5. Runde 60: An den Häusern der Orte liegen keine zwei verschieden hellen Böden in derselben Ebene, und eine Öffnung,
+//      die bis zum Fuß der Wand reicht, hat keine Schwelle (am Rathaus lagen drei davon in der Ebene des Sockels).
 // node tools/ortsbau-test.mjs [Teil des Namens]      ZEIGE=1 nennt alle Werte über null
 import { readFileSync } from 'node:fs';
 import { installDom } from './lib/fakedom.mjs';
@@ -16,7 +18,8 @@ const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { Bau } = await import('../src/world/kit/citycore.js');
 const { turm } = await import('../src/world/kit/ortsbild-bau.js');
-const kit = createCityKit(W).landmarks;
+const city = createCityKit(W);
+const kit = city.landmarks;
 
 let fails = 0;
 let checks = 0;
@@ -84,5 +87,32 @@ for (const t of tore) {
   ok(gruppen === 2, `Torturm ${w} × ${h} m: Uhr und Torbogen überdecken sich`);
 }
 
-console.log(`ortsbau-test: ${namen.length} Wahrzeichen und Ortsbilder, ${tore.size} Tortürme, ${checks} Prüfungen, ${fails} Fehler`);
+// Häuser der Orte aus dem Wagen und vom Drohnenflug, von vorn und beiden Seiten. Nur Böden: An den Fronten bleibt Fachwerk,
+// das gesondert bearbeitet wird; fremde Baustile (@) haben auf dem Sockel einen Streifen von einem Bildpunkt Breite, der
+// Speicher auch (bis 105, Stand 22.12.2026).
+const haeuser = city.town.list().filter((n) => !n.includes('@') && (!nur || n.includes(nur)));
+for (const n of haeuser) for (const fern of [false, true]) {
+  const geo = city.town.geo(n, fern);
+  const tris = flaechen(geo);
+  const { w, d, h } = geo.info;
+  const r = Math.hypot(w, d, Math.min(h, 12)) / 2;
+  const weit = Math.max(6, r * 1.4 + 3);
+  let b = { liegend: 0 };
+  for (const y of [1.3, 3.3, 5.4]) for (const grad of [8, 38, 331]) {
+    const a = (grad * Math.PI) / 180;
+    const o = [Math.sin(a) * weit, y, -d / 2 + Math.cos(a) * weit];
+    const c = blick(tris, o, [0, Math.min(h * 0.6, 3), -d / 2], Math.min(90, (360 / Math.PI) * Math.atan((r * 1.05) / weit)), 200);
+    if (c.liegend > b.liegend) b = c;
+  }
+  ok(b.liegend <= 150, `${n} (${fern ? 'Fernform' : 'Nahform'}): ${Math.round(b.liegend)} Bildpunkte flimmern, zwei Böden in derselben Ebene bei ${b.wo}`);
+}
+{
+  const b = new Bau({ lod: 0 });
+  b.F.extrude([[-4, 0], [4, 0], [4, 5], [-4, 5]], -0.5, 0, 0xffffff, { holes: [[[-3, 0], [-1, 0], [-1, 3], [-3, 3]], [[1, 1], [3, 1], [3, 3], [1, 3]]] });
+  const oben = flaechen({ fixed: b.F.geometry() }).filter((t) => t.n[1] > 0.9).map((t) => t.p[0][1]);
+  ok(!oben.some((y) => y < 0.01), 'eine Öffnung bis zum Fuß der Wand hat eine Schwelle in der Ebene des Bodens');
+  ok(oben.filter((y) => Math.abs(y - 1) < 0.01).length === 2, 'der Öffnung über dem Fuß fehlt die Schwelle');
+}
+
+console.log(`ortsbau-test: ${namen.length} Wahrzeichen und Ortsbilder, ${tore.size} Tortürme, ${haeuser.length} Häuser, ${checks} Prüfungen, ${fails} Fehler`);
 process.exit(fails ? 1 : 0);
