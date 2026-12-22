@@ -587,6 +587,13 @@ export const CHAT_MEHR = {
     '[akku] Akku knapp? Wils muss laut Wiki quasi nie aufgeladen werden. Neid 🔋',
     '[lange] Längster VIP-Arbeitsstream: 27 Stunden am Stück. Und wir jammern nach einer 😅',
     '666 Tage und 9 Stunden stand SkylineTV in einem Online-Lexikon. Dann: irrelevant 😤',
+    '[ort langsam] Adam 2017 zu Fuß, der Chat meldet Tempo 30: „Dann müssen wir langsamer gehen.“ 🚶',
+    '[steht] Wir stehen? Adam 2022: „Ich habe den halt dreimal abgewürgt, das E-Auto.“ ⚡',
+    '„Ich sag dann auch immer extra Tesla, damit auch wirklich jeder beeindruckt ist.“ 😎',
+    '„Ich muss dieses Radio bekämpfen.“ Adams Leihwagen hatte dafür 2017 „eine Sondertaste“ 📻',
+    '[spaet faehrt] Adams Plan 2017: sagen, „um 22 Uhr ist Schluss“, und dann noch nach Hamburg fahren 🌙',
+    '[langsam] Adam 2017, als einer überholen will: „Kann man doch ein bisschen abwarten.“ 😌',
+    '[laden] Ladesäule 2021: „Das ist nichts für Staubsauger.“ Adam: „Doch, ich zeige Ihnen das.“ 🧹',
   ],
   cheerful: [
     '„Und auch alle so nett, obwohl ich so gestört bin.“ ❤️',
@@ -598,8 +605,7 @@ export const CHAT_MEHR = {
     'Auf 28 geschätzt! Adams Geheimnis: jeden Abend Süßigkeiten schreddern 🍬',
     'Monaco Platz 21, Barcelona Platz 11 und im Geld. Lernkurve! ♠️',
     'Adams Karnevals-Rap: „Süßigkeiten machen fett, aber alle sind sehr nett“ 🎉',
-    'Spiel wie in Ingolstadt: Autos zuwinken, wer kriegt die meisten Huper? 📯',
-    'Hup, hup! Wie in München 2017: „Heute werden wir angehupt“ 📯',
+    'Spiel wie in Ingolstadt: Autos zuwinken. Wer bringt zuerst eins zum Hupen? 📯',
     '„Wie schon die alten Römer gesagt haben: Yolo“ 🏛️',
     '„Ich bin eher so ein süßer Typ.“ Adam 2017, Selbsteinschätzung top 😄',
     '[konfetti] Konfetti raus! Ist Papier, Adam, umweltfreundlich 🎊',
@@ -935,6 +941,9 @@ export const CHAT_MEHR = {
     'Regen! In Frankfurt 2020 hat so ein Guss sogar die Kamera lahmgelegt ☔',
     'Regen! Bloß nicht wie Frankfurt 2020, da bekam die alte Kamera einen Wasserschaden 📷',
     'Regen! Die Weather geeks wissen bestimmt längst, wie lange noch 🌧️',
+    '„Dieser Wolkenmix … genau das ist der Grund für das heutige wechselhafte Wetter.“ ☁️🎤',
+    '„Hä, wieso regnet es rein? Sind die Fenster dicht?“ Adam 2024 in der Waschanlage 🚿😂',
+    'Autopflege heißt laut Adam, dass „die Regentropfen dann Angst vor dem Auto haben“ 😱💧',
   ],
   meme: [
     '[offen] „Alles noch offen!“ 🔨',
@@ -1196,6 +1205,8 @@ export const CHAT_MEHR = {
     '[durchsage] Falsche Durchsage erwischt? Adam: „ich kenne die Leute auch gar nicht“ 🙈',
     '[glotz] Alle bleiben dran! Beim TV „verschwinden nach der Hälfte 50 % der Leute“ 📺',
     '[studio] Sprachstudio erklärt was? Adam-Methode: „Verstehe, geil, geil, geil“ 😅',
+    '[mau] „Wie viele Finger zeige ich? Ja, habt ihr nicht gesehen, weil der Tab nicht offen war.“ 😂',
+    '[mau] „Wann fährt der Bus mit den Leuten, die das interessiert?“ „22:30 Abfahrt.“ 🚌',
   ],
   bidCalm: [
     '„Die Ruhe vor dem Sturm.“ 🍿',
@@ -1273,6 +1284,8 @@ export const CHAT_MEHR = {
     'Blitz! Oder wie Adam sagen würde: „Oh, mega Blitz, Alter.“ 📸',
     'Geblitzt? Hoffentlich hat „kein Schwein sich das Autokennzeichen gemerkt“ 📸',
     'Geblitzt?! „Das ist doch totaler Scam!“ 📸',
+    'Geblitzt? „Das hat bestimmt keiner gesehen.“ Doch, der ganze Chat 📸😂',
+    'Geblitzt! Adam 2026 im Bus-Simulator: „Das ist auch alles im grünen Bereich.“ 😇',
   ],
   bontana: [
     '„Es hat noch nie jemand bei diesem Format so viel Sadismus bewiesen wie du.“ 😂',
@@ -1365,6 +1378,8 @@ export const CHAT_MEHR = {
     'Laut Adam ist BrunnenTV auserzählt. Der Chat hat das nie akzeptiert ⛲',
     'BrunnenTV! Das forderte der Chat 2022 sogar bei König Knolli. Der tat ahnungslos 😂',
     '!wiki insider brunnentv – für alle, die neu sind ⛲',
+    '„Endlich habt ihr ein Gesicht zu mir.“ Die Brunnenstimme 2026 auf der Gamescom ⛲',
+    '„Erschreck dich nicht über meine creepy Stimme. Die geht ungefähr so …“ ⛲',
   ],
   clean: [
     'Lange sauber. „Ich genieße nach innen.“ 😌',
@@ -1430,6 +1445,7 @@ export const CHAT_MEHR = {
     'Crash! Adams Tour-Regel: „Wer dagegen fährt, ist raus.“ 🚫',
     'Rumms. „Da habe ich doch glatt den Stein übersehen.“ 🪨',
     'Rempler! Wie Adam 2022 im Rennsimulator: ständig von der Bahn, ab in die Wand 😂',
+    'Rumms! Adam 2026 im Bus-Simulator: „Nein, der Fahrgast ist gestürzt!“ 🚌',
   ],
   einblendung: [
     'Genau 4 €! „Vier Euro ist fair“ 😎',
@@ -1645,6 +1661,7 @@ export const CHAT_MEHR = {
     '✔️ Netz da! Adam verteilt ja Internet, „manchmal auch, wenn sie es gar nicht wollen“ 😂',
     'Netz wieder da! Adam hat ja „extra Datenvolumen gekauft“ 📶',
     '✔️ Das kräftige Häkchen, ursprünglich aus Zehäffchens Twitch-Kanal ✔️',
+    'Wieder da! 2017 half ein Neustart: „seitdem sind wir bei 55 km/h“. Also der Stream 📶',
   ],
   heil: [
     'Heil angekommen! Applaus für eine Leistung, die man „längst hätte erbringen müssen“ 👏',
@@ -1669,6 +1686,20 @@ export const CHAT_MEHR = {
     'Hoffentlich nur der Beifahrersitz 😅',
     '„… überhaupt nicht berücksichtigt.“ 😂',
     'Heizung hoch! … und wieder runter 🥵',
+  ],
+  // Mini Adam hupt, oder der Chat hupt per Fernsteuerung (Game.honk) …
+  hupe: [
+    'Hup, hup! In München 2017 war es andersrum: „heute werden wir angehupt“ 📯',
+    'Wer hupt da? In Berlin 2017 war\'s einer, der in der 30-Zone nicht 30 fahren wollte 📯',
+    'Es hupt! 2018 in Gifhorn war das der Abholdienst. Adam: „Er hat mich gehört.“ 📯',
+    'Es hupt! 2017 in Gelbensande war das für Adam gleich „der nächste Hinweis“ 🕵️',
+    'Auf Malta las Adam 2018 ein Schild vor: „Es ist nicht gestattet zu trompeten.“ 🎺',
+    'Adam 2022 vor einer Schranke in der Schweiz: „Hup doch nicht gleich.“ 📯',
+    'Endlich hupt mal einer! 2018 in Ingolstadt winkte Adam dafür am Straßenrand 📯',
+  ],
+  // … und das nur, wenn er selbst hupt
+  hupeSelbst: [
+    'Drück nicht so doll! Beim Hupen auf Malta hieß es: „wir brauchen den Airbag noch“ 😂',
   ],
   koriander: [
     'Koriander! Fast so schlimm wie: „Hilfe, ich habe eine Pfeffergurke gegessen“ 🥒',
@@ -1903,6 +1934,13 @@ export const CHAT_MEHR = {
     'Neues Ziel: die Stadt, wo das Eskalationspotenzial verloren ging 🔍',
     'Neues Ziel grätscht rein. „Erstmal herzlichen Dank fürs Reingrätschen …“ 😅',
     'Neues Ziel! „Ihr schickt mich jedes Mal woanders hin.“ Genau so ist es gedacht 🗺️',
+    'Neues Ziel eintippen, Adam 2017: „Ich suche jetzt ein Ö, dann kaufe ich ein R.“ ⌨️',
+    'Zwei Treffer im Navi. Adam 2017: „Was ist der Unterschied zwischen Dorf und Hof?“ 🤔',
+    '„Vielen Dank für eure Geduld. Zielführung starten.“ 🧭',
+    'Zielführung läuft. 2017 schrieb da gleich einer: Mach mal einen Burnout! 🛞😂',
+    'Adams Wunsch ans Navi 2017: „Ich hätte gerne so eine Spießerstimme.“ 🧐',
+    'Neues Ziel? „Wir nehmen einfach das. Mal gucken, wo wir landen.“ 🧭',
+    'Der Chat spielt das Navi, Adams Idee von 2018. Er ahnte schon, dass die einer klaut 😂',
   ],
   ortReached: [
     'Ziel! „Er landet, er landet, er landet …“ 🛬',
@@ -1948,6 +1986,7 @@ export const CHAT_MEHR = {
     'Wenden! Ganz im Adam-Stil: „mich von dir abwenden. Tschüss!“ 🔄',
     'Wenden! Eine Stimme befahl Adam mal, die Straße zu verlassen, sie gehöre nicht zum Spiel 🔄',
     'Wenden? In der Schweiz 2025 wollte das Navi ständig neue Routen. Adam fuhr nach Karte 🗺️',
+    'Umdrehen! 2017 ließ Adam das Auto stehen, „weil ich nicht an ein Auto gewöhnt bin“ 🚗',
   ],
   ortsspende: [
     'Gebot für New York? „Es geht nur darum, dass ich im Trailer damit werben kann“ 🗽',
@@ -2220,6 +2259,7 @@ export const CHAT_MEHR = {
     '„Die nächste Fahrt gleich rückwärts“, wie beim Autoscooter 😂',
     '„N steht für Neutral, habe ich gerade gelernt.“ Und R für Rückwärts 😂',
     'Rückwärts?! „Wie soll das physikalisch gehen, nochmal einfach nach hinten gefallen?“',
+    'Rückwärts! So geht ein Moonwalk. Adams ging 2018 in Wolfsburg versehentlich vorwärts 🕺',
   ],
   saftpause: [
     'Saftpause! Aber bitte nicht wieder 50 Aromen gleichzeitig 🥤',
@@ -2296,6 +2336,7 @@ export const CHAT_MEHR = {
     '[langsam] „0,2 km/h auf meinem Schrittzähler“, gefühlt auch jetzt 🐌',
     'Schneller, Mini Adam! Motivation oder Drohung? „Man weiß es nicht.“ 😅',
     'Mehr Tempo? „Speed, baby, Speed!“ … und dann: „Oh, das ist zu schnell!“ 😅',
+    '[langsam] Zu langsam? Auto neu starten! 2017 half der Chat-Tipp: „jetzt schneller, sehr praktisch“ 🔁',
   ],
   streamEnde: [
     'Nicht überziehen, sonst verpasst noch einer den Zug 🚆',

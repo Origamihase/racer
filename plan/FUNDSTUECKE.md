@@ -194,7 +194,7 @@ Hält Mini Adam in einem Ort vor einem kleinen Laden, kauft er dort etwas. Danac
 | an der Hütte: eine Bananenwaffel | Die andere Sorte war aus. Adam: „Wollen Sie, dass ich durchstreiche?“ Auf der Preisliste 🧇😂 | Vom Markt in Speyer. | [Mit MANIPULIERTEN GLÜCKSKEKSEN die Leute VERÄPPELT 😁 Mein LIEBLINGSSTREAM seit langem?! 🤩, 20:41](https://youtu.be/5UPO34y5bkY?t=1241) |
 | an der Hütte: einen Waffel-Crêpe | „Waffel in den Crêpe rein“, so hieß 2025 der Stream in Kiel 🧇🥞 | Vom Markt in Kiel. | [Wiki: 21.11.2025 Waffel in den Crêpe rein - Weihnachtsmarkt Kiel](https://skylinetv.live/wiki/index.php?title=21.11.2025_Waffel_in_den_Cr%C3%AApe_rein_-_Weihnachtsmarkt_Kiel) |
 
-## Durchs Megafon (6)
+## Durchs Megafon (7)
 
 Kauft jemand die Aktion mit dem Megafon, ruft Mini Adam eines davon.
 
@@ -206,3 +206,4 @@ Kauft jemand die Aktion mit dem Megafon, ruft Mini Adam eines davon.
 | Achtung! Hier fährt ein Plüschmann. Bitte nicht streicheln! |  | stand schon im Spiel ([INSIDER.md](../INSIDER.md)) |
 | Achtung, Achtung! Hat hier jemand einen Staubsauger? | Der Tesla war voller Konfetti, und die Suche nach einer Tankstelle mit Staubsauger zog sich. Also fragte Adam die Öffentlichkeit. | [Wiki: 05.02.2022 Tesla-Navi ferngesteuert](https://skylinetv.live/wiki/index.php?title=05.02.2022_Tesla-Navi_ferngesteuert) |
 | Alle Produkte links und rechts heute 80 Prozent Rabatt! | Aus einer Rikscha, quer durch eine Messe: „Ich will ja auch den Handel ankurbeln“. | [GAMING FESTIVAL mit @TANZVERBOT @quitelola_ @Farbenfuchs 😱 CAGGTUS LEIPZIG 😂, 0:45](https://youtu.be/qh-Zzls5w5k?t=45) |
+| Meine Damen und Herren, bitte würfeln Sie auf Humor! | Dieselbe Rikscha, jetzt an den Spieltischen vorbei. | [GAMING FESTIVAL mit @TANZVERBOT @quitelola_ @Farbenfuchs 😱 CAGGTUS LEIPZIG 😂, 2:15](https://youtu.be/qh-Zzls5w5k?t=135) |

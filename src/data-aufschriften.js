@@ -84,6 +84,15 @@ export const SPEDITIONEN = [
   // aus der zweiten Folge, 2015: „Erikas Testkanal hat nur noch 162 Abonnenten. Letzten Monat haben die einen ganzen Abonnenten
   // verloren. Ich glaube, das hängt damit zusammen, dass sie Erikas Testkanal mit Apostroph geschrieben haben.“
   { n: 'Erika’s Testkanal', s: 'Letzten Monat einen ganzen Abonnenten verloren', bg: '#fdfbf5', fg: '#23406e', bild: 'testbild', art: 'bild', q: 'bR_KNw2caaE?t=70 5LuiPJK5fo4?t=82' },
+  // eigene Sorten Gummibärchen gibt es auf der Messe ab 300 Kilo: „Dann würde ich so eine Aufschrift machen als Firma, wie:
+  // So besonders wie Sie sind auch unsere Gummibärchen.“
+  { n: 'So besonders wie Sie', s: 'sind auch unsere Gummibärchen', bg: '#ffe3d8', fg: '#c4302b', bild: 'gummibaer', art: 'bild', q: 'yuyxIz-n-ik?t=551' },
+  // an einem Stand auf der Motorshow: „Das ist die Felge, und weiter kann ich den Slogan nicht lesen, weil da Felgen davor
+  // sind. Vielleicht liegt es an meiner Körpergröße.“
+  { n: 'Das ist die Felge', s: 'Weiter kann ich nicht lesen, da sind Felgen davor', bg: '#f2b632', fg: '#2a2a30', art: 'felgen', q: 'g8GhTv369OU?t=69' },
+  // Auf der Messe entschied der Chat, was Adam kauft. Vor einem vollen Whirlpool kam der Vorschlag: „Kauf den ganzen Stand und
+  // bestell eine Spedition dazu, die das Ganze abholt, dann ist der Stress vorbei.“ – „Abgemacht.“
+  { n: 'Der ganze Messestand', s: 'Spedition bestellt, dann ist der Stress vorbei', bg: '#e3f1f4', fg: '#1f6f8a', bild: 'messestand', art: 'bild', q: '11-kviu62hQ?t=538' },
   // Im ersten Stream aus Gifhorn wollte der Chat unbedingt in den Supermarkt, und Adam staunte davor: „Krass, oder?
   // Überdachter Parkplatz.“ Im Spiel steht der Markt am Brunnenplatz von Gifhorn (world/kit/lafamila.js), sein Lkw fährt
   // überall
@@ -137,6 +146,16 @@ export const HECKZEILEN = [
   // Ein Zuschauer in Coburg: „Such nach Schildern mit Deppenapostroph.“ – „Werde ich hier fündig? In Berlin wurde ich nämlich
   // fündig.“
   { t: 'Suche Schilder mit Deppenapostroph', q: '9W-j7EIyuj4?t=8858' },
+  // Madeira, kurz vor der Fahrt im Korbschlitten, da rutschen schon zwei dicht hintereinander los: „Was ist denn hier mit
+  // Mindestabstand?“
+  { t: 'Was ist denn hier mit Mindestabstand?', q: 'aW3LTbZewEs?t=83' },
+  // Schild an einem Umbau auf der Motorshow, von Adam vorgelesen: „Geboren wurde ich als dreiachsiger Allrad-Lkw. Mein neuer
+  // Besitzer fand das aber viel zu langweilig.“
+  { t: 'Geboren wurde ich als dreiachsiger Allrad-Lkw', q: 'g8GhTv369OU?t=740' },
+  // am Abzweig vorbeigefahren: „Ich muss hier wenden, Leute. Ich habe mich mit euch verquatscht.“
+  { t: 'Ich muss hier wenden, ich habe mich verquatscht', q: 'dlHhuuqDtjI?t=5179' },
+  // im Auto durch Jordanien, es war gerade wieder passiert: „Die Handbremse zu vergessen ist schon sehr beliebt geworden.“
+  { t: 'Die Handbremse zu vergessen ist sehr beliebt', q: 'JLiJ4u_J_-0?t=713' },
 ];
 
 /**
@@ -185,6 +204,15 @@ export const TRANSPORTER = [
   // Adams Beruf an einem Abend in München: „Ich bin so ein Typ, der bei der Qualitätssicherung für Schilder arbeitet. Und dann
   // gucke ich halt immer, ob die richtig sind … Und da sind halt ganz viele Apostrophe dabei.“
   { n: 'Qualitätssicherung für Schilder', s: 'Da sind halt ganz viele Apostrophe dabei', bg: '#fdfbf5', fg: '#1d4f8a', ak: '#e5483a', lack: 0xc3c8ce, bild: 'lupe', q: '3NLWznkppoM?t=356 jxYlIGuXPlo?t=4673' },
+  // Für den neuen Bahnhof in Stuttgart müssen Bäume weg, in denen Käfer leben: „Kann man die Juchtenkäfer nicht einfach mal
+  // transportieren, mit einem kleinen Lkw oder so? Mit so einem Miniatur-Lkw?“
+  { n: 'Juchtenkäfer-Transporte', s: 'Mit so einem Miniatur-Lkw', bg: '#e4efcf', fg: '#4a3320', ak: '#5f8f3a', lack: 0xa8d672, bild: 'kaefer', q: 'pybrIitrUk8?t=1317' },
+  // Schlamm in Wacken, dazu eine Geschäftsidee fürs nächste Jahr. Der Haken daran: „10.000 Gummistiefel auf dem Transporter, und
+  // dann regnet es hier nicht.“
+  { n: '10.000 Gummistiefel', s: 'Und dann regnet es hier nicht', bg: '#1f6fae', fg: '#ffffff', ak: '#ffd23f', lack: 0x4aa3d8, bild: 'stiefel', q: 'iEuybtca6M8?t=1615' },
+  // ebenda: „Ich habe ungefähr 10.000 Business-Ideen, die ich durchführen würde, wenn ich hier wohnen würde.“ Eine davon, „mit
+  // weniger Priorität: ein warmes Fußbad“
+  { n: 'Warmes Fußbad', s: 'Eine von ungefähr 10.000 Business-Ideen', bg: '#fbe4d5', fg: '#8a3b2a', ak: '#3f8fd0', lack: 0xf2f3f0, bild: 'fussbad', q: 'iEuybtca6M8?t=1593' },
   // Der Hausmeister des Supermarkts in Gifhorn verlangte 2019, dass Adam die Kamera ausmacht und alles löscht: „Sie löschen
   // jetzt alle Frequenzen!“ Im Spiel steht er vor La Famila (world/xxl/lafamila.js), sein Wagen fährt überall
   { n: 'Der Hausmeister', s: 'Sie löschen jetzt alle Frequenzen!', bg: '#f4efe4', fg: '#205439', ak: '#205439', lack: 0x3f7f5f, bild: 'funk', platte: 'FR-EQ 1', q: 'ptA5QyqOMfQ?t=7648' },
@@ -280,6 +308,14 @@ export const AUFKLEBER = [
   { t: 'Folgen Sie dem|blauen Wagen!', nur: 'blau', q: 'GRBA3CXbrhk?t=12263' },
   // Tipp für Straßenmusiker: „Schreib einfach auf das Schild: Brauche ganz dringend Gitarrenunterricht. Dann spenden die Leute.“
   { t: 'Brauche dringend|Gitarrenunterricht', q: 'AMnB8bdbpdM?t=317' },
+  // im Gewühl eines Festivals: „Eigentlich bist du auch schon so eine Bummelhummel.“ – „Die Community nennt mich Trödel-Adam, und
+  // das ist ungefähr dasselbe anscheinend.“
+  { t: 'Bummel-|hummel', q: 'CP-taJM775s?t=915' },
+  // zu Fuß zum Schloss Gelbensande: „Warum haben wir das Auto nicht mitgenommen? Weil ich nicht an ein Auto gewöhnt bin.“
+  { t: 'Nicht an ein|Auto gewöhnt', q: 'dlHhuuqDtjI?t=2336' },
+  // hinter einer Bahnschranke in der Schweiz angehupt: „Ich habe den halt dreimal abgewürgt, das E-Auto. Warte mal, kann man die
+  // abwürgen?“
+  { t: 'E-Auto, dreimal|abgewürgt', q: '3-VHUGBulVs?t=937' },
 ];
 
 /** Kennzeichen: gültige Kürzel, höchstens acht Zeichen. Die ersten 16 standen schon vorher im Spiel. */
@@ -727,4 +763,13 @@ export const BANNER = [
   // so wirbt er am Ende eines kurzen Videos für den Stream: „Jackpot-Spiele, Sightseeing und Eskalation, jeden Donnerstag
   // live“
   { t: 'Jackpot-Spiele, Sightseeing|und Eskalation', q: 'woN87naqlSU?t=80' },
+  // Der Chat will, dass Adam auf der Brücke jemanden anspricht: „Ihr habt den Lautsprecher. Ihr seid lauter als ich.“
+  { t: 'Ihr habt den Lautsprecher,|ihr seid lauter als ich', q: 'RaxZ46YXOaU?t=12342' },
+  // auf der Brücke zwischen Mainz und Wiesbaden: „Hört ihr die Autos? Neue Mikrofontechnik.“
+  { t: 'Hört ihr die Autos?|Neue Mikrofontechnik', q: 'RaxZ46YXOaU?t=11995' },
+  // So nannte sich jemand beim Spenden, damit Adam es vorliest: „Was ist schlimmer als verlieren?“ hat gespendet, für Siegen.
+  { t: 'Was ist schlimmer als|verlieren? Siegen', q: '15dMc9rcCLo?t=11160 6d8w-vcrk18?t=433' },
+  // Wette mit einem Passanten, wer den Hula-Hoop-Reifen länger oben hält. Aus Adams Mund klang es nach hupen: „20 Euro, wenn du
+  // länger hupst als ich!“
+  { t: '20 Euro, wenn du|länger hupst als ich', q: 'LGfQ7_gUVdw?t=6890' },
 ];
