@@ -5,13 +5,16 @@
 //      der Box), Anführungszeichen paarweise, der Preis von damals passt zum Laden.
 //   3. Im Spiel: Jedes kommt einmal dran, bevor sich eines wiederholt, nie zweimal hintereinander, in jedem Laden für
 //      sich. Danach sagt jemand etwas zu genau diesem Ding, nie zu einem anderen. Bezahlt wird der Preis von damals.
+//      Auf dem Weihnachtsmarkt kauft Mini Adam dort, wo Adam wirklich etwas gekauft hat, genau das, sonst irgendeines.
 //   4. Zufall: Derselbe Keim, dieselbe Reihenfolge, und keine Zahl aus Math.random.
 import { readFileSync } from 'node:fs';
 import { anlaesse, quellenFehler } from './lib/quellen.mjs';
 import { DATEI, LISTEN, tabelle } from './lib/fundstuecke-liste.mjs';
 import { BRUNNEN_MEGAFON, GAGS, MEGAFON_WUENSCHE } from '../src/data.js';
 import * as daten from '../src/data-funde.js';
+import { MARKT_CHAT, MARKT_CHAT_ALLE, MARKT_KAUF, MARKT_ORTE } from '../src/data-weihnachtsmarkt.js';
 import { MITLEID, MYSTERY, PAKET, StreamGags } from '../src/game/gags.js';
+import { places } from '../src/map/graph.js';
 import { fmtCent } from '../src/util.js';
 import { zufallKeim } from '../src/zufall.js';
 
@@ -51,7 +54,7 @@ const zeichen = (t) => [...t].length;
   }
   // was der Chat dazu sagt, gehört zu einem einzigen Fundstück
   const dazu = [...MYSTERYBOX, ...PAKET_INHALT, ...EINKAEUFE].filter((e) => e.c).map((e) => e.c);
-  const allgemein = [...GAGS.mystery.danach, ...GAGS.mystery.chat, ...GAGS.paket.jubel, ...GAGS.mitleid.chat];
+  const allgemein = [...GAGS.mystery.danach, ...GAGS.mystery.chat, ...GAGS.paket.jubel, ...GAGS.mitleid.chat, ...MARKT_KAUF, ...Object.values(MARKT_CHAT).flat(), ...MARKT_CHAT_ALLE];
   ok(dazu.length > 80 && !doppelt([...dazu, ...allgemein]).length, `eine Zeile steht zweimal: ${doppelt([...dazu, ...allgemein])}`);
   for (const t of [...LISTEN.flatMap(([n]) => daten[n].map((e) => e.t)), ...dazu]) {
     ok(t === t.trim() && !/ {2}|"/.test(t) && (t.match(/„/g) ?? []).length === (t.match(/“/g) ?? []).length && (t.match(/»/g) ?? []).length === (t.match(/«/g) ?? []).length, `„${t}“: Leerzeichen oder Anführungszeichen`);
@@ -61,13 +64,15 @@ const zeichen = (t) => [...t].length;
   // „Drin: ein Kaktus“, aber „Mitleidskauf im Café: einen Kakao“
   for (const e of [...MYSTERYBOX, ...PAKET_INHALT]) ok(!/^(einen|den) /.test(e.t), `„Drin: ${e.t}“`);
   for (const e of EINKAEUFE) {
-    ok(!/^(ein|der) \S*(kuchen|boden|topf|kaktus|hund|flummi|kakao|apfel)$/i.test(e.t), `„Mitleidskauf …: ${e.t}“`);
+    ok(!/^(ein|der) (\S+ )?\S*(kuchen|boden|topf|kaktus|hund|flummi|kakao|apfel|stern|punsch|halter|elch|mann|crêpe)$/i.test(e.t), `„Mitleidskauf …: ${e.t}“`);
     ok(LAEDEN[e.laden], `„${e.t}“: Den Laden ${e.laden} gibt es nicht`);
-    ok(e.preis === undefined || (e.preis > 0 && e.preis <= LAEDEN[e.laden][1][1] && Number.isInteger(e.preis * 100)), `„${e.t}“ kostet ${e.preis} €`);
+    // (auf dem Weihnachtsmarkt ist belegt, was es kostete, bis zum Elch für 15 €)
+    ok(e.preis === undefined || (e.preis > 0 && e.preis <= (e.ort ? 15 : LAEDEN[e.laden][1][1]) && Number.isInteger(e.preis * 100)), `„${e.t}“ kostet ${e.preis} €`);
+    ok(e.laden === 'weihnachtsmarkt' ? MARKT_ORTE[e.ort] : e.ort === undefined, `„${e.t}“: In ${e.ort} steht kein Weihnachtsmarkt`);
   }
   for (const [laden, [wo, [lo, hi]]] of Object.entries(LAEDEN)) {
     const n = EINKAEUFE.filter((e) => e.laden === laden).length;
-    ok(n >= 3 && lo > 0 && hi > lo && /^(im|in|am|beim|bei) /.test(wo), `${laden}: ${n} Dinge ${wo} für ${lo} bis ${hi} €`);
+    ok(n >= 3 && lo > 0 && hi > lo && /^(im|in|am|an|beim|bei) /.test(wo), `${laden}: ${n} Dinge ${wo} für ${lo} bis ${hi} €`);
   }
   ok(MYSTERYBOX.filter((e) => e.art === 'witz').length === 1 && WITZE.length >= 5, 'in der Mysterybox liegt kein Flachwitz (oder es gibt keine)');
   ok(MEGAFON_WUENSCHE.length === MEGAFON.length && BRUNNEN_MEGAFON.some((t) => t === 'Wir sind erfolgreich in {ort} angekommen!'), 'das Megafon ruft etwas anderes');
@@ -75,9 +80,11 @@ const zeichen = (t) => [...t].length;
 
 // --- 3. Im Spiel --------------------------------------------------------------------------------------------------
 /** Ein Spiel nur für die Gags: eine Ortsdurchfahrt mit je einem Laden rechts, Uhr, Chat, Kasse und Hinweise. */
-function spiel(laden = null) {
+function spiel(laden = null, place = 165) {
   const wartet = [];
-  const ort = { kind: 'stadt', place: 165, s0: 0, s1: 800 };
+  const ort = { kind: 'stadt', place, s0: 0, s1: 800 };
+  // (der Weihnachtsmarkt ist kein Laden, sondern der Platz neben dem Wagen)
+  const plan = laden === 'weihnachtsmarkt' ? { items: [], markt: { u0: 180, u1: 220, huetten: [{}] } } : { items: [{ name: laden, x: MITLEID.side + 4, z: -200 }] };
   const g = {
     t: 0, viewers: 1000, money: 100, breakdown: {}, tv: null, charging: null, automat: null, halt: null,
     chat: [], hinweise: [], navi: { target: null, stopping: null }, eco: { cheer() {} },
@@ -88,7 +95,7 @@ function spiel(laden = null) {
       money() {},
       toast: (text, art, key, teile) => void g.hinweise.push({ t: g.t, text, key, teile }),
     },
-    world: { gate: null, stopping: () => false, trip: () => ({ section: ort }), town: () => (laden ? { plan: { items: [{ name: laden, x: MITLEID.side + 4, z: -200 }] } } : null) },
+    world: { gate: null, stopping: () => false, trip: () => ({ section: ort }), town: () => (laden ? { plan } : null) },
     step(dt) {
       g.t += dt;
       g.gags.update(dt);
@@ -110,7 +117,8 @@ function runden(was, liste, kam) {
     const runde = kam.slice(i, i + liste.length);
     ok(new Set(runde).size === liste.length && runde.every((t) => liste.some((e) => e.t === t)), `${was}, Runde ${i / liste.length + 1}: ${new Set(runde).size} von ${liste.length} verschieden`);
   }
-  ok(kam.length === 3 * liste.length && kam.every((t, i) => t !== kam[i - 1]), `${was}: zweimal dasselbe hintereinander`);
+  // (aus Bludenz kennt er nur die Zimtsterne: Wo es nur eines gibt, kommt immer dieses)
+  ok(kam.length === 3 * liste.length && (liste.length === 1 || kam.every((t, i) => t !== kam[i - 1])), `${was}: zweimal dasselbe hintereinander`);
 }
 
 /** Was der Chat nach dem Fundstück e sagte (zeilen, in ihrer Reihenfolge): zuerst etwas dazu, nie etwas zu einem anderen. */
@@ -190,10 +198,14 @@ try {
     runden('Paket', PAKET_INHALT, kam);
   }
 
-  // die Läden: jeder mit seinem eigenen Stapel
-  for (const [laden, [wo, [lo, hi]]] of Object.entries(LAEDEN)) {
-    const dinge = EINKAEUFE.filter((e) => e.laden === laden);
-    const g = spiel(laden);
+  // die Läden: jeder mit seinem eigenen Stapel. Auf dem Weihnachtsmarkt einmal in Köln, wo Adam nichts gekauft hat (dort
+  // kommt alles), und in jedem Ort, in dem er etwas gekauft hat (dort kommt nur das)
+  const vonDort = [...new Set(EINKAEUFE.filter((e) => e.ort).map((e) => e.ort))];
+  ok(vonDort.length === 13 && !vonDort.includes('Köln'), `Einkäufe von ${vonDort.length} Weihnachtsmärkten: ${vonDort}`);
+  for (const [laden, [wo, [lo, hi]], ort] of [...Object.entries(LAEDEN), ...['Köln', ...vonDort].map((o) => ['weihnachtsmarkt', LAEDEN.weihnachtsmarkt, o])]) {
+    const dinge = EINKAEUFE.filter((e) => e.laden === laden && (!vonDort.includes(ort) || e.ort === ort));
+    const danachAlle = laden === 'weihnachtsmarkt' ? MARKT_KAUF : GAGS.mitleid.chat;
+    const g = spiel(laden, ort && places.findIndex((p) => p.key === ort));
     const kam = [];
     for (let i = 0; i < 3 * dinge.length; i++) {
       g.gags.mitleid.towns.clear();
@@ -209,9 +221,9 @@ try {
       kam.push(e.t);
       ok(e.preis ? bezahlt === e.preis : bezahlt >= lo && bezahlt <= hi, `„${e.t}“ kostet ${bezahlt} € statt ${e.preis ?? `${lo} bis ${hi}`} €`);
       const danach = g.chat.slice(c0).map((m) => m.text);
-      ok(passt(laden, e, danach, dinge, GAGS.mitleid.chat) && (!e.c || danach.includes(e.c)), `${laden} „${e.t}“: danach ${danach.join(' | ')}`);
+      ok(passt(laden, e, danach, EINKAEUFE, danachAlle) && (!e.c || danach.includes(e.c)), `${laden} „${e.t}“: danach ${danach.join(' | ')}`);
     }
-    runden(laden, dinge, kam);
+    runden(ort ? `${laden} in ${ort}` : laden, dinge, kam);
   }
 } finally {
   Math.random = echt;

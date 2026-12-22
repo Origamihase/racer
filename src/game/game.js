@@ -1341,10 +1341,15 @@ export class Game {
     this.radioDone?.();
   }
 
-  /** Die Fernsteuerung aus dem Chat löst den Ton aus. Nur Mini Adams eigene Hupe zählt als Eingabe. */
+  /**
+   * Die Fernsteuerung aus dem Chat löst den Ton aus. Nur Mini Adams eigene Hupe zählt als Eingabe. Dem Hausmeister von La
+   * Famila ist es gleich, wer da hupt.
+   */
   honk(byChat = false) {
     this.audio.horn();
-    if (!byChat) {
+    if (byChat) {
+      if (this.gags.fernHupe()) return;
+    } else {
       this.lastHorn = this.t;
       // Wetten am Automaten und am Straßenrand, Gruß an den reisenden Brunnen oder den Übertragungswagen, ein Schild mit
       // Deppenapostroph gefunden.

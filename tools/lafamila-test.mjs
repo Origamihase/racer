@@ -13,7 +13,12 @@
 // - In den anderen Orten fragt der Chat ab und zu nach La Famila: nie in Gifhorn, selten, und jedes Gespräch passt zum Ort.
 // - Unterwegs erkennt der Chat den Lkw von La Famila und den Transporter des Hausmeisters, jeden einmal je Stream: wenn er
 //   lesbar vor Mini Adam fährt, nicht dahinter, nicht zu weit weg und nicht verdeckt.
+// - Beim Transporter warnt der Chat vor dem Hupen, wenn die Hupe gerade niemand anderem gilt. Hupt Mini Adam trotzdem, ruft
+//   der Hausmeister, und die Frequenzen sind weg, höchstens alle 15 Minuten; genauso, wenn einer aus dem Chat per
+//   Fernsteuerung hupt. Hupt niemand, ist der Chat erleichtert. Der große Auftritt in Gifhorn bleibt davon unberührt.
 // - Im echten Spiel (stream-sim): Nach seinem Funkloch meldet sich nicht der Streaming-Server, nach jedem anderen schon.
+// - Der Chat will nach Gifhorn, bis dort eine Folge im Album steht (game/navi.js vorliebe): In seiner Umgebung ist es so
+//   lange eines der häufigsten Gebote, aber nie die Mehrheit. Von weiter weg bietet es niemand, und danach zählt es wie jeder Ort.
 import { readFileSync } from 'node:fs';
 import { PerspectiveCamera } from 'three';
 import { installDom } from './lib/fakedom.mjs';
@@ -26,7 +31,7 @@ const { createCityKit } = await import('../src/world/kit/city.js');
 const { townPlan } = await import('../src/world/xxl/towns.js');
 const { places, townLen, distKm } = await import('../src/map/graph.js');
 const { MODELLSTADT } = await import('../src/world/kit/ortsprofil.js');
-const { VOICES } = await import('../src/data.js');
+const { AKTIONEN, VOICES } = await import('../src/data.js');
 const { LAFAMILA_TEXT, SPRECHER } = await import('../src/data-lafamila.js');
 const { FAMILA, LaFamila } = await import('../src/game/lafamila.js');
 const { LAFAMILA, laFamilaOf, buildLaFamila } = await import('../src/world/xxl/lafamila.js');
@@ -54,7 +59,7 @@ const T = LAFAMILA_TEXT;
 // --- 1. Vorrat ------------------------------------------------------------------------------------------------------
 const alle = [
   ...T.ausruf.flatMap((a) => [{ t: a.t, q: a.q, art: 'ausruf', rede: true }, ...a.chat.map((t) => ({ t, q: a.q, art: 'echo' }))]),
-  ...['wer', 'da', 'danach', 'winkt', 'sterne'].flatMap((art) => T[art].map((l) => ({ ...l, art }))),
+  ...['wer', 'da', 'danach', 'winkt', 'sterne', 'gehupt', 'gerettet'].flatMap((art) => T[art].map((l) => ({ ...l, art }))),
   { ...T.ruf, art: 'ruf', rede: true },
   ...T.omi.map((l) => ({ ...l, art: 'omi', rede: true })),
   { ...T.james, art: 'james', felder: ['name', 'betrag'] },
@@ -79,7 +84,7 @@ for (const f of T.frage) {
   for (const k of [f.nur, f.ausser]) ok(!k || places.some((p) => p.key === k), `den Ort ${k} gibt es nicht`);
 }
 ok(VOICES.hausmeister && VOICES.kassandra, 'eine Stimme fehlt');
-for (const [, f] of T.tipp.matchAll(/\{(\w+)\}/g)) ok(f === 'taste', `„${T.tipp}“: {${f}} füllt hier niemand`);
+for (const t of [T.tipp, T.warnung]) for (const [, f] of t.matchAll(/\{(\w+)\}/g)) ok(f === 'taste', `„${t}“: {${f}} füllt hier niemand`);
 
 // Der echte Name der Kette steht in keinem Text: Der Markt heißt überall „La Famila“, wie im Spiel
 let genannt = 0;
@@ -557,9 +562,9 @@ for (const [was, stelle] of [['Folge', (g) => (g.tv = {})], ['Laden', (g) => (g.
   g.hin(orte[0], 0);
   g.player.s += 60;
   g.famila.update(false);
-  ok(!g.later_.length, 'eine Frage nach La Famila mitten im Gespräch über ein Ladenschild');
+  ok(!g.log.length && !g.later_.length, 'eine Frage nach La Famila mitten im Gespräch über ein Ladenschild');
   g.famila.update(true);
-  ok(g.later_.length >= 2, 'danach fragt auch keiner');
+  ok(g.log.length === 1 && g.later_.length, 'danach fragt auch keiner');
 }
 Math.random = echt;
 
@@ -575,21 +580,41 @@ Math.random = echt;
   };
   const lkw = hole('lkw', 'La Famila');
   const bus = hole('transporter', 'Der Hausmeister');
+  // sein Warnblinker, mitten in der Fahrt: 2 s lang, es sei denn, der Transporter warnblinkt ohnehin schon länger
+  for (const schon of [0, 5]) {
+    verkehr.t += 100;
+    bus.warn = verkehr.t + schon;
+    verkehr.warnt(bus, 2);
+    const blinkt = [1.9, 2.1, 5.1].map((t) => {
+      verkehr.blinker(Object.assign(bus, { blink: 0 }));
+      const t0 = verkehr.t;
+      verkehr.t = t0 + t;
+      verkehr.blinker(bus);
+      verkehr.t = t0;
+      return bus.blink;
+    });
+    ok(blinkt.join() === (schon ? '2,2,0' : '2,0,0'), `der Warnblinker des Hausmeisters nach 1,9, 2,1 und 5,1 s: ${blinkt}${schon ? ' (er warnblinkte schon vorher)' : ''}`);
+  }
   const hoch = hole('lkw', 'Leitplanken-Lutz', 3);
   ok(Object.keys(T.wagen).join() === [lkw, bus].map((c) => c.v.company).join(), `der Chat wartet auf ${Object.keys(T.wagen)}`);
   Math.random = gesperrt;
-  /** Wagen c mit dv m/s näher kommen lassen, das Heck von … bis Meter vor Mini Adam; davor: was sonst dort fährt. Was kam: */
-  const naeher = (g, c, von, bis, { dv = 20, davor = [] } = {}) => {
+  /**
+   * Wagen c mit dv m/s näher kommen lassen, das Heck von … bis Meter vor Mini Adam; davor: was sonst dort fährt, jeBild(d)
+   * vor jedem Bild, dann ist er weg, und nach Sekunden vergehen. Was kam:
+   */
+  const naeher = (g, c, von, bis, { dv = 20, davor = [], jeBild = () => {}, nach = 5 } = {}) => {
     const n = g.log.length;
-    g.traffic = { cars: [c, ...davor], shiftAt: (s) => verkehr.shiftAt(s) };
+    g.traffic = { cars: [c, ...davor], shiftAt: (s) => verkehr.shiftAt(s), warnt: (wer, sek) => g.log.push({ t: g.t, art: 'blinkt', wer, sek }) };
     for (let d = von; d > bis; d -= dv / 20) {
       c.s = g.player.s + d + c.len / 2;
+      jeBild(d);
       g.tick(0);
     }
     g.traffic.cars = [];
-    for (let i = 0; i < 100; i++) g.tick(0);
+    for (let i = 0; i < nach * 20; i++) g.tick(0);
     return g.log.slice(n);
   };
+  const naeherVon = (...a) => ({ log: naeher(...a) });
   const gesagt = new Set();
   for (let saat = 1; saat <= 60; saat++) {
     const g = spiel(saat, 100);
@@ -599,23 +624,35 @@ Math.random = echt;
       const wo = `Saat ${saat}, „${firma}“`;
       const t0 = g.t;
       const dv = [5, 12, 20, 30][saat % 4];
-      const neu = naeher(g, c, 120, -40, { dv });
+      const kam = naeher(g, c, 120, -40, { dv, nach: 12 });
+      const neu = kam.filter((e) => e.art === 'chat').slice(0, 2);
       const f = T.wagen[firma].find((q) => q.z.join() === neu.map((e) => e.text).join());
-      ok(f && neu.every((e) => e.art === 'chat' && e.gag) && new Set(neu.map((e) => e.name)).size === neu.length, `${wo}: ${neu.map((e) => `${e.name}: ${e.text}`).join(' | ')}`);
+      ok(f && neu.every((e) => e.gag) && new Set(neu.map((e) => e.name)).size === neu.length, `${wo}: ${neu.map((e) => `${e.name}: ${e.text}`).join(' | ')}`);
       gesagt.add(f);
+      // (beim Hausmeister steht dazu am Rand die Warnung vor dem Hupen, und ist er weg, ohne dass jemand hupte, atmet einer
+      // auf; zum Lkw kommt sonst nichts)
+      const rest = kam.filter((e) => !neu.includes(e));
+      if (c === lkw) ok(!rest.length, `${wo}: dazu noch ${rest.map((e) => e.art + ' ' + e.text)}`);
+      else {
+        const [warnung, weg, puh] = rest;
+        ok(rest.length === 3 && warnung.art === 'tipp' && warnung.text === T.warnung.replace('{taste}', 'Leertaste') && Math.abs(warnung.t - neu[0].t) < 0.5, `${wo}: Am Rand steht ${warnung?.text}`);
+        ok(weg?.art === 'tippweg' && weg.key === warnung.key && pool('gerettet').includes(puh?.text) && puh.t - warnung.t >= FAMILA.wagen.zeit - 0.1, `${wo}: Danach kommt ${rest.slice(1).map((e) => e.art + ' ' + e.text)}`);
+        gesagt.add(puh?.text);
+      }
       // (so weit war das Heck, als die erste Zeile dastand)
       const d = 120 - dv * ((neu[0]?.t ?? 0) - t0);
       ok(d <= FAMILA.wagen.bis && d > 20, `${wo}: Der Chat erkennt ihn ${d.toFixed(0)} m vor Mini Adam`);
-      ok(!naeher(g, c, 120, -40, { dv }).length, `${wo}: Der Chat erkennt ihn ein zweites Mal`);
+      ok(!naeher(g, c, 120, -40, { dv, nach: 12 }).some((e) => e.art !== 'tippweg'), `${wo}: Der Chat erkennt ihn ein zweites Mal`);
     }
     g.famila.reset(saat + 1000);
     ok(naeher(g, lkw, 60, 0).length === 2, `Saat ${saat}: Im nächsten Stream erkennt ihn keiner mehr`);
   }
   for (const [firma, liste] of Object.entries(T.wagen)) for (const f of liste) ok(gesagt.has(f), `„${firma}“: „${f.z[0]}“ sagt nie jemand`);
+  for (const t of pool('gerettet')) ok(gesagt.has(t), `„${t}“ sagt nie jemand`);
   // zu weit weg, hinter ihm oder in einer Szene: nichts; verdeckt: erst, wenn die Sicht frei ist
   const neu = (x = lkw.x) => Object.assign(spiel(5, 100), { player: { s: 0, speed: 0, x } });
   for (const [was, von, bis, stelle] of [
-    ['weit weg', 200, FAMILA.wagen.bis + 1], ['hinter ihm', -1, -60],
+    ['weit weg', 200, FAMILA.wagen.bis + 1], ['hinter ihm', -1, -60], ['gleich zu Beginn', 60, 0, (g) => (g.t = 10)],
     ['in der Folge', 60, 0, (g) => (g.tv = {})], ['am Lader', 60, 0, (g) => (g.charging = {})], ['im Funkloch', 60, 0, (g) => (g.funkloch = 99)],
   ]) {
     const g = neu();
@@ -623,16 +660,30 @@ Math.random = echt;
     const l = naeher(g, lkw, von, bis);
     ok(!l.length, `${was}: „${l[0]?.text}“`);
   }
+  // Beginnt eine Szene, kaum dass er erkannt ist, steht trotzdem eine Zeile im Chat: Ein zweites Mal erkennt ihn ja keiner
+  // (gefunden von Codex am 22.12.2026: Die erste Zeile kam 0,2 s nach dem Erkennen und fiel dann aus)
+  for (const c of [lkw, bus]) {
+    for (const nach of [0, 0.05, 0.1, 0.15, 0.2]) {
+      const g = neu(c.x);
+      let ab = Infinity;
+      const jeBild = () => {
+        if (g.famila.erkannt.size) ab = Math.min(ab, g.t + nach);
+        g.halt = g.t >= ab && g.t < ab + 5;
+      };
+      ok(von(naeherVon(g, c, 60, 0, { jeBild }), 'chat').length, `„${c.v.company}“: Eine Szene, die ${nach} s nach dem Erkennen beginnt, verschluckt die Zeile`);
+      ok(ab < Infinity, `„${c.v.company}“: nicht erkannt`);
+    }
+  }
   // ein anderer Lkw 12 m vor Mini Adam: auf derselben Spur verdeckt er den Transporter, auf der nächsten nicht
   for (const [spur, sieht] of [[0, 0], [3.75, 2]]) {
     const g = neu(bus.x);
     hoch.x = bus.x + spur;
     hoch.s = 12 + hoch.len / 2;
-    ok(naeher(g, bus, 60, 32, { davor: [hoch] }).length === sieht, `der Hausmeister, davor ein Lkw ${spur} m daneben: ${sieht ? 'Niemand' : 'Trotzdem'} erkennt ihn`);
+    ok(von(naeherVon(g, bus, 60, 32, { davor: [hoch] }), 'chat').length === sieht, `der Hausmeister, davor ein Lkw ${spur} m daneben: ${sieht ? 'Niemand' : 'Trotzdem'} erkennt ihn`);
   }
   // (und ein Pkw davor stört nicht: Darüber hinweg liest man ihn)
   const flach = { s: 12, x: bus.x, len: 4.5, w: 1.9, v: { height: 1.5 } };
-  ok(naeher(neu(bus.x), bus, 60, 32, { davor: [flach] }).length === 2, 'ein Pkw verdeckt den Hausmeister');
+  ok(von(naeherVon(neu(bus.x), bus, 60, 32, { davor: [flach] }), 'chat').length === 2, 'ein Pkw verdeckt den Hausmeister');
   // wäre in einem anderen Ort gerade die Frage nach La Famila dran, kommt sie erst, wenn das eine Weile her ist
   {
     const g = spiel(6, 5000);
@@ -646,13 +697,174 @@ Math.random = echt;
     ok(pause >= FAMILA.wagen.ruhe - 1 && pause < FAMILA.wagen.ruhe + 5, `nach dem Lkw fragt ${pause?.toFixed(0)} s später jemand nach La Famila`);
   }
   // redet der Chat gerade über ein Ladenschild, wartet er damit
-  const g = neu();
-  g.traffic = { cars: [lkw], shiftAt: () => 0 };
-  lkw.s = 20 + lkw.len / 2;
-  g.famila.update(false);
-  ok(!g.later_.length, 'La Famila mitten im Gespräch über ein Ladenschild');
-  g.famila.update(true);
-  ok(g.later_.length === 2, 'danach erkennt ihn auch keiner');
+  {
+    const g = neu();
+    g.traffic = { cars: [lkw], shiftAt: () => 0 };
+    lkw.s = 20 + lkw.len / 2;
+    g.famila.update(false);
+    ok(!g.log.length && !g.later_.length, 'La Famila mitten im Gespräch über ein Ladenschild');
+    g.famila.update(true);
+    ok(g.log.length === 1 && g.later_.length === 1, 'danach erkennt ihn auch keiner');
+  }
+
+  // --- Bloß nicht hupen! ---
+  /**
+   * Der Transporter kommt näher, und ist sein Heck bei Metern vor Mini Adam, hupt der (o.fern: einer aus dem Chat, per
+   * Fernsteuerung). Was kam, und ob es dem Hausmeister galt:
+   */
+  const hupt = (g, bei, o = {}) => {
+    const r = { galt: null, offen: null, szene: null, t: 0, wer: o.fern ? 'chat' : 'adam' };
+    r.log = naeher(g, bus, 120, Math.min(-45, bei - 5), {
+      nach: 16, ...o,
+      jeBild: (d) => {
+        o.jeBild?.(d);
+        if (r.galt !== null || d > bei) return;
+        [r.offen, r.szene, r.t, r.galt] = [g.famila.hupeOffen(), g.famila.szene, g.t, o.fern ? g.famila.stoert(true) : g.famila.honk()];
+        ok(!r.galt || (!g.famila.honk() && !g.famila.stoert(true) && !g.famila.hupeOffen()), 'Zweimal hupen, und beide Male gilt es dem Hausmeister');
+      },
+    });
+    return r;
+  };
+  /** Prüft, was nach dem Hupen kam: ein Satz dazu, sein Ruf (ohne: Er kam nicht zu Wort), die Frequenzen, OMI und der Chat. */
+  const pruefeHupe = (g, r, wo, ohne = false) => {
+    const L = { log: r.log.filter((e) => e.t >= r.t) };
+    const [ruf, weg, omi] = [reden(L, 'hausmeister'), von(L, 'weg'), reden(L, 'omi')];
+    const chat = von(L, 'chat').filter((e) => !T.wagen[bus.v.company].some((q) => q.z.includes(e.text)));
+    ok(r.galt === true, `${wo}: Das Hupen gilt ihm nicht`);
+    ok(ruf.length === (ohne ? 0 : 1) && ruf.every((e) => e.text === T.ruf.t && e.t <= r.t + FAMILA.wagen.warten + 0.1), `${wo}: Er ruft ${ruf.length}-mal`);
+    ok(weg.length === 1 && weg[0].sek === FAMILA.weg && weg[0].text === T.anzeige && weg[0].stumm === true, `${wo}: Die Frequenzen sind ${weg.length}-mal weg`);
+    if (!weg.length) return;
+    ok(ohne || weg[0].t >= ruf[0]?.t + ruf[0]?.sek - 0.3, `${wo}: Die Frequenzen sind weg, ehe er fertig ist`);
+    const zurueck = weg[0].t + weg[0].sek;
+    for (const e of L.log) if (e.funk) ok(false, `${wo}: Im Funkloch kommt ${e.art} „${e.text}“`);
+    const dazu = T.gehupt.find((l) => l.t === chat[0]?.text);
+    ok(dazu && (!dazu.wer || dazu.wer === r.wer) && chat[0].t < r.t + 0.7, `${wo}: Zum Hupen (${r.wer}) sagt der Chat „${chat[0]?.text}“`);
+    const danach = chat.slice(1);
+    ok(danach.length === 3 && danach.every((e) => pool('danach').includes(e.text) && e.t > zurueck) && new Set(danach.map((e) => e.name)).size === 3, `${wo}: Danach sagt der Chat ${danach.map((e) => e.text).join(' | ')}`);
+    ok(omi.length === 1 && pool('omi').includes(omi[0].text) && omi[0].t >= zurueck - 0.1 && omi[0].t < zurueck + 9, `${wo}: OMI sagt ${omi.map((e) => e.text)}`);
+    // (Selfie, fünf Sterne und der winkende Hausmeister gehören nach Gifhorn)
+    for (const art of ['selfie', 'foto', 'geld', 'haltung']) ok(!von(L, art).length, `${wo}: ${art} unterwegs`);
+    ok(von(L, 'tippweg')[0]?.t === r.t, `${wo}: Nach dem Hupen steht die Warnung noch da`);
+    const [blinkt] = von(L, 'blinkt');
+    ok(blinkt?.t === r.t && blinkt.wer === bus && blinkt.t + blinkt.sek > weg[0].t, `${wo}: Sein Transporter warnblinkt nicht, bis die Frequenzen weg sind`);
+    ok(!g.dsHold && g.T.funkloch >= FAMILA.funkloch, `${wo}: Durchsagen warten noch bis ${g.dsHold}, das nächste Funkloch kommt in ${g.T.funkloch} s`);
+    gesagt.add(chat[0]?.text);
+  };
+  for (let saat = 1; saat <= 80; saat++) {
+    const g = Object.assign(spiel(saat, 100), { player: { s: 0, speed: 0, x: bus.x } });
+    const dv = [4, 12, 20, 40][saat % 4];
+    const bei = [35, 20, 8, -10, -30][saat % 5];
+    const fern = saat % 3 === 0;
+    const wo = `Saat ${saat}, Hupe ${fern ? 'aus dem Chat ' : ''}${bei} m vor dem Transporter, ${dv} m/s`;
+    const r = hupt(g, bei, { dv, fern });
+    ok(r.offen === true && r.szene === true, `${wo}: hupeOffen sagt ${r.offen}, szene ${r.szene}`);
+    pruefeHupe(g, r, wo);
+    ok(g.famila.report().n === 1, `${wo}: Der Abspann zählt ${g.famila.report().n}`);
+    // eine Viertelstunde lang löscht er nichts mehr, dann wieder, und der Chat erkennt ihn nicht noch einmal
+    const zweite = hupt(g, bei, { dv, fern });
+    ok(zweite.galt === false && zweite.offen === false && !zweite.log.length, `${wo}: Gleich danach gilt ihm das Hupen wieder`);
+    g.t += FAMILA.wieder;
+    const dritte = hupt(g, bei, { dv, fern });
+    ok(dritte.offen === false && !dritte.log.some((e) => e.art === 'tipp'), `${wo}: Beim nächsten Mal warnt der Chat noch einmal`);
+    pruefeHupe(g, dritte, `${wo}, eine Viertelstunde später`);
+    ok(g.famila.report().n === 2, `${wo}: Der Abspann zählt dann ${g.famila.report().n}`);
+    // im nächsten Stream ist alles wieder wie am Anfang, auch wenn der letzte mitten in der Warnung endete
+    if (saat % 2) {
+      g.t += FAMILA.wieder;
+      naeher(g, bus, 30, 20, { nach: 0 });
+    }
+    g.famila.reset(saat + 500);
+    g.log.length = 0;
+    g.t = 100;
+    const neu = hupt(g, bei, { dv, fern });
+    ok(von(neu, 'tipp').length === 1 && neu.offen === true, `${wo}: Im nächsten Stream warnt der Chat nicht mehr`);
+    pruefeHupe(g, neu, `${wo}, im nächsten Stream`);
+  }
+  for (const t of pool('gehupt')) ok(gesagt.has(t), `„${t}“ sagt nie jemand`);
+  // nicht erkannt (zu weit weg), längst vorbei oder in einer Szene: Hupen gilt ihm nicht
+  for (const [was, bei, stelle] of [['weit weg', 60], ['in der Folge', 10, (g) => (g.tv = {})], ['am Lader', 10, (g) => (g.charging = {})]]) {
+    const g = neu(bus.x);
+    const r = hupt(g, bei, { jeBild: (d) => d <= bei + 2 && stelle?.(g) });
+    ok(r.galt === false && !von(r, 'weg').length, `${was}: Das Hupen gilt ihm`);
+  }
+  {
+    const g = neu(bus.x);
+    naeher(g, bus, 60, -45, { nach: FAMILA.wagen.zeit + 1 });
+    ok(!g.famila.honk() && !g.famila.hupeOffen(), 'längst vorbei: Das Hupen gilt ihm noch');
+  }
+  // fährt Mini Adam lange hinter ihm her, wartet ein Wettangebot höchstens vorrang Sekunden; hupen kann er weiter
+  {
+    const g = neu(bus.x);
+    let offen = 0;
+    const r = { log: naeher(g, bus, 39, 10, { dv: 0.5, jeBild: () => (offen += g.famila.hupeOffen() ? 1 / 20 : 0), nach: 0 }) };
+    ok(Math.abs(offen - FAMILA.wagen.vorrang) < 0.2, `hinter dem Transporter wartet ein Wettangebot ${offen.toFixed(1)} s`);
+    ok(!r.log.some((e) => pool('gerettet').includes(e.text)), 'der Chat atmet auf, und der Transporter fährt noch vor ihm');
+    g.traffic.cars = [bus];
+    ok(g.famila.honk(), 'eine Minute hinter dem Transporter, und Hupen gilt ihm nicht mehr');
+  }
+  // hupt er jemand anderem (nach einer Weile nimmt die Hupe auch wieder eine Wette an), atmet danach keiner auf: „Keiner hat
+  // gehupt“ stimmt dann nicht
+  for (const [wann, puh] of [[-1, 1], [4, 0]]) {
+    const g = neu(bus.x);
+    const t0 = g.t;
+    const l = naeher(g, bus, 39, -45, { dv: 5, jeBild: () => (g.lastHorn = g.t - t0 < wann ? -99 : Math.max(g.lastHorn ?? -99, t0 + wann)) });
+    ok(l.filter((e) => pool('gerettet').includes(e.text)).length === puh, `gehupt ${wann} s nach der Warnung, aber jemand anderem: ${l.map((e) => e.text).join(' | ')}`);
+  }
+  // gilt die Hupe gerade jemand anderem, erkennt den Transporter niemand, danach schon
+  for (const [was, stelle] of [['eine Wette', { wetten: { offer: {} } }], ['der Brunnen auf Reisen', { muster: { grussOffen: () => true } }], ['der Übertragungswagen', { memes: { wagenOffen: () => true } }], ['ein Brunnen am Rand', { landmark: { greeted: false } }]]) {
+    const g = Object.assign(neu(bus.x), stelle);
+    ok(!naeher(g, bus, 60, 0, { nach: 12 }).length, `${was} wartet auf die Hupe, und der Chat warnt davor`);
+    for (const k of Object.keys(stelle)) g[k] = null;
+    ok(von(naeherVon(g, bus, 60, 0, { nach: 12 }), 'tipp').length === 1, `danach (${was}) erkennt ihn auch keiner`);
+  }
+  // redet gerade jemand, wartet er ein wenig; dauert es zu lang, sind die Frequenzen ohne seinen Satz weg
+  for (const [lang, ohne] of [[2, false], [9, true]]) {
+    const g = neu(bus.x);
+    let los = false;
+    const r = hupt(g, 20, { jeBild: (d) => d <= 22 && !los && ((los = true), (g.speech.jetzt = { ende: g.t + lang })) });
+    pruefeHupe(g, r, `beim Hupen redet noch ${lang} s lang jemand`, ohne);
+  }
+  // in Gifhorn steht er selbst: Dort gilt die Warnung nicht mehr, und sein Auftritt ist wie immer. Hat er gerade erst von
+  // unterwegs gerufen, winkt er dort nur, eine Minute später ruft er wieder
+  for (const [nach, winkt, kmh = 50] of [[null, false], [0, false], [0, false, TOP], [6, true], [70, false]]) {
+    const g = spiel(7, 100);
+    g.player.x = bus.x;
+    const wo = `Gifhorn mit ${kmh.toFixed(0)} km/h, ${nach === null ? 'gewarnt, nicht gehupt' : `${nach} s nach dem Hupen`}`;
+    g.traffic = { cars: [bus], shiftAt: () => 0 };
+    bus.s = 30;
+    g.famila.update();
+    ok(g.famila.begegnung?.stand === 'offen', `${wo}: Der Chat erkennt den Transporter nicht`);
+    if (nach !== null) {
+      // (mit Vollgas: Es redet noch jemand, also ist er mit seinem Satz erst dran, wenn der Wagen schon fast am Markt ist)
+      if (kmh > 50) g.speech.jetzt = { ende: g.t + 3 };
+      ok(g.famila.honk(), `${wo}: Das Hupen gilt ihm nicht`);
+      if (nach) while (g.famila.begegnung) g.tick(0);
+      for (let i = 0; i < nach * 20; i++) g.tick(0);
+    }
+    const n = nach === 0 ? -1 : g.log.length;
+    g.traffic.cars = nach === null ? [bus] : [];
+    // (ohne Hupen fährt der Transporter die ganze Zeit vor Mini Adam her, bis in den Ort hinein)
+    g.fahrt(kmh, () => (bus.s = nach === null ? g.player.s + 28 : bus.s), GIFHORN, nach === 0 ? 240 : 300);
+    const L = { ...g, log: g.log.slice(n < 0 ? 0 : n) };
+    if (nach === 0) {
+      // (noch mitten im Satz über die Ortsgrenze: Er ruft kein zweites Mal, und ist der Wagen danach noch nicht vorbei, winkt er)
+      ok(reden(L, 'hausmeister').length === 1 && von(L, 'weg').length === 1 && (kmh > 50 || g.haltung === 'nett'), `${wo}: Er ruft ${reden(L, 'hausmeister').length}-mal`);
+    } else if (winkt) ok(!reden(L, 'hausmeister').length && !von(L, 'weg').length && von(L, 'chat').some((e) => pool('winkt').includes(e.text)), `${wo}: Er winkt nicht nur`);
+    else {
+      ok(!von(L, 'chat').some((e) => pool('gerettet').includes(e.text)), `${wo}: „${pool('gerettet')[0]}“, und gleich steht er da`);
+      L.log = L.log.filter((e) => e.art !== 'tippweg' && !T.wagen[bus.v.company].some((q) => q.z.includes(e.text)));
+      pruefeAuftritt(L, wo, true);
+    }
+  }
+  // … und nach seinem Auftritt in Gifhorn erkennt ihn unterwegs eine Viertelstunde lang niemand
+  {
+    const g = spiel(8, 100).fahrt(50);
+    g.player.x = bus.x;
+    g.cur = { sections: [] };
+    ok(!naeher(g, bus, 60, 0, { nach: 12 }).length, 'gerade noch in Gifhorn, und schon warnt der Chat vor seinem Transporter');
+    g.t += FAMILA.wieder;
+    ok(von(naeherVon(g, bus, 60, 0, { nach: 12 }), 'tipp').length === 1, 'eine Viertelstunde nach Gifhorn erkennt ihn auch keiner');
+  }
   Math.random = echt;
 }
 
@@ -737,6 +949,62 @@ for (const schon of [false, true]) {
   ok(ruft >= TV.nomi && ruft < TV.end && !(omi < weg), `${wo}: der Hausmeister nach ${ruft} s, OMI nach ${omi} s`);
   ok(weg > TV.end && weg < TV.end + 5, `${wo}: Die Frequenzen sind ${weg?.toFixed(1)} s nach Beginn der Folge weg`);
   ok(da > 10 && da < 20, `${wo}: Er ruft ${da?.toFixed(0)} m vor dem Wagen`);
+}
+
+// … und unterwegs: Der Transporter fährt eine Weile vor Mini Adam. So lange kommt kein Wettangebot, und Hupen (die Taste, durch
+// alles hindurch, was sonst noch auf sie wartet, oder die gekaufte Hupe aus dem Chat) löscht die Frequenzen
+for (const fern of [false, true]) {
+  const wo = `unterwegs${fern ? ', der Chat hupt' : ''}`;
+  const cars = [];
+  const S = makeStream({ seed: 6, endless: true, traffic: new Proxy({ cars }, { get: (o, k) => o[k] ?? (k === 'nearby' || k === 'update' ? () => [] : () => 0) }) });
+  const { game, log } = S;
+  while (game.t < 200 || game.tv || game.charging || game.halt || game.navi.stopping || game.gags.famila.hupeVergeben()) S.step(1);
+  const bus = { s: 0, x: game.player.x, len: 6, w: 2, v: { company: 'Der Hausmeister', height: 2.6 } };
+  cars.push(bus);
+  const n = { chat: log.chat.length, say: log.say.length, toast: log.toast.length };
+  const t0 = game.t;
+  let weg = null;
+  let gehupt = false;
+  while (game.t < t0 + 25) {
+    if (game.t < t0 + 12) bus.s = game.player.s + 25;
+    else cars.length = 0;
+    if (game.t > t0 + 0.1 && game.t < t0 + 3.9) ok(!game.wetten.quiet() && !game.wetten.offer, `${wo}: ein Wettangebot, während der Chat vor dem Hupen warnt`);
+    if (game.t >= t0 + 4 && !gehupt) {
+      gehupt = true;
+      if (fern) game.liveAktion(AKTIONEN.find((a) => a.id === 'hupe'), 'Brunnenfreund');
+      else game.honk();
+    }
+    S.step(1 / 30);
+    if (game.funkloch > 0) {
+      weg ??= game.t - t0;
+      ok(game.radioStumm, `${wo}: Die Frequenzen sind weg, und das Radio läuft weiter`);
+    }
+  }
+  const chat = log.chat.slice(n.chat).map((e) => e.text);
+  const rede = log.say.slice(n.say);
+  ok(T.wagen[bus.v.company].some((q) => q.z.every((z) => chat.includes(z))) && log.toast.slice(n.toast).some((e) => e.text === T.warnung.replace('{taste}', game.hornKey())), `${wo}: Der Chat erkennt ihn nicht: ${chat.join(' | ')}`);
+  ok(weg > 5 && weg < 15 && rede.filter((e) => e.voice === 'hausmeister').length === 1, `${wo}: Nach dem Hupen sind die Frequenzen nach ${weg?.toFixed(1)} s weg, er ruft ${rede.filter((e) => e.voice === 'hausmeister').length}-mal`);
+  ok(T.gehupt.some((l) => l.wer !== (fern ? 'adam' : 'chat') && chat.includes(l.t)) && !chat.some((x) => x.startsWith('Verbindung zum Streaming-Server')) && rede.some((e) => pool('omi').includes(e.text)), `${wo}: Danach ${chat.join(' | ')}`);
+  ok(game.gags.report().frequenzen.n === 1, `${wo}: Der Abspann weiß nichts von den Frequenzen`);
+}
+
+// --- 9. Der Chat will nach Gifhorn ----------------------------------------------------------------------------------------
+{
+  /** Der Anteil Gifhorns an den Geboten im Ort key (zweite Etappe); album: Orte mit einer Folge aus früheren Streams. */
+  const anteil = (key, album) => {
+    const p = places.find((q) => q.key === key);
+    const N = makeStream({ seed: 3, start: p.node, place: p.i, album: album.map((k) => ({ p: k })) }).game.navi;
+    Object.assign(N, { opening: false, etappe: 2, listKey: '' });
+    const list = N.candidates();
+    return (list.find((t) => t.place === GIFHORN.i)?.weight ?? 0) / list.reduce((sum, t) => sum + t.weight, 0);
+  };
+  for (const ort of ['Stade', 'Hamburg', 'Potsdam', 'Bremen', 'Leipzig', 'Bielefeld', 'Berlin', 'Kiel']) {
+    const [vorher, danach, fremd] = [anteil(ort, []), anteil(ort, ['Gifhorn']), anteil(ort, ['Erlensee'])].map((x) => 100 * x);
+    ok(vorher >= 15 && vorher <= 50, `${ort}: ${vorher.toFixed(1)} % der Gebote gelten Gifhorn, solange dort keine Folge im Album steht`);
+    ok(danach > 0 && danach < vorher / 5, `${ort}: Steht Gifhorn im Album, gelten ihm noch ${danach.toFixed(1)} % der Gebote (vorher ${vorher.toFixed(1)} %)`);
+    ok(fremd === vorher, `${ort}: Eine Folge aus Erlensee ändert den Anteil Gifhorns auf ${fremd.toFixed(1)} %`);
+  }
+  for (const ort of ['Erlensee', 'München', 'Nürnberg']) ok(anteil(ort, []) === 0, `${ort}: Gifhorn wird geboten, obwohl es zu weit weg ist`);
 }
 
 if (fails) {
