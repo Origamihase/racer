@@ -17,7 +17,8 @@
 //      (Rüttel-Probe, 22.12.2026).
 //   7. Geplauder (Game.plauderei, 22.12.2026): Ein Satz kommt erst wieder, wenn der Chat PLAUDER_RUHE andere schrieb,
 //      solange einer der Vorräte noch einen frischen hat. Hat der Vorrat zur Stimmung selbst einen, kommt der Satz von
-//      dort. Und der übrige Stream bleibt derselbe, der Chat zieht dafür nichts aus Math.random.
+//      dort. Kurze Rufe („zzz“) merkt sich der Chat nicht: Sie kommen so oft, wie sie im Vorrat stehen, und füllen nicht
+//      die Lücke. Und der übrige Stream bleibt derselbe, der Chat zieht dafür nichts aus Math.random.
 //   node tools/wiederholung-test.mjs
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { PLAUDER_RUHE } from '../src/game/parts/stream.js';
@@ -93,6 +94,12 @@ const ok = (cond, msg) => {
   const kurz = Array.from({ length: 300 }, () => g.chatLine(['F', 'F', 'Ein ganzer Satz dazu', 'Und noch ein Satz']));
   const f = kurz.filter((l) => l === 'F').length;
   ok(f > 100 && f < 200, `chatLine: „F“ kam in ${f} von 300 Zeilen, erwartet rund die Hälfte`);
+  // … auch wenn nur frische Sätze gelten (ruhe): Den kurzen Ruf merkt sich der Chat nicht, er ist also immer frisch. War
+  // der übrige Vorrat eben dran, kommt trotzdem meist nichts von dort, und der Ruf nur so oft, wie er im Vorrat steht
+  const muede = ['zzz', ...Array.from({ length: 39 }, (_, i) => `Müder Satz ${i} im Vorrat`)];
+  for (const l of muede.slice(1)) g.chatLine([l]);
+  const z = Array.from({ length: 4000 }, () => g.chatLine(muede, PLAUDER_RUHE)).filter(Boolean).length;
+  ok(z > 50 && z < 160, `chatLine: Jeder Satz eines Vorrats von 40 war eben dran, „zzz“ kam in ${z} von 4000 Würfen, erwartet rund 100`);
 }
 
 // --- 2. Stammgäste ------------------------------------------------------------------------------------------------
@@ -373,13 +380,14 @@ const ok = (cond, msg) => {
     g.plauderei = plauderei ? (pool) => plauderei(g, pool) : (pool) => {
       const wann = new Map(g.chatWann);
       const nr = g.chatNr;
-      const frisch = (p) => p.some((l) => g.fits(l) && !(nr - wann.get(untag(l)) < PLAUDER_RUHE));
+      const frisch = (p) => p.some((l) => g.fits(l) && untag(l).length > 3 && !(nr - wann.get(untag(l)) < PLAUDER_RUHE));
+      const passt = pool.filter((l) => g.fits(l)).map(untag);
       const eigener = frisch(pool);
       const irgendeiner = eigener || frisch(CHAT.meme) || frisch(CHAT.ambient);
       const satz = echt(pool);
       // (der Satz aus dem Vorrat, vor {city}: der jüngste Eintrag im Gedächtnis des Chats)
       const roh = g.chatNr > nr ? [...g.chatWann].find(([, n]) => n === g.chatNr)[0] : satz;
-      saetze.push({ satz, abstand: nr - (wann.get(roh) ?? -Infinity), eigener, irgendeiner, ausPool: pool.some((l) => untag(l) === roh) });
+      saetze.push({ satz, abstand: nr - (wann.get(roh) ?? -Infinity), eigener, irgendeiner, ausPool: pool.some((l) => untag(l) === roh), kurz: satz.length <= 3, kurzSoll: passt.length ? passt.filter((l) => l.length <= 3).length / passt.length : 0 });
       return satz;
     };
     for (let k = 0; k < minuten * 60; k++) S.step(1);
@@ -390,7 +398,10 @@ const ok = (cond, msg) => {
   let fremd = 0;
   let erschoepft = 0;
   let beispiel = null;
-  for (const [seed, driver] of [[11, DRIVERS.zuegig], [7, DRIVERS.gemuetlich]]) {
+  let kurz = 0;
+  let kurzSoll = 0;
+  // (bester Laune, mittel und gelangweilt: Jede Stimmung hat ihren eigenen Vorrat)
+  for (const [seed, driver] of [[11, DRIVERS.zuegig], [7, DRIVERS.gemuetlich], [5, DRIVERS.troedler]]) {
     const { saetze } = stream(seed, driver, 60);
     n += saetze.length;
     for (const x of saetze) {
@@ -400,19 +411,26 @@ const ok = (cond, msg) => {
         beispiel ??= `Keim ${seed}: „${x.satz}“ nach ${x.abstand} anderen`;
       }
       if (x.eigener && !x.ausPool) fremd++;
+      if (x.kurz) kurz++;
+      kurzSoll += x.kurzSoll;
     }
   }
-  ok(n > 1200, `Geplauder: nur ${n} Sätze in zwei Stunden – prüft der Abschnitt noch?`);
+  ok(n > 1800, `Geplauder: nur ${n} Sätze in drei Stunden – prüft der Abschnitt noch?`);
   ok(!zuFrueh, `Geplauder: ${zuFrueh} von ${n} Sätzen kamen wieder, bevor ${PLAUDER_RUHE} andere im Chat standen, obwohl ein frischer passte (${beispiel})`);
   ok(!fremd, `Geplauder: ${fremd} von ${n} Sätzen kamen aus einem anderen Vorrat, obwohl der zur Stimmung einen frischen hatte`);
   // (sonst wäre die Ruhe zu lang für die Vorräte, und der Chat wiederholte sich doch wieder nach Belieben)
   ok(erschoepft < n * 0.02, `Geplauder: ${erschoepft} von ${n} Sätzen fanden in keinem Vorrat mehr etwas Frisches`);
+  // Kurze Rufe („zzz“) kommen so oft, wie sie in den Vorräten stehen, und füllen nicht die Lücke, wenn dort sonst nichts
+  // frisch ist (22.12.2026, von Codex gefunden: Wer trödelte, las „zzz“ 243-mal in einer Stunde). Die Zahl schwankt wie bei
+  // jedem Würfel um die erwartete, die Grenze liegt fünf Standardabweichungen darüber.
+  ok(kurzSoll > 2, `Geplauder: nur ${kurzSoll.toFixed(1)} kurze Rufe zu erwarten – prüft der Abschnitt noch?`);
+  ok(kurz <= kurzSoll + 5 * Math.sqrt(kurzSoll), `Geplauder: ${kurz} kurze Rufe („zzz“), nach ihrem Anteil in den Vorräten wären es rund ${kurzSoll.toFixed(0)}`);
   // der übrige Stream, mit und ohne diese Regel: dieselben Zahlungen, Ziele und gesprochenen Sätze
   const rest = (S) => JSON.stringify([S.log.speak.map((x) => [x.t, x.who, x.text]), S.log.chat.filter((l) => l.bot).map((l) => [l.t, l.text])]);
   const mit = stream(5, DRIVERS.zuegig, 25);
   const ohne = stream(5, DRIVERS.zuegig, 25, (g, pool) => g.chatLine(pool) || g.chatLine(CHAT.ambient));
   ok(rest(mit) === rest(ohne), 'Geplauder: Die Ruhe zwischen gleichen Sätzen ändert den übrigen Stream');
-  console.log(`Geplauder: ${n} Sätze in zwei Stunden, ${zuFrueh} zu früh wieder, ${erschoepft} ohne frischen Satz`);
+  console.log(`Geplauder: ${n} Sätze in drei Stunden, ${zuFrueh} zu früh wieder, ${erschoepft} ohne frischen Satz, ${kurz} kurze Rufe (erwartet ${kurzSoll.toFixed(0)})`);
 }
 
 console.log(`${checks} Prüfungen, ${fails} Fehler`);

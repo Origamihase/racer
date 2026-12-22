@@ -741,15 +741,17 @@ export class Game {
     // (nur Sätze, die gerade stimmen: FACTS. Danach zählt der Satz, wie er im Chat steht: Derselbe kann in zwei Vorräten
     // unter verschiedenen Stichwörtern stehen. Rüttel-Probe, 22.12.2026: „Falsche Bude? 😂“ kam als Randbemerkung und zwei
     // Sekunden später noch einmal zur Ankunft)
-    let fits = pool.some((l) => l.charCodeAt(0) === 91) ? pool.filter((l) => this.fits(l)).map(untag) : pool;
-    // ruhe: nur Sätze, seit denen der Chat so viele andere aus den Vorräten nahm (sonst keiner: '')
-    if (ruhe) fits = fits.filter((l) => !(this.chatNr - this.chatWann.get(l) < ruhe));
+    const fits = pool.some((l) => l.charCodeAt(0) === 91) ? pool.filter((l) => this.fits(l)).map(untag) : pool;
     if (!fits.length) return '';
     const rnd = this.chatRnd;
     let line = fits[Math.floor(rnd() * fits.length)];
     if (line.length > 3) {
       const wann = this.chatWann;
-      const saetze = fits.filter((l) => l.length > 3);
+      // ruhe: nur Sätze, seit denen der Chat so viele andere aus den Vorräten nahm (sonst keiner: ''). Erst hier, nach dem
+      // Wurf: Einen kurzen Ruf merkt sich der Chat nicht, er wäre immer frisch. War der übrige Vorrat eben dran, blieb
+      // nur er übrig, und wer trödelte, las bis zu 20-mal in einer Minute „zzz“ (22.12.2026, von Codex gefunden)
+      const saetze = fits.filter((l) => l.length > 3 && !(ruhe && this.chatNr - wann.get(l) < ruhe));
+      if (!saetze.length) return '';
       let dran = saetze.filter((l) => !wann.has(l));
       if (!dran.length) {
         dran = saetze.sort((a, b) => wann.get(a) - wann.get(b)).slice(0, Math.ceil(saetze.length * CHAT_ALT));

@@ -547,7 +547,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'kassandra', text: 'Der Börsenbericht: Erfurt ist die reichste Stadt der Welt. Niemand möchte fünf Euro.' },
     { voice: 'karla', text: 'In Erfurt klemmte mal eine Klorolle an der Ladentür. Das war ein Geschenk von Adam.' },
     { voice: 'kevin', text: 'Tschüss, du Betrüger! So sagt man in Erfurt Auf Wiedersehen!' },
-    { voice: 'william', text: 'Erfurt! Den Ringtennis-Verein habe ich nicht vergessen! Macht euch keine Sorgen!' },
+    { voice: 'william', text: 'Erfurt! Das Ringtennis habe ich nicht vergessen! Macht euch keine Sorgen!' },
     { voice: 'weronika', text: 'Unter uns: Die Leute in Erfurt sind alle Komparsen. Adam hat sie bestellt.' },
   ],
   Erkelenz: [
