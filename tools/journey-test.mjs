@@ -105,9 +105,11 @@ function vollstaendig(nv, soll, wahl) {
   const ist = new Set(wahl.map((t) => t.place));
   if (ist.size !== wahl.length || wahl.some((t) => !(t.weight > 0) || nv.been.has(t.place))) return false;
   for (const i of soll) if (!ist.has(i)) return false;
-  // Nur bei weniger als zwei Alternativen im Takt füllt das Navi bis TAKT.rand auf.
-  const andere = soll.size - Number(soll.has(nv.target?.place));
-  return ist.size === soll.size + (andere < 2 ? TAKT.rand - andere : 0);
+  // Nur bei weniger als zwei Alternativen im Takt füllt das Navi bis TAKT.rand auf. Das aktuelle Ziel zählt nicht dazu,
+  // auch wenn es selbst außerhalb liegt.
+  const ziel = nv.target?.place;
+  const andere = soll.size - Number(soll.has(ziel));
+  return ist.has(ziel) === soll.has(ziel) && ist.size - Number(ist.has(ziel)) === (andere < 2 ? TAKT.rand : andere);
 }
 
 // Rüttel 1, zügig: in Jämsä nach Folgen in Lahti und Turku. Weniger als acht Orte liegen
@@ -125,6 +127,32 @@ function vollstaendig(nv, soll, wahl) {
   const soll = imTakt(nv, trip.distances());
   ok(soll.size >= 2 && soll.size < 8 && vollstaendig(nv, soll, wahl), 'Jämsä: Die kleine Wahl ist unvollständig');
   ok(!vollstaendig(nv, soll, wahl.slice(1)) && !vollstaendig(nv, soll, [...wahl.slice(1), wahl.at(-1)]), 'Jämsä: Fehlender oder doppelter Ort blieb unbemerkt');
+}
+
+// Rüttel 2, Duellist, unterwegs bei Trondheim: Im Takt lagen nur Molde und Hellesylt. Das erste Gebot ging an einen der
+// beiden, der schon gebaute Weg blieb derselbe, und das Navi nahm die Liste von vorher: Der Chat bot nur noch zwischen
+// den beiden hin und her. Nachgebaut von jedem Ort der Karte, dem höchstens zwei Orte im Takt liegen: vor dem ersten
+// Gebot und mit jedem dieser Ziele im Navi, auch mit einem, das selbst außerhalb des Takts liegt.
+{
+  const n = [0, 0, 0];
+  for (const start of places) {
+    const trip = new Trip({ start: start.node, place: start.i });
+    const nv = new WorldNavi({ trip: () => trip });
+    nv.opening = false;
+    nv.etappe = 3;
+    const erste = nv.candidates();
+    const soll = imTakt(nv, trip.distances());
+    if (soll.size > 2) continue;
+    n[soll.size]++;
+    ok(vollstaendig(nv, soll, erste), `${start.name}: ${erste.length} Orte zur Wahl bei ${soll.size} im Takt`);
+    for (const t of erste) {
+      nv.target = t;
+      const wahl = nv.candidates();
+      ok(vollstaendig(nv, soll, wahl), `${start.name}, Ziel ${t.name}: ${wahl.filter((x) => x !== t).length} andere Orte zur Wahl bei ${soll.size} im Takt`);
+    }
+  }
+  ok(n[0] >= 1 && n[1] >= 1 && n[2] >= 1, `Kleine Wahl: Orte mit 0, 1 und 2 Orten im Takt: ${n.join(', ')} – eine Lage fehlt`);
+  console.log(`Kleine Wahl nach dem ersten Gebot: ${n[0]} Orte ohne Ort im Takt, ${n[1]} mit einem, ${n[2]} mit zweien`);
 }
 
 // --- Die Mitspieler des Spiels, die es ohne Grafik nicht gibt: nehmen alles an, liefern nichts -----------------------

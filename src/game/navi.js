@@ -263,9 +263,9 @@ export class WorldNavi {
 
   /**
    * Die Orte, auf die gerade geboten werden kann (für Game.bidTargets), mit frischen Gewichten. Gerechnet wird nur,
-   * wenn der Wagen auf einer anderen Straße ist, sein Weg sich geändert hat oder ein Besuch dazukam (eine Routensuche
-   * über die ganze Karte). Nicht zur Wahl steht ein Ort, durch den der Wagen auf seinem Weg ohnehin gleich fährt:
-   * Das wäre ein geschenktes Ziel, und kurz vor dem Brunnen käme er nicht einmal mehr zum Stehen.
+   * wenn der Wagen auf einer anderen Straße ist, sein Weg oder sein Ziel sich geändert hat oder ein Besuch dazukam
+   * (eine Routensuche über die ganze Karte). Nicht zur Wahl steht ein Ort, durch den der Wagen auf seinem Weg ohnehin
+   * gleich fährt: Das wäre ein geschenktes Ziel, und kurz vor dem Brunnen käme er nicht einmal mehr zum Stehen.
    */
   candidates() {
     const trip = this.trip;
@@ -277,8 +277,11 @@ export class WorldNavi {
     }
     // (in der ersten Runde hängt die Wahl auch daran, wo der Wagen gerade ist – was er noch ohne Wenden erreicht:
     // dort je Gebot frisch, das kostet etwa eine Millisekunde)
+    // (das Ziel gehört dazu: Wie viele Orte TAKT rand unten dazuholt, hängt daran, und ein neues Gebot ändert den schon
+    // gebauten Weg nicht immer. Bis 22.12.2026 fehlte es hier: Von Rom lagen nur Mailand und Sirmione im Takt, nach dem
+    // ersten Gebot galt die Liste von vorher weiter, und der Chat bot nur noch zwischen den beiden hin und her)
     const fenster = taktFenster(this.budget);
-    const key = trip.state() + ':' + trip.version + ':' + this.etappe + ':' + Math.round(fenster.hi / 30) + (this.opening ? ':' + trip.s.toFixed(0) : '');
+    const key = trip.state() + ':' + trip.version + ':' + (this.target ? this.target.place : '') + ':' + this.etappe + ':' + Math.round(fenster.hi / 30) + (this.opening ? ':' + trip.s.toFixed(0) : '');
     if (key === this.listKey) return this.list;
     this.listKey = key;
     const list = (this.list = []);
@@ -340,10 +343,11 @@ export class WorldNavi {
     }
     // Kaum ein Ort im Takt (eine Insel, ein ferner Startort wie Anaheim: dort liegen nur Los Angeles und seine
     // Nachbarn nah, alles andere weit über 20 Minuten): dazu die Orte, die ihm am nächsten liegen, bis TAKT.rand außer
-    // dem aktuellen Ziel zur Wahl stehen
-    if (!near && rows.filter((x) => x.t !== this.target).length < 2) {
-      const fehlt = TAKT.rand - rows.filter((x) => x.t !== this.target).length;
-      for (const o of outside.sort((a, b) => a.off - b.off).slice(0, fehlt)) rows.push({ t: o.t, own: o.own, d: null });
+    // dem aktuellen Ziel zur Wahl stehen (liegt auch das Ziel außerhalb, füllt es keinen dieser Plätze)
+    const andere = rows.filter((x) => x.t !== this.target).length;
+    if (!near && andere < 2) {
+      const rand = outside.filter((o) => o.t !== this.target).sort((a, b) => a.off - b.off);
+      for (const o of rand.slice(0, TAKT.rand - andere)) rows.push({ t: o.t, own: o.own, d: null });
     }
     let share = 0;
     for (const k in sum) if (sum[k] > 0) share += mix[k];
