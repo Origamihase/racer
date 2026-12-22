@@ -611,7 +611,7 @@ const STILL = { bisMuenze: 5.5, luecke: 0.3, runde: 30 };
         }
       };
       lauf(20);
-      while (sp.busy || sp.queue.length) lauf(0.5);
+      while (sp.busy || sp.queue.length || sp.satzPause) lauf(0.5);
       g.world.hold = () => {};
       sp.say('Treffen sich zwei Unterhosen. Fragt die eine: Warst du im Urlaub? Du bist so braun.', 'kassandra', { ds: true });
       lauf(0.5);

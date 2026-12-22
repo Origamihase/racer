@@ -118,6 +118,8 @@ export class Speech {
     // in wie vielen Sekunden (etwa) eine Folge beginnt – setzt das Spiel (Game.folgeIn); fehlt es, wartet niemand darauf
     this.folgeIn = null;
     this.haltTimer = null;
+    // läuft in der kleinen Pause nach einem Satz (SATZ_PAUSE, beginne): So lange beginnt nur, was zu einer Folge gehört
+    this.satzPause = null;
     // wort(text): so klingt ein Satz, wenn er beginnt (beginne) – main.js setzt seiten (Linksverkehr: Seiten getauscht,
     // wie im Untertitel). Der Satz selbst bleibt in der Warteschlange, was der Aufrufer sagte: Sein Untertitel (onStart
     // bekommt ihn) tauscht die Oberfläche selbst, und opts.wortlaut gibt ihn ebenso ungetauscht. (Code-Audit 11 R44-O1,
@@ -487,6 +489,10 @@ export class Speech {
     // (in einer anderen Szene beginnt nur ein Satz von ihr, auch wenn andere vor ihm warten: szene)
     const i = this.inSzene && !this.inEpisode ? this.queue.findIndex((q) => q.opts.scene) : 0;
     if (i < 0) return;
+    // die kleine Pause nach dem letzten Satz gilt auch, wenn in ihr ein neuer dazukommt: Ihr Zeitgeber ruft pump noch
+    // einmal. (Rüttel-Probe, 22.12.2026, Verschiebung 16: Kam in dieser Viertelsekunde eine Navi-Durchsage in die
+    // Schlange, begann der Satz, der schon wartete, sofort – OMI klebte am Satz des Sprachstudios.)
+    if (this.satzPause && !this.queue[i].opts.episode) return;
     // gleich beginnt eine Folge: Wer bis dahin nicht fertig wäre, wartet (und verfällt, wenn er zu lange wartet)
     if (this.vorFolge(this.queue[i])) {
       if (!this.haltTimer) {
@@ -608,10 +614,14 @@ export class Speech {
       if (item.timer) clearTimeout(item.timer);
       this.current = null;
       this.busy = false;
-      rufe(item.opts.onEnd, 'Sprache');
       // eine kleine Pause zwischen zwei Sätzen – in einer Folge kommt ihr nächster Satz gleich (der Ruf, wenn der Gruß
       // etwas länger brauchte als geschätzt)
-      setTimeout(() => this.pump(), this.queue[0]?.opts.episode ? 0 : SATZ_PAUSE * 1000);
+      clearTimeout(this.satzPause);
+      this.satzPause = setTimeout(() => {
+        this.satzPause = null;
+        this.pump();
+      }, this.queue[0]?.opts.episode ? 0 : SATZ_PAUSE * 1000);
+      rufe(item.opts.onEnd, 'Sprache');
     };
     if (this.supported && this.enabled && this.voices.length) {
       // (so klingt er: im Linksverkehr mit getauschten Seiten, wort)
@@ -690,6 +700,8 @@ export class Speech {
     this.inSzene = false;
     clearTimeout(this.politeTimer);
     this.politeTimer = null;
+    clearTimeout(this.satzPause);
+    this.satzPause = null;
     // Neustart oder Ende aus der Pause: cancel() hebt die Pause der Sprachausgabe nicht auf, sonst bliebe sie stumm
     if (this.paused) this.pause(false);
     // (… ebenso ein Satz, dessen Gong gerade klingt: Er hat noch nicht gesprochen. Code-Audit 11 R35-D2, 20.12.2026: Er
