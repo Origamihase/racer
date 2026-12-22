@@ -183,6 +183,23 @@ export const OPENING = { from: 180, secs: 420, min: 2, pool: 40 };
  */
 export const FERNZIEL = { brunnen: 30, secs: [1500, 3600], chance: 0.06, max: 1, gebot: [250, 300, 350, 400, 500], besucht: 0.1 };
 
+// Kilometer, Anzeige und beide Uhren fragen oft im selben Schritt nach dem Restweg.
+// Trip.plan() wechselt auch beim Umplanen im Stand das Objekt. Je Plan nur den letzten
+// Stand merken, ohne alte Pläne festzuhalten. Die vier Leser geben nur Zahlen und Text zurück.
+const RESTWEG = new WeakMap();
+function restweg(trip) {
+  const plan = trip.plan();
+  let r = RESTWEG.get(plan);
+  if (!r) {
+    r = { s: trip.s, weg: trip.reach() };
+    RESTWEG.set(plan, r);
+  } else if (r.s !== trip.s) {
+    r.weg = trip.reach();
+    r.s = trip.s;
+  }
+  return r.weg;
+}
+
 export class WorldNavi {
   /**
    * @param {{trip: () => object}} world die Fahrt (trip.js). Sie wird bei jedem Zugriff neu erfragt: jede
@@ -348,10 +365,17 @@ export class WorldNavi {
    */
   fernFrei() {
     const F = FERNZIEL;
-    if (this.opening || this.fernN >= F.max) return false;
+    return !this.opening && this.fernN < F.max && this.besuchteBrunnen() >= F.brunnen;
+  }
+
+  /**
+   * An so vielen verschiedenen Orten lief schon eine Folge BrunnenTV: die im Album (alle Streams), dazu die Ziele dieses
+   * Streams, die dort noch nicht stehen (der Startort zählt nicht: dort begann der Wagen nur).
+   */
+  besuchteBrunnen() {
     let n = this.albumOrte.size;
     for (const i of this.been) if (i !== this.trip.home && !this.albumOrte.has(places[i].key)) n++;
-    return n >= F.brunnen;
+    return n;
   }
 
   /**
@@ -566,7 +590,7 @@ export class WorldNavi {
 
   /** Reisekilometer bis zum Ziel (Infinity ohne Ziel). */
   get km() {
-    return this.target ? this.trip.reach().km : Infinity;
+    return this.target ? restweg(this.trip).km : Infinity;
   }
 
   /**
@@ -575,7 +599,7 @@ export class WorldNavi {
    * plant die Fahrt noch zu ihm, nicht zum Ziel der Runde) keine: ''.
    */
   get distance() {
-    return this.stopping ? fmtRoad(0) : this.target ? fmtDistance(this.trip.reach()) : '';
+    return this.stopping ? fmtRoad(0) : this.target ? fmtDistance(restweg(this.trip)) : '';
   }
 
   /**
@@ -583,7 +607,7 @@ export class WorldNavi {
    * economy.js – die Bieter warten in echter Zeit, nicht in der Reisezeit der Uhr).
    */
   driveSecs() {
-    return this.target ? this.trip.reach().secs : 0;
+    return this.target ? restweg(this.trip).secs : 0;
   }
 
   /**
@@ -600,7 +624,7 @@ export class WorldNavi {
    * so zählt die Wette aufs Navi-Ziel (wetten.js).
    */
   clockSecs() {
-    return this.target ? this.trip.reach().clock : 0;
+    return this.target ? restweg(this.trip).clock : 0;
   }
 
   /** Sekunden bis zum Zielpunkt bei diesem Tempo – nur im Zielort, auf den letzten Metern (sonst Infinity). */

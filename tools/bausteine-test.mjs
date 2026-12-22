@@ -85,7 +85,7 @@ function gebaut(where, obj) {
 
 // --- 1. jeder Baustein, nah und fern -------------------------------------------------------------------------------
 const zahl = { bausteine: 0, geos: 0, gebaut: 0, orte: 0, ortGeos: 0 };
-for (const kn of ['town', 'street', 'fountains', 'people', 'landmarks', 'rest', 'terminal']) {
+for (const kn of ['town', 'street', 'fountains', 'people', 'landmarks', 'rest', 'terminal', 'modellstadt']) {
   const kit = city[kn];
   for (const name of kit.list()) {
     zahl.bausteine++;
@@ -229,13 +229,14 @@ function freigabe(where, bau) {
 }
 {
   // Orte: je Größe der erste, dazu Erlensee (Start, Supercharger), Frankfurt am Main und Köln (Fluss, Wahrzeichen),
-  // Amsterdam (Hochhäuser) und London (Linksverkehr) – mit den Plänen wie im Spiel (xxl/towns.js)
+  // Amsterdam (Hochhäuser), London (Linksverkehr) und die SkylineTV-LIVE-Stadt (Hochbahn, Modellbauer, Schrift) – mit den
+  // Plänen wie im Spiel (xxl/towns.js)
   const wahl = new Map();
   for (const p of places) {
     const sz = L.sizeOf(p.pop ?? 0);
     if (!wahl.has(sz)) wahl.set(sz, p);
   }
-  for (const n of ['Erlensee', 'Frankfurt am Main', 'Köln', 'Amsterdam', 'London']) {
+  for (const n of ['Erlensee', 'Frankfurt am Main', 'Köln', 'Amsterdam', 'London', 'SkylineTV-LIVE-Stadt']) {
     const p = places.find((q) => q.name === n);
     ok(!!p, `Ort ${n} fehlt`);
     if (p) wahl.set(n, p);
@@ -262,7 +263,7 @@ function freigabe(where, bau) {
     });
   }
   // was nicht nur zusammengesetzt wird: die Sonderbausteine (Schilder, Banner, Fangruppe …) und Wahrzeichen mit Drehteilen
-  for (const kn of ['town', 'street', 'fountains', 'people', 'landmarks', 'rest', 'terminal']) {
+  for (const kn of ['town', 'street', 'fountains', 'people', 'landmarks', 'rest', 'terminal', 'modellstadt']) {
     const kit = city[kn];
     for (const name of kit.list()) {
       const info = kit.info(name);

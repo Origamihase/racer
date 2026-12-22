@@ -24,12 +24,16 @@ import { fileURLToPath } from 'node:url';
 // Lauf 50838399699: Am Ende stand vorbau (88 s) allein. Auch die neuen langen Fahrten früh starten.
 const ZUERST = [
   'zielwahl', 'zwischenstopp', 'verkehrski', 'startorte', 'citykit-orte1', 'citykit-orte2', 'citykit-orte3', 'citykit-orte4', 'journey', 'memeslive', 'map',
-  'auftakt', 'kronen', 'dauerlauf', 'ansagen', 'baustellenschilder', 'vorbau', 'streamgags', 'stopp', 'nahansicht', 'fernziel', 'sprache',
+  'auftakt', 'kronen', 'dauerlauf', 'gluecksrad', 'ansagen', 'baustellenschilder', 'vorbau', 'streamgags', 'stopp', 'nahansicht', 'fernziel', 'sprache',
   'wertung', 'reihen', 'geld', 'citykit', 'prost', 'brunnen', 'flusskarte', 'bausteine', 'stadttiefe', 'laden2', 'taktgeber', 'tafelplatz', 'xxl',
   'spielspass', 'wiper', 'gehende', 'leine', 'course', 'testlauf3', 'lava', 'testlauf5', 'fangboden', 'rubriken', 'hymne', 'heyomi', 'trip',
   'winken2', 'testlauf4', 'testlauf6', 'album', 'wololo',
 ];
 const LANGSAM = 45_000;
+// Minuten, die der Job in der CI hat (timeout-minutes in ci.yml und ruettel.yml, ci-test vergleicht). Ab drei Vierteln
+// davon sagt es der Lauf, solange er noch grün ist: Am 22.12.2026 war einer zwei Sekunden vor der Grenze fertig (damals
+// 30 Minuten), die Rüttel-Probe lief am Tag davor hinein, und gemerkt hatte es niemand.
+const JOBZEIT = 45;
 // (Messwerkzeuge heißen nicht -test.mjs, etwa tools/fine-mess.mjs: So läuft hier nur, was bestehen muss.)
 
 const hier = dirname(fileURLToPath(import.meta.url));
@@ -94,6 +98,11 @@ const zuSpaet = ergebnisse.filter((r) => r.ms > LANGSAM && liste.indexOf(r.name)
 for (const r of zuSpaet) {
   const text = `${r.name} brauchte ${sek(r.ms)}, steht aber weit hinten: in ZUERST (tools/pruefstaende.mjs) nach vorn stellen`;
   console.log(process.env.GITHUB_ACTIONS ? `::notice title=Reihenfolge der Prüfstände::${text}` : `Hinweis: ${text}`);
+}
+
+const minuten = (Date.now() - t0) / 60_000;
+if (process.env.GITHUB_ACTIONS && minuten > 0.75 * JOBZEIT) {
+  console.log(`::warning title=Zeitgrenze der Prüfstände::Der Lauf brauchte ${Math.round(minuten)} von ${JOBZEIT} Minuten des Jobs. Prüfstände teilen oder kürzen, sonst bricht ihn GitHub bald ab`);
 }
 
 const durch = ergebnisse.filter((r) => !r.ok);

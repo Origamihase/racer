@@ -954,20 +954,26 @@ export function buildAdamGeometry() {
     arms.push(toGeometry([sleeve, arm, mitten], { skinned: true }));
     // die offene Hand: Handteller (Strahlen vom Mittelpunkt) und Finger als runde Schläuche mit Kuppe
     const palm = rayBall((x, y, z) => ell(x, y, z, PALM[0], PALM[1], PALM[2], PALM[3], PALM[4], PALM[5]), [PALM[0], PALM[1], PALM[2]], { thetas: spacing(0, Math.PI, 14), phis: spacing(-Math.PI, Math.PI, 24, [], true), rmax: 0.1 }).flat(C.skin, 1);
-    const fingers = FINGERS[side].map(({ a, d, len, r }) =>
-      tubeMesh(
+    // (jeder Schlauch beginnt ein Stück im Handteller: Am Rand des Ovals säßen Zeige- und kleiner Finger sonst mit
+    // offenem Ende daneben, am großen Mini Adam der SkylineTV-LIVE-Stadt sah man den Spalt)
+    const WURZEL = 0.02;
+    const fingers = FINGERS[side].map(({ a, d, len, r }) => {
+      const laengs = (u) => u * (len + WURZEL) - WURZEL;
+      return tubeMesh(
         (u, o) => {
-          o[0] = a[0] + d[0] * len * u;
-          o[1] = a[1] + d[1] * len * u;
-          o[2] = a[2] + d[2] * len * u;
+          const l = laengs(u);
+          o[0] = a[0] + d[0] * l;
+          o[1] = a[1] + d[1] * l;
+          o[2] = a[2] + d[2] * l;
         },
         (u) => {
-          const k = (u < 0.72 ? 1 : Math.sqrt(Math.max(0, 1 - ((u - 0.72) / 0.28) ** 2))) * r * (1 - 0.08 * u);
+          const w = Math.max(0, laengs(u) / len);
+          const k = (w < 0.72 ? 1 : Math.sqrt(Math.max(0, 1 - ((w - 0.72) / 0.28) ** 2))) * r * (1 - 0.08 * w);
           return [k, k * 0.86];
         },
-        { nu: 10, nv: 10, up: [0, 0, 1] },
-      ).flat(C.skin, 1),
-    );
+        { nu: 11, nv: 10, up: [0, 0, 1] },
+      ).flat(C.skin, 1);
+    });
     const open = (x, y, z) => Math.min(armSdf(x, y, z), openHandSdf(x, y, z, side), sleeveSdf(x, y, z));
     for (const p of [palm, ...fingers]) p.occlude(open, 0.45, [0.006, 0.016, 0.03]).set('skin', armWeights);
     palm.seams(seamFn);

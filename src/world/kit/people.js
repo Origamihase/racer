@@ -178,7 +178,7 @@ const NEU_POSES = {
   wave: { ...POSES.wave, reach: 0.9 },
   cheer: { ...POSES.cheer, reach: 0.95 },
   sit: { ...POSES.sit, reach: 0.86 },
-  sign: { ...POSES.sign, reach: 0.82 },
+  sign: { ...POSES.sign, ar: [0.22, 0.92, 0.36], al: [-0.22, 0.92, 0.36], reach: 0.97 }, // die Hände höher als die Haare: Das Gesicht bleibt frei
   film: { ...POSES.film, reach: 0.62 },
   play: { ...POSES.play, reach: 0.78 },
 };
@@ -550,17 +550,17 @@ function guitarCase(b) {
   });
 }
 
-/** Pappschild an einer Latte, mit beiden Händen hochgehalten; key = Atlas-Feld der Fanschilder. */
+/**
+ * Pappschild über dem Kopf, beide Hände greifen die Unterkante; key = Atlas-Feld der Fanschilder. (Bis zum 22.12.2026
+ * hing es an einer Latte, die niemand hielt: Sie stand mitten vor dem Gesicht, die Hände leer daneben.)
+ */
 function fanSign(key) {
   return (b, P) => {
     const { F, G } = b;
     const [hr, hl] = P.hands;
-    const mid = [(hr[0] + hl[0]) / 2, (hr[1] + hl[1]) / 2, (hr[2] + hl[2]) / 2 + 0.03];
-    // Latte hinter dem Karton, ihr oberes Ende verschwindet dahinter
-    F.rod([mid[0], mid[1] - 0.15, mid[2] - 0.045], [mid[0], mid[1] + 0.5, mid[2] - 0.045], 0.022, CITY.wood, { seg: 5 });
-    b.at(mid[0], mid[1] + 0.32, mid[2], 0, () => {
+    b.at((hr[0] + hl[0]) / 2, (hr[1] + hl[1]) / 2 - 0.02, (hr[2] + hl[2]) / 2 + 0.03, 0, () => {
       F.box(0, 0, -0.012, 0.86, 0.54, 0.02, 0xc9a477, { skip: 'b' });
-      b.at(0, 0, 0.0, 0, () => G.sign(0, 0.02, 0.002, 0.8, key));
+      G.sign(0, 0.02, 0.002, 0.8, key);
     });
   };
 }
@@ -760,7 +760,10 @@ function armMass(p) {
 defs.fanGroup = {
   kind: 'people',
   info: { w: 8, d: 3.5, h: 2.0, animated: true },
-  /** o: n (Zahl der Fans, 4 … 16), seed, w/d (Fläche), signs (true: einige halten Schilder) */
+  /**
+   * o: n (Zahl der Fans, 4 … 16), seed, w/d (Fläche), signs (true: einige halten Schilder), schild (schild(fan, grundfeld)
+   * → Atlas-Feld, das der Fan statt seines Grundfelds hochhält, schilder.js; ohne: seines)
+   */
   build(kit, o = {}) {
     const n = Math.max(4, Math.min(16, o.n ?? 9));
     const rnd = rng(o.seed ?? 7);
@@ -777,13 +780,15 @@ defs.fanGroup = {
       const ry = (rnd() - 0.5) * 0.5;
       let kind = ARM_FANS[Math.floor(rnd() * ARM_FANS.length)];
       if (row === 0 && i % 4 === 1) kind = 'kind';
+      // Jeder Vierte hält ein Schild hoch, und das tun nur die beiden Fans mit eigener Haltung dafür
+      const holdSign = o.signs !== false && i % 4 === 2;
+      if (holdSign && !KINDS[kind].poses.includes('signHallo')) kind = i % 8 === 2 ? 'fan' : 'fan2';
       const K = KINDS[kind];
       const tint = K.tints[Math.floor(rnd() * K.tints.length)];
-      const holdSign = o.signs !== false && (i % 4 === 2) && KINDS[kind].poses.includes('signHallo');
       const film = !holdSign && i % 5 === 3 && KINDS[kind].poses.includes('film');
       if (holdSign || film) {
         const pose = holdSign ? signs[Math.floor(rnd() * 4) % (kind === 'fan' ? 4 : 2)] : 'film';
-        items.push({ g: kit.geo(kind + '_' + pose), x, z, ry, tint });
+        items.push({ g: kit.geo(kind + '_' + pose), x, z, ry, tint, schild: o.schild ? (grundfeld) => o.schild(i, grundfeld) : null });
         continue;
       }
       items.push({ g: kit.geo('body:' + kind), x, z, ry, tint });

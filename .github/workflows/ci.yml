@@ -42,7 +42,10 @@ jobs:
   pruefen:
     name: Build und Prüfstände
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Je nach Rechner brauchen die Prüfstände 16 bis 30 Minuten: Der Lauf zu aae602d war am 22.12.2026 zwei Sekunden vor
+    # der alten Zeitgrenze von 30 Minuten fertig. Ein Abbruch hielte den Pull Request auf und auf main auch Pages.
+    # Dieselbe Zahl steht als JOBZEIT in tools/pruefstaende.mjs (ci-test vergleicht sie).
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
 
