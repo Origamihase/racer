@@ -313,6 +313,12 @@ export class MapScreen {
     const r = this.root.getBoundingClientRect();
     this.w = Math.max(1, Math.round(r.width));
     this.h = Math.max(1, Math.round(r.height));
+    if (this.chipsEl) {
+      // Im kleinen Querformat lassen Titel und Rand (70 px) mindestens eine
+      // Zählerzeile stehen. Weitere Zeilen scrollen, damit die Karte Platz hat.
+      this.chipsEl.style.overflowY = 'auto';
+      this.chipsEl.style.maxHeight = Math.max(30, this.h - 70 - 185) + 'px';
+    }
     this.topHeight = this.top?.offsetHeight || 0;
     // Auch im Hochformat reicht die letzte Stufe von Nordamerika bis Japan.
     this.minScale = clamp(Math.min(this.w / 310, (this.h - 150) / 124), 1, MIN_SCALE);
@@ -356,12 +362,14 @@ export class MapScreen {
       const flag = 32; // Platz für die Fahne über dem Zielpunkt
       const width = this.w - 2 * buttons;
       const fit = Math.min(width / dx, (this.h - top - 2 * flag) / dy);
-      this.minScale = Math.min(this.minScale, Math.max(1, fit));
-      scale = clamp(Math.min(this.w * 0.53 / dx, this.h * 0.42 / dy, fit), this.minScale, 460);
+      // Ganz im Querformat darf eine lange Nord-Süd-Fahrt kleiner erscheinen
+      // als die Weltansicht, in der die fünf Gebiete antippbar bleiben müssen.
+      const routeMin = Math.min(this.minScale, Math.max(0.5, fit));
+      scale = clamp(Math.min(this.w * 0.53 / dx, this.h * 0.42 / dy, fit), routeMin, 460);
       x = (car.x + goal.x) / 2;
       // Bei den längsten West-Ost-Strecken geht es am Handy nur unterhalb der Knöpfe.
       let offset = top / 2;
-      if (this.h > 500 && width / dx < this.minScale) offset = Math.max(offset, buttons + flag + dy * scale / 2);
+      if (this.h > 500 && width / dx < routeMin) offset = Math.max(offset, buttons + flag + dy * scale / 2);
       y = (car.y + goal.y) / 2 - offset / scale;
     } else if (m && (m.pose.x || m.pose.y)) {
       x = m.pose.x;

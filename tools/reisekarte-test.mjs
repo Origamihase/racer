@@ -60,11 +60,15 @@ assert.equal(labels[1].x, PLACE_BY_INDEX[hanau].x);
 
 // Auf der geöffneten Pausenkarte müssen auch bei einer Fernreise beide Enden im Bild sein.
 // Dazu bis zum ersten eigenen Zoom die Fahrt beschriften, selbst auf der Weltstufe.
-for (const [width, height, kopf] of [[320, 568, 213], [390, 844, 180], [568, 320, 130], [640, 360, 130], [844, 390, 97], [1280, 720, 121]]) {
+for (const [width, height, kopf] of [[480, 270, 100], [533, 300, 115], [320, 568, 213], [390, 844, 180], [568, 320, 130], [640, 360, 130], [844, 390, 97], [1280, 720, 121]]) {
   const m = new MapScreen();
   m.canvas = node('canvas');
   m.root = { getBoundingClientRect: () => ({ width, height }) };
-  m.top = { offsetHeight: kopf };
+  m.chipsEl = node('div');
+  m.top = { get offsetHeight() {
+    // Mit drei Zeilen wären es bei 480 × 270 ohne Scrollbereich 163 Pixel.
+    return width === 480 ? 70 + Math.min(93, parseFloat(m.chipsEl.style.maxHeight) || 93) : kopf;
+  } };
   m.areas = areas;
   m.hint = node('div');
   m.painter.drawTiles = () => true;
@@ -73,12 +77,16 @@ for (const [width, height, kopf] of [[320, 568, 213], [390, 844, 180], [568, 320
   const texte = [];
   stift.fillText = (t) => texte.push(t);
   m.canvas.getContext = () => stift;
-  for (const [von, nach] of [['Erlensee', 'Tokio'], ['Kapstadt', 'Erlensee'], ['Vancouver', 'Tokio'], ['Lappland', 'Kapstadt'], ['Erlensee', 'Amsterdam']]) {
+  for (const [von, nach] of [['Erlensee', 'Tokio'], ['Kapstadt', 'Erlensee'], ['Vancouver', 'Tokio'], ['Lappland', 'Kapstadt'], ['Erlensee', 'Amsterdam'], ['Dreieich', 'Eschborn'], ['Waldbreitbach', 'Bad Godesberg']]) {
     const fall = von + ' – ' + nach + ' bei ' + width + ' × ' + height;
     m.nav = { ...nav, pose: PLACE_BY_INDEX[findPlace(von)], trip: { target: findPlace(nach) } };
     m.updateTripLabels();
     m.placed = false;
     m.resize();
+    if (width === 480) {
+      assert.equal(m.chipsEl.style.overflowY, 'auto');
+      assert.ok(m.topHeight <= kopf, fall + ' Zähler verdecken die Karte');
+    }
     texte.length = 0;
     m.frame(100);
     for (const a of m.tripLabels) {

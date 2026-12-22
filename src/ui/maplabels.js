@@ -51,7 +51,7 @@ const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 /** Beschriftungen in Bildschirmkoordinaten, die beim Zoomen lesbar bleiben.
  * Alternative Seiten freihalten, wenn zwei Anker nah beieinander liegen. */
 export function drawMapLabels(ctx, v, labels, world, header = 0) {
-  const small = world && v.h - header < 240;
+  const small = v.h - header < (world ? 240 : 200);
   const size = Math.round(clamp(Math.min(v.w / 1920, v.h / 1080) * (world ? 33 : 26), small ? 12 : 14, 33));
   const titleFont = `700 ${size}px ${FONT}`;
   const subFont = `600 ${Math.max(12, size - 4)}px ${FONT}`;
@@ -59,6 +59,9 @@ export function drawMapLabels(ctx, v, labels, world, header = 0) {
   const right = v.w - 8;
   const bottom = v.h - 10;
   const maxText = Math.max(50, Math.min(20 * size, v.w * 0.8 - size, v.w - 78 - 1.5 * size));
+  // Passt der Zieltext neben die Fahne, bleibt auch bei kurzen Nord-Süd-Fahrten
+  // Platz für beide Schilder. Nur die zweite Zeile darf dafür kürzer werden.
+  const subWidth = small && !world ? Math.min(maxText, (v.w - 70) / 2 - 4 * size) : maxText;
   const boxes = [];
   const pins = [];
   for (const a of labels) {
@@ -73,7 +76,7 @@ export function drawMapLabels(ctx, v, labels, world, header = 0) {
     const name = fit(ctx, a.title, maxText);
     const tw = ctx.measureText(name).width;
     ctx.font = subFont;
-    const sub = a.sub && fit(ctx, a.sub, maxText);
+    const sub = a.sub && fit(ctx, a.sub, subWidth);
     const w = Math.ceil(Math.max(tw, sub ? ctx.measureText(sub).width : 0) + 1.5 * size);
     const h = Math.ceil((sub ? 3 : 2) * size);
     const color = a.active ? '#006c6d' : '#102e40';
@@ -81,7 +84,10 @@ export function drawMapLabels(ctx, v, labels, world, header = 0) {
     const side = w / (2 * size) + 1.6;
     const offsets = [[a.dx, a.dy], [0, -3], [0, 3], [side, 0], [-side, 0], [side, 3], [-side, -3]];
     if (world) offsets.push([0, -7], [0, 7], [side, -5], [-side, 5], [-side, -8], [-side, 8], [0, -11], [0, 11], [-2 * side, 5], [2 * side, 5], [-2 * side, -5], [2 * side, -5]);
-    else offsets.push([0, -5], [0, 5], [0, -7], [0, 7]);
+    else {
+      const nah = (h / 2 + gap + 1) / size;
+      offsets.push([0, -nah], [0, nah], [0, -5], [0, 5], [0, -7], [0, 7]);
+    }
     for (const [dx, dy] of offsets) {
       let l = clamp(x + size * dx - w / 2, 8, right - w);
       const t = clamp(y + size * dy - h / 2, top, bottom - h);
