@@ -11,6 +11,9 @@
  *   mit eigenem Grund (bis zum ersten, der abschneidet oder rollt – was dort hinausragt, schneidet er ab oder rollt er).
  * - Schilder: Kein Text liegt unter einem Kasten, der frei über dem Menü schwebt (absolut oder fest gesetzt, mit eigenem
  *   Grund: „Beta“, Vollbild in der Ecke, Knöpfe der Karte).
+ * - Titel: Er steht auf dem Bild des Spiels, dunkler ist es nur links (hochkant oben). Text ohne eigene Fläche, die deckt,
+ *   trägt dort einen Schatten (Code-Audit 11 R63-A1, 22.12.2026: „Start Erlensee“ stand quer hellgrau auf dem hellen
+ *   Ladeplatz und war kaum zu lesen).
  */
 export function menuTextMessen() {
   const scr = document.querySelector('.screens.active .screen:not(.hidden)');
@@ -71,6 +74,18 @@ export function menuTextMessen() {
       const iy = Math.min(r.bottom - r.height * 0.2, b.bottom) - Math.max(r.top + r.height * 0.3, b.top);
       if (ix > 1 && iy > 1) probleme.push(`${menu}: ${name(s)} ${fmt(b)} liegt auf dem Text ${name(e)} ${fmt(r)}`);
     }
+  }
+  // Titel: Text, unter dem nur das Bild des Spiels liegt
+  if (menu === 'title') {
+    const deckt = (e) => {
+      for (let p = e; p !== scr; p = p.parentElement) {
+        const cs = getComputedStyle(p);
+        const a = cs.backgroundColor.match(/^rgba\(.*,\s*([\d.]+)\)$/);
+        if (cs.backgroundImage !== 'none' || !a || Number(a[1]) >= 0.6) return true;
+      }
+      return false;
+    };
+    for (const { e } of zeilen) if (getComputedStyle(e).textShadow === 'none' && !deckt(e)) probleme.push(`${menu}: Text ${name(e)} steht ohne Schatten auf dem Bild des Spiels`);
   }
   return [...new Set(probleme)];
 }
