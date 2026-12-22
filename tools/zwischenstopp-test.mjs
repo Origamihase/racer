@@ -28,6 +28,7 @@ import { places } from '../src/map/graph.js';
 import { WETTEN, WETTE } from '../src/game/wetten.js';
 import { WETTEN_LINES } from '../src/data.js';
 import { installHud } from './lib/fakedom.mjs';
+import { vielfahrer, radFaellig } from './lib/gluecksrad.mjs';
 
 // (das echte HUD für die Navi-Zeile, Abschnitt 4: ui.js mit einer Attrappe des DOM)
 installHud();
@@ -478,6 +479,8 @@ function stoerung(fall, seed) {
   const g = S.game;
   const nv = g.navi;
   const r = { gebaut: false, votes: 0, fehler: [] };
+  // (das Glücksrad kommt erst nach zehn Brunnen und nur mit je gebotenen Orten: tools/lib/gluecksrad.mjs)
+  if (fall.startsWith('rad')) vielfahrer(g);
   const overbid = nv.overbid.bind(nv);
   nv.overbid = (...a) => {
     if (g.zwVote) r.fehler.push(`Gebot während der Abstimmung: ${a[1]} → ${a[3] && a[3].name}`);
@@ -526,9 +529,7 @@ function stoerung(fall, seed) {
     if (fall === 'rad') {
       // das Glücksrad wird fällig und beginnt zu drehen, bevor die Abstimmung beginnen würde
       g.T.bid = Math.min(g.T.bid, 30);
-      g.memes.radT = 0;
-      g.memes.updateRad();
-      r.gebaut = !!g.memes.rad;
+      r.gebaut = !!radFaellig(g);
       return sicher();
     }
     if (fall === 'gebot') {

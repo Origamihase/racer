@@ -33,6 +33,9 @@ export const DEFAULT_SAVE = {
   settings: { sound: true, speech: true, chat: true, facecam: true, quality: 'auto', volume: 0.8, radioVolume: 0.5, speechVolume: 1, effectsVolume: 1 },
   // besuchte Orte der großen Karte: Wiki-Name → Zahl der Besuche
   visits: {},
+  // Orte, auf die je geboten wurde: Schlüssel des Orts → Zahl der Gebote, über alle Streams (game/gluecksrad.js: Aus ihnen
+  // wählt das Glücksrad)
+  geboten: {},
   // das gekaufte Megafon ist erstattet (refundMegafon): so viele Euro, einmal; 0: nichts erstattet
   megafonRefund: 0,
   // so viele erstattete Euro sagt der Titel noch an, bis zum ersten Besuch im Shop (megafonNoteSeen); 0: nichts
@@ -208,6 +211,7 @@ export function parseSave(raw) {
       settings: cleanSettings(data.settings),
       upgrades: cleanZahlen(data.upgrades, {}, true),
       visits: cleanZahlen(data.visits, {}, true),
+      geboten: cleanZahlen(data.geboten, {}, true),
       megafonRefund: zahl(data.megafonRefund) ?? DEFAULT_SAVE.megafonRefund,
       megafonNote: zahl(data.megafonNote) ?? DEFAULT_SAVE.megafonNote,
       album: cleanAlbum(data.album),
@@ -631,6 +635,9 @@ function gleich(a, b) {
  */
 const EIGEN = new Set(['pending', 'settings', 'wid', 'vv', 'n']);
 
+/** Felder aus Zählern je Schlüssel: Zwei Tabs führen sie als Unterschied zusammen (mergeSave, zaehler). */
+const ZAEHLER = new Set(['stats', 'visits', 'geboten', 'upgrades', 'stamm', 'kaugummi']);
+
 /** Derselbe Zwischenstand (Stream, Zahlen, Zeit)? */
 export const samePending = (a, b) => gleich(cleanStream(a), cleanStream(b));
 
@@ -714,11 +721,10 @@ function settledMerge(B, ours, theirs, out) {
 /**
  * Drei Stände zusammenführen: Was ours seit base geändert hat, kommt auf theirs (applyDelta: eine Änderung, die ein Tab
  * gemacht hat und die dem gelesenen Stand fehlt; base und ours dürfen dann nur die geänderten Teile tragen). Guthaben
- * und Zähler als Unterschied (wallet, stats, visits, upgrades, stamm, kaugummi – darin Zahlen als Unterschied, Listen
- * wie die Orte eines Stammgasts ganz), Rekorde als Höchstwert (best), die Folgen des Albums und die gebuchten Streams
- * (settled) als Vereinigung, jedes andere Feld ganz: Hat ours es geändert, gilt seins. pending, settings, wid, vv und n
- * regelt tabs.js (hier: die von theirs), era das Zurücksetzen (applyDelta). Ergebnis: ein neuer Stand; base, ours und
- * theirs bleiben, wie sie sind.
+ * und Zähler als Unterschied (wallet und ZAEHLER – darin Zahlen als Unterschied, Listen wie die Orte eines Stammgasts
+ * ganz), Rekorde als Höchstwert (best), die Folgen des Albums und die gebuchten Streams (settled) als Vereinigung, jedes
+ * andere Feld ganz: Hat ours es geändert, gilt seins. pending, settings, wid, vv und n regelt tabs.js (hier: die von
+ * theirs), era das Zurücksetzen (applyDelta). Ergebnis: ein neuer Stand; base, ours und theirs bleiben, wie sie sind.
  */
 export function mergeSave(base, ours, theirs) {
   const out = kopie(theirs);
@@ -730,7 +736,7 @@ export function mergeSave(base, ours, theirs) {
       const beide = num(ours.megafonRefund) > num(B.megafonRefund) && num(theirs.megafonRefund) > num(B.megafonRefund);
       out.wallet = Math.round((num(out.wallet) + num(ours.wallet) - num(B.wallet) - (beide ? num(ours.megafonRefund) - num(B.megafonRefund) : 0)) * 100) / 100;
     }
-    else if (k === 'stats' || k === 'visits' || k === 'upgrades' || k === 'stamm' || k === 'kaugummi') {
+    else if (ZAEHLER.has(k)) {
       const v = zaehler(B[k], ours[k], out[k]);
       if (v === undefined) delete out[k];
       else out[k] = v;
@@ -773,7 +779,7 @@ export function mergeSave(base, ours, theirs) {
 }
 
 /** Teile, die mergeSave je Schlüssel zusammenführt: Eine Änderung (saveDelta) trägt davon nur die geänderten Schlüssel. */
-const JE_SCHLUESSEL = new Set(['stats', 'visits', 'upgrades', 'stamm', 'kaugummi', 'best']);
+const JE_SCHLUESSEL = new Set([...ZAEHLER, 'best']);
 
 /**
  * Was ein Tab am Spielstand geändert hat, von prev zu cur (src/main/tabs.js merkt es sich, bis kein Stand mehr kommen

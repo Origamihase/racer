@@ -6,7 +6,10 @@
 // frühestens nach zwei Stunden, höchstens einmal je Stream, mit dem hohen Ziel ABBRUCH_RULE.goal; voll endet der Stream.
 //   node tools/memeslive-test.mjs
 import { makeStream, DRIVERS } from './stream-sim.mjs';
+import { vielfahrer } from './lib/gluecksrad.mjs';
 import { ABBRUCH_RULE } from '../src/game/memes.js';
+import { RAD, jeGeboten } from '../src/game/gluecksrad.js';
+import { TAKT } from '../src/game/navi.js';
 
 let fails = 0;
 let checks = 0;
@@ -72,6 +75,25 @@ const ok = (c, msg) => {
   console.log(`  Streamabbruch: ${ABBRUCH_RULE.goal} € in ${(dauer / 60).toFixed(1)} min gesammelt`);
 }
 
+// --- Glücksrad: was es verlangt, hier eigens nachgerechnet --------------------------------------------------------------
+// (memes.js updateRad, ohne seine Uhr radT und ohne die Regeln zu Rennen, Siegen und langen Pausen, die die nächsten
+// Abschnitte prüfen. Seit dem 22.12.2026 dazu: nicht im Auftakt der Runde, nicht im Funkloch, bis zum Zuschlag noch
+// RAD.rest Sekunden Luft, keine Ausfahrt in den nächsten Sekunden)
+const radLage = (g) => {
+  const nv = g.navi;
+  if (g.memes.rad || g.auction.phase !== 'offen' || nv.opening || !nv.target || nv.stopping || nv.bid < RAD.minBid || nv.crossingLocked || g.crossWas) return false;
+  if (g.memes.scene() || g.funkloch > 0 || g.zwVote) return false;
+  if (nv.driveSecs() < RAD.drive || g.taktRest() < TAKT.schluss + RAD.rest) return false;
+  const nx = nv.trip.nextExit();
+  return !(nx && nx.exit && nx.dist < RAD.ausfahrt * Math.max(g.player.speed, 10));
+};
+/** Genug Orte für ein Rad? (rechnet Wege nach: höchstens alle 15 s Stream) */
+const radAuswahl = (g) => {
+  const m = g.memes;
+  if (!(g.t - (m.pruefAuswahl?.t ?? -Infinity) < 15)) m.pruefAuswahl = { t: g.t, n: m.radOrte(jeGeboten(g.save)).length };
+  return m.pruefAuswahl.n >= RAD.felder[0];
+};
+
 // --- Glücksrad nach einem entschiedenen Bieterduell in derselben Runde ------------------------------------------------
 // (Entscheidung des Eigentümers 19.12.2026, Code-Audit 11 R27-G-Antwort-a: Nur ein laufendes Bieterduell oder
 // BontanaBack hält das Glücksrad auf; ist es entschieden, darf das Rad in derselben Runde wieder drehen – dieselbe Regel
@@ -81,19 +103,16 @@ const ok = (c, msg) => {
 // economy.js nextBid es plant (der Herausforderer, dann wer vorn lag). Geprüft: Solange es läuft, beginnt kein Rad (fällig
 // gemacht mit radT = 0); danach, mit g.duel noch gesetzt, beginnt es, sobald sonst alles passt.
 {
-  const { RAD } = await import('../src/game/memes.js');
   // alles, was updateRad sonst verlangt (ohne Duell und ohne seine Uhr radT; mit plan auch ohne das geplante Gebot)
   const radBereit = (g, plan = true) => {
-    const nv = g.navi;
     const P = g.bidPlan;
-    if (g.memes.rad || g.auction.phase !== 'offen' || !nv.target || nv.stopping || nv.bid < RAD.minBid || nv.crossingLocked || g.crossWas) return false;
-    if (g.memes.scene() || g.zwVote || g.siegenGegen) return false;
-    if (plan && (g.T.bid > 90 || P.kind === 'chaos' || (P.first && P.kind !== 'step'))) return false;
-    return nv.driveSecs() >= RAD.drive && g.bidTargets().filter((t) => t !== nv.target).length >= 3;
+    if (!radLage(g) || g.siegenGegen) return false;
+    return !(plan && (g.T.bid > 90 || P.kind === 'chaos' || (P.first && P.kind !== 'step')));
   };
   const nachDuell = (seed) => {
     const sim = makeStream({ driver: DRIVERS.mittel, seed, endless: true, live: true });
     const g = sim.game;
+    vielfahrer(g);
     const m = g.memes;
     const r = { gebaut: false, lief: 0, faellig: 0, fehler: [] };
     const rad = m.updateRad.bind(m);
@@ -137,7 +156,7 @@ const ok = (c, msg) => {
         // (entschieden, g.duel steht noch: Sobald sonst alles passt, dreht das Rad. Das nächste Gebot ist hier ein
         // ruhiges, bald fälliges – ein geplantes Rennen und lange Pausen prüft der nächste Abschnitt)
         if (g.t - ende > 120 || !g.duel) phase = 3;
-        if (phase === 3 || !radBereit(g, false)) return;
+        if (phase === 3 || !radBereit(g, false) || !radAuswahl(g)) return;
         g.bidPlan = { ...g.bidPlan, kind: 'step', first: false };
         g.T.bid = Math.min(g.T.bid, 60);
         r.gebaut = true;
@@ -174,13 +193,14 @@ const ok = (c, msg) => {
 // Bieter-Chaos, dessen erstes Gebot noch aussteht, bidPlan.first. Das Rennen beginnt nach dem Rad und entfällt nicht:
 // wheelTarget lässt den Plan stehen. Bis dahin hielten beide das Rad auf – `T.bid > 90` war für das feste Gegengebot auf
 // Siegen gedacht (T.bid = 99) und galt seit dem Ziel-Takt fast immer; in einer halben Stunde drehte oft kein Rad.)
-// Natürliche Räder in echten Streams (Keime 40–47, je 30 min, live): Bei keinem läuft ein Rennen oder steht das
-// Siegen-Gegengebot aus; welche mit langer Pause und welche vor einem geplanten Rennen kommen vor. Vor einem Rennen:
+// Räder in echten Streams (Keime 40–47, je 30 min, live; seit dem 22.12.2026 kommt es selten, hier ist es deshalb alle
+// fünf Minuten fällig): Bei keinem läuft ein Rennen oder steht das Siegen-Gegengebot aus; welche mit langer Pause und
+// welche vor einem geplanten Rennen kommen vor. Vor einem Rennen:
 // Plan danach unverändert, und sein erstes Gebot (Pause vorgespult) kommt nach dem Rad mit seinem Auftakt – wer vorn lag,
 // verteidigt das Ziel des Rads. Dazu im echten Stream gebaut: das Siegen-Gegengebot steht aus – kein Rad.
 {
-  const { RAD } = await import('../src/game/memes.js');
   const { ZWISCHEN } = await import('../src/game/zwischenstopp.js');
+  const FAELLIG = 300;
   const n = { rad: 0, lang: 0, rennen: 0, auftakt: 0, siegen: 0, zwWarten: 0, zwDanach: 0 };
   const zeilen = [];
   // (Kann in dieser Runde noch eine Zwischenstopp-Abstimmung kommen? Die Bedingungen von ziel.js zwischenTick, die nicht
@@ -198,6 +218,8 @@ const ok = (c, msg) => {
     const sim = makeStream({ driver: DRIVERS.mittel, seed, endless: true, live: true });
     const g = sim.game;
     const m = g.memes;
+    vielfahrer(g);
+    m.radT = FAELLIG;
     const rad = m.updateRad.bind(m);
     let cur = null;
     let siegenGebaut = false;
@@ -208,9 +230,7 @@ const ok = (c, msg) => {
       const tb = g.T.bid;
       // (einmal je Stream gebaut: Das Rad wäre fällig und dürfte drehen, aber die Pause ist ruhig und in der Runde kann
       // noch eine Zwischenstopp-Abstimmung kommen – kein Rad; ist sie gewürfelt, dreht es)
-      if (!vorher && !zwGebaut && !g.siegenGegen && !g.rennenLaeuft() && g.T.bid > RUHIG && zwKommt(g) && g.auction.phase === 'offen'
-        && g.navi.bid >= RAD.minBid && !g.navi.stopping && !g.navi.crossingLocked && !g.crossWas && !m.scene() && !g.zwVote && g.navi.driveSecs() >= RAD.drive
-        && g.bidTargets().filter((t) => t !== g.navi.target).length >= 3) {
+      if (!vorher && !zwGebaut && !g.siegenGegen && !g.rennenLaeuft() && g.T.bid > RUHIG && zwKommt(g) && radLage(g) && radAuswahl(g)) {
         zwGebaut = true;
         const radT = m.radT;
         const et = g.zwEtappe;
@@ -230,8 +250,7 @@ const ok = (c, msg) => {
         m.radT = radT;
       }
       // (einmal je Stream gebaut: Das Rad wäre fällig und dürfte drehen, aber das Gegengebot auf Siegen steht aus)
-      if (!vorher && !siegenGebaut && g.t > 300 && !g.siegenGegen && P.kind === 'step' && g.auction.phase === 'offen' && g.navi.bid >= RAD.minBid
-        && !g.navi.stopping && !g.navi.crossingLocked && !g.crossWas && !m.scene() && !g.zwVote && g.navi.driveSecs() >= RAD.drive) {
+      if (!vorher && !siegenGebaut && g.t > 300 && !g.siegenGegen && P.kind === 'step' && radLage(g) && radAuswahl(g)) {
         siegenGebaut = true;
         const radT = m.radT;
         const T = g.T.bid;
@@ -250,6 +269,7 @@ const ok = (c, msg) => {
       }
       rad();
       if (!vorher && m.rad) {
+        m.radT = Math.min(m.radT, g.t + FAELLIG);
         n.rad++;
         cur = { t: g.t, plan: P, rennen: !!P.first && P.kind !== 'step' && P.kind !== 'big', bieter: g.navi.bidder };
         ok(!g.siegenGegen && !g.rennenLaeuft(), `Glücksrad (Keim ${seed}, ${g.t.toFixed(0)} s): dreht im laufenden Rennen (${P.kind}) oder vor dem Gegengebot auf Siegen`);
@@ -258,10 +278,10 @@ const ok = (c, msg) => {
         if (cur.rennen) n.rennen++;
       }
       if (vorher && !m.rad && cur) {
-        // das Rad steht: Ein geplantes Rennen bleibt geplant
+        // das Rad steht (nicht abgebrochen: Dann stünde seine Drehung noch aus): Ein geplantes Rennen bleibt geplant
         const c = cur;
         cur = null;
-        if (!c.rennen) return;
+        if (!c.rennen || m.radOffen) return;
         const ziel = g.navi.target;
         ok(g.bidPlan === c.plan, `Glücksrad (Keim ${seed}, ${g.t.toFixed(0)} s): Das geplante Rennen (${c.plan.kind}) wurde neu geplant: ${g.bidPlan.kind}${g.bidPlan.first ? ' (erstes)' : ''}`);
         if (g.bidPlan !== c.plan || g.auction.phase !== 'offen') return;
@@ -294,23 +314,27 @@ const ok = (c, msg) => {
   console.log(`  Glücksrad in langer Pause und vor Rennen: ${n.rad} Räder in 8 × 30 min, ${n.lang} in langer Pause, ${n.rennen} vor einem Rennen (${zeilen.join(' · ')}), Siegen-Gegengebot ${n.siegen}× gebaut, ruhige Pause vor dem Zwischenstopp ${n.zwWarten}× gebaut`);
 }
 
-// --- Was das Glücksrad am Rand räumt, ist nur sein eigener Hinweis ----------------------------------------------------
+// --- Fällt der Zuschlag, während das Glücksrad dreht, bleibt er stehen -------------------------------------------------
 // (Code-Audit 11 R51-D1, 20.12.2026: Endete die offene Runde, während das Rad noch drehte – Zuschlag, weil die Ausfahrt
 // zum Ziel genommen war oder die Runde ihrem Ende nahe kam –, ersetzte „🔨 Zuschlag: …“ den Hinweis des Rads (Schlüssel
-// 'auktion'), und der nächste Schritt des Rads nahm alles mit dem Schlüssel weg: Der Zuschlag stand zwei Bilder.)
-// Mit dem echten HUD (ui.js toast, dropKey, tickNotices): Im echten Stream dreht ein Rad, nach 1 bis 4 Schritten fällt
-// der Zuschlag (wie zuschlag(true) an der Ausfahrt) – er steht mindestens eine Sekunde; das Rad zieht keinen Ort mehr.
-// Gegenstück: Bricht eine Folge BrunnenTV das Rad ab, geht sein eigener Hinweis mit.
+// 'auktion'), und der nächste Schritt des Rads nahm alles mit dem Schlüssel weg: Der Zuschlag stand zwei Bilder. Seit dem
+// 22.12.2026 hat das drehende Rad keinen Hinweis im Streifen oben mehr, sondern seine Einblendung.)
+// Mit dem echten HUD (ui.js toast, dropKey, tickNotices): Im echten Stream dreht ein Rad, 1 bis 4 Sekunden später fällt
+// der Zuschlag (wie zuschlag(true) an der Ausfahrt) – er steht mindestens eine Sekunde; das Rad zieht keinen Ort mehr, und
+// die bezahlte Drehung steht noch aus.
 {
   const { installHud } = await import('./lib/fakedom.mjs');
   installHud();
   const { UI } = await import('../src/ui/ui.js');
   let gebaut = 0;
-  for (const [seed, schritte] of [[1, 1], [3, 2], [4, 4], [6, 3]]) {
+  for (const [seed, nach] of [[1, 1], [3, 2], [4, 4], [6, 3]]) {
     const sim = makeStream({ driver: DRIVERS.mittel, seed, live: true });
     const g = sim.game;
+    vielfahrer(g);
+    g.memes.radT = 300;
     while (!g.over && !g.memes.rad && g.t < 1800) sim.step(0.5);
-    if (!g.memes.rad) continue;
+    const r = g.memes.rad;
+    if (!r) continue;
     const hud = new UI(document.createElement('div'));
     const posted = [];
     g.ui.toast = (text, kind, key, parts) => {
@@ -326,19 +350,19 @@ const ok = (c, msg) => {
         if (q.gone === null && q.n.gone) q.gone = g.t;
       }
     };
-    const r = g.memes.rad;
     const ziel = g.navi.target;
     let zu = false;
     for (let i = 0; i < 30 * 8; i++) {
-      const jetzt = !zu && r.k >= schritte && g.auction.phase === 'offen';
+      const jetzt = !zu && g.t >= r.t0 + nach && g.auction.phase === 'offen';
       if (jetzt) {
+        ok(g.memes.rad === r && !posted.some((q) => q.text.startsWith('🎡')), `Glücksrad (Keim ${seed}): ${nach} s nach der Spende dreht es nicht mehr oder steht als Hinweis im Streifen oben`);
         g.zuschlag(true);
         zu = true;
       }
       sim.step(1 / 30);
       tick(1 / 30);
-      // Ein Wettangebot hält den Rand zwölf Sekunden (Rüttel 1, Keim 6). Der Zuschlag muss den
-      // nächsten Schritt des Rads auch wartend überleben. Dann nimmt der Fahrer die Wette an.
+      // Ein Wettangebot hält den Rand zwölf Sekunden (Rüttel 1, Keim 6). Der Zuschlag muss das
+      // Ende des Rads auch wartend überleben. Dann nimmt der Fahrer die Wette an.
       if (jetzt && g.wetten.offer && hud.notice?.key === 'wette') {
         const z = posted.find((q) => q.text.startsWith('🔨 Zuschlag'));
         ok(z && !z.n.gone && hud.notices.includes(z.n), `Glücksrad (Keim ${seed}): Zuschlag hinter der Wette verloren`);
@@ -349,40 +373,19 @@ const ok = (c, msg) => {
     gebaut++;
     const z = posted.find((q) => q.text.startsWith('🔨 Zuschlag'));
     const stand = z && z.shown !== null ? (z.gone ?? g.t) - z.shown : 0;
-    ok(z && stand >= 1, `Glücksrad (Keim ${seed}): Zuschlag nach ${schritte} Schritten des Rads stand ${stand.toFixed(2)} s am Rand`);
+    ok(z && stand >= 1, `Glücksrad (Keim ${seed}): Zuschlag ${nach} s nach der Spende stand ${stand.toFixed(2)} s am Rand`);
     ok(g.navi.target === ziel && !g.memes.rad, `Glücksrad (Keim ${seed}): Nach dem Zuschlag zog das Rad noch einen Ort`);
+    ok(g.memes.radOffen && g.memes.radOffen.name === r.name && g.memes.radOffen.amount === r.amount, `Glücksrad (Keim ${seed}): Die bezahlte Drehung von ${r.name} ist nach dem Zuschlag vergessen`);
   }
   ok(gebaut >= 3, `Glücksrad: Zuschlag im drehenden Rad nur ${gebaut}× gebaut`);
-  {
-    const sim = makeStream({ driver: DRIVERS.mittel, seed: 1, live: true });
-    const g = sim.game;
-    while (!g.over && !g.memes.rad && g.t < 1800) sim.step(0.5);
-    const hud = new UI(document.createElement('div'));
-    const mine = [];
-    g.ui.toast = (text, kind, key, parts) => {
-      const n = hud.toast(text, kind, key, parts);
-      if (text.startsWith('🎡')) mine.push(n);
-      return n;
-    };
-    g.ui.dropKey = (key) => hud.dropKey(key);
-    for (let i = 0; i < 45; i++) {
-      sim.step(1 / 30);
-      hud.tickNotices(1 / 30);
-    }
-    const vor = mine.length;
-    g.tv = g.tv || { n: 0 };
-    for (let i = 0; i < 15; i++) {
-      g.memes.updateRad();
-      hud.tickNotices(1 / 30);
-      g.t += 1 / 30;
-    }
-    ok(vor > 0 && !g.memes.rad && mine.every((n) => n.gone), `Glücksrad: Abgebrochen (Folge) blieb sein Hinweis stehen (${vor} Schritte vorher)`);
-  }
 }
 
 // --- Lange Streams mit allen Live-Memes ----------------------------------------------------------------------------
 const BAD = /undefined|NaN|\[object|\{[a-z]+\}/;
 const sum = { rad: 0, knoellchen: 0, wagen: 0, abbruch: 0 };
+// (Das Glücksrad kommt hier ganz von selbst, mit einem neuen Spielstand: Der Eigentümer am 22.12.2026: „Das Glücksrad
+// soll selten kommen und nicht vor 10 besuchten Brunnen (an unterschiedlichen Orten)“)
+const radAb = [];
 const RUNS = [
   ['zuegig', 1, true], ['zuegig', 4, false], ['zuegig', 12, false], ['mittel', 5, true], ['mittel', 9, false],
   ['troedler', 3, true], ['troedler', 7, false], ['gemuetlich', 2, false],
@@ -390,6 +393,16 @@ const RUNS = [
 for (const [drv, seed, charge] of RUNS) {
   const sim = makeStream({ driver: DRIVERS[drv], seed, endless: true, live: true, charge });
   const g = sim.game;
+  const spenden = [];
+  const spende = g.memes.radSpende.bind(g.memes);
+  g.memes.radSpende = (...a) => {
+    const orte = new Set(sim.log.tv.map((e) => e.name)).size;
+    ok(orte >= 10, `${drv} ${seed}: Glücksrad nach ${(g.t / 60).toFixed(0)} min und BrunnenTV an erst ${orte} verschiedenen Orten`);
+    ok(!spenden.length || g.t - spenden.at(-1) >= 2700, `${drv} ${seed}: zwei Glücksräder in ${((g.t - spenden.at(-1)) / 60).toFixed(0)} min`);
+    radAb.push(orte);
+    spenden.push(g.t);
+    spende(...a);
+  };
   try {
     while (sim.step(10) && g.t < 4 * 3600) if (g.wetten.offer || g.memes.wagen?.seen) g.honk();
   } catch (e) {
@@ -408,8 +421,9 @@ for (const [drv, seed, charge] of RUNS) {
   ok(Number.isFinite(g.money), `${drv} ${seed}: Kasse ${g.money}`);
 }
 ok(sum.rad >= 4, `Glücksrad nur ${sum.rad}×`);
+ok(sum.rad <= 3 * RUNS.length, `Glücksrad ${sum.rad}× in ${RUNS.length} Streams zu 4 h: nicht mehr selten`);
 ok(sum.knoellchen >= 1, 'kein Knöllchen am Ladepark');
 ok(sum.wagen >= 1, 'kein Auftritt am Übertragungswagen');
-console.log(`  Glücksrad ${sum.rad}×, Knöllchen ${sum.knoellchen}×, Fernsehauftritte ${sum.wagen}×, Streamabbruch ${sum.abbruch}× in ${RUNS.length} Streams zu 4 h`);
+console.log(`  Glücksrad ${sum.rad}× (Spenden nach ${radAb.join(', ')} Orten mit BrunnenTV), Knöllchen ${sum.knoellchen}×, Fernsehauftritte ${sum.wagen}×, Streamabbruch ${sum.abbruch}× in ${RUNS.length} Streams zu 4 h`);
 console.log(fails ? `memeslive-test: ${fails} Fehler (${checks} Prüfungen)` : `memeslive-test: alles gut (${checks} Prüfungen)`);
 if (fails) process.exit(1);

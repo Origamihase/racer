@@ -12,6 +12,7 @@ import { episodeMemory } from '../gedaechtnis.js';
 import { places } from '../../map/graph.js';
 import { TAKT, taktFenster, FERNZIEL } from '../navi.js';
 import { ZWISCHEN, ZWISCHEN_TEXT, zwischenOrte, zwischenMehr, zwischenFrei } from '../zwischenstopp.js';
+import { merkGebot } from '../gluecksrad.js';
 import { DS } from '../durchsagen.js';
 import { SYNC_CODE } from '../synccode.js';
 import { fmtWaehrung } from '../../map/ladepreis.js';
@@ -342,6 +343,7 @@ export class ZielPart {
         // Das Siegen-Gebot zählt wirklich: Das Navi stellt kurz auf Siegen um (Navi und James sagen dasselbe), die
         // Kasse bekommt den Zehner, und das Gegengebot liegt darüber.
         nv.overbid(p.s, n, this.eco.extraBid(), siegen);
+        merkGebot(this.save, places[siegen.place].key);
         this.stats.naviChanges++;
         this.stats.topBid = Math.max(this.stats.topBid, nv.gebot);
         this.earn(nv.bid, 'Navi-Gebote', { silent: true });
@@ -458,6 +460,8 @@ export class ZielPart {
     // Fährt der Wagen schon durch den Zielort, nimmt ihm dieses Gebot das BrunnenTV vor der Nase weg
     const snatched = nv.inTown;
     const t = nv.overbid(p.s, bidder, plan.increment, target || this.pickBidTarget());
+    // (der Spielstand merkt sich jeden Ort, auf den je geboten wurde: Aus ihnen wählt das Glücksrad)
+    merkGebot(this.save, places[t.place].key);
     this.stats.naviChanges++;
     this.stats.topBid = Math.max(this.stats.topBid, nv.gebot);
     this.earn(nv.bid, 'Navi-Gebote');
@@ -671,14 +675,17 @@ export class ZielPart {
    * In einer Folge BrunnenTV entfällt er, ebenso während einer Zwischenstopp-Abstimmung (zwVote): „Solange abgestimmt
    * wird, ruhen die Gebote“ (Entscheidung des Eigentümers 19.12.2026, G5, auf Code-Audit 11 R24, Frage 1 –
    * R26-G5-Antwort-4; bis dahin bot derselbe Bieter mitten in der Abstimmung einen Cent mehr, mit James' Gebotszeile,
-   * Kasse und einer zweiten Navi-Durchsage). Er kommt nicht nach: einmal je Stream, und dieser ist verbraucht.
+   * Kasse und einer zweiten Navi-Durchsage). Ebenso, solange das Glücksrad dreht (memes.rad): Es sucht gerade ein neues
+   * Ziel, die Navi-Durchsage nannte sonst mittendrin noch einmal das alte. Er kommt nicht nach: einmal je Stream, und
+   * dieser ist verbraucht.
    */
   centMehr(bidder, t) {
     const nv = this.navi;
-    if (this.auction.phase !== 'offen' || nv.stopping || nv.target !== t || nv.bidder !== bidder || nv.cent || this.tv || this.zwVote) return false;
+    if (this.auction.phase !== 'offen' || nv.stopping || nv.target !== t || nv.bidder !== bidder || nv.cent || this.tv || this.zwVote || this.memes.rad) return false;
     nv.cent = 0.01;
     const b = nv.gebot;
     nv.changes++;
+    merkGebot(this.save, places[t.place].key);
     this.stats.naviChanges++;
     // Das höchste Gebot des Streams (Statistik im Abspann) zählt den Cent mit: War der Cent mehr das höchste, steht dort
     // „90,01 €“ wie in der Liste der Bieter darunter. (Der Eigentümer, 19.12.2026, auf Audit 11 R15, Frage 2: „Ja, mit

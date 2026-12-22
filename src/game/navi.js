@@ -348,10 +348,17 @@ export class WorldNavi {
    */
   fernFrei() {
     const F = FERNZIEL;
-    if (this.opening || this.fernN >= F.max) return false;
+    return !this.opening && this.fernN < F.max && this.besuchteBrunnen() >= F.brunnen;
+  }
+
+  /**
+   * An so vielen verschiedenen Orten lief schon eine Folge BrunnenTV: die im Album (alle Streams), dazu die Ziele dieses
+   * Streams, die dort noch nicht stehen (der Startort zählt nicht: dort begann der Wagen nur).
+   */
+  besuchteBrunnen() {
     let n = this.albumOrte.size;
     for (const i of this.been) if (i !== this.trip.home && !this.albumOrte.has(places[i].key)) n++;
-    return n >= F.brunnen;
+    return n;
   }
 
   /**

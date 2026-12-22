@@ -11,6 +11,10 @@ import { BOTS, BUSSGELD, viewerNameAt, fillTemplate } from '../data.js';
 import { fmtCent, fmtEuro } from '../util.js';
 import { folge } from '../zufall.js';
 import { places } from '../map/graph.js';
+import { TAKT, taktFenster, bidSecs } from './navi.js';
+import { RAD, RAD_ZEIT, RAD_STEHT, jeGeboten, radLauf, radWinkel, radStifte } from './gluecksrad.js';
+
+export { RAD };
 
 /**
  * Takt der Memes (Sekunden Stream): chat eine Zeile aus MEME_CHAT, paar ein Frage-Antwort-Paar, alter die Frage nach dem Alter (höchstens alterMax je Stream), lol der Lach-Schwall (nur ab
@@ -25,16 +29,6 @@ export const MEMES = {
   // schimpfen eberEcho Leute im Chat
   eber: [900, 2100], eberChance: 0.05, eberMax: 1, eberEcho: [2, 3],
 };
-
-/**
- * Glücksrad (GLUECKSRAD): frühestens first Sekunden nach Streambeginn, danach alle every; nur während einer offenen
- * Runde mit einem Gebot von mindestens minBid Euro und einem Ziel, das noch mindestens drive Sekunden entfernt ist.
- * Gespendet wird share × Gebot (mindestens die Hälfte, wie im Live-Bereich). Das Rad läuft über slots Orte, steps
- * Schritte lang, jeder Schritt etwas langsamer (step0 … step1 Sekunden). In einer ruhigen Pause – das nächste Gebot
- * kommt erst in mehr als ruhig Sekunden – wartet es, solange in der Runde noch eine Zwischenstopp-Abstimmung kommen
- * kann (ziel.js zwischenOffen).
- */
-export const RAD = { first: 420, every: [600, 1080], minBid: 20, drive: 90, share: [0.5, 0.8], slots: 6, steps: 14, step0: 0.09, step1: 0.42, ruhig: 90 };
 
 /**
  * Wo ist Walte? (WALTE): in einer Folge mit der Wahrscheinlichkeit chance; der Chat fragt nach ask Sekunden, der
@@ -107,9 +101,13 @@ export class Memes {
     this.centDone = false;
     this.zooms = 0;
     this.fleetN = 0;
-    // Glücksrad: wann es wieder darf, der Lauf gerade ({ list, k, at, win, name })
-    this.radT = RAD.first;
+    // Glücksrad (gluecksrad.js): wann es wieder darf; der Lauf, solange es dreht (radLauf, dazu name, amount, orte), danach
+    // noch kurz als radStand für die Einblendung; eine bezahlte Drehung, die noch aussteht ({ name, amount }), weil das
+    // Rad nicht zu Ende kam; wie viele Räder standen
+    this.radT = b(RAD.first);
     this.rad = null;
+    this.radStand = null;
+    this.radOffen = null;
     this.raeder = 0;
     // Walte in der laufenden Folge ({ found }) und wie oft er gefunden wurde
     this.walte = null;
@@ -567,35 +565,15 @@ export class Memes {
   // --- Glücksrad --------------------------------------------------------------------------------------------------
   updateRad() {
     const g = this.g;
-    const r = this.rad;
-    if (r) {
-      if (g.t < r.at) return;
-      // die Runde ist vorbei, ehe das Rad stand (Zuschlag, Ankunft), oder eine Überfahrt steht inzwischen fest (ziel.js
-      // wheelTarget): Es dreht aus, ohne etwas zu ändern
-      const open = g.auction.phase === 'offen' && !g.navi.stopping && !g.tv && !g.navi.crossingLocked;
-      if (r.k >= r.steps || !open) {
-        this.rad = null;
-        if (open) this.radWin(r);
-        // (nur der eigene Hinweis des Rads geht: Hat der Zuschlag ihn unter demselben Schlüssel durch „🔨 Zuschlag: …“
-        // ersetzt, bleibt der stehen. Code-Audit 11 R51-D1, 20.12.2026: Fiel der Zuschlag, während das Rad drehte – die
-        // Ausfahrt zum Ziel genommen, das Ende der Runde nah –, nahm der nächste Schritt des Rads alles mit dem Schlüssel
-        // 'auktion' weg, und der Zuschlag stand zwei Bilder)
-        else if (r.n && typeof r.n === 'object') r.n.drop();
-        return;
-      }
-      r.k++;
-      const name = r.k >= r.steps ? r.win.name : r.list[(r.start + r.k) % r.list.length].name;
-      r.n = g.ui.toast(`🎡 Glücksrad: ${name}`, 'info', 'auktion', [['🎡', r.k >= r.steps ? 'rad' : 'rad rad-spin'], [' Glücksrad: '], [name, 'rad-name']]);
-      g.audio.tick?.(r.k >= r.steps ? 1400 : 900, 0.04);
-      const q = r.k / r.steps;
-      r.at = g.t + RAD.step0 + (RAD.step1 - RAD.step0) * q * q;
-      return;
-    }
+    if (this.rad) return void this.radDreht(this.rad);
+    if (this.radStand && g.t >= (this.radStand.ab ?? this.radStand.steht + RAD_ZEIT.zeigen) + RAD_ZEIT.ab) this.radStand = null;
     if (!this.live || g.t < this.radT) return;
     const nv = g.navi;
     // (g.crossWas: Die Sperre einer Überfahrt fiel eben erst – ziel.js updateNavi läuft nach den Memes und setzt dann
     // auch dem Glücksrad die frische Pause drüben, Audit 11 R13-U1)
-    if (g.auction.phase !== 'offen' || !nv.target || nv.stopping || nv.bid < RAD.minBid || nv.crossingLocked || g.crossWas || this.scene()) return;
+    if (!this.radFrei() || nv.opening || !nv.target || nv.bid < RAD.minBid || g.crossWas) return;
+    // (der Eigentümer am 22.12.2026: „nicht vor 10 besuchten Brunnen (an unterschiedlichen Orten)“)
+    if (nv.besuchteBrunnen() < RAD.brunnen) return;
     // (nicht mitten in einem Rennen, ziel.js rennenLaeuft: Bieter-Chaos; ein Bieterduell oder BontanaBack nur, solange es
     // läuft – g.duel bleibt nach dem Duell bis zum Zuschlag gesetzt, ist es entschieden, darf das Rad in derselben Runde
     // wieder drehen: für Duelle dieselbe Regel wie für die Zwischenstopp-Abstimmung, ziel.js duellLaeuft. Entscheidung
@@ -615,26 +593,102 @@ export class Memes {
     // Eigentümers 19.12.2026, Code-Audit 11 R30-G-Antwort-p: „das Rad in ruhigen Pausen seltener drehen lassen“; mit j
     // allein fielen die Zwischenstopps von 1,0 auf 0,5 je Stunde, tools/zwischenstopp-test.mjs)
     if (g.T.bid > RAD.ruhig && g.zwischenOffen()) return;
-    if (nv.driveSecs() < RAD.drive) return;
-    const pool = g.bidTargets().filter((t) => t !== nv.target);
-    if (pool.length < 3) return;
+    // (nicht, wenn der Zuschlag nah ist – er käme, während es dreht –, und nicht kurz vor einer Ausfahrt des Navis)
+    if (nv.driveSecs() < RAD.drive || g.taktRest() < TAKT.schluss + RAD.rest) return;
+    const nx = nv.trip.nextExit?.();
+    if (nx && nx.exit && nx.dist < RAD.ausfahrt * Math.max(g.player.speed, 10)) return;
+    // Die Auswahl rechnet ein paar Wege nach: Geht es gerade nicht, sieht es erst nach RAD.warte Sekunden wieder nach.
+    // Ebenso ohne Platz am Rand (ui.js radPlatz, null: etwa ein Blitzerfoto auf dem Chat-Feld) – was gewählt wird, soll
+    // man sehen.
+    this.radT = g.t + RAD.warte;
+    if (g.ui.radPlatz?.() === null) return;
+    const je = jeGeboten(g.save);
+    const list = this.radOrte(je);
+    if (list.length < RAD.felder[0]) return;
     this.radT = g.t + this.between(...RAD.every);
+    // (eine Drehung, die schon bezahlt ist, kommt ohne neue Spende)
+    const alt = this.radOffen;
+    this.radOffen = null;
+    const name = alt ? alt.name : this.name();
+    const amount = alt ? alt.amount : Math.round(nv.bid * this.between(...RAD.share) * 100) / 100;
+    if (!alt) this.radSpende(name, amount, list);
+    // bis das Rad steht (und noch einen Augenblick danach), wartet das nächste Gebot
+    g.T.bid = Math.max(g.T.bid, RAD_STEHT + RAD_ZEIT.gebot);
+    this.rad = Object.assign(radLauf(list, Math.floor(this.rnd() * list.length), g.t, this.rnd), { name, amount, orte: je.size });
+    this.radStand = null;
+  }
+
+  /**
+   * Darf ein Rad drehen, und darf es weiterdrehen? In der offenen Auktion (ziel.js wheelTarget), nicht am Brunnen, nicht
+   * mit einer Überfahrt vor sich, in keiner Szene (Folge, Ladestopp, Kaugummiautomat) und in keinem Funkloch: Dann ist
+   * der Stream weg und mit ihm die Einblendung.
+   */
+  radFrei() {
+    const g = this.g;
+    return g.auction.phase === 'offen' && !g.navi.stopping && !g.navi.crossingLocked && !this.scene() && !(g.funkloch > 0);
+  }
+
+  /**
+   * Die Orte auf dem Rad: zufällig aus allen, auf die je geboten wurde (je: gluecksrad.js jeGeboten), soweit die Bieter
+   * sie gerade auch wählen könnten (ziel.js bidTargets: nicht das Ziel, in diesem Stream noch nicht besucht) und die
+   * Fahrt dorthin in die Runde passt – nachgerechnet wie bei jedem Gebot (pickBidTarget). So kann jeder gewinnen.
+   */
+  radOrte(je) {
+    const g = this.g;
+    const nv = g.navi;
+    const list0 = g.bidTargets();
+    const hi = taktFenster(nv.budget).hi - TAKT.reserve;
+    // (was schon nach der Schätzung der Karte zu weit ist, rechnet die Fahrt gar nicht erst nach)
+    const D = nv.trip.distances();
+    const pool = list0.filter((t) => t !== nv.target && je.has(places[t.place].key) && bidSecs(D.toPlace(t.place)) <= hi);
     const list = [];
-    while (list.length < Math.min(RAD.slots, pool.length)) {
-      const t = pool[Math.floor(this.rnd() * pool.length)];
-      if (!list.includes(t)) list.push(t);
+    for (let k = 0; k < RAD.pruef && pool.length && list.length < RAD.felder[1]; k++) {
+      const t = pool.splice(Math.floor(this.rnd() * pool.length), 1)[0];
+      if (nv.trip.whatIf(t.place).secs <= hi) list.push(t);
     }
-    const name = this.name();
-    const amount = Math.round(nv.bid * this.between(...RAD.share) * 100) / 100;
+    return list;
+  }
+
+  /** Jemand spendet fürs Rad: Geld in die Kasse, James meldet es, der Chat freut sich. */
+  radSpende(name, amount, list) {
+    const g = this.g;
     g.donate(name, amount, 'das Glücksrad', { line: fillTemplate(GLUECKSRAD.james, { name, betrag: fmtCent(amount) }) });
+    // („Bitte nicht Siegen“ nur, wenn Siegen auf dem Rad steht)
+    const pool = list.some((t) => t.special === 'siegen') ? [...GLUECKSRAD.chat, GLUECKSRAD.siegen] : GLUECKSRAD.chat.slice();
     for (let i = 0; i < 2; i++) {
-      const text = this.pick(GLUECKSRAD.chat);
+      const text = pool.splice(Math.floor(this.rnd() * pool.length), 1)[0];
       const n = this.name();
       g.later(0.6 + i * 0.9, () => this.say(text, n));
     }
-    // bis das Rad steht, wartet das nächste Gebot
-    g.T.bid = Math.max(g.T.bid, 8);
-    this.rad = { list, start: Math.floor(this.rnd() * list.length), k: 0, steps: RAD.steps, at: g.t + 1, win: this.pick(list), name, n: null };
+  }
+
+  /** Das Rad r dreht: Es klackt an jedem Stift, und wenn es steht, ist sein Ort das neue Ziel. */
+  radDreht(r) {
+    const g = this.g;
+    if (!this.radFrei()) {
+      // Die Runde ist vorbei, ehe das Rad stand (Zuschlag, Ankunft), eine Überfahrt steht inzwischen fest, eine Szene oder
+      // ein Funkloch hat begonnen: Es hält an und ändert nichts. Bezahlt ist es – die Drehung kommt nach, sobald es
+      // wieder geht.
+      r.ab = g.t;
+      this.rad = null;
+      this.radStand = r;
+      this.radOffen = { name: r.name, amount: r.amount };
+      this.radT = g.t + RAD.warte;
+      return;
+    }
+    const n = r.list.length;
+    if (g.t < r.steht) {
+      const k = radStifte(n, radWinkel(r, g.t));
+      if (r.stift !== undefined && k > r.stift && g.t >= (r.klack ?? 0)) {
+        g.audio.radKlack?.();
+        r.klack = g.t + 0.045;
+      }
+      r.stift = k;
+      return;
+    }
+    this.rad = null;
+    this.radStand = r;
+    this.radWin(r);
   }
 
   /** Das Rad steht: Sein Ort ist das neue Ziel – mit der Navi-Durchsage wie bei jedem Gebot (ziel.js wheelTarget). */

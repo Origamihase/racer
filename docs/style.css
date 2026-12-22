@@ -193,10 +193,6 @@ body { font-family: var(--font); color: var(--text); user-select: none; -webkit-
 /* eine Zeile in Teilen (Runde abgerechnet): jeder Teil bleibt beisammen, umbrochen wird zwischen ihnen */
 .toast > span { white-space: nowrap; }
 /* Mysterybox (game/gags.js): die Box wackelt, springt auf, dann erscheint, was drin war */
-.toast > .rad { display: inline-block; }
-.toast > .rad-spin { animation: rad-spin 0.5s linear infinite; }
-.toast > .rad-name { color: var(--gold); font-weight: 800; }
-@keyframes rad-spin { to { transform: rotate(360deg); } }
 .toast > .mystery-box { display: inline-block; animation: mystery-shake 0.2s ease-in-out 8 alternate, mystery-pop 0.4s ease-out 1.6s both; }
 .toast > .mystery-what { display: inline-block; white-space: normal; color: var(--gold); font-weight: 800; animation: mystery-in 0.45s ease-out 1.6s both; }
 @keyframes mystery-shake { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
@@ -416,6 +412,34 @@ body { font-family: var(--font); color: var(--text); user-select: none; -webkit-
 .funkloch-icon { flex: none; font-size: 26px; font-family: var(--emoji); animation: lowbat 0.6s infinite; }
 .chat.funk { border-color: rgba(255, 90, 79, 0.55); }
 .chat.funk .chat-list { display: none; }
+/* Glücksrad (src/ui/gluecksrad.js; Platz: sicht.js radPlatz): am linken Rand zwischen Info-Feld und Facecam – ist dort kein
+   Platz, im Feld des Chats, der so lange weicht. Unter dem Rad (.seite: rechts daneben) das Schild mit Spender und Ort;
+   .eins: nur der Ort; .lang: ein Name, der sonst nicht passt; .steht: der Ort ist gefunden */
+.gluecksrad { position: absolute; z-index: 3; }
+.hud.rad-im-chat > .chat { visibility: hidden; }
+/* (Rad und Zeiger zusammen in der Mitte der Einblendung: Der Zeiger steht rechts um 7 % des Durchmessers über) */
+.gr-rad { position: absolute; left: 50%; top: 0; width: var(--d); height: var(--d); margin-left: calc(-0.535 * var(--d)); border-radius: 50%; box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.16); }
+.gr-rad > canvas { position: absolute; display: block; }
+.gr-scheibe { left: 0; top: 0; border-radius: 50%; will-change: transform; }
+.gr-nabe { left: 50%; top: 50%; translate: -50% -50%; }
+/* der Zeiger: gelagert rechts neben dem Ring, die Spitze reicht auf ihn hinein bis zu den Stiften */
+.gr-zeiger { left: calc(100% + 0.07 * var(--d)); top: 50%; translate: -100% -50%; transform-origin: 88% 50%; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6)); }
+.gr-schild { position: absolute; left: 0; right: 0; bottom: 0; height: 46px; display: flex; flex-direction: column; justify-content: center; padding: 3px 10px 5px; text-align: center;
+  background: rgba(12, 13, 17, 0.9); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35); overflow: hidden; }
+.gr-wer { font-size: 11px; line-height: 14px; font-weight: 600; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gr-ort { font-size: 17px; line-height: 21px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-wrap: balance; }
+.gr-ort.wahl { font-size: 13px; font-weight: 600; color: #dfe2e8; }
+.gluecksrad.eins .gr-schild { height: 27px; padding-block: 0; }
+.gluecksrad.eins .gr-wer { display: none; }
+.gluecksrad.seite .gr-rad { left: 0; margin-left: 0; }
+.gluecksrad.seite .gr-schild { left: calc(1.07 * var(--d) + 8px); bottom: auto; top: 50%; translate: 0 -50%; height: auto; max-height: 100%; padding: 6px 10px 7px; text-align: left; }
+.gluecksrad.seite .gr-wer { white-space: normal; max-height: 28px; overflow-wrap: anywhere; }
+.gluecksrad.seite .gr-ort { white-space: normal; line-height: 1.2; height: 41px; display: flex; align-items: center; }
+.gluecksrad.lang .gr-wer { display: none; }
+.gluecksrad.lang .gr-ort { white-space: normal; overflow-wrap: anywhere; line-height: 1.05; }
+.gluecksrad.steht .gr-schild { border-color: rgba(255, 215, 106, 0.85); }
+.gluecksrad.steht .gr-ort { color: var(--gold); }
+.gluecksrad.steht .gr-rad { box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 215, 106, 0.7), 0 0 26px rgba(255, 215, 106, 0.55); }
 /* Tacho und Navi-Karte der Drohnenansicht (src/ui/drone-hud.js, Lage aus sicht.js droneHud): ein Kärtchen in der Spalte
    des Chats, darunter (hochkant darüber, der Chat rückt so weit nach unten und wird kürzer) – zu sehen nur in der
    Drohnenansicht während der Fahrt; die beiden Bilder sind Ausschnitte des Mittelbildschirms */
