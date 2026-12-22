@@ -5,7 +5,7 @@
 //   1. Orte und Kalender: jeder Ort steht auf der Karte und hat einen Beleg; 1. November bis 6. Januar, sonst nie. Schnee
 //      liegt erst ab Dezember, wenn auch das Cockpit Wintertemperaturen zeigt.
 //   2. Bausteine: Maße, Dreiecke, Leuchtendes, keine zwei Flächen in derselben Ebene (so flimmerte die Girlande an jedem
-//      Knick), der Schein auf dem Pflaster nur bei Nacht. Durchsichtige Stellen sucht durchsicht-test.
+//      Knick). Durchsichtige Stellen sucht durchsicht-test, das Licht auf dem Pflaster prüft lichtkarte-test.
 //   3. Jeder Platz, als Durchfahrt und als Startort: Baum, Hütten, Schild, Verkäufer in jeder Hütte; alles, was sonst im
 //      Ort steht, bleibt Stück für Stück dasselbe, die Brunnen bleiben frei zu sehen, die Fangruppe hat ihren Platz.
 //   4. Nichts steckt ineinander: die gebauten Dreiecke von Hütten, Baum, Masten, Schild und Tischen gegen alles andere in
@@ -19,7 +19,7 @@ import { readFileSync } from 'node:fs';
 import { installDom } from './lib/fakedom.mjs';
 
 installDom();
-const { W, sunUniforms } = await import('../src/curve.js');
+const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { places, townLen } = await import('../src/map/graph.js');
 const { townPlan, Towns } = await import('../src/world/xxl/towns.js');
@@ -275,31 +275,6 @@ ok(city.fanExt().every((v, i) => (i % 2 ? FAN_RAUM[i] >= v : FAN_RAUM[i] <= v)),
     if (da) amMarkt++;
   }
   ok(plan?.markt && aufrufe > 8 && amMarkt === 1, `Plan in Raten: ${amMarkt} von ${aufrufe} Aufrufen kamen bis zum Markt`);
-}
-
-// der Schein auf dem Pflaster: ein Netz am Baum, vor jeder Hütte ein Fleck, am Tag unsichtbar
-{
-  const plan = townPlan(city, abschnitt(places.find((q) => q.key === 'Fulda'), false), Infinity, 'winter');
-  const baum = plan.items.find((it) => it.name === 'xmasTree');
-  const netze = city.street.extras('xmasTree', baum.extras);
-  ok(netze.length === 1 && city.street.extras('xmasTree').length === 0, `Schein: ${netze.length} Netze`);
-  const P = netze[0].geometry.attributes.position;
-  const [c, s] = [Math.cos(baum.ry), Math.sin(baum.ry)];
-  const mitten = [];
-  for (let i = 0; i < P.count; i += 4) {
-    const [x, z] = [0, 1].map((k) => [0, 1, 2, 3].reduce((a, j) => a + (k ? P.getZ(i + j) : P.getX(i + j)) / 4, 0));
-    mitten.push([baum.x + x * c + z * s, baum.z - x * s + z * c]);
-  }
-  ok(mitten.length === plan.markt.huetten.length + 1, `Schein: ${mitten.length} Flecken`);
-  for (const h of plan.markt.huetten) ok(mitten.some(([x, z]) => Math.hypot(x - h.x - 2.5 * Math.sin(h.ry), z - h.z - 2.5 * Math.cos(h.ry)) < 0.01), `Schein: vor ${h.name} liegt keiner`);
-  const lampe = sunUniforms.uLampe.value;
-  const hell = [0, 1].map((v) => {
-    sunUniforms.uLampe.value = v;
-    netze[0].onBeforeRender();
-    return netze[0].material.opacity;
-  });
-  sunUniforms.uLampe.value = lampe;
-  ok(hell[0] === 0 && hell[1] > 0.3, `Schein am Tag ${hell[0]}, in der Nacht ${hell[1]}`);
 }
 
 // --- 6. Das Spiel stellt die Marktzeit ein ---------------------------------------------------------------------------

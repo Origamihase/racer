@@ -3,7 +3,8 @@
 // 'park' hinter einer Autobahn-Ausfahrt seinen Ladepark aus K.planPark (src/map/parks.js). Fahrbahn, Bordstein
 // und Gehweg bleiben beim Straßenbau (roadkit.js, in den Maßen von kit/layout.js STREET), ebenso die Insel des
 // Zielbrunnens (plan.js squareOf): der Plan des Orts kennt sie und stellt keinen zweiten Hauptbrunnen daneben.
-import { W, curvePoint } from '../../curve.js';
+import { W, curvePoint, LICHTKARTE } from '../../curve.js';
+import { quellenImOrt } from './lichtkarte.js';
 import { places, nodes, deRoad } from '../../map/graph.js';
 import { createCityKit } from '../kit/city.js';
 import { goalKind, FOUNTAIN_R, STREET } from '../kit/layout.js';
@@ -475,6 +476,21 @@ export class Towns {
   of(sec) {
     for (const t of this.items.values()) if (t.sec === sec) return t.group ? t : null;
     return null;
+  }
+
+  /**
+   * Was im Bereich der Lichtkarte leuchtet (lichtkarte.js): [{ s0, quellen, a, b }]. Seine Lichtquellen bekommt ein Ort,
+   * sobald seine Bausteine stehen, je Bild ein paar; ist er schon da, alle auf einmal.
+   */
+  lichter(s, shear, out = []) {
+    for (const it of this.items.values()) {
+      const sh = it.group?.visible ? shear.get(it.sec.frame) : null;
+      if (!sh) continue;
+      const da = it.sec.s0 - s < LICHTKARTE.lang - LICHTKARTE.hinten;
+      if (!it.quellen && (da || !it.group.pending)) it.quellen = quellenImOrt(this.kit, it.plan, (it.suche ??= { i: 0, out: [] }), da ? Infinity : 10);
+      if (da && it.quellen?.length && it.sec.s1 - s > -LICHTKARTE.hinten) out.push({ s0: it.sec.s0, quellen: it.quellen, a: sh.a, b: sh.b });
+    }
+    return out;
   }
 
   /** Alle geplanten Orte im Sichtbereich in Fahrtrichtung geordnet (wie of; ohne die Ladeparks und Terminals). */

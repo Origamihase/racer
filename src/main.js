@@ -1568,7 +1568,8 @@ function step(dt, { render = true, t } = {}) {
     const sunHere = cloudSunAt(p.x, 0) * (1 - 0.9 * phase.nacht) * (1 - 0.4 * phase.gold);
     facecam.update({ t: worldT, dt, steer: wheelV, overcast: cloud, sun: sunHere, nacht: phase.nacht, speed: p.speed, shake: cockpit.shake, rain: seitenRegen, world: sideOn() });
     const showcase = stopRun.on || tvRun.on || (kgRun.on && !kgRun.inside) || state === 'title' || state === 'charge' || state === 'ending' || state === 'over';
-    tesla.cabinLight.intensity = cockpitOn ? 0 : showcase ? 3.2 : 0.9;
+    // (nachts gedimmt: Dann ist sie das einzige Licht im Wagen, und Mini Adams Nase war weiß)
+    tesla.cabinLight.intensity = cockpitOn ? 0 : (showcase ? 3.2 : 0.9) * (1 - 0.75 * phase.nacht);
     sky.cloudShade = showcase ? 0 : 1;
     tesla.setGroundShade(w);
     // (die Kamera des Cockpits: der Film liegt auf dessen Scheibe, auch im Linksverkehr – Audit 9, Befund RD5; main/bild.js)

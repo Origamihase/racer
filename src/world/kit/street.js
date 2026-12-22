@@ -248,7 +248,7 @@ const prop = (name, kind, make, o = {}) => {
     });
     return info;
   } : make;
-  defs[name] = { kind, far: o.far ?? true, fade: o.fade ?? 1.2, low: o.low ?? 0.82, tints: o.tints, make: m, extras: o.extras };
+  defs[name] = { kind, far: o.far ?? true, fade: o.fade ?? 1.2, low: o.low ?? 0.82, tints: o.tints, make: m };
 };
 
 // --- Boden: Gehweg- und Platzkacheln (8 m), lückenlos aneinanderzulegen ------------------------------------------
