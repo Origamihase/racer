@@ -2,6 +2,15 @@
 
 Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
 
+## Fensterrahmen und Fachwerk unter den Dachkanten
+
+- **PR / Commit & Datum** [#318](https://github.com/Origamihase/racer/pull/318) · `2e78569` · 22.12.2026
+- **Kategorie** Grafik und Spielwelt
+- **Ausgangslage** [Claudes Gegenprobe zu #315](https://github.com/Origamihase/racer/issues/305#issuecomment-7937356549) zeigte Fensterrahmen und Läden auf den Ziegeln, besonders in Heidelberg. Im Fachwerkgiebel standen Stiele und die oberen Ecken der Schwelle über. Das betraf auch die Fernform.
+- **Änderung** Die freie Höhe unter der Traufe berücksichtigt Dachneigung, Plattendicke und den vorstehenden Rahmen. Das gilt auch für seitliche Fenster, eingeschossige Häuser und das eigene Dach des Erkers. Die Stiele treffen die Sparren. Die Schwelle bleibt mit beiden Enden unter der Dachschräge.
+- **Verifikation** `node tools/fassaden-test.mjs` erkennt auf `add14d4` 89 Nahformen und 52 Fernformen mit Überständen, auf `2e78569` keine. 15.116 Fensterpositionen, Gebäudeabmessungen und Dreieckszahlen verglichen. Nur die Höhe von 704 Fenstern änderte sich, beide Detailstufen zusammen. Bildvergleich in Heidelberg 21 m vor dem Brunnen, zusätzlich Einzelmodelle aus beiden Entfernungen.
+- **Folgehinweise für Claude Code** Bei Änderungen an `Bau.gable`, `Bau.hip` oder `Bau.winA` die Freiräume in `house` mitprüfen. Der Prüfstand vergleicht Punkte an der Dachkante mit den gezeichneten Flächen und berücksichtigt die Dächer der Gauben.
+
 ## Fenster und Fassaden im Stadt-Baukasten
 
 - **PR / Commit & Datum** [#315](https://github.com/Origamihase/racer/pull/315) · `5d6c483` und `5369ddb` · 22.12.2026
