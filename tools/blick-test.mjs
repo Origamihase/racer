@@ -126,6 +126,7 @@ const main = ohneKommentare(src('main.js'));
     orbitCam: 'einmal gebaut (createOrbit), sein Zustand orbit beginnt mit drone.init = false neu',
     orbit: 'wie orbitCam',
     fovWant: 'gehört zum Fenster (fitFov), nicht zum Stream; setFov setzt ihn in jedem Bild neu',
+    querWant: 'wie fovWant',
   };
   const ks = ohneKommentare(src('main/kameras.js'));
   const reset = (ks.match(/\nexport function resetKameras\(\) \{([\s\S]*?)\n\}/) || ['', ''])[1];

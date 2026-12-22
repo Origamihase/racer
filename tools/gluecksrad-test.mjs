@@ -431,13 +431,20 @@ function zuschlagWacht(g, seed) {
         ok(S.trip.section.kind === c.sektion.kind || S.trip.section.kind !== 'ramp', `${tag}: Das Navi nimmt eine Ausfahrt, während das Rad dreht`);
         continue;
       }
-      if (stoer) {
-        ok(m.radStand === c.r && c.r.ab !== undefined && nv.target === c.ziel, `${tag}: Der Abbruch (${stoer}) setzt trotzdem ein Ziel`);
-        ok(m.radOffen && m.radOffen.name === c.r.name && m.radOffen.amount === c.r.amount, `${tag}: Nach dem Abbruch (${stoer}) ist die bezahlte Drehung vergessen`);
-        n.ab[stoer]++;
-        stoerung[stoer][1]();
+      // (auch von selbst hält es an, wenn im Dreh etwas dazwischenkommt: Ein Funkloch begann eine halbe Sekunde vor dem
+      // Halt. Rüttel-Probe, 22.12.2026, Verschiebung 18)
+      const gestoert = stoer && c.r.ab > c.r.t0 + 2.5;
+      if (stoer || c.r.ab !== undefined) {
+        const was = gestoert ? stoer : 'von selbst';
+        ok(gestoert || !m.radFrei(), `${tag}: Das Rad hält an, obwohl nichts dazwischenkam`);
+        ok(m.radStand === c.r && c.r.ab !== undefined && nv.target === c.ziel, `${tag}: Der Abbruch (${was}) setzt trotzdem ein Ziel`);
+        ok(m.radOffen && m.radOffen.name === c.r.name && m.radOffen.amount === c.r.amount, `${tag}: Nach dem Abbruch (${was}) ist die bezahlte Drehung vergessen`);
+        if (gestoert) {
+          n.ab[stoer]++;
+          stoerung[stoer][1]();
+        }
         // (die bezahlte Drehung holt der Stream von selbst nach, sobald es wieder geht)
-        ok(m.radT <= g.t + RAD.warte, `${tag}: Nach dem Abbruch (${stoer}) wartet die bezahlte Drehung noch ${(m.radT - g.t).toFixed(0)} s`);
+        ok(m.radT <= g.t + RAD.warte, `${tag}: Nach dem Abbruch (${was}) wartet die bezahlte Drehung noch ${(m.radT - g.t).toFixed(0)} s`);
         naechst = Infinity;
       } else {
         ok(g.t >= c.r.steht && nv.target === c.r.win, `${tag}: Das Rad steht auf ${c.r.win.name}, das Navi fährt nach ${nv.target && nv.target.name}`);

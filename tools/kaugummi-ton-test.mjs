@@ -167,7 +167,10 @@ const namen = (l) => l.map((e) => e[0]).join(' ');
   const q = (f) => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8');
   const szene = q('scenes/kaugummi.js');
   ok(szene.includes('kgTon(z, r.ton, m.audio)'), 'scenes/kaugummi.js: Ziehung ohne Geräusche');
-  for (const p of ['aus', 'ein', 'ja']) ok(szene.includes(`play(m.audio, '${p}')`), `scenes/kaugummi.js: ${p} klingt nicht`);
+  ok(szene.includes("play(m.audio, 'ja')"), 'scenes/kaugummi.js: ja klingt nicht');
+  // aus- und einsteigen: dieselbe Tür am Automaten und am Weihnachtsmarkt (scenes/aussteigen.js)
+  for (const p of ['aus', 'ein']) ok(q('scenes/aussteigen.js').includes(`play(m.audio, '${p}')`), `scenes/aussteigen.js: ${p} klingt nicht`);
+  for (const f of ['kaugummi', 'marktkauf']) ok(/= aussteigen\(R\.phase, [^)]+, r\.tuer\);/.test(q(`scenes/${f}.js`)), `scenes/${f}.js: Mini Adam steigt ohne Tür aus und ein`);
   ok(KG_TON.fall < KG_TON.klappe && KG_TON.klappe < KG_TON.scam && KG_TON.scam < KG_TON.zu, 'KG_TON: Marken nicht in der Reihenfolge der Hand');
 }
 

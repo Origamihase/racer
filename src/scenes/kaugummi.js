@@ -10,12 +10,11 @@ import * as THREE from 'three';
 import { ziehungJetzt } from '../game/kaugummi.js';
 import { buildMiniAdam } from '../models/miniAdam.js';
 import { buildKarton, KARTON, TEIL } from '../models/kaugummiautomat.js';
-import { clamp, smoothstep } from '../util.js';
+import { smoothstep } from '../util.js';
 import { m } from './context.js';
-import { kgTon, play, KG_TON } from './kaugummi-ton.js';
+import { aussteigen, playerCam } from './aussteigen.js';
+import { kgTon, play } from './kaugummi-ton.js';
 
-/** Dauer des Ab- bzw. Aufblendens (s). */
-export const KG_FADE = 0.42;
 /**
  * Kameras im Rahmen des Automaten (Ursprung: Fuß des Pfostens; +z zur Straße hin vor der Front, +x zum Gehweg): pos,
  * look, fov; x relativ zur Kammer der Wette. Alle vom Gehweg oder Streifen aus, nie von der Fahrbahn: Mini Adam von der
@@ -114,18 +113,6 @@ function shot(s, dx = 0) {
   m.setFov(s.fov);
 }
 
-/** Kamera des Spielers (Cockpit oder Drohne) – vor dem Schnitt und nach der Runde. */
-function playerCam(dt) {
-  m.updateCarMatrix();
-  if (m.view === 'cockpit') {
-    m.cockpit.placeCamera(m.camera, m.carMatrix, m.simT, 0, 0, dt);
-    m.setFov(58);
-    return true;
-  }
-  m.placeDrone(dt, 'follow');
-  return false;
-}
-
 /**
  * Nach der Welt: Kamera, Figur, Griff, Klappe und Kaugummi dieses Bilds. Ergebnis: { inside } (Kamera im Cockpit, für
  * die Figur im Auto und die Facecam).
@@ -135,30 +122,10 @@ export function kgPlace(dt) {
   const R = m.game.automat;
   if (!R) return { inside: m.view === 'cockpit' };
   const g = m.game;
-  const tp = g.t - R.phaseT;
-  let fade = 0;
-  let outside = true;
-  if (R.phase === 'aus') {
-    // abblenden in der Sicht des Spielers, dann aufblenden am Automaten
-    outside = tp >= KG_FADE;
-    fade = outside ? 1 - (tp - KG_FADE) / KG_FADE : tp / KG_FADE;
-  } else if (R.phase === 'ein') {
-    outside = tp < KG_FADE;
-    fade = outside ? tp / KG_FADE : 1 - (tp - KG_FADE) / KG_FADE;
-  }
-  m.fxState.fade = clamp(fade, 0, 1);
-  // Tür auf, sobald das Bild am Automaten ist (der Karton plumpst dazu); Tür zu, wenn es wieder beim Wagen ist
-  if (R.phase === 'aus' && outside && tp < KG_FADE + KG_TON.tuer && !r.tuer.aus) {
-    r.tuer.aus = true;
-    play(m.audio, 'aus');
-  } else if (R.phase === 'ein' && !outside && tp < KG_FADE + KG_TON.tuer && !r.tuer.ein) {
-    r.tuer.ein = true;
-    play(m.audio, 'ein');
-  }
+  const outside = aussteigen(R.phase, g.t - R.phaseT, r.tuer);
   const A = r.A;
   const k = A.kammer(R.col);
   r.adam.root.visible = r.karton.visible = outside;
-  m.tesla.adam.root.visible = !outside;
   if (!outside) {
     r.inside = playerCam(dt);
     if (r.ball) r.ball.visible = false;

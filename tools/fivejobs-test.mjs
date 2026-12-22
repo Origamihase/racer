@@ -407,10 +407,15 @@ console.log('9. Der letzte Job in einer Szene:');
 {
   for (const szene of ['automat', 'charging', 'ankunft']) {
     const { S, g } = lauf(4);
-    S.step(200);
+    // (der letzte bleibt offen, bis seine Szene da ist: Hieß er „Tausend Zuschauer“, war er nach einer Minute von selbst
+    // geschafft. Der Dank kam dann schon vor der Szene, und Automat und Laden prüften nichts, ohne rot zu werden.
+    // Rüttel-Probe, 22.12.2026, Verschiebung 19)
     const [letzter, ...rest] = g.jobs;
+    letzter.wert = () => 0;
+    S.step(200);
     for (const j of rest) j.wert = () => j.goal;
     S.step(30);
+    ok(!letzter.done && rest.every((j) => j.done), `${szene}: Lage nicht gebaut (fertig: ${g.jobs.map((j) => j.done).join(', ')})`);
     let an = false;
     let inSzene = 0;
     const say = g.speech.say;
@@ -448,6 +453,7 @@ console.log('9. Der letzte Job in einer Szene:');
     const dank = adam(S, FIVE_JOBS_TEXT.geschafft);
     ok(g.jobs.every((j) => j.done) && S.log.toast.some((x) => x.text === FIVE_JOBS_TEXT.jaGewinnt), `${szene}: nicht alle fünf oder kein „Ja gewinnt“`);
     ok(dank.length === 1, `${szene}: Mini Adam dankt ${dank.length}× für die Kanalpunkte (letzter Job bei ${t0.toFixed(0)} s, Szene bis ${ende && ende.toFixed(0)} s)`);
+    ok(dank.every((d) => d.t >= t0), `${szene}: Dank bei ${dank.map((d) => d.t.toFixed(0) + ' s').join(', ')}, vor dem letzten Job bei ${t0.toFixed(0)} s`);
     ok(!inSzene, `${szene}: Dank in der Szene`);
     console.log(`  ${szene}: letzter Job bei ${t0.toFixed(0)} s, Szene bis ${ende && ende.toFixed(0)} s, Dank ${dank.map((d) => d.t.toFixed(0) + ' s').join(', ') || '–'}`);
   }

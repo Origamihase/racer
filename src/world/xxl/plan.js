@@ -5,6 +5,8 @@ import { J, PROFILES } from '../../game/trip.js';
 import { places } from '../../map/graph.js';
 import { islandRadius } from '../kit/layout.js';
 import { PARKS, PARK, PARK_STOP_AFTER, POST, postName } from '../../map/parks.js';
+import { MARKT_ORTE } from '../../data-weihnachtsmarkt.js';
+import { BUCHT, MARKT, buchtGrenzen } from './marktbucht.js';
 
 /** So weit hinter dem Spieler gibt es Welt (Boden, Straßen, Autobahn); dahinter beginnt der Himmel wie bisher. */
 export const XXL_BEHIND = 300;
@@ -221,6 +223,25 @@ export function squareOf(sec) {
   q = { s, x, r, s0: s - half, s1: s + half, aL: x - r - SQUARE.loop, stop, heading: Math.atan2(J.L0 - x, s - stop) };
   squares.set(sec, q);
   return q;
+}
+
+const buchten = new WeakMap();
+/**
+ * Die Parkbucht am Weihnachtsmarkt einer Ortsdurchfahrt (marktbucht.js) oder null: { s0, s1 }, Meter der Fahrt. Nur zur
+ * Marktzeit zeit, nur in den Orten mit Markt. Sie hängt an der Mitte des Brunnenplatzes, wie der Ortsplan sie rechnet
+ * (kit/layout.js planTown uc: ganze Meter ab Ortsbeginn; tools/marktkauf-test.mjs vergleicht beide in jedem Ort).
+ */
+export function buchtOf(sec, zeit = MARKT.zeit) {
+  if (!zeit || !sec || sec.kind !== 'stadt') return null;
+  let b = buchten.get(sec);
+  if (b === undefined) {
+    const sq = MARKT_ORTE[places[sec.place]?.key] ? squareOf(sec) : null;
+    const mitte = sq ? sq.s : sec.start && MARKT_ORTE[places[sec.place]?.key] ? startPlatz(sec.place) : NaN;
+    const s0 = sec.s0 + Math.round(mitte - sec.s0) + BUCHT.ab;
+    b = Number.isFinite(s0) ? { s0, s1: s0 + BUCHT.lang } : null;
+    buchten.set(sec, b);
+  }
+  return b;
 }
 
 /** Radius, den die Insel des Brunnenplatzes sq (squareOf) dem Brunnen lässt: bis an ihren Bordstein. */
@@ -534,7 +555,8 @@ function capOver(sections, s, out) {
  *   allein das Tempo, das der Spieler mit Strom erreicht hat (Code-Audit 7). posted: das Limit hier in km/h (0 = keins).
  * - Halt am Navi-Ziel: stop = {s} (Arrival.stop), dann fällt vmax bis dorthin auf 0 – wieder nur für lawful. Das
  *   Strompedal des Spielers kennt weder Tempolimit noch Halt: Er darf überall zu schnell fahren und hält selbst an.
- * - slack: die Grenzen wandern mit der Strecke (Verengung, Brunneninsel) und schieben den quer ruhenden Wagen nur mit.
+ * - slack: die Grenzen wandern mit der Strecke (Verengung, Brunneninsel) und schieben den quer ruhenden Wagen nur mit
+ *   (slackR: rechts so viel mehr, vor der Parkbucht am Weihnachtsmarkt).
  */
 export function limitsFor(trip, out, stop = null) {
   const P = trip.profile();
@@ -560,7 +582,13 @@ export function limitsFor(trip, out, stop = null) {
   // einhalten (Player.lawful); das Strompedal des Spielers kennt keinen Halt (ZIEL_FENSTER)
   if (stop) capTo(out, 0, stop.s - 0.3 - s);
   // Brunneninsel: die Gegenspur ist dort gesperrt, unsere Spur bleibt frei
-  if (P.kind === 'stadt') out.left = squareXmin(squareOf(P.sec), s, out.left);
+  out.slackR = 0;
+  if (P.kind === 'stadt') {
+    out.left = squareXmin(squareOf(P.sec), s, out.left);
+    // Parkbucht am Weihnachtsmarkt: rechts wird Platz
+    const b = buchtOf(P.sec);
+    if (b) buchtGrenzen(b, s, out);
+  }
   out.closing = P.closing;
   return out;
 }

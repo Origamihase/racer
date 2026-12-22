@@ -115,8 +115,12 @@ function trifft(o, weit) {
   }
   return false;
 }
-/** Ist o eine aufrechte Tafel (ein Rechteck, nur von vorn gezeichnet)? */
-const tafel = (o) => o.isMesh && !o.isInstancedMesh && o.geometry.attributes.position?.count === 4 && o.geometry.attributes.normal && vorne(o) && Math.abs(N.fromBufferAttribute(o.geometry.attributes.normal, 0).transformDirection(o.matrixWorld).y) < 0.7;
+/**
+ * Ist o eine aufrechte Tafel (ein Rechteck, nur von vorn gezeichnet)? Was noch keine Größe hat, zählt nicht: Ein Wagen
+ * wächst aus dem Nichts (traffic.js appearScale), und an seinem Kennzeichen war im ersten Bild ringsum alles offen
+ * (Rüttel-Probe, 22.12.2026, Verschiebung 17).
+ */
+const tafel = (o) => o.isMesh && !o.isInstancedMesh && o.geometry.attributes.position?.count === 4 && o.geometry.attributes.normal && vorne(o) && Math.abs(o.matrixWorld.determinant()) > 1e-9 && Math.abs(N.fromBufferAttribute(o.geometry.attributes.normal, 0).transformDirection(o.matrixWorld).y) < 0.7;
 const pfad = (o) => {
   const n = [];
   for (let q = o; q; q = q.parent) n.unshift(q.name || q.type);
@@ -232,6 +236,9 @@ function durchschein(wurzel, wiese = []) {
   schild.add(new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateY(Math.PI), stoff));
   schild.updateMatrixWorld(true);
   ok(tafel(bild) && !tafel(pfosten) && ohne === 4 && offen(bild) === 0, `Gegenprobe: ein Schild ohne Blech ist an ${ohne} von 4 Stellen offen, mit Blech an ${offen(bild)}`);
+  schild.scale.setScalar(0);
+  schild.updateMatrixWorld(true);
+  ok(!tafel(bild), 'Gegenprobe: ein Schild ohne Größe zählt als Tafel');
 }
 
 {

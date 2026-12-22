@@ -608,6 +608,8 @@ export function createCityKit(F, { bend = null } = {}) {
         g.rotation.y = -Math.PI / 2;
         root.add(g);
         anim.push(g);
+        // (steht sie der Szene am Weihnachtsmarkt im Bild, blendet die sie so lange aus: scenes/marktkauf.js)
+        root.fans = g;
       }
       // carU: Ort des Wagens längs der Straße (m ab Ortsbeginn), für die Gehenden (nur wer nah ist, bewegt sich)
       root.update = (t, carU = null) => {

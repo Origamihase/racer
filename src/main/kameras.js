@@ -88,15 +88,24 @@ export function resetKameras() {
   drone.init = false;
 }
 
+/** So breit ist der Blick beim Fahren mindestens (Grad). */
+const QUER = 86;
 // der zuletzt verlangte Bildwinkel (setFov): Ein neues Fensterformat passt ihn neu ein (fitFov), auch in der Pause, in
 // der niemand setFov ruft
 let fovWant = null;
-export function setFov(vfovCockpit) {
+let querWant = QUER;
+/**
+ * Bildwinkel der Hauptkamera: vfovCockpit Grad hoch, aber mindestens quer Grad breit (im Hochformat also höher), höchstens
+ * 78 Grad hoch. Beim Fahren nie schmaler als QUER und 50 Grad hoch; eine Szene, die nah herangeht, nennt ihr quer selbst
+ * (scenes/marktkauf.js).
+ */
+export function setFov(vfovCockpit, quer = QUER) {
   fovWant = vfovCockpit;
+  querWant = quer;
   const aspect = window.innerWidth / window.innerHeight;
-  const minH = THREE.MathUtils.degToRad(86);
+  const minH = THREE.MathUtils.degToRad(quer);
   const v = Math.max(THREE.MathUtils.degToRad(vfovCockpit), 2 * Math.atan(Math.tan(minH / 2) / aspect));
-  m.camera.fov = clamp(THREE.MathUtils.radToDeg(v), 50, 78);
+  m.camera.fov = clamp(THREE.MathUtils.radToDeg(v), quer < QUER ? 20 : 50, 78);
   m.camera.aspect = aspect;
   m.camera.updateProjectionMatrix();
 }
@@ -107,7 +116,7 @@ export function setFov(vfovCockpit) {
  * am Automaten, zeigte das Handy nach dem Drehen hochkant nur einen schmalen Ausschnitt, ohne Mittelbildschirm.)
  */
 export function fitFov() {
-  if (fovWant !== null) return setFov(fovWant);
+  if (fovWant !== null) return setFov(fovWant, querWant);
   m.camera.aspect = window.innerWidth / window.innerHeight;
   m.camera.updateProjectionMatrix();
 }

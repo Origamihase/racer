@@ -11,11 +11,12 @@ import { chargeRun, chargePlug } from '../scenes/start.js';
 import { stopReset } from '../scenes/stop.js';
 import { tvStop } from '../scenes/tv.js';
 import { kgRun, kgStop } from '../scenes/kaugummi.js';
+import { mkRun, mkStop } from '../scenes/marktkauf.js';
 import { m } from '../scenes/context.js';
 import { gegenRempler } from '../game/game.js';
 import { marktzeit } from '../data-weihnachtsmarkt.js';
 
-export const xxlLimits = { left: 0, right: 0, shoulder: 0, lanes: null, extraLane: null, vmax: Infinity, decel: 0, posted: 0, slack: 0, laneDrift: 0, closing: 0 };
+export const xxlLimits = { left: 0, right: 0, shoulder: 0, lanes: null, extraLane: null, vmax: Infinity, decel: 0, posted: 0, slack: 0, slackR: 0, laneDrift: 0, closing: 0 };
 let xxlTrafficFrame = null;
 // Navi der XXL-Fahrt (src/map/navroute.js): Lage auf der Karte, Route und Ansage, alles aus xxl.trip; je Fahrt ein Modell
 export let xxlNav = null;
@@ -48,6 +49,7 @@ export function xxlStart(title) {
   m.popStand.reset();
   tvStop();
   if (kgRun.on) kgStop();
+  if (mkRun.on) mkStop();
   p.x = xxl.trip.x;
   // (ohne Ladepark: mit dem Tempo der Übergabe, charge.js CHARGE.vEnd; Strom gibt danach nur der Spieler)
   p.speed = title ? 0 : CHARGE.vEnd;
