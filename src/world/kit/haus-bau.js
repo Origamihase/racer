@@ -439,11 +439,10 @@ function balcony(b, w, y, jet, o, frei = 0) {
   if (near) {
     const k = mix(col, CITY.ink, 0.3);
     for (let x = -bw / 2 + 0.3; x < bw / 2 - 0.2; x += 0.3) G.rect(x, y + 0.08, jet + bd + 0.004, 0.07, 0.78, k);
+    // (stehen: ihre Stellen aus house(), zwischen Fenstern und Tür darunter; ohne sie gleichmäßig verteilt)
     const nk = Math.max(2, Math.round(bw / 2.4) + 1);
-    for (let i = 0; i < nk; i++) {
-      const x = -bw / 2 + 0.5 + (i * (bw - 1)) / (nk - 1);
-      if (Math.abs(x) - 0.07 >= frei) F.box(x, y - 0.75, jet + 0.34, 0.14, 0.6, 0.68, col);
-    }
+    const stehen = o.stehen ?? Array.from({ length: nk }, (_, i) => -bw / 2 + 0.5 + (i * (bw - 1)) / (nk - 1));
+    for (const x of stehen) if (Math.abs(x) - 0.07 >= frei) F.box(Math.min(bw / 2 - 0.12, Math.max(0.12 - bw / 2, x)), y - 0.75, jet + 0.34, 0.14, 0.6, 0.68, col);
   }
   if (o.flowers) {
     F.box(0, y + 0.95, jet + bd - 0.12, bw - 0.3, 0.2, 0.26, col);
@@ -824,7 +823,13 @@ export function house(b, p) {
     over = Math.max(over, 0.85);
   }
   // Holzbalkon vor dem ersten Stock (Alpen): Boden, Brüstung mit Brettern, Blumenkästen, Konsolen
-  if (p.balcony && floors > 1) over = Math.max(over, balcony(b, w, base + gh, jet, p.balcony, shop ? schildBreite(w, p.shop) / 2 + 0.03 : 0));
+  if (p.balcony && floors > 1) {
+    // Konsolen auf den Grenzen der Achsen, beim Haus mit Garage zwischen Tür, Fenster und Tor: sonst ragten sie durchs Glas
+    const achsen = Array.from({ length: cols + 1 }, (_, i) => -w / 2 + (w / cols) * i);
+    const tor = gx - gw / 2;
+    const stehen = garage ? [-w / 2, ...(w > 8 ? [(tuerX + 0.5 + fensterX - ww / 2) / 2, (fensterX + ww / 2 + tor) / 2] : [(tuerX + 0.5 + tor) / 2]), w / 2] : achsen;
+    over = Math.max(over, balcony(b, w, base + gh, jet, shop ? p.balcony : { ...p.balcony, stehen }, shop ? schildBreite(w, p.shop) / 2 + 0.03 : 0));
+  }
   // Vordach über dem Erdgeschoss (Japan)
   if (p.eave) {
     // (über einem Laden höher: Seine Traufe hing 7 cm vor dem Schild)
