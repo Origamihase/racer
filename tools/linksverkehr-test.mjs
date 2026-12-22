@@ -261,7 +261,10 @@ await loadLandscape();
   ok(sim.log.chat.slice(chats).some((c) => c.text.replace(FEST, '') === 'Werden Links vom Nightbot gesperrt?'), 'Chat fragt nicht nach dem Nightbot');
   said.length = 0;
   sim.step(60);
-  ok(said.length === 0, 'Mini Adams erste Fahrt links kommt zweimal');
+  // (nur die Sätze der ersten Fahrt: Mini Adam sagt in dieser Minute mitunter etwas anderes, etwa „Das zählt!“ zu einem
+  // der Five Jobs – Rüttel-Probe 22.12.2026, Verschiebung 5)
+  const wieder = said.filter((t) => LINKSFAHRT.saetze.some((z) => z.adam === t.replace(FEST, '')));
+  ok(wieder.length === 0, `Mini Adams erste Fahrt links kommt zweimal: ${JSON.stringify(wieder)}`);
   g.world.trip = echtTrip;
   void sayRaw;
   void adam;

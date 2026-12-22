@@ -72,6 +72,15 @@ console.log('2.–3. Ausruf, Stream-Ende:');
   const { S, g, uhr, spenden } = lauf(3);
   S.step(FIVE_JOBS.ruf - 5);
   ok(!g.five.offen && !uhr.some((u) => u.wette), 'Die Wette läuft schon vor dem Ausruf');
+  // (der Stand in dem Moment, in dem die Wette öffnet: Danach rückt jeder fertige Job die Kanalpunkte Richtung „Ja“, und
+  // „200 km/h“ kann nach 45 s schon geschafft sein – 49,5 % Ja „am Anfang“, Rüttel-Probe 22.12.2026, Verschiebung 5)
+  const fertig = () => g.jobs.filter((j) => j.done).length;
+  let anfang = null;
+  const toast = g.ui.toast;
+  g.ui.toast = (text, ...rest) => {
+    if (text === FIVE_JOBS_TEXT.wette) anfang = { ja: g.five.ja, fertig: fertig() };
+    return toast(text, ...rest);
+  };
   S.step(45);
   const ruf = adam(S, FIVE_JOBS_TEXT.ruf);
   ok(ruf.length === 1 && ruf[0].t <= FIVE_JOBS.ruf + SYNC_CODE.warten + 1, `Ausruf: ${ruf.length}× (${ruf[0] && ruf[0].t.toFixed(0)} s)`);
@@ -81,7 +90,10 @@ console.log('2.–3. Ausruf, Stream-Ende:');
   const setzt = S.log.chat.filter((c) => [...FIVE_JOBS_TEXT.gegen, ...FIVE_JOBS_TEXT.fuer].includes(c.text));
   ok(setzt.length === 3 && new Set(setzt.map((c) => c.name)).size === 3, `Der Chat setzt ${setzt.length}× (${setzt.map((c) => c.name).join(', ')})`);
   ok(ruf[0] && setzt.every((c) => c.t >= ruf[0].t + SYNC_CODE.delay[0]), 'Der Chat setzt vor dem Delay des Streams');
-  ok(g.five.ja >= FIVE_JOBS.ja[0] && g.five.ja <= FIVE_JOBS.ja[1] + 1e-9, `Kanalpunkte am Anfang ${g.five.ja.toFixed(1)} % Ja`);
+  ok(anfang && anfang.ja >= FIVE_JOBS.ja[0] && anfang.ja <= FIVE_JOBS.ja[1] + 1e-9, `Kanalpunkte am Anfang ${anfang?.ja.toFixed(1)} % Ja`);
+  const seither = fertig() - (anfang?.fertig ?? 0);
+  const mehr = g.five.ja - (anfang?.ja ?? 0);
+  ok(mehr >= seither * FIVE_JOBS.jaJob[0] - 1e-9 && mehr <= seither * FIVE_JOBS.jaJob[1] + 1e-9, `Nach ${seither} Jobs seit dem Ausruf ${mehr.toFixed(1)} Prozentpunkte mehr auf „Ja“`);
   const st = g.fiveStand();
   ok(st.wette && !st.over && st.ja === Math.round(g.five.ja) && !('left' in st), `Stand am Rand: ${JSON.stringify(st)}`);
   // eine Stunde Stream: keine Uhr, keine Zeitansage, kein Ende des Formats
