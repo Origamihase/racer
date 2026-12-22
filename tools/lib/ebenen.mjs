@@ -1,5 +1,5 @@
 // Bauteile ohne Grafikkarte aus der Sicht der Straße prüfen (Code-Audit 11, Runde 59): Flächen, die flimmern, Flächen,
-// deren Rückseite man sieht, und Teile, die in der Luft hängen. Gebraucht in ortsbau-test und modellstadt-test.
+// deren Rückseite man sieht, und Teile, die in der Luft hängen. Gebraucht in ortsbau-, modellstadt- und modellbahn-test.
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -19,6 +19,13 @@ export function flaechen(teile) {
     }
   }
   return out;
+}
+
+/** Flächen eines gesetzten Stücks { x, y, z, ry } in den Koordinaten des Orts (gedreht wie im Ortsplan). */
+export function gesetzt(tris, { x = 0, y = 0, z = 0, ry = 0 }) {
+  const [c, s] = [Math.cos(ry), Math.sin(ry)];
+  const dreh = ([a, b, e]) => [a * c + e * s, b, -a * s + e * c];
+  return tris.map((t) => ({ ...t, p: t.p.map((q) => dreh(q).map((v, k) => v + [x, y, z][k])), n: dreh(t.n) }));
 }
 
 /** Farbe des Dreiecks t im Punkt q (zwischen den drei Ecken gemittelt, in sRGB). */

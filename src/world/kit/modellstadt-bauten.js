@@ -449,15 +449,17 @@ function berg(b, offen) {
     });
   }
   // Seite zur Straße: Stützmauer mit dem Tunnelportal; b.at dreht die xy-Ebene des Umrisses auf die Ebene x = 0
+  // (sie endet 2 cm hinter der Schnittfläche: Mit ihr in einer Ebene flimmerten Stein und Holz ineinander)
   b.at(0, 0, 0, -Math.PI / 2, () => {
     const n = nah ? 20 : 10;
+    const ende = vorn - 0.02;
     const rand = [];
     for (let i = 0; i <= n; i++) {
-      const z = hinten + ((vorn - hinten) * i) / n;
+      const z = hinten + ((ende - hinten) * i) / n;
       const h = berghoehe(0, z);
       if (h > 0.05) rand.push([z, h + 0.28]);
     }
-    const pts = [[rand[0][0], 0], [vorn, 0], ...rand.reverse()];
+    const pts = [[rand[0][0], 0], [ende, 0], ...rand.reverse()];
     const tor = [[-2.75, 5.3], [2.75, 5.3], [2.75, 9.4]];
     const k = nah ? 8 : 4;
     for (let i = 1; i < k; i++) tor.push([Math.cos((i / k) * Math.PI) * 2.75, 9.4 + Math.sin((i / k) * Math.PI) * 1.9]);
@@ -472,21 +474,26 @@ function berg(b, offen) {
     }
     for (const s of [-1, 1]) for (let i = 0; i < 5; i++) F.box(s * 3.14, 5.3 + i * 0.82, 0.44, i % 2 ? 0.66 : 0.9, 0.8, 0.2, mix(PAL.stone, PAL.chalk, 0.4), { skip: 'k' });
     if (nah) {
+      const da = []; // [z, y, Breite] der Quader, die schon liegen: Zwei übereinander flimmern
       for (let i = 0; i < 46; i++) {
         const z = hinten + 3 + rnd() * (vorn - hinten - 4);
         const y = rnd() * 11;
         if (y + 0.9 > berghoehe(0, z) || (Math.abs(z) < 4.2 && y > 4.2)) continue;
-        F.rect(z, y, 0.362, 0.9 + rnd() * 0.7, 0.42, mix(stein, rnd() < 0.5 ? PAL.chalk : PAL.granite, 0.25));
+        const w = 0.9 + rnd() * 0.7;
+        const farbe = mix(stein, rnd() < 0.5 ? PAL.chalk : PAL.granite, 0.25);
+        if (da.some(([z1, y1, w1]) => Math.abs(z - z1) < (w + w1) / 2 && Math.abs(y - y1) < 0.42)) continue;
+        da.push([z, y, w]);
+        F.rect(z, y, 0.362, w, 0.42, farbe);
       }
     }
   });
-  // Tunnelröhre: innen dunkel, nach 14 m zu (die Wagen verschwinden dahinter)
+  // Tunnelröhre: innen dunkel, nach 14 m zu (die Wagen verschwinden dahinter); sie beginnt hinter der Mauer (0,5)
   const D = PAL.ink;
-  F.quad([0.4, 5.3, -2.75], [14, 5.3, -2.75], [14, 11.3, -2.75], [0.4, 11.3, -2.75], D, { flat: true });
-  F.quad([14, 5.3, 2.75], [0.4, 5.3, 2.75], [0.4, 11.3, 2.75], [14, 11.3, 2.75], D, { flat: true });
+  F.quad([0.5, 5.3, -2.75], [14, 5.3, -2.75], [14, 11.3, -2.75], [0.5, 11.3, -2.75], D, { flat: true });
+  F.quad([14, 5.3, 2.75], [0.5, 5.3, 2.75], [0.5, 11.3, 2.75], [14, 11.3, 2.75], D, { flat: true });
   F.quad([14, 5.3, -2.75], [14, 5.3, 2.75], [14, 11.3, 2.75], [14, 11.3, -2.75], D, { flat: true });
-  F.quad([0.4, 11.3, -2.75], [14, 11.3, -2.75], [14, 11.3, 2.75], [0.4, 11.3, 2.75], D, { flat: true });
-  F.quad([0.4, 5.3, 2.75], [14, 5.3, 2.75], [14, 5.3, -2.75], [0.4, 5.3, -2.75], D, { flat: true });
+  F.quad([0.5, 11.3, -2.75], [14, 11.3, -2.75], [14, 11.3, 2.75], [0.5, 11.3, 2.75], D, { flat: true });
+  F.quad([0.5, 5.3, 2.75], [14, 5.3, 2.75], [14, 5.3, -2.75], [0.5, 5.3, -2.75], D, { flat: true });
   if (!offen) {
     schnitt(b, vorn, 0, 20, mix(PAL.stone, CITY.redStone, 0.25));
     return { w: 2 * breit, d: 46, h: BERG.h + 6 };
@@ -518,12 +525,13 @@ function berg(b, offen) {
     const z0 = zf - tief;
     const xm = (q.x0 + q.x1) / 2;
     const w = q.x1 - q.x0 + 0.6;
-    // Regal: Boden, Rückwand, Decke, Seiten (nach innen gewandt)
-    F.quad([xm - w / 2, q.y0, zf - 0.4], [xm + w / 2, q.y0, zf - 0.4], [xm + w / 2, q.y0, z0], [xm - w / 2, q.y0, z0], HOLZ, { k: 0.82 });
-    F.quad([xm - w / 2, q.y1, z0], [xm + w / 2, q.y1, z0], [xm + w / 2, q.y1, zf - 0.4], [xm - w / 2, q.y1, zf - 0.4], HOLZ, { k: 0.5 });
+    // Regal hinter der Platte: Boden, Rückwand, Decke, Seiten (nach innen gewandt)
+    const zr = zf - 0.45;
+    F.quad([xm - w / 2, q.y0, zr], [xm + w / 2, q.y0, zr], [xm + w / 2, q.y0, z0], [xm - w / 2, q.y0, z0], HOLZ, { k: 0.82 });
+    F.quad([xm - w / 2, q.y1, z0], [xm + w / 2, q.y1, z0], [xm + w / 2, q.y1, zr], [xm - w / 2, q.y1, zr], HOLZ, { k: 0.5 });
     F.quad([xm - w / 2, q.y0, z0], [xm + w / 2, q.y0, z0], [xm + w / 2, q.y1, z0], [xm - w / 2, q.y1, z0], HOLZ, { k: 0.62 });
-    F.quad([xm - w / 2, q.y0, zf - 0.4], [xm - w / 2, q.y0, z0], [xm - w / 2, q.y1, z0], [xm - w / 2, q.y1, zf - 0.4], HOLZ, { k: 0.6 });
-    F.quad([xm + w / 2, q.y0, z0], [xm + w / 2, q.y0, zf - 0.4], [xm + w / 2, q.y1, zf - 0.4], [xm + w / 2, q.y1, z0], HOLZ, { k: 0.6 });
+    F.quad([xm - w / 2, q.y0, zr], [xm - w / 2, q.y0, z0], [xm - w / 2, q.y1, z0], [xm - w / 2, q.y1, zr], HOLZ, { k: 0.6 });
+    F.quad([xm + w / 2, q.y0, z0], [xm + w / 2, q.y0, zr], [xm + w / 2, q.y1, zr], [xm + w / 2, q.y1, z0], HOLZ, { k: 0.6 });
     const schritt = (q.x1 - q.x0) / zuege.length;
     zuege.forEach((f, i) => {
       const x = q.x0 + (i + 0.5) * schritt;
