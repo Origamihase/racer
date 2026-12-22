@@ -66,7 +66,8 @@ const ok = (c, msg) => {
   ok(g.over && g.over.reason === 'abbruch', `Streamabbruch: Stream endete nicht (${g.over && g.over.reason})`);
   const dauer = g.t - t0;
   ok(dauer > 300, `Streamabbruch schon nach ${dauer.toFixed(0)} s voll – zu billig`);
-  ok(!sim.log.chat.some((m) => /dagegen/i.test(m.text)), 'Streamabbruch: jemand zahlt dagegen');
+  // („hält dagegen“ sagt der Chat auch über ein Bieterduell)
+  ok(!sim.log.chat.some((m) => /(zahlt|sammelt|spendet) dagegen/i.test(m.text)), 'Streamabbruch: jemand zahlt dagegen');
   ok(sim.log.chat.some((m) => /Sammelaktion: (Ein Lurker|Ein Troll|Jemand aus dem Lurk|Ein stiller Mitleser|Ein unzufriedener Zuschauer|Anonym aus dem Lurk) legt/.test(m.text)), 'Streamabbruch: kein Troll und kein Lurker zahlt ein');
   console.log(`  Streamabbruch: ${ABBRUCH_RULE.goal} € in ${(dauer / 60).toFixed(1)} min gesammelt`);
 }

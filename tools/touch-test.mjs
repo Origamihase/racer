@@ -5,6 +5,7 @@
 //   node tools/touch-test.mjs [--verbose]
 import { installHud, Knoten, all } from './lib/fakedom.mjs';
 import { Input } from '../src/input.js';
+import { Player } from '../src/game/player.js';
 import { TouchControls, TOUCH_BUTTONS } from '../src/ui/touch.js';
 
 const VERBOSE = process.argv.includes('--verbose');
@@ -72,6 +73,7 @@ for (const mode of ['wischen', 'tasten']) {
     const e = fire(el, 'touchend');
     n++;
     check(`${mode}: touchend auf ${el.tag}.${el.className.split(' ').join('.')} verhindert den click`, e.defaultPrevented);
+    check(mode + ': kein preventDefault nach einem nicht abbrechbaren Zug', !fire(el, 'touchend', { cancelable: false }).defaultPrevented);
   }
   check(`${mode}: Pedale, Lenkknöpfe, Lenkfläche und Knöpfe am Rand geprüft`, n >= TOUCH_BUTTONS.length + 6, `${n} Elemente`);
 }
@@ -106,6 +108,49 @@ section('2. Zwei Finger auf einem Knopf');
     check(`${k}: Finger von vor dem Zurücksetzen hebt sich – der neue drückt weiter`, held(k));
     fire(b, 'pointerup', { pointerId: 22 });
     check(`${k}: neuer Finger hebt sich – los`, !held(k));
+  }
+}
+
+section('3. Ein kurzer Fingertipp erreicht den Wagen, ein abgebrochener Lenkdruck wechselt keine Spur');
+Object.defineProperty(performance, 'now', { value: () => 1100 });
+for (const mode of ['wischen', 'tasten']) {
+  const { input, tc } = build();
+  tc.configure({ touchMode: mode });
+  input.lastPoll = 1000;
+  const p = new Player();
+  p.speed = p.cruiseSet = 25;
+  fire(tc.brake, 'pointerdown', { timeStamp: 1010 });
+  fire(tc.brake, 'pointerup', { timeStamp: 1030 });
+  input.poll(1050);
+  p.update(0.05, input);
+  check(mode + ': Bremstipp zwischen zwei Bildern löst den Tempomaten und lässt wieder los', p.speed < 25 && p.cruiseSet === null && !p.pedalBrake);
+  input.touch.lane = 1;
+  tc.reset();
+  input.poll(1100);
+  check(mode + ': kein nachgeholter Wisch nach dem Zurücksetzen', !input.lane);
+}
+for (const art of ['pointerup', 'pointercancel', 'lostpointercapture', 'reset', 'blur']) {
+  for (const schonGelenkt of [false, true]) {
+    const { input, tc } = build();
+    tc.configure({ touchMode: 'tasten' });
+    const p = new Player();
+    p.configure({ tip: true });
+    p.x = p.lanes[1];
+    p.speed = 25;
+    input.lastPoll = 1000;
+    fire(tc.left, 'pointerdown', { timeStamp: 1010 });
+    if (schonGelenkt) {
+      input.poll(1020);
+      p.update(0.02, input);
+      input.endFrame();
+    }
+    if (art === 'reset') tc.reset();
+    else if (art === 'blur') input.releaseAll();
+    else fire(tc.left, art, { timeStamp: 1030 });
+    input.poll(1100);
+    p.update(0.04, input);
+    check(art + (schonGelenkt ? ' nach einem Schritt' : ' vor dem nächsten Schritt') + ': Spurwechsel nur bei echtem Tipp',
+      p.laneChanging === (art === 'pointerup') && !p.ctrl.held);
   }
 }
 

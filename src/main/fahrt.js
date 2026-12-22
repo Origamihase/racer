@@ -137,5 +137,10 @@ export function xxlAuto(p, ctl, pedale = true) {
   if (!pedale) {
     ctl.throttle = throttle;
     ctl.brake = brake;
+  } else {
+    // Wer auch die Pedale dem Autopiloten übergibt, übergibt sie ganz, einschließlich der kurzen Tipps.
+    ctl.gasKey = ctl.brakeKey = false;
+    ctl.gasTrigger = ctl.brakeTrigger = 0;
+    ctl.pedalLog = null;
   }
 }

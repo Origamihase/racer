@@ -1338,6 +1338,7 @@ function step(dt, { render = true, t } = {}) {
         steer: SPIEGEL.on ? -input.steer : input.steer,
         steerKey: SPIEGEL.on ? -input.steerKey : input.steerKey,
         steerLog: SPIEGEL.on ? spiegelLog(input.steerLog) : input.steerLog,
+        steerCancelled: input.steerCancelled,
         analog: SPIEGEL.on ? -input.analog : input.analog,
         lane: SPIEGEL.on ? -input.lane : input.lane,
         throttle: input.throttle,
@@ -1345,6 +1346,9 @@ function step(dt, { render = true, t } = {}) {
         // Pedale von Tasten, Knöpfen oder Touch bauen sich beim Halten auf (Player PEDAL), Trigger wirken direkt
         gasKey: input.gasKey,
         brakeKey: input.brakeKey,
+        gasTrigger: input.gasTrigger,
+        brakeTrigger: input.brakeTrigger,
+        pedalLog: input.pedalLog,
         // nur diese Steuerung (die eigenen Eingaben des Spielers) darf den Rückwärtsgang einlegen
         reverse: true,
         horn: input.take('horn'),

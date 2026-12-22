@@ -427,7 +427,7 @@ Kurzinhalt: Stream in Stade („wenn möglich mit Shirley“): Nudelschmiede, Zu
 - [Fakt] 5:41 – 1994 tausend Jahre Stade; Industrie: Dow Chemical, Kernkraftwerk (Rückbau), Aluminiumoxid, Airbus; altes Hertie-Gebäude am Pferdemarkt.
 - [Fakt] 6:31 – Stadtrecht brauchte Marktrecht, Verfassung, Befestigung; Kehdinger Land berühmt für Hannoveraner-Pferdezucht; alter Telegraph.
 - [Gag] 7:02 – „ich glaube, ich habe selten in den ganzen Streams so viel gelernt wie heute“.
-- [Mechanik] 7:49 – „die Zuschauer bestimmen so was nämlich immer ab – den Hunger“: Abstimmung, dass Adam eine Krakauer von der „Keiler-Hütte“ isst.
+- [Mechanik] 7:49 – „Ja, ich frage mal kurz die Zuschauer. Wir stimmen so was nämlich immer ab. Habt ihr Hunger?“ (mit Whisper geprüft): Abstimmung, dass Adam eine Krakauer von der „Keiler-Hütte“ isst.
 - [Fakt] 8:39 – Adam trägt jetzt zwei Handys („eine Stimme im Ohr“), früher eins.
 - [Ort] 9:03 – Adams Hotelzimmer (Apartmenthotel) – Bubble Tea mit Shirley; Gespräch über Tapioka und Schulzeit.
 - [Gag] 9:41 – „Frau Lieber“ wieder Thema (Lehrerin-Running-Gag): ein Satz, den sie jede Woche brachte. [kein Gag: Privatperson]
