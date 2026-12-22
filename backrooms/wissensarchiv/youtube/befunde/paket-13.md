@@ -688,7 +688,7 @@ https://youtu.be/ah46fxqavtk
 Kurzinhalt: Kurzclip aus Genf: Adam betritt eine geschlossene Eisbahn, wird nass und von Security mit gelbem Blinklicht-Auto beobachtet, verschwindet dann.
 - [Ort] 0:02 – Eisbahn in Genf; Adam fragt den „Juristen“ im Chat, ob Hausfriedensbruch in der Schweiz anders gehandhabt wird.
 - [Gag] 0:19 – „Klack, klack, klack“ – „das letzte Mal, dass ich mir so vorkam wie jetzt, war beim FKK-Strand, als ich da reingesprungen bin“ (Bezug Timmendorfer Strand).
-- [Fakt] 0:34 – Adam wird nass, „mein Tag ist nass“.
+- [Fakt] 0:34 – Adam wird auf einer überspülten Stufe nass: „Mein Sack ist nass!“ (mit Whisper geprüft, YouTube schrieb „Tag“).
 - [Fakt] 1:01 – Sicherheitsauto mit gelben Lichtern auf dem Dach; Adam: „vielleicht sollte ich einfach verschwinden“; „ich war das nicht“.
 - [Fakt] 2:15 – „Wenn ich jetzt etwas zerbrochen hätte, wäre das anders … ich habe ja nichts gemacht.“
 - [Gag] 2:40 – Outro: „Adam trieb noch mehr Unheil in Genf und vernachlässigte den kulturellen Teil der Sendung.“

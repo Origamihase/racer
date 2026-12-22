@@ -1757,7 +1757,7 @@ export const ORT_CHAT = {
   Stade: [
     'Stade 2018: Start nicht am Bahnhof, sondern in der Nudelschmiede. Nudelsträuße! 🍝',
     'Stadtführung in Stade 2018: „Ich habe selten in den ganzen Streams so viel gelernt“ 🤓',
-    'Stade 2018: „Die Zuschauer bestimmen so was nämlich immer ab – den Hunger.“ Krakauer! 🌭',
+    'Stade 2018, Adam fragt den Chat: „Wir stimmen so was nämlich immer ab. Habt ihr Hunger?“ Krakauer! 🌭',
     'Badminton in Stade 2018: Wie viele Ballwechsel schafft Adam? Gezählt bis 55 🏸',
   ],
   'Staufen im Breisgau': [
@@ -1953,7 +1953,7 @@ export const ORT_CHAT = {
   Warstein: [
     'Warstein 2023: erster SkylineTV-Stream aus einem Heißluftballon 🎈',
     '[drin] Ballon-Aufbau 2023: „hier sitzt wirklich jeder Handgriff, solange ich nicht mit anpacke“',
-    'Ballonbrenner mit 2 x 2000 PS. Adams Urteil: „einfach sehr Sportwagen“ 🔥',
+    'Ballon mit zwei Brennern, 8000 PS. Adams Urteil: „einfach der Sportwagen“ 🔥',
   ],
   Weeze: [
     'Weeze: Adam darf an der Tankentlüftung im Flügel schnuppern. Kerosin-Duft ✈️',

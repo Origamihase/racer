@@ -371,7 +371,7 @@ Kurzinhalt: Montagnachmittag in den Bergen Österreichs (Vorarlberg), Weihnachts
 - [Gag] 14:28 – „ich werde noch ewig Kokosraspeln an meinem Maul haben“.
 - [Gag] 15:05 – Witz: „Was macht der Mann von Steffi Graf beruflich? Grafiker.“
 - [Fakt] 15:26 – Hotel: Leitungswasser trinkbar; man muss zum Frühstück an einer Bowlingbahn bzw. leerem Club vorbei.
-- [Fakt] 16:58 – Adam erzählt, er konnte als Kind jeden Sommertag an die Ostsee fahren (Aufwachsen, Kontext unklar).
+- [Fakt] 16:58 – Adam erzählt, er sei in Schleswig-Holstein aufgewachsen und konnte sich „jeden Sommertag aussuchen, ob ich zur Nord- oder Ostsee fahre“ (mit Whisper geprüft).
 - [Fakt] 17:19 – Scherz, sich bald an der „B3“-Straße festzuketten („wichtiges Thema“). [kein Gag – Politik]
 - [Ort] 17:26 – Bäckerei Konditorei Mangold (Ende des Videos).
 
