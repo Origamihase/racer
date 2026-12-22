@@ -49,6 +49,12 @@ export default [
           selector: "BinaryExpression[operator=/^[!=]==?$/] > UnaryExpression.left[operator='!'][argument.operator!='!']",
           message: '`!a === b` vergleicht (!a) mit b – gemeint ist meist !(a === b) oder a !== b; so schreiben, wie es gemeint ist (Audit 9, JM1).',
         },
+        // (Rüttel-Probe, 22.12.2026: „Job erledigt ✅“ stand zweimal in elf Sekunden im Chat, als zwei Jobs kurz
+        // nacheinander fertig waren)
+        {
+          selector: "CallExpression[callee.property.name='chat'] > CallExpression:first-child[callee.name='pick']",
+          message: 'Eine Zeile für den Chat holt chatLine(vorrat). pick merkt sich nicht, was eben schon dastand, und derselbe Satz kommt zweimal kurz nacheinander.',
+        },
       ],
     },
   },

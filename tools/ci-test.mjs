@@ -29,6 +29,9 @@
 // - (22.12.2026) Jeder Job, der alle Prüfstände laufen lässt, hat so viele Minuten wie JOBZEIT in tools/pruefstaende.mjs, die
 //   Rüttel-Probe so viele wie NACHTZEIT dort: Danach rechnet der Lauf, ob er sich der Zeitgrenze nähert (ein Lauf war
 //   nach 29:58 von 30 Minuten fertig).
+// - (22.12.2026, Issue 236) Ein Job rüttelt in jedem Pull Request die Prüfstände, die er ändert, und vergleicht dafür mit dem
+//   ersten Elternteil des Merge-Commits; den kennt nur ein Checkout mit fetch-depth: 2. Welche Prüfstände das sind, prüft
+//   tools/geaendert-test.mjs.
 // - (Befund D3) Ein Schritt in einem Job, an dem Pages hängt, vergleicht in jedem Pull Request den Branch-Schutz von main
 //   mit `needs` von Pages (tools/pflicht-checks.mjs); seine Rechnung wird hier offline geprüft.
 // Jede Regel hat am Ende eine Gegenprobe: dieselbe Änderung am echten ci.yml im Speicher muss anschlagen.
@@ -63,6 +66,7 @@ const NACH_ROT = [
 // Jobs von ci.yml, an denen Pages nicht hängt: [Job, Grund]
 const FREIWILLIG = [
   ['safari', 'Safari-Probe, kein Pflicht-Check, bis sie eine Weile verlässlich grün war (Kopf von ci.yml)'],
+  ['ruetteln', 'Rüttel-Probe der geänderten Prüfstände: läuft nur in Pull Requests, also nie, wenn Pages veröffentlicht'],
 ];
 // Minuten, mit denen `npm test` und `npm run ruettel` rechnen (aus dem Quelltext: Die Datei startet beim Import alle
 // Prüfstände)
@@ -75,7 +79,7 @@ const PRUEFT = /\b(npm\s+(test|run|ci)\b|npx\s|node\s+(tools\/|build\.mjs))/;
 /**
  * Jobs und Schritte eines Workflows (nach der Einrückung, wie die Workflows hier geschrieben sind: Jobs mit 2, ihre
  * Schlüssel mit 4, Schritte mit 6 Leerzeichen und „- “, deren Schlüssel mit 8): [{ name, if, needs, weiter, grenze, steps:
- * [{ job, name, id, if, uses, run, shell, timeout, weiter }] }].
+ * [{ job, name, id, if, uses, mit, run, shell, timeout, weiter }] }].
  */
 function lesen(text) {
   const jobs = [];
@@ -86,6 +90,7 @@ function lesen(text) {
   let inRechte = false;
   let cur = null;
   let runBlock = false;
+  let mitBlock = false;
   for (const zeile of text.split('\n')) {
     if (/^\s*#/.test(zeile) || !zeile.trim()) continue;
     const ein = zeile.search(/\S/);
@@ -134,15 +139,16 @@ function lesen(text) {
     if (!inSteps) continue;
     let rest;
     if (ein === 6 && zeile.trimStart().startsWith('- ')) {
-      cur = { job: job.name, name: '', id: '', if: '', uses: '', run: '', shell: '', timeout: null, weiter: '' };
+      cur = { job: job.name, name: '', id: '', if: '', uses: '', mit: [], run: '', shell: '', timeout: null, weiter: '' };
       job.steps.push(cur);
       rest = zeile.trimStart().slice(2);
-      runBlock = false;
+      runBlock = mitBlock = false;
     } else if (ein === 8 && cur) {
       rest = zeile.trim();
-      runBlock = false;
+      runBlock = mitBlock = false;
     } else {
       if (cur && runBlock) cur.run += '\n' + zeile.trim();
+      if (cur && mitBlock) cur.mit.push(zeile.trim());
       continue;
     }
     const m = /^([\w-]+):\s*(.*)$/.exec(rest);
@@ -152,6 +158,7 @@ function lesen(text) {
     else if (key === 'id') cur.id = wert;
     else if (key === 'if') cur.if = wert;
     else if (key === 'uses') cur.uses = wert;
+    else if (key === 'with') mitBlock = true;
     else if (key === 'shell') cur.shell = wert;
     else if (key === 'continue-on-error') cur.weiter = wert;
     else if (key === 'timeout-minutes') cur.timeout = Number(wert);
@@ -249,6 +256,13 @@ function pruefe(dateien) {
       }
     }
   }
+  // (Issue 236) geänderte Prüfstände schon im Pull Request gerüttelt, gegen den ersten Elternteil des Merge-Commits
+  const ruettler = ci.filter((j) => j.steps.some((s) => /^npm run ruettel -- --geaendert HEAD\^1$/m.test(s.run)));
+  if (ruettler.length !== 1) fehler.push(`ci.yml: ${ruettler.length} Jobs rütteln die Prüfstände, die der Pull Request ändert (npm run ruettel -- --geaendert HEAD^1; erwartet genau einer) – wer nur mit Glück grün ist, fällt sonst erst in der Nacht nach dem Merge auf`);
+  for (const j of ruettler) {
+    if (j.if !== "github.event_name == 'pull_request'") fehler.push(`ci.yml, Job ${j.name}: \`if: ${j.if}\` – er gehört in jeden Pull Request, und nur dort ist der geprüfte Stand ein Merge-Commit mit main als erstem Elternteil`);
+    if (!j.steps.some((s) => /^actions\/checkout@/.test(s.uses) && s.mit.includes('fetch-depth: 2'))) fehler.push(`ci.yml, Job ${j.name}: checkout ohne \`fetch-depth: 2\` – HEAD^1 (main) fehlt dann, und der Vergleich bricht ab`);
+  }
   for (const [n] of FREIWILLIG) if (!ci.some((j) => j.name === n)) fehler.push(`ci.yml: der freiwillige Job ${n} (FREIWILLIG) existiert nicht mehr – Liste nachführen`);
   // die Ausnahme selbst: auf den ersten Versuch folgt ein zweiter, der rot werden darf
   for (const [d, j, w] of WEITER) {
@@ -274,7 +288,7 @@ for (const t of ['Pedal-Probe', 'Flimmern in Schritttempo']) {
 }
 ok(alle.filter((s) => /\balways\(\)/.test(s.if)).length >= 3, 'die Schritte zum Hochladen mit always() fehlen im Gelesenen');
 const ciJobs = (jobsJe['ci.yml'] || []).map((j) => j.name);
-ok(['pruefen', 'browser', 'dauerfahrt', 'szenen', 'klick', 'safari', 'welt', 'pages'].every((j) => ciJobs.includes(j)), `Jobs in ci.yml: ${ciJobs.join(', ')}`);
+ok(['pruefen', 'browser', 'dauerfahrt', 'szenen', 'klick', 'ruetteln', 'safari', 'welt', 'pages'].every((j) => ciJobs.includes(j)), `Jobs in ci.yml: ${ciJobs.join(', ')}`);
 ok(alle.some((s) => s.run === 'npm test') && alle.some((s) => /set -o pipefail/.test(s.run) && /\| tee/.test(s.run)), 'Schritt „Prüfstände“ (npm test) oder die Pipe mit pipefail nicht gelesen');
 
 // --- Gegenproben: dieselbe Änderung am echten ci.yml (im Speicher) muss anschlagen --------------------------------------
@@ -290,6 +304,9 @@ const GEGEN = [
   ['Pages ohne den Blick auf den Kopf von main', (t) => t.replace(/^\s*kopf=\$\(gh api "repos\/\$GITHUB_REPOSITORY\/commits\/main" --jq \.sha\)\s*\n/m, ''), /GITHUB_SHA mit dem Kopf von main/],
   ['zweiter Versuch der Veröffentlichung ohne Bedingung auf den Kopf von main', (t) => t.replace("if: steps.kopf.outputs.neu == 'true' && steps.deploy.outcome == 'failure'", "if: steps.deploy.outcome == 'failure'"), /ohne auf das Ergebnis von/],
   ['Zeitgrenze der Prüfstände wieder auf 30 Minuten', (t) => t.replace(/^(    timeout-minutes: )\d+\n(?=    steps:\n(?:.*\n)*?.*npm test)/m, (_, a) => `${a}30\n`), /Job pruefen: `timeout-minutes: 30`/],
+  ['geänderte Prüfstände nicht mehr gerüttelt', (t) => t.replace(/^\s*run: npm run ruettel -- --geaendert HEAD\^1\n/m, '\n'), /0 Jobs rütteln die Prüfstände/],
+  ['geänderte Prüfstände nur auf main gerüttelt', (t) => t.replace(/^(  ruetteln:\n    name: .*\n    if: github\.event_name )==( 'pull_request'\n)/m, '$1!=$2'), /er gehört in jeden Pull Request/],
+  ['Checkout zum Rütteln ohne die Eltern des Merge-Commits', (t) => t.replace(/^\s*fetch-depth: 2\n/m, '\n'), /checkout ohne `fetch-depth: 2`/],
   ['Bilderbogen gegen main von jetzt', (t) => t.replace(/^(\s*)git fetch --depth=1 origin "\$basis"\s*$/m, '$1git fetch --depth=1 origin "${{ github.base_ref }}"'), /holt einen Zweig/],
 ];
 for (const [was, aendern, erwartet] of GEGEN) {

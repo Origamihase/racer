@@ -41,7 +41,7 @@ export class SpurWetterPart {
           L.idle = 0;
           L.teased++;
           // erst fragt, wer gespendet hat, dann stupst der Rest des Chats
-          if (L.teased === 1) this.chat(pick(CHAT.leftLaneDonor), L.donor);
+          if (L.teased === 1) this.chat(this.chatLine(CHAT.leftLaneDonor), L.donor);
           else this.chat(this.chatLine(CHAT.leftLaneTease));
         }
       }
@@ -149,7 +149,7 @@ export class SpurWetterPart {
         W.cool = rand(REGEN.trocken[0], REGEN.trocken[1]);
         // (wann der Schauer endete: Danach zeigt BrunnenTV öfter einen Regenbogen, wertung.js)
         W.endT = this.t;
-        this.later(8, () => this.chat(pick(['Endlich trocken ☀️', 'Regen vorbei!', 'Der Wischer hat sich erholt'])));
+        this.later(8, () => this.chat(this.chatLine(['Endlich trocken ☀️', 'Regen vorbei!', 'Der Wischer hat sich erholt'])));
       }
     }
     const rate = W.target > W.level ? 0.12 : 0.15;
@@ -190,7 +190,7 @@ export class SpurWetterPart {
       // jeder Wisch kostet Wischwasser (memes.js): leer schmiert er nur noch
       if (this.running) this.memes.wiped();
       // mit früher Firmware ist ein ganzer Wisch ein kleines Wunder
-      if (wet && this.windshield.firmware < 2 && chance(0.5)) this.later(1.3, () => this.chat(pick(CHAT.wiperWipe)));
+      if (wet && this.windshield.firmware < 2 && chance(0.5)) this.later(1.3, () => this.chat(this.chatLine(CHAT.wiperWipe)));
     } else if (type === 'twitch') {
       A.wiperStrain();
       this.stats.twitches++;
@@ -206,7 +206,7 @@ export class SpurWetterPart {
       A.wiperSqueak();
       this.stats.twitches++;
       if (this.running) {
-        if (chance(0.5)) this.later(1, () => this.chat(pick(CHAT.wiperPhantom)));
+        if (chance(0.5)) this.later(1, () => this.chat(this.chatLine(CHAT.wiperPhantom)));
         // eslint-disable-next-line no-dupe-else-if -- zweiter Wurf: halb Chat, sonst in der Hälfte der Fälle OMI
         else if (chance(0.5)) this.say(BOARD.wiperPhantom, 'think', { priority: false });
       }

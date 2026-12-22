@@ -738,8 +738,10 @@ export class Game {
    * rund 300 verschieden, einzelne kamen bis zu sechsmal.)
    */
   chatLine(pool) {
-    // (nur Sätze, die gerade stimmen: FACTS)
-    const fits = pool.some((l) => l.charCodeAt(0) === 91) ? pool.filter((l) => this.fits(l)) : pool;
+    // (nur Sätze, die gerade stimmen: FACTS. Danach zählt der Satz, wie er im Chat steht: Derselbe kann in zwei Vorräten
+    // unter verschiedenen Stichwörtern stehen. Rüttel-Probe, 22.12.2026: „Falsche Bude? 😂“ kam als Randbemerkung und zwei
+    // Sekunden später noch einmal zur Ankunft)
+    const fits = pool.some((l) => l.charCodeAt(0) === 91) ? pool.filter((l) => this.fits(l)).map(untag) : pool;
     if (!fits.length) return '';
     const rnd = this.chatRnd;
     let line = fits[Math.floor(rnd() * fits.length)];
@@ -757,12 +759,12 @@ export class Game {
       wann.set(line, ++this.chatNr);
     }
     // (auch die Stadt eines Grußes würfelt der Zufall des Chats: fillTemplate fände sonst eine Lücke und würfelte selbst)
-    return untag(line).replace(/\{city\}/g, () => CHAT_CITIES[Math.floor(rnd() * CHAT_CITIES.length)]);
+    return line.replace(/\{city\}/g, () => CHAT_CITIES[Math.floor(rnd() * CHAT_CITIES.length)]);
   }
 
   /** Stand der Satz eben erst im Chat, unter den letzten CHAT_EBEN, die er aus einem Vorrat nahm? */
   eben(line) {
-    return this.chatNr - (this.chatWann.get(line) ?? -Infinity) < CHAT_EBEN;
+    return this.chatNr - (this.chatWann.get(untag(line)) ?? -Infinity) < CHAT_EBEN;
   }
 
   /** Gilt jedes Stichwort, mit dem der Satz beginnt? (FACTS; ohne Stichwort immer) */
@@ -1138,7 +1140,7 @@ export class Game {
           this.scrapeT = this.t;
           this.eco.cheer(e.hard ? 'scrapeHard' : 'scrape');
         }
-        if (e.hard && !bake && chance(0.4)) this.chat(pick(['Leitplanke! 😬', 'Uff, die Leitplanke', 'Kratz kratz']));
+        if (e.hard && !bake && chance(0.4)) this.chat(this.chatLine(['Leitplanke! 😬', 'Uff, die Leitplanke', 'Kratz kratz']));
       } else if (e.type === 'understeer' && this.t > (this.understeerSaid ?? -99) + 25) {
         // zu schnell für die Kurve: OMI sagt es freundlich (höchstens alle 25 s)
         this.understeerSaid = this.t;
@@ -1210,7 +1212,7 @@ export class Game {
       else if (e.type === 'nearMiss') this.onNearMiss(e);
       else if (e.type === 'passSchwer') this.muster.passed();
       else if (e.type === 'passPolice') {
-        this.chat(pick(['Polizei überholt?! Mutig! 😅', 'Tschüss Polizei Gifhorn 👋', 'Das gibt einen Eintrag ins Fahrtenbuch']));
+        this.chat(this.chatLine(['Polizei überholt?! Mutig! 😅', 'Tschüss Polizei Gifhorn 👋', 'Das gibt einen Eintrag ins Fahrtenbuch']));
       }
     }
     if (this.over) return;
@@ -1356,7 +1358,7 @@ export class Game {
     // (die gekaufte Hupe schreibt selbst „Bimmel hurra! 📯“, ereignisse.js AKTIONEN hupe – dann nicht noch einer
     // dasselbe eine halbe Sekunde davor. Code-Audit 11 R55-Z3, 20.12.2026, Simulator Keim 9)
     const hupRufe = ['Bimmel hurra! 📯', 'HUP HUP', 'Hupkonzert!'];
-    if (chance(0.12)) this.chat(pick(byChat ? hupRufe.slice(1) : hupRufe));
+    if (chance(0.12)) this.chat(this.chatLine(byChat ? hupRufe.slice(1) : hupRufe));
   }
 
   /** Taste H: Das Megafon gehört zur Ausstattung (kein Shop-Artikel mehr), es lädt nur nach jeder Durchsage nach. */
@@ -1375,7 +1377,7 @@ export class Game {
     this.eco.cheer('megafon');
     this.onMood('megafon', 2.6);
     this.ui.toast(n ? `📢 ${n} Fahrzeug${n > 1 ? 'e machen' : ' macht'} Platz` : '📢 Durchsage!', 'info');
-    this.chat(pick(['Wie in Gifhorn 📢', 'MEGAFON 😂', 'Platz da!']));
+    this.chat(this.chatLine(['Wie in Gifhorn 📢', 'MEGAFON 😂', 'Platz da!']));
   }
 
   // --- Unfälle -------------------------------------------------------------------------------

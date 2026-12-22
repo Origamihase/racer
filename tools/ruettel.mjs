@@ -1,21 +1,36 @@
 // Rüttel-Probe: alle Prüfstände noch einmal, mit verschobenem Zufall (tools/lib/ruettel.mjs). Ein Prüfstand, der hier
 // durchfällt, ist nur mit Glück grün: Die nächste fremde Änderung, die irgendwo einmal mehr würfelt, macht ihn rot,
 // obwohl das Spiel in Ordnung ist (CI-Prüfung vom 08.12.2026: 11 von 25 roten Läufen seit 25.11. waren solche
-// Fehlalarme). Läuft jede Nacht in GitHub Actions (.github/workflows/ruettel.yml), kein Pflicht-Check.
+// Fehlalarme). Läuft jede Nacht in GitHub Actions (.github/workflows/ruettel.yml), kein Pflicht-Check, und in jedem Pull
+// Request mit den Prüfständen, die er ändert (ci.yml, Job „Rüttel-Probe der geänderten Prüfstände“).
 //   npm run ruettel                 – K = 1, 2 und 3 nacheinander, alle Prüfstände
 //   npm run ruettel -- 2            – nur K = 2
 //   npm run ruettel -- 1 3 geld     – K = 1 und 3, nur Prüfstände mit „geld“ im Namen (wie npm test -- geld)
+//   npm run ruettel -- --geaendert origin/main  – nur, was dieser Zweig seit main ändert (tools/lib/geaendert.mjs)
 // Was tun, wenn einer durchfällt: siehe tools/PRUEFEN.md, „Zufall“.
 import { spawn } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { betroffenePruefstaende, geaenderteDateien } from './lib/geaendert.mjs';
 
 const hier = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
+const nurGeaendert = args.indexOf('--geaendert');
+const [, basis] = nurGeaendert < 0 ? [] : args.splice(nurGeaendert, 2);
 const ks = args.filter((a) => /^\d+$/.test(a)).map(Number);
 const filter = args.filter((a) => !/^\d+$/.test(a));
 const K = ks.length ? ks : [1, 2, 3];
+if (nurGeaendert >= 0) {
+  if (!basis) {
+    console.error('--geaendert braucht einen Stand zum Vergleichen, etwa: npm run ruettel -- --geaendert origin/main');
+    process.exit(1);
+  }
+  const namen = betroffenePruefstaende(geaenderteDateien(basis));
+  console.log(namen.length ? `Seit ${basis} neu oder geändert: ${namen.join(', ')}` : `Seit ${basis} ist kein Prüfstand neu oder geändert, nichts zu rütteln`);
+  if (!namen.length) process.exit(0);
+  filter.push(...namen.map((n) => `=${n}`));
+}
 const preload = `--import=${pathToFileURL(join(hier, 'lib', 'ruettel.mjs')).href}`;
 
 function runde(k) {

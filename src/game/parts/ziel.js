@@ -355,7 +355,7 @@ export class ZielPart {
         this.thank('bids', n, nv.bid);
         this.bot('james', `${n} bietet ${fmtEuro(nv.bid)} – neues Ziel: Siegen`);
         this.bidChip(n, siegen);
-        this.chat(pick(['SIEGEN!', 'Siegen? 👀', 'Diesmal Siegen!']));
+        this.chat(this.chatLine(['SIEGEN!', 'Siegen? 👀', 'Diesmal Siegen!']));
         // bis das Gegengebot da ist, ruht die Uhr
         this.T.bid = 99;
         // (solange das Gegengebot aussteht, beginnt keine Abstimmung über einen Zwischenstopp: zwischenTick)
@@ -475,7 +475,7 @@ export class ZielPart {
     // (echte Orte heißen überall wie auf ihrer Ortstafel, auch wenn es eilt) – jedes Gebot im Chat und am Rand
     this.bot('james', `${bidder} bietet ${fmtEuro(nv.bid)} – neues Ziel: ${t.name}`);
     this.bidChip(bidder, t);
-    if (siegenOverbid) this.later(0.8, () => this.chat(pick(['Siegen wurde überboten. Wie immer 😂', 'Nicht schon wieder Siegen verpasst', 'Klassiker'])));
+    if (siegenOverbid) this.later(0.8, () => this.chat(this.chatLine(['Siegen wurde überboten. Wie immer 😂', 'Nicht schon wieder Siegen verpasst', 'Klassiker'])));
     this.eco.cheer(chaos ? 'bidChaos' : plan.kind === 'big' || plan.kind === 'bontana' ? 'bidBig' : 'bid');
     // Echte Orte liegen Minuten auseinander – die Stream-Kasse plant die Ruhe danach mit der Fahrzeit des Navis
     const next = this.eco.nextBid({ bid: nv.bid, drive: nv.driveSecs(), opening: nv.opening });
