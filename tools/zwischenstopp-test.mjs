@@ -21,7 +21,7 @@
 // 5. Verpasst: Rollt der Wagen am Brunnen des Zwischenstopps vorbei, sagt OMI es, und es geht weiter zum Ziel.
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { Speech } from '../src/speech.js';
-import { ZWISCHEN, ZWISCHEN_TEXT, zwischenOrte } from '../src/game/zwischenstopp.js';
+import { ZWISCHEN, ZWISCHEN_TEXT, zwischenOrte, zwischenUmweg } from '../src/game/zwischenstopp.js';
 import { SYNC_CODE } from '../src/game/synccode.js';
 import { fillTemplate } from '../src/data.js';
 import { places } from '../src/map/graph.js';
@@ -334,13 +334,15 @@ for (const r of runs) {
 }
 // (der Umweg, mit dem der Brunnen zur Wahl stand, ist der, den die Fahrt fährt: Fahrt zum Brunnen bei der Wahl plus
 // Fahrt vom Brunnen zum Ziel der Runde, weniger der Fahrt zum Ziel der Runde vor der Wahl – im Tempo des Navis, ohne
-// geplanten Ladestopp; UMWEG_LUFT für die Rampen am Brunnen, die die Karte nicht kennt, gemessen +11 bis +35 s.
+// geplanten Ladestopp; UMWEG_LUFT für die paar Meter, die der Wagen neben dem Brunnen hält. Bis zum 22.12.2026 60 s: Die
+// Weiterfahrt hinter dem Brunnen schätzte die Karte, gemessen meist +11 bis +35 s, in einem von 30 Fällen mehr als 60 s
+// (Rüttel 1, Keim 704: Bad Hersfeld stand mit 84 s zur Wahl, gefahren wurden 154 s); seitdem rechnet sie die Fahrt.
 // Code-Audit 11 R33-Z1: Keim 721 hatte eben an der Ladesäule in Fulda geladen, Kirchheim stand mit 136 s Umweg zur
 // Wahl, gefahren waren es 372 s – die Karte rechnete ab dem Knoten des Orts in jede Richtung, die Fahrt nicht.
 // Code-Audit 11 R39-Z1: Keim 704 (mittel, seit R36-V1 den Verkehr anders würfelt) verließ einen Ladepark bei Bamberg,
 // Coburg stand mit 184 s Umweg zur Wahl; 18 s nach dem Ruf legte die Fahrt am Knoten hinter dem Zubringer die
 // Weiterfahrt zum Ziel fest, gefahren waren es 523 s – der Umweg galt beim Ruf, nicht bei der Wahl)
-const UMWEG_LUFT = 60;
+const UMWEG_LUFT = 5;
 let umwegMax = -Infinity;
 for (const r of runs) {
   for (const z of r.stops) {
@@ -726,8 +728,14 @@ function waehrend(fall, seed) {
   r.gebaut = true;
   r.t = tRuf;
   const bis = V.ende + 10;
+  // (liegt der Park gleich an der nächsten Ausfahrt, steht der Wagen dort, bevor die Zeit um ist, und der Stopp ist
+  // eingelöst – 22.12.2026, Rüttel 3, Keim 704: geplant 505 m vor Bischofsheim in der Rhön, 27 s später dort)
+  const { stop, post } = nv.trip;
+  let da = false;
   while (g.t < bis) {
     if (!S.step(0.5)) return r;
+    const c = nv.trip.section;
+    da ||= (stop >= 0 && c.park === stop) || (post >= 0 && c.place === post);
     if (fall !== 'laden' && g.zwVote !== V) {
       r.fehler.push(`in der Szene (${fall}) ${g.zwischen ? 'gewertet' : 'verworfen'}, ${fmt(g.t - V.ende, 1)} s nach dem Ende der Abstimmung`);
       break;
@@ -741,7 +749,7 @@ function waehrend(fall, seed) {
     if (g.zwischen) r.fehler.push(`mit eingeplantem Ladestopp trotzdem Zwischenstopp in ${g.zwischen.t.name}`);
     const soll = '🛑 ' + fillTemplate(ZWISCHEN_TEXT.aus, { grund: ZWISCHEN_TEXT.grund.laden });
     if (!toast.some((x) => x.text === soll)) r.fehler.push(`kein Hinweis „${soll}“ am Rand (${toast.map((x) => x.text).join(' | ') || 'keiner'})`);
-    if (nv.trip.stop < 0 && nv.trip.post < 0) r.fehler.push('der Ladestopp ist weg');
+    if (nv.trip.stop < 0 && nv.trip.post < 0 && !da) r.fehler.push('der Ladestopp ist weg');
   } else {
     if (!g.zwischen || !V.opt.some((o) => o.t === g.zwischen.t)) r.fehler.push(`nach der Szene kein Ergebnis (Stimmen ${V.stimmen.join('/')})`);
     if (toast.length) r.fehler.push(`Hinweis „${toast[0].text}“, obwohl der Zwischenstopp gilt`);
@@ -1320,8 +1328,11 @@ function zuschlagBeiWahl(seed) {
 // dauert so lange, dass danach der größte Umweg nicht mehr passt, der nächstkleinere schon (Mitte zwischen beiden). Der
 // Chat wählt den größten Umweg, der ausgerufen wird. Geprüft: Ausgerufen wird nur, was noch in die Zeit der Runde passt,
 // und die Abstimmung endet mit einem Zwischenstopp (oder entfällt still, bleiben keine zwei).
-console.log('17. Nach einer Szene passt einer der Umwege nicht mehr:');
-function einerPasstNicht(seed) {
+// Und knapp: Nach der Szene passt auch der größte Umweg noch, mit 2 s Luft, und bis zur Wahl fährt der Wagen 6 s
+// langsamer, als das Navi rechnet (22.12.2026, Rüttel 1, Keim 702: Was beim Ruf passte, fiel nach der Abstimmung mit
+// „keine Zeit mehr“ aus, weil die Szene vor dem Ruf bei der Wahl noch einmal zählte). Geprüft: Es gibt den Zwischenstopp.
+console.log('17. Nach einer Szene passt einer der Umwege nicht mehr, oder alle noch knapp:');
+function rufNachSzene(fall, seed) {
   const S = makeStream({ driver: DRIVERS.mittel, seed, endless: true, charge: true, live: true });
   const g = S.game;
   const r = { gebaut: false, fehler: [] };
@@ -1336,18 +1347,22 @@ function einerPasstNicht(seed) {
       // der Ruf nach der Szene: Was zur Wahl steht, passt in die Zeit der Runde
       r.ruf = text;
       for (const x of g.zwVote.opt) if (Math.max(0, x.umweg) > g.zwischenRest()) r.fehler.push(`${x.t.name} steht mit ${fmt(x.umweg)} s Umweg zur Wahl, der Runde bleiben ${fmt(g.zwischenRest())} s`);
+      if (fall === 'knapp') g.later(8, () => (g.eco.sinceArrival += 6));
       return say(text, voice, o);
     }
     V = g.zwVote;
     r.t = g.t;
     const um = V.opt.map((x) => Math.max(0, x.umweg)).sort((a, b) => b - a);
-    if (um[0] - um[1] < 10) return Math.max(1.2, text.length / 14); // (kein Abstand: hier nicht zu bauen)
+    if (fall === 'einer' && um[0] - um[1] < 10) return Math.max(1.2, text.length / 14); // (kein Abstand: hier nicht zu bauen)
     r.gebaut = true;
     g.later(1, () => {
       an = true;
-      g.eco.sinceArrival += Math.max(0, g.zwischenRest() - (um[0] + um[1]) / 2);
+      if (fall === 'einer') g.eco.sinceArrival += Math.max(0, g.zwischenRest() - (um[0] + um[1]) / 2);
     });
-    g.later(31, () => (an = false));
+    g.later(31, () => {
+      an = false;
+      if (fall === 'knapp') g.eco.sinceArrival += g.zwischenRest() - 2 - Math.max(...V.opt.map((x) => zwischenUmweg(g.navi, V.haupt, x.t).secs));
+    });
     g.later(4, () => {
       if (o.wortlaut && !o.wortlaut()) return void (o.onDrop && o.onDrop());
       o.onStart(Math.max(1.2, text.length / 14));
@@ -1374,16 +1389,19 @@ function einerPasstNicht(seed) {
   r.ergebnis = g.zwischen ? g.zwischen.t.name : '–';
   return r;
 }
-{
+for (const fall of ['einer', 'knapp']) {
   let gebaut = 0;
+  let gerufen = 0;
   for (let k = 0; k < 8 && gebaut < 2; k++) {
-    const r = einerPasstNicht(KEIM + k);
+    const r = rufNachSzene(fall, KEIM + k);
     if (!r.gebaut) continue;
     gebaut++;
-    for (const f of r.fehler) ok(false, `Keim ${KEIM + k}: ${f}`);
-    console.log(`  Keim ${KEIM + k}: ${r.ruf ? r.ruf.replace(/^Zwischenstopp! /, '') : 'entfällt still'} → ${r.ergebnis}, ${r.fehler.length ? r.fehler[0] : 'gut'}`);
+    if (r.ruf) gerufen++;
+    for (const f of r.fehler) ok(false, `${fall}, Keim ${KEIM + k}: ${f}`);
+    console.log(`  ${fall}, Keim ${KEIM + k}: ${r.ruf ? r.ruf.replace(/^Zwischenstopp! /, '') : 'entfällt still'} → ${r.ergebnis}, ${r.fehler.length ? r.fehler[0] : 'gut'}`);
   }
-  ok(gebaut > 0, 'einer passt nicht mehr: Lage nie gebaut');
+  ok(gebaut > 0, `${fall}: Lage nie gebaut`);
+  ok(fall !== 'knapp' || gerufen > 0, 'knapp: Mini Adam ruft nach der Szene nie aus');
 }
 
 console.log(`  (${fmt((Date.now() - t0) / 1000)} s)`);

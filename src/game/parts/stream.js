@@ -3,7 +3,7 @@
 // Die Methoden stehen hier, gehören aber zu Game – game.js hängt sie an (attachParts); this ist das Spiel.
 import { ABBRUCH } from '../../data-memes.js';
 import { ABBRUCH_RULE } from '../memes.js';
-import { CHAT, CREW, CREW_LINES, SPENDEN_ZWECKE, viewerName, viewerNameAt, fillTemplate, fmtBetrag } from '../../data.js';
+import { CHAT, CREW, CREW_LINES, viewerName, viewerNameAt, fillTemplate, fmtBetrag } from '../../data.js';
 import { clamp, rand, randInt, chance, pick, shuffle, fmtCent, fmtEuro, fmtNum } from '../../util.js';
 import { ZUFRIEDEN } from '../satisfaction.js';
 import { WAVE, chatGap } from '../wave.js';
@@ -188,11 +188,18 @@ export class StreamPart {
   /** Was das Publikum gerade getan hat (Ereignisse der Stream-Kasse, siehe Economy.update). */
   onStream(e) {
     switch (e.type) {
-      case 'donation':
+      case 'donation': {
         // (manche Spende kommt von einem Stammgast, stamm.js; der Name wird trotzdem gewürfelt, damit der Zufall gleich bleibt)
-        this.donate(pickName(this), e.amount, chance(0.35) ? pick(SPENDEN_ZWECKE) : '');
+        const wer = pickName(this);
+        // Etwa bei jeder dritten steht etwas dabei. (Den Text zieht spendentexte.js aus dem eigenen Zufall. Die Zahl, die
+        // ihn bis zum 22.12.2026 wählte, wird trotzdem gewürfelt, damit der Zufall gleich bleibt.)
+        const dazu = chance(0.35);
+        if (dazu) rand();
+        const { name, what, line } = this.spendentexte.spende(wer, e.amount, dazu, this.discord?.ist(wer));
+        this.donate(name, e.amount, what, { line });
         if (chance(0.25)) this.later(0.9, () => this.chat(this.chatLine(CHAT.thanks)));
         break;
+      }
       case 'sub': {
         let name = viewerName();
         // eine Verlängerung kommt gern von einem Stammgast, mit seinen echten Monaten (stamm.js) – nur, wenn er in diesem

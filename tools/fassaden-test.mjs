@@ -37,6 +37,40 @@ function abstand(teile, punkt, normal) {
   return hit ? 0.15 - hit.distance : -Infinity;
 }
 
+// Von oben auf die tatsächlichen Dachflächen schauen. Die oberste zählt, damit
+// ein Fenster in einer Gaube nicht gegen das Hauptdach darunter geprüft wird.
+function dachkante(g, name, fern) {
+  const dach = [g.roof, g.fixed].filter(Boolean).map(mesh);
+  const p = g.gloss.attributes.position;
+  const oben = new Map();
+  // Bei zusammengesetzten Höfen und Häuserzeilen fehlt eine gemeinsame Traufhöhe.
+  const abY = (g.info.eaves ?? 0) - 0.6;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    if (y < abY) continue;
+    const key = x + ',' + z;
+    if (!oben.has(key) || y > oben.get(key).y) oben.set(key, new Vector3(x, y, z));
+  }
+  const ab = new Vector3(0, -1, 0);
+  let raus = 0;
+  let treffer = 0;
+  for (const v of oben.values()) {
+    strahl.set(new Vector3(v.x, g.info.h + 1, v.z), ab);
+    const hit = strahl.intersectObjects(dach).find(t => t.face.normal.y > 0.1 && t.face.normal.y < 0.9999);
+    if (!hit) continue;
+    // Nur in der Nähe der Dachhaut messen. Weiter unten liegen z. B.
+    // schräge Markisen, auf dem First kann ein Wetterhahn stehen.
+    const h = v.y - hit.point.y;
+    if (Math.abs(h) > 0.6) continue;
+    treffer++;
+    raus = Math.max(raus, h);
+  }
+  if (['shopBakery@sandstein', 'timberHouse1', 'townHouse4@british', 'cottage2@dutch'].includes(name)) {
+    assert.ok(treffer, name + ' – keine Prüfpunkte an der Dachkante');
+  }
+  if (raus > 0.0005) fehler.push(name + (fern ? ' fern' : ' nah') + ' – ' + Math.round(raus * 1000) + ' mm über dem Dach');
+}
+
 // Direkt beim Bau alle regionalen Varianten mitnehmen. In lokalen Wandkoordinaten
 // vergleichen, auch wenn die Fenster beim Umschalten auf die Fernform etwas vorrücken.
 function hausfassaden() {
@@ -77,6 +111,7 @@ function hausfassaden() {
       oberlicht = [];
       const g = town.geo(name, fern);
       if (!g || !fenster.length) continue;
+      if (g.info.eaves || balken.length) dachkante(g, name, fern);
       const haus = [g.fixed, g.tint].filter(Boolean).map(mesh);
       scheiben += fenster.length;
       if (fenster.some(f => abstand(haus, f.punkt, f.normal) >= -0.0005)) fehler.push(name + ' – Wand vor Scheibe ' + (fern ? 'fern' : 'nah'));

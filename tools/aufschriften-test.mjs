@@ -15,7 +15,8 @@
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { messleinwand, rgb, schriftpruefer, ueber } from './lib/messleinwand.mjs';
-import { anlaesse, clipnamen, klartext, LISTEN, quellen, tabelle, videoliste, wikiseiten } from './lib/aufschriften-liste.mjs';
+import { DATEI, klartext, LISTEN, tabelle } from './lib/aufschriften-liste.mjs';
+import { anlaesse, clipnamen, quellen, quellenFehler, videoliste, wikiseiten } from './lib/quellen.mjs';
 import { mulberry32 } from '../src/util.js';
 
 let fails = 0;
@@ -53,28 +54,18 @@ const { stapel, zufall, zufallKeim } = await import('../src/zufall.js');
 
 // --- 1. Quellen ---------------------------------------------------------------------------------------------------
 {
-  const videos = videoliste();
-  const seiten = wikiseiten();
-  const clips = clipnamen();
-  const warum = anlaesse();
-  ok(Object.keys(videos).length > 600 && seiten.size > 1500 && clips.size > 900, `Archiv gelesen: ${Object.keys(videos).length} Videos, ${seiten.size} Wiki-Seiten, ${clips.size} Clips`);
+  const [videos, seiten, clips] = [Object.keys(videoliste()).length, wikiseiten().size, clipnamen().size];
+  const warum = anlaesse(DATEI);
+  ok(videos > 600 && seiten > 1500 && clips > 900, `Archiv gelesen: ${videos} Videos, ${seiten} Wiki-Seiten, ${clips} Clips`);
   ok(Object.entries(daten).filter(([, v]) => Array.isArray(v)).every(([n]) => LISTEN.some(([l]) => l === n)), 'eine Liste fehlt in tools/lib/aufschriften-liste.mjs LISTEN');
   for (const [name] of LISTEN) {
     const liste = daten[name];
     ok(warum[name]?.length === liste.length, `${name}: ${warum[name]?.length} Zeilen im Quelltext, ${liste.length} Einträge (je Eintrag eine Zeile)`);
     liste.forEach((f, i) => {
       const wer = `${name} „${klartext(f)}“`;
-      const q = quellen(f.q);
-      ok(q.length > 0, `${wer}: keine Quelle`);
-      for (const x of q) {
-        if (x.art === 'video') {
-          ok(videos[x.id], `${wer}: Video ${x.id} kennt das Archiv nicht`);
-          ok(!videos[x.id] || x.t <= videos[x.id].laenge_s, `${wer}: Sekunde ${x.t} liegt hinter dem Ende von ${x.id}`);
-        } else if (x.art === 'wiki') ok(seiten.has(x.id), `${wer}: Wiki-Seite ${x.id} kennt das Archiv nicht`);
-        else if (x.art === 'clip') ok(clips.has(x.id), `${wer}: Clip ${x.id} kennt das Archiv nicht`);
-        else ok(x.art === 'spiel', `${wer}: Quelle „${x.id}“ ist weder Video, Wiki-Seite noch Clip`);
-      }
-      ok(q.some((x) => x.art === 'spiel') || (warum[name]?.[i] ?? '').length >= 12, `${wer}: Über dem Eintrag steht kein Anlass`);
+      const fehler = quellenFehler(f.q);
+      ok(!fehler.length, `${wer}: ${fehler.join(', ')}`);
+      ok(quellen(f.q).some((x) => x.art === 'spiel') || (warum[name]?.[i] ?? '').length >= 12, `${wer}: Über dem Eintrag steht kein Anlass`);
     });
   }
   ok(readFileSync(new URL('../plan/AUFSCHRIFTEN.md', import.meta.url), 'utf8') === tabelle(), 'plan/AUFSCHRIFTEN.md passt nicht zu src/data-aufschriften.js: node tools/aufschriften-liste.mjs');

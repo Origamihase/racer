@@ -1,0 +1,221 @@
+// Fundstücke aus dem Wissensarchiv: was in der Mysterybox und im Paket steckt, was Mini Adam aus Mitleid kauft und was
+// er durchs Megafon ruft (src/data-funde.js, src/game/gags.js): node tools/fundstuecke-test.mjs
+//   1. Belege: Jedes Fundstück hat eine Quelle, und sie steht im Archiv (lib/quellen.mjs). plan/FUNDSTUECKE.md passt dazu.
+//   2. Texte: nichts doppelt, kurz genug für den Chat, im richtigen Fall („einen Kakao“ kauft er, „ein Kaktus“ liegt in
+//      der Box), Anführungszeichen paarweise, der Preis von damals passt zum Laden.
+//   3. Im Spiel: Jedes kommt einmal dran, bevor sich eines wiederholt, nie zweimal hintereinander, in jedem Laden für
+//      sich. Danach sagt jemand etwas zu genau diesem Ding, nie zu einem anderen. Bezahlt wird der Preis von damals.
+//   4. Zufall: Derselbe Keim, dieselbe Reihenfolge, und keine Zahl aus Math.random.
+import { readFileSync } from 'node:fs';
+import { anlaesse, quellenFehler } from './lib/quellen.mjs';
+import { DATEI, LISTEN, tabelle } from './lib/fundstuecke-liste.mjs';
+import { BRUNNEN_MEGAFON, GAGS, MEGAFON_WUENSCHE } from '../src/data.js';
+import * as daten from '../src/data-funde.js';
+import { MITLEID, MYSTERY, PAKET, StreamGags } from '../src/game/gags.js';
+import { fmtCent } from '../src/util.js';
+import { zufallKeim } from '../src/zufall.js';
+
+const { MYSTERYBOX, BOX_DANACH, WITZE, PAKET_INHALT, LAEDEN, EINKAEUFE, MEGAFON } = daten;
+
+let fails = 0;
+let checks = 0;
+const ok = (c, text) => {
+  checks++;
+  if (!c) {
+    fails++;
+    if (fails <= 40) console.error('  ✗ ' + text);
+  }
+};
+const zeichen = (t) => [...t].length;
+
+// --- 1. Belege ----------------------------------------------------------------------------------------------------
+{
+  const warum = anlaesse(DATEI);
+  ok(Object.entries(daten).filter(([, v]) => Array.isArray(v)).every(([n]) => LISTEN.some(([l]) => l === n)), 'eine Liste fehlt in tools/lib/fundstuecke-liste.mjs LISTEN');
+  for (const [name] of LISTEN) {
+    ok(warum[name]?.length === daten[name].length, `${name}: ${warum[name]?.length} Zeilen im Quelltext, ${daten[name].length} Einträge (je Eintrag eine Zeile)`);
+    for (const e of daten[name]) {
+      const fehler = quellenFehler(e.q);
+      ok(!fehler.length, `${name} „${e.t}“: ${fehler.join(', ')}`);
+    }
+  }
+  ok(readFileSync(new URL('../plan/FUNDSTUECKE.md', import.meta.url), 'utf8') === tabelle(), 'plan/FUNDSTUECKE.md passt nicht zu den Fundstücken: node tools/aufschriften-liste.mjs');
+}
+
+// --- 2. Texte -----------------------------------------------------------------------------------------------------
+{
+  const doppelt = (l) => l.filter((t, i) => l.indexOf(t) !== i);
+  for (const [name] of LISTEN) {
+    const texte = daten[name].map((e) => `${e.laden ?? ''} ${e.t.toLowerCase()}`);
+    ok(!doppelt(texte).length, `${name}: doppelt ${doppelt(texte)}`);
+  }
+  // was der Chat dazu sagt, gehört zu einem einzigen Fundstück
+  const dazu = [...MYSTERYBOX, ...PAKET_INHALT, ...EINKAEUFE].filter((e) => e.c).map((e) => e.c);
+  const allgemein = [...GAGS.mystery.danach, ...GAGS.mystery.chat, ...GAGS.paket.jubel, ...GAGS.mitleid.chat];
+  ok(dazu.length > 80 && !doppelt([...dazu, ...allgemein]).length, `eine Zeile steht zweimal: ${doppelt([...dazu, ...allgemein])}`);
+  for (const t of [...LISTEN.flatMap(([n]) => daten[n].map((e) => e.t)), ...dazu]) {
+    ok(t === t.trim() && !/ {2}|"/.test(t) && (t.match(/„/g) ?? []).length === (t.match(/“/g) ?? []).length && (t.match(/»/g) ?? []).length === (t.match(/«/g) ?? []).length, `„${t}“: Leerzeichen oder Anführungszeichen`);
+    // (mit dem Namen davor vier Zeilen im Chat)
+    ok(zeichen(t) <= 105, `„${t}“ ist mit ${zeichen(t)} Zeichen zu lang für den Chat`);
+  }
+  // „Drin: ein Kaktus“, aber „Mitleidskauf im Café: einen Kakao“
+  for (const e of [...MYSTERYBOX, ...PAKET_INHALT]) ok(!/^(einen|den) /.test(e.t), `„Drin: ${e.t}“`);
+  for (const e of EINKAEUFE) {
+    ok(!/^(ein|der) \S*(kuchen|boden|topf|kaktus|hund|flummi|kakao|apfel)$/i.test(e.t), `„Mitleidskauf …: ${e.t}“`);
+    ok(LAEDEN[e.laden], `„${e.t}“: Den Laden ${e.laden} gibt es nicht`);
+    ok(e.preis === undefined || (e.preis > 0 && e.preis <= LAEDEN[e.laden][1][1] && Number.isInteger(e.preis * 100)), `„${e.t}“ kostet ${e.preis} €`);
+  }
+  for (const [laden, [wo, [lo, hi]]] of Object.entries(LAEDEN)) {
+    const n = EINKAEUFE.filter((e) => e.laden === laden).length;
+    ok(n >= 3 && lo > 0 && hi > lo && /^(im|in|am|beim|bei) /.test(wo), `${laden}: ${n} Dinge ${wo} für ${lo} bis ${hi} €`);
+  }
+  ok(MYSTERYBOX.filter((e) => e.art === 'witz').length === 1 && WITZE.length >= 5, 'in der Mysterybox liegt kein Flachwitz (oder es gibt keine)');
+  ok(MEGAFON_WUENSCHE.length === MEGAFON.length && BRUNNEN_MEGAFON.some((t) => t === 'Wir sind erfolgreich in {ort} angekommen!'), 'das Megafon ruft etwas anderes');
+}
+
+// --- 3. Im Spiel --------------------------------------------------------------------------------------------------
+/** Ein Spiel nur für die Gags: eine Ortsdurchfahrt mit je einem Laden rechts, Uhr, Chat, Kasse und Hinweise. */
+function spiel(laden = null) {
+  const wartet = [];
+  const ort = { kind: 'stadt', place: 165, s0: 0, s1: 800 };
+  const g = {
+    t: 0, viewers: 1000, money: 100, breakdown: {}, tv: null, charging: null, automat: null, halt: null,
+    chat: [], hinweise: [], navi: { target: null, stopping: null }, eco: { cheer() {} },
+    player: { s: 200, speed: 0, kmh: 0 }, audio: { coin() {}, pling() {} }, fits: () => true,
+    later: (s, f) => wartet.push({ t: g.t + s, f }),
+    ui: {
+      chat: (m) => g.chat.push({ ...m, t: g.t }),
+      money() {},
+      toast: (text, art, key, teile) => void g.hinweise.push({ t: g.t, text, key, teile }),
+    },
+    world: { gate: null, stopping: () => false, trip: () => ({ section: ort }), town: () => (laden ? { plan: { items: [{ name: laden, x: MITLEID.side + 4, z: -200 }] } } : null) },
+    step(dt) {
+      g.t += dt;
+      g.gags.update(dt);
+      for (let i = 0; i < wartet.length; i++) if (wartet[i].t <= g.t) wartet.splice(i--, 1)[0].f();
+    },
+  };
+  g.gags = new StreamGags(g);
+  g.gags.reset(7);
+  // nur, was hier geprüft wird
+  Object.assign(g.gags, { gateT: Infinity, codeT: Infinity, glotzT: Infinity, geoT: Infinity, boxT: Infinity });
+  g.gags.verein.due = Infinity;
+  g.gags.paket.due = Infinity;
+  return g;
+}
+
+/** Drei Runden einer Liste: jede vollständig, nie zweimal dasselbe hintereinander. */
+function runden(was, liste, kam) {
+  for (let i = 0; i < kam.length; i += liste.length) {
+    const runde = kam.slice(i, i + liste.length);
+    ok(new Set(runde).size === liste.length && runde.every((t) => liste.some((e) => e.t === t)), `${was}, Runde ${i / liste.length + 1}: ${new Set(runde).size} von ${liste.length} verschieden`);
+  }
+  ok(kam.length === 3 * liste.length && kam.every((t, i) => t !== kam[i - 1]), `${was}: zweimal dasselbe hintereinander`);
+}
+
+/** Was der Chat nach dem Fundstück e sagte (zeilen, in ihrer Reihenfolge): zuerst etwas dazu, nie etwas zu einem anderen. */
+function passt(was, e, zeilen, liste, allgemein) {
+  const fremd = zeilen.filter((t) => t !== e.c && liste.some((x) => x.c === t));
+  ok(!fremd.length, `${was} „${e.t}“: Der Chat sagt „${fremd[0]}“`);
+  const rest = zeilen.filter((t) => t !== e.c);
+  ok(zeilen.length >= 1 && zeilen.length <= 2 && rest.every((t) => allgemein.includes(t)), `${was} „${e.t}“: danach ${zeilen.join(' | ') || 'nichts'}`);
+  return !e.c || zeilen.includes(e.c);
+}
+
+const echt = Math.random;
+Math.random = () => {
+  throw new Error('Math.random');
+};
+try {
+  // die Mysterybox: eine nach der anderen
+  const box = () => {
+    const g = spiel();
+    const [kam, witze, zusatz] = [[], [], []];
+    for (let i = 0; i < 3 * MYSTERYBOX.length; i++) {
+      g.gags.boxT = g.t;
+      const [h0, c0] = [g.hinweise.length, g.chat.length];
+      for (let k = 0; k < 80; k++) g.step(0.1);
+      g.gags.boxT = Infinity;
+      const t = g.hinweise[h0]?.text.replace('🎁 Mysterybox: ', '');
+      const e = MYSTERYBOX.find((x) => x.t === t);
+      ok(e && g.hinweise.length === h0 + 1, `Mysterybox: am Rand steht „${g.hinweise.slice(h0).map((x) => x.text)}“`);
+      if (!e) break;
+      kam.push(t);
+      const [james, , ...danach] = g.chat.slice(c0);
+      const name = /^🎁 (\S+) schenkt/.exec(james.text)?.[1];
+      if (e.art === 'witz') {
+        const witz = danach.shift();
+        ok(WITZE.some((w) => w.t === witz.text) && witz.name === name, `Der Schenker ${name} erzählt keinen Witz: ${JSON.stringify(witz)}`);
+        ok(danach[0].t - witz.t >= 1 - 1e-6, `Gelacht wird ${(danach[0].t - witz.t).toFixed(1)} s nach dem Witz`);
+        witze.push(witz.text);
+      }
+      ok(passt('Mysterybox', e, danach.map((m) => m.text), MYSTERYBOX, GAGS.mystery.danach) && (!e.c || danach[0].text === e.c), `Mysterybox „${t}“: Zuerst sagt der Chat „${danach[0]?.text}“ statt „${e.c}“`);
+      if (e.c) zusatz.push(danach.length - 1);
+      ok(danach.every((m) => m.t >= g.hinweise[h0].t + MYSTERY.shake + 1 - 1e-6), `Mysterybox „${t}“: Der Chat reagiert, bevor sie offen ist`);
+    }
+    return { kam, witze, zusatz };
+  };
+  zufallKeim(1);
+  const a = box();
+  runden('Mysterybox', MYSTERYBOX, a.kam);
+  ok(a.witze.length === 3 && new Set(a.witze).size === 3, `Witze: ${a.witze.join(' | ')}`);
+  const anteil = a.zusatz.reduce((x, y) => x + y, 0) / a.zusatz.length;
+  ok(anteil > 0.3 && anteil < 0.7, `nach ${Math.round(anteil * 100)} % der Boxen sagt noch jemand etwas Allgemeines`);
+
+  // derselbe Keim, dieselbe Reihenfolge
+  zufallKeim(1);
+  ok(box().kam.join() === a.kam.join(), 'derselbe Keim, eine andere Reihenfolge');
+  zufallKeim(2);
+  ok(box().kam.join() !== a.kam.join(), 'ein anderer Keim, dieselbe Reihenfolge');
+
+  // das Paket: nach jeder Folge am Ort der Packstation eines
+  {
+    const g = spiel();
+    const kam = [];
+    for (let i = 0; i < 3 * PAKET_INHALT.length; i++) {
+      g.gags.paket.pack = { place: 165, name: 'Hanau' };
+      g.gags.paket.picked = true;
+      const c0 = g.chat.length;
+      for (let k = 0; k < 50; k++) g.step(0.1);
+      ok(g.gags.paket.due >= g.t - 5 + PAKET.again[0] - 1e-6, 'Paket: Das nächste kommt zu früh');
+      g.gags.paket.due = Infinity;
+      const [james, ...danach] = g.chat.slice(c0);
+      const t = /^📦 Paket aus der Packstation in Hanau abgeholt! Drin: (.+) 🎉$/.exec(james?.text)?.[1];
+      const e = PAKET_INHALT.find((x) => x.t === t);
+      ok(e, `Paket: James sagt „${james?.text}“`);
+      if (!e) break;
+      kam.push(t);
+      ok(passt('Paket', e, danach.map((m) => m.text), PAKET_INHALT, GAGS.paket.jubel) && GAGS.paket.jubel.includes(danach[0].text), `Paket „${t}“: danach ${danach.map((m) => m.text).join(' | ')}`);
+    }
+    runden('Paket', PAKET_INHALT, kam);
+  }
+
+  // die Läden: jeder mit seinem eigenen Stapel
+  for (const [laden, [wo, [lo, hi]]] of Object.entries(LAEDEN)) {
+    const dinge = EINKAEUFE.filter((e) => e.laden === laden);
+    const g = spiel(laden);
+    const kam = [];
+    for (let i = 0; i < 3 * dinge.length; i++) {
+      g.gags.mitleid.towns.clear();
+      g.gags.mitleid.next = 0;
+      g.money = 100;
+      const [h0, c0] = [g.hinweise.length, g.chat.length];
+      for (let k = 0; k < 55; k++) g.step(0.1);
+      const text = g.hinweise[h0]?.text ?? '';
+      const bezahlt = Math.round((100 - g.money) * 100) / 100;
+      const e = dinge.find((x) => text === `🛍️ Mitleidskauf ${wo}: ${x.t} · −${fmtCent(bezahlt)}`);
+      ok(e && g.hinweise.length === h0 + 1, `${laden}: am Rand steht „${text}“ bei ${bezahlt} €`);
+      if (!e) break;
+      kam.push(e.t);
+      ok(e.preis ? bezahlt === e.preis : bezahlt >= lo && bezahlt <= hi, `„${e.t}“ kostet ${bezahlt} € statt ${e.preis ?? `${lo} bis ${hi}`} €`);
+      const danach = g.chat.slice(c0).map((m) => m.text);
+      ok(passt(laden, e, danach, dinge, GAGS.mitleid.chat) && (!e.c || danach.includes(e.c)), `${laden} „${e.t}“: danach ${danach.join(' | ')}`);
+    }
+    runden(laden, dinge, kam);
+  }
+} finally {
+  Math.random = echt;
+}
+
+console.log(fails ? `\n${fails} von ${checks} Prüfungen fehlgeschlagen` : `Fundstücke: ${checks} Prüfungen bestanden (${MYSTERYBOX.length} in der Mysterybox, ${BOX_DANACH.length} Zeilen danach, ${WITZE.length} Witze, ${PAKET_INHALT.length} im Paket, ${EINKAEUFE.length} in ${Object.keys(LAEDEN).length} Läden, ${MEGAFON.length} fürs Megafon)`);
+process.exit(fails ? 1 : 0);

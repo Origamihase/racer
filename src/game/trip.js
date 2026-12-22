@@ -171,7 +171,9 @@ export class Trip {
     this.stop = -1; // geplanter Ladestopp (Index in PARKS) oder −1, siehe setStop
     this.post = -1; // geplanter Ladestopp an der Ladesäule eines Orts auf dem Weg (Index in places) oder −1, siehe setPost
     this.postRoute = null; // liegt der Ort der geplanten Ladesäule abseits des Wegs: der Weg dorthin (Abstecher), sonst null
-    this.policy = null; // Routenplan für die Entscheidungen: zum Ziel, bei geplantem Ladestopp erst zum Park (then: danach)
+    // Routenplan für die Entscheidungen: zum Ziel, bei geplantem Ladestopp erst zum Park; then: der Plan hinter diesem
+    // Halt (hinter dem Park der zum Ziel, hinter einem Zwischenstopp der zum Ziel der Runde)
+    this.policy = null;
     this.planned = null; // der geplante Weg zum Ziel (siehe plan)
     this.ghosts = []; // {path, from, until, link}
     this.visited = []; // erreichte Ziele
@@ -416,12 +418,56 @@ export class Trip {
     return { t: best, key: best.type + best.de };
   }
 
+  /**
+   * Der Routenplan, der hinter den ersten i Abschnitten von path gilt: Liegt der Halt des Plans (Ziel, Ladepark oder
+   * Ladesäule eines Abstechers) dort noch vor dem Wagen, gilt dahinter, was danach kommt (policy.then: nach dem Laden der
+   * Weg zum Ziel, nach einem Zwischenstopp der zum Ziel der Runde), sonst keiner – möglichst in der alten Richtung weiter
+   * (pickLeave). Bis zum 22.12.2026 galt das nur für die Straße gleich hinter dem Halt; am nächsten Knoten zeigte der Plan
+   * wieder auf den Ort, den der Wagen dann schon besucht hatte. Lag dieser Knoten hinter einer kurzen Landstraße näher als
+   * J.lockNode, stand die Rückkehr fest, bevor das nächste Ziel im Navi war: hinaus, zurück durch denselben Ort und
+   * dieselbe Straße noch einmal hinaus (Kleve, Bad Salzig, Elend, Gifhorn; tools/weiterfahrt-test.mjs).
+   */
+  planAb(path, i) {
+    let pol = this.policy;
+    for (let k = 0; pol && k < i; k++) {
+      const c = path.sections[k];
+      const halt = pol.park >= 0 ? c.kind === 'park' && c.park === pol.park : c.kind === 'stadt' && c.place === pol.place;
+      if (halt && c.s1 > this.s && !(pol.post >= 0 ? c.postDone : c.spotDone)) pol = pol.then ?? null;
+    }
+    return pol;
+  }
+  /** Wahl der Weiterfahrt an einem Knoten (pickLeave) nach dem Routenplan plan statt nach dem der Fahrt. */
+  pickLeaveMit(plan, n, via) {
+    const alt = this.policy;
+    this.policy = plan;
+    const pick = this.pickLeave(n, via);
+    this.policy = alt;
+    return pick;
+  }
+  /**
+   * Die Weiterfahrt, die die Fahrt am Ende von path anlegen wird (leave) – für alle, die weiter sehen als sie: die Karte
+   * des Navis (map/navroute.js) und die Kurven (course.js nextHead). null, wenn path nicht an einem Knoten endet.
+   */
+  pickNext(path) {
+    const f = path.frontier;
+    if (!f || f.t !== 'node') return null;
+    const plan = this.planAb(path, path.sections.length);
+    const pick = this.pickLeaveMit(plan, f.n, f.via);
+    const last = path.sections[path.sections.length - 1];
+    if (!pick || !pick.goal || !last || (plan.park >= 0 ? last.park !== plan.park : last.place !== plan.place)) return pick;
+    // (der Weg kommt gerade von dort, der Halt ist schon vorbei: wie leave2)
+    return this.pickLeaveMit(plan.then ?? null, f.n, f.via);
+  }
+
   /** Vom Knoten weg: Auffahrt auf eine Autobahn, Landstraße, Terminal oder Abstecher zum Ziel am selben Knoten. */
   leave(path, n, via) {
-    const pick = this.pickLeave(n, via);
     const mark = path.sections.length;
+    const alt = this.policy;
+    this.policy = this.planAb(path, mark);
+    const pick = this.pickLeave(n, via);
     const frame = path.frame;
     this.leave2(path, n, via, pick);
+    this.policy = alt;
     const first = path.sections[mark];
     if (first) first.leave = { n, via, key: pick.key, frame };
   }
@@ -546,11 +592,20 @@ export class Trip {
    * Neues Navi-Ziel (Index in places) oder −1. Zweige vor uns werden neu geplant, wenn sie noch weit genug weg sind.
    * road: der Weg dorthin führt nur über Straßen, nie über Fähre, Autozug oder Luftfracht (für die Gebote der ersten
    * Runde eines Streams, navi.js OPENING; sonst darf das Navi übersetzen und fliegen, wie es am günstigsten ist).
+   * danach: das Ziel hinter diesem (das Ziel der Runde, wenn placeIdx ein Zwischenstopp ist, navi.js zwischenZiel). Die
+   * Weiterfahrt hinter dem Brunnen legt die Fahrt schon vor ihm fest (J.horizon); ohne danach ginge sie geradeaus, und
+   * lag das Ziel der Runde hinter dem Wagen, führte der Weg erst bis zum nächsten Knoten in die falsche Richtung und dann
+   * zurück durch denselben Ort (gemessen am 22.12.2026: bei 9 von 600 Zwischenstopps).
    */
-  setTarget(placeIdx, road = false) {
+  setTarget(placeIdx, road = false, danach = -1) {
+    let T = placeIdx >= 0 ? routeTo(placeIdx, road) : null;
+    if (T && danach >= 0) T = { ...T, then: routeTo(danach, road) };
+    this.setPlan(placeIdx, T);
+  }
+  /** Ziel placeIdx (oder −1) mit dem Routenplan T dorthin (oder null); ein geplanter Ladestopp bleibt davor. */
+  setPlan(placeIdx, T) {
     this.target = placeIdx;
     if (placeIdx >= 0) this.arrivedSec = null;
-    const T = placeIdx >= 0 ? routeTo(placeIdx, road) : null;
     this.policy = this.stop >= 0 ? { ...this.stopRoute, then: T } : this.postRoute ? { ...this.postRoute, then: T } : T;
     this.rePlan();
     // (eine geplante Ladesäule, deren Ort nicht mehr auf dem neuen Weg liegt, entfällt; ein Abstecher dorthin bleibt)
@@ -619,7 +674,7 @@ export class Trip {
     for (let i = 0; i < L.length; i++) {
       const lv = L[i].leave;
       if (!lv || L[i].s0 - this.s < J.lockNode) continue;
-      if (this.pickLeave(lv.n, lv.via).key === lv.key) continue;
+      if (this.pickLeaveMit(this.planAb(path, i), lv.n, lv.via).key === lv.key) continue;
       this.dropPath(path, i);
       path.s1 = L[i].s0;
       path.frame = lv.frame;
@@ -744,7 +799,10 @@ export class Trip {
           if (sec.place >= 0 && sec.place === this.target) {
             this.visited.push(sec.place);
             ev.push({ type: 'arrive', place: sec.place, sec });
-            this.setTarget(-1);
+            // (am Brunnen eines Zwischenstopps gilt für die Straße voraus schon der Weg zum Ziel der Runde, setTarget
+            // mit danach)
+            const T = this.stop >= 0 || this.postRoute ? this.policy.then : this.policy;
+            this.setPlan(-1, (T && T.then) ?? null);
             this.arrivedSec = sec;
           } else if (sec.place >= 0) ev.push({ type: 'pass', place: sec.place, sec });
         } else if (sec.kind === 'term') {
@@ -1083,16 +1141,19 @@ export class Trip {
     const legs = P.legs;
     let pol = pol0;
     let onward = this.onward;
+    let ziel = this.target;
     const dry = this.shadow();
     const take = (c) => {
       // der Zielort zählt beim ersten Durchfahren, auch vor einem geplanten Ladestopp (dort hält der Wagen am Brunnen,
       // der Stopp bleibt für danach)
-      let goal = c.kind === 'stadt' && c.place === this.target && !c.spotDone && c.spotS > this.s;
+      let goal = c.kind === 'stadt' && c.place === ziel && !c.spotDone && c.spotS > this.s;
       if (goal && onward) {
-        // (Schatten von pastTarget) durch den Zielort hindurch und weiter zum Park
+        // (Schatten von pastTarget und whatIf mit danach) durch den Zielort hindurch und weiter zum Park oder zum Ziel
+        // danach
         pol = onward;
         onward = null;
         dry.policy = pol;
+        if (pol.place >= 0) ziel = pol.place;
         goal = false;
       }
       if (pol && pol.park >= 0 && c.kind === 'park' && c.park === pol.park && !c.spotDone && c.spotS > this.s) {
@@ -1235,16 +1296,22 @@ export class Trip {
    * Für die Wahl naher Ziele (WorldNavi.candidates): Nur so zählt mit, was schon festliegt – etwa der Weg aus dem
    * Startort, den die Routensuche über die Karte (distances) nicht kennt.
    * legs: die Abschnitte dieses Wegs (wie plan().legs), etwa um zu sehen, wo er sich vom geplanten trennt.
+   * danach: Der Weg führt durch place hindurch und weiter zu diesem Ziel (ein Zwischenstopp, zwischenstopp.js).
    */
-  whatIf(place, road = false) {
+  whatIf(place, road = false, danach = -1) {
     // (die Route zu einem Ort hängt nur an der Karte: gemerkt, weil dieselben nahen Orte immer wieder gefragt werden)
-    const key = place * 2 + (road ? 1 : 0);
-    let pol = AS_IF.get(key);
-    if (!pol) {
-      if (AS_IF.size >= 48) AS_IF.clear();
-      AS_IF.set(key, (pol = routeTo(place, road)));
-    }
+    const route = (p) => {
+      const key = p * 2 + (road ? 1 : 0);
+      let r = AS_IF.get(key);
+      if (!r) {
+        if (AS_IF.size >= 48) AS_IF.clear();
+        AS_IF.set(key, (r = routeTo(p, road)));
+      }
+      return r;
+    };
+    const pol = route(place);
     const t = this.shadow();
+    if (danach >= 0) t.onward = route(danach);
     t.asIf = true;
     t.target = place;
     // wie setTarget: ein geplanter Ladestopp bleibt, der Weg führt erst durch den Park (oder den Ort des Abstechers)

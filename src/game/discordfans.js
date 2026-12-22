@@ -11,6 +11,7 @@ import { folge } from '../zufall.js';
 
 /** Was jeder nur einmal je Stream gibt (gibt): ein eigenes Abo und den VIP-Status. */
 const EINMAL = ['sub', 'vip'];
+const NAMEN = new Set([...DISCORD_HERZEN, ...DISCORD_ANTWORTEN.flatMap((a) => (a.antwort ? [a.name, a.antwort.name] : [a.name]))]);
 
 export class DiscordFans {
   /** g: das Spiel (Game): Spielzeit, später, Chat, Tempo, Folge BrunnenTV. */
@@ -66,6 +67,11 @@ export class DiscordFans {
     this.gegeben.add(name);
     schon?.add(name);
     return name;
+  }
+
+  /** Ist das einer von ihnen? Echte Leute: Nur was sie selbst geschrieben haben, steht im Spiel unter ihrem Namen. */
+  ist(name) {
+    return NAMEN.has(name);
   }
 
   /** Die Antwort, die auf diesen Moment wartet (und dann nicht mehr), oder null. */
