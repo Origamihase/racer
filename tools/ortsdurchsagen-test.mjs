@@ -60,6 +60,24 @@ const EIGENE = STAPEL.slice(ALL.length);
     ok(!(tagsOf(d).includes('drin') && tagsOf(d).includes('unterwegs')), `drin und unterwegs zugleich (${d.ort}): „${d.text}“`);
   }
   ok(hierOhneDrin({ text: 'Achtung, hier ist es schön.' }) && !hierOhneDrin({ text: 'Hier spricht der Lautsprecher vom Zoo.' }), 'Gegenprobe: „hier“ ohne drin fällt nicht auf (oder die Sprecherin schon)');
+  // Ohne passendes Stichwort behauptet eine Durchsage nichts über den Weg, das Wetter und die Uhrzeit dieses Streams: Was
+  // damals so war, steht in der Vergangenheit. (Code-Audit 11 R61-I3, 22.12.2026: Auf der Fahrt
+  // nach Dublin hieß es „Dublin wird verlassen. Der Chat möchte nach Reihen bei Sinsheim.“, bei Sonne „Elmshorn! Sturm!“,
+  // mittags „Wo kann man um diese Zeit noch Margarine kaufen?“)
+  const DAMALS = /\b(?:damals|war|waren|mal)\b/i;
+  const behauptet = (d) => {
+    const t = d.text;
+    const w = tagsOf(d);
+    if (/\b(?:Ab|Von) [A-ZÄÖÜ][\wäöüß-]*(?: [A-ZÄÖÜ][\wäöüß-]*)* geht es\b|\bwird verlassen\b|\bist das Ziel\b|\bmöchte nach\b|\b(?:sind|ist) nur auf der Durchreise\b|\bAdam kommt aus\b/.test(t)) return 'den Weg';
+    if (/\b(?:Sturm|Orkan|Gewitter)\b|\b[Gg]utes Wetter\b|\bEs ist (?:[a-zäöüß]+ )*(?:kalt|warm|heiß)\b/.test(t) && !DAMALS.test(t) && !w.includes('regen')) return 'das Wetter';
+    if (/\bum diese Zeit\b|(?<!\b(?:bis|nach|um) )\bMitternacht\b/.test(t) && !w.includes('spaet')) return 'die Uhrzeit';
+    if (/\b(?:Heute ist|heute ist) \S+tag\b|(?:Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag), live\b/.test(t) && !w.includes('donnerstag')) return 'den Wochentag';
+    return '';
+  };
+  for (const d of EIGENE) ok(!behauptet(d), `${d.ort}: die Durchsage behauptet ${behauptet(d)}, das kann in diesem Stream falsch sein: „${d.text}“`);
+  for (const [text, was, when] of [['Kurze Durchsage: Dublin wird verlassen. Der Chat möchte nach Reihen bei Sinsheim.', 'den Weg'], ['Zwischenstand: Ab Bruchsal geht es nach Hause.', 'den Weg'],
+    ['Elmshorn! Sturm! Holt die Preisschilder rein! Sofort!', 'das Wetter'], ['Entschuldigung, Dortmund. Wo kann man um diese Zeit noch Margarine kaufen?', 'die Uhrzeit'],
+    ['Hallo Walldorf! Park am Flughafen, Donnerstag, live.', 'den Wochentag'], ['Bekanntmachung: Heute ist Donnerstag.', '', 'donnerstag'], ['Das war kalt! Grüße zum Timmendorfer Strand!', ''], ['Ab Bruchsal ging es damals nach Hause.', '']]) ok(behauptet({ text, when }) === was, `Gegenprobe „${text}“: behauptet „${behauptet({ text, when })}“ statt „${was}“`);
   // Im Linksverkehr tauscht main.js links und rechts in jedem Text (linksverkehr.js seiten): „In Mellieha fährt man
   // links!“ hieße dort „rechts“
   for (const p of places.filter((q) => LINKS.has(q.cc))) {
