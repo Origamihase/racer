@@ -292,4 +292,6 @@ export const MEGAFON = [
   { t: 'Achtung, Achtung! Hat hier jemand einen Staubsauger?', q: 'wiki:05.02.2022_Tesla-Navi_ferngesteuert' },
   // aus einer Rikscha, quer durch eine Messe: „Ich will ja auch den Handel ankurbeln“
   { t: 'Alle Produkte links und rechts heute 80 Prozent Rabatt!', q: 'qh-Zzls5w5k?t=45' },
+  // dieselbe Rikscha, jetzt an den Spieltischen vorbei
+  { t: 'Meine Damen und Herren, bitte würfeln Sie auf Humor!', q: 'qh-Zzls5w5k?t=135' },
 ];

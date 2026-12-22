@@ -201,21 +201,28 @@ const ok = (cond, msg) => {
   ok(wiederholt === 0, `Kofferraum: in ${wiederholt} von ${koffer} Reaktionen stand ein Satz vom letzten Mal noch einmal da`);
   console.log(`Kofferraum: ${koffer} Reaktionen zum Fleetball-Set`);
 
-  // gekaufte Hupe: Die Aktion schreibt „Bimmel hurra! 📯“, die Reaktion auf die Hupe nicht noch einmal dasselbe
+  // gekaufte Hupe: Die Aktion schreibt „Bimmel hurra! 📯“, die Reaktion auf die Hupe nicht noch einmal dasselbe, und auch
+  // sonst nichts, was sich an Mini Adams eigene Hand am Lenkrad richtet (CHAT.hupeSelbst); hupt er selbst, kommt beides
   let hup = 0;
+  const gehupt = { chat: new Set(), selbst: new Set() };
   const merk = Math.random;
   try {
     for (let k = 0; k < 200; k++) {
-      Math.random = () => 0; // jede Reaktion kommt, und zwar die erste des Vorrats
-      const vor = F.log.chat.length;
-      h.honk(true);
-      Math.random = merk;
-      if (F.log.chat.slice(vor).some((l) => l.text === 'Bimmel hurra! 📯')) hup++;
+      for (const byChat of [true, false]) {
+        Math.random = () => 0; // jede Reaktion kommt
+        const vor = F.log.chat.length;
+        h.honk(byChat);
+        Math.random = merk;
+        for (const l of F.log.chat.slice(vor)) gehupt[byChat ? 'chat' : 'selbst'].add(l.text);
+        if (byChat && F.log.chat.slice(vor).some((l) => CHAT.hupeSelbst.includes(l.text))) hup++;
+      }
     }
   } finally {
     Math.random = merk;
   }
-  ok(hup === 0, `gekaufte Hupe: ${hup}× reagierte der Chat mit „Bimmel hurra! 📯“, das die Aktion selbst schreibt`);
+  ok(hup === 0, `gekaufte Hupe: ${hup}× reagierte der Chat mit „Bimmel hurra! 📯“, das die Aktion selbst schreibt, oder mit einem Satz an Mini Adams Hand am Lenkrad`);
+  ok(CHAT.hupe.every((l) => gehupt.chat.has(l)), `gekaufte Hupe: nie kam ${CHAT.hupe.filter((l) => !gehupt.chat.has(l)).join(' | ')}`);
+  ok([...CHAT.hupe, ...CHAT.hupeSelbst].every((l) => gehupt.selbst.has(l)), `eigene Hupe: nie kam ${[...CHAT.hupe, ...CHAT.hupeSelbst].filter((l) => !gehupt.selbst.has(l)).join(' | ')}`);
 }
 
 // --- 4. simulierte Streams ----------------------------------------------------------------------------------------

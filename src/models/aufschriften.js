@@ -56,6 +56,21 @@ function falten(ctx, bg) {
 }
 const spruchFarbe = (f) => (dunkel(f.bg) ? f.fg : TINTE);
 
+/** Eine Felge samt Reifen, von vorn: fünf doppelte Speichen, Nabe in der Farbe farbe. */
+function felge(ctx, x, y, r, farbe) {
+  const [silber, tief] = [css(PAL.sidewalk), css(PAL.darkMetal)];
+  scheibe(ctx, TINTE, x, y, r);
+  scheibe(ctx, silber, x, y, r * 0.8);
+  scheibe(ctx, tief, x, y, r * 0.7);
+  const bei = (w, q) => [x + Math.cos(w) * r * q, y + Math.sin(w) * r * q];
+  for (let i = 0; i < 5; i++) {
+    const w = (i / 5) * Math.PI * 2 - Math.PI / 2;
+    for (const s of [-1, 1]) vieleck(ctx, s < 0 ? WEISS : silber, [bei(w + s * 0.05, 0.14), bei(w + s * 0.08, 0.74), bei(w + s * 0.3, 0.74), bei(w + s * 0.7, 0.2)]);
+  }
+  scheibe(ctx, silber, x, y, r * 0.22);
+  scheibe(ctx, farbe, x, y, r * 0.13);
+}
+
 /**
  * Aufmachungen: Funktion (ctx, f) je Name (f.art); das Feld ist PLANE_B × 256, „klassisch“ zeichnet in der Leinwand.
  */
@@ -154,6 +169,22 @@ export const PLANEN_ARTEN = {
     for (const x of [0, B - 26]) ctx.fillRect(x, 20, 26, 236);
     setze(ctx, f.n, [90, 36, B - 180, 118], { schrift: SCHRIFTEN.schmal, farbe: f.fg, max: 116 });
     setze(ctx, f.s, [90, 160, B - 180, 60], { schrift: SCHRIFTEN.maschine, farbe: f.fg, max: 48 });
+  },
+  // Stand auf der Motorshow: Vom Spruch steht nur der Anfang frei, vor dem Rest hängen Felgen. Zwischen ihnen schauen noch
+  // Stücke von Buchstaben hervor
+  felgen(ctx, f) {
+    setze(ctx, f.n, [50, 24, 640, 112], { schrift: SCHRIFTEN.schraeg, farbe: f.fg, max: 100, links: true });
+    setze(ctx, f.s, [54, 146, 600, 90], { schrift: SCHRIFTEN.klar, farbe: spruchFarbe(f), max: 40, zeilen: 2, links: true });
+    const strich = (x, y, w, h) => vieleck(ctx, f.fg, [[x + 12 - y / 5, 46 + y], [x + 12 + w - y / 5, 46 + y], [x + 12 + w - (y + h) / 5, 46 + y + h], [x + 12 - (y + h) / 5, 46 + y + h]]);
+    for (let i = 0; i < 10; i++) {
+      // abwechselnd E, H und T
+      const x = 712 + i * 54;
+      if (i % 3 < 2) strich(x, 0, 16, 62);
+      if (i % 3 === 0) for (const y of [0, 24, 48]) strich(x, y, 42, 14);
+      else if (i % 3 === 1) for (const [dx, y, w, h] of [[28, 0, 16, 62], [0, 24, 44, 14]]) strich(x + dx, y, w, h);
+      else for (const [dx, w, h] of [[0, 46, 14], [15, 16, 62]]) strich(x + dx, 0, w, h);
+    }
+    for (const x of [800, 984, 1168]) felge(ctx, x, 136, 92, f.bg);
   },
   // La Famila (lafamila.js): der Schriftzug des Markts in Gifhorn, darunter die Zeile zum Parkplatz wie auf dessen Vordach
   laFamila(ctx, f) {

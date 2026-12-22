@@ -1362,8 +1362,7 @@ export class Game {
     this.onMood('startled', 0.45);
     // (die gekaufte Hupe schreibt selbst „Bimmel hurra! 📯“, ereignisse.js AKTIONEN hupe – dann nicht noch einer
     // dasselbe eine halbe Sekunde davor. Code-Audit 11 R55-Z3, 20.12.2026, Simulator Keim 9)
-    const hupRufe = ['Bimmel hurra! 📯', 'HUP HUP', 'Hupkonzert!'];
-    if (chance(0.12)) this.chat(this.chatLine(byChat ? hupRufe.slice(1) : hupRufe));
+    if (chance(0.12)) this.chat(this.chatLine(byChat ? CHAT.hupe : [...CHAT.hupe, ...CHAT.hupeSelbst]));
   }
 
   /** Taste H: Das Megafon gehört zur Ausstattung (kein Shop-Artikel mehr), es lädt nur nach jeder Durchsage nach. */

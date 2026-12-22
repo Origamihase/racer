@@ -3,6 +3,7 @@
 // Sprachdurchsagen bekommen. Die Nachrichten sollen einen Bezug zu Skyline TV Live haben, Sinn ergeben und witzig sein.“).
 // Jede hängt an einem belegten Moment von SkylineTV LIVE (YouTube, Twitch, Wiki); gab es zu einem Ort wenig, am Brunnen,
 // den BrunnenTV dort zeigt. Die Quelle jeder Durchsage steht im Wissensarchiv unter pruefung/orte-2212/quellen.md.
+// adam: Darauf antwortet ein Zuschauer mit Adams Worten von damals (data-memes.js DURCHSAGE_ANTWORT).
 //
 // Schlüssel: places[].key (map/data.js), wie in data-orte-chat.js. Eine Durchsage kommt nur, wenn Mini Adam gerade durch
 // den Ort fährt oder der Ort sein Navi-Ziel ist, und jede höchstens einmal je Stream (game/durchsagen.js draw). voice und
@@ -686,6 +687,7 @@ export const ORT_DURCHSAGEN = {
   Genf: [
     { voice: 'kassandra', text: 'Zur Kenntnisnahme: In Genf spricht kaum jemand Deutsch. Diese Durchsage ist also fast umsonst.' },
     { voice: 'karla', text: 'Adams Französisch aus Genf: La Baguette, la Croix, la Boulangerie. Mehr war nicht nötig.' },
+    { voice: 'karla', text: 'Achtung an der Haltestelle in Genf: Heute fährt die Achtzehn bis nach Istanbul.' },
     { voice: 'william', text: 'Hundertvierzig Meter Wasserstrahl in Genf! BrunnenTV bittet alle, einen Schritt zurückzugehen!' },
   ],
   Gera: [
@@ -1155,7 +1157,8 @@ export const ORT_DURCHSAGEN = {
   ],
   Mainz: [
     { voice: 'kassandra', text: 'Achtung, Achtung. In Mainz manipuliert jemand die Glotze. Ich wiederhole, die Glotze.' },
-    { voice: 'kevin', text: 'Ich bin hier, du bist hier, Schnabeltier! Viele Grüße aus Mainz!', when: 'drin' },
+    { voice: 'kevin', text: 'Ich bin hier, du bist hier, Schnabeltier! Viele Grüße aus Mainz!', when: 'drin', adam: 'schnabeltier' },
+    { voice: 'karla', text: 'Alle Kinder fahren nach Köln, nur nicht Heinz, der fährt nach Mainz.', when: 'unterwegs', adam: 'heinz' },
     { voice: 'karla', text: 'Adams Lieblingsladen in Mainz heißt Holz. Dort ist alles aus Holz.' },
     { voice: 'william', text: 'Falsche Bude, Mainz! Falsche Bude! Alle wieder aussteigen!' },
   ],
@@ -1432,6 +1435,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'kassandra', text: 'Achtung, Chiemsee. Hier spricht Frau Eber. Ich beobachte dich. Steig sofort aus.' },
     { voice: 'karla', text: 'Auf dem See bei Prien hat Adam sich verfahren. Schuld waren die Bäume.' },
     { voice: 'william', text: 'Zwölf Komma acht auf dem Chiemsee! Schneller, Pferdchen, schneller!' },
+    { voice: 'kevin', text: 'Ich möchte etwas Aufregenderes als Bootsverleih eins erleben! Grüße nach Prien!' },
   ],
   Prora: [
     { voice: 'kassandra', text: 'Badehinweis für Prora: Bitte die Nase tief ins Meer halten. Wegen der Meeresbrise.' },

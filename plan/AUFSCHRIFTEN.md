@@ -7,7 +7,7 @@ Diese Seite wird aus [`src/data-aufschriften.js`](../src/data-aufschriften.js) e
 `node tools/aufschriften-liste.mjs`. `tools/aufschriften-test.mjs` prüft, dass beide zusammenpassen und jede Quelle im
 Archiv steht.
 
-## Planen der Sattelzüge (36)
+## Planen der Sattelzüge (39)
 
 Firma und Spruch auf beiden Seiten der Plane, die Firma klein am Heck.
 
@@ -48,9 +48,12 @@ Firma und Spruch auf beiden Seiten der Plane, die Firma klein am Heck.
 | Eine ganze Palette Toffee – Nicht gut ist, dass ich davon nicht so viel zu Hause habe | am Toffeestand der Messe: „Sehr gut! Nicht gut ist, dass ich davon nicht so viel zu Hause habe.“ Der Stand macht auch „Lieferung mit Palette“ | [WIEDERSEHEN mit der BÜRSTENFRAU! 🤗 HAUS GARTEN FREIZEIT MESSE LEIPZIG 😱, 21:02](https://youtu.be/H8FS-SJu4rQ?t=1262)<br>[WIEDERSEHEN mit der BÜRSTENFRAU! 🤗 HAUS GARTEN FREIZEIT MESSE LEIPZIG 😱, 21:13](https://youtu.be/H8FS-SJu4rQ?t=1273) |
 | Trockenobst – Esst doch gleich frisches Obst! | „Warum Leute frisches Obst dehydrieren, zu einer trockenen Form verarbeiten … dann esst gleich frisches Obst!“ | [Social-Eating-Bonusstream von vorletzten Sonntag mit !CF, 1:13:33](https://youtu.be/wJGwctgE_lU?t=4413) |
 | Erika’s Testkanal – Letzten Monat einen ganzen Abonnenten verloren | aus der zweiten Folge, 2015: „Erikas Testkanal hat nur noch 162 Abonnenten. Letzten Monat haben die einen ganzen Abonnenten verloren. Ich glaube, das hängt damit zusammen, dass sie Erikas Testkanal mit Apostroph geschrieben haben.“ | [♡ Endlich 163 Abonnenten ♡ *freu*, 1:10](https://youtu.be/bR_KNw2caaE?t=70)<br>[SkylineTV - Folge 2 - Montpellier, 1:22](https://youtu.be/5LuiPJK5fo4?t=82) |
+| So besonders wie Sie – sind auch unsere Gummibärchen | eigene Sorten Gummibärchen gibt es auf der Messe ab 300 Kilo: „Dann würde ich so eine Aufschrift machen als Firma, wie: So besonders wie Sie sind auch unsere Gummibärchen.“ | [Dieses Mal haben wir wirklich übertrieben! 😂 ALLES LOOTEN auf der Leitmesse für Werbeartikel 😱, 9:11](https://youtu.be/yuyxIz-n-ik?t=551) |
+| Das ist die Felge – Weiter kann ich nicht lesen, da sind Felgen davor | an einem Stand auf der Motorshow: „Das ist die Felge, und weiter kann ich den Slogan nicht lesen, weil da Felgen davor sind. Vielleicht liegt es an meiner Körpergröße.“ | [Adam im PS-RAUSCH auf der ESSENER MOTORSHOW 2024😂 Ein FEST für SATTER HUGO?! 🤣, 1:09](https://youtu.be/g8GhTv369OU?t=69) |
+| Der ganze Messestand – Spedition bestellt, dann ist der Stress vorbei | Auf der Messe entschied der Chat, was Adam kauft. Vor einem vollen Whirlpool kam der Vorschlag: „Kauf den ganzen Stand und bestell eine Spedition dazu, die das Ganze abholt, dann ist der Stress vorbei.“ – „Abgemacht.“ | [Ich nehme einmal alles! 😅 Der Chat entscheidet was ich kaufe 😵‍💫, 8:58](https://youtu.be/11-kviu62hQ?t=538) |
 | La Famila – Krass, oder? Überdachter Parkplatz. | Im ersten Stream aus Gifhorn wollte der Chat unbedingt in den Supermarkt, und Adam staunte davor: „Krass, oder? Überdachter Parkplatz.“ Im Spiel steht der Markt am Brunnenplatz von Gifhorn (world/kit/lafamila.js), sein Lkw fährt überall | [Gifhorn (Wasserturm, famila, Polizei) \| 28.9.17 \| Komplette Aufzeichnung, 47:50](https://youtu.be/XsAC2aZgJEk?t=2870) |
 
-## Heckportale der Sattelzüge (25)
+## Heckportale der Sattelzüge (29)
 
 Das Schild, das liest, wer hinter dem Lkw fährt.
 
@@ -81,8 +84,12 @@ Das Schild, das liest, wer hinter dem Lkw fährt.
 | Wenn die Leute lachen, ist das die größte Form des Trinkgeldes | über ein Trinkgeld von 200 Euro: „Wenn die Leute lachen, ist das die größte Form des Trinkgeldes.“ | [Mit NEELIX auf der Bühne😳Backstage Tour uvm. \| Airbeat One Festival 2023 \| Folge 2/2, 3:17](https://youtu.be/gfpDB6KsCCs?t=197) |
 | Magst du gerne Äpfel? | Adams Frage, wenn ihm bei Fremden nichts anderes einfällt (über sechs Jahre in neun Videos) | [Saarbrücken (Rumgefresse und Neujahrsempfang) \| 4.1.18 \| Zusammenfassung, 4:45](https://youtu.be/NCXEO4sbsfk?t=285)<br>[Potsdam \| 22.3.18 \| Zusammenfassung, 5:54](https://youtu.be/00_TUR7pJ64?t=354) |
 | Suche Schilder mit Deppenapostroph | Ein Zuschauer in Coburg: „Such nach Schildern mit Deppenapostroph.“ – „Werde ich hier fündig? In Berlin wurde ich nämlich fündig.“ | [LIVE-Tour \| Mo. 23.1.17 \| Coburg \| Tag 2, 2:27:38](https://youtu.be/9W-j7EIyuj4?t=8858) |
+| Was ist denn hier mit Mindestabstand? | Madeira, kurz vor der Fahrt im Korbschlitten, da rutschen schon zwei dicht hintereinander los: „Was ist denn hier mit Mindestabstand?“ | [ADAM in GEFAHR auf MADEIRA 😅🤣Außerdem: WEIHNACHTSMARKT bei 30°C (gefühlt) \| Funchal Madeira, 1:23](https://youtu.be/aW3LTbZewEs?t=83) |
+| Geboren wurde ich als dreiachsiger Allrad-Lkw | Schild an einem Umbau auf der Motorshow, von Adam vorgelesen: „Geboren wurde ich als dreiachsiger Allrad-Lkw. Mein neuer Besitzer fand das aber viel zu langweilig.“ | [Adam im PS-RAUSCH auf der ESSENER MOTORSHOW 2024😂 Ein FEST für SATTER HUGO?! 🤣, 12:20](https://youtu.be/g8GhTv369OU?t=740) |
+| Ich muss hier wenden, ich habe mich verquatscht | am Abzweig vorbeigefahren: „Ich muss hier wenden, Leute. Ich habe mich mit euch verquatscht.“ | [Gelbensande (Schlossmuseum, Wasserski, Blair Witch Project) \| 10.8.17 \| komplette Aufzeichnung, 1:26:19](https://youtu.be/dlHhuuqDtjI?t=5179) |
+| Die Handbremse zu vergessen ist sehr beliebt | im Auto durch Jordanien, es war gerade wieder passiert: „Die Handbremse zu vergessen ist schon sehr beliebt geworden.“ | [Alte Grabstätten, Kamele & ganz viele Touristen..! 😅 Wüstentour in Jordanien 😍 #SkylineTVClassics, 11:53](https://youtu.be/JLiJ4u_J_-0?t=713) |
 
-## Transporter (18)
+## Transporter (21)
 
 Tafel auf beiden Seiten und am Heck, der Wagen in der Farbe der Firma. Die Formate mit „TV“ im Namen fahren als Übertragungswagen.
 
@@ -105,6 +112,9 @@ Tafel auf beiden Seiten und am Heck, der Wagen in der Farbe der Firma. Die Forma
 | Zuckerwatte TV – Wir bräuchten dann nur noch Strom | „Zuckerwatte TV, wir besuchen eine andere Stadt … aber wir brauchen den Strom, deswegen müssen wir zurückfahren“ | [Münster \| 20.9.18 \| Zusammenfassung, 21:08](https://youtu.be/v7vaRUgBeNw?t=1268) |
 | Toiletten-TV – Der spannendste Zeitpunkt des Abends | „Jetzt ist der Zeitpunkt, der heute Abend am spannendsten ist, denn ich gehe gerade auf Toilette. Toiletten-TV!“ | [Landshuter Tribünenfest \| 13.7.17 \| Aufzeichnung, 1:12:36](https://youtu.be/XPobwL75B_Q?t=4356) |
 | Qualitätssicherung für Schilder – Da sind halt ganz viele Apostrophe dabei | Adams Beruf an einem Abend in München: „Ich bin so ein Typ, der bei der Qualitätssicherung für Schilder arbeitet. Und dann gucke ich halt immer, ob die richtig sind … Und da sind halt ganz viele Apostrophe dabei.“ | [LIVE-Highlights \| München \| 30.3.17 \| mit Chirley und Impro-Ramona, 5:56](https://youtu.be/3NLWznkppoM?t=356)<br>[LIVE-Aufzeichnung \| München \| 30.3.17 \| mit Chirley und Impro-Ramona, 1:17:53](https://youtu.be/jxYlIGuXPlo?t=4673) |
+| Juchtenkäfer-Transporte – Mit so einem Miniatur-Lkw | Für den neuen Bahnhof in Stuttgart müssen Bäume weg, in denen Käfer leben: „Kann man die Juchtenkäfer nicht einfach mal transportieren, mit einem kleinen Lkw oder so? Mit so einem Miniatur-Lkw?“ | [Stuttgart (S21, Farbkanone, Karaokebistro) \| 27.7.17 \| komplette Aufzeichnung, 21:57](https://youtu.be/pybrIitrUk8?t=1317) |
+| 10.000 Gummistiefel – Und dann regnet es hier nicht | Schlamm in Wacken, dazu eine Geschäftsidee fürs nächste Jahr. Der Haken daran: „10.000 Gummistiefel auf dem Transporter, und dann regnet es hier nicht.“ | [Wenn Metalheads EIN GANZES DORF übernehmen! 🤘🤣 Wacken 2025, 26:55](https://youtu.be/iEuybtca6M8?t=1615) |
+| Warmes Fußbad – Eine von ungefähr 10.000 Business-Ideen | ebenda: „Ich habe ungefähr 10.000 Business-Ideen, die ich durchführen würde, wenn ich hier wohnen würde.“ Eine davon, „mit weniger Priorität: ein warmes Fußbad“ | [Wenn Metalheads EIN GANZES DORF übernehmen! 🤘🤣 Wacken 2025, 26:33](https://youtu.be/iEuybtca6M8?t=1593) |
 | Der Hausmeister – Sie löschen jetzt alle Frequenzen! | Der Hausmeister des Supermarkts in Gifhorn verlangte 2019, dass Adam die Kamera ausmacht und alles löscht: „Sie löschen jetzt alle Frequenzen!“ Im Spiel steht er vor La Famila (world/xxl/lafamila.js), sein Wagen fährt überall | [Henke's Corner #72: Adam Wolke alias SkylineTV, 2:07:28](https://youtu.be/ptA5QyqOMfQ?t=7648) |
 
 ## Wohnmobile (9)
@@ -123,7 +133,7 @@ Ein Band auf beiden Seiten und am Heck.
 | Keine Rezeption. Und die hat schon zu. | „Das Schöne ist, hier gibt es keine Rezeption. Beziehungsweise, es gibt eine, aber die hat schon zu.“ | [Gifhorn (Wasserturm, famila, Polizei) \| 28.9.17 \| Komplette Aufzeichnung, 2:24:23](https://youtu.be/XsAC2aZgJEk?t=8663) |
 | Der Erste, der kommt, der Letzte, der geht | „Der Erste, der hier mit einem Zelt steht, und der Letzte, der mit dem Zelt geht“ | [Flunkyball, Bungee springen & das Festival erkunden!🤩 San Hejmo Festival 2023, 22:55](https://youtu.be/elqhzjupvdU?t=1375) |
 
-## Aufkleber (31)
+## Aufkleber (34)
 
 Auf der Heckscheibe fast jedes zweiten Autos.
 
@@ -160,6 +170,9 @@ Auf der Heckscheibe fast jedes zweiten Autos.
 | GF wie Geschäftsführer | „Deswegen auch das Kürzel GF für Geschäftsführer.“ | [Gifhorn (Wasserturm, famila, Polizei) \| 28.9.17 \| Komplette Aufzeichnung, 44:08](https://youtu.be/XsAC2aZgJEk?t=2648) |
 | Folgen Sie dem blauen Wagen! | „ins Taxi gesetzt und sagen: Folgen Sie dem blauen Wagen! Und wir warten, bis ein blauer Wagen vorbeikommt.“ | [Koblenz \| 31.5.18 \| komplette Aufzeichnung, 3:24:23](https://youtu.be/GRBA3CXbrhk?t=12263) |
 | Brauche dringend Gitarrenunterricht | Tipp für Straßenmusiker: „Schreib einfach auf das Schild: Brauche ganz dringend Gitarrenunterricht. Dann spenden die Leute.“ | [LIVE-Tour \| Fr. 3.2.17 \| Hamburg \| Tag 6, 5:17](https://youtu.be/AMnB8bdbpdM?t=317) |
+| Bummelhummel | im Gewühl eines Festivals: „Eigentlich bist du auch schon so eine Bummelhummel.“ – „Die Community nennt mich Trödel-Adam, und das ist ungefähr dasselbe anscheinend.“ | [FESTIVAL & CAMPING auf dem DEICHBRAND 2026! 😎😂, 15:15](https://youtu.be/CP-taJM775s?t=915) |
+| Nicht an ein Auto gewöhnt | zu Fuß zum Schloss Gelbensande: „Warum haben wir das Auto nicht mitgenommen? Weil ich nicht an ein Auto gewöhnt bin.“ | [Gelbensande (Schlossmuseum, Wasserski, Blair Witch Project) \| 10.8.17 \| komplette Aufzeichnung, 38:56](https://youtu.be/dlHhuuqDtjI?t=2336) |
+| E-Auto, dreimal abgewürgt | hinter einer Bahnschranke in der Schweiz angehupt: „Ich habe den halt dreimal abgewürgt, das E-Auto. Warte mal, kann man die abwürgen?“ | [Sommerrodelbahn fahren mit dem Stream! 😂, 15:37](https://youtu.be/3-VHUGBulVs?t=937) |
 
 ## Kennzeichen (38)
 
@@ -355,7 +368,7 @@ Pappschilder am Ziel und auf den Plätzen.
 | Eine Menge Bananensaft! | „Haben Sie Bananensaft?“ – „Eine Menge!“ | [LIVE-Aufzeichnung \| Buxtehude mit Vivi \| 15.6.17, 3:04:05](https://youtu.be/xiTq20NvYaM?t=11045) |
 | Ist das live? | „Die Leute fragen auch immer, ob es live ist, obwohl da live steht. Auch auf dem Mikro.“ | [Von POLIZEI auf GAMESCOM festgenommen?! 😂 Gamescom 2026, 12:30](https://youtu.be/XL5q5dJOJY8?t=750) |
 
-## Banner an den Brücken (36)
+## Banner an den Brücken (40)
 
 Bemalte Bettlaken an den Brücken über die Autobahn.
 
@@ -397,6 +410,10 @@ Bemalte Bettlaken an den Brücken über die Autobahn.
 | Einfach geradeaus gucken, geiler Mensch sein | über Leute, die auf der Autobahn gaffen und filmen: „Einfach geradeaus gucken … geiler Mensch sein.“ | [HAUTNAH im Geschehen: FLUGHAFEN Weeze 😎 \| Folge 1/3, 27:17](https://youtu.be/1uHHNU0EECM?t=1637) |
 | Hallo, sehen Sie? Ich bin berühmt! | Beim Winken zur Fankurve: „Hallo, sehen Sie? Ich bin berühmt!“ | [Hinter den Kulissen beim Battle Of The Socials! 😁⚽ So war es wirklich \| Backstage Reporter \| Folge 2, 10:24](https://youtu.be/lmAkhQf6urA?t=624) |
 | Jackpot-Spiele, Sightseeing und Eskalation | so wirbt er am Ende eines kurzen Videos für den Stream: „Jackpot-Spiele, Sightseeing und Eskalation, jeden Donnerstag live“ | [Großer Typ gewinnt €€€ und kann das nicht fassen, 1:20](https://youtu.be/woN87naqlSU?t=80) |
+| Ihr habt den Lautsprecher, ihr seid lauter als ich | Der Chat will, dass Adam auf der Brücke jemanden anspricht: „Ihr habt den Lautsprecher. Ihr seid lauter als ich.“ | [Mainz \| 19.4.18 \| komplette Aufzeichnung, 3:25:42](https://youtu.be/RaxZ46YXOaU?t=12342) |
+| Hört ihr die Autos? Neue Mikrofontechnik | auf der Brücke zwischen Mainz und Wiesbaden: „Hört ihr die Autos? Neue Mikrofontechnik.“ | [Mainz \| 19.4.18 \| komplette Aufzeichnung, 3:19:55](https://youtu.be/RaxZ46YXOaU?t=11995) |
+| Was ist schlimmer als verlieren? Siegen | So nannte sich jemand beim Spenden, damit Adam es vorliest: „Was ist schlimmer als verlieren?“ hat gespendet, für Siegen. | [Nürnberg (LEGO, U-Bahn und Kaiserburg) \| 1.2.18 \| komplette Aufzeichnung, 3:06:00](https://youtu.be/15dMc9rcCLo?t=11160)<br>[Wolfsburg \| 21.6.18 \| komplette Aufzeichnung, 7:13](https://youtu.be/6d8w-vcrk18?t=433) |
+| 20 Euro, wenn du länger hupst als ich | Wette mit einem Passanten, wer den Hula-Hoop-Reifen länger oben hält. Aus Adams Mund klang es nach hupen: „20 Euro, wenn du länger hupst als ich!“ | [LIVE \| Berlin \| 23.3.17 \| mit Lars Golenia, 1:54:50](https://youtu.be/LGfQ7_gUVdw?t=6890) |
 
 ## Deppenapostroph (40)
 

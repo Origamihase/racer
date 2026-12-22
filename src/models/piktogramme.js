@@ -720,6 +720,82 @@ export const PIKTOGRAMME = {
     for (const r of [0.14, 0.24]) for (const w of [0, Math.PI]) bogen(c, F.tinte, 0.045, 0, -0.1, r, w - 0.72, w + 0.72);
     strich(c, F.rot, 0.085, [[-0.29, -0.29], [0.29, 0.29]]);
   },
+  // Gummibärchen: aus einem Guss, alles in einer Farbe, mit Glanzlichtern
+  gummibaer(c) {
+    for (const s of [-1, 1]) {
+      rund(c, F.rot, s * 0.17, -0.39, 0.1);
+      rund(c, F.rot, s * 0.2, 0.36, 0.17, 0.12);
+    }
+    rund(c, F.rot, 0, 0.14, 0.3, 0.3);
+    rund(c, F.rot, 0, -0.21, 0.25, 0.22);
+    // die Pfoten liegen als Wulst auf dem Bauch, darunter die Beine
+    for (const s of [-1, 1]) {
+      bogen(c, F.rost, 0.03, s * 0.17, 0.05, 0.09, s > 0 ? 0.9 : -0.6, s > 0 ? 3.7 : 2.2);
+      bogen(c, F.rost, 0.03, s * 0.2, 0.36, 0.12, Math.PI + 0.35, TAU - 0.35);
+      rund(c, F.rost, s * 0.09, -0.25, 0.03);
+    }
+    // Schnauze: er lächelt
+    rund(c, F.rost, 0, -0.18, 0.045, 0.03);
+    bogen(c, F.rost, 0.03, 0, -0.19, 0.115, 0.35, Math.PI - 0.35);
+    strich(c, F.weiss, 0.045, [[-0.17, -0.3], [-0.12, -0.355], [-0.05, -0.38]]);
+    strich(c, F.weiss, 0.04, [[-0.22, 0.17], [-0.21, 0.23]]);
+    for (const [x, y] of [[-0.2, -0.42], [0.14, -0.42], [-0.28, 0.33], [0.13, 0.33]]) rund(c, F.haut, x, y, 0.028);
+  },
+  // vor dem Whirlpool: ein ganzer Messestand mit Lampen über der Blende, Theke und Teppich
+  messestand(c) {
+    kasten(c, F.petrol, -0.44, -0.28, 0.88, 0.62);
+    kasten(c, F.gold, -0.5, -0.44, 1, 0.18, 0.03);
+    for (let i = 0; i < 6; i++) rund(c, F.weiss, -0.4 + i * 0.16, -0.35, 0.035);
+    for (const x of [-0.34, -0.22, -0.1]) rund(c, F.eis, x, -0.02 - ((x * 100) % 3) * 0.02, 0.035);
+    rund(c, F.eis, -0.22, 0.09, 0.2, 0.06);
+    rund(c, F.wasser, -0.22, 0.095, 0.15, 0.035);
+    kasten(c, F.weiss, -0.42, 0.1, 0.4, 0.24, 0.04);
+    kasten(c, F.orange, 0.12, -0.07, 0.2, 0.12, 0.04);
+    rund(c, F.haut, 0.22, -0.14, 0.075);
+    kasten(c, F.creme, 0.06, 0.02, 0.34, 0.07, 0.02);
+    kasten(c, F.holz, 0.09, 0.09, 0.28, 0.25);
+    kasten(c, F.rot, -0.5, 0.34, 1, 0.09, 0.02);
+  },
+  // „Mit so einem Miniatur-Lkw“: der Juchtenkäfer auf der Ladefläche
+  kaefer(c) {
+    const kuppel = (x, y, rx, ry) => Array.from({ length: 13 }, (_, i) => [x - Math.cos((i / 12) * Math.PI) * rx, y - Math.sin((i / 12) * Math.PI) * ry]);
+    for (const x of [-0.37, -0.23, -0.07]) strich(c, F.tinte, 0.035, [[x + 0.04, 0.02], [x - 0.02, 0.09], [x - 0.01, 0.15]]);
+    for (const [x, y] of [[0.17, -0.2], [0.24, -0.12]]) strich(c, F.tinte, 0.025, [[0.08, -0.03], [x - 0.04, y + 0.02], [x, y]]);
+    rund(c, F.tinte, 0.07, 0.0, 0.085, 0.075);
+    eck(c, F.nuss, kuppel(-0.21, 0.07, 0.27, 0.36));
+    eck(c, F.braun, kuppel(-0.25, -0.04, 0.12, 0.17));
+    strich(c, F.birke, 0.022, [[-0.33, -0.13], [-0.27, -0.18], [-0.21, -0.19]]);
+    kasten(c, F.grau, -0.5, 0.16, 0.72, 0.08, 0.02);
+    kasten(c, F.rot, 0.2, -0.04, 0.28, 0.28, 0.05);
+    kasten(c, F.eis, 0.31, 0.01, 0.13, 0.11, 0.02);
+    for (const x of [-0.36, -0.14, 0.34]) {
+      rund(c, F.tinte, x, 0.29, 0.1);
+      rund(c, F.hell, x, 0.29, 0.042);
+    }
+  },
+  // Gummistiefel und dazu ausgerechnet Sonne
+  stiefel(c) {
+    for (let i = 0; i < 8; i++) strich(c, F.gold, 0.035, [0.17, 0.23].map((r) => [0.27 + Math.cos((i / 8) * TAU) * r, -0.27 + Math.sin((i / 8) * TAU) * r]));
+    rund(c, F.gold, 0.27, -0.27, 0.12);
+    for (const [x, y, f] of [[-0.18, -0.04, F.laubTief], [-0.44, 0.02, F.laub]]) {
+      eck(c, f, [[x, y - 0.4], [x + 0.22, y - 0.4], [x + 0.23, y + 0.14], [x + 0.4, y + 0.2], [x + 0.48, y + 0.29], [x + 0.48, y + 0.37], [x, y + 0.37]]);
+      kasten(c, F.creme, x - 0.01, y - 0.42, 0.24, 0.07, 0.02);
+      kasten(c, F.nuss, x - 0.01, y + 0.36, 0.5, 0.06, 0.02);
+    }
+  },
+  // warmes Fußbad: hochgekrempelte Hosenbeine, Wanne, Dampf
+  fussbad(c) {
+    for (const x of [-0.14, 0.12]) {
+      kasten(c, F.haut, x - 0.06, -0.3, 0.12, 0.42);
+      kasten(c, F.nacht, x - 0.09, -0.5, 0.18, 0.22, 0.03);
+      kasten(c, F.himmel, x - 0.1, -0.31, 0.2, 0.06, 0.02);
+    }
+    eck(c, F.blau, [[-0.46, 0.05], [0.46, 0.05], [0.37, 0.46], [-0.37, 0.46]]);
+    rund(c, F.eis, 0, 0.06, 0.45, 0.1);
+    for (const x of [-0.14, 0.12]) rund(c, F.haut, x, 0.05, 0.06, 0.045);
+    kasten(c, F.nacht, -0.3, 0.26, 0.6, 0.04, 0.02);
+    for (const x of [-0.36, 0.36]) strich(c, F.stahl, 0.035, Array.from({ length: 12 }, (_, i) => [x + Math.sin(i * 0.75) * 0.035, -0.07 - i * 0.026]));
+  },
   // „We never close“: Ladentür mit dem Schild „ZU“
   tuer(c) {
     kasten(c, F.balken, -0.32, -0.46, 0.64, 0.92, 0.02);
