@@ -542,7 +542,8 @@ export function house(b, p) {
       }
     }
     if (w > 9 && !p.terrace && style !== 'timber') {
-      for (const sg of [-1, 1]) b.at(0, 0, jet, 0, () => T.box(sg * (w / 2 - 0.2), base + 0.55, 0.02, 0.4, H - base - 0.6, 0.04, wand, { skip: 'b', k: 1.04 })); // (mit Rückseite: an der runden Ecke steht die Lisene frei)
+      const yl = shop ? base + gh : base + 0.55; // (am Laden erst über dem Erdgeschoss: Unten reicht die Tür fast bis an die Ecke)
+      for (const sg of [-1, 1]) b.at(0, 0, jet, 0, () => T.box(sg * (w / 2 - 0.2), yl, 0.02, 0.4, H - yl - 0.05, 0.04, wand, { skip: 'b', k: 1.04 })); // (mit Rückseite: an der runden Ecke steht die Lisene frei)
     }
     // Fallrohr an jedem zweiten Haus (nach seinem Ort), damit Zeilen nicht in gleichen Strichen stehen
     const e = b.m.elements;
