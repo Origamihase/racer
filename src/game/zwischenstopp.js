@@ -127,6 +127,10 @@ const RASTHOF = /\(Rasthof\)/;
 export function zwischenOrte(nv, D, rnd = Math.random, album = null, umwegMax = ZWISCHEN.umweg) {
   const ziel = nv.target;
   if (!ziel) return [];
+  // (fährt das Navi zum Ziel der Runde übers Wasser, gibt es keine Abstimmung: Der Umweg zählt gegen diesen Weg, die Karte
+  // hier kennt nur den über Straßen – siehe zwischenUmweg)
+  const zumZiel = direkterWeg(nv, ziel);
+  if (zumZiel.ueber.length) return [];
   const direkt = D.toPlace(ziel.place);
   if (!Number.isFinite(direkt.secs) || direkt.hops > 0) return [];
   const R = zuZiel(ziel.place);
@@ -151,7 +155,6 @@ export function zwischenOrte(nv, D, rnd = Math.random, album = null, umwegMax = 
     const neu = album && album.has(places[p].key) ? ZWISCHEN.album : 1;
     cand.push({ t, anteil, umweg, w: neu * (1 + Math.log2(places[p].n || 1)) * (1 - (0.5 * Math.max(0, umweg)) / ZWISCHEN.umweg) });
   }
-  const zumZiel = cand.length ? nv.trip.whatIf(ziel.place, true) : null;
   // gewürfelt nach Gewicht, die Orte nicht zu nah beieinander (verschiedene Stellen auf dem Weg)
   const out = [];
   while (out.length < ZWISCHEN.optionen && cand.length) {
@@ -169,15 +172,21 @@ export function zwischenOrte(nv, D, rnd = Math.random, album = null, umwegMax = 
   return out.sort((a, b) => a.anteil - b.anteil);
 }
 
+/** Der direkte Weg zum Ziel der Runde, wie das Navi ihn von hier fährt (navi.js zielSetzen: auch mit einer Überfahrt). */
+const direkterWeg = (nv, ziel) => nv.trip.whatIf(ziel.place, nv.opening);
 /**
  * Der Umweg über den Ort t zum Ziel der Runde, wie die Fahrt ihn von hier fährt (trip.whatIf mit danach): secs: so viele
  * Sekunden (im Tempo des Navis) dauert der Weg durch den Ort hindurch und weiter zum Ziel länger als der direkte, nie
- * weniger als 0 · frei: Der Weg zum Brunnen bleibt bis zur Wahl offen (zwischenFrei). zumZiel: der direkte Weg, wenn er
- * schon gerechnet ist.
+ * weniger als 0 · frei: Der Weg zum Brunnen bleibt bis zur Wahl offen (zwischenFrei), und beide Wege führen nur über
+ * Straßen. zumZiel: der direkte Weg, wenn er schon gerechnet ist.
+ * (Beide im selben Modus wie das Navi. Bis zum 22.12.2026 zählten hier nur Straßen: Von Halsskov nach Malente fährt das
+ * Navi in 689 s mit der Fähre, über Straßen wären es 1371 s; Flensburg stand mit 181 s Umweg zur Wahl, gefahren waren es
+ * 863 s, und die Runde hätte 29 Minuten gedauert – von Codex bei der Durchsicht gefunden)
  */
-export function zwischenUmweg(nv, ziel, t, zumZiel = nv.trip.whatIf(ziel.place, true)) {
-  const ueber = nv.trip.whatIf(t.place, true, ziel.place);
-  return { secs: Math.max(0, ueber.secs - zumZiel.secs), frei: zwischenFrei(nv, zumZiel, ueber) };
+export function zwischenUmweg(nv, ziel, t, zumZiel = direkterWeg(nv, ziel)) {
+  const ueber = nv.trip.whatIf(t.place, nv.opening, ziel.place);
+  const frei = !zumZiel.ueber.length && !ueber.ueber.length && zwischenFrei(nv, zumZiel, ueber);
+  return { secs: Math.max(0, ueber.secs - zumZiel.secs), frei };
 }
 
 /**

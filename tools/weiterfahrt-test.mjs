@@ -11,6 +11,7 @@
 //     Weg – ob der Wagen dort hielt oder vorbeirollte –, und die Fahrt dauert genau so lange, wie zwischenUmweg es zur
 //     Wahl sagt. Am Brunnen gilt schon der Weg zum Ziel der Runde, und wer unterwegs noch einmal plant (rePlan, etwa mit
 //     Taste L), lässt die Straße voraus liegen.
+//     Fährt das Navi zum Ziel der Runde oder über den Brunnen mit einer Fähre, steht kein Brunnen zur Wahl.
 //  3. Ein Ladestopp vor oder hinter dem Zwischenstopp ändert daran nichts: erst der Park, dann der Brunnen, dann das Ziel.
 //  4. Vorbeigerollt, und das nächste Gebot gilt demselben Ort (navi.js miss): Er liegt jetzt hinter dem Wagen, der Weg
 //     dreht so früh um, wie es geht.
@@ -21,7 +22,7 @@
 import * as G from '../src/map/graph.js';
 import { Trip, J } from '../src/game/trip.js';
 import { WorldNavi } from '../src/game/navi.js';
-import { zwischenUmweg } from '../src/game/zwischenstopp.js';
+import { ZWISCHEN, zwischenOrte, zwischenUmweg } from '../src/game/zwischenstopp.js';
 import { MapPlanner } from '../src/game/course.js';
 import { NavModel } from '../src/map/navroute.js';
 import { PARKS } from '../src/map/parks.js';
@@ -214,6 +215,52 @@ const alle = [...FAELLE, ...gewuerfelt];
   ok(n >= FAELLE.length + 0.9 * N, `nur ${n} Zwischenstopps gefahren`);
   ok(geplant > 5 * n, `nur ${geplant}-mal noch einmal geplant`);
   console.log(`  ${n} Zwischenstopps (${FAELLE.length} gefundene Fälle), Umweg genannt gegen gefahren höchstens ${fmt(groesste, 1)} s daneben`);
+}
+
+// (übers Wasser: Von Halsskov nach Malente fährt das Navi in 689 s mit der Fähre, über Straßen wären es 1371 s. Bis zum
+// 22.12.2026 zählte der Umweg gegen den Weg über Straßen: Flensburg stand mit 181 s zur Wahl, gefahren waren es 863 s –
+// gefunden von Codex)
+{
+  let n = 0;
+  let sonst = 0;
+  const wasser = (A, Z, rnd) => {
+    const r = runde(A, Z, rnd);
+    if (!r || !r.trip.ueberfahrten().length) return;
+    const { trip, nv } = r;
+    n++;
+    const wahl = () => zwischenOrte(nv, trip.distances(true), mulberry32(n), null, ZWISCHEN.umweg);
+    const L = wahl();
+    ok(!L.length, `${A.name} → ${Z.name} mit einer Überfahrt: zur Wahl stehen ${L.map((o) => o.t.name).join(', ')}`);
+    // (Gegenprobe: nur über Straßen gerechnet, stünde etwas zur Wahl)
+    nv.opening = true;
+    if (wahl().length) sonst++;
+  };
+  for (const [a, b, z] of [['Halsskov', 'Flensburg', 'Malente'], ['Halsskov', 'Rendsburg', 'SkylineTV-LIVE-Stadt'], ['Laboe', 'Flensburg', 'Malmö']]) {
+    const [A, B, Z] = [a, b, z].map(ort);
+    const r = runde(A, Z, mulberry32(1));
+    const u = zwischenUmweg(r.nv, r.nv.target, r.stopp(B));
+    ok(!u.frei, `${a} → ${b} → ${z}: steht trotz der Überfahrt zur Wahl`);
+    const f = zwischenstopp(r, r.stopp(B), 0);
+    ok(!!f && Math.abs(Math.max(0, f.gefahren) - u.secs) < 0.5, `${a} → ${b} → ${z}: Umweg ${fmt(u.secs)} s genannt, ${f ? fmt(f.gefahren) : '–'} s gefahren`);
+    wasser(A, Z, mulberry32(1));
+  }
+  const orte = G.places.filter((p) => G.nodes[p.node].edges.length);
+  for (let k = 0; k < orte.length && n < 60; k += 3) {
+    const A = orte[k];
+    const frei = G.routeFrom(G.stateOfNode(A.node));
+    const land = G.routeFrom(G.stateOfNode(A.node), true);
+    const Z = orte.filter((q) => q.i !== A.i && frei.toPlace(q.i).hops > 0 && frei.toPlace(q.i).secs > ZWISCHEN.ab && land.toPlace(q.i).secs < 1500);
+    if (Z.length) wasser(A, Z[k % Z.length], mulberry32(k));
+  }
+  ok(n > 20 && sonst > 10, `nur ${n} Ziele mit einer Überfahrt, ${sonst} davon mit Brunnen an der Straße`);
+  // … und ein Brunnen, zu dem nur eine Überfahrt führt, steht auch auf dem Weg zu einem Ziel an Land nicht zur Wahl
+  for (const [A, , Z] of FAELLE) {
+    const r = runde(A, Z, mulberry32(1));
+    const land = r.trip.distances(true);
+    const insel = r.nv.targets.find((t) => !Number.isFinite(land.toPlace(t.place).secs));
+    ok(!r.trip.ueberfahrten().length && !zwischenUmweg(r.nv, r.nv.target, insel).frei, `${A.name} → ${insel.name} → ${Z.name}: steht trotz der Überfahrt zur Wahl`);
+  }
+  console.log(`  ${n} Ziele mit einer Überfahrt: kein Brunnen zur Wahl (nur über Straßen gerechnet bei ${sonst})`);
 }
 
 // --- 3. Mit geplantem Ladestopp ----------------------------------------------------------------------------------------------

@@ -1917,9 +1917,8 @@ export class ZielPart {
     // R40-D2: Keim 700, nach einer Szene blieben der Runde 154 s, Darmstadt mit 164 s Umweg stand neben Langen und
     // Pfungstadt (136 s) zur Wahl; die R28-D1-Prüfung oben griff nur, wenn keiner mehr passte)
     const rest = Math.min(ZWISCHEN.umweg, this.zwischenRest());
-    const zumZiel = trip.whatIf(V.haupt.place, true);
     const opt = V.opt.filter((o) => {
-      const u = zwischenUmweg(this.navi, V.haupt, o.t, zumZiel);
+      const u = zwischenUmweg(this.navi, V.haupt, o.t);
       if (!u.frei || (u.secs > rest && (V.szene || u.secs > o.umweg + 1))) return false;
       o.umweg = u.secs;
       return true;
