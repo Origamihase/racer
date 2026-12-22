@@ -476,7 +476,7 @@ async function winter() {
   await einrichten(s);
   try {
     const w = await s.ev(() => ({ aussen: __MA.game.aussen, cfg: __MA.xxl.zustand() }));
-    ok(w.aussen <= 0 && w.cfg && w.cfg.winter === true, `Winter (${new Date(datum).toISOString().slice(0, 10)}): Außentemperatur ${w.aussen} °C, Brunnen würfeln ${w.cfg && w.cfg.winter ? 'mit' : 'ohne'} Frost`);
+    ok(w.aussen <= 0 && w.cfg && w.cfg.aussen === w.aussen, `Winter (${new Date(datum).toISOString().slice(0, 10)}): Außentemperatur ${w.aussen} °C, Brunnen würfeln bei ${w.cfg?.aussen} °C`);
     // (gewürfelt friert ein Brunnen nur bei Frost und selten: für das Bild wird es erzwungen)
     await s.ev(() => __MA.xxl.zustand({ force: 'gefroren' }));
     const at = await s.ev(zumZiel, ['Gelnhausen', 60]);

@@ -12,7 +12,7 @@ import { anlaesse, quellenFehler } from './lib/quellen.mjs';
 import { DATEI, LISTEN, tabelle } from './lib/fundstuecke-liste.mjs';
 import { BRUNNEN_MEGAFON, GAGS, MEGAFON_WUENSCHE } from '../src/data.js';
 import * as daten from '../src/data-funde.js';
-import { MARKT_CHAT, MARKT_CHAT_ALLE, MARKT_KAUF, MARKT_ORTE } from '../src/data-weihnachtsmarkt.js';
+import { MARKT_CHAT, MARKT_CHAT_ALLE, MARKT_KAUF, MARKT_ORTE, OHNE_MARKT } from '../src/data-weihnachtsmarkt.js';
 import { MITLEID, MYSTERY, PAKET, StreamGags } from '../src/game/gags.js';
 import { places } from '../src/map/graph.js';
 import { fmtCent } from '../src/util.js';
@@ -68,7 +68,7 @@ const zeichen = (t) => [...t].length;
     ok(LAEDEN[e.laden], `„${e.t}“: Den Laden ${e.laden} gibt es nicht`);
     // (auf dem Weihnachtsmarkt ist belegt, was es kostete, bis zum Elch für 15 €)
     ok(e.preis === undefined || (e.preis > 0 && e.preis <= (e.ort ? 15 : LAEDEN[e.laden][1][1]) && Number.isInteger(e.preis * 100)), `„${e.t}“ kostet ${e.preis} €`);
-    ok(e.laden === 'weihnachtsmarkt' ? MARKT_ORTE[e.ort] : e.ort === undefined, `„${e.t}“: In ${e.ort} steht kein Weihnachtsmarkt`);
+    ok(e.laden === 'weihnachtsmarkt' ? MARKT_ORTE[e.ort] || OHNE_MARKT.includes(e.ort) : e.ort === undefined, `„${e.t}“: In ${e.ort} war Adam auf keinem Weihnachtsmarkt`);
   }
   for (const [laden, [wo, [lo, hi]]] of Object.entries(LAEDEN)) {
     const n = EINKAEUFE.filter((e) => e.laden === laden).length;
@@ -199,9 +199,9 @@ try {
   }
 
   // die Läden: jeder mit seinem eigenen Stapel. Auf dem Weihnachtsmarkt einmal in Köln, wo Adam nichts gekauft hat (dort
-  // kommt alles), und in jedem Ort, in dem er etwas gekauft hat (dort kommt nur das)
-  const vonDort = [...new Set(EINKAEUFE.filter((e) => e.ort).map((e) => e.ort))];
-  ok(vonDort.length === 13 && !vonDort.includes('Köln'), `Einkäufe von ${vonDort.length} Weihnachtsmärkten: ${vonDort}`);
+  // kommt alles), und in jedem Ort, in dem er etwas gekauft hat (dort kommt nur das; ohne die Orte aus OHNE_MARKT)
+  const vonDort = [...new Set(EINKAEUFE.filter((e) => MARKT_ORTE[e.ort]).map((e) => e.ort))];
+  ok(vonDort.length === 11 && !vonDort.includes('Köln'), `Einkäufe von ${vonDort.length} Weihnachtsmärkten: ${vonDort}`);
   for (const [laden, [wo, [lo, hi]], ort] of [...Object.entries(LAEDEN), ...['Köln', ...vonDort].map((o) => ['weihnachtsmarkt', LAEDEN.weihnachtsmarkt, o])]) {
     const dinge = EINKAEUFE.filter((e) => e.laden === laden && (!vonDort.includes(ort) || e.ort === ort));
     const danachAlle = laden === 'weihnachtsmarkt' ? MARKT_KAUF : GAGS.mitleid.chat;
@@ -209,9 +209,17 @@ try {
     const kam = [];
     for (let i = 0; i < 3 * dinge.length; i++) {
       g.gags.mitleid.towns.clear();
+      // (mit leerer Kasse kauft er nichts, und es ist auch kein Fundstück weg: Audit 11 zum Mitleidskauf am Weihnachtsmarkt,
+      // 22.12.2026. Bis dahin zog er erst und zählte dann das Geld)
       g.gags.mitleid.next = 0;
-      g.money = 100;
+      g.money = i % 3 === 1 ? 1 : 100;
       const [h0, c0] = [g.hinweise.length, g.chat.length];
+      if (g.money < 100) {
+        for (let k = 0; k < 20; k++) g.step(0.1);
+        ok(g.money === 1 && g.hinweise.length === h0, `${laden}: Mitleidskauf mit 1 € in der Kasse`);
+        g.gags.mitleid.next = 0;
+        g.money = 100;
+      }
       for (let k = 0; k < 55; k++) g.step(0.1);
       const text = g.hinweise[h0]?.text ?? '';
       const bezahlt = Math.round((100 - g.money) * 100) / 100;

@@ -47,7 +47,7 @@ export const INSIDER_ORTE = {
   // (wird geboten wie Siegen, setzt sich selten durch), in Hamburg wartet Rollstuhl-Holger aus den Sprachdurchsagen
   Trier: { special: 'trier', note: 'Zweimal versucht, nie angekommen: Schlössertour und Moseltour 2021.' },
   Hamburg: { special: 'holger', note: 'Rollstuhl-Holger abholen. Er wartet seit 2018.' },
-  Fulda: { note: 'Vorsicht am Weihnachtsmarkt. Seit 2021 gibt es dort Glühwein zur Versöhnung.' },
+  Fulda: { note: 'Hier flog Adam 2021 vom Weihnachtsmarkt. Dann gab es Glühwein zur Versöhnung.' },
   Konstanz: { note: 'Hier hat das Sprachstudio 2017 seinen Namen bekommen.' },
   Bonn: { note: 'Der KiBa für den Herrn aus Bonn ist immer noch offen.' },
   Köln: { note: 'Hier saß Adam früher im Studiopublikum von TV Total.' },

@@ -17,14 +17,14 @@
 // Die Welt baut den Hauptbrunnen eines Orts in seinem Zustand (world/kit/brunnen-zustand.js), das Spiel liest ihn in
 // der Folge (tv.zustand) und spricht dazu. Beide fragen zustandFor: fest je Ortsdurchfahrt und Stream.
 // Reine Daten und Logik ohne Grafik (läuft unter Node, tools/zustand-test.mjs).
-import { mulberry32 } from '../util.js';
+import { clamp, lerp, mulberry32, smoothstep } from '../util.js';
 
 /** Die Zustände der Suche (an: wie immer). */
 export const ZUSTAENDE = ['an', 'aus', 'leer', 'gefroren', 'kaputt', 'zaun'];
 
 /**
  * Wie oft ein Brunnen der Reise so ist (der Rest: an). Gefroren nur bei Frost: im Winter (Dezember bis Februar, nach
- * dem Datum des Streams) an einem Tag mit 0 °C oder kälter (aussenTemp); sonst ist er an.
+ * dem Datum des Streams) an einem Tag und in einem Ort mit 0 °C oder kälter (aussenTemp, tempAm); sonst ist er an.
  */
 export const ZUSTAND_CHANCE = { aus: 0.08, leer: 0.05, kaputt: 0.06, zaun: 0.06, gefroren: 0.09 };
 
@@ -75,8 +75,8 @@ export const unsichtbar = (kind, z, key = '') => !!(UNSICHTBAR[kind]?.includes(z
 
 /**
  * Der Zustand des Hauptbrunnens eines Orts bei einer Durchfahrt: key = Ortsschlüssel, seed = Keim der Durchfahrt
- * (Welt: hashString(secSeedKey(sec))), salt = Keim des Streams, winter = Frost an diesem Tag (aussenTemp ≤ 0; nur
- * dann friert ein Brunnen zu), kind = Art des Brunnens.
+ * (Welt: hashString(secSeedKey(sec))), salt = Keim des Streams, winter = Frost an diesem Tag und in diesem Ort (tempAm
+ * ≤ 0; nur dann friert ein Brunnen zu), kind = Art des Brunnens.
  */
 export function zustandFor({ key = '', seed = 0, salt = 0, winter = false, kind = '', force = null } = {}) {
   if (IMMER_AN.has(key)) return 'an';
@@ -110,6 +110,24 @@ export const SOMMER_TEMP = 17;
 export function aussenTemp(t, salt) {
   if (!isWinter(t)) return SOMMER_TEMP;
   return Math.floor(mulberry32((salt ^ 0x7e3a1f) >>> 0)() * 10) - 4;
+}
+
+/**
+ * Die Temperatur an der Stelle lat, lon (Grad), wenn es bei uns basis °C hat (aussenTemp): Auf der Fahrt nach Süden wird
+ * es im Winter nach und nach wärmer, am Mittelmeer sind es rund 10 °C, auf Madeira und in Florida so viele wie sonst auch
+ * (SOMMER_TEMP). In Europa und an der amerikanischen Westküste beginnt der milde Winter schon bei den Alpen (47 bis 43,5
+ * Grad), an der Ostküste und in Asien erst weiter südlich (42 bis 26 Grad). Der Breitengrad zählt ohne Vorzeichen: In
+ * Kapstadt ist im Dezember Sommer. Das trifft die Januarmittel der Städte auf 5 °C genau (schoennbrun-test, Zahlen von
+ * snl.no/gjennomsnittstemperatur_i_utvalgte_byer).
+ * (22.12.2026, beim Ansehen des Weihnachtsmarkts in Funchal: Das Cockpit zeigte dort −1 °C, während der Chat Adams „first
+ * time in life Christmas market when hot“ zitierte, und in Miami und Kapstadt froren Brunnen zu)
+ */
+export function tempAm(basis, lat, lon) {
+  if (basis >= SOMMER_TEMP) return basis;
+  const breite = Math.abs(lat);
+  const [kalt, mild] = (lon > -30 && lon < 20) || lon < -114 ? [47, 43.5] : [42, 26];
+  const sueden = lerp(8, SOMMER_TEMP, clamp((43.5 - breite) / 10.5, 0, 1));
+  return Math.round(lerp(basis, sueden, smoothstep(kalt, mild, breite)));
 }
 
 /**
