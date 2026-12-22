@@ -795,8 +795,10 @@ try {
   // Blitzerfoto, Rahmen-Hinweis und Kürbis in der freien Sicht, der Rahmen-Hinweis als Säule aus Buchstaben – R6-L2)
   // (mit Touch auch 360 × 740, so breit sind die meisten Handys mit Android: Dort standen „Ladestopp einplanen“,
   // „BrunnenTV hier“ und „Kaugummi ziehen“ über dem Rand ihrer Pille, R64-A4. Und quer im Browser mit seiner Leiste,
-  // 712 × 325 wie iPhone 12 mini und 873 × 337 wie viele mit Android: Dort lagen Knöpfe auf dem Info-Feld, R64-A7)
-  for (const [touch, formate] of [[true, [[390, 844], [360, 740], [844, 390], [667, 375], [712, 325], [873, 337]]], [false, [[360, 740], [390, 844], [481, 854], [768, 1024], [1280, 720], [1024, 600], [667, 375]]]]) {
+  // 712 × 325 wie iPhone 12 mini und 873 × 337 wie viele mit Android: Dort lagen Knöpfe auf dem Info-Feld, R64-A7.
+  // Und hochkant das kleinste, 375 × 553, iPhone SE, 6, 7 und 8 in Safari: Dort lag das Blitzerfoto auf dem Info-Feld und
+  // der Navi-Zeile, Herrn Schönnbruns Wertung auf dem Hinweis, und in der Drohnenansicht fehlte das Glücksrad, R64-A14)
+  for (const [touch, formate] of [[true, [[390, 844], [360, 740], [375, 553], [844, 390], [667, 375], [712, 325], [873, 337]]], [false, [[360, 740], [390, 844], [481, 854], [768, 1024], [1280, 720], [1024, 600], [667, 375]]]]) {
     const ctxH = await browser.newContext({ viewport: { width: formate[0][0], height: formate[0][1] }, ...(touch ? { isMobile: true, hasTouch: true } : {}) });
     const pH = await ctxH.newPage();
     pH.on('pageerror', (e) => fehler.push(`Seitenfehler (So steuerst du): ${e.message}`));
@@ -814,6 +816,9 @@ try {
     await pH.addScriptTag({ content: sichtCheck });
     for (const [w, h] of formate) {
       await pH.setViewportSize({ width: w, height: h });
+      // (auf dem iPhone SE passt die Wertung mit den längsten Werten gerade so. DejaVu Sans, die Schrift der CI, ist gut ein
+      // Zehntel breiter als die des iPhones und bräche ihre Zeilen um: Hier stehen die Buchstaben so eng wie dort)
+      await pH.evaluate((eng) => (document.body.style.letterSpacing = eng ? '-0.06em' : ''), h > w && h < 600);
       // hochkant auch in der Drohnenansicht: Dort lag die Karte beim ersten Start auf Tacho und Karte (R6-L3)
       for (const view of h > w ? ['cockpit', 'drone'] : ['cockpit']) {
         const r = await pH.evaluate((v) => {

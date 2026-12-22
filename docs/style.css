@@ -354,6 +354,11 @@ body { font-family: var(--font); color: var(--text); user-select: none; -webkit-
 .hud.wertung-streifen .wertung-row { column-gap: 4px; }
 .hud.wertung-streifen .wertung-fazit { flex-flow: row wrap; align-items: baseline; gap: 0 10px; }
 .hud.wertung-streifen .bottom-strip.tv:not(:has(> .sub-bar:not(.hidden))) > .wertung { margin-bottom: var(--satz); }
+/* (kurze Handys hochkant, iPhone SE: ohne die Balken unter den Werten, sonst reicht die Karte bis an den Hinweis oben) */
+@media (orientation: portrait) and (max-height: 600px) {
+  .hud.wertung-streifen .wertung { padding: 4px 8px; font-size: 11px; }
+  .hud.wertung-streifen .wertung-bar { display: none; }
+}
 /* Startszene der Reise (ui.show(false, true)): vom HUD nur der Untertitel */
 .hud.subs > :not(.bottom-strip), .hud.subs .bottom-strip > :not(.sub-bar) { display: none !important; }
 @media (min-width: 1240px) and (min-height: 561px) {
@@ -1265,7 +1270,8 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 @media (max-height: 560px) {
   .jobs-mini, .wette-mini.on { display: none; }
   /* Blitzerfoto oben rechts auf dem Chat-Feld, damit es unten nicht abgeschnitten wird */
-  .photo { top: 14px; bottom: auto; width: min(220px, 34vh); z-index: 6; }
+  /* (hochkant höchstens so breit wie der Chat: Auf dem iPhone SE, 375 × 553, lag es sonst auf dem Info-Feld und der Navi-Zeile) */
+  .photo { top: 14px; bottom: auto; width: min(220px, 34vh, 40vw); z-index: 6; }
   .photo-cap, .photo-sub { white-space: normal; }
   .title-hint { display: none; }
 }
@@ -1293,17 +1299,17 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   .title-card .menu .btn { padding-block: 8px; font-size: 15px; }
   .title-card .menu .btn:not(.primary) { padding-inline: 10px; }
 }
+/* … quer stehen die sechs kleinen Einträge unter „Losfahren“ in drei Spalten. Hochkant bleiben es zwei wie auf jedem kurzen
+   Handy: Auf dem iPhone SE in Safari (375 × 553) lagen „BrunnenTV-Folgen“ und „Über das Spiel“ rechts außerhalb des Bilds */
+@media (orientation: landscape) and (max-height: 640px) {
+  .title-card .menu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 560px; max-width: 100%; }
+}
 /* --- HUD auf kleinen Formaten (Handy quer und hochkant): beide Streifen kompakt ------------------------------- */
 @media (max-height: 560px), (max-width: 480px) {
   .top-strip > .navi-line, .top-row > *, .notice > * { margin-bottom: 3px; }
   .navi-line { padding: 3px 11px; font-size: 12.5px; line-height: 17px; }
   .navi-line.wrap > .navi-bid { font-size: 11.5px; line-height: 15px; }
   /* die zweite Reihe steht hier untereinander: die Navi-Ansage, darunter der Balken der linken Spur. Solange ein
-/* … quer stehen die sechs kleinen Einträge unter „Losfahren“ in drei Spalten. Hochkant bleiben es zwei wie auf jedem kurzen
-   Handy: Auf dem iPhone SE in Safari (375 × 553) lagen „BrunnenTV-Folgen“ und „Über das Spiel“ rechts außerhalb des Bilds */
-@media (orientation: landscape) and (max-height: 640px) {
-  .title-card .menu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 560px; max-width: 100%; }
-}
      Hinweis steht, weicht ihm der Balken (seine Warnung vor dem Ende kommt selbst als dringender Hinweis) */
   .top-row { flex-direction: column; align-items: center; gap: 0; }
   .top-strip:has(> .notice > .toast) .leftlane { display: none; }

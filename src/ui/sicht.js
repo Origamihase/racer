@@ -257,7 +257,7 @@ export function photoTop(W, H) {
  * höchstens hoch × Fensterhöhe und max; unter links Pixeln (kleiner trüge es keine Namen) weicht das Rad vom linken Rand
  * ins Chat-Feld aus, unter min wartet es. wer: Ein schmaleres Schild neben dem Rad nennt nur den Ort, nicht den Spender.
  */
-const RAD_MASS = { schild: 46, eins: 27, drauf: 12, flach: 130, luft: 8, neben: 110, zeiger: 0.07, hoch: 0.3, max: 420, links: 120, min: 48, wer: 130 };
+const RAD_MASS = { schild: 46, eins: 27, drauf: 12, flach: 130, luft: 8, neben: 110, zeiger: 0.07, hoch: 0.3, max: 420, links: 120, min: 38, wer: 130 };
 
 /**
  * Das Glücksrad in der Fläche f ({ left, top, right, bottom }), so groß es geht: { d (Durchmesser), seite (das Schild

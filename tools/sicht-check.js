@@ -434,9 +434,9 @@
           // (ohne Chat steht der obere Streifen in manchem Fenster woanders, und mit ihm beginnt die freie Sicht anderswo)
           free = S.freeView(W, H, { touch, narrow: ui.hud.classList.contains('hud-narrow') });
           const dazu = steht ? [['Navi-Zeile (neues Ziel)', S.HOMES.navi, ui.naviEl], ['Hinweis', S.HOMES.hinweis, $('.toast', ui.noticeEl)], ['Untertitel nomi', S.HOMES.untertitel, ui.subEl]] : [];
-          // (nur im kleinsten Quadrat, 480 × 480 mit Tacho und Karte über dem Chat, ist in der Drohnenansicht keiner: Dort
-          // wartet das Rad, bis die Ansicht wechselt)
-          const optional = drone && narrow && H <= 500;
+          // (nur im kleinsten Quadrat, 480 × 480 mit Tacho und Karte über dem Chat, und auf kleinen Handys mit den Leisten
+          // des Browsers, 360 × 512, ist in der Drohnenansicht keiner: Dort wartet das Rad, bis die Ansicht wechselt)
+          const optional = drone && narrow && H <= 520;
           measure(szene, [['Glücksrad', S.HOMES.gluecksrad, R.el, { optional }], ...dazu]);
           measure(szene, [['Zeiger des Glücksrads', S.HOMES.gluecksrad, R.zeiger, { optional }]]);
           if (!steht || !R.platz) continue;
