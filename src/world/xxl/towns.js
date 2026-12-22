@@ -10,7 +10,7 @@ import { createCityKit } from '../kit/city.js';
 import { goalKind, FOUNTAIN_R, STREET } from '../kit/layout.js';
 import { passOf } from '../kit/brunnenpass.js';
 import { applyZustand } from '../kit/brunnen-zustand.js';
-import { zustandFor } from '../../game/zustand.js';
+import { tempAm, zustandFor } from '../../game/zustand.js';
 import { XXL_BEHIND, startPlatz, squareOf, squareWeight, secSeedKey } from './plan.js';
 import { ISLAND_H } from './roadkit.js';
 import { CHARGE, chargeOf, linksBucht, steleOf } from './charge.js';
@@ -240,11 +240,14 @@ export class Towns {
     return kind;
   }
 
-  /** Zustand des Hauptbrunnens (game/zustand.js) bei der Durchfahrt mit dem Keim seed; cfg: { salt, winter } des Streams. */
+  /**
+   * Zustand des Hauptbrunnens (game/zustand.js) bei der Durchfahrt mit dem Keim seed; cfg: { salt, aussen } des Streams
+   * (aussen: Außentemperatur bei uns, °C; im Ort gilt tempAm). Ohne aussen friert nichts.
+   */
   zustandAt(r, place, seed, cfg) {
     const p = places[place];
     if (!p || !cfg) return 'an';
-    return zustandFor({ key: p.key, seed, salt: cfg.salt, winter: cfg.winter, force: cfg.force, kind: this.fountainKind(r, place) });
+    return zustandFor({ key: p.key, seed, salt: cfg.salt, winter: tempAm(cfg.aussen, p.lat, p.lon) <= 0, force: cfg.force, kind: this.fountainKind(r, place) });
   }
 
   // --- Abgleich (XxlWorld.sync): begin, need für jeden Abschnitt mit gebrauchten Stücken, sweep -------------------

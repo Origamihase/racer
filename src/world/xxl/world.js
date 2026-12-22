@@ -747,7 +747,7 @@ export class XxlWorld {
    */
   /**
    * Herrn Schönnbruns Suche (game/zustand.js): der Zustand des Hauptbrunnens einer Ortsdurchfahrt – wie gebaut, sonst wie
-   * er gebaut würde. zustandCfg ({ salt, winter }) setzt das Spiel je Stream (Game.start); ohne ist jeder Brunnen an.
+   * er gebaut würde. zustandCfg ({ salt, aussen }) setzt das Spiel je Stream (Game.start); ohne ist jeder Brunnen an.
    */
   zustandOf(sec) {
     for (const p of this.pieces.values()) if (p.sec === sec && p.fountain && p.fountain.userData.zustand) return p.fountain.userData.zustand;
