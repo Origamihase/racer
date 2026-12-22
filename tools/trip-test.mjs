@@ -1,6 +1,8 @@
 // Prüft Karte, Routen und Streckenlogik ohne Grafik: node tools/trip-test.mjs [Anzahl Zufallsfahrten]
 import * as G from '../src/map/graph.js';
 import { Trip, J, R, dR, BETA } from '../src/game/trip.js';
+import { WorldNavi } from '../src/game/navi.js';
+import { fmtDistance } from '../src/map/navroute.js';
 import { PARKS, PARK, PARK_STOP_AFTER, parkAt, placeParks, parkCandidate, parkZub, postAt } from '../src/map/parks.js';
 
 let fails = 0;
@@ -180,6 +182,33 @@ function drive(trip, metres, decide, opts = {}) {
     if (opts.check !== false && (s | 0) % 97 === 0) checkPaths(trip);
   }
   return log;
+}
+
+// Kilometer, Anzeige und beide Uhren brauchen denselben Restweg. Einmal rechnen reicht,
+// solange Plan und Stand gleich sind. Auch im Stand kann ein Gebot den Plan wechseln.
+{
+  const trip = new Trip({ rng: rng(1) });
+  const nv = new WorldNavi({ trip: () => trip });
+  const reach = trip.reach.bind(trip);
+  let fragen = 0;
+  trip.reach = (to) => {
+    if (to === undefined) fragen++;
+    return reach(to);
+  };
+  const pruefe = (wo) => {
+    const r = reach();
+    fragen = 0;
+    ok(nv.km === r.km && nv.distance === fmtDistance(r) && nv.driveSecs() === r.secs && nv.clockSecs() === r.clock, `Navi: alter Restweg ${wo}`);
+    ok(fragen <= 1, `Navi: ${fragen} Berechnungen desselben Restwegs ${wo}`);
+  };
+  nv.overbid(trip.s, 'A', 10, nv.targets[G.findPlace('Hanau')]);
+  pruefe('nach dem ersten Gebot');
+  trip.update(trip.s + 1, trip.x);
+  pruefe('einen Meter weiter');
+  nv.overbid(trip.s, 'B', 10, nv.targets[G.findPlace('Köln')]);
+  pruefe('nach einem neuen Gebot im Stand');
+  nv.reset();
+  ok(nv.km === Infinity && nv.distance === '' && nv.driveSecs() === 0 && nv.clockSecs() === 0, 'Navi: Restweg ohne Ziel');
 }
 
 // --- Fahrt 1: von Erlensee nach Hanau, immer dem Navi nach ------------------------------

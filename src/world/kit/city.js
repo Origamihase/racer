@@ -12,6 +12,8 @@ import { createLandmarkKit, landmarkFor } from './landmarks.js';
 import { createRestKit, restGround, POPCORN_STAND } from './rest.js';
 import { buildRiver } from './river.js';
 import { createTerminalKit, buildTerminalGround } from './terminal.js';
+import { createModellstadtKit } from './modellstadt-bauten.js';
+import { modellstadtLeben } from './modellstadt-leben.js';
 import { planTerminal } from './terminalplan.js';
 import { buildWalkers } from './walkers.js';
 import { schildwahl } from './schilder.js';
@@ -51,8 +53,9 @@ export function createCityKit(F, { bend = null } = {}) {
   const landmarks = createLandmarkKit(F);
   const rest = createRestKit(F);
   const terminal = createTerminalKit(F);
+  const modellstadt = createModellstadtKit(F);
   const owner = new Map();
-  for (const k of [town, street, fountains, people, landmarks, rest, terminal]) for (const n of k.list()) owner.set(n, k);
+  for (const k of [town, street, fountains, people, landmarks, rest, terminal, modellstadt]) for (const n of k.list()) owner.set(n, k);
   const kitOf = (name) => {
     const k = owner.get(name);
     if (!k) throw new Error('Baustein fehlt: ' + name);
@@ -242,6 +245,7 @@ export function createCityKit(F, { bend = null } = {}) {
     landmarks,
     rest,
     terminal,
+    modellstadt,
     /** Name → Baukasten, info eines beliebigen Bausteins. */
     kitOf,
     info,
@@ -354,6 +358,13 @@ export function createCityKit(F, { bend = null } = {}) {
           continue;
         }
         const ci = Math.floor(-it.z / CHUNK);
+        if (!chunks.has(ci)) chunks.set(ci, []);
+        chunks.get(ci).push(it);
+      }
+      // SkylineTV-LIVE-Stadt (modellstadt-plan.js): die Hochbahn, die Berge mit dem Schattenbahnhof und die großen Tafeln
+      // gehören mit in die Ortsstücke, sie kosten keinen Aufruf mehr
+      for (const it of plan.modell?.bauten ?? []) {
+        const ci = Math.min(Math.floor((plan.len - 1) / CHUNK), Math.max(0, Math.floor(-it.z / CHUNK)));
         if (!chunks.has(ci)) chunks.set(ci, []);
         chunks.get(ci).push(it);
       }
@@ -474,6 +485,17 @@ export function createCityKit(F, { bend = null } = {}) {
           anim.push(g);
         });
       }
+      // SkylineTV-LIVE-Stadt: die Schrift aller Tafeln, der fahrende Zug und Mini Adam als Modellbauer (modellstadt-leben.js);
+      // gleich nach den fernen Ortsstücken, denn der Modellbauer überragt die Stadt von weitem
+      if (plan.modell?.bauten) {
+        for (const job of modellstadtLeben(core, plan, { geo: (n, far) => stumm(() => kitOf(n).geo(n, far)), info }, padBounds)) {
+          farJobs.push(() => {
+            const g = job();
+            root.add(g);
+            if (g.userData.update) anim.push(g);
+          });
+        }
+      }
       const jobs = [...farJobs, ...nearJobs];
       root.pending = jobs.length;
       root.pendingFar = farJobs.length;
@@ -485,7 +507,8 @@ export function createCityKit(F, { bend = null } = {}) {
         return jobs.length > 0;
       };
       if (!lazy) while (root.step());
-      for (const t of plan.texts) root.add(placeGroup(kitOf(t.name).build(t.name, { name: t.text, next: t.next }), t));
+      // (die Straßenschilder der SkylineTV-LIVE-Stadt stehen schon in den Ortsstücken und im gemeinsamen Schriftnetz)
+      for (const t of plan.texts) if (!t.gebaut) root.add(placeGroup(kitOf(t.name).build(t.name, { name: t.text, next: t.next }), t));
       // Fangruppe am Ziel: neben dem Hauptbrunnen, hinter dem Gehweg, schaut zur Straße
       const main = plan.fountains[0];
       const sq = plan.squares[0];

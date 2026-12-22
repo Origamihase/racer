@@ -156,10 +156,10 @@ REGELN.forEach((r, i) => ok(r.muster.test(BEISPIELE[i]) && !(r.ausser && r.ausse
 // neue Farbe kommt aus src/world/kit/palette.js (PAL.…); wer eine eigene braucht (ein echtes Wahrzeichen, ein Schild),
 // hebt STAND im selben Pull Request an und sagt, warum. Sinkt der Anteil deutlich, zieht man STAND nach: So geht die
 // Klinke nur in eine Richtung. Stand am 13.12.2026 (main e94d905, nach B1 bis B11): Vor dem Umbau (Phase 1, 09.12.)
-// folgten 15,7 % der Werte 0xRRGGBB der Palette.
+// folgten 15,7 % der Werte 0xRRGGBB der Palette. Die Zeichnungen auf Canvas nachgezogen am 22.12.2026 (SkylineTV-LIVE-Stadt).
 export const STAND = {
   '0x': { ausserhalb: 2938, von: 3415 }, // 86,0 % außerhalb
-  '#': { ausserhalb: 393, von: 566 }, // 69,4 % außerhalb (Zeichnungen auf Canvas)
+  '#': { ausserhalb: 379, von: 566 }, // 67,0 % außerhalb (Zeichnungen auf Canvas)
 };
 const farben = inventur();
 const pa = palettenAnteil(farben);

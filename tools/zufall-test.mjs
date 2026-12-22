@@ -224,7 +224,9 @@ ok(f3.bild !== f1.bild, 'anderer Keim, derselbe Verkehr');
   const NONE = [];
   const noop = () => {};
   const loose = (base = {}) => new Proxy(base, { get: (t, k) => (k in t ? t[k] : noop) });
-  const SAATEN = ['gags', 'memes', 'stamm', 'wetten', 'lava', 'kaugummi', 'bau', 'muster', 'discord', 'five'];
+  const SAATEN = ['gags', 'memes', 'stamm', 'wetten', 'lava', 'kaugummi', 'bau', 'muster', 'discord', 'five', 'modell'];
+  // (der Chat der SkylineTV-LIVE-Stadt gehört zu den Running Gags, game/gags.js)
+  const teilVon = (g, k) => (k === 'modell' ? g.gags.modell : g[k]);
   const stream = (t, saat, erste) => {
     const merk = Math.random;
     Math.random = mulberry32(5);
@@ -247,7 +249,7 @@ ok(f3.bild !== f1.bild, 'anderer Keim, derselbe Verkehr');
       // erste: die ersten drei Würfe jeder Folge, die Game.start neu sät, wie sie gesät ist – bevor der Teil selbst
       // davon würfelt (danach bekommt er dieselben Zahlen und würfelt weiter wie sonst)
       if (erste) {
-        for (const [obj, feld, name] of [...SAATEN.map((k) => [g[k], 'rnd', k]), [g, 'chatRnd', 'chat']]) {
+        for (const [obj, feld, name] of [...SAATEN.map((k) => [teilVon(g, k), 'rnd', k]), [g, 'chatRnd', 'chat']]) {
           let f = obj[feld];
           Object.defineProperty(obj, feld, {
             configurable: true,
@@ -265,7 +267,7 @@ ok(f3.bild !== f1.bild, 'anderer Keim, derselbe Verkehr');
       const out = {};
       for (const b of ['verkehr', 'gegenverkehr', 'fahrzeugbau', 'optik']) out[b] = drei(() => zufall(b).random());
       out.chat = drei(g.chatRnd);
-      for (const k of SAATEN) out[k] = drei(g[k].rnd);
+      for (const k of SAATEN) out[k] = drei(teilVon(g, k).rnd);
       out.brunnen = String(h.zustand && h.zustand.salt);
       // jeder Teil des Spiels mit eigener Folge (rnd), auch einer, der in SAATEN fehlt: sein nächster Wurf
       const teil = {};
@@ -303,7 +305,7 @@ ok(f3.bild !== f1.bild, 'anderer Keim, derselbe Verkehr');
   const still = teile.filter((k) => k !== 'brunnen' && r[k] === a[k]);
   ok(!still.length, `Rüttel-Probe: ${still.join(', ')} ${still.length === 1 ? 'bleibt' : 'bleiben'} gleich, wenn die Probe den Zufall verschiebt (src/zufall.js folge)`);
   ok(JSON.stringify(stream(PRUEF_ZEIT).out) === JSON.stringify(a), 'Rüttel-Probe: Ohne die zwei Würfe mehr würfelt der Stream danach nicht wieder wie vorher');
-  ok(teile.length === 16 && teile.every((k) => a[k] && !/NaN|undefined/.test(a[k])), `Keim je Stream: nicht alles gelesen ${JSON.stringify(a)}`);
+  ok(teile.length === 17 && teile.every((k) => a[k] && !/NaN|undefined/.test(a[k])), `Keim je Stream: nicht alles gelesen ${JSON.stringify(a)}`);
   const gleich = teile.filter((k) => a[k] !== b[k]);
   ok(!gleich.length, `Keim je Stream: dieselbe Uhr, anderer Zufall in ${gleich.join(', ')}`);
   const fest = teile.filter((k) => a[k] === c[k]);
