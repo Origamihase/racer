@@ -57,6 +57,8 @@ export const REKORD_AIR = 14.6 * 3600;
 
 // (FREQUENZEN LÖSCHEN: der Hausmeister vom ersten Gifhorn-Stream, Podcast Henke's Corner #72)
 const POLICE_TEXTS = ['POLIZEI GIFHORN', 'GUTE FAHRT, ADAM!', 'GIFHORN GRÜSST', 'BITTE LÄCHELN', 'FREQUENZEN LÖSCHEN!'];
+/** Zu einem Rahmen schreibt der Chat mit diesem Anteil etwas, das nur zu genau diesem passt (rahmenSpruch). */
+const RAHMEN_EIGEN = 0.6;
 // Rechts oben deckt der Innenspiegel aus Mini Adams Sicht ab etwa 17,8° rechts der Blickrichtung ab
 // (auf dem Handy hochkant endet dort fast schon das Bild): bis 16° steht Elsa frei in der Scheibe.
 const ELSA_VIEW = (16 * Math.PI) / 180;
@@ -724,6 +726,14 @@ export class EreignissePart {
   }
 
   // --- Ereignisse ------------------------------------------------------------------
+  /**
+   * Der Vorrat, aus dem der Chat zu einem Rahmen schreibt (RAHMEN): meist etwas zu genau diesem, sonst etwas zu Rahmen
+   * überhaupt. Elsa und der Kürbis sind keine Rahmen (nurEigen), „Schöner Rahmen 😂“ passt zu ihnen nie.
+   */
+  rahmenSpruch(r) {
+    return r.nurEigen || this.chatRnd() < RAHMEN_EIGEN ? CHAT[r.chat] : CHAT.rahmen;
+  }
+
   updateEvents(dt, camera) {
     const p = this.player;
     const T = this.T;
@@ -747,7 +757,7 @@ export class EreignissePart {
       this.donate(name, r.price, r.name, { label: 'Rahmen' });
       this.eco.cheer('funny');
       this.ui.rahmen(r, name);
-      this.later(2, () => this.chat(this.chatLine(CHAT.rahmen)));
+      this.later(2, () => this.chat(this.chatLine(this.rahmenSpruch(r))));
     }
 
     // Funkloch (mit Starlink gibt es keins)
