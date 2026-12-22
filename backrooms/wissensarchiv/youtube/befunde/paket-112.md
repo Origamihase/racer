@@ -1,6 +1,6 @@
 # Paket 112 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 42
 
-## Augsburg (Sauf-Tour mit Malte) | 2.11.17 | komplette Aufzeichnung (hVvaesQ4uh0, 2017-12-24, video)
+## Augsburg (Sauf-Tour mit Malte) | 2.11.17 | komplette Aufzeichnung (hVvaesQ4uh0, Stream 2017-11-02, hochgeladen 2017-12-24, video)
 https://youtu.be/hVvaesQ4uh0
 - [Fakt] 0:54:57 – Kleine Technikbeobachtung vom Gehweg: Auf Twitch kommt der Stream früher an als auf YouTube, „weil YouTube dekodiert noch, also encodiert“. (Whisper)
 - [Gag] 0:55:51 – Auf den Steinen am Weg sitzen abends Leute und trinken. Kommentar: „Aber trotzdem würde ich mich jetzt nicht hier um 20 Uhr hinsetzen und saufen.“ Gut 40 Minuten später stehen in der Bar die ersten Cocktails vor Adam und Malte (1:36:37), und das Video trägt am Ende die Sauf-Tour sogar im Titel. (Whisper)

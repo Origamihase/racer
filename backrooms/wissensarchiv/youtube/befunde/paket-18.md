@@ -1,6 +1,6 @@
 # Befunde Paket 18
 
-## Hamburg (Miniatur Wunderland und Elbphilharmonie) | 29.3.18 | Zusammenfassung (QuPqjF-hmGY, 2018-04-20, Zusammenfassung)
+## Hamburg (Miniatur Wunderland und Elbphilharmonie) | 29.3.18 | Zusammenfassung (QuPqjF-hmGY, Stream 2018-03-29, hochgeladen 2018-04-20, Zusammenfassung)
 https://youtu.be/QuPqjF-hmGY
 Kurzinhalt: Donnerstags-Stream aus Hamburg mit Gast Holger K. ("Lebemann"): Innenstadt, Petrikirche, Elbphilharmonie-Plaza, dann ausführliche Führung hinter die Kulissen des Miniatur Wunderlands mit Mitarbeiterin Nicole.
 - [Mechanik] 0:06 – Ort per Zuschauerabstimmung bestimmt; per Abstimmung kam auch "Lebemann Holger K." wieder mit dazu.
@@ -54,7 +54,7 @@ Kurzinhalt: Donnerstags-Stream aus Hamburg mit Gast Holger K. ("Lebemann"): Inne
 - [Idee] 2:03 – Brunnen/Durchsage-Rubrik "Unterhosenwitz des Tages" als wiederkehrende Sprachdurchsage.
 - [Idee] 14:22 – Spielmechanik "Entführt!": Mini-Figuren am Streckenrand verschwinden.
 
-## Nürnberg (Reichsparteitagsgelände mit Volksfest) | 5.4.18 | Zusammenfassung (DpMPMoUFoVY, 2018-04-22, Zusammenfassung)
+## Nürnberg (Reichsparteitagsgelände mit Volksfest) | 5.4.18 | Zusammenfassung (DpMPMoUFoVY, Stream 2018-04-05, hochgeladen 2018-04-22, Zusammenfassung)
 https://youtu.be/DpMPMoUFoVY
 Kurzinhalt: Adam mit Streamerkollege "Mystery Monster Jam" (Nürnberger) auf dem ehemaligen Reichsparteitagsgelände (historische Infos), danach Nürnberger Frühlingsvolksfest mit Pressesprecher, Achterbahn, Torwandschießen, Bäckerei und Schießbude.
 - [Begrüßung] 0:05 – „Hallo Party People“ (Standardbegrüßung).
@@ -86,7 +86,7 @@ Kurzinhalt: Adam mit Streamerkollege "Mystery Monster Jam" (Nürnberger) auf dem
 - [Fakt] 24:46 – Abmoderation: „bis nächsten Donnerstag“; "selbst aus der Pampa in Full HD".
 - [Idee] 14:00 – Fahrgeschäft/Achterbahn als Weltobjekt; Schießbuden-Minispiel mit lächerlich kleinem Preis.
 
-## Prora (Rügen) | 12.4.18 | komplette Aufzeichnung (GxoBgkmQ68M, 2018-05-01, komplette Aufzeichnung)
+## Prora (Rügen) | 12.4.18 | komplette Aufzeichnung (GxoBgkmQ68M, Stream 2018-04-12, hochgeladen 2018-05-01, komplette Aufzeichnung)
 https://youtu.be/GxoBgkmQ68M
 Kurzinhalt: Erkälteter Adam läuft vier Stunden fast menschenleer durch die KdF-Anlage Prora auf Rügen (teils sanierte, teils verfallene Blöcke, Strand, Jugendherberge), mit schwachem LTE trotz gebündelter Provider; Taschentuch-Wette, Cola-Automat, nächtliches "Hörspiel" im Dunkeln, Zug zurück nach Stralsund.
 - [Begrüßung] 0:22 – „Partypeople, herzlich willkommen aus Prora“; Standardsatz „ich bin jeden Donnerstag zwischen 18 und 22 Uhr immer da, wo ich hingeschickt werde“.
@@ -179,7 +179,7 @@ Kurzinhalt: Erkälteter Adam läuft vier Stunden fast menschenleer durch die KdF
 - [Idee] 2:39:02 – Cola-Automat als Weltobjekt (Orangen-Cola 1,50, Plastikflasche, Restgeld).
 - [Idee] 32:11 – Durchsage im Bahn-Stil „Dieser Zug fällt heute ersatzlos aus“ als Spiel-Durchsage.
 
-## Prora (Rügen) | 12.4.18 | Zusammenfassung (SEtlRc4L1Oo, 2018-05-01, Zusammenfassung)
+## Prora (Rügen) | 12.4.18 | Zusammenfassung (SEtlRc4L1Oo, Stream 2018-04-12, hochgeladen 2018-05-01, Zusammenfassung)
 https://youtu.be/SEtlRc4L1Oo
 Kurzinhalt: 15-Minuten-Zusammenfassung des Prora-Streams (siehe komplette Aufzeichnung GxoBgkmQ68M); Erzähler-Einblendungen ergänzen einige Fakten.
 - [Fakt] 0:14 – Erzähler: „Adam ist erkältet und auch so ist der Ton diesmal ausnahmsweise scheiße – eine Woche später war beides wieder in Ordnung.“
@@ -197,12 +197,12 @@ Kurzinhalt: 15-Minuten-Zusammenfassung des Prora-Streams (siehe komplette Aufzei
 - [Verabschiedung] 14:50 – „Vielen Dank, macht es gut und bis bald.“
 - [Gag] 15:06 – Outro: „Abonnieren und Druck auf die Glocke, um weitere Baracken-Streams zu sehen.“
 
-## Mainz | 19.4.18 | Zusammenfassung (aYZgTYqSG70, 2018-05-01, Zusammenfassung)
+## Mainz | 19.4.18 | Zusammenfassung (aYZgTYqSG70, Stream 2018-04-19, hochgeladen 2018-05-01, Zusammenfassung)
 https://youtu.be/aYZgTYqSG70
 Kurzinhalt: kein Transkript (nur Beschreibung vorhanden). Laut Prora-Stream wurde Mainz per Ortsabstimmung mit 52 Euro gewählt.
 - [Fakt] Beschreibung – Wiki-Artikel 19.04.2018_Mainz; Stream am 19.4.2018.
 
-## Palma de Mallorca | 30.8.18 | Zusammenfassung (yHwhxv_Gzxk, 2018-09-12, Zusammenfassung)
+## Palma de Mallorca | 30.8.18 | Zusammenfassung (yHwhxv_Gzxk, Stream 2018-08-30, hochgeladen 2018-09-12, Zusammenfassung)
 https://youtu.be/yHwhxv_Gzxk
 Kurzinhalt: Stadtführung durch Palma mit VIP-Stadtführer Michael (seit 8 Jahren): Almudaina-Palast, Kathedrale, Parc de la Mar, Eisdiele, Gerberviertel mit Eri, Pinchos-Bar, Born, Besuch beim Maler Adam (Namensvetter), La Llotja.
 - [Begrüßung] 0:05 – „Herzlich willkommen, SkylineTV Live diesmal aus Mallorca.“
@@ -245,7 +245,7 @@ Kurzinhalt: Stadtführung durch Palma mit VIP-Stadtführer Michael (seit 8 Jahre
 - [Idee] 7:45 – Schlumpfeis als Item / Eisdiele als Weltobjekt.
 - [Idee] 4:05 – Kostümfigur (Panda/Koala) als Passant, den Mini Adam umarmen kann.
 
-## Ahlen | 6.9.18 | Zusammenfassung (4hRfJtky5UQ, 2018-09-13, Zusammenfassung)
+## Ahlen | 6.9.18 | Zusammenfassung (4hRfJtky5UQ, Stream 2018-09-06, hochgeladen 2018-09-13, Zusammenfassung)
 https://youtu.be/4hRfJtky5UQ
 Kurzinhalt: Stream in Ahlen (Westfalen), gespendet von vier Leuten; einer der Spender ("Radikal", später "von der Seite radikal, von vorne lieb") zeigt seine Heimatstadt: Fußgängerzone, Gemeinschaftsbild-Aktion, Taxi-Panne, Late-Night-Shopping, Bar/Disco "ab 35", Schulgeschichten.
 - [Begrüßung] 0:05 – „…willkommen aus Ahlen“; gewonnen hatte das Ziel „bei mir zu Hause“, gespendet von vier verschiedenen Leuten. Adam schrieb alle vier an, nur einer meldete sich und zeigt jetzt sein Zuhause.
@@ -275,12 +275,12 @@ Kurzinhalt: Stream in Ahlen (Westfalen), gespendet von vier Leuten; einer der Sp
 - [Idee] 7:24 – Weltobjekt "Stromkasten der Woche" als sammelbares Objekt am Straßenrand.
 - [Idee] 2:41 – Gemeinschaftsbild, das Passanten im Spiel weitermalen.
 
-## meine EIGENE COMPUTERSTIMME programmiert und für euch nutzbar uiuiui (ds_lgZJZjbI, 2018-09-13, Video)
+## meine EIGENE COMPUTERSTIMME programmiert und für euch nutzbar uiuiui (ds_lgZJZjbI, hochgeladen 2018-09-13, Video)
 https://youtu.be/ds_lgZJZjbI
 Kurzinhalt: kein Transkript. Titel lässt auf eine von Adam selbst programmierte Computerstimme für Zuschauer-Durchsagen schließen (3:13 Min.).
 - [Mechanik] Titel – Adam hat eine eigene Computerstimme programmiert, die für die Zuschauer nutzbar ist (Durchsagen), offenbar ab dem Stream vom 13.9.2018 (2:14).
 
-## Deutscher Streamer lernt Englisch in New York City (Zusammenfassung New York) (TPQiP8jZ2Xo, 2020-01-28, Zusammenfassung)
+## Deutscher Streamer lernt Englisch in New York City (Zusammenfassung New York) (TPQiP8jZ2Xo, Stream 2019-03-14, hochgeladen 2020-01-28, Zusammenfassung)
 https://youtu.be/TPQiP8jZ2Xo
 Kurzinhalt: Zweiter Tag in New York: Adam bekommt von der Englischlehrerin Marion live Englischunterricht/Korrekturen, u. a. zu Zeitformen, Akzent, Bestellen; Untertitel (Übersetzung) von Zuschauern.
 - [Person] 0:18 – Marion, Englischlehrerin in New York; erstes Mal, dass Adam korrigiert wird.
@@ -301,7 +301,7 @@ Kurzinhalt: Zweiter Tag in New York: Adam bekommt von der Englischlehrerin Mario
 - [Fakt] Beschreibung – Ab 2020: "Überall LIVE, wo ihr mich hinschickt", VIP-/Premium-Mitgliedschaft mit exklusiven Streams und Making-of, offizielle Telegram-Gruppe, Kontakt bevorzugt per Telegram (Sprachnachrichten), Antwortzeit 24–144 Stunden; Untertitel von Zuschauern "asdfbla" und "Nils".
 - [Idee] 1:42 – Sprachdurchsage im Denglisch-Stil: „I'm visiting every Thursday another city.“
 
-## Katzencafé in München besucht - Wohlfühlen und Entspannung im veganen Katzentempel (QNVpx1TMaTo, 2020-02-18, Video)
+## Katzencafé in München besucht - Wohlfühlen und Entspannung im veganen Katzentempel (QNVpx1TMaTo, Stream 2019-03-28, hochgeladen 2020-02-18, Video)
 https://youtu.be/QNVpx1TMaTo
 Kurzinhalt: Adam besucht mit Malte das vegane Katzencafé "Katzentempel" in München (Türkenstraße, Maxvorstadt/Schwabing), Interview mit Inhaber Thomas.
 - [Ort] 0:00 – Café Katzentempel München, seit sieben Jahren, vegan; Inhaber Thomas mit Geschäftspartnerin Katrin; sechs Katzen aus dem Tierschutz (1:50); Türkenstraße (8:24).
@@ -321,7 +321,7 @@ Kurzinhalt: Adam besucht mit Malte das vegane Katzencafé "Katzentempel" in Mün
 - [Gag] 9:22 – Erzähler: „Einfach mal zwischen den Beinen lecken und sich nicht davon stören lassen, wenn andere komisch zuschauen – ein gutes Motto fürs Leben.“
 - [Idee] 5:02 – Katzen als NPCs, die Mini Adam den Platz verweigern.
 
-## Das letzte Mal auf dem Hamburger Dom vor Corona mit Holger Kreymeier (Stream-Zusammenfassung) (227lNZ6fpMk, 2020-05-20, Zusammenfassung)
+## Das letzte Mal auf dem Hamburger Dom vor Corona mit Holger Kreymeier (Stream-Zusammenfassung) (227lNZ6fpMk, Stream 2019-04-11, hochgeladen 2020-05-20, Zusammenfassung)
 https://youtu.be/227lNZ6fpMk
 Kurzinhalt: Adam mit Medienkritiker Holger (Kreymeier) im Winter in Hamburg: Planten un Blomen, dann Hamburger Dom (Volksfest) mit Basketball, Dosenwerfen, Losbude, Bowling, Qualm-Kugeln-Süßigkeit.
 - [Person] 0:07 – Holger Kreymeier, Medienkritiker, Zuschauer von Adams Kanal (vgl. "Lebemann Holger K." aus Hamburg 2018).
@@ -342,7 +342,7 @@ Kurzinhalt: Adam mit Medienkritiker Holger (Kreymeier) im Winter in Hamburg: Pla
 - [Fakt] Beschreibung – Spenden "für Corona-Überbrückung"; Titel: das letzte Mal auf dem Dom vor Corona.
 - [Idee] 3:41 – Jahrmarkt-Minispiele (Basketball, Dosenwerfen, Lose) mit Trostpreisen.
 
-## Ich sammel Müll am Strand auf! Unterwegs am Strand in Cuxhaven mit ehrenamtlichen Leuten (ZV_U3jVrPsA, 2020-05-23, Video)
+## Ich sammel Müll am Strand auf! Unterwegs am Strand in Cuxhaven mit ehrenamtlichen Leuten (ZV_U3jVrPsA, Stream 2020-01-02, hochgeladen 2020-05-23, Video)
 https://youtu.be/ZV_U3jVrPsA
 Kurzinhalt: Neujahr 2020 in Cuxhaven: Adam macht bei der Silvester-Cleanup-Aktion am Strand mit (Start an der Kugelbake), mit Frauke vom "Blauen Klassenzimmer".
 - [Fakt] 0:00 – Adam verbrachte Silvester 2019/20 in Cuxhaven: „in Frankfurt passiert mir zu viel kranke Scheiße“; streamte direkt am Donnerstag nach Silvester dort.
@@ -359,7 +359,7 @@ Kurzinhalt: Neujahr 2020 in Cuxhaven: Adam macht bei der Silvester-Cleanup-Aktio
 - [Fakt] 9:17 – Ein Fernsehteam war dabei; Adam machte einen separaten Clip über Manipulation in TV-Berichten.
 - [Idee] 0:40 – Sammelmechanik: Müll am Strand sammeln für 10 Cent pro Stück.
 
-## Zuschauerin will Adam abfüllen, wird aber selbst besoffen 🍹 Regensburg besucht (Y5QNyLM1Gxg, 2020-05-24, Zusammenfassung)
+## Zuschauerin will Adam abfüllen, wird aber selbst besoffen 🍹 Regensburg besucht (Y5QNyLM1Gxg, Stream 2019-04-04, hochgeladen 2020-05-24, Zusammenfassung)
 https://youtu.be/Y5QNyLM1Gxg
 Kurzinhalt: Vor-Corona-Stream in Regensburg: Zuschauerin "Banana Bambi" (die "Taubenlady") führt Adam auf eine Sauftour durch Regensburg; Dom, Briefmarken-Automat, Kulturlocation, Cocktailbars; Zuschauer bestimmen die Getränke.
 - [Gag] 0:01 – Erzähler: „Es gehört zur Tradition zu versuchen, Adam betrunken zu machen“ – schon Mystery Monster Jam (?) versuchte es und hatte dann selbst mit dem Alkohol zu kämpfen (Running Gag: wer Adam abfüllen will, wird selbst betrunken).
@@ -383,7 +383,7 @@ Kurzinhalt: Vor-Corona-Stream in Regensburg: Zuschauerin "Banana Bambi" (die "Ta
 - [Idee] 3:29 – Mechanik: Chat wählt Getränke, Kellner liest mit.
 - [Idee] 0:01 – Running Gag "Wer Adam abfüllen will, ist am Ende selbst betrunken" als Figurenverhalten.
 
-## Mysteriös! - Die Mystery-Aktion startet an vielen Samstagen dieser 2. Jahreshälfte 2020 (zgxmrvG9Q5Q, 2020-07-10, Ankündigung)
+## Mysteriös! - Die Mystery-Aktion startet an vielen Samstagen dieser 2. Jahreshälfte 2020 (zgxmrvG9Q5Q, hochgeladen 2020-07-10, Ankündigung)
 https://youtu.be/zgxmrvG9Q5Q
 Kurzinhalt: Ankündigungsvideo: Adam streamt seit Juni 2020 auf Twitch; neue "Mystery-Aktion": Pyjama-Samstagspartys, bei denen er alle zwei bis drei Wochen samstags um 23 Uhr an einem ungewöhnlichen, abgeriegelten Ort übernachtet.
 - [Fakt] 0:00 – Seit letztem Monat (Juni 2020) streamt Adam "aus Gründen" auf Twitch statt YouTube.
@@ -395,7 +395,7 @@ Kurzinhalt: Ankündigungsvideo: Adam streamt seit Juni 2020 auf Twitch; neue "My
 - [Gag] 1:56 – Abkürzungsversuch des Formatnamens „unglücklich abgekürzt“ → „krasse Orte, krasses Schlafen“ → „Adams Pyjama-Streams“ (2:15).
 - [Idee] 1:02 – Spielmodus "Pyjama-Stream": Übernachtungsort an verrücktem Platz finden.
 
-## 25€ Trinkgeld aus Versehen :( (ugOxsSvxKhU, 2020-07-25, Clip)
+## 25€ Trinkgeld aus Versehen :( (ugOxsSvxKhU, Stream 2019-04-04, hochgeladen 2020-07-25, Clip)
 https://youtu.be/ugOxsSvxKhU
 Kurzinhalt: Clip aus der Regensburger Kneipentour mit Taubenlady Banana Bambi: Die Begleiterin hatte schon bezahlt, Adam gibt dem Kellner zusätzlich 25 Euro, die als Trinkgeld verbucht werden.
 - [Begrüßung] 0:00 – „Na hallo Partypeople“; der Clip ist "als eine Art Warnung zu verstehen".
@@ -408,7 +408,7 @@ Kurzinhalt: Clip aus der Regensburger Kneipentour mit Taubenlady Banana Bambi: D
 - [Fakt] 5:35 – Wegen Corona keine Veranstaltungen, es geht ruhiger weiter; Termine auf der Homepage.
 - [Idee] 0:16 – Spielereignis "Doppelt bezahlt": Geld weg, Kellner jubelt.
 
-## YouTube Unvergessen (WEuggo31JQY, 2021-02-05, Ankündigung)
+## YouTube Unvergessen (WEuggo31JQY, hochgeladen 2021-02-05, Ankündigung)
 https://youtu.be/WEuggo31JQY
 Kurzinhalt: Kurzes Lebenszeichen auf YouTube: Adam streamt nur noch auf Twitch, hat einen Tesla zum Streaming-Tesla umgebaut, Rückblick 2020 und Ankündigung neuer Zusammenfassungen.
 - [Gag] 0:00 – Einstieg mit Computerstimme/Ansage „0 Uhr Prepaid aktivieren“, dann „Oh! Hallo! Lang nichts mehr los gewesen hier.“
@@ -421,7 +421,7 @@ Kurzinhalt: Kurzes Lebenszeichen auf YouTube: Adam streamt nur noch auf Twitch, 
 - [Gag] 1:50 – „Ich bin bereit – für eine geile gemeinsame Zeit voller Live-Erlebnisse. Lassen wir es knallen!“
 - [Idee] 0:20 – Intro-Durchsage „Streaming-Tesla bereit“ fürs Spiel.
 
-## Hinter den Kulissen eines riesigen Spielzeugladens in Gifhorn: Spielewelt Schütte besucht (9JF8gojHPeY, 2021-03-04, Video)
+## Hinter den Kulissen eines riesigen Spielzeugladens in Gifhorn: Spielewelt Schütte besucht (9JF8gojHPeY, Stream 2019-08-23, hochgeladen 2021-03-04, Video)
 https://youtu.be/9JF8gojHPeY
 Kurzinhalt: Vor-Corona-Stream in Gifhorn: Chef Udo von Ey führt Adam nach Geschäftsschluss durch die 2.200 m² große Spielewelt Schütte (seit 1864, fünfte Generation), Lager, Elternhaus, Café und Bio-Burger; Adam kauft ein ("üblicher Cringe beim Bezahlen").
 - [Ort] 0:00 – Spielewelt Schütte, Gifhorn (Herz der Stadt), Traditionsunternehmen seit 1864, ursprünglich Eisenwaren (3:37).
@@ -444,10 +444,10 @@ Kurzinhalt: Vor-Corona-Stream in Gifhorn: Chef Udo von Ey führt Adam nach Gesch
 - [Fakt] 15:28 – Aktionen: Verlosungstag für bis zu 500 Kinder, 800 gefüllte Nikolausstiefel; während Pandemie Abholstation.
 - [Idee] 0:58 – Spielzeugladen als Weltobjekt mit Wunschbox.
 
-## Restaurant-Betreiber in der Krise - Besuch auf der Burg Ronneburg (Gm4Esnbc5Uo, 2021-03-24, Video)
+## Restaurant-Betreiber in der Krise - Besuch auf der Burg Ronneburg (Gm4Esnbc5Uo, Stream 2021-02-20, hochgeladen 2021-03-24, Video)
 https://youtu.be/Gm4Esnbc5Uo
 Kurzinhalt: Im ferngesteuerten Stream-Auto wählten die Zuschauer die Ronneburg (30 km nordöstlich von Frankfurt) als Ziel; Betreiber Mario des Restaurants Café Ronneburg (Rittermenüs) zeigt die leeren Säle und erzählt von der Corona-Krise.
-- [Mechanik] 0:00 – Wagen, den die Zuschauer live fernsteuern können: die Zuschauer wählen das Zielfeld, diesmal Ronneburg (Vorläufer der Navi-Gebote im Spiel).
+- [Mechanik] 0:00 – Wagen, den die Zuschauer live fernsteuern können: „Die Wahl für das Ziel fällt diesmal auf die Ronneburg“ (Vorläufer der Navi-Gebote im Spiel).
 - [Ort] 0:00 – Burg Ronneburg, ca. 30 km nordöstlich von Frankfurt, von weitem sichtbar; erste urkundliche Erwähnung 1350 (8:09); Burgmuseum (Freundeskreis), Kirche, Standesamt.
 - [Gag] 0:17 – Adam versucht spontan reinzukommen, übersieht das „Geschlossen“-Schild rechts unten am Tor und nimmt sich offenbar selbst hoch: „Wir sind von der Presse. Wir hätten es wissen müssen.“ … „Ist doch logisch. Das steht doch geschlossen.“
 - [Person] 0:26 – Eine Zuschauerin kontaktiert ihren Bruder, der Zugang zur Burg hat – spontane Gelegenheit "weil wir live verbunden sind".
@@ -460,19 +460,19 @@ Kurzinhalt: Im ferngesteuerten Stream-Auto wählten die Zuschauer die Ronneburg 
 - [Fakt] 8:02 – Wirt fungiert oft als Mini-Sightseeing-Führer für Gäste.
 - [Idee] 0:00 – Navi-Ziel "Ronneburg" als Spiel-Zielort; "Geschlossen"-Schild-Gag.
 
-## Herzinfarkt durch Polizei?! Mann regt sich nicht | Stream aus Dresden (EuKB80FoAXM, 2021-05-17, Video)
+## Herzinfarkt durch Polizei?! Mann regt sich nicht | Stream aus Dresden (EuKB80FoAXM, Stream 2021-03-13, hochgeladen 2021-05-17, Video)
 https://youtu.be/EuKB80FoAXM
 Kurzinhalt: kein Transkript. Laut Beschreibung Beobachtung im Twitch-Stream vom 13.3.21 in Dresden bei einer nicht genehmigten Demonstration; ein älterer Herr wird von der Polizei weggetragen.
 - [Fakt] Beschreibung – Stream aus Dresden am 13.3.2021 [kein Gag, Politik/Gesundheit Dritter].
 
-## Der geheimnisvolle Opa aus Bilbao (Stream-Zusammenfassung) (9eRBuVq8yow, 2021-06-07, Zusammenfassung)
+## Der geheimnisvolle Opa aus Bilbao (Stream-Zusammenfassung) (9eRBuVq8yow, Stream 2019-05-09, hochgeladen 2021-06-07, Zusammenfassung)
 https://youtu.be/9eRBuVq8yow
 Kurzinhalt: kein Transkript. Laut Beschreibung: An einem verregneten Tag in Bilbao (vor Corona) wollte Adam einem Opa über die Brücke helfen, dann über die Straße, dann die nächste Straße entlang – es wollte nicht enden; der Chat rätselt, wohin der Mann will.
 - [Ort] Beschreibung – Bilbao (Spanien), verregnet, Brücke.
 - [Gag] Beschreibung – Endlos-Hilfe für einen Opa, der immer weiter will (Situationskomik; Privatperson nur neutral als Szene).
 - [Idee] Beschreibung – Eskort-Mission "Opa über die Brücke helfen", die nie endet.
 
-## Ich KAUFE die TEUERSTE MYSTERY BOX auf dem Hero Fest ! 💸😁 (x76mW1qgVns, 2023-10-23, Video)
+## Ich KAUFE die TEUERSTE MYSTERY BOX auf dem Hero Fest ! 💸😁 (x76mW1qgVns, Stream 2023-10-13/15, hochgeladen 2023-10-23, Video)
 https://youtu.be/x76mW1qgVns
 Kurzinhalt: Adam auf dem Hero Fest in Bern (Cosplay-/Gaming-Messe mit LAN-Party SwitzerLAN) mit Presseticket; Suche nach der teuersten Surprise Bag/Mystery Box, Lichtschwerter, Pikachu, Gaming-Bus, Tee-Geschenke, 3D-Druck-Stand, Essensschlange, Gespräch über Vegetarismus.
 - [Begrüßung] Beschreibung – „Hallo Partypeople!“; zweiter Kanal "Adams Zweitkanal".
@@ -520,15 +520,15 @@ Kurzinhalt: Adam auf dem Hero Fest in Bern (Cosplay-/Gaming-Messe mit LAN-Party 
 - [Idee] 1:55 – Lichtschwert-Cosplayer als Passant, Mini Adam spielt Sterbeszene.
 - [Idee] 7:16 – Mikrofon-Flip als Emote/Animation von Mini Adam.
 
-## So WITZIG kann eine Buchmesse sein?! 😂 Wir spielen 5 Jobs | Frankfurter Buchmesse (er_-avMUSic, 2023-11-01, Video)
+## So WITZIG kann eine Buchmesse sein?! 😂 Wir spielen 5 Jobs | Frankfurter Buchmesse (er_-avMUSic, Stream 2023-10-21, hochgeladen 2023-11-01, Video)
 https://youtu.be/er_-avMUSic
 Kurzinhalt: kein Transkript. Laut Beschreibung: Format "5 Jobs" (fünf Aufgaben in 90 Minuten) auf der Frankfurter Buchmesse 2023, Themen Neuerscheinungen und KI für Autoren.
-- [Begrüßung] Beschreibung – „Hallo Partypeople!“
+- [Begrüßung] Beschreibung – „Hallo Partypeople! Es ist wieder so weit, wir spielen nach langer Zeit wieder unser Format ‚5 Jobs‘“
 - [Mechanik] Beschreibung – Format "5 Jobs": fünf verschiedene Aufgaben innerhalb von 90 Minuten erledigen, nach langer Pause wieder gespielt.
 - [Ort] Beschreibung – Frankfurter Buchmesse 2023 (Adams Heimatstadt Frankfurt).
 - [Idee] Beschreibung – Spielmodus "5 Jobs in 90 Minuten" als Missionsmodus.
 
-## Ich ENTDECKE meine VERSTECKTEN TALENTE auf der FIBO! 😂🔥 (V0KkmYixWr0, 2026-04-26, Video)
+## Ich ENTDECKE meine VERSTECKTEN TALENTE auf der FIBO! 😂🔥 (V0KkmYixWr0, Stream 2026-04-19, hochgeladen 2026-04-26, Video)
 https://youtu.be/V0KkmYixWr0
 Kurzinhalt: Adam auf der Fitnessmesse FIBO 2026 (Köln): Massagestuhl, Bankdrücken, Wackel-Challenge, Polizei-Stand mit Einsatztraining, Tischtennis gegen KI, Springseil- und Hänge-Challenges, Grillen in Schokolade, Box-Automat, Gespräch mit Veganer Tobi, Goodie-Werfen, Laufband-Stand, Gorilla-Kostüm.
 - [Begrüßung] 0:00 – „Partypeople, herzlich willkommen zur FIBO“; Adam überlegte, „Fitness- und Flexmesse“ in den Titel zu schreiben.
@@ -575,7 +575,7 @@ Kurzinhalt: Adam auf der Fitnessmesse FIBO 2026 (Köln): Massagestuhl, Bankdrüc
 - [Idee] 28:49 – Laufband-Level "Laufband TV" mit Google-Maps-Strecke.
 - [Idee] 18:31 – Kaffee-Roboter als Weltobjekt, der ungefragt Kaffee macht.
 
-## Ich war MIT LIVESTREAM in der LIVE SHOW von JOKO & KLAAS! 😱😂 (ilYym2LFz14, 2026-04-28, Video)
+## Ich war MIT LIVESTREAM in der LIVE SHOW von JOKO & KLAAS! 😱😂 (ilYym2LFz14, Stream 2026-04-26, hochgeladen 2026-04-28, Video)
 https://youtu.be/ilYym2LFz14
 Kurzinhalt: Adam streamt live vom Set der ProSieben-Liveshow "Ein sehr gutes Quiz (mit hoher Gewinnsumme)" von Joko & Klaas (abgelegener Drehort, vermutlich Bröllin in Vorpommern); mit Hilfe von Knossi (Jens) wird er in der Werbepause ausgerufen, überreicht einen 25-Euro-Pokal und landet versehentlich in der Sendung.
 - [Gag] 0:16 – Pokal-Gravur: „Erfolgreicher und netter Auftritt beim Erfinder von IRL – Adam live auf Twitch“ (Adam bezeichnet sich augenzwinkernd als "Erfinder von IRL"); Pokal kostete 25 Euro (9:59) und geht kaputt (10:55) – „wie das Zepter bei Knossi Big Brother Edition“ (11:04).

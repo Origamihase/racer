@@ -1,12 +1,12 @@
 # Paket 81 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 12
 
-## Meine Karriere überdenken?! 🤔 Realtalk mit Anime Messe Besucher! 😅 (wRWwTjtKUaw, 2022-11-05, video)
+## Meine Karriere überdenken?! 🤔 Realtalk mit Anime Messe Besucher! 😅 (wRWwTjtKUaw, Stream 2022-10-21, hochgeladen 2022-11-05, video)
 https://youtu.be/wRWwTjtKUaw
 - [Gag] 17:21 – Adam will auf der Anime-Messe zum Dank ein Foto von sich verschenken, der Chat fragt sofort nach, welches: „Also sogar noch ein seriöses.“ (Whisper)
 - [Gag] 17:32 – Zwei Cosplayer zählen ihre Figuren auf (offenbar aus der Reihe Bungo Stray Dogs), Adam versteht kein Wort und rät sich durch: „Ich fühl mich schon fast wie in diesem Manga. Manga? Richtig?“ Antwort: „Oh, gut geraten.“ (Whisper)
 - [Gag] 17:59 – Am Karaoke-Stand erst eine Stunde Wartezeit, dann darf er doch vor und wird anmoderiert: „So, als nächstes haben wir für uns“ SkylineTV, offenbar mit dem Lied von „Mila Superstar“ (Whisper hört „Skylight TV“ und „Mila Sobosta“). (Whisper)
 
-## Lachflash in Tokio! Adam weint vor Lachen 😂 Japan Tag 1 (v5Zmh-mwekU, 2022-11-09, video)
+## Lachflash in Tokio! Adam weint vor Lachen 😂 Japan Tag 1 (v5Zmh-mwekU, Stream 2022-11-06, hochgeladen 2022-11-09, video)
 https://youtu.be/v5Zmh-mwekU
 - [Gag] 0:41 – Am Getränkeautomaten in Tokio fragt Adam „Was darf es denn sein?“, prompt bestellt sein Begleiter einen Kaffee: „Aber ich habe gerade den Chat gefragt, nicht dich.“ (Whisper)
 - [Gag] 0:49 – Abends in Tokio einen „Morningshot“-Kaffee trinken? Die Ausrede steht: „Wenn die wieder Stress machen, dann sagen wir, es ist deutscher Morgen.“ (Whisper)
@@ -22,7 +22,7 @@ https://youtu.be/v5Zmh-mwekU
 - [Gag] 17:32 – Nach der niederschmetternden Tempel-Weissagung (Reisen, Hochzeit, Arbeit: alles schlecht) Adams Fazit: „Jetzt schon mein Lieblingstempel.“ (Whisper)
 - [Gag] 18:09 – Den Unglückszettel soll man am Tempel an ein Gestell hängen; Adam spielt dabei den Imbissverkäufer: „Okay, Sie wollen also ein halbes Hähnchen? Ja, mache ich ihn fertig.“ … „Ey, wir schließen eigentlich auch gleich.“ (Whisper)
 
-## Street Tinder in Tokio! (inkl. Instagram) 😏 Japan Tag 3 (Nil9BlQVTTI, 2022-11-15, video)
+## Street Tinder in Tokio! (inkl. Instagram) 😏 Japan Tag 3 (Nil9BlQVTTI, Stream 2022-11-09, hochgeladen 2022-11-15, video)
 https://youtu.be/Nil9BlQVTTI
 - [Gag] 0:19 – Adam entdeckt sich im öffentlichen YouTube-Stream der Shibuya-Kreuzung und rechnet durch: „Das heißt, wenn ich jetzt Bubis zeige, dann fliegt der YouTube-Stream von dieser Shibuya-Kreuzung. Aber wir fliegen auch.“ (Whisper) [kein Gag]
 - [Gag] 1:20 – Knapp bei Rot über die Shibuya-Kreuzung gekommen, wendet sich Adam an die Zuschauer: „Ihr sitzt da zuhause in eurer Sofa-Ritze. Seid ihr reingerutscht?“ … „Da kamen Autos von links.“ (Whisper)
@@ -34,7 +34,7 @@ https://youtu.be/Nil9BlQVTTI
 - [Gag] 8:26 – Zu einem deutschen Kapselhotel-Gast: „Schläfst du auch im Kapselhotel oder hast du dich abgekapselt vom Kapselhotel“? (Whisper)
 - [Gag] 10:27 – Was gefällt Japanerinnen an Deutschland? „Bier“, Mercedes-Benz, Porsche. Adam will dafür die Straßenrennen aus „Tokyo Drift“ sehen und fragt nach den illegalen Rasern: 40 Minuten entfernt. (Whisper)
 
-## Reizüberflutung & Shoppingsucht in Japans größtem Kaufhaus! 🤯 Japan Tag 4 (qB0bojQho3Y, 2022-11-20, video)
+## Reizüberflutung & Shoppingsucht in Japans größtem Kaufhaus! 🤯 Japan Tag 4 (qB0bojQho3Y, Stream 2022-11-09, hochgeladen 2022-11-20, video)
 https://youtu.be/qB0bojQho3Y
 - [Gag] 0:16 – Der Händler auf dem Fischmarkt in Tokio steckt die Plastikverpackung noch in eine Plastiktüte: „Ja, ich wollte ihn stoppen, aber er wollte nicht. Er war völlig in seinem Element.“ Zum glühend heißen Automatengetränk: „Plastik riecht auch gut, wenn es so geschmolzen ist.“ (Whisper)
 - [Fakt] 2:00 – Für 200 Yen probiert Adam am Fischmarkt kandiertes Obst: außen „wie bei diesen Jahrmarkt-Obst-Teilen“, innen „sehr, sehr glubschig“ und mit wenig Geschmack. (Whisper)
@@ -47,7 +47,7 @@ https://youtu.be/qB0bojQho3Y
 - [Gag] 12:50 – Als „Lisa“ redet Adam den eingeschlafenen Zuschauern auch Vernünftiges in die Träume: „Jetzt mach endlich die Psychotherapie. Von morgen wachen dann alle auf und machen erstmal Termine.“ (Whisper) [kein Gag]
 - [Gag] 15:07 – Adam kauft Gebäck mit Tokio-Aufdruck und spielt das Verschenken daheim durch: „Oh, ich war in Tokio. Magst du ein Tokio Petit Chou?“ … „Ja, ja, das ist da ganz populär unter Händlern, die Touristen teure Sachen verkaufen wollen.“ (Whisper)
 
-## Des Vatikans verwiesen – Heilige Scheiße! 😱 | Rom Folge 1 (b2Pq4dgkSMg, 2022-12-02, video)
+## Des Vatikans verwiesen – Heilige Scheiße! 😱 | Rom Folge 1 (b2Pq4dgkSMg, Stream 2022-11-24, hochgeladen 2022-12-02, video)
 https://youtu.be/b2Pq4dgkSMg
 - [Gag] 0:52 – Die endlosen Stuhlreihen auf dem Petersplatz: „Ja, das gehört zur Arche, ne?“ Es sehe „nach einer typischen Noah-Lieferung aus“. (Whisper)
 - [Gag] 2:04 – Speisekarte im Flugzeug, „Onboard Delights“: „Aber die Frau ist ganz offensichtlich nicht im Flugzeug. Wie kann man so ein unpassendes Bild auswählen?“ Damit ist Adam der Appetit vergangen: „Hier wird nichts gegessen.“ (Whisper)
@@ -69,7 +69,7 @@ https://youtu.be/b2Pq4dgkSMg
 - [Gag] 17:44 – Vor dem Münzwurf in den Brunnen zeigt Adam seine SkylineTV-LIVE-Münze herum und bekommt den Wert genannt: „Das ist eine 0-Cent-Münze, oder?“ (Whisper)
 - [Gag] 19:32 – „Jetzt sind wir wirklich alle Stufen gegangen, die es hier in Rom gibt“, aber oben sind sie offenbar zu spät für den Sonnenuntergang. „Manchmal ist die Sonne nicht da.“ … „Also wir polieren das im Material ein bisschen auf.“ (Whisper)
 
-## Dreister McDonalds Betrug in Rom?! 🤔 | Rom Folge 2 (kfP-NFIRhgo, 2022-12-05, video)
+## Dreister McDonalds Betrug in Rom?! 🤔 | Rom Folge 2 (kfP-NFIRhgo, Stream 2022-11-24, hochgeladen 2022-12-05, video)
 https://youtu.be/kfP-NFIRhgo
 - [Gag] 0:00 – Auftakt mit Ausrede: Wer geht in Rom zu McDonald's? „Es ist nicht, wie es aussieht.“ … „Wir wollten einen Betrüger identifizieren und haben einen Storno-Test gemacht.“ (Whisper)
 - [Gag] 0:47 – Vor dem Apple Store in Rom fragt Adam, ob man wie bei Starbucks auch reindarf, ohne etwas zu kaufen: „Ich wollte ehrlich sein, ne? Weil es hätte nichts gebracht, wenn wir uns da gegenseitig angelogen hätten.“ (Whisper)
@@ -84,7 +84,7 @@ https://youtu.be/kfP-NFIRhgo
 - [Gag] 14:17 – Adam klagt einem Römer, dass es in der Straße keine Laternen gibt: „Feedback auch mit den Einwohnern teilen, dann können sie direkt was verändern. Bei härteren Themen einfach Sitzblockade machen.“ (Whisper)
 - [Gag] 14:33 – Hundebegegnung in Rom, Adam fragt auf Englisch: „Ist das ein Doggy-Dog?“ Es ist halb Wolf, halb Spinone Italiano. Fazit: „Okay, ist nicht ganz Doggy Dog, aber wir wissen jetzt, welche Rasse das ist.“ (Whisper)
 
-## Diese Reifenrutsche ist Lebensgefährlich! 😂 Weihnachtsmarkt Stream in Berlin 🎅 (rJJsTw6PGz8, 2022-12-07, video)
+## Diese Reifenrutsche ist Lebensgefährlich! 😂 Weihnachtsmarkt Stream in Berlin 🎅 (rJJsTw6PGz8, Stream 2022-11-19, hochgeladen 2022-12-07, video)
 https://youtu.be/rJJsTw6PGz8
 - [Gag] 1:13 – Vor dem Vapiano in Berlin wird demonstriert, Huki aus dem Chat klärt auf: „das ist keine Demo, die warten alle nur auf das Essen“ und würden langsam ungeduldig. (Whisper) [kein Gag]
 - [Gag] 2:49 – Vor der Reifenrutsche bittet Adam: „Hi, ich möchte möglichst sicher fahren.“ … „Und sehr langsam gerne, falls man das irgendwie beeinflussen kann.“ – „Nein.“ Sekunden später: „Oh, das ist viel zu schnell!“ (Whisper)
@@ -102,7 +102,7 @@ https://youtu.be/rJJsTw6PGz8
 - [Fakt] 18:09 – Adam schützt Unbeteiligte vor dem Chat: „Könnt ihr Leute in Ruhe lassen, die gerade nicht direkt im Stream involviert sind? Das ist super nett.“ (Whisper)
 - [Gag] 18:23 – Service in der Berliner Nudelbar: „Mein Chef meinte, ich sollte dich massieren für den besten Service, den du bekommen kannst.“ Ob sie das bei allen Gästen machen? „Bei besonderen Gästen schon.“ Adam erlaubt zehn Sekunden, nur für die Bilder. (Whisper)
 
-## Weltrekord im Autoscooter?! 😅 Motorshow Essen Folge 2 (Zjg-oUWHAnQ, 2022-12-12, video)
+## Weltrekord im Autoscooter?! 😅 Motorshow Essen Folge 2 (Zjg-oUWHAnQ, Stream 2022-12-04, hochgeladen 2022-12-12, video)
 https://youtu.be/Zjg-oUWHAnQ
 - [Gag] 1:20 – Auf der Essen Motor Show entdeckt Adam den Stand des TÜV: „Wir haben nämlich noch viele Fragen an den TÜV. Und die Hauptfrage ist, warum?“ (Whisper)
 - [Gag] 1:28 – Am Polizeistand für sicheres Tuning fehlt der Polizist: „Der ist gerade Sticker holen.“ Besucher werben so begeistert für die Kampagne, dass Adam sie für Personal hält. „Nein, wir sind einfach betrunken.“ (Whisper)
@@ -124,7 +124,7 @@ https://youtu.be/Zjg-oUWHAnQ
 - [Gag] 17:11 – Am Aufkleberstand hat der Chat einen Vorschlag für Adams E-Auto: „Dirty Diesel auf den Tesla, sagt der Chat.“ (Whisper)
 - [Gag] 17:59 – Nach einem schnellen Spiel gegen den Chef einer Tuningfirma aus Recklinghausen („Reparieren, tunen, alles“) fragt Adam: „Würdet ihr einen Massagesessel bei uns mal analysieren?“ (Whisper)
 
-## Dirty Talk mit Dialekt? 😏 Besinnlicher Weihnachtsmarkt in Österreich! 🇦🇹 (ynuKJTaPL-g, 2022-12-19, video)
+## Dirty Talk mit Dialekt? 😏 Besinnlicher Weihnachtsmarkt in Österreich! 🇦🇹 (ynuKJTaPL-g, Stream 2022-11-28, hochgeladen 2022-12-19, video)
 https://youtu.be/ynuKJTaPL-g
 - [Gag] 0:37 – Adam fragt sich, ob die Volkswagen-Sachen an einem Weihnachtsmarktstand offiziell sind, und stellt sich beim Verkäufer so vor: „Ich schaue gerade wegen Piraterie.“ (Whisper)
 - [Gag] 0:52 – Zu einem Artikel für Kinder: „Wer richtet seinem Kind so etwas an?“ Der Slogan sei „all I need is love, aber mit Liebe hat das wirklich nichts zu tun.“ (Whisper)
@@ -150,7 +150,7 @@ https://youtu.be/ynuKJTaPL-g
 - [Fakt] 14:46 – Adam wird auf der Straße „Ots“ angeboten und fragt nach: „Ist das 420-mäßig?“ – „Ja, 420-mäßig.“ – „den österreichischen Ausdruck, kenn ich dafür noch nicht.“ (Whisper) [kein Gag]
 - [Gag] 15:54 – Adam sieht gern Videos, „wo sich Katzen versehentlich aufs Maul legen“, als Ausgleich dafür, dass sie „Weihnachtsbäume komplett umstürzen“. Weil die Katzen selbst schuld seien, „kann mir dann keiner irgendwas vorwerfen“. (Whisper)
 
-## 7 vs. LAN! Dreamhack mit @TANZVERBOT und @quitelola_! 😂 Folge 1 (y5eaT0EBdb0, 2023-01-02, video)
+## 7 vs. LAN! Dreamhack mit @TANZVERBOT und @quitelola_! 😂 Folge 1 (y5eaT0EBdb0, Stream 2022-12-17, hochgeladen 2023-01-02, video)
 https://youtu.be/y5eaT0EBdb0
 - [Gag] 0:07 – Jemand will Adams Papier für ihn wegwerfen. Er wehrt ab: „Nein, warte mal. Jetzt geht's langsam zu weit mit diesem Influencer“-Reichweiten-Ding, „ich muss meinen Müll auch mal selbst“ wegbringen. (Whisper)
 - [Gag] 1:04 – Adam hält einen ferngesteuerten Drachen im Arm und redet mit ihm wie mit einem echten Tier: „Ich weiß, dass du mich vielleicht ein bisschen komisch findest.“ … „Du duftest neutral. Kannst du eigentlich auch Nein sagen?“ (Whisper)
@@ -167,7 +167,7 @@ https://youtu.be/y5eaT0EBdb0
 - [Gag] 13:28 – Geschicklichkeitsspiel auf der DreamHack: „System ausgedribbelt in wenigen Sekunden.“ Danach scheitert Adam ein ums andere Mal: „Okay, letztes Mal, allerletztes Mal.“ … „Chat, es ist nicht so einfach, wie es aussieht. Doch, ist es.“ Sein Fazit (14:58): „Und wichtig ist ja, dass ich vor jeder Runde denke, dass ich es gleich schaffe.“ (Whisper)
 - [Gag] 15:17 – Adam fragt den Chef des Spielestands: „Wie ist es so, Chef zu sein?“ – „Es ist schön, ja. Also mit ihm ist anstrengend, aber ansonsten ist es okay.“ – Adam: „Er ist ein sogenannter Schnacker?“ (Whisper)
 
-## Auf der LAN mit @TANZVERBOT und @quitelola_ | Dreamhack Folge 3 (j-thOAKXj7Y, 2023-01-14, video)
+## Auf der LAN mit @TANZVERBOT und @quitelola_ | Dreamhack Folge 3 (j-thOAKXj7Y, Stream 2022-12-18, hochgeladen 2023-01-14, video)
 https://youtu.be/j-thOAKXj7Y
 - [Gag] 0:40 – Adam hat für sein Meet & Greet keine Geschenke vorbereitet und bietet Fans sein gebrauchtes Harry-Potter-Quiz an: „Hier oben ist auch schon Schokolade.“ Überall seien Mikroben, „aber wenn man sie heiß“ auswäscht, „dann geht das“. (Whisper)
 - [Gag] 1:50 – Fans sagen, sie seien nur wegen Adam zur DreamHack gekommen. Statt sich zu freuen, will er ihnen offenbar das Eintrittsgeld zurückgeben: „Ihr hättet mich einfach am Eingang abfangen können oder sowas.“ … „Oh, du fängst an zu heulen, wenn du 50 Euro bekommst.“ (Whisper)
@@ -190,7 +190,7 @@ https://youtu.be/j-thOAKXj7Y
 - [Mechanik] 18:15 – 15 Subs von einem Zuschauer lösen einen Freestyle-Rap aus: „ich muss ganz kurz einen Freestyle machen, weil 15 Subs...“ – „Was heißt Freestyle?“ Adam rappt über die verschenkten Gummibärchen. Dieselbe Regel gilt eine Woche später im Gasthaus-Video (c75Xdy4OaVI, 29:19). (Whisper)
 - [Gag] 20:09 – Adam begrüßt den Moderator Knochen sofort mit Namen. Der fragt: „Wer sagt dir das? Sagt ihr das irgendwer?“ Adam: „Naja, der komplette Chat gerade. Mir wäre es bestimmt dann danach eingefallen.“ (Whisper)
 
-## Rosin bricht Sendung vorzeitig ab! 😱 Betreiber erzählen wie es wirklich war 😕 (c75Xdy4OaVI, 2023-01-17, video)
+## Rosin bricht Sendung vorzeitig ab! 😱 Betreiber erzählen wie es wirklich war 😕 (c75Xdy4OaVI, Stream 2023-01-08, hochgeladen 2023-01-17, video)
 https://youtu.be/c75Xdy4OaVI
 - [Fakt] 5:53 – Der Wirt trug beim Dreh ein T-Shirt mit der Aufschrift „bevor du fragst nein“. Er hatte es zum Geburtstag bekommen und zog es an dem Tag aus Frust an. (Whisper) [kein Gag]
 - [Fakt] 6:45 – Der Wirt über das Kochen vor der Kamera: Er macht Kartoffelplätzchen genau nach Ansage, dann heißt es „weg damit in die tonne“. In der Ansage hatten Mehl und Ei gefehlt, die Szene wird neu gedreht. (Whisper) [kein Gag]
@@ -204,7 +204,7 @@ https://youtu.be/c75Xdy4OaVI
 - [Gag] 30:40 – Am Tisch fällt das Wort „Zweitfrau“, gemeint ist eine langjährige Freundin des Wirts. Adam: „Man lebt ja in einer modernen Zeit.“ In zwei Jahren „hätten die Silberhochzeit, wenn sie geheiratet hätten“. Nun könnten alle, „die gerade irgendwie das Wasser verschüttet haben zu Hause“, aufatmen. (Whisper) [kein Gag]
 - [Gag] 32:14 – Adams Bilanz als Fernsehkritiker: „Wir haben sogar gemerkt, dass dieser Intercity rückwärts fährt. Nur, dass die Bahn nicht hier hält.“ Beim Anschauen der Sendung (0:31) hatte er die Bahnexperten im Chat gefragt, ob das Material rückwärts abgespielt wurde. (Whisper)
 
-## ÄLTESTER MCDONALDS der Welt mit @paulripke | #SkylineTV Classics (8JEVx0MEb7U, 2023-01-22, video)
+## ÄLTESTER MCDONALDS der Welt mit @paulripke | #SkylineTV Classics (8JEVx0MEb7U, Stream 2022-01-07, hochgeladen 2023-01-22, video)
 https://youtu.be/8JEVx0MEb7U
 - [Gag] 0:14 – Paul Ripke reicht Adam in Los Angeles einen Ingwer-Shot: „Damit wirst du jung, erfolgreich, reich und schön.“ Die Kamera geht nah ran, „damit ich echte Reaktionen von dir habe“. Ergebnis: „Du bist tatsächlich kurz vorm Kotzen, oder?“ (Whisper)
 - [Gag] 1:11 – Paul bietet Adam Kleidung aus seinem Laden an. Adam bescheiden: „Ja, ich will dir natürlich auch irgendwie entgegenkommen. Hast du denn so eine Art“ Ladenhüter? (Whisper)
@@ -222,7 +222,7 @@ https://youtu.be/8JEVx0MEb7U
 - [Gag] 14:22 – Im ältesten McDonald's der Welt: „Ja, seien wir mal ehrlich, McDonalds hat uns häufig nur einfach deswegen bekommen, weil nichts anderes offen ist.“ (Whisper) [kein Gag]
 - [Fakt] 14:31 – Adam über das Maskottchen: „Ja, dieser Clown, ich weiß nicht, mit dem konnte ich mich noch nie so richtig befreunden.“ Vorher warb ein Koch mit einem Burger als Kopf. (Whisper) [kein Gag]
 
-## Männlichkeit durch Schärfe?! 💪😅 Auf dem Currywurstfestival Neuwied! 😋 (uy5tdNgHiFw, 2023-02-05, video)
+## Männlichkeit durch Schärfe?! 💪😅 Auf dem Currywurstfestival Neuwied! 😋 (uy5tdNgHiFw, Stream 2023-01-28, hochgeladen 2023-02-05, video)
 https://youtu.be/uy5tdNgHiFw
 - [Gag] 0:36 – Ein Passant auf dem Currywurstfestival erkennt in Adam offenbar Knossis Sidekick und vermisst die andere Hälfte: „Seid ihr nicht zusammengewachsen?“ (Whisper)
 - [Gag] 1:16 – Adam fragt Besucher nach ihrer Currywurst, sie heißt „Flower Power“. „Das klingt aber auch ein bisschen vegetarisch.“ – „Nein. Es waren essbare Blüten drauf.“ (Whisper)
@@ -236,7 +236,7 @@ https://youtu.be/uy5tdNgHiFw
 - [Gag] 10:28 – Adam über seine Angewohnheit beim Plaudern: „Das Allercoolste ist immer, das mache ich immer versehentlich, sich einfach hier mitten im Weg zu stellen, sodass jetzt alle anderen draußen rum müssen.“ Sein Gegenüber: „Ich mache es extra.“ (Whisper)
 - [Person] 10:38 – Die Leute, die Adam offenbar gerade im Internet nachschlagen, sind die Veranstalter vom Neuwieder Stadtmarketing. Sie waren dem Kamerateam gefolgt: „Und haben eben gesagt, was laufen die hier mit Kamera um. Da laufen wir mal hinterher.“ (Whisper)
 
-## NERD aus "Beauty & the Nerd" INTERVIEWED! (Pro7) 🤓 Cosplay Messe Mag C in Erfurt | Folge 1 (TRqT3vSdwxg, 2023-02-12, video)
+## NERD aus "Beauty & the Nerd" INTERVIEWED! (Pro7) 🤓 Cosplay Messe Mag C in Erfurt | Folge 1 (TRqT3vSdwxg, Stream 2023-02-05, hochgeladen 2023-02-12, video)
 https://youtu.be/TRqT3vSdwxg
 - [Gag] 1:11 – Ein Messebesucher will noch „ein Schwert“ kaufen, die Begleitung ist dagegen: „Er hat schon ein ganzes Zimmer voller Lego.“ Adam: „Ein Schwertverbot hat eingesetzt?“ Selbst kauft die Begleitung offenbar nur Kompaktes, davon aber viel: „Wahrscheinlich kommst du vom Volumen am Ende an ein Schwert auch ran.“ (Whisper)
 - [Gag] 1:52 – Passanten auf der Messe wollen wissen, wer da filmt: „Twitch, du gehst in Fortnite?“ – „Ah, leider nicht.“ – „Schade.“ Adam hinterher: „Ich glaube, das waren sogenannte E-Sportler.“ (Whisper)
@@ -249,7 +249,7 @@ https://youtu.be/TRqT3vSdwxg
 - [Gag] 8:23 – Der Kandidat verteidigt das Reality-TV: Es sei nicht alles gestellt, „Die Leute sind wirklich so dumm.“ Adam: „Ich wünschte auch manchmal, es wäre fake. Dann würde ich mir erklären lassen können, wieso sowas zustande kommt.“ (Whisper)
 - [Gag] 11:18 – Abschied von einem Cosplayer im Dino-Kostüm: „Verabschiedet man sich, indem man die Stirn gegeneinander hält hier?“ – „Nur für dich.“ Dann: „Kopfnuss. Aua!“ (Whisper)
 
-## Ich nehme einmal alles! 😅 Der Chat entscheidet was ich kaufe 😵‍💫 (11-kviu62hQ, 2023-02-20, video)
+## Ich nehme einmal alles! 😅 Der Chat entscheidet was ich kaufe 😵‍💫 (11-kviu62hQ, Stream 2023-02-12, hochgeladen 2023-02-20, video)
 https://youtu.be/11-kviu62hQ
 - [Gag] 0:53 – Adam erklärt das Thema der Haus- und Gartenmesse: „Eigentlich geht es hier um alles, was in einem Haus stattfindet. Außer was im Technik- und Gaming-Raum stattfindet.“ (Whisper)
 - [Gag] 2:35 – Adam entdeckt einen mit Müll vollgestellten Tisch und erklärt sich die Geschichte dahinter: „okay, wir dekorieren das ganz, ganz schön mit einem Blümchen. Die Leute haben gesehen, es gibt kein Mülleimer, okay, wir improvisieren, stellen einfach die Tische voll“. Trost: „ist doch lieb gemeint“. (Whisper)
@@ -269,7 +269,7 @@ https://youtu.be/11-kviu62hQ
 - [Gag] 20:04 – Beim Laden im Transporter wird Adam charmant: „Das ist doch wirklich ein schöner Bus, ne? Darf ich dir in diesem Bus meine Kronkorkensammlung zeigen?“ – „Ja, bitte.“ (Whisper)
 - [Gag] 21:19 – Nach der langen Powerbank-Suche sagt Adam das Ende voraus: Sobald der Stream aus ist, „aber paar Meter weiter finde ich den Stand mit den besten Powerbanks“. (Whisper)
 
-## ESKALATION beim Kölner KARNEVAL!🤣Zwischen Feierwut, Kultur & Politik🥳 (pCal9GzbbYg, 2023-02-22, video)
+## ESKALATION beim Kölner KARNEVAL!🤣Zwischen Feierwut, Kultur & Politik🥳 (pCal9GzbbYg, Stream 2023-02-19, hochgeladen 2023-02-22, video)
 https://youtu.be/pCal9GzbbYg
 - [Gag] 0:09 – Adam beschreibt den Kölner Umzug der Schulen im Zeugnisdeutsch: „Entsprechend ist es jetzt mit sehr stets bemühten Kulissenaufbauten verbunden, aber eigentlich ganz sympathisch.“ (Whisper)
 - [Gag] 2:19 – Adam staunt, dass man auch kleine Kinder zum Karneval mitnimmt: „Die letzten Male waren wir immer eher abends da und das war ein reines Besoffski-Fest.“ (Whisper)

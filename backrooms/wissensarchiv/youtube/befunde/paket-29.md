@@ -1,6 +1,6 @@
 # Befunde Paket 29
 
-## Landshuter Tribünenfest | 13.7.17 | Highlights (zpNCJGnCemE, 2017-07-25, video, 20:00)
+## Landshuter Tribünenfest | 13.7.17 | Highlights (zpNCJGnCemE, Stream 2017-07-13, hochgeladen 2017-07-25, video, 20:00)
 https://youtu.be/zpNCJGnCemE
 Kurzinhalt: Englisch untertitelte Highlights des Donnerstags-Streams in Landshut während der "Landshuter Hochzeit" (Tribünenfest). Adam zieht mit dem 26-jährigen Guide Max und einer Zuschauer-Geschenkbox durch Altstadt und Isarufer, verschenkt Sachen, mixt Kirsch-Banane, Konfetti-Eskalation, Spendenbrief von Chris.
 - [Mechanik] 0:05 – Adam wurde per Abstimmung nach Landshut „geschickt“ (Abstimmung auf skylinetv.live in der Woche davor, 6:03).
@@ -54,7 +54,7 @@ Kurzinhalt: Englisch untertitelte Highlights des Donnerstags-Streams in Landshut
 - [Idee] Durchsage „Hey Partypeople, pünktlich wie immer!“ als Startdurchsage; Weltobjekt „höchster Backsteinturm der Welt“; Minispiel „Kirsch-Banane mixen“.
 - [Idee] Chatzeile „Er hat kein Netz, aber wir streamen in HD!“
 
-## Heide-Park und eigene Spielhölle in Soltau | 20.7.17 | Zusammenfassung (7hCendUFLXc, 2017-07-29, video, 23:21)
+## Heide-Park und eigene Spielhölle in Soltau | 20.7.17 | Zusammenfassung (7hCendUFLXc, Stream 2017-07-20, hochgeladen 2017-07-29, video, 23:21)
 https://youtu.be/7hCendUFLXc
 Kurzinhalt: Abstimmung fiel auf den Heide-Park Soltau, der eine Drehgenehmigung absagte; Adam filmt trotzdem „illegal“ die letzte Stunde bis Parkschluss um 19 Uhr, wird hinauskomplimentiert. Danach mietet er eine Spielhalle („Heidewitzka“) und spielt mit Gast CF zehn Spiele gegeneinander; Verlierer CF isst einen scharfen Chili-Keks.
 - [Gag] 0:05 – „Willkommen live auf SkylineTV Live, um 18 Uhr wie immer pünktlich am Donnerstagabend, ich geh dahin, wo ihr mich hinschickt.“
@@ -95,7 +95,7 @@ Kurzinhalt: Abstimmung fiel auf den Heide-Park Soltau, der eine Drehgenehmigung 
 - [Idee] Spielmechanik „Parkschluss-Countdown“: Fahrer muss vor 19 Uhr den Ausgang finden; Durchsage „Sie schließen! Alle raus, wir müssen durchwischen!“
 - [Idee] Weltobjekt Pappkartonhaufen, in den Mini-Adam springen kann; Chatzeile „falsche Bude“.
 
-## Landshuter Tribünenfest | 13.7.17 | Aufzeichnung (XPobwL75B_Q, 2017-07-25, video, 4:12:34)
+## Landshuter Tribünenfest | 13.7.17 | Aufzeichnung (XPobwL75B_Q, Stream 2017-07-13, hochgeladen 2017-07-25, video, 4:12:34)
 https://youtu.be/XPobwL75B_Q
 Kurzinhalt: Komplette Aufzeichnung des Donnerstags-Streams aus Landshut während der Landshuter Hochzeit (Tribünenfest). Adam mit Guide Max (26), Markus an der Kamera, CF in der Regie, Christine als Chat-Moderatorin; Geschenkbox von Polarstorm/Julia & Co. wird an Isar/Mühleninsel und Tribünen „abgearbeitet“ (Böller, Kiba-Date, magischer Sand, Hüpfknete, Angelspiel am Brunnen, Konfetti, Wunderkerzen), zwei BrunnenTV-Takes, Rucksack-Ausräumen, Städte-Spendenschlacht (Heide-Park Soltau vs. St. Peter-Ording vs. Warschau/Düsseldorf), lange Gespräche über Zeugen Jehovas und Speed-Dating.
 - [Gag] 0:21 – Begrüßung „Hey Party People, pünktlich wie immer, willkommen heute aus Landshut“; dachte erst, es heiße „Land Rut“, schlug im Diercke-Weltatlas vom Erdkundekurs 1996 nach (0:29).

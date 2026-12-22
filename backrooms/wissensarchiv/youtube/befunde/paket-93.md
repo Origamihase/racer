@@ -1,6 +1,6 @@
 # Paket 93 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 24
 
-## Mein PRAKTIKUM als KASSIERER im SUPERMARKT! 😂💀 (1id6oxNrd5k, 2026-03-19, video)
+## Mein PRAKTIKUM als KASSIERER im SUPERMARKT! 😂💀 (1id6oxNrd5k, Stream 2026-02-23, hochgeladen 2026-03-19, video)
 https://youtu.be/1id6oxNrd5k
 - [Gag] 0:12 – Adam lobt an der Kasse: „Sie haben schöne Warentrenner. Moment, welche Ware hat das jetzt getrennt?“ Dann begrüßt er den Marktchef wie überrascht und verrät im selben Satz den Schnitt: „Hey, wir kennen uns doch. … Als hätten wir uns eben nicht schon gesehen.“ (Whisper)
 - [Gag] 1:36 – Fachsimpelei über lose Lindor-Kugeln: Wird immer nachgeschüttet, weiß keiner, wie alt die unterste ist. „Aber wer nimmt die letzte Kugel mit, weil jeder denkt, das ist die letzte Kugel.“ Den Fachbegriff gibt es gleich dazu: „Das ist das sogenannte Lindt-russische Roulette.“ (Whisper)
@@ -18,7 +18,7 @@ https://youtu.be/1id6oxNrd5k
 - [Gag] 20:28 – Der Marktchef will falsch abgelegte Ware sofort wegräumen, solange der Kunde noch in der Nähe ist. Heraus kommt: „die Person noch wegsammeln“. – „Ja, Personen raussammeln oder so.“ (Whisper)
 - [Fakt] 21:26 – Mit so viel Andrang an der Kasse hatte Adam nicht gerechnet: „ich habe nicht gedacht, dass das Abkassieren dann doch so lange Content bietet“. Er hatte mit drei Jugendlichen gerechnet, „Und es kamen immer neue Leute.“ Deshalb fiel das geplante Picknick aus. (Whisper)
 
-## Ich ENTDECKE meine VERSTECKTEN TALENTE auf der FIBO! 😂🔥 (V0KkmYixWr0, 2026-04-26, video)
+## Ich ENTDECKE meine VERSTECKTEN TALENTE auf der FIBO! 😂🔥 (V0KkmYixWr0, Stream 2026-04-19, hochgeladen 2026-04-26, video)
 https://youtu.be/V0KkmYixWr0
 - [Gag] 2:43 – Bei der Wackel-Challenge sucht Adam den leichten Ausweg: „Darf ich jetzt Seite wechseln zwischendurch?“ Darf er nicht: „Du ziehst durch.“ Nächste Ausrede: „Aber ich habe versehentlich zu weit weg Abstand gewählt.“ Prognose: „Morgen Muskelkater auf einer Seite.“ (Whisper)
 - [Gag] 4:44 – Adam kämpft am Polizeistand mit seinem selbst erradelten Smoothie: „Ich will grundsätzlich bei der Polizei eigentlich mal austrinken.“ Als Polizist mit seinem schlechten Personengedächtnis sieht er schwarz: „Und dann komme ich immer mit anderen Leuten zur Wache und die schütteln den Kopf“. (Whisper)
@@ -44,7 +44,7 @@ https://youtu.be/V0KkmYixWr0
 - [Gag] 32:14 – Adam schaut beim Kampfsport zu und sorgt sich um den Hausfrieden: „Aber hat man denn schon vorher versucht, das zu schlichten? Also hätte man das mit Worten nicht regeln können?“ Als die Kämpfer sich verkeilen, freut er sich über die „Kuddelphase“: „Ich glaube, Schiri muss das wieder entkeilen.“ (Whisper)
 - [Gag] 34:16 – Zur geschenkten Tüte mit Muskelshirts gibt es vom Stand einen frommen Wunsch: „Ich hoffe, du fängst den Sport an.“ Adam nimmt es sportlich: „Ja, es ist eine gute Motivation.“ (Whisper)
 
-## Ich war MIT LIVESTREAM in der LIVE SHOW von JOKO & KLAAS! 😱😂 (ilYym2LFz14, 2026-04-28, video)
+## Ich war MIT LIVESTREAM in der LIVE SHOW von JOKO & KLAAS! 😱😂 (ilYym2LFz14, Stream 2026-04-26, hochgeladen 2026-04-28, video)
 https://youtu.be/ilYym2LFz14
 - [Gag] 1:31 – Am Set von Joko und Klaas gibt ein Fernseher den Geist auf, Adam würdigt ihn: „Aber geil, auch wie der Fernseher trotzdem noch so aus Kulanz den letzten Frame angezeigt hat.“ Joko schaut derweil „leicht desorientiert durch die Gegend“, Adam deutet das für sich: „Ich glaube, der hat jetzt komplett Bock auf so einen Twitch-Streamer.“ (Whisper)
 - [Gag] 2:51 – Adam will seinen Pokal überreichen und fliegt erst einmal raus: „Sie müssen bitte hier aus den inneren Circle raus.“ Krisensitzung mit dem Chat: „wir brauchen eine andere Strategie. Aber reinschreien ist nicht die Lösung, oder Clemens?“ Dabei hat er auch noch „Stress, dass wir jederzeit als Kandidat da vorne stehen würden“. (Whisper)
@@ -64,7 +64,7 @@ https://youtu.be/ilYym2LFz14
 - [Gag] 16:00 – Klaas überlegt, woher er Adam kennt. Adam schmeichelt, er verfolge Twitch sicher so sehr, dass er jeden kenne. Klaas gibt es zurück: „Bei Twitch-Fragen komme ich zukünftig auf dich zu, weil ich das Gefühl habe, du bist schon überall aufgekreuzt.“ Ob Adam „Off-Stream oder on-Stream“ bleibe? „Beides.“ (Whisper)
 - [Gag] 19:56 – Bilanz nach dem ungeplanten Auftritt in der Primetime: „ich glaub die Kameraführung war gerade komplett im Arsch. Aber zur Not hab ich das ProSieben-Footage.“ (Whisper)
 
-## FESTIVAL & CAMPING auf dem DEICHBRAND 2026! 😎😂 (CP-taJM775s, 2026-08-01, video)
+## FESTIVAL & CAMPING auf dem DEICHBRAND 2026! 😎😂 (CP-taJM775s, Stream 2026-07-18, hochgeladen 2026-08-01, video)
 https://youtu.be/CP-taJM775s
 - [Gag] 1:25 – Ein Festivalgast ist „ausgetanzt“ und will früher heim. Adam lockt: „Okay, ein Hunni, wenn du bleibst.“ – „Okay.“ – „Nein! Au, nein!“ (Whisper)
 - [Gag] 1:57 – Ein Besucher zeigt seinen Snapchat-Rekord: „Das sind jetzt 3035 Tage“ mit derselben Person, der Kontakt heißt „Mama“. Es soll seine Sugar-Mami sein, Adam fragt lieber nach: „Sugar-Mami ist ja nicht die eigene leibliche, ne?“ (Whisper) [kein Gag]
@@ -89,7 +89,7 @@ https://youtu.be/CP-taJM775s
 - [Gag] 33:34 – Den Backflip, für den Adam nur bei Erfolg verantwortlich sein will, macht ein Besucher „komplett nüchtern“. Er geht offenbar auf den Kopf. Adam tröstet: „Wirklich alles gut. Du bist immer noch nüchtern und bei dir ist alles gut.“ (Whisper)
 - [Gag] 34:34 – Adam verzieht offenbar das Gesicht bei der „Restetag“-Bowle aus allem, was das Camp noch an Alkohol hatte. Die Gastgeber beruhigen: „Nein, der guckt schlimmer als es sein müsste. … Nein, das ist ein kleines Frühstücksgetränk.“ – „Aber auch abends geht das, ne?“ – „Ja, geht auch abends.“ (Whisper)
 
-## Das VERRÜCKTESTE DIY & HANDWERKER FESTIVAL Deutschlands! 😱 (a385DXrIq7c, 2026-08-22, video)
+## Das VERRÜCKTESTE DIY & HANDWERKER FESTIVAL Deutschlands! 😱 (a385DXrIq7c, Stream 2026-08-08, hochgeladen 2026-08-22, video)
 https://youtu.be/a385DXrIq7c
 - [Gag] 0:49 – Ernstfall auf dem Macherfestival: „Bier ist alle.“ – „Bier ist alle?“ – „Ja, gestern Abend.“ Adam: „Das ist ja dann eines der größten Katastrophen, die passiert sein können eigentlich bei der Planung.“ (Whisper)
 - [Person] 0:57 – Die Leute vom Photovoltaik-Stand haben offenbar die YouTuber von den Real Life Guys auf Skiern hinter ihr 27.000-Watt-Bike gehängt „und haben die Jungs einmal über den Acker gezogen mit 70“. (Whisper)
@@ -105,7 +105,7 @@ https://youtu.be/a385DXrIq7c
 - [Gag] 23:39 – Nach der Bobby-Car-Abfahrt voller „zu schnell“-Schreie tut Adam unten cool: „War doch nicht so schlimm, aber ich hatte schon Respekt.“ Von der Strecke kommt: „Junge, was war das denn für ein Geheule?“ (Whisper)
 - [Gag] 24:33 – Andere sollen Adams Bobby-Car-Strecke in fünf Sekunden geschafft haben, er brauchte 26,42. „Oh, für mich war das schnell. Also das hätte ich gern gesehen, die das mit fünf Sekunden geschafft haben.“ Die müssten ja durchgeflogen sein. (Whisper)
 
-## Von POLIZEI auf GAMESCOM festgenommen?! 😂 Gamescom 2026 (XL5q5dJOJY8, 2026-08-31, video)
+## Von POLIZEI auf GAMESCOM festgenommen?! 😂 Gamescom 2026 (XL5q5dJOJY8, Stream 2026-08-28/30, hochgeladen 2026-08-31, video)
 https://youtu.be/XL5q5dJOJY8
 - [Fakt] 1:35 – Bei „Wer wird Millionär“ war für Adam schon der Stuhl das Ziel: „Also erstmal da auf den Stuhl zu kommen, das ist eigentlich die wahre Challenge. Das war mein Ziel.“ Zum „ellenlangen Casting“ schweigt er: „Da darf ich leider nicht drauf eingehen.“ (Whisper)
 - [Gag] 1:39 – Adam begrüßt Leon wie einen Fremden: „Haben wir uns schon mal gesehen? Warum guckst du dann so?“ – „Karneval.“ – „Oh nein, Abbruch wieder. Wir müssen komplett neu drehen jetzt.“ Im zweiten Anlauf „direkt erkannt“, doch nun fehlt das nächste Detail, also noch einmal: „Hochschule Kempten, Mensch, Leon, Karneval, du hast mir doch die Bilder geschickt vom Big Brother Container.“ (Whisper)
@@ -126,7 +126,7 @@ https://youtu.be/XL5q5dJOJY8
 - [Fakt] 24:29 – Hinter dem Spurensicherungs-Spiel auf der Gamescom steckt eine „Kooperation vom Landeskriminalamt Mainz mit Binary Impact“. Die Entwickler durften in die echten Labore: „wir haben sie überall reingelassen“. (Whisper)
 - [Gag] 25:29 – Beim Ausprobieren einer digitalen Spraydose auf der Gamescom verrät sich ein „alter HipHopper“. Nachfrage: „Hand aufs Herz. Wie viele Tags in Hamburg an irgendwelchen Wänden sind von dir?“ – „Nein, keine. Ich bin verjährt.“ (Whisper)
 
-## Alle HALLEN, alle STÄNDE: Das war die GAMESCOM 2026! 😱 (bRmQVkJgmsk, 2026-09-02, video)
+## Alle HALLEN, alle STÄNDE: Das war die GAMESCOM 2026! 😱 (bRmQVkJgmsk, Stream 2026-08-28/30, hochgeladen 2026-09-02, video)
 https://youtu.be/bRmQVkJgmsk
 - [Gag] 0:40 – Adam wundert sich über Streamer, die auf der Messe in einem aufgebauten Setup senden: „warum streamen sie dann hier. Weil die können doch auch zu Hause streamen“. Für seine Idee, dort OBS zu öffnen und alle auf SkylineTV zu übertragen, rechnet er schon die Strafe durch, schließlich sei man nicht auf der TwitchCon: „Das heißt, ich würde jetzt nicht für zwei Wochen gebannt werden, sondern vielleicht für eine kurze Zeit.“ (Whisper)
 - [Person] 2:49 – Am Retro-Stand sagt jemand beiläufig: „ich mache die Musik dafür. Oder habe die damals gemacht.“ Adam: „Warte mal, du bist derjenige, der damals bei diesen Spielen die original Musik gemacht hat?“ Es ist Chris Hülsbeck, der gerade wieder Musik für ein neues Amiga-Spiel gemacht hat. Adams Verbeugung: „Du hast etwas geschaffen, was in Millionen Haushalten Einzug gefunden hat.“ (Whisper)

@@ -1,6 +1,6 @@
 # Paket 110 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 40
 
-## Unwetter-Ersatzstream (Osthessen) | 5.10.17 | komplette Aufzeichnung (9gUbPeF9DaI, 2017-11-08, live)
+## Unwetter-Ersatzstream (Osthessen) | 5.10.17 | komplette Aufzeichnung (9gUbPeF9DaI, Stream 2017-10-05, hochgeladen 2017-11-08, live)
 https://youtu.be/9gUbPeF9DaI
 - [Gag] 3:47:40 – Adam will beim Talken nebenbei malen und ist von seinen Fingerfarben entsetzt: „warum ist das flüssig“, fragt er, „ich habe das aufgemacht das war eine einzige suppe“. (Whisper)
 - [Gag] 3:49:04 – Malte hält die vorige Anruferin (Tinschi) für Shakegirl. Adam hat den Gegenbeweis: „Weil die hätte nämlich noch parallel in Twitch gestreamt, wenn sie das gewesen wäre“. (Whisper)
@@ -15,7 +15,7 @@ https://youtu.be/9gUbPeF9DaI
 - [Gag] 4:26:27 – In der Dankesrunde vergisst Adam auch sich selbst nicht: „Danke, Adam Wolke, für die Kamera, dass er doch noch so spontan den Stream gemacht hat“. Dann dankt er dem Sportpark, in dem er eine Halle gemietet hatte, und sieht nach, ob von dort endlich eine Antwort kam: „Nein, habe ich nicht.“ (Whisper)
 - [Gag] 4:28:02 – Adam ist schon beim „Tschüss“, da rutscht ihm ein „Scheiße“ heraus: Er hat vergessen, Steffen und seinem Team zu danken, die die Stream-Seite hosten. Große Hoffnung hat er nicht mehr: „Ich glaub, da schaut auch keiner mehr von denen zu“. (Whisper)
 
-## 19.10.17 - Endlich Donnerstag - von euch gewünschtes Talk-Format als Abwechslung zwischendurch (uBEI3SSfbCA, 2017-12-02, live)
+## 19.10.17 - Endlich Donnerstag - von euch gewünschtes Talk-Format als Abwechslung zwischendurch (uBEI3SSfbCA, Stream 2017-10-19, hochgeladen 2017-12-02, live)
 https://youtu.be/uBEI3SSfbCA
 - [Gag] 0:17 – Der Vorspann kündigt die Sendung (laut Abschrift) mit großem Sendegebiet an: „Endlich Donnerstag Auf Skyline TV Live und vielleicht im DDR-Fernsehen“. (Whisper)
 - [Gag] 3:09 – Adam hat es nicht einmal geschafft, das T-Shirt zu wechseln, und erklärt die Hektik zum Konzept: „Damit wir wirklich so endlich Montag Feeling mit reinbringen, haben wir uns gedacht, auch bei Endlich Donnerstag alles auf die letzte Minute, nur dass wir pünktlich um 18 Uhr gestartet sind.“ (Whisper)

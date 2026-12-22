@@ -1,6 +1,6 @@
 # Befunde Paket 12
 
-## Hinter den Kulissen beim Battle Of The Socials! So war es wirklich | Backstage Reporter | Folge 2 (lmAkhQf6urA, 2023-08-03, video)
+## Hinter den Kulissen beim Battle Of The Socials! So war es wirklich | Backstage Reporter | Folge 2 (lmAkhQf6urA, Stream 2023-07-30, hochgeladen 2023-08-03, video)
 https://youtu.be/lmAkhQf6urA
 Kurzinhalt: Adam ist als offizieller "Behind the Scenes"-Reporter beim Influencer-Fußballevent Battle of the Socials in der Mainzer Arena unterwegs: VIP-Bereich, Pressekonferenz, Kabinen, Spielfeldrand. Er versucht, bei Team Lena (gelb) eingewechselt zu werden, und läuft schließlich als "Flitzer" zur "Adamkurve".
 - [Ort] 0:00 – Battle of the Socials, Mainz Arena (Bundesliga-Stadion), VIP-Bereich, Ü-Wagen draußen, Pressekonferenz, Umkleidekabinen.
@@ -34,7 +34,7 @@ Kurzinhalt: Adam ist als offizieller "Behind the Scenes"-Reporter beim Influence
 - [Person] 22:47 – Nils als Mod, der Bans live nachschaut.
 - [Idee] Durchsage „Abbruch, Abbruch – falsche Tür!“ (Spiel: Navigationsfehler); Weltobjekt „Adamkurve“ (jubelnder Fanblock am Streckenrand); Mechanik „Flitzer-Wette 5 €“.
 
-## Ich reite Marc Eggers in die Scheiße?! Hinter den Kulissen von Battle of the Socials | Folge 3 (jSAhkodse5Q, 2023-08-06, video)
+## Ich reite Marc Eggers in die Scheiße?! Hinter den Kulissen von Battle of the Socials | Folge 3 (jSAhkodse5Q, Stream 2023-07-30, hochgeladen 2023-08-06, video)
 https://youtu.be/jSAhkodse5Q
 Kurzinhalt: Fortsetzung des Backstage-Streams beim Battle of the Socials in Mainz: Adam wartet weiter vergeblich auf seine Einwechslung bei Team Lena, interviewt Zuschauer, Zauberer, Fotografen und verschenkt am Ende Souvenirs (Twitch-Regiestuhl, Burger-King-Krone von Knossi) an Fans.
 - [Gag] 0:00 – Begrüßung: „der offizielle Stream von Battle of the Socials zu Deutsch. Kampf der sozialen Netzwerke.“
@@ -64,7 +64,7 @@ Kurzinhalt: Fortsetzung des Backstage-Streams beim Battle of the Socials in Main
 - [Fakt] 27:18 – Feedback eines Gesprächspartners ans Event: Ultras oder Fans des gastgebenden Vereins einladen, damit im Stadion mehr Stimmung aufkommt. Adam hatte selbst an „irgendeinen Warm-Upper“ gedacht: „Die müssen ein bisschen aktiviert werden noch.“
 - [Idee] Spieltext „Ich bin wirklich verfügbar!“ als Wartebildschirm-Spruch; Weltobjekt Burger-Krone / Regiestuhl als Sammelobjekt; Chatzeile „Scambetrug!“
 
-## Eine Unterhose im Gästebereich?! Restaurant Lost Place Besuch & Rosin Reaction! (JSuTsiSuUBg, 2023-08-08, video)
+## Eine Unterhose im Gästebereich?! Restaurant Lost Place Besuch & Rosin Reaction! (JSuTsiSuUBg, Stream 2023-07-10, hochgeladen 2023-08-08, video)
 https://youtu.be/JSuTsiSuUBg
 Kurzinhalt: Adam reagiert im Stream auf eine Rosins-Restaurants-Folge („Landgasthaus am See“) und vergibt „Striche“ für Fehlverhalten; eingeschoben ein gespielter Beziehungs-Sketch mit Partnerin (Koffer/Rasieren). Danach fährt er zum verlassenen Gelände des Lokals, das inzwischen zugewachsen ist, und erkundet es als Lost Place.
 - [Mechanik] 0:17 – Rosin-Reaction-Format: Adam vergibt „Striche“ (Strichliste) an Personen auf einem Bild für jedes Fehlverhalten, auch an Frank Rosin selbst; Chat schlägt Striche vor.
@@ -97,7 +97,7 @@ Kurzinhalt: Adam reagiert im Stream auf eine Rosins-Restaurants-Folge („Landga
 - [Gag] 35:33 – Parodie-Stimme: „schön, noch einmal in deinem Stream zu sehen, was für eine Glanzleistung ich hier wieder geleistet habe, hoffe du und Knossi rufen mich bald mal wieder an“.
 - [Idee] Soundboard-Durchsage „eine alte, völlig verdreckte Unterhose“ als Fund-Event; Weltobjekt „verlassenes Landgasthaus am See“ als Lost-Place-Station; Mechanik „Strichliste“ für Fehler des Spielers.
 
-## Twitch Deutschland - Was ist los mit euch?! | CEO von Twitch getroffen! TwitchCon Paris Tag 2 (rlFmgzPZrJs, 2023-08-13, video)
+## Twitch Deutschland - Was ist los mit euch?! | CEO von Twitch getroffen! TwitchCon Paris Tag 2 (rlFmgzPZrJs, Stream 2023-07-09, hochgeladen 2023-08-13, video)
 https://youtu.be/rlFmgzPZrJs
 Kurzinhalt: Tag 2 der TwitchCon Paris 2023: Adam besucht Stände, lässt sich vom Massagestuhl massieren, packt Merch-Überraschungstüten aus, sieht zu, wie sich ein Streamer live ein Tattoo stechen lässt, und begegnet dem Twitch-CEO, der „undercover“ IRL streamt.
 - [Ort] 0:00 – TwitchCon Paris 2023, Messehalle; Eisstand draußen; Stand „Twitch Deutschland“.
@@ -124,7 +124,7 @@ Kurzinhalt: Tag 2 der TwitchCon Paris 2023: Adam besucht Stände, lässt sich vo
 - [Fakt] Beschreibung – Begrüßung „Hallo Partypeople!“.
 - [Idee] Chatzeile/Durchsage „Twitch Deutschland – was ist los mit euch?!“; Weltobjekt „sehr schöner Pilz“; Surprise-Bag als Zufallsbelohnung mit „vorne geil, hinten na ja“-Item.
 
-## Live aus KANADA! So schön ist Vancouver - Danke 7vsWild, dass ich das erleben darf! (01MnQ0igURQ, 2023-08-15, video)
+## Live aus KANADA! So schön ist Vancouver - Danke 7vsWild, dass ich das erleben darf! (01MnQ0igURQ, Stream 2023-08-11, hochgeladen 2023-08-15, video)
 https://youtu.be/01MnQ0igURQ
 Kurzinhalt: Nach dem Aussetzen der 7-vs-Wild-Teilnehmer erkundet Adam mit Marie (Knossis Management) Vancouver: Hochhäuser neben kleinen Häusern, Trinkgeldkultur, Dollar-Laden, Souvenir-Challenge, dampfbetriebene Uhr in Gastown.
 - [Ort] 0:00 – Vancouver, Kanada: Wolkenkratzer, Downtown, kleine alte Häuser zwischen Hochhäusern („Geheimnis der Häuser“).
@@ -151,7 +151,7 @@ Kurzinhalt: Nach dem Aussetzen der 7-vs-Wild-Teilnehmer erkundet Adam mit Marie 
 - [Gag] 17:51 – Verabschiedung: Adam sagt „Tschüss“ und fordert seine Begleiterin offenbar zum Klatschen auf: „Marie, clap, clap, clap“, dann noch ein halbes Dutzend Mal Tschüss.
 - [Idee] Weltobjekt „Dampfuhr“ und „Einsitzer-Bank“; Durchsage „Bitte 10 Dollar neben das Klo legen“ (eher nicht); Souvenir-Challenge als Sammelmechanik.
 
-## Stromgenerator, DJ-Pult & eigener Funkmast - Next Level Camping auf dem Airbeat One Festival | 1/2 (l80IyDfGOuA, 2023-08-18, video)
+## Stromgenerator, DJ-Pult & eigener Funkmast - Next Level Camping auf dem Airbeat One Festival | 1/2 (l80IyDfGOuA, Stream 2023-07-14, hochgeladen 2023-08-18, video)
 https://youtu.be/l80IyDfGOuA
 Kurzinhalt: Adam streamt vom Campingplatz des Airbeat One 2023 (Mecklenburg-Vorpommern), lässt Camper Werbung sprechen, wird in Camps eingeladen, sieht Trichter-Trinkapparat, Glücksrad, Funk-Fahnenmast und abends kurz die Mainstage.
 - [Ort] 0:00 – Airbeat One Festival 2023, Mecklenburg-Vorpommern (Neustadt-Glewe), Main Camping, Mainstage, VIP-Bereich.
@@ -179,7 +179,7 @@ Kurzinhalt: Adam streamt vom Campingplatz des Airbeat One 2023 (Mecklenburg-Vorp
 - [Ort] 13:34 – Bungee-Jump am Festivalgelände; Bühne als „Brandenburger-Tor“-Nachbau (14:26); Seifenblasen treffen Flammen (13:13).
 - [Idee] Durchsage „Hallo, hier ist echt gut!“ als Ortsansage an jedem Rastplatz; Weltobjekt Funk-Fahnenmast; Chatzeile „Hallo Mama, ich bin im Internet“.
 
-## Mein Tagebuch | So habe ich den Monte Stream im Heidepark realisiert (szUfE6uucqg, 2023-08-20, video)
+## Mein Tagebuch | So habe ich den Monte Stream im Heidepark realisiert (szUfE6uucqg, hochgeladen 2023-08-20, video)
 https://youtu.be/szUfE6uucqg
 Kurzinhalt: Kurzes „Tagebuch“-Format (Adam schneidet selbst): Adam erzählt, wie er als Technik-/Kamera-Dienstleister den XXL-Achterbahn-Livestream für MontanaBlack und Marc Gebauer im Heide Park Soltau umgesetzt hat, inklusive Wasserschaden am Equipment.
 - [Mechanik] 0:00 – Neues Format „Liebes Tagebuch“ (Begrüßung „Hallo Partypeople, hallo liebes Tagebuch“), „bei dem der Chef noch selbst schneidet“ (2:56).
@@ -195,7 +195,7 @@ Kurzinhalt: Kurzes „Tagebuch“-Format (Adam schneidet selbst): Adam erzählt,
 - [Gag] 3:04 – Abschluss „lasst doch bitte ein Abo da, Grundgütiger“.
 - [Idee] Spielmechanik „Wasserschaden“: bei Wasserrutsche/Brunnen-Spritzer droht das Stream-Equipment auszufallen (Signal-Balken); Durchsage „Liebes Tagebuch …“ als Level-Intro.
 
-## Flunkyball, Bungee springen & das Festival erkunden! San Hejmo Festival 2023 (elqhzjupvdU, 2023-08-22, video)
+## Flunkyball, Bungee springen & das Festival erkunden! San Hejmo Festival 2023 (elqhzjupvdU, Stream 2023-08-19, hochgeladen 2023-08-22, video)
 https://youtu.be/elqhzjupvdU
 Kurzinhalt: Adam besucht das San Hejmo Festival auf dem Flughafengelände Weeze (wie Parookaville): Stromspiel, Tattoo-Wette, Schilderwald, goldene Kugeln suchen, Kameramann Flo macht Bungee-Jump, Treffen mit Apache 207 (Doppelgänger?), Green Camping und erstes Flunkyball seines Lebens.
 - [Ort] 0:00 – San Hejmo Festival 2023, Flughafen Weeze (Gelände von Parookaville), Doppelbühne, über 50 Food-Trucks, Blick auf startende Linienflüge über der Bühne (8:33).
@@ -228,7 +228,7 @@ Kurzinhalt: Adam besucht das San Hejmo Festival auf dem Flughafengelände Weeze 
 - [Fakt] 31:14 – Verabschiedung: „ich hoffe, ich konnte euch ein bisschen ablenken vom Alltag, von der Hitze, von was auch immer“.
 - [Idee] Durchsage im Bahn-Stil „Das Bordbistro hat geöffnet“ an Raststätten; Mechanik „goldene Kugel suchen“; Chatzeile „Getränk ohne Kohlensäure bitte!“.
 
-## Mit NEELIX auf der Bühne - Backstage Tour uvm. | Airbeat One Festival 2023 | Folge 2/2 (gfpDB6KsCCs, 2023-08-24, video)
+## Mit NEELIX auf der Bühne - Backstage Tour uvm. | Airbeat One Festival 2023 | Folge 2/2 (gfpDB6KsCCs, Stream 2023-07-15, hochgeladen 2023-08-24, video)
 https://youtu.be/gfpDB6KsCCs
 Kurzinhalt: Tag 2 Airbeat One: Roomtour in Campingzelten, ein Straßenmusiker singt über die Suche nach Campingplatz C4, Funk-Lichttechnik, Backstage-Tour hinter der Brandenburger-Tor-Bühne, Adam steht während des Sets (Neelix laut Titel) auf der Bühne; abends ruhige Abmoderation.
 - [Ort] 0:00 – Airbeat One, VIP-Blick, Container-Unterkünfte, Campingplatz C4.
@@ -251,7 +251,7 @@ Kurzinhalt: Tag 2 Airbeat One: Roomtour in Campingzelten, ein Straßenmusiker si
 - [Fakt] 21:57 – Adam vermutet, dass seine langsame Stimme Leute einschlafen lässt; „besser in meinem Stream einzuschlafen als bei einer Netflix-Serie“; Weckt versehentlich Schlafende mit lautem Ton: „tut mir leid an jeden, den ich gerade geweckt habe“ (22:38).
 - [Idee] Durchsage „Hier aus dem Krisengebiet …“ bei Regen im Spiel; Weltobjekt „Brandenburger-Tor-Bühne“; Chatzeile „Schönster Hut des Tages“.
 
-## Zuschauer-Rekord auf der GAMESCOM 2023 | Folge 1 (0ddoDm6SZcE, 2023-08-28, video)
+## Zuschauer-Rekord auf der GAMESCOM 2023 | Folge 1 (0ddoDm6SZcE, Stream 2023-08-25/27, hochgeladen 2023-08-28, video)
 https://youtu.be/0ddoDm6SZcE
 Kurzinhalt: Tag 1 (Freitag) der Gamescom 2023 in Köln: Adam läuft mit Kameramännern durch die Hallen, wird ständig von Fans angesprochen, spielt Super Mario am Nintendo-Stand, sieht Lego-Modelle, Netflix-Stände und trifft u. a. Lola und Kameramann Bauma, der gerade für sie filmt. Laut Beschreibung bis zu 21.000 gleichzeitige Zuschauer, drei sich abwechselnde Kameramänner.
 - [Fakt] Beschreibung – Rekord: bis zu 21.000 gleichzeitige Zuschauer im Gamescom-Stream; 3 Kameramänner im Wechsel.
@@ -284,7 +284,7 @@ Kurzinhalt: Tag 1 (Freitag) der Gamescom 2023 in Köln: Adam läuft mit Kameram�
 - [Gag] 24:31 – Adam verwehrt jemandem im Spaß den Durchgang („Du darfst hier leider nicht rein“), der läuft daraufhin weg: „Nein, renn doch nicht gleich.“ – „Hab ich was Falsches gemacht? Ach, das sind die jungen Mäuse von heute.“
 - [Idee] Durchsage „Hallo, ich bin der Monte-Ersatz!“ + Winke-Zähler-Minispiel; Chatzeile „Nintendo, das Level ist zu schwer!“.
 
-## Ein Traum wird wahr | GAMESCOM 2023 Folge 2 (-3HImjquuss, 2023-08-31, video)
+## Ein Traum wird wahr | GAMESCOM 2023 Folge 2 (-3HImjquuss, Stream 2023-08-25/27, hochgeladen 2023-08-31, video)
 https://youtu.be/-3HImjquuss
 Kurzinhalt: Gamescom Tag 2: Retro-Händler, Panini-Sticker, Mystery-/Surprise-Bags (u. a. für Annikas Geburtstag), Bus-/Fahrsimulator, Interview mit dem „Hungrigen Hugo“-Macher, Treffen mit Gronkh, C64-Diskettenmagazin, Bomberman, Flipper und Headis-Weltcup.
 - [Ort] 0:00 – Gamescom Köln, Arcade-/Retro-Halle, Händlerhalle.
@@ -319,7 +319,7 @@ Kurzinhalt: Gamescom Tag 2: Retro-Händler, Panini-Sticker, Mystery-/Surprise-Ba
 - [Gag] 36:35 – Abschluss „lass doch ein Abo da, Grundgütiger“ (Wiederkehrender Abschiedsspruch).
 - [Idee] Chatzeile „Scam-Skala 3 von 10“; Mechanik Surprise-Bag mit Krempel zum Verschenken an Passanten; Durchsage „Lass doch ein Abo da, Grundgütiger!“.
 
-## Das ist ja wie BEI MONTE?! GAMESCOM eskaliert komplett am letzten Tag! | Gamescom Folge 3 (8kTwjWCnSZY, 2023-09-06, video)
+## Das ist ja wie BEI MONTE?! GAMESCOM eskaliert komplett am letzten Tag! | Gamescom Folge 3 (8kTwjWCnSZY, Stream 2023-08-27, hochgeladen 2023-09-06, video)
 https://youtu.be/8kTwjWCnSZY
 Kurzinhalt: Letzter Gamescom-Tag: Kinder belagern Adam vor der Red-Bull-Lounge, Verwechslung mit Youtuber James, Fanart, Cosplayer-Interviews, Werbeteil am ASRock-Stand, Autogrammstunde, Schnodder-Getränke-Challenge, Perücken-Cosplay und Merch-Preise.
 - [Fakt] Beschreibung – Werbung (ASRock) im Video [kein Gag, Marke]; Kids vor der Red-Bull-Lounge „völlig ausgeflippt“.
@@ -351,7 +351,7 @@ Kurzinhalt: Letzter Gamescom-Tag: Kinder belagern Adam vor der Red-Bull-Lounge, 
 - [Gag] 31:16 – Abschluss „lass doch mal, Grundgütiger, ein Abo da“.
 - [Idee] Weltobjekt „Kinderhorde vor der Lounge“ als Hindernis; Mechanik „Schnodder-Roulette“ an Raststätten; Chatzeile „James? Das ist nicht James!“; Cosplay-Sammelmechanik (pro Messe ein Teil mehr).
 
-## Marc Eggers: PRIVAT ein ganz ANDERER Mensch?! LOLLAPALOOZA 2023! Mit thatsmemarc und stephangerick (MgUPK4Bo2OQ, 2023-09-18, video)
+## Marc Eggers: PRIVAT ein ganz ANDERER Mensch?! LOLLAPALOOZA 2023! Mit thatsmemarc und stephangerick (MgUPK4Bo2OQ, Stream 2023-09-10, hochgeladen 2023-09-18, video)
 https://youtu.be/MgUPK4Bo2OQ
 Kurzinhalt: Am letzten heißen Sommertag besucht Adam das Lollapalooza 2023 am Berliner Olympiastadion: Nachhaltigkeits- und Ehrenamtsstände, Riesenrad, Müllentsorger-Interview, BMX-Fahrer, Flash-Tattoos, Merch-Stand, Sanitäter, Bühnenbauer; Treffen mit Marc Eggers und Stephan Gerick.
 - [Ort] 0:00 – Lollapalooza Berlin, Olympiastadion/-park; familienfreundlich und nachhaltig; Riesenrad (2:20).
@@ -387,7 +387,7 @@ Kurzinhalt: Am letzten heißen Sommertag besucht Adam das Lollapalooza 2023 am B
 - [Gag] 25:21 – „drück gerne auf Abonnieren, Grundgütiger“.
 - [Idee] Weltobjekt „Schattenspender-Duo“ (Spieler geben sich abwechselnd Schatten); Durchsage Wahrsager-Parodie „Ich sehe … du wirst bei McDonald's speisen“ (Markenname im Spiel ersetzen).
 
-## Ich Schei* mir in die Hose! Heißluftballon Treffen | Das beste SkylineTV Video?! Montgolfiade 2023 (vjdKsrctiBo, 2023-09-21, video)
+## Ich Schei* mir in die Hose! Heißluftballon Treffen | Das beste SkylineTV Video?! Montgolfiade 2023 (vjdKsrctiBo, Stream 2023-09-09, hochgeladen 2023-09-21, video)
 https://youtu.be/vjdKsrctiBo
 Kurzinhalt: Adam nimmt an der Warsteiner Internationalen Montgolfiade teil und fährt mit Pilot Daniel (Schulte Ballooning) im Heißluftballon in den Sonnenuntergang; danach „Ballonfahrer-Taufe“ mit Haarezündeln und Bier, Mini-Ballon von Nico (Fireworks and Balloons) und Ballonglühen zu Musik.
 - [Ort] 0:00 – Warsteiner Montgolfiade (Warstein/Sauerland), Startfeld; Ballons in Sonderformen (Zuckerdose, Fuchs/Katze, Schraubenzieher, Kopf, Koch, Kind, Eule, Tankwart).
@@ -425,7 +425,7 @@ Kurzinhalt: Adam nimmt an der Warsteiner Internationalen Montgolfiade teil und f
 - [Gag] 31:52 – Abschluss „folgt einfach diesem wunderschönen Kanal, Grundgütiger, bis bald“.
 - [Idee] Weltobjekt Heißluftballon in Sonderform (z. B. Zuckerdose, Schraubenzieher) über der Autobahn; Durchsage „Die Zuckerdose geht unter!“; Mechanik „Taufe“ beim ersten Erreichen eines Höhenrekords (Titel „Baron“).
 
-## Verrückte Erfindungen, BattleBots & mehr | MAKER FAIRE Hannover Folge 1/2 (UOjlylsAds0, 2023-09-25, video)
+## Verrückte Erfindungen, BattleBots & mehr | MAKER FAIRE Hannover Folge 1/2 (UOjlylsAds0, Stream 2023-08-20, hochgeladen 2023-09-25, video)
 https://youtu.be/UOjlylsAds0
 Kurzinhalt: Adam auf der Maker Faire Hannover 2023: Lego-Zauberwürfellöser, nachgebautes Boeing-Cockpit, beleuchtete Raumschiffmodelle, „altes Internet“ von 2003, Drohnen-Parcours, R2-D2-Nachbau, Fernschreiber-Telegramme und Roboterkämpfe (German Roboteers Association).
 - [Ort] 0:00 – Maker Faire Hannover 2023 (Erfinder-/Bastlermesse).
@@ -449,7 +449,7 @@ Kurzinhalt: Adam auf der Maker Faire Hannover 2023: Lego-Zauberwürfellöser, na
 - [Gag] 17:57 – Roboterkampf „erinnert mich ein bisschen an die Zeugnisausgabe 2003“.
 - [Idee] Weltobjekt „Roboterarena mit Loch“; Chatzeile „Hand aufs Herz, wie autonom bist du wirklich?“; Durchsage „Ich bin ein Mensch, ich bringe viele Geschenke“ (z. B. für Begegnung mit Robotern/Fremden).
 
-## Hungriger Adam - Gemeinsames Projekt mit Hugo geleaked! Video Days 2023 | Spannende Interviews (MxbZsz6V8Lo, 2023-10-02, video)
+## Hungriger Adam - Gemeinsames Projekt mit Hugo geleaked! Video Days 2023 | Spannende Interviews (MxbZsz6V8Lo, Stream 2023-09-27, hochgeladen 2023-10-02, video)
 https://youtu.be/MxbZsz6V8Lo
 Kurzinhalt: Adam auf den Video Days 2023 in Köln (Creator trifft Business): Gespräche mit Parabelritter, TikToker Esat, Twitch-Streamerin Katja, einem Komparsen-Darsteller, Synchronsprecher Manu, Vincent Lee, Hungriger Hugo (gemeinsames KI-Stimmen-Projekt) und Rapper Noah; Adam lässt sich die Nägel machen.
 - [Ort] 0:00 – Video Days 2023, Köln; viele TV-Kamerateams (RTL); Studios in Köln-Ossendorf (Heute-Show-Straße, 8:26).
@@ -480,14 +480,14 @@ Kurzinhalt: Adam auf den Video Days 2023 in Köln (Creator trifft Business): Ges
 - [Mechanik] 24:54 – Adams „kleine Box“: Zuschauer können per Kanalpunkten/Subs KI-Stimmen auslösen (heute defekt).
 - [Gag] 26:08 – Idee: „Adam-Hugo“-Fan-Kanal.
 - [Person] 26:16 – Rapper Noah (26, Dresden); Adam: „die Wärme wurde lediglich reflektiert, ich fungiere nur als Spiegel“.
-- [Fakt] 27:06 – Adam wird bald 35 (Oktober 2023); „ich sauf und rauche nicht“; rasiert den Bart nur grob mit Maschine.
+- [Fakt] 27:06 – Adam wird bald 35 (September 2023); „ich sauf und rauche nicht“; rasiert den Bart nur grob mit Maschine.
 - [Gag] 28:07 – Angst, „dass mir sonst die Popel ins Gehirn wandern“ (Nasenhaare).
 - [Gag] 28:23 – Friseurin legt ihre Brüste auf seiner Schulter ab – Anekdote [eher kein Gag, Privatperson].
 - [Fakt] 29:12 – Noahs Song heißt „Lamborghini“, und Adam will ihn ausgerechnet im Elektroauto hören: „Noch nicht, aber ich werde ihn mir heute in meinem Tesla geben.“
 - [Gag] 29:35 – „ich bin hier ein kleiner Mann des Volkes“.
 - [Idee] Brunnen-Rubrik: Stimme „Was haben wir hier wieder für wunderschöne Brunnen!“ ist laut Synchronprofi „zehn von zehn“; Chatzeile „Vielen Dank erstmal für das Feedback“; Mechanik KI-Stimmen-Box (Zuschauer lösen Durchsagen aus, kann „kaputt“ sein).
 
-## Mit KNOSSI in der ROLLE MEINES LEBENS! | Traumatica im Europa Park (Bzil1ecri0A, 2023-10-03, video)
+## Mit KNOSSI in der ROLLE MEINES LEBENS! | Traumatica im Europa Park (Bzil1ecri0A, Stream 2023-09-30, hochgeladen 2023-10-03, video)
 https://youtu.be/Bzil1ecri0A
 Kurzinhalt: Adam und Knossi (Jens) werden bei der Traumatica im Europa-Park Rust als kannibalische Hillbillies im „Petting Zoo“ geschminkt und erschrecken Besucher; Begleiter ist Max, der für eine Doku („Become a Monster in 90 Days“) drei Monate zum Erschrecker ausgebildet wurde. Transkript bei den Szenen stark lückenhaft.
 - [Ort] 0:00 – Europa-Park Rust, Traumatica – Festival of Fear; Bereich „Petting Zoo“ (Hillbillies/Kannibalen), Labyrinth, Kühlhaus, Kettensägen-Bereich, Spiegelkabinett, Friedhof, Zirkus-Haus.
@@ -519,7 +519,7 @@ Kurzinhalt: Adam und Knossi (Jens) werden bei der Traumatica im Europa-Park Rust
 - [Fakt] 53:51 – Dank an Jan und Thomas; nächste Woche „große Schweiz-Tour“ u. a. im Eispalast.
 - [Idee] Mechanik „Ich lenke ab, du erschreckst“ als Koop-Manöver; Durchsage-Ritual „Adam, Jens, Max!“ (mit Parodienamen); Weltobjekt Kettensäge mit „Problemmotor – Benzin leer“.
 
-## Bastler zeigen Roboter, Fernsehtechnik der 90er & vieles mehr! | MAKER FAIRE Folge 2/2 (_XBW3Q8vrkQ, 2023-10-10, video)
+## Bastler zeigen Roboter, Fernsehtechnik der 90er & vieles mehr! | MAKER FAIRE Folge 2/2 (_XBW3Q8vrkQ, Stream 2023-08-20, hochgeladen 2023-10-10, video)
 https://youtu.be/_XBW3Q8vrkQ
 Kurzinhalt: Zweiter Teil Maker Faire Hannover: Cocktailmaschine, Knallgas-Experiment, 15-€-WLAN-Roboter, Hausaufgaben-Plotter, Hackerspace Bremen, LED-Wand, humanoider 3D-Druck-Roboter mit ChatGPT-Stimme, Cosplayer, Retro-TV-Produktionsteam „Bastelbude“ mit 90er-Kamera, Funkamateure und Pager, Maskottchen.
 - [Ort] 0:00 – Maker Faire Hannover.
@@ -541,7 +541,7 @@ Kurzinhalt: Zweiter Teil Maker Faire Hannover: Cocktailmaschine, Knallgas-Experi
 - [Gag] 15:10 – „Das ist Elon, zufällig getroffen“ (Roboter/Figur).
 - [Idee] Brunnen-Rubrik auch auf Messen: plötzlicher Ausruf „Ist das ein Brunnen? Schöner Brunnen!“; Weltobjekt 90er-Schulterkamera („stabil, zuverlässig, wasserfest“); Maskottchen als stumme Begleitfigur.
 
-## ALLES ESSEN auf der WELTGRÖSSTEN NAHRUNGSMITTEL Messe! Anuga 2023 (VxQD0s4hQmw, 2023-10-15, video)
+## ALLES ESSEN auf der WELTGRÖSSTEN NAHRUNGSMITTEL Messe! Anuga 2023 (VxQD0s4hQmw, Stream 2023-10-07, hochgeladen 2023-10-15, video)
 https://youtu.be/VxQD0s4hQmw
 Kurzinhalt: Adam „snackt“ sich auf der Lebensmittelmesse Anuga in Köln (Gamescom-Hallen) durch so viele Stände wie möglich: Marmelade, Schokocreme, Markencroissants, Yes-Törtchen, Zimtschnecken, vegane Kebab-Pizza, Säfte, Cocktails, Fleischersatz, Rotwein, Tee, veganer Käse – am Ende 40 Stände.
 - [Ort] 0:00 – Anuga Köln, Koelnmesse (dieselben Hallen wie Gamescom); Geruch „Fritteuse, Gebäck, Nachtisch, Vortisch“.

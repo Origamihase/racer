@@ -1,6 +1,6 @@
 # Befunde Paket 5
 
-## STREAM AWARDS 2024 (DHseJozWKew, 2024-12-06, video)
+## STREAM AWARDS 2024 (DHseJozWKew, Stream 2024-12-05, hochgeladen 2024-12-06, video)
 https://youtu.be/DHseJozWKew
 Kurzinhalt: Adam (mit Kamerafrau/Begleitung) zeigt Hotelzimmer, Vorbereitung und roten Teppich der Stream Awards 2024 und interviewt zahlreiche Twitch-Kolleginnen und -Kollegen. Er moderiert auch selbst einen Part der Hauptshow; ein Clip von ihm ist nominiert.
 - [Gag] 0:00 – Auftakt „gibt mir eine kurze Stilberatung, Jacke eigentlich zu?“ – Adam diskutiert jedes Jahr dieselben Outfitfragen und hat sie wieder vergessen.
@@ -38,7 +38,7 @@ Kurzinhalt: Adam (mit Kamerafrau/Begleitung) zeigt Hotelzimmer, Vorbereitung und
 - [Idee] Weltobjekt „Faxgerät“ als nutzloses Quiz-Item; Chatzeile „Hast du noch ein Faxgerät?“.
 - [Idee] Rote-Teppich-Event als Sonderstrecke mit Outfit-Abstimmung (Cap ja/nein) durch den Chat.
 
-## NERDWISSEN ist GOLD WERT! Lieblingsstücke – Mein GAME- & TALKSHOW FORMAT (VGor_yKgVxs, 2024-12-12, video)
+## NERDWISSEN ist GOLD WERT! Lieblingsstücke – Mein GAME- & TALKSHOW FORMAT (VGor_yKgVxs, hochgeladen 2024-12-12, video)
 https://youtu.be/VGor_yKgVxs
 Kurzinhalt: Folge 1 von Adams Studio-Format „Lieblingsstück“ (Produktion myshowmaster x LIVELINK, Host Adam „SkylineTV“ Wolke): drei Sammler/Creator zeigen ihr Lieblingsstück und treten in drei Challenges (Schätzfragen, Deal Collector, Schokoladen-Essen) gegeneinander an. Werbepartner Venom: The Last Dance.
 - [Fakt] Beschreibung – Adams voller Name laut Beschreibung: Adam „SkylineTV“ Wolke; Schnitt Mathias Unrein, Producer Stephan Wendt.
@@ -77,7 +77,7 @@ Kurzinhalt: Folge 1 von Adams Studio-Format „Lieblingsstück“ (Produktion my
 - [Idee] Minispiel „Schätzmeister“: Chat schätzt (z. B. Adams Größe 1,74 m) – Brunnen-Rubrik „Schätzfrage des Tages“.
 - [Idee] Weltobjekt „Couchwasser“-Glas als Trink-Pickup, das Adam ständig vergisst auszugeben.
 
-## Adam im PS-RAUSCH auf der ESSENER MOTORSHOW 2024 – Ein FEST für SATTER HUGO?! (g8GhTv369OU, 2024-12-25, video)
+## Adam im PS-RAUSCH auf der ESSENER MOTORSHOW 2024 – Ein FEST für SATTER HUGO?! (g8GhTv369OU, Stream 2024-12-08, hochgeladen 2024-12-25, video)
 https://youtu.be/g8GhTv369OU
 Kurzinhalt: Adam läuft mit Kamera und Chat über die Essen Motor Show 2024, schaut sich Tuningautos an, spricht mit Ausstellern und Besuchern und alberst mit Mini Adam herum.
 - [Ort] 0:00 – Essen Motor Show 2024 (Messe Essen), mehrere Hallen.
@@ -117,7 +117,7 @@ Kurzinhalt: Adam läuft mit Kamera und Chat über die Essen Motor Show 2024, sch
 - [Idee] Weltobjekt: Sportwagen als Rasthof-Stehtisch („Flex-Imbiss“).
 - [Idee] Glücksrad-Stand auf einer Messe-Strecke mit Gewinn „Shirt in kleinster Größe“.
 
-## BÖLLER vor der POLIZEI GEZÜNDET & fast GETROFFEN – SILVESTER in KÖLN! (ow8tRU17ptg, 2025-01-03, video)
+## BÖLLER vor der POLIZEI GEZÜNDET & fast GETROFFEN – SILVESTER in KÖLN! (ow8tRU17ptg, Stream 2024-12-31, hochgeladen 2025-01-03, video)
 https://youtu.be/ow8tRU17ptg
 Kurzinhalt: Silvester-Stream 2024/25 in der Kölner Innenstadt (Neumarkt, Rheinufer, Hohenzollernbrücke, Dom/Hauptbahnhof) mit Kameramann Flo; Adam interviewt Feiernde zu Vorsätzen, wird fast von Böllern getroffen und erlebt den Jahreswechsel auf einer Treppe am Hauptbahnhof. „Das größte SkylineTV-Silvester bisher.“
 - [Gag] 0:00 – Begrüßung „Party People, herzlich willkommen, das Jahr 2025 ist da … Böller zwischen den Beinen, Böller am Ohr“.
@@ -159,7 +159,7 @@ Kurzinhalt: Silvester-Stream 2024/25 in der Kölner Innenstadt (Neumarkt, Rheinu
 - [Idee] Mini Adam als Rucksack-Begleiter, der rauswill („Ich will nicht zurück da!“).
 - [Idee] Vorsatz-Meter „Kein Zucker“: sinkt bei jeder Süßigkeit, die Adam im Spiel einsammelt.
 
-## Mit MANIPULIERTEN GLÜCKSKEKSEN die Leute VERÄPPELT – Mein LIEBLINGSSTREAM seit langem?! (5UPO34y5bkY, 2025-01-12, video)
+## Mit MANIPULIERTEN GLÜCKSKEKSEN die Leute VERÄPPELT – Mein LIEBLINGSSTREAM seit langem?! (5UPO34y5bkY, Stream 2025-01-05, hochgeladen 2025-01-12, video)
 https://youtu.be/5UPO34y5bkY
 Kurzinhalt: Adam verteilt auf dem Weihnachts-/Neujahrsmarkt in Speyer selbst geschriebene, individuell bedruckte Glückskekse mit fiesen und ironischen Sprüchen, die er heimlich passend zu den Leuten auswählt. Am Ende isst er eine Waffel trotz Zucker-Vorsatz.
 - [Mechanik] 0:00 – Manipulierte Glückskekse: professionell hergestellt mit individuellen Sprüchen (von Adam, teils von KI und Team), Adam hat eine Spickhilfe, welcher Spruch in welchem Keks ist, und weitere Kekse „am Körper versteckt wie ein Zauberer“; Mods schlugen Sprüche vor (3:54).
@@ -191,7 +191,7 @@ Kurzinhalt: Adam verteilt auf dem Weihnachts-/Neujahrsmarkt in Speyer selbst ges
 - [Idee] Running-Gag-Durchsage „Der allerletzte Weihnachtsbaum der Saison!“ bei jedem Baum auf der Strecke.
 - [Idee] Chat-Ritual „Woher kennst du Adam?“ – richtige Antwort gibt Bonus.
 
-## Dieses Mal haben wir wirklich übertrieben! ALLES LOOTEN auf der Leitmesse für Werbeartikel (yuyxIz-n-ik, 2025-01-16, video)
+## Dieses Mal haben wir wirklich übertrieben! ALLES LOOTEN auf der Leitmesse für Werbeartikel (yuyxIz-n-ik, Stream 2025-01-09, hochgeladen 2025-01-16, video)
 https://youtu.be/yuyxIz-n-ik
 Kurzinhalt: Adam gibt sich auf der PSI-Messe (Werbeartikel, Incentives, Merchandising; Stadt im Transkript nicht genannt) als Unternehmer aus, fragt Mindestmengen ab und sammelt kiloweise Gratis-Werbeartikel; dabei tauchen mehrfach Mini-Adam-Figuren auf.
 - [Ort] 0:00 – PSI, „Leitmesse für Werbeartikel, Incentives und Merchandising“.
@@ -217,7 +217,7 @@ Kurzinhalt: Adam gibt sich auf der PSI-Messe (Werbeartikel, Incentives, Merchand
 - [Idee] Loot-Minispiel mit Kanalpunkte-Wette „90 Sekunden alles einpacken“.
 - [Idee] Chatzeile „Was wäre die Mindestmenge?“ / „Ist das lootbar?“.
 
-## ALLES ESSEN auf der Grünen Woche! Wie viel KOSTENLOSES ESSEN kann ich abstauben?! | Messe Berlin (7EESxS1l9fA, 2025-01-31, video)
+## ALLES ESSEN auf der Grünen Woche! Wie viel KOSTENLOSES ESSEN kann ich abstauben?! | Messe Berlin (7EESxS1l9fA, Stream 2025-01-25, hochgeladen 2025-01-31, video)
 https://youtu.be/7EESxS1l9fA
 Kurzinhalt: Adam „frisst sich“ über die Grüne Woche in Berlin (Messe Berlin, Länderhallen, Show-Arena, Bayernhalle, Sachsen, Niedersachsen) und schnorrt Probiergrößen von Eis, Bier, Wurst, Käse, Ölen usw.; dabei Erinnerungen an die Venus-Erotikmesse in denselben Hallen.
 - [Ort] 0:00 – Grüne Woche, Messe Berlin; Länderhallen der Bundesländer (Baden-Württemberg 11:21, Bayern/Oberfranken 29:18, Sachsen 32:47, Sachsen-Anhalt 27:55, Niedersachsen 38:05), Show-Arena mit Pferden (21:18).
@@ -263,7 +263,7 @@ Kurzinhalt: Adam „frisst sich“ über die Grüne Woche in Berlin (Messe Berli
 - [Idee] Durchsage „Haben Sie Probiergrößen?“ beim Einsammeln von Snacks.
 - [Idee] Weltobjekt „SkylineTV-Eisdiele“ mit Sorten Himbeere und Zimt.
 
-## NEUHEITEN PROBIEREN an JEDEM STAND! Wann wird mir schlecht? Süßigkeitenmesse ISM 2025 Folge 1 (eeNhLNjw0gU, 2025-02-09, video)
+## NEUHEITEN PROBIEREN an JEDEM STAND! Wann wird mir schlecht? Süßigkeitenmesse ISM 2025 Folge 1 (eeNhLNjw0gU, Stream 2025-02-02, hochgeladen 2025-02-09, video)
 https://youtu.be/eeNhLNjw0gU
 Kurzinhalt: Adam probiert auf der ISM 2025 in Köln (größte Süßwarenmesse der Welt) an jedem Stand Neuheiten; laut Beschreibung mit „Ehrenzuschauer und Twitch-Mod Malte“.
 - [Person] Beschreibung – Malte, „Ehrenzuschauer und Twitch-Mod“, begleitet Adam (im Spiel: Walte).
@@ -296,7 +296,7 @@ Kurzinhalt: Adam probiert auf der ISM 2025 in Köln (größte Süßwarenmesse de
 - [Idee] Weltobjekt „Candy-Chili-Roulette“: zufällig süß oder scharf (scharf = Adam läuft rot an).
 - [Idee] Mini Adam mit Nussallergie als Snack-Warner.
 
-## ALLES ESSEN auf der SÜSSIGKEITENMESSE! An ÜBER 60 Ständen PROBIERT! Folge 2 | ISM 2025 (HCFXGOTeka4, 2025-02-12, video)
+## ALLES ESSEN auf der SÜSSIGKEITENMESSE! An ÜBER 60 Ständen PROBIERT! Folge 2 | ISM 2025 (HCFXGOTeka4, Stream 2025-02-02, hochgeladen 2025-02-12, video)
 https://youtu.be/HCFXGOTeka4
 Kurzinhalt: Fortsetzung auf der ISM 2025 in Köln: Adam probiert sich bis über 60 Stände durch, wird von Katjes, Wick und Trolli mit Säcken voller Ware beschenkt und stellt laut Beschreibung einen Loot-Rekord für SkylineTV-Videos auf. Mod Malte ist dabei.
 - [Fakt] 0:00 – Bereits über 30 Stände, „so langsam komme ich an meine Grenzen, aber für euch ziehe ich weiter durch“.
@@ -332,7 +332,7 @@ Kurzinhalt: Fortsetzung auf der ISM 2025 in Köln: Adam probiert sich bis über 
 - [Idee] Übertreibungs-Durchsage nach Katjes-Muster für eine riesige Raststätte („so groß, dass du irgendwann in der Schweiz bist“).
 - [Idee] Lakritz-Hering als Stimm-Power-up (passt zu Elsa).
 
-## Spielwarenmesse 2025 – Die coolsten Neuheiten & Trends! (G0QXAtFdkSM, 2025-02-16, video)
+## Spielwarenmesse 2025 – Die coolsten Neuheiten & Trends! (G0QXAtFdkSM, Stream 2025-01-31/02-01, hochgeladen 2025-02-16, video)
 https://youtu.be/G0QXAtFdkSM
 Kurzinhalt: Adam ist anderthalb Tage live auf der Spielwarenmesse in Nürnberg (Fachmesse, 15 Hallen), probiert Spielzeug, Sportgeräte und Spiele aus und lootet „versehentlich“ eine Frisbee und einen Ball.
 - [Ort] 0:00 – Spielwarenmesse Nürnberg, „eine Fachmesse – da wir aber auch vom Fach sind“.
@@ -361,7 +361,7 @@ Kurzinhalt: Adam ist anderthalb Tage live auf der Spielwarenmesse in Nürnberg (
 - [Idee] Weltobjekt Bahnübergang, der zu spät schließt (Durchsage „ganz leichte Sicherheitsbedenken“).
 - [Idee] Chatzeile „Bubbles in der Bubble!“.
 
-## Hier kommt JEDER Modellbau Fan auf seine Kosten! Modell Leben Erfurt (iELgQN57kLc, 2025-02-23, video)
+## Hier kommt JEDER Modellbau Fan auf seine Kosten! Modell Leben Erfurt (iELgQN57kLc, Stream 2025-02-15, hochgeladen 2025-02-23, video)
 https://youtu.be/iELgQN57kLc
 Kurzinhalt: Adam besucht die Modellbaumesse „Modell Leben“ in Erfurt: Modellbahnen (u. a. Hamburger Hauptbahnhof), Kirmes-Miniaturen, RC-Trucks, Drift-Autos, Flugmodelle und Lichtdioramen.
 - [Ort] 0:00 – Erfurt, Messe „Modell Leben“, Maßstäbe von 1:1 bis 1:87.
@@ -395,7 +395,7 @@ Kurzinhalt: Adam besucht die Modellbaumesse „Modell Leben“ in Erfurt: Modell
 - [Idee] Running-Gag-Chatzeile „Zweitkanal: [Thema] 3000“ (Naschkatze 3000, Panzerknacker 3000).
 - [Idee] Bushaltestelle mit zu kurzem Dach als Regen-Hindernis.
 
-## Deutschland sucht den nächsten TWITCH STAR! Dein Super Stream Trailer (JKtuxcQRuME, 2025-02-25, video)
+## Deutschland sucht den nächsten TWITCH STAR! Dein Super Stream Trailer (JKtuxcQRuME, Stream 2025-02-25, hochgeladen 2025-02-25, video)
 https://youtu.be/JKtuxcQRuME
 Kurzinhalt: Einminütiger Trailer für Adams Aktion „Dein Super Stream“: Ein kleiner Streamer (ab null Zuschauern) gewinnt eine übertrieben große Profi-Produktion auf dem eigenen Kanal.
 - [Fakt] 0:00 – Adam streamt „live von überall seit rund 10 Jahren“ und produziert Streams für Firmen und „die Großen der Twitch-Welt“ (Beschreibung: Technik wie beim „Monte-Weihnachtselement“).
@@ -404,7 +404,7 @@ Kurzinhalt: Einminütiger Trailer für Adams Aktion „Dein Super Stream“: Ein
 - [Fakt] Beschreibung – Beat von Mace; unterstützt von Holy. [kein Gag: Werbung]
 - [Idee] Mechanik „Raid“: Chat schickt Zuschauer zu einem kleinen Streamer-Kanal im Spiel, der dann ausrastet („Glückwunsch zu 700!“).
 
-## Supermarkt DÖNER zum AUFBACKEN?! Haus-Garten-Freizeit Messe Leipzig (NvhLmC7ekZk, 2025-02-26, video)
+## Supermarkt DÖNER zum AUFBACKEN?! Haus-Garten-Freizeit Messe Leipzig (NvhLmC7ekZk, Stream 2025-02-16, hochgeladen 2025-02-26, video)
 https://youtu.be/NvhLmC7ekZk
 Kurzinhalt: Adam ist erneut auf der Haus-Garten-Freizeit-Messe in Leipzig, probiert u. a. einen Döner zum Aufbacken, Käse, Tee, Sesam-Snacks, testet Whirlpool, Vibrationsplatte und Glücksrad und trifft TikTok-Verkäufer.
 - [Ort] 0:08 – Haus-Garten-Freizeit-Messe Leipzig („wo ich dieses Jahr wieder mit euch alles erkunden darf“), Halle 3 (14:34).
@@ -440,7 +440,7 @@ Kurzinhalt: Adam ist erneut auf der Haus-Garten-Freizeit-Messe in Leipzig, probi
 - [Idee] Durchsage „Döner-Menschen aller Welt: Warum ist am Ende immer noch Fleisch übrig?“ an einer Döner-Raststätte.
 - [Idee] Weltobjekt Vibrationsplatte mit 99 Stufen als Boost-Pad.
 
-## Goldene Fan-Momente auf der Gamescom LAN! (1icj1i8DIMk, 2025-03-02, video)
+## Goldene Fan-Momente auf der Gamescom LAN! (1icj1i8DIMk, hochgeladen 2025-03-02, video)
 https://youtu.be/1icj1i8DIMk
 Kurzinhalt: Adam ist auf der Gamescom LAN in Köln („unser fast zweites Zuhause“), besucht Henke, Streamer-Kollegen, DJ- und TikTok-Bereiche und verschenkt zwei echte 2-g-Goldbarren an Zuschauer.
 - [Ort] 0:00 – Gamescom LAN, Köln: „schon fast unser zweites Zuhause“, im Vergleich zum Vorjahr größer.

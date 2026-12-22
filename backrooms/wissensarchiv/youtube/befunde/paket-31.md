@@ -1,6 +1,6 @@
 # Paket 31 – Befunde
 
-## Bad Kreuznach (Bootstour, Minigolf, Knallerei) | 3.8.17 | komplette Aufzeichnung (M79r0QA5ZJU, 2017-08-13, video, 3:58:39)
+## Bad Kreuznach (Bootstour, Minigolf, Knallerei) | 3.8.17 | komplette Aufzeichnung (M79r0QA5ZJU, Stream 2017-08-03, hochgeladen 2017-08-13, video, 3:58:39)
 https://youtu.be/M79r0QA5ZJU
 Kurzinhalt: Donnerstags-Stream aus Bad Kreuznach (Rheinland-Pfalz) mit den Zuschauer-Guides Katrin und Patrick: Bootstour auf der Nahe, Quiz- und Zungenbrecherspiele mit Passanten, Minigolf mit Capri-Sonne-Eskalation, am Ende Konfettikanone und Knallerei (Feuerwerk Klasse 1), bis sich eine Anwohnerin beschwert. Das Transkript ist sehr stark verrauscht.
 - [Fakt] Beschreibung – Format „JEDEN Donnerstag 18–22 Uhr LIVE von woanders, immer wofür ihr abstimmt“; Infos und Unterstützung über skylinetv.live.
@@ -114,7 +114,7 @@ Kurzinhalt: Donnerstags-Stream aus Bad Kreuznach (Rheinland-Pfalz) mit den Zusch
 - [Idee] Minispiel Zungenbrecher-Duell mit Passanten-Figur; Minigolf-Minispiel mit Spendenwette „Ball trifft Kamera = 5 Euro“.
 - [Idee] Sammelobjekt Saftpäckchen (Parodiemarke) mit Durchsage „Ich fühle mich wie eine Marionette der Saftpäckchen-Marketing-GmbH“.
 
-## Bad Kreuznach (Bootstour, Minigolf, Knallerei) | 3.8.17 | Zusammenfassung (gApC7YX2PwI, 2017-08-13, video, 0:21:16)
+## Bad Kreuznach (Bootstour, Minigolf, Knallerei) | 3.8.17 | Zusammenfassung (gApC7YX2PwI, Stream 2017-08-03, hochgeladen 2017-08-13, video, 0:21:16)
 https://youtu.be/gApC7YX2PwI
 Kurzinhalt: 21-minütige Zusammenfassung des Bad-Kreuznach-Streams, vom „Sprachstudio“ kommentiert: Bootstour, Hosenpanne, Quiz und Zungenbrecher, Treffen mit Julia und Sandra, Minigolf mit Capri-Sonne, Knallerei und eine schimpfende Anwohnerin.
 - [Fakt] Beschreibung – „In Bad Kreuznach standen Katrin und Patrick zur Verfügung. Mit ihnen eskalierte Adam bei Spielen, Minigolf und einer völlig legalen Knallerei.“
@@ -142,7 +142,7 @@ Kurzinhalt: 21-minütige Zusammenfassung des Bad-Kreuznach-Streams, vom „Sprac
 - [Gag] 20:48 – Outro: „Und die Frau schimpft noch heute“; „Abonniere den Kanal, wenn dich ebenfalls Feuerwerk der Klasse 1 vor 22 Uhr nicht nervös macht“.
 - [Idee] Durchsage im Sprachstudio-Ton: „Niemand hat die Punkte gezählt, dennoch hält sich das Gerücht …“ als Ergebnisansage nach einem Minispiel.
 
-## Gelbensande (Schlossmuseum, Wasserski, Blair Witch Project) | 10.8.17 | Zusammenfassung (1Nlgg8Q7lFk, 2017-08-23, video, 0:19:25)
+## Gelbensande (Schlossmuseum, Wasserski, Blair Witch Project) | 10.8.17 | Zusammenfassung (1Nlgg8Q7lFk, Stream 2017-08-10, hochgeladen 2017-08-23, video, 0:19:25)
 https://youtu.be/1Nlgg8Q7lFk
 Kurzinhalt: Zusammenfassung des Streams aus dem Dorf Gelbensande bei Rostock: Adam wartet vergeblich auf seinen Guide Meister Proper, besucht das Jagdschloss-Museum und eine Wasserskianlage, isst liegengelassene Pommes und macht im Dunkeln eine Blair-Witch-Project-Parodie; als Bonus gibt es Big Macs in Rostock.
 - [Fakt] Beschreibung – Die komplette Aufzeichnung mit Chat-Wiedergabe gibt es auf skylinetv.live („aufzeichnung-mit-chat-anschauen“).
@@ -178,7 +178,7 @@ Kurzinhalt: Zusammenfassung des Streams aus dem Dorf Gelbensande bei Rostock: Ad
 - [Idee] Gast-NPC, der nie auftaucht („Wartet auf Meister Proper“, Parodiename), mit Fake-Chatzeile „Ich stehe auf dem Parkplatz“.
 - [Idee] Nachtlevel im Wackelkamera-Horror-Stil („Wir werden ihn niemals finden“).
 
-## Gelbensande (Schlossmuseum, Wasserski, Blair Witch Project) | 10.8.17 | komplette Aufzeichnung (dlHhuuqDtjI, 2017-08-23, video, 3:19:47)
+## Gelbensande (Schlossmuseum, Wasserski, Blair Witch Project) | 10.8.17 | komplette Aufzeichnung (dlHhuuqDtjI, Stream 2017-08-10, hochgeladen 2017-08-23, video, 3:19:47)
 https://youtu.be/dlHhuuqDtjI
 Kurzinhalt: Kompletter Donnerstags-Stream aus Gelbensande (Landkreis Rostock): Plattenbauten, Gespräch mit einer zugezogenen Familie, Führung durch das Jagdschloss-Museum, Fahrt mit einem Elektro-Leihwagen zur Wasserskianlage, vergebliches Warten auf den Guide Meister Proper (Pommes vom Boden, Volleyball allein), im Dunkeln Freilichtmuseum Klockenhagen mit Blair-Witch-Parodie, Navi-Kämpfe und die Rückfahrt Richtung Rostock.
 - [Fakt] Beschreibung – Die Chat-Aufzeichnung lässt sich synchron zum Stream auf skylinetv.live abspielen.

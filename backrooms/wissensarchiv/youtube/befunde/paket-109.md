@@ -1,6 +1,6 @@
 # Paket 109 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 39
 
-## Gifhorn (Wasserturm, famila, Polizei) | 28.9.17 | Komplette Aufzeichnung (XsAC2aZgJEk, 2017-11-07, video)
+## Gifhorn (Wasserturm, famila, Polizei) | 28.9.17 | Komplette Aufzeichnung (XsAC2aZgJEk, Stream 2017-09-28, hochgeladen 2017-11-07, video)
 https://youtu.be/XsAC2aZgJEk
 - [Gag] 2:22:17 – Aus dem Chat kommt der Vorschlag, Adam solle die Polizei anrufen und fragen, ob er „offiziell eine Stellungnahme vor der Cam“ bekommt. Adam ist einen Moment lang dafür: „Ja, gerne. Ah, ne, vielleicht doch, keine gute Idee.“ (Whisper)
 - [Gag] 2:28:56 – Soundcheck mit Publikumswertung: Malte soll per Skype „die Zahlen von 1 bis 8, gerne auch in umgekehrter Reihenfolge“ aufsagen, „und die Leute bewerten, ob du gut hörbar bist“. Auch am Telefon bleibt er leise („ich schrei schon so laut wie ich kann“), und Adam gibt erst dem Handy die Schuld: „Huawei Mate 8. Was ist das hier für eine Scheiße?“ (2:32:07) (Whisper)
@@ -37,7 +37,7 @@ https://youtu.be/XsAC2aZgJEk
 - [Gag] 4:08:49 – Adam rutscht eine Frechheit über die Frau heraus, die die Polizei rief. Sofort stellt er für die mitschauende Polizei Gifhorn klar: „das ist ein Zitat, ich habe hier den Chat langlaufen und da habe ich es jetzt gerade vorgelesen, das war jetzt gerade missverständlich.“ (Whisper) [kein Gag]
 - [Fakt] 4:09:19 – Adams Getränk zum Ausklang im Hotel: „Cola mit Sprite, mit Feigling“, Urteil: „schmeckt das lecker“. Den Kräuterlikör davor fand er scheußlich. (Whisper)
 
-## Unwetter-Ersatzstream (Osthessen) | 5.10.17 | komplette Aufzeichnung (9gUbPeF9DaI, 2017-11-08, live)
+## Unwetter-Ersatzstream (Osthessen) | 5.10.17 | komplette Aufzeichnung (9gUbPeF9DaI, Stream 2017-10-05, hochgeladen 2017-11-08, live)
 https://youtu.be/9gUbPeF9DaI
 - [Gag] 2:09 – Bahndeutsch für Gestrandete: Adams ICE stand „einfach dann die ganze Zeit“ herum, „im Bahnjargon, das ist dann ein Hotelzug“. (Whisper)
 - [Gag] 5:24 – Der Draußen-Streamer entdeckt das Streamen am Tisch: „wie chillig ist das eigentlich, das von zu Hause aus zu machen. Kein Wunder, es ist ganz entspannt“, wenn man das so macht und nicht rausgeht. (Whisper)

@@ -1,6 +1,6 @@
 # Befunde Paket 40
 
-## LIVE-Tour | Fr. 3.2.17 | Hamburg | Tag 6 (AMnB8bdbpdM, 2017-02-21 hochgeladen, Stream vom 03.02.2017, Livestream-Aufzeichnung, 4:03:38)
+## LIVE-Tour | Fr. 3.2.17 | Hamburg | Tag 6 (AMnB8bdbpdM, Stream 2017-02-03, hochgeladen 2017-02-21, Livestream-Aufzeichnung, 4:03:38)
 https://youtu.be/AMnB8bdbpdM
 Kurzinhalt: Tag 6 der LIVE-Tour, Adam stark erkältet in Hamburg (ersteigert von Herbert G.). Start Spitaler Straße/Mönckebergstraße, Guide 1 ist CF (Alsterfilm, eigener Twitch-Kanal), um 19:30 kommt Guide 2 (Thomas) dazu; Binnenalster, Jungfernstieg, Ballon von einem Handyladen, viele Stream-Abbrüche (Telekom-Test), PayPal-Sperre nach großer Spende.
 

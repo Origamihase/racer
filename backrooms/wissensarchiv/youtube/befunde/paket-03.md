@@ -1,6 +1,6 @@
 # Befunde Paket 3
 
-## NASS GESCHWITZT zwischen BODYBUILDERN & ATHLETEN - FIBO 2024 (GXPLNB7VssQ, 2024-04-21, video)
+## NASS GESCHWITZT zwischen BODYBUILDERN & ATHLETEN - FIBO 2024 (GXPLNB7VssQ, Stream 2024-04-13, hochgeladen 2024-04-21, video)
 https://youtu.be/GXPLNB7VssQ
 Kurzinhalt: Adam besucht live die Fitnessmesse FIBO in Köln (erster FIBO-Besuch), macht Mini-Interviews mit Besuchern, Ausstellern und Fitness-Promis, versucht sich an Hang-Challenges und Liegestützen.
 - [Fakt] 0:15 – Adams Selbstverständnis: „ich bin ja dafür da, dass ich möglichst viel von der Welt zeige“; war noch nie auf der FIBO (16:41 „für mich ist es der allererste Besuch“).
@@ -41,7 +41,7 @@ Kurzinhalt: Adam besucht live die Fitnessmesse FIBO in Köln (erster FIBO-Besuch
 - [Idee] Chatzeile „du Lauch, geh an die Gewichte!“; Minispiel „Haltestange“ mit Rekordzeit (Spielmechanik).
 - [Idee] „Ajambo“-Gruppenruf als Chat-Ritual.
 
-## RIESIGE Star Wars Fan-Art AUSSTELLUNG! Outpost One (4Fkmi5RofwM, 2024-04-25, video)
+## RIESIGE Star Wars Fan-Art AUSSTELLUNG! Outpost One (4Fkmi5RofwM, Stream 2024-03-26, hochgeladen 2024-04-25, video)
 https://youtu.be/4Fkmi5RofwM
 Kurzinhalt: Adam bekommt eine exklusive Führung durch die Star-Wars-Fan-Ausstellung „Outpost One“ in Dassow (bei Lübeck/Hamburg) mit lebensgroßen Kulissen, Figuren und Modellen; Kamerafrau Annika filmt.
 - [Mechanik] 0:01 – Begrüßung „Party People!“ (Standard-Anrede).
@@ -76,7 +76,7 @@ Kurzinhalt: Adam bekommt eine exklusive Führung durch die Star-Wars-Fan-Ausstel
 - [Idee] Durchsage „Party People, der erste April rückt immer näher – nein, Spaß!“.
 - [Idee] Chat-Abstimmung „Soll Adam knien?“ als Gebots-/Abstimmungsmechanik.
 
-## Im EINKAUFSZENTRUM ein EIGENES BÄLLEBAD für Zuschauer ERÖFFNET! ADAMS BÄLLEBAD (0V_p1Y-0-hQ, 2024-05-01, video)
+## Im EINKAUFSZENTRUM ein EIGENES BÄLLEBAD für Zuschauer ERÖFFNET! ADAMS BÄLLEBAD (0V_p1Y-0-hQ, Stream 2023-03-29/04-04, hochgeladen 2024-05-01, video)
 https://youtu.be/0V_p1Y-0-hQ
 Kurzinhalt: Adam baut in einer Mall (Berlin, Freitag) ein riesiges Bällebad mit Kasse, Dschungel- und Lego-Bereich auf; Zuschauer und Passanten kommen, es gibt Witze-Challenges, einen „Bällemeister“, Wettrennen und Synchronsprünge mit Panikfee, Zimtstern und Aaronartig.
 - [Gag] 0:00 – Eröffnung: „kleines Bällebad für Nichtschwimmer und großes Bällebad“; Geräusch, wenn Bälle aufs Mikro prasseln.
@@ -119,7 +119,7 @@ Kurzinhalt: Adam baut in einer Mall (Berlin, Freitag) ein riesiges Bällebad mit
 - [Idee] Chatzeile „Adam, richte die Cap!“; Durchsage „AUA – Legostein!“.
 - [Idee] Kassen-Sound „Zahlung genehmigt“ / Coaching „1,79 die Minute“.
 
-## BACKSTAGE bei den STARS der 9/16 AWARDS! (p7tEgGT_PJ0, 2024-05-10, video)
+## BACKSTAGE bei den STARS der 9/16 AWARDS! (p7tEgGT_PJ0, Stream 2024-05-06, hochgeladen 2024-05-10, video)
 https://youtu.be/p7tEgGT_PJ0
 Kurzinhalt: Adam streamt backstage bei den 9/16 Awards (TikTok-Preisverleihung) im Deutschen Schauspielhaus Hamburg; sein Team produziert dort auch mehrere Streams (u. a. Knossi). Kurzinterviews mit Creatorn und Promis.
 - [Gag] 0:00 – Versprecher bei der Begrüßung: „Jetzt werden wieder Mütter… Nein, also, hallo, jetzt werden wieder alle Leute begrüßt, die zu Hause sind.“ Er rettet sich: „Jetzt werden auch Mütter begrüßt, meinte ich, und auch Väter und so weiter.“.
@@ -155,7 +155,7 @@ Kurzinhalt: Adam streamt backstage bei den 9/16 Awards (TikTok-Preisverleihung) 
 - [Idee] Chatzeile „Knopf auf oder zu?“ als Chat-Abstimmung.
 - [Idee] „Trick 17 – die Box geht auf die Rechnung“ als Gag des knallharten Geschäftsmanns.
 
-## Wilde Boots Action beim Hafengeburtstag in Hamburg! (rLplHgzMCDk, 2024-05-14, video)
+## Wilde Boots Action beim Hafengeburtstag in Hamburg! (rLplHgzMCDk, Stream 2024-05-11, hochgeladen 2024-05-14, video)
 https://youtu.be/rLplHgzMCDk
 Kurzinhalt: Kleiner, müder Stream vom Hamburger Hafengeburtstag: Essensstände, Begegnungen mit Zuschauern, Schlange am Museumsschiff und das Schlepper-Ballett im Hafen; Kamera Flo, Begleitung Annika.
 - [Ort] 0:00 – Hamburger Hafengeburtstag, Landungsbrücken/Hafen; Museumsschiff, Forschungsschiff, Schlepper-Ballett.
@@ -192,7 +192,7 @@ Kurzinhalt: Kleiner, müder Stream vom Hamburger Hafengeburtstag: Essensstände,
 - [Idee] Weltobjekt „Frikadelle aus 80 Tieren“ an einer Raststätte.
 - [Idee] Chatzeile „gleichfalls!“ als Antwort auf „schönen Stream“.
 
-## Bücher = die krasseren Schmuddelfilme?! Leipziger Buchmesse (m6b4QakM_kM, 2024-05-18, video)
+## Bücher = die krasseren Schmuddelfilme?! Leipziger Buchmesse (m6b4QakM_kM, Stream 2024-03-24, hochgeladen 2024-05-18, video)
 https://youtu.be/m6b4QakM_kM
 Kurzinhalt: Adam auf der Leipziger Buchmesse (mit Manga-Comic-Con): Cosplay-Interviews, Bücherhallen, Indie-Stände, Tombola; viele anzügliche Wortspiele.
 - [Ort] 0:00 – Leipziger Buchmesse; Halle 1 Merchandise/Anime, Halle 3 Fantasy.
@@ -236,7 +236,7 @@ Kurzinhalt: Adam auf der Leipziger Buchmesse (mit Manga-Comic-Con): Cosplay-Inte
 - [Idee] Weltobjekt „Flexbücher – innen leer“ / „Wundertüte 15 €“ als Bonus-Item.
 - [Idee] Durchsage „Bitte nicht streicheln!“ (Schild an einer Figur).
 
-## Ich GEHE UNTER die 'ULTRAS'! 1. Bundesliga AUFSTIEGSFEIER Holstein Kiel (AtOnP6baL8c, 2024-05-23, video)
+## Ich GEHE UNTER die 'ULTRAS'! 1. Bundesliga AUFSTIEGSFEIER Holstein Kiel (AtOnP6baL8c, Stream 2024-05-20, hochgeladen 2024-05-23, video)
 https://youtu.be/AtOnP6baL8c
 Kurzinhalt: Adam streamt von der Aufstiegsfeier von Holstein Kiel (1. Bundesliga) am Kieler Rathausplatz; stundenlanges Warten auf den Mannschaftsbus, der nie kommt; die Stadt Kiel lehnt Adams Balkon-Anfrage ab.
 - [Ort] 0:08 – Kiel, Rathausplatz/Rathausbalkon, Standesamt als Hintereingang; Regionalexpress nach Hamburg (12:06); Kieler Bahnhof.
@@ -272,7 +272,7 @@ Kurzinhalt: Adam streamt von der Aufstiegsfeier von Holstein Kiel (1. Bundesliga
 - [Idee] Mechanik „Fake-Schalte“: Hand ans Ohr und Pseudo-Moderation, um an Security vorbeizukommen (Minispiel).
 - [Idee] Chatzeile „Let Adam in! Adam auf den Balkon!“.
 
-## Mit KNOSSI in die BÜCHER, beim BINGO & in SIDOs BETT auf HOHER SEE – Vlog (TDqd2fxMuJs, 2024-05-30, vlog)
+## Mit KNOSSI in die BÜCHER, beim BINGO & in SIDOs BETT auf HOHER SEE – Vlog (TDqd2fxMuJs, hochgeladen 2024-05-30, vlog)
 https://youtu.be/TDqd2fxMuJs
 Kurzinhalt: Vlog vom „Festival Cruise“ (Glücksgefühle Festival auf der AIDAprima), wo Adam als Stream-Produzent für Knossis (Jens') Streams an Bord war; Sido-Begegnung, Konzerte, Bingo.
 - [Fakt] 0:17 – Adams „zweites Standbein“: Streamproduzent; Auftrag, die Streams von Jens (Knossi) umzusetzen.
@@ -290,7 +290,7 @@ Kurzinhalt: Vlog vom „Festival Cruise“ (Glücksgefühle Festival auf der AID
 - [Idee] Weltobjekt „Modem-Koffer mit 14 SIM-Karten“ (Adams Stream-Technik).
 - [Idee] Bingo-Durchsage („uns fehlen nur noch vier Zahlen…“) als Mini-Event auf einer Fähre.
 
-## Schlagerparty oder Singlebörse?! Der Schlagermove 2024 – LIVE TINDER in Hamburg! (t1fI5VnsV1s, 2024-06-01, video)
+## Schlagerparty oder Singlebörse?! Der Schlagermove 2024 – LIVE TINDER in Hamburg! (t1fI5VnsV1s, Stream 2024-05-25, hochgeladen 2024-06-01, video)
 https://youtu.be/t1fI5VnsV1s
 Kurzinhalt: Adam zum ersten Mal live beim Schlagermove in Hamburg (St. Pauli, Reeperbahn bis Landungsbrücken), fragt Feiernde nach Single-Status, Stimmung und Herkunft.
 - [Ort] 0:17 – Hamburg, Schlagermove: Reeperbahn, Davidwache, S-Bahn-Station Reeperbahn (S1/S3), Seitenstraßen, Landungsbrücken (15:36); ca. 500.000 Leute.
@@ -323,7 +323,7 @@ Kurzinhalt: Adam zum ersten Mal live beim Schlagermove in Hamburg (St. Pauli, Re
 - [Idee] Durchsage „Schlechte Nachricht: wir sind nicht im Fernsehen, nur im Internet.“
 - [Idee] Weltobjekt „Dixi-Klo auf dem Partywagen“.
 
-## STREETFOOD TESTEN – in MEXIKO! Markt & Dino Park (qiWidVrKN8c, 2024-06-17, video)
+## STREETFOOD TESTEN – in MEXIKO! Markt & Dino Park (qiWidVrKN8c, Stream 2024-06-07, hochgeladen 2024-06-17, video)
 https://youtu.be/qiWidVrKN8c
 Kurzinhalt: Adam (mit Annika) in Monterrey, Mexiko: Stadtfahrt, Geldautomat-Suche, Markt mit Taschen- und Armbandkauf, Chat-Abstimmung für einen menschenleeren „Dinopark“ (eher Vogelpark), danach Markt im Zentrum mit Streetfood.
 - [Ort] 0:00 – Monterrey, Mexiko (nicht Mexiko-Stadt); 6-spurige Straßen, 100 m lange Trucks, viele Baustellen, Kabelsalat nach einem Sturm; Dinopark/Vogelpark; Markt im Zentrum mit bunten Häusern.
@@ -359,7 +359,7 @@ Kurzinhalt: Adam (mit Annika) in Monterrey, Mexiko: Stadtfahrt, Geldautomat-Such
 - [Idee] Chatzeile „Dinopark! Dinopark!“ – Abstimmung führt zu enttäuschendem Ziel (Navi-Gag).
 - [Idee] Durchsage „Money money machine?“ beim Geldautomaten/Ladesäule.
 
-## Auf der FANMEILE mit ViscaBarca, IamTabak & Isa (3H5WEmxqjsU, 2024-06-22, video)
+## Auf der FANMEILE mit ViscaBarca, IamTabak & Isa (3H5WEmxqjsU, Stream 2024-06-14, hochgeladen 2024-06-22, video)
 https://youtu.be/3H5WEmxqjsU
 Kurzinhalt: Am Tag des EM-Eröffnungsspiels (Deutschland–Schottland, 2024) ist Adam mit den Fußball-Creatorn ViscaBarca (Anton), IamTabak und Isa (HoneyPuu) auf der Fanmeile in München: Deko, Tombola, Torwand, Backen-Anmal-Challenge, Quiz, Crêpes.
 - [Ort] 0:00 – Fanmeile München (Olympiapark-Bereich, Hügel mit Wiese, auf dem man Konzerte gratis hört), dort steht offenbar auch der bemalte Bus der Fußball-Creator voller „Easter Eggs“: Retro-Fernseher mit der Fanmeile der Heim-WM 2006, eine Figur, die einen Pokal angelt, ein Flieger mit Heim-EM-Banner, ihre Gesichter im Berg wie die US-Präsidenten, Final- und Eröffnungsstadion.
@@ -387,7 +387,7 @@ Kurzinhalt: Am Tag des EM-Eröffnungsspiels (Deutschland–Schottland, 2024) ist
 - [Idee] Durchsage „Haltet mich weg von der Tombola!“.
 - [Idee] Weltobjekt „Real-Life-Torwand, 2 € pro Schuss“.
 
-## Sie haben EIN LEBEN GERETTET an diesem Tag! Trikot mit ALLEN UNTERSCHRIFTEN VERSCHENKT! (WKf7t7L58ug, 2024-06-26, video)
+## Sie haben EIN LEBEN GERETTET an diesem Tag! Trikot mit ALLEN UNTERSCHRIFTEN VERSCHENKT! (WKf7t7L58ug, Stream 2024-06-15, hochgeladen 2024-06-26, video)
 https://youtu.be/WKf7t7L58ug
 Kurzinhalt: EM 2024 in Berlin mit ViscaBarca, IamTabak und Isa: Fanzone am Olympiastadion vor Spanien–Kroatien, Verlosung eines signierten DFB-Balls und -Trikots (an Sanitäter), danach Alexanderplatz mit Party-Tram, Weltzeituhr und Fernsehturm.
 - [Ort] 0:00 – Berlin, Olympiastadion/Fanzone (Spanien–Kroatien), Alexanderplatz, Weltzeituhr (16:40), Fernsehturm, Ampelmännchen, Brunnen am Alexanderplatz (11:29).
@@ -422,7 +422,7 @@ Kurzinhalt: EM 2024 in Berlin mit ViscaBarca, IamTabak und Isa: Fanzone am Olymp
 - [Idee] Durchsage „Menschenskinder – was ist denn da los?“.
 - [Idee] Weltobjekt Party-Tram, die den Verkehr blockiert.
 
-## ICH verstehe GAR NICHTS mehr! ZAUBERN in HANNOVER mit GG Magic (fY5BlgRN4Mk, 2024-06-30, video)
+## ICH verstehe GAR NICHTS mehr! ZAUBERN in HANNOVER mit GG Magic (fY5BlgRN4Mk, Stream 2024-06-16, hochgeladen 2024-06-30, video)
 https://youtu.be/fY5BlgRN4Mk
 Kurzinhalt: Adam in der Hannoveraner Innenstadt/Altstadt mit den Zauberern von GG Magic (Daniel, Madhu u. a.), die ihm, dem Chat und Passanten Karten-, Münz-, PIN- und Gedankenlese-Tricks zeigen; Begegnung mit einer Tauben-Retterin.
 - [Ort] 0:00 – Hannover (Innenstadt, Altstadt, Park, Sparkasse Hannover 35:28, Fahrradweg).
@@ -455,7 +455,7 @@ Kurzinhalt: Adam in der Hannoveraner Innenstadt/Altstadt mit den Zauberern von G
 - [Idee] Figur „Gustav, das Such-Gummiband“ (Chatzeile „Gustav, such!“).
 - [Idee] Weltobjekt Stadttaube „Hans“ in Hannover.
 
-## SCHLIMMER als GLÜCKSSPIEL! LUCKY BAG für 600 € – DOKOMI 2024 (j9L6xqmoIOM, 2024-07-08, video)
+## SCHLIMMER als GLÜCKSSPIEL! LUCKY BAG für 600 € – DOKOMI 2024 (j9L6xqmoIOM, Stream 2024-06-28, hochgeladen 2024-07-08, video)
 https://youtu.be/j9L6xqmoIOM
 Kurzinhalt: Adam auf der DoKomi in Düsseldorf (zweitgrößte Anime-/Japan-Expo Europas): exklusiver Rundgang vor Öffnung, dann Messetag mit Cosplayern, Streaming-Booths, Synchronsprecher-Schlange, Lucky Bags und Messepreisen.
 - [Ort] 0:00 – DoKomi, Messe Düsseldorf; Signing Area, sechs Streaming-Booths plus geschlossene VTuber-Box, Gaming Area.
@@ -494,7 +494,7 @@ Kurzinhalt: Adam auf der DoKomi in Düsseldorf (zweitgrößte Anime-/Japan-Expo 
 - [Idee] Chatzeile „UwU“ / Durchsage „Werbung beginnt in 25 Sekunden – doppelte Geschwindigkeit!“.
 - [Idee] Durchsage „…aber am Ende habe ich immer noch 8000 Zuschauer.“
 
-## Im SHOPPING-RAUSCH am MERCH STAND – Rotterdam 2024 | TwitchCon (QtIUi7hYbXo, 2024-07-24, video)
+## Im SHOPPING-RAUSCH am MERCH STAND – Rotterdam 2024 | TwitchCon (QtIUi7hYbXo, Stream 2024-06-29, hochgeladen 2024-07-24, video)
 https://youtu.be/QtIUi7hYbXo
 Kurzinhalt: TwitchCon Europe 2024 in Rotterdam: Adam trifft Streamer und Zuschauer, kauft viel Twitch-Merch (per Zufallszahlen vom Chat) und verschenkt ihn an Besucher („Adam ist barmherzig“).
 - [Ort] 0:00 – TwitchCon Rotterdam (Niederlande), Vergleich zur TwitchCon Paris („luftiger, Abläufe schneller“); Beschreibung: diesmal „ohne Ausschluss von der Messe“ (Bezug auf früheren Rauswurf, Farming-Simulator-Stand).
@@ -534,7 +534,7 @@ Kurzinhalt: TwitchCon Europe 2024 in Rotterdam: Adam trifft Streamer und Zuschau
 - [Idee] Chatzeile „Scam-Betrug aufgedeckt!“ am Greifautomaten.
 - [Idee] Weltobjekt LKW eines befreundeten Streamers mit Reifen-Cam auf der Autobahn (Parodiename).
 
-## Gefährlich & Dumm? Der intensivste Live-Stream meines Lebens! Stormchasing in den USA! (okAdoKcjzRI, 2024-07-29, video)
+## Gefährlich & Dumm? Der intensivste Live-Stream meines Lebens! Stormchasing in den USA! (okAdoKcjzRI, Stream 2024-07-15, hochgeladen 2024-07-29, video)
 https://youtu.be/okAdoKcjzRI
 Kurzinhalt: Bezahlte Kino-Kooperation: Adam fährt im Mietwagen-Tesla westlich von Chicago Richtung Iowa (Davenport, Dubuque, Galena, Freeport, Mississippi) auf Tornadojagd, begleitet per Funk/Telefon von deutschen Unwetterjägern, und gerät in ein heftiges Gewitter mit Tornadowarnungen.
 - [Ort] 0:39 – USA: westlich von Chicago Richtung Iowa, Davenport, Dubuque, Galena, Freeport, Interstate/Highway 20, Bahnübergang, Mississippi; McDonald's-Parkplatz als Startpunkt (6:00).
@@ -566,7 +566,7 @@ Kurzinhalt: Bezahlte Kino-Kooperation: Adam fährt im Mietwagen-Tesla westlich v
 - [Idee] Chatzeile „blauer Himmel, das kann doch nichts werden“ / „wir werden so verarscht“.
 - [Idee] Durchsage „Law of escape vor Unwetter – 180 km/h!“ (Tesla-Boost-Mechanik).
 
-## PARIS im AUSNAHMEZUSTAND! OLYMPIA ERÖFFNUNG 2024 (JPueL2uHDsg, 2024-07-31, video)
+## PARIS im AUSNAHMEZUSTAND! OLYMPIA ERÖFFNUNG 2024 (JPueL2uHDsg, Stream 2024-07-26, hochgeladen 2024-07-31, video)
 https://youtu.be/JPueL2uHDsg
 Kurzinhalt: Adam (auf Einladung eines Sponsors) bei der Olympia-Eröffnungsfeier in Paris ohne Ticket außerhalb der Sicherheitszone an der Seine: Gespräche mit Menschen aus aller Welt, Bootsparade aus der Ferne, Regen.
 - [Ort] 0:00 – Paris, Seine-Ufer, Sicherheitsbereich mit QR-Codes, Flugverbotszone, Helikopter, gesperrte Sehenswürdigkeiten (Notre-Dame); Stadt „auf den Kopf gestellt“.
@@ -594,7 +594,7 @@ Kurzinhalt: Adam (auf Einladung eines Sponsors) bei der Olympia-Eröffnungsfeier
 - [Idee] Durchsage „Wir waren offiziell an der Seine – drei Fahrstreifen dazwischen“ (Sehenswürdigkeit aus der Ferne).
 - [Idee] Chatzeile „Cocorico!“.
 
-## TRAUM eines kleinen Jungen ERFÜLLT & Stars auf dem roten Teppich | Minions Kino-Premiere (rtDAI7r3cHI, 2024-08-02, video)
+## TRAUM eines kleinen Jungen ERFÜLLT & Stars auf dem roten Teppich | Minions Kino-Premiere (rtDAI7r3cHI, Stream 2024-06-30, hochgeladen 2024-08-02, video)
 https://youtu.be/rtDAI7r3cHI
 Kurzinhalt: Fanpremiere von „Ich – Einfach unverbesserlich 4“ in Köln (indoor, roter Teppich): Adam interviewt Fans, springt ins Minions-Bällebad, verschenkt Tickets an einen 11-Jährigen und einen Fan aus Bielefeld, trifft Knossi, Martina Hill und Oliver Rohrbeck.
 - [Ort] 0:00 – Köln (Kino, roter Teppich indoor; Rheinufer, Köln-Ehrenfeld erwähnt).

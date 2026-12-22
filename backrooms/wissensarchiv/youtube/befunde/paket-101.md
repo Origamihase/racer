@@ -1,6 +1,6 @@
 # Paket 101 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 31
 
-## LIVE-Aufzeichnung | Erfurt | 6.4.17 | Frühlingsfest und Tom von Zentrum TV (nDh92KoOLdU, 2017-04-07, video)
+## LIVE-Aufzeichnung | Erfurt | 6.4.17 | Frühlingsfest und Tom von Zentrum TV (nDh92KoOLdU, Stream 2017-04-06, hochgeladen 2017-04-07, video)
 https://youtu.be/nDh92KoOLdU
 - [Gag] 2:19:24 – Adam steht als blutiger Anfänger am Schießstand („Ich treffe nie“) und fragt bei jedem Handgriff nach: „Was bedeutet durchschlagen? Ich komme nicht aus Deutschland.“ Dann: „Kann ich mein Kinn hier drauflegen oder kriege ich dann eine geballert?“ Nach wenigen Schüssen hat er die Rose für Polarstorm schon sicher: „Und ich Idiot hab 10 Schüsse gekauft.“ (Whisper)
 - [Gag] 2:24:53 – Auf dem Rummel läuft offenbar Boney M., für Adam „ein ganz guter Party-Garant“. An die Aufzeichnung denkt er dabei auch: „Da freue ich mich auch schon auf die Blockade von YouTube.“ (Whisper)
@@ -34,7 +34,7 @@ https://youtu.be/nDh92KoOLdU
 - [Gag] 3:40:22 – Adam rennt extra zum Polizeistand auf dem Rummel: „Kann man bei Ihnen auch irgendwie Lose kaufen?“ Auch Karussells haben sie nicht: „Okay, dann gehe ich zum nächsten Stand.“ Die Beamten verziehen offenbar keine Miene. Adam: „Immer schön, wenn die Leute einfach ernst angucken und sich denken, ja, so blöde Sachen haben wir schon öfters gehört, das ist nichts Neues mehr für uns.“ (Whisper)
 - [Gag] 3:41:31 – Was Adam mit dem riesigen Notausgangsschild (85 Euro) vorhätte: „mitten in die Einkaufsstraße“ stellen und die Passanten zurechtweisen: „Haben Sie es nicht gesehen? Sie müssen nach rechts gehen.“ (Whisper)
 
-## LIVE-Aufzeichnung | Augsburg | 4.5.17 | Regen und Donner (EX5z_mABKS4, 2017-05-05, video)
+## LIVE-Aufzeichnung | Augsburg | 4.5.17 | Regen und Donner (EX5z_mABKS4, Stream 2017-05-04, hochgeladen 2017-05-05, video)
 https://youtu.be/EX5z_mABKS4
 - [Gag] 3:28 – Nach dem Schnitzel der Vorwoche sitzt Adam im vegetarischen Café und warnt den Chat: „Wenn ihr mich irgendwie mästen wollt, dann müsst ihr, glaube ich, irgendwie fünf Salate oder sowas bestellen.“ Auf der Karte liest er kurz darauf (5:01) offenbar statt Küche „Kühe“ und stutzt: „Sorry, ich habe es falsch rum. Ich dachte, ja, ist ja vegan, vegetarisch.“ (Whisper)
 - [Gag] 5:43 – Der Chat will, dass Adam „Nussstulle“ bestellt, so heißt aber ein Zuschauer: „Ja, gucken wir mal, ob es das hier gibt.“ Später (15:02) richtet er der Bedienung dessen Kuchenfrage aus und muss erklären: „Aber der ist wirklich so, also der hat sich jetzt nicht extra dafür benannt.“ (Whisper)
@@ -132,7 +132,7 @@ https://youtu.be/EX5z_mABKS4
 - [Gag] 3:57:56 – Adam kämpft mit der geschenkten Zuckerwatte: „ich habe so Angst, dass es runterfällt“ … „kein Wunder, dass er mir das geschenkt hat“. (Whisper)
 - [Gag] 3:58:41 – Das Volksfest ist fast leer, viele Buden haben schon zu. Adam: „Ich hoffe, mit den letzten Buden hier nochmal einen schönen Abschluss gegeben zu haben.“ … „Hier tobt wirklich das Leben.“ (Whisper)
 
-## LIVE-Aufzeichnung | Buxtehude mit Vivi | 15.6.17 (xiTq20NvYaM, 2017-06-18, video)
+## LIVE-Aufzeichnung | Buxtehude mit Vivi | 15.6.17 (xiTq20NvYaM, Stream 2017-06-15, hochgeladen 2017-06-18, video)
 https://youtu.be/xiTq20NvYaM
 - [Gag] 1:04 – Im Spielwarenladen fragt Adam: „Gibt's irgendwas, was Leute in meinem Alter traditionell kaufen?“ Die Verkäuferin schickt ihn zur Modelleisenbahn: „Traditionell in deinem Alter gibt's auch Eisenbahnen.“ (Whisper)
 - [Fakt] 3:12 – Modellbahn-Fachsprache aus dem Laden: Ein „Nietenzähler“ will die Lok genau so haben, wie sie im Original ist. Wer mag, kriegt eine Dampflok mit Vollsound, „mit Dampf, dass das auch richtig riecht, als wenn sie neben einer Dampflok stehen“. (Whisper)

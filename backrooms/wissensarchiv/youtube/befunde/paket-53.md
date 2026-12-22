@@ -1,6 +1,6 @@
 # Befunde Paket 53
 
-## 19.10.17 - Endlich Donnerstag - von euch gewünschtes Talk-Format als Abwechslung zwischendurch (uBEI3SSfbCA, Stream 19.10.2017, hochgeladen 2017-12-02, Livestream-Aufzeichnung 4:19:22)
+## 19.10.17 - Endlich Donnerstag - von euch gewünschtes Talk-Format als Abwechslung zwischendurch (uBEI3SSfbCA, Stream 2017-10-19, hochgeladen 2017-12-02, Livestream-Aufzeichnung 4:19:22)
 https://youtu.be/uBEI3SSfbCA
 Kurzinhalt: Statt eines Ortes haben die Zuschauer einen Studio-Talk gewählt: „Endlich Donnerstag“ als Parodie auf „Endlich Montag“ von Massengeschmack TV, live aus dem MG-Studio in Hamburg (Alsterfilm). Adam talkt mit Gästen (u. a. Cynthia aus der Konstanz-Folge, ab 21 Uhr Holger K.), Skype-Anrufer aus dem Chat, Spenden mit Einspielern, Bot-Stimme, Bahnhofstafel.
 

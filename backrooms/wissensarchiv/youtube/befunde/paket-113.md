@@ -1,6 +1,6 @@
 # Paket 113 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 43
 
-## Augsburg (Sauf-Tour mit Malte) | 2.11.17 | komplette Aufzeichnung (hVvaesQ4uh0, 2017-12-24, video)
+## Augsburg (Sauf-Tour mit Malte) | 2.11.17 | komplette Aufzeichnung (hVvaesQ4uh0, Stream 2017-11-02, hochgeladen 2017-12-24, video)
 https://youtu.be/hVvaesQ4uh0
 - [Gag] 5:56:42 – Malte fragt, ob Adam ihm böse ist („Überhaupt nicht“), und verteidigt seinen Auftritt mit juristischem Ernst: „das musst du im Kontext sehen.“ – „Was für ein Kontext denn?“ – „Na ja, der Kontext, dass ich besoffen und blau bin und das Spaß macht.“ (Whisper)
 - [Gag] 5:57:20 – Malte wird offenbar kurz vorsichtig: „Bitte schick das Video nicht“ meinem „Chef, ja?“ – „Ja welchem denn überhaupt?“ Und mitten in der Nacht grüßt er noch nach Hause: „das geht raus an meine Familie. Ihr müsst doch schlafen.“ (5:57:46) (Whisper)
@@ -10,7 +10,7 @@ https://youtu.be/hVvaesQ4uh0
 - [Gag] 6:03:55 – Adams Dankesrunde geht im ersten Anlauf schief: Christine sei im Chat „entweder jetzt gerade eingeschlafen“ oder moderiere noch, CF müsse „morgen genauso früh raus“ „wie keiner von uns hier“. Dann verhaspelt er sich („for God's sakes“), beschließt: „Also können wir nochmal neu machen“, und fängt mit allen Namen von vorn an. (Whisper)
 - [Gag] 6:05:49 – Malte lästert offenbar über sich selbst: „dieser Guide, der war ätzend. Kannste nicht machen.“ „Ich hab auch gehört, er kriegt keine Frauen“ ab. – „Welcher Guide?“ – „Der Typ halt.“ Adam nimmt ihn in Schutz: „Spätestens wenn er zwei Bier getrunken hat, kann er in einem Dialekt die Frauen“ bezirzen, „dass es abgeht ohne Ende“. (Whisper)
 
-## Köln (mit Julian Schlichting) | 9.11.17 | komplette Aufzeichnung (JntdW7LG-h4, 2018-01-01, video)
+## Köln (mit Julian Schlichting) | 9.11.17 | komplette Aufzeichnung (JntdW7LG-h4, Stream 2017-11-09, hochgeladen 2018-01-01, video)
 https://youtu.be/JntdW7LG-h4
 - [Gag] 1:02 – Adam kommentiert, wie der Guide „gerade mit seinem Mercedes angefahren“ kommt und ihm ins Bild läuft, und begrüßt Julian wie einen Überraschungsgast. Dann die Auflösung: „Als hätten wir uns vorher nicht schon zwei Stunden gesehen.“ (Whisper)
 - [Gag] 1:43 – Adam macht vor, was CF ihm den ganzen Abend ins Ohr liest: „hey Julian, ich freu mich, Julian, Julian“. Julian kennt den Job aus Konstanz: „Man denkt, das ist so ein cooler Abend, dann ist man live dabei, aber ist die ganze Zeit nur am Reden.“ (1:57) (Whisper)

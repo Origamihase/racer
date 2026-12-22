@@ -1,6 +1,6 @@
 # Befunde Paket 20
 
-## Berchtesgaden (Lost Place Hotel, Obersalzberg) | 26.10.17 | Zusammenfassung (7eHTOjdFKI0, 2017-12-02, Zusammenfassung)
+## Berchtesgaden (Lost Place Hotel, Obersalzberg) | 26.10.17 | Zusammenfassung (7eHTOjdFKI0, Stream 2017-10-26, hochgeladen 2017-12-02, Zusammenfassung)
 https://youtu.be/7eHTOjdFKI0
 Kurzinhalt: Donnerstagsstream in Berchtesgaden: Adam sammelt auf Zuschauerwunsch 20 Fakten über Berchtesgaden bei Passanten, findet zwei Brunnen, zeigt vorab aufgezeichnete Aufnahmen aus dem Lost Place "Hotel Geiger" und aus dem Führersperrgebiet am Obersalzberg, packt ein Lunchpaket aus und wird von skurrilen Spenden unterbrochen.
 - [Fakt] Beschreibung: "Eskalation jeden Donnerstagabend 18-22 Uhr LIVE wo ihr mich hinschickt", Infos auf skylinetv.live inkl. GPS-Position, Orts-Abstimmung für nächsten Donnerstag "und Nudes!"; Mailadresse "für exe-Dateien, Feedback und Co"; Spenden als "Kampf gegen die Datenvolumenkosten".
@@ -41,7 +41,7 @@ Kurzinhalt: Donnerstagsstream in Berchtesgaden: Adam sammelt auf Zuschauerwunsch
 - [Idee] Mini-Aufgabe "20 Fakten sammeln": Passanten ansprechen, Fakten-Zähler (Spielmechanik).
 - [Idee] Brunnen-Rubrik: Brunnenfigur-Psychologie („Mutter, die nur Wasser ausschüttet“) als BrunnenTV-Kommentarstil.
 
-## Augsburg (Sauf-Tour mit Malte) | 2.11.17 | Zusammenfassung (H-UyQWIEqDo, 2017-12-24, Zusammenfassung)
+## Augsburg (Sauf-Tour mit Malte) | 2.11.17 | Zusammenfassung (H-UyQWIEqDo, Stream 2017-11-02, hochgeladen 2017-12-24, Zusammenfassung)
 https://youtu.be/H-UyQWIEqDo
 Kurzinhalt: Adam und Malte ("Jurist Malte") machen am Abend vor Adams Geburtstag eine Cocktail-Tour durch Augsburg: Berufsquiz mit Passanten, Pizza-Tippspiel, Vogeltor, Augsburger Puppenkiste, Bars, ein ausgeschalteter Brunnen und um Mitternacht Geburtstagsglückwünsche.
 - [Person] 0:08 – Malte als Begleiter, im Stream "Jurist Malte" (hat Jura studiert, Promotionsstudent); laut Off-Sprecher sind die Live-Zuschauer „begeistert von Maltes Leckkünsten“ (0:49). (Im Spiel: Walte)
@@ -80,17 +80,17 @@ Kurzinhalt: Adam und Malte ("Jurist Malte") machen am Abend vor Adams Geburtstag
 - [Idee] Chatzeile: „Ich bin dein einziger Zuschauer hier“ als Gag bei niedriger Zuschauerzahl.
 - [Idee] Weltobjekt: Brunnen, der aus ist (Herr Schönnbrun enttäuscht).
 
-## Augsburg (Sauf-Tour mit Malte) | 2.11.17 | komplette Aufzeichnung (hVvaesQ4uh0, 2017-12-24, komplette Aufzeichnung)
+## Augsburg (Sauf-Tour mit Malte) | 2.11.17 | komplette Aufzeichnung (hVvaesQ4uh0, Stream 2017-11-02, hochgeladen 2017-12-24, komplette Aufzeichnung)
 https://youtu.be/hVvaesQ4uh0
 kein Transkript.
 - [Fakt] Beschreibung: Länge 6:08:03. „Kurz vor dem Geburtstag unternimmt Adam mit Malte eine Cocktail-Tour durch Augsburg. Es sollte das letzte sein, woran sie sich an diesem Abend erinnern.“
 
-## Köln (mit Julian Schlichting) | 9.11.17 | komplette Aufzeichnung (JntdW7LG-h4, 2018-01-01, komplette Aufzeichnung)
+## Köln (mit Julian Schlichting) | 9.11.17 | komplette Aufzeichnung (JntdW7LG-h4, Stream 2017-11-09, hochgeladen 2018-01-01, komplette Aufzeichnung)
 https://youtu.be/JntdW7LG-h4
 kein Transkript.
 - [Fakt] Beschreibung: Länge 4:12:56. Adam und Julian besuchen in Köln Studiogelände und aktuelle/ehemalige Drehorte von TV Total, Neo Magazin Royale und Co.
 
-## Köln (mit Julian Schlichting) | 9.11.17 | Zusammenfassung (98W60YgYYrU, 2018-01-02, Zusammenfassung)
+## Köln (mit Julian Schlichting) | 9.11.17 | Zusammenfassung (98W60YgYYrU, Stream 2017-11-09, hochgeladen 2018-01-02, Zusammenfassung)
 https://youtu.be/98W60YgYYrU
 Kurzinhalt: TV-Studiotour durch Köln mit Julian Schlichting als Guide: WDR-Studio, Kölner Dom, Drehort "Köln 50667", Hohenzollernbrücke, Lanxess Arena, ehemaliges TV-Total-Studio (Schanzenstraße), Brainpool-Gelände, Studio des Neo Magazin Royale in Ehrenfeld (Handy im Taxi verloren) und Abschluss am Hauptbahnhof.
 - [Fakt] 0:04 – Intro: „SkylineTV LIVE, jeden Donnerstag von 18 bis 22 Uhr, heute aus Köln“ – Motto: auf den Spuren deutscher Fernsehgeschichte.
@@ -125,7 +125,7 @@ Kurzinhalt: TV-Studiotour durch Köln mit Julian Schlichting als Guide: WDR-Stud
 - [Idee] Mechanik "Handy verloren": Navi fällt kurz aus, Spieler muss es im Taxi zurückholen.
 - [Idee] Spendenaktion "eine Minute laut singen" als Chat-Gebot.
 
-## Danzig | 16.11.17 | Zusammenfassung (M3eXZ3FXdUs, 2018-01-03, Zusammenfassung)
+## Danzig | 16.11.17 | Zusammenfassung (M3eXZ3FXdUs, Stream 2017-11-16, hochgeladen 2018-01-03, Zusammenfassung)
 https://youtu.be/M3eXZ3FXdUs
 Kurzinhalt: Donnerstagsstream in Danzig (Polen): Adam zeigt Passanten ein skurriles polnisches Kinderspiel mit Kloschüssel, kauft im Süßigkeitenladen polnische Süßigkeiten, ist mit Camille unterwegs, fährt Riesenrad, macht mehrsprachiges BrunnenTV am Neptunbrunnen und isst zum Schluss Pierogi.
 - [Fakt] 0:07 – Intro: „SkylineTV LIVE aus Danzig, wie immer mit dem Livechat in Adams Ohr.“
@@ -159,12 +159,12 @@ Kurzinhalt: Donnerstagsstream in Danzig (Polen): Adam zeigt Passanten ein skurri
 - [Idee] BrunnenTV-Mechanik: Chat wählt die Sprache der Brunnen-Vertonung.
 - [Idee] Riesenrad als Aussichtspunkt mit 15-Minuten-Gebot.
 
-## Danzig | 16.11.17 | komplette Aufzeichnung (dEbgyKT-xbo, 2018-01-05, komplette Aufzeichnung)
+## Danzig | 16.11.17 | komplette Aufzeichnung (dEbgyKT-xbo, Stream 2017-11-16, hochgeladen 2018-01-05, komplette Aufzeichnung)
 https://youtu.be/dEbgyKT-xbo
 kein Transkript.
 - [Fakt] Beschreibung: Länge 4:17:24. „Kecke Polen und Touristen lassen sich nicht lumpen, live mit Adam zu quatschen. Auf einem Riesenrad zeigt Adam allen Partypeoplen die Stadt.“
 
-## Bochum (Weihnachtsmarkt, Bermuda-Dreieck) | 23.11.17 | Zusammenfassung (iuLY_5R3ZRc, 2018-01-06, Zusammenfassung)
+## Bochum (Weihnachtsmarkt, Bermuda-Dreieck) | 23.11.17 | Zusammenfassung (iuLY_5R3ZRc, Stream 2017-11-23, hochgeladen 2018-01-06, Zusammenfassung)
 https://youtu.be/iuLY_5R3ZRc
 Kurzinhalt: Adam ist mit Chatter und Stammzuschauer NussStulle als Guide in Bochum: Rathausglocke, Eröffnung des Weihnachtsmarkts mit fliegendem Weihnachtsmann, Mittelaltermarkt mit Schmied, Highlight-Sprecher Johannes Lehmann singt Kelly Family, City Skyliner, Bermuda-Dreieck und Currywurst-Bude mit Chilipulver.
 - [Fakt] Beschreibung: erster Weihnachtsmarkt in der Geschichte von SkylineTV LIVE; Guide auf Zuschauerwunsch: Chatter "NussStulle"; "noch mehr alte Bekannte" kommen dazu.
@@ -202,12 +202,12 @@ Kurzinhalt: Adam ist mit Chatter und Stammzuschauer NussStulle als Guide in Boch
 - [Idee] Chili-Challenge als Chat-Gebot (Schärfestufe nach Spendenhöhe).
 - [Idee] Durchsage: „Quittung bitte – der Spender muss das versteuern!“
 
-## Lahnstein (Lost Place Schwimmbad, Innenstadt) | 30.11.17 | komplette Aufzeichnung (Z273llf3ERk, 2018-01-08, komplette Aufzeichnung)
+## Lahnstein (Lost Place Schwimmbad, Innenstadt) | 30.11.17 | komplette Aufzeichnung (Z273llf3ERk, Stream 2017-11-30, hochgeladen 2018-01-08, komplette Aufzeichnung)
 https://youtu.be/Z273llf3ERk
 kein Transkript.
 - [Fakt] Beschreibung: Länge 4:07:17; Begleitung/Erwähnung "Alex von Team Buzz" (eigener YouTube-Kanal); Mailadresse: „jede Mail wird bearbeitet (wenn auch manchmal erst nach vielen Tagen)“. Die Beschreibung verzichtet hier erstmals auf "und Nudes!".
 
-## Lahnstein (Lost Place Schwimmbad, Innenstadt) | 30.11.17 | Zusammenfassung (WfpILV84dy0, 2018-01-09, Zusammenfassung)
+## Lahnstein (Lost Place Schwimmbad, Innenstadt) | 30.11.17 | Zusammenfassung (WfpILV84dy0, Stream 2017-11-30, hochgeladen 2018-01-09, Zusammenfassung)
 https://youtu.be/WfpILV84dy0
 Kurzinhalt: Adam wurde nach Lahnstein geschickt: im Hotelzimmer eskaliert er über defektes Equipment und stinkende Wäsche, dann erkundet er mit Lost-Place-YouTuber Alex (Team Buzz) ein verlassenes Thermalbad mit angeschlossenem Hotel; später mit den Zuschauern Patrick und David in die Innenstadt (Stadthalle, Imbiss, ausgeschalteter Münzbrunnen).
 - [Gag] 0:20 – Adam zeigt sein defektes Equipment (Koffer, Rucksack, Laptop) und "eskaliert mal wieder": „dieser Scheiß-Reißverschluss“, „du hast doch hier ein Loch“.
@@ -239,12 +239,12 @@ Kurzinhalt: Adam wurde nach Lahnstein geschickt: im Hotelzimmer eskaliert er üb
 - [Idee] Weltobjekt "ausgeschalteter Brunnen" mit Chat-Druck: Brunnen-Rubrik muss trotzdem vertont werden.
 - [Idee] Lost-Place-Level: Schritte hören, Licht aus, es sind nur Zuschauer (Schreckmoment-Mechanik).
 
-## Torfhaus am Brocken | 7.12.17 | komplette Aufzeichnung (qZpPanLJ5TY, 2018-01-10, komplette Aufzeichnung)
+## Torfhaus am Brocken | 7.12.17 | komplette Aufzeichnung (qZpPanLJ5TY, Stream 2017-12-07, hochgeladen 2018-01-10, komplette Aufzeichnung)
 https://youtu.be/qZpPanLJ5TY
 kein Transkript.
 - [Fakt] Beschreibung: Länge 4:09:49.
 
-## Torfhaus am Brocken | 7.12.17 | Zusammenfassung (noKPMVtPuT0, 2018-01-12, Zusammenfassung)
+## Torfhaus am Brocken | 7.12.17 | Zusammenfassung (noKPMVtPuT0, Stream 2017-12-07, hochgeladen 2018-01-12, Zusammenfassung)
 https://youtu.be/noKPMVtPuT0
 Kurzinhalt: Stream aus der Mini-Siedlung Torfhaus im Nordharz am Brocken bei Sturm und Schnee: Rundgang (Bavaria Alm, Brockenstube, Nationalpark-Besucherzentrum), Glätte-Demo, Ferienhaus "Winterresidenz", Indoor-Schnee-Eskalation, Kochexperiment mit Zuschauer Julius auf dem Ofen, Ofenkartoffeln vom Restaurant Halali und Sauna-Abschluss.
 - [Ort] 0:05 – Torfhaus im Nordharz, direkt am Brocken: „diese Siedlung ist so klein, dass Wikipedia keine Einwohnerzahl kennt“; laut Adam insgesamt neun Bewohner (Gerücht: nur noch acht); zwei hat er getroffen.
@@ -281,7 +281,7 @@ Kurzinhalt: Stream aus der Mini-Siedlung Torfhaus im Nordharz am Brocken bei Stu
 - [Idee] Durchsage: „Kein gelber Schnee!“ bei Winterstrecken.
 - [Idee] Minispiel "Kochen mit Naturressourcen": Schnee schmelzen, Ofen anfeuern.
 
-## Making Of Kapstadt-Livestreams (neue Reihe "Making Of", Folge 1) (Z-eX-SwT8Is, 2018-01-21, Making Of)
+## Making Of Kapstadt-Livestreams (neue Reihe "Making Of", Folge 1) (Z-eX-SwT8Is, Stream 2018-01-18/20, hochgeladen 2018-01-21, Making Of)
 https://youtu.be/Z-eX-SwT8Is
 Kurzinhalt: Adam erzählt per Voice-over (mit Untertiteln) seine bisher längste Reise für einen Stream: Flug von Frankfurt nach Kapstadt, SIM-Karten-Jagd, Vorbereitungen am Signal Hill, Hauptstream mit Cynthia und Niklas, Bonusstreams am Samstag inkl. Tafelberg; zum Abschluss: SkylineTV LIVE wird an diesem Sonntag ein Jahr alt.
 - [Fakt] Beschreibung: neue Reihe "Making Of"; insgesamt 10 Stunden Livestream in Kapstadt (Hauptstream + Bonusstream mit Cynthia + Bonusstream Sightseeing); Ton beim Mixen überall laut, "dafür gibt es Untertitel. :*".
@@ -329,17 +329,17 @@ Kurzinhalt: Adam erzählt per Voice-over (mit Untertiteln) seine bisher längste
 - [Idee] Mechanik: SIM-Karten sammeln (mehrere Netze = besserer Stream), Kassenzettel-Länge als Gag.
 - [Idee] Jubiläums-Event "1 Jahr SkylineTV LIVE" im Spiel.
 
-## Kapstadt (mit Cynthia am Boo Cap; Bonusstream) | 20.1.18 | komplette Aufzeichnung (Qz9DnFgWqE4, 2018-01-22, Bonusstream)
+## Kapstadt (mit Cynthia am Boo Cap; Bonusstream) | 20.1.18 | komplette Aufzeichnung (Qz9DnFgWqE4, Stream 2018-01-20, hochgeladen 2018-01-22, Bonusstream)
 https://youtu.be/Qz9DnFgWqE4
 kein Transkript.
 - [Fakt] Beschreibung: Länge 1:08:42; Bonusstream mit Cynthia im Viertel Bo-Kaap ("Boo Cap"); Ankündigung: "noch ein Bonusstream, ein sehr langer, heute Abend". Slogan "Jedes Mal woanders!".
 
-## Afrika! Ich war LIVE mit euch in Kapstadt - hier die komplette Übersicht (2doIEJiAIIw, 2018-01-24, Übersicht)
+## Afrika! Ich war LIVE mit euch in Kapstadt - hier die komplette Übersicht (2doIEJiAIIw, hochgeladen 2018-01-24, Übersicht)
 https://youtu.be/2doIEJiAIIw
 kein Transkript.
 - [Fakt] Beschreibung: Länge 1:36; Übersicht aller Kapstadt-Videos (Hauptstream, Bonusstream mit Cynthia, Bonusstream Sightseeing, Making Of, Gesamt-Zusammenfassung); Spendenaufruf, "um die erweiterten Kosten reinzuholen".
 
-## Elend (Nordharz) | 28.12.17 | komplette Aufzeichnung (yrzjiFv1ucU, 2018-02-20, komplette Aufzeichnung)
+## Elend (Nordharz) | 28.12.17 | komplette Aufzeichnung (yrzjiFv1ucU, Stream 2017-12-28, hochgeladen 2018-02-20, komplette Aufzeichnung)
 https://youtu.be/yrzjiFv1ucU
 Kurzinhalt: Letzter Stream 2017 aus dem Mini-Ort Elend (Sachsen-Anhalt, Harz) mit Zuschauer Mag und Kamera-Chris: Ferienapartment, kleinste Holzkirche, "Dampflok", die sich als Triebwagen entpuppt, verpasster Termin bei Herrn Hunger, Kekse-Katastrophe, Feuerwerk im Schnee ("Meister-Proper-Feuertopf"), Vermieter droht mit Rauswurf "innerhalb von zehn Minuten", Stuhl-Stapelspiel, Aufräum-Aktion, Paketboten-Gespräch und Jahresausblick 2018.
 - [Fakt] Beschreibung: Es gibt ein SkylineTV-Wiki auf skylinetv.live mit eigenem Artikel zu jedem Stream (hier "28.12.2017_Elend").
@@ -452,22 +452,22 @@ Kurzinhalt: Letzter Stream 2017 aus dem Mini-Ort Elend (Sachsen-Anhalt, Harz) mi
 - [Idee] Gag-Objekt: Triebwagen statt versprochener Dampflok ("Betrug!").
 - [Idee] Wand voller QR-Codes als wiederkehrender Hintergrund-Gag.
 
-## Also für den LIVE-Stream morgen habt ihr für Malente abgestimmt. (igKN8Pbw2cg, 2018-02-28, Ankündigung)
+## Also für den LIVE-Stream morgen habt ihr für Malente abgestimmt. (igKN8Pbw2cg, hochgeladen 2018-02-28, Ankündigung)
 https://youtu.be/igKN8Pbw2cg
 kein Transkript.
 - [Fakt] Beschreibung: Länge 3:35; Ankündigung: Donnerstag 18–22 Uhr LIVE aus Bad Malente-Gremsmühlen (per Abstimmung gewählt). „Abonniere und drücke diese Glocke daneben, das ist gut! Denn ich streame jeden Donnerstag in Full HD, immer da, wo ihr mich hinschickt!“
 
-## Elend (Nordharz) | 28.12.17 | Zusammenfassung (jlebPSIgQMI, 2018-03-02, Zusammenfassung)
+## Elend (Nordharz) | 28.12.17 | Zusammenfassung (jlebPSIgQMI, Stream 2017-12-28, hochgeladen 2018-03-02, Zusammenfassung)
 https://youtu.be/jlebPSIgQMI
 kein Transkript.
 - [Fakt] Beschreibung: Länge 16:35; Zusammenfassung des Elend-Streams (Inhalte siehe komplette Aufzeichnung yrzjiFv1ucU); Verweis auf Wiki-Artikel "28.12.2017_Elend".
 
-## Saarbrücken (Rumgefresse und Neujahrsempfang) | 4.1.18 | komplette Aufzeichnung (uhSYD9Nwb7w, 2018-03-06, komplette Aufzeichnung)
+## Saarbrücken (Rumgefresse und Neujahrsempfang) | 4.1.18 | komplette Aufzeichnung (uhSYD9Nwb7w, Stream 2018-01-04, hochgeladen 2018-03-06, komplette Aufzeichnung)
 https://youtu.be/uhSYD9Nwb7w
 kein Transkript.
 - [Fakt] Beschreibung/Titel: Länge 4:28:58; Saarbrücken am 4.1.2018, "Rumgefresse und Neujahrsempfang" (der im Elend-Stream per Spende gewählte Neujahrsempfang, mit Smash und Sissi angekündigt); Wiki-Artikel "04.01.2018_Saarbrücken_(Neujahrsempfang)".
 
-## Düsseldorf (Japan-Shop, Kneipe; mit Zuschauer hollaender) | 25.1.18 | Zusammenfassung (VGmb0X0oHEE, 2018-03-17, Zusammenfassung)
+## Düsseldorf (Japan-Shop, Kneipe; mit Zuschauer hollaender) | 25.1.18 | Zusammenfassung (VGmb0X0oHEE, Stream 2018-01-25, hochgeladen 2018-03-17, Zusammenfassung)
 https://youtu.be/VGmb0X0oHEE
 Kurzinhalt: Zwischen den Kapstadt-Aufenthalten fliegt Adam extra nach Düsseldorf: mit Zuschauer und Lehrer "Holländer" als Guide durch die Immermannstraße (Japan-Viertel, Bubble Tea, Japan-Supermarkt mit Mikrowellen-Süßigkeiten), Kö-Bogen-Baustelle, Kö, eine der ältesten Altstadtkneipen (Spenden = Schluck vom Hausgetränk) und zum Abschluss die Rheinturm-Uhr.
 - [Gag] 0:06 – „Hey Partypeople, wenn ihr euch wünscht, dass es nach Düsseldorf geht, dann fliege ich einfach mal zwölfeinhalb Stunden von Kapstadt nach Düsseldorf – und zwei Tage später wieder zurück nach Kapstadt. Zufrieden?“
@@ -502,12 +502,12 @@ Kurzinhalt: Zwischen den Kapstadt-Aufenthalten fliegt Adam extra nach Düsseldor
 - [Idee] Weltobjekt Rheinturm-Lichtuhr als Rätsel (Uhrzeit ablesen).
 - [Idee] Gag-Durchsage: „Ich fliege extra zwölfeinhalb Stunden für euch – zufrieden?“
 
-## Nürnberg (LEGO, U-Bahn und Kaiserburg) | 1.2.18 | Zusammenfassung (yrzbjK958EI, 2018-03-19, Zusammenfassung)
+## Nürnberg (LEGO, U-Bahn und Kaiserburg) | 1.2.18 | Zusammenfassung (yrzbjK958EI, Stream 2018-02-01, hochgeladen 2018-03-19, Zusammenfassung)
 https://youtu.be/yrzbjK958EI
 kein Transkript.
 - [Fakt] Beschreibung/Titel: Länge 21:48; Nürnberg mit Zuschauer "MrMonsterjamer" (vgl. "Monster Toast"/"Monster" im Elend-Stream); Themen laut Titel: LEGO, U-Bahn, Kaiserburg; Wiki-Artikel "01.02.2018_Nürnberg".
 
-## HIER ÜBERTREIBEN SIE KOMPLETT! CAMPING auf FESTIVAL OHNE BANDS (ioMFRR0NN_8, 2026-06-05, Video)
+## HIER ÜBERTREIBEN SIE KOMPLETT! CAMPING auf FESTIVAL OHNE BANDS (ioMFRR0NN_8, Stream 2026-05-28, hochgeladen 2026-06-05, Video)
 https://youtu.be/ioMFRR0NN_8
 Kurzinhalt: Adam besucht als erster Streamer ein Dorf-Festival in Bayern (Landkreis Günzburg), auf dem keine einzige Band auftritt: Besucher bringen eigene Bühnen, Bierbikes, Fasching-Brauchtumswagen, ein Piratenschiff und Saufmaschinen mit; Wellenreiten-Maschine, Fundbüro-Gag mit verlorenem Handy, Bobby-Car-Business-Idee, Bierpong.
 - [Fakt] Beschreibung: Streams laufen inzwischen auf Twitch ("skylinetvlive"); VIP-Mitgliedschaft auf skylinetv.live/vip (exklusive Streams, Making-Of-Streams); zweiter Kanal "AdamsZweitkanal"; Push-Benachrichtigung (skylinetv.live/dabei), Telegram, Kalenderdienst.
@@ -569,7 +569,7 @@ Kurzinhalt: Adam besucht als erster Streamer ein Dorf-Festival in Bayern (Landkr
 - [Idee] Fundbüro-Minispiel: verlorenes Handy zurückgeben, Besitzer steht direkt daneben.
 - [Idee] Bewertungs-Mechanik: Adam lässt Leute "von 1 bis 10" bewerten, Antwort "20" bzw. "stabile Acht".
 
-## FESTIVAL & CAMPING auf dem DEICHBRAND 2026! (CP-taJM775s, 2026-08-01, Video)
+## FESTIVAL & CAMPING auf dem DEICHBRAND 2026! (CP-taJM775s, Stream 2026-07-18, hochgeladen 2026-08-01, Video)
 https://youtu.be/CP-taJM775s
 Kurzinhalt: Adam (mit Kameramann Jakuno) erkundet das Deichbrand-Festival 2026 bei Cuxhaven: Gespräche zwischen den Stages und auf dem Campingplatz, "Therapiedinos", Glitzer-Station, Let's-Dance-Parodie, Ex-Streamerin Badewanne, Riesenrad/Hochgerüst, Videoanruf von Knossi und Lia zum Hochzeitsgeschenk, aufwendige Camps mit selbstgebauter Dusche und eine explodierte Bockwurstdose.
 - [Fakt] Beschreibung: Streams auf Twitch, VIP-Angebot, Werbecode "ADAM" für Getränkepulver (Werbung, im Video 26:03 als Werbeblock). [kein Gag – echte Marke]
@@ -633,7 +633,7 @@ Kurzinhalt: Adam (mit Kameramann Jakuno) erkundet das Deichbrand-Festival 2026 b
 - [Idee] Minispiel "Bist du ein Computer?" – Rechenaufgabe, die Mini Adam nicht sofort lösen darf.
 - [Idee] TV-Parodie-Durchsage „Ruft jetzt an unter der kostenpflichtigen Rufnummer ...“ (Let's-Dance-Edition) für ein Chat-Voting.
 
-## Das VERRÜCKTESTE DIY & HANDWERKER FESTIVAL Deutschlands! (a385DXrIq7c, 2026-08-22, Video)
+## Das VERRÜCKTESTE DIY & HANDWERKER FESTIVAL Deutschlands! (a385DXrIq7c, Stream 2026-08-08, hochgeladen 2026-08-22, Video)
 https://youtu.be/a385DXrIq7c
 Kurzinhalt: Adam besucht das "Macherfestival" 2026 in Sachsen-Anhalt, ein DIY- und Handwerker-Festival: umgebauter Bundeswehr-Lkw als Wohnmobil, Tiny Houses für Obdachlose, Sauna-Aufguss-Team, Seifenkisten-/Amphibienrennen ins Wasser, motorisierte Badewannen, Einkaufswagen und Bobby-Cars, Nationalmannschaft der Zimmerleute, und Adams eigene Bobby-Car-Abfahrt.
 - [Gag] 0:00 – Begrüßung: „Partypeople, ich bin auf dem Macher-Festival – ein Eldorado für Leute, die gern handwerklich sich betätigen, aber trotzdem richtig schönen Festival-Vibe haben wollen.“
@@ -666,7 +666,7 @@ Kurzinhalt: Adam besucht das "Macherfestival" 2026 in Sachsen-Anhalt, ein DIY- u
 - [Idee] Minispiel Bobby-Car-Abfahrt mit Zeitmessung auf zwei Nachkommastellen und Dauer-Ruf „zu schnell, zu schnell!“
 - [Idee] Selbstbeschreibung als Durchsage: „Seriöse bis unseriöse Unterhaltung – ich weiß nie, welcher Teil gerade überwiegt.“
 
-## Von POLIZEI auf GAMESCOM festgenommen?! Gamescom 2026 (XL5q5dJOJY8, 2026-08-31, Video)
+## Von POLIZEI auf GAMESCOM festgenommen?! Gamescom 2026 (XL5q5dJOJY8, Stream 2026-08-28/30, hochgeladen 2026-08-31, Video)
 https://youtu.be/XL5q5dJOJY8
 Kurzinhalt: Teil 1 von Adams Gamescom-2026-Besuch in Köln (wie jedes Jahr an allen Tagen): Polizei-Streamer im Content-Creator-Bereich, Hochschul-Spiele, Klimmzug-Challenge mit Schutzweste, Zombie-Darsteller, Polizei-Uniform anprobieren und Handschellen, Begegnung mit einem Roboter, Friesen-Minispiele, Bus-Simulator, Autobahnpolizei-Simulator, Fingerabdruck-Spurensicherung und ein Regenguss, der das Mikro zerfetzt.
 - [Gag] 0:02 – „Wir sind im Content-Creator-Bereich – und ich glaube, wir sind der Kanal, der am allerwenigsten Content Creator zeigt.“

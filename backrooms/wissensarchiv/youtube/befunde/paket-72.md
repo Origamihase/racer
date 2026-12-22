@@ -1,6 +1,6 @@
 # Paket 72 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 03
 
-## LIVE-Aufzeichnung | Bad Godesberg (mit Haribo) | 11.5.17 (DzLLyDbcqIA, 2017-05-14, video)
+## LIVE-Aufzeichnung | Bad Godesberg (mit Haribo) | 11.5.17 (DzLLyDbcqIA, Stream 2017-05-11, hochgeladen 2017-05-14, video)
 https://youtu.be/DzLLyDbcqIA
 - [Gag] 25:12 – Haribo-Kostprobe auf der Straße mit dem einheimischen Schüler: Eine Sorte „schmeckt irgendwie nach Strand“, genauer nach Salzwasser. Kurz darauf ist sie offenbar heimlich wieder draußen: „Hast du es rausgemacht? Heimlich, und wir dachten, wir merken das nicht.“ (Whisper)
 - [Gag] 28:01 – Der Schüler berichtet, gestern sei in Bonn ein Lkw gegen eine Straßenbahn gefahren. Adam will wissen, wer gewonnen hat, und bekommt die Antwort: der Lkw. Darauf er wie ein Wettbüro-Kunde: „Dachte ich mir. Okay, Quoten für Lkw waren aber einfach zu niedrig.“ (Whisper)
@@ -108,7 +108,7 @@ https://youtu.be/DzLLyDbcqIA
 - [Gag] 3:32:54 – Der Chat als Reiseleiter: Videomax meldet, dass der Zug in elf Minuten fährt. Adam: „Das ist richtig chillig, weil ich brauche auf nichts mehr zu achten. Der Chat sagt mir alles.“ Er bestellt gleich noch das Gleis dazu und beschwert sich eine Minute später, dass es nicht geliefert wurde. (Whisper)
 - [Person] 3:33:42 – Listen-Kevin ist offenbar 2,10 Meter groß. Adam tastet sich heran („Und du bist jetzt bestimmt so 1,95 oder 1,90?“) und tut nach der Auflösung wissend: „2,10 Meter, ja, das dachte ich.“ (Whisper)
 
-## LIVE-Highlights | Konstanz | 18.5.17 (b2M-VPNCCEk, 2017-05-20, video)
+## LIVE-Highlights | Konstanz | 18.5.17 (b2M-VPNCCEk, Stream 2017-05-18, hochgeladen 2017-05-20, video)
 https://youtu.be/b2M-VPNCCEk
 - [Gag] 5:07 – Als „katholisches Fernsehen“ hat Adam sich mit Passantinnen über das freizügige Lenk-Kunstwerk empört. Kaum sind sie weg, sagt er in die Kamera: „Ach, der Herr Lenk. Ja, ist doch voll das coole Kunstwerk, oder?“ (Whisper)
 - [Gag] 7:38 – Schnitzeljagd-Mathematik: Nach langem Zählen der Schmetterlingsfarben steht das Ergebnis fest, gefragt ist aber die Quersumme. „Okay. Dann ziehen wir aus sieben die Quersumme. Dann sind wir bei sieben.“ (Whisper)
@@ -120,13 +120,13 @@ https://youtu.be/b2M-VPNCCEk
 - [Gag] 19:43 – Adam soll Alter und Beruf einer Frau raten und merkt selbst, dass er sich da hineingeredet hat: „Okay, also wenn du es schon so sagst, dann bist du älter, als du aussiehst?“ – „Ja.“ – „Oha, bist du 36?“ Die Auflösung lautet offenbar 26. (Whisper)
 - [Gag] 25:01 – Eine Studentin über ihr Abschlussthema: „Aber alle Menschen sagen immer, oh je, wenn ich das erzähle.“ Adam: „Ja, wir können es ja gucken, ob es bei mir genauso ist.“ Sie nennt den langen Titel, und die Reaktion lautet: „Oh je.“ (Whisper) [kein Gag]
 
-## LIVE-Highlights | Ravensburg und Weingarten | 25.5.17 (-G9wmvZePkU, 2017-05-28, video)
+## LIVE-Highlights | Ravensburg und Weingarten | 25.5.17 (-G9wmvZePkU, Stream 2017-05-25, hochgeladen 2017-05-28, video)
 https://youtu.be/-G9wmvZePkU
 - [Gag] 0:37 – Erzähler zu den Skateboardern in Weingarten: „Die Jugend von heute zeigt Adam erstmal, was man auf den Brettern, die die Welt bedeuten, draufhaben muss.“ (Whisper)
 - [Gag] 8:24 – Adam überreicht den Guides das Lebkuchenherz und hat offenbar erst das Falsche in der Hand: „Und die haben halt mich gebeten, dass ich halt nicht diese Taxi-Quittung, sondern dieses Herz für euch kaufe.“ (Whisper)
 - [Gag] 11:19 – Adam hat gestanden, dass er sich beim Abwürgen von Gesprächen männlich und mächtig fühlt. Die Runde hakt ein: „Jede Form von Macht ist männlich, absolut.“ – „So habe ich es nicht gemeint.“ Sein Rettungsversuch: „Wenn jetzt Frauen zum Beispiel auch führen, dann finde ich das halt weiblich, weil sie dominieren.“ (Whisper)
 
-## LIVE-Aufzeichnung | Ravensburg und Weingarten | 25.5.17 (EDj1s8gKIN8, 2017-05-28, video)
+## LIVE-Aufzeichnung | Ravensburg und Weingarten | 25.5.17 (EDj1s8gKIN8, Stream 2017-05-25, hochgeladen 2017-05-28, video)
 https://youtu.be/EDj1s8gKIN8
 - [Gag] 0:42 – Adam fragt Jugendliche in Weingarten, wie ihre Stadt sonst so ist: „Ruhig.“ – „Tot.“ – „Bürgersteige werden hochgeklappt.“ Nur am Abend vor dem Blutritt ist „voll die Hütte los“. (Whisper)
 - [Gag] 1:36 – Adam fasst die Heilig-Blut-Reliquie zusammen: „Also die haben so ein Stück Klamotte mit Blut von Jesus gefunden. Also ob das stimmt, weiß keiner.“ Solche Geschichten kenne er von seinem Schwager, dem Rettungssanitäter. Frage an die Jugendlichen: „Also steht eure Familie morgens auf und denkt sich, ja jetzt gucken wir das Blut an?“ – „Nee.“ (Whisper) [kein Gag]

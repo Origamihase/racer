@@ -2,7 +2,7 @@ import re,json,glob,os
 Y='/mnt/project-files/wissensarchiv/youtube'
 idx=json.load(open(Y+'/videos.json'))
 ZEIT=r'\d+(?::\d\d){1,2}(?:\s*(?:[–-]|bis)\s*\d+(?::\d\d){1,2})?'
-KOPF=re.compile(r'^(\[kein Gag[^\]]*\]\s*)?(?:ca\.\s*)?('+ZEIT+r')((?:\s*[/,]\s*(?:'+ZEIT+r'|Beschreibung))*)\s*(?:Uhr)?\s*(\[kein Gag[^\]]*\]\s*)?[–—:-]\s*')
+KOPF=re.compile(r'^(\[kein Gag[^\]]*\]\s*)?(?:ca\.\s*)?('+ZEIT+r')((?:\s*[/,]\s*(?:'+ZEIT+r'|Beschreibung))*)\s*(?:Uhr|ff\.?)?\s*(\[kein Gag[^\]]*\]\s*)?[–—:-]\s*')
 def zeit(rest):   # „4:17 – …“ → ('4:17', '…'); eine Markierung „[kein Gag]“ vor dem Strich wandert ans Ende, weitere Zeiten bleiben als „(auch 29:13)“ stehen
     m=KOPF.match(rest)
     if not m: return '',rest

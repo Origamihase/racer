@@ -1,6 +1,6 @@
 # Befunde Paket 54
 
-## Augsburg (Sauf-Tour mit Malte) | 2.11.17 | komplette Aufzeichnung (hVvaesQ4uh0, Stream 2.11.2017, hochgeladen 2017-12-24, Livestream-Aufzeichnung 6:08:03)
+## Augsburg (Sauf-Tour mit Malte) | 2.11.17 | komplette Aufzeichnung (hVvaesQ4uh0, Stream 2017-11-02, hochgeladen 2017-12-24, Livestream-Aufzeichnung 6:08:03)
 https://youtu.be/hVvaesQ4uh0
 Kurzinhalt: Zweites SkylineTV LIVE in Augsburg, diesmal mit Malte (Jurist, wohnt seit ein paar Monaten in Augsburg) als Guide und Ice Dragon („Ehrenmann“) an der Kamera; Start am Parkhaus nahe Hauptbahnhof, durch Innenstadt und Kneipen, Malte hat sich selbst per Spende als Guide eingekauft. Sehr lange Folge (gut 6 h) mit Bar-Tour.
 

@@ -1,6 +1,6 @@
 # Befunde Paket 39
 
-## LIVE-Tour | Do. 26.1.17 | Dortmund | Tag 3 (ul7OBS7nqoM, 2017-01-26 (hochgeladen 2017-01-27), Livestream-Aufzeichnung, 4:16:51)
+## LIVE-Tour | Do. 26.1.17 | Dortmund | Tag 3 (ul7OBS7nqoM, Stream 2017-01-26, hochgeladen 2017-01-27, Livestream-Aufzeichnung, 4:16:51)
 https://youtu.be/ul7OBS7nqoM
 Kurzinhalt: Dritter Abend der LIVE-Tour, Dortmund (ersteigert für 26 € von "Kai-Uwe"). Adam läuft mit Gast Julian Schlichting (Sprechplanet) und Kameramann Tom durch die Innenstadt: rosa Panda-Mütze per Chat-Spende, "falsche Bude" bei der Currywurst, Woolworth-Einkäufe, neues Städtegebot (Aachen) usw.
 

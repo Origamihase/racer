@@ -1,6 +1,6 @@
 # Befunde Paket 55
 
-## Köln (mit Julian Schlichting) | 9.11.17 | komplette Aufzeichnung (JntdW7LG-h4, Stream 9.11.2017, hochgeladen 2018-01-01, Livestream-Aufzeichnung 4:12:56)
+## Köln (mit Julian Schlichting) | 9.11.17 | komplette Aufzeichnung (JntdW7LG-h4, Stream 2017-11-09, hochgeladen 2018-01-01, Livestream-Aufzeichnung 4:12:56)
 https://youtu.be/JntdW7LG-h4
 Kurzinhalt: SkylineTV LIVE aus Köln „auf den Spuren deutscher Fernsehgeschichte“ mit Guide Julian Schlichting: Tour zu (ehemaligen) TV-Studios und Medien-Hotspots (WDR, Dom, TV-Total-Studio u. a.). Kamera: Chris von MG, Sprachstudio (liest Adam den Chat ins Ohr): CF, Chat-Mod: Malte.
 

@@ -1,6 +1,6 @@
 # Befunde Paket 49
 
-## Graz mit Shakegirl und Georg | 14.9.17 | Aufzeichnung ohne Shakegirls Kameraperspektive (Hy8dqfKvJkU, Stream 14.09.2017, hochgeladen 2017-10-04, Livestream-Aufzeichnung 4:25:04)
+## Graz mit Shakegirl und Georg | 14.9.17 | Aufzeichnung ohne Shakegirls Kameraperspektive (Hy8dqfKvJkU, Stream 2017-09-14, hochgeladen 2017-10-04, Livestream-Aufzeichnung 4:25:04)
 https://youtu.be/Hy8dqfKvJkU
 Kurzinhalt: Derselbe Graz-Stream wie in Paket 48 (8L9Rw61VUUk), hier aber Adams eigene Selfiestick-Perspektive. Adam läuft mit der Grazer Twitch-Streamerin Shakegirl als erstem Guide und dem Zuschauer Georg als Fahrer/Logistiker durch Graz (Murinsel, Kunsthaus, Schloßberg, Altstadt, Polizei), es wird regnerisch und windig; Multistreaming auf mehreren Plattformen, CF fasst den Chat im Ohr zusammen. Transkript (Whisper) mit vielen Hörfehlern; Doppelungen mit Paket 48 sind gewollt, damit diese Datei für sich steht.
 

@@ -1,6 +1,6 @@
 # Paket 98 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 28
 
-## LIVE-Tour | Mo. 23.1.17 | Coburg | Tag 2 (9W-j7EIyuj4, 2017-01-24, video)
+## LIVE-Tour | Mo. 23.1.17 | Coburg | Tag 2 (9W-j7EIyuj4, Stream 2017-01-23, hochgeladen 2017-01-24, video)
 https://youtu.be/9W-j7EIyuj4
 - [Fakt] 0:09 – So beginnt 2017 ein Stream der Live-Tour: Adam begrüßt aus der Coburger Bahnhofshalle und hat sofort „das alltägliche Dilemma, dass wir erstmal diese ganzen Postings abschicken müssen“. So lange überbrückt Gast Steffen und stellt sich selbst vor. (Whisper)
 - [Ort] 2:47 – Adam sucht im Bahnhof Coburg Schließfächer fürs Gepäck. Steffen führt ihn hin, aber sie sind weg: „Also es gab hier hinten mal welche“. Er setzt auf den kommenden ICE, „dann wird es ja auch wieder welche geben“. (Whisper)
@@ -106,7 +106,7 @@ https://youtu.be/9W-j7EIyuj4
 - [Gag] 2:24:04 – Was Adam aus Coburg mitnimmt: dass man auf Leute trifft, „die mit dem Mathelehrer dann in die Bar gehen. Ich werde das wahrscheinlich so als eines der Hauptmerkmale dann hier noch mit nach Hause nehmen.“ (Whisper)
 - [Gag] 2:24:51 – Kneipentipps am Montag: Eine Kneipe hat Ruhetag, und trotzdem war einer der Schüler gerade erst dort. „Du warst vorhin da, obwohl die Ruhetag haben?“ – „Ja, ich wusste ja nicht, dass die Ruhetag haben.“ (Whisper)
 - [Gag] 2:26:37 – Die Schüler berichten von viel Polizei in der Stadt. Adam: „Wir haben vorhin auch Polizei gesehen, aber das Problem ist, die konnten nicht aussteigen, weil es zu kalt ist.“ (Whisper)
-- [Gag] 2:27:16 – Franz Dammenhain lässt im Chat die Schüler grüßen, die da gerade vor der Kamera stehen. „Nein! Scheiße!“ Es ist ihr Freund, der eben erst gegangen ist. Adam rechnet nach (2:28:54): „so zwei Minuten und dann hat er schon angefangen rumzuchatten“, „ich hätte es bis dahin noch nicht mal hier in der Tastatur angegeben“. (Whisper)
+- [Gag] 2:27:16 – Franz lässt im Chat die Schüler grüßen, die da gerade vor der Kamera stehen. „Nein! Scheiße!“ Es ist ihr Freund, der eben erst gegangen ist. Adam rechnet nach (2:28:54): „so zwei Minuten und dann hat er schon angefangen rumzuchatten“, „ich hätte es bis dahin noch nicht mal hier in der Tastatur angegeben“. (Whisper)
 - [Gag] 2:28:07 – Ein Schüler jobbt bei Burger King. Was er dort nicht leiden kann: wenn Leute kommen „und sagen, ich hätte gern Happy Meal“. (Whisper)
 - [Gag] 2:28:16 – Chatfrage: „Gibt es eine Kriminalitätsrate in Coburg und wie hoch ist sie circa?“ – „Ja, definitiv.“ (Whisper)
 - [Gag] 2:30:40 – Eine Sandwichkette hat vor einem Monat ein All-you-can-eat-Angebot eingeführt. Erster Gedanke dazu: „Boah, das ist geil. Ich fress die Pleite.“ (Whisper)
@@ -154,7 +154,7 @@ https://youtu.be/9W-j7EIyuj4
 - [Gag] 3:38:23 – Der Chat will die Marke der Mütze wissen, der Mann nimmt sie offenbar ab. Adam: „ich würde noch nicht mal meine Mütze abnehmen, wobei, ich habe keine auf“. (Whisper)
 - [Ort] 3:41:42 – Ein Gerichtsgebäude am Weg, vorgestellt offenbar von Steffen: „uninteressant, aber da war auch schon“ offenbar der Fernsehanwalt Christopher Posch (Whisper: „Porsche“), „also was für Holger K“. (Whisper) [kein Gag]
 
-## LIVE-Tour | Do. 26.1.17 | Dortmund | Tag 3 (ul7OBS7nqoM, 2017-01-27, video)
+## LIVE-Tour | Do. 26.1.17 | Dortmund | Tag 3 (ul7OBS7nqoM, Stream 2017-01-26, hochgeladen 2017-01-27, video)
 https://youtu.be/ul7OBS7nqoM
 - [Gag] 0:40 – Nach vier Minuten ohne Ton tut Adam so, als wäre das ein Alltagsproblem: „Was für ein Stress, oder? Ihr kennt das.“ Dann zählt er Kamera, Licht, Cube, LTE-Stick und Funkempfänger auf: „Wer kennt das nicht, dass da dann der Ton nicht losgeht?“ (Whisper)
 - [Gag] 0:56 – Begrüßung zum dritten Tourabend: „Ich hab die ganze Zeit überlegt, wo sind wir denn, wo sind wir denn? Dann habe ich hier dieses Schild gefunden und dann dachte ich mir, gut, wir sind in Dortmund.“ (Whisper)

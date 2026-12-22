@@ -1,6 +1,6 @@
 # Befunde Paket 42
 
-## LIVE-Aufzeichnung | Buxtehude mit Vivi | 15.6.17 (xiTq20NvYaM, 2017-06-18 hochgeladen, Stream vom 15.06.2017, Livestream-Aufzeichnung, 4:49:26)
+## LIVE-Aufzeichnung | Buxtehude mit Vivi | 15.6.17 (xiTq20NvYaM, Stream 2017-06-15, hochgeladen 2017-06-18, Livestream-Aufzeichnung, 4:49:26)
 https://youtu.be/xiTq20NvYaM
 Kurzinhalt: Donnerstags-Stadtstream in Buxtehude (per Zuschauer-Gebot gewählt). Adam kauft nach Ladenschluss in einem großen Spielwarenladen am Bahnhof für ca. 95 Euro Spielzeug ein, interviewt einen 81-jährigen Bewohner eines Seniorenwohnstifts, während ein Gewitter aufzieht; danach stößt Vivi (aus Hamburg) dazu und begleitet den restlichen Abend.
 

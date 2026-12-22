@@ -1,6 +1,6 @@
 # Befunde Paket 57
 
-## Lahnstein (Lost Place Schwimmbad, Innenstadt) | 30.11.17 | komplette Aufzeichnung (Z273llf3ERk, Stream 30.11.2017, hochgeladen 2018-01-08, Livestream-Aufzeichnung 4:07:17)
+## Lahnstein (Lost Place Schwimmbad, Innenstadt) | 30.11.17 | komplette Aufzeichnung (Z273llf3ERk, Stream 2017-11-30, hochgeladen 2018-01-08, Livestream-Aufzeichnung 4:07:17)
 https://youtu.be/Z273llf3ERk
 Kurzinhalt: SkylineTV LIVE aus Lahnstein bei Koblenz bei Schneeregen und ca. 0 Grad: Start im Hotelzimmer (9. Stock, 50 € mit Upgrade) mit Tee-Chaos, dann Live-Lost-Place-Tour mit Lost-Place-YouTuber „der ominöse Alex“ durch das verlassene Dorint-Schwimmbad; danach Stadtführung durch Lahnstein mit Patrick und seinem Bruder. Chat-Zusammenfassung/Technik: CF; Mods Malte, CF (Christine evtl.); Hosting QS4U.
 

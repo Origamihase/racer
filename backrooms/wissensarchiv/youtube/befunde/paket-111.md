@@ -1,10 +1,10 @@
 # Paket 111 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 41
 
-## 19.10.17 - Endlich Donnerstag - von euch gewünschtes Talk-Format als Abwechslung zwischendurch (uBEI3SSfbCA, 2017-12-02, live)
+## 19.10.17 - Endlich Donnerstag - von euch gewünschtes Talk-Format als Abwechslung zwischendurch (uBEI3SSfbCA, Stream 2017-10-19, hochgeladen 2017-12-02, live)
 https://youtu.be/uBEI3SSfbCA
 - [Gag] 4:18:32 – Beim Schlussdank an Kamera-MG-Chris fällt auf, dass die Kamera vorhin „so ein bisschen wackelig“ war. Kein Versehen, sondern offenbar Adams Bestellung für die Sendung aus Holgers Studio: „ich hab ihm vorher gesagt, bitte schon so ein bisschen Alsterfilm-Flair“. (Whisper)
 
-## Berchtesgaden (Lost Place Hotel, Obersalzberg) | 26.10.17 | komplette Aufzeichnung (jn-wmgW15JA, 2017-12-02, video)
+## Berchtesgaden (Lost Place Hotel, Obersalzberg) | 26.10.17 | komplette Aufzeichnung (jn-wmgW15JA, Stream 2017-10-26, hochgeladen 2017-12-02, video)
 https://youtu.be/jn-wmgW15JA
 - [Gag] 0:24 – Der Stream beginnt mit einem Hund. Adam redet ihm gut zu, stellt fest: „Das Ding sabbert.“ und findet: „Es geht schon gut los.“ Zuschauer Snipptibupp rät: „klau den Hund“ (1:54). (Whisper)
 - [Gag] 4:16 – Sergej findet Berchtesgaden „noch schöner als Füßen“ (gemeint ist Füssen). Adam gibt ihm recht, sorgt sich aber um die Konkurrenz: „da fühlen sich die Füßen, Leute, wahrscheinlich auf die Füße getreten“. (Whisper)
@@ -141,7 +141,7 @@ https://youtu.be/jn-wmgW15JA
 - [Gag] 4:56:38 – CFs Lohn für fünf Stunden Regie: „Für den Apfel und ein Ei. Den Apfel habe ich schon mal da.“ (offenbar der aus dem Lunchpaket) „Das Ei kriegt er am Ende hinterhergeworfen“. (Whisper)
 - [Gag] 4:58:12 – Ausblick auf die Kneipentour: „Besorgt euch auch ein bisschen Alkohol. Anders kann man den Stream wahrscheinlich nicht durchstehen.“ CF soll mittrinken: „Also ich ordne ihm das an. Während der Arbeit.“ (Whisper)
 
-## Augsburg (Sauf-Tour mit Malte) | 2.11.17 | komplette Aufzeichnung (hVvaesQ4uh0, 2017-12-24, video)
+## Augsburg (Sauf-Tour mit Malte) | 2.11.17 | komplette Aufzeichnung (hVvaesQ4uh0, Stream 2017-11-02, hochgeladen 2017-12-24, video)
 https://youtu.be/hVvaesQ4uh0
 - [Gag] 0:50 – Malte empfiehlt sich als Ortskenner, er kenne Augsburg genauso gut wie Bamberg oder München. Offenbar Adam antwortet wie ein Kunde im Teleshopping: „Das ist unglaublich, wie viel kostet dieses Produkt?“ Malte legt nach: „Und es tut mir auch überhaupt nicht leid, dass ihr schon wieder meine Hackfresse sehen müsst. Ihr werdet mich einfach nicht los.“ (Whisper)
 - [Gag] 4:57 – Kameramann Ice Dragon arbeitet ehrenamtlich, deshalb heißt er „Ehrenmann“. Genau das macht es schwer, ihm eine Brezel anzubieten: „Aber nein, das sieht ja so aus wie Bezahlung.“ Er bekommt sie doch. Die nächste lehnt er offenbar selbst ab: „Ne, danke, ich gehe rückwärts. Das ist kompliziert.“ (6:06) (Whisper)

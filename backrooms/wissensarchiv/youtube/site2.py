@@ -12,10 +12,10 @@ def de2iso(s):
     if m: return '%s-%02d-%02d'%(m.group(3),int(m.group(2)),int(m.group(1)))
     m=re.search(r'\b(19|20)(\d\d)\b',s or '')
     return m.group(0) if m else ''
-def kg(s):   # Markierung steht auf der Seite als eigenes Schild; ein genannter Grund bleibt in Klammern stehen
-    return re.sub(r'\s{2,}',' ',re.sub(r'\s*\[kein Gag(?:\s*[–:,-]\s*([^\]]*))?\]',lambda m:f' ({m[1]})' if m[1] else '',s)).strip()
+def kg(s):   # Markierung steht auf der Seite als eigenes Schild; ein genannter Grund oder eine Einschränkung („kein Gag über Dritte“) bleibt in Klammern stehen
+    return re.sub(r'\s{2,}',' ',re.sub(r'\s*\[kein Gag(?:\s*[–:,-]\s*([^\]]*)|\s+([^\]]+))?\]',lambda m:f' ({m[1]})' if m[1] else f' (kein Gag {m[2]})' if m[2] else '',s)).strip()
 ZEIT=r'\d+(?::\d\d){1,2}(?:\s*(?:[–-]|bis)\s*\d+(?::\d\d){1,2})?'
-KOPF=re.compile(r'^(\[kein Gag[^\]]*\]\s*)?(?:ca\.\s*)?('+ZEIT+r')((?:\s*[/,]\s*(?:'+ZEIT+r'|Beschreibung))*)\s*(?:Uhr)?\s*(\[kein Gag[^\]]*\]\s*)?[–—:-]\s*')
+KOPF=re.compile(r'^(\[kein Gag[^\]]*\]\s*)?(?:ca\.\s*)?('+ZEIT+r')((?:\s*[/,]\s*(?:'+ZEIT+r'|Beschreibung))*)\s*(?:Uhr|ff\.?)?\s*(\[kein Gag[^\]]*\]\s*)?[–—:-]\s*')
 def zeit(rest):   # „4:17 – …“ → ('4:17', '…'); eine Markierung „[kein Gag]“ vor dem Strich wandert ans Ende, weitere Zeiten bleiben als „(auch 29:13)“ stehen
     m=KOPF.match(rest)
     if not m: return '',rest
@@ -24,7 +24,8 @@ def zeit(rest):   # „4:17 – …“ → ('4:17', '…'); eine Markierung „[
 V={};E=[]
 d=json.load(open(A+'/youtube/eintraege.json'))
 for k,v in d['videos'].items():
-    V[k]=[v.get('titel') or '',v.get('datum') or '',v.get('art') or '',v.get('kurz') or '','https://youtu.be/'+k]
+    V[k]=[v.get('titel') or '',v.get('datum') or '',v.get('art') or '',v.get('kurz') or '','https://youtu.be/'+k,v.get('stream') or '']   # 1: Tag des Hochladens, 5: Tag des Streams (auch „2023-08-25/27“)
+    if v.get('stream_teile'): V[k].append(v['stream_teile'])   # 6: ab Sekunde → Tag, für Videos über mehrere Tage
 for e in d['eintraege']:
     E.append([tags.index(tagof(e['tag'])),e['id'],e['t'],kg(e['text']),1 if e['kein_gag'] else 0])
 def parse_md(files,art,keyf,urlf,datef):

@@ -1,6 +1,6 @@
 # Befunde Paket 15
 
-## Bocholt | 24.5.18 | komplette Aufzeichnung (i18ttNga9wE, 2018-06-19, video, komplette Stream-Aufzeichnung 3:57:52)
+## Bocholt | 24.5.18 | komplette Aufzeichnung (i18ttNga9wE, Stream 2018-05-24, hochgeladen 2018-06-19, video, komplette Stream-Aufzeichnung 3:57:52)
 https://youtu.be/i18ttNga9wE
 Kurzinhalt: Donnerstags-Stream in Bocholt (Münsterland, NRW) mit Kameramann Florian; leere Innenstadt, lange Gespräche mit einer Seniorin, Ärger mit einem Marktstand-Mann wegen Datenschutz (DSGVO gilt ab dem nächsten Tag), dann Taxifahrt über die Grenze nach Dinxperlo (Niederlande): Pommesbude, vergebliche Suche nach dem Jumbo-Supermarkt, Pizzeria-Wirt. Ortsabstimmung gewinnt Koblenz.
 - [Gag] 0:22 – Begrüßung „Hey Partypeople, willkommen, ich bin in Bocholt“ (Partypeople als Standard-Anrede, im Transkript auch als „Party Bibel“ verhört).
@@ -145,7 +145,7 @@ Kurzinhalt: Donnerstags-Stream in Bocholt (Münsterland, NRW) mit Kameramann Flo
 - [Person] 3:56:04 – Dank am Ende: CF („Sprachschule“), Kameramann Ehrenmann Florian, Moderatoren Eisberg(en)/Malte, Hosting der Webseite.
 - [Gag] 3:57:10 – Abschied „DSGVO GmbH & Co KG, macht es gut … Glocke drücken, Leute, Glocke!“
 
-## Wie ist es in einer Arrestzelle? Polizei Gifhorn besucht - das Wiedersehen (NBVLj5IbtZ0, 2018-06-22, video)
+## Wie ist es in einer Arrestzelle? Polizei Gifhorn besucht - das Wiedersehen (NBVLj5IbtZ0, Stream 2018-05-10, hochgeladen 2018-06-22, video)
 https://youtu.be/NBVLj5IbtZ0
 Kurzinhalt: Zusammenschnitt: Nach der Polizei-Eskalation in Gifhorn (Sept. 2017) besucht Adam im Mai 2018 beim zweiten Gifhorn-Stream die Polizeiinspektion Gifhorn; Pressesprecher führt ihn durch Leitstelle, Erkennungsdienst, Gewahrsamszelle, Hybrid-Streifenwagen und Neubau.
 - [Gag] 0:00 – Intro-Off-Text: „Das ist Adam und sein Stream, jeden Donnerstag live von woanders in Full HD.“
@@ -169,14 +169,14 @@ Kurzinhalt: Zusammenschnitt: Nach der Polizei-Eskalation in Gifhorn (Sept. 2017)
 - [Mechanik] 30:51 – Outro: „Jeden Donnerstag live durch Orte auf der ganzen Welt, abonniere und drücke die Alarmglocke neben dem Abo-Knopf.“
 - [Fakt] Beschreibung – Wiki-Artikel „10.05.2018_Gifhorn“; zwei Gifhorn-Streams (Sept. 2017 Polizei-Eskalation, Mai 2018 Besuch).
 
-## ⏱️ kürzestes Interview aller über 100 bisherigen Livestreams (nHTChGOewT8, 2018-06-23, video)
+## ⏱️ kürzestes Interview aller über 100 bisherigen Livestreams (nHTChGOewT8, Stream 2018-05-31, hochgeladen 2018-06-23, video)
 https://youtu.be/nHTChGOewT8
 Kurzinhalt: 14-Sekunden-Clip aus dem Koblenz-Stream: Adam spricht jemanden an, der Interviewte ist sofort weg.
 - [Gag] 0:00 – Adam: „Hallo, ich mache so … ich bin jeden Donnerstag woanders …“ – Antwort nur „Dankeschön“, Gelächter (kürzestes Interview aller über 100 Livestreams).
 - [Fakt] Beschreibung – Über 100 bisherige Livestreams (Stand Juni 2018).
 - [Idee] 0:00 – Passant-Typ „Dankeschön-und-weg“ als Mini-Interview-Ereignis im Spiel.
 
-## Koblenz | 31.5.18 | Zusammenfassung (SrPchdojOIc, 2018-06-24, video)
+## Koblenz | 31.5.18 | Zusammenfassung (SrPchdojOIc, Stream 2018-05-31, hochgeladen 2018-06-24, video)
 https://youtu.be/SrPchdojOIc
 Kurzinhalt: 20-Minuten-Zusammenfassung des Koblenz-Streams an Fronleichnam (Feiertag): Seilbahn zur Festung Ehrenbreitstein, neue Kinderstimmen für Durchsagen, spuckender Brunnen, Teletubbies-Kunstwerk, Adams improvisierter Fahrschul-Werbespot, Pizzabote auf dem Rad; viele Troll-Durchsagen.
 - [Gag] 0:05 – Begrüßung mit Wortspiel: „Die Sonne ballert. Heute baller ich euch voll mit einem schönen Full-HD-Stream aus Koblenz.“ Dann stellt Adam seinen Guide vor: „Hier ist Patrick. Hey, best friends for life!“
@@ -219,7 +219,7 @@ Kurzinhalt: 20-Minuten-Zusammenfassung des Koblenz-Streams an Fronleichnam (Feie
 - [Gag] 19:23 – Abschluss-Durchsage: „Einsatzleitung an Wolke.“ – „Das Beschatten des Drehspießpizza-Lokals einstellen. Wir sind aufgeflogen.“ Adam: „Okay, Scheiße Leute, ich muss weg. Tschüss!“
 - [Mechanik] 19:38 – Outro: „Abonniere und drücke die Alarmglocke neben dem Abo-Button.“
 
-## Koblenz | 31.5.18 | komplette Aufzeichnung (GRBA3CXbrhk, 2018-06-25, video, komplette Stream-Aufzeichnung 3:55:03)
+## Koblenz | 31.5.18 | komplette Aufzeichnung (GRBA3CXbrhk, Stream 2018-05-31, hochgeladen 2018-06-25, video, komplette Stream-Aufzeichnung 3:55:03)
 https://youtu.be/GRBA3CXbrhk
 Kurzinhalt: Vierstündiger Feiertags-Stream (Fronleichnam) in Koblenz mit Guide Patrick, ohne Kameramann (Selfiestick): Seilbahn zur Festung Ehrenbreitstein, Deutsches Eck, Altstadt, Eis, spuckender Brunnen, Schlossgarten, Rheinufer, Pizzabote; Premiere der Kinderstimmen; massenhaft Troll-Durchsagen („187“, NS-Parolen), Adam erhöht deshalb den Durchsagepreis. Ortsabstimmung gewinnt Malta.
 - [Gag] 0:21 – „Partypeople, die Sonne ballert heute“; vier Stunden live am Stück.
@@ -372,7 +372,7 @@ Kurzinhalt: Vierstündiger Feiertags-Stream (Fronleichnam) in Koblenz mit Guide 
 - [Person] 3:53:12 – Dank: CF (Chat-Zusammenfassung), Moderatoren Malte u. a., Chat-Aufzeichnung, Hosting, Jana fürs Schneiden, Johannes fürs Sprechen, Julia für das Rendern der Intro-Buchstaben.
 - [Gag] 3:54:07 – Abschied „Hauptsache ihr habt Spaß – alle müssen Spaß haben … macht es gut, hat mich gefreut und auf Wiedersehen“; Durchsage „Das Beschatten des Drehspießpizza-Lokals einstellen. Wir sind aufgeflogen.“ – Adam: „Okay, Scheiße Leute, ich muss weg.“
 
-## 🏊 Baden im Quellwasser 👙⛲ Ausflug aus Streamort Valencia (8aEVevIBkFo, 2018-06-26, video)
+## 🏊 Baden im Quellwasser 👙⛲ Ausflug aus Streamort Valencia (8aEVevIBkFo, Stream 2018-06-14, hochgeladen 2018-06-26, video)
 https://youtu.be/8aEVevIBkFo
 Kurzinhalt: Kommentierter Clip: Vom Streamort Valencia fährt Adam mit Mietwagen ins ca. 90 km entfernte Montanejos (Region Alto Mijares) und badet in der 25 °C warmen Quelle/im Fluss Mijares; Rückfahrt, Autowäsche, McDonald's-Automat, Abspann mit halbnacktem Nachbarn.
 - [Ort] 0:00 – Montanejos („Montani/Montanes“), naturbelassenes Gebiet „im Nirgendwo“, ca. 90 km von Valencia; Autofahrt mit Rechtsverkehr, Gangschaltung, spanischen Autofahrern, Kurven.
@@ -402,7 +402,7 @@ Kurzinhalt: Kommentierter Clip: Vom Streamort Valencia fährt Adam mit Mietwagen
 - [Gag] 13:51 – Abspann: „Damit die Geschlechterquote erfüllt ist, hier ein ebenfalls halbnackter Mann aus dem Haus gegenüber vom Appartement in Valencia“ [kein Gag: Privatperson].
 - [Mechanik] 14:00 – Outro: „Abo, um mit Adam jeden Donnerstag live unterwegs zu sein.“
 
-## Trollen ist euer Hobby :( Fast so schlimm wie WM-Aus (ynEnKRIm_c0, 2018-06-27, video)
+## Trollen ist euer Hobby :( Fast so schlimm wie WM-Aus (ynEnKRIm_c0, hochgeladen 2018-06-27, video)
 https://youtu.be/ynEnKRIm_c0
 Kurzinhalt: Kurzer Ankündigungsclip: Nach dem 66. Stream in Wolfsburg (wenig los, Autostadt lehnte dreimal ab) haben Zuschauer erneut für Wolfsburg gestimmt; Adam nimmt es mit Humor und findet ein Schlupfloch.
 - [Fakt] 0:00 – Letzten Donnerstag war Folge 66, ununterbrochen jede Woche donnerstags 18 Uhr; diesen Donnerstag Folge 67; „immer ohne Ausnahme bin ich dahin gefahren, wo ihr abgestimmt habt“ – aus Dörfern, Städten, „vor allen Dingen vor falsche Buden“.

@@ -1,6 +1,6 @@
 # Paket 102 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 32
 
-## LIVE-Aufzeichnung | Buxtehude mit Vivi | 15.6.17 (xiTq20NvYaM, 2017-06-18, video)
+## LIVE-Aufzeichnung | Buxtehude mit Vivi | 15.6.17 (xiTq20NvYaM, Stream 2017-06-15, hochgeladen 2017-06-18, video)
 https://youtu.be/xiTq20NvYaM
 - [Gag] 16:07 – Adam sucht etwas Ferngesteuertes unter 30 € und muss dafür ins Schaufenster des Spielzeugladens hinein: „Oh, hier ist man ja im Schaufenster drin.“ Der kleine Bagger kostet 24,99 € („Uiuiui“) und bleibt stehen, der Ausflug hat sich trotzdem gelohnt: „war schon mal schön in dem Schaufenster hier zu sein.“ (Whisper)
 - [Gag] 17:31 – Nach lauter teuren Sachen fragt Adam im Spielzeugladen nach Billigware, „so ein Euro mäßig“: „gibt es da erstens Kunden, die danach fragen, oder bin ich der Erste“. Im Laden heißt das vornehm „unsere Geburtstagspreise-Ecke“, für die kleinen Tütchen beim Kindergeburtstag. (Whisper)
@@ -111,7 +111,7 @@ https://youtu.be/xiTq20NvYaM
 - [Gag] 4:44:16 – Interview mit Lukas, der sein Alter zuerst verrät und dann raten lässt (offenbar): „Lukas heiße ich seit 29 Jahren.“ – „Raten wir mal wie alt ich bin.“ – „25.“ – „Knapp vorbei.“ (Whisper)
 - [Gag] 4:47:03 – Adam kommt klatschnass aus der Dusche und fragt als Erstes ins Leere: „CF gibt's irgendwas im Chat? Achso, ich hab ihn ja nicht mehr.“ (Whisper)
 
-## Hannover mit imp | 22.6.17 | Unwetter Deluxe | Aufzeichnung (Z_VXgDzcmUY, 2017-06-25, live)
+## Hannover mit imp | 22.6.17 | Unwetter Deluxe | Aufzeichnung (Z_VXgDzcmUY, Stream 2017-06-22, hochgeladen 2017-06-25, live)
 https://youtu.be/Z_VXgDzcmUY
 - [Gag] 0:04:25 – Adam baut die Technik vor laufender Kamera zusammen: „jetzt schaue ich noch mal ob ich hier eins der 800 Kabel vergessen habe“. Da sehen schon 107 Leute zu. (Whisper)
 - [Gag] 0:06:13 – Adam nennt den Stream eine „absolute Notlösung“: „Also eigentlich ging es nur darum, dass ich mich hier einmal hinstelle und sage, Kiel klappt nicht.“ Die Aufzeichnung dauert dann über vier Stunden. (Whisper)

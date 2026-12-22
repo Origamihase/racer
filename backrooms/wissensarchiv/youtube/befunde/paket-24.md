@@ -1,6 +1,6 @@
 # Befunde Paket 24
 
-## LIVE-Aufzeichnung | München | 30.3.17 | mit Chirley und Impro-Ramona (jxYlIGuXPlo, 2017-03-31, video)
+## LIVE-Aufzeichnung | München | 30.3.17 | mit Chirley und Impro-Ramona (jxYlIGuXPlo, Stream 2017-03-30, hochgeladen 2017-03-31, video)
 https://youtu.be/jxYlIGuXPlo
 Kurzinhalt: Livestream Nr. 9, Start am Münchner Hauptbahnhof (Vorplatz/Karstadt), mit Zuschauerin Chirley Bubble Tea trinken, Jackpot-Spiele (Kofferpacken), Gang über Stachus, Sendlinger Tor, Marienplatz, Residenz, Hofgarten bis zum Englischen Garten/Eisbach; dort Impro-Spiele mit Ramona (Impro-Theater) und Zuschauer David, Böller zum 101. Zuschauer. Nächste Stadt per Gebot: Erfurt.
 - [Gag] 0:00 – Begrüßung „hey Party People, herzlich willkommen zum Livestream Nummer 9“ (Party People = Anrede für Zuschauer, auch 0:41, 2:25:31)
@@ -188,14 +188,14 @@ Kurzinhalt: Livestream Nr. 9, Start am Münchner Hauptbahnhof (Vorplatz/Karstadt
 - [Idee] Abschiedsspruch-Durchsage „Tschüss, du Betrüger!“ beim Verlassen eines Ortes
 - [Idee] Spendenumrechnung „3 € = 35 Minuten Datenvolumen“ als Anzeige im Spiel
 
-## LIVE-Aufzeichnung | Erfurt | 6.4.17 | Frühlingsfest und Tom von Zentrum TV (nDh92KoOLdU, 2017-04-07, video)
+## LIVE-Aufzeichnung | Erfurt | 6.4.17 | Frühlingsfest und Tom von Zentrum TV (nDh92KoOLdU, Stream 2017-04-06, hochgeladen 2017-04-07, video)
 https://youtu.be/nDh92KoOLdU
 Kurzinhalt: Vollaufzeichnung (3:45:54) des Erfurt-Streams; kein Transkript vorhanden.
 - kein Transkript
 - [Mechanik] Beschreibung – „Und das mache ich jeden Donnerstag LIVE“; Infos, nächste Stadt bestimmen, alle Städte unter skylinetv.com/live; Unterstützung per Streamtip „Jeder Euro zählt (und zwar 1€!)“
 - [Fakt] Beschreibung – Twitter @Adam_Wolke_FFM, Facebook „skylinetvdieshow“ und privates Adam-Profil für Handy-Streams; „Folgt noch nicht auf instagram“
 
-## LIVE-Highlights | Erfurt | 6.4.17 | Frühlingsfest und Tom von Zentrum TV (w1QhkSRIuxc, 2017-04-07, video)
+## LIVE-Highlights | Erfurt | 6.4.17 | Frühlingsfest und Tom von Zentrum TV (w1QhkSRIuxc, Stream 2017-04-06, hochgeladen 2017-04-07, video)
 https://youtu.be/w1QhkSRIuxc
 Kurzinhalt: 17-minütige Highlights aus Erfurt (Livestream Nr. 10, per Gebot gewählt): Jackpot-Spiele, Gast Tom von „Zentrum TV“ mit Produktionsanekdoten, „Schweinedrücker“-Gag in der Altstadt, Erfurter Frühlingsfest mit Autoscooter, Karussell und Tombola.
 - [Mechanik] 0:00 – „Im Livestream Nr. 10 macht Adam Erfurt wie von den Zuschauern gewünscht unsicher und beginnt mit den Jackpot-Spielen“

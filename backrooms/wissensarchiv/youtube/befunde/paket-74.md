@@ -1,6 +1,6 @@
 # Paket 74 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 05
 
-## Heide-Park und eigene Spielhölle in Soltau | 20.7.17 | komplette Aufzeichnung (th6np8QXaNY, 2017-07-29, video)
+## Heide-Park und eigene Spielhölle in Soltau | 20.7.17 | komplette Aufzeichnung (th6np8QXaNY, Stream 2017-07-20, hochgeladen 2017-07-29, video)
 https://youtu.be/th6np8QXaNY
 - [Gag] 2:29:59 – Elten kommentiert im Chat den Geburtstagsraum der Kinder-Spielhalle: „Sieht aus wie ein Bestrafungszimmer“. Die Antwort aus der Halle: „Geburtstag ist ja auch nicht immer schön.“ (Whisper)
 - [Gag] 2:32:50 – Der Zuschauer „Der Vertreter“ schreibt wirres Zeug und wird zurechtgewiesen: „Vertreter, unser Chat ist auf Deutsch, nicht auf Luxemburgisch.“ CF rügt dafür Adam: „Das muss man doch mal schreiben, Adam.“ – „Oh, sorry. Versehen.“ (Whisper)
@@ -32,7 +32,7 @@ https://youtu.be/th6np8QXaNY
 - [Gag] 3:49:14 – CF hatte extra eine kurze Hose eingepackt, um Adam auszutricksen, und wurde sie samt Gürtel an ihn los: „ich nehme extra eine kurze Hose mit, weil ich dachte, den Adam, den trickse ich aus … ja, schenke ich ihm noch mein Gürtel“. (Whisper)
 - [Mechanik] 3:50:32 – Adam und CF verlassen die Spielhalle als Letzte, das Bieten läuft weiter: Nach den 200 € für Emskirchen legt Chris 50 € für Stuttgart nach. „Und es ist ja noch nichts gesagt. Die battlen sich ja. Ich bin sehr gespannt, wie es weitergeht.“ Den nächsten Donnerstag bekommt dann Stuttgart. (Whisper)
 
-## Stuttgart (S21, Farbkanone, Karaokebistro) | 27.7.17 | komplette Aufzeichnung (pybrIitrUk8, 2017-08-03, video)
+## Stuttgart (S21, Farbkanone, Karaokebistro) | 27.7.17 | komplette Aufzeichnung (pybrIitrUk8, Stream 2017-07-27, hochgeladen 2017-08-03, video)
 https://youtu.be/pybrIitrUk8
 - [Gag] 0:34 – Erster Satz vom Turm des Stuttgarter Hauptbahnhofs: „Also wenn ich vorhin vom Flughafen zum Hauptbahnhof, da bin ich 20 Minuten ganz schnell gefahren. Aber das war München, glaube ich.“ Offenbar eine Anspielung auf die berühmte Stotterrede zum Münchner Transrapid. (Whisper)
 - [Gag] 0:48 – Adam will die Namen seiner beiden Museumsführer ohne Vorsagen schaffen: „nichts sagen, nichts sagen, nichts sagen. David und Philipp.“ (Whisper)
@@ -135,7 +135,7 @@ https://youtu.be/pybrIitrUk8
 - [Gag] 3:40:06 – Adam fragt einen Skateboarder: „Wohin fährt man mit dem Skateboard?“ – „Nach Hause.“ – „Dann viel Spaß zu Hause.“ Sein Fazit: „Kurz und bündig die Skateboarder aus, wo sind wir hier? Stuttgart.“ (Whisper)
 - [Gag] 3:41:45 – Der Chat verlangt: „Ändert mal bitte die Kameraperspektive, man sieht gar nichts von Stuttgart.“ Nach dem Schwenk über den nächtlichen Schlossplatz: „Jetzt sieht man was. Zwei Leute und einen riesengroßen Platz.“ (Whisper)
 
-## Gelbensande (Schlossmuseum, Wasserski, Blair Witch Project) | 10.8.17 | Zusammenfassung (1Nlgg8Q7lFk, 2017-08-23, video)
+## Gelbensande (Schlossmuseum, Wasserski, Blair Witch Project) | 10.8.17 | Zusammenfassung (1Nlgg8Q7lFk, Stream 2017-08-10, hochgeladen 2017-08-23, video)
 https://youtu.be/1Nlgg8Q7lFk
 - [Fakt] 3:56 – Arabisches Wort des Abends: Adam lernt von Kindern in Gelbensande „Wie geht's?“ (klingt in der Abschrift wie „Keifer hal“). Zwei Wochen zuvor in Stuttgart hatte er das Wort für „kaputt“ gelernt. (Whisper)
 - [Gag] 4:14 – Ein Junge in Gelbensande will später mit Computern arbeiten. Adam sichert sich gleich den Kundendienst für seinen Laptop: „Ja, das nächste Mal komme ich dann einfach zu dir. Dann machst du mir einen guten Preis.“ Seine Sorge, „dann bist du bestimmt teurer“, räumt der Junge aus: „Nein. Für dich nicht.“ (Whisper)
@@ -149,7 +149,7 @@ https://youtu.be/1Nlgg8Q7lFk
 - [Gag] 16:50 – Blair-Witch-Parodie im Dunkeln: Adam macht ein Geräusch („Soll nicht klingen wie ein Hund.“), dann Panik: „Oh mein Gott, es sind die Killer-Moskitos.“ Entwarnung: „Oh nein, es waren nur die Grillen.“ (Whisper)
 - [Gag] 18:14 – In der Horror-Parodie bereut Adam, dass er die Standortkarte für Zuschauer nicht eingeschaltet hat: „Oh nein, wir sind verloren. Hätte ich doch das Livestalking angemacht.“ Denn: „Die Community, sie wäre mir gefolgt.“ (Whisper)
 
-## Bamberg | 31.8.17 | Zusammenfassung (Ug-_17YMpTw, 2017-09-22, video)
+## Bamberg | 31.8.17 | Zusammenfassung (Ug-_17YMpTw, Stream 2017-08-31, hochgeladen 2017-09-22, video)
 https://youtu.be/Ug-_17YMpTw
 - [Gag] 2:12 – Bei der Wette um 15 Fakten über Bamberg sind die Ansprüche niedrig. Guide Malte steuert bei: „Hier halten ICEs.“ Eine Minute später ist Adam schon „bei Nummer 6. Also wenn man sehr kulant zählt.“ (Whisper)
 - [Gag] 2:34 – Adams Anleitung, wie man sich unauffällig in eine fremde Stadtführung einschleicht, endet mit: „Und man fällt mit so einer Selfie-Stick-Montur überhaupt nicht auf. Oh, shit!“ (Whisper)
@@ -173,7 +173,7 @@ https://youtu.be/Ug-_17YMpTw
 - [Gag] 15:55 – Mit Fakt Nummer 15, dem früheren Bamberger Bierdiplom mit Stempeln aller Brauereien, ist die Wette gewonnen. Kommentar: „Ach so, eine Saufurkunde quasi.“ (Whisper)
 - [Gag] 16:32 – Das Handfeuerwerk zur Feier der Zuschauerzahl verpufft: „Das war schon.“ Adam sieht nach: „Warte, ich guck noch mal rein. Ja, das war schon.“ Seine Erklärung: „Ich glaube der Zombie hat zu stark gewirkt.“ (Whisper)
 
-## Jadebusen (mit Marco von ehrlichesessen) | 7.9.17 | Zusammenfassung (myxxHMXZPEg, 2017-09-22, video)
+## Jadebusen (mit Marco von ehrlichesessen) | 7.9.17 | Zusammenfassung (myxxHMXZPEg, Stream 2017-09-07, hochgeladen 2017-09-22, video)
 https://youtu.be/myxxHMXZPEg
 - [Gag] 1:12 – Nach dem stinkenden bayerischen Räskäse sucht Adam Erste Hilfe: „Was kann man denn danach trinken“? – „Bier.“ Trotzdem hat er „fast Lust, diesen Räskäse mitzunehmen und dann anderen Leuten noch anzubieten“. (Whisper)
 - [Gag] 2:15 – Im Käseladen in Wilhelmshaven kommen echte Kunden dazwischen. Adam überbrückt: „Ich esse jetzt einfach so lange, bis die Kundschaft hier weg ist. Wie lange brauchen die denn?“ (Whisper)

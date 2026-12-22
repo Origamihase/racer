@@ -1,6 +1,6 @@
 # Paket 84 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 15
 
-## Hungriger Adam😁Gemeinsames Projekt mit Hugo geleaked!😎Video Days 2023 | Spannende Interviews (MxbZsz6V8Lo, 2023-10-02, video)
+## Hungriger Adam😁Gemeinsames Projekt mit Hugo geleaked!😎Video Days 2023 | Spannende Interviews (MxbZsz6V8Lo, Stream 2023-09-27, hochgeladen 2023-10-02, video)
 https://youtu.be/MxbZsz6V8Lo
 - [Gag] 20:28 – Der Synchronsprecher Manu spricht nicht nur Pokémon-Trainer, sondern auch ein Pokémon, und führt die komplette Rolle gleich vor: „In-Telion. In-Telion.“ Adam staunt über so einen Beruf: „Aber wie ist denn das Gefühl, man geht in so ein Synchronstudio und man spricht genau einfach das? Man wird dafür bezahlt.“ (Whisper)
 - [Gag] 20:44 – Aus dem Alltag im Synchronstudio: Weil Figuren auch atmen, muss Manu manchmal Stöhngeräusche machen. „Und dann stehst du so im Studio und atmest da so komisch und alle denken sich so, okay, und du denkst ja selber auch so, ja, okay.“ (Whisper)
@@ -15,7 +15,7 @@ https://youtu.be/MxbZsz6V8Lo
 - [Gag] 28:59 – Adam macht sich Sorgen um die Suche nach Noahs Musik: „Ich habe Angst, dass ich deine Musik nicht finde, dass ich bei Eingabe von Noah einfach noch biblische Podcast zum Thema Arche Noah“ bekomme. (Whisper)
 - [Gag] 29:22 – Adam zeigt seine frisch lackierten Nägel, einer trägt das YouTube-Zeichen. „Weil du YouTube magst?“ – „Weil nur von YouTube ein Stand da war.“ Der Smiley sitzt offenbar auf dem Mittelfinger: „ich muss das ja so zeigen. Das ist nicht persönlich gemeint.“ (Whisper)
 
-## Bastler zeigen Roboter, Fernsehtechnik der 90er & vieles mehr! | MAKER FAIRE Folge 2/2 (_XBW3Q8vrkQ, 2023-10-10, video)
+## Bastler zeigen Roboter, Fernsehtechnik der 90er & vieles mehr! | MAKER FAIRE Folge 2/2 (_XBW3Q8vrkQ, Stream 2023-08-20, hochgeladen 2023-10-10, video)
 https://youtu.be/_XBW3Q8vrkQ
 - [Gag] 0:17 – Adam fragt die Erbauer der automatischen Cocktailmaschine, ob sie schon im Einsatz war: „Hab schon Produktiveinsätze? Oder kann man sich an diese nicht mehr erinnern?“ – „Bedingt, ja.“ (Whisper)
 - [Gag] 0:58 – Knallgas-Vorführung auf der Maker Faire, Ergebnis der Messung: „Der Deckel ist weggeflogen, aber keiner weiß wohin.“ (Whisper)
@@ -28,7 +28,7 @@ https://youtu.be/_XBW3Q8vrkQ
 - [Gag] 9:24 – Adam ist fasziniert, dass die Bastelbude für Twitch absichtlich in PAL produziert: „Das Signal extra runter komprimiert, um den Leuten ein gewisses Feeling zu geben.“ Dann stellt er die wichtigste Frage: „Sendet ihr auch Videotext?“ – „Können wir.“ (Whisper)
 - [Fakt] 13:41 – Adam erklärt seinen Zuschauern den Pager: „Bevor es SMS gab, gab es eben diese Pager. Da musstest du anrufen und jemand anderes hat die Nachricht dann per Text über Funk bekommen.“ Als Miniruf den Dienst um die Jahrtausendwende einstellte, waren die Geräte auf einen Schlag wertlos. (Whisper)
 
-## ALLES ESSEN auf der WELTGRÖẞTEN NAHRUNGSMITTEL Messe! 😍 Anuga 2023 (VxQD0s4hQmw, 2023-10-15, video)
+## ALLES ESSEN auf der WELTGRÖẞTEN NAHRUNGSMITTEL Messe! 😍 Anuga 2023 (VxQD0s4hQmw, Stream 2023-10-07, hochgeladen 2023-10-15, video)
 https://youtu.be/VxQD0s4hQmw
 - [Gag] 0:24 – Anuga, erste Minute: Adam fragt höflich, ob er schnorren darf, und meldet stolz: „Geil, erster Stand direkt geschnorrt.“ (Whisper)
 - [Gag] 1:36 – Ist es Brot oder schon Kuchen? Adam fragt auf Englisch nach, der Bäcker antwortet: „Poetry. This is poetry.“ Adam nach dem ersten Bissen: „It's so soft. I'm feeling like I'm eating in the sky.“ (Whisper)
@@ -56,7 +56,7 @@ https://youtu.be/VxQD0s4hQmw
 - [Gag] 26:32 – Zum Käse-Finale meldet sich offenbar eine Sprachdurchsage: „Lass es dir schmecken, Adam.“ Alles sehe „köstlich und schmöchtlich“ aus, dazu „noch ein leckeres Gönnergy für den perfekten Abgang“. (Whisper)
 - [Gag] 27:05 – Adam verabschiedet sich nach 40 Ständen mit einem selbst gedichteten Sprichwort: „ihr seht viel essen und wollt immer mehr, ist okay, probiert euch durch, doch nicht kreuz und quer.“ (Whisper)
 
-## Ich KAUFE die TEUERSTE MYSTERY BOX auf dem Hero Fest ! 💸😁 (x76mW1qgVns, 2023-10-23, video)
+## Ich KAUFE die TEUERSTE MYSTERY BOX auf dem Hero Fest ! 💸😁 (x76mW1qgVns, Stream 2023-10-13/15, hochgeladen 2023-10-23, video)
 https://youtu.be/x76mW1qgVns
 - [Gag] 0:19 – Dave, Chef der Comic-Con Freiburg, bestaunt Adams Streaming-Ausrüstung: „Ach, ich bin halt mehr von dem fasziniert als von dir.“ Adam kontert: „Ja, dann bin ich mehr von deiner Freundin fasziniert als von dir.“ (Whisper)
 - [Gag] 1:16 – Adam fragt seinen Interviewgast: „Hast du ein eigenes Mikrofon oder muss ich dir das immer hinhalten, wenn du sprichst?“ – „Ja, also…“ – „War eine Entweder-Oder-Frage, er sagt Ja.“ (Whisper)
@@ -86,7 +86,7 @@ https://youtu.be/x76mW1qgVns
 - [Gag] 21:44 – Adams Urteil über den vegetarischen Burger auf der LAN-Party: „Wie schmeckt der Burger?“ – „Es schmeckt sehr gepullt, porkt.“ (Whisper)
 - [Gag] 23:21 – Ein Tischnachbar wundert sich, dass Adam seinen Namen kennt, und fragt, wer da was geschrieben habe. Adam: „Keiner hat was geschrieben. Ich sehe das den Leuten an.“ (Whisper)
 
-## So WITZIG kann eine Buchmesse sein?! 😂 Wir spielen 5 Jobs | Frankfurter Buchmesse (er_-avMUSic, 2023-11-01, video)
+## So WITZIG kann eine Buchmesse sein?! 😂 Wir spielen 5 Jobs | Frankfurter Buchmesse (er_-avMUSic, Stream 2023-10-21, hochgeladen 2023-11-01, video)
 https://youtu.be/er_-avMUSic
 - [Gag] 0:27 – Zwei Besucher zweifeln an Adams fünf Jobs („Das schaffst du nie.“) und nehmen sich selbst auf den Arm: „Er hat gedacht, wir fahren zur Venus.“ … „Jetzt sind wir hier und er kann gar nicht lesen.“ (Whisper) [kein Gag]
 - [Gag] 0:37 – Ein Fan ist Adam offenbar quer über die Messe gefolgt: „Ich bin überall hinterher gefahren. Wirklich überall.“ – „Das klingt nach Stalking.“ – „Nein, nicht so sehr.“ (Whisper)
@@ -107,7 +107,7 @@ https://youtu.be/er_-avMUSic
 - [Fakt] 19:58 – Adams Vorschlag im Streit um KI-Texte: ein „geiles hybrides Modell“, bei dem man die Autoren ins Boot holt „und sie dann vergütet, wenn auf deren Modellbasis Texte generiert wird“. (Whisper)
 - [Fakt] 21:16 – KI-Animationen sind Adam unheimlich: „Ja, diese Art von Animation sehe ich öfter so auf TikTok, da habe ich mal so ein bisschen Angst.“ Im Goethe-Video tauchen dann immer mehr Schafe auf: „Vor allem kriegen die auch mehr Hälse hier, die einzelnen Schafe.“ (Whisper)
 
-## HAUTNAH im Geschehen: FLUGHAFEN Weeze 😎 | Folge 1/3 (1uHHNU0EECM, 2023-11-16, video)
+## HAUTNAH im Geschehen: FLUGHAFEN Weeze 😎 | Folge 1/3 (1uHHNU0EECM, Stream 2023-10-25, hochgeladen 2023-11-16, video)
 https://youtu.be/1uHHNU0EECM
 - [Gag] 3:33 – Adam traut der Flugbetriebsleiterin Simone alles zu: „Als Expertin hört man dann raus, wie schnell dieses Flugzeug ist.“ – „Naja, das kann wahrscheinlich der Pilot am besten sagen“. (Whisper)
 - [Gag] 3:50 – Der Pilot begrüßt Adam im strömenden Regen von Weeze: „Ich glaube, wir müssen heute nach einer schönen Insel fliegen oder so. Mit diesem Regen, das geht eigentlich nicht.“ (Whisper)
@@ -120,20 +120,20 @@ https://youtu.be/1uHHNU0EECM
 - [Gag] 17:26 – Adam, der noch nie Kerosin gesehen hat, steckt die Nase an die Tankentlüftung im Flügel: „Puh.“ … „Riecht unverbrannt. Boah, kann man nicht sagen.“ (Whisper)
 - [Gag] 22:36 – Die Flughafenfeuerwehr ist auch an Weihnachten und Silvester rund um die Uhr da. Adam: „Welche armen Kollegen machen denn hier Nachtschicht, wo dann noch nicht mal was fliegt?“ – „Och, da haben die gar kein Problem mit.“ (Whisper)
 
-## Gefahrenabwehr & Gepäckkontrolle am Flughafen Weeze 😎 Folge 2/3 (ms02yf1GnKk, 2023-11-20, video)
+## Gefahrenabwehr & Gepäckkontrolle am Flughafen Weeze 😎 Folge 2/3 (ms02yf1GnKk, Stream 2023-10-25, hochgeladen 2023-11-20, video)
 https://youtu.be/ms02yf1GnKk
 - [Gag] 1:11 – Adam saß beim Rausschieben des Fliegers nur daneben und teilt trotzdem den Ruhm: „Wir haben das Flugzeug gepusht. Also du vor allen Dingen.“ (Whisper)
 - [Gag] 3:28 – Adam fragt die Luftaufsicht nach Flugverbot für uneinsichtige Raucher. „Aber ich selber erteile kein Flugverbot. Das darf ich nicht.“ Dann die Einschränkung: „Also nicht für Passagiere mitfliegen, wohl für Flugzeuge. Das geht.“ (Whisper)
 - [Gag] 3:50 – Mitten im Interview auf dem Vorfeld wird es eng, weil hinter ihnen ein Flugzeug starten will: „Ich befürchte, wir sollten hier ein wenig weggehen. Ich denke, die möchte gleich mal los.“ (Whisper)
 - [Gag] 8:32 – Adam schleicht sich im Terminal zu den Automaten: „Die sprechen sich auch grad ab. Es guckt grad auch keiner.“ Mit schlechtem Gewissen, denn der Rundgang ist auf die Minute geplant: „Das ist auch so ehrenlos. Die haben hier alles getaktet.“ (Whisper)
 
-## Wir RASEN einem ABHEBENDEN FLUGZEUG HINTER HER?!😎🤯Auf der Startbahn! | Flughafen Folge 3/3 (hb-kSsHUbiU, 2023-11-27, video)
+## Wir RASEN einem ABHEBENDEN FLUGZEUG HINTER HER?!😎🤯Auf der Startbahn! | Flughafen Folge 3/3 (hb-kSsHUbiU, Stream 2023-10-25, hochgeladen 2023-11-27, video)
 https://youtu.be/hb-kSsHUbiU
 - [Gag] 7:15 – Tim vom Tower Weeze dreht für Adam die Pistenbefeuerung voll auf. Trockenes Fazit im Follow-me-Wagen: „Also da kann man Tim vom Tower wirklich sagen, okay, funktioniert.“ Offenbar heißt die Anflugbefeuerung hier „Tannenbaum“, am besten sieht man sie von einem Hügel daneben. (Whisper)
 - [Gag] 16:25 – Beim Flugzeug-Catering fragt Adam nach, warum das Schwerste im Trolley unten liegt: „Und das hat auch einen Grund?“ – „Den Grund der Physik.“ (Whisper)
 - [Gag] 18:14 – Der Catering-Mann nach vielen Jahren am Flughafen: „ich kenne alle Aircrafts dieser Welt, die am Himmel rumfliegen und bin immer noch fasziniert, dass die Dinger überhaupt hochkommen.“ (Whisper)
 
-## Die Logistik hinter einem Eishockeyspiel!😎(Trymacs Boxevent war gestern hier) (BM5ZgRnkHRg, 2023-12-01, video)
+## Die Logistik hinter einem Eishockeyspiel!😎(Trymacs Boxevent war gestern hier) (BM5ZgRnkHRg, Stream 2023-11-26, hochgeladen 2023-12-01, video)
 https://youtu.be/BM5ZgRnkHRg
 - [Gag] 2:11 – In der Düsseldorfer Arena hört Adam offenbar die Eismaschine: „Wer bläst denn da Laub?“ – „Das ist der Kollege mit der Maschine, der das jetzt alles schön glatt macht.“ (Whisper)
 - [Gag] 3:33 – In der Arena ist offenbar auch Comedian Torsten Sträter zu sehen. Adam, am Tag nach dem Boxabend der Streamer: „Ja, dass hier auch Comedy gemacht wird, habe ich auch gestern bei einigen Boxspielen gesehen. Spaß, Spaß“. (Whisper)
@@ -145,7 +145,7 @@ https://youtu.be/BM5ZgRnkHRg
 - [Gag] 15:16 – Am Eisrand über den Interviewer des Fernsehsenders: „Und der hat jetzt auch spezielle Schuhe an.“ – „Nö.“ – „Der hat keine speziellen Schuhe an, aber wir gehen trotzdem nicht auf das Eis.“ (Whisper)
 - [Gag] 16:20 – Adam lästert beim 22-jährigen Ingolstädter Spieler über die Gastgeber: „Nee, bei Düsseldorf alle alt. Spaß, auch Spaß nur.“ Dann „verrät“ er deren Plan: „die wollen heute alles geben.“ – „Ja, das wäre schlimm, wenn nicht.“ – „Vielleicht kannst du das als Erkenntnis dem Trainer aussagen.“ (Whisper)
 
-## Alle LOSE KAUFEN & die GEWINNE VERSCHENKEN 😄🥳 COMIC CON Dortmund! (Rk8wBt3yK2A, 2023-12-08, video)
+## Alle LOSE KAUFEN & die GEWINNE VERSCHENKEN 😄🥳 COMIC CON Dortmund! (Rk8wBt3yK2A, Stream 2023-12-02, hochgeladen 2023-12-08, video)
 https://youtu.be/Rk8wBt3yK2A
 - [Gag] 0:24 – Adam fragt Knossis Begleiterin Lia (im Text „Lea“), wie lange Knossi noch macht, offenbar bei seinem Fan-Treffen. Sie: „Nee, inzwischen keine Autogramme mehr, nur noch Fotos.“ Adam: „Das finde ich cool, dass du das sagst, während er gerade was unterschreibt.“ (Whisper)
 - [Gag] 1:08 – Knossi ist nervös, weil er Filmstar Christopher Lloyd trifft (Zurück in die Zukunft): „Was frage ich ihn? Was rede ich mit ihm?“ Adam rät zum Angeben: „Er kann natürlich erst mal den Flex anwenden, nämlich eben, dass er den Wagen hat.“ Antwort (nur in den YouTube-Untertiteln): „ich glaube das interessiert sie nicht“. (Whisper)
@@ -172,7 +172,7 @@ https://youtu.be/Rk8wBt3yK2A
 - [Gag] 21:10 – Vor dem fahrbaren Dalek einer Doctor-Who-Anhängerin: „Was ist denn das hier, wieder halb Europa-Park?“ Auf die Frage nach dem Beruf erzählt sie von Ständen und Conventions, Adam: „Aber was hat das mit meiner Frage zu tun?“ Sie will sich damit selbstständig machen: „Okay, jetzt raff ich's. Sorry.“ (Whisper)
 - [Person] 22:56 – Besitzer eines Auto-Nachbaus, offenbar K.I.T.T. (im Text „KIT“), mit TÜV: Für die Straße müssen ein rundes Lenkrad rein und das Lauflicht abgedeckt und aus sein. „Ich wollte, dass man damit auch fahren kann. Sonst ist es ein bisschen langweilig für die Garage.“ (Whisper)
 
-## Der FREE FALL TOWER war noch DAS HARMLOSESTE 😱🤣 | Nervenkitzel auf dem Lullusfest in Bad Hersfeld (GlUFEMIJ6Hs, 2023-12-16, video)
+## Der FREE FALL TOWER war noch DAS HARMLOSESTE 😱🤣 | Nervenkitzel auf dem Lullusfest in Bad Hersfeld (GlUFEMIJ6Hs, Stream 2023-10-22, hochgeladen 2023-12-16, video)
 https://youtu.be/GlUFEMIJ6Hs
 - [Gag] 0:34 – Adam schaut am Free-Fall-Tower zu, der im ersten Durchgang nur halb hochfährt: „Aber fährt das jetzt nicht höher? Oh, das ist jetzt die Kinderedition.“ – „Jetzt die Hälfte und danach geht's ganz hoch. 85 Meter.“ – „Gott bewahre.“ (Whisper)
 - [Fakt] 2:27 – Adam verklebt sich für die Turmfahrt mit derselben Ausrüstung wie bei Montes Achterbahn-Stream: „Das war ich, ich hab das produziert. Das war exakt die gleiche Kamera, gleiche Bauchtasche.“ Die Fahrt gibt es gratis: „der hat mir den Zehner wiedergegeben.“ (Whisper)
@@ -184,7 +184,7 @@ https://youtu.be/GlUFEMIJ6Hs
 - [Gag] 13:54 – Adam zählt seine Mutproben auf: „Freefall Tower, dann das Ding und dann das allerkrasseste Spiegelkabinett. Nee, war die falsche Reihenfolge.“ Kurz darauf (14:18): „Kann das sein, dass mir jetzt erst schlecht wird? So nachträglich einfach.“ (Whisper)
 - [Gag] 15:20 – Mit dem frisch beschrifteten Lebkuchenherz bahnt sich Adam den Weg durch die Menge: „Vorsicht, heiß!“ Als alle ausweichen: „Spaß, nicht heiß.“ (Whisper)
 
-## 4:20 bei der POLIZEI auf der DREAMHACK 2023! 🤣😂 LAN PARTY, GAMING & COSPLAY MESSE (gZIZq9Ia09I, 2023-12-22, video)
+## 4:20 bei der POLIZEI auf der DREAMHACK 2023! 🤣😂 LAN PARTY, GAMING & COSPLAY MESSE (gZIZq9Ia09I, Stream 2023-12-16, hochgeladen 2023-12-22, video)
 https://youtu.be/gZIZq9Ia09I
 - [Gag] 2:04 – Die Frau mit dem Kinderriegel hat ein Technikproblem: „keiner kann mir helfen.“ – „Ja, und ich bin einer von denen.“ – „Ich geb dir auch Geld.“ – „Okay, folgendes.“ (Whisper)
 - [Gag] 2:24 – Adam über nerdige Typen, die von hübschen Frauen als PC-Hilfe zum Kaffee eingeladen werden: „Und der zieht sich dann sogar noch ein Hemd an, weil er halt denkt, okay, hey, kann ja immer noch sein.“ (Whisper)

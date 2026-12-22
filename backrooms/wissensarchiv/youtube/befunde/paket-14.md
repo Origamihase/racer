@@ -1,6 +1,6 @@
 # Befunde Paket 14
 
-## 📺 TV gehackt & Porno in Bibelmuseum eingestellt – Opa fasst es nicht (bXdRRSHD65k, 2018-05-01, video)
+## 📺 TV gehackt & Porno in Bibelmuseum eingestellt – Opa fasst es nicht (bXdRRSHD65k, Stream 2018-04-19, hochgeladen 2018-05-01, video)
 https://youtu.be/bXdRRSHD65k
 Kurzinhalt: kein Transkript. Ausschnitt aus dem Mainz-Stream vom 19.04.2018 (laut Beschreibung).
 - [Fakt] Beschreibung – Sendezeit damals: LIVE jeden Donnerstagabend 18–22 Uhr, "wohin ihr mich hinschickt"; auf skylinetv.live GPS-Position und Orts-Abstimmung für den nächsten Donnerstag.
@@ -9,7 +9,7 @@ Kurzinhalt: kein Transkript. Ausschnitt aus dem Mainz-Stream vom 19.04.2018 (lau
 - [Fakt] Beschreibung – Twitter Adam_Wolke_FFM, Instagram "hungry_adam_ffm" (Hunger/Essen als Markenzeichen, FFM = Frankfurt), private "primitive Handy-Streams" auf Facebook. Ein Wiki existiert (skylinetv.live/wiki).
 - [Idee] Weltobjekt "Bibelmuseum mit gehacktem Fernseher" als Mainz-Anekdote (nur Titel bekannt, Inhalt nicht im Transkript).
 
-## Wieso weiß ich immer was im Chat geht? Über das Sprachstudio ("Making Of", Folge 2) (TaCnWAZNG8k, 2018-05-02, video)
+## Wieso weiß ich immer was im Chat geht? Über das Sprachstudio ("Making Of", Folge 2) (TaCnWAZNG8k, hochgeladen 2018-05-02, video)
 https://youtu.be/TaCnWAZNG8k
 Kurzinhalt: Making-Of der Regie: der Erzähler (Regie-Person im "Sprachstudio") erklärt, wie er Adam den Chat über einen Knopf im Ohr vorliest und welche Bildschirme/Browser er dafür betreibt.
 - [Fakt] 0:00 – Begriff "Sprachstudio" stammt laut Video aus einem Artikel des Südkurier vom 29.05.2017.
@@ -29,7 +29,7 @@ Kurzinhalt: Making-Of der Regie: der Erzähler (Regie-Person im "Sprachstudio") 
 - [Mechanik] 3:53 – Regie konnte Adam quasi "fernsteuern" (Geld fürs Öffnen eines Car2Go, Automaten); Details unverständlich.
 - [Idee] Spielmechanik "Sprachstudio": eine Regie-Stimme im Ohr flüstert Chat-Zusammenfassungen und bestellt auf Gebot ein Taxi oder öffnet ein Mietauto.
 
-## Kommt heute in Gifhorn Meister Propper? Er will wirklich kommen. (VeQXhWuy-so, 2018-05-10, video)
+## Kommt heute in Gifhorn Meister Propper? Er will wirklich kommen. (VeQXhWuy-so, Stream 2018-05-10, hochgeladen 2018-05-10, video)
 https://youtu.be/VeQXhWuy-so
 Kurzinhalt: Trailer zum Gifhorn-Stream: Zusammenschnitt über den Großspender "Meister Proper", der mehrfach persönliches Erscheinen ankündigte, aber nie kam – daraus wurde ein Running Gag.
 - [Person] 0:00 – "Meister Proper": Zuschauer-/Spender-Spitzname, "einer der Gründe, warum SkylineTV LIVE läuft", unterstützt die Kosten massiv; 100 € für den Neujahrsempfang u. Ä. (Name ist eine echte Marke – im Spiel nur parodiert verwenden).
@@ -43,7 +43,7 @@ Kurzinhalt: Trailer zum Gifhorn-Stream: Zusammenschnitt über den Großspender "
 - [Gag] 3:42 – „Und er hat wieder zugesagt – diesmal kommt er wirklich!“; "die große Live-Show", „bestimmt wieder mit der Polizei“; heute 18 Uhr live aus Gifhorn.
 - [Idee] Chatzeile/Durchsage "Meister Propper kommt gleich!" als nie eintretendes Ereignis (Ladebalken "Ankunft Großspender: 19:30 … verschoben"), Parodiename z. B. "Herr Blitzblank".
 
-## Greifswald | 26.4.18 | Zusammenfassung (3Bz2WAeyeXI, 2018-05-20, video)
+## Greifswald | 26.4.18 | Zusammenfassung (3Bz2WAeyeXI, Stream 2018-04-26, hochgeladen 2018-05-20, video)
 https://youtu.be/3Bz2WAeyeXI
 Kurzinhalt: Regnerischer Stream aus Greifswald; Guide ist Malte (Einheimischer). Rundgang Bahnhof – alte Unibibliothek/Hörsaal – Marktplatz mit Freifunk-Hotspots – Uni-Hauptgebäude/Rubenow-Denkmal, Autofahrt zur Kernfusionsanlage, Fischerdorf Wieck mit Klappbrücke und Sperrwerk, Plattdeutsch-Ausartung.
 - [Gag] 0:07 – Begrüßung: „Halli hallo hallo, SkylineTV LIVE, heute aus Greifswald“.
@@ -90,7 +90,7 @@ Kurzinhalt: Regnerischer Stream aus Greifswald; Guide ist Malte (Einheimischer).
 - [Idee] Durchsage "Achtung!" als Präfix jeder Zuschauer-Sofortnachricht (Technik-Gag Bluetooth-Box schluckt Worte).
 - [Idee] Weltobjekt "Anwohner-Poller", der unbefugte Autos hochhebt; Autobahnabschnitt "rote Autobahn".
 
-## Magdeburg | 3.5.18 | Zusammenfassung (AO8nO76RtXI, 2018-05-20, video)
+## Magdeburg | 3.5.18 | Zusammenfassung (AO8nO76RtXI, Stream 2018-05-03, hochgeladen 2018-05-20, video)
 https://youtu.be/AO8nO76RtXI
 Kurzinhalt: Stream aus Magdeburg mit dem bereits bekannten Guide Tim. Aufgabe: zehn Magdeburger finden, die das Magdeburger Lied kennen; Rundgang Dom, Rathaus/Otto von Guericke, Hundertwasser-Zitadelle, Brunnen; Abschluss mit Currywurst-Schärfeessen bei Curry 54 und Rekordspende.
 - [Gag] 0:07 – „Willkommen in Magdeburg, SkylineTV LIVE“; Guide ist "der bereits bekannte Guide" Tim.
@@ -133,7 +133,7 @@ Kurzinhalt: Stream aus Magdeburg mit dem bereits bekannten Guide Tim. Aufgabe: z
 - [Idee] Spielmechanik "Spenden-Eskalation": zwei Großspender überbieten sich um 1 € (650 vs. 651), Auslöser für Schärfe-Challenge; Brunnen-Rubrik "Schöner Brunnen Ulrichsplatz".
 - [Idee] Durchsage "Mutter von Couch-Client: Komm sofort nach Hause!" als Fake-Mama-Durchsage.
 
-## 🚁 Helikopter-Flug über Gifhorn 🚁 mit Zuschauer (fiau61aDQOI, 2018-05-29, video)
+## 🚁 Helikopter-Flug über Gifhorn 🚁 mit Zuschauer (fiau61aDQOI, Stream 2018-05-10, hochgeladen 2018-05-29, video)
 https://youtu.be/fiau61aDQOI
 Kurzinhalt: Ausschnitt aus dem Gifhorn-Stream (10.05.2018): Adam und Zuschauer/Einwohner "Gugu" quetschen sich in einen Kinder-Münz-Polizeihubschrauber (Schaukel-Fahrgerät) vor einem Geschäft.
 - [Person] Beschreibung/2:51 – "Gugu": Zuschauer und Einwohner von Gifhorn, Begleiter beim "Hubschrauberflug".
@@ -154,7 +154,7 @@ Kurzinhalt: Ausschnitt aus dem Gifhorn-Stream (10.05.2018): Adam und Zuschauer/E
 - [Gag] 5:39 – Adam wirft eine Münze in ein Kinder-Fahrauto, um zu sehen, wie ein Mann reagiert, wenn es wirklich losfährt; „Habt ihr sowas in Frankfurt eher seltener?“
 - [Idee] Weltobjekt "Münz-Kinderhubschrauber (50 Cent)" in Gifhorn, den Mini-Adam besteigen kann; Durchsage „Ein bisschen Dankbarkeit für meinen Euro!“.
 
-## Lübeck | 17.5.18 | Zusammenfassung (20GHZq0RCY8, 2018-06-04, video)
+## Lübeck | 17.5.18 | Zusammenfassung (20GHZq0RCY8, Stream 2018-05-17, hochgeladen 2018-06-04, video)
 https://youtu.be/20GHZq0RCY8
 Kurzinhalt: Stream aus Lübeck mit Guide Kai. Neuer Lautsprecher, Marzipan-Fachsimpelei, Puppenbrücke, Holstentor, Salzspeicher, Gesangsaktion "Live is Life", St. Petri, Dom, Gänge, Bierpong mit Jugendlichen, "Unterhose ist Lava", Marienkirche mit Teufelchen, Jakobikirche, Schiffergesellschaft.
 - [Person] 0:07 – Guide Kai ("unser Guide, Ehrenmann"); Adam überreicht ein kleines Willkommensgeschenk – macht er "immer so, um mehr Nähe zu den Guides" zu schaffen.
@@ -208,7 +208,7 @@ Kurzinhalt: Stream aus Lübeck mit Guide Kai. Neuer Lautsprecher, Marzipan-Fachs
 - [Idee] Chat-Ritual "Unterhose ist Lava" / "Boden ist Lava" mit Countdown als Minispiel; Durchsage im Bahn-Ansagestil („RE 8 nur für Fahrgäste mit Unterhose“).
 - [Idee] Navi-Durchsage von "Weronika", die einen Ort namens "Wetter" nicht findet (Spenden-Ort "Wetter").
 
-## Gifhorn (das Wiedersehen) | 10.5.18 | Zusammenfassung (RfkZOFol_3Q, 2018-06-11, video)
+## Gifhorn (das Wiedersehen) | 10.5.18 | Zusammenfassung (RfkZOFol_3Q, Stream 2018-05-10, hochgeladen 2018-06-11, video)
 https://youtu.be/RfkZOFol_3Q
 Kurzinhalt: Zweiter Gifhorn-Stream an Vatertag/Christi Himmelfahrt. Warten auf Meister Proper (kommt nie), Wiedersehen mit Orten des ersten Besuchs (Polizeieinsatz Sept. 2017), Kinderhubschrauber, Besuch der Polizeiinspektion Gifhorn (vom Vortag), Eisdiele, Wasserspielplatz/Kunstinstallation. Hörfehler: "Polizei gefahren" = "Polizei Gifhorn".
 - [Gag] 0:05 – Begrüßung: „Partypeople, willkommen in Gifhorn, ich bin wieder zurück – SkylineTV LIVE“, am Vatertag/Christi Himmelfahrt.
@@ -253,7 +253,7 @@ Kurzinhalt: Zweiter Gifhorn-Stream an Vatertag/Christi Himmelfahrt. Warten auf M
 - [Idee] Chat-Spam "Polizei G." als Running Gag (Parodiename z. B. "Polizei Gifhorm"), Weltobjekt Polizeiinspektion mit Hybrid-Streifenwagen an Ladesäule.
 - [Idee] Durchsage "Großspender hat sich verfahren und ist jetzt in Braunschweig – soll er noch kommen?"
 
-## (Reupload) Gifhorn (das Wiedersehen) | 10.5.18 | komplette Aufzeichnung (hwIbo9D8WAI, 2018-06-12, video)
+## (Reupload) Gifhorn (das Wiedersehen) | 10.5.18 | komplette Aufzeichnung (hwIbo9D8WAI, Stream 2018-05-10, hochgeladen 2018-06-12, video)
 https://youtu.be/hwIbo9D8WAI
 Kurzinhalt: Komplette 3:46-Std.-Aufzeichnung des zweiten Gifhorn-Streams (Vatertag/Feiertag, Regen). Bahnhof – Famila-Parkplatz (Warten auf Meister Proper) – Einkaufswagen/Kinderheli – Pommesbude – Fußgängerzone/Spielzeugladen – Polizei-Gifhorn-Rückblick und -Compilation – Besuch der Polizeiinspektion (Einspieler vom Vortag) – Walkiefer-Suche am Steinweg 12 – Eisdiele – Kunstinstallation – Braunschweiger Straße. Hörfehler: "gefahren/gefroren/geworden/gefordert" = "Gifhorn".
 - [Gag] 0:24 – Begrüßung: „Partypeople, willkommen aus Gifhorn, ich bin wieder zurück nach dem erfolgreichen Teil Gifhorn 1.“
@@ -437,7 +437,7 @@ Kurzinhalt: Komplette 3:46-Std.-Aufzeichnung des zweiten Gifhorn-Streams (Vatert
 - [Idee] Durchsage "Finanzamt Frankfurt: Ausgabe nicht anerkannt" und "Polizei Gifhorn – wir sind per Du" als Chatzeilen.
 - [Idee] Weltobjekt "Walkiefer an der Hauswand" in der Gifhorn-Fußgängerzone; Ladesäule mit lautlosem Hybrid-Streifenwagen.
 
-## DAS hier ist MEIN KANAL – in 120 Sekunden SkylineTV LIVE mit mir, Adam Wolke, erklärt (HOW1rdb3EsQ, 2018-06-17, video)
+## DAS hier ist MEIN KANAL – in 120 Sekunden SkylineTV LIVE mit mir, Adam Wolke, erklärt (HOW1rdb3EsQ, hochgeladen 2018-06-17, video)
 https://youtu.be/HOW1rdb3EsQ
 Kurzinhalt: Zweiminütiger Kanal-Trailer: Adam erklärt das Konzept von SkylineTV LIVE (jeden Donnerstag ein anderer Ort, Zuschauer bestimmen, Lautsprecherdurchsagen, Zusammenfassungen).
 - [Fakt] Beschreibung – Twitch-Kanal skylinetvlive; Direktnachricht gegen Spende über den Lautsprecher vorlesen lassen (eigene Seite "direkt-nachricht-vorlesen-lassen"); Spenden "für mobile Daten, Reise, Arbeitsausfall und Batterien"; PayPal-Spenden sieht Adam nicht sofort; offizielle Telegram-Gruppe; Chat-Regeln auf der Homepage.
@@ -451,7 +451,7 @@ Kurzinhalt: Zweiminütiger Kanal-Trailer: Adam erklärt das Konzept von SkylineT
 - [Fakt] 1:22 – Immer donnerstags 18–22 Uhr; Glocke drücken; von jedem Stream "in stundenlanger Arbeit" eine Zusammenfassung; „bald komme ich auch in dein Dorf“.
 - [Idee] Ladebildschirm-Text im Spiel: „Seit 2017 jeden Donnerstag woanders – mit gefühlten 15.000 SIM-Karten in Full HD.“
 
-## Drohung & Stress wegen DSGVO: Wutbürger droht mit Polizei (R2Rw4PjGuB8, 2018-06-19, video)
+## Drohung & Stress wegen DSGVO: Wutbürger droht mit Polizei (R2Rw4PjGuB8, Stream 2018-05-24, hochgeladen 2018-06-19, video)
 https://youtu.be/R2Rw4PjGuB8
 Kurzinhalt: Ausschnitt aus dem Bocholt-Stream (24.5.18, Tag vor Inkrafttreten der DSGVO): Ein Passant (Fotograf, der nach eigenen Worten oft in Norderstedt ist) beschwert sich, mitgefilmt worden zu sein, und verlangt Adressen; Adam ruft "unseren Juristen Malte" per Skype an, der das Kunsturhebergesetz erklärt.
 - [Fakt] Beschreibung – Titelzusatz: der "Wutbürger" hat "schwarzen Gürtel zu braunen Schuhen" [Passanten nicht verspotten – nur Fakt].
@@ -471,7 +471,7 @@ Kurzinhalt: Ausschnitt aus dem Bocholt-Stream (24.5.18, Tag vor Inkrafttreten de
 - [Idee] Sprachdurchsage "Ich habe meinen Juristen angerufen – der hat gesagt, ich darf das" / Figur "Jurist Walte" per Skype als Joker-Fähigkeit im Spiel.
 - [Idee] Box-Durchsage „Ich bin jetzt der neue Boss in der Stadt!“ als Zuschauer-Durchsage.
 
-## Bocholt | 24.5.18 | Zusammenfassung (dETFBlka8cc, 2018-06-19, video)
+## Bocholt | 24.5.18 | Zusammenfassung (dETFBlka8cc, Stream 2018-05-24, hochgeladen 2018-06-19, video)
 https://youtu.be/dETFBlka8cc
 Kurzinhalt: Stream aus Bocholt am Tag vor der DSGVO: langes Interview mit einer alten Dame, neues SkylineTV-Guthabenkonto, Wochenmarkt, Gespräch mit Promoter, DSGVO-Streit mit Passant (Jurist Malte), Döner-Gespräch, Taxifahrt nach Dinxperlo (Niederlande) mit Tippspiel, Frikandel, Gespräch mit Niederländer.
 - [Gag] 0:05 – „Partypeople, willkommen, ich bin in Bocholt – morgen gilt die neue Datenschutzverordnung, das heißt heute kann ich noch sehr viele Interviews machen.“

@@ -1,6 +1,6 @@
 # Paket 121 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 51
 
-## Hamburg (Miniatur Wunderland und Elbphilharmonie) | 29.3.18 | komplette Aufzeichnung (s-PawEX72hw, 2018-04-02, live)
+## Hamburg (Miniatur Wunderland und Elbphilharmonie) | 29.3.18 | komplette Aufzeichnung (s-PawEX72hw, Stream 2018-03-29, hochgeladen 2018-04-02, live)
 https://youtu.be/s-PawEX72hw
 - [Gag] 26:50 – Ein Jahr Donnerstags-Streams, und Adam rechnet mit einer Überraschung: „Ich wette, Holger kauft gerade einen großen Kuchen aus Gummibären.“ (25:51) Holger kommt mit roter Grütze aus dem Fruchtgummiladen. Adam fasst zusammen: „Also du bist so ein Typ, der läuft dann einfach abends hier so durch die Gegend und denkt sich, ach jetzt habe ich Bock auf Gummibären und dann geht er in den Gummibärenladen und kauft sich nach intensiver Beratung eine Tüte Grütze.“ – „Genau.“ (Whisper)
 - [Gag] 30:15 – CF bringt die vergessene Powerbank persönlich vorbei und ruft offenbar mitten in Adams Rätsel hinein. Adam, der die Durchsage-Box im Rucksack trägt: „Du bist lauter als die Box und das heißt schon was.“ – „Vielleicht soll ich da in die Tasche gehen.“ – „Gerne.“ (Whisper)
@@ -109,7 +109,7 @@ https://youtu.be/s-PawEX72hw
 - [Gag] 5:06:48 – Adam dankt CF, der ehrenamtlich sogar die Powerbank vorbeigebracht hat: „das sind doch auch fahrtkosten das ist abnutzung“ der S-Bahn. Mit dem Aufzählen würde er nie fertig, „wie bei einer aufzählung von objekten im miniatur wunderland“. (Whisper)
 - [Gag] 5:08:21 – Verabschiedung aus dem Restaurant mit den Zugsitzen. Nach dem letzten Tschüss bemerkt jemand: „diese fahrt ist sehr ruhig“. (Whisper)
 
-## Magdeburg | 3.5.18 | komplette Aufzeichnung (CcC1Kzms8r4, 2018-05-20, live)
+## Magdeburg | 3.5.18 | komplette Aufzeichnung (CcC1Kzms8r4, Stream 2018-05-03, hochgeladen 2018-05-20, live)
 https://youtu.be/CcC1Kzms8r4
 - [Gag] 2:33 – So hat Guide Tim ihn damals nach London geholt, erzählt Adam: „ich hol dich so ab mit so einer Kneifzange“, wie in RollerCoaster Tycoon 2 (offenbar, die Abschrift hört „Warlocker's Typ Kühn 2“), „wenn man irgendwelche Leute versetzen möchte“. „Und diesmal hat er mich nach Magdeburg gepackt.“ (Whisper)
 - [Gag] 3:05 – Guide Tim begrüßt Adam (offenbar) mit dem Magdeburger Lied, das dort jedes Kind im Kindergarten lernt, und schmuggelt den Sender in den Text: Wo sonst Häuser vorkommen, steht bei ihm SkylineTV. (Whisper)

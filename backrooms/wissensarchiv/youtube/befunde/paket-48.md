@@ -1,6 +1,6 @@
 # Befunde Paket 48
 
-## Graz mit Shakegirl und Georg | 14.9.17 | Aufzeichnung mit Shakegirls Kameraperspektive (8L9Rw61VUUk, Stream 14.09.2017, hochgeladen 2017-10-04, Livestream-Aufzeichnung 4:25:03)
+## Graz mit Shakegirl und Georg | 14.9.17 | Aufzeichnung mit Shakegirls Kameraperspektive (8L9Rw61VUUk, Stream 2017-09-14, hochgeladen 2017-10-04, Livestream-Aufzeichnung 4:25:03)
 https://youtu.be/8L9Rw61VUUk
 Kurzinhalt: Der Graz-Stream, den die Städteauktion gewonnen hatte (erster regulärer Auslandsstream). Adam läuft per Selfiestick (ohne Kameramann) mit der Grazer Twitch-Streamerin „Shakegirl“ als Guide und dem Zuschauer Georg als Fahrer/Logistiker durch Graz: Murinsel, Kunsthaus, Schloßberg, Brunnen, Polizeiinspektion, Regen und Wind. Die Aufzeichnung zeigt Shakegirls Kameraperspektive.
 

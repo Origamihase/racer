@@ -1,6 +1,6 @@
 # Befunde Paket 56
 
-## Danzig | 16.11.17 | komplette Aufzeichnung (dEbgyKT-xbo, Stream 16.11.2017, hochgeladen 2018-01-05, Livestream-Aufzeichnung 4:17:24)
+## Danzig | 16.11.17 | komplette Aufzeichnung (dEbgyKT-xbo, Stream 2017-11-16, hochgeladen 2018-01-05, Livestream-Aufzeichnung 4:17:24)
 https://youtu.be/dEbgyKT-xbo
 Kurzinhalt: SkylineTV LIVE aus Danzig (Gdańsk, Polen): Adam erkundet ohne festen Guide die Altstadt, mit polnischem Kameramann Tomasz (versteht kaum Deutsch), verteilt Lebkuchenherzen und versucht mit Passanten ein mitgebrachtes Kloschüssel-Kinderspiel zu spielen. Sprachstuhl: CF; Chat-Mods Malte, Christine, CF. (Danzig/polnische Geschichte nur als Ortsfakt.)
 

@@ -1,6 +1,6 @@
 # Paket 108 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 38
 
-## Graz mit Shakegirl und Georg | 14.9.17 | Aufzeichnung ohne Shakegirls Kameraperspektive (Hy8dqfKvJkU, 2017-10-04, video)
+## Graz mit Shakegirl und Georg | 14.9.17 | Aufzeichnung ohne Shakegirls Kameraperspektive (Hy8dqfKvJkU, Stream 2017-09-14, hochgeladen 2017-10-04, video)
 https://youtu.be/Hy8dqfKvJkU
 - [Gag] 52:38 – Die Grazer Polizei fährt ohne Sirene vorbei. Kein Problem, heißt es mitten im Livestream: „das fügen wir alles nachträglich ein“. Sonst macht eben Shakegirl den Ton. Geübt hat sie offenbar bei einem Videospiel, in dem ständig die amerikanische Polizei kam: „und ich habe das immer nachgemacht“. (Whisper)
 - [Gag] 1:01:42 – Adam erklärt einer Vegetarierin, warum er Toffifee verschenkt: Er esse kein Fleisch mehr, „Und da ist halt sehr viel Fleisch drin.“ Rettungsversuch: „Oh, können wir das nochmal drehen? Das ist nur live.“ Im zweiten Anlauf sind „pflanzliche Extrakte“ schuld, dann muss er die Runde nach dem echten Grund fragen: Milch. (Whisper)
@@ -54,7 +54,7 @@ https://youtu.be/Hy8dqfKvJkU
 - [Gag] 4:22:58 – Adam zieht zufrieden Bilanz: „Stream lief komplett durch, cool, freut mich“. Shakegirl, deren Stream den ganzen Abend immer wieder abriss, wirft ein, bei ihr nicht. „Oh, das wollte ich jetzt nicht provozieren.“ (Whisper)
 - [Gag] 4:23:58 – Kaum hat Adam sich verabschiedet, meldet Shakegirl: „jetzt seitdem du raus bist hier steigen meine Zuschauerzahlen voll an“. Adams Zuschauer ziehen offenbar einfach zu ihr um, am Ende sind es 80. (Whisper)
 
-## Gifhorn (Wasserturm, famila, Polizei) | 28.9.17 | Komplette Aufzeichnung (XsAC2aZgJEk, 2017-11-07, video)
+## Gifhorn (Wasserturm, famila, Polizei) | 28.9.17 | Komplette Aufzeichnung (XsAC2aZgJEk, Stream 2017-09-28, hochgeladen 2017-11-07, video)
 https://youtu.be/XsAC2aZgJEk
 - [Gag] 2:05 – Adam führt oben auf dem Wasserturm durch ein Panorama, das im Regen verschwunden ist, und liest einfach die Schilder vor: „VW Kraftwerk Autostadt zum Beispiel sehen wir hier“, ist ja „gut zu erkennen“. Das Kohlekraftwerk ebenso (5:36): „gut zu erkennen bei dem Nieselregen“. (Whisper)
 - [Gag] 18:38 – Vom Turm aus sieht man an diesem Tag nur Nebel. Die Wirtin des Cafés sucht deshalb auf Handy und Fotoapparat Bilder der Aussicht heraus, „dass du mir glaubst, dass man das wirklich sehen kann.“ (Whisper)

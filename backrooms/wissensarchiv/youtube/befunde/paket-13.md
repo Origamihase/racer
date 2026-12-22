@@ -1,6 +1,6 @@
 # Befunde Paket 13
 
-## Trier | 13.9.18 | Zusammenfassung (K-63iuFbHcc, 2018-09-22, video)
+## Trier | 13.9.18 | Zusammenfassung (K-63iuFbHcc, Stream 2018-09-13, hochgeladen 2018-09-22, video)
 https://youtu.be/K-63iuFbHcc
 Kurzinhalt: Zusammenfassung des Donnerstagsstreams in Trier (Überlänge): Guide aus Trier, Porta Nigra, Karl-Marx-Statue, Fake-Anrufe bei Kleinanzeigen, BrunnenTV, Rekordspende von „Meister Proper“ und Abschluss in einer Shot-Bar.
 - [Mechanik] 0:06 – Adam hat seine eigene computergenerierte Stimme zur Auswahl der Lautsprecher-Stimmen hinzugefügt, die Zuschauernachrichten vorliest; Beispiel-Durchsage: „Hallo, ich bin der süße Adam und suche eine nette Dame.“
@@ -59,7 +59,7 @@ Kurzinhalt: Zusammenfassung des Donnerstagsstreams in Trier (Überlänge): Guide
 - [Idee] Durchsage „Wahnsinn, warum schickst du mich in die Hölle?“ bei schlechter Routenwahl im Navi.
 - [Idee] Weltobjekt Shot-Bar mit 200 Sorten als Bonus-Stopp; „Klaus-Dieter Wein“ als Parodie-Denkmal im Moseltal.
 
-## Münster | 20.9.18 | Zusammenfassung (v7vaRUgBeNw, 2018-09-27, video)
+## Münster | 20.9.18 | Zusammenfassung (v7vaRUgBeNw, Stream 2018-09-20, hochgeladen 2018-09-27, video)
 https://youtu.be/v7vaRUgBeNw
 Kurzinhalt: Stream in Münster mit Guide Simon und weiteren Begleitern: Hotelzimmer, Fahrradstadt, Tattoostudio-Interview, Boxerin, Spiel mit Strafen und eine lange Suche nach Strom für eine Zuckerwattemaschine.
 - [Gag] 0:05 – Begrüßung „Partypeople, herzlich willkommen zum Livestream aus Münster“.
@@ -92,7 +92,7 @@ Kurzinhalt: Stream in Münster mit Guide Simon und weiteren Begleitern: Hotelzim
 - [Idee] Mechanik „Steckdosensuche“: Zuckerwattemaschine braucht Strom, Spieler muss Steckdose finden (Parallele zu Ladesäulen).
 - [Idee] Chatzeile „Meine Lieblingsfarbe ist Glitzer“ / „Ich mag Chicken Wings“.
 
-## Perth | 27.9.18 | Zusammenfassung (EKN2RsHfVj0, 2018-10-16, video)
+## Perth | 27.9.18 | Zusammenfassung (EKN2RsHfVj0, Stream 2018-09-27, hochgeladen 2018-10-16, video)
 https://youtu.be/EKN2RsHfVj0
 Kurzinhalt: Stream aus Perth in Schottland mit Ersatz-Equipment, weil Adam seine Technik bei der Sicherheitskontrolle am Flughafen München vergessen hatte; Stadtbummel, Läden, Bar und eine Ansage an einen YouTuber.
 - [Ort] 0:04 – Perth, Schottland; Anflug von München am Vortag.
@@ -117,7 +117,7 @@ Kurzinhalt: Stream aus Perth in Schottland mit Ersatz-Equipment, weil Adam seine
 - [Idee] Panne als Spielereignis: „Fünfte Schale vergessen“ – Equipment-Verlust, Stream mit Ersatzkamera.
 - [Idee] Sammelobjekt Souvenir-Magnet pro Stadt.
 
-## Oktoberfest mit Malte | 4.10.18 | Zusammenfassung (AaeHMPQrLnA, 2018-10-19, video)
+## Oktoberfest mit Malte | 4.10.18 | Zusammenfassung (AaeHMPQrLnA, Stream 2018-10-04, hochgeladen 2018-10-19, video)
 https://youtu.be/AaeHMPQrLnA
 Kurzinhalt: Stream vom Oktoberfest (Wiesn) in München mit Malte: Lebkuchenherz feilschen, Fake-Freefall-Tower, Riesenrad-Ticket-Odyssee, Fahrgeschäfte und Buden, Maß Bier, Tombola-Verbot und eine Eskalation mit einem Betrunkenen.
 - [Gag] 0:05 – Begrüßung „Partypeople, hallo und herzlich willkommen“; Adam in Tracht: „privat würde ich so nicht rumlaufen“.
@@ -153,7 +153,7 @@ Kurzinhalt: Stream vom Oktoberfest (Wiesn) in München mit Malte: Lebkuchenherz 
 - [Idee] Durchsage „Kurze Runde verarscht!“ nach einem Fake-Event im Spiel (Geräusche statt Fahrt).
 - [Idee] Weltobjekt Riesenrad mit endloser Ticket-Warteschlange; Plüschtier „zu verschenken“ als Sammelobjekt.
 
-## SO sieht der TV Total Kiosk heute aus - Betreiber: "es war manchmal traurig" (BV_iYYq7ErE, 2018-10-20, video)
+## SO sieht der TV Total Kiosk heute aus - Betreiber: "es war manchmal traurig" (BV_iYYq7ErE, Stream 2017-11-09, hochgeladen 2018-10-20, video)
 https://youtu.be/BV_iYYq7ErE
 Kurzinhalt: Adam und Julian Schlichting besuchen in Köln den Kiosk, in dem früher die „TV Total Tipps zum Wochenende“ gedreht wurden, kaufen nach Chatwünschen Süßigkeiten ein und befragen den Betreiber zu den Dreharbeiten.
 - [Person] Beschreibung – Julian Schlichting als Begleiter (echter Name).
@@ -176,7 +176,7 @@ Kurzinhalt: Adam und Julian Schlichting besuchen in Köln den Kiosk, in dem frü
 - [Gag] 14:25 – Verabschiedung: „sehr gefreut, Sie kennenzulernen, gute Geschäfte noch“.
 - [Idee] Kiosk-Shop im Spiel mit Chat-Wunschliste (Süßigkeiten nach Chat-Wünschen kaufen).
 
-## LEGO-Freak & Adam bauen 100€-Modell auf Straßenboden mitten in Fußgängerzone auf (xXCycYGhyCU, 2018-10-22, video)
+## LEGO-Freak & Adam bauen 100€-Modell auf Straßenboden mitten in Fußgängerzone auf (xXCycYGhyCU, Stream 2018-02-01, hochgeladen 2018-10-22, video)
 https://youtu.be/xXCycYGhyCU
 Kurzinhalt: In Nürnberg trifft Adam nach dem Besuch im Lego-Laden einen Lego-Fan, der gerade ein Lego-Architecture-Modell (Capitol) gekauft hat; sie bauen es auf dem Boden der Fußgängerzone und reden über seine Sammlung.
 - [Ort] 1:15 – Nürnberg, Lego-Laden, Fußgängerzone („ich bin jeden Donnerstag in einer anderen Stadt“).
@@ -193,7 +193,7 @@ Kurzinhalt: In Nürnberg trifft Adam nach dem Besuch im Lego-Laden einen Lego-Fa
 - [Fakt] 12:08 – Wert der Modelle steigt „mehr als Gold“, ihm zählt der Spaß und die großen Augen von Kindern.
 - [Idee] Weltobjekt: Passant baut Lego-Modell mitten in der Fußgängerzone, Spieler kann helfen (Mini-Event).
 
-## Essen | 11.10.18 | Zusammenfassung (IiaUppeq5as, 2018-10-24, video)
+## Essen | 11.10.18 | Zusammenfassung (IiaUppeq5as, Stream 2018-10-11, hochgeladen 2018-10-24, video)
 https://youtu.be/IiaUppeq5as
 Kurzinhalt: Stream in Essen mit Zuschauer „Nussstulle“ (Nussi), der am Vortag Geburtstag hatte: Krupp-Park, Stammhaus, Geschenke nach Zuschauervorschlägen (u. a. ein Buch eines Rappers), Popcorn, Bananen, Cocktailbar und Feuerwerksfontänen.
 - [Gag] 0:05 – Begrüßung „Hey Party People, willkommen aus Essen“; „Hey best friends for life“.
@@ -242,7 +242,7 @@ Kurzinhalt: Stream in Essen mit Zuschauer „Nussstulle“ (Nussi), der am Vorta
 - [Idee] Glücksrad-Spende als Spielmechanik: Rad mit allen jemals gespendeten Orten bestimmt das nächste Ziel.
 - [Idee] Durchsage „Hallo, hier ist Adams Mama“; Bodenplatte mit SkylineTV-Jingle als Weltobjekt; Chatzeile „Wir streamen Full HD“.
 
-## Köln | 18.10.18 | Zusammenfassung (DG3IfjUZakM, 2018-10-26, video)
+## Köln | 18.10.18 | Zusammenfassung (DG3IfjUZakM, Stream 2018-10-18, hochgeladen 2018-10-26, video)
 https://youtu.be/DG3IfjUZakM
 Kurzinhalt: Kurzer Stream in Köln mit Julian vor der Lanxess Arena (Stefan-Raab-Veranstaltung): Interviews mit Fans und Ticketverkäufern, danach Umschalten auf alte Clips.
 - [Fakt] 0:05 – Adam streamt kurz ab 18 Uhr, „damit ich meinen Rekord weiterhin ausbauen kann, dass ich wirklich jede Woche ab 18 Uhr live dabei bin“; ab ca. 19:12 Uhr werden alte Clips gezeigt, Adam geht zur Veranstaltung.
@@ -259,7 +259,7 @@ Kurzinhalt: Kurzer Stream in Köln mit Julian vor der Lanxess Arena (Stefan-Raab
 - [Gag] 9:53 – Outro: „Abonniere, um keinen von Adams mühevoll aufbereiteten Highlight-Clips zu verpassen.“
 - [Fakt] Beschreibung – Wiki-Link verweist (vermutlich irrtümlich) auf „25.10.2018 Wien“.
 
-## Sekte in Pisa?! Die WAHRHEIT! Das zeigen die System-Medien nicht - Merkel hasst dieses Video. (MQH_HsuUCsM, 2018-10-27, video)
+## Sekte in Pisa?! Die WAHRHEIT! Das zeigen die System-Medien nicht - Merkel hasst dieses Video. (MQH_HsuUCsM, hochgeladen 2018-10-27, video)
 https://youtu.be/MQH_HsuUCsM
 Kurzinhalt: Satire-Mockumentary aus Pisa: Adam „entdeckt“ eine „Sekte“ von Touristen, die mit flacher Hand den schiefen Turm „stützen“, imitiert die Geste, sucht „Psychologen“ und Experten auf und versucht, die Bewegung in Berlin zu etablieren.
 - [Gag] 0:00 – Verschwörungs-Parodie: „sektenartige Bewegung“ – Menschen strecken den Arm mit flacher Hand Richtung Himmel (Turm-Stütz-Foto); „doch wer denkt an die Kinder?“
@@ -278,7 +278,7 @@ Kurzinhalt: Satire-Mockumentary aus Pisa: Adam „entdeckt“ eine „Sekte“ v
 - [Fakt] Titel – Clickbait-Parodie mit Politikbezug [kein Gag: Politik].
 - [Idee] Weltobjekt: schiefer Mülleimer „A733“ als Pisa-Sehenswürdigkeit; Passanten-NPCs mit Turm-Stütz-Geste.
 
-## Sex-Fragen auf Straße gestellt - ehrliche und überraschende Antworten (MkRd4CYfwiE, 2018-10-28, video)
+## Sex-Fragen auf Straße gestellt - ehrliche und überraschende Antworten (MkRd4CYfwiE, hochgeladen 2018-10-28, video)
 https://youtu.be/MkRd4CYfwiE
 Kurzinhalt: Zusammenschnitt von Straßeninterviews in Berlin mit frivolen Fragen (z. B. „haben dumme Leute besseren Sex?“, Sex vor der Ehe); viele Passanten-Aussagen, wenig Adam-Wissen.
 - [Ort] 0:23 – Berlin: Adam fragt Touristen auf Englisch, ob sie überrascht sind, dass es dort so viele Sexshops gibt („a lot of sex shops in Berlin“).
@@ -290,7 +290,7 @@ Kurzinhalt: Zusammenschnitt von Straßeninterviews in Berlin mit frivolen Fragen
 - [Fakt] 10:08 – Outro: Streams „frivoler Interviews und Stadtrundgänge komplett live jeden Donnerstag von 18 bis 22 Uhr“; Beschreibung verweist auf Twitch (twitch.tv/skylinetvlive).
 - [Idee] Keine – Inhalt nur als Fakt (frivole Straßeninterviews als Format).
 
-## Frauentausch Mama Doreen getroffen - "nicht mehr wie ein Mensch gefühlt" (PhPI5puqP5Q, 2018-11-24, video)
+## Frauentausch Mama Doreen getroffen - "nicht mehr wie ein Mensch gefühlt" (PhPI5puqP5Q, Stream 2018-11-16, hochgeladen 2018-11-24, video)
 https://youtu.be/PhPI5puqP5Q
 Kurzinhalt: Adam besucht in Güstrow Doreen, die zweite Familie aus einer Frauentausch-Folge (nach seinem viralen Interview mit „Willi“), und lässt sie über inszenierte Dreharbeiten und die Zeit danach erzählen; dazu ein Toastys-Test aus einem Leipzig-Stream.
 - [Fakt] 0:00 – Vorstellung: „Ich bin Adam und ich erkunde jeden Donnerstagabend einen anderen Ort per Livestream.“
@@ -310,7 +310,7 @@ Kurzinhalt: Adam besucht in Güstrow Doreen, die zweite Familie aus einer Frauen
 - [Fakt] 17:13 – Adams Haltung: „Bei meinen Gesprächen versuche ich auf Augenhöhe zu bleiben … ob jemand Herz hat“.
 - [Idee] Rekord-Zähler „Wochen ohne Pause“ als Spielstatistik; Stream-Qualitätsstufe „4K durch 15 gebündelte LTE-Verbindungen“ als Upgrade.
 
-## Uber-Fahrer fährt Umweg um zu predigen (Stream-Zusammenfassung WIEN 25.10.18) (-h7CoEofYqk, 2018-12-04, video)
+## Uber-Fahrer fährt Umweg um zu predigen (Stream-Zusammenfassung WIEN 25.10.18) (-h7CoEofYqk, Stream 2018-10-25, hochgeladen 2018-12-04, video)
 https://youtu.be/-h7CoEofYqk
 Kurzinhalt: Wien-Stream mit Leihfahrrad und erstmals Schulterkamera: Naschmarkt mit zu teuer gekauften Süßigkeiten, Verschenken auf der Mariahilfer Straße, Würstelstand, Fahrdienst-Fahrt zum Prater mit predigendem Fahrer und Greifautomaten, zu denen Zuschauer Simon im Chat drängt.
 - [Fakt] 0:14 – Erstmals eine Schulterkamera; Adam fährt ein ausgeliehenes Fahrrad, Zuschauer skeptisch bei seinen Fahrradkünsten; „ich hätte mir vielleicht doch einen Helm anziehen sollen“ (0:41).
@@ -334,7 +334,7 @@ Kurzinhalt: Wien-Stream mit Leihfahrrad und erstmals Schulterkamera: Naschmarkt 
 - [Idee] Navi-Ereignis: Fahrer verpasst die Abfahrt fünfmal, Kilometerzähler läuft („zahlt pro Kilometer“).
 - [Idee] Naschmarkt-Stand, der automatisch die doppelte Menge einpackt (Geldfalle); Durchsage „Entschuldigung, ich komme aus Deutschland“.
 
-## Das kleinste Museum der Welt: Beatles Museum besucht (Stream-Zusammenfassung SIEGEN 8.11.18) (i4qDc0QIwm4, 2018-12-09, video)
+## Das kleinste Museum der Welt: Beatles Museum besucht (Stream-Zusammenfassung SIEGEN 8.11.18) (i4qDc0QIwm4, Stream 2018-11-08, hochgeladen 2018-12-09, video)
 https://youtu.be/i4qDc0QIwm4
 Kurzinhalt: Stream in Siegen: Pappkarton-Container, Zuschauerfragen an Siegener, Besuch im kleinsten Beatles-Museum der Welt (Geisweid, Guinness-Rekord) bei Sammler Harald, danach Zuschauer-Treffen, Satire-Nachrichtenportal und das Untere Schloss.
 - [Gag] 0:09 – Begrüßung „Hallo Partypeople“.
@@ -364,7 +364,7 @@ Kurzinhalt: Stream in Siegen: Pappkarton-Container, Zuschauerfragen an Siegener,
 - [Gag] 18:46 – Verabschiedung „Macht es gut, bis zum nächsten Donnerstag um 18 Uhr“; Outro „… live viele Partypeople kennenzulernen“.
 - [Idee] Weltobjekt „kleinstes Museum der Welt“ als Mini-Sehenswürdigkeit; Durchsage „Was ist schlimmer als verlieren? Siegen!“ beim Erreichen von Siegen.
 
-## ÄRGER wegen Polizei-Sprachdurchsage & ich gründe einen Weihnachtsmarkt (Stream GIFHORN 29.11.18) (QFg1HIviH9Q, 2019-01-26, video)
+## ÄRGER wegen Polizei-Sprachdurchsage & ich gründe einen Weihnachtsmarkt (Stream GIFHORN 29.11.18) (QFg1HIviH9Q, Stream 2018-11-29, hochgeladen 2019-01-26, video)
 https://youtu.be/QFg1HIviH9Q
 Kurzinhalt: Zweiter Besuch in Gifhorn, wo Adam früher Ärger mit der Polizei hatte: Weihnachtsmarkt-Rundgang, irritierende Polizei-Sprachdurchsage, verschenkte Bratwürste, Aufbau des „kleinsten Weihnachtsmarkts Deutschlands“ auf einer Hundewiese und Besuch im Lokal „Alte Ziege“.
 - [Gag] 0:00 – Begrüßung „Hallo Partypeople“.
@@ -394,7 +394,7 @@ Kurzinhalt: Zweiter Besuch in Gifhorn, wo Adam früher Ärger mit der Polizei ha
 - [Gag] 16:58 – Wahlspruch „klein und niedlich“; Outro: „Bist du auch klein und niedlich, dann abonniere … sowohl Adam als auch sein Kanal klein, bunt und niedlich.“
 - [Idee] Polizei-Fake-Durchsage als Risiko-Mechanik (Passanten irritiert, Polizei-Event); Weltobjekt „kleinster Weihnachtsmarkt Deutschlands“ auf der Hundewiese (Hundehaufen-Hindernisse).
 
-## Wundervolle Magdeburger auf dem Weihnachtsmarkt (Stream MAGDEBURG 13.12.18) (f5Xm8FcgHcM, 2019-02-05, video)
+## Wundervolle Magdeburger auf dem Weihnachtsmarkt (Stream MAGDEBURG 13.12.18) (f5Xm8FcgHcM, Stream 2018-12-13, hochgeladen 2019-02-05, video)
 https://youtu.be/f5Xm8FcgHcM
 Kurzinhalt: Zweiter Stream aus Magdeburg auf dem Weihnachtsmarkt mit einer Aufgabenliste von Zuschauer Tim Wawambo: Glühwein für 1,50 Euro finden, einen Elch finden, Küsschen auf die Wange, Kartoffel-Diskussion, Weihnachtslieder singen, Fotoautomat-Aktion und Riesenrad.
 - [Gag] 0:14 – Begrüßung „Party People, willkommen aus Magdeburg“.
@@ -430,7 +430,7 @@ Kurzinhalt: Zweiter Stream aus Magdeburg auf dem Weihnachtsmarkt mit einer Aufga
 - [Idee] Aufgabenliste-Mechanik („Wawambo-Aufgaben“): Glühwein für 1,50, Elch finden, Kartoffel-Diskussion – je Aufgabe Bonusgeld.
 - [Idee] Durchsagen „Ich bin geboren, um Liebe zu geben“ und „Die Kartoffeln schmecken Scheiße“; Riesenrad mit endlosen Bonusrunden.
 
-## Guide will Adam abfüllen, wird aber selbst besoffen – Goreminister zeigt Plattenläden in Dortmund (DIw13cxysSs, 2019-02-16, video)
+## Guide will Adam abfüllen, wird aber selbst besoffen – Goreminister zeigt Plattenläden in Dortmund (DIw13cxysSs, Stream 2018-11-15, hochgeladen 2019-02-16, video)
 https://youtu.be/DIw13cxysSs
 Kurzinhalt: Dortmund-Stream (15.11.18) mit Zuschauer, YouTuber und Musiker „Goreminister“ als Guide, der Adam „abfüllen“ will: DFB-Museum, die „falsche Bude“, Union-Brauerei/U-Turm, Plattenläden, Metal-Kneipe mit „Drachenfeuer“, Bunker, Taxi-Chaos und Stadion.
 - [Person] 0:22 – Guide „Goreminister“ (auch „Gor Minister“): Zuschauer, YouTuber, Musiker; kündigt an, Adam abzufüllen, wird aber selbst betrunken.
@@ -463,7 +463,7 @@ Kurzinhalt: Dortmund-Stream (15.11.18) mit Zuschauer, YouTuber und Musiker „Go
 - [Gag] 26:11 – Outro: „Abonniere, um live dabei zu sein, wenn sich Begleiter von Adam abschießen, während sie ihre Stadt zeigen.“
 - [Idee] Weltobjekt „die falsche Bude“ (Imbiss, der nie der richtige ist); Getränk „Drachenfeuer“ als Power-up mit Nebenwirkung.
 
-## Hund in Transporter gefunden – Hund retten live (Live-Stream aus Dortmund) (FrjCqmM3a7Y, 2019-02-18, video)
+## Hund in Transporter gefunden – Hund retten live (Live-Stream aus Dortmund) (FrjCqmM3a7Y, Stream 2018-11-15, hochgeladen 2019-02-18, video)
 https://youtu.be/FrjCqmM3a7Y
 Kurzinhalt: Ausschnitt aus dem Dortmund-Stream: Adam und Goreminister hören Bellen aus einem Transporter, der Chat drängt per Sprachnachrichten zur Rettung; Adam informiert später das Hotel.
 - [Fakt] 0:00 – Bellender Hund in einem 3,5-Tonner-Transporter; Chat fordert „Scheibe einschlagen“ – Adam/Goreminister halten es für vertretbar (kalt, keine Sonne).
@@ -474,7 +474,7 @@ Kurzinhalt: Ausschnitt aus dem Dortmund-Stream: Adam und Goreminister hören Bel
 - [Gag] 5:27 – „Seit diesem Auftritt von Adam Skyline wird in Dortmund kein Hund mehr in Transportern deponiert“; „in seinen Streams begegnet Adam regelmäßig Hunden aller Rassen – abonniere, um alle Hunde zu retten“.
 - [Idee] Chat-Ritual „Rettet den Hund!“ als Chat-Spam-Welle; Mini-Mission Hund im Transporter melden.
 
-## Ärger wegen Telefon-Terror in Bars durch Zuschauer (Live-Stream aus Dortmund) (ko7PZuIGHMo, 2019-02-20, video)
+## Ärger wegen Telefon-Terror in Bars durch Zuschauer (Live-Stream aus Dortmund) (ko7PZuIGHMo, Stream 2018-11-15, hochgeladen 2019-02-20, video)
 https://youtu.be/ko7PZuIGHMo
 Kurzinhalt: Ausschnitt aus dem Dortmund-Stream: Zuschauer googeln die Läden und rufen ständig im Plattenladen Black Plastic, im „Kaffee Banane“ und im Subrosa an (Rainer-Winkler-Rückruf, Bier/Pizza-Bestellungen), bis die Gäste genervt sind.
 - [Mechanik] 0:33 – Telefon-Streiche: Zuschauer googeln Adresse/Telefonnummer der besuchten Läden und rufen an; „Rainer Winkler wartet auf einen Rückruf“ (0:41) [echte Person].
@@ -489,7 +489,7 @@ Kurzinhalt: Ausschnitt aus dem Dortmund-Stream: Zuschauer googeln die Läden und
 - [Gag] 7:02 – „Adam und sein Guide flüchten vor dem Telefonterror“; Telefon klingelt sogar im Outro: „Das ist jetzt nicht euer Ernst.“
 - [Idee] Chat-Mechanik „Telefonterror“: Zuschauer rufen in der Bar an, Bier wird geliefert (Bonus) oder Gäste werden genervt (Malus).
 
-## Der seltsamste Zuschauer-Gast – Am Timmendorfer Strand gestreamt inkl. Weihnachtsmarkt (wgC-bHSNANk, 2019-03-08, video)
+## Der seltsamste Zuschauer-Gast – Am Timmendorfer Strand gestreamt inkl. Weihnachtsmarkt (wgC-bHSNANk, Stream 2018-12-20, hochgeladen 2019-03-08, video)
 https://youtu.be/wgC-bHSNANk
 Kurzinhalt: Winter-Stream am Timmendorfer Strand mit Guide Svenja: Mikado-Garten, Weihnachtsmarkt, ein ungeplant hinzugestoßener Zuschauer („Nick“) hält ein Schulreferat und schenkt Adam einen Pappkarton, danach Famila-Supermarkt, Losbude, Strand und Teehaus.
 - [Person] 0:11 – Guide Svenja (planmäßig).
@@ -510,7 +510,7 @@ Kurzinhalt: Winter-Stream am Timmendorfer Strand mit Guide Svenja: Mikado-Garten
 - [Fakt] 20:12 – Zuschauerkommentar: „Ich habe selten so gelacht wie bei dem Stream heute.“
 - [Idee] Weltobjekt „54. Breitengrad“-Markierung an der Promenade; Event „ungeplanter Gast hält Referat“ (Zeitverlust).
 
-## LEGO-Fan-Familie zeigt 10.000€-LEGO-Sammlung! Mal ein gemütlicher Stream im Haus. (C9EIrURnlv0, 2019-03-09, video)
+## LEGO-Fan-Familie zeigt 10.000€-LEGO-Sammlung! Mal ein gemütlicher Stream im Haus. (C9EIrURnlv0, Stream 2018-12-27, hochgeladen 2019-03-09, video)
 https://youtu.be/C9EIrURnlv0
 Kurzinhalt: Zur Weihnachtszeit gewünschter Lego-Stream bei Zuschauer Tim („Timambo“) und seiner Mutter „Mambo“: Lego-Winterdorf, riesige Sammlung, Challenges (Turmbau mit Nerf-Beschuss, Parallelbau, Teile schätzen) und Zuschaueranrufe über Discord.
 - [Mechanik] 0:14 – Zuschauer können regelmäßig abstimmen, wo Adam hinfährt oder was er im Stream macht; diesmal Lego-Stream gewünscht.
@@ -531,7 +531,7 @@ Kurzinhalt: Zur Weihnachtszeit gewünschter Lego-Stream bei Zuschauer Tim („Ti
 - [Fakt] 18:07 – Adam bekam schon einmal eine exklusive Führung durch das Miniatur Wunderland.
 - [Idee] Mini-Spiel „Turmbau zu Lego mit Nerf-Beschuss“; Strafe „barfuß über Lego laufen“.
 
-## ok nächster Stream NEW YORK CITY (8nqhlYVrPUo, 2019-03-10, video)
+## ok nächster Stream NEW YORK CITY (8nqhlYVrPUo, hochgeladen 2019-03-10, video)
 https://youtu.be/8nqhlYVrPUo
 Kurzinhalt: Kurze Ankündigung: Die erste Sammelaktion im neuen Live-Bereich hat Flug und Übernachtungen für New York finanziert.
 - [Gag] 0:00 – Begrüßung „Oh Party People“.
@@ -542,7 +542,7 @@ Kurzinhalt: Kurze Ankündigung: Die erste Sammelaktion im neuen Live-Bereich hat
 - [Mechanik] 0:53 – Übernächste Woche wird wieder normal abgestimmt; Dank an alle „Ehrenleute“, die mitgespendet haben.
 - [Idee] Crowdfunding-Mechanik: Sammelziel freischalten, um ein Fernziel (Übersee) zu erreichen.
 
-## Mit Wolfgang Wölfi Wendland von "Die Kassierer" durch Wattenscheid - gemütlich, ohne Bier, angezogen (bk4vl75JaAY, 2019-03-15, video)
+## Mit Wolfgang Wölfi Wendland von "Die Kassierer" durch Wattenscheid - gemütlich, ohne Bier, angezogen (bk4vl75JaAY, Stream 2018-12-06, hochgeladen 2019-03-15, video)
 https://youtu.be/bk4vl75JaAY
 Kurzinhalt: Abendspaziergang durch Wattenscheid mit Wolfgang „Wölfi“ Wendland (Sänger der Punkband Die Kassierer, Bochumer Lokalpolitiker): Spielzeugladen, Schulranzen-Beratung, Harrys Frittenschmiede, Anekdoten, ein Kulissen-Bau eines YouTube-Imbisses und Begegnungen auf der Straße.
 - [Person] 0:13 – Wolfgang „Wölfi“ Wendland, Sänger der Wattenscheider Band „Die Kassierer“ (echter Name); entgegen den Chat-Erwartungen nicht nackt: „ich laufe immer angezogen durch Wattenscheid“.
@@ -564,12 +564,12 @@ Kurzinhalt: Abendspaziergang durch Wattenscheid mit Wolfgang „Wölfi“ Wendla
 - [Gag] 19:19 – Verabschiedung „Macht es gut, bis nächsten Donnerstag“.
 - [Idee] Weltobjekt Trinkhalle/„Tresen“ in Wattenscheid; Durchsage „Das Schlimmste ist, wenn das Bier alle ist“.
 
-## Adam badet splitternackt am FKK-Strand im eiskalten Wasser (Live-Stream Timmendorfer Strand) (v1UBEB3r38Y, 2019-03-17, video)
+## Adam badet splitternackt am FKK-Strand im eiskalten Wasser (Live-Stream Timmendorfer Strand) (v1UBEB3r38Y, Stream 2018-12-20, hochgeladen 2019-03-17, video)
 https://youtu.be/v1UBEB3r38Y
 Kurzinhalt: kein Transkript.
 - [Fakt] Titel – Adam badet laut Titel nackt am FKK-Strand im eiskalten Wasser am Timmendorfer Strand (Winter-Stream).
 
-## Das ist mein Equipment – streamen in 4K und Full HD! Tutorial german deutsch (C5ClUjzA9pI, 2019-04-01, video)
+## Das ist mein Equipment – streamen in 4K und Full HD! Tutorial german deutsch (C5ClUjzA9pI, hochgeladen 2019-04-01, video)
 https://youtu.be/C5ClUjzA9pI
 Kurzinhalt: Aprilscherz-Tutorial: Adam erklärt mit absurden Angaben sein angebliches 4K-Streaming-Equipment (28 LTE-Modems, Fritzbox mit Marzipan, TAN-Generator) – überwiegend Parodie, nur einzelne Elemente sind echt.
 - [Gag] 0:00 – Begrüßung „Hey Party People“; „ihr müsst mich entschuldigen, ich sehe immer so aus zwischen jedem Donnerstag und Donnerstag“.
@@ -584,7 +584,7 @@ Kurzinhalt: Aprilscherz-Tutorial: Adam erklärt mit absurden Angaben sein angebl
 - [Gag] 5:16 – „Mein mehrteiliges Erklärvideo zum 4K-Streaming-Equipment erscheint jeden 1. April – bis zum zweiten Teil nächstes Jahr.“
 - [Idee] Parodie-Upgrade-Shop für Stream-Technik (Marzipan-Kleber, TAN-Generator) als Spaßmenü im Spiel.
 
-## Adam leidet beim Friseur (Norderstedt Stream-Zusammenfassung, 17.01.2019) (IBSfCCOd8pU, 2019-04-03, video)
+## Adam leidet beim Friseur (Norderstedt Stream-Zusammenfassung, 17.01.2019) (IBSfCCOd8pU, Stream 2019-01-17, hochgeladen 2019-04-03, video)
 https://youtu.be/IBSfCCOd8pU
 Kurzinhalt: Zuschauer haben für einen Friseurbesuch abgestimmt: Adam geht von der Hamburger Grenze (Ochsenzoll) nach Norderstedt in den Salon von Martin und Sebastian, bekommt Maggi-Popcorn, Bartpflege, Fadentechnik, Nasenhaar-Wachs und schneidet Friseur Martin selbst die Haare.
 - [Fakt] 0:07 – Start um 18 Uhr: „Kirche hat Delay … wir haben kein Delay, Kirche bimmelt um 18:01“.
@@ -612,7 +612,7 @@ Kurzinhalt: Zuschauer haben für einen Friseurbesuch abgestimmt: Adam geht von d
 - [Fakt] 15:31 – Adam spielt mit dem Salonhund: „ich mag doch große Hunde“.
 - [Idee] Durchsage „Bitte Adam auch die Nasenhaare zupfen“; Maggi als Spiel-Item, das jedes Essen „verbessert“.
 
-## Mit 30 Leuten Unruhe stiften in Gifhorn - der Zuschauer-Treffen-Stream! (Zusammenfassung) (ja5iKCngI3M, 2019-05-24, video)
+## Mit 30 Leuten Unruhe stiften in Gifhorn - der Zuschauer-Treffen-Stream! (Zusammenfassung) (ja5iKCngI3M, Stream 2019-01-03, hochgeladen 2019-05-24, video)
 https://youtu.be/ja5iKCngI3M
 Kurzinhalt: Zuschauertreffen als Livestream in Gifhorn mit rund 30 Partypeople: Konferenzraum, Ständchen, Pilgerfahrt zum Famila-Parkplatz („Polizei Gifhorn“), Telefonstreiche im Supermarkt, eine Runde scharfer „Mexikaner“ in der Kneipe Flax, Adams Spritztour im fremden Auto und Wolfsrudel-Jaulen.
 - [Fakt] 0:00 – Warnhinweis: „Dieses Video enthält übermäßig viel Cringe. Protagonisten sind teilweise alkoholisiert.“
@@ -637,7 +637,7 @@ Kurzinhalt: Zuschauertreffen als Livestream in Gifhorn mit rund 30 Partypeople: 
 - [Fakt] 17:43 – Im nächsten Clip: liebevoll ausgearbeitetes Quiz der Partypeople für Adam.
 - [Idee] Ortsmarke „Famila-Parkplatz Gifhorn“ als Pilgerstätte; Chatruf „Polizei Gifhorn!“; Fan-Treffen-Event mit Gruppenbonus.
 
-## Adam besucht das Filz-Museum - 30-Meter-Murmelbahn und alles über Filz (y_cr_yuPfJU, 2019-05-27, video)
+## Adam besucht das Filz-Museum - 30-Meter-Murmelbahn und alles über Filz (y_cr_yuPfJU, Stream 2019-01-10, hochgeladen 2019-05-27, video)
 https://youtu.be/y_cr_yuPfJU
 Kurzinhalt: Adam und Begleiter „Ehrenmann CF“ besuchen die Filzwelt Soltau: vier Museumsetagen in einem früheren Lagerhaus der Filzfabrik, 30-Meter-Murmelbahn, Filz im Alltag und ein Filzmagnet als Souvenir.
 - [Person] 0:01 – Begleiter „Ehrenmann CF“.
@@ -654,7 +654,7 @@ Kurzinhalt: Adam und Begleiter „Ehrenmann CF“ besuchen die Filzwelt Soltau: 
 - [Fakt] Beschreibung – Nachricht gegen Spende vorlesen lassen; Spenden für mobile Daten, Reise, Arbeitsausfall und Batterien; paypal.me-Spenden sieht Adam nicht sofort.
 - [Idee] Durchsage „Warst du im Urlaub? Du bist so braun“ (läuft „jede Sendung“) als Standard-Spam-Durchsage; Souvenir-Magnet-Sammlung; Murmelbahn-Rennen als Minispiel.
 
-## Wer spricht überhaupt Deutsch in Genf?! (Live-Stream aus Genf) (DJvHJpLwkvs, 2019-06-14, video)
+## Wer spricht überhaupt Deutsch in Genf?! (Live-Stream aus Genf) (DJvHJpLwkvs, Stream 2019-01-31, hochgeladen 2019-06-14, video)
 https://youtu.be/DJvHJpLwkvs
 Kurzinhalt: Stream aus Genf mit der Mission, Leute zu finden, die Deutsch sprechen: McDonald's, Busse und Straßenbahnen, Fantasie-Französisch, Schweizerdeutsch-Stimmen, Carouge und ein nächtliches Straßenbahndepot.
 - [Gag] 0:00 – „Taxi, Taxi!“ (auch am Ende 12:31).
@@ -673,7 +673,7 @@ Kurzinhalt: Stream aus Genf mit der Mission, Leute zu finden, die Deutsch sprech
 - [Gag] 12:43 – Outro: „Abonniere, wenn Adam seine Französischkenntnisse wieder unter Beweis stellt: la baguette, la croix, la boulangerie.“
 - [Idee] Länder-Sprachpaket: Durchsagen werden automatisch in Schweizerdeutsch/Österreichisch umgewandelt, sobald das Navi die Grenze überquert.
 
-## Lose rubbeln lassen (Live-Stream aus GENF) (lWgjPuVdPhs, 2019-06-16, video)
+## Lose rubbeln lassen (Live-Stream aus GENF) (lWgjPuVdPhs, Stream 2019-01-31, hochgeladen 2019-06-16, video)
 https://youtu.be/lWgjPuVdPhs
 Kurzinhalt: Kurzclip aus Genf: Adam kauft Rubbellose (u. a. für 10 Franken) und lässt Passanten rubbeln; am Ende rund 15 Franken Gewinn.
 - [Mechanik] 0:06 – Rubbellose-Kauf in Genf (Preise um 5–10 Franken), Anleitung nur auf Französisch.
@@ -683,7 +683,7 @@ Kurzinhalt: Kurzclip aus Genf: Adam kauft Rubbellose (u. a. für 10 Franken) und
 - [Fakt] 3:50 – Hinweis: Adam betrat in Genf illegal eine Eisfläche und eine Straßenbahnhalle; „Kultur im Stream aus Genf: Fehlanzeige“.
 - [Idee] Minispiel Rubbellos mit Passanten-NPC.
 
-## Eisbahn illegal betreten - Security-Verfolgung (Live-Stream aus GENF) (ah46fxqavtk, 2019-06-17, video)
+## Eisbahn illegal betreten - Security-Verfolgung (Live-Stream aus GENF) (ah46fxqavtk, Stream 2019-01-31, hochgeladen 2019-06-17, video)
 https://youtu.be/ah46fxqavtk
 Kurzinhalt: Kurzclip aus Genf: Adam betritt eine geschlossene Eisbahn, wird nass und von Security mit gelbem Blinklicht-Auto beobachtet, verschwindet dann.
 - [Ort] 0:02 – Eisbahn in Genf; Adam fragt den „Juristen“ im Chat, ob Hausfriedensbruch in der Schweiz anders gehandhabt wird.
@@ -694,7 +694,7 @@ Kurzinhalt: Kurzclip aus Genf: Adam betritt eine geschlossene Eisbahn, wird nass
 - [Gag] 2:40 – Outro: „Adam trieb noch mehr Unheil in Genf und vernachlässigte den kulturellen Teil der Sendung.“
 - [Idee] Security-Verfolgung als Spielereignis (gelbes Blinklicht-Auto, Flucht).
 
-## Uelzen ohne Feuerwehr (Live-Stream aus Uelzen) (l0wdWS7X-gU, 2019-06-18, video)
+## Uelzen ohne Feuerwehr (Live-Stream aus Uelzen) (l0wdWS7X-gU, Stream 2019-01-24, hochgeladen 2019-06-18, video)
 https://youtu.be/l0wdWS7X-gU
 Kurzinhalt: In Uelzen sollte Zuschauer Dennis einen Besuch bei der Feuerwehr organisieren, der kurzfristig platzte; stattdessen kommt ein zweiter Guide (Christian) mit, man sieht Findlings-Kunststeine, den Hundertwasser-Bahnhof, eine Brandmeldezentrale und eine alkoholfreie Shisha-Bar.
 - [Person] 0:09 – Zuschauer Dennis als Guide; ungeplant zusätzlich Christian („Guide-Doppelpack“).
@@ -720,7 +720,7 @@ Kurzinhalt: In Uelzen sollte Zuschauer Dennis einen Besuch bei der Feuerwehr org
 - [Gag] 13:29 – Outro: „Begleite Adam live durch dunkle Orte ohne Feuerwehr.“
 - [Idee] Regel-Mechanik „Ein-Guide-Regel“: zweiter Mitfahrer bringt Malus (Ton schlecht); Hundertwasser-Bahnhof als Weltobjekt.
 
-## Mit 104 km/h in 50er-Zone – Führerschein weg (Live-Stream aus Uelzen) (GsUVZq7kktg, 2019-07-12, video)
+## Mit 104 km/h in 50er-Zone – Führerschein weg (Live-Stream aus Uelzen) (GsUVZq7kktg, Stream 2019-01-24, hochgeladen 2019-07-12, video)
 https://youtu.be/GsUVZq7kktg
 Kurzinhalt: Ausschnitt aus dem Uelzen-Stream: Gespräch mit jungen Motorradfahrern über Raserei, Wheelies, Strafen und ihren YouTube-Kanal.
 - [Fakt] 0:00 – Gruppe junger Motorradfahrer erzählt von Raserei (u. a. 104 km/h in 50er-Zone, Führerschein weg laut Titel), frisierten Maschinen, Wheelies, Strafen [kein Gag: Privatpersonen].
@@ -729,7 +729,7 @@ Kurzinhalt: Ausschnitt aus dem Uelzen-Stream: Gespräch mit jungen Motorradfahre
 - [Fakt] 4:03 – Verweis auf separates Video zu Flirtstrategien und „Eistee“.
 - [Idee] Keine (nur als Fakt).
 
-## Morgens draußen mit Lautsprecher in M&Ms-Laden, bei Elmo, aufm Strip in Las Vegas (w3pM--t_NQc, 2019-07-14, video)
+## Morgens draußen mit Lautsprecher in M&Ms-Laden, bei Elmo, aufm Strip in Las Vegas (w3pM--t_NQc, Stream 2019-02-07, hochgeladen 2019-07-14, video)
 https://youtu.be/w3pM--t_NQc
 Kurzinhalt: Morgendlicher Livestream (18 Uhr deutscher Zeit) auf dem Las Vegas Strip mit Lautsprecher: Ticketverkäufer, M&M's-Laden, Kostümfiguren und Passanten.
 - [Ort] 0:59 – Las Vegas Strip; „bei den Leuten ist es jetzt 18 Uhr … ich in der Sonne und sie im Dunkeln“ (Zeitverschiebung).
@@ -744,7 +744,7 @@ Kurzinhalt: Morgendlicher Livestream (18 Uhr deutscher Zeit) auf dem Las Vegas S
 - [Fakt] Beschreibung – „Werde VIP und sieh exklusive Streams, Making-of-Streams“ (skylinetv.live/dabei/premium).
 - [Idee] Brüll-William-Durchsage „Der Boden ist Lava!“ als Spiel-Event (Spieler muss auf Objekte springen).
 
-## Adam freestylet mit Rapper zufällig getroffen in Las Vegas am Strip (63Zlj_hJAIo, 2019-07-15, video)
+## Adam freestylet mit Rapper zufällig getroffen in Las Vegas am Strip (63Zlj_hJAIo, Stream 2019-02-07, hochgeladen 2019-07-15, video)
 https://youtu.be/63Zlj_hJAIo
 Kurzinhalt: Las-Vegas-Ausschnitt: Adam trifft am Strip einen Rapper und rappt selbst einen deutschen Freestyle über seinen Kanal; Zuschauerrekord von rund 1400.
 - [Ort] 0:51 – Las Vegas Strip; Einzelscheine (kleine Dollarnoten, keine Fahrscheine), Straßenkünstler/Kostümträger wollen 20 Dollar.
@@ -754,7 +754,7 @@ Kurzinhalt: Las-Vegas-Ausschnitt: Adam trifft am Strip einen Rapper und rappt se
 - [Fakt] 3:51 – Im Rap geht Adam auf Chat-Wünsche ein („ihr wollt auch noch was vom Drachenlord sehen“) und lehnt ab: „Egal, was ich über ihn sage, verbreitet doch nur Schrecken.“ Außerdem reimt er mit dem Chat-Stichwort Streichholzschächtelchen. [kein Gag]
 - [Idee] Durchsage/Song-Zeile im Spiel: Adams Freestyle als Intro-Rap (nur eigene Zeilen, kein fremder Songtext).
 
-## Polizistinnen in Vegas bestrafen mich und miese Bettlerinnen wollen meine Dollars (BaHctx_JYZc, 2019-07-16, video)
+## Polizistinnen in Vegas bestrafen mich und miese Bettlerinnen wollen meine Dollars (BaHctx_JYZc, Stream 2019-02-07, hochgeladen 2019-07-16, video)
 https://youtu.be/BaHctx_JYZc
 Kurzinhalt: Las-Vegas-Ausschnitt mit kostümierten Straßenkünstlerinnen (u. a. als Polizistinnen), die für Fotos Geld verlangen; Adam ärgert sich über die „Bettelei“.
 - [Fakt] 0:26 – Malte ist dabei („Malte, ich brauche die Einzelscheine“, offenbar kleine Dollarnoten); „sie hat die 20 Dollar gesehen“ (0:33).
@@ -765,7 +765,7 @@ Kurzinhalt: Las-Vegas-Ausschnitt mit kostümierten Straßenkünstlerinnen (u. a.
 - [Gag] 3:47 – Outro: „Abonniere, damit nicht auch du noch bestialisch ausgepeitscht wirst.“
 - [Idee] Las-Vegas-Strip als Bonusstrecke mit Kostümträgern, die Geld fürs Foto verlangen (Geldfalle).
 
-## Strafanzeige gegen mich, Polizei-Einsatz und Hausverbot nach neuem Besuch in Gifhorn (aVsY4G8am8Q, 2019-08-22, video)
+## Strafanzeige gegen mich, Polizei-Einsatz und Hausverbot nach neuem Besuch in Gifhorn (aVsY4G8am8Q, Stream 2019-08-01, hochgeladen 2019-08-22, video)
 https://youtu.be/aVsY4G8am8Q
 Kurzinhalt: Adam erzählt (mit Ausschnitten) vom erneuten Gifhorn-Stream mit Guide „Meister Proper“: geplanter Ausruf-Streich im Famila, Telefonterror, cholerischer Hausmeister, formatierte Speicherkarte, Polizei, Strafanzeige und Hausverbot.
 - [Gag] 0:00 – Begrüßung „Partypeople“; Gifhorn: „eine Stadt, die die durchschnittlichste Stadt Deutschlands sein könnte“, aber immer wieder gewünscht.
@@ -785,7 +785,7 @@ Kurzinhalt: Adam erzählt (mit Ausschnitten) vom erneuten Gifhorn-Stream mit Gui
 - [Fakt] 11:51 – Sommer 2019: teilweise 20–25 Stunden live pro Woche; geplant: Altstadtfest Gifhorn mit Spielzeugladen, Glockenturm.
 - [Idee] Weltobjekt „Famila Gifhorn“ mit Hausverbot-Schild und Schweigeminute; Hausmeister-NPC, der „die Frequenz löschen“ will (Parodiefigur ohne echten Namen).
 
-## $45 pro Roulettespin – Stream aus Las Vegas (Zusammenfassung) (arrJ95BIPWs, 2019-12-02, video)
+## $45 pro Roulettespin – Stream aus Las Vegas (Zusammenfassung) (arrJ95BIPWs, Stream 2019-02-07, hochgeladen 2019-12-02, video)
 https://youtu.be/arrJ95BIPWs
 Kurzinhalt: Las-Vegas-Zusammenfassung mit Malte: Luxor-Pyramide, New-York-New-York, Slotmaschinen mit gespendetem Zockertopf, Bellagio-Wasserspiele, Roulette per Chat-Umfrage (45 Dollar pro Spin), Souvenirladen und Vulkanshow am Mirage.
 - [Ort] 0:00 – Las Vegas: Luxor-Pyramide („königliches Casino“), Freiheitsstatue (New York-New York, 1:16), Wasserknappheit.
@@ -809,7 +809,7 @@ Kurzinhalt: Las-Vegas-Zusammenfassung mit Malte: Luxor-Pyramide, New-York-New-Yo
 - [Fakt] Beschreibung – „SkylineTV LIVE ist komplett frei von bezahlter Werbung und finanziert sich von Spenden“; VIP-Bereich mit zweiter Kameraperspektive; Bitcoin/ETH-Spenden.
 - [Idee] Zockertopf-Mechanik: Chat stimmt über Roulette-Farbe ab, Einsatz = halber Topf; Durchsage „So ist das Leben“.
 
-## Mozzarella Mozzarellaaaaaa (Mailand im Dunkeln Stream-Highlights) (7Eh9VfC5Y2c, 2020-01-05, video)
+## Mozzarella Mozzarellaaaaaa (Mailand im Dunkeln Stream-Highlights) (7Eh9VfC5Y2c, Stream 2019-03-07, hochgeladen 2020-01-05, video)
 https://youtu.be/7Eh9VfC5Y2c
 Kurzinhalt: Highlights eines vierstündigen Abend-Streams in Mailand (mit Untertiteln übersetzt): Datenpaket-Dank, Taxi-Suche, Ampel-Frage, Pizza/Mozzarella, Kebap-Preise und Durchsagen über den Lautsprecher.
 - [Gag] 0:26 – Adam bedankt sich im Handyladen, dass das Datenpaket funktioniert: „Das ist deutsche Technik!“ (Running Gag, mehrfach: 0:37, 8:07, 9:37).
@@ -827,7 +827,7 @@ Kurzinhalt: Highlights eines vierstündigen Abend-Streams in Mailand (mit Untert
 - [Fakt] 11:11 – Beleidigende Durchsage über Adams Bart („Wann wirst du deinen Bart rasieren?“) [kein Gag: beleidigend].
 - [Idee] Chatzeile/Durchsage „Das ist deutsche Technik!“; Kebap-Preisindex pro Stadt als Sammelstatistik.
 
-## Düsteres Baltikum – Frau observiert mich (Vilnius im Dunkeln Stream-Highlights) (9Wi3KmwuPUA, 2020-01-08, video)
+## Düsteres Baltikum – Frau observiert mich (Vilnius im Dunkeln Stream-Highlights) (9Wi3KmwuPUA, Stream 2019-02-14, hochgeladen 2020-01-08, video)
 https://youtu.be/9Wi3KmwuPUA
 Kurzinhalt: Highlights eines Abend-Streams in Vilnius (Litauen): Begegnung mit einem anderen Streamer, Magnete kaufen, Vorbereitungen zum Unabhängigkeitstag, Pub-Tipp mit Sirup-Bier und ein Paar beim ersten Date.
 - [Person] 0:22 – Passant mit Shirt seines eigenen Kanals – Adam: „Ich habe auch eins mit meinem Kanal.“
@@ -841,14 +841,14 @@ Kurzinhalt: Highlights eines Abend-Streams in Vilnius (Litauen): Begegnung mit e
 - [Fakt] Beschreibung – Untertitel von Zuschauer „asdfbla“.
 - [Idee] Magnet-Souvenir pro Land als Sammelalbum; Durchsage „Ich bringe jeden in Verlegenheit“.
 
-## Ich muss zur Toilette! Dringend!!! (Vilnius im Dunkeln Teil 2) (qfwLwNfQiis, 2020-01-10, video)
+## Ich muss zur Toilette! Dringend!!! (Vilnius im Dunkeln Teil 2) (qfwLwNfQiis, Stream 2019-02-14, hochgeladen 2020-01-10, video)
 https://youtu.be/qfwLwNfQiis
 Kurzinhalt: Kurzclip aus Vilnius: Adam muss dringend auf die Toilette, die nur mit einem WC-Code vom Kassenzettel aufgeht.
 - [Mechanik] 1:01 – Toilettentür-Anzeige: „Geben Sie den WC-Code ein, der auf Ihrem Kassenzettel steht.“
 - [Gag] 2:16 – „Wo ist der Code für die Toilette? Ich habe einen großen Burger gekauft … wirklich viel Geld bezahlt“ – „Kein Code“ (3:17).
 - [Idee] Spielereignis „Toilettennot“: WC-Code auf dem Kassenbon finden (Raststätten-Minispiel).
 
-## Burnout für Briefmarkenautomaten – Und wieder Anrufterror (Baden-Baden im Dunkeln Stream-Highlights) (ebEfzu1IA5U, 2020-01-11, video)
+## Burnout für Briefmarkenautomaten – Und wieder Anrufterror (Baden-Baden im Dunkeln Stream-Highlights) (ebEfzu1IA5U, Stream 2019-02-21, hochgeladen 2020-01-11, video)
 https://youtu.be/ebEfzu1IA5U
 Kurzinhalt: Abend-Stream in Baden-Baden: Gespräche mit Einheimischen über das Casino, ein Fake-Telefonjoker-Spaß, Gratis-Eis, Taxi-Abstimmung, Anrufterror in einem Asia-Bistro und ein Briefmarkenautomat, der 100 Ein-Cent-Marken druckt.
 - [Ort] 0:00 – Baden-Baden, „die Stadt, die recht schön wahrgenommen wird“, viele ältere Menschen.
@@ -866,7 +866,7 @@ Kurzinhalt: Abend-Stream in Baden-Baden: Gespräche mit Einheimischen über das 
 - [Gag] 12:32 – „Es blinkt, es ist der Jackpot!“
 - [Idee] Weltobjekt Briefmarkenautomat, der 100 Ein-Cent-Marken druckt (Zeitfalle vor Zugabfahrt); Fake-Quiz-Durchsage „Römisches Botenrecht“.
 
-## "Kampfhunde" besucht - Olde English Bulldoggen aus Baden-Baden im Dunkeln Teil 2 – Adam liebt Hunde (yHwSwYOpksg, 2020-01-14, video)
+## "Kampfhunde" besucht - Olde English Bulldoggen aus Baden-Baden im Dunkeln Teil 2 – Adam liebt Hunde (yHwSwYOpksg, Stream 2019-02-21, hochgeladen 2020-01-14, video)
 https://youtu.be/yHwSwYOpksg
 Kurzinhalt: Im Park in Baden-Baden trifft Adam Stefanie und Robert mit ihren Olde English Bulldogs (Hobbyzucht) und spricht über Rasse, Ernährung, Erziehung und Vorurteile.
 - [Fakt] 0:00 – Running Gag/Erzähler: „Hunde sind richtig und wichtig … niemals würde Adam einen Hund elendig krepieren lassen, stattdessen rettet er jeden“ (vgl. Dortmund-Transporterhund).
@@ -880,7 +880,7 @@ Kurzinhalt: Im Park in Baden-Baden trifft Adam Stefanie und Robert mit ihren Old
 - [Fakt] 5:13 – Outro: „Adam streamt in der ganzen Welt, auch im Dunkeln.“
 - [Idee] Hunde-Begegnungen als Sammel-Event („Adam liebt Hunde“-Zähler).
 
-## Die 3 größten ABZOCKEN LIVE in New York City dokumentiert (CwlIG7rhTSs, 2020-01-26, video)
+## Die 3 größten ABZOCKEN LIVE in New York City dokumentiert (CwlIG7rhTSs, Stream 2019-03-14, hochgeladen 2020-01-26, video)
 https://youtu.be/CwlIG7rhTSs
 Kurzinhalt: Erster Tag des New-York-Streams (übersetzt): CD-Verkäufer auf der Straße, ein Sightseeing-Bus-Ticket, das wohl Abzocke war, und Straßenzeichner, die mit Rahmen-Aufschlägen den Preis hochtreiben.
 - [Ort] 0:18 – New York City (Times Square-Umfeld); Straßen-Musiker verkaufen CDs und verlangen „Spende von Herzen“ – „Für drei Dollar kannst du nur eine mitnehmen“ [kein Gag: Privatpersonen].
@@ -895,7 +895,7 @@ Kurzinhalt: Erster Tag des New-York-Streams (übersetzt): CD-Verkäufer auf der 
 - [Gag] 11:22 – „Akzeptieren Sie Payback-Punkte von Galeria Kaufhof?“ / „Akzeptieren Sie auch Złoty?“ / „Kostet das Klebeband extra?“ [Marken als Running Gag, nicht als Werbung].
 - [Idee] Abzocke-Ereignisse in Großstädten: Rahmen-Aufschlag, Bus, der nie kommt; Chatzeile „Akzeptieren Sie Payback?“.
 
-## Das passiert, wenn IHR bestimmt – Demokratie funktioniert NICHT (Stream aus New York City) (SbzzvDXGKXI, 2020-01-27, video)
+## Das passiert, wenn IHR bestimmt – Demokratie funktioniert NICHT (Stream aus New York City) (SbzzvDXGKXI, Stream 2019-03-14, hochgeladen 2020-01-27, video)
 https://youtu.be/SbzzvDXGKXI
 Kurzinhalt: Zweiter New-York-Tag (übersetzt): Bartrasur im Barbershop bei Joseph, Pralinen mit Alkohol, New-York-Slang-Lektion, Lokal aus „How I Met Your Mother“, Cupcake-Laden mit dem „ekelhaftesten“ Cupcake und Payback-Fragen.
 - [Ort] 2:16 – Barbershop in New York: Rasur mit Eukalyptus-Rasiercreme, „gegen den Strich“.

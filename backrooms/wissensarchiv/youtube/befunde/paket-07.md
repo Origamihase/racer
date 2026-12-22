@@ -1,6 +1,6 @@
 # Befunde Paket 7
 
-## ALLES auf ARMENISCHEM MARKT GEKAUFT – Armenien ENTDECKEN! (scseaZ5VoeQ, 2025-06-01, video)
+## ALLES auf ARMENISCHEM MARKT GEKAUFT – Armenien ENTDECKEN! (scseaZ5VoeQ, Stream 2025-05-24, hochgeladen 2025-06-01, video)
 https://youtu.be/scseaZ5VoeQ
 Kurzinhalt: Adam ist mit Hauspilot McBern (als „Travel Partner“ mitgeflogen) in Jerewan, Armenien: Markt mit Trockenfrüchten, Tee und Gewürzen, Flohmarkt/Vernissage mit Backgammon und Büchern, Oper, Kaskade von Jerewan mit Blick auf den Ararat, zum Schluss ein Restaurant.
 - [Person] 0:01 – McBern ist „unser Hauspilot“; Adam ist als „Travel Partner“ (Angehöriger) mitgeflogen, weil McBern ihm jeden Monat seinen Dienstplan schickt; am Vortag saß Adam im Cockpit.
@@ -50,7 +50,7 @@ Kurzinhalt: Adam ist mit Hauspilot McBern (als „Travel Partner“ mitgeflogen)
 - [Mechanik] 30:50 – Outro: „Als VIP auf skylinetv.live genießt du Zugriff auf alle Stream-Aufzeichnungen der Vergangenheit.“
 - [Idee] – Durchsage „Achtung, nur noch 30 Sekunden Grün – Fußgänger gehen trotzdem“; Weltobjekt Riesen-Backgammon als Sperrgepäck; Chatzeile „Mitleidskauf!“.
 
-## ÜBERALL KAMERAS… Hier STREAMT sogar die POLIZEI! TwitchCon 2025 (-aQL1RtnzYk, 2025-06-05, video)
+## ÜBERALL KAMERAS… Hier STREAMT sogar die POLIZEI! TwitchCon 2025 (-aQL1RtnzYk, Stream 2025-05-31, hochgeladen 2025-06-05, video)
 https://youtu.be/-aQL1RtnzYk
 Kurzinhalt: Adam auf der TwitchCon 2025 in Rotterdam: Twitch-News, Merch-Shop mit hohen Preisen, Begegnungen mit Streamern, streamende niederländische Polizei, Artist Alley, Charity-Beinwachsen, Bühnen-Talk zum IRL-Streaming.
 - [Gag] 0:00 – Teaser/Einstieg: Stand mit „nicht Twitch-konformen“ Zeichnungen: „Der ganze Stand ist voller …“ (wiederholt 11:26).
@@ -92,7 +92,7 @@ Kurzinhalt: Adam auf der TwitchCon 2025 in Rotterdam: Twitch-News, Merch-Shop mi
 - [Mechanik] 24:21 – VIP-Outro.
 - [Idee] – Weltobjekt „Lounge in der Lounge“; Durchsage „Funkmikro nicht angemeldet – Sie sind jetzt auf der Hauptbühne zu hören“; Rekord-Mechanik „eigenes Guinnessbuch, Stream-Aufzeichnung entscheidet“.
 
-## Wie viel ARBEIT steckt in DIESEN COSPLAYS – DOKOMI 2025 (UTriIJ2nwDo, 2025-06-18, video)
+## Wie viel ARBEIT steckt in DIESEN COSPLAYS – DOKOMI 2025 (UTriIJ2nwDo, Stream 2025-06-07/08, hochgeladen 2025-06-18, video)
 https://youtu.be/UTriIJ2nwDo
 Kurzinhalt: Adam auf der Anime-Messe DoKomi 2025 in Düsseldorf: Cosplays, VTuber-Stand, veganes Creator-Catering, Streamer-Bereich, Retro-Games-Verein, Pokémon-Karten-Händler.
 - [Gag] 0:00 – Cosplay-Requisite: „Das hier war meine Salatschüssel.“
@@ -123,7 +123,7 @@ Kurzinhalt: Adam auf der Anime-Messe DoKomi 2025 in Düsseldorf: Cosplays, VTube
 - [Mechanik] 23:31 – VIP-Outro.
 - [Idee] – Interview-Rubrik „Bewerten Sie auf einer Skala von 1 bis 10“ als Chat-/Durchsagen-Element; Bananen-Hindernis auf der Rennstrecke („hüte dich vor Bananen“) als Spielobjekt.
 
-## So STRESSIG ist DAS LEBEN als SCHAUSTELLER! Kieler Woche 2025 (N8Bt2GhCdHg, 2025-06-30, video)
+## So STRESSIG ist DAS LEBEN als SCHAUSTELLER! Kieler Woche 2025 (N8Bt2GhCdHg, Stream 2025-06-21, hochgeladen 2025-06-30, video)
 https://youtu.be/N8Bt2GhCdHg
 Kurzinhalt: Ein langjähriger Zuschauer und Schausteller („Energizer“) führt Adam exklusiv hinter die Kulissen der Kirmes auf der Kieler Woche: Fahrgeschäfte „The Beast“, „Mr. Booster“, Wilde Maus, Breakdance, Geisterbahn, Autoscooter „Stardust“, Funhaus, Riesenrad, Münzschieber.
 - [Gag] 0:00 – Teaser: „Wenn es mir dann gleich nicht gut geht oder so, erinnert mich einfach dran, das ist eine Kinderbahn.“
@@ -170,7 +170,7 @@ Kurzinhalt: Ein langjähriger Zuschauer und Schausteller („Energizer“) führ
 - [Idee] 55:14 – Geplanter Hamburger-Dom-Stream mit Making-of und Wohnwagenbesuch; Autoscooter-Dauerrekord als Stream-Challenge.
 - [Mechanik] 56:05 – VIP-Outro.
 
-## Schweiz-Trip zur Frauen-EM – Mit Jennyan bei den Fans (lbItN-BYlKE, 2025-07-23, video)
+## Schweiz-Trip zur Frauen-EM – Mit Jennyan bei den Fans (lbItN-BYlKE, Stream 2025-07-06/08, hochgeladen 2025-07-23, video)
 https://youtu.be/lbItN-BYlKE
 Kurzinhalt: Adam und Streamerin Jennyan (Jen) in Basel zur UEFA Women's EURO 2025 (Werbepartner AXA): Fanzone, Interviews mit Schweizer Fans, Tischkicker gegen Kinder, Erste-Hilfe-Station, Fanmarsch Deutschland gegen Dänemark, Pokal-Ausstellung im Historischen Museum.
 - [Gag] 0:00 – Begrüßung: „Party People, herzlich willkommen aus Basel. Na, ihr kleinen Süßmäuse“; Verabschiedung 35:22: „Party People, ihr Süßimausis, bis dann. Macht's gut, ciao.“.
@@ -207,7 +207,7 @@ Kurzinhalt: Adam und Streamerin Jennyan (Jen) in Basel zur UEFA Women's EURO 202
 - [Idee] – BrunnenTV-Rubrik „Brunnen-Facts“ und „Jeder Schluck entspricht im Restaurant 3 Franken“ als Brunnen-Spruch; Kicker-Minispiel gegen Kinder.
 - [Mechanik] 35:31 – VIP-Outro.
 
-## TAUCHER mit HAIFLOSSE manipuliert ENTENRENNEN?! Schiersteiner Hafenfest (3B4N3bsBl7s, 2025-07-25, video)
+## TAUCHER mit HAIFLOSSE manipuliert ENTENRENNEN?! Schiersteiner Hafenfest (3B4N3bsBl7s, Stream 2025-07-13, hochgeladen 2025-07-25, video)
 https://youtu.be/3B4N3bsBl7s
 Kurzinhalt: Adam auf dem Schiersteiner Hafenfest (Wiesbaden): Entenrennen für einen guten Zweck, „Scam“-Uhrenautomat, verlassener Colastand, Musik-Express „Himalaya“ mit Streamer Olaf, Lederwaren-Überraschungspakete, Glaslabyrinth.
 - [Gag] 0:00 – Einstieg: „Party B[eople], ich liebe geile Stadtfeste“ – Automat, wo man für 1 € eine vergoldete Uhr kauft: „Ist das Scambo oder nicht?“
@@ -251,7 +251,7 @@ Kurzinhalt: Adam auf dem Schiersteiner Hafenfest (Wiesbaden): Entenrennen für e
 - [Mechanik] 40:38 – VIP-Outro.
 - [Idee] – Weltobjekt Entenrennen mit „Haiflossen-Taucher“, der Enten manipuliert; Durchsage „Die nächste Runde ist rückwärts“; Scam-Uhrenautomat als Sammelobjekt.
 
-## EXKLUSIVE TOUR über den HAMBURGER DOM! (pgo5rmDcsbI, 2025-07-31, video)
+## EXKLUSIVE TOUR über den HAMBURGER DOM! (pgo5rmDcsbI, Stream 2025-07-27, hochgeladen 2025-07-31, video)
 https://youtu.be/pgo5rmDcsbI
 Kurzinhalt: Fortsetzung der Schausteller-Tour mit Julian (Autoscooter „Stardust“) und Energizer: Sommerdom in Hamburg mit VR-Coaster „Dr. Archibald“, Riesenrad (Adam steuert es), Topspin, Geisterbahn, Breakdance „Dom-Dancer“, Kinderkarussell, Stickstoff-Snack, Wilde Maus, Pfeffergurke, schokolierte Milchschnitte, Begegnung mit Rickymainia.
 - [Gag] 0:00 – Einstieg „Party B[eople], ich blicke backstage hinter den Hamburger Dom.“
@@ -287,7 +287,7 @@ Kurzinhalt: Fortsetzung der Schausteller-Tour mit Julian (Autoscooter „Stardus
 - [Mechanik] 33:14 – VIP-Outro.
 - [Idee] – Durchsage „Hallo Mama!“ (Kinderkarussell-Jonas) als Chatzeile/Gag; Riesenrad-Steuerung mit Stufe „12 – Cheat Code“ als Spielmechanik.
 
-## Wenn Metalheads EIN GANZES DORF übernehmen! Wacken 2025 (iEuybtca6M8, 2025-08-16, video)
+## Wenn Metalheads EIN GANZES DORF übernehmen! Wacken 2025 (iEuybtca6M8, Stream 2025-08-02, hochgeladen 2025-08-16, video)
 https://youtu.be/iEuybtca6M8
 Kurzinhalt: Adam im Dorf Wacken (ohne Festivalgelände) während des Wacken Open Air: Gespräche mit Metal-Fans, Eisbombe, „Slap“-Getränk in der Schottentaverne, Mittelaltermarkt mit Herold, Saufmeister, Bauchladen-Verkäufer, Bauern-Talk.
 - [Gag] 0:03 – Begrüßung: „Herzlich willkommen zu Wacken – der Berichterstattung ausm Dorf.“ Wacken-Ruf „Wacken!“ als Ritual. Jemand sagt nur „Hallo!“, darauf Adam: „Oh, ich habe so ein großes, rausgeschrienes Wacken von dir erwartet. … Und dann kam dieses dezente Hallo.“ (1:17).
@@ -328,7 +328,7 @@ Kurzinhalt: Adam im Dorf Wacken (ohne Festivalgelände) während des Wacken Open
 - [Mechanik] 36:21 – VIP-Outro.
 - [Idee] – Durchsage/Chat-Ruf „Wacken!“; Brunnen-artige Rubrik „Edding-Tafel-Kunst“; Spielobjekt Schwebefähre Rendsburg „fährt nie“.
 
-## LURKGIRLY hinter HALLE 8 getroffen?! GAMESCOM 2025 (ku66H89XTEc, 2025-08-25, video)
+## LURKGIRLY hinter HALLE 8 getroffen?! GAMESCOM 2025 (ku66H89XTEc, Stream 2025-08-22/24, hochgeladen 2025-08-25, video)
 https://youtu.be/ku66H89XTEc
 Kurzinhalt: Adam auf der Gamescom 2025 in Köln: Streamer-Begegnungen, Indie-Stände, Roboter-Ente, Hund im Robotergewand, falscher Flashmob „hinter Halle 8“, Lurkgirly-Cosplay mit Mutter am Telefon, Hangel-Challenge, Mini-Adam-Fan.
 - [Gag] 0:00 – Einstieg: „Party B[eople], wir sind auf der Gamescom. Alle Hallen, alle Stände.“ – „Ich freue mich schon auf eure YouTube-Kommentare zu Halle 8.“ (Running Gag „hinter Halle 8“).
@@ -370,7 +370,7 @@ Kurzinhalt: Adam auf der Gamescom 2025 in Köln: Streamer-Begegnungen, Indie-St�
 - [Mechanik] 34:52 – Verabschiedung: „Danke schön Gamescom. Danke schön Mods, bis bald.“; VIP-Outro.
 - [Idee] – Weltobjekt „Halle 8“ mit falschem Flashmob-Schild; Durchsage „Clipverbot, ab sofort Submodus“; Mini-Adam-Fan mit Original-Cap als Figur.
 
-## Von Breakdance bis Kultur – Challenges in Chemnitz bei der enviaM-Gruppe (nLK-0cZH8kM, 2025-08-27, video)
+## Von Breakdance bis Kultur – Challenges in Chemnitz bei der enviaM-Gruppe (nLK-0cZH8kM, Stream 2025-08-14, hochgeladen 2025-08-27, video)
 https://youtu.be/nLK-0cZH8kM
 Kurzinhalt: Werbe-Stream (enviaM-Gruppe, fünfter gemeinsamer Stream) in der Kulturhauptstadt Chemnitz: Free Walking Tour mit Pinguinen und Antarktis-Längengrad, Besuch am Firmenstandort mit E-Sports-Raum, Recruiterin, Riesenkicker, Graffiti, Pantomime, Fußballverein, Breaking-Kurs [Werbung, Marke nur als Fakt].
 - [Gag] 0:00 – Begrüßung: „Herzlich willkommen aus der Pinguin-Hauptstadt Chemnitz“; goldenes Ticket „Happy Five Streamsity – fünf gemeinsame Streams“.
@@ -390,7 +390,7 @@ Kurzinhalt: Werbe-Stream (enviaM-Gruppe, fünfter gemeinsamer Stream) in der Kul
 - [Mechanik] 15:35 – Breaking-Kurs mit Tänzer Denco (B-Boy/B-Girl), Adam übt Kopfstand-Freeze: „Das war verdammt close“; Breaking „wie ein Lego- oder Bausteinsystem“.
 - [Idee] – Pinguin-Längengrad Chemnitz–Antarktis als Weltobjekt; Kunsttausch-Umkleide als Sammelstation.
 
-## FASTLANE-TICKETS auf der GAMESCOM VERSCHENKT! (pT_nBZpnquU, 2025-08-28, video)
+## FASTLANE-TICKETS auf der GAMESCOM VERSCHENKT! (pT_nBZpnquU, Stream 2025-08-22/24, hochgeladen 2025-08-28, video)
 https://youtu.be/pT_nBZpnquU
 Kurzinhalt: Gamescom-Tag 2: Cosplayer, Retro-Bereich (Tetris-Turnier, Bomberman für zehn), Acer-Predator-Stand mit 120 Monitoren, Adam verteilt Fastlane-Tickets gegen Reime/Dialekt/Challenges, Anno, Dune-Wurm, Mystery-Tüten, Begegnungen mit Fans.
 - [Gag] 0:00 – „Party B[eople], Tag 2 der Gamescom. Es bleibt dabei: alle Hallen, alle Stände.“
@@ -423,7 +423,7 @@ Kurzinhalt: Gamescom-Tag 2: Cosplayer, Retro-Bereich (Tetris-Turnier, Bomberman 
 - [Mechanik] 25:10 – VIP-Outro.
 - [Idee] – Fastlane-Mechanik: Ticket gegen Reim/Dialekt/wertlosestes Merch; Durchsage „Das waren einfach nur rote Bänder“; Mini-Adam-Plüsch als Opfer der „Rammel-Figur“ (Weltobjekt mit Augenzwinkern).
 
-## GEGEN PROFIS ins PREISGELD GEPOKERT! EPT BARCELONA mit KNOSSI (zWC9g-Ydcto, 2025-09-01, video)
+## GEGEN PROFIS ins PREISGELD GEPOKERT! EPT BARCELONA mit KNOSSI (zWC9g-Ydcto, Stream 2025-08-29/30, hochgeladen 2025-09-01, video)
 https://youtu.be/zWC9g-Ydcto
 Kurzinhalt: Adam mit Knossi (und „grindingitup“/Jens) in Barcelona: Champagner vom Hotel wird per Quizfrage an Fremde verschenkt, langes Restaurant-Frühstück mit Kellnerin Elena, einer Schweizer Zuschauerin und einem Holländer, Trinkgeld-„Show“, dann Turnier bei der EPT (2200-€-Turnier), Adam wird 11. [Glücksspiel – nur als Fakt].
 - [Gag] 0:02 – Begrüßung: „Herzlich willkommen. Willkommen back aus Barcelona.“
@@ -447,7 +447,7 @@ Kurzinhalt: Adam mit Knossi (und „grindingitup“/Jens) in Barcelona: Champagn
 - [Mechanik] 31:52 – VIP-Outro.
 - [Idee] – Quiz-Challenge „Wer die richtige Antwort weiß, gewinnt“ als Rubrik; Chatzeile „Spiel, Stopp!“.
 
-## Ich SPENDIERE einer kleinen Streamerin einen PROFI-STREAM (mPaU8NPaKMs, 2025-09-13, video)
+## Ich SPENDIERE einer kleinen Streamerin einen PROFI-STREAM (mPaU8NPaKMs, hochgeladen 2025-09-13, video)
 https://youtu.be/mPaU8NPaKMs
 Kurzinhalt: Finale von Adams Format „Dein Super Stream“: Kleine Streamer (unter 100 Zuschauer) bewerben sich, Gewinnerin „Lui the Dinosaur“ bekommt eine Profi-Stream-Produktion im Movie Park Germany, mit den Finalisten Jan und „Bardi“ (Bardehaus); Spendenstream für ein Tierheim.
 - [Mechanik] 0:00 – Format „Dein Super Stream“: Homepage mit Bewerbungsdatenbank und automatischem Abstimmungsverfahren, mehrere Qualifikationsstreams (lachen, tanzen, dichten), Top 16, Top 4; Teilnahmebedingung Durchschnitt unter 100 Zuschauern.

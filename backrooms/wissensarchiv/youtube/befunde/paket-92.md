@@ -1,6 +1,6 @@
 # Paket 92 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 23
 
-## UMSTYLING auf dem HERO FEST! 🤗 (Quasi die GAMESCOM der Schweiz) (jrDdSK-KP8A, 2025-10-10, video)
+## UMSTYLING auf dem HERO FEST! 🤗 (Quasi die GAMESCOM der Schweiz) (jrDdSK-KP8A, Stream 2025-10-03/04, hochgeladen 2025-10-10, video)
 https://youtu.be/jrDdSK-KP8A
 - [Gag] 11:49 – Kaum hat der Gast verraten, dass er aus dem Südschwarzwald kommt, will Adam wissen, wie oft er denn Schwarzwälder Torte esse. Antwort: „Einmal im Jahr reicht.“ (Whisper)
 - [Gag] 12:01 – Adam bietet einem Besucher mit gezücktem Handy ein gemeinsames Foto an, der hatte aber nur die Halle fotografiert. Adam: „Irgendwann ist man schon etwas eingebildet und denkt mal, jeder möchte ein Foto.“ (Whisper)
@@ -20,7 +20,7 @@ https://youtu.be/jrDdSK-KP8A
 - [Gag] 28:38 – Adam hält zum ersten Mal im Leben einen 200-Franken-Schein in der Hand: „Da fällt es mir schwer, nicht wegzulaufen. Ich bin schnell.“ – „Das werden wir doch mal sehen.“ (Whisper)
 - [Gag] 32:45 – In der LAN-Area ruft Adam auf Vorschlag aus dem Chat den alten LAN-Ruf „Helga!“ in die Halle, und niemand antwortet: „Es hat keiner reagiert. Ist das gut, dass wir nicht filmen, Chat?“ Der Vorschlaggeber sitzt selbst in der Halle und bekennt sich: „Ich bin der Boomer, der das vorgeschlagen hat.“ (Whisper)
 
-## WAS PASSIERT HIER?! 😂 Zu wilde COSPLAYS auf der POLARIS 2025 😍 (0SByy30PVz0, 2025-10-18, video)
+## WAS PASSIERT HIER?! 😂 Zu wilde COSPLAYS auf der POLARIS 2025 😍 (0SByy30PVz0, Stream 2025-10-11/12, hochgeladen 2025-10-18, video)
 https://youtu.be/0SByy30PVz0
 - [Gag] 1:57 – Der Cosplayer des Schachkönigs gesteht: „Ich kann doch kein Schach spielen.“ Adam beruhigt ihn, die ganze Truppe sorge sich ja um ihn, und weglaufen sei leicht: „Du musst ja höchstens ein Feld weiter.“ (Whisper)
 - [Gag] 3:05 – Synchronsprecher Sandro sprach als Elfjähriger Son Gohan und wird ständig um die alte Stimme gebeten: „Ich würde mir Sorgen machen, wenn ich jetzt noch wie ein Elfjähriger klinge.“ Und wenn er heute wieder bestellt wird? „Keine Elfjährigen mehr sprechen.“ (Whisper)
@@ -45,7 +45,7 @@ https://youtu.be/0SByy30PVz0
 - [Gag] 35:55 – Adam bringt an einem Stand etwas durcheinander und tritt gleich ins Fettnäpfchen: „Das kostet eh nichts.“ – „Das ist Deko.“ – „Das ist eine schöne Deko. Und ich sag so, das ist nichts.“ (Whisper)
 - [Gag] 37:46 – Der Kartenautomat, der eben noch gescammt hat, wirft plötzlich zwei Packungen aus: „Der Scam wurde ausgeglichen.“ Vor dem Öffnen: „Wenn da eine Karte drin ist, die 5000 Euro wert hat, fange ich an zu gambeln.“ (Whisper)
 
-## SCAMBETRUGSTÜTEN auf der POLARIS VERKAUFT! 😂💰 (qprz8VpPekI, 2025-10-23, video)
+## SCAMBETRUGSTÜTEN auf der POLARIS VERKAUFT! 😂💰 (qprz8VpPekI, Stream 2025-10-12, hochgeladen 2025-10-23, video)
 https://youtu.be/qprz8VpPekI
 - [Gag] 1:05 – Nicht zu jedem Andenken fällt Adam die Geschichte ein. Dem Käufer erklärt er: „Warum ist es da, was will es hier und so weiter. Aber es gehört dir.“ (Whisper)
 - [Gag] 1:57 – Nach der ersten verkauften Tüte beruhigt Adam die wartende Schlange: „Pro Kunde brauche ich nur so ungefähr 12 Minuten, es geht bald los.“ (Whisper)
@@ -63,7 +63,7 @@ https://youtu.be/qprz8VpPekI
 - [Gag] 22:05 – Zwei Freunde kommen, als alles ausverkauft ist: „Ich wollte dir eigentlich mein ganzes Hab und Gut geben, damit ich eine Tüte von dir kriege. Aber du hast nichts mehr.“ Für die eine Nottüte erklären sie sich zu einer Person: „Alles was seins ist, ist meins. … Alles was meins ist, ist meins.“ (Whisper)
 - [Gag] 22:55 – In der 20-Euro-Tüte liegt ein einziges Bonbon, der Käufer ist trotzdem zufrieden: „Nein, dafür habe ich 20 Euro ausgegeben. … Das ist meine Erwartung von Scam-Tüten.“ (Whisper)
 
-## HORROR FESTIVAL im MOVIE PARK mit NICI STEMMLER 👻😂 (jJMREOaqysk, 2025-10-30, video)
+## HORROR FESTIVAL im MOVIE PARK mit NICI STEMMLER 👻😂 (jJMREOaqysk, Stream 2025-10-18, hochgeladen 2025-10-30, video)
 https://youtu.be/jJMREOaqysk
 - [Gag] 0:10 – Gleich nach „großer Achterbahn-Fan“ kommt die Probe aufs Exempel: „Willst du das fahren?“ – „Ah ja, theoretisch ja.“ Dann entdeckt der Fan, dass es kopfüber geht: „Das wusste ich nicht. Das wusste ich nicht.“ (Whisper)
 - [Gag] 1:16 – Adam fragt Jackie, wie spektakulär die Geschichte zu ihrem gebrochenen Fuß sei: „Ich bin aus dem Auto ausgestiegen.“ – „Auf welcher Höhe war das Auto?“ Sie einigen sich auf eine bessere Version: aus der Achterbahn geflogen, aber in einem anderen, unseriösen Park. (Whisper) [kein Gag]
@@ -83,7 +83,7 @@ https://youtu.be/jJMREOaqysk
 - [Gag] 21:32 – Als Adam verhaftet werden soll, bürgt Nici sofort für ihn. Umgekehrt klingt es anders: „Niki, ich würde dir helfen, aber ich hab jetzt auch … Also, ich meine, er hat eine Waffe.“ (Whisper)
 - [Gag] 22:51 – Eine Figur mustert Adam: „Ich kann mich nicht an dich erinnern.“ – „Das sagen immer viele.“ Er behauptet, man nenne ihn Trymacs, und erntet ein „Duftet wundervoll.“ (Whisper)
 
-## LIVESCHALTE GECRASHT auf ERSTEM WEIHNACHTSMARKT des JAHRES! 😂 (nhZaoI9wXOE, 2025-11-05, video)
+## LIVESCHALTE GECRASHT auf ERSTEM WEIHNACHTSMARKT des JAHRES! 😂 (nhZaoI9wXOE, Stream 2025-11-02, hochgeladen 2025-11-05, video)
 https://youtu.be/nhZaoI9wXOE
 - [Gag] 0:16 – Am großen Käsestand fragt Adam: „Gab es denn schon Leute, die so einen halben Leib mitgenommen haben?“ Dort spricht man offenbar Französisch, also entschuldigt er sich: „Oh, mein Francais ist sehr blöd, wie, äh, sehr schlecht.“ (Whisper)
 - [Gag] 2:20 – Vor dem drehenden Weihnachtsbaum sucht Adam den Münzschlitz: „Ich wusste nicht, dass ich mir bei diesem Stream so schnell die Frage stelle, aber wo kann ich jetzt mir hier einen einwerfen?“ Er präzisiert sofort: „Also wo kann ich die zwei Euro einwerfen?“ (Whisper)
@@ -102,7 +102,7 @@ https://youtu.be/nhZaoI9wXOE
 - [Gag] 15:56 – Direkt nach der gecrashten Schalte begrüßt Adam eine Frau: „Ich habe fast mich erschrocken, dass Sie vom WDR sind.“ – „Nein, das bin ich nicht, nein.“ – „Aber Sie sehen auch wichtig aus.“ Sie ist Immobilienmaklerin. (Whisper)
 - [Gag] 16:51 – Der Besucher, der wie ein Pressesprecher klingt, erklärt sich: „Ja, ich bin mit ganzem Herzen Steeler. Auch wenn Gifhorn ganz weit weg ist.“ Der Ortsname ist schwer zu verstehen, offenbar meint er Gifhorn. (Whisper)
 
-## HIER RUTSCHEN sie DOPPELT SO SCHNELL wie DER TÜV! 😂 (ECO7ILiDVKM, 2025-11-27, video)
+## HIER RUTSCHEN sie DOPPELT SO SCHNELL wie DER TÜV! 😂 (ECO7ILiDVKM, Stream 2025-11-22, hochgeladen 2025-11-27, video)
 https://youtu.be/ECO7ILiDVKM
 - [Gag] 3:00 – Patrick traut dem Neuling vor dem ersten Lauf einiges zu: „Ich würde dich jetzt mal einschätzen bei 20 bis 21 Sekunden.“ Es werden 26, fast TÜV-Tempo. Adam tröstet sich: „Ja, aber das geht doch noch.“ (Whisper)
 - [Gag] 4:04 – Patrick macht Werbung für den Turm: 12,5 Meter, Wendeltreppe, und verletzt habe er sich hier auch schon. Adam: „Warum macht ihr mir Angst?“ (Whisper) [kein Gag]
@@ -116,7 +116,7 @@ https://youtu.be/ECO7ILiDVKM
 - [Gag] 18:30 – Adams Fazit zur Deutschen Meisterschaft: „Alter Verwalter, was ist denn das hier bei den Wettrutschmeisterschaften? Ich finde es geil, dass ich mitgemacht habe.“ Und der Vorsatz: „Aber ich muss bis nächstes Jahr auf jeden Fall lernen, wie es geht.“ (Whisper)
 - [Gag] 20:58 – Eine Teilnehmerin hat es offenbar nicht ins Finale geschafft und nimmt es locker. Adam unterbietet sie: „ich bin runtergerutscht und hab geschrien, aua, aua, ich hab Wasser im Auge, so, das ist halt bei mir, ich muss erst mal reinkommen.“ (Whisper)
 
-## Rettungs-Aktion nach 1. Mal Ski für mich 😭😁 (fdNcPGvbTWA, 2025-12-09, video)
+## Rettungs-Aktion nach 1. Mal Ski für mich 😭😁 (fdNcPGvbTWA, Stream 2025-12-08, hochgeladen 2025-12-09, video)
 https://youtu.be/fdNcPGvbTWA
 - [Gag] 0:43 – Adam hat sich beim Elfenkostüm für die extra langen Ohren entschieden. „Hast du auch gebraucht im Vergleich zu Adi, weil sonst wärst du hinten übergefallen.“ (Whisper)
 - [Gag] 3:33 – Beim Anziehen der Ausrüstung wird aus Aditotoro ein Skilehrer mit Künstlernamen: „Oh, ja, ich war in der Skischool. Mein Lehrer war Adi Torero.“ (Whisper)
@@ -133,7 +133,7 @@ https://youtu.be/fdNcPGvbTWA
 - [Gag] 15:10 – Für die nicht gefahrene Kurve findet sich ein Schuldiger: „Mensch, Marc, geh da weg.“ – „Adam wollte gerade eine Kurve machen. Oder, Adam?“ Der wehrt sich offenbar: „Bro, weißt du, wie steil das ist? Guck mal, wie ich hier stehe.“ Und zwar mit den Skiern in der Hand. (Whisper)
 - [Gag] 16:37 – Adam fährt per Skidoo ab, die Freunde filmen hinterher: „Das kriegt man halt, wenn man mehr bezahlt.“ Aus der Kamerafahrt wird ein Rennen: „Nein, der ist schneller! Wir holen ihn ein!“ (Whisper)
 
-## JEDEN GLÜHWEIN TESTEN auf dem CHRISTKINDLESMARKT in NÜRNBERG! 😅😍 (Ku4PjFMt8CM, 2025-12-24, video)
+## JEDEN GLÜHWEIN TESTEN auf dem CHRISTKINDLESMARKT in NÜRNBERG! 😅😍 (Ku4PjFMt8CM, Stream 2025-12-14, hochgeladen 2025-12-24, video)
 https://youtu.be/Ku4PjFMt8CM
 - [Gag] 0:09 – Vor dem 15 Meter langen Lebkuchenstand kommt Adam ein Verdacht: „Sekunde einmal, wurde etwa dieser Markt kommerzialisiert?“ (Whisper)
 - [Gag] 0:48 – Adam sieht Leute mit Lichtern: „Steht ihr wegen Laternen laufen hier?“ Es sind Pfadfinder mit dem Friedenslicht: „Ja, kennst du das nicht?“ Er findet das Ritual gut, vor allem die Lage: „Ja, und gleich da ist der Glühweinstand. Das hat eigentlich nur Vorteile.“ (Whisper)
@@ -156,7 +156,7 @@ https://youtu.be/Ku4PjFMt8CM
 - [Gag] 19:44 – Nächste Idee für die Kindergarten-Auszubildende: „Was ich auch wahnsinnig witzig finden würde, wenn du den beibringst, zu Wasser einfach Oettinger zu sagen.“ Adam merkt selbst: „Jetzt sind wir aber schon im Grenzbereich. Würde das eine Abmahnung bedeuten?“ – „Safe.“ (Whisper)
 - [Gag] 20:19 – Ein Schimpfwort ist ihr im Kindergarten schon herausgerutscht. „Haben die dich dann korrigiert?“ – „Nee, aber meine Kolleginnen haben da ganz böse geschaut.“ (Whisper)
 
-## Für JEDES PROBLEM die PASSENDE BÜRSTE?! 😂 GRÜNE WOCHE 2026 🌳 (im9BUIO-bAs, 2026-01-24, video)
+## Für JEDES PROBLEM die PASSENDE BÜRSTE?! 😂 GRÜNE WOCHE 2026 🌳 (im9BUIO-bAs, Stream 2026-01-17/18, hochgeladen 2026-01-24, video)
 https://youtu.be/im9BUIO-bAs
 - [Gag] 2:30 – Am Glücksrad erkundigt sich Adam zuerst nach der Sicherheit: „Gab es schon Manipulationsversuche, in denen einfach nur ganz leicht gedreht wurde?“ – „Es dreht jeder unterschiedlich.“ (Whisper)
 - [Gag] 3:58 – Adam mustert ein buntes Maskottchen: „Ein Maskottchen, das ein bisschen zufällig zusammengepuzzelt wurde oder steckt mehr dahinter?“ Es ist der Greifvogel von Vorpommern. Adam entschuldigt sich und grübelt weiter: „Ich frag mich, wie oft schon die Leute weggewatschelt wurden mit dem Ding.“ (Whisper)
@@ -178,7 +178,7 @@ https://youtu.be/im9BUIO-bAs
 - [Gag] 21:44 – Adam begrüßt die amtierende Blumenfee Hannes wie im Märchen: „Lange, lange war meine Reise, um Sie zu sehen. Endlich sind Sie da.“ Zur Wahl hieß es schlicht: „jetzt machen wir das mal mit dem Hannes“. Adam: „Das klingt nach einer guten, pragmatischen Lösung.“ (Whisper)
 - [Brunnen] 23:10 – Adam holt BrunnenTV aus der Versenkung, mit Seitenhieb auf die Bürstenfrau: „Ich glaube, die meisten von euch kennen irgendwelche Bürsten, aber gar kein BrunnenTV mehr.“ Erste Frage der Sonderfolge vor dem Zimmerbrunnen: „Was wurde spontan aufgebaut?“ (Whisper)
 
-## Mit dem XXL SCHULRANZEN über DIE SPIELWARENMESSE! 😱 (HZXryfBKSO8, 2026-02-05, video)
+## Mit dem XXL SCHULRANZEN über DIE SPIELWARENMESSE! 😱 (HZXryfBKSO8, Stream 2026-01-31, hochgeladen 2026-02-05, video)
 https://youtu.be/HZXryfBKSO8
 - [Gag] 2:42 – Am Diddl-Stand steht unter dem Logo offenbar „is back“, damit es auch jeder merkt. Adam stellt sich die Kundschaft vor: „weil die sehen das ja irgendwie wieder in ihrem einzig verbliebenen Galeria Kaufhof im Bundesland“. (Whisper)
 - [Gag] 3:16 – Am Diddl-Stand fällt der Name des Zeichners Thomas Goletz. Adam offenbar sofort: „Ganz guter Freund von mir.“ – „Tatsache?“ – „Nein, leider nicht.“ – „Das wäre krass. Das wäre der OG quasi.“ (Whisper)
@@ -203,7 +203,7 @@ https://youtu.be/HZXryfBKSO8
 - [Gag] 23:05 – Ein Pyro-Fan verteidigt das Feuerwerk, es sei „seit 100 Jahren oder noch länger“ fester Bestandteil zum Jahreswechsel. Adam trocken: „Ja, vor 100 Jahren waren natürlich auch noch andere Sachen fester Bestandteil.“ (Whisper) [kein Gag]
 - [Gag] 24:48 – Adam redet am Stand über ein KI-Spielzeug, es liefere die Informationen, wenn man sie braucht. Da meldet es sich selbst: „Danke für das Kompliment.“ Adam: „Ach so, ja, aber sorry, ich habe über dich geredet, aber nicht mit dir, aber es ist trotzdem geil.“ (Whisper)
 
-## WIEDERSEHEN mit der BÜRSTENFRAU! 🤗 HAUS GARTEN FREIZEIT MESSE LEIPZIG 😱 (H8FS-SJu4rQ, 2026-02-19, video)
+## WIEDERSEHEN mit der BÜRSTENFRAU! 🤗 HAUS GARTEN FREIZEIT MESSE LEIPZIG 😱 (H8FS-SJu4rQ, Stream 2026-02-07, hochgeladen 2026-02-19, video)
 https://youtu.be/H8FS-SJu4rQ
 - [Gag] 0:46 – Am Stand mit den Retouren-Tüten soll Adam etwas anheben, das „mit Sand oder irgendwas gefüllt“ ist: „wie schwer ist der denn?“ Seine Vorfreude: „Ah, da freue ich mich, das den ganzen Tag durch die Gegend zu schleppen.“ (Whisper)
 - [Gag] 1:00 – Der Verkäufer der Retouren-Tüten: „Gestern waren die vom Film hier.“ Adam: „Film, richtiger Film?“ – „Ja, vom Tesafilm.“ – „Klassiker.“ (Whisper)

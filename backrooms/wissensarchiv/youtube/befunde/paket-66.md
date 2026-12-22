@@ -1,4 +1,4 @@
-## Magdeburg | 3.5.18 | komplette Aufzeichnung (CcC1Kzms8r4, Stream 3.5.18, live, 4:45:51)
+## Magdeburg | 3.5.18 | komplette Aufzeichnung (CcC1Kzms8r4, Stream 2018-05-03, hochgeladen 2018-05-20, live, 4:45:51)
 https://youtu.be/CcC1Kzms8r4
 Kurzinhalt: Donnerstagsstream in Magdeburg (Sachsen-Anhalt) mit Tim „Timberwambo“ als Stadtführer, der Adam schon nach London geholt hatte. Start am Hauptbahnhof (Baustelle Damaschkeplatz), über Ulrichsplatz und Denkmal zum „Blauen Bock“-Platz mit Brunnen. Wette: Adam muss neun Magdeburger finden, die das Magdeburger Lied singen können (Tim verlangte zuerst zehn). Kamera macht MG Chris aus Hamburg, CF sitzt im Sprachstudio.
 

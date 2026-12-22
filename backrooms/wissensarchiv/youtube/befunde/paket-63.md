@@ -1,6 +1,6 @@
 # Befunde Paket 63
 
-## London (Camden Town) | 8.3.18 | komplette Aufzeichnung (u8sHNWmPoNY, Stream 08.03.2018, hochgeladen 2018-04-06, Livestream-Aufzeichnung 4:16:21)
+## London (Camden Town) | 8.3.18 | komplette Aufzeichnung (u8sHNWmPoNY, Stream 2018-03-08, hochgeladen 2018-04-06, Livestream-Aufzeichnung 4:16:21)
 https://youtu.be/u8sHNWmPoNY
 Kurzinhalt: SkylineTV LIVE aus London, Stadtteil Camden Town (vom Gast als „Geheimtipp“ empfohlen), Start 17 Uhr Ortszeit bei Tageslicht am Bahnhof/„World's End“. Gast und Ideengeber ist Zuschauer „Timberwambo“ (Tim), der seit Dezember in England arbeitet und die Folge mitfinanziert hat; Sprachstudio CF. Rundgang über die Camden-Märkte (Streetfood, Pferdemarkt-Gelände) und das Viertel.
 

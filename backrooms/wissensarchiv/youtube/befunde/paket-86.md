@@ -1,6 +1,6 @@
 # Paket 86 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 17
 
-## 😁😂 KARNEVAL! Totale Eskalation beim ROSENMONTAGS Umzug in Fulda! (SCftwqZKT1U, 2024-02-22, video)
+## 😁😂 KARNEVAL! Totale Eskalation beim ROSENMONTAGS Umzug in Fulda! (SCftwqZKT1U, Stream 2024-02-12, hochgeladen 2024-02-22, video)
 https://youtu.be/SCftwqZKT1U
 - [Gag] 1:08 – Adam fragt am Rosenmontag einen Zwölfjährigen im Kostüm aus „Breaking Bad“ (Whisper hört „Waking Bad“): „Hast du denn auch schon ein paar Drogen dabei?“ und erschrickt über sich selbst: „ich ziehe die Frage auch zurück jetzt hier bei 12-Jährigen. Aber ich meine jetzt halt Cosplay-mäßig.“ Von der Serie hat offenbar Adam nur zwei Folgen gesehen. (Whisper) [kein Gag]
 - [Gag] 2:04 – Am Kaugummiautomaten in Fulda, der nur Geld schluckt, sagt ein Passant, Adam sei viel zu jung, um mit dem Ding umzugehen. Adam, „90er Kind“, freut sich: „Zum Glück kriege ich das nicht im Schlafzimmer.“ … „Hier ist es ein Kompliment, finde ich.“ (Whisper) [kein Gag]
@@ -38,7 +38,7 @@ https://youtu.be/SCftwqZKT1U
 - [Gag] 28:02 – Vor der „Spinne aus Fulda“ bekommt Adam ein wenig Angst, und sie kommen darauf, dass man nachts angeblich Spinnen verschluckt. Ob man das merkt? „Ich kriege Sodbrennen davon.“ Und von komischem Essen? „Bauchschmerzen, Magenkrämpfe, Scheißerei. Das ist eine große Kackophonie.“ (Whisper)
 - [Gag] 29:20 – Abspann in Fulda: Monte war „in der Regie“, Knossi an der Kamera. Das sind offenbar Scherznamen, denn gefilmt hat Bauma. (Whisper)
 
-## MANGA, COSPLAY & ANIME 🥳& DIE EINSAMSTEN STÄNDE auf DER MESSE 🥹 (7Gos6aPOktI, 2024-03-02, video)
+## MANGA, COSPLAY & ANIME 🥳& DIE EINSAMSTEN STÄNDE auf DER MESSE 🥹 (7Gos6aPOktI, Stream 2024-02-04, hochgeladen 2024-03-02, video)
 https://youtu.be/7Gos6aPOktI
 - [Gag] 1:32 – Einer Cosplayerin auf der MAG in Erfurt ist die Kontaktlinse umgeklappt. Adam denkt an Handy-Schutzfolien: „Deswegen werde ich dir exklusiv von Kontaktlinsenschutzfolie24 eine Kontaktlinsenschutzfolie spendieren.“ Damit sie keine Spider-App in der Linse bekommt. (Whisper)
 - [Gag] 3:57 – Ein Cosplayer geht als Ken aus dem Barbie-Film. Adam erkundigt sich mitfühlend: „Wie geht es denn dem Patriarchat? Ist schon eine Umstellung, oder?“ – „Ja, ist schon schwierig.“ (Whisper)
@@ -68,7 +68,7 @@ https://youtu.be/7Gos6aPOktI
 - [Gag] 32:25 – Zum fertigen Bild gibt es (offenbar vom Karikaturisten) eine Tüte: „Tütchen? Oh, sehr gerne.“ Dann merkt Adam, was gemeint ist: „Ach so ein Tütchen meinst du?“ (Whisper)
 - [Gag] 32:39 – Am Greifautomaten schöpft Adam Verdacht, dass etwas die Beute festhält: „Also ich will dir nichts unterstellen, aber es sind einfach zwei Bänder da.“ (Whisper)
 
-## ALLES ESSEN am TIMES SQUARE in NEW YORK! 😍😂 (Scambetrugs Edition) NYC Tag 1 (kXc8jkQ2MP0, 2024-03-07, video)
+## ALLES ESSEN am TIMES SQUARE in NEW YORK! 😍😂 (Scambetrugs Edition) NYC Tag 1 (kXc8jkQ2MP0, Stream 2024-02-28, hochgeladen 2024-03-07, video)
 https://youtu.be/kXc8jkQ2MP0
 - [Gag] 1:10 – Am Times Square laufen lauter verkleidete Elmos herum: „Ja, wir haben hier eine sehr große Inflationsrate der Elmos. Finde ich auch schön, wie Elmo endlich mal mit einem Privatrucksack unterwegs ist.“ (Whisper)
 - [Gag] 2:03 – Warum Adam in New York einfach nach deutscher Zeit lebt: „Man muss auch nicht jeden Quatsch immer mitmachen, dieses moderne, uh, wir machen jetzt alle Jetlag oder so.“ (Whisper)
@@ -101,7 +101,7 @@ https://youtu.be/kXc8jkQ2MP0
 - [Gag] 23:45 – Auf der Riesenwand am Times Square erscheint „Will you marry me?“, darunter steht im Regen niemand. Adam: „Ich glaube, das wurde abgesagt wegen schlechten Wetter. Ich sehe sie nicht.“ (Whisper)
 - [Ort] 24:23 – Zwischen Telekom-, Spotify- und Kinowerbung läuft auf den Times-Square-Wänden auch der Aufruf eines Mannes, der eine Spenderniere sucht. Adam wundert sich über diese Mischung. (Whisper) [kein Gag]
 
-## FERNSEHTEAM in NEW YORK GECRASHT 😂 SEILBAHN durch die STADT GEFAHREN 😱 NYC Tag 2 (kXXd296H_pE, 2024-03-10, video)
+## FERNSEHTEAM in NEW YORK GECRASHT 😂 SEILBAHN durch die STADT GEFAHREN 😱 NYC Tag 2 (kXXd296H_pE, Stream 2024-02-29, hochgeladen 2024-03-10, video)
 https://youtu.be/kXXd296H_pE
 - [Gag] 0:32 – Adam erkennt beim US-Fernsehteam die Übertragungstechnik, „Live View in 50.000 Euro Variante“, und wird futterneidisch: „Ey, die klauen uns die Bandbreite. Was soll das?“ (Whisper)
 - [Gag] 1:11 – Nach der Rasur hinter der Live-Schalte will Adam weg, bevor sie zu Ende ist: „Wegen Konfrontation.“ Nach dem Sender sollen lieber andere fragen: „Weil ich habe mich gerade rasiert vor der Kamera.“ Es war Voice of America, Adam tippt auf einen kleinen Regionalsender. (Whisper)
@@ -125,7 +125,7 @@ https://youtu.be/kXXd296H_pE
 - [Gag] 22:15 – Kaum sind die Pommes bezahlt, schwebt die Seilbahn ein. Adam rennt los und erwischt sie samt Essen, mit schlechtem Gewissen gegenüber den Mitfahrern: „Mann, jetzt stinkt es gleich in der ganzen Gondel nach Pommes.“ (Whisper)
 - [Gag] 22:26 – Adam sieht aus der Seilbahn seine erste Doppeldeckerbrücke und denkt sofort an die Technik: „Die fahren einfach übereinander. Wie willst du das mit dem Navi abbilden?“ Er zweifelt daran, dass der Uber-Fahrer sie dort findet. (Whisper)
 
-## So wurde DAS SPACE SHUTTLE transportiert 🤯 SPACE CENTER Houston 🚀+ KÜSTENPARK Kemah Boardwalk 🤗 (d4tPwPF9q9k, 2024-03-24, video)
+## So wurde DAS SPACE SHUTTLE transportiert 🤯 SPACE CENTER Houston 🚀+ KÜSTENPARK Kemah Boardwalk 🤗 (d4tPwPF9q9k, Stream 2024-03-05, hochgeladen 2024-03-24, video)
 https://youtu.be/d4tPwPF9q9k
 - [Gag] 0:37 – Am Eingang des Space Center will Adam mit SchülerVZ-Karte bezahlen. Auf den Hinweis, Waffen seien verboten, antwortet er, in Deutschland dürfe man sowieso keine haben, also könne er auch keine mitbringen. (Whisper)
 - [Gag] 2:16 – Adam steigt auf der falschen Seite aus der Besucherbahn, obwohl es gerade angesagt wurde, und entschuldigt sich: „Ich bin aus Deutschland, wir fahren immer rechts.“ (Whisper)
@@ -151,7 +151,7 @@ https://youtu.be/d4tPwPF9q9k
 - [Gag] 24:18 – Die Parkbahn am Kemah Boardwalk preist per Lautsprecher die Lokale am Weg an. Adam durchschaut das: „Es ist eine Kaffeefahrt, weil die machen nur Werbung für Sachen, die auf der Strecke sind.“ Danach rollt der Zug durch eine gespielte Wildwest-Schießerei. (Whisper)
 - [Gag] 25:09 – Adams Plan nach der geglückten Mario-Bescherung: „ich glaube, ich werde jetzt noch mehr Super Mario aus diesem Automaten ziehen und darauf hoffen, dass irgendwann noch mal Leute vorbeikommen“. (Whisper)
 
-## 3 TAGE WACH! 🥱🥳 Mein erstes "richtiges" LAN ERLEBNIS! GAMESCOM LAN in Köln! (Prc_B7Q2AHw, 2024-03-29, video)
+## 3 TAGE WACH! 🥱🥳 Mein erstes "richtiges" LAN ERLEBNIS! GAMESCOM LAN in Köln! (Prc_B7Q2AHw, Stream 2024-03-16, hochgeladen 2024-03-29, video)
 https://youtu.be/Prc_B7Q2AHw
 - [Gag] 0:29 – Rumathra hat auf der Gamescom LAN eine eigene Abschirmung, Adam nicht: „Also sowas brauche ich halt nicht, beziehungsweise ich habe es nicht bekommen. Hätte ich es bekommen, hätte ich natürlich auch gesagt, ja okay, brauche ich.“ (Whisper)
 - [Gag] 1:17 – Beim Bierpong-Turnier gibt es Mannschaften wie „Ajax Dauerstramm“. „Bin gespannt, wie gut sich das Team Totalausfall schlägt.“ – „Sind die nicht schon raus? Erste Runde direkt rausgeflogen.“ (Whisper)
@@ -181,7 +181,7 @@ https://youtu.be/Prc_B7Q2AHw
 - [Gag] 32:18 – Adams Taktik in Age of Empires 2: „Ich baue die ganze Zeit kein Militär, weil ich mir denke, okay, die sind eh gleich weg, wenn Gelb gleich fertig ist mit denen.“ Dazu der Rat: „Lass dich nicht carryen.“ (Whisper)
 - [Gag] 32:46 – Die ganze Partie über spielt der Chat zum Spaß den Angriffsalarm ab. Mitten in Adams „Mönchsplage“ ertönt er wieder: „Oh, das ist kein Sound.“ Diesmal greifen wirklich Feinde an. (Whisper)
 
-## ENDLOSE GÄNGE! 😂 MEGA Walmart & URIGE Kleinstadt 🤗 Texas ROADTRIP Tag 1 (72rvW29AtHM, 2024-04-01, video)
+## ENDLOSE GÄNGE! 😂 MEGA Walmart & URIGE Kleinstadt 🤗 Texas ROADTRIP Tag 1 (72rvW29AtHM, Stream 2024-03-06, hochgeladen 2024-04-01, video)
 https://youtu.be/72rvW29AtHM
 - [Gag] 1:17 – Im riesigen Walmart kündigt Adam den Lebensmittelbereich an, „in ungefähr drei Stunden“. Dazu kommt es nie, vorher bitten ihn Mitarbeiter, im ganzen Laden nicht zu filmen (7:00). (Whisper)
 - [Gag] 1:47 – Adam steht vor der hässlichen Plüschfigur „Fuggler“ und denkt den Kauf zu Ende: „Oh, ist das funny. Ja, und dann kaufe ich, Chat.“ … „Und dann? Was passiert dann danach?“ (Whisper)
@@ -195,7 +195,7 @@ https://youtu.be/72rvW29AtHM
 - [Gag] 17:48 – Gerade ist Adam vor einem Hut aus Biberfell geflohen, da begegnet ihm offenbar eine Katze: „Na, zerlegst du wieder kleine Tiere, aber wirst trotzdem für niedlich gehalten?“ … „Du bist so süß.“ (Whisper)
 - [Gag] 18:44 – Für Adam ist Brenham die kleinste Stadt seiner USA-Reisen. Er fragt einen Einheimischen, ob sie ihm nicht zu klein sei: „Nein, diese Stadt ist eigentlich groß.“ (Whisper)
 
-## Ich verkaufe MYSTERY BAGS!😂Eigener SCAMBETRUGS STAND auf der CAGGTUS 2024 😅😄 (jKAoJwmRK3o, 2024-04-14, video)
+## Ich verkaufe MYSTERY BAGS!😂Eigener SCAMBETRUGS STAND auf der CAGGTUS 2024 😅😄 (jKAoJwmRK3o, Stream 2024-04-07, hochgeladen 2024-04-14, video)
 https://youtu.be/jKAoJwmRK3o
 - [Gag] 2:15 – Ein Kunde kauft am Scambetrugsstand mit voller Überzeugung eine Mystery-Tüte: „Ich wollte mich schon immer von Adam über den Tisch ziehen lassen, also würde ich dann davon gerne eine nehmen.“ (Whisper)
 - [Gag] 3:17 – Adam gibt seinen persönlichen Diddl-Block her: „Das hat doch schon Retro-Sammlerwert, sowas, oder?“ – „Das denkt jeder und jeder stellt es auf Ebay und keiner bekommt was dafür.“ (Whisper)
@@ -226,7 +226,7 @@ https://youtu.be/jKAoJwmRK3o
 - [Gag] 33:10 – Adam schenkt Lola das schlechte Witzebuch als angebliche Entschuldigung. „Hast du daher deinen Humor?“ – „Nee, aber es würde gut zu deinem Humor passen.“ – „Also ist es nicht so lustig?“ – „Das musst du für dich selbst herausfinden.“ (Whisper)
 - [Gag] 33:59 – Beim Vorlesen entdeckt Adam in den Witzen ein Muster: „Ach so, ich sehe hier ein Schemata.“ Lola: „Du siehst ein Schemata und nicht einfach ein Schema?“ (Whisper)
 
-## NASS GESCHWITZT zwischen BODYBUILDERN & ATHLETEN - FIBO 2024 😁 Die FITNESS MESSE in Köln! #FIBO24 (GXPLNB7VssQ, 2024-04-21, video)
+## NASS GESCHWITZT zwischen BODYBUILDERN & ATHLETEN - FIBO 2024 😁 Die FITNESS MESSE in Köln! #FIBO24 (GXPLNB7VssQ, Stream 2024-04-13, hochgeladen 2024-04-21, video)
 https://youtu.be/GXPLNB7VssQ
 - [Gag] 0:48 – Adam fragt auf der Fitnessmesse FIBO „für einen Freund“, in welchem Alter man mit Sport aufhören darf. „Ach, so alt wie du, glaube ich. Ich glaube, du hast schon aufgehört, oder?“ – „Mal so, mal so.“ (Whisper)
 - [Gag] 1:12 – Adam sucht das richtige Maß bei Süßigkeiten: „Nach Gramm, nach Kalorien, nach Geschmacksbissen?“ – „Nach Hunger.“ – „Oh shit, nein, das ist kein guter Tipp. Dann esse ich die ganze Zeit“. (Whisper)
@@ -255,7 +255,7 @@ https://youtu.be/GXPLNB7VssQ
 - [Gag] 30:18 – Ein FIBO-Besucher lässt Knossi grüßen, er war dort beim Kindergeburtstag der Spider-Man. Die Kinder halten ihn für den echten, nur eines zweifelt immer, und die Mutter beharrt: „doch, doch, doch, doch.“ Adam: „Diese Skeptiker-Kinder, die da mit dem Telegram-Messenger da sitzen.“ (Whisper)
 - [Gag] 31:01 – Adam am Pole-Dance-Stand der FIBO: „Wie viele Kerle tanzen an der Stange?“ – „3 Prozent mittlerweile.“ Der Mann am Stand gehört nicht dazu: „Ich bin der Inhaber und Gründer“. Vorführen muss die Trainerin: „Natürlich. Ich habe keine Wahl.“ (Whisper)
 
-## RIESIGE Star Wars Fan-Art AUSSTELLUNG! 😱 Hier schlägt jedes FAN-HERZ höher! 😍 Outpost One (4Fkmi5RofwM, 2024-04-25, video)
+## RIESIGE Star Wars Fan-Art AUSSTELLUNG! 😱 Hier schlägt jedes FAN-HERZ höher! 😍 Outpost One (4Fkmi5RofwM, Stream 2024-03-26, hochgeladen 2024-04-25, video)
 https://youtu.be/4Fkmi5RofwM
 - [Fakt] 0:46 – Die Star-Wars-Ausstellung Outpost One begann als Witz: Sammler Mark Langrock hatte zu Hause im Heimkino keinen Platz mehr für seine lebensgroßen Figuren, und „spaßeshalber fiel immer so der Satz, eigentlich können wir auch eine Ausstellung machen“. (Whisper)
 - [Gag] 2:04 – Der Guide stellt Adam neben eine kleine Star-Wars-Figur: „Du siehst, die Größe ist gefragter, als du denkst.“ Adam sieht die Vorteile: „Ja, ey, wir jubeln jedes Mal, wenn wir im Flieger sitzen.“ Beide sind nach eigener Aussage etwas über 1,70 groß, „Das ist ähnlich wie mit Marty McFly.“ (Whisper)
@@ -281,7 +281,7 @@ https://youtu.be/4Fkmi5RofwM
 - [Gag] 28:13 – Adam steht mitten in einer Star-Wars-Landschaft im Maßstab 1:6: „Ich fühle mich wie Godzilla.“ (Whisper)
 - [Fakt] 29:26 – Pläne für Outpost One: Das Raumschiff im Miniatur-Hangar soll per Hebebühne mit Rauch und Licht ein paar Zentimeter abheben, und sechs weitere große Kulissen sind in Arbeit, eine davon im Keller (30:37). (Whisper)
 
-## Im EINKAUFSZENTRUM ein EIGENES BÄLLEBAD für Zuschauer ERFÖFFNET! 😂🤣 ADAMS BÄLLEBAD (0V_p1Y-0-hQ, 2024-05-01, video)
+## Im EINKAUFSZENTRUM ein EIGENES BÄLLEBAD für Zuschauer ERFÖFFNET! 😂🤣 ADAMS BÄLLEBAD (0V_p1Y-0-hQ, Stream 2023-03-29/04-04, hochgeladen 2024-05-01, video)
 https://youtu.be/0V_p1Y-0-hQ
 - [Gag] 0:03 – Adam zeigt sein kleines Bällebad, sein großes Bällebad und fällt offenbar mitten im Satz hinein. „Adam, ich hätte es nicht besser machen können.“ Er verkauft es als Absicht: „Wir haben wirklich nicht an Special Effects gespart.“ (Whisper)
 - [Gag] 0:30 – Beim Rundgang durch die Bällebad-Räume distanziert sich Adam von der alten Kulisse, stößt sich fluchend und sorgt sich dann um die Möbel: „die Tische sind gemietet, ne?“ An der nächsten Wand sieht er Potenzial: „Vielleicht können wir ein bisschen Werbung für WWF machen oder sowas.“ (Whisper)

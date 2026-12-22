@@ -1,6 +1,6 @@
 # Befunde Paket 60
 
-## Saarbrücken (Rumgefresse und Neujahrsempfang) | 4.1.18 | komplette Aufzeichnung (uhSYD9Nwb7w, Stream 04.01.2018, hochgeladen 2018-03-06, Video 4:28:58)
+## Saarbrücken (Rumgefresse und Neujahrsempfang) | 4.1.18 | komplette Aufzeichnung (uhSYD9Nwb7w, Stream 2018-01-04, hochgeladen 2018-03-06, Video 4:28:58)
 https://youtu.be/uhSYD9Nwb7w
 Kurzinhalt: „Offizieller Neujahrsempfang“ bei den Zuschauern Pichu(ko)/Sissi und Smash in ihrer Wohnung in Dudweiler (Stadtbezirk nordöstlich von Saarbrücken), ein Jahr nach der ersten Saarbrücken-Folge mit ihnen. Wegen Sturm und Regen viel drinnen: Sekt, Süßigkeiten, CD-Regal, Nauru-Flagge, dann Busfahrt ins Zentrum und „Rumgefresse“. Kein Kameramann (Geld reichte nur für die Bahnfahrt), Adam filmt selbst; Sprachstudio CF, Chat-Mod Malte.
 

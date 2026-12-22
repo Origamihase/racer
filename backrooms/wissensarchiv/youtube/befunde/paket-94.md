@@ -1,6 +1,6 @@
 # Paket 94 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 25
 
-## Gelbensande (Schlossmuseum, Wasserski, Blair Witch Project) | 10.8.17 | komplette Aufzeichnung (dlHhuuqDtjI, 2017-08-23, video)
+## Gelbensande (Schlossmuseum, Wasserski, Blair Witch Project) | 10.8.17 | komplette Aufzeichnung (dlHhuuqDtjI, Stream 2017-08-10, hochgeladen 2017-08-23, video)
 https://youtu.be/dlHhuuqDtjI
 - [Gag] 1:11 – Gelbensande hat Adam dem Spender Meister Proper zu verdanken, „der hat da richtig reingebuttert“. Der wollte auch als Guide kommen, ist aber nicht da. Adams Verdacht: „Vielleicht wollte er mich aber auch trollen und dachte sich, ja, ich gucke einfach mal, was Adam macht“, wenn er sich auf ihn verlässt. (Whisper)
 - [Gag] 4:03 – Zwischen lauter Plattenbauten kündigt Adam das Schloss von Gelbensande so an: Er sei „auf dem Weg zu einem etwas, naja, anderen, ebenfalls genauso mindestens schönen Gebäude“. (Whisper)

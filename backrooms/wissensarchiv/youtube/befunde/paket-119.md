@@ -1,6 +1,6 @@
 # Paket 119 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 49
 
-## London (Camden Town) | 8.3.18 | komplette Aufzeichnung (u8sHNWmPoNY, 2018-04-06, live)
+## London (Camden Town) | 8.3.18 | komplette Aufzeichnung (u8sHNWmPoNY, Stream 2018-03-08, hochgeladen 2018-04-06, live)
 https://youtu.be/u8sHNWmPoNY
 - [Gag] 2:01:17 – Zuschauer füttern die neue Lautsprecher-Box offenbar mit Zitaten aus „Doctor Who“, passend zu Guide Tim, dem großen Fan der Serie: Beim Aussteigen aus dem Taxi warnt sie auf Englisch „Don't blink“ und „Don't turn your back“. Später im Bus philosophiert sie, „every life is a pile of good things and bad things“, Quellenangabe: „my name is a secret“ (2:26:51). (Whisper)
 - [Gag] 2:06:27 – Am Bahnhof King's Cross soll Tim am Schalter nach Bustickets fragen, Adam will dort nicht mit der Kamera auftauchen. Die Bestellung klingt wie im Schnellimbiss: „Ich mach einfach zweimal zum Mitnehmen und dann, keine Ahnung, noch ein paar Nuggets dazu.“ Adam zum Chat: „Ich hoffe, ich hab ihn jetzt nicht damit überfordert“. (Whisper)
@@ -42,7 +42,7 @@ https://youtu.be/u8sHNWmPoNY
 - [Gag] 4:07:17 – Für eine abenteuerlich gebastelte Lüftungsanlage löst Adam sogar die Kamerafixierung: „für den anblick habe ich jetzt die dings komplett verstellt aber es war es wert“. Zum Abschied fast ein Nachruf: „naja das ist ein hartes belüftungsleben was man da so hat“ (4:08:21). (Whisper)
 - [Gag] 4:08:50 – Kai fragt, ob es schon mal einen Stream mit so vielen Sirenen gab. Nicht einmal bei der Polizei Gifhorn: „Da kamen ja nur ein paar Polizeiwagen. Aber die kamen, glaube ich, auch ohne Sirene.“ Tim nimmt sich vor: „Ich muss mir diesen legendären Stream unbedingt mal anschauen.“ (Whisper)
 
-## Ingolstadt | 15.3.18 | komplette Aufzeichnung (iFPh4Q1aXaY, 2018-04-12, live)
+## Ingolstadt | 15.3.18 | komplette Aufzeichnung (iFPh4Q1aXaY, Stream 2018-03-15, hochgeladen 2018-04-12, live)
 https://youtu.be/iFPh4Q1aXaY
 - [Gag] 3:42 – Malte hat seine verrutschte Kontaktlinse weggeworfen und gerade erst erzählt, dass er Ersatz dabeihat. Adam, eine halbe Minute später: „Ach, du hast noch Ersatzlinsen?“ – „Ja, hab ich auch gesagt, hör mir zu.“ – „Ja, ich hab den Chat gelesen, deswegen.“ (Whisper)
 - [Gag] 4:42 – Wortwitz aus dem Chat zu Maltes verlorener Linse: „Heiko sagt, wir bleiben in Kontaktlinsen.“ (Whisper)

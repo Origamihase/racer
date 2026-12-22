@@ -1,6 +1,6 @@
 # Befunde Paket 38
 
-## LIVE-Tour | Mo. 23.1.17 | Coburg | Tag 2 (9W-j7EIyuj4, 2017-01-24, Livestream-Aufzeichnung, 3:45:56)
+## LIVE-Tour | Mo. 23.1.17 | Coburg | Tag 2 (9W-j7EIyuj4, Stream 2017-01-23, hochgeladen 2017-01-24, Livestream-Aufzeichnung, 3:45:56)
 https://youtu.be/9W-j7EIyuj4
 Kurzinhalt: Tag 2 der "LIVE-Tour" im Januar 2017 (Tag 1 war Berlin): Adam streamt bei ca. -8 bis -13 Grad zu Fuß durch Coburg (Oberfranken, Grenze zu Thüringen), mit Kameramann und dem ortsansässigen Tech-YouTuber Steffen als Gast/Co-Moderator, der mit einer 50-Euro-Spende Coburg als Stadt ersteigert hat. Viele Gespräche mit Passanten, Chat-Vorlesen und Stadt-Gebote für das nächste Ziel.
 

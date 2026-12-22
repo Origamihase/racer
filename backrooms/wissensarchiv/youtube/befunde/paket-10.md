@@ -1,6 +1,6 @@
 # Befunde Paket 10
 
-## 160€ Mystery Box geöffnet! Tag 2 auf dem Hero Fest 2022 (kGGewwvJBLs, 2022-10-23, video)
+## 160€ Mystery Box geöffnet! Tag 2 auf dem Hero Fest 2022 (kGGewwvJBLs, Stream 2022-10-16, hochgeladen 2022-10-23, video)
 https://youtu.be/kGGewwvJBLs
 Kurzinhalt: Zweiter Tag auf dem Hero Fest 2022 (Cosplay-/Gaming-Messe, Schweiz, Preise in Franken). Adam interviewt Cosplayer, trinkt Bubble Tea, kauft eine Mystery Box und eine 159-€-Tüte mit Figuren, die er an Besucher verschenkt, und vergibt einen Zuschauer-Kostümpreis.
 - [Ort] 0:00 – Hero Fest 2022, Messe mit Cosplay, Gaming, Entertainment; Preise in Franken (Schweiz), 11:31 Frage nach Schweizer Ausdruck „einfach bedienen“.
@@ -39,7 +39,7 @@ Kurzinhalt: Zweiter Tag auf dem Hero Fest 2022 (Cosplay-/Gaming-Messe, Schweiz, 
 - [Gag] 30:44 – Verabschiedung: „Kommt gut nach Hause, kommt gut vom Wohnzimmer ins Schlafzimmer, vielen Dank, bis dann, tschüss.“
 - [Idee] Durchsage „Kommt gut vom Wohnzimmer ins Schlafzimmer“ als Spielende-Spruch.
 
-## Meine Karriere überdenken?! Realtalk mit Anime Messe Besucher! (wRWwTjtKUaw, 2022-11-05, video)
+## Meine Karriere überdenken?! Realtalk mit Anime Messe Besucher! (wRWwTjtKUaw, Stream 2022-10-21, hochgeladen 2022-11-05, video)
 https://youtu.be/wRWwTjtKUaw
 Kurzinhalt: Anime-/Japan-/Cosplay-Messe in Berlin (gleiches Gelände wie die Venus-Messe). Adam kauft Lose, Boxen und Socken, besucht einen Host-Club, spielt offenbar selbst den SkylineTV-Cosplayer und führt ein Gespräch über Berühmtheit.
 - [Ort] 0:00 – Messe „MEX“ in Berlin mit Japan, Cosplay, Entertainment, auf dem gleichen Gelände wie die Erotikmesse Venus („Leute kommen versehentlich hier rein und andersrum“).
@@ -66,7 +66,7 @@ Kurzinhalt: Anime-/Japan-/Cosplay-Messe in Berlin (gleiches Gelände wie die Ven
 - [Gag] 18:37 – „ich muss hier weg, das ist mir zu heul … hoi hoi hoi“.
 - [Fakt] 18:52 – Verabschiedung: „Danke an das ganze Team, danke an die Mods, vielen Dank, tschüss.“
 
-## Lachflash in Tokio! Adam weint vor Lachen – Japan Tag 1 (v5Zmh-mwekU, 2022-11-09, video)
+## Lachflash in Tokio! Adam weint vor Lachen – Japan Tag 1 (v5Zmh-mwekU, Stream 2022-11-06, hochgeladen 2022-11-09, video)
 https://youtu.be/v5Zmh-mwekU
 Kurzinhalt: Erster Japan-Stream in Tokio: Skytree, Fußweg nach Asakusa, Getränkeautomaten, Kaufhaus mit Happy Bag, Karikatur, Tempel-Orakel (Omikuji) mit schlechter Weissagung und Lachflash.
 - [Gag] 0:00 – Begrüßung: „Party People, hier ist SkylineTV LIVE, hallo Japan, willkommen Tokio, Party People“.
@@ -100,7 +100,7 @@ Kurzinhalt: Erster Japan-Stream in Tokio: Skytree, Fußweg nach Asakusa, Geträn
 - [Idee] 17:17 – Omikuji-Orakel als Zufallsereignis/Durchsage im Spiel (schlechte Weissagung, Zettel anknoten).
 - [Fakt] 18:30 – Plan: Shibuya-Stream mit Pokémon Center, „morgen geht's nach Wuhan… äh, nach Osaka“ (offenbar absichtlicher Versprecher, Rückgriff auf den Fledermausmarkt-Wunsch bei 15:10).
 
-## Illegales Glücksspiel in Osaka?! Japan Tag 2 (KnjQ5gSVLlI, 2022-11-12, video)
+## Illegales Glücksspiel in Osaka?! Japan Tag 2 (KnjQ5gSVLlI, Stream 2022-11-08, hochgeladen 2022-11-12, video)
 https://youtu.be/KnjQ5gSVLlI
 Kurzinhalt: Osaka: Adam war (ohne Stream) im Universal-Park, fährt mit dem Taxi Richtung Tsutenkaku/Shinsekai, spielt in Automaten-Centern Greifautomaten (gewinnt ein Handtuch u. a.) und testet zum Schluss heiße Maissuppe aus dem Getränkeautomaten.
 - [Ort] 0:00 – Universal(-Studios-)Park (Adam verortet ihn versehentlich in „Tokio“, liegt in Osaka); er hatte nicht gecheckt, ob man drin streamen darf.
@@ -130,7 +130,7 @@ Kurzinhalt: Osaka: Adam war (ohne Stream) im Universal-Park, fährt mit dem Taxi
 - [Fakt] 13:57 – Stream endet wegen Akku.
 - [Idee] Greifautomat-Minispiel „Die Kraft lässt nach“ / „Sei der Kran“ als Chat-Ruf.
 
-## Street Tinder in Tokio! (inkl. Instagram) Japan Tag 3 (Nil9BlQVTTI, 2022-11-15, video)
+## Street Tinder in Tokio! (inkl. Instagram) Japan Tag 3 (Nil9BlQVTTI, Stream 2022-11-09, hochgeladen 2022-11-15, video)
 https://youtu.be/Nil9BlQVTTI
 Kurzinhalt: Shibuya-Kreuzung in Tokio, Adam sucht sich im Kreuzungs-Livestream, spricht junge Leute an, die „Partnervermittlung“ führt zum Instagram-Austausch zwischen seinem Begleiter und zwei Frauen; Gespräch über Kapselhotels.
 - [Ort] 0:00 – Shibuya-Kreuzung, „eine der allerkrassesten Kreuzungen“; Adam sucht sich in einem öffentlichen YouTube-Livestream der Kreuzung („ich bin da unten links“).
@@ -152,7 +152,7 @@ Kurzinhalt: Shibuya-Kreuzung in Tokio, Adam sucht sich im Kreuzungs-Livestream, 
 - [Ort] 11:16 – Ramen-Automat (Bestellautomat) und rohes Fleisch auf Tellern im Schaufenster.
 - [Fakt] 11:34 – Verabschiedung: „Danke schön fürs Dabeisein, danke für die Unterstützung, bis später, macht's gut, tschüss.“
 
-## Reizüberflutung & Shoppingsucht in Japans größtem Kaufhaus! Japan Tag 4 (qB0bojQho3Y, 2022-11-20, video)
+## Reizüberflutung & Shoppingsucht in Japans größtem Kaufhaus! Japan Tag 4 (qB0bojQho3Y, Stream 2022-11-09, hochgeladen 2022-11-20, video)
 https://youtu.be/qB0bojQho3Y
 Kurzinhalt: Früh morgens auf einem Fischmarkt in Tokio (alles in Plastik verpackt, ekliger Snack), dann im Mega Don Quijote über 8–9 Etagen um ca. 4:50 Uhr: Reizüberflutung, Ü18-Ecke, Greifautomat „Thomas der Betrüger“, „Lisa“-Schlafbeschallung für schlafende Zuschauer.
 - [Ort] 0:02 – Fischmarkt Tokio: „viel Fisch gar nicht roh, sondern in einzelnen Plastikbehältern“; „der ganze Markt ist in Plastik“.
@@ -183,7 +183,7 @@ Kurzinhalt: Früh morgens auf einem Fischmarkt in Tokio (alles in Plastik verpac
 - [Mechanik] 17:04 – Merch-Shop: „alle paar Wochen bestellt jemand was im Shop“ – Adam will Gebäck als Beigabe in Pakete legen (wie Start-ups mit Gummibärchen).
 - [Gag] 17:19 – „wie ein Hotel-Betthupferl auf dem Kopfkissen, danke euch, bis dann“.
 
-## Pokemon Automaten in Japan?! Japan Tag 5 (1tZqXlMKwHE, 2022-11-28, video)
+## Pokemon Automaten in Japan?! Japan Tag 5 (1tZqXlMKwHE, Stream 2022-11-10, hochgeladen 2022-11-28, video)
 https://youtu.be/1tZqXlMKwHE
 Kurzinhalt: Tokio: Pokémon Mega Center und Pokémon Café (Pikachu-Dessert), Pokémon-Automaten mit live gedruckten Karten, „illegales“ Sitzen und Trinken auf dem Boden, ekligstes Automatengetränk der Reise und Roomtour durch das winzige Hotelzimmer.
 - [Gag] 0:00 – Begrüßung: „Herzlich willkommen bei SkylineTV LIVE aus Tokio.“
@@ -207,7 +207,7 @@ Kurzinhalt: Tokio: Pokémon Mega Center und Pokémon Café (Pikachu-Dessert), Po
 - [Ort] 11:57 – Roomtour: winziges Hotelzimmer, Koffer übereinander, „kleines Wäschelager“, Toilette „mit 50.000 Optionen“, „die kleinste Badewanne, die ich jemals gesehen habe“; „das schickt sich aber nicht“.
 - [Idee] Japan-Durchsage „Das schickt sich nicht!“ bei Regelverstößen im Spiel.
 
-## Des Vatikans verwiesen – Heilige Scheiße! Rom Folge 1 (b2Pq4dgkSMg, 2022-12-02, video)
+## Des Vatikans verwiesen – Heilige Scheiße! Rom Folge 1 (b2Pq4dgkSMg, Stream 2022-11-24, hochgeladen 2022-12-02, video)
 https://youtu.be/b2Pq4dgkSMg
 Kurzinhalt: Rom: Anreise per Flugzeug-Stream, an der Grenze zur Vatikanstadt, Adam wird aus einem Bereich des Vatikans verwiesen, spricht mit einem Schweizergardisten, Straßenmusik, Nutella-Tiramisu, BrunnenTV mitten in Rom, Münzwurf in einen Brunnen, Pizza.
 - [Gag] 0:00 – Begrüßung: „Party People, herzlich willkommen aus Rom, hier ist SkylineTV LIVE.“
@@ -240,7 +240,7 @@ Kurzinhalt: Rom: Anreise per Flugzeug-Stream, an der Grenze zur Vatikanstadt, Ad
 - [Ort] 18:52 – „hässlichste Weihnachtsinstallation“ in Rom.
 - [Gag] 19:50 – „Ich gebe zu, wir haben geloost. Das ist aber das sogenannte echte Leben.“.
 
-## Dreister McDonalds Betrug in Rom?! Rom Folge 2 (kfP-NFIRhgo, 2022-12-05, video)
+## Dreister McDonalds Betrug in Rom?! Rom Folge 2 (kfP-NFIRhgo, Stream 2022-11-24, hochgeladen 2022-12-05, video)
 https://youtu.be/kfP-NFIRhgo
 Kurzinhalt: Rom: Opernsänger auf der Straße, Adam prüft die deutsche Übersetzung am McDonald's-Terminal, beobachtet eine Abzock-Falle (Espresso 16 €), kauft Bettlern ein Menü und macht einen „Storno-Test“, weil er eine Masche vermutet.
 - [Ort] 0:07 – Opernsänger live auf der Straße: „hat jetzt noch irgendjemand Zweifel, dass wir in Italien sind?“
@@ -258,7 +258,7 @@ Kurzinhalt: Rom: Opernsänger auf der Straße, Adam prüft die deutsche Überset
 - [Fakt] 15:04 – Verabschiedung: „sehr schöner intensiver Tag in Rom … wir sind bald wieder in einem Land, in dem ihr das noch nicht erwartet habt, bis bald“.
 - [Idee] „Terminal-Übersetzungs-Check“ als Minispiel/Chat-Rubrik (z. B. falsche Übersetzungen auf Raststätten-Terminals).
 
-## Diese Reifenrutsche ist Lebensgefährlich! Weihnachtsmarkt Stream in Berlin (rJJsTw6PGz8, 2022-12-07, video)
+## Diese Reifenrutsche ist Lebensgefährlich! Weihnachtsmarkt Stream in Berlin (rJJsTw6PGz8, Stream 2022-11-19, hochgeladen 2022-12-07, video)
 https://youtu.be/rJJsTw6PGz8
 Kurzinhalt: Adam fährt per Bahn nach Berlin auf einen Weihnachts-/Wintermarkt, fährt eine wilde Reifenrutsche, macht Mitleidskäufe, trifft Fans, schenkt einer Geburtstagsfrau ein Schild, sieht ein Filmset und wird in einer Nudelbar (Zoo) bewirtet.
 - [Gag] 0:08 – steigt noch einmal aus und putzt von außen die schmutzige Fensterscheibe an seinem Platz, ohne zu wissen, welche es ist: „jetzt bin ich zwar der Depp im ganzen Abteil, ist mir scheißegal, die Scheibe ist so sauber geworden“.
@@ -285,7 +285,7 @@ Kurzinhalt: Adam fährt per Bahn nach Berlin auf einen Weihnachts-/Wintermarkt, 
 - [Mechanik] 19:47 – Trinkgeld-Streit in der Nudelbar: Das Team will Adams Trinkgeld nicht annehmen („du bist wirklich nicht gefeuert es ist ein geschenk“), am Ende bekommt offenbar Mitarbeiterin Mandy 10 Euro. Weil der Chat sich einmischt, spielt Adam den Wütenden: „Wir müssen mal ganz kurz unter vier Augen mit meiner Community reden.“
 - [Fakt] 21:05 – Verabschiedung: „vielen Dank fürs Zuschauen, dass ihr dabei gewesen seid, dass ihr gefolgt habt …“.
 
-## Motorshow Essen! Protzige PS-Boliden & freche Fragen! Folge 1 (kwp76Ua5Ajw, 2022-12-09, video)
+## Motorshow Essen! Protzige PS-Boliden & freche Fragen! Folge 1 (kwp76Ua5Ajw, Stream 2022-12-04, hochgeladen 2022-12-09, video)
 https://youtu.be/kwp76Ua5Ajw
 Kurzinhalt: Essen Motor Show: Adam, nach eigener Aussage kein Autoexperte, schaut Tuning-, Retro- und Rennautos an, fährt Carrera-Bahn, stellt Besuchern „freche Fragen“ und lässt sich einen Rennlizenzkurs erklären.
 - [Gag] 0:00 – „Party People, herzlich willkommen, ich bin auf der Automesse Essen … so ganz genau kenne ich mich mit Autos auch nicht aus, ich lasse mich ja mal fahren vom Tesla“.
@@ -316,7 +316,7 @@ Kurzinhalt: Essen Motor Show: Adam, nach eigener Aussage kein Autoexperte, schau
 - [Ort] 16:08 – Dragster vom Hockenheimring; Rennlizenzkurs ab 500 €, ein Tag: Theorie (Flaggen, Start, Protest), schriftliche Prüfung, Training auf der Strecke (Ideallinie, Bremsen, Überholen, Rennstart, freies Fahren).
 - [Idee] „Freche Fragen“ an Passanten als Chat-Ritual / Zufallsereignis an Raststätten.
 
-## Weltrekord im Autoscooter?! Motorshow Essen Folge 2 (Zjg-oUWHAnQ, 2022-12-12, video)
+## Weltrekord im Autoscooter?! Motorshow Essen Folge 2 (Zjg-oUWHAnQ, Stream 2022-12-04, hochgeladen 2022-12-12, video)
 https://youtu.be/Zjg-oUWHAnQ
 Kurzinhalt: Zweiter Teil Essen Motor Show: Traktorpulling-Maschinen, Polizei-Tuningstand, Chat-Bewertungen von Autos (1–10), E-Auto-Sound-Diskussion, „Autoscooter ohne Berührung“-Rekordversuch und Elektro-Kart à la Mario Kart.
 - [Gag] 0:00 – „Party People, willkommen zur zweiten Folge auf der Essener Motorshow“.
@@ -345,7 +345,7 @@ Kurzinhalt: Zweiter Teil Essen Motor Show: Traktorpulling-Maschinen, Polizei-Tun
 - [Gag] 17:20 – Scherz zu einem Aufkleber am Messestand: „Ja, dieses Send Nudes ist natürlich immer schön. Ich kann euch nur dazu animieren, grundsätzlich mir auch einfach Bilder von euch zu schicken.“ – „Ich werde sie sicher verwahren.“ Vorher (16:38): „Wie sagt man Nudes eigentlich auf Englisch?“ [kein Gag]
 - [Fakt] 18:17 – Verabschiedung: „Party People, das war's wieder, das war die Auto Motor Show in Essen … bis zum nächsten Messe-, Convention-, Auslandsaufenthalt oder einfach normalen Stadtbesuch auf SkylineTV, bis bald“.
 
-## Dirty Talk mit Dialekt? Besinnlicher Weihnachtsmarkt in Österreich! (ynuKJTaPL-g, 2022-12-19, video)
+## Dirty Talk mit Dialekt? Besinnlicher Weihnachtsmarkt in Österreich! (ynuKJTaPL-g, Stream 2022-11-28, hochgeladen 2022-12-19, video)
 https://youtu.be/ynuKJTaPL-g
 Kurzinhalt: Montagnachmittag in den Bergen Österreichs (Vorarlberg), Weihnachtsmarkt in einer Altstadt, Mitleidskäufe, ein Zuschauer holt Adam ab und fährt ihn zum Weihnachtsmarkt in Feldkirch; Schokobananen-Mission, Gespräche mit Einheimischen über Dialekt.
 - [Gag] 0:00 – „Hallo Party People, seid ihr gut drauf? Wir sind in den Bergen, ich schleppe euch am Montagnachmittag raus in die Welt, ans Tageslicht.“
@@ -375,7 +375,7 @@ Kurzinhalt: Montagnachmittag in den Bergen Österreichs (Vorarlberg), Weihnachts
 - [Fakt] 17:19 – Adam witzelt, an Nord- und Ostsee sei es immer kalt, „zum Glück“ gebe es die Erderwärmung, und beschwichtigt sofort: „Leute, das war nur ein Spaß.“ Er belege „bald auch nochmal die B347. Ich werde mich da hinketten und so weiter.“ [kein Gag – Politik]
 - [Ort] 17:26 – Bäckerei Konditorei Mangold (Ende des Videos).
 
-## Das Millionen Quiz! Wie dreist werden die Gewinner sein?! (KFcfbK3_UnU, 2022-12-25, video)
+## Das Millionen Quiz! Wie dreist werden die Gewinner sein?! (KFcfbK3_UnU, Stream 2022-12-01, hochgeladen 2022-12-25, video)
 https://youtu.be/KFcfbK3_UnU
 Kurzinhalt: Weihnachtsmarkt Rüdesheim: Adam stellt Passanten Ein-Million-Euro-Fragen aus „Wer wird Millionär“; wer richtig antwortet, darf sich an einem Stand frei etwas aussuchen, das Adam bezahlt. Psychologisches Experiment, wie dreist die Gewinner sind.
 - [Gag] 0:00 – „Party People. Willkommen aus Rüdesheim.“
@@ -404,7 +404,7 @@ Kurzinhalt: Weihnachtsmarkt Rüdesheim: Adam stellt Passanten Ein-Million-Euro-F
 - [Gag] 22:38 – „dann machen wir eine motherfucking Abmoderation“ mit einem bauchredenden Weihnachtsmann; „wir sind doch hier nicht bei Monte“.
 - [Idee] Quiz-Mechanik „Millionenfrage gegen Belohnung“ als Raststätten-Minispiel.
 
-## 7 vs. LAN! Dreamhack mit Tanzverbot und quitelola_! Folge 1 (y5eaT0EBdb0, 2023-01-02, video)
+## 7 vs. LAN! Dreamhack mit Tanzverbot und quitelola_! Folge 1 (y5eaT0EBdb0, Stream 2022-12-17, hochgeladen 2023-01-02, video)
 https://youtu.be/y5eaT0EBdb0
 Kurzinhalt: DreamHack in Hannover (LAN-Party), Adam unterwegs mit Streamer Tanzverbot und quitelola, trifft Mod Delta, Fan Aaron (Gamescom-Clip), übernachtet mit Kilian in der Schlafhalle, versagt an einem Geschicklichkeitsspiel.
 - [Gag] 0:00 – „Ich bin ein seriöser Twitch-Streamer, guten Tag.“
@@ -428,7 +428,7 @@ Kurzinhalt: DreamHack in Hannover (LAN-Party), Adam unterwegs mit Streamer Tanzv
 - [Idee] 16:25 – Harry-Potter-Quiz kaufen, Leuten Fragen stellen, wer richtig antwortet bekommt die Schneekugel.
 - [Fakt] 15:28 – Monopoly-Stand (Sailor Moon, Super Mario, Mario Kart, Breaking Bad; Winning Moves als deutsche Lizenzfirma).
 
-## Mitlachen vorprogrammiert!! Dreamhack mit Theddy | Folge 2 (fw54o7C78Q4, 2023-01-08, video)
+## Mitlachen vorprogrammiert!! Dreamhack mit Theddy | Folge 2 (fw54o7C78Q4, Stream 2022-12-17, hochgeladen 2023-01-08, video)
 https://youtu.be/fw54o7C78Q4
 Kurzinhalt: DreamHack Hannover, Teil 2: Harry-Potter-Quiz um die Hogwarts-Schneekugel, Bullenreiten, Gespräch und Autogramm-Mission mit der Besucherin/Streamerin Theddy (Unterschrift von HandOfBlood für ihren Cousin), Geschichten über Zugtoiletten.
 - [Mechanik] 0:00 – Harry-Potter-Quiz: Passanten beantworten eine Frage, Gewinner bekommt die Hogwarts-Schneekugel (mit Verpackung); viele scheitern.
@@ -449,7 +449,7 @@ Kurzinhalt: DreamHack Hannover, Teil 2: Harry-Potter-Quiz um die Hogwarts-Schnee
 - [Fakt] 17:21 – Theddy Baujahr 88, kennt weder Herr der Ringe noch Harry Potter; Adam hat als kleiner Junge Mila Superstar geguckt.
 - [Fakt] 18:20 – Zitat von Monte „Frauen sind wie Hunde“ wird diskutiert – Adams Schluss: „alle Frauen mit Möpsen, ihr seid wirklich toll“ (Wortspiel).
 
-## Auf der LAN mit TANZVERBOT und quitelola_ | Dreamhack Folge 3 (j-thOAKXj7Y, 2023-01-14, video)
+## Auf der LAN mit TANZVERBOT und quitelola_ | Dreamhack Folge 3 (j-thOAKXj7Y, Stream 2022-12-18, hochgeladen 2023-01-14, video)
 https://youtu.be/j-thOAKXj7Y
 Kurzinhalt: DreamHack Hannover, Teil 3: Adams Meet & Greet mit 0-€-Scheinen, Geschenke (Pikachu-Tasse), Spatz in der Toilette, Rückkehr zu Tanzverbot/quitelola in der LAN-Reihe, Hindernislauf, Gummibärchen-Diebin Theddy, Stammzellspende-Stand und Gespräch mit Moderator-Legende Knochen.
 - [Gag] 0:00 – Meet & Greet: „entschuldigt bitte, wenn ich nicht so viele Fans habe“ – ironisch: „im Stich gelassen von der Management-Gruppe, totaler Fehler zu denken, dass die Zahl der Securitys ausreicht“.
@@ -475,7 +475,7 @@ Kurzinhalt: DreamHack Hannover, Teil 3: Adams Meet & Greet mit 0-€-Scheinen, G
 - [Fakt] 19:17 – Stand zur Stammzellspende-Typisierung (Speichelprobe) – Adam wirbt: „Leute sollen sich gefälligst typisieren lassen, es kann Leben retten“. [kein Gag – Gesundheit]
 - [Person] 19:57 – Knochen (Event-Moderator, „Legende“), hat nach 20 Jahren das Mikro an den Nagel gehängt, organisiert jetzt hinter den Kulissen; erstes Event mit 70.000 Besuchern.
 
-## Rosin bricht Sendung vorzeitig ab! Betreiber erzählen wie es wirklich war (c75Xdy4OaVI, 2023-01-17, video)
+## Rosin bricht Sendung vorzeitig ab! Betreiber erzählen wie es wirklich war (c75Xdy4OaVI, Stream 2023-01-08, hochgeladen 2023-01-17, video)
 https://youtu.be/c75Xdy4OaVI
 Kurzinhalt: Adam reagiert auf eine abgebrochene „Rosins Restaurants“-Folge und besucht am Sonntag das Gasthaus Schütz in Oberkleen (Hessen). Die Wirte Hartmut und Verena erzählen ausführlich, wie Dreh und Darstellung abliefen; Adam isst Pizza und hausgemachte Nudeln.
 - [Fakt] 0:00 – Format: Adam schaut TV-Sendungen und besucht danach den gezeigten Ort („wir gucken gleich, ob der Laden noch existiert, wenn ja, besuche ich ihn am Sonntag“).
@@ -497,7 +497,7 @@ Kurzinhalt: Adam reagiert auf eine abgebrochene „Rosins Restaurants“-Folge u
 - [Fakt] 33:53 – Gutscheincode-Frage: „heute mal nicht“.
 - [Idee] „Adam besucht den TV-Ort“ als Spielrubrik (Ort aus Fernsehen anfahren).
 
-## ÄLTESTER MCDONALDS der Welt mit paulripke | SkylineTV Classics (8JEVx0MEb7U, 2023-01-22, video)
+## ÄLTESTER MCDONALDS der Welt mit paulripke | SkylineTV Classics (8JEVx0MEb7U, Stream 2022-01-07, hochgeladen 2023-01-22, video)
 https://youtu.be/8JEVx0MEb7U
 Kurzinhalt: „SkylineTV Classics“ aus Los Angeles: Adam besucht den Fotografen Paul Ripke in dessen Showroom (Marke „Paris“), Paul moderiert kurz, Leute mit Spiegelfenster werden reingebeten; dann fährt Adam mit Pauls Auto zum ältesten noch betriebenen McDonald's der Welt (Downey, 1953).
 - [Fakt] 0:02 – Adam bei Paul Ripke: „Kaffee trinke ich halt nicht. Hast du Tee oder Kakao oder sowas?“ (Adam trinkt keinen Kaffee) – Paul (offenbar): „Immer wenn ich Kakao trinke, bin ich zwölf.“
@@ -513,7 +513,7 @@ Kurzinhalt: „SkylineTV Classics“ aus Los Angeles: Adam besucht den Fotografe
 - [Gag] 13:19 – Adam klaut versehentlich einer Frau den Strohhalm: „wirklich aggressiv, wenn ich Hunger habe“.
 - [Fakt] 14:32 – Adam erinnert sich an das 90er-McDonald's-Logo seiner Jugend.
 
-## Streamer Treffen mit Milschbaum, Chefstrobel, Rumathra, JenNyan, Katazuri uvm (obavHVQ5ZEM, 2023-01-26, video)
+## Streamer Treffen mit Milschbaum, Chefstrobel, Rumathra, JenNyan, Katazuri uvm (obavHVQ5ZEM, Stream 2023-01-14, hochgeladen 2023-01-26, video)
 https://youtu.be/obavHVQ5ZEM
 Kurzinhalt: Experience-Event in Berlin mit Streamer-„Käfigen“ (Glas-Streaming-Boxen): Adam trifft Milschbaum, Rumathra, Chefstrobel, JenNyan, Katazuri, Theddy u. a., verhandelt live einen Bällebad-Deal, fährt Rennsimulator und spielt Fall Guys.
 - [Ort] 0:00 – „Experience“ in Berlin, Streamer-Käfige mit Glasscheiben („ich habe das Gefühl, ich bin im Zoo, die Leute können mir Leckerchen zuwerfen“ – 13:47).
@@ -536,7 +536,7 @@ Kurzinhalt: Experience-Event in Berlin mit Streamer-„Käfigen“ (Glas-Streami
 - [Gag] 20:06 – Adam spricht in einer Parodie-Synchronstimme („Jo Mann Alter, was geht?“).
 - [Fakt] 21:21 – Gesprächspartner: „du bist ganz schön auf dem Boden geblieben“; Abschluss-Aufruf: „Folgt alle Adam … auf jeder Social-Media-Seite, sei es Insta, Twitch, Twitter … liken nicht vergessen“.
 
-## Nichts für schwache Nerven! Disgusting Food Museum in Berlin (ii1TtV0GLmY, 2023-01-30, video)
+## Nichts für schwache Nerven! Disgusting Food Museum in Berlin (ii1TtV0GLmY, Stream 2022-09-20, hochgeladen 2023-01-30, video)
 https://youtu.be/ii1TtV0GLmY
 Kurzinhalt: Adam besucht das Disgusting Food Museum in Berlin, liest Exponate vor (Mäusewein, Balut, Casu Marzu, Milbenkäse, Kiviak, Hákarl, Durian …), riecht an Käse und Durian und probiert Insekten, Marmite, gefrorene Durian, Gemüsesaft und Biber-Likör.
 - [Gag] 0:00 – Begrüßung: „Hey, hier ist SkylineTV LIVE, schön, dass ihr da seid.“
@@ -561,7 +561,7 @@ Kurzinhalt: Adam besucht das Disgusting Food Museum in Berlin, liest Exponate vo
 - [Fakt] 23:20 – Verabschiedung: „danke, dass wir da sein durften, war sehr widerlich, vielen Dank, bis dann, tschüss“.
 - [Idee] Ekel-Museum als Weltobjekt; Durian als „Stinkbombe“-Item im Tesla.
 
-## Männlichkeit durch Schärfe?! Auf dem Currywurstfestival Neuwied! (uy5tdNgHiFw, 2023-02-05, video)
+## Männlichkeit durch Schärfe?! Auf dem Currywurstfestival Neuwied! (uy5tdNgHiFw, Stream 2023-01-28, hochgeladen 2023-02-05, video)
 https://youtu.be/uy5tdNgHiFw
 Kurzinhalt: Currywurstfestival in Neuwied: Adam (Vegetarier) probiert vegane Gemüse-Gulasch-Pommes, zeigt Tannenbaumwerfen, leidet unter Schärfe, begleitet zwei Männer bei einer Scharf-Mutprobe und spricht mit dem Stadtmarketing über weitere Feste.
 - [Gag] 0:00 – „Herzlich willkommen zu SkylineTV LIVE heute vom Currywurstfestival“.
@@ -585,7 +585,7 @@ Kurzinhalt: Currywurstfestival in Neuwied: Adam (Vegetarier) probiert vegane Gem
 - [Gag] 11:46 – Adam will beim Neuwieder Schokoladenfest einen eigenen Stand aufmachen. Seine Ware: übrige Gratis-Schokolade aus der ersten Klasse (offenbar im ICE, dank Bonuspunkten) mit der Aufschrift „Lieblingskunde“. „Aber sie geben sie jedem. Also es ist anscheinend jeder ein Lieblingskunde.“ Verkaufen will er sie am Tapeziertisch. Das Stadtmarketing verlangt eine Bewerbung mit Konzept. „Ist Bestechung möglich?“ – „Nein.“
 - [Gag] 12:47 – Adam spielt vor einem Baumarkt-Mitarbeiter den Bastler: „Chat, könnt ihr mir ganz schnell Begriffe liefern, damit ich kompetent wirke.“ Er prahlt mit 15er-Nuss, Lufthaken und Hunderter-Muffe. Der Mitarbeiter: „Ich bin eher vom Garten.“ … „Einen Zaun kann ich empfehlen.“ Adam: „Ich habe das Gefühl, die Konversation läuft halt wirklich auch.“
 
-## NERD aus "Beauty & the Nerd" INTERVIEWED! (Pro7) Cosplay Messe Mag C in Erfurt | Folge 1 (TRqT3vSdwxg, 2023-02-12, video)
+## NERD aus "Beauty & the Nerd" INTERVIEWED! (Pro7) Cosplay Messe Mag C in Erfurt | Folge 1 (TRqT3vSdwxg, Stream 2023-02-05, hochgeladen 2023-02-12, video)
 https://youtu.be/TRqT3vSdwxg
 Kurzinhalt: Cosplay-Convention MAG-C in Erfurt: Retro-Konsolen, Maid-/Butler-Café, Cosplayer mit Bestatter-Beruf, Interview mit einem früheren „Beauty & the Nerd“-Kandidaten über TV-Darstellung.
 - [Ort] 0:00 – MAG-C Erfurt („ich bin auf der Mag-C in Erfurt, let's go, schön, dass ihr da seid“).
@@ -603,7 +603,7 @@ Kurzinhalt: Cosplay-Convention MAG-C in Erfurt: Retro-Konsolen, Maid-/Butler-Caf
 - [Gag] 12:50 – Quiz um Sammelkarten: „Was bedeutet der Name Hu Tao?“ Adam liest die Antworten aus dem Chat vor: „Wurstwasser, Scam, Betrug“, „Kreissparkasse“, „Frank Rosin“. „Kann man nicht einmal mit euch ein Spiel spielen?“ Am Ende hat doch noch jemand recht: „Walnuss.“
 - [Fakt] 13:46 – Kandidat beschenkt Leute, weil er als Kind viel geschenkt bekommen habe; Adam nennt ihn „barmherziger Samariter“.
 
-## Versteckspiel mit Milschbaum & viel zu lachen - Cosplay Messe Mag-C! | Folge 2 (C3MIGmoTVtY, 2023-02-15, video)
+## Versteckspiel mit Milschbaum & viel zu lachen - Cosplay Messe Mag-C! | Folge 2 (C3MIGmoTVtY, Stream 2023-02-05, hochgeladen 2023-02-15, video)
 https://youtu.be/C3MIGmoTVtY
 Kurzinhalt: MAG-C Erfurt, Teil 2 mit Milschbaum, Panikfee und HalloAlexa: ungewolltes Versteckspiel mit Milschbaum, Mystery-Tüte an einen Genshin-Impact-Fan verschenkt, Überkopf-Fahrgeschäft, Zeichnerin in der Creator-Area.
 - [Gag] 0:00 – Streamerin mit „Rolle“ (Klopapier-/Requisitenrolle): „ich nenne dich ab sofort die mit der nervigen Rolle“.
@@ -619,7 +619,7 @@ Kurzinhalt: MAG-C Erfurt, Teil 2 mit Milschbaum, Panikfee und HalloAlexa: ungewo
 - [Fakt] 10:46 – „das ist glutenfrei, dann ist es seriös“.
 - [Ort] 12:24 – Creator-Area mit Zeichnerinnen; Adam verschenkt ein dort gekauftes Bild weiter; „du bist der Main Character deiner eigenen Story“.
 
-## Ich nehme einmal alles! Der Chat entscheidet was ich kaufe (11-kviu62hQ, 2023-02-20, video)
+## Ich nehme einmal alles! Der Chat entscheidet was ich kaufe (11-kviu62hQ, Stream 2023-02-12, hochgeladen 2023-02-20, video)
 https://youtu.be/11-kviu62hQ
 Kurzinhalt: Haus-und-Garten-Messe im Osten Deutschlands (Region Leipzig), wo Adam am nächsten Tag eine Fläche für sein Bällebad besichtigen will; der Chat spendet ständig und Adam kauft dafür Dinge (Kronkorken-Sammlung u. a.), sucht verzweifelt eine Powerbank.
 - [Gag] 0:00 – „Party People, herzlich willkommen, schön, dass ihr dabei seid … kleiner Nachmittag im wunderschönen Osten von Deutschland“.
@@ -645,7 +645,7 @@ Kurzinhalt: Haus-und-Garten-Messe im Osten Deutschlands (Region Leipzig), wo Ada
 - [Gag] 20:27 – Beim Vorlesen der Kronkorken-Sorten rutscht jemandem ein peinlicher Versprecher heraus. Adam: „immer so schön, wenn ich in den Osten Deutschlands fahre und versuche, keine Stereotype abzubilden, und dann machen das die Ostdeutschen selbst“. [kein Gag]
 - [Fakt] 20:58 – „ich bin Vegetarier“; will sich beim Schlachter entschuldigen, dass er dessen Fleisch nicht gezeigt hat.
 
-## ESKALATION beim Kölner KARNEVAL! Zwischen Feierwut, Kultur & Politik (pCal9GzbbYg, 2023-02-22, video)
+## ESKALATION beim Kölner KARNEVAL! Zwischen Feierwut, Kultur & Politik (pCal9GzbbYg, Stream 2023-02-19, hochgeladen 2023-02-22, video)
 https://youtu.be/pCal9GzbbYg
 Kurzinhalt: Karnevalssonntag in Köln, Schull- und Veedelszöch: Adam (Norddeutscher) wird mit Kamelle, Blumen und Popcorn überhäuft, läuft spontan mit einer Gruppe mit, wirft selbst Kamelle, interviewt Gruppen und zählt seine Ausbeute im Karton auf.
 - [Gag] 0:00 – „Party People, hallo, herzlich willkommen vom Kölner Karneval … als Norddeutscher habe ich Karneval immer noch nicht ganz verstanden“.

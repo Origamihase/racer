@@ -1,6 +1,6 @@
 # Befunde Paket 41
 
-## LIVE-Aufzeichnung | Augsburg | 4.5.17 | Regen und Donner (EX5z_mABKS4, 2017-05-04 live / hochgeladen 2017-05-05, Livestream-Aufzeichnung, 4:01:10)
+## LIVE-Aufzeichnung | Augsburg | 4.5.17 | Regen und Donner (EX5z_mABKS4, Stream 2017-05-04, hochgeladen 2017-05-05, Livestream-Aufzeichnung, 4:01:10)
 https://youtu.be/EX5z_mABKS4
 Kurzinhalt: Donnerstags-Stadtstream in Augsburg bei Gewitter und Dauerregen. Adam sitzt deshalb stundenlang im neu eröffneten vegan-vegetarischen "Café 13" in der Barfüßerstraße (Kresslesmühle), isst und trinkt, was der Chat vorschlägt, telefoniert per Skype mit Zuschauern und der Regie, stellt das Logo-Ergebnis, ein Satire-Instagram und ein neues Bietverfahren vor. Ohne Guide; das Equipment ist mit Klebeband improvisiert.
 

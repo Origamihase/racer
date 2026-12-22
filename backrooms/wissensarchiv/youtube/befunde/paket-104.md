@@ -1,6 +1,6 @@
 # Paket 104 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 34
 
-## Emskirchen | 6.7.17 | Aufzeichnung (YKOWUZebxEw, 2017-07-09, video)
+## Emskirchen | 6.7.17 | Aufzeichnung (YKOWUZebxEw, Stream 2017-07-06, hochgeladen 2017-07-09, video)
 https://youtu.be/YKOWUZebxEw
 - [Gag] 1:16:22 – Adam fragt am Frauenstammtisch nach den aktuellen Themen. Antwort: „Wer gestorben ist.“ Er hofft auf mehr: „Haben Sie noch was fröhlicheres?“ Fröhlicher wird es nur halb, als Nächstes geht es darum, wer aus dem Krankenhaus raus ist. (Whisper) [kein Gag]
 - [Gag] 1:18:08 – „Gibt es denn hier so ein paar Prominente auch in der Stadt?“ Die Damen sind sich sicher: „Prominente haben wir.“ Genannt werden dann lauter Leute aus dem Ort. Einem davon möchte Adam noch über den Weg laufen, und das ist leicht: „Der läuft immer mit dem Hund vorbei.“ (Whisper)
@@ -74,7 +74,7 @@ https://youtu.be/YKOWUZebxEw
 - [Gag] 4:00:51 – Höchstes Lob für Kameramann Jürgen: „Super gemacht. Vielen lieben Dank. Keine Beschwerden, keine Leute, die gesagt haben, ja, jetzt zoomen doch mal nicht so extrem.“ (Whisper)
 - [Gag] 4:03:45 – Adam dankt zum Schluss dem frisch getauften Barspender: „Und vielen lieben Dank nochmal an Papa Asterix oder Obelix?“ – „Opa.“ – „Opa Asterix.“ (Whisper)
 
-## Social-Eating-Bonusstream von vorletzten Sonntag mit !CF (wJGwctgE_lU, 2017-07-06, video)
+## Social-Eating-Bonusstream von vorletzten Sonntag mit !CF (wJGwctgE_lU, Stream 2017-06-18, hochgeladen 2017-07-06, video)
 https://youtu.be/wJGwctgE_lU
 - [Gag] 0:47 – Offenbar CF erklärt das Social Eating mit hochgedrehtem Mikro: „Leute benutzen das tatsächlich, um einzuschlafen. Ich benutze das, um teilweise meinen Magen zu entleeren.“ (Whisper)
 - [Gag] 1:11 – Vor dem Wettessen haben beide schon eine Ausrede parat: Dem einen ist der Magen nicht ganz geheuer, der andere „kann mittags eigentlich gar nichts essen, auch morgens nichts“. Dann geht es los: „nachdem wir uns dann beide um Ausreden gedrückt haben, um hier bloß nicht peinlich rauszugehen, können wir das Ganze dann starten.“ (Whisper)

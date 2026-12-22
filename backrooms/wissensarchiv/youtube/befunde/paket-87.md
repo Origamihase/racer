@@ -1,6 +1,6 @@
 # Paket 87 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 18
 
-## Im EINKAUFSZENTRUM ein EIGENES BÄLLEBAD für Zuschauer ERFÖFFNET! 😂🤣 ADAMS BÄLLEBAD (0V_p1Y-0-hQ, 2024-05-01, video)
+## Im EINKAUFSZENTRUM ein EIGENES BÄLLEBAD für Zuschauer ERFÖFFNET! 😂🤣 ADAMS BÄLLEBAD (0V_p1Y-0-hQ, Stream 2023-03-29/04-04, hochgeladen 2024-05-01, video)
 https://youtu.be/0V_p1Y-0-hQ
 - [Gag] 9:36 – Adams Rettung vor dem Piranha im Bällebad geht schief, der „Bällemeister“ geht selbst mit unter: „Das Problem ist, jetzt versinkt ihr mich. Wir brauchen einen weiteren Bällemeister.“ Danach die Manöverkritik: „Gibt es rein prinzipiell Optimierungspotenzial?“ – „Ich fand es eigentlich ganz okay.“ (Whisper)
 - [Fakt] 9:58 – Die eigene Kasse am Bällebad erfüllt Adam einen Kindheitswunsch, „ein bisschen der Traum eines Kaufmannsladens“: „Ich darf kassieren, ich hab mein eigenes Kassensystem und so.“ (Whisper)
@@ -17,7 +17,7 @@ https://youtu.be/0V_p1Y-0-hQ
 - [Gag] 28:46 – Ein Besucher darf sich statt eines Tanzes mit Adam etwas anderes wünschen und nimmt einen Witz. Adam: „Shit! Seit wann wünschen sich Menschen Nieten?“ Als nach der Pointe nur ein „Warum?“ kommt: „Du hast dir das gewünscht, nicht ich. Was soll jetzt dieses Sarkastische?“ (Whisper)
 - [Gag] 29:39 – Beim Abspann fällt Adam nichts ein („Matthias, ich wusste nicht, was ich sagen soll“), also will er mehrere drehen: „wir haben heute noch genug Zeit, um noch ein paar andere YouTube-Abspanne zu drehen“. Offenbar soll dann genau so einer ins Video: „Die nimmst du? Mach das nicht.“ (Whisper)
 
-## BACKSTAGE bei den STARS der 9/16 AWARDS! Twenty4Tim, Knossi, Jeremy Fragrance uvm. (p7tEgGT_PJ0, 2024-05-10, video)
+## BACKSTAGE bei den STARS der 9/16 AWARDS! Twenty4Tim, Knossi, Jeremy Fragrance uvm. (p7tEgGT_PJ0, Stream 2024-05-06, hochgeladen 2024-05-10, video)
 https://youtu.be/p7tEgGT_PJ0
 - [Gag] 0:22 – Knossi soll gleich eine Laudatio halten, Adam coacht ihn für das junge Publikum: „Es ist ja Generation TikTok. Du musst in Jumpcuts reden.“ Dazu solle er sich „einfach so willkürlich einfach so von A nach B bewegen“. (Whisper)
 - [Person] 0:31 – Knossi bereitet Reden grundsätzlich nicht vor, Aufschreiben und Ablesen lehnt er ab: „Das mach ich nicht. Ich muss spontan hoch, muss sagen, zack, boom, ihr seid die Quintessenz.“ (Whisper)
@@ -38,7 +38,7 @@ https://youtu.be/p7tEgGT_PJ0
 - [Person] 20:19 – Dannys Wunsch für Adam: „Ich hoffe, dass du selbst als 60-jähriger Rentner noch mit deinem Mikrofon über die Welt läufst und uns diese schöne Welt zeigst.“ (Whisper) [kein Gag]
 - [Gag] 21:11 – Danny übergibt Adam vor der ganzen Warteschlange das Wort, Adam bedankt sich artig fürs Zuhören: „Also ich meine, ihr müsst ja, ihr seid ja gezwungen.“ (Whisper)
 
-## Wilde Boots Action beim Hafengeburtstag in Hamburg! 😎 (rLplHgzMCDk, 2024-05-14, video)
+## Wilde Boots Action beim Hafengeburtstag in Hamburg! 😎 (rLplHgzMCDk, Stream 2024-05-11, hochgeladen 2024-05-14, video)
 https://youtu.be/rLplHgzMCDk
 - [Gag] 0:39 – Muttertagsgedicht aus dem Stegreif: „Annikas Mutter, heute ist dein Tag. Deswegen feiern wir den Muttertag, weil sie ihre Mutter so mag.“ Als Geschenk reiche das, denn: „Die Leute freuen sich über Selbstgebasteltes.“ (Whisper)
 - [Gag] 3:51 – Vor den Lederarmbändern auf dem Hafengeburtstag stellt Adam fest: „Der einzige Stand jetzt hier in der Reihe, die keine vegane Alternative dazu haben.“ (Whisper)
@@ -55,7 +55,7 @@ https://youtu.be/rLplHgzMCDk
 - [Gag] 12:00 – Mitten in der Naturdoku-Parodie erklärt Adam seine eigene Sprecherstimme: „Meine Dokumentarstimme klingt stets gequält, doch hat den Hintergrund, eine Seriosität und trotzdem auch Faszination auszustrahlen. Die Schiffe sind nur vermeintlich kurz vorm Kentern.“ (Whisper)
 - [Person] 12:24 – Ein Unbekannter, „ein random Guy mittleren Alters“, nimmt Kameramann Flo an den Schultern und schiebt ihn durch die Menge nach vorn zum Schlepper-Ballett. Adam: „Irgendwie Robin Hood ein bisschen älter oder was?“ (Whisper)
 
-## Bücher = die krasseren Schmuddelfilme?!😅Buchmesse gar nicht so Unschuldig wie man denkt! 😂 (m6b4QakM_kM, 2024-05-18, video)
+## Bücher = die krasseren Schmuddelfilme?!😅Buchmesse gar nicht so Unschuldig wie man denkt! 😂 (m6b4QakM_kM, Stream 2024-03-24, hochgeladen 2024-05-18, video)
 https://youtu.be/m6b4QakM_kM
 - [Person] 0:10 – Ein Cosplayer, der Adam schon einmal im Stream begegnet ist, meldet sich zurück: „Letztes Mal war ich Ken. Heute bin ich Alex von Bibi und Tina.“ (Whisper)
 - [Gag] 0:35 – Adams These: Alte Kinderhörspiele haben uns alle versaut. Als Beweis ist offenbar ein Hörspiel-Dialog hineingeschnitten: „Ich hab mich hier nur verkrochen, damit niemand meinen Schwanz sieht.“ … „Max, jeder Schwanz ist auf seine Weise hervorragend.“ (Whisper) [kein Gag]
@@ -87,7 +87,7 @@ https://youtu.be/m6b4QakM_kM
 - [Gag] 26:07 – Abschiedswortspiel am Geister-Stand „Boo“: „Einen habe ich noch. Und zwar hat es mich gefreut, euch zu treffen auf der Buchmesse.“ (offenbar mit gedehntem „Boo“). Die Betreiberin kontert, danke, dass er bei ihrer „Boo“ war. (Whisper)
 - [Gag] 26:29 – Adam steht auf der Messe offenbar vor einem wilden Haufen Kartons und rätselt, wie so etwas entsteht: „Irgendjemand hat ja gedacht, ja, okay, jetzt stelle ich da einen Karton ab. Und die anderen dachten sich, ja, wenn der das gemacht hat, ist das doch auch in Ordnung.“ (Whisper)
 
-## Ich GEHE UNTER die 'ULTRAS'! 😁⚽ 1. Bundesliga AUFSTIEGSFEIER Holstein Kiel (AtOnP6baL8c, 2024-05-23, video)
+## Ich GEHE UNTER die 'ULTRAS'! 😁⚽ 1. Bundesliga AUFSTIEGSFEIER Holstein Kiel (AtOnP6baL8c, Stream 2024-05-20, hochgeladen 2024-05-23, video)
 https://youtu.be/AtOnP6baL8c
 - [Gag] 0:10 – Adam begrüßt auf der Aufstiegsfeier euphorisch den „ersten großen Fan“, zurück kommt offenbar nur ein knappes „Hi!“. Adam entschuldigt ihn: „Das ist halt Norddeutschland. Wo wir erstmal ein bisschen reinkommen und dann kann man gemeinsam feiern.“ (Whisper)
 - [Gag] 0:32 – Der Kieler Rathausplatz ist voll, angeblich kommt man hintenrum am Standesamt noch hinein. Adam: „Bin bei jemandem auch schon über das Standesamt reingekommen, aber das ist ne andere Geschichte.“ (Whisper)
@@ -106,7 +106,7 @@ https://youtu.be/AtOnP6baL8c
 - [Ort] 17:34 – Adam sucht den „etepetete“-Stadtteil von Kiel, in dem Bundesligaspieler wohnen könnten, und bekommt Düsternbrook genannt. (Whisper)
 - [Gag] 18:02 – Zum Schluss der Kieler Aufstiegsfeier rührt offenbar „Streamsniperin“ Lola die Werbetrommel für Adam: „Alle abonnieren! Es gibt auch total viele Leute, die einfach nicht followen.“ Ihr Urteil über solche Zuschauer: „Voll komisch. Minus Aura.“ (Whisper)
 
-## Schlagerparty oder Singlebörse?! 😂 Der Schlagermove 2024 - LIVE TINDER in Hamburg! (t1fI5VnsV1s, 2024-06-01, video)
+## Schlagerparty oder Singlebörse?! 😂 Der Schlagermove 2024 - LIVE TINDER in Hamburg! (t1fI5VnsV1s, Stream 2024-05-25, hochgeladen 2024-06-01, video)
 https://youtu.be/t1fI5VnsV1s
 - [Fakt] 0:07 – Adam ist zum allerersten Mal beim Schlagermove und erklärt ihn so: „Erstmal natürlich ein großes Besäufnis, völlig klar.“ Dazu viele Wagen mit eigener Musik, „die sich am Ende dann so überlagert, dass man sehr viel Musik gleichzeitig hört“. (Whisper)
 - [Gag] 2:11 – Die Single-Frau mit eigenem Deichzugang bekommt von Adam ein ortskundiges Kompliment: „Also, wenn es einen Mann verdient hat, dich zu bekommen, dann muss er alle Deiche absuchen.“ Sie verlangt: „Und nicht schneiden. … Ich bin original.“ – „Okay, das ist gut, weil wir sind live.“ (Whisper)
@@ -122,7 +122,7 @@ https://youtu.be/t1fI5VnsV1s
 - [Gag] 16:27 – Ein Mann mit zwei Sonnenbrillen hat die eine jemandem „abgezogen“, angeblich ein Tausch gegen einen Schluck zu trinken. Das wird sofort juristisch geadelt: „Eine eingewilligte Übergabe laut §332 BGB.“ Adam: „Ich vermute, für diese Transaktion bekommst du 5 Sterne.“ (Whisper)
 - [Gag] 16:54 – Der letzte Gesprächspartner beim Schlagermove fragt: „Wen wollt ihr heute noch interviewen?“ Adam: „Ich glaube, heute ist keiner mehr dran. Du warst der Letzte.“ (Whisper)
 
-## STREETFOOD TESTEN - in MEXIKO! Besuch eines riesigen MARKTES & eines Dino Parks! (qiWidVrKN8c, 2024-06-17, video)
+## STREETFOOD TESTEN - in MEXIKO! Besuch eines riesigen MARKTES & eines Dino Parks! (qiWidVrKN8c, Stream 2024-06-07, hochgeladen 2024-06-17, video)
 https://youtu.be/qiWidVrKN8c
 - [Gag] 0:04 – Der Mexiko-Stream beginnt mit gespielter Überraschung: „Hey Annika! Was machst du denn in Mexiko?“ – „Das ist ein Zufall, dass wir uns hier über den Weg laufen.“ (Whisper)
 - [Gag] 2:35 – In Monterrey fährt ein endlos langer Lastwagen vorbei. Adam: „Einfach so 100 Meter?“ … „Muss der nicht in seinem Leben mal abbiegen?“ (Whisper)
@@ -145,7 +145,7 @@ https://youtu.be/qiWidVrKN8c
 - [Gag] 22:05 – Am Streetfood-Stand in Monterrey steht offenbar „Nopal“ (Kaktus) auf der Karte. Adam übersetzt: „No Paul heißt in dem Fall kein Paypal.“ (Whisper)
 - [Gag] 23:05 – Beim Streetfood-Test meldet Adam „meine Hose versaut“, kurz darauf passiert offenbar noch ein Malheur. Seine Entschuldigung am Stand: „Verdammte Scheiße. Sorry, wir sind Touristen.“ (Whisper)
 
-## Auf der FANMEILE ⚽ mit ViscaBarca, IamTabak & Isa (3H5WEmxqjsU, 2024-06-22, video)
+## Auf der FANMEILE ⚽ mit ViscaBarca, IamTabak & Isa (3H5WEmxqjsU, Stream 2024-06-14, hochgeladen 2024-06-22, video)
 https://youtu.be/3H5WEmxqjsU
 - [Fakt] 1:01 – Adam ist neidisch auf den offenbar rundum bemalten EM-Bus seiner Fußball-Kollegen: „Hey, das ist übel cool. Ich will auch sowas, warum haben wir sowas nicht?“ (Whisper)
 - [Gag] 1:26 – Schottische Fans tippen vor dem EM-Eröffnungsspiel: Einer entschuldigt sich höflich („I'm sorry for that, but three to one for us“), ein anderer traut offenbar Deutschland fünf Tore zu, aber: „We're here to have fun. No Scotland, no party.“ (Whisper)
@@ -163,7 +163,7 @@ https://youtu.be/3H5WEmxqjsU
 - [Gag] 18:50 – Nach dem Rechenchaos um halbe Crêpes: „Das Schlimme ist, Adam wusste genau, was der Fehler war.“ – „Ja, und? Deine Mutter wusste auch, was damals der Fehler war.“ (Whisper)
 - [Gag] 19:02 – Adam will den Crêpe-Test als ASMR vertonen, mit zartem Teig und zart schmelzender Nutella, korrigiert dann aber sachlich: „Also eine Schokocreme mit Palmöl.“ (Whisper)
 
-## Sie haben EIN LEBEN GERETTET an diesem Tag! Trikot mit ALLEN UNTERSCHRIFTEN VERSCHENKT! (WKf7t7L58ug, 2024-06-26, video)
+## Sie haben EIN LEBEN GERETTET an diesem Tag! Trikot mit ALLEN UNTERSCHRIFTEN VERSCHENKT! (WKf7t7L58ug, Stream 2024-06-15, hochgeladen 2024-06-26, video)
 https://youtu.be/WKf7t7L58ug
 - [Gag] 0:36 – Einer aus Adams EM-Runde sammelt Fußballkarten mit Unterschriften und will die Kringel auf dem DFB-Trikot erkennen: „Ich glaube, das könnte Thomas Müller sein.“ Sein Erkennungsmerkmal: „Thomas Müller hat so eine faule Unterschrift.“ (Whisper)
 - [Gag] 1:34 – Isa schätzt Adam ein: „Ich glaube, du bist so ein extremer Perfektionist, oder? So ein richtiger Hustler hinter den Kulissen.“ Adam: „Außer im Bett, da lasse ich mich gehen.“ (Whisper) [kein Gag]
@@ -184,7 +184,7 @@ https://youtu.be/WKf7t7L58ug
 - [Gag] 20:00 – Isa über ihren Hund: richtig dumm, aber irgendwie schlau, „Also irgendwie so wie ich. Dumm und schlau gleichzeitig.“ Adam: „Ich merke nur eine Seite von dir.“ Auf ihren Protest: „Ich merke nur die Schlaue.“ (Whisper)
 - [Gag] 21:26 – Isa erklärt, woher der Glaube an Meerjungfrauen kommt (Seeleute und Robben), sie meint, aus einer Reportage. Der Chat widerspricht: „das ist von How I Met Your Mother“. Kurz danach muss sie zugeben: „Die Theorie ist aus How I Met Your Mother. Tschüss.“ (Whisper)
 
-## SCHLIMMER als GLÜCKSSPIEL! 😂 LUCKY BAG für 600€ ENTDECKT 😵‍💫 DOKOMI 2024 (j9L6xqmoIOM, 2024-07-08, video)
+## SCHLIMMER als GLÜCKSSPIEL! 😂 LUCKY BAG für 600€ ENTDECKT 😵‍💫 DOKOMI 2024 (j9L6xqmoIOM, Stream 2024-06-28, hochgeladen 2024-07-08, video)
 https://youtu.be/j9L6xqmoIOM
 - [Person] 0:47 – Am Vorabend der DoKomi trifft Adam Aussteller auf einer leeren Fläche, ohne Tische, Stühle und Stromkasten: „Bei uns fehlt gerade noch alles. … Wir wurden scheinbar einfach vergessen.“ (Whisper)
 - [Gag] 1:10 – Adam erfährt, dass die VTuber-Box auf der DoKomi geschlossen ist, weil manche nicht erkannt werden wollen. Als offenbar gleich darauf jemand ins Bild gerät: „Oh, und die wollte jetzt gerade nicht erkannt werden, sozusagen?“ (Whisper)
@@ -210,7 +210,7 @@ https://youtu.be/j9L6xqmoIOM
 - [Gag] 22:20 – Adam möchte sein Geld den Ständen geben, die sich Mühe gegeben haben, doch das haben auf der DoKomi alle. Seine Logik: „Also suchen wir einen, der sich nicht gut vorbereitet hat.“ (Whisper)
 - [Gag] 23:10 – Eine Cosplayerin beschreibt ihre Spielfigur als süß, aber völlig hohl im Kopf. Wie schwer es sei, so jemanden zu spielen? „Wir sind gleich. Gleiche Gehirngröße.“ (Whisper)
 
-## Gefährlich & Dumm? 😱 Der intensivste Live-Stream meines Lebens! Stormchasing in den USA! (okAdoKcjzRI, 2024-07-29, video)
+## Gefährlich & Dumm? 😱 Der intensivste Live-Stream meines Lebens! Stormchasing in den USA! (okAdoKcjzRI, Stream 2024-07-15, hochgeladen 2024-07-29, video)
 https://youtu.be/okAdoKcjzRI
 - [Gag] 1:02 – Vor der Fahrt ins Unwetter wollen die zugeschalteten deutschen Unwetterjäger wissen: „Was für ein Versicherungspaket hast du noch gemacht?“ Adam weicht aus: „Ja, also ich möchte das anders beantworten vielleicht.“ Statt einer Police nennt er die Beschleunigung seines Mietwagens. (Whisper)
 - [Gag] 3:05 – Adams erste Naturgewalt auf der Sturmjagd ist die Waschanlage: „Hä, wieso regnet es rein? Sind die Fenster dicht?“ Kurz darauf ruft er nur noch: „Zu laut! Zu laut!“ (Whisper)
@@ -218,7 +218,7 @@ https://youtu.be/okAdoKcjzRI
 - [Gag] 11:57 – Im Unwetter ist eine Mülltonne umgefallen. Adam hat ein Herz für sie, bleibt aber im Mietwagen: „Ich würde sie ja echt gerne aufheben, aber dann komme ich so nass hier in dieses Auto rein, dass der Vermieter sich wahrscheinlich ärgert.“ (Whisper)
 - [Gag] 12:35 – Nach Stunden auf Sturmjagd steigt Adam offenbar kurz aus, um ein Hindernis auf der Straße zu prüfen, und meldet: „Da ist ja richtig Unwetter draußen. Das ist jetzt nur Gestrüpp, das habe ich verifiziert.“ (Whisper)
 
-## PARIS im AUSNAHMEZUSTAND! 😲 OLYMPIA ERÖFFNUNG 2024 🥳 (JPueL2uHDsg, 2024-07-31, video)
+## PARIS im AUSNAHMEZUSTAND! 😲 OLYMPIA ERÖFFNUNG 2024 🥳 (JPueL2uHDsg, Stream 2024-07-26, hochgeladen 2024-07-31, video)
 https://youtu.be/JPueL2uHDsg
 - [Gag] 0:36 – Kurz vor der Olympia-Eröffnung in Paris bestaunt Adam jemanden, der offenbar mit großer Kameraausrüstung unterwegs ist: „Krass, ist das schon Influencer oder ist das noch Reporter?“ (Whisper)
 - [Gag] 1:00 – Ein offenbar amerikanischer Besucher sucht über Adams Stream eine Eintrittskarte und sagt dafür live seine Telefonnummer auf, falls ein deutscher Zuschauer eine übrig hat. Adam: „Ja, das ist der Datenschutz der USA.“ (Whisper)
@@ -235,7 +235,7 @@ https://youtu.be/JPueL2uHDsg
 - [Gag] 16:37 – Flaggenraten vom Ufer aus: Adam tippt bei einem Boot auf Kroatien, der Chat korrigiert offenbar auf Serbien. „Okay, danke schön. Ihr habt besseren Zoom als ich.“ (Whisper)
 - [Gag] 16:55 – Fans aus einem Land, das nach ihren Worten nur zwei Athleten schickt (der Name ist nicht sicher zu verstehen): „wir haben nur zwei Athleten.“ Adam sieht es positiv: „Aber zumindest zwei?“ (offenbar auf Englisch) (Whisper)
 
-## Überleben im Schimmel-Dschungel: Ein Tag als Wohnungssanierer! 😷🔥 (Q80jzouIKCY, 2024-08-07, video)
+## Überleben im Schimmel-Dschungel: Ein Tag als Wohnungssanierer! 😷🔥 (Q80jzouIKCY, hochgeladen 2024-08-07, video)
 https://youtu.be/Q80jzouIKCY
 - [Gag] 0:02 – Praktikum bei einer Sanierungsfirma, Adam eröffnet mit einer doppeldeutigen Frage ans Publikum: „Gestattet mir folgende Frage. Habt ihr einen Schaden?“ Falls ja, könne er nach erfolgreichem Praktikum selbst helfen. (Whisper)
 - [Gag] 5:05 – Offenbar der Projektleiter der Sanierungsfirma erzählt, wie sich Kunden nach erledigtem Schaden verabschieden: „Hoffentlich sehe ich sie nie wieder.“ Seine Antwort: „Da sage ich immer, vielleicht mal beim Einkaufen wäre ja ganz schön.“ Drei Wochen später sei der Kunde dann wieder da. (Whisper)

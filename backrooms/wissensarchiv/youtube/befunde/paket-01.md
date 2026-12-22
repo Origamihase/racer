@@ -1,6 +1,6 @@
 # Befunde Paket 01
 
-## HAUTNAH im Geschehen: FLUGHAFEN Weeze | Folge 1/3 (1uHHNU0EECM, 2023-11-16, video)
+## HAUTNAH im Geschehen: FLUGHAFEN Weeze | Folge 1/3 (1uHHNU0EECM, Stream 2023-10-25, hochgeladen 2023-11-16, video)
 https://youtu.be/1uHHNU0EECM
 Kurzinhalt: Live-Doku vom Airport Weeze (Niederrhein, an der niederländischen Grenze): Adam begleitet Flugbetrieb, Vorfeld, Follow-me-Wagen, Landungen, Betankung, Flughafenfeuerwehr und Ambulift. Erste von drei Folgen, bei Regenwetter.
 - [Fakt] Beschreibung – Dreiteilige YouTube-Doku-Reihe aus einem Twitch-Livestream; Slogan „Du liebst SkylineTV? Dann liebe ich dich auch!“; Vergleich mit „NDR Dokus“.
@@ -45,7 +45,7 @@ Kurzinhalt: Live-Doku vom Airport Weeze (Niederrhein, an der niederländischen G
 - [Idee] Flughafen-Level/Weltobjekt: Follow-me-Wagen, der vor Mini Adam herfährt; Durchsage „Der Chat schlägt Alarm!“; Kerosin-Schnüffel-Minispiel; Marshaller mit Winkkellen als Ziellinie.
 - [Idee] Chatzeile „Hardcase oder Softcase?“ als Umfrage-Gag.
 
-## Gefahrenabwehr & Gepäckkontrolle am Flughafen Weeze | Folge 2/3 (ms02yf1GnKk, 2023-11-20, video)
+## Gefahrenabwehr & Gepäckkontrolle am Flughafen Weeze | Folge 2/3 (ms02yf1GnKk, Stream 2023-10-25, hochgeladen 2023-11-20, video)
 https://youtu.be/ms02yf1GnKk
 Kurzinhalt: Fortsetzung am Airport Weeze: Pushback im Schlepper, Gespräch mit der Luftaufsicht (Bezirksregierung), Tim vom Tower, Airline-Manager, Automatenrunde im Terminal, Stationmanager, Sicherheitskontrolle und Gepäckhalle.
 - [Gag] 0:00 – Adam im Pushback-Schlepper: „Adam, jetzt geht's an den Pusher“; „Let the Show begin“; knapp 100 Tonnen werden geschoben.
@@ -74,7 +74,7 @@ Kurzinhalt: Fortsetzung am Airport Weeze: Pushback im Schlepper, Gespräch mit d
 - [Fakt] 14:36 – Abspann: „Als VIP auf skylinetv.live genießt du Zugriff auf alle Stream-Aufzeichnungen der Vergangenheit“ (Werbeformel des Kanals).
 - [Idee] Durchsage „Chat ruhig, nicht schreien – wir pushen gerade ein Flugzeug“; Weltobjekt Greifautomat am Flughafen-Terminal („Automatenrunde“); Figur „Tim vom Tower“ als Parodie-Fluglotse.
 
-## Wir RASEN einem ABHEBENDEN FLUGZEUG HINTERHER?! Auf der Startbahn! | Flughafen Folge 3/3 (hb-kSsHUbiU, 2023-11-27, video)
+## Wir RASEN einem ABHEBENDEN FLUGZEUG HINTERHER?! Auf der Startbahn! | Flughafen Folge 3/3 (hb-kSsHUbiU, Stream 2023-10-25, hochgeladen 2023-11-27, video)
 https://youtu.be/hb-kSsHUbiU
 Kurzinhalt: Letzte Folge Airport Weeze: Bodenstrom und Solarparks, Blick ins Flugzeug-Gepäckfach, Runway-Check im Follow-me mit hochgedrehter Pistenbefeuerung, Hinterherfahren hinter einem startenden Flieger, danach Catering-Besuch.
 - [Person] 0:14 – Tim vom Tower bietet an, die Befeuerung hochzufahren; Michael fährt den Runway-Check; Mark vom Catering.
@@ -108,7 +108,7 @@ Kurzinhalt: Letzte Folge Airport Weeze: Bodenstrom und Solarparks, Blick ins Flu
 - [Gag] 20:08 – Nachricht ans Team: „bitte nicht zu sehr überziehen, Adam verpasst sonst den letzten Zug“ – Adam reist mit dem Zug ab. Verabschiedung „danke schön Leute, bis bald, macht's gut, tschüss“.
 - [Idee] Level „Runway-Check“: Pistenbefeuerung als Feuerwerk-Effekt, Mini Adam fährt einem startenden Flieger hinterher mit Gischt-Hindernis; Durchsage „Festhalten, es wird hubbelig!“; Spaß-Item „Globuli gegen Flugangst“ als Fake-Shop-Gag; Durchsage „Adam verpasst sonst den letzten Zug“.
 
-## Die Logistik hinter einem Eishockeyspiel! (Trymacs Boxevent war gestern hier) (BM5ZgRnkHRg, 2023-12-01, video)
+## Die Logistik hinter einem Eishockeyspiel! (Trymacs Boxevent war gestern hier) (BM5ZgRnkHRg, Stream 2023-11-26, hochgeladen 2023-12-01, video)
 https://youtu.be/BM5ZgRnkHRg
 Kurzinhalt: Adam schaut auf Einladung eines Zuschauers (Kai, Mitarbeiter) hinter die Kulissen der PSD Bank Dome/Arena Düsseldorf, einen Tag nach der „Great Fight Night“ (Boxevent von Trymacs mit Joyn); Eishockeyspiel Düsseldorfer EG gegen ERC Ingolstadt: Stadionregie, Ü-Wagen, Spieler, Eis, Kabine.
 - [Gag] Beschreibung – Begrüßung „Hallo Partypeople“ (fester Gruß in den Beschreibungen).
@@ -143,7 +143,7 @@ Kurzinhalt: Adam schaut auf Einladung eines Zuschauers (Kai, Mitarbeiter) hinter
 - [Fakt] – Catchphrase „Adam, der Erfinder von IRL“ (Selbstbezeichnung, taucht wieder auf).
 - [Idee] Durchsage im TV-Sprecher-Ton: „Adam, der Erfinder von IRL, macht sich auf den Weg … sehen Sie gleich nach der Werbung!“; Chatzeile „Funktioniert die Eismaschine oder ist die wie bei Fastfood?“; Weltobjekt Eisbahn mit Eismaschine als rutschige Strecke; Socken-Slide als Bewegungs-Gag.
 
-## Alle LOSE KAUFEN & die GEWINNE VERSCHENKEN – COMIC CON Dortmund! (Rk8wBt3yK2A, 2023-12-08, video)
+## Alle LOSE KAUFEN & die GEWINNE VERSCHENKEN – COMIC CON Dortmund! (Rk8wBt3yK2A, Stream 2023-12-02, hochgeladen 2023-12-08, video)
 https://youtu.be/Rk8wBt3yK2A
 Kurzinhalt: Adam auf der German Comic Con in Dortmund mit Knossi und Lea; Mystery Bags, Händlerhalle, Autogramm-Preise, Ghostbusters-Stand, Tombola einer Kinderhilfe-Organisation (70 Lose gekauft, Gewinne verschenkt), Chibi-Zeichnung, Dalek-Cosplayer.
 - [Gag] 0:00 – Begrüßung „Party People, herzlich willkommen, hier ist SkylineTV live auf der German Comic Con“.
@@ -183,7 +183,7 @@ Kurzinhalt: Adam auf der German Comic Con in Dortmund mit Knossi und Lea; Myster
 - [Fakt] Beschreibung – Adam nennt das „meine Tombolasucht“.
 - [Idee] Mechanik „Tombolasucht“: Mini Adam kauft Lose (2 € pro Los, jedes Los gewinnt) und wirft Gewinne als „Umsonst!“-Items in die Menge; Durchsage „Umsonst, umsonst, hier gibt's Sachen umsonst!“; Chat-Regel „Der Letzte muss den Karton nehmen“; Gag-Zeile „Kennt mich denn keiner? Perfekt.“; Mystery-Bag-Wertzähler als Mini-Spiel.
 
-## Der FREE FALL TOWER war noch DAS HARMLOSESTE | Nervenkitzel auf dem Lullusfest in Bad Hersfeld (GlUFEMIJ6Hs, 2023-12-16, video)
+## Der FREE FALL TOWER war noch DAS HARMLOSESTE | Nervenkitzel auf dem Lullusfest in Bad Hersfeld (GlUFEMIJ6Hs, Stream 2023-10-22, hochgeladen 2023-12-16, video)
 https://youtu.be/GlUFEMIJ6Hs
 Kurzinhalt: Adam auf dem Lullusfest in Bad Hersfeld (Hessen): Free-Fall-Tower (85 m, Power Tower), danach ein Überkopf-Fahrgeschäft (110 km/h, 4,3 g), Spiegelkabinett, Lebkuchenherz, Berliner. Viel Panik und Fluchen.
 - [Fakt] Beschreibung – Adam hat schon oft Achterbahn-Streams für andere realisiert (Montanablack, Trymacs, Chefstrobel, Heide Park) und macht es nun für den eigenen Kanal.
@@ -218,7 +218,7 @@ Kurzinhalt: Adam auf dem Lullusfest in Bad Hersfeld (Hessen): Free-Fall-Tower (8
 - [Person] 17:34 – Kind will seine Mutter grüßen; Adam fragt die Mutter (freundschaftlich) „Lust, mich kennenzulernen?“. [kein Gag – Privatperson]
 - [Idee] Kirmes-Level: Free-Fall-Tower als Sprung-Rampe, Spiegelkabinett-Labyrinth mit „Kopf gegen Scheibe“-Effekt; Durchsage „Das ist nur das Kleine!“; Durchsage „Ich streame mit 5G, ich darf nur 4G!“; Lebkuchenherz „Erfinder von IRL“ als Sammelobjekt; Chatzeile „Rotkäppchen, pack dein Handy weg!“.
 
-## 4:20 bei der POLIZEI auf der DREAMHACK 2023! LAN PARTY, GAMING & COSPLAY MESSE (gZIZq9Ia09I, 2023-12-22, video)
+## 4:20 bei der POLIZEI auf der DREAMHACK 2023! LAN PARTY, GAMING & COSPLAY MESSE (gZIZq9Ia09I, Stream 2023-12-16, hochgeladen 2023-12-22, video)
 https://youtu.be/gZIZq9Ia09I
 Kurzinhalt: Adam auf der DreamHack (Hannover-Messe) mit gesponsertem Rucksack und „Wie viel passt rein“-Challenge; Ü-Wagen und Regie der E-Sport-Produktion (CS, Tarkov), Gespräch mit norddeutscher Polizei (E-Streifenwagen, LKA-Cybercrime-Prävention), Cosplayer, 100-seitiger Würfel, Veranstalter, LAN-Bereich; am Ende Auspacken des Rucksacks.
 - [Fakt] 0:06 – Stream mit Sponsor (Rucksack-Marke „Captain & Son“, offenbar Kapten & Son); Challenge: wie viele Messekäufe passen in den Rucksack; Chat soll ihn stoppen, wenn er sich rausreden will. Adam kannte den Rucksack von der Fahrradtour von Trymacs. [kein Gag – echte Marke/Werbung]
@@ -250,12 +250,12 @@ Kurzinhalt: Adam auf der DreamHack (Hannover-Messe) mit gesponsertem Rucksack un
 - [Ort] 31:05 – Millennium-Falcon-Cockpit-Nachbau in Originalgröße (Erbauer aus Schweden: zwei Jahre lang jedes Wochenende, ungefähr 6.000 Stunden; Zusammenbau allein 1300 Stunden, Material fünfstellig); „damit die Leute sagen können: oh Adam, du bist aber klein“.
 - [Person] 32:04 – Beim Probesitzen im Falken-Cockpit spielt Adam offenbar ein Elternteil: „Anton guck dir das an krass oder doch krass ich bin ein Elternteil und diktiere dir die Meinung vor“.
 - [Gag] 32:19 – LAN-Bereich: „was gibt es geileres als in eine LAN reinzukommen mit riesen Kamerascheinwerfer und hier mal auch ein paar Leute aufzuwecken, die versehentlich mit dem Kopf auf die Tastatur aufgekommen sind“; Adam fragt nach LAN-Insidern zum Mitrufen („Helga“ o. ä.).
-- [Fakt] 33:44 – Offenbar erzählt Adam selbst von den Nachwirkungen seiner Zeit im Big-Brother-Container (Knossi-Edition, Ende November 2023): Nachts wach geworden, „so panisch meine Decke zugemacht, weil ich dachte, dass eine Kamera rein filmt“. Und das, „obwohl es nur zwei Tage waren“; über Leute mit 100 Tagen sagt er: „Die sind doch ein halbes Jahr kaputt.“
+- [Fakt] 33:44 – Offenbar erzählt Adam selbst von den Nachwirkungen seiner Zeit im Big-Brother-Container (Knossi-Edition, 12. bis 14.12.2023): Nachts wach geworden, „so panisch meine Decke zugemacht, weil ich dachte, dass eine Kamera rein filmt“. Und das, „obwohl es nur zwei Tage waren“; über Leute mit 100 Tagen sagt er: „Die sind doch ein halbes Jahr kaputt.“
 - [Gag] 34:15 – Rucksack-Auspacken: Naruto-Bag für 25 € für Kameramann Jonas, South-Park-Surprise-Bag („oh mein Gott, sie haben Kenny getötet“), Becher 25 €, Powerbank, 100-seitiger Würfel; „Dankeschön nochmal, dass wir die Anti-Hass-Challenge mitmachen konnten.“.
 - [Person] 34:45 – Jonas, „heutiger Kameramann“.
 - [Idee] Weltobjekt Polizei-Anhaltesignalgeber mit Lauftext („BITTE FOLGEN – SUSI LIEBT …“); Item „100-seitiger Würfel“ als Zufallsgenerator; Durchsage „Ich muss kurz ins Lager“ beim Geld-Holen; Minispiel „Wie viel passt in den Rucksack“; Gag-Item geschmolzener Schokoriegel.
 
-## ADAM in GEFAHR auf MADEIRA – Außerdem: WEIHNACHTSMARKT bei 30°C (gefühlt) | Funchal Madeira (aW3LTbZewEs, 2024-01-07, video)
+## ADAM in GEFAHR auf MADEIRA – Außerdem: WEIHNACHTSMARKT bei 30°C (gefühlt) | Funchal Madeira (aW3LTbZewEs, Stream 2023-12-31, hochgeladen 2024-01-07, video)
 https://youtu.be/aW3LTbZewEs
 Kurzinhalt: Adam in Funchal (Madeira): traditionelle Korbschlittenfahrt den Berg hinunter, Taxi, Weihnachtsmarkt mit handgemachten Sachen, Poncha, Ananas-Drink, Zuschauerin Julia hilft, kleiner Jahrmarkt, Park.
 - [Fakt] Beschreibung – „Insel von Unge, Reeved & Co.“ (Streamer-Kollegen, die auf Madeira leben/waren).
@@ -296,7 +296,7 @@ Kurzinhalt: Adam in Funchal (Madeira): traditionelle Korbschlittenfahrt den Berg
 - [Gag] 20:27 – Verabschiedung „liebe, liebe Leute, Schluss für heute, tschüss“.
 - [Idee] Brunnen-Rubrik „Doppelbrunnen – alles doppelt!“; Korbschlitten-Abfahrt als Bonuslevel mit Autos im Gegenverkehr; Durchsage „Der Lernprozess setzt immer erst ein, wenn es zu spät ist“; Item „Ananas-Drink“; Gag-Schild „Alimente an die Tiere zahlen“.
 
-## Verrückte Traditionen, Atemberaubende Natur & Sightseeing – Skandinavien Tour 2023 (XRwjv__9TuI, 2024-01-12, video)
+## Verrückte Traditionen, Atemberaubende Natur & Sightseeing – Skandinavien Tour 2023 (XRwjv__9TuI, Stream 2023-04-25/05-05, hochgeladen 2024-01-12, video)
 https://youtu.be/XRwjv__9TuI
 Kurzinhalt: Zusammenschnitt der Skandinavien-Tour mit dem Tesla: Halsskov/Storebælt, Kopenhagen, Göteborg, Stockholm, Fähre nach Helsinki, Turku, Oslo, Trondheim, Atlantikstraße und Fjorde (Geiranger), Bergen, Stavanger mit Zuschauer-Guide, Creator Makerspace. Adam reist allein; Running Gag „5-€-Spiel“.
 - [Ort] Kapitel – Halsskov, Kopenhagen, Göteborg, Stockholm, Helsinki, Oslo, Trondheim, Atlantikstraße & Fjorde, Bergen, Stavanger, Creator Makerspace.
@@ -377,7 +377,7 @@ Kurzinhalt: Zusammenschnitt der Skandinavien-Tour mit dem Tesla: Halsskov/Storeb
 - [Gag] 1:36:12 – Eisbaden im See: „scheiße, scheiße … das ist nicht mehr normal“; Wasser „so minus 2 °C“ (übertrieben).
 - [Gag] 1:37:12 – „Ich habe das erste Mal in Full HD auf offener See gestreamt.“; Tesla-Alarm auf der Fähre, per App ausgeschaltet.
 - [Fakt] 1:37:44 – Telefonat mit der Partnerin auf der Fähre. [kein Gag – privat]
-- [Person] 1:39:16 – Stavanger-Guide „Techmion“ (Zuschauer, Deutscher, lebt seit 12 Jahren dort mit Frau).
+- [Person] 1:39:16 – Stavanger-Guide „TechMission“ (Zuschauer, Deutscher, lebt seit 12 Jahren dort mit Frau).
 - [Fakt] 1:40:51 – Drei AIDA-Schiffe mit 18.000 Leuten in Stavanger (140.000 Einwohner); Gamle Stavanger (1700er-Häuser); Norwegisches Konservenmuseum (1900–1950 einer der größten Konservenstandorte).
 - [Person] 1:48:12 – AIDA-Mitarbeiter, der Adam kennt und AIDA-TV macht. [kein Gag – Marke]
 - [Fakt] 1:49:00 – Norweger haben Hütten auf dem Land für das Wochenende (Hunderttausende).
@@ -393,7 +393,7 @@ Kurzinhalt: Zusammenschnitt der Skandinavien-Tour mit dem Tesla: Halsskov/Storeb
 - [Fakt] 2:15:26 – Nach der Tour geht es in weniger als 48 Stunden nach Berlin.
 - [Idee] Mechanik „5-€-Spiel“ als Minispiel in jedem Land: Mini Adam ruft „Wer mich versteht, bekommt 5 €!“, Passanten reagieren je nach Land; Durchsage „Maximal 30 km pro Tim – zwei Tims im Auto, 60!“; BrunnenTV-Episoden in Göteborg und Bergen; Reisebus-Rentner als bewegliches Hindernis; Ziege, die das Mikrokabel frisst; Elsa-Einblendung per Spende; Fake-Sportreportage „Kranbewegung im Gewerbegebiet“ als Durchsage; Chatzeile „Wo ist die Jacke?“.
 
-## Pre- & Aftershow BALLER LEAGUE | Monte, Knossi, HandofBlood, Sascha, Poldi uvm. IM INTERVIEW! (RVVr1epsBI4, 2024-01-17, video)
+## Pre- & Aftershow BALLER LEAGUE | Monte, Knossi, HandofBlood, Sascha, Poldi uvm. IM INTERVIEW! (RVVr1epsBI4, Stream 2024-01-15, hochgeladen 2024-01-17, video)
 https://youtu.be/RVVr1epsBI4
 Kurzinhalt: Adam als „rasender Reporter“ beim Draft-Tag der Baller League in Köln: Interviews mit Teammanagern (Knossi/Jens, Sascha Hellinger, Trymacs, Poldi, Kontra K, HandOfBlood, Hans Sarpei, Montana Black, Felix Lobrecht u. a.), Besuch im Ü-Wagen (TVN), Reden über Regeln, Bahnfahren, Autos.
 - [Gag] 0:00 – Begrüßung „Liebe Party People, herzlich willkommen von der Baller League – das ist wie Kicken früher, auf ein bisschen kleinerem Raum“.
@@ -430,7 +430,7 @@ Kurzinhalt: Adam als „rasender Reporter“ beim Draft-Tag der Baller League in
 - [Gag] 45:31 – Verabschiedung: „kommt gut in diese wundervolle Woche … kuschelt euch ein und habt einen wundervollen Abend“.
 - [Idee] Glücksrad-Mechanik nach Baller-League-Vorbild („in den letzten 3 Minuten wird das Glücksrad gedreht“) für Rennen; Durchsage im ran-Stil „In 25 Sekunden geht's in die sechsminütige Werbung!“; Chatzeile „Saufcamp! Saufcamp!“; Figur „der Präsident“ mit Uralt-Handy; Raststätten-Ritual (Hörspiel, Brötchen, Beine vertreten) als Pausen-Event.
 
-## GTA 6 in real life?! MIAMI – Erster Halt der USA TOUR! (ci4FQHyDId4, 2024-01-23, video)
+## GTA 6 in real life?! MIAMI – Erster Halt der USA TOUR! (ci4FQHyDId4, Stream 2024-01-20, hochgeladen 2024-01-23, video)
 https://youtu.be/ci4FQHyDId4
 Kurzinhalt: Start der zweiwöchigen Florida-Tour (Miami, Keys, Orlando): „Scambus“-Sightseeing, Wynwood Walls, teure Preise und Trinkgeldkultur, Gespräche mit Locals, Little Havana, Gratis-Bus, Riesenrad mit Alexa-Gag.
 - [Gag] 0:00 – Begrüßung „Party People, herzlich willkommen aus den USA – zwei Wochen Florida live auf Twitch“.
@@ -466,7 +466,7 @@ Kurzinhalt: Start der zweiwöchigen Florida-Tour (Miami, Keys, Orlando): „Scam
 - [Gag] 32:08 – In der VIP-Gondel ruft Adam „Alexa, folge SkylineTV auf Twitch“ – „ich habe jetzt wahrscheinlich 3000 Alexas bei euch zu Hause ausgelöst“; am Ende „Alexa, stopp – hörst du schlecht oder was?“.
 - [Idee] Durchsage „Alexa, folge SkylineTV auf Twitch!“ (Parodie ohne echte Marke: „Assistentin“); Mechanik „Scambus“ als Sightseeing-Fahrzeug; Preisanzeige „plus Steuer plus Tip plus …“ als Running Gag im Shop; Chatzeile „Partyjacht!“; „Window-Putzer“-Rubrik; GTA-Parodie „die Ingame-Kamera wackelt“.
 
-## GELD spielt keine Rolle?! Das Leben der Schönen & Reichen in MIAMI | USA Tour Tag 2 (CEKhS2Jxkeg, 2024-01-26, video)
+## GELD spielt keine Rolle?! Das Leben der Schönen & Reichen in MIAMI | USA Tour Tag 2 (CEKhS2Jxkeg, Stream 2024-01-21, hochgeladen 2024-01-26, video)
 https://youtu.be/CEKhS2Jxkeg
 Kurzinhalt: Tag 2 in Miami Beach: Suche nach dem teuersten Cocktail am Ocean Drive (Ergebnis: Ananas-Cocktail für 60 $ + Aufschläge ≈ 80 $), Strand, Muscle Beach, Brunnen, Supercars, Smoke Shop, „ASMR-Supermarkt“, Gespräch mit Sprachreise-Schüler.
 - [Mechanik] 0:00 – Tagesaufgabe: „Suche nach dem teuersten Cocktail“; Preise werden wie Gebote angesagt („11,80 sind geboten, 13,19 sind geboten“, 2:28).

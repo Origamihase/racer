@@ -1,6 +1,6 @@
 # Befunde Paket 27
 
-## LIVE-Highlights | Augsburg | 4.5.17 | Regen und Donner (g9CFsU0o6gQ, 2017-05-06, Highlights-Video 15 min)
+## LIVE-Highlights | Augsburg | 4.5.17 | Regen und Donner (g9CFsU0o6gQ, Stream 2017-05-04, hochgeladen 2017-05-06, Highlights-Video 15 min)
 https://youtu.be/g9CFsU0o6gQ
 Kurzinhalt: Zusammenschnitt des Augsburg-Streams bei Gewitter und Regen, mit Sprecherin aus dem Off. Adam isst in einem vegetarischen Lokal, legt ein Instagram-Profil an, sieht sich die Stadt an (Sparkasse, Brunnen, Rummel), spielt ein Jackpot-Spiel und verliert zwischendurch die Internetverbindung.
 - [Fakt] Beschreibung: „Der Regen-Stream. Naja.“ Schnitt: Polarstorm / Wasted Time Factory, Sprecherin: Julia. Die Spenden liefen damals über Streamtip („Jeder Euro zählt (und zwar 1€!)“), und auf skylinetv.com/live konnte man die nächste Stadt bestimmen.
@@ -31,7 +31,7 @@ Kurzinhalt: Zusammenschnitt des Augsburg-Streams bei Gewitter und Regen, mit Spr
 - [Fakt] 14:38 – Abschluss der Highlights: Dank an „alle Zuschauer, … und Spender“, nächste Woche geht es nach Bad Godesberg bei Bonn, Schluss mit „Abonnieren und so“.
 - [Fakt] Die Highlight-Videos enden mit einer festen Formel: „Mein Name ist Julia(n) und das waren die SkylineTV LIVE Highlights aus …, gute Nacht, achja, abonnieren und so“.
 
-## LIVE-Aufzeichnung | Bad Godesberg (mit Haribo) | 11.5.17 (DzLLyDbcqIA, 2017-05-14, komplette Aufzeichnung 3:39:29)
+## LIVE-Aufzeichnung | Bad Godesberg (mit Haribo) | 11.5.17 (DzLLyDbcqIA, Stream 2017-05-11, hochgeladen 2017-05-14, komplette Aufzeichnung 3:39:29)
 https://youtu.be/DzLLyDbcqIA
 Kurzinhalt: Ein Abendstream in Bad Godesberg (Bonn). Den Haribo-Fabrikverkauf zeigt Adam nur als zuvor aufgezeichneten Einspieler, weil er schon um 18 Uhr schließt. Danach geht es über Sperrmüllhaufen zur Godesburg, mit einem Picknick oben. Unterwegs stellt Adam die neue Homepage skylinetv.live vor, mit Geboten, Live-GPS und Spendenstand. Es folgen das Thema „Hater“ mit Schülern, der Pappkarton-Stapel, ein Lokal mit dem Cocktail „Zombie“ und der Aufgabe „Getränk für eine Dame“, Begriffe-Raten und ein Haribo-Jackpot-Spiel. Am Ende läuft der Gebotskampf Rostock gegen Konstanz um die nächste Stadt.
 - [Ort] 0:00 – Bad Godesberg. Gleich zum Auftakt ein Vergleich mit „Reihen bei Sinsheim“, einer früheren Stadt.
@@ -179,7 +179,7 @@ Kurzinhalt: Ein Abendstream in Bad Godesberg (Bonn). Den Haribo-Fabrikverkauf ze
 - [Gag] 3:35:42 – Er zeigt das Online-Ticket nicht in die Kamera, weil sonst jemand den QR-Code nutzen könnte.
 - [Fakt] 3:38:47–3:39:24 – Verabschiedung: Dank an die Regie, Kameramann Tom und Listen-Kevin. Bis zur Straßenbahn bleiben „nur noch drei Minuten“. Auf dem Weg nach unten stolpert Adam: „Da war einfach eine Stufe, okay? Das war nicht wegen des Alkohols.“ Nächste Woche wolle man sich nüchtern wiedersehen.
 
-## LIVE-Highlights | Bad Godesberg (mit Haribo) | 11.5.17 (pfyyqdbrRSM, 2017-05-14, Highlights-Video 16 min)
+## LIVE-Highlights | Bad Godesberg (mit Haribo) | 11.5.17 (pfyyqdbrRSM, Stream 2017-05-11, hochgeladen 2017-05-14, Highlights-Video 16 min)
 https://youtu.be/pfyyqdbrRSM
 Kurzinhalt: Ein Zusammenschnitt des Bad-Godesberg-Streams (siehe DzLLyDbcqIA) mit Erzähler aus dem Off. Er zeigt Haribo-Einspieler, die Burg mit Picknick, den Hate-Beauftragten, Pappkartons, den Zombie-Cocktail, die Getränk-für-eine-Dame-Aufgabe, Begriffe-Raten, das Haribo-Jackpot-Spiel und den Bahnhof.
 - [Gag] 0:06 – Erzähler: „Zuerst verschlägt es unseren Eskalationsspezialisten zum ortsansässigen Haribo-Fabrikverkauf“, und weil der um 18 Uhr schließt, „demonstriert Adam, über welch tolle Technik er verfügt“. Gemeint ist der Einspieler, ironisch als live verkauft.
@@ -211,7 +211,7 @@ Kurzinhalt: Ein Zusammenschnitt des Bad-Godesberg-Streams (siehe DzLLyDbcqIA) mi
 - [Fakt] 14:58–15:44 – Nach dem Abspann folgt ein Bonusschnipsel: Der Gebotskampf um die nächste Stadt geht weiter, unter anderem mit 55 Euro für Rostock und 70 Euro von Herbert G. für Konstanz.
 - [Mechanik] Die nächste Stadt laut Highlights ist Konstanz.
 
-## LIVE-Aufzeichnung | Konstanz | 18.5.17 (Kj4ybwL1-0Y, 2017-05-20, komplette Aufzeichnung 3:49:39)
+## LIVE-Aufzeichnung | Konstanz | 18.5.17 (Kj4ybwL1-0Y, Stream 2017-05-18, hochgeladen 2017-05-20, komplette Aufzeichnung 3:49:39)
 https://youtu.be/Kj4ybwL1-0Y
 Kurzinhalt: Ein heißer Abendstream in Konstanz am Bodensee. Stationen sind ein Spieleladen, die Altstadt mit Kunstwerken von Peter Lenk, eine Schnitzeljagd, Jonglieren mit Kindern, der Hafen mit der Imperia, ein Straßenmusiker und ein Abstecher über die Grenze nach Kreuzlingen in die Schweiz („Hallo Deutschland, hallo Schweiz“). Danach folgen Frozen Yogurt mit jungen Leuten aus Ravensburg/Weingarten und der Pappkarton-Haufen. Den Städtewettkampf gewinnt Ravensburg. Den ganzen Abend trägt Adam ein langes Rohr vom Sperrmüll mit sich herum.
 - [Gag] 0:00 – Begrüßung „Partypeople, willkommen aus Konstanz“. Adam hat von Anwohnern erfahren, dass es eigentlich „Konstanz“ heißt, er sagt aber weiter „Konstant“: „ich lerne noch, ich bin im Lernprozess“. Das zieht sich durch den Stream (13:31: „die richtige Aussprache von Konstanz trainieren“).
@@ -323,7 +323,7 @@ Kurzinhalt: Ein heißer Abendstream in Konstanz am Bodensee. Stationen sind ein 
 - [Gag] 3:49:03 – Anekdote: Beim Essen sind ihm Fliegen in die Nasenlöcher gekommen.
 - [Fakt] 3:49:18 – Verabschiedung: „Vielen Dank, liebe 133 Leute … wir bleiben in Kontakt, macht es gut, bis nächsten Donnerstag“.
 
-## LIVE-Highlights | Konstanz | 18.5.17 (b2M-VPNCCEk, 2017-05-20, Highlights-Video 27 min)
+## LIVE-Highlights | Konstanz | 18.5.17 (b2M-VPNCCEk, Stream 2017-05-18, hochgeladen 2017-05-20, Highlights-Video 27 min)
 https://youtu.be/b2M-VPNCCEk
 Kurzinhalt: Zusammenschnitt des Konstanz-Streams (siehe Kj4ybwL1-0Y) „inklusive des neuen Intros von Julia“, mit Erzähler aus dem Off. Zu sehen sind Spieleladen, Lenk-Kunstwerk, Wurfspiel, Schranke, Schnitzeljagd, Jonglieren, Imperia, Straßenmusiker, Schweiz-Abstecher, Frozen Yogurt mit Gesprächsrunde und Papphaufen.
 - [Fakt] Beschreibung: „Jeden Donnerstag woanders“, „Inklusive des neuen Intros von Julia“, Schnitt Polarstorm / Wasted Time Factory.
@@ -355,7 +355,7 @@ Kurzinhalt: Zusammenschnitt des Konstanz-Streams (siehe Kj4ybwL1-0Y) „inklusiv
 - [Gag] 26:22 – „Komm her, komm her, du Haufen, ich liebe Haufen!“
 - [Fakt] 26:49 – Abschluss: „Mein Name ist Johannes Lemon und das war SkylineTV Live aus Konstanz, und ach ja, abonnieren, ihr wisst schon, um Donnerstag live dabei zu sein“. Der Sprecher ist hier also nicht mehr Julian. Nächstes Mal geht es nach Ravensburg.
 
-## LIVE-Highlights | Ravensburg und Weingarten | 25.5.17 (-G9wmvZePkU, 2017-05-28, Highlights-Video 16 min)
+## LIVE-Highlights | Ravensburg und Weingarten | 25.5.17 (-G9wmvZePkU, Stream 2017-05-25, hochgeladen 2017-05-28, Highlights-Video 16 min)
 https://youtu.be/-G9wmvZePkU
 Kurzinhalt: Zusammenschnitt des Ravensburg-Streams mit Erzähler. Der Start ist in Weingarten mit Jugendlichen, Skateboard und Feuerwerk, danach ein Gespräch mit einem pensionierten Polizisten. Adam kauft ein Herz als Geschenk, verpasst den Bus und nimmt ein Taxi zu Sophia und Cynthia. Es folgen die Veitsburg mit Aussicht und Drink, eine Blume als Geschenk, ein Gespräch über Reisen und Social Media und zum Schluss der Bahnhof. Die komplette Aufzeichnung (EDj1s8gKIN8) gehört nicht zu diesem Paket.
 - [Ort] 0:10 – Ravensburg, Start im nahegelegenen Weingarten. Am Folgetag ist dort der Blutritt, „die größte Reiterprozession der Welt“.

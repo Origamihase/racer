@@ -24,7 +24,7 @@ Lebensdaten laut Michael: 03.10.1988 bis 18.10.2026. Abweichende Angaben in einz
 | `youtube/themen/*.md` | Themenübersichten: Running Gags, Personen, Mechaniken, Orte und Brunnen, Adam und SkylineTV |
 | `youtube/themen/_eingang/*.txt` | die Einträge aus `paket-01.md` bis `paket-69.md` nach Art sortiert, Vorlage der Themenübersichten |
 | `youtube/befunde/paket-NN.md` | Befunde pro Video, Einträge `[Gag\|Ort\|Brunnen\|Person\|Mechanik\|Fakt\|Idee] mm:ss – …`; ab `paket-70.md` die zweite Lesung. „(Whisper)“ am Ende heißt: beim zweiten Lesen gefunden, der Wortlaut folgt dem Whisper-Text |
-| `youtube/eintraege.json`, `youtube/videos.json` | alle YouTube-Einträge maschinenlesbar und der Index aller 623 Videos |
+| `youtube/eintraege.json`, `youtube/videos.json` | alle YouTube-Einträge maschinenlesbar und der Index aller 623 Videos (`datum` = hochgeladen, `stream` = Tag des Streams, `stream_quelle` = woher er bekannt ist) |
 | `wiki/befunde/paket-NN.md`, `wiki/seiten.json`, `wiki/pakete.json` | Befunde pro Wiki-Seite, Seitenliste, Lesepakete |
 | `presse/befunde.md` | Presseberichte mit Link, Prüfvermerk und Widersprüchen; `Pressespiegel-Gemini.txt` ist Michaels Vorlage |
 | `podcast/befunde.md` | Henke's Corner #72, Einträge mit Zeitstempel |
@@ -40,6 +40,6 @@ Rohtexte sind absichtlich nicht im Repository, weil das Repository öffentlich i
 
 Nachnamen, Adressen, Telefonnummern und PINs von Privatpersonen gehören nicht hierher, auch wenn sie im Stream zu hören waren. Wer doch auf eine Stelle stößt, kürzt sie („Frau L.“).
 
-Datum: Vorn in den Belegen der Themenübersichten und in `videos.json` steht der Tag, an dem das Video hochgeladen wurde. Der Tag des Streams steht im Titel des Videos und ist oft Wochen früher.
+Datum: Jeder Beleg aus einem Video trägt den Tag des Streams, nicht den des Hochladens. Bekannt ist er für 499 der 623 Videos, aus dem Titel, der Stream-Seite oder der Episodenliste im Wiki (`stream` und `stream_quelle` in `videos.json`). Bei den übrigen 124 steht der Tag des Hochladens mit dem Zusatz „(Upload)“. Dazwischen liegen oft Wochen, manchmal Jahre. Beschreibungen unter den Videos sind erst beim Hochladen geschrieben.
 
 Markierungen: Einträge mit „[kein Gag]“ bleiben als Wissen erhalten, kommen aber nie ins Spiel. Dazu gehören Adams Tod, „Zukunftsadam“, Politik, echte Marken, Gesundheit echter Menschen, Privates Dritter und Streit mit anderen Personen. Echte Personen erscheinen im Spiel nur unter Parodienamen.

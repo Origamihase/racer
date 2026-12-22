@@ -1,6 +1,6 @@
 # Paket 106 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 36
 
-## Braunschweig (Oker-Floßfahrt mit Konfetti) | 24.8.17 | komplette Aufzeichnung (puFlEtgZFv4, 2017-09-14, video)
+## Braunschweig (Oker-Floßfahrt mit Konfetti) | 24.8.17 | komplette Aufzeichnung (puFlEtgZFv4, Stream 2017-08-24, hochgeladen 2017-09-14, video)
 https://youtu.be/puFlEtgZFv4
 - [Gag] 3:41:31 – Eine Frau vom Nachbarfloß will an der Strandbar nicht ins Bild. Adam klärt das Rechtliche: „darf ihre Sprache zu Werbezwecken eingesetzt werden auf verschiedenen Datenträgern“ (3:40:46). „Ich finde, wir sind so geil, es reicht, wenn unsere Stimme gehört wird.“ – „Ja, Ivona!“ (offenbar die Computerstimme) – „Ich könnte darauf kontern, das tue ich aber nicht.“ – „Würdest du kontern?“ – „Ich würde dann halbglatzenmäßig drauf ankontern.“ (Wer was sagt, ist nicht eindeutig.) (Whisper)
 - [Gag] 3:45:03 – Zuschauer „Nice 13“ lästert im Chat über Adams Musikgeschmack. Adam fragt zurück und bleibt großmütig: „Nice 13, was willst du dann so für Musik? Egal was du jetzt antwortest, ich sag dann einfach richtig geiler Musikgeschmack.“ (Whisper)
@@ -17,7 +17,7 @@ https://youtu.be/puFlEtgZFv4
 - [Gag] 4:03:04 – Adam spielt vor, wie er mit Kameraleuten über den Tagessatz verhandelt. Er: „das sind doch nur vier Stunden“. „Und dann sagen die, ja, aber der Tag ist ja weg. Wo ist dein Tag weg?“ Er redet sich in Fahrt, bis ein „Ruhig.“ ihn bremst. (Whisper)
 - [Gag] 4:04:15 – Adam wirbt mitten im Shisha-Qualm für die YouTube-Glocke: „weil dann seht ihr wirklich, wenn es am Donnerstagabend genauso nebelig wird wie heute Abend.“ (Whisper)
 
-## Jadebusen (mit Marco von ehrlichesessen) | 7.9.17 | komplette Aufzeichnung (AFPJAWJTuzs, 2017-09-22, video)
+## Jadebusen (mit Marco von ehrlichesessen) | 7.9.17 | komplette Aufzeichnung (AFPJAWJTuzs, Stream 2017-09-07, hochgeladen 2017-09-22, video)
 https://youtu.be/AFPJAWJTuzs
 - [Ort] 1:53 – Der Chat fragt, ob Adam Gummistiefel dabeihat. Unnötig, weil es in Wilhelmshaven „sehr wenig Sandstrand gibt, sondern eher Rasenstrand“: „Wir machen das dann einfach alles barfuß nachher.“ (Whisper)
 - [Gag] 2:43 – Adam im Laden von Käse-Theo: „Ja, ich würde mir noch einen Käse kaufen, weil Sie verkaufen ja Käse, oder?“ – „Ja, genau. Ist alles Käse.“ (Whisper)

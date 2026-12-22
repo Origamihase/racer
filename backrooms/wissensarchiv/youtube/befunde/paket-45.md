@@ -1,6 +1,6 @@
 # Befunde Paket 45
 
-## Emskirchen | 6.7.17 | Aufzeichnung (YKOWUZebxEw, 2017-07-06 live / hochgeladen 2017-07-09, Livestream-Aufzeichnung, 4:04:21)
+## Emskirchen | 6.7.17 | Aufzeichnung (YKOWUZebxEw, Stream 2017-07-06, hochgeladen 2017-07-09, Livestream-Aufzeichnung, 4:04:21)
 https://youtu.be/YKOWUZebxEw
 Kurzinhalt: Donnerstags-Livestream aus Emskirchen (Mittelfranken), vom Chat per Städteauktion hingeschickt. Adam läuft vom Bahnhof in den Ortskern, verteilt Holz-Verkehrsschilder, sitzt im Lokal „Rotes Herz“ und hält einen Brunnen für BrunnenTV fest; der Chat fordert ständig den Weg zum nahen Altschauerberg, was Adam konsequent ablehnt.
 

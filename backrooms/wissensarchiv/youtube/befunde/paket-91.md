@@ -1,6 +1,6 @@
 # Paket 91 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 22
 
-## So STRESSIG ist DAS LEBEN als SCHAUSTELLER! 😱 Kieler Woche 2025 😍 (N8Bt2GhCdHg, 2025-06-30, video)
+## So STRESSIG ist DAS LEBEN als SCHAUSTELLER! 😱 Kieler Woche 2025 😍 (N8Bt2GhCdHg, Stream 2025-06-21, hochgeladen 2025-06-30, video)
 https://youtu.be/N8Bt2GhCdHg
 - [Fakt] 33:49 – Der Breakdance-Betreiber ging als Kind selbst „jede Woche woanders zur Schule“. Seine Kinder sollen heute möglichst oft an ihre Stammschule, aber jeden Morgen „50, 60 Kilometer fahren“ geht eben auch nicht. Neu ist ein Heft, in dem steht, auf welchem Stand die Kinder gerade sind. (Whisper)
 - [Fakt] 34:53 – Adam lobt am Fahrstand des Breakdance die Ansager: „Ich habe immer große Bewunderung, weil ihr das live macht.“ Als kleines Kind dachte er, da werde nur auf Knöpfe gedrückt. (Whisper)
@@ -16,7 +16,7 @@ https://youtu.be/N8Bt2GhCdHg
 - [Gag] 52:26 – Zwischenbilanz im Riesenrad: Vor „zwei, drei Sachen“ hat Adam sich erfolgreich gedrückt. Beim Gastgeber ist sein Nein aber offenbar nicht angekommen: „Ich glaube, das kam beim Herrn Energizer noch nicht ganz so an.“ (Whisper)
 - [Gag] 52:34 – Adam ruft im Riesenrad anderen Fahrgästen zu: „Ich mache so Filmaufnahmen, wollte ich nur Bescheid sagen. Ich stelle alles ins Internet.“ Er kriege dafür viel Kohle, tschüss. Dann merkt er, dass keiner wegfährt: „Ich dachte, die fahren ja weiter, aber wir fahren ja mit.“ (Whisper)
 
-## Schweiz-Trip zur Frauen-EM 🇨🇭 Mit Jennyan bei den Fans 🤩 (lbItN-BYlKE, 2025-07-23, video)
+## Schweiz-Trip zur Frauen-EM 🇨🇭 Mit Jennyan bei den Fans 🤩 (lbItN-BYlKE, Stream 2025-07-06/08, hochgeladen 2025-07-23, video)
 https://youtu.be/lbItN-BYlKE
 - [Gag] 0:06 – Mitten in der Begrüßung am Rhein fällt offenbar etwas ins Wasser: „Nein!“ – „Ich hab es doch gesagt!“ – „Wann hast du das gesagt?“ Jens Rat an Adam: „Du musst jetzt hinterher springen.“ Das sei in Basel gar nicht ungewöhnlich. (Whisper)
 - [Gag] 2:50 – Adam spricht jemanden an mit „Hallo Twitch. Das moderne Jugendfernsehen.“ und wird sofort stehen gelassen. Seine Einordnung: „Ich glaube, das war das schnellste parasoziale Korben, was wir jetzt so bisher in den letzten Tagen so hatten.“ (Whisper)
@@ -39,7 +39,7 @@ https://youtu.be/lbItN-BYlKE
 - [Gag] 33:00 – Im Historischen Museum verrät eine Mitarbeiterin, was Besucher zum Pokal des Straßenfußball-Turniers sagen: „Was ist das für ein Brot?“ (Whisper)
 - [Gag] 34:24 – Fangfrage an Fans aus Norwegen: Wer ist die beste Spielerin im deutschen Team? Sie wissen es nicht, also wird vorgesagt: „Just say Ann-Kathrin Berger.“ – „Ann-Kathrin Berger.“ – „Yeah!“ (Whisper)
 
-## TAUCHER mit HAIFLOSSE manipuliert ENTENRENNEN?! 🧐 Schiersteiner Hafenfest (3B4N3bsBl7s, 2025-07-25, video)
+## TAUCHER mit HAIFLOSSE manipuliert ENTENRENNEN?! 🧐 Schiersteiner Hafenfest (3B4N3bsBl7s, Stream 2025-07-13, hochgeladen 2025-07-25, video)
 https://youtu.be/3B4N3bsBl7s
 - [Gag] 4:00 – Ein Festbesucher mit mehreren Firmen will für immer in Schierstein bleiben: „Die Entscheidung ist gefallen.“ Adam: „Gehört dir die Hälfte der ganzen Stadt?“ – „Noch nicht.“ Ob er daran arbeite? Wieder „Noch nicht“, dann schnell: „Nein, Quatsch.“ (Whisper)
 - [Gag] 6:41 – Die Plastikenten ziehen brav hintereinander durch eine enge Bahn. Adam vermutet deutsche Gründlichkeit: „so wie das Entenrennen gerade abläuft, gibt es auch eine DIN-Norm dafür.“ (Whisper)
@@ -69,7 +69,7 @@ https://youtu.be/3B4N3bsBl7s
 - [Gag] 37:33 – Die Jungs haben den misstrauischen Händler mit Logik geknackt: „guck mal, du willst einen 10er machen, wir wollen das kaufen, fertig.“ Im Paket: endlich kein Portemonnaie. „Wahnsinn! Was für eine Wendung und was für ein schöner Gürtel.“ (Whisper)
 - [Fakt] 40:29 – Adams Fazit zum Hafenfest: „Das Krasseste war tatsächlich gar nicht das Entenrennen, sondern dieser Uhrenautomat.“ (Whisper)
 
-## EXKLUSIVE TOUR über den HAMBURGER DOM! 😍🎡 (pgo5rmDcsbI, 2025-07-31, video)
+## EXKLUSIVE TOUR über den HAMBURGER DOM! 😍🎡 (pgo5rmDcsbI, Stream 2025-07-27, hochgeladen 2025-07-31, video)
 https://youtu.be/pgo5rmDcsbI
 - [Gag] 2:11 – Beim VR-Coaster Dr. Archibald malt Adam sich einen Auftritt aus: „wäre auch witzig, wenn der DJ dann in so einer Gondel drin sitzt“. Bei fünf Minuten Fahrt sähe man ihn dann immer nur 20 Sekunden lang. (Whisper)
 - [Gag] 4:50 – Vor einem Riesenhebel in der Kulisse kämpft Adam mit sich: „Ich habe unfassbar Lust, diesen Schalthebel zu betätigen. Doch weiß ich, dass er nur dekorativ hier ist.“ (Whisper)
@@ -90,7 +90,7 @@ https://youtu.be/pgo5rmDcsbI
 - [Person] 30:22 – Rickymainia hat neben den Kirmesständen offenbar auch einen Betrieb im Freibad: „Wie geht's dem Freibad?“ – „Gut. Das Wetter könnte besser sein, ne?“ Während er mit Adam auf dem Dom steht, läuft dort sein Stream: „Ich bin sogar live. Meine Mitarbeiter streamen halt.“ (Whisper)
 - [Gag] 31:57 – Die schokolierte Milchschnitte erinnert Adam an Ware aus dem Baumarkt: „Damit werden so Wärmedämmungen gemacht.“ Sein Urteil nach dem ersten Bissen: „Leute, was soll ich sagen? Es schmeckt genauso, wie wenn man eine Milchschnitte mit Schokolade überzieht.“ (Whisper)
 
-## Wenn Metalheads EIN GANZES DORF übernehmen! 🤘🤣 Wacken 2025 (iEuybtca6M8, 2025-08-16, video)
+## Wenn Metalheads EIN GANZES DORF übernehmen! 🤘🤣 Wacken 2025 (iEuybtca6M8, Stream 2025-08-02, hochgeladen 2025-08-16, video)
 https://youtu.be/iEuybtca6M8
 - [Gag] 2:00 – Ein Wacken-Fan beichtet: „Ja und wir haben hier falsch geparkt.“ Adam voller Bewunderung: „Du hast das getan, wovon wir alle irgendwann mal geträumt haben, wo wir uns überlegt haben, boah soll ich es riskieren oder nicht?“ Auflösung: Der Besitzer war gefragt worden und hatte es erlaubt. (Whisper)
 - [Gag] 3:08 – Adam findet einen Fahrradhelm in Wacken sinnvoll, „weil wer weiß, was heute Abend noch so passiert“. Der Träger winkt ab: „Oh, bei mir nicht so viel. Ich fahr jetzt wieder nach Hause.“ Er hat genau eine Band gesehen und ist dabei „voll abgegangen“. (Whisper)
@@ -122,7 +122,7 @@ https://youtu.be/iEuybtca6M8
 - [Gag] 31:42 – Ein Mann chauffiert drei feiernde Frauen nach Wacken, eine Flasche Rhabarberschnaps ist schon leer. Adam: „Ich glaube, die Rückreise wird auf jeden Fall anders als die Hinreise.“ – „Ja, aber die Hinreise war auch schon nicht ohne.“ (Whisper)
 - [Gag] 36:03 – Adam bei den Bauernjungs: Die Leute zögen sich ihre Milch einfach aus dem Tetrapak und dächten, „wird schon jemand machen“. Darauf die Expertenmeinung: „Die beste Milch ist morgens um sechs mit dem Jägermeister. Schön frisch aus der Kuh“. (Whisper)
 
-## LURKGIRLY hinter HALLE 8 getroffen?! 😳 GAMESCOM 2025 🥳 (ku66H89XTEc, 2025-08-25, video)
+## LURKGIRLY hinter HALLE 8 getroffen?! 😳 GAMESCOM 2025 🥳 (ku66H89XTEc, Stream 2025-08-22/24, hochgeladen 2025-08-25, video)
 https://youtu.be/ku66H89XTEc
 - [Gag] 0:17 – In der Runde um den geplanten Werwolf-Abend gesteht einer, dass er für das Lügenspiel nicht taugt: „Die gucken dir in die Augen und lügen einfach. Und das bricht mich jedes Mal.“ Zuletzt gespielt hat er es „bei Eli in diesem Summercamp“ (offenbar EliasN97). (Whisper)
 - [Gag] 1:11 – Adams Gesprächspartner auf der Gamescom erinnert sich ans Vorjahr: „Du hast mir genau die gleiche Frage gestellt.“ Adam macht daraus einen Suchauftrag: „Okay, Chat, wer ist jetzt so schnell und findet noch die restlichen Fragen, damit wir eins zu eins das gleiche Interview machen können?“ (Whisper)
@@ -150,7 +150,7 @@ https://youtu.be/ku66H89XTEc
 - [Gag] 33:51 – Beim Wurfspiel auf der Gamescom kommt keiner bis nach oben, also holt Adam Verstärkung: „Security, kannst du einmal bitte ausprobieren oder irgendjemand, der Kraft hat?“ – „Ne, ich kann das auch nicht. Ich hab's bis zur Mitte ungefähr geschafft.“ (Whisper)
 - [Gag] 34:33 – Zum Schluss tauscht Adam auf der Gamescom noch ein Hologramm-Bild ein und verplappert sich bei der Übergabe: „Diese Hässlichkeit. Das ist das schöne 3D-Bild hier.“ Die Beschenkten bedanken sich trotzdem: „Oh, danke schön.“ (Whisper)
 
-## Ich SPENDIERE einer kleinen Streamerin einen PROFI-STREAM 🤩 (mPaU8NPaKMs, 2025-09-13, video)
+## Ich SPENDIERE einer kleinen Streamerin einen PROFI-STREAM 🤩 (mPaU8NPaKMs, hochgeladen 2025-09-13, video)
 https://youtu.be/mPaU8NPaKMs
 - [Gag] 0:21 – Im Rückblick auf die Bewerbungsrunden von Adams Wettbewerb Dein Superstream wird ein Bewerber im Stil von Arnold Schwarzenegger angepriesen: „And he's a very small streamer, but trust me, he has some potential!“ (Whisper)
 - [Gag] 0:39 – Unter den selbstgemachten Adam-Sammelkarten der späteren Gewinnerin Lui the Dinosaur ist „Hoya-Adam“ mit der Fähigkeit „Can I get a Hoya?“. Das ist Adams alter Ruf in große Menschenmengen (im Archiv auch „Hooya“ geschrieben): Schon 2022 und 2023 heißen Twitch-Clips von der TwitchCon Paris und der Gamescom danach. (Whisper)
@@ -159,7 +159,7 @@ https://youtu.be/mPaU8NPaKMs
 - [Gag] 8:12 – Vor dem freien Fall im Movie Park lautet die Aufgabe: „Challenge lautet nicht zu schreien.“ Zu hören ist dann „Nein, nein, nein, nein, nein“, und danach stolz: „Aber ich hab's geschafft“ – „Du hast es geschafft“. (Whisper)
 - [Gag] 9:44 – Auf der Holzachterbahn im Movie Park ist ein Platz frei, weil Finalist Bardi sie schon als Kind nicht mochte. Begeistert ist auch sonst keiner: „Ich bin da schon mal mitgefahren mit genau der und mir ging es nicht gut.“ Allerdings mit 15 oder so. Dann fordert der Chat Annika aus Adams Team, und sie gibt nach: „Ja gut, da fahre ich halt da mit.“ (Whisper)
 
-## Wer VERARSCHT hier EIGENTLICH WEN? 😂 Hotfoot Run Köln 2025 (ZZD8PeUuVGM, 2025-09-19, video)
+## Wer VERARSCHT hier EIGENTLICH WEN? 😂 Hotfoot Run Köln 2025 (ZZD8PeUuVGM, Stream 2025-09-13, hochgeladen 2025-09-19, video)
 https://youtu.be/ZZD8PeUuVGM
 - [Gag] 0:31 – In der Komplimente-Runde beim Hotfoot Run lobt offenbar Adam die Augen seines Gegenübers: Das wolle er schon seit Jahren sagen, „es gab nur keine passende Gelegenheit und jetzt ist sie gekommen“. – „Nein, du hast jetzt weird gemacht.“ – „das Problem ist immer, bei mir erkennt man nicht, ob es ironisch ist oder nicht. Ich meine es komplett unironisch.“ Der Nächste ist gekränkt: „Ja und was habe ich dann? Den Garnelenblick oder was?“ (Whisper)
 - [Gag] 1:52 – Max Schradin und sein Bruder stehen beim Hotfoot Run nebeneinander und vergleichen sich: „du bist größer, keine Frage. Aber ich bin ein Meter breiter, oder?“ – „Ja.“ Adam fragt den Bruder nach seinem Nickname, damit man ihn auch anders kennenlernt „als jetzt immer auf dieses stigmatisierte Bruder sein“. (Whisper)
@@ -179,7 +179,7 @@ https://youtu.be/ZZD8PeUuVGM
 - [Gag] 16:34 – Adam mit der Rauschbrille auf dem Hindernis: „Ja gut, ich kann ja nur runterfallen.“ Sein Befund: „wenn ich besoffen wäre, dann würde ich mir sagen, okay, ich habe zu viel getrunken.“ Als er sich später kurz zum Kotzen abmeldet, wünscht man ihm: „Ja, viel Erfolg.“ (Whisper)
 - [Fakt] 18:35 – Zum Schluss kündigt offenbar der Veranstalter den nächsten Hotfoot Run am Fühlinger See an und bucht Adam gleich wieder: „Und du hältst doch dann wieder das Mikrofon, oder?“ – „Ich bin dabei, ja.“ (Whisper)
 
-## SIE HABEN mir INS GESICHT GEFILMT!! 😡 KAREN WÜTET LIVE im GERICHT 🙄 (0BlF0w639no, 2025-09-24, video)
+## SIE HABEN mir INS GESICHT GEFILMT!! 😡 KAREN WÜTET LIVE im GERICHT 🙄 (0BlF0w639no, Stream 2025-09-19, hochgeladen 2025-09-24, video)
 https://youtu.be/0BlF0w639no
 - [Gag] 9:01 – Im gespielten Prozess gegen „Adam Wolke“ soll die Klägerin zeigen, wie weit die Kamera weg war: „Ich weiß nicht, wie viel ist das? 10 Meter?“ – „Das sind für mich 2,50 Meter.“ – „Was? Nein!“ (Whisper)
 - [Gag] 11:15 – Die Klägerin im gespielten Prozess weiß nicht, wie man sich gegen einen Livestream anders wehren soll als vor der Kamera: „Soll ich ein Einschreiben schicken, so nach dem Motto, hören Sie auf?“ … „Soll ich Sie anrufen? Ich hatte Ihre Nummer nicht.“ (Whisper)
@@ -205,11 +205,11 @@ https://youtu.be/0BlF0w639no
 - [Gag] 44:15 – Im Urteil des gespielten Prozesses steht, wie man einem Streamer richtig begegnet: Die Klägerin sei selbst schuld, sie „hätte natürlich auch von hinten an die Person herantreten können und wäre dann dementsprechend nicht im Bild gesehen gewesen“. Genau diesen Vorschlag hatte sie vorher (10:17) empört zurückgewiesen. (Whisper)
 - [Gag] 45:50 – Nach dem gewonnenen Spielprozess geht der Streit weiter: „Die Kamera wüst in die Gegend.“ – „Ich halte ja nicht wüst in die Gegend.“ Dann bedankt sich Adam wie nach einer Runde Zocken: „Dankeschön, Chat, für die ganzen Claps und so weiter und fürs GG.“ (Whisper)
 
-## 🌽 Bei Adams Event wird ein Becken voller Maiskörner getestet 😁 Sie waren beim Bauernladen Steinmetz. (4karUU6gOUI, 2025-10-02, short)
+## 🌽 Bei Adams Event wird ein Becken voller Maiskörner getestet 😁 Sie waren beim Bauernladen Steinmetz. (4karUU6gOUI, hochgeladen 2025-10-02, short)
 https://youtu.be/4karUU6gOUI
 - [Gag] 0:29 – Nach der Arschbombe ins Maisbecken kommt die Warnung an Adam: „Du merkst vielleicht beim Aufstehen, wie alles irgendwo in irgendwelche Körperöffnungen geht.“ Als Möbelstück überzeugt der Mais trotzdem: „Das sollte man alternativ zu einer Sitzcouch machen.“ (Whisper)
 
-## UMSTYLING auf dem HERO FEST! 🤗 (Quasi die GAMESCOM der Schweiz) (jrDdSK-KP8A, 2025-10-10, video)
+## UMSTYLING auf dem HERO FEST! 🤗 (Quasi die GAMESCOM der Schweiz) (jrDdSK-KP8A, Stream 2025-10-03/04, hochgeladen 2025-10-10, video)
 https://youtu.be/jrDdSK-KP8A
 - [Gag] 0:38 – Adam hat auf dem Hero Fest in Bern am Automaten gespielt: „Meine Leistung dort war miserabel.“ – „Ja, wir haben es mitbekommen.“ – „Ich will mich auch entschuldigen, dass ihr sowas ansehen musstet.“ (Whisper)
 - [Gag] 0:48 – Auf dem Hero Fest in Bern bittet jemand auf Schweizerdeutsch um ein Foto. Adam ist so entzückt, dass er es noch einmal hören will: „Sag's nochmal bitte so.“ Dann vergewissert er sich: „Also, so redet ihr ja in echt, oder?“ – „Ja.“ – „Ist das süß, das ist ja geil.“ (Whisper)

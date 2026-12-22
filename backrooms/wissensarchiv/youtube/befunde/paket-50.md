@@ -1,6 +1,6 @@
 # Befunde Paket 50
 
-## Gifhorn (Wasserturm, famila, Polizei) | 28.9.17 | Komplette Aufzeichnung (XsAC2aZgJEk, Stream 28.09.2017, hochgeladen 2017-11-07, Livestream-Aufzeichnung 4:11:28)
+## Gifhorn (Wasserturm, famila, Polizei) | 28.9.17 | Komplette Aufzeichnung (XsAC2aZgJEk, Stream 2017-09-28, hochgeladen 2017-11-07, Livestream-Aufzeichnung 4:11:28)
 https://youtu.be/XsAC2aZgJEk
 Kurzinhalt: Donnerstagsstream aus Gifhorn (Niedersachsen) bei Regen. Adam startet im Café oben im Gifhorner Wasserturm (Torte, Gespräch mit der Wirtin), geht dann durch die Stadt zum Supermarkt famila und hat für 21 Uhr eine geheime „Eskalation“ geplant. Transkript (Whisper) mit vielen Hörfehlern.
 

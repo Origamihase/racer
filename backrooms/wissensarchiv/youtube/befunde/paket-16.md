@@ -1,6 +1,6 @@
 # Befunde Paket 16
 
-## Malta | 7.6.18 | Zusammenfassung (Kw387jcei5E, 2018-06-29, video)
+## Malta | 7.6.18 | Zusammenfassung (Kw387jcei5E, Stream 2018-06-07, hochgeladen 2018-06-29, video)
 https://youtu.be/Kw387jcei5E
 Kurzinhalt: Zusammenfassung des Malta-Streams: Fährfahrt zwischen den Inseln zur Hauptinsel, Mietwagenfahrt im Linksverkehr mit Guide „Mister Monster Jam“, Mdina (Game-of-Thrones-Drehort), Valletta zum Nationalfeiertag mit Feuerwerk/Show, viele Katzen.
 - [Fakt] Beschreibung: LIVE jeden Donnerstagabend 18–22 Uhr, „wohin ihr mich hinschickt“; skylinetv.live mit GPS-Position und Orts-Abstimmung für nächsten Donnerstag; Spenden für Ort oder Durchsage („Kampf gegen die Datenvolumenkosten“); Mail „für exe-Dateien, Feedback und Co“; Instagram „hungry_adam_ffm“, Twitter „Adam_Wolke_FFM“; Wiki-Artikel zu jedem Stream auf skylinetv.live/wiki.
@@ -49,7 +49,7 @@ Kurzinhalt: Zusammenfassung des Malta-Streams: Fährfahrt zwischen den Inseln zu
 - [Idee] Durchsage „Bitte lassen Sie Ihre Katzen nicht unbeaufsichtigt …“ / Malta-Strecke mit Linksverkehr-Modus, Zuschauerumfrage „Baut Adam heute einen Unfall?“ als Wett-Mechanik.
 - [Idee] Weltobjekt: riesiger Eisenwürfel, der vom Himmel fällt (Zuschauer-Event).
 
-## Valencia | 14.6.18 | Zusammenfassung (j_mqexUfTEM, 2018-07-01, video)
+## Valencia | 14.6.18 | Zusammenfassung (j_mqexUfTEM, Stream 2018-06-14, hochgeladen 2018-07-01, video)
 https://youtu.be/j_mqexUfTEM
 Kurzinhalt: Adam in Valencia mit spanischer SIM-Karte: Sightseeing-Bus-Tour, Stadt, Strand, Einspieler vom Vortagesausflug nach Montanejos (warme Flussbäder), abends Containern mit Obdachlosen und das Spiel „Pendelipub“.
 - [Gag] 0:04 – Begrüßung „Herzlich willkommen, es ist SkylineTV live aus Valencia“; Handy mit spanischer SIM, sogar die Lautsprecherdurchsagen laufen auf Spanisch; „jetzt hering das problem“ (Hering-Erwähnung, sinngemäß unklar).
@@ -91,12 +91,12 @@ Kurzinhalt: Adam in Valencia mit spanischer SIM-Karte: Sightseeing-Bus-Tour, Sta
 - [Idee] Durchsage im Einblendungsstil „… oder wie die Spanier sagen würden: …“; Weltobjekt Magnetstand („Magneto!“).
 - [Idee] Spielmechanik/Gag-Item „Pendelipub“ (Fake-Werbespot als Durchsage).
 
-## Adam wühlt mit Obdachlosen in Spanien im Müll rum - Containern gezeigt bekommen (gdjDsYByafw, 2018-07-15, video)
+## Adam wühlt mit Obdachlosen in Spanien im Müll rum - Containern gezeigt bekommen (gdjDsYByafw, Stream 2018-06-14, hochgeladen 2018-07-15, video)
 https://youtu.be/gdjDsYByafw
 Kurzinhalt: Ausschnitt aus dem Valencia-Stream (14.6.18), Containern mit Obdachlosen. Kein Transkript.
 - kein Transkript (Inhalt siehe Valencia-Zusammenfassung j_mqexUfTEM ab 16:14).
 
-## Wolfsburg | 21.6.18 | komplette Aufzeichnung (6d8w-vcrk18, 2018-07-21, video)
+## Wolfsburg | 21.6.18 | komplette Aufzeichnung (6d8w-vcrk18, Stream 2018-06-21, hochgeladen 2018-07-21, video)
 https://youtu.be/6d8w-vcrk18
 Kurzinhalt: Kompletter 4-Stunden-Stream aus Wolfsburg (nach Malta und Valencia): Hauptbahnhof, Autostadt (keine Drehgenehmigung), Designer Outlet, menschenleere Porschestraße/Innenstadt, verzweifelte Suche nach Mitspielern für ein selbst gebuchtes Fußballturnier ab 21 Uhr im Soccer-Park am Allerpark; Clip-Würdigung für Spender „Chris“; am Ende Turnier mit wenigen Zuschauern.
 - [Gag] 0:22 – Begrüßung „Hey Party People“; „letzte Woche Valencia, vorletzte Malta – die konsequente Fortführung dieser schönen Auslandsstädte ist Wolfsburg“.
@@ -254,7 +254,7 @@ Kurzinhalt: Kompletter 4-Stunden-Stream aus Wolfsburg (nach Malta und Valencia):
 - [Idee] Chatzeile im Stil „du musst hier sofort rechts abbiegen, egal was im Weg ist“ (Navi-Troll); Fräulein-Kassandra-Durchsage „ich habe ja keinen freien Willen“.
 - [Idee] Weltobjekte: verkehrt herum hängender Fernseher im Schaufenster, Teletubbie-Hügel, Fahrrad ohne Lenker, Strandkorb im Binnenland.
 
-## Miniatur Wunderland: Hinter den Kulissen - habe LIVE streamen dürfen! (zUHy6tWesk8, 2018-07-22, video)
+## Miniatur Wunderland: Hinter den Kulissen - habe LIVE streamen dürfen! (zUHy6tWesk8, Stream 2018-03-29, hochgeladen 2018-07-22, video)
 https://youtu.be/zUHy6tWesk8
 Kurzinhalt: Zusammenschnitt eines Live-Besuchs hinter den Kulissen des Miniatur Wunderlands in Hamburg mit Holger Kreymeier (Massengeschmack-TV) und Mitarbeiterin Nicole.
 - [Fakt] Beschreibung: „Dies ist KEIN bezahlter Beitrag. So wie alle anderen Videos auf meinem Kanal auch. Guten Tag.“
@@ -275,7 +275,7 @@ Kurzinhalt: Zusammenschnitt eines Live-Besuchs hinter den Kulissen des Miniatur 
 - [Gag] 16:01 – Abschluss mit Coupon-Gag: „SkylineTV Live gibt halt 0 Prozent“.
 - [Idee] Weltobjekt Miniatur-Wunderland/Mini-Flughafen „Knuffingen“ als Ort; Plüschmann bekommt ein eigenes Ticket.
 
-## Wolfsburg | 21.6.18 | Zusammenfassung (wINjK2SQkEM, 2018-07-23, video)
+## Wolfsburg | 21.6.18 | Zusammenfassung (wINjK2SQkEM, Stream 2018-06-21, hochgeladen 2018-07-23, video)
 https://youtu.be/wINjK2SQkEM
 Kurzinhalt: 25-minütige Zusammenfassung des Wolfsburg-Streams (siehe komplette Aufzeichnung 6d8w-vcrk18): Autostadt, Outlet, leere Innenstadt, Mitspielersuche, Chris-Clip, Fußballturnier.
 - [Gag] 0:05 – Intro „SkylineTV live heute aus Wolfsburg – hey Party People“.
@@ -294,7 +294,7 @@ Kurzinhalt: 25-minütige Zusammenfassung des Wolfsburg-Streams (siehe komplette 
 - [Fakt] 23:40 – Ergebnis: „erfolgreicher 5:2-Verlust“ von Adam, Gugu und Peter.
 - [Gag] 25:09 – Outro: „abonnieren, um das volle Paket an Streams von Adam zu erhalten – einzeln und in der preisgekrönten Konferenzschaltung“.
 
-## Kompletter Spaziergang mit imp durch Hannover (Rohmaterial für den Trollstream) (xno3XUE_zvc, 2018-08-12, video)
+## Kompletter Spaziergang mit imp durch Hannover (Rohmaterial für den Trollstream) (xno3XUE_zvc, Stream 2018-07-12, hochgeladen 2018-08-12, video)
 https://youtu.be/xno3XUE_zvc
 Kurzinhalt: Ungeschnittener Abend-Spaziergang (Teil des „Trollstreams“, in dem Adam mehrere dem Stream bekannte Leute besuchte) mit dem YouTuber „imp“ durch Hannover (Landtag, Leine, Rotlichtviertel, roter Faden auf dem Boden, Kiosk). Viel Gespräch über YouTube-Szene, Internet-Mobbing, Politik.
 - [Fakt] Beschreibung: Der ganze Stream bestand aus Besuchen bei mehreren dem Stream bekannten „Leutchen“; hier exklusiv der Spaziergang mit imp in voller Länge.
@@ -346,7 +346,7 @@ Kurzinhalt: Ungeschnittener Abend-Spaziergang (Teil des „Trollstreams“, in d
 - [Idee] Weltobjekt „roter Strich“ durch die Stadt, der irgendwo einfach aufhört (Durchsage: „Der Strich-Beauftragte ist heute nicht im Dienst“).
 - [Idee] Brunnen-Rubrik: Ente in der Brunnenmitte als „Entenmutter“; Kiosk-Item „Durstlöscher“ als Lieblingsgetränk.
 
-## Zutritt bei Bars verweigert - doch dann kommt's genau anders (Shishabar "Keine Ahnung") (Ma_ArBYCDu8, 2018-08-13, video)
+## Zutritt bei Bars verweigert - doch dann kommt's genau anders (Shishabar "Keine Ahnung") (Ma_ArBYCDu8, Stream 2018-06-28, hochgeladen 2018-08-13, video)
 https://youtu.be/Ma_ArBYCDu8
 Kurzinhalt: Ausschnitt aus dem Marburg-Stream: Adam versucht, mit Kamera in Kneipen/Bars zu kommen (Delirium, Eisladen, Havanna 8), wird abgewiesen; Erfolg in einem kleinen Laden, einem Kiosk und schließlich in der Shishabar „Keine Ahnung“, wo er seine erste Shisha probiert.
 - [Fakt] Beschreibung: „Der große Vergleich Alman-Almans vs. Migranten-Almans. Spoiler: Eine der Gruppen gewinnt zu 0.“
@@ -363,7 +363,7 @@ Kurzinhalt: Ausschnitt aus dem Marburg-Stream: Adam versucht, mit Kamera in Knei
 - [Gag] 13:03 – Outro: „abonniere Adams Kanal, um ihn jeden Donnerstag in der Shishabar deines Vertrauens live zu genießen“.
 - [Idee] Spielmechanik „Türsteher“: Adam wird an Bars abgewiesen, Durchsage „Ich habe 5000 Euro geboten, aber es war nicht genug“.
 
-## Sicherheitshinweis für morgen, 1. Stream ohne LTE, Mama es geht mir gut! (Ekse_kKipRo, 2018-08-15, video)
+## Sicherheitshinweis für morgen, 1. Stream ohne LTE, Mama es geht mir gut! (Ekse_kKipRo, hochgeladen 2018-08-15, video)
 https://youtu.be/Ekse_kKipRo
 Kurzinhalt: Kurze Vorab-Ansage zum Stream in Sülze (Wohnplatz an der Sülz), wo es kaum Mobilfunk gibt.
 - [Fakt] Beschreibung: „Morgen LIVE das Spektakel ab 18 Uhr. Mehr Zuschauer als Einwohner wtf.“
@@ -376,7 +376,7 @@ Kurzinhalt: Kurze Vorab-Ansage zum Stream in Sülze (Wohnplatz an der Sülz), wo
 - [Gag] 1:52 – „nur halt leider in der Live-Bildqualität eines Tamagotchis“.
 - [Idee] Sprachdurchsage „Bei Netzausfall: Ruhe bewahren und abwarten“; Funkloch-Zone im Spiel mit Tamagotchi-Grafik.
 
-## Marburg | 28.6.18 | Zusammenfassung (FrbtZZxtuB4, 2018-08-27, video)
+## Marburg | 28.6.18 | Zusammenfassung (FrbtZZxtuB4, Stream 2018-06-28, hochgeladen 2018-08-27, video)
 https://youtu.be/FrbtZZxtuB4
 Kurzinhalt: Zweimal in Folge wurde „Wolfsburg“ abgestimmt – Adam fährt diesmal zur „Wolfsburg“ in Marburg (Verbindungshaus). Comicladen „Comics, Kitsch und Kunst“, Landgrafenschloss, Camera-obscura-Schild-Aktion, Bar-Abweisungen (Delirium, Eisladen, Havanna 8), Erfolg in Dönerladen, Kiosk und Shishabar „Keine Ahnung“.
 - [Gag] 0:06 – Begrüßung „es ist 18 Uhr, willkommen bei SkylineTV live, diesmal aus Marburg“.
@@ -409,7 +409,7 @@ Kurzinhalt: Zweimal in Folge wurde „Wolfsburg“ abgestimmt – Adam fährt di
 - [Idee] Weltobjekt „Camera obscura mit Gegenschild“ (Liste was sie nicht ist), Rubrik „Was dieser Ort alles NICHT ist“.
 - [Idee] Ort-Verwechslungs-Mechanik: Zuschauer stimmen „Wolfsburg“ ab, Navi fährt zur „Wolfsburg“ in Marburg.
 
-## Stade | 5.7.18 | Zusammenfassung (RGbLlH2SLKc, 2018-08-27, video)
+## Stade | 5.7.18 | Zusammenfassung (RGbLlH2SLKc, Stream 2018-07-05, hochgeladen 2018-08-27, video)
 https://youtu.be/RGbLlH2SLKc
 Kurzinhalt: Stream in Stade („wenn möglich mit Shirley“): Nudelschmiede, Zuschauerbesuch, Stadtführung mit Christiane (Hafen, Wikinger, Schwedenspeicher), Krakauer, Bubble Tea mit Shirley im Hotelzimmer, Weinfest, Badminton.
 - [Mechanik] 0:05 – Abgestimmter Ort: „Stade (in Klammern: wenn möglich mit Shirley)“; Shirley kann erst ab 20 Uhr.
@@ -439,7 +439,7 @@ Kurzinhalt: Stream in Stade („wenn möglich mit Shirley“): Nudelschmiede, Zu
 - [Gag] 15:04 – Outro: „bis bald zum nächsten Eskalationsstream“; „Adam macht in anderen Städten noch einiges mehr als Badminton“.
 - [Idee] Durchsagen an Passanten: Kompliment „äußerst adrett gekleidet“ / Fake-Warnung „Trickbetrüger … kleiner Spaß“.
 
-## Turin | 26.7.18 | Zusammenfassung (XR29m9NQlMQ, 2018-08-28, video)
+## Turin | 26.7.18 | Zusammenfassung (XR29m9NQlMQ, Stream 2018-07-26, hochgeladen 2018-08-28, video)
 https://youtu.be/XR29m9NQlMQ
 Kurzinhalt: Erster „Blind Booking“-Stream: Zuschauer wussten nicht, wo Adam ist, und mussten die Stadt raten – Turin. Guide Marco zeigt die Stadt, verliert sein Handy, Abendessen in einem von Deutschen geführten Restaurant.
 - [Mechanik] 0:06 – Blind Booking: letzte Woche ausgesucht, Adam ist irgendwo und die Zuschauer müssen die Stadt (nicht nur das Land) raten; „Felix“ hat als Erster Turin gesagt.
@@ -460,7 +460,7 @@ Kurzinhalt: Erster „Blind Booking“-Stream: Zuschauer wussten nicht, wo Adam 
 - [Fakt] 18:10 – Outro: Daumen hoch, Glocke, jeden Donnerstag 18–22 Uhr.
 - [Idee] Mechanik „Blind Booking“: Ziel geheim, Chat muss die Stadt erraten (Ratespiel-Bonus); Gag „Adams Verwandtschaft, die Wolken“ als Wetter-Durchsage.
 
-## Chiemsee | 19.7.18 | Zusammenfassung (__8IG2GAO64, 2018-08-28, video)
+## Chiemsee | 19.7.18 | Zusammenfassung (__8IG2GAO64, Stream 2018-07-19, hochgeladen 2018-08-28, video)
 https://youtu.be/__8IG2GAO64
 Kurzinhalt: Stream am Chiemsee: Dampflok-Fan Alex, Chiemsee-Bahn, Leihboot mit Adam am Steuer, Herreninsel/Krautinsel/Fraueninsel, Geocache am Fernglas, Anrufe bei Auskunftsnummern 11833/11880, Gespräche mit Touristen.
 - [Gag] 0:06 – Begrüßung „18 Uhr, willkommen bei SkylineTV live … ich bin am Chiemsee“.
@@ -497,7 +497,7 @@ Kurzinhalt: Stream am Chiemsee: Dampflok-Fan Alex, Chiemsee-Bahn, Leihboot mit A
 - [Fakt] 18:50 – Outro: „abonnieren, um mit Adam live Gewässer und Festland zu bereisen“; Kanal-Playlist mit Highlight-Clips.
 - [Idee] Boot-Level mit Zuschauer-Navi; Wett-Mechanik „Fällt Adam ins Wasser?“; Auskunft-Anruf als Mini-Event („Sind Sie ein Computer?“).
 
-## Hamburg mit Vivi | 9.8.18 | Zusammenfassung (QoFLi-yrFFI, 2018-09-07, video)
+## Hamburg mit Vivi | 9.8.18 | Zusammenfassung (QoFLi-yrFFI, Stream 2018-08-09, hochgeladen 2018-09-07, video)
 https://youtu.be/QoFLi-yrFFI
 Kurzinhalt: Stream in Hamburg mit Begleiterin Vivi („WW“): Handstand-Übungen, Planten un Blomen, Fleetspiel (Ballspiel) bis zum Gewitter, gemietete Limousine, in die spontan Passanten einsteigen und gefahren werden.
 - [Person] 0:05 – Vivi (Viviane, im Transkript auch „WW“), Adams Begleitung, hat kommende Monate weniger Zeit und ist deshalb heute eingeplant.
@@ -522,7 +522,7 @@ Kurzinhalt: Stream in Hamburg mit Begleiterin Vivi („WW“): Handstand-Übunge
 - [Person] 17:15 – Am Hauptbahnhof steigen Sabine und Nick aus, eine Familie steigt ein (Vater schreibt Schulbücher zu E-Commerce, ca. 10 % netto pro Buch); Kinder fahren erstmals Limousine, nutzen das Dachfenster (19:16).
 - [Idee] Limousinen-Event: Passanten einsammeln und fahren (Taxi-Mechanik im Spiel), Codewort zum Aussteigen; Durchsage in Kinderstimme.
 
-## Sülze | 16.8.18 | Zusammenfassung (coOu_iPZ6xQ, 2018-09-07, video)
+## Sülze | 16.8.18 | Zusammenfassung (coOu_iPZ6xQ, Stream 2018-08-16, hochgeladen 2018-09-07, video)
 https://youtu.be/coOu_iPZ6xQ
 Kurzinhalt: Stream im Funkloch-Wohnplatz Sülze (Kürten, Bergisches Land): Wald, Straßen nach Bäumen benannt, Kameramann Jurek mit Schweinekopf-Präsent, Zuschauerbesuche, Gespräch mit Willi (Country Club, Frauentausch-Teilnahme), Steinrollen-Kunstprojekt von Michael Flossbach, Nähatelier.
 - [Gag] 0:05 – „Partypeople, ich bin hier in Sülze … wir werden eine Menge Zeit haben, um über uns nachzudenken, zu pilgern, zu wandern“; Verkehrsgesellschaft „Wupsi“ – Opa-Urlaubsberichte vom Wandern nach Bergisch Gladbach.
@@ -547,7 +547,7 @@ Kurzinhalt: Stream im Funkloch-Wohnplatz Sülze (Kürten, Bergisches Land): Wald
 - [Fakt] 17:29 – Outro: „Adam ist nicht nur an Mini-Orten unterwegs, sondern überall“; Stream trotz Funkloch „in Full HD“.
 - [Idee] Rollender Stein als Weltobjekt (GPS-Stein, den Spieler ein Stück rollen können); Straßenschild-Rubrik „Zur Buche, Zur Fichte, Zur Kiefer“.
 
-## Lost Place verlassenes Thermalbad LIVE besucht: auf einmal "Polizei!" - Lahnstein (z9NrjH4nRts, 2018-09-10, video)
+## Lost Place verlassenes Thermalbad LIVE besucht: auf einmal "Polizei!" - Lahnstein (z9NrjH4nRts, Stream 2017-11-30, hochgeladen 2018-09-10, video)
 https://youtu.be/z9NrjH4nRts
 Kurzinhalt: Ausschnitt aus dem Lahnstein-Stream: Adam erkundet mit Lost-Place-Experte Alex nachts im Regen die Ruine eines ehemaligen Thermal- und Schwimmbads (neben noch aktivem Hotel), findet Kassette und Patientenakten, versteckt sich wegen vermeintlicher Polizei.
 - [Fakt] Beschreibung: Cutter „Lauri“; „So etwas und viel mehr erlebe ich mit euch zusammen jeden Donnerstag LIVE. Immer woanders.“
@@ -570,7 +570,7 @@ Kurzinhalt: Ausschnitt aus dem Lahnstein-Stream: Adam erkundet mit Lost-Place-Ex
 - [Gag] 15:19 – Dank an Alex „ohne dich hätte ich es nicht geschafft“; Outro: „um mitzubekommen, was ich sonst so für seltsame Sachen mache“.
 - [Idee] Lost-Place-Level bei Nacht mit Schreck-Events („Katze!“, „Polizei!“), Sammelobjekt „geheimnisvolle Kassette Nr. 11“.
 
-## Eurofurence | 23.8.18 | Zusammenfassung (7VBnmUqrSF8, 2018-09-11, video)
+## Eurofurence | 23.8.18 | Zusammenfassung (7VBnmUqrSF8, Stream 2018-08-23, hochgeladen 2018-09-11, video)
 https://youtu.be/7VBnmUqrSF8
 Kurzinhalt: Abgestimmt: Adam geht mit einer Begleiterin (Hörfehler „Nur Stühle“/„Stühle“) auf die Furry-Convention Eurofurence in Berlin (Estrel-Hotel); der Pressesprecher begleitet sie; Kostüme, Zeichner, Dance-Wettbewerb, Händler, Fursuit-Parade; strenge Drehregeln (60 Euro, nur bis 22 Uhr).
 - [Mechanik] 0:04 – Per Abstimmung: Adam soll mit Begleiterin („nur Stühle“, Name unklar) auf die Eurofurence in Berlin.

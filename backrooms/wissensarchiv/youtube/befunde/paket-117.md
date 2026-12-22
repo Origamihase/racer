@@ -1,6 +1,6 @@
 # Paket 117 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 47
 
-## Nürnberg (LEGO, U-Bahn und Kaiserburg) | 1.2.18 | komplette Aufzeichnung (15dMc9rcCLo, 2018-02-02, live)
+## Nürnberg (LEGO, U-Bahn und Kaiserburg) | 1.2.18 | komplette Aufzeichnung (15dMc9rcCLo, Stream 2018-02-01, hochgeladen 2018-02-02, live)
 https://youtu.be/15dMc9rcCLo
 - [Gag] 33:38 – Auf der Kaiserburg hatte Guide Florian (MrMonsterJam) erzählt, er wohne seit zwei Jahren in Nürnberg (14:05). Jetzt will Adam wissen, was ihn hergeführt hat: „Meine Ausbildung.“ Florian rechnet nach: „Oh, das ist länger als zwei Jahre her. Ich habe gelogen.“ – „Kein Problem.“ (Whisper)
 - [Gag] 34:02 – Der Chat soll Florians Beruf raten, und er schließt gleich etwas aus: „Ich unterrichte kein Mathe. Das sei dazu gesagt.“ (Guide der Vorwoche war der Mathelehrer hollaender in Düsseldorf.) Die Tipps werden trotzdem bunt, vom Informatiker bis zum Bratwurstbinder. Bestatter? „Nein, nein, nein, dann würde ich in der Henkersbrücke wohnen.“ Schornsteinfeger? „Ich bin auch kein Schornsteinfeger, da pass ich nicht mehr durch.“ (36:07) (Whisper)
@@ -80,7 +80,7 @@ https://youtu.be/15dMc9rcCLo
 - [Gag] 4:10:41 – CF sagt Adam beim Schlusswort nur ein Wort ins Ohr, „Alter“, und Adam legt es aus: „Ein Alter so im Sinne von, hey, Adam, ist ja cool, aber jetzt können wir so langsam Schluss machen?“ Oder ist noch etwas hereingekommen? „Ein richtig langes Alter war das.“ – „Also so ein richtiges Alter Alter?“ Die Auflösung: „Das war ein Alter im Sinne von, Chris hat dir 100 Euro“ gespendet (4:11:19). (Whisper)
 - [Gag] 4:16:22 – Beim Abschied will Adam Florians eigenen Kanal bewerben: „abonniert Mr. Monster Jammer“ – „nein, da gibt es Inhalte, aber abonniert mich nicht.“ … „Jugendsünden.“ Adam verlangt sofort nach dem Passanten, der vorhin so schön ans Abonnieren erinnert hat: „Kann dieser Typ nochmal herkommen“ … – „Nee, nee, nee“. (Whisper)
 
-## Bielefeld | 15.2.18 | komplette Aufzeichnung (R3Z_xuWR_9w, 2018-03-30, live)
+## Bielefeld | 15.2.18 | komplette Aufzeichnung (R3Z_xuWR_9w, Stream 2018-02-15, hochgeladen 2018-03-30, live)
 https://youtu.be/R3Z_xuWR_9w
 - [Gag] 4:33 – Vor dem Rathaus steht Adam plötzlich voll im Licht und wird vorsichtig: „wenn ich so beleuchtet werde, vielleicht sollte ich das nicht tun, weil dann sieht man mich in 3D und das will ich noch nicht“. (Whisper)
 - [Gag] 5:41 – Adam spielt durch, wie die Bielefelder „Bürgerberatung“ wohl jemanden mit verlorenem Ausweis berät: „vielleicht sollten Sie darüber nachdenken, sich endgültig von einem Personalausweis zu trennen“. Guide Melle kennt offenbar die echte Antwort: „oder kommen Sie in zwei Wochen wieder, wir haben noch Termine“. (Whisper)

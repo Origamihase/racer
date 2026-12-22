@@ -1,6 +1,6 @@
 # Paket 114 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 44
 
-## Danzig | 16.11.17 | komplette Aufzeichnung (dEbgyKT-xbo, 2018-01-05, video)
+## Danzig | 16.11.17 | komplette Aufzeichnung (dEbgyKT-xbo, Stream 2017-11-16, hochgeladen 2018-01-05, video)
 https://youtu.be/dEbgyKT-xbo
 - [Gag] 3:41 – Adam steht mit einer Plastiktüte in der Danziger Einkaufsstraße, und aus Chat oder Regie kommt sofort die Frage: „Bringst du den Müll raus?“ Adam: „Nee, ich habe ein paar Sachen mitgebracht.“ Er müsse „irgendwie ballastlos werden“. (Whisper)
 - [Gag] 4:42 – Das mitgebrachte Kinderspiel mit der Kloschüssel verkauft Adam als polnische Kuriosität, da schreibt Jules, das gebe es auch in Deutschland. Adam: „Dann bin ich sehr gespannt auf das deutsche Packungsdesign. Gut, ich deklariere das jetzt einfach als polnisches Spiel.“ (Whisper)
@@ -97,7 +97,7 @@ https://youtu.be/dEbgyKT-xbo
 - [Gag] 4:12:03 – Adam rechtfertigt die Enten-Pierogi: „Und da ihr wisst, dass ich jeden Tag gerne Fleisch esse, am Gegenteilstag, habe ich mir das gerne bestellt.“ (Whisper)
 - [Gag] 4:12:57 – Wer Adam in Krakau „stalken“ will, soll in eine Pierogi-Stube gehen, „bei diesem Wort, welches ich nicht aussprechen kann“. (Whisper)
 
-## Lahnstein (Lost Place Schwimmbad, Innenstadt) | 30.11.17 | komplette Aufzeichnung (Z273llf3ERk, 2018-01-08, video)
+## Lahnstein (Lost Place Schwimmbad, Innenstadt) | 30.11.17 | komplette Aufzeichnung (Z273llf3ERk, Stream 2017-11-30, hochgeladen 2018-01-08, video)
 https://youtu.be/Z273llf3ERk
 - [Gag] 0:05:14 – Adam zeigt im neunten Stock seinen Adventskalender. Offenbar aus dem Chat kommt: „Reiß auf alle 24 Fenster.“ Adam: „Missverständnis! Das ist ein Adventskalender.“ (Whisper)
 - [Gag] 0:06:46 – Der Koffergriff ist abgerissen, Heiko sieht das Gute daran: 25 Gramm weniger Gewicht. Adam denkt mit: Dann dürfe er den Griff aber nicht im Koffer mitnehmen, „Weil das gilt dann nicht.“ (Whisper)

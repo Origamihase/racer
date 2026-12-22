@@ -1,6 +1,6 @@
 # Befunde Paket 11
 
-## Die komplette Karneval Dröhnung! Rosenmontag in Mainz (OuXA1ciZGTQ, 2023-02-24, video)
+## Die komplette Karneval Dröhnung! Rosenmontag in Mainz (OuXA1ciZGTQ, Stream 2023-02-20, hochgeladen 2023-02-24, video)
 https://youtu.be/OuXA1ciZGTQ
 Kurzinhalt: Adam ist am zweiten Karnevalstag (Rosenmontag) in Mainz unterwegs, nachdem er am Vortag in Köln war. Er interviewt kostümierte Leute, sucht das kurioseste Fundstück vom Umzug und schaut auf die Umzugswagen.
 - [Mechanik] 0:08 – Tagesziel: das „kurioseste Fundstück“ finden, das von den Wagen geworfen wird (Kamelle-Sammeln als Stream-Aufgabe).
@@ -61,7 +61,7 @@ Kurzinhalt: Adam ist am zweiten Karnevalstag (Rosenmontag) in Mainz unterwegs, n
 - [Idee] Durchsage: „Chat, es gibt jetzt gleich eine Sekunde, in der wir uns sehen“ beim Funkloch.
 - [Idee] Chatzeile „Stimmung wie auf meiner Beerdigung“ / „wir sind alle blau“.
 
-## Verdammt nochmal Hugo – Selbst in Kroatien halten sie mich für Knossis Cutter?! (NB2QUngc59o, 2023-03-03, video)
+## Verdammt nochmal Hugo – Selbst in Kroatien halten sie mich für Knossis Cutter?! (NB2QUngc59o, Stream 2023-02-03/04, hochgeladen 2023-03-03, video)
 https://youtu.be/NB2QUngc59o
 Kurzinhalt: Adam ist auf der Gaming-Messe „Wondercon“ (Beschreibung: „Wandercon“) in Kroatien im VIP-Bereich, malt ein Simpsons-Ausmalbild, probiert Messestände und erzählt von der kroatischen Euro-Umstellung.
 - [Gag] 0:00 – Begrüßung „Party People, herzlich willkommen“.
@@ -94,7 +94,7 @@ Kurzinhalt: Adam ist auf der Gaming-Messe „Wondercon“ (Beschreibung: „Wand
 - [Idee] Weltobjekt: Wechselstube/Verkäuferin, die 10-€-Schein mit der Familie prüft; Sammelobjekt „kroatische Euromünze 2023“.
 - [Idee] Durchsage: „Ich bin viele hunderte Kilometer gefahren, damit mir das nicht passiert!“
 
-## Ich habe dieses Fest grundlegend nicht verstanden! Mathaisemarkt Schriesheim (Vayg1c8GCdo, 2023-03-08, video)
+## Ich habe dieses Fest grundlegend nicht verstanden! Mathaisemarkt Schriesheim (Vayg1c8GCdo, Stream 2023-03-05, hochgeladen 2023-03-08, video)
 https://youtu.be/Vayg1c8GCdo
 Kurzinhalt: Adam besucht den Mathaisemarkt in Schriesheim (Bergstraße) mit Guide Mecore, hält den Umzug zunächst für Karneval und versteht das Motto (Werbung) erst am Ende.
 - [Gag] 0:00 – „Hallo Party People, herzlich willkommen, ich war so schlau und habe meine Jacke vergessen“ (12:19 erneut „ich habe meine Jacke vergessen“).
@@ -120,7 +120,7 @@ Kurzinhalt: Adam besucht den Mathaisemarkt in Schriesheim (Bergstraße) mit Guid
 - [Gag] 18:05 – Verabschiedung: „Dankeschön an die Mods, Dankeschön an euch alle, liebe Party People, bis nächste Woche … bis dann, tschüss“.
 - [Idee] Brunnen-/Fest-Rubrik „Fest grundlegend nicht verstanden“; Durchsage „Ich war so schlau und habe meine Jacke vergessen“.
 
-## Steven Gätjen, Eko Fresh, Tim Mälzer uvm. im Interview! #SkylineTVClassics | All Hands On Deck (LhYVjRg3ysY, 2023-03-14, video)
+## Steven Gätjen, Eko Fresh, Tim Mälzer uvm. im Interview! #SkylineTVClassics | All Hands On Deck (LhYVjRg3ysY, Stream 2022-12-06, hochgeladen 2023-03-14, video)
 https://youtu.be/LhYVjRg3ysY
 Kurzinhalt: Adam moderierte im Dezember 2022 die Preshow der Benefiz-Veranstaltung „All Hands On Deck“ (Hamburg, Bullerei) und interviewt backstage Promis wie Steven Gätjen, Tim Mälzer, Conchita Wurst und Eko Fresh.
 - [Gag] 0:00 – „Herzlich willkommen Party People, hier ist die Pre-Show“; Backstage-Einblick, Kameramann schleppt schwere Kamera („gut für den Rücken“).
@@ -148,7 +148,7 @@ Kurzinhalt: Adam moderierte im Dezember 2022 die Preshow der Benefiz-Veranstaltu
 - [Fakt] 19:25 – Preshow sollte bis 5 Uhr gehen, leicht überzogen; Adam gab „eine Stunde lang Einblick“.
 - [Idee] Durchsage „Moin kann man den ganzen Tag sagen – Moinsen heißt Bock auf einen Schnack“ (Norddeutschland-Rubrik).
 
-## Das war KEINE ABSICHT! GAME ATTACK Launch Event (FgghJ5G11IA, 2023-03-16, video)
+## Das war KEINE ABSICHT! GAME ATTACK Launch Event (FgghJ5G11IA, Stream 2023-02-16, hochgeladen 2023-03-16, video)
 https://youtu.be/FgghJ5G11IA
 Kurzinhalt: Adam ist mit Kameramann Domse auf einem Gaming-Launch-Event, spielt Reaktions-, Renn-, Tastatur- und Shooter-Challenges um eine LED-Werbefläche und tritt beim Podcaster „Fisch“ ins Fettnäpfchen.
 - [Person] 0:00 – Kameramann heute: Domse, „extra gebucht“.
@@ -169,7 +169,7 @@ Kurzinhalt: Adam ist mit Kameramann Domse auf einem Gaming-Launch-Event, spielt 
 - [Idee] Weltobjekt: LED-Werbewand mit wechselnden „schönsten Bluescreens“; Durchsage „Der Zug fährt gerade leider nicht“.
 - [Idee] Chatzeile „Adam hat ein neues Tastaturlayout erfunden“.
 
-## KLEINES MÄDCHEN KLAUT meine SPRACHBOX! Maximaler Scambetrug in Jordanien #SkylineTVClassics (OMe3tAuuczs, 2023-03-22, video)
+## KLEINES MÄDCHEN KLAUT meine SPRACHBOX! Maximaler Scambetrug in Jordanien #SkylineTVClassics (OMe3tAuuczs, Stream 2020-01-30, hochgeladen 2023-03-22, video)
 https://youtu.be/OMe3tAuuczs
 Kurzinhalt: Adam erkundet live Amman (Jordanien), wird vom Taxifahrer abgezockt (30 € statt zum Basar) und von einem Mädchen bedrängt, das seine Sprachbox (TTS-Box für Spenden) nimmt.
 - [Gag] 0:00 – Adam will nicht wie andere Streamer nebenbei essen: „ich krieg ja nichts runter, wenn hunderte Party People hier warten“ (glitschige Pommes).
@@ -197,7 +197,7 @@ Kurzinhalt: Adam erkundet live Amman (Jordanien), wird vom Taxifahrer abgezockt 
 - [Idee] Weltobjekt: Taxi, das in eine Garage abbiegt („30 Euro für fünf Meter“); Durchsage „Alter Verwalter!“.
 - [Idee] Spielmechanik: Sprachbox kann geklaut/gegen Tee eingetauscht werden.
 
-## Alte Grabstätten, Kamele & ganz viele Touristen..! Wüstentour in Jordanien #SkylineTVClassics (JLiJ4u_J_-0, 2023-03-30, video)
+## Alte Grabstätten, Kamele & ganz viele Touristen..! Wüstentour in Jordanien #SkylineTVClassics (JLiJ4u_J_-0, Stream 2020-01-29, hochgeladen 2023-03-30, video)
 https://youtu.be/JLiJ4u_J_-0
 Kurzinhalt: Adam ist mit dem Lufthansa-Piloten McBern und gebuchtem Guide in Petra (Jordanien), zeigt Felsengräber, Kamele, Katzen, eine Wüstenbahn und abends die Venus am Himmel.
 - [Gag] 0:00 – „Hallo Party People, ich bin in Petra“; „eigentlich ist es eine einzige Ruine, und das meine ich nicht abwertend“.
@@ -226,7 +226,7 @@ Kurzinhalt: Adam ist mit dem Lufthansa-Piloten McBern und gebuchtem Guide in Pet
 - [Gag] 21:27 – Venus am Himmel: „das ist keine sich bewegende Venus, ich bewege die Kamera … wann zum Henker habt ihr im Livestream den Mond gesehen?“ (Seitenhieb auf Slot-Streamer).
 - [Idee] Durchsage „Das ist kein Standbild, ich bin hier!“; Weltobjekt „Cyber Gaming Café“ an der Kreuzung; Katzen-Content als Abo-Belohnung.
 
-## Red Bull Gameball Royale Event mit Papaplatte, Trymacs, Fibii uvm. (ilw0ITu5QWE, 2023-04-08, video)
+## Red Bull Gameball Royale Event mit Papaplatte, Trymacs, Fibii uvm. (ilw0ITu5QWE, hochgeladen 2023-04-08, video)
 https://youtu.be/ilw0ITu5QWE
 Kurzinhalt: Kurzer Vlog (nicht live) vom Red-Bull-Völkerball-Event in Hamburg; Adam ist Ersatzspieler, interviewt Streamer zu Lieblingsstellung und Lieblingsstreamer, wird schließlich doch eingewechselt und wird Zweiter.
 - [Fakt] Beschreibung/0:00 – Adam konnte nicht live streamen, daher Vlog; er ist „Ersatzspieler“, teamlos.
@@ -248,7 +248,7 @@ Kurzinhalt: Kurzer Vlog (nicht live) vom Red-Bull-Völkerball-Event in Hamburg; 
 - [Gag] 11:45 – „Security, bitte machen Sie eine Ausnahme, ich möchte passieren“.
 - [Fakt] 12:05 – Ankündigung: große Skandinavien-Tour Ende des Monats; Vlogs, wenn live nicht möglich.
 
-## BELASTBARE BEWEISE?! Mit JURIST den STEAK SKANDAL geklärt! Aditotoro Reaction (7egdG4gxRYs, 2023-04-13, video)
+## BELASTBARE BEWEISE?! Mit JURIST den STEAK SKANDAL geklärt! Aditotoro Reaction (7egdG4gxRYs, Stream 2023-04-11, hochgeladen 2023-04-13, video)
 https://youtu.be/7egdG4gxRYs
 Kurzinhalt: Live-Sondersendung: Adam reagiert auf das „Steak Gate“ nach dem Red-Bull-Event in Hamburg (offene 1500-€-Rechnung im Steakhouse), zeigt eigene Paint-Grafik und Videos und lässt einen Juristen die Rechtslage einschätzen.
 - [Gag] 0:00 – Begrüßung: „Hallo Party People, hast du dein Steak auch bezahlt?“
@@ -279,7 +279,7 @@ Kurzinhalt: Live-Sondersendung: Adam reagiert auf das „Steak Gate“ nach dem 
 - [Idee] Brunnen-Rubrik/Sondersendung „Steak Gate Beweissicherung“ mit Paint-Grafik; Durchsage „Hast du dein Steak auch bezahlt?“
 - [Idee] Chatzeile „160 Mario-Kart-Sterne“.
 
-## Woher kommen die ganzen Leute?! Osterfest endet mit Zuschauertreffen (wetqt_V8Um8, 2023-04-17, video)
+## Woher kommen die ganzen Leute?! Osterfest endet mit Zuschauertreffen (wetqt_V8Um8, Stream 2023-04-09, hochgeladen 2023-04-17, video)
 https://youtu.be/wetqt_V8Um8
 Kurzinhalt: Adam besucht den Osterräderlauf in Lügde (brennende Holzräder rollen den Berg hinunter), ist von den Menschenmassen überrascht und trifft viele Zuschauer.
 - [Ort] 0:00 – Lügde, „ein Ort, der nicht mit DG, sondern mit GD geschrieben wird“; brennende Räder rollen den Osterberg hinunter.
@@ -303,7 +303,7 @@ Kurzinhalt: Adam besucht den Osterräderlauf in Lügde (brennende Holzräder rol
 - [Gag] 15:16 – Ein Fan bietet an: „Ich kann das Outro machen.“ – Adam: „Also Outro ist ja bei mir nur, dass ich Tschüss sage.“ Der Fan darf trotzdem: „Äh, gute Nacht.“
 - [Idee] Weltobjekt: brennendes Osterrad, das den Berg herunterrollt (Hindernis); Durchsage „Ich habe nur gedacht, dass sie ein bisschen langsamer rollen“.
 
-## GAMING FESTIVAL mit Tanzverbot, quitelola_, Farbenfuchs – CAGGTUS LEIPZIG (qh-Zzls5w5k, 2023-04-22, video)
+## GAMING FESTIVAL mit Tanzverbot, quitelola_, Farbenfuchs – CAGGTUS LEIPZIG (qh-Zzls5w5k, Stream 2023-04-15, hochgeladen 2023-04-22, video)
 https://youtu.be/qh-Zzls5w5k
 Kurzinhalt: Highlights von der Gaming-Messe Caggtus in Leipzig: Adam fährt mit Farbenfuchs in einer gezogenen Rikscha mit Megafon durch die Halle, trifft Tanzverbot, Lola, Lisa (die vor der Kamera flieht) und Leute mit selbstgebauten PCs.
 - [Mechanik] 0:00 – Adam und Farbenfuchs werden in einer Rikscha gezogen; es zieht „der Werte Caspar90 oder auch Roy“; Megafon-Durchsagen: „heute 80 % Rabatt, Artikel, die eigentlich 5 € kosten, heute umsonst“.
@@ -334,7 +334,7 @@ Kurzinhalt: Highlights von der Gaming-Messe Caggtus in Leipzig: Adam fährt mit 
 - [Idee] Megafon-Durchsagen als Sprachdurchsage: „Heute 80 % Rabatt!“, „Gleich in 10 Minuten Süßigkeiten für alle“, „Danach der Wetterbericht und die Tagesschau“.
 - [Idee] Figur, die vor Adams Kamera flieht („Lisa ist ein Hologramm“) als Such-Minispiel (mit Parodienamen).
 
-## Spricht hier keine KI, sondern ein MENSCH? Ich ENTTARNE den ROBOTER aus dem Knossi STREAM! (M-_37PrxBAQ, 2023-05-12, video)
+## Spricht hier keine KI, sondern ein MENSCH? Ich ENTTARNE den ROBOTER aus dem Knossi STREAM! (M-_37PrxBAQ, Stream 2023-05-10, hochgeladen 2023-05-12, video)
 https://youtu.be/M-_37PrxBAQ
 Kurzinhalt: Adam besucht am Folgetag erneut den humanoiden Roboter „Ameca“ (Engineered Arts), den er tags zuvor mit Knossi auf einer Messe gesehen hat, und versucht zu beweisen, dass dabei ein Mensch per Headset sprach.
 - [Fakt] 0:00 – Am Vortag mit Knossi beim Roboter; heute deutlich mechanischere Stimme.
@@ -352,7 +352,7 @@ Kurzinhalt: Adam besucht am Folgetag erneut den humanoiden Roboter „Ameca“ (
 - [Gag] 17:05 – „schlechtes Gewissen über diese Enttarnung“; „ich gebe zurück ins Funkhaus“.
 - [Idee] Weltobjekt: Roboter-Stand („Versprecher sind eingebaut, um menschlicher zu wirken“); Sprachdurchsage „aus datenschutzrechtlichen Gründen werden vorherige Aufzeichnungen regelmäßig gelöscht“.
 
-## Ganzes STADION verfolgt E-SPORT TURNIER?! Auf dem DOTA 2 MAJOR BERLIN mit misssnowfox (Ogd5pVtmQRU, 2023-05-17, video)
+## Ganzes STADION verfolgt E-SPORT TURNIER?! Auf dem DOTA 2 MAJOR BERLIN mit misssnowfox (Ogd5pVtmQRU, Stream 2023-05-06, hochgeladen 2023-05-17, video)
 https://youtu.be/Ogd5pVtmQRU
 Kurzinhalt: Gesponserter Besuch (Werbung) beim Dota 2 Major im Berliner Velodrom mit Streamerin Snowfox: Premium-Bereich, Fahrt im Sprinter, Turnier-Atmosphäre, Heiratsantrag im Publikum und ein Airbrush-„Tattoo“.
 - [Fakt] Beschreibung – Werbe-Video (Sponsoren aus der Hardware-Branche); Streamerin Snowfox als Begleitung.
@@ -380,7 +380,7 @@ Kurzinhalt: Gesponserter Besuch (Werbung) beim Dota 2 Major im Berliner Velodrom
 - [Gag] 33:12 – Verabschiedung von Snowfox: „ganz simpel, ganz zusammengeschrieben“.
 - [Idee] Sprachdurchsage im Zugbegleiter-Stil: „Wir kommen unterwegs nicht mehr zum Halten … im Bistro heute fruchtige Kartoffeln von Bio-Spitzenkoch Johann“.
 
-## Erste GAMING ERFAHRUNG mit Lenkrad & Pedalen in internationalem Turnier | Nissan Booster E-Trophy (fhzGip52w0A, 2023-06-01, video)
+## Erste GAMING ERFAHRUNG mit Lenkrad & Pedalen in internationalem Turnier | Nissan Booster E-Trophy (fhzGip52w0A, Stream 2023-05-22, hochgeladen 2023-06-01, video)
 https://youtu.be/fhzGip52w0A
 Kurzinhalt: Werbe-Video: Adam fährt im Sim-Racing-Turnier mit Lenkrad und Pedalen als deutsches Duo gegen Fahrer aus der ganzen Welt (offizieller Stream mit über 10.000 Zuschauern) und landet meist auf den hinteren Plätzen.
 - [Fakt] 0:07 – Offizieller Turnier-Stream mit über 10.000 Zuschauern; Adam im deutschen Piloten-Duo.
@@ -395,7 +395,7 @@ Kurzinhalt: Werbe-Video: Adam fährt im Sim-Racing-Turnier mit Lenkrad und Pedal
 - [Mechanik] 8:14 – Werbung: kostenloses Tippspiel auf echte Formel-E-Ereignisse (wann geht der Akku aus usw.), Gewinn VIP-Tickets London [kein Gag: echte Marke].
 - [Idee] Durchsage „Mir hat niemand gesagt, dass ich das Rennen nicht mit dem Tesla fahren darf – ich will meinen Autopiloten!“; „Jetzt nicht verkacken, Adam!“
 
-## UMFRAGE: Die EHRENLOSESTE AKTION bei Rock am Ring?! (bpzrwyqJ38g, 2023-06-09, video)
+## UMFRAGE: Die EHRENLOSESTE AKTION bei Rock am Ring?! (bpzrwyqJ38g, Stream 2023-06-02, hochgeladen 2023-06-09, video)
 https://youtu.be/bpzrwyqJ38g
 Kurzinhalt: Tag 1 von drei Tagen Rock am Ring (Nürburgring/Eifel) mit hallo_alexa_ und Caspar90: Adam fragt nach der „ehrenlosesten Aktion“ auf Festivals und nach Dance Moves, fährt Riesenrad und besucht den Festival-Lidl.
 - [Person] Beschreibung – Begleitung: Hallo Alexa (Twitch hallo_alexa_) und Caspar90 (Kameramann).
@@ -428,7 +428,7 @@ Kurzinhalt: Tag 1 von drei Tagen Rock am Ring (Nürburgring/Eifel) mit hallo_ale
 - [Idee] Chatzeile „Dreh mal die Gondel“; Durchsage „Auf geht's ins Gewusel – auf geht's, normale Menschen!“; Weltobjekt Festival-Supermarkt mit lauter Musik.
 - [Idee] Mechanik: neue TTS-Stimmen entstehen, wenn jemand zwei Minuten sauberes Material einspricht.
 
-## DARAUF war ich NICHT vorbereitet! Camping bei Rock am Ring (o_pLSOYcsAE, 2023-06-12, video)
+## DARAUF war ich NICHT vorbereitet! Camping bei Rock am Ring (o_pLSOYcsAE, Stream 2023-06-03, hochgeladen 2023-06-12, video)
 https://youtu.be/o_pLSOYcsAE
 Kurzinhalt: Tag 2 von Rock am Ring: Adam macht „Roomtouren“ durch Zelte und Caravans auf dem Zeltplatz, bekommt einen Bierschlauch-Schuss in die Nase und schaut sich kuriose Campingaufbauten an.
 - [Mechanik] 0:00 – Tagesformat „Roomtour“: Adam fragt, ob er Zelte von innen sehen darf (14:39: „ich frage immer vorher“); Caravans als „schöne Erweiterung“.
@@ -458,7 +458,7 @@ Kurzinhalt: Tag 2 von Rock am Ring: Adam macht „Roomtouren“ durch Zelte und 
 - [Idee] Durchsage „Achtung, eine Ansage an alle: ihr seid die geilsten. Ich wiederhole: ihr seid die geilsten.“; Weltobjekt Bierschlauch-Maschine (Bier in der Nase).
 - [Idee] Chatzeile „Bist du nicht Knossis Kameramann?“ (läuft als wiederkehrender Insider).
 
-## Festival nur mit SUFF & vielen TOILETTEN?! Rock am Ring Tag 3 (oRo9NaOM4OU, 2023-06-17, video)
+## Festival nur mit SUFF & vielen TOILETTEN?! Rock am Ring Tag 3 (oRo9NaOM4OU, Stream 2023-06-04, hochgeladen 2023-06-17, video)
 https://youtu.be/oRo9NaOM4OU
 Kurzinhalt: Tag 3 von Rock am Ring: Adam fragt Leute, wie ihr eigenes Festival mit 2,5 Millionen (bzw. 200 Millionen) Euro Budget hieße, plaudert über alte Internetzeiten und zeigt die Bühnenbildschirme.
 - [Gag] Beschreibung – „Hey Partypeople, hier ist euer Partyadam“.
@@ -478,7 +478,7 @@ Kurzinhalt: Tag 3 von Rock am Ring: Adam fragt Leute, wie ihr eigenes Festival m
 - [Gag] 12:57 – Abschluss: „das war Rock am Ring, drei Tage live … der Sommer wird wild, live auf Twitch und hier bei YouTube, bis bald“.
 - [Idee] Brunnen-Rubrik/Plakat „Skyline for all – viele saubere Toiletten, Saufen inklusive“ als Weltobjekt.
 
-## ER KENNT den HANDY CODE von FREMDEN LEUTEN! ZAUBERN IN GIFHORN mit ggmagic_official (sBsZ82JRVfU, 2023-06-26, video)
+## ER KENNT den HANDY CODE von FREMDEN LEUTEN! ZAUBERN IN GIFHORN mit ggmagic_official (sBsZ82JRVfU, Stream 2023-06-18, hochgeladen 2023-06-26, video)
 https://youtu.be/sBsZ82JRVfU
 Kurzinhalt: Adam ist in Gifhorn mit Zauberer Madhu (GG Magic Show), der live Straßenzauberei macht: Kartentricks, PIN-Code erraten, Wikipedia-Gedankenlesen, Zauberwürfel; Adam versucht selbst einen Trick.
 - [Ort] 0:00 – „Party People, herzlich willkommen aus Gifhorn – die Traditionsstadt muss mal wieder besucht werden“.
@@ -502,7 +502,7 @@ Kurzinhalt: Adam ist in Gifhorn mit Zauberer Madhu (GG Magic Show), der live Str
 - [Gag] 37:48 – „Dankeschön, Madhu und deine Crew, dass du da warst.“; „vielen vielen Dank, bis bald, tschüss“.
 - [Idee] Spielfigur „Straßenzauberer“, der den PIN-Code errät; Ort „Gifhorner Breakdancer“ (Fahrgeschäft) als Weltobjekt; Durchsage „Ich habe jetzt schon die Kontrolle über diesen Stream verloren“.
 
-## Was ein WILDER Stream?! SPLASH Festival 2023 Tag 1 (Pqn6IuXgWUw, 2023-07-03, video)
+## Was ein WILDER Stream?! SPLASH Festival 2023 Tag 1 (Pqn6IuXgWUw, Stream 2023-06-29, hochgeladen 2023-07-03, video)
 https://youtu.be/Pqn6IuXgWUw
 Kurzinhalt: Adam ist mit Hallo Alexa auf dem Splash (Ferropolis, Hip-Hop-Festival) – Fußbad am Badesee, Crêpes, alte Splash-Plakate, Fans – und kündigt seinen zweiten YouTube-Kanal „Adams Zweitkanal“ an.
 - [Gag] Beschreibung – „Hallo Partypeople, hier ist euer Partyadam!“
@@ -533,7 +533,7 @@ Kurzinhalt: Adam ist mit Hallo Alexa auf dem Splash (Ferropolis, Hip-Hop-Festiva
 - [Fakt] 16:29 – Neuer zweiter Kanal „Adams Zweitkanal“: Reactions und Highlights; Beispiel: Reaction, als „Danergy“ (vermutlich der YouTuber Dennergy) einen Song für Adam gemacht hat, Adam hörte „die ganze Zeit nüchtern“ zu, war aber begeistert; „das ist ein Befehl“.
 - [Idee] Weltobjekt: mobiles Fußbad in der Innenstadt „wenn der Livestream beginnt“; Durchsage „Ihr seid alle unglaublich wunderschön, glaubt an euch!“
 
-## ICH habe OTTO auf dem SPLASH GETROFFEN! SPLASH Festival 2023 Tag 2 (zjr7m1sXgDo, 2023-07-06, video)
+## ICH habe OTTO auf dem SPLASH GETROFFEN! SPLASH Festival 2023 Tag 2 (zjr7m1sXgDo, Stream 2023-06-30, hochgeladen 2023-07-06, video)
 https://youtu.be/zjr7m1sXgDo
 Kurzinhalt: Tag 2 Splash: Adams Tagesfrage ist, was Leute mit ihren Handyaufnahmen von Künstlern machen; Highlight ist ein kurzes Interview mit Otto Waalkes, der auf der Bühne war (Friesenjunge-Song).
 - [Gag] 0:00 – „Willkommen, liebe YouTube Party People“.
@@ -565,7 +565,7 @@ Kurzinhalt: Tag 2 Splash: Adams Tagesfrage ist, was Leute mit ihren Handyaufnahm
 - [Gag] 20:52 – Abschluss: „liebe Leute, Schluss für heute, das war das Splash, zwei wilde Tage … ciao“.
 - [Idee] Anmachspruch-Durchsage „Magst du gerne Äpfel?“; Chatzeile „Frohes Neues!“ zu jeder Jahreszeit.
 
-## Alle LOSE auf der DOKOMI 2023 GEKAUFT?! Weise Investitionen, die sich auszahlen! (c5ParSIlrFY, 2023-07-09, video)
+## Alle LOSE auf der DOKOMI 2023 GEKAUFT?! Weise Investitionen, die sich auszahlen! (c5ParSIlrFY, Stream 2023-07-01, hochgeladen 2023-07-09, video)
 https://youtu.be/c5ParSIlrFY
 Kurzinhalt: Adam ist auf der Anime-/Cosplay-Messe Dokomi in Düsseldorf, kauft Tombola-Lose und Surprise-Packs, bespricht Cosplays und trifft Fans.
 - [Gag] Beschreibung – „Hallo Partypeople, hier ist euer Party Adam“.
@@ -586,7 +586,7 @@ Kurzinhalt: Adam ist auf der Anime-/Cosplay-Messe Dokomi in Düsseldorf, kauft T
 - [Gag] 22:36 – Abschluss: „macht es gut, vielen Dank, bis dann, tschüss, bis morgen“.
 - [Idee] Tombola-Durchsage „Der Weg zum Glück ist der nächste Versuch!“; Weltobjekt Surprise-Pack-Automat mit kuriosem Inhalt; Ladestopp „33 Cent am Supercharger“.
 
-## 250€ Twitch Merch gekauft & kleine Streamer beschenkt | TWITCHCON PARIS 2023 (QhYdlDH7rKw, 2023-07-18, video)
+## 250€ Twitch Merch gekauft & kleine Streamer beschenkt | TWITCHCON PARIS 2023 (QhYdlDH7rKw, Stream 2023-07-08, hochgeladen 2023-07-18, video)
 https://youtu.be/QhYdlDH7rKw
 Kurzinhalt: Adam ist auf der TwitchCon in Paris, trifft den Security-Mann, der ihn im Vorjahr in Amsterdam rausgeworfen hatte, spielt Arcade-Rennen, kauft für 252 € Twitch-Merch und verschenkt ihn an kleine Streamer.
 - [Gag] Beschreibung – „Hallo Partypeople, hier ist wieder euer Party Adam“; Running Gag TwitchCon Amsterdam: Rauswurf wegen des „Farming-Simulator“-Witzes („ich habe ihn nicht entwendet, ich habe nur simuliert, den Farming Simulator …“).
@@ -613,7 +613,7 @@ Kurzinhalt: Adam ist auf der TwitchCon in Paris, trifft den Security-Mann, der i
 - [Gag] 22:01 – „bis morgen, tschüss“.
 - [Idee] Wiederkehrende Figur „Security-Mann vom letzten Mal“ als Begegnung im Spiel; Durchsage „Dies ist ein Mustertext, ich rede gerade nur, damit es so aussieht, als ob ich streame“.
 
-## Unvergessliche Momente auf dem Parookaville 2023! | So ist das Campingleben (EoRhfCkj6-E, 2023-07-26, video)
+## Unvergessliche Momente auf dem Parookaville 2023! | So ist das Campingleben (EoRhfCkj6-E, Stream 2023-07-21/23, hochgeladen 2023-07-26, video)
 https://youtu.be/EoRhfCkj6-E
 Kurzinhalt: Adam ist auf dem Parookaville (Weeze, nahe der niederländischen Grenze), verteilt Gutscheine, erklärt seine Funkplanung mit dem Netzbetreiber-Büro, lädt einen Fan zum „Battle of the Socials“ ein und grillt auf dem Campingplatz.
 - [Gag] Beschreibung – „Hallo Partypeople, hier ist euer Party Adam. Okay, eigentlich ist das immer gelogen. Als ob Adam Zeit für so etwas hätte?“; SEO-Witz („wenn ich das Wort Parookaville 2023 noch ein paar Mal verwende“).
@@ -638,7 +638,7 @@ Kurzinhalt: Adam ist auf dem Parookaville (Weeze, nahe der niederländischen Gre
 - [Idee] Durchsage „Knossi ruft an“ (Parodiename nutzen); Mechanik: Gutscheine verteilen, aber nie genug für alle.
 - [Idee] Weltobjekt Netzbetreiber-Büro mit Riesenkarte „A minus eins“ (Empfangsplanung).
 
-## Ich STELLE mich MEINER ANGST! 10m Freejump auf dem Parookaville Festival 2023 (l64exJ41IIU, 2023-07-29, video)
+## Ich STELLE mich MEINER ANGST! 10m Freejump auf dem Parookaville Festival 2023 (l64exJ41IIU, Stream 2023-07-21/23, hochgeladen 2023-07-29, video)
 https://youtu.be/l64exJ41IIU
 Kurzinhalt: Weiterer Parookaville-Tag: Glitzerstand, Tattoo-Bereich, Interviews mit Wünschen und als Höhepunkt ein 10-Meter-Freejump auf ein Luftkissen; danach Riesenrad mit Blick auf die Landebahn des Flughafens.
 - [Gag] Beschreibung – SEO-Witz: „Lesen tut es niemand … Mensch, war das ein duftes Festival!“
@@ -670,7 +670,7 @@ Kurzinhalt: Weiterer Parookaville-Tag: Glitzerstand, Tattoo-Bereich, Interviews 
 - [Gag] 22:32 – Riesenrad-Rückwand mit toskanischen Idyllen: „wer hat sich das damals überlegt?“; „halbes Wimmelbild“.
 - [Idee] Spielmechanik „10-Meter-Freejump“ mit Trailer-Stimme „Adam in Gefahr!“; Durchsage-Wünsche „Ich wünsche dir, dass dein Kopfkissen immer eine kalte Seite hat“; Riesenrad-„Bonusrunde“.
 
-## ÜBERTRAGUNGSWAGEN Tour | Battle Of The Socials BTS | 30 Kameras, 75 Mitarbeiter für die Produktion! (Te9kVD0Xcw4, 2023-08-01, video)
+## ÜBERTRAGUNGSWAGEN Tour | Battle Of The Socials BTS | 30 Kameras, 75 Mitarbeiter für die Produktion! (Te9kVD0Xcw4, Stream 2023-07-30, hochgeladen 2023-08-01, video)
 https://youtu.be/Te9kVD0Xcw4
 Kurzinhalt: kein Transkript. Laut Beschreibung: Behind-the-Scenes-Führung durch die Aufnahme- und Übertragungstechnik beim „Battle of the Socials“ (30 Kameras, 75 Mitarbeiter).
 - [Fakt] Beschreibung – „Hallo Partypeople, hier ist euer Party Adam“; Dank an das Produktionsteam für Einblicke in die Medienproduktion.

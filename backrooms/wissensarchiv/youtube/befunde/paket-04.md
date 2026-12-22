@@ -1,6 +1,6 @@
 # Befunde Paket 04
 
-## Überleben im Schimmel-Dschungel: Ein Tag als Wohnungssanierer! (Q80jzouIKCY, 2024-08-07, video)
+## Überleben im Schimmel-Dschungel: Ein Tag als Wohnungssanierer! (Q80jzouIKCY, hochgeladen 2024-08-07, video)
 https://youtu.be/Q80jzouIKCY
 Kurzinhalt: Adam macht ein „Praktikum“ bei einer Sanierungsfirma (Standort „Kelkheim“, Region Wiesbaden/Mainz/Taunus), besucht Schaltzentrale und Projektleiter, dann eine verschimmelte Wohnung nach Rohrbruch; Tapete abreißen, Boden raus, Kernbohrung, Trockner. Werbevideo mit Gewinnspiel.
 - [Fakt] Beschreibung/0:00 – bezahlte Kooperation mit einer Sanierungsfirma [kein Gag: echte Firma/Werbung]
@@ -28,7 +28,7 @@ Kurzinhalt: Adam macht ein „Praktikum“ bei einer Sanierungsfirma (Standort �
 - [Idee] Durchsage „Achtung, Praktikant Adam an Bord – bitte Einparkhilfe aktivieren!“ (Sprachdurchsage beim Einparken an Raststätte)
 - [Idee] Weltobjekt „Trocknungsgerät Stufe 5 Biturbo“ als Power-up-Geräusch („das Geräusch, dass bald alles wieder gut ist“)
 
-## MEIN TAG bei OLYMPIA 2024 – Bootsfahrt & Besuch der Fanzone (hA0KKxJvyhM, 2024-08-10, video)
+## MEIN TAG bei OLYMPIA 2024 – Bootsfahrt & Besuch der Fanzone (hA0KKxJvyhM, Stream 2024-07-27/29, hochgeladen 2024-08-10, video)
 https://youtu.be/hA0KKxJvyhM
 Kurzinhalt: Adam in Paris während Olympia 2024: Place de la Concorde, Pont Alexandre III, Bootsfahrt auf der Seine, Fanzone/Stadion für deutsche Fans, Interview mit einer Mountainbikerin, Kletterwand.
 - [Gag] 0:00 – Begrüßung „Partypeople, herzlich willkommen aus Paris!“ (14:22, 11:32 erneut „Partypeople“)
@@ -61,7 +61,7 @@ Kurzinhalt: Adam in Paris während Olympia 2024: Place de la Concorde, Pont Alex
 - [Idee] Chatzeile „DDR One – East Germany TV ist live!“
 - [Idee] Snackautomat-Minispiel an Raststätte („fahr nicht weg, mein Engel!“)
 
-## Das UNFREUNDLICHSTE Restaurant der Welt! – Ed Debevic's Chicago USA (MZrSvK8ITH8, 2024-08-17, video)
+## Das UNFREUNDLICHSTE Restaurant der Welt! – Ed Debevic's Chicago USA (MZrSvK8ITH8, Stream 2024-07-17, hochgeladen 2024-08-17, video)
 https://youtu.be/MZrSvK8ITH8
 Kurzinhalt: Adam besucht in Chicago ein Diner, dessen Konzept unfreundliche Bedienung ist. Seine Kellnerin „Bambi“ ist Schweizerin und spricht Deutsch; gegenseitige Sticheleien, schlechter Burger, winziger Sundae, Brownie, Rauswurf.
 - [Ort] 0:00 – Chicago, USA, Restaurant mit „unfreundlichem“ Konzept (Warnschild: nicht empfohlen für Leute ohne Humor), angeblich 40 Jahre Tradition
@@ -98,7 +98,7 @@ Kurzinhalt: Adam besucht in Chicago ein Diner, dessen Konzept unfreundliche Bedi
 - [Idee] Durchsage „Achtung: Weltweit kleinster Sundae im Angebot!“
 - [Idee] Chatzeile „bestimmt eine Kunststudentin“
 
-## Gamescom Speedrun: 5 Aufgaben, 90 Minuten – Schaffe ich's, Leute zu tätowieren?! (gnnqAqx1kZc, 2024-08-29, video)
+## Gamescom Speedrun: 5 Aufgaben, 90 Minuten – Schaffe ich's, Leute zu tätowieren?! (gnnqAqx1kZc, Stream 2024-08-22, hochgeladen 2024-08-29, video)
 https://youtu.be/gnnqAqx1kZc
 Kurzinhalt: Gamescom 2024 in Köln: Adam spielt die Challenge „Five Jobs – Gamescom Venom Edition“ (Selfie mit Venom, Merch kaufen, 10 Tattoos verteilen, 1 Minute Venom-RP, Foto mit Spider-Verse-Cosplayer) in 90 Minuten; Begegnungen mit Streamern und Fans. Werbe-Kooperation für einen Kinofilm.
 - [Gag] 0:00 – Begrüßung „Party People, herzlich willkommen, Gamescom-Zeit“; Beschreibung „Partypeople, es ist so weit!“
@@ -129,7 +129,7 @@ Kurzinhalt: Gamescom 2024 in Köln: Adam spielt die Challenge „Five Jobs – G
 - [Idee] Weltobjekt „Heilige Zitronenrolle“ als Sammel-Item, Durchsage „Bruder Adam, gesegnet sind Sie!“
 - [Idee] Chatzeile „Scam scam scam“ wenn Spieler schummelt
 
-## Mein ERSTES MAL WACKEN! – Ifa zeigt mir den Holy Ground (DEDUCnEXSjw, 2024-08-31, video)
+## Mein ERSTES MAL WACKEN! – Ifa zeigt mir den Holy Ground (DEDUCnEXSjw, Stream 2024-08-03, hochgeladen 2024-08-31, video)
 https://youtu.be/DEDUCnEXSjw
 Kurzinhalt: Adams erster Stream vom Wacken Open Air: Camps, Rasenmähen auf dem Campground, Mehrgenerationen-Camp „Lütjen Bornholt“, Apfelstand aus dem Alten Land mit Spendenauktion, Glücksrad, Gravurstand, Musiker Ifa, Spaziergang durch das Dorf Wacken.
 - [Gag] 0:00 – „Partypeople, herzlich willkommen! Wir sind in Wacken … aufwacken oder inwacken, eigentlich beides“
@@ -164,7 +164,7 @@ Kurzinhalt: Adams erster Stream vom Wacken Open Air: Camps, Rasenmähen auf dem 
 - [Idee] Weltobjekt: abmontierte Ortsschilder / Dorf-Event „Wacken!“-Ruf-Lawine im Chat
 - [Idee] Versteigerungs-Minispiel: Spieler muss bieten, aber hofft überboten zu werden
 
-## HALLE 8 war Gestern? ESKALATION in der GAMESCOM CREATOR LOUNGE!! (3tvfJlWPcZs, 2024-09-06, video)
+## HALLE 8 war Gestern? ESKALATION in der GAMESCOM CREATOR LOUNGE!! (3tvfJlWPcZs, Stream 2024-08-22/25, hochgeladen 2024-09-06, video)
 https://youtu.be/3tvfJlWPcZs
 Kurzinhalt: Gamescom 2024, Adam streift durch die Creator-Coworking-Lounge, trifft Streamer und Fans, Rätselfragen, Snacks, Fan bringt signierten Bilderrahmen. Wichtig: Gespräch über ein Revival von BrunnenTV.
 - [Gag] 0:00 – „Partypeople, herzlich willkommen! Es ist Gamescom-Zeit!“
@@ -197,7 +197,7 @@ Kurzinhalt: Gamescom 2024, Adam streift durch die Creator-Coworking-Lounge, trif
 - [Idee] Weltobjekt „Halle 8 – existiert nicht mehr“ (geschlossenes Gebäude als Easter Egg)
 - [Idee] Rätsel-Durchsage „Ochsen geben keine Milch!“ als Quizfrage im Navi
 
-## Meine EIGENE BÜHNE auf der GAMESCOM (SVFe344yKxM, 2024-09-10, video)
+## Meine EIGENE BÜHNE auf der GAMESCOM (SVFe344yKxM, Stream 2024-08-22/25, hochgeladen 2024-09-10, video)
 https://youtu.be/SVFe344yKxM
 Kurzinhalt: Gamescom 2024 Tag 2: Cosplayer, Brettspiele, Merch-Halle mit teuren Figuren und Lucky Bags, Greifautomat, Rennbahn-Stand mit KI-Autos, Süßigkeiten-Tüten-Challenge, Adams eigener Bühnenslot um 15 Uhr mit Präsentation, danach Begegnungen mit Fans und Streamern.
 - [Gag] 0:00 – „Partypeople, herzlich willkommen! Gamescom, Tag 2, es geht los!“ Adam fragt Besucher, ob sie sich drei Stunden für ein Spiel anstellen wollen. „Ja, safe!“ Darauf er: „Ich muss jetzt hier lang, denn ich bin VIP!“
@@ -234,7 +234,7 @@ Kurzinhalt: Gamescom 2024 Tag 2: Cosplayer, Brettspiele, Merch-Halle mit teuren 
 - [Idee] Lucky-Bag-Mechanik im Spiel: Kaufe Mystery-Tüte an Raststätte, Chat stimmt „Scam / kein Scam“ ab
 - [Idee] Chatzeile „Max Schradin? Persönliche Gründe.“ – nur mit Parodienamen
 
-## Alle Hallen, ALLE SPIELE & ein VERRÜCKTER (dummer?) KAUF! | Gamescom 2024 (dxQ0-CeHdpg, 2024-09-12, video)
+## Alle Hallen, ALLE SPIELE & ein VERRÜCKTER (dummer?) KAUF! | Gamescom 2024 (dxQ0-CeHdpg, Stream 2024-08-22/25, hochgeladen 2024-09-12, video)
 https://youtu.be/dxQ0-CeHdpg
 Kurzinhalt: Gamescom 2024 mit Ex-Moderator Jens als Guide: Anspielen (Lebenssimulation, Dating-Spiel, Prügelspiel, Puzzle-Horror, Survivor-Spiel, VR-Flugerlebnis), Merch-Halle, 100-€-Lucky-Bag, Tombola, Discount-Glücksrad, Plüschkatze „Martha“, Fan-Begegnungen. Mit digitalem BrunnenTV-Moment.
 - [Gag] 0:00 – „Party Beel, herzlich willkommen, alle Hallen, alle Stände, alle Tore“
@@ -275,7 +275,7 @@ Kurzinhalt: Gamescom 2024 mit Ex-Moderator Jens als Guide: Anspielen (Lebenssimu
 - [Idee] Weltobjekt „Discount-Glücksrad“ an Raststätte (man zahlt, um Rabatt zu erdrehen)
 - [Idee] Sammelfigur „Katze Martha aus Buxtehude“
 
-## FIEBERTRAUM SYLT... Wie schlimm ist es wirklich? (8NhQ1MFGqrM, 2024-09-16, video)
+## FIEBERTRAUM SYLT... Wie schlimm ist es wirklich? (8NhQ1MFGqrM, Stream 2024-08-27, hochgeladen 2024-09-16, video)
 https://youtu.be/8NhQ1MFGqrM
 Kurzinhalt: Zwei Tage nach der Gamescom streamt Adam auf Sylt (4 Jahre nach erstem Sylt-Stream): Gespräche mit Urlaubern, Strand, Sturz bei einem Trick, verlorene Socke, Kinder-Metalldetektor, Promenade, Punk-Camp, Wiedersehen mit Barbetreiber Boris, nächtlicher Fastfood-Laden.
 - [Gag] 0:00 – Begrüßung „Partypeople, herzlich willkommen, hier ist SkylineTV LIVE aus Sylt“; Stimme weg nach Gamescom: „Jesus Maria von Magdalena“
@@ -309,7 +309,7 @@ Kurzinhalt: Zwei Tage nach der Gamescom streamt Adam auf Sylt (4 Jahre nach erst
 - [Idee] Weltobjekt „violette Socke“ als verlorenes Sammelitem; „Gigawelle“ als Hindernis
 - [Idee] Kinder-Metalldetektor-Minispiel: „ich bin wertvoll!“
 
-## IFA 2024: Roboter und Technik, die die Welt verändert! (gK0q0L6rGmc, 2024-09-28, video)
+## IFA 2024: Roboter und Technik, die die Welt verändert! (gK0q0L6rGmc, Stream 2024-09-08, hochgeladen 2024-09-28, video)
 https://youtu.be/gK0q0L6rGmc
 Kurzinhalt: Adam auf der Internationalen Funkausstellung in Berlin (Messe am Funkturm) mit Annika: Hologramm-Lautsprecher, Glücksräder, Drohnen-Stand (Running Gag: Kollege bekam Gratis-Drohne), 360°-Kamera-Maskottchenkostüm, Elektroauto-Stand mit Massagesitz, Roboterhund, Scooter, Waschmaschinen.
 - [Gag] 0:00 – „Party People, herzlich willkommen“; „IRL erfunden, Technik von heute und morgen hier entdecken. Ist doch eine geile Kombi.“ (Insider „Erfinder des IRL“, auch 40:07 „hier kommt Adam … der Erfinder des IRL, zur Seite!“)
@@ -352,7 +352,7 @@ Kurzinhalt: Adam auf der Internationalen Funkausstellung in Berlin (Messe am Fun
 - [Idee] Running Gag „Ronny hat eine Drohne geschenkt bekommen“ als Chatzeile (mit Parodienamen)
 - [Idee] Weltobjekt Roboterhund, der den Mini-Adam begleitet („wer hat keine Gefühle?“)
 
-## Gigantische Generatoren & Turbinen: Im Inneren eines WASSERKRAFTWERKS! (WCrGngpaXGk, 2024-10-01, video)
+## Gigantische Generatoren & Turbinen: Im Inneren eines WASSERKRAFTWERKS! (WCrGngpaXGk, Stream 2024-09-10, hochgeladen 2024-10-01, video)
 https://youtu.be/WCrGngpaXGk
 Kurzinhalt: Kooperation mit einem Energieversorger: Adam fährt nach Mittweida (Sachsen), Schnitzeljagd mit Koordinaten zum Wasserturm, Rap-Battle im Bus, Führung durchs Wasserkraftwerk mit Rätsel-Briefumschlägen und Memes, am Ende Escape Room mit Mitarbeitern („Stromausfall“).
 - [Fakt] 0:00 – Werbekooperation mit Energieversorger (schon öfter zusammengearbeitet) [kein Gag: Werbung]
@@ -382,7 +382,7 @@ Kurzinhalt: Kooperation mit einem Energieversorger: Adam fährt nach Mittweida (
 - [Idee] Ladesäulen-Gag „Wasserkraftwerk als Supercharger“ (200 kW)
 - [Idee] Rap-Minispiel: Chat gibt drei Wörter, Mini-Adam reimt
 
-## Spiel Essen 2024 – Die größte Gesellschaftsspiel-Messe der Welt (--P9hE3NgmM, 2024-10-13, video)
+## Spiel Essen 2024 – Die größte Gesellschaftsspiel-Messe der Welt (--P9hE3NgmM, Stream 2024-10-06, hochgeladen 2024-10-13, video)
 https://youtu.be/--P9hE3NgmM
 Kurzinhalt: Adam auf der Brettspielmesse in Essen: Gespräche mit Besuchern und Verlagen, Karten-Wurfspiel, Pyramidenspiel, Gebrauchtspiele-Stand, Quiz-Gewinnspiele, Tabletop-Verein, Luxus-Spieltisch, Sushi/Gimbap-Spiel, Monopoly-Rekordwand.
 - [Gag] 0:00 – „ich bin auf der Spiel Essen, ich spiele mit anderen Menschen“; Ziel: Spiele mit „extrem wenig Einarbeitungszeit“
@@ -412,7 +412,7 @@ Kurzinhalt: Adam auf der Brettspielmesse in Essen: Gespräche mit Besuchern und 
 - [Idee] Brettspiel-Raststätte: Mini-Adam spielt „Mensch ärgere dich nicht“ mit Chat
 - [Idee] Durchsage „Chips beim Brettspiel – ja oder nein?“ als Chat-Abstimmung
 
-## Geniale Erfindung oder SCAMBETRUG? Hier GIBT ES ALLES! – Infa Erlebnis- und Einkaufsmesse (hhPOoKabqu0, 2024-10-23, video)
+## Geniale Erfindung oder SCAMBETRUG? Hier GIBT ES ALLES! – Infa Erlebnis- und Einkaufsmesse (hhPOoKabqu0, Stream 2024-10-12, hochgeladen 2024-10-23, video)
 https://youtu.be/hhPOoKabqu0
 Kurzinhalt: Adam auf einer Verbraucher- und Einkaufsmesse in Hannover: Windeleimer-Stand, Autopolitur, Haushaltsgeräte, Massageliege, Honigstand, Tombola für Wohnungslosen-Weihnachtsfeier, Weihnachtsmann, LEGO-Ausstellung (Kabel-Panne), Zaubertrick, Babywiege, Künstler-Ausstellung.
 - [Gag] 0:00 – Begrüßung „Partypeople“; Windeleimer presst Windeln zu einer „Wurst“, ein Monat: „aus Scheiße Geld machen“
@@ -451,7 +451,7 @@ Kurzinhalt: Adam auf einer Verbraucher- und Einkaufsmesse in Hannover: Windeleim
 - [Idee] Weltobjekt „Trabbi-Parking“-Schild (Fantasie-Regel: Parken überall erlaubt)
 - [Idee] Panne-Mechanik: Mini-Adam reißt mit Kabel Dinge um – „Ich zahle bar!“
 
-## Extremes HORROR MAZE – Darauf war ich nicht vorbereitet! – Horror-Event in Alsdorf (dcHRftNgLNA, 2024-11-13, video)
+## Extremes HORROR MAZE – Darauf war ich nicht vorbereitet! – Horror-Event in Alsdorf (dcHRftNgLNA, Stream 2024-10-31, hochgeladen 2024-11-13, video)
 https://youtu.be/dcHRftNgLNA
 Kurzinhalt: Halloween-Stream im Energiemuseum auf einem alten Steinkohle-Grubengelände (Anna II) in Alsdorf bei Aachen: mehrere Horror-Mazes (Zirkuszelt, Mine „Manfred“, Kinderzimmer, Krankenhaus, E-Werk), Gespräch mit Ex-Bergmann, Darstellern und Teamleiter.
 - [Ort] 0:16 – Alsdorf, Energieerlebnismuseum in alter Steinkohlegrube „Anna 2“ (24:42), unter Tage
@@ -488,7 +488,7 @@ Kurzinhalt: Halloween-Stream im Energiemuseum auf einem alten Steinkohle-Grubeng
 - [Idee] Chatzeile „Fall fürs Jugendamt“ / „Halloween-Stream, was habt ihr denn gedacht?“
 - [Idee] Fake-Durchsage „Stream wird aus technischen Gründen abgebrochen“ als Prank
 
-## Der langsamste Kassierer der Welt – Hinter den Kulissen eines Supermarkts (Y9PHiBktB7o, 2024-11-19, video)
+## Der langsamste Kassierer der Welt – Hinter den Kulissen eines Supermarkts (Y9PHiBktB7o, Stream 2024-11-03, hochgeladen 2024-11-19, video)
 https://youtu.be/Y9PHiBktB7o
 Kurzinhalt: Ein Zuschauer-Ehepaar (Thomas und Yvonne) lädt Adam in seinen neu eröffneten Supermarkt in Königsbrunn bei Augsburg ein (Sonntag, geschlossen): Adam kassiert einen vorbereiteten Einkaufswagen (Scan-Rekord-Versuch), fährt Hubwagen im Lager, testet Leergutautomat, probiert „Dubai-Schokolade“.
 - [Person] 0:26 – Thomas (eifriger Zuschauer, schrieb E-Mail „komm vorbei“) und seine Frau Yvonne, Marktinhaber seit März 2024; Kassiererin/Mitarbeiterin Magdalena (Storno-Running-Gag)
@@ -523,7 +523,7 @@ Kurzinhalt: Ein Zuschauer-Ehepaar (Thomas und Yvonne) lädt Adam in seinen neu e
 - [Idee] Raststätten-Kasse-Minispiel: „Einmal Magdalena für Storno bitte!“ (mit Parodienamen)
 - [Idee] Durchsage „Interne Powerbank bitte an Kasse 1“
 
-## SEBASTIAN VETTEL & viele weitere VORBILDER FÜR DIE GESELLSCHAFT bei den LUPOLEO AWARDS! (hTPANuVQmSE, 2024-11-29, video)
+## SEBASTIAN VETTEL & viele weitere VORBILDER FÜR DIE GESELLSCHAFT bei den LUPOLEO AWARDS! (hTPANuVQmSE, Stream 2024-11-23, hochgeladen 2024-11-29, video)
 https://youtu.be/hTPANuVQmSE
 Kurzinhalt: Backstage-Stream bei einer Gala für Kinder- und Jugendprojekte im Staatstheater Braunschweig (23. November): Gespräche mit Initiatoren, Moderator, Catering, Schlagersänger, Jugendkomitee, Akrobatik-Kindergruppe aus Dänemark und kurz mit einem Ex-Formel-1-Weltmeister.
 - [Mechanik] 0:00 – „Es ist wieder so weit, SkylineTV live“; Ankündigung „Weihnachtsmarkt-Marathon“ beginnt bald („früher, als euch lieb ist“) – jährliche Weihnachtsmarkt-Streamserie

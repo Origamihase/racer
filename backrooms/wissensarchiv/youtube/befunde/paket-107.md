@@ -1,6 +1,6 @@
 # Paket 107 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 37
 
-## Jadebusen (mit Marco von ehrlichesessen) | 7.9.17 | komplette Aufzeichnung (AFPJAWJTuzs, 2017-09-22, video)
+## Jadebusen (mit Marco von ehrlichesessen) | 7.9.17 | komplette Aufzeichnung (AFPJAWJTuzs, Stream 2017-09-07, hochgeladen 2017-09-22, video)
 https://youtu.be/AFPJAWJTuzs
 - [Gag] 4:28:15 – Im Restaurant „Krokodil“ in Wilhelmshaven fragt Der Meier im Chat, ob der alte Mann gegenüber von Adam sitzt. Gemeint ist offenbar Fahrer Andreas aus Hamburg, und Adam nimmt ihn in Schutz: „Was nämlich keiner weiß: Andreas ist 35 Jahre alt“, nur „manchmal ist man ja ein bisschen im Urlaub gewesen und dann sieht man einfach ein bisschen älter aus wegen der Sonneneinstrahlung“. (Whisper)
 - [Gag] 4:33:37 – Adam will im „Krokodil“ jemandem seine Visitenkarte geben, entschuldigt sich aber gleich für deren Zustand: „Das Problem ist, ich habe vorhin mit den Karten geduscht. Das ist eine lange Geschichte.“ Er rettet, was zu retten ist: „Die ist ein bisschen abgeranzt, aber ich wisch sie gerade trocken auf meine Jeans“. (Gemeint ist die Strand-Dusche, unter der er vorher den Sand von den Karten gespült hatte.) (Whisper)
@@ -10,7 +10,7 @@ https://youtu.be/AFPJAWJTuzs
 - [Gag] 4:38:22 – Der Chat bringt Adam live bei, wie Steak vom heißen Stein geht: „Das ist ja roh“ – „So funktioniert das, Scheiben schneiden und nachgaren“ – „Ach so, echt? Ach cool!“ Jetzt versteht er auch das Schweigen des Kellners: „Ach cool, deswegen hat er auch nicht gefragt“, wie durch er es haben will, „damit haben wir das letzte große Rätsel geklärt“. (Whisper)
 - [Gag] 4:39:30 – Adams Bilanz nach gut viereinhalb Stunden Wilhelmshaven: „Aber naja, wir haben was von Wilhelmshaven gesehen. Zum Beispiel ein Kochlöffel.“ (die Imbisskette) … „Und den Jadebusen. Wir haben Wasser gesehen.“ … „Und eine Dusche am Strand.“ (Whisper)
 
-## Graz mit Shakegirl und Georg | 14.9.17 | Aufzeichnung mit Shakegirls Kameraperspektive (8L9Rw61VUUk, 2017-10-04, video)
+## Graz mit Shakegirl und Georg | 14.9.17 | Aufzeichnung mit Shakegirls Kameraperspektive (8L9Rw61VUUk, Stream 2017-09-14, hochgeladen 2017-10-04, video)
 https://youtu.be/8L9Rw61VUUk
 - [Gag] 4:18 – Wortspiel zum Start des Stadtrundgangs: „Wollen wir uns was angucken von Graz?“ – „Ja.“ – „Damit es so richtig kratzt heute.“ (Whisper)
 - [Gag] 8:45 – Kunstkritik am futuristischen Kunsthaus Graz: „Sieht sehr lustig aus dafür, dass es Kunst ist.“ Weil das Haus schon zu hat, zieht Adam drei Minuten später Bilanz: „dann haben wir den kulturellen Part hier dann auch schon ein bisschen abgehakt“ (11:47). Über das nächste Gebäude: „Gehört das auch zum Kunsthaus und ist es Kunst?“ – „Wahrscheinlich.“ (Whisper)
@@ -70,7 +70,7 @@ https://youtu.be/8L9Rw61VUUk
 - [Gag] 43:33 – Oben am Schloßberg hatte nur Adam Empfang, deshalb sind beide wieder ein Stück hinuntergestiegen. Dort soll Shakegirl fragen, „ob ich was von deinem WLAN haben darf“. Adam: „Ja, kannst du haben. Die Frage ist nur, welches?“ An ihm leuchten nämlich drei Netzwerke. Da fällt der Groschen: „warum habe ich das nicht oben schon gemacht?“ (Whisper)
 - [Gag] 4:21:43 – Dank an Georg, in dessen Auto nach dem verregneten Abend alle im Trockenen sitzen: „Was wäre man jetzt ohne ein Auto? Sehr, sehr nass wahrscheinlich.“ (Whisper)
 
-## Graz mit Shakegirl und Georg | 14.9.17 | Aufzeichnung ohne Shakegirls Kameraperspektive (Hy8dqfKvJkU, 2017-10-04, video)
+## Graz mit Shakegirl und Georg | 14.9.17 | Aufzeichnung ohne Shakegirls Kameraperspektive (Hy8dqfKvJkU, Stream 2017-09-14, hochgeladen 2017-10-04, video)
 https://youtu.be/Hy8dqfKvJkU
 - [Gag] 1:05 – Adam und der Name seiner Begleiterin Shakegirl: Zur Begrüßung warnt er, „wundert euch nicht, wenn sie noch ein bisschen shaked heute“. Als ihr Stream nach einer Netzpanne wieder läuft (47:28): „Das heißt, sie kann jetzt auch weiter auf ihrem Twitch-Kanal shaken.“ (Whisper)
 - [Gag] 7:23 – Shakegirl ist 1,60 groß, und Adam merkt sich das für später: „wenn ich dich ärgern will zwischendurch, dann mache ich die Kameraperspektive so, dass es so aussieht, als wenn du kleiner bist“. Dann hakt es an der Technik: „Wobei, dann muss ich eigentlich von unten filmen.“ – „Danke.“ (Whisper)

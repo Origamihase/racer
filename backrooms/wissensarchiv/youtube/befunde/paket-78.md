@@ -1,6 +1,6 @@
 # Paket 78 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 09
 
-## Wolfsburg | 21.6.18 | komplette Aufzeichnung (6d8w-vcrk18, 2018-07-21, video)
+## Wolfsburg | 21.6.18 | komplette Aufzeichnung (6d8w-vcrk18, Stream 2018-06-21, hochgeladen 2018-07-21, video)
 https://youtu.be/6d8w-vcrk18
 - [Gag] 53:00 – Im Wolfsburger Outlet will Adam in einem Laden um Dreherlaubnis bitten und dreht dafür seinen eigenen Zuschauern den Lautsprecher ab: „sonst versaut ihr mir meine Drehanfrage“. Dann sieht er, dass es ein teurer Markenladen ist: Wenn die zustimmen und er dort einkauft, „es kann schon ein bisschen teuer werden“, also lieber in einen Deko-Laden. (Whisper)
 - [Gag] 56:48 – Zweimal dasselbe Männermodel an der Outlet-Fassade, beim zweiten Mal „hängt irgendwie in der Luft wie so ein Sim, der irgendwie noch nicht so richtig platziert wurde“. Adam rechnet die Rabattplakate zusammen: „wenn die sowieso fünf mal zehn Prozent vergeben, dann sind das doch 50 Prozent“. (Whisper)
@@ -73,14 +73,14 @@ https://youtu.be/6d8w-vcrk18
 - [Gag] 3:54:05 – Dank an den Kameramann, „dass du hergefahren bist, um keine Menschen zu filmen, aber dafür ein spektakuläres Fußballspielen am Ende“. (Whisper)
 - [Gag] 3:54:45 – Das Reingeschaut-Spiel über den Livestream: Adam hat einem Freund in Göttingen etwas gezeigt, „und du hast reingeschaut“, dafür gibt es „einen Schlag auf die Schulter“. Wehren kann der sich nicht: „Er kann ja nicht weggucken, er weiß ja nicht, was ich vorhatte.“ Letzte Warnung: „komm bloß nicht nach Gifhorn“. (Whisper)
 
-## Wie ist es in einer Arrestzelle? Polizei Gifhorn besucht - das Wiedersehen (NBVLj5IbtZ0, 2018-06-22, video)
+## Wie ist es in einer Arrestzelle? Polizei Gifhorn besucht - das Wiedersehen (NBVLj5IbtZ0, Stream 2018-05-10, hochgeladen 2018-06-22, video)
 https://youtu.be/NBVLj5IbtZ0
 - [Gag] 5:36 – In der Leitstelle erfährt Adam, dass man anonyme Anrufe „nach einer Sekunde“ zurückverfolgen kann. Er stellt vorsorglich klar: „Ich habe noch nicht angerufen und ich werde es dann auch nicht mehr machen.“ – „So soll es sein.“ (Whisper)
 - [Gag] 14:06 – Adam fragt am Fingerabdruck-Scanner, was passiert, wenn man sich als „Bim Bam“ ohne Ausweis vorstellt: Dann bekommt man nach der Kontrolle gesagt: „nee, du heißt Meister Proper oder was“. Der Beamte bestätigt: „Ganz genau so ist es.“ Beide Namen gehören bekannten Zuschauern. (Whisper)
 - [Gag] 18:25 – Adams Urteil über die Arrestzelle: Er habe sie sich „echt schlimmer vorgestellt“, mit Gestank wie im 50-Cent-Toilettengebäude auf der A4. Der Pressesprecher nennt den Preis: Für eine Nacht mit dieser spartanischen Ausstattung „zahlt man über 100 Euro, ohne Frühstück“. (Whisper)
 - [Gag] 23:46 – Zurück im Büro des Pressesprechers staunt Adam: „Meine Sachen sind noch da. Cool.“ Man müsse immer umdenken, „dass man hier ja eigentlich in einer rechtssicheren Stätte ist“. (Whisper)
 
-## 🏊 Baden im Quellwasser 👙⛲ Ausflug aus Streamort Valencia (8aEVevIBkFo, 2018-06-26, video)
+## 🏊 Baden im Quellwasser 👙⛲ Ausflug aus Streamort Valencia (8aEVevIBkFo, Stream 2018-06-14, hochgeladen 2018-06-26, video)
 https://youtu.be/8aEVevIBkFo
 - [Gag] 0:40 – Adam kämpft im spanischen Mietwagen mit den Scheibenwischern: „Oh, nein, jetzt hab ich den anderen aktiviert. Das ist nicht gut hier, mitten in Valencia.“ Die Computerstimme versichert zu den Bergkurven, es sei niemandem übel geworden: „Nein, niemandem.“ (Whisper)
 - [Gag] 3:40 – Adam watet durch den Fluss und sorgt sich um die Zuschauer vor dem Bildschirm: „Deswegen die Frage, lieber Chat, ist jemand von euch nicht Schwimmer oder so? Weil da müssen wir ein bisschen aufpassen.“ (Whisper)
@@ -89,7 +89,7 @@ https://youtu.be/8aEVevIBkFo
 - [Gag] 9:47 – Maklergespräch vor einer verfallenen Ruine: „so ein bisschen am Rand ist ein bisschen crap, aber eigentlich eine geile Position, wenn man das ein bisschen ausbaut, hat man ein schönes Haus“. (Whisper)
 - [Fakt] 11:06 – Ursprung des Running Gags „Naranja“: Adam will gelesen haben, das harmlose spanische Wort für Orange sei ein schlimmes Schimpfwort, „und deswegen werde ich das mal ausprobieren“. Er ruft es nachts durch Valencia: „Eieiei, das gibt Ärger hier in Spanien.“ (Whisper) [kein Gag]
 
-## Stade | 5.7.18 | Zusammenfassung (RGbLlH2SLKc, 2018-08-27, video)
+## Stade | 5.7.18 | Zusammenfassung (RGbLlH2SLKc, Stream 2018-07-05, hochgeladen 2018-08-27, video)
 https://youtu.be/RGbLlH2SLKc
 - [Ort] 0:33 – Nudelschmiede in Stade: Zu den kuriosesten Sorten zählen „Schokoladennudeln, Schokolade, Blaubeere“, am meisten verkauft wird Steinpilz-Trüffel. Ein Gastronom aus Bayern hat 25 Kilo Biernudeln bestellt, dafür wird ein großer Kasten Bier „vernudelt“. (Whisper)
 - [Person] 1:14 – Adam erkennt einen Zuschauer aus Lüneburg wieder: „Ich habe dein Pikachu noch neben dem Schreibtisch stehen.“ Diesmal bringt der eine Postkarte und Rubbellose mit. (Whisper)
@@ -106,7 +106,7 @@ https://youtu.be/RGbLlH2SLKc
 - [Gag] 13:09 – Beim Badminton im dunklen Park spricht offenbar ein Passant die beiden an: „Haben Sie Haschisch zufällig dabei?“ – „Nee, ist ernst gemeint?“ Er entschuldigt sich, da hielten sich sonst nur die Hascher auf. Adam: „Naja, wir streamen in Full HD.“ (Whisper) [kein Gag]
 - [Gag] 13:59 – Zuschauer Elten fragt: „Wie viele Rollen schafft Adam“? Er probiert es aus und merkt zu spät: „Ah, okay, jetzt verstehe ich, warum du gefragt hast.“ Nächste Zuschauerfrage: „wie laut kann Adam bellen?“ Auch das führt er vor. (Whisper)
 
-## Chiemsee | 19.7.18 | Zusammenfassung (__8IG2GAO64, 2018-08-28, video)
+## Chiemsee | 19.7.18 | Zusammenfassung (__8IG2GAO64, Stream 2018-07-19, hochgeladen 2018-08-28, video)
 https://youtu.be/__8IG2GAO64
 - [Gag] 0:26 – Eisenbahnfan Alex erklärt am Bahnhof die Technik, da beschwert sich eine Durchsage über die „Scheiß-Infos über diese Scheiß-Dampflok“. Trockene Antwort: „Das ist keine Dampflok, sondern nur Diesel.“ – „Gut gekontert.“ (Whisper)
 - [Gag] 1:18 – Adam mietet ein Boot, und die Zuschauer machen per Durchsage RollerCoaster Tycoon daraus: „Ich möchte etwas Aufregenderes als Bootsverleih 1 erleben. Ich will raus aus Bootsverleih 1.“ (Whisper)
@@ -124,7 +124,7 @@ https://youtu.be/__8IG2GAO64
 - [Gag] 15:41 – Preisvergleich bei der Auskunft 11880: „Sind Sie billiger als die 11833?“ – „Billiger, aber auch nicht teurer.“ Adam wünscht zum Abschied Abend, Nacht, Morgen, Nachmittag und Wochenende, dann ist es still: „Hallo?“ – „Entschuldigung, ich dachte, Sie sind schon weg.“ (Whisper)
 - [Gag] 18:03 – Hinter einer Schranke steht im Dunkeln ein Minifahrzeug. Adam erkennt darin den Chat-Bot von Twitch: „Das ist doch ein Bot. Der fährt in der Nacht. Das ist ein Nightbot.“ (Whisper)
 
-## Palma de Mallorca | 30.8.18 | Zusammenfassung (yHwhxv_Gzxk, 2018-09-12, video)
+## Palma de Mallorca | 30.8.18 | Zusammenfassung (yHwhxv_Gzxk, Stream 2018-08-30, hochgeladen 2018-09-12, video)
 https://youtu.be/yHwhxv_Gzxk
 - [Gag] 4:34 – Adam wirft dem Straßenkünstler im Pandakostüm Geld in die Spardose und bewertet ihn wie einen Onlinehändler: „Gute Transaktion, fünf Sterne. Dankeschön.“ (Whisper)
 - [Gag] 4:45 – Magnetkauf beim Straßenhändler: „Ist es eine gute Entscheidung, wenn ich jetzt hier beim Erstbesten kaufe?“ Stadtführer Michael findet ihn „sehr vertrauenswürdig“ und erklärt den Preis: „in so exquisiter Lage sind natürlich die Mieten auch sehr hoch“. (Whisper)
@@ -138,7 +138,7 @@ https://youtu.be/yHwhxv_Gzxk
 - [Gag] 21:00 – Auf dem Kunsthandwerksmarkt kommt der Strom vom Baum. Adam ist neidisch: „an einem Baum Strom zapfen. Das ist gut. So stelle ich mir auch einen Livestream vor.“ (Whisper)
 - [Gag] 22:47 – Michael, eigentlich auf Diät, zeigt den Laden um die Ecke: „hier gibt es auch das Eis. Das ist also sehr wichtig.“ Nachts müsse er dort Nachschub holen. Und über den Inhaber: „Er kennt mich leider.“ (Whisper)
 
-## Ahlen | 6.9.18 | Zusammenfassung (4hRfJtky5UQ, 2018-09-13, video)
+## Ahlen | 6.9.18 | Zusammenfassung (4hRfJtky5UQ, Stream 2018-09-06, hochgeladen 2018-09-13, video)
 https://youtu.be/4hRfJtky5UQ
 - [Gag] 0:21 – Der Guide aus Ahlen begrüßt Adam mit gespielter Empörung: „Haben Sie mich etwa ins Gesicht gefilmt? Das dürfen Sie nicht.“ Offenbar eine Anspielung auf ein Fernsehvideo, das im August 2018 durchs Netz ging. (Whisper) [kein Gag]
 - [Gag] 0:34 – In Ahlen wird jedes Wort zum Aal: Auf einem Plakat steht „Pedalen“, im Laden wird nach Ahlenmagneten gefragt, und die Mitmach-Aktion heißt „Malen nach Ahlen“. (Whisper)
@@ -158,12 +158,12 @@ https://youtu.be/4hRfJtky5UQ
 - [Gag] 12:15 – Vor der nächsten Mammut-Figur kommt der Befehl: „Adam, lecke das Mammut ab.“ Adam denkt an die Folgen: „Also auch Kinder, die sehen das dann und dann fangen die auch an, irgendwelche Mammuts abzulecken.“ (Whisper)
 - [Gag] 15:56 – Zuschauer Burak findet, der Guide sehe von der Seite sehr radikal aus, von vorne aber lieb. Dann schimpft ausgerechnet Adam minutenlang über eine frühere Lehrerin, und der Guide wundert sich: „Du fährst ja deinen Rant auf und der Chat meint, ich wäre radikal.“ Zum Abschied (17:24) wird der Spruch zum Lied: „wollen wir alle zusammen nochmal den Song singen?“ (Whisper)
 
-## meine EIGENE COMPUTERSTIMME programmiert und für euch nutzbar uiuiui (ds_lgZJZjbI, 2018-09-13, video)
+## meine EIGENE COMPUTERSTIMME programmiert und für euch nutzbar uiuiui (ds_lgZJZjbI, hochgeladen 2018-09-13, video)
 https://youtu.be/ds_lgZJZjbI
 - [Gag] 0:57 – Für die Vorschau der Kinderstimmen ließ Adam extra Animationen zeichnen, doch das Kind streikt: „Für Adams Livestream muss ich hier irgendwelche Dinge sagen. Dabei habe ich keine Lust.“ Dann ruft es: „Mami! Mami!“ (Whisper)
 - [Gag] 3:00 – Adam arbeitet „an verantwortungsvollen Stimmennutzungen von netten YouTube-Kollegen“. In der Kostprobe lobt eine fremde Stimme prompt ihn selbst: „SkylineTV live war ziemlich cool, die haben es ziemlich gut gemacht.“ (Whisper)
 
-## Perth | 27.9.18 | Zusammenfassung (EKN2RsHfVj0, 2018-10-16, video)
+## Perth | 27.9.18 | Zusammenfassung (EKN2RsHfVj0, Stream 2018-09-27, hochgeladen 2018-10-16, video)
 https://youtu.be/EKN2RsHfVj0
 - [Gag] 1:36 – Adam mischt sich in Perth in ein Gespräch unter Fremden. „Where are you from originally?“ – „Oh, what do you think?“ – „Germany?“ – „Yeah, I sound very German, right?“ In der Bar (13:39) fällt das Urteil über seinen Akzent später genauso aus: sehr deutsch. (Whisper)
 - [Gag] 3:14 – Schaufenster in Perth: „Staubsauger direkt neben Bettdecke, Bettdecke, die am Boden ist, Uhr, die auf dem Sessel ist.“ Adams Urteil: „Das macht hier schon ein bisschen Sinn mit den Schaufenstern.“ Die Läden haben nur bis fünf auf. „Echt jetzt?“ (Whisper)
@@ -176,7 +176,7 @@ https://youtu.be/EKN2RsHfVj0
 - [Gag] 12:38 – In der Bar „Green Room“ kündigt Adam an: „Ich versuche mich jetzt mal an ein paar Barleute ranzumachen.“ Sein Einstieg auf Englisch, von Whisper halb übersetzt: „Hey, ich bin der wierste Typ im Hintergrund.“ Gemeint ist offenbar „weirdest“, der seltsamste. (Whisper)
 - [Gag] 15:16 – Adam bietet jemandem in Perth auf Englisch die Gelegenheit, einmal mit einem echten Deutschen zu sprechen, und stellt lauter Fragen. Dann kommt heraus, woher das Gegenüber stammt: „Niedersachsen.“ – „Schön, dass du weiter Englisch gesprochen hast.“ – „Ja, du hast es echt gut mitgemacht.“ (Whisper)
 
-## Essen | 11.10.18 | Zusammenfassung (IiaUppeq5as, 2018-10-24, video)
+## Essen | 11.10.18 | Zusammenfassung (IiaUppeq5as, Stream 2018-10-11, hochgeladen 2018-10-24, video)
 https://youtu.be/IiaUppeq5as
 - [Gag] 4:28 – Ein Stammzuschauer schaut spontan vorbei und verrät dem Geburtstagskind Nussstulle versehentlich das erste Geschenk. Adam versucht zu retten: „Ah, du hast nichts gehört, du hast nichts gehört.“ … „Für die Zusammenfassung hast du nichts gehört.“ (Whisper)
 - [Gag] 7:15 – Der Chat wünscht sich für Nussstulle eine Popcornmaschine. Adam holt im Kino eine Portion Popcorn und drückt sie ihm in die Hand: „Viel Spaß beim Tragen.“ Damit gilt der Wunsch als erfüllt: „Popcorn-Maschine, das ist jetzt eine Popcorn.“ (Whisper)
@@ -191,7 +191,7 @@ https://youtu.be/IiaUppeq5as
 - [Mechanik] 17:13 – Nach Adams Ein-Guide-Regel muss spontaner Besuch nach zwei Minuten wieder gehen. Ein Geburtstagswunsch hebt sie auf: Zuschauerin Kapandra darf bleiben. „Dass ich nicht rausgeprügelt werde?“ – „Genau, von mir, der diese Ein-Guide-Regel eingeführt hat.“ (Whisper)
 - [Gag] 18:30 – Adam zündet für Nussstulle eine Silberfontäne vor der Bar. Der Chat warnt noch, nicht so nah an die Scheibe zu gehen, da ist offenbar schon eine Sirene zu hören: „Aber hört ihr nicht gerade die Feuerwehr? Die kommt doch gerade schon.“ (Whisper)
 
-## Uber-Fahrer fährt Umweg um zu predigen 🙏 (Stream-Zusammenfassung WIEN 25.10.18) (-h7CoEofYqk, 2018-12-04, video)
+## Uber-Fahrer fährt Umweg um zu predigen 🙏 (Stream-Zusammenfassung WIEN 25.10.18) (-h7CoEofYqk, Stream 2018-10-25, hochgeladen 2018-12-04, video)
 https://youtu.be/-h7CoEofYqk
 - [Gag] 0:38 – Adam fährt auf dem Leihrad offenbar einem Fahrzeug hinterher, um zu melden, „dass er die Tür noch offen hat“. Dann merkt er: „Ach guck, das gehört so. Ich dachte, die ist versehentlich auf.“ Ein Zuschauer, offenbar Nussstulle, urteilt (1:02): „Adam fährt da wie ich in GTA.“ (Whisper)
 - [Gag] 2:13 – Adam will dem Händler am Naschmarkt die zu teuer gekauften Trockenfrüchte zurückgeben, obwohl offenbar ein Zuschauer warnt: „dann erschießt er dich“. Er versucht es trotzdem, „die gelben zum Beispiel mag ich nicht so“, und wird unsicher: „Oh, ich glaub, er erschießt mich jetzt echt.“ Es klappt. Adam verspricht: „Das nächste Mal kaufe ich wieder für 20 Euro.“ (Whisper) [kein Gag]

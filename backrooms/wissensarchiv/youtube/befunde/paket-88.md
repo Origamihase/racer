@@ -1,6 +1,6 @@
 # Paket 88 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 19
 
-## MEIN TAG bei OLYMPIA 2024 😍 BOOTSFAHRT & BESUCH der FANZONE 🇩🇪 (hA0KKxJvyhM, 2024-08-10, video)
+## MEIN TAG bei OLYMPIA 2024 😍 BOOTSFAHRT & BESUCH der FANZONE 🇩🇪 (hA0KKxJvyhM, Stream 2024-07-27/29, hochgeladen 2024-08-10, video)
 https://youtu.be/hA0KKxJvyhM
 - [Gag] 0:48 – Adam kratzt an der Radstrecke sein Urlaubsspanisch zusammen, viel mehr als „Hola, gracias“ und ein Bier ist nicht drin. Da antwortet der Mexikaner auf Deutsch, er wohnt seit drei Jahren in Deutschland. Adam: „Da muss sich mein Gehirn erstmal dran gewöhnen. Das ist ja geil.“ (Whisper)
 - [Gag] 2:07 – Der Mexikaner an der Radstrecke entpuppt sich als früherer WM-Teilnehmer, also bläst Adam sein ganzes Interviewprogramm ab: „Annika, sag alle Gespräche mit den Sportlern ab, weil wir haben unseren Sportler gefunden.“ (Whisper)
@@ -16,7 +16,7 @@ https://youtu.be/hA0KKxJvyhM
 - [Gag] 16:19 – Thomas vom Kanuverband begrüßt Adam wie einen alten Bekannten, sie hätten sich vor ein paar Tagen am Bahnhof Gare d'Austerlitz unterhalten. Adam erinnert sich an nichts: „Worüber haben wir denn überhaupt geredet?“ – „Ich weiß es nicht. Muss man auf dein Video gucken.“ (Whisper)
 - [Gag] 17:25 – Adam ist an der Kletterwand im Nu oben und versteht die anderen nicht: „Das ist doch gar nicht schwer. Wieso hängen die alle hier und brauchen so?“ Dann erfährt er, dass man nur die Griffe einer Farbe nehmen darf: „Ich dachte, ich kann alle Farben nehmen.“ (Whisper)
 
-## Das UNFREUNDLICHSTE Restaurant der Welt! 😡🍔 Ein absurder Erlebnisbericht | Ed Debevic's Chicago USA (MZrSvK8ITH8, 2024-08-17, video)
+## Das UNFREUNDLICHSTE Restaurant der Welt! 😡🍔 Ein absurder Erlebnisbericht | Ed Debevic's Chicago USA (MZrSvK8ITH8, Stream 2024-07-17, hochgeladen 2024-08-17, video)
 https://youtu.be/MZrSvK8ITH8
 - [Gag] 0:55 – Begrüßung im unfreundlichen Diner: „Was ist los, Loser?“ Adam findet, das sei kein großer Unterschied zu Deutschland. Da merkt die Kellnerin, woher er kommt, „Scheiße, okay“, und macht auf Deutsch weiter. (Whisper)
 - [Gag] 1:41 – Kellnerin Bambi: „Brauchen Sie Besteck?“ – „Ja, das wäre super, ja.“ – „Natürlich, Sie sind Deutscher.“ Adam, der sie bis dahin viel zu nett fand: „Ja, da hat sie doch die ganze Nettigkeit auch wieder ausgeglichen.“ (Whisper)
@@ -36,7 +36,7 @@ https://youtu.be/MZrSvK8ITH8
 - [Gag] 16:58 – Adams Fazit zum Besuch: „Und ich glaube, es schult einen im Umgang mit Menschen aller Art. Also in dem Fall Kunststudentinnen.“ Und zu Bambi: „Es hat mir mindestens genauso schlecht gefallen wie Ihnen.“ (Whisper)
 - [Gag] 18:59 – Um die vergessene Brownie-Box zu holen, schickt Adam offenbar jemand anderen vor, er habe Angst vor der Kellnerin. Als sie doch vor ihm steht, wird auch der zweite Abschied frostig: „ich werde schweigend rausgehen“ – „gut so“ (YouTube-Untertitel). (Whisper)
 
-## Gamescom Speedrun: 5 Aufgaben, 90 Minuten – Schaffe ich's, Leute zu tätowieren?! 😁 (gnnqAqx1kZc, 2024-08-29, video)
+## Gamescom Speedrun: 5 Aufgaben, 90 Minuten – Schaffe ich's, Leute zu tätowieren?! 😁 (gnnqAqx1kZc, Stream 2024-08-22, hochgeladen 2024-08-29, video)
 https://youtu.be/gnnqAqx1kZc
 - [Gag] 1:06 – Wiedersehen am Gamescom-Eingang: „Der Erzfeind aus Dresden? Nein, so kommst du mir nicht davon!“ Der Erzfeind findet es surreal, Adam „in echt wiederzusehen“, und bewirbt sich offenbar gleich bei ihm: „Ich kann mir inzwischen auch eine berufliche Karriere bei Ihnen vorstellen.“ Adam: „Jetzt ist Schluss.“ (Whisper)
 - [Gag] 1:47 – Ein Streamer sammelt auf der Gamescom Pfandflaschen und spendet den Erlös. Adam wittert seine Chance: „Ich habe noch drei Pfandflaschen in meinem Zimmer.“ Falls man sich morgen zufällig im Stream trifft, „dann kann ich sie dir exklusiv geben und du nimmst sie für mich mit“. (Whisper)
@@ -55,7 +55,7 @@ https://youtu.be/gnnqAqx1kZc
 - [Gag] 18:08 – In der Venom-Rolle spricht Adam mit seinem eigenen Ich: „Und Eddie, wie geht's? Mensch, Eddie, du siehst heute so anders aus.“ Und: „Du machst wohl auf Möchtegern Influencer auf Twitch.“ (Whisper)
 - [Gag] 19:49 – Aus Dankbarkeit bietet Adam dem Spider-Man, der ihm die Wette rettet, alles an: „Brauchst du was zu trinken oder so?“ – „Obdach, Hotelzimmer, irgendwas?“ – „Hab ich schon alles.“ Adam feiert ihn als Helden der Kanalpunkte: „Ich glaub, er weiß gar nicht, was das bedeutet.“ (Whisper)
 
-## Mein ERSTES MAL WACKEN! 🤩🤘 IFA zeigt mir DEN HOLY GROUND | WACKEN 2024 (DEDUCnEXSjw, 2024-08-31, video)
+## Mein ERSTES MAL WACKEN! 🤩🤘 IFA zeigt mir DEN HOLY GROUND | WACKEN 2024 (DEDUCnEXSjw, Stream 2024-08-03, hochgeladen 2024-08-31, video)
 https://youtu.be/DEDUCnEXSjw
 - [Person] 0:17 – Adam trifft einen Musiker aus Japan, der auf der Headbangers Stage gespielt hat, und jubelt: „Du bist berühmt!“ Der winkt ab, sie hätten den Contest verloren. Adam tröstet ihn mit seinen Tokio-Erinnerungen: „Shibuya war geil, war voll!“ (Whisper)
 - [Gag] 1:49 – Adam hat sich in Wacken offenbar das Gesicht bemalen lassen: „Jetzt dusche ich erstmal nicht mehr.“ Der Haken: Es ist wasserlöslich, und Regen ist angesagt. „Ganz wenig wird es regnen. Also ich hoffe das Beste.“ (Whisper)
@@ -77,7 +77,7 @@ https://youtu.be/DEDUCnEXSjw
 - [Gag] 21:27 – Adam sieht zum ersten Mal einen Baumstriezel, der Kenner daneben rechnet ab: „48 Euro habe ich dieses Festival hier ausgegeben. Nur für Baumstriezel.“ (Whisper)
 - [Gag] 23:29 – Junggesellinnenabschied in Wacken: „Das ist unsere Braut, die muss leiden.“ Ob sie fürchte, dass die Freundinnen noch etwas vorbereitet haben? Auf ihre Antwort hin sagt Adam: „So wie du das sagst, hätte ich selbst sehr viel Angst.“ Kurz darauf meldet sich eine Zweite: „ich bin die nächste Braut“. (Whisper)
 
-## HALLE 8 war Gestern? ESKALATION in der GAMESCOM CREATOR LOUNGE!! 😱😂 (3tvfJlWPcZs, 2024-09-06, video)
+## HALLE 8 war Gestern? ESKALATION in der GAMESCOM CREATOR LOUNGE!! 😱😂 (3tvfJlWPcZs, Stream 2024-08-22/25, hochgeladen 2024-09-06, video)
 https://youtu.be/3tvfJlWPcZs
 - [Gag] 0:16 – Gehaltsverhandlung im Vorbeigehen: „Kriegt der Kollege inzwischen mehr?“ – „Er? Er kriegt gar nichts.“ Prompt heißt es „Der wird eingestellt, offiziell“ und „Ey, wir arbeiten dran“, da kommt der Zwischenruf: „Das ist gelogen.“ (Whisper)
 - [Gag] 0:42 – Als Adam Herrn Newstime entdeckt, spielt er offenbar das Überfall-Interview gleich selbst durch: „schnelles Interview, schnelle Frage“, und gesteht ungefragt, er habe noch nie Geld von seinen Eltern geklaut, „Ähm, doch hab ich!“ (Whisper)
@@ -95,7 +95,7 @@ https://youtu.be/3tvfJlWPcZs
 - [Gag] 15:23 – Elena bietet Adam eine Stadtführung durch Trier an. Er schwärmt von früher, „wo die ganze Zeit Leute mir an der Backe geklebt haben und mir die Stadt erklärt haben“. Sie: „Danke, dass du mir sagst, dass ich dir an der Backe klebe.“ (Whisper)
 - [Gag] 17:47 – Elena stellt klar, sie sei kein Groupie, sie finde Adam „einfach nur als Person cool“. Adam: „deswegen hast du mir einen Rahmen gebastelt mit meinem Namen“. Das sei eine Auszeichnung: „Das mache ich nicht für Alexander Marcus, nein.“ (Whisper)
 
-## FIEBERTRAUM SYLT... Wie schlimm ist es wirklich? 😂 (8NhQ1MFGqrM, 2024-09-16, video)
+## FIEBERTRAUM SYLT... Wie schlimm ist es wirklich? 😂 (8NhQ1MFGqrM, Stream 2024-08-27, hochgeladen 2024-09-16, video)
 https://youtu.be/8NhQ1MFGqrM
 - [Gag] 0:38 – Adam fragt Urlauber auf der „Insel der Nackten und Reichen“: „Zählen Sie dazu?“ – „Nee. Die meisten nicht.“ – „Sehen Sie, ich zähle auch nur noch fast dazu.“ (Whisper)
 - [Gag] 0:43 – Ein Urlauber erzählt Adam, dass man zu Hause besser nicht sagt, wohin man fährt: „Zu Hause darf man nicht sagen, man fährt nach Sylt.“ Dann fällt ihm die Kamera auf: „So, jetzt haben Sie mich doch hier nicht aufgenommen.“ – „Aber wir sind live.“ (Whisper)
@@ -113,7 +113,7 @@ https://youtu.be/8NhQ1MFGqrM
 - [Fakt] 17:41 – Adam unterhält sich mit der Händlerin Božena auf Polnisch. In Deutschland sei er „von Anfang an“, und als sie auf die Familie zu sprechen kommt: „Ja, ich hatte TVN und TVPolonia“, offenbar über Satellitenschüssel. (Whisper)
 - [Gag] 18:29 – Adam zu einem Jugendlichen: „Und du bist schätzungsweise auch kein Sylter, weil keiner hier aus Sylt kommt, oder?“ – „Ich bin Sylter.“ Es ist der erste des ganzen Tages, „Bis auf Boris“. (Whisper)
 
-## IFA 2024: Roboter und Technik, die die Welt verändert! 🔥🤯 Internationale Funkausstellung (gK0q0L6rGmc, 2024-09-28, video)
+## IFA 2024: Roboter und Technik, die die Welt verändert! 🔥🤯 Internationale Funkausstellung (gK0q0L6rGmc, Stream 2024-09-08, hochgeladen 2024-09-28, video)
 https://youtu.be/gK0q0L6rGmc
 - [Gag] 0:23 – Am Lautsprecherstand meckert der Chat über den Klang, den er nur durch Adams Mikrofon hört. Adam findet das „so ehrenlos“: „Klingt gar nicht mal so geil, weil das ist ja mein Mikro, warum es nicht geil klingt.“ (Whisper)
 - [Gag] 2:36 – Adam hat an einem Stand, „der erst 15 Uhr offen hat“, vorab eine Box am Glücksrad erdreht und ist selbst überrascht: „Ey, Annika, das geht ja wirklich.“ – „Weiter looten?“ – „Ja, aber wir sind ja nicht zum Looten. Wobei, jetzt schon, ja.“ (Whisper)
@@ -156,7 +156,7 @@ https://youtu.be/gK0q0L6rGmc
 - [Gag] 42:47 – Der Chat stichelt weiter und schlägt offenbar eine „Rollertour mit Ronny und einer DJI-Drohne“ vor. Adam: „Halt doch einfach.“ (Whisper)
 - [Gag] 43:09 – In einer offenbar schalldichten Kabine freut sich Adam: „endlich kann ich einen Menschen wieder flüsternd kennenlernen“. Dann hört er, jemand habe so eine Box schon zu Hause, „die wurde mir gesponsert. Grüße von Ronny.“ Adam: „Alter, also die anderen Creator versuchen mich niederzumachen. Ich muss raus.“ (Whisper)
 
-## Spiel Essen 2024 🎲 Die größte Gesellschaftsspiel-Messe der Welt 😱 (--P9hE3NgmM, 2024-10-13, video)
+## Spiel Essen 2024 🎲 Die größte Gesellschaftsspiel-Messe der Welt 😱 (--P9hE3NgmM, Stream 2024-10-06, hochgeladen 2024-10-13, video)
 https://youtu.be/--P9hE3NgmM
 - [Gag] 1:48 – Ein Messebesucher will offenbar wissen, ob Adam fürs Fernsehen dreht: „Nee, nur Twitch. Weniger Reichweite, mehr Werbung.“ (Whisper)
 - [Gag] 8:11 – Am Stand des Brettspiels Tanuki wird gefragt, ob es schon jemand angespielt hat. Die Kurzkritik: „Ja, ein Spiel mit unfassbar leckeren Gummibärchen.“ – „Ja, absolut richtig.“ (Whisper)
@@ -164,7 +164,7 @@ https://youtu.be/--P9hE3NgmM
 - [Gag] 12:40 – Beim Gewinnspiel „einfach nur 15 Brettspiele aufzählen“ gelten plötzlich auch Kartenspiele, weil man sie auf dem Tisch spielt. Dazu offenbar Adam: „Ja, ich kenne meine eigenen Regeln nicht.“ Den Sieg entscheidet der Chat, dort hat jemand „schon 15 gezählt“. (Whisper)
 - [Person] 14:36 – Der Verein German Mech Force (Schreibweise nach Gehör) wirbt auf der Messe für das Tabletop-Spiel BattleTech, ohne etwas zu verkaufen. Sein Motto: „neue gewinnen und alte reanimieren“. (Whisper)
 
-## Geniale Erfindung oder SCAMBETRUG? 😂 Hier GIBT ES ALLES! 😅 Infa Erlebnis- und Einkaufsmesse (hhPOoKabqu0, 2024-10-23, video)
+## Geniale Erfindung oder SCAMBETRUG? 😂 Hier GIBT ES ALLES! 😅 Infa Erlebnis- und Einkaufsmesse (hhPOoKabqu0, Stream 2024-10-12, hochgeladen 2024-10-23, video)
 https://youtu.be/hhPOoKabqu0
 - [Gag] 2:21 – Eine Familie schiebt die eisessende Mutter vor Adams Kamera: „Ihr müsst doch normalerweise einmal hier eine schöne, ältere, attraktive Frau mal interviewen hier.“ Dann wird sie begrüßt: „Willkommen ins Fernsehen, Mutti.“ (Whisper)
 - [Gag] 2:56 – Adam preist Messeware an wie im Werbefernsehen, „das Prinzip so simpel wie effektiv und immer im Einsatz“. Höhepunkt: „Wann immer man einen Spielpartner braucht, er ist dann da. Es ist der Tennistrainer.“ (Whisper)
@@ -179,7 +179,7 @@ https://youtu.be/hhPOoKabqu0
 - [Gag] 22:17 – An der elektrischen Babywiege versucht es der Verkäufer mit Einfühlung: „Du schläfst ja manchmal nachts auch schlecht, oder?“ – „Ja, aber ich muss da nicht geschaukelt werden.“ – „Du bist ja auch erwachsen.“ (Whisper)
 - [Gag] 23:53 – Nach dem LEGO-Unfall traut sich Adam kaum in die Kunstausstellung: „Ich habe Angst vor diesen Bildern zu stehen, weil zu viel wert. Ich habe einfach so Angst, dass wir mit dem Kabel noch was rumreißen.“ (Whisper)
 
-## Der langsamste Kassierer der Welt 🐌🤣 Hinter den Kulissen eines Supermarkts 🤗 (Y9PHiBktB7o, 2024-11-19, video)
+## Der langsamste Kassierer der Welt 🐌🤣 Hinter den Kulissen eines Supermarkts 🤗 (Y9PHiBktB7o, Stream 2024-11-03, hochgeladen 2024-11-19, video)
 https://youtu.be/Y9PHiBktB7o
 - [Gag] 0:18 – Im Markt läuft offenbar eine eigene Durchsage für Adam: „Ihr IRL-Streamer aus unserem Rewe. Unser Tipp, entspannt einschalten und direkt abonnieren.“ (Whisper)
 - [Fakt] 1:41 – Adam hält wenig von Selbstbedienungskassen: „Ja, bei den automatischen Kassen weiß ich immer nicht so, weil ich habe immer dann keinen Bock, das Personal zu ersetzen.“ Die Gastgeber entgegnen, sie sparten damit nicht, so bleibe mehr Zeit für Gespräche im Laden. (Whisper)
@@ -199,7 +199,7 @@ https://youtu.be/Y9PHiBktB7o
 - [Gag] 18:51 – Jemand hat zweimal Dubai-Schokolade in der Hand, Adam berät offenbar als Kassierer: „Und Sie gönnen sich beides? Aber Sie wissen schon, dass wir auch die Original Wendy im Angebot haben.“ Also nicht nach dem Motto „wir machen einen auf Wendy, aber wir sind eigentlich nur Lissi“ (gemeint sind offenbar die beiden Pferdezeitschriften). (Whisper)
 - [Gag] 19:03 – Durchsage für die Belegschaft, offenbar von Adam: „Alle Mitarbeitenden kommen jetzt in den Pausenraum. Wir werden Dubai-Schokolade probieren.“ (Whisper)
 
-## Adam im PS-RAUSCH auf der ESSENER MOTORSHOW 2024😂 Ein FEST für SATTER HUGO?! 🤣 (g8GhTv369OU, 2024-12-25, video)
+## Adam im PS-RAUSCH auf der ESSENER MOTORSHOW 2024😂 Ein FEST für SATTER HUGO?! 🤣 (g8GhTv369OU, Stream 2024-12-08, hochgeladen 2024-12-25, video)
 https://youtu.be/g8GhTv369OU
 - [Gag] 0:05 – Ein Besucher fragt höflich: „Machen Sie dann so ein Video daraus, wenn Sie mich in einen Clip reinnehmen?“ Adam ist entzückt: „Partypeople, richtig geile Autos, aber ich liebe es auch, gesiezt zu werden.“ (Whisper)
 - [Gag] 0:28 – Vor dem Polizeiauto der Kampagne für legales Tuning staunt Adam: „Das heißt, dieses Fahrzeug ist legal. Das ist ja praktisch, weil es ist ja Polizei, oder?“ Am selben Stand liest er „Nur für Gäste“ und folgert: „Deswegen sitzt hier keiner. Schade.“ (Whisper)

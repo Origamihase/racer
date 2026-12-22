@@ -1,6 +1,6 @@
 # Paket 80 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 11
 
-## Stress mit Restaurantbesitzer! 😱 Fernseher im Schaufenster gehackt 😂 (80jJ5wVKZ_c, 2022-03-25, video)
+## Stress mit Restaurantbesitzer! 😱 Fernseher im Schaufenster gehackt 😂 (80jJ5wVKZ_c, Stream 2022-03-17, hochgeladen 2022-03-25, video)
 https://youtu.be/80jJ5wVKZ_c
 - [Gag] 8:33 – Beim Einrichten des Schaufenster-Fernsehers sucht Adam seinen zweiten mobilen Hotspot. Der heißt „Impf-Fan“, um „die Leute in der Bahn zu triggern“, denn neulich war er an einer Corona-Demo vorbeigefahren. (Whisper) [kein Gag]
 - [Gag] 9:24 – Ein Passant will wissen, was er da am Schaufenster-Fernseher treibt. Adam ganz amtlich: „Ich manipulier die Fernseher in Bad Homburg.“ Abends stelle er alles zurück, „das mache ich zu Sicherheitszwecken“. Sein Fazit nach dem Gespräch: „Ich habe geringfügig das Gefühl, dass meine Antworten ihm nicht gefallen haben.“ (Whisper)
@@ -9,7 +9,7 @@ https://youtu.be/80jJ5wVKZ_c
 - [Gag] 14:20 – „Hast du das gerade gemacht?“, fragt ein Passant vor dem manipulierten Fernseher. Adam streitet ab und schiebt es auf Knossi, der im Bild eine Krone trägt: „das ist ja der alte Opa da, sehen Sie, der da die Krone anhat. Das bin ja nicht ich.“ (Whisper)
 - [Gag] 16:05 – Adam spielt vor seinem eigenen Werk den empörten Mitbürger und fragt Passanten nach dem „Unterhaltungsprogramm im Fernsehen jetzt hier in Bad Homburg“. Einer will am nächsten Morgen nachfragen, was das ist. Adam: „ja ich finde es auch irgendwie komisch irgendwie unmöglich deswegen habe ich das mal dokumentiert“. (Whisper)
 
-## Am Pier San Francisco ist das Leben eine Wundertüte (DveQdqttqB8, 2022-04-11, video)
+## Am Pier San Francisco ist das Leben eine Wundertüte (DveQdqttqB8, Stream 2022-01-01, hochgeladen 2022-04-11, video)
 https://youtu.be/DveQdqttqB8
 - [Gag] 1:48 – Auf dem Weg zu den Cable Cars: „Ich habe Lust, munteres Jaywalking zu betreiben, aber rechts ist ein Polizeiwagen.“ (einfach quer über die Straße gehen, in den USA verboten) (Whisper)
 - [Gag] 2:24 – In San Francisco trifft Adam einen Studenten, der Programmierer werden will. „Cool, wie ich.“ Er sei Web-Developer. Wie lange schon? „Seit ein paar Jahren, aber ich bin sehr schlecht.“ (Gespräch auf Englisch) (Whisper)
@@ -21,7 +21,7 @@ https://youtu.be/DveQdqttqB8
 - [Gag] 13:42 – Ein Zuschauer mit dem Namen „Nice Banane“ schickt Adam in einen Laden mit Bananen-Artikeln, und dem Namen kann er nicht widersprechen: „dann müssen wir rein“. Drinnen fragt er in San Francisco nach Punkten fürs „Galeria Kaufhof Loyalty-Programm“. (Whisper)
 - [Person] 15:05 – Straßenkünstler am Pier 39 mit Feuerjonglage, Messern und Seiltanz. Er lebt von den Sprüchen: „No, no, don't clap. I do it for me. Because it feels good.“ Seinen Helfer schickt er zurück auf den „Bloodstain“, und am Ende dankt er den Zuschauern, sein Tag sei durch sie viel besser geworden. (Whisper)
 
-## Ein Tag in Zürich! Cynthia zeigt uns ihre Heimat! (O5l2BqdxN4k, 2022-04-16, video)
+## Ein Tag in Zürich! Cynthia zeigt uns ihre Heimat! (O5l2BqdxN4k, Stream 2022-04-13, hochgeladen 2022-04-16, video)
 https://youtu.be/O5l2BqdxN4k
 - [Gag] 3:29 – Im Zürcher Briefmarkenladen scheitert Adam erst an „Philatelie“ („das Wort, das ich niemals aussprechen kann“) und prüft dann die Millionen Marken auf ihre Vollständigkeit: Gibt es auch ein Motiv mit Rettich? Der Händler bleibt ernst: „Da müsste man suchen. Jetzt ein Rettich ist noch schwieriger.“ (Whisper)
 - [Gag] 4:37 – Während Adam im Briefmarkenladen plaudert, wartet Cynthia am Grossmünster auf ihn. Sie findet ihn, indem sie einfach seinen Stream einschaltet. Adam zerknirscht: „ich habe auch irgendwann gedacht, shit, ich muss das Handy rausholen.“ (Whisper)
@@ -41,7 +41,7 @@ https://youtu.be/O5l2BqdxN4k
 - [Gag] 22:05 – An einem Bildschirm mit Windows-Oberfläche in Zürich fragt Adam höflich um Erlaubnis: „Darf ich hier in die Taskleiste gehen?“ Dann die Enttäuschung: „Ah, das ist kein Touchscreen.“ (Whisper)
 - [Gag] 22:56 – Cynthia zum Abschied: „eigentlich wünsche ich mir ja mal wirklich von dir was selbst gemachtes“. Adam erschrickt: „Oh, ähm, ich kauf das lieber.“ (Whisper)
 
-## Bootstour zum größten Wasserfall in Europa! 😱 (WR8rOduG4tA, 2022-04-19, video)
+## Bootstour zum größten Wasserfall in Europa! 😱 (WR8rOduG4tA, Stream 2022-04-14, hochgeladen 2022-04-19, video)
 https://youtu.be/WR8rOduG4tA
 - [Gag] 0:13 – Adam sieht am Rheinfall, wie ein Boot direkt in den Wasserfall steuert: „Das meinen sie mit Reinfall?“ (Whisper)
 - [Gag] 2:02 – Aale, Döbel, Barbe: Adam liest am Rheinfall die Tafel mit den Fischarten vor. „Das klingt ja schon fast wie eine Speisekarte, ne?“ (Whisper)
@@ -54,7 +54,7 @@ https://youtu.be/WR8rOduG4tA
 - [Gag] 11:47 – Darf man auf die Holzkuh am Rheinfall klettern? „Eigentlich nicht, aber die anderen machen es auch.“ Adam ist begeistert: „Hier in der Schweiz ist es pragmatisch.“ Beim Hochklettern meldet er „eine Hautverbrennung ersten Grades“. (Whisper)
 - [Gag] 14:55 – Nach lauter erfundenen „-li“-Wörtern erfährt Adam, dass „Tschüssli“ ausgerechnet stimmt. „Ja, deswegen mache ich das ja. Die verzeihen einem das, wenn man nicht immer einen Treffer macht. Aber ab und zu macht man einen Treffer.“ (Whisper)
 
-## Sommerrodelbahn fahren mit dem Stream! 😂 (3-VHUGBulVs, 2022-04-23, video)
+## Sommerrodelbahn fahren mit dem Stream! 😂 (3-VHUGBulVs, Stream 2022-04-15, hochgeladen 2022-04-23, video)
 https://youtu.be/3-VHUGBulVs
 - [Gag] 0:17 – Karfreitag in Romanshorn, kaum jemand ist unterwegs. Adam weiß, wer schuld ist: „Ihr sagt immer, ich soll so früh anfangen. Das ist das Ergebnis.“ (Whisper)
 - [Gag] 1:17 – Adam verkauft Passanten in Romanshorn Karten für die Skateboard-Tricks fremder Jugendlicher: „Kostet 3 Schweizer Franken, wir nehmen aber auch Euro.“ Euro wollen die Schweizer auf keinen Fall, Adam lernt daraus: „Ich lasse das weg mit dem Euro nächstes Mal.“ (Whisper)
@@ -75,7 +75,7 @@ https://youtu.be/3-VHUGBulVs
 - [Gag] 19:57 – Nach der Abfahrt auf der Rodelbahn steht Adams Bauchtasche offen. Er bleibt gelassen: „Na ja egal, wenn was fehlt, dann sagt ihr Bescheid.“ (Whisper)
 - [Person] 21:14 – Im Frühjahr 2022 spricht Icy Adam ins Ohr. In der Schweiz baut Adam ihn sogar in sein Schlagerlied ein („Icy in meinem Ohr“), auf Mallorca dankt er ihm als Helfer im Sprachstudio. (Whisper)
 
-## Illegale Bimmelbahnfahrt geht schief 🥴 Adam am Ballermann 😂 (umCEly-B8Qg, 2022-05-10, video)
+## Illegale Bimmelbahnfahrt geht schief 🥴 Adam am Ballermann 😂 (umCEly-B8Qg, Stream 2022-05-08, hochgeladen 2022-05-10, video)
 https://youtu.be/umCEly-B8Qg
 - [Mechanik] 1:05 – Eintritt im Megapark: tagsüber frei, abends mit Auftritten 25 Euro samt Chip für einen Liter Freigetränk. Adam ist erleichtert: „Okay, dann haben die mich doch nicht verarscht. Ich dachte mir, die verarschen mich, weil ich dafür Geld bezahlt habe.“ (Whisper)
 - [Person] 2:14 – In der Nacht zuvor feierte Adam am Ballermann mit dem Rapper Frauenarzt und Marc (offenbar Manny Marc, also Die Atzen). Frauenarzt musste ständig die Fotos für andere Leute machen: „Die haben den gar nicht erkannt.“ Adam stand wie immer am Rand und sah zu. (Whisper)
@@ -95,7 +95,7 @@ https://youtu.be/umCEly-B8Qg
 - [Gag] 18:36 – Eine Spanierin, die seit über 50 Jahren in Deutschland lebt, wirbt im Stream für ihr Buch mit dem Titel „Atemlos gelebt“. Adam fragt sofort: „hatten Sie eine Kooperation mit Helene Fischer?“ (Whisper)
 - [Gag] 19:27 – Adams Döner-Erfahrung am Ballermann, offenbar beim „24-Stunden-Dings, der gar nicht 24 Stunden auf hat“: Kostet 4,50 Euro, „Er wollte einen 5er und hat mich so angelächelt, dass ich ihm Zwanni gab. Das war mir ein bisschen unseriös, das Ganze.“ (Whisper)
 
-## Warum hat das Ding keinen Not-Aus Schalter?! 😂 Besieg Adam (Folge 5) (-tzWnhMyZVI, 2022-05-24, video)
+## Warum hat das Ding keinen Not-Aus Schalter?! 😂 Besieg Adam (Folge 5) (-tzWnhMyZVI, Stream 2022-01-20, hochgeladen 2022-05-24, video)
 https://youtu.be/-tzWnhMyZVI
 - [Person] 0:16 – Malte tritt bei „Besieg Adam“ unter einem Kampfnamen an: „Hey, ich bin der Eskalateur.“ Adam kämpft als „Adam die Bestie“. (Whisper)
 - [Gag] 1:03 – Beim Sortieren von Ländern nach Einwohnerzahl setzt Malte offenbar ganz auf Adams Bildungslücken: „Von welchem Land kann ich ausgehen, dass Adam keine Ahnung hat, wie viele Einwohner das hat?“ Er gewinnt die Runde. (Whisper)
@@ -107,7 +107,7 @@ https://youtu.be/-tzWnhMyZVI
 - [Fakt] 19:31 – Endstand der fünften Folge „Besieg Adam“: 44 zu 22 für „Adam die Bestie“ gegen Malte. Gespielt werden offenbar elf Spiele, jedes zählt so viele Punkte wie seine Nummer. (Whisper)
 - [Gag] 19:44 – Adam bekommt den Siegerpokal und bemängelt: „Oh, das Adam die Bestie hättet ihr schon vordrucken können eigentlich.“ (Whisper)
 
-## Mein erstes mal Gleitschirmfliegen! 😳 Livestream aus luftiger Höhe 😂 (Bo4WxVjRkkI, 2022-05-29, video)
+## Mein erstes mal Gleitschirmfliegen! 😳 Livestream aus luftiger Höhe 😂 (Bo4WxVjRkkI, Stream 2022-04-21, hochgeladen 2022-05-29, video)
 https://youtu.be/Bo4WxVjRkkI
 - [Gag] 0:00 – Adam eröffnet den Gleitschirm-Stream mit einer geliehenen Sonnenbrille: „Hallo, bitte nicht lachen, das gehört so, ich hab's mal ausgeliehen.“ (Whisper)
 - [Gag] 1:21 – Adam zum Gleitschirmpiloten: „Es ist ein interessanter Job, etwas zu machen, was für einen komplette Routine ist und die anderen scheißen sich in die Hose.“ Der Pilot widerspricht: „Die anderen scheißen sich nicht in die Hose, den anderen gefällt das.“ (Whisper)
@@ -120,7 +120,7 @@ https://youtu.be/Bo4WxVjRkkI
 - [Gag] 12:27 – Kaum ist er gelandet, fragt der Pilot nach Adams Urteil über den ersten Gleitschirmflug seines Lebens: „Ja, ich habe es mir spektakulärer vorgestellt. Nein, Spaß.“ (Whisper)
 - [Gag] 12:42 – Der österreichische Pilot will Adam eine Brille schenken und sagt im Dialekt so etwas wie „g'halten“ (behalten). Adam versteht „kaufen“ und will schon zahlen: „Ach so, ja perfekt. Ich lerne noch Österreichisch.“ Schon beim Landen musste der Pilot ihm das Kommando „Aufstehen!“ auf Hochdeutsch wiederholen (11:54). (Whisper)
 
-## 8 Meter Selfie Stick gebaut! 😂 Erster Praxis Test in Offenbach 🥴 (it7nHO_a7oI, 2022-05-30, video)
+## 8 Meter Selfie Stick gebaut! 😂 Erster Praxis Test in Offenbach 🥴 (it7nHO_a7oI, Stream 2022-05-26, hochgeladen 2022-05-30, video)
 https://youtu.be/it7nHO_a7oI
 - [Gag] 0:04 – Adams Vatertag mit dem selbstgebauten 8-Meter-Selfie-Stick: „Andere Leute besaufen sich um die Zeit oder gehen mit ihrer Familie tatsächlich mal nüchtern weg. Und ich bastel kranke Konstellationen.“ (Whisper)
 - [Gag] 0:59 – Warum am 8-Meter-Selfie-Stick die Halterung gebrochen ist: „Weil es gibt anscheinend in Physik so etwas, das nennt sich Hebel irgendwas.“ Das habe er „gnadenlos unterschätzt“. (Whisper)
@@ -132,7 +132,7 @@ https://youtu.be/it7nHO_a7oI
 - [Gag] 8:38 – Adam ahnt es vorher: „Gleich geht irgendwas kaputt, ich weiß es jetzt schon, ich spüre das.“ Kurz darauf ist die Rückseite des Handys an der Acht-Meter-Stange hin: „Wie kann das kaputt gehen? Nur weil ich das ein bisschen dagegen haue?“ Fazit: „Ach, diesen Stream werde ich elendig bereuen.“ (Whisper)
 - [Gag] 11:26 – Ein Passant bezieht den ganzen Chat auf sich, weil er selbst Adam heißt. Als der Chat schreibt, Adam solle Ukrainisch lernen, antwortet er, er könne das doch; erst da fällt es auf: „Ach du bist auch Adam?“ – „Die ganze Konversation hat gar keinen Sinn gemacht.“ Er hatte geglaubt, da schrieben seine Kumpel. (Whisper)
 
-## Wilder Stream auf der Kieler Woche! 😂 Interviews, Feuerwerk, Drohnen & Lasershow 😅 (K77rctUePKQ, 2022-06-30, video)
+## Wilder Stream auf der Kieler Woche! 😂 Interviews, Feuerwerk, Drohnen & Lasershow 😅 (K77rctUePKQ, Stream 2022-06-26, hochgeladen 2022-06-30, video)
 https://youtu.be/K77rctUePKQ
 - [Gag] 0:19 – Vor dem Start auf der Kieler Woche wird Adam laufend um Interviews gebeten. Einer fragt gleich: „Was gibt's zu gewinnen?“ – „Playstation 1.“ (Whisper)
 - [Gag] 1:40 – Auf der Kieler Woche schätzen Passanten Adam auf 36, 28 und 27. Er weiß es angeblich selbst nicht und fragt sein Publikum: „Chat, wie alt bin ich nochmal? Ich vergesse es immer.“ (Whisper)
@@ -145,11 +145,11 @@ https://youtu.be/K77rctUePKQ
 - [Gag] 13:40 – Adam hält die Begleiterin eines Fans für dessen kleine Schwester; es ist die Freundin. „Das Problem ist die Brille wirklich nur.“ Er rettet sich, indem er ihr Alter mit 20 richtig schätzt. (Whisper)
 - [Person] 14:31 – Auf der Kieler Woche kommt offenbar Adams Schwester vor die Kamera. Der Chat soll raten, woher man sich kennt, sie verrät es sofort: „Na, das frag mal unsere liebe Mutter.“ Einem Fan stellt er sie später vor: „Das ist meine Schwester.“ (15:45) Sie schaut oft in die Streams und wusste deshalb, dass er da ist. (Whisper)
 
-## Festival ohne Alkohol! Funktioniert das überhaupt? 🤔 Besuch beim Natural High Festival 🥳 (uVCZlG6ZH1w, 2022-07-15, video)
+## Festival ohne Alkohol! Funktioniert das überhaupt? 🤔 Besuch beim Natural High Festival 🥳 (uVCZlG6ZH1w, Stream 2021-08-21, hochgeladen 2022-07-15, video)
 https://youtu.be/uVCZlG6ZH1w
 - [Gag] 4:23 – Adam freut sich am Ladestand des Natural High Festivals über Strom und Kabel, lässt sich dort aber offenbar erst einmal Glitzer verpassen: „Ein bisschen Gold ist auf jeden Fall super und ich fände immer blau experimentell ganz schön.“ Danach erfährt er: „Aber eigentlich ist das hier für die Powerbank.“ (Whisper)
 
-## Gute Stimmung & Nette Leute! ️‍🌈 Stream vom CSD in Hamburg 😂 (_kStNUwezjY, 2022-08-09, video)
+## Gute Stimmung & Nette Leute! ️‍🌈 Stream vom CSD in Hamburg 😂 (_kStNUwezjY, Stream 2022-08-06, hochgeladen 2022-08-09, video)
 https://youtu.be/_kStNUwezjY
 - [Gag] 0:58 – Auf dem bunten CSD in Hamburg will Adam Umarmungen, trägt aber Schwarz und hat Angst, damit auf Leute zuzurennen „wie so ein Creep“. Er fängt dann einfach an („Okay, dann sammle ich heute Umarmungen“) und stellt sich als „der von Monte“ vor. (Whisper)
 - [Gag] 1:40 – Fans sind nach eigener Aussage extra wegen Adam aus Berlin zum CSD nach Hamburg gekommen. Adam stutzt: „Seit wann steht eigentlich fest, dass ich hier heute streame? Seit 10 oder 20 Minuten?“ Dem Nächsten, der ihn den ganzen Tag gesucht hat, sagt er: „Ihr seid alle so creepy.“ – „Aber du hast das doch angekündigt.“ (5:24) (Whisper)
@@ -162,7 +162,7 @@ https://youtu.be/_kStNUwezjY
 - [Gag] 18:47 – Ein HSV-Fan gesteht Adam: „Weißt du was das Schlimmste ist? Dass ich dich auch nur von Knossi kenn.“ Adam dreht den Spieß um: „Dafür wirst du für mich ewig der Typ mit Pommes bleiben.“ (Whisper)
 - [Gag] 19:30 – Adam will auf dem CSD endlich bunt werden. Ein Zuschauer spendet mit der Ansage, davon drei Armbänder zu kaufen. Adam rechnet nach: „kann leider nur zwei kaufen weil nach deiner spende kommt noch die umsatzsteuer runter“. (Whisper)
 
-## Das ist also die Insel von Unge! 🤔 @Reved zeigt mir Madeira 😊 (Sj7YzOXpNjc, 2022-10-15, video)
+## Das ist also die Insel von Unge! 🤔 @Reved zeigt mir Madeira 😊 (Sj7YzOXpNjc, Stream 2022-09-10, hochgeladen 2022-10-15, video)
 https://youtu.be/Sj7YzOXpNjc
 - [Gag] 0:29 – Adam stellt Streamerin Reved auf Madeira wildfremden Passanten vor: „She's famous! She's longer famous than me!“ Und über sich: „I'm just famous temporary!“ (Whisper)
 - [Gag] 7:31 – Am Skywalk geht Adam auf die Toilette und überlässt Reved das Mikro. Prompt heißt es aus dem Chat (offenbar): „Clip, Heiratsantrag.“ Reved: „Oh, ihr seid aber auch wirklich Banausen.“ Dann genießt sie die Bühne: „So fühlt sich also das Leben als Adam an.“ (Whisper)
@@ -182,7 +182,7 @@ https://youtu.be/Sj7YzOXpNjc
 - [Gag] 29:20 – Adam isst im Stream so langsam, dass es heißt: „Burger schlägt gleich eine Wurzel.“ Er sucht bei den wütenden Zuschauern Mitgefühl: „Empathie zu was oder wem? Anscheinend nicht zu mir.“ – „Friss die Kacke jetzt.“ – „Ja, das meine ich.“ (Whisper)
 - [Gag] 30:18 – Adams Showidee „Seven vs. Wild 2.0“: Man wird in der Wildnis ausgesetzt, aber es kommt „immer jemand vorbei mit so ein bisschen Buffet“ und bietet etwas an. Wer schwach wird, hat verloren, und die Reste essen andere vor deinen Augen auf. (Whisper)
 
-## Noch nie so viel Angst vor Kindern gehabt! 😂 Tag 1 auf dem Hero Fest 2022 🥳 (7jWGNa7FQm0, 2022-10-22, video)
+## Noch nie so viel Angst vor Kindern gehabt! 😂 Tag 1 auf dem Hero Fest 2022 🥳 (7jWGNa7FQm0, Stream 2022-10-15, hochgeladen 2022-10-22, video)
 https://youtu.be/7jWGNa7FQm0
 - [Gag] 1:35 – Adam fragt auf dem Hero Fest in Bern einen Cosplayer nach seiner Figur aus „One Piece“: „Ist das ein Anime?“ – „Sollte ich das wissen, weil das ein großes Anime ist?“ Danach interessiert ihn vor allem, ob man mit der Waffe nicht Lust hat, „irgendjemanden freundschaftlich voll eine überzubraten“. (Whisper)
 - [Gag] 5:20 – Ein Cosplayer mit brennenden Effekt-Kontaktlinsen hat sie sich von Fremden einsetzen lassen, pro Auge ein anderer: Einer habe „meine linke Linsen reingetan“, davor „einen anderen Bruder gefunden, wo man meine rechte Linsen reingetan hat“. (Whisper)
@@ -194,7 +194,7 @@ https://youtu.be/7jWGNa7FQm0
 - [Gag] 17:20 – Adam zu jemandem in aufwendigem Cosplay, der nur lächelt: „Ich finde, du siehst ein bisschen so aus wie von einer KI generiert.“ Kurz darauf die Gegenfrage: „Bist du nicht der Sidekick von Knossi?“ – „Ja, es ist wahr.“ (Whisper)
 - [Gag] 18:43 – Auf dem Hero Fest googelt Adam noch schnell, wen er gleich interviewt: „Oh Gott, wie soll ich mir das alles merken?“ Sekunden später steht er vor der „Tentakelfrau“ und tut kundig: „Das ist eine Buchserie, ich habe alle Bänder gelesen.“ Am Ende: „Und jetzt habe ich endlich Ken getroffen.“ – „Ja, also female Version.“ (Whisper)
 
-## 160€ Mystery Box geöffnet! 😱 Tag 2 auf dem Hero Fest 2022 😂 (kGGewwvJBLs, 2022-10-23, video)
+## 160€ Mystery Box geöffnet! 😱 Tag 2 auf dem Hero Fest 2022 😂 (kGGewwvJBLs, Stream 2022-10-16, hochgeladen 2022-10-23, video)
 https://youtu.be/kGGewwvJBLs
 - [Gag] 1:17 – Adam will auf dem Hero Fest offenbar wissen, aus welcher Epoche ein Kostüm stammt: „In welcher Zeit kann man dich so normalerweise antreffen?“ – „I'm sorry, I don't speak German.“ – „Oh, thank you, bye bye.“ (Whisper)
 - [Gag] 1:31 – Nach lauter unbekannten Figuren erkennt Adam auf dem Hero Fest endlich ein Cosplay, weil es aus dem ProSieben-Programm kommt (offenbar 2 Broke Girls): „Seht ihr, Chat, ich habe endlich jemanden erkannt. Also sogar zwei auf einen Streich.“ Passend zur Serie will er Cupcakes auftreiben: „Wenn ich Cupcakes sehe, ich werde sofort schreien.“ (Whisper)
@@ -220,7 +220,7 @@ https://youtu.be/kGGewwvJBLs
 - [Gag] 28:00 – Mitten in der Ehrung erkennt jemand Adam: „Ist das nicht der Typ von Knossi?“ – „Exakt.“ Nach dem Fotowunsch heißt es in der Runde: „Da ist noch Education, da müssen wir noch was beibringen.“ (Whisper)
 - [Gag] 28:36 – Adam lässt sich vom Chat wie eine Spielfigur steuern: „Chat, ich will hochkommen. Ihr müsst Steuerung nach oben drücken.“ Erst passiert nichts, dann: „Ah, ja, ja, ich bewege mich.“ Fazit: „Ich glaub, man hat jetzt auch mehr erwartet, als es jetzt kam.“ (Whisper)
 
-## Meine Karriere überdenken?! 🤔 Realtalk mit Anime Messe Besucher! 😅 (wRWwTjtKUaw, 2022-11-05, video)
+## Meine Karriere überdenken?! 🤔 Realtalk mit Anime Messe Besucher! 😅 (wRWwTjtKUaw, Stream 2022-10-21, hochgeladen 2022-11-05, video)
 https://youtu.be/wRWwTjtKUaw
 - [Gag] 0:25 – Auf der Messe MEX in Berlin fragt Adam jemanden in einem offenbar uniformähnlichen Kostüm, ob er so auch privat S-Bahn und U-Bahn fahren würde. „Bin ich schon ein paar Mal.“ – „Ich schwöre dir, wenn du sagst, ah, Fahrkarten bitte, dann holen die alle raus.“ (Whisper)
 - [Gag] 3:28 – Für ein langes Cosplay-Kleid richtet Adam eine Sperrzone ein, damit keiner drauftritt: „Ich hoffe, es trampeln nicht zu viele Leute drauf.“ – „Nö, bis jetzt noch nicht.“ – „Aber der Dreck an dem Kleid suggeriert was anderes.“ (Whisper)

@@ -1,6 +1,6 @@
 # Paket 115 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 45
 
-## Lahnstein (Lost Place Schwimmbad, Innenstadt) | 30.11.17 | komplette Aufzeichnung (Z273llf3ERk, 2018-01-08, video)
+## Lahnstein (Lost Place Schwimmbad, Innenstadt) | 30.11.17 | komplette Aufzeichnung (Z273llf3ERk, Stream 2017-11-30, hochgeladen 2018-01-08, video)
 https://youtu.be/Z273llf3ERk
 - [Fakt] 1:36:08 – Im verlassenen Thermalbad hängt noch ein Bild der früheren Belegschaft, und daraus entsteht eine Format-Idee: nachforschen, „was denn mit diesen Leuten ist oder vielleicht mal sogar jemanden zu interviewen“. Der Haken: viel Aufwand, „und wahrscheinlich hat man meistens auch keinen Erfolg“. (Whisper)
 - [Gag] 1:36:48 – Im dunklen Schwimmbad erschrickt offenbar Guide Alex vor sich selbst: Adams Kameralicht hat ihn erwischt, „und da ein Spiegel ist“. Adam: „Oh, sorry.“ (Whisper)
@@ -64,7 +64,7 @@ https://youtu.be/Z273llf3ERk
 - [Gag] 4:03:53 – Auch einer der beiden Besucher hatte beim Anschleichen „ein bisschen Herzrasen. Weil ich halt nicht wusste, wie ihr reagiert.“ Es hätte ja Prügel geben können. Gegenfrage: „Mit dem Selfie-Stick oder?“ (Whisper)
 - [Gag] 4:06:22 – Adam dankt allen Spendern und merkt mitten im Satz, wofür sie bezahlt haben: „dafür, dass ich nächste Woche in Torfhaus... Also vielen Dank allgemein für die Unterstützung“. Trotzdem verspricht er „eine super coole und interessante Folge voller Sightseeing und spektakulären Highlights“. (Whisper)
 
-## Torfhaus am Brocken | 7.12.17 | komplette Aufzeichnung (qZpPanLJ5TY, 2018-01-10, video)
+## Torfhaus am Brocken | 7.12.17 | komplette Aufzeichnung (qZpPanLJ5TY, Stream 2017-12-07, hochgeladen 2018-01-10, video)
 https://youtu.be/qZpPanLJ5TY
 - [Gag] 0:06:36 – Adam stellt sich im Sturm von Torfhaus vor, „und mein name ist adam wolke genau“, und kommt sofort raus: Der Kameramann winkt, weil er nicht im Licht steht. „Und ich wollte gerade den Satz formulieren, oder wurde ich abgelenkt durch einen Winken.“ (Whisper)
 - [Gag] 0:08:24 – Adams Kurzbeschreibung von Torfhaus: „das ist wirklich komplett darauf ausgerichtet, dass man hier einmal kurz hält und dann fährt man für immer weiter.“ (Whisper) [kein Gag]

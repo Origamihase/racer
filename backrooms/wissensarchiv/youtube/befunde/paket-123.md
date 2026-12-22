@@ -1,6 +1,6 @@
 # Paket 123 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 53
 
-## Malta | 7.6.18 | komplette Aufzeichnung (XuR-yL3Ily0, 2018-07-01, live)
+## Malta | 7.6.18 | komplette Aufzeichnung (XuR-yL3Ily0, Stream 2018-06-07, hochgeladen 2018-07-01, live)
 https://youtu.be/XuR-yL3Ily0
 - [Gag] 1:36:24 – Im Rechtslenker-Mietwagen wird offenbar der Warnhinweis amerikanischer Autospiegel auf Denglisch zitiert: „die Things in the Mirror“, „die können näher sein als sie appearen“. Auf Malta fehlt der Spruch: „Ja, es steht ja normalerweise immer auf diesem amerikanischen Wagen drauf. Steht hier nicht.“ (Whisper)
 - [Gag] 1:36:54 – Nach einem knappen Moment im Linksverkehr („Ach, knapp.“) kommt im Auto die Frage auf: „Muss man denn so maltesisch auch fluchen?“ – „Ja, unbedingt.“ Der erste Versuch fällt durch: „das war schon zu italienisch, wenn es überhaupt italienisch gewesen“. (Whisper)

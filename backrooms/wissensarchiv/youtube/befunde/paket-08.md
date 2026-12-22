@@ -1,6 +1,6 @@
 # Befunde Paket 08
 
-## Wer VERARSCHT hier EIGENTLICH WEN? 😂 Hotfoot Run Köln 2025 (ZZD8PeUuVGM, 2025-09-19, video)
+## Wer VERARSCHT hier EIGENTLICH WEN? 😂 Hotfoot Run Köln 2025 (ZZD8PeUuVGM, Stream 2025-09-13, hochgeladen 2025-09-19, video)
 https://youtu.be/ZZD8PeUuVGM
 Kurzinhalt: Adam macht den "Making of"-/Behind-the-Scenes-Stream beim Hotfoot Run (Hindernislauf) in Köln (am Fühlinger See). Regie-Rundgang, Stromausfall live, Schießbude mit Olaf, Fanbegegnung, Chilischote, Rauschbrille-Parcours.
 - [Gag] 0:00 – Begrüßung „Party People, herzlich willkommen!“, danach „Attacke.“
@@ -12,7 +12,7 @@ Kurzinhalt: Adam macht den "Making of"-/Behind-the-Scenes-Stream beim Hotfoot Ru
 - [Person] 3:20 – Jens: bereitet sich auf Iron Man vor, hat seit 1.9. „aufgehört zu rauchen“, aber „eine halbe geraucht“; Zigaretten-Streich mit Schradin (4:33 „Max Schradin hat die Zigarette abgelehnt“).
 - [Mechanik] 3:59 – Werbeeinblendung Holy Hydration (Sorte Dragonfruit), Code ADAM = 10 % (die „15% auf fast alles“ bei 14:21 stehen auf der Tchibo-Tüte eines Fans und haben nichts mit Holy zu tun) [kein Gag – echte Marke].
 - [Ort] 4:43 – Produktionsgelände mit großer Drohne (Genehmigung nur für halbes Gelände), Antennen, Kabelage, Regie mit Headsets/Funkgruppen.
-- [Person] 6:23–7:13 – Regie-Team: Malon (koordiniert, entscheidet Kamerafahrten), Moritz (Bildmischer), John (feuert Einblendungen/„Holy Stinger“ ab), Ton-Flo; Kameraleute Flo und Jan; Robby Hunke (Kamera sichtbar obwohl nicht online).
+- [Person] 6:23–7:13 – Regie-Team: Marlon (koordiniert, entscheidet Kamerafahrten), Moritz (Bildmischer), John (feuert Einblendungen/„Holy Stinger“ ab), Ton-Flo; Kameraleute Flo und Jan; Robby Hunke (Kamera sichtbar obwohl nicht online).
 - [Mechanik] 6:38 – Sub-Dank: „Captain Balu, ganz lieben Dank für die fünf Subs.“
 - [Gag] 7:35–8:01 – Altes Telefon mit Wählscheibe und Schild „nicht abheben“ – Adam ist „die ganze Zeit gereizt: abheben, abheben“, „da passiert irgendwas Lost-mäßiges“.
 - [Gag] 8:01 – Live-Stromausfall in der Regie: „Nein, scheiße, wir haben Stromausfall.“ Umschalten auf mobile Cam, Zwischenserver im Rechenzentrum fängt ab.
@@ -38,7 +38,7 @@ Kurzinhalt: Adam macht den "Making of"-/Behind-the-Scenes-Stream beim Hotfoot Ru
 - [Idee] Power-down-Item „Chilischote (schmeckt fast wie Paprika)“ – Steuerung kurz chaotisch; Gegenmittel Getränk.
 - [Idee] „Rauschbrillen“-Modus: Bildschirm doppelt/verschwommen.
 
-## SIE HABEN mir INS GESICHT GEFILMT!! 😡 KAREN WÜTET LIVE im GERICHT 🙄 (0BlF0w639no, 2025-09-24, video)
+## SIE HABEN mir INS GESICHT GEFILMT!! 😡 KAREN WÜTET LIVE im GERICHT 🙄 (0BlF0w639no, Stream 2025-09-19, hochgeladen 2025-09-24, video)
 https://youtu.be/0BlF0w639no
 Kurzinhalt: Laut Beschreibung ein RP-Experiment („zur Analyse und Schulung der deutschen Medienkompetenz“): ein inszenierter Zivilprozess, in dem „Karen West“ Adam („Herr Adam Wolke“) vorwirft, sie auf dem Altstadtfest in Gifhorn 2024 ungefragt gefilmt und geschubst zu haben. Mit Richter, Anwälten, Zeugen; endet mit Klageabweisung.
 - [Fakt] Beschreibung – Ausdrücklich Rollenspiel/RP-Experiment; die Figuren (Karen West, Zeuginnen, Würstchenverkäufer) sind gespielte Rollen.
@@ -78,7 +78,7 @@ Kurzinhalt: Laut Beschreibung ein RP-Experiment („zur Analyse und Schulung der
 - [Idee] Chatzeile: „Steht doch überall LIVE drauf!“ / Adam-Durchsage „Ich weiß nicht, wie oft ich noch LIVE draufschreiben muss.“
 - [Idee] Nebenfigur Würstchenverkäufer mit Follower-Zähler, der sich über jeden neuen Follower freut.
 
-## UMSTYLING auf dem HERO FEST! 🤗 (Quasi die GAMESCOM der Schweiz) (jrDdSK-KP8A, 2025-10-10, video)
+## UMSTYLING auf dem HERO FEST! 🤗 (Quasi die GAMESCOM der Schweiz) (jrDdSK-KP8A, Stream 2025-10-03/04, hochgeladen 2025-10-10, video)
 https://youtu.be/jrDdSK-KP8A
 Kurzinhalt: Adam auf dem Hero Festival in Bern (Schweiz): Mittelaltermarkt, Cosplay, Battlebots, LAN-Area. Schweizerdeutsch-Lektionen, Kakerlakenrennen, Mario-Kart-Kletterwand, Haarschnitt beim Star-Friseur, Schweizer Geld, Handy-Geschenk (Nubia) und Turnier in der LAN.
 - [Gag] 0:00 – „Party People“-Begrüßung; Hero Fest = „ein bisschen wie Gamescom für die Schweiz“.
@@ -128,7 +128,7 @@ Kurzinhalt: Adam auf dem Hero Festival in Bern (Schweiz): Mittelaltermarkt, Cosp
 - [Idee] Schweiz-Währung im Spiel: Preise nur in 5-Rappen-Schritten; Chat-Rätsel „-li oder nicht -li?“
 - [Idee] Item „Flashportrait“: Mini Adam als Seekreatur/Elfe mit Mikrofon (Skin).
 
-## WAS PASSIERT HIER?! 😂 Zu wilde COSPLAYS auf der POLARIS 2025 😍 (0SByy30PVz0, 2025-10-18, video)
+## WAS PASSIERT HIER?! 😂 Zu wilde COSPLAYS auf der POLARIS 2025 😍 (0SByy30PVz0, Stream 2025-10-11/12, hochgeladen 2025-10-18, video)
 https://youtu.be/0SByy30PVz0
 Kurzinhalt: Adam auf der Polaris 2025 in Hamburg („die Gamescom, aber aus dem Norden“): Cosplays, Tabletop-Stände, Synchronsprecher, Fan-Begegnungen (u. a. mit „Lurk Girly“, dazu ein Telefonat mit ihrer Mutter „Bumsebiene 01“), Polaris-„Villager“, Glücksautomaten.
 - [Gag] 0:00 – Begrüßung „Party B(ude)“; Polaris = „die Gamescom, aber aus dem Norden“, „ganz vielen flauschigen Menschen“ (Furries).
@@ -179,7 +179,7 @@ Kurzinhalt: Adam auf der Polaris 2025 in Hamburg („die Gamescom, aber aus dem 
 - [Idee] Weltobjekt Glücksautomat, der „scammt“ (Item hängt fest, „successful delivery“).
 - [Idee] Chatzeile „Wie viel verdienst du dabei?“ als Adams Standardfrage an NPCs.
 
-## SCAMBETRUGSTÜTEN auf der POLARIS VERKAUFT! 😂💰 (qprz8VpPekI, 2025-10-23, video)
+## SCAMBETRUGSTÜTEN auf der POLARIS VERKAUFT! 😂💰 (qprz8VpPekI, Stream 2025-10-12, hochgeladen 2025-10-23, video)
 https://youtu.be/qprz8VpPekI
 Kurzinhalt: Adam hat auf der Polaris (Hamburg) einen eigenen Stand und verkauft „Scambetrugstüten“: Tüten mit Gegenständen aus alten Streams, zu jedem Objekt erzählt er die Stream-Geschichte (mit automatischer Einblendung). Am Ende verschenkt er ein Nubia-Handy.
 - [Mechanik] 0:00–0:26 – „Scambetrugstüten“: eigener Stand mit „Pole Position“, mehr Licht als damals bei der „Kaktus“-Messe, drei Tische; zu jedem Objekt wird der passende Stream eingeblendet.
@@ -241,7 +241,7 @@ Kurzinhalt: Adam hat auf der Polaris (Hamburg) einen eigenen Stand und verkauft 
 - [Idee] Sub-Mechanik: Mini Adam setzt bei jedem Sub eine weitere Kappe auf (Kappenturm, „Kappe 30“).
 - [Idee] Sammelobjekte auf der Europa-Karte: Krone, Ritterschutz, Okarina, Death-Note-DVD, Vielfliegerkarte „approved by Zuschauerpiloten“.
 
-## HORROR FESTIVAL im MOVIE PARK mit NICI STEMMLER 👻😂 (jJMREOaqysk, 2025-10-30, video)
+## HORROR FESTIVAL im MOVIE PARK mit NICI STEMMLER 👻😂 (jJMREOaqysk, Stream 2025-10-18, hochgeladen 2025-10-30, video)
 https://youtu.be/jJMREOaqysk
 Kurzinhalt: Adam mit Psychologin/Streamerin Nici Stemmler beim Halloween Horror Festival im Movie Park Germany (Bottrop): Achterbahnen, Freefall-Tower, Schießbude, Scare-Zonen und Horror-Mazes inkl. „Mördermuseum“.
 - [Ort] 0:00–0:28 – Movie Park Germany, Halloween Horror Festival („Europe's biggest Halloween Event“).
@@ -283,7 +283,7 @@ Kurzinhalt: Adam mit Psychologin/Streamerin Nici Stemmler beim Halloween Horror 
 - [Idee] Chatzeile „Sag Walla!“ als Running-Gag-Reaktion.
 - [Idee] Power-up „Atmen“: „Ein durch die Nase, aus durch den Mund“ beruhigt die Steuerung.
 
-## LIVESCHALTE GECRASHT auf ERSTEM WEIHNACHTSMARKT des JAHRES! 😂 (nhZaoI9wXOE, 2025-11-05, video)
+## LIVESCHALTE GECRASHT auf ERSTEM WEIHNACHTSMARKT des JAHRES! 😂 (nhZaoI9wXOE, Stream 2025-11-02, hochgeladen 2025-11-05, video)
 https://youtu.be/nhZaoI9wXOE
 Kurzinhalt: Adam auf einem der ersten Weihnachtsmärkte Deutschlands in Essen-Steele (Anfang November) mit „Europas höchstem sich drehenden Weihnachtsbaum“. Er wartet, dass der Baum sich dreht, liest Werbeschilder vor, besucht einen Glücks-Teelicht-Stand und läuft durch die Live-Schalte des WDR.
 - [Gag] 0:00 – „Party People. Es ist eigentlich noch Sommer…“ – Weihnachtsmarkt in Essen-Steele.
@@ -322,7 +322,7 @@ Kurzinhalt: Adam auf einem der ersten Weihnachtsmärkte Deutschlands in Essen-St
 - [Idee] Brunnen-Rubrik „Ist das ein Trinkbrunnen?“ – Herr Schönnbrun rätselt über Geräte, die vielleicht Brunnen sind.
 - [Idee] Rubrik „Werbeschild-Kritik“ (fiktive Schilder): „Ist das inszeniert? Ja oder nein, Party People?“
 
-## HIER RUTSCHEN sie DOPPELT SO SCHNELL wie DER TÜV! 😂 (ECO7ILiDVKM, 2025-11-27, video)
+## HIER RUTSCHEN sie DOPPELT SO SCHNELL wie DER TÜV! 😂 (ECO7ILiDVKM, Stream 2025-11-22, hochgeladen 2025-11-27, video)
 https://youtu.be/ECO7ILiDVKM
 Kurzinhalt: Adam besucht die Deutsche Meisterschaft im Wettrutschen in der Ostsee-Therme Scharbeutz und rutscht selbst mit (Zeit ca. 26 Sekunden, Profis um 17 Sekunden). Patrick (Organisator, Meister 2019) erklärt Regeln, Technik und Kameras.
 - [Ort] 0:12 – Ostsee-Therme Scharbeutz, Rutschturm ca. 12 m, Wendeltreppe, LED-Tunnel mit scharfer Rechtskurve.
@@ -356,7 +356,7 @@ Kurzinhalt: Adam besucht die Deutsche Meisterschaft im Wettrutschen in der Ostse
 - [Idee] Durchsage „So langsam wie der TÜV!“ bei einer langsamen Runde.
 - [Idee] Gewichtsklassen-Gag im Spiel: „Leichte Herren bis 84,99 kg“ – nach Süßigkeiten-Items steigt Mini Adam in die schwere Klasse auf.
 
-## Rettungs-Aktion nach 1. Mal Ski für mich 😭😁 (fdNcPGvbTWA, 2025-12-09, video)
+## Rettungs-Aktion nach 1. Mal Ski für mich 😭😁 (fdNcPGvbTWA, Stream 2025-12-08, hochgeladen 2025-12-09, video)
 https://youtu.be/fdNcPGvbTWA
 Kurzinhalt: Tag 3 der „Finnlandtour“ / „Auf dem Weg zum Weihnachtsmann“ mit Adi (Aditotoro), Paul (paulfrege), Nici Stemmler und Mark (thatsmemarc); Autofahrt im Schnee, Fastfood-Stopp, dann Adams allererstes Skifahren (Nachtskifahren auf schwarzer Piste), am Ende wird er per Skidoo abgeholt.
 - [Mechanik] 0:00 – Gemeinsame Tour live auf Twitch, jeden Tag erscheint auf einem anderen Kanal ein YouTube-Video (abwechselnd).
@@ -395,7 +395,7 @@ Kurzinhalt: Tag 3 der „Finnlandtour“ / „Auf dem Weg zum Weihnachtsmann“ 
 - [Idee] Durchsage „Die Technik nennt sich Pizza!“ / „Ich habe Cheat Code: Pinguin.“
 - [Idee] Elfenkostüm-Skin für Mini Adam mit extra langen Ohren.
 
-## JEDEN GLÜHWEIN TESTEN auf dem CHRISTKINDLESMARKT in NÜRNBERG! 😅😍 (Ku4PjFMt8CM, 2025-12-24, video)
+## JEDEN GLÜHWEIN TESTEN auf dem CHRISTKINDLESMARKT in NÜRNBERG! 😅😍 (Ku4PjFMt8CM, Stream 2025-12-14, hochgeladen 2025-12-24, video)
 https://youtu.be/Ku4PjFMt8CM
 Kurzinhalt: Adam zum ersten Mal in Nürnberg auf dem Christkindlesmarkt (inkl. Markt der Partnerstädte/internationaler Markt): Glühweinsorten testen, Friedenslicht-Pfadfinder, Schaustellerfamilie mit „Telefonkette“, Frankfurter Fans, Kindergärtnerin mit „OT“-Gag.
 - [Ort] 0:00 – Nürnberger Christkindlesmarkt; Adam: „Endlich bin ich in Nürnberg. Ich war noch nie hier.“ (2:03)
@@ -431,7 +431,7 @@ Kurzinhalt: Adam zum ersten Mal in Nürnberg auf dem Christkindlesmarkt (inkl. M
 - [Idee] Weltobjekt „trauriger Baumstamm mit Schubladen-Augen“ (89 €).
 - [Idee] Chatzeile „OT“ als Insider.
 
-## Für JEDES PROBLEM die PASSENDE BÜRSTE?! 😂 GRÜNE WOCHE 2026 🌳 (im9BUIO-bAs, 2026-01-24, video)
+## Für JEDES PROBLEM die PASSENDE BÜRSTE?! 😂 GRÜNE WOCHE 2026 🌳 (im9BUIO-bAs, Stream 2026-01-17/18, hochgeladen 2026-01-24, video)
 https://youtu.be/im9BUIO-bAs
 Kurzinhalt: Adam auf der Grünen Woche in Berlin (100. Ausgabe): regionale Stände (MV, Usedom), schlecht platzierte Aussteller, die legendäre „Bürstenfrau“ mit ihrer Bürsten-Aufzählung, britischer Chips-Stand, Blumenfee Hannes – und am Ende eine „Grüne Woche Edition“ von BrunnenTV.
 - [Ort] 0:00 – Grüne Woche Berlin „wird 100“, Kulinarik und landwirtschaftliche Ausstellung.
@@ -472,7 +472,7 @@ Kurzinhalt: Adam auf der Grünen Woche in Berlin (100. Ausgabe): regionale Stän
 - [Idee] Verabschiedungs-Chatzeilen: „Bleiben Sie uns gebürstet!“ / „Einen bürstigen Tag!“ / „Auf Wiederbürsten!“
 - [Idee] Glücksrad-Stand als Weltobjekt („Versuchen soll ich immer, sagte mir meine Mutter“).
 
-## Mit dem XXL SCHULRANZEN über DIE SPIELWARENMESSE! 😱 (HZXryfBKSO8, 2026-02-05, video)
+## Mit dem XXL SCHULRANZEN über DIE SPIELWARENMESSE! 😱 (HZXryfBKSO8, Stream 2026-01-31, hochgeladen 2026-02-05, video)
 https://youtu.be/HZXryfBKSO8
 Kurzinhalt: Adam auf der Spielwarenmesse 2026 in Nürnberg: Comeback der Diddl-Maus, Murmelbahn mit Home-Automation, Riesen-Schulranzen als „Streaming-Rucksack“, Sylvanian-artige Tierchen, skurrile Plüschfiguren, Bürstenhersteller (Bezug zur Bürstenfrau), Klemmbausteine, Tipp-Kick, Feuerwerk, KI-Spielzeug.
 - [Ort] 0:00 – Spielwarenmesse Nürnberg 2026.
@@ -503,7 +503,7 @@ Kurzinhalt: Adam auf der Spielwarenmesse 2026 in Nürnberg: Comeback der Diddl-M
 - [Idee] NPC „Lego-Polizei“ (Parodie, kein echter Markenname): gelbe Männchen konfiszieren Klemmbausteine.
 - [Idee] KI-Assistent im Spiel, der SkylineTV LIVE als „Skylines for Life“ versteht und falsch erklärt.
 
-## WIEDERSEHEN mit der BÜRSTENFRAU! 🤗 HAUS GARTEN FREIZEIT MESSE LEIPZIG 😱 (H8FS-SJu4rQ, 2026-02-19, video)
+## WIEDERSEHEN mit der BÜRSTENFRAU! 🤗 HAUS GARTEN FREIZEIT MESSE LEIPZIG 😱 (H8FS-SJu4rQ, Stream 2026-02-07, hochgeladen 2026-02-19, video)
 https://youtu.be/H8FS-SJu4rQ
 Kurzinhalt: Adam auf der Messe „Haus Garten Freizeit“ in Leipzig: Retouren-Mystery-Tüten, Mobilitäts-Scooter-Parcours, Fensterwischer-Vorführung, Wiedersehen mit der „Bürstenfrau“ (inzwischen viral, bei TV total), Likör im Schokobecher, 17-fach-verriegelte Haustür, Biertisch-Runde, „Gurkentruppe“-Gemüsehobel, Saunafass.
 - [Gag] 0:00 – „Party People… bis hin zum Comeback der Bürstenfrau… für einen legendären Messestream.“
@@ -540,7 +540,7 @@ Kurzinhalt: Adam auf der Messe „Haus Garten Freizeit“ in Leipzig: Retouren-M
 - [Idee] Weltobjekt Tür mit 17-fach-Verriegelung, durch die „nicht mal die Feuerwehr“ kommt.
 - [Idee] Biertisch-Mechanik „klein, groß, klein, groß“ (jedes zweite Getränk vergünstigt).
 
-## Mein PRAKTIKUM als KASSIERER im SUPERMARKT! 😂💀 (1id6oxNrd5k, 2026-03-19, video)
+## Mein PRAKTIKUM als KASSIERER im SUPERMARKT! 😂💀 (1id6oxNrd5k, Stream 2026-02-23, hochgeladen 2026-03-19, video)
 https://youtu.be/1id6oxNrd5k
 Kurzinhalt: Adam ist erneut im Supermarkt von Familie Wurm (in/bei Augsburg, Bayern) und kassiert diesmal während der Öffnungszeit echte Kunden an Kasse 2; Gespräche mit dem Marktinhaber über Sortiment, Diebstahl, Tafeltüten; Ladenschluss-Durchsagen, Aufräum-Challenge, Papppresse, Klopapierstapel.
 - [Ort] 0:00 – Supermarkt (Rewe) von Familie Wurm; Adam war schon einmal dort, als der Laden geschlossen war. „Jetzt sorge ich während der Öffnungszeit live für Unheil.“

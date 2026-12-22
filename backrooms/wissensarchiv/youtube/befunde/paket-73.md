@@ -1,6 +1,6 @@
 # Paket 73 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 04
 
-## LIVE-Aufzeichnung | Ravensburg und Weingarten | 25.5.17 (EDj1s8gKIN8, 2017-05-28, video)
+## LIVE-Aufzeichnung | Ravensburg und Weingarten | 25.5.17 (EDj1s8gKIN8, Stream 2017-05-25, hochgeladen 2017-05-28, video)
 https://youtu.be/EDj1s8gKIN8
 - [Gag] 1:45:08 – Katzen-Debatte auf der Veitsburg: Ein Guide gibt zu, dass Katzen egoistisch sind („Die Katze wohnt da und wir sind ihre Angestellten.“), mag sie aber wegen des weichen Fells. Adam: „Ja, aber weiches Fell haben viele Kerle auch zum Beispiel.“ (Whisper)
 - [Ort] 1:46:32 – Auf der Veitsburg steht eine Jugendherberge mit Aussicht. Adam staunt: „Was ist das für eine geile Jugendherberge? Von Position her.“ und ärgert sich: „Hätte ich das gewusst, hätte ich hier ein Zimmer gebucht.“ Beim nächsten Ravensburg-Besuch will er dort einziehen (2:06:21). (Whisper)
@@ -63,40 +63,40 @@ https://youtu.be/EDj1s8gKIN8
 - [Gag] 3:21:50 – Fürs nächste Mal sind Cocktails geplant: „da haben wir dann eine Expertin, die dann uns schon was vortrinken kann“. – „Jetzt gelte ich hier als die Alkoholexpertin.“ – „Nö, zumindest als eine, die weiß, was sie verträgt.“ (Whisper)
 - [Person] 3:22:34 – Dank an Polarstorm, „der diesen ganzen Kram jetzt noch irgendwie highlighten darf, der sich selbst überlegen darf, was jetzt alles highlightwürdig ist und das dann mit mir absprechen darf“. (Whisper)
 
-## LIVE-Highlights | Buxtehude mit Vivi | 15.6.17 (1uBMOboKq7c, 2017-06-18, video)
+## LIVE-Highlights | Buxtehude mit Vivi | 15.6.17 (1uBMOboKq7c, Stream 2017-06-15, hochgeladen 2017-06-18, video)
 https://youtu.be/1uBMOboKq7c
 - [Gag] 20:14 – Das improvisierte Märchen beim Gewitter hakt schon im zweiten Satz: „Dieser König hatte eine Frau. Ist das dann die Königin?“ – „Ja, ne?“ – „Okay, ich kenne mich da nicht so aus in dem Business.“ (Whisper)
 - [Gag] 20:53 – Mitten in Adams Anekdote aus der Damentoilette liest Vivi eine Chatfrage vor: „Wäre ich dein Typ? Wurde ich hier gerade gefragt.“ – „Würde mich aber auch interessieren.“ Adam erzählt ungerührt weiter („auf jeden Fall habe ich die Frau dann weiter angeguckt und sie hat mich angeguckt“), und Vivi stellt fest, dass er das Thema dezent überspringt. (Whisper)
 
-## Hannover mit imp | 22.6.17 | Unwetter Deluxe | Highlights (vJo3dHL70u8, 2017-06-25, video)
+## Hannover mit imp | 22.6.17 | Unwetter Deluxe | Highlights (vJo3dHL70u8, Stream 2017-06-22, hochgeladen 2017-06-25, video)
 https://youtu.be/vJo3dHL70u8
 - [Mechanik] 5:20 – 20 Euro kommen unter dem Spendernamen „Holger Kreymeier zahlt jetzt GEZ“: „Das ist der Nickname für die 20 Euro.“ Danach geht es um das Eintreiben der Rundfunkbeiträge. (Whisper) [kein Gag]
 - [Gag] 7:27 – Opernplatz Hannover, wo sich nach Auskunft vor Ort Jugendliche zum Trinken treffen. „Oh, Eskalation.“ – „Nee, war gespielt.“ – „Ah, okay, sehr gut. Dann habe ich kein Mitleid.“ (Whisper)
 - [Gag] 7:37 – Ringförmige Lichter am Opernplatz: „Das ist Schleichwerbung für Audi.“ Die Tarnung wird gleich mitgeliefert: „ein paar kreise mehr hängen gemacht damit es nicht so auffällt“. (Whisper)
 - [Gag] 10:08 – Mitleid mit Eltern, deren Töchter für fünf Minuten YouTube-Star zwei Stunden anreisen: Man könne nur hoffen, „dass man einen Sohn kriegt“. – „Ja, der kauft dann eigentlich hier Poster von ApoRed oder sowas.“ (Whisper)
 
-## Unfall mit Einkaufswagen wegen Hub­bel! (RvZyrBBn4tc, 2017-06-28, video)
+## Unfall mit Einkaufswagen wegen Hub­bel! (RvZyrBBn4tc, Stream 2017-03-23, hochgeladen 2017-06-28, video)
 https://youtu.be/RvZyrBBn4tc
 - [Gag] 0:38 – Julia schiebt Adam im Einkaufswagen durch Berlin: „Irgendwie hab ich jederzeit das Gefühl, ich kipp hier zur Seite.“ – „Hast du kein Vertrauen?“ Ein paar Hubbel später ist er sich sicher: „Ohne Scheiße, du machst das doch mit Absicht.“ (Whisper)
 - [Gag] 1:48 – Der Sprecher macht aus dem Unfall einen Abo-Aufruf: „Abonniere, wenn auch du eigentlich nie wolltest, dass es eskaliert und trotzdem donnerstags live zuschauen möchtest.“ (Whisper)
 
-## Emskirchen | 6.7.17 | Highlights (qWFliS5_O54, 2017-07-09, video)
+## Emskirchen | 6.7.17 | Highlights (qWFliS5_O54, Stream 2017-07-06, hochgeladen 2017-07-09, video)
 https://youtu.be/qWFliS5_O54
 - [Gag] 2:34 – Adam testet sein Zebrastreifen-Schild aus Holz: Wenn er es umdreht und über die Straße geht, „der müsste doch jetzt eigentlich anhalten“. Und falls nicht: „Jetzt könnte ich den doch vollbrüllen, oder?“ (Whisper)
 - [Gag] 6:12 – Am Damenstammtisch geht es um die Dauerkarte: „Sitzen Sie gut?“ – „In der Nordkurve, wo die Ultras sind.“ Adam fragt nach: „Sind Sie selbst auch eine Ultra?“ – „Nein.“ (Whisper)
 - [Gag] 10:33 – Jasmin wirbt für den Besuch bei ihr zu Hause: „Meine Mama ist eine Heilpädagogin, die eine Spieletante ist.“ Adam: „Ich liebe mit Heilpädagogin, die Spieletanten sind, Spiele spielen.“ (Whisper)
 - [Gag] 12:49 – Nach dem lauten Ramsamsam mit dem Chat fallen Adam die Nachbarn ein: „Ich schreie bestimmt eh schon den ganzen Tag.“ Ob er so ein Unangenehmer sei, der die ganze Zeit herumschreit? Trost der Gastgeber: „Also wir sind eine relativ laute Familie.“ (Whisper)
 
-## Landshuter Tribünenfest | 13.7.17 | Highlights (zpNCJGnCemE, 2017-07-25, video)
+## Landshuter Tribünenfest | 13.7.17 | Highlights (zpNCJGnCemE, Stream 2017-07-13, hochgeladen 2017-07-25, video)
 https://youtu.be/zpNCJGnCemE
 - [Gag] 8:24 – Schon am Donnerstag ist alles voll. Wie wird es erst am Sonntag? „Muss man ein Handtuch um 6 Uhr hier raufstellen, damit man einen Platz reserviert?“ – „Du musst halt um 10 Uhr da sein.“ (Whisper)
 - [Gag] 10:02 – Ein Instagram-Name, der fast nur aus Unterstrichen besteht, wird live durchgesagt: „L-Unterstrich, unterstrich, E-Unterstrich.“ – „Was?“ – „Hat bestimmt jeder verstanden.“ (Whisper)
 
-## Heide-Park und eigene Spielhölle in Soltau | 20.7.17 | Zusammenfassung (7hCendUFLXc, 2017-07-29, video)
+## Heide-Park und eigene Spielhölle in Soltau | 20.7.17 | Zusammenfassung (7hCendUFLXc, Stream 2017-07-20, hochgeladen 2017-07-29, video)
 https://youtu.be/7hCendUFLXc
 - [Gag] 11:27 – Trockener Kommentar des Sprechers, als am Greifautomaten nichts zu holen war: „Nachdem völlig unerwartet aufgeklärt wurde, dass diese Greifautomaten nichts bringen, ist das Spiel um den ersten Gesamtpunkt Airhockey.“ (Whisper)
 
-## Heide-Park und eigene Spielhölle in Soltau | 20.7.17 | komplette Aufzeichnung (th6np8QXaNY, 2017-07-29, video)
+## Heide-Park und eigene Spielhölle in Soltau | 20.7.17 | komplette Aufzeichnung (th6np8QXaNY, Stream 2017-07-20, hochgeladen 2017-07-29, video)
 https://youtu.be/th6np8QXaNY
 - [Gag] 1:18 – Der Heide-Park sagt ab, weil ein Dreh zu viel Aufwand fürs gesamte Team sei. Adam steht ganz allein mit seiner Kamera da und deutet es freundlich: „Also wahrscheinlich wollten Sie mithelfen und mir drei Kameramänner stellen, aber okay.“ (Whisper)
 - [Gag] 2:08 – Die Absage endet mit: „Tut mir leid, dass ich keine positivere Rückmeldung für sie habe.“ Adam nimmt die Grammatik auseinander: „Vor allem, dass sie es steigert. Positivere.“ Dabei: „Sie hat überhaupt nichts Positives.“ (Whisper)

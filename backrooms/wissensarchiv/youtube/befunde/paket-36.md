@@ -1,6 +1,6 @@
 # Befunde Paket 36
 
-## Meine privaten TV Total-Highlights (Axxps5NeolI, 2015-12-19, video)
+## Meine privaten TV Total-Highlights (Axxps5NeolI, hochgeladen 2015-12-19, video)
 https://youtu.be/Axxps5NeolI
 Kurzinhalt: Parodie-Zusammenschnitt zum Abschied von Stefan Raab: Adam kündigt "seine persönlichen TV-Total-Highlights" an, das Video besteht dann fast nur aus "äh", "ähm", "und" und einer Kette von "ja ja ja". Ausschnitt aus Folge 6 der frühen Sendung SkylineTV.
 - [Fakt] Beschreibung – Adam ist mit TV Total aufgewachsen, erinnert sich an gemeinsame Abende bei "Schlag den Raab".
@@ -14,7 +14,7 @@ Kurzinhalt: Parodie-Zusammenschnitt zum Abschied von Stefan Raab: Adam kündigt 
 - [Idee] Durchsage "Adams persönliche Highlights": nur Füllwörter "äh ähm und und" als Pausen-/Ladebildschirm-Gag.
 - [Idee] Chatzeile: "Jedes Ähm ist individuell!"
 
-## Herzinfarkt durch Polizei?! Mann regt sich nicht | Stream aus Dresden (EuKB80FoAXM, 2021-05-17, video)
+## Herzinfarkt durch Polizei?! Mann regt sich nicht | Stream aus Dresden (EuKB80FoAXM, Stream 2021-03-13, hochgeladen 2021-05-17, video)
 https://youtu.be/EuKB80FoAXM
 Kurzinhalt: Dokumentarischer Zusammenschnitt aus dem Twitch-Stream vom 13.3.21 in Dresden: Adam wollte die Stadt erkunden, gerät in eine verbotene Corona-Maßnahmenkritiker-Versammlung und filmt, wie ein älterer Mann von der Polizei zum Wagen gebracht wird; danach Stellungnahme der Polizei. [kein Gag] (Politik/Demo)
 - [Ort] 0:00 – Dresden; Altmarkt (6:48, Ort der polizeilichen Abarbeitung, ca. 200 m vom Ursprungsort).
@@ -26,7 +26,7 @@ Kurzinhalt: Dokumentarischer Zusammenschnitt aus dem Twitch-Stream vom 13.3.21 i
 - [Fakt] 7:13 – Erwähnt eine Klimastreik-Demo in Frankfurt in einem anderen Stream. [kein Gag]
 - [Mechanik] Beschreibung – 2021 streamt Adam auf Twitch (skylinetvlive); Angebote: PayPal, Push-Benachrichtigung "skylinetv.live/dabei", Telegram, Kalenderdienst (.ics), VIP mit exklusiven Streams und Making-of-Streams.
 
-## Kapstadt (mit Cynthia am Boo Cap; Bonusstream) | 20.1.18 | komplette Aufzeichnung (Qz9DnFgWqE4, 2018-01-22, video)
+## Kapstadt (mit Cynthia am Boo Cap; Bonusstream) | 20.1.18 | komplette Aufzeichnung (Qz9DnFgWqE4, Stream 2018-01-20, hochgeladen 2018-01-22, video)
 https://youtu.be/Qz9DnFgWqE4
 Kurzinhalt: Bonusstream in Kapstadt (Südafrika) bei großer Hitze: Adam und Begleiterin/Kamerafrau Cynthia laufen durch das bunte Viertel Bo-Kaap, essen etwas, verteilen Getränke an eine Gruppe Jungs und fahren mit einem Uber zur Waterfront; der Stream endet, weil ein Kabel in der Hitze durchschmort.
 - [Ort] 0:18 – Start am Restaurant, wo der vorige Stream geendet hatte; Innenstadt Kapstadt mit "ein paar kleinen Wolkenkratzern".
@@ -77,7 +77,7 @@ Kurzinhalt: Bonusstream in Kapstadt (Südafrika) bei großer Hitze: Adam und Beg
 - [Idee] Weltobjekt "Bo-Kaap-Straße" mit bunten Häusern; Spielevent "Hitzewelle: Kabel schmort durch" (Stream-Ausfall-Mechanik).
 - [Idee] Chatzeile: "Greenscreen!!" / "Ist das Nase in Großaufnahme?" ; Durchsage "Was in Kapstadt passiert, bleibt in Kapstadt."
 
-## ÜBERTRAGUNSWAGEN Tour | Battle Of The Socials BTS | 30 Kameras, 75 Mitarbeiter für die Produktion! (Te9kVD0Xcw4, 2023-08-01, video)
+## ÜBERTRAGUNSWAGEN Tour | Battle Of The Socials BTS | 30 Kameras, 75 Mitarbeiter für die Produktion! (Te9kVD0Xcw4, Stream 2023-07-30, hochgeladen 2023-08-01, video)
 https://youtu.be/Te9kVD0Xcw4
 Kurzinhalt: Im Behind-the-Scenes-Stream beim Fußball-Event "Battle of the Socials" in Mainz bekommt Adam eine Führung durch den Übertragungswagen der Produktionsfirma (TVN): Regie, Streaming-Regie, Ingenieure, Tonregie, Rüstwagen und Live-Drohne, die Adam sogar kurz steuern darf.
 - [Gag] Beschreibung – Begrüßung „Hallo Partypeople, hier ist euer Party Adam.“
@@ -102,7 +102,7 @@ Kurzinhalt: Im Behind-the-Scenes-Stream beim Fußball-Event "Battle of the Socia
 - [Fakt] 13:44 – Chat fragt nach SIM-Karten (Adam bekannt für Mehrfach-SIM-Bündelung); redundante Leitungen.
 - [Idee] Weltobjekt "Ü-Wagen" am Stadion mit Drohne; Minispiel "Drohnenkamera steuern wie GTA".
 
-## Was riecht hier denn so? Knossi zeigt uns seine 2. Heimat (Amsterdam) (UjbooTZ-VTk, 2022-07-21, video)
+## Was riecht hier denn so? Knossi zeigt uns seine 2. Heimat (Amsterdam) (UjbooTZ-VTk, Stream 2022-07-15/18, hochgeladen 2022-07-21, video)
 https://youtu.be/UjbooTZ-VTk
 Kurzinhalt: Adam und der Streamer Knossi ziehen durch die Amsterdamer Innenstadt und das Rotlichtviertel: Coffeeshop "Greenhouse", Automatenrestaurant, Souvenirläden mit Holzschuhen, Gespräch mit Frauen über Wegerecht in Hamburg vs. Amsterdam, Fun-Factory-Shop. Kamera Thomas Weberruß, Schnitt shocki5.
 - [Person] Knossi – Twitch-Streamer, "brüllt sehr viel" (17:52), hängt mit Sido und Pietro Lombardi rum (18:08); spielt Farming Simulator (0:00). Am Ende: „Adam, I love you, dein Gästezimmer ist bei mir zu Hause immer bereit“ (23:31).
@@ -123,7 +123,7 @@ Kurzinhalt: Adam und der Streamer Knossi ziehen durch die Amsterdamer Innenstadt
 - [Gag] 22:09 – Haschisch-Lolli: „die beste Täuschung, seit es Scam gibt“.
 - [Idee] Chatzeile "Knossi zeigt seine 2. Heimat (Amsterdam)"; Weltobjekt Automaten-Snackwand in NL.
 
-## Mainz | 19.4.18 | Zusammenfassung (aYZgTYqSG70, 2018-05-01, video)
+## Mainz | 19.4.18 | Zusammenfassung (aYZgTYqSG70, Stream 2018-04-19, hochgeladen 2018-05-01, video)
 https://youtu.be/aYZgTYqSG70
 Kurzinhalt: Vier-Stunden-Donnerstagsstream in Mainz, hier zusammengefasst: Start am Hauptbahnhof, Mainzelmännchen-Ampel, Bibelturm-Debatte am Gutenberg-Museum, Adam stellt mit Universal-Fernbedienung und eigenem Hotspot einen Schaufenster-Fernseher um, Ende an der Brücke nach Mainz-Kastel. Zentral ist der Schulter-Lautsprecher, über den Zuschauer beliebige Texte vorlesen lassen.
 - [Gag] 0:07 – Begrüßung „He Party People, willkommen aus Mainz, live wieder vier Stunden am Stück SkylineTV Live“.
@@ -163,7 +163,7 @@ Kurzinhalt: Vier-Stunden-Donnerstagsstream in Mainz, hier zusammengefasst: Start
 - [Mechanik] Beschreibung – Mailadresse "für exe-Dateien, Feedback und Co"; Wiki-Artikel zum Stream auf skylinetv.live/wiki.
 - [Idee] Spielmechanik "Schulter-Lautsprecher": Zuschauer kaufen TTS-Durchsagen (gefiltert), z. B. „Ich bin eine Geisel, rufen Sie die Polizei!“; Event "Falsche Bude!" beim Einsteigen in falschen Bus; Weltobjekt Mainzelmännchen-Ampel mit Brunnen-Kommentar.
 
-## Greifswald | 26.4.18 | komplette Aufzeichnung (aNI0JC6-m9M, 2018-05-20, live)
+## Greifswald | 26.4.18 | komplette Aufzeichnung (aNI0JC6-m9M, Stream 2018-04-26, hochgeladen 2018-05-20, live)
 https://youtu.be/aNI0JC6-m9M
 Kurzinhalt: Vierstündiger Donnerstagsstream in Greifswald mit Guide Malte, der dort Jura studiert hat: Bahnhof, Uni-Gebäude und alter Hörsaal, Regen und Hagel, Marktplatz, Freifunk-Turm mit Jörg, Rubenow-Denkmal, Autofahrt zum Fusionsexperiment Wendelstein 7-X, Wieck mit Klappbrücke, Sperrwerk; Abstimmung für nächste Woche gewinnt Magdeburg (Guide Tim).
 - [Gag] 0:12 – Intro: „Halli hallo hallo, hey, ich bin Adam, ich mache so einen Kanal, der nennt sich SkylineTV ... ich besuche immer so lustige Orte, die Buxtehude heißen oder Reihen bei Sinsheim oder Greifswald.“
@@ -250,7 +250,7 @@ Kurzinhalt: Vierstündiger Donnerstagsstream in Greifswald mit Guide Malte, der 
 - [Gag] 3:59:16 – CF: „Never change a running system“; Outro: „ab 18 Uhr live in Full HD, macht's gut“.
 - [Idee] Durchsage-Präfix „Achtung,“ vor jeder Sprachdurchsage (echter Hintergrund: Bluetooth-Box); Running-Gag-Durchsage Unterhosenwitz; Event „Rote Autobahn“ (rote Fahrbahn, Stau); Fahrprüfer-Durchsagen beim Fahren („Sie sind durchgefallen“); Mechanik „Ampel-Rotphase verlängern für 2 €“; Weltobjekt Klappbrücke mit Poller.
 
-## meine EIGENE COMPUTERSTIMME programmiert und für euch nutzbar uiuiui (ds_lgZJZjbI, 2018-09-13, video)
+## meine EIGENE COMPUTERSTIMME programmiert und für euch nutzbar uiuiui (ds_lgZJZjbI, hochgeladen 2018-09-13, video)
 https://youtu.be/ds_lgZJZjbI
 Kurzinhalt: Kurzes Werbe-/Erklärvideo: Adam stellt die Computerstimmen seiner Lautsprecher-Durchsagen vor und präsentiert seine selbst gebaute synthetische Adam-Stimme, die Zuschauer ab dem heutigen Stream für Durchsagen nutzen können.
 - [Gag] 0:00 – „Hey, ich bin Adam, und ich bin jeden Donnerstag live im Stream überall unterwegs, auch auf Gewässern.“
@@ -266,7 +266,7 @@ Kurzinhalt: Kurzes Werbe-/Erklärvideo: Adam stellt die Computerstimmen seiner L
 - [Fakt] Beschreibung – PayPal-Direktlink paypal.me/skylinetvlive; Mail jetzt adam@skylinetv.live.
 - [Idee] Sprachdurchsagen im Spiel mit „Adam-Computerstimme“ (Parodie-Synthesestimme) und Vorschau-Animation pro Stimme; Durchsage „Diesen Satz habe ich nie so eingesprochen.“
 
-## So WITZIG kann eine Buchmesse sein?! Wir spielen 5 Jobs | Frankfurter Buchmesse (er_-avMUSic, 2023-11-01, video)
+## So WITZIG kann eine Buchmesse sein?! Wir spielen 5 Jobs | Frankfurter Buchmesse (er_-avMUSic, Stream 2023-10-21, hochgeladen 2023-11-01, video)
 https://youtu.be/er_-avMUSic
 Kurzinhalt: Adam spielt auf der Frankfurter Buchmesse 2023 sein Format "5 Jobs" (fünf Aufgaben in 90 Minuten) und schlendert danach über die Messe: Rätselbuch mit 10.000 € Preis, Lektorenverband, Krimi-Komödie, Sexbuch-Stand, Langenscheidt-Dialekte, KI-Stand.
 - [Gag] Beschreibung – „Hallo Partypeople!“
@@ -295,7 +295,7 @@ Kurzinhalt: Adam spielt auf der Frankfurter Buchmesse 2023 sein Format "5 Jobs" 
 - [Ort] Frankfurter Buchmesse 2023 (Frankfurt, Adams Heimatstadt), Halle 3 Gastland Slowenien.
 - [Idee] Minispiel "5 Jobs in 90 Minuten" als Missionsmodus mit Zuschauerwetten; Chatzeile „gilt!“ / „gilt nicht!“ (Mods-Streit).
 
-## Adam wühlt mit Obdachlosen in Spanien im Müll rum - Containern gezeigt bekommen (gdjDsYByafw, 2018-07-15, video)
+## Adam wühlt mit Obdachlosen in Spanien im Müll rum - Containern gezeigt bekommen (gdjDsYByafw, Stream 2018-06-14, hochgeladen 2018-07-15, video)
 https://youtu.be/gdjDsYByafw
 Kurzinhalt: Ausschnitt aus dem Valencia-Stream (14.6.2018): Adam trifft auf der Straße lebende Männer, die mehrere Sprachen sprechen (u. a. Deutsch, früher in Hamburg/Kiel gelebt) und ihm Containern zeigen; man findet originalverpackten Salat und frisch gepressten Orangensaft. [kein Gag] (Privatpersonen in schwieriger Lage, kein Spott)
 - [Ort] Valencia, Spanien (Stream 14.06.2018), Müllcontainer hinter Geschäften.
@@ -308,7 +308,7 @@ Kurzinhalt: Ausschnitt aus dem Valencia-Stream (14.6.2018): Adam trifft auf der 
 - [Mechanik] 6:33 – Chat will spenden; Adam: Spenden über den Stream kämen nach Gebühren/Umsatzsteuer kaum an, ihm wurde abgeraten, Spenden weiterzuleiten; er hätte von eigenem Geld gegeben, aber der Mann lehnte Geld ab (7:06). [kein Gag]
 - [Mechanik] Beschreibung – Spenden "für einen Ort oder eine Durchsage" (Lautsprecher-Durchsagen kostenpflichtig); Wiki-Artikel 14.06.2018_Valencia.
 
-## Also für den LIVE-Stream morgen habt ihr für Malente abgestimmt. (igKN8Pbw2cg, 2018-02-28, video)
+## Also für den LIVE-Stream morgen habt ihr für Malente abgestimmt. (igKN8Pbw2cg, hochgeladen 2018-02-28, video)
 https://youtu.be/igKN8Pbw2cg
 Kurzinhalt: Satirischer Vorab-Trailer für den Donnerstagsstream in Bad Malente-Gremsmühlen (Schleswig-Holstein): eine Computerstimme und Adam preisen den Ort mit absurd übertriebenen "Attraktionen" an. (Später als städtebeleidigend aufgefasst, vgl. Greifswald 2:21:42 „aus Malente gelernt“.)
 - [Mechanik] 0:00 – Computerstimme als Erzählerin des Trailers; Adam hat Drehanfragen gestellt und sich vorab umgesehen.
@@ -328,7 +328,7 @@ Kurzinhalt: Satirischer Vorab-Trailer für den Donnerstagsstream in Bad Malente-
 - [Mechanik] Beschreibung – „Abonniere und drücke diese Glocke daneben, das ist gut!“; „Ich streame jeden Donnerstag in Full HD, immer da, wo ihr mich hinschickt.“
 - [Idee] Ortsbeschreibungs-Durchsagen im Stil des Malente-Trailers für Kleinstädte im Spiel („Wegweiser weisen den Weg zum nächsten Wegweiser“) – aber liebevoll, nicht abwertend.
 
-## Elend (Nordharz) | 28.12.17 | Zusammenfassung (jlebPSIgQMI, 2018-03-02, video)
+## Elend (Nordharz) | 28.12.17 | Zusammenfassung (jlebPSIgQMI, Stream 2017-12-28, hochgeladen 2018-03-02, video)
 https://youtu.be/jlebPSIgQMI
 Kurzinhalt: Winterstream aus Elend im Harz bei bis zu −13 °C: Ferienwohnung als "Studio", Begleiter mit China-Böllern, Harzer Schmalspurbahn, die statt Dampflok einen Triebwagen schickt, geschlossene Gaststätten, Kreidebomben-Panne im Zimmer.
 - [Gag] 0:07 – Begrüßung „Herzlich willkommen, hier ist SkylineTV aus Elend, und es ist bitterkalt“; Beschreibung: „Eskalation jeden Donnerstagabend“.
@@ -352,7 +352,7 @@ Kurzinhalt: Winterstream aus Elend im Harz bei bis zu −13 °C: Ferienwohnung a
 - [Gag] 16:03 – Ende: „Ich habe mich noch nie so über einen Lkw gefreut“ – es ist die Polizei.
 - [Idee] Weltobjekt Harzer Schmalspurbahn, die statt Dampflok einen Triebwagen schickt (Enttäuschungs-Event); Durchsage „Das ist doch nicht alles?!“
 
-## Nürnberg (LEGO, U-Bahn und Kaiserburg) | 1.2.18 | Zusammenfassung (yrzbjK958EI, 2018-03-19, video)
+## Nürnberg (LEGO, U-Bahn und Kaiserburg) | 1.2.18 | Zusammenfassung (yrzbjK958EI, Stream 2018-02-01, hochgeladen 2018-03-19, video)
 https://youtu.be/yrzbjK958EI
 Kurzinhalt: Donnerstagsstream in Nürnberg mit Guide MrMonsterjamer (Florian, technischer Modellbauer): Kaiserburg, Schöner Brunnen mit BrunnenTV-Einspieler, Lego-Laden mit Sicherungschip-Panne, autonome U-Bahn, Ehekarussell, Umsonstladen, russische Süßigkeiten.
 - [Gag] 0:05 – „Ich stehe gerade live in Nürnberg, SkylineTV Live heute aus Nürnberg in Full HD.“

@@ -1,6 +1,6 @@
 # Paket 105 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 35
 
-## Social-Eating-Bonusstream von vorletzten Sonntag mit !CF (wJGwctgE_lU, 2017-07-06, video)
+## Social-Eating-Bonusstream von vorletzten Sonntag mit !CF (wJGwctgE_lU, Stream 2017-06-18, hochgeladen 2017-07-06, video)
 https://youtu.be/wJGwctgE_lU
 - [Gag] 2:41:28 – CF hat beim Eisholen auf das Handy der Frau geschielt, die hinten allein sitzt: YouTube, daneben ein Chat. „Das muss ein Live-Chat gewesen sein.“ Statt hinzugehen, laden die beiden ihre vermutete Zuschauerin über den Stream ein: „Komm doch einfach rüber, setz dich zu uns.“ Und: „Es geht nur darum, dass wir wissen, ob wir recht hatten.“ (Whisper)
 - [Gag] 2:42:21 – Datingfrage aus der Liste: „Was war dein peinlichstes erstes Date?“ Die beiden scheitern an der Logik: „Das ist ja widersprüchlich.“ Einigung: „Das erste ist natürlich automatisch peinlich.“ (Whisper)
@@ -79,7 +79,7 @@ https://youtu.be/wJGwctgE_lU
 - [Gag] 4:14:27 – Adam staunt über CFs Carsharing-Zugänge: „Oh, du hast voll die vielen Abos.“ – „Es sind keine Abos.“ Man registriere sich und entscheide dann selbst, „ob du es nutzt oder nicht. Im Gegensatz zu anderen Portalen.“ – „Ich verstehe.“ Der Seitenhieb gilt offenbar Abo-Portalen. (Whisper)
 - [Gag] 4:17:36 – Mitten in der großen Danksagung reißt die Übertragung ab. Die beiden holen alles im Schnelldurchlauf nach: „also ich habe mich bei adam bedankt er hat … sich bei mir bedankt wir haben uns bei euch bedankt“. Ursache: „mit einer hand die kamera halten da fliegt immer irgendein kabel raus“. Nächstes Mal wird es mit Tape festgeklebt. (Whisper)
 
-## Braunschweig (Oker-Floßfahrt mit Konfetti) | 24.8.17 | komplette Aufzeichnung (puFlEtgZFv4, 2017-09-14, video)
+## Braunschweig (Oker-Floßfahrt mit Konfetti) | 24.8.17 | komplette Aufzeichnung (puFlEtgZFv4, Stream 2017-08-24, hochgeladen 2017-09-14, video)
 https://youtu.be/puFlEtgZFv4
 - [Person] 1:25 – Bei der Vorstellung des Teams merkt Adam, dass er Kameramann Chris noch gar nicht begrüßt hat: „Hey, oh hi, wir haben uns noch gar nicht begrüßt heute.“ Den Schnitt macht Adam diesmal selbst, Sprecher der Zusammenfassung ist Johannes „Michael“ Lemon. (Whisper)
 - [Gag] 3:40 – Adam prüft Guide Jakob auf fremde Fankreise: „Bist du kein Metal-Typ?“ – „Nein.“ – „Bist du kein MG-Typ?“ Triumph: „So, so, nimm das.“ Dann stutzt er: „Ich weiß zwar nicht, wem ich jetzt damit was beweisen wollte.“ (Whisper)

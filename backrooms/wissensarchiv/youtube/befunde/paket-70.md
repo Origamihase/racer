@@ -1,31 +1,31 @@
 # Paket 70 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 01
 
-## Adam und Jan Böhmermann über Frankfurt und das Saarland (9jcXAYuVdzQ, 2014-04-24, video)
+## Adam und Jan Böhmermann über Frankfurt und das Saarland (9jcXAYuVdzQ, hochgeladen 2014-04-24, video)
 https://youtu.be/9jcXAYuVdzQ
 - [Gag] 1:05 – Böhmermann erzählt, wie er für eine Live-„Lateline“ vom Frankfurter Hauptbahnhof zum Main Tower lief: „ich fühlte mich unsicher, gerade als Frau“. Adam verteidigt sein Viertel: „Es sind sehr nette Leute da, die haben eine Fassade und sobald du die einmal zärtlich berührst, geben sie diese Fassade ab“. (Whisper)
 - [Gag] 3:08 – Böhmermann nennt Frankfurt eine „Verbrecherstadt“, Adam kontert: „Ja, die Verbrecher sitzen ja hier in den Wolkenkratzern.“ Die schlechte Kriminalitätsstatistik schiebt er auf den mitgezählten Flughafen („so reden wir uns Frankfurter damit raus“) und hält sie „nur für ein großes Gerücht“. (Whisper)
 - [Gag] 6:52 – Adams Rat gegen die Saarland-Kulisse à la „Truman Show“: beim nächsten Besuch im Hotel nicht ins zugewiesene Zimmer gehen, sondern „irgendwelche Türen aufzureißen und da dann herauszufinden, ob da die Fassade aufhört“ – dahinter falle man womöglich ins Leere, weil das Geld nicht für die ganze Fassade gereicht habe. (Whisper)
 
-## New York City Fakten (aus SkylineTV Folge 1, ungeschnitten) (J9Kf62FNtBQ, 2014-12-10, video)
+## New York City Fakten (aus SkylineTV Folge 1, ungeschnitten) (J9Kf62FNtBQ, hochgeladen 2014-12-10, video)
 https://youtu.be/J9Kf62FNtBQ
 - [Gag] 2:20 – Der Faktencheck spielt mit der Überschrift „Verkehr“: Darunter steht nur „Alle 4 Minuten wird in New York City ein Kind geboren.“ Erst unter „Verkehr 2“ geht es um Straßen und U-Bahn. (Whisper) [kein Gag]
 
-## MülleimerTV kommt (2asxBlYvOmI, 2015-04-29, video)
+## MülleimerTV kommt (2asxBlYvOmI, hochgeladen 2015-04-29, video)
 https://youtu.be/2asxBlYvOmI
 - [Gag] 0:53 – Auch ein Sprecher der Produktionsfirma lobt das Müllmagazin mit ernster Miene und Wortwitz: „Wir von Alsterfilm freuen uns endlich ein richtiges Trash-Format beim Massengeschmack dabei zu haben.“ (Whisper)
 
-## ♡ Endlich 163 Abonnenten ♡ *freu* (bR_KNw2caaE, 2015-05-03, video)
+## ♡ Endlich 163 Abonnenten ♡ *freu* (bR_KNw2caaE, hochgeladen 2015-05-03, video)
 https://youtu.be/bR_KNw2caaE
 - [Gag] 0:10 – Die Erfolgsreportage bejubelt einen sehr überschaubaren Erfolg: „Eine ganze Folge seiner Reisekomödie Skyline TV, die Show, hat der Entertainer bereits auf die Beine gestellt. Und es ist kein Ende absehbar.“ (Whisper)
 - [Gag] 2:35 – Reaktion auf den verlorenen Abonnenten, der SkylineTV „alles Fake“ fand: Adam rief ihn angeblich sofort an und sagte, „seine Mutter sei fake“. Der User blieb ungerührt, „das würde nichts daran ändern, dass er Skyline TV total unlustig findet“. (Whisper)
 
-## Ich habe den längsten Selfiestick. (SlHzpMETcEo, 2015-05-08, video)
+## Ich habe den längsten Selfiestick. (SlHzpMETcEo, hochgeladen 2015-05-08, video)
 https://youtu.be/SlHzpMETcEo
 - [Gag] 0:35 – Lobeshymne auf den Selfiestick, offenbar im Stil des „Der Gerät“-Memes: „nie wieder keine Stange herumschleppen und der Gerät wird nie müde“. (Whisper)
 - [Gag] 0:50 – Selfiestick-Suche auf Englisch (von Whisper übersetzt): Adam fragt Touristen aus Spanien nach ihrem Stab, sie verweisen auf eBay. Er braucht aber „zumindest 2 oder 3 Meter“, sein Fazit: „Ein Meter reicht mir wirklich nicht.“ (Whisper)
 - [Gag] 6:46 – Große Pläne mit dem 5-Meter-Stab: Nach den Nachbarn ist offenbar die Industriespionage dran, „auch in der Industrie werde ich meinen Stasi-Stick einsetzen“. Prompt schnauzt ihn dort jemand an: „Ja hallo, geht's noch? Was soll denn der Scheiß hier?“ (Whisper)
 
-## SkylineTV - Folge 2 - Montpellier (5LuiPJK5fo4, 2015-05-12, video)
+## SkylineTV - Folge 2 - Montpellier (5LuiPJK5fo4, hochgeladen 2015-05-12, video)
 https://youtu.be/5LuiPJK5fo4
 - [Gag] 5:28 – Gestellte Zufallsbegegnung auf der Place de la Comédie: Adam will mit seinen „begrenzten, aber vielleicht doch noch vorhandenen Französischkenntnissen“ eine fremde Dame ansprechen und hat seinen Guide Jasmin vor sich: „Adam? Fruchtzwerg? Was machst du hier?“ (Whisper)
 - [Gag] 9:14 – Fortsetzung der Raucher-Theorie: Raucher tun leid, „weil sie haben ja einen Grund, warum sie rauchen, da steht ja immer was dahinter“ – „zum Beispiel eine Rauchsucht“. (Whisper)
@@ -45,18 +45,18 @@ https://youtu.be/5LuiPJK5fo4
 - [Gag] 41:56 – Über das Deutschbuch einer Französin will Adam nur eins wissen: „ist die blonde julia so hübsch wie ich“ – „Nein, natürlich nicht.“ – „Sehr gut.“ (Whisper)
 - [Gag] 43:03 – Zu jemandem, der in Montpellier überraschend gut Deutsch spricht, sagt Adam über dessen Deutschlehrerin: „Sie wäre sehr stolz auf dich. Sie wird Tränen im Gesicht haben, wenn sie es sieht.“ (Whisper)
 
-## Meine privaten TV Total-Highlights (Axxps5NeolI, 2015-12-19, video)
+## Meine privaten TV Total-Highlights (Axxps5NeolI, hochgeladen 2015-12-19, video)
 https://youtu.be/Axxps5NeolI
 - [Fakt] 0:00 – Adams Würdigung von Stefan Raab: „Schlag den Raab“ war für ihn „eigentlich die Familiensendung schlechthin“ und einer der letzten Gründe, überhaupt noch einen Fernseher zu haben. (Whisper)
 - [Gag] 4:26 – Die Schlusspointe hat einen Aufbau: „Aber jetzt wirklich mal im Ernst, haben wir irgendwas von TV-Total, was jetzt kein Ähm enthält, irgendwelche Highlights?“ Als Antwort läuft nur noch „Ja“ in Endlosschleife. (Whisper)
 
-## Dies war SkylineTV die Show (inzwischen mache ich das Live-Format, siehe neueren Trailer!) (PpqstKuvs2g, 2017-01-05, video)
+## Dies war SkylineTV die Show (inzwischen mache ich das Live-Format, siehe neueren Trailer!) (PpqstKuvs2g, hochgeladen 2017-01-05, video)
 https://youtu.be/PpqstKuvs2g
 - [Gag] 0:14 – Trailer-Szene an einem Imbiss oder Fleischstand: „Das ist ja so günstig, das Fleisch kann ja nur gut sein.“ (Whisper)
 - [Gag] 0:52 – Der Trailer belegt die „bissige Satire“ mit einem Passanten: „Ey, bist du verrückt oder was?“ Danach die Einsicht: „Als ich dann gemerkt habe, dass es Satire ist, habe ich mir gedacht, ja alles easy, alles locker“. (Whisper)
 - [Gag] 1:43 – Selbstironie zum Sendeweg: Erst sehen die Spender die Aufzeichnung, dann „landet die Sendung dann auf YouTube und die Öffentlichkeit bekommt dieses Unglück mit“. (Whisper)
 
-## LIVE-Tour | Sa. 21.1.17 | Berlin | Tag 1 (sczCF5oOubM, 2017-01-23, video)
+## LIVE-Tour | Sa. 21.1.17 | Berlin | Tag 1 (sczCF5oOubM, Stream 2017-01-21, hochgeladen 2017-01-23, video)
 https://youtu.be/sczCF5oOubM
 - [Gag] 2:42 – Der Chat lobt die Passantin, die Adam sofort eine Beratungsstelle für Glücksspielsucht nennen konnte: „die Frau hat aber souverän reagiert“. Adam: „Die ist ganz schön gut informiert. Ja, verdächtig, ne?“ (Whisper)
 - [Gag] 3:58 – Chatfrage gleich am ersten Live-Abend: „Was hat sich denn Adam eingeworfen? Der ist ja hyperaktiv.“ Adam: „Nee, das ist immer so.“ Bei Interviews müsse man wach sein, sonst gehe das nicht. (Whisper)
@@ -112,12 +112,12 @@ https://youtu.be/sczCF5oOubM
 - [Gag] 3:20:12 – Ein Hund starrt Adam an. Sein Verdacht nach dem Rosenstreit: „Ich glaube, das ist der Hund von der Rosenlady von eben.“ (Whisper)
 - [Gag] 3:27:16 – Schlusswort nach einem Abend, an dem die Zuschauer ständig Eskalation wollten: Teilen soll, wer das „irgendwie ansatzweise lustig fandet oder schon den Hauch einer Eskalation gesehen habt“. (Whisper)
 
-## SkylineTV LIVE regelmäßig (oha) (iPUmC-Zl2oE, 2017-03-21, video)
+## SkylineTV LIVE regelmäßig (oha) (iPUmC-Zl2oE, hochgeladen 2017-03-21, video)
 https://youtu.be/iPUmC-Zl2oE
 - [Gag] 2:04 – Auflösung am Ballonstand, wo Adam das zweibeinige Luftballon-Pferd reklamiert: Mit der Ausführung in vier kann der Händler offenbar nicht dienen, „Vier Beine. Das gibt es nicht.“ (Whisper)
 - [Gag] 3:18 – Trailer-Clip: Jemand hat an Silvester Geburtstag. Trost: „Dann gibt's jedes Mal ein schönes Feuerwerk zu deinem Geburtstag.“ (Whisper)
 
-## LIVE-Highlights | Berlin | 23.3.17 | mit Lars Golenia (_A-5RB2Xbgo, 2017-03-25, video)
+## LIVE-Highlights | Berlin | 23.3.17 | mit Lars Golenia (_A-5RB2Xbgo, Stream 2017-03-23, hochgeladen 2017-03-25, video)
 https://youtu.be/_A-5RB2Xbgo
 - [Gag] 0:32 – Adam bei 5 Grad: „Mir ist total heiß, ich werde mich gleich ausziehen.“ Der Off-Sprecher trocken: „Zu diesem Striptease kommt es aber nicht.“ (Whisper)
 - [Gag] 1:52 – Am vollen Aufzug erklärt offenbar Adam selbst, warum er ständig dumme Fragen stellt: Seine Mutter habe ihn dafür immer belohnt. „Seitdem stelle ich die immer.“ (Whisper)
@@ -129,7 +129,7 @@ https://youtu.be/_A-5RB2Xbgo
 - [Gag] 10:05 – Der Chat wünscht sich, dass Julia Adam ein nettes veganes Restaurant zeigt. Hintergedanke: Man könnte dorthin fahren, wo die Veganerin Denise gerade sitzt, und „Denise auflauern“. (Whisper)
 - [Gag] 13:14 – Adam lässt sich im Auto das Fenster öffnen und schimpft zur Übung auf einen Radfahrer: „Sag mal, das geht ja jetzt so gar nicht, du! Gar nicht geht das!“ Im ganzen Stream (LGfQ7_gUVdw, 3:21:17) folgt die Erklärung: Er übe schon mal für die Zeit in 30 Jahren. (Whisper)
 
-## LIVE | Berlin | 23.3.17 | mit Lars Golenia (LGfQ7_gUVdw, 2017-03-25, video)
+## LIVE | Berlin | 23.3.17 | mit Lars Golenia (LGfQ7_gUVdw, Stream 2017-03-23, hochgeladen 2017-03-25, video)
 https://youtu.be/LGfQ7_gUVdw
 - [Gag] 0:06 – Adam kündigt eine „unendliche“ Tournee an und nennt gleich das Vorbild: Auch Big Brother habe eine Staffel unendlich machen wollen, als definitiv letzte. „Danach kamen dann noch mindestens fünf.“ (Whisper)
 - [Gag] 2:07 – Passanten winken in die Kamera, Adam verbucht sie als Statisten: „Ist auch immer cool, diese Komparsen, die dann in die Kamera winken. Wahnsinn.“ (Whisper)

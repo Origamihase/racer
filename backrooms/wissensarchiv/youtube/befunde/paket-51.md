@@ -1,6 +1,6 @@
 # Befunde Paket 51
 
-## Unwetter-Ersatzstream (Osthessen) | 5.10.17 | komplette Aufzeichnung (9gUbPeF9DaI, Stream 05.10.2017, hochgeladen 2017-11-08, Livestream-Aufzeichnung 4:28:50)
+## Unwetter-Ersatzstream (Osthessen) | 5.10.17 | komplette Aufzeichnung (9gUbPeF9DaI, Stream 2017-10-05, hochgeladen 2017-11-08, Livestream-Aufzeichnung 4:28:50)
 https://youtu.be/9gUbPeF9DaI
 Kurzinhalt: Geplant war die „Fletball-WM“ (Wunschstream „Wünsch dir was“) in einer gemieteten Badmintonhalle in Hamburg; wegen Sturm/Unwetter wurde der Bahnverkehr in Norddeutschland eingestellt, Adam strandete in Kassel-Wilhelmshöhe und streamt stationär aus einer Notunterkunft „irgendwo in Osthessen“ (Laptop, OBS, Einblendungen). Chat-Plauderei, Spenden für die Städteauktion, Guide-Vorschläge, Ringschirm-Test, Greifautomat-Unboxing.
 

@@ -1,6 +1,6 @@
 # Paket 103 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 33
 
-## Hannover mit imp | 22.6.17 | Unwetter Deluxe | Aufzeichnung (Z_VXgDzcmUY, 2017-06-25, live)
+## Hannover mit imp | 22.6.17 | Unwetter Deluxe | Aufzeichnung (Z_VXgDzcmUY, Stream 2017-06-22, hochgeladen 2017-06-25, live)
 https://youtu.be/Z_VXgDzcmUY
 - [Gag] 22:55 – Adam streamt vom Kronsberg mit weitem Blick über Hannover, doch Zuschauer Bimbam wittert einen Studiotrick: „dein Greenscreen flimmert unten links verräterisch.“ (Whisper)
 - [Fakt] 26:28 – Ob der Stream mitten in Menschenmassen überhaupt hält, hat Adam im Sommer 2017 noch nicht ausprobiert. Wegen der Kieler Woche „hatte ich schon echt Bedenken“, denn beim Museumsuferfest in Frankfurt sei es so, „dass man immer keinen Empfang hat“. (Whisper)
@@ -111,7 +111,7 @@ https://youtu.be/Z_VXgDzcmUY
 - [Gag] 4:07:04 – Adams Bilanz der Sehenswürdigkeiten von Hannover nach vier Stunden Unwetter: „Ich hoffe, ich habe für euch das Beste daraus machen können“, nämlich „Feuerwehr-Autos. Journalisten und so weiter.“ (Whisper)
 - [Gag] 4:07:40 – Für Berlin wird noch ein Guide gesucht. imp hat den Idealkandidaten: „ich kenne wen, der halt auch nicht aus Berlin ist, aber der auch da in der Stadt ist und nicht viel zu tun hat“. – Adam: „Das ist immer gut“. (Whisper)
 
-## Emskirchen | 6.7.17 | Aufzeichnung (YKOWUZebxEw, 2017-07-09, video)
+## Emskirchen | 6.7.17 | Aufzeichnung (YKOWUZebxEw, Stream 2017-07-06, hochgeladen 2017-07-09, video)
 https://youtu.be/YKOWUZebxEw
 - [Gag] 2:49 – Nach Städten wie Hamburg und Hannover schickt der Chat Adam diesmal in einen Markt mit knapp 6000 Einwohnern. Erste Reaktion der Zuschauer: „Endlich mal ein relevantes Skyline TV.“ – „Ja, genau. Vielen Dank für diese Chatbotschaft.“ (Whisper)
 - [Gag] 3:42 – Adam würdigt den kleinen Bahnhof von Emskirchen wie eine Weltausstellung: „Briefkasten gibt es hier, so ein Hof, Fahrradständer. Da hat aber auch hier die Regionalverwaltung einiges vorbereitet.“ (Whisper)

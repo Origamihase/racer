@@ -1,6 +1,6 @@
 # Paket 82 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 13
 
-## ESKALATION beim Kölner KARNEVAL!🤣Zwischen Feierwut, Kultur & Politik🥳 (pCal9GzbbYg, 2023-02-22, video)
+## ESKALATION beim Kölner KARNEVAL!🤣Zwischen Feierwut, Kultur & Politik🥳 (pCal9GzbbYg, Stream 2023-02-19, hochgeladen 2023-02-22, video)
 https://youtu.be/pCal9GzbbYg
 - [Fakt] 6:57 – Warum eine Kölner Karnevalsgruppe kaum Süßigkeiten wirft: „Wir haben überwiegend Non-Food-Artikel, weil ja die letzten zwei Male der Zug ausgefallen ist. Einmal wegen Corona und einmal wegen Sturm.“ Das Wurfmaterial musste zweimal verschenkt werden, sonst wäre es abgelaufen. (Whisper)
 - [Gag] 7:32 – Adam hat beim ersten Kamelle-Wurf gerade jemanden am Kopf getroffen, da gibt ihm ein Dortmunder (selbst „nicht gerade die Karnevalshochburg“) den Rat: „einfach nicht auf den Kopf schmeißen oder so“. Zweiter Wurf: „Ja, hat so semi geklappt.“ (Whisper)
@@ -34,7 +34,7 @@ https://youtu.be/pCal9GzbbYg
 - [Gag] 25:41 – „Habt ihr getuschelt über mich? Dann tuschel ich jetzt auch über euch.“ Adam dreht sich weg und lästert leise zum Chat, man wisse gar nicht, ob das eine Zauberschule oder Superhelden seien. Lob aus der Gruppe: „Ich finde es auch sehr, sehr respektvoll, dass du dich während des Tuschelns weggedreht hast.“ (Whisper)
 - [Gag] 26:00 – Zwei Einhorn-Kostüme sollen sich mit dem Horn begrüßen, sehen aber beide nichts: „Kann jemand sagen, ob wir uns getroffen haben? Ich sehe nichts.“ (Whisper)
 
-## KLEINES MÄDCHEN KLAUT meine SPRACHBOX! 😨 Maximaler Scambetrug in Jordanien 😵 #SkylineTVClassics (OMe3tAuuczs, 2023-03-22, video)
+## KLEINES MÄDCHEN KLAUT meine SPRACHBOX! 😨 Maximaler Scambetrug in Jordanien 😵 #SkylineTVClassics (OMe3tAuuczs, Stream 2020-01-30, hochgeladen 2023-03-22, video)
 https://youtu.be/OMe3tAuuczs
 - [Ort] 0:27 – Die vielen Sultan-Cafés in Amman erinnern Adam ans Frankfurter Bahnhofsviertel: „Das heißen auch genau gleich, nur dass sie arabische Schriftzeichen haben.“ (Whisper)
 - [Gag] 1:06 – Ladennamen in Amman: „Wir hatten vorhin einen Handy-Store gesehen, der heißt einfach No Number. Aber was erwartet man von einem Laden, der No Number heißt?“ (Whisper)
@@ -54,7 +54,7 @@ https://youtu.be/OMe3tAuuczs
 - [Gag] 15:49 – Wäre das Mädchen mit der Sprachbox weggelaufen, „dann hätte ich das erste Mal, glaube ich, selbst das Geld bezahlt“, nämlich für eine Sprachdurchsage aus der geklauten Box: „Ja, das hätte ich gemacht. Das wäre nur Gold.“ (Whisper)
 - [Gag] 18:28 – Adam lobt in Amman einen Mann mit Musik auf Englisch (Whisper übersetzt): „Ich bin sehr stolz, dass du nicht GEMA-Musik spielen. Das ist sehr schön.“ Kurz davor hat er schon nach der Galeria-Payback-Karte gefragt. (Whisper)
 
-## Alte Grabstätten, Kamele & ganz viele Touristen..! 😅 Wüstentour in Jordanien 😍 #SkylineTVClassics (JLiJ4u_J_-0, 2023-03-30, video)
+## Alte Grabstätten, Kamele & ganz viele Touristen..! 😅 Wüstentour in Jordanien 😍 #SkylineTVClassics (JLiJ4u_J_-0, Stream 2020-01-29, hochgeladen 2023-03-30, video)
 https://youtu.be/JLiJ4u_J_-0
 - [Gag] 0:30 – Der Guide in Petra zeigt einen Strauch: „Das ist Kapern.“ – „Ach Kapern, das hätte ich nie erkannt.“ Mitnehmen lohnt nicht: „ich wüsste jetzt auch nicht, wie ich die hier zubereiten soll“. (Whisper)
 - [Gag] 2:51 – In Petra läuft jemand herum, der offenbar aussieht wie Jack Sparrow: „Johnny Depp ist auch hier. Okay, vielleicht nicht gut gelaunt, aber...“ (Whisper)
@@ -74,7 +74,7 @@ https://youtu.be/JLiJ4u_J_-0
 - [Gag] 20:44 – Nachricht des Zuschauers Powerplay: „Adam sieht aus, als hätte er drei Tage mit Malte durchgezecht.“ Adam trocken: „Aber vielen Dank, Powerplay für dein Feedback.“ (Whisper)
 - [Gag] 20:59 – In den Felsen am Wüstencamp brennen Lichter: „Die haben auch gar keinen wirklichen Zweck, außer dass es wahrscheinlich nachts geil aussieht.“ Beim Heranholen gibt er an: „Das ist unser 16K-Zoom.“ (Whisper)
 
-## Red Bull Gameball Royale Event mit @papaplatte @Trymacs @fibii uvm. 😱 (ilw0ITu5QWE, 2023-04-08, video)
+## Red Bull Gameball Royale Event mit @papaplatte @Trymacs @fibii uvm. 😱 (ilw0ITu5QWE, hochgeladen 2023-04-08, video)
 https://youtu.be/ilw0ITu5QWE
 - [Gag] 0:19 – Adam dreht nur einen Vlog, doch auf seinem Mikrofon steht „live“, und niemand nimmt ihm das Gegenteil ab: „Nein, bist du nicht, du bist live.“ Später noch einmal: „Immer wenn ich dich sehe, denke ich, ist live.“ – „Ja, denke ich gerade auch.“ (Whisper)
 - [Gag] 2:29 – Ersatzspieler Adam steht beim Aufwärmen noch in normaler Kleidung da: „Ja, weil die mir nichts geben.“ Kurzes Bewerbungsgespräch: „Bist du gut?“ – „Nee.“ – „Ehrgeizig.“ – „In Amars Team, nicht bei mir, ja?“ (Whisper)
@@ -94,7 +94,7 @@ https://youtu.be/ilw0ITu5QWE
 - [Gag] 11:15 – Adam nach dem Völkerball: „Ich musste mich gar nicht erst aufwärmen, weil das Adrenalin schon die ganze Zeit so da war.“ Am Ende sei es höher gewesen „als der Puls durch die Spielleistung“. (Whisper)
 - [Gag] 11:40 – Adam entschuldigt sich bei Fans für seine blamable Leistung: „Adam, ich bin trotzdem stolz auf dich.“ – „Ich bin nur wegen dir hier!“ (Whisper)
 
-## BELASTBARE BEWEISE?! Mit JURIST den STEAK SKANDAL geklärt!🤣 @Aditotoro Reaction (7egdG4gxRYs, 2023-04-13, video)
+## BELASTBARE BEWEISE?! Mit JURIST den STEAK SKANDAL geklärt!🤣 @Aditotoro Reaction (7egdG4gxRYs, Stream 2023-04-11, hochgeladen 2023-04-13, video)
 https://youtu.be/7egdG4gxRYs
 - [Gag] 0:42 – Adam zeigt einen Satire-Clip über die zehn Zechpreller. LetsHugo: „Sein Steak wurde kalt, da er im Krankenhaus lag.“ Dana: „Wollte eigentlich einen Döner haben.“ Und Adam, vorgestellt als Knossi-Sidekick: „Dachte, Knossi zahlt schon.“ Am Ende hat die militante Veganerin die übrigen Steaks geklaut. (Whisper)
 - [Gag] 3:20 – Adam fragte sich das ganze Event-Wochenende, ob die Gastgeber in den Restaurants und Clubs „eigentlich irgendeine Ahnung davon haben, wer wir sind und ob wir eine Ahnung davon haben, ob wir da überhaupt reinpassen“. Gegröle samt „Layla“ entspreche wohl nicht der Hausetikette. (Whisper)
@@ -119,7 +119,7 @@ https://youtu.be/7egdG4gxRYs
 - [Gag] 36:49 – Adam beantwortet Chat-Fragen gleich selbst: „Zwei Jahre Gewährleistung auf das Steak ist natürlich Unsinn.“ Ebenso die Frage, ob das Restaurant sich die Steaks zurückholen kann: „Das ist ja jetzt keine Ware, die man so jetzt einfach mitnimmt.“ (Whisper)
 - [Gag] 37:20 – Adam rechnet mit Lokalverboten in Hamburg: „der Einlass ist nicht für influenzende Menschen ab einer gewissen Followerzahl“. Trost gibt es keinen: „Streamer sind aber in der Hinsicht nicht besonders geschützt“. (Whisper)
 
-## Woher kommen die ganzen Leute?! 😅 Osterfest endet mit Zuschauertreffen 😂 (wetqt_V8Um8, 2023-04-17, video)
+## Woher kommen die ganzen Leute?! 😅 Osterfest endet mit Zuschauertreffen 😂 (wetqt_V8Um8, Stream 2023-04-09, hochgeladen 2023-04-17, video)
 https://youtu.be/wetqt_V8Um8
 - [Gag] 0:08 – Adam kündigt den Osterräderlauf auf seine Art an: „Und hier rollen gleich brennende Ballen den Berg hinunter. In Deutschland sagen wir gefährlicher Willi.“ (Whisper)
 - [Gag] 1:19 – Trockener Kommentar zu einem brennenden Rad, das vom Weg abkommt: „Und dann wird applaudiert, wenn der da einfach irgendwo in die Bäume rollt. Da applaudiert man hier.“ (Whisper)
@@ -136,7 +136,7 @@ https://youtu.be/wetqt_V8Um8
 - [Gag] 10:20 – Tarnung auf dem Osterfest: „Mein Name ist Wadam Olke und ich habe Ähnlichkeit zu Adam Wolke.“ (Whisper)
 - [Gag] 12:39 – Jemand nennt Adam offenbar einen NPC (Computerspiel-Statist). Seine Antwort: „ich bin doch kein NPC, dein Vater ist ein NPC“. (Whisper)
 
-## GAMING FESTIVAL mit @TANZVERBOT @quitelola_ @Farbenfuchs 😱 CAGGTUS LEIPZIG 😂 (qh-Zzls5w5k, 2023-04-22, video)
+## GAMING FESTIVAL mit @TANZVERBOT @quitelola_ @Farbenfuchs 😱 CAGGTUS LEIPZIG 😂 (qh-Zzls5w5k, Stream 2023-04-15, hochgeladen 2023-04-22, video)
 https://youtu.be/qh-Zzls5w5k
 - [Gag] 0:20 – Adam und Farbenfuchs lassen sich per Rikscha durch die Messehalle ziehen: „Bequemer geht's kaum.“ … „Ich bin auch gespannt auf die erste Verkehrskontrolle.“ Kurz darauf, als er mit dem Megafon alle aus dem Weg ruft: „Es ist auch wieder leicht unangenehm, aber auch schön.“ (0:43) (Whisper)
 - [Gag] 1:13 – Jemand auf der Messe hält Adam in der Rikscha etwas hin: „Brauchst du eine Gurke?“ … „Ich habe dich gesehen und ich dachte, du brauchst einfach eine Gurke.“ – „Ist das so ein Ding bei dir, Adam?“ – „Jetzt ja.“ (Whisper)
@@ -167,7 +167,7 @@ https://youtu.be/qh-Zzls5w5k
 - [Gag] 23:31 – Es geht um Tiktoker, die ihre Bullis „so exakt am rande der legalität“ wie Polizeiautos bekleben. Der mit dem „Popelzei“-Wagen habe aufgehört, weil er ein Kind bekam. Sofort wird das Kind nachgespielt, das über den Papa klagt: er „hat immer nur ein popelzei auto geschraubt“. (Whisper)
 - [Gag] 25:19 – Adam hat Lisa nach stundenlanger Flucht doch noch gefunden: „Wie cool ist dein Gefühl jetzt, wo du weißt, es hat alles überhaupt nichts gebracht, weil ich bin jetzt trotzdem da.“ – „Ja, ich hoffe es war bequem auf meinem Stuhl. Vorhin das Video hat mich erreicht in meinem Versteck.“ (Whisper)
 
-## Erste GAMING ERFAHRUNG mit Lenkrad & Pedalen in internationalem Turnier |  Nissan Booster E-Trophy (fhzGip52w0A, 2023-06-01, video)
+## Erste GAMING ERFAHRUNG mit Lenkrad & Pedalen in internationalem Turnier |  Nissan Booster E-Trophy (fhzGip52w0A, Stream 2023-05-22, hochgeladen 2023-06-01, video)
 https://youtu.be/fhzGip52w0A
 - [Gag] 1:17 – Der offizielle Kommentator sagt, das deutsche Duo habe in der Qualifikation Probleme gehabt. Adam hört ein Lob heraus: „Und wenn er sagt, dass wir gestruggelt haben, dann indiziert das, dass wir normalerweise eigentlich eine ganz gute Art und Weise haben, sonst zu fahren.“ (Whisper)
 - [Gag] 2:18 – Adam im Rennen: „Und ich bin immerhin Vorletzter und nicht Letzter. Wie das kam, das müssen wir noch später analysieren.“ Er stellt sich die Spitzenfahrer beim Überrunden vor: „und auf einmal kommt Adam, Platz 14“. (2:47) (Whisper)
@@ -177,7 +177,7 @@ https://youtu.be/fhzGip52w0A
 - [Gag] 7:24 – Adam sucht sich einen Gegner aus: „Der Matte klingt nach einem würdigen Gegner.“ … „Den nehmen wir hops.“ Zehn Sekunden später: „Also jetzt bin ich gerade vorvorletzter.“ (Whisper)
 - [Gag] 8:05 – Endstand: „Einer hat sich disqualifiziert, konnte dann nicht mehr weiterfahren, aber ein anderer war bis zum Ende dabei und war anscheinend schlechter als ich.“ (Whisper)
 
-## UMFRAGE: Die EHRENLOSESTE AKTION bei Rock am Ring?! 😂🤣 (bpzrwyqJ38g, 2023-06-09, video)
+## UMFRAGE: Die EHRENLOSESTE AKTION bei Rock am Ring?! 😂🤣 (bpzrwyqJ38g, Stream 2023-06-02, hochgeladen 2023-06-09, video)
 https://youtu.be/bpzrwyqJ38g
 - [Gag] 1:57 – Besucher zählen ehrenlose Festival-Erlebnisse auf, dann fällt jemandem ein, wer zuhören könnte: „Das war aber auch nicht hier. Hier ist super!“ … „Liebe Betreiber von Rock am Ring, hier ist super!“ (Whisper)
 - [Gag] 2:37 – Donut-Pause mit Körpereinsatz: „Ich werde extra für dich jetzt mal die Schokostückchen aus meinem Mund wischen.“ – „Du hattest Schokostückchen im Mund? Oh, hell yeah.“ (Whisper)
@@ -193,7 +193,7 @@ https://youtu.be/bpzrwyqJ38g
 - [Gag] 9:21 – Ein Fan sagt, er gehe nach Hause, um sich umzuziehen. „Wo ist dein Zuhause?“ – „Ich mein, Zuhause ist da, wo ein Zelt ist.“ (Whisper)
 - [Gag] 10:58 – Beim Einsprechen einer eigenen Computerstimme verstellt sich jemand: „Hi, ähm, also ich rede normalerweise so.“ – „So redest du nie.“ Die Erklärung: „Da hast du die ganze Zeit so geredet und dann hab ich das komischerweise übernommen.“ (Whisper)
 
-## ER KENNT den HANDY CODE von FREMDEN LEUTEN! 🤨 ZAUBERN IN GIFHORN mit @ggmagic_official 🪄 (sBsZ82JRVfU, 2023-06-26, video)
+## ER KENNT den HANDY CODE von FREMDEN LEUTEN! 🤨 ZAUBERN IN GIFHORN mit @ggmagic_official 🪄 (sBsZ82JRVfU, Stream 2023-06-18, hochgeladen 2023-06-26, video)
 https://youtu.be/sBsZ82JRVfU
 - [Fakt] 0:27 – Adam über Zaubern vor der Live-Kamera: „Du hast dich der Herausforderung gestellt, dass wir heute das Ganze live machen, was ich immer sehr bemerkenswert finde für Magier. Viele verweigern das.“ (Whisper)
 - [Gag] 1:47 – Der Zauberer fragt Heiko aus, der sich gerade als Ampel-Muffel vorgestellt hat: „Und würdest du sagen, du kannst gut lügen?“ … „Lieblingsfarbe?“ – „Grün.“ – „Okay, wegen Ampel, okay, wusste ich schon.“ (Whisper)
@@ -218,7 +218,7 @@ https://youtu.be/sBsZ82JRVfU
 - [Gag] 34:50 – Finale der Zaubershow: „Denkst du noch an die Karte?“ – „Nein.“ – „Okay, macht das schwerer.“ (Whisper)
 - [Gag] 37:32 – Adam nach seinem Abschieds-Rap an die Passanten: „Ich weiß zwar nicht, was ihr von da hinten jetzt so seht, aber ihr hört Sachen, die Schmerzen verursachen.“ Beim Zauberer sei das anders gewesen: „Bei ihm wart ihr schön am Lachen.“ (Whisper)
 
-## Was ein WILDER Stream?! SPLASH Festival 2023 Tag 1 (Pqn6IuXgWUw, 2023-07-03, video)
+## Was ein WILDER Stream?! SPLASH Festival 2023 Tag 1 (Pqn6IuXgWUw, Stream 2023-06-29, hochgeladen 2023-07-03, video)
 https://youtu.be/Pqn6IuXgWUw
 - [Gag] 0:53 – Anleitung zum Sockenanziehen nach dem Fußbad: „Fuß bekommt Endreinigung im Wasser, darf dann aber nicht mehr den Boden berühren. Fuß wird etwa zwölf Mal abgewunken“ … „Socke ist nass. Füße sind schon ein lustiges Konstrukt, oder?“ (Whisper)
 - [Gag] 3:33 – Junge Besucher wollen „vielleicht“ bis Montag bleiben: „Montag ist halt Schule.“ … „Wir schwänzen an Schule seit drei Tagen jetzt hierfür.“ – „Nein, natürlich vier Tage.“ – „Natürlich nur ein Spaß, hier wird nichts geschwänzt. Wir sind alle entschuldigt.“ (Whisper)
@@ -237,7 +237,7 @@ https://youtu.be/Pqn6IuXgWUw
 - [Gag] 13:56 – Gestelztes Interview mit einem Besucher aus Chemnitz: „Wer ist denn wir?“ – „Meine Community und ich.“ – „Für welche Community sprichst du?“ – „Für meine.“ Adams Beobachtung danach: „Die Ostdeutschen sind immer noch die meisten Leute, die Scherze über Ostdeutsche machen.“ (Whisper)
 - [Gag] 15:23 – Feierliches Lob an eine geschmückte Gruppe: „Ihr seid eines der wenigen Leute, die sich Mühe gegeben haben mit der Festival-Dekoration.“ – „Es mangelt an Glitzerangebot.“ (Whisper)
 
-## ICH habe OTTO auf dem SPLASH GETROFFEN! 😱 SPLASH Festival 2023 Tag 2 (zjr7m1sXgDo, 2023-07-06, video)
+## ICH habe OTTO auf dem SPLASH GETROFFEN! 😱 SPLASH Festival 2023 Tag 2 (zjr7m1sXgDo, Stream 2023-06-30, hochgeladen 2023-07-06, video)
 https://youtu.be/zjr7m1sXgDo
 - [Gag] 0:48 – Während Ski Aggu auf der Bühne steht, sieht Adam offenbar auf der Leinwand Radrennfahrer: „Geil ist, dass sie in der Mitte Tour de France einfach übertragen“. Dann der Groschen: „Ach, ich Idiot, das war ein Musikvideo von dem anscheinend.“ (Whisper)
 - [Gag] 1:36 – Kurzdialog mit jemandem, der Vitaminshots verteilt: „Warum bist du hier unterwegs?“ – „Das habe ich mich gerade auch gefragt.“ (Whisper)
@@ -267,7 +267,7 @@ https://youtu.be/zjr7m1sXgDo
 - [Gag] 17:51 – Adam forscht nach dem Neujahrsgruß im Sommer: „Was ist die Geschichte dahinter?“ – „Keine Ahnung. Frohes Neues.“ (Whisper)
 - [Gag] 20:09 – Auf die Frage nach Verletzungen im Moshpit bei Haftbefehl hält ein Besucher einen feierlichen Vortrag: „Dementsprechend würde ich sagen, Haftis Commitment ist wirklich sehr stark.“ Adam: „Ein sogenannter Vortrag.“ (Whisper)
 
-## 😅😂 Alle LOSE auf der DOKOMI 2023 GEKAUFT?! Weise Investitionen die sich auszahlen! (c5ParSIlrFY, 2023-07-09, video)
+## 😅😂 Alle LOSE auf der DOKOMI 2023 GEKAUFT?! Weise Investitionen die sich auszahlen! (c5ParSIlrFY, Stream 2023-07-01, hochgeladen 2023-07-09, video)
 https://youtu.be/c5ParSIlrFY
 - [Gag] 0:14 – Auf der Cosplay-Messe: „Wen cosplayst du?“ (Whisper schreibt „körperst“) – „Ich selber.“ Kurz darauf über die vielen Kollegen dort: „Ich habe schon gesehen, dass da einige im IRL-Streaming-Cosplay unterwegs sind.“ (Whisper)
 - [Gag] 1:36 – Jemand ist als Anya aus „Spy x Family“ verkleidet. „Deine Rolle kann Gedanken lesen?“ – „Ja.“ – „Okay, aber ich meinte es wirklich gerade nicht böse.“ (Whisper)
@@ -301,7 +301,7 @@ https://youtu.be/c5ParSIlrFY
 - [Mechanik] 20:54 – „Möchtest du dich verfluchen lassen?“ – „Ja.“ Der Fluch steckt in einem alten Kugelautomaten: „Einmal für 2 Euro, dreimal für 5 Euro.“ Adam will die herausspringende Kugel fangen und scheitert: „Oh, Leute, ich hab's aber nicht gesehen, weil die Hand davor war.“ … „Alter, Entschuldigung, sorry fürs Schreien.“ Gewinn: unter anderem zwei Postkarten und eine Papyrusrolle. (Whisper)
 - [Gag] 22:12 – In Halle 4: „Wie krass ist deine Nase genauso blau wie meine Augen.“ Und zwischen den ausgestellten Autos: „Willkommen auf der Essen-Motorshow. Wie unterschiedlich die Hallen nicht wahr?“ (Whisper)
 
-## 250€ Twitch Merch gekauft & kleine Streamer beschenkt 😁 | TWITCHCON PARIS 2023 (QhYdlDH7rKw, 2023-07-18, video)
+## 250€ Twitch Merch gekauft & kleine Streamer beschenkt 😁 | TWITCHCON PARIS 2023 (QhYdlDH7rKw, Stream 2023-07-08, hochgeladen 2023-07-18, video)
 https://youtu.be/QhYdlDH7rKw
 - [Gag] 0:19 – Der Security-Mann, der Adam im Vorjahr rauswarf, erkennt ihn und scherzt: „Don't take anything, ja?“ – „Nee, auf keinen Fall.“ Sobald er wieder ein Spiel zum Spaß in die Bauchtasche stecke, sagt Adam, „wechsel ich direkt schon zum Kick. Ich hab schon Nicknamen angemeldet.“ (Whisper)
 - [Gag] 0:33 – Über die Twitch-Konkurrenz Kick: „Es ist eine Schmutzplattform und so weiter, aber wenn die genug Geld bieten, ist auf einmal keine Schmutzplattform mehr für mich.“ (Whisper)

@@ -1,6 +1,6 @@
 # Paket 89 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 20
 
-## BÖLLER vor der POLIZEI GEZÜNDET & fast GETROFFEN😱 SILVESTER in KÖLN!😎 (ow8tRU17ptg, 2025-01-03, video)
+## BÖLLER vor der POLIZEI GEZÜNDET & fast GETROFFEN😱 SILVESTER in KÖLN!😎 (ow8tRU17ptg, Stream 2024-12-31, hochgeladen 2025-01-03, video)
 https://youtu.be/ow8tRU17ptg
 - [Gag] 1:28 – Eine Zuschauer-„Eilmeldung“ mit Böller-Doppelsinn: Der Nachbar knalle schon seit zwei Stunden seine Frau. Adam prüft die Faktenlage: „Das kann doch auch sein, dass sie ihn knallt. Also das weißt du ja gar nicht.“ (Whisper) [kein Gag]
 - [Gag] 3:00 – Böller-Reporter fast ohne Böller: Adam meldet, man sei endlich in einem Gebiet, „in dem man auch nicht zu schüchtern ist, den einen oder anderen Knaller loszulassen. Und das war's auch schon.“ Danach sei wieder „durchschnittlich drei Minuten Pause, bis wieder überhaupt irgendwas hier passiert“. (Whisper)
@@ -20,7 +20,7 @@ https://youtu.be/ow8tRU17ptg
 - [Gag] 22:56 – Keine Minute nach Mitternacht gilt Adams Zucker-Vorsatz, und er hat sofort Hunger, „nur weil ich daran denke“. Allen anderen wünscht er Durchhaltevermögen: „Ich will mich nach einer Woche wiedersehen, wenn ich dann wieder vor den Kinder-Buenos sitze.“ (Whisper)
 - [Gag] 24:29 – Ein spanischsprachiger Gast schmettert Neujahrswünsche („Felicidad!“, „Salud!“, „Prosperidad!“). Adam: „Geredet wie ein Löwe.“ Und weil vorhin schon ein Passant Billie Eilish gesungen hat: „Jetzt fehlt nicht mehr viel, dann singst du noch Billie Eilish.“ (Whisper)
 
-## Mit MANIPULIERTEN GLÜCKSKEKSEN die Leute VERÄPPELT 😁 Mein LIEBLINGSSTREAM seit langem?! 🤩 (5UPO34y5bkY, 2025-01-12, video)
+## Mit MANIPULIERTEN GLÜCKSKEKSEN die Leute VERÄPPELT 😁 Mein LIEBLINGSSTREAM seit langem?! 🤩 (5UPO34y5bkY, Stream 2025-01-05, hochgeladen 2025-01-12, video)
 https://youtu.be/5UPO34y5bkY
 - [Gag] 0:43 – Adam rettet sich mitten im Satz über den Dom von Speyer: „Ich habe das Gefühl, so wie Sie oft von ihm reden, es ist auch das Einzige, also eines der vielen Sachen, die Sie haben.“ (Whisper)
 - [Gag] 2:05 – Vor einem Stand mit offenbar recht eigenwillig geformtem Baumschmuck bittet Adam um Fassung: „Lass uns doch solchen kreativen Alternativmöglichkeiten für Weihnachtsbaumkugeln eine kleine Aufmerksamkeitseinheit geben und alle versuchen, nicht zu lachen.“ (Whisper)
@@ -47,7 +47,7 @@ https://youtu.be/5UPO34y5bkY
 - [Gag] 21:50 – Der Mann, mit dem Adam die Waffel teilt, will wissen, was hier läuft. Adam laut YouTube-Untertitel: „so ein kleiner Piratensender, den habe ich im Internet aufgemacht“. Der Mann: „Das macht nichts.“ (Whisper)
 - [Fakt] 23:14 – Adam prüft beim Waffelessen, ob echte Nutella drauf ist, und erkennt sie sofort: „Das schmeckt so schön nach Palmöl und Waldrodung.“ (Whisper) [kein Gag]
 
-## Dieses Mal haben wir wirklich übertrieben! 😂 ALLES LOOTEN auf der Leitmesse für Werbeartikel 😱 (yuyxIz-n-ik, 2025-01-16, video)
+## Dieses Mal haben wir wirklich übertrieben! 😂 ALLES LOOTEN auf der Leitmesse für Werbeartikel 😱 (yuyxIz-n-ik, Stream 2025-01-09, hochgeladen 2025-01-16, video)
 https://youtu.be/yuyxIz-n-ik
 - [Gag] 0:31 – Adam mustert bedruckte Brettchen und hält jeden Aufdruck für einen Firmenkunden: „Und die haben schon nennenswerte Kunden, unter anderem den BVB, die Firma, die mit Namen Guten Morgen heißt und auch Moin.“ (Whisper)
 - [Gag] 0:51 – Beim Mattenhersteller stellt sich Adam den Notfall vor: „Das heißt, es gibt tatsächlich Firmen, die auf die Idee kommen, oh, na stimmt, wir brauchen unbedingt jetzt eine Matte, direkt morgen früh, Express, Express und dann zahlen die das.“ Dann verspricht er selbst eine Bestellung. (Whisper)
@@ -69,7 +69,7 @@ https://youtu.be/yuyxIz-n-ik
 - [Fakt] 20:03 – Der Hersteller der Mini-Adam-Figur druckt auf Wunsch auch fremde Logos auf solche Figuren: „Machen wir ab 50 Stück.“ Das Team mag das Original: „Wir sind total happy mit dem Produkt, mit dir.“ (Whisper)
 - [Gag] 20:34 – „Es ist offiziell, ich habe zu viel gelootet.“ Die Tütenhenkel schneiden in Adams Hand, er träumt von Einkaufswagen „für Leute, die zu viel gelootet haben“. Beim Auspacken behauptet er dann: „Obwohl ich noch nicht mal aktiv danach gefragt habe.“ (Whisper)
 
-## 🍭🍬 NEUHEITEN PROBIEREN an JEDEM STAND! 😂 Wann wird mir schlecht? Süßigkeitenmesse ISM 2025 Folge 1 (eeNhLNjw0gU, 2025-02-09, video)
+## 🍭🍬 NEUHEITEN PROBIEREN an JEDEM STAND! 😂 Wann wird mir schlecht? Süßigkeitenmesse ISM 2025 Folge 1 (eeNhLNjw0gU, Stream 2025-02-02, hochgeladen 2025-02-09, video)
 https://youtu.be/eeNhLNjw0gU
 - [Gag] 3:32 – Süßwarenmesse als Zahntest: Harte Printen empfiehlt Adam nicht Leuten, „die gerade eine Zahn-OP hatten“. Etwas Klebriges bleibt ihm am Zahn hängen und wird zum Andenken: „Ich habe das Gefühl, ich habe jetzt so einen Speicher.“ Mit der Zunge könne er den Geschmack jederzeit wieder abrufen. (Whisper)
 - [Gag] 4:12 – Im Februar entdeckt Adam goldene Lebkuchen und sieht schon die nächste Saison kommen: „Also sobald immer zu Weihnachtszeit dann Lebkuchen wieder in die Läden kommt, sprich in drei Monaten.“ (Whisper)
@@ -86,7 +86,7 @@ https://youtu.be/eeNhLNjw0gU
 - [Gag] 24:30 – „Ich merke den Koala-Effekt. Direkt gut drauf.“ Der Chat fordert guten Lohn für die Person im Kostüm, sie werde aber in Koalas bezahlt. Dann die Verschwörungstheorie: „Im Chat sagt noch jemand“, Plottwist, „das ist eigentlich der CEO?“ (Whisper)
 - [Gag] 26:24 – Nach dem Tanz mit dem Koala beruhigt Adam alle: „Wir schneiden den unseriösen Part dann raus.“ – „Aus dem Livestream.“ (Whisper)
 
-## ALLES ESSEN auf der SÜẞIGKEITENMESSE! 🤣 An ÜBER 60 Ständen PROBIERT! 💪 Folge 2 | ISM 2025 (HCFXGOTeka4, 2025-02-12, video)
+## ALLES ESSEN auf der SÜẞIGKEITENMESSE! 🤣 An ÜBER 60 Ständen PROBIERT! 💪 Folge 2 | ISM 2025 (HCFXGOTeka4, Stream 2025-02-02, hochgeladen 2025-02-12, video)
 https://youtu.be/HCFXGOTeka4
 - [Gag] 0:11 – Nach über 30 Probierständen erkundigt sich Adam unauffällig: „Wurde euch schon mal schwindelig durch Zucker, Partybibel? Ich frage nur für einen Freund.“ (Whisper)
 - [Gag] 0:32 – Die Ausstellerin versteht kein Deutsch, also hebt Adam den Daumen: „Ich mache noch Daumen nach oben, damit sie denken, ich berichte positiv. Was ich ja auch tat.“ Dann die Einschränkung: „Wenn man es mag. Was ich auch manchmal tue.“ (Whisper)
@@ -113,7 +113,7 @@ https://youtu.be/HCFXGOTeka4
 - [Gag] 27:44 – Rückblick auf das Salat-Getränk: „Trinkbarer Salat, also ein Smoothie.“ Adam widerspricht: „Ja, aber nicht so dickflüssig. Wie so eine Art Saft, aber mit neuem Geschmack.“ Fachurteil: „Revolutioniert.“ (Whisper)
 - [Gag] 28:08 – Nach fast einer halben Stunde Video dreht Adam noch schnell die Kurzfassung für TikTok. Sie ist nach einem Satz vorbei: „Das war's für TikTok, bis bald. Ciao.“ (Whisper)
 
-## Spielwarenmesse 2025 🎲🚀 Die coolsten Neuheiten & Trends! 😍 (G0QXAtFdkSM, 2025-02-16, video)
+## Spielwarenmesse 2025 🎲🚀 Die coolsten Neuheiten & Trends! 😍 (G0QXAtFdkSM, Stream 2025-01-31/02-01, hochgeladen 2025-02-16, video)
 https://youtu.be/G0QXAtFdkSM
 - [Gag] 2:12 – Sprachsalat am Wurfspiel-Stand: „Just Englisch?“ – „Ne, sorry, doch Deutsch.“ – „Stimmt. Ich habe mit ihm ja nur Englisch geredet. Passt.“ (Whisper)
 - [Fakt] 3:07 – Ein Unterwassermotor zieht Schwimmer durchs Wasser. Adam schätzt: „Das kostet vierstellig“, und staunt: „Ich dachte immer jedes Mal, wir haben schon alles gesehen.“ (Whisper)
@@ -136,7 +136,7 @@ https://youtu.be/G0QXAtFdkSM
 - [Gag] 22:31 – Ein Schweizer präsentiert mit Inbrunst ein Schaukelpferd und gesteht dann: „ich bin ein Kunde und das ist nicht mein Laden, ich suche jetzt meine Frau Ursula.“ Adam in die Kamera: „Ursula, wenn du zuschaust, bitte melde dich. Dein Mann vereinnahmt schon andere Stände“. (Whisper) [kein Gag]
 - [Gag] 25:06 – Am Feuerwerksstand rutscht Adam fast das falsche Fazit heraus: „klingt doch schon sehr nach Umweltver... Also es klingt doch schon nach sehr viel Spaß auch.“ (Whisper)
 
-## Goldene Fan-Momente auf der Gamescom LAN!🔥😊 (1icj1i8DIMk, 2025-03-02, video)
+## Goldene Fan-Momente auf der Gamescom LAN!🔥😊 (1icj1i8DIMk, hochgeladen 2025-03-02, video)
 https://youtu.be/1icj1i8DIMk
 - [Gag] 0:56 – Adam gibt sein Alter an: „Ja, wirklich, ein paarunddreißig. Ich habe nur nicht genug gesoffen und geraucht, dass ich älter aussehe.“ (Whisper)
 - [Gag] 1:01 – Mitten im Gespräch merkt Adam, dass er in eine fremde Aufzeichnung geplatzt ist: „In was crashe ich denn gerade rein? Also ich bin doch jetzt voll unhöflich.“ Abbitte: „Chef, es tut mir so leid. Ich wollte niemandem hier irgendwas klauen an Bandbreite.“ (Whisper)
@@ -177,7 +177,7 @@ https://youtu.be/1icj1i8DIMk
 - [Gag] 28:28 – Eine Einladung, die Adam gefällt: „Weil ich habe schon ein fertiges Studio, wo ich streame. Ich würde dich dann nicht fragen nach technischer Hilfe.“ Nur ein Wunsch: „Ich möchte, dass du nur verachtend rumgehst und sagst, es geht besser.“ – „Ich halte mich immer zurück.“ (Whisper)
 - [Gag] 28:51 – Zum Schluss der LAN: „Ich esse ja keine Süßigkeiten mehr.“ – „Wann fährt der Bus mit den Leuten, die das interessiert?“ – „22.30 Abfahrt.“ (Whisper)
 
-## SECURITY wohl leider doch BENÖTIGT...🫤 Karneval in Hanau! 🥳 (5WrMvEulhHk, 2025-03-07, video)
+## SECURITY wohl leider doch BENÖTIGT...🫤 Karneval in Hanau! 🥳 (5WrMvEulhHk, Stream 2025-03-01, hochgeladen 2025-03-07, video)
 https://youtu.be/5WrMvEulhHk
 - [Gag] 1:27 – Adams Faschingskostüm fällt bei der Kritik durch. Erst heißt es „Dürftig“, dann: „Was sagen Sie zu meinem Kostüm?“ – „Wunderlich.“ – „Du fällst kaum auf.“ (Whisper)
 - [Gag] 2:02 – „Monate lang habe ich drauf gewartet. Der erste Besoffski, der ins Bild stürmt.“ Es ist Superman. „Wie steht man morgens auf als Superman?“ – „Erstmal mit einem Gin Tonic.“ (Whisper)
@@ -211,7 +211,7 @@ https://youtu.be/5WrMvEulhHk
 - [Gag] 39:24 – Ein Passant öffnet während des Gesprächs Adams Stream und liest offenbar, was der Chat über ihn schreibt: „der Typ ist mega langweilig, gehe weiter.“ Er nimmt es mit Fassung: „Ja, sorry, ich bin halt kein Entertainer oder sowas.“ (Whisper)
 - [Gag] 40:00 – Adam will keine Spenden für Jackies Schulranzen einsammeln. Zuschauer sollen ihr lieber selbst schreiben: „hey, ich würde dir gerne Geld senden. Schick mir deine Kontodaten.“ Und dazu: „PS, dies ist kein Scam.“ (Whisper)
 
-## RATHAUSSTURM & Umzug auf dem FESTWAGEN 🤩 KARNEVAL in Bad Godesberg 🥳 (vi9jLkqra8A, 2025-03-09, video)
+## RATHAUSSTURM & Umzug auf dem FESTWAGEN 🤩 KARNEVAL in Bad Godesberg 🥳 (vi9jLkqra8A, Stream 2025-03-02, hochgeladen 2025-03-09, video)
 https://youtu.be/vi9jLkqra8A
 - [Gag] 1:09 – Die Fidelen Burggrafen arbeiten das ganze Jahr am Karneval, „natürlich auch ab und zu mal mit dem lecker Kölsch“. Adam versteht das sofort: „das intensiviert ja die Planung.“ – „Ja genau.“ – „Es ist ja völlig unbestritten, dass das noch weitere Ideen anregt.“ (Whisper)
 - [Gag] 2:31 – So wird man Tanzpaar bei den Fidelen Burggrafen: „man bewirbt sich und dann gibt es vielleicht mehrere Bewerber. Wir hatten jetzt das Glück, dass sich niemand beworben hat …“ Adam: „Okay, dann hat sich das ganz gut getroffen.“ (Whisper)
@@ -243,7 +243,7 @@ https://youtu.be/vi9jLkqra8A
 - [Gag] 28:11 – Vom Festwagen fliegt weiches Gummizeug, dazu ein neuer Karnevalsruf: „Gummelle!“ Aber der Wagen wird einfach nicht leer: „Das funktioniert nur noch, wenn ihr mit mir zusammenarbeitet. Ihr müsst nehmen.“ (Whisper)
 - [Gag] 28:53 – Die Kinder-Trommeln vom Karnevalswagen sind nicht für alle der Hauptgewinn: „Wie sehr freut ihr euch normalerweise über Kinderbongos?“ – „Äh, joa... Ist nicht mehr so mein Alter.“ (Whisper)
 
-## ERSTER STREAM in der RITZE! 😎 EXKLUSIVE TOUR mit zwei KIEZ ORIGINALEN 🤩 (zUaG_5Y-IbU, 2025-03-15, video)
+## ERSTER STREAM in der RITZE! 😎 EXKLUSIVE TOUR mit zwei KIEZ ORIGINALEN 🤩 (zUaG_5Y-IbU, Stream 2025-03-08, hochgeladen 2025-03-15, video)
 https://youtu.be/zUaG_5Y-IbU
 - [Gag] 0:38 – Im Kiosk auf St. Pauli lockt ein Greifautomat mit einer Playstation: „Du musst nur den Haribo-Sack fallen lassen.“ – „Oh, wie realistisch ist das?“ Und dann: „Du hast es schon mal gewonnen?“ – „Ja, der Praktikant war es.“ (Whisper)
 - [Gag] 2:01 – Am Box-Automaten schafft Adam „500 mehr wie Ingo, Alter!“ Der Nächste muss sich erst „ein bisschen stretchen“ und wird gefragt: „Würde das Ziffernblatt überhaupt für dich reichen?“ – „Ich bin ja auch nicht He-Man, ne?“ (Whisper)

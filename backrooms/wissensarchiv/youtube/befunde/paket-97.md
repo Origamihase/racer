@@ -1,6 +1,6 @@
 # Paket 97 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 27
 
-## Das Millionen Quiz! Wie dreist werden die Gewinner sein?!😅 (KFcfbK3_UnU, 2022-12-25, video)
+## Das Millionen Quiz! Wie dreist werden die Gewinner sein?!😅 (KFcfbK3_UnU, Stream 2022-12-01, hochgeladen 2022-12-25, video)
 https://youtu.be/KFcfbK3_UnU
 - [Gag] 0:43 – Adam begrüßt einen Popcornstand sehr förmlich: „Hallo, ich glaube, Sie sind der erste Weihnachtsmarkt mit Popcorn auf dem Weihnachtsmarkt.“ Eine Antwort ist nicht zu hören, trotzdem zieht er zufrieden weiter: „Ich danke Ihnen für das konstruktive Gespräch.“ (Whisper)
 - [Gag] 1:04 – Adam grüßt jemanden, hört dessen „Hallo“ und erkennt sein eigenes Stimmen-Repertoire wieder: „Du klingst ungefähr so wie alle anderen Personen, die ich manchmal nachmache.“ (Whisper)
@@ -29,7 +29,7 @@ https://youtu.be/KFcfbK3_UnU
 - [Gag] 22:51 – Der (von Adam gesprochene) Weihnachtsmann ist ein schlechter Gastgeber: „Weihnachtsmann, danke auch dir fürs Folgen.“ – „Ich folge gar nicht.“ Als Adam die Namen der neuen Abonnenten vorliest, rechnet der ihm vor, das interessiere „die anderen 4.000 nicht“, die gerade zuschauen. Adam: „Wie unverschämt dieser Weihnachtsmann ist.“ (Whisper)
 - [Gag] 23:33 – Der Stream endet nicht mit der Abmoderation, sondern mit dem Döner: „Warte mal, Abdullah steht da noch?“ Adam rennt zurück: „Abdullah! Der Döner wird kalt!“ Letzter Beschluss: „Wir müssen ihn teilen.“ (Whisper)
 
-## Hinter den Kulissen beim Battle Of The Socials! 😁⚽ So war es wirklich | Backstage Reporter | Folge 2 (lmAkhQf6urA, 2023-08-03, video)
+## Hinter den Kulissen beim Battle Of The Socials! 😁⚽ So war es wirklich | Backstage Reporter | Folge 2 (lmAkhQf6urA, Stream 2023-07-30, hochgeladen 2023-08-03, video)
 https://youtu.be/lmAkhQf6urA
 - [Fakt] 0:43 – Lob von Fans macht Adam verlegen. Zuschauerin Magda gesteht: „Ich guck dich sehr oft, tatsächlich.“ Er: „Das ist mir immer unangenehm, wenn das jemand sagt. Aber ich freu mich sehr darüber.“ Sie legt später nach: „Du bist sogar besser als Knossi.“ (Whisper)
 - [Gag] 2:45 – Vor der Pressekonferenz spricht Adam jemanden an: „Sie sehen wichtig aus, oder?“ Dann die Theorie zum Event: Viele wirkten, „als würden sie nicht nur wichtig sein, sondern sich auch selber übertrieben wichtig fühlen“. Die Gegenthese: Das gehöre zum Beruf, denn bei Unsicherheit „greifen die dich bei den Eiern oder Eierstöcken“. (Whisper)
@@ -50,7 +50,7 @@ https://youtu.be/lmAkhQf6urA
 - [Gag] 21:03 – Am Spielfeldrand hat jemand vor dem eigenen Einsatz Angst: „Ich hab gedacht, die machen hier ein bisschen TikTok. Die nehmen das alle viel zu ernst.“ Der Schock sitzt tief: „Die spielen ja richtig.“ Adam tröstet: „Ich glaube, alle haben mich gehasst.“ (Whisper)
 - [Gag] 22:05 – Auf der Suche nach Magda in Reihe 3, Platz 50 fragt Adam einen anderen Zuschauer: „Welcher Sitzplatz bist du?“ – „Sieben.“ – „Okay, danke. Dann hast du kein Auto gewonnen.“ (Whisper)
 
-## TRAUM eines kleinen Jungen ERFÜLLT & Stars auf dem roten Teppich getroffen! | Minions Kino Premiere (rtDAI7r3cHI, 2024-08-02, video)
+## TRAUM eines kleinen Jungen ERFÜLLT & Stars auf dem roten Teppich getroffen! | Minions Kino Premiere (rtDAI7r3cHI, Stream 2024-06-30, hochgeladen 2024-08-02, video)
 https://youtu.be/rtDAI7r3cHI
 - [Person] 0:24 – Vater und Kind kommen „beide gut vorbereitet“ zur Minions-Premiere, offenbar mit demselben Spielzeug in zwei Größen. Adam: „Gut, dass es eine altersstufengerechte Variante immer des Instruments gibt.“ Der Vater: „ich bin nie alt geworden und deswegen ist das für mich genauso gut wie den Kleinen auch“. Die ganze Familie könne die Filme mitsprechen, „aber ich glaube, ich bin der Verrückteste von allem“. (Whisper)
 - [Gag] 1:38 – Adam interviewt die Minions-Kostüme, die offenbar keinen Ton sagen: „Heute eher wieder ein bisschen wortkarger unterwegs, oder?“ Dann denkt er an die Leute in den Anzügen: „Wir haben ein sehr schönes sonniges Wetter. Und ich hoffe, euch ist nicht zu warm.“ (Whisper)

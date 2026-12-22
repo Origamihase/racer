@@ -1,6 +1,6 @@
 # Befunde Paket 22
 
-## LIVE-Tour | Di. 31.1.17 | Saarbrücken | Tag 5 (UOBSMzpMcIM, 2017-02-01, Video / Live-Aufzeichnung 4:02:29)
+## LIVE-Tour | Di. 31.1.17 | Saarbrücken | Tag 5 (UOBSMzpMcIM, Stream 2017-01-31, hochgeladen 2017-02-01, Video / Live-Aufzeichnung 4:02:29)
 https://youtu.be/UOBSMzpMcIM
 Kurzinhalt: Tag 5 der ersten Live-Tour, vier Stunden zu Fuß durch die Saarbrücker Innenstadt (Eurobahnhof, Fußgängerzone, Alte Brücke, Schloss, Rathaus, Fressmeile, Lokal „Baker Street“, Saarbahn) mit Guide Smash (Forum Massengeschmack) und dessen Freundin, Kameramann Tom. Hauptgags: das „Propeller-Flugzeug“ aus dem Ramschladen, das Adam für 5 € weiterverkaufen will, die Städte-Versteigerung mit Fake-Bot und Holger-Anruf, Feuerwerk bei 100 Zuschauern.
 - [Gag] 0:00 – Begrüßung: „hey willkommen beim Livestream pünktlich um 18:01 Uhr hier ist Skyline TV, die Live-Tour aus Saarbrücken“
@@ -220,14 +220,14 @@ Kurzinhalt: Tag 5 der ersten Live-Tour, vier Stunden zu Fuß durch die Saarbrüc
 - [Idee] Mechanik Fake-Bot: falsche Gebote ohne Haken im Chat, die der Spieler erkennen und blockieren muss.
 - [Idee] Weltobjekt „Ein Fall für Mülleimer TV“ (Stromkasten, der wie ein Mülleimer aussieht); Comic-Sans-Preistafel; Fahrkartenautomat „Wabennummer zum Umwählen“.
 
-## LIVE-Tour | Fr. 3.2.17 | Hamburg | Tag 6 (AMnB8bdbpdM, 2017-02-21, Video / Live-Aufzeichnung 4:03:38)
+## LIVE-Tour | Fr. 3.2.17 | Hamburg | Tag 6 (AMnB8bdbpdM, Stream 2017-02-03, hochgeladen 2017-02-21, Video / Live-Aufzeichnung 4:03:38)
 https://youtu.be/AMnB8bdbpdM
 Kurzinhalt: kein Transkript. Laut Beschreibung: Tag 6 der Live-Tour in Hamburg, Adam „begann leider zu kränkeln“, die Folge enthält viele Insider über das Portal massengeschmack.tv.
 - [Fakt] Beschreibung – Adam war an Tag 6 angeschlagen bzw. krank [kein Gag].
 - [Fakt] Beschreibung – Massengeschmack.tv wird beschrieben als „so wie Netflix, nur selbstgemacht und skurril“.
 - [Fakt] Beschreibung – Das Intro ist von „Polarstorm“; Unterstützung „auch nach der ersten Tour“ über Streamtip.
 
-## SkylineTV LIVE regelmäßig (oha) (iPUmC-Zl2oE, 2017-03-21, Video / Trailer 4:41)
+## SkylineTV LIVE regelmäßig (oha) (iPUmC-Zl2oE, hochgeladen 2017-03-21, Video / Trailer 4:41)
 https://youtu.be/iPUmC-Zl2oE
 Kurzinhalt: Ankündigungstrailer: Nach der Februar-Tour gibt es SkylineTV LIVE jeden Donnerstag von 18 bis 22 Uhr. Zusammengeschnittene Szenen aus der Tour (Saarbrücken, Hamburg, Frankfurt u. a.).
 - [Mechanik] 0:00 – Neuer fester Termin: jeden Donnerstag 18–22 Uhr SkylineTV Live; neben den vorbereiteten Studio-Folgen.

@@ -1,6 +1,6 @@
 # Befunde Paket 68
 
-## Erfurt | 6.4.17 | Frühlingsfest und Tom von Zentrum TV (nDh92KoOLdU, Stream 06.04.2017, hochgeladen 2017-04-07, LIVE-Aufzeichnung 3:45:54)
+## Erfurt | 6.4.17 | Frühlingsfest und Tom von Zentrum TV (nDh92KoOLdU, Stream 2017-04-06, hochgeladen 2017-04-07, LIVE-Aufzeichnung 3:45:54)
 https://youtu.be/nDh92KoOLdU
 Kurzinhalt: Der 10. Donnerstags-Livestream (18–22 Uhr) aus der Erfurter Altstadt: drei Jackpot-Spiele mit Passanten, ein Besuch bei Tom von Zentrum TV im Augustiner und danach ein fast leerer Rummel (Altstadtfrühling am Domplatz) mit Schießbude, Tombola, Kettenkarussell und Autoscooter. Das sehr frühe SkylineTV hat unter 1000 Abonnenten und rund 80–120 Zuschauer. Am Ende wird Dresden als nächste Stadt ersteigert.
 

@@ -1,6 +1,6 @@
 # Paket 96 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 26
 
-## Münster | 20.9.18 | Zusammenfassung (v7vaRUgBeNw, 2018-09-27, video)
+## Münster | 20.9.18 | Zusammenfassung (v7vaRUgBeNw, Stream 2018-09-20, hochgeladen 2018-09-27, video)
 https://youtu.be/v7vaRUgBeNw
 - [Person] 0:36 – Guide Simon (21) ist kein Student, wie Adam vermutet: „Tatsächlich nicht. Ich werde Erzieher.“ Adam will es genau wissen: „Ach cool, was erziehst du dann?“ (Whisper)
 - [Person] 1:07 – In Münster trifft Adam einen Rapper, der sich bescheiden vorstellt: „Ich bin hier ein Rapper aus Münster, kennt mich nicht, ne?“ Sein Name ist offenbar Arma, sein Vorbild Haftbefehl. Er rappt aus dem Stand etwas vor, Adams Urteil: „Ah, nicht schlecht.“ (Whisper)
@@ -39,7 +39,7 @@ https://youtu.be/v7vaRUgBeNw
 - [Gag] 21:57 – MrMonsterJam fragt, ob Adam sich auf dem Oktoberfest mit einem Profi-Zuckerwatteverkäufer duelliert. Adam: „Das wäre eine Idee.“ (Whisper)
 - [Gag] 22:37 – Endlich entsteht Zuckerwatte, doch der Chat ist nicht überzeugt: Wer ihm so etwas auf der Kirmes als Zuckerwatte verkaufen würde, „würde ich den Verkäufer verklagen“. Adam: „Wir sind ja noch nicht fertig.“ (Whisper)
 
-## Wundervolle Magdeburger auf dem Weihnachtsmarkt (Stream MAGDEBURG 13.12.18) (f5Xm8FcgHcM, 2019-02-05, video)
+## Wundervolle Magdeburger auf dem Weihnachtsmarkt (Stream MAGDEBURG 13.12.18) (f5Xm8FcgHcM, Stream 2018-12-13, hochgeladen 2019-02-05, video)
 https://youtu.be/f5Xm8FcgHcM
 - [Gag] 1:50 – Adam sucht auf dem Weihnachtsmarkt Glühwein für 1,50 Euro und fragt einen Besucher, was er bezahlt hat: „Wenn man es Komma versetzt, 1,10 Euro.“ Es waren also 11 Euro. „Naja, für zwei.“ (Whisper)
 - [Gag] 2:02 – Als der Name SkylineTV LIVE fällt, will ein Passant sein Interview sofort widerrufen. Der andere bleibt gelassen: „Nö, ich bin voll dabei. Ich hab ja nichts zu verlieren.“ (Whisper)
@@ -72,7 +72,7 @@ https://youtu.be/f5Xm8FcgHcM
 - [Gag] 21:30 – Der Kegelclub aus Unterföhring schenkt selbst gemachten Schnaps aus, auch „für den Kameramann“, der keine Lusche sein soll. Adam opfert sich: „Ich trink für dich.“ (Whisper)
 - [Gag] 22:13 – Trinkspruch des Kegelclubs, dass alle im selben Boot sitzen: Einer bohrt Löcher, „einer Schipp Wasser rein, einer Schipp Wasser raus und zwei Ruder“. Darum heißt es im Abspann, Adam sei mit den Partypeople nach Hause gerudert. (Whisper)
 
-## Nichts für schwache Nerven! 😅 Disgusting Food Museum in Berlin 🤢 (ii1TtV0GLmY, 2023-01-30, video)
+## Nichts für schwache Nerven! 😅 Disgusting Food Museum in Berlin 🤢 (ii1TtV0GLmY, Stream 2022-09-20, hochgeladen 2023-01-30, video)
 https://youtu.be/ii1TtV0GLmY
 - [Gag] 0:06 – Kurz vor dem Besuch im Ekelmuseum will Adam gegen vermeintliche Sandsäcke hauen: „Oh, richtig steinig.“ … „Ich dachte, das wären Sandsäcke.“ Dass man sie nicht anfassen darf, erfährt er erst danach. (Whisper)
 - [Gag] 1:37 – Adam liest im Ekelmuseum das Schild zum Getränk Gomutra vor und stutzt erst spät: Es ist Kuhurin. „Erst hier, als nochmal Urin einzeln erwähnt wurde, habe ich gemerkt, dass da irgendwas nicht richtig ist.“ (Whisper)
@@ -106,7 +106,7 @@ https://youtu.be/ii1TtV0GLmY
 - [Gag] 21:46 – Rettich-Insider des Chats im Ekelmuseum: Adam will wissen, „ob es noch mit Rettichgeschmack Mandeln gibt“. Verwirrte Nachfrage: „Was für Geschmack?“ – „Mit Rettichgeschmack.“ So etwas gibt es dort leider nicht. (Whisper)
 - [Gag] 22:36 – Während Adam mit dem Biber-Likör kämpft, melden sich offenbar Durchsagen aus dem Chat: „Adam Wolke will nach Hause.“ Nach dem ersten Schluck folgt: „Adam Wolke hat die Gefahr heruntergespielt.“ Adam: „Definitiv.“ (Whisper)
 
-## Mit NEELIX auf der Bühne😳Backstage Tour uvm. | Airbeat One Festival 2023 | Folge 2/2 (gfpDB6KsCCs, 2023-08-24, video)
+## Mit NEELIX auf der Bühne😳Backstage Tour uvm. | Airbeat One Festival 2023 | Folge 2/2 (gfpDB6KsCCs, Stream 2023-07-15, hochgeladen 2023-08-24, video)
 https://youtu.be/gfpDB6KsCCs
 - [Gag] 0:24 – Roomtour im Festivalzelt, die Camper nennen sich „echt doof dafür, das aufzubauen“. Adam tröstet: Es sei mehr aufgebaut, „als ich das jemals hinbekäme“. Schon drinnen fragt er: „Wie ist die Schuhpolitik bei euch? Oh, okay, gut, dass ich mit Schuhen hier reingegangen bin.“ (Whisper)
 - [Gag] 1:00 – Adam trifft auf dem Campingplatz einen völlig heiseren Festivalbesucher: „Hast du einfach gestern die Stimme durchgehend so ausgenutzt oder ist es ein bestimmter einzelner Schrei gewesen?“ Die Antwort: „Timmy Trumpet hat mich auseinandergenommen.“ Adams Rat: „Ich bin mir sicher, dass Bier diese Stimme ölen wird.“ (Whisper)
@@ -125,7 +125,7 @@ https://youtu.be/gfpDB6KsCCs
 - [Gag] 18:33 – Auf dem Campingplatz wird mit Adam spontan der Song „Jein“ angestimmt, erst mit Zweifeln an der Runde: „Ihr seid zu jung, glaube ich.“ Daraus wird eine lange gemeinsame Gesangseinlage, offenbar mit verteilten Rollen. (Whisper)
 - [Gag] 21:22 – Am Hubschrauber-Landeplatz des Festivals fällt die Frage: „Du bist ja auch so aus der Sektion Privatflieger, ne?“ Die Antwort bleibt im Bild: „Ich hab da noch Helikopter und einen Senkrechtstarter.“ (Whisper)
 
-## Ich wurde noch NIE SO GESCAMMED?! 😂 New York Tag 3 | USA Tour (Ww0mdnYFp9E, 2024-03-14, video)
+## Ich wurde noch NIE SO GESCAMMED?! 😂 New York Tag 3 | USA Tour (Ww0mdnYFp9E, Stream 2024-03-01, hochgeladen 2024-03-14, video)
 https://youtu.be/Ww0mdnYFp9E
 - [Gag] 0:30 – Adam begrüßt den Naked Cowboy am Times Square mit „Wir sehen uns alle fünf Jahre“. Der hatte offenbar erst später mit ihm gerechnet, es seien doch nur viereinhalb Jahre, und sagt, selbst nur in Unterhose, laut Untertitel: „Du hast mich mit heruntergelassener Hose erwischt!“ (Whisper)
 - [Gag] 3:01 – Adam will sich in New York freiwillig abzocken lassen, aber der Verkäufer der Bustour läuft weg: „Lauf doch nicht weg, ich will doch was von dir.“ Er nehme sogar jeden Preis: „Es war noch nie so schwierig, wie dass ich mir eine Scambustour andrehen lasse.“ (Whisper)
@@ -160,7 +160,7 @@ https://youtu.be/Ww0mdnYFp9E
 - [Gag] 21:34 – Mit „dreiviertel Cocktail-Intus“ ist Adam froh über die Scheiben im 350-Meter-Turm. Er fragt sich, ob schon mal ein Betrunkener an der Bar gefragt hat, „ob man hier das Fenster öffnen kann“. (Whisper)
 - [Gag] 21:46 – Der Cocktail trifft in Adams Magen auf die Donuts vom Chelsea Market, Adam spricht alle Rollen: „Hallo, sechs Mini-Donuts. Warum seid ihr denn so klein?“ – „Ja, das wissen wir auch nicht.“ – „Ja, ich bin der Cocktail. Schön, euch kennenzulernen.“ (Whisper)
 
-## ICH verstehe GAR NICHTS mehr! 😅 ZAUBERN in HANNOVER mit @ggmagic_official 🧙‍♂️ (fY5BlgRN4Mk, 2024-06-30, video)
+## ICH verstehe GAR NICHTS mehr! 😅 ZAUBERN in HANNOVER mit @ggmagic_official 🧙‍♂️ (fY5BlgRN4Mk, Stream 2024-06-16, hochgeladen 2024-06-30, video)
 https://youtu.be/fY5BlgRN4Mk
 - [Gag] 2:03 – Zwei Zauberer von GG Magic treten in Hannover im Duell an, jeder mit eigenem Zuschauer. Am Ende hat jeder offenbar die Karte des anderen hervorgezaubert. Adam: „Ihr wolltet gegeneinander arbeiten, aber habt jetzt noch zusammengearbeitet.“ (Whisper)
 - [Gag] 4:36 – Adam über Streams mit den Zauberern von GG Magic: „Ich kann das mit denen auch nur alle paar Monate machen, weil das macht mich jedes Mal fertig.“ (Whisper)
@@ -182,7 +182,7 @@ https://youtu.be/fY5BlgRN4Mk
 - [Gag] 40:19 – Die gezogene Pokémon-Karte ist zerschnitten, und der Chat meldet, sie sei 100 Euro wert. Kommentar vor Ort: „Die lügen eh alle wie gedruckt hier im Chat. Darf ich auch?“ (Whisper)
 - [Gag] 44:24 – Dem verzauberten Geldschein fehlt eine Ecke. Adam beruhigt die Besitzerin fachmännisch: „Der Geldschein ist noch gültig, weil mindestens 51% des Geldscheines noch am Stück sind.“ (Whisper)
 
-## Meine EIGENE BÜHNE auf der GAMESCOM 😱🤩 (SVFe344yKxM, 2024-09-10, video)
+## Meine EIGENE BÜHNE auf der GAMESCOM 😱🤩 (SVFe344yKxM, Stream 2024-08-22/25, hochgeladen 2024-09-10, video)
 https://youtu.be/SVFe344yKxM
 - [Gag] 0:18 – Adam fragt zwei Gamescom-Cosplayer, Joker und Harley Quinn, wer von beiden insgeheim böser ist. Sofort wird gedroht, dann abgewinkt: „Na ne, nicht vor der Kamera!“ Adam: „Ich hoffe, ihr bewahrt diese Art des Dialogs auch privat bei.“ (Whisper)
 - [Gag] 1:04 – Gamescom-Cosplay mit motorisierten Flügeln: „Man merkt, es ist ein komplexes Cosplay, wenn im Hintergrund zwei Leute mit verschiedenen Werkzeugen“ stehen. Wie man damit durch die Gänge kommt? „Gar nicht, deswegen mache ich es jetzt ab.“ (Whisper)
@@ -206,7 +206,7 @@ https://youtu.be/SVFe344yKxM
 - [Person] 21:46 – Der Creator aaronartig („mit doppel a“) hat Adam verschwitzt auf der Gamescom gesucht, um eine Unterschrift auf ein Shirt für den guten Zweck zu bekommen. Er dankt ihm: „Du warst quasi mein Arschtritt und hast mir quasi das alles ermöglicht.“ (Whisper)
 - [Gag] 22:32 – Adam überlegt mit dem Chat, ob Eva, offenbar Streamerin Eva Score, noch aufgeregter wäre, wenn sie vom laufenden Stream wüsste. Sie sieht ihn und schreit los. Adam: „Ja, das ist dieses Gebrüll, auf das ich gewartet habe heute.“ (Whisper)
 
-## SEBASTIAN VETTEL & viele weitere VORBILDER FÜR DIE GESELLSCHAFT bei den LUPOLEO AWARDS! (hTPANuVQmSE, 2024-11-29, video)
+## SEBASTIAN VETTEL & viele weitere VORBILDER FÜR DIE GESELLSCHAFT bei den LUPOLEO AWARDS! (hTPANuVQmSE, Stream 2024-11-23, hochgeladen 2024-11-29, video)
 https://youtu.be/hTPANuVQmSE
 - [Gag] 2:01 – Adam soll sich hinter der Bühne auf die Akrobatik-Kinder vorbereiten, mit Hula-Hoop-Reifen. Seine Theorie dazu: „Wenn man es einmal richtig macht, dann fängt er physikalisch alleine an“, nämlich „zu zirkulieren“. Nächster Satz: „Nee, sorry.“ (Whisper)
 - [Gag] 4:29 – Adam fragt die Veranstalter des Preises für Kinderprojekte: „Gab es auch Trollprojekte?“ Rückfrage: „Was für Projekte?“ – „Projekte, bei denen man sich fragt, warum hast du das denn eingereicht, mein Lieber?“ Die Antwort bleibt diplomatisch: Aussortiert würden solche, die „das Thema vielleicht nicht zu 100 Prozent getroffen haben“. (Whisper)

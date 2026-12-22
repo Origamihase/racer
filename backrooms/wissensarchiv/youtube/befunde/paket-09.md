@@ -1,6 +1,6 @@
 # Befunde Paket 09
 
-## Wenn in Bilbao der Regen fällt - Stream-Zusammenfassung (N_3d-dwXgZA, 2021-06-08, video)
+## Wenn in Bilbao der Regen fällt - Stream-Zusammenfassung (N_3d-dwXgZA, Stream 2019-05-09, hochgeladen 2021-06-08, video)
 https://youtu.be/N_3d-dwXgZA
 Kurzinhalt: Zusammenfassung "aus der guten alten Zeit" vor Corona: Adam allein im verregneten Bilbao (Spanien), Markthalle Mercado de la Ribera, fehlerhafte Infotafeln, Guggenheim-Museum, Zahnradbahn.
 - [Ort] 0:08 – Bilbao, Spanien, Dauerregen; Adam hofft auf Leute, die Englisch oder Deutsch sprechen.
@@ -23,7 +23,7 @@ Kurzinhalt: Zusammenfassung "aus der guten alten Zeit" vor Corona: Adam allein i
 - [Idee] Weltobjekt „500-Euro-Infotafel“ voller Fehler, die man im Spiel korrigieren kann; Durchsage: „Bitte sagt nie wieder was wegen meinem Englisch!“
 - [Idee] Brunnen-Rubrik/Regen-Level „Bilbao im Regen“ mit Guggenheim als Landmarke.
 
-## Vandalismus am Streaming-Tesla! Typ tritt Wagen kaputt (YUT22t-VCOg, 2021-06-10, video)
+## Vandalismus am Streaming-Tesla! Typ tritt Wagen kaputt (YUT22t-VCOg, Stream 2021-06-10, hochgeladen 2021-06-10, video)
 https://youtu.be/YUT22t-VCOg
 Kurzinhalt: In Berlin-Adlershof reißt ein Radfahrer nachts die Ladekabel aus dem an der Ladesäule hängenden Streaming-Tesla und einem Nachbarauto und tritt den Wagen; Adam zeigt die Aufnahmen der Streaming-Kameras.
 - [Ort] 0:55 – Berlin-Adlershof, Tesla an öffentlicher Ladesäule angeschlossen.
@@ -39,7 +39,7 @@ Kurzinhalt: In Berlin-Adlershof reißt ein Radfahrer nachts die Ladekabel aus de
 - [Fakt] 4:18 – Adam will in den nächsten Wochen per Livestream auf dem Laufenden halten.
 - [Idee] Spielmechanik „Wächtermodus“: Tesla blinkt und hupt, wenn ein Störer ans Auto kommt (ohne reale Personen).
 
-## Schlag den Star GECRASHT (Stream-Zusammenfassung) (rOg_4XE_da4, 2021-07-30, video)
+## Schlag den Star GECRASHT (Stream-Zusammenfassung) (rOg_4XE_da4, Stream 2021-02-06, hochgeladen 2021-07-30, video)
 https://youtu.be/rOg_4XE_da4
 Kurzinhalt: Im Format "Tesla ferngesteuert" setzt der Chat das Navi auf das Kölner Studio der Live-Show "Schlag den Star"; Adam fährt mit neuem Megafon hin und ruft vom Parkplatz am Außengelände.
 - [Mechanik] 0:00 – Format „Tesla ferngesteuert“: Zuschauer steuern über Twitch das Navi, „alles ist möglich“.
@@ -59,7 +59,7 @@ Kurzinhalt: Im Format "Tesla ferngesteuert" setzt der Chat das Navi auf das Köl
 - [Fakt] 7:11 – Adams Fazit: erschreckend leicht, bei Live-Events eine Botschaft zu platzieren; das mache den Reiz von Live-Events aus.
 - [Idee] Spiel-Item „Megafon“ (Eskalationswerkzeug), Durchsage „Das Navi-Ziel wurde umgestellt. Das neue Ziel lautet …“; Polizei-Durchsage „mit erhobenen Händen zur nächsten Polizeistation“.
 
-## twitch Clips Compilation 30.9.21 (elpaet-AfqA, 2021-09-30, video)
+## twitch Clips Compilation 30.9.21 (elpaet-AfqA, hochgeladen 2021-09-30, video)
 https://youtu.be/elpaet-AfqA
 Kurzinhalt: Zusammenschnitt kurzer Twitch-Clips (Transkript sehr bruchstückhaft): Münzen/50 Cent, Lamas und Alpakas, ein klemmender Automat, Riesenrad-Frage, „ich war das nicht“.
 - [Mechanik] Beschreibung – Adam fragt, ob er die Clip-Compilation jede Woche machen soll (Format „twitch Clips Compilation“).
@@ -71,7 +71,7 @@ Kurzinhalt: Zusammenschnitt kurzer Twitch-Clips (Transkript sehr bruchstückhaft
 - [Gag] 4:07–4:23 – Nach einem Missgeschick (etwas fällt herunter): „ich war das nicht, ich war das nicht ... ich bin hier nie gewesen“.
 - [Idee] Chatzeile/Durchsage „Ich war das nicht! Ich bin hier nie gewesen!“ als Reaktion, wenn der Spieler etwas umfährt.
 
-## twitch Clips Compilation 14.10.21 - Wasser marsch! (yRfbcfxJWC4, 2021-10-14, video)
+## twitch Clips Compilation 14.10.21 - Wasser marsch! (yRfbcfxJWC4, Stream 2021-10-14, hochgeladen 2021-10-14, video)
 https://youtu.be/yRfbcfxJWC4
 Kurzinhalt: Clip-Zusammenschnitt: Adam kühlt die Füße (offenbar in einem Brunnen/Wasser), wird ermahnt; Feueralarm/Feuerwehreinsatz; Mystery-Automat mit offener Kapsel in Dautphetal.
 - [Gag] 0:07 – „ich wollte nur kurz drauf drücken ... nicht so stark“ (offenbar Knopf, der „Wasser marsch“ auslöst).
@@ -85,7 +85,7 @@ Kurzinhalt: Clip-Zusammenschnitt: Adam kühlt die Füße (offenbar in einem Brun
 - [Ort] 4:24 – Dautphetal (Hessen), Ort des Mystery-Automaten.
 - [Idee] Brunnen-Rubrik „Füße abkühlen“ (Adam hält die Füße in den Brunnen, Durchsage „Mir war einfach warm!“); Weltobjekt Mystery-Kapselautomat mit Chance auf leere Kapsel.
 
-## twitch Clips Compilation 21.10.21 - von Früchten, Halloween und Schmerzen (geEgdt3HdWo, 2021-10-23, video)
+## twitch Clips Compilation 21.10.21 - von Früchten, Halloween und Schmerzen (geEgdt3HdWo, Stream 2021-10-21, hochgeladen 2021-10-23, video)
 https://youtu.be/geEgdt3HdWo
 Kurzinhalt: Clips (teils aus dem Stream von Knossi): Tesla mit 15 Modems, eine geplatzte Ananas im Auto, Augentropfen-Szene, Alkohol/Ethanol.
 - [Person] Beschreibung – Clipquelle twitch.tv/therealknossi (Streamer-Kollege Knossi; im Spiel nur Parodiename).
@@ -97,7 +97,7 @@ Kurzinhalt: Clips (teils aus dem Stream von Knossi): Tesla mit 15 Modems, eine g
 - [Gag] 4:44 – „das ist alkohol pur ... ethanol des todes“.
 - [Idee] Weltobjekt Ananas als Wurfgeschoss/Schmutz im Tesla-Innenraum; Durchsage „15 Modems an Bord!“.
 
-## Twitch Clips Compilation 28.10.21 - Grusel-Spezial! (CDaqEyn4Oso, 2021-10-30, video)
+## Twitch Clips Compilation 28.10.21 - Grusel-Spezial! (CDaqEyn4Oso, hochgeladen 2021-10-30, video)
 https://youtu.be/CDaqEyn4Oso
 Kurzinhalt: Grusel-Clips (teils aus dem Stream von slavikjunge685): Frage an einen Feuerwehrmann, nächtliche Altstadt von Vilnius mit dunkler Einfahrt, Ausrutscher, verschlossener Weg, Szenen aus dem Geisterhaus Geiselwind.
 - [Person] Beschreibung – Clipquelle twitch.tv/slavikjunge685 (Streamer-Kollege; im Spiel nur Parodiename).
@@ -110,7 +110,7 @@ Kurzinhalt: Grusel-Clips (teils aus dem Stream von slavikjunge685): Frage an ein
 - [Gag] 3:51 – Im Dunkeln vor einem verschlossenen Durchgang sagt Adam selbst voraus: „Es kommt jetzt dann gleich irgendjemand, der sagt dann, was wollen Sie hier?“ Im selben Moment steht jemand da, und Adam erschrickt: „Oh Gott, oh Gott, oh Gott! Wo kommen Sie denn her?“
 - [Idee] Grusel-Level/Nachtfahrt mit „huhu huhu“-Geisterruf als Durchsage; Frage an NPC-Feuerwehrmann zur „spontanen menschlichen Selbstentzündung“ als Chatzeile.
 
-## Ich erschrecke Leute im Geisterhaus im Freizeit-Land Geiselwind (bYba-jXPI6Q, 2021-11-03, video)
+## Ich erschrecke Leute im Geisterhaus im Freizeit-Land Geiselwind (bYba-jXPI6Q, Stream 2019-10-31, hochgeladen 2021-11-03, video)
 https://youtu.be/bYba-jXPI6Q
 Kurzinhalt: Adam darf im Livestream im Horror-Lazarett des Freizeit-Land Geiselwind (Bayern) als Live-Erschrecker arbeiten; Mitarbeiterin Tina („Frau Doktor Lehmann“) erklärt den Job, schminkt ihn; danach Drachenhöhle und Riesenrutsche.
 - [Ort] 0:00 – Freizeit-Land Geiselwind (Nordbayern, „Bayerns größter Freizeitpark“, Familienunternehmen), Geisterhaus/„Horror-Lazarett“.
@@ -132,7 +132,7 @@ Kurzinhalt: Adam darf im Livestream im Horror-Lazarett des Freizeit-Land Geiselw
 - [Fakt] 15:13 – Verabschiedung: „das gruseln ist vorbei, folge mir auf twitch [twitter], um bei solchen erlebnissen live mit dabei zu sein“.
 - [Idee] Durchsage „Rutschen ist für einen Adam zu gefährlich!“; Minispiel „Vorhang aufreißen“ (Timing-Erschrecken); Freizeitpark als Weltort mit Riesenrutsche.
 
-## Twitch Clips Compilation 04.11.21 (002MtQmZ-yI, 2021-11-08, video)
+## Twitch Clips Compilation 04.11.21 (002MtQmZ-yI, Stream 2021-11-04, hochgeladen 2021-11-08, video)
 https://youtu.be/002MtQmZ-yI
 Kurzinhalt: Clip-Zusammenschnitt: Handstände, zu kleines T-Shirt, vor einer Burg Passanten um Hilfe beim Dreh bitten, Green-Screen-Dinosaurier, Rettich-Frage.
 - [Gag] 0:08 – Adam kommt allein nicht hoch, „weil ich ein Fettklops geworden bin“, und will angestupst werden. Zum Vorschlag, ins Fitnessstudio zu gehen (verhört als „mit Quid“, offenbar McFit), sagt er: „Das ist immer die Frankfurter Antwort. Auf die Hälfte aller Probleme.“
@@ -145,7 +145,7 @@ Kurzinhalt: Clip-Zusammenschnitt: Handstände, zu kleines T-Shirt, vor einer Bur
 - [Gag] 4:14–4:29 – Aufnahmeprüfung für Shirley: „Bevor du bei Adam mitlaufen darfst, hast du dir schon mal einen Rettich betrachtet?“ Rückfrage: „Jetzt genau studiert? In der Hand gehalten?“ … „Oder einfach nur gesehen im Supermarkt?“ (Rettich taucht auch im Bilbao-Video bei 5:59 auf – möglicher Running Gag).
 - [Idee] Chatzeile „Hallo, wir sind das Internet.“; Weltobjekt Rettich als Sammelobjekt.
 
-## Ladesäule verarscht - ich schließe alles mögliche an (AtFxou5CdVY, 2021-11-11, video)
+## Ladesäule verarscht - ich schließe alles mögliche an (AtFxou5CdVY, Stream 2021-04-29, hochgeladen 2021-11-11, video)
 https://youtu.be/AtFxou5CdVY
 Kurzinhalt: Stream aus dem Lockdown: Adam testet, welche Haushaltsgeräte man an eine normale Ladesäule anschließen kann (Laptop, Popcornmaschine, Staubsauger).
 - [Tesla]/[Gag] 0:00 – „was für haushaltsgeräte kann man eigentlich an eine ganz normale ladesäule anschließen?“
@@ -157,7 +157,7 @@ Kurzinhalt: Stream aus dem Lockdown: Adam testet, welche Haushaltsgeräte man an
 - [Gag] 2:51 – Verabschiedungsformel „Danke an jeden, der folgt.“
 - [Idee] Spielmechanik „Ladesäulen-Steckdose“: an der Ladesäule Popcorn machen oder staubsaugen als Bonus; Durchsage „Ich fühl mich hier wie zu Hause.“
 
-## Das sind meine Livestreams - der Trailer (Yvqz_c9Wwtg, 2021-11-14, video)
+## Das sind meine Livestreams - der Trailer (Yvqz_c9Wwtg, hochgeladen 2021-11-14, video)
 https://youtu.be/Yvqz_c9Wwtg
 Kurzinhalt: Werbe-Trailer (z. B. für Kinowerbung) über Adams Livestreams: seit über sechs Jahren in Städten, auf Festivals, Messen, mit dem fernsteuerbaren Streaming-Tesla; Zitate von Zuschauern.
 - [Fakt] 0:00 – Adam streamt (Stand Nov. 2021) „seit über sechs jahren“ in Städten, auf Festivals, Messen und unterwegs.
@@ -171,7 +171,7 @@ Kurzinhalt: Werbe-Trailer (z. B. für Kinowerbung) über Adams Livestreams: seit
 - [Gag] 2:30 – Schluss: „wir sind ja hier wie zuhause leute, danke an jeden“.
 - [Idee] Ladebildschirm-Text „Seriöses Sightseeing bis kranke Experimente“.
 
-## Ich wurde vom Weihnachtsmarkt geworfen (QmZOviWJh8k, 2021-12-14, video)
+## Ich wurde vom Weihnachtsmarkt geworfen (QmZOviWJh8k, Stream 2021-12-02, hochgeladen 2021-12-14, video)
 https://youtu.be/QmZOviWJh8k
 Kurzinhalt: Security und Stadtpolizei verweisen Adam vom Weihnachtsmarkt Fulda, weil er sich selbst filmt; Diskussion über Datenschutz und „professionelles Equipment“.
 - [Ort] 0:00 – Weihnachtsmarkt Fulda (Hessen), Innenstadt, Buden auf öffentlichem Platz ohne Zaun.
@@ -184,7 +184,7 @@ Kurzinhalt: Security und Stadtpolizei verweisen Adam vom Weihnachtsmarkt Fulda, 
 - [Gag] 3:39 – Fazit ironisch: Fulda „wirklich der schönste Weihnachtsmarkt EU-West“; er werde bald wieder dort Glühwein trinken, „ist ja nicht verboten“.
 - [Idee] Weltobjekt Weihnachtsmarkt-Level mit Security, die Adam wegen Gimbal rauswirft; Chat-Mechanik „Zuschauer durchsuchen die Website“.
 
-## Wendung nach Rausschmiss vom Weihnachtsmarkt (YarNwfndf4Y, 2021-12-18, video)
+## Wendung nach Rausschmiss vom Weihnachtsmarkt (YarNwfndf4Y, Stream 2021-12-16, hochgeladen 2021-12-18, video)
 https://youtu.be/YarNwfndf4Y
 Kurzinhalt: Nach Bericht der Fuldaer Zeitung entschuldigt sich die Stadt Fulda bei Adam und lädt ihn zu einem Glühwein ein; Stream mit dem Stadtmarketing, Probe einer ultrascharfen Spezialität („Kehlenschneider“).
 - [Ort] 0:00 – Weihnachtsmarkt Fulda, Fortsetzung des Rauswurfs.
@@ -198,7 +198,7 @@ Kurzinhalt: Nach Bericht der Fuldaer Zeitung entschuldigt sich die Stadt Fulda b
 - [Fakt] 3:18 – Ankündigung: USA ab dem 28. Dezember jeden Tag live, danach zurück durch deutsche Märkte und schönste Gegenden.
 - [Idee] Durchsage „Eine gezielte Aktion, um mich dauerhaft auszuschalten!“ bei scharfem Essen; Weltobjekt Glühweinstand mit „Kehlenschneider“-Power-up.
 
-## Twitch Clips Compilation Folge 6 - von Lecker bis Aua (w-RJzKA3xv0, 2021-12-21, video)
+## Twitch Clips Compilation Folge 6 - von Lecker bis Aua (w-RJzKA3xv0, hochgeladen 2021-12-21, video)
 https://youtu.be/w-RJzKA3xv0
 Kurzinhalt: Clip-Zusammenschnitt: Adam spielt Pizza-/Suppen-Verkoster mit „neu eröffnetem Restaurant“ in Bayern, erster Schnee, Spenden-Dank, kopfstehendes Bild, Ausrutscher auf der Treppe.
 - [Gag] 0:00–1:25 – Adam bietet Passanten Proben an: „ich habe ein restaurant eröffnet“, Pizza „frisch vom pizzakoch“, eine komplette kostet „zwei euro, heute eröffnungsangebot“ (0:25); „wir wollen in bayern neue wege erschließen“; Fantasiefirma, offenbar „Alles frisch GmbH und Co. KG“ (0:36); Suppen zum Probieren „da wo das licht brennt“ (1:17).
@@ -212,7 +212,7 @@ Kurzinhalt: Clip-Zusammenschnitt: Adam spielt Pizza-/Suppen-Verkoster mit „neu
 - [Gag] 3:54–4:22 – Ausrutscher-Clip (wie Grusel-Spezial): „gott im himmel ... ich bin hier so abgerutscht, meine fresse“; Treppen runter, Treppen hoch.
 - [Idee] Spielmechanik „Pop-up-Restaurant“: Adam verkauft Proben an NPCs für 2 Euro „Eröffnungsangebot“; Chatzeile „Monitor drehen!“.
 
-## Im Flieger auf dem Weg in die USA - die US-Westküstentour hat begonnen (CDrbG6bQLfc, 2022-01-01, video)
+## Im Flieger auf dem Weg in die USA - die US-Westküstentour hat begonnen (CDrbG6bQLfc, Stream 2021-12-27, hochgeladen 2022-01-01, video)
 https://youtu.be/CDrbG6bQLfc
 Kurzinhalt: Adam streamt aus dem Flugzeug auf dem Weg in die USA zur Westküstentour; Flugkarte, Entertainment-System, Farbspiel am Himmel.
 - [Ort] 0:00 – Livestream aus dem Flugzeug auf dem Weg in die USA (Westküste); ab dann täglich jeden Abend Streams.
@@ -224,7 +224,7 @@ Kurzinhalt: Adam streamt aus dem Flugzeug auf dem Weg in die USA zur Westküsten
 - [Fakt] 2:01 – Verabschiedung „wir sehen uns morgen wieder“.
 - [Idee] Bonuslevel „Stream aus dem Flieger“ mit Außentemperatur-Anzeige −62 °C; Chat-Titel „Live-Stream-Pionier“.
 
-## Ich streue Salz im Schnee-Chaos von Seattle - US-Westküstentour (Tag 1) (5ByMA-cwhyk, 2022-01-12, video)
+## Ich streue Salz im Schnee-Chaos von Seattle - US-Westküstentour (Tag 1) (5ByMA-cwhyk, Stream 2021-12-28, hochgeladen 2022-01-12, video)
 https://youtu.be/5ByMA-cwhyk
 Kurzinhalt: Tag 1 der US-Westküstentour im verschneiten, weitgehend geschlossenen Seattle: Monorail, Shoppingcenter mit „Deutsch-Winterfest“, legendärer Spielplatz (Teletubbie-Land), McDonald's mit Gratis-Salz, das Adam draußen streut, Amazon Go geschlossen, Gum Wall am Pike Place Market.
 - [Ort] 0:00 – Seattle (USA), „arschkalt, verschneit“; Schneechaos, Läden einfach zu ohne Schild („servicelandamerika“), Autos kommen nicht vom Fleck.
@@ -245,7 +245,7 @@ Kurzinhalt: Tag 1 der US-Westküstentour im verschneiten, weitgehend geschlossen
 - [Ort] 16:09 – Public Market / Farmers Market (Pike Place), Leute tragen Masken.
 - [Idee] Spielmechanik „Salz streuen“: Adam streut Parkplätze für Bonuspunkte; Weltobjekt Monorail mit nur einem fahrenden Zug; Brunnen-Rubrik-Alternative „Kaugummiwand“.
 
-## Ich kämpfe für den Sieg - diesen Donnerstag ist es wieder soweit (pdYIRI0_Klg, 2022-01-18, video)
+## Ich kämpfe für den Sieg - diesen Donnerstag ist es wieder soweit (pdYIRI0_Klg, hochgeladen 2022-01-18, video)
 https://youtu.be/pdYIRI0_Klg
 Kurzinhalt: 31-Sekunden-Trailer im Kampfsport-Pathos für ein Minispiel-Duell (Folge 5) am Donnerstag, 18 Uhr.
 - [Fakt] 0:00 – „seit fünf jahren biete ich gegnern immer wieder die möglichkeit, mich zu besiegen“.
@@ -255,7 +255,7 @@ Kurzinhalt: 31-Sekunden-Trailer im Kampfsport-Pathos für ein Minispiel-Duell (F
 - [Fakt] Beschreibung – Adam „frisch aus den USA zurückgekommen“.
 - [Idee] Durchsage im Boxkampf-Ton „Wer will es jetzt noch gegen mich aufnehmen?“ vor Rennstart; Minispiel-Duell gegen Walte.
 
-## Diebstahl probieren im autonomen Amazon Go und Space Needle besuchen (HbYc0dIOaOU, 2022-02-04, video)
+## Diebstahl probieren im autonomen Amazon Go und Space Needle besuchen (HbYc0dIOaOU, Stream 2021-12-29, hochgeladen 2022-02-04, video)
 https://youtu.be/HbYc0dIOaOU
 Kurzinhalt: Seattle, weiterhin Schneechaos: Adam testet, ob der autonome Amazon-Go-Laden einen „Diebstahl“ (Schokotafel in der Hand versteckt) bemerkt; danach Space Needle mit Blick auf Mount Rainier und eine Rückwärtsfahr-Szene.
 - [Ort] 0:00 – Seattle, „es gibt immer noch kein streusalz“.
@@ -273,10 +273,10 @@ Kurzinhalt: Seattle, weiterhin Schneechaos: Adam testet, ob der autonome Amazon-
 - [Fakt] 6:01 – Hinweis auf Fulda-Episode im Chat.
 - [Idee] Spielobjekt „autonomer Supermarkt“, der jeden Diebstahl mit 1,19 $ berechnet; Durchsage „Hallo, ich melde mich aus der Gegenwart“.
 
-## Aus Los Angeles ins Fernsehen (mTH8ElEvwgc, 2022-02-11, video)
+## Aus Los Angeles ins Fernsehen (mTH8ElEvwgc, Stream 2022-01-09, hochgeladen 2022-02-11, video)
 https://youtu.be/mTH8ElEvwgc
-Kurzinhalt: Livestream vor dem SoFi Stadium in Los Angeles wenige Stunden vor dem Super Bowl; Adam wird mit Hilfe des Chats zum „größten NFL-Fan“, baut sein Twitter-Profil um und landet mit einem Tweet in der TV-Übertragung.
-- [Ort] 0:08 – Los Angeles, SoFi Stadium, Super-Bowl-Tag; erstes Mal so nah an einem NFL-Stadion am Spieltag.
+Kurzinhalt: Livestream vor dem SoFi Stadium in Los Angeles wenige Stunden vor einem NFL-Spiel (der Super Bowl fand dort erst im Februar 2022 statt); Adam wird mit Hilfe des Chats zum „größten NFL-Fan“, baut sein Twitter-Profil um und landet mit einem Tweet in der TV-Übertragung.
+- [Ort] 0:08 – Los Angeles, SoFi Stadium (dort, wo auch „der super bowl finale stattfindet“), am Tag eines NFL-Spiels; erstes Mal so nah an einem NFL-Stadion am Spieltag.
 - [Gag] 0:00 – „wie schnell schafft man es eigentlich ins fernsehen, wenn man bereit ist, eine identität zu ändern und jede sportliche fairness außer acht lässt?“
 - [Ort] 0:57 – Tailgate-Partys vor dem Stadion; Adam imitiert Gesten und Tänze der Fans (1:13).
 - [Fakt] 1:49 – Früher war Adam „ganz nahe“ an einer Sky-Schalte vor dem Dortmunder Stadion; Anspielung „diesmal ist ja kein großbrand vor ort“.
@@ -288,7 +288,7 @@ Kurzinhalt: Livestream vor dem SoFi Stadium in Los Angeles wenige Stunden vor de
 - [Fakt] 5:28 – Ankündigung: bald noch ein weiteres TV-Format mit Adam.
 - [Idee] Spielmechanik „TV-Crash“: Chat-Tweet erscheint als Bauchbinde im Fernsehen; Durchsage „Ich hab mir endlich den Traum erfüllt!“.
 
-## Schwein geritten und ältesten Starbucks der Welt besucht am Pike Place Market am letzten Seattle-Tag (qXsr0KcTiqU, 2022-02-23, video)
+## Schwein geritten und ältesten Starbucks der Welt besucht am Pike Place Market am letzten Seattle-Tag (qXsr0KcTiqU, Stream 2021-12-30, hochgeladen 2022-02-23, video)
 https://youtu.be/qXsr0KcTiqU
 Kurzinhalt: Letzter Seattle-Tag im Schnee: Uber zum Pike Place Market, alte McDonald's-Äpfel, Souvenirpreise, Riesenrad, Schokoladenladen, Bronze-Schwein Rachel, Rubbellos, ältester Starbucks, heißer Apfelsaft.
 - [Gag] 0:00 – Begrüßung „liebe partypeople, willkommen aus seattle“ (auch Tag 1, 16:01 „party people“) – wiederkehrende Begrüßung.
@@ -307,7 +307,7 @@ Kurzinhalt: Letzter Seattle-Tag im Schnee: Uber zum Pike Place Market, alte McDo
 - [Fakt] 10:19 – Adam trinkt heißen Apfelsaft (Cider), „sehr lecker“.
 - [Idee] Weltobjekt Bronze-Schwein zum Reiten (Bonus-Sprung); Sammelobjekt „3 Tage alte Apfelstücke – Geschenk des Chats“.
 
-## Automaten-Center zieht mich durch den Kakao und spuckt auf meine Community in Seattle (AeJpgWJwzJk, 2022-02-27, video)
+## Automaten-Center zieht mich durch den Kakao und spuckt auf meine Community in Seattle (AeJpgWJwzJk, Stream 2021-12-30, hochgeladen 2022-02-27, video)
 https://youtu.be/AeJpgWJwzJk
 Kurzinhalt: Arcade-/Automatencenter am Pike Place Market bei „Schneekatastrophe“ (2 cm Schnee): Fotoautomat ohne Kartenzahlung, Wahrsage-Automat, Adams Vortrag über US-Badezimmer, Pacman und Rentier-Schießen, Reinigungskraft erschreckt, Dollar geschluckt.
 - [Fakt] Beschreibung – In Seattle sagt man bei 2 cm Schnee „Schneekatastrophe“.
@@ -324,7 +324,7 @@ Kurzinhalt: Arcade-/Automatencenter am Pike Place Market bei „Schneekatastroph
 - [Mechanik] 8:41–8:55 – Automat hat einen Dollar „geklaut“; „dieses format geht ja auch ein bisschen darum, dass wir solche sachen aufdecken“.
 - [Idee] Durchsage-Rubrik „Probleme amerikanischer Badezimmer“ (Platz 1 bis 4); Wahrsage-Automat als Weltobjekt mit Zufallssprüchen.
 
-## Influencer extrem: Selfie-Museum in Seattle besucht (tzqvhAvMlH4, 2022-03-22, video)
+## Influencer extrem: Selfie-Museum in Seattle besucht (tzqvhAvMlH4, Stream 2021-12-30, hochgeladen 2022-03-22, video)
 https://youtu.be/tzqvhAvMlH4
 Kurzinhalt: Letzter Seattle-Tag: Adam besucht das (wegen Schnee offene) Selfie-Museum, posiert in Waschmaschine und Badewanne, dreht Fake-Werbeclips und eine Studio-Ankündigung, danach eine peinliche Fahrt mit einem fremden Verkehrsmittel und Blick auf King Street Station.
 - [Ort] 0:00 – Selfie-Museum Seattle, Eintritt 29 Dollar, „Influencer-Bonus“ 3 Dollar Rabatt, wenn man Namen nennt (0:06); Adam bleibt lieber „werbefrei“.
@@ -341,7 +341,7 @@ Kurzinhalt: Letzter Seattle-Tag: Adam besucht das (wegen Schnee offene) Selfie-M
 - [Ort] 9:14 – King Street Station mit quadratischem Uhrenturm („wie Big Ben“).
 - [Idee] Weltobjekt „Bananen-Studio“ als Basis/Garage; Durchsage „Adam will und kann nicht normal sein“; Telefon-Gag mit fiktivem Gesprächspartner bei Stau.
 
-## Stress mit Restaurantbesitzer! Fernseher im Schaufenster gehackt (80jJ5wVKZ_c, 2022-03-25, video)
+## Stress mit Restaurantbesitzer! Fernseher im Schaufenster gehackt (80jJ5wVKZ_c, Stream 2022-03-17, hochgeladen 2022-03-25, video)
 https://youtu.be/80jJ5wVKZ_c
 Kurzinhalt: In Bad Homburg manipuliert Adam mit einer Universal-Fernbedienung Schaufenster-Fernseher (Elektromarkt, Restaurant), spiegelt seinen Stream samt Chat darauf und blendet „Bad Homburg sucks“ ein; Ärger mit einem Restaurantbesitzer.
 - [Ort] 0:16 – Bad Homburg (Hessen): moderner Bahnhof ohne Schließfächer (0:24), „sehr edel“, sauber „wie ein Freizeitpark“, Adam vermutet dort reiche Banker aus Frankfurt und fragt: „Gibt es Jugendliche in Bad Homburg?“ (0:57).
@@ -365,7 +365,7 @@ Kurzinhalt: In Bad Homburg manipuliert Adam mit einer Universal-Fernbedienung Sc
 - [Fakt] Beschreibung – Schnitt: shocki5 (Instagram).
 - [Idee] Spielmechanik „Schaufenster-TV hacken“: Chat erscheint auf Fernsehern am Straßenrand; Durchsage „An die Polizei: Ich mache nur Spaß!“.
 
-## Am Pier San Francisco ist das Leben eine Wundertüte (DveQdqttqB8, 2022-04-11, video)
+## Am Pier San Francisco ist das Leben eine Wundertüte (DveQdqttqB8, Stream 2022-01-01, hochgeladen 2022-04-11, video)
 https://youtu.be/DveQdqttqB8
 Kurzinhalt: Erster Tag San Francisco: Versuch, in die Twitch-Zentrale zu kommen, Cable Car mit Ticketkarte, Einkaufszentrum mit runden Rolltreppen, Aqua-Massage-Spa am Pier 39, Kopfhörer im Gully versenkt, Scam-Automat am Pier.
 - [Ort] 0:00 – San Francisco, kein Schnee mehr (Kontrast zu Seattle).
@@ -390,7 +390,7 @@ Kurzinhalt: Erster Tag San Francisco: Versuch, in die Twitch-Zentrale zu kommen,
 - [Fakt] 19:52 – Verabschiedung „macht's gut“; „der erste tag san francisco endet mit reichlich scam-bedrohung“.
 - [Idee] Weltobjekt runde Rolltreppe; Aqua-Massage als Energie-Aufladestation für Adam („Ich bin neu geboren!“).
 
-## San Francisco - Mein Tag im Disney Museum, Painted Ladies, Drehort von Full House u.v.m. (pyNlLqulXNk, 2022-04-12, video)
+## San Francisco - Mein Tag im Disney Museum, Painted Ladies, Drehort von Full House u.v.m. (pyNlLqulXNk, Stream 2022-01-02, hochgeladen 2022-04-12, video)
 https://youtu.be/pyNlLqulXNk
 Kurzinhalt: Sightseeing-Tag in San Francisco: Chinatown, erste chinesische Kirche der USA, Lombard Street, Painted Ladies am Alamo Square, Full-House-Haus, Walt Disney Family Museum, Tierfriedhof, Golden Gate Bridge.
 - [Fakt] Beschreibung – Adam nennt seinen Kanal selbstironisch „diesen unseriösen Tourismus-Kanal“; „übliche Prise Unangenehmheit“.
@@ -412,7 +412,7 @@ Kurzinhalt: Sightseeing-Tag in San Francisco: Chinatown, erste chinesische Kirch
 - [Fakt] 19:41 – Abschluss „lieben dank fürs dabei sein, bis dann“.
 - [Idee] Weltobjekt Feuermelder, den man (nicht) auslösen kann; Level „San Francisco“ mit Lombard-Street-Serpentinen und Golden Gate Bridge.
 
-## Automat schluckt 2 mal meine Pizza! Pizza, Salat & Kuchen aus dem Automaten? (tuHA0o8rMTY, 2022-04-14, video)
+## Automat schluckt 2 mal meine Pizza! Pizza, Salat & Kuchen aus dem Automaten? (tuHA0o8rMTY, Stream 2022-04-12, hochgeladen 2022-04-14, video)
 https://youtu.be/tuHA0o8rMTY
 Kurzinhalt: Erster Tag der Alpentour (noch auf der Hinfahrt): Automaten-Center im Freiburger Hauptbahnhof; Pizzaautomat schluckt zweimal die Pizza, Salatautomat, 21/22-Euro-Käsekuchen, Kuckucksuhr, „Millionster Kunde“-Aktion mit Resten; Besuch von Knossi im Stream.
 - [Ort] 0:08 – Alpentour, Hinfahrt; Freiburg im Breisgau, Automaten-Center im Bahnhof.
@@ -439,7 +439,7 @@ Kurzinhalt: Erster Tag der Alpentour (noch auf der Hinfahrt): Automaten-Center i
 - [Fakt] 24:13 – Verabschiedung „danke fürs zuschauen, bis morgen, da sind wir dann richtig offiziell in den alpen“.
 - [Idee] Weltobjekt Pizzaautomat, der jede zweite Pizza schluckt; Aktion „Sie sind der millionste Kunde!“ als Durchsage; Sammel-Item Kuckucksuhr; Käsekuchen für 21 Euro als teuerstes Power-up.
 
-## Ein Tag in Zürich! Cynthia zeigt uns ihre Heimat! (O5l2BqdxN4k, 2022-04-16, video)
+## Ein Tag in Zürich! Cynthia zeigt uns ihre Heimat! (O5l2BqdxN4k, Stream 2022-04-13, hochgeladen 2022-04-16, video)
 https://youtu.be/O5l2BqdxN4k
 Kurzinhalt: Tag 2 der Alpentour in Zürich bei Badewetter: Altstadtgassen, Müllsack-Kuriositäten, Briefmarkenladen, Grossmünster, mit Rosen gefüllte Brunnen, Streaming-Tesla im Parkhaus, Opernhaus, Essen, Anstarr-Challenge; Begleiterin Cynthia (Zürcherin, kennt das Format seit vier Jahren).
 - [Ort] 0:01 – Zürich (Schweiz), „im prinzip badewetter“; Adam ist das erste Mal in Zürich (0:51).
@@ -474,7 +474,7 @@ Kurzinhalt: Tag 2 der Alpentour in Zürich bei Badewetter: Altstadtgassen, Müll
 - [Fakt] 23:06 – Verabschiedung: „danke dir fürs dabeisein, fürs lustig sein ... macht's gut und gute nacht“.
 - [Idee] Brunnen-Rubrik „Rosenbrunnen Zürich“ (Brunnen voller Rosen, „ihr habt zu viel Geld!“); Minispiel Anstarr-Challenge; Durchsage „Ich entschuldige mich in aller Ausführlichkeit als Deutscher.“
 
-## Bootstour zum größten Wasserfall in Europa! (WR8rOduG4tA, 2022-04-19, video)
+## Bootstour zum größten Wasserfall in Europa! (WR8rOduG4tA, Stream 2022-04-14, hochgeladen 2022-04-19, video)
 https://youtu.be/WR8rOduG4tA
 Kurzinhalt: Alpentour am Rheinfall bei Schaffhausen (Schweiz): Bootsfahrt zum Rheinfelsen mitten im Wasserfall, Dreh eines Fake-Schlager-Musikvideos, Holzkuh bestiegen, Slush-Kauf; Adam hängt an Sätze ein schweizerisches „-li“.
 - [Ort] 0:50 – Rheinfall, Schaffhausen, „größter Wasserfall Europas“; Adam dachte, er sei größer.
@@ -500,7 +500,7 @@ Kurzinhalt: Alpentour am Rheinfall bei Schaffhausen (Schweiz): Bootsfahrt zum Rh
 - [Gag] 13:53–14:24 – Adam bestellt einen „frischen Smoothie“, bekommt aber einen Slush angeboten und will sich drücken: „Okay, dann komm ich morgen noch mal wieder.“ Der Chat gibt den Kaufbefehl („Kaufen, kaufen, kaufen“), also: „Ach, dann nehm ich doch noch einen.“ Er probiert und beschließt: „Sehen Sie es als gekauft an.“
 - [Idee] Weltobjekt Holzkuh zum Besteigen; Schweiz-Level mit „-li“-Durchsagen („Grüezi-li!“); Rheinfall als Brunnen-Rubrik-Sonderfolge „größter Brunnen Europas“.
 
-## Sommerrodelbahn fahren mit dem Stream! (3-VHUGBulVs, 2022-04-23, video)
+## Sommerrodelbahn fahren mit dem Stream! (3-VHUGBulVs, Stream 2022-04-15, hochgeladen 2022-04-23, video)
 https://youtu.be/3-VHUGBulVs
 Kurzinhalt: Tag 4 der Alpentour am Karfreitag in Romanshorn (Bodensee, Schweiz): Gespräche mit Jugendlichen (Skateboard, Schweizerdeutsch, Kühe am Hang), illegaler Kurzbesuch auf einem Schiff, Schweizer Bahn, Lotto, Bahnschranke; danach Sommerrodelbahn am Kronberg (1663 m) und Dreh für das Fake-Schlagervideo „Palmen in der Schweiz“.
 - [Ort] 0:08 – Romanshorn (Thurgau, am Bodensee), Karfreitag, „ein bisschen andächtiger“; Riesenrad.
@@ -534,7 +534,7 @@ Kurzinhalt: Tag 4 der Alpentour am Karfreitag in Romanshorn (Bodensee, Schweiz):
 - [Fakt] 2:07 – Eine politische Bemerkung gegenüber Jugendlichen. [kein Gag: Politik]
 - [Idee] Durchsage „Sorry, ich bin Deutscher und kenne die Verkehrsregeln nicht!“; Rodelbahn-Minilevel; Schlagersingle „Palmen in der Schweiz“ als Radio im Spiel (eigene Melodie, kein Fremdtext); Kuh-Tauschhandel Flachland gegen Berg.
 
-## Illegale Bimmelbahnfahrt geht schief / Adam am Ballermann (umCEly-B8Qg, 2022-05-10, video)
+## Illegale Bimmelbahnfahrt geht schief / Adam am Ballermann (umCEly-B8Qg, Stream 2022-05-08, hochgeladen 2022-05-10, video)
 https://youtu.be/umCEly-B8Qg
 Kurzinhalt: Mallorca, Ballermann/Megapark am Muttertag: Adam interviewt Partyurlauber, Animateure und Verkäufer, wünscht allen „alles Gute zum Muttertag“, versucht „illegal“ mit der Bimmelbahn zu fahren (die kostenlos ist), trifft Veganer-Startup und Tattoo-Träger.
 - [Ort] 0:00 – Mallorca, Ballermann, Megapark; „stressige tage momentan auf mallorca“.
@@ -569,7 +569,7 @@ Kurzinhalt: Mallorca, Ballermann/Megapark am Muttertag: Adam interviewt Partyurl
 - [Fakt] 20:03 – Verabschiedung „vielen dank leute, danke für die unterstützung ... spätestens morgen wieder“.
 - [Idee] Durchsage „Alles Gute zum Muttertag!“ an jeden NPC; „Karla Kolumna, rasende Reporterin“ als Ansagerin-Rolle von Karla; Bimmelbahn, die man „illegal“ benutzt, obwohl sie gratis ist.
 
-## Ich möchte einen neuen Ball! Minigolf mit Knossi & Lia (bGovAwsaO2g, 2022-05-18, video)
+## Ich möchte einen neuen Ball! Minigolf mit Knossi & Lia (bGovAwsaO2g, Stream 2022-05-09, hochgeladen 2022-05-18, video)
 https://youtu.be/bGovAwsaO2g
 Kurzinhalt: Mallorca, Platja de Palma: Adam mit Streamer-Kollege Knossi und dessen Partnerin Lia beim Strandhandel (Sonnenbrillen, Ketten) und beim Minigolf; Adam spielt schlecht, will einen neuen Ball, Cola-Panne, Fake-Sportkommentar.
 - [Person] Beschreibung – Knossi und Lia (Knossis Frau/Partnerin) – Streamer-Kollege, im Spiel nur Parodienamen.
@@ -595,7 +595,7 @@ Kurzinhalt: Mallorca, Platja de Palma: Adam mit Streamer-Kollege Knossi und dess
 - [Fakt] 21:04 – Verabschiedung: „das wichtigste war doch, dass wir hier zusammen auf mallorca sind ... mach's gut, ciao“.
 - [Idee] Minigolf-Minispiel mit Ballwechsel-Option („Ich will einen neuen Ball!“); Kommentatorstimme „Comeback-Versuch für Adam“; Titel „Mr. Bean aus Deutschland“ als Achievement.
 
-## Warum hat das Ding keinen Not-Aus Schalter?! Besieg Adam (Folge 5) (-tzWnhMyZVI, 2022-05-24, video)
+## Warum hat das Ding keinen Not-Aus Schalter?! Besieg Adam (Folge 5) (-tzWnhMyZVI, Stream 2022-01-20, hochgeladen 2022-05-24, video)
 https://youtu.be/-tzWnhMyZVI
 Kurzinhalt: Format „Besieg Adam“, Folge 5 (Stream vom 20.01.2022) gegen Malte, gespielt in der Spielhalle Buddy Bash: Minispiele wie Länder nach Einwohnerzahl sortieren, Fahrrad ohne Sattel und Bremse, Wurf-/Zielspiele, Figur-Puzzle; Chatabstimmung.
 - [Person] Beschreibung – Gegner: Malte (Wiki-Seite „20.01.2022 Besieg Adam – Gegner: Malte“ auf skylinetv.live/wiki) – bestätigt: „Walte“ = Malte, vgl. Trailer pdYIRI0_Klg („diesmal gegen wald[e]“).
@@ -615,7 +615,7 @@ Kurzinhalt: Format „Besieg Adam“, Folge 5 (Stream vom 20.01.2022) gegen Malt
 - [Fakt] 19:58 – Dank an den Chat für die Glückwünsche zum Sieg, gleich nach der Pokalübergabe.
 - [Idee] Minispiel-Turnier „Besieg Adam“ gegen „Walte“ als Bossrennen; Kuchendiagramm-Punkteanzeige.
 
-## Mein erstes mal Gleitschirmfliegen! Livestream aus luftiger Höhe (Bo4WxVjRkkI, 2022-05-29, video)
+## Mein erstes mal Gleitschirmfliegen! Livestream aus luftiger Höhe (Bo4WxVjRkkI, Stream 2022-04-21, hochgeladen 2022-05-29, video)
 https://youtu.be/Bo4WxVjRkkI
 Kurzinhalt: Adam fliegt im Livestream das erste Mal Tandem-Gleitschirm in den österreichischen Alpen mit Pilot Louis (Skilehrer); Ausblick auf Dachstein, Steiermark, Salzburg, Großglockner; Angst vor Übelkeit, Vitamin C.
 - [Ort] 0:09 – Mit der Gondel nach oben; Startplatz in Österreich, Landung im Großarltal (12:12), mit Blick Richtung Dachstein, Steiermark, Salzburg, Alpensüdseite, Italien/Slowenien; Großglockner als höchster Berg Österreichs (2:43–3:08).
@@ -636,7 +636,7 @@ Kurzinhalt: Adam fliegt im Livestream das erste Mal Tandem-Gleitschirm in den ö
 - [Fakt] 13:09–13:24 – Vertrauen zum Piloten wichtig, „coole socke“ statt strenger Typ.
 - [Idee] Durchsage im Flugbegleiter-Ton bei Ankunft am Ziel; Gleitschirm-Abkürzung über ein Alpental; Chatzeile „Adam hat die Gefahr heruntergespielt“ als Standard-Chatspruch.
 
-## 8 Meter Selfie Stick gebaut! Erster Praxis Test in Offenbach (it7nHO_a7oI, 2022-05-30, video)
+## 8 Meter Selfie Stick gebaut! Erster Praxis Test in Offenbach (it7nHO_a7oI, Stream 2022-05-26, hochgeladen 2022-05-30, video)
 https://youtu.be/it7nHO_a7oI
 Kurzinhalt: Adam läuft mit einem selbst gebauten, ca. 8 m langen Selfie-Stick (online mit eigener Perspektive) durch Offenbach am Main, an der Kunstakademie, am Kinderkarussell und über den Marktplatz; Passanten helfen beim Tragen.
 - [Ort] 1:37 – Offenbach am Main, Kunstakademie Offenbach; Marktplatz (6:15).
@@ -661,7 +661,7 @@ Kurzinhalt: Adam läuft mit einem selbst gebauten, ca. 8 m langen Selfie-Stick (
 - [Fakt] 12:36 – Dank an Kameramann Jakuno und an Ice Dragon (offenbar; Whisper „IC“), der im Ohr war; Adam: „Ich schreie durch Offenbach, weil ich kein Mikro mehr dabei habe.“.
 - [Idee] Spielobjekt „8-Meter-Selfie-Stick“, der seitlich Passanten/Laternen streift (Hindernis- und Kamerazoom-Mechanik); Durchsage „Ich habe den Drehpunkt gefunden!“.
 
-## Wilder Stream auf der Kieler Woche! Interviews, Feuerwerk, Drohnen & Lasershow (K77rctUePKQ, 2022-06-30, video)
+## Wilder Stream auf der Kieler Woche! Interviews, Feuerwerk, Drohnen & Lasershow (K77rctUePKQ, Stream 2022-06-26, hochgeladen 2022-06-30, video)
 https://youtu.be/K77rctUePKQ
 Kurzinhalt: Kieler Woche 2022: Adam interviewt Festivalbesucher (Bodycount-Frage, Boxautomat, Austauschschüler aus Seattle, religiöser Prediger, Jugendliche, die ihn von TikTok und als „der von Knossi“ kennen), sucht den Offenen Kanal Kiel und filmt Feuerwerk, Laser- und Drohnenshow um 23 Uhr.
 - [Ort] 0:21 – Kieler Woche, Kiel; um 23 Uhr gleichzeitig Feuerwerk, Lasershow und Drohnenshow.
@@ -693,7 +693,7 @@ Kurzinhalt: Kieler Woche 2022: Adam interviewt Festivalbesucher (Bodycount-Frage
 - [Gag] 18:09–18:18 – Zum Feuerwerk: „Junge, übertreib doch nicht deine Rolle als Pyrotechniker!“; „dieses feuerwerk wurde wirklich gesponsert“.
 - [Idee] Chatzeilen „Filmerei, Filmerei!“, „Moin“ als Norddeutsch-Gruß; Spielevent „Kieler Woche“ mit Feuerwerk + Drohnenshow; Boxautomat-Minispiel (immer 2600 Punkte).
 
-## Festival ohne Alkohol! Funktioniert das überhaupt? Besuch beim Natural High Festival (uVCZlG6ZH1w, 2022-07-15, video)
+## Festival ohne Alkohol! Funktioniert das überhaupt? Besuch beim Natural High Festival (uVCZlG6ZH1w, Stream 2021-08-21, hochgeladen 2022-07-15, video)
 https://youtu.be/uVCZlG6ZH1w
 Kurzinhalt: Adam besucht (Aufnahme aus dem Vorjahr) das alkohol- und drogenfreie Natural High Festival bei Berlin: Gründer Gideon erzählt die Entstehung, Massage-Station, alkoholfreie Drinks mit Farbwechsel-Gin, Powerbank-Verleih, Live-Malerin, veganes Essen mit Soja-Hummus.
 - [Gag] 0:00 – Begrüßung „Party People“ (wiederkehrend).
@@ -710,13 +710,13 @@ Kurzinhalt: Adam besucht (Aufnahme aus dem Vorjahr) das alkohol- und drogenfreie
 - [Fakt] 7:24 – 2022 fällt das Festival mit der TwitchCon zusammen, von der Adam live streamen wird.
 - [Idee] Weltobjekt „Farbwechsel-Gin“ (alkoholfreies Power-up, wechselt blau zu lila); Powerbank-Kiosk als Lade-Station für Adams Technik.
 
-## Was riecht hier denn so? Knossi zeigt uns seine 2. Heimat (Amsterdam) (UjbooTZ-VTk, 2022-07-21, video)
+## Was riecht hier denn so? Knossi zeigt uns seine 2. Heimat (Amsterdam) (UjbooTZ-VTk, Stream 2022-07-15/18, hochgeladen 2022-07-21, video)
 https://youtu.be/UjbooTZ-VTk
 Kurzinhalt: kein Transkript (laut Datei kein Transkript-Knopf). Laut Beschreibung erkundet Adam zusammen mit Knossi Amsterdam.
 - [Ort] Beschreibung – Amsterdam (Niederlande), „Knossis 2. Heimat“.
 - [Person] Beschreibung – Knossi (nur Parodiename); Kamera: Thomas Weberruß; Schnitt: shocki5.
 
-## Gute Stimmung & Nette Leute! Stream vom CSD in Hamburg (_kStNUwezjY, 2022-08-09, video)
+## Gute Stimmung & Nette Leute! Stream vom CSD in Hamburg (_kStNUwezjY, Stream 2022-08-06, hochgeladen 2022-08-09, video)
 https://youtu.be/_kStNUwezjY
 Kurzinhalt: Spontaner Stream vom CSD in Hamburg: Adam sammelt „Gratis-Umarmungen“, trifft Fans (viele kennen ihn als „den von Knossi“), Drohnen-Fachgespräch, Label-Gründerin, Kimchi, Pfandsammler, und endet mit einem Regenbogen über einem großen Brunnen („Schöner Brunnen“).
 - [Gag] 0:00 – Begrüßung „hallo Party People, geht's euch gut?“ (dreimal).
@@ -748,7 +748,7 @@ Kurzinhalt: Spontaner Stream vom CSD in Hamburg: Adam sammelt „Gratis-Umarmung
 - [Person] 21:05–21:14 – Dank an Kameramann Domse, an Ice Dragon (offenbar; Whisper „IC“) für Sprachstudio und Technik in der Regie, an „anonym“ für die Weiterentwicklung und an die Mods.
 - [Idee] BrunnenTV-Rubrik „Regenbogenbrunnen“ (25 m Fontäne mit Regenbogen, „Schöner Brunnen!“); Mechanik „Gratis-Umarmungen sammeln“; Chatzeile „Du bist der Typ von Knossi!“ (mit Parodienamen).
 
-## CSD Hamburg - Das Nacktexperiment! Wie reagieren die Leute auf splitternackte Dame? (RGOHCQ-RCEI, 2022-08-12, video)
+## CSD Hamburg - Das Nacktexperiment! Wie reagieren die Leute auf splitternackte Dame? (RGOHCQ-RCEI, Stream 2022-08-06, hochgeladen 2022-08-12, video)
 https://youtu.be/RGOHCQ-RCEI
 Kurzinhalt: VIP-Stream (nicht auf Twitch) vom CSD Hamburg mit Model Rike und Lars: Rike läuft nackt, mit Edding-Schriftzügen bemalt, durch die Menge; Gespräch über die Kink-Debatte, Plattformregeln für Erotik-Creator, Reaktionen der Leute. Inhalt größtenteils erwachsen/sexuell – nur neutral notiert.
 - [Mechanik] 0:03 / Beschreibung – VIP-Stream: Inhalte, die auf Twitch nicht erlaubt sind, laufen im kostenpflichtigen VIP-Bereich (skylinetv.live/vip); „wie gut, dass wir nicht auf twitch sind, denn hier dürfen wir werbung machen“ (4:27).
@@ -766,7 +766,7 @@ Kurzinhalt: VIP-Stream (nicht auf Twitch) vom CSD Hamburg mit Model Rike und Lar
 - [Fakt] 17:48 – „vielen dank fürs zuschauen ... jetzt müssen wir einen gang runterschalten“.
 - [Idee] (Nur als Mechanik-Info:) VIP-Bereich als „Bonus-Kanal“ im Spiel ohne Inhalte dieses Videos; Spruch „Ist das Kunst oder kann das weg?“ als neutrale Passanten-Reaktion.
 
-## Du bist doch der Typ von Knossi! Stream von der Gamescom 2022 (yx7f3nEqOGQ, 2022-08-30, video)
+## Du bist doch der Typ von Knossi! Stream von der Gamescom 2022 (yx7f3nEqOGQ, Stream 2022-08-25/26, hochgeladen 2022-08-30, video)
 https://youtu.be/yx7f3nEqOGQ
 Kurzinhalt: Adam streamt bei Hitze von der Gamescom 2022 in Köln: 360-Grad-Kamera auf Kettenfahrzeug, Begegnungen mit vielen Fans („der Typ von Knossi“), Cosplay, Merch-Händler, 40-Euro-Mystery-Box mit Figur, exotisches Getränk, 650-Euro-Mystery-Box, Autogrammwünsche.
 - [Ort] 0:00 – Gamescom 2022, Kölnmesse; große Hitze draußen; Hallen 4.0, 7.
@@ -796,7 +796,7 @@ Kurzinhalt: Adam streamt bei Hitze von der Gamescom 2022 in Köln: 360-Grad-Kame
 - [Fakt] 24:33–24:50 – Zwei Kameramänner im Team; Dank an Mods und Technik; „bis morgen“.
 - [Idee] Chatzeile „Du bist doch der Typ von Knossi!“ (Parodiename) mit Antwort „Ich bin der Typ von Monte“; Mystery-Box-Mechanik mit Quittung („Bewertungsbeleg“); Imkeranzug als Kostüm-Item.
 
-## Ausgesetzten Teddybär gerettet! Crumbacher Muschelfest & Flohmarkt Scam (a1zYg5zfzQ8, 2022-09-08, video)
+## Ausgesetzten Teddybär gerettet! Crumbacher Muschelfest & Flohmarkt Scam (a1zYg5zfzQ8, Stream 2022-09-04, hochgeladen 2022-09-08, video)
 https://youtu.be/a1zYg5zfzQ8
 Kurzinhalt: Adam besucht das Muschelfest in Fränkisch-Crumbach (Odenwald, Hessen): lange Schlange am einzigen Muschelstand, erste Muscheln seines Lebens (als Vegetarier), Fake-Presseschild, Flohmarkt mit Handeln (Riesenrad-Modell, Lego-Platten, Vasen, Flaschenpost), geschenkter/geretteter Teddybär.
 - [Gag] 0:00 – Begrüßung „hallo, herzlich willkommen, hier ist [SkylineTV LIVE]“ (Transkript: „kalender for life“; vgl. „Galater valive“ im CSD-Video und „ger TV live“ Kieler Woche – Adams Standardbegrüßung „Hier ist SkylineTV LIVE“).
@@ -824,7 +824,7 @@ Kurzinhalt: Adam besucht das Muschelfest in Fränkisch-Crumbach (Odenwald, Hesse
 - [Ort]/[Brunnen?] 25:40 – „der neptun, na klar – meine allgemeinbildung hätte mir das schon sagen können“ (Neptun-Figur, evtl. an einem Brunnen; im Transkript nicht eindeutig).
 - [Idee] Weltobjekt „Presse (Kategorie Streaming)“-Schild als Zugangspass; Flohmarkt-Minispiel mit Handeln; Plüsch-Teddy als Rettungs-Sammelobjekt (passt zu Plüschmann).
 
-## Cosplays, Lootboxen & Interviews! Besuch auf der Comic Con in Freiburg (WXz9liC7OtA, 2022-09-23, video)
+## Cosplays, Lootboxen & Interviews! Besuch auf der Comic Con in Freiburg (WXz9liC7OtA, Stream 2022-09-17, hochgeladen 2022-09-23, video)
 https://youtu.be/WXz9liC7OtA
 Kurzinhalt: Kleine Comic Con 2022 in Freiburg (Arena): Bastler mit ferngesteuertem Fahrzeug und FPV-Kamera, Knossi/Jens kurz dabei, Synchronsprecher, Comic-Sans-Brosche, Fan aus den frühen YouTube-Zeiten, Lose-Stand, Karikatur, 80-Euro-Lootbox.
 - [Ort] 0:00 – Freiburg, Arena (Hörfehler „Zigarina“), kleine Comic Con; „heute mal was ruhiges“.
@@ -852,7 +852,7 @@ Kurzinhalt: Kleine Comic Con 2022 in Freiburg (Arena): Bastler mit ferngesteuert
 - [Fakt] 23:49 – Dank an Techniker und Moderator:innen, „bis bald“.
 - [Idee] Durchsage „Das war jetzt auch für alle unangenehm.“; Comic-Sans-Schilder als Weltobjekte, die Adam kommentiert; Lootbox-Mechanik (80 Euro, eine Figur).
 
-## Das ist also die Insel von Unge! Reved zeigt mir Madeira (Sj7YzOXpNjc, 2022-10-15, video)
+## Das ist also die Insel von Unge! Reved zeigt mir Madeira (Sj7YzOXpNjc, Stream 2022-09-10, hochgeladen 2022-10-15, video)
 https://youtu.be/Sj7YzOXpNjc
 Kurzinhalt: Gemeinsamer Stream mit Streamerin Reved auf Madeira: Fischerdorf westlich von Funchal mit Dosen-Kunst, Aussichtsplattform/Skywalk im Nebel, Madeira-Mütze und Ronaldo-Seife als Geschenke, extrem steile Seilbahn (30 Euro für 1,5 Minuten), MC-Adam-Freestyle, geschlossener Markt, Cocktail, Taxi-Tour, veganes Restaurant „Mundo Vegan“.
 - [Person] Beschreibung – Reved (Streamerin, im Transkript „Rewe TV“; nur Parodiename); Titel: Madeira als „Insel von Unge“ (YouTuber, Anspielung).
@@ -890,7 +890,7 @@ Kurzinhalt: Gemeinsamer Stream mit Streamerin Reved auf Madeira: Fischerdorf wes
 - [Fakt] 30:38 – Dank an die umliegenden Gäste, „dass ich die peinlichkeit hier durchführen durfte“.
 - [Idee] Rap-Alter-Ego „MC Adam“ als Durchsagestimme; Kanalpunkte-Aktion „Ess-Pause“; Wolkenschatten-Weisheit als Ladebildschirm-Spruch; Steilste-Seilbahn-Level.
 
-## Noch nie so viel Angst vor Kindern gehabt! Tag 1 auf dem Hero Fest 2022 (7jWGNa7FQm0, 2022-10-22, video)
+## Noch nie so viel Angst vor Kindern gehabt! Tag 1 auf dem Hero Fest 2022 (7jWGNa7FQm0, Stream 2022-10-15, hochgeladen 2022-10-22, video)
 https://youtu.be/7jWGNa7FQm0
 Kurzinhalt: Hero Fest 2022 in Bern (Schweiz): Cosplay, Gaming, LAN-Party mit Einkaufswagen voller Getränke, Parkhaus-Bingo-Gewinn, Cosplay-Reparaturwerkstatt, Kontaktlinsen, Gitter-Bereich, Nikotinbeutel abgelehnt, Bällebad mit Kindern, Auto mit eingebauter Spielkonsole.
 - [Person] 0:00 – Kind: „Hallo, Knossi. Ich bin Zuschauer von dir. Mein Papa lacht dir fast jeden Tag.“ – wieder Verwechslung/„Sidekick von Knossi“ (17:28).

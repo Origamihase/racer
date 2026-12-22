@@ -1,6 +1,6 @@
 # Paket 100 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 30
 
-## LIVE-Tour | Fr. 3.2.17 | Hamburg | Tag 6 (AMnB8bdbpdM, 2017-02-21, video)
+## LIVE-Tour | Fr. 3.2.17 | Hamburg | Tag 6 (AMnB8bdbpdM, Stream 2017-02-03, hochgeladen 2017-02-21, video)
 https://youtu.be/AMnB8bdbpdM
 - [Gag] 1:23:02 – Die beiden Passanten aus Nürnberg könnten den Stream in ihre Stadt ersteigern und fragen nach: „Müssen wir was zahlen oder was? Oder nur einfach zeigen?“ Das Geld müsste schon eingezahlt werden. Da rechnet einer nach: „Aber ich hab ja nichts davon, wenn ihr in meiner Stadt seid.“ Das Gegenargument: „Ja doch, du kennst die ganzen Orte zum Beispiel.“ – „Naja.“ (Whisper)
 - [Gag] 1:24:02 – Zum Rätsel der nicht roten Hamburger Sparkassen will offenbar der Nürnberger Passant lieber nichts sagen: „wir haben nichts mit der Bank zu tun, sonst verfolgt uns der Finanzamt“. Direkt danach wirbt er für sich: „Ihr könnt mich auch auf Snapchat verfolgen.“ (Whisper)
@@ -93,7 +93,7 @@ https://youtu.be/AMnB8bdbpdM
 - [Fakt] 4:01:34 – Adam gibt zu, dass der Livestream sein Ziel, den Leuten echte Geschichten zu entlocken, selten erreicht: „Ist uns bisher noch nicht so häufig gelungen. Da haben wir dann die Schwerpunkte auf was anderes gesetzt.“ (Whisper)
 - [Gag] 4:03:19 – Letzter Wortwechsel des Hamburg-Streams, Plan ist eine Kiez-Runde mit Kamera durch die Herbertstraße: „Wir können auch FKTV Sonderspecial machen“. – „Da hat FKTV nichts mehr zu tun.“ – „Ja, ich will ja, dass du die Verantwortung übernimmst.“ – „Nee, nee, nee.“ (Whisper) [kein Gag]
 
-## LIVE-Aufzeichnung | Erfurt | 6.4.17 | Frühlingsfest und Tom von Zentrum TV (nDh92KoOLdU, 2017-04-07, video)
+## LIVE-Aufzeichnung | Erfurt | 6.4.17 | Frühlingsfest und Tom von Zentrum TV (nDh92KoOLdU, Stream 2017-04-06, hochgeladen 2017-04-07, video)
 https://youtu.be/nDh92KoOLdU
 - [Gag] 0:04:24 – Adams Laptop-Bilanz: Der alte wog 1,8 Kilogramm, und „dann soll er nach zwei Jahren pünktlich sein Geist aufgeben“. Der neue ist ein Fünf-Kilo-„Geschoss“. Nächstes Mal geht er lieber in den Elektromarkt, „wo die Sachen überteuert sind“, und packt „nochmal so eine vier Jahre Garantie für 500.000 Euro drauf“. (Whisper)
 - [Mechanik] 0:05:20 – Chat-Vorschlag an die Regie: CF solle „ab und zu ein paar Samples auf die Kopfhörer von Adam abspielen, um ihn zu verwirren“. Adam dreht es um: „ihr könnt ja die Samples in den Chat durchgeben und dann werden die ja vorgelesen. Und dann versuche ich, die einzubauen.“ Vermutlich ein früher Vorläufer der Zuschauer-Durchsagen. (Whisper)

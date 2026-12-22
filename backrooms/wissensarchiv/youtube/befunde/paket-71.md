@@ -1,6 +1,6 @@
 # Paket 71 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 02
 
-## LIVE | Berlin | 23.3.17 | mit Lars Golenia (LGfQ7_gUVdw, 2017-03-25, video)
+## LIVE | Berlin | 23.3.17 | mit Lars Golenia (LGfQ7_gUVdw, Stream 2017-03-23, hochgeladen 2017-03-25, video)
 https://youtu.be/LGfQ7_gUVdw
 - [Gag] 11:50 – Denise verrät, in welchem Lokal sie heute Abend noch isst. Adam malt sich den Verehrer schräg gegenüber aus: „der guckt dich die ganze Zeit an und irgendwann spendiert er dann einen Drink“. Genau solche Leute lädt er dann ein: „falls ihr creepy seid und aber trotzdem Denise kennenlernen wollt“. (Whisper)
 - [Gag] 15:03 – Selbstironie: Die neuen Highlights sind für Leute, die sagen, „jetzt jeden Donnerstag vier Stunden, wer soll sich das denn angucken?“ Adam: „Ich würde es mir auch nicht angucken“. (Whisper)
@@ -169,7 +169,7 @@ https://youtu.be/LGfQ7_gUVdw
 - [Gag] 3:57:30 – Der Stream ist längst offline, die Standardfrage bleibt: „was machst du beruflich, fragt der Chat, der gar nicht mehr aktiv ist“. Adam hält das bis zum Schluss durch: „Werde ich gerade im Chat gefragt.“ (4:01:02) (Whisper)
 - [Gag] 3:59:16 – Ein Mitreisender kennt sich als angehender Wirtschaftspsychologe mit Marketing aus, also fragt Adam „für einen Freund“, dessen Abo-Plattform nicht mehr wächst (offenbar Holger Kreymeier mit Massengeschmack): „Soll er sich Hella von Sinnen besorgen“? Das hänge von der Zielgruppe ab. – „Alle.“ – „Alle?“ – „Ja.“ – „Das ist eine schlechte Zielgruppe.“ (Whisper)
 
-## LIVE-Highlights | München | 30.3.17 | mit Chirley und Impro-Ramona (3NLWznkppoM, 2017-03-31, video)
+## LIVE-Highlights | München | 30.3.17 | mit Chirley und Impro-Ramona (3NLWznkppoM, Stream 2017-03-30, hochgeladen 2017-03-31, video)
 https://youtu.be/3NLWznkppoM
 - [Gag] 1:46 – Shirley will an Adams Kopfhörer mithören, was die Regie sagt, hört aber nichts. Also spricht er es ihr vor: „Kamera 2 holt sie noch mal ein bisschen näher ins Bild“, dazu eine freche Bemerkung über ihren Ausschnitt. – „Du kannst ein Arsch sein, weißt du das?“ – „Das ist das, was die Regie sagt. Was soll ich da machen?“ (Whisper) [kein Gag]
 - [Gag] 5:17 – Ein Passant begleitet Adam, weicht aber jedem Spielangebot wortreich aus: „Das ist meine Entscheidung.“ Adam: „Die ich nicht zu akzeptieren scheine.“ (Whisper)
@@ -178,7 +178,7 @@ https://youtu.be/3NLWznkppoM
 - [Gag] 8:23 – Beim Kofferpacken um 20 Euro zählt Adam seiner Gegnerin die Zeit herunter: „Vier, drei, zwei. Ich würde dir so gerne helfen, aber ich muss irgendwann auch gewinnen.“ Gefehlt hat ihr „das Auto“. (Whisper)
 - [Gag] 11:50 – Für Capconios 1,11 Euro beißt Adam am Ende doch in die Eiswaffel, in der eben zwei Böller explodiert sind: „Oh, das schmeckt so noch Böller.“ Für weniger Geld hätte er das nicht zu Ende gebracht: „Jetzt bei 50 hätte ich ausgespuckt, Leute.“ (gemeint sind offenbar 50 Cent) (Whisper)
 
-## LIVE-Highlights | Erfurt | 6.4.17 | Frühlingsfest und Tom von Zentrum TV (w1QhkSRIuxc, 2017-04-07, video)
+## LIVE-Highlights | Erfurt | 6.4.17 | Frühlingsfest und Tom von Zentrum TV (w1QhkSRIuxc, Stream 2017-04-06, hochgeladen 2017-04-07, video)
 https://youtu.be/w1QhkSRIuxc
 - [Gag] 4:06 – Adam gibt sich bei einer Erfurter Sängerin als langjähriger Fan aus und hat sogar Kritik: „Das vorletzte Lied fand ich jetzt nicht so gut.“ Irgendwas mit Blume? – „Ich habe keinen Song mit Blume.“ Er bleibt dabei: „Ich kenne dich doch.“ Und grübelt weiter: „Ein Song mit Blume? Komisch.“ (Whisper)
 - [Gag] 7:30 – Adam besucht die Figur von Bernd das Brot und spricht die Antworten offenbar gleich selbst: „Mist.“ – „Ja, ich lass dich gleich in Ruhe. Du wirst bestimmt oft schon genervt von den Leuten.“ – „Noch niemals so wie jetzt.“ (Whisper)
@@ -188,7 +188,7 @@ https://youtu.be/w1QhkSRIuxc
 - [Gag] 15:54 – Der Autoscooter-Partner will wissen, wann die Aufnahme zu sehen ist: „Wann sehe ich das?“ – „Jetzt.“ – „Jetzt?“ – „Ja.“ – „Direkt bei YouTube?“ – „Ja.“ Live glaubt es ihm wieder keiner: „Warum glaubt ihr das alle nicht?“ (Whisper)
 - [Gag] 16:46 – Der Off-Sprecher beendet die Folge mit einem Namenswitz: Er heiße „nicht“ wie ein berühmter Fast-Namensvetter (undeutlich, offenbar John Lennon oder Jack Lemmon), „sondern Johannes Lemon“. (Whisper)
 
-## LIVE-Highlights | Darmstadt | 20.4.17 (-6Vceruwfqc, 2017-04-26, video)
+## LIVE-Highlights | Darmstadt | 20.4.17 (-6Vceruwfqc, Stream 2017-04-20, hochgeladen 2017-04-26, video)
 https://youtu.be/-6Vceruwfqc
 - [Gag] 0:41 – Vor dem Start muss noch „eine wichtige Frage geklärt werden“: Tinschi will im Chat wissen, „wo jetzt eigentlich der Sinn des Channels ist“. Adam: „Ich weiß es auch nicht so genau.“ (Whisper)
 - [Gag] 5:38 – Der Chat will statt der Raketen gleich den ganzen Papphaufen anzünden. Katrin fände das auch okay. Adam sichert sich ab, „aber ich verweise dann auf dich“, und kommt ins Grübeln: „ich muss mal ein bisschen, manchmal noch ein bisschen nachdenken, ob das, was ich gerade mache, eigentlich so gut ist“. Dann hört er von 101 Zuschauern: „über 100, da gelten andere Regeln“. Am Ende klettert er lieber auf den Haufen. (Whisper)
@@ -197,7 +197,7 @@ https://youtu.be/-6Vceruwfqc
 - [Gag] 9:54 – Der Höchstbietende schickt Adam nach Reihen bei Sinsheim, und dem sagt der Ort offenbar nichts: „in irgendeinem Kaff. Wie viele Einwohner hat das?“ Er klammert sich an eine letzte Hoffnung: „Ich guck mal nach, ob die Transaktion wirklich kam.“ Der Sprecher trocken: „Sie kam. Welch Freude.“ (Whisper)
 - [Gag] 10:11 – Abwasch-Tutorial in der WG-Küche des Guides: „Ich hab hier extra dreckiges Geschirr gemacht. Mit meinen Homies haben wir uns extra ein ganzes Wochenende so richtig gut gehen lassen.“ Vorsorglich fügt Adam hinzu: „Aus rechtlichen Gründen weise ich darauf hin, dass dieses Ding hier schon vorher gefehlt hat.“ (Whisper)
 
-## LIVE-Highlights | Bad Godesberg (mit Haribo) | 11.5.17 (pfyyqdbrRSM, 2017-05-14, video)
+## LIVE-Highlights | Bad Godesberg (mit Haribo) | 11.5.17 (pfyyqdbrRSM, Stream 2017-05-11, hochgeladen 2017-05-14, video)
 https://youtu.be/pfyyqdbrRSM
 - [Gag] 2:49 – Picknick auf der Godesburg: Eine stäbchenförmige Cola-Süßigkeit erinnert Adam an ein Mittel gegen Fieber, dessen Name ihm lange nicht einfällt (Aufzeichnung DzLLyDbcqIA, 1:10:28). Dann bietet er sie den Jungs an: „Wenn ihr probieren wollt, hier so ein Zäpfchen. Es kommt nicht frisch aus dem Arsch, das sieht nur so aus.“ (Whisper)
 - [Gag] 6:37 – Kurz nach dem Sprung in den Kartonstapel steht da schon der nächste, offen und mit Kleiderbügeln darin. Adam ringt mit sich: „Dieses Zwangverhalten.“ Dann siegt die Vernunft: „Ach, ich, na, nee, ich kann nicht. Nächstes Mal.“ (Whisper)
@@ -205,7 +205,7 @@ https://youtu.be/pfyyqdbrRSM
 - [Gag] 12:30 – Farbenraten mit Weingummi: Adam zählt die Farben in der Tüte auf, Orange, Gelb und Braun, und vergisst prompt eine: „Oh, und Grün, ja. Ich kenne dieses Spiel in- und auswendig, deswegen habe ich das vergessen.“ (Whisper)
 - [Gag] 15:24 – Bonusschnipsel nach dem Abspann: Die letzten Städtegebote prasseln herein, Rostock gegen Konstanz, und Adam kommt nicht mehr mit. An alle Neuen: „Partypeople, wenn ihr gerade zugeschaltet habt und euch fragt, was ist das hier, ich frage es mich selbst auch.“ (Whisper)
 
-## LIVE-Aufzeichnung | Bad Godesberg (mit Haribo) | 11.5.17 (DzLLyDbcqIA, 2017-05-14, video)
+## LIVE-Aufzeichnung | Bad Godesberg (mit Haribo) | 11.5.17 (DzLLyDbcqIA, Stream 2017-05-11, hochgeladen 2017-05-14, video)
 https://youtu.be/DzLLyDbcqIA
 - [Gag] 2:20 – Der gewünschte Fabrikverkauf hat um 18 Uhr zugemacht, genau zum Sendestart. Adam steht davor und wundert sich: „Aber aus irgendeinem Grund, weil ich mich natürlich vorbereitet habe, war ich trotzdem da drin. Das ist ganz, ganz komisch.“ Im Einspieler spielt er dann den Ahnungslosen: „Naja, egal, wir sind irgendwie live. Lass mal sagen, wir sind live.“ (Whisper)
 - [Gag] 2:43 – Adams Einkaufsziel im Süßigkeitenladen: „Ich will richtig eklige, schöne Sachen haben, damit sie andere probieren, nicht ich selbst.“ Eine bittere Schokolade fällt später durch, weil sie als Mutprobe nicht taugt (10:33). (Whisper)

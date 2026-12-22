@@ -1,6 +1,6 @@
 # Befunde Paket 58
 
-## Torfhaus am Brocken | 7.12.17 | komplette Aufzeichnung (qZpPanLJ5TY, Stream 07.12.2017, hochgeladen 2018-01-10, Livestream-Aufzeichnung 4:09:49)
+## Torfhaus am Brocken | 7.12.17 | komplette Aufzeichnung (qZpPanLJ5TY, Stream 2017-12-07, hochgeladen 2018-01-10, Livestream-Aufzeichnung 4:09:49)
 https://youtu.be/qZpPanLJ5TY
 Kurzinhalt: SkylineTV LIVE aus der Mini-Siedlung Torfhaus im Harz (direkt am Brocken) bei Sturm, Eisglätte und Schneeregen – Ergebnis der Spende „Torfhaus im Harz“ aus der Vorwoche. Adam zeigt die wenigen „Attraktionen“, besucht das Nationalpark-Besucherzentrum (FÖJler öffnen extra), streamt dann lange aus seiner gemieteten Ferienhütte („Winterresidenz“) mit Kamin und Sauna. Kamera: „Camera Chris“ aus Hamburg; Chat/Technik: CF (Sprachstudio), Mod Christine.
 

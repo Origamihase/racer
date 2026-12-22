@@ -1,6 +1,6 @@
 # Paket 76 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 07
 
-## Prora (Rügen) | 12.4.18 | Zusammenfassung (SEtlRc4L1Oo, 2018-05-01, video)
+## Prora (Rügen) | 12.4.18 | Zusammenfassung (SEtlRc4L1Oo, Stream 2018-04-12, hochgeladen 2018-05-01, video)
 https://youtu.be/SEtlRc4L1Oo
 - [Gag] 3:05 – Am Strand von Prora steht ein riesiges Bauschild, und Adam liest erst jetzt, was hier eigentlich gebaut wird: „Neubau, warte mal, von drei Strandtoiletten. Dafür machen sie so ein Riesenschild“. Darauf auch noch lauter beteiligte Firmen: „Und da sind so viele beschäftigt.“ (Whisper)
 - [Gag] 3:25 – Ein Zuschauer fragt per Chat, ob Adam ihm vom menschenleeren Strand in Prora eine Muschel mitbringt: „Aber selbstverständlich. Und zwar kriegst du diese kaputte hier.“ (Whisper)
@@ -17,13 +17,13 @@ https://youtu.be/SEtlRc4L1Oo
 - [Gag] 13:34 – Der Zuschauer „Anonym“ macht den Nachtmarsch durch Prora zum Gruselfilm: „Ich habe Fahrrad“, dann „Ich sehe euch, dreht euch um.“ Bei jedem Licht heißt es nun, da wohne bestimmt Anonym; als am Parkplatz wirklich jemand auftaucht: „Nein, das ist Anonym. Der wollte doch mit dem Fahrrad kommen.“ … „Hallo, wir haben Angst, wir haben Angst.“ (Whisper)
 - [Gag] 14:57 – Selbstironischer Abspann der Prora-Zusammenfassung: „Ja, ähm, das war Prora. Links siehst du eine Zusammenfassung eines spannenderen Streams.“ (Whisper)
 
-## Mainz | 19.4.18 | Zusammenfassung (aYZgTYqSG70, 2018-05-01, video)
+## Mainz | 19.4.18 | Zusammenfassung (aYZgTYqSG70, Stream 2018-04-19, hochgeladen 2018-05-01, video)
 https://youtu.be/aYZgTYqSG70
 - [Gag] 15:11 – Adam bewundert in Mainz einen selbstgenähten Rock und lotet aus, ob er zu kaufen wäre: „Für wie viel?“ … „Ich frage nur für einen Freund.“ Ergebnis: Stoff 50 Euro, mit einem Tag Handarbeit wären es 150. (Whisper)
 - [Gag] 18:50 – Adam hat gerade seinen eigenen Stream auf den Museums-Fernseher in Mainz geholt, da knattert es am Himmel: „Helikopter? Aber nicht wegen mir, oder?“ (Whisper)
 - [Gag] 24:44 – Ein Zuschauer warnt Adam am manipulierten Fernseher in Mainz, dass dort überall Kameras seien. Er hält seine eigene hin: „Zum Beispiel hier ist eine.“ (Whisper)
 
-## Mainz | 19.4.18 | komplette Aufzeichnung (RaxZ46YXOaU, 2018-05-01, live)
+## Mainz | 19.4.18 | komplette Aufzeichnung (RaxZ46YXOaU, Stream 2018-04-19, hochgeladen 2018-05-01, live)
 https://youtu.be/RaxZ46YXOaU
 - [Gag] 1:42 – Adam kündigt Großspender Meister Proper für 20 Uhr an und verheddert sich in der Psychologie: „Ich kündige das an und ihr glaubt das eh nicht und dann kommt er heute.“ Wer jetzt denke, er sage das nur, weil Meister Proper gar nicht kommt, der staune hinterher umso mehr. (Whisper)
 - [Gag] 2:04 – Die einzige Bank am Mainzer Hauptbahnhof sei leider belegt, klagt Adam. Der Chat (offenbar Bimbam) korrigiert: „Die Bank ist nicht belegt, sie ist besetzt.“ (Whisper)
@@ -168,7 +168,7 @@ https://youtu.be/RaxZ46YXOaU
 - [Gag] 3:47:31 – Adam liest an der Theodor-Heuss-Brücke in Mainz vor: „1885 gebaut nach Entwürfen“ des Architekten Friedrich von Thiersch. Sein Einwand: „Ja, aber wer hat es dann gebaut? Das ist doch die Frage, entwerfen kann doch jeder.“ So sei es auch mit den Leuten, die ihm Ideen für Streams bringen, umsetzen müsse man sie erst mal. (Whisper)
 - [Person] 3:50:04 – Adams Dank am Ende des Mainz-Streams: CF saß in der Technik, „der auf alles aufgepasst hat“, und moderierte im Livechat mit, zusammen mit Eisdragon und Malte. Vier Stunden Full HD ohne Flimmern liefen über vier Mobilfunkanbieter. (Whisper)
 
-## Greifswald | 26.4.18 | Zusammenfassung (3Bz2WAeyeXI, 2018-05-20, video)
+## Greifswald | 26.4.18 | Zusammenfassung (3Bz2WAeyeXI, Stream 2018-04-26, hochgeladen 2018-05-20, video)
 https://youtu.be/3Bz2WAeyeXI
 - [Gag] 2:27 – Im alten Hörsaal der Uni Greifswald liegt vergessene Kleidung, an der erst einmal gerochen wird: „Ah, ich weiß, wem das gehört. Das ist die Susi.“ Beim nächsten Fundstück klappt es schlechter: „Ah, Tamara. Nee, warte mal.“ … „Moment, das ist Gernot.“ (2:59) (Whisper)
 - [Gag] 3:20 – Malte, der Jurist, findet im Hörsaal der Uni Greifswald einen Stock und prüft Adam: „was steht in § 125 StGB?“ – „Du sollst nicht töten deines nächsten Weibs.“ – „Falsch, falsch, falsch!“ Der Stock sei für Studenten da, die falsche Antworten geben. (Whisper)
@@ -190,7 +190,7 @@ https://youtu.be/3Bz2WAeyeXI
 - [Gag] 20:07 – Adam liest in Greifswald-Wieck die Karte eines feinen Restaurants. Gebeiztes Lachsfilet: „Haben die sich vertippt? Ist doch geheiztes Lachsfilet, oder?“ Auch Ei Benedikt hilft nicht weiter: „Benedikt ist doch immer irgendwie so ein Pfarrer, oder nicht?“ Und am Backfischstand geht gerade das Licht aus. (Whisper)
 - [Gag] 21:00 – Die Computerstimme singt zum Abschied aus Greifswald die Full-HD-Hymne, nur ohne HD, sie sagt „Fullhette“. „167 Leute wollten diese Hymne hören.“ – „Ja, aber Fräulein Kassandra, das heißt HD.“ (Whisper)
 
-## Magdeburg | 3.5.18 | Zusammenfassung (AO8nO76RtXI, 2018-05-20, video)
+## Magdeburg | 3.5.18 | Zusammenfassung (AO8nO76RtXI, Stream 2018-05-03, hochgeladen 2018-05-20, video)
 https://youtu.be/AO8nO76RtXI
 - [Gag] 2:00 – Guide Tim gibt Adam in Magdeburg die Aufgabe, zehn Leute zu finden, die ihm das Magdeburger Lied vorsingen. Damit alle wissen, wie es klingt, trägt Fräulein Kassandra den Text vor. Adam nutzt das sofort aus: „Das war nicht nur der Text, Tim. Das wurde gerade gesungen.“ Einen habe er also schon in der Tasche. (Whisper)
 - [Gag] 2:54 – Adam ruft in Magdeburg in eine Gruppe: „Ey, kennt jemand das Magdeburg-Lied?“ Jemand ruft begeistert „Ja!“, zu hören ist dann aber eher Fußball-Fangesang als das Kinderlied. Adam bleibt nett: „Die Melodie ist wahrscheinlich getroffen gewesen.“ – „Nein, überhaupt nicht.“ (3:24) (Whisper)
@@ -199,12 +199,12 @@ https://youtu.be/AO8nO76RtXI
 - [Gag] 13:36 – Beim Tausch von Mikrofon und Lautsprecher ist die Leihbox in Magdeburg auf den Boden geknallt. „Die ist robust. Tim, die ist robust.“ Dann holt Adam bei der nächsten Passantin eine zweite Meinung ein: „Finden Sie, ich kann die noch zurückschicken?“ – „Ja, geht ja noch“. (Whisper)
 - [Gag] 21:41 – Vor dem Currywurst-Essen in Magdeburg klingelt offenbar das Ladentelefon und jemand verlangt Adam: „Wer ist Adam?“ – „Ich bin Adam.“ Der Anrufer grüßt den Chat und behauptet dann: „Ja, du warst vor zwei Jahren mal auf meine Abschlussfeier, ne?“ – „Bitte?“ – „Tschüss.“ (Whisper)
 
-## Kommt heute in Gifhorn Meister Propper? Er will wirklich kommen. (VeQXhWuy-so, 2018-05-10, video)
+## Kommt heute in Gifhorn Meister Propper? Er will wirklich kommen. (VeQXhWuy-so, Stream 2018-05-10, hochgeladen 2018-05-10, video)
 https://youtu.be/VeQXhWuy-so
 - [Gag] 1:40 – Einspieler im Meister-Proper-Trailer: Alle warten mit dem Essen auf den Ehrengast. „Wir essen, glaube ich, wenn Meister Proper da ist, oder? Der kommt doch auch gleich.“ Er kommt nicht. „Ich will jetzt essen. Ich hab echt Hunger.“ (1:47) (Whisper)
 - [Gag] 2:17 – Der Chat hält jeden für Meister Proper. Adam beruhigt: „Meister Propper kommt nachher noch, der wartet bei mir im Auto.“ In Potsdam fragt Bimbam: „war das Meister Propper, der gewunken hat?“ – „Nee, das war ein Mädel.“ (Whisper)
 
-## (Reupload) Gifhorn (das Wiedersehen) | 10.5.18 | komplette Aufzeichnung (hwIbo9D8WAI, 2018-06-12, video)
+## (Reupload) Gifhorn (das Wiedersehen) | 10.5.18 | komplette Aufzeichnung (hwIbo9D8WAI, Stream 2018-05-10, hochgeladen 2018-06-12, video)
 https://youtu.be/hwIbo9D8WAI
 - [Gag] 1:04 – Hausordnung zum Start von Gifhorn 2: Haten darf man ein bisschen, „aber es muss so subtil sein, weil sonst wird der Bannhammer geschwungen“. Dafür sorgen Leute, „die ihre Aufgabe und vielleicht auch ihren Lebenssinn darin sehen“, jemanden rauszuschmeißen. (Whisper)
 - [Gag] 2:31 – Adam stellt Gifhorn als „geschichtsträchtige Stadt“ vor. Im Stadtarchiv habe er nämlich schon gelesen, „dass wir letztes Jahr, ich glaube im September, hier waren“. Gemeint ist sein eigener Auftritt am Famila, der mit einem Streifenwagen endete. (Whisper)

@@ -1,6 +1,6 @@
 # Befunde Paket 43
 
-## Hannover mit imp | 22.6.17 | Unwetter Deluxe | Aufzeichnung (Z_VXgDzcmUY, Stream 22.06.2017, hochgeladen 25.06.2017, live)
+## Hannover mit imp | 22.6.17 | Unwetter Deluxe | Aufzeichnung (Z_VXgDzcmUY, Stream 2017-06-22, hochgeladen 2017-06-25, live)
 https://youtu.be/Z_VXgDzcmUY
 Kurzinhalt: Notlösungs-Stream: Eigentlich hatte der Chat die Kieler Woche gewählt, aber wegen Unwetter/Sturm (Bäume auf den Gleisen, Tornado in Hamburg) wurde der Zugverkehr Hannover–Hamburg eingestellt. Adam strandet nach 4,5 Stunden am Hannover Hbf und streamt spontan mit einem Hannoveraner Bekannten als Kameramann vom Kronsberg (höchster Punkt Hannovers), dann im Regen/Gewitter weiter. Sprachstudio heute: Julian (nicht verbunden, Adam hat keine Kopfhörer).
 

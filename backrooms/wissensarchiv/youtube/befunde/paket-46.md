@@ -1,6 +1,6 @@
 # Befunde Paket 46
 
-## Braunschweig (Oker-Floßfahrt mit Konfetti) | 24.8.17 | komplette Aufzeichnung (puFlEtgZFv4, Stream 24.08.2017, hochgeladen 14.09.2017, Livestream-Aufzeichnung ca. 4:05 h)
+## Braunschweig (Oker-Floßfahrt mit Konfetti) | 24.8.17 | komplette Aufzeichnung (puFlEtgZFv4, Stream 2017-08-24, hochgeladen 2017-09-14, Livestream-Aufzeichnung ca. 4:05 h)
 https://youtu.be/puFlEtgZFv4
 Kurzinhalt: Donnerstags-Stream aus Braunschweig mit einer "Guide-Inflation" (Jakob, Tim, Julius, später Luca und weitere, dazu eine Meister-Proper-Flasche als "Guide"). Fußweg vom Bahnhof über Rizzi-Haus, Schloss-Arkaden und Innenstadt, Handy-Prank, später Floßfahrt auf der Oker mit Konfetti.
 

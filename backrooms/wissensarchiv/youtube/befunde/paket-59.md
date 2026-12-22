@@ -1,6 +1,6 @@
 # Befunde Paket 59
 
-## Nürnberg (LEGO, U-Bahn und Kaiserburg) | 1.2.18 | komplette Aufzeichnung (15dMc9rcCLo, Stream 01.02.2018, hochgeladen 2018-02-02, Livestream-Aufzeichnung 4:19:29)
+## Nürnberg (LEGO, U-Bahn und Kaiserburg) | 1.2.18 | komplette Aufzeichnung (15dMc9rcCLo, Stream 2018-02-01, hochgeladen 2018-02-02, Livestream-Aufzeichnung 4:19:29)
 https://youtu.be/15dMc9rcCLo
 Kurzinhalt: SkylineTV LIVE aus Nürnberg mit Kamera-„Ehrenmann“ Ice Dragon und Guide „Mr. Monster Jammer“ (Florian, technischer Modellbauer): Kaiserburg mit Hufabdruck-Legende, Hauptmarkt mit dem „Schönen Brunnen“ (großes BrunnenTV mit Herrn Schönenbrunnen), Tchibo-Besuch, Heilig-Geist-Spital; später LEGO, U-Bahn usw. Sprachstudio: CF; Chat-Mods Malte, CF, Ice Dragon. Adam kommt gerade aus Kapstadt zurück.
 

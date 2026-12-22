@@ -1,6 +1,6 @@
 # Befunde Paket 64
 
-## Ingolstadt | 15.3.18 | komplette Aufzeichnung (iFPh4Q1aXaY, Stream 15.03.2018, hochgeladen 2018-04-12, Livestream-Aufzeichnung 4:18:17)
+## Ingolstadt | 15.3.18 | komplette Aufzeichnung (iFPh4Q1aXaY, Stream 2018-03-15, hochgeladen 2018-04-12, Livestream-Aufzeichnung 4:18:17)
 https://youtu.be/iFPh4Q1aXaY
 Kurzinhalt: SkylineTV LIVE aus Ingolstadt („die Autostadt“), Start im Hellen an einem Parkplatz (Festplatz), Guide ist Malte (per Ortsabstimmung „Malteskalation“ gewünscht, wohnt nicht in Ingolstadt), Kamera Ehrenmann Ice Dragon, Sprachstudio CF. Rundgang durch die Altstadt (Altes Rathaus, Obere Apotheke, Bauernmarkt, Donau, Schloss), Running Gag des Abends: Adam hat eine Universal-Fernbedienung gekauft, um Schaufenster-Fernseher umzuschalten, aber die Batterien vergessen; Polizeihubschrauber über dem Klenzepark; Abschluss per Taxi am Audi-Forum mit Zuschauer Lukas. Ortsabstimmung gewinnt Hamburg (Altstadt/Neustadt mit Holger K.).
 

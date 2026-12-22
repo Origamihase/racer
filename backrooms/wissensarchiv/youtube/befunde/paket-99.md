@@ -1,6 +1,6 @@
 # Paket 99 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 29
 
-## LIVE-Tour | Do. 26.1.17 | Dortmund | Tag 3 (ul7OBS7nqoM, 2017-01-27, video)
+## LIVE-Tour | Do. 26.1.17 | Dortmund | Tag 3 (ul7OBS7nqoM, Stream 2017-01-26, hochgeladen 2017-01-27, video)
 https://youtu.be/ul7OBS7nqoM
 - [Gag] 1:00:02 – Nachbesprechung der Flucht von der falschen Bude. Ein Wort hätte gereicht: „Einfach Prank rufen.“ – „Ja, stimmt, das hätten wir noch machen müssen, um uns dafür zu distanzieren.“ Einsicht hinterher: „in dem Moment waren wir auch wieder zwölf Jahre alt auf einmal“. (Whisper)
 - [Fakt] 1:04:09 – Adam erklärt beim Currywurstessen, wie die Live-Tour entstand: „Ich wollte einfach mal ein Livestream machen. Da dachte ich mir, okay, wie macht man halt einen ordentlichen Livestream?“ Seine Antwort: „Und zwar so. Habe ich gehofft.“ (Whisper)
@@ -118,7 +118,7 @@ https://youtu.be/ul7OBS7nqoM
 - [Gag] 4:08:39 – „Es gibt halt wirklich verschiedene Methoden, um so einen Livestream-Ende künstlich hinauszuzögern.“ Die Vorführung folgt sofort: „Huch, wo ist denn mein Parkplatz? Oh, jetzt ist das Handy ausgegangen.“ (Whisper)
 - [Gag] 4:13:48 – Weil der Chat „Stream weg“ meldet, wird auf dem eigenen Handy nachgesehen, allerdings mit Verspätung: „Ich bin gerade an der Stelle, wo wir in der Kneipe sind. Auch schön.“ (Whisper)
 
-## LIVE-Tour | Fr. 3.2.17 | Hamburg | Tag 6 (AMnB8bdbpdM, 2017-02-21, video)
+## LIVE-Tour | Fr. 3.2.17 | Hamburg | Tag 6 (AMnB8bdbpdM, Stream 2017-02-03, hochgeladen 2017-02-21, video)
 https://youtu.be/AMnB8bdbpdM
 - [Gag] 0:01:14 – Der Stream läuft gerade eine Minute: „Patrick sagt offline, aber auf das höre ich nicht.“ Achtzehn Sekunden später: „Jetzt offline, definitiv.“ (Whisper)
 - [Gag] 0:03:17 – Auflösung von CFs Auftritt mit dem Sammelbecher: „für was hast du eigentlich gesammelt gerade?“ – „Nee, nee. Ich hatte Durst und habe überlegt, ich hatte ja gerade einen Becher dabei.“ (Whisper)

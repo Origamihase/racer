@@ -1,6 +1,6 @@
 # Befunde Paket 67
 
-## Malta | 7.6.18 | komplette Aufzeichnung (XuR-yL3Ily0, Stream 07.06.2018, hochgeladen 2018-07-01, Livestream-Aufzeichnung 5:10:28)
+## Malta | 7.6.18 | komplette Aufzeichnung (XuR-yL3Ily0, Stream 2018-06-07, hochgeladen 2018-07-01, Livestream-Aufzeichnung 5:10:28)
 https://youtu.be/XuR-yL3Ily0
 Kurzinhalt: SkylineTV LIVE auf Malta am maltesischen Nationalfeiertag (Sette Giugno). Start auf der Fähre von Gozo nach Malta, dann holt Adam Guide „Mr. Monster Jammer“ am Terminal ab und fährt zum ersten Mal live im Linksverkehr mit einem Automatik-Mietwagen (Mellieħa Bay, Mdina mit Game-of-Thrones-Tor, Mosta, Valletta). Abschluss mit der Feier am Grand Harbour, Feuerwerk und einem großen BrunnenTV-Comeback am Brunnen vor dem Stadttor von Valletta. Sprachstudio/Technik: CF; Mods CF, Malte, Ice Dragon.
 

@@ -1,6 +1,6 @@
 # Befunde Paket 2
 
-## 😁 Die GEILSTE SPIELHALLE jemals & der GRÖßTE McDonalds DER WELT! 😁 USA TOUR 2024 (55LaX28PTu4, 2024-02-04, video)
+## 😁 Die GEILSTE SPIELHALLE jemals & der GRÖßTE McDonalds DER WELT! 😁 USA TOUR 2024 (55LaX28PTu4, Stream 2024-01-25, hochgeladen 2024-02-04, video)
 https://youtu.be/55LaX28PTu4
 Kurzinhalt: USA-Tour 2024, Orlando (Florida). Adam spielt mit Flatrate-Karte in der Automaten-Spielhalle Chuck E. Cheese's, besucht den Süßwarenladen „Planet Sugar“/„Sugar Planet“, einen 2,99-$-Store, einen Hulk-Hogan-Wrestling-Shop und isst im „weltgrößten McDonald's“ Pizza und Pasta.
 - [Ort] 0:00 – Weltgrößter McDonald's in Orlando, Florida; davor Kinder-Spielhalle Chuck E. Cheese's („Kinderparadies“), Adam: „so sieht eigentlich schon halb McDonald's aus“.
@@ -55,7 +55,7 @@ Kurzinhalt: USA-Tour 2024, Orlando (Florida). Adam spielt mit Flatrate-Karte in 
 - [Idee] Weltobjekt „Weltgrößter Imbiss“ mit Spielautomaten; Durchsage „100 % Skill-abhängig!“ bei Mini-Spielen; Sammelobjekt „unöffnbare Wasserflasche“ (Quest: Passanten fragen).
 - [Idee] Chatzeile „Scam!“ bei jedem Automaten; Durchsage „Herzlich willkommen im weltkaputtesten …“.
 
-## KÖNNEN wir FLORIDA bitte VERLASSEN?! 😂 UNANGENEHMER Plüschtier KAUF 😅 USA TOUR 2024 (3xxKHPAClqY, 2024-02-08, video)
+## KÖNNEN wir FLORIDA bitte VERLASSEN?! 😂 UNANGENEHMER Plüschtier KAUF 😅 USA TOUR 2024 (3xxKHPAClqY, Stream 2024-01-26, hochgeladen 2024-02-08, video)
 https://youtu.be/3xxKHPAClqY
 Kurzinhalt: Kissimmee bei Orlando: Läden gegenüber einem fast leeren älteren Freizeitpark (Old Town), dann Disney Springs mit Rainforest Café, Lego-Store, Kuscheltier-Werkstatt (Axolotl „Axel“), Ballonfahrt und M&M-Store; Begegnung mit österreichischem Austauschschüler.
 - [Ort] 0:07 – Kissimmee („Bekannt von dem Song Kiss Me.“, offenbar ein Witz mit dem Ortsnamen), außerhalb Orlando.
@@ -88,7 +88,7 @@ Kurzinhalt: Kissimmee bei Orlando: Läden gegenüber einem fast leeren älteren 
 - [Idee] Spielmechanik „Kuscheltier-Werkstatt“: Zuschauer-Spende stellt Maskottchen zusammen, Chat-Umfrage für Kleidung; Plüsch-Axolotl „Axel“ als Weltobjekt.
 - [Idee] Durchsage „Wir haben nichts erwartet und wurden trotzdem enttäuscht“ bei leeren Attraktionen.
 
-## Ein KINDHEITSTRAUM wird wahr 😍 DISNEY WORLD USA | Krasse Achterbahnen! Guardians of the Galaxy Ride😱 (0yXq7OvClrE, 2024-02-11, video)
+## Ein KINDHEITSTRAUM wird wahr 😍 DISNEY WORLD USA | Krasse Achterbahnen! Guardians of the Galaxy Ride😱 (0yXq7OvClrE, Stream 2024-01-27, hochgeladen 2024-02-11, video)
 https://youtu.be/0yXq7OvClrE
 Kurzinhalt: Epcot (Disney World, Orlando): Test Track, Sinnes-Pavillon, „Living with the Land“-Bootsfahrt, Coca-Cola-Probierstation, World Showcase (Mexiko, Norwegen, Deutschland, Italien, USA, Japan, Marokko, Frankreich, UK) und zum Schluss die Guardians-of-the-Galaxy-Achterbahn.
 - [Ort] 0:00 – Epcot: Test Track (eigenes Fahrzeug konfigurieren, „wir sind Öko“), schnell, im Dunkeln, dann draußen; Adam vorschnell geurteilt, dann begeistert.
@@ -130,7 +130,7 @@ Kurzinhalt: Epcot (Disney World, Orlando): Test Track, Sinnes-Pavillon, „Livin
 - [Idee] Weltobjekt „Länder-Pavillons“-Strecke (Mini-Weltausstellung); Probierautomat mit gruseligen Limo-Sorten als Minispiel; Durchsage „Das ist normal in Deutschland“ bei stehendem Zug.
 - [Idee] Durchsage „Man ist fast da – aber man ist nie da“ bei langen Wartezeiten/Stau.
 
-## DIE GEGENSÄTZE könnten NICHT GRÖẞER sein 😂 WINKELGASSE & SPRINGFIELD NACHBAU 😱 Universal Studios (dguJfcO6Ix0, 2024-02-19, video)
+## DIE GEGENSÄTZE könnten NICHT GRÖẞER sein 😂 WINKELGASSE & SPRINGFIELD NACHBAU 😱 Universal Studios (dguJfcO6Ix0, Stream 2024-01-28, hochgeladen 2024-02-19, video)
 https://youtu.be/dguJfcO6Ix0
 Kurzinhalt: Universal Studios Orlando: Minions-Bereich, nachgebaute US-Stadt mit Tonight-Show-Shop, Back-to-the-Future-Zug, Springfield (Simpsons) mit Moe's, Kwik-E-Mart und Duff, dann Harry-Potter-Winkelgasse mit Zauberstab-Stellen, Butterbier und Bertie-Bott-Bohnen.
 - [Fakt] 0:08 – Eintritt Universal Studios knapp 160 €; Scooby-Doo-Familie – „mehr Branding als gestern der Epcot-Park“.
@@ -168,7 +168,7 @@ Kurzinhalt: Universal Studios Orlando: Minions-Bereich, nachgebaute US-Stadt mit
 - [Fakt] 38:37 – In Florida keine vorderen Nummernschilder; Fazit: Essen mit Mandelmilch-Getränk.
 - [Idee] Zauberstab-Minispiel an „Zauberstellen“ (Brunnen verzaubern?); Durchsage „Jetzt ist der Automat heiß!“; Weltobjekt Telefon mit Scherzanruf-Rauschen.
 
-## 😁😂 KARNEVAL! Totale Eskalation beim ROSENMONTAGS Umzug in Fulda! (SCftwqZKT1U, 2024-02-22, video)
+## 😁😂 KARNEVAL! Totale Eskalation beim ROSENMONTAGS Umzug in Fulda! (SCftwqZKT1U, Stream 2024-02-12, hochgeladen 2024-02-22, video)
 https://youtu.be/SCftwqZKT1U
 Kurzinhalt: Rosenmontagsumzug in Fulda (Hessen): Adam als „rasender Reporter“ interviewt Narren, Kindertanzgruppen, Feuerwehr-/Polizei-Kostümierte, sammelt Kamelle; Bauma filmt, „Monte“ sitzt in der Regie, und der Kameramann geht mehrfach verloren.
 - [Ort] 0:00 – Fulda, Rosenmontag; Start mit Böllern durch die Fuldaer Karnevalsgesellschaft (FKG); Fuldaer Narrenruf (Adam muss „jedes Mal was Neues lernen“).
@@ -212,7 +212,7 @@ Kurzinhalt: Rosenmontagsumzug in Fulda (Hessen): Adam als „rasender Reporter�
 - [Fakt] 29:23 – Ausblick: USA-Tour Ende Februar.
 - [Idee] Durchsage „Ich bin der rasende Reporter!“; Chat-Gag „Ach ja, die Currywurst!“; Karnevals-Event mit Süßigkeitenkanone und Orden als Sammelobjekt.
 
-## Nochmal Praktikant sein - 1 Tag in Berufe schnuppern! 😃😎 (CpfthgEw4zY, 2024-02-25, video)
+## Nochmal Praktikant sein - 1 Tag in Berufe schnuppern! 😃😎 (CpfthgEw4zY, Stream 2024-02-08, hochgeladen 2024-02-25, video)
 https://youtu.be/CpfthgEw4zY
 Kurzinhalt: [kein Gag – Werbevideo] Adam als Tagespraktikant bei einem Energieversorger in Halle (Saale): baut mit Mechatronik-Azubis eine Sortieranlage fertig, druckt sein Logo im 3D-Drucker, spielt Tic-Tac-Toe in Python, E-Sport-Raum mit Rennsimulator gegen den Vorstandsvorsitzenden.
 - [Ort] 0:00 – Halle an der Saale, Ausbildungszentrum (Werkstätten, E-Sport-Raum).
@@ -234,7 +234,7 @@ Kurzinhalt: [kein Gag – Werbevideo] Adam als Tagespraktikant bei einem Energie
 - [Fakt] 22:29 – Praktikums-Urkunde für Adam auf den Namen Adam Wolke.
 - [Idee] Spielmechanik „Tagespraktikum“: Station-Minispiel (Bohren mit Gefühl, Sortieranlage); Urkunde „Praktikum bestanden“ als Trophäe.
 
-## MANGA, COSPLAY & ANIME 🥳& DIE EINSAMSTEN STÄNDE auf DER MESSE 🥹 (7Gos6aPOktI, 2024-03-02, video)
+## MANGA, COSPLAY & ANIME 🥳& DIE EINSAMSTEN STÄNDE auf DER MESSE 🥹 (7Gos6aPOktI, Stream 2024-02-04, hochgeladen 2024-03-02, video)
 https://youtu.be/7Gos6aPOktI
 Kurzinhalt: Adam auf der Mag-C (Manga/Comic-Convention) in Erfurt: viele Cosplay-Interviews, Yu-Gi-Oh-Karten, die „verlassensten Stände“, Tombola, selbst gemachter Crêpe am Husumer Crêpe-Stand, Synchronsprecher, Streamerinnen, Karikatur.
 - [Ort] 0:00 – Mag-C Erfurt (Messe); Halle riecht nach Dünger wegen eines Erdfasses („als wenn hier so 5000 Kühe in der Halle stehen würden“, 0:47).
@@ -277,7 +277,7 @@ Kurzinhalt: Adam auf der Mag-C (Manga/Comic-Convention) in Erfurt: viele Cosplay
 - [Mechanik] 32:35 – Greifautomat/Ziehspiel 1 € – „der greift nicht richtig“.
 - [Idee] Durchsage „Gewinne, Gewinne, Gewinne!“ als Losansager; Weltobjekt „Troll-Tombola“ (nur Freilose); Minispiel „Crêpe mit Gefühl wenden“.
 
-## ALLES ESSEN am TIMES SQUARE in NEW YORK! 😍😂 (Scambetrugs Edition) NYC Tag 1 (kXc8jkQ2MP0, 2024-03-07, video)
+## ALLES ESSEN am TIMES SQUARE in NEW YORK! 😍😂 (Scambetrugs Edition) NYC Tag 1 (kXc8jkQ2MP0, Stream 2024-02-28, hochgeladen 2024-03-07, video)
 https://youtu.be/kXc8jkQ2MP0
 Kurzinhalt: New York, Times Square im Regen; Gepäck noch nicht da (keine Cap). Adam testet „99-Cent-Pizza“, „German Döner Kebab“ (Bossbox), M&M-Store, Candy-Laden; Times-Square-Werbewand, auf die man sich buchen kann.
 - [Gag] 0:00 / 22:42 – Adams eigener Angeber-Spruch als Intro: „Ich bin der Erfinder von IRL. Ich streame seit mehreren Jahren.“ Dazu ein knappes „Guten Tag.“ Am Ende gibt er ihn als Lebensregel mit, „zu Hause, aber auch auf der Arbeit, beachtet immer, ich bin der Erfinder von IRL.“
@@ -306,7 +306,7 @@ Kurzinhalt: New York, Times Square im Regen; Gepäck noch nicht da (keine Cap). 
 - [Fakt] 23:05 – Hotel nahe Times Square („meine Hood“, 48–72 h dort); Erledigungen, um Koffer zu ersetzen.
 - [Idee] Weltobjekt „99-Cent-Pizza, die mit Trinkgeld am Ende über 20 $ kostet“; Durchsage „Rotkraut muss in den Döner – keine Kompromisse!“; Mechanik „Werbewand buchen“ (Zuschauer zahlen, damit Botschaft auf Riesenbildschirm erscheint).
 
-## FERNSEHTEAM in NEW YORK GECRASHT 😂 SEILBAHN durch die STADT GEFAHREN 😱 NYC Tag 2 (kXXd296H_pE, 2024-03-10, video)
+## FERNSEHTEAM in NEW YORK GECRASHT 😂 SEILBAHN durch die STADT GEFAHREN 😱 NYC Tag 2 (kXXd296H_pE, Stream 2024-02-29, hochgeladen 2024-03-10, video)
 https://youtu.be/kXXd296H_pE
 Kurzinhalt: New York Tag 2: Adam crasht eine TV-Liveschalte am Central Park (mit Rasierer), Pedicab-Tour durch den Central Park, Filmset vor dem Plaza Hotel (Kevin allein zu Haus), Seilbahn nach Roosevelt Island, abends 9/11-Memorial.
 - [Gag] 0:31–1:14 – Adam stellt sich hinter eine TV-Liveschalte und rasiert sich mit einem Werbe-Rasierer („Schleichwerbung – wir bringen ihn ins amerikanische Fernsehen“); Sender laut Nachfrage Voice of America.
@@ -335,7 +335,7 @@ Kurzinhalt: New York Tag 2: Adam crasht eine TV-Liveschalte am Central Park (mit
 - [Fakt] 25:40 – [kein Gag] Adam erzählt, wie er 9/11 als Jugendlicher im TV miterlebte (Nachmittagsprogramm Sat.1 unterbrochen); Familienerinnerung, privat – nicht verwenden.
 - [Idee] Weltobjekt „Seilbahn über die Stadt“; Durchsage „Drehtüren sind geprägt von Asozialität!“; Mechanik „TV-Schalte crashen“ (Zuschauer-Aktion: Werbeprodukt in fremde Kamera halten).
 
-## Ich wurde noch NIE SO GESCAMMED?! 😂 New York Tag 3 | USA Tour (Ww0mdnYFp9E, 2024-03-14, video)
+## Ich wurde noch NIE SO GESCAMMED?! 😂 New York Tag 3 | USA Tour (Ww0mdnYFp9E, Stream 2024-03-01, hochgeladen 2024-03-14, video)
 https://youtu.be/Ww0mdnYFp9E
 Kurzinhalt: Dritter Tag in New York: Wiedersehen mit dem Naked Cowboy am Times Square, zäher Kauf eines Hop-on-Hop-off-Tickets und Fahrt mit beklebten Scheiben („Scam-Bus-Tour“), danach Party City, Chelsea Market mit Mini-Donuts, Taxi zum Grand Central und bis in die Nacht auf den Aussichtsturm Summit One Vanderbilt mit Spiegelraum und Cocktail.
 - [Person] 0:24 – Naked Cowboy (Times Square): „Wir sehen uns alle 5 Jahre!“ – Adam traf ihn erstmals 2014 beim Dreh für seine Comedy-Serie in Deutschland, „die keiner angeschaut hat“; heute schauen „mehrere Tausend“ live auf Twitch.
@@ -348,7 +348,7 @@ Kurzinhalt: Dritter Tag in New York: Wiedersehen mit dem Naked Cowboy am Times S
 - [Gag] 4:50 – „Das Ticket ist auf dem Handy, das ist kein Ticket“ – erst App herunterladen.
 - [Idee] Wiederkehrende NPC-Figur „Nackter Cowboy“ (Parodiename), die man „alle 5 Jahre“ trifft; Minispiel „Basar-Verhandlung mit Steuer-Trick“.
 
-## KNOSSI, MONTE & ICH auf einer RIESEN LED WALL am TIMES SQUARE! 😂 New York Tag 4 | USA Tour (9PUvPoFZeWc, 2024-03-17, video)
+## KNOSSI, MONTE & ICH auf einer RIESEN LED WALL am TIMES SQUARE! 😂 New York Tag 4 | USA Tour (9PUvPoFZeWc, Stream 2024-03-02, hochgeladen 2024-03-17, video)
 https://youtu.be/9PUvPoFZeWc
 Kurzinhalt: Regentag in New York: Top of the Rock (Rockefeller Center) mit „The Beam“, Nintendo-Flagship-Store, Spielzeugladen; Höhepunkt: Adams gebuchter Slot auf einer großen LED-Wand am Times Square mit Community-Dank, Schleichwerbung und Bildern (u. a. mit Knossi und Monte).
 - [Ort] 0:00 – Rockefeller Center / Top of the Rock im Regen: „Aussichts-Alert“ statt Spoiler-Alert; „The Beam“ (Balken-Foto) mit endloser Sicherheitseinweisung (1:04).
@@ -375,7 +375,7 @@ Kurzinhalt: Regentag in New York: Top of the Rock (Rockefeller Center) mit „Th
 - [Gag] 14:26 – Einblendung „Schöne Grüße aus Buxtehude, Digga“.
 - [Idee] Spielmechanik „Werbewand buchen“: Zuschauergebote lassen Grüße/Bilder auf einer Riesen-LED-Wand erscheinen (inkl. Fake-Bluescreen); Durchsage „Ich habe den Bluescreen!“.
 
-## New York VON OBEN!😎+ HARRY POTTER Mega-Store + FRIENDS Drehkulissen! (6o68Nw2ahjA, 2024-03-20, video)
+## New York VON OBEN!😎+ HARRY POTTER Mega-Store + FRIENDS Drehkulissen! (6o68Nw2ahjA, Stream 2024-03-03, hochgeladen 2024-03-20, video)
 https://youtu.be/6o68Nw2ahjA
 Kurzinhalt: New York: Aussicht vom Rockefeller Center (bei besserem Wetter), Harry-Potter-Store mit Butterbier, Friends-Experience mit Original-Kulissen, dann Adams erster Helikopterflug über Manhattan und zur Freiheitsstatue.
 - [Fakt] 0:00 – Adam fliegt zum ersten Mal im Leben Helikopter.
@@ -399,7 +399,7 @@ Kurzinhalt: New York: Aussicht vom Rockefeller Center (bei besserem Wetter), Har
 - [Fakt] 19:18 – Andere Helis fliegen mit offener Tür – bei Adams Anbieter nicht möglich.
 - [Idee] Weltobjekt „Scam-Balken“ (Aussichtsbalken, der nur 1 m hochgeht); Durchsage „Mängelexemplar!“; Helikopter-Rundflug als Bonusstrecke über die Skyline.
 
-## So wurde DAS SPACE SHUTTLE transportiert 🤯 SPACE CENTER Houston 🚀+ KÜSTENPARK Kemah Boardwalk 🤗 (d4tPwPF9q9k, 2024-03-24, video)
+## So wurde DAS SPACE SHUTTLE transportiert 🤯 SPACE CENTER Houston 🚀+ KÜSTENPARK Kemah Boardwalk 🤗 (d4tPwPF9q9k, Stream 2024-03-05, hochgeladen 2024-03-24, video)
 https://youtu.be/d4tPwPF9q9k
 Kurzinhalt: Texas, vor dem Roadtrip Houston–Dallas: Space Center Houston (Saturn V, Space Shuttle auf Trägerflugzeug, Skylab), Gag-Video zum Streaming-Equipment (1.-April-Scherz), dann Kemah Boardwalk (kleiner Freizeitpark an der Küste) mit Greifautomat-Kanalpunkte-Wette um einen Super Mario.
 - [Gag] 0:00 – „Heute streamen wir aus dem Weltall – dazu habe ich auch einen Guide … oh, ist geschmolzen“ (Hitze).
@@ -426,7 +426,7 @@ Kurzinhalt: Texas, vor dem Roadtrip Houston–Dallas: Space Center Houston (Satu
 - [Fakt] 25:09 – „Dass sich diese Frau so freute, war das Schönste am Parkbesuch – hat mein Herz geöffnet.“
 - [Idee] Brunnen-Rubrik-Slogan „BrunnenTV – immer ausgerichtet auf authentische Berichterstattung“; Weltobjekt Greifautomat mit Chat-Wette „zieht er was raus?“; Running Gag „Ist doch Obst im Haus!“.
 
-## 3 TAGE WACH! 🥱🥳 Mein erstes "richtiges" LAN ERLEBNIS! GAMESCOM LAN in Köln! (Prc_B7Q2AHw, 2024-03-29, video)
+## 3 TAGE WACH! 🥱🥳 Mein erstes "richtiges" LAN ERLEBNIS! GAMESCOM LAN in Köln! (Prc_B7Q2AHw, Stream 2024-03-16, hochgeladen 2024-03-29, video)
 https://youtu.be/Prc_B7Q2AHw
 Kurzinhalt: Gamescom LAN in Köln: Adam am eigenen Platz, Bierpong-Turnier, Trading-Card-Area (Pokémon, One Piece), Yu-Gi-Oh-Weltmeister, DJ-Pult, FIFA-Pack mit Icon, Tischkicker-/Tischtennis-Duell mit Kommentar, Age of Empires 2 im Team mit Soundalerts-Chaos.
 - [Ort] 0:00 – Gamescom LAN Köln, Adams Platz („wuselig“); Rucksack-auf-dem-Rücken-im-Bus-Kinder-Vergleich.
@@ -459,7 +459,7 @@ Kurzinhalt: Gamescom LAN in Köln: Adam am eigenen Platz, Bierpong-Turnier, Trad
 - [Fakt] 37:06 – Vermutet, heute der Twitch-Kanal Deutschlands mit den meisten abgebauten Kanalpunkten zu sein.
 - [Idee] Chat-Mechanik „Soundboard gegen Kanalpunkte“ (Kasse, Air-Horn, Angriff); Chatzeile „Mögt ihr gerne Äpfel?“; Durchsage „Lampe zählt nicht!“; Running Gag „Wo bleibt Monte?“.
 
-## ENDLOSE GÄNGE! 😂 MEGA Walmart & URIGE Kleinstadt 🤗 Texas ROADTRIP Tag 1 (72rvW29AtHM, 2024-04-01, video)
+## ENDLOSE GÄNGE! 😂 MEGA Walmart & URIGE Kleinstadt 🤗 Texas ROADTRIP Tag 1 (72rvW29AtHM, Stream 2024-03-06, hochgeladen 2024-04-01, video)
 https://youtu.be/72rvW29AtHM
 Kurzinhalt: Texas-Roadtrip Tag 1: riesiger Walmart Supercenter (Spielzeug, Sport, Baumarkt, Autoservice) – Adam wird gebeten, nicht mehr zu filmen; danach Kleinstadt Brenham mit Drugstore-Museum, Süßwarenladen, Riesen-Gummibär und Hutmacher (Hüte über 500 $, Biberfell).
 - [Ort] 0:04 – Walmart Supercenter: „für alles eine eigene Reihe“ – eine ganze Reihe nur Handtücher („genau mein Humor“, 1:07), Glühbirnen-Reihe, Rücklichtreihe, Fernseher, eigenes Auto-Center.
@@ -484,7 +484,7 @@ Kurzinhalt: Texas-Roadtrip Tag 1: riesiger Walmart Supercenter (Spielzeug, Sport
 - [Fakt] 17:33 – Spendenaktion für den Hut, Adam verlässt den Laden ohne Kauf wegen Biberfell (Vegetarier/Tierliebe).
 - [Idee] Weltobjekt „Endlosgang“ (Supermarkt nur mit Handtüchern); Chat-Ritual „Mitleidskauf“ als Spielmechanik; Hutladen mit Wucherpreisen als Shop-Gag.
 
-## Die LÄNGSTE & SCHNELLSTE ZIPLINE in TEXAS! 😱 + BESUCH im DEUTSCHEN DORF 🇩🇪 Texas ROADTRIP Tag 2 (VOi3ijYlXhE, 2024-04-08, video)
+## Die LÄNGSTE & SCHNELLSTE ZIPLINE in TEXAS! 😱 + BESUCH im DEUTSCHEN DORF 🇩🇪 Texas ROADTRIP Tag 2 (VOi3ijYlXhE, Stream 2024-03-07, hochgeladen 2024-04-08, video)
 https://youtu.be/VOi3ijYlXhE
 Kurzinhalt: Texas-Roadtrip Tag 2: Lake Travis Zipline Adventure (mehrere Ziplines, die fünfte über 100 km/h), danach das „deutsche Dorf“ Fredericksburg mit Hauptstraße, Ratskeller, Luxemburgerinnen-Heavy-Metal-Bar und Begegnung mit einem Texas-Deutsch-Sprecher („Panzerschwein“).
 - [Ort] 0:03 – Lake Travis Zipline Adventure, Texas: „längste und schnellste Zipline“; fünfte Zipline über 100 km/h, eine heißt „Shotgun“; Zugang teils per Boot, medizinische Versorgung nur per Boot.
@@ -507,7 +507,7 @@ Kurzinhalt: Texas-Roadtrip Tag 2: Lake Travis Zipline Adventure (mehrere Zipline
 - [Fakt] 23:53 – Bekommt ungarische Wurst zum Probieren – „zum Thema Fleischessen, das kann ich jetzt nicht ablehnen“.
 - [Idee] Texas-Deutsch-Wörterbuch als Durchsage-Rubrik („Panzerschwein!“); Weltobjekt „deutsches Dorf in Texas“ mit zweisprachigen Schildern; Zipline-Minispiel „dreht sich immer verkehrt rum“.
 
-## Ich verkaufe MYSTERY BAGS!😂Eigener SCAMBETRUGS STAND auf der CAGGTUS 2024 😅😄 (jKAoJwmRK3o, 2024-04-14, video)
+## Ich verkaufe MYSTERY BAGS!😂Eigener SCAMBETRUGS STAND auf der CAGGTUS 2024 😅😄 (jKAoJwmRK3o, Stream 2024-04-07, hochgeladen 2024-04-14, video)
 https://youtu.be/jKAoJwmRK3o
 Kurzinhalt: Caggtus 2024 (Messe, Sonntag): Adam betreibt seinen eigenen „Scambetrugsstand“ und verkauft Mystery-Tüten mit Krempel aus seinen Streams (nur Kartenzahlung); dazu Interviews, Lola, Glücksrad eines Vereins mit miesem Witzebuch.
 - [Mechanik] 0:08 – „Scambetrugsstand“: Tüten klein/mittel/groß (groß 45 €, eine pro Person), selbst einen Tag lang gepackt; „wir nehmen nur Karte – es ist nicht so schwer, Dönermann um die Ecke …“; Running Gag: Kartenterminal scheitert ständig („Zahlung fehlgeschlagen“) – „es ist gar nicht so schwierig, Kartenzahlung in Deutschland 2024“.
@@ -546,7 +546,7 @@ Kurzinhalt: Caggtus 2024 (Messe, Sonntag): Adam betreibt seinen eigenen „Scamb
 - [Fakt] 30:03 – Cosplay-Empfehlung für Adam: Joker („ein bisschen weird bin ich manchmal auch“).
 - [Idee] Spielmechanik „Scambetrugstüte“ (Mystery-Bag mit Stream-Krempel, nur Kartenzahlung, Terminal scheitert); Sammelobjekt „BrunnenTV Loyalty Card“; Durchsage „Zahlung fehlgeschlagen – es ist gar nicht so schwierig!“; Witzebuch als Strafe-Item.
 
-## ICH VERSAGE beim BULLENREITEN! 😂 In der STADT der COWBOYS 🤠 Texas ROADTRIP Tag 3 (oCXGwkaOkxw, 2024-04-17, video)
+## ICH VERSAGE beim BULLENREITEN! 😂 In der STADT der COWBOYS 🤠 Texas ROADTRIP Tag 3 (oCXGwkaOkxw, Stream 2024-03-08, hochgeladen 2024-04-17, video)
 https://youtu.be/oCXGwkaOkxw
 Kurzinhalt: Letzter Texas-Tag: Fort Worth Stockyards (Cowboy-Altstadt, Rinderauftrieb, mechanischer Bulle, Cowboyhut-Kauf mit Zuschauerspenden), danach Sportkaufhaus Scheels mit Riesenrad im Laden, Waffen-/Angelabteilung und Popcorn-Tasting.
 - [Ort] 0:00 – Fort Worth Stockyards („Tor zum Wilden Westen“): „Das muss ja nur so gestunken haben damals“; „Danke Bauer Horst“ (0:34) beim Vorbeigehen an Rindern.

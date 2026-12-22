@@ -1,6 +1,6 @@
 # Befunde Paket 17
 
-## Ludwigsburg | 8.2.18 | Zusammenfassung (9LlhMHVoA3c, 2018-03-20, video)
+## Ludwigsburg | 8.2.18 | Zusammenfassung (9LlhMHVoA3c, Stream 2018-02-08, hochgeladen 2018-03-20, video)
 https://youtu.be/9LlhMHVoA3c
 Kurzinhalt: Zusammenfassung des Donnerstagsstreams vom 8.2.2018 in Ludwigsburg mit der Filmstudentin Sabrina: 3D-Drucker in der Stadtbücherei, Filmakademie, Innenstadt, Schmink-Session als „Amanda“ im Kegelrobben-Kostüm, Battle-Rap und Abschluss in der Bar Flint.
 - [Fakt] Beschreibung – Format damals: „Eskalation jeden Donnerstagabend 18–22 Uhr LIVE wo ihr mich hinschickt“; Ortsabstimmung für den nächsten Donnerstag per Spende auf skylinetv.live, GPS-Position auf der Homepage; Spenden = „Kampf gegen die Datenvolumenkosten“; Grußbotschaften per Streamtip/PayPal.
@@ -32,7 +32,7 @@ Kurzinhalt: Zusammenfassung des Donnerstagsstreams vom 8.2.2018 in Ludwigsburg m
 - [Idee] Amanda als Zweitfigur/Verkleidungs-Event: Adam-Figur bekommt Kegelrobben-Kostüm und Schminke, Durchsage „Garantiert ohne Amanda!“ (Sprachdurchsage/Kostüm-Skin).
 - [Idee] Weltobjekt „weltgrößtes Sparschwein“: Münze einwerfen, Münze fährt per Aufzug hoch (Bonus-Station).
 
-## Ludwigsburg | 8.2.18 | komplette Aufzeichnung (lO2fVi53ztY, 2018-03-20, video)
+## Ludwigsburg | 8.2.18 | komplette Aufzeichnung (lO2fVi53ztY, Stream 2018-02-08, hochgeladen 2018-03-20, video)
 https://youtu.be/lO2fVi53ztY
 Kurzinhalt: Vollständiger knapp vierstündiger Donnerstagsstream aus Ludwigsburg mit Sabrina und Kameramann yakuno: 3D-Druck und 3D-Scanner in der Stadtbücherei, Besuch beim Animationsinstitut der Filmakademie, Innenstadt (Marktplatz, Brunnen, Sparschwein), Schminken als „Amanda“ in Sabrinas Wohnung, Battle-Rap und Ende im Flint. Am Ende wird Bielefeld als nächstes Ziel bekannt.
 - [Gag] 0:26 – Begrüßung „Partypeople … herzlich willkommen“, Glockenläuten um 18 Uhr.
@@ -134,7 +134,7 @@ Kurzinhalt: Vollständiger knapp vierstündiger Donnerstagsstream aus Ludwigsbur
 - [Idee] BrunnenTV-Ursprung als Spielrubrik: Kommentar aus dem Off, nur Boden im Bild, „Staffelfinale“ als Bonuslevel.
 - [Idee] Chatzeile „Wann wirst du mal nach Siegen geschickt?“ und „Bielefeld gibt es nicht“ als wiederkehrende Chat-Gags.
 
-## Malente | 1.3.18 | komplette Aufzeichnung (lwxJ23KDycI, 2018-03-27, video)
+## Malente | 1.3.18 | komplette Aufzeichnung (lwxJ23KDycI, Stream 2018-03-01, hochgeladen 2018-03-27, video)
 https://youtu.be/lwxJ23KDycI
 Kurzinhalt: Kompletter Donnerstagsstream vom 1.3.2018 aus Bad Malente-Gremsmühlen (Ostholstein) bei Minusgraden: Rundgang ab Bahnhof über Kurpark und 22 Bahnübergänge, Großeinkauf im Sky-Supermarkt, Fußmarsch zur Sporthalle und dort Spiele (Flederball/„Fred-Ball“, Frisbee, Luftballon). Premiere der Sprachausgabe „Fräulein Kassandra“, Ergebnis der Abstimmung: nächste Woche London.
 - [Gag] 0:26 – Begrüßung „Hey Partypeople, Minusgrade“: Vor ein paar Wochen war Adam noch in Kapstadt, „irgendwann hat uns das Konzept eingeholt“; „damit ich einen Dicken markiere, hab ich jetzt meine Mütze nicht an – und das ist ein elender Fehler“.
@@ -229,7 +229,7 @@ Kurzinhalt: Kompletter Donnerstagsstream vom 1.3.2018 aus Bad Malente-Gremsmühl
 - [Idee] Chatzeile „Adam tut unvernünftige Sachen, Part 45“ und Mützen-Abstimmung (Panda-Mütze) als Skin-Voting.
 - [Idee] Spielmechanik Spendenregel: Verfehlt der Sieger das Minimum, rückt der Zweite nach; Zeitverlängerung um fünf Minuten bei Last-Minute-Gebot.
 
-## Und heute im Livestream: Das Miniatur Wunderland und Hamburg mit Holger K. (XrD9sQXHX0Q, 2018-03-29, video)
+## Und heute im Livestream: Das Miniatur Wunderland und Hamburg mit Holger K. (XrD9sQXHX0Q, Stream 2018-03-29, hochgeladen 2018-03-29, video)
 https://youtu.be/XrD9sQXHX0Q
 Kurzinhalt: Einminütiger Trailer für den Donnerstagsstream in Hamburg mit Holger Kreymeier: Spaziergang durch seine Heimat und Besuch im Miniatur Wunderland.
 - [Fakt] 0:00 – Selbstbeschreibung: „seit über einem Jahr jeden Donnerstag live aus einem anderen Ort“, meist Deutschland, ab und zu Ausland (Südafrika).
@@ -239,7 +239,7 @@ Kurzinhalt: Einminütiger Trailer für den Donnerstagsstream in Hamburg mit Holg
 - [Fakt] 0:45 – Sendezeit „Donnerstag wie immer 18 bis 22 Uhr“ auf YouTube (SkylineTV) und skylinetv.live.
 - [Idee] Weltobjekt „größte Modelleisenbahn“ als Mini-Welt im Spiel (Mini Adam in der Miniaturwelt).
 
-## Bielefeld | 15.2.18 | Zusammenfassung (Lj-wsEu6bNQ, 2018-04-01, video)
+## Bielefeld | 15.2.18 | Zusammenfassung (Lj-wsEu6bNQ, Stream 2018-02-15, hochgeladen 2018-04-01, video)
 https://youtu.be/Lj-wsEu6bNQ
 Kurzinhalt: Zusammenfassung des Streams vom 15.2.2018 in Bielefeld mit der Chanson-Sängerin Melle. Der ganze Abend spielt mit der „Bielefeld-Verschwörung“: Melle hat angeblich Komparsen gebucht, damit Bielefeld wie eine echte Stadt aussieht. Stationen: Rathäuser, Dürkopp-Gelände, Altstadt, Jahnplatz, Uni Bielefeld.
 - [Gag] 0:05 – Begrüßung: „Willkommen zum Donnerstagabend-Stream SkylineTV live, heute aus Bielefeld – das gibt es doch gar nicht.“
@@ -277,7 +277,7 @@ Kurzinhalt: Zusammenfassung des Streams vom 15.2.2018 in Bielefeld mit der Chans
 - [Idee] Level „Bielefeld“: Stadt existiert nur aus Kulissen und Komparsen mit Nummern („Komparse 23“, „Gruppe 2“); Chatzeile „Bielefeld gibt's doch gar nicht“.
 - [Idee] Brunnen-Rubrik „Brunnenstraße ohne Brunnen“ und „Brunnen ist aus“ als Enttäuschungs-Kategorie bei BrunnenTV.
 
-## Malente | 1.3.18 | Zusammenfassung (29e_0NeISOI, 2018-04-03, video)
+## Malente | 1.3.18 | Zusammenfassung (29e_0NeISOI, Stream 2018-03-01, hochgeladen 2018-04-03, video)
 https://youtu.be/29e_0NeISOI
 Kurzinhalt: 15-minütige Zusammenfassung des Malente-Streams (siehe komplette Aufzeichnung lwxJ23KDycI): Kälte, Panda-Mütze, Wasservögel-Schild, Bahnübergänge, Premiere von Fräulein Kassandra, Sky-Einkauf, Sporthalle mit Spielen, 500-Euro-Spende für London.
 - [Person] 0:13 – Begleiter ist ein langjähriger treuer Zuschauer, „zwei Meter zwei“ groß.
@@ -303,7 +303,7 @@ Kurzinhalt: 15-minütige Zusammenfassung des Malente-Streams (siehe komplette Au
 - [Gag] 15:00 – Outro: „SkylineTV live jeden Donnerstagabend woanders – abonniere, um ihn wieder frieren und schwitzen zu sehen.“
 - [Idee] Durchsage „Ich mach Schluss!“ als eifersüchtige Navi-Stimme, wenn der Spieler eine andere Stimme wählt.
 
-## London (Camden Town) | 8.3.18 | Zusammenfassung (PWikA-k9R48, 2018-04-12, video)
+## London (Camden Town) | 8.3.18 | Zusammenfassung (PWikA-k9R48, Stream 2018-03-08, hochgeladen 2018-04-12, video)
 https://youtu.be/PWikA-k9R48
 Kurzinhalt: Zusammenfassung des Auslandsstreams vom 8.3.2018 aus London-Camden Town mit dem Zuschauer Tim, der den Ort per Spende durchgesetzt hat: Camden Market, Sprachausgabe mit Zuschauernachrichten (auch englische Stimmen), Fahrt im Doppeldeckerbus nach King's Cross, Abend in einer Bar.
 - [Ort] 0:05 – Start an der Station Camden Town: „SkylineTV live aus dem Londoner Stadtteil Camden Town“.
@@ -324,7 +324,7 @@ Kurzinhalt: Zusammenfassung des Auslandsstreams vom 8.3.2018 aus London-Camden T
 - [Gag] 20:34 – Outro: „Adam ist jeden Donnerstagabend live woanders, auch im Ausland – abonniere den Kanal und drücke auf das Glocken-Symbol.“
 - [Idee] London-Level mit Doppeldeckerbus, Oyster Card als Sammelobjekt und Hogwarts-Express-Fotospot; Navi-Stimmen auch auf Englisch.
 
-## Ingolstadt | 15.3.18 | Zusammenfassung (bdOKRYb-va4, 2018-04-12, video)
+## Ingolstadt | 15.3.18 | Zusammenfassung (bdOKRYb-va4, Stream 2018-03-15, hochgeladen 2018-04-12, video)
 https://youtu.be/bdOKRYb-va4
 Kurzinhalt: Zusammenfassung des Streams vom 15.3.2018 aus Ingolstadt („Autostadt“, Audi) mit Chat-Moderator Malte als Guide: Rate-Spiel „zugezogen oder einheimisch“, Landmilch-vs.-Weidemilch-Frage, Spiele an der Donau, Universalfernbedienung, Helikopter, Audi Forum. Fräulein Kassandra liest wieder Zuschauernachrichten vor.
 - [Gag] 0:05 – Begrüßung „Partypeople, Ingolstadt ist heute der Fall – wie deutlich zu sehen ist: die Autostadt, Audi ist da“.
@@ -373,7 +373,7 @@ Kurzinhalt: Zusammenfassung des Streams vom 15.3.2018 aus Ingolstadt („Autosta
 - [Idee] Minispiel „Hup-Challenge“: Autos zuwinken, Hupen zählen; Minispiel „Zugezogen oder einheimisch?“ mit Rand als Belohnung.
 - [Idee] Weltobjekt Universalfernbedienung: schaltet Fernseher in Schaufenstern um (z. B. Menü auf Griechisch).
 
-## Potsdam | 22.3.18 | Zusammenfassung (00_TUR7pJ64, 2018-04-20, video)
+## Potsdam | 22.3.18 | Zusammenfassung (00_TUR7pJ64, Stream 2018-03-22, hochgeladen 2018-04-20, video)
 https://youtu.be/00_TUR7pJ64
 Kurzinhalt: Zusammenfassung des improvisierten Streams vom 22.3.2018 aus Potsdam: Hamburg mit Holger K. (Gewinner der Abstimmung) klappte nicht, Kameramann Tom kam zu spät. Adam und Guide Svenja ziehen durch die Innenstadt, neue Sprachassistentin Veronika, Universalfernbedienung, Fahrt zum Filmpark Babelsberg und Besuch der Kneipe „Hohle Birne“.
 - [Person] 0:05 – Kameramann Tom verspätet sich; Adam und Guide Svenja halten die Kamera abwechselnd („ein bisschen improvisiert“).

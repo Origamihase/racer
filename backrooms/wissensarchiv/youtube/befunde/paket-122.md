@@ -1,6 +1,6 @@
 # Paket 122 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 52
 
-## Magdeburg | 3.5.18 | komplette Aufzeichnung (CcC1Kzms8r4, 2018-05-20, live)
+## Magdeburg | 3.5.18 | komplette Aufzeichnung (CcC1Kzms8r4, Stream 2018-05-03, hochgeladen 2018-05-20, live)
 https://youtu.be/CcC1Kzms8r4
 - [Gag] 1:03:48 – Guide Tim erklärt vor dem Magdeburger Rathaus den Halbkugelversuch: Otto von Guericke habe 16 Pferde, „acht an jeder Seite, an eine Halbkugel gespannt und hat dann Luft rausgezogen“. Offenbar Adam hakt nach: „Aus den Pferden?“ – „Nein“, aus der Kugel natürlich. (Whisper)
 - [Gag] 1:09:32 – Adam sucht Passanten, die das Magdeburger Lied singen können, und hat schon jemanden im Auge: „zum Beispiel dieses Trio dort. Dieses Trio ist schon seit längerem zusammen und haut jetzt ab“. (Whisper)
@@ -88,7 +88,7 @@ https://youtu.be/CcC1Kzms8r4
 - [Gag] 4:36:17 – Jemand am Tisch in Magdeburg erklärt, wenn er ein Klo putze, dann „wirklich richtig. Überall.“ Das macht sofort Eindruck: „Ja, dann bist du ein sehr, sehr seltener Mann.“ – „Er ist ein Legendary.“ – „Bist du vielleicht interessiert an einem vollmöblierten Zimmer mit so ein paar Gitarren?“ – „Nein.“ (Whisper)
 - [Gag] 4:40:05 – Je länger die Spendenschlacht in Magdeburg dauert, desto leerer wird der Tisch: „So langsam gehen uns die Leute hier aus.“ Kurz darauf geht auch dem Mikrofonempfänger der Akku aus (4:41:30). (Whisper)
 
-## Malta | 7.6.18 | komplette Aufzeichnung (XuR-yL3Ily0, 2018-07-01, live)
+## Malta | 7.6.18 | komplette Aufzeichnung (XuR-yL3Ily0, Stream 2018-06-07, hochgeladen 2018-07-01, live)
 https://youtu.be/XuR-yL3Ily0
 - [Gag] 0:04:30 – Der Malta-Stream läuft schon, da kämpft Adam auf der schaukelnden Fähre noch mit der Technik: Erst hatte er sich selbst stummgeschaltet („Ja, ich Idiot, ja genau.“, 0:01:38), dann fehlt der Schlüssel für Twitch, und das Nachrichtenfenster findet er auch nicht. „Ich dreh durch.“ Das nächste Wort, offenbar schon für die Zuschauer: „Hi!“ (Whisper)
 - [Gag] 0:08:00 – Die Polizei Gifhorn reist mit: Auf der Fähre vor Malta behauptet Adam, die sei eben da gewesen, „die fährt einfach mit uns mit“ und „kontrolliert einfach“, dass alle sicher auf der anderen Insel ankommen. (Whisper hört „Polizei gefunden“, offenbar ist der alte Running Gag gemeint.) (Whisper)

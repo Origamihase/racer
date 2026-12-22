@@ -1,6 +1,6 @@
 # Paket 120 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 50
 
-## Ingolstadt | 15.3.18 | komplette Aufzeichnung (iFPh4Q1aXaY, 2018-04-12, live)
+## Ingolstadt | 15.3.18 | komplette Aufzeichnung (iFPh4Q1aXaY, Stream 2018-03-15, hochgeladen 2018-04-12, live)
 https://youtu.be/iFPh4Q1aXaY
 - [Gag] 3:40:14 – Batterien-Gag, letzter Akt: Der Chat befiehlt „Frag den Taxifahrer nach Batterien“, Malte schüttelt den Kopf. Adam fragt trotzdem, mitten hinein in ein Gespräch über YouTube-Sperren (3:44:17): „Lieber Taxifahrer, haben Sie zufällig zwei“ AA-Batterien, „die Sie uns leihen könnten?“ Zuschauer Lukas muss am Audi-Forum auch ran („Hab ich leider keine“, 3:56:11), und zum Schluss verspricht Adam: „nächstes Mal sind die Batterien sowas von da“ (4:16:43). (Whisper)
 - [Gag] 3:45:39 – Zuschauer Elten will wissen, warum in Hannover nichts gesperrt wurde, obwohl da doch so viel Musik lief. Adam: „Ja, dann hab ich Glück gehabt. Einfach die Wege des YouTube sind unermesslich.“ (Whisper)
@@ -20,7 +20,7 @@ https://youtu.be/iFPh4Q1aXaY
 - [Gag] 4:15:20 – Offenbar eine Durchsage zum Abspann, im Stil eines Serien-Cliffhangers: „Wird Adam mal wieder 8.263.000 Euro auszugeben haben, um diesen Livestream noch geiler zu machen?“ – „Ich habe schon so viel da reinbezahlt.“ (Whisper)
 - [Gag] 4:15:20 – Mitten in der Abmoderation möchte ein Twitch-Zuschauer, dass Adam jemanden grüßt. „Das mache ich normalerweise nicht“, ausnahmsweise aber doch, nur verrät der Zuschauer nicht, wen: „Wen soll ich grüßen? Das wissen wir nicht.“ Dann drängelt er: „Beeil dich, beeil dich.“ Der Zug fährt gleich, die Antwort kommt nicht: „Auf was habe ich mich da eingelassen? Ich habe schon eine Abmoderation gemacht.“ (4:16:02) (Whisper)
 
-## Potsdam | 22.3.18 | komplette Aufzeichnung (f1jqNVUH5Co, 2018-04-20, live)
+## Potsdam | 22.3.18 | komplette Aufzeichnung (f1jqNVUH5Co, Stream 2018-03-22, hochgeladen 2018-04-20, live)
 https://youtu.be/f1jqNVUH5Co
 - [Gag] 2:52 – Adam meldet aus dem Treppenhaus: „ich bin im ersten Erdgeschoss“, und redet sich damit heraus, dass ein Gebäude ja auch mehrere Erdgeschosse haben könne. Antwort, offenbar aus dem Chat: „Geh doch mal ins zweite Erdgeschoss.“ (3:36) (Whisper)
 - [Gag] 3:36 – Damit der Chat die Stadt nicht am Nummernschild errät, will Adam die Kennzeichen abdecken und schleicht mit Svenja an der Hauswand entlang: „Wir müssen uns einfach hier ganz schlicht an dieser Wand entlang hangeln, damit ihr überhaupt nichts seht.“ Verraten wird Potsdam am Ende durch eine Telefonvorwahl auf einem Schild (9:51). (Whisper)
@@ -125,7 +125,7 @@ https://youtu.be/f1jqNVUH5Co
 - [Fakt] 4:12:38 – So kam die Hohle Birne zu ihrer Spezialität: Vor 25 Jahren, kurz vor der Eröffnung, riet jemand dem Wirt zu Kirschbier. Er wollte „mit dem Scheiß“ nichts zu tun haben, versuchte es aber draußen auf der Straße: „Keine halbe Stunde später“ war das Fass leer. „Da hab ich mir gedacht, hm, muss ja was dran“ sein. So wuchs das Angebot auf „40, 50 Biersorten“. (Whisper)
 - [Gag] 4:20:09 – Den ganzen Abend hat Adam Julia und Svenja „diese völlig belanglosen Dialoge“ (3:12:02) führen lassen, und beim Abschied zeigt sich, dass daraus offenbar eine Freundschaft geworden ist: „Ich liebe diese Gespräche.“ – „Ich auch.“ – „Wir müssen mal telefonieren.“ Adam bewirbt beide gleich zum Buchen: „dich als Rechtsanwältin im Kirchenrecht dann in ein paar Jahren und dich als Gesprächspartner“ (4:20:49). (Whisper)
 
-## Hamburg (Miniatur Wunderland und Elbphilharmonie) | 29.3.18 | komplette Aufzeichnung (s-PawEX72hw, 2018-04-02, live)
+## Hamburg (Miniatur Wunderland und Elbphilharmonie) | 29.3.18 | komplette Aufzeichnung (s-PawEX72hw, Stream 2018-03-29, hochgeladen 2018-04-02, live)
 https://youtu.be/s-PawEX72hw
 - [Gag] 1:07 – Kaum ist Holger begrüßt, steht ein fremder Passant mit im Bild. „wer bist du? Unser Praktikant zurzeit“ – „ich bin kein Praktikant“. Er wolle einfach erleben, was er da sieht. „du wolltest unbedingt mit auf unsere Tour“ – „welche Tour?“ – „die hier“ – „jetzt bin ich aber gespannt“. (Whisper)
 - [Gag] 3:33 – Ein Passant empfiehlt Adam ein dreibändiges Werk. „Steht da die Wahrheit drin?“ – „Was ist Wahrheit?“ – „Meistens immer das, wo es draufsteht, dass es die Wahrheit ist. Wir haben immer gute Erfahrungen damit gemacht.“ Auch wenn bei Facebook jemand schreibe, das sei die Wahrheit: „dann nehme ich das immer für mich an“. (Whisper)

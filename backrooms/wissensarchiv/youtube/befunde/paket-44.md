@@ -1,6 +1,6 @@
 # Befunde Paket 44
 
-## Social-Eating-Bonusstream von vorletzten Sonntag mit !CF (wJGwctgE_lU, 2017-07-06 hochgeladen, Stream ca. 18.06.2017, Livestream-Aufzeichnung 4:18:51)
+## Social-Eating-Bonusstream von vorletzten Sonntag mit !CF (wJGwctgE_lU, Stream 2017-06-18, hochgeladen 2017-07-06, Livestream-Aufzeichnung 4:18:51)
 https://youtu.be/wJGwctgE_lU
 Kurzinhalt: Kein IRL-Städtestream, sondern ein „Social Eating“-Bonusstream: Adam und CF (Massengeschmack/„Regie“-Stimme aus dem Sprachstudio) sitzen draußen in einem asiatischen All-you-can-eat-Lokal in Hamburg (Stammkneipe von Alsterfilmen, Kanal mit Einkaufswagen im Wasser), wiegen jeden Teller und treten im Gewichts-Wettessen gegeneinander an; dazu Aldi-Nord-gegen-Aldi-Süd-Prospektduell, Datingfragen, Musik, Schuhgröße. Sprecherzuordnung im Transkript oft unklar.
 - [Mechanik] 0:00:13 – Konzept Social Eating: Was passiert in den nächsten zwei Stunden? „Absolut gar nichts. Wir werden hier nur sitzen und essen.“; Zuschauer sollen sich daheim in zwei Stunden auch Essen holen und mitessen. CF unterscheidet klassisches, „Prank-Social-Eating“ (Scheibletten-Käse) und „ASMR-Social-Eating“ (Mikro hochgepegelt).

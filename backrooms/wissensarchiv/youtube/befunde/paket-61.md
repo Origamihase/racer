@@ -1,6 +1,6 @@
 # Befunde Paket 61
 
-## Bielefeld | 15.2.18 | komplette Aufzeichnung (R3Z_xuWR_9w, Stream 15.02.2018, hochgeladen 2018-03-30, Livestream-Aufzeichnung 4:54:19)
+## Bielefeld | 15.2.18 | komplette Aufzeichnung (R3Z_xuWR_9w, Stream 2018-02-15, hochgeladen 2018-03-30, Livestream-Aufzeichnung 4:54:19)
 https://youtu.be/R3Z_xuWR_9w
 Kurzinhalt: SkylineTV LIVE aus Bielefeld bei Regen, Schnee und Kälte: Zuschauerin Melle führt als Guide durch Altstadt und Umgebung, ihr Freund Deus ist Ehren-Kameramann. Running Gag des Abends: „Bielefeld gibt es doch gar nicht“ (Pappkulissen, Statisten, Komparsen). Sprachstudio: CF; Chat-Mods Malte und Ice Dragon.
 

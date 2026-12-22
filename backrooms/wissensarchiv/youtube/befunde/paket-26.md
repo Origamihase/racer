@@ -1,6 +1,6 @@
 # Befunde Paket 26
 
-## LIVE-Aufzeichnung | Darmstadt | 20.4.17 (Sjnbu_zuts4, 2017-04-22, video, 3:55:12)
+## LIVE-Aufzeichnung | Darmstadt | 20.4.17 (Sjnbu_zuts4, Stream 2017-04-20, hochgeladen 2017-04-22, video, 3:55:12)
 https://youtu.be/Sjnbu_zuts4
 Kurzinhalt: Donnerstags-Stream in Darmstadt mit den Gästen/Guides Patrick (Mathe-Master, Informatiker) und seiner Schwester Katrin (Industriekauffrau-Azubi). Während des Streams knackt der Kanal die 1000 Abonnenten; gefeiert wird mit Knallerbsen, Wunderkerzen und zwei Silvesterraketen. Dazu Eis-Desaster, Pappkarton-Haufen vor "Blue Velvet", Hund-Kunststück-Challenge, Uni-Klavier, Automaten im Café Chaos, Kicker-Jackpot-Spiel und Abwasch-Tutorial in Patricks WG.
 - [Gag] 0:02 – Begrüßung: „hallo Party People willkommen heute in Darmstadt“ (Standard-Eröffnung, Highlights hören es als „hallo war die bibel“)
@@ -156,7 +156,7 @@ Kurzinhalt: Donnerstags-Stream in Darmstadt mit den Gästen/Guides Patrick (Math
 - [Idee] Mechanik „ca. 50 Teile“-Beschwerdeanruf als Popup-Gag; Pappkarton-Haufen als Hindernis, das einen „Platzwart“ ruft
 - [Idee] Abo-Meilenstein-Feier: bei 1000 erreichten Punkten Knallerbsen-/Wunderkerzen-Effekt, Durchsage „Ich habe 1000 Abonnenten!“
 
-## LIVE-Highlights | Darmstadt | 20.4.17 (-6Vceruwfqc, 2017-04-26, video, 0:13:12)
+## LIVE-Highlights | Darmstadt | 20.4.17 (-6Vceruwfqc, Stream 2017-04-20, hochgeladen 2017-04-26, video, 0:13:12)
 https://youtu.be/-6Vceruwfqc
 Kurzinhalt: 13-minütige Zusammenfassung des Darmstadt-Streams, geschnitten von Wasted Time Factory / Polarstorm mit erfundener Erzählerstimme (Johannes Lemon), die den Abend als Flucht vor der „Mafia“ und vor „El Topo“ dramatisiert.
 - [Person] Beschreibung – Schnitt: Wasted Time Factory / Polarstorm; Guides Patrick und Kathrin
@@ -180,7 +180,7 @@ Kurzinhalt: 13-minütige Zusammenfassung des Darmstadt-Streams, geschnitten von 
 - [Idee] Erzählerstimme im Stil „Mein Name ist Johannes Lemon, und das war Skyline TV“ als Outro-Durchsage
 - [Idee] Gegnerfigur „El Topo, der stets in Blau Gekleidete“ als Parodie-Verfolger im Spiel
 
-## LIVE-Aufzeichnung | Reihen bei Sinsheim | 27.4.17 (DpMZB71JMDM, 2017-04-29, video, 4:02:13)
+## LIVE-Aufzeichnung | Reihen bei Sinsheim | 27.4.17 (DpMZB71JMDM, Stream 2017-04-27, hochgeladen 2017-04-29, video, 4:02:13)
 https://youtu.be/DpMZB71JMDM
 Kurzinhalt: Erstmals ein Dorf bei SkylineTV Live: Zuschauer Bittersweet (früher dort zu Hause) hat Reihen bei Sinsheim ersteigert, erscheint aber nicht als Guide. Adam ist ohne Guide und fast ohne Netz unterwegs (nur Vodafone, Regie per Telefon), besucht Bäckerei im Mini-Edeka, Post mit einer Stunde Öffnungszeit, Bach mit Papierschiff, Sportplatz, Feuerwehr, Pension/Metzgerei „Adler“ mit Essen und Kegelbahn. Jackpot (70 €) wird erstmals verloren. Nächste Stadt: Augsburg.
 - [Gag] 0:28 – Begrüßung: „willkommen bei Skyline TV Live aus Reihen bei Sinsheim, einem Dorf nahe einer kleinen Stadt“
@@ -300,7 +300,7 @@ Kurzinhalt: Erstmals ein Dorf bei SkylineTV Live: Zuschauer Bittersweet (früher
 - [Idee] Chatzeilen: „Süßkartoffel?“, „Stufe 7 Currywurst!“, „Ketchup ist unhöflich!“, „Omnimus Kalisus!“
 - [Idee] Brunnen-Rubrik: Wasseraufbereitungsanlagen-Vertreter, der jeden Brunnen auf Eisen und Kalk prüft
 
-## LIVE-Highlights | Reihen bei Sinsheim | 27.4.17 | Schnitt: Polarstorm (WXSHYSEPMj8, 2017-05-01, video, 0:14:59)
+## LIVE-Highlights | Reihen bei Sinsheim | 27.4.17 | Schnitt: Polarstorm (WXSHYSEPMj8, Stream 2017-04-27, hochgeladen 2017-05-01, video, 0:14:59)
 https://youtu.be/WXSHYSEPMj8
 Kurzinhalt: Polarstorms 15-Minuten-Zusammenfassung des Dorf-Streams mit Erzählerstimme (Johannes Lemon): Post, Bäckerei-Apotheke, Greenscreen-Dorf, verlorener 70-€-Jackpot, Essen in der Pension, Kegeln gegen den „Lokalmatador“, Papierschiff im Abspann.
 - [Gag] 0:17 – Intro-Parodie: „Willkommen … Life of Brian bei Sinsheim, einem Dorf nahe einer kleinen Stadt“
@@ -324,7 +324,7 @@ Kurzinhalt: Polarstorms 15-Minuten-Zusammenfassung des Dorf-Streams mit Erzähle
 - [Gag] 11:43 – Abspann: Papierschiff-Tutorial „Basteltipps 24“
 - [Idee] Outro-Durchsage im Johannes-Lemon-Stil inklusive Versprecher-Outtakes
 
-## LIVE-Aufzeichnung | Augsburg | 4.5.17 | Regen und Donner (EX5z_mABKS4, 2017-05-05, video, 4:01:10)
+## LIVE-Aufzeichnung | Augsburg | 4.5.17 | Regen und Donner (EX5z_mABKS4, Stream 2017-05-04, hochgeladen 2017-05-05, video, 4:01:10)
 https://youtu.be/EX5z_mABKS4
 Kurzinhalt: kein Transkript. Laut Beschreibung „der Regen-Stream“, Adam sitzt deshalb erst die ganze Zeit drinnen; Highlights unter https://youtu.be/g9CFsU0o6gQ.
 - [Fakt] Beschreibung – Instagram jetzt vorhanden: @hungry_adam_ffm (ab den Videos vom 1.5.17 in der Beschreibung)

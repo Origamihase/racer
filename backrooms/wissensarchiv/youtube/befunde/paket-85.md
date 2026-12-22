@@ -1,6 +1,6 @@
 # Paket 85 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 16
 
-## 4:20 bei der POLIZEI auf der DREAMHACK 2023! 🤣😂 LAN PARTY, GAMING & COSPLAY MESSE (gZIZq9Ia09I, 2023-12-22, video)
+## 4:20 bei der POLIZEI auf der DREAMHACK 2023! 🤣😂 LAN PARTY, GAMING & COSPLAY MESSE (gZIZq9Ia09I, Stream 2023-12-16, hochgeladen 2023-12-22, video)
 https://youtu.be/gZIZq9Ia09I
 - [Fakt] 27:30 – In der DreamHack-Regie vergleicht offenbar Adam das Zusammenspiel von Regie, Bildmischer und Zeitlupen-Platz mit Musik: „Das ist wie bei so einem schönen Konzert. Jeder ist für sein Instrument irgendwie auch gut.“ (Whisper)
 - [Fakt] 29:10 – Auf der DreamHack filmen drei eigene Kameraleute nur im Spiel selbst, als Geistspieler auf der Karte. Das sei schwerer als Fußball mit seinem einen Ball: „Hier bei Counter-Strike kann an fünf Orten gleichzeitig was passieren, weil fünf gegen fünf gespielt wird.“ (Whisper)
@@ -13,7 +13,7 @@ https://youtu.be/gZIZq9Ia09I
 - [Fakt] 34:45 – Im Rucksack steckt auch „ein ganzer Papagei“, offenbar ein Plüschtier vom Stand gegen Hass im Netz: „das ist wirklich ein geiles Viech. Dankeschön nochmal, dass wir die Anti-Hass-Challenge mitmachen konnten.“ (Whisper)
 - [Gag] 35:39 – In der South-Park-Wundertüte liegt nach dem Kenny-Fund noch ein Button: „Kenny, diesmal sind die Augen ein bisschen wacher.“ Auch die Figuren auf der Tasse sind „nicht ganz so gut drauf“, für South Park sei das aber typisch. (Whisper)
 
-## ADAM in GEFAHR auf MADEIRA 😅🤣Außerdem: WEIHNACHTSMARKT bei 30°C (gefühlt) | Funchal Madeira (aW3LTbZewEs, 2024-01-07, video)
+## ADAM in GEFAHR auf MADEIRA 😅🤣Außerdem: WEIHNACHTSMARKT bei 30°C (gefühlt) | Funchal Madeira (aW3LTbZewEs, Stream 2023-12-31, hochgeladen 2024-01-07, video)
 https://youtu.be/aW3LTbZewEs
 - [Gag] 0:11 – So wirbt Adam für die Korbschlitten von Funchal: „Eine beliebte Touristenattraktion, die vielen Leuten ein Grauen ins Gesicht zaubert.“ Vorher schaut er sich lieber noch Weihnachtsbäume „aus Tierfutter, Kunst und Kultur“ an. (Whisper)
 - [Gag] 1:01 – In der Schlange am Korbschlitten fragt Adam andere deutsche Wartende nach ihrem Zustand: „Aber schon zugeschissen oder noch nicht?“ – „Noch nicht, aber gleich wahrscheinlich.“ (Whisper)
@@ -37,7 +37,7 @@ https://youtu.be/aW3LTbZewEs
 - [Gag] 18:47 – Bemalte Jahrmarktbude in Funchal: Beim muskulösen Papa Schlumpf zweifelt Adam, „ob das die richtige Spezifikation ist“, und der Bär aus „Mascha und der Bär“ hat „irgendwie so Fahrradhelm auf“. (Whisper)
 - [Gag] 19:28 – Rundgang über den Weihnachtsmarkt von Funchal, jede Bude verkauft dasselbe: „Dann hier wieder die Ponchas.“ … „Und mit Honig hier sogar.“ … „Dann haben wir hier die Ponchas.“ … „Und Blumen.“ (Whisper)
 
-## Verrückte Traditionen, Atemberaubende Natur & Sightseeing 😍 Skandinavien Tour 2023 (XRwjv__9TuI, 2024-01-12, video)
+## Verrückte Traditionen, Atemberaubende Natur & Sightseeing 😍 Skandinavien Tour 2023 (XRwjv__9TuI, Stream 2023-04-25/05-05, hochgeladen 2024-01-12, video)
 https://youtu.be/XRwjv__9TuI
 - [Gag] 0:44 – Erste Minuten der Skandinavien-Tour, und Adam weiß schon nicht mehr, wo er ist: „Alter, aber warum so kalt hier in Deutschland, also Dänemark?“ Guide Becca aus Halsskov: Der Wind sei normal, offene Haare „kann man sich sparen“. (Whisper)
 - [Gag] 1:01 – Warum zieht man von Hamburg nach Dänemark? Becca: „Das macht man wegen Männern.“ Adam macht daraus eine Kontaktanzeige: „Dänische Männer aus nicht deiner Region warten auf dich, also ein Mann.“ (Whisper)
@@ -142,25 +142,25 @@ https://youtu.be/XRwjv__9TuI
 - [Gag] 1:37:05 – Adam filmt ein fremdes Boot und will dem Eigner die Aufnahme zukommen lassen: „Kann jemand den Besitzer dieses Bootes kontaktieren? Wir haben ein wichtiges Anliegen.“ Er merkt selbst: „Klingt wie so eine Spam-Mail.“ (Whisper)
 - [Gag] 1:37:24 – Auf der Autofähre piept ein Alarm nach dem anderen: „Oh, der nächste Wagen, der piept. Aber ich will das nicht, dass es unser ist.“ Es ist seiner. „Wie dumm.“ (Whisper)
 - [Fakt] 1:38:36 – Am Telefon erklärt Adam, warum er das Eisbad ausgehalten hat: „Ich glaube, ich habe immer, wenn der Stream läuft, kein Gefühl über Kälte oder so.“ (Whisper) [kein Gag – privat]
-- [Gag] 1:39:33 – Begrüßung des Guides Techmion in Stavanger: „Du bist ein sogenannter Deutscher.“ – „Ich bin ein sogenannter Deutscher“. Er führt Adam herum, „bevor ihr hier wild durch die Gegend läuft, und nichts auf die Reihe kriegt“. (Whisper)
+- [Gag] 1:39:33 – Begrüßung des Guides TechMission in Stavanger: „Du bist ein sogenannter Deutscher.“ – „Ich bin ein sogenannter Deutscher“. Er führt Adam herum, „bevor ihr hier wild durch die Gegend läuft, und nichts auf die Reihe kriegt“. (Whisper)
 - [Gag] 1:40:21 – Adam begrüßt in Stavanger deutsche Kreuzfahrer: „Moin! Sie kommen alle vom Schiff, aber ich nicht.“ Dann stellt er seinen deutschen Guide als Norweger vor: „Wenn Sie Fragen haben, wenden Sie sich vertrauensvoll an“ ihn. (Whisper)
 - [Gag] 1:42:22 – Adam fragt in Stavanger Kreuzfahrer über ihre Reise aus und merkt zu spät, was er da tut: „ich mache jetzt doch versehentlich die ganze Werbung für AIDA“. Als Lohn wünscht er sich ein Gratisbuffet kurz vor dem Ablegen: „Ich würde dann auch das Schiff wieder verlassen.“ (Whisper) [kein Gag – Marke]
 - [Gag] 1:43:24 – Im Konservenmuseum von Stavanger soll es noch nach altem Fisch riechen, prompt postet der Chat Surströmming. Die Antwort: „Ja, aber das ist ja nun Schweden.“ – „Genau, ihr Kulturbanausen, Leute.“ (Whisper)
 - [Gag] 1:43:31 – „Hier wäre jetzt eine geile Sicht auf die Stadt und alles, was dahinter ist.“ Leider versperrt „durch einen blauen Engel mit einem Umweltzeichen“, offenbar durch das Kreuzfahrtschiff im Hafen von Stavanger. Beim nächsten Hafenblick stehen Bäume davor (1:49:37). (Whisper)
 - [Gag] 1:43:43 – Straßenkunst in Stavanger, offenbar eine Frau mit Selfie-Stick: „Oh, guck mal, eine Streamerin.“ Adam vermutet, dass es „etwas sozialkritisches ist, was ich nicht verstehe, während ich mit meinem Selfie-Stick auf die Selfie-Stick-Dame rauffilme“. (Whisper)
 - [Gag] 1:44:14 – Adams wichtigste Frage an einen Kreuzfahrer in Stavanger: „guten Tag, wie ist die Reise“, alkoholreich? „Ja, ja, tatsächlich.“ Das müsse auch so sein, findet Adam. (Whisper)
-- [Fakt] 1:44:27 – Die roten Doppeldeckerbusse, in Adams Streams gern „wertgeschätzt so auf unsere eigene Art und Weise“, fahren in Stavanger nur an Tagen, an denen „Touristen über ein Schiff ausgespuckt werden“. Der Hafen führt dafür laut Guide Techmion eine Übersicht: welches Schiff, wann, welches Publikum. (Whisper)
+- [Fakt] 1:44:27 – Die roten Doppeldeckerbusse, in Adams Streams gern „wertgeschätzt so auf unsere eigene Art und Weise“, fahren in Stavanger nur an Tagen, an denen „Touristen über ein Schiff ausgespuckt werden“. Der Hafen führt dafür laut Guide TechMission eine Übersicht: welches Schiff, wann, welches Publikum. (Whisper)
 - [Gag] 1:45:33 – Das 5-Euro-Spiel lohnt sich in Stavanger nicht, offenbar weil die Stadt voller deutscher Kreuzfahrer ist. Adam zum Guide: „als du mir vorhin geschrieben hast, dass wir dieses Spiel hier zwar spielen können, aber das Ergebnis wird dann recht eindeutig sein“. (Whisper)
 - [Gag] 1:45:43 – Am Hafen von Stavanger tippt Adam bei einer jungen Truppe auf „eine Klassenfahrt“ oder Pfadfinder: „Oha, wie sie die Westen dahin pfeffern. Da steckt Routine drin.“ Sie gehören offenbar zu einem belgischen Patrouillenboot. (Whisper)
 - [Gag] 1:46:27 – Adam liest in Stavanger offenbar den Namen eines Taxistands vor: „von den Machern von Kruzifix folgt jetzt das Businessmodell Taxi Fix“. (Whisper)
-- [Ort] 1:46:45 – Die bunt angemalte Kneipenstraße von Stavanger ist für Guide Techmion eine der schönsten der Stadt: lauter Bars, Kneipen und Restaurants, moderner und entspannter als die weiße Altstadt Gamle Stavanger. (Whisper)
+- [Ort] 1:46:45 – Die bunt angemalte Kneipenstraße von Stavanger ist für Guide TechMission eine der schönsten der Stadt: lauter Bars, Kneipen und Restaurants, moderner und entspannter als die weiße Altstadt Gamle Stavanger. (Whisper)
 - [Gag] 1:47:11 – Adam erkennt in Stavanger einen Kollegen: „Ist das auch ein Streamer? Oh ja, so ein 360 Grad Streamer.“ Den Nächsten fragt er: „Ist das so ne 90 Grad Kamera?“ Offenbar nur ein normales Handy: „Perfekt, auch gut.“ (Whisper)
 - [Gag] 1:47:29 – Vor einem entkernten Haus in Stavanger: „Aber irgendwas ist hier nicht in Ordnung. Da ist jemand reingefahren.“ Im Bagger versuche gerade jemand herauszukommen. In Wahrheit wird das Haus innen neu gebaut, damit die alte Substanz bleibt. (Whisper)
 - [Gag] 1:48:13 – Ein AIDA-Mitarbeiter erkennt Adam in Stavanger. Der ist sofort Betriebsrat: „Alter, du arbeitest da! Sind die Arbeitsbedingungen gut?“ Die Kameras im Quizstudio an Bord hält er für Deko, „damit die Leute den Eindruck haben, die sind im TV-Studio“. Falsch: Das Schiff hat einen eigenen Sender. (Whisper) [kein Gag – Marke]
 - [Gag] 1:49:45 – An einer Haltestelle in Stavanger löst Adam offenbar aus Versehen die gesprochene Fahrplanauskunft aus: „Ach so, oh. Oh, ich wollte es nicht.“ Unbeirrt sagt die Stimme auf Norwegisch die Linie 8 um 15:30 Uhr an. (Whisper)
 - [Gag] 1:53:11 – Der stadtbekannte Fensterputzer von Stavanger singt bei der Arbeit und grüßt jeden, wie es ihm einfällt: „Merry Christmas!“, „Viva la France!“, „Merci Madame!“ Laut Fan-Wiki war das am 4. Mai. (Whisper)
-- [Gag] 1:53:28 – Adam findet den singenden Fensterputzer „typisch norwegisch“ (YouTube-Untertitel) und zieht seinen ausgewanderten Guide Techmion auf: Da merke man, „dass du noch auf dem Weg bist, dich anzupassen“. (Whisper)
-- [Fakt] 1:55:29 – Guide Techmion zeigt Adam in Stavanger die typische norwegische Tracht, offenbar den Bunad (beide Abschriften verhören das Wort). Die Leute lassen sie sich etwas kosten, günstig ist sie nicht. (Whisper)
+- [Gag] 1:53:28 – Adam findet den singenden Fensterputzer „typisch norwegisch“ (YouTube-Untertitel) und zieht seinen ausgewanderten Guide TechMission auf: Da merke man, „dass du noch auf dem Weg bist, dich anzupassen“. (Whisper)
+- [Fakt] 1:55:29 – Guide TechMission zeigt Adam in Stavanger die typische norwegische Tracht, offenbar den Bunad (beide Abschriften verhören das Wort). Die Leute lassen sie sich etwas kosten, günstig ist sie nicht. (Whisper)
 - [Person] 1:55:53 – In der Innenstadt von Stavanger hält ein Laden für Malerbedarf die Stellung. Mode- und Beautyläden bieten dem Besitzer laut Guide ständig Geld, er bleibt stur: „das ist mein Laden … und ich bleibe hier drinne bis der Laden nicht mehr läuft“. (Wortlaut aus den YouTube-Untertiteln, Whisper lässt die Stelle aus) (Whisper)
 - [Gag] 1:56:30 – Adam lobt in Stavanger einen vermeintlichen Norweger: „Achso, dann haben Sie aber echt gut Deutsch gelernt.“ Dann kommen ihm Zweifel: „Oh, ich werde den Verdacht nicht los, dass Sie aus Deutschland kommen.“ Stimmt, aus Lindau, vor 22 Jahren offenbar nach einem Urlaub hängen geblieben. (Whisper)
 - [Gag] 1:57:27 – In Stavanger fährt der Bus „Columbus“ ganz allein. „Aber da saß vorne jemand drin.“ Ja, zur Sicherheit, aber der sitzt nur da und passt auf. Urteil über den Beruf: „Chilligstes Leben.“ (Whisper)
@@ -178,7 +178,7 @@ https://youtu.be/XRwjv__9TuI
 - [Gag] 2:13:02 – Adam wird in der Werkstatt von Stavanger zum Duftkenner: „Ich finde auch, man riecht richtig diese wunderschöne Holzverarbeitung.“ Genauer gesagt „produktive, kreative Holzverarbeitung“. (Whisper)
 - [Gag] 2:14:45 – Vor einem alten Musikautomaten, offenbar einer Jukebox, lobt Adam in Stavanger die gute alte Zeit: „da war man früher zivilisiert man hat einfach nur die Maschine damit konfrontiert und nicht den DJ“. (Wortlaut aus den YouTube-Untertiteln, Whisper lässt die Stelle aus) (Whisper)
 
-## 😁 Pre- & Aftershow BALLER LEAGUE ⚽| Monte, Knossi, HandofBlood, Sascha, Poldi uvm. IM INTERVIEW! (RVVr1epsBI4, 2024-01-17, video)
+## 😁 Pre- & Aftershow BALLER LEAGUE ⚽| Monte, Knossi, HandofBlood, Sascha, Poldi uvm. IM INTERVIEW! (RVVr1epsBI4, Stream 2024-01-15, hochgeladen 2024-01-17, video)
 https://youtu.be/RVVr1epsBI4
 - [Gag] 0:20 – Adam und offenbar Sascha Hellinger kennen sich nur vor der Kamera: „Du erwischt mich stets live. Wir haben uns doch wirklich noch nie ohne live getroffen, leider.“ Keiner weiß, wie der andere wirklich ist. (Whisper)
 - [Gag] 0:47 – Adam wittert den Grund für die heisere Stimme seines Gastes: „Warst du in der Kneipe?“ – „Kneipe? Ja, nein, so würde ich es nicht formulieren.“ Daraus wird die Idee vom Kneipencamp: „vielleicht einfach minimalistisch. Ein bisschen Dartscheibe“. (Whisper)
@@ -217,7 +217,7 @@ https://youtu.be/RVVr1epsBI4
 - [Gag] 44:34 – Jemand will Adam bei der Moderation aus dem Konzept bringen, offenbar Sascha Hellinger. Vergeblich: „Ich hab ganz smooth weiter moderiert. Ich hab deine Aktion gar nicht gemerkt.“ (Whisper)
 - [Gag] 45:10 – Zwei fremde Spieler dürfen bei Sascha Hellinger mitfahren und jubeln: „Bester Uber.“ Adam überlegt, ob man jemandem etwas gibt, „der eigentlich ein Millionär sein müsste, aber euch trotzdem mitnimmt“. (Whisper)
 
-## GTA 6 in real life?! 😎 MIAMI 🌞 Erster Halt der USA TOUR! (ci4FQHyDId4, 2024-01-23, video)
+## GTA 6 in real life?! 😎 MIAMI 🌞 Erster Halt der USA TOUR! (ci4FQHyDId4, Stream 2024-01-20, hochgeladen 2024-01-23, video)
 https://youtu.be/ci4FQHyDId4
 - [Gag] 0:43 – Adam entdeckt in Miami offenbar einen Bus in Straßenbahnform: „Hä? Das ist eine Straßenbahn, aber ohne Straßenbahn.“ (Whisper)
 - [Fakt] 1:38 – Adam über Miami: „Wir haben es hier mit der drittärmsten Stadt der USA zu tun und trotzdem haben sich die Preise gewaschen.“ (Whisper)
@@ -257,7 +257,7 @@ https://youtu.be/ci4FQHyDId4
 - [Gag] 34:38 – Weitere Erinnerungen, die Adam der Alexa im Riesenrad von Miami diktiert: „For security reason, we have to stop in a minute for two hours.“ Und täglich um vier Uhr: „Wir werden jetzt Pizza und Pasta in deiner Kabine servieren.“ (von Whisper übersetzt) (Whisper)
 - [Gag] 35:08 – In der Gondel von Miami befiehlt offenbar eine Zuschauer-Durchsage der Alexa ein Lied, und sie gehorcht. Adam: „Unterhalten sich hier gerade die Computerstimmen oder was?“ … „Stopp, das waren nur 3 Euro.“ (Whisper)
 
-## GELD spielt keine Rolle?!😅 Das Leben der Schönen & Reichen in MIAMI | USA Tour Tag 2 (CEKhS2Jxkeg, 2024-01-26, video)
+## GELD spielt keine Rolle?!😅 Das Leben der Schönen & Reichen in MIAMI | USA Tour Tag 2 (CEKhS2Jxkeg, Stream 2024-01-21, hochgeladen 2024-01-26, video)
 https://youtu.be/CEKhS2Jxkeg
 - [Gag] 0:39 – Adam über den langen Strand von South Beach: „ist halt natürlich so ein bisschen wie mein Tee heute morgen beim Frühstück zieht sich die ganze Zeit“. (Wortlaut aus den YouTube-Untertiteln, Whisper lässt die Stelle aus) (Whisper)
 - [Gag] 2:03 – Adam findet sich in Miami Beach gut angepasst und zeigt auf einen Mann mit Badehose und Handtuch: „Ja, ich glaube, er sucht auch Cocktails.“ … „Er zeigt es nur halt nicht so.“ Auf die Frage, ob das um 11 Uhr okay sei, heißt es: „I feel fine.“ (Whisper)
@@ -296,7 +296,7 @@ https://youtu.be/CEKhS2Jxkeg
 - [Gag] 27:49 – Eine Motorradgang am Ocean Drive dreht auf. Adam: „Oh Junge, übertreibt doch nicht eure Rolle.“ … „Ich glaube auch hier sind wieder einige Sachen nicht TÜV-konform.“ (Whisper)
 - [Gag] 28:19 – Am Ende des Videos aus Miami steht Adam plötzlich noch einmal da: „Partypeople, was mache ich denn auf einmal wieder hier?“ Er will nur noch um ein Abo bitten. (Whisper)
 
-## KÖNNEN wir FLORIDA bitte VERLASSEN?! 😂 UNANGENEHMER Plüschtier KAUF 😅 USA TOUR 2024 (3xxKHPAClqY, 2024-02-08, video)
+## KÖNNEN wir FLORIDA bitte VERLASSEN?! 😂 UNANGENEHMER Plüschtier KAUF 😅 USA TOUR 2024 (3xxKHPAClqY, Stream 2024-01-26, hochgeladen 2024-02-08, video)
 https://youtu.be/3xxKHPAClqY
 - [Gag] 0:39 – Adam betrachtet in Kissimmee die Essensfotos an einem geschlossenen Imbiss: „Ich glaube, mehr ist mehr bei denen.“ Bei einem Gericht sucht er vergeblich das Brot: „Das ist einfach nur ein Haufen.“ (1:25) (Whisper)
 - [Gag] 1:00 – Adam schimpft in Kissimmee über das Bild eines Shrimp-Cocktails und will ihn trotzdem: „Ich will den haben eigentlich, aber hat zum Glück zu. Habe ich gar keinen Gewissenskonflikt.“ (Whisper)
@@ -330,12 +330,12 @@ https://youtu.be/3xxKHPAClqY
 - [Fakt] 26:49 – In Florida trifft Adam eine Gastfamilie, die offenbar seit 15 Jahren Austauschschüler aufnimmt. Das könnte er sich wohl auch vorstellen, „wenn ich ein bisschen älter bin“. (von Whisper übersetzt) (Whisper)
 - [Gag] 27:43 – Adam lebt in Florida nach deutscher Uhr und staunt am Abend: „ich wunder mich für die ganzen Kinder was die Kinder hier Mitternacht machen“. (Wortlaut aus den YouTube-Untertiteln, Whisper lässt die Stelle aus) (Whisper)
 
-## IRL 2.0 (Werbung) (6xkhYDLNkFk, 2024-02-16, short)
+## IRL 2.0 (Werbung) (6xkhYDLNkFk, hochgeladen 2024-02-16, short)
 https://youtu.be/6xkhYDLNkFk
 - [Gag] 0:23 – Adam läuft durch seine selbst programmierte virtuelle Welt und ruft zurück in die Wirklichkeit: „Hallo Passant da hinten in der echten Welt.“ (Whisper)
 - [Fakt] 0:41 – Adam fragt die Zuschauer: „In welcher Stadt sollen wir die nächste Runde IRL 2.0 spielen?“ Laut Fan-Wiki lief der Stream „IRL 2.0“ am 13. Januar 2024 in Bad Salzschlirf. (Whisper)
 
-## DIE GEGENSÄTZE könnten NICHT GRÖẞER sein 😂 WINKELGASSE & SPRINGFIELD NACHBAU 😱 Universal Studios (dguJfcO6Ix0, 2024-02-19, video)
+## DIE GEGENSÄTZE könnten NICHT GRÖẞER sein 😂 WINKELGASSE & SPRINGFIELD NACHBAU 😱 Universal Studios (dguJfcO6Ix0, Stream 2024-01-28, hochgeladen 2024-02-19, video)
 https://youtu.be/dguJfcO6Ix0
 - [Gag] 0:36 – Adam trifft im Minions-Schießspiel der Universal Studios auf einmal doch etwas: „Ah, das passiert also, wenn man richtig zielt.“ (Whisper)
 - [Gag] 0:57 – Was gehört in den Shop hinter einem Schießspiel? Adam: „Natürlich das Teil selbst, damit du damit schön zu Hause rumballern kannst. In hoffentlich geringerer Lautstärke.“ (Whisper)

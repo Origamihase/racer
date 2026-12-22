@@ -1,6 +1,6 @@
 # Befunde Paket 28
 
-## LIVE-Aufzeichnung | Ravensburg und Weingarten | 25.5.17 (EDj1s8gKIN8, 2017-05-28, Video/Komplettaufzeichnung 3:23:05)
+## LIVE-Aufzeichnung | Ravensburg und Weingarten | 25.5.17 (EDj1s8gKIN8, Stream 2017-05-25, hochgeladen 2017-05-28, Video/Komplettaufzeichnung 3:23:05)
 https://youtu.be/EDj1s8gKIN8
 Kurzinhalt: Donnerstags-Stream; Chat hatte Ravensburg gewählt, Adam startet wegen technischer Probleme (Kamerakabel kaputt, ca. 1 Std. Verspätung, zeitweise 480p) in der Nachbarstadt Weingarten am Vorabend des Blutritts, fährt per Taxi nach Ravensburg, trifft die Guides Cynthia und Sophia (aus Konstanz-Folge bekannt), Aufstieg zur Veitsburg mit Sonnenuntergang, Getränke, Brunnen TV, Verabschiedung am Bahnhof.
 - [Fakt] Beschreibung – „Kamera fünf Minuten vor Beginn an der Halterung anfassen? Keine gute Idee.“ Stream lief zeitweise nur in 480p.
@@ -124,7 +124,7 @@ Kurzinhalt: Donnerstags-Stream; Chat hatte Ravensburg gewählt, Adam startet weg
 - [Idee] Weltobjekt Lebkuchenherz-Stand mit Sprüchen („Ich bin eigentlich blond“) als Sammelobjekt.
 - [Idee] Spielmechanik „Bus fährt nicht wegen Feiertag“ – Taxi-Polonaise als Ereignis.
 
-## LIVE-Highlights | Hamburg (Hafencity, Kiez) mit Holger Kreymeier und Vivi Joy | 1.6.17 (Ki-YHZHriUw, 2017-06-04, Video/Highlights 0:21:03)
+## LIVE-Highlights | Hamburg (Hafencity, Kiez) mit Holger Kreymeier und Vivi Joy | 1.6.17 (Ki-YHZHriUw, Stream 2017-06-01, hochgeladen 2017-06-04, Video/Highlights 0:21:03)
 https://youtu.be/Ki-YHZHriUw
 Kurzinhalt: Highlights des Hamburg-Streams: Sightseeing-Tour mit Holger Kreymeier (Massengeschmack.tv) durch HafenCity, Speicherstadt, Landungsbrücken, dann Kiez/Reeperbahn mit Security-Mann, später Vivi Joy; Chat-Abstimmung schickt sie zur Schanze. Schnitt: Adam selbst, Sprecher Johannes Lemmen.
 - [Person] 0:12 – Holger Kreymeier von Massengeschmack.tv als Begleiter; Adam: „er macht sowas wie Netflix nur halt mit eigenen Sachen“ (2:34).
@@ -165,7 +165,7 @@ Kurzinhalt: Highlights des Hamburg-Streams: Sightseeing-Tour mit Holger Kreymeie
 - [Idee] Durchsage „Der Boden ist Lava!“ als Zufallsereignis im Spiel.
 - [Idee] Chatzeile „Holt die 50-Cent-Mexikaner!“ / Weltobjekt „Hong Kong“-Bar.
 
-## LIVE-Highlights | Buxtehude mit Vivi | 15.6.17 (1uBMOboKq7c, 2017-06-18, Video/Highlights 0:25:34)
+## LIVE-Highlights | Buxtehude mit Vivi | 15.6.17 (1uBMOboKq7c, Stream 2017-06-15, hochgeladen 2017-06-18, Video/Highlights 0:25:34)
 https://youtu.be/1uBMOboKq7c
 Kurzinhalt: Buxtehude-Stream mit Vivi Joy: Spielwarenladen „Spiel & Sport“, langes Gespräch mit einem Senior vor einer Seniorenresidenz, Ballspiel über das Fleet, improvisiertes Gewitter-Märchen, Zuschauer Lukas, Twister. Sprecher Johannes Lemmen.
 - [Fakt] 0:04 – Start „um 18 Uhr pünktlich wie immer hier aus Buxtehude“.
@@ -189,12 +189,12 @@ Kurzinhalt: Buxtehude-Stream mit Vivi Joy: Spielwarenladen „Spiel & Sport“, 
 - [Fakt] 25:08 – Abschluss Johannes Lemmen: „live sehen wir uns am Donnerstag wieder“.
 - [Idee] Weltobjekt Buxtehude: Hase-und-Igel-Rennen als Minispiel (Igel ist immer schon da).
 
-## LIVE-Aufzeichnung | Buxtehude mit Vivi | 15.6.17 (xiTq20NvYaM, 2017-06-18, Video/Komplettaufzeichnung 4:49:26)
+## LIVE-Aufzeichnung | Buxtehude mit Vivi | 15.6.17 (xiTq20NvYaM, Stream 2017-06-15, hochgeladen 2017-06-18, Video/Komplettaufzeichnung 4:49:26)
 https://youtu.be/xiTq20NvYaM
 Kurzinhalt: kein Transkript (keine Transkript-Antwort). Laut Beschreibung: Begrüßung von Vivi Joy, Besuch bei Spiel & Sport, Gespräch mit einem Buxtehuder Einwohner, Zuschauer Lukas kommt dazu.
 - [Fakt] Beschreibung – Vivis eigene Sicht gibt es als Vlog auf ihrem Kanal; Highlights: 1uBMOboKq7c.
 
-## "Falsche Bude"! Pommes bestellt und abgehauen! So fing alles an. Dreistigkeit Number 1! (04er2kAqm-0, 2017-06-20, Video/Einzel-Highlight 0:02:10)
+## "Falsche Bude"! Pommes bestellt und abgehauen! So fing alles an. Dreistigkeit Number 1! (04er2kAqm-0, Stream 2017-01-26, hochgeladen 2017-06-20, Video/Einzel-Highlight 0:02:10)
 https://youtu.be/04er2kAqm-0
 Kurzinhalt: Ursprung des Insiders „Falsche Bude“ im Dortmund-Stream: Adam bestellt an einer Bude Pommes, merkt, dass es nicht die vom Chat empfohlene Currywurstbude ist, und haut einfach ab.
 - [Gag] 0:13 – Insider „Falsche Bude“ tauchte zum ersten Mal in Dortmund auf.
@@ -207,7 +207,7 @@ Kurzinhalt: Ursprung des Insiders „Falsche Bude“ im Dortmund-Stream: Adam be
 - [Fakt] Später im Paket (EDj1s8gKIN8, 56:13) benutzt Adam „falsche Bude“ schon als Ausdruck (Taxi soll „falsche Bude“ sagen).
 - [Idee] Chatzeile/Durchsage „Falsche Bude!“ wenn der Spieler an der falschen Raststätte/Imbiss hält; Mechanik: bestellen und weglaufen.
 
-## Hannover mit imp | 22.6.17 | Unwetter Deluxe | Highlights (vJo3dHL70u8, 2017-06-25, Video/Highlights 0:11:57)
+## Hannover mit imp | 22.6.17 | Unwetter Deluxe | Highlights (vJo3dHL70u8, Stream 2017-06-22, hochgeladen 2017-06-25, Video/Highlights 0:11:57)
 https://youtu.be/vJo3dHL70u8
 Kurzinhalt: Ersatzstream: Adam sollte zur Kieler Woche nach Kiel, strandete aber wegen Sturm (Zugverkehr nach Norden eingestellt) in Hannover; 35 Minuten vorher spontan organisiert, mit Ersatzkameramann imp und Zuschauer Elton; Sportplatz, Shisha-Bar „Skyline“, Unwetter.
 - [Fakt] 0:06 – „Skyline TV Live geht wie immer pünktlich los“ (Ironie); Adam steht nicht in Kiel, nach mehrstündigem außerplanmäßigem Halt in Hannover.
@@ -229,7 +229,7 @@ Kurzinhalt: Ersatzstream: Adam sollte zur Kieler Woche nach Kiel, strandete aber
 - [Idee] Ereignis „Unwetter Deluxe“: Zugverkehr eingestellt, Route wird spontan auf Ersatzstadt umgeleitet.
 - [Idee] Weltobjekt Shisha-Bar „Skyline“ (Namensgag).
 
-## Schweizer Kiffer klaut langes Rohr - Polizei kommt vorbei (AeJ23Dr3bjQ, 2017-06-26, Video/Einzel-Highlight 0:06:28)
+## Schweizer Kiffer klaut langes Rohr - Polizei kommt vorbei (AeJ23Dr3bjQ, Stream 2017-05-18, hochgeladen 2017-06-26, Video/Einzel-Highlight 0:06:28)
 https://youtu.be/AeJ23Dr3bjQ
 Kurzinhalt: Aus dem Konstanz-Stream: Adam nimmt ein langes Pappröhr (Kartonrohr) mit, ein Schweizer Passant will es als „Rohr“ zum Kiffen, es wird verhandelt, die Polizei fährt vorbei; Gespräch über Schweizer Öffnungszeiten.
 - [Gag] 0:05 – „in seinen Livestreams nimmt Adam mit, was er kriegen kann, z. B. ein langes Rohr“; Schranke geht von selbst hoch: „du darfst durchgehen“ (0:12).
@@ -245,7 +245,7 @@ Kurzinhalt: Aus dem Konstanz-Stream: Adam nimmt ein langes Pappröhr (Kartonrohr
 - [Fakt] 5:39 – „Skyline TV Live, jeden Donnerstag live an einem anderen Ort, ihr bestimmt, wo es hingeht“.
 - [Idee] Weltobjekt „Zollbüro mit Kaffeepause“ an der Schweizer Grenze (Durchsage: „Zoll hat gerade Kaffeepause“).
 
-## Großer Typ gewinnt €€€ und kann das nicht fassen (woN87naqlSU, 2017-06-27, Video/Einzel-Highlight 0:01:44)
+## Großer Typ gewinnt €€€ und kann das nicht fassen (woN87naqlSU, Stream 2017-04-27, hochgeladen 2017-06-27, Video/Einzel-Highlight 0:01:44)
 https://youtu.be/woN87naqlSU
 Kurzinhalt: Aus dem Stream in Reihen bei Sinsheim (Dorf, Running-Gag-Gebot „Rein“): Jackpot-Spiel mit Ball und Eimer, ein großer Passant knackt den angewachsenen Jackpot.
 - [Ort] 0:05 – Reihen bei Sinsheim: Dorf, für das ein Zuschauer immer bietet („da ist jemand, egal für welchen Ort abgestimmt wird“).
@@ -255,7 +255,7 @@ Kurzinhalt: Aus dem Stream in Reihen bei Sinsheim (Dorf, Running-Gag-Gebot „Re
 - [Fakt] 1:20 – Motto: „Jackpot-Spiele, Sightseeing und Eskalation jeden Donnerstag live“.
 - [Idee] Minispiel „Ball-in-den-Eimer“ mit wachsendem Jackpot (+10 € pro Runde).
 
-## Unfall mit Einkaufswagen wegen Hubbel! (RvZyrBBn4tc, 2017-06-28, Video/Einzel-Highlight 0:02:17)
+## Unfall mit Einkaufswagen wegen Hubbel! (RvZyrBBn4tc, Stream 2017-03-23, hochgeladen 2017-06-28, Video/Einzel-Highlight 0:02:17)
 https://youtu.be/RvZyrBBn4tc
 Kurzinhalt: Aus einem Berlin-Stream: Chat will, dass Begleiterin Julia Adam im Einkaufswagen schiebt; Hubbel, Stufen, Knie verletzt, dann LTE-Ausfall und Stream weg. Beschreibung kündigt Hennigsdorf/Berlin mit Julia an.
 - [Mechanik] 0:13 – Chat präferiert Transport Adams im Einkaufswagen; „Fährst du für fünf Euro in dem Ding? Ja.“ (0:21).
@@ -269,18 +269,18 @@ Kurzinhalt: Aus einem Berlin-Stream: Chat will, dass Begleiterin Julia Adam im E
 - [Person] Julia – Begleiterin in Berlin/Hennigsdorf (laut Highlight aus Hamburg „Jules von sprechplanet.de“, vermutlich dieselbe).
 - [Idee] Fahrzeug „Einkaufswagen“ als Bonus-Vehikel mit Hubbel-Ereignis; Durchsage „Ich wollte nie, dass es eskaliert“.
 
-## Social-Eating-Bonusstream von vorletzten Sonntag mit !CF (wJGwctgE_lU, 2017-07-06, Video/Bonusstream 4:18:51)
+## Social-Eating-Bonusstream von vorletzten Sonntag mit !CF (wJGwctgE_lU, Stream 2017-06-18, hochgeladen 2017-07-06, Video/Bonusstream 4:18:51)
 https://youtu.be/wJGwctgE_lU
 Kurzinhalt: kein Transkript (kein Transkript-Knopf). Laut Beschreibung: Social-Eating-Bonusstream mit CF (Regie) – Buffetwettbewerb, Quatschen, Insider über Massengeschmack, Lebenstipps.
 - [Mechanik] Beschreibung – Sonderformat „Social Eating“ mit Buffetwettbewerb als Bonusstream (Sonntag).
 - [Person] CF erstmals vor der Kamera im Bonusstream („mit !CF“).
 
-## Emskirchen | 6.7.17 | Aufzeichnung (YKOWUZebxEw, 2017-07-09, Video/Komplettaufzeichnung 4:04:21)
+## Emskirchen | 6.7.17 | Aufzeichnung (YKOWUZebxEw, Stream 2017-07-06, hochgeladen 2017-07-09, Video/Komplettaufzeichnung 4:04:21)
 https://youtu.be/YKOWUZebxEw
 Kurzinhalt: kein Transkript (keine Transkript-Antwort). Komplettaufzeichnung des Emskirchen-Streams; Highlights: qWFliS5_O54.
 - [Fakt] Beschreibung – „JEDEN Donnerstag 18–22 Uhr LIVE von woanders, immer WOFÜR IHR ABSTIMMT“; Facebook-Seite für „private primitive Handy-Streams“.
 
-## Emskirchen | 6.7.17 | Highlights (qWFliS5_O54, 2017-07-09, Video/Highlights 0:13:47)
+## Emskirchen | 6.7.17 | Highlights (qWFliS5_O54, Stream 2017-07-06, hochgeladen 2017-07-09, Video/Highlights 0:13:47)
 https://youtu.be/qWFliS5_O54
 Kurzinhalt: Adam wurde per Abstimmung nach Emskirchen (Mittelfranken) geschickt, startet am Bahnhof, Sonnenterrasse mit langsamer Bedienung, „gefährliche“ Hindenburgstraße, Jugendtreff am Pavillon, Übernachtung in der alten Poststation Goldener Hirsch, Besuch bei einer Gastgeberfamilie. Sprecher Johannes Lemmen.
 - [Gag] 0:06 – Begrüßung „Hey Party People“ (Transkript „hey baby bekomme“) aus Emskirchen.

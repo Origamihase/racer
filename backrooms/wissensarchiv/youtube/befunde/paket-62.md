@@ -1,6 +1,6 @@
 # Befunde Paket 62
 
-## Hamburg (Miniatur Wunderland und Elbphilharmonie) | 29.3.18 | komplette Aufzeichnung (s-PawEX72hw, Stream 29.03.2018, hochgeladen 2018-04-02, Livestream-Aufzeichnung 5:09:07)
+## Hamburg (Miniatur Wunderland und Elbphilharmonie) | 29.3.18 | komplette Aufzeichnung (s-PawEX72hw, Stream 2018-03-29, hochgeladen 2018-04-02, Livestream-Aufzeichnung 5:09:07)
 https://youtu.be/s-PawEX72hw
 Kurzinhalt: SkylineTV LIVE aus Hamburg mit Gast Holger K. (Holger Kreymeier, „Lebemann“, Massengeschmack.tv) – erste Sendung nach der Zeitumstellung. Route: Mönckebergstraße, Rathaus, Elbphilharmonie-Plaza (ca. 1:14–1:50), ab ca. 20 Uhr Miniatur Wunderland mit Führung durch Nicole bis ca. 4:50, danach Spendenabarbeitung im Zug-Restaurant. Kamera: „MG Chris“; Sprachstudio CF (kommt später ins Ohr); erstmals ausführlich die Lautsprecher-„Assistentin“ mit Text-zu-Sprache-Stimmen Fräulein Kassandra und Veronika, die Chat- und Spendentexte durchsagt.
 

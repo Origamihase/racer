@@ -1,6 +1,6 @@
 # Paket 116 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 46
 
-## Torfhaus am Brocken | 7.12.17 | komplette Aufzeichnung (qZpPanLJ5TY, 2018-01-10, video)
+## Torfhaus am Brocken | 7.12.17 | komplette Aufzeichnung (qZpPanLJ5TY, Stream 2017-12-07, hochgeladen 2018-01-10, video)
 https://youtu.be/qZpPanLJ5TY
 - [Gag] 3:32:27 – Auf dem Weg zum Parkplatz geht Adam mit dem Chat eine Checkliste durch wie eine besorgte Mutter: Herdplatte aus, alles geschlossen, Flasche abholen, „Ist die Schokolade im Kühlschrank?“ – „Nö, keine Ahnung. Was soll sie denn im Kühlschrank? Kalt werden.“ Sogar der Kameramann wird vermisst („Ach ne, da ist er ja. Ich hab den gar nicht gesehen“), und bei Julius fehlen am Ende die Ohren: „Hat Julius seine Ohren dabei? Wo hast du eigentlich deine Ohren gelassen?“ (3:34:28) (Whisper)
 - [Gag] 3:32:51 – Der Chat erinnert Adam an die Flasche, die seit dem Rutschen auf dem Glatteis draußen liegt: „Echt gut, dass ich euch habe.“ In der Neun-Einwohner-Siedlung rechnet er mit dem Schlimmsten: „Vielleicht ist sie weg. Die ganzen Kriminellen aus“ Torfhaus. Sie liegt auf dem Rückweg noch da (3:36:26). (Whisper)
@@ -25,7 +25,7 @@ https://youtu.be/qZpPanLJ5TY
 - [Gag] 4:05:52 – Die Siegerehrung für Südpolen kommt aus der Sauna, Adam hält das Handy mit dem Ergebnis in die Kamera: „Hier seht ihr das Testergebnis in ungefähr 40 Grad. Momentan für das Handy Hochsommer, kann man sagen.“ (Whisper)
 - [Gag] 4:06:50 – Adam legt sich zum Schluss auf die Saunabank wie im Prospekt: „Frauen saunieren immer so. Die legen sich immer so hin.“ Nachsatz: „Jedenfalls immer auf den Fotos.“ Dann steigt er eine Stufe höher, weil es oben wärmer ist: „Eskalation zum Abschluss.“ (Whisper)
 
-## Saarbrücken (Rumgefresse und Neujahrsempfang) | 4.1.18 | komplette Aufzeichnung (uhSYD9Nwb7w, 2018-03-06, video)
+## Saarbrücken (Rumgefresse und Neujahrsempfang) | 4.1.18 | komplette Aufzeichnung (uhSYD9Nwb7w, Stream 2018-01-04, hochgeladen 2018-03-06, video)
 https://youtu.be/uhSYD9Nwb7w
 - [Gag] 2:16 – Geheimniskrämerei gleich zu Beginn: „Wo wir als nächstes hingehen verraten wir noch nicht.“ – „Nein.“ – „Das wissen wir ja noch gar nicht.“ (Whisper)
 - [Gag] 2:55 – Süßigkeiten heißen im Saarland „Schneekes“. Offenbar Adam kennt das Wort anders: „Schneekes ist für mich, wenn ich in die Disco gehe“ und dort Rambazamba mit drei Mädels ist. „Die drei Mädels sind Schneekes.“ Er liefert auch die Grammatik dazu: Einzahl „Schneeke“. (Whisper)
@@ -132,7 +132,7 @@ https://youtu.be/uhSYD9Nwb7w
 - [Gag] 4:22:59 – Spätabends in Dudweiler rast ein Auto vorbei: „Oh, der fährt aber ein bisschen schnell, oder?“ Dann die Entwarnung: „Ach so, hier ist doch 30, und die saßen zu zweit. Also für jeden 30, das passt doch.“ (Whisper)
 - [Gag] 4:27:11 – Abspann nach viereinhalb Stunden in Dudweiler. Adam dankt Sissi: „vielen Dank, dass du mir so viel von dieser Brücken, wie heißt dieses Dödelheim hier?“ – „Dudweiler.“ (Whisper)
 
-## Nürnberg (LEGO, U-Bahn und Kaiserburg) | 1.2.18 | komplette Aufzeichnung (15dMc9rcCLo, 2018-02-02, live)
+## Nürnberg (LEGO, U-Bahn und Kaiserburg) | 1.2.18 | komplette Aufzeichnung (15dMc9rcCLo, Stream 2018-02-01, hochgeladen 2018-02-02, live)
 https://youtu.be/15dMc9rcCLo
 - [Gag] 3:39 – Eisdragon hat Adam gerade einen Mikrofon-Windschutz mit SkylineTV-Logo geschenkt, den er im ersten Moment für eine Tasse hielt. Damit kann er endlich Reporter spielen, und der größte Vorteil fällt ihm sofort ein: „Und wenn es dann irgendwie Eskalationen in der Kirche gibt oder so, dann ziehe ich das einfach runter.“ (Whisper)
 - [Gag] 8:01 – Am Aufstieg zur Nürnberger Kaiserburg steht Adam vor einer riesigen Tafel, noch nie habe er „so eine große Karte gesehen“. Oben stünden auch Informationen, „das kann ich gar nicht mehr lesen, weil das irgendwo in den Wolken ist“. (Whisper)

@@ -1,6 +1,6 @@
 # Befunde Paket 47
 
-## Jadebusen (mit Marco von ehrlichesessen) | 7.9.17 | komplette Aufzeichnung (AFPJAWJTuzs, 2017-09-07 gestreamt / 2017-09-22 hochgeladen, Livestream-Aufzeichnung, 4:41:02)
+## Jadebusen (mit Marco von ehrlichesessen) | 7.9.17 | komplette Aufzeichnung (AFPJAWJTuzs, Stream 2017-09-07, hochgeladen 2017-09-22, Livestream-Aufzeichnung, 4:41:02)
 https://youtu.be/AFPJAWJTuzs
 Kurzinhalt: Donnerstags-Stream aus Wilhelmshaven, weil der Chat „Jadebusen“ als Ort gewählt hatte. Adam startet im Käseladen „Käse Theo“ in der Marktstraße, trifft einen Junggesellenabschied und sitzt danach lange mit dem Koch-YouTuber Marco (Kanal „Ehrliches Essen“, arbeitet beim Lokalsender „Friesischer Rundfunk“) im Café, während draußen ein Gewitter durchzieht. Im Dunkeln hält er erst einen Hafenkai für den Jadebusen, erreicht dann den menschenleeren Südstrand am Wattenmeer, hält vor dem kaum sichtbaren Marinemuseum einen Vortrag und beendet den Abend beim Steak in der Cocktailbar „Krokodil“.
 

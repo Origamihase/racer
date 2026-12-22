@@ -1,6 +1,6 @@
 # Paket 118 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 48
 
-## Bielefeld | 15.2.18 | komplette Aufzeichnung (R3Z_xuWR_9w, 2018-03-30, live)
+## Bielefeld | 15.2.18 | komplette Aufzeichnung (R3Z_xuWR_9w, Stream 2018-02-15, hochgeladen 2018-03-30, live)
 https://youtu.be/R3Z_xuWR_9w
 - [Gag] 1:25:46 – Der angebliche „Komparse 23“ weiß von nichts, also redet Adam sich heraus: „wir sind ein bisschen durcheinander gekommen mit den ganzen Laiendarstellern. Ich habe leider auch die Liste vergessen.“ Beim nächsten Passanten (1:27:09) dasselbe Spiel: „Ich muss zur Bahn.“ – „Zur Bahn? Ach schade, dann nächstes Mal.“ (Whisper)
 - [Gag] 1:26:51 – Adam versteht nicht, warum Lokalzeitungen immer in der besten Lage sitzen: „Warum müssen die sich denn so dekadent in die Fußgängerzone platzieren?“ Man könne die Zeitung doch zwei Straßen weiterfahren. Melle (hat in der Nähe früher selbst für eine Zeitung gearbeitet, 2:09:14) erklärt es mit der Konkurrenz auf der anderen Seite des Wohnblocks: „wir wollen genauso schnell sein, wenn es irgendwas passiert“. (Whisper)
@@ -68,7 +68,7 @@ https://youtu.be/R3Z_xuWR_9w
 - [Gag] 4:50:06 – Kurz vor Schluss meldet sich offenbar noch ein Zuschauer, er sei „ein bisschen zu spät“. Trost: Irgendwo „auf der Welt ist bestimmt jetzt auch gerade 18 Uhr“. Danach wird gerätselt, wo: L.A., China? (Whisper)
 - [Gag] 4:51:16 – Nach fast fünf Stunden Sendung ist Adams Stimme hinüber, schuld sei seine Punk-Einlage (4:17:50): „die Stimme ist einfach weg, seitdem ich diese … Punk-Geschichte gemacht habe. Ich muss irgendwas trinken.“ Zuschauer Roman lobt derweil den Stream: „läuft stabil wie Diesel“. (Whisper)
 
-## London (Camden Town) | 8.3.18 | komplette Aufzeichnung (u8sHNWmPoNY, 2018-04-06, live)
+## London (Camden Town) | 8.3.18 | komplette Aufzeichnung (u8sHNWmPoNY, Stream 2018-03-08, hochgeladen 2018-04-06, live)
 https://youtu.be/u8sHNWmPoNY
 - [Fakt] 0:02:48 – Offenbar Adam ist für ewige Sommerzeit: Wenn man die Uhrumstellung abschafft, dann bitte so, „dass wirklich immer lange hell bleibt am Abend“. (Whisper)
 - [Gag] 0:07:24 – Tim hat für seinen Einwohner-Vergleich mit London wirklich jeden Stream-Ort zusammengezählt. Bei Torfhaus, das laut Adam 25 Einwohner hat (0:33:32), wird es angeblich eng: „dachte mir auch schon, am Torfhaus könnte es am Ende noch scheitern, aber das tut es nicht“. (Whisper)

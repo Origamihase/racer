@@ -1,6 +1,6 @@
 # Paket 79 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 10
 
-## Uber-Fahrer fährt Umweg um zu predigen 🙏 (Stream-Zusammenfassung WIEN 25.10.18) (-h7CoEofYqk, 2018-12-04, video)
+## Uber-Fahrer fährt Umweg um zu predigen 🙏 (Stream-Zusammenfassung WIEN 25.10.18) (-h7CoEofYqk, Stream 2018-10-25, hochgeladen 2018-12-04, video)
 https://youtu.be/-h7CoEofYqk
 - [Gag] 8:36 – Mitten ins Gespräch mit zwei Wienern platzt eine Zuschauer-Durchsage (in der Abschrift unverständlich). Adam winkt routiniert ab: „Das ist so ein Standardspruch, der kommt immer alle zwei Stunden.“ (Whisper)
 - [Gag] 9:48 – Ein Wiener schwärmt von Falco zum Vorglühen: „Das ist immer so ein gutes Warm-up. Da weiß man, wie der Abend verläuft, wenn“ dann offenbar „Jeanny“ läuft. Ihm fällt auf, welches Lied er da nennt: „Falsches Beispiel.“ (Whisper)
@@ -17,23 +17,23 @@ https://youtu.be/-h7CoEofYqk
 - [Gag] 20:30 – Am Mario-Greifautomaten schiebt Adam sein Spielfieber auf Zuschauer Simon, der sich im Chat „nur ein Spiel“ gewünscht hatte: „Ich glaube, wir müssen aufhören, Simon.“ – „Nochmal.“ – „Jetzt hole ich ihn raus.“ – „Nochmal 50 Cent rein.“ (Whisper)
 - [Gag] 21:35 – Eine Besucherin aus Serbien will den Pikachu aus dem Greifautomaten. Adam verspricht: „Ja, ich kriege den für dich.“ Nach offenbar drei vergeblichen Versuchen: „Sorry, Mädchen. Danke für die Erfahrung.“ Als Trost: „Willst du den Luigi halten?“ (auf Englisch, von Whisper übersetzt). (Whisper)
 
-## Sex-Fragen auf Straße gestellt - ehrliche und überraschende Antworten (MkRd4CYfwiE, 2018-10-28, video)
+## Sex-Fragen auf Straße gestellt - ehrliche und überraschende Antworten (MkRd4CYfwiE, hochgeladen 2018-10-28, video)
 https://youtu.be/MkRd4CYfwiE
 - [Gag] 5:11 – Gedankenspiel auf der Straße: lieber der kleine Kluge oder der Große, der nur wirre Sachen wie „Aramsamsam“ sagen kann? Eine Passantin nimmt den Großen, Bildung komme mit dem Alter: „Wie ein Kind würde ich ihn erziehen.“ (Whisper) [kein Gag]
 - [Gag] 9:48 – Adam verabschiedet eine Passantin mit „Ich wünsche euch jetzt schon mal eine schöne Hochzeit.“ – „Ah, danke schön, die ist in zehn Jahren.“ (Whisper)
 - [Gag] 10:05 – Adam erklärt einer Passantin, wo sie ihn im Netz findet: „Weil wenn du mich suchst, dann siehst du mich auf Seite 8 und ich glaube, ich werde auch niemals erfolgreich sein, weil wir machen schon Folge 5.“ – „Ach, schade.“ Dann der Dreh: „Aber vielleicht wird das mit uns noch was.“ (Whisper)
 
-## Frauentausch Mama Doreen getroffen - "nicht mehr wie ein Mensch gefühlt" (PhPI5puqP5Q, 2018-11-24, video)
+## Frauentausch Mama Doreen getroffen - "nicht mehr wie ein Mensch gefühlt" (PhPI5puqP5Q, Stream 2018-11-16, hochgeladen 2018-11-24, video)
 https://youtu.be/PhPI5puqP5Q
 - [Gag] 4:37 – In den offenbar von Hand getippten Untertiteln des Videos stecken eigene Witze: beim Reizwort „TOASTYS! (Eingetragene Marke)“, gut zwei Minuten später „TOASTYS (noch immer eingetragene Marke)“, und wenn Willi die Treppe herunterkommt, steht dort Superman-Musik (aus den YouTube-Untertiteln). (Whisper)
 - [Gag] 7:46 – Adam schwärmt von seinem ersten mobilen 4K-Stream, schneidet dann Willis Fernsehsatz „das kennen wir nicht“ dazwischen und antwortet ihm: „Ja, Willi, viele kennen 4K noch nicht, aber ab nächstem Jahr wird 4K dank der Livestreams dieses Kanals...“ Dann bremst er sich selbst. (Whisper)
 - [Fakt] 16:46 – Adams Urteil über solche Sendungen: „Immer wieder fallen neue Leute darauf rein, unterstützt durch die Zuschauer, die das Ganze erst ermöglichen und sich über die Leute und ihr angebliches Leben erheben können.“ (Whisper) [kein Gag]
 
-## Das ist mein Equipment – streamen in 4K und Full HD! Tutorial german deutsch (C5ClUjzA9pI, 2019-04-01, video)
+## Das ist mein Equipment – streamen in 4K und Full HD! Tutorial german deutsch (C5ClUjzA9pI, hochgeladen 2019-04-01, video)
 https://youtu.be/C5ClUjzA9pI
 - [Gag] 2:32 – Als Beweis für den Netzklau zeigt Adam im Aprilscherz-Tutorial einen Clip, in dem er sich bei einem anderen Livestreamer mit verpixeltem Bild entschuldigt (Anrede: „Blali“): „Ich möchte mich aber entschuldigen dafür, dass ich dir den Empfang klaue, weil ich habe nämlich 5 LTE Provider, die nutze ich alle.“ (Whisper)
 
-## Adam leidet beim Friseur (Norderstedt Stream-Zusammenfassung, 17.01.2019) (IBSfCCOd8pU, 2019-04-03, video)
+## Adam leidet beim Friseur (Norderstedt Stream-Zusammenfassung, 17.01.2019) (IBSfCCOd8pU, Stream 2019-01-17, hochgeladen 2019-04-03, video)
 https://youtu.be/IBSfCCOd8pU
 - [Gag] 1:50 – Vor dem Haarschnitt fragt Adam die Friseure: „Macht ihr eigentlich auch Augenbrauen?“ – „Ja, klar.“ – „Okay, dann haben wir noch viel zu tun heute Abend.“ (Whisper)
 - [Gag] 1:57 – Die Friseure stellen ihren Salon vor: „Wir sind ein Herrenfriseur, also, ne, der auch Frauen macht.“ – „Oder, ja, Kinder machen wir auch.“ Und schon zählen sie ihre Söhne auf. (Whisper)
@@ -49,7 +49,7 @@ https://youtu.be/IBSfCCOd8pU
 - [Gag] 14:00 – Friseur Martin hält beim Haarschnitt durch Adam still: „Ja, schläft. Martin schläft.“ – „Martin?“ Danach bessert Kollege Sebastian nach, laut Adam „die Fehler bei Martin, die ich da so... Nee, also perfektioniert einfach noch weiter.“ (Whisper)
 - [Gag] 15:14 – Adam erzieht den Salonhund: „Ach, guck mal, wie du dich freust, obwohl ich dir aggressiv in die Augen geblickt habe.“ Als der Hund brav hochkommt: „Wir haben einen Lernfortschritt.“ (Whisper)
 
-## Mit 30 Leuten Unruhe stiften in Gifhorn - der Zuschauer-Treffen-Stream! (Zusammenfassung) (ja5iKCngI3M, 2019-05-24, video)
+## Mit 30 Leuten Unruhe stiften in Gifhorn - der Zuschauer-Treffen-Stream! (Zusammenfassung) (ja5iKCngI3M, Stream 2019-01-03, hochgeladen 2019-05-24, video)
 https://youtu.be/ja5iKCngI3M
 - [Gag] 0:45 – Im gemieteten Konferenzraum bleibt Adam allein, draußen stehen die Partypeople dann doch und singen ihm das Segenslied „Der Herr segne dich“ aus einem alten Stream vor. Adam: „Damit habe ich nicht gerechnet.“ Die Off-Stimme lobt den „Gesang der engelsgleichen Stimmen“. (Whisper)
 - [Gag] 3:50 – Der Pilgerzug zum Famila-Parkplatz klingt wie ein Militäreinsatz: „Ich glaube, so ungefähr 15 Leute sind vor uns und der Rest ist hinter uns. Wir haben uns jetzt gut verteilt.“ … „Die haben uns auf jeden Fall sehr streng geguckt.“ (Whisper)
@@ -71,7 +71,7 @@ https://youtu.be/ja5iKCngI3M
 - [Gag] 16:05 – Nach seiner Spritztour wird Adam von den stehen gelassenen Zuschauern empfangen: „Wir haben dich bei der Polizei angezeigt.“ – „Meine Kinder haben sehr geweint.“ – „Die gar nicht hier waren?“ – „Ja, aber das haben die mir geschrieben.“ (Whisper)
 - [Gag] 17:03 – So erkennt man Adam in Gifhorn: „Mann, ich kenn dich!“ – „Du läufst durch Städte rum?“ – „Ja, genau.“ – „Du wurdest hier mal von der Polizei angehalten?“ – „Ja, genau.“ (Whisper)
 
-## Adam besucht das Filz-Museum - 30-Meter-Murmelbahn und alles über Filz (y_cr_yuPfJU, 2019-05-27, video)
+## Adam besucht das Filz-Museum - 30-Meter-Murmelbahn und alles über Filz (y_cr_yuPfJU, Stream 2019-01-10, hochgeladen 2019-05-27, video)
 https://youtu.be/y_cr_yuPfJU
 - [Gag] 1:38 – In der Filzwelt Soltau zieht man die Jacken an Bügeln bis unter die Decke. Adam wittert eine List, weil so kein Kunde einfach gehen kann: „Das ist ein cleverer Marketingzug“. – „Ne, das kann man selber machen.“ (Whisper)
 - [Mechanik] 3:15 – Beim Rennen auf der großen Murmelbahn tritt das Publikum an: „Jede Murmel ist ein Zuschauer jetzt, oder wie läuft das?“ Adam vergibt die Namen aus dem Chat und kommentiert, wer vorn liegt. (Whisper)
@@ -80,7 +80,7 @@ https://youtu.be/y_cr_yuPfJU
 - [Gag] 9:53 – Adam über die Dauer-Durchsage mit dem Urlaub: „Es ist immer auch sehr lustig, weil ihr so kreativ seid und ihn jedes Mal mit eingibt und ich muss mich dann jedes Mal dafür rechtfertigen.“ (Whisper)
 - [Gag] 11:10 – Auch die Filzstift-Frage aus dem Chat ist beantwortet: „Ja, ihr habt gedacht, ihr trollt uns damit jetzt, aber auch da haben wir was dazugelernt.“ Zum Schluss doch noch eine Trollfrage im Filzmuseum: „Werden wir gefilzt, bevor wir rausgehen?“ – „Nee, wir sind vertrauensvoll.“ (Whisper)
 
-## Wer spricht überhaupt Deutsch in Genf?! (Live-Stream aus Genf) (DJvHJpLwkvs, 2019-06-14, video)
+## Wer spricht überhaupt Deutsch in Genf?! (Live-Stream aus Genf) (DJvHJpLwkvs, Stream 2019-01-31, hochgeladen 2019-06-14, video)
 https://youtu.be/DJvHJpLwkvs
 - [Gag] 0:20 – In Genf braucht Adam natürlich Senf und fragt bei McDonald's nach: „Also mitnehmen wollen wir Senf.“ Auf der Karte steht „Moutarde“, die Sprachfrage wäre damit geklärt. „Wenn ich jetzt Senf kaufen würde, dann wäre das Essensverschwendung.“ Er fragt trotzdem: „Aber so eine Portion Senf für mich?“ (Whisper)
 - [Gag] 0:28 – Bei McDonald's in Genf meldet sich plötzlich Adams Lautsprecher: „Hallo, mein Name ist Heidi und ich suche eine Person“, die Deutsch versteht. Adam zum Personal: „Sorry, das ist mein Bluetooth-Dings“. (Whisper)
@@ -93,14 +93,14 @@ https://youtu.be/DJvHJpLwkvs
 - [Gag] 12:08 – Adam wird offenbar aus dem Genfer Straßenbahndepot hinausbegleitet und tut so, als wäre es eine Besichtigung gewesen: „Ich komme in Frieden“, dann bedankt er sich für die „Führung, gerne wieder“. (Whisper)
 - [Gag] 12:38 – Schlusspointe nach dem Versuch, in Genf ein Taxi herbeizurufen: „Du wirkst verloren. Weißt du, wie du nach Hause kommst?“ – „Ich habe keine Ahnung.“ (aus den YouTube-Untertiteln). (Whisper)
 
-## Eisbahn illegal betreten - 👮 Security-Verfolgung (Live-Stream aus GENF) (ah46fxqavtk, 2019-06-17, video)
+## Eisbahn illegal betreten - 👮 Security-Verfolgung (Live-Stream aus GENF) (ah46fxqavtk, Stream 2019-01-31, hochgeladen 2019-06-17, video)
 https://youtu.be/ah46fxqavtk
 - [Gag] 0:10 – Adam fragt Hausjurist Malte im Chat, wie die Schweiz mit Hausfriedensbruch umgeht. Die Rechtsauskunft: „was, wo soll ich das wissen? Ich muss weg.“ Adam steigt trotzdem auf die Eisbahn. (Whisper)
 - [Gag] 0:43 – Adam ist auf der geschlossenen Eisbahn bis in den Schritt nass geworden, da taucht auch noch jemand auf: „Ich muss in doppelter Hinsicht weg!“ (Whisper)
 - [Gag] 1:21 – Mitten in der Flucht vor der Security meldet sich der Lautsprecher: „Hier ist Mama.“ Adam bleibt höflich: „Hallo Mama.“ … „Ist auch grad ein echt schlechter Zeitpunkt.“ (Whisper)
 - [Gag] 1:40 – Adam handelt auf der Flucht mit dem Schicksal: „Ach komm, ich will nächste Woche nach Las Vegas. Irgendwann ist doch jetzt auch mal gut.“ Hinterher die Selbstkritik (2:12): Vor der Polizei wegzulaufen sei „ein bisschen sehr assi“, vor Security-Leuten „ist auch assi“. (Whisper)
 
-## Uelzen ohne Feuerwehr (Live-Stream aus Uelzen) (l0wdWS7X-gU, 2019-06-18, video)
+## Uelzen ohne Feuerwehr (Live-Stream aus Uelzen) (l0wdWS7X-gU, Stream 2019-01-24, hochgeladen 2019-06-18, video)
 https://youtu.be/l0wdWS7X-gU
 - [Gag] 2:52 – Zwei Guides, ein Mikrofon: Adam sieht den Abend als Beweis für seinen Wiki-Artikel zur Ein-Guide-Regel: „Ich zeige euch jetzt wunderbar heute Abend, warum ich diesen Scheißartikel schon vor einem Jahr angelegt habe.“ (Whisper)
 - [Gag] 3:27 – Statt Feuerwehr gibt es in Uelzen einen bemalten Findling, Off-Stimme: „Ob sich wohl die Zuschauer, die sich auf die Feuerwehr gefreut haben, durch das angekündigte Highlight entschädigt fühlen werden?“ Später (6:06) wird das nächste Highlight groß angekündigt, dann: „da steht zum Beispiel wieder so ein Stein.“ (Whisper)
@@ -109,13 +109,13 @@ https://youtu.be/l0wdWS7X-gU
 - [Gag] 11:22 – Trainingsplan eines jungen Uelzeners: „Ich trainiere auch gerade so, ich mache gerade Masse, so drei Jahre noch. Und dann definiere ich so.“ Adam fragt sachlich nach: „Helfen die Eistees dann auch dafür?“ – „Ja, ja, die helfen.“ (Whisper)
 - [Gag] 12:20 – Vor dem nächsten bemalten Stein in Uelzen: „Ja, aber ist das wirklich jetzt Kunst oder hat das jemand mit einer Malkreide draufgemalt?“ – „Das ist wirklich Kunst.“ – „Was, man hört dich nicht, was?“ – „Das ist wirklich Kunst.“ (Whisper)
 
-## Adam freestylet mit Rapper 🕶 zufällig getroffen in Las Vegas am Strip (63Zlj_hJAIo, 2019-07-15, video)
+## Adam freestylet mit Rapper 🕶 zufällig getroffen in Las Vegas am Strip (63Zlj_hJAIo, Stream 2019-02-07, hochgeladen 2019-07-15, video)
 https://youtu.be/63Zlj_hJAIo
 - [Gag] 0:55 – Am Strip von Las Vegas wollen zwei Frauen offenbar Geld fürs Mitmachen, obwohl sie laut Adam „nichts gemacht“ haben. Er ruft nach seinem Begleiter: „Malte, hilf mir, ich brauch Einzelscheine. Sie hat die 20 Dollar gesehen.“ Bezahlt wird am Ende lieber ein Rapper, „der wirklich performt“. (Whisper)
 - [Gag] 4:00 – Adam kommentiert im eigenen Freestyle sein Können: „Rap auf Deutsch, oh, wie ich mich jetzt schäme.“ Dann baut er ein Reizwort aus dem Chat ein: „Streichholzschächtelchen. Was ihr für Ideen habt, da blicke ich nicht mehr durch.“ (Whisper)
 - [Gag] 5:00 – Nach seinem deutschen Freestyle sagt Adam dem amerikanischen Rapper auf Englisch: „Du kannst nur glücklich sein, dass du nicht das Wort verstehst.“ Fazit: Das sei der Unterschied „zwischen einem schlechten und einem guten Rapper“ gewesen. (Whisper)
 
-## $45 pro Roulettespin 😨 Stream aus Las Vegas (Zusammenfassung) (arrJ95BIPWs, 2019-12-02, video)
+## $45 pro Roulettespin 😨 Stream aus Las Vegas (Zusammenfassung) (arrJ95BIPWs, Stream 2019-02-07, hochgeladen 2019-12-02, video)
 https://youtu.be/arrJ95BIPWs
 - [Gag] 1:33 – Adam zählt die Straße in Las Vegas ab: „1, 2, 3, 4, 5, 6 Spuren auf einer Seite. Aber keine Fahrradspur.“ Danach fragt er nach, ob hier überhaupt schon jemand ein Fahrrad gesehen hat: „Nein, ich nicht.“ (Whisper)
 - [Gag] 2:55 – Kaum hat Adam den spielenden Malte am Automaten als Gewinnertyp gelobt, kommt die Bilanz, offenbar von Malte: „Jetzt habe ich mal 25 gewonnen bei 40 Einsatz, also ich habe Verdienst gemacht.“ (Whisper)
@@ -130,7 +130,7 @@ https://youtu.be/arrJ95BIPWs
 - [Gag] 16:10 – Nach den Roulette-Verlusten sagt der Off-Sprecher: „Kritiker behaupten, die verpatzten Zocker-Runden schlagen negativ auf Adams Gemüt.“ Direkt danach Adam: „Wir haben schon ein Abzocker-Roulette gespielt, dann jetzt erstmal Abzocker-Taxi.“ (Whisper)
 - [Gag] 16:35 – Kein Taxifahrer reagiert auf Adams „Bist du frei?“: „Warum reagiert er? Mach ich irgendwas falsch?“ Er schaut sich an, wie eine Frau es macht, die dem Fahrer nur sagt, dass sie ein Taxi braucht: „Und dann steigt sie einfach rein. Ja, seltsam.“ (Whisper)
 
-## Mozzarella Mozzarellaaaaaa (Mailand im Dunkeln Stream-Highlights) (7Eh9VfC5Y2c, 2020-01-05, video)
+## Mozzarella Mozzarellaaaaaa (Mailand im Dunkeln Stream-Highlights) (7Eh9VfC5Y2c, Stream 2019-03-07, hochgeladen 2020-01-05, video)
 https://youtu.be/7Eh9VfC5Y2c
 - [Gag] 0:45 – Mailand: Ein Junge bemerkt durch eine Sprachdurchsage die Kamera und schlägt mit einem Flyer nach seiner Mutter. Off-Sprecher: „Die Mutter erstickt die Eskalation ihres Sohnes, indem sie ihn an die Hand nimmt.“ (Whisper) [kein Gag]
 - [Gag] 2:40 – Vor dem Gespräch über Pizza stellt sich Adam auf Italienisch vor und bekennt ausgerechnet in Italien: „Ich liebe die Ananas.“ Danach wiederholt er nur noch das Wort Ananas und entschuldigt sich. (Whisper)
@@ -141,19 +141,19 @@ https://youtu.be/7Eh9VfC5Y2c
 - [Ort] 8:20 – Galleria Vittorio Emanuele in Mailand: Die Glaskuppel ist 47 Meter hoch. McDonald's musste dort dem zweiten Prada-Laden weichen und bekam „nach einer 24-Millionen-Euro-Klage“ einen Platz in der Nähe. (Whisper) [kein Gag]
 - [Gag] 8:55 – Vor der Mailänder Scala trifft Adam deutsche Touristen und spielt den Ausländer, der Deutsch lernt: „Ich lerne immer in Sprachschule. Letztes Mal haben wir gelernt böse Wörter.“ Als Beispielsatz nennt er die Rettich-Frage aus dem Chat. (Whisper) [kein Gag]
 
-## 🚽⚠️ Ich muss zur Toilette! Dringend!!! (Vilnius im Dunkeln Teil 2) (qfwLwNfQiis, 2020-01-10, video)
+## 🚽⚠️ Ich muss zur Toilette! Dringend!!! (Vilnius im Dunkeln Teil 2) (qfwLwNfQiis, Stream 2019-02-14, hochgeladen 2020-01-10, video)
 https://youtu.be/qfwLwNfQiis
 - [Gag] 0:20 – Adam verzichtet in stundenlangen Streams sonst auf Pausen. Warum es in Vilnius nicht ging: „Ich habe halt vorher in einer Bar was getrunken. Ein bisschen viel.“ Dann korrigiert er sich nach oben: „Also überdurchschnittlich viel. Also ein bisschen zu viel.“ (Whisper)
 - [Gag] 2:55 – Auflösung der Suche nach dem WC-Code in Vilnius: „Der Typ hatte dann auch noch die Ruhe weg. Ich hatte halt nicht die Ruhe, weil ich musste auf Toilette.“ Der Mitarbeiter geht mit ihm nach unten, und dort braucht man offenbar gar keinen Code. Adam: „Echt jetzt?“ (Whisper)
 
-## "Kampfhunde" besucht - Olde English Bulldoggen aus Baden-Baden im Dunkeln Teil 2  🐕 Adam liebt Hunde (yHwSwYOpksg, 2020-01-14, video)
+## "Kampfhunde" besucht - Olde English Bulldoggen aus Baden-Baden im Dunkeln Teil 2  🐕 Adam liebt Hunde (yHwSwYOpksg, Stream 2019-02-21, hochgeladen 2020-01-14, video)
 https://youtu.be/yHwSwYOpksg
 - [Gag] 1:45 – Können Olde English Bulldogs Tricks? Rüde Charlie wird herbeigerufen: „Kannst du was? Du kannst nichts, oder?“ Wegen des Körperbaus geht nicht einmal Männchenmachen. (Whisper)
 - [Fakt] 4:12 – Ein Zuschauer nennt Bulldoggen eine der hässlichsten Hundesorten. Antwort der Züchter aus Baden-Baden: „Der eine findet ein buntes Auto toll, der andere findet ein einfarbiges Auto toll und wir mögen nun mal Bulldoggen.“ (Whisper)
 - [Gag] 4:38 – Das Rote am Maul der Bulldogge ist kein Zahnfleisch, sondern Lefze. „Lefze? Das klingt nach einer Ortschaft hier in Baden-Württemberg.“ – „Schlabberhaut.“ – „Ach so, du bist ein Schlabberhaini, deswegen.“ (Whisper)
 - [Gag] 5:00 – Adams Idee, die Bulldogge als Reittier zu nutzen, haben die Kinder der Züchter schon ausprobiert. „Sagten sie Hüa Hüa?“ – „Es ist nicht dazu gekommen, weil der Hund schneller weg war, als man gucken konnte.“ (Whisper)
 
-## Die 3 größten ABZOCKEN LIVE in New York City dokumentiert (CwlIG7rhTSs, 2020-01-26, video)
+## Die 3 größten ABZOCKEN LIVE in New York City dokumentiert (CwlIG7rhTSs, Stream 2019-03-14, hochgeladen 2020-01-26, video)
 https://youtu.be/CwlIG7rhTSs
 - [Gag] 0:10 – Off-Sprecher zum New-York-Stream, in dem Adam sich mehrfach abzocken lässt: „Denn seine Tollpatschigkeit kickt richtig hart.“ Er lasse einen dreistelligen Dollarbetrag für Dinge dort, „vor denen jeder Tourist gewarnt sein sollte“. (Whisper)
 - [Gag] 0:49 – Platz 3 der New Yorker Abzocken, die Rapper am Times Square: „Bei 3 Dollar Trinkgeld wird Adam eine der beiden CDs wieder abgenommen.“ Der „enttäuschte Sprechgesangskünstler“ will wegen des wenigen Geldes auch nicht auf YouTube auftauchen. (Whisper) [kein Gag]
@@ -164,7 +164,7 @@ https://youtu.be/CwlIG7rhTSs
 - [Gag] 8:20 – Das Straßenporträt sieht Adam nicht ähnlich: „Kein Wunder, dass sie mich für 22 hielt, weil sie hat mich so gemalt, als wäre ich ein 22-Jähriger.“ Bestellt hatte er eigentlich nur einen Cartoon für acht Minuten. (Whisper)
 - [Gag] 10:20 – Auch am zweiten Zeichenstand soll Adam einen Rahmen kaufen. Off-Sprecher: „Ein Nein kommt hier scheinbar auch nicht an. Adam beginnt mit der Rache.“ Die besteht offenbar aus zähem Feilschen und Fragen nach Payback-Punkten. (Whisper)
 
-## Das passiert, wenn IHR bestimmt 😭 Demokratie funktioniert NICHT 😭 (Stream aus New York City) (SbzzvDXGKXI, 2020-01-27, video)
+## Das passiert, wenn IHR bestimmt 😭 Demokratie funktioniert NICHT 😭 (Stream aus New York City) (SbzzvDXGKXI, Stream 2019-03-14, hochgeladen 2020-01-27, video)
 https://youtu.be/SbzzvDXGKXI
 - [Fakt] 0:40 – Adam stellt klar, dass er McDonald's-Produkte aus den USA und Deutschland lange vor Tanzverbot (Whisper schreibt „Stuntsverbot“) verglichen habe, „weil der Stream schon davor war“. (Whisper)
 - [Gag] 4:50 – Ein Abstimmungsziel in New York erinnert an den irischen Schutzpatron St. Patrick. Adam ist mäßig begeistert: „Aber zwischendurch fand ich die Wolkenkratzer des Blocks interessanter. Ja gut, war ein Versuch wert.“ (Whisper)
@@ -174,7 +174,7 @@ https://youtu.be/SbzzvDXGKXI
 - [Fakt] 13:10 – Nach dem überfüllten Hooters in New York vertröstet Adam auf die nächste große Reise, geplant von Mitte Mai bis Mitte Juni: „Australien hat drei Hooters, also wir können da gerne hingehen.“ (Whisper)
 - [Ort] 13:35 – Der gewählte Supermarkt in New York ist ein Trader Joe's, laut Adam „eine Tochtergesellschaft des deutschen Unternehmens Aldi Nord“. Produkttest: „Ist der Hype real um den Twinkie?“ – „Das ist verdammt süß.“ (Whisper)
 
-## Deutscher Streamer lernt Englisch in New York City (Zusammenfassung New York) (TPQiP8jZ2Xo, 2020-01-28, video)
+## Deutscher Streamer lernt Englisch in New York City (Zusammenfassung New York) (TPQiP8jZ2Xo, Stream 2019-03-14, hochgeladen 2020-01-28, video)
 https://youtu.be/TPQiP8jZ2Xo
 - [Ort] 0:10 – Für seine Englischstunde in New York trifft Adam die Lehrerin Marion im Damrosch Park (Whisper schreibt „Damroche Park“), der an das Lincoln Center grenzt. (Whisper)
 - [Gag] 0:50 – Adam wundert sich, dass deutsche Zuschauer sein Englisch peinlich finden. Off-Sprecher: „Adams Englisch ist doch völlig einwandfrei. Also fast immer.“ Es folgt ein Zusammenschnitt seiner Denglisch-Sätze. (Whisper)
@@ -182,7 +182,7 @@ https://youtu.be/TPQiP8jZ2Xo
 - [Gag] 6:08 – Off-Sprecher zur eigentlichen Frage der Englischstunde: „Was Adam vor allem interessiert, kann er irgendwann wie ein Amerikaner klingen und weniger wie so ein deutscher Vollhorst?“ Die Lehrerin hält das für sehr schwer, selbst bei Schauspielern höre man den Akzent meist noch heraus. (Whisper)
 - [Fakt] 7:35 – Marions Tipps, damit Adams Englisch weniger deutsch klingt: mehr auf die Wortstellung achten, Redewendungen und „phrasale Verben“ benutzen, Gehörtes aufschnappen und wiederholen. (Whisper)
 
-## Katzencafé in München besucht - Wohlfühlen und Entspannung im veganen Katzentempel (QNVpx1TMaTo, 2020-02-18, video)
+## Katzencafé in München besucht - Wohlfühlen und Entspannung im veganen Katzentempel (QNVpx1TMaTo, Stream 2019-03-28, hochgeladen 2020-02-18, video)
 https://youtu.be/QNVpx1TMaTo
 - [Gag] 0:00 – Einstieg: „Auf was hast du am meisten Bock?“ – „Pussis.“ Off-Sprecher: „Um Maltes Lust auf Pussis zu stillen, besucht Adam mit ihm das Café Katzentempel“. (Whisper) [kein Gag]
 - [Person] 0:33 – Thomas, Inhaber des Münchner Katzentempels, war vorher Investmentbanker und Derivatespezialist, hat die Pleiten von Lehman Brothers und Griechenland miterlebt und ist nach eigenen Worten „immer dem Geld hinterhergehechelt“. (Whisper)
@@ -202,17 +202,17 @@ https://youtu.be/QNVpx1TMaTo
 - [Gag] 9:00 – Kaum sitzt die Katze nach der Übergabe auf der Schulter: „Der hat Blähungen, gell.“ – „Ja, ich merk's.“ (Whisper)
 - [Gag] 9:08 – Adam traut sich mit der Katze auf der Schulter nicht, sich aufzurichten. „Du musst nicht wie Quasimodo rumlaufen.“ Darauf er: „Okay, sorry, Katz, ich bin ein Mensch. Ich, ich, aufrecht.“ (Whisper)
 
-## Restaurant-Betreiber in der Krise - Besuch auf der Burg Ronneburg (Gm4Esnbc5Uo, 2021-03-24, video)
+## Restaurant-Betreiber in der Krise - Besuch auf der Burg Ronneburg (Gm4Esnbc5Uo, Stream 2021-02-20, hochgeladen 2021-03-24, video)
 https://youtu.be/Gm4Esnbc5Uo
 - [Fakt] 3:33 – Mitten im Lockdown fragt Adam den Wirt der Ronneburg, wie lange seine letzten Bierfässer halten: bis zum 20. Februar. „Das ist heute?“ – „Ja.“ Der Stream lief also offenbar am 20.02.2021. (Whisper) [kein Gag]
 - [Fakt] 7:12 – Wirt Mario über die Wiedereröffnung nach dem Lockdown: „Wir sind kein Büro, was man an- und ausschalten kann.“ Das Bandhaus sei früher ein bis zwei Jahre im Voraus ausgebucht gewesen, jetzt stehe das Terminbuch „bei null“ (9:45). (Whisper) [kein Gag]
 - [Ort] 10:47 – Auf dem Gelände der Ronneburg laufen offenbar Pfauen frei herum. Der Wirt: „machen auch schöne Schweinerei, die gehören dem Burgmuseum“. (Whisper)
 
-## Herzinfarkt durch Polizei?! Mann regt sich nicht | Stream aus Dresden (EuKB80FoAXM, 2021-05-17, video)
+## Herzinfarkt durch Polizei?! Mann regt sich nicht | Stream aus Dresden (EuKB80FoAXM, Stream 2021-03-13, hochgeladen 2021-05-17, video)
 https://youtu.be/EuKB80FoAXM
 - [Fakt] 4:45 – Corona-Regeln im März 2021 in Dresden: Adam soll mit seinen Pommes 50 Meter Abstand vom Laden halten. Der Polizist bleibt freundlich und warnt ihn offenbar noch: „Versauen Sie sich nicht die Kamera, der tropft, glaub ich.“ (Whisper) [kein Gag]
 
-## Wenn in Bilbao der Regen fällt - Stream-Zusammenfassung (N_3d-dwXgZA, 2021-06-08, video)
+## Wenn in Bilbao der Regen fällt - Stream-Zusammenfassung (N_3d-dwXgZA, Stream 2019-05-09, hochgeladen 2021-06-08, video)
 https://youtu.be/N_3d-dwXgZA
 - [Gag] 2:05 – In der Markthalle von Bilbao: „Ist es Schokolade hier?“ – „Es ist Salami.“ Adam will wissen, ob man sie so essen kann oder kochen muss, und gibt auf: „Ich glaube, es ist egal, was ich sage.“ (Whisper)
 - [Gag] 2:45 – Ein Marktstand in Bilbao heißt Jesus. Adam fragt sich auf Englisch durch („I search Jesus“), findet den Händler („Ach so, sie sind Jesus.“) und zieht Bilanz: „Die haben keinen Rettich. … Das war Jesus.“ (Whisper)
@@ -221,7 +221,7 @@ https://youtu.be/N_3d-dwXgZA
 - [Gag] 7:55 – Adam fragt spanische Passanten: „Spricht jemand Deutsch?“ – „Ein Schwein?“ – „Ein Schwein, sehr gut.“ (Whisper)
 - [Gag] 8:30 – Die Passanten in Bilbao wollen nach Hause (spanisch offenbar: a casa). Adam hört daraus einen Namen und verabschiedet sich mit „Grüß mir die Agassas.“ (Whisper)
 
-## Schlag den Star GECRASHT (Stream-Zusammenfassung) (rOg_4XE_da4, 2021-07-30, video)
+## Schlag den Star GECRASHT (Stream-Zusammenfassung) (rOg_4XE_da4, Stream 2021-02-06, hochgeladen 2021-07-30, video)
 https://youtu.be/rOg_4XE_da4
 - [Gag] 0:22 – Erster Test des neuen Megafons unterwegs: „Achtung, Achtung, liebe Anwohner. Ich brauche einen 15er Löt...“ – „Ach, ich muss hier weg.“ (Whisper)
 - [Gag] 0:40 – Adam lässt Fremde beurteilen, ob sein Megafon laut genug ist, und erklärt, wofür er es braucht: „Weil ich möchte meine Freundin überraschen. Ich habe sie geschwängert.“ (Whisper)
@@ -231,13 +231,13 @@ https://youtu.be/rOg_4XE_da4
 - [Fakt] 6:15 – Warum Adam per Megafon ausgerechnet einen Impfaufruf an Elton rief: Er wollte „keine plumpe Eigenwerbung“ und fand den Satz „so schön stumpf“, weil er Diskussionen bei Leuten auslöse, die das zu ernst nehmen. (Whisper) [kein Gag]
 - [Fakt] 6:36 – Der Ruf war in der Fernsehsendung zu hören. Ein Zuschauer schreibt: „Ich habe es nur im TV gesehen, sofort hier reingeschaut, ob es Adam ist.“ Danach sei in der Sendung noch über das Impfen geredet worden. (Whisper) [kein Gag]
 
-## twitch Clips Compilation 30.9.21 (elpaet-AfqA, 2021-09-30, video)
+## twitch Clips Compilation 30.9.21 (elpaet-AfqA, hochgeladen 2021-09-30, video)
 https://youtu.be/elpaet-AfqA
 - [Gag] 1:33 – Bei einer Getränkeprobe fragt jemand, ob Adam dabei überhaupt trinken darf (offenbar wegen des Livestreams). Antwort: „Ja, der ist Antialkoholiker.“ Dann stoßen sie an, und Adam schmeckt „so eine leichte Chili-Note“. (Whisper)
 - [Gag] 3:05 – Im uralten Automaten klemmt offenbar eine Münze. Jemand soll sie festhalten, während Adam mit seinem Laptop draufhämmert, und zur Beruhigung verspricht er: „ich versuche auch, den Zeigefinger nicht zu erreichen.“ (Whisper)
 - [Gag] 4:15 – Etwas ist heruntergefallen, und Adam sucht sofort einen Entlastungszeugen: „Bitte bestätigen Sie, dass ich das nicht war.“ Nachsehen will er auch nicht: „Wenn ich jetzt hingehe, mache ich mich verdächtig, oder?“ (Whisper)
 
-## twitch Clips Compilation 14.10.21 - Wasser marsch! (yRfbcfxJWC4, 2021-10-14, video)
+## twitch Clips Compilation 14.10.21 - Wasser marsch! (yRfbcfxJWC4, Stream 2021-10-14, hochgeladen 2021-10-14, video)
 https://youtu.be/yRfbcfxJWC4
 - [Gag] 0:49 – Adam will „nur mal gucken, wie kalt das ist“ (offenbar mit den Füßen in einem Brunnen), und sein Begleiter beruhigt die Umstehenden: „Er ist immer so, er hat keinen Alkohol getrunken. Ich bin derjenige, der Alkohol trinkt.“ (Whisper)
 - [Brunnen] 1:03 – Ein Kind schimpft, weil Adam die Füße offenbar in einen Brunnen hält: „Mit der Stinkefuße das Wasser!“ Es droht offenbar mit der Polizei, und kurz darauf ist wirklich eine zu sehen. Jemand rätselt: „Aber hat das Kind davon gesprochen, als die Polizei noch nicht in Sichtweite war“? (Whisper)
@@ -245,37 +245,37 @@ https://youtu.be/yRfbcfxJWC4
 - [Gag] 3:10 – Adam fragt auf Englisch, ob man ein ganzes Schiff buchen kann. Kaum hört er Ja, feilscht er: „Letzte Preis?“ Dafür sei leider das Büro zuständig. (Whisper)
 - [Gag] 4:19 – Der Mystery-Automat in Dautphetal hat nur eine leere Kapsel ausgespuckt, im Hintergrund ist offenbar Lärm. Adam: „Wie ihr hört, macht man sich im Dorf auch drüber lustig.“ (Whisper)
 
-## Twitch Clips Compilation 28.10.21 - Grusel-Spezial! (CDaqEyn4Oso, 2021-10-30, video)
+## Twitch Clips Compilation 28.10.21 - Grusel-Spezial! (CDaqEyn4Oso, hochgeladen 2021-10-30, video)
 https://youtu.be/CDaqEyn4Oso
 - [Gag] 1:24 – Vor einer dunklen Toreinfahrt in der Altstadt von Vilnius spricht Adam offenbar wie der Sprecher einer Gruseldoku: „Für viele eine ganz normale Einfahrt. Doch wer wirklich einmal reinfährt, verschwindet.“ (Whisper)
 - [Gag] 2:42 – Im Dunkeln will Adam umkehren und findet dafür eine Begründung, die nicht nach Angst klingt: „Ja, ich würde jetzt einfach gerne zurück. Es ist ja auch in Ordnung, weil wir haben jetzt hier auch so schöne Türen.“ (Whisper)
 
-## Twitch Clips Compilation 04.11.21 (002MtQmZ-yI, 2021-11-08, video)
+## Twitch Clips Compilation 04.11.21 (002MtQmZ-yI, Stream 2021-11-04, hochgeladen 2021-11-08, video)
 https://youtu.be/002MtQmZ-yI
 - [Gag] 0:40 – Adam steht im zu kleinen T-Shirt da, weil er mit einem Pullover-Stream gerechnet hatte, und verheddert sich beim Erklären: „Dann hole ich mir bequeme T-Shirts für unten rum. Äh, für oben, also für unten, unter, drunter, drunter rum.“ (Whisper)
 - [Gag] 1:09 – Eben ist eine Kappe weggeflogen, jetzt beruhigt Adam alle: „So, hier fliegt jetzt gar nichts mehr.“ Sechs Sekunden später: „Okay, hier fliegt doch noch was. Sorry.“ (Whisper)
 - [Gag] 2:42 – Beim Dreh vor einer Burg rät ein hilfsbereiter Passant, Adam solle zur Kamera schauen, sonst wisse ja keiner, wer er ist. Adam: „Nein, ich setze darauf, dass die Leute mich am Hinterkopf wiedererkennen.“ (Whisper)
 - [Gag] 2:58 – Adam will später im Schnittprogramm einen Dinosaurier hinter sich setzen, und der Passant berät ihn bei der Farbe: „Grün? Ja, lieber rot. Gefährlich.“ – „Aber ich habe schon mit grün angefangen, da muss ich drei Stunden Arbeit verwerfen.“ (Whisper)
 
-## Ladesäule verarscht - ich schließe alles mögliche an (AtFxou5CdVY, 2021-11-11, video)
+## Ladesäule verarscht - ich schließe alles mögliche an (AtFxou5CdVY, Stream 2021-04-29, hochgeladen 2021-11-11, video)
 https://youtu.be/AtFxou5CdVY
 - [Gag] 0:12 – Der Laptop lädt an der Ladesäule nicht. Rookie (offenbar aus dem Chat) vermutet, „dass du mehr Strom brauchst, damit es lädt“. Adams Schluss daraus: „Dann probieren wir jetzt die Popcorn-Maschine erstmal aus.“ (Whisper)
 - [Gag] 0:56 – Adam saugt Staub mit Strom aus der Ladesäule, ein Passant hält das für unmöglich: „Das ist nichts für Staubsauger.“ – „Ach so, aber es funktioniert?“ – „Nein.“ – „Doch, ich zeige Ihnen das.“ (Whisper)
 - [Gag] 1:40 – Selbstversuch: Adam hält sich den Staubsauger von der Ladesäule offenbar an die Backe. „Ich glaube, das tut nicht so weh, ne?“ Kurze Pause. „Doch, tut weh.“ (Whisper)
 - [Gag] 2:22 – Adam hebt einen 50-Cent-Bon von Sanifair auf: „Den nehmen wir doch mit, oder?“ Dann wird er daran erinnert, was der Verlierer auf der Toilette kurz vorher in der Hand hatte, „und du hebst das auf“. (Whisper)
 
-## Ich wurde vom Weihnachtsmarkt geworfen (QmZOviWJh8k, 2021-12-14, video)
+## Ich wurde vom Weihnachtsmarkt geworfen (QmZOviWJh8k, Stream 2021-12-02, hochgeladen 2021-12-14, video)
 https://youtu.be/QmZOviWJh8k
 - [Gag] 0:13 – Weihnachtsmarkt Fulda: Mehrere Sicherheitsleute steuern auf Adam zu, und er begrüßt sie mit einer Erklärung: „Moin, ich sing gerade wegen Subs.“ (Whisper)
 - [Gag] 2:16 – Die Security in Fulda will eingreifen, weil sich Leute belästigt fühlten. Adam: „Hat sich denn jemand belästigt gefühlt?“ – „Ja, ich zum Beispiel.“ – „Aber Sie waren ja noch nicht mal im Bild.“ Auf die Frage, ob sie dafür zu sechst kommen: „Wir sind allgemein zu sechst. Alles gut.“ (Whisper) [kein Gag]
 - [Fakt] 3:12 – Nach dem Rauswurf zeigt Adam, was am Eingang des Weihnachtsmarkts Fulda wirklich über die Teilnahme steht: „Das Einzige, was hier steht, ist Maske an. Das war's.“ Vom angeblichen Filmverbot in den Marktbedingungen kein Wort. (Whisper)
 
-## Twitch Clips Compilation Folge 6 - von Lecker bis Aua (w-RJzKA3xv0, 2021-12-21, video)
+## Twitch Clips Compilation Folge 6 - von Lecker bis Aua (w-RJzKA3xv0, hochgeladen 2021-12-21, video)
 https://youtu.be/w-RJzKA3xv0
 - [Gag] 1:05 – Adam verteilt an Passanten Suppe und Pizza für ein angeblich neu eröffnetes Restaurant und lässt nebenbei fallen: „Ich bin gerade live auf Twitch, aber das ist nur nebensächlich.“ (Whisper)
 - [Gag] 2:07 – Adam bereitet eine Instant-Terrine mit Schnee zu, „das ist ja schließlich auch Wasser“. Der Kochplan: „Dann müssen wir jetzt nur warten, bis der Schnee schmilzt, und ich glaube, dann ist die Terrinen auch schon fertig.“ (Whisper)
 
-## Ich streue Salz im Schnee-Chaos von Seattle - US-Westküstentour (Tag 1) (5ByMA-cwhyk, 2022-01-12, video)
+## Ich streue Salz im Schnee-Chaos von Seattle - US-Westküstentour (Tag 1) (5ByMA-cwhyk, Stream 2021-12-28, hochgeladen 2022-01-12, video)
 https://youtu.be/5ByMA-cwhyk
 - [Gag] 1:33 – Seattle liegt unter Schnee, nichts ist geräumt, fast alles hat zu, aber im Einkaufszentrum steht auf Deutsch „Winterfest“ angeschrieben. Adam: „Sie schreiben Winterfest und sind nicht winterfest.“ (Whisper)
 - [Gag] 2:28 – Adam erklärt Touristen aus Los Angeles auf Englisch, warum Streamen in den USA leichter sei: In Deutschland gelte die Regel „hinten sind die Schweine fett“, und die bedeute, dass man niemanden im Hintergrund zeigen darf. (Whisper)
@@ -294,7 +294,7 @@ https://youtu.be/5ByMA-cwhyk
 - [Gag] 16:25 – Am Pike Place Market hängt offenbar ein eigener Wegweiser zur Kaugummiwand: „To get to the gum wall“. Adams Theorie: „Wahrscheinlich wurden die so oft gefragt, dass sie völlig genervt waren.“ (Whisper)
 - [Gag] 17:21 – An der Kaugummiwand in Seattle behauptet jemand (offenbar der Chat): „Auf der anderen Straße gibt es die Popelwand.“ Adam: „Hör mir endlich auf mit deinen Fantasien.“ Eigene Einfälle für Wände habe er auch viele: „Aber ich behalte sie auch für mich.“ (Whisper)
 
-## Diebstahl probieren im autonomen Amazon Go und Space Needle besuchen (HbYc0dIOaOU, 2022-02-04, video)
+## Diebstahl probieren im autonomen Amazon Go und Space Needle besuchen (HbYc0dIOaOU, Stream 2021-12-29, hochgeladen 2022-02-04, video)
 https://youtu.be/HbYc0dIOaOU
 - [Gag] 0:13 – Im verschneiten Seattle wird nirgends gestreut, schon am Tag zuvor hat Adam sich darüber gewundert. Vor Amazon Go schöpft er kurz Hoffnung: „Hier ist gestreut. Nein, das ist Schnee.“ … „Okay, Fehlalarm, sorry.“ (Whisper)
 - [Gag] 1:13 – Im Amazon Go kostet ein Getränk in jeder Größe 1,29 Dollar. Adam: „Was ist denn das hier für eine Preisgestaltung?“ Wer nehme denn dann noch die kleine? „Ja gut, ich anscheinend.“ (Whisper)
@@ -309,7 +309,7 @@ https://youtu.be/HbYc0dIOaOU
 - [Gag] 10:30 – Jemand in Seattle schaut Adam beim Streamen zu. Adam streng: „Don't look at me, it disturbs my focus. Sorry, I am German.“ (Whisper)
 - [Gag] 11:08 – Adam holt sich an der Space Needle eine Souvenirmünze, offenbar aus dem Automaten: „Oh, das ging ja schnell. Ich dachte, die werden frisch gebacken.“ (Whisper)
 
-## Stress mit Restaurantbesitzer! 😱 Fernseher im Schaufenster gehackt 😂 (80jJ5wVKZ_c, 2022-03-25, video)
+## Stress mit Restaurantbesitzer! 😱 Fernseher im Schaufenster gehackt 😂 (80jJ5wVKZ_c, Stream 2022-03-17, hochgeladen 2022-03-25, video)
 https://youtu.be/80jJ5wVKZ_c
 - [Gag] 0:38 – Der moderne Bahnhof von Bad Homburg hat keine Schließfächer. Adam: „Ich bin jetzt meinem Gepäck fristlos ausgeliefert.“ (Whisper)
 - [Gag] 1:44 – Adam erzählt Stadtpolizisten in Bad Homburg nur, dass er den Zuschauern die Stadt zeigt, nicht, dass er gleich Fernseher kapern will. Sie wünschen Erfolg, Adam zufrieden: „Stadtpolizei Bad Homburg wünscht uns schon mal guten Erfolg. Das ist wichtig.“ (Whisper)

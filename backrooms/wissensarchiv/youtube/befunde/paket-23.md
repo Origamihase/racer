@@ -1,6 +1,6 @@
 # Befunde Paket 23
 
-## LIVE | Berlin | 23.3.17 | mit Lars Golenia (LGfQ7_gUVdw, 2017-03-25, video, 4:02:09)
+## LIVE | Berlin | 23.3.17 | mit Lars Golenia (LGfQ7_gUVdw, Stream 2017-03-23, hochgeladen 2017-03-25, video, 4:02:09)
 https://youtu.be/LGfQ7_gUVdw
 Kurzinhalt: Komplette Aufzeichnung des 8. Livestreams, Start der neuen "unendlichen" Tournee am Berliner Alexanderplatz. Gäste: Denise (Rohkost-Veganerin, Massengeschmack-Zuschauerin), YouTuber Lars Golenia (Impro-Spiele), später Zuschauerin Julia/"Kietzi" (Hula-Hoop), die Adam mit dem Auto herumfährt: vegane Restaurantsuche in der falschen Kopernikusstraße, Einkaufswagenfahrt, Tunnel am Hauptbahnhof, am Ende in den ÖBB-Euronight Richtung Frankfurt.
 
@@ -234,7 +234,7 @@ Kurzinhalt: Komplette Aufzeichnung des 8. Livestreams, Start der neuen "unendlic
 - [Idee] Durchsage/Weltobjekt: Ringtennis-Vereins-Frage in jeder Stadt; Klopapier-Autogramm mit Wolke; Einkaufswagen als Fahrzeug („Coupé aus Drahtgestell“), der bei Bodenwellen umkippt; Tunnel mit „stets gutem Empfang“, der eine Lag-Panne auslöst.
 - [Idee] Chatzeilen: „Adam bedenke die 30 Sekunden Verzögerung“, „asynchron!“, „nicht die U15“, „Wenn Julia bremst, fallen Pixel aus dem Bildschirm“, „Voll verfahren, das neue Autoformat“.
 
-## LIVE-Highlights | Berlin | 23.3.17 | mit Lars Golenia (_A-5RB2Xbgo, 2017-03-25, video, 0:14:39)
+## LIVE-Highlights | Berlin | 23.3.17 | mit Lars Golenia (_A-5RB2Xbgo, Stream 2017-03-23, hochgeladen 2017-03-25, video, 0:14:39)
 https://youtu.be/_A-5RB2Xbgo
 Kurzinhalt: 10-Minuten-Zusammenfassung (tatsächlich ca. 14 Min.) des Berlin-Streams vom 23.3.17 mit Off-Sprecher; Stationen Alexanderplatz, Lars Golenia, Impro-Spiele, Jackpot-Spiele, Hula-Hoop mit Julia, Einkaufswagen und Euronight.
 
@@ -267,7 +267,7 @@ Kurzinhalt: 10-Minuten-Zusammenfassung (tatsächlich ca. 14 Min.) des Berlin-Str
 - [Fakt] Beschreibung – Links: Tourseite skylinetv.com/live, Streamtip-Spendenlink („Jeder Euro zählt (und zwar 1€!)“), Twitter, Facebook, private Facebook-Seite für Handystreams; „Folgt nicht auf instagram“.
 - [Idee] Off-Sprecher-Kommentare im Stil der Highlights („wie in jedem Livestream muss die wichtigste Frage überhaupt geklärt werden“) als Durchsage-Stimme im Spiel.
 
-## LIVE-Highlights | München | 30.3.17 | mit Chirley und Impro-Ramona (3NLWznkppoM, 2017-03-31, video, 0:13:05)
+## LIVE-Highlights | München | 30.3.17 | mit Chirley und Impro-Ramona (3NLWznkppoM, Stream 2017-03-30, hochgeladen 2017-03-31, video, 0:13:05)
 https://youtu.be/3NLWznkppoM
 Kurzinhalt: Highlights des 9. Livestreams in München mit Off-Sprecher: Gast Shirley und Bubble Tea, U-Bahn-Begegnungen, Jackpot-Spiel Kofferpacken, Treffen mit Impro-Ramona und Tobi (Englischer Garten, Dreirad), Böller-Aktion bei 100 Zuschauern, seltsame Spendentexte.
 

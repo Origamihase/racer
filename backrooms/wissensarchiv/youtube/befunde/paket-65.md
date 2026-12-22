@@ -1,6 +1,6 @@
 # Befunde Paket 65
 
-## Potsdam | 22.3.18 | komplette Aufzeichnung (f1jqNVUH5Co, Stream 22.03.2018, Livestream-Aufzeichnung ca. 4:22)
+## Potsdam | 22.3.18 | komplette Aufzeichnung (f1jqNVUH5Co, Stream 2018-03-22, hochgeladen 2018-04-20, Livestream-Aufzeichnung ca. 4:22)
 https://youtu.be/f1jqNVUH5Co
 Kurzinhalt: „Ersatzprogramm“-Folge aus Potsdam: Gewonnen hatte „Hamburg mit Holger K.“, der aber keine Zeit hatte; Adam fragte die Spender und wich mit ihrem Einverständnis nach Potsdam aus. Start improvisiert als Ratespiel („In welcher Stadt sind wir?“), weil Kameramann Tom wegen einer Polizeisperre in der Bahn feststeckt – Guide Svenja (bekannt aus Krakau) hält bis ca. 1:21 die Kamera; kein Sprachstudio (CF im Urlaub). Neue Assistenz-Stimme „Veronika“. Später kommt Überraschungsgast Julia mit Auto dazu. Regen, Fußgängerzone, Universal-Fernbedienung (jetzt mit Batterien) an Schaufenster-Fernsehern, Konfetti-Kanone, Filmpark-Babelsberg-Eingang, Ausklang in der Kneipe „Hohle Birne“. Ortsabstimmung: Hamburg (Miniatur Wunderland mit Holger K.) gewinnt vor Wattenscheid.
 

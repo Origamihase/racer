@@ -1,6 +1,6 @@
 # Befunde Paket 30
 
-## Heide-Park und eigene Spielhölle in Soltau | 20.7.17 | komplette Aufzeichnung (th6np8QXaNY, 2017-07-29 hochgeladen, Stream vom 20.7.2017, Video/komplette Aufzeichnung 3:51:43)
+## Heide-Park und eigene Spielhölle in Soltau | 20.7.17 | komplette Aufzeichnung (th6np8QXaNY, Stream 2017-07-20, hochgeladen 2017-07-29, Video/komplette Aufzeichnung 3:51:43)
 https://youtu.be/th6np8QXaNY
 Kurzinhalt: Weil der Heide-Park Soltau eine Drehgenehmigung abgelehnt hat, streamt Adam in der ersten Stunde "illegal" allein mit Selfie-Stick im fast leeren Park bis zur Schließung um 19 Uhr. Danach geht es im Taxi mit Überraschungsgast CF (Kamera: Chris) bei Wolkenbruch in die exklusiv gemietete Kinder-Spielhalle "Heidewitzka" in Soltau, wo Adam und CF ein Zehn-Spiele-Duell austragen (Airhockey, Billard, Kicker, Tischtennis, Turmbauen, Rollstuhlrennen, Rodeo-Bulle, Rutschen-Finale). Adam gewinnt.
 - [Gag] 0:22 – Begrüßung: „Willkommen live auf Skyline TV live um 18 Uhr wie immer pünktlich am Donnerstagabend.“ Adam geht dahin, wo der Chat ihn hinschickt, auch wenn er die Entscheidung selbst nicht versteht.
@@ -155,7 +155,7 @@ Kurzinhalt: Weil der Heide-Park Soltau eine Drehgenehmigung abgelehnt hat, strea
 - [Idee] Chatzeilen „Wir streamen in HD!“, „Ultra Zero Delay“, „Alles muss raus“, „Yolo Heidepark“.
 - [Idee] Musikbox-Weltobjekt, die alle 200 m dasselbe fröhliche Lied laut und wieder leise spielt.
 
-## Stuttgart (S21-Forum, Farbkanone, Karaokebistro) | 27.7.17 | Zusammenfassung (z7IzBZJT8Yg, 2017-08-02, Video/Zusammenfassung 0:19:36)
+## Stuttgart (S21-Forum, Farbkanone, Karaokebistro) | 27.7.17 | Zusammenfassung (z7IzBZJT8Yg, Stream 2017-07-27, hochgeladen 2017-08-02, Video/Zusammenfassung 0:19:36)
 https://youtu.be/z7IzBZJT8Yg
 Kurzinhalt: Zusammenfassung mit Sprecherstimme vom Stuttgart-Stream: Adam beginnt auf der Aussichtsplattform des Stuttgart-21-Forums und interviewt zwei Mitarbeiter, feiert dann in der Fußgängerzone 2.000 Abonnenten mit einer Holi-Farbkanone, sucht ein Open-Air und landet in einem Restaurant mit Karaoke. Das Transkript ist stark verstümmelt.
 - [Ort] 0:05 – Stuttgart; Start auf der Aussichtsplattform des Forums „Stuttgart 21“ (Turmforum am Hauptbahnhof), Blick auf die Baustelle; die Gleise sollen künftig unterirdisch und um 90 Grad gedreht verlaufen, „Lichtaugen“ bringen Licht auf die Bahnsteige.
@@ -181,7 +181,7 @@ Kurzinhalt: Zusammenfassung mit Sprecherstimme vom Stuttgart-Stream: Adam beginn
 - [Idee] Farbkanone als Feier-Event bei Abonnenten-Meilensteinen (Spielmechanik, Weltobjekt).
 - [Idee] Passanten, die beim Wegfragen weglaufen, als kleines Stadt-Hindernis.
 
-## Stuttgart (S21, Farbkanone, Karaokebistro) | 27.7.17 | komplette Aufzeichnung (pybrIitrUk8, 2017-08-03, Video/komplette Aufzeichnung 3:48:03)
+## Stuttgart (S21, Farbkanone, Karaokebistro) | 27.7.17 | komplette Aufzeichnung (pybrIitrUk8, Stream 2017-07-27, hochgeladen 2017-08-03, Video/komplette Aufzeichnung 3:48:03)
 https://youtu.be/pybrIitrUk8
 Kurzinhalt: Donnerstagsstream in Stuttgart: Führung durch das Stuttgart-21-Turmforum im Hauptbahnhof (Aussichtsplattform, Modelle, Leuchtboden, VR-Brille), danach in der Innenstadt Holi-Farbkanone zur Feier von 2.000 Abonnenten (Adam wird blau), Pop-up-Piratenspiel mit Passanten, vergebliche Suche nach einem Open-Air am Wilhelmsplatz, Abstecher in ein italienisches Restaurant mit Karaoke in der Nadlerstraße und zum Schluss BrunnenTV am Schlossplatz. Kamera: Peter, Regie: CF, Chat-Moderation: Christine.
 - [Gag] 0:22 – Begrüßung: „Hey Party People, willkommen zu Skyline TV Live, 18 Uhr.“ Kamera Peter, Regie CF.

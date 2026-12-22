@@ -1,6 +1,6 @@
 # Paket 83 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 14
 
-## 250€ Twitch Merch gekauft & kleine Streamer beschenkt 😁 | TWITCHCON PARIS 2023 (QhYdlDH7rKw, 2023-07-18, video)
+## 250€ Twitch Merch gekauft & kleine Streamer beschenkt 😁 | TWITCHCON PARIS 2023 (QhYdlDH7rKw, Stream 2023-07-08, hochgeladen 2023-07-18, video)
 https://youtu.be/QhYdlDH7rKw
 - [Gag] 11:14 – Der Chat soll dem Mitarbeiter der Bild ein Geschenk aus dem Twitch-Shop aussuchen, der winkt ab: „Darf ich auch gar nicht annehmen.“ Adam: „Ach krass, weil ihr das allererste Mal einem journalistischen Grundsatz folgt.“ Die Antwort: „Ich folge dem regelmäßig. Also da kann ich mich nicht für andere ins Feuer legen.“ (Whisper) [kein Gag]
 - [Gag] 12:36 – Mit einem verpackten Twitch-Teddy hatte Adam sich im Shop schon unterhalten, jetzt prüft er, ob der zweite die gleiche Stimme hat: „Hallo? Nee, der redet gar nicht.“ … „Krass, der andere Bär hat nur geredet.“ (Whisper)
@@ -14,7 +14,7 @@ https://youtu.be/QhYdlDH7rKw
 - [Gag] 21:10 – Auf der TwitchCon dröhnt die Musik, Adam nutzt jede Lücke: „Oh, geil. Die Pause zwischen zwei Songs.“ … „Die muss ich nutzen, indem ich sehr viel rede.“ Dann rattert er offenbar in doppeltem Tempo Eintritt, Hotelpreise und Werbestände herunter. (Whisper)
 - [Fakt] 21:42 – Warum Adam so schnell reden kann: Ein blinder Freund lässt sich die Sprachausgabe in doppelter Geschwindigkeit vorlesen, „weil er das einfach viel angenehmer findet“, und Adam redet mit ihm genauso: „wir schaffen einfach viel, viel mehr in den einzelnen Gesprächen.“ (Whisper) [kein Gag]
 
-## Ich STELLE mich MEINER ANGST! 😱10m Freejump auf dem Parookaville Festival 2023 (l64exJ41IIU, 2023-07-29, video)
+## Ich STELLE mich MEINER ANGST! 😱10m Freejump auf dem Parookaville Festival 2023 (l64exJ41IIU, Stream 2023-07-21/23, hochgeladen 2023-07-29, video)
 https://youtu.be/l64exJ41IIU
 - [Fakt] 1:33 – Adam über Musik: „Ich höre ja immer sehr asoziale Deutschrap-Musik.“ Finch mochte er wegen dessen Ostdeutschland-Tape, „Mittlerweile macht er immer so Bum-Bum-Bum-Bum-Musik.“ Ab und zu hört er ihn trotzdem, „In Gedenken an alte Stunden“. (Whisper)
 - [Gag] 2:26 – Adam will von Festivalgästen wissen: „Wird heute noch gebangt?“ Zur Sicherheit stellt er klar, was er meint: „Also zur Musik mal.“ … „Also ich meine, wird also gekopfnickt?“ – „Ja, natürlich. Aber richtig.“ (Whisper)
@@ -40,7 +40,7 @@ https://youtu.be/l64exJ41IIU
 - [Gag] 22:16 – Vom Riesenrad aus sieht Adam, wie Fremde seinen Kameramann drücken: „Da umarmt jemand Bauma. Was ist denn da los?“ Am Ende: „Bauma, du hast ja Freunde fürs Leben gefunden.“ – „Auf jeden Fall wurde ich gekuschelt. Ich weiß nur nicht warum.“ (Whisper)
 - [Gag] 22:40 – Adams Theorie zur kitschigen Toskana-Rückwand am Riesenrad: „Das Problem ist, es hinterfragt auch keiner, weil alle froh sind, dass das ein Riesenrad ist.“ … „Jedes Riesenrad bekommt die Wand, die es verdient.“ (Whisper)
 
-## Ich reite Marc Eggers in die Schei*e?!🤣Hinter den Kulissen von Battle of the Socials | Folge 3 (jSAhkodse5Q, 2023-08-06, video)
+## Ich reite Marc Eggers in die Schei*e?!🤣Hinter den Kulissen von Battle of the Socials | Folge 3 (jSAhkodse5Q, Stream 2023-07-30, hochgeladen 2023-08-06, video)
 https://youtu.be/jSAhkodse5Q
 - [Gag] 1:05 – Die Twitch-Geschenke hat Adam als Partner bekommen („ich weiß bis heute nicht warum eigentlich“). „Ein Teil verschenke ich gleich unter dem Publikum.“ – „Ich bin auch Publikum.“ … „Ich will eine Cap haben“. (Whisper)
 - [Gag] 1:16 – „Wie sind meine neuen Haare?“ Adam hatte nichts gemerkt („Männer, die ticken das nie“) und rettet sich mit einem Kompliment, das nicht ganz passt: „du hast jetzt ein bisschen so Schneewittchen-Look“. Der Einwand folgt sofort: „Schneewittchen hat eigentlich schwarz“. (Whisper)
@@ -77,7 +77,7 @@ https://youtu.be/jSAhkodse5Q
 - [Gag] 24:51 – Kaum ist der Twitch-Stuhl verschenkt, nimmt das Team ihn wieder mit, damit Knossi unterschreibt. Der Junge wird beruhigt: „Kommt gleich wieder. Ist ein ganz normaler Vorgang.“ … „Das ist noch TÜV und dies und das.“ (Whisper)
 - [Gag] 25:47 – Neben Knossi soll auch Adam auf dem Stuhl unterschreiben: „Ach, ich muss ja nicht. Ich will mich nicht aufdrängen.“ Danach gibt es einen Rat für den Kollegen: „Du, falls Knossi das sieht, du musst hart sein, wenn der Dschungel weint.“ (Whisper)
 
-## Twitch Deutschland - Was ist los mit euch?! 🤣 | CEO von Twitch getroffen! TwitchCon Paris Tag 2 (rlFmgzPZrJs, 2023-08-13, video)
+## Twitch Deutschland - Was ist los mit euch?! 🤣 | CEO von Twitch getroffen! TwitchCon Paris Tag 2 (rlFmgzPZrJs, Stream 2023-07-09, hochgeladen 2023-08-13, video)
 https://youtu.be/rlFmgzPZrJs
 - [Gag] 0:27 – Auf der TwitchCon beendet ein kleiner Streamer das Interview einen Tick zu früh, Adam ruft ihn zurück: „Moment mal, ich verabschiede hier die Leute. Du gehst erst wenn ich... Nein Spaß.“ (Whisper)
 - [Gag] 0:46 – Englischer Smalltalk: „I'm fabulicious.“ Adam fragt, ob das überhaupt ein englisches Wort ist. Die Antwort: „I mean it's a creator space. We can create some words, that's fine.“ (Whisper)
@@ -108,7 +108,7 @@ https://youtu.be/rlFmgzPZrJs
 - [Gag] 22:28 – Adam will der Streamerin Zuschauer schenken, sie will sie nicht abwerben: „Stay loyal!“ – „Don't stay loyal!“ … „Move to her!“ – „Unfollow me!“ … „Give your prime to her!“ … „Act like she's a superstar.“ (Whisper)
 - [Gag] 23:24 – Ein Gast aus der Schweiz ist unsicher, wie man auf Deutsch zu mitgereisten Kollegen sagt. Adam hilft: „Oder Kolleginnen oder Kollegen. Oder Kollegusse, das sind halt Busse voller Kollegen.“ (Whisper)
 
-## Live aus KANADA! So schön ist Vancouver 😍 Danke 7vsWild, dass ich das erleben darf! (01MnQ0igURQ, 2023-08-15, video)
+## Live aus KANADA! So schön ist Vancouver 😍 Danke 7vsWild, dass ich das erleben darf! (01MnQ0igURQ, Stream 2023-08-11, hochgeladen 2023-08-15, video)
 https://youtu.be/01MnQ0igURQ
 - [Gag] 0:18 – Vier kleine alte Häuser stehen zwischen den Wolkenkratzern von Vancouver: „Die wollen nicht verkaufen.“ – „Ist das eine Vermutung?“ Adam macht sofort einen True-Crime-Podcast daraus: „Das Geheimnis der vier Häuser.“ (Whisper)
 - [Mechanik] 0:24 – Eine Sprachdurchsage vermisst Marie von Knossis Management: „Ich hab gedacht, Marie ist heute auch am Start. Wo ist sie?“ Prompt steht sie da, Adam: „Ja, guck mal, was Sprachdurchsagen alles hervorrufen.“ (Whisper)
@@ -134,11 +134,11 @@ https://youtu.be/01MnQ0igURQ
 - [Gag] 15:56 – In der Ecke für Premium-Souvenirs steht vorn kein Preis, „Und ich glaube, ich weiß warum.“ Es sind dann nur 18,99: „Junge, Junge, Junge.“ Adam will es jetzt aus Prinzip kaufen, so günstig sei es. (Whisper)
 - [Ort] 17:24 – Zum Schluss durch eine Graffiti-Straße in Vancouver, ein Bild darin „kommt aus dem Schlumpfenland“, dazu ein Blick aufs Stadion und eine zwitschernde Fußgängerampel: „Oh, wie süß die Ampel klingt.“ (Whisper)
 
-## Mein Tagebuch | So habe ich den Monte Stream im Heidepark realisiert 😎 | @marc.gebauer @DieCrew ​ (szUfE6uucqg, 2023-08-20, video)
+## Mein Tagebuch | So habe ich den Monte Stream im Heidepark realisiert 😎 | @marc.gebauer @DieCrew ​ (szUfE6uucqg, hochgeladen 2023-08-20, video)
 https://youtu.be/szUfE6uucqg
 - [Gag] 1:58 – Adams Modems sind in der Wildwasserbahn abgesoffen, Monte hofft auf einen Rabatt: „Also schreibst du mir keine Rechnung mehr oder wie verstehe ich das?“ – „Nein, die muss jetzt doppelt so hoch sein, Mensch, du Mathegenie.“ (Whisper)
 
-## Zuschauer-Rekord auf der GAMESCOM 2023 💪 | Folge 1 (0ddoDm6SZcE, 2023-08-28, video)
+## Zuschauer-Rekord auf der GAMESCOM 2023 💪 | Folge 1 (0ddoDm6SZcE, Stream 2023-08-25/27, hochgeladen 2023-08-28, video)
 https://youtu.be/0ddoDm6SZcE
 - [Gag] 0:04 – Adam will am Gamescom-Einlass direkt durchmarschieren: „Wir dürfen hier durch, ich bin was Besonderes.“ Sekunden später rudert er zurück, er habe leider doch nur ein „nichts Besonderes Ticket“. (Whisper)
 - [Gag] 0:11 – Adam spielt offenbar ein Gespräch mit Monte nach, der auf der Messe ganz anders auftritt: „Eine eigene Halle auf der Gamescom. Und was hast du, Digga?“ Als Antwort fällt Adam nur etwas mit „Style“ ein, dann gibt er auf. (Whisper)
@@ -172,7 +172,7 @@ https://youtu.be/0ddoDm6SZcE
 - [Gag] 23:58 – Adam interviewt offenbar einen tanzenden Roboter, der kein Wort sagt: „Bock, zusammen Club zu gehen?“ Sein Fazit: „inhaltlich natürlich auch halt sehr stark abgeliefert. Schweigen ist manchmal Gold.“ (Whisper)
 - [Gag] 24:33 – Zum Abschluss spielt Adam am Ausgang den Türsteher: „Ihr dürft hier nicht rein.“ Niemand reagiert. „Sehen die mich überhaupt? Ist das hier so eine komische Spiegelscheibe?“ Dann die Erkenntnis: „Ich bin einfach irrelevant.“ (Whisper)
 
-## Ein Traum wird wahr | GAMESCOM 2023 Folge 2 🤩 (-3HImjquuss, 2023-08-31, video)
+## Ein Traum wird wahr | GAMESCOM 2023 Folge 2 🤩 (-3HImjquuss, Stream 2023-08-25/27, hochgeladen 2023-08-31, video)
 https://youtu.be/-3HImjquuss
 - [Gag] 1:00 – In der Retro-Ecke malt Adam sich aus, wie Kenner ein altes Pokémon-Modul mit der „Atomlupe“ begutachten: „okay, das hat jetzt einen Wert von 850 Euro, weil es halt oben rechts so einen ganz kleinen Knick hat.“ (Whisper)
 - [Fakt] 1:20 – Bei Retro-Spielen zählen laut Händler Schachtel, Inhalt und Anleitung, vierstellige Preise sind „Locker“ drin. Kunden fragen heute vorwurfsvoll, warum früher die Verpackung weggeworfen wurde. „Ja, es wurde benutzt, Leute.“ Hätte man damals alles aufgehoben, „dann wäre es heute nicht interessant.“ (Whisper)
@@ -213,7 +213,7 @@ https://youtu.be/-3HImjquuss
 - [Person] 33:07 – Am Headis-Stand (Tischtennis mit dem Kopf) erkennt Adam die Sportart wieder: „Hey, das kenne ich von Schlag den Star damals.“ Sein Gegenüber: „Ja, ich war das.“ – „Du warst das?“ – „Ja, ich hab das erfunden.“ (Whisper)
 - [Gag] 33:50 – Fachfrage an den Headis-Erfinder: „Hast du bei dem Erfinden dieser Sportart auf Ergonomie geachtet?“ Nach der eigenen Runde ist Adam positiv überrascht (35:41): „Ich habe gedacht, das sieht jetzt einfach so sehr, sehr lange Scheiße bei mir aus.“ (Whisper)
 
-## Das ist ja wie BEI MONTE?! GAMESCOM eskaliert komplett am letzten Tag! 😲😬 | Gamescom Folge 3 (8kTwjWCnSZY, 2023-09-06, video)
+## Das ist ja wie BEI MONTE?! GAMESCOM eskaliert komplett am letzten Tag! 😲😬 | Gamescom Folge 3 (8kTwjWCnSZY, Stream 2023-08-27, hochgeladen 2023-09-06, video)
 https://youtu.be/8kTwjWCnSZY
 - [Gag] 0:17 – Vor der Creator-Lounge wird Adam von Kindern belagert, da taucht Tanzverbot auf: „Ah cool, da kommt jemand Wichtigeres.“ Der traut sich selbst kaum raus, und Adam ruft in die Menge: „Wer will Tanzis Nummer?“ (Whisper)
 - [Gag] 0:42 – Adams Vorschlag gegen den Fotoandrang: „Machen wir fünf schnelle Fotos, aber die Kinder müssen gegeneinander kämpfen.“ (Whisper)
@@ -247,7 +247,7 @@ https://youtu.be/8kTwjWCnSZY
 - [Gag] 30:16 – Auspacken einer Anime-Überraschungstüte für rund 40 €: ein paar Kleinteile und ein Instagram-Rahmen. „Ja, das ist halt wirklich Scam.“ Dazu die Frage, „wofür dann die Riesentüte“. (Whisper)
 - [Gag] 31:07 – Ein Fan, der zwei Stunden vor der Red-Bull-Lounge stand, verrät das Spiel der Wartenden: „da sind 1000 Mädchen vorbeigegangen und jeder hat Vibi gerufen, obwohl das nicht Vibi war.“ – „Aber ist das Absicht?“ – „Ja, ja.“ (Whisper)
 
-## Ich Schei* mir in die Hose! Heißluftballon Treffen | Das beste SkylineTV Video?! Montgolfiade 2023 (vjdKsrctiBo, 2023-09-21, video)
+## Ich Schei* mir in die Hose! Heißluftballon Treffen | Das beste SkylineTV Video?! Montgolfiade 2023 (vjdKsrctiBo, Stream 2023-09-09, hochgeladen 2023-09-21, video)
 https://youtu.be/vjdKsrctiBo
 - [Gag] 0:25 – Adams Aufgabe beim Ballonaufbau: „Oh, cool. Ich kann die Tasche rausnehmen.“ Kurz darauf: „Oh, ich glaube, wir haben das Falsche mitgenommen an Taschen.“ Seine Bilanz: „Na, da war ich doch schon mal eine große Hilfe.“ (Whisper)
 - [Gag] 1:02 – Eine Ballonhülle in der Nachbarschaft ist so schwer, dass ein Raupenfahrzeug sie zieht. Adam: „Alter, das brauche ich für mein Equipment.“ (Whisper)
@@ -289,7 +289,7 @@ https://youtu.be/vjdKsrctiBo
 - [Gag] 30:26 – Jemand will Adam offenbar filmen. Er erlaubt es unter einer Bedingung: „Ja, mach mal. Aber nur, wenn du im Hintergrund rufst, dass ich berühmt bin.“ Danach zufrieden: „das habe ich gebraucht ich bin jetzt baron geworden“. (Whisper)
 - [Gag] 31:14 – Adam verschenkt eine Ballonfahrt und bittet um ein Foto auf Instagram: „dann weiß ich, dass ihr sicher in den Himmel gekommen seid.“ Schnell nachgeschoben: „Ihr wisst, wie ich das meine. Sicher wieder runtergekommen seid.“ (Whisper) [kein Gag]
 
-## Verrückte Erfindungen, BattleBots & mehr | MAKER FAIRE Hannover 🤯 Folge 1/2 (UOjlylsAds0, 2023-09-25, video)
+## Verrückte Erfindungen, BattleBots & mehr | MAKER FAIRE Hannover 🤯 Folge 1/2 (UOjlylsAds0, Stream 2023-08-20, hochgeladen 2023-09-25, video)
 https://youtu.be/UOjlylsAds0
 - [Gag] 0:29 – Vor dem nachgebauten Cockpit einer Boeing 737-800: „Er hat einfach schon den halben Flieger fertig gebaut. Das ist so krass aufwendig, dass ich zwischendurch immer wieder lachen muss.“ (Whisper)
 - [Fakt] 1:20 – Der Modellbauer beleuchtet Raumschiffe genau nach den Filmen, darunter Zylonen, Enterprise und Endurance. Nur bei Perry Rhodan gibt es keine Vorlage: „Da sage ich dann immer, das ist künstlerische Freiheit.“ Dort darf er jede LED-Farbe nehmen. (Whisper)
@@ -314,7 +314,7 @@ https://youtu.be/UOjlylsAds0
 - [Fakt] 21:12 – Waffenkunde bei Kampfrobotern: Beim horizontalen Spinner dreht sich die Scheibe flach über dem Boden, beim vertikalen steht sie senkrecht und schleudert den Gegner hoch. Ein Sieg bringt drei Punkte. (Whisper)
 - [Gag] 23:24 – Ein Kampfroboter trägt offenbar den Namen „Schlechtes Vorbild“. Urteil nach dem Duell: „Man kann ja durchaus berücksichtigen, wie viel von dem Roboter noch übrig ist. Kampfstark sieht das schlechte Vorbild nicht mehr aus.“ Sieger ist Enigma. (Whisper)
 
-## Hungriger Adam😁Gemeinsames Projekt mit Hugo geleaked!😎Video Days 2023 | Spannende Interviews (MxbZsz6V8Lo, 2023-10-02, video)
+## Hungriger Adam😁Gemeinsames Projekt mit Hugo geleaked!😎Video Days 2023 | Spannende Interviews (MxbZsz6V8Lo, Stream 2023-09-27, hochgeladen 2023-10-02, video)
 https://youtu.be/MxbZsz6V8Lo
 - [Gag] 0:13 – Adam bedauert die Redakteure der vielen Kamerateams, die sich alle Creator-Namen merken müssen: „Da möchte ich nicht Redakteur sein, um mit sowas beauftragt zu werden.“ Am nächsten Tag würden sie ja schon zur nächsten „gewerblichen Messe“ geschickt. (Whisper)
 - [Gag] 0:28 – Der Chat hat den Parabelritter längst von hinten erkannt, doch Adam will nicht in dessen Gespräche platzen: „Heute nur Rücken, aber auch bezaubernder Rücken.“ – „Dankeschön, ich gehe seit zwei Monaten trainieren“. (Whisper)

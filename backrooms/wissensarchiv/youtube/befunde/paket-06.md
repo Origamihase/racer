@@ -1,6 +1,6 @@
 # Befunde Paket 06
 
-## SECURITY wohl leider doch BENÖTIGT... Karneval in Hanau! (5WrMvEulhHk, 2025-03-07, video)
+## SECURITY wohl leider doch BENÖTIGT... Karneval in Hanau! (5WrMvEulhHk, Stream 2025-03-01, hochgeladen 2025-03-07, video)
 https://youtu.be/5WrMvEulhHk
 Kurzinhalt: Adam streamt live vom Faschingsumzug in Hanau (Marktplatz, Umzugsstrecke, Einkaufsstraße), sammelt Wurfmaterial, interviewt Vereine und Kostümierte. Ein aggressiver Passant bedroht ihn, Polizei erteilt dem Mann einen Platzverweis; danach übernimmt eine Wurstbuden-Mitarbeiterin ("Jackie TV") spontan die Moderation.
 - [Fakt] Beschreibung: "Karneval" im Titel bewusst als "Ragebait" gegen die Hanauer, die "Fasching" sagen; Zuschauer sollen sich in den Kommentaren aufregen, "Kuss Kuss!".
@@ -49,7 +49,7 @@ Kurzinhalt: Adam streamt live vom Faschingsumzug in Hanau (Marktplatz, Umzugsstr
 - [Idee] Durchsage „Achtung: Das hier ist Fasching, nicht Karneval!“ bei Fahrt durch Hessen; Weltobjekt „Wurfmaterial-Wertung“ (Blume schlägt Chipstüte) als Minispiel.
 - [Idee] Chatzeile „Blume Blume Blume“ / „Level 11 Hypetrain – Adam muss tanzen“.
 
-## RATHAUSSTURM & Umzug auf dem FESTWAGEN – KARNEVAL in Bad Godesberg (vi9jLkqra8A, 2025-03-09, video)
+## RATHAUSSTURM & Umzug auf dem FESTWAGEN – KARNEVAL in Bad Godesberg (vi9jLkqra8A, Stream 2025-03-02, hochgeladen 2025-03-09, video)
 https://youtu.be/vi9jLkqra8A
 Kurzinhalt: Adam ist bei der Karnevalsgesellschaft „Fidele Burggrafen“ in Bad Godesberg (Bonn) zu Gast, erlebt den inszenierten Rathaussturm und fährt danach auf dem Umzugswagen mit und wirft Kamelle.
 - [Fakt] Beschreibung mit Werbung (Getränkemarke, Code ADAM, Shaker) [kein Gag, Werbung].
@@ -89,7 +89,7 @@ Kurzinhalt: Adam ist bei der Karnevalsgesellschaft „Fidele Burggrafen“ in Ba
 - [Mechanik] 29:55 – Standard-VIP-Outro.
 - [Idee] Brunnen-Rubrik: „Der kaputte Brunnen am Bad Godesberger Bahnhof“; Durchsage „Bei Rot kommt ihr nicht ins Rathaus“; Minispiel Kamelle durchs offene Fenster werfen.
 
-## ERSTER STREAM in der RITZE! EXKLUSIVE TOUR mit zwei KIEZ ORIGINALEN (zUaG_5Y-IbU, 2025-03-15, video)
+## ERSTER STREAM in der RITZE! EXKLUSIVE TOUR mit zwei KIEZ ORIGINALEN (zUaG_5Y-IbU, Stream 2025-03-08, hochgeladen 2025-03-15, video)
 https://youtu.be/zUaG_5Y-IbU
 Kurzinhalt: Adam besucht in Hamburg St. Pauli den Kiez-Unterhalter „Inkasso Ingo“ und dessen Freund „Free Cue“; Tour über die Reeperbahn (Kiosk mit Automaten, Penny, legendäre Boxkneipe Ritze, Beatles-Platz, Herbertstraße, Hamburger Berg) bis zu einer neu eröffneten Bar mit Hafenblick.
 - [Person] 0:23 – Inkasso Ingo („der St.-Pauli-Stimme“), Show-Künstler; Free Cue, „der Tattoo-Mann“ (Kiez-Original, gründete vor 15 Jahren sein erstes Tattoo-Studio in Hamburg, „mittlerweile sind wir sieben Stück“); beide treten in einer Live-Show in der Ritze auf, „so wie so ein Live-Podcast“.
@@ -129,7 +129,7 @@ Kurzinhalt: Adam besucht in Hamburg St. Pauli den Kiez-Unterhalter „Inkasso In
 - [Mechanik] 35:09 – Standard-VIP-Outro.
 - [Idee] Weltobjekt „Scam-Automat“ (Greifer, der nie greift) als wiederkehrende Raststätten-Attraktion; Box-Automat-Duell als Minispiel; Durchsage „Meine Damen und Herren, Adam bereitet sich vor“.
 
-## Adam Lord von Wolke auf dem Mittelalter- und Fantasy-Spektakel "Mystica Hamelon" (t0DozIeITSU, 2025-03-25, video)
+## Adam Lord von Wolke auf dem Mittelalter- und Fantasy-Spektakel "Mystica Hamelon" (t0DozIeITSU, Stream 2025-03-09, hochgeladen 2025-03-25, video)
 https://youtu.be/t0DozIeITSU
 Kurzinhalt: Adam besucht den Mittelalter-/Fantasy-Markt „Mystica Hamelon“ in Hameln (Rattenfängerstadt), probiert Met, Kirschwein, Datteln und Honigwaren, kauft ein Schaumstoff-Schwert samt Schild, lässt sich zum „Adam Lord von Wolke“ ernennen und trifft Händler, Cosplayer und Streamer-Kollegen.
 - [Gag] Beschreibung/16:38 – Ritter-Titel „Adam Lord von Wolke“ (vom Händler als „solide aus Amateursicht genommenen Namen“), „damit kann ich jetzt stolz durch die Gegend gehen“.
@@ -175,7 +175,7 @@ Kurzinhalt: Adam besucht den Mittelalter-/Fantasy-Markt „Mystica Hamelon“ in
 - [Idee] Brunnen-Rubrik „inaktiver Brunnen – Adam ist erleichtert“; Durchsage „Die brunnaktive Zeit beginnt, beim nächsten Brunnen gibt's kein Halten mehr!“; Item „Schaumstoffschwert von Lord von Wolke“.
 - [Idee] Chili-Stufen „Elfentod“ / „Softnugat“ als Schärfe-Minigame; Chatzeile „Adam ignoriert eure Ohren lol“.
 
-## Pokerface KANN ICH! In einem dunklen Hinterzimmer Haus & Hof gesetzt... (IVH_07Yz3CE, 2025-04-05, video)
+## Pokerface KANN ICH! In einem dunklen Hinterzimmer Haus & Hof gesetzt... (IVH_07Yz3CE, Stream 2025-04-02, hochgeladen 2025-04-05, video)
 https://youtu.be/IVH_07Yz3CE
 Kurzinhalt: Adam fährt mit Knossi (Fahrer Ty) zur Poker-Firma GRND, trifft deren Poker-Streamer Felix, stöbert in einem Trödel-Lager und spielt ein Übungsturnier mit Profi-Dealer als Vorbereitung auf ein Pokerturnier in Monaco; Adam wird beim ersten Pokern Zweiter.
 - [Fakt] Beschreibung: Werbung +18, Glücksspiel-Hinweis [kein Gag, Werbung].
@@ -196,7 +196,7 @@ Kurzinhalt: Adam fährt mit Knossi (Fahrer Ty) zur Poker-Firma GRND, trifft dere
 - [Mechanik] 15:42 – Standard-VIP-Outro.
 - [Idee] Spielmodus „Quiztaxi“: Quizfragen während der Fahrt, bei denen der Quizmaster selbst die Antwort nicht weiß (Autobahn-Fragen wie längste Autobahn); Durchsage „Lasst doch nicht immer die Vokale weg bei solchen Namen!“.
 
-## Die BESTEN BEWERBUNGEN auf DEIN SUPERSTREAM! Teil 1/2 (ACqVdhEDOm4, 2025-04-06, video)
+## Die BESTEN BEWERBUNGEN auf DEIN SUPERSTREAM! Teil 1/2 (ACqVdhEDOm4, Stream 2025-03-20/26, hochgeladen 2025-04-06, video)
 https://youtu.be/ACqVdhEDOm4
 Kurzinhalt: Zusammenschnitt der bestbewerteten Bewerbungsvideos kleiner Streamer für Adams Aktion „Dein Superstream“, mit Adams Kommentaren.
 - [Mechanik] Beschreibung/0:00 – „Dein Superstream“: Adam schenkt einem kleinen Streamer ein hochprofessionell produziertes Streaming-Event (Regie, mehrere Kameramänner, Drohnen – Technik wie beim Monte-Weihnachtsevent); Live-Castings 2. Qualifikationsrunde am 08./09.04.; präsentiert von einem Getränkesponsor [kein Gag, Werbung].
@@ -211,7 +211,7 @@ Kurzinhalt: Zusammenschnitt der bestbewerteten Bewerbungsvideos kleiner Streamer
 - [Mechanik] 15:43 – Standard-VIP-Outro.
 - [Idee] Chatzeile „Natürliche Feinde: Algorithmusänderungen und OBS-Abstürze“; Mechanik „Chat als Maulwurf“ sabotiert die Fahrt (Navi-Codes vertauschen).
 
-## Die GROßARTIGSTEN Bewerbungen für DEIN SUPERSTREAM | Teil 2/2 (4qq7M2erKg0, 2025-04-07, video)
+## Die GROßARTIGSTEN Bewerbungen für DEIN SUPERSTREAM | Teil 2/2 (4qq7M2erKg0, Stream 2025-03-20/26, hochgeladen 2025-04-07, video)
 https://youtu.be/4qq7M2erKg0
 Kurzinhalt: Zweiter Zusammenschnitt der bestbewerteten Bewerbungsvideos für „Dein Superstream“ mit Adams Kommentaren; viele Bewerber nehmen Bezug auf Adam und seine Formate.
 - [Person] 0:08 – Julius: langjähriger Stream-Gast (Braunschweig-Stream 2017, Community-Treffen 2019, gamescom- und DreamHack-Stream 2022, viele Streams 2023, Splash-Stream), erwähnt „den unangenehmsten SkylineTV-LIVE-Moment aller Zeiten aus dem Torfhaus-Stream 2017“ (den „fast niemand gesehen“ hat); macht seit Januar Stand-up (Adam wünscht sich eine Nummer, „die anfängt mit Ich wurde geboren“, so wie Julius 2017 ohne Chat aus seinem Leben erzählte), wünscht sich eine Late-Night-Show; Slogan „Ich bin Julius, Twitch-User, und ich schlag den Raab“.
@@ -228,7 +228,7 @@ Kurzinhalt: Zweiter Zusammenschnitt der bestbewerteten Bewerbungsvideos für „
 - [Mechanik] 36:44 – Ziel: Gewinner(in) bekommt einen „geilen Tag mit einem hochprofessionell produzierten Stream“; Standard-VIP-Outro.
 - [Idee] Chatzeile „Party-People-People-Party“; Quiztaxi-Variante mit Strafe (Bewerber: bei falscher Antwort etwas auf die Hand malen); Durchsage „Dein freundlicher Streamer aus der Nachbarschaft“.
 
-## HOLLES Döner! 5 Stunden anstehen für den besten (??) Döner Deutschlands?! | Honest Kebab (39ekFFBPZ04, 2025-04-08, video)
+## HOLLES Döner! 5 Stunden anstehen für den besten (??) Döner Deutschlands?! | Honest Kebab (39ekFFBPZ04, Stream 2025-04-06, hochgeladen 2025-04-08, video)
 https://youtu.be/39ekFFBPZ04
 Kurzinhalt: Adam berichtet live von der Eröffnung des gehypten Dönerladens eines Food-Creators in der Europa-Passage Hamburg (Schlange bis ins Parkhaus, 1-Cent-Aktion unten, regulärer Verkauf oben), trifft Creator-Kollegen (u. a. Maximal Schradin, Ronny Berger), lässt sich massieren, testet Döner, Falafel und Pommes und bietet einem Wartenden Geld für seinen Platz.
 - [Ort] 0:14 – Hamburg, Europa-Passage (Bögen, Hamburger Skyline); Schlange über Treppenhaus bis in die Parkdecks, Ampelsystem, „drei Döner pro Minute“ geplant.
@@ -260,7 +260,7 @@ Kurzinhalt: Adam berichtet live von der Eröffnung des gehypten Dönerladens ein
 - [Mechanik] 33:02 – Standard-VIP-Outro.
 - [Idee] Raststätten-Gag „Adam isst versehentlich das Dönerpapier mit“; Quizfrage „Wie viele Vokale hat Döner?“; Mechanik Schlange-Platz-Kauf mit Gewissensbissen.
 
-## Diese Finalisten KÄMPFEN um ihren TRAUM den Superstream zu gewinnen! Teil 1/2 (AwuLCNC75Bk, 2025-04-12, video)
+## Diese Finalisten KÄMPFEN um ihren TRAUM den Superstream zu gewinnen! Teil 1/2 (AwuLCNC75Bk, hochgeladen 2025-04-12, video)
 https://youtu.be/AwuLCNC75Bk
 Kurzinhalt: Zusammenschnitt des Live-Castings: Kandidaten beantworten Fragen und erfüllen Challenges (Gedicht, Lied, Adam zum Lachen bringen); 8 der 16 Finalisten werden vorgestellt. Finale am 20.04.2025, Gewinn: Superstream im Movie Park Germany.
 - [Mechanik] 0:00 – Ablauf: über 240 Videobewerbungen → 120 im Live-Casting → 16 Finalisten; feste Fragen („Was hast du durchs Streamen über dich gelernt?“, „Wie würdest du deine Community beschreiben?“), Sponsorenfrage „Welche eigene Sorte würdest du kreieren?“, Challenges; Chat stimmt mit „eins für ja, zwei für nein“ ab (z. B. 55 %).
@@ -282,7 +282,7 @@ Kurzinhalt: Zusammenschnitt des Live-Castings: Kandidaten beantworten Fragen und
 - [Mechanik] 19:41 – Standard-VIP-Outro.
 - [Idee] Durchsage im Adam-Parodie-Stil: „Immer woanders, immer verwirrt“; Running Gag „Adam fragt den Chat nach einem Kabel“; Raststätten-Item „stilles Wasser ohne Kohlensäure“.
 
-## ALLES PROBIEREN auf der GASTRONOMIE Messe – Internorga 2025 (yVze3D9XdtA, 2025-04-13, video)
+## ALLES PROBIEREN auf der GASTRONOMIE Messe – Internorga 2025 (yVze3D9XdtA, Stream 2025-03-16, hochgeladen 2025-04-13, video)
 https://youtu.be/yVze3D9XdtA
 Kurzinhalt: Adam streamt von der Gastro-Fachmesse Internorga in Hamburg und probiert sich durch Stände (Wagyu-Burger, Softeis mit Aromen im Zapfhahn, veganes Chicken, Kekse, Fischbrötchen, Falafel, Zuckerwatte, Pizza) und testet Gastro-Technik (Krypto-Automat, Self-Check-in, Bestellterminals, Reinigungsroboter, Hotel-KI).
 - [Gag] 0:10 – „Wir zählen ja nicht Stände, oder? Sonst hätte ich jetzt auf Krampf einen Schluck Wasser getrunken, damit man sagen kann, ich habe bei diesem Stand auch konsumiert“.
@@ -314,7 +314,7 @@ Kurzinhalt: Adam streamt von der Gastro-Fachmesse Internorga in Hamburg und prob
 - [Mechanik] 19:59 – Verabschiedung „Party People, vielen Dank fürs Möglichmachen“; Standard-VIP-Outro.
 - [Idee] Weltobjekt „SkylineTV-Automat an der Bundesstraße“; Durchsage der Navi-Stimme als „Anti-Assistenzsystem“, das immer noch eine Rückfrage hat; Chatzeile „Kekse, Kekse, Kekse“.
 
-## STROMAUSFALL der Hotellobby VERURSACHT – Trymacs Tour EXKLUSIV Behind the Scenes (FrBEZYdThPc, 2025-04-17, video)
+## STROMAUSFALL der Hotellobby VERURSACHT – Trymacs Tour EXKLUSIV Behind the Scenes (FrBEZYdThPc, Stream 2025-04-14/17, hochgeladen 2025-04-17, video)
 https://youtu.be/FrBEZYdThPc
 Kurzinhalt: Zwischenprogramm aus dem Hotel während der Trymacs-Tour (Laufband-/Fahrradtour Amsterdam–Hamburg mit mehreren Creatorn); Adam macht mit seinem Technikteam (Bauma, Flo) einen Making-of-Talk, während nebenan die anderen Fußball schauen.
 - [Fakt] Beschreibung – Tour-Teilnehmer: Trymacs, Maximal Schradin, Zarbex, Ronny Berger, thatsmemarc, Nici Stemmler, Paul Frege, Aditotoro und Adam; aus Adams Team Bauma und Flo, „Icy zu dem Eis in der Regie“.
@@ -336,7 +336,7 @@ Kurzinhalt: Zwischenprogramm aus dem Hotel während der Trymacs-Tour (Laufband-/
 - [Fakt] 7:45 – Adam hatte für sein Team Einzelzimmer angefragt.
 - [Idee] Durchsage-Kette „Hotel erreicht – Sicherung raus – Jofi sucht die Sicherung“ als Running Gag bei jeder Hotel-/Ladestation-Ankunft im Spiel (Tesla lädt → Stromausfall); Item „Spezialbatterie für Infrarot (10 €)“.
 
-## 8 KLEINE Streamer haben es verdient GANZ GROß zu sein! Die Finalteilnehmer 2/2 (w5qF78JDmc0, 2025-04-18, video)
+## 8 KLEINE Streamer haben es verdient GANZ GROß zu sein! Die Finalteilnehmer 2/2 (w5qF78JDmc0, hochgeladen 2025-04-18, video)
 https://youtu.be/w5qF78JDmc0
 Kurzinhalt: Zweiter Teil der Live-Casting-Ausschnitte mit den letzten 8 Finalisten für „Dein Superstream“ (Finale 20.04.2025 ab 16 Uhr auf Twitch, Superstream im Movie Park Germany).
 - [Person] 0:19 – Louis/Lou Dinosaur bringt Adam mit selbstgemachtem „Pokémon-Pack“ zum Lachen: Karten „Holy Mango Passion Fruit“, „Hoya-Adam“ mit der Fähigkeit „Can I get a Hoya?“ („ruft in regelmäßigen Abständen in die Menschenmenge in der Hoffnung auf virale Glückseligkeit – in Italien bleibt sein Ruf jedoch ungehört“), „Freefall-Adam“ („ein unkontrollierter Schrei aus der Tiefe, Adam verliert den Glauben an Freizeitparks, der Chat lacht, Adam leidet“), „Schradin“ (extreme Nahaufnahme: „Chat kann sich zwei Runden nur noch auf Adams Nase konzentrieren“), Full-Art-Karte „Mini Adam – die flauschige Verkörperung des Originals, ohne Angst, ohne Scham, ohne Schulden, aber mit viel Glitzer“.
@@ -356,7 +356,7 @@ Kurzinhalt: Zweiter Teil der Live-Casting-Ausschnitte mit den letzten 8 Finalist
 - [Mechanik] 10:05 – Sponsorblock (Code ADAM5/ADAM) [kein Gag, Werbung]; 14:51 Standard-VIP-Outro.
 - [Idee] Sammelkarten-Mechanik „Adam-Karten“ (Hoya-Adam, Freefall-Adam, Mini Adam Full Art) als Sammelobjekte im Spiel; Durchsage „Ruf ungehört – wir sind in Italien“.
 
-## Diese CREATOR haben SOCIAL MEDIA geprägt! BACKSTAGE bei den 9:16 Awards! (AiUypYYfA60, 2025-05-11, video)
+## Diese CREATOR haben SOCIAL MEDIA geprägt! BACKSTAGE bei den 9:16 Awards! (AiUypYYfA60, Stream 2025-05-05, hochgeladen 2025-05-11, video)
 https://youtu.be/AiUypYYfA60
 Kurzinhalt: Adam steht backstage bei den 9:16 Awards (Preise für Hochkant-Content, Zuschauer-Voting) und interviewt die Gewinner direkt nach der Auszeichnung auf einem Sofa vor der Kamera.
 - [Gag] 0:00 – „Content-Kreaturen, Content Creators“; Plattformen „TikTok, Instagrammus, YouTube Shorts“ (Instagrammus wie im Hameln-Video).
@@ -383,7 +383,7 @@ Kurzinhalt: Adam steht backstage bei den 9:16 Awards (Preise für Hochkant-Conte
 - [Mechanik] 23:23 – Standard-VIP-Outro.
 - [Idee] Wiederkehrender Adam-Spruch „Wisst ihr eigentlich, wie aufwendig das ist, die von A nach B zu bewegen?“ als Durchsage; Item „0-€-Schein“ (Sammelobjekt an Sehenswürdigkeiten, aber kein Döner dafür).
 
-## Ich GEWINNE vs. POKER-PROFIS?! Das 550€ Turnier in Monaco! (t2EuBe_vzb4, 2025-05-14, video)
+## Ich GEWINNE vs. POKER-PROFIS?! Das 550€ Turnier in Monaco! (t2EuBe_vzb4, Stream 2025-04-30, hochgeladen 2025-05-14, video)
 https://youtu.be/t2EuBe_vzb4
 Kurzinhalt: Adam ist mit Knossi („Jens aus Rastatt“), Lia und dem GRND-Team in Monaco/Monte Carlo bei der European Poker Tour: Spin-&-Go-Duell gegen Knossi und das GRND-Team, danach ein 550-€-Hyper-Turbo-Turnier, in dem Adam als 21. kurz vor den bezahlten Plätzen ausscheidet.
 - [Fakt] Beschreibung – Werbung +18, Glücksspiel-Hinweis [kein Gag, Werbung]; nächste Station Barcelona im August.
@@ -401,7 +401,7 @@ Kurzinhalt: Adam ist mit Knossi („Jens aus Rastatt“), Lia und dem GRND-Team 
 - [Fakt] 11:44 – „Monte Carlo war mega geil – wir sehen uns Barcelona im August wieder“.
 - [Idee] Durchsage „Wir sind unterwegs mit Jens aus Rastatt“ (Parodiename für Kollegen); Raststätten-Preisschild „Pommes 12 €“ in Monaco als Weltobjekt.
 
-## SECURITY führt VEGANERIN AB & MONTE kommt mit ganzer ARMEE – FIBO 2025 (kAsOQGDuzSE, 2025-05-25, video)
+## SECURITY führt VEGANERIN AB & MONTE kommt mit ganzer ARMEE – FIBO 2025 (kAsOQGDuzSE, Stream 2025-04-13, hochgeladen 2025-05-25, video)
 https://youtu.be/kAsOQGDuzSE
 Kurzinhalt: Adam streamt mit Knossi („Jens aus Rastatt“) von der Fitnessmesse FIBO in Köln: Stände mit Goodies, Bühnen-Giveaways, Begegnungen mit Montana Black (mit Fan-„Armee“), Markus Rühl, Sascha Huber, einer bekannten veganen Aktivistin, Gurkensohn und einem Hyrox-Creator-Lauf; Knossi macht Meet & Greets.
 - [Gag] 0:00 – „Party People, herzlich willkommen, hier wird gleich gepumpt … erstmal im Gang stehen, wirken lassen, ein bisschen den Gang verstopfen“.

@@ -1,6 +1,6 @@
 # Befunde Paket 25
 
-## LIVE-Aufzeichnung | Dresden | 13.4.17 (raFqj8-ygZ0, 2017-04-16, video, 3:58:49)
+## LIVE-Aufzeichnung | Dresden | 13.4.17 (raFqj8-ygZ0, Stream 2017-04-13, hochgeladen 2017-04-16, video, 3:58:49)
 https://youtu.be/raFqj8-ygZ0
 Kurzinhalt: Fast vierstündiger Donnerstags-Livestream aus dem verregneten Dresden mit Chat-Guide Bittersweet (Kamera Tom, Regie CF): vom Hauptbahnhof über Prager Straße, Altmarkt, Curry 24 am Postplatz (Currywurst-Schärfe-Challenge Stufe 2 bis 6), Zwinger, Semperoper, Brühlsche Terrasse, Fürstenzug, Frauenkirche, Lush und einen Brunnen zurück Richtung Hauptbahnhof. Drei Jackpot-Spiele (Vier gewinnt, Fangbecher-Spiel, Würfel-Kopfrechnen), Städte-Bieten (Gewinner: Darmstadt).
 - [Gag] 0:01 – Begrüßung „Hey Party People, wie schön im regnerischen Dresden begrüße ich euch.“ (pünktlich 18 Uhr); später 1:40:50 „Party People, kommt schon“, 1:48:17 „Okay, Party, let's go.“
@@ -180,7 +180,7 @@ Kurzinhalt: Fast vierstündiger Donnerstags-Livestream aus dem verregneten Dresd
 - [Idee] Jackpot-Minispiel (Vier gewinnt, Becherfangen, Würfel-Multiplizieren), Jackpot +10 € pro Sieg.
 - [Idee] Brunnen-Rubrik: „Kopf unter für 5 €?“ – Brunnen als Abkühlstation nach scharfem Essen.
 
-## LIVE-Highlights | Dresden | 13.4.17 (-1asxZvU3zA, 2017-04-18, video, 0:15:06)
+## LIVE-Highlights | Dresden | 13.4.17 (-1asxZvU3zA, Stream 2017-04-13, hochgeladen 2017-04-18, video, 0:15:06)
 https://youtu.be/-1asxZvU3zA
 Kurzinhalt: 15-minütiger Zusammenschnitt des Dresden-Streams mit Erzählstimme aus dem Off: Vier gewinnt gegen einen Street-Store-Helfer, Fangspiel, Currywurst-Stufen bei Curry 24, Kinder-Begegnung, Semperoper, Abstimmungsergebnis Darmstadt.
 - [Gag] 0:00 – Begrüßung „Hey Party People“ im regnerischen Dresden, 18 Uhr; Off-Sprecher: „Adam ist wieder unterwegs und macht heute Dresden unsicher, natürlich nicht allein.“
@@ -202,7 +202,7 @@ Kurzinhalt: 15-minütiger Zusammenschnitt des Dresden-Streams mit Erzählstimme 
 - [Fakt] Beschreibung – Links: skylinetv.com/live (nächste Stadt bestimmen, alle Städte), Streamtip („Jeder Euro zählt (und zwar 1€!)“), Twitter Adam_Wolke_FFM, Facebook „skylinetvdieshow“, „Folgt noch nicht auf Instagram.“
 - [Idee] Off-Erzähler im Doku-Ton („der sadistische Guide“, „Adam sucht sich ein Opfer aus“) als Stil für Spiel-Durchsagen.
 
-## Welche Logo-Entwürfe für SkylineTV LIVE gefallen euch? (523P3SJXhdc, 2017-04-22, video, 0:01:52)
+## Welche Logo-Entwürfe für SkylineTV LIVE gefallen euch? (523P3SJXhdc, hochgeladen 2017-04-22, video, 0:01:52)
 https://youtu.be/523P3SJXhdc
 Kurzinhalt: Kein Transkript (kein Transkript-Knopf). Laut Beschreibung Vorstellung von Logo-Entwürfen für SkylineTV LIVE, Zuschauer sollen per Kommentar abstimmen.
 - [Fakt] Beschreibung – kein Transkript. Zuschauer sollen „Zahlen, Meinungen, Vorschläge“ zu Logos, Farben, Schriften in die Kommentare schreiben; Dank an Polarstorm fürs Zusammenstellen und an alle für Vorschläge (passt zur Ankündigung im Dresden-Stream 3:29:49).

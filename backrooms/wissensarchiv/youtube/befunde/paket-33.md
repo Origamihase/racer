@@ -1,6 +1,6 @@
 # Befunde Paket 33
 
-## Auto wird explodieren! Fail an der Tankstelle – Telefonverarsche – Adams Handyflat Folge 2 (XrpVseO-N9I, 2012-01-08, video)
+## Auto wird explodieren! Fail an der Tankstelle – Telefonverarsche – Adams Handyflat Folge 2 (XrpVseO-N9I, hochgeladen 2012-01-08, video)
 https://youtu.be/XrpVseO-N9I
 Kurzinhalt: Frühes Telefonstreich-Video aus der Reihe „Adams Handyflat“: Adam ruft eine Tankstelle an und erzählt in sinnloser Fantasie-Fachsprache von einer ausgetauschten Leuchtdiode und Nummern-Codes, sein Auto werde explodieren. Die Mitarbeiterin bleibt freundlich, versteht nichts und kichert.
 - [Fakt] Beschreibung – Reihe „Adams Handyflat“, Folge 2 (Telefonverarsche). Adam bezeichnet sich selbst als „Fachidiot“.
@@ -17,7 +17,7 @@ Kurzinhalt: Frühes Telefonstreich-Video aus der Reihe „Adams Handyflat“: Ad
 - [Idee] Sprachdurchsage im Navi mit sinnlosen Fach-Zahlencodes („Diode 214 ausgetauscht, Extension stimmt nicht mit dem Actionscript überein“) als Warnmeldung bei Pannen.
 - [Idee] Weltobjekt/Power-up „Buttermilch“ oder „10 kg Butter“ als absurde Auto-Isolierung.
 
-## Franc Tausch: UNFALL | FilmkritikTV Imitat Trailer (Parodie) (XdybZHQ0kTs, 2012-01-24, video)
+## Franc Tausch: UNFALL | FilmkritikTV Imitat Trailer (Parodie) (XdybZHQ0kTs, hochgeladen 2012-01-24, video)
 https://youtu.be/XdybZHQ0kTs
 Kurzinhalt: Adam parodiert den Filmkritiker Franc Tausch (FilmkritikTV) mit einer Kritik zu einem fünf Sekunden langen „Film“ über einen missglückten Skateboard-Stunt. Laut Beschreibung schrieb Franc Tausch ihm 2012, er finde die Parodie nicht schlecht.
 - [Person] Beschreibung – Franc Tausch (FilmkritikTV), Adam parodiert ihn; Tausch fand die Parodie laut Adam „nicht schlecht“. [kein Gag: Tausch ist verstorben, Beschreibung spricht von „zu Lebzeiten“]
@@ -30,7 +30,7 @@ Kurzinhalt: Adam parodiert den Filmkritiker Franc Tausch (FilmkritikTV) mit eine
 - [Fakt] Beschreibung – Skateboard-Unfall-Plot: „Ein Drama über Sport, der zu weit geht“, Kinostart „21.13.“.
 - [Idee] Chatzeile/Durchsage im Kritiker-Stil: „Ich gebe dieser Kurve ein ‚Jetzt‘.“; Fake-Filmkritik als Brunnen-Rubrik („BrunnenKritik: ohne Angelina Jolie“).
 
-## Adam und Jan Böhmermann über Frankfurt und das Saarland (9jcXAYuVdzQ, 2014-04-24, video)
+## Adam und Jan Böhmermann über Frankfurt und das Saarland (9jcXAYuVdzQ, hochgeladen 2014-04-24, video)
 https://youtu.be/9jcXAYuVdzQ
 Kurzinhalt: Ausschnitt aus einer Radiosendung (Einslive „Lateline“), in der Adam als Anrufer mit Jan Böhmermann eigentlich über Jobs reden sollte, beide aber nur über Frankfurt, das Bahnhofsviertel und das Saarland als „Fassadenwelt“ blödeln.
 - [Person] 0:15 – Jan Böhmermann (Moderator der Lateline), Adam ruft in die Sendung an.
@@ -50,7 +50,7 @@ Kurzinhalt: Ausschnitt aus einer Radiosendung (Einslive „Lateline“), in der 
 - [Idee] Navi-Durchsage beim Grenzübertritt ins Saarland: „Achtung, Sie verlassen die Autobahn. Ins Saarland gibt es keine Autobahn.“ (harmloser Fantasie-Gag, ohne Leute zu verspotten)
 - [Idee] Chat-Ritual „Synchronröbsen“ (alle Zuschauer rülpsen gleichzeitig) als Aktion.
 
-## Adam und Jan Böhmermann und das Schweinehotel (hmNorng3QpI, 2014-04-24, video)
+## Adam und Jan Böhmermann und das Schweinehotel (hmNorng3QpI, hochgeladen 2014-04-24, video)
 https://youtu.be/hmNorng3QpI
 Kurzinhalt: Ausschnitt aus der Lateline vom 3. Mai 2013 (Thema Hotelgeschichten): Adam ruft als 24-jähriger Frankfurter an und erzählt Jan Böhmermann todernst von seinem „Schweinehotel“ für echte Schweine und Leute, die sich wie Schweine benehmen wollen.
 - [Fakt] 0:00 – Adam ist bei dem Anruf (Mai 2013) 24 Jahre alt, aus Frankfurt.
@@ -69,7 +69,7 @@ Kurzinhalt: Ausschnitt aus der Lateline vom 3. Mai 2013 (Thema Hotelgeschichten)
 - [Idee] Weltobjekt „Schweinehotel“ an der Strecke (Frankfurt) mit Schild „Präsidentensuite 67 m²“; Durchsage: „Achtung, Schweinemesse – Hotel ausgebucht, 12.000 Schweine.“
 - [Idee] Figur „Fred Ferkel“ als niedliches Maskottchen/Passant am Streckenrand.
 
-## Der Ami: „Den Euro verstehe ich nicht wirklich“ (Teaser) (PMJr_SszFUs, 2014-09-10, video)
+## Der Ami: „Den Euro verstehe ich nicht wirklich“ (Teaser) (PMJr_SszFUs, hochgeladen 2014-09-10, video)
 https://youtu.be/PMJr_SszFUs
 Kurzinhalt: Kurzer Teaser vom Times Square in New York: ein Passant fragt Adam, wie viel ein Interviewer verdient; Adam behauptet 25 Euro im Monat, das seien „ca. 100 Dollar“ bzw. 500, weil der Euro so stark sei.
 - [Ort] Beschreibung – Times Square, New York.
@@ -79,7 +79,7 @@ Kurzinhalt: Kurzer Teaser vom Times Square in New York: ein Passant fragt Adam, 
 - [Gag] 0:40 – Passant: „I don’t understand the euro really“ (Titel-Zitat). [Passant – nicht verspotten]
 - [Idee] Wechselkurs-Gag als Spielwährung: „1 Euro = beliebig viele Dollar, weil der Euro sehr stark ist“ (z. B. bei Gebots-Umrechnung).
 
-## Vorschau: SkylineTV Folge 1 (in New York) (EjWo2ABRBrI, 2014-11-25, video)
+## Vorschau: SkylineTV Folge 1 (in New York) (EjWo2ABRBrI, hochgeladen 2014-11-25, video)
 https://youtu.be/EjWo2ABRBrI
 Kurzinhalt: Trailer für die erste Folge der Sendung „SkylineTV“ aus New York City (Central Park, Times Square), Folge kommt am 1.12.2014 auf YouTube.
 - [Fakt] Beschreibung – Erste SkylineTV-Folge erscheint am 1.12.14; Ankündigung „überfälliger als meine November-Miete“.
@@ -90,7 +90,7 @@ Kurzinhalt: Trailer für die erste Folge der Sendung „SkylineTV“ aus New Yor
 - [Gag] 0:47 – Selbstironie: Gastgeber „so unbekannt, dass er froh ist, wenn durch Produktion bei Alsterfilm noch Publikum für ihn sitzen bleibt“.
 - [Idee] Rubrik „Faktencheck“ als Durchsage bei Sehenswürdigkeiten (Länge, Baujahr, „größer als …“), auch für Brunnen.
 
-## New York City Fakten (aus SkylineTV Folge 1, ungeschnitten) (J9Kf62FNtBQ, 2014-12-10, video)
+## New York City Fakten (aus SkylineTV Folge 1, ungeschnitten) (J9Kf62FNtBQ, hochgeladen 2014-12-10, video)
 https://youtu.be/J9Kf62FNtBQ
 Kurzinhalt: Ungekürzter animierter „Faktencheck“-Clip aus SkylineTV Folge 1 über New York (Name, Hochhäuser, Central Park, Einwohner, Verkehr, U-Bahn in Filmen, Sicherheit, Umzugstag), mit eingestreuten Adam-Witzen.
 - [Mechanik] 0:00 – Rubrik „Faktencheck“ (laut Beschreibung „nur zum Ansatz seriös“, „atemberaubend animiert“).
@@ -106,7 +106,7 @@ Kurzinhalt: Ungekürzter animierter „Faktencheck“-Clip aus SkylineTV Folge 1
 - [Gag] 4:11 – NYC zahle Obdachlosen ein One-Way-Ticket bei Wohnungsnachweis woanders – Adam wollte Frankfurt als Wohnort angeben und kassieren, aber deutsche Touristen brauchen ohnehin einen Rückflug.
 - [Idee] Faktencheck-Durchsage im Navi bei jeder Stadt („Diese Stadt hat 500 Hochhäuser mehr als die SkylineTV-Stadt“).
 
-## SkylineTV – Folge 1 – YouTube-Edition (YNwSxj95R34, 2014-12-11, video)
+## SkylineTV – Folge 1 – YouTube-Edition (YNwSxj95R34, hochgeladen 2014-12-11, video)
 https://youtu.be/YNwSxj95R34
 Kurzinhalt: Die erste Folge der Show „SkylineTV“ mit Gastgeber Adam Wolke, live on tape aus dem Hamburger Alsterfilm-Studio: Faktencheck New York, Straßenumfragen im Central Park und auf dem Times Square, Stand-up über Flughafenkontrolle, Polizei, Taxis und laute Nachbarn, Skype-Gespräch mit „Cartman“, Rubrik „Glas des Monats“.
 - [Fakt] Beschreibung – Konzept: jede Folge eine andere Weltstadt; Mix aus Straßenumfragen, Stand-up und „eskalierenden Überraschungen“; Studio: Alsterfilm, Hamburg.
@@ -142,7 +142,7 @@ Kurzinhalt: Die erste Folge der Show „SkylineTV“ mit Gastgeber Adam Wolke, l
 - [Idee] Nachbarn-Lärm-Event im Spiel: Navi-Durchsage „2:05 Uhr – Nachbarin war kacken“ als nächtliches Zufallsevent; Fritzbox-„Telefonie aus“-Gag.
 - [Idee] Fake-Übersetzer-Stimme: Durchsage in doppelter Geschwindigkeit mit Unsinn („Schnappi das kleine Krokodil“).
 
-## Adam Wolke trifft Super Mario! (aus Folge 1 SkylineTV) (sMXKLXjNms4, 2014-12-11, video)
+## Adam Wolke trifft Super Mario! (aus Folge 1 SkylineTV) (sMXKLXjNms4, hochgeladen 2014-12-11, video)
 https://youtu.be/sMXKLXjNms4
 Kurzinhalt: Ausschnitt aus Folge 1: Adam trifft auf dem Times Square einen kostümierten Super Mario, der kaum Englisch spricht und Trinkgeld will.
 - [Gag] Beschreibung – Adam trifft „seine Jugendliebe Super Mario“, „sie scheinen sich auseinandergelebt zu haben“, sprechen nicht dieselbe Sprache.
@@ -152,7 +152,7 @@ Kurzinhalt: Ausschnitt aus Folge 1: Adam trifft auf dem Times Square einen kost�
 - [Ort] Times Square, New York (Kostümfiguren).
 - [Idee] Passanten-Figur „Klempner im Kostüm“ (Parodiename) am Streckenrand, die Trinkgeld verlangt; Pilz als Power-up.
 
-## Freiheitsstatue strippt für Adam Wolke! (aus Folge 1 von SkylineTV) (zFhv4s4RI6M, 2014-12-12, video)
+## Freiheitsstatue strippt für Adam Wolke! (aus Folge 1 von SkylineTV) (zFhv4s4RI6M, hochgeladen 2014-12-12, video)
 https://youtu.be/zFhv4s4RI6M
 Kurzinhalt: Ausschnitt aus Folge 1: Adam spricht am Times Square/in New York mit einer als Freiheitsstatue kostümierten Straßenkünstlerin, die für Fotos Geld nimmt; Lohn laut Beschreibung: 2 Dollar.
 - [Ort] New York, Straßenkünstlerin im Freiheitsstatuen-Kostüm.
@@ -161,7 +161,7 @@ Kurzinhalt: Ausschnitt aus Folge 1: Adam spricht am Times Square/in New York mit
 - [Fakt] Beschreibung – „Ihr Lohn: $2“; Adam bittet scherzhaft um Strip, sie lehnt ab (0:45–1:05). [Passantin – nicht verspotten, kein Gag]
 - [Idee] Weltobjekt „Freiheitsstatue, die Trinkgeld will“ (generische Kostümfigur) als Fotopunkt in New York.
 
-## Neue Siri versteht alles! Live-Test mit Adam Wolke! (-SP8k8BW9YI, 2015-02-08, video)
+## Neue Siri versteht alles! Live-Test mit Adam Wolke! (-SP8k8BW9YI, hochgeladen 2015-02-08, video)
 https://youtu.be/-SP8k8BW9YI
 Kurzinhalt: Versteckte-Kamera-Aktion in der Hamburger Innenstadt (aus „Netzprediger“ Folge 17 auf massengeschmack.tv): Adam präsentiert Passanten eine angeblich neue Samsung-Sprachsteuerung mit KI namens „Kassandra“; in Wirklichkeit spricht eine Frau (Jasmin) per Telefon. Niemand merkt den Fake.
 - [Fakt] Beschreibung – Die angebliche KI heißt „Cassandra/Kassandra“, gesprochen von „der einzigartigen Jasmin“; aus „Netzprediger Folge 17“ auf massengeschmack.tv. (Wichtig: Ursprung der Stimme „Kassandra“, vgl. Spielstimme „Fräulein Kassandra“.)
@@ -179,7 +179,7 @@ Kurzinhalt: Versteckte-Kamera-Aktion in der Hamburger Innenstadt (aus „Netzpre
 - [Idee] Navi-Stimme „Kassandra“ mit ihren typischen Floskeln: „Hallo, ich heiße Kassandra.“, „Das tut mir leid.“, „Vielleicht musst du mehr lernen.“, „Viele Grüße an deine Verabredung.“
 - [Idee] Gag-Mechanik: Navi-KI ist in Wahrheit „ein Mensch am Telefon“ (Easter-Egg-Auflösung).
 
-## Nach dem Kleid: Neue Täuschungen #dressgate – Adam Wolke unterwegs (ic6U-qDXBqg, 2015-03-03, video)
+## Nach dem Kleid: Neue Täuschungen #dressgate – Adam Wolke unterwegs (ic6U-qDXBqg, hochgeladen 2015-03-03, video)
 https://youtu.be/ic6U-qDXBqg
 Kurzinhalt: Straßenumfrage nach dem Internet-Phänomen „das Kleid“ (blau-schwarz oder gold-weiß): Adam zeigt Passanten eigene Fotos mit angeblichen Farbtäuschungen und einem „grünen Punkt“, den es gar nicht gibt.
 - [Fakt] 0:00 – Bezug auf #dressgate (Februar 2015, Kleid blau-schwarz vs. gold-weiß).
@@ -191,7 +191,7 @@ Kurzinhalt: Straßenumfrage nach dem Internet-Phänomen „das Kleid“ (blau-sc
 - [Fakt] 5:33 – Schluss-Gedanke über Windräder in der Landschaft (Transkript bricht unverständlich ab).
 - [Idee] Rätsel-Durchsage „Wo ist der grüne Punkt?“ (es gibt keinen) als Gag-Aufgabe im Spiel; Brunnen-Farbtest „Ist dieser Brunnen blau-schwarz oder gold-weiß?“.
 
-## Kussibussi aus London (Termine für Folge 2 und 3) (eddKqQnos9k, 2015-04-01, video)
+## Kussibussi aus London (Termine für Folge 2 und 3) (eddKqQnos9k, hochgeladen 2015-04-01, video)
 https://youtu.be/eddKqQnos9k
 Kurzinhalt: Kurze Terminankündigung aus London für SkylineTV-Folgen 2 und 3 (Aufzeichnung bei Alsterfilm in Hamburg).
 - [Fakt] Beschreibung – Folge 2: Aufzeichnung 25.4.15 Hamburg/Alsterfilm, Release 1.5.15 auf skylinetv.com, 16.5.15 YouTube. Folge 3 (London): Aufzeichnung 23.5.15, Release 1.6.15, 16.6.15 YouTube.
@@ -200,7 +200,7 @@ Kurzinhalt: Kurze Terminankündigung aus London für SkylineTV-Folgen 2 und 3 (A
 - [Gag] 0:40 – „Wie kann man das nicht mögen – ich eskaliere gleich.“
 - [Idee] Chatzeile/Abschiedsgruß „Kussibussi aus London“.
 
-## MülleimerTV kommt (2asxBlYvOmI, 2015-04-29, video)
+## MülleimerTV kommt (2asxBlYvOmI, hochgeladen 2015-04-29, video)
 https://youtu.be/2asxBlYvOmI
 Kurzinhalt: Ausschnitt aus SkylineTV Folge 2: Fake-Werbung für das neue Format „MülleimerTV“ auf massengeschmack.tv – ein Magazin über die Abfalleimer der Welt mit Adam Wolke.
 - [Fakt] 0:07 – „MülleimerTV ab 1. Juni nur auf Massengeschmack“, alle zwei Wochen.
@@ -210,7 +210,7 @@ Kurzinhalt: Ausschnitt aus SkylineTV Folge 2: Fake-Werbung für das neue Format 
 - [Gag] 1:15 – „Endlich ein Format von mir, das es zum Massengeschmack geschafft hat – wenn dann nur so ein Müll.“
 - [Idee] Brunnen-Rubrik-Pendant „MülleimerTV“: Mülleimer an der Strecke bewerten („A337, drei Öffnungen!“), parallel zu BrunnenTV als Sammelobjekt.
 
-## Endlich 163 Abonnenten *freu* (bR_KNw2caaE, 2015-05-03, video)
+## Endlich 163 Abonnenten *freu* (bR_KNw2caaE, hochgeladen 2015-05-03, video)
 https://youtu.be/bR_KNw2caaE
 Kurzinhalt: Ausschnitt aus Folge 2 im Stil einer Erfolgsreportage: Adam Wolke feiert 163 Abonnenten, erzählt vom dramatischen Verlust eines Abonnenten und vom Vergleich mit anderen Kanälen.
 - [Fakt] 0:36 – Kanal SkylineTV startete 2014 mit 5 Abonnenten, April 2015: 163 Abonnenten.
@@ -223,7 +223,7 @@ Kurzinhalt: Ausschnitt aus Folge 2 im Stil einer Erfolgsreportage: Adam Wolke fe
 - [Ort] 3:19 – SkylineTV Folge 2 aus Montpellier.
 - [Idee] Durchsage „Achtung: Sie haben einen Abonnenten verloren – GangsterRobbie98“ als Pech-Ereignis; Abo-Zähler „163“ als Easter Egg.
 
-## Ich habe den längsten Selfiestick. (SlHzpMETcEo, 2015-05-08, video)
+## Ich habe den längsten Selfiestick. (SlHzpMETcEo, hochgeladen 2015-05-08, video)
 https://youtu.be/SlHzpMETcEo
 Kurzinhalt: Ausschnitt aus SkylineTV Folge 2: Adam kauft auf dem britischen eBay einen 5 Meter langen Selfiestick und läuft damit durch Hamburg (Leute mit eigenem Selfiestick in London gedreht). Credits: Kamera C. Danckers, A. Nissen, A. Wolke (GoPro); Konzept/Schnitt A. Wolke.
 - [Gag] 0:14 – „Eigentlich hießen sie mal Teleskopstab, aber seit der Englischreform in Deutschland heißen sie Selfiestick.“
@@ -237,7 +237,7 @@ Kurzinhalt: Ausschnitt aus SkylineTV Folge 2: Adam kauft auf dem britischen eBay
 - [Gag] 6:35 – „Meine Nachbarn werden schon bald unfreiwillig erfahren, was ich vorhabe“; „triff meinen Stick bald in deinem Wohnzimmer“ (7:08).
 - [Idee] Spiel-Item „5-Meter-Selfiestick“ (z. B. Blick über Hindernisse / Fotos von Brunnen aus der Ferne); Durchsage „Mein Name ist Adam, und das ist mein Selfiestick.“
 
-## SkylineTV – Folge 2 – Montpellier (5LuiPJK5fo4, 2015-05-12, video)
+## SkylineTV – Folge 2 – Montpellier (5LuiPJK5fo4, hochgeladen 2015-05-12, video)
 https://youtu.be/5LuiPJK5fo4
 Kurzinhalt: Zweite SkylineTV-Folge (Alsterfilm-Studio Hamburg): Abonnenten-Reportage, Stadterkundung in Montpellier mit Guide Jasmin („Fruchtzwerg“), neue Rubrik „YouTuber entblößt“ mit „Modeexperte“ Benny, Fake-Werbung MülleimerTV, Flirt-Wörterbuch-Experiment, Wasserspray-Streich, Spendenampel, Selfiestick-Clip.
 - [Gag] 3:51 – Anmoderation: „der Mann, der inzwischen in der kompletten Stadt Montpellier Hausverbot hat“.
@@ -272,7 +272,7 @@ Kurzinhalt: Zweite SkylineTV-Folge (Alsterfilm-Studio Hamburg): Abonnenten-Repor
 - [Idee] Brunnen-Moment „Warte mal ganz kurz – da ist ein Brunnen!“ als Auslöser für BrunnenTV.
 - [Idee] Questgeber „Wasser-Importeur mit Lastwagen“ – Quellwasser in Südfrankreich abfüllen.
 
-## Augenzeuge: Wie Jan Böhmermann wirklich ist (g4wQqum6JSY, 2015-06-10, video)
+## Augenzeuge: Wie Jan Böhmermann wirklich ist (g4wQqum6JSY, hochgeladen 2015-06-10, video)
 https://youtu.be/g4wQqum6JSY
 Kurzinhalt: Kurzer Sketch: Schauspieler Benny White, der beim Neo Magazin Royale gebucht war, lobt erst Böhmermann, soll ihn dann auf Adams Bitte schlechter darstellen.
 - [Person] Beschreibung – Benny White, Schauspieler (vom Neo Magazin Royale gebucht), wiederkehrender Gast/„Experte“ bei SkylineTV.
@@ -281,7 +281,7 @@ Kurzinhalt: Kurzer Sketch: Schauspieler Benny White, der beim Neo Magazin Royale
 - [Fakt] Beschreibung – SkylineTV „eine primitive Show“, „kennt nur kein Schwein, da ohne Netzwerk, ohne Fernsehsender, ohne Titten-Vorschaubilder“, „komplett selbstgemacht“.
 - [Idee] Chatzeile: „Note 1 für Adam, Note 5 für die Konkurrenz“ (Bewertungs-Gag beim Rennen gegen Rivalen).
 
-## Nie wieder Dates verwechseln – DateControl 1.0! (DAZmc1heU9A, 2015-06-11, video)
+## Nie wieder Dates verwechseln – DateControl 1.0! (DAZmc1heU9A, hochgeladen 2015-06-11, video)
 https://youtu.be/DAZmc1heU9A
 Kurzinhalt: Fake-Werbespot aus SkylineTV Folge 3 für die Dating-Verwaltungssoftware „DateControl 1.0“, eingeleitet durch ein Date, bei dem der Mann seine Dates verwechselt.
 - [Gag] 0:16 – Date mit „Sandra“: „Du arbeitest in der Klinik in Hamburg?“ – „Nein, Praktikum in der Verwaltung.“ – „Du bist nicht die aus Kiel?“ – „Nein, aus Hannover.“
@@ -292,7 +292,7 @@ Kurzinhalt: Fake-Werbespot aus SkylineTV Folge 3 für die Dating-Verwaltungssoft
 - [Fakt] 2:09 – Folge 3 bis 15.6. auf skylinetv.com, ab 15.6. YouTube; „es könnte das Geschäft eures Lebens sein“.
 - [Idee] Fake-Werbeblock-Durchsage im Spiel („jetzt auch für Banana Phones“) als Parodie ohne echte Marken.
 
-## SkylineTV – Folge 3 – London (WrOy1hmGNl0, 2015-06-14, video)
+## SkylineTV – Folge 3 – London (WrOy1hmGNl0, hochgeladen 2015-06-14, video)
 https://youtu.be/WrOy1hmGNl0
 Kurzinhalt: Dritte SkylineTV-Folge über London (Transkript nur in Teilen ab 12:51, als deutsche Untertitel): Adam trifft „zufällig“ seinen Freund Matthew im St. James’s Park, sie reden über Zugpreise, Essen, Autos, Wetter, gehen nach Brixton auf den Markt und fahren im Stau. Laut Beschreibung verteidigt Adam außerdem seinen Selfiestick nach einem Plagiatsfund, zeigt DateControl, und „MC Adam“ treibt sein Unwesen.
 - [Fakt] Beschreibung – Spenden/Kauf über skylinetv.com („exklusiver_shit“); SkylineTV „ohne Netzwerk und auf eigene Kosten – reichlich naiv in Zeiten des Adblockers“. Folge 4: Aufzeichnung Ende August, YouTube ab 15.9.15.
@@ -315,7 +315,7 @@ Kurzinhalt: Dritte SkylineTV-Folge über London (Transkript nur in Teilen ab 12:
 - [Idee] Navi-Durchsage in England: „Sie sitzen auf der falschen Seite“, „Tempolimit 110 – arme Leute“; Stau-Event „4 Stunden für 10 Minuten“.
 - [Idee] Markt-Minispiel „Bananen 89 Pence, Schätzchen“; Banane als Geschenk-Item „aus Deutschland“.
 
-## Versteckte Kamera in London (Ausschnitt aus Folge 3) (kF-1iE7xguk, 2015-06-14, video)
+## Versteckte Kamera in London (Ausschnitt aus Folge 3) (kF-1iE7xguk, hochgeladen 2015-06-14, video)
 https://youtu.be/kF-1iE7xguk
 Kurzinhalt: Streiche in London: Adam steht Touristen beim Big-Ben-Foto im Weg, verpatzt Zaubertricks, „übersetzt“ Songtexte und warnt Leute vor anderen („you can’t trust her“).
 - [Gag] 0:27 – Adam blockiert Fotomotiv: „That’s SkylineTV, it’s okay“ – Tourist: „But we need the Big Ben“ – „Can you wait 5 minutes?“
@@ -327,7 +327,7 @@ Kurzinhalt: Streiche in London: Adam steht Touristen beim Big-Ben-Foto im Weg, v
 - [Ort] London: Big Ben, Buckingham Palace.
 - [Idee] Chatzeile/Durchsage „You can’t trust her – I saw her in the garden yesterday“ als Running Gag für misstrauische Passanten-NPCs.
 
-## Adam isst schärfste Currywurst Berlins (Qm9J9ZQqCto, 2015-09-01, video)
+## Adam isst schärfste Currywurst Berlins (Qm9J9ZQqCto, hochgeladen 2015-09-01, video)
 https://youtu.be/Qm9J9ZQqCto
 Kurzinhalt: Ausschnitt aus SkylineTV Folge 4 (Berlin): Adam bestellt an einer Bude die schärfste Currywurst Berlins (Stufe 10); ein dramatischer Reportage-Sprecher macht daraus einen übertriebenen „Notfall“.
 - [Ort] 0:06 – Berlin, Currywurst-Bude („die allerschärfste“), „Berlin am Zoo, 13 Uhr oder später“ (0:30).
@@ -339,7 +339,7 @@ Kurzinhalt: Ausschnitt aus SkylineTV Folge 4 (Berlin): Adam bestellt an einer Bu
 - [Fakt] Adam isst gern scharf? – Nein, eher: unvorbereitet überfordert; „sehr unseriöse Sendung aus Berlin“ (2:48).
 - [Idee] Imbiss-Weltobjekt „Currywurst Stufe 10“ (Power-up mit Nebenwirkung: Steuerung zittert); Doku-Sprecher-Durchsage „Warum? Warum?“.
 
-## SkylineTV – Folge 4 – Berlin (sm9oJbms3vQ, 2015-09-16, video)
+## SkylineTV – Folge 4 – Berlin (sm9oJbms3vQ, hochgeladen 2015-09-16, video)
 https://youtu.be/sm9oJbms3vQ
 Kurzinhalt: Vierte SkylineTV-Folge (nach Sommerpause, Alsterfilm-Studio): Berlin-Collage, Currywurst-Clip, Berlin-Beobachtungen, Interviews mit über 30 Junggesellinnenabschieden, große Rubrik um den Flyer des Restaurants „Romeo Cini“ am Kudamm (Karte, Flyer-Analyse, Flyer verteilen, eigene Fake-Homepage), Spenden in der S-Bahn als „nicht obdachloser Adam“, Charakter-Abstimmung (Rastermann vs. Technomann).
 - [Gag] 0:45 – „Adam in der Hauptstadt Berlin – das haben selbst die Deutschen nicht verdient.“; „fast die Hälfte der Sendung um einen fucking Flyer“.
@@ -384,7 +384,7 @@ Kurzinhalt: Vierte SkylineTV-Folge (nach Sommerpause, Alsterfilm-Studio): Berlin
 - [Idee] Navi-Gag „Restaurant laut Flyerkarte nicht auffindbar – bitte immer geradeaus fahren“ (Flyer-Anweisung, 30:11); Blitzer als „funkelnde Säulen“.
 - [Idee] Spendenmeldung-Stil „Stefan87 hat 90 Cent gegeben – 1, 2, 3, 4!“.
 
-## Nazis automatisiert entkräften: Argumentator deluxe! (gC2jEAu5Mo4, 2015-10-01, video)
+## Nazis automatisiert entkräften: Argumentator deluxe! (gC2jEAu5Mo4, hochgeladen 2015-10-01, video)
 https://youtu.be/gC2jEAu5Mo4
 Kurzinhalt: Sketch aus SkylineTV Folge 5 (Amsterdam): Fake-Werbung für eine App „Argumentator deluxe“, die Vorurteile gegen Flüchtlinge automatisch kontert; es gibt auch eine Version „für den besorgten Bürger“, beide diskutieren endlos miteinander, bis der Akku leer ist. [kein Gag: Politik]
 - [Fakt] 0:01–2:47 – Politisches Thema (Flüchtlinge 2015), nur als Fakt. [kein Gag]
@@ -394,19 +394,19 @@ Kurzinhalt: Sketch aus SkylineTV Folge 5 (Amsterdam): Fake-Werbung für eine App
 - [Fakt] Beschreibung – „Überall LIVE wo ihr mich hinschickt“; SkylineTV LIVE „komplett frei von bezahlter Werbung, finanziert sich von Spenden“; Kontakt bevorzugt Telegram (Antwort per Sprachnachricht), Antwortzeit „24 bis 144 Stunden“; Chat-Regeln; Instagram „hungry_adam_ffm“; private „primitive Handy-Streams“ auf Facebook.
 - [Idee] Spielmechanik „Durchsage vorlesen lassen gegen Spende“ und „Ort spenden = Ziel mitbestimmen“ (passt direkt zum Gebot-Navi); Akku-leer-Gag als Fahrzeug-Event.
 
-## Satire. Darf alles. (HobVom6wPzI, 2015-10-14, video)
+## Satire. Darf alles. (HobVom6wPzI, hochgeladen 2015-10-14, video)
 https://youtu.be/HobVom6wPzI
 Kurzinhalt: kein Transkript.
 - [Fakt] Beschreibung – „Abonniere für mehr fragwürdige Aktionen, nach denen ich sage ‚Satire :D‘.“ (Catchphrase „Satire“ als Rechtfertigung)
 
-## Meine privaten TV Total-Highlights (Axxps5NeolI, 2015-12-19, video)
+## Meine privaten TV Total-Highlights (Axxps5NeolI, hochgeladen 2015-12-19, video)
 https://youtu.be/Axxps5NeolI
 Kurzinhalt: kein Transkript. Ausschnitt aus SkylineTV Folge 6 zum Abschied von Stefan Raab (Dezember 2015).
 - [Fakt] Beschreibung – Adam ist „mit TV Total aufgewachsen“, erinnert sich an gemeinsame Abende vor „Schlag den Raab“.
 - [Gag] Beschreibung – „Brainpool, wenn ihr das sperrt, habt ihr kein Herz und hasst wohl Flüchtlinge wie mich :(“ (Satire, Politik-Nähe – [kein Gag]).
 - [Fakt] Beschreibung – Folge 6 von SkylineTV „für 90 kleine Eurocent“ auf skylinetv.com.
 
-## Adam ruft Telefonsex-Hotline an (nur 1,99 € pro Minute) (peGnaMZoMy4, 2015-12-21, video)
+## Adam ruft Telefonsex-Hotline an (nur 1,99 € pro Minute) (peGnaMZoMy4, hochgeladen 2015-12-21, video)
 https://youtu.be/peGnaMZoMy4
 Kurzinhalt: Bei der Spendennacht von Massengeschmack ruft Adam live eine Telefonsex-Hotline an und redet mit der Mitarbeiterin „Leandra“ vor allem absurd über Mondfotografie, Schreibtischlampen und sein „Import/Export“-Geschäft; die Zuschauer spenden live, damit das Gespräch weiterläuft. Inhalt teils sehr derb. [nur als Fakt, nicht als Gag geeignet]
 - [Ort] Beschreibung – Spendennacht von massengeschmack.tv (FernsehkritikTV, Netzprediger).
@@ -424,7 +424,7 @@ Kurzinhalt: Bei der Spendennacht von Massengeschmack ruft Adam live eine Telefon
 - [Person] Leandra, Mitarbeiterin der Hotline (Privatperson, nicht verspotten).
 - [Idee] Mechanik „Spenden verlängern die laufende Aktion“ (z. B. Gebot verlängert die Fahrt/Durchsage); Mondfotografie mit altem Handy als harmloser Gag („Knips“).
 
-## Hannover mit imp | 22.6.17 | Unwetter Deluxe | Aufzeichnung (Z_VXgDzcmUY, 2017-06-25, live)
+## Hannover mit imp | 22.6.17 | Unwetter Deluxe | Aufzeichnung (Z_VXgDzcmUY, Stream 2017-06-22, hochgeladen 2017-06-25, live)
 https://youtu.be/Z_VXgDzcmUY
 Kurzinhalt: kein Transkript. Spontaner Ersatzstream in Hannover mit Elton und imp, weil wegen Unwetter kein Zug mehr nach Kiel fuhr.
 - [Fakt] Beschreibung – Geplant war Kiel; wegen Unwetter kein Zug, daher Ersatzstream Hannover. „Sonst gehe ich stets durch den Ort, der abgestimmt wurde – JEDEN Donnerstag 18–22 Uhr LIVE.“
@@ -433,7 +433,7 @@ Kurzinhalt: kein Transkript. Spontaner Ersatzstream in Hannover mit Elton und im
 - [Fakt] Beschreibung – Aufzeichnung ohne Chat, „raw aus dem Stream, da im Chaos nicht aufgezeichnet“; Highlights-Video vJo3dHL70u8.
 - [Idee] Wetter-Event „Unwetter Deluxe – Zug fällt aus, Ersatzziel“ im Spiel.
 
-## Graz mit Shakegirl und Georg | 14.9.17 | Zusammenfassung (0HELCCdt_1w, 2017-10-04, video)
+## Graz mit Shakegirl und Georg | 14.9.17 | Zusammenfassung (0HELCCdt_1w, Stream 2017-09-14, hochgeladen 2017-10-04, video)
 https://youtu.be/0HELCCdt_1w
 Kurzinhalt: Zusammenfassung eines Livestreams aus Graz mit der Streamerin Shakegirl (streamt parallel auf ihrem Kanal) und dem Fahrer Georg: Kunsthaus, Brunnen-Kommentar, Murinsel, Schlossberg, Regen, Lokal „Propeller“, Fleischautomat, Studenten-WG, Straßenbahn, kaputte Schirme. Mit Doku-Erzählstimme.
 - [Person] 0:10 – Shakegirl (Begleiterin, streamt parallel, Bild-in-Bild) und Georg (fährt, „hilfsbereit“, hält den Stream am Laufen; später „Schirm-Reparateur“ 12:30).
@@ -458,17 +458,17 @@ Kurzinhalt: Zusammenfassung eines Livestreams aus Graz mit der Streamerin Shakeg
 - [Gag] 16:41 – Abmoderation: „Abonniere und drücke auf die Glocke … um das leckere Komplett-Menü von SkylineTV LIVE zu bekommen“, donnerstags 18–22 Uhr.
 - [Idee] Mini Adam, bei dem überall Kabel aus dem Kamera-Gestell gucken („alles voller Kabel da drin“); Fleischautomat als Weltobjekt („Extrawurst Fach 24“); Regen-Event „Schirm kaputt“.
 
-## Graz mit Shakegirl und Georg | 14.9.17 | Aufzeichnung mit Shakegirls Kameraperspektive (8L9Rw61VUUk, 2017-10-04, video)
+## Graz mit Shakegirl und Georg | 14.9.17 | Aufzeichnung mit Shakegirls Kameraperspektive (8L9Rw61VUUk, Stream 2017-09-14, hochgeladen 2017-10-04, video)
 https://youtu.be/8L9Rw61VUUk
 Kurzinhalt: kein Transkript. Komplette Aufzeichnung (4:25 h) des Graz-Streams mit Shakegirls Stream als Bild-in-Bild.
 - [Fakt] Beschreibung – Aufzeichnung mit mitlaufendem Chat auf skylinetv.live verfügbar; „JEDEN Donnerstag 18–22 Uhr LIVE von woanders, immer wofür ihr abstimmt“.
 
-## Graz mit Shakegirl und Georg | 14.9.17 | Aufzeichnung ohne Shakegirls Kameraperspektive (Hy8dqfKvJkU, 2017-10-04, video)
+## Graz mit Shakegirl und Georg | 14.9.17 | Aufzeichnung ohne Shakegirls Kameraperspektive (Hy8dqfKvJkU, Stream 2017-09-14, hochgeladen 2017-10-04, video)
 https://youtu.be/Hy8dqfKvJkU
 Kurzinhalt: kein Transkript. Komplette Aufzeichnung (4:25 h) des Graz-Streams ohne Bild-in-Bild.
 - [Fakt] Beschreibung – Version mit mitlaufendem Chat auf skylinetv.live („graz_ohne_shakegirls_stream“).
 
-## Oktoberfest München | 21.9.17 | komplette Aufzeichnung (tsrvTDiWvLI, 2017-10-08, video)
+## Oktoberfest München | 21.9.17 | komplette Aufzeichnung (tsrvTDiWvLI, Stream 2017-09-21, hochgeladen 2017-10-08, video)
 https://youtu.be/tsrvTDiWvLI
 Kurzinhalt: Vierstündiger Livestream vom Rand des Oktoberfests 2017 in München. Adam (erkältet, in geliehener Tracht) bekommt von der Stadt München keine Drehgenehmigung (375 € ohne Presseausweis) und bleibt deshalb vor dem Gelände: mit Jurist Malte aus Bamberg, Kameramann und Chat-Moderatorin Christine. Es gibt eine Rubbellos-Challenge, eine Car-Sharing-Panne, Quizfragen aus versiegelten Umschlägen von Chris86/87, Lebkuchenherzen, viele Passantengespräche und am Ende den Rucksack-Test am Eingang.
 - [Gag] 0:22 – Begrüßung: „Partypeople! Moin moin … ich grüß Gott, willkommen vom Oktoberfest 2017.“ (Running Greeting „Partypeople“, auch 34:46)
@@ -526,7 +526,7 @@ Kurzinhalt: Vierstündiger Livestream vom Rand des Oktoberfests 2017 in München
 - [Idee] Chat-Standardfrage im Spiel-Chat: „Gibt es hier einen Tennisverein? Fährt hier eine Straßenbahn?“ bei jeder neuen Stadt.
 - [Idee] Lebkuchenherz-Item „Meine kleine Kröte“ zum Verschenken an NPCs (Bedingung: drei Sätze Dialog).
 
-## Oktoberfest München | 21.9.17 | Zusammenfassung (uo8agJSjyG4, 2017-10-15, video)
+## Oktoberfest München | 21.9.17 | Zusammenfassung (uo8agJSjyG4, Stream 2017-09-21, hochgeladen 2017-10-15, video)
 https://youtu.be/uo8agJSjyG4
 Kurzinhalt: 28-minütige Zusammenfassung des Oktoberfest-Streams (siehe tsrvTDiWvLI) mit Erzähler-Untertiteln: keine Drehgenehmigung, Chat stimmt für „draußen eskalieren“, Car-Sharing, Rubbellose, Quiz mit Chris87s Umschlägen, Lebkuchenherz „meine kleine Kröte“, Rucksack-Test.
 - [Person] Beschreibung – „Ice Dragon“ (Kamera) und „!CF“ als „Sprachstudio in meinem Kopfhörer“: fasst Adam aus der Ferne den Chat ins Ohr zusammen (4:11); aktivierte auch per eigenem Abo das Car-Sharing-Auto.
@@ -543,12 +543,12 @@ Kurzinhalt: 28-minütige Zusammenfassung des Oktoberfest-Streams (siehe tsrvTDiW
 - [Gag] 27:45 – Abmoderation: „Das war SkylineTV LIVE, immer da, wo ihr Adam hinschickt – oder zumindest am Eingang. Abonniere zünftig … zur Gruppe der Live-Eskalation.“
 - [Idee] Figur „Sprachstudio im Kopfhörer“ als Copilot-Stimme im Spiel, die den Chat zusammenfasst; Durchsage „Immer da, wo ihr Adam hinschickt – oder zumindest am Eingang.“
 
-## Gifhorn (Wasserturm, famila, Polizei) | 28.9.17 | Komplette Aufzeichnung (XsAC2aZgJEk, 2017-11-07, video)
+## Gifhorn (Wasserturm, famila, Polizei) | 28.9.17 | Komplette Aufzeichnung (XsAC2aZgJEk, Stream 2017-09-28, hochgeladen 2017-11-07, video)
 https://youtu.be/XsAC2aZgJEk
 Kurzinhalt: kein Transkript. Komplette Aufzeichnung (4:11 h) des Gifhorn-Streams.
 - [Fakt] Beschreibung – Titel nennt Wasserturm, Supermarkt und Polizei; Dank an Ice Dragon (Kamera) und !CF (Sprachstudio im Kopfhörer).
 
-## Gifhorn (Wasserturm, famila, Polizei) | 28.9.17 | Zusammenfassung (hsQVikM5sw8, 2017-11-07, video)
+## Gifhorn (Wasserturm, famila, Polizei) | 28.9.17 | Zusammenfassung (hsQVikM5sw8, Stream 2017-09-28, hochgeladen 2017-11-07, video)
 https://youtu.be/hsQVikM5sw8
 Kurzinhalt: Zusammenfassung des Streams aus Gifhorn: Start im Café des historischen Wasserturms bei Regen, dann ein Supermarkt-Parkplatz (Kinder-Autoautomat, Einkaufswagen-Euro), ein Passant uriniert an den Markt, eine Mitarbeiterin ruft die Polizei; nach der Kontrolle streamt Adam „mit Hausarrest“ aus dem Hotel weiter, Skype mit Jurist Malte.
 - [Mechanik] 0:05 – Adam „wieder mit dem Selfiestick unterwegs“.
@@ -571,7 +571,7 @@ Kurzinhalt: Zusammenfassung des Streams aus Gifhorn: Start im Café des historis
 - [Gag] 21:42 – Verabschiedung: „Gute Nacht … bis zum nächsten Mal, bis zur nächsten Konfrontation mit der Polizei.“
 - [Idee] Wasserturm-Weltobjekt mit Café oben; Kinder-Schaukelauto als Mini-Fahrzeug („Adam wirft 2 Euro ein“); Event „Hausarrest – Stream aus dem Hotel“ und Durchsage „Zu Ihrer eigenen Sicherheit“.
 
-## Unwetter-Ersatzstream (Osthessen) | 5.10.17 | komplette Aufzeichnung (9gUbPeF9DaI, 2017-11-08, live)
+## Unwetter-Ersatzstream (Osthessen) | 5.10.17 | komplette Aufzeichnung (9gUbPeF9DaI, Stream 2017-10-05, hochgeladen 2017-11-08, live)
 https://youtu.be/9gUbPeF9DaI
 Kurzinhalt: kein Transkript. Ersatzstream wegen Unwetter aus Osthessen „mit Zuschauerbeteiligungen“.
 - [Fakt] Beschreibung – „Eskalation jeden Donnerstagabend 18–22 Uhr LIVE, wo ihr mich hinschickt“; skylinetv.live mit „GPS-Position, Orts-Abstimmung für nächsten Donnerstag und Nudes!“ (Scherz).

@@ -1,6 +1,6 @@
 # Befunde Paket 52
 
-## Berchtesgaden (Lost Place Hotel, Obersalzberg) | 26.10.17 | komplette Aufzeichnung (jn-wmgW15JA, Stream 26.10.2017, hochgeladen 2017-12-02, Aufzeichnung 4:59:03)
+## Berchtesgaden (Lost Place Hotel, Obersalzberg) | 26.10.17 | komplette Aufzeichnung (jn-wmgW15JA, Stream 2017-10-26, hochgeladen 2017-12-02, Aufzeichnung 4:59:03)
 https://youtu.be/jn-wmgW15JA
 Kurzinhalt: Adam allein mit Selfiestick (ohne Guide, ohne Kameramann) in Berchtesgaden, ersteigert für 50 €. Rundgang vom Bahnhof durch den fast menschenleeren Ort (Läden ohne Namen, Brunnen, „Bier Adam“), Fakten-Sammel-Challenge bei Passanten; danach aus dem Hotelzimmer: Zuschauer-Werbespots für Guide-Städte und Einspieler vom Vortag, u. a. das verlassene Luxushotel Geiger in Berchtesgaden und der Obersalzberg.
 

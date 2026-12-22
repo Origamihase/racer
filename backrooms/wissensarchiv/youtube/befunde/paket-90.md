@@ -1,12 +1,12 @@
 # Paket 90 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 21
 
-## ERSTER STREAM in der RITZE! 😎 EXKLUSIVE TOUR mit zwei KIEZ ORIGINALEN 🤩 (zUaG_5Y-IbU, 2025-03-15, video)
+## ERSTER STREAM in der RITZE! 😎 EXKLUSIVE TOUR mit zwei KIEZ ORIGINALEN 🤩 (zUaG_5Y-IbU, Stream 2025-03-08, hochgeladen 2025-03-15, video)
 https://youtu.be/zUaG_5Y-IbU
 - [Gag] 29:22 – Vor der ausnahmsweise geschlossenen Kiez-Kneipe fällt einem der Begleiter ein „kleines Highlight“ ein: „Da ist mir mal eine Schusswaffe in der Toilette hochgegangen.“ Mehr erklärt er nicht, Adam: „Das sind aber viele Fragezeichen, die er da wieder da lässt.“ Seine Deutung: „Das heißt, du hast auf andere Art und Weise die Schüssel gesprengt.“ – „Ja, kann man sagen.“ (Whisper) [kein Gag]
 - [Gag] 30:21 – Adams Traum-Tattoo mit Rechtschreibfehlern gibt es schon: Einer seiner zwei Kiez-Begleiter trägt eine Liedzeile von Azad auf dem Arm, aus Versehen mit „fünf, sechs Rechtschreibfehler“. Sein Schluss: „Geil, ich habe sein Wunsch-Tattoo auf meinem Körper.“ (Whisper)
 - [Gag] 32:05 – In der neuen Bar an den „Palmen aus Plastik“ ist die Reeperbahn nah und die Luft würzig. Es riecht dezent nach Marihuana: „Jetzt wisst ihr, warum das für den einen oder anderen der Lieblingsplatz hier ist.“ – „Schöne norddeutsche Brise.“ (Whisper)
 
-## Adam Lord von Wolke auf dem Mittelalter- und Fantasy-Spektakel "Mystica Hamelon" 🏰 (t0DozIeITSU, 2025-03-25, video)
+## Adam Lord von Wolke auf dem Mittelalter- und Fantasy-Spektakel "Mystica Hamelon" 🏰 (t0DozIeITSU, Stream 2025-03-09, hochgeladen 2025-03-25, video)
 https://youtu.be/t0DozIeITSU
 - [Ort] 0:42 – Stand eines englischsprachigen Instrumentenbauers (offenbar Handpans): „750 Euro, das ganze Package“ statt 3.000 Euro im Laden. Adam darf spielen und hat den Dreh sofort raus: „Du hast es in weniger als ein Minute.“ Regel Nummer eins der Musik: „Lernst du zu sprechen, bevor du Grammar lernst.“ (Whisper)
 - [Gag] 3:10 – Adam hat sich gerade Elfenohren gekauft, da kommen 100 Bits aus dem Chat mit den Worten: „Mein Anteil zu den Spock-Ohren.“ (Whisper hört „Spukoßen“) Adam: „Vielen, vielen Dank.“ (Whisper)
@@ -30,7 +30,7 @@ https://youtu.be/t0DozIeITSU
 - [Gag] 31:17 – Adam legt sein neues Schwert im Vintage-Laden einfach zur Seite, um zu sehen, ob jemand nach dem Preis fragt. Dann fragt er selbst, angeblich für den Chat. Der Laden steigt ein: „Das ist Limited Edition, da ist eingraviert, Adam. Das hebt den Wert extrem.“ Adam staunt: „erinnert sich gar nicht daran, dass ich ihm das Schwert gegeben habe.“ (Whisper)
 - [Fakt] 31:50 – Wofür das Schwert versteigert werden könnte: Der Rapper „Zweischneidig“ betreibt soziale Einrichtungen, eine wird 25 Jahre alt. Zum Benefizspiel am 5. Juli 2025 im Weserberglandstadion Hameln sind „Ailton, Sergio Pinto, Mark Forster“ angekündigt. (Whisper)
 
-## Pokerface KANN ICH! 😎😁In einem dunklem Hinterzimmer Haus & Hof gesetzt... (IVH_07Yz3CE, 2025-04-05, video)
+## Pokerface KANN ICH! 😎😁In einem dunklem Hinterzimmer Haus & Hof gesetzt... (IVH_07Yz3CE, Stream 2025-04-02, hochgeladen 2025-04-05, video)
 https://youtu.be/IVH_07Yz3CE
 - [Gag] 0:52 – Auf der Fahrt zum Pokertraining erinnert Knossi an seine Zeit als „Poker-Pro“. Adam fängt weiter unten an: „Ich muss ein bisschen üben, also vor allen Dingen muss ich die Namen und Begriffe der Blätter üben.“ (Whisper)
 - [Gag] 3:47 – Im Trödellager darf sich nicht nur Stargast Knossi etwas aussuchen: „Pass auf, du darfst ja auch ein Teil aussuchen.“ Adam: „Oha, als wäre ich ja auch Gast.“ – „wir wollen ja hier nicht nur den Knossi feiern.“ (Whisper)
@@ -42,7 +42,7 @@ https://youtu.be/IVH_07Yz3CE
 - [Gag] 13:06 – Adam hat eine Spitzenhand (offenbar Ass-König) und erhöht nicht, wegen einer Pokerweisheit: „man sagt ja immer sieht gut aus gewinnt selten“, „irgendwie wird da wohl was dran sein.“ Die Gegenseite: „Ich kann halt nicht ahnen, dass du so ein Monster hast“. (Whisper)
 - [Gag] 13:54 – Der Trödel-King Jens fliegt offenbar gegen Adam aus dem Turnier und gibt ihm einen Auftrag mit: „Adam, du musst mit meinen Chips jetzt das Turnier gewinnen.“ (Whisper)
 
-## Die BESTEN BEWERBUNGEN auf DEIN SUPERSTREAM! 😎🥳 Teil 1/2 (ACqVdhEDOm4, 2025-04-06, video)
+## Die BESTEN BEWERBUNGEN auf DEIN SUPERSTREAM! 😎🥳 Teil 1/2 (ACqVdhEDOm4, Stream 2025-03-20/26, hochgeladen 2025-04-06, video)
 https://youtu.be/ACqVdhEDOm4
 - [Mechanik] 0:46 – So malt sich Adam den Superstream mit den Bewerbern vom Couch-Konzert aus: „ein sehr abwechslungsreiches, kleines Konzert“, dazwischen „ein bisschen Moderation, Gequatsche, Spielerei“, und alle sitzen auf einem „Sofa auf einer kleinen Bühne, vielleicht Open Air.“ (Whisper)
 - [Gag] 1:56 – Adam ist begeistert vom Bewerber „der Schuster“, der seit 18 Jahren Parkour macht, nur der Fachbegriff fehlt ihm: „weil das Geile ist doch immer am Parcours hüpfen, wie heißt das, dass du das fast überall machen kannst.“ (Whisper)
@@ -54,7 +54,7 @@ https://youtu.be/ACqVdhEDOm4
 - [Gag] 13:15 – Der Barde ist mit seinem Badezuber-Lied fertig und spielt tapfer weiter: „Ich weiß nicht, wie lange ich so machen muss, das ist jetzt spontan, ich schneid das hier gleich rein“. Adam: „Was für ein geiler Track“. (Whisper)
 - [Gag] 14:36 – Die Tierdoku-Bewerbung stellt eine Streamerin mit Selbstironie vor („Ich hab genauso viele Sprachfehler wie Gehirnzellen. Ich hab keine Sprachfehler.“). Der Sprecher macht ihr Hoffnung: „Wissenschaftler vermuten, dass sie mit der Unterstützung von Adam und dem Super-Stream eine erstaunliche Evolution durchlaufen könnte.“ (Whisper)
 
-## Die GROßARTIGSTEN Bewerbungen für DEIN SUPERSTREAM | Teil 2/2 🥳 (4qq7M2erKg0, 2025-04-07, video)
+## Die GROßARTIGSTEN Bewerbungen für DEIN SUPERSTREAM | Teil 2/2 🥳 (4qq7M2erKg0, Stream 2025-03-20/26, hochgeladen 2025-04-07, video)
 https://youtu.be/4qq7M2erKg0
 - [Gag] 0:47 – Dauergast Julius blendet in seiner Bewerbung einen alten Clip ein, laut ihm „der unangenehmste SkylineTV-Live-Moment aller Zeiten“, offenbar aus dem Torfhaus-Stream vom Dezember 2017: „Ich hab jetzt auch grad gar keinen Chat, das ist sehr schlecht“, also erzählt er aus seinem Leben: „Also, ich wurde geboren.“ Adam wünscht sich eine Stand-up-Nummer, „die anfängt mit Ich wurde geboren.“ (Whisper)
 - [Gag] 2:45 – Bewerber Wilki freut sich, „dass ihr eingeschalten habt.“ Er wird sofort korrigiert: „Ah, das heißt eingeschaltet, nicht eingeschalten.“ – „Okay, eingeschaltet habt.“ (Whisper)
@@ -76,7 +76,7 @@ https://youtu.be/4qq7M2erKg0
 - [Gag] 31:59 – Bewerber Bam rappt sich mit „Vom Twitch-Bordstein zu Skyline“ ins Rennen, Adam reimt zurück: „Bei dem Superstream bauen wir dir eine Tribüne und dann bekommst du dir deine verdiente Bühne.“ (Whisper)
 - [Gag] 32:18 – Ein Bewerber beschreibt sein IRL-Streaming: „Dann gehe ich auch mal raus ins echte Leben und fasse Gras an.“ (Whisper)
 
-## HOLLES Döner!🥙 5 Stunden anstehen für den besten (??) Döner Deutschlands?! | Honest Kebab (39ekFFBPZ04, 2025-04-08, video)
+## HOLLES Döner!🥙 5 Stunden anstehen für den besten (??) Döner Deutschlands?! | Honest Kebab (39ekFFBPZ04, Stream 2025-04-06, hochgeladen 2025-04-08, video)
 https://youtu.be/39ekFFBPZ04
 - [Gag] 2:19 – Vor der Döner-Schlange in Hamburg überlegt Adam, den Berühmtheitsbonus zu ziehen: „Da kannst du ja hier ein bisschen, ich bin YouTuber, ich bin Streamer, ne? Wofür machen wir das sonst, ne?“ Dann das Gewissen: „Ich weiß nicht, ob das asozial ist. Aber vielleicht mache ich das ja.“ (Whisper)
 - [Gag] 2:35 – Eine Frau verteilt Bändchen, sie sei Holles Assistentin. Adam: „Okay, das hätte ich jetzt aber auch gesagt.“ Nicht, dass es ein Bändchen „für irgendwas“ sei, „das gar nicht autorisiert ist.“ – „Du kannst jetzt hinten beim Abwaschen helfen.“ (Whisper)
@@ -100,7 +100,7 @@ https://youtu.be/39ekFFBPZ04
 - [Gag] 30:10 – Adam bietet 70 Euro für den Schlangenplatz, der Wartende will 80. Nach der Beratung mit dem Chat hat Adam den Faden verloren: „Was war mein letztes Angebot?“ – „80 haben Sie gesagt.“ Dann das nächste Problem: „Ich habe zu wenig rausgenommen, ich habe nur 70 noch rausgenommen.“ (Whisper)
 - [Gag] 32:02 – Adam will den Mann zurückholen, dem er nach fast fünf Stunden Warten den Platz abgekauft hat: „Ich glaube, der hat sich abgesetzt mit seinen 80 Euro.“ Er schwört: „Ich mache keine Challenge mehr.“ Der Rückkehrer weiß schon, was er sich vom Geld kauft: „2, 3 Döner.“ (Whisper)
 
-## ALLES PROBIEREN auf der GASTRONOMIE Messe 😅 Internorga 2025 (yVze3D9XdtA, 2025-04-13, video)
+## ALLES PROBIEREN auf der GASTRONOMIE Messe 😅 Internorga 2025 (yVze3D9XdtA, Stream 2025-03-16, hochgeladen 2025-04-13, video)
 https://youtu.be/yVze3D9XdtA
 - [Gag] 1:40 – Softeis-Stand auf der Internorga: Der Geschmack kommt erst im Zapfen dazu, bis zu acht Sorten oder auch Likör, „um dann die späteren Abendstunden auch glücklich zu machen.“ Adam: „Oh, das erfreut ja Kinder und Erwachsene gleichermaßen.“ (Whisper)
 - [Gag] 2:16 – Schnittgag am Stand für veganes Chicken: Adam setzt an zu „Auch ich, der“, da fragt er sich dazwischen: „Wann habe ich das letzte Mal Fleisch gegessen?“ Die Antwort ist ein Einspieler vom Stand davor: „Ein Wagyu-Hack-Steak im ofenfrischen Brötchen.“ (Whisper)
@@ -112,11 +112,11 @@ https://youtu.be/yVze3D9XdtA
 - [Gag] 18:17 – Nach all den Probierhäppchen steht Adam am Pizzastand vor einem Luxusproblem: „Hätte ich gewusst, dass ich hier eine komplette Pizza von euch bekommen kann, hätte ich mir das komplett aufgespart den Hunger.“ (Whisper)
 - [Gag] 19:01 – Schwäne aus Zucker für Hochzeitstorten. Adam glaubt, viele trauen sich gar nicht, so ein Kunstwerk zu essen. Der Hersteller bestätigt: „Ich habe jetzt noch nicht gesehen, dass ein Schwan der Kopf runtergebissen wurde.“ (Whisper)
 
-## ADAM & Marc haben ein BABY 🤣 Trymacs Tour #skylinetv (Lh5W3BL6ng0, 2025-04-16, short)
+## ADAM & Marc haben ein BABY 🤣 Trymacs Tour #skylinetv (Lh5W3BL6ng0, Stream 2025-04-14/16, hochgeladen 2025-04-16, short)
 https://youtu.be/Lh5W3BL6ng0
 - [Gag] 0:19 – Marc Eggers wiegt auf der Trymacs-Tour einen frisch geladenen Akku wie ein Baby („Schläft.“). Adam durchschaut die Fürsorge: „Und ihr schont ihn jetzt, damit du den gleich in dein Fahrrad stecken kannst und den komplett schinden kannst?“ (Whisper)
 
-## Diese CREATOR haben SOCIAL MEDIA geprägt! 🎉 BACKSTAGE bei den 9:16 Awards! 😱 (AiUypYYfA60, 2025-05-11, video)
+## Diese CREATOR haben SOCIAL MEDIA geprägt! 🎉 BACKSTAGE bei den 9:16 Awards! 😱 (AiUypYYfA60, Stream 2025-05-05, hochgeladen 2025-05-11, video)
 https://youtu.be/AiUypYYfA60
 - [Gag] 0:32 – Backstage bei den 9:16 Awards fragt Adam, der eine Cap zum Anzug trägt, den Friseur-Creator Dejan Garz: „Du hast sicherlich für jeden immer ein Styling-Tipp parat, oder?“ – „Ja, aber der muss schon konkret erfragt werden. Hast du ein Haarproblem oder was?“ (Whisper)
 - [Gag] 4:19 – Adam parodiert Werbe-Briefings für Creator: „immer diese authentischen Formulierungen wie sei du selbst und aber das sollst du vielleicht besser nicht sagen“, und „kannst du bitte aber das nochmal sagen“. (Whisper)
@@ -130,14 +130,14 @@ https://youtu.be/AiUypYYfA60
 - [Gag] 18:20 – Ein Preisträger namens Khan hat ein Motto, das nur mit seinem Namen funktioniert: „Khan kann alles.“ Adam ist der Druck dahinter „sehr gruselig, dass man immer größer und größer werden muss“ und die Kirsche auf der Sahnetorte ständig übertreffen soll. (Whisper)
 - [Gag] 20:48 – Nach dem Kartentrick mit der Karte im Mund will Adam „eins der meistbeliebtesten Sätze nach so einem Trick“ anwenden: „Wie geht das?“ Die Illusionistin: „Ich hoffe, gut.“ (Whisper)
 
-## Ich GEWINNE vs. POKER-PROFIS?! 😎 Das 550€ Turnier in Monaco! (t2EuBe_vzb4, 2025-05-14, video)
+## Ich GEWINNE vs. POKER-PROFIS?! 😎 Das 550€ Turnier in Monaco! (t2EuBe_vzb4, Stream 2025-04-30, hochgeladen 2025-05-14, video)
 https://youtu.be/t2EuBe_vzb4
 - [Gag] 4:29 – Pokerlektion von Knossi in Monte Carlo: „Du hast die beste Position.“ Adam denkt an sein Blatt: „High-Card-Ass dachte ich.“ – „Nein, die beste Position, wo du gerade sitzt.“ (Whisper)
 - [Gag] 7:07 – Adam hat beim 550-Euro-Turnier schon auf dem Flop eine Straße und erklärt sie so: „Ich weiß nicht, wie das in der Fachsprache heißt, aber ich hatte halt die Lücke plus dann noch die Extension hinten dran an der Straße.“ (Whisper)
 - [Gag] 7:47 – Adam hat am Pokertisch in Monte Carlo schon drei Leute rausgeworfen, „ich hatte gerade Doppelass gehabt.“ Knossi warnt den Tisch auf Englisch vor ihm: „Das ist number one in Germany, guys. You have no idea.“ (Whisper)
 - [Gag] 8:17 – Adam nimmt sich am Pokertisch 30 Sekunden Bedenkzeit. Am Rand Bewunderung: „wie ein Profi die Timecard geschmissen.“ – „Ja, hab ich ihm vorher noch erklärt, was man damit macht.“ (Whisper)
 
-## ALLES auf ARMENISCHEM MARKT GEKAUFT 🤣 Armenien ENTDECKEN! 😎☀ (scseaZ5VoeQ, 2025-06-01, video)
+## ALLES auf ARMENISCHEM MARKT GEKAUFT 🤣 Armenien ENTDECKEN! 😎☀ (scseaZ5VoeQ, Stream 2025-05-24, hochgeladen 2025-06-01, video)
 https://youtu.be/scseaZ5VoeQ
 - [Gag] 2:08 – Hauspilot McBern über seinen Rucksack: „Hinter diesem Rucksack steckt eine große Geschichte. Naja, was heißt große Geschichte?“ Er ist ein Unikat aus einem besonderen Haus: „Es ist ein Ein-Mann-Betrieb von meiner Frau.“ (Whisper)
 - [Gag] 8:34 – Nüsse, getrocknete Früchte, Tee: Auf dem Markt in Jerewan ist der Preis immer derselbe, 1000 Dram (gut zwei Euro). „Alles kostet 1.000.“ Adam wundert sich auch sonst: „Wieso gibt's hier in jedem Stand eigentlich das Gleiche?“ (Whisper)
@@ -156,7 +156,7 @@ https://youtu.be/scseaZ5VoeQ
 - [Gag] 29:20 – Adam schimpft über die ungünstigen Stufen der Kaskade und beobachtet heimlich den Gang der anderen: „Die sehen alle komplett bescheuert aus hier.“ Dann der Trost: „Kaum sich als Deutscher darüber aufgeregt, schon sind wir unten.“ (Whisper) [kein Gag]
 - [Gag] 29:52 – Empfehlung des Kellners zur Vorspeise in Jerewan: „entweder man mag es oder man mag es nicht.“ Der Teller „sieht undefiniert aus“, schmeckt aber gut. (Whisper)
 
-## ÜBERALL KAMERAS... Hier STREAMT sogar die POLIZEI! 😅 TwitchCon 2025 (-aQL1RtnzYk, 2025-06-05, video)
+## ÜBERALL KAMERAS... Hier STREAMT sogar die POLIZEI! 😅 TwitchCon 2025 (-aQL1RtnzYk, Stream 2025-05-31, hochgeladen 2025-06-05, video)
 https://youtu.be/-aQL1RtnzYk
 - [Gag] 1:29 – Einem Streamerkollegen ist es auf einer Veranstaltung schon passiert, dass sein nicht angemeldetes Funkmikro über die große Bühne zu hören war. Adam hofft auf mehr: „Hast du gesagt, bitte verlassen Sie den Saal?“ – „Nee, es war Open Air.“ (Whisper)
 - [Gag] 1:43 – Der Chat will wissen, mit wem Adam da redet, und er muss selbst erst nach dem Nickname fragen: „Survival CGNRW 93“. Adam: „Oh, da hast du dir aber auch keinen Gefallen getan“. Dann kommt heraus, dass die beiden letztes Jahr schon gesprochen haben: „Scheiße, ich wusste es.“ Erst beim Hinweis, dass man seine Funkstrecke zertifizieren lassen muss, fällt es ihm offenbar wieder ein: „Ah, das warst du.“ (Whisper)
@@ -173,7 +173,7 @@ https://youtu.be/-aQL1RtnzYk
 - [Gag] 20:20 – Beim Warten auf den Schmink-Workshop kommentiert Adam sich offenbar selbst wie in einer Fernsehdoku: „Der junge Frankfurter kann nicht viel tun, außer warten.“ (Whisper)
 - [Gag] 20:31 – Adam lobt den englischsprachigen Workshop in höchsten Tönen, „super geil für alle Leute, die es hier enjoyen können“, und gesteht dann: „Aber ich versteh die gar nicht. Mein Englisch ist auch jetzt schlechter geworden, glaub ich, über letzte Zeit wieder.“ (Whisper)
 
-## So STRESSIG ist DAS LEBEN als SCHAUSTELLER! 😱 Kieler Woche 2025 😍 (N8Bt2GhCdHg, 2025-06-30, video)
+## So STRESSIG ist DAS LEBEN als SCHAUSTELLER! 😱 Kieler Woche 2025 😍 (N8Bt2GhCdHg, Stream 2025-06-21, hochgeladen 2025-06-30, video)
 https://youtu.be/N8Bt2GhCdHg
 - [Fakt] 5:06 – Der Rekommandeur eines Überschlag-Fahrgeschäfts hat offenbar selbst große Angst, sich zu übergeben, und sagt den Gästen deshalb ehrlich: „die erste Umdrehung ist wirklich gewöhnungsbedürftig“. Sein Trost bei Höhenangst: „die Höhe kriegst du bei der Geschwindigkeit und den Umdrehungen gar nicht mit.“ (Whisper)
 - [Gag] 5:57 – Werden die Kirmesgäste abends anstrengender? Der Rekommandeur ist froh über das Partyschiff „Koi“ in Sichtweite: „Die nehmen die meisten Problemfälle Gott sei Dank mit.“ – „Die werden alle einkassiert und weggefahren.“ – „Geschippert.“ (Whisper)

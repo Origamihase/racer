@@ -1,6 +1,6 @@
 # Befunde Paket 21
 
-## Weihnachtsgrüße vom Toten Meer (3n14fD85WqY, 2015-12-24, video)
+## Weihnachtsgrüße vom Toten Meer (3n14fD85WqY, hochgeladen 2015-12-24, video)
 https://youtu.be/3n14fD85WqY
 Kurzinhalt: Adam grüßt zur Weihnachtszeit vom Toten Meer, wo er Material für die kommenden Monate dreht, und kündigt die Winterpause sowie Reiseziele für 2016 an.
 - [Ort] 0:00 – Adam „chillt“ am Toten Meer, während in Deutschland Weihnachtszeit ist; dort wird Material für Januar bis April gedreht.
@@ -11,7 +11,7 @@ Kurzinhalt: Adam grüßt zur Weihnachtszeit vom Toten Meer, wo er Material für 
 - [Gag] 0:35 – Förmliche Verabschiedung „verbleibe mit freundlichen Grüßen“ in einem Video-Gruß.
 - [Idee] Durchsage „90 Cent für Adam!“ als Mini-Spendenmechanik (Kleinstbetrag-Münze im Spiel).
 
-## Neuer Servicedienst von Ihrem Adam (Ausschnitt aus Folge 7) (-OTqxaePerY, 2016-03-30, video)
+## Neuer Servicedienst von Ihrem Adam (Ausschnitt aus Folge 7) (-OTqxaePerY, hochgeladen 2016-03-30, video)
 https://youtu.be/-OTqxaePerY
 Kurzinhalt: Satirischer Werbespot für Adams erfundene „Beleidigungshotline“ als Promo für Folge 7 (Pisa); fiktiver Testkunde erzählt, Anrufer werden beschimpft, mit Taste 1 gibt es einen Freundlichkeitsmodus.
 - [Gag] 0:00 – Fake-Testimonial „Thomas Weber, 54, aus Kleinbottrop, Krankenpfleger“ (fiktive Figur), dem es erst besser geht, wenn er sich beleidigen lässt. [kein Gag bzgl. Gehaltskürzung/Pflegeberuf, nur Rahmen]
@@ -27,7 +27,7 @@ Kurzinhalt: Satirischer Werbespot für Adams erfundene „Beleidigungshotline“
 - [Idee] Durchsage-Stimme mit „Taste 1 für Freundlichkeitsmodus“: Navi-Ansage wahlweise beleidigend oder übertrieben nett (Stimmen-Umschalter im Spiel).
 - [Idee] Weltobjekt: Plakat „Beleidigungshotline – über drei Anrufer zufrieden“.
 
-## Türkischer Abgeordneter schmäht Jan Böhmermann (7kIge2Askwo, 2016-04-12, video)
+## Türkischer Abgeordneter schmäht Jan Böhmermann (7kIge2Askwo, hochgeladen 2016-04-12, video)
 https://youtu.be/7kIge2Askwo
 Kurzinhalt: Satirische Fake-Übersetzung („Übersetzung: Adam W.“) eines Ausschnitts aus türkischem Regionalfernsehen zur Böhmermann-Schmähgedicht-Affäre 2016.
 - [Fakt] [kein Gag] 0:00 – Politische Satire zur Böhmermann-Affäre; Adam unterlegt einen türkischen TV-Ausschnitt mit erfundener deutscher „Übersetzung“ (Format: Fake-Synchronisation). Politik – nicht als Gag verwenden.
@@ -35,7 +35,7 @@ Kurzinhalt: Satirische Fake-Übersetzung („Übersetzung: Adam W.“) eines Aus
 - [Fakt] Inhalt der Fake-Übersetzung u. a. Beschimpfung „Mistkartoffel“ (1:02); im Stil von Böhmermanns Gedicht. [kein Gag]
 - [Idee] Nur das Format (falsche Untertitel/Übersetzung) als neutrale Mechanik: Passant spricht fremde Sprache, Untertitel „Übersetzung: Adam W.“ sind offensichtlich frei erfunden – ohne Politik.
 
-## SkylineTV - Folge 7 - Pisa (YZihvspMOrk, 2016-05-28, video)
+## SkylineTV - Folge 7 - Pisa (YZihvspMOrk, hochgeladen 2016-05-28, video)
 https://youtu.be/YZihvspMOrk
 Kurzinhalt: Studiosendung (damals mit Livestream/Chat auf skylinetv.com) über Pisa als „investigativste Folge“: Adam „enthüllt“ die mysteriöse „Bewegung“ – Touristen, die mit flacher Hand den Schiefen Turm stützen –, dazu Rap von MC Adam, Fake-Expertengespräch, Psychologin-Sketch, Rundgang mit Guide Alessandro, versteckte-Kamera-Rollen „Frühstücker“ und „Zeitreisender“ und als „Herzstück“ ein schiefer Mülleimer.
 - [Gag] 0:08 – Intro: „die investigativste Folge, in der es um eine mysteriöse Bewegung geht“; Moderator, „der nach den Dreharbeiten aus völlig geklärter Ursache ins Studio gekommen ist“.
@@ -77,14 +77,14 @@ Kurzinhalt: Studiosendung (damals mit Livestream/Chat auf skylinetv.com) über P
 - [Idee] Durchsage im Galileo-Mystery-Ton: „Mysteriös! Ein Fall für die Bewegung.“
 - [Idee] Spielfigur/Rapper-Alter-Ego „MC Adam“ als Durchsagen-Stimme mit Distanzierungs-Disclaimer.
 
-## Bald Exklusiv-Interview (biJhrRhlepc, 2016-06-05, video)
+## Bald Exklusiv-Interview (biJhrRhlepc, hochgeladen 2016-06-05, video)
 https://youtu.be/biJhrRhlepc
 Kurzinhalt: 20-Sekunden-Teaser: Adam kündigt ein „Exklusiv-Interview“ mit „Erdogans Ex“ an.
 - [Fakt] [kein Gag] 0:01 – „Ich habe sie gefunden: Erdogans Ex im Exklusiv-Interview bald auf diesem Kanal“ (Politik-Satire, nicht als Gag verwenden).
 - [Fakt] Beschreibung – „5 Stunden Interview-Material gedreht.“
 - [Gag] 0:11 – „Pack sie doch mal an.“ (Kontext unklar)
 
-## Dies war SkylineTV die Show (PpqstKuvs2g, 2017-01-05, video)
+## Dies war SkylineTV die Show (PpqstKuvs2g, hochgeladen 2017-01-05, video)
 https://youtu.be/PpqstKuvs2g
 Kurzinhalt: Trailer für das alte Show-Format „SkylineTV – die Show“ (Reisecomedy mit Studiopublikum), hochgeladen kurz vor Start der Live-Tour ab 21.1.17.
 - [Fakt] 0:00 – SkylineTV als „Reiseshow“ auf skylinetv.com und YouTube; „in jeder Sendung gibt es die kompromisslose Eskalation direkt vor Ort mit den Menschen“.
@@ -100,7 +100,7 @@ Kurzinhalt: Trailer für das alte Show-Format „SkylineTV – die Show“ (Reis
 - [Fakt] Titel – „inzwischen mache ich das Live-Format“: Übergang vom Show- zum Live-Format Anfang 2017.
 - [Idee] Durchsage „Rette die Katzenbabys – abonniere!“ als Chat-/Ladebildschirm-Gag; „18 % Fremdscham“-Anzeige als HUD-Spaßwert.
 
-## LIVE-Tour | Sa. 21.1.17 | Berlin | Tag 1 (sczCF5oOubM, 2017-01-23, video – Aufzeichnung Livestream 3:27:53)
+## LIVE-Tour | Sa. 21.1.17 | Berlin | Tag 1 (sczCF5oOubM, Stream 2017-01-21, hochgeladen 2017-01-23, video – Aufzeichnung Livestream 3:27:53)
 https://youtu.be/sczCF5oOubM
 Kurzinhalt: Erster Live-Stream der SkylineTV-Live-Tour, 18–22 Uhr bei ca. 0 bis −2 Grad durch Berlin-Moabit (Turmstraße, Waldstraße), per S-/U-Bahn zum Breitscheidplatz und zum aus der Berlin-Folge bekannten Restaurant „Romasini“. Chat bestimmt Richtung und Einkäufe, Zuschauer rufen an, und erstmals wird per Höchstgebot die nächste Stadt ersteigert: Coburg für 50 €. Kameramann ist Tom.
 - [Fakt] Beschreibung – Tour-Mechanik: „Wo es danach hingeht, könnt ihr durch euer Höchstgebot beeinflussen“; Live-Streams jeweils 18–22 Uhr; Unterstützung über Startnext (Crowdfunding) und Streamtip („Spenden werden im Chat live verkündet“); Termine über Twitter @Adam_Wolke_FFM.
@@ -310,14 +310,14 @@ Kurzinhalt: Erster Live-Stream der SkylineTV-Live-Tour, 18–22 Uhr bei ca. 0 bi
 - [Idee] Chat-Zeilen: „Sprich langsamer, Adam“, „Adam läuft langsam ins Nirvana“, „Bei MG sind die Kunden König“, „Sei kein schlechtes Vorbild“, „3 € pro Hose“.
 - [Idee] Stream-Unfall-Event „U-Bahn = kein Empfang, Stream weg, −30 % Zuschauer“.
 
-## LIVE-Tour | Mo. 23.1.17 | Coburg | Tag 2 (9W-j7EIyuj4, 2017-01-24, video – Aufzeichnung 3:45:56)
+## LIVE-Tour | Mo. 23.1.17 | Coburg | Tag 2 (9W-j7EIyuj4, Stream 2017-01-23, hochgeladen 2017-01-24, video – Aufzeichnung 3:45:56)
 https://youtu.be/9W-j7EIyuj4
 Kurzinhalt: kein Transkript (kein Transkript-Knopf). Nur die Beschreibung wurde ausgewertet.
 - [Ort] Beschreibung – Tag 2 der Live-Tour in Coburg (ersteigert an Tag 1 für 50 € von Zuschauer Steffen K.).
 - [Mechanik] Beschreibung – Nächstes Ziel Dortmund (Donnerstag, 18 Uhr; im Text steht „24.1.17“, laut Folgetitel war es der 26.1.17); das Ziel danach (Samstag) wird über das Höchstgebot bestimmt; Infos auf skylinetv.com/tour.
 - [Mechanik] Beschreibung – Unterstützung über Streamtip, „Spenden werden im Chat live verkündet“.
 
-## SkylineTV - Folge 8 - Bremen (ooln78a8Hw0, 2017-01-24, video)
+## SkylineTV - Folge 8 - Bremen (ooln78a8Hw0, Stream 2017-01-24, hochgeladen 2017-01-24, video)
 https://youtu.be/ooln78a8Hw0
 Kurzinhalt: Studiosendung, erstmals live auf YouTube aus einem Studio in Hamburg (Januar 2017): BahnCard-100-Werbeparodie, Fake-Anruf bei Domian, Rundgang durch Bremen mit Guide Fabian (gedreht im Sommer 2015, „per Zeitmaschine“), Berliner Passanten erfinden Werbespots für Bremen, Logo-Umfrage in Bremen, MC-Adam-Rap „Roland“, Bremen-Impressionen, Crowdfunding-Start (Startnext) und Ankündigung der Live-Tour „ab morgen“.
 - [Gag] 0:00 – Intro „kurzfristig angefertigt“ wegen Bluescreen, Fluchen über die „zweite implementierte Grafikkarte“; „SkylineTV Folge 8 mit dem Moderator, der seine eigene Ansage macht“.
@@ -377,7 +377,7 @@ Kurzinhalt: Studiosendung, erstmals live auf YouTube aus einem Studio in Hamburg
 - [Idee] Weltobjekte: Zauberschwein (rubbeln = Schweine rennen in die Weser), Dom-Glücksrad mit Sündenerlass/Peitschenhieben, „Babo“ für 80 Cent als Sammelobjekt, Zeitmaschine an der fünften Säule.
 - [Idee] Slogan-Generator „… oder irgendwie sowas in der Art“ / „Welcome to Bremen oder was weiß ich“ als Ortsschild-Gag.
 
-## LIVE-Tour | Do. 26.1.17 | Dortmund | Tag 3 (ul7OBS7nqoM, 2017-01-27, video – Aufzeichnung 4:16:51)
+## LIVE-Tour | Do. 26.1.17 | Dortmund | Tag 3 (ul7OBS7nqoM, Stream 2017-01-26, hochgeladen 2017-01-27, video – Aufzeichnung 4:16:51)
 https://youtu.be/ul7OBS7nqoM
 Kurzinhalt: kein Transkript (keine Transkript-Antwort). Nur die Beschreibung wurde ausgewertet.
 - [Ort] Beschreibung – Tag 3 der Live-Tour in Dortmund (Donnerstag, 26.1.17).

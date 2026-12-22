@@ -1,6 +1,6 @@
 # Paket 77 – zweite Lesung mit den Whisper-Abschriften (22.12.2026), Lesepaket 08
 
-## (Reupload) Gifhorn (das Wiedersehen) | 10.5.18 | komplette Aufzeichnung (hwIbo9D8WAI, 2018-06-12, video)
+## (Reupload) Gifhorn (das Wiedersehen) | 10.5.18 | komplette Aufzeichnung (hwIbo9D8WAI, Stream 2018-05-10, hochgeladen 2018-06-12, video)
 https://youtu.be/hwIbo9D8WAI
 - [Gag] 26:54 – Auf dem Parkplatz steht noch das Münzfahrzeug vom ersten Gifhorn-Besuch, in das Adam damals für ein fremdes Kind Geld einwarf: „Ach ja, da war ich richtig rebellisch.“ Heiko im Chat: „hol dir den Euro wieder von damals“ (Whisper)
 - [Fakt] 29:02 – Am folgenden Wochenende hilft Adam in Lübeck einem „Dragon“ (offenbar Mod Eisdragon) bei einer Party des Webradios 440 Hertz. (Whisper)
@@ -126,7 +126,7 @@ https://youtu.be/hwIbo9D8WAI
 - [Gag] 3:45:17 – Beim Dank an CF, der die Einspieler startet, fällt Adam die offizielle Version ein: „Ach nee, wobei, das ist ja die Oma aus Ravensburg oder sowas, die das macht, ne?“ Es sei „jeden Donnerstag eine andere Oma“, und eine teure Regie-Software gebe es nicht: „Das ist die Oma. Die macht das mit dem Pedal rein.“ So soll es irgendwann im Wiki stehen. (Whisper)
 - [Gag] 3:45:57 – Abo-Aufruf nach dem Vatertags-Chaos: Man möge ihm eine Chance geben, „weil ja auch nicht jeden Donnerstag Vatertag ist und man auch das ein oder andere noch in der Welt sehen kann“. Den Rest schenkt er sich: „Blablabla. Ihr wisst, wie ihr sollt.“ (Whisper)
 
-## Bocholt | 24.5.18 | Zusammenfassung (dETFBlka8cc, 2018-06-19, video)
+## Bocholt | 24.5.18 | Zusammenfassung (dETFBlka8cc, Stream 2018-05-24, hochgeladen 2018-06-19, video)
 https://youtu.be/dETFBlka8cc
 - [Person] 0:35 – Die alte Dame, mit der aus dem Expressinterview eines der längsten Gespräche der Sendung wird, nimmt ihr Alter trocken: „Alle sind weggestorben. Und ich lebe noch.“ (Whisper) [kein Gag]
 - [Gag] 1:17 – Die Box schlägt neben der alten Dame Alarm: „Alarm, Hilfe, das Haus brennt, Hilfe“. Adam denkt praktisch mit: „vor allen Dingen welches Haus denn überhaupt?“ und entschuldigt sich: „Das ist immer so eine Ansage, die kommt zwischendurch, die ärgert mich ein bisschen.“ (Whisper)
@@ -148,7 +148,7 @@ https://youtu.be/dETFBlka8cc
 - [Person] 21:14 – Ein Ladenbesitzer in Dinxperlo, der sich selbst Ausländer nennt, über seine Muttersprache: „Aber ich denke und träume Holländisch.“ Am Telefon halte ihn jeder für einen Holländer, bis er seinen Namen sage. (Whisper) [kein Gag]
 - [Gag] 22:00 – Adam fragt den Ladenbesitzer in Dinxperlo: „Bei der WM seid ihr mit dabei?“ Antwort: „Die Holländer sind nie mit der WM dabei, ich bitte dich.“ (Whisper)
 
-## Koblenz | 31.5.18 | Zusammenfassung (SrPchdojOIc, 2018-06-24, video)
+## Koblenz | 31.5.18 | Zusammenfassung (SrPchdojOIc, Stream 2018-05-31, hochgeladen 2018-06-24, video)
 https://youtu.be/SrPchdojOIc
 - [Gag] 1:11 – In der Seilbahnkabine stimmt Adam die Stream-Hymne an: „Wir sind in der Seilbahn und wir streamen Full HD.“ Der Refrain besteht nur aus „Streamen Full HD“. Eine Woche später auf der Fähre vor Malta dichtet er die Zeile auf das offene Meer um (Kw387jcei5E, 0:35). (Whisper)
 - [Gag] 6:27 – Adam kämpft mit seinem Marzipaneis: „Wenn ich versuche den Löffel rauszumachen, hebe ich das Eis an.“ Schlussfolgerung: „Das ist ein Stick.“ Am Ende ist er bekleckert und versteht es selbst nicht: „Ich meine, ich esse ganz normal Eis. Ich weiß nicht, wie das passiert ist.“ (Whisper)
@@ -157,7 +157,7 @@ https://youtu.be/SrPchdojOIc
 - [Gag] 15:14 – Vor dem Stadttheater Koblenz will niemand mit Adam reden. Sein Verdacht: „rieche ich vielleicht ein bisschen nach Urin, weil ich war vorhin in einem Brunnen drin“. Hinein darf er ohne Drehgenehmigung nicht, er hat aber einen Plan: „Aber ich kann sagen, Sie haben mich geschickt.“ (Whisper)
 - [Gag] 17:49 – In Koblenz verschwindet ein Tier vor Adams Augen. Er fordert es zum Duell: „Viech, komm wieder raus. Komm raus, wenn du Ehre hast.“ Und falls nicht: „Bist du ehrenlos, dann bleib drin.“ (Whisper)
 
-## Malta | 7.6.18 | Zusammenfassung (Kw387jcei5E, 2018-06-29, video)
+## Malta | 7.6.18 | Zusammenfassung (Kw387jcei5E, Stream 2018-06-07, hochgeladen 2018-06-29, video)
 https://youtu.be/Kw387jcei5E
 - [Gag] 4:40 – Auf den ersten Metern Linksverkehr mischt sich Adams Handy ein, das sein Selbstlob für eine Suchanfrage hält: „Leider keine Ergebnisse gefunden für sehr schön.“ – „Was?“ (Whisper)
 - [Gag] 6:38 – Am Eingang von Mdina liest Adam die Schilder sehr frei vor. Livestreaming sei ausdrücklich erlaubt, dafür: „Zu Fuß gehen ist nicht erlaubt. Hunde sind nicht erlaubt, vor allem nicht Hunde, die hinten eine riesige harte Wurst gerade ablegen wollen.“ (Whisper)
@@ -167,11 +167,11 @@ https://youtu.be/Kw387jcei5E
 - [Gag] 24:02 – Eine Katze in Valletta folgt Adam, da kommt ein Vorschlag aus dem Chat: „Marcel sagt Karte. Wir müssen dir eine Karte geben.“ Das Tier bekommt also offenbar eine von Adams Visitenkarten, und auch die zweite Katze greift zu: „Sie nimmt die Karte, die nächste Katze.“ (Whisper)
 - [Gag] 25:00 – Zum Schluss des Malta-Videos zeigt ein Norweger, welchen deutschen Satz er kann: „Ich bin eine Kartoffel.“ – „Du bist eine Kartoffel?“ – „Ja.“ – „Sehr gut.“ (Whisper)
 
-## Drohung&Stress wegen DSGVO: Wutbürger droht mit Polizei (R2Rw4PjGuB8, 2018-06-19, video)
+## Drohung&Stress wegen DSGVO: Wutbürger droht mit Polizei (R2Rw4PjGuB8, Stream 2018-05-24, hochgeladen 2018-06-19, video)
 https://youtu.be/R2Rw4PjGuB8
 - [Gag] 0:40 – Bocholt, 24. Mai 2018, ein Tag bevor die DSGVO gilt. Ein Passant mahnt: „Sie dürfen aber morgen ja Datenschutzgesetz.“ Adam hat sich den richtigen Tag ausgesucht: „Genau, deswegen bin ich heute noch hier.“ (Whisper)
 
-## Wolfsburg | 21.6.18 | komplette Aufzeichnung (6d8w-vcrk18, 2018-07-21, video)
+## Wolfsburg | 21.6.18 | komplette Aufzeichnung (6d8w-vcrk18, Stream 2018-06-21, hochgeladen 2018-07-21, video)
 https://youtu.be/6d8w-vcrk18
 - [Gag] 0:57 – Adam will zeigen, wie sehr er sich auf Wolfsburg freut, und verschluckt sich daran: „Hört ihr, wie viel Bock ich hab? Verschluckt, wegen Enthusiasmus.“ Seine Erklärung: Vor jedem Stream rede er sechs Stunden lang nichts. (Whisper)
 - [Gag] 3:54 – Am Hauptbahnhof Wolfsburg prüft Adam, welche Busse hier halten. Ergebnis: „die 380 fährt sogar nach Wolfsburg, also auch so werden wir gut versorgt“. (Whisper)

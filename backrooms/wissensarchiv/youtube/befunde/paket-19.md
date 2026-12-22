@@ -1,6 +1,6 @@
 # Befunde Paket 19
 
-## Saarbrücken (Rumgefresse und Neujahrsempfang) | 4.1.18 | Zusammenfassung (NCXEO4sbsfk, 2018-03-08, Video/Zusammenfassung)
+## Saarbrücken (Rumgefresse und Neujahrsempfang) | 4.1.18 | Zusammenfassung (NCXEO4sbsfk, Stream 2018-01-04, hochgeladen 2018-03-08, Video/Zusammenfassung)
 https://youtu.be/NCXEO4sbsfk
 Kurzinhalt: Erster Stream 2018 in Saarbrücken: "offizieller Neujahrsempfang" bei den Zuschauern Smash und Sissi („Pichuko“) zu Hause, danach Busfahrt und Ess-Challenge in einem Buffet-Restaurant, bei dem nach Gewicht gezahlt wird. Wiki-Artikel "04.01.2018 Saarbrücken (Neujahrsempfang)".
 - [Fakt] Beschreibung – Eskalation jeden Donnerstagabend 18–22 Uhr live, Zuschauer bestimmen den Ort per Spende auf skylinetv.live (GPS-Position, Orts-Abstimmung); Spenden finanzieren "Kampf gegen die Datenvolumenkosten"; Mailadresse "für exe-Dateien, Feedback und Co"; Instagram-Name "hungry_adam_ffm"; Twitter "Adam_Wolke_FFM".
@@ -28,7 +28,7 @@ Kurzinhalt: Erster Stream 2018 in Saarbrücken: "offizieller Neujahrsempfang" be
 - [Idee] Durchsage/Chatzeile: „Gewinner der Herzen aufgrund von Diebstahl!“ (z. B. wenn ein Gegner einem den Platz klaut).
 - [Idee] Weltobjekt: Neujahrs-Flagge von Nauru an einer Haustür; Mini-Event "Ess-Challenge nach Tellergewicht".
 
-## Auschwitz | 11.1.18 | Zusammenfassung (qbkuRuKslQg, 2018-03-10, Video/Zusammenfassung)
+## Auschwitz | 11.1.18 | Zusammenfassung (qbkuRuKslQg, Stream 2018-01-11, hochgeladen 2018-03-10, Video/Zusammenfassung)
 https://youtu.be/qbkuRuKslQg
 Kurzinhalt: Zusammenfassung des Donnerstagsstreams in der Stadt Oświęcim (Auschwitz), Südpolen, mit Sprechertexten aus dem Off: Bahnhof, Buffet-Imbiss, Kaffee am Automaten, Autofahrt mit dem Kameramann durch die Stadt, Altstadt mit Fontäne, Bar mit Tischkicker, am Ende geschlossene Dönerbude. Vollständige Aufzeichnung: fssRLdvwYOA (siehe unten, dort ausführlich).
 - [Fakt] [kein Gag] 0:04 – Der Ort wurde von den Zuschauern abgestimmt; Adam will zeigen, dass Oświęcim eine normale Stadt ist (Image-Problem der Stadt, Gedenkstätte, Fabrikgelände der IG Farben 4:54, Häftlingsbauten 5:19). Neutral als Fakt.
@@ -56,7 +56,7 @@ Kurzinhalt: Zusammenfassung des Donnerstagsstreams in der Stadt Oświęcim (Ausc
 - [Mechanik] 13:08 – Zuschauer fordern, dass Adam zum Schluss zur Dönerbude geht – die ist zu: „ich hab's versucht, tschüssi“.
 - [Idee] Chatzeile/Durchsage: „Ich verstehe 15 Prozent – das ist eine gute Quote!“; Weltobjekt: Bahnübergangs-Lotsin, die per Handzeichen den Zug "durchwinkt".
 
-## Auschwitz | 11.1.18 | komplette Aufzeichnung (fssRLdvwYOA, 2018-03-11, Video/komplette Aufzeichnung 3:47:12)
+## Auschwitz | 11.1.18 | komplette Aufzeichnung (fssRLdvwYOA, Stream 2018-01-11, hochgeladen 2018-03-11, Video/komplette Aufzeichnung 3:47:12)
 https://youtu.be/fssRLdvwYOA
 Kurzinhalt: Kompletter vierstündiger Donnerstagsstream aus Oświęcim (Südpolen) bei Regen und später Schnee: Bahnhof, Buffet-Imbiss, Automatenkaffee, Autotour mit dem polnischen Kameramann Jurek, Altstadt mit Fontäne/BrunnenTV, Bar mit Tischkicker und Shots, Spendenrennen um Kapstadt (Südafrika) – das Minimum wird erreicht, der nächste Stream geht nach Kapstadt. Ende vor der geschlossenen Dönerbude.
 - [Gag] 0:21 – Begrüßung: „hey Party People … an diesem feuchtfröhlichen Januar“ (Transkript "hey bibel"); "party people" ist Adams Dauer-Anrede an die Zuschauer (z. B. 1:20:28 "Party Bibel", 13:34).
@@ -208,7 +208,7 @@ Kurzinhalt: Kompletter vierstündiger Donnerstagsstream aus Oświęcim (Südpole
 - [Idee] Chatzeilen: "Döner, Döner, Kicker!", "BRUNNEN TV!!!!!", "Adam in Polen angekommen, schon klingelt das Auto".
 - [Idee] Mechanik: Spendenziel mit Mindestsumme für Fernreise (Kapstadt), Freudenausbruch beim Erreichen; Spenden "pro 100 Gramm = 40 Minuten Stream".
 
-## Kapstadt | 18.-20.1.18 | Zusammenfassung über ALLE 3 STREAMS (KgxbC_v_Z24, 2018-03-13, Video/Zusammenfassung)
+## Kapstadt | 18.-20.1.18 | Zusammenfassung über ALLE 3 STREAMS (KgxbC_v_Z24, Stream 2018-01-20, hochgeladen 2018-03-13, Video/Zusammenfassung)
 https://youtu.be/KgxbC_v_Z24
 Kurzinhalt: Zusammenfassung der drei Kapstadt-Streams (Hauptstream am Donnerstag, Bonusstream mit Cynthia, Bonusstream Sightseeing am Samstag): Signal Hill über der Stadt, Gespräche über Wasserknappheit und Kriminalität, Sea Point, Restaurant mit afrikanischen Gerichten und Live-Band, Bo-Kaap, Hop-on-Hop-off-Bustour, Waterfront, Century City. Beschreibung verweist auf Trailer und Making-of.
 - [Fakt] Beschreibung – Drei Streams: Hauptstream, "1. Bonusstream mit Cynthia", "2. Bonusstream Sightseeing"; eigener Trailer und Making-of; Spendenaufruf "um die erweiterten Kosten reinzuholen"; Slogan "Jedes Mal woanders!".
@@ -261,7 +261,7 @@ Kurzinhalt: Zusammenfassung der drei Kapstadt-Streams (Hauptstream am Donnerstag
 - [Idee] Weltobjekt: großer gelber Bilderrahmen als Fotopunkt; Parkwächter in Warnweste neben parkenden Autos; Tafelberg mit "Tischtuch"-Wolken.
 - [Idee] Chatzeile: „lekker!“ für alles; „der Boden ist Lava!“.
 
-## Düsseldorf (Japan-Shop, Kneipe; mit Zuschauer hollaender) | 25.1.18 | komplette Aufzeichnung (mfL9SKugyqo, 2018-03-14, Video/komplette Aufzeichnung 3:57:47)
+## Düsseldorf (Japan-Shop, Kneipe; mit Zuschauer hollaender) | 25.1.18 | komplette Aufzeichnung (mfL9SKugyqo, Stream 2018-01-25, hochgeladen 2018-03-14, Video/komplette Aufzeichnung 3:57:47)
 https://youtu.be/mfL9SKugyqo
 Kurzinhalt: Kompletter Donnerstagsstream in Düsseldorf bei Dauerregen, eine Woche nach Kapstadt. Mit dem Zuschauer "Holländer" (Lehrer, in Leverkusen geboren) als Guide: Immermannstraße/Japan-Viertel, Asia-Supermarkt mit japanischen Süßigkeiten, Raterunde, Kö, Kö-Bogen-Baustelle, Tesla- und Apple-Store, Altstadt mit Kneipe und dem scharfen Düsseldorfer Getränk "Stress", Lego-Geschenk eines Spenders, Rheinturm-Lichtuhr; Spendenrennen gewinnt "Nürnberg mit Mister Monster Jam".
 - [Gag] 0:23 – Begrüßung: „Party People, wenn ihr euch wünscht, dass es nach Düsseldorf geht, dann fliege ich einfach mal zwölfeinhalb Stunden von Kapstadt nach Düsseldorf – und zwei Tage später wieder zurück“.

@@ -1,6 +1,6 @@
 # Befunde Paket 32
 
-## Lüneburg (Hotelzimmer zerstört, Bouldern) | 17.8.17 | komplette Aufzeichnung (-o6f2Zr1xNM, 2017-08-31, video, 3:30:36)
+## Lüneburg (Hotelzimmer zerstört, Bouldern) | 17.8.17 | komplette Aufzeichnung (-o6f2Zr1xNM, Stream 2017-08-17, hochgeladen 2017-08-31, video, 3:30:36)
 https://youtu.be/-o6f2Zr1xNM
 Kurzinhalt: Donnerstags-Stream aus dem verregneten Lüneburg (17.8.2017). Adam sucht mit Kameramann/Schirmhalter Thomas "Lüne"-Produkte, kauft Pralinen in einer Schokoladenmanufaktur, flüchtet vor dem Regen ins Hotelzimmer, macht dort Produkttests und zündet Farbbeutel ("Hotel-Eskalation"), danach Bouldern im Kraftwerk Lüneburg.
 - [Fakt] Beschreibung: Stream-Format "JEDEN Donnerstag 18-22 Uhr LIVE von woanders, immer wofür ihr abstimmt"; Chat-Replay auf skylinetv.live; Twitter-Handle Adam_Wolke_FFM, Instagram hungry_adam_ffm; Dank an das Kraftwerk Lüneburg (Boulderhalle).
@@ -84,7 +84,7 @@ Kurzinhalt: Donnerstags-Stream aus dem verregneten Lüneburg (17.8.2017). Adam s
 - [Idee] Weltobjekt Farbbeutel (rot/grün per Chat-Abstimmung), der den Spieler-Plüschmann einfärbt.
 - [Idee] BrunnenTV-Rubrik „Brunnen im Regen mit Regenschirm“.
 
-## Braunschweig (Oker-Floßfahrt mit Konfetti) | 24.8.17 | Zusammenfassung (k_t2WNsJzYc, 2017-09-14, video, 0:20:13)
+## Braunschweig (Oker-Floßfahrt mit Konfetti) | 24.8.17 | Zusammenfassung (k_t2WNsJzYc, Stream 2017-08-24, hochgeladen 2017-09-14, video, 0:20:13)
 https://youtu.be/k_t2WNsJzYc
 Kurzinhalt: Zusammenfassung des Braunschweig-Streams vom 24.8.2017 (Gewinnerstadt aus Lüneburg). Mehrere Zuschauer-Guides führen Adam durch die Stadt, Prank-Anruf wegen QR-Codes, dann Floßfahrt auf der Oker mit Fahrerin Domi, Konfetti-Kanone und Trinkgeld-Eskalation.
 - [Gag] 0:05 – Intro mit Erzählerstimme: „SkylineTV LIVE, immer am Donnerstagabend dort, wo ihr Adam hinschickt – diesmal aus Braunschweig.“
@@ -116,15 +116,15 @@ Kurzinhalt: Zusammenfassung des Braunschweig-Streams vom 24.8.2017 (Gewinnerstad
 - [Idee] Chatzeile „Eskalation, Eskalation!“ bei jeder Spende über einem Schwellenwert.
 - [Idee] Floß-Minispiel auf einem Fluss mit Konfetti-Kanone.
 
-## Braunschweig (Oker-Floßfahrt mit Konfetti) | 24.8.17 | komplette Aufzeichnung (puFlEtgZFv4, 2017-09-14, video, 4:05:26)
+## Braunschweig (Oker-Floßfahrt mit Konfetti) | 24.8.17 | komplette Aufzeichnung (puFlEtgZFv4, Stream 2017-08-24, hochgeladen 2017-09-14, video, 4:05:26)
 https://youtu.be/puFlEtgZFv4
 kein Transkript (Inhalt siehe Zusammenfassung k_t2WNsJzYc).
 
-## Jadebusen (mit Marco von ehrlichesessen) | 7.9.17 | komplette Aufzeichnung (AFPJAWJTuzs, 2017-09-22, video, 4:41:02)
+## Jadebusen (mit Marco von ehrlichesessen) | 7.9.17 | komplette Aufzeichnung (AFPJAWJTuzs, Stream 2017-09-07, hochgeladen 2017-09-22, video, 4:41:02)
 https://youtu.be/AFPJAWJTuzs
 kein Transkript (Zusammenfassung: myxxHMXZPEg). Laut Titel Stream am Jadebusen mit Gast Marco von „ehrlichesessen“.
 
-## Bamberg | 31.8.17 | komplette Aufzeichnung (CwcATwClfWg, 2017-09-22, video, 3:53:42)
+## Bamberg | 31.8.17 | komplette Aufzeichnung (CwcATwClfWg, Stream 2017-08-31, hochgeladen 2017-09-22, video, 3:53:42)
 https://youtu.be/CwcATwClfWg
 Kurzinhalt: Verregneter Donnerstags-Stream aus Bamberg (31.8.2017), ersteigert für nur 36 Euro. Adam soll 15 Fakten über Bamberg von 15 verschiedenen Passanten sammeln, wird von Zuschauer-Guide Malte (Jurist) begleitet, macht Prank-Anrufe ("Ich brauche ganz dringend eine Ente"), zeigt den Nachbericht zur Lüneburger Hotel-Eskalation, ruft eine Frau am Jadebusen an und endet in der Kneipenmeile Sandstraße mit Zombie-Cocktails und Feuerwerk.
 - [Gag] 0:24 – Begrüßung „Willkommen bei SkylineTV live“ bei „super Wetter“ (Regen); Moderation Christine, Sprachstudio dabei.
@@ -203,7 +203,7 @@ Kurzinhalt: Verregneter Donnerstags-Stream aus Bamberg (31.8.2017), ersteigert f
 - [Idee] Sprachdurchsage beim Brunnen im Winter: „BrunnenTV – auch im Winter, Brunnen abgeschaltet.“
 - [Idee] Bierdiplom-Stempelkarte als Sammelobjekt in einer Bamberg-Strecke.
 
-## Bamberg | 31.8.17 | Zusammenfassung (Ug-_17YMpTw, 2017-09-22, video, 0:17:28)
+## Bamberg | 31.8.17 | Zusammenfassung (Ug-_17YMpTw, Stream 2017-08-31, hochgeladen 2017-09-22, video, 0:17:28)
 https://youtu.be/Ug-_17YMpTw
 Kurzinhalt: 17-minütige Zusammenfassung des Bamberg-Streams mit Erzähler-Einblendungen: Fakten-Challenge, Guide Malte (Jurist), Gottesdienst, Enten-Anruf, Lüneburg-Nachbericht, BrunnenTV, Jadebusen-Anruf, Zombie-Cocktails und Feuerwerk (Details siehe komplette Aufzeichnung CwcATwClfWg).
 - [Mechanik] 0:21 – Fakten-Challenge: 15 Euro für 15 Fakten über Bamberg; „die Fakten-Datenbank füllt sich mit dem dritten Fakt: Bamberg hat die größte Brauereidichte Deutschlands“ (1:22).
@@ -220,7 +220,7 @@ Kurzinhalt: 17-minütige Zusammenfassung des Bamberg-Streams mit Erzähler-Einbl
 - [Gag] 16:48 – Abschluss: „Abonniert diesen Kanal … dann verpasst ihr jeden Donnerstag diesen Stream nicht – nicht die Zombies, macht es gut, bis bald.“
 - [Idee] Erzählerstimme im Doku-Stil („Adam erreicht den Südstrand …“) als Durchsagen-Stil für Zwischensequenzen.
 
-## Jadebusen (mit Marco von ehrlichesessen) | 7.9.17 | Zusammenfassung (myxxHMXZPEg, 2017-09-22, video, 0:15:37)
+## Jadebusen (mit Marco von ehrlichesessen) | 7.9.17 | Zusammenfassung (myxxHMXZPEg, Stream 2017-09-07, hochgeladen 2017-09-22, video, 0:15:37)
 https://youtu.be/myxxHMXZPEg
 Kurzinhalt: Zusammenfassung des Streams vom 7.9.2017 in Wilhelmshaven am Jadebusen (Gewinnerort aus Bamberg). Adam probiert karamellisierten Käse in einem Käseladen, trifft YouTuber Marco („ehrlichesessen“), kommentiert einen Gezeiten-Brunnen und läuft durch Hafen und Brachen zum Südstrand.
 - [Gag] 0:05 – Begrüßung: „Hey Partypeople, willkommen vom Jadebusen! Gleich gibt es jede Menge Busen – dann an der Küste.“
