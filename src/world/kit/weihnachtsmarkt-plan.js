@@ -209,12 +209,10 @@ export function planMarkt(plan, markt, h) {
     const { w, d } = infoOf(name);
     return [x - w / 2 - luft, x + w / 2 + luft, -u - d / 2 - luft, -u + d / 2 + luft];
   };
-  // (auch in der Parkbucht steht kein Mast)
-  const leer = bucht ? [...strasse.leer, { side: 1, u0: bucht.u0, u1: bucht.u1 }] : strasse.leer;
   /** Hat bei u eine Lichterkette Platz? Beide Masten frei, und oben hängt sie in keiner Krone und keinem Laternenarm. */
   const bogenBei = (u) => {
     if (u < BOGEN.rand || u > strasse.len - BOGEN.rand || boegen.some((v) => Math.abs(v - u) < BOGEN.abstand * 0.6)) return false;
-    if (leer.some((q) => u > q.u0 - 1 && u < q.u1 + 1)) return false;
+    if (strasse.leer.some((q) => u > q.u0 - 1 && u < q.u1 + 1)) return false;
     const amBoden = mx.map((x) => um('xmasLichtmast', x, u));
     const darueber = um('xmasBogen', (mx[0] + mx[1]) / 2, u);
     if (unten.some((q) => amBoden.some((b) => touches(q, b))) || oben.some((q) => touches(q, darueber))) return false;

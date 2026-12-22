@@ -22,7 +22,8 @@ const { createCityKit } = await import('../src/world/kit/city.js');
 const { places, townLen } = await import('../src/map/graph.js');
 const { townPlan } = await import('../src/world/xxl/towns.js');
 const { buchtOf, limitsFor, ZIEL_FENSTER } = await import('../src/world/xxl/plan.js');
-const { BUCHT, MARKT: MARKTZEIT } = await import('../src/world/xxl/marktbucht.js');
+const { BUCHT, MARKT: MARKTZEIT, buchtTiefe } = await import('../src/world/xxl/marktbucht.js');
+const { STREET } = await import('../src/world/kit/layout.js');
 const { Marktkauf, KAUF, PARK, KAUF_TEXT, doppelt } = await import('../src/game/marktkauf.js');
 const { StreamGags, MARKT } = await import('../src/game/gags.js');
 const { MARKT_ORTE, MARKT_SZENE, MARKT_KAUF } = await import('../src/data-weihnachtsmarkt.js');
@@ -67,7 +68,8 @@ for (const e of einkaeufe) {
   // der Chat wiederholt nicht, was eben gesprochen wurde, und es bleibt genug, was er dazu sagen kann
   const worte = saetze.map(([, text]) => text);
   ok(!doppelt(e.c, worte), `„${e.t}“: Der Chat wiederholt „${e.c}“`);
-  ok(MARKT_KAUF.filter((l) => !doppelt(l, worte)).length >= 4, `„${e.t}“: dem Chat bleibt zu wenig`);
+  const danach = Marktkauf.prototype.danach(szene);
+  ok(danach.length >= 4 && danach.every((l) => MARKT_KAUF.includes(l) && !doppelt(l, worte)), `„${e.t}“: Danach schreibt der Chat ${danach}`);
   const secs = dauer(szene);
   ok(secs >= 8.5 && secs <= 16.5, `„${e.t}“: Die Szene dauert ${secs.toFixed(1)} s`);
 }
@@ -193,6 +195,59 @@ for (const key of orte) {
     }
     const R = fahre(sec, b, { s: mitte, x: BUCHT.x, v: 0, ziel: b.s1 + 30, nach: 9 });
     ok(!R.schrammen && Math.abs(R.x - 9) < 0.6, `${wo}, aus der Bucht hinaus: bei x = ${R.x.toFixed(2)}, ${R.schrammen} Schrammen`);
+  }
+}
+// Die gebaute Straße (xxl/roadkit.js): In der Bucht liegt das Pflaster auf Höhe der Fahrbahn, und der Bordstein steht
+// dahinter. Vor ihr, hinter ihr und außerhalb der Marktzeit liegt dort der Gehweg. Nirgends ist ein Loch
+{
+  const { buildPiece, KERB } = await import('../src/world/xxl/roadkit.js');
+  const stoff = {};
+  const MATS = new Proxy({}, { get: (t, k) => (k === 'pave' ? () => (stoff.pave ??= { name: 'pave', isMaterial: true }) : (stoff[k] ??= { name: String(k), isMaterial: true })) });
+  for (const [sec] of [...plaene].filter(([k]) => typeof k === 'object' && ['Speyer', 'Gifhorn', 'Bad Hersfeld'].includes(places[k.place].key))) {
+    const wo = `${places[sec.place].key}${sec.start ? ' (Startort)' : ''}`;
+    const b = buchtOf(sec);
+    const sa = b.s0 - 12;
+    for (const zeit of ['winter', '']) {
+      MARKTZEIT.zeit = zeit;
+      const g = buildPiece(MATS, { ...sec, profile: 'stadt' }, null, null, sa, b.s1 + 12, false);
+      const ecken = { flaeche: [], marken: 0 };
+      g.traverse((o) => {
+        if (!o.isMesh) return;
+        const P = o.geometry.attributes.position.array;
+        const I = o.geometry.index.array;
+        for (let t = 0; t < I.length; t += 3) {
+          const d = [0, 1, 2].map((k) => [P[I[t + k] * 3], P[I[t + k] * 3 + 1], sa - P[I[t + k] * 3 + 2]]);
+          const [x, s] = [0, 2].map((k) => d.map((e) => e[k]));
+          if (o.material !== MATS.mark) ecken.flaeche.push(d);
+          else if (Math.min(...x) > STREET.curbR && Math.min(...s) > b.s0 && Math.max(...s) < b.s1) ecken.marken++;
+        }
+      });
+      /** Höhe der obersten Fläche bei (x, s), NaN: dort ist nichts. */
+      const hoehe = (x, s) => {
+        let h = NaN;
+        for (const [p, q, r] of ecken.flaeche) {
+          const n = (q[0] - p[0]) * (r[2] - p[2]) - (r[0] - p[0]) * (q[2] - p[2]);
+          if (Math.abs(n) < 1e-9) continue;
+          const u = ((x - p[0]) * (r[2] - p[2]) - (r[0] - p[0]) * (s - p[2])) / n;
+          const v = ((q[0] - p[0]) * (s - p[2]) - (x - p[0]) * (q[2] - p[2])) / n;
+          if (u < -1e-6 || v < -1e-6 || u + v > 1 + 1e-6) continue;
+          const y = p[1] + u * (q[1] - p[1]) + v * (r[1] - p[1]);
+          h = Number.isNaN(h) ? y : Math.max(h, y);
+        }
+        return h;
+      };
+      const falsch = [];
+      for (let s = b.s0 - 10.3; s < b.s1 + 10; s += 0.9) {
+        const kante = STREET.curbR + (zeit ? buchtTiefe(b, s) : 0);
+        for (const x of [kante - 0.12, kante - 0.8, kante - 1.7, kante + 0.12, kante + 0.5, kante + 1.1]) {
+          const h = hoehe(x, s);
+          if (!(Math.abs(h - (x < kante ? 0 : KERB.h)) < 0.03)) falsch.push(`${(s - b.s0).toFixed(1)} m, x = ${x.toFixed(2)}: ${h.toFixed(3)}`);
+        }
+      }
+      ok(!falsch.length, `${wo}, ${zeit || 'ohne Markt'}: Höhe der Straße an der Bucht falsch an ${falsch.length} Stellen: ${falsch.slice(0, 3).join('; ')}`);
+      ok(zeit ? ecken.marken > 20 : !ecken.marken, `${wo}, ${zeit || 'ohne Markt'}: ${ecken.marken} Dreiecke der Markierung in der Bucht`);
+    }
+    MARKTZEIT.zeit = 'winter';
   }
 }
 console.log(`Parkbucht in ${orte.length} Orten geprüft`);
@@ -419,7 +474,7 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
   const { setFov } = await import('../src/main/kameras.js');
   const { mkRun, mkBegin, mkPlace, mkTick, wagenSchwenk, MK_WAGEN } = await import('../src/scenes/marktkauf.js');
   const { MITBRINGSEL, haltVon } = await import('../src/models/mitbringsel.js');
-  const { segHitsBox, STREET } = await import('../src/world/kit/layout.js');
+  const { segHitsBox, fanSpot } = await import('../src/world/kit/layout.js');
   ok([...MITBRINGSEL].sort().join() === Object.values(MARKT_SZENE).map((z) => z.ding).sort().join(), `Mitbringsel ${[...MITBRINGSEL].sort()} passen nicht zu den Einkäufen`);
 
   const camera = new PerspectiveCamera(60, 1, 0.05, 4000);
@@ -444,6 +499,12 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
     const gruppe = new Group();
     gruppe.position.z = s - sec.s0;
     gruppe.updateMatrixWorld(true);
+    // die Fangruppe des Brunnens (kit/city.js), dort, wo sie am Navi-Ziel steht
+    const platz = fanSpot(plan, city.fanExt());
+    if (platz) {
+      gruppe.fans = new Group();
+      gruppe.fans.position.set(platz.x, STREET.top, platz.z);
+    }
     Object.assign(kontext, { game: Object.assign(S.g, { over: null }), xxl: { town: () => ({ plan, group: gruppe }) } });
     ok(mkBegin(M.run), 'Die Szene beginnt nicht');
     /** Das Bild jetzt; gibt zurück, wo die Kamera steht (Ort). */
@@ -461,6 +522,14 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
     return v.z < 1 ? [v.x, v.y] : null;
   };
   const kopf = (h = 0.1) => mkRun.adam.head.localToWorld(new Vector3(0, h, 0));
+  /** So hoch im Bild sind seine Augen. Hochkant reichen die Hinweise in den ersten Minuten bis HINWEISE herunter. */
+  const augen = () => imBild(kopf(0.2))[1];
+  const HINWEISE = 0.1;
+  /** Grundfläche der Fangruppe, die bei p steht. */
+  const fanBox = (p) => {
+    const [x0, x1, z0, z1] = city.fanExt();
+    return { cx: p.x + (x0 + x1) / 2, cz: p.z + (z0 + z1) / 2, hw: (x1 - x0) / 2, hd: (z1 - z0) / 2, ang: 0 };
+  };
 
   for (const [sec, plan] of [...plaene].filter(([k]) => typeof k === 'object')) {
     const ort = places[sec.place].name + (sec.start ? ' (Startort)' : '');
@@ -476,7 +545,8 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
       /** Steht zwischen der Kamera (auge, Ort) und p (Welt) etwas im Weg? */
       const davor = (auge, p) => {
         const z = p.clone().applyMatrix4(new Matrix4().copy(gruppe.matrixWorld).invert());
-        return steht.filter((it) => it.fp.h > Math.min(auge.y, z.y) && segHitsBox(auge.x, auge.z, z.x, z.z, it.fp.thin ?? it.fp, 0.05)).map((it) => it.name);
+        const fans = gruppe.fans?.visible && segHitsBox(auge.x, auge.z, z.x, z.z, fanBox(gruppe.fans.position), 0.05) ? ['Fangruppe'] : [];
+        return fans.concat(steht.filter((it) => it.fp.h > Math.min(auge.y, z.y) && segHitsBox(auge.x, auge.z, z.x, z.z, it.fp.thin ?? it.fp, 0.05)).map((it) => it.name));
       };
       const zeige = (name, treffer) => {
         for (const [wo, B, H] of FENSTER) {
@@ -499,10 +569,8 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
       S.step(0.5);
       zeige('Mini Adam spricht', (wo, auge, hoch) => {
         const a = imBild(kopf());
-        const oben = imBild(kopf(0.3))?.[1];
         ok(a && Math.abs(a[0]) < 0.35 && Math.abs(a[1]) < 0.6 && !davor(auge, kopf()).length, `${ort}, er spricht ${wo}: Mini Adam bei ${a}, davor ${davor(auge, kopf())}`);
-        // (hochkant liegen die Hinweise über der Mitte: Dort hört seine Kappe darunter auf)
-        ok(!hoch || oben < 0.3, `${ort}, er spricht ${wo}: Die Kappe reicht bis ${oben?.toFixed(2)}, unter die Hinweise`);
+        ok(!hoch || augen() < HINWEISE, `${ort}, er spricht ${wo}: Seine Augen liegen bei ${augen().toFixed(2)}, unter den Hinweisen`);
         ok(Math.hypot(auge.x - wirt.x, auge.z - wirt.z) > 0.3, `${ort}, er spricht ${wo}: Die Kamera steckt im Kopf am Stand`);
       });
       // jemand am Stand spricht: über Mini Adams Schulter, und sein Kopf verdeckt niemanden
@@ -511,19 +579,19 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
       zeige('Am Stand spricht jemand', (wo, auge) => {
         const w = imBild(zumWirt);
         const [k, d] = [kopf().sub(camera.position), zumWirt.clone().sub(camera.position)];
-        const winkel = k.angleTo(d) - Math.asin(0.2 / k.length()) - Math.asin(0.12 / d.length());
-        ok(w && Math.max(...w.map(Math.abs)) < 0.5 && winkel > 0 && !davor(auge, zumWirt).length, `${ort}, am Stand spricht jemand ${wo}: bei ${w}, ${((winkel * 180) / Math.PI).toFixed(1)}° neben Mini Adams Kopf, davor ${davor(auge, zumWirt)}`);
+        const winkel = ((k.angleTo(d) - Math.asin(0.2 / k.length()) - Math.asin(0.12 / d.length())) * 180) / Math.PI;
+        ok(w && Math.max(...w.map(Math.abs)) < 0.5 && winkel > 5 && !davor(auge, zumWirt).length, `${ort}, am Stand spricht jemand ${wo}: bei ${w}, ${winkel.toFixed(1)}° neben Mini Adams Kopf, davor ${davor(auge, zumWirt)}`);
       });
       M.phase('zeigen');
       S.step(0.6);
       zeige('Er zeigt es', (wo, auge, hoch) => {
         const [a, d] = [imBild(kopf()), imBild(mkRun.ding.getWorldPosition(new Vector3()))];
         ok(a && d && Math.abs(a[0]) < 0.35 && Math.abs(d[0]) < 0.35 && d[1] > -0.7 && a[1] < 0.75 && !davor(auge, kopf()).length, `${ort}, er zeigt es ${wo}: Mini Adam bei ${a}, das Ding bei ${d}, davor ${davor(auge, kopf())}`);
-        ok(!hoch || imBild(kopf(0.3))[1] < 0.3, `${ort}, er zeigt es ${wo}: Die Kappe reicht unter die Hinweise`);
+        ok(!hoch || augen() < HINWEISE, `${ort}, er zeigt es ${wo}: Seine Augen liegen bei ${augen().toFixed(2)}, unter den Hinweisen`);
       });
       M.finish();
       mkTick();
-      ok(!mkRun.on && !gruppe.children.length && wagen.adam.root.visible && !wagen.cabinLight.userData.woanders, `${ort}: Nach der Szene bleibt etwas am Ort`);
+      ok(!mkRun.on && !gruppe.children.length && wagen.adam.root.visible && !wagen.cabinLight.userData.woanders && gruppe.fans?.visible !== false, `${ort}: Nach der Szene bleibt etwas am Ort, oder die Fangruppe fehlt`);
     }
   }
 

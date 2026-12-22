@@ -34,7 +34,8 @@ const { chargeOf } = await import('../src/world/xxl/charge.js');
 const { STOP_AFTER_SPOT, ZIEL_FENSTER, buchtOf } = await import('../src/world/xxl/plan.js');
 const { BUCHT, BUCHT_RAND } = await import('../src/world/xxl/marktbucht.js');
 const { StreamGags } = await import('../src/game/gags.js');
-const { MARKT_ORTE, MARKT_CHAT, MARKT_CHAT_ALLE, MARKT_KAUF, marktChat, marktOf, marktzeit } = await import('../src/data-weihnachtsmarkt.js');
+const { MARKT_ORTE, MARKT_CHAT, MARKT_CHAT_ALLE, MARKT_KAUF, MARKT_SZENE, marktChat, marktOf, marktzeit } = await import('../src/data-weihnachtsmarkt.js');
+const { EINKAEUFE } = await import('../src/data-funde.js');
 const { isWinter } = await import('../src/game/zustand.js');
 const { dreieckeVon } = await import('./lib/durchsicht.mjs');
 const { flaechen, blick } = await import('./lib/ebenen.mjs');
@@ -329,7 +330,13 @@ ok(city.fanExt().every((v, i) => (i % 2 ? FAN_RAUM[i] >= v : FAN_RAUM[i] <= v)),
   ok(Object.keys(MARKT_CHAT).every((k) => MARKT_ORTE[k]), 'MARKT_CHAT nennt einen Ort ohne Weihnachtsmarkt');
   // Der Wagen fährt am Markt vorbei: Keine Zeile macht daraus einen Witz („Mini Adam fährt“ heißt nur: Kinderpunsch)
   for (const l of [...eigen, ...orte.flatMap((k) => marktChat(k))]) ok(!/Tesla|Vollgas|rast\b|rasen\b|Fast Lane|Slalom|brems|überfahr|umfahr|mitten durch/i.test(l), `Autofahren am Weihnachtsmarkt: ${l}`);
-  for (const key of LEISE) for (const l of marktChat(key)) ok(!/\bfahr|gefahren|\bAuto|Kilometer|Parkplatz/i.test(l), `Vom Fahren auf dem Weihnachtsmarkt in ${key}: ${l}`);
+  // In vier Städten auch kein harmloses „fahren“. Dort kommen genauso die Zeilen für alle Märkte und alles, was bei einem
+  // Einkauf gesagt und geschrieben wird
+  const FAHREN = /\bfahr|gefahren|\bAuto|Kilometer|Parkplatz/i;
+  for (const key of LEISE) for (const l of marktChat(key)) ok(!FAHREN.test(l), `Vom Fahren auf dem Weihnachtsmarkt in ${key}: ${l}`);
+  const einkauf = [...EINKAEUFE.filter((e) => e.laden === 'weihnachtsmarkt').map((e) => e.c), ...Object.values(MARKT_SZENE).flatMap((s) => [...s.rede.map(([, satz]) => satz), s.dazu])];
+  ok(einkauf.length > 60, `nur ${einkauf.length} Sätze zu den Einkäufen`);
+  for (const l of [...MARKT_CHAT_ALLE, ...MARKT_KAUF, ...einkauf]) ok(!FAHREN.test(l), `Vom Fahren auf jedem Weihnachtsmarkt: ${l}`);
   for (const key of orte) ok(marktChat(key).length > 0, `${key}: zum Weihnachtsmarkt fällt dem Chat nichts ein`);
   const andere = new Set([CHAT, ORT_CHAT, LAND_CHAT].flatMap((t) => Object.values(t).filter(Array.isArray).flat()).filter((l) => typeof l === 'string').map(untag));
   ok(new Set(eigen.map(untag)).size === eigen.length && !eigen.some((l) => andere.has(untag(l))), 'eine Zeile vom Weihnachtsmarkt steht zweimal im Chat');

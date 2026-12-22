@@ -247,10 +247,14 @@ export class Marktkauf {
     const { what, szene, sec } = this.run;
     this.run.bezahlt = g.gags.kaufe(MARKT, what, sec);
     g.gags.mitleid.next = g.t + MITLEID.gap;
-    const saetze = [...szene.rede.map(([, text]) => text), szene.dazu];
     g.later(1.3 + this.rnd() * 0.5, () => this.say(what.c));
-    const markt = MARKT_KAUF.filter((l) => !doppelt(l, saetze));
-    if (this.rnd() < 0.6) g.later(3 + this.rnd() * 1.2, () => this.say(this.pick(markt)));
+    if (this.rnd() < 0.6) g.later(3 + this.rnd() * 1.2, () => this.say(this.pick(this.danach(szene))));
+  }
+
+  /** Was der Chat zu jedem Einkauf hier sagen kann, ohne einen Satz dieser Szene zu wiederholen. */
+  danach(szene) {
+    const saetze = [...szene.rede.map(([, text]) => text), szene.dazu];
+    return MARKT_KAUF.filter((l) => !doppelt(l, saetze));
   }
 
   /** Mini Adam ist wieder eingestiegen: Der Wagen darf weiter. */
@@ -266,9 +270,7 @@ export class Marktkauf {
 
   /** Der Stream endet mitten im Einkauf: Bezahlt ist, was bezahlt ist. */
   cutShort() {
-    const R = this.run;
     this.run = null;
-    if (R?.satz) this.g.speech?.withdraw?.(R.satz.text);
   }
 
   say(text) {

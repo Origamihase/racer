@@ -2,6 +2,7 @@
 // dazu die Geschichte (der Kommentar über dem Eintrag) und was jemand im Chat dazu sagt. Neu schreiben:
 // node tools/aufschriften-liste.mjs; tools/fundstuecke-test.mjs prüft, dass sie zum Quelltext passt.
 import * as F from '../../src/data-funde.js';
+import { MARKT_SZENE } from '../../src/data-weihnachtsmarkt.js';
 import { abschnitt, anlaesse, punkt } from './quellen.mjs';
 import { fmtCent } from '../../src/util.js';
 
@@ -13,9 +14,15 @@ export const LISTEN = [
   ['BOX_DANACH', 'Nach dem Auspacken', 'Das schreibt der Chat zu jeder Box, gleich was drin war.'],
   ['WITZE', 'Flachwitze', 'Steckt ein Flachwitz in der Box, erzählt ihn der Schenker im Chat.'],
   ['PAKET_INHALT', 'Im Paket', 'Hat Mini Adam nach einer Folge BrunnenTV sein Paket aus der Packstation geholt, sagt James, was drin war. Danach sagt jemand etwas dazu.'],
-  ['EINKAEUFE', 'Mitleidskäufe', 'Hält Mini Adam in einem Ort vor einem kleinen Laden, kauft er dort etwas. Danach sagt jemand etwas zu genau diesem Kauf. „An der Hütte“ heißt: auf dem Weihnachtsmarkt, vom 1. November bis zum 6. Januar. Gibt es etwas von Adams eigenem Besuch auf diesem Markt, kauft Mini Adam dort genau das, auf den anderen Märkten irgendetwas davon. Nur die Schneekugel in Nürnberg und die Rettich-Mandeln in Essen hat Adam bloß bewundert, und der Waffel-Crêpe aus Kiel ist der Titel des Streams von dort.'],
+  ['EINKAEUFE', 'Mitleidskäufe', 'Hält Mini Adam in einem Ort vor einem kleinen Laden, kauft er dort etwas. Danach sagt jemand etwas zu genau diesem Kauf. „An der Hütte“ heißt: auf dem Weihnachtsmarkt, vom 1. November bis zum 6. Januar. Dort hält der Wagen in der Parkbucht, und der Kauf ist eine kleine Szene. Was dabei gesprochen wird, steht am Ende der Geschichte; auch diese Sätze sind wirklich so gefallen (Fundstellen in `src/data-weihnachtsmarkt.js`). Gibt es etwas von Adams eigenem Besuch auf diesem Markt, kauft Mini Adam dort genau das, auf den anderen Märkten irgendetwas davon. Nur die Schneekugel in Nürnberg und die Rettich-Mandeln in Essen hat Adam bloß bewundert, und der Waffel-Crêpe aus Kiel ist der Titel des Streams von dort.'],
   ['MEGAFON', 'Durchs Megafon', 'Kauft jemand die Aktion mit dem Megafon, ruft Mini Adam eines davon.'],
 ];
+
+/** Was in der Szene am Weihnachtsmarkt zu diesem Kauf gesprochen wird (src/data-weihnachtsmarkt.js MARKT_SZENE). */
+function gespraech(e) {
+  const s = e.laden === 'weihnachtsmarkt' && MARKT_SZENE[e.t];
+  return s && `In der Szene: ${[...s.rede.map(([, satz]) => satz), s.dazu].map((satz) => `„${satz}“`).join(' – ')}`;
+}
 
 /** Der ganze Inhalt von plan/FUNDSTUECKE.md. */
 export function tabelle() {
@@ -38,7 +45,7 @@ export function tabelle() {
     const mitChat = F[name].some((e) => e.c);
     const spalten = ['Im Spiel', mitChat && 'Im Chat dazu', 'Geschichte'].filter(Boolean).join(' | ');
     out.push(...abschnitt(titel, wo, spalten, F[name].map((e, i) => {
-      const geschichte = [e.ort && `Vom Markt in ${e.ort}.`, warum[name][i] && punkt(warum[name][i]), e.preis && `Kostet wie damals ${fmtCent(e.preis)}.`].filter(Boolean).join(' ');
+      const geschichte = [e.ort && `Vom Markt in ${e.ort}.`, warum[name][i] && punkt(warum[name][i]), e.preis && `Kostet wie damals ${fmtCent(e.preis)}.`, gespraech(e)].filter(Boolean).join(' ');
       return { text: e.laden ? `${F.LAEDEN[e.laden][0]}: ${e.t}` : e.t, dazu: mitChat ? [e.c ?? '', geschichte] : geschichte, q: e.q };
     })));
   }
