@@ -484,7 +484,8 @@ export function house(b, p) {
   } else if (p.lowerCol !== undefined && floors > 1) {
     // Erdgeschoss fest gefärbt (Putz, dunkles Holz), darüber die Tönung (Holz, Putz)
     F.rbox(0, base, -d / 2, w, gh, d, R, p.lowerCol, { prof: [[0, 0], [0, gh]], ks: [0.9, 1], top: false });
-    T.rbox(0, base + gh, -d / 2, w + 0.04, H + par - base - gh, d + 0.04, R, wand, { prof: [[0, 0], [0, H + par - base - gh - 0.5], [0, H + par - base - gh]], ks: [0.82, 1.06, 0.65], top: false, bottom: near });
+    // Beide Wandteile stehen bündig. Schon 2 cm Überstand verdecken Scheiben und Holzfugen.
+    T.rbox(0, base + gh, -d / 2, w, H + par - base - gh, d, R, wand, { prof: [[0, 0], [0, H + par - base - gh - 0.5], [0, H + par - base - gh]], ks: [0.82, 1.06, 0.65], top: false });
   } else body(base, H + par, d, -d / 2);
 
   // Nahform (Stylized 3D, B8/B9): Sockel 55 cm in dunklerem Stein als Spritzwasserband, Gurtgesims zwischen den Geschossen,
@@ -499,7 +500,7 @@ export function house(b, p) {
       const gesims = mix(frame, wand === 0xffffff ? PAL.stone : wand, 0.35);
       for (let f = 1; f < floors; f++) {
         const y = base + gh + (f - 1) * fh - 0.16;
-        b.sides(w, d, (len, side) => F.box(0, y, (side === 'f' ? jet : 0) + 0.035, len + 0.06, 0.14, 0.07, gesims, { skip: 'k', g: [0.65, 1.12] }), p.terrace ? 'f' : 'frl');
+        b.sides(w, d, (len, side) => F.box(0, y, (side === 'f' ? jet : 0) + 0.03, len + 0.06, 0.14, 0.06, gesims, { skip: 'k', g: [0.65, 1.12] }), p.terrace ? 'f' : 'frl');
       }
     }
     if (w > 9 && !p.terrace && style !== 'timber') {

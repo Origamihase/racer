@@ -157,11 +157,14 @@ landmark('frauenkircheDresden', { places: ['Dresden'], slot: 'square', title: 'F
     const ds = near ? 24 : 12;
     const y1 = H0 + 0.6;
     F.cyl(0, y1, zc, 17.0, 17.0, 3.4, D.light, { seg: ds });
-    F.cyl(0, y1 + 3.4, zc, 13.6, 13.6, 7, D.sand, { seg: ds, top: false, g: [0.9, 1.02] });
+    const radius = 13.6;
+    F.cyl(0, y1 + 3.4, zc, radius, radius, 7, D.sand, { seg: ds, top: false, g: [0.9, 1.02] });
     if (near) {
-      for (let i = 0; i < 12; i++) {
-        const a = ((2 * i + 0.5) / 24) * TAU;
-        b.at(Math.sin(a) * 13.45, 0, zc + Math.cos(a) * 13.45, a, () => flatArch(b, 0, y1 + 4.2, 1.8, 4.2, D.light, D.pane, 0.2));
+      // Die Fenster sitzen auf jeder zweiten Facette. Abstand zur Fläche statt zum Eckpunkt.
+      const wand = radius * Math.cos(Math.PI / ds);
+      for (let i = 0; i < ds; i += 2) {
+        const a = ((i + 0.5) / ds) * TAU;
+        b.at(Math.sin(a) * wand, 0, zc + Math.cos(a) * wand, a, () => flatArch(b, 0, y1 + 4.2, 1.8, 4.2, D.light, D.pane, 0.2));
       }
     }
     const yb = y1 + 10.4;

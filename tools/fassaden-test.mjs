@@ -1,11 +1,13 @@
 // Baukasten der Stadt, beide Entfernungen. Aufruf: node tools/fassaden-test.mjs
 import assert from 'node:assert/strict';
+import { Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
 import { installDom } from './lib/fakedom.mjs';
 
 installDom();
 const { W } = await import('../src/curve.js');
 const { Bau, PAL } = await import('../src/world/kit/citycore.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
+const { STREET } = await import('../src/world/kit/layout.js');
 const { town, landmarks } = createCityKit(W);
 const fehler = [];
 
@@ -24,41 +26,79 @@ function schnitt(a, b) {
   return !getrennt(a, b) && !getrennt(b, a);
 }
 
+// Vom Betrachter aus auf ein Detail schauen. Positive Abstände sind vor
+// dem Prüfpunkt, negative dahinter. Nur gleich gerichtete Flächen zählen.
+const material = new MeshBasicMaterial();
+const mesh = g => new Mesh(g, material);
+const strahl = new Raycaster();
+function abstand(teile, punkt, normal) {
+  strahl.set(punkt.clone().addScaledVector(normal, 0.15), normal.clone().negate());
+  const hit = strahl.intersectObjects(teile).find(t => t.face.normal.dot(normal) > 0.999);
+  return hit ? 0.15 - hit.distance : -Infinity;
+}
+
 // Direkt beim Bau alle regionalen Varianten mitnehmen. In lokalen Wandkoordinaten
 // vergleichen, auch wenn die Fenster beim Umschalten auf die Fernform etwas vorrücken.
-function fachwerk() {
+function hausfassaden() {
   const teil = Object.getPrototypeOf(new Bau().G);
-  const { quad } = teil;
-  const { win } = Bau.prototype;
+  const { quad, rect } = teil;
+  const { door } = Bau.prototype;
   const typen = new Set();
   const wand = b => b.m.elements.join(',');
-  let balken, fenster;
+  let balken, fenster, oberlicht;
+  let scheiben = 0, tueren = 0;
   try {
     teil.quad = function (a, b, c, d, farbe, opt) {
       if (this === this.bau.G && farbe === PAL.timber) balken.push({ w: wand(this.bau), p: [a, b, c, d] });
       return quad.call(this, a, b, c, d, farbe, opt);
     };
-    Bau.prototype.win = function (x, y, w, h, opt) {
-      const l = x - w / 2;
-      const r = x + w / 2;
-      fenster.push({ w: wand(this), p: [[l, y], [r, y], [r, y + h], [l, y + h]] });
-      return win.call(this, x, y, w, h, opt);
+    // Nur die Scheiben aus win und winA haben das Merkmal licht (auch bei false).
+    // So zählen etwa Eckbretter aus demselben Material nicht als Glas.
+    teil.rect = function (x, y, z, w, h, farbe, opt) {
+      if (this === this.bau.G && opt?.licht !== undefined) {
+        const l = x - w / 2;
+        const r = x + w / 2;
+        fenster.push({
+          w: wand(this.bau), p: [[l, y], [r, y], [r, y + h], [l, y + h]],
+          punkt: new Vector3(x, y + h / 2, z).applyMatrix4(this.bau.m),
+          normal: new Vector3(0, 0, 1).transformDirection(this.bau.m),
+        });
+      }
+      return rect.call(this, x, y, z, w, h, farbe, opt);
+    };
+    Bau.prototype.door = function (x, w, h, farbe, opt) {
+      // Einen Zentimeter unter der Oberkante des Rahmens über dem Oberlicht.
+      if (opt?.light && !this.lod) oberlicht.push(new Vector3(x, (opt.y ?? 0) + h + 0.42 + (opt.fw ?? 0.1) - 0.01, 0).applyMatrix4(this.m));
+      return door.call(this, x, w, h, farbe, opt);
     };
     for (const name of town.list()) for (const fern of [false, true]) {
       balken = [];
       fenster = [];
-      town.geo(name, fern);
-      if (!balken.length || !fenster.length) continue;
+      oberlicht = [];
+      const g = town.geo(name, fern);
+      if (!g || !fenster.length) continue;
+      const haus = [g.fixed, g.tint].filter(Boolean).map(mesh);
+      scheiben += fenster.length;
+      if (fenster.some(f => abstand(haus, f.punkt, f.normal) >= -0.0005)) fehler.push(name + ' – Wand vor Scheibe ' + (fern ? 'fern' : 'nah'));
+      for (const punkt of oberlicht) {
+        const n = new Vector3(0, 0, 1);
+        const rahmen = abstand([mesh(g.gloss)], punkt, n);
+        if (abstand(haus, punkt, n) >= rahmen - 0.0005) fehler.push(name + ' – Gesims im Türrahmen');
+        tueren++;
+      }
+      if (!balken.length) continue;
       typen.add(name);
       const treffer = fenster.filter(f => balken.some(b => b.w === f.w && schnitt(b.p, f.p)));
       if (treffer.length) fehler.push(name + (fern ? ' fern' : ' nah') + ' – Balken in ' + treffer.length + ' Fenstern');
     }
   } finally {
     teil.quad = quad;
-    Bau.prototype.win = win;
+    teil.rect = rect;
+    Bau.prototype.door = door;
   }
   assert.ok(typen.has('timberHouse1') && typen.has('timberHouse2') && typen.has('inn') && [...typen].some(t => t.endsWith('@fachwerk')));
-  console.log(typen.size + ' Fachwerktypen geprüft');
+  assert.ok(scheiben && tueren);
+  console.log(typen.size + ' Fachwerktypen, ' + scheiben + ' Scheiben und ' + tueren + ' Oberlichter geprüft');
 }
 
 function dreiecke(geo, pruefe) {
@@ -70,7 +110,30 @@ function dreiecke(geo, pruefe) {
   for (let i = 0; i < (geo.index ?? p).count; i += 3) pruefe([punkt(i), punkt(i + 1), punkt(i + 2)]);
 }
 
-fachwerk();
+hausfassaden();
+// Laubengang vor der zurückgesetzten Fassade. Der Gehweg läuft unter ihm weiter.
+for (const fern of [false, true]) {
+  const laube = town.geo('shopBakery@laube', fern);
+  const boden = abstand([mesh(laube.fixed)], new Vector3(0.15, STREET.top, -0.3), new Vector3(0, 1, 0));
+  if (boden <= 0.001) fehler.push('Laubengang auf Gehweghöhe');
+
+  // Augsburger Rathaus. Blick auf die Mitte des Adlers im Dreiecksgiebel.
+  const augsburg = landmarks.geo('augsburgerRathaus', fern);
+  const n = new Vector3(0, 0, 1);
+  const punkt = new Vector3(7, 37, -0.9).multiplyScalar(0.85);
+  if (abstand([mesh(augsburg.gloss)], punkt, n) <= abstand([mesh(augsburg.fixed)], punkt, n) + 0.001) fehler.push('Adler in Giebelwand');
+}
+// Fenster am Tambour unter der Kuppel der Frauenkirche.
+const dresden = landmarks.geo('frauenkircheDresden');
+const glas = mesh(dresden.gloss);
+const trommel = mesh(dresden.fixed);
+for (let i = 0; i < 12; i++) {
+  const a = (4 * i + 1) * Math.PI / 24;
+  const n = new Vector3(Math.sin(a), 0, Math.cos(a));
+  const punkt = new Vector3(0, 33, -24).addScaledVector(n, 13.5).multiplyScalar(0.8);
+  if (abstand([glas], punkt, n) <= abstand([trommel], punkt, n)) fehler.push('Verdecktes Fenster am Tambour ' + i);
+}
+
 // Der Dachreiter steht im First. Alle drei Bogenfenster müssen auf seinen Wänden sitzen.
 const rathaus = town.geo('townHall');
 const seiten = new Set();

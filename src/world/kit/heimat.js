@@ -100,7 +100,7 @@ export function registerHeimat(T) {
         F.box(0, eave, zf - 7, WC, eaveC - eave, 14, C.wall, { g: [0.95, 1.02] });
         F.box(0, eaveC - 0.8, zf - 6.7, WC + 0.7, 0.8, 14.6, C.band);
         const ped = [[-WC / 2 - 0.4, eaveC], [WC / 2 + 0.4, eaveC], [0, eaveC + 7.6]];
-        F.extrude(ped, zf - 0.8, zf + 0.1, C.wall, { crease: 2 });
+        F.extrude(ped, zf - 0.8, zf + 0.06, C.wall, { crease: 2 });
         F.extrude(ped, zf - 14.4, zf - 13.6, C.wall, { crease: 2 });
         for (const sx of [-1, 1]) F.rod([sx * (WC / 2 + 0.6), eaveC - 0.05, zf + 0.25], [0, eaveC + 7.9, zf + 0.25], 0.36, C.band, { seg: 4 });
         F.box(0, eaveC + 7.6, zf - 0.6, 1.4, 0.7, 1.4, C.band);
