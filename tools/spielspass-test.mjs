@@ -10,7 +10,7 @@
 import { readFileSync } from 'node:fs';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { mainSource } from './lib/main-source.mjs';
-import { STUDIO, STAMM, INCOME, WETTEN_LINES, BAUSTELLE_LINES, MUSTER_LINES, CHAT } from '../src/data.js';
+import { STUDIO, STAMM, STAMM_LINES, INCOME, WETTEN_LINES, BAUSTELLE_LINES, MUSTER_LINES, CHAT } from '../src/data.js';
 import { MANOEUVRE } from '../src/game/game.js';
 import { Stammgaeste, cleanStamm, STAMM_CFG } from '../src/game/stamm.js';
 import { PRAISE } from '../src/game/studio.js';
@@ -101,15 +101,25 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
   const e0 = g.save.stamm[first[0]];
   ok(e0 && e0.n === 1 && e0.m === 1 && e0.b === 2 && e0.towns.join() === 'Erlensee,Hanau', `gezählt und gemerkt: ${JSON.stringify(e0)}`);
   ok(said.some((s) => s.name === first[0] && s.badge === '★1'), 'Abzeichen ★ und Monate fehlt im Chat');
-  // viele Streams später: Die Treuen kommen wieder, wissen ihre Orte und sehen Erlensee wieder
-  let again = null;
-  for (let k = 0; k < 12; k++) {
-    const who = run(100 + k, ['Erlensee']);
-    if (who.includes(first[0])) again = said.slice();
+  // viele Streams später: Die Treuen kommen wieder, wissen ihre Orte und sehen Erlensee wieder. Gezählt, bis der erste
+  // vierzigmal wieder da war (Rüttel-Probe, 22.12.2026, Verschiebung 8: Geprüft war nur der letzte von zwölf Streams mit
+  // ihm. Feierte dort einer seine fünfte Folge, sprach vom Wiedersehen niemand; in 9 % der Saaten war die Probe so rot)
+  const wiedersehen = STAMM_LINES.folge.wieder.map((l) => l.replace('{ort}', 'Erlensee'));
+  let wiederDa = 0;
+  let gefreut = 0;
+  const fremd = [];
+  for (let k = 0; k < 1000 && wiederDa < 40; k++) {
+    const kannten = Object.keys(g.save.stamm).filter((n) => g.save.stamm[n].towns.includes('Erlensee'));
+    if (run(100 + k, ['Erlensee']).includes(first[0])) wiederDa++;
+    for (const s of said.filter((x) => wiedersehen.includes(x.text))) {
+      gefreut++;
+      if (!kannten.includes(s.name)) fremd.push(s.name);
+    }
   }
   const e1 = g.save.stamm[first[0]];
-  ok(e1.n >= 2 && e1.m === e1.n && e1.towns[e1.towns.length - 1] === 'Erlensee' && new Set(e1.towns).size === e1.towns.length, `nach Streams: ${JSON.stringify(e1)}`);
-  ok(again && again.some((s) => /Erlensee/.test(s.text)), 'Wiedersehen in Erlensee: kein Stammgast freut sich');
+  ok(wiederDa === 40 && e1.n === 41 && e1.m === 41 && e1.towns.join() === 'Hanau,Erlensee', `${wiederDa}-mal wieder da: ${JSON.stringify(e1)}`);
+  ok(gefreut >= 5, `Wiedersehen in Erlensee: Nur ${gefreut}-mal freut sich ein Stammgast`);
+  ok(!fremd.length, `Wiedersehen in Erlensee, obwohl sie nie dort waren: ${fremd}`);
   const clean = cleanStamm({ [first[0]]: { n: 3.7, m: -1, b: 'x', towns: ['A', 4, '', 'B'] }, Fremder: { n: 9 } });
   ok(JSON.stringify(clean) === JSON.stringify({ [first[0]]: { n: 3, m: 0, b: 0, towns: ['A', 'B'], brunnen: ['A', 'B'] } }), `cleanStamm: ${JSON.stringify(clean)}`);
   ok(/stamm: cleanStamm\(data\.stamm\)/.test(src('save.js')), 'save.js lädt die Stammgäste nicht');
