@@ -18,6 +18,7 @@ const { applyZustand } = await import('../src/world/kit/brunnen-zustand.js');
 const { wertungFor } = await import('../src/game/wertung.js');
 const { MEME_CHAT } = await import('../src/data-memes.js');
 const { EXTRA_VARIANTS } = await import('../src/world/kit/nebenbrunnen.js');
+const { flaechen, blick } = await import('./lib/ebenen.mjs');
 
 let fails = 0;
 const ok = (c, msg) => {
@@ -72,6 +73,26 @@ if (wasser) {
   for (let i = 0; i < pos.count; i++) hoehen.add(pos.getY(i));
 }
 ok(hoehen.size === 3, 'bei ausgeschalteter Pumpe fehlt ein Becken oder die Überläufe laufen weiter');
+// Aus Augenhöhe schaut man von unten auf den Kopf des Mikrofons. Er hatte keine Unterseite: Aus der Zielkamera sah man
+// neben dem Schaft durch ihn hindurch die Häuser dahinter (Code-Audit 11, R59-O9). Rundum aus zwei Abständen, nah und
+// fern: im Blick nach oben keine offene Rückseite, am ganzen Brunnen keine zwei Flächen in derselben Ebene.
+for (const fern of [false, true]) {
+  const { fixed, gloss, light } = city.fountains.geo('Ort:' + p.key, fern);
+  const alle = flaechen({ fixed, gloss, light });
+  let [hohl, flimmert] = [0, 0];
+  for (let i = 0; i < 12; i++) {
+    const a = 0.043 + (i / 12) * Math.PI * 2;
+    for (const [r, h] of [[4.6, 1.13], [6.7, 1.82]]) {
+      const auge = [Math.sin(a) * r + 0.011, h, Math.cos(a) * r + 0.017];
+      hohl = Math.max(hohl, blick(alle, auge, [0.003, 3.3, 0.007], 40, 200).hohl);
+      flimmert = Math.max(flimmert, blick(alle, auge, [0.003, 1.9, 0.007], r < 5 ? 62 : 44, 240).flimmert);
+    }
+  }
+  const form = fern ? 'Fernform' : 'Nahform';
+  if (process.env.ZEIGE) console.log(`Mikrofonbrunnen (${form}): ${Math.round(hohl)} offen, ${Math.round(flimmert)} flimmern`);
+  ok(hohl <= 300, `Mikrofonbrunnen (${form}): Von unten sieht man durch ${Math.round(hohl)} Bildpunkte hindurch`);
+  ok(flimmert <= 80, `Mikrofonbrunnen (${form}): ${Math.round(flimmert)} Bildpunkte flimmern (zwei Flächen in derselben Ebene)`);
+}
 city.release(mikrofon);
 const place = { key: p.key, name: p.name, lat: p.lat, lon: p.lon, cc: p.cc, n: p.n, pop: p.pop };
 for (const seed of [undefined, 3, 11]) {

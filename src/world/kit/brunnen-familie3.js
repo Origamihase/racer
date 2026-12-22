@@ -125,7 +125,7 @@ defs.fountainGothic = {
           if (k === 0) statuette(b, Math.sin(a2) * (t.core + 0.08), t.y + 0.05, Math.cos(a2) * (t.core + 0.08), a2, 1.45, ROBES[i % ROBES.length]);
         }
       }
-      F.lathe(0, t.y + t.h, 0, [[t.rim - 0.06, 0], [t.rim, 0.05], [t.rim, 0.12], [t.core * 0.9, 0.14]], [dark, stone, stone], { ...OCT, ks: [0.85, 1, 1.05, 1] });
+      F.lathe(0, t.y + t.h, 0, [[t.rim - 0.06, 0], [t.rim, 0.05], [t.rim, 0.12], [t.core * 0.9, 0.14]], [dark, stone, stone], { ...OCT, ks: [0.85, 1, 1.05, 1], bottom: true });
       for (let i = 0; i < 8; i++) {
         const a = (i / 8) * TAU;
         pinnacle(b, Math.sin(a) * t.pin, t.y + t.h + 0.12, Math.cos(a) * t.pin, t.s, stone, near);

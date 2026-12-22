@@ -112,7 +112,7 @@ const rundum = (r, h, n = 12) => Array.from({ length: n }, (_, k) => [Math.sin((
 // Je Art: Zellen (10 cm) einer nach oben schauenden Fläche über 1,7 m, unter der keine nach unten schauende liegt und
 // deren Unterseite eine Kamera unter ihr sieht. Was bleibt, sind Kanten (Zierleisten, Ränder von Schalen); die Grenze
 // liegt knapp über dem gemessenen Stand (13.12.2026). Vorher: Ziehbrunnen 353 Zellen, Holzbrunnen 16.
-const DACH_GRENZE = { fountainWell: 6, fountainWood: 6, fountainGothic: 75, fountainCascade: 55, fountainGrand: 30, fountainSphere: 20, fountainBoss: 16, fountainPilz: 12, fountainTempel: 10, fountainStar: 14, fountainObelisk: 6 };
+const DACH_GRENZE = { fountainWell: 6, fountainWood: 6, fountainGothic: 48, fountainCascade: 55, fountainGrand: 30, fountainSphere: 20, fountainBoss: 16, fountainPilz: 12, fountainTempel: 10, fountainStar: 14, fountainObelisk: 6 };
 const C = 0.1;
 for (const k of KINDS) {
   const obj = kit.build(k);

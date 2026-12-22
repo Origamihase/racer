@@ -1,5 +1,5 @@
 // Bauteile ohne Grafikkarte aus der Sicht der Straße prüfen (Code-Audit 11, Runde 59): Flächen, die flimmern, Flächen,
-// deren Rückseite man sieht, und Teile, die in der Luft hängen. Gebraucht in tools/ortsbilder-test.mjs.
+// deren Rückseite man sieht, und Teile, die in der Luft hängen. Gebraucht in ortsbau-test und modellstadt-test.
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
