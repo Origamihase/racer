@@ -14,10 +14,16 @@ export function vielfahrer(g) {
   g.save.geboten = Object.fromEntries(places.map((p) => [p.key, 1]));
 }
 
-/** Das Glücksrad wird jetzt fällig: Passt sonst alles, beginnt es zu drehen. Ergebnis: sein Lauf, sonst null. */
+/**
+ * Das Glücksrad wird jetzt fällig: Passt sonst alles, beginnt es zu drehen. Ergebnis: sein Lauf, sonst null. (Welche Orte
+ * es nachrechnet, ist Zufall, und selten passen davon zu wenige in die Runde: Im Spiel sieht es dann RAD.warte Sekunden
+ * später wieder nach, hier gleich noch ein paar Mal.)
+ */
 export function radFaellig(g, updateRad = () => g.memes.updateRad()) {
-  g.memes.radT = 0;
-  updateRad();
+  for (let i = 0; i < 8 && !g.memes.rad; i++) {
+    g.memes.radT = 0;
+    updateRad();
+  }
   return g.memes.rad;
 }
 

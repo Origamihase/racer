@@ -227,31 +227,36 @@ const ort = (name) => places.find((p) => p.name === name);
 {
   const acht = places.filter((p) => p.name !== 'Erlensee').slice(0, 8);
   const album = [...acht, acht[0], acht[1]].map((p) => ({ p: p.key }));
-  const lauf = (seed, brunnen) => {
-    const S = makeStream({ driver: DRIVERS.zuegig, seed, endless: true, live: true, album });
-    const g = S.game;
-    g.save.geboten = Object.fromEntries(places.map((p) => [p.key, 1]));
-    const alt = RAD.brunnen;
-    RAD.brunnen = brunnen;
-    const r = { ab: g.navi.besuchteBrunnen(), t: null, orte: null, frei: 0 };
-    while (g.t < 3600 && !g.memes.rad && S.step(0.5)) {
-      g.memes.radT = Math.min(g.memes.radT, g.t);
-      if (g.tv || g.memes.rad) continue;
-      if (g.navi.besuchteBrunnen() < alt) r.frei++;
-    }
-    RAD.brunnen = alt;
-    if (g.memes.rad) [r.t, r.orte] = [g.t, new Set([...album.map((e) => e.p), ...S.log.tv.map((e) => ort(e.name)?.key)].filter(Boolean)).size];
-    return r;
+  // (passt gerade alles außer dem Platz am Rand? Ohne ihn stellt updateRad nur seine Uhr radT nach)
+  const passt = (g) => {
+    g.ui.radPlatz = () => null;
+    g.memes.radT = 0;
+    g.memes.updateRad();
+    delete g.ui.radPlatz;
+    return g.memes.radT > 0;
   };
   const zeilen = [];
   for (const seed of [3, 8]) {
-    const a = lauf(seed, RAD.brunnen);
-    const b = lauf(seed, 0);
-    ok(a.ab === 8, `Zehn Brunnen: Im Album stehen acht Orte, gezählt werden ${a.ab}`);
-    ok(a.t !== null && a.orte >= 10, `Zehn Brunnen (Keim ${seed}): erstes Rad ${a.t === null ? 'nie' : `nach BrunnenTV an ${a.orte} verschiedenen Orten`}`);
-    // (Gegenprobe: Ohne die Schwelle dreht im selben Stream schon vorher eins)
-    ok(b.t !== null && a.t !== null && b.t < a.t && b.orte < 10, `Zehn Brunnen (Keim ${seed}): Ohne die Schwelle käme das Rad auch nicht früher (${b.t} s) – der Fall prüft nichts`);
-    zeilen.push(`Keim ${seed}: nach ${a.orte} Orten (${(a.t / 60).toFixed(0)} min; ohne die Schwelle ${(b.t / 60).toFixed(0)} min)`);
+    const S = makeStream({ driver: DRIVERS.zuegig, seed, endless: true, live: true, album });
+    const g = S.game;
+    const nv = g.navi;
+    const m = g.memes;
+    g.save.geboten = Object.fromEntries(places.map((p) => [p.key, 1]));
+    ok(nv.besuchteBrunnen() === 8, `Zehn Brunnen: Im Album stehen acht Orte, gezählt werden ${nv.besuchteBrunnen()}`);
+    while (g.t < 7200 && !m.rad && S.step(0.5)) m.radT = Math.min(m.radT, g.t);
+    const orte = new Set([...album.map((e) => e.p), ...S.log.tv.map((e) => ort(e.name)?.key)].filter(Boolean)).size;
+    ok(m.rad && orte >= 10, `Zehn Brunnen (Keim ${seed}): erstes Rad ${m.rad ? `nach BrunnenTV an ${orte} verschiedenen Orten` : 'nie'}`);
+    zeilen.push(`Keim ${seed}: nach ${orte} Orten (${(g.t / 60).toFixed(0)} min)`);
+    // Gegenprobe im selben Stream, wenn sonst alles passt: Mit neun Orten dreht es nicht, mit zehn
+    m.rad = null;
+    for (let k = 0; k < 7200 && !passt(g); k++) S.step(0.5);
+    const mit = (n) => {
+      nv.besuchteBrunnen = () => n;
+      const r = passt(g);
+      delete nv.besuchteBrunnen;
+      return r;
+    };
+    ok(!mit(9) && mit(10), `Zehn Brunnen (Keim ${seed}): Mit neun Orten ${mit(9) ? 'dreht es' : 'dreht es nicht'}, mit zehn ${mit(10) ? 'dreht es' : 'dreht es nicht'}`);
   }
   console.log(`  Zehn Brunnen: ${zeilen.join(' · ')}`);
 }
