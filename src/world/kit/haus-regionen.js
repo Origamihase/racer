@@ -228,7 +228,7 @@ export const DRESS = {
       return { tints: [0xd6d0c4, 0xcfc8b8, 0xe2dccc, 0xc8c4bc], p: { ...PLAIN, w: p.w, floors: 2, roof: 'hip', rh: Math.min(p.w, d) * 0.3, roofCol: pickN(h, [0x6b4a3c, R_TILE_DARK, 0x8b3e2c]), oe: 0.3, frame: R_FRAME, cross: 1, flowers: undefined, ground: p.ground } };
     }
     const shop = role === 'shop';
-    return { tints: R_TINTS.platte, p: { ...PLAIN, style: 'panel', floors: shop ? 5 : 6, gh: shop ? 3.4 : 2.8, fh: 2.8, roof: 'flat', parapet: 0.3, cornice: 0xcfcac0, roofCol: PAL.concrete, frame: R_FRAME, cross: 1, winW: 1.35, winH: 1.35, base: 0.4, baseCol: 0x9c968c, loggia: pickN(h, [[0xd06a4a, 0xe8b84a], [0x5f8fb8, 0xe6e2d6], [0x6fae6a, 0xe6e2d6], [0xc94f6d, 0xf2d27a]]), loggiaFrom: h % 2, flowers: undefined, chimney: false, flatWin: true, lamp: false } };
+    return { tints: R_TINTS.platte, p: { ...PLAIN, style: 'panel', floors: shop ? 5 : 6, gh: p.ground === 'shop' ? 3.4 : 2.8, fh: 2.8, roof: 'flat', parapet: 0.3, cornice: 0xcfcac0, roofCol: PAL.concrete, frame: R_FRAME, cross: 1, winW: 1.35, winH: 1.35, base: 0.4, baseCol: 0x9c968c, loggia: pickN(h, [[0xd06a4a, 0xe8b84a], [0x5f8fb8, 0xe6e2d6], [0x6fae6a, 0xe6e2d6], [0xc94f6d, 0xf2d27a]]), loggiaFrom: h % 2, flowers: undefined, chimney: false, flatWin: true, lamp: false } };
   },
   nachkrieg(role, p, h) {
     // Wiederaufbau der Fünfziger: schlichte Lochfassaden in Pastell, flach geneigtes Satteldach ohne Gauben, Fenster ohne
@@ -286,7 +286,7 @@ export const DRESS = {
     // Flachdach mit weißem Gesims
     const shutter = pickN(h, [0x2f6b8a, 0x3f7a4a, 0xf3ecdd, 0x8a3b32]);
     const low = role === 'cottage' || role === 'house';
-    return { tints: R_TINTS.kolonial, p: { ...PLAIN, floors: low ? 1 : 2, gh: 3.2, fh: 3.0, roof: 'flat', parapet: 0.9, cornice: R_FRAME, roofCol: 0xe8dcc6, frame: R_FRAME, cross: 0, winW: 1.0, winH: 2.1, shutter, base: 0.3, baseCol: 0xf3ecdd, balcony: !low && h % 2 === 0 ? { col: 0x6b4a32, flowers: R_GERANIUM } : undefined, flowers: undefined, chimney: false } };
+    return { tints: R_TINTS.kolonial, p: { ...PLAIN, floors: low ? 1 : 2, gh: p.ground === 'shop' ? 3.4 : 3.2, fh: 3.0, roof: 'flat', parapet: 0.9, cornice: R_FRAME, roofCol: 0xe8dcc6, frame: R_FRAME, cross: 0, winW: 1.0, winH: 2.1, shutter, base: 0.3, baseCol: 0xf3ecdd, balcony: !low && h % 2 === 0 ? { col: 0x6b4a32, flowers: R_GERANIUM } : undefined, flowers: undefined, chimney: false } };
   },
   altstadt(role, p, h) {
     // Altstadt Mitteleuropas: schmale, hohe Bürgerhäuser in kräftigem Putz, geschweifter oder Treppengiebel zur Straße,
