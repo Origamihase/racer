@@ -410,10 +410,12 @@ const helmet = (col) => (b, c, r, s) => {
   b.F.ball(c[0], c[1] + r * 0.12, c[2] - 0.02 * s, r * 1.14, col, { ws: 10, hs: 3, lat: [0.2, Math.PI / 2] });
   for (let i = -1; i <= 1; i++) b.G.box(c[0] + i * 0.08 * s, c[1] + r * 1.1, c[2] - 0.05 * s, 0.04 * s, 0.02 * s, 0.3 * s, PAL.frame);
 };
-const beanie = (col) => (b, c, r, s) => {
+// (rolle: der Umschlag schließt oben und unten an, für Gäste, neben denen man auf dem Platz steht)
+const beanie = (col, rolle = false) => (b, c, r, s) => {
   // Mütze und Umschlag sitzen über den Augen (Augenoberkante bei etwa 0,28 r)
   b.F.ball(c[0], c[1], c[2], r * 1.08, col, { ws: 9, hs: 3, lat: [0.3, Math.PI / 2], sy: 1.08 });
-  b.F.lathe(c[0], c[1] + r * 0.3, c[2], [[r * 1.1, 0], [r * 1.1, 0.07 * s]], mix(col, 0xffffff, 0.3), { seg: 9, top: false });
+  const rand = rolle && b.lod === 0 ? [[r, 0], [r * 1.12, 0.02 * s], [r * 1.1, 0.06 * s], [r * 0.86, 0.08 * s]] : [[r * 1.1, 0], [r * 1.1, 0.07 * s]];
+  b.F.lathe(c[0], c[1] + r * 0.3, c[2], rand, mix(col, 0xffffff, 0.3), { seg: 9, top: false });
   b.F.ball(c[0], c[1] + r * 1.2, c[2], 0.07 * s, PAL.frame, { ws: 5, hs: 3 });
 };
 /** Rote Zipfelmütze mit weißem Saum, der Zipfel fällt zur Seite (die Verkäufer auf dem Weihnachtsmarkt). */
@@ -619,9 +621,9 @@ const KINDS = {
 // außerhalb der Adventszeit niemand unter die Passanten mischt.
 const ADVENT = {
   adventwirt: { tints: [0x3f7d55, 0x8a4a3a, 0x3f5f8a], poses: ['stand', 'wave'], p: { statur: 1.12, skin: SKIN[1], hair: { style: 'bald', col: HAIR[4] }, pants: PANTS[2], hat: zipfelmuetze, hatH: 0.32, apron: true, lean: true } },
-  adventmann: { tints: [0x4f6f9a, 0x6b5a4a, 0x3f7d55, 0x5a5f69], poses: ['stand', 'tasse'], p: { statur: 1.12, skin: SKIN[0], hair: null, pants: PANTS[1], hat: beanie(0x3f7d55), hatH: 0.14, schal: PAL.red, becher: 0x3f6fa8 } },
-  adventfrau: { tints: [0xb5523b, 0x8f5f9a, 0xd9b36a, 0x4f7f8f], poses: ['stand', 'tasse'], p: { statur: 0.98, skin: SKIN[2], hair: { style: 'bob', col: HAIR[2] }, dress: true, shoe: SHOE[3], hat: beanie(PAL.red), hatH: 0.14, schal: 0xf6e3b8, becher: PAL.red } },
-  adventkind: { tints: [CLOTH[3], CLOTH[0], CLOTH[1], CLOTH[7]], poses: ['stand', 'wave'], p: { s: 0.66, skin: SKIN[0], hair: null, pants: PANTS[3], shoe: SHOE[2], hat: beanie(0x3f8fd0), hatH: 0.14, schal: PAL.red } },
+  adventmann: { tints: [0x4f6f9a, 0x6b5a4a, 0x3f7d55, 0x5a5f69], poses: ['stand', 'tasse'], p: { statur: 1.12, skin: SKIN[0], hair: null, pants: PANTS[1], hat: beanie(0x3f7d55, true), hatH: 0.14, schal: PAL.red, becher: 0x3f6fa8 } },
+  adventfrau: { tints: [0xb5523b, 0x8f5f9a, 0xd9b36a, 0x4f7f8f], poses: ['stand', 'tasse'], p: { statur: 0.98, skin: SKIN[2], hair: { style: 'bob', col: HAIR[2] }, dress: true, shoe: SHOE[3], hat: beanie(PAL.red, true), hatH: 0.14, schal: 0xf6e3b8, becher: PAL.red } },
+  adventkind: { tints: [CLOTH[3], CLOTH[0], CLOTH[1], CLOTH[7]], poses: ['stand', 'wave'], p: { s: 0.66, skin: SKIN[0], hair: null, pants: PANTS[3], shoe: SHOE[2], hat: beanie(0x3f8fd0, true), hatH: 0.14, schal: PAL.red } },
 };
 const SIGNS = { signHallo: 'f:hallo', signDanke: 'f:danke', signEhre: 'f:ehre', signLive: 'f:live' };
 
@@ -661,11 +663,11 @@ function makePerson(b, kind, poseName, o = {}) {
       const s = P.s;
       const { yK, yBr, R } = P.rumpf;
       const r = R.kragen[0];
-      bb.F.lathe(0, yK - 0.05 * s, 0, [[r * 1.15, 0], [r * 1.62, 0.045 * s], [r * 1.2, 0.1 * s]], K.p.schal, { seg: bb.lod === 0 ? 8 : 5, top: false });
-      bb.xf([0.055 * s, yK, r * 1.35], [-0.12, 0, 0.12], 1, () => bb.F.box(0, yBr - yK - 0.1 * s, 0, 0.085 * s, yK - yBr + 0.1 * s, 0.03 * s, K.p.schal, { skip: 'k' }));
+      bb.F.lathe(0, yK - 0.05 * s, 0, [[r * 0.95, 0], [r * 1.62, 0.045 * s], [r * 0.5, 0.11 * s]], K.p.schal, { seg: bb.lod === 0 ? 8 : 5, top: false });
+      bb.xf([0.055 * s, yK, r * 1.35], [-0.12, 0, 0.12], 1, () => bb.F.box(0, yBr - yK - 0.1 * s, 0, 0.085 * s, yK - yBr + 0.1 * s, 0.03 * s, K.p.schal));
     });
   }
-  if (poseName === 'tasse') extras.push((bb, P) => bb.F.lathe(P.hands[0][0], P.hands[0][1] - 0.02, P.hands[0][2] + 0.045, [[0.042, 0], [0.052, 0.12]], K.p.becher, { seg: 6 }));
+  if (poseName === 'tasse') extras.push((bb, P) => bb.F.lathe(P.hands[0][0], P.hands[0][1] - 0.02, P.hands[0][2] + 0.045, [[0.042, 0], [0.052, 0.12]], K.p.becher, { seg: 6, bottom: true }));
   if (K.p.vest) {
     extras.push((bb, P) => {
       const s = P.s;

@@ -93,6 +93,20 @@ for (const n of xmas) {
   }
 }
 
+// Gäste und Verkäufer aus 3,5 m rundum: Durch Schal, Mütze und Becher sieht man nicht hindurch. (Am Umschlag der Mütze und
+// hinter dem Schal waren es bis zu 2,6 % der Figur. Beim Verkäufer zählt die Schürze mit, deren Rückseite der Tresen verdeckt.)
+for (const n of city.people.list('advent')) {
+  const T = flaechen(city.people.geo(n));
+  const { h } = city.people.info(n);
+  let offen = 0;
+  for (const y of [0.9, 1.4, 2.6]) for (let grad = 3; grad < 360; grad += 30) {
+    const a = (grad * Math.PI) / 180;
+    const v = blick(T, [Math.sin(a) * 3.5, y, Math.cos(a) * 3.5], [0, h / 2, 0], 32, 220);
+    offen = Math.max(offen, v.hohl / v.flaeche);
+  }
+  ok(offen < (/^adventwirt/.test(n) ? 0.016 : 0.01), `${n}: bis zu ${(offen * 100).toFixed(1)} % durchsichtig`);
+}
+
 // --- 3. und 4. Jeder Platz -------------------------------------------------------------------------------------------
 const eigene = new Map();
 /** Dreiecke eines Bausteins, wie er im Plan steht, mit Hülle [x0, x1, y0, y1, z0, z1] je Dreieck. */
