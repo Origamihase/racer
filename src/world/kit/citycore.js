@@ -1040,8 +1040,8 @@ class Part {
       fx /= fl;
       fy /= fl;
       fz /= fl;
-      if (N && fx * N[ia] + fy * N[ia + 1] + fz * N[ia + 2] < 0) {
-        // Umlaufsinn nach den mitgegebenen Normalen richten (Röhren, Ringe)
+      if (N && !(o && o.umlauf) && fx * N[ia] + fy * N[ia + 1] + fz * N[ia + 2] < 0) {
+        // Umlaufsinn nach den mitgegebenen Normalen richten (Röhren, Ringe; umlauf: true, wenn er schon stimmt)
         const sw = ib;
         ib = ic;
         ic = sw;
