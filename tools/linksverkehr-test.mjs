@@ -552,6 +552,8 @@ await loadLandscape();
   const pos = (n) => G.places.findIndex((p) => p.name === n);
   let takte = 0;
   let wechsel = 0;
+  const naechste = new Map();
+  let kopfFalsch = '';
   for (const [von, nach] of [['Erlensee', 'London'], ['London', 'Paris']]) {
     const trip = new Trip({ start: G.places[pos(von)].node, place: pos(von) });
     trip.setTarget(pos(nach), false);
@@ -580,6 +582,14 @@ await loadLandscape();
       t = 0;
       const ins = nav.instruction();
       ui.setTurn(ins);
+      // (nebenbei auf derselben Fahrt: Die Überschrift der nächsten Gabelung nennt, was dort ist)
+      if (ins.next && ins.next.fork !== ins.fork) {
+        const { kind, name } = ins.next;
+        const kopf = ui.turnNext.firstChild.textContent;
+        const art = kind === 'ausfahrt' ? 'Ausfahrt' : /kreuz$/i.test(name) ? 'Kreuz' : kind === 'ende' ? 'Autobahnende' : 'Dreieck oder Verzweigung';
+        naechste.set(art, (naechste.get(art) || 0) + 1);
+        if (kopf !== (kind === 'ausfahrt' ? 'Nächste Ausfahrt' : 'Als Nächstes')) kopfFalsch ||= `„${kopf} ${name}“`;
+      }
       if (ins.turn !== 'exit' && ins.turn !== 'merge') continue;
       takte++;
       if (icon.mirror !== SPIEGEL.on && !falsch) falsch = `${ins.turn} „${ins.head}“ bei s = ${Math.round(trip.s)}: Pfeil ${icon.mirror ? 'gespiegelt' : 'rechtsverkehrt'}, Welt ${SPIEGEL.on ? 'links' : 'rechts'}`;
@@ -589,7 +599,11 @@ await loadLandscape();
   }
   SPIEGEL.on = false;
   ok(wechsel >= 2 && takte > 100, `HUD-Pfeil: nur ${wechsel} Seitenwechsel, ${takte} Takte mit Pfeil gefahren`);
-  console.log(`  HUD-Pfeil: ${takte} Takte mit Ausfahrt oder Einfädeln über den Ärmelkanal, ${wechsel} Seitenwechsel`);
+  // (Code-Audit 11 R55-X: Am Seligenstädter Dreieck stand „Nächstes Kreuz Seligenstädter Dreieck“, am Autobahnende
+  // „Nächste Ausfahrt Autobahnende“; OMI sagt dort „Als Nächstes: …“)
+  ok(!kopfFalsch, `HUD-Zeile der nächsten Gabelung: ${kopfFalsch}`);
+  ok(naechste.get('Ausfahrt') > 0 && naechste.get('Dreieck oder Verzweigung') > 0, `HUD-Zeile der nächsten Gabelung: nur ${[...naechste.keys()].join(', ')} gefahren`);
+  console.log(`  HUD-Pfeil: ${takte} Takte mit Ausfahrt oder Einfädeln über den Ärmelkanal, ${wechsel} Seitenwechsel; nächste Gabelung: ${[...naechste].map(([a, n]) => `${n} × ${a}`).join(', ')}`);
 }
 
 // --- 8. OMIs Stimme und ihr Untertitel im Linksverkehr -----------------------------------------------------------

@@ -463,7 +463,8 @@ export class UI {
     const next = nx ? nx.name : '';
     const nextDist = nx ? '· ' + nx.say : '';
     this.turnNext.classList.toggle('on', !!nx);
-    this.turnNext.firstChild.textContent = nx && nx.kind === 'kreuz' ? 'Nächstes Kreuz' : 'Nächste Ausfahrt';
+    // (die Überschrift in OMIs Worten, BOARD.exit: Ein Dreieck, eine Verzweigung und das Autobahnende sind keine Ausfahrt)
+    this.turnNext.firstChild.textContent = nx && nx.kind !== 'ausfahrt' ? 'Als Nächstes' : 'Nächste Ausfahrt';
     const nextNo = nx && nx.no ? String(nx.no) : '';
     if (this.turnNextNo.textContent !== nextNo) this.turnNextNo.textContent = nextNo;
     if (this.turnNextText.textContent !== next) this.turnNextText.textContent = next;
