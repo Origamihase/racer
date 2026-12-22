@@ -9,7 +9,7 @@
 // 2. Steht der Wagen still in der Bucht, steigt Mini Adam aus, stellt seine Kiste vor die erste Hütte und redet mit den
 //    Leuten am Stand. Einparken muss der Spieler selbst, der Wagen bremst nie von allein.
 // 3. Er bezahlt aus der Kasse des Streams (gags.js kaufe: Abrechnung, Stimmung, Hinweis am Rand), hält das Mitbringsel in
-//    die Kamera und steigt wieder ein. Zehn bis sechzehn Sekunden, je Durchfahrt einmal.
+//    die Kamera und steigt wieder ein. Neun bis sechzehn Sekunden, je Durchfahrt einmal.
 //
 // Bis dahin kaufte er still ein, wenn der Wagen neben dem Markt stehen blieb. Diese Käufe sind jetzt die Szene.
 //
