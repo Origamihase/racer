@@ -20,13 +20,13 @@ import { laFamilaOf } from '../world/xxl/lafamila.js';
  * ausruf: Der Lautsprecher ruft weit Meter oder sek Sekunden vor dem Hausmeister (was weiter ist), frühestens ab Sekunden
  * nach Streambeginn, und nur, wenn bis zu dessen Ruf noch luft Sekunden bleiben · ruf: Der Hausmeister ruft weit Meter oder
  * sek Sekunden, ehe der Wagen bei ihm ist (dann steht er bis zum letzten Wort gut sichtbar vor ihm), am Startort frühestens
- * start Sekunden nach dem Losfahren; redet gerade jemand (nach einer Folge mit Rubrik OMI), wartet er höchstens warten
- * Sekunden und bis vorbei Meter hinter sich · weg: so lange (s) sind die Frequenzen weg, foto: so viele Sekunden davor
- * entsteht das Selfie (das Rauschen deckt den Ruckler) · nach: so lange (s) nach einer Szene ist Ruhe · wieder: so lange
- * (s) löscht er danach nicht noch einmal, dann winkt er nur (nah: ab so vielen Metern) · funkloch: So lange (s) kommt
- * danach auch kein echtes · hupe: Hupen gilt ihm, solange er ruft und alle über ihn reden, sonst von vor Metern davor bis
- * [m, dazu s] dahinter · lohn: so viel Euro spendet jemand dafür · frage: in anderen Orten der erste nach erst Sekunden,
- * dann alle pause Sekunden; rest: nur, wenn der Wagen noch so viele Sekunden im Ort ist; takt: von Zeile zu Zeile.
+ * start Sekunden nach dem Losfahren; redet gerade jemand, wartet er höchstens warten Sekunden und bis vorbei Meter hinter
+ * sich · weg: so lange (s) sind die Frequenzen weg, foto: so viele Sekunden davor entsteht das Selfie (das Rauschen deckt
+ * den Ruckler) · nach: so lange (s) nach einer Szene ist Ruhe · wieder: so lange (s) löscht er danach nicht noch einmal,
+ * dann winkt er nur (nah: ab so vielen Metern) · funkloch: So lange (s) kommt danach auch kein echtes · hupe: Hupen gilt
+ * ihm, solange er ruft und alle über ihn reden, sonst von vor Metern davor bis [m, dazu s] dahinter · lohn: so viel Euro
+ * spendet jemand dafür · frage: in anderen Orten der erste nach erst Sekunden, dann alle pause Sekunden; rest: nur, wenn
+ * der Wagen noch so viele Sekunden im Ort ist; takt: von Zeile zu Zeile.
  */
 export const FAMILA = {
   ausruf: { weit: 120, sek: 10, ab: 12, luft: 4 },
@@ -184,16 +184,23 @@ export class LaFamila {
   }
 
   /**
-   * Der letzte Satz einer Folge BrunnenTV am Brunnen neben ihm (parts/ziel.js, an Stelle von OMIs Satz): „Sofort die Kamera
-   * aus!“ Er steht dann ein paar Meter vor dem Wagen und ist gleich zu sehen. Käme er erst nach der Folge, spräche OMI noch,
-   * und der Wagen wäre an ihm vorbei. true: Er kommt.
+   * Hält der Wagen ein paar Meter vor ihm, und war er noch nicht dran (sek: auch in so vielen Sekunden nicht)? Dann gehört ihm
+   * der letzte Satz einer Folge BrunnenTV (nachRuf), und sie hat keine Rubrik, denn die bräuchte OMIs Satz (parts/ziel.js).
+   */
+  dran(sek = 0) {
+    const B = this.besuch;
+    if (B?.stand !== 'offen' || this.g.t + sek < this.frei) return false;
+    const d = this.bis(B);
+    return d >= 4 && d <= FAMILA.nah;
+  }
+
+  /**
+   * Der letzte Satz der Folge an Stelle von OMIs Satz: „Sofort die Kamera aus!“ Er ist gleich danach zu sehen. Käme er erst
+   * nach der Folge, spräche OMI noch, und der Wagen wäre an ihm vorbei. true: Er kommt.
    */
   nachRuf() {
-    const B = this.besuch;
-    if (!B || B.stand !== 'offen' || this.g.t < this.frei) return false;
-    const d = this.bis(B);
-    if (d < 4 || d > FAMILA.nah) return false;
-    this.ruft(B, FAMILA.ruf.warten);
+    if (!this.dran()) return false;
+    this.ruft(this.besuch, FAMILA.ruf.warten);
     return true;
   }
 
