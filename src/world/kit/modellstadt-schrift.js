@@ -265,7 +265,7 @@ const zugseite = (ctx, w, h) => {
   ctx.fillStyle = WEISS;
   mitte(ctx, 'SkylineTV-LIVE-Hochbahn', w / 2, h * 0.53, h * 0.72, w * 0.94);
 };
-/** Zugziel vorn und an der Seite, in Leuchtschrift. */
+/** Zugziel in einem Fenster jeder Seite, in Leuchtschrift. */
 const zugziel = (ctx, w, h) => {
   ctx.fillStyle = TINTE;
   ctx.fillRect(-4, -4, w + 8, h + 8);

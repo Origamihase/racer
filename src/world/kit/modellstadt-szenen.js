@@ -240,9 +240,6 @@ function gussast(b, w, h, col, teile) {
       F.box(x, y, 0, 0.7, 1.5, 0.5, col);
       F.box(x, y + 1.5, 0, 0.9, 0.2, 0.7, col);
     } else {
-      const pts = [[x - 0.8, y]];
-      for (let i = 0; i < 4; i++) pts.push([x - 0.8 + (i + 1) * 0.4, y + i * 0.35], [x - 0.8 + (i + 1) * 0.4, y + (i + 1) * 0.35]);
-      pts.push([x - 0.8, y + 1.4]);
       F.extrude([[x - 0.8, y], [x + 0.8, y], [x + 0.8, y + 1.4], [x + 0.4, y + 1.4], [x + 0.4, y + 1.05], [x, y + 1.05], [x, y + 0.7], [x - 0.4, y + 0.7], [x - 0.4, y + 0.35], [x - 0.8, y + 0.35]], -0.3, 0.3, col);
     }
     // Angüsse: zum nächsten Stab nach unten und oben
@@ -306,7 +303,7 @@ function rohbau(b, folge, farbe) {
   b.xf([0, y1 + rh, -W / 2], [neig, 0, 0], 1, () => {
     const reihen = nah ? 7 : 1;
     const l = L * 0.72;
-    for (let i = 0; i < reihen; i++) F.box(-0.7, 0.02 - (nah ? 0 : 0), L - ((i + 0.5) / reihen) * l, W - 1.2, 0.1 + (i % 2) * 0.03, l / reihen + 0.06, PAL.roof[0], { k: 1 - (i % 2) * 0.05 });
+    for (let i = 0; i < reihen; i++) F.box(-0.7, 0.02, L - ((i + 0.5) / reihen) * l, W - 1.2, 0.1 + (i % 2) * 0.03, l / reihen + 0.06, PAL.roof[0], { k: 1 - (i % 2) * 0.05 });
   });
   return y1 + rh + 0.2;
 }
@@ -490,7 +487,7 @@ function studio(b) {
     // die Böden: Holz unten, Teppich oben
     F.quad([-W / 2, S + 0.012, 0], [W / 2, S + 0.012, 0], [W / 2, S + 0.012, -D], [-W / 2, S + 0.012, -D], HOLZ);
     F.quad([-W / 2, H + S + 0.012, 0], [W / 2, H + S + 0.012, 0], [W / 2, H + S + 0.012, -D], [-W / 2, H + S + 0.012, -D], mix(PAL.red, PAL.walnut, 0.35));
-    // unten: Schreibtisch mit zwei Bildschirmen und Mikrofon, dahinter der Stuhl, links und rechts Leuchten, Sofa in Gelb
+    // unten: Schreibtisch mit zwei Bildschirmen und Mikrofon, dahinter der Stuhl, links und rechts Leuchten, ein grünes Sofa
     b.at(-1.0, S, -2.5, 0, () => {
       F.rbox(0, 0.86, 0, 3.7, 0.12, 1.25, 0.1, PAL.walnut, { seg: 2, bottom: true });
       for (const s of [-1, 1]) F.box(s * 1.6, 0, 0, 0.12, 0.86, 1.05, PAL.darkMetal, { skip: 'tb' });
@@ -682,12 +679,10 @@ function wurstauto(b) {
   const lack = PAL.signYellow;
   F.rbox(0, 0.42, 0, 4.5, 0.78, 1.86, 0.4, lack, { seg: 3, bottom: true });
   // Kabine
-  b.at(0, 0, 0, 0, () => {
-    F.extrude([[-1.75, 1.2], [1.0, 1.2], [0.45, 1.92], [-1.6, 1.92]], -0.8, 0.8, lack);
-    G.extrude([[-1.55, 1.24], [0.86, 1.24], [0.4, 1.82], [-1.48, 1.82]], -0.815, 0.815, PAL.glassDark, { sides: false });
-    for (const s of [-1, 1]) F.box(-0.45, 1.2, s * 0.8, 0.12, 0.7, 0.06, lack, { skip: 'tb' });
-    G.quad([1.02, 1.24, 0.72], [1.02, 1.24, -0.72], [0.5, 1.86, -0.68], [0.5, 1.86, 0.68], PAL.glassDark);
-  });
+  F.extrude([[-1.75, 1.2], [1.0, 1.2], [0.45, 1.92], [-1.6, 1.92]], -0.8, 0.8, lack);
+  G.extrude([[-1.55, 1.24], [0.86, 1.24], [0.4, 1.82], [-1.48, 1.82]], -0.815, 0.815, PAL.glassDark, { sides: false });
+  for (const s of [-1, 1]) F.box(-0.45, 1.2, s * 0.8, 0.12, 0.7, 0.06, lack, { skip: 'tb' });
+  G.quad([1.02, 1.24, 0.72], [1.02, 1.24, -0.72], [0.5, 1.86, -0.68], [0.5, 1.86, 0.68], PAL.glassDark);
   for (const x of [-1.4, 1.42]) for (const s of [-1, 1]) {
     b.xf([x, 0.42, s * 0.86], [Math.PI / 2, 0, 0], 1, () => {
       F.cyl(0, -0.13, 0, 0.42, 0.42, 0.26, CITY.ink, { seg: nah ? 14 : 8, bottom: true });
@@ -843,7 +838,8 @@ function laden(b, w, o, nische) {
 }
 /** Brotlaib, um ry gedreht. */
 const brot = (b, x, y, z, l, col, ry = 0) => b.at(x, y, z, ry, () => b.F.ball(0, l * 0.3, 0, l * 0.36, col, { ws: b.lod ? 6 : 10, hs: b.lod ? 3 : 6, sx: 1.4, sy: 0.72, k: 1.35 }));
-// „Klingt so …“: die freundliche Bäckerei (https://youtu.be/sczCF5oOubM?t=6517); ihre Brezel lächelt
+// Das Gegenteil von „Oh Gott, was ist das für eine unfreundliche Bäckerei?“ (Berlin 21.01.2017,
+// https://youtu.be/sczCF5oOubM?t=6517): die freundliche, sogar ihre Brezel lächelt
 function baeckerei(b) {
   const { F } = b;
   const nah = !b.lod;
@@ -1336,7 +1332,7 @@ function anbau(b) {
   b.at(kx, 0.8 + KH, kz, -0.42, () => {
     F.box(0, 0, 0, 1.7, 0.5, 1.7, PAL.darkMetal);
     F.rbox(1.35, -1.7, 0.2, 1.2, 1.6, 1.3, 0.15, PAL.chalk, { seg: 2, bottom: true });
-    b.at(0, 0, 0, 0, () => b.G.rect(1.35, -1.2, 0.87, 0.9, 0.7, PAL.glassDark, { licht: true }));
+    b.G.rect(1.35, -1.2, 0.87, 0.9, 0.7, PAL.glassDark, { licht: true });
     // Ausleger (nach +x) und Gegenausleger
     for (const [y, z] of [[0.5, -0.45], [0.5, 0.45], [1.5, 0]]) F.box(6.2, y, z, 23.4, 0.13, 0.13, gelb);
     const m = nah ? 18 : 8;
