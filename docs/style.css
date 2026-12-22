@@ -230,10 +230,11 @@ body { font-family: var(--font); color: var(--text); user-select: none; -webkit-
 .sub-bar.eng .sub-words { font-size: 0.9em; }
 .sub-bar.enger { padding-block: 4px; }
 .sub-bar.enger .sub-words { font-size: 0.8em; }
-/* hochkant bis 900 px (sicht.js schmal, aber nicht kompakt): Reicht auch die kleinste Stufe nicht, fällt wie im
-   kompakten Format die Kopfzeile weg (wer spricht, zeigt das Zeichen; der Spender steht im Chat) – in der Schrift der CI
-   (DejaVu Sans) reichte die längste Sprachdurchsage in 481 × 854 sonst 15 px in die freie Sicht (Code-Audit 11, R8) */
-@media (max-width: 900px) and (orientation: portrait) { .sub-bar.enger .sub-label { display: none; } }
+/* bis 900 px breit, hochkant und quer (sicht.js schmal, aber nicht kompakt): Reicht auch die kleinste Stufe nicht, fällt
+   wie im kompakten Format die Kopfzeile weg (wer spricht, zeigt das Zeichen; der Spender steht im Chat) – in der Schrift
+   der CI (DejaVu Sans) reichte die längste Sprachdurchsage in 481 × 854 sonst 15 px in die freie Sicht (Code-Audit 11,
+   R8), ebenso in Fenstern von 722 bis 850 × 600 (R55-G); in 700 × 600 bleiben vier Zeilen, etwas enger gesetzt */
+@media (max-width: 900px) { .sub-bar.enger .sub-label { display: none; } .sub-bar.enger .sub-words { line-height: 1.25; } }
 .sub-sign { display: none; flex: none; width: 34px; height: 34px; border-radius: 50%; align-items: center; justify-content: center; font-size: 19px; line-height: 1; }
 .sub-nomi > .nomi-eyes, .sub-studio > .studio-icon, .sub-durchsage > .durchsage-icon, .sub-megafon > .megafon-icon, .sub-adam > .adam-icon, .sub-navi > .navi-icon, .sub-quelle > .quelle-icon { display: inline-flex; }
 .quelle-icon { background: radial-gradient(circle at 35% 30%, #2f8fd6, #06233d 70%); }
