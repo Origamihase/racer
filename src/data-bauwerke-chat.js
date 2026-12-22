@@ -1,0 +1,74 @@
+// Der Chat sieht, was Mini Adam sieht (22.12.2026): Kommt am Brunnenplatz ein Bauwerk ins Bild, für das der Ort bekannt ist
+// (world/kit/ortsbild-bauwerke.js und ortsbild-kirchen.js), fällt jemandem dazu etwas aus SkylineTV LIVE ein. Der Eigentümer
+// am selben Tag: „Jede Stadt sollte markante Orte bekommen und einen eigenen Brunnen.“
+//
+// Diese Zeilen kommen nur, solange das Bauwerk zu sehen ist (game/parts/ereignisse.js ortChat, BAUWERK_NAH), darum darf in
+// jeder „hier“ stehen. An mehreren dieser Bauwerke war Adam nie, dann erinnert die Zeile an etwas Verwandtes: an die Miniatur
+// vom Riesenstuhl, den Fernseher, der auf dem Kopf stand, oder den Bus namens Columbus. In „…“ steht nur, was im Stream
+// wirklich so gesagt wurde, und Adam nur dabei, wo er es war. Hinter jeder Zeile die Quelle: YouTube-Kennung mit Zeitpunkt
+// oder eine Seite im SkylineTV-Wiki; Angaben zum Bauwerk selbst belegt plan/ORTE.md.
+//
+// Schlüssel: places[].key (map/data.js), wie in data-orte-chat.js.
+export const BAUWERK_CHAT = {
+  Birx: [
+    'Martin-Luther-Kirche! Luther laut Stream 2017: „Er hämmerte seine Prothesen an die Wand“ 🔨😂', // raFqj8-ygZ0 3:08:07
+  ],
+  Bispingen: [
+    'Verkehrt herum! Adam 2018 zu so einem Fernseher: „Könnt ihr das nicht wenigstens drehen?“ 🙃', // 6d8w-vcrk18 1:30:57
+    'Kopfüber wie der Fernseher in Wolfsburg. Lesen konnte man den laut Adam nur im Handstand 🤸🙃', // 6d8w-vcrk18 1:31:58
+  ],
+  Buxtehude: [
+    'Hier bellen die Hunde mit dem Schwanz! Kommt von den Kirchenglocken, lernte Adam 2017 🔔🐕', // xiTq20NvYaM 31:59
+    'Oben auf dem Turm von St. Petri sitzt ein Drache. IceDrache, bist du das? 🐉', // Wiki IceDragon (Sprachstudio)
+  ],
+  Dassow: [
+    'St. Nikolai, das Haus vom Nikolaus! Adam 2026 dazu: „Boah, da gibt\'s keine Lösung für“ ✏️🏠', // CP-taJM775s 17:44
+  ],
+  Eschborn: [
+    'Da steht der große Bruder! In klein bekam Adam so einen 2026 geschenkt, für Mini Adam 🪑❤️', // im9BUIO-bAs 17:03 bis 17:16
+    'Den Stuhl gab\'s 2026 auch in klein. Adam: „Nennt man das schon Fehlproduktion?“ 🪑😂', // im9BUIO-bAs 16:52
+  ],
+  Greifswald: [
+    'Auf dem Dom St. Nikolai hingen 2018 Antennen fürs Freifunk-WLAN. Empfang von oben 📡⛪', // aNI0JC6-m9M 1:23:17
+    'Eine Antenne auf dem Dom störte mal die Amateurfunker. Freifunk hat es 2018 live gebeichtet 📡', // aNI0JC6-m9M 1:26:05
+    'Am Dom lief Adam 2018 im Regen vorbei. Hier begrüßt die Uni ihre Erstsemester ⛪🎓', // aNI0JC6-m9M 59:41 bis 1:00:30
+  ],
+  'Key West': [
+    '90 Meilen bis Kuba! Adam 2024: YouTube könnte man glatt erzählen, wir hätten dort gestreamt 🌴😂', // ci4FQHyDId4 24:40
+  ],
+  Kissimmee: [
+    'Eine Stufenpyramide in Florida! Adam 2024: „Ich fühle mich von Pyramiden magisch angezogen“ 🧲', // --P9hE3NgmM 9:17
+    '„Filmfehler, das müsste schon längst umstürzen, aber tut\'s nicht“, Adam 2026 zum Steinturm 🧱😂', // HZXryfBKSO8 14:35
+  ],
+  Königsbrunn: [
+    'Ein Riesenglobus! Adam beim Karneval 2023: „Du hast einen sehr schönen Globus auf dem Kopf“ 🌍', // pCal9GzbbYg 16:46
+    '„Diese riesen Weltkugel da oben, ist das nicht geil?“ Adam 2024, passt hier genauso 🌍', // hTPANuVQmSE 0:24
+  ],
+  Lampertheim: [
+    'Der Kölner Dom! Ach nee. Den gab\'s im Stream auch schon in Düsseldorf, Hamburg und Marburg ⛪😂', // mfL9SKugyqo 1:18:11, Ki-YHZHriUw 1:25, FrbtZZxtuB4 9:46
+    'Ein Dom ohne Riesenrad? In Hamburg stand eins, und Adam durfte es 2025 sogar steuern 🎡⛪', // pgo5rmDcsbI 10:40
+  ],
+  Malente: [
+    '147 Stufen! In Gifhorn ging es 2017 nur „zwei Stufen hoch, um zwei Stufen wieder runter“ 🥾😂', // XsAC2aZgJEk 45:50
+    'Ein Turm nur für die Aussicht! Auf so einen stieg Adam 2026 auch in Torfhaus 🔭🌲', // Wiki 10.02.2026
+  ],
+  'Santo Domingo Este': [
+    'Ein Leuchtturm für Kolumbus! In Stavanger hieß 2023 ein Bus Columbus, und der fuhr von allein 🚌', // XRwjv__9TuI 1:57:14 bis 1:57:37
+  ],
+  Slubice: [
+    'Adam: „Soweit ich das jetzt richtig auf Wikipedia gelesen habe, gibt es keine Einhörner“ 🦄', // wRWwTjtKUaw 13:45
+    'Das Wikipedia-Denkmal! 2018 stand SkylineTV in der englischen, im Artikel zu einem Song 📚😎', // K-63iuFbHcc 16:53
+    'Und das Denkmal fürs SkylineTV-Wiki? Das hat eine eigene Seite über Sprünge in Pappkartons 📦📚', // Wiki „Pappkarton-Sprünge“
+  ],
+  Stavanger: [
+    'Bitte stecken lassen! Solange die Schwerter im Fels sind, bleibt Skandinavien friedlich ⚔️🕊️', // XRwjv__9TuI 1:59:37
+    'Neben den Schwertern gibt\'s jedes Jahr ein Wikingerfest. Hat Adam 2023 vom Guide gelernt ⚔️🛶', // XRwjv__9TuI 2:00:31
+  ],
+  Wüstenrot: [
+    'Eine Burg! In Hameln kaufte Adam 2025 ein Schwert und hieß dann „Adam Lord von Wolke“ 🏰⚔️', // t0DozIeITSU 15:36 bis 16:46
+  ],
+  Zgorzelec: [
+    'Kulturhaus! Adam über verschiedene Kulturen: „Du kommst aus Bayern, ich stream in Full HD“ 😂', // 9gUbPeF9DaI 3:16:35
+    '„Kultur im Stream aus Genf: Fehlanzeige“, hieß es 2019. Zgorzelec hat ein ganzes Haus voll 🏛️', // lWgjPuVdPhs 3:58
+  ],
+};
