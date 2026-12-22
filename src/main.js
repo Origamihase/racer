@@ -903,6 +903,9 @@ function bookRun(o) {
 function finishRun() {
   const o = game.over;
   const { newRecord } = bookRun(o);
+  // das HUD bleibt im Ausklang ('ending') stehen, das Guthaben aber beim Stand nach dem Ende: gebucht, wie der Abspann es
+  // gleich nennt – samt dem, was end() noch abgebucht hat (Code-Audit 11 R57-A1)
+  ui.konto(save.wallet);
   if (newRecord) adamMood('proud');
   // zur Route des Streams der gefahrene Weg des Navis (Kartenpunkte, ausgedünnt) und der Startort, für die Karte im
   // Abspann

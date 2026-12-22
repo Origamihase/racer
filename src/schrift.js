@@ -10,13 +10,17 @@
 const SCHRIFT = new Set();
 let schriftAn = false;
 
-function spiegelLeinwand(src, zellen) {
-  const c = document.createElement('canvas');
-  c.width = src.width;
-  c.height = src.height;
+// (alt: die Leinwand einer früheren Kopie, sie wird wieder benutzt)
+function spiegelLeinwand(src, zellen, alt) {
+  const c = alt && alt !== src ? alt : document.createElement('canvas');
+  if (c !== alt) {
+    c.width = src.width;
+    c.height = src.height;
+  }
   const ctx = c.getContext('2d');
   if (!ctx) return src;
   const felder = zellen || [[0, 0, src.width, src.height]];
+  if (c === alt) ctx.clearRect(0, 0, src.width, src.height);
   ctx.drawImage(src, 0, 0);
   for (const [x, y, w, h] of felder) {
     const x0 = Math.max(0, Math.floor(x));
@@ -38,11 +42,15 @@ function spiegelLeinwand(src, zellen) {
 }
 
 function zeige(e, on) {
-  if (on && !e.mir) e.mir = spiegelLeinwand(e.orig, e.zellen);
+  if (on && !e.mir) {
+    e.mir = spiegelLeinwand(e.orig, e.zellen, e.alt);
+    e.alt = null;
+  }
   const img = on ? e.mir : e.orig;
   if (e.tex.image === img) return;
   e.tex.image = img;
   e.tex.needsUpdate = true;
+  for (const b of e.blicke) b.needsUpdate = true;
 }
 
 /**
@@ -52,7 +60,7 @@ function zeige(e, on) {
  */
 export function schriftTextur(tex, zellen = null) {
   if (!tex || !tex.image || typeof document === 'undefined') return tex;
-  const e = { tex, orig: tex.image, mir: null, zellen };
+  const e = { tex, orig: tex.image, mir: null, alt: null, zellen, blicke: [] };
   SCHRIFT.add(e);
   tex.addEventListener('dispose', () => SCHRIFT.delete(e));
   if (schriftAn) zeige(e, true);
@@ -68,10 +76,27 @@ export function schriftTextur(tex, zellen = null) {
 export function schriftNeu(tex) {
   for (const e of SCHRIFT) {
     if (e.tex !== tex) continue;
+    if (e.mir) e.alt = e.mir;
     e.mir = null;
     zeige(e, schriftAn);
+    for (const b of e.blicke) b.needsUpdate = true;
   }
   tex.needsUpdate = true;
+}
+
+/**
+ * Blick auf ein Feld [x, y, w, h] (Pixel) der angemeldeten Textur tex: eine Textur mit eigenem Ausschnitt, die sich
+ * die Leinwand mit ihr teilt – auf der Grafikkarte ist es eine (die Aufschriften der Fahrzeuge, models/aufschriften.js).
+ * Beim Umschalten in den Linksverkehr lädt sie mit neu hoch. Ein neuer Blick lädt die ganze Leinwand noch einmal hoch,
+ * sobald sie schon auf der Karte liegt: alle vor dem ersten Bild anlegen.
+ */
+export function schriftBlick(tex, [x, y, w, h]) {
+  const b = tex.clone();
+  const { width: W, height: H } = tex.image;
+  b.repeat.set(w / W, h / H);
+  b.offset.set(x / W, 1 - (y + h) / H);
+  for (const e of SCHRIFT) if (e.tex === tex) e.blicke.push(b);
+  return b;
 }
 
 /** Alle angemeldeten Schriften umschalten (main.js beim Wechsel der Spiegelung, in der Abblende der Überfahrt). */

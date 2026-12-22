@@ -362,5 +362,38 @@ const ctl = (o = {}) => ({ steer: 0, steerKey: 0, steerLog: [], analog: 0, throt
   ok(c.cruiseSet === null && c.kmh < v25 - 1, `Tempomat bei 25 km/h: hält nicht (gesetzt ${c.cruiseSet}), rollt aus (${f1(v25)} → ${f1(c.kmh)} km/h)`);
 }
 
+// --- Fällt das Tempo ohne Bremse unter 30 km/h, hält der Tempomat nichts mehr (Code-Audit 11 R56-R1, 20.12.2026):
+// Mit Tempomat 130 auf ein stehendes Stauende aufgefahren, stand der Wagen (Player.collide: höchstens das Tempo des
+// Vordermanns minus 4 m/s), und der Tempomat fuhr ihn ohne Pedal wieder auf 130 – nach 6 s 34 km/h, gleich wieder in
+// den Wagen davor. Jede Art Zusammenstoß, auf einen stehenden und einen langsamen Wagen: Danach wird der Wagen ohne
+// Pedal nie schneller, und das Schild „Tempomat“ geht weg, sobald er unter 30 km/h ist
+{
+  const zeilen = [];
+  for (const [art, vorn] of [['Auffahren', 0], ['Auffahren', 15], ['seitlich', 0], ['von hinten', 0]]) {
+    const p = car({}, { cruise: true });
+    p.speed = 120 * KMH;
+    for (let i = 0; i < 30; i++) p.update(1 / 60, ctl({ throttle: 1 }), {});
+    for (let i = 0; i < 60; i++) p.update(1 / 60, ctl(), {});
+    const gesetzt = p.cruiseSet;
+    const c = { s: p.s + 4.7, x: 0, len: 4.5, speed: vorn * KMH, oncoming: false };
+    const ev = art === 'Auffahren' ? { car: c, lonOverlap: 0.4, latOverlap: 1.6, ds: 4.6, dx: 0, headOn: false } : art === 'seitlich' ? { car: c, lonOverlap: 3, latOverlap: 0.3, ds: 1, dx: 1, headOn: false } : { car: { ...c, s: p.s - 4.7, speed: 140 * KMH }, lonOverlap: 0.4, latOverlap: 1.6, ds: -4.6, dx: 0, headOn: false };
+    p.collide(ev, true);
+    // (das Tempo des Stoßes selbst zählt nicht: danach nur noch, was der Tempomat tut)
+    const v0 = p.kmh;
+    let max = v0;
+    let schild = false;
+    for (let i = 0; i < 6 * 60; i++) {
+      p.update(1 / 60, ctl(), {});
+      max = Math.max(max, p.kmh);
+      if (p.kmh < 30 - 3 && p.cruiseSet !== null) schild = true;
+    }
+    zeilen.push(`${art} auf ${vorn} km/h: ${f1(v0)} → höchstens ${f1(max)}`);
+    ok(gesetzt !== null, `${art}: Tempomat war vor dem Stoß nicht gesetzt`);
+    if (v0 < 27) ok(max <= v0 + 0.3 && p.cruiseSet === null && !schild, `${art} auf einen Wagen mit ${vorn} km/h, Tempomat ${f1(gesetzt / KMH)}: danach ${f1(v0)} km/h, ohne Pedal bis ${f1(max)} km/h, Tempomat ${p.cruiseSet === null ? 'aus' : f1(p.cruiseSet / KMH)}`);
+    else ok(p.cruiseSet !== null && Math.abs(p.kmh - gesetzt / KMH) < 3, `${art} bei ${f1(v0)} km/h: Tempomat hält weiter (${f1(p.kmh)} km/h)`);
+  }
+  console.log(`  Tempomat nach einem Zusammenstoß: ${zeilen.join(' · ')}`);
+}
+
 console.log(`${checks - fails} von ${checks} Prüfungen bestanden.`);
 if (fails) process.exit(1);

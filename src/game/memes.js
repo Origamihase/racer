@@ -653,7 +653,8 @@ export class Memes {
   radSpende(name, amount, list) {
     const g = this.g;
     g.donate(name, amount, 'das Glücksrad', { line: fillTemplate(GLUECKSRAD.james, { name, betrag: fmtCent(amount) }) });
-    // („Bitte nicht Siegen“ nur, wenn Siegen auf dem Rad steht)
+    // („Bitte nicht Siegen“ nur, wenn Siegen auf dem Rad steht; zwei verschiedene Sätze: Code-Audit 11 R55-Z3 – aus fünf
+    // zweimal gewürfelt, schrieben zwei Zuschauer in jedem fünften Rad dasselbe kurz nacheinander)
     const pool = list.some((t) => t.special === 'siegen') ? [...GLUECKSRAD.chat, GLUECKSRAD.siegen] : GLUECKSRAD.chat.slice();
     for (let i = 0; i < 2; i++) {
       const text = pool.splice(Math.floor(this.rnd() * pool.length), 1)[0];

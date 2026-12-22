@@ -11,6 +11,8 @@
 //   fahrzeugbau – Farbe, Kennzeichen und Kennungen eines neu gebauten Fahrzeugs des Verkehrs (auch des Gegenverkehrs)
 //   gegenverkehr – Gegenverkehr abseits der Autobahn: Art, Tempo und Abstand (world/xxl/gegenverkehr.js; bis zum
 //                  16.12.2026 eine eigene Folge mulberry32(1121), nie neu gesät: Audit 8, Befund W3)
+//   beschriftung – welche Aufschrift ein Fahrzeug trägt: Plane, Heck, Tafel, Aufkleber, Kennzeichen (models/vehicles.js
+//                  neuBeschriften, seit dem 22.12.2026)
 // Eigen waren schon vorher der Chat (chatRnd) und die Saaten von Gags, Memes, Stammgästen und Co. Was noch aus
 // Math.random zieht: die Wirtschaft (Gebote), die Ereignisse des Streams und der Bau der Welt (mit ohneWurf und den
 // Zählern abgeschirmt); sie folgen als eigene Bereiche, Schritt für Schritt. Zwei Würfe beim Laden der Seite bleiben
@@ -55,6 +57,8 @@ export function zufall(bereich) {
   };
   q = {
     bereich,
+    /** Wie oft die Folge schon von vorn begann (stapel: dann ist auch der Stapel wieder neu). */
+    saat: 0,
     random,
     rand: (a = 0, b = 1) => a + random() * (b - a),
     randInt: (a, b) => Math.floor(a + random() * (b + 1 - a)),
@@ -63,10 +67,59 @@ export function zufall(bereich) {
     /** Die Folge beginnt beim nächsten Wurf von vorn (aus dem aktuellen Keim). */
     neu() {
       r = null;
+      q.saat++;
     },
   };
   quellen.set(bereich, q);
   return q;
+}
+
+/**
+ * Ein Stapel aus liste, gemischt aus dem Bereich q: Jeder Eintrag kommt einmal dran, bevor sich einer wiederholt, danach
+ * kommt alles Verbrauchte neu gemischt unter das, was noch liegt. Liefert eine Funktion: ziehen(passt) gibt den nächsten
+ * Eintrag, für den passt(eintrag) gilt (was nicht passt, bleibt liegen), oder null, wenn keiner in der Liste passt. Nie
+ * kommt zweimal derselbe hintereinander, außer es passt nur einer. Beginnt der Bereich von vorn (zufallKeim), beginnt
+ * auch der Stapel neu.
+ */
+export function stapel(q, liste) {
+  let rest = [];
+  let saat = -1;
+  let zuletzt = -1;
+  const nachlegen = () => {
+    const neu = liste.map((_, i) => i).filter((i) => !rest.includes(i));
+    for (let i = neu.length - 1; i > 0; i--) {
+      const j = q.randInt(0, i);
+      [neu[i], neu[j]] = [neu[j], neu[i]];
+    }
+    rest = [...neu, ...rest];
+  };
+  // Die oberste Karte, die passt. Die zuletzt gezogene liegt nur gleich nach dem Nachlegen wieder im Stapel und ist dann
+  // erst an der Reihe, wenn keine andere passt. (Codex, 22.12.2026: Früher tauschte das Mischen nur die oberste Karte.
+  // Passte sie nicht, konnte die nächste passende wieder die zuletzt gezogene sein.)
+  const suche = (passt) => {
+    let doppelt = -1;
+    for (let i = rest.length - 1; i >= 0; i--) {
+      if (passt && !passt(liste[rest[i]])) continue;
+      if (rest[i] !== zuletzt) return i;
+      doppelt = i;
+    }
+    return doppelt;
+  };
+  return (passt = null) => {
+    if (saat !== q.saat) {
+      saat = q.saat;
+      rest = [];
+      zuletzt = -1;
+    }
+    let i = suche(passt);
+    if (i < 0) {
+      nachlegen();
+      i = suche(passt);
+      if (i < 0) return null;
+    }
+    [zuletzt] = rest.splice(i, 1);
+    return liste[zuletzt];
+  };
 }
 
 /** f() mit der Folge eines Bereichs als Math.random (für Code, der Math.random selbst aufruft, etwa der Bau eines Fahrzeugs). */

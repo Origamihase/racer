@@ -26,6 +26,9 @@ function tex(c, { repeat = false, srgb = true, aniso = true } = {}) {
   return t;
 }
 
+/** Eine Leinwand als Textur (Farben, geglättet wie alle hier): für Zeichnungen, die in eigenen Dateien stehen. */
+export const leinwandTextur = (c) => tex(c);
+
 function noiseFill(ctx, w, h, base, amount, seed = 1, size = 1) {
   const rnd = mulberry32(seed);
   const img = ctx.getImageData(0, 0, w, h);
@@ -328,7 +331,14 @@ export function plateTexture(text, fremd = false) {
   const key = (fremd ? 'w:' : 't:') + text;
   if (plateCache.has(key)) return plateCache.get(key);
   const c = canvas(256, 56);
-  const ctx = c.getContext('2d');
+  zeichneKennzeichen(c.getContext('2d'), text);
+  const t = fremd ? schriftTextur(tex(c)) : tex(c);
+  plateCache.set(key, t);
+  return t;
+}
+
+/** Ein Kennzeichen (256 × 56) auf ctx zeichnen: hier und auf dem gemeinsamen Blatt der Fahrzeuge (models/aufschriften.js). */
+export function zeichneKennzeichen(ctx, text) {
   ctx.fillStyle = '#f5f5f0';
   ctx.fillRect(0, 0, 256, 56);
   ctx.strokeStyle = '#111';
@@ -347,14 +357,13 @@ export function plateTexture(text, fremd = false) {
   ctx.fillStyle = '#fff';
   ctx.font = 'bold 15px Arial';
   ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
   ctx.fillText('D', 16, 47);
   ctx.fillStyle = '#111';
   ctx.font = 'bold 38px "DIN Alternate", "Arial Narrow", Arial, sans-serif';
   ctx.textBaseline = 'middle';
-  ctx.fillText(text, 142, 30);
-  const t = fremd ? schriftTextur(tex(c)) : tex(c);
-  plateCache.set(key, t);
-  return t;
+  // (breite Texte enger: zwischen dem blauen Streifen und dem Rand sind 214 px Platz)
+  ctx.fillText(text, 142, 30, 214);
 }
 
 // Das „LIVE“-Logo (stilisiert: kleine Skyline über dem Schriftzug)
@@ -638,56 +647,6 @@ export function speedSignTexture(limit, art = 'eu', bau = false) {
   if (unit) {
     ctx.font = 'bold 30px Arial, sans-serif';
     ctx.fillText('km/h', 128, 182);
-  }
-  return schriftTextur(tex(c));
-}
-
-// LKW-Plane mit fiktiver Spedition
-export function trailerTexture(company, slogan, color = '#f2f2f2', accent = '#c8102e') {
-  const W = 1024;
-  const H = 256;
-  const c = canvas(W, H);
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = color;
-  ctx.fillRect(0, 0, W, H);
-  // Planenfalten
-  for (let x = 0; x < W; x += 64) {
-    ctx.fillStyle = 'rgba(0,0,0,0.05)';
-    ctx.fillRect(x, 0, 6, H);
-  }
-  ctx.fillStyle = accent;
-  ctx.fillRect(0, H - 34, W, 20);
-  ctx.fillStyle = accent;
-  ctx.font = 'italic 900 92px "Arial Black", Arial, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  fitTextCenter(ctx, company, W / 2, H * 0.4, W - 80);
-  ctx.fillStyle = '#333';
-  ctx.font = 'bold 34px Arial, sans-serif';
-  fitTextCenter(ctx, slogan, W / 2, H * 0.72, W - 120);
-  return schriftTextur(tex(c));
-}
-
-export function truckRearTexture(text = 'Abstand halten!') {
-  const W = 256;
-  const H = 256;
-  const c = canvas(W, H);
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = '#e9e9e4';
-  ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = '#c9c9c4';
-  ctx.fillRect(W / 2 - 2, 0, 4, H);
-  ctx.strokeStyle = '#9a9a96';
-  ctx.lineWidth = 6;
-  ctx.strokeRect(6, 6, W - 12, H - 12);
-  ctx.fillStyle = '#333';
-  ctx.font = 'bold 22px Arial, sans-serif';
-  ctx.textAlign = 'center';
-  fitTextCenter(ctx, text, W / 2, H * 0.3, W - 30);
-  // Konturmarkierung rot-weiß unten
-  for (let x = 0; x < W; x += 32) {
-    ctx.fillStyle = (x / 32) % 2 ? '#d01818' : '#ffffff';
-    ctx.fillRect(x, H - 26, 32, 18);
   }
   return schriftTextur(tex(c));
 }
