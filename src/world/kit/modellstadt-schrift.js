@@ -185,7 +185,7 @@ const bauplan = (ctx, w, h) => {
   mitte(ctx, '3', w * 0.75, h * 0.68, h * 0.1, w * 0.1);
   mitte(ctx, 'fertig in Folge 1', w / 2, h * 0.87, h * 0.075, w * 0.8, 'normal');
 };
-/** Das Mischpult des Sprachstudios: „riesiges Center von über 120 Schalthebeln“ (https://youtu.be/hwIbo9D8WAI?t=90). */
+/** Das Mischpult im „riesigen Center“ des Sprachstudios: „über 120 Schalthebel“ (https://youtu.be/hwIbo9D8WAI?t=90). */
 const hebel = (ctx, w, h) => {
   ctx.fillStyle = TINTE;
   ctx.fillRect(-4, -4, w + 8, h + 8);

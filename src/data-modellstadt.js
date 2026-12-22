@@ -25,11 +25,11 @@ export const MODELL_CHAT = {
     '„Das lässt meine kleinen Eisenbahnaugen glühen.“ 🚆✨',
   ],
   // Hamburg 4:52:18 „Man könnte das Studio bauen zum Beispiel tatsächlich.“; „Bananen-Studio“ und „lustige Tapete“
-  // (https://youtu.be/tzqvhAvMlH4?t=131); „über 120 Schalthebel“ und „vier Monitore“ (https://youtu.be/hwIbo9D8WAI?t=90)
+  // (https://youtu.be/tzqvhAvMlH4?t=131); „über 120 Schalthebel“ (https://youtu.be/hwIbo9D8WAI?t=90)
   msStudio: [
     'Das Bananen-Studio! Und die Tapete ist wirklich lustig 🍌😂',
     'Oben sitzt das Sprachstudio, mit über 120 Schalthebeln 🎛️',
-    '„Man könnte das Studio bauen.“ Und da steht es! 🍌📺',
+    '„Man könnte das Studio bauen“, hat er gesagt. Und da steht es! 🍌📺',
   ],
   // Hamburg 2:10:24 bis 2:10:59: „Petri Heil“, der grüne Knopf und der Stöpsel
   msAngler: [
@@ -88,7 +88,7 @@ export const MODELL_CHAT = {
     'Das Buch ist bestimmt immer ausverkauft 📖😂',
   ],
   // „Dieser Bereich wird videoüberwacht, und zwar von uns.“ (https://youtu.be/SrPchdojOIc?t=700), „DSGVO GmbH“ (dort
-  // 0:38), „dann muss ich Sie verpixeln“ (https://youtu.be/3Bz2WAeyeXI?t=634)
+  // 0:42), „dann muss ich Sie verpixeln“ (https://youtu.be/3Bz2WAeyeXI?t=634)
   msPixel: [
     'Die DSGVO GmbH hat sogar ihre Leute verpixelt 😂',
     'Hier wird videoüberwacht, „und zwar von uns“ 📹',

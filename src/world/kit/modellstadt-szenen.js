@@ -460,8 +460,9 @@ function leuchtkasten(b, x, y, z, w) {
   });
 }
 // „Bananen-Studio“ und „ich habe eine lustige Tapete besorgt“ (https://youtu.be/tzqvhAvMlH4?t=131), darüber das
-// Sprachstudio: „riesiges Center von über 120 Schalthebeln“, „vier Monitore“ (https://youtu.be/hwIbo9D8WAI?t=90). Vorn
-// offen wie ein Puppenhaus und dem ankommenden Wagen entgegengedreht, damit man hineinsieht; abends brennt drinnen Licht
+// Sprachstudio: „in seinem riesigen Center“, „über 120 Schalthebel“, „vier Monitoren“
+// (https://youtu.be/hwIbo9D8WAI?t=90). Vorn offen wie ein Puppenhaus und dem ankommenden Wagen entgegengedreht, damit man
+// hineinsieht; abends brennt drinnen Licht
 function studio(b) {
   const nah = !b.lod;
   const { F, G, L } = b;
@@ -550,9 +551,9 @@ function studio(b) {
 }
 
 // --- Der Angler am grünen Knopf ------------------------------------------------------------------------------------------
-// Hamburg 2:10:24: „Petri Heil“ … „Wenn du da auf diesen grünen Knopf drückst, dann wird der Angler diesen Stopfen ziehen“,
-// das Wasser läuft ab und kommt wieder. Das Becken steht aufgeschnitten auf dem Platz, vorn sieht man hinein; Wasser und
-// Stöpsel bewegt modellstadt-leben.js (SEE: Maße im Rahmen der Szene)
+// Hamburg 2:10:24: „Petri Heil“ … „Wenn du da auf diesen grünen Knopf drückst, dann wird der Angler diesen … Stopfen oder
+// sowas ziehen“, das Wasser läuft ab und kommt wieder. Das Becken steht aufgeschnitten auf dem Platz, vorn sieht man
+// hinein; Wasser und Stöpsel bewegt modellstadt-leben.js (SEE: Maße im Rahmen der Szene)
 export const SEE = { x: 0.6, z: -4.6, ry: -0.32, w: 8.6, d: 4.4, y0: 0.72, hoch: 1.9, loch: [1.3, -0.7], haken: 3.55 };
 function angler(b) {
   const { F } = b;
