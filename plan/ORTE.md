@@ -14,6 +14,19 @@ Die Modelle sind für den Blick beim Vorbeifahren vereinfacht. Proportionen und 
 2. Pro Platz nur eine Rückwand anmelden. Ein vorhandenes Modell kann im Hintergrund stehen. Die Maße mit `node tools/landmark-dims.mjs` erneuern. Der Ortsplan braucht die Maße schon vor dem Bau der Geometrie.
 3. `npm test -- ortsbilder citykit modellstadt durchsicht bausteine` und `npm run build` ausführen. Die Ortsbilderprobe vergleicht die Eckpunktdaten der gesetzten Modelle in beiden Detailstufen. Ob man den Ort beim Fahren erkennt, bleibt eine Sichtprüfung.
 
+## Echte Bauwerke
+
+An 16 Orten zeigte der Brunnenplatz nur Häuserzeilen, Hallen oder Bäume. Dort kommen nach und nach Bauwerke hin, für die der Ort bekannt ist. Sie stehen in [ortsbild-bauwerke.js](../src/world/kit/ortsbild-bauwerke.js) und im Spiel am rechten Rand des Platzes, weil der Wagen von dort kommt. Kleine Denkmäler sind größer als in echt.
+
+Beim Bau lag nur das Foto aus Bispingen vor. Die anderen Modelle folgen den Beschreibungen und Maßen in den Quellen. Farben und Proportionen lassen sich an den verlinkten Ansichten prüfen. `ortsbilder-test` hält den Umriss jedes Bauwerks fest, ein neues bekommt dort eine eigene Zeile.
+
+| Ort | Bauwerk | Angaben aus der Quelle | Ansicht auf Wikimedia Commons | Im Spiel |
+| --- | --- | --- | --- | --- |
+| Bispingen | Das verrückte Haus | Ein ganzes Wohnhaus steht auf dem Dach ([Bispingen](https://de.wikipedia.org/wiki/Bispingen)) | [Foto](https://commons.wikimedia.org/wiki/File:Bispingen_verr%C3%BCcktes_Haus_auf_dem_Kopf.jpg) | 14 m, dunkles Dach mit hellen Ortbrettern, Bank, Schlauch und Palme hängen kopfüber |
+| Eschborn | Eschborner Stuhl | größter Stuhl Deutschlands, 25 m, aus Holz, seit November 2005 ([Eschborn](https://de.wikipedia.org/wiki/Eschborn)), leuchtend rot ([MyGermanCity](https://mygermancity.com/eschborn)) | [Foto](https://commons.wikimedia.org/wiki/File:Eschborner_Stuhl.jpg) | 25 m, drei Bretter in der Lehne |
+| Slubice | Wikipedia-Denkmal | Vier Figuren halten die Weltkugel aus Puzzleteilen, einige Teile fehlen, 2,5 m, 2014 ([Wikipedia Monument](https://en.wikipedia.org/wiki/Wikipedia_Monument)) | [Foto](https://commons.wikimedia.org/wiki/File:Wikipedia_Monument_2.JPG) | rund 8 m auf einem Sockel |
+| Stavanger | Sverd i fjell | drei Bronzeschwerter im Fels, 10 m, das größte für Harald Schönhaar, 1983 ([Sverd i fjell](https://en.wikipedia.org/wiki/Sverd_i_fjell)) | [Foto](https://commons.wikimedia.org/wiki/File:Sverd-i-fjell.jpg) | 10 bis 14 m, jeder Griff anders |
+
 ## Bildvorlagen
 
 Diese Auswahl verlinkt Ansichten, die beim Entwurf zum Vergleich von Silhouetten, Dachformen und Farben dienten. Zu jedem Foto stehen Urheber und Lizenz auf der verlinkten Dateiseite. Die Modelle bestehen aus eigener Geometrie. Das Spiel liefert keine Fotos mit und lädt keine nach.

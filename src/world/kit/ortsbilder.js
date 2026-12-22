@@ -8,6 +8,7 @@ import {
   schlot, speicher, rad, steg, felsen, aussicht, segel, pyramide, halle, gradierwerk, schanze, maisonCarree,
   duomo, rathausStralsund, mole, canadaPlace, palastWarschau, schatzhaus, museum, pappe, obereversand, fachwerkbruecke, porta, kran, tribuene, flugzeug, spodek, jet, grazerUhr, ring, bahnhofsturm, kugelbake, zeppelin, rakete, tetraeder, wasserburg, hexenturm, burgOsaka, torso, kubus,
 } from './ortsbild-motive.js';
+import { riesenstuhl, schwerterImFels, verruecktesHaus, wikipediaDenkmal } from './ortsbild-bauwerke.js';
 
 const { chalk: weiss, stone: stein, granite: grau, darkMetal: schiefer, patina: kupfer, brick: ziegel,
   timber: holz, rust: rot, steel: stahl, glass: glas, marine: blau, gold, petrol, wall, roof } = PAL;
@@ -78,7 +79,7 @@ export function ortsbilder() {
   platz('Binz', 'Bädervillen mit weißen Loggien', hotel(11, 13, weiss, grau), tor(7, 18, weiss, grau), hotel(11, 13), tanne(14));
   platz('Birx', 'Schiefergiebel in der Rhön', tanne(11), fach(10, 7, grau), giebel(8, 7, weiss, schiefer));
   platz('Bischofsheim in der Rhön', 'Zentturm', fach(10, 9, weiss, ton), uhr(8, 27, stein, rot));
-  platz('Bispingen', 'Heidehof mit Reetdach', linde(12), giebel(14, 7, ziegel, PAL.hay), tanne(15));
+  platz('Bispingen', 'Das verrückte Haus steht auf dem Dach', linde(12), tanne(15), verruecktesHaus);
   platz('Bitterfeld-Wolfen', 'Pegelturm am Goitzschesee', aussicht('pegel', 27, stahl), segel(15, gelb));
   platz('Bludenz', 'Laubengasse und Stadttor', lauben(16, 11, lachs), tor(8, 17, weiss, rot), alm(10, 10));
   platz('Bocholt', 'Historisches Rathaus mit Ziergiebeln', stufen(9, 12), stufen(12, 15, sand), stufen(9, 12));
@@ -137,7 +138,7 @@ export function ortsbilder() {
   platz('Erkelenz', 'Alter Markt mit Backsteinrathaus', stufen(14, 11), spitz(7, 29, rot), linde(12));
   platz('Erlangen', 'Hugenottenkirche', kirche(15, 12, sand), zwiebel(7, 28, sand, schiefer), land(10, 10, gelb, ton));
   platz('Erlensee', 'Wasserburg Rückingen mit Hoftor', wasserburg, boegen(1, 6, 6, stein), giebel(8, 7, stein, schiefer));
-  platz('Eschborn', 'Bürotürme am Taunusrand', buero(12, 27, glas), buero(11, 41), fach(9, 10));
+  platz('Eschborn', 'Der 25 m hohe Stuhl vor den Bürotürmen', fach(9, 10), buero(11, 41), riesenstuhl);
   platz('Essen', 'Rote Stahlgerüste von Zollverein', rad('foerderturm', 5, rot), werk(16, 13, ziegel));
   platz('Feldkirch', 'Katzenturm an der Altstadt', rund(10, 25, weiss, rot), lauben(16, 12, gelb));
   platz('Feucht', 'Zeidlerschloss', turm('rund', 5, 18, sand, ton), fach(13, 12, weiss, rot), turm('rund', 5, 18, sand, ton));
@@ -324,7 +325,7 @@ export function ortsbilder() {
   platz('Sinsheim - Reihen', 'Kraichgauer Fachwerkhof', fach(11, 8, gelb, rot), fach(10, 10, weiss, ton), baum('obst', 12));
   platz('Sirmione', 'Scaligerburg am Gardasee', turm('wehr', 7, 18, stein), boegen(2, 14, 9, sand), turm('wehr', 8, 25, sand), segel(14, weiss));
   platz('Sisä-Savon seutukunta', 'Rote Holzhöfe von Suonenjoki', tanne(18), haus('holz', 12, 9, rot, schiefer), giebel(11, 7, rot, grau));
-  platz('Slubice', 'Markthallen an der Oder', halle(16, 12, rot), halle(16, 12, gelb));
+  platz('Slubice', 'Wikipedia-Denkmal neben den Markthallen', halle(13, 9, rot), halle(13, 9, gelb), wikipediaDenkmal);
   platz('Soest', 'Grünsandsteinkirche am Fachwerkmarkt', fach(10, 11, weiss, rot), kirche(14, 14, mint, schiefer), spitz(8, 33, mint, kupfer));
   platz('Solingen', 'Müngstener Brücke mit Zug', fachwerkbruecke(false));
   platz('Soltau', 'Heidestadt und Freizeitpark', giebel(11, 10, ziegel, rot), tanne(16), turm('uhr', 7, 18, ziegel, kupfer));
@@ -335,7 +336,7 @@ export function ortsbilder() {
   platz('St. Wendel', 'Wendalinusbasilika', turm('haube', 10, 31, sand, schiefer), kirche(17, 15, stein), land(11, 10, gelb, schiefer));
   platz('Stade', 'Schwedenspeicher am Hafen', haus('speicher', 16, 13, ziegel, rot), segel(15, sand));
   platz('Staufen im Breisgau', 'Weißer Rathausgiebel', land(11, 9, gelb), stufen(12, 12, weiss), spitz(5, 21, weiss, grau));
-  platz('Stavanger', 'Weiße Holzhäuser und bunte Gasse', giebel(8, 7, weiss, schiefer), giebel(7, 8, weiss, rot), giebel(8, 8, rosa, grau), giebel(8, 7, mint));
+  platz('Stavanger', 'Sverd i fjell, drei Schwerter im Fels, und Holzhäuser', giebel(8, 7, weiss, schiefer), giebel(8, 8, rosa, grau), schwerterImFels);
   platz('Stor-Elvdal', 'Waldhöfe im Østerdalen', tanne(19), giebel(10, 7, rot, schiefer), tanne(14), tanne(17));
   platz('Stralsund', 'Schaufassade des Rathauses', rathausStralsund);
   platz('Straßburg', 'Münster mit einem hohen Sandsteinturm', spitz(9, 46, ziegel), kirche(15, 20, ziegel), turm('wehr', 8, 23, ziegel));
