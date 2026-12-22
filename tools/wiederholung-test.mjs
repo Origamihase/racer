@@ -5,7 +5,8 @@
 // „nicht gerade erst“ mit ein paar Würfen versucht, muss eine frische Zeile nehmen, solange es eine gibt.
 //   1. chatLine: Treffen alle Würfe eine eben gesagte Zeile, kommt die frische (R55-Z1).
 //   2. Stammgäste: Kein Gruß zweimal im selben Stream – erster Stream (alle zum ersten Mal da) und später (R55-Z2).
-//   3. Glücksrad (zwei Rufe), Fanclub-Beitritte, gekaufte Hupe: verschiedene Sätze (R55-Z3).
+//   3. Glücksrad (zwei Rufe), Fanclub-Beitritte, gekaufte Hupe: verschiedene Sätze (R55-Z3); Kofferraum-Kamera: nicht die
+//      Sätze vom letzten Mal.
 //   4. Simulierte Streams: Kein Satz eines Zuschauers steht innerhalb des Gedächtnisses des Chats (14 Zeilen) zweimal,
 //      außer Chören und Abstimmungen, bei denen sich Rufe wiederholen sollen.
 //   node tools/wiederholung-test.mjs
@@ -13,7 +14,7 @@ import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { Stammgaeste } from '../src/game/stamm.js';
 import { STAMM_LINES } from '../src/data.js';
 import { FANCLUB } from '../src/game/spezialfolgen.js';
-import { GLUECKSRAD } from '../src/data-memes.js';
+import { FLEETBALL, GLUECKSRAD } from '../src/data-memes.js';
 import { mulberry32 } from '../src/util.js';
 import { vielfahrer } from './lib/gluecksrad.mjs';
 
@@ -79,24 +80,27 @@ const ok = (cond, msg) => {
 
 // --- 3. Glücksrad, Fanclub, gekaufte Hupe -------------------------------------------------------------------------
 {
-  // Glücksrad: im echten Stream, das Rad darf immer wieder drehen (im Spiel kommt es selten und erst nach zehn Brunnen)
-  const S = makeStream({ seed: 5, endless: true, live: true, driver: DRIVERS.zuegig });
-  const g = S.game;
-  vielfahrer(g);
+  // Glücksrad: im echten Stream, das Rad darf immer wieder drehen (im Spiel kommt es selten und erst nach zehn Brunnen).
+  // Mehrere Keime, bis 25 Räder zusammen sind: In manchem Stream steht das Ziel fast immer schon fest, dort dreht keins.
   const rufe = new Set(GLUECKSRAD.chat);
   let raeder = 0;
   let gleich = 0;
-  let lauf = null;
-  for (let k = 0; k < 2400 && raeder < 25; k++) {
-    if (!g.memes.rad) g.memes.radT = Math.min(g.memes.radT, g.t);
-    const vor = S.log.chat.length;
-    S.step(1);
-    if (g.memes.rad && g.memes.rad !== lauf) {
-      lauf = g.memes.rad;
-      raeder++;
-      for (let j = 0; j < 3; j++) S.step(1);
-      const r = S.log.chat.slice(vor).filter((l) => rufe.has(l.text)).map((l) => l.text);
-      if (r.length >= 2 && r[0] === r[1]) gleich++;
+  for (let seed = 5; seed < 11 && raeder < 25; seed++) {
+    const S = makeStream({ seed, endless: true, live: true, driver: DRIVERS.zuegig });
+    const g = S.game;
+    vielfahrer(g);
+    let lauf = null;
+    for (let k = 0; k < 2400 && raeder < 25; k++) {
+      if (!g.memes.rad) g.memes.radT = Math.min(g.memes.radT, g.t);
+      const vor = S.log.chat.length;
+      S.step(1);
+      if (g.memes.rad && g.memes.rad !== lauf) {
+        lauf = g.memes.rad;
+        raeder++;
+        for (let j = 0; j < 3; j++) S.step(1);
+        const r = S.log.chat.slice(vor).filter((l) => rufe.has(l.text)).map((l) => l.text);
+        if (r.length >= 2 && r[0] === r[1]) gleich++;
+      }
     }
   }
   ok(raeder >= 10, `Glücksrad: nur ${raeder} Räder gedreht – prüft der Abschnitt noch?`);
@@ -130,6 +134,33 @@ const ok = (cond, msg) => {
   ok(beitritte >= folgen * FANCLUB.neu[0], `Fanclub: nur ${beitritte} Beitritte in ${folgen} Folgen – prüft der Abschnitt noch?`);
   console.log(`Glücksrad: ${raeder} Räder · Fanclub: ${beitritte} Beitritte in ${folgen} Folgen`);
   ok(doppelt === 0, `Fanclub: in ${doppelt} von ${folgen} Folgen traten zwei mit demselben Satz bei`);
+
+  // Kofferraum-Kamera: Zwei Spenden öffnen sie kurz nacheinander, die Zeilen zum Fleetball-Set sind dann andere als eben
+  const K = makeStream({ seed: 6, endless: true, driver: DRIVERS.mittel });
+  const m = K.game.memes;
+  let koffer = 0;
+  let wiederholt = 0;
+  let zuletzt = [];
+  for (let k = 0; k < 400; k++) {
+    const vor = K.log.chat.length;
+    const spaeter = [];
+    const merkLater = K.game.later;
+    try {
+      K.game.later = (at, fn) => spaeter.push(fn);
+      m.trunk();
+    } finally {
+      K.game.later = merkLater;
+    }
+    for (const fn of spaeter) fn();
+    const t = K.log.chat.slice(vor).map((l) => l.text).filter((x) => FLEETBALL.chat.includes(x) || FLEETBALL.streit.includes(x));
+    if (!t.length) continue; // (nicht jede Öffnung bekommt eine Reaktion)
+    koffer++;
+    if (t.some((x) => zuletzt.includes(x))) wiederholt++;
+    zuletzt = t;
+  }
+  ok(koffer >= 100, `Kofferraum: nur ${koffer} Reaktionen auf 400 Öffnungen – prüft der Abschnitt noch?`);
+  ok(wiederholt === 0, `Kofferraum: in ${wiederholt} von ${koffer} Reaktionen stand ein Satz vom letzten Mal noch einmal da`);
+  console.log(`Kofferraum: ${koffer} Reaktionen zum Fleetball-Set`);
 
   // gekaufte Hupe: Die Aktion schreibt „Bimmel hurra! 📯“, die Reaktion auf die Hupe nicht noch einmal dasselbe
   let hup = 0;

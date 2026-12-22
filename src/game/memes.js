@@ -101,6 +101,7 @@ export class Memes {
     this.centDone = false;
     this.zooms = 0;
     this.fleetN = 0;
+    this.fleetA = this.fleetB = ''; // die Sätze zum letzten Mal (trunk)
     // Glücksrad (gluecksrad.js): wann es wieder darf; der Lauf, solange es dreht (radLauf, dazu name, amount, orte), danach
     // noch kurz als radStand für die Einblendung; eine bezahlte Drehung, die noch aussteht ({ name, amount }), weil das
     // Rad nicht zu Ende kam; wie viele Räder standen
@@ -382,8 +383,10 @@ export class Memes {
     this.fleetN++;
     const F = FLEETBALL;
     if (this.fleetN > 1 && !this.chance(0.5)) return;
-    const a = this.pick(F.chat);
-    const b = this.pick(F.streit);
+    // (nicht die Sätze vom letzten Mal: Zwei Spenden können den Kofferraum kurz nacheinander öffnen. Der simulierte
+    // Stream fand „Fleetball-Set gesichtet!“ zweimal in 12 s, wiederholung-test mit Rüttel 2)
+    const a = (this.fleetA = this.pick(F.chat.filter((l) => l !== this.fleetA)));
+    const b = (this.fleetB = this.pick(F.streit.filter((l) => l !== this.fleetB)));
     const nb = this.name();
     this.g.later(1.4, () => this.say(a));
     this.g.later(this.between(2.6, 3.6), () => this.say(b, nb));
