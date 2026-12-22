@@ -5,8 +5,9 @@
 //
 //   1. Texte: Zu jedem der 22 Einkäufe gibt es die Szene, mit Mitbringsel und Sätzen, die man vorlesen kann. Was gesprochen
 //      wird, schreibt der Chat nicht noch einmal.
-//   2. Parkbucht: In jedem der 33 Orte, als Durchfahrt und als Startort, beginnt die Szene in der Bucht und nur dort. Der
-//      Rand sagt sie rechtzeitig an, im Ort des Navi-Ziels erst nach dem Brunnen.
+//   2. Parklücke: In jedem der 33 Orte, als Durchfahrt und als Startort, beginnt die Szene in der Lücke und nur dort. Der
+//      Rand sagt sie rechtzeitig an, im Ort des Navi-Ziels erst nach dem Brunnen. Zwischen den parkenden Autos kommt der
+//      Wagen hinein und wieder hinaus, ohne eines zu berühren, auch rückwärts.
 //   3. Ablauf: aussteigen, reden, zahlen, zeigen, einsteigen, je Durchfahrt einmal; gebucht wird genau einmal, der Wagen
 //      steht so lange. Die Szene bleibt kurz, auch wenn noch jemand redet oder eine Stimme langsam spricht.
 //   4. Ohne Geld bleibt er sitzen und sagt es einmal. Kommt Geld, steigt er doch noch aus.
@@ -23,7 +24,7 @@ const { places, townLen } = await import('../src/map/graph.js');
 const { townPlan } = await import('../src/world/xxl/towns.js');
 const { buchtOf, limitsFor, ZIEL_FENSTER } = await import('../src/world/xxl/plan.js');
 const { BUCHT, MARKT: MARKTZEIT, buchtTiefe } = await import('../src/world/xxl/marktbucht.js');
-const { STREET } = await import('../src/world/kit/layout.js');
+const { STREET, aabb } = await import('../src/world/kit/layout.js');
 const { Marktkauf, KAUF, PARK, KAUF_TEXT, doppelt } = await import('../src/game/marktkauf.js');
 const { StreamGags, MARKT } = await import('../src/game/gags.js');
 const { MARKT_ORTE, MARKT_SZENE, MARKT_KAUF } = await import('../src/data-weihnachtsmarkt.js');
@@ -75,7 +76,7 @@ for (const e of einkaeufe) {
 }
 ok(doppelt('Adam: „Ein Stand für Mitleidskäufe“ 🛍️', ['Ein Stand für Mitleidskäufe, Leute.']) && !doppelt('Mitleidskauf auf dem Weihnachtsmarkt! 🛍️🎄', ['Ein Stand für Mitleidskäufe, Leute.']), 'doppelt erkennt ein Zitat nicht');
 
-// --- 2. Parkbucht: jeder Ort ------------------------------------------------------------------------------------------
+// --- 2. Parklücke: jeder Ort ------------------------------------------------------------------------------------------
 const city = createCityKit(W);
 const abschnitt = (p, start) => {
   const len = townLen(p.pop);
@@ -119,10 +120,28 @@ function spiel(secs, plan, { money = 100, wallet = 0, target = -1, speech = null
   };
   return { g, log, trip, step };
 }
+/** Umriss des Wagens (ohne Spiegel), so gezeichnet um gier gedreht: Ecken und alle 0,2 m ein Punkt, als [x, s]. */
+const WAGEN = { l: 2.345, b: 0.925 };
+function umriss(s, x, gier = 0) {
+  const pts = [];
+  for (let u = -WAGEN.l; u <= WAGEN.l + 1e-9; u += WAGEN.l / 12) for (const q of [-WAGEN.b, WAGEN.b]) pts.push([q, u]);
+  for (let q = -WAGEN.b; q <= WAGEN.b + 1e-9; q += WAGEN.b / 5) for (const u of [-WAGEN.l, WAGEN.l]) pts.push([q, u]);
+  const [c, d] = [Math.cos(gier), Math.sin(gier)];
+  return pts.map(([q, u]) => [x + q * c + u * d, s + u * c - q * d]);
+}
+/** Kleinster Abstand (m) des Wagens zu den parkenden Autos ([x0, x1, s0, s1]), 0: Er berührt eines. */
+function abstand(autos, s, x, gier = 0) {
+  let d = Infinity;
+  for (const [px, ps] of umriss(s, x, gier)) for (const [x0, x1, s0, s1] of autos) d = Math.min(d, Math.hypot(Math.max(x0 - px, 0, px - x1), Math.max(s0 - ps, 0, ps - s1)));
+  return d;
+}
+/** Die am Bordstein rechts parkenden Autos des Orts, in Metern der Fahrt. */
+const parkend = (sec, plan) => plan.items.filter((it) => city.info(it.name).kind === 'car' && it.x > STREET.curbR).map((it) => aabb(it.fp)).map(([x0, x1, z0, z1]) => [x0, x1, sec.s0 - z1, sec.s0 - z0]);
 /** Ein Mensch am Steuer: von s aus nach x = nach und bei ziel anhalten, mit den Grenzen der Straße (plan.js limitsFor). */
-function fahre(sec, b, { s, x, v, ziel, nach }) {
+function fahre(sec, b, { s, x, v, ziel, nach, autos }) {
   const p = new Player();
   Object.assign(p, { s, x, speed: v });
+  let nah = Infinity;
   const trip = { s, x, section: sec, cur: { sections: [sec] }, profile: () => ({ ...PROFILES.stadt, kind: 'stadt', sec, closing: 0 }) };
   const lim = {};
   const ctl = { steer: 0, throttle: 0, brake: 0, horn: false, wiper: false, megafon: false };
@@ -140,12 +159,34 @@ function fahre(sec, b, { s, x, v, ziel, nach }) {
     ctl.throttle = !bremst && p.speed < (rest > 40 ? 12 : 4.5) ? 0.5 : 0;
     p.update(1 / 60, ctl, { wet: 0, kappa: 0, grade: 0, reverse: false });
     schrammen += p.events.filter((e) => e.type === 'rail').length;
+    nah = Math.min(nah, abstand(autos, p.s, p.x, p.yaw));
     if (bremst && p.speed < 0.1) break;
   }
-  return { s: p.s, x: p.x, schrammen };
+  return { s: p.s, x: p.x, schrammen, nah };
+}
+/** Steht der Wagen bei s und x und fährt so weit zurück, wie er kann: { s, x, nah (Abstand zu den Autos), seit (seitlich verschoben) }. */
+function zurueck(sec, { s, x, autos }) {
+  const p = new Player();
+  Object.assign(p, { s, x, sFar: s, speed: 0 });
+  const trip = { s, x, section: sec, cur: { sections: [sec] }, profile: () => ({ ...PROFILES.stadt, kind: 'stadt', sec, closing: 0 }) };
+  const lim = {};
+  const ctl = { steer: 0, throttle: 0, brake: 1, horn: false, wiper: false, megafon: false };
+  let nah = Infinity;
+  let gerollt = false;
+  for (let t = 0; t < 20; t += 1 / 60) {
+    trip.s = p.s;
+    trip.x = p.x;
+    p.setLimits(limitsFor(trip, lim));
+    p.update(1 / 60, ctl, { wet: 0, kappa: 0, grade: 0, reverse: true });
+    nah = Math.min(nah, abstand(autos, p.s, p.x, p.yaw));
+    gerollt ||= p.speed > 0.5;
+    if (gerollt && p.speed === 0) break;
+  }
+  return { s: p.s, x: p.x, nah, seit: Math.abs(p.x - x), gerollt };
 }
 const orte = Object.keys(MARKT_ORTE);
 const plaene = new Map();
+const enge = { hinein: Infinity, hinaus: Infinity }; // so nah kommt er den parkenden Autos dabei höchstens
 for (const key of orte) {
   const p = places.find((q) => q.key === key);
   for (const start of [false, true]) {
@@ -165,7 +206,7 @@ for (const key of orte) {
     const mitte = (b.s0 + b.s1) / 2;
     const S = an(mitte, BUCHT.x);
     S.step(PARK.stand + 0.1);
-    ok(S.g.markt.run && S.g.automat, `${wo}: In der Parkbucht beginnt keine Szene`);
+    ok(S.g.markt.run && S.g.automat, `${wo}: In der Parklücke beginnt keine Szene`);
     const erlaubt = einkaeufe.filter((e) => e.ort === key);
     ok(!erlaubt.length || erlaubt.includes(S.g.markt.run?.what), `${wo}: Er kauft ${S.g.markt.run?.what.t}, gefunden hat Adam dort ${erlaubt.map((e) => e.t)}`);
     for (const [name, s, x, v] of [['in der Spur daneben', mitte, 9, 0], ['noch halb in der Spur', mitte, 10.6, 0], ['davor', b.s0 - 1, BUCHT.x, 0], ['dahinter', b.s1 + 1, BUCHT.x, 0], ['im Rollen', mitte, BUCHT.x, 1]]) {
@@ -187,14 +228,31 @@ for (const key of orte) {
     MARKTZEIT.zeit = 'winter';
     // Ein Mensch kommt hinein, ohne am Bordstein zu schrammen: aus der Fahrt und vom Halt neben dem Brunnen aus. Und
     // wieder hinaus
+    const autos = parkend(sec, plan);
     for (const [woher, s, v] of [['aus der Fahrt', b.s0 - 150, 50 / 3.6], ['vom Brunnen aus', b.s0 - BUCHT.ab + ZIEL_FENSTER.after, 0]]) {
-      const F = fahre(sec, b, { s: Math.max(sec.s0 + 2, s), x: 9, v, ziel: mitte + 2, nach: BUCHT.x });
+      const F = fahre(sec, b, { s: Math.max(sec.s0 + 2, s), x: 9, v, ziel: mitte + 2, nach: BUCHT.x, autos });
       const T = an(F.s, F.x);
       T.step(1);
-      ok(T.g.markt.run && !F.schrammen, `${wo}, ${woher}: Der Wagen steht ${(F.s - b.s0).toFixed(1)} m in der Bucht bei x = ${F.x.toFixed(2)}, ${F.schrammen} Schrammen`);
+      ok(T.g.markt.run && !F.schrammen, `${wo}, ${woher}: Der Wagen steht ${(F.s - b.s0).toFixed(1)} m in der Lücke bei x = ${F.x.toFixed(2)}, ${F.schrammen} Schrammen`);
+      ok(F.nah > 0.2, `${wo}, ${woher}: ${F.nah.toFixed(2)} m neben einem parkenden Auto`);
+      enge.hinein = Math.min(enge.hinein, F.nah);
     }
-    const R = fahre(sec, b, { s: mitte, x: BUCHT.x, v: 0, ziel: b.s1 + 30, nach: 9 });
-    ok(!R.schrammen && Math.abs(R.x - 9) < 0.6, `${wo}, aus der Bucht hinaus: bei x = ${R.x.toFixed(2)}, ${R.schrammen} Schrammen`);
+    const R = fahre(sec, b, { s: mitte, x: BUCHT.x, v: 0, ziel: b.s1 + 30, nach: 9, autos });
+    ok(!R.schrammen && Math.abs(R.x - 9) < 0.6 && R.nah > 0.2, `${wo}, aus der Lücke hinaus: bei x = ${R.x.toFixed(2)}, ${R.schrammen} Schrammen, ${R.nah.toFixed(2)} m neben einem parkenden Auto`);
+    enge.hinaus = Math.min(enge.hinaus, R.nah);
+    // Wo auch immer er am rechten Rand der Straße entlangfährt, bleibt neben den parkenden Autos Platz
+    const lim = {};
+    let rand = Infinity;
+    for (let s = Math.max(sec.s0 + 2, b.s0 - 40); s < b.s1 + 40; s += 0.1) {
+      const trip = { s, x: 9, section: sec, cur: { sections: [sec] }, profile: () => ({ ...PROFILES.stadt, kind: 'stadt', sec, closing: 0 }) };
+      rand = Math.min(rand, abstand(autos, s, limitsFor(trip, lim).right));
+    }
+    ok(rand > 0.2, `${wo}: am rechten Rand entlang nur ${rand.toFixed(2)} m neben einem parkenden Auto`);
+    // … und rückwärts bleibt er vor dem Auto hinter ihm stehen, statt seitlich hinausgeschoben zu werden
+    for (const [s, x] of [[mitte, BUCHT.x], [b.s0 + PARK.rand + 0.5, PARK.x + 0.05]]) {
+      const Z = zurueck(sec, { s, x, autos });
+      ok(Z.gerollt && Z.nah > 0.3 && Z.seit < 0.05 && Z.s > b.s0 + WAGEN.l, `${wo}, rückwärts von ${(s - b.s0).toFixed(1)} m: Er steht bei ${(Z.s - b.s0).toFixed(1)} m, ${Z.nah.toFixed(2)} m vor dem nächsten Auto, ${Z.seit.toFixed(2)} m zur Seite geschoben`);
+    }
   }
 }
 // Die gebaute Straße (xxl/roadkit.js): In der Bucht liegt das Pflaster auf Höhe der Fahrbahn, und der Bordstein steht
@@ -250,7 +308,7 @@ for (const key of orte) {
     MARKTZEIT.zeit = 'winter';
   }
 }
-console.log(`Parkbucht in ${orte.length} Orten geprüft`);
+console.log(`Parklücke in ${orte.length} Orten geprüft, zwischen den Autos bleiben beim Einparken ${enge.hinein.toFixed(2)} m, beim Ausparken ${enge.hinaus.toFixed(2)} m`);
 
 // --- Hinweise am Rand -------------------------------------------------------------------------------------------------
 {
@@ -267,7 +325,7 @@ console.log(`Parkbucht in ${orte.length} Orten geprüft`);
     if (V.log.toast.some(hier) && Number.isNaN(bei)) bei = b.s0 + PARK.rand - V.trip.s;
   });
   const T = V.log.toast.filter(hier);
-  ok(T.length === 1 && Math.abs(bei - PARK.vor) < 2 && T[0].text === '🅿️ Weihnachtsmarkt in 150 m rechts · in der Parkbucht anhalten', `vorbeigefahren: ${T.map((x) => x.text)} bei ${bei.toFixed(0)} m`);
+  ok(T.length === 1 && Math.abs(bei - PARK.vor) < 2 && T[0].text === '🅿️ Weihnachtsmarkt in 150 m rechts · in der Parklücke anhalten', `vorbeigefahren: ${T.map((x) => x.text)} bei ${bei.toFixed(0)} m`);
   ok(!V.g.markt.run && !V.log.geld.length, 'vorbeigefahren: trotzdem eingekauft');
   // im Ort des Navi-Ziels erst nach der Folge: Dann steht der Wagen neben dem Brunnen, bis zur Bucht ist es nicht weit
   const Z = spiel([sec], () => plan, { target: sec.place });
@@ -276,7 +334,7 @@ console.log(`Parkbucht in ${orte.length} Orten geprüft`);
   ok(!Z.log.toast.length, `am Navi-Ziel vor der Folge: ${Z.log.toast.map((x) => x.text)}`);
   sec.spotDone = true;
   Z.step(40);
-  ok(Z.log.toast.length === 2 && Z.log.toast.every((x) => x.text === KAUF_TEXT.hier), `am Navi-Ziel nach der Folge: ${Z.log.toast.map((x) => x.text)}`);
+  ok(Z.log.toast.length === 2 && Z.log.toast[0].text === '🅿️ Weihnachtsmarkt in 20 m rechts · in der Parklücke anhalten' && Z.log.toast[1].text === KAUF_TEXT.hier, `am Navi-Ziel nach der Folge: ${Z.log.toast.map((x) => x.text)}`);
   sec.spotDone = false;
   // daneben in der Spur: Der Rand sagt zweimal, wo er hinmuss, dann nicht mehr
   const N = spiel([sec], () => plan);

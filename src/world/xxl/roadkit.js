@@ -734,7 +734,7 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
   // Einfahrt des Ladeparks (charge.js): der Bordstein rechts ist dort abgesenkt, mit Übergängen davor und dahinter
   const dw = chargeOf(sec)?.drive ?? null;
   if (dw) extra.push(dw.s0 - dw.ramp, dw.s0, dw.s1, dw.s1 + dw.ramp);
-  // Parkbucht am Weihnachtsmarkt (marktbucht.js): Der Bordstein rechts weicht dort zurück
+  // Parklücke am Weihnachtsmarkt (marktbucht.js): Der Bordstein rechts weicht dort zurück
   const bucht = buchtOf(sec);
   if (bucht) extra.push(bucht.s0, bucht.s0 + BUCHT.rein, bucht.s1 - BUCHT.raus, bucht.s1);
   // gerundete Gehwegenden (Ortsenden, siehe paveW)
@@ -811,7 +811,7 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
     } else band(asph, (i) => rows[i][0], (i) => rows[i][1], ASPHALT_TILE, aBase);
   }
 
-  // --- Parkbucht am Weihnachtsmarkt: gepflastert wie der Streifen, den sie einnimmt, auf Höhe der Fahrbahn -----------
+  // --- Parklücke am Weihnachtsmarkt: gepflastert wie der Streifen, den sie einnimmt, auf Höhe der Fahrbahn -----------
   const tiefe = ss.map((s) => (bucht ? buchtTiefe(bucht, s) : 0));
   if (bucht && bucht.s0 < sb && bucht.s1 > sa) {
     let vorher = null;
@@ -939,7 +939,7 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
         const hh = dw && side > 0 ? kerbAt(dw, s, rise(s)) : rise(s);
         const edge = side < 0 ? X[i].aL : X[i].aR;
         const bv = Math.min(KERB.bevel, hh); // runde Kante (verschwindet, wo der Bordstein aus dem Boden steigt)
-        const zurueck = side > 0 ? tiefe[i] : 0; // in der Parkbucht weicht der Bordstein in den Streifen zurück
+        const zurueck = side > 0 ? tiefe[i] : 0; // in der Parklücke weicht der Bordstein in den Streifen zurück
         const x0 = edge + side * zurueck; // Bordsteinkante zur Fahrbahn
         const xb = x0 + side * bv;
         const x1 = x0 + side * KERB.w; // Bordstein oben
@@ -975,7 +975,7 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
           if (Math.max(d2 - zurueck, prevRow.breit) > KERB.w + 0.001) q(strip, A.s0, B.s0, B.s1, A.s1);
           q(walk, A.w0, B.w0, B.w1, A.w1);
         }
-        row.breit = d2 - zurueck; // Bordstein und Streifen: In der Parkbucht bleibt nur der Bordstein
+        row.breit = d2 - zurueck; // Bordstein und Streifen: In der Parklücke bleibt nur der Bordstein
         prevRow = row;
       }
     }
@@ -1101,11 +1101,11 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
 }
 
 /**
- * Markierungen der Parkbucht b in einem Stück [sa, sb]: gestrichelte Kante zur Fahrbahn (xr) und ein weißes P, lang gezogen
+ * Markierungen der Parklücke b in einem Stück [sa, sb]: gestrichelte Kante zur Fahrbahn (xr) und ein weißes P, lang gezogen
  * wie jede Schrift auf der Straße, damit man es vom Fahrersitz aus liest. Jeder Strich gehört in das Stück, in dem seine
  * Mitte liegt.
  */
-const P_MARKE = { x: 11.62, w: 1.15, s: 9.6, h: 3.6, hw: 0.13 };
+const P_MARKE = { x: 11.62, w: 1.15, s: 6.8, h: 3.6, hw: 0.13 };
 function buchtMarken(marks, b, xr, sa, sb, sRef) {
   const hier = (s) => s >= sa && s < sb;
   const n = Math.round((b.s1 - b.s0) / 1.8);

@@ -1,6 +1,6 @@
 // Der Einkauf am Weihnachtsmarkt als Szene (der Besitzer am 22.12.2026: „Man könnte sich bei den Weihnachtsmärkten auf
 // einen Parkplatz stellen. Dann beginnt eine Szene, ähnlich wie beim Kaugummiautomaten. In dieser Szene steht Mini Adam
-// wieder auf einer Kiste und führt einen Mitleidskauf durch.“). Wo die Parkbucht liegt, steht in world/xxl/marktbucht.js,
+// wieder auf einer Kiste und führt einen Mitleidskauf durch.“). Wo die Parklücke liegt, steht in world/xxl/marktbucht.js,
 // was es an den Hütten gibt, in data-funde.js (EINKAEUFE), was dabei gesprochen wird, in data-weihnachtsmarkt.js
 // (MARKT_SZENE). Hier läuft, was geschieht:
 //
@@ -43,8 +43,8 @@ export const KAUF = { aus: 1.3, schnitt: 0.42, pause: 0.3, stumm: 4, laenger: 2.
 export const PARK = { stand: 0.5, kmh: 1, rand: 4, x: BUCHT.x - 0.75, vor: 150, nah: 25, langsam: 4, neben: 2, remind: 12 };
 
 export const KAUF_TEXT = {
-  vorn: '🅿️ Weihnachtsmarkt in {m} m rechts · in der Parkbucht anhalten',
-  hier: '🅿️ Weihnachtsmarkt: rechts in der Parkbucht anhalten',
+  vorn: '🅿️ Weihnachtsmarkt in {m} m rechts · in der Parklücke anhalten',
+  hier: '🅿️ Weihnachtsmarkt: rechts in der Parklücke anhalten',
   minus: '🎄 Kein Kleingeld: Im Minus gibt es keinen Mitleidskauf',
   kleingeld: '🎄 Kein Kleingeld für einen Mitleidskauf',
 };
@@ -83,7 +83,7 @@ export class Marktkauf {
     return g.running && !g.over && !g.tv && !g.charging && !g.automat && !g.halt && !(g.funkloch > 0) && !g.navi.stopping && !g.world.stopping?.();
   }
 
-  /** Die Parkbucht der Ortsdurchfahrt sec, wenn dort eine Hütte steht; null auch, solange der Ort noch nicht geplant ist. */
+  /** Die Parklücke der Ortsdurchfahrt sec, wenn dort eine Hütte steht; null auch, solange der Ort noch nicht geplant ist. */
   bucht(sec) {
     const b = buchtOf(sec);
     return b && this.g.world.town?.(sec)?.plan.markt?.huetten.length ? b : null;

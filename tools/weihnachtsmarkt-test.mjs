@@ -18,8 +18,12 @@
 //   7. Der Chat: Was er dort schreibt, kommt nur am Markt und nur zur Marktzeit, die erste Zeile sofort.
 //   8. Mitleidskauf: Vom Halt einer Folge BrunnenTV aus erreicht Mini Adam in jedem der 33 Orte die Hütten, außerhalb der
 //      Marktzeit nicht (Teil von 3; was er kauft, prüfen fundstuecke-test und streamgags-test).
-//   9. Die Parkbucht am Bordstein ist leer, gleich davor steht das Parkschild; an der ersten Hütte bleibt vor dem Tresen
-//      Platz für Mini Adam und seine Kiste (Teil von 3; die Szene selbst prüft marktkauf-test).
+//   9. Die Parklücke am Bordstein ist immer frei; an der ersten Hütte bleibt vor dem Tresen Platz für Mini Adam und seine
+//      Kiste (Teil von 3; die Szene selbst und das Ein- und Ausparken prüft marktkauf-test).
+//  10. Davor und dahinter parken Autos wie überall im Ort (der Besitzer: „Bei den Weihnachtsmärkten sollen einige Autos
+//      parken.“): gerade auf dem Streifen am Bordstein, eines gleich vor der Lücke (in Gifhorn keines, dort steht der
+//      Hausmeister von La Famila), mit denen des Orts wenigstens drei gleich hinter dem Platz, keines vor einer Gasse oder
+//      Einfahrt, keines zu dicht am nächsten; vor dem ersten steht das Parkschild (Teil von 3 und 4).
 import { readFileSync } from 'node:fs';
 import { installDom } from './lib/fakedom.mjs';
 
@@ -203,6 +207,8 @@ let lichter = 0;
 const ohneKette = []; // Startorte, an denen voraus keine Platz hat
 let gaeste = 0;
 let geprueft = 0;
+let geparkt = 0;
+let amGasse = 0; // so oft liegt gleich hinter der Lücke eine Gasse oder Einfahrt
 for (const key of orte) {
   const p = places.find((q) => q.key === key);
   for (const start of [false, true]) {
@@ -216,14 +222,15 @@ for (const key of orte) {
       ok(false, `${wo}: kein Markt im Plan`);
       continue;
     }
-    // alles andere bleibt, wo es war (nur eine Laterne, die in der Parkbucht stünde, rückt hinter ihren Bordstein)
+    // alles andere bleibt, wo es war (nur eine Laterne, die in der Parklücke stünde, rückt hinter ihren Bordstein)
     const neu = mit.items.filter((it) => !ohne.items.some((q) => gleich(it, q)));
     const weg = ohne.items.filter((it) => !mit.items.some((q) => gleich(it, q)));
     const sq = mit.squares[0];
     const B = M.bucht;
     const gerueckt = (it) => weg.some((q) => q.name === it.name && q.z === it.z && q.x < BUCHT_RAND && -q.z > B.u0 && -q.z < B.u1 && Math.abs(it.x - BUCHT_RAND - 0.45) < 0.01);
     const umgezogen = neu.filter((it) => /^lamp/.test(it.name) && gerueckt(it));
-    for (const it of umgezogen) neu.splice(neu.indexOf(it), 1);
+    const autos = neu.filter((it) => city.info(it.name).kind === 'car').sort((a, q) => q.z - a.z);
+    for (const it of [...umgezogen, ...autos]) neu.splice(neu.indexOf(it), 1);
     for (const it of weg) ok(WEICHT.test(it.name) || umgezogen.some((q) => q.name === it.name && q.z === it.z) || (city.info(it.name).kind === 'tree' && it.x > STREET.curbR + sq.d0 && it.x < STREET.curbR + sq.d1 && -it.z > sq.u0 && -it.z < sq.u1), `${wo}: ${it.name} fehlt`);
     ok(neu.every((it) => /^(xmas|advent)/.test(it.name) || (MARKT_ORTE[key].warm && city.info(it.name).kind === 'person') || (MARKT_ORTE[key].extra ?? []).includes(it.name)), `${wo}: fremde Bausteine ${neu.map((it) => it.name)}`);
     ok(JSON.stringify(ohne.walkers) === JSON.stringify(mit.walkers), `${wo}: die Gehenden gehen andere Wege`);
@@ -266,18 +273,38 @@ for (const key of orte) {
       ok(sec.s0 - k.z < einfahrt.s0 - 0.3 || sec.s0 - k.z > einfahrt.s1 + 0.3, `${wo}: ein Lichtmast steht in der Einfahrt des Ladeparks`);
       lichter++;
     }
-    // die Parkbucht: dort, wo Straße und Wagen sie auch erwarten (plan.js buchtOf), leer, davor das Schild
+    // die Parklücke: dort, wo Straße und Wagen sie auch erwarten (plan.js buchtOf), und immer frei
     const b = buchtOf(sec, 'winter');
-    ok(B && b && Math.abs(B.u0 + sec.s0 - b.s0) < 1e-9 && Math.abs(B.u1 + sec.s0 - b.s1) < 1e-9 && Math.abs(B.u0 - (sq.u0 + sq.u1) / 2 - BUCHT.ab) < 1e-9 && !buchtOf(sec, ''), `${wo}: Parkbucht ${JSON.stringify(B)} im Ort, ${JSON.stringify(b)} auf der Straße`);
+    ok(B && b && Math.abs(B.u0 + sec.s0 - b.s0) < 1e-9 && Math.abs(B.u1 + sec.s0 - b.s1) < 1e-9 && Math.abs(B.u0 - (sq.u0 + sq.u1) / 2 - BUCHT.ab) < 1e-9 && !buchtOf(sec, ''), `${wo}: Parklücke ${JSON.stringify(B)} im Ort, ${JSON.stringify(b)} auf der Straße`);
     const drin = mit.items.filter((it) => !BODEN.test(it.name) && it.fp.h > STREET.top + 0.05 && flachTrifft(aabb(it.fp.thin ?? it.fp), [STREET.curbR - 0.4, BUCHT_RAND, -B.u1, -B.u0]));
-    ok(!drin.length, `${wo}: in der Parkbucht steht ${drin.map((it) => it.name)}`);
+    ok(!drin.length, `${wo}: in der Parklücke steht ${drin.map((it) => it.name)}`);
+    // die geparkten Autos davor und dahinter: gerade, mit der Nase voraus, auf dem Streifen hinter dem Bordstein. Hinter dem
+    // Platz reichen sie höchstens 2,11 m weit: Dort geht, wer einen Hund an der Leine hat (in Magdeburg blieb er sonst stehen)
+    const von = (it) => -it.z - city.info(it.name).d / 2;
+    const bis = (it) => -it.z + city.info(it.name).d / 2;
+    ok(autos.length === B.autos.length && B.autos.every((a) => autos.some((it) => it.name === a.name && Math.abs(von(it) - a.u0) < 1e-6 && Math.abs(bis(it) - a.u1) < 1e-6)), `${wo}: ${autos.length} neue Autos, im Plan des Markts ${B.autos.length}`);
+    for (const it of autos) {
+      const halb = city.info(it.name).w / 2;
+      ok(it.ry === Math.PI && it.y === STREET.top && it.x - halb > STREET.curbR + 0.18 && it.x + halb < STREET.curbR + (bis(it) < sq.u1 ? STREET.strip : 2.11), `${wo}: ${it.name} bei ${(-it.z).toFixed(1)} parkt nicht auf dem Streifen (${(it.x - halb - STREET.curbR).toFixed(2)} bis ${(it.x + halb - STREET.curbR).toFixed(2)} m hinter dem Bordstein)`);
+    }
+    const davor = autos.filter((it) => von(it) < B.u0);
+    ok(davor.length === (key === 'Gifhorn' ? 0 : 1) && davor.every((it) => B.u0 - bis(it) > 0.1 && B.u0 - bis(it) < 0.3), `${wo}: vor der Lücke ${davor.map((it) => `${it.name}, ${(B.u0 - bis(it)).toFixed(2)} m davor`)}`);
+    // (mit denen, die dort ohnehin parken: wenigstens drei bis gut 30 m hinter der Lücke, und keine zwei zu dicht)
+    const alle = mit.items.filter((it) => city.info(it.name).kind === 'car' && it.x > STREET.curbR && von(it) > B.u0 - 6 && von(it) < B.u1 + 32).sort((a, q) => q.z - a.z);
+    ok(alle.length >= 3, `${wo}: nur ${alle.length} Autos parken am Markt`);
+    for (const [i, it] of alle.slice(1).entries()) ok(von(it) - bis(alle[i]) > 0.24, `${wo}: ${it.name} steht ${(von(it) - bis(alle[i])).toFixed(2)} m hinter ${alle[i].name}`);
+    const gassen = [...mit.items.filter((it) => it.name === 'gasse' && it.x > 0).map((it) => [-aabb(it.fp)[3], -aabb(it.fp)[2]]), [einfahrt.s0 - sec.s0, einfahrt.s1 - sec.s0]];
+    for (const it of autos) ok(!gassen.some(([a, q]) => von(it) < q + 0.4 && bis(it) > a - 0.4), `${wo}: ${it.name} bei ${(-it.z).toFixed(1)} parkt vor einer Gasse oder Einfahrt`);
+    amGasse += gassen.some(([a, q]) => a < B.u1 + 12 && q > B.u1) ? 1 : 0;
+    // davor das Parkschild
+    const anfang = davor.length ? von(davor[0]) : B.u0;
     const parken = neu.filter((it) => it.name === 'xmasParken');
-    ok(parken.length === 1 && parken[0].x - parken[0].fp.hw > STREET.curbR + 0.2 && parken[0].x + parken[0].fp.hw < BUCHT_RAND && B.u0 + parken[0].z > 0.3 && B.u0 + parken[0].z < 2.6, `${wo}: ${parken.length} Parkschilder, ${parken.map((it) => (B.u0 + it.z).toFixed(1))} m vor der Bucht`);
+    ok(parken.length === 1 && parken[0].x - parken[0].fp.hw > STREET.curbR + 0.2 && parken[0].x + parken[0].fp.hw < BUCHT_RAND && anfang + parken[0].z > 0.3 && anfang + parken[0].z < 2.6, `${wo}: ${parken.length} Parkschilder, ${parken.map((it) => (anfang + it.z).toFixed(1))} m vor dem ersten Auto`);
     // die Hütte, an der Mini Adam einkauft: vorn frei, wo er auf seiner Kiste steht und wo die Kamera hinschaut
     const kauf = H.find((it) => it.x === M.huetten[0].x && it.z === M.huetten[0].z);
     ok(kauf.ry === 0 && !mit.items.some((it) => !BODEN.test(it.name) && it.fp.h > STREET.top + 0.3 && it !== kauf && Math.abs(it.fp.cx - kauf.x) < 0.9 + it.fp.hw && it.fp.cz - kauf.z > 1.4 && it.fp.cz - kauf.z < 3.6 + it.fp.hd && !(it.fp.thin && Math.abs(it.fp.thin.cx - kauf.x) > 1)), `${wo}: vor dem Tresen der ersten Hütte ist kein Platz`);
     // Mitleidskauf im Vorbeigehen: Neben dem Markt gibt es ihn zur Marktzeit nicht, dort kauft Mini Adam in der Szene ein
-    // (Parkbucht, tools/marktkauf-test.mjs). Wo der Wagen nach der Folge steht (überall im Fenster, in dem der Halt zählt)
+    // (Parklücke, tools/marktkauf-test.mjs). Wo der Wagen nach der Folge steht (überall im Fenster, in dem der Halt zählt)
     const laden = (plan, u) => StreamGags.prototype.shopAt.call({ g: { world: { town: () => ({ plan }) } } }, sec, u);
     const halt = start ? (sq.u0 + sq.u1) / 2 : sec.spotS - sec.s0 + STOP_AFTER_SPOT;
     for (const u of [halt - ZIEL_FENSTER.before, halt, halt + ZIEL_FENSTER.after]) {
@@ -290,7 +317,7 @@ for (const key of orte) {
     for (const f of mit.fountains) ok(sightBlockers(mit, f).length <= sightBlockers(ohne, f).length, `${wo}: ${sightBlockers(mit, f).map((it) => it.name)} vor dem Brunnen`);
     ok(!fanSpot(ohne, city.fanExt()) || fanSpot(mit, city.fanExt()), `${wo}: kein Platz mehr für die Fangruppe`);
     // nichts steckt ineinander
-    const feste = neu.filter((it) => /^xmas/.test(it.name) || (MARKT_ORTE[key].extra ?? []).includes(it.name));
+    const feste = [...neu.filter((it) => /^xmas/.test(it.name) || (MARKT_ORTE[key].extra ?? []).includes(it.name)), ...autos];
     const rest = mit.items.filter((it) => !BODEN.test(it.name) && !it.fern);
     for (const [i, it] of feste.entries()) {
       const A = gestellt(it);
@@ -307,9 +334,11 @@ for (const key of orte) {
       }
     }
     huetten += H.length;
+    geparkt += autos.length;
     gaeste += neu.filter((it) => city.info(it.name).pose && !wirte.includes(it)).length;
   }
 }
+ok(amGasse > 0, 'an keinem Markt liegt gleich hinter der Lücke eine Gasse: Die Prüfung dazu sagt nichts');
 ok(ohneKette.length <= 1, `Startorte ohne Lichterkette voraus: ${ohneKette}`);
 // das Maß, mit dem der Plan der Fangruppe Platz lässt, umschließt die gebaute Gruppe
 ok(city.fanExt().every((v, i) => (i % 2 ? FAN_RAUM[i] >= v : FAN_RAUM[i] <= v)), `Fangruppe ${city.fanExt()} größer als FAN_RAUM ${FAN_RAUM}`);
@@ -415,4 +444,4 @@ if (failed) {
   console.log(`weihnachtsmarkt-test: ${failed} Fehler`);
   process.exit(1);
 }
-console.log(`Weihnachtsmarkt: ${orte.length} Orte, je als Durchfahrt und Startort: ${huetten} Hütten, ${gaeste} Gäste, ${lichter} Lichterketten, ${geprueft} Paare auf Schnitte geprüft; ${Object.values(MARKT_CHAT).flat().length + MARKT_CHAT_ALLE.length} eigene Chatzeilen`);
+console.log(`Weihnachtsmarkt: ${orte.length} Orte, je als Durchfahrt und Startort: ${huetten} Hütten, ${gaeste} Gäste, ${lichter} Lichterketten, ${geparkt} geparkte Autos (${amGasse}-mal liegt gleich hinter der Lücke eine Gasse oder Einfahrt), ${geprueft} Paare auf Schnitte geprüft; ${Object.values(MARKT_CHAT).flat().length + MARKT_CHAT_ALLE.length} eigene Chatzeilen`);
