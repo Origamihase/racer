@@ -1100,7 +1100,7 @@ export const ORT_DURCHSAGEN = {
   ],
   London: [
     { voice: 'kassandra', text: 'Walte, bitte an Kasse zwei. Ich wiederhole. Walte, Kasse zwei. Grüße aus London.' },
-    { voice: 'weronika', text: 'Hier spricht die Polizei London. Meiden Sie bitte den Familienparkplatz.' },
+    { voice: 'weronika', text: 'Hier spricht die Polizei Gifhorn, heute in London. Meiden Sie bitte den Parkplatz von La Famila.' },
     { voice: 'karla', text: 'In London lief die erste Durchsage aus einem Rucksack. Seitdem bin ich nicht zu bremsen.' },
     { voice: 'kevin', text: 'Der Guide ist weg! In London ist einfach der Guide weg! Und die Box auch!' },
   ],

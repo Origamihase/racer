@@ -139,8 +139,8 @@ export const HECKZEILEN = [
   { t: 'Qualität wird gleich besser', q: 'f1jqNVUH5Co?t=10459' },
   // auf der Messe von der Kletterstange abgerutscht: „Warte, warte, warte. Spielstopp! Keiner benutzt irgendwelche Clips!“
   { t: 'Spielstopp!', q: 'ku66H89XTEc?t=1604' },
-  // über ein Trinkgeld von 200 Euro: „Wenn die Leute lachen, ist das die größte Form des Trinkgeldes.“
-  { t: 'Wenn die Leute lachen, ist das die größte Form des Trinkgeldes', q: 'gfpDB6KsCCs?t=197' },
+  // über ein Trinkgeld von 200 Euro: „Lachen ist die größte Form des Trinkgeldes?“ – „Ja, aber da kann ich mir keinen Sekt von kaufen.“
+  { t: 'Lachen ist die größte Form des Trinkgeldes', q: 'gfpDB6KsCCs?t=197' },
   // Adams Frage, wenn ihm bei Fremden nichts anderes einfällt (über sechs Jahre in neun Videos)
   { t: 'Magst du gerne Äpfel?', q: 'NCXEO4sbsfk?t=285 00_TUR7pJ64?t=354' },
   // Ein Zuschauer in Coburg: „Such nach Schildern mit Deppenapostroph.“ – „Werde ich hier fündig? In Berlin wurde ich nämlich
