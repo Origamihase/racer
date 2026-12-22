@@ -349,9 +349,10 @@ flashed(twoPlain, 'ohne, zwei Blitzer', 150);
     teased += a.length;
     teasedBoxed += b.length;
   }
-  // (Wurf mit 50 %: 25 bis 75 % von 40 Streams verfehlt er nur in etwa einem von tausend Fällen; „nie“ oder „immer“ fällt auf)
-  ok(teased >= SEEDS * 0.25 && teased <= SEEDS * 0.75, `Der Chat stichelt ohne Radarwarner in ${teased} von ${SEEDS} Streams – gedacht ist etwa jeder zweite`);
-  ok(teasedBoxed >= SEEDS * 0.25 && teasedBoxed <= SEEDS * 0.75, `Der Chat stichelt mit Radarwarner in ${teasedBoxed} von ${SEEDS} Streams – gedacht ist etwa jeder zweite`);
+  // (Wurf mit 50 %: 20 bis 80 % von 40 Streams verfehlt er in einem von 25.000 Fällen; „nie“ oder „immer“ fällt auf. Bis zum
+  // 22.12.2026 waren es 25 bis 75 %, das verfehlt er in jedem 1.500. Fall, und gewürfelt wird hier zweimal je Lauf)
+  ok(teased >= SEEDS * 0.2 && teased <= SEEDS * 0.8, `Der Chat stichelt ohne Radarwarner in ${teased} von ${SEEDS} Streams – gedacht ist etwa jeder zweite`);
+  ok(teasedBoxed >= SEEDS * 0.2 && teasedBoxed <= SEEDS * 0.8, `Der Chat stichelt mit Radarwarner in ${teasedBoxed} von ${SEEDS} Streams – gedacht ist etwa jeder zweite`);
   // brav vorbei: niemand stichelt
   ok(teases(slowPlain).length === 0 && teases(slowRadar).length === 0, 'Der Chat stichelt, obwohl es nicht geblitzt hat');
 }

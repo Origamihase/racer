@@ -473,11 +473,16 @@ function zuschlagWacht(g, seed) {
   let wecker = [];
   let nr = 0;
   const ms = () => (spiel ? spiel.t * 1000 : 0);
+  // (sechs Streams, und weitere, bis jede Lage vorkam, höchstens zehn: An der Ausfahrt zum Ziel fiel in 13 von 30 Streams
+  // kein Zuschlag. In den acht, die dieser Prüfstand mindestens fährt, fehlte er also in einem von 800 Läufen, 22.12.2026)
+  const gebaut = () => n.rad >= 6 && n.gewartet >= 4 && n.danach >= 4;
+  const gefallen = () => zuschlaege.ausfahrt >= 1 && zuschlaege.km >= 1;
   try {
     performance.now = ms;
     globalThis.setTimeout = (fn, nach = 0) => (wecker.push({ nr: ++nr, um: ms() + Math.max(0, nach), fn }), nr);
     globalThis.clearTimeout = (id) => (wecker = wecker.filter((w) => w.nr !== id));
-    for (const seed of [4, 5, 7, 8, 11, 12]) {
+    for (const [i, seed] of [4, 5, 7, 8, 11, 12, 13, 14, 15, 16].entries()) {
+      if (i >= 6 && gebaut() && gefallen()) break;
       wecker = [];
       const S = makeStream({ driver: DRIVERS.zuegig, seed, endless: true, live: true });
       const g = (spiel = S.game);
@@ -540,8 +545,8 @@ function zuschlagWacht(g, seed) {
     globalThis.setTimeout = echt.setTimeout;
     globalThis.clearTimeout = echt.clearTimeout;
   }
-  ok(n.rad >= 6 && n.gewartet >= 4 && n.danach >= 4, `Erst die Ansage: zu wenig gebaut (${JSON.stringify(n)})`);
-  ok(zuschlaege.ausfahrt >= 1 && zuschlaege.km >= 1, `Zuschlag: zu wenig gebaut (${JSON.stringify(zuschlaege)})`);
+  ok(gebaut(), `Erst die Ansage: zu wenig gebaut (${JSON.stringify(n)})`);
+  ok(gefallen(), `Zuschlag: zu wenig gebaut (${JSON.stringify(zuschlaege)})`);
   console.log(`  Zuschlag: ${zuschlaege.ausfahrt} an der Ausfahrt zum Ziel, ${zuschlaege.km} auf den letzten 5 km, ${zuschlaege.sonst} sonst – kein Rad durfte kurz vorher noch beginnen`);
   console.log(`  Ansage: ${n.rad} Räder, fällig jeweils mit dem Gebot: ${n.gewartet} warteten auf OMI (höchstens ${n.warten.toFixed(0)} s), danach sagte sie ${n.danach}× den Ort des Rads an`);
 }
