@@ -1678,6 +1678,12 @@ function step(dt, { render = true, t } = {}) {
 
   if (DEBUG && window.__MA && window.__MA.camHook) window.__MA.camHook(camera, carMatrix);
   document.body.classList.toggle('playing', state === 'drive' && !paused);
+  // in der Folge BrunnenTV tun nur Pause und Hupe etwas: Die anderen Touch-Knöpfe gehen so lange (style.css, body.folge),
+  // und was ein Finger darauf gerade hielt, ist los – sonst führe der Wagen nach der Folge von selbst an
+  if (document.body.classList.contains('folge') !== tvRun.on) {
+    document.body.classList.toggle('folge', tvRun.on);
+    touch.reset();
+  }
   // (ohne Pause – nach „Weiter“, Neustart, Ende aus der Pause – laufen die angehaltenen Bewegungen des HUD weiter: R52-P1)
   if (!paused) ui.anhalten(false);
   // Speichern scheitert, auf Touch: kurz oben als Hinweis, sobald gefahren wird – höchstens einmal je Stream (seine

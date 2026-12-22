@@ -5,7 +5,8 @@ Regel des Besitzers (19.11.2026, am 09.12.2026 bekräftigt: „Während der Fahr
 gekauften Gags „Bildhälfte abdecken“, die fliegende Elsa und der Pappkartonhaufen, die mit Absicht im Weg sind, dazu
 die Bildstörungen des Funklochs (Internetstörungen), der Scheibenwischer und der Regen. BrunnenTV läuft nicht während
 der Fahrt (der Wagen steht am Brunnen): Seine Bauchbinde darf in die Mitte. Die Geometrie dafür steht in
-`src/ui/sicht.js` (`freeView`, Heimatplätze `HOMES`, Abdeckungen `COVERS`).
+`src/ui/sicht.js` (`freeView`, Heimatplätze `HOMES`, Abdeckungen `COVERS`; `wertungPlatz` für Herrn Schönnbruns Wertung,
+die in kleinen Fenstern unten in der Ecke und hochkant im Streifen unten steht).
 
 Passt ein Streifen nicht in seinen Rand (lange Sätze, breite Schriften, schmale Fenster), wird seine Schrift in Stufen
 kleiner (`ui.js fitStrips`), statt in die Mitte zu wachsen.

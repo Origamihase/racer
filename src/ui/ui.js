@@ -8,7 +8,7 @@ import { DamageBadge, CruiseBadge } from './drive-hud.js';
 import { emojisJetzt } from './emoji.js';
 import { drawTurnIcon } from '../map/symbols.js';
 import { fmtOdo, fmtKm } from '../map/navroute.js';
-import { NARROW_MID, infoWidth, overlap, cockpitParts, portraitNarrow, droneHud, freeView, facecamWidth, FC_MIN_W, chatWidth, chatBottom, radFlaechen, radPlatz } from './sicht.js';
+import { NARROW_MID, infoWidth, overlap, cockpitParts, portraitNarrow, droneHud, freeView, facecamWidth, FC_MIN_W, chatWidth, chatBottom, radFlaechen, radPlatz, wertungPlatz } from './sicht.js';
 import { DroneHud } from './drone-hud.js';
 import { Gluecksrad } from './gluecksrad.js';
 import { schoennbrunBadge } from './schoennbrun.js';
@@ -202,6 +202,9 @@ export class UI {
     // Sprachdurchsage und der Megafon-Wunsch sprechen alle hier, einer nach dem anderen, jeder mit seinem Zeichen
     // (OMIs Augen, Kopfhörer, Mikrofon mit Stimme und Spender, Megafon) ---
     const bottom = el('div', 'bottom-strip', this.hud);
+    // (Herrn Schönnbruns Wertung, nur in der Folge: hochkant steht sie in diesem Streifen, sonst holt style.css sie an
+    // den rechten Rand – wertung)
+    this.wertungEl = el('div', 'wertung hidden', bottom);
     // (die Bauchbinde: das Logo von Herrn Schönnbrun, „BrunnenTV mit Herrn Schönnbrun“, darunter Folge und Ort)
     this.tvEl = el('div', 'brunnentv hidden', bottom);
     this.tvEl.appendChild(schoennbrunBadge(document, 'brunnentv-badge', 46));
@@ -317,6 +320,9 @@ export class UI {
     this.droneHud.place(droneHud(W, window.innerHeight, { touch: COARSE.matches, narrow }), window.devicePixelRatio || 1);
     // ragt der Mittelbildschirm rechts aus dem Bild? (sicht.js cockpitParts; Handy hochkant) – dann die Akku-Kopie
     this.hud.classList.toggle('screen-cut', cockpitParts(W, window.innerHeight).screen.right > W);
+    // wo in der Folge BrunnenTV die Karte der Wertung steht (style.css .wertung)
+    const platz = wertungPlatz(W, window.innerHeight, narrow);
+    for (const p of ['ecke', 'streifen']) this.hud.classList.toggle('wertung-' + p, platz === p);
     this.naviMax = Math.min(760, mid);
     this.fitStrips(true);
   }
@@ -406,6 +412,7 @@ export class UI {
     if (force || hintMoved || keyTop !== this.fitTopKey) {
       this.fitTopKey = keyTop;
       stufen(top, () => {
+        this.turnReihen();
         const y = top.getBoundingClientRect().top;
         let unten = 0;
         for (const e of top.querySelectorAll('.navi-line, .top-row > *, .notice > *')) if (e.offsetHeight) unten = Math.max(unten, y + e.offsetTop + e.offsetHeight);
@@ -413,7 +420,6 @@ export class UI {
       }, ['eng', 'enger', 'ohne-gebot', 'ohne-next']);
       this.turnReihen();
     }
-        this.turnReihen();
     if (force || subMoved || keySub !== this.fitSubKey) {
       this.fitSubKey = keySub;
       const szene = bottom.classList.contains('tv') || this.hud.classList.contains('subs');
@@ -421,12 +427,6 @@ export class UI {
     }
   }
 
-  /**
-   * Die Akku-Karte des Mittelbildschirms (Akku.card, screen.js drawLowBattery) als kleine Kopie in der
-   * zweiten Reihe oben – zu sehen nur, wo der Mittelbildschirm aus dem Bild ragt (style.css .screen-cut). b: null = keine.
-   */
-  showAkkuCard(b) {
-    this.akkuEl.classList.toggle('on', !!b);
   /**
    * Die nächste Ausfahrt neben der Ansage oder in einer Reihe darunter (style.css .navi-turn.zwei): Passt beides nicht
    * nebeneinander, bricht der Browser um (flex-wrap), und der Kasten wird so schmal wie seine breitere Reihe. Reicht
@@ -441,6 +441,12 @@ export class UI {
     if (name.scrollWidth > name.clientWidth + 1) turnEl.classList.add('knapp');
   }
 
+  /**
+   * Die Akku-Karte des Mittelbildschirms (Akku.card, screen.js drawLowBattery) als kleine Kopie in der
+   * zweiten Reihe oben – zu sehen nur, wo der Mittelbildschirm aus dem Bild ragt (style.css .screen-cut). b: null = keine.
+   */
+  showAkkuCard(b) {
+    this.akkuEl.classList.toggle('on', !!b);
     if (!b) return;
     this.akkuEl.classList.toggle('crit', b.lvl > 1);
     this.akkuEl.style.opacity = b.alpha.toFixed(2);
@@ -720,7 +726,7 @@ export class UI {
     this.brunnenTV(0);
     // (Audit 8, Befund C2, 16.12.2026: Herrn Schönnbruns Karte ging nur mit dem Ende der Folge (endBrunnenTV) – endete
     // der Stream mitten in der Folge, stand sie im nächsten am Rand, bis dessen erste Folge vorbei war)
-    if (this.wertungEl) this.wertung(null);
+    this.wertung(null);
     this.photoEl.classList.add('hidden');
     this.hintEl.classList.add('hidden');
     // Funkloch-Anzeige samt „● LIVE“-Schild zurück (eine Fahrt kann mitten im Funkloch enden)
@@ -1025,8 +1031,8 @@ export class UI {
   /**
    * BrunnenTV am Navi-Ziel: die Bauchbinde der Folge n aus dem Ort name, unten im Bild wie im Fernsehen –
    * der Brunnen in der Bildmitte bleibt zu sehen. Solange die Folge läuft, trägt der Streifen .tv: Die Bauchbinde
-   * steht dann über dem Untertitel, statt zu warten, bis keiner mehr spricht (in der Folge spricht fast immer jemand).
-   * n = 0 blendet sie aus.
+   * steht dann über dem Untertitel (hochkant unter ihm, style.css .wertung-streifen), statt zu warten, bis keiner mehr
+   * spricht (in der Folge spricht fast immer jemand). n = 0 blendet sie aus.
    */
   brunnenTV(n, name = '', rubrik = '', logo = '') {
     this.tvEl.classList.toggle('hidden', !n);
@@ -1042,12 +1048,12 @@ export class UI {
   }
 
   /**
-   * Herr Schönnbruns Wertung (game/wertung.js) am rechten Rand unter dem Chat, solange die Folge läuft (der Wagen
-   * steht): Zeile für Zeile Spritzhöhe, Strahlen, Symmetrie, Licht, Regenbogen, Gold, Breite und Tiefe der Anlage, nach
-   * titelIn Sekunden die Gesamtwertung „x von 10“ und die Stufe. w = null blendet sie aus.
+   * Herr Schönnbruns Wertung (game/wertung.js) am rechten Rand unter dem Chat, in kleinen Fenstern in der Ecke unten
+   * rechts oder hochkant über dem Untertitel (sicht.js wertungPlatz), solange die Folge läuft (der Wagen steht): Zeile
+   * für Zeile Spritzhöhe, Strahlen, Symmetrie, Licht, Regenbogen, Gold, Breite und Tiefe der Anlage, nach titelIn
+   * Sekunden die Gesamtwertung „x von 10“ und die Stufe. w = null blendet sie aus.
    */
   wertung(w, titelIn = 1.4) {
-    if (!this.wertungEl) this.wertungEl = el('div', 'wertung hidden', this.hud);
     const box = this.wertungEl;
     box.textContent = '';
     box.classList.toggle('hidden', !w);

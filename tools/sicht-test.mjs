@@ -2,7 +2,7 @@
 // einzige Ausnahme und die drei Sprachdurchsagen des 19.11. Aufruf: node tools/sicht-test.mjs (Teil von „npm test“).
 // Der Browser-Teil (jede Einblendung gegen dasselbe Rechteck gemessen) ist tools/sicht-check.js.
 import { gameSource } from './lib/main-source.mjs';
-import { freeView, isNarrow, isCompact, chatBottom, infoBottom, chatWidth, infoWidth, stripWidth, cockpitParts, droneCar, overlap, COVERS, HOMES, NARROW_MID, portraitNarrow, facecamWidth, PORTRAIT_W } from '../src/ui/sicht.js';
+import { freeView, isNarrow, isCompact, chatBottom, infoBottom, chatWidth, infoWidth, stripWidth, cockpitParts, droneCar, overlap, COVERS, HOMES, NARROW_MID, portraitNarrow, facecamWidth, PORTRAIT_W, wertungPlatz } from '../src/ui/sicht.js';
 import { BOARD, STUDIO, MEGAFON_WUENSCHE, BRUNNEN_MEGAFON, BRUNNEN_NOMI, DURCHSAGEN, DURCHSAGEN_REGEN, RAHMEN, RAHMEN_GAP } from '../src/data.js';
 import { DAMAGE_LINES } from '../src/game/damage.js';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -104,6 +104,19 @@ for (const [name, W, H, touch, narrow] of FORMATS) {
 }
 check(!overlap({ left: 0, top: 0, right: 10, bottom: 10 }, { left: 10, top: 0, right: 20, bottom: 10 }) && overlap({ left: 0, top: 0, right: 10, bottom: 10 }, { left: 9, top: 9, right: 20, bottom: 20 }), 'overlap(): Berührung zählt nicht, Überschneidung schon');
 check(Object.keys(HOMES).length >= 10, `jede Einblendung hat einen Platz (${Object.keys(HOMES).length} Plätze)`);
+
+// In der Folge BrunnenTV gehört das Bild dem Brunnen: Herrn Schönnbruns Wertung steht nur unter dem Chat, wo sie dort über
+// dem Streifen unten endet (Code-Audit 11, R64-A6: in 30 von 45 Fenstern lagen Knöpfe, Bauchbinde oder Untertitel auf ihr).
+// Ob sie frei liegt, misst sicht-check.js im Browser („Folge mit Wertung“)
+console.log('BrunnenTV: Wo die Wertung steht');
+for (const [platz, formate] of Object.entries({
+  chat: [[1280, 720], [1366, 657], [1920, 1080], [2560, 1080], [1024, 768], [1024, 1366]],
+  ecke: [[568, 320], [667, 375], [844, 390], [932, 430], [683, 625], [700, 600], [900, 600], [1024, 600], [1280, 480]],
+  streifen: [[360, 740], [390, 844], [481, 854], [768, 1024], [800, 800], [900, 1200]],
+})) {
+  const falsch = formate.filter(([W, H]) => wertungPlatz(W, H) !== platz).map(([W, H]) => `${W} × ${H}: ${wertungPlatz(W, H)}`);
+  check(!falsch.length, `Platz „${platz}“ in ${formate.length} Formaten${falsch.length ? ' – ' + falsch.join(', ') : ''}`);
+}
 
 console.log('Die gekauften Abdeckungen sind die einzige Ausnahme');
 const DUR = { haelfte: 3.5, elsa: 6, pappkarton: 8 };

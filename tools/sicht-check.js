@@ -227,11 +227,17 @@
       measure('Untertitel ' + who, [['Untertitel ' + who, S.HOMES.untertitel, ui.subEl]]);
     }
     clear();
-    // (die Folge läuft im Stand: Bauchbinde und Untertitel stehen dort übereinander und dürfen in die freie Sicht)
+    // (die Folge läuft im Stand: Bauchbinde und Untertitel stehen dort übereinander und dürfen in die freie Sicht. Facecam
+    // und Tacho der Drohnenansicht gibt es darin nicht – die Kamera zeigt den Brunnen –, und von den Touch-Knöpfen nur Pause
+    // und Hupe: main.js setzt body.folge, solange der Wagen am Brunnen steht)
+    const inFolge = { stand: true, on: ['Facecam', 'Tacho und Karte'] };
+    const folge = (an) => document.body.classList.toggle('folge', an);
+    folge(true);
     ui.brunnenTV(12, 'Rothenburg ob der Tauber');
-    measure('BrunnenTV', [['BrunnenTV', S.HOMES.brunnentv, ui.tvEl, { stand: true }]]);
+    measure('BrunnenTV', [['BrunnenTV', S.HOMES.brunnentv, ui.tvEl, inFolge]]);
     ui.nomi('Sie haben Ihr Ziel erreicht.', 4);
-    measure('BrunnenTV und OMI', [['BrunnenTV', S.HOMES.brunnentv, ui.tvEl, { optional: true, stand: true }], ['Untertitel nomi', S.HOMES.untertitel, ui.subEl, { stand: true }]]);
+    measure('BrunnenTV und OMI', [['BrunnenTV', S.HOMES.brunnentv, ui.tvEl, { ...inFolge, optional: true }], ['Untertitel nomi', S.HOMES.untertitel, ui.subEl, inFolge]]);
+    folge(false);
     clear();
     ui.cameraLabel(drone ? '🎥 Drohne' : '🎥 Cockpit');
     measure('Kamera', [['Kamera-Schildchen', S.HOMES.kamera, ui.cameraHint]]);
@@ -381,6 +387,25 @@
       const okW = !raus.length && !!box;
       if (!okW) fehler++;
       rows.push({ szene: 'Wertung', was: 'Herrn Schönnbruns Wertung: Schrift bleibt in der Karte', platz: 'rechter Rand', kasten, frei: true, andere: [...new Set(raus)], instrumente: [], ok: okW });
+      // 7b) die Folge, wenn alles auf einmal dasteht: Bauchbinde, Wertung mit den längsten Werten, OMIs längster Satz nach
+      // dem Ruf, Navi-Zeile und Hinweis, auf Handys dazu die Knöpfe – nichts liegt auf dem anderen. (Code-Audit 11 R64-A6,
+      // 22.12.2026: Auf Handys lagen Hupe, Scheibenwischer, Megafon, Bremse und „Strom“ auf der Karte, hochkant auch
+      // Bauchbinde und Untertitel – „Ein edler Brunnen“ stand unter der Bremse.)
+      zeilen[2].wert = 'rundum symmetrisch';
+      for (const satz of [null, LONG.nomi]) {
+        clear();
+        folge(true);
+        ui.brunnenTV(12, 'Rothenburg ob der Tauber', 'Interview am Brunnen');
+        ui.wertung({ zeilen, stufe: { key: 'gut' }, zustand: 'aus', gesamt: 10, titel: 'Außer Betrieb, aber trotzdem ein Brunnen', regenbogen: false }, 0);
+        ui.toast('🔍 Walte am Brunnen entdeckt? Dann hupen (📯)!', 'info');
+        if (satz) ui.nomi(satz, 6);
+        ui.update(0.11, g);
+        const da = [['BrunnenTV', S.HOMES.brunnentv, ui.tvEl, inFolge], ['Wertung', S.HOMES.wertung, ui.wertungEl, inFolge], ['Navi-Zeile', S.HOMES.navi, ui.naviEl], ['Hinweis', S.HOMES.hinweis, $('.toast', ui.noticeEl)]];
+        if (satz) da.push(['Untertitel nomi', S.HOMES.untertitel, ui.subEl, inFolge]);
+        measure('Folge mit Wertung' + (satz ? ' und OMI' : ''), da);
+      }
+      folge(false);
+      clear();
     }
     // 8) Das Glücksrad (ui/gluecksrad.js): während es dreht und wenn es steht, mit und ohne Chat, dazu, was gleichzeitig
     // da ist, wenn sein Ort das neue Ziel wird – Navi-Zeile, Hinweis, Untertitel. Es hat in jedem Fenster einen Platz neben

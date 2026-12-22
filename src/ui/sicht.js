@@ -22,7 +22,8 @@ export const HOMES = {
   akku: 'Streifen oben, zweite Reihe, nur wo der Mittelbildschirm aus dem Bild ragt: Akku-Karte als kleine Kopie (statt des Spur-Balkens, auf kleinen Formaten auch der Navi-Ansage)',
   hinweis: 'Streifen oben, letzte Reihe: ein Hinweis nach dem anderen',
   untertitel: 'Streifen unten: wer spricht (OMI, Sprachstudio, Sprachdurchsage, Megafon-Wunsch), einer nach dem anderen',
-  brunnentv: 'Streifen unten: Bauchbinde der Sendung, links neben dem Untertitel',
+  brunnentv: 'Streifen unten: Bauchbinde der Sendung, in der Folge über dem Untertitel (hochkant darunter)',
+  wertung: 'nur in der Folge: rechter Rand unter dem Chat; niedrige und schmale Fenster quer: Ecke unten rechts, der Streifen unten links daneben; hochkant: im Streifen unten über dem Untertitel',
   kamera: 'Streifen unten: Schildchen der Kamera, solange dort niemand spricht',
   funkloch: 'im Chat-Feld (ohne Chat: als Hinweis im Streifen oben)',
   gluecksrad: 'linker Rand zwischen Info-Feld und Facecam; ist dort kein Platz, im Chat-Feld, und der Chat ist so lange weg',
@@ -120,6 +121,23 @@ export const stripWidth = (W, H) => W - 4 * PAD - infoWidth(W, H) - chatWidth(W,
  * Höchstmaßen.
  */
 export const isNarrow = (W, H) => stripWidth(W, H) < NARROW_MID || portraitNarrow(W, H);
+
+/**
+ * Bis zu dieser Fensterhöhe reicht die Karte der Wertung unter dem Chat (gut 300 px hoch) bis an den Streifen unten. In
+ * schmalen Fenstern früher: Dort reicht er quer bis unter die Karte, und OMIs längster Satz braucht drei Zeilen.
+ */
+const wertungH = (W) => (W < 1068 ? 660 : 570);
+
+/**
+ * Wo Herrn Schönnbruns Wertung in der Folge BrunnenTV steht (ui.js layout, style.css .wertung): 'chat' am rechten Rand
+ * unter dem Chat, in großen Fenstern · 'ecke' unten rechts, der Streifen unten links daneben: quer, wo sie unter dem Chat
+ * bis an den Streifen reichte oder die Navi-Zeile dort unter den Feldern steht · 'streifen' hochkant: im Streifen unten über
+ * dem Untertitel, breit und flach.
+ */
+export function wertungPlatz(W, H, narrow = isNarrow(W, H)) {
+  if (portrait(W, H)) return narrow ? 'streifen' : 'chat';
+  return narrow || H <= wertungH(W) ? 'ecke' : 'chat';
+}
 
 /** Höhe der Touch-Knöpfe über dem unteren Rand samt Abstand (style.css --touch-top). */
 export function touchTop(W, H) {

@@ -832,6 +832,49 @@ try {
   await klick('.screen-pause [data-action="resume"]', 'Handy hochkant: Weiter');
   zeit('Handy hochkant: ⏸ gehalten, Pause und Weiter');
 
+  // BrunnenTV auf dem Handy (Code-Audit 11 R64-A6, 22.12.2026): In der Folge stehen nur Pause und Hupe da – die anderen
+  // Knöpfe tun dort nichts und lagen auf Herrn Schönnbruns Wertung. Und „Strom“, den ein Finger beim Halt noch hielt, ist
+  // los: Nach der Folge stehen alle Knöpfe wieder da, und der Wagen steht, bis der Spieler neu drückt.
+  schritt = 'Handy hochkant: BrunnenTV';
+  const touchKnoepfe = () => page.evaluate(() => [...document.querySelectorAll('.touch button, .touch .tc-hint')].filter((b) => b.getClientRects().length).map((b) => b.className.match(/(?:t|tc)-(?!small|pedal)\w+/)[0]).sort().join(' '));
+  const vorher = await touchKnoepfe();
+  const daumen = await page.$eval('.t-gas', (b) => {
+    const r = b.getBoundingClientRect();
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+  });
+  await page.evaluate(() => {
+    __MA.game.endless = true;
+    __MA.game.player.maxHits = 1e6;
+    __MA.xxl.target('Hanau');
+    window.__KP_ZIEL = __MA.trip.target;
+    __MA.xxl.warpTo('spot', 60, 40000);
+  });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [daumen] });
+  await ruhe();
+  const gehalten = await page.evaluate(() => __MA.input.touch.gas);
+  // (ohne Bild und ohne Gebote bis zum Brunnen, wie UT-6 in den Zuständen)
+  for (let i = 0; i < 90 && !(await page.evaluate(() => __MA.tv.on)); i++) {
+    await page.evaluate(() => {
+      __MA.xxl.auto = true;
+      __MA.game.T.bid = Math.max(__MA.game.T.bid, 99);
+      const T = __MA.trip;
+      if (T.target >= 0 && T.target !== window.__KP_ZIEL && !T.visited.includes(window.__KP_ZIEL)) T.setTarget(window.__KP_ZIEL);
+      __MA.step(1, 1 / 30, false);
+    });
+  }
+  const inDerFolge = { on: await page.evaluate(() => __MA.tv.on), knoepfe: await touchKnoepfe(), strom: await page.evaluate(() => __MA.input.touch.gas) };
+  pruefe(gehalten && inDerFolge.on, `Handy: keine Folge BrunnenTV in Hanau, oder „Strom“ war nicht gehalten (${JSON.stringify({ gehalten, ...inDerFolge })})`);
+  pruefe(inDerFolge.knoepfe === 't-horn t-pause' && !inDerFolge.strom, `Handy: in der Folge stehen „${inDerFolge.knoepfe}“ statt nur Pause und Hupe, Strom gehalten: ${inDerFolge.strom}`);
+  await page.evaluate(() => (__MA.xxl.auto = false));
+  for (let i = 0; i < 40 && (await page.evaluate(() => __MA.tv.on)); i++) await page.evaluate(() => __MA.step(1, 1 / 30, false));
+  const danach = await page.evaluate(() => {
+    __MA.step(1, 1 / 30, false);
+    return { on: __MA.tv.on, kmh: Math.round(__MA.game.player.kmh) };
+  });
+  pruefe(!danach.on && danach.kmh === 0 && (await touchKnoepfe()) === vorher, `Handy: nach der Folge ${JSON.stringify(danach)}, Knöpfe „${await touchKnoepfe()}“ statt „${vorher}“`);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  zeit('Handy hochkant: in der Folge BrunnenTV nur Pause und Hupe, danach alle Knöpfe und ein stehender Wagen');
+
   // ---------- Zustände (Audit 8) ----------
   await zustaende();
   zeit('Zustände (Audit 8, 9): Radio, Standbild, Gamepad-Regler, Punktdichte, Kontextverlust, Fehlerkasten, Ton in der Geste');
