@@ -17,6 +17,7 @@ import { places } from '../map/graph.js';
 import { JETS_V } from '../world/kit/nebenbrunnen.js';
 import { passOf, STONES } from '../world/kit/brunnenpass.js';
 import { profileOf, fountainName, SPECIAL } from '../world/kit/layout.js';
+import { setzeEin } from '../ortsform.js';
 
 /** Was jede Figur sagen lässt: mega (Gruß durchs Megafon), chat (der Chat dazu), omi (OMIs Satz nach dem Ruf). */
 export const FIGUR = {
@@ -1894,8 +1895,6 @@ function steinIn(text, s) {
 
 /** Füllt die Platzhalter eines Satzes der Folge. */
 export function fuelle(text, T, n = 1) {
-  return steinIn(text, T.stoff ?? T.stein ?? 'Stein')
-    .replaceAll('{brunnen}', T.brunnen ?? 'Brunnen')
-    .replaceAll('{ort}', T.ort ?? '')
-    .replaceAll('{n}', String(n));
+  const mitStein = steinIn(text, T.stoff ?? T.stein ?? 'Stein').replaceAll('{brunnen}', T.brunnen ?? 'Brunnen');
+  return setzeEin(mitStein, (k) => (k === 'ort' ? (T.ort ?? '') : k === 'n' ? String(n) : `{${k}}`));
 }

@@ -22,6 +22,7 @@ import { TROEDEL } from './stream.js';
 import { ortsspende } from '../spendentexte.js';
 import { folgeTexte, fuelle, ANTEIL, FAKT } from '../brunnentexte.js';
 import { MEGAFON_AUSLAND } from '../../data-memes.js';
+import { vorOrt } from '../../ortsform.js';
 import { rubrikFor, ANTWORT_T, INTERVIEW, WUNSCHBRUNNEN, SPORT, WUENSCHE, WUNSCH } from '../rubriken.js';
 import { meter, wertungFor, WERTUNG_CHAT } from '../wertung.js';
 import { EROEFFNUNG, FRAGE, FRAGE_ANTEIL, ANTWORT_CHAT, KAMERA, RUF_FRUEH } from '../eroeffnung.js';
@@ -47,8 +48,8 @@ const FIN_WAIT = 8;
 /** Das Ziel für OMI: „Frankoniabrunnen, Würzburg“ → „Frankoniabrunnen in Würzburg“ (ohne eigenen Namen „Brunnen in …“). */
 export function fountainIn(t) {
   const tail = ', ' + t.name;
-  const g = t.goal || 'Brunnen in ' + t.name;
-  return g.endsWith(tail) ? g.slice(0, -tail.length) + ' in ' + t.name : g;
+  const g = t.goal || 'Brunnen ' + vorOrt('in', t.name);
+  return g.endsWith(tail) ? g.slice(0, -tail.length) + ' ' + vorOrt('in', t.name) : g;
 }
 /**
  * OMI und die nächste Ausfahrt (Game.exitCall): Sie nennt sie ab at Metern Straße vor der Gabelung (dem ersten

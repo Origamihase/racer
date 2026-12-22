@@ -24,6 +24,7 @@
 // Reine Daten und Logik ohne Grafik (läuft unter Node, tools/spezialfolgen-test.mjs).
 import { waterData } from '../map/water.js';
 import { project } from '../map/graph.js';
+import { setzeEin } from '../ortsform.js';
 
 // --- Spezialfolgen ------------------------------------------------------------------------------------------------
 
@@ -319,13 +320,8 @@ export function besonderesFor(n, p, R, { last = null, rubrik = null, zustand = '
 /** Platzhalter füllen: {ort}, {n}, {fluss}, {dieFluss}, {Fluss}, {m}. */
 export function fuelleSpezial(l, { ort = '', n = '', fluss = '', m = '' } = {}) {
   const art = fluss ? mitArtikel(fluss) : '';
-  return l
-    .replaceAll('{Fluss}', art ? art[0].toUpperCase() + art.slice(1) : '')
-    .replaceAll('{dieFluss}', art)
-    .replaceAll('{fluss}', fluss)
-    .replaceAll('{ort}', ort)
-    .replaceAll('{n}', String(n))
-    .replaceAll('{m}', String(m));
+  const vars = { Fluss: art ? art[0].toUpperCase() + art.slice(1) : '', dieFluss: art, fluss, ort, n, m };
+  return setzeEin(l, (k) => vars[k] ?? `{${k}}`);
 }
 
 /** So lang darf OMIs Satz einer besonderen Folge höchstens sein (wie die Übersetzung im Interview, rubriken.js). */

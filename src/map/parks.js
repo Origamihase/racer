@@ -24,6 +24,7 @@
 import { nodes, edges, roads, places, deKind, deRev, straight, distKm, bearing, nodeTitle, stateOfNode, zubLen, routeGoal, COST, PACE } from './graph.js';
 import { plainName, hashKey } from '../world/kit/layout.js';
 import { LADEPARKS } from './data.js';
+import { vorOrt } from '../ortsform.js';
 
 /** Maße in Kartenkilometern (Abstände) und Metern Straße (Abschnitte, wie gefahren). */
 export const PARK = {
@@ -73,7 +74,7 @@ export function postAt(place, len, spot) {
 }
 /** So nennen Navi, OMI und Akku-Karte die Ladesäule des Orts place (Index in places). */
 export function postName(place) {
-  return `Ladesäule in ${places[place].name}`;
+  return `Ladesäule ${vorOrt('in', places[place].name)}`;
 }
 
 /** Ausfahrt, an der jede ankommende Autobahn weitergeht, oder ein Rasthof? (Kandidat für einen Ladepark) */

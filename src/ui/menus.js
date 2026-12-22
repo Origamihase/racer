@@ -6,6 +6,7 @@ import { drawSammel } from './sammlung-bild.js';
 import { SHOP, UPGRADE_LIMITS, ABSPANN_CREW, ABSPANN_REISE, SEIT_2013, GEDENKEN, GAME_TITLE, GAME_SUBTITLE, GAME_XXL, GAME_NAME, TAGLINE, INCOME, FINES, damageCount, ladeCount, ladePreisText, MEGAFON_ERSTATTET, STREAM_GEBUCHT, SPIELSTAND_GESICHERT, GAGS, fmtBetrag, nameBreak, fillTemplate, shopPrice, shopLocked, canBuy, SHOP_LOCK, VERHAFTET, STADTPOLIZEI } from '../data.js';
 import { fmtNum, fmtCent, fmtEuro, fmtSpan, fmtKonto, kontoMinus } from '../util.js';
 import { fmtOdo } from '../map/navroute.js';
+import { vorOrt } from '../ortsform.js';
 import { renderDriveSettings, driveSettings } from './drive-settings.js';
 import { MapScreen, visitLine } from './mapscreen.js';
 import { renderAlbum } from './album.js';
@@ -1064,7 +1065,7 @@ export class Menus {
       const frame = el('div', 'eps-pic', fig);
       if (pic) {
         const img = el('img', '', frame);
-        img.alt = `BrunnenTV Folge ${m.n} in ${p.name}`;
+        img.alt = `BrunnenTV Folge ${m.n} ${vorOrt('in', p.name)}`;
         img.decoding = 'async';
         img.loading = 'lazy';
         img.src = pic;

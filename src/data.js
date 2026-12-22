@@ -1,6 +1,7 @@
 // Alle Texte, Insider und Spieldaten an einem Ort.
 // Quellen der Insider: SkylineTV LIVE Wiki (siehe INSIDER.md im Repo).
 import { pick, fmtEuro, fmtCent, fmtKwh, fmtNum } from './util.js';
+import { setzeEin } from './ortsform.js';
 import { SAMMLUNG, SAMMLUNG_TEXT, sammlerwert } from './data-sammlung.js';
 import { nickZu, NICK_TEILE } from './data-nicks.js';
 import { CHAT_MEHR } from './data-chat.js';
@@ -947,7 +948,7 @@ for (const [topf, zeilen] of Object.entries(CHAT_MEHR)) {
   CHAT[topf].push(...zeilen);
 }
 export function fillTemplate(text, vars = {}) {
-  return text.replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? vars[k] : pick(CHAT_CITIES)));
+  return setzeEin(text, (k) => (vars[k] !== undefined ? vars[k] : pick(CHAT_CITIES)));
 }
 
 export const CHAT_CITIES = ['Fulda', 'Kassel', 'Gifhorn', 'Mainz', 'Köln', 'Siegen', 'Hanau', 'Darmstadt', 'Bielefeld',

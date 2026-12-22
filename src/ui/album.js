@@ -16,6 +16,7 @@ import { heftOf, heftCounts, dingName } from '../game/kaugummi.js';
 import { KAMMER, FARBE, BALL, ECHT } from '../world/xxl/kaugummi.js';
 import { keysOf } from './controls.js';
 import { fmtOdo } from '../map/navroute.js';
+import { vorOrt } from '../ortsform.js';
 
 function el(tag, cls, parent, text) {
   const e = document.createElement(tag);
@@ -133,7 +134,7 @@ function episodeCard(grid, e, pic) {
   const fig = el('div', 'ep-pic', art);
   if (pic) {
     const img = el('img', '', fig);
-    img.alt = `BrunnenTV Folge ${e.n} in ${name}`;
+    img.alt = `BrunnenTV Folge ${e.n} ${vorOrt('in', name)}`;
     img.decoding = 'async';
     img.loading = 'lazy';
     img.src = pic;

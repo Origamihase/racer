@@ -12,6 +12,7 @@ import { DroneHud } from './drone-hud.js';
 import { Gluecksrad } from './gluecksrad.js';
 import { schoennbrunBadge } from './schoennbrun.js';
 import { zufall } from '../zufall.js';
+import { vorOrt } from '../ortsform.js';
 
 // eigener Zufall (zufall.js): was nur das Bild oder den Klang ausschmückt, zieht nicht aus Math.random
 const OPTIK = zufall('optik');
@@ -1008,7 +1009,7 @@ export class UI {
     if (!n) return;
     this.tvLogo.textContent = logo || 'BrunnenTV';
     this.tvEpisode.textContent = 'Folge ' + fmtNum(n);
-    this.tvPlace.textContent = 'Heute aus ' + name;
+    this.tvPlace.textContent = 'Heute ' + vorOrt('aus', name);
     this.tvRubrik.textContent = rubrik;
     this.tvEl.classList.remove('pop');
     void this.tvEl.offsetWidth;
