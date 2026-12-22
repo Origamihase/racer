@@ -588,5 +588,23 @@ for (const fern of [false, true]) {
   x.sort((a, b) => a - b);
   const n = x.filter((v, i) => !i || v - x[i - 1] > 0.7).length;
   if (n !== 6) fehler.push('Nîmes – ' + n + ' statt sechs Säulen ' + (fern ? 'fern' : 'nah'));
+
+  // Burg Maienfels: An der geneigten Mauer muss jede Scharte unten und oben
+  // knapp vor dem Stein liegen. In der Fernform bleiben nur die am Eckturm.
+  const burg = landmarks.geo('platz-Wüstenrot', fern);
+  const stein = mesh(burg.fixed);
+  const scharten = mesh(burg.gloss);
+  const vorn = new Vector3(0, 0, 1);
+  const pruefeScharte = (x, y, z, h) => {
+    const abstaende = [y + 0.01, y + h - 0.01].map(hoehe => {
+      const punkt = new Vector3(x + 2.5, hoehe, z); // Burg rechts neben der 5 m breiten Tanne
+      return abstand([scharten], punkt, vorn) - abstand([stein], punkt, vorn);
+    });
+    if (!abstaende.every(d => d > 0.003 && d < 0.03) || Math.abs(abstaende[0] - abstaende[1]) > 0.001) {
+      fehler.push(`Maienfels ${fern ? 'fern' : 'nah'} – Scharte bei ${x}/${y}, Abstand zum Stein unten/oben in mm: ${abstaende.map(d => (1000 * d).toFixed(1)).join('/')}`);
+    }
+  };
+  if (!fern) for (const [x, y] of [[-3.6, 5.4], [0.3, 5.6], [6.2, 5.2]]) pruefeScharte(x, y, -3.84, 1.1);
+  for (const y of [3.4, 6.6]) pruefeScharte(10.2, y, -2.86, 1.3);
 }
 assert.equal(fehler.length, 0, fehler.join('\n'));

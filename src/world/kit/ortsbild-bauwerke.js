@@ -750,12 +750,17 @@ export const burgMaienfels = bauwerk(29, 15, 18, b => {
   const mauer = 0xb1a996;
   const quader = 0xa0988a;
   const ziegel = 0xa24a35;
+  // Die Scharten folgen der Neigung der Mauer, mit 1,5 cm Abstand gegen Flimmern.
+  const scharte = (x, y, w, h, front) => {
+    const ecke = (s, v) => [x + s * w / 2, v, front(v) + 0.015];
+    G.quad(ecke(-1, y), ecke(1, y), ecke(1, y + h), ecke(-1, y + h), P.ink);
+  };
   // Fels und Ringmauer
   for (const [x, z, r, h] of [[-9.4, -4.6, 6, 2], [-1.8, -4.3, 5.2, 2.5], [9.8, -5, 5.4, 2.8]]) F.ball(x, 0, z, r, 0x8f8471, { sy: h / r, sz: 0.72, lat: [0, Math.PI / 2], ws: lod ? 8 : 11, hs: lod ? 2 : 3, facet: true, a0: x });
   F.frust(3.4, 0, -4.6, 17.4, 2, 17.4, 1.4, 7, mauer, { skip: 'b', g: [0.82, 1.04] });
   F.box(3.4, 7, -4.6, 17.4, 0.35, 1.7, P.stone);
   F.box(2.2, 0, -10, 20.6, 6.6, 9.4, quader, { skip: 'b' }); // Burghof dahinter, bis unter die Mauerkrone gefüllt
-  if (!lod) for (const [x, y] of [[-3.6, 5.4], [0.3, 5.6], [6.2, 5.2]]) G.rect(x, y, -3.84, 0.3, 1.1, P.ink);
+  if (!lod) for (const [x, y] of [[-3.6, 5.4], [0.3, 5.6], [6.2, 5.2]]) scharte(x, y, 0.3, 1.1, v => -3.6 - 0.3 * v / 7);
   // Pforte zur Kirche, darüber der Abwurferker an der Ringmauer
   b.at(3.4, 0, -3.72, 0, () => {
     const bogen = [[-1.05, 0.9], [1.05, 0.9], [1.05, 2.9], [0.75, 3.6], [0, 3.95], [-0.75, 3.6], [-1.05, 2.9]];
@@ -785,7 +790,7 @@ export const burgMaienfels = bauwerk(29, 15, 18, b => {
   // Eckturm rechts
   b.at(10.2, 0, -5.6, 0, () => {
     F.frust(0, 0, 0, 5.6, 5.6, 5.2, 5.2, 9.6, quader, { skip: 'b', g: [0.84, 1.05] });
-    for (const y of [3.4, 6.6]) G.rect(0, y, 2.74, 0.34, 1.3, P.ink);
+    for (const y of [3.4, 6.6]) scharte(0, y, 0.34, 1.3, v => 2.8 - 0.2 * v / 9.6);
     F.box(0, 9.6, 0, 5.7, 3.1, 5.7, P.wall[6]);
     b.at(0, 9.6, 2.85, 0, () => b.sides(5.7, 5.7, breite => fachwerk(b, breite - 0.08, 3.1, 3, i => i === 1), 'frlk'));
     b.hip(0, 12.7, 0, 5.7, 5.7, 4.6, P.roof[1], { oe: 0.45 });
