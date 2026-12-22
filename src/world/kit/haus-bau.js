@@ -250,19 +250,19 @@ function timberGable(b, w, y0, rh, o = {}) {
   const t = 0.16;
   const z = 0.012;
   const hw = w / 2 - R * 0.4;
-  // rand: Balken, die bis in die runde Hausecke reichen und dort frei stehen, von beiden Seiten (Code-Audit 6)
-  const bar = (ax, ay, bx, by, rand = false) => {
+  const bar = (ax, ay, bx, by) => {
     const dx = bx - ax;
     const dy = by - ay;
     const l = Math.hypot(dx, dy);
     const nx = (-dy / l) * (t / 2);
     const ny = (dx / l) * (t / 2);
-    G.quad([ax - nx, ay - ny, z], [bx - nx, by - ny, z], [bx + nx, by + ny, z], [ax + nx, ay + ny, z], c, rand && b.lod === 0 ? { beide: true } : undefined);
+    G.quad([ax - nx, ay - ny, z], [bx - nx, by - ny, z], [bx + nx, by + ny, z], [ax + nx, ay + ny, z], c);
   };
   const sl = rh / (w / 2);
-  // Auch die oberen Ecken der Schwelle müssen unter der Dachschräge liegen.
-  const fuss = Math.min(hw, w / 2 - t / sl);
-  bar(-fuss, y0 + t / 2, fuss, y0 + t / 2, true);
+  // Die Unterkante teilt beide Ecken mit dem Geschossbalken, sonst blitzt die Wand
+  // durch die Fuge. Nur die oberen Ecken rücken unter die Dachschräge.
+  const oben = Math.min(hw, w / 2 - t / sl);
+  G.quad([-hw, y0, z], [hw, y0, z], [oben, y0 + t, z], [-oben, y0 + t, z], c, b.lod === 0 ? { beide: true } : undefined);
   // Sparren parallel zur Dachkante, so weit darunter, dass sie ganz unter der Dachplatte liegen
   const dy = 0.36 * Math.hypot(1, sl);
   const xs = hw - (t * 0.5 + dy) / sl;
