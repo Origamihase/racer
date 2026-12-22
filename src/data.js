@@ -483,9 +483,10 @@ export const GAGS = {
   // „Schade Schokolade“: so tröstet der Chat, wenn etwas schiefgeht (Ausfahrt verpasst, niemand bietet, Rempler, Blitzer)
   schade: ['Schade Schokolade 🍫', 'Schade Schokolade!', 'schade schokolade 😅', 'Tja. Schade Schokolade 🍫', 'Schade Schokolade, Mini Adam 🍫'],
   // „Mitleidskauf“: Hält Mini Adam im Ort vor einem kleinen Laden, kauft er dort eine Kleinigkeit. laeden: je Laden
-  // des Baukastens [wo, was (data-funde.js EINKAEUFE, eines davon), Preis von … bis (Euro), wenn dort keiner steht] –
-  // kurz, der Hinweis am Rand nennt beides (streamgags-test: nie länger als der längste Hinweis, den die Prüfung der
-  // freien Sicht misst); jemand sagt etwas zu genau diesem Kauf, chat freut sich
+  // des Baukastens (und der Weihnachtsmarkt) [wo, was (data-funde.js EINKAEUFE, eines davon), Preis von … bis (Euro), wenn
+  // dort keiner steht] – kurz, der Hinweis am Rand nennt beides (streamgags-test: nie länger als der längste Hinweis, den
+  // die Prüfung der freien Sicht misst); jemand sagt etwas zu genau diesem Kauf, chat freut sich (auf dem
+  // Weihnachtsmarkt data-weihnachtsmarkt.js MARKT_KAUF)
   mitleid: {
     laeden: Object.fromEntries(Object.entries(LAEDEN).map(([laden, [wo, preis]]) => [laden, [wo, EINKAEUFE.filter((e) => e.laden === laden), preis]])),
     chat: ['Mitleidskauf! 🛍️', 'Adam unterstützt die kleinen Läden ❤', 'Der Laden freut sich 😊', 'Ehrenmann, kauft im Ort ein 🛍️',

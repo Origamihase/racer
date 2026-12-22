@@ -8,6 +8,7 @@
 // Was in der Mysterybox, im Paket und im Laden steckt (data-funde.js), zieht ein Stapel aus dem eigenen Bereich
 // 'fundstuecke' (zufall.js): Jedes Fundstück kommt einmal dran, bevor sich eines wiederholt.
 import { BOTS, SCHOENNBRUN, GAGS, viewerNameAt, fillTemplate, canBuy } from '../data.js';
+import { MARKT_KAUF } from '../data-weihnachtsmarkt.js';
 import { fmtCent, fmtNum, kontoStand } from '../util.js';
 import { folge, stapel, zufall } from '../zufall.js';
 import { schrankeOf } from '../world/xxl/schranke.js';
@@ -65,6 +66,7 @@ export const SCHADE = { chance: 0.6, gap: 25, delay: [1.4, 2.8] };
  * Mitleidskauf (GAGS.mitleid): Steht der Wagen in einem Ort ohne Szene stand Sekunden lang (unter kmh), und liegt rechts
  * ein kleiner Laden (GAGS.mitleid.laeden) höchstens reach Meter vor oder hinter ihm, kauft Mini Adam dort ein – in
  * jedem Ort einmal, höchstens alle gap Sekunden, nur mit genug Geld in der Kasse. Rechts: hinter side (x der Straße).
+ * Steht er neben einem Brunnenplatz mit Weihnachtsmarkt, etwa nach der Folge BrunnenTV dort, kauft er an einer Hütte ein.
  */
 export const MITLEID = { stand: 1.5, kmh: 1, reach: 9, gap: 45, side: STREET.curbR + STREET.pave - 0.5 };
 
@@ -79,6 +81,8 @@ export const MITLEID = { stand: 1.5, kmh: 1, reach: 9, gap: 45, side: STREET.cur
 export const MYSTERY = { first: [240, 420], every: [480, 840], wait: 10, retry: 1, shake: 1.6, witz: 0.6, read: 2.4, show: 5.5 };
 
 const FUNDE = zufall('fundstuecke');
+/** Der Weihnachtsmarkt unter den Läden (data-funde.js LAEDEN): kein Baustein, sondern der ganze Brunnenplatz. */
+const MARKT = 'weihnachtsmarkt';
 
 export class StreamGags {
   /** game: das Spiel (ui, later, t, …); reset() sät den Zufall neu und setzt alle Gags zurück. on = false schaltet alle ab. */
@@ -460,11 +464,21 @@ export class StreamGags {
   }
 
   // --- 8. Mitleidskauf -----------------------------------------------------------------------------------------------
-  /** Der kleine Laden rechts neben dem Wagen in der Ortsdurchfahrt sec (Plan des Orts, x wie die Straße, z = −u) oder null. */
+  /**
+   * Der kleine Laden rechts neben dem Wagen in der Ortsdurchfahrt sec (Plan des Orts, x wie die Straße, z = −u), sein
+   * Schlüssel in GAGS.mitleid.laeden, oder null. Der Weihnachtsmarkt (plan.markt) gilt für seinen ganzen Platz.
+   */
   shopAt(sec, u) {
-    const town = this.g.world.town(sec);
-    if (!town || !town.plan) return null;
-    return town.plan.items.find((it) => GAGS.mitleid.laeden[it.name] && it.x > MITLEID.side && Math.abs(-it.z - u) <= MITLEID.reach) || null;
+    const plan = this.g.world.town(sec)?.plan;
+    if (!plan) return null;
+    if (plan.markt?.huetten.length && u >= plan.markt.u0 && u <= plan.markt.u1) return MARKT;
+    return plan.items.find((it) => GAGS.mitleid.laeden[it.name] && it.x > MITLEID.side && Math.abs(-it.z - u) <= MITLEID.reach)?.name ?? null;
+  }
+
+  /** Was Mini Adam im Laden shop des Orts place kauft: Gibt es etwas von Adams Besuch dort (e.ort), dann nichts anderes. */
+  kauf(shop, place) {
+    const vonHier = (e) => e.ort === places[place]?.key;
+    return this.fund.laden[shop](GAGS.mitleid.laeden[shop][1].some(vonHier) ? vonHier : null);
   }
 
   updateMitleid(dt) {
@@ -481,15 +495,16 @@ export class StreamGags {
     if (sec.kind !== 'stadt' || M.towns.has(key)) return;
     const shop = this.shopAt(sec, g.player.s - sec.s0);
     if (!shop) return;
-    const [where, , [lo, hi]] = GAGS.mitleid.laeden[shop.name];
-    const what = this.fund.laden[shop.name]();
+    const [where, , [lo, hi]] = GAGS.mitleid.laeden[shop];
+    const what = this.kauf(shop, sec.place);
     // was es damals gekostet hat, sonst gewürfelt
     const amount = what.preis || Math.round(this.between(lo, hi) * 10) / 10;
-    M.towns.add(key);
     M.next = g.t + MITLEID.gap;
     // bezahlt wird aus der Kasse des Streams; im Minus kauft Mini Adam nichts (data.js canBuy: das gespeicherte Guthaben
-    // samt der Kasse dieses Streams, wie es die Abrechnung buchen würde)
+    // samt der Kasse dieses Streams, wie es die Abrechnung buchen würde). Der Ort zählt erst, wenn er gekauft hat: In Krakau
+    // beginnt die Fahrt schon am Rand des Weihnachtsmarkts, da ist die Kasse noch leer
     if (kontoStand(0, g.money) < amount || !canBuy(kontoStand(g.save?.wallet, g.money), amount)) return;
+    M.towns.add(key);
     // bezahlt aus der Kasse des Streams: eine Zeile der Abrechnung (bei den Abzügen), die Stimmung steigt
     g.money -= amount;
     g.breakdown['Mitleidskäufe'] = (g.breakdown['Mitleidskäufe'] || 0) - amount;
@@ -499,7 +514,7 @@ export class StreamGags {
     g.ui.toast(`🛍️ Mitleidskauf ${where}: ${what.t} · −${fmtCent(amount)}`, 'good', 'mitleid');
     g.audio.coin();
     g.eco.cheer('mitleid');
-    const lines = GAGS.mitleid.chat.slice();
+    const lines = (shop === MARKT ? MARKT_KAUF : GAGS.mitleid.chat).slice();
     for (let i = 0, n = this.chance(0.5) ? 2 : 1; i < n; i++) {
       // zuerst etwas zu genau diesem Kauf
       const text = (!i && what.c) || lines.splice(Math.floor(this.rnd() * lines.length), 1)[0];

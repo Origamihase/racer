@@ -205,6 +205,18 @@ export const MARKT_CHAT_ALLE = [
   'Weihnachtsmarkt-Marathon heißt das bei SkylineTV LIVE. Mini Adam läuft ihn im Tesla 🏃🚗🎄', // hTPANuVQmSE 0:00
   'Weihnachtsmarkt! Mini Adam bleibt lieber bei Kinderpunsch, der muss heute noch fahren 🧃🎄', // YarNwfndf4Y 0:32, 1:57
 ];
+/**
+ * … und zu jedem Mitleidskauf an einer Hütte (game/gags.js), nach der Zeile zu genau diesem Kauf. Was Mini Adam dort
+ * kauft, steht in data-funde.js (EINKAEUFE, laden 'weihnachtsmarkt').
+ */
+export const MARKT_KAUF = [
+  'Mitleidskauf auf dem Weihnachtsmarkt! 🛍️🎄',
+  'Adam: „Ein Stand für Mitleidskäufe“ 🛍️', // rJJsTw6PGz8 4:09
+  'Adam: „Machen wir bei jedem Zehner voll?“ 😂', // aW3LTbZewEs 8:35
+  'Adam: „Noch mal ein bisschen Basteleien unterstützen, Chat“ ❤️', // aW3LTbZewEs 8:42
+  '„Ich habe gemerkt, in meinem Koffer ist noch Platz.“ Im Kofferraum auch 🧳😂', // aW3LTbZewEs 7:32
+  'Die Hütte freut sich 😊🎄',
+];
 
 const AM_MARKT = /Weihnachtsm[aä]rkt|Weihnachtsbaum|Drehbaum/;
 /** Die Zeilen des Orts key für den Chat am Markt: die eigenen und die des Ortsgedächtnisses, die davon erzählen. */
