@@ -3,7 +3,7 @@
 import { readFileSync, statSync, existsSync } from 'node:fs';
 import {
   project, unproject, REGIONS, landData, onLand, PLACES, PLACE_BY_INDEX, View, placeLabels, menuLayout, bucketOf,
-  bucketMin, bucketScale, visiblePlaces, dotRadius, useEdgeShapes, countryName, kmPerUnit,
+  bucketMin, bucketScale, visiblePlaces, dotRadius, useEdgeShapes, countryName, kmPerUnit, MapPainter,
 } from '../src/map/mapview.js';
 import { places, nodes, edges, deRev, deRoad, deTowards, nodeTitle } from '../src/map/graph.js';
 import { Line, fmtRoad, fmtKm, fmtOdo, fmtDistance, NavModel, TRAIL } from '../src/map/navroute.js';
@@ -788,7 +788,7 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
 {
   const { Trip, J } = await import('../src/game/trip.js');
   const { NavModel } = await import('../src/map/navroute.js');
-  const { NaviScreen, FOG_Y, exitButton } = await import('../src/map/navview.js');
+  const { NaviScreen, FOG_Y, TILT, FOCAL, exitButton } = await import('../src/map/navview.js');
   const { Warp } = await import('../src/map/warp.js');
   const { findPlace } = await import('../src/map/graph.js');
   const keep = { O: globalThis.OffscreenCanvas, P: globalThis.Path2D, create: Warp.create };
@@ -1003,6 +1003,37 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
     ok(ov.starts >= 10 && ov.whole > 0 && ov.behind >= 3 && ov.frames > 60, 'Überblick bei fernem Ziel: zu wenig geprüft ' + JSON.stringify(ov));
     ok(ov.worst > 0.9, 'Überblick bei fernem Ziel hinter dem Wagen: das Ziel liegt nicht oben ' + JSON.stringify(ov));
     console.log('  Überblick bei fernem Ziel: ' + JSON.stringify({ ...ov, worst: +ov.worst.toFixed(3) }));
+  }
+  // Ein fertiger vorderer Ausschnitt hält eine Weile (22.12.2026, Dauerfahrt der CI: 26 statt 9 Minuten). In den Proben
+  // steht die Uhr, dort ist er noch im selben Bild fertig. Läuft der Boden schnell durch und zoomt die Karte gerade
+  // hinaus, sind fünf Stücke je Seite knapp: Der Vorlauf schob den Ausschnitt weiter, als drawTilted am anderen Rand
+  // duldet, und er begann in jedem Bild neu (Rampe hinter einer kurzen Autobahnkante). Acht Richtungen, langsam bis
+  // schnell; erst 40 Bilder näher, dann im Maßstab der Fahrt.
+  {
+    const v = { bilder: 0, ausschnitte: 0, reihe: 0 };
+    for (const k of [2256, 13321]) for (const tempo of [0.5, 1.5, 3, 5, 7, 10, 14, 20]) for (let g = 7; g < 360; g += 45) {
+      const P = new MapPainter({ theme: 'light', look: 'navi' });
+      P.renderStatic = nop;
+      let neu = 0;
+      const tj = P.tiltJob.bind(P);
+      P.tiltJob = (i, ...q) => ((neu += i === 0 ? 1 : 0), tj(i, ...q));
+      const tv = new TiltView(new View(), new Persp());
+      tv.cam.set(W / 2, H * 0.79, TILT, FOCAL);
+      const a = (g * Math.PI) / 180;
+      let reihe = 0;
+      for (let i = 0; i < 300; i++) {
+        const weg = (tempo * i) / k;
+        tv.view.set(500 + Math.cos(a) * weg, 250 + Math.sin(a) * weg, i < 40 ? k * 1.23 : k, -Math.PI / 2 - a, W, H, W / 2, H * 0.79);
+        neu = 0;
+        P.drawTilted(null, tv, { yTop: FOG_Y[0] - 4, budget: Infinity });
+        v.bilder++;
+        v.ausschnitte += neu;
+        reihe = neu ? reihe + 1 : 0;
+        v.reihe = Math.max(v.reihe, reihe);
+      }
+    }
+    ok(v.reihe <= 2 && v.ausschnitte > 100 && v.ausschnitte < v.bilder * 0.05, 'schräge Karte: ein fertiger Ausschnitt begann gleich wieder neu ' + JSON.stringify(v));
+    console.log('  Vorderer Ausschnitt: ' + JSON.stringify(v));
   }
   // Die Zeichen am Straßenrand gezeichnet (navview.js drawPois; Besitzer, 16.12.2026: „Ich hätte gerne jeden Brunnen,
   // jede Ladesäule und jeden Kaugummiautomaten im Navi“, und 17.12.2026: „Es sollten nur Brunnen ins Navi kommen, wo
