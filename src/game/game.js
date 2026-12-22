@@ -710,6 +710,13 @@ export class Game {
     const rnd = this.chatRnd;
     let line = fits[Math.floor(rnd() * fits.length)];
     for (let i = 0; i < 4 && seen.includes(line); i++) line = fits[Math.floor(rnd() * fits.length)];
+    // (trafen alle fünf Würfe eine eben gesagte Zeile, kommt eine frische, wenn es eine gibt. Code-Audit 11 R55-Z1,
+    // 20.12.2026: Steht der Vorrat fast ganz im Gedächtnis, treffen fünf Würfe oft nur Gesagtes – in acht simulierten
+    // Streams zu 40 Minuten dreimal, „Die Minute hätte ich auch gern gehabt“ zweimal untereinander, Simulator Keim 7)
+    if (seen.includes(line)) {
+      const frisch = fits.filter((l) => !seen.includes(l));
+      if (frisch.length) line = frisch[Math.floor(rnd() * frisch.length)];
+    }
     if (line.length > 3) {
       seen.push(line);
       if (seen.length > 14) seen.shift();
@@ -1286,7 +1293,10 @@ export class Game {
       if (this.memes.honk()) return;
     }
     this.onMood('startled', 0.45);
-    if (chance(0.12)) this.chat(pick(['Bimmel hurra! 📯', 'HUP HUP', 'Hupkonzert!']));
+    // (die gekaufte Hupe schreibt selbst „Bimmel hurra! 📯“, ereignisse.js AKTIONEN hupe – dann nicht noch einer
+    // dasselbe eine halbe Sekunde davor. Code-Audit 11 R55-Z3, 20.12.2026, Simulator Keim 9)
+    const hupRufe = ['Bimmel hurra! 📯', 'HUP HUP', 'Hupkonzert!'];
+    if (chance(0.12)) this.chat(pick(byChat ? hupRufe.slice(1) : hupRufe));
   }
 
   /** Taste H: Das Megafon gehört zur Ausstattung (kein Shop-Artikel mehr), es lädt nur nach jeder Durchsage nach. */
@@ -1505,6 +1515,8 @@ export class Game {
     if (this.billDue) open += cost(this.billDue.hits, this.billDue.marks, this.billDue.extra);
     // der Strom eines laufenden Ladestopps (end bucht ihn so, Akku.cutShort)
     open += this.akku.openCharge();
+    // … und die Wette am Kaugummiautomaten, die die laufende Ziehung entscheidet (end bucht sie so, Kaugummi.cutShort)
+    open -= this.kaugummi.offenGeld();
     return {
       // (… und dazu das Geld, das schon feststeht und end noch bucht: laterGeld)
       money: Math.round((this.money - open + this.geldOffen) * 100) / 100,

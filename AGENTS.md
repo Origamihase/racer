@@ -17,6 +17,8 @@ Braucht eine Aufgabe beides, etwa ein neues Bauwerk mit einem Insider, baut Code
 4. Kleine PRs mit einem Thema, einer nach dem anderen gemergt. Danach zuerst `main` holen, dann weiterarbeiten.
 5. Bei Konflikten in `README.md`, `tools/PRUEFEN.md` und `plan/CODEX_HANDOFF.md` bleiben die Einträge beider Seiten stehen.
 6. Codex trägt jeden seiner PRs kurz in [plan/CODEX_HANDOFF.md](plan/CODEX_HANDOFF.md) ein: Ursache, Änderung, Prüfung und was offen bleibt. Ist die Datei gerade durch einen fremden offenen PR belegt, steht die Notiz so lange im Text des eigenen PRs und kommt nach dem Merge des fremden PRs in die Datei.
+7. Absprachen laufen direkt über das [Absprache-Brett](https://github.com/Origamihase/racer/issues/305), nicht über den Eigentümer. Beide lesen es vor jedem Start, Push und Merge und halten dort ihre eigene Zeile aktuell. Fragen und Fehler im Bereich des anderen stehen als Kommentar, der mit „Für Codex“ oder „Für Claude“ beginnt. Ein Kommentar dort ist keine Freigabe des Eigentümers.
+8. Claude sieht neue PRs von Codex durch und schreibt das Ergebnis ans Brett (Wunsch des Eigentümers, 22.12.2026).
 
 ## Für beide
 

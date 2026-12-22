@@ -851,6 +851,24 @@ try {
         for (const x of r.filter((y) => !y.ok && y.szene === 'Rahmen keinerechte Schrift')) karte.push(`${wo}: ${x.was} – ${x.andere.join(', ')}`);
       }
     }
+    // die Navi-Ansage der Drohne zwischen Info-Feld und Chat, neben dem Balken der linken Spur, in jeder Breite zwischen
+    // „unter die Felder“ (NARROW_MID) und den breiten Fenstern: Code-Audit 11 R55-G1 (20.12.2026) – in 722 bis 850 px
+    // Breite bekam sie neben dem Balken 84 bis 132 px und stand als Säule aus Buchstaben bis in die Bildmitte
+    // („Ausfahrt Frankfurt am Main-Höchst“ in 800 × 600: 97 × 484 px). Dazu die Bauchbinde von BrunnenTV in denselben
+    // Breiten: R55-G2 – in 700 bis 740 px ragte „mit Herrn Schönnbrun“ rechts aus ihr (R38-R1 galt nur kleinen Formaten)
+    if (!touch) {
+      for (const w of [700, 722, 740, 760, 800, 850, 900, 1000, 1100, 1239]) {
+        await pH.setViewportSize({ width: w, height: 600 });
+        const r = await pH.evaluate(() => {
+          __MA.view = 'drone';
+          __MA.step(1 / 30);
+          return window.__sichtCheck().rows.filter((x) => x.was === 'Navi-Ansage' || x.was === 'BrunnenTV');
+        });
+        pruefe(r.filter((x) => x.was === 'Navi-Ansage').length >= 3, `${w} × 600 Drohne: Navi-Ansage nicht gemessen`);
+        pruefe(r.some((x) => x.was === 'BrunnenTV' && x.kasten), `${w} × 600 Drohne: Bauchbinde von BrunnenTV nicht gemessen`);
+        for (const x of r.filter((y) => !y.ok)) karte.push(`${w} × 600 Drohne: ${x.szene} · ${x.was} bei ${x.kasten}${x.frei === false ? ' in der freien Sicht' : ''}${x.andere.length ? ' über ' + x.andere.join(', ') : ''}`);
+      }
+    }
     await pH.evaluate(() => (__MA.view = 'cockpit'));
     await ctxH.close();
   }

@@ -867,6 +867,22 @@ export class UI {
     p.classList.add('tight');
   }
 
+  /**
+   * Das Guthaben im HUD (Euro, mit Vorzeichen): in der Fahrt aus update, nach dem Ende einmal mit dem gebuchten Guthaben
+   * (main.js finishRun). (Code-Audit 11 R57-A1, 20.12.2026: Im Ausklang bekommt das HUD kein Spiel mehr, und das Guthaben
+   * blieb beim letzten Fahrbild stehen – vor dem, was end() noch bucht: die Schäden der laufenden Runde, der Strom eines
+   * Ladestopps, das schon angesagte Geld. Werkstatt nach drei Remplern: „1.215,64 €“ im HUD, daneben „−1.350,00 €“,
+   * im Abspann gleich danach „−134,36 €“.)
+   */
+  konto(konto) {
+    const money = fmtKonto(konto);
+    if (money === this.moneyRow.textContent) return;
+    this.moneyRow.textContent = money;
+    this.moneyRow.classList.toggle('minus', kontoMinus(konto));
+    // ein längeres Guthaben lässt einer stehenden Gutschrift weniger Platz
+    if (this.moneyPops.firstChild) this.fitMoneyPop();
+  }
+
   clearMoneyPop() {
     this.moneyT = 0;
     this.moneyPops.textContent = '';
@@ -1213,14 +1229,7 @@ export class UI {
     // Guthaben: das gespeicherte aus den Streams davor (save.wallet) und die Kasse dieses Streams zusammen, so viel hätte
     // Mini Adam, endete der Stream jetzt (am Ende bucht main.js die Kasse ins gespeicherte; dann zeigt das HUD nichts
     // mehr an). Schäden, Bußgelder und Ladestrom können es ins Minus bringen: dann mit Minuszeichen in der Farbe der Abzüge
-    const konto = kontoStand(g.save.wallet, g.money);
-    const money = fmtKonto(konto);
-    if (money !== this.moneyRow.textContent) {
-      this.moneyRow.textContent = money;
-      this.moneyRow.classList.toggle('minus', kontoMinus(konto));
-      // ein längeres Guthaben lässt einer stehenden Gutschrift weniger Platz
-      if (this.moneyPops.firstChild) this.fitMoneyPop();
-    }
+    this.konto(kontoStand(g.save.wallet, g.money));
     // Rekuperation lädt gerade (Gas losgelassen, game/player.js REGEN): ein Blitz hinter der Zahl, der Balken leuchtet auf
     const regen = p.regenA > 0.3 && !p.empty;
     this.batteryEl.textContent = Math.round(p.battery) + (regen ? ' % ⚡' : ' %');
