@@ -406,7 +406,7 @@ function roemerHouse(b, w, top, o = {}) {
   F.box(0, top - 0.04, -0.35, 2 * c + 0.3, 0.28, 0.95, R.coping);
   // Hausleib und Dach (Schiefer, First quer zur Front)
   F.box(0, 0, -0.7 - (d - 0.7) / 2, w - 0.2, eave, d - 0.7, plaster, { skip: 'f' });
-  b.gable(0, eave, -d / 2 - 0.35, w - 0.6, d - 0.6, top - eave - 1.2, R.slate, { axis: 'z', oe: 0.3, og: 0, ridge: near });
+  b.gable(0, eave, -d / 2 - 0.35, w - 0.6, d - 0.6, top - eave - 1.2, R.slate, { axis: 'z', oe: 0.3, og: 0.1, ridge: near, rueckgiebel: plaster });
   // Portale und Fenster
   const portals = o.portals ?? 2;
   const pw = Math.min(2.6, (w - 2) / portals - 0.8);
@@ -457,12 +457,13 @@ landmark('roemer', { places: ['Frankfurt am Main'], slot: 'square', title: 'Röm
   b.at(18.6, 0, 0, 0, () => {
     const w = 9.2;
     const d = 14;
-    F.box(0, 0, -d / 2, w, 12, d, 0xe9c7b6, { g: [0.9, 1.02] });
+    const wand = 0xe9c7b6;
+    F.box(0, 0, -d / 2, w, 12, d, wand, { g: [0.9, 1.02] });
     F.box(0, 0, 0.02, w + 0.06, 4.2, 0.3, R.sand, { skip: 'b' });
-    b.gable(0, 12, -d / 2, w, d, 6.5, R.slate, { axis: 'x', oe: 0.5, og: 0.3 });
+    b.gable(0, 12, -d / 2, w, d, 6.5, R.slate, { axis: 'x', oe: 0.5, og: 0.3, giebel: wand });
     for (let f = 0; f < 2; f++) for (let i = 0; i < 3; i++) b.win(-3 + i * 3, 5.2 + f * 3.1, 1, 1.9, { frame: R.coping, pane: R.pane, cross: near ? 2 : 0 });
     archWin(b, -2.4, 0.02, 2.2, 3.2, { frame: R.coping, pane: R.door, cross: 0, fw: 0.18 });
-    F.lathe(-w / 2 + 0.4, 6, -0.2, [[0.2, 0], [1.2, 1.4], [1.2, 6]], 0xe9c7b6, { seg: near ? 10 : 6, top: false });
+    F.lathe(-w / 2 + 0.4, 6, -0.2, [[0.2, 0], [1.2, 1.4], [1.2, 6]], wand, { seg: near ? 10 : 6, top: false });
     F.lathe(-w / 2 + 0.4, 12, -0.2, [[1.35, 0], [1.5, 0.6], [1.0, 1.6], [0.45, 2.4], [0.7, 2.9], [0.3, 3.6], [0, 4.3]], R.copper, { seg: near ? 10 : 6, bottom: true });
     F.ball(-w / 2 + 0.4, 16.4, -0.2, 0.16, R.gold, { ws: 6, hs: 4 });
   });
@@ -641,7 +642,7 @@ landmark('koelnerDom', { places: ['Köln'], slot: 'skyline', title: 'Kölner Dom
     const zN = -26.5;
     F.box(0, 0, -73, 45, 20, 93, DOM.stone, { skip: 'f', g: [0.8, 1] });
     F.box(0, 0, -78, 15, 43, 103, DOM.stone, { skip: 'f', g: [0.8, 1.02] });
-    b.gable(0, 43, -78, 15, 103, 18, DOM.lead, { axis: 'z', oe: 0.6, og: 0, ridge: near });
+    b.gable(0, 43, -78, 15, 103, 18, DOM.lead, { axis: 'z', oe: 0.6, og: 0.1, ridge: near, vordergiebel: DOM.stone });
     F.box(0, 0, -96, 86, 43, 16, DOM.stone, { g: [0.8, 1.02] });
     b.gable(0, 43, -96, 86, 16, 18, DOM.lead, { axis: 'x', oe: 0.6, og: 0.4, ridge: near });
     for (const s of [-1, 1]) {

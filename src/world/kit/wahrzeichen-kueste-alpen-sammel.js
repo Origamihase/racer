@@ -382,7 +382,7 @@ landmark('kirmes', {
   F.box(0, 0, -36, 120, 0.1, 72, FAIR.ground, { skip: 'b' });
   wheelStand(b, -30, -40, 24.5, 1.3, FAIR.steel);
   F.box(-30, 0, -32, 6, 2.6, 3, FAIR.red);
-  b.gable(-30, 2.6, -32, 6, 3, 1.2, FAIR.yellow, { axis: 'x', oe: 0.3, og: 0.3, ridge: false });
+  b.gable(-30, 2.6, -32, 6, 3, 1.2, FAIR.yellow, { axis: 'x', oe: 0.3, og: 0.3, ridge: false, giebel: FAIR.red });
   // Achterbahn: ein Rundkurs mit zwei Hügeln, Schienen als Rohre, Stützen
   const path = [];
   const N = near ? 40 : 20;
