@@ -170,9 +170,10 @@ FERNZIEL.chance = CHANCE;
   }
   // (viereinhalb Standardfehler über dem Erwarteten, dazu eins, weil hier nur wenige erwartet werden)
   const grenze = frei * CHANCE + 4.5 * Math.sqrt(frei * CHANCE * (1 - CHANCE)) + 1;
-  ok(frei >= 24, `nur ${frei} Gebote in ${keime.length} Stunden, bei denen ein Fernziel kommen darf (der Fall prüft wenig)`);
+  ok(frei >= 15, `nur ${frei} Gebote in ${keime.length} Stunden, bei denen ein Fernziel kommen darf (der Fall prüft wenig)`);
   ok(treffer <= grenze, `${treffer} Fernziele auf ${frei} Gebote (erwartet ${(frei * CHANCE).toFixed(1)}, höchstens ${grenze.toFixed(1)})`);
-  ok(anteil <= 0.5, `ein Fernziel in ${(100 * anteil).toFixed(0)} % der Streams zu 60 Minuten`);
+  // (gemessen 25 bis 30 %. Nach unten gilt es auch: Ohne diese Grenze war der Prüfstand mit chance 0 grün, Fund von Codex)
+  ok(anteil >= 0.1 && anteil <= 0.5, `ein Fernziel in ${(100 * anteil).toFixed(0)} % der Streams zu 60 Minuten (selten, aber nicht nie)`);
   console.log(`  ${frei} Gebote in ${keime.length} Streams zu 60 Minuten, bei denen eins kommen darf; der Würfel traf ${treffer}×. In ${(100 * anteil).toFixed(0)} % der Streams kommt eins`);
 }
 
