@@ -237,7 +237,7 @@ export const ORT_DURCHSAGEN = {
   ],
   Binz: [
     { voice: 'kassandra', text: 'Badehinweis: Zur ersten Boje von Binz schwimmt niemand. Auch nicht für fünf Euro.' },
-    { voice: 'weronika', text: 'Schöne Grüße aus Prora bei Binz. Partypeople, geht nicht in das Licht.' },
+    { voice: 'weronika', text: 'Eine Muschel aus Prora bei Binz! Adam hob sie auf. Anfordern kann man sie unter Muschel.' },
     { voice: 'karla', text: 'Grüße nach Binz! Sechs Schilder, dreihundertfünfzig Meter. Wir glauben es euch ja.' },
   ],
   Birx: [
@@ -261,7 +261,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'kevin', text: 'Grüß Gott, Bludenz! Ich übe noch Dialekt! Kann das bitte jemand vorlesen?' },
   ],
   Bocholt: [
-    { voice: 'kassandra', text: 'Der kleine Adam möchte im Spieleparadies von Bocholt abgeholt werden.' },
+    { voice: 'kassandra', text: 'In Bocholt sagte ich für zwei Euro alles, was man mir in den Mund legte. Heute auch.' },
     { voice: 'karla', text: 'Hallo Bocholt! Fahren Sie bitte vorsichtig. Punkt. Danke.' },
     { voice: 'william', text: 'Ich bin jetzt der neue Boss in Bocholt! Ihr werdet euch alle nach mir richten!' },
   ],
@@ -286,7 +286,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'weronika', text: 'Hier spricht der Kaugummiautomat aus Borken. Scambetrug? Ich nenne das Überraschung.' },
   ],
   'Borrassà': [
-    { voice: 'kassandra', text: 'Verkehrsmeldung: In Borrassà bitte auf die Straße schauen. Da lag schon mal etwas.' },
+    { voice: 'kassandra', text: 'Verkehrsmeldung: Auf dem Weg nach Borrassà liegt ein Haufen. Das Gebüsch wäre frei gewesen.' },
     { voice: 'karla', text: 'Hola Borrassà! Acht Stunden Liegerad an einem Tag. Und wer hat gelegen? Alle!' },
   ],
   Bottrop: [
@@ -370,7 +370,7 @@ export const ORT_DURCHSAGEN = {
   Celle: [
     { voice: 'william', text: 'Celle! Achtung, der Baum kommt! Alle Mann in Deckung!' },
     { voice: 'kassandra', text: 'Achtung, Achtung. In Celle fliegen Weihnachtsbäume. Bitte die Kugeln vorher abnehmen.' },
-    { voice: 'karla', text: 'Der kleine Adam war in Celle im Blumenparadies. Zertreten hat er nichts.' },
+    { voice: 'karla', text: 'Der kleine Adam hat in Celle Blumen angeschaut. Zertreten hat er keine.' },
   ],
   'Celrà': [
     { voice: 'weronika', text: 'Psst. In Celrà bitte leise. Da rollt nachts ein Bett auf Rädern durch den Ort.' },
@@ -378,7 +378,7 @@ export const ORT_DURCHSAGEN = {
   ],
   'Céret': [
     { voice: 'kassandra', text: 'Hinweis: Der Löwe in Céret hat sich umgedreht. Bitte nicht persönlich nehmen.' },
-    { voice: 'karla', text: 'Bonjour Céret! Letzte Pause in Frankreich. Danach lag Adam auf Spanisch weiter.' },
+    { voice: 'karla', text: 'Bonjour Céret! Letzte Pause in Frankreich. Danach rollte das Liegerad auf Spanisch weiter.' },
   ],
   Chemnitz: [
     { voice: 'kassandra', text: 'Verkehrsmeldung: In Chemnitz gehen Pinguine über die Straße. Sie haben Vorfahrt.' },
@@ -1606,7 +1606,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'karla', text: 'Hallo Seesen! Von Hamburg bis zu euch war Adam live. Auch Rückfahrten sind Fernsehen.' },
   ],
   Siegen: [
-    { voice: 'kassandra', text: 'Eilmeldung: Adams Mama wartet diesmal nicht am Bahnhof in Siegen.' },
+    { voice: 'kassandra', text: 'Stimmt es, dass Adam Spender bezahlt, nicht für Siegen zu spenden? Frage für einen Freund.' },
     { voice: 'weronika', text: 'Psst. Siegen hat das kleinste Beatles-Museum der Welt. Bitte ganz leise mitsingen.' },
     { voice: 'karla', text: 'In Siegen war nur ein Guide erlaubt. Dem zweiten hat Adam den Schuh zugebunden.' },
     { voice: 'kevin', text: 'Was ist schlimmer als verlieren? Siegen! Ich kann nicht mehr! Siegen!' },
