@@ -1,12 +1,12 @@
 // Baukasten der Stadt, beide Entfernungen. Aufruf: node tools/fassaden-test.mjs
 import assert from 'node:assert/strict';
-import { Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
+import { Box3, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
 import { flaechen, flimmern } from './lib/ebenen.mjs';
 import { installDom } from './lib/fakedom.mjs';
 
 installDom();
 const { W } = await import('../src/curve.js');
-const { Bau, FENSTER, PAL, atlasAspect } = await import('../src/world/kit/citycore.js');
+const { atlasUV, Bau, FENSTER, PAL, atlasAspect } = await import('../src/world/kit/citycore.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { STREET } = await import('../src/world/kit/layout.js');
 const { town, landmarks } = createCityKit(W);
@@ -365,6 +365,56 @@ function dreiecke(geo, pruefe) {
 }
 
 hausfassaden();
+// Die beschriftete Fläche am fertigen Haus über ihr Feld im Atlas finden.
+// Auch den unteren Rand aus Fahrerhöhe prüfen, den ein Vordach von vorn frei lässt.
+function tafel(name, feld, fern, seite = 1) {
+  const g = town.geo(name, fern);
+  const teile = [g.gloss, g.tint, g.fixed, g.roof].filter(Boolean).map(mesh);
+  const { position, normal, uv } = g.gloss.attributes;
+  const [u, v, bisU, bisV] = atlasUV(feld);
+  const ecken = [], rest = [];
+  for (let i = 0; i < position.count; i++) {
+    const aufschrift = normal.getZ(i) * seite > 0.99 && uv.getX(i) >= u && uv.getX(i) <= bisU && uv.getY(i) >= v && uv.getY(i) <= bisV;
+    (aufschrift ? ecken : rest).push(new Vector3().fromBufferAttribute(position, i));
+  }
+  const ort = name + ' ' + feld + (fern ? ' fern' : ' nah') + (seite < 0 ? ' hinten' : '');
+  assert.ok(ecken.length >= 4, ort + ' fehlt');
+  // Bei offenen Kästen bildet das Schild selbst den Deckel. Zwischen seinen
+  // Ecken und den Seitenwänden darf kein Spalt zum Himmel bleiben.
+  if (['s:hotel', 's:kaufhaus', 'y:bus'].includes(feld) && ecken.some(p => !rest.some(q => q.equals(p)))) {
+    fehler.push(ort + ' – Schild schließt den Kasten nicht');
+  }
+  const box = new Box3().setFromPoints(ecken);
+  const mitte = box.getCenter(new Vector3());
+  const rechts = STREET.curbR + STREET.pave - STREET.eye;
+  const links = STREET.eye - STREET.curbL + STREET.pave;
+  for (const d of [0, rechts, links]) {
+    const verdeckt = (u, v) => {
+      const ziel = new Vector3().lerpVectors(box.min, box.max, u);
+      ziel.y = box.min.y + v * (box.max.y - box.min.y);
+      const auge = d ? new Vector3(mitte.x, STREET.eyeY, seite * d) : ziel.clone().add(new Vector3(0, 0, seite * 5));
+      strahl.set(auge, ziel.clone().sub(auge).normalize());
+      const hit = strahl.intersectObjects(teile)[0];
+      return !hit || hit.point.distanceTo(ziel) > 0.002;
+    };
+    if ([0.02, 0.2, 0.5, 0.8, 0.98].some(x => [0.01, 0.25, 0.5, 0.75, 0.99].some(y => verdeckt(x, y)))) {
+      fehler.push(ort + ' – verdeckt ' + (d ? 'aus ' + d.toFixed(1) + ' m' : 'von vorn'));
+    }
+  }
+}
+for (const fern of [false, true]) {
+  tafel('fireStation', 's:feuerwehr', fern);
+  tafel('townHall', 's:rathaus', fern);
+  tafel('marketHall', 's:markthalle', fern);
+  tafel('chargePark', 's:cafe', fern);
+  tafel('cinema', 's:kino', fern);
+  tafel('hotel', 'hotel', fern);
+  tafel('hotel', 's:hotel', fern);
+  tafel('deptStore', 's:kaufhaus', fern);
+  tafel('busShelter', 'y:bus', fern);
+  tafel('busShelter', 'y:bus', fern, -1);
+}
+
 // Laubengang vor der zurückgesetzten Fassade. Der Gehweg läuft unter ihm weiter.
 for (const fern of [false, true]) {
   const laube = town.geo('shopBakery@laube', fern);

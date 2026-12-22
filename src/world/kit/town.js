@@ -191,7 +191,7 @@ defs.fireStation = {
           if (glass && near) for (let k = 1; k < 4; k++) G.rect(x - 1.9 + k * 0.95, 0.2 + i * 0.71, 0.09, 0.06, 0.67, PAL.red);
         }
       }
-      b.board(0, 4.05, 3.4, 's:feuerwehr');
+      b.board(0, 3.92, 3.15, 's:feuerwehr'); // zwischen Torrahmen und Traufbrett
     });
     // Schlauchturm mit Sirene
     const tx = 5.4;
@@ -243,9 +243,10 @@ defs.busShelter = {
     }
     // Haltestellenschild
     const sx = w / 2 + 0.75;
-    F.cyl(sx, 0.08, -0.3, 0.045, 0.045, 2.9, PAL.steel, { seg: 6 });
-    for (const s of [0, Math.PI]) b.at(sx, 0, -0.3, s, () => G.sign(0, 2.35, 0.025, 0.62, 'y:bus'));
-    G.box(sx, 2.35, -0.3, 0.62, 0.62, 0.05, PAL.frame, { skip: 'fk' }); // (die Schilder schließen den Kasten vorn und hinten)
+    // Der Mast endet unter der Tafel. Die beiden Schilder schließen den Kasten.
+    F.cyl(sx, 0.08, -0.3, 0.045, 0.045, h - 0.08, PAL.steel, { seg: 6 });
+    for (const s of [0, Math.PI]) b.at(sx, 0, -0.3, s, () => G.sign(0, h, 0.025, 0.62, 'y:bus'));
+    G.box(sx, h, -0.3, 0.62, 0.62, 0.05, PAL.frame, { skip: 'fk' });
     return { w: w + 1.4, d: d + 0.6, h: 3.1 };
   },
 };
@@ -425,7 +426,7 @@ defs.townHall = {
     b.sides(w, d, (len) => {
       for (let f = 0; f < 2; f++) for (let i = 0; i < 3; i++) b.win(-3.6 + i * 3.6, 0.3 + gh + 0.8 + f * 3.1, 1.3, 1.8, { flat: !near });
     }, 'rl');
-    b.board(0, 0.3 + gh - 0.24, 3.0, 's:rathaus'); // (zwischen Bogen und Balkonplatte: 28 cm höher schnitt die Platte seine Oberkante ab)
+    b.board(0, 0.3 + gh - 0.39, 3.0, 's:rathaus'); // mittig zwischen Bogen und Balkonplatte
     // Balkon mit Fahnen über dem mittleren Bogen
     F.box(0, 0.3 + gh + 0.5, 0.45, 3.6, 0.16, 0.9, PAL.stone);
     for (let i = 0; i <= 6; i++) F.cyl(-1.7 + (i * 3.4) / 6, 0.3 + gh + 0.66, 0.82, 0.05, 0.05, 0.8, PAL.frame, { seg: 5 });
@@ -473,7 +474,7 @@ defs.marketHall = {
       G.extrude(arch(0, 3.8, 0.4, 4.7, near ? 12 : 6), 0, 0.1, CITY.sand, { caps: 'f', holes: [door], sides: near });
       G.rect(0, 0.4, 0.03, 2.2, 2.5, DOORS[0], { g: [0.92, 1.04] });
       if (near) G.rect(0, 0.4, 0.04, 0.07, 2.5, PAL.frame);
-      b.board(0, h + 0.35, 3.3, 's:markthalle'); // (im Giebelfeld: Über dem Portal läuft die Traufe des Hauptdachs vor der Wand und verdeckte es zur Hälfte)
+      b.board(0, h + 0.35, 3.3, 's:markthalle'); // im Giebelfeld über der Traufe des Hauptdachs
     });
     for (const x of [-10, -6.2, 6.2, 10]) archWin(b, x, 1.4, 2.5, 3.9, { frame: CITY.sand });
     b.sides(w, d, (len) => {
@@ -583,7 +584,7 @@ defs.cinema = {
     b.at(0, h + 2.25, 0.02, 0, () => icon3d(b, 'star'));
     // senkrechte Lichtbänder
     for (const x of [-4.4, -2.6, 2.6, 4.4]) G.rect(x, 4.9, 0.014, 0.5, h - 4.2, CITY.gold, { g: [1.05, 0.9] });
-    b.board(0, 5.6, 4.4, 's:kino');
+    b.board(0, 6.0, 4.4, 's:kino');
     // Vordach mit Lichterkette und Schriftzug
     F.rbox(0, 3.5, 1.0, w - 1.2, 0.7, 2.6, 0.5, PAL.red, { bottom: true, seg: 3 });
     b.at(0, 0, 2.3, 0, () => b.G.sign(0, 3.6, 0.01, 5.2, 'cinema'));
@@ -619,10 +620,11 @@ defs.hotel = {
         F.ball(s * 2.9, 1.7, 0.75, 0.5, CITY.leaf, { ws: 8, hs: 5 });
       }
     }
-    // (auf der Vorderkante des Vordachs: An der Wand dahinter verdeckte es bis zu 71 % davon, der Fahrer schaut von unten)
-    b.at(0, 0, 1.88, 0, () => {
-      const sh = b.board(0, 3.58, 4.2, 'hotel');
-      b.at(0, 0, 0, Math.PI, () => G.rect(0, 3.55, 0, 4.26, sh + 0.06, PAL.darkMetal)); // Rückseite
+    // Vom Fahrersitz aus verschwand der Name hinter dem Vordach. An dessen
+    // Vorderkante steht die Tafel frei und braucht auch eine Rückseite.
+    b.at(0, 0, 2, 0, () => {
+      const sh = b.board(0, 3.58, 4.1, 'hotel');
+      b.at(0, 0, 0, Math.PI, () => G.rect(0, 3.55, 0, 4.16, sh + 0.06, PAL.darkMetal));
     });
     // Balkone in der Mittelachse
     for (let f = 1; f < 4; f++) {
@@ -632,9 +634,9 @@ defs.hotel = {
       for (const s of [-1, 1]) G.box(s * 1.27, y + 0.12, 0.4, 0.06, 0.85, 0.72, PAL.darkMetal, { skip: 'b' });
     }
     // Dachschrift und Fahnen
-    b.at(0, 0, -0.9, 0, () => {
-      for (const s of [-1, 1]) F.cyl(s * 2.2, H + 2.5, 0, 0.05, 0.05, 1.0, PAL.darkMetal, { seg: 5 });
-      // (Kasten so groß wie das Schild, das ihn vorn schließt: Ringsum größer blieb eine Lücke, durch die der Himmel schien)
+    b.at(0, 0, -0.45, 0, () => {
+      // Die Stützen reichen bis in die beiden mittleren Gaubendächer.
+      for (const s of [-1, 1]) F.cyl(s * 1.61, H + 1.9, 0, 0.05, 0.05, 1.6, PAL.darkMetal, { seg: 5 });
       const sh = G.sign(0, H + 3.5, 0.06, 5.2, 's:hotel');
       G.box(0, H + 3.5, 0, 5.2, sh, 0.12, CITY.ink, { skip: 'f' });
     });
@@ -726,7 +728,7 @@ defs.chargePark = {
       F.rbox(0, 3.48, -2.2, 12.4, 0.3, 4.8, R + 0.1, PAL.signGreen, { bottom: near });
       b.win(-2.6, 0.5, 5.2, 2.2, { cross: 0, sill: false });
       b.door(3.4, 1.4, 2.3, PAL.signGreen, { y: 0.08, glass: true });
-      b.board(-2.6, 2.86, 3.0, 's:cafe');
+      b.board(-2.6, 2.83, 2.65, 's:cafe');
     });
     // Preismast: heute zeigt er Stecker statt Zahlen
     F.rbox(-9.4, 0.08, -1.4, 1.5, 5.4, 0.4, 0.15, PAL.frame, { ks: [0.9, 1], prof: [[0, 0], [0, 5.4]] });
@@ -834,10 +836,10 @@ defs.deptStore = {
     const d = 20;
     const info = house(b, { w, d, floors: 4, gh: 4.6, fh: 4.0, roof: 'flat', ground: 'shop', shop: 'toys', cols: 9, winW: 2.0, winH: 2.4, door: DOORS[2], flowers: null, chimney: false, corners: PAL.stone, awning: false, flatWin: true });
     const H = info.eaves;
-    // (dicht an der Dachkante: 1,2 m dahinter verdeckte sie von der Straße aus die untere Hälfte der Buchstaben)
-    b.at(0, 0, -0.4, 0, () => {
+    // Direkt an der Dachkante, damit die Attika die Schrift von unten frei lässt.
+    b.at(0, 0, -0.26, 0, () => {
       for (const s of [-1, 1]) F.cyl(s * 4.2, H, 0, 0.07, 0.07, 1.4, PAL.darkMetal, { seg: 5 });
-      const sh = G.sign(0, H + 1.4, 0.08, 10, 's:kaufhaus'); // (schließt den Kasten vorn, wie am Hotel)
+      const sh = G.sign(0, H + 1.4, 0.08, 10, 's:kaufhaus');
       G.box(0, H + 1.4, 0, 10, sh, 0.16, CITY.ink, { skip: 'f' });
     });
     return { ...info, h: H + 4 };
