@@ -50,14 +50,15 @@ const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 
 /** Beschriftungen in Bildschirmkoordinaten, die beim Zoomen lesbar bleiben.
  * Alternative Seiten freihalten, wenn zwei Anker nah beieinander liegen. */
-export function drawMapLabels(ctx, v, labels, world) {
-  const size = Math.round(clamp(Math.min(v.w / 1920, v.h / 1080) * (world ? 33 : 26), 14, 33));
+export function drawMapLabels(ctx, v, labels, world, header = 0) {
+  const small = world && v.h - header < 240;
+  const size = Math.round(clamp(Math.min(v.w / 1920, v.h / 1080) * (world ? 33 : 26), small ? 12 : 14, 33));
   const titleFont = `700 ${size}px ${FONT}`;
   const subFont = `600 ${Math.max(12, size - 4)}px ${FONT}`;
-  const top = v.w < 600 ? 112 : 90;
+  const top = header || (v.w < 600 ? 112 : 90);
   const right = v.w - 8;
   const bottom = v.h - 10;
-  const maxText = Math.max(50, Math.min(20 * size, v.w * 0.8 - size));
+  const maxText = Math.max(50, Math.min(20 * size, v.w * 0.8 - size, v.w - 78 - 1.5 * size));
   const boxes = [];
   const pins = [];
   for (const a of labels) {
@@ -79,14 +80,18 @@ export function drawMapLabels(ctx, v, labels, world) {
     const gap = size * 0.8;
     const side = w / (2 * size) + 1.6;
     const offsets = [[a.dx, a.dy], [0, -3], [0, 3], [side, 0], [-side, 0], [side, 3], [-side, -3]];
-    if (world) offsets.push([0, -7], [0, 7], [side, -5], [-side, 5], [-side, -8], [-side, 8], [0, -11], [0, 11]);
+    if (world) offsets.push([0, -7], [0, 7], [side, -5], [-side, 5], [-side, -8], [-side, 8], [0, -11], [0, 11], [-2 * side, 5], [2 * side, 5], [-2 * side, -5], [2 * side, -5]);
+    else offsets.push([0, -5], [0, 5], [0, -7], [0, 7]);
     for (const [dx, dy] of offsets) {
-      const l = clamp(x + size * dx - w / 2, 8, right - w);
+      let l = clamp(x + size * dx - w / 2, 8, right - w);
       const t = clamp(y + size * dy - h / 2, top, bottom - h);
-      const r = l + w;
       const b = t + h;
       const controlsY = v.h <= 500 ? v.h - 84 : v.h / 2;
-      if (t < top || l < 0 || (r > v.w - 70 && t < controlsY + 84 && b > controlsY - 84)) continue;
+      if (t < controlsY + 84 && b > controlsY - 84) {
+        l = Math.min(l, v.w - 70 - w);
+      }
+      const r = l + w;
+      if (t < top || l < 0) continue;
       if (boxes.some((q) => l < q.r + 5 && r > q.l - 5 && t < q.b + 5 && b > q.t - 5)) continue;
       if (pins.some((p) => p.x > l - gap && p.x < r + gap && p.y > t - gap && p.y < b + gap)) continue;
       boxes.push({ l, t, r, b, x, y, area: a });

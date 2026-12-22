@@ -12,6 +12,7 @@ import { fountainName } from '../src/world/kit/layout.js';
 
 installDom();
 globalThis.window = { devicePixelRatio: 1 };
+globalThis.requestAnimationFrame = () => 1;
 
 const hanau = findPlace('Hanau');
 const tokio = findPlace('Tokio');
@@ -56,6 +57,45 @@ assert.equal(labels[0].title, 'Du bist hier');
 assert.equal(labels[1].title, 'Hanau');
 assert.equal(labels[1].sub, '8,0 km · ' + fountainName(places[hanau]));
 assert.equal(labels[1].x, PLACE_BY_INDEX[hanau].x);
+
+// Auf der geöffneten Pausenkarte müssen auch bei einer Fernreise beide Enden im Bild sein.
+// Dazu bis zum ersten eigenen Zoom die Fahrt beschriften, selbst auf der Weltstufe.
+for (const [width, height, kopf] of [[320, 568, 213], [390, 844, 180], [568, 320, 130], [640, 360, 130], [844, 390, 97], [1280, 720, 121]]) {
+  const m = new MapScreen();
+  m.canvas = node('canvas');
+  m.root = { getBoundingClientRect: () => ({ width, height }) };
+  m.top = { offsetHeight: kopf };
+  m.areas = areas;
+  m.hint = node('div');
+  m.painter.drawTiles = () => true;
+  m.drawTrip = m.drawMarks = () => {};
+  const stift = ctx2d();
+  const texte = [];
+  stift.fillText = (t) => texte.push(t);
+  m.canvas.getContext = () => stift;
+  for (const [von, nach] of [['Erlensee', 'Tokio'], ['Kapstadt', 'Erlensee'], ['Vancouver', 'Tokio'], ['Lappland', 'Kapstadt'], ['Erlensee', 'Amsterdam']]) {
+    const fall = von + ' – ' + nach + ' bei ' + width + ' × ' + height;
+    m.nav = { ...nav, pose: PLACE_BY_INDEX[findPlace(von)], trip: { target: findPlace(nach) } };
+    m.updateTripLabels();
+    m.placed = false;
+    m.resize();
+    texte.length = 0;
+    m.frame(100);
+    for (const a of m.tripLabels) {
+      const [x, y] = m.viewNow().toScreen(a.x, a.y, [0, 0]);
+      assert.ok(x >= 18 && x <= width - 18 && y >= kopf + 30 && y <= height - 18, fall + ' ' + a.title + ' bei ' + [x, y]);
+      const knoepfe = height <= 500 ? height - 84 : height / 2;
+      assert.ok(x <= width - 80 || y < knoepfe - 96 || y > knoepfe + 108, fall + ' hinter den Zoomknöpfen');
+      assert.ok(texte.includes(a.title), fall + ' ohne ' + a.title);
+    }
+    assert.equal(m.regionHits.length, 0, fall);
+    m.zoomBy(0.001);
+    Object.assign(m, { x: m.fly.x, y: m.fly.y, scale: m.fly.s, fly: null });
+    m.draw();
+    assert.equal(m.regionHits.length, areas.length, fall + ' ohne Reisegebiete nach Herauszoomen');
+    assert.ok(m.regionHits.every((b) => b.t >= kopf && b.b <= height), fall + ' verdecktes Reisegebiet');
+  }
+}
 
 const navi = new NaviScreen();
 const p = { x: 3, y: 1 };
