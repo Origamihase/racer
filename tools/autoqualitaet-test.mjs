@@ -584,6 +584,7 @@ const OUTSIDE = { inside: false };
     subEl: { parentNode: { children: [] } },
     rahmenEl: { querySelectorAll: () => [] },
     facecamTarget: UI.prototype.facecamTarget,
+    linkerRand: UI.prototype.linkerRand,
     leftCovered: UI.prototype.leftCovered,
   });
   /** Eine Sekunde mit diesem HUD (want: Cockpit in der Fahrt): Wird die Facecam am Ende gezeichnet, und fehlt sie? */
