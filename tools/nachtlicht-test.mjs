@@ -238,10 +238,8 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
 {
   const { W } = await import('../src/curve.js');
   const { createCityKit } = await import('../src/world/kit/city.js');
-  const { atlasUV } = await import('../src/world/kit/citycore.js');
+  const { FENSTER_U } = await import('../src/world/kit/citycore.js');
   const kits = Object.entries(createCityKit(W)).filter(([, k]) => k && typeof k.list === 'function');
-  const [u0, , u1] = atlasUV('y:white');
-  const FENSTER_U = (u0 + u1) / 2 + 12 / 2048; // (citycore.js fensterlicht)
   const minus = (p, q) => [p[0] - q[0], p[1] - q[1], p[2] - q[2]];
   const kreuz = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
   const mal = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];

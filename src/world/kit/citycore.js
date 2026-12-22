@@ -570,7 +570,7 @@ const WHITE_U = (WHITE.x + WHITE.w / 2) / ATLAS;
 const WHITE_V = 1 - (WHITE.y + WHITE.h / 2) / ATLAS;
 // Derselbe weiße Atlasfleck, zwölf Pixel rechts vom Mittelpunkt. Nur ausgewählte
 // Scheiben und Laternen haben diese UV-Koordinate. Rahmen und Gardinen liegen weiter davor.
-const FENSTER_U = WHITE_U + 12 / ATLAS;
+export const FENSTER_U = WHITE_U + 12 / ATLAS;
 function fensterlicht(mat) {
   return patch(mat, 'fensterlicht', (shader) => {
     if (!shader.uniforms.uLampe) return;
