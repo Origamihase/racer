@@ -2238,6 +2238,11 @@ export class Traffic {
     c.v.setBlink(b);
   }
 
+  /** Der Wagen c warnt sek Sekunden lang mit dem Warnblinker (game/lafamila.js: jemand hat dem Hausmeister gehupt). */
+  warnt(c, sek) {
+    c.warn = Math.max(c.warn, this.t + sek);
+  }
+
   /** Megafon-Durchsage: Autos vor dem Spieler machen Platz. */
   megafon(player) {
     let n = 0;

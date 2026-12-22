@@ -445,7 +445,7 @@ Was der Chat zu den falschen Apostrophen auf den Ladenschildern sagt. {wort} ist
 | „Ich kann bestätigen, dass dieser Laden zunächst ohne Rechtschreibfehler ist.“ ✅ | Zu „Mega-Datenvolumen“. | [LIVE-Aufzeichnung \| Erfurt \| 6.4.17 \| Frühlingsfest und Tom von Zentrum TV, 1:51:32](https://youtu.be/nDh92KoOLdU?t=6692) |
 | „Ein sehr positives Beispiel“ 👏 | Zu „Mega-Datenvolumen“. | [LIVE-Tour \| Mo. 23.1.17 \| Coburg \| Tag 2, 2:55:44](https://youtu.be/9W-j7EIyuj4?t=10544) |
 
-## La Famila (43)
+## La Famila (50)
 
 Der Supermarkt mit dem überdachten Parkplatz in Gifhorn und sein Hausmeister. In „…“ steht nur, was wörtlich gefallen ist; {ort}, {km}, {name} und {betrag} füllt das Spiel. Aus [`src/data-lafamila.js`](../src/data-lafamila.js).
 
@@ -482,9 +482,16 @@ Der Supermarkt mit dem überdachten Parkplatz in Gifhorn und sein Hausmeister. I
 | Da fährt La Famila! 🛒 – „Krass, oder?“ 😂 | Unterwegs, wenn „La Famila“ vor Mini Adam fährt. | [Gifhorn (Wasserturm, famila, Polizei) \| 28.9.17 \| Komplette Aufzeichnung, 47:50](https://youtu.be/XsAC2aZgJEk?t=2870) |
 | Ein Lkw von La Famila! 🛒 – „Eigentlich müssen wir rein, aus Prinzip“ 😂 | Unterwegs, wenn „La Famila“ vor Mini Adam fährt. | [Gifhorn (Wasserturm, famila, Polizei) \| 28.9.17 \| Komplette Aufzeichnung, 6:51](https://youtu.be/XsAC2aZgJEk?t=411) |
 | Vor uns fährt La Famila! 🛒 – Hinterher! Wo der hinfährt, gibt es einen überdachten Parkplatz 😂 | Unterwegs, wenn „La Famila“ vor Mini Adam fährt. | [Gifhorn (Wasserturm, famila, Polizei) \| 28.9.17 \| Komplette Aufzeichnung, 47:50](https://youtu.be/XsAC2aZgJEk?t=2870) |
-| Das ist der Hausmeister! 😱 – Schnell, versteckt die Frequenzen! 📡😂 | Unterwegs, wenn „Der Hausmeister“ vor Mini Adam fährt. | [Henke's Corner #72: Adam Wolke alias SkylineTV, 2:07:28](https://youtu.be/ptA5QyqOMfQ?t=7648) |
-| Achtung, vor uns fährt der Hausmeister! 📡 – „Sie löschen jetzt alle Frequenzen!“ 😂 | Unterwegs, wenn „Der Hausmeister“ vor Mini Adam fährt. | [Henke's Corner #72: Adam Wolke alias SkylineTV, 2:07:28](https://youtu.be/ptA5QyqOMfQ?t=7648) |
-| Da vorne fährt der Hausmeister! 📡 – Abstand halten, sonst löscht er uns das UKW-Radio 📻😂 | Unterwegs, wenn „Der Hausmeister“ vor Mini Adam fährt. | [Strafanzeige gegen mich, Polizei-Einsatz und Hausverbot nach neuem Besuch in Gifhorn, 6:12](https://youtu.be/aVsY4G8am8Q?t=372) |
+| Da fährt der Sponsor vom FC La Famila! ⚽🛒 – „Schöne Mannschaft“ 😂 | Unterwegs, wenn „La Famila“ vor Mini Adam fährt. | [Wolfsburg \| 21.6.18 \| komplette Aufzeichnung, 3:48:58](https://youtu.be/6d8w-vcrk18?t=13738) |
+| Das ist der Hausmeister! 😱 – Nicht hupen, sonst löscht er alle Frequenzen! 📡😂 | Unterwegs, wenn „Der Hausmeister“ vor Mini Adam fährt. | [Henke's Corner #72: Adam Wolke alias SkylineTV, 2:07:28](https://youtu.be/ptA5QyqOMfQ?t=7648) |
+| Achtung, vor uns fährt der Hausmeister! 📡 – Leise! Wer hupt, ist schuld an den Frequenzen 😂 | Unterwegs, wenn „Der Hausmeister“ vor Mini Adam fährt. | [Henke's Corner #72: Adam Wolke alias SkylineTV, 2:07:28](https://youtu.be/ptA5QyqOMfQ?t=7648) |
+| Da vorne fährt der Hausmeister! 📡 – Jetzt bloß nicht hupen, sonst löscht er uns das UKW-Radio 📻😂 | Unterwegs, wenn „Der Hausmeister“ vor Mini Adam fährt. | [Strafanzeige gegen mich, Polizei-Einsatz und Hausverbot nach neuem Besuch in Gifhorn, 6:12](https://youtu.be/aVsY4G8am8Q?t=372) |
+| Du hast wirklich gehupt 😂📯 | Mini Adam hupt dem Transporter trotzdem. Der Hausmeister ruft, und die Frequenzen sind weg. | [Henke's Corner #72: Adam Wolke alias SkylineTV, 2:07:28](https://youtu.be/ptA5QyqOMfQ?t=7648) |
+| Das war der Chat! 😂📯 | Einer im Chat hupt dem Transporter per Fernsteuerung. Der Hausmeister ruft, und die Frequenzen sind weg. | [Henke's Corner #72: Adam Wolke alias SkylineTV, 2:07:28](https://youtu.be/ptA5QyqOMfQ?t=7648) |
+| NICHT hupen, haben wir gesagt! 😂📡 | Jemand hupt dem Transporter trotzdem. Der Hausmeister ruft, und die Frequenzen sind weg. | [Henke's Corner #72: Adam Wolke alias SkylineTV, 2:07:28](https://youtu.be/ptA5QyqOMfQ?t=7648) |
+| „Nicht hupen, ich überlege noch“ 😂📯 | Jemand hupt dem Transporter trotzdem. Der Hausmeister ruft, und die Frequenzen sind weg. | [Malta \| 7.6.18 \| komplette Aufzeichnung, 1:41:36](https://youtu.be/XuR-yL3Ily0?t=6096) |
+| Keiner hat gehupt. Alle Frequenzen sind noch da 📡😅 | Der Transporter ist weg, und niemand hat gehupt. | [Henke's Corner #72: Adam Wolke alias SkylineTV, 2:07:28](https://youtu.be/ptA5QyqOMfQ?t=7648) |
+| Nicht gehupt, UKW-Radio gerettet 📻😅 | Der Transporter ist weg, und niemand hat gehupt. | [Strafanzeige gegen mich, Polizei-Einsatz und Hausverbot nach neuem Besuch in Gifhorn, 6:12](https://youtu.be/aVsY4G8am8Q?t=372) |
 | Habt ihr hier eigentlich ein La Famila? – Family meinst du, oder? – Nee, La Famila! 🛒 | Ab und zu in einem anderen Ort, nicht in Potsdam. | [Potsdam \| 22.3.18 \| komplette Aufzeichnung, 56:35](https://youtu.be/f1jqNVUH5Co?t=3395) |
 | Gibt es hier ein La Famila? – Nö, in Gifhorn. – „Das ist eine lange Geschichte“, und ein bisschen Insider 😅 | Ab und zu in einem anderen Ort, nicht in Wolfsburg. | [Wolfsburg \| 21.6.18 \| komplette Aufzeichnung, 1:20:59](https://youtu.be/6d8w-vcrk18?t=4859) |
 | Was {ort} dringend braucht, ist ein La Famila 🛒 – Das hat Adam über Kapstadt auch schon gesagt 😂 | Ab und zu in einem anderen Ort, nicht in Kapstadt. | [Kapstadt (Sightseeing-Tour mit Strand & Waterfront; Bonusstream) \| 20.1.18 \| komplette Aufzeichnung, 39:35](https://youtu.be/UpscqyLN138?t=2375) |

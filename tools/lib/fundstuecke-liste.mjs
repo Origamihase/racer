@@ -13,7 +13,7 @@ export const LISTEN = [
   ['BOX_DANACH', 'Nach dem Auspacken', 'Das schreibt der Chat zu jeder Box, gleich was drin war.'],
   ['WITZE', 'Flachwitze', 'Steckt ein Flachwitz in der Box, erzählt ihn der Schenker im Chat.'],
   ['PAKET_INHALT', 'Im Paket', 'Hat Mini Adam nach einer Folge BrunnenTV sein Paket aus der Packstation geholt, sagt James, was drin war. Danach sagt jemand etwas dazu.'],
-  ['EINKAEUFE', 'Mitleidskäufe', 'Hält Mini Adam in einem Ort vor einem kleinen Laden, kauft er dort etwas. Danach sagt jemand etwas zu genau diesem Kauf.'],
+  ['EINKAEUFE', 'Mitleidskäufe', 'Hält Mini Adam in einem Ort vor einem kleinen Laden, kauft er dort etwas. Danach sagt jemand etwas zu genau diesem Kauf. „An der Hütte“ heißt: auf dem Weihnachtsmarkt, vom 1. November bis zum 6. Januar. Gibt es etwas von Adams eigenem Besuch auf diesem Markt, kauft Mini Adam dort genau das, auf den anderen Märkten irgendetwas davon. Nur die Schneekugel in Nürnberg und die Rettich-Mandeln in Essen hat Adam bloß bewundert, und der Waffel-Crêpe aus Kiel ist der Titel des Streams von dort.'],
   ['MEGAFON', 'Durchs Megafon', 'Kauft jemand die Aktion mit dem Megafon, ruft Mini Adam eines davon.'],
 ];
 
@@ -38,7 +38,7 @@ export function tabelle() {
     const mitChat = F[name].some((e) => e.c);
     const spalten = ['Im Spiel', mitChat && 'Im Chat dazu', 'Geschichte'].filter(Boolean).join(' | ');
     out.push(...abschnitt(titel, wo, spalten, F[name].map((e, i) => {
-      const geschichte = [warum[name][i] && punkt(warum[name][i]), e.preis && `Kostet wie damals ${fmtCent(e.preis)}.`].filter(Boolean).join(' ');
+      const geschichte = [e.ort && `Vom Markt in ${e.ort}.`, warum[name][i] && punkt(warum[name][i]), e.preis && `Kostet wie damals ${fmtCent(e.preis)}.`].filter(Boolean).join(' ');
       return { text: e.laden ? `${F.LAEDEN[e.laden][0]}: ${e.t}` : e.t, dazu: mitChat ? [e.c ?? '', geschichte] : geschichte, q: e.q };
     })));
   }
