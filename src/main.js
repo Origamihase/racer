@@ -41,6 +41,7 @@ import { Input, stepTimes, menuPadState } from './input.js';
 import { TouchControls, TOUCH_BUTTONS } from './ui/touch.js';
 import { driveSettings, playerOptions, IS_TOUCH } from './ui/drive-settings.js';
 import { speicherAnzeige, speicherToast } from './ui/speicherhinweis.js';
+import { emojisErsetzen } from './ui/emoji.js';
 import { showDriveHint, driveHintTick, kurzTipp } from './ui/drive-hint.js';
 import { Jolt } from './fx/jolt.js';
 import { TeslaDamage } from './models/damage-fx.js';
@@ -97,6 +98,8 @@ const save = loadSave();
 // Scheitert Speichern, sagt es auf Handy und Tablet außerhalb der Menüs ein kurzer Hinweis oben statt der Zeile unten
 // rechts, wo dort die Pedale liegen (src/ui/speicherhinweis.js; schon vor dem ersten Schreibvorgang gleich hier)
 speicherAnzeige({ touch: IS_TOUCH });
+// Windows 10 und ältere Handys kennen die neueren Emojis nicht
+emojisErsetzen();
 // dieser Tab: Zwei Tabs teilen sich den Spielstand, und eine Seite kann mitten im Stream enden (main/tabs.js; die
 // Rückrufe laufen erst nach dem Start, dann gibt es Spiel und Menüs)
 const tabs = new Tabs(save, {

@@ -826,7 +826,7 @@ export const CHAT = {
   pledge: ['Wenn {wenn}, spende ich {betrag}!', '{betrag} von mir, wenn {wenn} 🤝', 'Challenge: {betrag}, wenn {wenn}',
     'Ich leg {betrag} drauf, wenn {wenn}', 'Deal: {betrag} in die Kasse, sobald {wenn}'],
   speedMark: ['{kmh} km/h! 🚀', 'Tempo {kmh}, festhalten!', '{kmh}!!! Der Akku weint',
-    '{kmh} km/h. Mini Adam hat die Gefahr heruntergespielt 😂', 'Tacho sagt {kmh} 👀', '{kmh} km/h und das Plüsch flattert'],
+    '{kmh} km/h. Mini Adam hat die Gefahr heruntergespielt 😂', 'Tacho sagt {kmh} 👀', '{kmh} km/h und der Plüsch flattert'],
   stuck: ['Wir kleben am Vordermann 😅', '[ab linkszu] Jetzt bräuchten wir die linke Spur 🙏', 'Schöne Rückleuchten, aber …',
     'Der vor uns hat es nicht eilig', 'Ich kenn sein Kennzeichen schon auswendig'],
   clean: ['Sauber gefahren 👌', 'Zu sauber für die Clip-Compilation 😂', 'Fahrschule Mini Adam', 'So fährt ein Profi',
@@ -887,7 +887,7 @@ export const CHAT = {
   nearMiss: ['WAS WAR DAS 😱', 'Knapp!!!', 'Millimeterarbeit', 'CLIP!', 'Clip it!', 'Puh…', 'Mutig!', 'Zentimeter! 📏',
     'Wie auf Schienen 🚄', 'Saubere Lücke!', 'Durch! 👌', 'Mini Adam hat die Gefahr heruntergespielt 😅',
     'Präzise wie ein Uhrwerk ⏱️', 'Ich hab die Luft angehalten', 'Gefahr, Gefahr! … heruntergespielt 😂',
-    'Das Plüsch hat Nerven aus Stahl'],
+    'Der Plüsch hat Nerven aus Stahl'],
   // mehrere haarscharfe Manöver kurz hintereinander (Game.onNearMiss, MANOEUVRE): der Chat rastet aus
   nearMissSerie: ['Der ist heute nicht zu bremsen 🔥', 'Slalom-Weltmeister! 🏆', 'CLIP IT, CLIP IT, CLIP IT 🎬',
     'Ich kann nicht hinsehen 🙈', 'Das ist kein Stream, das ist ein Actionfilm 🎬', 'Mini Adam im Tunnel 🌀', 'WAS GEHT HIER AB 😱🔥',
@@ -1345,7 +1345,7 @@ export const STUDIO = {
     ],
     tempo: [
       '{kmh} Sachen. Im Chat hält sich jemand an der Tischkante fest.',
-      'Tacho {kmh}. Der Chat jubelt, und das Plüsch flattert.',
+      'Tacho {kmh}. Der Chat jubelt, und der Plüsch flattert.',
       '{kmh} auf der Uhr. So schnell war heute noch keiner.',
       'Neue Bestmarke, {kmh}. Der Chat feiert jeden Kilometer.',
     ],
@@ -1780,7 +1780,7 @@ export const BOARD = {
   funkloch: ['Verbindung schwach. Mobilfunk wird neu gebündelt.', 'Verbindung schwach. Alle fünfzehn SIM-Karten werden neu gebündelt.',
     'Funkloch. Dreizehn SIM-Karten waren nicht genug.', 'Funkloch. Der Hausmeister von La Famila war es diesmal nicht.'],
   reverse: 'Rückwärtsgang eingelegt.',
-  reverseEnd: 'Weiter zurück geht es hier nicht. Bitte wieder vorwärts fahren.',
+  reverseEnd: 'Weiter zurück geht es hier nicht. Bitte wieder vorwärtsfahren.',
 };
 
 // ---------------------------------------------------------------------------

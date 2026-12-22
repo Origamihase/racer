@@ -166,7 +166,7 @@ export const ZUSTAND_TEXTE = {
   kaputt: {
     name: 'kaputt',
     mega: ['Oh, der Brunnen ist kaputt!', 'Ein paar waren kaputt. Der auch!'],
-    chat: ['Da hängt ein Schuh oben drauf 😂👟', 'Wie der Tidenbrunnen in Wilhelmshaven 😂', 'Der tröpfelt nur noch 💧', '100 € fürs Schuh holen! 👟'],
+    chat: ['Da hängt ein Schuh obendrauf 😂👟', 'Wie der Tidenbrunnen in Wilhelmshaven 😂', 'Der tröpfelt nur noch 💧', '100 € fürs Schuh holen! 👟'],
     omi: ['Der Brunnen ist kaputt. Es kommt nur ein Rinnsal, und oben trocknet ein Schuh.', 'Rinnsal statt Fontäne. Wem gehört eigentlich der Schuh da oben?'],
   },
   zaun: {

@@ -60,7 +60,7 @@ export class SpurWetterPart {
         L.rgWarned = true;
         this.ui.toast('⚠️ Rechtsfahrgebot! Die linke Spur ist gesperrt.', 'bad');
         this.callPolice('BITTE RECHTS FAHREN');
-        this.burst(['Rechts fahren! 😅', 'Rechtsfahrgebot!', 'Polizei Gifhorn kommt…'], 2, 1.5);
+        this.burst(['Rechts fahren! 😅', 'Rechtsfahrgebot!', 'Polizei Gifhorn kommt …'], 2, 1.5);
       }
       if (L.rg > 15) {
         L.rg = 0;
