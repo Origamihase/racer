@@ -1,8 +1,8 @@
 // Weihnachtsmärkte auf den Brunnenplätzen (der Besitzer am 22.12.2026, auf die Frage „Sollen Weihnachtsmärkte auf die
 // Plätze, wo Adam wirklich auf einem war?“: „Ja, von November bis 6. Januar“). Nur Orte, aus denen es einen Stream vom
-// Weihnachtsmarkt gibt (vier davon fehlen mit Absicht, siehe OHNE_MARKT); q nennt Datum und Quelle (Wiki,
-// YouTube-Kennung), die Liste mit allen Belegen liegt in den Projektdateien unter weihnachtsmarkt/orte.md. Den Markt
-// plant world/kit/weihnachtsmarkt-plan.js, was der Chat dort schreibt, steht unten (MARKT_CHAT).
+// Weihnachtsmarkt gibt; q nennt Datum und Quelle (Wiki, YouTube-Kennung), die Liste mit allen Belegen liegt in den
+// Projektdateien unter weihnachtsmarkt/orte.md. Den Markt plant world/kit/weihnachtsmarkt-plan.js, was der Chat dort
+// schreibt, steht unten (MARKT_CHAT).
 import { ORT_CHAT } from './data-orte-chat.js';
 
 /**
@@ -14,20 +14,24 @@ export const MARKT_ORTE = {
   Krakau: { q: '27.11. und 14.12.2017, der erste im Ausland (Wiki, p99TA1oYoVY)' },
   // (dort gründete er den „kleinsten Weihnachtsmarkt Deutschlands“: ein Stand auf einer Hundewiese)
   Gifhorn: { schild: 'xmasSchildGifhorn', huetten: 1, q: '29.11.2018, „kleinster Weihnachtsmarkt Deutschlands“ (Wiki, QFg1HIviH9Q 0:11)' },
+  Magdeburg: { q: '13.12.2018 und 26.12.2019 (Wiki, f5Xm8FcgHcM)' },
   // (dort stand ein Pappkarton zum Reinspringen)
   'Timmendorfer Strand': { extra: ['papphaufen'], q: '20.12.2018 (Wiki, wgC-bHSNANk)' },
   Hannover: { q: '28.11.2019 und 30.11.2023 (Wiki)' },
   Kiel: { q: '05.12.2019, 30.11.2024 und 21.11.2025 (Wiki, H9mvKSN7APk)' },
   Innsbruck: { q: '12.12.2019, Livestream 150 (Wiki)' },
   Salzburg: { q: '13.12.2019 (Wiki)' },
+  Mannheim: { q: '19.12.2019 (Wiki)' },
   Bremen: { q: '21.12.2019 (Wiki)' },
   Cuxhaven: { q: '02.01.2020 (Wiki)' },
   Fulda: { q: '02.12. und 16.12.2021, 23.12.2023 (Wiki, QmZOviWJh8k, YarNwfndf4Y)' },
   'Bad Hersfeld': { q: '09.12.2021 (Wiki)' },
+  Berlin: { q: '19.11.2022 (Wiki, rJJsTw6PGz8)' },
   Bludenz: { q: '28.11.2022 (Wiki, ynuKJTaPL-g)' },
   Feldkirch: { q: '28.11.2022 (Wiki, ynuKJTaPL-g)' },
   'Rüdesheim': { q: '01.12.2022 (Wiki, KFcfbK3_UnU)' },
   Lissabon: { warm: true, q: '21.12.2022 (Wiki)' },
+  Leipzig: { q: '22.12.2022 (Wiki)' },
   'Köln': { q: '23.12.2022 (Wiki)' },
   Weimar: { q: '05.01.2023 (Wiki)' },
   'Frankfurt am Main': { q: '12.11.2023 und 16.11.2024 (Wiki)' },
@@ -43,13 +47,6 @@ export const MARKT_ORTE = {
   Essen: { q: 'November 2025, Steele (nhZaoI9wXOE)' },
   'Nürnberg': { schild: 'xmasSchildNuernberg', q: '14.12.2025, Christkindlesmarkt (Wiki, Ku4PjFMt8CM)' },
 };
-/**
- * Hier war Adam auch auf einem Weihnachtsmarkt, und trotzdem steht im Spiel keiner: Jemand fuhr dort mit dem Auto in
- * Menschen, in Berlin (19.12.2016) und Magdeburg (20.12.2024) in den Weihnachtsmarkt, in Mannheim (03.03.2025) und
- * Leipzig (04.05.2026) durch die Innenstadt. Im Spiel kommt man mit dem Auto an den Markt, das soll dort niemanden daran
- * erinnern. (Hinweis aus dem Projekt am 22.12.2026, zwei Tage nach dem Gedenktag in Magdeburg)
- */
-export const OHNE_MARKT = ['Berlin', 'Magdeburg', 'Mannheim', 'Leipzig'];
 
 /**
  * Weihnachtsmarktzeit am Zeitpunkt t (ms), nach der Uhr des Spielers: 1. November bis 6. Januar, sonst ''. Im November
@@ -93,6 +90,12 @@ export const MARKT_CHAT = {
     'Eine Hütte, ein Schild, fertig: So gründete Adam 2018 in Gifhorn einen Weihnachtsmarkt 🎄', // QFg1HIviH9Q 0:11
     'Glühwein kalt, Teelicht gratis, Standort Hundewiese: Adams Weihnachtsmarkt in Gifhorn 💩🎄', // QFg1HIviH9Q 10:42, 11:27
   ],
+  Magdeburg: [
+    'Aufgabe in Magdeburg 2018: „Ich habe den Elch gefunden, das macht mich sehr froh“ 🫎', // f5Xm8FcgHcM 6:31
+    'Magdeburg 2018: Adam sucht Glühwein für 1,50 €. Der Preis stimmte, halt letztes Jahr 😂', // f5Xm8FcgHcM 5:16
+    'Aufgabe in Magdeburg: am Kartoffelstand eine Minute mit Fremden über Kartoffeln reden 🥔', // f5Xm8FcgHcM 12:07
+    'Zweiter Feiertag 2019: Andere essen Reste, Adam streamt vom Weihnachtsmarkt in Magdeburg 🎄', // Wiki 26.12.2019
+  ],
   'Timmendorfer Strand': [
     'Da liegt Pappe unterm Baum! So einen Karton zum Reinspringen bekam Adam 2018 geschenkt 📦🎄', // wgC-bHSNANk 9:35
     '„Macht die verdammte Tüte auf!“ Der Chat 2018 an der Losbude in Timmendorfer Strand 🎁😤', // wgC-bHSNANk 17:15
@@ -112,6 +115,9 @@ export const MARKT_CHAT = {
     'Weihnachtsmarkt in Salzburg: 2019 war der Stream nur für VIPs, heute dürfen alle mit 🎄😎', // Wiki 13.12.2019
     '„Weihnachtsmarkt der Mozartstadt“ hieß der Stream 2019. In Full HD statt in D-Dur 🎶', // Wiki 13.12.2019
   ],
+  Mannheim: [
+    'Ende 2019 jeden Donnerstag ein Weihnachtsmarkt: Hannover, Kiel, Innsbruck, Mannheim 🎄📅', // Wiki 28.11., 05.12., 12.12., 19.12.2019
+  ],
   Bremen: [
     'Weihnachtsmarkt in Bremen, Kleingeld übrig? Adam warf es 2019 nachts ins Bremer Loch 🪙🕳️', // Wiki 21.12.2019
   ],
@@ -127,6 +133,11 @@ export const MARKT_CHAT = {
   'Bad Hersfeld': [
     'Streamtitel 2021 in Bad Hersfeld: „Glühwein trinken“. Selten war ein Plan so klar 🎄', // Wiki 09.12.2021
   ],
+  Berlin: [
+    'Berlin 2022: Adam braucht „dringend für meinen Chat einen Stern“. Zahlt auch mit Yen ⭐💴', // rJJsTw6PGz8 4:16
+    'Schild in Berlin 2022: „Sorry, keine Dumplings mehr.“ Adam: „Sind die alle?“ 🥟😭', // rJJsTw6PGz8 8:46, 8:58
+    'Berlin 2022: „Verfügen Sie über sogenannte Ladenhüter?“ Adam nimmt eine Schokobanane 🍌', // rJJsTw6PGz8 10:28
+  ],
   Bludenz: [
     'Bludenz! Adam 2022: „Da können wir uns einen sehr, sehr urigen Weihnachtsmarkt angucken“ ⛰️🎄', // ynuKJTaPL-g 0:32
   ],
@@ -140,6 +151,9 @@ export const MARKT_CHAT = {
   ],
   Lissabon: [
     'Mittwoch Lissabon, Donnerstag Leipzig, Freitag Köln: Adams Woche vor Weihnachten 2022 🧳🎄', // Wiki 21., 22. und 23.12.2022
+  ],
+  Leipzig: [
+    'Leipzig 2022: Weihnachtsmarkt und Zugfahrt in einem Stream, über fünf Stunden am Stück 🚆🎄', // Wiki 22.12.2022
   ],
   'Köln': [
     'Köln 2022: Adam steht am Dom und sucht den Weihnachtsmarkt. Der war einmal um die Ecke ⛪🎄', // Wiki 23.12.2022
