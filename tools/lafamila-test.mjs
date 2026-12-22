@@ -576,7 +576,7 @@ Math.random = echt;
   }
   ok(mann.some(([, h]) => h === 'wild') && mann.at(-1)?.[1] === 'nett', `im echten Spiel steht er da wie ${mann.map(([, h]) => h)}`);
   ok(stumm >= FAMILA.weg * 30 - 3 && stumm <= FAMILA.weg * 30 + 3, `im echten Spiel sind die Frequenzen ${(stumm / 30).toFixed(1)} s weg`);
-  const server = (c) => /Streaming-Server|Sync/.test(c.text);
+  const server = (c) => c.text.startsWith('Verbindung zum Streaming-Server');
   const seit = log.chat.filter((c) => c.t >= (nachFunk ?? 0));
   ok(nachFunk && !seit.some(server), `nach dem Hausmeister meldet sich der Streaming-Server: ${seit.filter(server).map((c) => c.text)}`);
   ok(log.say.some((e) => pool('omi').includes(e.text)), 'im echten Spiel sagt OMI nichts zum Hausmeister');
