@@ -157,7 +157,7 @@ body { font-family: var(--font); color: var(--text); user-select: none; -webkit-
 /* zweite Reihe: Navi-Ansage der Ansichten ohne Mittelbildschirm und der Balken der linken Spur, nebeneinander – passen
    beide nicht in eine Zeile, rückt der Balken unter die Ansage (Code-Audit 11 R55-G1, 20.12.2026: In 722 bis 850 px
    Breite bekam die Ansage neben ihm 84 bis 132 px und stand als Säule aus Buchstaben bis in die Bildmitte) */
-.top-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 0 6px; }
+.top-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 0 6px; max-width: 100%; }
 .leftlane { position: relative; flex: 0 1 auto; width: 300px; min-width: 0; overflow: hidden; background: rgba(20, 50, 120, 0.86); border: 1px solid rgba(120,170,255,0.6);
   border-radius: 10px; padding: 3px 12px 7px; text-align: center; font-weight: 700; font-size: 14px; line-height: 19px; box-shadow: 0 0 18px rgba(60,120,255,0.4); animation: toastin 0.3s; }
 .leftlane.active { background: rgba(30, 90, 220, 0.92); animation: lanepulse 1s infinite; }
@@ -689,6 +689,24 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
   .touch .t-pause { left: 64px; } .touch .t-megafon { left: 114px; } .touch .t-wiper { right: auto; left: 164px; }
   .touch .t-stop, .touch .t-way, .touch .t-kg { left: 214px; bottom: 100px; height: 44px; font-size: 11px; }
 }
+/* sehr niedrig quer, wie im Browser mit seiner Leiste (iPhones 325 bis 352 px, Android um 308 bis 356 px): Knöpfe und Pedale
+   kleiner und näher am Rand. Kamera, Pause und Megafon lagen sonst auf den untersten Zeilen des Info-Felds, und in der
+   Drohnenansicht war für Tacho und Karte kein Platz. Das Info-Feld ist dort so klein wie in schmalen Fenstern. (sicht.js
+   NIEDRIG_H; Code-Audit 11 R64-A7) */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 359px) {
+  :root { --touch-top: 134px; }
+  .touch .t-left, .touch .t-right { width: 68px; height: 68px; bottom: 8px; }
+  .touch .t-right { left: 90px; }
+  .touch .t-small { width: 44px; height: 44px; font-size: 19px; bottom: 82px; }
+  .touch .t-pause { left: 64px; } .touch .t-megafon { left: 114px; } .touch .t-wiper { right: 64px; }
+  .touch .t-stop, .touch .t-way, .touch .t-kg { left: 164px; bottom: 82px; height: 44px; font-size: 11px; }
+}
+/* (auf schmalen steht links auch der Scheibenwischer: über dem Anfang eines vierzeiligen Untertitels) */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 359px) and (max-aspect-ratio: 2.08/1) {
+  :root { --touch-top: 138px; }
+  .touch .t-small { bottom: 86px; }
+  .touch .t-stop, .touch .t-way, .touch .t-kg { left: 214px; bottom: 86px; }
+}
 
 /* --- Touch-Lenkung (src/ui/touch.js) ------------------------------------------ */
 /* Wischen: links eine unsichtbare Lenkfläche – der Daumen setzt irgendwo auf, ein weicher Knopf zeigt den Ausschlag;
@@ -732,6 +750,12 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
   .touch .t-brake.tc-pedal { right: 100px; width: 80px; height: 80px; font-size: 15px; }
   .touch .t-gas.tc-pedal { width: 76px; height: 76px; }
 }
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 359px) {
+  .tc-hint { bottom: 16px; width: 160px; height: 48px; }
+  .touch .t-brake.tc-pedal { right: 94px; width: 74px; height: 74px; bottom: 8px; font-size: 14px; }
+  .touch .t-gas.tc-pedal { width: 72px; height: 72px; bottom: 8px; font-size: 14px; }
+  .touch.tc-cruise .t-gas.tc-pedal { font-size: 13px; }
+}
 
 /* --- BrunnenTV auf dem Handy --------------------------------------------------- */
 /* Solange der Wagen am Brunnen steht (main.js: body.folge), tun Lenken, Strom, Bremse, Scheibenwischer, Megafon und Kamera
@@ -767,7 +791,7 @@ body.folge .touch .t-pause { left: 18px; }
   body.folge .hud.wertung-ecke ~ .touch .t-pause { left: 14px; }
   body.folge .hud.wertung-ecke ~ .touch .t-horn { left: 76px; right: auto; }
 }
-@media (pointer: coarse) and (max-height: 500px) and (max-aspect-ratio: 2.08/1) {
+@media (pointer: coarse) and (max-height: 500px) and (max-aspect-ratio: 2.08/1), (pointer: coarse) and (max-height: 359px) {
   .hud.wertung-ecke { --folge-links: 116px; }
   body.folge .hud.wertung-ecke ~ .touch .t-horn { left: 64px; }
 }
@@ -1196,9 +1220,12 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   .btn.mc-pick { margin-top: 6px; padding: 8px; font-size: 14px; }
 }
 
+/* schmale und sehr niedrige Fenster (sicht.js infoWidth, NIEDRIG_H) */
+@media (max-width: 760px), (max-height: 359px) {
+  .hud-info { transform: scale(0.85); transform-origin: top left; }
+}
 @media (max-width: 760px) {
   .over-cols { grid-template-columns: 1fr; }
-  .hud-info { transform: scale(0.85); transform-origin: top left; }
   .chat { font-size: 12px; }
   .chat-list { font-size: 12px; }
   /* schmal: die Aktion über die ganze Breite, darunter Tastatur, Gamepad und Touch nebeneinander mit ihrem Namen */
@@ -1270,7 +1297,7 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   .top-strip:has(> .notice > .toast) .leftlane { display: none; }
   /* die Akku-Kopie (nur hochkant, 8 s lang) nimmt hier den Platz der Navi-Ansage: Der Hinweis dazu bleibt stehen */
   .top-row:has(.akku-mini.on) .navi-turn { display: none; }
-  .leftlane { width: 230px; padding: 1px 10px 5px; font-size: 13px; line-height: 17px; }
+  .leftlane { width: 230px; max-width: 100%; padding: 1px 10px 5px; font-size: 13px; line-height: 17px; }
   .navi-turn { padding: 1px 11px 1px 3px; font-size: 14px; line-height: 18px; }
   .navi-turn-icon { width: 22px; height: 22px; }
   .navi-turn-dist { font-size: 15px; }

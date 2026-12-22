@@ -37,8 +37,15 @@ export const HOMES = {
 // Maße des HUD, wie style.css sie setzt (ändert sich dort eines, ändert es sich hier – die Browser-Prüfung merkt es)
 const PAD = 14;
 // Info-Feld: mit Jobliste höchstens 276 px breit, ohne (niedrige Fenster, schmale hochkant) 220 px; bis 760 px
-// Fensterbreite auf 85 % verkleinert
+// Fensterbreite und bis NIEDRIG_H Höhe auf 85 % verkleinert
 const INFO = { jobs: 276, plain: 220, small: 0.85 };
+/**
+ * Bis zu dieser Höhe ist ein Fenster sehr niedrig, wie auf Handys quer im Browser mit seiner Leiste (iPhones 325 bis 352 px,
+ * Android um 308 bis 356 px): Knöpfe, Pedale und Info-Feld sind dort kleiner (style.css, dieselbe Grenze; Code-Audit 11
+ * R64-A7).
+ */
+export const NIEDRIG_H = 359;
+const infoKlein = (W, H) => W <= 760 || H <= NIEDRIG_H;
 // Höhe des oberen Streifens mit allen Reihen (Navi-Zeile, Ansage und Spur-Balken, ein Hinweis) samt Abstand zum
 // Rand. wide: Zwischen den Feldern ist Platz für einzeilige Reihen (ab WIDE_MID); normal: Ansage und Hinweis brechen
 // dort in zwei Zeilen um; compact: Ansage und Spur-Balken stehen untereinander, und einem Hinweis weicht der Balken;
@@ -76,11 +83,11 @@ export const portraitNarrow = (W, H) => portrait(W, H) && W <= PORTRAIT_W;
 /** Breite des Info-Felds, wie es höchstens wird. */
 export function infoWidth(W, H) {
   const jobs = H > 560 && !portraitNarrow(W, H);
-  return (jobs ? INFO.jobs : INFO.plain) * (W <= 760 ? INFO.small : 1);
+  return (jobs ? INFO.jobs : INFO.plain) * (infoKlein(W, H) ? INFO.small : 1);
 }
 
 // Höhe des Info-Felds (im Browser gemessen): mit Jobliste 241 px (nur bis 760 px Breite unter die Felder gerückt, dort
-// verkleinert), ohne 179 px, bis 760 px Breite verkleinert 136 px
+// verkleinert), ohne 179 px, verkleinert 136 px
 const INFO_H = { jobs: 241, plain: 179, small: 136 };
 
 /**
@@ -90,7 +97,7 @@ const INFO_H = { jobs: 241, plain: 179, small: 136 };
  */
 export function infoBottom(W, H) {
   const jobs = H > 560 && !portraitNarrow(W, H);
-  return PAD + (jobs ? INFO_H.jobs : W <= 760 ? INFO_H.small : INFO_H.plain);
+  return PAD + (jobs ? INFO_H.jobs : infoKlein(W, H) ? INFO_H.small : INFO_H.plain);
 }
 
 /** Unter dieser Breite der Mitte rückt der Streifen unter die Felder. */
@@ -141,7 +148,9 @@ export function wertungPlatz(W, H, narrow = isNarrow(W, H)) {
 
 /** Höhe der Touch-Knöpfe über dem unteren Rand samt Abstand (style.css --touch-top). */
 export function touchTop(W, H) {
-  if (W > H && H <= 500) return W / H <= 2.08 ? 152 : 170;
+  const breit = W / H > 2.08;
+  if (W > H && H <= NIEDRIG_H) return breit ? 134 : 138;
+  if (W > H && H <= 500) return breit ? 170 : 152;
   if (W <= 480) return Math.min(84, 0.19 * W) * 1.14 + 96;
   return 202;
 }

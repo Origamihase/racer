@@ -2,7 +2,7 @@
 // einzige Ausnahme und die drei Sprachdurchsagen des 19.11. Aufruf: node tools/sicht-test.mjs (Teil von „npm test“).
 // Der Browser-Teil (jede Einblendung gegen dasselbe Rechteck gemessen) ist tools/sicht-check.js.
 import { gameSource } from './lib/main-source.mjs';
-import { freeView, isNarrow, isCompact, chatBottom, infoBottom, chatWidth, infoWidth, stripWidth, cockpitParts, droneCar, overlap, COVERS, HOMES, NARROW_MID, portraitNarrow, facecamWidth, PORTRAIT_W, wertungPlatz } from '../src/ui/sicht.js';
+import { freeView, isNarrow, isCompact, chatBottom, infoBottom, chatWidth, infoWidth, stripWidth, cockpitParts, droneCar, overlap, COVERS, HOMES, NARROW_MID, portraitNarrow, facecamWidth, PORTRAIT_W, wertungPlatz, touchTop, NIEDRIG_H } from '../src/ui/sicht.js';
 import { BOARD, STUDIO, MEGAFON_WUENSCHE, BRUNNEN_MEGAFON, BRUNNEN_NOMI, DURCHSAGEN, DURCHSAGEN_REGEN, RAHMEN, RAHMEN_GAP } from '../src/data.js';
 import { DAMAGE_LINES } from '../src/game/damage.js';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -104,6 +104,21 @@ for (const [name, W, H, touch, narrow] of FORMATS) {
 }
 check(!overlap({ left: 0, top: 0, right: 10, bottom: 10 }, { left: 10, top: 0, right: 20, bottom: 10 }) && overlap({ left: 0, top: 0, right: 10, bottom: 10 }, { left: 9, top: 9, right: 20, bottom: 20 }), 'overlap(): Berührung zählt nicht, Überschneidung schon');
 check(Object.keys(HOMES).length >= 10, `jede Einblendung hat einen Platz (${Object.keys(HOMES).length} Plätze)`);
+
+// Quer endet das Info-Feld über den kleinen Knöpfen, auch im Browser mit seiner Leiste: Auf iPhone X, 12 mini und 13 mini
+// (325 px hoch) und auf vielen Handys mit Android (308 bis 356 px) lagen Kamera, Pause und Megafon auf Akku und Schaden
+// (Code-Audit 11, R64-A7). Und die Seite bleibt neben der Kerbe eines iPhones (R64-A8): Mit viewport-fit=cover reichte sie
+// darunter, und nichts im HUD hielt Abstand
+console.log('Handy quer: Info-Feld, Knöpfe und Kerbe');
+{
+  const drauf = [];
+  for (let H = 290; H <= 500; H += 1) for (let W = Math.max(600, H + 1); W <= 1000; W += 4) if (infoBottom(W, H) > H - touchTop(W, H) + 8 && drauf.length < 4) drauf.push(`${W} × ${H}: Info-Feld bis ${Math.round(infoBottom(W, H))}, Knöpfe ab ${H - touchTop(W, H) + 8}`);
+  check(!drauf.length, `das Info-Feld endet über den kleinen Knöpfen${drauf.length ? ' – ' + drauf.join('; ') : ''}`);
+  const css = readFileSync(new URL('../docs/style.css', import.meta.url), 'utf8');
+  check(css.includes(`@media (max-width: 760px), (max-height: ${NIEDRIG_H}px) {`) && css.includes(`(orientation: landscape) and (max-height: ${NIEDRIG_H}px) {`), `style.css: Info-Feld und Knöpfe werden bis ${NIEDRIG_H} px Höhe kleiner, wie sicht.js rechnet`);
+  const html = readFileSync(new URL('../docs/index.html', import.meta.url), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+  check(/name="viewport"/.test(html) && !/viewport-fit\s*=\s*cover/.test(html), 'index.html: ohne viewport-fit=cover, die Seite reicht nicht unter die Kerbe');
+}
 
 // In der Folge BrunnenTV gehört das Bild dem Brunnen: Herrn Schönnbruns Wertung steht nur unter dem Chat, wo sie dort über
 // dem Streifen unten endet (Code-Audit 11, R64-A6: in 30 von 45 Fenstern lagen Knöpfe, Bauchbinde oder Untertitel auf ihr).

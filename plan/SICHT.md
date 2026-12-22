@@ -16,7 +16,9 @@ kleiner (`ui.js fitStrips`), statt in die Mitte zu wachsen.
 `tools/sicht-test.mjs` rechnet jede Einblendung auf diesen Formaten gegen das freie Rechteck: Desktop 16:9
 (1280 × 720, 1920 × 1080), 4:3 (1024 × 768), 21:9 (2560 × 1080), Handy quer (844 × 390, 667 × 375), Handy hochkant
 (390 × 844) und Tablets hochkant (768 × 1024 bis 1024 × 1366). Auf schmalen Hochformaten steht der Streifen unter den
-Feldern statt dazwischen. Die vollständige Liste mit Touch und Streifen steht in `FORMATS` im Prüfstand selbst.
+Feldern statt dazwischen. Die vollständige Liste mit Touch und Streifen steht in `FORMATS` im Prüfstand selbst. Quer im
+Browser mit seiner Leiste sind Handys nur 308 bis 356 px hoch: Bis 359 px (`NIEDRIG_H`) sind Info-Feld, Knöpfe und Pedale
+kleiner, gemessen in der Browser-Probe in 712 × 325 und 873 × 337.
 
 `tools/sicht-check.js` misst dasselbe im Browser, in der Welt-Probe (`tools/welt-probe.mjs`, `GROESSEN`) ohne Touch in
 1920 × 1080, 1280 × 720, 1024 × 768, 1024 × 600, 844 × 390 und 667 × 375, je im Cockpit und in der Drohnenansicht und

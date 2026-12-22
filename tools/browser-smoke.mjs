@@ -794,8 +794,9 @@ try {
   // und hochkant über 480 px, 481 × 854 ohne und 768 × 1024 mit Platz für eine Facecam: Dort lagen Untertitel,
   // Blitzerfoto, Rahmen-Hinweis und Kürbis in der freien Sicht, der Rahmen-Hinweis als Säule aus Buchstaben – R6-L2)
   // (mit Touch auch 360 × 740, so breit sind die meisten Handys mit Android: Dort standen „Ladestopp einplanen“,
-  // „BrunnenTV hier“ und „Kaugummi ziehen“ über dem Rand ihrer Pille, R64-A4)
-  for (const [touch, formate] of [[true, [[390, 844], [360, 740], [844, 390], [667, 375]]], [false, [[360, 740], [390, 844], [481, 854], [768, 1024], [1280, 720], [1024, 600], [667, 375]]]]) {
+  // „BrunnenTV hier“ und „Kaugummi ziehen“ über dem Rand ihrer Pille, R64-A4. Und quer im Browser mit seiner Leiste,
+  // 712 × 325 wie iPhone 12 mini und 873 × 337 wie viele mit Android: Dort lagen Knöpfe auf dem Info-Feld, R64-A7)
+  for (const [touch, formate] of [[true, [[390, 844], [360, 740], [844, 390], [667, 375], [712, 325], [873, 337]]], [false, [[360, 740], [390, 844], [481, 854], [768, 1024], [1280, 720], [1024, 600], [667, 375]]]]) {
     const ctxH = await browser.newContext({ viewport: { width: formate[0][0], height: formate[0][1] }, ...(touch ? { isMobile: true, hasTouch: true } : {}) });
     const pH = await ctxH.newPage();
     pH.on('pageerror', (e) => fehler.push(`Seitenfehler (So steuerst du): ${e.message}`));
@@ -832,7 +833,7 @@ try {
           // (und die ganze Folge BrunnenTV mit Wertung, Untertitel und Knöpfen: Auf Handys lagen Hupe und Bremse,
           // hochkant auch Bauchbinde und Untertitel auf der Wertung; Code-Audit 11 R64-A6)
           // (und das Glücksrad, mit und ohne Chat: Auf dem Handy steht es im Feld des Chats)
-          return window.__sichtCheck().rows.filter((x) => x.szene === 'erster Start' || x.szene.startsWith('Glücksrad') || x.szene.startsWith('Untertitel') || x.szene.startsWith('Rahmen') || x.szene === 'Blitzerfoto' || x.szene === 'Tacho und Karte' || x.szene.startsWith('BrunnenTV') || x.szene.startsWith('Folge mit Wertung') || x.szene === 'Touch-Knöpfe' || x.szene === 'Wertung' || x.szene.startsWith('Nächste Ausfahrt'));
+          return window.__sichtCheck().rows.filter((x) => x.szene === 'erster Start' || x.szene === 'Felder' || x.szene.startsWith('Glücksrad') || x.szene.startsWith('Untertitel') || x.szene.startsWith('Rahmen') || x.szene === 'Blitzerfoto' || x.szene === 'Tacho und Karte' || x.szene.startsWith('BrunnenTV') || x.szene.startsWith('Folge mit Wertung') || x.szene === 'Touch-Knöpfe' || x.szene === 'Wertung' || x.szene.startsWith('Nächste Ausfahrt'));
         }, view);
         const wo = `${w} × ${h}${touch ? ' Touch' : ''}${view === 'drone' ? ' Drohne' : ''}`;
         pruefe(r.filter((x) => x.szene === 'erster Start').length >= 2, `${wo}: „erster Start“ nicht gemessen`);
