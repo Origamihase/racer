@@ -1387,7 +1387,7 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 .ep-place { font-size: 17px; font-weight: 800; line-height: 1.22; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .ep-place.long { font-size: 15.5px; }
 .ep-kind { font-size: 13px; color: #cfd5e2; overflow-wrap: anywhere; }
-.ep-intl { margin-left: 6px; color: #9fe0ff; white-space: nowrap; }
+.ep-intl { color: #9fe0ff; white-space: nowrap; }
 .ep-chat { grid-column: 1 / -1; font-size: 13px; line-height: 1.38; color: #e3e8f0; background: rgba(95, 208, 255, 0.08);
   border-left: 3px solid rgba(95, 208, 255, 0.7); border-radius: 6px; padding: 5px 9px; }
 .ep-chat-k { font-weight: 700; color: #9fe0ff; margin-right: 6px; white-space: nowrap; }
