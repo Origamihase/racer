@@ -8,10 +8,14 @@
 // 2. Abwechslung: alle Bauformen und Brückenarten kommen vor, keine macht mehr als die Hälfte aus; Länderfarben.
 // 3. Fahrten: an echten Gabelungen und Einfädelpunkten (trip.js) liegen die Anlagen innerhalb ihres Abschnitts,
 //    berühren keine Brücke über Wasser und keine Tafel am Rand.
+// 4. Bau (src/world/xxl/anschluss.js): Aus dem Wagen sieht man durch nichts hindurch. Seiten und Unterseite aller Brücken
+//    waren verkehrt herum gebaut (man sah von vorn die Innenseite gegenüber), und der Damm begann erst bis zu 2,3 m hinter
+//    der Brücke: Neben jedem Böschungskegel klaffte ein Spalt bis zum Himmel.
 const G = await import('../src/map/graph.js');
 const { Trip, J } = await import('../src/game/trip.js');
 const P = await import('../src/world/xxl/anschlussplan.js');
 const { bridgesOf } = await import('../src/world/xxl/bridgeplan.js');
+const { installDom } = await import('./lib/fakedom.mjs');
 
 let fails = 0;
 let checks = 0;
@@ -158,5 +162,41 @@ for (let t = 0; t < 6; t++) {
 }
 ok(seen > 20, `auf den Fahrten nur ${seen} Anlagen`);
 console.log(`${seen} Anlagen auf 6 Fahrten`);
+
+// --- 4. Bau ------------------------------------------------------------------------------------------------------
+installDom();
+const THREE = await import('three');
+const { Anschluesse } = await import('../src/world/xxl/anschluss.js');
+const { flaechen, blick, verkehrt } = await import('./lib/ebenen.mjs');
+const stoff = (side) => new THREE.MeshBasicMaterial({ side });
+const eins = stoff(THREE.FrontSide);
+const bau = new Anschluesse({ mats: { asphalt: eins, asphaltUnder: eins, grass: eins, mark: eins, rail: stoff(THREE.DoubleSide) } });
+const gebaut = {};
+for (const a of plans) {
+  const art = `${a.bridge.type}, ${a.form}`;
+  if (gebaut[art]) continue;
+  gebaut[art] = true;
+  const teile = {};
+  bau.build(a).traverse((m) => {
+    if (m.isMesh && m.material.side === THREE.FrontSide) teile[Object.keys(teile).length] = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry;
+  });
+  const { m2, wo } = verkehrt(teile, 0.02);
+  ok(m2 === 0, `${art}: ${m2.toFixed(0)} m² kehren ihren Normalen den Rücken, zuerst bei ${wo}`);
+  // aus dem Wagen: 45 m davor auf jedes Ende der Brücke, dahinter zurück, darunter hinauf
+  const { x0, x1, width } = a.bridge;
+  const tris = flaechen(teile);
+  for (const [name, auge, ziel] of [
+    ['rechts', [3, 1.6, width / 2 + 40], [x1 + 1, 4.5, width / 2]],
+    ['links', [-1, 1.6, width / 2 + 40], [x0 - 1, 4.5, width / 2]],
+    ['rechts zurück', [3, 1.6, -width / 2 - 40], [x1 + 1, 4.5, -width / 2]],
+    ['links zurück', [-1, 1.6, -width / 2 - 40], [x0 - 1, 4.5, -width / 2]],
+    ['von unten', [3, 1.6, 4], [3, 7, -1]],
+  ]) {
+    const { kern, wokern, flaeche } = blick(tris, auge, ziel, 40, 160);
+    ok(flaeche > 1e4 && kern === 0, `${art}, ${name}: ${kern.toFixed(0)} von ${flaeche.toFixed(0)} Bildpunkten offen, zuletzt bei ${wokern}`);
+  }
+}
+ok(Object.keys(gebaut).length >= 14, `nur ${Object.keys(gebaut).length} Bauarten gebaut`);
+console.log(`${Object.keys(gebaut).length} Bauarten von Brücke und Anlage aus dem Wagen angesehen`);
 console.log(`${checks} Prüfungen, ${fails} Fehler`);
 process.exit(fails ? 1 : 0);

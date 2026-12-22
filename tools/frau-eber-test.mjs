@@ -57,21 +57,27 @@ const ok = (c, msg) => {
 
   // --- die Durchsage: danach antwortet ein Zuschauer mit Adams Worten --------------------------------------------------------------
   const k = ALL.findIndex((d) => d.adam === 'eber');
+  // Eine ältere, schon bezahlte Durchsage spricht zuerst, und solange kauft niemand die nächste. (Rüttel 2: Sie wartete
+  // hinter Brunnen, Folge und Studio, und die neue kam erst nach 90,5 s, eine halbe Sekunde nach der alten Grenze.)
+  const LANGE = 600;
+  for (let sek = 0; sek < LANGE && (g.ds.pending || g.ds.extra); sek++) sim.step(1);
+  ok(!g.ds.pending && !g.ds.extra, `Eine bezahlte Durchsage wartet seit ${LANGE} s`);
   const n0 = chat.length;
   const s0 = sim.log.speak.length;
   g.ds.draw = () => (g.ds.count++, k);
   g.T.durchsage = 0;
   // Erst auf die neue Durchsage warten. Dieselbe Zeile kann im langen Stream schon einmal gelaufen sein.
-  // Eine Szene kann den Beginn bis ans Ende der 90 Sekunden verschieben. Der Chat reagiert erst nach dem Satz.
+  // Szenen (eine Folge, ein Ladestopp) verschieben den Beginn: Wie lange sie dauern, prüft dieser Prüfstand nicht, die
+  // Grenze ist nur dafür da, dass er endet. Der Chat reagiert erst nach dem Satz.
   let gesagt;
-  for (let sek = 0; sek < 90 && !gesagt; sek++) {
+  for (let sek = 0; sek < LANGE && !gesagt; sek++) {
     sim.step(1);
     gesagt = sim.log.speak.slice(s0).find((s) => s.who === 'durchsage' && s.text === ALL[k].text);
   }
   ok(!!gesagt, 'Durchsage von Meister Pünktlich nicht gesprochen');
   const ende = g.said.end;
   if (gesagt) sim.step(Math.max(0, ende - g.t) + 2);
-  const ant = chat.slice(n0).find((m) => DURCHSAGE_ANTWORT.eber.includes(m.text));
+  const ant = chat.slice(n0).find((m) => gesagt && m.t >= gesagt.t && DURCHSAGE_ANTWORT.eber.includes(m.text));
   ok(gesagt && ant && ant.t > ende && ant.t <= ende + 2, 'die Antwort fehlt oder kommt nicht kurz nach Ende der Durchsage');
   // Mini Adam schreibt nicht in den Chat (Besitzer, 08.12.2026)
   const selbst = chat.filter((m) => m.name === 'Mini Adam' || m.badge === 'STREAMER');

@@ -213,7 +213,7 @@ export const zeppelin = teil(32, 13, 23, b => {
   for (const y of [2, 5]) {
     G.box(0, y, -6.5, 27, 1.65, 11.24, P.petrol, { skip: 'f' });
     b.glasband(0, y, -0.88, 27, 1.65, P.petrol, 13);
-    if (!lod) for (let x = -12; x <= 12; x += 2) F.box(x, y, -6.5, 0.16, 1.66, 11.46, P.chalk);
+    if (!lod) for (let x = -12; x <= 12; x += 2) F.box(x, y - 0.01, -6.5, 0.16, 1.67, 11.46, P.chalk);
   }
   F.ball(0, 17.4, -6.5, 5.4, P.chalk, { sx: 2.9, ws: lod ? 12 : 24, hs: 10 });
   F.extrude([[9, 17], [14, 23], [15, 23], [15, 12], [13, 12]], -6.9, -6.1, P.marine);

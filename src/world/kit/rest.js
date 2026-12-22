@@ -55,10 +55,11 @@ function solar(b, x, y, z, w, d, nx, nz, near) {
 
 /**
  * Leuchtende Unterseite eines Dachs (Grundriss w × d um x, z mit Eckradius r, nach unten in Höhe y): ein hauchdünner
- * Deckel im Leucht-Eimer L. Die Platte darüber wird ohne Boden gebaut, damit nichts in derselben Ebene liegt.
+ * Deckel im Leucht-Eimer L. Die Platte darüber wird ohne Boden gebaut, damit nichts in derselben Ebene liegt; sein
+ * 2 mm hoher Rand steht aus demselben Grund 1 mm hinter ihrem.
  */
 function soffit(L, x, y, z, w, d, r, seg, col = C.soffit) {
-  L.rbox(x, y, z, w, 0.002, d, r, col, { seg, top: false, bottom: true, flat: true });
+  L.rbox(x, y, z, w - 0.002, 0.002, d - 0.002, r, col, { seg, top: false, bottom: true, flat: true });
 }
 
 // --- Bildzeichen für die blauen Tafeln (weiß, im Quadrat s um cx, cy) ---------------------------------------------
@@ -351,7 +352,7 @@ defs.lkw_stehend = {
         G.rect(s * 0.95, 1.3, 8.165, 0.34, 0.18, 0xfff4d6);
         b.at(s * 1.26, 0, 7.2, s * Math.PI / 2, () => G.rect(0, 2.2, 0, 1.0, 0.9, PAL.glassDark, { g: [1.1, 0.8] }));
         F.rod([s * 1.2, 2.75, 7.95], [s * 1.5, 2.75, 7.95], 0.03, C.tyre, { seg: 4 });
-        F.rbox(s * 1.52, 2.15, 7.95, 0.1, 0.62, 0.2, 0.04, C.tyre, { seg: 1 });
+        F.rbox(s * 1.52, 2.15, 7.95, 0.1, 0.62, 0.2, 0.04, C.tyre, { seg: 1, bottom: true });
       }
       b.at(0, 0, -8.11, Math.PI, () => {
         for (const s of [-1, 1]) G.rect(s * 0.95, 1.3, 0, 0.34, 0.16, C.red);

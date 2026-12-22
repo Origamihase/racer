@@ -13,6 +13,7 @@ import { tvStop } from '../scenes/tv.js';
 import { kgRun, kgStop } from '../scenes/kaugummi.js';
 import { m } from '../scenes/context.js';
 import { gegenRempler } from '../game/game.js';
+import { marktzeit } from '../data-weihnachtsmarkt.js';
 
 export const xxlLimits = { left: 0, right: 0, shoulder: 0, lanes: null, extraLane: null, vmax: Infinity, decel: 0, posted: 0, slack: 0, laneDrift: 0, closing: 0 };
 let xxlTrafficFrame = null;
@@ -28,6 +29,8 @@ export const xxlScreenRoad = { lanes: null, extraLane: null, autobahn: true };
 export function xxlStart(title) {
   const { xxl, traffic, game } = m;
   const p = game.player;
+  // Weihnachtsmärkte auf den Brunnenplätzen: im Titel nach der Uhr, in der Fahrt nach dem Beginn des Streams
+  xxl.towns.marktzeit = marktzeit(title ? Date.now() : game.streamT);
   xxl.reset(startNode(m.startId), startPlace(m.startId));
   // am Navi-Ziel bleibt der Wagen am Brunnen stehen, bis das Spiel ihn weiterfahren lässt (BrunnenTV)
   xxl.arrival.hold = !title;

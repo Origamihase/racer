@@ -111,8 +111,18 @@ function strandInto(B, c, sRef, ctx) {
     const w = Math.max(c.w * f, 0.02);
     const sh = keep * (c.w - w) / 2;
     const p = P[i];
-    const onBridge = c.kind !== 'rampe' && Math.abs(p[0] - ctx.sc) < 20 && p[1] > ctx.x0 - 0.5 && p[1] < ctx.x1 + 0.5;
-    rows.push({ s: p[0] + ls * sh, x: p[1] + lx * sh, y: p[2], ls, lx, w, f, keep, onBridge, along: d[i] });
+    const onBridge = c.kind !== 'rampe' && Math.abs(p[0] - ctx.sc) < 20 && p[1] > ctx.x0 && p[1] < ctx.x1;
+    const row = { s: p[0] + ls * sh, x: p[1] + lx * sh, y: p[2], ls, lx, w, f, keep, onBridge, along: d[i] };
+    // Damm und Planke beginnen genau am Ende der Brücke, nicht erst am nächsten Punkt der Linie (bis 2,3 m weiter: durch
+    // den Spalt neben den Böschungskegeln sah man den Himmel)
+    const vor = rows[rows.length - 1];
+    if (vor && vor.onBridge !== onBridge) {
+      const xe = Math.max(vor.x, row.x) > ctx.x1 ? ctx.x1 : ctx.x0;
+      const t = (xe - vor.x) / (row.x - vor.x);
+      const zw = (k) => vor[k] + (row[k] - vor[k]) * t;
+      rows.push({ ...row, s: zw('s'), x: xe, y: zw('y'), w: zw('w'), f: zw('f'), along: zw('along'), onBridge: false });
+    }
+    rows.push(row);
   }
   // Asphalt
   let prev = null;
@@ -313,8 +323,8 @@ function bridgeParts(a, B) {
         const o = k * NR;
         const sg = k === 0 ? 1 : -1;
         const q = (a1, b1, rev) => {
-          if ((sg > 0) !== rev) deck.quad(pr[o + a1], pr[o + b1], row[o + b1], row[o + a1]);
-          else deck.quad(pr[o + a1], row[o + a1], row[o + b1], pr[o + b1]);
+          if ((sg > 0) !== rev) deck.quad(pr[o + a1], row[o + a1], row[o + b1], pr[o + b1]);
+          else deck.quad(pr[o + a1], pr[o + b1], row[o + b1], row[o + a1]);
         };
         for (const [a1, b1] of [[0, 1], [2, 3], [4, 5], [6, 7], [8, 9], [10, 11]]) q(a1, b1, false);
         // Unterseite: von außen zur Mitte (andersherum als der Umlauf)

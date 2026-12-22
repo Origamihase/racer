@@ -25,6 +25,7 @@ import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { SYNC_CODE, syncCode, trollCode } from '../src/game/synccode.js';
 import { ANSAGE, Studio } from '../src/game/studio.js';
 import { GAGS, SCHOENER_BRUNNEN, PARTYPEOPLE, STUDIO } from '../src/data.js';
+import { keinWuerfel } from '../src/util.js';
 
 let fails = 0;
 let checks = 0;
@@ -46,9 +47,10 @@ console.log('4. Zahlen des Sync-Codes:');
   const zufall = Math.random;
   try {
     const werte = [0, 0.5, (3553.5 - 1000) / 9000];
-    Math.random = () => werte.shift();
+    // (drei feste Werte, kein Würfel: Die Rüttel-Probe warf sonst die ersten weg, und der Troll bekam NaN)
+    Math.random = keinWuerfel(() => werte.shift());
     const antwort = trollCode('3553');
-    ok(antwort !== '3553' && /^\d{4}$/.test(antwort), `Troll wiederholt 3553: ${antwort}`);
+    ok(antwort !== '3553' && /^\d{4}$/.test(antwort) && !werte.length, `Troll wiederholt 3553: ${antwort}${werte.length ? ', nicht mit den drei Werten' : ''}`);
   } finally {
     Math.random = zufall;
   }

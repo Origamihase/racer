@@ -414,20 +414,25 @@ void main() {
   }
   // weiche Normale: die Gradienten aller Ballen, je näher ihre Oberfläche am Punkt liegt, desto stärker
   vec3 g = vec3(0.0);
+  float gw = 0.0;
   for (int i = 0; i < ${CLOUD_BALLS}; i++) {
     if (i >= n) break;
     vec4 c = uBall[sh * ${CLOUD_BALLS} + i];
     vec3 ri = vec3(c.w, c.w * uBallSy[sh * ${CLOUD_BALLS} + i], c.w);
     vec3 q = (p - c.xyz) / ri;
     float e = max(length(q) - 1.0, 0.0);
-    g += normalize(q / ri) * exp(-e * 9.0);
+    float ew = exp(-e * 9.0);
+    g += normalize(q / ri) * ew;
+    gw += ew;
   }
+  // Wo zwei Ballen aneinanderstoßen, zeigen ihre Normalen auseinander und die Summe wird kurz: Dort liegt eine Falte
+  float falte = 1.0 - length(g) / max(gw, 1e-4);
   // zum Boden hin biegt sich die Normale nach unten: die Kante zum flachen Boden wirkt gerundet
   float up = p.y - yb;
-  // Kleine Wölbungen am Übergang vom flachen Boden zur sonnenbeschienenen Kuppe.
+  // Weiche Wölbungen am Übergang vom flachen Boden zur sonnenbeschienenen Kuppe (feiner und schmaler sah er zerrupft aus).
   // Feste Mip-Stufe: außerhalb der Silhouette wurde der Nachbarstrahl verworfen.
-  float flocke = textureLod(uFlocke, vec2(p.x + 0.37 * p.z, p.y + 0.51 * p.z) * 0.21, 2.0).g - 0.5;
-  float base = 1.0 - smoothstep(0.0, 0.5, up + 0.22 * flocke);
+  float flocke = textureLod(uFlocke, vec2(p.x + 0.37 * p.z, p.y + 0.51 * p.z) * 0.1, 3.0).g - 0.5;
+  float base = 1.0 - smoothstep(-0.2, 0.6, up + 0.25 * flocke);
   vec3 nn = normalize(mat3(vN0, vN1, vN2) * mix(normalize(g), vec3(0.0, -1.0, 0.0), base * base * (3.0 - 2.0 * base)));
   vec3 lo = uBoxMin[sh].xyz;
   vec3 hi = uBoxMax[sh].xyz;
@@ -438,9 +443,10 @@ void main() {
   float ao = 1.0 - 0.45 * (1.0 - tY) * (1.0 - tY);
   float sun = dot(nn, uSunDir) * 0.5 + 0.5;
   float upL = nn.y * 0.5 + 0.5;
-  float lit = smoothstep(0.12, 0.88, sun * 0.71 + upL * 0.29 + 0.24 * flocke) * ao;
-  vec3 shade = mix(vec3(0.61, 0.65, 0.94), vec3(0.3, 0.36, 0.45), uOvercast);
-  vec3 bright = mix(vec3(2.95, 2.25, 1.68), vec3(0.8, 0.92, 1.12), uOvercast);
+  // breiter Übergang vom Licht in den Schatten: So rundet sich jeder Ballen, statt dass die Kuppe flach weiß wird
+  float lit = smoothstep(0.25, 1.15, sun * 0.65 + upL * 0.35 + 0.14 * flocke) * ao * (1.0 - 0.7 * smoothstep(0.02, 0.4, falte));
+  vec3 shade = mix(vec3(0.72, 0.82, 1.18), vec3(0.3, 0.36, 0.45), uOvercast);
+  vec3 bright = mix(vec3(3.4, 2.7, 2.1), vec3(0.8, 0.92, 1.12), uOvercast);
   vec3 col = mix(shade, bright, lit);
   // von unten gesehen ist der Boden zur Mitte hin etwas dunkler: dort ist die Wolke am dicksten
   vec2 hw = 0.5 * (hi.xz - lo.xz);
@@ -510,7 +516,8 @@ void main() {
   float haze = clamp(max(vHaze + uOvercast * 1.1, vBack), 0.0, 1.0);
   // die untersten Meter stecken ganz im Bodendunst: so geht der ferne, verblasste Boden ohne Kante in die Hügel über
   haze = max(haze, 1.0 - smoothstep(0.0, 16.0, vUp));
-  vec3 hill = vColor * mix(vec3(1.0), vec3(0.027, 0.056, 0.13), uTimeSky.x);
+  // Abends stehen sie im Gegenlicht: gedämpft und warm, statt grün zu leuchten, während das Land davor schon dämmert
+  vec3 hill = vColor * mix(vec3(1.0), vec3(0.98, 0.56, 0.62), uTimeSky.y * (1.0 - uOvercast)) * mix(vec3(1.0), vec3(0.027, 0.056, 0.13), uTimeSky.x);
   gl_FragColor = vec4(mix(hill, uFog, haze), 1.0);
 }`;
 

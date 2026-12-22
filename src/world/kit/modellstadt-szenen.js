@@ -758,7 +758,7 @@ function stapler(b, hoch) {
   F.box(0, 2.32, -0.52, 1.24, 0.07, 1.5, PAL.darkMetal);
   L.ball(0.4, 2.47, -1.1, 0.1, PAL.orange, { ws: 8, hs: 5 });
   // Lenkrad
-  F.rod([0, 0.95, 0.34], [0, 1.3, 0.1], 0.03, PAL.darkMetal, { seg: 5 });
+  F.rod([0, 0.88, 0.39], [0, 1.3, 0.1], 0.03, PAL.darkMetal, { seg: 5 });
   b.xf([0, 1.32, 0.08], [-0.6, 0, 0], 1, () => F.torus(0, 0, 0, 0.2, 0.028, CITY.ink, { seg: nah ? 14 : 8, tube: 4 }));
   // Räder
   for (const [z, r] of [[0.42, 0.36], [-1.2, 0.3]]) for (const s of [-1, 1]) {
@@ -903,7 +903,7 @@ function buersten(b) {
     for (let j = 0; j < 3; j++) for (let i = 0; i < n; i++) b.at(nx - nw / 2 + ((i + 0.4) / n) * nw, [0.96, 1.68, 2.36][j], j ? -0.92 : -0.6, 0.3 + ((i * 3 + j) % 3) * 0.2, () => buerste(b, 0.95, GUSS[(i + j) % 4], (i + j) % 2 ? CITY.sand : PAL.walnut));
   });
   // Besen und Schrubber stehen draußen im Fass, über der Tür hängt die größte Bürste der Stadt
-  F.lathe(-3.55, 0, 0.75, [[0.42, 0], [0.52, 0.4], [0.45, 0.85]], CITY.woodDark, { seg: nah ? 12 : 7, top: false });
+  F.lathe(-3.55, 0, 0.75, [[0.42, 0], [0.52, 0.4], [0.45, 0.85], [0.41, 0.85], [0.42, 0.77]], CITY.woodDark, { seg: nah ? 12 : 7, top: false });
   F.disc(-3.55, 0.78, 0.75, 0.45, CITY.ink, { up: true, seg: nah ? 12 : 7 });
   for (let i = 0; i < (nah ? 6 : 3); i++) {
     const a = i * 1.05;

@@ -116,6 +116,8 @@ CLOUD_TEX.wrapS = CLOUD_TEX.wrapT = THREE.RepeatWrapping;
 CLOUD_TEX.minFilter = THREE.LinearMipmapLinearFilter;
 CLOUD_TEX.magFilter = THREE.LinearFilter;
 CLOUD_TEX.generateMipmaps = true;
+// Straße und Wasser liegen flach zum Blick: Ohne diese Filterung verwischt ihr Korn schon wenige Meter vor dem Wagen
+CLOUD_TEX.anisotropy = 4;
 CLOUD_TEX.unpackAlignment = 1;
 CLOUD_TEX.needsUpdate = true;
 // uCloudM: Lage (x, z) in der ungebogenen Welt → Kachel (zwei Zeilen einer Matrix) · uCloud: Versatz in Kacheln
@@ -476,13 +478,11 @@ THREE.ShaderChunk.shadowmap_pars_fragment = SHADOW_FILTER + THREE.ShaderChunk.sh
 // (directionalLights[0].color), nimmt cwSunK dazu oder fragt vorher mit cwSunAt() selbst, siehe kit/citycore.js.
 const SUN_AT = '#include <lights_fragment_begin>';
 const SUN_LIGHT = 'getDirectionalLightInfo( directionalLight, directLight );';
-// Bei Pflanzen und matten Ortsflächen passen die beiden Strukturkoordinaten in die
-// zweite Hälfte desselben Vektors. Alle übrigen Materialien behalten die kurze Fassung.
+// Pflanzen und matte Ortsflächen bekommen dazu den Ort der Struktur im Modellraum (vCwOrt, WEICH_BEGIN).
 const SONNEN_UV = /* glsl */ `
-#ifdef CW_WEICH
-varying vec4 vCwSunUv;
-#else
 varying vec2 vCwSunUv;
+#ifdef CW_WEICH
+varying vec3 vCwOrt;
 #endif
 `;
 const SUN_VERT = /* glsl */ `#define CW_SUN
@@ -650,8 +650,8 @@ const WEICH_BEGIN = `
 float cwN = floor( ( cwForm + 500.0 ) / 1000.0 );
 cwWeich = cwN * 0.01;
 #ifdef CW_SUN
-  // Schräge Projektion im Modellraum vor Biegung und Wind. Das Muster haftet am Baum.
-  vCwSunUv.zw = vec2(position.x + 0.69 * position.z, position.y - 0.23 * position.z + 0.17 * position.x) * 0.215;
+  // Ort der Struktur im Modellraum, vor Biegung und Wind: Das Muster haftet am Baum.
+  vCwOrt = position * 0.215;
 #endif
 vCw = vec3( cwWeich, cwForm - 1000.0 * cwN, 1.0 - max( objectNormal.y, 0.0 ) );
 `;
@@ -682,9 +682,16 @@ void RE_Direct_Weich( const in IncidentLight directLight, const in vec3 geometry
 const W_COLOR = '#include <color_fragment>';
 const WEICH_FUSS = /* glsl */ `
 #ifdef CW_SUN
-  float maserung = texture2D(uCloudTex, vCwSunUv.zw).g - 0.5;
+  // Die Struktur liegt von drei Seiten auf der Form, jede Fläche nimmt die Seite, zu der sie wirklich schaut (aus den
+  // Ableitungen, nicht aus den weichen Normalen). Eine einzige schräge Projektion zog Streifen auf Flächen längs zu ihr.
+  vec3 cwA = abs( cross( dFdx( vCwOrt ), dFdy( vCwOrt ) ) );
+  cwA /= max( cwA.x + cwA.y + cwA.z, 1e-20 );
+  cwA *= cwA;
+  cwA *= cwA;
+  float maserung = ( texture2D( uCloudTex, vCwOrt.zy ).g * cwA.x + texture2D( uCloudTex, vCwOrt.xz + 0.37 ).g * cwA.y
+    + texture2D( uCloudTex, vCwOrt.xy + 0.71 ).g * cwA.z ) / ( cwA.x + cwA.y + cwA.z ) - 0.5;
   float blatt = vCw.x * step(1.02 * diffuseColor.r, diffuseColor.g) * step(diffuseColor.b, diffuseColor.g);
-  diffuseColor.rgb *= 1.0 + maserung * (0.245 + blatt * 1.02);
+  diffuseColor.rgb *= 1.0 + maserung * (0.28 + blatt * 1.02);
   diffuseColor.rgb *= vec3(1.0 + blatt * 0.40, 1.0 + blatt * 0.10, 1.0);
 #endif
 if ( vCw.y < 1.0 ) {

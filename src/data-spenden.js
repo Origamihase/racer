@@ -111,6 +111,13 @@ export const SPENDENZWECKE = [
   // 70,45 €
   { t: 'vier Stunden den Mühlstein mit Symbolcharakter rollen', q: 'wiki:30.08.2018_Mallorca' },
   { t: 'vier Stunden Retrogames', q: 'wiki:08.08.2019_Innsbruck' },
+  // --- Das Deppenapostroph (src/data-apostroph.js)
+  // Coburg, ein Zuschauer: „Such nach Schildern mit Deppenapostroph.“
+  { t: 'die Suche nach dem Deppenapostroph', q: '9W-j7EIyuj4?t=8856' },
+  // München: „Angebot aus dem Chat: 10 €, wenn ich Comic Sans finde. Finde ich sehr cool.“
+  { t: 'ein Schild in Comic Sans', q: 'jxYlIGuXPlo?t=4673' },
+  // München, einem Passanten erklärt: „Ich bin so ein Typ, der bei der Qualitätssicherung für Schilder arbeitet.“
+  { t: 'die Qualitätssicherung für Schilder', q: '3NLWznkppoM?t=352' },
   // --- Was Adam sonst noch machen könnte
   // 1,20 €
   { t: '15-mal hocken und „Tschüss, du Betrüger“ rufen', q: 'nDh92KoOLdU?t=5713' },

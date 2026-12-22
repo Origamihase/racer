@@ -465,7 +465,8 @@ function scheune(b) {
     F.box(x, 0.58, z0 + 0.05, 0.16, 3.8, 0.06, ROT, { skip: 'tbk' });
   }
   // innen: heller Boden, Decke mit Balken und Leuchten, Wände in Petrol; abends brennt Licht
-  const [i0, i1, k0, k1] = [x0 + 0.24, x1 - 0.24, z0 - 0.26, z1 + 0.05];
+  // (1 cm vor den Giebelwänden, sonst flimmern sie gegen deren Rückseite)
+  const [i0, i1, k0, k1] = [x0 + 0.25, x1 - 0.25, z0 - 0.26, z1 + 0.05];
   const wand = mix(PAL.petrol, PAL.water, 0.3);
   G.quad([i0, BODEN, z0], [i1, BODEN, z0], [i1, BODEN, k1], [i0, BODEN, k1], mix(PAL.concrete, PAL.stone, 0.75), ABENDS);
   G.rect((i0 + i1) / 2, BODEN, k1, i1 - i0, 5.0, wand, ABENDS);

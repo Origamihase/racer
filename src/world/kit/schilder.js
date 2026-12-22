@@ -46,6 +46,19 @@ function scheibe(c, farbe, x, y, r) {
 // Das kleine Zeichen vor dem Namen, wenn der Eintrag kein eigenes nennt: wie auf dem alten Schild der Ladenart
 const ZEICHEN = { bakery: 'bell', ice: 'cone', kiosk: 'heart', pharmacy: 'cross', bank: 'pig', flowers: 'flower', cafe: 'cup', cinema: 'star', electro: 'plug', books: 'book', travel: 'cloud', toys: 'heart' };
 
+/** Wie die Namen der Läden im Atlas stehen: Name → { x (linker Rand), y (Mitte der Zeile), schrift, px } in Pixeln. */
+const GESETZT = new Map();
+/**
+ * Wo das Zeichen Nummer i im Namen n im Atlas steht: { x, y (Mitte der Zeile), px (Schriftgröße) }, oder null, solange er
+ * nicht gezeichnet ist (das Beweisfoto kringelt den Deppenapostroph ein, main/bild.js). c: irgendeine Leinwand zum Messen.
+ */
+export function zeichenLage(c, n, i) {
+  const g = GESETZT.get(n);
+  if (!g) return null;
+  c.font = g.schrift(g.px);
+  return { x: g.x + c.measureText(n.slice(0, i)).width + c.measureText(n[i]).width / 2, y: g.y, px: g.px };
+}
+
 /**
  * Name eines Ladens mit seinem Zeichen davor, zusammen mittig im Feld [x, y, w, h]. symbole: die einfarbigen Zeichnungen
  * des Atlas (citycore.js ICONS); schreib(text, feld, px) setzt die Schrift, wenn sie besonders aussieht (Neon).
@@ -67,6 +80,7 @@ function name(c, f, [x, y, w, h], symbole, { schrift, farbe = f.fg, max, rand = 
   const feld = [x0 + z + luecke, y, b + 1, h];
   if (schreib) schreib(feld, px);
   else setze(c, f.n, feld, { schrift, farbe, max: px, links: true, rand, randBreite });
+  GESETZT.set(f.n, { x: feld[0], y: y + h / 2, schrift, px });
 }
 
 /** Leuchtschrift Buchstabe für Buchstabe; aus: Nummern der kaputten Buchstaben. */
@@ -297,7 +311,20 @@ export const PLAKAT_ARTEN = {
   },
 };
 
-/** Pappschild eines Fans: von Hand beschrieben, jedes ein wenig schief. */
+/** „So einen hässlichen Stern wie bei komischen Pizza-Flyern“ um den Ursprung malen, r: bis zu den Spitzen. */
+function zacken(c, farbe, r) {
+  c.fillStyle = farbe;
+  c.beginPath();
+  for (let i = 0; i < 28; i++) {
+    const [a, q] = [(i / 28) * TAU, i % 2 ? r * 0.8 : r];
+    if (i) c.lineTo(Math.cos(a) * q * 1.5, Math.sin(a) * q);
+    else c.moveTo(q * 1.5, 0);
+  }
+  c.closePath();
+  c.fill();
+}
+
+/** Pappschild eines Fans: von Hand beschrieben, jedes ein wenig schief. stern: Farbe eines Sterns hinter der Schrift. */
 function pappe(c, [x, y, w, h], f) {
   grund(c, f.bg, [x, y, w, h]);
   const k = hashString(f.t);
@@ -305,6 +332,7 @@ function pappe(c, [x, y, w, h], f) {
   c.save();
   c.translate(x + w / 2, y + h / 2);
   c.rotate((((k >>> 3) % 5) - 2) * 0.012);
+  if (f.stern) zacken(c, f.stern, h / 2 - 3);
   setze(c, f.t, [-w / 2 + 6, -h / 2 + 5, w - 12, h - 10], { schrift: SCHRIFTEN[['comic', 'rund', 'comic'][k % 3]], farbe: f.fg, max: 32, abstand: 1.15 });
   c.restore();
 }
@@ -464,14 +492,15 @@ export function schildReihe(place, gruppe) {
  * Baustein it dort zeigt; für die SkylineTV-LIVE-Stadt null (dort bleibt alles, wie es ist). Derselbe Baustein bekommt
  * immer dasselbe Schild (nah wie fern). film: Plakate am Kino; hinten: Die Häuser der Stadttiefe und die Fans am Ziel
  * zählen vom Ende der Reihe her, denn sie entstehen vor der Häuserzeile, und deren erstes Haus soll das vordere Schild
- * bekommen.
+ * bekommen. haengt: was bisher wo hängt, [{ it, feld, lage: Mitte und Maß im Rahmen des Bausteins (citycore.js
+ * schildLagen) }] – game/schilderjagd.js sucht darin nach dem Deppenapostroph.
  */
 export function schildwahl(place) {
   if (isModellstadt(place)) return null;
   const reihen = new Map();
   const zahl = new Map();
   const gemerkt = new Map();
-  return (it, grundfeld, { film = false, hinten = false } = {}) => {
+  const wahl = (it, grundfeld, { film = false, hinten = false, lage = null } = {}) => {
     const gruppe = schildGruppe(grundfeld, film);
     if (!gemerkt.has(it)) gemerkt.set(it, new Map());
     const meine = gemerkt.get(it);
@@ -481,8 +510,12 @@ export function schildwahl(place) {
       const z = gruppe + (hinten ? ' hinten' : '');
       const n = zahl.get(z) ?? 0;
       zahl.set(z, n + 1);
-      meine.set(grundfeld, reihe[hinten ? reihe.length - 1 - (n % reihe.length) : n % reihe.length]);
+      const feld = reihe[hinten ? reihe.length - 1 - (n % reihe.length) : n % reihe.length];
+      meine.set(grundfeld, feld);
+      wahl.haengt.push({ it, feld, lage });
     }
     return meine.get(grundfeld);
   };
+  wahl.haengt = [];
+  return wahl;
 }

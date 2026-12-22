@@ -253,6 +253,17 @@ const feldBei = (u, v) => RECHTECKE.find(([, [u0, v0, u1, v1]]) => u > u0 - 1e-5
     ok(fans.length === 1 && fans[0].size === 2, `${key}: die Fans am Ziel halten ${fans[0]?.size ?? 0} verschiedene Schilder hoch`);
   }
   ok(schilder > 60, `nur ${schilder} neue Schilder in sechs Orten`);
+  // Jeder Fundort stimmt: In diesem Ort gibt es so einen Laden (oder eine Haltestelle für das Plakat), und das Schild
+  // hängt vorn an der Straße. (Bis zum 22.12.2026 nannte plan/AUFSCHRIFTEN.md bei 25 Läden einen Ort, in dem sie nie
+  // hingen: Berlin hat keinen Kiosk, Köln auch nicht.)
+  const fundorte = [...LAEDEN.map((f, i) => [f, 'laden:' + i]), ...PLAKATE.map((f, i) => [f, 'plakat:' + i])].filter(([f]) => f.ort);
+  ok(fundorte.length >= 40, `nur ${fundorte.length} Schilder mit Fundort`);
+  for (const key of new Set(fundorte.map(([f]) => f.ort))) {
+    const p = places.find((x) => x.key === key);
+    const g = stadt.buildTown(townPlan(stadt, { kind: 'stadt', place: p.i, s0: 0, s1: townLen(p.pop), spotS: townLen(p.pop) * 0.6 }), { lazy: true });
+    while (g.pendingFar > 0) g.step();
+    for (const [f, feld] of fundorte) if (f.ort === key) ok(g.schilder.some((x) => x.feld === feld && !x.it.tiefe), `„${f.n}“ soll in ${key} hängen, dort gibt es aber keinen Platz dafür (${f.an ?? 'Plakat'}): andere Ladenart, oder ort weglassen`);
+  }
   // die Zuckerwatte-Bude ist kein Café
   const { plan } = baue('Elend');
   const bude = stadt.buildTown({ ...plan, items: [{ name: 'snackBooth', x: 14, y: 0.15, z: -30, ry: -Math.PI / 2 }], goal: null });

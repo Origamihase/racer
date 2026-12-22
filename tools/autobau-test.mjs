@@ -4,6 +4,8 @@
 //      Ecken im Budget, Ecken geteilt (Michaels Regel vom 12.12.: keine zwei Ecken am selben Ort mit gleicher Spalte,
 //      gleicher Lage und gleicher Normale), keine doppelten Flächen, links und rechts gleich, Spalten nur aus der
 //      Palette; die Fernform im Umriss der Nahform; die Polizei mit blauem Band und Neonstreifen, sonst keiner.
+//      Man sieht nirgends durch das Blech (Code-Audit 11, R62-L1: Der obere Teil der Radhäuser zeigte nach innen, über
+//      jedem Rad stand eine helle Sichel, unter der Frontscheibe und am Heck der Kästen ein heller Strich).
 //   2. Räder: stehen auf dem Boden (kein Schweben), ragen nicht über die Flanke hinaus, die Lauffläche bleibt unter
 //      der Kante ihres Radlaufs (kein Durchstoßen des Blechs nach oben).
 //      Fahrgestell des Sattelzugs (Testfahrt 17.12.2026: „nur Reifen, aber kein Fahrgestell“), mit Strahlen durch das
@@ -134,6 +136,35 @@ for (const [k, g, grob] of formen) {
   const schild = (i) => spalte(i) === TEIL.schild || spalte(i) === TEIL.schildFeld;
   for (let i = 0; i < P.count; i++) if (!schild(i) && !alle.has(`${Math.round(-P.getX(i) * 1e3)},${Math.round(P.getY(i) * 1e3)},${Math.round(P.getZ(i) * 1e3)}`)) einseitig++;
   ok(einseitig === 0, `${k}: links und rechts gleich (${einseitig} Ecken ohne Gegenstück)`);
+}
+
+// Dicht: Aus zwölf Richtungen und drei Höhen liegt nirgends eine Rückseite vorn, hinter der man durch den Wagen auf die
+// Straße sieht (Anteil an der Fläche des Wagens; die Sicheln über den Rädern waren 0,3 bis 1,1 %).
+const { blick } = await import('./lib/ebenen.mjs');
+const dreiecke = (g) => {
+  const P = g.attributes.position;
+  const farbe = new Float32Array(9).fill(0.5);
+  const v = [0, 1, 2].map(() => new THREE.Vector3());
+  const out = [];
+  for (let t = 0; t < g.index.count; t += 3) {
+    v.forEach((q, k) => q.fromBufferAttribute(P, g.index.array[t + k]));
+    const n = v[1].clone().sub(v[0]).cross(v[2].clone().sub(v[0]));
+    if (n.length() > 1e-9) out.push({ p: v.map((q) => q.toArray()), n: n.normalize().toArray(), c: farbe, g: 0 });
+  }
+  return out;
+};
+for (const [k, g, grob] of formen) {
+  if (grob) continue;
+  const T = dreiecke(g);
+  const weit = k.startsWith('lkw') ? 14 : 6;
+  let offen = { anteil: 0 };
+  for (const y of [0.5, 1.25, 2.6]) for (let grad = 4; grad < 360; grad += 30) {
+    const a = (grad * Math.PI) / 180;
+    const b = blick(T, [Math.sin(a) * weit + 0.013, y + 0.007, Math.cos(a) * weit + 0.017], [0.003, weit / 10, 0.007], 60, 240);
+    const anteil = (100 * b.hohl) / b.flaeche;
+    if (anteil > offen.anteil) offen = { anteil, grad, y };
+  }
+  ok(offen.anteil <= 0.06, `${k}: nirgends sieht man durch das Blech (${offen.anteil.toFixed(2)} % der Fläche${offen.anteil ? `, aus ${offen.grad}° und ${offen.y} m Höhe` : ''})`);
 }
 
 // Umriss: die Fernform füllt denselben Raum wie die Nahform (Länge, Breite, Höhe je bis 3 cm; ohne Spiegel, die

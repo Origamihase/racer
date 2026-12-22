@@ -167,11 +167,14 @@ class Netz {
 }
 
 /**
- * Loft aus Querschnitten (rechte Hälfte): ringe[i] = { u, pts: [[x, y], …] } mit gleich vielen Punkten, Spalte je
- * Feld teil(i, j) (Feld zwischen Querschnitt i, i + 1 und Punkt j, j + 1; null: kein Feld), z(u) die Lage längs,
- * glatt(j) die Glättgruppe der Felder zum Punkt j (harte Kanten zwischen den Gruppen, Netz.glatt).
+ * Loft aus Querschnitten (rechte Hälfte, von der Mitte unten außen herum zur Mitte oben): ringe[i] = { u, pts: [[x, y],
+ * …] } mit gleich vielen Punkten, Spalte je Feld teil(i, j) (Feld zwischen Querschnitt i, i + 1 und Punkt j, j + 1;
+ * null: kein Feld), z(u) die Lage längs, glatt(j) die Glättgruppe der Felder zum Punkt j (harte Kanten zwischen den
+ * Gruppen, Netz.glatt). Außen ergibt sich aus dieser Reihenfolge: quer × längs. (Code-Audit 11, R62-L1: Vorher zeigte ein
+ * Feld von der Mitte des Wagens weg. Der obere Teil des Radhauses liegt darüber und zeigte deshalb ins Blech – über jedem
+ * Rad sah man als helle Sichel durch den Wagen auf die Straße dahinter.)
  */
-function loft(netz, ringe, teil, z, mitte, glatt = () => 0) {
+function loft(netz, ringe, teil, z, glatt = () => 0) {
   for (let i = 0; i < ringe.length - 1; i++) {
     const A = ringe[i];
     const B = ringe[i + 1];
@@ -182,10 +185,11 @@ function loft(netz, ringe, teil, z, mitte, glatt = () => 0) {
       const b = [A.pts[j + 1][0], A.pts[j + 1][1], z(A.u)];
       const c = [B.pts[j + 1][0], B.pts[j + 1][1], z(B.u)];
       const d = [B.pts[j][0], B.pts[j][1], z(B.u)];
-      const mx = (a[0] + b[0] + c[0] + d[0]) / 4;
-      const my = (a[1] + b[1] + c[1] + d[1]) / 4;
+      const quer = [0, 1, 2].map((k) => b[k] - a[k] + c[k] - d[k]);
+      const laengs = [0, 1, 2].map((k) => d[k] - a[k] + c[k] - b[k]);
+      const aussen = [quer[1] * laengs[2] - quer[2] * laengs[1], quer[2] * laengs[0] - quer[0] * laengs[2], quer[0] * laengs[1] - quer[1] * laengs[0]];
       netz.glatt = glatt(j);
-      netz.quad(a, b, c, d, t, [mx, my - mitte, 0]);
+      netz.quad(a, b, c, d, t, aussen);
       netz.glatt = 0;
     }
   }
@@ -407,7 +411,6 @@ function autoNetz(b) {
   const { L, box, sedan, ringe, kab, hood, ws, re, axles, wr, p } = b;
   const z = (u) => u - L / 2;
   const n = new Netz();
-  const mitte = (b.belt + p.cl) / 2;
   const grob = b.grob;
   // Unterboden und Radhaus dunkel, Schweller und Stoßfänger fast schwarz, Kontakt-AO über dem Schweller
   // Glättgruppen (Michaels Runde 2: knackige Flächen statt Schlieren): Unterboden, Schweller, Flanke, Schulter, Haube
@@ -417,8 +420,8 @@ function autoNetz(b) {
   const ringeG = grob ? ringe.map((r) => ({ ...r, pts: GROB_PUNKTE.map((j) => r.pts[j]) })) : ringe;
   // Polizei: blaues Band über die Flanke (vom Kontakt-AO bis zur Schulter), darüber der Neonstreifen auf der Schulter
   const pol = b.polizei ? (j, t) => (j === 4 || j === 5 ? 'polizeiBlau' : j === 6 ? 'polizeiGelb' : t) : (j, t) => t;
-  if (grob) loft(n, ringeG, (i, j) => pol(GROB_PUNKTE[j] === 4 ? 4 : GROB_PUNKTE[j] === 6 ? 6 : -1, GROB_UNTERBAU[j]), z, mitte, (j) => [1, 2, 3, 3, 4, 5][j]);
-  else loft(n, ringe, (i, j) => pol(j, j < 2 ? 'rad' : UNTERBAU[j]), z, mitte, (j) => [1, 1, 2, 2, 3, 3, 4, 5, 5][j]);
+  if (grob) loft(n, ringeG, (i, j) => pol(GROB_PUNKTE[j] === 4 ? 4 : GROB_PUNKTE[j] === 6 ? 6 : -1, GROB_UNTERBAU[j]), z, (j) => [1, 2, 3, 3, 4, 5][j]);
+  else loft(n, ringe, (i, j) => pol(j, j < 2 ? 'rad' : UNTERBAU[j]), z, (j) => [1, 1, 2, 2, 3, 3, 4, 5, 5][j]);
   // Kabine
   const uB = (ws + re) / 2;
   loft(n, kab, (i, j) => {
@@ -443,13 +446,24 @@ function autoNetz(b) {
     }
     if (um < b.hood) return 'lack';
     return j === 1 ? 'glas' : 'glasHell';
-  }, z, b.belt, (j) => [6, 6, 6, 7, 8][j]);
+  }, z, (j) => [6, 6, 6, 7, 8][j]);
   n.beide(() => {
     // Heck der Kabine (Kasten: die ganze Rückwand mit zwei Scheiben; sonst das Stück über dem Deckel)
+    // (das unterste Band taucht in den Deckel ein; beim Kasten läge es in der Ebene der Rückwand des Unterbaus, siehe unten)
     const letzte = kab[kab.length - 1];
-    stirn(n, letzte, z(letzte.u), 1, (j) => (j === 0 ? null : 'lack'));
+    stirn(n, letzte, z(letzte.u), 1, (j) => (j === 0 && (box || grob) ? null : 'lack'));
+    // (vorn die Kante der Kabine über der Haube: offen sah man dort als helle Linie unter der Scheibe durch den Wagen)
+    if (!grob) stirn(n, kab[0], z(kab[0].u), -1, () => 'lack');
     if (box) {
       feld(n, 0.08, b.breit(L) - 0.25, b.belt + 0.15, b.H - 0.35, z(L) + 0.004, 1, 'glas', 1);
+      // (zwischen dem Unterbau, der zur Mitte hin steigt, und dem untersten Band der Rückwand ein Keil: Dort sah man als
+      // helle Linie durch den Wagen. In der Fernform ist er auf 200 m schmaler als ein Bildpunkt)
+      if (!grob) {
+        const [, , , , , , , [x7, y7], [x8, y8], [x9, y9]] = ringe[ringe.length - 1].pts;
+        const [xk, yk] = letzte.pts[1];
+        const xm = x8 + ((x9 - x8) * (yk - y8)) / (y9 - y8);
+        for (const s of [1, -1]) n.quad([s * x7, y7, z(L)], [s * x8, y8, z(L)], [s * xm, yk, z(L)], [s * xk, yk, z(L)], 'lack', [0, 0, 1]);
+      }
     }
     // Front und Heck des Unterbaus: Bänder (Stoßfänger, Lufteinlass, Leuchtenband)
     if (grob) {
@@ -635,7 +649,7 @@ function lkwBau(L, raeder, grob) {
     if (j < 2) return 'lippe';
     if (j === 3 && um > 0.3 && um < 1.3) return 'glas';
     return 'lack';
-  }, z, 2.4);
+  }, z);
   n.beide(() => {
     const f = ringe[0];
     stirn(n, f, z(0), -1, (j) => (j < 2 ? 'lippe' : 'lack'));

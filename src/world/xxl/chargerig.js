@@ -62,7 +62,7 @@ export function buildChargeRig() {
     for (let j = 0; j < AROUND; j++) {
       const a = i * (AROUND + 1) + j;
       const b = a + AROUND + 1;
-      idx.push(a, b, a + 1, a + 1, b, b + 1);
+      idx.push(a, a + 1, b, a + 1, b + 1, b); // nach außen (sweep dreht von N nach T × N)
     }
   }
   const geo = new THREE.BufferGeometry();

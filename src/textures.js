@@ -104,16 +104,16 @@ export function asphaltBase(ctx, W, H, k = 1) {
     for (let x = 0; x < W; x++) {
       const i = (y * W + x) * 4;
       const ton = grund(x, y);
-      const n = ton * 4 + fleck(x, y) * 5 + splitt(x, y) * 9 + (rnd() - 0.5) * 6;
-      d[i] = 96 + n + ton * 1.8;
-      d[i + 1] = 93 + n;
+      const n = ton * 4 + fleck(x, y) * 2.5 + splitt(x, y) * 3 + (rnd() - 0.5) * 5;
+      d[i] = 95 + n + ton * 1.8;
+      d[i + 1] = 94 + n;
       d[i + 2] = 91 + n - ton * 1.4;
       d[i + 3] = 255;
     }
   }
   ctx.putImageData(bild, 0, 0);
-  noiseSpeckle(ctx, W, H, Math.round(4400 * k), 'rgba(217,200,170,0.22)', 13);
-  noiseSpeckle(ctx, W, H, Math.round(3500 * k), 'rgba(46,45,46,0.26)', 14);
+  noiseSpeckle(ctx, W, H, Math.round(4400 * k), 'rgba(217,200,170,0.12)', 13);
+  noiseSpeckle(ctx, W, H, Math.round(3500 * k), 'rgba(46,45,46,0.2)', 14);
 }
 
 export function roadTexture() {

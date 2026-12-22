@@ -9,18 +9,26 @@
 //   3. Bild: Himmel aus, Löschfarbe Magenta, ohne Tonemapper (dann ist jedes Loch in der Welt magenta). Ohne
 //      Fangboden zeigt die Ansicht vom Moselufer den Keil, mit ihm ist er (fast) weg; und in jeder Ansicht ändert der
 //      Fangboden nur Bildpunkte, die ohne ihn ein Loch waren – nie die Welt.
+//   4. Ufer: Wo der Boden für einen Fluss ein Loch hat (ground.js HOLE_FRAG), sieht man darin Wasser und Böschung, nie
+//      den Himmel. Die Drohnensicht wird vor Magenta und vor Grün aufgenommen: Wo sich die Bilder unterscheiden, ist
+//      Himmel. Kein Bildpunkt darf das nur wegen des Lochs sein (ohne Loch deckt der Boden ihn zu). An der Mosel lief
+//      bis zum 22.12.2026 am fernen Ufer eine Reihe heller Striche durch die Wiese.
 //
 //   npm run fangboden                       (braucht docs/game.js: npm run build)
-//   npm run fangboden -- --bilder ORDNER    legt die Bilder ab (ohne | mit Fangboden)
+//   npm run fangboden -- --bilder ORDNER    legt die Bilder ab (ohne | mit Fangboden; Ufer: mit | ohne Loch | Himmel im Loch)
+//   npm run fangboden -- --docs ORDNER      ein anderer gebauter Stand (für die Gegenprobe)
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PNG } from 'pngjs';
-import { oeffne, alsPng, nebeneinander } from './lib/spielseite.mjs';
+import { oeffne, alsPng, nebeneinander, DOCS } from './lib/spielseite.mjs';
 import { curveTable } from '../src/curve.js';
 import { fangBake, FANG } from '../src/world/xxl/fangboden.js';
 
-const i = process.argv.indexOf('--bilder');
-const BILDER = i > 0 ? process.argv[i + 1] : null;
+const wert = (name, sonst) => {
+  const i = process.argv.indexOf(name);
+  return i > 0 ? process.argv[i + 1] : sonst;
+};
+const BILDER = wert('--bilder', null);
 if (BILDER) mkdirSync(BILDER, { recursive: true });
 
 let fails = 0;
@@ -50,7 +58,72 @@ const HALTE = [
 // eng: Radius bis 170 m
 const ENG = 1 / 170;
 
-const s = await oeffne({ keim: 23, breite: 640, hoehe: 360 });
+/** Größter Unterschied zweier Bilder im Bildpunkt k (0 … 255). */
+const abstand = (a, b, k) => Math.max(Math.abs(a[k] - b[k]), Math.abs(a[k + 1] - b[k + 1]), Math.abs(a[k + 2] - b[k + 2]));
+
+const s = await oeffne({ keim: 23, breite: 640, hoehe: 360, docs: wert('--docs', DOCS) });
+/**
+ * Ein Bild ohne Himmel, stattdessen die Löschfarbe farbe. cam: [Kamera, Ziel, Blickwinkel], sonst die Kamera des Spiels.
+ * fang: mit Fangboden, loch: mit den Löchern des Bodens für die Flüsse.
+ */
+const aufnahme = async ({ cam = null, fang = true, loch = true, farbe = 0xff00ff }) => {
+  const url = await s.ev(([cam, fang, loch, farbe]) => {
+    const M = __MA;
+    const c = M.camera;
+    const sky = M.sky;
+    M.welt.fang.group.visible = fang;
+    if (cam) {
+      const [p, l, fov] = cam;
+      c.position.set(p[0], p[1], p[2]);
+      c.fov = fov;
+      if (c.view) c.view.enabled = false;
+      c.updateProjectionMatrix();
+      c.lookAt(l[0], l[1], l[2]);
+      c.updateMatrixWorld(true);
+      sky.root.position.set(c.position.x, 0, c.position.z);
+      sky.dome.position.y = c.position.y;
+      sky.placeShadow(c, M.game.player.s);
+      sky.far.place(c, sky.sunDir, sky.farU, sky.farV, sky.farUp, sky.farOff);
+    }
+    const r = M.renderer;
+    const cc = new M.THREE.Color();
+    r.getClearColor(cc);
+    const ca = r.getClearAlpha();
+    // ohne Tonemapper: AgX entsättigt das reine Magenta der Löschfarbe, dann wäre kein Loch mehr als solches zu
+    // erkennen. Die Welt zeichnet ohnehin in ein Ziel ohne Tonemapping; roh wird nur der letzte Schritt.
+    const tm = r.toneMapping;
+    r.toneMapping = M.THREE.NoToneMapping;
+    const sv = sky.root.visible;
+    // (Verkehr fährt in zwei Läufen nicht gleich: aus)
+    const traffic = [];
+    M.scene.traverse((o) => {
+      if (o.name === 'Traffic' || o.name === 'Gegenverkehr') traffic.push([o, o.visible]);
+    });
+    for (const [o] of traffic) o.visible = false;
+    sky.root.visible = false;
+    r.setClearColor(farbe, 1);
+    const B = M.welt.fang.ground.uHoleB.value;
+    const breit = B.map((v) => v.x);
+    if (!loch) for (const v of B) v.x = 0;
+    let url;
+    try {
+      M.redraw();
+      M.redraw();
+      url = r.domElement.toDataURL('image/png');
+    } finally {
+      r.toneMapping = tm;
+      sky.root.visible = sv;
+      r.setClearColor(cc, ca);
+      for (const [o, v] of traffic) o.visible = v;
+      B.forEach((v, k) => (v.x = breit[k]));
+      M.welt.fang.group.visible = true;
+    }
+    return url;
+  }, [cam, fang, loch, farbe]);
+  return PNG.sync.read(Buffer.from(url.slice(url.indexOf(',') + 1), 'base64'));
+};
+let ufer = 0; // Halte, an denen man in ein Loch des Bodens schaut
+
 try {
   await s.ev(() => {
     __MA.rain(0);
@@ -188,6 +261,30 @@ try {
       ok(high <= M * M * 0.01, `${H.name}: ${high} von ${M * M} Punkten des Netzes mehr als 0,1 m anders auf GPU und CPU`);
       console.log(`${H.name}: Tafel GPU gegen CPU – Urbild anders ${has}, Falte/nass anders ${flags} von ${cells} Feldern, Netz anders ${high} von ${M * M}`);
     }
+    // 4. Ufer (vor den Ansichten: Sie verstellen die Kamera)
+    if (await s.ev(() => __MA.welt.fang.ground.uHoleB.value.some((v) => v.x > 0))) {
+      const GRUEN = 0x00ff00;
+      const [mit, mitG] = [await aufnahme({}), await aufnahme({ farbe: GRUEN })];
+      const [zu, zuG] = [await aufnahme({ loch: false }), await aufnahme({ loch: false, farbe: GRUEN })];
+      const gefunden = Buffer.alloc(mit.data.length, 255);
+      const zeile = mit.width * 4;
+      // Himmel auch ohne Loch: am Horizont und zwischen den Bäumen
+      const echt = (k) => k < 0 || abstand(zu.data, zuG.data, k) > 8;
+      let fluss = 0;
+      let himmel = 0;
+      for (let k = 0; k < mit.data.length; k += 4) {
+        if (abstand(mit.data, zu.data, k) > 2) fluss++;
+        // (die Zeile am Horizont selbst zählt nicht: Dort teilen sich Himmel und Ebene den Bildpunkt)
+        if (abstand(mit.data, mitG.data, k) > 8 && !echt(k) && !echt(k - zeile)) {
+          himmel++;
+          gefunden.fill(0, k, k + 3);
+        }
+      }
+      if (fluss > mit.width * mit.height * 0.01) ufer++;
+      if (BILDER) writeFileSync(join(BILDER, `${H.name}-Ufer`.replace(/[ .]/g, '_') + '.png'), alsPng(nebeneinander([mit.data, zu.data, gefunden].map((data) => ({ w: mit.width, h: mit.height, data })))));
+      ok(!himmel, `${H.name}: durch das Loch des Flusses im Boden scheint an ${himmel} Bildpunkten der Himmel`);
+      console.log(`${H.name}, Ufer: Loch im Boden ${fluss} Bildpunkte, davon Himmel ${himmel}`);
+    }
     // 3. Bild
     for (const [name, V] of Object.entries(H.views)) {
       // Blick vom Mittelpunkt einer Kurve flach nach außen (inner: [s der Kurve, Höhe über der höchsten Straße, Winkel])
@@ -212,57 +309,8 @@ try {
           for (let d = b.d0 - 300; d <= b.d1 + 300; d += 10) y = Math.max(y, __MA.course.at(d).y);
           return [[C[0], y + h, C[1]], [C[0] + 200 * Math.cos(ang), y - 3, C[1] + 200 * Math.sin(ang)], 60];
         }, V.inner));
-      const shot = (on) =>
-        s.ev(([cam, on]) => {
-          const M = __MA;
-          const c = M.camera;
-          const sky = M.sky;
-          M.welt.fang.group.visible = on;
-          const [p, l, fov] = cam;
-          c.position.set(p[0], p[1], p[2]);
-          c.fov = fov;
-          if (c.view) c.view.enabled = false;
-          c.updateProjectionMatrix();
-          c.lookAt(l[0], l[1], l[2]);
-          c.updateMatrixWorld(true);
-          sky.root.position.set(c.position.x, 0, c.position.z);
-          sky.dome.position.y = c.position.y;
-          sky.placeShadow(c, M.game.player.s);
-          sky.far.place(c, sky.sunDir, sky.farU, sky.farV, sky.farUp, sky.farOff);
-          const r = M.renderer;
-          const cc = new M.THREE.Color();
-          r.getClearColor(cc);
-          const ca = r.getClearAlpha();
-          // ohne Tonemapper: AgX entsättigt das reine Magenta der Löschfarbe, dann wäre kein Loch mehr als solches zu
-          // erkennen. Die Welt zeichnet ohnehin in ein Ziel ohne Tonemapping; roh wird nur der letzte Schritt.
-          const tm = r.toneMapping;
-          r.toneMapping = M.THREE.NoToneMapping;
-          const sv = sky.root.visible;
-          // (Verkehr fährt in zwei Läufen nicht gleich: aus)
-          const traffic = [];
-          M.scene.traverse((o) => {
-            if (o.name === 'Traffic' || o.name === 'Gegenverkehr') traffic.push([o, o.visible]);
-          });
-          for (const [o] of traffic) o.visible = false;
-          sky.root.visible = false;
-          r.setClearColor(0xff00ff, 1);
-          let url;
-          try {
-            M.redraw();
-            M.redraw();
-            url = r.domElement.toDataURL('image/png');
-          } finally {
-            r.toneMapping = tm;
-            sky.root.visible = sv;
-            r.setClearColor(cc, ca);
-            for (const [o, v] of traffic) o.visible = v;
-            M.welt.fang.group.visible = true;
-          }
-          return url;
-        }, [cam, on]);
-      const read = (url) => PNG.sync.read(Buffer.from(url.slice(url.indexOf(',') + 1), 'base64'));
-      const off = read(await shot(false));
-      const on = read(await shot(true));
+      const off = await aufnahme({ cam, fang: false });
+      const on = await aufnahme({ cam });
       await s.ev(() => {
         __MA.camHook = null;
         __MA.redraw();
@@ -297,8 +345,7 @@ try {
       let world = 0;
       let changed = 0;
       for (let k = 0; k < W * H2 * 4; k += 4) {
-        const diff = Math.max(Math.abs(off.data[k] - on.data[k]), Math.abs(off.data[k + 1] - on.data[k + 1]), Math.abs(off.data[k + 2] - on.data[k + 2]));
-        if (diff > 2) {
+        if (abstand(off.data, on.data, k) > 2) {
           changed++;
           if (!tint(off.data, k)) world++;
         }
@@ -315,6 +362,7 @@ try {
       console.log(`${H.name}, ${name}: Loch ohne Fangboden ${voidOff}, mit ${voidOn} Bildpunkten · geändert ${changed}, davon Welt ${world}`);
     }
   }
+  ok(ufer > 0, 'kein Halt, an dem man in das Loch eines Flusses schaut (die Probe prüft die Ufer nicht)');
   // 1. unterwegs kein neues Programm für den Fangboden
   const progs = await s.ev(() => {
     const F = __MA.welt.fang;

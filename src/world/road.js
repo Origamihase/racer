@@ -19,6 +19,26 @@ export function wetAsphalt(m, w) {
   m.color.setScalar(1 - w * 0.42);
   m.envMapIntensity = ASPHALT.envMapIntensity + w * 1.2;
 }
+/**
+ * Korn des Asphalts aus der Nähe: zwei Lagen der Struktur der Oberflächen (curve.js uCloudTex, grüner Kanal), nu × nv
+ * mal je Kachel der eigenen Textur (ganze Zahlen, sonst gäbe es an ihrem Rand eine Naht), rund 1,4 m groß, und der
+ * Splitt viermal so fein und gedreht. Die Kachel des Asphalts selbst hat nur 27 Punkte je Meter: Vor dem Wagen lagen
+ * darin weiche Flecken. In der Ferne mitteln die Mip-Stufen das Korn weg. Auf der Markierung (hell) bleibt ein Drittel.
+ */
+export function asphaltKorn(m, nu, nv = nu) {
+  const base = m.onBeforeCompile;
+  const key = m.customProgramCacheKey;
+  // eigener Schlüssel: Sonst teilte sich der Asphalt sein Programm mit jeder anderen glatten Fläche mit Bild (W.std)
+  m.customProgramCacheKey = () => `${key.call(m)}|korn${nu}x${nv}`;
+  m.onBeforeCompile = (sh, renderer) => {
+    base(sh, renderer);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', /* glsl */ `#include <color_fragment>
+  vec2 kornUv = vMapUv * vec2( ${nu.toFixed(1)}, ${nv.toFixed(1)} );
+  float korn = 0.7 * texture2D( uCloudTex, kornUv ).g + 1.5 * texture2D( uCloudTex, kornUv.yx * 4.0 + 0.3 ).g - 1.1;
+  diffuseColor.rgb *= 1.0 + korn * mix( 0.42, 0.14, smoothstep( 0.25, 0.5, diffuseColor.g ) );`);
+  };
+  return m;
+}
 // Schutzplanke (Autobahn und XXL-Straßen, roadkit.js): lackiert (Materialklassen, curve.js KLASSE). Mit Metall 0,75
 // spiegelte sie die Umgebung und lief je nach Blickwinkel dunkel an. Nässe w macht sie glatter; trocken gilt wieder
 // die Rauheit der Klasse (setWet läuft jedes Bild und darf die Grenze der Klasse nicht überschreiben).
@@ -335,7 +355,7 @@ export class Road {
     this.delin = delin;
     this.group.add(delin);
     this.zoneU = { uXxlJ: { value: new THREE.Vector4(1e6, 0, 1e6, 0) }, uXxlClip: { value: new THREE.Vector2(-1e6, 1e6) }, uXxlBr: { value: Array.from({ length: BR_SLOTS / 2 }, () => new THREE.Vector4(1e6, 1e6, 1e6, 1e6)) }, uXxlG: { value: Array.from({ length: GAP_SLOTS / 2 }, () => new THREE.Vector4(1e6, 1e6, 1e6, 1e6)) } };
-    zonePatch(this.roadMat, 'road', this.zoneU, opts.zone);
+    zonePatch(asphaltKorn(this.roadMat, 14, 26), 'road', this.zoneU, opts.zone);
     zonePatch(this.grassMat, 'verge', this.zoneU, opts.zone && { ...opts.zone, verge: opts.verge });
     for (const m of [this.railMat, postMat, whiteMat, blackMat, reflMat]) zonePatch(m, 'rail', this.zoneU, opts.zone);
     this.posts.customDepthMaterial = zoneDepth(this.zoneU, opts.zone);

@@ -462,7 +462,9 @@ defs.fountainPilz = {
     });
     if (near) {
       for (const [x, z, ry] of [[-3.35, 1.95, 0.5], [3.4, 1.7, -0.5]]) bench(b, x, 0.08, z, ry + Math.PI, { w: 1.5 });
-      pigeon(b, Math.sin(2.0) * (R - 0.15), by + 0.52, Math.cos(2.0) * (R - 0.15), 0.4);
+      // (das Becken ist sechseckig: Mitten auf einer Seite liegt der Rand bei R · cos 30°, nicht bei R)
+      const rand = R * Math.cos(Math.PI / 6) - 0.15;
+      pigeon(b, Math.sin(2.0) * rand, by + 0.52, Math.cos(2.0) * rand, 0.4);
       pigeon(b, Math.sin(-2.2) * (R + 0.5), 0.08, Math.cos(-2.2) * (R + 0.5), 1.4, 0xb8bec6);
     }
     return { w: 8.4, d: 8.4, h: wy + 2.15, r: 4.2, title: 'Pilzbrunnen', size: 'stadt', water: wy, cam: { pos: [1.2, 1.2, 5.2], look: [0, 1.4, 0] } };
@@ -880,7 +882,7 @@ defs.fountainBamboo = {
     F.rbox(lx, 0.82, lz, 0.46, 0.1, 0.46, 0.04, stone, { seg: 2 });
     F.rbox(lx, 0.92, lz, 0.32, 0.32, 0.32, 0.03, stone, { seg: 2 });
     for (const k of [0, 1]) b.at(lx, 0.98, lz, k * Math.PI, () => F.box(0, 0, 0.162, 0.16, 0.18, 0.006, 0xffe2a0));
-    F.lathe(lx, 1.24, lz, [[0.42, 0], [0.4, 0.06], [0.16, 0.2], [0.06, 0.26]], mix(stone, CITY.ink, 0.1), { seg: 6, facet: true, ks: [0.8, 0.9, 1.05, 1.1] });
+    F.lathe(lx, 1.24, lz, [[0.42, 0], [0.4, 0.06], [0.16, 0.2], [0.06, 0.26]], mix(stone, CITY.ink, 0.1), { seg: 6, facet: true, ks: [0.8, 0.9, 1.05, 1.1], bottom: true });
     F.ball(lx, 1.55, lz, 0.07, stone, { ws: 8, hs: 5, sy: 1.3 });
     // roter Ahorn
     const mx = 1.45;

@@ -8,6 +8,7 @@ import { PAL, CITY, mix, makeKit, textMaterial, textPanel, fitFont, FONT, compos
 import { bench, tub, ballTree, polster, aufKrone, spruce, lantern, blossom, flowerBed, bike, baumStamm, astZiele } from './parts.js';
 import { PAVES } from './steckbrief.js';
 import { frei } from './stil.js';
+import { weihnachtsmarkt } from './weihnachtsmarkt.js';
 import { CAR_TYPES } from '../../models/vehicles.js';
 import { ohneWurf } from '../../util.js';
 import { parkNetze } from '../../models/autobau.js';
@@ -247,7 +248,7 @@ const prop = (name, kind, make, o = {}) => {
     });
     return info;
   } : make;
-  defs[name] = { kind, far: o.far ?? true, fade: o.fade ?? 1.2, low: o.low ?? 0.82, tints: o.tints, make: m };
+  defs[name] = { kind, far: o.far ?? true, fade: o.fade ?? 1.2, low: o.low ?? 0.82, tints: o.tints, make: m, extras: o.extras };
 };
 
 // --- Boden: Gehweg- und Platzkacheln (8 m), lückenlos aneinanderzulegen ------------------------------------------
@@ -603,12 +604,15 @@ defs.countdownAmpel.extras = (kit) => {
 };
 
 // --- Haltestelle, Litfaßsäule ------------------------------------------------------------------------------------
+// Der Mast (Ø 10 cm) läuft innen durch die Kästen. Die Schrift sitzt beidseitig 5 mm vor dem Rahmen.
+const KASTENTIEFE = 0.12;
+const SCHILD_Z = KASTENTIEFE / 2 + 0.005;
 prop('busStop', 'stop', (b) => {
   const { F, G } = b;
   post(b, 0, 0, 2.95, 0.05, POLE);
   // Schild beidseitig, Fahrplankasten
-  for (const s of [0, Math.PI]) b.at(0, 0, 0, s, () => G.sign(0, 2.3, 0.035, 0.6, 'y:bus'));
-  F.rbox(0, 2.28, 0, 0.66, 0.64, 0.06, 0.06, PAL.frame, { seg: 3, prof: [[0, 0], [0, 0.64]] });
+  for (const s of [0, Math.PI]) b.at(0, 0, 0, s, () => G.sign(0, 2.3, SCHILD_Z, 0.6, 'y:bus'));
+  F.rbox(0, 2.28, 0, 0.66, 0.64, KASTENTIEFE, 0.03, PAL.frame, { seg: 3, prof: [[0, 0], [0, 0.64]] });
   F.rbox(0, 1.15, 0.06, 0.42, 0.56, 0.06, 0.03, PAL.signYellow, { seg: 2, prof: [[0, 0], [0, 0.56]] });
   G.rect(0, 1.2, 0.092, 0.34, 0.46, PAL.frame);
   if (b.lod === 0) for (let i = 0; i < 5; i++) G.rect(0, 1.28 + i * 0.08, 0.094, 0.26, 0.025, CITY.ink, { k: 0.9 });
@@ -649,11 +653,11 @@ prop('tramStop', 'stop', (b) => {
   }
   // Haltestellenmast mit „H“ und dem Wort „Tram“ darunter (beidseitig), Fahrplan
   post(b, -w / 2 - 0.55, 0.45, 3.05, 0.05, POLE);
-  F.rbox(-w / 2 - 0.55, 2.36, 0.45, 0.66, 0.64, 0.06, 0.06, PAL.frame, { seg: 2, prof: [[0, 0], [0, 0.64]] });
-  F.rbox(-w / 2 - 0.55, 1.86, 0.45, 0.5, 0.46, 0.06, 0.05, PAL.frame, { seg: 2, prof: [[0, 0], [0, 0.46]] });
+  F.rbox(-w / 2 - 0.55, 2.36, 0.45, 0.66, 0.64, KASTENTIEFE, 0.03, PAL.frame, { seg: 2, prof: [[0, 0], [0, 0.64]] });
+  F.rbox(-w / 2 - 0.55, 1.86, 0.45, 0.5, 0.46, KASTENTIEFE, 0.03, PAL.frame, { seg: 2, prof: [[0, 0], [0, 0.46]] });
   for (const s of [0, Math.PI]) b.at(-w / 2 - 0.55, 0, 0.45, s, () => {
-    G.sign(0, 2.41, 0.035, 0.55, 'y:bus');
-    G.sign(0, 1.9, 0.035, 0.4, 'y:tram');
+    G.sign(0, 2.41, SCHILD_Z, 0.55, 'y:bus');
+    G.sign(0, 1.9, SCHILD_Z, 0.4, 'y:tram');
   });
   F.rbox(-w / 2 - 0.55, 1.15, 0.51, 0.4, 0.55, 0.06, 0.03, 0x2f8f4e, { seg: 2, prof: [[0, 0], [0, 0.55]] });
   G.rect(-w / 2 - 0.55, 1.2, 0.545, 0.32, 0.44, PAL.frame);
@@ -677,9 +681,10 @@ prop('adColumn', 'stop', (b) => {
   const keys = ['p:fest', 'p:live', 'p:floh'];
   const y0 = 0.62;
   const y1 = 2.82;
+  // Erst ab fünf Abschnitten bleibt auch die Mitte jeder Sehne vor der Säule.
+  const n = near ? 8 : 5;
   for (let k = 0; k < 3; k++) {
     const [u0, v0, u1, v1] = atlasUV(keys[k]);
-    const n = near ? 8 : 3;
     const P = [];
     const N = [];
     const UV = [];
@@ -717,8 +722,10 @@ prop('benchPark', 'seat', (b) => {
     F.rod([s * (w / 2 - 0.15), 0, 0.22], [s * (w / 2 - 0.15), 0.42, 0.12], 0.035, GREEN_IRON, { seg: 6 });
     F.rod([s * (w / 2 - 0.15), 0, -0.22], [s * (w / 2 - 0.15), 0.42, -0.14], 0.035, GREEN_IRON, { seg: 6 });
     F.rod([s * (w / 2 - 0.15), 0.42, 0.18], [s * (w / 2 - 0.15), 0.42, -0.22], 0.03, GREEN_IRON, { seg: 6 });
-    F.rod([s * (w / 2 - 0.15), 0.42, -0.2], [s * (w / 2 - 0.15), 0.86, -0.32], 0.03, GREEN_IRON, { seg: 6 });
-    F.rod([s * (w / 2 - 0.15), 0.62, 0.18], [s * (w / 2 - 0.15), 0.62, 0.02], 0.025, GREEN_IRON, { seg: 6 });
+    F.rod([s * (w / 2 - 0.15), 0.42, -0.2], [s * (w / 2 - 0.15), 0.86, -0.32], 0.03, GREEN_IRON, { seg: 6, caps: true });
+    // Armlehne von der Rückenstrebe zur Stütze über dem Vorderbein (bis zum 22.12.2026 hing dort ein Stück von 16 cm frei)
+    F.rod([s * (w / 2 - 0.15), 0.42, 0.13], [s * (w / 2 - 0.15), 0.63, 0.18], 0.025, GREEN_IRON, { seg: 6 });
+    F.rod([s * (w / 2 - 0.15), 0.63, 0.18], [s * (w / 2 - 0.15), 0.63, -0.257], 0.025, GREEN_IRON, { seg: 6 });
     F.ball(s * (w / 2 - 0.15), 0.64, 0.18, 0.04, GREEN_IRON, { ws: 6, hs: 4 });
   }
   for (let i = 0; i < 4; i++) F.rbox(0, 0.42, 0.14 - i * 0.1, w, 0.04, 0.085, 0.02, CITY.wood, { seg: 2, k: 1 - (i % 2) * 0.05 });
@@ -880,7 +887,9 @@ function streetTree(b, crown, tall) {
   // Gitterstäbe neben der Baumscheibe (nicht durch den Stamm), Schutzbügel 7 cm dick
   if (near) for (const x of [-0.6, 0.6]) G.box(x, 0.06, 0, 0.05, 0.004, 1.4, mix(IRON, 0x000000, 0.3), { skip: 'b' });
   F.disc(0, 0.062, 0, 0.3, PAL.earth, { up: true, seg: 8 });
-  if (near) for (const s of [-1, 1]) b.xf([0, 0, s * 0.62], [Math.PI / 2, 0, Math.PI / 2], 1, () => F.torus(0, 0, 0, 0.45, 0.035, POLE, { seg: 6, tube: 4, a0: 0, a1: Math.PI }));
+  // (die Bügel stehen quer vor und hinter dem Stamm, beide Enden im Boden. Bis zum 22.12.2026 lagen sie um 90° gekippt:
+  // ein Ende unter der Straße, das andere offen in der Luft – Code-Audit 11, R62-L4)
+  if (near) for (const s of [-1, 1]) b.xf([0, 0, s * 0.62], [0, Math.PI / 2, Math.PI / 2], 1, () => F.torus(0, 0, 0, 0.45, 0.035, POLE, { seg: 6, tube: 4, a0: 0, a1: Math.PI }));
   if (tall) {
     // Säulenbaum: schlanke, hohe Krone aus vier gegeneinander versetzten Polstern, der Stamm läuft bis hinein
     baumStamm(b, 0, 0, 0, 4.4, { r: 0.13, schwung: [0.06, 0.04] });
@@ -1052,7 +1061,7 @@ function stall(b, goods) {
   const near = b.lod === 0;
   const w = 3.0;
   const d = 2.0;
-  for (const [x, z] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) F.cyl((x * w) / 2 - x * 0.08, 0, (z * d) / 2 - z * 0.08, 0.04, 0.04, 2.35, CITY.woodDark, { seg: 6 });
+  for (const [x, z] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) F.cyl((x * w) / 2 - x * 0.08, 0, (z * d) / 2 - z * 0.08, 0.04, 0.04, 2.44, CITY.woodDark, { seg: 6 });
   F.rbox(0, 0.78, 0.2, w - 0.1, 0.08, d * 0.62, 0.04, CITY.wood, { seg: 2 });
   F.rbox(0, 0, 0.2, w - 0.2, 0.78, d * 0.6, 0.04, mix(CITY.wood, 0xffffff, 0.15), { seg: 2, prof: [[0, 0], [0, 0.78]], top: false, ks: [0.8, 1] });
   // Satteldach aus Stoff, Streifen quer, Volant vorn (von beiden Seiten: von hinten sieht man seine Innenseite)
@@ -1117,7 +1126,7 @@ prop('cafeSet', 'market', (b) => {
   const near = b.lod === 0;
   // Sonnenschirm (Instanzfarbe), runder Tisch, zwei Stühle
   F.cyl(0, 0, 0, 0.22, 0.22, 0.06, IRON, { seg: 10 });
-  F.cyl(0, 0.06, 0, 0.03, 0.03, 2.25, PAL.frame, { seg: 6 });
+  F.cyl(0, 0.06, 0, 0.03, 0.03, 2.44, PAL.frame, { seg: 6 });
   const n = near ? 8 : 6;
   for (let i = 0; i < n; i++) {
     const a = (i / n) * TAU;
@@ -1146,67 +1155,8 @@ prop('cafeSet', 'market', (b) => {
   return { w: 2.9, d: 2.9, h: 2.55, r: 1.45 };
 }, { tints: [PAL.awning[0], PAL.awning[1], PAL.awning[2], PAL.awning[3]] });
 
-// --- Weihnachtsmarkt -----------------------------------------------------------------------------------------------
-prop('xmasHut', 'market', (b) => {
-  const { F, G, L } = b;
-  const near = b.lod === 0;
-  const w = 3.2;
-  const d = 2.4;
-  const h = 2.3;
-  F.rbox(0, 0, -d / 2, w, h, d, 0.08, CITY.wood, { seg: 2, prof: [[0, 0], [0, h]], top: false, ks: [0.86, 1] });
-  if (near) for (let y = 0.3; y < h; y += 0.3) G.rect(0, y, 0.004, w - 0.16, 0.025, CITY.woodDark, { k: 0.9 });
-  // Satteldach mit „Schnee“ und Lichterkette
-  b.at(0, 0, -d / 2, Math.PI / 2, () => F.extrude([[-d / 2, h], [d / 2, h], [0, h + 1.0]], -w / 2 + 0.01, w / 2 - 0.01, CITY.wood, { sides: false }));
-  b.gable(0, h, -d / 2, w, d, 1.0, CITY.woodDark, { axis: 'x', oe: 0.5, og: 0.25, t: 0.14 });
-  b.gable(0, h + 0.1, -d / 2, w, d, 1.0, PAL.frame, { axis: 'x', oe: 0.42, og: 0.27, t: 0.06, ridge: false });
-  // offene Verkaufsklappe, Tresen, Ware
-  F.rbox(0, 0.95, 0.12, w - 0.5, 0.08, 0.36, 0.04, CITY.woodDark, { seg: 2 });
-  G.rect(0, 1.0, 0.004, w - 0.6, 1.0, mix(CITY.ink, 0x8a5a3c, 0.35));
-  b.xf([0, 2.05, 0.05], [-1.0, 0, 0], 1, () => F.box(0, 0, 0, w - 0.5, 0.05, 1.1, CITY.wood));
-  if (near) {
-    for (let i = 0; i < 9; i++) L.ball(-1.5 + i * 0.375, h + 0.32 - Math.sin((i / 8) * Math.PI) * 0.12, 0.62, 0.045, [LIT.warm, LIT.red, LIT.warm][i % 3], { ws: 5, hs: 3, flat: true });
-    for (let i = 0; i < 5; i++) F.lathe(-1.0 + i * 0.5, 1.03, 0.15, [[0.08, 0], [0.09, 0.14], [0.06, 0.15]], [PAL.red, PAL.frame, 0x3f7d55][i % 3], { seg: 8 });
-    // Herz aus Lebkuchen
-    b.at(0, 1.55, 0.03, 0, () => {
-      const pts = [];
-      for (let i = 0; i < 20; i++) {
-        const t = (i / 20) * TAU;
-        pts.push([0.018 * 16 * Math.sin(t) ** 3, 0.018 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))]);
-      }
-      G.extrude(pts, 0, 0.04, 0xb8703c, { crease: 0.3 });
-    });
-    for (const s of [-1, 1]) F.ball(s * 1.3, h + 1.0, -d / 2 + s * 0.6, 0.18, CITY.leafDark, { ws: 7, hs: 4, sy: 0.6 });
-  }
-  return { w: w + 0.6, d: 3.6, h: h + 1.2 };
-}, { shift: 1.2 });
-prop('xmasTree', 'tree', (b) => {
-  const { F, L } = b;
-  const near = b.lod === 0;
-  F.rbox(0, 0, 0, 1.4, 0.5, 1.4, 0.12, CITY.woodDark, { seg: 2, prof: [[0, 0], [0, 0.5]] });
-  F.cyl(0, 0.5, 0, 0.18, 0.14, 1.0, PAL.trunk, { seg: 6 });
-  const tiers = [[2.6, 1.3, 3.2], [2.1, 3.2, 2.9], [1.55, 5.0, 2.6], [1.0, 6.6, 2.3]];
-  for (const [r, y, h] of tiers) F.lathe(0, y, 0, [[r, 0], [r * 0.82, h * 0.12], [0.02, h]], PAL.conifer[0], { seg: near ? 14 : 8, bottom: true, ks: [0.8, 0.9, 1.1], g: [0.8, 1.1] });
-  // Stern
-  const pts = [];
-  for (let i = 0; i < 10; i++) {
-    const a = (i / 10) * TAU;
-    const r = i % 2 ? 0.18 : 0.42;
-    pts.push([Math.sin(a) * r, 9.2 + Math.cos(a) * r]);
-  }
-  F.extrude(pts, -0.06, 0.06, CITY.gold, { crease: 2 });
-  if (near) {
-    // Kugeln und Lichter in Spiralen
-    for (let i = 0; i < 36; i++) {
-      const t = i / 36;
-      const y = 1.6 + t * 7.0;
-      const r = 2.5 * (1 - t) + 0.25;
-      const a = t * 18 + i * 0.4;
-      if (i % 3 === 0) F.ball(Math.sin(a) * r, y - 0.1, Math.cos(a) * r, 0.16, [PAL.red, CITY.gold, 0x3f8fd0, 0xf4a6c0][i % 4], { ws: 8, hs: 5 });
-      else L.ball(Math.sin(a) * r * 0.98, y, Math.cos(a) * r * 0.98, 0.06, LIT.warm, { ws: 5, hs: 3, flat: true });
-    }
-  }
-  return { w: 5.4, d: 5.4, h: 9.7, r: 2.7 };
-});
+// --- Weihnachtsmarkt (weihnachtsmarkt.js) ----------------------------------------------------------------------------
+weihnachtsmarkt(prop);
 
 // --- Rummel --------------------------------------------------------------------------------------------------------
 prop('snackBooth', 'fair', (b) => {
@@ -1215,7 +1165,7 @@ prop('snackBooth', 'fair', (b) => {
   const w = 4.2;
   const d = 2.6;
   T.rbox(0, 0, -d / 2, w, 2.4, d, 0.25, 0xffffff, { seg: 3, prof: [[0, 0], [0, 2.4]], top: false, ks: [0.86, 1] });
-  F.rbox(0, 2.4, -d / 2, w + 0.3, 0.25, d + 0.3, 0.3, PAL.frame, { seg: 3 });
+  F.rbox(0, 2.4, -d / 2, w + 0.3, 0.25, d + 0.3, 0.3, PAL.frame, { seg: 3, bottom: true });
   // Klappe, Theke, Schild mit Zuckerwatte-Wolke
   G.rect(0, 1.0, 0.004, w - 0.8, 1.15, mix(CITY.ink, PAL.glassDark, 0.3));
   F.rbox(0, 0.95, 0.15, w - 0.6, 0.08, 0.4, 0.04, PAL.frame, { seg: 2 });
@@ -1352,11 +1302,11 @@ prop('chargeCanopy', 'charge', (b) => {
   const w = 10;
   const d = 6;
   // leicht geneigtes Dach mit Solarfeldern auf vier runden Stützen, darunter vier Säulen
-  for (const x of [-3.6, 3.6]) for (const z of [-2.1, 2.1]) F.cyl(x, 0, -d / 2 + z, 0.14, 0.12, 3.6 - z * 0.05, PAL.frame, { seg: near ? 10 : 6 });
+  for (const x of [-3.6, 3.6]) for (const z of [-2.1, 2.1]) F.cyl(x, 0, -d / 2 + z, 0.14, 0.12, 3.71 - z * 0.05, PAL.frame, { seg: near ? 10 : 6 });
   b.xf([0, 3.7, -d / 2], [0.05, 0, 0], 1, () => {
     F.rbox(0, 0, 0, w, 0.3, d, 0.3, PAL.frame, { seg: 3, bottom: true });
     for (let i = 0; i < 5; i++) for (let k = 0; k < 3; k++) G.box(-4 + i * 2, 0.3, -1.9 + k * 1.9, 1.85, 0.04, 1.75, mix(PAL.glassDark, CITY.ink, 0.3));
-    F.box(0, -0.06, d / 2 - 0.05, w - 0.6, 0.36, 0.1, PAL.signGreen);
+    F.box(0, -0.06, d / 2 - 0.04, w - 0.6, 0.37, 0.1, PAL.signGreen);
   });
   for (let i = 0; i < 4; i++) {
     const x = -3.75 + i * 2.5;

@@ -5,13 +5,13 @@ const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
-/** Dreiecke eines Bauteils { fixed, gloss, … } (Geometrien ohne Index): p Ecken, c Farben (sRGB), n Normale, g glänzend. */
+/** Dreiecke eines Bauteils { fixed, gloss, … } (ohne Index, ohne Farben weiß): p Ecken, c Farben (sRGB), n Normale, g glänzend. */
 export function flaechen(teile) {
   const out = [];
   for (const [name, geo] of Object.entries(teile)) {
     if (!geo?.attributes) continue;
     const P = geo.attributes.position.array;
-    const C = geo.attributes.color.array;
+    const C = geo.attributes.color?.array ?? new Float32Array(P.length).fill(1);
     for (let i = 0; i < P.length; i += 9) {
       const p = [0, 3, 6].map((k) => [P[i + k], P[i + k + 1], P[i + k + 2]]);
       const n = cross(sub(p[1], p[0]), sub(p[2], p[0]));
@@ -42,8 +42,9 @@ function farbe(t, q) {
 /**
  * Ein Blick vom Auge o auf das Ziel, w × w Bildpunkte: { flaeche, flimmert, hohl, wo } in Bildpunkten eines Bildschirms mit
  * 1080 Zeilen und 60 Grad. flimmert: Die beiden vordersten Flächen liegen in derselben Ebene (bis 0,3 mm) und haben
- * verschiedene Farben. hohl: Vorn liegt eine Rückseite (die das Spiel nicht zeichnet) und die nächste gezeichnete Fläche
- * mehr als 5 cm dahinter.
+ * verschiedene Farben, auch eine glänzende und eine matte (der feste Tiefenvorzug der glänzenden genügt nicht).
+ * hohl: Vorn liegt eine Rückseite (die das Spiel nicht zeichnet) und die nächste gezeichnete Fläche mehr als 5 cm
+ * dahinter. kern: davon nur, was breiter als ein Strich ist (alle vier Nachbarn auch hohl), wokern: wo.
  */
 export function blick(tris, o, ziel, fov, w) {
   const f = sub(ziel, o);
@@ -95,7 +96,8 @@ export function blick(tris, o, ziel, fov, w) {
       }
     }
   }
-  const out = { flimmert: 0, hohl: 0, flaeche: 0, wo: '' };
+  const out = { flimmert: 0, hohl: 0, kern: 0, flaeche: 0, wo: '', wokern: '' };
+  const loch = new Uint8Array(w * w);
   const gross = (540 / Math.tan(Math.PI / 6) / S) ** 2;
   for (let k = 0; k < w * w; k++) {
     const dx = ((k % w) + 0.5 - w / 2) / S;
@@ -103,16 +105,25 @@ export function blick(tris, o, ziel, fov, w) {
     const d = [0, 1, 2].map((j) => fw[j] + dx * r[j] + dy * up[j]);
     const boden = d[1] < 0 ? -d[1] / o[1] : 0;
     if (Math.max(vorn[k], rueck[k]) > boden) out.flaeche += gross;
-    if (rueck[k] > boden && 1 / Math.max(vorn[k], boden, 1e-9) - 1 / rueck[k] > 0.05) out.hohl += gross;
+    if (rueck[k] > boden && 1 / Math.max(vorn[k], boden, 1e-9) - 1 / rueck[k] > 0.05) {
+      out.hohl += gross;
+      loch[k] = 1;
+    }
     if (wer2[k] < 0 || vorn[k] <= boden || rueck[k] > vorn[k]) continue;
     const [a, b] = [tris[wer[k]], tris[wer2[k]]];
-    if (a.g !== b.g || dot(a.n, b.n) < 0.9995) continue;
+    if ((a.g === 2) !== (b.g === 2) || dot(a.n, b.n) < 0.9995) continue;
     const q = o.map((v, j) => v + d[j] / vorn[k]);
     if (Math.abs(dot(b.n, sub(q, b.p[0]))) > 0.0003) continue;
     const [fa, fb] = [farbe(a, q), farbe(b, q)];
     if (Math.max(...fa.map((v, j) => Math.abs(v - fb[j]))) < 0.06) continue;
     out.flimmert += gross;
     out.wo = q.map((v) => v.toFixed(1)).join(' / ');
+  }
+  for (let k = w; k < w * (w - 1); k++) {
+    if (!(loch[k] && loch[k - 1] && loch[k + 1] && loch[k - w] && loch[k + w])) continue;
+    out.kern += gross;
+    const [dx, dy] = [((k % w) + 0.5 - w / 2) / S, (w / 2 - Math.floor(k / w) - 0.5) / S];
+    out.wokern = o.map((v, j) => (v + (fw[j] + dx * r[j] + dy * up[j]) / rueck[k]).toFixed(1)).join(' / ');
   }
   return out;
 }
@@ -196,7 +207,7 @@ function gemeinsam(s, t, i, j) {
 
 /**
  * Flimmern ohne Bild, schnell genug für viele Bauteile: alle Stellen, an denen zwei Flächen in derselben Ebene liegen
- * (bis 0,3 mm, gleiche Seite, gleiches Material, verschiedene Farben) und sich überdecken, und wie viele Bildpunkte davon
+ * (bis 0,3 mm, gleiche Seite, verschiedene Farben, Wasser nur gegen Wasser) und sich überdecken, und wie viele Bildpunkte davon
  * ein Auge sieht (1080 Zeilen, 60 Grad; je Stück bis zu sieben Strahlen zum Auge, die nichts verdecken darf). Unter der
  * Höhe boden liegt der Gehweg, dort sieht man nichts. Gibt für das ungünstigste Auge { px, wo } zurück.
  */
@@ -206,7 +217,7 @@ export function flimmern(tris, augen, boden = 0) {
   const faecher = [new Map(), new Map()];
   for (const t of tris) {
     const gerade = Math.max(...t.n.map(Math.abs)) > 0.99999;
-    t.fach = [0, 0.5].map((v) => t.g + (gerade ? '=' + t.n.map((e) => Math.round(e)).join('/') + '/' + Math.round(dot(t.n, t.p[0]) * 50 + v) : '/' + t.n.map((e) => Math.round(e * 8 + v)).join('/')));
+    t.fach = [0, 0.5].map((v) => (t.g === 2 ? 'w' : '') + (gerade ? '=' + t.n.map((e) => Math.round(e)).join('/') + '/' + Math.round(dot(t.n, t.p[0]) * 50 + v) : '/' + t.n.map((e) => Math.round(e * 8 + v)).join('/')));
     for (const [k, f] of t.fach.entries()) {
       const l = faecher[k].get(f);
       if (l) l.push(t);
@@ -277,4 +288,96 @@ export function flimmern(tris, augen, boden = 0) {
     if (px > best.px) best = { px, wo: groesste.wo };
   }
   return best;
+}
+
+/**
+ * Dreiecke ab `ab` m², die ihren eigenen Normalen den Rücken kehren: Das Spiel zeichnet sie nur von der falschen Seite, von
+ * außen ist dort ein Loch. teile wie bei flaechen: { m2, wo }.
+ */
+export function verkehrt(teile, ab = 1) {
+  const aus = { m2: 0, wo: '' };
+  for (const geo of Object.values(teile)) {
+    if (!geo?.attributes?.normal) continue;
+    const P = geo.attributes.position.array;
+    const N = geo.attributes.normal.array;
+    for (let i = 0; i < P.length; i += 9) {
+      const p = [0, 3, 6].map((k) => [P[i + k], P[i + k + 1], P[i + k + 2]]);
+      const n = cross(sub(p[1], p[0]), sub(p[2], p[0]));
+      const m2 = Math.hypot(...n) / 2;
+      if (m2 < ab || dot(n, [0, 1, 2].map((k) => N[i + k] + N[i + k + 3] + N[i + k + 6])) > -0.1 * m2) continue;
+      if (!aus.m2) aus.wo = p[0].map((v) => v.toFixed(1)).join(' / ');
+      aus.m2 += m2;
+    }
+  }
+  return aus;
+}
+
+/**
+ * Offene Enden von Rohren, die frei in der Luft stehen: Ringe aus Kanten, an denen nur ein Dreieck hängt, zwischen r0 und
+ * 30 cm groß, ohne etwas davor. Nicht dabei: Enden im Inneren eines anderen Teils (Äste in der Krone, Pfosten im Sockel),
+ * dicht am Boden und solche, die nach unten schauen. Ergebnis: [{ wo, r }], r in Metern.
+ */
+export function freieEnden(tris, r0 = 0.03) {
+  const nummer = new Map();
+  const ecken = [];
+  const nr = (p) => {
+    const s = p.map((v) => Math.round(v * 5000)).join();
+    let i = nummer.get(s);
+    if (i === undefined) {
+      nummer.set(s, (i = ecken.length));
+      ecken.push(p);
+    }
+    return i;
+  };
+  const kanten = new Map();
+  const q = tris.map((t) => t.p.map(nr));
+  for (const d of q) for (let i = 0; i < 3; i++) {
+    const [a, b] = [d[i], d[(i + 1) % 3]];
+    if (a !== b) kanten.set(Math.min(a, b) + ' ' + Math.max(a, b), (kanten.get(Math.min(a, b) + ' ' + Math.max(a, b)) ?? 0) + 1);
+  }
+  const rand = new Map();
+  for (const [k, n] of kanten) {
+    if (n > 1) continue;
+    const [a, b] = k.split(' ').map(Number);
+    for (const [x, y] of [[a, b], [b, a]]) rand.set(x, [...(rand.get(x) ?? []), y]);
+  }
+  const fertig = new Set();
+  const aus = [];
+  for (const start of rand.keys()) {
+    if (fertig.has(start)) continue;
+    const ring = [start];
+    fertig.add(start);
+    for (const a of ring) for (const b of rand.get(a)) if (!fertig.has(b)) {
+      fertig.add(b);
+      ring.push(b);
+    }
+    if (ring.length < 3 || ring.length > 40 || ring.some((v) => rand.get(v).length !== 2)) continue;
+    const mitte = [0, 1, 2].map((k) => ring.reduce((s, v) => s + ecken[v][k], 0) / ring.length);
+    const ab = ring.map((v) => Math.hypot(...sub(ecken[v], mitte)));
+    const r = Math.max(...ab);
+    if (r < r0 || r > 0.3 || Math.min(...ab) < 0.3 * r || mitte[1] < 0.05) continue;
+    // wohin die Öffnung schaut: weg von den Dreiecken, die an ihr hängen
+    // (liegen sie quer dazu, ist es kein Rohr, sondern der Rand einer Platte)
+    const am = new Set(ring);
+    const haengt = tris.filter((t, i) => q[i].some((v) => am.has(v)));
+    const innen = [0, 1, 2].map((k) => haengt.reduce((s, t) => s + (t.p[0][k] + t.p[1][k] + t.p[2][k]) / 3, 0) / haengt.length);
+    const l = Math.hypot(...sub(mitte, innen));
+    const nach = sub(mitte, innen).map((v) => v / l);
+    if (l < 0.2 * r || nach[1] < -0.5 || haengt.some((t) => Math.abs(dot(t.n, nach)) > 0.7)) continue;
+    // was liegt davor? eine Rückseite: das Ende steckt in einem Körper; eine Vorderseite näher als 1,6 r: sie deckt es ab
+    let weit = Infinity;
+    let drin = false;
+    for (const [i, t] of tris.entries()) {
+      const nenner = dot(t.n, nach);
+      if (Math.abs(nenner) < 1e-6 || q[i].some((v) => am.has(v))) continue;
+      const s = dot(t.n, sub(t.p[0], mitte)) / nenner;
+      if (s < 1e-4 || s >= weit) continue;
+      const x = mitte.map((v, k) => v + nach[k] * s);
+      if ([0, 1, 2].some((k) => dot(cross(sub(t.p[(k + 1) % 3], t.p[k]), sub(x, t.p[k])), t.n) < -1e-9)) continue;
+      weit = s;
+      drin = nenner > 0;
+    }
+    if (!drin && weit > 1.6 * r) aus.push({ wo: mitte.map((v) => v.toFixed(2)).join(' / '), r });
+  }
+  return aus;
 }

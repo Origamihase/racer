@@ -20,6 +20,7 @@ import { thanksGroups } from '../src/ui/abspann.js';
 import { fmtBetrag, INCOME } from '../src/data.js';
 import { fmtNum } from '../src/util.js';
 import { fmtOdo } from '../src/map/navroute.js';
+import { places } from '../src/map/graph.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 
 let fails = 0;
@@ -913,11 +914,20 @@ let credits;
   ok(fns.size === 1, `Über das Spiel: ${fns.size} Scroll-Zuhörer auf derselben Karte`);
   globalThis.ResizeObserver = RO;
   // Blitzerfotos: der Abspann zeigt drei, mehr hebt die Anzeige nicht auf
-  const node = () => ({ classList: { add() {}, remove() {} }, appendChild() {}, set textContent(v) {} });
+  const texte = [];
+  const node = () => ({ classList: { add() {}, remove() {} }, appendChild() {}, set textContent(v) { if (v) texte.push(v); } });
   globalThis.document = { createElement: node };
-  const u = { photos: [], photoEl: node() };
-  for (let i = 0; i < 8; i++) UI.prototype.photo.call(u, 'data:image/jpeg;base64,' + i, 130 + i, '18:0' + i);
+  const u = Object.assign(Object.create(UI.prototype), { photos: [], beweise: [], photoEl: node() });
+  for (let i = 0; i < 8; i++) u.photo('data:image/jpeg;base64,' + i, 130 + i, '18:0' + i);
   ok(u.photos.length === 3 && u.photos[2].kmh === 137, `Blitzerfotos aufgehoben: ${u.photos.length}`);
+  // die Beweisfotos (main/beweisfoto.js) ebenso, in ihrer eigenen Reihe; jede Zeile darunter so kurz wie beim Blitzerfoto
+  // (gemessen in 1280 bis 2560 px Breite: 31 Zeichen passen), auch bei „Krausnick (Tropical Islands)“
+  texte.length = 0;
+  for (const p of places) u.beweisfoto('data:image/jpeg;base64,' + p.i, 'Deppenapostroph 7/7', p.name);
+  ok(u.photos.length === 3 && u.beweise.length === 3 && u.beweise[2].ort === places.at(-1).name, `Beweisfotos aufgehoben: ${u.beweise.length}`);
+  ok(texte.length === 2 * places.length && places.every((p, i) => texte[2 * i] === '📸 Deppenapostroph 7/7' && texte[2 * i + 1].includes(p.name) && texte[2 * i + 1].length <= 31), `Beweisfoto: Die Zeile „${texte.filter((t) => t.length > 31)[0]}“ ist zu lang`);
+  u.beweisfoto(null, 'Deppenleerzeichen', 'Bremen');
+  ok(u.beweise.length === 3 && texte.at(-1) === 'Gefunden in Bremen', 'Beweisfoto: Ohne Bild gehört nichts in den Abspann');
   globalThis.document = keep;
   // die Karte öffnet ohne Schwung, Flug oder Doppeltipp vom letzten Mal
   ok(/mount\(s, d\) \{[^}]*this\.vel = \[0, 0\];\s*this\.fly = null;\s*this\.zoom = null;\s*this\.lastTap = null;/.test(src('src/ui/mapscreen.js')), 'Karte: mount setzt Schwung und Flug nicht zurück');

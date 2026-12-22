@@ -844,6 +844,11 @@ ok(xxl.posts === xxl.towns && xxl.posts > 400, `Ladesäulen: ${xxl.posts} in ${x
   ok(t && t.group && !t.group.pending && t.group.visible && towns.list().length === 0, 'Ladepark in der Welt: nicht gebaut oder als Ort gezählt');
   // Stecker und Kabel der Heldensäule für den Ladestopp (chargerig.js), der Stecker im Halter
   ok(t && t.charge && t.charge.k === 1 && t.charge.group.parent === t.group, 'Ladepark in der Welt: kein Stecker an der Heldensäule');
+  // Kabel und Stecker zeigen ihre Außenseite: Das Kabel war bis Audit 11 ganz verkehrt herum gebaut, man sah in es hinein
+  const { verkehrt } = await import('./lib/ebenen.mjs');
+  const teile = [];
+  t?.charge?.group.traverse((o) => o.isMesh && teile.push(o.geometry.index ? o.geometry.toNonIndexed() : o.geometry));
+  ok(teile.length >= 5 && verkehrt(teile, 1e-6).m2 === 0, `Ladepark in der Welt: ${teile.length} Teile am Kabel, ${(verkehrt(teile, 1e-6).m2 * 1e4).toFixed(0)} cm² verkehrt herum`);
   console.log(`Ladeparks: ${n} Pläne geprüft (Park bei u ${PARK.u}, Halt bei ${PARK.halt} m, Bordstein abgesenkt, Buchten ${info.hero - 1}–${info.hero + 1} frei, ${plugs} geparkte Autos am Kabel), in der Welt ${t ? t.group.children.length : 0} Teile`);
   towns.reset();
 }

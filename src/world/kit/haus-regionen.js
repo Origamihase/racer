@@ -306,8 +306,11 @@ export const DRESS = {
   },
 };
 
-/** Vorgarten oder Vorplatz vor einem zurückgesetzten Haus (Tiefe sb): Rasen mit Weg und Zaun, oder Pflaster mit Gitter. */
-function yard(b, w, sb, kind, doorX) {
+/**
+ * Vorgarten oder Vorplatz vor einem zurückgesetzten Haus (Tiefe sb): Rasen mit Weg und Zaun, oder Pflaster mit Gitter.
+ * luecke: So weit links und rechts der Tür (doorX) bleibt das Gitter offen, bis an die Wangen der Treppe.
+ */
+function yard(b, w, sb, kind, doorX, luecke) {
   const { F, G } = b;
   const near = b.lod === 0;
   const lawn = kind === 'area' || kind === 'plain' ? PAL.sidewalk : PAL.grass[0];
@@ -336,13 +339,13 @@ function yard(b, w, sb, kind, doorX) {
     }
     if (near) F.ball(w / 2 - 1.2, 0.7, -sb + 1.0, 0.7, PAL.crown[1], { ws: 7, hs: 5 });
   } else {
-    // Vorplatz mit schwarzem Gitter (eine Lücke an der Treppe)
+    // Vorplatz mit schwarzem Gitter (eine Lücke an der Treppe; kein Stab vor ihren Wangen, dort läge er in deren Ebene)
     for (const sgn of [-1, 1]) {
-      const x0 = sgn > 0 ? doorX + 0.85 : -w / 2 + 0.05;
-      const x1 = sgn > 0 ? w / 2 - 0.05 : doorX - 0.85;
+      const x0 = sgn > 0 ? doorX + luecke : -w / 2 + 0.05;
+      const x1 = sgn > 0 ? w / 2 - 0.05 : doorX - luecke;
       if (x1 - x0 < 0.3) continue;
       F.box((x0 + x1) / 2, 1.0, -0.12, x1 - x0, 0.05, 0.05, PAL.darkMetal);
-      if (near) for (let x = x0 + 0.05; x <= x1; x += 0.14) G.rect(x, 0.12, -0.1, 0.03, 0.9, PAL.darkMetal, { beide: true });
+      if (near) for (let x = x0 + 0.05; x <= x1 - 0.02; x += 0.14) G.rect(x, 0.12, -0.1, 0.03, 0.9, PAL.darkMetal, { beide: true });
     }
   }
 }
@@ -385,7 +388,8 @@ export function regionalHouse(b, p) {
   if (sb > 0) {
     const cols = p.cols ?? Math.max(2, Math.round(p.w / 2.4));
     const dc = p.doorCol ?? (cols > 2 ? 1 : 0);
-    yard(b, p.w, sb, p.yard ?? 'garden', -p.w / 2 + (p.w / cols) * (dc + 0.5));
+    // (die Wangen aus stoop() in haus-bau.js reichen 49 cm über die Tür hinaus)
+    yard(b, p.w, sb, p.yard ?? 'garden', -p.w / 2 + (p.w / cols) * (dc + 0.5), p.stoop ? (p.doorW ?? 1.05) / 2 + 0.49 : 0.85);
   }
   return { ...info, d: info.d + sb };
 }

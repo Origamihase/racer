@@ -328,6 +328,9 @@ export function terrain(b, xs, zs, hf, cf, kf = null, { closed = [] } = {}) {
       K.push(kf ? kf(x, z, y) : 1);
     }
   }
+  // (Der Umlaufsinn folgt aus der Richtung der Gitterlinien, sonst nähme _tris dafür die Normale einer Ecke. An einer
+  // Steilwand zeigt sie vom Dreieck weg: Durch die Flanke des Tafelbergs sah man den Himmel, Code-Audit 11, R62-L5)
+  const nachHinten = (xs[nx] - xs[0]) * (zs[zs.length - 1] - zs[0]) < 0;
   const byCol = new Map();
   for (let j = 0; j + 1 < zs.length; j++) {
     for (let i = 0; i < nx; i++) {
@@ -336,10 +339,11 @@ export function terrain(b, xs, zs, hf, cf, kf = null, { closed = [] } = {}) {
       const cz = (zs[j] + zs[j + 1]) / 2;
       const c = cf(cx, cz, hf(cx, cz));
       if (!byCol.has(c)) byCol.set(c, []);
-      byCol.get(c).push(a, a + 1, a + nx + 2, a, a + nx + 2, a + nx + 1);
+      const [r, h] = nachHinten ? [a + 1, a + nx + 1] : [a + nx + 1, a + 1];
+      byCol.get(c).push(a, r, a + nx + 2, a, a + nx + 2, h);
     }
   }
-  for (const [c, list] of byCol) b.F._tris(P, N, list, c, { g: [0.88, 1.04] }, K);
+  for (const [c, list] of byCol) b.F._tris(P, N, list, c, { g: [0.88, 1.04], umlauf: true }, K);
 }
 
 /** Weiche Flecken für Wald und Wiesen: Helligkeit um 1 (0,86 … 1,1). */

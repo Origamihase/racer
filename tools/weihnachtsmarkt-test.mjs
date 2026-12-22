@@ -1,0 +1,391 @@
+// Weihnachtsmärkte auf den Brunnenplätzen (der Besitzer am 22.12.2026: „Ja, von November bis 6. Januar“, auf die Frage,
+// ob sie auf die Plätze sollen, wo Adam wirklich auf einem war). src/data-weihnachtsmarkt.js nennt Orte und Zeit,
+// kit/weihnachtsmarkt.js baut Hütten, Baum und Schild, kit/weihnachtsmarkt-plan.js stellt sie in den Ortsplan.
+//
+//   1. Orte und Kalender: jeder Ort steht auf der Karte und hat einen Beleg; 1. November bis 6. Januar, sonst nie. Schnee
+//      liegt erst ab Dezember, wenn auch das Cockpit Wintertemperaturen zeigt.
+//   2. Bausteine: Maße, Dreiecke, Leuchtendes, keine zwei Flächen in derselben Ebene (so flimmerte die Girlande an jedem
+//      Knick), der Schein auf dem Pflaster nur bei Nacht. Durchsichtige Stellen sucht durchsicht-test.
+//   3. Jeder Platz, als Durchfahrt und als Startort: Baum, Hütten, Schild, Verkäufer in jeder Hütte; alles, was sonst im
+//      Ort steht, bleibt Stück für Stück dasselbe, die Brunnen bleiben frei zu sehen, die Fangruppe hat ihren Platz.
+//   4. Nichts steckt ineinander: die gebauten Dreiecke von Hütten, Baum, Masten, Schild und Tischen gegen alles andere in
+//      der Nähe, auch gegen das überstehende Dach des Nachbarhauses (dort steckte das Schild in Helgoland, als es noch am
+//      Rand des Platzes stand).
+//   5. Lichterketten über der Straße: vor und hinter jedem Platz, hoch genug für jeden Laster und die Kamera, die Masten
+//      am Bordstein und in keiner Einfahrt; sie hängen in keiner Krone und an keiner Laterne (Teil von 3 und 4).
+//   6. Das Spiel stellt die Marktzeit vor jeder Fahrt ein, und der Ort baut danach.
+//   7. Der Chat: Was er dort schreibt, kommt nur am Markt und nur zur Marktzeit, die erste Zeile sofort.
+import { readFileSync } from 'node:fs';
+import { installDom } from './lib/fakedom.mjs';
+
+installDom();
+const { W, sunUniforms } = await import('../src/curve.js');
+const { createCityKit } = await import('../src/world/kit/city.js');
+const { places, townLen } = await import('../src/map/graph.js');
+const { townPlan, Towns } = await import('../src/world/xxl/towns.js');
+const { fanSpot, FAN_RAUM, sightBlockers, STREET } = await import('../src/world/kit/layout.js');
+const { chargeOf } = await import('../src/world/xxl/charge.js');
+const { MARKT_ORTE, MARKT_CHAT, MARKT_CHAT_ALLE, marktChat, marktOf, marktzeit } = await import('../src/data-weihnachtsmarkt.js');
+const { isWinter } = await import('../src/game/zustand.js');
+const { dreieckeVon } = await import('./lib/durchsicht.mjs');
+const { flaechen, blick } = await import('./lib/ebenen.mjs');
+
+let failed = 0;
+const ok = (c, msg) => {
+  if (!c) {
+    failed++;
+    console.log('FEHLER: ' + msg);
+  }
+};
+const city = createCityKit(W);
+const HUETTE = /^xmas(Gluehwein|Lebkuchen|Sterne|Mandeln)(Warm)?$/;
+const STRASSE = /^xmas(Bogen|Lichtmast)$/;
+const BODEN = /^(pavement|plaza|lawn)/;
+
+// --- 1. Orte und Kalender --------------------------------------------------------------------------------------------
+const orte = Object.keys(MARKT_ORTE);
+ok(orte.length === 33, `${orte.length} Orte statt 33`);
+for (const key of orte) {
+  ok(places.filter((p) => p.key === key).length === 1, `${key}: kein Ort der Karte`);
+  ok(/\d{4}/.test(MARKT_ORTE[key].q ?? '') && /Wiki|[\w-]{11}/.test(MARKT_ORTE[key].q), `${key}: ohne Datum und Quelle`);
+  ok(marktOf(places.find((p) => p.key === key))?.schild?.startsWith('xmasSchild'), `${key}: ohne Schild`);
+}
+ok(places.filter((p) => marktOf(p)).length === orte.length, 'ein Ort ohne Beleg hat einen Weihnachtsmarkt');
+ok(marktOf(undefined) === null, 'ohne Ort kein Markt');
+for (const [d, soll] of [
+  ['2026-10-31T23:59', false], ['2026-11-01T00:00', true], ['2026-11-29T12:00', true], ['2026-12-24T18:00', true], ['2026-12-31T23:59', true],
+  ['2027-01-01T00:00', true], ['2027-01-06T23:59', true], ['2027-01-07T00:00', false], ['2027-02-10T12:00', false], ['2027-07-01T12:00', false],
+]) ok(!!marktzeit(new Date(d).getTime()) === soll, `${d}: Marktzeit ${!soll}`);
+// (Schnee auf den Dächern nur im Winter: Im November zeigt das Cockpit noch 17 °C)
+for (const d of ['2026-11-01T00:00', '2026-11-30T23:59', '2026-12-01T00:00', '2027-01-06T12:00']) {
+  const t = new Date(d).getTime();
+  ok(isWinter(t) === (marktzeit(t) === 'winter') && isWinter(t) === marktOf(places.find((p) => p.key === 'Fulda'), marktzeit(t)).schnee, `${d}: Schnee auf den Dächern passt nicht zur Außentemperatur`);
+}
+ok(marktOf(places.find((p) => p.key === 'Fulda'), '') === null && marktOf(places.find((p) => p.key === 'Lissabon'), 'winter').schnee === false, 'Markt außerhalb der Zeit oder Schnee in Lissabon');
+
+// --- 2. Bausteine ----------------------------------------------------------------------------------------------------
+const xmas = city.street.list('market').filter((n) => n.startsWith('xmas'));
+ok(xmas.filter((n) => HUETTE.test(n)).length === 8, `${xmas.filter((n) => HUETTE.test(n)).length} Hütten statt 4 mit und 4 ohne Schnee`);
+for (const n of xmas) {
+  const nah = city.street.geo(n);
+  const fern = city.street.geo(n, true);
+  ok(nah.info.tris <= 1900 && fern.info.tris <= 340, `${n}: ${nah.info.tris} / ${fern.info.tris} Dreiecke`);
+  // die angegebenen Maße umschließen, was gebaut ist: Mit ihnen rechnet der Plan
+  const pts = dreieckeVon(city.street.build(n)).flatMap((t) => t.slice(0, 3));
+  for (const [k, soll] of [[0, nah.info.w / 2], [2, nah.info.d / 2]]) {
+    const ist = Math.max(...pts.map((p) => Math.abs(p[k])));
+    ok(ist <= soll + 0.02, `${n}: ragt ${(ist - soll).toFixed(2)} m über seine Grundfläche`);
+  }
+  ok(Math.max(...pts.map((p) => p[1])) <= nah.info.h + 0.01 && Math.min(...pts.map((p) => p[1])) > -0.01, `${n}: Höhe`);
+  if (!/mast$/i.test(n)) ok(nah.light, `${n}: ohne Lichter`);
+  // rundum aus Augenhöhe, vom Dach eines Busses und aus der Drohne
+  for (const geo of [nah, fern]) {
+    const T = flaechen(geo);
+    const { w, d, h } = geo.info;
+    const r = Math.hypot(w, d, h) / 2;
+    const weit = Math.max(3.5, r * 1.3);
+    const ziel = [0, /Bogen|Schild/.test(n) ? h - 1 : Math.min(h * 0.45, 2.5), 0];
+    for (const y of [1.3, 3.3, 5.5]) for (const grad of [3, 63, 125, 183, 245, 305]) {
+      const a = (grad * Math.PI) / 180;
+      const { flimmert, wo } = blick(T, [Math.sin(a) * weit, y, Math.cos(a) * weit], ziel, Math.min(100, (360 / Math.PI) * Math.atan((r * 1.05) / weit)), 220);
+      ok(flimmert <= 5, `${n}${geo === fern ? ' (Fernform)' : ''}: ${Math.round(flimmert)} Bildpunkte flimmern, zwei Flächen in derselben Ebene bei ${wo}`);
+    }
+  }
+}
+
+// Gäste und Verkäufer aus 3,5 m rundum: Durch Schal, Mütze und Becher sieht man nicht hindurch. (Am Umschlag der Mütze und
+// hinter dem Schal waren es bis zu 2,6 % der Figur. Beim Verkäufer zählt die Schürze mit, deren Rückseite der Tresen verdeckt.)
+for (const n of city.people.list('advent')) {
+  const T = flaechen(city.people.geo(n));
+  const { h } = city.people.info(n);
+  let offen = 0;
+  for (const y of [0.9, 1.4, 2.6]) for (let grad = 3; grad < 360; grad += 30) {
+    const a = (grad * Math.PI) / 180;
+    const v = blick(T, [Math.sin(a) * 3.5, y, Math.cos(a) * 3.5], [0, h / 2, 0], 32, 220);
+    offen = Math.max(offen, v.hohl / v.flaeche);
+  }
+  ok(offen < (/^adventwirt/.test(n) ? 0.016 : 0.01), `${n}: bis zu ${(offen * 100).toFixed(1)} % durchsichtig`);
+}
+
+// --- 3. und 4. Jeder Platz -------------------------------------------------------------------------------------------
+const eigene = new Map();
+/** Dreiecke eines Bausteins, wie er im Plan steht, mit Hülle [x0, x1, y0, y1, z0, z1] je Dreieck. */
+function gestellt(it) {
+  if (!eigene.has(it.name)) eigene.set(it.name, dreieckeVon(city.kitOf(it.name).build(it.name)).map((t) => t.slice(0, 3)));
+  const c = Math.cos(it.ry ?? 0);
+  const s = Math.sin(it.ry ?? 0);
+  const m = it.s ?? 1;
+  return eigene.get(it.name).map((t) => {
+    const e = t.map(([x, y, z]) => [it.x + m * (x * c + z * s), it.y + m * y, it.z + m * (z * c - x * s)]);
+    return { e, b: [0, 1, 2].flatMap((k) => [Math.min(e[0][k], e[1][k], e[2][k]), Math.max(e[0][k], e[1][k], e[2][k])]) };
+  });
+}
+const huelleVon = (T) => [0, 1, 2].flatMap((k) => [T.reduce((a, t) => Math.min(a, t.b[2 * k]), Infinity), T.reduce((a, t) => Math.max(a, t.b[2 * k + 1]), -Infinity)]);
+const trifft = (a, b) => a[0] < b[1] && b[0] < a[1] && a[2] < b[3] && b[2] < a[3] && a[4] < b[5] && b[4] < a[5];
+const minus = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const kreuz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const mal = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+/** Geht die Strecke p–q durch das Dreieck t? (Möller–Trumbore; was nur berührt, zählt nicht) */
+function durch(p, q, t) {
+  const d = minus(q, p);
+  const e1 = minus(t[1], t[0]);
+  const e2 = minus(t[2], t[0]);
+  const h = kreuz(d, e2);
+  const a = mal(e1, h);
+  if (Math.abs(a) < 1e-9) return false;
+  const s = minus(p, t[0]);
+  const u = mal(s, h) / a;
+  if (u < 0.001 || u > 0.999) return false;
+  const r = kreuz(s, e1);
+  const v = mal(d, r) / a;
+  if (v < 0.001 || u + v > 0.999) return false;
+  const k = mal(e2, r) / a;
+  return k > 0.001 && k < 0.999;
+}
+const kanten = (e) => [[e[0], e[1]], [e[1], e[2]], [e[2], e[0]]];
+/** Zahl der Dreiecke von A, die sich mit einem von B schneiden (A und B: gestellt()). */
+function schnitte(A, B) {
+  const ha = huelleVon(A);
+  const nah = B.filter((t) => trifft(t.b, ha));
+  if (!nah.length) return 0;
+  const hb = huelleVon(nah);
+  return A.filter((a) => trifft(a.b, hb) && nah.some((b) => trifft(a.b, b.b) && (kanten(a.e).some(([p, q]) => durch(p, q, b.e)) || kanten(b.e).some(([p, q]) => durch(p, q, a.e))))).length;
+}
+/** Was aus dem Ort dem Markt gewichen ist (nur das darf fehlen). */
+const WEICHT = /^(stallFruit|stallFlowers|stallBakery|cafeSet|maypole)$/;
+const gleich = (a, b) => a.name === b.name && a.x === b.x && a.y === b.y && a.z === b.z && a.ry === b.ry && a.tint === b.tint;
+const abschnitt = (p, start) => {
+  const len = townLen(p.pop);
+  return start ? { kind: 'stadt', place: p.i, s0: -300, s1: -300 + Math.max(len, 500), start: true, spotS: 0 } : { kind: 'stadt', place: p.i, s0: 1000, s1: 1000 + len, spotS: 1000 + Math.round(len * 0.6) };
+};
+// so viel Höhe bleibt unter den Lichterketten frei: Laster und Busse sind höchstens gut 4 m hoch, die Kamera der
+// Drohnensicht fliegt auf 3,3 m (main/kameras.js)
+const FREI = 4.7;
+let huetten = 0;
+let lichter = 0;
+const ohneKette = []; // Startorte, an denen voraus keine Platz hat
+let gaeste = 0;
+let geprueft = 0;
+for (const key of orte) {
+  const p = places.find((q) => q.key === key);
+  for (const start of [false, true]) {
+    const wo = `${key}${start ? ' (Startort)' : ''}`;
+    const sec = abschnitt(p, start);
+    const ohne = townPlan(city, sec);
+    const mit = townPlan(city, sec, Infinity, 'winter');
+    ok(!ohne.markt && !ohne.items.some((it) => /^(xmas|advent)/.test(it.name)), `${wo}: Weihnachtsmarkt außerhalb der Zeit`);
+    const M = mit.markt;
+    if (!M) {
+      ok(false, `${wo}: kein Markt im Plan`);
+      continue;
+    }
+    // alles andere bleibt, wo es war
+    const neu = mit.items.filter((it) => !ohne.items.some((q) => gleich(it, q)));
+    const weg = ohne.items.filter((it) => !mit.items.some((q) => gleich(it, q)));
+    const sq = mit.squares[0];
+    for (const it of weg) ok(WEICHT.test(it.name) || (city.info(it.name).kind === 'tree' && it.x > STREET.curbR + sq.d0 && it.x < STREET.curbR + sq.d1 && -it.z > sq.u0 && -it.z < sq.u1), `${wo}: ${it.name} fehlt`);
+    ok(neu.every((it) => /^(xmas|advent)/.test(it.name) || (MARKT_ORTE[key].warm && city.info(it.name).kind === 'person') || (MARKT_ORTE[key].extra ?? []).includes(it.name)), `${wo}: fremde Bausteine ${neu.map((it) => it.name)}`);
+    ok(JSON.stringify(ohne.walkers) === JSON.stringify(mit.walkers), `${wo}: die Gehenden gehen andere Wege`);
+    // was dazugehört
+    const H = neu.filter((it) => HUETTE.test(it.name));
+    const wenige = MARKT_ORTE[key].huetten ?? 3;
+    ok(M.baum && H.length >= wenige && H.length <= (MARKT_ORTE[key].huetten ?? 9) && H.length === M.huetten.length, `${wo}: Baum ${!!M.baum}, ${H.length} Hütten`);
+    ok(H.every((it) => it.name.endsWith('Warm') === !!MARKT_ORTE[key].warm), `${wo}: Schnee`);
+    // im November derselbe Markt, nur ohne Schnee
+    const ohneSchnee = (it) => (HUETTE.test(it.name) ? { ...it, name: it.name.replace(/(Warm)?$/, 'Warm') } : it);
+    const herbst = townPlan(city, sec, Infinity, 'herbst').items;
+    ok(herbst.length === mit.items.length && mit.items.every((it, i) => gleich(ohneSchnee(it), herbst[i])), `${wo}: im November steht ein anderer Markt`);
+    // das Schild hängt an seinen zwei Masten: Sie stehen gleich hinter der Tafel, keiner daneben
+    const tafel = neu.filter((it) => it.name === marktOf(p).schild);
+    const pfosten = neu.filter((it) => it.name === 'xmasMast');
+    ok(tafel.length === 1 && pfosten.length === 2 && pfosten.every((m) => Math.abs(m.x - tafel[0].x) < city.info(tafel[0].name).w / 2 - 0.1 && tafel[0].z - m.z > 0.12 && tafel[0].z - m.z < 0.2), `${wo}: Schild an zwei Masten`);
+    ok(H.some((it) => it.ry === 0), `${wo}: keine Hütte schaut zum heranfahrenden Wagen`);
+    const wirte = neu.filter((it) => it.name.startsWith('adventwirt'));
+    ok(wirte.length === H.length && H.every((h) => wirte.some((w) => Math.hypot(w.x - h.x, w.z - h.z) < 0.8)), `${wo}: ${wirte.length} Verkäufer in ${H.length} Hütten`);
+    for (const name of MARKT_ORTE[key].extra ?? []) ok(neu.some((it) => it.name === name), `${wo}: ohne ${name}`);
+    for (const it of neu.filter((q) => !STRASSE.test(q.name))) {
+      const f = it.fp;
+      ok(f.cx - f.hw > STREET.curbR + sq.d0 - 0.4 && f.cx + f.hw < STREET.curbR + sq.d1 + 0.4 && -f.cz > sq.u0 - 0.2 && -f.cz < sq.u1 + 0.2, `${wo}: ${it.name} steht nicht auf dem Platz`);
+    }
+    // die Lichterketten: zwei davor (am Startort fährt der Wagen erst am Platz los), eine dahinter, jede an zwei Masten
+    const isl = mit.squares.find((q) => q.kind === 'island');
+    const [u0, u1] = [Math.min(sq.u0, isl?.u0 ?? sq.u0), Math.max(sq.u1, isl?.u1 ?? sq.u1)];
+    const ketten = neu.filter((it) => it.name === 'xmasBogen');
+    const masten = neu.filter((it) => it.name === 'xmasLichtmast');
+    ok(ketten.length === M.boegen.length && masten.length === 2 * ketten.length && M.boegen.length <= 5, `${wo}: ${ketten.length} Lichterketten, ${masten.length} Masten`);
+    const voraus = M.boegen.some((u) => u > u1);
+    ok(M.boegen.every((u) => u < u0 || u > u1) && (start || (voraus && M.boegen.filter((u) => u < u0).length >= 2)), `${wo}: Lichterketten bei ${M.boegen}, Platz ${u0.toFixed(0)} bis ${u1.toFixed(0)}`);
+    if (start && !voraus) ohneKette.push(key);
+    const einfahrt = chargeOf(sec).drive;
+    for (const k of ketten) {
+      const hier = masten.filter((m) => m.z === k.z).sort((a, b) => a.x - b.x);
+      ok(hier.length === 2 && Math.abs(hier[0].x - STREET.curbL + 0.45) < 0.01 && Math.abs(hier[1].x - STREET.curbR - 0.45) < 0.01, `${wo}: die Lichterkette bei ${(-k.z).toFixed(1)} hängt nicht an zwei Masten am Bordstein`);
+      const h = huelleVon(gestellt(k));
+      ok(h[2] >= FREI && Math.abs(h[0] - hier[0].x) < 0.25 && Math.abs(h[1] - hier[1].x) < 0.25, `${wo}: Lichterkette bei ${(-k.z).toFixed(1)}: ${h[2].toFixed(2)} m über der Straße, von ${h[0].toFixed(1)} bis ${h[1].toFixed(1)}`);
+      ok(sec.s0 - k.z < einfahrt.s0 - 0.3 || sec.s0 - k.z > einfahrt.s1 + 0.3, `${wo}: ein Lichtmast steht in der Einfahrt des Ladeparks`);
+      lichter++;
+    }
+    // die Brunnen und die Fangruppe
+    ok(JSON.stringify(ohne.fountains) === JSON.stringify(mit.fountains), `${wo}: andere Brunnen`);
+    for (const f of mit.fountains) ok(sightBlockers(mit, f).length <= sightBlockers(ohne, f).length, `${wo}: ${sightBlockers(mit, f).map((it) => it.name)} vor dem Brunnen`);
+    ok(!fanSpot(ohne, city.fanExt()) || fanSpot(mit, city.fanExt()), `${wo}: kein Platz mehr für die Fangruppe`);
+    // nichts steckt ineinander
+    const feste = neu.filter((it) => /^xmas/.test(it.name) || (MARKT_ORTE[key].extra ?? []).includes(it.name));
+    const rest = mit.items.filter((it) => !BODEN.test(it.name) && !it.fern);
+    for (const [i, it] of feste.entries()) {
+      const A = gestellt(it);
+      const h = huelleVon(A);
+      for (const q of rest) {
+        const j = feste.indexOf(q);
+        if (q === it || (j >= 0 && j < i) || wirte.includes(q)) continue;
+        if (STRASSE.test(it.name) && STRASSE.test(q.name) && it.z === q.z) continue; // (die Kette hängt an ihren Masten)
+        const r = Math.hypot(q.fp.hw, q.fp.hd) + 2.5;
+        if (q.fp.cx + r < h[0] || q.fp.cx - r > h[1] || q.fp.cz + r < h[4] || q.fp.cz - r > h[5]) continue;
+        const n = schnitte(A, gestellt(q));
+        geprueft++;
+        ok(n === 0, `${wo}: ${it.name} (${(it.x - STREET.curbR).toFixed(1)}, ${(-it.z).toFixed(1)}) steckt in ${q.name} (${(q.x - STREET.curbR).toFixed(1)}, ${(-q.z).toFixed(1)}), ${n} Dreiecke`);
+      }
+    }
+    huetten += H.length;
+    gaeste += neu.filter((it) => city.info(it.name).pose && !wirte.includes(it)).length;
+  }
+}
+ok(ohneKette.length <= 1, `Startorte ohne Lichterkette voraus: ${ohneKette}`);
+// das Maß, mit dem der Plan der Fangruppe Platz lässt, umschließt die gebaute Gruppe
+ok(city.fanExt().every((v, i) => (i % 2 ? FAN_RAUM[i] >= v : FAN_RAUM[i] <= v)), `Fangruppe ${city.fanExt()} größer als FAN_RAUM ${FAN_RAUM}`);
+
+// In Raten geplant (city.js planTown: hier ein neuer Baustein je Aufruf) kommt der Plan nur beim letzten Aufruf bis zum
+// Markt. Seine Bausteine fragt er zuerst ab; vorher begann für jeden der ganze Plan von vorn, und am ersten Markt der
+// Fahrt ruckelte es eine halbe Sekunde lang
+{
+  const neu = createCityKit(W);
+  const sec = abschnitt(places.find((q) => q.key === 'Fulda'), false);
+  townPlan(neu, sec);
+  let auftrag = null;
+  townPlan({ ...neu, planTown: (...a) => (auftrag = a) }, sec, 0, 'winter');
+  const [ort, opts] = auftrag;
+  let plan = null;
+  let aufrufe = 0;
+  let amMarkt = 0;
+  while (!plan && aufrufe < 200) {
+    let da = false;
+    const markt = { ...opts.markt, get huetten() { da = true; return undefined; } };
+    plan = neu.planTown(ort, { ...opts, markt });
+    aufrufe++;
+    if (da) amMarkt++;
+  }
+  ok(plan?.markt && aufrufe > 8 && amMarkt === 1, `Plan in Raten: ${amMarkt} von ${aufrufe} Aufrufen kamen bis zum Markt`);
+}
+
+// der Schein auf dem Pflaster: ein Netz am Baum, vor jeder Hütte ein Fleck, am Tag unsichtbar
+{
+  const plan = townPlan(city, abschnitt(places.find((q) => q.key === 'Fulda'), false), Infinity, 'winter');
+  const baum = plan.items.find((it) => it.name === 'xmasTree');
+  const netze = city.street.extras('xmasTree', baum.extras);
+  ok(netze.length === 1 && city.street.extras('xmasTree').length === 0, `Schein: ${netze.length} Netze`);
+  const P = netze[0].geometry.attributes.position;
+  const [c, s] = [Math.cos(baum.ry), Math.sin(baum.ry)];
+  const mitten = [];
+  for (let i = 0; i < P.count; i += 4) {
+    const [x, z] = [0, 1].map((k) => [0, 1, 2, 3].reduce((a, j) => a + (k ? P.getZ(i + j) : P.getX(i + j)) / 4, 0));
+    mitten.push([baum.x + x * c + z * s, baum.z - x * s + z * c]);
+  }
+  ok(mitten.length === plan.markt.huetten.length + 1, `Schein: ${mitten.length} Flecken`);
+  for (const h of plan.markt.huetten) ok(mitten.some(([x, z]) => Math.hypot(x - h.x - 2.5 * Math.sin(h.ry), z - h.z - 2.5 * Math.cos(h.ry)) < 0.01), `Schein: vor ${h.name} liegt keiner`);
+  const lampe = sunUniforms.uLampe.value;
+  const hell = [0, 1].map((v) => {
+    sunUniforms.uLampe.value = v;
+    netze[0].onBeforeRender();
+    return netze[0].material.opacity;
+  });
+  sunUniforms.uLampe.value = lampe;
+  ok(hell[0] === 0 && hell[1] > 0.3, `Schein am Tag ${hell[0]}, in der Nacht ${hell[1]}`);
+}
+
+// --- 6. Das Spiel stellt die Marktzeit ein ---------------------------------------------------------------------------
+{
+  const p = places.find((q) => q.key === 'Fulda');
+  for (const an of ['', 'herbst', 'winter']) {
+    const gebaut = [];
+    const T = Object.create(Towns.prototype);
+    T.marktzeit = an;
+    T.kit = { ...city, buildTown: (plan) => (gebaut.push(plan), { userData: {}, position: { set() {} }, rotation: {}, traverse() {}, updateMatrix() {} }) };
+    try {
+      T.lay({ sec: abschnitt(p, false), frame: { add() {} } }, true);
+    } catch {
+      // (was nach dem Bau des Orts kommt, braucht die ganze Welt; hier zählt nur sein Plan)
+    }
+    ok(gebaut.length === 1 && !!gebaut[0].markt === !!an && (!an || gebaut[0].markt.huetten.every((h) => h.name.endsWith('Warm') === (an === 'herbst'))), `Towns.marktzeit „${an}“: Plan ${gebaut.length ? (gebaut[0].markt ? 'mit' : 'ohne') : 'fehlt'} Markt`);
+  }
+  const fahrt = readFileSync(new URL('../src/main/fahrt.js', import.meta.url), 'utf8');
+  const start = fahrt.slice(fahrt.indexOf('export function xxlStart'));
+  const stelle = start.indexOf('xxl.towns.marktzeit = marktzeit(');
+  ok(stelle > 0 && stelle < start.indexOf('xxl.reset('), 'xxlStart (main/fahrt.js) stellt die Marktzeit nicht vor dem Bau der Orte ein');
+}
+
+// --- 7. Der Chat am Markt --------------------------------------------------------------------------------------------
+{
+  const { makeStream } = await import('./stream-sim.mjs');
+  const { CHAT } = await import('../src/data.js');
+  const { ORT_CHAT, LAND_CHAT } = await import('../src/data-orte-chat.js');
+  const { FACTS, MARKT_NAH, ORTSGEDAECHTNIS } = await import('../src/game/parts/ereignisse.js');
+  const { untag } = await import('../src/game/parts/stream.js');
+  // der Vorrat: jeder Markt hat etwas zu erzählen, keine Zeile steht zweimal da, keine ist zu lang
+  const eigen = [...Object.values(MARKT_CHAT).flat(), ...MARKT_CHAT_ALLE];
+  ok(Object.keys(MARKT_CHAT).every((k) => MARKT_ORTE[k]), 'MARKT_CHAT nennt einen Ort ohne Weihnachtsmarkt');
+  for (const key of orte) ok(marktChat(key).length > 0, `${key}: zum Weihnachtsmarkt fällt dem Chat nichts ein`);
+  const andere = new Set([CHAT, ORT_CHAT, LAND_CHAT].flatMap((t) => Object.values(t).filter(Array.isArray).flat()).filter((l) => typeof l === 'string').map(untag));
+  ok(new Set(eigen.map(untag)).size === eigen.length && !eigen.some((l) => andere.has(untag(l))), 'eine Zeile vom Weihnachtsmarkt steht zweimal im Chat');
+  for (const l of eigen) {
+    ok([...untag(l)].length <= 95, `zu lang (${[...untag(l)].length}): ${l}`);
+    ok(l === untag(l) || l.slice(1, l.indexOf(']')).split(' ').every((k) => k in FACTS), `unbekanntes Stichwort: ${l}`);
+  }
+  // im Spiel: der Wagen steht weg Meter vor der Mitte des Platzes
+  const g = makeStream({ seed: 3, endless: true }).game;
+  const advent = g.streamT;
+  ok(marktzeit(advent), 'die Uhr der Prüfstände steht nicht in der Marktzeit');
+  const lage = (key, weg, t = advent) => {
+    const i = places.findIndex((p) => p.key === key);
+    const section = { kind: 'stadt', place: i, s0: 0, s1: 1200, spotS: 700 };
+    g.streamT = t;
+    g.navi.target = null;
+    g.world.trip = () => ({ section, s: section.spotS - weg, country: places[i].cc });
+  };
+  /** Die Zeilen, die der Chat dort in n Anläufen schreibt, zwischen zweien liegt mehr als seine längste Pause. */
+  const schreibt = (n) => Array.from({ length: n }, () => {
+    g.t += ORTSGEDAECHTNIS.ziel[1] + 1;
+    return g.ortChat();
+  }).filter(Boolean);
+  const nurHier = new Set(eigen.map(untag));
+  for (const key of orte) {
+    const vomOrt = marktChat(key).map(untag);
+    lage(key, MARKT_NAH.vor - 5);
+    g.ortReset();
+    // (eben erst hat er sich an etwas anderes erinnert: Die erste Zeile vom Markt wartet nicht auf das Ende der Pause)
+    g.ortChatT = g.t + 30;
+    const erste = g.ortChat();
+    ok(vomOrt.includes(erste), `${key}: am Weihnachtsmarkt schreibt der Chat zuerst „${erste}“`);
+    ok(g.ortChat() === '', `${key}: zwei Zeilen ohne Pause`);
+    const alle = [erste, ...schreibt(80)];
+    const immer = marktChat(key).filter((l) => l === untag(l));
+    ok(immer.every((l) => alle.includes(l)), `${key}: ${immer.filter((l) => !alle.includes(l))} kommt nie`);
+    ok(alle.filter((l) => MARKT_CHAT_ALLE.includes(l)).length === MARKT_CHAT_ALLE.length && new Set(alle).size === alle.length, `${key}: die Zeilen für alle Märkte fehlen, oder eine kommt zweimal`);
+    // davor, dahinter und außerhalb der Zeit: keine davon
+    for (const [wo, weg, t] of [['davor', MARKT_NAH.vor + 5], ['dahinter', -MARKT_NAH.nach - 5], ['im Oktober', 50, Date.UTC(2026, 9, 20)], ['Ende Januar', 50, Date.UTC(2027, 0, 25)]]) {
+      lage(key, weg, t);
+      g.ortReset();
+      const falsch = schreibt(30).filter((l) => nurHier.has(l));
+      ok(!falsch.length, `${key}, ${wo}: ${falsch}`);
+    }
+  }
+  // ein Ort ohne Weihnachtsmarkt
+  lage('Würzburg', 20);
+  g.ortReset();
+  ok(!schreibt(40).some((l) => nurHier.has(l)), 'in Würzburg erzählt der Chat vom Weihnachtsmarkt');
+}
+
+if (failed) {
+  console.log(`weihnachtsmarkt-test: ${failed} Fehler`);
+  process.exit(1);
+}
+console.log(`Weihnachtsmarkt: ${orte.length} Orte, je als Durchfahrt und Startort: ${huetten} Hütten, ${gaeste} Gäste, ${lichter} Lichterketten, ${geprueft} Paare auf Schnitte geprüft; ${Object.values(MARKT_CHAT).flat().length + MARKT_CHAT_ALLE.length} eigene Chatzeilen`);
