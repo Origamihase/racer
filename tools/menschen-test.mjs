@@ -7,6 +7,8 @@
 //  - die Proportionen: Kopfhöhe zu Körperhöhe 1 : 4,5, Kinder kleiner und mit größerem Kopf;
 //  - die Formkorrekturen aus B11: der Hüftring ist so breit wie Hüftgelenk und Oberschenkel (keine Stufe außen), der
 //    Schulterring reicht über das Schultergelenk, die Arme hängen im Stand nah am Körper;
+//  - Köpfe rundum dicht (Audit 11 R62-M1): neben dem Gesicht sieht man nicht durch die Haare auf den Hintergrund, und
+//    bei Walte stehen keine Haare durch die Mütze;
 //  - alle Haltungen bauen (Sitzen, Schild, Filmen, Spielen, Gehen mit Stock oder Hund), Füße auf dem Boden;
 //  - Gehende: alle Bilder einer Art haben gleich viele Ecken (Überblenden), die Schrittlänge folgt der Beinlänge (die
 //    Füße gleiten nicht), höchstens so viele Dreiecke wie ALT;
@@ -36,6 +38,7 @@ const { masse, FORM } = await import('../src/world/kit/mensch.js');
 const { teilung } = await import('../src/world/kit/citycore.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { places, townLen } = await import('../src/map/graph.js');
+const { flaechen, blick } = await import('./lib/ebenen.mjs');
 
 let fails = 0;
 const ok = (c, msg) => {
@@ -117,6 +120,27 @@ console.log(`Dreiecke aller Figuren nah/fern: ${summe.join('/')} (Plüschfigur $
   }
 }
 ok(kit.geo('mann_stand').info.h > 1.65 && kit.geo('mann_stand').info.h < 1.95, `mann_stand ${kit.geo('mann_stand').info.h} m hoch`);
+
+// 2b. Köpfe aus 1,7 m von allen Seiten: Früher war der Pagenschnitt der Hundehalterin von vorn neben dem Gesicht offen
+// (5 % der Fläche) und der Haarkranz unter Hüten stand bis 3 cm vom Kopf ab (2,6 %)
+for (const nm of [...namen.filter((q) => /_stand$|^musik/.test(q)), 'walte']) {
+  const tris = flaechen(kit.geo(nm));
+  const y = nm.startsWith('kind') ? 1 : 1.62;
+  let schlimm = { p: 0 };
+  for (const grad of [0, 30, 60, 90, 130, 180, 230, 270, 300, 330]) {
+    const a = (grad * Math.PI) / 180;
+    const v = blick(tris, [Math.sin(a) * 1.7 + 0.013, y + 0.05, Math.cos(a) * 1.7 + 0.017], [0.001, y, 0.001], 20, 200);
+    if (v.hohl / v.flaeche > schlimm.p) schlimm = { p: v.hohl / v.flaeche, grad };
+  }
+  ok(schlimm.p < 0.013, `${nm}: Kopf aus ${schlimm.grad}° zu ${(schlimm.p * 100).toFixed(1)} % durchsichtig`);
+}
+{
+  // Walte: die gelbe Mütze hat einen hellen Umschlag, darüber darf nichts Dunkles (Haare) stehen
+  const oben = (wahl) => Math.max(...flaechen(kit.geo('walte')).filter((t) => wahl(...t.c)).flatMap((t) => t.p.map((q) => q[1])));
+  const rand = oben((r, g, b) => r > 0.2 && g / r > 0.6 && g / r < 0.75 && b / r > 0.15 && b / r < 0.3);
+  const haar = oben((r, g, b) => Math.max(r, g, b) < 0.06);
+  ok(rand > 1.5 && haar > 1.4 && haar <= rand, `Walte: Haare bis ${haar.toFixed(2)} m, der Rand der Mütze liegt auf ${rand.toFixed(2)} m`);
+}
 
 // 3. Haltungen
 for (const nm of namen) {

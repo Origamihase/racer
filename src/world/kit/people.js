@@ -337,6 +337,7 @@ function hair(b, { style, col }, c, r, s, lean = false, wsNeu = 0) {
   const near = b.lod === 0;
   // wsNeu: Teilung für den neuen Körper (B10), sonst wie bisher
   const ws = wsNeu || (near ? (lean ? 10 : 12) : 6);
+  const ort = near && wsNeu > 0; // die Leute im Ort von nahem
   // lat0: Rand an den Seiten (rad über dem Äquator), tilt: wie weit der Rand vorn steigt und hinten fällt
   const cap = (lat0, tilt, grow = 1.06) => b.xf(c, [-tilt, 0, 0], 1, () => F.ball(0, 0, 0, r * grow, col, { ws, hs: near ? 3 : 2, lat: [lat0, Math.PI / 2] }));
   // Pony: flache Locke am vorderen Rand, leicht zur Seite gescheitelt
@@ -347,16 +348,25 @@ function hair(b, { style, col }, c, r, s, lean = false, wsNeu = 0) {
   };
   switch (style) {
     case 'bald':
-      // Haarkranz unter dem Hut (nur mit Hut): Band um den Hinterkopf, endet hinter den Ohren
-      F.ball(c[0], c[1], c[2], r * 1.04, col, { ws: near ? 6 : 4, hs: 2, lat: [-0.32, 0.4], top: false, a0: 1.9, a1: TAU - 1.9 });
+      // Haarkranz unter dem Hut (nur mit Hut): Band um den Hinterkopf, von nahem mit denselben Kanten wie der Kopf (acht
+      // Seiten, sonst klafft es bis 3 cm) und vorn an den Ohren auch von innen
+      if (ort) for (const [a0, a1] of [[Math.PI / 2, Math.PI * 1.5], [Math.PI * 0.75, Math.PI / 2], [Math.PI * 1.5, Math.PI * 1.25]]) {
+        F.ball(c[0], c[1], c[2], r * 1.04, col, { ws: a1 > a0 ? 4 : 1, hs: 2, lat: [-0.32, 0.4], top: false, a0, a1, facet: a1 < a0 });
+      } else F.ball(c[0], c[1], c[2], r * 1.04, col, { ws: near ? 6 : 4, hs: 2, lat: [-0.32, 0.4], top: false, a0: 1.9, a1: TAU - 1.9 });
       break;
     case 'bob': {
       cap(0.02, 0.32, 1.07);
       // Vorhang bis zum Kinn an Seiten und Hinterkopf, vorn für das Gesicht offen
       const prof = [[r * 0.94, -r * 0.7], [r * 1.1, -r * 0.52], [r * 1.12, -r * 0.1], [r * 1.04, r * 0.3]];
-      F.lathe(c[0], c[1], c[2], prof, col, { seg: near ? 9 : 5, a0: 0.95, a1: TAU - 0.95, top: false, ks: [0.8, 0.9, 1, 1] });
-      // an Brunnenfiguren auch von innen: Von unten sieht man neben dem Hals auf die Rückseite
-      if (b.zu) F.lathe(c[0], c[1], c[2], prof, col, { seg: 9, a0: TAU - 0.95, a1: 0.95, top: false, facet: true, k: 0.8 });
+      if (ort) prof.splice(1, 2, [r * 1.12, -r * 0.42]); // ein Ring weniger, dafür mit Innenseite (gleich viele Dreiecke)
+      const seg = ort ? 8 : near ? 9 : 5;
+      F.lathe(c[0], c[1], c[2], prof, col, { seg, a0: 0.95, a1: TAU - 0.95, top: false, ks: ort ? [0.8, 0.92, 1] : [0.8, 0.9, 1, 1] });
+      // von nahem auch von innen: an Brunnenfiguren ganz (von unten sieht man neben dem Hals auf die Rückseite), im Ort
+      // nur die zwei Seiten neben dem Gesicht (von vorn sah man dort durch die Haare auf den Hintergrund)
+      const innen = (von, bis, n) => F.lathe(c[0], c[1], c[2], prof, col, { seg: n, a0: bis, a1: von, top: false, facet: true, k: 0.8 });
+      const seite = ((TAU - 1.9) * 3) / 8;
+      if (b.zu) innen(0.95, TAU - 0.95, seg);
+      else if (ort) for (const von of [0.95, TAU - 0.95 - seite]) innen(von, von + seite, 3);
       break;
     }
     case 'pony':
@@ -401,7 +411,7 @@ const helmet = (col) => (b, c, r, s) => {
 const beanie = (col) => (b, c, r, s) => {
   // Mütze und Umschlag sitzen über den Augen (Augenoberkante bei etwa 0,28 r)
   b.F.ball(c[0], c[1], c[2], r * 1.08, col, { ws: 9, hs: 3, lat: [0.3, Math.PI / 2], sy: 1.08 });
-  b.F.lathe(c[0], c[1] + r * 0.3, c[2], [[r * 1.08, 0], [r * 1.08, 0.07 * s]], mix(col, 0xffffff, 0.3), { seg: 8, top: false });
+  b.F.lathe(c[0], c[1] + r * 0.3, c[2], [[r * 1.1, 0], [r * 1.1, 0.07 * s]], mix(col, 0xffffff, 0.3), { seg: 9, top: false });
   b.F.ball(c[0], c[1] + r * 1.2, c[2], 0.07 * s, PAL.frame, { ws: 5, hs: 3 });
 };
 const strawHat = (b, c, r, s) => {
@@ -686,7 +696,7 @@ function figurDefs() {
   defs.walte = {
     kind: 'walte', tints: [0x2f8f5b], far: true, fade: 0.9, low: 0.84,
     make: (b) => {
-      const info = fig(b, { skin: SKIN[1], hair: { style: 'short', col: HAIR[1] }, pants: PANTS[1], hat: beanie(0xf2c230), hatH: 0.12, pose: 'film', extra: phone });
+      const info = fig(b, { skin: SKIN[1], hair: { style: 'bald', col: HAIR[1] }, pants: PANTS[1], hat: beanie(0xf2c230), hatH: 0.12, pose: 'film', extra: phone });
       return { w: info.w, d: info.d, h: info.h, pose: 'film', person: 'walte', fleck: [0.8, 0.7] };
     },
   };
