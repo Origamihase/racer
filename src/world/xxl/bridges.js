@@ -297,8 +297,12 @@ function structure(b, X) {
       }
     }
   }
-  // Pfosten der Gewässerschilder (die Tafeln setzt build): rechts vor der Brücke, für die Gegenrichtung links am Ende
-  if (b.name) for (const [x, z] of signSpots(X, L)) F.box(x, capH, z, 0.09, SIGN.y + SIGN.h / 2 - capH, 0.09, 0x9aa0a6);
+  // Pfosten und Bleche der Gewässerschilder (die Bilder setzt build davor): rechts vor der Brücke, für die Gegenrichtung
+  // links am Ende. (Ohne Blech stand dort nur ein Pfosten: Dieses Schild sieht man von hinten – Code-Audit 11, R62-L11)
+  if (b.name) signSpots(X, L).forEach(([x, z], i) => {
+    F.box(x, capH, z, 0.09, SIGN.y + SIGN.h / 2 - capH, 0.09, 0x9aa0a6);
+    F.box(x, SIGN.y - SIGN.h / 2, z + (i ? -0.03 : 0.03), SIGN.w, SIGN.h, 0.05, 0x9aa0a6);
+  });
   return bau.done({});
 }
 

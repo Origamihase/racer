@@ -81,6 +81,16 @@ const WAVE_T = 2.6; // so lange winkt Elsa zurück (s)
 // Tiefenstufen nach vorne, damit nichts dahinter durchflimmert, egal wie weit weg.
 const FRONT = { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 };
 
+/**
+ * Rückseite einer Tafel: umriss liegt in ihrer Ebene (Bildseite nach +z), tafel ist ihr Mesh. Die Bildseite ist nur von
+ * vorn zu sehen; ohne Rückseite stand im Spiegel und aus dem Seitenfenster nur der Pfosten da (Code-Audit 11, R62-L11,
+ * 22.12.2026). Das Blech kommt mit dem Pfosten in ein Mesh (mats.steel), so kostet es keinen Zeichenaufruf.
+ */
+function ruecken(umriss, tafel) {
+  tafel.updateMatrix();
+  return umriss.clone().rotateY(Math.PI).applyMatrix4(tafel.matrix);
+}
+
 // Lärmschutzwand am Dorf: Mitte der 0,3 m dicken Wand. Davor bleibt Platz für den Blitzer (bis +1,95 m) und
 // den Fuß der Schilderbrücke (bis +2,05 m), dahinter für die Brückenpfeiler (ab +2,9 m).
 const WALL_X = ROAD.right + 2.35;
@@ -1283,9 +1293,7 @@ export class Scenery {
 
   makeKmSign(text) {
     const g = new THREE.Group();
-    if (!this.kmGeo) this.kmGeo = { post: new THREE.BoxGeometry(0.08, 1.4, 0.08), board: new THREE.PlaneGeometry(0.5, 0.38) };
-    const post = new THREE.Mesh(this.kmGeo.post, this.mats.steel);
-    post.position.y = 0.7;
+    this.kmGeo ??= { board: new THREE.PlaneGeometry(0.5, 0.38), post: null };
     // eigene Textur, freigegeben mit dem Schild (Audit 8, Befund W1: je Schild ein neuer Text, im Zwischenspeicher
     // verdrängten sie die Texturen der Vorräte)
     const tex = this.leinwand(128, 96, (ctx, w, h) => {
@@ -1304,7 +1312,9 @@ export class Scenery {
     const board = new THREE.Mesh(this.kmGeo.board, W.std({ ...FRONT, map: tex, roughness: 0.6 }));
     board.position.set(0, 1.35, 0.1);
     board.rotation.y = -0.25;
-    g.add(post, board);
+    // (Pfosten und Rückseite der Tafel, für alle Schilder gleich)
+    this.kmGeo.post ??= mergeGeometries([new THREE.BoxGeometry(0.08, 1.4, 0.08).translate(0, 0.7, 0), ruecken(this.kmGeo.board, board)]);
+    g.add(new THREE.Mesh(this.kmGeo.post, this.mats.steel), board);
     g.userData.active = true;
     g.userData.onRelease = () => {
       board.material.dispose();
@@ -1570,18 +1580,29 @@ export class Scenery {
     return mergeGeometries([wayStrip(st), wayStrip(cross)]);
   }
 
-  makeSpeedSign(limit, art = 'eu', bau = false) {
+  /**
+   * Dasselbe Schild rechts und am Mittelstreifen, je an einem Pfosten (Höhe top): das Bild tex auf b × h Metern, seine
+   * Mitte auf Höhe y. umriss: die Rückseite des Schilds, so geschnitten wie das Bild auf seinem durchsichtigen Grund.
+   */
+  schildPaar(tex, b, h, y, top, umriss) {
     const g = new THREE.Group();
-    const tex = speedSignTexture(limit, art, bau);
     const mat = W.std({ ...FRONT, map: tex, transparent: true, alphaTest: 0.4, roughness: 0.5 });
+    const bild = new THREE.PlaneGeometry(b, h);
+    const stahl = [];
     for (const x of [ROAD.right + 1.3, MEDIAN_X]) {
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.6, 6), this.mats.steel);
-      post.position.set(x, 1.3, 0);
-      const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), mat);
-      sign.position.set(x, 2.5, 0.1);
-      g.add(post, sign);
+      const sign = new THREE.Mesh(bild, mat);
+      sign.position.set(x, y, 0.1);
+      stahl.push(new THREE.CylinderGeometry(0.04, 0.04, top, 6).translate(x, top / 2, 0), ruecken(umriss, sign));
+      g.add(sign);
     }
+    g.add(new THREE.Mesh(mergeGeometries(stahl), this.mats.steel));
     return g;
+  }
+
+  makeSpeedSign(limit, art = 'eu', bau = false) {
+    // (Umriss wie in textures.js speedSignTexture, 256 Bildpunkte je Meter: rund, in Nordamerika eine hohe Tafel)
+    const umriss = art === 'us' || art === 'ca' ? new THREE.PlaneGeometry(200 / 256, 250 / 256) : new THREE.CircleGeometry(122 / 256, 24);
+    return this.schildPaar(speedSignTexture(limit, art, bau), 1.0, 1.0, 2.5, 2.6, umriss);
   }
 
   /**
@@ -1862,16 +1883,12 @@ export class Scenery {
       ctx.textBaseline = 'middle';
       ctx.fillText(text, 128, 266);
     });
-    const mat = W.std({ ...FRONT, map: tex, transparent: true, alphaTest: 0.4, roughness: 0.5 });
-    const g = new THREE.Group();
-    for (const x of [ROAD.right + 1.3, MEDIAN_X]) {
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.9, 6), this.mats.steel);
-      post.position.set(x, 1.45, 0);
-      const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.4), mat);
-      sign.position.set(x, 2.45, 0.1);
-      g.add(post, sign);
-    }
-    return g;
+    // Umriss der Rückseite in Bildpunkten wie oben: Dreieck oder Raute, darunter das Zusatzzeichen
+    const flaeche = (...p) => new THREE.Shape(p.map(([x, y]) => new THREE.Vector2(((x - 128) / 256) * 1.2, ((150 - y) / 300) * 1.4)));
+    const teile = [art === 'usText' || art === 'raute' || art === 'rauteGelb' ? flaeche([128, 230], [242, 116], [128, 2], [14, 116]) : flaeche([6, 220], [250, 220], [128, 6])];
+    const pw = art === 'gb' ? 200 : 144;
+    if (art !== 'usText') teile.push(flaeche([128 - pw / 2, 296], [128 + pw / 2, 296], [128 + pw / 2, 234], [128 - pw / 2, 234]));
+    return this.schildPaar(tex, 1.2, 1.4, 2.45, 2.9, new THREE.ShapeGeometry(teile));
   }
 
   /**
@@ -2214,8 +2231,7 @@ export class Scenery {
     sign.position.set(-4.2, 2.3, 1.5);
     sign.rotation.y = 0.5;
     // der Pfosten steht ≈ 9 cm hinter dem schräg gestellten Schild (vorher ragte seine Kante bis 7 mm heran)
-    const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.8, 0.12), this.mats.steel);
-    post.position.set(-4.2, 0.9, 1.3);
+    const post = new THREE.Mesh(mergeGeometries([new THREE.BoxGeometry(0.12, 1.8, 0.12).translate(-4.2, 0.9, 1.3), ruecken(sign.geometry, sign)]), this.mats.steel);
     g.add(basin, rim, water, column, bowl, jet, fall, sign, post);
     g.userData.animate = (t) => {
       jet.scale.y = 1 + Math.sin(t * 7) * 0.08;
