@@ -5,6 +5,7 @@ import { fmtNum, fmtCent, fmtEuro, fmtClock, clamp, tachoKmh, fmtKonto, kontoMin
 import { seiten, SPIEGEL } from '../map/linksverkehr.js';
 import { nameColor, nameBreak, BOTS, SCHOENNBRUN } from '../data.js';
 import { DamageBadge, CruiseBadge } from './drive-hud.js';
+import { emojisJetzt } from './emoji.js';
 import { drawTurnIcon } from '../map/symbols.js';
 import { fmtOdo, fmtKm } from '../map/navroute.js';
 import { NARROW_MID, infoWidth, overlap, cockpitParts, portraitNarrow, droneHud, freeView, facecamWidth, FC_MIN_W, chatWidth, chatBottom, radFlaechen, radPlatz } from './sicht.js';
@@ -743,6 +744,7 @@ export class UI {
    * ganz, statt angeschnitten unter der Kopfzeile zu hängen.
    */
   trimChat() {
+    emojisJetzt();
     const list = this.chatList;
     list.scrollTop = list.scrollHeight;
     if (!list.clientHeight) return;
