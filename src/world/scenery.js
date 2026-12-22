@@ -150,11 +150,13 @@ export const houseGeo = () => dropInGeo('house');
 export const roofGeo = () => dropInGeo('roof');
 
 /**
- * Material der Dorfhäuser am Rand der Autobahn: Nachts brennt in drei von sieben Fenstern Licht, so viele und so warm wie
- * in den Orten (kit/citycore.js LICHT_AN, fensterlicht). In welchen, hängt an den Maßen des Hauses: Die bleiben, auch
- * wenn seine Lage im Netz nachrückt (REANCHOR). fenster: Nummer der Scheibe, 0 für alles andere (kit/nature.js houseDrop).
+ * Material der Dorfhäuser: Nachts brennt in drei von sieben Fenstern Licht, so viele und so warm wie in den Orten
+ * (kit/citycore.js LICHT_AN, fensterlicht). In welchen, hängt an haus, einer Zahl aus der Matrix der Instanz, die bleibt,
+ * auch wenn die Lage des Hauses im Netz nachrückt (REANCHOR): am Rand der Autobahn seine Maße, an der Landstraße sein
+ * Abstand zur Straße (xxl/forest.js). fenster: Nummer der Scheibe, 0 für alles andere (kit/nature.js houseDrop), unter 0
+ * das Schaufenster, das immer leuchtet.
  */
-function hausMaterial() {
+export function hausMaterial(haus = 'instanceMatrix[0].x * 7.31 + instanceMatrix[1].y * 3.17') {
   const mat = W.lambert({ vertexColors: true });
   const vorher = mat.onBeforeCompile;
   const schluessel = mat.customProgramCacheKey;
@@ -163,14 +165,14 @@ function hausMaterial() {
     shader.vertexShader = shader.vertexShader.replace('void main() {', `attribute float fenster;
 varying float vFenster;
 void main() {
-  vFenster = 0.0;
+  vFenster = fenster < 0.0 ? 1.0 : 0.0;
 #ifdef USE_INSTANCING
-  if (fenster > 0.5) vFenster = step(fract(instanceMatrix[0].x * 7.31 + instanceMatrix[1].y * 3.17 + fenster * 0.618034), ${(3 / 7).toFixed(4)});
+  if (fenster > 0.5) vFenster = step(fract(${haus} + fenster * 0.618034), ${(3 / 7).toFixed(4)});
 #endif`);
     shader.fragmentShader = shader.fragmentShader.replace('void main() {', 'varying float vFenster;\nvoid main() {').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
   if (uLampe > 0.0 && vFenster > 0.5) totalEmissiveRadiance += vec3(1.0, 0.49, 0.155) * (uLampe * (0.50 + diffuseColor.b));`);
   };
-  mat.customProgramCacheKey = () => schluessel.call(mat) + '|dorffenster';
+  mat.customProgramCacheKey = () => `${schluessel.call(mat)}|dorffenster ${haus}`;
   return mat;
 }
 
