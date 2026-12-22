@@ -26,7 +26,7 @@ function festival(b) {
     for (let i = 0; i < 4; i++) F.box(k * 1.38, 0.21 + 0.129 * i, 0.34, 0.078, 0.084, 1.38, IRON);
   }
   F.box(0, 1.28, -0.43, 2.24, 0.23, 0.21, wood);
-  F.rbox(0, 1.84, -0.41, 2.82, 0.91, 0.18, 0.068, PAL.patina);
+  F.rbox(0, 1.84, -0.41, 2.82, 0.91, 0.18, 0.068, PAL.patina, { bottom: true });
   for (let i = -2; i <= 2; i++) F.box(0, 2.26 + 0.112 * i, -0.312, 2.47, 0.014, 0.018, CITY.copper);
   for (const [x, y] of [[-0.87, 2.05], [-0.46, 2.16], [0.18, 2.28], [0.74, 2.17]]) {
     F.ball(x, y, -0.27, 0.079, PAL.brass, { sx: 1.51, sz: 0.62 });
@@ -41,14 +41,14 @@ function ferjekai(b) {
   for (let i = 0; i < 10; i++) F.box(0, 0.12 + 0.264 * i, -0.76, 3.34, 0.257, 0.31, PAL.rust, { k: 0.84 + 0.027 * i });
   for (const k of seiten) {
     F.box(k * 1.58, 0.11, -0.55, 0.16, 2.65, 0.143, PAL.birch);
-    F.rod([0, 3.26, -0.74], [k * 1.94, 2.76, -0.74], 0.16, CITY.ink, { seg: 4 });
+    F.rod([0, 3.26, -0.74], [k * 1.94, 2.76, -0.74], 0.16, CITY.ink, { seg: 4, caps: true });
   }
   F.extrude([[-1.67, 2.74], [0, 3.24], [1.67, 2.74]], -0.925, -0.61, PAL.rust);
   F.rbox(-0.51, 2.06, -0.56, 0.59, 0.46, 0.12, 0.031, PAL.birch);
   for (let j = 0; j < 5; j++) F.box(-0.51, 2.12 + 0.077 * j, -0.49, 0.41, 0.032, 0.042, IRON);
   trog(b, -0.54, 0.27, 1.44, 1.51, 0.42, steel);
-  F.rod([-0.54, 1.37, -0.66], [-0.54, 1.37, -0.31], 0.167, steel);
-  F.rod([-0.54, 1.37, -0.41], [-0.54, 1.37, -0.29], 0.214, IRON);
+  F.rod([-0.54, 1.37, -0.66], [-0.54, 1.37, -0.31], 0.167, steel, { caps: true });
+  F.rod([-0.54, 1.37, -0.41], [-0.54, 1.37, -0.29], 0.214, IRON, { caps: true });
   hahn(b, -0.54, 1.37, -0.31, 0.42);
   F.rod([0.71, 1.93, -0.71], [0.71, 1.93, -0.046], 0.078, steel);
   b.xf([0.71, 1.44, -0.37], [PI / 2, 0, 0], 1, () => {
@@ -71,7 +71,7 @@ function regenklappe(b) {
   F.extrude([[0.46, 1.51], [0.46, 2.19], [1, 1.51]], -0.27, -0.22, PAL.brass);
   F.cyl(-0.98, 0.09, -0.31, 0.126, 0.126, 3.08, steel);
   for (const y of [0.35, 1.29, 1.73, 2.6]) F.cyl(-0.98, y, -0.31, 0.15, 0.15, 0.064, IRON);
-  F.rod([-0.98, 1.58, -0.31], [-0.98, 1.48, 0.09], 0.132, steel);
+  F.rod([-0.98, 1.58, -0.31], [-0.98, 1.48, 0.09], 0.132, steel, { caps: 'end' });
   F.ball(-0.98, 1.51, 0.12, 0.14, IRON, { sy: 0.37 });
   F.cyl(-0.98, 0.09, 0.61, 0.701, 0.701, 0.13, STONE);
   figureAt(b, -0.98, 0.21, 0.61, 0, 0.099);
@@ -107,7 +107,7 @@ function volksloh(b) {
   F.ball(0, 1.37, 0.037, 0.098, 0xe9f9ff, { sz: 0.43 });
   F.cyl(0, 1.41, 0.037, 0.093, 0.006, 0.12, 0xe9f9ff);
   trog(b, 0, 0.51, 1.02, 0.92, 0.32, steel);
-  bogen(b, [0, 0.89, 0.31], [0, -0.32, 0], 0.32);
+  bogen(b, [0, 0.875, 0.31], [0, -0.32, 0], 0.32);
   for (const k of seiten) {
     F.cyl(k * 1.06, 0.1, -0.14, 0.34, 0.43, 0.36, STONE, { seg: 8 });
     figureAt(b, k * 1.06, 0.43, -0.14, -k * 0.4, 0.65);
@@ -199,7 +199,7 @@ function feldpumpe(b) {
     for (let j = -2; j <= 2; j++) {
       const z = j * 0.45 - 0.11;
       F.ball(x, 0.35, z, 0.13, k < 0 ? CITY.falu : PAL.orange, { sy: 0.77 });
-      kreis(5, 0.13, (dx, dz, a) => F.rod([x, 0.41, z], [x + dx, 0.61 + 0.092 * sin(a + j), z + dz], 0.039, CITY.leaf, { r1: 0.067 }));
+      kreis(5, 0.13, (dx, dz, a) => F.rod([x, 0.41, z], [x + dx, 0.61 + 0.092 * sin(a + j), z + dz], 0.039, CITY.leaf, { r1: 0.067, caps: 'end' }));
     }
   }
   F.cyl(-1.06, 0.11, 1.31, 0.21, 0.22, 0.45, steel);
@@ -245,7 +245,7 @@ function warder(b) {
       F.ball(0, 1.62, 0.79, 0.076, gruen);
       F.cyl(0, 1.45, 0.79, 0.074, 0.074, 0.17, gruen);
       F.cyl(0, 1.44, 0.79, 0.088, 0.088, 0.056, CITY.brickYellow);
-      bogen(b, [0, 1.46, 0.79], [0, -0.25, 0.63], wy, 0.042);
+      bogen(b, [0, 1.435, 0.79], [0, -0.25, 0.63], wy, 0.042);
     });
   });
   // Holzdauben und zwei geschmiedete Reifen um ein offenes Wasserfass.
@@ -255,7 +255,7 @@ function warder(b) {
   kreis(18, 0.769, (dx, dz, a, i) => b.at(x + dx, 0.16, z + dz, a, () => {
     F.rbox(0, 0, 0, 0.275, 0.68, 0.093, 0.016, wood, { k: 0.98 + 0.12 * sin(i * 5) });
   }));
-  for (const y of [0.3, 0.68]) F.cyl(x, y, z, 0.836, 0.836, 0.072, IRON, { top: false, bot: false, seg: 18, a0: PI / 18 });
+  for (const y of [0.3, 0.68]) F.lathe(x, y, z, [[0.77, 0], [0.836, 0], [0.836, 0.072], [0.77, 0.072]], IRON, { top: false, seg: 18, a0: PI / 18 });
   b.W.pool(x, wy, z, 0.74, SURF);
   // Ein Rotkehlchen am Fassrand blickt in den Wasserstrahl.
   b.at(x + 0.726, 0.84, z + 0.248, 0.51, () => {

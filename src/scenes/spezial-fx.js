@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { TV } from '../world/xxl/brunnentv.js';
 import { STICKSTOFF } from '../game/spezialfolgen.js';
 import { smoothstep } from '../util.js';
+import { sunUniforms } from '../curve.js';
 import { m } from './context.js';
 
 /** Stärke des Wasserspiels zur Zeit t der Folge (0 … 1): ab der Bauchbinde an, vor dem Abblenden wieder aus. */
@@ -93,6 +94,7 @@ export function spezialFx(r, t) {
     // (der Bausch bleibt über dem Pflaster: Ein Sprite, das den Boden schneidet, hätte unten eine harte Kante)
     s.position.set(Math.cos(u.a) * d, size * 0.42 + u.y * 0.5 + u.rise * Math.max(0, tn) * 0.3 + 0.05 * Math.sin(tn * 2 + u.ph), Math.sin(u.a) * d);
     s.material.opacity = 0.8 * k;
+    s.material.color.setScalar(sunUniforms.uTag.value); // (nachts so dunkel wie der Platz, curve.js uTag)
   }
 }
 

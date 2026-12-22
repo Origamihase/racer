@@ -1,0 +1,142 @@
+// Bau der Wahrzeichen und Ortsbilder (Code-Audit 11, Runde 59, 22.12.2026): Die 354 Ortsbilder aus PR 302 und die 100
+// älteren Wahrzeichen in Nah- und Fernform, ohne Grafikkarte (tools/lib/ebenen.mjs) aus der Sicht der Straße:
+//   1. Es flimmert nichts: keine zwei verschieden hellen Flächen in derselben Ebene. An der Frauenkirche in Dresden lagen
+//      dunkle Steine und Fenster gleich tief, in Amsterdam die Straße auf der Gracht, an Stufengiebeln Dach und Wand.
+//   2. Man sieht durch nichts hindurch: Ringe, Helme und Dachplatten über Augenhöhe haben eine Unterseite. Strenger als
+//      durchsicht-test: Hier zählt auch die fehlende Fläche, hinter der noch etwas steht.
+//   3. Nichts hängt in der Luft: Segel, Säulen, Riegel, Seile und Fensterbänder berühren, was sie hält.
+//      Dasselbe an Häusern, Straßenmöbeln, Rastanlagen und Terminals (Runde 60): Am Rathaus hingen die Fenster des
+//      Dachreiters 5 m vor ihm, der Schlepper der Containerzüge hatte keine Räder.
+//   4. Die Uhr eines Torturms sitzt über dem Tor, nicht davor.
+//   5. Runde 60: An den Häusern der Orte liegen keine zwei verschieden hellen Böden in derselben Ebene, und eine Öffnung,
+//      die bis zum Fuß der Wand reicht, hat keine Schwelle (am Rathaus lagen drei davon in der Ebene des Sockels).
+// node tools/ortsbau-test.mjs [Teil des Namens]      ZEIGE=1 nennt alle Werte über null
+import { readFileSync } from 'node:fs';
+import { installDom } from './lib/fakedom.mjs';
+import { flaechen, blick, schwebt } from './lib/ebenen.mjs';
+
+installDom();
+const { W } = await import('../src/curve.js');
+const { createCityKit } = await import('../src/world/kit/city.js');
+const { Bau } = await import('../src/world/kit/citycore.js');
+const { turm } = await import('../src/world/kit/ortsbild-bau.js');
+const city = createCityKit(W);
+const kit = city.landmarks;
+
+let fails = 0;
+let checks = 0;
+const ok = (c, text) => {
+  checks++;
+  if (c) return;
+  fails++;
+  console.log('FEHLER: ' + text);
+};
+
+// Augen im Rahmen des Wahrzeichens (Vorderkante z = 0): aus dem Wagen auf der Hauptstraße und vom Drohnenflug daneben.
+// Krumme Werte, sonst liegen Kanten genau auf der Mitte eines Bildpunkts.
+const NAH = [[44.3, 1.3, 24], [17.6, 1.3, 24], [0.4, 1.3, 24], [-18.7, 1.3, 24], [-44.6, 1.3, 24], [80.3, 3, 26], [-60.7, 3, 26]];
+const FERN = [NAH[0], NAH[2], NAH[6]];
+const FLIMMERN = 80; // Bildpunkte eines Bilds mit 1080 Zeilen (Stand 22.12.2026: höchstens 60, ein Raster ist bis 124)
+const HOHL = 0.35; // Prozent der sichtbaren Fläche; was bleibt, ist die offene Unterkante der Traufbretter (b.gable)
+const HOHL_MEHR = { passhuette: 0.8 }; // kleine Hütte mit großem Dach: dieselben Traufbretter
+// Die Stiftsruine deckt ein Zeltdach, das an Seilen hängt (von der Straße nicht zu sehen). Die Lichter am Schaft des
+// Rheinturms sitzen bis 40 cm vor seinen flachen Seiten. Die übrigen sind zu groß für die Zellen.
+const LUFT = new Set(['stiftsruine', 'rheinturm']);
+const ZELLEN = 4e5; // m³ des Kastens um ein älteres Wahrzeichen
+
+const nur = process.argv[2];
+const namen = kit.list('landmark').filter((n) => !nur || n.includes(nur));
+for (const n of namen) {
+  const neu = n.startsWith('platz-');
+  for (const fern of [false, true]) {
+    const geo = kit.geo(n, fern);
+    const tris = flaechen(geo);
+    const { w, d, h } = geo.info;
+    const ziel = [0, h * 0.45, -d / 2];
+    const wer = `${n} (${fern ? 'Fernform' : 'Nahform'})`;
+    let flimmert = { flimmert: 0 };
+    let hohl = 0;
+    for (const o of fern ? FERN : NAH) {
+      const fov = Math.min(100, (360 / Math.PI) * Math.atan(Math.hypot(w, h, d) / 2 / Math.hypot(o[0], o[1] - ziel[1], o[2] - ziel[2])));
+      const b = blick(tris, o, ziel, fov, 200);
+      if (b.flimmert > flimmert.flimmert) flimmert = b;
+      if (b.hohl > 200) hohl = Math.max(hohl, (100 * b.hohl) / b.flaeche);
+    }
+    ok(flimmert.flimmert <= FLIMMERN, `${wer}: ${Math.round(flimmert.flimmert)} Bildpunkte flimmern, zwei Flächen in derselben Ebene bei ${flimmert.wo}`);
+    ok(hohl <= (HOHL_MEHR[n] ?? HOHL), `${wer}: ${hohl.toFixed(2)} % der Fläche sind offen (Rückseite vorn, keine Unterseite oder Stirn)`);
+    if (process.env.ZEIGE && (flimmert.flimmert || hohl > 0.1)) console.log(wer, Math.round(flimmert.flimmert), hohl.toFixed(2));
+    if (fern || LUFT.has(n) || (!neu && w * h * d > ZELLEN)) continue;
+    const s = schwebt(tris, neu ? 0.125 : 0.25);
+    ok(s.gross <= (neu ? 0.3 : 0.6), `${wer}: ein Teil von ${s.gross.toFixed(1)} m hängt in der Luft bei ${s.wo}`);
+  }
+}
+
+// Tortürme in den Maßen der Ortsbilder: Vorn glänzen nur Torbogen und Uhr, dazwischen liegt ein Streifen Wand.
+const quelle = readFileSync(new URL('../src/world/kit/ortsbilder.js', import.meta.url), 'utf8');
+const tore = new Set([...quelle.matchAll(/\btor\((\d[\d.]*), (\d[\d.]*)/g)].map((m) => m[1] + ' ' + m[2]));
+ok(tore.size > 3, `nur ${tore.size} Tortürme gefunden`);
+for (const t of tore) {
+  const [w, h] = t.split(' ').map(Number);
+  const b = new Bau({ lod: 0 });
+  turm('tor', w, h, 0xffffff).bau(b);
+  const vorn = flaechen({ gloss: b.G.geometry() }).filter((q) => q.n[2] > 0.5 && q.p[0][2] > -0.6).map((q) => q.p.map((e) => e[1])).map((y) => [Math.min(...y), Math.max(...y)]).sort((x, y) => x[0] - y[0]);
+  let oben = -Infinity;
+  let gruppen = 0;
+  for (const [y0, y1] of vorn) {
+    if (y0 > oben + 0.05) gruppen++;
+    oben = Math.max(oben, y1);
+  }
+  ok(gruppen === 2, `Torturm ${w} × ${h} m: Uhr und Torbogen überdecken sich`);
+}
+
+// Häuser der Orte aus dem Wagen und vom Drohnenflug, von vorn und beiden Seiten. Nur Böden: An den Fronten bleibt Fachwerk,
+// das gesondert bearbeitet wird; fremde Baustile (@) haben auf dem Sockel einen Streifen von einem Bildpunkt Breite, der
+// Speicher auch (bis 105, Stand 22.12.2026).
+const haeuser = city.town.list().filter((n) => !n.includes('@') && (!nur || n.includes(nur)));
+for (const n of haeuser) for (const fern of [false, true]) {
+  const geo = city.town.geo(n, fern);
+  const tris = flaechen(geo);
+  const { w, d, h } = geo.info;
+  const r = Math.hypot(w, d, Math.min(h, 12)) / 2;
+  const weit = Math.max(6, r * 1.4 + 3);
+  let b = { liegend: 0 };
+  for (const y of [1.3, 3.3, 5.4]) for (const grad of [8, 38, 331]) {
+    const a = (grad * Math.PI) / 180;
+    const o = [Math.sin(a) * weit, y, -d / 2 + Math.cos(a) * weit];
+    const c = blick(tris, o, [0, Math.min(h * 0.6, 3), -d / 2], Math.min(90, (360 / Math.PI) * Math.atan((r * 1.05) / weit)), 200);
+    if (c.liegend > b.liegend) b = c;
+  }
+  ok(b.liegend <= 150, `${n} (${fern ? 'Fernform' : 'Nahform'}): ${Math.round(b.liegend)} Bildpunkte flimmern, zwei Böden in derselben Ebene bei ${b.wo}`);
+}
+// Nichts hängt in der Luft, auch an Häusern, Straßenmöbeln, Rastanlagen und Terminals. TEIL: steht auf einem anderen
+// Baustein. FREI: Einkaufswagen ohne Gestell (der Markt steht in keinem Ort), Container zwischen den Riegeln des Hochregals
+// (die verdecken die Lücke), Leuchten an Seilen, die nicht gezeichnet sind, und Wagenkästen ohne Boden, 5 cm über ihren
+// Drehgestellen (den Boden sieht niemand, deshalb findet die Suche dort nichts, was sie trägt).
+const TEIL = new Set(['lampBanner', 'carouselRide', 'popcorn_post']);
+const FREI = new Set(['supermarket', 'frachthalle', 'verladehalle_ab', 'verladehalle_an', 'shuttle_wagen', 'lok', 'shuttle_lok']);
+const SCHIENE = new Set(['prellbock', 'autozug_wagen']);
+let stuecke = 0;
+for (const k of ['town', 'street', 'rest', 'terminal']) for (const n of city[k].list()) {
+  if (n.includes('@') || (nur && !n.includes(nur)) || TEIL.has(n) || FREI.has(n) || city[k].info(n).h < 0.5) continue;
+  const geo = city[k].geo(n, false);
+  if (!geo) continue; // elf Bausteine gibt es nur als fertige Gruppe (bausteine-test)
+  const tris = flaechen(geo);
+  if (SCHIENE.has(n)) tris.push(...flaechen(city.terminal.geo('gleis', false)));
+  const s = schwebt(tris, 0.125);
+  stuecke++;
+  ok(s.gross <= 0.65, `${n}: ein Teil von ${s.gross.toFixed(1)} m hängt in der Luft bei ${s.wo}`);
+}
+if (!nur || 'lampBanner'.includes(nur)) {
+  const vorn = Math.max(...flaechen(city.street.geo('lampBanner', false)).flatMap((t) => t.p.map((q) => q[2])));
+  ok(vorn > -0.03, `lampBanner: Die Ausleger der Fahne enden ${(-vorn * 100).toFixed(0)} cm vor der Achse des Masts, der hier nur 5 bis 10 cm dick ist`);
+}
+{
+  const b = new Bau({ lod: 0 });
+  b.F.extrude([[-4, 0], [4, 0], [4, 5], [-4, 5]], -0.5, 0, 0xffffff, { holes: [[[-3, 0], [-1, 0], [-1, 3], [-3, 3]], [[1, 1], [3, 1], [3, 3], [1, 3]]] });
+  const oben = flaechen({ fixed: b.F.geometry() }).filter((t) => t.n[1] > 0.9).map((t) => t.p[0][1]);
+  ok(!oben.some((y) => y < 0.01), 'eine Öffnung bis zum Fuß der Wand hat eine Schwelle in der Ebene des Bodens');
+  ok(oben.filter((y) => Math.abs(y - 1) < 0.01).length === 2, 'der Öffnung über dem Fuß fehlt die Schwelle');
+}
+
+console.log(`ortsbau-test: ${namen.length} Wahrzeichen und Ortsbilder, ${tore.size} Tortürme, ${haeuser.length} Häuser, ${stuecke} Stücke in der Luft gesucht, ${checks} Prüfungen, ${fails} Fehler`);
+process.exit(fails ? 1 : 0);

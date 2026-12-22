@@ -1871,6 +1871,51 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
       ok(k < 0, `Überblick der nächsten Fahrt (${wann}): Bild ${k} anders als auf einem neuen NaviScreen (ov logK carY phiOff closeW): ${zweite[k]} statt ${frisch[k]}`);
     }
   }
+  // Name des Ziels im Überblick: Steht die Fahne ganz im Bild, steht der Name ihres Orts daneben – nur wo dort schon der
+  // Knopf einer Ausfahrt steht, nicht. (Code-Audit 11 R59-D3, 22.12.2026: Die Punkte der Nachbarorte nahmen ihm den
+  // Platz. Aus der Gegend von Frankfurt fehlte er bei 37 von 285 Zielen, aus Berlin bei 46 von 195, während die Namen der
+  // Orte unterwegs dastanden.)
+  {
+    const blatt = () => {
+      const t = { font: '600 20px x', canvas: { width: 1024, height: 640 } };
+      const breit = (x) => ({ width: String(x).length * Number(/(\d+)px/.exec(t.font)[1]) * 0.56 });
+      return new Proxy(t, {
+        get: (o, k) => (k in t ? t[k] : k === 'measureText' ? breit : k === 'createLinearGradient' ? () => ({ addColorStop: nop }) : nop),
+        set: (o, k, v) => ((t[k] = v), true),
+      });
+    };
+    let geprueft = 0;
+    for (const [von, jeder] of [['Erlensee', 3], ['Berlin', 2], ['London', 4]]) {
+      const start = findPlace(von);
+      const ohne = [];
+      for (let z = 0; z < places.length; z += jeder) {
+        if (z === start) continue;
+        const trip = new Trip({ rng: rng(7) });
+        trip.reset(places[start].node, start);
+        const nav = new NavModel(trip);
+        const navi = new NaviScreen();
+        navi.painter.renderStatic = nop; // (geprüft werden nur die Namen, nicht die Kacheln darunter)
+        const st = { dark: false, nav: { model: nav, bidder: '', bid: '', clockMin: 600, visible: true, visited: {} } };
+        for (let i = 0; i < 14; i++) {
+          if (i === 2) trip.setTarget(z);
+          const s = trip.s + 6;
+          const q = trip.profile(s);
+          trip.update(s, Math.min(Math.max(trip.section.kind === 'ab' ? 5.625 : J.L0, q.xmin), q.xmax));
+          nav.update(0.25);
+          navi.draw(blatt(), 0, 0, W, H, st, 0.25);
+        }
+        const o = [0, 0, 0];
+        navi.tv.toScreen(PLACE_BY_INDEX[z].x, PLACE_BY_INDEX[z].y, o);
+        if (navi.ov !== 'out' || !navi.ovFits || !(o[2] > 0 && o[0] > 0 && o[0] < W && o[1] > FOG_Y[1] + 6 && o[1] < H - 62)) continue;
+        if (navi.tags.some((r) => overlap(r, [o[0] - 90, o[1] - 45, o[0] + 90, o[1] + 45]))) continue;
+        geprueft++;
+        if (!navi.prev.has('p' + z)) ohne.push(places[z].name);
+      }
+      ok(!ohne.length, `Überblick aus ${von}: Bei ${ohne.length} Zielen steht die Fahne ohne Namen da (${ohne.slice(0, 6).join(', ')})`);
+    }
+    ok(geprueft > 150, `Name des Ziels im Überblick: nur ${geprueft} Ziele geprüft`);
+    console.log(`  Überblick des Navis: Name des Ziels an ${geprueft} Fahnen geprüft`);
+  }
   globalThis.OffscreenCanvas = keep.O;
   globalThis.Path2D = keep.P;
   Warp.create = keep.create;

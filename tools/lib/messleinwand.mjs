@@ -64,11 +64,12 @@ function drin(polys, x, y) {
  *   c.texte – alles Geschriebene: { text, px (Höhe der Schrift im Bild), kasten: [x0, y0, x1, y1] (px der Leinwand),
  *             farbe, nr }; der Kasten reicht von der Höhe der Großbuchstaben bis zu den Unterlängen
  *   c.flaechen – alles Gefüllte: { farbe, polys, nr }, in der Reihenfolge gezeichnet wie nr
+ *   c.formen – alles Gefüllte und alle Linien hintereinander: { farbe, polys, breite (0: gefüllt) }
  *   c.farbeBei(x, y, vor) – Farbe [r, g, b], die dort zuoberst liegt (vor: nur, was vor dieser Nummer kam)
  *   c.fehler – ungültige Zahlen
  */
 export function messleinwand() {
-  const c = { width: 0, height: 0, style: {}, texte: [], flaechen: [], fehler: [] };
+  const c = { width: 0, height: 0, style: {}, texte: [], flaechen: [], formen: [], fehler: [] };
   let nr = 0;
   let m = [1, 0, 0, 1, 0, 0]; // a b c d e f
   let weg = [];
@@ -96,7 +97,10 @@ export function messleinwand() {
     }
   };
   const kasten = (x, y, w, h) => [punkt(x, y), punkt(x + w, y), punkt(x + w, y + h), punkt(x, y + h)];
-  const fuelle = (polys, farbe) => c.flaechen.push({ farbe, polys, nr: nr++ });
+  const fuelle = (polys, farbe) => {
+    c.flaechen.push({ farbe, polys, nr: nr++ });
+    c.formen.push({ farbe, polys, breite: 0 });
+  };
   const schreibe = (text, x, y, hoechstens = Infinity) => {
     const px = groesse(zustand.font);
     const w = Math.min(hoechstens, textbreite(text, zustand.font));
@@ -150,6 +154,7 @@ export function messleinwand() {
       weg.push(kasten(x, y, w, h), []);
     },
     fill: () => fuelle(weg, zustand.fillStyle),
+    stroke: () => c.formen.push({ farbe: zustand.strokeStyle, polys: weg, breite: zustand.lineWidth * Math.hypot(m[0], m[1]) }),
     fillRect: (x, y, w, h) => fuelle([kasten(x, y, w, h)], zustand.fillStyle),
     fillText: schreibe,
     measureText: (t) => {
@@ -159,7 +164,7 @@ export function messleinwand() {
     getImageData: (x, y, w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }),
     createImageData: (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }),
     createLinearGradient: () => ({ addColorStop() {} }),
-    createRadialGradient: () => ({ addColorStop() {} }),
+    createRadialGradient: (x, y, r0, x1, y1, r1) => ({ mitte: punkt(x, y), r: [r0, r1].map((r) => r * Math.hypot(m[0], m[1])), stufen: [], addColorStop(t, farbe) { this.stufen.push([t, rgb(farbe)]); } }),
     createPattern: () => ({}),
   };
   const ctx = new Proxy(zustand, {
@@ -228,3 +233,79 @@ export const schriftpruefer = (ok) => (c, wer, texte, feld) => {
     }
   }
 };
+
+// liegt der Punkt auf der Form (Eintrag aus c.formen)? Linien haben runde Enden.
+function auf({ polys, breite }, x, y) {
+  if (!breite) return drin(polys, x, y);
+  return polys.some((p) => p.some(([x0, y0], i) => {
+    const [x1, y1] = p[i + 1] ?? p[i];
+    const l = (x1 - x0) ** 2 + (y1 - y0) ** 2;
+    const t = l ? Math.min(1, Math.max(0, ((x - x0) * (x1 - x0) + (y - y0) * (y1 - y0)) / l)) : 0;
+    return Math.hypot(x0 + t * (x1 - x0) - x, y0 + t * (y1 - y0) - y) <= breite / 2;
+  }));
+}
+
+// Farbe einer Form am Punkt (x, y), auch in einem runden Verlauf (beide Kreise um denselben Punkt)
+function farbeAn({ farbe }, x, y) {
+  if (!farbe?.stufen) return rgb(farbe);
+  const { mitte, r, stufen } = farbe;
+  const t = (Math.hypot(x - mitte[0], y - mitte[1]) - r[0]) / (r[1] - r[0]);
+  const nach = stufen.find(([k]) => k >= t) ?? stufen.at(-1);
+  const vor = stufen.findLast(([k]) => k < t) ?? nach;
+  const k = nach === vor ? 0 : (t - vor[0]) / (nach[0] - vor[0]);
+  return vor[1].map((v, i) => v + (nach[1][i] - v) * k);
+}
+
+/**
+ * Prüfer für kleine Bilder aus wenigen Formen; ok(bedingung, text) zählt. Ersetzt jede Funktion in bilder
+ * ({ Name: (ctx) => … }) durch eine, die mitschreibt, wo sie zeichnet. Ergebnis: Funktion (), die für alles seitdem
+ * Gezeichnete verlangt, dass man jede Form sieht: Auf mindestens einem Viertel ihrer Fläche muss sie eine andere Farbe
+ * haben als das, was dort schon war, der Grund des Schilds eingeschlossen. Sie gibt zurück, wie viele Formen es waren.
+ */
+export function bildpruefer(ok, bilder) {
+  const alle = new Map();
+  for (const [name, zeichne] of Object.entries(bilder)) {
+    bilder[name] = (ctx) => {
+      const c = ctx.canvas;
+      const von = c.formen.length;
+      zeichne(ctx);
+      // (dasselbe Bild auf demselben Grund einmal)
+      alle.set(`${name} ${JSON.stringify(c.formen[von - 1]?.farbe)}`, { name, c, von, bis: c.formen.length });
+    };
+  }
+  return () => {
+    let zahl = 0;
+    for (const { name, c, von, bis } of alle.values()) {
+      const formen = c.formen.slice(von, bis);
+      const punkte = formen.flatMap((f) => f.polys.flat());
+      const [x0, y0, x1, y1] = [0, 1].map((k) => Math.min(...punkte.map((p) => p[k]))).concat([0, 1].map((k) => Math.max(...punkte.map((p) => p[k]))));
+      const schritt = Math.max(x1 - x0, y1 - y0) / 90;
+      const farbe = new Map(); // die Farbe an jedem Punkt des Rasters, soweit gebraucht
+      const grund = (x, y) => {
+        for (let i = von - 1; i >= 0; i--) {
+          const f = auf(c.formen[i], x, y) && farbeAn(c.formen[i], x, y);
+          if (f) return f;
+        }
+        return [0, 0, 0];
+      };
+      formen.forEach((f, nr) => {
+        const neu = rgb(f.farbe);
+        let n = 0;
+        let anders = 0;
+        for (let y = y0; y <= y1; y += schritt) {
+          for (let x = x0; x <= x1; x += schritt) {
+            if (!auf(f, x, y)) continue;
+            const wo = x + ' ' + y;
+            const alt = farbe.get(wo) ?? grund(x, y);
+            n++;
+            if (Math.hypot(...neu.map((v, i) => v - alt[i])) > 25) anders++;
+            farbe.set(wo, neu);
+          }
+        }
+        zahl++;
+        ok(anders >= n / 4, `Bild „${name}“: Form ${nr + 1} (${f.farbe}) sieht man nicht, ${Math.round((100 * (n - anders)) / n)} % liegen auf derselben Farbe`);
+      });
+    }
+    return zahl;
+  };
+}

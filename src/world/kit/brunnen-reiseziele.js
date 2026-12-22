@@ -52,7 +52,7 @@ function rosen(b) {
   const { F } = b;
   const rot = [PAL.red, PAL.blossom[0], PAL.chalk, CITY.cloth[5]];
   function beet(x, z, r, h, ringe) {
-    F.lathe(x, 0, z, [[r * 0.43, 0.09], [r * 0.48, h * 0.61], [r, h], [r, h + 0.066], [r * 0.85, h + 0.066], [r * 0.76, h - 0.16]], PAL.granite, { seg: b.lod ? 20 : 48 });
+    F.lathe(x, 0, z, [[r * 0.43, 0.09], [r * 0.48, h * 0.61], [r, h], [r, h + 0.066], [r * 0.85, h + 0.066], [r * 0.76, Math.max(h - 0.16, 0.86 * h)]], PAL.granite, { seg: b.lod ? 20 : 48 });
     b.W.pool(x, h, z, r * 0.83, SURF);
     const d = 0.81 * r / ringe;
     for (let j = 0; j < ringe; j++) kreis(4 + j * 6, d * (j + 0.49), (u, v, a, i) => {

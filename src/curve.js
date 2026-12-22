@@ -122,10 +122,16 @@ CLOUD_TEX.needsUpdate = true;
 // (x, y) und Stärke
 // dazu die weite Schattenkarte (world/farshadow.js): uFarMap, uFarM: gebogene Welt → Karte (0 … 1) und Tiefe,
 // uFar: Stärke (0 aus), Luft in der Tiefe, Blick längs der Straße (+1 voraus … −1 zurück), ein Punkt der Karte
+// uTag: Helligkeit des Tages (1 Mittag … 0,13 Nacht, world/sky.js) für alles, was ohne Lichtquellen gezeichnet wird und
+// nicht selbst leuchtet (Regen, Gischt, Dampf, Staub): Im Shader TAG_GLSL, sonst Farbe mal uTag
+// uLampe: Stärke des Abblendlichts (0 am Tag), uWagen: Lage (x, z) und Richtung des Wagens, uHoehe: Hub der Karosserie,
+// uSteigung: Steigung der Straße unter ihm (cwKegel; stellt main.js)
 export const sunUniforms = {
+  uTag: { value: 1 },
   uLampe: { value: 0 },
   uWagen: { value: new THREE.Vector4(0, 0, 0, -1) },
   uHoehe: { value: 0 },
+  uSteigung: { value: 0 },
   uFarMap: { value: null },
   uFarM: { value: new THREE.Matrix4() },
   uFar: { value: new THREE.Vector4(0, 0, 1, 1) },
@@ -486,11 +492,36 @@ uniform mat4 uFarM;
 ${SONNEN_UV}
 varying vec3 vCwFar;
 `;
-const SUN_FRAG = /* glsl */ `#define CW_SUN
-uniform float uLampe;
+// Abblendlicht des Wagens am Punkt p der Welt: zwei weiche Kegel mit gemeinsamer Hell-Dunkel-Grenze. Der Wagen steht
+// geneigt auf der Straße, die Grenze steigt und fällt also mit uSteigung. (Code-Audit 11 R60-L10, 22.12.2026: Sie lag
+// waagerecht – bergauf leuchtete er in den Hang, und die Straße war nach 40 m dunkel.)
+const KEGEL_GLSL = /* glsl */ `uniform float uLampe;
 uniform vec4 uWagen;
 uniform float uHoehe;
-uniform sampler2D uCloudTex;
+uniform float uSteigung;
+float cwKegel(vec3 p) {
+  vec2 rel = p.xz - uWagen.xy;
+  float zL = dot(rel, uWagen.zw) - 2.0;
+  if (uLampe <= 0.0 || zL <= 0.0 || zL >= 112.0) return 0.0;
+  float xL = abs(dot(rel, vec2(-uWagen.w, uWagen.z)));
+  float wL = 1.25 + 0.21 * zL;
+  float beam = 1.0 - smoothstep(0.22, 1.0, abs(xL - 0.69) / wL);
+  beam *= (1.0 - smoothstep(0.74, 1.65 + 0.038 * zL, p.y - uHoehe - uSteigung * (zL + 2.0)));
+  beam *= smoothstep(0.0, 2.1, zL) * (1.0 - smoothstep(32.0, 112.0, zL));
+  return uLampe * beam * (1.16 - 0.006 * zL);
+}
+`;
+const KEGEL_FARBE = 'vec3(0.99, 0.95, 0.86)';
+/**
+ * Für eigene Shader ohne Lichtquellen (fx/rain.js): cwTag(p) ist das Licht am Punkt p der Welt, Tageshelle und
+ * Abblendlicht. Das Material bindet uTag, uLampe, uWagen, uHoehe und uSteigung aus sunUniforms (tagUniforms).
+ */
+export const TAG_GLSL = `uniform float uTag;
+${KEGEL_GLSL}vec3 cwTag(vec3 p) { return vec3(uTag) + ${KEGEL_FARBE} * cwKegel(p); }
+`;
+export const tagUniforms = () => ({ uTag: sunUniforms.uTag, uLampe: sunUniforms.uLampe, uWagen: sunUniforms.uWagen, uHoehe: sunUniforms.uHoehe, uSteigung: sunUniforms.uSteigung });
+const SUN_FRAG = /* glsl */ `#define CW_SUN
+${KEGEL_GLSL}uniform sampler2D uCloudTex;
 uniform vec3 uCloud;
 uniform highp sampler2DShadow uFarMap;
 uniform vec4 uFar;
@@ -527,23 +558,10 @@ const SUN_BEGIN = 'float cwSunK = cwSunAt();\n' + SUN_FAR
   + THREE.ShaderChunk.lights_fragment_begin.replace(SUN_LIGHT, SUN_LIGHT + '\n\t\tdirectLight.color *= cwSunK;');
 if (!SUN_BEGIN.includes('directLight.color *= cwSunK;')) throw new Error('curve.js: three.js hat lights_fragment_begin geändert');
 
-// Zwei weiche Kegel mit gemeinsamer Hell-Dunkel-Grenze. Die Lage kommt aus der
-// vorhandenen Sichtposition im Fragment. Damit bleibt das Licht in den Spiegeln
-// beim Wagen und braucht weder eine neue Schattenkarte noch einen weiteren Durchgang.
+// Abblendlicht (cwKegel). Die Lage kommt aus der vorhandenen Sichtposition im Fragment. Damit bleibt das Licht in den
+// Spiegeln beim Wagen und braucht weder eine neue Schattenkarte noch einen weiteren Durchgang.
 const ABBLENDLICHT = /* glsl */ `
-if (uLampe > 0.0) {
-  vec3 pL = cameraPosition - vViewPosition * mat3(viewMatrix);
-  vec2 rel = pL.xz - uWagen.xy;
-  float zL = dot(rel, uWagen.zw) - 2.0;
-  if (zL > 0.0 && zL < 112.0) {
-    float xL = abs(dot(rel, vec2(-uWagen.w, uWagen.z)));
-    float wL = 1.25 + 0.21 * zL;
-    float beam = 1.0 - smoothstep(0.22, 1.0, abs(xL - 0.69) / wL);
-    beam *= (1.0 - smoothstep(0.74, 1.65 + 0.038 * zL, pL.y - uHoehe));
-    beam *= smoothstep(0.0, 2.1, zL) * (1.0 - smoothstep(32.0, 112.0, zL));
-    outgoingLight += diffuseColor.rgb * vec3(0.99, 0.95, 0.86) * (uLampe * beam * (1.16 - 0.006 * zL));
-  }
-}
+if (uLampe > 0.0) outgoingLight += diffuseColor.rgb * ${KEGEL_FARBE} * cwKegel(cameraPosition - vViewPosition * mat3(viewMatrix));
 #include <opaque_fragment>
 `;
 

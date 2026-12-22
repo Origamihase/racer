@@ -15,8 +15,9 @@ export function platz(key, title, ...teile) {
   const h = Math.round(Math.max(...teile.map(t => t.h)) * 100) / 100;
   landmark('platz-' + key, { places: [key], slot: 'square', title }, b => {
     let x = -w / 2;
-    for (const t of teile) {
-      b.at(x + t.w / 2, 0, 0, 0, () => t.bau(b));
+    // Jedes zweite Teil 4 cm weiter hinten: Dachstirnen und Wände von Nachbarn lägen sonst in einer Ebene und flimmerten
+    for (const [i, t] of teile.entries()) {
+      b.at(x + t.w / 2, 0, i % 2 ? -0.04 : 0, 0, () => t.bau(b));
       x += t.w;
     }
     return { w, d, h };
@@ -50,7 +51,7 @@ export function haus(art, w, h, wand, dach = P.roof[1]) {
       }
     } else if (giebel) {
       F.extrude([[-r, h], [r, h], [0, h + rh]], -d, 0, wand);
-      b.gable(0, h, -d / 2, w, d, rh, dach, { axis: 'z', og: stufen ? 0 : 0.35 });
+      b.gable(0, h, -d / 2, w, d, rh, dach, { axis: 'z', og: stufen ? -0.1 : 0.35 });
       if (stufen) {
         for (let i = 0; i < 5; i++) {
           const y = h + i * rh / 5;
@@ -74,6 +75,9 @@ export function haus(art, w, h, wand, dach = P.roof[1]) {
       const vorn = seite === 'f';
       const spalten = vorn ? n : 3;
       const dx = breite / spalten;
+      // Balken und Balkone enden kurz vor den Hausecken: vorn 3 cm, an den Seiten 10 cm (in der Wand eines Nachbarn).
+      // Ihre Stirnseiten lägen sonst in der Ebene der nächsten Wand und flimmerten
+      const lang = breite - (vorn ? 0.06 : 0.2);
       for (let j = 0; j < etagen; j++) {
         const y = j * dy;
         if (art === 'glas' || art === 'werk') {
@@ -95,18 +99,18 @@ export function haus(art, w, h, wand, dach = P.roof[1]) {
           }
         }
         if (fach || art === 'holz') {
-          F.box(0, y + 0.23, 0.08, breite, 0.26, 0.26, P.timber);
+          F.box(0, y + 0.23, 0.08, lang, 0.26, 0.26, P.timber);
           for (let i = 0; i <= spalten; i++) F.box(i * dx - breite / 2, y + 0.34, 0.04, 0.18, dy - 0.34, 0.21, P.timber);
           if (!b.lod && fach) for (const s of [-1, 1]) {
             F.rod([s * (breite / 2 - 0.13), y + 0.34, 0.12], [s * (breite / 2 - dx * 0.29), y + dy - 0.3, 0.12], 0.12, P.timber);
           }
         }
         if ((art === 'alm' || art === 'hotel') && j) {
-          F.box(0, y - 0.2, 0.46, breite, 0.25, 1.25, balken);
-          F.box(0, y + 0.84, 1, breite, 0.16, 0.16, balken);
+          F.box(0, y - 0.2, 0.46, lang, 0.25, 1.25, balken);
+          F.box(0, y + 0.84, 1, lang, 0.16, 0.16, balken);
           const pfosten = b.lod ? 4 : spalten * 5;
-          for (let i = 0; i <= pfosten; i++) F.box(breite * (i / pfosten - 0.5), y, 1, 0.14, 0.85, 0.14, balken);
-          if (art === 'alm') F.box(0, y + 0.56, 1.11, breite * 0.75, 0.37, 0.36, P.red);
+          for (let i = 0; i <= pfosten; i++) F.box((lang - 0.14) * (i / pfosten - 0.5), y, 1, 0.14, 0.85, 0.14, balken);
+          if (art === 'alm') F.box(0, y + 0.56, 1.15, breite * 0.75, 0.37, 0.36, P.red);
         }
       }
       if (art === 'palais') {
@@ -131,11 +135,12 @@ export function turm(art, w, h, wand, dach = P.darkMetal) {
       if (rund) F.cyl(0, fuß, 0, r + extra, r + extra, hoehe, farbe, oct);
       else F.box(0, fuß, 0, w + extra * 2, hoehe, w + extra * 2, farbe);
     };
-    kranz(0, y, wand, 0);
+    // Leuchtturm: die Farbringe sind der Schaft selbst (eine Auflage 3,5 cm davor flimmerte ab 380 m)
+    if (art === 'feuer') [0, 0.18, 0.38, 0.58, 0.78].forEach((a, i, l) => kranz(y * a, y * ((l[i + 1] ?? 1) - a), i % 2 ? dach : wand, 0));
+    else kranz(0, y, wand, 0);
     kranz(0, 0.88, P.stone, 0.22);
     kranz(y - 0.52, 0.52, dach, 0.32);
     if (art === 'feuer') {
-      for (let i = 0; i < 2; i++) kranz(y * (i * 0.4 + 0.18), y * 0.2, dach, 0.035);
       kranz(y, 0.46, P.darkMetal, 0.98);
       F.cyl(0, y + 0.46, 0, r * 0.76, r * 0.76, 2.85, P.petrol, oct);
       G.cyl(0, y + 0.8, 0, r * 0.8, r * 0.8, 1.93, P.brass, oct);
@@ -143,6 +148,11 @@ export function turm(art, w, h, wand, dach = P.darkMetal) {
       return;
     }
     const uhr = ['uhr', 'tor', 'zwiebel', 'krone'].includes(art);
+    // Die Uhr eines Torturms sitzt zwischen Torbogen (mit Rahmen) und Traufe; bei niedrigen Türmen kleiner
+    const torH = Math.min(y * 0.49, 7);
+    const torOben = art === 'tor' ? torH + 0.91 : 0;
+    const uhrR = Math.min(w * 0.26, (y - 0.62 - torOben) / 2.18);
+    const uhrY = Math.max(y - w * 0.4 - 0.38, torOben + uhrR * 1.09);
     const glieder = rund ? 8 : 4;
     for (let i = 0; i < glieder; i++) b.at(0, 0, 0, i * 2 * Math.PI / glieder, () => {
       b.at(0, 0, rund ? r * Math.cos(Math.PI / 8) : r, 0, () => {
@@ -151,9 +161,9 @@ export function turm(art, w, h, wand, dach = P.darkMetal) {
           for (const s of [-1, 1]) archWin(b, s * w * 0.18, y - fenster - 1.2, w * 0.2, fenster,
             { pointed: true, frame: P.stone, pane: P.petrol });
           if (y > 15) clock(b, 0, y - fenster - 1.8 - w * 0.17, w * 0.16);
-        } else if (uhr) clock(b, 0, y - w * 0.4 - 0.38, w * 0.26);
+        } else if (uhr) clock(b, 0, uhrY, uhrR);
         else if (y > 5) archWin(b, 0, y - 4.3, Math.min(1.7, w * 0.24), 3, { frame: P.stone, pane: P.walnut });
-        if (art === 'tor' && i % 2 === 0) archWin(b, 0, 0.38, w * 0.61, Math.min(y * 0.49, 7), { pane: P.ink, fw: 0.38, cross: 0 });
+        if (art === 'tor' && i % 2 === 0) archWin(b, 0, 0.38, w * 0.61, torH, { pane: P.ink, fw: 0.38, cross: 0 });
         else if (!b.lod) for (let a = 2; a < y - (art === 'spitz' ? 13 : w * 0.85 + 1.6); a += 4) G.rect(0, a, 0.04, 0.44, 1.65, P.petrol);
       });
     });
@@ -166,7 +176,7 @@ export function turm(art, w, h, wand, dach = P.darkMetal) {
     } else if (art === 'krone') {
       F.frust(0, y, 0, w + 0.6, w + 0.6, r, r, r, dach);
       G.lathe(0, y + r, 0, [[r * 0.6, 0], [r, r * 0.7], [r * 0.82, r * 0.78]], P.gold, oct);
-      for (let i = 0; i < 8; i++) G.ball(Math.cos(i * Math.PI / 4) * r * 0.9, h - 0.48, Math.sin(i * Math.PI / 4) * r * 0.9, 0.42, P.gold);
+      for (let i = 0; i < 8; i++) G.ball(Math.cos(i * Math.PI / 4) * r * 0.9, y + r * 1.745 + 0.3, Math.sin(i * Math.PI / 4) * r * 0.9, 0.42, P.gold);
     } else {
       if (art === 'zwiebel' || art === 'haube' || art === 'kuppel') {
         const prof = art === 'kuppel' ? dome(r + 0.2, h - y - 0.35) : onion(r * 0.88, h - y - 0.35);

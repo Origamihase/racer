@@ -292,7 +292,7 @@ export function registerNordenOsten(T) {
     waterFront(b, 130, -28, C);
     // geböschte Mauer aus dem Hafen bis 22 m, zwei spitze Bastionen mit Wachhäuschen, oben die Stadt
     F.frust(0, -1.2, -36, 130, 16, 130, 10, 23.2, C.stone, { g: [0.84, 1.04], skip: 'b' });
-    F.box(0, -1.2, -66, 130, 23.2, 50, C.stoneDark, { skip: 'bf' });
+    F.box(0, -1.2, -66, 129.8, 23.2, 50, C.stoneDark, { skip: 'bf' });
     const top = 22;
     for (const bx of [-38, 30]) {
       const ring = (k) => [[bx - 12 + k, -36], [bx + 12 - k, -36], [bx + 12 - k, -26 - k * 0.6], [bx, -18 - k * 1.4], [bx - 12 + k, -26 - k * 0.6]];

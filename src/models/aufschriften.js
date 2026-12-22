@@ -46,8 +46,6 @@ function vieleck(ctx, farbe, punkte) {
 // Die Leinwand (4 : 1) liegt auf einer Seite von 13,6 × 2,75 m: Alles darauf ist um 24 % in die Breite gezogen. Die
 // neuen Aufmachungen zeichnen deshalb in einem Feld mit dem wahren Seitenverhältnis (PLANE_B × 256) und stauchen es.
 const PLANE_B = Math.round((256 * 13.6) / 2.75);
-// links oben bleibt der Planengrund frei: Aus diesem Fleck nimmt die Fernform die Farbe von Dach und Stirnwand
-// (models/fernform.js planeFern, Bildpunkt 32, 8)
 
 function falten(ctx, bg) {
   ctx.fillStyle = bg;
@@ -171,7 +169,8 @@ export function zeichnePlane(ctx, f) {
 const HECK_B = Math.round((HECK_PX.h * 2.55) / 2.75);
 /**
  * Das Heckportal: zwei Türen in der Farbe der Plane mit Scharnieren und Verschlussstangen, die Firma, ein Schild mit der
- * Zeile (HECKZEILEN) und die Warnstreifen unten.
+ * Zeile (HECKZEILEN) und die Warnstreifen unten. Zwischen Schild und Streifen bleibt neben beiden Stangen die Farbe der
+ * Plane frei: Von dort nimmt sie die Fernform für Dach und Stirnwand (models/fernform.js HECK_GRUND).
  */
 export function zeichneHeck(ctx, f, zeile) {
   const B = HECK_B;

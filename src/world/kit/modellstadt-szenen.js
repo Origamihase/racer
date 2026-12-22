@@ -512,7 +512,8 @@ function studio(b) {
     });
     // oben: vier Monitore über der Wand voller Schalthebel, davor das Pult mit zwei Stühlen
     schrift.push(brett(b, 'monitore', -0.6, H + 2.92, -D + 0.24, 5.0, { rand: PAL.darkMetal, tief: 0.2 }));
-    schrift.push(brett(b, 'hebel', -0.6, H + 1.42, -D + 0.24, 5.9, { rand: PAL.steel, tief: 0.2 }));
+    // (die Rahmen übereinander, nicht ineinander: 1,5 cm Luft)
+    schrift.push(brett(b, 'hebel', -0.6, H + 1.36, -D + 0.24, 5.9, { rand: PAL.steel, tief: 0.2 }));
     schrift.push(brett(b, 'hebelzahl', 4.15, H + 2.3, -D + 0.22, 2.5, { rand: PAL.red, tief: 0.08 }));
     b.at(-0.6, H + S, -3.3, 0, () => {
       F.rbox(0, 0.72, 0, 5.2, 0.12, 0.95, 0.1, PAL.walnut, { seg: 2, bottom: true });
@@ -813,13 +814,14 @@ function laden(b, w, o, nische) {
   T.extrude(eck(0, 0.3, w, H - 0.3), -0.3, 0, o.wand, { holes: [eck(nx, 0.95, nw, 2.05)], g: [0.92, 1.03] });
   for (const s of [-1, 1]) T.box(s * (w / 2 - 0.15), 0.3, -D / 2 - 0.15, 0.3, H - 0.3, D - 0.3, o.wand, { skip: 'btf', g: [0.92, 1.03] });
   T.box(0, 0.3, -D + 0.15, w - 0.6, H - 0.3, 0.3, o.wand, { skip: 'btf' });
-  // (heller als die Wand draußen: Die Auslage liegt im Schatten der Markise und ist beleuchtet)
-  F.quad([nx - nw / 2, 0.95, -0.02], [nx + nw / 2, 0.95, -0.02], [nx + nw / 2, 0.95, -1.25], [nx - nw / 2, 0.95, -1.25], CITY.wood, { k: 1.25 });
-  F.quad([nx - nw / 2, 3.0, -1.25], [nx + nw / 2, 3.0, -1.25], [nx + nw / 2, 3.0, -0.02], [nx - nw / 2, 3.0, -0.02], o.innen, { k: 0.9 });
+  // (heller als die Wand draußen: Die Auslage liegt im Schatten der Markise und ist beleuchtet; sie beginnt hinter der
+  // 30 cm dicken Wand, deren Laibung liegt davor in denselben Ebenen)
+  F.quad([nx - nw / 2, 0.95, -0.3], [nx + nw / 2, 0.95, -0.3], [nx + nw / 2, 0.95, -1.25], [nx - nw / 2, 0.95, -1.25], CITY.wood, { k: 1.25 });
+  F.quad([nx - nw / 2, 3.0, -1.25], [nx + nw / 2, 3.0, -1.25], [nx + nw / 2, 3.0, -0.3], [nx - nw / 2, 3.0, -0.3], o.innen, { k: 0.9 });
   F.rect(nx, 0.95, -1.24, nw, 2.05, o.innen, { k: 1.7 });
-  F.quad([nx - nw / 2, 0.95, -0.02], [nx - nw / 2, 0.95, -1.25], [nx - nw / 2, 3.0, -1.25], [nx - nw / 2, 3.0, -0.02], o.innen, { k: 1.4 });
-  F.quad([nx + nw / 2, 0.95, -1.25], [nx + nw / 2, 0.95, -0.02], [nx + nw / 2, 3.0, -0.02], [nx + nw / 2, 3.0, -1.25], o.innen, { k: 1.4 });
-  for (const [x, y, ww, hh] of [[nx, 0.83, nw + 0.24, 0.14], [nx, 3.0, nw + 0.24, 0.12], [nx - nw / 2 - 0.06, 0.95, 0.12, 2.05], [nx + nw / 2 + 0.06, 0.95, 0.12, 2.05]]) F.box(x, y, 0.05, ww, hh, 0.12, PAL.frame, { skip: 'k' });
+  F.quad([nx - nw / 2, 0.95, -0.3], [nx - nw / 2, 0.95, -1.25], [nx - nw / 2, 3.0, -1.25], [nx - nw / 2, 3.0, -0.3], o.innen, { k: 1.4 });
+  F.quad([nx + nw / 2, 0.95, -1.25], [nx + nw / 2, 0.95, -0.3], [nx + nw / 2, 3.0, -0.3], [nx + nw / 2, 3.0, -1.25], o.innen, { k: 1.4 });
+  for (const [x, y, ww, hh] of [[nx, 0.83, nw + 0.24, 0.14], [nx, 3.0, nw + 0.24, 0.12], [nx - nw / 2 - 0.06, 0.95, 0.12, 2.05], [nx + nw / 2 + 0.06, 0.95, 0.12, 2.05]]) F.box(x, y, 0.055, ww, hh, 0.11, PAL.frame, { skip: 'k' });
   b.L.box(nx, 2.92, -0.6, nw - 0.5, 0.06, 0.14, PAL.haze, { skip: 't' });
   nische(nx, nw);
   b.door(tx, 1.05, 2.15, o.tuer, { y: 0.3, glass: true, steps: true });
@@ -830,7 +832,8 @@ function laden(b, w, o, nische) {
   for (const x of [-w * 0.27, w * 0.27]) b.win(x, 4.92, 1.0, 1.15, { shutter: o.laden, flowers: nah ? PAL.red : 0 });
   const rh = 3.4;
   T.extrude([[-w / 2, H], [w / 2, H], [0, H + rh]], -D + 0.01, -0.01, o.wand, { sides: false, g: [0.94, 1] });
-  b.gable(0, H, -D / 2, w, D, rh, o.dach, { axis: 'z' });
+  // (die Traufe reicht bis zur Mitte der 60 cm zum Nachbarn: Weiter steckten die Dächer der Reihe ineinander)
+  b.gable(0, H, -D / 2, w, D, rh, o.dach, { axis: 'z', oe: 0.25 });
   b.chimney(w * 0.22, H + rh * 0.4, -D * 0.6, rh * 0.6 + 0.6);
   G.rect(0, H + 0.9, 0.012, 0.8, 0.9, PAL.glass, { g: [0.8, 1.2] });
   for (const [x, y, ww, hh] of [[0, H + 0.82, 1.0, 0.1], [0, H + 1.78, 1.0, 0.1], [-0.45, H + 0.9, 0.1, 0.9], [0.45, H + 0.9, 0.1, 0.9]]) G.rect(x, y, 0.02, ww, hh, PAL.frame);

@@ -41,12 +41,12 @@ function dachstuhl(b) {
   F.box(0, 1.03, 0, 0.26, 0.15, 2.73, wood);
   F.box(0, 1.15, 0, 0.33, 1.66, 0.33, wood);
   kreis(4, 0, (x, z, a) => b.at(0, 0, 0, a, () => {
-    F.rod([0, 1.91, 0], [0, 2.63, 1.12], 0.095, wood, { seg: 4 });
-    F.rod([0, 1.73, 0], [0, 1.2, 0.84], 0.119, wood, { seg: 4 });
+    F.rod([0, 1.91, 0], [0, 2.63, 1.12], 0.095, wood, { seg: 4, caps: 'end' });
+    F.rod([0, 1.73, 0], [0, 1.2, 0.84], 0.119, wood, { seg: 4, caps: 'end' });
   }));
   for (let j = 0; j < 8; j++) {
     const r = 2.03 - 0.25 * j;
-    F.cyl(0, 2.54 + 0.195 * j, 0, r, Math.max(0, r - 0.302), 0.22, PAL.darkMetal, { seg: 4, facet: true, a0: PI / 4, k: 0.93 + 0.035 * j });
+    F.cyl(0, 2.54 + 0.195 * j, 0, r, Math.max(0, r - 0.302), 0.22, PAL.darkMetal, { seg: 4, facet: true, a0: PI / 4, k: 0.93 + 0.035 * j, bottom: true });
   }
   for (const k of seiten) F.box(0, 2.51, k * 1.27, 2.74, 0.09, 0.116, wood);
   F.rod([0, 2.33, 0], [0.56, 2.33, 0.37], 0.063, IRON);
@@ -79,7 +79,7 @@ function doernhagen(b) {
   const { F } = b;
   trog(b, 0, 0, 4.16, 3.62, 0.54);
   F.box(0, 0.39, 0, 3.83, 0.033, 3.28, 0x267dce);
-  F.rod([-1.89, 0.66, -0.46], [1.89, 0.66, -0.46], 0.21, IRON, { seg: 6 });
+  F.rod([-1.89, 0.66, -0.46], [1.89, 0.66, -0.46], 0.21, IRON, { seg: 6, caps: true });
   F.box(0, 0.61, -0.34, 3.38, 0.22, 0.92, IRON);
   figureAt(b, 0, 0.83, -0.44, 0, 2.84);
   for (const k of seiten) {
@@ -115,8 +115,8 @@ function sinnesweg(b) {
       const r = s ? 0.058 : 0.091;
       const h = y + (s ? 0.081 : 0);
       const a = z + s * 0.114;
-      F.rod([x, h, a], [0.78, h + 0.107, a - 0.11], r, s ? CITY.redStone : wood, { seg: 7 });
-      F.rod([0.75, h + 0.107, a - 0.11], [1.86, h + 0.15, a], r, s ? CITY.redStone : wood, { seg: 7 });
+      F.rod([x, h, a], [0.78, h + 0.107, a - 0.11], r, s ? CITY.redStone : wood, { seg: 7, caps: true });
+      F.rod([0.75, h + 0.107, a - 0.11], [1.86, h + 0.15, a], r, s ? CITY.redStone : wood, { seg: 7, caps: b.zu || 'end' });
     }
   }
   bogen(b, [0.016, 1.15, 0.27], [-1.21, -0.11, 0], 0.26);

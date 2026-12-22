@@ -331,7 +331,9 @@ export class Player {
     // Auch ein Tipp mit zwei gleichen Zeitstempeln schaltet den Tempomaten aus (COMMON.md §10).
     if (this.pedalBrake > 0.02) this.cruiseSet = null;
     if (this.gear === 'D') {
-      const hold = this.mayR && this.pedalBrake >= REVERSE.press && this.speed < REVERSE.still;
+      // Nur die Bremse allein legt R ein. (Code-Audit 11 R59-D1: Wer beide Pedale hielt, dem klackte der Gang im Stand
+      // alle halbe Sekunde zwischen R und D hin und her, denn Strom legt D wieder ein.)
+      const hold = this.mayR && strom <= 0.02 && this.pedalBrake >= REVERSE.press && this.speed < REVERSE.still;
       this.revHold = hold ? this.revHold + dt : 0;
       if (this.revHold >= REVERSE.hold) this.shift('R');
     } else if (this.speed < REVERSE.still && (gasIn > 0.02 || ctl.gasTrigger > 0.02 || !this.mayR)) this.shift('D');

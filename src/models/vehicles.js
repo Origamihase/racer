@@ -393,7 +393,7 @@ function schwerGeometry() {
 /**
  * Die Plane auf einem Platz (0 … PLANEN − 1), beim ersten Mal mit der Firma dieser Nummer: { seite, heck (Leinwände),
  * mats (Materialien in der Reihenfolge der Gruppen der Plane, truckGeometry: Seiten, einfarbige Flächen, Heckportal),
- * fern (für die Fernform, planeFern: Seiten samt Dach und Stirnwand, Heckportal), firma, nutzer (Lkw mit dieser Plane) }.
+ * fern (für die Fernform, planeFern: Seiten, Heckportal samt Dach und Stirnwand), firma, nutzer (Lkw mit dieser Plane) }.
  * Mit 'fest:' + Nummer (Prüfbilder und Prüfstände: new Vehicle('lkw', { company })) bleibt die Firma dieselbe.
  */
 function planeAuf(platz) {

@@ -1,0 +1,618 @@
+// Prüfstand Nachtlicht (Code-Audit 11, Runde 60, 22.12.2026): Was nicht selbst leuchtet, wird nachts dunkler.
+//   node tools/nachtlicht-test.mjs
+// Seit dem Tag-Nacht-Wechsel (21.12.2026) dämpft der Himmel sein Licht: Sonne, Himmelslicht, Umgebungsbild. Wer nicht
+// über diese Lichter gezeichnet wird, bekommt davon nichts mit und steht nachts taghell in der dunklen Welt: Material
+// ohne Beleuchtung (MeshBasicMaterial, ShaderMaterial, PointsMaterial) mit fester Farbe, und Material mit eigenem
+// Umgebungsbild – three.js nimmt bei ihm envMapIntensity statt scene.environmentIntensity. Der Prüfstand baut die Teile
+// des Spiels ohne Grafik, stellt sie auf Tag und auf Nacht und vergleicht jedes Material. Dazu, was mit demselben Licht
+// zusammenhängt: Lampen, die man sieht (4), Scheinwerfer des Verkehrs (5), Glas (6), Wechsel des Umgebungsbilds (7),
+// Abblendlicht am Berg (8).
+import { readdirSync, readFileSync } from 'node:fs';
+import { THREE, makeWorld } from './lib/xxlwelt.mjs'; // (samt Zeichenflächen mit Bilddaten für die Texturen)
+import { tageslicht } from '../src/game/tageszeit.js';
+
+let checks = 0;
+let fails = 0;
+let backen;
+const ok = (cond, msg) => {
+  checks++;
+  if (!cond) {
+    fails++;
+    if (fails <= 40) console.error('  FEHLER: ' + msg);
+  }
+};
+const hell = (c) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+/** Alle Materialien unter o mit dem Namen des ersten Netzes, das sie trägt. */
+function materialien(o) {
+  const out = new Map();
+  o.traverse((n) => {
+    for (const m of [n.material].flat()) if (m && !out.has(m)) out.set(m, n);
+  });
+  return out;
+}
+
+/** Ein Bild des Cockpits (nacht 0 … 1), wie main.js es stellt. */
+const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, speed: 20, latAcc: 0, wiperAngles: [0, 0], overcast: 0, sun: 1 - 0.9 * nacht, nacht, sunDir: new THREE.Vector3(0.5, 0.6, 0.6) });
+
+// --- 1. Cockpit ------------------------------------------------------------------------------------------------------
+// Spiegelgehäuse und Haube spiegelten nachts den Himmel des Mittags (hellblauer Rand am Außenspiegel), der Schimmer
+// auf den Spiegeln lag wie grauer Nebel über dem Bild, und der Rahmen im Innenspiegel blieb taghell.
+{
+  const { Cockpit } = await import('../src/cockpit/cockpit.js');
+  const c = new Cockpit();
+  c.setEnvironment(new THREE.Texture());
+  c.screen.update = () => {};
+  // die Teile, die selbst leuchten: Bildschirme und Lämpchen
+  const selbst = new Set([c.displayMat, c.MS.led, c.liveDisplay.material, c.recLed.material, c.nomi.faceMat, c.nomi.ring.material]);
+  c.radar.group.traverse((n) => n.material && selbst.add(n.material));
+  const stand = (nacht) => {
+    cockpitBild(c, nacht);
+    const out = new Map();
+    for (const [m, n] of materialien(c.scene)) {
+      if (!n.visible) continue;
+      let v = null;
+      // (Glanz: so stark spiegelt sich der Himmel, wie three.js es rechnet)
+      if (m.isMeshStandardMaterial) v = m.envMap ? m.envMapIntensity : c.scene.environmentIntensity;
+      else if (m.isMeshBasicMaterial) v = hell(m.color);
+      else if (m.isShaderMaterial) v = m.uniforms.uHimmel ? m.uniforms.uHimmel.value : 1;
+      out.set(m, { v, name: Object.keys(c.MS).find((k) => c.MS[k] === m) || n.name || m.type });
+    }
+    return out;
+  };
+  const tag = stand(0);
+  const nacht = stand(1);
+  let n = 0;
+  for (const [m, a] of tag) {
+    // (fast Schwarzes – Schatten, getöntes Dachglas – kann nicht leuchten)
+    if (selbst.has(m) || (m.isMeshBasicMaterial && a.v < 0.02)) continue;
+    n++;
+    const b = nacht.get(m);
+    ok(b.v <= 0.5 * a.v, `Cockpit, ${a.name} (${m.type}): nachts ${b.v.toFixed(3)}, am Tag ${a.v.toFixed(3)} – es bleibt taghell`);
+  }
+  ok(n >= 15 && [...tag.keys()].filter((m) => m.envMap).length === 4, `Cockpit: ${n} Materialien verglichen, darunter die vier mit eigenem Umgebungsbild`);
+  // Dieselbe Verwechslung andersherum: Material ohne eigenes envMap bekommt von three.js die Stärke der Szene, sein
+  // envMapIntensity wirkt nicht. Wer es liest und damit weiterrechnet, rechnet mit einer toten Zahl (R60-L13: die trockene
+  // Fahrbahn unter den Dächern der Terminals war im Regen fast schwarz). Lesen darf es nur, wer ein eigenes envMap setzt.
+  const liest = [];
+  for (const f of readdirSync(new URL('../src/', import.meta.url), { recursive: true })) {
+    if (!f.endsWith('.js')) continue;
+    const text = readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
+    if (/\.envMap = (?!null)/.test(text)) continue;
+    text.split('\n').forEach((z, i) => {
+      if (/\.envMapIntensity\b/.test(z) && !/^\s*(\/\/|\*)/.test(z) && !/\.envMapIntensity\s*=[^=]/.test(z)) liest.push(`${f}:${i + 1}`);
+    });
+  }
+  ok(!liest.length, `envMapIntensity gelesen, wo es nicht wirkt (kein eigenes envMap): ${liest.join(', ')}`);
+  // am Tag ist alles wie vor dem Tag-Nacht-Wechsel
+  const { gloss, satin, paint, hood } = c.MS;
+  stand(0);
+  ok([gloss, satin, paint, hood].map((m) => m.envMapIntensity).join() === '1,1,0.75,0.42', `Cockpit am Tag: Spiegelung ${[gloss, satin, paint, hood].map((m) => m.envMapIntensity)} statt 1, 1, 0,75, 0,42`);
+  // Wischer: die Aufhellung aus dem Innenraum ist Tageslicht, das er zurückwirft
+  let fuell = 0;
+  c.wipers.set = (w, f, licht) => { fuell = licht; };
+  stand(0);
+  const f0 = fuell;
+  stand(1);
+  ok(f0 === 1 && fuell <= 0.5, `Wischer: Aufhellung aus dem Innenraum nachts ${fuell}, am Tag ${f0}`);
+}
+
+// --- 2. Facecam ------------------------------------------------------------------------------------------------------
+// Sie filmt denselben Innenraum: Durch ihr Glasdach schien um 23 Uhr der blaue Mittagshimmel, und die Sitze waren hell.
+{
+  const { Facecam } = await import('../src/cockpit/facecam.js');
+  const f = new Facecam();
+  f.scene.environment = new THREE.Texture();
+  f.setRearView(new THREE.Texture()); // (Heckscheibe und Seitenfenster zeigen Bilder der Welt, die dunkelt selbst)
+  const stand = (nacht) => {
+    f.update({ t: 1, overcast: 0, sun: 1 - 0.9 * nacht, nacht });
+    const U = f.winMat.uniforms;
+    return {
+      ...Object.fromEntries(['key', 'rim', 'fill', 'hemi'].map((k) => ['Licht ' + k, f[k].intensity])),
+      Umgebungsbild: f.scene.environmentIntensity, Glasdach: hell(f.roofMat.color), Dachhimmel: f.linerMat.emissiveIntensity,
+      'gemalte Landschaft': U.uLight.value,
+    };
+  };
+  const tag = stand(0);
+  const nacht = stand(1);
+  for (const [k, v] of Object.entries(tag)) ok(nacht[k] <= 0.5 * v, `Facecam, ${k}: nachts ${nacht[k].toFixed(3)}, am Tag ${v.toFixed(3)} – es bleibt taghell`);
+  ok(Math.abs(tag['Licht hemi'] - 0.95) < 1e-9 && tag.Umgebungsbild === 1 && Math.abs(tag.Glasdach - 1) < 1e-9 && tag['gemalte Landschaft'] === 1.3, 'Facecam am Tag: Licht wie vor dem Tag-Nacht-Wechsel');
+  // nichts anderes ohne Beleuchtung: Neues muss hier dazu
+  const ohne = [...materialien(f.scene).keys()].filter((m) => !m.isMeshStandardMaterial && !m.isMeshPhysicalMaterial && ![f.roofMat, f.winMat, f.rearMat].includes(m));
+  const adam = new Set(materialien(f.adam.root).keys());
+  ok(ohne.every((m) => adam.has(m)), `Facecam: Material ohne Beleuchtung, das niemand abdunkelt: ${ohne.filter((m) => !adam.has(m)).map((m) => m.type)}`);
+  // und wer den Innenraum beleuchtet, bekommt die Nacht von main.js
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const rufe = main.match(/\b\w+\.update\(\{[^}]*\bsun: sunHere\b[^}]*\}/g) || [];
+  ok(rufe.length === 2 && rufe.every((r) => /\bnacht: phase\.nacht\b/.test(r)), `main.js: ${rufe.length} Innenräume (Cockpit, Facecam) bekommen Sonne und Nacht`);
+}
+
+// --- 3. Die Welt: was ohne Beleuchtung gezeichnet wird ------------------------------------------------------------------
+// Regenstriche, Gischt, Dampf und Staub standen nachts taghell vor der dunklen Straße (feste, fast weiße Farbe). Sie
+// nehmen jetzt sunUniforms.uTag (curve.js), so hell wie eine weiße Fläche gerade gegen den Mittag, und Regen und Gischt
+// dazu das Abblendlicht.
+{
+  const { W: WELT, sunUniforms } = await import('../src/curve.js');
+  const { Sky } = await import('../src/world/sky.js');
+  const { cityCore } = await import('../src/world/kit/citycore.js');
+  const { buildTesla } = await import('../src/models/tesla.js');
+  const { TeslaDamage, SteamWisps, ImpactPuff } = await import('../src/models/damage-fx.js');
+  const { Rain } = await import('../src/fx/rain.js');
+  const { Pickups } = await import('../src/game/pickups.js');
+
+  // der Himmel stellt uTag: über den ganzen Tag und jedes Wetter wie eine weiße Fläche, die er beleuchtet
+  backen = Sky.prototype.updateEnv; // (für Abschnitt 7)
+  Sky.prototype.updateEnv = () => {};
+  const sky = new Sky({ getRenderTarget: () => null, setRenderTarget() {}, compile() {}, domElement: { addEventListener() {} } }, new THREE.Scene());
+  const cam = new THREE.PerspectiveCamera();
+  const weiss = (minute) => {
+    sky.update(0, cam, 0, 0, { mapX: 0, mapZ: 0, hillY: 0, y: 0, phase: tageslicht(minute) });
+    const c = (k) => sky.sun.color[k] * sky.sun.intensity * sky.sunDirMap.y + sky.hemi.color[k] * sky.hemi.intensity;
+    return hell({ r: c('r'), g: c('g'), b: c('b') });
+  };
+  let schlimm = [1, ''];
+  let sprung = 0;
+  for (const o of [0, 0.3, 0.6, 1]) {
+    sky.overcast = o;
+    const mittag = weiss(720);
+    let vor = null;
+    for (let m = 0; m <= 1440; m += 5) {
+      const k = weiss(m) / mittag;
+      const u = sunUniforms.uTag.value;
+      const f = Math.max(u / k, k / u);
+      if (f > schlimm[0]) schlimm = [f, `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')} Uhr, Wolken ${o}: ${u.toFixed(3)} statt ${k.toFixed(3)}`];
+      if (vor !== null) sprung = Math.max(sprung, Math.abs(u - vor));
+      vor = u;
+    }
+  }
+  ok(schlimm[0] < 2, `uTag weicht vom Licht der Welt ab, um ${schlimm[1]}`);
+  ok(sprung < 0.12, `uTag springt um ${sprung.toFixed(3)} in fünf Minuten der Reiseuhr`);
+
+  const welt = makeWorld({ gegen: false });
+  welt.start();
+  welt.step(200, 30);
+  const tesla = buildTesla();
+  welt.scene.add(tesla.root);
+  const schaden = new TeslaDamage(tesla.damageHooks);
+  const regen = new Rain(welt.scene);
+  const sammel = new Pickups(welt.scene);
+  sammel.warmSample();
+  // Was selbst leuchtet: die freigeschaltete Spur, Lämpchen, das Leuchtende der Orte, der Bildschirm im Wagen und der
+  // Koriander mit seinem Schein (er soll auffallen)
+  const lampe = (m) => m.color && !m.map && m.color.r > 0.9 && m.color.g < 0.1 && m.color.b < 0.1;
+  const teslaTeile = materialien(tesla.root);
+  const leuchtet = (m) => m === welt.road.lane.material || lampe(m) || m === cityCore(WELT).glow
+    || (teslaTeile.has(m) && m.isMeshBasicMaterial && m.map) || Object.values(sammel.mats).includes(m);
+  const ruhig = [];
+  for (const [m, n] of materialien(welt.scene)) {
+    if (m.isMeshStandardMaterial || m.isMeshLambertMaterial) continue;
+    // (Schatten und Abdeckungen sind schwarz)
+    if (m.isMeshBasicMaterial && hell(m.color) < 0.02) continue;
+    if (leuchtet(m)) continue;
+    ruhig.push([m, n]);
+  }
+  const wert = (m) => {
+    if (m.isShaderMaterial) return m.uniforms.uTag === sunUniforms.uTag && /\* vLicht\b/.test(m.fragmentShader) && /cwTag\(/.test(m.vertexShader) ? sunUniforms.uTag.value : 1;
+    return hell(m.color);
+  };
+  const teile = [schaden.steam, schaden.puff, new SteamWisps({ origin: new THREE.Vector3(), curved: false }), new ImpactPuff(4, 0.7, false)];
+  for (const p of teile.slice(2)) ruhig.push([p.points.material, p.points]);
+  const stand = (u) => {
+    sunUniforms.uTag.value = u;
+    for (const p of teile) if (p.burst) p.burst([0, 0, 0], [0, 1, 0]);
+    for (const p of teile) p.update(1 / 60, 1, 1, 0);
+    return ruhig.map(([m]) => wert(m));
+  };
+  const tag = stand(1);
+  const nacht = stand(0.13);
+  ok(ruhig.length === 6, `${ruhig.length} Materialien ohne Beleuchtung, die nicht leuchten: ${ruhig.map(([m]) => m.type)} (Regen, Gischt, Dampf und Staub außen und im Cockpit; Neues hier prüfen)`);
+  ruhig.forEach(([m, n], i) => ok(nacht[i] <= 0.2 * tag[i] && tag[i] > 0.7, `${m.type} (${n.type}): nachts ${nacht[i].toFixed(3)}, am Tag ${tag[i].toFixed(3)} – es bleibt taghell`));
+  // Beleuchtetes Material, das dazu von selbst leuchtet (emissive): Nachts wäre es heller als alles um es herum. Mehr als
+  // ein Drittel einer weißen Fläche bei Nacht haben nur Lampen: Leuchten der Wagen, Blinker, Blaulicht, und die
+  // Rückstrahler an der Leitplanke (road.js)
+  sky.overcast = 0;
+  const grenze = weiss(1380) / Math.PI / 3;
+  const { fernRuecklichter } = await import('../src/models/fernform.js');
+  const wagen = new Set(fernRuecklichter());
+  for (const [m, n] of materialien(welt.scene)) {
+    if (!m.emissive || wagen.has(m)) continue;
+    const e = hell(m.emissive) * m.emissiveIntensity;
+    // (Lampen am Wagen: die des eigenen und eigene Netze des Verkehrs)
+    const amWagen = (x) => x && (x.name === 'Tesla' || x === welt.traffic?.group || amWagen(x.parent));
+    ok(e < grenze || amWagen(n) || m.emissive.getHex() === 0xff7a00, `${m.type} (${n.name || n.type}, #${m.emissive.getHexString()}): leuchtet nachts mit ${e.toFixed(3)} von selbst (eine weiße Fläche hat dann ${(grenze * 3).toFixed(3)})`);
+  }
+  // Licht, das ein Shader des Spiels dazugibt: Es hängt an einer Lampe (uLampe), an der Sonne, am Tag (uTag) oder am
+  // Wasserspiel (uShow). Fest ist es nur in der Kabine (Wischer: uCabinFill, das der Himmel stellt) und an den Augen von
+  // Mini Adam (Glanzpunkt und ein Hauch im Weiß, damit man sie im Schatten der Kappe sieht)
+  const FEST = { 'src/models/plushMaterial.js': 2 };
+  const eigen = {};
+  for (const f of readdirSync(new URL('../src/', import.meta.url), { recursive: true })) {
+    if (!f.endsWith('.js')) continue;
+    for (const z of readFileSync(new URL('../src/' + f, import.meta.url), 'utf8').split('\n')) {
+      if (!/(totalEmissiveRadiance|outgoingLight) \+=/.test(z)) continue;
+      const ganz = z.slice(z.search(/(totalEmissiveRadiance|outgoingLight) \+=/));
+      if (/uLampe|uTag|uShow|directionalLights|uCabinFill|cwKegel/.test(ganz)) continue;
+      eigen['src/' + f] = (eigen['src/' + f] || 0) + 1;
+    }
+  }
+  ok(JSON.stringify(eigen) === JSON.stringify(FEST), `Festes Licht in einem Shader: ${JSON.stringify(eigen)} statt ${JSON.stringify(FEST)} – nachts leuchtet es von selbst`);
+
+  // der Stickstoffnebel der Spezialfolge entsteht erst in der Folge (scenes/spezial-fx.js)
+  const fx = readFileSync(new URL('../src/scenes/spezial-fx.js', import.meta.url), 'utf8');
+  ok((fx.match(/new THREE\.SpriteMaterial/g) || []).length === 1 && /material\.color\.setScalar\(sunUniforms\.uTag\.value\)/.test(fx), 'spezial-fx.js: Der Stickstoffnebel geht mit dem Tageslicht (uTag)');
+  sunUniforms.uTag.value = 1;
+  void regen;
+}
+
+// --- 4. Lampen: Was leuchtet, sieht man auch ---------------------------------------------------------------------------
+// Die moderne Laterne blieb nachts dunkel: Ihre helle Unterseite schaute nach oben in den Lampenkopf (disc mit up), von
+// der Straße aus sah man die Rückseite, und die zeichnet das Spiel nicht. Genauso das Topplicht der Fähren und die
+// Lampe am Tower; die Lampen der Eurotunnel-Lok steckten in ihrer Nase. Jede Lampe der Bausteine muss von der Straße
+// aus zu sehen sein: aus 16 Richtungen und vier Entfernungen auf Augenhöhe, von vorn und nicht verdeckt.
+{
+  const { W } = await import('../src/curve.js');
+  const { createCityKit } = await import('../src/world/kit/city.js');
+  const { FENSTER_U } = await import('../src/world/kit/citycore.js');
+  const kits = Object.entries(createCityKit(W)).filter(([, k]) => k && typeof k.list === 'function');
+  const minus = (p, q) => [p[0] - q[0], p[1] - q[1], p[2] - q[2]];
+  const kreuz = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
+  const mal = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+  /** Dreiecke eines Eimers; lampe: Eimer light, an Laternen auch die Scheiben (licht). Fenster der Häuser zählen nicht. */
+  const dreiecke = (g, eimer, laterne) => {
+    if (!g) return [];
+    const P = g.attributes.position.array;
+    const U = g.attributes.uv?.array;
+    const I = g.index?.array;
+    return Array.from({ length: (I ? I.length : P.length / 3) / 3 }, (_, t) => {
+      const i = [0, 1, 2].map((k) => (I ? I[t * 3 + k] : t * 3 + k));
+      return { q: i.map((k) => [P[k * 3], P[k * 3 + 1], P[k * 3 + 2]]), lampe: eimer === 'light' || (laterne && eimer === 'gloss' && Math.abs(U[i[0] * 2] - FENSTER_U) < 1e-4) };
+    });
+  };
+  /** Entfernung vom Auge o in Richtung d bis zum Dreieck t, nur von vorn (Möller und Trumbore). */
+  const trifft = (o, d, { q }) => {
+    const e1 = minus(q[1], q[0]);
+    const e2 = minus(q[2], q[0]);
+    const h = kreuz(d, e2);
+    const det = mal(e1, h);
+    if (det < 1e-12) return Infinity;
+    const s = minus(o, q[0]);
+    const u = mal(s, h) / det;
+    const k = kreuz(s, e1);
+    const v = mal(d, k) / det;
+    return u < 0 || v < 0 || u + v > 1 ? Infinity : mal(e2, k) / det;
+  };
+  const zuSehen = (t, alle) => {
+    const c = [0, 1, 2].map((k) => (t.q[0][k] + t.q[1][k] + t.q[2][k]) / 3);
+    const n = kreuz(minus(t.q[1], t.q[0]), minus(t.q[2], t.q[0]));
+    for (let a = 0; a < 16; a++) for (const r of [4, 9, 20, 45]) {
+      const o = [c[0] + Math.sin((a / 8) * Math.PI) * r, 1.4, c[2] + Math.cos((a / 8) * Math.PI) * r];
+      const d0 = minus(c, o);
+      if (mal(n, d0) >= 0) continue;
+      const len = Math.hypot(...d0);
+      const d = d0.map((x) => x / len);
+      if (alle.every((k) => k === t || !(trifft(o, d, k) > 0.01 && trifft(o, d, k) < len - 0.004))) return true;
+    }
+    return false;
+  };
+  let lampen = 0;
+  let laternen = 0;
+  for (const [, kit] of kits) for (const name of kit.list()) {
+    const art = kit.info(name).kind;
+    if (art === 'landmark') continue;
+    for (const fern of [false, true]) {
+      const g = kit.geo(name, fern);
+      if (!g) continue;
+      const alle = ['tint', 'roof', 'fixed', 'gloss', 'light'].flatMap((e) => dreiecke(g[e], e, art === 'lamp'));
+      const hellT = alle.filter((t) => t.lampe);
+      if (!hellT.length) {
+        ok(art !== 'lamp' || name === 'lampBanner', `${name}${fern ? ' (fern)' : ''}: Die Laterne hat keine Lampe`);
+        continue;
+      }
+      // zusammenhängende Leuchtflächen: Eine Lampe zählt, wenn ein Stück von ihr zu sehen ist
+      const ecke = new Map();
+      const zu = hellT.map((_, i) => i);
+      const wurzel = (i) => (zu[i] === i ? i : (zu[i] = wurzel(zu[i])));
+      hellT.forEach((t, i) => t.q.forEach((p) => {
+        const k = p.map((x) => Math.round(x * 500)).join();
+        if (ecke.has(k)) zu[wurzel(i)] = wurzel(ecke.get(k));
+        else ecke.set(k, i);
+      }));
+      const gruppen = new Map();
+      hellT.forEach((t, i) => gruppen.set(wurzel(i), [...(gruppen.get(wurzel(i)) || []), t]));
+      for (const gr of gruppen.values()) {
+        lampen++;
+        if (art === 'lamp') laternen++;
+        const p = gr[0].q[0].map((x) => x.toFixed(2)).join(' / ');
+        ok(gr.some((t) => zuSehen(t, alle)), `${name}${fern ? ' (fern)' : ''}: Die Lampe bei ${p} ist von der Straße aus nie zu sehen`);
+      }
+    }
+  }
+  ok(laternen >= 8 && lampen > 100, `Nur ${lampen} Lampen, davon ${laternen} an Laternen, gefunden: Der Prüfstand sieht sie nicht mehr`);
+
+  // Lichtmasten an den Anschlussstellen in Belgien, den Niederlanden und Luxemburg und an jedem dritten Kreuz
+  // (xxl/anschluss.js): Sie hatten einen Kopf, aber kein Licht, das Kreuz lag nachts unter dunklen Masten. Jeder Mast
+  // trägt eine Scheibe, die nach unten schaut und mit den Laternen angeht.
+  const graph = await import('../src/map/graph.js');
+  const { anschlussOf } = await import('../src/world/xxl/anschlussplan.js');
+  const { Anschluesse } = await import('../src/world/xxl/anschluss.js');
+  const { cityCore } = await import('../src/world/kit/citycore.js');
+  const matt = new THREE.MeshBasicMaterial();
+  const bau = new Anschluesse({ mats: { asphalt: matt, asphaltUnder: matt, grass: matt, mark: matt, rail: matt } });
+  const orte = {};
+  for (const e of graph.edges) for (const de of [e.i * 2, e.i * 2 + 1]) {
+    if (graph.deKind(de) !== 'ab') continue;
+    const node = graph.deTo(de);
+    const a = anschlussOf({ kind: 'ab', s0: 0, s1: 4000, len: 4000, de, node, fork: { s: 4000, node, forced: false } }, 'exit');
+    if (!a?.lamps.length || (orte[a.cc] ?? 0) >= 2) continue;
+    orte[a.cc] = (orte[a.cc] ?? 0) + 1;
+    let scheiben = 0;
+    bau.build(a).traverse((n) => {
+      if (n.material !== cityCore(W).glossy) return;
+      for (const t of dreiecke(n.geometry, 'gloss', true)) {
+        const quer = kreuz(minus(t.q[1], t.q[0]), minus(t.q[2], t.q[0]));
+        if (t.lampe && quer[1] < 0 && Math.abs(quer[1]) > 10 * Math.hypot(quer[0], quer[2])) scheiben++;
+      }
+    });
+    ok(scheiben === 2 * a.lamps.length, `${graph.nodes[node].name} (${a.cc}): ${a.lamps.length} Lichtmasten, ${scheiben / 2} davon mit Licht`);
+  }
+  ok(orte.BE && orte.NL && orte.DE, `Lichtmasten in ${Object.keys(orte)}`);
+
+  // Dorfhäuser am Rand der Autobahn (scenery.js): Ihre Fenster blieben nachts dunkel, während die Häuser der Orte
+  // leuchteten. Jede Scheibe trägt eine Nummer (kit/nature.js), und der Shader macht in jedem Haus einen Teil davon hell.
+  {
+    const land = makeWorld({ gegen: false });
+    land.start();
+    land.step(400, 30);
+    const { mesh, mat } = land.scenery.inst.house;
+    const nr = mesh.geometry.attributes.fenster;
+    const farbe = mesh.geometry.attributes.color;
+    const ton = (i) => [farbe.getX(i), farbe.getY(i), farbe.getZ(i)].map((x) => x.toFixed(3)).join();
+    const zahl = new Map();
+    const glas = new Set();
+    for (let i = 0; nr && i < nr.count; i++) if (nr.getX(i) > 0) (zahl.set(nr.getX(i), (zahl.get(nr.getX(i)) ?? 0) + 1), glas.add(ton(i)));
+    ok(zahl.size === 21 && [...zahl.values()].every((n) => n === 4), `Dorfhaus: ${zahl.size} Scheiben mit Nummer statt 21`);
+    let ohne = 0;
+    for (let i = 0; nr && i < nr.count; i++) if (!nr.getX(i) && glas.has(ton(i))) ohne++;
+    ok(ohne === 0, `Dorfhaus: ${ohne} Ecken in der Farbe des Glases ohne Nummer`);
+    const sh = { uniforms: {}, vertexShader: THREE.ShaderLib.lambert.vertexShader, fragmentShader: THREE.ShaderLib.lambert.fragmentShader };
+    mesh.material.onBeforeCompile(sh, {});
+    ok(sh.uniforms.uLampe && /if \(uLampe > 0\.0 && vFenster > 0\.5\) totalEmissiveRadiance \+= [^;]*uLampe/.test(sh.fragmentShader), 'Dorfhaus: Die Scheiben leuchten nicht mit den Laternen (uLampe)');
+    const formel = sh.vertexShader.match(/vFenster = step\(fract\(([^;]*)\), ([\d.]+)\);/);
+    const wahl = new Function('m', 'fenster', `const x = ${(formel?.[1] ?? '0').replace('instanceMatrix[0].x', 'm[0]').replace('instanceMatrix[1].y', 'm[5]')}; return x - Math.floor(x) <= ${formel?.[2] ?? 0};`);
+    const muster = new Set();
+    let hausZahl = 0;
+    let an = 0;
+    let wenig = 99;
+    let viel = 0;
+    for (let o = 0; o < mat.length; o += 16) {
+      const m = mat.subarray(o, o + 16);
+      if (!m[5]) continue;
+      hausZahl++;
+      const hellF = [...zahl.keys()].filter((n) => formel && wahl(m, n));
+      an += hellF.length;
+      muster.add(hellF.join());
+      wenig = Math.min(wenig, hellF.length);
+      viel = Math.max(viel, hellF.length);
+    }
+    ok(wenig >= 6 && viel <= 12, `Dorfhaus: Licht in ${wenig} bis ${viel} von 21 Fenstern`);
+    ok(hausZahl > 20 && Math.abs(an / hausZahl / 21 - 3 / 7) < 0.05 && muster.size >= 20, `${hausZahl} Dorfhäuser: Licht in ${(100 * an / hausZahl / 21).toFixed(0)} % der Fenster, ${muster.size} verschiedene Muster`);
+  }
+
+  // Fenster der Häuser: Nah und fern (ab 260 m, city.js FAR_AT) brennt in denselben Fenstern Licht. Die Fernform wählte
+  // nach einer anderen Regel: Beim Heranfahren ging in jeder Häuserzeile auf einen Schlag ein Teil der Lichter aus und
+  // ein anderer an, und alle Schaufenster wurden erst dann hell.
+  const town = kits.find(([n]) => n === 'town')[1];
+  const mitten = (g) => dreiecke(g?.gloss, 'gloss', true).filter((t) => t.lampe).map((t) => [0, 1, 2].map((k) => (t.q[0][k] + t.q[1][k] + t.q[2][k]) / 3));
+  const fehlt = (p, q) => p.filter((x) => !q.some((y) => Math.hypot(...minus(x, y)) < 0.03)).length;
+  let haeuser = 0;
+  for (const name of town.list()) {
+    if (!town.info(name).far) continue;
+    const nah = mitten(town.geo(name));
+    const weit = mitten(town.geo(name, true));
+    if (nah.length + weit.length) haeuser++;
+    const um = [fehlt(nah, weit), fehlt(weit, nah)];
+    ok(!um[0] && !um[1], `${name}: Beim Wechsel zur Nahform gehen ${um[0] / 2} Fenster an und ${um[1] / 2} aus`);
+  }
+  ok(haeuser > 500, `Nur ${haeuser} Häuser mit hellen Fenstern gefunden`);
+}
+
+// --- 5. Verkehr: vorn weiß, hinten rot ---------------------------------------------------------------------------------
+// Die Scheinwerfer der anderen Wagen waren nur ein helles Stück Lack: Nachts kam der Gegenverkehr ohne Licht, und in
+// den Spiegeln standen die Wagen dahinter dunkel. Jeder Wagen, nah wie fern, trägt vorn links und rechts eine Linse
+// (Grün der Maske, leuchtet mit uLampe) und hinten links und rechts ein Rücklicht (Rot der Maske), nirgends sonst.
+{
+  const { sunUniforms } = await import('../src/curve.js');
+  const { CAR_TYPES, Vehicle } = await import('../src/models/vehicles.js');
+  const { TEIL, paletteLesen } = await import('../src/models/fernform.js');
+  const { LAMP_OFF } = await import('../src/world/kit/street.js');
+  const FARBE = 0x3f8fd0;
+  for (const [name, t] of Object.entries(TEIL)) {
+    const w = paletteLesen(FARBE, t);
+    ok(w.licht === (name === 'licht' ? 1 : 0) && w.vorn === (name === 'linse' ? 1 : 0), `Palette ${name}: Rot ${w.licht}, Grün ${w.vorn} (nur licht leuchtet rot, nur linse weiß)`);
+  }
+  for (const art of [...Object.keys(CAR_TYPES), 'lkw', 'polizei', 'begleit', 'schwer']) {
+    const v = new Vehicle(art, { color: FARBE, plate: 'FD-BR 1', company: 0 });
+    for (const [form, netz] of [['nah', v.koerper], ['fern', v.fern?.[0]]]) {
+      if (!netz) continue;
+      const P = netz.geometry.attributes.position;
+      const N = netz.geometry.attributes.normal;
+      const U = netz.geometry.attributes.uv;
+      netz.geometry.computeBoundingBox();
+      const { min, max } = netz.geometry.boundingBox;
+      for (const [teil, ende, richtung] of [['linse', min.z, -1], ['licht', max.z, 1]]) {
+        const seiten = new Set();
+        let falsch = 0;
+        for (let i = 0; i < P.count; i++) {
+          if (Math.round(U.getX(i) * 32 - 0.5) !== TEIL[teil]) continue;
+          if (Math.abs(P.getZ(i) - ende) > 0.75) falsch++; // (Stoßfänger und Unterfahrschutz stehen davor)
+          if (N.getZ(i) * richtung > 0.5) seiten.add(Math.sign(P.getX(i)));
+        }
+        ok(seiten.has(1) && seiten.has(-1) && !falsch, `${art} ${form}: ${teil === 'linse' ? 'Scheinwerfer vorn' : 'Rücklicht hinten'} links und rechts (${[...seiten]}), ${falsch} Ecken am falschen Ende`);
+      }
+      const m = netz.material;
+      const sh = { uniforms: {}, vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader };
+      m.onBeforeCompile(sh, {});
+      ok(m.emissiveMap && sh.uniforms.uLampe === sunUniforms.uLampe && /totalEmissiveRadiance \+= vec3\(1\.6, 1\.72, 1\.9\) \* \(uLampe \* emissiveColor\.g\)/.test(sh.fragmentShader), `${art} ${form}: Die Scheinwerfer leuchten nicht mit uLampe`);
+    }
+  }
+  // geparkte Wagen bleiben dunkel (Farben ohne Leuchten)
+  ok(hell(new THREE.Color(LAMP_OFF.tail)) < 0.1 && Object.keys(LAMP_OFF).length === 2, 'Geparkte Wagen: Lichter aus');
+}
+
+// --- 6. Glas: Wasser und Spiegel leuchten nicht ------------------------------------------------------------------------
+// Auf der nassen Frontscheibe standen nachts die Rillen der Wischer als helle Linien vor dem dunklen Himmel, und die
+// Tropfen auf dem Seitenfenster der Facecam waren weiße Punkte: Ihr Glanz war eine feste Zahl, das Tageslicht des Mittags.
+// Hier rechnet jeder Shader, der die Welt durch Glas zeigt, vor einer schwarzen Welt ohne Tageslicht: Es muss schwarz
+// bleiben. Gerechnet werden die Zeilen, die die Farbe setzen, in einem Kanal; alles andere (Lage im Tropfen, Nässe …)
+// ist Zufall zwischen 0 und 1.
+{
+  const { sunUniforms } = await import('../src/curve.js');
+  const { Windshield, createCompositeMaterial } = await import('../src/fx/windshield.js');
+  const { Facecam } = await import('../src/cockpit/facecam.js');
+  const { Cockpit } = await import('../src/cockpit/cockpit.js');
+  const ws = new Windshield();
+  const bild = createCompositeMaterial(new THREE.Texture(), ws);
+  const spiegel = [...materialien(new Cockpit().scene).keys()].filter((m) => m.isShaderMaterial && m.uniforms.uHimmel);
+  const fenster = new Facecam().winMat;
+  const zahl = Math.max;
+  const klemme = (x, a, b) => Math.min(b, Math.max(a, x));
+  const GL = {
+    texture2D: () => 0, textureLod: () => 0, glowAt: () => 0, lightOf: () => 0,
+    vec2: zahl, vec3: zahl, vec4: zahl, max: Math.max, min: Math.min, abs: Math.abs, exp: Math.exp, length: Math.abs, dot: (a, b) => a * b,
+    clamp: klemme, mix: (a, b, k) => a + (b - a) * k,
+    smoothstep: (a, b, x) => { const t = klemme((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); },
+  };
+  /** Hellster Wert (ein Kanal) des Shaders vor einer schwarzen Welt; tag: Wert von uTag und uHimmel. */
+  const glanz = (text, tag) => {
+    // (Blitz, Frosch, Störung und Überblendung sind Effekte des Spiels, hier aus)
+    const fest = { uTag: tag, uHimmel: tag, uLight: tag, uFlash: 0, uGreen: 0, uFade: 0, uPost: 0 };
+    const rumpf = text.slice(text.indexOf('void main()')).replace(/\/\/.*$/gm, '');
+    const zeilen = [...rumpf.matchAll(/^\s*(?:vec[34] |float )?(col|c|n|l|acc|head|trail|sky|sharp|soft|wide|gl)(?:\.rgb)? (=|\+=|\*=)\s([^;]+);/gm)]
+      .map(([, ziel, op, rechnung]) => ({ ziel, op, f: new Function('S', `with (S) { return (${rechnung.replace(/\.(xyzw|xyz|rgb|xy|zw|[xyzwrgba])\b/g, '')}); }`) }));
+    let mehr = 0;
+    for (let lauf = 0; lauf < 400; lauf++) {
+      const farbe = {};
+      const rest = {};
+      const S = new Proxy({}, { has: () => true, get: (_, k) => (k === Symbol.unscopables ? undefined : GL[k] ?? fest[k] ?? farbe[k] ?? (rest[k] ??= Math.random())) });
+      for (const { ziel, op, f } of zeilen) {
+        const v = f(S);
+        farbe[ziel] = op === '=' ? v : op === '+=' ? farbe[ziel] + v : farbe[ziel] * v;
+      }
+      const v = farbe.col ?? farbe.c;
+      if (!Number.isFinite(v)) return NaN;
+      mehr = Math.max(mehr, v);
+    }
+    return zeilen.length >= 2 ? mehr : NaN;
+  };
+  for (const [name, m] of [['Frontscheibe', bild], ['Tropfen auf der Frontscheibe', ws.layer.material], ['Seitenfenster der Facecam', fenster], ...spiegel.map((m, i) => [`Spiegel ${i + 1}`, m])]) {
+    const nachts = glanz(m.fragmentShader, 0);
+    const tags = glanz(m.fragmentShader, 1);
+    ok(nachts < 1e-6, `${name}: vor einer schwarzen Welt ohne Tageslicht leuchtet das Glas mit ${nachts.toFixed(3)}`);
+    ok(tags > 0.02, `${name}: am Tag glänzt es (${tags.toFixed(3)})`);
+    ok(!m.uniforms.uTag || m.uniforms.uTag === sunUniforms.uTag, `${name}: uTag ist der Wert, den der Himmel stellt`);
+    ok(!!m.uniforms.uTag !== !!m.uniforms.uHimmel, `${name}: Der Shader bekommt die Helligkeit des Tages`);
+  }
+  ok(spiegel.length >= 1, `${spiegel.length} Spiegel`);
+}
+
+// --- 7. Das Umgebungsbild wechselt: Keiner zeigt noch das alte ----------------------------------------------------------
+// Beim Wetterwechsel backt der Himmel sein Umgebungsbild neu und gibt das alte frei (sky.js updateEnv, je rund siebenmal,
+// wenn die Wolken auf- und wieder abziehen). Das Cockpit holte sich das neue erst im nächsten Bild: Bis dahin spiegelten Spiegelgehäuse, Haube und
+// Klavierlack eine freigegebene Textur, also Schwarz – ein Bild lang zuckte der Rahmen dunkel auf. Hier läuft der
+// Wechsel mit der Übergabe aus main.js: Danach darf keine Szene und kein Material mehr das alte Bild haben.
+{
+  const { Cockpit } = await import('../src/cockpit/cockpit.js');
+  const { Facecam } = await import('../src/cockpit/facecam.js');
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const uebergabe = main.match(/^sky\.onEnv = \(tex\) => \{\n([^]*?)^\};/m);
+  ok(!!uebergabe, 'main.js: Übergabe des Umgebungsbilds (sky.onEnv) nicht gefunden');
+  const cockpit = new Cockpit();
+  const facecam = new Facecam();
+  const frei = new Set();
+  const himmel = {
+    overcast: 0, scene: new THREE.Scene(), envTarget: null,
+    pmrem: { fromScene: () => { const texture = new THREE.Texture(); return { texture, dispose: () => frei.add(texture) }; } },
+    onEnv: new Function('cockpit', 'facecam', 'tex', uebergabe?.[1] ?? '').bind(null, cockpit, facecam),
+  };
+  cockpitBild(cockpit);
+  for (let i = 0; i < 3; i++) {
+    backen.call(himmel);
+    let eigene = 0;
+    for (const [name, szene] of [['Welt', himmel.scene], ['Cockpit', cockpit.scene], ['Facecam', facecam.scene]]) {
+      ok(szene.environment === himmel.envTarget.texture, `${name}: hat nach dem Wechsel ${i + 1} nicht das neue Umgebungsbild`);
+      for (const [m, n] of materialien(szene)) {
+        if (!m.envMap) continue;
+        eigene++;
+        ok(!frei.has(m.envMap), `${name}, ${n.name || m.type}: spiegelt nach dem Wechsel ${i + 1} das alte, freigegebene Umgebungsbild (Schwarz)`);
+      }
+    }
+    ok(eigene === 4, `${eigene} Materialien mit eigenem Umgebungsbild (vier spiegelnde Teile des Cockpits)`);
+    cockpitBild(cockpit);
+  }
+  ok(frei.size === 2, 'Der Himmel gibt das alte Umgebungsbild frei');
+}
+
+// --- 8. Abblendlicht am Berg --------------------------------------------------------------------------------------------
+// Der Wagen steht geneigt auf der Straße, sein Licht also auch. Die Hell-Dunkel-Grenze (curve.js cwKegel) lag aber
+// waagerecht: Bei 4,7 % Steigung bekam die Straße in 60 m Entfernung nur noch ein Viertel des Lichts, und bergab
+// strahlte er hoch in die Schilder und Bäume. Gerechnet wird die Formel des Shaders selbst, auf gleichmäßigen Steigungen
+// und auf dem Verlauf echter Fahrten.
+{
+  const { TAG_GLSL, tagUniforms, sunUniforms, curveTable, curveAt } = await import('../src/curve.js');
+  const text = TAG_GLSL.match(/float cwKegel\(vec3 p\) \{\n([^]*?)\n\}/)?.[1] ?? '';
+  const klemme = (x) => Math.min(1, Math.max(0, x));
+  const js = text
+    .replace('vec2 rel = p.xz - uWagen.xy;', 'const rel = [p[0] - uWagen.x, p[2] - uWagen.y];')
+    .replace('dot(rel, uWagen.zw)', '(rel[0] * uWagen.z + rel[1] * uWagen.w)')
+    .replace('dot(rel, vec2(-uWagen.w, uWagen.z))', '(-rel[0] * uWagen.w + rel[1] * uWagen.z)')
+    .replace(/\bfloat (\w+) =/g, 'let $1 =').replaceAll('p.y', 'p[1]').replace(/\babs\(/g, 'Math.abs(');
+  const rechne = new Function('p', 'U', 'smoothstep', `const uLampe = U.uLampe.value, uWagen = U.uWagen.value, uHoehe = U.uHoehe.value, uSteigung = U.uSteigung?.value ?? 0;\n${js}`);
+  const kegel = (x, y, z) => rechne([x, y, -z], sunUniforms, (a, b, t) => { const k = klemme((t - a) / (b - a)); return k * k * (3 - 2 * k); });
+  const stelle = (g) => { sunUniforms.uLampe.value = 1; sunUniforms.uWagen.value.set(0, 0, 0, -1); sunUniforms.uHoehe.value = 0; if (sunUniforms.uSteigung) sunUniforms.uSteigung.value = g; };
+  stelle(0);
+  const eben = (z, hoch = 0) => kegel(0.69, hoch, z);
+  ok(eben(30) > 0.8 && eben(60) > 0.3 && eben(30, 4) < 0.05, `Abblendlicht in der Ebene: ${eben(30).toFixed(2)} in 30 m, ${eben(60).toFixed(2)} in 60 m, 4 m darüber ${eben(30, 4).toFixed(2)}`);
+  for (const g of [-0.08, -0.05, -0.02, 0.02, 0.05, 0.08]) for (const z of [10, 30, 50, 70, 90]) {
+    stelle(g);
+    const strasse = kegel(0.69, g * z, z);
+    const darueber = kegel(0.69, g * z + 4, z);
+    stelle(0);
+    ok(Math.abs(strasse - eben(z)) < 0.02, `Steigung ${(g * 100).toFixed(0)} %: Die Straße in ${z} m bekommt ${strasse.toFixed(2)} statt ${eben(z).toFixed(2)}`);
+    ok(Math.abs(darueber - eben(z, 4)) < 0.02, `Steigung ${(g * 100).toFixed(0)} %: 4 m über der Straße in ${z} m sind es ${darueber.toFixed(2)} statt ${eben(z, 4).toFixed(2)}`);
+  }
+  // echte Fahrt: 60 km ab Erlensee, alle 25 m (Kuppen und Wannen dürfen ihm Licht nehmen, gleichmäßige Anstiege nicht)
+  const { Trip } = await import('../src/game/trip.js');
+  const { Course, MapPlanner } = await import('../src/game/course.js');
+  const graph = await import('../src/map/graph.js');
+  const shapes = await import('../src/map/shapes.js');
+  const { sectionWater } = await import('../src/map/crossings.js');
+  const trip = new Trip({ seed: 3 });
+  const course = new Course({ planner: new MapPlanner({ graph, shapes, water: sectionWater }) });
+  let dunkel = 0;
+  let steil = 0;
+  const s0 = trip.s;
+  for (let s = s0; s < s0 + 60000; s += 25) {
+    trip.update(s, trip.x);
+    course.fill(trip, s, curveTable, 1);
+    const g = course.state.grade;
+    if (g > 0.03) steil++;
+    stelle(g);
+    const da = kegel(0.69, curveAt(60).y, 60);
+    stelle(0);
+    if (da < 0.7 * eben(60)) dunkel++;
+  }
+  ok(steil > 20, `Nur ${steil} steile Stellen auf der Fahrt: Der Prüfstand sieht keine Berge mehr`);
+  ok(dunkel === 0, `Fahrt über 60 km: An ${dunkel} von 2400 Stellen fehlt der Straße in 60 m Entfernung ein Drittel des Abblendlichts`);
+  // main.js stellt sie jedes Bild mit der Lage des Wagens, und Shader ohne Lichtquellen bekommen sie auch
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  ok(/sunUniforms\.uHoehe\.value = wagen\[13\];\n\s*sunUniforms\.uSteigung\.value = courseEnv\.grade;/.test(main), 'main.js: stellt die Steigung unter dem Wagen (uSteigung)');
+  const T = tagUniforms();
+  const braucht = [...TAG_GLSL.matchAll(/uniform \w+ (\w+);/g)].map(([, n]) => n);
+  ok(braucht.every((n) => T[n] && T[n] === sunUniforms[n]), `tagUniforms bindet nicht alles, was TAG_GLSL liest: ${braucht.filter((n) => !T[n])}`);
+  sunUniforms.uLampe.value = 0;
+}
+
+if (fails) {
+  console.error(`nachtlicht-test: ${fails} von ${checks} Prüfungen fehlgeschlagen`);
+  process.exit(1);
+}
+console.log(`✓ Nachtlicht: ${checks} Prüfungen, nichts bleibt nachts taghell, das nicht selbst leuchtet`);

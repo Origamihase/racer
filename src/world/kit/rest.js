@@ -340,7 +340,7 @@ defs.lkw_stehend = {
     // Fahrerhaus vorn (+z), Auflieger dahinter, Fahrgestell, sechs Räder
     F.rbox(0, 0.7, 6.95, 2.5, 2.9, 2.4, 0.35, C.cab, { seg });
     F.rbox(0, 3.6, 6.75, 2.3, 0.34, 1.9, 0.3, C.cab, { seg });
-    F.box(0, 0.45, -1.0, 1.4, 0.4, 14.0, C.tyre);
+    F.box(0, 0.45, -1.0, 1.4, 0.72, 14.0, C.tyre); // bis in den Boden des Aufliegers
     F.box(0, 0.5, -8.0, 2.3, 0.16, 0.12, C.tyre);
     T.rbox(0, 1.15, -1.45, 2.55, 2.85, 13.3, 0.18, 0xffffff, { seg });
     if (near) {

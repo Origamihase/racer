@@ -42,11 +42,11 @@ function trink(b, { dach, sockel: fuss, nase, gold, ball, sprudel, pavillon }) {
   }
   if (pavillon) {
     kreis(8, 2.26, (x, z) => F.cyl(x, 0.13, z, 0.081, 0.081, 2.44, CITY.wood), PI / 8);
-    F.cyl(0, 2.54, 0, 2.71, 0.07, 0.86, PAL.conifer[0], { seg: 8, a0: PI / 8 });
+    F.cyl(0, 2.54, 0, 2.71, 0.07, 0.86, PAL.conifer[0], { seg: 8, a0: PI / 8, bottom: true });
     F.torus(0, 2.52, 0, 2.51, 0.081, CITY.wood, { seg: 8, a0: PI / 8 });
   }
   if (gold) {
-    F.cyl(0, 1.79, -0.51, 0.42, 0.05, 0.23, c, { seg: 8 });
+    F.cyl(0, 1.79, -0.51, 0.42, 0.05, 0.23, c, { seg: 8, bottom: true });
     F.ball(0, 2.07, -0.51, 0.091, CITY.gold, { sy: 1.34 });
     kreis(12, 0.29, (x, z) => F.rod([x, 0.37, z - 0.51], [x, 1.24, z - 0.51], 0.025, IRON));
   }
@@ -74,7 +74,7 @@ function labyrinth(b, o, rnd) {
 function ziegen(b) {
   becken(b, 1.39, 0.53, 8);
   sockel(b, 0, 0, 2.41, 0.44, 4);
-  b.F.cyl(0, 2.41, 0, 0.51, 0.09, 0.25, STONE, { seg: 4 });
+  b.F.cyl(0, 2.41, 0, 0.51, 0.09, 0.25, STONE, { seg: 4, bottom: true });
   kreis(4, 0, (x, z, a) => spout(b, a, 0.24, 1.31, 0.53, { len: 0.29, v: 0.83 }));
   for (const k of paar) {
     figureAt(b, k * 1.81, 0.12, 0.24, -k * 1.26, 0.94);

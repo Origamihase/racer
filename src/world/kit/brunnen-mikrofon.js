@@ -33,8 +33,10 @@ function mikrofon(b) {
   F.cyl(0, 2.73, 0, 0.225, 0.265, 1, schwarz);
   if (!b.lod) kreis(10, 0.218, (x, z) => F.ball(x, 2.248, z, 0.056, CITY.wood, { sy: 2.74, hs: 5 }));
   // Flache Druckflächen vorn und hinten. Das Profil rundet Kappe und Unterkante.
+  // Mit Unterseite: Die Zielkamera schaut von unten darauf, sonst sieht man durch den Kopf auf die Häuser.
   F.rbox(0, 3.56, 0, 1.073, 1.37, 0.87, 0.185, schwarz, {
     seg: b.lod ? 3 : 7,
+    bottom: true,
     prof: [[0.171, 0], [0.071, 0.036], [0.014, 0.119], [0, 0.235], [0, 0.974], [0.007, 1.055], [0.023, 1.126], [0.051, 1.194], [0.086, 1.25], [0.129, 1.297], [0.18, 1.332], [0.24, 1.355], [0.312, 1.37]],
   });
   // Die sechs Bögen landen auf dem freien Wasserring innerhalb der Häuser.
@@ -51,7 +53,8 @@ function giebel(b, x, w, h, farbe, stufen = false) {
   const n = stufen ? 4 : 1;
   for (let j = 0; j < n; j++) {
     const breit = w * (1 - 0.21 * j);
-    F.frust(x, h + j * 0.16 * w, 0.182, breit, 0.038, stufen ? breit : 0.009, 0.038, w * 0.64 / n, farbe);
+    // (8 mm unter der Traufe: sonst flimmert ihre Unterseite in der des Dachs)
+    F.frust(x, h + j * 0.16 * w - 0.008, 0.182, breit, 0.038, stufen ? breit : 0.009, 0.038, w * 0.64 / n, farbe);
   }
   if (b.lod) return;
   for (let j = -1; j <= 1; j++) {
@@ -198,7 +201,7 @@ function beckenrand(b) {
     F.rod([0, 0.921, 2.764], [s * 0.472, 0.79, 2.764], 0.018, messing);
     F.rod([0, 0.094, 2.764], [s * 0.472, 0.203, 2.764], 0.018, messing);
   }
-  F.poly([[-0.483, 0.79, 2.758], [0.483, 0.79, 2.758], [0, 0.924, 2.758]], bronze);
+  F.poly([[-0.483, 0.79, 2.758], [0.483, 0.79, 2.758], [0, 0.924, 2.758]], bronze, { beide: true });
 }
 
 // Die Beine des Stativs stehen auf dem Pflaster, die Kamera blickt zum Mikrofon.
@@ -222,7 +225,7 @@ function platz(b, pass) {
     F.cyl(0, 0.689, 0, 0.068, 0.068, 0.114, IRON);
     F.rbox(0, 0.79, 0, 0.32, 0.197, 0.144, 0.029, schwarz);
     F.box(-0.02, 0.821, 0.075, 0.204, 0.114, 0.012, CITY.slateDark);
-    F.rod([0, 0.88, 0], [0, 0.88, -0.224], 0.077, CITY.ink);
+    F.rod([0, 0.88, 0], [0, 0.88, -0.224], 0.077, CITY.ink, { caps: true });
     F.ball(0.113, 0.938, 0.078, 0.017, PAL.red);
     F.box(0.162, 0.827, 0, 0.009, 0.116, 0.088, PAL.marine);
     F.box(-0.077, 0.982, 0, 0.096, 0.03, 0.063, IRON);

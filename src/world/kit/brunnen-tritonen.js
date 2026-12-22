@@ -138,7 +138,7 @@ export function tritonFountain(b) {
     const a = (i / n) * TAU + 0.26;
     const s = Math.sin(a);
     const c = Math.cos(a);
-    const hit = W.jet([s * (RP + 0.04), py + 0.3, c * (RP + 0.04)], [s * 0.32, 0.05, c * 0.32], w2, 0.024, JET, { n: near ? 7 : 3, seg: near ? 5 : 3, r1: 0.04, ph: i * 1.3 });
+    const hit = W.jet([s * (RP + 0.04), py + 0.3, c * (RP + 0.04)], [s * 0.18, 0.05, c * 0.18], w2, 0.024, JET, { n: near ? 7 : 3, seg: near ? 5 : 3, r1: 0.04, ph: i * 1.3 });
     if (i % 2 === 0) W.splash(hit[0], w2 + 0.012, hit[2], 0.04, 0.36, SURF, { T: 1.1, ph: i * 0.37 });
   }
   if (near) {

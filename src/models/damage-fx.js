@@ -19,7 +19,7 @@
 // Dampf, Wölkchen; die letzten beiden nur, solange sie zu sehen sind), neu gebaut wird nur, wenn sich der Schaden
 // ändert.
 import * as THREE from 'three';
-import { W, curve } from '../curve.js';
+import { W, curve, sunUniforms } from '../curve.js';
 import { mulberry32 } from '../util.js';
 import { surfacePatch } from './loft.js';
 
@@ -910,6 +910,8 @@ function puffTexture() {
   return puffTex;
 }
 
+const DAMPF = new THREE.Color(0xf4f7fb);
+
 /** Ein kurzer Stoß weicher Wölkchen, jedes vierte gelb wie ein Funkeln (Comic-Rempler), ein Zeichenaufruf. */
 export class ImpactPuff {
   /** curved: Weltmaterial (false im Cockpit, das nicht gekrümmt wird); size: Flockengröße (m);
@@ -969,6 +971,8 @@ export class ImpactPuff {
     }
     pos.needsUpdate = true;
     col.needsUpdate = true;
+    // Staub leuchtet nicht: nachts so dunkel wie seine Umgebung (curve.js uTag)
+    this.points.material.color.setScalar(sunUniforms.uTag.value);
     if (!alive) this.points.visible = false;
   }
 }
@@ -997,7 +1001,7 @@ export class SteamWisps {
     // Deckkraft je Wölkchen (vierte Farbkomponente): blendet beim Entstehen ein und vergeht, statt zu springen
     geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(count * 4).fill(1), 4));
     const mat = new THREE.PointsMaterial({
-      size, map: puffTexture(), transparent: true, depthWrite: false, opacity, sizeAttenuation: true, color: 0xf4f7fb, vertexColors: true,
+      size, map: puffTexture(), transparent: true, depthWrite: false, opacity, sizeAttenuation: true, color: DAMPF, vertexColors: true,
     });
     this.mat = curved ? curve(mat) : mat;
     this.points = new THREE.Points(geo, this.mat);
@@ -1017,6 +1021,7 @@ export class SteamWisps {
     }
     this.points.visible = true;
     this.mat.opacity = this.baseOpacity * this.level;
+    this.mat.color.copy(DAMPF).multiplyScalar(sunUniforms.uTag.value); // (Dampf leuchtet nicht, curve.js uTag)
     const pos = this.points.geometry.attributes.position;
     const col = this.points.geometry.attributes.color;
     const back = Math.min(1, speed / 30);

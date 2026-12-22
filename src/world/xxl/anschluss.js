@@ -7,6 +7,8 @@ import { W } from '../../curve.js';
 import { GeoBuf, ASPHALT_TILE, markMaterial } from './roadkit.js';
 import { LAYER } from './ground.js';
 import { sweep, box, rod, bar, move, fuse, tone, blend } from '../kit/shapes.js';
+import { makeKit } from '../kit/citycore.js';
+import { frei } from '../kit/stil.js';
 import { anschluesseOf, alongOf, DECK_Y, DAM, OPP_EDGE, CROSS_AB_GAP, WIDTH } from './anschlussplan.js';
 
 /** So weit vor bzw. hinter dem Spieler wird eine Anlage gebaut bzw. behalten (Meter längs). */
@@ -430,8 +432,11 @@ function bridgeParts(a, B) {
   return parts;
 }
 
-/** Lichtmast (Belgien, Niederlande): Mast mit Ausleger zur Fahrbahn und Leuchte. */
-function lampParts(l) {
+// Die Scheibe unter der Leuchte: nachts an wie die der Laternen im Ort (licht, citycore.js), im selben Material
+const LEUCHTE = { leuchte: { kind: 'lamp', make: ({ G }) => void G.box(0, -0.02, 0, 0.62, 0.02, 0.24, frei(0xffe7a0), { licht: true, skip: 't' }) } };
+
+/** Lichtmast (Belgien, Niederlande, manches Kreuz): Mast mit Ausleger zur Fahrbahn und Leuchte; scheibe: ihr Licht. */
+function lampParts(l, scheibe) {
   const parts = [];
   const len = Math.hypot(l.ds, l.dx) || 1;
   // links der Fahrtrichtung: linke Normale (ls, lx) = (dx, −ds)
@@ -443,7 +448,8 @@ function lampParts(l) {
   void zz;
   const h = 11;
   const at = [x, l.y, s];
-  parts.push({ at, geo: [rod(0.11, 0.07, h, { seg: 8, col: [0x8d949a, 0xa7adb2], ao: 0.1 }), bar([0, h - 0.1, 0], [-lx * 1.8, h + 0.25, -(-ls) * 1.8], 0.05, { seg: 5, col: 0xa7adb2, ao: 0 }), move(box(0.7, 0.16, 0.32, { col: 0x5b6066, ao: 0 }), { at: [-lx * 2.0, h + 0.12, ls * 2.0], rot: [0, Math.atan2(lx, -ls), 0] })] });
+  const kopf = { at: [-lx * 2.0, h + 0.12, ls * 2.0], rot: [0, Math.atan2(lx, -ls), 0] };
+  parts.push({ at, licht: move(scheibe, kopf), geo: [rod(0.11, 0.07, h, { seg: 8, col: [0x8d949a, 0xa7adb2], ao: 0.1 }), bar([0, h - 0.1, 0], [-lx * 1.8, h + 0.25, -(-ls) * 1.8], 0.05, { seg: 5, col: 0xa7adb2, ao: 0 }), move(box(0.7, 0.16, 0.32, { col: 0x5b6066, ao: 0 }), kopf)] });
   return parts;
 }
 
@@ -540,8 +546,14 @@ export class Anschluesse {
     // Pfosten der Planken und Lichtmasten
     const post = box(0.1, 0.82, 0.08, { col: POST, ao: 0 });
     for (const [x, y, s] of B.posts) parts.push(move(post, { at: [x, y, -(s - sRef)] }));
+    const licht = [];
+    if (a.lamps.length) this.kit ??= makeKit(W, LEUCHTE);
     for (const l of a.lamps) {
-      for (const p of lampParts(l)) parts.push(move(p.geo, { at: [p.at[0], p.at[1], -(p.at[2] - sRef)] }));
+      for (const p of lampParts(l, this.kit.geo('leuchte').gloss)) {
+        const da = { at: [p.at[0], p.at[1], -(p.at[2] - sRef)] };
+        parts.push(move(p.geo, da));
+        licht.push(move(p.licht, da));
+      }
     }
     this.addMesh(g, B.asph.build(), mats.asphalt, false);
     this.addMesh(g, B.under.build(), mats.asphaltUnder, false);
@@ -551,6 +563,7 @@ export class Anschluesse {
     this.addMesh(g, B.rails.build(), mats.rail, false);
     this.addMesh(g, B.deck.build(), this.mat, true);
     this.addMesh(g, fuse(parts), this.mat, true);
+    if (licht.length) this.addMesh(g, fuse(licht), this.kit.glossy, false);
     g.userData.plan = a;
     return g;
   }

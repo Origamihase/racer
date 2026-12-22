@@ -22,7 +22,8 @@ function rund(b, { r, h, n, innen, krone, flach, e, teich, sz = 1 }, rnd) {
   if (!flach) rosette(b, 0, 0, y, h, rnd, 0.082);
   kreis(n, r * (innen ? 0.84 : flach ? 0.37 : krone ? 0.32 : 0.16), (x, z, a) => {
     if (innen || krone) {
-      const v = innen ? -r * 0.55 : 1.75;
+      // (die Krone landet gut 20 cm vor der flachen Seite des Beckens, nicht auf seinem Rand)
+      const v = innen ? -r * 0.55 : Math.min(1.75, ((r - 0.21) * Math.cos(Math.PI / (e || 48)) - 0.22 - 0.32 * r) / 0.795);
       bogenduese(b, x, z * sz, y, [v * Math.sin(a), innen ? 5.85 : 3.65, v * Math.cos(a) * sz]);
     } else rosette(b, x, z * sz, y, flach ? h : h * 0.46, rnd, 0.059);
   }, Math.PI / n);
@@ -74,7 +75,7 @@ function pusteblume(b, { offen }) {
     const l = offen ? 1.34 : 0.92;
     kreis(Math.ceil((b.lod ? 9 : offen ? 17 : 23) * r), r, (x, z) => {
       const p = [x * l, h + v * l, z * l];
-      b.F.rod([0, h, 0], p, 0.022, PAL.steel, { seg: 5 });
+      b.F.rod([0, h, 0], p, 0.022, PAL.steel, { seg: 5, caps: 'end' });
       bogen(b, p, [x * 1.25, v * 1.93, z * 1.25], y, offen ? 0.024 : 0.051);
     }, i * 0.47);
   }
@@ -103,6 +104,8 @@ function havel(b) {
       b.F.rod([r * x, 0.67 + i * 0.87, r * z], [s * x, 1.54 + i * 0.87, s * z], 0.127, PAL.timber);
     });
   }
+  // Der unterste Ring trägt den Turm auf neun Füßen über dem Wasser
+  kreis(9, 1.626, (x, z) => b.F.cyl(x, 0.12, z, 0.09, 0.09, 0.55, PAL.timber));
   kreis(24, 0.98, (x, z) => bogen(b, [x, 3.31, z], [1.32 * x, 0.25, 1.32 * z], 0.54));
   return [0.54, 3.42];
 }
@@ -150,7 +153,7 @@ function lagune(b, o, rnd) {
   }
   F.box(0, 1.64, -0.66, 2.02, 0.11, 1.19, CITY.wood);
   F.lathe(0, 0, -0.66, [[1.78, 2.43], [1.71, 2.56], [0.83, 2.87], [0.91, 2.9], [0.12, 3.32]], CITY.wood, {
-    seg: 4, a0: Math.PI / 4, facet: true, sz: 0.68, ks: [0.66, 1, 0.84, 1.14, 0.97],
+    seg: 4, a0: Math.PI / 4, facet: true, sz: 0.68, ks: [0.66, 1, 0.84, 1.14, 0.97], bottom: true,
   });
   F.cyl(0, 3.24, -0.66, 0.09, 0.04, 0.23, CITY.wood);
   return [y, 3.47, true];

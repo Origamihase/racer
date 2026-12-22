@@ -105,6 +105,32 @@ const gears = (r) => r.ev.filter((e) => e.type === 'gear').map((e) => e.gear);
 }
 
 {
+  // Beide Pedale im Stand: Die Bremse gewinnt, der Wagen steht in D – der Gang klackt nicht zwischen R und D hin und her
+  // (Code-Audit 11 R59-D1, 22.12.2026: 20 Gangwechsel in 5,5 s, jeder mit Klack, Rückfahrlicht und Rückfahrkamera)
+  for (const [art, beide, nurBremse] of [
+    ['Tasten', { throttle: 1, brake: 1, gasKey: true, brakeKey: true }, { brake: 1, brakeKey: true }],
+    ['Trigger', { gasTrigger: 1, brakeTrigger: 1 }, { brakeTrigger: 1 }],
+    ['Bremse Taste, Strom Trigger halb', { brake: 1, brakeKey: true, gasTrigger: 0.5 }, { brake: 1, brakeKey: true }],
+  ]) {
+    for (const leer of [false, true]) {
+      const wie = `${art}${leer ? ', Akku leer' : ''}`;
+      const p = car();
+      if (leer) p.battery = 0;
+      const a = drive(p, 5, beide);
+      ok(!gears(a).length && a.trace.every((q) => q.v === 0), `Beide Pedale aus dem Stand (${wie}): Gänge ${gears(a)}`);
+      // die Bremse allein: R, wie immer; Strom dazu: einmal D, und dabei bleibt es
+      ok(same(gears(drive(p, 2, nurBremse)), ['R']) && (leer || p.v < 0), `Bremse allein nach beiden Pedalen (${wie}): kein R`);
+      const b = drive(p, 5, beide);
+      ok(same(gears(b), ['D']) && p.gear === 'D' && p.v === 0, `Strom dazu in R (${wie}): Gänge ${gears(b)}`);
+      // Strom wieder weg: nach der halben Sekunde R
+      const c = drive(p, 1, nurBremse);
+      const tR = c.trace.find((q) => q.gear === 'R')?.t ?? Infinity;
+      ok(tR >= REVERSE.hold - 1e-6 && tR <= REVERSE.hold + 2 * DT, `Strom losgelassen (${wie}): R nach ${tR.toFixed(2)} s`);
+    }
+  }
+}
+
+{
   // Tempo in R, sanft anfahren, kein Tempomat
   const p = car({ cruise: true });
   ok(p.opts.cruise && p.cruiseSet === null, 'Tempomat (Einstellung) ist nicht an oder hält schon ohne Strom');

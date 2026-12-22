@@ -184,7 +184,7 @@ export function registerTuermeLondonAmsterdam(T) {
       }
       F.box(0, y - 0.05, 0, 4.0, 0.8, 4.0, C.roof);
       F.cyl(0, y + 0.7, 0, 0.32, 0.22, 9, C.bronze, { seg: 6 });
-      if (near) for (let i = 0; i < 9; i++) F.cyl(0, y + 1.8 + i * 0.75, 0, 0.75 - i * 0.03, 0.75 - i * 0.03, 0.18, C.bronze, { seg: 8 });
+      if (near) for (let i = 0; i < 9; i++) F.cyl(0, y + 1.8 + i * 0.75, 0, 0.75 - i * 0.03, 0.75 - i * 0.03, 0.18, C.bronze, { seg: 8, bottom: true });
       F.ball(0, y + 9.9, 0, 0.45, C.bronze, { ws: 6, hs: 4 });
     });
   }
@@ -440,7 +440,7 @@ export function registerTuermeLondonAmsterdam(T) {
     const z1 = -3.4;
     const z2 = -9.0;
     F.box(0, 0, z1 / 2, 46, QY, -z1, C.cobble, { g: [0.85, 1] });
-    F.box(0, 0, (z2 - 12.6) / 2, 46, QY, 12.6 - z2, C.street, { g: [0.85, 1] });
+    F.box(0, 0, (z2 - 12.6) / 2, 46, QY, 12.6 + z2, C.street, { g: [0.85, 1] });
     W.poolRect(0, WY, (z1 + z2) / 2, 46, z1 - z2, C.water, { rings: 0.08 });
     for (const zq of [z1 + 0.2, z2 - 0.2]) F.box(0, QY, zq, 46, 0.18, 0.4, C.quay);
     // Bogenbrücke aus Backstein über die Gracht, weiße Geländer

@@ -6,7 +6,8 @@ import { becken, kreis, bogen, figur, sockel } from './brunnen-bauteile.js';
 // Der Rand ist auch innen geschlossen. Wasser und Boden enden vor den Wänden.
 export function trog(b, x, z, w, d, y, farbe = STONE) {
   const F = b.F;
-  F.rbox(x, 0.09, z, w, y - 0.26, d, 0.043, farbe);
+  // (genau bis unter die Wände: Überlappten sie sich, flimmerte außen rundum ein Streifen, Audit 11 R58-B5)
+  F.rbox(x, 0.09, z, w, y - 0.3, d, 0.043, farbe);
   for (const k of [-1, 1]) {
     F.rbox(x, y - 0.21, z + k * (d - 0.17) / 2, w, 0.32, 0.17, 0.046, farbe);
     F.rbox(x + k * (w - 0.17) / 2, y - 0.21, z, 0.17, 0.32, d - 0.28, 0.044, farbe);
@@ -24,7 +25,7 @@ function lauf(b, pass) {
     F.box(0, 0.09, 0, 2.64, 0.33, r * 2, STONE);
     b.W.poolRect(0, wy, 0, 2.64, 1.08, SURF);
     for (const k of [-1, 1]) {
-      F.box(0, 0.39, k * 0.62, 2.64, 0.33, 0.18, STONE);
+      F.box(0, 0.42, k * 0.62, 2.64, 0.3, 0.18, STONE);
       const opts = { seg: 12, a0: k < 0 ? Math.PI : 0, a1: k < 0 ? 2 * Math.PI : Math.PI };
       F.lathe(k * 1.32, 0, 0, [[r, 0.09], [r, 0.72], [0.53, 0.72], [0.53, 0.41]], STONE, opts);
       b.W.pool(k * 1.32, wy, 0, 0.54, SURF, opts);
@@ -136,7 +137,7 @@ function schacht(b, pass) {
     F.ball(0, 3.09, 0, 0.113, CITY.gold);
   } else {
     for (const k of [-1, 1]) F.box(k * (r - 0.09), 0.81, 0, 0.14, 1.46, 0.17, CITY.wood);
-    F.rod([-r, 2.03, 0], [r + 0.14, 2.03, 0], 0.093, CITY.woodDark);
+    F.rod([-r, 2.03, 0], [r + 0.14, 2.03, 0], 0.093, CITY.woodDark, { caps: true });
     F.rod([r + 0.11, 2.03, 0], [r + 0.11, 1.69, 0], 0.049, IRON);
     F.rod([r + 0.11, 1.69, 0], [r + 0.33, 1.69, 0], 0.053, CITY.wood);
     if (typ === 'bruchstein') F.frust(0, 2.19, 0, 2.86, 1.7, 2.86, 0.11, 0.54, CITY.slate, { bottom: true });

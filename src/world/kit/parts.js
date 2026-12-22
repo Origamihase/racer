@@ -35,7 +35,7 @@ export function tub(b, x, y, z, r = 0.45, cols = BLOOM, o = {}) {
   const { F } = b;
   const h = o.h ?? r * 1.1;
   const seg = b.lod > 0 ? 10 : 16;
-  F.lathe(x, y, z, [[r * 0.78, 0], [r, h * 0.82], [r * 1.07, h * 0.86], [r * 1.07, h], [r * 0.9, h]], o.pot ?? PAL.stone, { seg, ks: [0.84, 1, 1, 1, 0.8], top: false });
+  F.lathe(x, y, z, [[r * 0.78, 0], [r, h * 0.82], [r * 1.07, h * 0.86], [r * 1.07, h], [r * 0.9, h], ...(b.zu ? [[r * 0.9, h - 0.04]] : [])], o.pot ?? PAL.stone, { seg, ks: [0.84, 1, 1, 1, 0.8, 0.7], top: false, bottom: b.zu });
   F.disc(x, y + h - 0.03, z, r * 0.92, CITY.leafDark, { up: true, seg });
   if (b.lod > 0) {
     F.ball(x, y + h, z, r * 0.8, cols[0], { ws: 6, hs: 3, sy: 0.6 });

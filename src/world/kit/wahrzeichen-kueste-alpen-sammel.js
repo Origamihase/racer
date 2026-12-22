@@ -96,7 +96,7 @@ landmark('kielFaehre', { places: ['Kiel'], slot: 'skyline', far: true, title: 'F
     F.box(-78, 1.2, -6, 34, 9, 10, C.glass, { g: [0.86, 1.05] });
     F.box(-78, 10.2, -6, 35, 0.8, 11, 0xe9e6de);
     if (near) b.at(-78, 0, -1, 0, () => { for (let i = 0; i < 8; i++) G.rect(-15 + i * 4.3, 1.4, 0.03, 0.15, 8.6, 0xe9e6de); });
-    F.box(-62, 8, -15, 3, 3, 16, C.glass);
+    F.box(-62.1, 7.9, -15, 3, 3, 16, C.glass);
     // Schiff: Rumpf mit Bug und Heck, Band an der Wasserlinie, Decks, zwei Schornsteine, Rettungsboote
     const L = 170;
     const zs = -30;
@@ -112,8 +112,9 @@ landmark('kielFaehre', { places: ['Kiel'], slot: 'skyline', far: true, title: 'F
     F.box(-12, 21, zs, L - 60, 6, 22, C.deck, { g: [0.92, 1.03] });
     F.box(-18, 27, zs, L - 84, 5, 20, C.deck);
     F.box(48, 27, zs, 14, 6, 21, C.deck);
+    // Fensterbänder an der Wand ihres Decks (jedes Deck ist je Seite 1 m schmaler als das darunter)
+    for (const [x, y, w, z] of [[-8, 8, L - 34, 13], [-8, 16.8, L - 44, 12], [-12, 22.8, L - 64, 11], [-18, 28.6, L - 88, 10]]) G.rect(x, y, zs + z + 0.05, w, 1.6, C.win);
     b.at(0, 0, zs + 13.02, 0, () => {
-      for (const [y, w] of [[8, L - 34], [16.8, L - 44], [22.8, L - 64], [28.6, L - 88]]) G.rect(-8, y, 0.03, w, 1.6, C.win);
       if (near) for (let i = 0; i < 9; i++) F.box(-60 + i * 12, 19.2, -0.2, 7, 1.6, 1.6, C.boat);
     });
     G.rect(48, 30, zs + 10.52, 14, 1.8, C.win);
@@ -121,7 +122,7 @@ landmark('kielFaehre', { places: ['Kiel'], slot: 'skyline', far: true, title: 'F
       F.rbox(x, 32, zs, 7, 9, 5, 1.6, C.funnel, { seg: 3 });
       F.box(x, 37.5, zs, 7.1, 1.6, 5.1, C.funnelBand);
     }
-    F.cyl(36, 33, zs, 0.25, 0.18, 9, C.steel, { seg: 5 });
+    F.cyl(48, 33, zs, 0.25, 0.18, 9, C.steel, { seg: 5 }); // Mast auf der Brücke
   });
   return { w: 136, d: 66.6, h: 28 };
 });
@@ -186,10 +187,10 @@ landmark('syltLeuchtturm', { places: ['Sylt'], slot: 'skyline', title: 'Leuchttu
     const r0 = 3.4 - (i * 1.1) / bands;
     F.lathe(lx, y0, lz, [[r0, 0], [r0 - 1.1 / bands, 26 / bands]], i % 2 ? C.white : C.red, { seg: near ? 14 : 8, top: false, g: [0.92, 1.04] });
   }
-  F.cyl(lx, ly + 26, lz, 3.4, 3.4, 0.5, C.black, { seg: near ? 14 : 8 });
+  F.cyl(lx, ly + 26, lz, 3.4, 3.4, 0.5, C.black, { seg: near ? 14 : 8, bottom: true });
   if (near) F.torus(lx, ly + 27.4, lz, 3.25, 0.06, C.black, { seg: 14, tube: 3 });
   G.lathe(lx, ly + 26.5, lz, [[1.8, 0], [1.8, 2.8]], C.lantern, { seg: near ? 12 : 8, top: false, k: 1.15 });
-  F.lathe(lx, ly + 29.3, lz, [[2.2, 0], [1.8, 1.0], [0.6, 2.4], [0.3, 3.2]], C.black, { seg: near ? 12 : 8 });
+  F.lathe(lx, ly + 29.3, lz, [[2.2, 0], [1.8, 1.0], [0.6, 2.4], [0.3, 3.2]], C.black, { seg: near ? 12 : 8, bottom: true });
   F.ball(lx, ly + 32.7, lz, 0.4, C.black, { ws: 6, hs: 3 });
   b.at(lx, 0, lz + 3.2, 0, () => { G.rect(0, ly + 0.3, 0.03, 1.2, 2.2, 0x5a3a2a); G.rect(0, ly + 9, 0.03, 0.7, 1.0, 0x5e7a8c); });
   // Wärterhäuschen
@@ -407,12 +408,12 @@ landmark('kirmes', {
   }
   // Wagenzug auf dem höchsten Punkt
   const top = path.reduce((a, q) => (q[1] > a[1] ? q : a), path[0]);
-  for (let k = 0; k < 3; k++) F.rbox(top[0] - 1.2 + k * 1.3, top[1] + 0.2, top[2], 1.2, 0.9, 1.6, 0.3, GONDOLA[k], {});
+  for (let k = 0; k < 3; k++) F.rbox(top[0] - 1.2 + k * 1.3, top[1] + 0.2, top[2], 1.2, 0.9, 1.6, 0.3, GONDOLA[k], { bottom: true });
   // Buden mit gestreiften Dächern, Lichterketten
   for (let i = 0; i < 5; i++) {
     const x = -46 + i * 12.5;
     const z = -8 - (i % 2) * 3;
-    F.box(x, 0, z, 8, 2.6, 4, i % 2 ? 0xf4efe4 : 0xfff3d6);
+    F.box(x, 0, z, 7.9, 2.6, 4, i % 2 ? 0xf4efe4 : 0xfff3d6);
     const n = near ? 8 : 4;
     for (let k = 0; k < n; k++) {
       b.at(x - 4 + (k + 0.5) * (8 / n), 0, z, 0, () => b.gable(0, 2.6, 0, 8 / n, 4.6, 1.2, k % 2 ? 0xffffff : GONDOLA[i % GONDOLA.length], { axis: 'z', oe: 0, og: 0.3, ridge: false, t: 0.1 }));
@@ -484,7 +485,7 @@ landmark('zeche', {
   const tz = -26;
   for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) F.box(sx * 6, 0, tz + sz * 4, 1.2, 50, 1.2, C.red, { g: [0.86, 1.04] });
   for (let y = 8; y < 50; y += 8) {
-    for (const sz of [-1, 1]) F.box(0, y, tz + sz * 4, 13.2, 0.7, 0.7, C.redDark);
+    for (const sz of [-1, 1]) F.box(0, y, tz + sz * 4, 13, 0.7, 0.7, C.redDark);
     for (const sx of [-1, 1]) F.box(sx * 6, y, tz, 0.7, 0.7, 8.6, C.redDark);
   }
   F.box(0, 49, tz, 14, 2.4, 10, C.red, { g: [0.9, 1.05] });
@@ -566,7 +567,7 @@ landmark('flughafen', { places: ['Weeze', 'Hahn', 'Memmingen', 'Lahr'], slot: 's
   F.cyl(45, 0, -22, 2.6, 2.3, 30, C.concrete, { seg: near ? 12 : 8, g: [0.86, 1.04] });
   F.lathe(45, 30, -22, [[2.4, 0], [5.2, 1.6], [5.2, 2.2]], C.concrete, { seg: 10, top: false });
   F.lathe(45, 32.2, -22, [[5.2, 0], [5.6, 3.2]], C.glassDark, { seg: 10, top: false });
-  F.lathe(45, 35.4, -22, [[6.0, 0], [5.6, 0.6], [1.0, 1.2]], C.white, { seg: 10 });
+  F.lathe(45, 35.4, -22, [[6.0, 0], [5.6, 0.6], [1.0, 1.2]], C.white, { seg: 10, bottom: true });
   F.cyl(45, 36.6, -22, 0.12, 0.08, 6, C.prop, { seg: 4 });
   // Flugzeug auf dem Vorfeld
   cargoPlane(b, 20, -56, 0.35);
@@ -582,7 +583,7 @@ const BU = { wall: 0xe4d9c4, wallShade: 0xc9bca4, roof: 0x6a7480, roofRed: 0xb55
 export function roundTower(b, x, y, z, r, h, wall, roof) {
   const { F } = b;
   F.cyl(x, y, z, r, r * 0.96, h, wall, { seg: b.lod ? 8 : 12, top: false, g: [0.86, 1.04] });
-  F.lathe(x, y + h, z, [[r + 0.5, 0], [0.15, r * 1.9]], roof, { seg: b.lod ? 8 : 12 });
+  F.lathe(x, y + h, z, [[r + 0.5, 0], [0.15, r * 1.9]], roof, { seg: b.lod ? 8 : 12, bottom: true });
 }
 
 landmark('burgBerg', { places: ['Cochem', 'Nürburg', 'Eltz', 'Burghausen'], slot: 'skyline', far: true, title: 'Burg' }, (b) => {

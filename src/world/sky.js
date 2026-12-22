@@ -1417,6 +1417,8 @@ export class Sky {
     this.envFog.copy(this.fogColor);
     this.fogColor.lerp(ABEND_DUNST, gold).lerp(NACHT_DUNST, night);
     this.scene.environmentIntensity = (1 - 0.4 * gold) * (1 - 0.94 * night);
+    // so hell ist eine weiße Fläche gerade gegen den Mittag (Sonne und Himmel unten; nachts bei Regen 0,12 bis 0,18)
+    sunUniforms.uTag.value = (1 - 0.53 * gold) * (1 - 0.87 * night);
     const fog = this.scene.fog;
     fog.near = lerp(FOG.near, FOG.rainNear, o);
     fog.far = lerp(FOG.far, FOG.rainFar, o);

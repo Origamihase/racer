@@ -13,7 +13,7 @@ function mauer(b, z, breite, h, m, n) {
   for (let j = 0; j < m; j++) for (let i = 0; i < n + (j % 2); i++) {
     const halb = j % 2 && (i === 0 || i === n);
     const x = d * (i - (n - 1 + j % 2) / 2 + (halb ? (i ? -0.25 : 0.25) : 0));
-    b.F.rbox(x, 0.1 + j * h / m, z, (halb ? 0.5 : 1) * d - 0.014, h / m - 0.013, 0.38, 0.031, STONE, { k: 0.82 + ((i + j * 2) % 4) * 0.061 });
+    b.F.rbox(x, 0.1 + j * h / m, z, (halb ? 0.5 : 1) * d - 0.014, h / m - 0.013, 0.38, 0.031, STONE, { bottom: true, k: 0.82 + ((i + j * 2) % 4) * 0.061 });
   }
 }
 function wand(b, { motiv: m }) {
@@ -83,7 +83,7 @@ function wand(b, { motiv: m }) {
     F.box(0, 2.74, -0.68, 3.96, 0.19, 0.96, STONE);
     F.box(0, 0.5, -0.24, 1.52, 1.42, 0.17, PAL.earth);
     F.ball(0, 1.9, -0.27, 0.76, PAL.earth, { sz: 0.14 });
-    F.cyl(0, 2.91, -0.68, 0.99, 0.96, 0.27, STONE);
+    F.cyl(0, 2.91, -0.68, 0.99, 0.96, 0.27, STONE, { bottom: true });
     F.ball(0, 3.18, -0.68, 0.86, CITY.brickDark, { sy: 0.79 });
     F.ball(0, 3.9, -0.68, 0.11, gold);
     for (const x of [-1.62, -0.86, 0.86, 1.62]) {
@@ -112,6 +112,7 @@ function wand(b, { motiv: m }) {
       for (const i of [0.47, 1.59]) F.box(i, 0.09, 0.04, 0.17, 0.44, 0.5, STONE);
       for (let j = 0; j < 3; j++) F.box(1.03, 0.53, j * 0.19 - 0.16, 1.63, 0.08, 0.16, wood);
       F.box(1.03, 0.73, -0.29, 1.63, 0.37, 0.09, wood);
+      for (const i of [0.47, 1.59]) F.box(i, 0.09, -0.25, 0.09, 0.95, 0.1, wood);
     }
     if (m === 'sprotte') {
       b.xf([0, 1.57, -0.44], [1.32, 0.47, 0], 1, () => figureAt(b, 0, 0, 0, 0, 1.21));
@@ -125,7 +126,7 @@ function wand(b, { motiv: m }) {
     b.at(x, 0, -0.46, 0, () => spout(b, 0, 0.1, lauf, y, { len: 0.48, v: 1.11 }));
     return [y, h, true];
   }
-  b.at(0, 0, z, 0, () => spout(b, 0, 0, lauf, y, { len: 0.46, v: 1.07 }));
+  b.at(0, 0, z, 0, () => spout(b, 0, 0, lauf, y, { len: 0.46, v: m === 'wemb' ? 0.7 : 1.07 }));
   return [y, h, true];
 }
 function dreieck(b) {
@@ -157,7 +158,7 @@ function moench(b) {
     F.box(k * 0.65, 1.76, 0, 0.27, 1.78, 1.24, STONE);
     F.rod([k * 0.64, 3.48, 0.53], [0, 4.08, 0.53], 0.14, STONE, { seg: 6 });
   }
-  F.cyl(0, 3.53, 0, 1.17, 0.046, 1.81, STONE, { seg: 4, a0: PI / 4 });
+  F.cyl(0, 3.53, 0, 1.17, 0.046, 1.81, STONE, { seg: 4, a0: PI / 4, bottom: true });
   F.ball(0, 5.37, 0, 0.115, STONE);
   figureAt(b, 0, 1.86, 0.17, 0, 1.49);
   spout(b, 0, 0.61, 1.32, 0.72);
@@ -171,7 +172,7 @@ function salz(b) {
   F.box(0, 1.9, -0.56, 3.54, 1.26, 0.044, 0xf8ce83);
   F.extrude([[-1.88, 3.19], [0, 3.91], [1.88, 3.19]], -0.77, -0.56, wood);
   for (const k of [-1, 1]) b.xf([k * 0.99, 3.51, -0.64], [0, 0, -0.363 * k], 1, () => F.box(0, 0, 0, 2.24, 0.109, 0.93, PAL.timber));
-  figureAt(b, -0.76, 2, -0.28, PI, 1.09);
+  figureAt(b, -0.76, 2, -0.38, PI, 1.09);
   F.box(0.69, 2.19, -0.32, 1.38, 0.24, 0.37, PAL.rust);
   for (const x of [0.24, 0.69, 1.14]) F.ball(x, 2.56, -0.31, 0.21, PAL.chalk, { sy: 1.25 });
   for (const x of [0.28, 1.11]) b.xf([x, 2.19, -0.083], [PI / 2, 0, 0], 1, () => F.torus(0, 0, 0, 0.206, 0.051, IRON));

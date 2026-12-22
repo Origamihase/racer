@@ -21,6 +21,7 @@ import * as THREE from 'three';
 import { WINDSHIELD, WIPERS } from '../cockpit/cockpit.js';
 import { clamp, lerp, mulberry32 } from '../util.js';
 import { WELT_TONWERT, WELT_TONWERT_SCHRITT } from './tonwerte.js';
+import { sunUniforms } from '../curve.js';
 import { bildTyp } from '../farbpuffer.js';
 
 // Wasserfilm: x −0,78 … 0,78 m, u −0,03 … 0,945 m, quadratische Bildpunkte von gut 6 mm (Zeile 0 unten)
@@ -1355,6 +1356,8 @@ export function createCompositeMaterial(sceneTex, ws) {
       uDrops: { value: 1 },
       // der Film folgt der Nässe der Scheibe (setzt project()), die der Regenstärke mit Verzögerung nachläuft
       uWet: { value: 0 },
+      // so hell ist der Tag (curve.js): Wasser leuchtet nicht, sein Glanz ist Himmelslicht
+      uTag: sunUniforms.uTag,
       uFlow: { value: 0 },
       uSoftOn: { value: 0 },
       uSoftLod: { value: 0.5 },
@@ -1388,6 +1391,7 @@ export function createCompositeMaterial(sceneTex, ws) {
       uniform sampler2D tGlow;
       uniform float uDrops;
       uniform float uWet;
+      uniform float uTag;
       uniform float uFlow;
       uniform float uSoftOn;
       uniform float uSoftLod;
@@ -1555,11 +1559,12 @@ export function createCompositeMaterial(sceneTex, ws) {
           col = col * (1.0 - 0.4 * clamp(max(max(gl.r, gl.g), gl.b), 0.0, 1.0)) + gl;
           col += lightOf(sharp) * film * 0.35;
         }
-        // Wasserrillen: Ihr Kamm fängt das Tageslicht (feine helle Linien), die Flanken lenken es weg (dunkler Saum)
+        // Wasserrillen: Ihr Kamm fängt das Tageslicht (feine helle Linien, nachts keine), die Flanken lenken es weg
+        // (dunkler Saum)
         col *= 1.0 - 0.22 * clamp(flank, 0.0, 1.0);
-        col = mix(col, col * 1.12 + 0.07, clamp(rill * 1.7, -1.0, 1.0));
+        col = mix(col, col * 1.12 + 0.07 * uTag, clamp(rill * 1.7, -1.0, 1.0));
         float l = dot(col, vec3(0.299, 0.587, 0.114));
-        col = mix(col, vec3(l) * 1.02 + 0.03, clamp(film * 0.14 + smear * 0.08, 0.0, 0.5));
+        col = mix(col, vec3(l) * 1.02 + 0.03 * uTag, clamp(film * 0.14 + smear * 0.08, 0.0, 0.5));
         ${OUTPUT}
         if (uPost > 0.5) {
           col = mix(col, uFlashColor * 4.0, clamp(uFlash, 0.0, 1.0));
@@ -1603,6 +1608,7 @@ function createDropLayer(ws, U) {
       uTexel: U.uTexel,
       uSat: U.uSat,
       uWet: U.uWet,
+      uTag: U.uTag,
     },
     vertexShader: /* glsl */ `
       attribute vec4 aA; // Mitte (x, u), Radius, Deckkraft
@@ -1654,6 +1660,7 @@ function createDropLayer(ws, U) {
       uniform vec2 uTexel;
       uniform float uSat;
       uniform float uWet;
+      uniform float uTag;
       varying vec2 vLocal;
       varying vec4 vBasis;
       varying vec2 vDir;
@@ -1699,7 +1706,7 @@ function createDropLayer(ws, U) {
         // Lichtsaum unten im Tropfen (gebündeltes Himmelslicht) und der Glanzpunkt oben links
         head += sky * (smoothstep(0.45, 0.88, rr) * smoothstep(1.0, 0.9, rr) * smoothstep(0.1, 0.85, -q.y) * 0.32);
         vec2 g = (q - vec2(-0.3, 0.38)) * vec2(1.0, 1.4);
-        head += mix(sky, vec3(1.0), 0.5) * (smoothstep(0.24, 0.05, length(g)) * (0.55 + 0.3 * vSeed));
+        head += mix(sky, vec3(uTag), 0.5) * (smoothstep(0.24, 0.05, length(g)) * (0.55 + 0.3 * vSeed));
         // Spur: dünne Wasserbahn, klarer als der Film ringsum, weich auslaufend (ohne Kanten)
         float e = w > 0.0 ? clamp(abs(p.y) / w, 0.0, 1.0) : 1.0;
         vec3 trail = mix(texture2D(tScene, uv).rgb, sky, 0.08);

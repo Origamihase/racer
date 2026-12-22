@@ -4,7 +4,8 @@
 // Fläche kommt aus einer kleinen Palette (eine Textur, 32 × 128 Bildpunkte). Jede Fläche zeigt mit ihrer
 // Textur-Koordinate auf eine Spalte (TEIL), jede Wagenfarbe hat zwei Zeilen (Rücklicht, Bremslicht). Zwei weitere
 // Zeilen tragen, wo es leuchtet (nur die Rücklichter) und wie rau und wie metallisch jedes Teil ist. Alle Autos teilen
-// sich damit ein Shader-Programm und eine Textur; Bremsen wechselt nur das Material (nächste Zeile).
+// sich damit ein Shader-Programm und eine Textur; Bremsen wechselt nur das Material (nächste Zeile). Nachts leuchten
+// dazu die Scheinwerfer (Spalte linse, Grün in der Zeile der Leuchten).
 // Verkehr steht bis rund 1.300 m vor dem Wagen in der Welt, und die Tiefe des Bilds löst dort nur noch 40 cm auf. Wo
 // zwei Flächen dicht hintereinander liegen (Kennzeichen und Leuchten vor dem Blech, Räder vor dem Radhaus), trägt die
 // vordere eine Lage (Attribut lage, LAGE_STUFEN): Das Material rückt sie in der Tiefe zum Auge, im Bild bleibt sie, wo
@@ -57,7 +58,7 @@ const RING_RAD = { reifen: 0.7, haus: 0.3 };
 
 /**
  * Spalten der Palette: f Farbe (fest oder aus der Zeile: Wagenfarbe lack, Bremslicht an?), r Rauheit, m Metall,
- * licht: leuchtet (Rück- und Bremslicht).
+ * licht: leuchtet (Rück- und Bremslicht), vorn: leuchtet nachts (Scheinwerfer).
  */
 const TEILE = [
   ['lack', { f: (z) => z.lack, ...LACK }],
@@ -66,7 +67,7 @@ const TEILE = [
   ['felge', { f: () => FELGE, ...KLEIN }],
   ['reifen', { f: () => REIFEN, ...KLEIN }],
   ['lippe', { f: () => LIPPE_F, ...KLEIN }],
-  ['linse', { f: () => LINSE, ...KLEIN }],
+  ['linse', { f: () => LINSE, ...KLEIN, vorn: true }],
   ['einlass', { f: () => EINLASS, ...KLEIN }],
   ['licht', { f: (z) => lin(z.brems ? 0x5a0a0a : 0x2a0505), r: 0.3, m: 0, licht: true }],
   ['schild', { f: () => SCHILD, r: 0.6, m: 0 }],
@@ -100,7 +101,9 @@ function palette() {
   for (let i = 3; i < data.length; i += 4) data[i] = 255;
   TEILE.forEach(([, t], s) => {
     const a = (MASKE * SPALTEN + s) * 4;
-    data[a] = data[a + 1] = data[a + 2] = t.licht ? 255 : 0;
+    data[a] = t.licht ? 255 : 0; // (Rot: Rück- und Bremslicht, Grün: Scheinwerfer)
+    data[a + 1] = t.vorn ? 255 : 0;
+    data[a + 2] = 0;
     const b = (WERTE * SPALTEN + s) * 4;
     data[b + 1] = byte(t.r);
     data[b + 2] = byte(t.m / METALL_MAX);
@@ -165,7 +168,16 @@ export const LAGE_STUFEN = 4;
 const LAGE_SCHRITT = 2 ** -23;
 const PROJEKTION = 'gl_Position = projectionMatrix * mvPosition;';
 
-/** Das Material rückt Ecken nach ihrem Attribut lage in der Tiefe (LAGE_STUFEN je Lage zum Auge); die Lage im Bild bleibt. */
+// Nachts leuchten die Scheinwerfer (Grün der Maske), so stark wie die des eigenen Wagens (models/tesla.js setLicht):
+// uLampe steht für alle (curve.js, main.js). Geparkte Autos haben eigenes Material und bleiben dunkel (parkNetze).
+const LEUCHTEN = '#include <emissivemap_fragment>';
+const SCHEINWERFER = `${LEUCHTEN}
+totalEmissiveRadiance += vec3(1.6, 1.72, 1.9) * (uLampe * emissiveColor.g);`;
+
+/**
+ * Das Material rückt Ecken nach ihrem Attribut lage in der Tiefe (LAGE_STUFEN je Lage zum Auge); die Lage im Bild bleibt.
+ * Dazu leuchten nachts die Scheinwerfer (SCHEINWERFER).
+ */
 function mitLage(mat) {
   const gebogen = mat.onBeforeCompile;
   const schluessel = mat.customProgramCacheKey;
@@ -174,6 +186,7 @@ function mitLage(mat) {
     if (!shader.vertexShader.includes(PROJEKTION)) throw new Error('fernform.js: curve.js projiziert anders als erwartet');
     // (toExponential: immer eine Kommazahl – „0“ wäre im Shader eine ganze Zahl und ließe ihn nicht übersetzen)
     shader.vertexShader = 'attribute float lage;\n' + shader.vertexShader.replace(PROJEKTION, `${PROJEKTION}\ngl_Position.z -= lage * ${(LAGE_STUFEN * LAGE_SCHRITT).toExponential()} * gl_Position.w;`);
+    shader.fragmentShader = shader.fragmentShader.replace(LEUCHTEN, SCHEINWERFER);
   };
   mat.customProgramCacheKey = () => schluessel.call(mat) + '|lage';
   return mat;
@@ -232,28 +245,38 @@ export function paletteLesen(farbe, teil, brems = false) {
   const at = (z) => ((z * SPALTEN + teil) * 4);
   const a = at(zeile + (brems ? 1 : 0));
   const f = [0, 1, 2].map((i) => linear(p.data[a + i] / 255));
-  return { f, r: linear(p.data[at(WERTE) + 1] / 255), m: linear(p.data[at(WERTE) + 2] / 255) * METALL_MAX, licht: p.data[at(MASKE)] / 255, zeile, zeilen: p.zeilen.size };
+  return { f, r: linear(p.data[at(WERTE) + 1] / 255), m: linear(p.data[at(WERTE) + 2] / 255) * METALL_MAX, licht: p.data[at(MASKE)] / 255, vorn: p.data[at(MASKE) + 1] / 255, zeile, zeilen: p.zeilen.size };
 }
 
 /**
+ * Stelle auf dem Heckportal (Anteil der Breite ab links und der Höhe ab oben), an der nur die Farbe der Plane liegt:
+ * zwischen dem Schild mit der Zeile und dem Streifen der Firma, neben der Verschlussstange (aufschriften.js zeichneHeck,
+ * Bildpunkt 86, 241 von 384 × 384) – auch in der seitenverkehrten Kopie für den Linksverkehr: Dort liegt sie neben der
+ * anderen Stange.
+ */
+const HECK_GRUND = [86.5 / 384, 241.5 / 384];
+
+/**
  * Plane des Sattelzugs für die Ferne aus dem Quader der Nahform (BoxGeometry in der Reihenfolge +x, −x, +y, −y, +z,
- * −z): zwei Gruppen statt drei. Gruppe 0 (Material der Seiten): beide Seiten, dazu Dach und Stirnwand, deren
- * Textur-Koordinaten auf einen Fleck des einfarbigen Planengrunds zusammenfallen (links oben zwischen zwei Falten,
- * über der Schrift: Bildpunkt 32, 8 von 1024 × 256, aufschriften.js zeichnePlane); Gruppe 1: das Heckportal. Der Boden
- * fehlt (dicht darunter liegt der Rahmen). index: der Index des Quaders in seiner ursprünglichen Reihenfolge (je
- * Seite sechs Einträge).
+ * −z): zwei Gruppen statt drei. Gruppe 0 (Material der Seiten): beide Seiten; Gruppe 1 (Material des Heckportals): das
+ * Heckportal, dazu Dach und Stirnwand, deren Textur-Koordinaten auf einen Fleck zusammenfallen, der die Farbe der Plane
+ * hat (HECK_GRUND). Der Boden fehlt (dicht darunter liegt der Rahmen). index: der Index des Quaders in seiner
+ * ursprünglichen Reihenfolge (je Seite sechs Einträge).
+ * (Code-Audit 11 R60-D2, 22.12.2026: Der Fleck lag auf der Seite der Plane, links oben. Im Linksverkehr zeigt sie eine
+ * seitenverkehrte Kopie ihrer Leinwand, schrift.js – dort lag er im farbigen Block am anderen Ende, und bei 8 von 34
+ * Firmen waren Dach und Stirnwand in der Ferne braun, grün oder schwarz statt in der Farbe der Plane.)
  */
 export function planeFern(quader, index) {
   const g = new THREE.BufferGeometry();
   const uv = quader.attributes.uv.clone();
   // (je Seite vier Ecken: 8–11 Dach, 20–23 Stirnwand)
-  for (const i of [8, 9, 10, 11, 20, 21, 22, 23]) uv.setXY(i, 32.5 / 1024, 1 - 8.5 / 256);
+  for (const i of [8, 9, 10, 11, 20, 21, 22, 23]) uv.setXY(i, HECK_GRUND[0], 1 - HECK_GRUND[1]);
   g.setAttribute('position', quader.attributes.position);
   g.setAttribute('normal', quader.attributes.normal);
   g.setAttribute('uv', uv);
   g.setIndex(seiten(index, [0, 1, 2, 5, 4]));
-  g.addGroup(0, 24, 0);
-  g.addGroup(24, 6, 1);
+  g.addGroup(0, 12, 0);
+  g.addGroup(12, 18, 1);
   g.computeBoundingSphere();
   g.computeBoundingBox();
   return g;

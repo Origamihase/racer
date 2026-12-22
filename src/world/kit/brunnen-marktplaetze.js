@@ -22,7 +22,7 @@ function hanauerMarkt(b) {
     F.cyl(x, 3.9, 0, 0.128, 0.01, 0.52, STONE, { seg: 4, facet: true });
     F.rod([0, 3.94, 0], [k * 0.46, 3.94, 0], 0.067, STONE);
     for (const y of [3.02, 3.85]) b.xf([k * (y < 3.1 ? 0.73 : 0.49), y, 0.12], [PI / 2, 0, 0], 1, () => F.torus(0, 0, 0, 0.132, 0.047, STONE));
-    F.ball(k * 0.51, 4.12, 0, 0.081, STONE);
+    F.ball(k * 0.51, 4.09, 0.12, 0.081, STONE);
   }
   F.box(0, 3.2, 0, 2.16, 0.44, 0.45, STONE);
   F.box(0, 3.63, 0, 2.32, 0.11, 0.57, STONE);
@@ -183,7 +183,7 @@ function bergpark(b) {
   for (const k of paar) for (let i = 0; i < 24; i++) {
     const h = 2.14 - i * 0.073;
     F.box(k * 1.38, 0.1, -1.85 + i * 0.21, 0.49, h, 0.214, fels);
-    F.box(k * 1.67, 0.1, -1.85 + i * 0.21, 0.117, h + 0.16, 0.214, STONE);
+    F.box(k * 1.684, 0.1, -1.85 + i * 0.21, 0.117, h + 0.16, 0.214, STONE);
   }
   for (let j = 0; j < 4; j++) {
     const y = 2.15 - 0.565 * j;

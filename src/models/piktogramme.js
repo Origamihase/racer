@@ -243,7 +243,7 @@ export const PIKTOGRAMME = {
   stuhl(c) {
     kasten(c, F.erde, -0.26, -0.46, 0.12, 0.92);
     kasten(c, F.holz, -0.26, -0.46, 0.5, 0.42, 0.02);
-    for (let i = 0; i < 6; i++) kasten(c, F.holz, -0.22 + i * 0.075, -0.42, 0.025, 0.34);
+    for (let i = 0; i < 6; i++) kasten(c, F.erde, -0.22 + i * 0.075, -0.42, 0.025, 0.34);
     kasten(c, F.feld, -0.3, 0.0, 0.64, 0.12, 0.02);
     kasten(c, F.erde, 0.2, 0.12, 0.1, 0.34);
     for (let i = 0; i < 8; i++) kasten(c, F.erde, -0.27 + i * 0.075, 0.045, 0.035, 0.03);
@@ -271,6 +271,7 @@ export const PIKTOGRAMME = {
   },
   // Steckdose im Gelb der Werbung, Stecker davor
   stecker(c) {
+    kasten(c, F.grau, -0.505, -0.365, 0.51, 0.73, 0.07);
     kasten(c, F.weiss, -0.48, -0.34, 0.46, 0.68, 0.05);
     rund(c, F.hell, -0.25, 0, 0.18);
     rund(c, F.tinte, -0.25, -0.07, 0.035);
@@ -318,7 +319,7 @@ export const PIKTOGRAMME = {
     rund(c, F.minze, 0.17, -0.35, 0.13, 0.06, -0.4);
     rund(c, F.rot, -0.13, 0.08, 0.26, 0.32);
     rund(c, F.rot, 0.13, 0.08, 0.26, 0.32);
-    rund(c, F.rot, -0.2, -0.06, 0.07, 0.11, 0.4);
+    rund(c, F.rosa, -0.2, -0.06, 0.07, 0.11, 0.4);
   },
   // ---- Transporter ----
   besen(c) {
@@ -342,6 +343,7 @@ export const PIKTOGRAMME = {
     eck(c, F.wasser, [[-0.34, -0.08], [0.34, -0.08], [0.25, 0.44], [-0.25, 0.44]]);
     kasten(c, F.petrol, -0.37, -0.12, 0.74, 0.09, 0.03);
     for (const [x, y, r] of [[-0.18, -0.2, 0.12], [0.04, -0.24, 0.15], [0.22, -0.17, 0.1], [0.3, -0.36, 0.06], [-0.28, -0.4, 0.05]]) {
+      rund(c, F.glas, x, y, r + 0.02);
       rund(c, F.weiss, x, y, r);
       rund(c, F.eis, x + r * 0.25, y + r * 0.25, r * 0.55);
     }
@@ -397,6 +399,7 @@ export const PIKTOGRAMME = {
   },
   schild(c) {
     kasten(c, F.erde, -0.03, 0.02, 0.06, 0.48);
+    kasten(c, F.grau, -0.445, -0.445, 0.89, 0.55, 0.05);
     kasten(c, F.weiss, -0.42, -0.42, 0.84, 0.5, 0.03);
     zeichen(c, F.beere, 'Dagegen!', 0, -0.22, 0.17, '700 1px "Comic Sans MS", "Comic Neue", "Chalkboard SE", cursive');
     for (const [x, w] of [[-0.3, 0.6], [-0.2, 0.4]]) kasten(c, F.hell, x, x < -0.25 ? -0.09 : -0.02, w, 0.025);
@@ -418,8 +421,9 @@ export const PIKTOGRAMME = {
   // Taxischild mit Fragezeichen
   frage(c) {
     kasten(c, F.tinte, -0.36, 0.3, 0.72, 0.1, 0.03);
+    eck(c, F.tinte, [[-0.445, 0.3], [-0.365, -0.385], [0.365, -0.385], [0.445, 0.3]]);
     eck(c, F.weiss, [[-0.42, 0.3], [-0.34, -0.36], [0.34, -0.36], [0.42, 0.3]]);
-    for (let i = 0; i < 8; i++) kasten(c, i % 2 ? F.tinte : F.weiss, -0.4 + i * 0.1, 0.18, 0.1, 0.1);
+    for (let i = 0; i < 4; i++) kasten(c, F.tinte, -0.3 + i * 0.2, 0.18, 0.1, 0.1);
     zeichen(c, F.ziegel, '?', 0, -0.08, 0.5);
   },
   // Dönerspieß
@@ -435,8 +439,8 @@ export const PIKTOGRAMME = {
     strich(c, F.granit, 0.05, [[0.36, 0.24], [0.46, -0.3], [0.3, -0.34]]);
     rund(c, F.sonne, 0.02, -0.36, 0.09);
     strich(c, F.wasser, 0.1, [[0.0, -0.2], [-0.05, 0.02]]);
-    strich(c, F.weiss, 0.055, [[-0.05, 0.04], [0.1, 0.12], [0.06, 0.26]]);
-    strich(c, F.weiss, 0.055, [[-0.05, 0.04], [-0.14, 0.16], [-0.3, 0.16]]);
+    strich(c, F.nacht, 0.055, [[-0.05, 0.04], [0.1, 0.12], [0.06, 0.26]]);
+    strich(c, F.nacht, 0.055, [[-0.05, 0.04], [-0.14, 0.16], [-0.3, 0.16]]);
     strich(c, F.sonne, 0.045, [[0.0, -0.18], [0.12, -0.08], [0.24, -0.14]]);
     strich(c, F.sonne, 0.045, [[0.0, -0.18], [-0.14, -0.1], [-0.2, 0.0]]);
   },
@@ -460,7 +464,7 @@ export const PIKTOGRAMME = {
     strich(c, F.nacht, 0.11, [[-0.02, 0.1], [-0.12, 0.26], [-0.32, 0.26]]);
     strich(c, F.weiss, 0.1, [[0.16, 0.43], [0.27, 0.43]]);
     strich(c, F.weiss, 0.1, [[-0.35, 0.22], [-0.36, 0.33]]);
-    strich(c, F.haut, 0.085, [[0.06, -0.12], [-0.1, 0.0], [-0.2, -0.12]]);
+    strich(c, F.terrakotta, 0.085, [[0.06, -0.12], [-0.1, 0.0], [-0.2, -0.12]]);
     strich(c, F.tinte, 0.2, [[0.08, -0.12], [0.02, 0.08]]);
     strich(c, F.haut, 0.085, [[0.1, -0.12], [0.22, 0.0], [0.36, -0.1]]);
     rund(c, F.haut, 0.16, -0.32, 0.13);
@@ -582,6 +586,7 @@ export const PIKTOGRAMME = {
     strich(c, F.grau, 0.05, [[-0.2, 0.36], [-0.34, 0.5]]);
     strich(c, F.grau, 0.05, [[0.2, 0.36], [0.34, 0.5]]);
     for (const [y, w] of [[0.42, 0.28], [0.49, 0.36]]) kasten(c, F.erde, -w, y, w * 2, 0.03);
+    kasten(c, F.grau, -0.36, -0.48, 0.72, 0.88, 0.18);
     kasten(c, F.weiss, -0.34, -0.46, 0.68, 0.84, 0.16);
     kasten(c, F.schiefer, -0.26, -0.34, 0.52, 0.3, 0.06);
     kasten(c, F.eis, -0.22, -0.3, 0.2, 0.22, 0.03);
