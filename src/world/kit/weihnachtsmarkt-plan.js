@@ -217,11 +217,5 @@ export function planMarkt(plan, markt, h) {
     }
   }
 
-  // Warmer Schein auf dem Pflaster vor den Hütten und unter dem Baum, ein Netz für alle (weihnachtsmarkt.js scheinVon)
-  if (baum) {
-    const [c, s] = [Math.cos(baum.ry), Math.sin(baum.ry)];
-    const amBaum = ([x, z]) => [(x - baum.x) * c - (z - baum.z) * s, (x - baum.x) * s + (z - baum.z) * c];
-    baum.extras = { schein: [[0, 0, 0, 9.5, 9.5], ...huetten.map((it) => [...amBaum(vor(it, 0, 2.5)), it.ry - baum.ry, 5.4, 4.6])] };
-  }
   plan.markt = { baum: baum ? { x: baum.x, z: baum.z } : null, huetten: huetten.map(({ name, x, z, ry }) => ({ name, x, z, ry })), schild: schild ? { name: schild.name, x: schild.x, z: schild.z } : null, boegen };
 }

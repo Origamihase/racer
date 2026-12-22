@@ -789,6 +789,9 @@ export function buildTesla() {
     setLicht(k) {
       lampLens.emissive.setRGB(1.6 * k, 1.72 * k, 1.9 * k);
     },
+    get bremst() {
+      return brake;
+    },
     setBrake(b) {
       if (b === brake) return;
       brake = b;

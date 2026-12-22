@@ -6,9 +6,11 @@
 import { RUF_FRUEH } from '../src/game/eroeffnung.js';
 import { places } from '../src/map/graph.js';
 import { folgeTexte, fuelle } from '../src/game/brunnentexte.js';
-import { INTERVIEW, WUNSCHBRUNNEN, SPORT, WUENSCHE, WUNSCH, RUBRIKEN, ANTWORT_T, rubrikFor } from '../src/game/rubriken.js';
+import { INTERVIEW, WUNSCHBRUNNEN, SPORT, WUENSCHE, WUNSCH, RUBRIKEN, ANTWORT_T, rubrikFor, wunschTexte } from '../src/game/rubriken.js';
+import { RAIDER } from '../src/game/grosse.js';
 import { WETTEN } from '../src/game/wetten.js';
 import { TV } from '../src/world/xxl/brunnentv.js';
+import { REGEN } from '../src/game/parts/spur-wetter.js';
 import { VOICES, SCHOENER_BRUNNEN } from '../src/data.js';
 import { estimateSpeech } from '../src/speech.js';
 import { mulberry32 } from '../src/util.js';
@@ -53,13 +55,15 @@ for (const r of RUBRIKEN) ok(!JSON.stringify(r).includes(SCHOENER_BRUNNEN.say), 
 {
   const W = WUNSCHBRUNNEN;
   for (const l of W.aufruf) ok(fits(l), `Aufruf zu lang für die Zeit vor dem Ruf: ${l}`);
-  const kurz = Object.values(WUENSCHE).map((w) => w.kurz).reduce((a, b) => (b.length > a.length ? b : a));
+  // (einen Raid wünscht man sich von dem, der als Nächster vorbeikommt: die Texte mit jedem, der raidet)
+  const wuensche = Object.keys(WUENSCHE).flatMap((k) => (k === 'raid' ? RAIDER : [null]).map((gast) => ({ k: gast ? `${k} (${gast.name})` : k, ...wunschTexte(k, gast) })));
+  const kurz = wuensche.map((w) => w.kurz).reduce((a, b) => (b.length > a.length ? b : a));
   const ort = 'x'.repeat(28);
   for (const l of [...W.omi, ...WUNSCH.omi]) {
     const t = l.replace('{wunsch}', kurz).replaceAll('{ort}', ort);
     ok(t.length <= 91 && !/[{}]/.test(t), `Wunschbrunnen: OMI zu lang oder mit Platzhalter (${t.length}): ${t}`);
   }
-  for (const [k, w] of Object.entries(WUENSCHE)) ok(w.erfuellt.length >= 2 && w.wunsch.length <= 44 && w.kurz.length <= 30, `Wunsch ${k}: Zeilen fehlen oder zu lang`);
+  for (const w of wuensche) ok(w.erfuellt.length >= 2 && w.wunsch.length <= 44 && w.kurz.length <= 30 && ![w.wunsch, w.kurz, ...w.erfuellt].some((l) => /[{}]/.test(l)), `Wunsch ${w.k}: Zeilen fehlen, zu lang oder mit Platzhalter`);
   for (const k of ['blubb', 'chatAufruf', 'chatNach']) ok(W[k].length >= 3 && W[k].every((l) => l.length <= 48), `Wunschbrunnen ${k}: zu wenige oder zu lange Zeilen`);
   ok(WUNSCH.nicht.every((l) => l.replace('{ort}', ort).length <= 80), 'Wunschbrunnen: Zeile „nicht erfüllt“ zu lang');
   ok(WUNSCH.chance > 0.3 && WUNSCH.chance < 0.9, 'Wunschbrunnen: erfüllt sich immer oder nie');
@@ -224,7 +228,7 @@ function episodes(sim, n, secs = 2400) {
       if (!e.wunsch) continue;
       const aufruf = says.find((x) => WUNSCHBRUNNEN.aufruf.includes(x.text));
       ok(aufruf && at(aufruf) < TV.call, `Seed ${seed}: Aufruf nicht vor dem Ruf`);
-      const wish = log.chat.find((m) => inside(m.t) && m.name === e.wunsch.name && m.text === '🪙 Ich wünsche mir ' + WUENSCHE[e.wunsch.kind].wunsch);
+      const wish = log.chat.find((m) => inside(m.t) && m.name === e.wunsch.name && m.text === '🪙 Ich wünsche mir ' + wunschTexte(e.wunsch.kind, e.wunsch.gast).wunsch);
       ok(wish && at(wish) < TV.call, `Seed ${seed}: Wunsch nicht im Chat vor dem Ruf`);
       const muenze = log.speak.filter((x) => inside(x.t) && x.who === 'quelle');
       ok(muenze.length === 1 && muenze[0].label === 'Der Brunnen nimmt die Münze' && Math.abs(at(muenze[0]) - ANTWORT_T) < 0.6, `Seed ${seed}: Münze ${muenze.length}×`);
@@ -235,14 +239,17 @@ function episodes(sim, n, secs = 2400) {
       const done = log.toast.find((x) => x.key === 'wunsch' && x.t > e.t1 && x.t < end);
       const nicht = log.chat.find((m) => m.t > e.t1 && m.t < end && m.name === e.wunsch.name && WUNSCH.nicht.some((l) => m.text.startsWith(l.split('{')[0])));
       ok(!!done !== !!nicht, `Seed ${seed}: Wunsch weder erfüllt noch abgesagt (oder beides)`);
-      ok(!!done === e.wunsch.ok, `Seed ${seed}: Wunsch erfüllt ${!!done}, ausgelost ${e.wunsch.ok}`);
+      // (ein ausgeloster Regen bleibt aus, wenn die Stunde ihre Schauer schon hatte: regenFrei, gebaut in taktgeber)
+      const schauer = nicht ? rain.filter((t, i) => (!i || t - rain[i - 1] > 1) && t <= nicht.t && nicht.t - t < 3600).length : 0;
+      const voll = e.wunsch.kind === 'regen' && schauer >= REGEN.stunde;
+      ok(!!done === e.wunsch.ok || (voll && !done), `Seed ${seed}: Wunsch erfüllt ${!!done}, ausgelost ${e.wunsch.ok}`);
       if (nicht) res.nicht++;
       if (!done) continue;
       ok(done.t - e.t1 >= WUNSCH.delay[0] - 0.5, `Seed ${seed}: Wunsch zu früh erfüllt (${(done.t - e.t1).toFixed(0)} s)`);
-      const kind = Object.keys(WUENSCHE).find((k) => done.text.endsWith(WUENSCHE[k].kurz));
+      const kind = Object.keys(WUENSCHE).find((k) => done.text.endsWith(wunschTexte(k, e.wunsch.gast).kurz));
       res[kind]++;
       if (kind === 'regen') ok(rain.some((t) => t > done.t && t < done.t + 20), `Seed ${seed}: Regen gewünscht, aber kein Schauer`);
-      if (kind === 'raid') ok(log.toast.some((x) => x.key === 'raid' && x.t >= done.t && x.t < done.t + 10), `Seed ${seed}: Raid gewünscht, aber keiner kam`);
+      if (kind === 'raid') ok(log.toast.some((x) => x.key === 'raid' && x.t >= done.t && x.t < done.t + 10 && x.text.includes(`Raid von ${e.wunsch.gast.name}:`)), `Seed ${seed}: Raid von ${e.wunsch.gast.name} gewünscht, aber keiner kam`);
       if (kind === 'geld') ok(log.chat.some((m) => m.bot === 'james' && m.t >= done.t - 0.1 && m.t < done.t + 2 && /Wunschbrunnen/.test(m.text)), `Seed ${seed}: Geldregen ohne Spende`);
     }
   }

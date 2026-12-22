@@ -248,7 +248,7 @@ const prop = (name, kind, make, o = {}) => {
     });
     return info;
   } : make;
-  defs[name] = { kind, far: o.far ?? true, fade: o.fade ?? 1.2, low: o.low ?? 0.82, tints: o.tints, make: m, extras: o.extras };
+  defs[name] = { kind, far: o.far ?? true, fade: o.fade ?? 1.2, low: o.low ?? 0.82, tints: o.tints, make: m };
 };
 
 // --- Boden: Gehweg- und Platzkacheln (8 m), lückenlos aneinanderzulegen ------------------------------------------
@@ -443,7 +443,7 @@ defs.lampBanner = {
 prop('lampModern', 'lamp', (b) => {
   const { F, G } = b;
   const near = b.lod === 0;
-  F.lathe(0, 0, 0, [[0.16, 0], [0.16, 0.05], [0.1, 0.12], [0.085, 0.4]], POLE, { seg: near ? 10 : 6, top: false, ks: [0.75, 0.85, 0.9, 1] });
+  F.lathe(0, 0, 0, [[0.16, 0], [0.16, 0.05], [0.1, 0.12], [0.074, 0.4]], POLE, { seg: near ? 10 : 6, top: false, ks: [0.75, 0.85, 0.9, 1] });
   // Mast mit weichem Bogen über die Fahrbahn (+z)
   const pts = [];
   for (let i = 0; i <= 8; i++) {

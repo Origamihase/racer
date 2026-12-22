@@ -3,18 +3,20 @@
 // 'park' hinter einer Autobahn-Ausfahrt seinen Ladepark aus K.planPark (src/map/parks.js). Fahrbahn, Bordstein
 // und Gehweg bleiben beim Straßenbau (roadkit.js, in den Maßen von kit/layout.js STREET), ebenso die Insel des
 // Zielbrunnens (plan.js squareOf): der Plan des Orts kennt sie und stellt keinen zweiten Hauptbrunnen daneben.
-import { W, curvePoint } from '../../curve.js';
+import { W, curvePoint, LICHTKARTE } from '../../curve.js';
+import { quellenImOrt } from './lichtkarte.js';
 import { places, nodes, deRoad } from '../../map/graph.js';
 import { createCityKit } from '../kit/city.js';
 import { goalKind, FOUNTAIN_R, STREET } from '../kit/layout.js';
 import { passOf } from '../kit/brunnenpass.js';
 import { applyZustand } from '../kit/brunnen-zustand.js';
 import { zustandFor } from '../../game/zustand.js';
-import { XXL_BEHIND, squareOf, squareWeight, secSeedKey } from './plan.js';
+import { XXL_BEHIND, startPlatz, squareOf, squareWeight, secSeedKey } from './plan.js';
 import { ISLAND_H } from './roadkit.js';
 import { CHARGE, chargeOf, linksBucht, steleOf } from './charge.js';
 import { buildChargeRig } from './chargerig.js';
 import { SCHRANKE, schrankeOf, buildSchranke } from './schranke.js';
+import { laFamilaOf, buildLaFamila } from './lafamila.js';
 import { camerasOf } from './blitzer.js';
 import { automatOf, automatFrei } from './kaugummi.js';
 import { TOWN_SIGN_IN, TOWN_SIGN_X } from './signplan.js';
@@ -37,8 +39,6 @@ export function cityKit() {
 
 // Hauptbrunnen von klein nach groß: Ausweichliste, falls einer nicht auf die Insel passt
 const BY_SIZE = Object.keys(FOUNTAIN_R).sort((a, b) => FOUNTAIN_R[a] - FOUNTAIN_R[b]);
-// Fahrt beginnt mitten im Ort: so weit vor dem Startpunkt liegt dort der Brunnenplatz (rechts, vom Start aus zu sehen)
-const START_GOAL = 40;
 // Näher als so weit voraus muss ein Ort fertig dastehen; weiter weg entsteht er Teil für Teil, eines je Bild: die
 // Fernfassungen sofort (er taucht im Dunst auf), die nahen erst, wenn der Wagen auf ihn zufährt (wer auf der
 // Autobahn an seiner Ausfahrt vorbeifährt, braucht sie nie)
@@ -92,7 +92,7 @@ export function townPlan(K, sec, budget = Infinity, markt = '') {
   const river = riverOfSec(sec, places);
   return K.planTown(p, {
     budget, len: sec.s1 - sec.s0, mainKind: goalKind(p), pavement: false, signs: false, signName: p.name,
-    ...(island ? { island } : sec.start ? { goal: START_GOAL - sec.s0 } : {}),
+    ...(island ? { island } : sec.start ? { goal: startPlatz(sec.place) - sec.s0 } : {}),
     // die Ladesäule des Orts (charge.js; in Erlensee am Start der Supercharger, an dem jede Fahrt beginnt): Stecker und
     // Kabel bringt der Ort mit (Towns.lay, chargerig.js), auf der Ortsdurchfahrt steht die Popcorn-Maschine auf der Säule
     // und vor dem Park die Stele (der Plan hält ihr Platz und Sichtlinie frei); die Bildschirme der Säulen zeigen den
@@ -298,12 +298,29 @@ export class Towns {
       it.gate.group.position.set(SCHRANKE.x, STREET.top, -gate.u);
       group.add(it.gate.group);
     }
+    // vor La Famila in Gifhorn (lafamila.js): der Pylon an der Straße und der Hausmeister
+    const famila = laFamilaOf(it.sec);
+    if (famila) {
+      it.famila = buildLaFamila(this.kit, famila);
+      group.add(it.famila.group);
+    }
     return true;
   }
 
   /** Die Bezahlschranke der Ortsdurchfahrt sec stellen: k 0 zu … 1 offen (ohne gebauten Ort: nichts). */
   gate(sec, k) {
     for (const t of this.items.values()) if (t.sec === sec && t.gate) t.gate.set(k);
+  }
+
+  /** Der Hausmeister von La Famila in der Ortsdurchfahrt sec (lafamila.js): 'ruhe', 'wild' oder 'nett' (ohne gebauten Ort: nichts). */
+  hausmeister(sec, haltung) {
+    this.famila(sec)?.hausmeister(haltung);
+  }
+
+  /** Was vor La Famila steht (lafamila.js buildLaFamila), wenn die Ortsdurchfahrt sec gebaut ist. */
+  famila(sec) {
+    for (const t of this.items.values()) if (t.sec === sec && t.group && t.famila) return t.famila;
+    return null;
   }
 
   sweep() {
@@ -378,7 +395,10 @@ export class Towns {
         if (now) while (g.step());
         else if (g.pendingFar || d0 < BUILD_NEAR) g.step();
       }
-      if (here && d0 < ALIVE) g.update(t, -d0);
+      if (here && d0 < ALIVE) {
+        g.update(t, -d0);
+        it.famila?.update(t, -d0);
+      }
       if (g.river) {
         g.river.visible = it.path === cur;
         if (g.river.visible && g.visible) this.riverBand(g, it.plan.river, d0);
@@ -475,6 +495,21 @@ export class Towns {
   of(sec) {
     for (const t of this.items.values()) if (t.sec === sec) return t.group ? t : null;
     return null;
+  }
+
+  /**
+   * Was im Bereich der Lichtkarte leuchtet (lichtkarte.js): [{ s0, quellen, a, b }]. Seine Lichtquellen bekommt ein Ort,
+   * sobald seine Bausteine stehen, je Bild ein paar; ist er schon da, alle auf einmal.
+   */
+  lichter(s, shear, out = []) {
+    for (const it of this.items.values()) {
+      const sh = it.group?.visible ? shear.get(it.sec.frame) : null;
+      if (!sh) continue;
+      const da = it.sec.s0 - s < LICHTKARTE.lang - LICHTKARTE.hinten;
+      if (!it.quellen && (da || !it.group.pending)) it.quellen = quellenImOrt(this.kit, it.plan, (it.suche ??= { i: 0, out: [] }), da ? Infinity : 10);
+      if (da && it.quellen?.length && it.sec.s1 - s > -LICHTKARTE.hinten) out.push({ s0: it.sec.s0, quellen: it.quellen, a: sh.a, b: sh.b });
+    }
+    return out;
   }
 
   /** Alle geplanten Orte im Sichtbereich in Fahrtrichtung geordnet (wie of; ohne die Ladeparks und Terminals). */

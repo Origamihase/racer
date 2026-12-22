@@ -15,6 +15,13 @@ export function videoliste() {
   if (videos) return videos;
   videos = JSON.parse(lies('backrooms/wissensarchiv/youtube/videos.json'));
   for (const [, titel, id, datum] of lies('backrooms/wissensarchiv/brunnentv/befunde.md').matchAll(/^## (.+) \(([\w-]{11}), (\d{4}-\d\d-\d\d), brunnentv\)$/gm)) videos[id] ??= { titel, laenge_s: 0, datum };
+  // Podcasts mit Adam: so lang, wie das Archiv etwas daraus weiß (der letzte Befund)
+  for (const teil of lies('backrooms/wissensarchiv/podcast/befunde.md').split(/^## /m).slice(1)) {
+    const m = /^(.+) \((\d\d)\.(\d\d)\.(\d{4})\)\nQuelle: https:\/\/youtu\.be\/([\w-]{11})$/m.exec(teil);
+    if (!m) continue;
+    const zeiten = [...teil.matchAll(/^- \[[^\]]+\] ([\d:]+) – /gm)].map(([, z]) => z.split(':').reduce((a, x) => a * 60 + +x, 0));
+    videos[m[5]] ??= { titel: m[1], laenge_s: Math.max(0, ...zeiten), datum: `${m[4]}-${m[3]}-${m[2]}` };
+  }
   return videos;
 }
 

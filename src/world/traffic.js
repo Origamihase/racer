@@ -162,7 +162,7 @@ const STAND_V = 0.3;
  * zurück (der steht, solange er will), hinter einem anderen erst, wenn der schon so viele Sekunden steht – im Stau
  * setzt niemand zurück. Danach bleibt er, wo er ist, solange das Hindernis steht (platzFuer), statt wieder
  * aufzurücken. Wer mitten im Hinüberziehen stehen bleibt und nicht weiterkommt, setzt ebenso zurück – auf dem Weg,
- * den er gekommen ist (laengs, wechselFehlt).
+ * den er gekommen ist (festImWechsel, wechselFehlt).
  * Steht hinter ihm einer zu dicht, zeigt er es mit dem Warnblinker (rueckWunsch), und die hinter ihm lassen ihm den
  * Weg: Wer heranrollt, hält um so viel früher, wer schon dort steht, setzt selbst so weit zurück oder will es
  * seinerseits (platzMachen) – die Schlange gibt von hinten her nach. In der ersten Fassung wartete er stumm: Im Labor
@@ -216,6 +216,8 @@ function zeitFuer(weg, v, a, vMax) {
   const bisMax = (vMax * vMax - v * v) / (2 * a);
   return w <= bisMax ? (Math.sqrt(v * v + 2 * a * w) - v) / a : (vMax - v) / a + (w - bisMax) / vMax;
 }
+/** Um so viel (rad) dreht sich c höchstens, während er weg Meter rollt (AUS.dreh). */
+const drehbar = (c, weg) => (Math.abs(weg) * AUS.dreh) / c.len;
 /** Umkehrung der weichen Stufe: bei welchem k hat ein Wechsel den Anteil y des Wegs zur Seite hinter sich? */
 const stufeInv = (y) => 0.5 - Math.sin(Math.asin(1 - 2 * y) / 3);
 /**
@@ -843,7 +845,7 @@ export class Traffic {
       c.s += dir * (c.speed - c.vz) * dt;
       c.steht = c.speed < STAND_V ? c.steht + dt : 0;
       // er zeigt, wohin er rollt – und dreht sich nur, so weit er rollt (AUS.dreh): Wer schräg steht, bleibt schräg
-      const dreh = (Math.abs(c.speed - c.vz) * dt * AUS.dreh) / c.len;
+      const dreh = drehbar(c, (c.speed - c.vz) * dt);
       c.gier += clamp(Math.atan(c.steig) - c.gier, -dreh, dreh);
       // Stauende: Wer aus hohem Tempo scharf bremsen muss, weil vorn fast alles steht, warnt die hinter ihm
       if (acc < WARN.acc && c.speed > WARN.v && c.vor && c.vor.speed < c.speed * WARN.anteil) c.warn = this.t + WARN.dauer;
@@ -897,6 +899,15 @@ export class Traffic {
   kommtHerueber(o) {
     const ch = o.change;
     return !!ch && ch.t >= ch.delay && !ch.rueck;
+  }
+
+  /**
+   * Sitzt o mitten im Hinüberziehen fest und will zurück (festImWechsel)? Der kommt nicht mehr herüber: An ihm fährt
+   * vorbei, wer neben ihm Platz hat (voraus). Sonst hielte, wer schräg hinter ihm selbst hinauszieht, bis der andere
+   * drüben ist, und der könnte nicht zurück, solange er da steht (gebaute Lage „Wer mitten im Wechsel festsitzt“).
+   */
+  willZurueck(o) {
+    return !!o.change && o.rueckWunsch > 0;
   }
 
   /**
@@ -963,7 +974,7 @@ export class Traffic {
       if (d <= 0 || d >= sicht) continue;
       const och = o.change;
       const zu = och ? och.to : (o.pflicht ?? o.will);
-      const zuIhm = zu === l0 || zu === l1;
+      const zuIhm = (zu === l0 || zu === l1) && !this.willZurueck(o);
       const kommt = zuIhm && this.kommtHerueber(o);
       // (zieht er selbst hinaus und der andere kommt auf die Spur, die er verlässt, zählt der nur von nah: Bis der
       // weiter vorn drüben ist, ist er selbst dort weg)
@@ -1083,18 +1094,7 @@ export class Traffic {
     // (zieht er zurück, folgt er dem, an dem er drüben seitlich noch nicht vorbei ist, solange wie einem Vordermann)
     else if (V.alt && c.change.rueck) acc = Math.min(acc, beschleunigung(f, v, v0, V.dAlt - (V.alt.len + c.len) / 2, V.alt.speed, V.alt.acc || 0, c.T * Tn));
     else if (V.alt) acc = Math.min(acc, this.vorbei(c, V.alt, V.dAlt - (V.alt.len + c.len) / 2));
-    // Wer mitten im Hinüberziehen stehen geblieben ist und nicht weiterkommt – vor ihm hat einer gehalten, und auch
-    // mit vollem Einschlag reicht der Platz nicht mehr –, setzt auf seinem Weg zurück, wenn hinter ihm frei ist
-    // (ZURUECK). Sonst bleibt er schräg stehen, bis der vor ihm weiterfährt. Wie weit: Auf dem schrägen Stück gibt
-    // er zur Seite wieder her, was er vor dem Bug gewinnt – Platz gewinnt er erst, wenn er wieder gerade in seiner
-    // Spur steht. Also den ganzen Weg zurück und von dort noch so weit, wie ihm fehlt. (In der ersten Fassung setzte
-    // er nur um das Fehlende zurück, stand danach vor demselben Mangel und begann von vorn: einen Meter, Halt, noch
-    // einen – gebaute Lage „Niemand verhakt sich“.)
-    if (zieht && c.steht > AUS.stand && c.zurueck <= 0 && c.vz <= 0 && !c.change.wartet && !c.change.rueck && !c.halt) {
-      const fehlt = this.wechselFehlt(c, V);
-      const um = c.change.k * kriechWeg(c, c.change.dur) + fehlt + ZURUECK.mehr;
-      if (fehlt > 0 && this.zuruecksetzbar(R, c, um)) c.zurueck = um;
-    }
+    if (zieht) this.festImWechsel(R, c, V);
 
     // jemand blinkt herüber, muss einfädeln oder sitzt fest: Gas weg, bevor er da ist (nie mehr als bequem – noch ist
     // er nicht drüben); für den, der einfädeln muss oder festsitzt, eine Lücke aufmachen (Reißverschluss). Je schneller
@@ -1180,6 +1180,29 @@ export class Traffic {
     // (angehalten von der Polizei: game.js arrest)
     if (c.halt) acc = Math.min(acc, -6);
     return clamp(acc, -FAHRER.bNot, Math.max(f.a, 3));
+  }
+
+  /**
+   * Wer mitten im Hinüberziehen stehen geblieben ist und nicht weiterkommt – vor ihm hat einer gehalten, und auch mit
+   * vollem Einschlag reicht der Platz nicht mehr –, setzt auf seinem Weg zurück, wenn hinter ihm frei ist (ZURUECK).
+   * Wie weit: Auf dem schrägen Stück gibt er zur Seite wieder her, was er vor dem Bug gewinnt – Platz gewinnt er erst,
+   * wenn er wieder gerade in seiner Spur steht. Also den ganzen Weg zurück und von dort noch so weit, wie ihm fehlt. (In
+   * der ersten Fassung setzte er nur um das Fehlende zurück, stand danach vor demselben Mangel und begann von vorn: einen
+   * Meter, Halt, noch einen – gebaute Lage „Niemand verhakt sich“.)
+   * Steht hinter ihm einer zu dicht, zeigt er es wie jeder andere, und der macht ihm Platz (rueckWunsch, platzMachen).
+   * Bis zum 22.12.2026 blieb er dann stumm schräg stehen, bis der vor ihm weiterfuhr. Der wartete womöglich auf ihn: Im
+   * Labor (Lage „quer“, Verschiebung 5, Keim 4) brauchte ein Sattelzug hinter dem quer stehenden Mini Adam noch vier
+   * Meter nach hinten, und dort hing ein Transporter schräg an seinem Heck. Beide standen bis zum Ende des Laufs, 365 s,
+   * und drei weitere hinter ihnen; mit Keim 22 waren so nach vier Minuten alle vier Spuren zu.
+   */
+  festImWechsel(R, c, V) {
+    c.rueckWunsch = 0;
+    if (c.steht <= AUS.stand || c.zurueck > 0 || c.vz > 0 || c.change.wartet || c.change.rueck || c.halt) return;
+    const fehlt = this.wechselFehlt(c, V);
+    if (fehlt <= 0) return;
+    const um = c.change.k * kriechWeg(c, c.change.dur) + fehlt + ZURUECK.mehr;
+    if (this.zuruecksetzbar(R, c, um)) c.zurueck = um;
+    else if (this.rueckweg(R, c, um)) c.rueckWunsch = um;
   }
 
   /**
@@ -1387,7 +1410,7 @@ export class Traffic {
    * (V.lead: mit AUS.rest mehr als seinem Abstand im Stand) – höchstens so kurz wie der kürzeste (DAUER; lange
    * Fahrzeuge lenken ohnehin schon so scharf, wie sie können: kriechWeg). Reicht auch das nicht – der Vordermann hat
    * inzwischen gehalten –, bleibt er schräg hinter ihm stehen, bis der weiterfährt (vorbei), oder setzt zurück
-   * (laengs, wechselFehlt). Bis zum 17.12.2026 blieb es bei der Dauer, die er sich vorgenommen hatte: Hinter dem
+   * (festImWechsel, wechselFehlt). Bis zum 17.12.2026 blieb es bei der Dauer, die er sich vorgenommen hatte: Hinter dem
    * stehenden Mini Adam blieben im Labor zwei von drei Lkw und jeder fünfte Pkw beim Ausscheren noch einmal schräg
    * stehen (30 von 46 und 7 von 37 in einer Stunde), weil ihnen ein halber Meter fehlte.
    */
@@ -1871,7 +1894,7 @@ export class Traffic {
       if (um > 0 && this.rueckweg(R, c, um)) c.rueckWunsch = um;
     }
     // Und will sein Vordermann zurücksetzen, macht er ihm Platz
-    if (c.rueckWunsch <= 0) this.platzMachen(R, c, hier);
+    this.platzMachen(R, c, hier);
   }
 
   /**
@@ -1890,8 +1913,11 @@ export class Traffic {
 
   /**
    * Der Vordermann von c (hier: das Umfeld von c auf seiner Spur) will zurücksetzen und kann nicht (rueckWunsch): Steht
-   * c ihm dafür zu dicht, setzt er selbst zurück – so weit, dass er danach wieder seinen Abstand zu ihm hat –, oder
-   * will es seinerseits, wenn auch hinter ihm einer zu dicht steht. So gibt die Schlange von hinten her nach (ZURUECK).
+   * c ihm dafür zu dicht, setzt er selbst zurück – so weit, dass er danach wieder seinen Abstand zu ihm hat, und reicht
+   * der Platz hinter ihm dafür nicht, wenigstens so weit, wie der andere braucht (knapp) –, oder will es seinerseits,
+   * wenn auch hinter ihm einer zu dicht steht. So gibt die Schlange von hinten her nach (ZURUECK). Das gilt auch, wenn er
+   * selbst noch weiter zurückwill: Bis zum 22.12.2026 half er dann nicht. Dem Transporter in festImWechsel fehlten so
+   * 1,7 m, der Sattelzug hinter ihm hatte 5,4 m frei, wollte aber für sich 27.
    */
   platzMachen(R, c, hier) {
     const o = hier.vor;
@@ -1899,8 +1925,10 @@ export class Traffic {
     // (der Vordermann kommt so schon zurück: hintenFrei)
     if (hier.gVor - o.rueckWunsch >= ZURUECK.rest) return;
     const um = Math.min(ZURUECK.weit, c.f.s0 + this.ausscherRaum(c, o) + o.rueckWunsch - hier.gVor);
+    const knapp = o.rueckWunsch + ZURUECK.rest + ZURUECK.mehr - hier.gVor;
     if (this.zuruecksetzbar(R, c, um)) c.zurueck = um;
-    else if (this.rueckweg(R, c, um)) c.rueckWunsch = um;
+    else if (this.zuruecksetzbar(R, c, knapp)) c.zurueck = knapp;
+    else if (this.rueckweg(R, c, um)) c.rueckWunsch = Math.max(c.rueckWunsch, um);
   }
 
   /**
@@ -1985,7 +2013,7 @@ export class Traffic {
         ch.warteT = 0;
       }
     }
-    ch.k = k;
+    ch.k = this.nachDerNase(c, k, dt);
     const x = lerp(ROAD.laneCenter(ch.from), ROAD.laneCenter(ch.to), smoothstep(0, 1, ch.k));
     c.vx = dt > 0 ? (x - c.x) / dt : 0;
     // (sein Weg: so viel zur Seite je Meter voran – im Stand bleibt es beim letzten Wert, er dreht sich dann nicht)
@@ -2007,6 +2035,31 @@ export class Traffic {
    */
   querSchritt(c, dt) {
     return wechselTempo(c) * dt;
+  }
+
+  /**
+   * Zur Seite kommt c nur, so weit seine Nase dorthin zeigt, und die dreht sich mit jedem Meter höchstens um AUS.dreh.
+   * k: der Stand (wie change.k), den er in diesem Bild erreichen will; zurück: der, den er erreicht. Bei einem
+   * gewöhnlichen Spurwechsel ändert das nichts, dort folgt die Nase dem Weg von allein. Es zählt, wo sein Weg sonst
+   * knickt: Wer umkehrt (er zieht zurück oder doch noch hinüber), rollt geradeaus, bis die Nase gerade steht, und wer
+   * auf einen neben sich gewartet hat, lenkt danach erst wieder ein. Bis zum 22.12.2026 sprang sein Weg in einem
+   * einzigen Bild auf die neue Richtung: Wer im Kriechen mit 24° hinauszog, als drüben einer neben ihm auftauchte,
+   * rollte sofort mit 27° zurück, die Nase noch zur anderen Seite, und rutschte 0,72 m quer zu ihr (Rüttel-Probe, Lage
+   * „quer“, Verschiebung 5).
+   */
+  nachDerNase(c, k, dt) {
+    const ch = c.change;
+    const roll = (c.speed - c.vz) * dt;
+    const x0 = ROAD.laneCenter(ch.from);
+    const x1 = ROAD.laneCenter(ch.to);
+    const quer = lerp(x0, x1, smoothstep(0, 1, k)) - c.x;
+    // (in welche Richtung sein Weg führen soll, wie das Vorzeichen von gier)
+    const seite = Math.sign(quer * roll);
+    if (!seite) return k;
+    // (1,5 rad: In einem langen Bild dreht sich ein Schneller rechnerisch weiter, als ein Tangens reicht)
+    const reicht = Math.abs(roll) * Math.tan(clamp(seite * c.gier + drehbar(c, roll), 0, 1.5));
+    if (Math.abs(quer) <= reicht) return k;
+    return reicht > 0 ? stufeInv(clamp((c.x + Math.sign(quer) * reicht - x0) / (x1 - x0), 0, 1)) : ch.k;
   }
 
   /**

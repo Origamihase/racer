@@ -110,7 +110,7 @@ export const KG_TEXT = {
     'Rechts! Ein Kaugummiautomat! Anhalten, Mini Adam 🍬',
   ],
   tippEcht: {
-    gifhorn: 'Gleich kommt der Kaugummiautomat am Supermarkt, wie am 06.02.2022 in Gifhorn! 🍬',
+    gifhorn: 'Gleich kommt der Kaugummiautomat bei La Famila, wie am 06.02.2022 in Gifhorn! 🍬',
     alsfeld: 'Da vorne ist der Automat aus Alsfeld, der mit der kaputten rechten Säule! 🍬',
     dillich: 'Gleich rechts: DER Siebenfach-Automat aus Dillich! 🤩',
   },
@@ -119,7 +119,7 @@ export const KG_TEXT = {
   los: ['Kaugummiautomat! Kanalpunkte bereit 🍬', 'Endlich wieder ein Kaugummi-Stream 🍬', 'Wie damals in Dillich 😄', 'Kanalpunktewetten am Automaten, mein Lieblingsformat'],
   karton: ['Ist das der Karton aus Alsfeld? 📦', 'Der Karton aus Alsfeld kommt wieder zum Einsatz 📦'],
   echt: {
-    gifhorn: ['Gifhorn, Supermarkt, Kaugummiautomat: genau wie am 06.02.2022 😄', 'So endete der Tesla-Stream nach Gifhorn auch 🍬'],
+    gifhorn: ['Gifhorn, La Famila, Kaugummiautomat: genau wie am 06.02.2022 😄', 'So endete der Tesla-Stream nach Gifhorn auch 🍬'],
     alsfeld: ['Vorsicht, die rechte Säule ist kaputt! Wie 2022 😅', 'Der Automat aus Alsfeld! Rechts kommt nichts raus'],
     dillich: ['DER Siebenfach-Automat! 🤩', 'Sieben Kammern, wie in Dillich 😍'],
   },
@@ -327,18 +327,20 @@ export class Kaugummi {
 
   start({ a, sec }) {
     const g = this.g;
-    const list = this.wettenFor(a);
-    const w = list[Math.floor(this.rnd() * list.length)];
-    const cost = Kaugummi.kosten(w);
-    // im Minus (gespeichertes Guthaben samt Kasse dieses Streams) bleibt er zu; im Plus reicht es vielleicht nicht für
-    // die Wette – dann sagt der Rand nur „Kein Kleingeld“, nicht „Im Minus“ (das wäre falsch)
+    // im Minus (gespeichertes Guthaben samt Kasse dieses Streams) bleibt er zu; im Plus reicht es vielleicht für keine
+    // Wette – dann sagt der Rand nur „Kein Kleingeld“, nicht „Im Minus“ (das wäre falsch)
     const konto = kontoStand(g.save?.wallet, g.money);
+    // gewettet wird, was das Konto hergibt: Der Tipp vorweg (tickTipp) kommt schon, wenn es für die billigste Wette reicht,
+    // aber bis 22.12.2026 fiel das Los auch auf eine zu teure – „Kein Kleingeld“, und der Automat war für diese Durchfahrt
+    // erledigt (Rüttel-Probe, Verschiebung 5: 4 € in der Kasse, die Wette um 30 Kaugummis kostet 6 €)
+    const list = this.wettenFor(a).filter((x) => canBuy(konto, Kaugummi.kosten(x)));
+    const w = list[Math.floor(this.rnd() * list.length)];
     // der Hinweis „🍬 Kaugummiautomat: Taste K“ ist hier erledigt (beide Zweige nehmen ihn weg): offerHint darf im
     // nächsten Bild nicht noch einmal alles mit dem Schlüssel 'kaugummi' wegnehmen. (Code-Audit 11 R50-K3, 20.12.2026:
     // So verschwand „🍬 Kein Kleingeld“ im Bild nach K, der Spieler sah den Hinweis nur gehen; nach der Runde ebenso die
     // Abrechnung am Rand, wenn sie noch stand.)
     this.hint = false;
-    if (!canBuy(konto, cost)) {
+    if (!w) {
       this.done.add(sec);
       g.ui.dropKey('kaugummi');
       g.ui.toast(shopLocked(konto) ? KG_TEXT.zu : KG_TEXT.kleingeld, 'bad', 'kaugummi');

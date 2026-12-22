@@ -23,7 +23,8 @@ export const LAEUFE = [['mittel', 11], ['zuegig', 14], ['gemuetlich', 12], ['tro
 /**
  * Misst die Streams laeufe ([Fahrer, Saat]) zu je min Minuten. Ergebnis: { sum: Map(Art → { n, ok, cut, drop, rej,
  * wait[] }), cuts: Map('Art ← von wem' → Anzahl), saetze: [{ k, text, t0, started, wait, stale, cutBy, cutByText (der Satz,
- * der dabei eingereiht wurde), dropped }] }.
+ * der dabei eingereiht wurde), dropped }] }. Navi-Durchsagen tragen dazu die Nummer ihres Auftrags (auftrag) und, wenn sie
+ * deshalb entfielen, die des neueren (ersetztDurch).
  */
 export function messen({ min = 20, laeufe = LAEUFE, vorbereiten } = {}) {
   // --- Spieluhr: Date.now und setTimeout laufen mit der Spielzeit ---------------------------------------------------
@@ -52,6 +53,16 @@ export function messen({ min = 20, laeufe = LAEUFE, vorbereiten } = {}) {
   const cuts = new Map();
   const saetze = [];
   const row = (k) => sum.get(k) || (sum.set(k, { n: 0, ok: 0, cut: 0, drop: 0, rej: 0, wait: [] }), sum.get(k));
+  // Der Auftrag, der gerade gilt (Game.auction.said), als Nummer: Auch zum selben Ziel gibt es mehrere – „Ein Cent mehr“ und
+  // der Gewinner eines Rennens sagen es mit neuem Betrag noch einmal an. (Bis 22.12.2026 stand hier nur der Ort, und eine
+  // Durchsage, die der Cent mehr ersetzt hatte, galt als verloren: RUETTEL=6, trödelnd/13, Würzburg für 210 und 210,01 €.)
+  const nummern = new WeakMap();
+  let nummer = 0;
+  const auftrag = (game) => {
+    const { said } = game.auction;
+    if (said && !nummern.has(said)) nummern.set(said, ++nummer);
+    return said ? nummern.get(said) : undefined;
+  };
   try {
     for (const [drv, seed] of laeufe) {
       timers = [];
@@ -103,14 +114,17 @@ export function messen({ min = 20, laeufe = LAEUFE, vorbereiten } = {}) {
       // Sprachausgabe erreicht. Die des neuen Ziels wartete mit und kommt gleich dahinter – auch im Nachlauf.
       let folgt = false;
       let nachlauf = false;
+      const lauf = `${drv}/${seed}`;
+      const haengt = (s) => !s.ended && !s.cutBy && s.dropped === undefined && !s.rejected;
       sp.say = (text, voice = 'board', opts = {}) => {
-        // im Nachlauf zählt auch die Fortsetzung eines Auftrags aus der Messzeit
+        // im Nachlauf zählt auch die Fortsetzung eines Auftrags aus der Messzeit, und eine neuere Navi-Durchsage, solange
+        // noch eine wartet: Sie ersetzt die wartende
         const alt = gehalten.get(opts.wortlaut);
         const k = art(voice, opts);
-        if (nachlauf && !alt && !(folgt && k === 'Navi-Durchsage')) return say(text, voice, opts);
+        if (nachlauf && !alt && !(k === 'Navi-Durchsage' && (folgt || saetze.some((s) => s.lauf === lauf && s.k === k && haengt(s))))) return say(text, voice, opts);
         if (k === 'Navi-Durchsage') folgt = false;
         const r = row(k);
-        const rec = alt || { lauf: `${drv}/${seed}`, k, text, t0: game.t, started: null, stale: sp.staleOf({ opts }), starts: [] };
+        const rec = alt || { lauf, k, text, t0: game.t, started: null, stale: sp.staleOf({ opts }), starts: [] };
         if (alt) gehalten.delete(opts.wortlaut);
         else {
           r.n++;
@@ -120,12 +134,12 @@ export function messen({ min = 20, laeufe = LAEUFE, vorbereiten } = {}) {
         // Wurde das Ziel vor OMIs Gong überboten? Nur den tatsächlichen Aufruf von wortlaut beobachten.
         if (k === 'Navi-Durchsage' && opts.wortlaut) {
           if (!alt) {
-            rec.ziel = game.auction.said?.t.place;
+            rec.auftrag = auftrag(game);
             rec.vorgemerkt = vorgemerkt.get(opts.wortlaut);
           }
           o.wortlaut = () => {
             const satz = opts.wortlaut();
-            if (satz === null) rec.ersetztDurch = game.auction.said?.t.place;
+            if (satz === null) rec.ersetztDurch = auftrag(game);
             return satz;
           };
         }
@@ -148,7 +162,7 @@ export function messen({ min = 20, laeufe = LAEUFE, vorbereiten } = {}) {
                     (rec.drops ||= []).push(game.t);
                     r.drop++;
                     rec.dropped = game.t - rec.t0;
-                    rec.ersetztDurch = game.auction.said?.t.place;
+                    rec.ersetztDurch = auftrag(game);
                     folgt = true;
                   }
                   onDrop?.();
@@ -212,8 +226,8 @@ export function messen({ min = 20, laeufe = LAEUFE, vorbereiten } = {}) {
       // Navi-Durchsage in den letzten Sekunden hinter einem Megafon-Ruf), bekommt die Zeit, die es im Spiel auch hätte –
       // sonst zählte das Abschneiden der Messung als „nicht ganz gesprochen“ (Rüttel-Probe 09./10.12.2026).
       nachlauf = true;
-      const erste = saetze.findIndex((s) => s.lauf === `${drv}/${seed}`);
-      const offen = () => folgt || (erste >= 0 && saetze.slice(erste).some((s) => !s.ended && !s.cutBy && s.dropped === undefined && !s.rejected));
+      const erste = saetze.findIndex((s) => s.lauf === lauf);
+      const offen = () => folgt || (erste >= 0 && saetze.slice(erste).some(haengt));
       for (let t = 0; t < 3 * 60 * 30 && offen(); t++) {
         if (!sim.step(sim.DT)) break;
         advance(1000 * sim.DT);

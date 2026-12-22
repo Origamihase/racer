@@ -36,6 +36,7 @@ import { vielfahrer, omiFertig, radFaellig, radLaeuftAus } from './lib/gluecksra
 import { CHAT, BOARD, fillTemplate } from '../src/data.js';
 import { fmtEuro } from '../src/util.js';
 import { untag } from '../src/game/game.js';
+import { GROSSBIETER } from '../src/game/grosse.js';
 
 let fails = 0;
 let checks = 0;
@@ -522,7 +523,7 @@ const zubringer = (t) => t.cur.sections.find((c) => c.kind === 'zub' && c.transi
     const neu = S.log.chat.slice(c0).filter((c) => c.t >= faellt && c.t < faellt + fenster);
     const imPause = neu.filter((c) => c.bot === 'james' && / bietet /.test(c.text));
     ok(imPause.length === 0, `${W}: Gebot drüben vor der frischen Pause von ${pause.toFixed(1)} s (${imPause.map((c) => `nach ${(c.t - faellt).toFixed(1)} s: ${c.text}`).join(' · ')})`);
-    const zeilen = new Set([...CHAT.bidDuel, ...CHAT.bidDuelEnd, ...CHAT.zehnerChaos, ...CHAT.bontana, ...CHAT.bontanaKonter, ...CHAT.bontanaEnde].map(untag));
+    const zeilen = new Set([...CHAT.bidDuel, ...CHAT.bidDuelEnd, ...CHAT.zehnerChaos, ...GROSSBIETER.flatMap((w) => [...w.rein, ...w.konter, ...w.ende])].map(untag));
     const echo = neu.filter((c) => zeilen.has(untag(c.text)));
     ok(echo.length === 0, `${W}: Drüben schreibt der Chat noch zum Rennen (${echo.map((c) => c.text).join(' · ')})`);
     {

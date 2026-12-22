@@ -3,9 +3,12 @@
 // Renderer, Szenen, Kameras, Render-Ziele und Einstellungen kommen über den Kontext m (scenes/context.js); main.js
 // legt die Effekte über allem und die Leinwand des Fotos an derselben Stelle wie früher an (initBild).
 import * as THREE from 'three';
+import { sunUniforms } from '../curve.js';
+import { BODY } from '../models/teslaShape.js';
 import { EYE } from '../cockpit/cockpit.js';
 import { flushLiveCanvases } from '../cockpit/livecanvas.js';
 import { FANG_LAYER } from '../world/xxl/fangboden.js';
+import { Verkehrslicht } from '../world/xxl/lichtkarte.js';
 import { stillShot, STILL } from '../world/xxl/brunnentv.js';
 import { storePicture, PIC_MAX } from '../save.js';
 import { carMatrix, localToWorld, tmpV, tmpV2 } from './kameras.js';
@@ -13,6 +16,7 @@ import { m } from '../scenes/context.js';
 import { SPIEGEL } from '../world/spiegel.js';
 import { fernZoom } from '../models/vehicles.js';
 import { vorsSchild, mitBlitz, glanz, zeichenImFoto, kringel } from './beweisfoto.js';
+import { mitSelfie } from './selfie.js';
 
 // Bildeffekte über dem fertigen Bild aus Welt und Cockpit (sonst wirkt das Cockpit wie aufgeklebt):
 // Vignette, Blitz und Überblendung per Mischung; Frosch-Grünstich und Funkloch-Bildstörung brauchen
@@ -101,8 +105,9 @@ let albumCam = null;
 let albumCanvas = null;
 export let albumLast = null; // zuletzt aufgenommen (Prüfbilder, __MA.album): { n, pose (Blickwinkel), chars, type, stored, ms }
 
-// das Spiel bestellt ein Foto: vom Blitzer ({ kmh, clock, limit }, ui.photo) oder von einem gefundenen Schild ({ schild },
-// ui.beweisfoto); aufgenommen wird es im nächsten Bild vor der Welt (renderFrame)
+// das Spiel bestellt ein Foto: vom Blitzer ({ kmh, clock, limit }, ui.photo), von einem gefundenen Schild ({ schild },
+// ui.beweisfoto) oder das Selfie vor La Famila ({ selfie: Ortsdurchfahrt, fertig(url) }); aufgenommen wird es im nächsten
+// Bild vor der Welt (renderFrame)
 let photoRequest = null;
 export function requestPhoto(o) {
   photoRequest = o;
@@ -175,6 +180,31 @@ function spiegelKopf(camera) {
 }
 const tmpQ = new THREE.Quaternion();
 
+/**
+ * Nachts: Scheinwerfer und Rücklichter aller Autos auf die Straße (world/xxl/lichtkarte.js), so wie sie in diesem Bild
+ * stehen. Der eigene Wagen wirft hier nur sein rotes Licht nach hinten, sein Abblendlicht rechnet jede Fläche genau
+ * (curve.js cwKegel).
+ */
+const verkehrslicht = new Verkehrslicht();
+const strahlen = (autos) => {
+  for (const { v } of autos) {
+    const g = v.group;
+    if (g.visible) verkehrslicht.wagen(g.position.x, -g.position.z, g.rotation.y, v.length, v.brake, g.scale.x);
+  }
+};
+function lichterDerAutos() {
+  if (sunUniforms.uLampe.value <= 0) return;
+  verkehrslicht.leeren();
+  if (m.traffic.group.visible) {
+    strahlen(m.traffic.cars);
+    strahlen(m.traffic.oncoming);
+  }
+  strahlen(m.gegen.cars);
+  const e = carMatrix.elements;
+  verkehrslicht.wagen(e[12], -e[14], Math.atan2(e[8], e[10]), BODY.L, m.tesla.bremst, 1, false);
+  verkehrslicht.fertig();
+}
+
 export function renderFrame(cockpitOn) {
   const { renderer, scene, tesla, cockpit, camera, facecam, simT } = m;
   frameNo++;
@@ -184,6 +214,7 @@ export function renderFrame(cockpitOn) {
   const zoom = fernZoom(camera);
   m.traffic.formen(camera.position.x, camera.position.z, zoom);
   m.gegen.formen(camera.position.x, camera.position.z, zoom);
+  lichterDerAutos();
   // die weite Schattenkarte (Schatten der Landschaft) gilt für alle Durchgänge dieses Bilds
   m.sky.far.render(renderer, scene, tesla.root);
   // Die erste Kamera dieses Bilds zeichnet die feine Karte. Three setzt needsUpdate danach
@@ -207,6 +238,7 @@ export function renderFrame(cockpitOn) {
   }
   if (photoRequest) {
     if (photoRequest.schild) takeBeweis(photoRequest.schild);
+    else if (photoRequest.selfie) takeSelfie(photoRequest);
     else takePhoto(photoRequest);
     photoRequest = null;
     // Beim Blitzerfoto wirft der eigene Wagen Schatten, im Cockpit ist er ausgeblendet.
@@ -360,6 +392,16 @@ function takeBeweis(schild) {
   const z = zeichenImFoto(photoCam, schild, photoCtx, schild.zeichen, SPIEGEL.on);
   if (z) kringel(photoCtx, z, schild.name[schild.zeichen] === ' ');
   encodePicture(photoCanvas, 'image/jpeg', 0.82).then((url) => m.ui.beweisfoto(url, schild.titel, schild.ort));
+}
+
+/** Das Selfie vor La Famila in der Ortsdurchfahrt selfie (selfie.js); fertig(url) bekommt es, sobald es kodiert ist. */
+function takeSelfie({ selfie, fertig }) {
+  const { renderer, tesla, photoCam } = m;
+  const famila = m.xxl.towns.famila(selfie);
+  if (!famila || renderer.getContext().isContextLost()) return;
+  photoCam.aspect = 4 / 3;
+  mitSelfie(photoCam, famila, () => mitBlitz(tesla.cabinLight, photoCam, knipsen));
+  encodePicture(photoCanvas, 'image/jpeg', 0.85).then((url) => url && fertig(url));
 }
 
 /**

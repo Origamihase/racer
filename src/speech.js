@@ -167,6 +167,8 @@ export class Speech {
       // (Kevin, das Sprachdurchsagenkind: eine andere Stimme als seine Nachbarn, wo das Gerät eine hat; den Rest
       // machen Höhe und Tempo, VOICES)
       kevin: [/Petra/i, /Marlene/i, /Vicki/i, /Katja/i, /Google Deutsch/i],
+      // der Hausmeister von La Famila: auch ein Mann, wo das Gerät mehrere hat, nicht derselbe
+      hausmeister: [/Ralf/i, /Bernd/i, /Klaus/i, /Stefan/i, /Kasper/i, ...MALE, /Google Deutsch/i],
       // die Stadtpolizei im Abspann nach der Verhaftung (data.js STADTPOLIZEI): eine Männerstimme, wo es eine gibt –
       // zuerst die bekannten, dann jede, die MALE kennt. (Code-Audit 11 R43-D1, 20.12.2026: Die Liste kannte nur sechs
       // Namen; auf ChromeOS, Android, mit Martin am Mac oder Michael/Karsten unter Windows sprach die Stadtpolizei mit

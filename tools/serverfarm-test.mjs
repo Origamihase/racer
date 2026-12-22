@@ -122,9 +122,10 @@ const zeilen = new Map();
 
 // --- 2. Lesbar --------------------------------------------------------------------------------------------------------
 {
-  // alles, was die Stadt auf den 90 m davor aufstellt, dazu Leute, Kochlöffel und Eichhörnchen
+  // alles, was die Stadt auf den 90 m davor aufstellt, dazu Leute, Kochlöffel und Eichhörnchen. Die Nachbarn stehen nah und
+  // fern zugleich da: Eine Tafel ist erst dann frei, wenn keine der beiden Formen sie verdeckt
   const davor = [...plan.items, ...plan.modell.bauten].filter((it) => it !== farm && !it.external && Math.abs(it.z - farm.z - 30) < 90 && city.kitOf(it.name).geo(it.name))
-    .flatMap((it) => gesetzt(flaechen(city.kitOf(it.name).geo(it.name, true)), rahmen(it)));
+    .flatMap((it) => [false, true].flatMap((fern) => gesetzt(flaechen(city.kitOf(it.name).geo(it.name, fern)), rahmen(it))));
   const alles = [...nah, ...leute.flat(), ...loeffel, ...tier, ...davor];
   // Bild des Cockpits: 58 Grad hoch, 16 : 9, auf einem Bildschirm mit 1080 Zeilen
   const BRENN = 540 / Math.tan((29 * Math.PI) / 180);

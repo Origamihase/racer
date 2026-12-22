@@ -41,6 +41,7 @@ export const LANDMARK_DIMS = {
   "zeche": {"w":150,"d":76,"h":58},
   "flughafen": {"w":170,"d":90,"h":43},
   "burgBerg": {"w":200,"d":170,"h":88},
+  "laFamila": {"w":36,"d":25,"h":14.100000000000001},
   "eiffelturm": {"w":118,"d":132,"h":257},
   "tokioTurm": {"w":96,"d":96,"h":239},
   "bigBen": {"w":50,"d":24,"h":83.5},

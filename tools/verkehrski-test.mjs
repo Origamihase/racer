@@ -24,8 +24,9 @@
 //   Meldung des Eigentümers vom 17.12.2026 folgte („Hier ist gerade ein LKW vom Stand aus nach rechts geslided“ –
 //   „Das war beim Einfädeln vor einer Baustelle“): Wer steht, kommt nicht zur Seite; ausgeschert und zurückgezogen
 //   wird im Rollen und nur, so weit Platz ist; wer dafür zurücksetzen muss, dem machen die hinter ihm Platz; und in
-//   der Baustelle kommt der Nachschub nicht schneller, als dort gefahren wird. Zu jeder Lage gehört ihre Gegenprobe:
-//   dieselbe Lage mit ausgeschalteter Regel – dort muss die Prüfung anschlagen.
+//   der Baustelle kommt der Nachschub nicht schneller, als dort gefahren wird. Und was die Rüttel-Probe am 22.12.2026
+//   fand: Wer mitten im Wechsel umkehrt, dreht erst die Nase, und wer dort festsitzt, dem machen sie auch Platz. Zu
+//   jeder Lage gehört ihre Gegenprobe: dieselbe Lage mit ausgeschalteter Regel – dort muss die Prüfung anschlagen.
 //
 // Die Grenzen in Teil 2 sind gemessene Zahlen mit Abstand nach beiden Seiten; woher jede kommt, steht an ihr
 // (GRENZEN). Gegenprobe: Derselbe Prüfstand läuft auch am Stand vor der Überarbeitung (main 9806ac2, mit diesem
@@ -282,20 +283,22 @@ const GRENZEN = {
   // dort das Netz fast alle). Die Gegenprobe ist die gebaute Lage auf der Rampe (unten): Dort griff das Netz nicht.
   ineinander: 3,
   // So lange steht ein Wagen höchstens am Stück (s), je Lage. Ein Verkehr, der sich festgefahren hat, steht bis zum
-  // Ende des Laufs (600 s): Nur das sieht diese Grenze. Neu höchstens 147 (hinter dem quer stehenden Mini Adam; sonst
-  // höchstens 44); davor 556 bis 588 in der Lage „quer“. Wo sich der Verkehr vor dem Zweiten Blick festfuhr, gilt
-  // darunter eine eigene, engere Grenze (stehenLinks, stehenQuer).
+  // Ende des Laufs (600 s): Nur das sieht diese Grenze. Neu höchstens 44. Wo sich der Verkehr vor dem Zweiten Blick
+  // festfuhr, gilt darunter eine eigene Grenze (stehenLinks, stehenQuer).
   stehen: 300,
   // Mini Adam steht ganz links: So lange steht hinter ihm höchstens einer (s). Neu 10 bis 44; davor 126 bis 305 – wer
   // hinter ihm stand, durfte rechts nicht an ihm vorbei.
   stehenLinks: 80,
-  // Mini Adam steht quer über den beiden rechten Spuren: So lange steht hinter ihm höchstens einer (s). Neu 83 bis
-  // 147; davor 556 bis 588 (die Lkw durften nicht um ihn herum, und mit ihnen stand, wer zwischen ihnen war); in der
-  // Gegenprobe unten (Lkw dürfen nie nach links, ein Keim) 558 bis 588. Und in der ersten Fassung dieser
-  // Nachbesserung in einem der neun Läufe 573: Ein Sattelzug stand zu dicht hinter Mini Adam und konnte nicht
-  // zurücksetzen, weil hinter ihm immer einer stand (gebaut in Teil 4: „Wer zurücksetzen muss, dem machen die hinter
-  // ihm Platz“).
-  stehenQuer: 280,
+  // Mini Adam steht quer über den beiden rechten Spuren: So lange steht hinter ihm höchstens einer (s). Neu im Mittel
+  // 99, der längste von 237 Läufen 248 (22.12.2026, Rüttel-Verschiebungen 0 bis 19): Wer rechts steht, wartet mitunter
+  // zwei- oder dreimal, weil vor ihm noch einer hinauswill; über 180 kamen sechs Läufe. Davor 556 bis 588 (die Lkw
+  // durften nicht um ihn herum, und mit ihnen stand, wer zwischen ihnen war); in der Gegenprobe unten (Lkw dürfen nie
+  // nach links, ein Keim) 558 bis 588. Und zweimal verkeilte sich die Schlange, bis das Labor zu Ende war: in der
+  // ersten Fassung dieser Nachbesserung in einem von neun Läufen (573: Ein Sattelzug stand zu dicht hinter Mini Adam
+  // und konnte nicht zurücksetzen, weil hinter ihm immer einer stand) und bis zum 22.12.2026 in drei von rund hundert
+  // (365, 463, 588: Einer hing mitten im Wechsel schräg am Heck seines Vordermanns). Beide sind in Teil 4 gebaut: „Wer
+  // zurücksetzen muss, dem machen die hinter ihm Platz“ und „Wer mitten im Wechsel festsitzt“.
+  stehenQuer: 330,
   // Mini Adam bummelt mit 60 km/h ganz links: So lange hängt höchstens einer hinter ihm, der schneller will (s; auf
   // seiner Spur, näher als 60 m). Neu 0 bis 6,6; davor 45 bis 128, alt 43 bis 82.
   bummelt: 25,
@@ -330,9 +333,12 @@ const GRENZEN = {
   // er rollt: SCHIEF im Labor). Ganz ohne geht es nicht: Wer im Kriechen hinauszieht und auf einen neben sich warten
   // muss, kommt von da an nicht weiter zur Seite, rollt aber noch aus (warteBremse in traffic.js: aus 3 m/s einen
   // Meter), und seine Nase dreht erst mit jedem Meter zurück (AUS.dreh) – gerechnet höchstens 0,42 m (ein Pkw auf dem
-  // steilsten Stück seines Wegs, 38°; der Sattelzug 0,20 m). Neu 0 bis 0,25 („quer“; „steht“ bis 0,02, sonst überall
-  // 0); mit der Zeichnung bis zu diesem Tag 2,5 bis 4,3 in den Lagen „steht“, „links“ und „quer“ – überall, wo ein
-  // Pkw im Kriechen die Spur wechselt (sein Weg bis zu 38°, gezeichnet höchstens 8°).
+  // steilsten Stück seines Wegs, 38°; der Sattelzug 0,20 m). Neu 0 bis 0,35 („quer“, 237 Läufe; „steht“ bis 0,02, sonst
+  // überall 0); mit der Zeichnung bis zu diesem Tag 2,5 bis 4,3 in den Lagen „steht“, „links“ und „quer“ – überall, wo
+  // ein Pkw im Kriechen die Spur wechselt (sein Weg bis zu 38°, gezeichnet höchstens 8°). Dieselbe Rechnung gilt seit
+  // dem 22.12.2026 auch für einen, der umkehrt oder nach dem Warten weiterzieht: Bis dahin knickte sein Weg in einem
+  // Bild, und er rutschte bis zu 0,72 m (nachDerNase in traffic.js, gebaut in Teil 4: „Wer umkehrt, dreht erst die
+  // Nase“).
   rutscht: 0.5,
   // Der größte Winkel (Grad) zwischen der Richtung, in der ein Wagen gezeichnet ist, und dem Weg, den er rollt – nur
   // für die gebauten Lagen in Teil 4, in denen keiner auf einen neben sich wartet: Dort zeigt jeder, wohin er rollt
@@ -482,8 +488,8 @@ function teil2() {
       ok(g.eng < 0 && g.ineinander > 0, `Gegenprobe (Rampe ohne ihren Versatz): Der Pkw blieb ${f1(g.eng)} m hinter dem Lkw, ineinander ${g.ineinander}-mal – die Prüfung oben sieht das Durchfahren nicht`);
     }
   }
-  // nichts fährt sich fest
-  for (const [name, r] of alle) ok(r.stehMax <= GRENZEN.stehen, `${name}: Ein Wagen stand ${f1(r.stehMax, 0)} s am Stück (Grenze ${GRENZEN.stehen} s)`);
+  // nichts fährt sich fest (für „quer“ gilt unten seine eigene Grenze)
+  for (const [name, r] of alle) if (r !== erg.quer) ok(r.stehMax <= GRENZEN.stehen, `${name}: Ein Wagen stand ${f1(r.stehMax, 0)} s am Stück (Grenze ${GRENZEN.stehen} s)`);
   // auch nicht hinter Mini Adam, wo er sonst nie steht: ganz links kommen alle rechts an ihm vorbei (vor dem Zweiten
   // Blick: rot), und es rumst nicht
   {
@@ -2135,6 +2141,82 @@ function teil4() {
     }
   }
 
+  // Wer umkehrt, dreht erst die Nase: Zur Seite kommt einer nur, so weit sie dorthin zeigt (nachDerNase in traffic.js).
+  // Drei Lagen, in denen der Weg sonst in einem einzigen Bild knickt. (1) Ein Pkw zieht mit 12,6 km/h hinaus – langsam
+  // genug für einen steilen Weg, aber zu schnell, um anzuhalten und zu warten (kriecht) –, da zieht von der anderen
+  // Seite einer auf dieselbe Spur. Er zieht zurück. (2) Er zieht gerade zurück, die Nase 20° zur alten Spur, da ist
+  // drüben frei, und er zieht doch hinüber. (3) Er wartet mitten im Hinüberziehen eine Sekunde auf einen neben sich,
+  // rollt dabei aus und dreht die Nase zurück, und zieht dann weiter. Gemessen wird, wie weit er von da an quer zu
+  // seiner Nase rutscht (danach): nicht weiter, als sie zum Geradestellen braucht (GRENZEN.rutscht), und in (3) gar
+  // nicht, denn dort lenkt er nur wieder ein. Auf dem Rückweg (1) zeigt sie, wohin er rollt (GRENZEN.gierFehler). Die
+  // Rüttel-Probe fand (1) am 22.12.2026 in der Lage „quer“ (Verschiebung 5, Keim 2: 0,72 m), und mit (3) kam beim
+  // Nachmessen noch einer auf 0,55 m. Gegenprobe: Der Weg knickt wie bis dahin.
+  {
+    class Knickt extends LaborVerkehr {
+      nachDerNase(c, k) {
+        return k;
+      }
+    }
+    const FAELLE = [
+      { wie: 'er zieht zurück', kmh: 12.6, spur: 1, grenze: GRENZEN.rutscht },
+      { wie: 'er zieht doch noch hinüber', kmh: 12.6, k: 0.4, nase: -0.35, spur: 2, grenze: GRENZEN.rutscht },
+      { wie: 'er zieht nach dem Warten weiter', kmh: 10, k: 0.45, nase: 0.6, spur: 2, grenze: 0.05 },
+    ];
+    const knick = (Verkehr, fall) => {
+      const B = buehne({ Verkehr });
+      const beob = new Beobachter();
+      const c = B.auto(300, 1, fall.kmh, { bleibt: true });
+      const zurueck = fall.spur === 1;
+      const wartet = fall.nase > 0;
+      let o = null;
+      if (zurueck) o = B.auto(300, 3, fall.kmh, { bleibt: true });
+      // (drüben neben ihm, 2,5 m überdeckt und 4 km/h schneller: nach einer Sekunde vorbei)
+      else if (wartet) {
+        o = B.auto(300, 2, fall.kmh + 4, { bleibt: true, wunsch: fall.kmh + 4 });
+        o.s = c.s + (c.len + o.len) / 2 - 2.5;
+      }
+      const ch = B.wechsle(c, 2, fall.k ? { blinken: 0, k: fall.k } : { blinken: 0.5 });
+      if (fall.k) Object.assign(c, { gier: fall.nase, steig: Math.tan(fall.nase) });
+      const r = { dauer: Infinity, danach: 0, schief: 0 };
+      // (t0: Von da an soll sein Weg zur anderen Seite führen, oder weiter)
+      let t0 = zurueck || wartet ? null : 0;
+      let gewartet = false;
+      let vor = { x: c.x, s: c.s };
+      B.spiele(15, (t, ev) => {
+        beob.bild(B.tr, B.P, DT, t, ev);
+        if (zurueck && !o.change && t0 === null && ch.k >= 0.33) B.wechsle(o, 2, { blinken: 0, fest: true });
+        if (ch.wartet) gewartet = true;
+        if (t0 === null && (zurueck ? ch.rueck : gewartet && !ch.wartet)) t0 = t;
+        // (gezeichnet dreht sich ein Wagen gegen die Richtung von x)
+        const dx = c.x - vor.x;
+        const ds = c.s - vor.s;
+        if (t0 !== null && ds > 1e-6) {
+          const winkel = Math.abs(Math.atan(dx / ds) + c.v.group.rotation.y);
+          r.danach += Math.sin(winkel) * Math.hypot(dx, ds);
+          // (der Rückweg führt zu kleinerem x)
+          if (zurueck && dx < 0) r.schief = Math.max(r.schief, (winkel * 180) / Math.PI);
+        }
+        vor = { x: c.x, s: c.s };
+        if (!c.change) {
+          r.dauer = t - t0;
+          return false;
+        }
+      });
+      return { ...r, los: t0 !== null, spur: c.lane, rutscht: beob.m.rutscht, gleitet: beob.m.gleitet };
+    };
+    for (const fall of FAELLE) {
+      const r = knick(LaborVerkehr, fall);
+      const g = knick(Knickt, fall);
+      const lage = `Mitten im Wechsel, ${fall.wie}`;
+      const zurueck = fall.spur === 1;
+      zeige(`${lage}: danach ${f1(r.danach, 2)} m quer gerutscht, nach ${f1(r.dauer)} s auf Spur ${r.spur}${zurueck ? `, auf dem Rückweg ${f1(r.schief)}° neben seinem Weg` : ''} (knickt sein Weg wie bisher: ${f1(g.danach, 2)} m, ${f1(g.dauer)} s)`);
+      ok(r.los && r.spur === fall.spur && r.dauer < 8, `${lage}: ${r.los ? `nach ${f1(r.dauer)} s auf Spur ${r.spur}` : 'kam nicht dazu'}`);
+      ok(r.danach <= fall.grenze && r.rutscht <= GRENZEN.rutscht && r.gleitet <= GRENZEN.gleitet, `${lage}: danach ${f1(r.danach, 2)} m quer zu seiner Nase gerutscht (Grenze ${fall.grenze}), im Ganzen ${f1(r.rutscht, 2)} m am Stück, ${f1(r.gleitet, 3)} m zur Seite, ohne zu rollen`);
+      ok(r.schief <= GRENZEN.gierFehler, `${lage}: auf dem Rückweg ${f1(r.schief)}° neben seinem Weg gezeichnet`);
+      ok(g.los && g.danach > fall.grenze && (!zurueck || g.schief > GRENZEN.gierFehler), `${lage}, Gegenprobe (sein Weg knickt): danach ${f1(g.danach, 2)} m quer gerutscht, ${f1(g.schief)}° neben seinem Weg – die Prüfung sieht es nicht`);
+    }
+  }
+
   // Wer zurücksetzen muss, dem machen die hinter ihm Platz. Seit zur Seite nur kommt, wer rollt, muss zurücksetzen,
   // wer zu dicht hinter Mini Adam steht (ZURUECK) – und kann es nicht, solange hinter ihm einer steht. Die Vermessung
   // über 18 Keime fand den Knoten (Lage „quer“, Keim 18): Ein Sattelzug hatte seinen Spurwechsel 13,8 m hinter dem
@@ -2309,6 +2391,104 @@ function teil4() {
     ok(s4.mal === 1 && s4.auf < 0.05 && s4.stumm > 20 && s4.vorbei < 120, `Hinter einem, der selbst hinauswill: ${s4.mal}-mal zurückgesetzt, danach ${f1(s4.auf, 2)} m wieder aufgerückt, ${f1(s4.stumm)} s lang ohne Blinker, ${s4.vorbei < 120 ? `vorbei nach ${f1(s4.vorbei)} s` : 'kam nicht vorbei'}`);
     // (1 m: Aufgerückt wäre er um die 8 m, die er zurückgesetzt hat)
     ok(g4.auf > 1 && g4.mal > 1, `Hinter einem, der selbst hinauswill, Gegenprobe (er hält den Platz vor sich nicht frei): ${f1(g4.auf, 2)} m wieder aufgerückt, ${g4.mal}-mal zurückgesetzt – die Lage braucht die Regel nicht`);
+  }
+
+  // Wer mitten im Wechsel festsitzt und zurückmuss, dem machen sie auch Platz. Die Rüttel-Probe fand am 22.12.2026, dass
+  // die Regeln oben dort nicht griffen (Lage „quer“, Verschiebung 5, Keim 4): Ein Sattelzug stand 26,9 m hinter dem quer
+  // stehenden Mini Adam und brauchte 31,6 m, um in zwei Wechseln an ihm vorbeizukommen. Dicht an seinem Heck hing ein
+  // Transporter schräg, mitten im Hinüberziehen, und kam nicht weiter, solange der Sattelzug stand; und hinter dem stand
+  // schon der nächste Sattelzug. Alle drei warteten aufeinander, bis zum Ende des Laufs, 365 s. Drei Regeln lösen das:
+  // Der Transporter zeigt, dass er zurückwill (festImWechsel); der Sattelzug hinter ihm gibt wenigstens so viel nach,
+  // wie der Transporter braucht, auch wenn er für sich selbst noch weiter zurückwollte und dafür kein Platz ist
+  // (platzMachen); und wer schräg hinter dem Transporter auf der anderen Spur steht, wartet nicht mehr darauf, dass der
+  // herüberkommt, sondern fährt an ihm vorbei (willZurueck). Hier stehen dieselben vier in vier Abständen; alle müssen
+  // vorbei. In einer fünften Lage hält die Polizei den letzten an: Der gibt nicht nach, und so hat der Sattelzug vor ihm
+  // nur die paar Meter, die der Transporter braucht. Gegenprobe: Fehlt eine der drei Regeln, steht in einer der Lagen
+  // einer bis zum Ende.
+  {
+    class ZeigtNichts extends LaborVerkehr {
+      festImWechsel(R, c, V) {
+        super.festImWechsel(R, c, V);
+        c.rueckWunsch = 0;
+      }
+    }
+    // (die Regel bis dahin: Wer selbst zurückwill, hilft nicht, und sonst setzt er so weit zurück, dass er danach wieder
+    // seinen Abstand hat, oder gar nicht)
+    class DenktErstAnSich extends LaborVerkehr {
+      platzMachen(R, c, hier) {
+        if (c.rueckWunsch > 0) return;
+        super.platzMachen(R, c, hier);
+        const o = hier.vor;
+        const ganz = o && c.f.s0 + this.ausscherRaum(c, o) + o.rueckWunsch - hier.gVor;
+        if (c.zurueck > 0 && c.zurueck < Math.min(32, ganz) - 0.01) Object.assign(c, { zurueck: 0, rueckWunsch: ganz });
+      }
+    }
+    class WartetAufIhn extends LaborVerkehr {
+      willZurueck() {
+        return false;
+      }
+    }
+    const SEK = 240;
+    /** k: so weit ist der Transporter schon hinüber · luft: Meter vor den beiden hinter ihm · haelt: der letzte steht fest. */
+    const verkeilt = (Verkehr, [k, luft, haelt]) => {
+      const P = adam(0, 2.5, 0);
+      const B = buehne({ Verkehr, spieler: P });
+      const hinter = (vor, kind, wunsch, meter) => {
+        const c = B.auto(-60, 3, 0, { kind, wunsch });
+        c.s = vor.s - (vor.len + c.len) / 2 - meter;
+        return c;
+      };
+      const vorn = hinter(P, 'lkw', 85, 26.9);
+      const quer = hinter(vorn, 'transporter', 110, 0.5);
+      B.wechsle(quer, 2, { blinken: 0, k });
+      Object.assign(quer, { steig: -0.65, gier: Math.atan(-0.65) });
+      const dahinter = hinter(quer, 'lkw', 85, luft[0]);
+      const letzter = hinter(dahinter, 'kompakt', 110, luft[1]);
+      if (haelt) letzter.halt = true;
+      const wagen = haelt ? [vorn, quer, dahinter] : [vorn, quer, dahinter, letzter];
+      const beob = new Beobachter();
+      const vorbei = wagen.map(() => Infinity);
+      let rempler = 0;
+      // (so lange zeigt einer mitten im Wechsel, dass er zurückwill, obwohl er schon rollt, s)
+      let zeigtNoch = 0;
+      B.spiele(SEK, (t, ev) => {
+        for (const e of ev) if (e.type === 'crash') rempler++;
+        beob.bild(B.tr, P, DT, t, ev);
+        for (const c of wagen) if (c.change && c.change.t >= c.change.delay && c.rueckWunsch > 0 && (c.vz > 0 || c.speed > 0.3)) zeigtNoch += DT;
+        wagen.forEach((c, i) => {
+          if (vorbei[i] === Infinity && c.s > P.s + (c.len + P.len) / 2 + 2) vorbei[i] = t;
+        });
+        if (vorbei.every((v) => v < Infinity)) return false;
+      });
+      return { vorbei, rempler, zeigtNoch, netz: beob.m.ruecksetzer, ineinander: beob.m.ineinander, gleitet: beob.m.gleitet, rutscht: beob.m.rutscht };
+    };
+    const LAGEN = [
+      [0.42, [5.1, 5.4]],
+      [0.42, [3, 3]],
+      [0.53, [5.1, 5.4]],
+      [0.53, [3, 3]],
+      [0.53, [5.1, 4.5], true],
+    ];
+    const alle = (Verkehr) => LAGEN.map((l) => verkeilt(Verkehr, l));
+    const zeiten = (r) => r.vorbei.map((v) => (v < Infinity ? f1(v) : '–')).join(', ');
+    const stehen = (rs) => rs.filter((r) => r.vorbei.some((v) => v === Infinity)).length;
+    const neu = alle(LaborVerkehr);
+    const gegen = [
+      ['er zeigt nicht, dass er zurückwill', ZeigtNichts],
+      ['der hinter ihm denkt erst an sich', DenktErstAnSich],
+      ['der neben ihm wartet auf ihn', WartetAufIhn],
+    ].map(([wie, Verkehr]) => [wie, stehen(alle(Verkehr))]);
+    zeige(`mitten im Wechsel festgefahren, alle vorbei nach: ${neu.map(zeiten).join(' · ')} s (verkeilt in so vielen der ${LAGEN.length} Lagen, wenn eine Regel fehlt: ${gegen.map(([wie, n]) => `${wie} ${n}`).join(', ')})`);
+    neu.forEach((r, i) => {
+      const [k, luft, haelt] = LAGEN[i];
+      const lage = `Mitten im Wechsel festgefahren (Stand ${k}, dahinter ${luft.map((m) => f1(m)).join(' und ')} m${haelt ? ', der letzte angehalten' : ''})`;
+      // (gemessen ist der Letzte nach 95 bis 108 s vorbei. Jeder für sich braucht seine 20 s Geduld, ZURUECK.geduld,
+      // und dann setzt einer nach dem anderen zurück und schert aus: 180 s lassen Platz für ein paar Meter mehr)
+      ok(Math.max(...r.vorbei) < 180, `${lage}: vorbei nach ${zeiten(r)} s – einer steht zu lange`);
+      ok(r.rempler === 0 && r.netz === 0 && r.ineinander === 0 && r.gleitet <= GRENZEN.gleitet && r.rutscht <= GRENZEN.rutscht, `${lage}: ${r.rempler} Rempler, ${r.netz}-mal versetzt, ${r.ineinander}-mal ineinander, ${f1(r.gleitet, 3)} m geglitten, ${f1(r.rutscht, 2)} m gerutscht`);
+      ok(r.zeigtNoch === 0, `${lage}: Einer zeigt ${f1(r.zeigtNoch)} s lang, dass er zurückwill, obwohl er schon rollt`);
+    });
+    for (const [wie, n] of gegen) ok(n > 0, `Mitten im Wechsel festgefahren, Gegenprobe (${wie}): Alle kommen in allen Lagen vorbei – die Lage braucht die Regel nicht`);
   }
 
   // --- Was die Zweite Durchsicht fand ------------------------------------------------------------------------------

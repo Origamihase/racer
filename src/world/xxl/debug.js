@@ -2,13 +2,18 @@
 // Engine-Pakets. Sie verändern nur die Strecke und den Spieler, nie Geld, Chat oder HUD.
 import * as THREE from 'three';
 import { places, nodes } from '../../map/graph.js';
-import { W } from '../../curve.js';
+import { W, sunUniforms, LICHT_TEX, GLANZ_TEX, VERKEHR_TEX } from '../../curve.js';
 import { J } from '../../game/trip.js';
 import { autoTarget } from './plan.js';
 import { camerasAlong } from './blitzer.js';
 import { bridgesOf } from './bridgeplan.js';
 import { FORCE, forgetPlans } from './anschlussplan.js';
 import { automatOf } from './kaugummi.js';
+
+// Die drei Bilder des Lampenlichts (lichtkarte.js) und ein schwarzes, das sie ersetzt (licht)
+const LAMPENLICHT = { laternen: ['uLichtTex', LICHT_TEX], spiegelbild: ['uGlanzTex', GLANZ_TEX], autos: ['uVerkehrTex', VERKEHR_TEX] };
+const DUNKEL = new THREE.DataTexture(new Uint8Array(4), 1, 1);
+DUNKEL.needsUpdate = true;
 
 const FRAME_COLORS = [0xff6b6b, 0x4dabf7, 0x51cf66, 0xfcc419, 0xcc5de8, 0xff922b, 0x22b8cf];
 
@@ -72,6 +77,10 @@ export function installDebug(M, world, getPlayer, hooks = {}) {
     fangboden(an) {
       if (an !== undefined) world.fang.an = !!an;
       return world.fang.an;
+    },
+    /** Bilder mit und ohne Lampenlicht: aus nennt, was dunkel bleibt ('laternen', 'spiegelbild', 'autos'); ohne: alles an. */
+    licht(aus = []) {
+      for (const [n, [uniform, bild]] of Object.entries(LAMPENLICHT)) sunUniforms[uniform].value = aus.includes(n) ? DUNKEL : bild;
     },
     /** Hält die Szenerie bei (x, s) im Rahmen der gezeichneten Autobahn Abstand? */
     keepOut(x, s) {

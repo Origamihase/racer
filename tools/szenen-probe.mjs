@@ -5,7 +5,7 @@
 //
 //   npm run szenen                       (braucht docs/game.js: npm run build)
 //   npm run szenen -- --bilder ORDNER    legt die Bilder ab (Kontaktbögen je Szene und je Brunnenart)
-//   npm run szenen -- --nur buehne       nur ein Teil: folge, buehne, laden, kaugummi, winter (mit Komma mehrere)
+//   npm run szenen -- --nur buehne       nur ein Teil: folge, buehne, laden, kaugummi, winter, nacht (mit Komma mehrere)
 //
 // Geprüft wird, im echten Spiel (Licht, Schatten, Shader, Kameras der Szenen):
 // 1. BrunnenTV am Ziel (Gelnhausen, Regenbogen erzwungen): Die Folge beginnt, wenn der Wagen am Brunnen hält; der Brunnen
@@ -21,6 +21,10 @@
 //    je Ziehung Münze, Drehgriff, Ding oder Scambetrug, Klappe.
 // 5. Winter (Dezember, ein Tag mit Frost): Die Außentemperatur liegt bei 0 °C oder darunter, die Welt würfelt mit
 //    Frost, und eine Folge an einem gefrorenen Brunnen zeigt mit der Kamera von BrunnenTV Eis.
+// 6. Nacht (Hanau, 23 Uhr, dazu ein Auto an festen Stellen): dieselben Bilder mit und ohne Lampenlicht
+//    (world/xxl/lichtkarte.js). Unter den Laternen wird die Straße heller, nirgends dunkler, der Lack des Tesla spiegelt
+//    die Laternen, vor einem fremden Auto liegt weißes Licht auf der Straße, dahinter rotes. Mittags sind beide Bilder
+//    gleich, Punkt für Punkt. (Ob es an den richtigen Stellen liegt, rechnet tools/lichtkarte-test.mjs für alle nach.)
 // Und überall: Die Seite wirft keinen Fehler.
 //
 // Die Grenzen sind am 14.12.2026 eingemessen (Bühne 384 × 216): kleinster Unterschied eines Zustands 25 Bildpunkte
@@ -507,6 +511,122 @@ async function winter() {
   }
 }
 
+// --- 6. Nacht ------------------------------------------------------------------------------------------------------
+/** In der Seite: Wo Punkte der Straße [x quer, z = −Meter voraus] im Bild liegen, [x, y] in 0 … 1. */
+function imBild(punkte) {
+  const { THREE, camera, course } = __MA;
+  camera.updateMatrixWorld();
+  return punkte.map(([x, z]) => {
+    const c = course.at(-z);
+    const p = new THREE.Vector3(c.x + x * Math.cos(c.th), c.y, c.z - x * Math.sin(c.th)).project(camera);
+    return [(p.x + 1) / 2, (1 - p.y) / 2];
+  });
+}
+/** In der Seite: ein Stück vor dem Fuß jeder Laterne der Orte, von bis Meter voraus. */
+function laternenFuesse([von, bis]) {
+  const { towns } = __MA.welt;
+  const out = [];
+  for (const it of towns.items.values()) for (const e of it.group?.visible ? it.plan.items : []) {
+    if (towns.kit.info(e.name).kind !== 'lamp') continue;
+    const p = new __MA.THREE.Vector3(e.x, 0, e.z + 1).applyMatrix4(it.group.matrixWorld);
+    if (-p.z >= von && -p.z <= bis) out.push([p.x, p.z]);
+  }
+  return out;
+}
+/** In der Seite: ein Auto dx Meter neben den eigenen Wagen und d Meter voraus stellen (gegen: Es kommt entgegen). */
+function autoHin([dx, d, gegen]) {
+  const v = (window.__szAuto ??= __MA.fahrzeug('kombi'));
+  const g = v.group;
+  __MA.gegen.group.add(g);
+  __MA.gegen.cars.length = 0;
+  __MA.gegen.cars.push({ v });
+  const x = __MA.game.player.x + dx;
+  g.visible = true;
+  g.position.set(x, 0, -d);
+  g.rotation.y = gegen ? Math.PI : 0;
+  const ri = gegen ? -1 : 1;
+  return [[x, -d + ri * (v.length / 2 + 1.2)], [x, -d - ri * (v.length / 2 + 9)]]; // kurz hinter ihm, ein Stück vor ihm
+}
+async function nacht() {
+  const t0 = Date.now();
+  const ALLES = ['laternen', 'spiegelbild', 'autos'];
+  const s = await oeffne({ keim: 3 });
+  await einrichten(s);
+  /** Dasselbe Bild mit und ohne (Teile des Lampenlichts, die dunkel bleiben). */
+  const paar = async (aus) => {
+    const mit = await s.bild();
+    await s.ev((a) => __MA.xxl.licht(a), aus);
+    const ohne = await s.bild();
+    await s.ev(() => __MA.xxl.licht());
+    return [mit, ohne];
+  };
+  const farbe = (b, [x, y]) => [...b.data.slice((Math.round(y * b.h) * b.w + Math.round(x * b.w)) * 4).slice(0, 3)];
+  const heller = ([mit, ohne], p) => farbe(mit, p).map((v, k) => v - farbe(ohne, p)[k]);
+  const zaehl = ([mit, ohne], gilt) => {
+    let n = 0;
+    for (let i = 0; i < mit.data.length; i += 4) if (gilt(mit.data[i] - ohne.data[i], mit.data[i + 1] - ohne.data[i + 1], mit.data[i + 2] - ohne.data[i + 2])) n++;
+    return n;
+  };
+  const uhr = (h) => s.ev((u) => { __MA.game.clock = u * 60; }, h);
+  try {
+    if (!ok(await s.ev(() => typeof __MA.xxl.licht === 'function'), 'Nacht: Es gibt kein Lampenlicht (__MA.xxl.licht)')) return;
+    await s.ev((n) => window.__szZiel(n), 'Hanau');
+    const wo = await s.stelle({ zu: 'spot', davor: 130, max: 1500000, regen: 0, sicht: 'drone' });
+    if (!ok(wo.sec === 'stadt', `Nacht: Der Wagen steht nicht in Hanau (${JSON.stringify(wo)})`)) return;
+    await uhr(23);
+    await s.schritt(0.2);
+    const bilder = [];
+    // unter den Laternen: neben dem Wagen, wo seine eigenen Scheinwerfer nicht hinkommen
+    const mehr = [];
+    let alles = null;
+    for (let i = 0; i < 3; i++) {
+      const [, z] = (await s.ev(laternenFuesse, [12, 80])).sort((a, b) => b[1] - a[1])[0] ?? [0, 0];
+      if (!ok(z < 0, 'Nacht: In Hanau stehen keine Laternen vor dem Wagen')) return;
+      await s.ev((d) => __MA.xxl.standAt(__MA.trip.s + d), -z - 3);
+      await s.schritt(0.1);
+      const da = (await s.ev(imBild, await s.ev(laternenFuesse, [-2, 8]))).filter(([x, y]) => x > 0.02 && x < 0.98 && y > 0.02 && y < 0.98);
+      alles = await paar(ALLES);
+      bilder.push(...alles);
+      for (const p of da) mehr.push(Math.min(...heller(alles, p)));
+    }
+    ok(mehr.length >= 3 && mehr.every((v) => v >= 12), `Nacht: Unter ${mehr.length} Laternen ist der Boden um ${mehr.join(', ')} von 255 heller als ohne ihr Licht`);
+    const anteil = zaehl(alles, (r, g, b) => Math.max(r, g, b) > 24) / (alles[0].w * alles[0].h);
+    ok(anteil > 0.08 && anteil < 0.6, `Nacht: Das Lampenlicht macht ${pct(anteil)} des Bilds heller`);
+    // (warmes Licht nimmt über die Tonwertkurve ein wenig Blau weg)
+    const dunkler = zaehl(alles, (r, g, b) => r + g + b < -6);
+    ok(dunkler < 20, `Nacht: Mit Lampenlicht sind ${dunkler} Bildpunkte dunkler`);
+    // im Lack des Tesla
+    const lack = zaehl(await paar(['spiegelbild']), (r) => r > 24);
+    ok(lack > 60, `Nacht: Im Lack spiegeln sich die Laternen nicht (${lack} Bildpunkte)`);
+    // ein fremdes Auto neben dem Schein der eigenen Lampen: hinter ihm rot, vor ihm weiß, entgegen und voraus
+    const autos = [];
+    for (const lage of [[-5.5, 14, false], [-3.5, 46, true]]) {
+      const [hinten, vorn] = await s.ev(imBild, await s.ev(autoHin, lage));
+      const bild = await paar(['autos']);
+      bilder.push(bild[0]);
+      const w = heller(bild, vorn);
+      ok(Math.min(...w) >= 12, `Nacht: Vor dem Auto (${lage}) liegt kein weißes Licht auf der Straße: ${w.join(' / ')}`);
+      autos.push(w);
+      if (lage[2]) continue; // (was hinter ihm liegt, verdeckt es)
+      const r = heller(bild, hinten);
+      ok(r[0] >= 8 && r[1] <= r[0] / 3, `Nacht: Hinter dem Auto (${lage}) liegt kein rotes Licht auf der Straße: ${r.join(' / ')}`);
+      autos.push(r);
+    }
+    await s.ev(() => { __MA.gegen.cars.length = 0; });
+    // mittags: dasselbe Bild
+    await uhr(12);
+    await s.schritt(0.2);
+    const tag = await paar(ALLES);
+    const anders2 = zaehl(tag, (r, g, b) => r !== 0 || g !== 0 || b !== 0);
+    ok(anders2 === 0, `Mittags ändert das Lampenlicht ${anders2} Bildpunkte`);
+    ablegen('nacht', bilder);
+    ok(!s.fehler.length, `Nacht: Die Seite wirft Fehler:\n  ${s.fehler.slice(0, 5).join('\n  ')}`);
+    console.log(`✓ Nacht (Hanau, 23 Uhr): ${mehr.length} Laternen (${mehr.join(', ')} heller), ${pct(anteil)} des Bilds heller, ${lack} Bildpunkte Spiegelung, Autos ${autos.map((a) => a.join('/')).join(' ')}, mittags gleich (${sek(t0)})`);
+  } finally {
+    await s.zu();
+  }
+}
+
 // --- Lauf ----------------------------------------------------------------------------------------------------------
 if (teil('folge') || teil('buehne') || teil('laden') || teil('kaugummi')) {
   const s = await oeffne({ keim: 3 });
@@ -521,6 +641,7 @@ if (teil('folge') || teil('buehne') || teil('laden') || teil('kaugummi')) {
   }
 }
 if (teil('winter')) await winter();
+if (teil('nacht')) await nacht();
 
 console.log(`${checks - fails}/${checks} Prüfungen bestanden (${sek(t00)})`);
 if (fails) process.exit(1);

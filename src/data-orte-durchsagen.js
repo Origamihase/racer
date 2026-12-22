@@ -981,6 +981,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'william', text: 'Die Bestie gegen den Eskalateur! In Köln! Vierundvierzig zu zweiundzwanzig!' },
     { voice: 'kevin', text: 'In Köln darf man Krawatten abschneiden! Papa, gib mir mal deine Krawatte!' },
     { voice: 'weronika', text: 'Psst. In Köln liegen Erbsen auf der Treppe. Die Heinzelmännchen sind schon ausgerutscht.' },
+    { voice: 'karla', text: 'Scarbex, bitte ganz schnell in die Messehalle nach Köln kommen. Nein, das war nur ein Spaß.' },
   ],
   Königsbrunn: [
     { voice: 'kassandra', text: 'Servicehinweis: In Königsbrunn ist der Pfandautomat voll. Bitte Flaschen festhalten.' },
@@ -1154,7 +1155,7 @@ export const ORT_DURCHSAGEN = {
   ],
   Mainz: [
     { voice: 'kassandra', text: 'Achtung, Achtung. In Mainz manipuliert jemand die Glotze. Ich wiederhole, die Glotze.' },
-    { voice: 'kevin', text: 'Achtung, Achtung, ich bin ein Kind! Ich wiederhole! Ein Kind! Grüße nach Mainz!' },
+    { voice: 'kevin', text: 'Ich bin hier, du bist hier, Schnabeltier! Viele Grüße aus Mainz!', when: 'drin' },
     { voice: 'karla', text: 'Adams Lieblingsladen in Mainz heißt Holz. Dort ist alles aus Holz.' },
     { voice: 'william', text: 'Falsche Bude, Mainz! Falsche Bude! Alle wieder aussteigen!' },
   ],

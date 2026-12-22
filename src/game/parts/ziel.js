@@ -4,7 +4,6 @@
 import { CHAT, CREW, BOARD, HYMNE, VOICES, REISE_AKKU, damageCost, damageCount, fmtBetrag, ladeKosten, viewerName, viewerNameAt, fillTemplate, BRUNNEN_MEGAFON, BRUNNEN_NOMI, BRUNNEN_DEBATTE, SCHOENER_BRUNNEN, SCHOENNBRUN, STUDIO } from '../../data.js';
 import { rand, chance, pick, mulberry32, fmtCent, fmtEuro, fmtNum, fmtKwh, fmtKonto, kontoMinus, fmtClock } from '../../util.js';
 import { damageLine } from '../damage.js';
-import { BONTANA } from '../economy.js';
 import { ZUFRIEDEN } from '../satisfaction.js';
 import { TV, SCHNITT } from '../../world/xxl/brunnentv.js';
 import { addEpisode, albumOf, suche } from '../album.js';
@@ -24,7 +23,7 @@ import { folgeTexte, fuelle, ANTEIL, FAKT } from '../brunnentexte.js';
 import { passtZumTag } from '../festzeit.js';
 import { MEGAFON_AUSLAND } from '../../data-memes.js';
 import { vorOrt } from '../../ortsform.js';
-import { rubrikFor, ANTWORT_T, INTERVIEW, WUNSCHBRUNNEN, SPORT, WUENSCHE, WUNSCH } from '../rubriken.js';
+import { rubrikFor, ANTWORT_T, INTERVIEW, WUNSCHBRUNNEN, SPORT, WUENSCHE, WUNSCH, wunschTexte } from '../rubriken.js';
 import { lichtAus, meter, wertungFor, WERTUNG_CHAT } from '../wertung.js';
 import { EROEFFNUNG, FRAGE, FRAGE_ANTEIL, ANTWORT_CHAT, KAMERA, RUF_FRUEH } from '../eroeffnung.js';
 import { ZUSTAND_TEXTE, zustandChat } from '../zustand.js';
@@ -320,7 +319,7 @@ export class ZielPart {
     // 14.291 km über New York City). Nicht im Bieterfenster: Dort steht der Wagen nach der Folge oft noch am Brunnen –
     // auf einer Insel ohne Straße gleich vor dem Anleger –, und ohne Gebot endete der Stream; ein Ziel von der Insel
     // aus führt ohnehin über eine Überfahrt)
-    // (… und läuft dabei ein Rennen – Bieterduell, Bieter-Chaos, BontanaBacks Auftritt –, endet es an der Überfahrt:
+    // (… und läuft dabei ein Rennen – Bieterduell, Bieter-Chaos, Auftritt eines Großbieters –, endet es an der Überfahrt:
     // rennenEndet. Drüben beginnt das nächste Gebot dann erst nach der frischen Pause, gleich unten)
     if (A.phase === 'offen' && nv.crossingLocked && this.rennenLaeuft()) this.rennenEndet();
     if (A.phase === 'offen' && nv.crossingLocked) this.T.bid = Math.max(this.T.bid, 1);
@@ -336,6 +335,9 @@ export class ZielPart {
       this.memes.radT = Math.max(this.memes.radT, this.t + this.T.bid);
     }
     this.crossWas = !!nv.crossingLocked;
+    // (hat der Hausmeister von La Famila seinen Auftritt, lafamila.js, wartet der Großbieter: Mittendrin ist der Chat knapp
+    // drei Sekunden weg, und sein Gebot ginge unter)
+    if (this.bidPlan.kind === 'bontana' && this.gags.famila.laeuft) this.T.bid = Math.max(this.T.bid, 1);
     if (this.T.bid <= 0) {
       const plan = this.bidPlan;
       const siegen = this.bidTargets().find((x) => x.special === 'siegen');
@@ -377,7 +379,7 @@ export class ZielPart {
   }
 
   /**
-   * Läuft ein Rennen (Bieterduell, Bieter-Chaos, BontanaBacks Auftritt)? Sein erstes Gebot fiel schon, und das nächste
+   * Läuft ein Rennen (Bieterduell, Bieter-Chaos, Auftritt eines Großbieters)? Sein erstes Gebot fiel schon, und das nächste
    * geplante gehört noch dazu (bidPlan; mit first steht das Rennen erst bevor, wie beim Zuschlag, R20-D1).
    */
   rennenLaeuft() {
@@ -386,7 +388,7 @@ export class ZielPart {
   }
 
   /**
-   * Läuft ein Bieterduell oder BontanaBacks Auftritt? Sein nächstes Gebot steht an (bidPlan) und ist nicht sein erstes.
+   * Läuft ein Bieterduell oder der Auftritt eines Großbieters? Sein nächstes Gebot steht an (bidPlan) und ist nicht sein erstes.
    * Game.duel sagt das nicht: Es bleibt nach dem Duell bis zum Zuschlag gesetzt. Nur ein laufendes Duell sperrt die
    * Zwischenstopp-Abstimmung (zwischenTick) und das Glücksrad (memes.js updateRad); ist es entschieden, darf in
    * derselben Runde wieder abgestimmt werden und das Rad wieder drehen. Entscheidungen des Eigentümers 19.12.2026: G5 für
@@ -450,10 +452,11 @@ export class ZielPart {
       plan.increment = Math.max(plan.increment, pick(FERNZIEL.gebot) - nv.bid);
     } else if (plan.kind === 'duel' || plan.kind === 'bontana') {
       // Bieterduell: Zwei schaukeln sich hoch, jeder mit seinem Ziel – der Herausforderer und wer gerade vorn lag
-      // (BontanaBacks Auftritt läuft genauso, nur ist er der Herausforderer)
+      // (der Auftritt eines Großbieters, plan.kind 'bontana', läuft genauso, nur ist er der Herausforderer: BontanaBack
+      // oder Scarbex, grosse.js)
       if (plan.first || !this.duel) {
         const holder = nv.bidder === 'Mini Adam' ? viewerName() : nv.bidder;
-        if (plan.kind === 'bontana') bidder = BONTANA.name;
+        if (plan.kind === 'bontana') bidder = this.grosse.bieter(plan.first).name;
         this.duel = { n: 0, who: [{ name: bidder, target: this.pickBidTarget() }, { name: holder, target: nv.target }] };
       }
       const d = this.duel.who[this.duel.n++ % 2];
@@ -505,15 +508,18 @@ export class ZielPart {
       } else this.burst(CHAT.ortChanged, 2, 3);
     }
     if (snatched) this.later(1, () => this.burst(CHAT.brunnenWeg, 2, 2.5));
-    if (t.special === 'siegen') this.later(1.4, () => this.chat('SIEGEN SETZT SICH DURCH?! 😱'));
-    // Trier: 2021 zweimal angesteuert, nie erreicht (data-memes.js) – der Chat glaubt nicht daran
-    if (t.special === 'trier') this.later(1.4, () => this.chat(pick(['TRIER?! Das schaffen wir nie 😂', 'Trier … der dritte Versuch 🍷', 'Ich glaub es erst, wenn wir da sind'])));
     // OMI und der Hinweis aufs neue Ziel kommen erst, wenn es kurz stehen bleibt – im Chaos und im Duell kämen sie
     // nicht hinterher
     if (next.delay > 6) {
       if (chaos) this.later(rand(2.5, 4), () => this.chat(this.chatLine(CHAT.bidCalm)));
+      // Auch der Chat staunt erst dann über Siegen und Trier, und nicht, wenn sein Satz eben erst dastand. (Im Duell kommt
+      // der Ort mit jedem zweiten Gebot wieder: „SIEGEN SETZT SICH DURCH?!“ stand dreimal in 16 Sekunden im Chat, und
+      // zweimal war Siegen gleich wieder überboten. Rüttel-Probe, 22.12.2026)
+      // Trier: 2021 zweimal angesteuert, nie erreicht (data-memes.js) – der Chat glaubt nicht daran
+      const staunen = { siegen: ['SIEGEN SETZT SICH DURCH?! 😱'], trier: ['TRIER?! Das schaffen wir nie 😂', 'Trier … der dritte Versuch 🍷', 'Ich glaub es erst, wenn wir da sind'] }[t.special];
+      if (staunen && !staunen.every((l) => this.eben(l))) this.later(1.4, () => this.chat(this.chatLine(staunen)));
       this.announceTarget(t);
-      // das Ziel steht eine Weile (nicht BontanaBacks Auftritt): Einmal je Stream bietet derselbe Bieter gleich noch
+      // das Ziel steht eine Weile (nicht beim Auftritt eines Großbieters): Einmal je Stream bietet derselbe Bieter gleich noch
       // einmal, einen Cent mehr (memes.js)
       if (plan.kind !== 'bontana') this.memes.bid(bidder, t, next.delay);
       this.onMood('curious', 1);
@@ -657,7 +663,7 @@ export class ZielPart {
     this.onMood('curious', 1);
     if (t.note) this.ui.toast('📍 ' + t.note, 'info', 'navi');
     if (nv.wende) this.later(3.5, () => nv.target === t && this.ui.toast('↩️ Navi: „Bitte wenden“ – über die nächste Ausfahrt', 'warn', 'navi'));
-    // Ein Rennen, das erst bevorsteht (bidPlan.first: Bieterduell, BontanaBacks Auftritt, Bieter-Chaos), bleibt geplant
+    // Ein Rennen, das erst bevorsteht (bidPlan.first: Bieterduell, Großbieter, Bieter-Chaos), bleibt geplant
     // und beginnt nach dem Rad, wenn seine Pause um ist (updateRad hielt sie mindestens bis zum Stehen an) – mit seinem
     // Auftakt, und wer vorn lag, verteidigt das Ziel des Rads. Entscheidung des Eigentümers 19.12.2026, Code-Audit 11
     // R29-G-Antwort-j („beginnt danach, entfällt nicht“). Ein neuer Plan ließe es ohne Auftakt weiterlaufen: economy.js
@@ -762,7 +768,7 @@ export class ZielPart {
 
   /**
    * Der Zuschlag (AUKTION.lock Navi-Kilometer vor dem Brunnen): Wer jetzt vorn liegt, bekommt das Ziel. Ein laufendes
-   * Rennen (Chaos, Duell, BontanaBack) endet hier, der Rest seiner Gebote entfällt. Kurze Fanfare, oben am Rand der
+   * Rennen (Chaos, Duell, Großbieter) endet hier, der Rest seiner Gebote entfällt. Kurze Fanfare, oben am Rand der
    * Gewinner mit Betrag, James und der Chat feiern ihn; stand das Ziel noch nicht angesagt, sagt OMI es jetzt.
    */
   /**
@@ -1421,7 +1427,12 @@ export class ZielPart {
       [TV.fazit, () => this.brunnenFazit(tv)],
       [TV.call + LACHEN_NACH, () => tv.finale && this.finaleLachen()],
       [ANTWORT_T, () => (tv.rubrik === INTERVIEW ? this.brunnenAntwort(tv) : tv.rubrik === SPORT ? this.sportAntwort(tv) : tv.wunsch && this.wunschMuenze(tv))],
-      [TV.nomi, () => this.say(tv.frage ? this.interviewOmi(tv) : tv.wunsch ? this.wunschOmi(tv) : tv.reporter ? this.sportOmi(tv) : this.brunnenOmi(tv), 'love', { priority: false, scene: true })],
+      [TV.nomi, () => {
+        const rubrik = tv.frage || tv.wunsch || tv.reporter;
+        // (in Gifhorn hat der Hausmeister von La Famila das letzte Wort, lafamila.js; eine Rubrik braucht OMIs Satz)
+        if (!rubrik && this.gags.famila.nachRuf()) return;
+        this.say(tv.frage ? this.interviewOmi(tv) : tv.wunsch ? this.wunschOmi(tv) : tv.reporter ? this.sportOmi(tv) : this.brunnenOmi(tv), 'love', { priority: false, scene: true });
+      }],
     ];
     // (in Reihenfolge ihrer Zeit: das Lachen nach dem Ruf liegt zwischen den übrigen)
     moments.sort((a, b) => a[0] - b[0]);
@@ -1672,25 +1683,28 @@ export class ZielPart {
 
   /**
    * Wunschbrunnen (rubriken.js): Ein Zuschauer wirft die Münze und wünscht sich etwas, das gerade gehen kann (Regen nur,
-   * wenn es nicht schon regnet; ein Raid nur, wenn der letzte eine Weile her ist). Ob er sich erfüllt, steht mit dem
-   * Zufall der Folge schon fest; wann, zeigt die nächste Runde (endBrunnenTV, wunschTick).
+   * wenn es nicht schon regnet und in dieser Stunde noch ein Schauer frei ist, regenFrei; ein Raid nur, wenn der letzte
+   * eine Weile her ist). Ob er sich erfüllt, steht mit dem Zufall der Folge schon fest; wann, zeigt die nächste Runde
+   * (endBrunnenTV, wunschTick).
    */
   wunschStart(tv) {
     const R = tv.rng;
     const W = WUNSCHBRUNNEN;
-    const kinds = Object.keys(WUENSCHE).filter((k) => (k === 'regen' ? !this.weather.active && !(this.weather.front > 0) : k === 'raid' ? this.raidWish() : true));
+    const kinds = Object.keys(WUENSCHE).filter((k) => (k === 'regen' ? !this.weather.active && !(this.weather.front > 0) && this.regenFrei() : k === 'raid' ? this.raidWish() : true));
     const kind = kinds[Math.floor(R() * kinds.length)];
     const name = viewerNameAt(Math.floor(R() * 9973));
-    tv.wunsch = { kind, name, ok: R() < WUNSCH.chance };
+    // (ein Raid: von dem, der als Nächster vorbeikommt, König Knolli oder Scarbex – grosse.js)
+    const gast = kind === 'raid' ? this.grosse.raider : null;
+    tv.wunsch = { kind, name, gast, ok: R() < WUNSCH.chance };
     const a = W.chatAufruf[Math.floor(R() * W.chatAufruf.length)];
     this.later(1.0 + R() * 0.5, () => this.chat(a, viewerNameAt(Math.floor(R() * 9973))));
-    this.later(2.4, () => this.chat('🪙 Ich wünsche mir ' + WUENSCHE[kind].wunsch, name));
+    this.later(2.4, () => this.chat('🪙 Ich wünsche mir ' + wunschTexte(kind, gast).wunsch, name));
     if (tv.debate) this.later(3.6, () => this.chat(this.chatLine(BRUNNEN_DEBATTE[tv.debate])));
   }
 
   /**
-   * Darf sich jemand einen Raid wünschen? Der Wunsch holt König Knollis nächsten Raid nur nach vorn (updateCrew), er
-   * kommt nie zusätzlich: nur, wenn der nächste ohnehin bald fällig ist (WUNSCH.raidSoon), nicht vor dem frühesten
+   * Darf sich jemand einen Raid wünschen? Der Wunsch holt den nächsten Raid nur nach vorn (updateCrew), er kommt nie
+   * zusätzlich: nur, wenn der nächste ohnehin bald fällig ist (WUNSCH.raidSoon), nicht vor dem frühesten
    * ersten Raid eines Streams und nicht kurz nach dem letzten.
    */
   raidWish() {
@@ -1714,34 +1728,38 @@ export class ZielPart {
     const W = WUNSCHBRUNNEN;
     const c = W.chatNach[Math.floor(R() * W.chatNach.length)];
     this.later(2.4, () => this.chat(c, viewerNameAt(Math.floor(R() * 9973))));
-    return fuelle(this.tvFresh(W.omi, R), tv.texte || {}, fmtNum(tv.n)).replace('{wunsch}', WUENSCHE[tv.wunsch.kind].kurz);
+    return fuelle(this.tvFresh(W.omi, R), tv.texte || {}, fmtNum(tv.n)).replace('{wunsch}', wunschTexte(tv.wunsch.kind, tv.wunsch.gast).kurz);
   }
 
   /**
    * Der offene Wunsch (aus der letzten Folge Wunschbrunnen) ist fällig: Er erfüllt sich wirklich im Spiel – ein Schauer
-   * zieht auf (updateWeather), König Knolli raidet (updateCrew), Geld regnet in die Kasse –, oder der Chat merkt, dass
-   * nichts kam. Nie während einer Folge, beim Laden oder im Funkloch: dann etwas später.
+   * zieht auf (updateWeather), König Knolli oder Scarbex raidet (updateCrew), Geld regnet in die Kasse –, oder der Chat
+   * merkt, dass nichts kam. Nie während einer Folge, beim Laden, im Funkloch oder beim Hausmeister von La Famila: dann
+   * etwas später.
    */
   wunschTick() {
     const w = this.wunschOffen;
     if (!w || this.t < w.at) return;
-    if (this.tv || this.charging || this.automat || this.funkloch > 0) {
+    if (this.tv || this.charging || this.automat || this.funkloch > 0 || this.gags.famila.laeuft) {
       w.at = this.t + 5;
       return;
     }
     this.wunschOffen = null;
     const R = w.rng;
     const pickR = (list) => list[Math.floor(R() * list.length)];
-    if (!w.ok) {
+    const W = this.weather;
+    const regnet = W.active || W.front > 0;
+    // (kam seit dem Wunsch schon der letzte Schauer dieser Stunde, regenFrei, bleibt es trocken: Der Chat merkt es)
+    if (!w.ok || (w.kind === 'regen' && !regnet && !this.regenFrei())) {
       this.chat(pickR(WUNSCH.nicht).replace('{ort}', w.ort), w.name);
       this.stats.wuensche = { ...(this.stats.wuensche || {}), nicht: ((this.stats.wuensche || {}).nicht || 0) + 1 };
       return;
     }
-    const kind = w.kind === 'raid' && !this.raidWish() ? 'geld' : w.kind;
-    const D = WUENSCHE[kind];
+    // (kommt inzwischen kein Raid mehr in Frage oder einer von jemand anderem, regnet es Geld)
+    const kind = w.kind === 'raid' && !(this.raidWish() && this.grosse.raider === w.gast) ? 'geld' : w.kind;
+    const D = wunschTexte(kind, w.gast);
     if (kind === 'regen') {
-      const W = this.weather;
-      if (!W.active && !(W.front > 0)) {
+      if (!regnet) {
         W.cool = 0;
         W.calm = Math.max(W.calm, 30);
       }
@@ -1868,7 +1886,7 @@ export class ZielPart {
     if (this.zwischen || this.over || !this.running || nv.opening || !nv.target || nv.stopping || this.halt) return;
     if (this.tv || this.charging || this.automat || this.funkloch > 0 || this.zwEtappe === nv.etappe) return;
     const A = this.auction;
-    // (nicht, solange ein Bieterduell oder BontanaBack läuft: Sein nächstes Gebot steht an, bidPlan, und ist nicht sein
+    // (nicht, solange ein Bieterduell oder ein Großbieter läuft: Sein nächstes Gebot steht an, bidPlan, und ist nicht sein
     // erstes. Entscheidung des Eigentümers 19.12.2026, G5: this.duel blockiert nur, solange das Duell läuft; ist es
     // entschieden, darf in derselben Runde wieder abgestimmt werden – this.duel bleibt bis zum Zuschlag gesetzt, und
     // bis dahin gab es nach einem Duell in der offenen Auktion keine Abstimmung mehr. R25-G5-Antwort-3)

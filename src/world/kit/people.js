@@ -616,6 +616,31 @@ const KINDS = {
   fan: { tints: [CLOTH[0], CLOTH[3], CLOTH[1], CLOTH[2], CLOTH[7]], poses: ['cheer', 'wave', 'film', 'signHallo', 'signDanke', 'signEhre', 'signLive'], p: { skin: SKIN[0], hair: { style: 'short', col: HAIR[0] }, pants: PANTS[3] } },
   fan2: { tints: [CLOTH[7], CLOTH[6], CLOTH[4], CLOTH[0]], poses: ['cheer', 'wave', 'film', 'signHallo', 'signDanke'], p: { skin: SKIN[2], hair: { style: 'pony', col: HAIR[0] }, pants: PANTS[1] } },
 };
+/** Schürze vorn über dem ovalen Rumpf, von unter der Hüfte bis zur Brust. */
+const schuerze = (farbe) => (b, P) => {
+  const s = P.s;
+  const { yB, yH, yT, yBr, R } = P.rumpf;
+  const sz = R.huefte[1] / R.huefte[0];
+  const prof = [[R.huefte[0] * 1.08, yB - 0.1 * s - yB], [R.huefte[0] * 1.07, yH - yB], [R.taille[0] * 1.07, yT - yB], [R.brust[0] * 1.06, yBr - yB]];
+  b.F.lathe(0, yB, 0, prof, farbe, { seg: 6, a0: -0.95, a1: 0.95, top: false, sz, ks: [0.9, 1, 1.02, 1] });
+};
+/**
+ * Der Hausmeister von La Famila (Wunsch des Eigentümers, 22.12.2026; world/xxl/lafamila.js): Blaumann, Schiebermütze und
+ * Schürze („Ich kenne Hausmeister … auch immer so eine Schürze“, youtu.be/pybrIitrUk8?t=4428). Eine freundliche
+ * Spielfigur, kein Abbild: Der echte ist eine Privatperson. Seine Arme bewegt die Welt (armGeometries).
+ */
+export const HAUSMEISTER = { tint: 0x2f6fc0, skin: SKIN[1], s: 1.08, statur: 1.12, schuerze: 0xd8c79c, grau: 0x9a9a96 };
+/** Buschige graue Brauen und ein Schnauzer, nur aus der Nähe. */
+const brauenUndBart = (farbe) => (b, P) => {
+  if (b.lod !== 0) return;
+  const q = P.hr / 0.26;
+  const auf = (d, fn) => facing(b, add(P.head, norm(d), P.hr * 0.97), norm(d), fn);
+  for (const sx of [-1, 1]) {
+    auf([sx * 0.35, 0.3, 0.9], () => b.xf([0, 0, 0], [0, 0, sx * -0.14], 1, () => b.F.rbox(0, -0.02 * q, 0.006 * q, 0.13 * q, 0.04 * q, 0.035 * q, 0.015 * q, farbe, { seg: 1 })));
+    auf([sx * 0.15, -0.2, 0.96], () => b.xf([0, 0, 0], [0, 0, sx * -0.3], 1, () => b.F.ball(0, 0, 0.004 * q, 0.05 * q, farbe, { ws: 6, hs: 4, sx: 1.35, sy: 0.55, sz: 0.6 })));
+  }
+};
+
 // Auf dem Weihnachtsmarkt (weihnachtsmarkt-plan.js): Gäste mit Bommelmütze und Schal, in der Haltung „tasse“ mit einem
 // Becher in der Hand, dazu wer hinter dem Tresen steht. Eigene Liste und eigene Art (kind 'advent', wie Walte), damit sie
 // außerhalb der Adventszeit niemand unter die Passanten mischt.
@@ -647,16 +672,7 @@ function makePerson(b, kind, poseName, o = {}) {
       bb.F.rbox(h[0], h[1] - 0.28, h[2], 0.12, 0.22, 0.26, 0.05, 0xb5523b, { seg: 1 });
     });
   }
-  if (K.p.apron) {
-    extras.push((bb, P) => {
-      // Schürze vorn über dem ovalen Rumpf, von unter der Hüfte bis zur Brust
-      const s = P.s;
-      const { yB, yH, yT, yBr, R } = P.rumpf;
-      const sz = R.huefte[1] / R.huefte[0];
-      const prof = [[R.huefte[0] * 1.08, yB - 0.1 * s - yB], [R.huefte[0] * 1.07, yH - yB], [R.taille[0] * 1.07, yT - yB], [R.brust[0] * 1.06, yBr - yB]];
-      bb.F.lathe(0, yB, 0, prof, PAL.frame, { seg: 6, a0: -0.95, a1: 0.95, top: false, sz, ks: [0.9, 1, 1.02, 1] });
-    });
-  }
+  if (K.p.apron) extras.push(schuerze(PAL.frame));
   if (K.p.schal) {
     // Schal um den Hals, ein Ende hängt vorn über die Brust
     extras.push((bb, P) => {
@@ -735,6 +751,19 @@ function figurDefs() {
       return { w: info.w, d: info.d, h: info.h, pose: 'film', person: 'walte', fleck: [0.8, 0.7] };
     },
   };
+  // Der Hausmeister von La Famila, ohne Arme und als eigene Art wie Walte: keine Zufallswahl mischt ihn unter die Leute
+  defs.hausmeister = {
+    kind: 'hausmeister', tints: [HAUSMEISTER.tint], far: true, fade: 0.9, low: 0.84,
+    make: (b) => {
+      const { s, statur, skin } = HAUSMEISTER;
+      const zubehoer = (bb, P) => {
+        schuerze(HAUSMEISTER.schuerze)(bb, P);
+        brauenUndBart(HAUSMEISTER.grau)(bb, P);
+      };
+      const info = fig(b, { s, statur, skin, hair: { style: 'bald', col: HAIR[3] }, pants: 0x2b4f86, shoe: SHOE[1], hat: flatCap(0x5f6670), hatH: 0.08, pose: 'stand', arms: false, extra: zubehoer });
+      return { w: info.w, d: info.d, h: info.h, pose: 'stand', person: 'hausmeister', fleck: [0.8, 0.7] };
+    },
+  };
   // Luftballon des Kindes: Ursprung wie die Figur (gleiche Lage), die Schnur beginnt in ihrer Hand
   for (const pose of ['stand', 'walk']) {
     defs['balloon_' + pose] = {
@@ -786,7 +815,7 @@ let armGeos = null;
  * Ein Arm des Grundkörpers (mensch.js, Erwachsener) hängt am Schultergelenk im Ursprung gestreckt nach unten (−y):
  * Ärmel (weiß, für die Instanzfarbe) und Fäustling. Kinder und Staturen skaliert die Instanz (armMass).
  */
-function armGeometries() {
+export function armGeometries() {
   if (armGeos) return armGeos;
   const M = masse();
   // weich wie die Figur, ohne Kontakt-AO (der Ursprung ist die Schulter, nicht der Boden)
@@ -798,7 +827,7 @@ function armGeometries() {
   return armGeos;
 }
 /** Schultergelenk (x, y) des stehenden Körpers ohne Arme (body:Art) und Maßstab k des Arms gegenüber armGeometries. */
-function armMass(p) {
+export function armMass(p) {
   const s = p.s ?? 1;
   const M = masse(s, p.statur ?? 1);
   const dip = NEU_POSES.stand.dip * s * M.schritt;

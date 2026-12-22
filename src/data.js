@@ -26,7 +26,7 @@ export const INSIDER_ORTE = {
   Kassel: { special: 'elsa', note: 'Elsa besuchen, das Spirit-Animal von SkylineTV LIVE.' },
   Dortmund: { special: 'bude', note: 'Zur richtigen Currywurstbude. Diesmal ganz sicher. Und Phoenix West liegt auch hier.' },
   Norderstedt: { special: 'malte', note: 'Walte abholen. Die Bahn fällt mal wieder aus.' },
-  Gifhorn: { special: 'gifhorn', note: 'Zum Supermarkt-Parkplatz. Historisch bedeutsam.' },
+  Gifhorn: { special: 'gifhorn', note: 'Zum überdachten Parkplatz von La Famila. Historisch bedeutsam.' },
   Siegen: { special: 'siegen', note: 'Wurde schon oft gespendet. Setzt sich fast nie durch.' },
   Eisenach: { note: 'Zur Wartburg: Dort gibt es einen Automaten mit 0-Euro-Geldscheinen.' },
   Haunetal: { note: 'Zur Burg Hauneck, dem ersten Ziel, das 2022 wirklich erreicht wurde.' },
@@ -687,12 +687,23 @@ export const CHAT = {
   bontanaSelbst: ['Ich lege nach 😎', 'Gute Fahrt, Mini Adam! 💸', 'Das Ziel gefällt mir', 'Da fahren wir hin 😎'],
   bontanaKonter: ['Der traut sich was!', 'Einfach dagegenhalten 😂', 'Mutig!', '+10 € gegen Bontana lol',
     'David gegen Goliath', 'Nicht aufgeben!', 'Ehrenmann, hält dagegen'],
-  // sein Schlusswort beim letzten Gebot, je Auftritt des Streams eins (BONTANA.max = 2)
+  // sein Schlusswort beim letzten Gebot
   bontanaSchluss: ['Mein letztes Gebot. Gute Fahrt, Mini Adam! 😎', 'So, und jetzt ab dahin 💸'],
   bontanaEnde: ['BONTANA ESKALIERT 🔥🔥🔥', 'Gekauft. Das Ziel gehört ihm.', 'Das war’s, Partypeople 😂', 'Legendär',
     'Danke BontanaBack! 💸', 'Ich hab Gänsehaut', 'Das Navi braucht jetzt eine Pause',
     // (keindonnerstag: Donnerstags stimmt der Satz nicht – Code-Audit 11 R40-C3, 20.12.2026)
     '[keindonnerstag] Und das ist nicht mal Donnerstag 😂'],
+  // Scarbex, der zweite Großbieter (der Eigentümer, 22.12.2026; wer dran ist: game/grosse.js), mit denselben Töpfen wie
+  // BontanaBack. Er fuhr mit Adam zwei Radtouren (Laufbandrad 2025, Liegerad 2026): Darum klingt bei ihm alles nach Rad
+  scarbex: ['SCARBEX TRITT REIN 🚲🔥', 'Scarbex ist da!!', 'Klingeling, Platz da! 🔔', 'Ist das die Reisekasse der Radtour?! 💸',
+    'Der schaltet ja nur hoch 😳', 'Das Navi braucht Stützräder 😂', 'Bergauf ist er am schnellsten 📈', 'Mini Adam, festhalten!',
+    'Und das ganz ohne Rückenwind 💨', 'Kann den mal jemand bremsen? 😂'],
+  scarbexSelbst: ['Ich schalte mal einen Gang hoch 🚲', 'Die Etappe geht auf mich 😎', 'Gute Fahrt, Mini Adam! 🚲', 'Da rollen wir hin 🚲'],
+  scarbexKonter: ['Da hängt sich jemand in den Windschatten 💨', 'Ausreißversuch! 🚴', 'Nicht abreißen lassen!', 'Kleinster Gang, aber tapfer 😂',
+    'Gegenwind für Scarbex! 🌬️', 'Noch nicht abgehängt, stark'],
+  scarbexSchluss: ['Etappenziel gekauft. Gute Fahrt, Mini Adam! 🚲', 'So, und jetzt rollen lassen 😎'],
+  scarbexEnde: ['ETAPPENSIEG FÜR SCARBEX 🏆🚲', 'Was für ein Schlusssprint 🏁', 'Dem Rest ist die Puste ausgegangen 😂', 'Danke Scarbex! 🚲',
+    'Das Navi hat jetzt Muskelkater 😂', 'Das Ziel gehört ihm. Samt Klingel 🔔', 'Gelbes Trikot für Scarbex! 💛'],
   // Zufriedenheit des Chats (Reise, satisfaction.js): zufrieden klingt er flott, unzufrieden ruft er nach Tempo – nie
   // gemein. (Was vom Tempo dieses Augenblicks schwärmt, kommt nur in Fahrt, faehrt: „Wir kommen unterwegs nicht mehr zum
   // Halten“ stand auch an der Ladesäule und am Brunnen im Chat. Was Ziele zählt, erst ab dem zweiten; 22.12.2026)
@@ -806,7 +817,7 @@ export const CHAT = {
     'Folge des Jahres 🏆', 'Was für ein Brunnen ❤', 'Mehr BrunnenTV!!!', 'Der Brunnen hat sich gefreut 💦',
     'Herr Schönnbrun 👏👏👏', 'Ich bin gerührt 🥹⛲', 'Hallo Mama, guck mal, BrunnenTV! 👋', 'Brunnen des Tages ⛲'],
   elsaKassel: ['ELSA!!! ❤🐟', 'Elsa ❤', 'Kassel ist Elsa-Stadt 👑🐟', 'Grüß Elsa von uns!'],
-  gifhornOrt: ['Gifhorn! Historisch bedeutsam 😂', 'Polizei Gifhorn grüßt bestimmt gleich 👮', 'Wo ist der Supermarkt-Parkplatz?'],
+  gifhornOrt: ['Gifhorn! Historisch bedeutsam 😂', 'Polizei Gifhorn grüßt bestimmt gleich 👮', 'Da ist La Famila! „Überdachter Parkplatz“ 🛒'],
   crash: ['Rezeption!', 'Uff 🙈', 'Polizei Gifhorn ist informiert 🚓', 'Hat das die Polizei Gifhorn gesehen? 🚓', 'Blechschaden!',
     'Zum Glück hat das niemand im Stream gesehen 😂', 'Eskalation! 😂', 'Spielstopp! 🛑'],
   // frontal in den Gegenverkehr (Game.onCrash, ev.headOn): Schreck und Werkstatt, nie Verletzungen
@@ -849,7 +860,7 @@ export const CHAT = {
     'Die Gewahrsamszelle kennt er ja schon von der Führung 2018 😂', 'Jetzt bitte kooperieren! „Ich habe kooperiert“, Gifhorn 2018',
     'Zu seiner eigenen Sicherheit ist der Stream jetzt vorbei 🚓', 'Ausgerechnet die Polizei Gifhorn 😱'],
   funkloch: ['F', 'F', 'F', 'Ton f', '/cam2', 'F', 'Bild weg?', 'F', 'Nur Notrufe, zwei Striche 📵',
-    'Lösch alle Frequenzen! 📡', 'Mehr SIM-Karten! 📶'],
+    'Lösch alle Frequenzen! 📡', 'Mehr SIM-Karten! 📶', 'War das wieder der Hausmeister von La Famila? 📡'],
   funklochBack: ['✔️', '✔️', '✔️ Bild ist wieder da', 'Da ist es wieder ✔️', 'IST DAS LIVE?? 🤨',
     'Funkloch vorbei. Tschüss, du Betrüger!', 'Und wir streamen wieder in Full HD! 🎶'],
   frog: ['🐸', '🐸🐸', 'Frosch!', '🐸 HDMI-Kabel?', 'Wackel mal am Kabel'],
@@ -1045,6 +1056,8 @@ export const VOICES = {
   sprachstudioM: { label: 'Sprachstudio', pitch: 0.95, rate: 0.95 },
   // die Stadtpolizei im Gespräch nach der Verhaftung (STADTPOLIZEI): ruhig und amtlich
   stadtpolizei: { label: 'Stadtpolizei', pitch: 0.78, rate: 0.92 },
+  // der Hausmeister von La Famila (data-lafamila.js): laut und in Fahrt
+  hausmeister: { label: 'Der Hausmeister von La Famila', pitch: 0.7, rate: 1.2 },
 };
 
 // ---------------------------------------------------------------------------
@@ -1534,14 +1547,15 @@ export const DURCHSAGEN = [
   { voice: 'kevin', text: 'Linke Spur frei, Chat dabei, Mini Adam fährt wie ein Profi!', when: 'links ab' },
   // … und die Memes aus Wiki, Medien und Podcast (data-memes.js): Rollstuhl-Holger wartet in Hamburg (der Witz ist das
   // Warten, nie der Rollstuhl), Kanzler Adams erstes Gesetz und die Entschuldigungspflicht (Podcast, ohne Parteien),
-  // lustige Namen über den Lautsprecher des Supermarkts in Gifhorn (Podcast)
+  // lustige Namen über den Lautsprecher von La Famila in Gifhorn (Podcast; zwei weitere ruft der Markt selbst aus,
+  // data-lafamila.js)
   { voice: 'kassandra', text: 'Achtung, Achtung. Rollstuhl-Holger wartet immer noch in Hamburg. Bitte abholen!' },
   { voice: 'kassandra', text: 'Mitteilung: Rollstuhl-Holger wartet seit dem Miniatur Wunderland. Er hat Geduld.' },
   { voice: 'weronika', text: 'Mini Adam, du bist ja in Hamburg! Holst du endlich Rollstuhl-Holger ab? Er wartet schon so lange.', when: 'hamburg' },
   { voice: 'william', text: 'Erstes Gesetz von Kanzler Adam: Ab sofort wird unterwegs nur noch in Vier K gestreamt!' },
   { voice: 'kassandra', text: 'Zweites Gesetz von Kanzler Adam: Wer etwas Falsches schreibt, muss sich entschuldigen. Höflich.' },
-  { voice: 'kassandra', text: 'Aus dem Supermarkt in Gifhorn: Herr Lade Säule, bitte zur Kasse drei. Herr Lade Säule, bitte.', when: 'gifhorn ort' },
-  { voice: 'kassandra', text: 'Aus dem Supermarkt in Gifhorn: Frau Anna Nas wird an der Information erwartet.', when: 'gifhorn ort' },
+  { voice: 'kassandra', text: 'Durchsage bei La Famila: Herr Lade Säule, bitte zur Kasse drei. Herr Lade Säule, bitte.', when: 'gifhorn ort' },
+  { voice: 'kassandra', text: 'Durchsage bei La Famila: Frau Anna Nas wird an der Information erwartet.', when: 'gifhorn ort' },
   { voice: 'karla', text: 'Grüße nach Fulda! Der Glühwein steht bereit, und das Ordnungsamt hat heute frei.', when: 'fulda' },
   { voice: 'kevin', text: 'Trier im Navi! Schnell, schnell, bevor jemand überbietet!', when: 'trier' },
   // … und echte Durchsagen aus dem Stream: die der Eigentümer kennt (28.11.2026) und die häufigen aus dem Wiki
@@ -1685,9 +1699,9 @@ export const BOARD = {
   blitzer: 'Hinweis: Tempolimit. Stationärer Blitzer voraus.',
   shoulder: 'Hinweis: Der Standstreifen ist keine Fahrspur.',
   // beim Funkloch der Reihe nach (Game.funklochN): Leipzig 2018 und die 15 SIM-Karten eines Streams 2026, der Titel
-  // seiner Biografie aus dem Podcast
+  // seiner Biografie aus dem Podcast, und einer, der wirklich alle Frequenzen löschen lassen wollte (data-lafamila.js)
   funkloch: ['Verbindung schwach. Mobilfunk wird neu gebündelt.', 'Verbindung schwach. Alle fünfzehn SIM-Karten werden neu gebündelt.',
-    'Funkloch. Dreizehn SIM-Karten waren nicht genug.'],
+    'Funkloch. Dreizehn SIM-Karten waren nicht genug.', 'Funkloch. Der Hausmeister von La Famila war es diesmal nicht.'],
   reverse: 'Rückwärtsgang eingelegt.',
   reverseEnd: 'Weiter zurück geht es hier nicht. Bitte wieder vorwärts fahren.',
 };
@@ -1938,10 +1952,13 @@ export const SPEICHER_ERKLAERUNG = {
 /**
  * Die Leute des Streams (nur auf der Reise; ausgedachte Namen, immer freundlich, keine Zitate echter Menschen, game.js
  * updateCrew). Minuten, wo nicht anders gesagt.
- * - König Knolli raidet: zuerst nach raid.first, dann alle raid.every Minuten, mit raid.n (zufällig dazwischen) Leuten –
- *   er bringt mindestens das Zehnfache des Streams mit (Besitzer, 17.12.2026) –, die mit raid.fade Sekunden
- *   Zeitkonstante wieder gehen; Nora sagt es an, er grüßt, seine Leute
- *   schreiben. Danach jubelt er alle knolli Minuten mit cheer Euro oder spendet gift Euro.
+ * - König Knolli und Scarbex raiden im Wechsel (wer dran ist: game/grosse.js): zuerst nach raid.first, dann alle
+ *   raid.every Minuten, mit raid.n (zufällig dazwischen) Leuten – König Knolli bringt mindestens das Zehnfache des Streams
+ *   mit (Besitzer, 17.12.2026), Scarbex ebenso –, die mit raid.fade Sekunden Zeitkonstante wieder gehen; Nora sagt es an,
+ *   er grüßt, seine Leute schreiben. Danach jubelt er alle knolliEvery Minuten mit cheer Euro oder spendet gift Euro.
+ *   (Scarbex: Wunsch des Eigentümers vom 22.12.2026, „Er soll wie König Knolli oder BontanaBack agieren können“. Bis dahin
+ *   raidete König Knolli allein, alle 30 bis 45 Minuten. Mit zweien im alten Takt käme jeder nur in jedem zweiten Stream;
+ *   im neuen kommen in 40 Minuten beide. Gemessen mit 36 Streams zu einer Stunde: 2,8 statt 2,0 Raids, 1 bis 2 % mehr Geld)
  * - Die Mods (Abzeichen MOD) schreiben alle modEvery Minuten eine kurze freundliche Zeile.
  * - Wils oder DomZe erinnern alle discordEvery Minuten an den Discord.
  * - Nach jedem Funkloch meldet einer von back nach backAfter Sekunden (nach Nora), dass der Stream wieder läuft.
@@ -1956,7 +1973,8 @@ export const SPEICHER_ERKLAERUNG = {
  */
 export const CREW = {
   knolli: 'König Knolli',
-  raid: { first: [6, 14], every: [30, 45], n: [20000, 50000], fade: 480 },
+  scarbex: 'Scarbex',
+  raid: { first: [6, 14], every: [18, 28], n: [20000, 50000], fade: 480 },
   knolliEvery: [6, 11], cheer: [1, 5], gift: [2, 10],
   mods: ['Wils', 'Walte', 'AchPünktchen', 'Delta34st', 'Eismann077', 'Cptbalu1991', 'Kieskauer', 'Muyinnchen'],
   modEvery: [2.5, 5],
@@ -1972,8 +1990,14 @@ export const CREW_LINES = {
   raider: ['KNOLLI RAID 👑', 'Hallo zusammen! 👋', 'Wo fahren wir hin? 😄', 'Grüße vom Knolli-Stream', 'Schönes Auto!',
     'Ich bleib noch ein bisschen 👀', 'Knolli hat uns hergebracht 👑', 'Was kostet ein Navi-Ziel hier?'],
   knolliJubel: ['Weiter so, Mini Adam! 👑', 'Ich schau immer noch zu 👑', 'Starke Fahrt!', 'Grüße an den Chat 👑'],
-  cheer: '{name} jubelt mit {betrag}! 👑',
   danke: ['Danke, König Knolli! 👑', 'Der König hat gesprochen 👑', 'Knolli ❤'],
+  // Scarbex: Seine Leute kommen von der Radtour – auf dem Laufbandrad steht man, darum freut sich einer aufs Sitzen
+  scarbexHallo: ['Hallo Mini Adam! Wir rollen mal bei dir vorbei 🚲', 'Klingeling! Grüße von der Radtour 🔔🚲', 'Gute Fahrt euch allen! Ihr habt ja sogar ein Dach 😄🚲'],
+  scarbexLeute: ['SCARBEX RAID 🚲', 'Moin zusammen! 👋', 'Welcher Brunnen ist als Nächstes dran? ⛲', 'Grüße aus dem Scarbex-Chat 🚲',
+    'Endlich mal sitzen beim Fahren 😂', 'Scarbex hat uns hergeklingelt 🔔', 'Ich stell nur schnell mein Rad ab 🚲', 'Ein Lenkrad! Wie modern 😄'],
+  scarbexJubel: ['Kräftig in die Pedale, Mini Adam! 🚲', 'Ich roll immer noch mit 🚲', 'Starke Etappe! 🚲', 'Grüße an den Chat 🚲'],
+  scarbexDanke: ['Danke, Scarbex! 🚲', 'Scarbex hat geklingelt, die Kasse auch 🔔', 'Scarbex ❤'],
+  cheer: '{name} jubelt mit {betrag}! {zeichen}',
   mod: ['Bitte nett bleiben im Chat ❤', 'Willkommen an alle Neuen! 👋', 'Schön, dass ihr da seid!',
     'Wer neu ist: Navi-Gebote gibt es ab 10 €', 'Alle Links findet ihr im Panel unter dem Stream',
     'Gute Stimmung hier heute 😊', 'Grüße an alle Zuschauer!', 'Denkt an eine Pause und ein Glas Wasser 💧'],
@@ -1997,7 +2021,7 @@ export const ABSPANN_REISE = [
   ['Musik', 'Elti und IceBonbon'],
   ['Geek im Hintergrund', 'Arno Nühm'],
   ['Discord', 'Wils und DomZe'],
-  ['Raid-Kommando', 'König Knolli'],
+  ['Raid-Kommando', 'König Knolli und Scarbex'],
   ['Moderation', 'Wils, Walte, AchPünktchen, Delta34st, Eismann077, Cptbalu1991, Kieskauer und Muyinnchen', 'wide'],
   // aus Podcast und Presse (data-memes.js): der Titel seiner Biografie und der Sieg im Container 2024
   ['Biografie', '»13 SIM-Karten waren nicht genug«', 'wide'],

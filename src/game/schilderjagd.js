@@ -126,8 +126,8 @@ export class Schilderjagd {
   }
 
   // --- Der Chat ------------------------------------------------------------------------------------------------------
-  /** Einmal je Bild (StreamGags.update). */
-  update() {
+  /** Einmal je Bild (StreamGags.update). reden: Der Chat hat gerade nichts Wichtigeres (gags.js); gefunden wird auch sonst. */
+  update(reden = true) {
     const g = this.g;
     const sec = this.abschnitt();
     if (!sec) {
@@ -138,7 +138,7 @@ export class Schilderjagd {
       const alle = this.stellen(sec);
       this.fahrt = alle && { sec, alle, gerufen: null };
     }
-    if (!this.fahrt || this.still) return;
+    if (!this.fahrt || this.still || !reden) return;
     if (g.t >= this.tippAb) this.tipp();
     const st = this.fahrt.gerufen ? null : this.naechstes();
     if (!st || g.t < Math.max(JAGD.erst, st.wert === 3 ? this.frei - JAGD.pause + JAGD.fundort : this.frei)) return;
