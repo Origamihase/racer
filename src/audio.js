@@ -1,6 +1,12 @@
 // Alle Geräusche werden mit der Web-Audio-API erzeugt (keine Audiodateien):
-// E-Motor-Surren, Abrollgeräusch, Fahrtwind, Regen, Wischer-Motor, Blinker, Hupe,
+// E-Motor-Surren, Abrollgeräusch, Fahrtwind, Regen, Wischer-Motor, Hupe,
 // Martinshorn, Spenden-Pling, OMI-Gong, Crash und kleine Jingles. Einzige Ausnahme: der Wololo-Clip (WOLOLO).
+//
+// Wie laut etwas klingt, sagt vol nicht: Von einem schmal gefilterten Rauschen (noiseBurst) lässt der Filter nur einen
+// kleinen Teil durch (bei 620 Hz und q 5 etwa ein Zwanzigstel), und schon nach einem Achtel seiner Dauer ist es auf ein
+// Drittel gefallen. Darum waren bis zum 22.12.2026 (Code-Audit 11, Runde 63) das Rubbeln des Wischers, das Lachen vom
+// Band, die Fugen der Fahrbahn, das ABS und das Klappern des beschädigten Wagens im Fahrgeräusch nicht zu hören. Jedes
+// Geräusch steht in tools/lib/hoerprobe.mjs mit den Lagen, in denen man es hören muss; die Klick-Probe misst das nach.
 import { clamp } from './util.js';
 import { zufall } from './zufall.js';
 
@@ -243,7 +249,7 @@ export class Audio {
     this.absT = (this.absT || 0) - dt;
     if (!paused && abs > 0 && this.absT <= 0) {
       this.absT = 1 / 14;
-      this.noiseBurst(0.03, 0.035 * abs * cab * duck, { type: 'bandpass', freq: 170 + OPTIK.random() * 40, q: 1.2 });
+      this.noiseBurst(0.05, 0.28 * abs * cab * duck, { type: 'bandpass', freq: 330 + OPTIK.random() * 60, q: 1.2 });
     }
     this.musikTakt(t, paused);
   }
@@ -356,7 +362,7 @@ export class Audio {
   /** Ein Rad über eine Fuge (game/fahrbahn.js): ein dumpfes Klack, power 0 … 1. */
   thump(power) {
     if (!this.ready || power <= 0) return;
-    this.noiseBurst(0.05 + 0.04 * power, 0.05 + 0.12 * power, { type: 'lowpass', freq: 150 + 120 * power, q: 1 });
+    this.noiseBurst(0.07 + 0.05 * power, 0.12 + 0.42 * power, { type: 'lowpass', freq: 300 + 250 * power, q: 1 });
   }
 
   // --- Einmal-Geräusche ------------------------------------------------
@@ -412,8 +418,8 @@ export class Audio {
 
   /** Ein Stift am Glücksrad schnellt am Zeiger vorbei (memes.js radDreht): ein kurzes, trockenes Klack. */
   radKlack() {
-    this.noiseBurst(0.018, 0.075, { type: 'bandpass', freq: 2600, q: 2.4 });
-    this.tone(820, 0.022, 'triangle', 0.028);
+    this.noiseBurst(0.025, 0.19, { type: 'bandpass', freq: 2600, q: 2.4 });
+    this.tone(820, 0.03, 'triangle', 0.06);
   }
 
   nomiChime() {
@@ -503,8 +509,8 @@ export class Audio {
     if (this.rattleT > 0) return;
     this.rattleT = (0.09 + OPTIK.random() * 0.5) / (0.4 + level * 0.45) / Math.min(1.5, 0.5 + speed / 40);
     const f = 900 + OPTIK.random() * 1600;
-    this.noiseBurst(0.035, 0.012 + level * 0.008, { type: 'bandpass', freq: f, q: 5 });
-    if (level >= 2 && OPTIK.random() < 0.3) this.tone(380 + OPTIK.random() * 300, 0.03, 'triangle', 0.01 + level * 0.004);
+    this.noiseBurst(0.04, 0.015 + level * 0.03, { type: 'bandpass', freq: f, q: 5 });
+    if (level >= 2 && OPTIK.random() < 0.3) this.tone(380 + OPTIK.random() * 300, 0.03, 'triangle', 0.012 + level * 0.005);
   }
 
   scrape() {
@@ -515,9 +521,11 @@ export class Audio {
     this.noiseBurst(0.5, 0.18, { type: 'bandpass', freq: 400, slideTo: 2500, q: 1.5 });
   }
 
+  /** Die stehenden Wischer rucken: Der Motor stößt an, das Gummi klebt. */
   wiperTwitch() {
-    this.tone(75, 0.12, 'sawtooth', 0.05);
-    this.noiseBurst(0.08, 0.03, { type: 'bandpass', freq: 900, q: 4 });
+    this.tone(75, 0.14, 'sawtooth', 0.06);
+    this.tone(300, 0.12, 'triangle', 0.045, 0, 210);
+    this.noiseBurst(0.09, 0.27, { type: 'bandpass', freq: 900, q: 3 });
   }
 
   wiperSweep() {
@@ -527,20 +535,21 @@ export class Audio {
 
   /** Der Wischermotor zieht an und verhungert (Beginn eines Versuchs, der hängen bleibt). */
   wiperStrain() {
-    this.tone(72, 0.34, 'sawtooth', 0.045, 0, 128);
-    this.tone(290, 0.3, 'triangle', 0.012, 0.02, 520);
+    this.tone(72, 0.34, 'sawtooth', 0.07, 0, 128);
+    this.tone(290, 0.32, 'triangle', 0.03, 0.02, 520);
   }
 
   /** Das Gummi rubbelt über die Scheibe: n ganz kurze Stöße (when = Verzögerung in s). */
   wiperStutter(n = 4, when = 0) {
     for (let i = 0; i < n; i++) {
-      this.noiseBurst(0.028, 0.034, { type: 'bandpass', freq: 620 + 90 * i, q: 5, when: when + i * 0.042 });
+      this.noiseBurst(0.04, 0.4, { type: 'bandpass', freq: 620 + 90 * i, q: 3, when: when + i * 0.045 });
     }
   }
 
   /** Der Motor gibt auf: kurzes, absinkendes Brummen. */
   wiperGiveUp() {
-    this.tone(96, 0.28, 'sawtooth', 0.03, 0, 52);
+    this.tone(96, 0.3, 'sawtooth', 0.045, 0, 52);
+    this.tone(384, 0.28, 'triangle', 0.03, 0, 208);
   }
 
   /** Der Wischer fällt auf den Anschlag der Parkstellung zurück. */
@@ -622,10 +631,6 @@ export class Audio {
     w = this.ctx.createPeriodicWave(re, im);
     this.hornWaves.set(f, w);
     return w;
-  }
-
-  blinker() {
-    this.tone(2400, 0.02, 'square', 0.03);
   }
 
   flash() {
@@ -923,14 +928,14 @@ export class Audio {
    */
   sitcomLaugh() {
     if (!this.ready) return;
-    this.noiseBurst(1.6, 0.03, { type: 'bandpass', freq: 650, q: 1.2 });
+    this.noiseBurst(1.6, 0.08, { type: 'bandpass', freq: 650, q: 1.2 });
     for (let v = 0; v < 5; v++) {
       const f = 520 + v * 170 + OPTIK.random() * 80;
       const off = v * 0.045 + OPTIK.random() * 0.05;
       const n = 6 + Math.floor(OPTIK.random() * 3);
       for (let i = 0; i < n; i++) {
         const fall = 1 - i / (n + 2);
-        this.noiseBurst(0.11, 0.05 * fall, { type: 'bandpass', freq: f * (1 + 0.06 * Math.sin(i)), q: 5, when: off + i * (0.16 + v * 0.01) });
+        this.noiseBurst(0.13, 0.16 * fall, { type: 'bandpass', freq: f * (1 + 0.06 * Math.sin(i)), q: 5, when: off + i * (0.16 + v * 0.01) });
       }
     }
   }

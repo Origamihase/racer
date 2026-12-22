@@ -10,6 +10,7 @@
 //    nichts aus der Folge klingt danach weiter; und wo eine Folge endet (this.tv = null), endet auch ihre Musik.
 // node tools/musik-test.mjs
 import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { KEINE_GERAEUSCHE } from './lib/hoerprobe.mjs';
 
 let fails = 0;
 let checks = 0;
@@ -164,13 +165,11 @@ const lauf = (au, bis, paused, bild = BILD) => {
 };
 
 // --- 1. Wächter: alle Geräusche der Klasse Audio ---------------------------------------------------------------------
-/** keine Geräusche (Regler, Bausteine, die Musik selbst) – und Wololo, ein <audio>-Element (wololo-test) */
-const KEINE = new Set(['constructor', 'suspend', 'resume', 'init', 'aufbauen', 'level', 'setEnabled', 'update', 'env', 'hornWave', 'clipGeraet', 'unlockClip', 'wololo', 'duckFor', 'stopMusik', 'musik', 'musikTon', 'musikRauschen', 'musikLegen', 'musikTakt', 'musikAus']);
 /** was ein Geräusch zum Aufruf braucht */
 const ARGS = { tick: [2000, 0.02], clip: [3], crash: ['front', 10], squeal: [1], rattle: [2, 20, BILD], thump: [1], tone: [440, 0.5], noiseBurst: [0.5, 0.1], beep: [2000, 0.1, 0.05], gear: ['R'], wiperStutter: [4] };
 const T = 100;
 {
-  const namen = Object.getOwnPropertyNames(Audio.prototype).filter((k) => !KEINE.has(k) && typeof Audio.prototype[k] === 'function');
+  const namen = Object.getOwnPropertyNames(Audio.prototype).filter((k) => !KEINE_GERAEUSCHE.has(k) && typeof Audio.prototype[k] === 'function');
   const lang = [];
   let laengstes = { m: '', s: 0 };
   for (const m of namen) {
@@ -183,7 +182,7 @@ const T = 100;
       try {
         au[m](...(ARGS[m] || []));
       } catch (e) {
-        ok(false, `Audio.${m}(${(ARGS[m] || []).join(', ')}): ${e.message} – ein Geräusch? Sonst in KEINE eintragen`);
+        ok(false, `Audio.${m}(${(ARGS[m] || []).join(', ')}): ${e.message} – ein Geräusch? Sonst in KEINE_GERAEUSCHE eintragen (lib/hoerprobe.mjs)`);
         break;
       }
       lauf(au, T + P, false);

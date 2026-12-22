@@ -8,6 +8,7 @@
 // Antippen der Karte an.
 //
 //   Titel        jedes Menü und Untermenü; die Karte an 30 Stellen antippen, ziehen, zoomen, Tasten
+//   Hörprobe     jedes Geräusch ist in seiner Lage über Motor, Wind und Regen zu hören (lib/hoerprobe.mjs)
 //   Geld         mit Guthaben im Shop jedes Teil kaufen; besuchte Orte auf der Karte wählen und dort den Stream starten
 //   Fahrt        „Losfahren“ geklickt, jede belegte Taste gedrückt, Pause mit Esc, dort jedes Menü, „Weiter“
 //   Abspann      „Stream beenden“ in der Pause, im Abspann jedes Menü, „Neu starten“, dann über die Pause zum Titel
@@ -22,6 +23,7 @@ import { chromium } from 'playwright';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { zeigtFehler } from './lib/konsole.mjs';
+import { hoerProbe } from './lib/hoerprobe.mjs';
 
 // --docs <Ordner>: ein anderes gebautes Spiel prüfen (etwa den Stand vor einer Korrektur, siehe tools/PRUEFEN.md)
 const da = process.argv.indexOf('--docs');
@@ -615,6 +617,13 @@ try {
   if (!ab) await durchsuche();
   if (!ab) for (const m of ['shop', 'karte', 'album', 'controls', 'settings', 'about']) pruefe(menues.has(m), `Untermenü ${m} aus dem Titel nicht erreicht`);
   zeit('Titel: jedes Menü und Untermenü, Karte angetippt');
+
+  // ---------- Hörprobe ----------
+  if (!ab) {
+    schritt = 'Hörprobe';
+    fehler.push(...(await hoerProbe(page)));
+    zeit('Hörprobe: jedes Geräusch ist in seiner Lage zu hören');
+  }
 
   // ---------- Geld und Startort ----------
   if (!ab) {
