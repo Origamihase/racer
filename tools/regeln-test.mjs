@@ -55,6 +55,11 @@ const REGELN = [
     muster: /Infarkt|Schlaganfall|Krematorium|Beerdigung|\bSarg\b|\bgestorben|\bverstorben|\bLeiche|Todesfall|Friedhof|Notarzt|Intensivstation|\bRIP\b/i,
   },
   {
+    name: 'Kein Rest eines geschmacklosen Witzes',
+    warum: 'Zweites Lesen der Transkripte, 22.12.: Die Durchsage „Achtung, Achtung, ich bin ein Kind!“ in Mainz war ein Hörfehler im Archiv, das Original ein geschmackloser Witz eines Zuschauers',
+    muster: /\bich bin ein Kind\b/i,
+  },
+  {
     name: 'Kein Satz mit traurigem Doppelsinn',
     warum: 'Tribut-Ton: Harmlos gemeinte Sätze lesen sich seit Oktober 2026 anders – „soll im Spieleparadies abgeholt werden“, „geht nicht in das Licht“, die Mama, die nicht mehr am Bahnhof wartet (Durchsicht der Ortstexte, 22.12.)',
     muster: /\b(?:ins|ans|in das) Licht\b|Adam[^.!?]*\bim \S*paradies|paradies[^.!?]*\babgeholt|(?:Mama|Mutter)[^.!?]*\bwartet\b[^.!?]*\b(?:nicht|umsonst|vergeblich)\b|\bKörper liegt\b|Adam[^!?]*\b(?:kippt um|(?:bricht|klappt|sackt) zusammen)\b|Adam.*[🧟🪦💀]|\bim Himmel\b|\bvon oben zu\b|\bletzte (?:Reise|Ruhe)\b/iu,
@@ -175,7 +180,7 @@ const HEUTE_TRAURIG = [
   '[lange] Fühlt sich an wie „der längste Winter meines Lebens“. Sagt Adam alle zwei Stunden 🥶',
   '[studio] Das Sprachstudio übt schon. Adam macht weiter, „bis KI mich komplett ersetzt“ 🤖',
 ];
-const BEISPIELE = ['Malte grüßt', 'NOMI sagt', 'das Plüschtier', 'Frau Leber sagt', 'der Zukunftsadam', 'Herzinfarkt-TV', DOPPELSINN, ABSCHIED, HEUTE_TRAURIG, 'Herr Maaßen', 'bei eBay', 'Turbo-Tina sagt', 'Dagegen zahlen', 'Größte Spende', 'Hallo undefined!', ['Raid von Zarbex', 'ZABEX IST DA', 'Knossis Raid', 'MontanaBlack bietet']];
+const BEISPIELE = ['Malte grüßt', 'NOMI sagt', 'das Plüschtier', 'Frau Leber sagt', 'der Zukunftsadam', 'Herzinfarkt-TV', 'Achtung, Achtung, ich bin ein Kind! Grüße nach Mainz!', DOPPELSINN, ABSCHIED, HEUTE_TRAURIG, 'Herr Maaßen', 'bei eBay', 'Turbo-Tina sagt', 'Dagegen zahlen', 'Größte Spende', 'Hallo undefined!', ['Raid von Zarbex', 'ZABEX IST DA', 'Knossis Raid', 'MontanaBlack bietet']];
 REGELN.forEach((r, i) => {
   for (const text of [].concat(BEISPIELE[i])) ok(r.muster.test(text) && !(r.ausser && r.ausser({ text })), `Regel „${r.name}“ erkennt ihr eigenes Beispiel nicht: ${text}`);
 });

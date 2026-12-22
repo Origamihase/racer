@@ -1155,7 +1155,7 @@ export const ORT_DURCHSAGEN = {
   ],
   Mainz: [
     { voice: 'kassandra', text: 'Achtung, Achtung. In Mainz manipuliert jemand die Glotze. Ich wiederhole, die Glotze.' },
-    { voice: 'kevin', text: 'Achtung, Achtung, ich bin ein Kind! Ich wiederhole! Ein Kind! Grüße nach Mainz!' },
+    { voice: 'kevin', text: 'Ich bin hier, du bist hier, Schnabeltier! Viele Grüße aus Mainz!', when: 'drin' },
     { voice: 'karla', text: 'Adams Lieblingsladen in Mainz heißt Holz. Dort ist alles aus Holz.' },
     { voice: 'william', text: 'Falsche Bude, Mainz! Falsche Bude! Alle wieder aussteigen!' },
   ],
