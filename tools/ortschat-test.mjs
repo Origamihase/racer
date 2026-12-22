@@ -4,12 +4,14 @@
 // und jedes Land gibt es auf der Karte, jedes Stichwort in FACTS); im Stream kommen die Zeilen eines Orts nur, wenn der
 // Wagen durch ihn fährt oder er das Navi-Ziel ist (drin nur im Ort, unterwegs nur auf dem Weg dorthin), die eines Lands
 // nur dort oder auf dem Weg dorthin, jede höchstens einmal, mit Pausen dazwischen; und der Zufall des Chats verschiebt
-// nichts am übrigen Stream (mit und ohne Ortsgedächtnis dieselben Ziele, Durchsagen und Folgen).
+// nichts am übrigen Stream (mit und ohne Ortsgedächtnis dieselben Ziele, Durchsagen und Folgen). Die Uhr der Prüfstände
+// steht im November: An einem Weihnachtsmarkt kommen auch dessen Zeilen (data-weihnachtsmarkt.js, weihnachtsmarkt-test).
 //   node tools/ortschat-test.mjs
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { CHAT } from '../src/data.js';
 import { CHAT_MEHR } from '../src/data-chat.js';
 import { ORT_CHAT, LAND_CHAT } from '../src/data-orte-chat.js';
+import { MARKT_ORTE, MARKT_CHAT, MARKT_CHAT_ALLE } from '../src/data-weihnachtsmarkt.js';
 import { places } from '../src/map/graph.js';
 import { FACTS, ORTSGEDAECHTNIS } from '../src/game/parts/ereignisse.js';
 import { untag } from '../src/game/parts/stream.js';
@@ -73,7 +75,8 @@ const summe = chatZeilen.length + ortZeilen.length + landZeilen.length;
 }
 
 // --- im Stream: am rechten Ort, jede einmal, mit Pausen ----------------------------------------------------------------
-const wer = new Map([...ortZeilen, ...landZeilen].map((z) => [untag(z.l), z]));
+const marktZeilen = [...Object.entries(MARKT_CHAT).flatMap(([key, ls]) => ls.map((l) => ({ art: 'markt', key, l }))), ...MARKT_CHAT_ALLE.map((l) => ({ art: 'markt', key: '', l }))];
+const wer = new Map([...ortZeilen, ...landZeilen, ...marktZeilen].map((z) => [untag(z.l), z]));
 const keyOf = (i) => (i >= 0 && places[i] ? places[i].key : '');
 function lauf(seed, mins, ort = -1, ausland = false) {
   const sim = makeStream({ driver: DRIVERS.mittel, seed, endless: true, ...(ort >= 0 ? { start: places[ort].node, place: ort } : {}) });
@@ -91,11 +94,12 @@ function lauf(seed, mins, ort = -1, ausland = false) {
   const echt = g.ortChat;
   const rec = [];
   g.ortChat = function () {
+    const markt = this.marktGesagt;
     const line = echt.call(this);
     if (line) {
       const sec = sim.trip.section;
       const ziel = this.navi.target && places[this.navi.target.place] ? this.navi.target.place : -1;
-      rec.push({ t: this.t, line, here: sec.kind === 'stadt' ? keyOf(sec.place) : '', ziel: keyOf(ziel), land: sim.trip.country, zielLand: ziel >= 0 ? places[ziel].cc : '' });
+      rec.push({ t: this.t, line, here: sec.kind === 'stadt' ? keyOf(sec.place) : '', ziel: keyOf(ziel), land: sim.trip.country, zielLand: ziel >= 0 ? places[ziel].cc : '', amMarkt: this.marktGesagt !== markt });
     }
     return line;
   };
@@ -132,7 +136,8 @@ function pruefe(seed, mins, ort, ausland) {
       else if (tg.includes('unterwegs')) ok(r.ziel === z.key && r.here !== z.key, `[unterwegs] ${z.key} nicht auf dem Weg: ${r.line}`);
       else ok(r.here === z.key || r.ziel === z.key, `${z.key} weder hier noch Ziel (hier ${r.here || '–'}, Ziel ${r.ziel}): ${r.line}`);
       if (r.here === z.key && ort < 0) drinN++;
-    } else {
+    } else if (z.art === 'markt') ok(z.key ? r.here === z.key : r.here in MARKT_ORTE, `Weihnachtsmarkt ${z.key} (in ${r.here || '–'}): ${r.line}`);
+    else {
       if (tg.includes('drin')) ok(r.land === z.key, `[drin] Land ${z.key} außerhalb (in ${r.land || 'DE'}): ${r.line}`);
       else ok(r.land === z.key || r.zielLand === z.key, `Land ${z.key} weder hier noch Ziel: ${r.line}`);
       if (ort >= 0 && r.land === z.key) land.hier++;
@@ -140,7 +145,8 @@ function pruefe(seed, mins, ort, ausland) {
     }
     ok(chat.filter((m) => m.text === r.line).length === 1, `nicht genau einmal im Chat: ${r.line}`);
   }
-  for (let i = 1; i < rec.length; i++) ok(rec[i].t - rec[i - 1].t >= ORTSGEDAECHTNIS.drin[0] - 0.1, `zwei Ortszeilen ${(rec[i].t - rec[i - 1].t).toFixed(1)} s nacheinander`);
+  // (nur die erste Zeile an einem Weihnachtsmarkt wartet auf keine Pause)
+  for (let i = 1; i < rec.length; i++) ok(rec[i].amMarkt || rec[i].t - rec[i - 1].t >= ORTSGEDAECHTNIS.drin[0] - 0.1, `zwei Ortszeilen ${(rec[i].t - rec[i - 1].t).toFixed(1)} s nacheinander`);
   // Mini Adam schreibt nicht in den Chat (Besitzer, 08.12.2026)
   ok(!chat.some((m) => m.name === 'Mini Adam' || m.badge === 'STREAMER'), 'Mini Adam schreibt in den Chat');
   if (seed === 3 && ort < 0) for (const r of rec.slice(0, 4)) console.log(`  ${Math.round(r.t)} s ${r.here ? 'in ' + r.here + ', ' : ''}Ziel ${r.ziel || '–'} → ${wer.get(r.line)?.key}: „${r.line}“`);

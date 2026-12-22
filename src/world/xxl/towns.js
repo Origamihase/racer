@@ -23,6 +23,7 @@ import { ladePreis } from '../../map/ladepreis.js';
 import { riverOfSec, riverAt } from '../../map/rivers.js';
 import { RIVER_KIT } from '../kit/river.js';
 import { TERM, terminalArt } from '../kit/terminalplan.js';
+import { marktOf } from '../../data-weihnachtsmarkt.js';
 
 let kit = null;
 /**
@@ -69,8 +70,9 @@ export function islandOf(sec) {
  * Karte, wie ihn die Ortstafel zeigt (die stellt der Schilderplan, signplan.js), und seinem Hauptbrunnen (goalKind)
  * auf der Insel des Straßenbaus bzw., wo die Fahrt beginnt, auf dem Platz rechts kurz vor dem Wagen.
  * budget (ms): Zeit je Aufruf für einen Plan in Raten; null, solange er noch nicht steht (K.planTown).
+ * markt: Weihnachtsmarktzeit (Towns.marktzeit), dann steht auf den Plätzen von data-weihnachtsmarkt.js einer; '': keiner.
  */
-export function townPlan(K, sec, budget = Infinity) {
+export function townPlan(K, sec, budget = Infinity, markt = '') {
   const p = places[sec.place];
   const island = islandOf(sec);
   const charge = chargeOf(sec);
@@ -101,6 +103,7 @@ export function townPlan(K, sec, budget = Infinity) {
     // Platz im Streifen bleibt frei
     ...(poles.length ? { poles } : {}),
     ...(river ? { river } : {}),
+    ...(markt ? { markt: marktOf(p, markt) } : {}),
   });
 }
 
@@ -203,6 +206,8 @@ export class Towns {
      * r0, r1, skew, d, it }], it = der Abschnitt im Abgleich); world.js mergeHoles verteilt sie mit den anderen.
      */
     this.holes = [];
+    /** Weihnachtsmarktzeit (data-weihnachtsmarkt.js marktzeit): main/fahrt.js stellt sie vor jeder Fahrt und im Titel. */
+    this.marktzeit = '';
   }
 
   /**
@@ -270,7 +275,7 @@ export class Towns {
    */
   lay(it, now) {
     const K = this.kit;
-    const plan = it.sec.kind === 'park' ? parkPlan(K, it.sec) : it.sec.kind === 'term' ? termPlan(K, it.sec) : townPlan(K, it.sec, now ? Infinity : PLAN_MS);
+    const plan = it.sec.kind === 'park' ? parkPlan(K, it.sec) : it.sec.kind === 'term' ? termPlan(K, it.sec) : townPlan(K, it.sec, now ? Infinity : PLAN_MS, this.marktzeit);
     if (!plan) return false;
     const group = this.kit.buildTown(plan, { lazy: true });
     // der Ort fährt starr im Rahmen seines Abschnitts mit (siehe update)

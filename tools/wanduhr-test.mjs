@@ -35,6 +35,7 @@ const WANDUHR = {
     [/: Date\.now\(\)\.toString\(36\);/, 'Kennung des Schreibers, wo es kein crypto gibt: kein Zeitmaß'],
   ],
   'main/tabs.js': [[/now = \(\) => Date\.now\(\)/, 'Zeitstempel, die ein anderer Tab liest (Beginn des Streams, Lebenszeichen)']],
+  'main/fahrt.js': [[/marktzeit\(title \? Date\.now\(\) : game\.streamT\)/, 'Kalender: ob im Titel Weihnachtsmärkte stehen (ein Stream hat noch nicht begonnen)']],
   'game/game.js': [[/this\.streamT = this\.uhr \? this\.uhr\(\) : Date\.now\(\);/, 'Datum des Streams: Kalender (Winter, Album, Donnerstag)']],
   'game/parts/ereignisse.js': [[/new Date\(g\.streamT \?\? Date\.now\(\)\)\.getDay\(\)/, 'Wochentag (Donnerstag)']],
 };
