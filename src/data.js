@@ -579,7 +579,7 @@ export const CHAT = {
     '[ort] Frag mal jemanden, ob er gerne Äpfel mag 🍎', 'Danke fürs Vorlesen, Sprachstudio! 🎧',
     '„Ihr sitzt da mit euren Chips zu Hause …“ Ja, tun wir 🍟'],
   // Die heimliche Chat-Stimmung färbt das Geplauder: ausgelassen bei guter Laune …
-  cheerful: ['Qualität heute 99 von 100. Das fehlende Prozent ist Adam 😂',
+  cheerful: ['Qualität heute 99 von 100. Das fehlende Prozent ist Plüsch 🧸😂',
     'Du liebst SkylineTV? Dann liebe ich dich auch! ❤', '[ab netz] Full HD, Autobahn, Bananensaft. Perfekt 🍌',
     'Mini Adam fährt wie ein Meister 🧸', '[lange rekord] Heute knacken wir den Rekord von 14 Stunden 36 ⏱️',
     'Eskalation, Eskalation, das muss auch sein 🔥', 'Hab Popcorn geholt 🍿',
@@ -638,7 +638,10 @@ export const CHAT = {
     'Neu hier und schon Fan von OMI 😍', 'Hab den Stream über einen Clip gefunden. Hallo Party People!'],
   // Abos und VIP
   sub: ['ABO! 🎉', 'Lasst ein Abo da, Grundgütiger! 🎉', 'Bimmel hurra, ein Abo! 🔔', 'Danke fürs Abo!',
-    'Wir sind ja hier wie zuhause ❤', 'Klein und niedlich? Dann abonniere! 🧸', 'Herzlich willkommen 👋'],
+    'Wir sind ja hier wie zuhause ❤', 'Klein und niedlich? Dann abonniere! 🧸'],
+  // zu sub dazu: ein neues Abo (subNeu) – oder eins, das jemand verlängert (resub)
+  subNeu: ['Herzlich willkommen 👋'],
+  resub: ['Danke fürs Verlängern! ❤', 'Stammgast! 👏'],
   subGift: ['GESCHENKE! 🎁', 'Ich hab eins bekommen, DANKE ❤', 'Abo-Regen 🎁🎁🎁',
     'Bescherung im Chat, wie beim Weihnachtsmarkt-Marathon 🎄', 'Hab leider keins abbekommen 😅',
     'Der Abspann wird heute lang 🎬', 'Wer die meisten verschenkt, steht im Abspann ganz oben 👀'],
@@ -648,6 +651,10 @@ export const CHAT = {
     'Danke! Das Datenvolumen ist gesichert 📶', 'Danke fürs Strom-Sponsoring 🔌'],
   // genau 4 €: Ab diesem Betrag gab es im Stream eine Dankeseinblendung
   einblendung: ['Genau 4 €, da kennt jemand die Einblendungsgrenze 😂', 'Exakt 4 €. Profi. Die Einblendung ist gesichert 😎'],
+  // zur Alter-Skala (ALTER_SKALA, ZUM_BETRAG): Zitate zu genau so einem Betrag, alle in data-chat.js
+  alter10: [], alter11: [], alter15: [], alter20: [], alter22: [], alter25: [], alter30: [], alter33: [],
+  alter42: [], alter50: [], alterMittel: [], alter66: [], alter75: [], alter77: [], alterFast: [], alter100: [],
+  schnapszahl: [], alter1234: [], alter1337: [],
   ortsspende: ['Ortsspenden-Zeit! 💶', 'Kasse! 💶', 'Für die schöne Ankunft ❤', 'Ortsspende geht raus!',
     'Dafür hat sich die Fahrt gelohnt', 'Angekommen, jetzt wird gespendet 😂',
     'Ortsspende! Quittung fürs Finanzamt Frankfurt IV 🧾'],
@@ -683,10 +690,12 @@ export const CHAT = {
     // (keindonnerstag: Donnerstags stimmt der Satz nicht – Code-Audit 11 R40-C3, 20.12.2026)
     '[keindonnerstag] Und das ist nicht mal Donnerstag 😂'],
   // Zufriedenheit des Chats (Reise, satisfaction.js): zufrieden klingt er flott, unzufrieden ruft er nach Tempo – nie
-  // gemein
-  flott: ['Das geht ja zack zack 🏎️', 'Pünktlicher als die Bahn 🚆', 'Mini Adam liefert!', 'Ziel um Ziel, sehr stark',
-    'Läuft wie auf anderthalbfacher Geschwindigkeit ⏩', 'Das Navi kommt kaum hinterher 😂', 'Kein Trödel-Adam heute 😎',
-    'Läuft heute 👌', 'Schon wieder ein Ziel geschafft?!', 'Die Bieter kommen gar nicht hinterher',
+  // gemein. (Was vom Tempo dieses Augenblicks schwärmt, kommt nur in Fahrt, faehrt: „Wir kommen unterwegs nicht mehr zum
+  // Halten“ stand auch an der Ladesäule und am Brunnen im Chat. Was Ziele zählt, erst ab dem zweiten; 22.12.2026)
+  flott: ['Das geht ja zack zack 🏎️', 'Pünktlicher als die Bahn 🚆', 'Mini Adam liefert!', '[ziele] Ziel um Ziel, sehr stark',
+    '[faehrt] Läuft wie auf anderthalbfacher Geschwindigkeit ⏩', '[faehrt] Das Navi kommt kaum hinterher 😂',
+    'Kein Trödel-Adam heute 😎', 'Läuft heute 👌', '[ziele erreicht] Schon wieder ein Ziel geschafft?!',
+    'Die Bieter kommen gar nicht hinterher',
     '„Dort, wo ihr mich hinschickt“, und zwar flott 😎'],
   schneller: ['Schneller! 😩', '[ziel] Wann sind wir da?', 'Gib Gas, Mini Adam!', 'Das dauert ja ewig',
     'Ich schlaf gleich ein 😴', 'Trödel-Adam! 🐌', '[ziel] Sind wir bald da?', '[ziel] Meister Pünktlich wäre schon da 😂',
@@ -745,7 +754,7 @@ export const CHAT = {
   pledge: ['Wenn {wenn}, spende ich {betrag}!', '{betrag} von mir, wenn {wenn} 🤝', 'Challenge: {betrag}, wenn {wenn}',
     'Ich leg {betrag} drauf, wenn {wenn}', 'Deal: {betrag} in die Kasse, sobald {wenn}'],
   speedMark: ['{kmh} km/h! 🚀', 'Tempo {kmh}, festhalten!', '{kmh}!!! Der Akku weint',
-    '{kmh} km/h. Adam hat die Gefahr heruntergespielt 😂', 'Tacho sagt {kmh} 👀', '{kmh} km/h und das Plüsch flattert'],
+    '{kmh} km/h. Mini Adam hat die Gefahr heruntergespielt 😂', 'Tacho sagt {kmh} 👀', '{kmh} km/h und das Plüsch flattert'],
   stuck: ['Wir kleben am Vordermann 😅', 'Linke Spur freischalten, schnell! 🙏', 'Schöne Rückleuchten, aber …',
     'Der vor uns hat es nicht eilig', 'Ich kenn sein Kennzeichen schon auswendig'],
   clean: ['Sauber gefahren 👌', 'Zu sauber für die Clip-Compilation 😂', 'Fahrschule Mini Adam', 'So fährt ein Profi',
@@ -791,7 +800,7 @@ export const CHAT = {
   // nach dem Ruf „Schöner Brunnen!“: Der Chat feiert die Folge (Game.brunnenCall)
   brunnenJubel: ['Beste Folge! ❤⛲', 'Gänsehaut 😍', 'Ich bin nur wegen BrunnenTV hier', 'Clip it! 🎬',
     'Folge des Jahres 🏆', 'Was für ein Brunnen ❤', 'Mehr BrunnenTV!!!', 'Der Brunnen hat sich gefreut 💦',
-    'Herr Schönnbrun 👏👏👏', 'Ich hab geweint 🥲⛲', 'Hallo Mama, guck mal, BrunnenTV! 👋', 'Brunnen des Tages ⛲'],
+    'Herr Schönnbrun 👏👏👏', 'Ich bin gerührt 🥹⛲', 'Hallo Mama, guck mal, BrunnenTV! 👋', 'Brunnen des Tages ⛲'],
   elsaKassel: ['ELSA!!! ❤🐟', 'Elsa ❤', 'Kassel ist Elsa-Stadt 👑🐟', 'Grüß Elsa von uns!'],
   gifhornOrt: ['Gifhorn! Historisch bedeutsam 😂', 'Polizei Gifhorn grüßt bestimmt gleich 👮', 'Wo ist der Supermarkt-Parkplatz?'],
   crash: ['Rezeption!', 'Uff 🙈', 'Polizei Gifhorn ist informiert 🚓', 'Hat das die Polizei Gifhorn gesehen? 🚓', 'Blechschaden!',
@@ -804,7 +813,7 @@ export const CHAT = {
   // der Chat will einen Gruß – kurz danach winkt Mini Adam (game/wave.js, Anlass „chat“)
   winkMal: ['Wink mal! 👋', 'Mini Adam, wink mal!', 'Einmal winken bitte! 👋', 'Wink mal in die Kamera!'],
   nearMiss: ['WAS WAR DAS 😱', 'Knapp!!!', 'Millimeterarbeit', 'CLIP!', 'Clip it!', 'Puh…', 'Mutig!', 'Zentimeter! 📏',
-    'Wie auf Schienen 🚄', 'Saubere Lücke!', 'Durch! 👌', 'Adam hat die Gefahr heruntergespielt 😅',
+    'Wie auf Schienen 🚄', 'Saubere Lücke!', 'Durch! 👌', 'Mini Adam hat die Gefahr heruntergespielt 😅',
     'Präzise wie ein Uhrwerk ⏱️', 'Ich hab die Luft angehalten', 'Gefahr, Gefahr! … heruntergespielt 😂',
     'Das Plüsch hat Nerven aus Stahl'],
   // mehrere haarscharfe Manöver kurz hintereinander (Game.onNearMiss, MANOEUVRE): der Chat rastet aus
@@ -959,28 +968,50 @@ export const fmtBetrag = (v) => (Number.isInteger(v) ? fmtEuro(v) : fmtCent(v));
 // ---------------------------------------------------------------------------
 // Spenden-Reaktionen („Alter“-Skala): Ab 100 € ruft der Chat „Alter!“, 50 € sind ein Mittelalter, und darunter
 // rechnet er in Brüchen (20 € = Fünftel-Alter) – aber nur, wenn der Bruch aufgeht: 42 € sind nichts Halbes und
-// nichts Ganzes. „Sauber“ heißt es nur bei einem glatten Betrag.
+// nichts Ganzes. „Sauber“ heißt es nur bei einem glatten Betrag. Lauter gleiche Ziffern gehen in Neunteln auf.
+// calls: die Rufe der Stufe, dazu: Töpfe, die zur ganzen Stufe passen · nur zu genau dem Betrag from – call: weitere
+// Rufe, genau: Töpfe mit dem, was in den Streams zu diesem Betrag gesagt wurde (alle in data-chat.js). Seit dem
+// 22.12.2026: Vorher gab es nur die Rufe, und „Fünftel-Alter“ kam bis zu 14-mal in einer Stunde.
+const MITTEL = ['Mittelalter! 🏰', 'Mittelalter', 'Ein Mittelalter, Respekt 🏰', 'MITTELALTER 🏰', 'Alter! … na gut, Mittelalter'];
+const FAST = ['Fast ein Alter 😳', 'Knapp am Alter vorbei', 'Alter! Also fast.'];
 const ALTER_SKALA = [
-  { from: 100, calls: ['ALTER!', 'Alter!!!', 'ALTER 😳', 'Alter. Einfach nur: Alter.', 'Eskalation seitens Spenden 🚨'] },
-  { from: 75, to: 76, calls: ['Dreiviertel-Alter', 'Dreiviertel-Alter 😳', 'Ein Dreiviertel-Alter!'] },
-  { from: 66.66, to: 67, calls: ['Zwei-Drittel-Alter', 'Zwei Drittel Alter 😮', 'Das sind zwei Drittel Alter 🤓'] },
-  { from: 60, to: 100, calls: ['Fast ein Alter 😳', 'Knapp am Alter vorbei', 'Alter! Also fast.'] },
-  { from: 50, to: 60, calls: ['Mittelalter! 🏰', 'Mittelalter', 'Ein Mittelalter, Respekt 🏰', 'MITTELALTER 🏰',
-    'Alter! … na gut, Mittelalter', 'Ein halbes Alter, also Mittelalter 🤓'] },
-  { from: 33.33, to: 34, calls: ['Drittel-Alter', 'Drittel-Alter 😮', 'Ein Drittel-Alter!'], exact: 33.33,
-    call: '33,33 – ein sauberes Drittel-Alter 🤓' },
-  { from: 25, to: 26, calls: ['Viertel-Alter', 'Viertel-Alter, läuft', 'Ein Viertel-Alter 👀'] },
-  { from: 20, to: 23, calls: ['Fünftel-Alter', 'Fünftel-Alter 👀', 'Ein Fünftel-Alter!'], exact: 20,
-    call: 'Das war ein sauberes Fünftel-Alter' },
-  { from: 10, to: 11.5, calls: ['Zehntel-Alter', 'Zehntel-Alter, ich rechne mit 🤓'] },
+  { from: 100, calls: ['ALTER!', 'Alter!!!', 'ALTER 😳', 'ALTER!!! 🤯', 'Alter, was?!', 'Ein Alter! Ein echtes Alter! 😱', 'Alter. Einfach nur: Alter.',
+    'Eskalation seitens Spenden 🚨'] },
+  { from: 77.77, to: 77.78, calls: [...FAST, 'Sieben Neuntel Alter 🤓'], dazu: ['alterFast'], genau: ['alter77', 'schnapszahl'] },
+  { from: 75, to: 76, calls: ['Dreiviertel-Alter', 'Dreiviertel-Alter 😳', 'Ein Dreiviertel-Alter!', 'Viertel vor Alter ⏰'],
+    genau: ['alter75'] },
+  { from: 66.66, to: 67, calls: ['Zwei-Drittel-Alter', 'Zwei Drittel Alter 😮', 'Das sind zwei Drittel Alter 🤓'],
+    genau: ['alter66', 'schnapszahl'] },
+  { from: 60, to: 100, calls: FAST, dazu: ['alterFast'] },
+  { from: 55.55, to: 55.56, calls: [...MITTEL, 'Fünf Neuntel Alter 🤓'], dazu: ['alterMittel'], genau: ['schnapszahl'] },
+  { from: 50, to: 60, calls: MITTEL, dazu: ['alterMittel'], call: ['Ein halbes Alter, also Mittelalter 🤓'], genau: ['alter50'] },
+  { from: 33.33, to: 34, calls: ['Drittel-Alter', 'Drittel-Alter 😮', 'Ein Drittel-Alter!'],
+    call: ['33,33 – ein sauberes Drittel-Alter 🤓', 'Dreimal das sind 99,99 €. Ein Cent fehlt zum Alter 🤓'],
+    genau: ['alter33', 'schnapszahl'] },
+  { from: 25, to: 26, calls: ['Viertel-Alter', 'Viertel-Alter, läuft', 'Ein Viertel-Alter 👀', 'Noch drei davon, dann rufen wir richtig 🤓'],
+    genau: ['alter25'] },
+  { from: 22.22, to: 22.23, calls: ['Zwei Neuntel Alter 🤓', 'Fünftel-Alter, leicht überzogen 😂', 'Fünftel-Alter mit 2,22 € Trinkgeld 🤓'],
+    genau: ['alter22', 'schnapszahl'] },
+  { from: 20, to: 23, calls: ['Fünftel-Alter', 'Fünftel-Alter 👀', 'Ein Fünftel-Alter!', 'Fünftel-Alter, also erst mal nur das „A“ 🤓',
+    'Noch vier davon, dann rufen wir richtig 🤓'], call: ['Das war ein sauberes Fünftel-Alter'], genau: ['alter20'] },
+  { from: 11.11, to: 11.12, calls: ['Ein Neuntel-Alter!', 'Neuntel-Alter. Geht genau auf 🤓'], genau: ['alter11', 'schnapszahl'] },
+  { from: 10, to: 11.5, calls: ['Zehntel-Alter', 'Zehntel-Alter, ich rechne mit 🤓', 'Zehntel-Alter, also ein halbes „A“ 🤓',
+    'Noch neun davon, dann rufen wir richtig 🤓'], genau: ['alter10'] },
 ];
 
 /** Was der Chat zu einer Spende ruft: eine Auswahl an Rufen (für Game.chatLine) oder null, wenn kein Bruch aufgeht. */
 export function alterReaction(euro) {
   const a = ALTER_SKALA.find((r) => euro >= r.from && !(euro >= r.to));
   if (!a) return null;
-  return euro === a.exact ? [...a.calls, a.call, a.call] : a.calls;
+  const toepfe = (namen = []) => namen.flatMap((topf) => CHAT[topf]);
+  const rufe = [...a.calls, ...toepfe(a.dazu)];
+  return euro === a.from ? [...rufe, ...(a.call ?? []), ...toepfe(a.genau)] : rufe;
 }
+
+/** Beträge neben der Skala, zu denen dem Chat trotzdem etwas einfällt (1337 am Zahlenschloss in Konstanz): ihr Topf. */
+const ZUM_BETRAG = { 12.34: 'alter1234', 13.37: 'alter1337', 15: 'alter15', 30: 'alter30', 42: 'alter42' };
+/** Der Vorrat dazu (für Game.chatLine), oder null. */
+export const betragSpruch = (euro) => CHAT[ZUM_BETRAG[euro]] ?? null;
 
 // ---------------------------------------------------------------------------
 // Sprachdurchsagen (werden per Sprachausgabe vorgelesen)
@@ -1201,12 +1232,12 @@ export const STUDIO = {
       // belegt: wJGwctgE_lU (Social Eating 2017) 2:37:19 „Chat ist ein bisschen ruhig, das ist vollkommen okay“ ·
       // uhSYD9Nwb7w (Saarbrücken 04.01.2018) 0:41:48 „das Konzept ist ja gar nicht, dass in jeder Folge eskaliert wird“ ·
       // AFPJAWJTuzs (Jadebusen 07.09.2017) 4:32:44: Erst will der Chat den Käse aufs Steak, dann nicht mehr – „sag mal,
-      // könnt ihr euch mal entscheiden“ · QtIUi7hYbXo (TwitchCon Rotterdam 2024) 12:40 „Chat, kommen bestimmt auch
-      // wieder bessere Streams“ · 8L9Rw61VUUk (Graz 14.09.2017) 3:38:44 „Der Herz-Counter rastet aus.“
+      // könnt ihr euch mal entscheiden“ · LGfQ7_gUVdw (Berlin 23.03.2017) 26:08 „falls der Chat danach verlangt
+      // natürlich, der hat sich nicht beklagt“ · 8L9Rw61VUUk (Graz 14.09.2017) 3:38:44 „Der Herz-Counter rastet aus.“
       'Der Chat ist ein bisschen ruhiger geworden. Das ist vollkommen okay.',
       'Die Eskalation macht Pause. Das Konzept ist ja nicht, dass dauernd eskaliert wird.',
       'Eben waren sie noch begeistert. Der Chat sollte sich wirklich mal entscheiden.',
-      'Etwas Ernüchterung im Chat. Es kommen bestimmt auch wieder bessere Streams.',
+      'Die Stimmung rutscht ein Stück. Aber beklagt hat sich der Chat noch nicht.',
       'Der Herz-Counter rastet gerade nicht mehr ganz so aus.'],
   },
   // gelungene Manöver (Game.onNearMiss, speedMark; Studio.praise): knapp ein haarscharfes Überholen, serie mehrere kurz
@@ -1256,8 +1287,8 @@ export const STUDIO = {
     // zu Beginn eines Streams: ein Gruß ({nr}: der wievielte Stream) und ein, zwei Dinge, an die es sich erinnert
     hallo: ['Willkommen zu Stream Nummer {nr}.', 'Stream Nummer {nr}, schön, dass ihr alle wieder da seid.', 'Das ist unser {nr}. Stream zusammen.'],
     erster: ['Unser allererster Stream. Ich bin gespannt, wohin es geht.'],
-    zuletzt: ['Beim letzten Mal gab es {folgen}, zuletzt in {ort}.', 'Letztes Mal endete die Reise mit einem Brunnen in {ort}.',
-      'Ich denke noch an {ort}, dort war die letzte Folge.'],
+    zuletzt: ['Beim letzten Mal gab es {folgen}, zuletzt in {ort}.', 'Letztes Mal gab es zum Schluss noch einen Brunnen in {ort}.',
+      'Ich denke noch an {ort}, dort lief die Folge vom letzten Mal.'],
     // ({n}: Folgen im Album, {brunnenZahl}: verschiedene Brunnen darin – der Eigentümer, 19.12.2026, siehe STAMM_LINES.folge)
     album: ['Im Album stehen schon {n} Folgen BrunnenTV.', '{brunnenZahl} Brunnen haben wir schon besucht. Jeder einzelne ist im Album.'],
     rekord: ['Unser Streckenrekord liegt bei {km}. Mal sehen, ob heute mehr geht.', 'Rekord bisher: {km}. Der Chat wettet schon.'],
@@ -1266,7 +1297,7 @@ export const STUDIO = {
     // Folge, {brunnenZahl}: der wievielte Brunnen im Album)
     wieder: ['Das war schon unser {k}. Besuch in {ort}. Der Brunnen hat uns wiedererkannt.', '{ort}, zum {k}. Mal. Wir sind hier schon Stammgäste.',
       'In {ort} waren wir schon {vorher}. Der Chat erinnert sich auch.'],
-    rund: ['Folge {n} im Album. Darauf einen Bananensaft.', 'Das war Folge Nummer {n}. Herr Schönnbrun wäre stolz.',
+    rund: ['Folge {n} im Album. Darauf einen Bananensaft.', 'Das war Folge Nummer {n}. Herr Schönnbrun ist stolz.',
       '{n} Folgen BrunnenTV. Wir schreiben Geschichte.'],
     neu: ['Ein neuer Brunnen fürs Album. Nummer {brunnenZahl}.', '{ort} ist neu im Album. Folge {n}.'],
     // die Strecke dieses Streams übertrifft den Rekord aller Streams ({km}: der alte Rekord)
@@ -1314,7 +1345,7 @@ export const STUDIO = {
       spur: ['Die wollen die linke Spur sehen.', 'Die freigeschaltete Spur blieb leer, das wurmt sie.', 'Wer die linke Spur spendet, will sie auch sehen.'],
       funkloch: ['Das Funkloch hat Nerven gekostet.', 'Sie hatten kurz kein Bild und sehr viele Fragen.',
         'Beim Funkloch haben alle F geschrieben, das wirkt noch nach.'],
-      verpasst: ['Dem verpassten Ziel trauern sie noch nach.', 'Die Ausfahrt von eben lässt sie nicht los.'],
+      verpasst: ['Dem verpassten Ziel winken sie noch hinterher.', 'Die Ausfahrt von eben lässt sie nicht los.'],
       strafe: ['Das Verwarngeld fanden sie nicht so lustig.', 'Die Polizei Gifhorn war ihnen einmal zu oft zu Besuch.'],
       troedel: ['Im Chat heißt er gerade Trödeladam.', 'Der Chat hat einen neuen Spitznamen verteilt: Trödeladam.', 'Trödeladam, sagen sie. Liebevoll, aber deutlich.',
         'Im Chat heißt er gerade Trödel Mini Adam.'],
@@ -1505,15 +1536,17 @@ export const DURCHSAGEN = [
   { voice: 'karla', text: 'Grüße nach Fulda! Der Glühwein steht bereit, und das Ordnungsamt hat heute frei.', when: 'fulda' },
   { voice: 'kevin', text: 'Trier im Navi! Schnell, schnell, bevor jemand überbietet!', when: 'trier' },
   // … und echte Durchsagen aus dem Stream: die der Eigentümer kennt (28.11.2026) und die häufigen aus dem Wiki
-  // (Sprachdurchsagen: Adams Mama wartet in Siegen, der Bahnchef, der Hodenkobold, der Geheimdienst ohne den echten Namen; Brüll-William sagt
+  // (Sprachdurchsagen: Adams Mama in Siegen, der Bahnchef, der Hodenkobold, der Geheimdienst ohne den echten Namen; Brüll-William sagt
   // „tra-ley-la“ statt „tralala“). Den Liedtext liest keine Stimme vor, Politik und Werbung bleiben draußen.
+  // (Im Original wartet die Mama in Siegen auf ihn. Seit 22.12.2026 wünscht sie sich nur Siegen als Ziel: Eine wartende
+  // Mama klingt heute traurig, tools/regeln-test.mjs „Kein Satz über Adam, der heute traurig klingt“.)
   { voice: 'kassandra', text: 'Hundert Stück Ein-Cent-Briefmarken werden gedruckt.' },
   { voice: 'kassandra', text: 'Jemand möchte einen Platz im Pizzaautomaten-Restaurant reservieren.' },
   { voice: 'kassandra', text: 'Sie können sich gerne mit der Stadtpolizei unterhalten.' },
   { voice: 'william', text: 'Bauer Horst, Bauer Horst!' },
   { voice: 'kevin', text: 'Warnung! Batterie eins überhitzt!' },
   { voice: 'karla', text: 'Mini Adam ist sehr zärtlich zu euch.' },
-  { voice: 'weronika', text: 'Hallo Mini Adam, hier ist deine Mama. Ich warte in Siegen auf dich.' },
+  { voice: 'weronika', text: 'Hallo Mini Adam, hier ist deine Mama. Nächstes Ziel ist bitte Siegen.', when: 'nichtsiegen' },
   { voice: 'karla', text: 'Hier ist deine Mama aus Siegen. Hast du schon den Wachturm verteilt?' },
   { voice: 'kassandra', text: 'Hier spricht der Bahnchef. Ihr Zug hat heute leider Verspätung.' },
   { voice: 'kassandra', text: 'Hier spricht der Geheimdienst. Mini Adam ist in Wahrheit unser Agent.' },
@@ -1851,8 +1884,8 @@ export const canBuy = (wallet, price) => !shopLocked(wallet) && wallet >= price;
 /** Titel nach einem Stream, der ohne Abspann endete (Seite zu, Absturz): was er gebracht hat (save.js settlePending). */
 export const STREAM_GEBUCHT = (km, euro, minus) =>
   minus
-    ? `📼 Letzter Stream ohne Abspann gebucht: ${km}, −${euro} vom Guthaben.`
-    : `📼 Letzter Stream ohne Abspann gebucht: ${km}, +${euro} im Guthaben.`;
+    ? `📼 Voriger Stream ohne Abspann gebucht: ${km}, −${euro} vom Guthaben.`
+    : `📼 Voriger Stream ohne Abspann gebucht: ${km}, +${euro} im Guthaben.`;
 export const MEGAFON_ERSTATTET = (euro) => `📢 Das Megafon gehört jetzt zur Ausstattung – deine ${euro} sind zurück im Guthaben.`;
 /**
  * Der Spielstand ließ sich nicht lesen (save.js saveRescued): Das Spiel beginnt neu, die Kopie liegt im Browser unter

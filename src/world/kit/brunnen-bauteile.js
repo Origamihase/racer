@@ -45,9 +45,12 @@ export function sockel(b, x, z, h, r, seg = 16) {
   b.F.lathe(x, 0, z, [[r, 0.1], [r, h * 0.38], [r * 0.82, h * 0.46], [r * 0.66, h - 0.17], [r, h - 0.09], [r, h]], STONE, { seg, facet: seg <= 8, ks: [0.72, 0.83, 0.95, 1, 0.9, 1.05] });
 }
 
-export function schale(b, y, r, unten, n, col = STONE) {
+/** Schale mit n Überläufen; frei(i) false: hier fällt keiner (Treppe oder Figur darunter). */
+export function schale(b, y, r, unten, n, col = STONE, frei = () => true) {
   const [wy, rw] = bowl(b, 0, y, 0, r, { col });
   b.W.pool(0, wy, 0, rw, SURF, { hit: r * 0.65, seg: 32 });
-  kreis(n, r * 0.99, (x, z, a) => bogen(b, [x, y + r * 0.36, z], [0.41 * Math.sin(a), 0.11, 0.41 * Math.cos(a)], unten, 0.027));
+  kreis(n, r * 0.99, (x, z, a, i) => {
+    if (frei(i)) bogen(b, [x, y + r * 0.36, z], [0.41 * Math.sin(a), 0.11, 0.41 * Math.cos(a)], unten, 0.027);
+  });
   return wy;
 }

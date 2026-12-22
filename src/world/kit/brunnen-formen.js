@@ -90,7 +90,7 @@ export function bowl(b, x, y, z, r, o = {}) {
   const h = r * 0.36;
   const col = o.col ?? SAND;
   const prof = [[r * 0.2, 0], [r * 0.62, h * 0.22], [r * 0.92, h * 0.62], [r, h * 0.94], [r * 0.98, h], [r * 0.9, h], [r * 0.84, h * 0.66]];
-  b.F.lathe(x, y, z, prof, [col, col, col, col, col, col, FLOOR], { seg: o.seg ?? segs(r * 1.4, b.lod > 0), ks: [0.74, 0.84, 0.95, 1.02, 1.05, 0.95, 0.9] });
+  b.F.lathe(x, y, z, prof, [col, col, col, col, col, col, FLOOR], { seg: o.seg ?? segs(r * 1.4, b.lod > 0), ks: [0.74, 0.84, 0.95, 1.02, 1.05, 0.95, 0.9], bottom: b.lod === 0 });
   return [y + h * 0.86, r * 0.87];
 }
 

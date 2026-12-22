@@ -45,7 +45,7 @@ export const FIVE_JOBS_TEXT = {
  */
 export const AKTIV_JOBS = [
   { id: 'baustelle', text: 'Eine Baustelle ohne Berührung', goal: 1, wert: (g) => g.bau.stats.clean, wenn: 'du ohne Berührung durch eine Baustelle kommst' },
-  { id: 'lava', text: 'Der Boden ist Lava: rechtzeitig auf die Brücke', goal: 1, wert: (g) => g.lava.stats.won, wenn: 'du die Lava überlebst' },
+  { id: 'lava', text: 'Der Boden ist Lava: rechtzeitig auf die Brücke', goal: 1, wert: (g) => g.lava.stats.won, wenn: 'du rechtzeitig auf der Brücke bist' },
   { id: 'kaugummi', text: 'Am Kaugummiautomaten ziehen', goal: 1, wert: (g) => g.kaugummi.stats.ziehungen, wenn: 'du an einem Kaugummiautomaten ziehst' },
   { id: 'unterwegs', text: 'Eine Folge BrunnenTV unterwegs', goal: 1, wert: (g) => g.stats.unterwegs || 0, wenn: 'du unterwegs eine Folge BrunnenTV machst' },
   { id: 'wette', text: 'Eine Spontan-Wette gewinnen', goal: 1, wert: (g) => g.wetten.stats.won, wenn: 'du eine Spontan-Wette gewinnst' },

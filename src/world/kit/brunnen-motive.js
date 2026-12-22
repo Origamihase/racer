@@ -55,7 +55,7 @@ export const MOTIVE = {
     for (const k of [-1, 1]) reif(b, k * 0.57, 0.89, 0, 0.93, 0.127, gold, 0.55);
   }),
   bueste: motiv('Büste', 1.38, ({ F }) => {
-    F.lathe(0, 0, 0, [[0.38, 0], [0.61, 0.33], [0.55, 0.47], [0.24, 0.64], [0.21, 0.86]], steel, { sz: 0.61 });
+    F.lathe(0, 0, 0, [[0.38, 0], [0.61, 0.33], [0.55, 0.47], [0.24, 0.64], [0.21, 0.86]], steel, { sz: 0.61, bottom: true });
     F.ball(0, 1.01, 0, 0.35, weiss, { sy: 1.11 });
     F.ball(0, 0.77, 0.21, 0.231, wood, { sy: 1.26 });
     F.ball(0, 0.99, 0.32, 0.093, weiss);
@@ -78,7 +78,7 @@ export const MOTIVE = {
     F.ball(0.81, 0.04, 0, 0.091, wood);
   }),
   eimer: motiv('Eimer mit Henkel', 0.55, (b) => {
-    b.F.lathe(0, 0, 0, [[0.149, 0], [0.2, 0.35], [0.18, 0.35], [0.13, 0.03]], wood, { seg: 10, facet: true });
+    b.F.lathe(0, 0, 0, [[0.149, 0], [0.2, 0.35], [0.18, 0.35], [0.13, 0.03]], wood, { seg: 10, facet: true, bottom: true });
     for (const y of [0.06, 0.28]) b.F.torus(0, y, 0, 0.15 + y / 7, 0.021, darkMetal);
     reif(b, 0, 0.33, 0, 0.206, 0.016, steel);
   }),

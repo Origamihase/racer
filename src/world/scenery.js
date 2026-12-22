@@ -140,6 +140,31 @@ export const houseGeo = () => dropInGeo('house');
 export const roofGeo = () => dropInGeo('roof');
 
 /**
+ * Material der Dorfhäuser am Rand der Autobahn: Nachts brennt in drei von sieben Fenstern Licht, so viele und so warm wie
+ * in den Orten (kit/citycore.js LICHT_AN, fensterlicht). In welchen, hängt an den Maßen des Hauses: Die bleiben, auch
+ * wenn seine Lage im Netz nachrückt (REANCHOR). fenster: Nummer der Scheibe, 0 für alles andere (kit/nature.js houseDrop).
+ */
+function hausMaterial() {
+  const mat = W.lambert({ vertexColors: true });
+  const vorher = mat.onBeforeCompile;
+  const schluessel = mat.customProgramCacheKey;
+  mat.onBeforeCompile = (shader, renderer) => {
+    vorher.call(mat, shader, renderer);
+    shader.vertexShader = shader.vertexShader.replace('void main() {', `attribute float fenster;
+varying float vFenster;
+void main() {
+  vFenster = 0.0;
+#ifdef USE_INSTANCING
+  if (fenster > 0.5) vFenster = step(fract(instanceMatrix[0].x * 7.31 + instanceMatrix[1].y * 3.17 + fenster * 0.618034), ${(3 / 7).toFixed(4)});
+#endif`);
+    shader.fragmentShader = shader.fragmentShader.replace('void main() {', 'varying float vFenster;\nvoid main() {').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+  if (uLampe > 0.0 && vFenster > 0.5) totalEmissiveRadiance += vec3(1.0, 0.49, 0.155) * (uLampe * (0.50 + diffuseColor.b));`);
+  };
+  mat.customProgramCacheKey = () => schluessel.call(mat) + '|dorffenster';
+  return mat;
+}
+
+/**
  * Flächen aus ebenen, konvexen Vielecken. polys: [{ pts: [[x, y, z], …], out: [x, y, z] }], wobei out grob nach
  * außen zeigt und damit die Umlaufrichtung festlegt. uvFn(p, out) → [u, v]. Flache Normalen.
  */
@@ -344,7 +369,7 @@ export class Scenery {
     this.slotRows.reset(NSLOTS * SUB);
     this.cull = new RowCull();
     for (const [name, [geo, cap]] of Object.entries(defs)) {
-      const m = name === 'house' ? W.lambert({ vertexColors: true }) : name === 'roof' ? mat : plant.mat;
+      const m = name === 'house' ? hausMaterial() : name === 'roof' ? mat : plant.mat;
       const mesh = cullByRows(new THREE.InstancedMesh(geo, m, cap * NSLOTS), this.cull);
       if (m === plant.mat) mesh.customDepthMaterial = plant.depth;
       mesh.frustumCulled = false;
@@ -1176,7 +1201,7 @@ export class Scenery {
         break;
       case 'blitzer':
         obj = this.acquire('blitzer', () => this.makeBlitzer());
-        obj.userData.flash.material.color.setScalar(1); // falls eine Fahrt mitten im Blitz endete
+        obj.userData.flash.material.emissiveIntensity = 0; // falls eine Fahrt mitten im Blitz endete
         obj.position.set(ROAD.right + 1.6, 0, z);
         break;
       // Tempo-Schild wie im Land (data.art, world/tempo-land.js; data.limit schon in der Einheit des Landes)
@@ -1950,7 +1975,8 @@ export class Scenery {
     // Ort (kit/street.js speedCamera): ein Kennzeichen des Blitzers, kein Fensterglas (curve.js W.glas)
     const win = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.5), W.std({ ...FRONT, color: 0x101418, metalness: 0.3, roughness: 0.1 }));
     win.position.set(0, 2.2, 0.29);
-    const flash = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.2), W.basic({ ...FRONT, color: 0xffffff }));
+    // die Blitzscheibe: weiß im Licht der Umgebung (nachts dunkel), hell nur im Blitz (flashBlitzer)
+    const flash = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.2), W.std({ ...FRONT, color: 0xffffff, roughness: 0.3, emissive: 0xffffff, emissiveIntensity: 0 }));
     flash.position.set(0, 1.75, 0.29);
     g.add(body, win, flash);
     g.rotation.y = -0.35;
@@ -2239,7 +2265,7 @@ export class Scenery {
   flashBlitzer(on) {
     const pool = this.pools.get('blitzer') || [];
     for (const b of pool) {
-      if (b.userData.active) b.userData.flash.material.color.setScalar(on ? 30 : 1);
+      if (b.userData.active) b.userData.flash.material.emissiveIntensity = on ? 30 : 0;
     }
   }
 }

@@ -424,8 +424,9 @@ defs.lampBanner = {
     const near = b.lod === 0;
     const z0 = -0.12;
     const L = 0.75;
-    F.box(0, 3.75, z0 - L / 2, 0.035, 0.035, L, PAL.darkMetal);
-    F.box(0, 2.35, z0 - L / 2, 0.03, 0.03, L, PAL.darkMetal);
+    // die Ausleger beginnen in der Achse des Masts (5 bis 10 cm dick, je nach Laterne)
+    F.box(0, 3.75, (z0 - L) / 2, 0.035, 0.035, L - z0, PAL.darkMetal);
+    F.box(0, 2.35, (z0 - L) / 2, 0.03, 0.03, L - z0, PAL.darkMetal);
     if (near) F.ball(0, 3.75, z0 - L, 0.045, PAL.gold, { ws: 5, hs: 3 });
     b.at(0, 0, z0 - L / 2, Math.PI / 2, () => {
       for (const sgn of [1, -1]) {
@@ -453,7 +454,8 @@ prop('lampModern', 'lamp', (b) => {
   for (let i = 0; i < pts.length - 1; i++) F.rod(pts[i], pts[i + 1], 0.075 - i * 0.003, POLE, { seg: near ? 8 : 5, caps: i === pts.length - 2 });
   // flacher, runder Leuchtenkopf mit heller Unterseite
   F.lathe(0, 6.72, 1.75, [[0.05, 0], [0.34, 0.06], [0.36, 0.14], [0.2, 0.24], [0.04, 0.26]], POLE, { seg: near ? 14 : 8, ks: [0.9, 1, 1.04, 1, 1] });
-  G.disc(0, 6.715, 1.75, 0.3, LIT.warm, { licht: true, up: true, seg: near ? 14 : 8, flat: true });
+  // (up schaut nach oben: umgedreht, sonst läge die Scheibe von der Straße aus gesehen auf ihrer unsichtbaren Rückseite)
+  b.xf([0, 6.715, 1.75], [Math.PI, 0, 0], 1, () => G.disc(0, 0, 0, 0.3, LIT.warm, { licht: true, up: true, seg: near ? 14 : 8, flat: true }));
   return { w: 0.5, d: 2.2, h: 7.0, over: 2.1 };
 });
 

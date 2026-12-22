@@ -1181,7 +1181,13 @@ function houseDrop() {
     parts.push(face([[-0.5, sock, s * 0.5], [0.5, sock, s * 0.5], [0.5, yw, s * 0.5], [0, yg, s * 0.5], [-0.5, yw, s * 0.5]], [0, 0, s], wall));
   }
   const fx = [0.013, 0.02];
-  const win = (c, n, r, w = 0.13, h = 0.2) => parts.push(pane(c, n, r, w, h, fx, 0.012, GLASS, PAL.frame));
+  // Jede Scheibe trägt ihre Nummer (Attribut fenster, 1, 2, …; alles andere 0): Nachts brennt in manchen Licht (scenery.js)
+  let nr = 0;
+  const nummer = (g, n) => g.setAttribute('fenster', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(n), 1));
+  const win = (c, n, r, w = 0.13, h = 0.2) => {
+    const [rahmen, scheibe] = pane(c, n, r, w, h, fx, 0.012, GLASS, PAL.frame);
+    parts.push(rahmen, nummer(scheibe, ++nr));
+  };
   // Straßenseite (−x): Tür mit zwei Fenstern, drei Fenster im Obergeschoss, Blumenkästen
   const front = [-1, 0, 0];
   const along = [0, 0, 1];
@@ -1200,7 +1206,12 @@ function houseDrop() {
   }
   // Schornstein (ragt durchs Dach) und zwei Gauben (ihre Dächlein gehören zur Dach-Geometrie)
   parts.push(box(0.085, 0.36, 0.07, { at: [0.15, 1.36, 0.2], col: [tone(PAL.brick, 0.85), PAL.brick], ao: 0.1 }));
-  for (const s of [1, -1]) parts.push(dormerFront(s));
+  for (const s of [1, -1]) {
+    const gaube = dormerFront(s);
+    nummer(gaube[1], ++nr);
+    parts.push(gaube);
+  }
+  for (const g of parts.flat(Infinity)) if (!g.attributes.fenster) nummer(g, 0);
   return fuse(parts);
 }
 

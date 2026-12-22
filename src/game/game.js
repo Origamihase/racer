@@ -6,7 +6,7 @@
 import { GONG } from '../speech.js';
 import { START_MINUTEN, dunklesDisplay, istNacht } from './tageszeit.js';
 import {
-  CHAT, BOTS, BOARD, JOB_TEMPLATES, REPARATUR, CREW, INCOME, viewerName, fillTemplate, alterReaction, fmtBetrag, PARTYPEOPLE,
+  CHAT, BOTS, BOARD, JOB_TEMPLATES, REPARATUR, CREW, INCOME, viewerName, viewerNameAt, fillTemplate, alterReaction, betragSpruch, fmtBetrag, PARTYPEOPLE,
   frontalCost, damageCost, BUSSGELD, RADIO_LINES, RADIO_ANSAGE, CHAT_CITIES, VERHAFTET, upgradeStufen,
 } from '../data.js';
 import { berufFor } from '../data-berufe.js';
@@ -78,6 +78,14 @@ const MEMORY_AT = 40;
 export const TEMPO_GRUND = { langsam: PACE.slowBelow, tempo: 100 };
 /** So viele Sekunden braucht der Wagen vom Zielpunkt bis zum Stehen am Brunnen und dem Beginn der Folge (folgeIn). */
 export const FOLGE_ANHALTEN = 3;
+/**
+ * Der Chat mischt seine Zeilen (chatLine): War jeder Satz eines Vorrats in diesem Stream dran, kommt einer aus dem Anteil
+ * CHAT_ALT, der am längsten zurückliegt, und keiner der letzten CHAT_EBEN Sätze.
+ */
+const CHAT_ALT = 0.4;
+const CHAT_EBEN = 14;
+/** Eine Randbemerkung zu einem Betrag (nebenbei) kommt frühestens nach so vielen Sekunden wieder. */
+const NEBENBEI_RUHE = 900;
 /**
  * Martinshorn (Game.sirenLevel): hinter dem Wagen erst auf behind Metern zu hören – dort ist die Polizei im Spiegel, in
  * der Rückfahrkamera und aus der Drohne zu sehen –, vor ihm bis ahead Meter. Vorher fuhr sie hörbar 170 m hinter ihm,
@@ -351,10 +359,17 @@ export class Game {
     this.understeerSaid = this.reverseSaid = this.reverseChat = -99;
     this.megafonCd = 0;
     this.chatT = 1.5;
-    this.chatSeen = [];
+    // welcher Satz als wievielter aus einem Vorrat kam (chatLine)
+    this.chatWann = new Map();
+    this.chatNr = 0;
     // Welche Zeile der Chat aus einem Vorrat nimmt, würfelt sein eigener Zufall: So verschiebt eine neue Zeile in
     // data-chat.js nicht alles, was danach im Stream geschieht (Prüfstände; Michaels Wunsch nach 5000 Zeilen, 08.12.)
     this.chatRnd = folge(((this.stammSeed ?? this.streamT) ^ 0xc4a7) >>> 0);
+    // Ob jemand zu einem Betrag etwas nebenbei sagt, würfelt wieder ein eigener: Der des Chats steht nach jeder Zeile
+    // aus dem Ortsgedächtnis woanders, dann schrieb der Chat mal eine Zeile mehr, mal eine weniger (ortschat-test,
+    // 22.12.2026). nebenbeiT: wann welcher Satz so kam
+    this.nebenbeiRnd = folge(((this.stammSeed ?? this.streamT) ^ 0x5e1b) >>> 0);
+    this.nebenbeiT = new Map();
     this.ortReset();
     this.waves.reset();
     this.waveChatN = 0;
@@ -704,30 +719,38 @@ export class Game {
   }
 
   /**
-   * Eine Zeile aus dem Vorrat, die nicht gerade erst im Chat stand – zweimal derselbe Satz untereinander sähe nach
-   * einem Fehler aus. Kurze Rufe („F“) dürfen sich häufen, die merkt sich der Chat nicht.
+   * Eine Zeile aus dem Vorrat. Jeder Satz kommt einmal dran, bevor sich einer wiederholt, und danach einer von denen, die
+   * am längsten nicht im Chat standen – zweimal derselbe Satz untereinander sähe nach einem Fehler aus. Kurze Rufe („F“)
+   * dürfen sich häufen, die merkt sich der Chat nicht.
+   * (22.12.2026: Vorher merkte er sich nur die letzten 14 Sätze. Von rund 440 Randbemerkungen in einer Stunde waren nur
+   * rund 300 verschieden, einzelne kamen bis zu sechsmal.)
    */
   chatLine(pool) {
-    const seen = this.chatSeen;
     // (nur Sätze, die gerade stimmen: FACTS)
     const fits = pool.some((l) => l.charCodeAt(0) === 91) ? pool.filter((l) => this.fits(l)) : pool;
     if (!fits.length) return '';
     const rnd = this.chatRnd;
     let line = fits[Math.floor(rnd() * fits.length)];
-    for (let i = 0; i < 4 && seen.includes(line); i++) line = fits[Math.floor(rnd() * fits.length)];
-    // (trafen alle fünf Würfe eine eben gesagte Zeile, kommt eine frische, wenn es eine gibt. Code-Audit 11 R55-Z1,
-    // 20.12.2026: Steht der Vorrat fast ganz im Gedächtnis, treffen fünf Würfe oft nur Gesagtes – in acht simulierten
-    // Streams zu 40 Minuten dreimal, „Die Minute hätte ich auch gern gehabt“ zweimal untereinander, Simulator Keim 7)
-    if (seen.includes(line)) {
-      const frisch = fits.filter((l) => !seen.includes(l));
-      if (frisch.length) line = frisch[Math.floor(rnd() * frisch.length)];
-    }
     if (line.length > 3) {
-      seen.push(line);
-      if (seen.length > 14) seen.shift();
+      const wann = this.chatWann;
+      const saetze = fits.filter((l) => l.length > 3);
+      let dran = saetze.filter((l) => !wann.has(l));
+      if (!dran.length) {
+        dran = saetze.sort((a, b) => wann.get(a) - wann.get(b)).slice(0, Math.ceil(saetze.length * CHAT_ALT));
+        // (keiner der letzten 14 Sätze, solange ein anderer passt)
+        const frisch = dran.filter((l) => !this.eben(l));
+        if (frisch.length) dran = frisch;
+      }
+      line = dran[Math.floor(rnd() * dran.length)];
+      wann.set(line, ++this.chatNr);
     }
     // (auch die Stadt eines Grußes würfelt der Zufall des Chats: fillTemplate fände sonst eine Lücke und würfelte selbst)
     return untag(line).replace(/\{city\}/g, () => CHAT_CITIES[Math.floor(rnd() * CHAT_CITIES.length)]);
+  }
+
+  /** Stand der Satz eben erst im Chat, unter den letzten CHAT_EBEN, die er aus einem Vorrat nahm? */
+  eben(line) {
+    return this.chatNr - (this.chatWann.get(line) ?? -Infinity) < CHAT_EBEN;
   }
 
   /** Gilt jedes Stichwort, mit dem der Satz beginnt? (FACTS; ohne Stichwort immer) */
@@ -989,10 +1012,15 @@ export class Game {
     // die Alter-Skala: Ab 100 € ruft der ganze Chat, darunter kommentiert er nur ab und zu (sonst wird es ein Sprechchor –
     // bei bester Laune kommen Mittelalter im Minutentakt)
     const alter = alterReaction(amount);
-    if (alter && amount >= 100) this.burst(alter, 3, 1.8);
-    else if (alter && chance(amount >= 50 ? 0.35 : amount >= 20 ? 0.4 : 0.15)) this.later(0.6, () => this.chat(this.chatLine(alter)));
+    if (alter && amount >= 100) {
+      this.burst(alter, 3, 1.8);
+      // … und einem fällt dazu ein Alter-Moment aus den Streams ein
+      this.nebenbei(CHAT.alter100, 0.7, 2.8);
+    } else if (alter && chance(amount >= 50 ? 0.35 : amount >= 20 ? 0.4 : 0.15)) this.later(0.6, () => this.chat(this.chatLine(alter)));
     // genau 4 €: Ab diesem Betrag gibt es im Stream eine Dankeseinblendung – das wissen die Stammgäste
     else if (amount === 4 && chance(0.5)) this.later(0.7, () => this.chat(this.chatLine(CHAT.einblendung)));
+    // … und zu 13,37 € fällt dem Chat das Zahlenschloss in Konstanz ein
+    else this.nebenbei(betragSpruch(amount), 0.4, 0.7);
     this.eco.donated(amount);
     this.onMood('donation', clamp(amount / 20, 0.25, 1));
     // eine richtig große Spende gibt das Sprachstudio gern weiter (studio.js donated)
@@ -1000,6 +1028,19 @@ export class Game {
     // … und die Zuschauer danken in einer Sprachdurchsage mit (nicht für die Durchsage selbst)
     if (amount >= DS.big && what !== 'Sprachdurchsage') this.dsMoment('spende', name);
     return amount;
+  }
+
+  /**
+   * Mit der Wahrscheinlichkeit anteil schreibt jemand nach at Sekunden etwas aus dem Vorrat, das eine Viertelstunde lang
+   * keiner mehr schrieb. Der Würfel dafür ist ein eigener (nebenbeiRnd), Satz und Name kommen aus dem Zufall des Chats:
+   * Der übrige Stream bleibt, wie er war.
+   */
+  nebenbei(pool, anteil, at) {
+    const frisch = pool ? pool.filter((l) => this.t - (this.nebenbeiT.get(l) ?? -Infinity) >= NEBENBEI_RUHE) : [];
+    if (!frisch.length || this.nebenbeiRnd() >= anteil) return;
+    const satz = frisch[Math.floor(this.chatRnd() * frisch.length)];
+    this.nebenbeiT.set(satz, this.t);
+    this.later(at, () => this.chat(this.chatLine([satz]), viewerNameAt(Math.floor(this.chatRnd() * 9973))));
   }
 
   /**

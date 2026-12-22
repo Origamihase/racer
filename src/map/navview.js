@@ -2278,7 +2278,14 @@ export class NaviScreen {
     const avoid = [[0, 0, w, Math.max(this.top, yTop)], [0, h - GOAL.h - GOAL.gap - 6, w, h], [w / 2 - 34, h * this.carY - 30, w / 2 + 34, h * this.carY + 26]];
     if (flagAt) avoid.push([flagAt[0] - 6 * flagAt[2], flagAt[1] - 40 * flagAt[2], flagAt[0] + 26 * flagAt[2], flagAt[1] + 4]);
     for (const r of tags) avoid.push(r);
-    const placed = placeLabels(tv, all, { dots, avoid, pad: 6, gap: 4, prev: this.prev });
+    // Das Ziel zuerst, auch über die Punkte seiner Nachbarn hinweg: Frei bleiben nur Fahne, Karten, Auto und Knopf.
+    // (Code-Audit 11 R59-D3, 22.12.2026: Lagen rund um die Fahne andere Ortspunkte, fehlte im Überblick gerade der Name
+    // des Ziels – von Berlin aus bei jedem vierten Ziel, auch bei Frankfurt, Nürnberg und Dortmund –, während die Namen
+    // der Orte unterwegs dastanden.)
+    const opt = { avoid, pad: 6, gap: 4, prev: this.prev };
+    const placed = placeLabels(tv, all[0]?.key === 'p' + goal ? [all.shift()] : [], opt);
+    for (const L of placed) avoid.push([L.x - 2, L.y - 1, L.x + L.w + 2, L.y + L.h + 1]);
+    placed.push(...placeLabels(tv, all, { ...opt, dots }));
     const prev = new Map();
     for (const L of placed) {
       const c = L.c;

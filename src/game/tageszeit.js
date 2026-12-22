@@ -26,6 +26,11 @@ export function tageslicht(minuten, out = {}) {
   return out;
 }
 
+// Im Wagen bleibt nachts (nacht 0 … 1) so viel weniger übrig: vom Himmel, der sich dort spiegelt oder durchs Glas
+// scheint, vom Licht der Kabine und vom Streulicht, das von hinten und von der Seite hereinfällt. Cockpit und Facecam
+// filmen denselben Innenraum und rechnen deshalb mit denselben Zahlen.
+export const KABINE_NACHT = { himmel: 0.85, kabine: 0.63, streulicht: 0.76 };
+
 export function dunklesDisplay(minuten) {
   const m = minuten % 1440;
   return m < MORGEN + 60 || m >= ABEND - 60;

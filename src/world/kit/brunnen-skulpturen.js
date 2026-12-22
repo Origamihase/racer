@@ -222,7 +222,7 @@ export const SKULPTUREN = {
     for (let j = 0; j < 8; j++) F.ball(0.207 * Math.sin(j * Math.PI / 4), 0.073, 0.207 * Math.cos(j * Math.PI / 4), 0.028, ink, { ws: 5, hs: 3 });
   }),
   kelch: form('Wasserkelch', 1.4, ({ F }) => F.lathe(0, 0, 0, [[0.22, 0], [0.16, 0.5], [0.22, 0.88], [0.54, 1.1], [1.32, 1.31], [1.34, 1.4], [1.26, 1.4], [0.28, 1.13]], steel)),
-  spitze: form('Spitze', 0.65, ({ F }) => F.cyl(0, 0, 0, 0.29, 0.013, 0.65, stone, { seg: 4, a0: Math.PI / 4 })),
+  spitze: form('Spitze', 0.65, ({ F }) => F.cyl(0, 0, 0, 0.29, 0.013, 0.65, stone, { seg: 4, a0: Math.PI / 4, bottom: true })),
   rohr: form('Auslauf', 0.15, ({ F }) => {
     F.rod([0, 0, 0], [0, 0, 0.41], 0.06, eisen);
     F.rod([0, 0, 0.32], [0, 0, 0.42], 0.075, gold, { caps: true });
@@ -257,7 +257,7 @@ export const SKULPTUREN = {
   manometer: form('Manometer', 0.4, (b) => {
     const { F } = b;
     b.xf([0, 0.2, 0], [Math.PI / 2, 0, 0], 1, () => {
-      F.cyl(0, -0.07, 0, 0.21, 0.21, 0.14, ink);
+      F.cyl(0, -0.07, 0, 0.21, 0.21, 0.14, ink, { bottom: true });
       F.cyl(0, 0.07, 0, 0.18, 0.18, 0.02, CITY.ivory);
     });
     F.rod([0, 0.2, 0.097], [0.09, 0.31, 0.097], 0.014, PAL.red);
@@ -345,7 +345,7 @@ export const SKULPTUREN = {
       for (const k of seiten) F.ball(x + k * 0.069, 1.56 * h, z + 0.17, 0.019, ink);
       F.cyl(x, 1.21 * h, z, 0.1, 0.09, 0.21, stone);
       F.ball(x, 1.02 * h, z, 0.241, stone, { sy: 1.42, sz: 0.68 });
-      if (i !== -1) F.cyl(x, 0.54 * h, z, 0.349, 0.17, 0.43 * h, stone, { seg: 10, facet: true });
+      if (i !== -1) F.cyl(x, 0.54 * h, z, 0.349, 0.17, 0.43 * h, stone, { seg: 10, facet: true, bottom: true });
       for (const k of seiten) {
         const knie = [x + k * 0.149, 0.46, z + k * 0.118];
         const fuss = [x + k * 0.23, 0.064, z - k * 0.14];
@@ -354,8 +354,8 @@ export const SKULPTUREN = {
         F.ball(fuss[0], 0.067, fuss[2] + 0.037, 0.079, eisen, { sz: 1.71, sy: 0.8 });
         const hand = [x + k * 0.44, i === k ? 0.74 : 1, i === k ? 0.53 : 0.11];
         const ellen = [x + k * 0.317, 0.92 * h, z];
-        F.rod([x + k * 0.14, 1.21 * h, z], ellen, 0.079, stone);
-        F.rod(ellen, hand, 0.061, stone);
+        F.rod([x + k * 0.14, 1.21 * h, z], ellen, 0.079, stone, { caps: true });
+        F.rod(ellen, hand, 0.061, stone, { caps: true });
         F.ball(...hand, 0.073, stone);
       }
     }

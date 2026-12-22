@@ -126,7 +126,7 @@ function titan(b) {
   for (let i = 0; i < 4; i++) {
     b.F.ball(0, 0.68 + i * 0.66, 0, 1.76 - i * 0.32, STONE, { ws: 7, hs: 5, sy: 0.76 });
   }
-  b.F.cyl(0, 3.12, 0, 0.69, 0.61, 0.19, STONE);
+  b.F.cyl(0, 3.12, 0, 0.69, 0.61, 0.19, STONE, { bottom: true });
   figureAt(b, 0, 3.31, 0, 0, 3.03);
   mask(b, 0, 1.59, 1.39, 3.19, CITY.woodDark);
   for (const k of [-1, 1]) b.F.rod([k * 0.46, 1.96, 1.39], [k * 0.62, 2.38, 1.34], 0.123, IRON, { r1: 0.014 });

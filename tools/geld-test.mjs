@@ -314,7 +314,7 @@ console.log('BontanaBack (Reise):');
   // 11 R40-C3, 20.12.2026: „Und das ist nicht mal Donnerstag 😂“ (CHAT.bontanaEnde) kam auch donnerstags. Jede Zeile des
   // Chats mit „Donnerstag“ trägt ein Stichwort zum Wochentag – außer denen, die nicht sagen, welcher Tag heute ist.
   {
-    const OHNE_TAG = ['[nah] Gleich BrunnenTV, wie früher am Donnerstag ⛲', '[start] Pünktlich? Adam sagte selbst: „immer donnerstags mit einer Stunde Verspätung“ 😅', 'Nächsten Donnerstag 18 Uhr, pünktlich wie immer. Also so ungefähr 😂'];
+    const OHNE_TAG = ['[nah] Gleich BrunnenTV, wie früher am Donnerstag ⛲', '[start] Pünktlich? Adam sagte selbst: „immer donnerstags mit einer Stunde Verspätung“ 😅', 'Donnerstags 18 Uhr, pünktlich wie immer. Also so ungefähr 😂'];
     const zeilen = new Set();
     const sammle = (o) => (Array.isArray(o) ? o.forEach(sammle) : o && typeof o === 'object' ? Object.values(o).forEach(sammle) : typeof o === 'string' && zeilen.add(o));
     sammle(CHAT);

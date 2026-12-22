@@ -1,7 +1,7 @@
 // Regen in der Welt: fallende Regenstriche rund um die Kamera (komplett im Shader animiert)
 // und Gischt hinter Lkw und Autos auf nasser Fahrbahn.
 import * as THREE from 'three';
-import { CURVE_GLSL, curveUniforms } from '../curve.js';
+import { CURVE_GLSL, TAG_GLSL, curveUniforms, tagUniforms } from '../curve.js';
 import { softDotTexture } from '../textures.js';
 import { smoothstep } from '../util.js';
 import { zufall } from '../zufall.js';
@@ -41,6 +41,8 @@ export class Rain {
       uCam: { value: new THREE.Vector3() },
       uOpacity: { value: 0 },
       uCurve: curveUniforms.uCurve,
+      // Regen leuchtet nicht: tags so hell wie der Himmel, nachts nur im Abblendlicht zu sehen
+      ...tagUniforms(),
       // Dächer über der Fahrbahn (world/dach.js): (d0, d1, x0, x1) in Metern vor dem Wagen in der ungebogenen Welt,
       // seitlich wie der Spieler; darunter bis zur Höhe uRoofY über der Straße fällt kein Regen. Leer: weit weg.
       uRoof: { value: Array.from({ length: DACH_MAX }, () => new THREE.Vector4(1e5, 1e5, 0, 0)) },
@@ -48,7 +50,7 @@ export class Rain {
     };
     const mat = new THREE.ShaderMaterial({
       uniforms: this.uniforms,
-      vertexShader: CURVE_GLSL + /* glsl */ `
+      vertexShader: CURVE_GLSL + TAG_GLSL + /* glsl */ `
         #define DACH_MAX ${DACH_MAX}
         attribute float aEnd;
         uniform float uTime;
@@ -58,6 +60,7 @@ export class Rain {
         uniform vec4 uRoof[DACH_MAX];
         uniform float uRoofY[DACH_MAX];
         varying float vA;
+        varying vec3 vLicht;
         void main() {
           vec3 p = position;
           float fall = 11.0;
@@ -83,12 +86,14 @@ export class Rain {
             roof = max(roof, smoothstep(-0.3, 0.3, e) * (1.0 - smoothstep(uRoofY[i] - 0.3, uRoofY[i], h)));
           }
           vA *= 1.0 - roof;
+          vLicht = cwTag(p);
           gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
         }`,
       fragmentShader: /* glsl */ `
         uniform float uOpacity;
         varying float vA;
-        void main() { gl_FragColor = vec4(vec3(0.75, 0.8, 0.88), uOpacity * vA * 0.5); }`,
+        varying vec3 vLicht;
+        void main() { gl_FragColor = vec4(vec3(0.75, 0.8, 0.88) * vLicht, uOpacity * vA * 0.5); }`,
       transparent: true,
       depthWrite: false,
     });
@@ -109,15 +114,17 @@ export class Rain {
     this.sprayData = [];
     this.sprayGeo = sg;
     const smat = new THREE.ShaderMaterial({
-      uniforms: { tDot: { value: softDotTexture() }, uCurve: curveUniforms.uCurve, uH: { value: 720 } },
-      vertexShader: CURVE_GLSL + /* glsl */ `
+      uniforms: { tDot: { value: softDotTexture() }, uCurve: curveUniforms.uCurve, uH: { value: 720 }, ...tagUniforms() },
+      vertexShader: CURVE_GLSL + TAG_GLSL + /* glsl */ `
         attribute float aAlpha;
         attribute float aSize;
         uniform float uH;
         varying float vA;
         varying float vCut;
+        varying vec3 vLicht;
         void main() {
           vec4 w = curveWorld(modelMatrix * vec4(position, 1.0));
+          vLicht = cwTag(w.xyz);
           vec4 mv = viewMatrix * w;
           gl_Position = projectionMatrix * mv;
           // Größe in Metern: gleich groß bei jeder Bildhöhe und jedem Blickwinkel (auch im Rückspiegel)
@@ -134,10 +141,11 @@ export class Rain {
         uniform sampler2D tDot;
         varying float vA;
         varying float vCut;
+        varying vec3 vLicht;
         void main() {
           float a = texture2D(tDot, gl_PointCoord).a;
           a *= 1.0 - smoothstep(vCut - 0.22, vCut, gl_PointCoord.y);
-          gl_FragColor = vec4(vec3(0.82, 0.85, 0.9), a * vA);
+          gl_FragColor = vec4(vec3(0.82, 0.85, 0.9) * vLicht, a * vA);
         }`,
       transparent: true,
       depthWrite: false,

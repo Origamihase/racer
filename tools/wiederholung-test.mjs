@@ -3,20 +3,25 @@
 // untereinander sähe nach einem Fehler aus“. Klasse: Wer mehrere Zeilen für denselben Moment aus einem kleinen Vorrat
 // würfelt (Gruß der Stammgäste, Rufe zum Glücksrad, Beitritte zum Fanclub, Reaktion auf die gekaufte Hupe), oder wer
 // „nicht gerade erst“ mit ein paar Würfen versucht, muss eine frische Zeile nehmen, solange es eine gibt.
-//   1. chatLine: Treffen alle Würfe eine eben gesagte Zeile, kommt die frische (R55-Z1).
+//   1. chatLine: Standen fast alle Zeilen eben im Chat, kommt die frische (R55-Z1). Und der Chat mischt: Jeder Satz eines
+//      Vorrats kommt einmal dran, bevor sich einer wiederholt, danach liegt zwischen zwei gleichen immer mehr als die
+//      Hälfte des Vorrats (22.12.2026).
 //   2. Stammgäste: Kein Gruß zweimal im selben Stream – erster Stream (alle zum ersten Mal da) und später (R55-Z2).
 //   3. Glücksrad (zwei Rufe), Fanclub-Beitritte, gekaufte Hupe: verschiedene Sätze (R55-Z3); Kofferraum-Kamera: nicht die
 //      Sätze vom letzten Mal.
-//   4. Simulierte Streams: Kein Satz eines Zuschauers steht innerhalb des Gedächtnisses des Chats (14 Zeilen) zweimal,
-//      außer Chören und Abstimmungen, bei denen sich Rufe wiederholen sollen.
+//   4. Simulierte Streams: Kein Satz eines Zuschauers steht innerhalb von 14 Zeilen zweimal, außer Chören und
+//      Abstimmungen, bei denen sich Rufe wiederholen sollen. Und der Chat merkt sich nur Sätze aus den Vorräten, keine
+//      fertigen Texte mit Namen und Orten (sein Gedächtnis chatWann wüchse sonst ohne Grenze).
+//   5. Abos: Zu einer Verlängerung schreibt niemand „Neues Abo!“ und zu einem neuen Abo niemand „Verlängert!“ (22.12.2026).
 //   node tools/wiederholung-test.mjs
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { Stammgaeste } from '../src/game/stamm.js';
-import { STAMM_LINES } from '../src/data.js';
+import { CHAT, STAMM_LINES } from '../src/data.js';
 import { FANCLUB } from '../src/game/spezialfolgen.js';
 import { FLEETBALL, GLUECKSRAD } from '../src/data-memes.js';
 import { mulberry32 } from '../src/util.js';
 import { vielfahrer } from './lib/gluecksrad.mjs';
+import { alleTexte } from './lib/quelltexte.mjs';
 
 let fails = 0;
 let checks = 0;
@@ -34,22 +39,41 @@ const ok = (cond, msg) => {
   const g = S.game;
   const pool = ['Erste Zeile im Vorrat', 'Zweite Zeile im Vorrat', 'Dritte Zeile im Vorrat'];
   // jeder Wurf trifft die erste Zeile, die eben im Chat stand
-  g.chatSeen = [pool[0]];
+  g.chatLine([pool[0]]);
   g.chatRnd = () => 0;
   const a = g.chatLine(pool);
   ok(a !== pool[0], `chatLine: alle Würfe trafen die eben gesagte Zeile, und sie kam noch einmal („${a}“)`);
-  // zufällig: Steht ein Teil des Vorrats im Gedächtnis, kommt nie eine davon, solange eine frische passt
+  // zufällig: Stand ein Teil des Vorrats eben im Chat, kommt nie eine davon, solange eine frische passt
   const R = mulberry32(55);
   g.chatRnd = R;
   let wieder = 0;
   for (let k = 0; k < 3000; k++) {
     const n = 2 + Math.floor(R() * 4);
-    const vorrat = Array.from({ length: n }, (_, i) => `Zeile ${i} von ${n}`);
-    g.chatSeen = vorrat.filter(() => R() < 0.7).slice(0, n - 1);
-    const seen = g.chatSeen.slice();
-    if (seen.includes(g.chatLine(vorrat))) wieder++;
+    const vorrat = Array.from({ length: n }, (_, i) => `Zeile ${i} von ${n} im Vorrat ${k}`);
+    const eben = vorrat.filter(() => R() < 0.7).slice(0, n - 1);
+    for (const l of eben) g.chatLine([l]);
+    if (eben.includes(g.chatLine(vorrat))) wieder++;
   }
   ok(wieder === 0, `chatLine: ${wieder} von 3000 Zeilen standen eben schon im Chat, obwohl eine frische passte`);
+  // der Chat mischt (22.12.2026): jeder Satz einmal, bevor sich einer wiederholt, und danach nie bald derselbe
+  for (const n of [2, 3, 5, 8, 13, 30, 75]) {
+    const vorrat = Array.from({ length: n }, (_, i) => `Satz ${i} von ${n}`);
+    const gesagt = Array.from({ length: 20 * n }, () => g.chatLine(vorrat));
+    const runde = new Set(gesagt.slice(0, n)).size;
+    ok(runde === n, `chatLine: In den ersten ${n} Zeilen aus einem Vorrat von ${n} kamen nur ${runde} verschiedene Sätze`);
+    let abstand = Infinity;
+    const zuletzt = new Map();
+    gesagt.forEach((l, i) => {
+      if (zuletzt.has(l)) abstand = Math.min(abstand, i - zuletzt.get(l));
+      zuletzt.set(l, i);
+    });
+    ok(abstand > n / 2, `chatLine: Vorrat von ${n} Sätzen, derselbe kam nach ${abstand} Zeilen wieder`);
+    ok(zuletzt.size === n && new Set(gesagt.slice(-3 * n)).size > n * 0.8, `chatLine: Vorrat von ${n} Sätzen, zuletzt nur noch ${new Set(gesagt.slice(-3 * n)).size} verschiedene`);
+  }
+  // … aus einem gemischten Vorrat immer noch auch die kurzen Rufe, und die dürfen sich häufen
+  const kurz = Array.from({ length: 300 }, () => g.chatLine(['F', 'F', 'Ein ganzer Satz dazu', 'Und noch ein Satz']));
+  const f = kurz.filter((l) => l === 'F').length;
+  ok(f > 100 && f < 200, `chatLine: „F“ kam in ${f} von 300 Zeilen, erwartet rund die Hälfte`);
 }
 
 // --- 2. Stammgäste ------------------------------------------------------------------------------------------------
@@ -187,21 +211,25 @@ const ok = (cond, msg) => {
   const erlaubt = (t) => t.length <= 3 || /^[\d\s!]+$/.test(t) || CHOR.test(t) || FANCLUB.chor.includes(t);
   let zeilen = 0;
   const funde = [];
+  const imQuelltext = new Set(alleTexte().map((t) => t.text));
+  const fertig = [];
+  let gemerkt = 0;
   for (const seed of [1, 2, 5, 7, 9]) {
     const S = makeStream({ seed, endless: true, live: true, driver: DRIVERS.zuegig });
-    // (steht der ganze passende Vorrat schon im Gedächtnis, wiederholt chatLine mit Absicht – zwei Spenden über genau
-    // 4 € kurz nacheinander, zwei Sätze dazu: Diese Zeilen zählen nicht)
+    // (stand der ganze passende Vorrat eben erst im Chat, wiederholt chatLine mit Absicht: Diese Zeilen zählen nicht)
     const g = S.game;
     const chatLine = g.chatLine.bind(g);
     const erschoepft = new Set();
     g.chatLine = (pool) => {
       const fits = pool.filter((l) => g.fits(l));
-      const voll = fits.every((l) => g.chatSeen.includes(l));
+      const voll = fits.every((l) => g.eben(l));
       const line = chatLine(pool);
       if (voll) erschoepft.add(line);
       return line;
     };
     for (let k = 0; k < 2400; k++) S.step(1);
+    gemerkt += g.chatWann.size;
+    fertig.push(...[...g.chatWann.keys()].filter((l) => !imQuelltext.has(l)));
     const zuschauer = S.log.chat.filter((l) => !l.bot && !erschoepft.has(l.text));
     const zuletzt = new Map();
     zuschauer.forEach((l, i) => {
@@ -213,7 +241,39 @@ const ok = (cond, msg) => {
     });
   }
   ok(!funde.length, `simulierte Streams: ${funde.length} Sätze zweimal innerhalb von 14 Zeilen (${funde.slice(0, 4).join(' · ')})`);
+  ok(gemerkt > 1000, `simulierte Streams: Der Chat merkte sich nur ${gemerkt} Sätze – prüft der Abschnitt noch?`);
+  ok(!fertig.length, `chatLine merkt sich ${fertig.length} fertige Texte statt der Sätze aus dem Vorrat, das Gedächtnis wächst mit jedem Namen (${fertig.slice(0, 3).join(' · ')})`);
   console.log(`Simulierte Streams: ${zeilen} Zeilen von Zuschauern, ${funde.length} Wiederholungen`);
+}
+
+// --- 5. Abos ------------------------------------------------------------------------------------------------------
+{
+  const S = makeStream({ seed: 8, endless: true, driver: DRIVERS.mittel });
+  const g = S.game;
+  const later = g.later;
+  const nur = { new: new Set(CHAT.subNeu), resub: new Set(CHAT.resub) };
+  const je = { new: 0, resub: 0 };
+  let falsch = null;
+  try {
+    g.later = (at, fn) => fn(); // alle Rufe sofort
+    for (let k = 0; k < 400; k++) {
+      const art = k % 2 ? 'resub' : 'new';
+      const vor = S.log.chat.length;
+      g.onStream({ type: 'sub', kind: art, months: 7, tier: 1, amount: 2.5 });
+      const t = S.log.chat.slice(vor).filter((l) => !l.bot).map((l) => l.text);
+      je[art] += t.filter((x) => nur[art].has(x)).length;
+      const fremd = t.find((x) => nur[art === 'new' ? 'resub' : 'new'].has(x));
+      if (fremd) falsch ??= `${art === 'new' ? 'neues Abo' : 'Verlängerung'}: „${fremd}“`;
+    }
+  } finally {
+    g.later = later;
+  }
+  ok(!falsch, `Abos: Der Ruf passt nicht zum Abo (${falsch})`);
+  ok(je.new >= 20 && je.resub >= 20, `Abos: nur ${je.new} Rufe eigens zu neuen Abos und ${je.resub} zu Verlängerungen – prüft der Abschnitt noch?`);
+  // (Zeilen, die schon im Wortlaut nur zu einem von beiden passen, stehen nicht im gemeinsamen Vorrat)
+  const gemeinsam = CHAT.sub.filter((l) => /neues abo|willkommen|verläng|stammgast|stammzuschauer/i.test(l));
+  ok(!gemeinsam.length, `Abos: Im Vorrat für beide steht „${gemeinsam[0]}“`);
+  console.log(`Abos: ${je.new} eigene Rufe zu neuen, ${je.resub} zu verlängerten`);
 }
 
 console.log(`${checks} Prüfungen, ${fails} Fehler`);

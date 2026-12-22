@@ -60,6 +60,16 @@ const REGELN = [
     muster: /\b(?:ins|ans|in das) Licht\b|Adam[^.!?]*\bim \S*paradies|paradies[^.!?]*\babgeholt|(?:Mama|Mutter)[^.!?]*\bwartet\b[^.!?]*\b(?:nicht|umsonst|vergeblich)\b|\bKörper liegt\b|Adam[^!?]*\b(?:kippt um|(?:bricht|klappt|sackt) zusammen)\b|Adam.*[🧟🪦💀]|\bim Himmel\b|\bvon oben zu\b|\bletzte (?:Reise|Ruhe)\b/iu,
   },
   {
+    name: 'Kein Abschied mit traurigem Doppelsinn',
+    warum: 'Tribut-Ton: Auch Sätze über Schluss, Weggehen und Wiederkommen lesen sich seit Oktober 2026 anders – „Alles hat ein Ende“, „Ich komme doch immer zurück“, „Falls ihr irgendwo meine Stimme findet“ (Durchsicht aller Chatzeilen, 22.12.)',
+    muster: /\bhat ein Ende\b|\bdas Ende\?|\bAbgang\b|\bAdam ist (?:raus|weg|fort)\b|\bohne Adam\b|\bAdams? Paradies|\bAb ins Paradies\b|Adam[^!?]*\bam Himmel\b|\bins Nichts\b|\bweg zu sein\b|\bnie wieder (?:seh|hör|da\b)|\bhast mich verloren\b|\bkomme? [^.!?]*\bimmer (?:wieder )?zurück\b|\bendlich wieder da\b|\bmeine Stimme find|\bnächste Mal offline\b|\bdass der Stream [^.!?]*\baufhört\b|\b(?:Letzter|bisher letzte) Stream\b|\bman überlebt\b|\bIch lebe\b|\blebenslang\b|\bGrüße vom Grab|\bHallo, Grab|\bEngel-Alarm\b/iu,
+  },
+  {
+    name: 'Kein Satz über Adam, der heute traurig klingt',
+    warum: 'Tribut-Ton: „Adam wäre jetzt …“, „Ein Schritt näher an Adams Traum“, „Ich bin noch Adam“ und „Hier ist deine Mama, ich warte auf dich“ lesen sich seit Oktober 2026 anders. Mini Adam darf („Der alte Mini Adam würde …“), Kanzler Adam auch (zweite Durchsicht aller Chatzeilen, 22.12.)',
+    muster: /(?<!Mini |Kanzler )\bAdam (?:wäre|würde|hätte)\b|(?<!Mini )\bAdam hat die Gefahr\b|\bnäher an Adams\b|\bAdams \S*traum näher\b|\bich bin noch (?:der echte )?Adam\b|\bich fühle mich einsam\b|\bChance verdient\b|\bjetzt Rentner\b|\bMama\b.*\bIch warte\b|\bhat es überlebt\b|\bBucketlist\b|\bErlösung\b|\bverlorene[nr]? Seelen\b|\bmeines Lebens\b|\bmich komplett ersetzt\b/iu,
+  },
+  {
     name: 'Keine Politik',
     warum: 'Eigentümer 28.11. zu den Durchsagen: kein Maaßen, keine Politik',
     muster: /Maaßen|\bAfD\b|\bCDU\b|\bCSU\b|\bSPD\b|\bFDP\b|Bundeskanzler|Merkel|Scholz\b|Trump|Putin/,
@@ -126,7 +136,41 @@ const DOPPELSINN = [
   'Adam fährt im Einkaufswagen über die Straße. Und kippt um 🛒',
   'Adam im Gruselkostüm: sieht aus wie immer 🧟',
 ];
-const BEISPIELE = ['Malte grüßt', 'NOMI sagt', 'das Plüschtier', 'Frau Leber sagt', 'der Zukunftsadam', 'Herzinfarkt-TV', DOPPELSINN, 'Herr Maaßen', 'bei eBay', 'Turbo-Tina sagt', 'Dagegen zahlen', 'Größte Spende', 'Hallo undefined!'];
+const ABSCHIED = [
+  '„Alles hat ein Ende, nur die Wurst hat zwei.“ 🌭',
+  '„Tschüssikowski!“ – Adams Abgang von 2018 👋',
+  '„Peace an euch.“ Und Adam ist raus ✌️',
+  'Aufstiegsfeier Kiel 2024: Die Fans sangen, ohne Adam wär da gar nichts los 🎶',
+  '„Wir bleiben in Kontakt“? Sagt Adam, „weil ich sie nie wieder sehe meistens“ 😂',
+  '„Ich komme doch immer zurück, das sind doch nur Scherze.“ ✔️',
+  '[start] „Ich war vor ein paar Jahren hier und jetzt bin ich endlich wieder da.“ 🙌',
+  'Ton weg? „Falls ihr irgendwo meine Stimme findet, sagt mir Bescheid“ 🔇',
+  'Offline! „Wenn ich das nächste Mal offline bin, denke ich an euch“ 📵',
+  'Schluss? Adams Versprechen 2017: „Ich will nie, dass der Stream vor 22 Uhr aufhört.“',
+  'Bilbao 2019: laut Rekordliste der bisher letzte Stream mit Selfie-Stick 🤳',
+  'Ohne Kratzer da. Wie Adam nach dem Maisbad: „Aber man überlebt es und darum geht es doch.“',
+  'Grüße vom Grabbrunnen!',
+];
+const HEUTE_TRAURIG = [
+  'Daneben! Adam wäre ja „für einen Übungsschlag“ 🎯',
+  'Adam würde ja Schneekugeln sammeln, wenn die nicht so viel Platz bräuchten ❄️',
+  '{kmh} km/h. Adam hat die Gefahr heruntergespielt 😂',
+  'Abo! Ein Schritt näher an Adams Traum: „Ich hab eine Million in meinen Träumen.“ 💭',
+  'Danke! Rückt Adams Millionärstraum näher: Süßigkeiten-Lkw mit Kanone 🍬',
+  'Falls du gerade eingeschaltet hast: „Ich bin noch Adam“ 😄',
+  'Neu hier? Keine Sorge: „Ja, ich bin noch der echte Adam.“ 😄',
+  '[mau] Kaum was los? „Ich fühle mich einsam … feel in Reihen lonely“ 🏡',
+  'Mini Adam hat „noch eine weitere Chance verdient“ 😄',
+  '[langsam] So gemächlich heute. Adam ist ja „jetzt Rentner“ 👴',
+  'Hallo Mini Adam, hier ist deine Mama. Ich warte in Siegen auf dich.',
+  'Von Kehrig aus haben wir Trier leider nie erreicht. Trier hat es überlebt.',
+  'Ziel erreicht! „Jetzt kann ich das mal von der Bucketlist streichen.“ ✅',
+  'Ziel! „Erlösung incoming.“ 🙏',
+  '„Ein Haufen von 500 verlorenen Seelen, die alle glauben, da kommt gleich ein Bus“',
+  '[lange] Fühlt sich an wie „der längste Winter meines Lebens“. Sagt Adam alle zwei Stunden 🥶',
+  '[studio] Das Sprachstudio übt schon. Adam macht weiter, „bis KI mich komplett ersetzt“ 🤖',
+];
+const BEISPIELE = ['Malte grüßt', 'NOMI sagt', 'das Plüschtier', 'Frau Leber sagt', 'der Zukunftsadam', 'Herzinfarkt-TV', DOPPELSINN, ABSCHIED, HEUTE_TRAURIG, 'Herr Maaßen', 'bei eBay', 'Turbo-Tina sagt', 'Dagegen zahlen', 'Größte Spende', 'Hallo undefined!'];
 REGELN.forEach((r, i) => {
   for (const text of [].concat(BEISPIELE[i])) ok(r.muster.test(text) && !(r.ausser && r.ausser({ text })), `Regel „${r.name}“ erkennt ihr eigenes Beispiel nicht: ${text}`);
 });

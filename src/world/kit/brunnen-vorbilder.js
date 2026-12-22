@@ -26,8 +26,8 @@ function langendiebach(b) {
     b.xf([k * 0.49, 3.08, 0], [Math.PI / 2, 0, 0], 1, () => F.torus(0, 0, 0, 0.18, 0.095, SAND));
     F.rod([k * 0.48, 3.21, 0], [0, 3.45, 0], 0.11, SAND);
   }
-  F.rbox(0, 2.58, 0, 2.09, 0.29, 0.41, 0.03, SAND);
-  F.rbox(0, 2.87, 0, 2.24, 0.11, 0.52, 0.04, STONE);
+  F.rbox(0, 2.58, 0, 2.09, 0.29, 0.41, 0.03, SAND, { bottom: true });
+  F.rbox(0, 2.87, 0, 2.24, 0.11, 0.52, 0.04, STONE, { bottom: true });
   F.ball(0, 3.32, 0, 0.26, SAND, { sy: 1.48, sz: 0.73 });
   F.rod([-0.85, 2, 0], [0.85, 2, 0], 0.035, IRON);
   F.cyl(0, 1.07, 0, 0.018, 0.018, 0.93, CITY.woodDark);
@@ -165,7 +165,7 @@ function marktdach(b) {
     });
     bogen(b, [x * 0.88, 1.53, z * 0.88], [-x * 0.76, 0.42, -z * 0.76], wy);
     b.at(0, 3.35, 0, a + Math.PI / 3, () => {
-      b.F.rbox(0, 0, 1, 3.56, 0.34, 0.53, 0.04, STONE);
+      b.F.rbox(0, 0, 1, 3.56, 0.34, 0.53, 0.04, STONE, { bottom: true });
       b.F.box(0, 0.26, 1, 3.6, 0.05, 0.55, CITY.gold);
     });
   }, Math.PI);
@@ -192,7 +192,7 @@ function obelisk(b, pass) {
   sockel(b, 0, 0, 1.51, 0.97, 8);
   const y = mende ? 1.5 : 1.89;
   if (!mende) for (const x of [-0.38, 0.38]) for (const z of [-0.38, 0.38]) F.ball(x, 1.7, z, 0.2, STONE);
-  F.rbox(0, y, 0, 1.18, 0.16, 1.18, 0.035, STONE);
+  F.rbox(0, y, 0, 1.18, 0.16, 1.18, 0.035, STONE, { bottom: true });
   const h = mende ? 4.23 : 2.66;
   F.frust(0, y + 0.16, 0, 0.95, 0.95, 0.45, 0.45, h, SAND);
   F.frust(0, y + h + 0.16, 0, 0.45, 0.45, 0.03, 0.03, 0.38, SAND);
@@ -249,7 +249,10 @@ function schalen(b, pass, rnd) {
     figureAt(b, 0, oben + 0.17, 0, 0, 1.53);
     return [wy, oben + 1.8];
   }
-  if (salzburg) figur(b, 'oceanus', 0, oben, 0, 0, 1.08, 'stein');
+  if (salzburg) {
+    F.cyl(0, oben - 0.2, 0, 0.24, 0.24, 0.24, STONE); // sonst stünde er auf dem Wasser der Schale
+    figur(b, 'oceanus', 0, oben + 0.04, 0, 0, 1.08, 'stein');
+  }
   const h = chicago ? 5.6 : salzburg ? 0.59 : 1.87;
   duese(b, 0, 0, oben + (salzburg ? 0.95 : 0), h, rnd, 0.079);
   return [wy, oben + h + (salzburg ? 1.14 : 0.19)];
@@ -297,7 +300,7 @@ function nische(b, pass) {
       for (let i = 0; i < 6; i++) F.ball(k * (0.32 + i * 0.4), 0.58, -0.23 + Math.sin(i) * 0.35, 0.49, STONE, { ws: 7, hs: 4, sy: 1.22 - 0.08 * i });
     }
   }
-  F.rbox(0, haut - 0.19, z - 0.12, breite + 0.16, 0.24, 1.04, 0.04, SAND);
+  F.rbox(0, haut - 0.19, z - 0.12, breite + 0.16, 0.24, 1.04, 0.04, SAND, { bottom: true });
   F.rbox(0, haut + 0.05, z - 0.17, breite * 0.58, 0.49, 0.76, 0.07, STONE);
   F.ball(0, haut + 0.43, z + 0.21, 0.33, SAND, { sy: 1.24, sz: 0.51 });
   if (rom) {
@@ -373,7 +376,7 @@ function gruppen(b, pass) {
   sockel(b, 0, 0, y, graces ? 0.85 : 0.59);
   if (graces) {
     kreis(3, 0.38, (x, z, a) => figureAt(b, x, y, z, a, 1.69));
-    kreis(3, 0, (x, z, a) => spout(b, a, 0.73, 1.03, wy));
+    kreis(3, 0, (x, z, a) => spout(b, a, 0.6, 1.03, wy, { len: 0.58 }));
   } else if (amanda) {
     figureAt(b, 0, y, 0, 0, 1.69);
     kreis(4, 2.64, (x, z, a) => {
@@ -410,7 +413,7 @@ function maschinen(b) {
     b.at(x, 0, z, i * 0.91, () => {
       F.cyl(0, 0.1, 0, 0.21, 0.19, 0.42, IRON);
       F.rod([0, 0.43, 0], [0, h, 0], 0.067, IRON);
-      F.rod([-0.42, h, 0], [0.53, h, 0], 0.055, IRON);
+      F.rod([-0.42, h, 0], [0.53, h, 0], 0.055, IRON, { caps: true });
       F.rod([0, h - 0.28, 0], [0.33, h, 0], 0.035, IRON);
       F.ball(0, h, 0.035, 0.09, PAL.steel);
       if (i === 1) figureAt(b, -0.31, h - 0.38, 0.11, 0, 1);
@@ -448,6 +451,8 @@ function wasserfall(b, pass) {
   if (typ === 'wand') {
     const h = 3.95;
     F.lathe(0, 0, 0, [[3.01, 0.1], [3.01, h], [2.72, h], [2.72, 0.1]], STONE, { a0: Math.PI / 2, a1: 1.5 * Math.PI, seg: 36, top: false });
+    // die beiden Stirnseiten der offenen Halbrundmauer
+    for (const k of [-1, 1]) F.quad([k * 2.72, 0.1, 0], [k * 3.01, 0.1, 0], [k * 3.01, h, 0], [k * 2.72, h, 0], STONE, { beide: true });
     const n = b.lod ? 16 : 48;
     for (let i = 0; i < n; i++) {
       const a = Math.PI * (0.5 + (i + 0.5) / n);
@@ -510,7 +515,7 @@ function scott(b, pass, rnd) {
     bogen(b, [x * 0.68, 0.93, z * 0.68], [Math.sin(a) * 2.05, 0.89, Math.cos(a) * 2.05], 0.68);
   });
   sockel(b, 0, 0, 1.16, 1.69);
-  kreis(8, 1.5, (x, z, a) => b.F.rod([x * 0.63, 0.93, z * 0.63], [1.71 * Math.sin(a), 0.93, 1.71 * Math.cos(a)], 0.075, PATINA));
+  kreis(8, 1.5, (x, z, a) => b.F.rod([x * 0.63, 0.93, z * 0.63], [1.71 * Math.sin(a), 0.93, 1.71 * Math.cos(a)], 0.075, PATINA, { caps: 'end' }));
   kreis(4, 1.31, (x, z, a) => figureAt(b, x, 1.16, z, a, 0.84));
   const oben = schale(b, 1.13, 0.77, 1.16, 10);
   duese(b, 0, 0, oben, 6.72, rnd, 0.11);
@@ -530,7 +535,7 @@ function pretoria(b) {
       figur(b, k < 0 ? 'grazie' : 'herzog', k * 1.51, 1.03, 3.67, k * 0.35, 1.24, 'stein');
     }
   }));
-  const y = schale(b, 1.39, 2.33, wy, 20);
+  const y = schale(b, 1.39, 2.33, wy, 20, STONE, (i) => i % 5); // nicht auf die vier Treppen
   b.F.cyl(0, y - 0.18, 0, 0.42, 0.26, 1.23, STONE);
   const oben = schale(b, y + 0.94, 1.27, y, 12);
   b.F.cyl(0, oben - 0.12, 0, 0.28, 0.22, 0.41, STONE);

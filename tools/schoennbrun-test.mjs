@@ -51,7 +51,7 @@ const loose = (base = {}) => new Proxy(base, { get: (t, k) => (k in t ? t[k] : n
   const N = 20000;
   for (const winter of [false, true]) {
     const n = { an: 0, aus: 0, leer: 0, gefroren: 0, kaputt: 0, zaun: 0 };
-    for (let i = 0; i < N; i++) n[zustandFor({ key: 'Fulda', seed: i * 7919 + 13, salt: 4711, winter, kind: 'fountainMarket' })]++;
+    for (let i = 0; i < N; i++) n[zustandFor({ key: 'Kassel', seed: i * 7919 + 13, salt: 4711, winter, kind: 'fountainMarket' })]++;
     for (const z of ['aus', 'leer', 'kaputt', 'zaun']) ok(Math.abs(n[z] / N - ZUSTAND_CHANCE[z]) < 0.012, `Zustand ${z}: ${(n[z] / N).toFixed(3)} statt ${ZUSTAND_CHANCE[z]}`);
     if (winter) ok(Math.abs(n.gefroren / N - ZUSTAND_CHANCE.gefroren) < 0.012, `gefroren im Winter: ${(n.gefroren / N).toFixed(3)}`);
     else ok(n.gefroren === 0, `gefroren im Sommer: ${n.gefroren}`);

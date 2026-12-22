@@ -264,7 +264,7 @@ facecam.setWheel(tesla.adam.wheel.m, tesla.adam.wheel.r);
 // übersetzte three.js mitten in der Fahrt fünf Programme neu – ein Ruckler, den das Aufwärmen verhindern soll.)
 // (ohne Farbpuffer in Gleitkomma gibt es kein Umgebungsbild: world/sky.js updateEnv)
 sky.onEnv = (tex) => {
-  cockpit.scene.environment = tex;
+  cockpit.setEnvironment(tex);
   facecam.scene.environment = tex;
 };
 sky.onEnv(sky.envTarget ? sky.envTarget.texture : null);
@@ -1565,7 +1565,7 @@ function step(dt, { render = true, t } = {}) {
     facecam.adam.animate(worldT, adamOpts);
     // so viel Sonne kommt gerade am Wagen an (Wolkenschatten): Innenraum und Facecam gehen mit
     const sunHere = cloudSunAt(p.x, 0) * (1 - 0.9 * phase.nacht) * (1 - 0.4 * phase.gold);
-    facecam.update({ t: worldT, dt, steer: wheelV, overcast: cloud, sun: sunHere, speed: p.speed, shake: cockpit.shake, rain: seitenRegen, world: sideOn() });
+    facecam.update({ t: worldT, dt, steer: wheelV, overcast: cloud, sun: sunHere, nacht: phase.nacht, speed: p.speed, shake: cockpit.shake, rain: seitenRegen, world: sideOn() });
     const showcase = stopRun.on || tvRun.on || (kgRun.on && !kgRun.inside) || state === 'title' || state === 'charge' || state === 'ending' || state === 'over';
     tesla.cabinLight.intensity = cockpitOn ? 0 : showcase ? 3.2 : 0.9;
     sky.cloudShade = showcase ? 0 : 1;
@@ -1616,6 +1616,7 @@ function step(dt, { render = true, t } = {}) {
   const wagen = carMatrix.elements;
   sunUniforms.uWagen.value.set(wagen[12], wagen[14], -wagen[8], -wagen[10]);
   sunUniforms.uHoehe.value = wagen[13];
+  sunUniforms.uSteigung.value = courseEnv.grade;
   sunUniforms.uLampe.value = phase.lampen;
   tesla.setLicht(phase.lampen);
   sky.update(frozen ? 0 : dt, camera, s, simT, skyView);

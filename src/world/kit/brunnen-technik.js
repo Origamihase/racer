@@ -11,7 +11,7 @@ const seiten = [-1, 1];
 
 function flansch(b, x, y, z, r) {
   const { F } = b;
-  F.cyl(x, y, z, r, r, 0.108, IRON);
+  F.cyl(x, y, z, r, r, 0.108, IRON, { bottom: true });
   kreis(8, r * 0.81, (dx, dz) => F.cyl(x + dx, y + 0.102, z + dz, 0.033, 0.033, 0.047, steel, { seg: 6 }));
 }
 function ventil(b, x, y, z, farbe) {
@@ -52,7 +52,7 @@ function dublette(b) {
     flansch(b, x, 0.55, 0.23, 0.52);
     F.cyl(x, 0.65, 0.23, 0.203, 0.203, 1.09, c);
     for (const y of [0.83, 1.41, 1.72]) flansch(b, x, y, 0.23, 0.33);
-    F.rod([x, 1.23, -0.8], [x, 1.23, 0.23], 0.147, c);
+    F.rod([x, 1.23, -0.8], [x, 1.23, 0.23], 0.147, c, { caps: true });
     F.rod([x, 1.23, 0.23], [x * 0.48, 1.23, 0.23], 0.106, c);
     figureAt(b, x * 0.49, 1.05, 0.32, 0, 0.36);
     ventil(b, x, 2.03, 0.23, c);

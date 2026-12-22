@@ -22,6 +22,7 @@ import { buildProps } from './props.js';
 import { buildRadar } from './radar.js';
 import { grainTexture, weaveTexture, leatherTexture, perfTexture, walnutTexture, labelAtlas, decalAtlas, decalUV } from './cabinTextures.js';
 import { zufall } from '../zufall.js';
+import { KABINE_NACHT } from '../game/tageszeit.js';
 
 // eigener Zufall (zufall.js): was nur das Bild oder den Klang ausschmückt, zieht nicht aus Math.random
 const OPTIK = zufall('optik');
@@ -105,16 +106,19 @@ const ENV = 0.5;
 // Kabinenlicht bei Sonne: so viel, dass Anthrazit lesbar bleibt, aber nicht mehr – sonst brennen die hellen
 // Plüschhände aus. Die Formen tragen dafür aufgemalte Schatten (Vertexfarben) und weicher Glanz.
 const LIGHT = { hemi: 2.45, sun: 1.8, back: 1.0 };
+// Der Rahmen im Innenspiegel (Dachhimmel, C-Säulen, Kopfstützen) liegt hinter dem Glas: so dunkel wie das Spiegelbild
+const RAHMEN = new THREE.Color(0xcccccc).r;
 
 /**
  * Spiegelglas: das Bild der Rückspiegel-Kamera, wie ein Spiegel es zurückwirft – etwas dunkler als die Welt (die
  * Silberschicht hinter dem Glas wirft gut vier Fünftel zurück), zum Rand hin dunkler (die geschliffene Kante), mit
  * einem schwachen Schimmer des Himmels schräg über dem Glas. Kein Bildschirm: kein eigenes Leuchten, keine Anzeige.
  * Lage im Glas aus der UV: fx = (1 − u) · sx, fy = (v − oy) · sy (beide 0 … 1 über das Glas).
+ * uHimmel: so hell ist der Himmel gerade, der darauf schimmert (nachts fast nichts, siehe update).
  */
 function mirrorGlass(sx, oy, sy) {
   return new THREE.ShaderMaterial({
-    uniforms: { map: { value: null }, uFit: { value: new THREE.Vector3(sx, oy, sy) } },
+    uniforms: { map: { value: null }, uFit: { value: new THREE.Vector3(sx, oy, sy) }, uHimmel: { value: 1 } },
     vertexShader: /* glsl */ `
       varying vec2 vUv;
       void main() {
@@ -124,6 +128,7 @@ function mirrorGlass(sx, oy, sy) {
     fragmentShader: /* glsl */ `
       uniform sampler2D map;
       uniform vec3 uFit;
+      uniform float uHimmel;
       varying vec2 vUv;
       ${WELT_TONWERT}
       void main() {
@@ -132,7 +137,7 @@ function mirrorGlass(sx, oy, sy) {
         vec3 c = texture2D(map, vUv).rgb * 0.8 * mix(0.7, 1.0, smoothstep(0.0, 0.08, e));
         // Schimmer: ein breites, sehr schwaches Band schräg über das Glas, oben etwas heller
         float band = f.x * 0.55 + f.y - 0.95;
-        c += vec3(0.055, 0.06, 0.07) * (exp(-band * band * 18.0) + 0.35 * f.y);
+        c += vec3(0.055, 0.06, 0.07) * uHimmel * (exp(-band * band * 18.0) + 0.35 * f.y);
         gl_FragColor = vec4(c, 1.0);
         ${WELT_TONWERT_SCHRITT}
         #include <colorspace_fragment>
@@ -348,9 +353,9 @@ export class Cockpit {
 
     // weiche Schatten unter allem, was auf dem Armaturenbrett steht
     this.shadowMat = new THREE.MeshBasicMaterial({ color: 0x000000, map: softDotTexture(), transparent: true, opacity: 0.6, depthWrite: false });
-    // Lack, Klavierlack und Satin spiegeln die Umgebung in voller Stärke (siehe update)
+    // Lack, Klavierlack und Satin spiegeln die Umgebung in eigener Stärke (siehe update; userData.himmel: am Tag)
     this.mirrorish = [this.MS.gloss, this.MS.satin, this.MS.paint, this.MS.hood];
-    this.env = null;
+    for (const m of this.mirrorish) m.userData.himmel = m.envMapIntensity;
     const S = {};
     for (const k of Object.keys(this.MS)) S[k] = [];
     S.shadow = [];
@@ -653,8 +658,8 @@ export class Cockpit {
     const maskGeo = glassGeo.clone();
     const mUv = maskGeo.attributes.uv;
     for (let i = 0; i < mUv.count; i++) mUv.setXY(i, pos.getX(i) / mw + 0.5, pos.getY(i) / mh + 0.5);
-    // (auch er liegt hinter dem Glas: so dunkel wie das Spiegelbild)
-    this.mirrorFrame = new THREE.Mesh(maskGeo, new THREE.MeshBasicMaterial({ map: rearWindowTexture(), color: 0xcccccc, transparent: true, depthWrite: false }));
+    this.mirrorFrame = new THREE.Mesh(maskGeo, new THREE.MeshBasicMaterial({ map: rearWindowTexture(), transparent: true, depthWrite: false }));
+    this.mirrorFrame.material.color.setScalar(RAHMEN);
     this.mirrorFrame.position.z = 0.021;
     mirror.add(glass, this.mirrorFrame);
     this.root.add(mirror);
@@ -930,6 +935,20 @@ export class Cockpit {
   }
 
   /**
+   * Das Umgebungsbild des Himmels, sobald er eins gebacken hat (main.js sky.onEnv): Die spiegelnden Teile bekommen es
+   * direkt, mit eigener Stärke (update). Sofort, denn der Himmel gibt das alte im selben Bild frei. (Code-Audit 11
+   * R60-L9, 22.12.2026: update holte es sich erst im nächsten Bild – bei jedem Wetterwechsel waren Spiegelgehäuse, Haube
+   * und Klavierlack ein Bild lang schwarz.)
+   */
+  setEnvironment(tex) {
+    this.scene.environment = tex;
+    for (const m of this.mirrorish) {
+      m.envMap = tex;
+      m.needsUpdate = true;
+    }
+  }
+
+  /**
    * @param {object} st steer (-1..1), speed (m/s), latAcc, t, dt, wiperAngles [a, b], sunDir, overcast,
    *   adam (Animationswerte der Figur, wie sie main.js für Mini Adam im Auto und in der Facecam rechnet), gesture (was
    *   die Hände der Figur im Auto gerade tun, miniAdam gestures: die Fensterhand macht es nach, placeGesture),
@@ -951,7 +970,9 @@ export class Cockpit {
     this.placeGesture(st.gesture);
     this.placeArms();
     // Wischer
-    if (st.wiperAngles) this.wipers.set(st.wiperAngles, st.wiperFlex, 1 - 0.35 * (st.overcast || 0));
+    const nacht = st.nacht ?? 0;
+    const kabine = 1 - KABINE_NACHT.kabine * nacht;
+    if (st.wiperAngles) this.wipers.set(st.wiperAngles, st.wiperFlex, (1 - 0.35 * (st.overcast || 0)) * kabine);
     this.ticketTick(dt, st.wiperAngles);
     // Wackel-Elsa: Feder-Dämpfer auf Querbeschleunigung
     if (this.elsaSpring.visible) {
@@ -973,22 +994,20 @@ export class Cockpit {
       this.sun.target.position.copy(this.root.position);
     }
     this.sun.intensity = LIGHT.sun * (1 - o * 0.85) * (st.sun ?? 1); // st.sun: Anteil der Sonne unter Wolkenschatten
-    const nacht = st.nacht ?? 0;
-    this.hemi.intensity = (LIGHT.hemi - o * 0.4) * (1 - 0.63 * nacht);
-    this.back.intensity = (LIGHT.back - o * 0.25) * (1 - 0.76 * nacht);
-    this.scene.environmentIntensity = ENV * (1 - 0.85 * nacht);
+    this.hemi.intensity = (LIGHT.hemi - o * 0.4) * kabine;
+    this.back.intensity = (LIGHT.back - o * 0.25) * (1 - KABINE_NACHT.streulicht * nacht);
+    const himmel = 1 - KABINE_NACHT.himmel * nacht;
+    this.scene.environmentIntensity = ENV * himmel;
+    // (was ohne Lichtquellen gezeichnet wird, geht mit: der Schimmer auf den Spiegeln, der Rahmen im Innenspiegel)
+    this.mirrorMat.uniforms.uHimmel.value = this.sideMirrorMat.uniforms.uHimmel.value = himmel;
+    this.mirrorFrame.material.color.setScalar(RAHMEN * kabine);
     this.displayMat.color.setScalar(1 - 0.22 * nacht);
-    // Spiegelnde Teile bekommen die Umgebung direkt (mit eigener Stärke), sobald main.js sie setzt oder tauscht
-    const env = this.scene.environment;
-    if (env !== this.env) {
-      this.env = env;
-      for (const m of this.mirrorish) {
-        m.envMap = env;
-        m.needsUpdate = true;
-      }
+    // Mit eigener envMap gelten Drehung und Stärke des Materials, nicht die der Szene (three.js liest dann
+    // envMapIntensity statt environmentIntensity): mit dem Kurs mitdrehen und nachts dunkler werden wie die Welt
+    for (const m of this.mirrorish) {
+      m.envMapRotation.copy(this.scene.environmentRotation);
+      m.envMapIntensity = m.userData.himmel * himmel;
     }
-    // Mit eigener envMap gilt die Drehung des Materials, nicht die der Szene: mit dem Kurs mitdrehen wie die Welt
-    for (const m of this.mirrorish) m.envMapRotation.copy(this.scene.environmentRotation);
     if (this.driver && this.driver.root.visible) this.driver.animate(t, st.adam || { steer: st.steer });
     this.nomi.update(dt, t, -0.16, st.visible !== false);
     this.screen.update(dt, st.screen);

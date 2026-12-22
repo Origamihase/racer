@@ -27,7 +27,7 @@ function messeturm(b) {
   const cyl = circle(18, near ? 28 : 16);
   prism(F, cyl, 150, 184, mix(red, 0xffffff, 0.06), { smooth: 0.8 });
   // Pyramide: hellgraues Blech, etwas steiler als 45°
-  spire(F, chamfer(34, 34), 184, 214, 0xe2ddd8, { g: [0.9, 1.08] });
+  spire(F, chamfer(34, 34), 184, 214, 0xe2ddd8, { g: [0.9, 1.08], bottom: true });
   F.cyl(0, 214, 0, 0.35, 0.1, 5, 0xd8d2cc, { seg: 4 });
   // Fensterschlitze als senkrechte Streifen
   const slot = 0x5b6880;
@@ -397,7 +397,7 @@ function roemerHouse(b, w, top, o = {}) {
   const plaster = o.plaster ?? R.plaster;
   F.extrude([[-w / 2, 0], [w / 2, 0], ...right, ...left], -0.7, 0, plaster, { g: [0.92, 1.03] });
   // Sandstein-Erdgeschoss und Gesims
-  F.box(0, 0, 0.02, w, 4.2, 0.36, R.sand, { skip: 'b', g: [0.9, 1] });
+  F.box(0, 0, 0.02, w + 0.06, 4.2, 0.36, R.sand, { skip: 'b', g: [0.9, 1] });
   F.box(0, 4.2, 0.05, w + 0.2, 0.35, 0.5, R.coping);
   // Abdeckplatten auf den Stufen und auf dem Kopf
   for (let i = 1; i <= steps; i++) {
@@ -443,7 +443,7 @@ landmark('roemer', { places: ['Frankfurt am Main'], slot: 'square', title: 'Röm
   b.at(-4.5, 0, 0, 0, () => {
     roemerHouse(b, 11.8, 20.2, { portals: 2, cols: 5, clockAt: 9.3, plaster: 0xeccabb });
     // Balkon über den Portalen: Platte auf Konsolen, steinerne Brüstung
-    F.box(0, 4.55, 0.7, 9.6, 0.24, 1.0, R.coping, { skip: 'b' });
+    F.box(0, 4.55, 0.7, 9.6, 0.24, 1.0, R.coping);
     F.box(0, 4.79, 1.14, 9.6, 0.95, 0.14, R.coping, { g: [0.92, 1.02] });
     for (const sx of [-1, 1]) F.box(sx * 4.73, 4.79, 0.7, 0.14, 0.95, 0.9, R.coping);
     if (near) for (let i = 0; i < 6; i++) F.box(-4 + i * 1.6, 3.95, 0.45, 0.3, 0.6, 0.5, R.coping, { skip: 't' });
@@ -458,7 +458,7 @@ landmark('roemer', { places: ['Frankfurt am Main'], slot: 'square', title: 'Röm
     const w = 9.2;
     const d = 14;
     F.box(0, 0, -d / 2, w, 12, d, 0xe9c7b6, { g: [0.9, 1.02] });
-    F.box(0, 0, 0.02, w, 4.2, 0.3, R.sand, { skip: 'b' });
+    F.box(0, 0, 0.02, w + 0.06, 4.2, 0.3, R.sand, { skip: 'b' });
     b.gable(0, 12, -d / 2, w, d, 6.5, R.slate, { axis: 'x', oe: 0.5, og: 0.3 });
     for (let f = 0; f < 2; f++) for (let i = 0; i < 3; i++) b.win(-3 + i * 3, 5.2 + f * 3.1, 1, 1.9, { frame: R.coping, pane: R.pane, cross: near ? 2 : 0 });
     archWin(b, -2.4, 0.02, 2.2, 3.2, { frame: R.coping, pane: R.door, cross: 0, fw: 0.18 });
@@ -523,7 +523,8 @@ landmark('eisernerSteg', { places: ['Frankfurt am Main'], slot: 'river', title: 
   F.box(0, deckY - 0.5, zc, 2 * half + 6, 0.5, 5, 0xb9b2a8, { g: [0.85, 1] });
   const fields = [[-half - 3, piers[0], 6], [piers[0], piers[1], 9.5], [piers[1], half + 3, 6]];
   for (const sz of [-1, 1]) for (const [x0, x1, rise] of fields) truss(b, x0, x1, deckY, 1.2, rise, zc + sz * 2.6, green);
-  // Portale über den Pfeilern
+  // Portale über den Pfeilern: zwei Pfosten, zwei Riegel
+  for (const x of piers) for (const s of [-1, 1]) F.rod([x, deckY, zc + s * 2.6], [x, deckY + 4.7, zc + s * 2.6], 0.26, green, { seg: 4, caps: true });
   for (const x of piers) for (const yy of [deckY + 1.2, deckY + 4.6]) F.rod([x, yy, zc - 2.6], [x, yy, zc + 2.6], 0.2, green, { seg: 4 });
   // Treppen hinauf zum Steg auf beiden Ufern
   for (const s of [-1, 1]) {
@@ -558,13 +559,13 @@ function domTower(b, side) {
     const cx = side * (4.25 + w / 2);
     prism(F, chamfer(w, w, 0.6, cx, zc), y0, y1, DOM.stone, { g: [0.78, 1.02] });
     // Gesims am Kopf jedes Geschosses
-    prism(F, chamfer(w + 1.2, w + 1.2, 0.8, cx, zc), y1 - 1.2, y1, DOM.light, { g: [0.95, 1.05] });
+    prism(F, chamfer(w + 1.2, w + 1.2, 0.8, cx, zc), y1 - 1.2, y1, DOM.light, { g: [0.95, 1.05], bottom: true });
     // Eckpfeiler laufen über die Kanten
     for (const [dx, dz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
       const x = cx + dx * (w / 2 - 0.4);
       const z = zc + dz * (w / 2 - 0.4);
       prism(F, chamfer(2.4, 2.4, 0, x, z), y0, y1 + (y1 === 97 ? 0 : 0.6), DOM.light, { top: y1 !== 97, g: [0.82, 1] });
-      if (y1 === 97) spire(F, chamfer(3, 3, 0, x, z), 97, 109, DOM.spire, { ax: x, az: z });
+      if (y1 === 97) spire(F, chamfer(3, 3, 0, x, z), 97, 109, DOM.spire, { ax: x, az: z, bottom: true });
     }
     // Fenster auf allen vier Seiten
     b.at(cx, 0, zc + w / 2, 0, () => b.sides(w, w, (len, face) => {
@@ -646,7 +647,7 @@ landmark('koelnerDom', { places: ['Köln'], slot: 'skyline', title: 'Kölner Dom
     for (const s of [-1, 1]) {
       b.at(s * 43, 0, -96, (s * Math.PI) / 2, () => {
         lancet(b, 0, 14, 7, 24);
-        F.extrude([[-8, 43], [8, 43], [0, 61]], -0.6, 0.4, DOM.stone, { crease: 2 });
+        F.extrude([[-8, 43], [8, 43], [0, 61]], -0.6, 0.3, DOM.stone, { crease: 2 });
       });
     }
     // Chor: halbes Zehneck mit Bleihaube
@@ -838,7 +839,7 @@ landmark('michel', { places: ['Hamburg'], slot: 'skyline', title: 'Michel' }, (b
     }
     F.lathe(tx, 0, tz, [[6.3, 97.8], [7.45, 98.6], [7.45, 99.4], [6.4, 101.1], [6.3, 101.1], [6.1, 102.2], [5.5, 104.3], [4.6, 106.4], [3.4, 108.3], [2.4, 109.9], [2.3, 109.9], [2.3, 112.4], [1.3, 112.7], [0.9, 116.7], [0.6, 121], [0.15, 127]], M.green, { seg: near ? 12 : 8, bottom: true, g: [0.9, 1.08] });
     F.ball(tx, 127.5, tz, 0.8, CITY.gold, { ws: 8, hs: 4 });
-    if (near) G.rect(tx + 1.6, 129, tz, 3.2, 1.6, CITY.gold);
+    if (near) G.rect(tx + 1.6, 128.2, tz, 3.2, 1.6, CITY.gold);
   });
   return { w: 61.2, d: 44, h: 112.5 };
 });
@@ -937,6 +938,7 @@ export function crane(b, raised = false) {
       F.box(sx * 11, 0, z, 4, 1.6, 3, 0xd9534a, { g: [0.8, 1] });
     }
     F.box(0, 40, z, 20, 2.4, 2.4, legs);
+    F.box(0, 46.6, z, 19, 1.6, 2.4, legs); // trägt das Heck (sonst hingen Heck, Maschinenhaus und Ausleger in der Luft)
   }
   for (const sx of [-1, 1]) F.box(sx * 9.5, 46.6, -37, 2.6, 2.4, 33, legs);
   // Heck mit Maschinenhaus, Ausleger am Gelenk z = −48
@@ -952,7 +954,7 @@ export function crane(b, raised = false) {
       F.box(0, -3, -37, 5, 3, 6, steel);
       F.box(1.5, -6, -36, 3, 3, 3, 0xf0e9da);
       F.box(0, -25, -37, 2.5, 0.8, 12, 0xe8c95a);
-      for (const dz of [-4, 4]) F.rod([0, -3, -37 + dz], [0, -24.2, -37 + dz], 0.1, PAL.darkMetal, { seg: 3 });
+      for (const dz of [-4, 4]) F.rod([0, -3, -37 + dz * 0.7], [0, -24.2, -37 + dz], 0.1, PAL.darkMetal, { seg: 3 });
     }
   };
   const th = raised ? 1.3 : 0.07;

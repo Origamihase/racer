@@ -14,6 +14,8 @@ import { plush } from '../models/plushMaterial.js';
 import { GAZE } from '../models/adamMimic.js';
 import { rayBall, spacing, toGeometry, sell, ell, smin, smax } from '../models/softMesh.js';
 import { bildTyp } from '../farbpuffer.js';
+import { sunUniforms } from '../curve.js';
+import { KABINE_NACHT } from '../game/tageszeit.js';
 
 // Kamera: dort, wohin Mini Adam beim „In die Kamera schauen“ blickt (GAZE.camera), etwas über Augenhöhe; im Bild
 // Gesicht und Schultern, unten der Lenkradkranz
@@ -291,7 +293,7 @@ export class Facecam {
     this.winMat = new THREE.ShaderMaterial({
       uniforms: {
         tFar: { value: far }, tNear: { value: near }, uScroll: { value: new THREE.Vector2() }, uLight: { value: 1 },
-        tWorld: { value: null }, uWorld: { value: 0 }, uRain: { value: 0 }, uDrift: { value: 0 },
+        tWorld: { value: null }, uWorld: { value: 0 }, uRain: { value: 0 }, uDrift: { value: 0 }, uTag: sunUniforms.uTag,
       },
       vertexShader: /* glsl */ `
         varying vec2 vUv;
@@ -308,6 +310,7 @@ export class Facecam {
         uniform float uWorld;
         uniform float uRain;
         uniform float uDrift;
+        uniform float uTag;
         varying vec2 vUv;
         float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
         void main() {
@@ -329,9 +332,9 @@ export class Facecam {
             vec2 w = vec2((0.9 - 1.2 * vUv.x) / 1.6, (vUv.y * 0.52 - 0.26) / 0.26);
             col = texture2D(tWorld, clamp(w + bend * vec2(0.6, 2.0), 0.0, 1.0)).rgb * 0.9;
           }
-          // Regen: das Glas wird matt und grauer, die Tropfen dunkeln ab und glänzen am Rand
-          col = mix(col, vec3(dot(col, vec3(0.3, 0.59, 0.11))) * 0.92 + 0.02, 0.3 * uRain);
-          col = col * (1.0 - 0.18 * drop) + drop * smoothstep(0.3, 1.0, length(dv) / r) * 0.12;
+          // Regen: das Glas wird matt und grauer, die Tropfen dunkeln ab und glänzen am Rand (im Tageslicht: uTag, curve.js)
+          col = mix(col, vec3(dot(col, vec3(0.3, 0.59, 0.11))) * 0.92 + 0.02 * uTag, 0.3 * uRain);
+          col = col * (1.0 - 0.18 * drop) + drop * smoothstep(0.3, 1.0, length(dv) / r) * 0.12 * uTag;
           gl_FragColor = vec4(col, 1.0);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
@@ -495,20 +498,25 @@ export class Facecam {
   /**
    * Pro Bild: Lenkrad mitdrehen, Licht ans Wetter anpassen, Landschaft vorbeiziehen lassen, die Kamera zittert kaum
    * merklich mit der Fahrbahn. rain 0 … 1: Regen auf den Seitenscheiben (dieselbe Stärke wie auf der Frontscheibe);
-   * world: das Seitenfenster zeigt das Bild der Seitenkamera (setSideView), sonst die gemalte Landschaft.
-   * @param {{t:number, dt?:number, steer?:number, overcast?:number, sun?:number, speed?:number, shake?:number, rain?:number, world?:boolean}} s speed in m/s
+   * world: das Seitenfenster zeigt das Bild der Seitenkamera (setSideView), sonst die gemalte Landschaft; nacht 0 … 1
+   * (game/tageszeit.js): Himmel über dem Glasdach, Kabine und gemalte Landschaft werden so dunkel wie im Cockpit.
+   * @param {{t:number, dt?:number, steer?:number, overcast?:number, sun?:number, nacht?:number, speed?:number, shake?:number, rain?:number, world?:boolean}} s speed in m/s
    */
-  update({ t, dt = 0, steer = 0, overcast = 0, sun = 1, speed = 0, shake = 0, rain = 0, world = false }) {
+  update({ t, dt = 0, steer = 0, overcast = 0, sun = 1, nacht = 0, speed = 0, shake = 0, rain = 0, world = false }) {
     // gleiche Drehung wie Adams Griff (handTarget: 0,5 rad bei vollem Einschlag, rechts = im Uhrzeigersinn)
     this.wheel.rotation.z = -steer * 0.5;
     const o = overcast;
+    const himmel = 1 - KABINE_NACHT.himmel * nacht;
+    const kabine = 1 - KABINE_NACHT.kabine * nacht;
+    const streulicht = 1 - KABINE_NACHT.streulicht * nacht;
     this.key.intensity = 2.2 * (1 - o * 0.75) * sun; // sun: Anteil der Sonne unter Wolkenschatten
-    this.rim.intensity = 1.6 * (1 - o * 0.5);
-    this.fill.intensity = 0.75 * (1 - o * 0.3);
-    this.hemi.intensity = 0.95 - o * 0.15;
-    const sky = 1 - o * 0.45;
+    this.rim.intensity = 1.6 * (1 - o * 0.5) * streulicht;
+    this.fill.intensity = 0.75 * (1 - o * 0.3) * streulicht;
+    this.hemi.intensity = (0.95 - o * 0.15) * kabine;
+    this.scene.environmentIntensity = himmel;
+    const sky = (1 - o * 0.45) * himmel;
     this.roofMat.color.setScalar(sky);
-    this.linerMat.emissiveIntensity = sky;
+    this.linerMat.emissiveIntensity = (1 - o * 0.45) * kabine;
     const U = this.winMat.uniforms;
     U.uLight.value = 1.3 * sky;
     U.uWorld.value = world && U.tWorld.value ? 1 : 0;

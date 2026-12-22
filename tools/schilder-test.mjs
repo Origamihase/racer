@@ -3,7 +3,8 @@
 //   1. Blatt: Jede Aufschrift hat ihr Feld im Schilder-Atlas. Keines ragt hinaus, keines überlappt ein anderes oder den
 //      alten Teil, und jedes ist so groß wie das Grundfeld, an dessen Stelle es rückt.
 //   2. Schrift, gezeichnet auf einer Leinwand, die mitmisst: alles steht in seinem Feld, ist groß genug zum Lesen, hebt
-//      sich vom Grund ab, nichts steht übereinander. Jede Aufmachung ist da und wird benutzt.
+//      sich vom Grund ab, nichts steht übereinander. Jede Aufmachung ist da und wird benutzt. In den kleinen Bildern
+//      sieht man jede Form: Keine ist in der Farbe gezeichnet, die dort schon liegt.
 //   3. Auswahl: Jeder Ort zeigt jede Aufschrift, bevor sich eine wiederholt, sein eigenes Fundstück zuerst; zwei
 //      Nachbarorte beginnen nicht mit demselben Schild; keine Aufschrift hängt kaum irgendwo vorn. Dieselbe Frage bekommt
 //      dieselbe Antwort, und der Würfel des Spiels rollt dafür nicht.
@@ -14,9 +15,10 @@
 //   6. Banner an den Brücken (scenery.js): lesbar, jede Brücke mit eigenem Tuch, beim Bemalen keine neue Textur.
 //   7. Fans mit Schild (people.js fanSign), nah wie fern: Vor dem Gesicht steht nichts, beide Fäuste greifen die Unterkante.
 //   8. Freie Sicht (haus-bau.js): In keinem Baustil steht vor einem Schild etwas vom selben Haus, nah wie fern, auch kein
-//      Pfeiler eines Laubengangs, keine Konsole eines Balkons und kein Balkenkopf.
+//      Pfeiler eines Laubengangs, keine Konsole eines Balkons und kein Balkenkopf. Wo kein Schild hängt, trägt den Balkon
+//      eine Reihe Konsolen ohne Lücke.
 import * as THREE from 'three';
-import { messleinwand, schriftpruefer, ueber } from './lib/messleinwand.mjs';
+import { bildpruefer, messleinwand, schriftpruefer, ueber } from './lib/messleinwand.mjs';
 import { mulberry32 } from '../src/util.js';
 
 let fails = 0;
@@ -51,7 +53,9 @@ const { isModellstadt, MODELLSTADT } = await import('../src/world/kit/ortsprofil
 const { places, townLen } = await import('../src/map/graph.js');
 const { townPlan } = await import('../src/world/xxl/towns.js');
 const { schriftZahl } = await import('../src/schrift.js');
+const { PIKTOGRAMME } = await import('../src/models/piktogramme.js');
 const { W } = await import('../src/curve.js');
+const bilder = bildpruefer(ok, PIKTOGRAMME);
 
 const feldVon = new Map(SCHILD_FELDER.map(([key, x, y, w, h]) => [key, [x, y, w, h]]));
 /** Der Eintrag zu einem Feld: 'laden:3' → LAEDEN[3] */
@@ -97,6 +101,10 @@ const blatt = Object.values(kern).find((m) => m?.map?.image?.texte && m.map.imag
     } else if (art === 'fan') pruefe(blatt, `Fan-Schild „${f.t}“`, [[f.t, 14]], innen(feld));
     else pruefe(blatt, `Plakat „${f.n}“`, [[f.n, 12], ...(f.s ? [[f.s, 10]] : [])], innen(feld));
   }
+  // die Bilder der Läden, Plakate und Filme an ihrem wirklichen Platz (Code-Audit 11 R60-D3: Auf einem hellen Plakat war
+  // der weiße Zug bis auf Fenster, Streifen und Lampen unsichtbar)
+  const formen = bilder();
+  ok(formen > 300, `nur ${formen} Formen in Bildern gezeichnet`);
   for (const f of LAEDEN) ok(SCHILD_ARTEN[f.art ?? 'band'], `„${f.n}“: Aufmachung ${f.art} fehlt`);
   for (const f of [...PLAKATE, ...FILME]) ok(PLAKAT_ARTEN[f.art ?? 'bild'], `„${f.n}“: Aufmachung ${f.art} fehlt`);
   for (const a of Object.keys(SCHILD_ARTEN)) ok(LAEDEN.some((f) => (f.art ?? 'band') === a), `Aufmachung „${a}“ benutzt niemand`);
@@ -336,6 +344,7 @@ const feldBei = (u, v) => RECHTECKE.find(([, [u0, v0, u1, v1]]) => u > u0 - 1e-5
   });
   const flaeche = (q) => Math.abs(q.reduce((s, [x, y], i) => s + x * q[(i + 1) % q.length][1] - y * q[(i + 1) % q.length][0], 0)) / 2;
   let zahl = 0;
+  let balkone = 0;
   const stile = new Set();
   for (const name of stadt.town.list()) {
     for (const fern of [false, true]) {
@@ -367,9 +376,24 @@ const feldBei = (u, v) => RECHTECKE.find(([, [u0, v0, u1, v1]]) => u > u0 - 1e-5
         }
         ok(zu < 1e-4, `${name} (${fern ? 'fern' : 'nah'}): Vor dem Schild ${k} steht etwas vom Haus (${Math.round(zu * 1e4)} cm²)`);
       }
+      if (fern || tafeln.size) continue;
+      // die Konsolen unter dem Holzbalkon, zu erkennen an ihrer Stirn (14 × 60 cm)
+      const mitten = new Set();
+      for (const t of teile) {
+        dreiecke(t, (p) => {
+          const [von, bis] = [Math.min, Math.max].map((f) => [0, 1, 2].map((k) => f(...p.map((q) => q[k]))));
+          if (bis[2] - von[2] < 1e-3 && Math.abs(bis[0] - von[0] - 0.14) < 1e-3 && Math.abs(bis[1] - von[1] - 0.6) < 1e-3) mitten.add(Math.round((von[0] + bis[0]) * 50) / 100);
+        });
+      }
+      if (!mitten.size) continue;
+      balkone++;
+      const reihe = [...mitten].sort((a, b) => a - b);
+      const luecke = Math.max(...reihe.slice(1).map((x, i) => x - reihe[i]));
+      ok(luecke < 3, `${name}: Unter dem Balkon fehlt eine Konsole, obwohl dort kein Schild hängt (${luecke.toFixed(1)} m Lücke)`);
     }
   }
   ok(zahl > 800 && stile.size > 20, `Freie Sicht: nur ${zahl} Schilder in ${stile.size} Baustilen gemessen`);
+  ok(balkone > 20, `Freie Sicht: nur ${balkone} Balkone ohne Laden gemessen`);
 }
 
 console.log(fails ? `\n${fails} von ${checks} Prüfungen fehlgeschlagen` : `Schilder der Orte: ${checks} Prüfungen bestanden (${LAEDEN.length} Läden, ${FILME.length} Filme, ${PLAKATE.length} Plakate, ${FANSCHILDER.length} Fan-Schilder, ${BANNER.length} Banner, ${ORTE.length} Orte)`);

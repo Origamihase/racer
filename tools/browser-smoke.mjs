@@ -433,7 +433,7 @@ try {
   const soll = Math.round((alt.wallet + alt.pending.money) * 100) / 100;
   pruefe(Math.abs(frisch.wallet - soll) < 0.011 && frisch.stats.runs === alt.stats.runs + 1 && !frisch.pending, `nach dem Neuladen nicht genau einmal gebucht: Guthaben ${frisch.wallet} statt ${soll}, Streams ${alt.stats.runs} → ${frisch.stats.runs}, offen ${JSON.stringify(frisch.pending)}`);
   const titel = await page.textContent('.screen-title');
-  pruefe(/Letzter Stream ohne Abspann gebucht/.test(titel), 'der Titel sagt nicht, dass der Stream gebucht ist');
+  pruefe(/Voriger Stream ohne Abspann gebucht/.test(titel), 'der Titel sagt nicht, dass der Stream gebucht ist');
   console.log(`✓ neu geladen mitten im Stream: gebucht (${alt.pending.money} €), der Titel sagt es (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
 
   // „Spielstand zurücksetzen“ fragt nach (Audit 9, Befund ZS8, 16.12.2026): Ein Doppelklick und ein gehaltenes Enter

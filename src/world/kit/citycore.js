@@ -15,7 +15,7 @@ import { PAL } from './palette.js';
 import { stil, frei, abgeleitet } from './stil.js';
 import { GRUNDFELDER, SCHILD_FELDER } from './schilder.js';
 import { schriftTextur, sammleFelder } from '../../schrift.js';
-import { weich, formWert, CURVE_KOERPER, CURVE_FUSS } from '../../curve.js';
+import { weich, formWert, sunUniforms, CURVE_KOERPER, CURVE_FUSS } from '../../curve.js';
 import { contactShadowTexture } from '../../textures.js';
 import { ohneWurf, keinWuerfel } from '../../util.js';
 
@@ -570,7 +570,7 @@ const WHITE_U = (WHITE.x + WHITE.w / 2) / ATLAS;
 const WHITE_V = 1 - (WHITE.y + WHITE.h / 2) / ATLAS;
 // Derselbe weiße Atlasfleck, zwölf Pixel rechts vom Mittelpunkt. Nur ausgewählte
 // Scheiben und Laternen haben diese UV-Koordinate. Rahmen und Gardinen liegen weiter davor.
-const FENSTER_U = WHITE_U + 12 / ATLAS;
+export const FENSTER_U = WHITE_U + 12 / ATLAS;
 function fensterlicht(mat) {
   return patch(mat, 'fensterlicht', (shader) => {
     if (!shader.uniforms.uLampe) return;
@@ -696,6 +696,7 @@ function soften(mat) {
 // uWater = (Zeit in s, Regen 0 … 1). Steht die Zeit, steht das Wasser – es bleibt aber als Wasser lesbar.
 const WATER_PARS = /* glsl */ `uniform vec2 uWater;
 uniform vec2 uShow;
+uniform float uTag;
 varying float vKind;
 varying vec2 vWuv;
 varying vec4 vFlow;
@@ -771,7 +772,8 @@ if (uShow.x > 0.001) {
 if (vKind > 0.5 && vKind < 2.5) {
   float ckF = 1.0 - abs(dot(normal, normalize(vViewPosition)));
   diffuseColor.a = mix(0.5, 0.95, ckF * ckF);
-  totalEmissiveRadiance += vec3(0.22, 0.27, 0.32) * (0.35 + 0.65 * ckF * ckF);
+  // (Licht im Wasser: so viel wie der Tag hergibt, nachts leuchtet kein Strahl von selbst, curve.js uTag)
+  totalEmissiveRadiance += vec3(0.22, 0.27, 0.32) * (uTag * (0.35 + 0.65 * ckF * ckF));
 }
 #if NUM_DIR_LIGHTS > 0
 {
@@ -797,6 +799,7 @@ function waterMaterial(F, uWater, uShow) {
   return patch(mat, 'water', (shader) => {
     shader.uniforms.uWater = uWater;
     shader.uniforms.uShow = uShow;
+    shader.uniforms.uTag = sunUniforms.uTag;
     shader.vertexShader = 'attribute vec4 aFlow;\nattribute float aKind;\n' + WATER_PARS + shader.vertexShader.replace('#include <begin_vertex>', WATER_VERT);
     shader.fragmentShader = WATER_PARS + shader.fragmentShader.replace('#include <color_fragment>', WATER_FRAG).replace('#include <emissivemap_fragment>', WATER_GLINT);
   });
@@ -1119,12 +1122,15 @@ class Part {
     return this._tris([...a, ...b, ...c, ...d], null, o && o.beide ? BEIDE : VORN, col, o);
   }
 
-  /** Ebenes, konvexes Vieleck als Fächer. */
+  /** Ebenes, konvexes Vieleck als Fächer. o.beide: auch von hinten sichtbar. */
   poly(pts, col, o) {
     const P = [];
     const idx = [];
     for (const p of pts) P.push(p[0], p[1], p[2]);
-    for (let i = 1; i < pts.length - 1; i++) idx.push(0, i, i + 1);
+    for (let i = 1; i < pts.length - 1; i++) {
+      idx.push(0, i, i + 1);
+      if (o?.beide) idx.push(0, i + 1, i);
+    }
     return this._tris(P, null, idx, col, o);
   }
 
@@ -1263,7 +1269,7 @@ class Part {
 
   /** Zylinder oder Kegelstumpf: Fuß bei y, unten r0, oben r1. */
   cyl(x, y, z, r0, r1, h, col, o) {
-    return this.lathe(x, y, z, [[r0, 0], [r1, h]], col, o);
+    return this.lathe(x, y, z, [[r0, 0], [r1, h]], col, this.bau.zu && o?.top !== false ? { bottom: true, ...o } : o);
   }
 
   /** Kugel um (x, y, z); o.sy staucht, o.lat = [von, bis] (Breitengrade in rad) schneidet Kuppeln aus. */
@@ -1276,7 +1282,7 @@ class Part {
       const a = l0 + ((l1 - l0) * i) / hs;
       prof.push([Math.max(0, r * Math.cos(a)), r * Math.sin(a) * sy]);
     }
-    return this.lathe(x, y, z, prof, col, { seg: o.ws ?? 10, crease: -1, top: l1 < Math.PI / 2 - 1e-3, ...o });
+    return this.lathe(x, y, z, prof, col, { seg: o.ws ?? 10, crease: -1, top: l1 < Math.PI / 2 - 1e-3, bottom: this.bau.zu && l0 > 1e-3 - Math.PI / 2, ...o });
   }
 
   /** Stab von p0 nach p1 mit Radius r (o.r1: Radius am Ende, o.caps: Enden schließen, 'end': nur bei p1). */
@@ -1287,7 +1293,8 @@ class Part {
     _q.setFromUnitVectors(_v2.set(0, 1, 0), _v1.divideScalar(len));
     _m.compose(_v2.set(p0[0], p0[1], p0[2]), _q, _v1.set(1, 1, 1));
     this.bau.push(_m);
-    this.lathe(0, 0, 0, [[r, 0], [o.r1 ?? r, len]], col, { seg: 6, ...o, top: !!o.caps, bottom: o.caps === true });
+    const caps = o.caps ?? this.bau.zu;
+    this.lathe(0, 0, 0, [[r, 0], [o.r1 ?? r, len]], col, { seg: 6, ...o, top: !!caps, bottom: caps === true });
     this.bau.pop();
     return this;
   }
@@ -1343,7 +1350,7 @@ class Part {
       this._tris(P, null, idx, c, { ...oo, k: (o.k ?? 1) * (o.ks ? o.ks[j] : 1) });
     };
     if (o.top !== false) cap(prof.length - 1, true);
-    if (o.bottom) cap(0, false);
+    if (o.bottom ?? (this.bau.zu && o.top !== false)) cap(0, false);
     return this;
   }
 
@@ -1384,7 +1391,24 @@ class Part {
     }
     if (o.sides !== false) {
       const crease = o.crease ?? 0.8;
-      for (const loop of [outer, ...holes]) {
+      // Reicht ein Loch bis an den Rand der Wand (ein Tor bis zum Boden), ist sie dort offen, ohne Schwelle und ohne
+      // Unterseite: Die Schwelle läge in der Ebene dessen, worauf die Wand steht, und flimmerte mit ihm.
+      const rand = [...outer];
+      const offen = new Set();
+      const auf = (a, b, r) => {
+        const [ex, ey, x, y] = [b[0] - a[0], b[1] - a[1], r[0] - a[0], r[1] - a[1]];
+        const l = Math.hypot(ex, ey) || 1;
+        const t = (ex * x + ey * y) / l;
+        return Math.abs(ex * y - ey * x) < 1e-4 * l && t > -1e-4 && t < l + 1e-4;
+      };
+      for (const h of holes) h.forEach((p, i) => {
+        const q = h[(i + 1) % h.length];
+        const k = rand.findIndex((a, j) => auf(a, rand[(j + 1) % rand.length], p) && auf(a, rand[(j + 1) % rand.length], q));
+        if (k < 0) return;
+        rand.splice(k + 1, 0, q, p);
+        offen.add(p);
+      });
+      for (const loop of [rand, ...holes]) {
         const n = loop.length;
         const en = [];
         for (let i = 0; i < n; i++) {
@@ -1402,6 +1426,7 @@ class Part {
         for (let i = 0; i < n; i++) {
           const p = loop[i];
           const q = loop[(i + 1) % n];
+          if (offen.has(loop === rand ? q : p)) continue;
           if (o.down !== undefined && en[i][1] < -0.5) {
             // Untersicht (z. B. unter dem Dachüberstand) in eigener, heller Farbe
             const base = D.length / 3;
@@ -1450,6 +1475,18 @@ class Part {
           const p = i * (tube + 1) + j;
           const q = p + tube + 1;
           idx.push(p, q, q + 1, p, q + 1, p + 1);
+        }
+      }
+    }
+    if (this.bau.zu && Math.abs(a1 - a0) < TAU - 1e-6) {
+      // Bogen: seine beiden Enden
+      for (const [u, d] of [[a0, -1], [a1, 1]]) {
+        const m = P.length / 3;
+        for (let j = 0; j < tube; j++) {
+          const v = (j / tube) * TAU;
+          P.push(x + (R + r * Math.cos(v)) * Math.sin(u), y + r * Math.sin(v), z + (R + r * Math.cos(v)) * Math.cos(u));
+          N.push(d * Math.cos(u), 0, -d * Math.sin(u));
+          if (j > 1) idx.push(m, ...(d > 0 ? [m + j - 1, m + j] : [m + j, m + j - 1]));
         }
       }
     }
@@ -1658,6 +1695,7 @@ const GARDINE = 0xeee6d6;
 const ROLLO = 0xd9cdb4;
 const RAUM = mix(PAL.glassDark, 0x1c222b, 0.6);
 const LAIBUNG = 0x3b3a3c;
+const LICHT_AN = 3; // nachts brennt Licht in Fenstern mit fensterWahl darunter (drei von sieben), dazu in jedem Schaufenster
 const SOFFIT_DACH = 0x7d7064; // Untersicht der Haus-Dächer (Sattel- und Walmdach)
 // für die schlanke Hinterhaus-Form (haus-bau.js hinterhaus): dieselben Farben wie die Fenster der Häuser vorn
 export const FENSTER = { glas: PANE_A, raum: RAUM, gardine: GARDINE, rollo: ROLLO, laibung: LAIBUNG, untersicht: SOFFIT_DACH };
@@ -1672,9 +1710,11 @@ const BAUTEN = new Set(['town', 'city', 'village', 'rest', 'landmark']);
  * fuss: Bandbreite (m) des schmalen, kräftigen Kontakt-AO darüber (curve.js WEICH), Vorgabe ein Zehntel von fade;
  * 0 (und Vorgabe bei low = 1, ohne Bodenschatten) heißt ohne. weich (Eigenschaft, beim Bauen umzuschalten):
  * organische Form (Kronen, Büsche, Figuren) mit weichem Lichtübergang und Kantenlicht.
+ * zu: Stäbe, Zylinder, Kugelkappen und runde Kästen haben ohne weitere Angabe auch unten und an den Enden eine Fläche
+ * (Brunnen aus der Nähe: Mini Adam und die Kameras der Folge schauen von unten zu ihnen hinauf).
  */
 export class Bau {
-  constructor({ lod = 0, fade = 2.4, low = 0.8, fuss } = {}) {
+  constructor({ lod = 0, fade = 2.4, low = 0.8, fuss, zu = false } = {}) {
     this.lod = lod;
     this.fade = fade;
     this.low = low;
@@ -1685,6 +1725,7 @@ export class Bau {
     this.flip = false;
     this.stack = [];
     this.recol = null;
+    this.zu = zu;
     this.jets = [];
     this.T = new Part(this, false, false, false, true);
     this.F = new Part(this, false, false, true, true);
@@ -1794,8 +1835,7 @@ export class Bau {
     }
     if (this.lod === 0) return this.winA(x, y, w, h, o);
     // Fernform: Scheibe und flacher Rahmen aus vier Streifen (überlappt die Scheibe nicht, also flimmert nichts)
-    const hell = (Math.round(x * 7.3) + Math.round(y * 5.1)) % 3 === 0;
-    G.rect(x, y, 0.015, w, h, pc, { g: [1.12, 0.7], licht: hell });
+    G.rect(x, y, 0.015, w, h, pc, { g: [1.12, 0.7], licht: o.shop || this.fensterWahl(x, y) < LICHT_AN });
     G.rect(x, y + h, 0.015, w + 2 * fw, fw, fc);
     G.rect(x, y - fw, 0.015, w + 2 * fw, fw, fc);
     G.rect(x - w / 2 - fw / 2, y, 0.015, fw, h, fc);
@@ -1805,6 +1845,15 @@ export class Bau {
       for (const s of [-1, 1]) G.rect(x + s * (w / 2 + fw + sw / 2 + 0.03), y - fw, 0.015, sw, h + 2 * fw, o.shutter);
     }
     return this;
+  }
+
+  /**
+   * Was in einem Fenster ist, nach seinem Ort im Haus: 0 … 6. Darunter LICHT_AN: Nachts brennt Licht. Nah wie fern
+   * dieselbe Wahl, sonst gingen in einer ganzen Häuserzeile die Lichter um, sobald sie ihre Form wechselt (260 m).
+   */
+  fensterWahl(x, y) {
+    const e = this.m.elements;
+    return (((Math.round((e[12] + x) * 7.3) * 73856093) ^ (Math.round(y * 5.1) * 19349663) ^ (Math.round(e[14] * 7.3) * 83492791)) >>> 0) % 7;
   }
 
   /**
@@ -1818,8 +1867,7 @@ export class Bau {
     const fc = o.frame ?? PAL.frame;
     const fw = o.fw ?? 0.11;
     const out = 0.11;
-    const e = this.m.elements;
-    const wahl = (((Math.round((e[12] + x) * 7.3) * 73856093) ^ (Math.round(y * 5.1) * 19349663) ^ (Math.round(e[14] * 7.3) * 83492791)) >>> 0) % 7;
+    const wahl = this.fensterWahl(x, y);
     const dunkel = o.shop || wahl === 3;
     // große Fassaden (o.flat, Büro- und Wohnblöcke): ruhiger (Michael 13.12.), weniger Füllungen, weicher im Kontrast
     const ruhig = o.flat && !o.shop;
@@ -1827,7 +1875,7 @@ export class Bau {
     const raum = ruhig ? mix(RAUM, o.pane ?? PANE_A, 0.5) : RAUM;
     const rollo = ruhig ? mix(ROLLO, o.pane ?? PANE_A, 0.35) : ROLLO;
     const gardine = ruhig ? mix(GARDINE, o.pane ?? PANE_A, 0.35) : GARDINE;
-    G.rect(x, y, 0.012, w, h, dunkel ? raum : (o.pane ?? PANE_A), { g: o.shop ? [0.52, 1.65] : [1.5, 0.52], licht: o.shop || wahl < 3 });
+    G.rect(x, y, 0.012, w, h, dunkel ? raum : (o.pane ?? PANE_A), { g: o.shop ? [0.52, 1.65] : [1.5, 0.52], licht: o.shop || wahl < LICHT_AN });
     if (o.shop) {
       // Auslage: Regalbrett und drei Schattenrisse (Gläser, Tüten, Kisten) vor dem dunklen Raum
       G.rect(x, y + 0.42, 0.016, w - 0.1, 0.05, mix(fc, RAUM, 0.5));
@@ -2537,7 +2585,7 @@ export function makeKit(F, defs) {
       if (!g) {
         const bau = () => {
           // (Schilder ohne Kontakt-AO: sie bleiben, wie sie sind)
-          const b = new Bau({ lod, fade: def.fade ?? 2.4, low: def.low ?? 0.8, fuss: def.fuss ?? (def.kind === 'sign' ? 0 : undefined) });
+          const b = new Bau({ lod, fade: def.fade ?? 2.4, low: def.low ?? 0.8, fuss: def.fuss ?? (def.kind === 'sign' ? 0 : undefined), zu: def.kind === 'fountain' && !lod });
           const info = def.make(b, lod) || {};
           return b.done({ name, kind: def.kind, tints: def.tints ?? [0xffffff], weight: def.weight ?? 1, far: !!def.far, ...info });
         };

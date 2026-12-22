@@ -107,13 +107,17 @@ export function registerWienRomAmerika(T) {
           for (let i = 0; i < n; i++) lancet(b, -(L1 - L0) / 2 + 2 + ((i + 0.5) * (L1 - L0 - 4)) / n, 4, 3.4, 15, C.pane);
         });
       }
+      // Traufgesims unter dem Dachüberstand (das Dach selbst hat keine Unterseite)
+      F.box((L0 + L1) / 2, eh - 0.4, zc, L1 - L0, 0.4, wd + 1.2, C.stone);
       // das steile Dach mit dem Zickzackband auf beiden Seiten
       const rh = 34;
       const cols = [C.roofY, C.roofG, C.roofK, C.roofW, C.roofG];
       const nu = near ? 22 : 11;
       const nv = near ? 10 : 5;
-      chevronRoof(b, [L0, eh, zc + wd / 2 + 0.6], [L1, eh, zc + wd / 2 + 0.6], [L1, eh + rh, zc], [L0, eh + rh, zc], nu, nv, cols);
-      chevronRoof(b, [L1, eh, zc - wd / 2 - 0.6], [L0, eh, zc - wd / 2 - 0.6], [L0, eh + rh, zc], [L1, eh + rh, zc], nu, nv, cols);
+      // (zwischen den Giebeln: Auf deren 40 cm lagen Dach und Giebelschräge in derselben Ebene)
+      const [D0, D1] = [L0 + 0.4, L1 - 0.4];
+      chevronRoof(b, [D0, eh, zc + wd / 2 + 0.6], [D1, eh, zc + wd / 2 + 0.6], [D1, eh + rh, zc], [D0, eh + rh, zc], nu, nv, cols);
+      chevronRoof(b, [D1, eh, zc - wd / 2 - 0.6], [D0, eh, zc - wd / 2 - 0.6], [D0, eh + rh, zc], [D1, eh + rh, zc], nu, nv, cols);
       for (const [x, sgn] of [[L0, -1], [L1, 1]]) {
         b.at(x, 0, zc, (sgn * Math.PI) / 2, () => F.extrude([[-wd / 2 - 0.6, eh], [wd / 2 + 0.6, eh], [0, eh + rh]], -0.4, 0, C.stone));
       }
@@ -129,7 +133,10 @@ export function registerWienRomAmerika(T) {
           pinnacle(b, tx + px * 7.2, tz + pz * 7.2, 46, 50, 1.4, 5, C.stoneDark);
           pinnacle(b, tx + px * 5.8, tz + pz * 5.8, 74, 78, 1.2, 6, C.stoneDark);
         }
-        for (let k = 0; k < 4; k++) b.at(tx, 0, tz, (k * Math.PI) / 2, () => { lancet(b, 0, 26, 3.2, 14, C.pane); lancet(b, 0, 56, 2.6, 13, C.pane); });
+        for (let k = 0; k < 4; k++) b.at(tx, 0, tz, (k * Math.PI) / 2, () => {
+          b.at(0, 0, 8, 0, () => lancet(b, 0, 26, 3.2, 14, C.pane));
+          b.at(0, 0, 6.5, 0, () => lancet(b, 0, 56, 2.6, 13, C.pane));
+        });
       }
       F.ball(tx, 137.6, tz, 0.9, C.gold, { ws: 6, hs: 4 });
       // Nordturm, unvollendet, mit kleiner Kupferhaube
@@ -278,7 +285,7 @@ export function registerWienRomAmerika(T) {
           F.box(cx + Math.sin(a) * 23.6, 30, dz + Math.cos(a) * 23.6, 2.2, 16, 2.2, C.travLight);
         }
       }
-      F.cyl(cx, 46, dz, 24, 24, 2, C.travLight, { seg: near ? 28 : 14 });
+      F.cyl(cx, 46, dz, 24, 24, 2, C.travLight, { seg: near ? 28 : 14, bottom: true });
       F.lathe(cx, 48, dz, [[23, 0], [22.6, 6], [20.5, 14], [16.5, 22], [10.5, 28.5], [5, 31.5]], C.dome, { seg: near ? 28 : 14, g: [0.92, 1.1] });
       if (near) for (let i = 0; i < 16; i++) {
         const a = (i / 16) * TAU;
@@ -290,7 +297,7 @@ export function registerWienRomAmerika(T) {
         }
       }
       F.cyl(cx, 79.5, dz, 4.2, 4.2, 7, C.travLight, { seg: near ? 12 : 8, top: false });
-      F.lathe(cx, 86.5, dz, [[4.6, 0], [3.6, 2.2], [1.2, 4.6], [0.4, 6.4]], C.dome, { seg: near ? 12 : 8 });
+      F.lathe(cx, 86.5, dz, [[4.6, 0], [3.6, 2.2], [1.2, 4.6], [0.4, 6.4]], C.dome, { seg: near ? 12 : 8, bottom: true });
       F.ball(cx, 93.2, dz, 0.9, C.gold, { ws: 8, hs: 4 });
       // seitliche kleine Kuppeln
       for (const s of [-1, 1]) {
@@ -318,7 +325,7 @@ export function registerWienRomAmerika(T) {
         F.box(0, 34.4, s / 2 + 0.15, s + 0.4, 0.8, 0.3, C.white);
         // Glockenstube: weiße Bögen, dunkle Öffnungen
         F.box(0, 35.2, s / 2 - 0.5, s, 7, 1.0, C.white, { skip: 'k' });
-        for (const x of [-2.6, 0, 2.6]) G.extrude(arch(x, 1.8, 35.8, 5.2, near ? 6 : 4), 0.52, 0.55, C.pane, { caps: 'f', sides: false });
+        for (const x of [-2.6, 0, 2.6]) G.extrude(arch(x, 1.8, 35.8, 5.2, near ? 6 : 4), s / 2 + 0.02, s / 2 + 0.05, C.pane, { caps: 'f', sides: false });
         F.box(0, 42.2, s / 2 - 0.3, s + 0.6, 0.7, 0.6, C.white, { skip: 'k' });
         if (near) G.rect(0, 43.6, s / 2 + 0.02, s - 2, 2.6, mix(C.white, C.trav, 0.4));
       });
@@ -465,7 +472,7 @@ export function registerWienRomAmerika(T) {
     // Fahrbahn mit Fachwerkträger an den Seiten
     F.box(0, deck, zc, 2 * half, 1.6, 15, C.orangeDark, { g: [0.85, 1] });
     for (const s of [-1, 1]) F.box(0, deck + 1.6, zc + s * 7.3, 2 * half, 1.4, 0.5, C.orange);
-    if (near) for (const s of [-1, 1]) b.at(0, 0, zc + s * 7.55, s > 0 ? 0 : Math.PI, () => G.rect(0, deck - 2.4, 0.02, 2 * half, 2.4, mix(C.orangeDark, 0x000000, 0.25)));
+    if (near) for (const s of [-1, 1]) F.box(0, deck - 2.4, zc + s * 7.53, 2 * half, 2.4, 0.08, mix(C.orangeDark, 0x000000, 0.25));
     F.box(0, deck - 2.4, zc, 2 * half, 2.4, 13.5, C.orangeDark);
     // Pylone: zwei Beine mit Stufen, Querriegel, Sockel im Wasser
     for (const sx of [-1, 1]) {

@@ -465,8 +465,11 @@ export function markMaterial(layer) {
 /**
  * Trocken unter großen Dächern (world/dach.js TROCKEN_MAX; Entscheidung des Eigentümers 20.12.2026: „Ja, unter großen
  * Dächern trocken“): Unter den Kästen uTrocken (Meter voraus d0, d1 und seitlich x0, x1 in der ungebogenen Welt, wie
- * der Spieler) nimmt das Material seine trockenen Werte uDry = (Rauheit, Faktor der Farbe, Faktor der Spiegelung) – über
- * TROCKEN_RAND Meter weich, wie der Regen unter dem Dach (dach.js DACH_RAND). Leer: weit weg.
+ * der Spieler) nimmt das Material seine trockenen Werte uDry = (Rauheit, Faktor der Farbe) – über TROCKEN_RAND Meter
+ * weich, wie der Regen unter dem Dach (dach.js DACH_RAND). Leer: weit weg. Die Spiegelung hat keinen Faktor: Ohne eigenes
+ * envMap nimmt three.js scene.environmentIntensity, nass wie trocken, und envMapIntensity gar nicht. (Bis Code-Audit 11,
+ * R60-L13, stand hier das Verhältnis der beiden envMapIntensity, 0,2: Im Regen lag unter jedem Dach ein fast schwarzer
+ * Streifen, ein Drittel dunkler als die trockene Fahrbahn.)
  */
 export const TROCKEN_RAND = 1.0;
 export function trockenAnteil(boxes, d, x) {
@@ -480,7 +483,7 @@ export function trockenAnteil(boxes, d, x) {
 }
 export function trockenPatch(m, shared, key) {
   const base = m.onBeforeCompile;
-  const dry = { uDry: { value: new THREE.Vector3(m.roughness, 1, 1) } };
+  const dry = { uDry: { value: new THREE.Vector2(m.roughness, 1) } };
   m.userData.trocken = dry.uDry;
   m.userData.trockenKaesten = shared.uTrocken; // (für Prüfungen: die Kästen relativ zum Wagen)
   m.onBeforeCompile = (sh, renderer) => {
@@ -493,9 +496,7 @@ export function trockenPatch(m, shared, key) {
     vec4 trockenW = modelMatrix * vec4(transformed, 1.0);
   #endif
   vTrocken = vec2(-trockenW.z, trockenW.x);`);
-    const env = THREE.ShaderChunk.envmap_physical_pars_fragment.replaceAll('* envMapIntensity;', '* envMapIntensity * trockenEnv;');
-    sh.fragmentShader = `uniform vec4 uTrocken[${TROCKEN_MAX}];\nuniform vec3 uDry;\nvarying vec2 vTrocken;\nfloat trockenEnv = 1.0;\n` + sh.fragmentShader
-      .replace('#include <envmap_physical_pars_fragment>', env)
+    sh.fragmentShader = `uniform vec4 uTrocken[${TROCKEN_MAX}];\nuniform vec2 uDry;\nvarying vec2 vTrocken;\n` + sh.fragmentShader
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
   float trockenK = 0.0;
   for (int i = 0; i < ${TROCKEN_MAX}; i++) {
@@ -504,8 +505,7 @@ export function trockenPatch(m, shared, key) {
     trockenK = max(trockenK, smoothstep(${(-TROCKEN_RAND / 2).toFixed(2)}, ${(TROCKEN_RAND / 2).toFixed(2)}, e));
   }
   roughnessFactor = mix(roughnessFactor, uDry.x, trockenK);
-  diffuseColor.rgb *= mix(1.0, uDry.y, trockenK);
-  trockenEnv = mix(1.0, uDry.z, trockenK);`);
+  diffuseColor.rgb *= mix(1.0, uDry.y, trockenK);`);
   };
   m.customProgramCacheKey = () => key + '-trocken';
   return m;
@@ -588,13 +588,13 @@ export class RoadMaterials {
     this.grass.color.setScalar(1 - w * 0.25);
     this.field.color.setScalar(1 - w * 0.3);
     this.mark.roughness = this.mark2.roughness = 0.62 - w * 0.4;
-    // die trockenen Werte unter großen Dächern (trockenPatch): Rauheit, Farbe und Spiegelung wie bei Nässe 0
+    // die trockenen Werte unter großen Dächern (trockenPatch): Rauheit und Farbe wie bei Nässe 0
     wetAsphalt(NASS, w);
     wetAsphalt(TROCKEN, 0);
-    this.asphalt.userData.trocken.value.set(TROCKEN.roughness, TROCKEN.color.r / NASS.color.r, TROCKEN.envMapIntensity / NASS.envMapIntensity);
+    this.asphalt.userData.trocken.value.set(TROCKEN.roughness, TROCKEN.color.r / NASS.color.r);
     this.asphaltUnder.userData.trocken.value.copy(this.asphalt.userData.trocken.value);
-    this.mark.userData.trocken.value.set(0.62, 1, 1);
-    this.mark2.userData.trocken.value.set(0.62, 1, 1);
+    this.mark.userData.trocken.value.set(0.62, 1);
+    this.mark2.userData.trocken.value.set(0.62, 1);
   }
 }
 

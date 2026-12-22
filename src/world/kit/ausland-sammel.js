@@ -291,7 +291,7 @@ export function registerAuslandSammel(T) {
     const C = AZ;
     for (const dx of [-9, 9]) for (const s of [-1, 1]) b.xf([x + dx, 0.71, z + s * 0.75], [Math.PI / 2, 0, 0], 1, () => F.cyl(0, -0.08, 0, 0.45, 0.45, 0.16, C.tyre, { seg: 8, bottom: true }));
     F.box(x, 1.0, z, 26, 0.35, 3.0, C.wagonDark);
-    F.box(x, 3.7, z, 26, 0.3, 3.0, C.deck);
+    F.box(x, 3.7, z, 26, 0.3, 2.9, C.deck);
     F.box(x, 6.2, z, 26, 0.35, 3.1, C.wagon);
     for (let i = 0; i <= 8; i++) for (const s of [-1, 1]) F.box(x - 12.8 + i * 3.2, 1.35, z + s * 1.42, 0.22, 4.85, 0.16, C.wagon);
     if (near) for (const s of [-1, 1]) F.box(x, 2.6, z + s * 1.45, 26, 0.12, 0.08, C.white);

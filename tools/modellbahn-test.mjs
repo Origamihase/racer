@@ -5,6 +5,7 @@
 //     Wagen, der kommt.
 //  2. Durchfahrt: Über Fahrbahn und Gehwegen hängt nichts tiefer als erlaubt, der Zug passt durch Tunnel und Bahnhof, und
 //     durch die zusammengesetzte Hochbahn sieht man nirgends hindurch.
+//     Aus dem Wagen flimmert nichts: An keiner Szene, keinem Laden und keinem Berg liegen zwei Flächen in einer Ebene.
 //  3. Fahrplan der Hochbahn: Bei jedem Tempo des Wagens fährt der Zug ohne Sprung und nie rückwärts, seine Wagen bleiben
 //     gekuppelt auf dem Gleis, im Ort ist er vor dem Wagen zu sehen, und danach kommt er zur nächsten Durchfahrt wieder.
 //  4. Angler: Er zieht den Stöpsel nur, wenn der See voll ist, und wer vorbeifährt, sieht das Wasser ablaufen.
@@ -31,6 +32,7 @@ const { modellstadtLeben, anglerStand, anglerUhr } = await import('../src/world/
 const { feinerArm } = await import('../src/world/kit/modellstadt-arm.js');
 const { schildSchrift } = await import('../src/world/kit/modellstadt-bauten.js');
 const { dreieckeVon, nahDurchsicht } = await import('./lib/durchsicht.mjs');
+const { flaechen, gesetzt, blick } = await import('./lib/ebenen.mjs');
 
 let fails = 0;
 let checks = 0;
@@ -221,6 +223,39 @@ ok(jobs.length === 4 && schrift.name === 'Beschriftung' && zug.name === 'Hochbah
   const auf = blicke.filter(loch).sort((a, b) => b.loch - a.loch);
   ok(blicke.length > 120 && !auf.length, `Hochbahn: ${auf.length} von ${blicke.length} Blicken sehen hindurch, am meisten ${auf[0] ? `${auf[0].loch} Bildpunkte von [${auf[0].o.map(f1)}] nach [${auf[0].fw.map(f2)}]` : '–'}`);
   console.log(`Durchfahrt: ${f2(ueber)} m unter der Hochbahn, ${f2(schild - STREET.top)} m unter den Straßenschildern; ${blicke.length} Blicke auf ${T.length} Dreiecke der Bahn ohne Loch`);
+}
+
+// Zwei Flächen in derselben Ebene flimmern: Welche gewinnt, entscheidet die Rundung, und die ändert sich mit jedem Meter.
+// Code-Audit 11, R60-D1: die Anlagenplatte und die Mauer des Schattenbahnhofs, die Auslagen der drei Läden und ihre
+// Dächer untereinander, die Rahmen im Sprachstudio. Jedes Stück mit allem, was die Stadt im Umkreis neben es stellt, aus
+// dem Wagen beim Heranfahren und Vorbeifahren
+{
+  const stuecke = [...plan.items, ...plan.modell.bauten].filter((it) => it.name.startsWith('ms'));
+  const ziele = stuecke.filter((it) => !/^ms(Schild|Wegweiser|Feld|Joch)/.test(it.name));
+  let blicke = 0;
+  for (const fern of [false, true]) {
+    const flaeche = new Map();
+    const teil = (it) => {
+      if (!flaeche.has(it)) flaeche.set(it, gesetzt(flaechen(kit.geo(it.name, fern)), it));
+      return flaeche.get(it);
+    };
+    for (const it of ziele) {
+      const inf = city.info(it.name);
+      const [c, s] = [Math.cos(it.ry ?? 0), Math.sin(it.ry ?? 0)];
+      // Mitte des Stücks: die Szenen beginnen an der Häuserflucht und reichen nach hinten
+      const tief = P.SZENEN.some((q) => q.name === it.name) ? -Math.min(inf.d, 12) / 2 : 0;
+      const ziel = [it.x + tief * s, Math.min(inf.h * 0.4, 6), it.z + tief * c];
+      const umkreis = stuecke.filter((q) => Math.hypot(q.x - it.x, q.z - it.z) < 60).flatMap(teil);
+      let schlimm = { flimmert: 0 };
+      for (const vor of [41.3, 25.7, 13.9, 4.1]) {
+        const b = blick(umkreis, [STREET.eye + 0.013, STREET.eyeY + 0.01, it.z + vor], ziel, 62, 300);
+        if (b.flimmert > schlimm.flimmert) schlimm = { ...b, vor };
+        blicke++;
+      }
+      ok(schlimm.flimmert <= 80, `${it.name} (${fern ? 'Fernform' : 'Nahform'}): ${Math.round(schlimm.flimmert)} Bildpunkte flimmern ${schlimm.vor} m davor, um ${schlimm.wo}`);
+    }
+  }
+  console.log(`Aus dem Wagen: ${blicke} Blicke auf ${ziele.length} Stücke`);
 }
 
 // --- 3. Fahrplan der Hochbahn ---------------------------------------------------------------------------------------
