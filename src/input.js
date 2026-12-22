@@ -296,10 +296,13 @@ export class Input {
     this.steerCancelled = true;
   }
 
+  /** Eine Quelle bricht ab (Berührung, Gamepad). Hält eine andere dieselbe Richtung weiter, läuft deren Druck
+   * durchgehend fort: Verworfen begänne er neu, und das baldige Loslassen zählte als Tipp. */
   cancelSteer(id, t = now()) {
     const active = this.sk.down.at(-1)?.id === id;
+    const dir = this.sk.dir;
     this.sk.release(id, t);
-    if (active) this.discardSteering();
+    if (active && this.sk.dir !== dir) this.discardSteering();
   }
 
   /** Touch-Tasten (Bedienung „Tasten“) lenken wie die Tastatur, mit Zeitstempel. */

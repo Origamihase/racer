@@ -903,6 +903,52 @@ for (const geraet of ['Tastatur', 'Gamepad']) {
   check(geraet + ': angefangener Spurwechsel läuft weiter', p.laneChanging);
 }
 
+// Zwei Quellen lenken in dieselbe Richtung (Taste A und der linke Touch-Knopf), eine bricht ab: Der Druck läuft
+// durchgehend weiter, seine Dauer beginnt nicht neu. Sonst zählte das baldige Loslassen als Tipp. Wechselt die Richtung
+// dabei oder war es die einzige Quelle, ist der Druck verworfen. (Codex, PR 304)
+{
+  const fahrt = (zweite) => {
+    const input = new Input();
+    const p = new Player();
+    p.configure({ tip: true });
+    p.x = p.lanes[1];
+    const uhr = performance.now;
+    let ms = uhr.call(performance);
+    performance.now = () => ms;
+    const lauf = (dauer) => {
+      for (let t = 0; t < dauer; t += 10) {
+        ms += 10;
+        input.poll();
+        p.update(0.01, input);
+        input.endFrame();
+      }
+    };
+    try {
+      input.poll();
+      input.onKey({ code: 'KeyA', preventDefault() {}, timeStamp: ms }, true);
+      lauf(1000);
+      const vorher = p.ctrl.presses;
+      if (zweite) {
+        input.touchSteer('touch', zweite, true, ms);
+        lauf(100);
+        input.cancelSteer('touch', ms);
+      }
+      lauf(50);
+      const neu = p.ctrl.presses - vorher;
+      input.onKey({ code: 'KeyA', timeStamp: ms }, false);
+      lauf(50);
+      return { neu, wechsel: p.laneChanging };
+    } finally {
+      performance.now = uhr;
+    }
+  };
+  const allein = fahrt(0);
+  const gleich = fahrt(-1);
+  check('Zweite Quelle: langer Druck allein ist kein Tipp', !allein.wechsel && allein.neu === 0);
+  check('Zweite Quelle: Ihr Abbruch lässt den gehaltenen Druck weiterlaufen', !gleich.wechsel && gleich.neu === 0, JSON.stringify(gleich));
+  check('Zweite Quelle: Gegenrichtung bleibt ein eigener Druck', fahrt(1).neu === 2);
+}
+
 // Beginnt kurz nach dem Druck eine Szene (Ladestopp, Folge, Automat), fährt der Wagen mit STOP_CTL weiter. Die
 // Lenktaste ist damit nicht losgelassen: kein Spurwechsel, weder in der Szene noch danach. (Durchsicht PR 285)
 {
