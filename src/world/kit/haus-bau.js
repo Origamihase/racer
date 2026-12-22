@@ -648,7 +648,8 @@ export function house(b, p) {
         const lw = Math.min(w / cols - 0.2, 2.4);
         F.box(x, y - 0.06, jet + 0.42, lw, 0.12, 0.84, PAL.concrete, { skip: 'k' });
         F.box(x, y + 0.06, jet + 0.8, lw, 0.9, 0.08, p.loggia[(i + f) % p.loggia.length], { skip: near ? 'b' : 'bk' }); // (Brüstung nah mit Rückseite: von der Seite sichtbar)
-        if (near) for (const sgn of [-1, 1]) F.box(x + sgn * (lw / 2 - 0.04), y + 0.06, jet + 0.42, 0.08, 0.9, 0.76, PAL.concrete, { skip: 'b' });
+        // (Seitenwände von der Fassade bis an die Brüstung: 4 cm weiter vorn lagen sie mit ihr in einer Ebene und flimmerten)
+        if (near) for (const sgn of [-1, 1]) F.box(x + sgn * (lw / 2 - 0.04), y + 0.06, jet + 0.38, 0.08, 0.9, 0.76, PAL.concrete, { skip: 'b' });
       }
     }
   }
