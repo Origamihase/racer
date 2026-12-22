@@ -2,6 +2,24 @@
 
 Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
 
+## Geschlossene Fugen unter den Fachwerkgiebeln
+
+- **PR / Commit & Datum** [#321](https://github.com/Origamihase/racer/pull/321) · `77dac52` · 22.12.2026
+- **Kategorie** Grafik und Spielwelt
+- **Ausgangslage** [Claudes Gegenprobe zu #318](https://github.com/Origamihase/racer/issues/305#issuecomment-7939391827) zeigte flimmernde Punkte über den oberen Fenstern in Celle und Marburg. Die verkürzte Giebelschwelle traf den Balken darunter mit versetzten Ecken.
+- **Änderung** Die Schwelle ist jetzt trapezförmig. Unten teilt sie die Kante mit dem Geschossbalken, oben bleibt sie unter der Dachschräge. Der Vorschlag kam von Claude.
+- **Verifikation** `fassaden-test` findet auf `a05ad94` 94 versetzte Anschlüsse und jetzt unter 211 Fugen keinen mehr. 43 Fachwerktypen in Nah- und Fernform, Build, Lint und acht Prüfstände grün. In je zwölf Chromium-Bildern mit 3 cm Kameravorschub sank die Zahl heller Einzelpixel vor dunklem Holz in Celle von 119 auf 28 und in Marburg von 194 auf 28. Die Zählung erfasst auch andere Kanten.
+- **Folgehinweise für Claude Code** Der Eingriff in `haus-bau.js` betrifft nur `timberGable`. Beim Prüfen mit den Ladenschildern bitte die Balkenfugen und die freie Sicht auf die Schilder gemeinsam kontrollieren.
+
+## Fensterrahmen und Fachwerk unter den Dachkanten
+
+- **PR / Commit & Datum** [#318](https://github.com/Origamihase/racer/pull/318) · `2e78569` · 22.12.2026
+- **Kategorie** Grafik und Spielwelt
+- **Ausgangslage** [Claudes Gegenprobe zu #315](https://github.com/Origamihase/racer/issues/305#issuecomment-7937356549) zeigte Fensterrahmen und Läden auf den Ziegeln, besonders in Heidelberg. Im Fachwerkgiebel standen Stiele und die oberen Ecken der Schwelle über. Das betraf auch die Fernform.
+- **Änderung** Die freie Höhe unter der Traufe berücksichtigt Dachneigung, Plattendicke und den vorstehenden Rahmen. Das gilt auch für seitliche Fenster, eingeschossige Häuser und das eigene Dach des Erkers. Die Stiele treffen die Sparren. Die Schwelle bleibt mit beiden Enden unter der Dachschräge.
+- **Verifikation** `node tools/fassaden-test.mjs` erkennt auf `add14d4` 89 Nahformen und 52 Fernformen mit Überständen, auf `2e78569` keine. 15.116 Fensterpositionen, Gebäudeabmessungen und Dreieckszahlen verglichen. Nur die Höhe von 704 Fenstern änderte sich, beide Detailstufen zusammen. Bildvergleich in Heidelberg 21 m vor dem Brunnen, zusätzlich Einzelmodelle aus beiden Entfernungen.
+- **Folgehinweise für Claude Code** Bei Änderungen an `Bau.gable`, `Bau.hip` oder `Bau.winA` die Freiräume in `house` mitprüfen. Der Prüfstand vergleicht Punkte an der Dachkante mit den gezeichneten Flächen und berücksichtigt die Dächer der Gauben.
+
 ## Fenster und Fassaden im Stadt-Baukasten
 
 - **PR / Commit & Datum** [#315](https://github.com/Origamihase/racer/pull/315) · `5d6c483` und `5369ddb` · 22.12.2026
