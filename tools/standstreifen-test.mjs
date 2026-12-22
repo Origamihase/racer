@@ -54,7 +54,8 @@ const tickets = (log) => log.toast.filter((e) => e.kind === 'bad' && /\bStandstr
 }
 
 // --- der brave Fahrer -------------------------------------------------------------------------------------------------
-const sim = makeStream({ seed: 3 });
+// (endless: Ohne Gebot nach einer Folge wäre der Stream mitunter schon nach acht Minuten zu Ende)
+const sim = makeStream({ seed: 3, endless: true });
 const { p, trip, game, log } = sim;
 const used = { decel: new Set(), accel: new Set() };
 let onShoulder = 0;

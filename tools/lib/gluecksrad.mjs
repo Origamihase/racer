@@ -2,7 +2,7 @@
 // selten, erst nach zehn Brunnen an verschiedenen Orten und nur mit Orten, auf die je geboten wurde: Ein kurzer Stream mit
 // einem neuen Spielstand bekäme keins zu sehen. Prüfstände, die eins brauchen, stellen es sich hier hin – ob es im echten
 // Spiel zur rechten Zeit kommt, prüft tools/gluecksrad-test.mjs.
-import { RAD } from '../../src/game/gluecksrad.js';
+import { RAD, jeGeboten } from '../../src/game/gluecksrad.js';
 import { places } from '../../src/map/graph.js';
 
 /**
@@ -14,6 +14,22 @@ export function vielfahrer(g) {
   g.save.geboten = Object.fromEntries(places.map((p) => [p.key, 1]));
 }
 
+/** tu() läuft, während das Rad alle Orte nachrechnet statt RAD.pruef zufälliger: Ob es dreht, ist dann kein Würfeln mehr. */
+function mitAllenOrten(tu) {
+  const { pruef } = RAD;
+  RAD.pruef = Infinity;
+  try {
+    return tu();
+  } finally {
+    RAD.pruef = pruef;
+  }
+}
+
+/** Passen jetzt genug Orte für ein Rad in die Runde? (alle nachgerechnet, memes.js radOrte) */
+export function genugOrte(g) {
+  return mitAllenOrten(() => g.memes.radOrte(jeGeboten(g.save)).length) >= RAD.felder[0];
+}
+
 /** OMI hat das Navi-Ziel angesagt und ausgeredet: Darauf wartet das Rad sonst (memes.js updateRad). */
 export function omiFertig(g) {
   if (g.auction.said) g.auction.said.gesagt = true;
@@ -22,17 +38,21 @@ export function omiFertig(g) {
 
 /**
  * Das Glücksrad wird jetzt fällig: Passt sonst alles, beginnt es zu drehen. Ergebnis: sein Lauf, sonst null. (Welche Orte
- * es nachrechnet, ist Zufall, und selten passen davon zu wenige in die Runde: Im Spiel sieht es dann RAD.warte Sekunden
- * später wieder nach, hier gleich noch ein paar Mal. Auf OMI wartet es hier nicht; was sie noch zu sagen hat, bleibt.)
+ * es nachrechnet, ist Zufall, und mitunter passen davon zu wenige in die Runde: Im Spiel sieht es dann RAD.warte Sekunden
+ * später wieder nach, hier gleich noch einmal und dann an allen Orten. Bis 22.12.2026 versuchte es das nur acht Mal mit
+ * neuem Zufall; passt gerade nur jeder dritte Ort, scheitert aber jeder zweite Versuch. Auf OMI wartet es hier nicht; was
+ * sie noch zu sagen hat, bleibt.)
  */
 export function radFaellig(g, updateRad = () => g.memes.updateRad()) {
   const { voiceUntil } = g;
   const { said } = g.auction;
   const gesagt = said && said.gesagt;
-  for (let i = 0; i < 8 && !g.memes.rad; i++) {
+  for (const alle of [false, true]) {
+    if (g.memes.rad) break;
     g.memes.radT = 0;
     omiFertig(g);
-    updateRad();
+    if (alle) mitAllenOrten(updateRad);
+    else updateRad();
   }
   g.voiceUntil = Math.max(g.voiceUntil, voiceUntil);
   if (said) said.gesagt = gesagt;

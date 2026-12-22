@@ -6,9 +6,9 @@
 // frühestens nach zwei Stunden, höchstens einmal je Stream, mit dem hohen Ziel ABBRUCH_RULE.goal; voll endet der Stream.
 //   node tools/memeslive-test.mjs
 import { makeStream, DRIVERS } from './stream-sim.mjs';
-import { vielfahrer } from './lib/gluecksrad.mjs';
+import { vielfahrer, radFaellig, genugOrte } from './lib/gluecksrad.mjs';
 import { ABBRUCH_RULE } from '../src/game/memes.js';
-import { RAD, jeGeboten } from '../src/game/gluecksrad.js';
+import { RAD } from '../src/game/gluecksrad.js';
 import { TAKT } from '../src/game/navi.js';
 
 let fails = 0;
@@ -88,11 +88,18 @@ const radLage = (g) => {
   const nx = nv.trip.nextExit();
   return !(nx && nx.exit && nx.dist < RAD.ausfahrt * Math.max(g.player.speed, 10));
 };
-/** Genug Orte für ein Rad? (rechnet Wege nach: höchstens alle 15 s Stream) */
+/**
+ * Genug Orte für ein Rad? (rechnet Wege nach, deshalb nach einem Nein erst 15 s Stream später wieder. An allen Orten, und
+ * fällig macht das Rad danach radFaellig, das notfalls ebenso alle nachrechnet: Bis zum 22.12.2026 zählte der Prüfstand
+ * eine eigene Stichprobe von 14 Orten, und das Rad zog danach eine andere. Mit der Verschiebung 8 der Rüttel-Probe fand
+ * er sechs passende, das Rad zu wenige.)
+ */
 const radAuswahl = (g) => {
   const m = g.memes;
-  if (!(g.t - (m.pruefAuswahl?.t ?? -Infinity) < 15)) m.pruefAuswahl = { t: g.t, n: m.radOrte(jeGeboten(g.save)).length };
-  return m.pruefAuswahl.n >= RAD.felder[0];
+  if (g.t - (m.pruefWenig ?? -Infinity) < 15) return false;
+  const genug = genugOrte(g);
+  if (!genug) m.pruefWenig = g.t;
+  return genug;
 };
 
 // --- Glücksrad nach einem entschiedenen Bieterduell in derselben Runde ------------------------------------------------
@@ -102,7 +109,7 @@ const radAuswahl = (g) => {
 // und bis dahin drehte danach kein Rad mehr.)
 // Gebaut im echten Stream: Sobald das Rad drehen dürfte, setzt der Prüfstand ein Duell mit zwei Geboten an, wie
 // economy.js nextBid es plant (der Herausforderer, dann wer vorn lag). Geprüft: Solange es läuft, beginnt kein Rad (fällig
-// gemacht mit radT = 0); danach, mit g.duel noch gesetzt, beginnt es, sobald sonst alles passt.
+// gemacht mit radFaellig); danach, mit g.duel noch gesetzt, beginnt es, sobald sonst alles passt.
 {
   // alles, was updateRad sonst verlangt (ohne Duell und ohne seine Uhr radT; mit plan auch ohne das geplante Gebot)
   const radBereit = (g, plan = true) => {
@@ -117,12 +124,10 @@ const radAuswahl = (g) => {
     const m = g.memes;
     const r = { gebaut: false, lief: 0, faellig: 0, fehler: [] };
     const rad = m.updateRad.bind(m);
-    // (fällig gemacht: radT = 0; dreht es nicht, gilt die alte Uhr weiter)
+    // (dreht es nicht, gilt die alte Uhr weiter)
     const faellig = () => {
       const radT = m.radT;
-      m.radT = 0;
-      rad();
-      if (!m.rad) m.radT = radT;
+      if (!radFaellig(g, rad)) m.radT = radT;
     };
     let phase = 0;
     let ende = 0;
@@ -241,16 +246,14 @@ const radAuswahl = (g) => {
         zwGebaut = true;
         const radT = m.radT;
         const et = g.zwEtappe;
-        m.radT = 0;
-        rad();
+        radFaellig(g, rad);
         n.zwWarten++;
         if (m.rad) {
           ok(false, `Glücksrad (Keim ${seed}, ${g.t.toFixed(0)} s): dreht in einer ruhigen Pause (${g.T.bid.toFixed(0)} s bis zum Gebot), obwohl noch eine Zwischenstopp-Abstimmung kommen kann`);
           m.rad = null;
         }
         g.zwEtappe = g.navi.etappe;
-        rad();
-        if (m.rad) n.zwDanach++;
+        if (radFaellig(g, rad)) n.zwDanach++;
         else ok(false, `Glücksrad (Keim ${seed}, ${g.t.toFixed(0)} s): dreht in der ruhigen Pause auch nicht, nachdem der Zwischenstopp der Runde gewürfelt ist`);
         m.rad = null;
         g.zwEtappe = et;
@@ -263,8 +266,7 @@ const radAuswahl = (g) => {
         const T = g.T.bid;
         g.siegenGegen = true;
         g.T.bid = 99;
-        m.radT = 0;
-        rad();
+        radFaellig(g, rad);
         n.siegen++;
         if (m.rad) {
           ok(false, `Glücksrad (Keim ${seed}, ${g.t.toFixed(0)} s): dreht, während das Gegengebot auf Siegen aussteht`);

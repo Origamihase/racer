@@ -510,7 +510,8 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
   ok(/'👁 ' \+ fmtNum\(Math\.round\(g\.viewers\)\)/.test(ui), 'HUD: Zuschauerzahl am 👁 fehlt');
   ok(!/chatCount|chat-count|chatMood|Zuschauer'/.test(ui), 'HUD: eine zweite Zuschauerzahl oder die Stimmung im Chat-Kopf');
   ok(!/chat-count|chat-mood/.test(read('docs/style.css')), 'style.css: Reste von Zuschauerzahl oder Stimmung im Chat-Kopf');
-  const sim = makeStream({ driver: DRIVERS.zuegig, seed: 2 });
+  // (endless: Ohne Gebot nach der ersten Folge wäre er vor den fünf Minuten zu Ende)
+  const sim = makeStream({ driver: DRIVERS.zuegig, seed: 2, endless: true });
   sim.step(300);
   const q = sim.game.quote;
   ok(Math.abs(q.v.length - 300 / QUOTE_DT) <= 2 && q.v.every((v) => v > 0), `Einschaltquote: ${q.v.length} Werte in 300 s`);

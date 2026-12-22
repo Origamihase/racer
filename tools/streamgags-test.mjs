@@ -301,7 +301,9 @@ function fakeGame(secs, { gate = true } = {}) {
   {
     // am Abspann eines Streams mit gegründetem Verein geprüft (Audit 3, Befund 10)
     const { renderAbspann, overAus } = await import('./lib/abspann.mjs');
-    const over = await overAus({ secs: 2300 });
+    // (bis jemand beigetreten ist. Vorher fuhr der Stream feste 2.300 Sekunden, und in der Rüttel-Probe mit der
+    // Verschiebung 7 bot nach der ersten Folge niemand mehr: zu Ende nach acht Minuten, der Verein noch ohne Mitglied)
+    const over = await overAus({ secs: 7200, bis: (g) => g.gags.verein.members.length > 0 });
     const text = renderAbspann(over).text;
     ok(over.gags.verein && over.gags.verein.members.length && !text.includes(over.gags.verein.name) && !/Verein/.test(text), 'Abrechnung oder Abspann nennen den Verein (Eigentümer, 24.11.2026: komplett raus)');
   }
