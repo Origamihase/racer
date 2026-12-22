@@ -154,8 +154,9 @@ const shop = (upgradesHave, wallet) => {
 }
 
 // --- Chat im Stream ----------------------------------------------------------------------------------------------
+// (endless: Die Zeile kommt nach vier bis zehn Minuten, und ohne Gebot nach einer Folge wäre der Stream vorher zu Ende)
 const chatLines = (have) => {
-  const sim = makeStream({ driver: DRIVERS.mittel, seed: 6, upgrades: have });
+  const sim = makeStream({ driver: DRIVERS.mittel, seed: 6, upgrades: have, endless: true });
   sim.step(15 * 60);
   return sim.log.chat.map((m) => m.text);
 };

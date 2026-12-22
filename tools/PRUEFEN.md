@@ -498,6 +498,15 @@ passt:
   zählen Ereignisse kurz vor dem Ende nicht mit, oder das Offene wird dazugerechnet. `geld` fiel dadurch am 22.12.2026
   zweimal durch: ein Raid vier Sekunden vor dem Ende (Verschiebung 2) und eine Ankunft drei Sekunden davor (4). Bei
   `streamgags` kam die letzte Mysterybox eine Zehntelsekunde vor dem Ende der Stunde (1) und eine Sekunde davor (3).
+- **Ein simulierter Stream endet mitunter von selbst.** Bietet nach einer Folge niemand mehr, ist er vorbei, bei mittlerer
+  Laune nach jeder neunten Folge. Wer länger fährt als bis zur ersten und danach etwas verlangt, nimmt `endless: true`.
+  `streamgags` fuhr 2.300 s und verlangte dann ein Mitglied im Verein. Mit der Verschiebung 7 war der Stream nach 504 s
+  zu Ende (22.12.2026). Drei weitere Prüfstände hatten dieselbe Lücke, ohne je rot gewesen zu sein.
+- **Den Wurf des Spiels nicht mit einem eigenen voraussagen.** `memeslive` zog selbst 14 zufällige Orte, um zu sehen, ob
+  ein Glücksrad genug findet, und verlangte dann, dass es dreht. Das Rad zieht aber seine eigenen 14. Passt gerade nur
+  jeder dritte Ort in die Runde, reicht ihm die Hälfte der Würfe nicht, und mit der Verschiebung 8 war der Prüfstand rot
+  (22.12.2026). Jetzt rechnen beide alle Orte nach (`genugOrte` und `radFaellig` in `tools/lib/gluecksrad.mjs`), und das
+  Ergebnis hängt an keinem Wurf mehr.
 - **„Jede Zeile kommt vor“ braucht ihre Lage.** Kommt etwas in allen Streams zusammen im Mittel zweimal vor, fehlt es in
   jedem siebten Lauf ganz, bei fünfmal in jedem hundertfünfzigsten, bei zehnmal praktisch nie. `schilderjagd` wartete in
   220 Streams auf drei Antworten zu einem Schild, das dort sechsmal gerufen wird, und fiel mit drei von zwölf
