@@ -504,6 +504,16 @@ passt:
   war der Stream nach 504 s zu Ende (22.12.2026). Drei weitere Prüfstände hatten dieselbe Lücke, ohne je rot gewesen zu
   sein. Seitdem bietet in `makeStream` am Ende doch noch jemand (`endless`). Nur wer das Streamende selbst prüft, nimmt
   `endless: false`, und wer das Spiel mit `new Game` selbst baut und länger fährt, setzt `game.endless = true`.
+- **Was gebaut ist, kann im laufenden Stream von selbst wieder kippen.** Bis zur geprüften Stelle fährt der Stream
+  weiter, und dazwischen kommt vor, was in jedem Stream vorkommt. `fivejobs` ließ den letzten der fünf Jobs offen, und
+  „Tausend Zuschauer“ war nach einer Minute von selbst geschafft. `spielspass` nahm eine Wette aufs Navi-Ziel an, und
+  eine Baustelle auf dem Weg kostete mehr Zeit, als die Frist Luft hatte. `gluecksrad` ließ ein Rad ungestört drehen, und
+  eine halbe Sekunde vor dem Halt begann ein Funkloch (22.12.2026, Verschiebungen 6, 16, 18 und 19). Entweder hält der
+  Prüfstand die Lage bis dahin fest (der Job bleibt offen, die Wette bekommt eine Stunde mehr), oder er prüft den anderen
+  Ausgang mit (die bezahlte Drehung wird nachgeholt).
+- **Ein Bild kann das erste eines Wagens sein.** Er wächst aus dem Nichts, und im ersten Bild ist er null groß.
+  `vorderseiten` fand an so einem Kennzeichen ringsum alles offen (22.12.2026, Verschiebungen 16 und 17). Was keine Größe
+  hat, zählt seitdem nicht.
 - **„Höchstens 80 Versuche“ muss mit dem mitwachsen, woraus gezogen wird.** `lafamila` ließ einen Lkw so oft neu
   beschriften, bis „La Famila“ darauf stand, höchstens 80 Mal. Gezogen wird aus einem Stapel, in dem jede Firma einmal
   drankommt, bevor sich eine wiederholt. Für die 39 Firmen von heute reicht das immer, ab 42 hätte es mitunter nicht
