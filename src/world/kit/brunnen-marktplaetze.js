@@ -183,7 +183,7 @@ function bergpark(b) {
   for (const k of paar) for (let i = 0; i < 24; i++) {
     const h = 2.14 - i * 0.073;
     F.box(k * 1.38, 0.1, -1.85 + i * 0.21, 0.49, h, 0.214, fels);
-    F.box(k * 1.67, 0.1, -1.85 + i * 0.21, 0.117, h + 0.16, 0.214, STONE);
+    F.box(k * 1.684, 0.1, -1.85 + i * 0.21, 0.117, h + 0.16, 0.214, STONE);
   }
   for (let j = 0; j < 4; j++) {
     const y = 2.15 - 0.565 * j;

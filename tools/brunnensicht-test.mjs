@@ -65,11 +65,12 @@ function dreiecke(obj, mitZustand = true) {
     const n = I ? I.length : P.length / 3;
     const e = o.matrixWorld.elements;
     const at = (i) => [e[0] * P[i * 3] + e[4] * P[i * 3 + 1] + e[8] * P[i * 3 + 2] + e[12], e[1] * P[i * 3] + e[5] * P[i * 3 + 1] + e[9] * P[i * 3 + 2] + e[13], e[2] * P[i * 3] + e[6] * P[i * 3 + 1] + e[10] * P[i * 3 + 2] + e[14]];
-    for (let t = 0; t < n; t += 3) out.push([at(I ? I[t] : t), at(I ? I[t + 1] : t + 1), at(I ? I[t + 2] : t + 2), o.userData.zustand === true, istRot(g, I ? I[t] : t)]);
+    for (let t = 0; t < n; t += 3) out.push([at(I ? I[t] : t), at(I ? I[t + 1] : t + 1), at(I ? I[t + 2] : t + 2), o.userData.zustand === true, istRot(g, I ? I[t] : t), farbe(g, I ? I[t] : t)]);
   });
   return out;
 }
 
+const farbe = (g, i) => [0, 1, 2].map((k) => g.attributes.color?.array[i * 3 + k] ?? 1);
 /** Das Rot des Turnschuhs (brunnen-zustand.js shoe). */
 function istRot(g, i) {
   const c = g.attributes.color?.array;
@@ -156,7 +157,7 @@ for (const k of KINDS) {
 // Liegt vorn eine Rückseite und die nächste gezeichnete Fläche mehr als 4 cm dahinter, ist dort im Spiel ein Loch.
 const LOCH_GRENZE = 40; // Bildpunkte; was bleibt, sind Säume von Röcken und Schuhen
 const [BB, BH] = [160, 120];
-function tiefen(tris, auge, ziel, sicht = null) {
+function tiefen(tris, auge, ziel, sicht = null, flimmern = false) {
   const f = sub(ziel, auge);
   const L = Math.hypot(...f);
   for (let i = 0; i < 3; i++) f[i] /= L;
@@ -168,6 +169,8 @@ function tiefen(tris, auge, ziel, sicht = null) {
   const alles = new Float32Array(BB * BH);
   const rueck = new Uint8Array(BB * BH);
   const wer = new Int32Array(BB * BH).fill(-1);
+  const zweit = new Float32Array(BB * BH);
+  const wer2 = new Int32Array(BB * BH).fill(-1);
   // der Boden schließt das Bild nach unten ab
   for (let y = BH / 2; y < BH; y++) {
     const d = f[1] + ((BH / 2 - y - 0.5) / S) * u[1];
@@ -197,8 +200,13 @@ function tiefen(tris, auge, ziel, sicht = null) {
         const z = g * a[2] + h * b[2] + (1 - g - h) * c[2];
         const k = y * BB + x;
         if (A < 0 && z > vorn[k]) {
+          zweit[k] = vorn[k];
+          wer2[k] = wer[k];
           vorn[k] = z;
           wer[k] = nr;
+        } else if (A < 0 && z > zweit[k]) {
+          zweit[k] = z;
+          wer2[k] = nr;
         }
         if (z > alles[k]) {
           alles[k] = z;
@@ -210,6 +218,15 @@ function tiefen(tris, auge, ziel, sicht = null) {
   // sicht(t): Bildpunkte der Dreiecke, für die es stimmt, statt der Löcher
   if (sicht) return wer.reduce((m, nr) => m + (nr >= 0 && sicht(tris[nr]) ? 1 : 0), 0);
   let n = 0;
+  if (flimmern) {
+    for (let k = 0; k < vorn.length; k++) {
+      if (wer[k] < 0 || wer2[k] < 0 || Math.abs(1 / zweit[k] - 1 / vorn[k]) > 0.0015) continue;
+      const [a, b] = [tris[wer[k]], tris[wer2[k]]];
+      const [na, nb] = [a, b].map((t) => cross(sub(t[1], t[0]), sub(t[2], t[0])));
+      if (dot(na, nb) > 0.999 * Math.hypot(...na) * Math.hypot(...nb) && a[5].reduce((m, v, i) => m + Math.abs(v - b[5][i]), 0) > 0.06) n++;
+    }
+    return n;
+  }
   for (let k = 0; k < vorn.length; k++) if (rueck[k] && 1 / vorn[k] - 1 / alles[k] > 0.04) n++;
   return n;
 }
@@ -219,7 +236,13 @@ function tiefen(tris, auge, ziel, sicht = null) {
     const obj = kit.forPlace(allPasses().get(p.key), p.key, 0);
     const tris = dreiecke(obj);
     const hoch = tris.reduce((m, t) => Math.max(m, t[0][1], t[1][1], t[2][1]), 0);
-    const n = Math.max(...rundum((obj.userData.info.r ?? 2) * 1.2 + 1, 1.3, 8).map((auge) => tiefen(tris, auge, [0, Math.min(hoch / 2, 2.4), 0])));
+    const kameras = rundum((obj.userData.info.r ?? 2) * 1.2 + 1, 1.3, 8);
+    const ziel = [0, Math.min(hoch / 2, 2.4), 0];
+    const n = Math.max(...kameras.map((auge) => tiefen(tris, auge, ziel)));
+    // Flimmern (Audit 11 R58-B5): zwei verschieden helle Flächen in derselben Ebene, vorn im Bild
+    const fl = Math.max(...kameras.map((auge) => tiefen(tris, auge, ziel, null, true)));
+    if (process.env.LOCH && fl > 12) console.log('flimmert', p.key, fl);
+    ok(fl <= 25, `${p.name}: ${fl} Bildpunkte flimmern (zwei Flächen in derselben Ebene, Grenze 25)`);
     ok(n <= LOCH_GRENZE, `${p.name}: Durch ${n} Bildpunkte des Brunnens sieht man hindurch (Grenze ${LOCH_GRENZE})`);
     if (process.env.LOCH && n > 20) console.log(p.key, n);
     orte++;

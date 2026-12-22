@@ -28,7 +28,7 @@ function foerder(b) {
   b.xf([0, 0.27, -0.88], [-1.17, 0, 0], 1, () => {
     F.box(0, 0, 0.85, 2.23, 0.97, 1.71, PAL.birch);
     for (let j = 0; j < 11; j++) F.box(0, 0.97, 0.082 + j * 0.154, 2.22, 0.053, 0.148, 0x1e658c);
-    for (const k of paar) F.box(1.09 * k, 0, 0.85, 0.061, 1.04, 1.76, PAL.steel);
+    for (const k of paar) F.box(1.09 * k, -0.01, 0.85, 0.061, 1.05, 1.76, PAL.steel);
   });
   for (const k of paar) {
     const x = k * 0.64;
@@ -124,7 +124,7 @@ function alp(b) {
   kreis(24, 1.58, (x, z, a, i) => b.at(x, 0, z, a, () => F.rbox(0, 0.12, 0, 0.419, 0.86, 0.16, 0.02, i % 2 ? CITY.wood : CITY.woodDark)));
   for (const y of [0.32, 0.79]) F.torus(0, y, 0, 1.67, 0.041, CITY.ink);
   b.W.pool(0, 0.85, 0, 1.52, SURF);
-  F.box(0, 0.09, -1.73, 0.41, 2.03, 0.46, CITY.wood);
+  F.box(0, 0.09, -1.76, 0.41, 2.03, 0.46, CITY.wood);
   F.cyl(0, 2.12, -1.73, 0.41, 0.01, 0.32, CITY.wood, { seg: 4, a0: PI / 4, bottom: true });
   figureAt(b, 0, 1.72, -1.55, 0, 0.27);
   bogen(b, [0, 1.72, -0.81], [0, -0.22, 1.07], 0.85);
@@ -233,7 +233,7 @@ function lokka(b) {
   for (const x of [0.47, 1.63]) F.cyl(x, 0.1, -0.42, 0.117, 0.111, 1.25 - x * 0.11, holz);
   b.xf([0.29, 1.31, -0.42], [0, 0, -0.11], 1, () => {
     F.box(0.85, 0, 0, 1.7, 0.088, 0.37, holz);
-    for (const k of paar) F.box(0.85, 0.08, k * 0.149, 1.7, 0.17, 0.071, hell);
+    for (const k of paar) F.box(0.85, 0.08, k * 0.149, 1.71, 0.17, 0.08, hell);
   });
   return [0.34, 4.03, true];
 }

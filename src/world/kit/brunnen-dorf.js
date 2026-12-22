@@ -51,7 +51,7 @@ function osterbogen(b) {
   F.box(-2.2, 0.1, 0, 0.31, 1.64, 0.33, STONE);
   F.box(-2.2, 1.74, 0, 0.37, 0.11, 0.39, PAL.steel);
   b.at(-2.21, 0, 0, 0, () => spout(b, PI / 2, 0.09, 1.42, 0.83, { len: 0.63, v: 0.73 }));
-  for (const k of paar) F.box(0, 0.93, k * 0.53, 4.16, 0.048, 0.16, CITY.leaf);
+  for (const k of paar) F.box(0, 0.93, k * 0.53, 4.16, 0.048, 0.18, CITY.leaf);
   // Sechs Rippen über einem länglichen Trog.
   b.xf([0, 0.99, 0], [0, 0, 0], [1.23, 0.76, 0.31], () => figureAt(b, 0, 0, 0, 0, 2));
   for (let i = 0; i < 13; i++) {
@@ -83,11 +83,11 @@ function strick(b) {
   for (const k of paar) {
     trog(b, 1.27 * k, 0, 1.64, 1.27, 0.51);
     const x = 0.24 * k;
-    F.cyl(x, 0.12, 0, 0.24, 0.19, 2.39, IRON);
+    F.cyl(x, 0.12, 0, 0.2, 0.19, 2.39, IRON); // dünner als die Wolle, sonst schaut er unten durch
     for (let j = 0; j < 27; j++) {
       const y = 0.29 + j * 0.079;
       const r = 0.211 + (j % 4 === 1 ? 0.009 : 0);
-      F.cyl(x, y, 0, r, r, 0.08, wolle[(j * 3 + 2 + k) % 7], { seg: 16 });
+      F.cyl(x, y, 0, r, r, 0.079, wolle[(j * 3 + 2 + k) % 7], { seg: 16 });
       if (j % 5 === 2) kreis(10, r, (dx, dz) => F.ball(x + dx, y, dz, 0.037, PAL.chalk, { sy: 1.62, ws: 4, hs: 3 }));
     }
     F.torus(x, 2.44, 0, 0.19, 0.051, IRON);
@@ -220,7 +220,7 @@ function pavillondach(b) {
   b.W.pool(0, 0.58, 0, 0.62, SURF, rand);
   kreis(8, 1.77, (x, z) => F.box(x, 0.23, z, 0.14, 2.43, 0.14, weiss), PI / 8);
   kreis(8, 1.64, (x, z, a, i) => b.at(x, 0, z, a, () => {
-    F.box(0, 2.34, 0, 1.36, 0.29, 0.13, brett);
+    F.box(0, 2.34, 0, 1.36, 0.29, 0.16, brett);
     if (!i) return;
     for (let j = -4; j <= 4; j++) F.box(j * 0.14, 0.27, 0, 0.138, 0.64, 0.088, brett, { k: 1 + 0.05 * j });
     F.box(0, 0.91, 0, 1.39, 0.083, 0.19, weiss);
