@@ -11,6 +11,7 @@ import { chargeRun, chargePlug } from '../scenes/start.js';
 import { stopReset } from '../scenes/stop.js';
 import { tvStop } from '../scenes/tv.js';
 import { kgRun, kgStop } from '../scenes/kaugummi.js';
+import { mkRun, mkStop } from '../scenes/marktkauf.js';
 import { m } from '../scenes/context.js';
 import { gegenRempler } from '../game/game.js';
 import { marktzeit } from '../data-weihnachtsmarkt.js';
@@ -48,6 +49,7 @@ export function xxlStart(title) {
   m.popStand.reset();
   tvStop();
   if (kgRun.on) kgStop();
+  if (mkRun.on) mkStop();
   p.x = xxl.trip.x;
   // (ohne Ladepark: mit dem Tempo der Übergabe, charge.js CHARGE.vEnd; Strom gibt danach nur der Spieler)
   p.speed = title ? 0 : CHARGE.vEnd;

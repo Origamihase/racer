@@ -1,0 +1,258 @@
+// Der Einkauf am Weihnachtsmarkt (game/marktkauf.js): Mini Adam steht auf Karton und Bananensaft-Kiste am Tresen der
+// ersten Hütte, redet mit den Leuten dort, legt das Geld hin und hält, was er bekommen hat, in die Kamera. Was die Szene
+// vom Spiel braucht, holt sie über den Szenen-Kontext m (scenes/context.js); die Hütte, wer darin steht und die Gäste
+// gehören zum Ort (world/kit/weihnachtsmarkt-plan.js), Figur, Kisten und Mitbringsel (models/mitbringsel.js) bringt sie mit.
+//
+// Kameras: erst die Totale vom Platz (Hütte, Mini Adam auf seinen Kisten, der Wagen in der Bucht), dann im Wechsel, wer
+// gerade spricht – Mini Adam mit den Augen der Leute hinter dem Tresen, die Leute über seine Schulter –, beim Bezahlen wieder
+// über den Tresen, und zum Schluss von vorn, was er gekauft hat. Der Wagen steht so lange (world.hold).
+import * as THREE from 'three';
+import { KAUF } from '../game/marktkauf.js';
+import { buildMiniAdam } from '../models/miniAdam.js';
+import { buildKarton, KARTON } from '../models/kaugummiautomat.js';
+import { buildKiste, buildMitbringsel, haltVon, KISTE } from '../models/mitbringsel.js';
+import { W, curvePoint } from '../curve.js';
+import { STREET } from '../world/kit/layout.js';
+import { smoothstep } from '../util.js';
+import { m } from './context.js';
+import { aussteigen, playerCam } from './aussteigen.js';
+
+/**
+ * Kameras im Rahmen der Hütte (Ursprung: ihre Mitte am Boden, +z von der Front weg zum heranfahrenden Wagen, der Wagen
+ * steht bei −x): pos, look, fov (Grad hoch) und quer (so viele Grad mindestens breit, fürs Hochformat). x zählt ab Mini
+ * Adam. hin: Dorthin gleitet die Kamera, solange die Einstellung steht. Die Einstellung stand schaut auf den, der dort steht
+ * (look x zählt ab ihm), und rückt weiter zur Seite, wenn er sonst hinter Mini Adams Kopf stünde (standSeite).
+ */
+export const MK_SHOTS = {
+  totale: { pos: [1.5, 1.75, 6.4], look: [-0.75, 1.2, 0.6], fov: 46, quer: 40, hin: [-0.25, 0, -0.5] },
+  adam: { pos: [0.12, 1.66, 0.38], look: [0, 1.38, 1.62], fov: 44, quer: 42, hin: [-0.05, 0, 0.12] },
+  stand: { pos: [0.6, 1.5, 2.4], look: [0, 1.48, 0], fov: 42, quer: 42, hin: [-0.05, 0, -0.12] },
+  ding: { pos: [0.18, 1.5, 3.05], look: [0, 1.3, 1.7], fov: 40, quer: 38, hin: [-0.08, -0.06, -0.42] },
+};
+/**
+ * Wo Mini Adam steht: x je Hütte, dort, wo auf dem Tresen eine Lücke in der Ware ist (world/kit/weihnachtsmarkt.js), z: mit
+ * dem Bauch am Tresen; tresen: seine Oberkante, kante: bis dorthin reicht er. hoch: So hoch steht er auf seinen Kisten.
+ */
+export const MK_STAND = {
+  x: { xmasGluehwein: -0.42, xmasLebkuchen: 0.26, xmasSterne: 0, xmasMandeln: 0.4 },
+  z: 1.62,
+  tresen: 1.06,
+  kante: 1.43,
+  hoch: KISTE.h + KARTON.h,
+};
+/**
+ * Licht auf Mini Adam, wenn es dunkel ist (Stärke bei Nacht; Orte wie bei den Kameras): Dafür kommt die Innenraumleuchte des
+ * Wagens mit, denn eine Lampe mehr übersetzte jedes Material neu (models/tesla.js cabinLight).
+ */
+export const MK_LICHT = { nacht: 3, tresen: { von: [0.4, 1.98, 0.5], zu: [0, 1.15, 1.62] }, ding: { von: [-0.75, 2, 2.95], zu: [0, 1.12, 1.65] } };
+/** Die Totale dreht sich bis zu so viele Grad nach links, wenn dann der geparkte Wagen mit rand Grad Abstand im Bild ist. */
+export const MK_WAGEN = { grad: 16, rand: 9 };
+
+// on: Szene läuft, run: game.automat, inside: Kamera im Cockpit, tuer: Tür auf/zu geklungen, shot/shotT: Einstellung und
+// seit wann, wirt: wo hinter dem Tresen jemand steht (x), miene: für welchen Augenblick die Miene schon gesetzt ist, fans:
+// die Fangruppe, die im Bild stand; rahmen (hängt am Ort), adam, karton, kiste, geld: bei der ersten Szene gebaut, ding: das
+// Mitbringsel dieser Szene
+export const mkRun = { on: false, run: null, inside: false, tuer: {}, shot: '', shotT: 0, wirt: 0, miene: '', fans: null, ding: null, rahmen: null, adam: null, karton: null, kiste: null, geld: null };
+const L = new THREE.Vector3();
+const P = new THREE.Vector3();
+const INV = new THREE.Matrix4();
+const hand = (side) => ({ side, pos: new THREE.Vector3(), k: 0, palm: new THREE.Vector3() });
+const links = hand(-1);
+const rechts = hand(1);
+
+function bauen(r) {
+  r.adam = buildMiniAdam({ curved: true, seed: 11 });
+  r.adam.setPose('stand');
+  // (das Mikrofon der Standpose bleibt im Auto: beide Hände sind frei)
+  r.adam.mic.visible = false;
+  r.kiste = buildKiste();
+  r.karton = buildKarton();
+  // ein Geldstück, etwas größer als in echt: Es liegt auf der flachen Hand (sie zeigt mit −y vom Arm weg, mit +z nach oben)
+  r.geld = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.007, 24).rotateX(Math.PI / 2), W.std({ color: 0xe8b93a, roughness: 0.3, metalness: 0.3 }));
+  r.adam.armR.userData.hand.add(r.geld);
+  r.rahmen = new THREE.Group();
+  r.rahmen.name = 'Mitleidskauf';
+  r.rahmen.add(r.kiste, r.karton, r.adam.root);
+}
+
+/** Wo hinter dem Tresen der Hütte h jemand steht (x in ihrem Rahmen). */
+export function wirtX(plan, h) {
+  const wirt = plan.items.find((it) => it.name.startsWith('adventwirt') && Math.hypot(it.x - h.x, it.z - h.z) < 1);
+  return wirt ? (wirt.x - h.x) * Math.cos(h.ry) - (wirt.z - h.z) * Math.sin(h.ry) : 0;
+}
+
+/** Steht der Ort? Dann kommen Mini Adam und seine Kisten an die erste Hütte. */
+export function mkBegin(run) {
+  const ort = m.xxl.town(run.sec);
+  if (!ort) return false;
+  const r = mkRun;
+  Object.assign(r, { on: true, run, inside: m.view === 'cockpit', tuer: {}, shot: '', shotT: 0, miene: '', fans: null });
+  if (!r.adam) bauen(r);
+  const h = run.huette;
+  const x = MK_STAND.x[h.name.replace('Warm', '')] ?? 0;
+  r.wirt = wirtX(ort.plan, h);
+  r.rahmen.position.set(h.x, STREET.top, h.z);
+  r.rahmen.rotation.y = h.ry;
+  r.kiste.position.set(x, 0, MK_STAND.z + 0.02);
+  r.kiste.rotation.y = 0.05;
+  r.karton.position.set(x, KISTE.h, MK_STAND.z + 0.01);
+  r.karton.rotation.y = -0.1;
+  r.adam.root.position.set(x, MK_STAND.hoch, MK_STAND.z);
+  r.adam.root.rotation.y = Math.PI;
+  r.ding = buildMitbringsel(run.szene.ding);
+  r.ding.visible = r.geld.visible = r.rahmen.visible = false;
+  r.adam.body.add(r.ding);
+  ort.group.add(r.rahmen);
+  for (const o of [m.tesla.cabinLight, m.tesla.cabinLight.target]) o.userData.woanders = new THREE.Vector3();
+  // die Fangruppe des Brunnens steht an manchen Plätzen genau vor der Hütte
+  const fans = ort.group.fans;
+  if (fans?.visible && Math.abs(fans.position.x - h.x) < 5 && Math.abs(fans.position.z - h.z - 3.5) < 7.5) {
+    fans.visible = false;
+    r.fans = fans;
+  }
+  return true;
+}
+
+/** Nach game.update: Ist der Einkauf vorbei, ist auch die Szene vorbei (Figur zurück ins Auto). */
+export function mkTick() {
+  if (mkRun.on && (m.game.automat !== mkRun.run || m.game.over)) mkStop();
+}
+
+export function mkStop() {
+  const r = mkRun;
+  if (r.fans) r.fans.visible = true;
+  if (r.ding) {
+    r.ding.removeFromParent();
+    r.ding.traverse((o) => o.geometry?.dispose());
+  }
+  r.rahmen?.removeFromParent();
+  for (const o of [m.tesla.cabinLight, m.tesla.cabinLight.target]) o.userData.woanders = null;
+  Object.assign(r, { on: false, run: null, inside: false, tuer: {}, shot: '', shotT: 0, wirt: 0, miene: '', fans: null, ding: null });
+  m.tesla.adam.root.visible = true;
+}
+
+/**
+ * Um so viel (rad) dreht sich eine Kamera bei (x, z), die nach (lx, lz) schaut und halb rad zur Seite sieht, weiter nach
+ * links, damit der Wagen bei (wx, wz) mit ins Bild kommt (MK_WAGEN). 0, wenn er schon darin ist oder auch so nicht hineinkäme.
+ */
+export function wagenSchwenk(x, z, lx, lz, halb, wx, wz) {
+  const RAD = Math.PI / 180;
+  const fehlt = Math.atan2(x - wx, z - wz) - Math.atan2(x - lx, z - lz) + MK_WAGEN.rand * RAD - halb;
+  return fehlt > 0 && fehlt <= MK_WAGEN.grad * RAD ? fehlt : 0;
+}
+
+/** So viel weiter rechts steht die Kamera über Mini Adams Schulter (er bei x), wenn der am Stand (wirt) links von ihm steht. */
+export const standSeite = (x, wirt) => Math.max(0, x - wirt - 0.25) * 1.5;
+
+/** Stellt die Kamera auf die Einstellung name; nach dem Schnitt gleitet sie noch ein Stück (hin). */
+function kamera(name, dauer) {
+  const r = mkRun;
+  if (r.shot !== name) {
+    r.shot = name;
+    r.shotT = m.game.t;
+  }
+  const s = MK_SHOTS[name];
+  const k = smoothstep(0, dauer, m.game.t - r.shotT);
+  const x = r.adam.root.position.x;
+  r.rahmen.updateWorldMatrix(true, false);
+  // (die Hütte steht bis zu 20 m vom Wagen: Steigt die Straße oder biegt sie ab, geht die Kamera mit)
+  const ort = (v, px, py, pz) => curvePoint(v.set(x + px, py, pz).applyMatrix4(r.rahmen.matrixWorld));
+  const stand = name === 'stand';
+  ort(m.camera.position, s.pos[0] + (stand ? standSeite(x, r.wirt) : 0) + s.hin[0] * k, s.pos[1] + s.hin[1] * k, s.pos[2] + s.hin[2] * k);
+  m.setFov(s.fov, s.quer);
+  // (im Hochformat ist neben Mini Adam kein Platz, er steht in der Mitte – und tiefer: Oben liegen die Hinweise)
+  const quer = smoothstep(0.7, 1.4, m.camera.aspect);
+  m.camera.lookAt(ort(L, stand ? r.wirt - x : s.look[0] * quer, s.look[1], s.look[2]));
+  m.camera.rotateX((1 - quer) * 0.13);
+  // nachts leuchtet die Lampe aus dem Wagen (main.js cabinLight): vom Tresen her, beim Zeigen von vorn
+  const l = MK_LICHT[name] || MK_LICHT.tresen;
+  ort(m.tesla.cabinLight.userData.woanders, ...l.von);
+  ort(m.tesla.cabinLight.target.userData.woanders, ...l.zu);
+  if (name !== 'totale') return;
+  m.updateCarMatrix();
+  P.setFromMatrixPosition(m.carMatrix).applyMatrix4(INV.copy(r.rahmen.matrixWorld).invert());
+  const halb = Math.atan(Math.tan((m.camera.fov * Math.PI) / 360) * m.camera.aspect);
+  m.camera.rotateOnWorldAxis(m.UP_AXIS, wagenSchwenk(x + s.pos[0], s.pos[2], x + s.look[0], s.look[2], halb, P.x, P.z));
+}
+
+const mix = THREE.MathUtils.lerp;
+
+/** Eine Hand greift zu (x, y, z) im Körper der Figur, mit der Handfläche nach (px, py, pz); k: wie weit. */
+function greift(h, x, y, z, k, px, py, pz) {
+  h.pos.set(x, y, z);
+  h.palm.set(px, py, pz).normalize();
+  h.k = k;
+}
+
+/** Nach der Welt: Kamera, Figur und Mitbringsel dieses Bilds. Ergebnis: { inside } (Kamera im Cockpit). */
+export function mkPlace(dt) {
+  const r = mkRun;
+  const R = r.run;
+  const g = m.game;
+  const tp = g.t - R.phaseT;
+  const outside = aussteigen(R.phase, tp, r.tuer);
+  r.rahmen.visible = outside;
+  if (!outside) {
+    r.inside = playerCam(dt);
+    return { inside: r.inside };
+  }
+  r.inside = false;
+  m.drone.init = false;
+  const { adam, ding, geld } = r;
+  const S = R.satz;
+  const spricht = !!S && S.von !== null && g.t < S.von + S.dur;
+  const zeigt = R.phase === 'zeigen' || R.phase === 'ein';
+  const halt = haltVon(R.szene.ding);
+  // Hände: Am Tresen liegt die eine, die andere redet mit und hält das Geld hin; danach hält er das Ding mit beiden vor
+  // der Brust
+  const tisch = MK_STAND.tresen + 0.045 - MK_STAND.hoch;
+  const vorn = MK_STAND.z - MK_STAND.kante + 0.02;
+  const [y, z] = [0.42, 0.225];
+  const nimmt = R.phase === 'gabe' ? smoothstep(KAUF.zahlt + 0.15, KAUF.zahlt + 0.55, tp) : zeigt ? 1 : 0;
+  const gibt = R.phase === 'gabe' ? smoothstep(0, 0.4, tp) : zeigt ? 1 : 0;
+  const redet = spricht && S.wer === 'adam' ? smoothstep(0, 0.35, g.t - S.von) * smoothstep(0, 0.35, S.von + S.dur - g.t) : 0;
+  const w = m.worldT * 4.6;
+  // links: erst auf dem Tresen, dann am Ding
+  greift(links, mix(-0.13, -halt.halb, nimmt), mix(tisch, y, nimmt), mix(vorn, z, nimmt), 1, nimmt, nimmt - 1 + 0.25 * nimmt, 0.3 - 0.2 * nimmt);
+  // rechts: auf dem Tresen (sie redet mit), hält das Geld hin, dann am Ding
+  const [rx, ry, rz] = [mix(0.12 + 0.03 * redet, 0.07, gibt), mix(tisch + redet * (0.1 + 0.03 * Math.sin(w)), 0.47, gibt), mix(vorn + redet * 0.02 * Math.cos(w * 0.7), 0.29, gibt)];
+  greift(rechts, mix(rx, halt.halb, nimmt), mix(ry, y, nimmt), mix(rz, z, nimmt), 1, -nimmt - redet * 0.5, mix(-1 + redet * 0.9, 1, gibt) * (1 - nimmt) + 0.25 * nimmt, 0.3 - 0.2 * nimmt);
+  // Das Geld liegt auf der Hand, bis es jemand nimmt (dort steht gerade die Kamera)
+  geld.visible = R.phase === 'gabe' && tp < KAUF.zahlt + 0.12;
+  if (geld.visible) {
+    const weg = smoothstep(KAUF.zahlt - 0.06, KAUF.zahlt + 0.12, tp);
+    geld.position.set(0, -0.045 - 0.14 * weg, 0.038 + 0.12 * weg);
+  }
+  // Das Mitbringsel reicht ihm jemand von der anderen Seite des Tresens (dort steht gerade die Kamera)
+  ding.visible = zeigt || (R.phase === 'gabe' && tp > KAUF.zahlt - 0.15);
+  if (ding.visible) {
+    const da = zeigt ? 1 : smoothstep(KAUF.zahlt - 0.15, KAUF.zahlt + 0.55, tp);
+    ding.position.set((1 - da) * 0.05, y - halt.tief + (1 - da) * 0.12, z + 0.015 + (1 - da) * 0.62);
+    ding.rotation.set(0, zeigt ? 0 : Math.PI * (1 - da) * 0.5, 0);
+    // was zwei Seiten hat, dreht er einmal um
+    if (R.szene.ding === 'wende' && zeigt) ding.rotation.y = Math.PI * smoothstep(0.9, 1.3, R.phase === 'ein' ? 9 : tp);
+  }
+  // Blick und Miene: zu den Leuten am Stand, beim Zeigen erst aufs Ding, dann in die Kamera
+  adam.root.rotation.y = zeigt ? 0.1 : Math.PI;
+  const miene = R.phase === 'rede' ? `${R.i}` : R.phase;
+  if (r.miene !== miene) {
+    r.miene = miene;
+    if (R.phase === 'rede') {
+      adam.setMood(S?.wer === 'stand' ? 'curious' : 'happy', 2.4, S?.wer === 'stand' ? 0.7 : 1);
+      adam.lookAt([0.02, 0.88, 1.5], 9);
+    } else if (R.phase === 'gabe') adam.setMood('nod');
+    else if (R.phase === 'zeigen') {
+      adam.setMood('joy', 3.5);
+      adam.lookAt([0.05, 0.8, 1.6], 12);
+    }
+  }
+  if (R.phase === 'gabe' && nimmt > 0) adam.lookAt([0, 0.42, 0.3], 0.2);
+  // (Weltuhr wie Mini Adam im Wagen: Nach einer Pause rechnet seine Mimik keinen Schritt über die ganze Pause)
+  adam.animate(m.worldT, { reach: links, reach2: rechts, talk: spricht && S.wer === 'adam' ? 1 : 0 });
+  // Kamera: Die Totale bleibt bis in den ersten Satz hinein stehen
+  if (zeigt) kamera('ding', 3.5);
+  else if (R.phase === 'gabe') kamera('adam', 3);
+  else if (R.phase === 'aus' || (R.i === 0 && g.t - R.t0 < KAUF.aus + 0.7)) kamera('totale', 3);
+  else kamera(S.wer === 'stand' ? 'stand' : 'adam', 3);
+  return { inside: false };
+}

@@ -74,6 +74,7 @@ import { chargeRun, chargeBegin, chargeTitle, chargeStep, streamStart, liveOff, 
 import { STOP_CTL, STOP_FADE, stopRun, stopPose, stopTick, stopPlace, hookStop } from './scenes/stop.js';
 import { tvRun, tvTick, tvPlace, tvHorn, hookTv } from './scenes/tv.js';
 import { kgRun, kgBegin, kgTick, kgPlace } from './scenes/kaugummi.js';
+import { mkRun, mkBegin, mkTick, mkPlace, MK_LICHT } from './scenes/marktkauf.js';
 import { carMatrix, carPos, carQuat, carEuler, ONE, tmpV, tmpV2, drone, chassis, lookAhead, UP_AXIS, RIGHT_AXIS, updateCarMatrix, updateLookAhead, speedFov, resetKameras, setFov, fitFov, createOrbit, placeDrone, lerpKeys, placeScene } from './main/kameras.js';
 import { adamDo, adamMood, waveAtWalkers, adamFrame } from './main/mimik.js';
 import { restartTips, tipsTick } from './main/tipps.js';
@@ -1242,10 +1243,10 @@ function step(dt, { render = true, t } = {}) {
           cockpitOn = tvRun.inside;
           break;
         }
-        // am Kaugummiautomaten ebenso
-        if (kgRun.on) {
+        // am Kaugummiautomaten und am Weihnachtsmarkt ebenso
+        if (kgRun.on || mkRun.on) {
           updateCarMatrix();
-          cockpitOn = kgRun.inside;
+          cockpitOn = kgRun.inside || mkRun.inside;
           break;
         }
         updateCarMatrix();
@@ -1313,19 +1314,21 @@ function step(dt, { render = true, t } = {}) {
       // (auch, solange nur noch die Szene läuft: Endet der Stream von außen – „Stream beenden“, ein anderer Tab –, ist
       // die Runde im Spiel schon fort, Kaugummi.cutShort; erst kgTick räumt dann die Szene ab. Audit 11 R14-Z1: Der Zweig
       // fragte nur game.automat – Mini Adam blieb im Abspann am Automaten stehen, der Wagen rollte ohne ihn davon)
-      if (game.automat || kgRun.on) {
+      if (game.automat || kgRun.on || mkRun.on) {
         // Kaugummiautomat (game/kaugummi.js, scenes/kaugummi.js): Der Wagen steht, Mini Adam ist draußen; K zieht
         // schneller (am Gamepad auch der Knopf für BrunnenTV), die Hupe nimmt die Wette an. Kamera und Figur stellt
-        // kgPlace nach der Welt
-        if (!kgRun.on && game.automat) kgBegin(game.automat);
+        // kgPlace nach der Welt. Ebenso der Einkauf am Weihnachtsmarkt (game/marktkauf.js, scenes/marktkauf.js), dort
+        // gibt es nichts zu drücken
+        if (!kgRun.on && !mkRun.on && game.automat) (game.markt.run ? mkBegin : kgBegin)(game.automat);
         KG_CTL.device = input.lastDevice;
-        KG_CTL.horn = input.take('horn');
-        KG_CTL.kaugummi = input.take('kaugummi') || input.take('brunnen');
+        KG_CTL.horn = input.take('horn') && !game.markt.run;
+        KG_CTL.kaugummi = [input.take('kaugummi'), input.take('brunnen')].some(Boolean) && !game.markt.run;
         p.speed = 0;
         p.cruiseSet = null;
         game.update(dt, KG_CTL, camera);
         kgTick();
-        kgBtn.classList.toggle('show', !!game.automat);
+        mkTick();
+        kgBtn.classList.toggle('show', game.kaugummi.on);
         if (stopBtn) stopBtn.classList.toggle('show', game.akku.stopOffer());
         if (game.automat) break;
         // vorbei: ab dem nächsten Bild fährt der Spieler, die Kamera ist schon seine
@@ -1500,6 +1503,8 @@ function step(dt, { render = true, t } = {}) {
     }
     // Kaugummiautomat: Kamera, Figur, Griff und Klappe der Ziehung
     if (kgRun.on) cockpitOn = kgPlace(dt).inside;
+    // Weihnachtsmarkt: Kamera, Figur und Mitbringsel des Einkaufs
+    if (mkRun.on) cockpitOn = mkPlace(dt).inside;
     // Verlauf der Straße in die Tabelle des Shaders; Prüfstand (?debug): flache Welt, damit Bausteine unverzerrt
     // begutachtet werden können
     if (DEBUG && window.__MA && window.__MA.flat) {
@@ -1575,16 +1580,17 @@ function step(dt, { render = true, t } = {}) {
     // so viel Sonne kommt gerade am Wagen an (Wolkenschatten): Innenraum und Facecam gehen mit
     const sunHere = cloudSunAt(p.x, 0) * (1 - 0.9 * phase.nacht) * (1 - 0.4 * phase.gold);
     facecam.update({ t: worldT, dt, steer: wheelV, overcast: cloud, sun: sunHere, nacht: phase.nacht, speed: p.speed, shake: cockpit.shake, rain: seitenRegen, world: sideOn() });
-    const showcase = stopRun.on || tvRun.on || (kgRun.on && !kgRun.inside) || state === 'title' || state === 'charge' || state === 'ending' || state === 'over';
+    const showcase = stopRun.on || tvRun.on || (kgRun.on && !kgRun.inside) || (mkRun.on && !mkRun.inside) || state === 'title' || state === 'charge' || state === 'ending' || state === 'over';
     // (nachts gedimmt: Dann ist sie das einzige Licht im Wagen, und Mini Adams Nase war weiß)
-    tesla.cabinLight.intensity = cockpitOn ? 0 : (showcase ? 3.2 : 0.9) * (1 - 0.75 * phase.nacht);
+    // (am Weihnachtsmarkt leuchtet sie Mini Adam an, scenes/marktkauf.js)
+    tesla.cabinLight.intensity = cockpitOn ? 0 : mkRun.on ? MK_LICHT.nacht * phase.nacht : (showcase ? 3.2 : 0.9) * (1 - 0.75 * phase.nacht);
     sky.cloudShade = showcase ? 0 : 1;
     tesla.setGroundShade(w);
     // (die Kamera des Cockpits: der Film liegt auf dessen Scheibe, auch im Linksverkehr – Audit 9, Befund RD5; main/bild.js)
     windshield.update(dt, { speed: p.speed, camera: cockpitCam, carMatrix });
     // Tacho und Navi-Karte der Drohnenansicht (ui/drone-hud.js): der Mittelbildschirm zeichnet dafür weiter, und jedes
     // neue Bild landet dort (onDraw) – im Cockpit, in Szenen und außerhalb der Fahrt ist das Kärtchen aus
-    const droneHudOn = state === 'drive' && view === 'drone' && !cockpitOn && !stopRun.on && !tvRun.on && !kgRun.on;
+    const droneHudOn = state === 'drive' && view === 'drone' && !cockpitOn && !stopRun.on && !tvRun.on && !kgRun.on && !mkRun.on;
     ui.droneHud.show(droneHudOn);
     cockpit.screen.hudOut = ui.droneHud.on;
     // den Zustand des Mittelbildschirms nur bauen, wenn er in diesem Bild zeichnet (höchstens 15-mal je Sekunde)
@@ -1660,7 +1666,7 @@ function step(dt, { render = true, t } = {}) {
   // gut vier Blitzen je Sekunde über das ganze Bild war zu grell (Testfahrt 11.12.2026) und lag über der Grenze von drei
   // Blitzen je Sekunde, die für Lichtempfindliche gilt
   U.uGreen.value = fxState.green > 0 ? FROSCH_WELLE * Math.sin(Math.PI * FROSCH_WELLEN * (1 - fxState.green / (fxState.greenDur || 1))) ** 2 : 0;
-  U.uFade.value = state === 'charge' || stopRun.on || stopRun.fadeT > 0 || tvRun.on || kgRun.on ? clamp(fxState.fade, 0, 1) : 0;
+  U.uFade.value = state === 'charge' || stopRun.on || stopRun.fadeT > 0 || tvRun.on || kgRun.on || mkRun.on ? clamp(fxState.fade, 0, 1) : 0;
   // Überfahrt in ein Land mit der anderen Fahrseite: kurz schwarz, in der Dunkelheit kippt die Welt (spiegelTick)
   U.uFade.value = Math.max(U.uFade.value, spiegelFade);
   // Sättigung des Weltbilds: bei Sonne einen Hauch mehr, unter Wolken weniger. Bis zur Nachjustierung nach Stufe 1

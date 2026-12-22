@@ -16,6 +16,7 @@ import { skyline } from '../map/skyline.js';
 import { stopRun } from '../scenes/stop.js';
 import { tvRun } from '../scenes/tv.js';
 import { kgRun } from '../scenes/kaugummi.js';
+import { mkRun } from '../scenes/marktkauf.js';
 import { adamMood } from './mimik.js';
 import { firstTips } from './tipps.js';
 import { albumLast, redraw, takeAlbumShot } from './bild.js';
@@ -95,6 +96,10 @@ export function installPruefstand() {
     /** Die Runde am Kaugummiautomaten, wie die Szene sie hält (scenes/kaugummi.js kgRun): on, run, Automat, Figur. */
     get kaugummi() {
       return kgRun;
+    },
+    /** Der Einkauf am Weihnachtsmarkt, wie die Szene ihn hält (scenes/marktkauf.js mkRun): on, run, Figur, Mitbringsel. */
+    get markt() {
+      return mkRun;
     },
     // Standbild fürs Album aufnehmen wie am Ende einer Folge (r wie tvRun: f, isl, fi, tv.n; tools/browser-smoke.mjs:
     // nicht aus einem verlorenen Grafik-Kontext)
