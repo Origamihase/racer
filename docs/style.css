@@ -722,7 +722,6 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
    liefen dort in den hellen Himmel); darunter bleibt der Streifen für den Wagen frei */
 @media (orientation: portrait) {
   .screen-title { align-items: flex-start; background: linear-gradient(180deg, rgba(6,7,10,0.8) 0%, rgba(6,7,10,0.6) 42%, rgba(6,7,10,0) 66%); }
-  .title-card .title-stats { text-shadow: 0 1px 3px rgba(0,0,0,0.85); }
 }
 /* Handy hochkant: enger gesetzt, damit die Zahlen vor dem Himmel stehen und nicht auf dem hellen Horizont */
 @media (orientation: portrait) and (max-height: 900px) {
@@ -756,6 +755,10 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 .menu.row { flex-direction: row; flex-wrap: wrap; max-width: none; margin-top: 18px; }
 /* (die Zahlen dürfen breiter werden als die Karte: In der Reise sind es vier, und sie bleiben in einer Zeile, wo Platz ist) */
 .title-stats { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 22px; color: #e1e4ea; font-size: 15px; font-weight: 600; width: max-content; max-width: min(760px, calc(100vw - 56px)); }
+/* Die Zeile reicht über das Dunkel links hinaus, auf dem Handy quer auch die dritte Spalte der Knöpfe: Hell auf dem hellen
+   Ladeplatz war „Start Erlensee“ in 844 × 390 und 1280 × 720 kaum zu lesen (Code-Audit 11 R63-A1) */
+.title-stats { text-shadow: 0 1px 3px rgba(0,0,0,0.9), 0 0 4px rgba(0,0,0,0.7), 0 0 10px rgba(0,0,0,0.6); }
+.screen-title .menu .btn { text-shadow: 0 1px 3px rgba(0,0,0,0.6); }
 /* quer reicht die Zeile sonst bis in die Ecke unten rechts, und auf niedrigen Handys liegt dort „Beta“ (.title-beta)
    auf ihr („Start Erlensee“ in 844 × 390, „0 von 427 Orten“ in 667 × 375; Code-Audit 11 R26-B2): rechts Platz für das
    Schild lassen */
