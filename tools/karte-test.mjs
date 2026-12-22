@@ -17,11 +17,15 @@ const ok = (c, msg) => {
 
 installDom();
 const live = new Map(); // Horcher → Ziel
+const ereignis = new WeakMap();
 const rafs = new Set();
 let rafNr = 0;
 const obs = new Set();
 const lauscht = (t) => {
-  t.addEventListener = (e, f) => live.set(f, t);
+  t.addEventListener = (e, f) => {
+    ereignis.set(f, e);
+    live.set(f, t);
+  };
   t.removeEventListener = (e, f) => live.delete(f);
   return t;
 };
@@ -59,11 +63,41 @@ ok(eins.horcher > 0 && eins.schleifen === 1 && eins.beobachter === 1, `Karte: na
 m.mount(lauscht(node('section')), d);
 const zwei = stand();
 ok(JSON.stringify(zwei) === JSON.stringify(eins), `Karte: zweimal eingehängt läuft alles doppelt (${JSON.stringify(zwei)} statt ${JSON.stringify(eins)})`);
+// Geht der Kontakt ohne pointerup verloren, darf er beim nächsten Ziehen nicht als zweiter Finger zählen.
+for (const [ziel, art] of [[m.canvas, 'lostpointercapture'], [window, 'blur']]) {
+  m.pointers.set(1, {});
+  for (const [f, t] of live) if (t === ziel && ereignis.get(f) === art) f({ pointerId: 1 });
+  ok(m.pointers.size === 0, 'Karte: nach ' + art + ' bleibt ein Finger hängen');
+}
 m.stop();
 const aus = stand();
 ok(aus.horcher === 0 && aus.schleifen === 0 && aus.beobachter === 0, `Karte: nach stop() bleibt etwas zurück (${JSON.stringify(aus)})`);
 m.stop();
 ok(JSON.stringify(stand()) === JSON.stringify(aus), 'Karte: ein zweites stop() wirft oder ändert etwas');
+
+// Nach einem Fingerwechsel beim Zoomen gilt das neue Paar. Ein unveränderter
+// Berührungspunkt darf weder Maßstab noch Kartenmitte springen lassen.
+for (const abbruch of [false, true]) {
+  const k = new MapScreen();
+  k.canvas = { getBoundingClientRect: () => ({ left: 0, top: 0 }) };
+  k.w = 640;
+  k.h = 360;
+  const finger = (pointerId, clientX) => ({ pointerId, clientX, clientY: 180, preventDefault() {} });
+  k.down(finger(1, 100));
+  k.down(finger(2, 200));
+  k.down(finger(3, 500));
+  const { scale, x, y } = k;
+  k.up(finger(1, 100), abbruch);
+  k.move(finger(2, 200));
+  ok(k.scale === scale && k.x === x && k.y === y, 'Karte springt beim Fingerwechsel, Abbruch ' + abbruch);
+  k.move(finger(2, 50));
+  ok(k.scale === scale * 1.5, 'Karte zoomt mit dem alten Abstand weiter');
+  k.up(finger(2, 50));
+  k.move(finger(3, 475));
+  k.move(finger(3, 450));
+  k.up(finger(3, 450), abbruch);
+  ok(abbruch ? k.vel[0] === 0 : k.vel[0] < 0, 'Karte: falscher Schwung nach ' + (abbruch ? 'Abbruch' : 'Loslassen'));
+}
 
 // Antippen eines Orts (Fehler 07.12.2026, Stand 7dc142c): Aus dem Titel geöffnet verdeckte das Feld this.pick (Startort
 // wählen) die Methode pick(x, y), die den angetippten Ort sucht. Ein Tipp rief so den Startort-Wähler mit Bildpunkten auf,
