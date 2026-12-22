@@ -317,6 +317,34 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
   }
   ok(laternen >= 8 && lampen > 100, `Nur ${lampen} Lampen, davon ${laternen} an Laternen, gefunden: Der Prüfstand sieht sie nicht mehr`);
 
+  // Lichtmasten an den Anschlussstellen in Belgien, den Niederlanden und Luxemburg und an jedem dritten Kreuz
+  // (xxl/anschluss.js): Sie hatten einen Kopf, aber kein Licht, das Kreuz lag nachts unter dunklen Masten. Jeder Mast
+  // trägt eine Scheibe, die nach unten schaut und mit den Laternen angeht.
+  const graph = await import('../src/map/graph.js');
+  const { anschlussOf } = await import('../src/world/xxl/anschlussplan.js');
+  const { Anschluesse } = await import('../src/world/xxl/anschluss.js');
+  const { cityCore } = await import('../src/world/kit/citycore.js');
+  const matt = new THREE.MeshBasicMaterial();
+  const bau = new Anschluesse({ mats: { asphalt: matt, asphaltUnder: matt, grass: matt, mark: matt, rail: matt } });
+  const orte = {};
+  for (const e of graph.edges) for (const de of [e.i * 2, e.i * 2 + 1]) {
+    if (graph.deKind(de) !== 'ab') continue;
+    const node = graph.deTo(de);
+    const a = anschlussOf({ kind: 'ab', s0: 0, s1: 4000, len: 4000, de, node, fork: { s: 4000, node, forced: false } }, 'exit');
+    if (!a?.lamps.length || (orte[a.cc] ?? 0) >= 2) continue;
+    orte[a.cc] = (orte[a.cc] ?? 0) + 1;
+    let scheiben = 0;
+    bau.build(a).traverse((n) => {
+      if (n.material !== cityCore(W).glossy) return;
+      for (const t of dreiecke(n.geometry, 'gloss', true)) {
+        const quer = kreuz(minus(t.q[1], t.q[0]), minus(t.q[2], t.q[0]));
+        if (t.lampe && quer[1] < 0 && Math.abs(quer[1]) > 10 * Math.hypot(quer[0], quer[2])) scheiben++;
+      }
+    });
+    ok(scheiben === 2 * a.lamps.length, `${graph.nodes[node].name} (${a.cc}): ${a.lamps.length} Lichtmasten, ${scheiben / 2} davon mit Licht`);
+  }
+  ok(orte.BE && orte.NL && orte.DE, `Lichtmasten in ${Object.keys(orte)}`);
+
   // Fenster der Häuser: Nah und fern (ab 260 m, city.js FAR_AT) brennt in denselben Fenstern Licht. Die Fernform wählte
   // nach einer anderen Regel: Beim Heranfahren ging in jeder Häuserzeile auf einen Schlag ein Teil der Lichter aus und
   // ein anderer an, und alle Schaufenster wurden erst dann hell.
