@@ -1981,7 +1981,7 @@ export const ORT_DURCHSAGEN = {
   ],
   Zernez: [
     { voice: 'kassandra', text: 'Reisehinweis für Zernez: Nach Livigno bitte weiterfahren. Das hat Adam auch so gemacht.' },
-    { voice: 'karla', text: 'Allegra Zernez! Beim Road Trip waren mehr Leute im Stream als bei euch im Dorf.' },
+    { voice: 'karla', text: 'Allegra Zernez! Beim Road Trip waren mehr Partypeople im Stream als Leute bei euch im Dorf.' },
   ],
   Zgorzelec: [
     { voice: 'weronika', text: 'Grüße nach Zgorzelec. Von Görlitz ist es nur ein Hüpfer. Adam ist gehüpft.' },

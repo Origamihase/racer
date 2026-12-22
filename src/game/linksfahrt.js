@@ -13,8 +13,9 @@ import { secLinks, FEST } from '../map/linksverkehr.js';
 export const LINKSFAHRT = {
   after: 4,
   min: 30, // frühestens so lange nach dem Beginn des Streams (sonst gleich nach dem Start in London)
+  // (Adam sagte „Leute“; die Zuseher heißen im Spiel Partypeople: der Eigentümer, 22.12.2026)
   saetze: [
-    { t: 0, adam: 'Leute, ihr müsst mir wirklich helfen … das ist jetzt kein Spiel.' },
+    { t: 0, adam: 'Partypeople, ihr müsst mir wirklich helfen … das ist jetzt kein Spiel.' },
     { t: 5.5, adam: 'Schreibt bitte in jedem zweiten Wort links.' },
     { t: 9.5, chat: 'Werden Links vom Nightbot gesperrt?' },
     { t: 12.5, adam: 'Nein, nicht Links … dass ich links fahren soll.' },

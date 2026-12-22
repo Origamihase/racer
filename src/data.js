@@ -449,7 +449,7 @@ export const GAGS = {
   tracker: {
     seite: 'Glotzometer',
     geo: ['[gleich] Laut Geo-Tracker bist du gleich in {ort} 📍', '[gleich] Geo-Tracker sagt: gleich {ort}! 📍', '[gleich] Mein Geo-Tracker meldet: {ort} kommt gleich 👀'],
-    glotz: ['[glotz] Laut Glotzometer schauen gerade {n} zu 📈', '[glotz] Glotzometer sagt: {n} Leute im Stream 👀', '[glotz] Glotzometer-Check: {n} Zuschauer, läuft 📈'],
+    glotz: ['[glotz] Laut Glotzometer schauen gerade {n} zu 📈', '[glotz] Glotzometer sagt: {n} Partypeople im Stream 👀', '[glotz] Glotzometer-Check: {n} Zuschauer, läuft 📈'],
   },
   // „Das Leid mit der Paketsuche“: Paketfuchs verfolgt ein Paket für Mini Adam beim ausgedachten Zusteller
   // Schneckenpost (schritte der Reihe nach; {stadt}: echte Orte – das Paket ist nie dort, wo er ist), der Chat leidet
@@ -686,7 +686,7 @@ export const CHAT = {
     'David gegen Goliath', 'Nicht aufgeben!', 'Ehrenmann, hält dagegen'],
   // sein Schlusswort beim letzten Gebot, je Auftritt des Streams eins (BONTANA.max = 2)
   bontanaSchluss: ['Mein letztes Gebot. Gute Fahrt, Mini Adam! 😎', 'So, und jetzt ab dahin 💸'],
-  bontanaEnde: ['BONTANA ESKALIERT 🔥🔥🔥', 'Gekauft. Das Ziel gehört ihm.', 'Das war’s, Leute 😂', 'Legendär',
+  bontanaEnde: ['BONTANA ESKALIERT 🔥🔥🔥', 'Gekauft. Das Ziel gehört ihm.', 'Das war’s, Partypeople 😂', 'Legendär',
     'Danke BontanaBack! 💸', 'Ich hab Gänsehaut', 'Das Navi braucht jetzt eine Pause',
     // (keindonnerstag: Donnerstags stimmt der Satz nicht – Code-Audit 11 R40-C3, 20.12.2026)
     '[keindonnerstag] Und das ist nicht mal Donnerstag 😂'],
@@ -739,7 +739,7 @@ export const CHAT = {
     'Falsche Ausfahrt! Wie falsche Bude, nur auf der Autobahn 😂', 'Tschüss, schönes Ziel 👋',
     'Links und rechts verwechselt, ganz wie Adam 😅'],
   // das Bieterfenster nach einer Folge läuft bald ab (game.js updateNavi): gut gelaunt drängelt der Chat, sonst gähnt er
-  fensterBald: ['Leute, bietet mal! ⏳', 'Wer bietet? Die Uhr läuft ⏳', 'Zehn Sekunden noch, kommt schon 😅',
+  fensterBald: ['Partypeople, bietet mal! ⏳', 'Wer bietet? Die Uhr läuft ⏳', 'Zehn Sekunden noch, kommt schon 😅',
     'Ich will weiterfahren, bietet jemand?', 'Nicht einschlafen, Chat! Bieten!',
     'Ich würde ja bieten, aber mein Taschengeld 😭', 'Früher gab es noch 300 Sekunden Verlängerung ⏳'],
   fensterStill: ['…', 'Ist noch jemand da? 👀', 'Hm.', '[spaet] Schon spät heute 🥱', 'Ich glaub, das wars', 'Bietet keiner mehr?'],
@@ -1155,7 +1155,7 @@ export const STUDIO = {
     ],
     [
       'Der Chat ist richtig gut drauf. Weiter so!',
-      'Im Chat wird gelacht und fleißig geschrieben. Das gefällt den Leuten.',
+      'Im Chat wird gelacht und fleißig geschrieben. Das gefällt den Partypeople.',
       'Die Stimmung im Chat steigt. Es regnet Herzen.',
       'Der Chat hat Spaß. Mehrere wollen schon einen Clip.',
       'Gute Laune im Chat. Die Spendierhosen sitzen gerade locker.',
@@ -1723,7 +1723,7 @@ export const JOB_TEMPLATES = [
   { id: 'stop1', text: 'Einen Ladestopp einplanen', goal: 1, stat: 'stopsPlanned', wenn: 'du einen Ladestopp einplanst' },
   { id: 'clean40', text: '40 km ohne Blechschaden', goal: 40000, stat: 'cleanDistance', wenn: 'du 40 km ohne Blechschaden schaffst' },
   { id: 'changes25', text: '25 Navi-Gebote überstehen', goal: 25, stat: 'naviChanges', wenn: 'du 25 Navi-Gebote überstehst' },
-  { id: 'viewers1000', text: '1.000 Zuschauer erreichen', goal: 1000, stat: 'maxViewers', wenn: 'hier 1.000 Leute zuschauen' },
+  { id: 'viewers1000', text: '1.000 Zuschauer erreichen', goal: 1000, stat: 'maxViewers', wenn: 'hier 1.000 Partypeople zuschauen' },
   { id: 'park1', text: 'An der Ladesäule den Akku füllen', goal: 1, stat: 'parkCharges', wenn: 'du an der Ladesäule den Akku füllst' },
   { id: 'dist50', text: '50 km Strecke schaffen', goal: 50000, stat: 'distance', wenn: 'du 50 km weit kommst' },
   { id: 'blitzfrei', text: 'An einem Blitzer vorbei, ohne geblitzt zu werden', goal: 1, stat: 'blitzerClean', wenn: 'du brav am Blitzer vorbeikommst' },
@@ -1964,7 +1964,7 @@ export const CREW = {
   verenaLive: '🔴 Oh, Verena ist gerade live ❤', verenaAb: 90,
 };
 export const CREW_LINES = {
-  raid: 'Raid! {name} kommt mit {n} Leuten vorbei. Willkommen!',
+  raid: 'Raid! {name} kommt mit {n} Partypeople vorbei. Willkommen!',
   knolliHallo: ['Hallo Mini Adam! Wir kommen zu Besuch 👑', 'Grüße aus dem Knolli-Land! 👑', 'Gute Fahrt euch allen! 👑'],
   raider: ['KNOLLI RAID 👑', 'Hallo zusammen! 👋', 'Wo fahren wir hin? 😄', 'Grüße vom Knolli-Stream', 'Schönes Auto!',
     'Ich bleib noch ein bisschen 👀', 'Knolli hat uns hergebracht 👑', 'Was kostet ein Navi-Ziel hier?'],
