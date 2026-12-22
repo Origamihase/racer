@@ -11,12 +11,16 @@
 //    beendet, nimmt niemandem den Platz. Der Abspann nennt beide mit ihren Gästen und Geboten.
 // 4. Der Wunschbrunnen: Einen Raid bringt der, von dem er gewünscht war; ist inzwischen jemand anderes dran, regnet es
 //    Geld.
+// 5. Der Hausmeister von La Famila (game/lafamila.js): In seinem Auftritt ist der Chat knapp drei Sekunden weg. Raid,
+//    Wunsch und Großgebot warten, bis er fertig ist, auch mitten im Auftritt eines Großbieters, und kommen gleich danach.
 // (Wie oft sie kommen und dass es im gewöhnlichen Stream so läuft: tools/geld-test.mjs)
 //   node tools/grosse-test.mjs
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { renderAbspann } from './lib/abspann.mjs';
 import { Grosse, RAIDER, GROSSBIETER } from '../src/game/grosse.js';
 import { FACTS, untag } from '../src/game/game.js';
+import { AUKTION } from '../src/game/parts/ziel.js';
+import { TAKT } from '../src/game/navi.js';
 import { BONTANA } from '../src/game/economy.js';
 import { WUENSCHE, WUNSCH } from '../src/game/rubriken.js';
 import { CHAT, CREW, CREW_LINES, fillTemplate } from '../src/data.js';
@@ -230,8 +234,10 @@ for (const erster of [0, 1]) {
 
   // die Großgebote: Auftritt für Auftritt, bis jeder zwei ganze hatte (ein Auftritt endet auch am Zuschlag)
   const ganz = Object.fromEntries(GROSSBIETER.map((w) => [w.name, []]));
-  const stelle = () => {
-    const da = bis(sim, () => g.auction.phase === 'offen' && !g.roundNew && nv.target && !nv.stopping && !g.tv && !g.charging && !(g.funkloch > 0) && !nv.crossingLocked, 1800, 0.5);
+  // (luft: Der Zuschlag soll noch eine Minute auf sich warten lassen)
+  const stelle = (luft = false) => {
+    const weit = () => !luft || (nv.km > 6 * AUKTION.lock && g.taktRest() > TAKT.schluss + 60);
+    const da = bis(sim, () => g.auction.phase === 'offen' && !g.roundNew && nv.target && !nv.stopping && !g.tv && !g.charging && !(g.funkloch > 0) && !nv.crossingLocked && weit(), 1800, 0.5);
     nv.opening = false;
     const B = g.eco.bids;
     B.chaos = B.duel = 0;
@@ -308,6 +314,50 @@ for (const erster of [0, 1]) {
       e.n++;
       e.sum += Number((/\+([\d.]+)/.exec(rand[1] || '') || [0, '0'])[1].replace('.', ''));
     } else ok(rand.length === 1 && rand[0] === `⛲ Wunsch erfüllt: ${WUENSCHE.geld.kurz}` && geld === 1 && g.crewT.raid > 0, `${V}: ${rand.join(' | ')}, Geldregen ${geld}×`);
+  }
+
+  // --- 5. der Hausmeister von La Famila -------------------------------------------------------------------------------
+  // (sein Auftritt ist hier gestellt: gags.famila.laeuft gilt bis redet; ob er selbst so lange dauert, prüft lafamila-test)
+  const auftritt = (V, was, los, da) => {
+    ok(bis(sim, () => !g.tv && !g.charging && !g.automat && !(g.funkloch > 0), 600), `${V}: kein ruhiger Augenblick`);
+    g.gags.famila.redet = g.t + 12;
+    los();
+    ok(!bis(sim, da, 11.8) && g.gags.famila.laeuft, `${V}: ${was} kommt mitten im Auftritt`);
+    ok(bis(sim, da, 15), `${V}: ${was} kommt danach nicht`);
+    g.gags.famila.redet = 0;
+  };
+  {
+    still();
+    const V = `${W}, La Famila`;
+    // der Raid
+    let vorher = g.raidT;
+    const zaehlt = () => {
+      const e = gaeste[g.grosse.raidVon.name];
+      e.n++;
+      e.sum += Number((/\+([\d.]+)/.exec(log.toast.filter((m) => m.key === 'raid').pop()?.text || '') || [0, '0'])[1].replace('.', ''));
+    };
+    auftritt(V, 'der Raid', () => (g.crewT.raid = 0), () => g.raidT !== vorher);
+    zaehlt();
+    // der Raid vom Wunschbrunnen: Der Hinweis am Rand wartet mit
+    sim.step(8);
+    still();
+    vorher = g.raidT = -1e9;
+    const t0 = log.toast.length;
+    auftritt(V, 'der gewünschte Raid', () => {
+      g.crewT.raid = WUNSCH.raidSoon - 60;
+      g.wunschOffen = { kind: 'raid', gast: g.grosse.raider, name: 'Testerin', ok: true, ort: 'Fulda', rng: mulberry32(3), at: g.t };
+    }, () => log.toast.slice(t0).some((m) => m.key === 'wunsch' || m.key === 'raid'));
+    ok(bis(sim, () => g.raidT !== vorher, 2), `${V}: Auf den Wunsch folgt kein Raid`);
+    zaehlt();
+    // das Großgebot, sein erstes und eins mittendrin (ohne eine Abstimmung über einen Zwischenstopp: Sie hielte es auf)
+    g.zwischenTick = () => {};
+    ok(stelle(true), `${V}: keine offene Runde`);
+    still();
+    const n = g.grosse.bietN;
+    auftritt(V, 'der Großbieter', () => (g.T.bid = 0), () => g.grosse.bietN !== n);
+    ok(g.auction.phase === 'offen' && g.bidPlan.kind === 'bontana' && !g.bidPlan.first, `${V}: Sein Auftritt geht nicht weiter`);
+    const bid = nv.bid;
+    auftritt(V, 'das Gegengebot', () => (g.T.bid = 0), () => nv.bid !== bid);
   }
 
   // der Abspann: beide mit ihren Raids und Gästen, der Pokal für beide, die Großbieter unter den Geboten

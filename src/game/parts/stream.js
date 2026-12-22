@@ -362,7 +362,8 @@ export class StreamPart {
     this.discord?.update(dt);
     const M = (r) => rand(r[0], r[1]) * 60;
     for (const k in T) T[k] -= dt;
-    if (T.raid <= 0) {
+    // (hat der Hausmeister von La Famila seinen Auftritt, wartet der Raid: Mittendrin ist der Chat knapp drei Sekunden weg)
+    if (T.raid <= 0 && !this.gags.famila.laeuft) {
       T.raid = M(CREW.raid.every);
       T[this.grosse.raider.id] = M(CREW.knolliEvery);
       this.raid();

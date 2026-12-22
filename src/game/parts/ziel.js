@@ -335,6 +335,9 @@ export class ZielPart {
       this.memes.radT = Math.max(this.memes.radT, this.t + this.T.bid);
     }
     this.crossWas = !!nv.crossingLocked;
+    // (hat der Hausmeister von La Famila seinen Auftritt, lafamila.js, wartet der Großbieter: Mittendrin ist der Chat knapp
+    // drei Sekunden weg, und sein Gebot ginge unter)
+    if (this.bidPlan.kind === 'bontana' && this.gags.famila.laeuft) this.T.bid = Math.max(this.T.bid, 1);
     if (this.T.bid <= 0) {
       const plan = this.bidPlan;
       const siegen = this.bidTargets().find((x) => x.special === 'siegen');
@@ -1727,12 +1730,13 @@ export class ZielPart {
   /**
    * Der offene Wunsch (aus der letzten Folge Wunschbrunnen) ist fällig: Er erfüllt sich wirklich im Spiel – ein Schauer
    * zieht auf (updateWeather), König Knolli oder Scarbex raidet (updateCrew), Geld regnet in die Kasse –, oder der Chat
-   * merkt, dass nichts kam. Nie während einer Folge, beim Laden oder im Funkloch: dann etwas später.
+   * merkt, dass nichts kam. Nie während einer Folge, beim Laden, im Funkloch oder beim Hausmeister von La Famila: dann
+   * etwas später.
    */
   wunschTick() {
     const w = this.wunschOffen;
     if (!w || this.t < w.at) return;
-    if (this.tv || this.charging || this.automat || this.funkloch > 0) {
+    if (this.tv || this.charging || this.automat || this.funkloch > 0 || this.gags.famila.laeuft) {
       w.at = this.t + 5;
       return;
     }
