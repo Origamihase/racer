@@ -526,6 +526,7 @@ function fakeGame(secs, { gate = true } = {}) {
   ok(at('rempler', 'if (!p.collide(e)) return;'), 'game.js: Rempler ohne Schade Schokolade');
   ok(at('blitzer', 'this.stats.photos++;'), 'game.js: Blitzer ohne Schade Schokolade');
   const g = fakeGame([]);
+  g.auction = { phase: 'fenster' };
   const calls = [];
   for (let i = 0; i < 400; i++) {
     g.step(7.5);
@@ -538,6 +539,20 @@ function fakeGame(secs, { gate = true } = {}) {
   ok(lines.every((m) => m.gag && calls.some((t) => m.t - t >= SCHADE.delay[0] - 7.6 && m.t - t <= SCHADE.delay[1] + 7.6)), 'Schade Schokolade ohne Anlass');
   ok(gaps.every((d) => d >= SCHADE.gap - 7.6), `Schade Schokolade zu oft: ${Math.min(...gaps).toFixed(1)} s`);
   ok(lines.length > 60 && lines.length < 120, `Schade Schokolade ${lines.length}× auf 400 Pannen im Abstand von 7,5 s`);
+  // (Code-Audit 11 R70-A19, 23.12.2026: Der Trost kam in derselben Sekunde wie das Gebot, auf das der Chat gewartet hatte)
+  // Bietet inzwischen doch jemand, braucht das leere Bieterfenster keinen Trost mehr, ein Rempler schon
+  const troestet = (kind, geboten) => {
+    const vorher = g.chat.length;
+    for (let i = 0; i < 20; i++) {
+      g.auction.phase = 'fenster';
+      g.gags.fail(kind);
+      if (geboten) g.auction.phase = 'offen';
+      g.step(SCHADE.gap + SCHADE.delay[1]);
+    }
+    return g.chat.slice(vorher).filter((m) => GAGS.schade.includes(m.text)).length;
+  };
+  const trost = [troestet('fenster', false), troestet('fenster', true), troestet('rempler', true)];
+  ok(trost[0] >= 5 && trost[1] === 0 && trost[2] >= 5, `Schade Schokolade nach 20 leeren Bieterfenstern ${trost[0]}×, mit Gebot kurz danach ${trost[1]}×, nach 20 Remplern ${trost[2]}×`);
   // ausgeschaltet: Was schon angestoßen war, kommt noch („Code ADAM ist Pflicht“ galt hier mit Rüttel 9 als Schade Schokolade,
   // 23.12.2026). Danach schweigt der Chat, auch nach zehn Pannen (eine allein tröstet er ohnehin nur mit SCHADE.chance)
   g.gags.on = false;
