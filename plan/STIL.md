@@ -27,8 +27,18 @@ Nachbearbeitung, keine zusätzlichen Lichter.
   Kanal der Wolkenkarte (`asphaltKorn` in `road.js`): scharf vor dem Wagen, in der Ferne von selbst weg.
 - Auf Laub und Wänden liegt die Struktur von drei Seiten auf (`WEICH_FUSS` in `curve.js`). Eine einzige schräge Lage zog
   sie auf manchen Flächen zu Streifen.
-- Flüsse haben vier Wellenzüge, die auch die Normale drehen, dazu dunkle Täler und helle Kämme (`kit/river.js`). Jede
-  Welle läuft aus, bevor sie kürzer wird als zwei Bildpunkte.
+- Flüsse und Seen spiegeln, was um sie herum steht (`kit/river.js`, 23.12.2026): unten das Ufer gegenüber, darüber Bäume
+  oder hinter einer Kaimauer Häuser, dann die Hügel am Horizont und oben den Himmel mit seinen Wolken. Gezeichnet wird
+  dafür nichts, auch kein Bild der Umgebung: Jedes Wasser weiß, wie breit es ist und wie hoch und steil sein Ufer
+  (`mitUfer`, auf dem Meer `uferlos`), und der gespiegelte Blick trifft es oder geht darüber hinweg. Eine eigene Farbe hat
+  das Wasser kaum, sein Blau kommt am Tag vom Himmel. Vier Wellenzüge drehen die Normale, in Windstrichen stärker,
+  dazwischen liegt es glatt. Jede Welle läuft aus, bevor sie kürzer wird als zwei Bildpunkte, und macht das Spiegelbild
+  dafür unschärfer. Nachts ziehen in einer Stadt die Fenster an der Straße warme Streifen übers Wasser. `fluss-test`
+  prüft das.
+- Am Ufer liegt ein Streifen Kies mit ungleichmäßigem Rand, am Wasser nass und dunkler (`src/world/xxl/ufer.js`). Daran
+  stehen in Flecken Schilf und Rohrkolben, dazwischen liegen Steine. Schilf ist 1,9 bis 2,8 m hoch, kleiner sieht man es
+  aus dem Wagen nicht. Es hat Material und Regeln vom Gras am Straßenrand, ist aber bis 240 m zu sehen. Wer ein Ufer baut,
+  nimmt `uferMaterial` und sagt mit `mitUferrand`, wie weit jede Ecke vom Wasser weg ist.
 - Bodenschatten reichen rund 45 cm über jeden Wagen hinaus und liegen flach auf der Straße. Landstraßen und Zubringer
   haben alle 4 m eine Stützstelle, ihre Kurven sind rund.
 - Der Lack der parkenden Autos ist glatt statt verputzt (`LACK` in `curve.js`, ein Kennzeichen je Eckpunkt im matten
