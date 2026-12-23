@@ -652,6 +652,7 @@ export class StreamPart {
         this.ui.jobDone();
         // die Kanalpunkte-Wette: Ja gewinnt, und Mini Adam bedankt sich (0V_p1Y-0-hQ 27:24)
         this.ui.toast(FIVE_JOBS_TEXT.jaGewinnt, 'good', 'five');
+        this.later(1.6, () => this.chat(FIVE_JOBS_TEXT.pech));
         this.later(4, () => this.fiveDank());
         this.ui.jobs(this.jobs, this.fiveStand());
       });

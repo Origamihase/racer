@@ -983,7 +983,9 @@ function folgenMitschreiben(game, log, seed, episodes) {
     [/10 € mehr|Navi-Ziel ändert|stabilisiert/, 'offen'],
     // (bieten darf nur jemand, solange das Ziel offen ist: Seit dem 19.12.2026 steht es nach dem Zuschlag noch minutenlang
     // fest. „Bis Valencia ist es noch weit. Da kann noch jemand Siegen bieten.“ kam vier Minuten danach, R71-A6)
-    [/\bbietet schon wieder\b|\bnoch jemand\b.*\bbieten\b|\bjemand überbietet\b/, 'offen'],
+    [/\bbietet schon wieder\b|\bnoch jemand\b.*\bbieten\b|\bjemand überbietet\b|\büberbieten lassen\b/, 'offen'],
+    // (… und Siegen überbieten lassen kann er nur, wenn es im Navi steht: Die Durchsage kam auf dem Weg nach Detroit, R71-A10)
+    [/\bSiegen (sofort )?überbieten\b/, 'siegen'],
     [/Wann sind wir da|bald da|noch an\?/, 'ziel'],
     // (gleich kommt eine Folge nur kurz vor dem Ziel: Seit dem 19.12.2026 liegen elf bis sechzehn Minuten zwischen zweien,
     // „Gleich kommt bestimmt ein Brunnen“ stand auch zehn Minuten davor im Chat, R70-A15)

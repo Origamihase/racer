@@ -1676,7 +1676,7 @@ export const DURCHSAGEN = [
   { voice: 'william', text: 'Der alte Mini Adam würde jetzt schön rechts fahren.', when: 'ab nichtrechts' },
   { voice: 'karla', text: 'Popcorn reicht nicht. Der alte Mini Adam würde noch zweimal den Pizzaautomaten versuchen.', when: 'geladen' },
   { voice: 'weronika', text: 'Der alte Mini Adam würde jetzt nachprüfen, ob das ein valider Brunnen war.', when: 'folge' },
-  { voice: 'kevin', text: 'Der alte Mini Adam würde Siegen sofort überbieten lassen.' },
+  { voice: 'kevin', text: 'Der alte Mini Adam würde Siegen sofort überbieten lassen.', when: 'siegen offen' },
   { voice: 'kassandra', text: 'Akku fast leer. An der Ladesäule gibt es gleich wieder Bananensaft.', when: 'akku' },
   // die Bürstenfrau (Grüne Woche, Januar 2026, und das Wiedersehen auf der Haus-Garten-Freizeit in Leipzig am
   // 07.02.2026): ihr Bürsten-Wunderland, die ausverkaufte Zahnbürste, die Bürstenbürste als Königin der Bürsten, der

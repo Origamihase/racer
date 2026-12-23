@@ -1718,7 +1718,6 @@ export const CHAT_MEHR = {
     'So sauber gefahren! „Körperspannung“, sagt Adam dazu trocken 💪',
     '[unfallfrei] „Ich habe heute nicht vor zu eskalieren“, und er hält Wort 😇',
     '„Ich bin der Streamer“, und Streamer sind Vorbilder 😇',
-    'Wer Kanalpunkte gegen Mini Adam gesetzt hat: Pech gehabt 😎',
     'Streaming-Tesla und Mini Adam in harmonischer Synergie ✨',
     '[unfallfrei] „Heute geht alles reibungslos“ 😇',
     '[unfallfrei] Endlich mal nicht „seit 0 Tagen unfallfrei“ wie im alten Logo-Video 📈',
