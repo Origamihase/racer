@@ -113,34 +113,38 @@ async function abschnitte(rest) {
   const { namen, sekunden } = verteile(rest, kerne, dauer);
   if (!namen.length) return;
   console.log(`\n=== Abschnitt für Abschnitt, Verschiebungen ab ${BIS_HIER}, je Prüfstand ${sekunden} s (* geändert): ${namen.join(', ')} ===`);
-  const offen = [...namen].reverse(); // (der längste zuerst)
+  /** tu(x) für jedes x, so viele zugleich, wie es Kerne gibt. */
+  const zugleich = async (liste, tu) => {
+    const offen = [...liste];
+    await Promise.all(Array.from({ length: kerne }, async () => {
+      while (offen.length) await tu(offen.shift());
+    }));
+  };
   const fund = [];
   let teile = 0;
   let laeufe = 0;
-  await Promise.all(Array.from({ length: Math.min(kerne, namen.length) }, async () => {
-    while (offen.length) {
-      const name = offen.shift();
-      const ende = performance.now() + (dauer.get(name) + sekunden) * 1000;
-      const r = await einzeln(name, sekunden);
-      const ganz = await amStueck(name, ende);
-      if (ganz.mal) r.laeufe.push([0, ganz.mal]);
-      r.rot.push(...ganz.rot);
-      fund.push(...r.rot.map((x) => ({ ...x, name })));
-      teile += r.laeufe.length;
-      laeufe += r.laeufe.reduce((s, [, n]) => s + n, 0);
-      console.log(`${r.laeufe.length ? '·' : '!'} ${name}: ${r.laeufe.map(([z, n, neu]) => `${z ? `Zeile ${z}` : 'im Ganzen'} ${n}×${neu ? '*' : ''}`).join(', ') || 'kein Ergebnis'}${r.rot.length ? `, rot ${r.rot.map((x) => `${x.von ? `Zeile ${x.von}` : 'im Ganzen'} mit ${x.k}`).join(', ')}` : ''}`);
-    }
-  }));
+  // (der längste zuerst)
+  await zugleich([...namen].reverse(), async (name) => {
+    const ende = performance.now() + (dauer.get(name) + sekunden) * 1000;
+    const r = await einzeln(name, sekunden);
+    const ganz = await amStueck(name, ende);
+    if (ganz.mal) r.laeufe.push([0, ganz.mal]);
+    r.rot.push(...ganz.rot);
+    fund.push(...r.rot.map((x) => ({ ...x, name })));
+    teile += r.laeufe.length;
+    laeufe += r.laeufe.reduce((s, [, n]) => s + n, 0);
+    console.log(`${r.laeufe.length ? '·' : '!'} ${name}: ${r.laeufe.map(([z, n, neu]) => `${z ? `Zeile ${z}` : 'im Ganzen'} ${n}×${neu ? '*' : ''}`).join(', ') || 'kein Ergebnis'}${r.rot.length ? `, rot ${r.rot.map((x) => `${x.von ? `Zeile ${x.von}` : 'im Ganzen'} mit ${x.k}`).join(', ')}` : ''}`);
+  });
   // je Abschnitt eine Verschiebung im ganzen Prüfstand nachprüfen; ist sie dort grün, noch eine
   const wo = (x) => (x.von ? `Zeile ${x.von} bis ${x.bis}` : 'im Ganzen');
   const bestaetigt = [];
-  for (const [, gleich] of Map.groupBy(fund, (x) => `${x.name} ${x.von}`)) {
+  await zugleich(Map.groupBy(fund, (x) => `${x.name} ${x.von}`).values(), async (gleich) => {
     const [a, b] = gleich;
-    const auchGanz = async (x) => x && !(await runde(x.k, [`=${x.name}`])).ok;
+    const auchGanz = async (x) => x && !(await runde(x.k, [`=${x.name}`], false)).ok;
     if (await auchGanz(a)) bestaetigt.push(a);
     else if (await auchGanz(b)) bestaetigt.push(b);
     else console.log(`${gleich[0].name}, ${wo(gleich[0])}: nur in der Wiederholung rot, im ganzen Prüfstand mit ${gleich.slice(0, 2).map((x) => x.k).join(' und ')} grün, zählt nicht (${gleich[0].was})`);
-  }
+  });
   for (const x of bestaetigt) {
     ergebnis.push({ k: x.k, ok: false, durch: [x.name] });
     console.log(`${x.name}, ${wo(x)}, Verschiebung ${x.k}: ${x.was}`);
