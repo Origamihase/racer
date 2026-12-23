@@ -17,6 +17,7 @@ import { chargeOf } from '../src/world/xxl/charge.js';
 import { camerasOf } from '../src/world/xxl/blitzer.js';
 import { AUTOMAT, ECHT, KAMMER, automatOf, automatenOrte, hatAutomat, nebenAutomat, automatFrei } from '../src/world/xxl/kaugummi.js';
 import { Kaugummi, KG, KG_WETTEN, KG_TEXT, AUTOMATEN_TV, EINSATZ, TIPP, chanceJa, heftCounts, dingName } from '../src/game/kaugummi.js';
+import { REDE } from '../src/game/automatenrede.js';
 import { Arrival } from '../src/world/xxl/plan.js';
 import { cleanHeft, heftOf } from '../src/game/kaugummiheft.js';
 import { FINES } from '../src/data.js';
@@ -527,7 +528,7 @@ const STILL = { bisMuenze: 5.5, luecke: 0.3, runde: 30 };
   for (let seed = 1; seed <= 400; seed++) {
     const H = host({ seed });
     H.kg.press();
-    H.step(AUTOMATEN_TV.at + 0.2);
+    H.step(REDE.auf + 0.2);
     quote += (H.kg.stats.automatenTV || 0) / 400;
   }
   ok(Math.abs(quote - AUTOMATEN_TV.chance) < 0.12, `Automaten-TV in ${(100 * quote).toFixed(0)} % der ersten Runden (gewollt ${100 * AUTOMATEN_TV.chance} %)`);

@@ -1848,20 +1848,20 @@ export const RAHMEN = [
 // ---------------------------------------------------------------------------
 // „You had 5 Jobs“ – pro Fahrt fünf kleine Aufgaben. Geld gibt es dafür nur, weil jemand im Chat genau das
 // versprochen hat („Wenn {wenn}, spende ich …“). Strecken zählen Reisekilometer (Game.odometer); geladen wird in den
-// Ladeparks an den Ausfahrten (REISE.md A5).
+// Ladeparks an den Ausfahrten (REISE.md A5). sag: So liest das Sprachstudio den Job vor (fivejobs.js jobSatz).
 export const JOB_TEMPLATES = [
-  { id: 'left20', text: '20 Sekunden auf der freigeschalteten linken Spur', goal: 20, stat: 'leftLaneTime', wenn: 'du 20 Sekunden ganz links fährst' },
-  { id: 'navi1', text: 'Ein Navi-Ziel erreichen', goal: 1, stat: 'naviReached', wenn: 'du ein Navi-Ziel erreichst' },
-  { id: 'near3', text: '3× haarscharf überholen', goal: 3, stat: 'nearMisses', wenn: 'du dreimal haarscharf überholst' },
-  { id: 'speed200', text: '200 km/h fahren', goal: 200, stat: 'maxSpeedKmh', wenn: 'du 200 km/h fährst' },
-  { id: 'stop1', text: 'Einen Ladestopp einplanen', goal: 1, stat: 'stopsPlanned', wenn: 'du einen Ladestopp einplanst' },
-  { id: 'clean40', text: '40 km ohne Blechschaden', goal: 40000, stat: 'cleanDistance', wenn: 'du 40 km ohne Blechschaden schaffst' },
-  { id: 'changes25', text: '25 Navi-Gebote überstehen', goal: 25, stat: 'naviChanges', wenn: 'du 25 Navi-Gebote überstehst' },
-  { id: 'viewers1000', text: '1.000 Zuschauer erreichen', goal: 1000, stat: 'maxViewers', wenn: 'hier 1.000 Partypeople zuschauen' },
-  { id: 'park1', text: 'An der Ladesäule den Akku füllen', goal: 1, stat: 'parkCharges', wenn: 'du an der Ladesäule den Akku füllst' },
-  { id: 'dist50', text: '50 km Strecke schaffen', goal: 50000, stat: 'distance', wenn: 'du 50 km weit kommst' },
-  { id: 'blitzfrei', text: 'An einem Blitzer vorbei, ohne geblitzt zu werden', goal: 1, stat: 'blitzerClean', wenn: 'du brav am Blitzer vorbeikommst' },
-  { id: 'rain8', text: '8 km im Regen fahren', goal: 8000, stat: 'rainDistance', wenn: 'du 8 km im Regen durchhältst' },
+  { id: 'left20', text: '20 Sekunden auf der freigeschalteten linken Spur', sag: 'Fahr 20 Sekunden auf der freigeschalteten linken Spur.', goal: 20, stat: 'leftLaneTime', wenn: 'du 20 Sekunden ganz links fährst' },
+  { id: 'navi1', text: 'Ein Navi-Ziel erreichen', sag: 'Erreiche ein Navi-Ziel.', goal: 1, stat: 'naviReached', wenn: 'du ein Navi-Ziel erreichst' },
+  { id: 'near3', text: '3× haarscharf überholen', sag: 'Überhole dreimal haarscharf.', goal: 3, stat: 'nearMisses', wenn: 'du dreimal haarscharf überholst' },
+  { id: 'speed200', text: '200 km/h fahren', sag: 'Fahr einmal Tempo 200.', goal: 200, stat: 'maxSpeedKmh', wenn: 'du 200 km/h fährst' },
+  { id: 'stop1', text: 'Einen Ladestopp einplanen', sag: 'Plane einen Ladestopp ein.', goal: 1, stat: 'stopsPlanned', wenn: 'du einen Ladestopp einplanst' },
+  { id: 'clean40', text: '40 km ohne Blechschaden', sag: 'Fahr 40 Kilometer ohne Blechschaden.', goal: 40000, stat: 'cleanDistance', wenn: 'du 40 km ohne Blechschaden schaffst' },
+  { id: 'changes25', text: '25 Navi-Gebote überstehen', sag: 'Überstehe 25 Navi-Gebote.', goal: 25, stat: 'naviChanges', wenn: 'du 25 Navi-Gebote überstehst' },
+  { id: 'viewers1000', text: '1.000 Zuschauer erreichen', sag: 'Erreiche tausend Zuschauer.', goal: 1000, stat: 'maxViewers', wenn: 'hier 1.000 Partypeople zuschauen' },
+  { id: 'park1', text: 'An der Ladesäule den Akku füllen', sag: 'Füll an der Ladesäule den Akku.', goal: 1, stat: 'parkCharges', wenn: 'du an der Ladesäule den Akku füllst' },
+  { id: 'dist50', text: '50 km Strecke schaffen', sag: 'Schaffe 50 Kilometer Strecke.', goal: 50000, stat: 'distance', wenn: 'du 50 km weit kommst' },
+  { id: 'blitzfrei', text: 'An einem Blitzer vorbei, ohne geblitzt zu werden', sag: 'Fahr an einem Blitzer vorbei, ohne geblitzt zu werden.', goal: 1, stat: 'blitzerClean', wenn: 'du brav am Blitzer vorbeikommst' },
+  { id: 'rain8', text: '8 km im Regen fahren', sag: 'Fahr acht Kilometer im Regen.', goal: 8000, stat: 'rainDistance', wenn: 'du 8 km im Regen durchhältst' },
 ];
 
 // Reise: OMIs Akku-Warnungen nennen den nächsten Ladeplatz auf dem Weg mit Entfernung (trip.js nextRest: ein Ladepark
