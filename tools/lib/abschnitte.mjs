@@ -16,6 +16,7 @@
 // weiter, oder ein Stapel ist leer). Deshalb lässt tools/ruettel.mjs danach den ganzen Prüfstand mit derselben
 // Verschiebung laufen, und nur was dann auch rot ist, zählt. Und was außerhalb der Abschnitte steht, wiederholt nur er:
 // Braucht ein Prüfstand dort ein Drittel seiner Zeit, bleibt ein Drittel der 60 Sekunden für ganze Läufe.
+import { writeSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import * as espree from 'espree';
@@ -202,8 +203,20 @@ if (process.env.RUETTEL_ABSCHNITTE && process.argv[1]) {
     },
   });
   // (jede Meldung sofort: Bleibt ein Abschnitt hängen, beendet ihn tools/ruettel.mjs von außen. Was er davor fand, gilt, und
-  // wo er hing, steht in der letzten Zeile „jetzt“)
-  const schreib = process.stdout.write.bind(process.stdout);
+  // wo er hing, steht in der letzten Zeile „jetzt“. Nicht mit process.stdout.write: Liest gerade keiner und das Rohr ist
+  // voll, landet die Zeile und jede danach in einem Puffer, der sich erst in einer Pause leert. Hier folgt aber Lauf auf
+  // Lauf, und process.exit verwirft ihn. Gefunden von Codex, 23.12.2026. Jetzt wartet der Lauf, bis wieder Platz ist)
+  const schlaf = new Int32Array(new SharedArrayBuffer(4));
+  const schreib = (zeile) => {
+    for (let rest = Buffer.from(zeile); rest.length; ) {
+      try {
+        rest = rest.subarray(writeSync(1, rest));
+      } catch (e) {
+        if (e.code !== 'EAGAIN') throw e;
+        Atomics.wait(schlaf, 0, 0, 1);
+      }
+    }
+  };
   let zaehler = () => [];
   let beginn = 0;
   const w = wiederholer(k0, (r) => schreib(`rot ${JSON.stringify(r)}\n`), {
