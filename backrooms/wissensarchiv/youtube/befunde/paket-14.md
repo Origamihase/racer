@@ -9,7 +9,7 @@ Kurzinhalt: kein Transkript. Ausschnitt aus dem Mainz-Stream vom 19.04.2018 (lau
 - [Fakt] Beschreibung – Twitter Adam_Wolke_FFM, Instagram "hungry_adam_ffm" (Hunger/Essen als Markenzeichen, FFM = Frankfurt), private "primitive Handy-Streams" auf Facebook. Ein Wiki existiert (skylinetv.live/wiki).
 - [Idee] Weltobjekt "Bibelmuseum mit gehacktem Fernseher" als Mainz-Anekdote (nur Titel bekannt, Inhalt nicht im Transkript).
 
-## Wieso weiß ich immer was im Chat geht? Über das Sprachstudio ("Making Of", Folge 2) (TaCnWAZNG8k, hochgeladen 2018-05-02, video)
+## Wieso weiß ich immer was im Chat geht? Über das Sprachstudio ("Making Of", Folge 2) (TaCnWAZNG8k, Stream 2018-04-26, hochgeladen 2018-05-02, video)
 https://youtu.be/TaCnWAZNG8k
 Kurzinhalt: Making-Of der Regie: der Erzähler (Regie-Person im "Sprachstudio") erklärt, wie er Adam den Chat über einen Knopf im Ohr vorliest und welche Bildschirme/Browser er dafür betreibt.
 - [Fakt] 0:00 – Begriff "Sprachstudio" stammt laut Video aus einem Artikel des Südkurier vom 29.05.2017.

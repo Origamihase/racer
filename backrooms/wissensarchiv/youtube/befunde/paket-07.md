@@ -394,7 +394,7 @@ Kurzinhalt: Werbe-Stream (enviaM-Gruppe, fünfter gemeinsamer Stream) in der Kul
 https://youtu.be/pT_nBZpnquU
 Kurzinhalt: Gamescom-Tag 2: Cosplayer, Retro-Bereich (Tetris-Turnier, Bomberman für zehn), Acer-Predator-Stand mit 120 Monitoren, Adam verteilt Fastlane-Tickets gegen Reime/Dialekt/Challenges, Anno, Dune-Wurm, Mystery-Tüten, Begegnungen mit Fans.
 - [Gag] 0:00 – „Party B[eople], Tag 2 der Gamescom. Es bleibt dabei: alle Hallen, alle Stände.“
-- [Fakt] 0:07 – Katzen-Übersetzer: „Jetzt mag ich halt noch viel mehr Katzen als vorher.“ (Adam mag Katzen)
+- [Fakt] 0:07 – Zu einem Besucher im Katzenkostüm: „Endlich weiß ich, wie Katzen sprechen, und ich wusste gar nicht, dass Katzen so süß reden können. Jetzt mag ich halt noch viel mehr Katzen als vorher.“
 - [Idee] 0:37 – Business-Idee: Stand, der spontan Ventilatoren in Cosplay-Kostüme einbaut.
 - [Fakt] 1:20 – Zeitschrift Retro Gamer: „Krass, dass es die noch gibt“ (jedes Jahr derselbe Satz).
 - [Mechanik] 1:34 – Classic-Tetris-Turnier (Qualifikation 305000 Punkte, Sieger fliegt zur CTWC nach Amerika); Adam schafft 100k – „Wir sind Letzter. Geil. Dabei sein ist alles.“
@@ -408,11 +408,11 @@ Kurzinhalt: Gamescom-Tag 2: Cosplayer, Retro-Bereich (Tetris-Turnier, Bomberman 
 - [Gag] 10:02 – Misslungener Reim: „Willst du ganz gut klimpern, dann musst du dich mit Predator pimpen. Das reimt sich ja nicht.“ – Chat: „so schlecht, dass man es schon wieder zählen lassen kann“.
 - [Person] 11:41 – Cosplayerin mit Leuchtkugel aus 15-€-Teilen.
 - [Person] 12:33 – „Party Kanunchi Kitty“ (Streamerin, streamt sehr lange): Gag, ob sie gerade ein VOD sei.
-- [Fakt] 13:10 – Anno: „das letzte Mal in der Grundschule gespielt“; „Geil, dass ich keine behördliche Genehmigung brauche, durch das Naturschutzgebiet zu bauen.“
+- [Fakt] 13:10 – Anno: „das letzte Mal in der Grundschule gespielt“; „Geil auch, dass ich dafür keine behördliche Genehmigung brauche, dass ich durch das Naturschutzgebiet baue. Wahrscheinlich, weil die Straße noch öko ist.“
 - [Mechanik] 13:56 – Dune-Stand: Griff mit Stromstößen halten bis grünes Licht, sonst „stirbst du“; Wurm-Bass lässt die Beine shaken.
 - [Gag] 15:12 – Kinder-Drehteam mit „Pornokamera“-Gag (Rückbezug); Frage „im Stehen oder im Sitzen den Arsch abwischen?“ – Adam: „Ich hausiere auch oft in Luxushotels“ mit japanischen Toiletten.
 - [Gag] 16:24 – Tanz-Stand: „Ich sehe euch nicht tanzen. Ihr müsst tanzen.“
-- [Ort] 17:14 – Fan aus der Stadt, „wo du von der Polizei verfolgt wurdest“; Adam streamte damals beim Polizeipräsidium; dort sei das Kino und ein Burgerladen abgebrannt [kein Gag].
+- [Ort] 17:14 – Fan aus Gifhorn, der Stadt, „wo du wegen der Polizei so verfolgt wurdest“; Adam streamte damals beim Polizeipräsidium; dort sei das Kino und ein Burgerladen abgebrannt [kein Gag].
 - [Gag] 17:46 – Glitzersticker „eigentlich nur für geladene Gäste wie Strobel oder Schweinsteiger“; ARD-Mitarbeiterin: „Ich gucke dich viel zu oft“.
 - [Person] 18:37 – Paar, dessen Managerin ebenfalls „Annika“ heißt (Adams Managerin heißt Annika); Mystery-Tüten-Challenge: Fan muss bei jedem Teil sagen „Oh, das ist auch viel cooler in dieser Tüte“.
 - [Gag] 20:43 – Fan will Streamer treffen: Adam ruft scherzhaft „Zarbex, kannst du bitte ganz schnell in Halle …?“ – „Das war nur ein Spaß.“

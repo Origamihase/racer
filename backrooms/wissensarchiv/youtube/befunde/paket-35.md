@@ -143,7 +143,7 @@ https://youtu.be/zW6iE18RW-M
 Kurzinhalt: Adam steht im Weg und entschuldigt sich.
 - [Gag] 0:00 – „Oh, das wollte ich nicht … es tut mir leid … wir stehen immer im Weg rum.“
 
-## Ich liebe Synchronsprechen (x4nocgAkve8, Stream 2023-02-16, hochgeladen 2023-03-20, short)
+## Ich liebe Synchronsprechen (x4nocgAkve8, Stream 2023-01-14, hochgeladen 2023-03-20, short)
 https://youtu.be/x4nocgAkve8
 Kurzinhalt: Adam synchronisiert spontan eine Szene mit Ami-Slang-Stimme.
 - [Gag] 0:00 – Synchron-Imitation: „Jo Mann Alter, hey yo … früher auf der Highschool … ein Girl hat mir zugezwinkert“.
@@ -169,7 +169,7 @@ Kurzinhalt: Beim Stream mit MontanaBlack fährt Adam dessen Lamborghini.
 - [Fakt] Kontrast: „jahrelang draußen gestreamt“ (IRL) vs. Luxusauto.
 - [Idee] Spielmoment: Tesla wird kurz gegen Parodie-Lambo getauscht („Komm auf die gute Seite“).
 
-## Wir sind ein Team! (yjPIF2jN_ds, hochgeladen 2023-08-06, short)
+## Wir sind ein Team! (yjPIF2jN_ds, Stream 2023-07-30, hochgeladen 2023-08-06, short)
 https://youtu.be/yjPIF2jN_ds
 Kurzinhalt: Battle of the Socials – Adam versucht spontan im Team von Kapitänin Lena mitzuspielen.
 - [Gag] 0:11 – „Wir sind ein Team! So eine Integrationsphase braucht auch ein bisschen Zeit.“
@@ -187,7 +187,7 @@ Kurzinhalt: Knossi und Adam erschrecken sich gegenseitig.
 - [Gag] 0:00 – „Deine komische Lache, die du manchmal machst, habe ich neulich angewendet – wir lernen voneinander.“
 - [Fakt] Beschreibung: zweiter Kanal @AdamsZweitkanal.
 
-## KNOSSI ist EIN LECKER, ER MUSS SABBERN! (KDeiy8o4Cp4, hochgeladen 2023-10-05, short)
+## KNOSSI ist EIN LECKER, ER MUSS SABBERN! (KDeiy8o4Cp4, Stream 2023-09-30, hochgeladen 2023-10-05, short)
 https://youtu.be/KDeiy8o4Cp4
 Kurzinhalt: Halloween/Traumatica im Europapark, Knossi spielt eine Monster-Rolle.
 - [Gag] 0:00 – Knossi in Rolle: „Ich mache den Lecker … ich muss sabbern, glaube ich“; „Diese Rolle geht den ganzen Abend so.“
@@ -217,86 +217,86 @@ Kurzinhalt: Fast kein Text; laut Titel Schreckmoment mit Kettensägen-Monster be
 - [Gag] 0:09 – Nur „Hey“ – Kettensägen-Erschrecker (Titel).
 - [Idee] Weltobjekt Kettensägen-Erschrecker als Halloween-Hindernis.
 
-## Ich STÖRE KNOSSI beim PINKELN (27wF7YYG0Zk, hochgeladen 2023-10-07, short)
+## Ich STÖRE KNOSSI beim PINKELN (27wF7YYG0Zk, Stream 2023-09-30, hochgeladen 2023-10-07, short)
 https://youtu.be/27wF7YYG0Zk
 Kurzinhalt: Adam will Knossi (Jens) auf der Toilette erschrecken.
 - [Gag] 0:00 – „Ihr bleibt einfach da, bisschen Jens erschrecken, während er noch am Zielen ist.“
 - [Person] Knossi = Jens.
 
-## Nächster MONTE STREAM kann kommen! (NxsRqyPhFOo, hochgeladen 2023-10-11, short)
+## Nächster MONTE STREAM kann kommen! (NxsRqyPhFOo, Stream 2023-08-20, hochgeladen 2023-10-11, short)
 https://youtu.be/NxsRqyPhFOo
 Kurzinhalt: Adam präsentiert neues, robustes Streaming-Equipment nach dem Achterbahn-Stream mit Monte.
 - [Gag] 0:00 – Werbe-Parodie: „Ihr kennt mich aus Produktionen wie Achterbahn-Stream mit Monte – ich habe aufgerüstet: stabil, zuverlässig, wasserfest“ … „ist das schwer“.
 - [Person] MontanaBlack (Achterbahn-Stream).
 
-## Adam lernt seinen Körper kennen (oDTua74vYdk, hochgeladen 2023-10-12, short)
+## Adam lernt seinen Körper kennen (oDTua74vYdk, Stream 2023-08-20, hochgeladen 2023-10-12, short)
 https://youtu.be/oDTua74vYdk
 Kurzinhalt: Adam philosophiert über Links/Rechts an den Händen.
-- [Gag] 0:00 – „Ich treffe meinen Körper gerade, ich habe verschiedene Hände – wenn bei der Handfläche der Daumen rechts ist, ist die Hand links.“
+- [Gag] 0:00 – „Ich treffe meinen Körper gerade, ich habe verschiedene Hände – wenn bei der Handfläche der Daumen rechts ist, ist die Hand links.“ Adam geht ein Licht auf: „Daher der Spruch immer von damals.“
 - [Fakt] Links-rechts-Verwechslung als Adam-Eigenheit.
 - [Idee] Navi-Durchsage „Wenn der Daumen rechts ist, ist die Hand links – jetzt links abbiegen“.
 
-## Die LÖSUNG für alle FAMILIENPROBLEME?! (a9E-UrlXD4Q, hochgeladen 2023-10-13, short)
+## Die LÖSUNG für alle FAMILIENPROBLEME?! (a9E-UrlXD4Q, Stream 2023-08-20, hochgeladen 2023-10-13, short)
 https://youtu.be/a9E-UrlXD4Q
 Kurzinhalt: Adam lobt ein Messe-Maskottchen.
 - [Gag] 0:00 – „Du bist das coolste Maskottchen … Maskottchen halten einfach immer ihre Klappe.“ [Familienwitz, kein Gag mit Dritten]
 - [Idee] Maskottchen-Kostüm-Figur als Messe-Weltobjekt (stumm, winkt nur).
 
-## Ich ESSE SO VIEL ICH KANN auf der größten LEBENSMITTEL Messe (ML6TPNA8oWo, hochgeladen 2023-10-16, short)
+## Ich ESSE SO VIEL ICH KANN auf der größten LEBENSMITTEL Messe (ML6TPNA8oWo, Stream 2023-10-07, hochgeladen 2023-10-16, short)
 https://youtu.be/ML6TPNA8oWo
 Kurzinhalt: Adam auf der Lebensmittelmesse (Anuga, Köln laut Titel „größte Lebensmittelmesse“), probiert überall.
 - [Gag] 0:00 – Dauerschleife „Oh, hier kann man probieren … oh, hier gibt's Käse zu probieren“.
 - [Fakt] Adam liebt Probierstände.
 - [Idee] Sammelobjekt „Probierhäppchen“ an Messe-Ständen.
 
-## Adam ist Angeschwipst?! (Uiyi66iuh4U, hochgeladen 2023-10-17, short)
+## Adam ist Angeschwipst?! (Uiyi66iuh4U, Stream 2023-10-07, hochgeladen 2023-10-17, short)
 https://youtu.be/Uiyi66iuh4U
 Kurzinhalt: Lebensmittelmesse, Adam bekommt Rotwein und ein Glas geschenkt.
 - [Fakt] 0:00 – „Ich hab noch nie Rotwein getrunken – was mach ich denn jetzt?“
 - [Gag] 0:11 – Verwechselt Familienunternehmen-Gespräch: „Schwarzer Tee ist dann eher was für Erwachsene“; „Unsere Tüte ist voller geworden.“
 
-## Das LEBEN GENIEßEN mit SCHOKOCREME – KEINE KOMPROMISSE! (yNiejsbccVo, hochgeladen 2023-10-17, short)
+## Das LEBEN GENIEßEN mit SCHOKOCREME – KEINE KOMPROMISSE! (yNiejsbccVo, Stream 2023-10-07, hochgeladen 2023-10-17, short)
 https://youtu.be/yNiejsbccVo
 Kurzinhalt: Messegespräch über ein großes Schokocreme-Glas.
 - [Gag] 0:07 – „Ich mache schon volle Polle … wenn ich mir morgens ein Brötchen schmiere, da möchte ich keine Kompromisse machen.“
 - [Fakt] Adam mag Schokocreme dick aufs Brötchen.
 
-## Heute SNACKEN wir uns RICHTIG DURCH! (g0s58Sff5ak, hochgeladen 2023-10-18, short)
+## Heute SNACKEN wir uns RICHTIG DURCH! (g0s58Sff5ak, Stream 2023-10-07, hochgeladen 2023-10-18, short)
 https://youtu.be/g0s58Sff5ak
 Kurzinhalt: Lebensmittelmesse, Adam probiert weiter trotz Völlegefühl.
 - [Gag] 0:00 – „Darf ich noch einen davon? … Auf die guten Zeiten!“
 - [Gag] 0:08 – „Dann hast du auf einmal komplett vergessen, wie voll du eigentlich bist … solange ich esse.“
 - [Gag] 0:16 – „Ich dachte, die Anmoderation ‚heute snacken wir uns richtig durch‘ war nur Spaß.“
 
-## Junger Food Kritiker weiß worauf es ankommt! (bY1VZw0cdlE, hochgeladen 2023-10-19, short)
+## Junger Food Kritiker weiß worauf es ankommt! (bY1VZw0cdlE, Stream 2023-10-07, hochgeladen 2023-10-19, short)
 https://youtu.be/bY1VZw0cdlE
 Kurzinhalt: Ein Kind bewertet auf der Messe ein Fleischprodukt aus dem Airfryer.
 - [Person] 0:00 – Junger „Food-Kritiker“: „viel besser wegen dem Airfryer … nicht so fett“.
 
-## SCHWEINSKRAM auf der LAN PARTY (-S9eFIoCPPU, hochgeladen 2023-10-24, short)
+## SCHWEINSKRAM auf der LAN PARTY (-S9eFIoCPPU, Stream 2023-10-13/15, hochgeladen 2023-10-24, short)
 https://youtu.be/-S9eFIoCPPU
 Kurzinhalt: Adam erwischt jemanden auf einer LAN-Party beim Videogucken.
 - [Gag] 0:00 – „Was guckst du für Schweinskram?“ – „Das ist Kunstturnen.“ Adam parodiert YouTube-Kommentatoren mit Schnurrbart-Avatar: „Diese Sportart hat mich vollends überzeugt …“
 - [Ort] LAN-Party.
 
-## Habe ich ihn ZU HART BELEIDIGT?! (JUi_4Cqctkc, hochgeladen 2023-10-25, short)
+## Habe ich ihn ZU HART BELEIDIGT?! (JUi_4Cqctkc, Stream 2023-10-13/15, hochgeladen 2023-10-25, short)
 https://youtu.be/JUi_4Cqctkc
 Kurzinhalt: Drei Sekunden, Adam neckt jemanden (vermutlich Kollege/Kostüm).
 - [Gag] 0:00 – „Ich will echt nicht persönlich werden, aber du hast wirklich so einen Kastenkopf.“ (vermutlich Kostüm/Figur)
 
-## Er ist REIF FÜR DEN CIRCUS! (jsR89GXjOnk, hochgeladen 2023-10-26, short)
+## Er ist REIF FÜR DEN CIRCUS! (jsR89GXjOnk, Stream 2023-10-13/15, hochgeladen 2023-10-26, short)
 https://youtu.be/jsR89GXjOnk
 Kurzinhalt: Adam staunt über ein Kunststück (Liegen/Balancieren).
 - [Gag] 0:00 – „No fucking way!“ – staunender Ausruf.
 
-## Keiner ist SO EFFIZIENT wie DIE SCHWEIZER?! (ErZnG0yZEFA, hochgeladen 2023-10-27, short)
+## Keiner ist SO EFFIZIENT wie DIE SCHWEIZER?! (ErZnG0yZEFA, Stream 2023-10-13/15, hochgeladen 2023-10-27, short)
 https://youtu.be/ErZnG0yZEFA
 Kurzinhalt: In der Schweiz fegt jemand Adams heruntergefallene Flasche mit dem Besen weg.
 - [Gag] 0:03 – „Wenigstens war's nicht das Mikrofon … mit dem Besen einfach reingeschoben – wie effizient seid ihr Schweizer eigentlich? Swiss und weg.“
 - [Ort] Schweiz.
 - [Idee] Chatzeile/Durchsage „Swiss und weg!“ bei Schweiz-Etappen.
 
-## Die BESTE GESCHÄFTSIDEE?! (7Z_-MzQ3eSs, hochgeladen 2023-10-28, short)
+## Die BESTE GESCHÄFTSIDEE?! (7Z_-MzQ3eSs, Stream 2023-10-13/15, hochgeladen 2023-10-28, short)
 https://youtu.be/7Z_-MzQ3eSs
 Kurzinhalt: Messestand mit 3D-Kopfscanner.
 - [Mechanik] 0:00 – Stand: live 3D-scannen lassen, eine Woche später „deinen Kopf zugesendet“.
@@ -308,13 +308,13 @@ Kurzinhalt: Frankfurter Buchmesse, Adam frotzelt über Begleiter mit Bart.
 - [Gag] 0:00 – „Er hat gedacht, wir fahren zur Venus (Erotikmesse) … jetzt sind wir hier und er kann gar nicht lesen.“
 - [Ort] Frankfurter Buchmesse.
 
-## SCHNELLER als die POLIZEI ERLAUBT (x0sylHiSNPY, hochgeladen 2023-11-03, short)
+## SCHNELLER als die POLIZEI ERLAUBT (x0sylHiSNPY, Stream 2023-10-21, hochgeladen 2023-11-03, short)
 https://youtu.be/x0sylHiSNPY
 Kurzinhalt: Adam überholt (zu Fuß/Gefährt) ein Polizeifahrzeug.
 - [Gag] 0:00 – „Die Polizei soll Platz machen, hier kommt Adam … okay, lass uns überholen.“
 - [Idee] Durchsage „Polizei, Platz machen – hier kommt Adam!“ bei Überholmanöver.
 
-## So steigerst DU deine Intelligenz! (mTyBvsOXSjg, hochgeladen 2023-11-04, short)
+## So steigerst DU deine Intelligenz! (mTyBvsOXSjg, Stream 2023-10-21, hochgeladen 2023-11-04, short)
 https://youtu.be/mTyBvsOXSjg
 Kurzinhalt: Frankfurter Buchmesse, Adam mit Bücherstapel.
 - [Gag] 0:00 – „Das ist ein bisschen mein Brillenersatz – ich fühle mich intellektuell mit diesem Stapel Büchern … ich lese auch, ich bin einer von euch.“
@@ -345,21 +345,21 @@ Kurzinhalt: Adam steigt in einen Karton und lässt sich schieben (Comic Con/Mess
 - [Mechanik] Karton als wiederkehrendes Stream-Requisit (vgl. Kartonsprung in Mainz).
 - [Idee] Fortbewegungsmodus „Karton-Schieben“ als Bonus-Fahrzeug.
 
-## Du SIEHST AUS wie eine KOMISCHE TRULLA! (h1DHYb1xhMU, hochgeladen 2023-12-09, short)
+## Du SIEHST AUS wie eine KOMISCHE TRULLA! (h1DHYb1xhMU, Stream 2023-12-02, hochgeladen 2023-12-09, short)
 https://youtu.be/h1DHYb1xhMU
 Kurzinhalt: Comic Con Dortmund, Adam lobt ein Cosplay auf seltsame Weise.
 - [Gag] 0:12 – „Respekt, auf mich wirkst du wirklich von Kopf bis Fuß wie so eine komische Trulla“ – „Danke!“ (Cosplay-Kompliment).
 - [Ort] Comic Con Dortmund.
 - [Fakt] Beschreibung: „Hallo Partypeople!“, „grundgütiger!“.
 
-## ADAM beschenkt ein kleines Kind (vpTDTMfmgrE, hochgeladen 2023-12-10, short)
+## ADAM beschenkt ein kleines Kind (vpTDTMfmgrE, Stream 2023-12-02, hochgeladen 2023-12-10, short)
 https://youtu.be/vpTDTMfmgrE
 Kurzinhalt: Comic Con Dortmund, Adam verschenkt seine Messe-Goodies an ein Kind.
 - [Gag] 0:00 – „Ein Spotlight-Kissen, das habe ich mir schon ewig gewünscht – da sind Kinder drauf, kann doch nicht auf Kindern schlafen.“
 - [Gag] 0:17 – Verschenkt Dose, LED-Kerze, Tragetasche: „Weiß jetzt nicht, ob das Müll ist oder nicht.“
 - [Ort] Comic Con Dortmund.
 
-## Adam massiert einen Zuschauer (37qTp8bGrXs, hochgeladen 2023-12-11, short)
+## Adam massiert einen Zuschauer (37qTp8bGrXs, Stream 2023-12-02, hochgeladen 2023-12-11, short)
 https://youtu.be/37qTp8bGrXs
 Kurzinhalt: Comic Con Dortmund, Adam lässt sich/wird massiert und albert über Grenzen auf Twitch.
 - [Gag] 0:00 – „Wenn du willst, kann ich auch die Hose runterlassen – weiß noch nicht, wie das auf Twitch ist.“
@@ -410,7 +410,7 @@ Kurzinhalt: FIBO, Rollenspiel als aufgeregter Fluggast mit (Messe-)Polizisten.
 ## MOTIVATION zum SPORT machen (IiDov_b32ws, Stream 2024-04-13, hochgeladen 2024-04-26, short)
 https://youtu.be/IiDov_b32ws
 Kurzinhalt: FIBO, Adam fragt nach Sportmotivation.
-- [Fakt] 0:00 – Adam: „Ich habe immer das Gefühl zu sterben“ beim Sport; Antwort: verschiedene Sportarten probieren, „irgendwann liebt man den Weg“.
+- [Fakt] [kein Gag] 0:00 – Adam: „Ich habe immer das Gefühl zu sterben“ beim Sport; Antwort: verschiedene Sportarten probieren, „irgendwann liebt man den Weg“.
 
 ## GRUPPEN AJAMBOW!!! (79M5cQJwD-0, Stream 2024-04-13, hochgeladen 2024-04-27, short)
 https://youtu.be/79M5cQJwD-0
@@ -510,18 +510,18 @@ Kurzinhalt: ISM, Gespräch über den Namen „Zuckerberg“ und Metas Richtlinie
 https://youtu.be/9MwO7amOnMc
 Kurzinhalt: ISM-Stand mit nachgebautem Kiosk, Adam bestellt Kindheitssüßigkeiten.
 - [Gag] 0:00 – „Ich hätte gern zwei weiße Mäuse, drei Frösche und die Lakritzraute“; „Ich brauche Hygiene in diesem Land“ (Tüte!).
-- [Gag] 0:07 – „Ich zahl mit meinem iPhone einfach alles bar“ (Verdreher).
+- [Gag] 0:07 – „Bar ist Wahres, ne? Mich können Sie nicht ausspionieren. Ich zahl mit meinem iPhone einfach alles bar.“
 - [Fakt] 0:14 – Sortiert bestimmte Sorten aus der Gummitüte aus.
 - [Idee] Weltobjekt „Retro-Kiosk“ mit Gemischte-Tüte-Auswahl.
 
-## Babyöl Donation für MONTE?! (xU-4enZ-tls, hochgeladen 2025-03-09, short)
+## Babyöl Donation für MONTE?! (xU-4enZ-tls, Stream 2025-03-09, hochgeladen 2025-03-09, short)
 https://youtu.be/xU-4enZ-tls
 Kurzinhalt: Ein Fan schenkt Adam Babyöl „für das nächste Treffen mit Monte“.
 - [Gag] 0:00 – „Ich habe eine sehr innige Freundschaft mit ihm“; Babyöl wird für Monte aufbewahrt, „mache mir gleich eine Notiz drauf“.
 - [Person] MontanaBlack / SpontanaBlack.
 - [Mechanik] Fans schenken Adam live Gegenstände („Live-Donation“).
 
-## Sie will KEIN FOTO...! (0P5cAraQKQY, hochgeladen 2025-03-30, short)
+## Sie will KEIN FOTO...! (0P5cAraQKQY, Stream 2025-03-30, hochgeladen 2025-03-30, short)
 https://youtu.be/0P5cAraQKQY
 Kurzinhalt: Leipziger Buchmesse, Adam dachte, jemand wolle ein Foto.
 - [Gag] 0:00 – „Du willst gar kein Foto? Ich dachte, du willst Foto – nee, okay, tschüss.“ (Adam missversteht Fotowünsche, wiederkehrend)
@@ -634,7 +634,7 @@ Kurzinhalt: Ein fremder Fan (Erik) wird versehentlich mit Adams Stream an der 2-
 - [Gag] 1:06 – Moral: „Macht jemand versehentlich einen Bogen um die Schlange, solltest du ihn schnell mit reinmogeln.“
 - [Idee] Spielmechanik „Schlange skippen“: Mitfahrer an Messe-Stand mitnehmen.
 
-## Bruder von Max Schradin getroffen (dlShUM3BxvY, hochgeladen 2025-09-15, short)
+## Bruder von Max Schradin getroffen (dlShUM3BxvY, Stream 2025-09-13, hochgeladen 2025-09-15, short)
 https://youtu.be/dlShUM3BxvY
 Kurzinhalt: Adam trifft einen jungen Mann, der als „Bruder von Schradin“ vorgestellt wird.
 - [Gag] 0:04 – „Gewisse Ähnlichkeit ist doch da, oder?“; Nickname-Frage, „damit die Leute dich anderweitig kennenlernen als immer auf dieses stigmatisierte Bruder-Sein“.
@@ -652,18 +652,18 @@ https://youtu.be/J-hXIlsTUjs
 Kurzinhalt: Adam streamt (laut Tags Rollenspiel/#rp) aus einem Gerichtssaal und wird ermahnt.
 - [Gag] 0:10 – „Ich durfte das ja vorhin … ich hab es vergessen … ich hab jetzt ausgemacht. Sorry.“
 
-## Klage gegen Adam abgewiesen, Karen wütet weiter (ENsK1QRbOTQ, hochgeladen 2025-09-21, short)
+## Klage gegen Adam abgewiesen, Karen wütet weiter (ENsK1QRbOTQ, Stream 2025-09-19, hochgeladen 2025-09-21, short)
 https://youtu.be/ENsK1QRbOTQ
 Kurzinhalt: Fortsetzung (#rp, Rollenspiel): Klage gegen Adam wegen Filmens abgewiesen, Klägerin schimpft.
 - [Gag] 0:00 – „Wer am lautesten brüllt, kriegt nicht am meisten recht, ne?“
 - [Gag] 0:26 – „Man kommt doch besser weiter im Leben, wenn man einfach ein bisschen gediegener ist, bisschen ruhiger.“
-- [Fakt] Tag #rp – vermutlich Rollenspiel/inszeniert.
+- [Fakt] Ausschnitt aus dem gespielten Prozess „Adam vor Gericht“ (Köln, 19.09.2025), einem Rollenspiel; die lange Aufzeichnung heißt „SIE HABEN mir INS GESICHT GEFILMT!!“.
 
 ## Knossi und Adam Big Brother Mentality (tebsfJVkcFg, hochgeladen 2025-09-23, short)
 https://youtu.be/tebsfJVkcFg
 Kurzinhalt: Erinnerungen/Clips aus dem Big-Brother-Haus mit Knossi.
 - [Gag] 0:39 – Knossi auf die Frage, ob Adam und er befreundet sind: „Von meiner Seite ist das wirklich rein geschäftlich.“
-- [Mechanik] 1:06 – Big Brother bietet 50 € per „Geldpaket in der Schleuse“ für eine Aufgabe.
+- [Gag] 1:06 – Bestechungsversuch der Bewohner bei Big Brother: 50 €, „wenn du doch versehentlich dieses Nachtding spielst“. Wer sich in der Regie etwas dazuverdienen wolle, könne es sich abholen: „Wir legen in die Schleuse rein ein Geldpaket.“
 - [Fakt] 0:22 – Adam: „Ich kann gar nichts mehr sehen, ich habe keine Kontaktlinsen.“
 
 ## Holy Code ADAM 10% (Werbung) (grI5kvZLUPI, hochgeladen 2025-09-25, short)
@@ -707,13 +707,13 @@ Kurzinhalt: Polaris-Convention, Adam fragt ein Waschbär-Fursuit nach der Luft d
 - [Gag] 0:00 – „Aber wie ist die Luft da drin? … Riecht das sehr nach Textilien?“ – „Nein, überhaupt nicht.“
 - [Ort] Polaris (Convention, Hamburg).
 
-## Typisch Adam. Am Stand von Fantasy-Künstler Lord Gibson (nNeWuKJLz-4, hochgeladen 2025-10-15, short)
+## Typisch Adam. Am Stand von Fantasy-Künstler Lord Gibson (nNeWuKJLz-4, Stream 2025-10-03/04, hochgeladen 2025-10-15, short)
 https://youtu.be/nNeWuKJLz-4
 Kurzinhalt: Adam will Künstler unterstützen und haut einen Kalauer raus.
 - [Gag] 0:10 – Künstler: „In der Düsternis ist Licht.“ – Adam: „Wo Licht ist, ist auch ein Energiekonzern.“
 - [Person] Fantasy-Künstler Lord Gibson.
 
-## Er kennt es wirklich nicht – Welches große Werk kennt ihr nicht? (XnT7rAN8v1w, hochgeladen 2025-10-16, short)
+## Er kennt es wirklich nicht – Welches große Werk kennt ihr nicht? (XnT7rAN8v1w, Stream 2025-10-11/12, hochgeladen 2025-10-16, short)
 https://youtu.be/XnT7rAN8v1w
 Kurzinhalt: Bei Künstlerin Shleylas erkennt Adam Snape aus Harry Potter nicht.
 - [Gag] 0:04 – Rät „Dumbledore?“, dann „Several Snape“ statt Severus Snape: „Ich weiß es wirklich nicht.“
@@ -801,32 +801,32 @@ Kurzinhalt: Grüne Woche Berlin, eine Verkäuferin zählt in Rekordtempo ihr Bü
 - [Ort] Grüne Woche Berlin.
 - [Idee] Weltobjekt „Bürsten-Wunderland“-Stand mit Endlos-Aufzählungs-Durchsage (respektvoll, als Hommage).
 
-## Den Typen am Schluss kannte ich nicht mal (mEQOJ4cIm6I, hochgeladen 2026-02-19, short)
+## Den Typen am Schluss kannte ich nicht mal (mEQOJ4cIm6I, Stream 2026-02-14, hochgeladen 2026-02-19, short)
 https://youtu.be/mEQOJ4cIm6I
 Kurzinhalt: Köln, Gespräch mit einem Kostümierten/Darsteller über „Höhlenforschung“ (Karneval/Weiberfastnacht-Kontext vermutlich).
-- [Gag] 0:13 – „Ich bin seit 9 Uhr hier, habe schon drei Höhlen erforscht und noch mindestens 12 Höhlen vor mir.“
+- [Gag] 0:13 – „Ich bin seit 9 Uhr hier, habe schon drei Höhlen erforscht und noch mindestens 12 Höhlen vor mir.“ [kein Gag: zweideutig]
 - [Ort] Köln.
 
-## Wiedersehen und Deep-Talk mit der Bürsten-Frau (ImYVzqCZaTg, hochgeladen 2026-03-04, short)
+## Wiedersehen und Deep-Talk mit der Bürsten-Frau (ImYVzqCZaTg, Stream 2026-02-07, hochgeladen 2026-03-04, short)
 https://youtu.be/ImYVzqCZaTg
 Kurzinhalt: Zweites Treffen mit der Bürstenfrau (Instagram „buerstenfee“) nach dem viralen Video.
 - [Gag] 0:00 – Neue Bürsten: „Wellensittichbürsten, Goldfischbürsten, Elefantenzahnbürsten“; „Die Bürsten kommen aus mir raus“.
 - [Fakt] 0:31 – Gemeinnütziger Verein, eine der letzten Werkstätten in Deutschland, wo blinde Menschen Bürsten binden. [kein Gag]
 - [Fakt] 0:56 – Seit dem viralen Video Instagram-Account „Bürstenfee“; Leute sprechen sie auf TV-Total-Ausstrahlung an; Adam fragt einfühlsam nach Meme-Stress.
 
-## Alternative Alters-Kontrolle im Supermarkt (c2cC41GWnSg, hochgeladen 2026-03-06, short)
+## Alternative Alters-Kontrolle im Supermarkt (c2cC41GWnSg, Stream 2026-02-23, hochgeladen 2026-03-06, short)
 https://youtu.be/c2cC41GWnSg
 Kurzinhalt: Kasse fragt nach Volljährigkeit; Adam schlägt absurde Alternative vor.
-- [Gag] 0:07 – „Sind Sie vor 2008 geboren?“ – „Man kann es aber auch anders testen als mit Ausweis …“ (zweideutige Frage).
+- [Gag] 0:07 – „Sind Sie vor 2008 geboren?“ – „Man kann es aber auch anders testen als mit Ausweis …“ (zweideutige Frage). [kein Gag: zweideutig]
 
-## Hörbuch mit Marc-Uwe Kling selbst gemacht im Automaten (z554ZKWLxDQ, hochgeladen 2026-03-22, short)
+## Hörbuch mit Marc-Uwe Kling selbst gemacht im Automaten (z554ZKWLxDQ, Stream 2026-03-21/22, hochgeladen 2026-03-22, short)
 https://youtu.be/z554ZKWLxDQ
 Kurzinhalt: Leipziger Buchmesse 2026, interaktiver Hörbuch-Automat (Känguru-Dialog), Adam vergisst ständig Stopp zu drücken.
 - [Gag] 0:00 – „Ich rebelliere.“ – „Wogegen?“ – „Gegen die Zustände.“; „Stopp. Schon wieder vergessen.“
 - [Gag] 0:40 – Adam improvisiert Werbung in die Rebellion: „Nur mit Code Adam. Dies ist eine Produktplatzierung.“
 - [Ort] Leipziger Buchmesse 2026.
 
-## verwirrende Foto-Anfrage (AEyv09bZfRc, hochgeladen 2026-03-23, short)
+## verwirrende Foto-Anfrage (AEyv09bZfRc, Stream 2026-03-21/22, hochgeladen 2026-03-23, short)
 https://youtu.be/AEyv09bZfRc
 Kurzinhalt: Leipziger Buchmesse, Endlos-Missverständnis über Foto „in der Box“ oder „hier“.
 - [Gag] 0:27 – „Ich labere seit 5 Stunden durchgehend unverständliche Sachen. Ich verstehe die ganzen Leute alle nicht.“

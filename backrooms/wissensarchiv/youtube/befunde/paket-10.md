@@ -531,7 +531,7 @@ Kurzinhalt: Experience-Event in Berlin mit Streamer-„Käfigen“ (Glas-Streami
 - [Gag] 14:13 – Idee, im Glaskäfig „Defekt“ drüberzuschreiben / „Windows wird neu installiert“.
 - [Mechanik] 14:57 – Rennsimulator (Polo GTI), Platz 12, „rückwärts ins Ziel ist nicht gut“; „ich bin eigentlich ganz schlecht im Autofahren und ich habe Angst“ (Mitfahrerin).
 - [Mechanik] 16:45 – Fall Guys: „oh mir ist schwindelig … unter den letzten vier“ – gewinnt erstmals.
-- [Fakt] 18:52 – Flaschen-Etikett-Markier-Trick: „ich bin einer von diesen Schlauen, die denken, wenn sie das Etikett einreißen, hätten sie es markiert“.
+- [Gag] 19:08 – Adams Trick mit der Trinkflasche: „Ich bin eines von diesen Schlauen, die denken, wenn sie das Etikett ein bisschen einreißen, dann hätten sie es markiert.“ Das Problem: Er hat das Gefühl, „dass die Hälfte der Menschen“ das auch macht.
 - [Ort] 19:32 – menschliche Pyramide („athletischste Leistung des Tages“), Freunde von HandOfBlood bauen großes Setup auf.
 - [Gag] 20:06 – Adam spricht in einer Parodie-Synchronstimme („Jo Mann Alter, was geht?“).
 - [Fakt] 21:21 – Gesprächspartner: „du bist ganz schön auf dem Boden geblieben“; Abschluss-Aufruf: „Folgt alle Adam … auf jeder Social-Media-Seite, sei es Insta, Twitch, Twitter … liken nicht vergessen“.

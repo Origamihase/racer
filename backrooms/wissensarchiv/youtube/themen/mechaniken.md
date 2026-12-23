@@ -160,6 +160,8 @@ Im Januar 2017 läuft ein Startnext-Crowdfunding (u. a. für Untertitel und Audi
 - 2017-01-21 · https://youtu.be/sczCF5oOubM?t=11463 · Crowdfunding bei 48 €
 - 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=3337 · Startnext für Untertitel und Audiodeskription (blinder Zuschauer Basti) [kein Gag: Behinderung eines echten Menschen]
 - 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=3591 · Ab 500 € die nächste Drehstadt, Postkarte ab 50 € (2017-01-24 · https://youtu.be/ooln78a8Hw0?t=3791)
+- 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=3550 · direkter Einstieg auf der Straße: „Habt ihr Geld?“ – „Nicht viel.“ – „Ein bisschen.“
+- 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=3783 · ehrliche Werbung: „Die Belohnungen sind nicht so viel wert wie das Geld, was dahintersteckt, aber immerhin ein bisschen.“
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=2131 · Startnext-Belohnungen: Stadt weltweit, Postkarte, Freund anrufen
 - 2019-03-10 (Upload) · https://youtu.be/8nqhlYVrPUo?t=0 · Live-Bereich skylinetv.live/dabei
 - 2019-03-10 (Upload) · https://youtu.be/8nqhlYVrPUo?t=7 · Erste Sammelaktion für New York gedeckt
@@ -324,7 +326,7 @@ Seit dem 23. März 2017 trägt Adam einen Knopf im Ohr. Die Regie (anfangs CF, �
 - 2017-09-14 · https://youtu.be/8L9Rw61VUUk?t=9492 · „Sprachstudio hat mir gesagt, es gibt wieder“ einen „Alter-Moment“. Er verschiebt ihn: „Aber dafür muss ich, glaube ich, erst mal ins Helle gehen.“
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=50 · Knopf im Ohr, Sprachstudio in Hamburg
 - 2018-04-26 · https://youtu.be/aNI0JC6-m9M?t=8866 · Making-of: Sprachstudio seit dem 23. März 2017
-- 2018-05-02 (Upload) · https://youtu.be/TaCnWAZNG8k?t=40 · Regie-Setup: API, Tabelle (2018-05-02 (Upload) · https://youtu.be/TaCnWAZNG8k?t=66), Admin-Chat (2018-05-02 (Upload) · https://youtu.be/TaCnWAZNG8k?t=114)
+- 2018-04-26 · https://youtu.be/TaCnWAZNG8k?t=40 · Regie-Setup: API, Tabelle (2018-04-26 · https://youtu.be/TaCnWAZNG8k?t=66), Admin-Chat (2018-04-26 · https://youtu.be/TaCnWAZNG8k?t=114)
 - 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=352 · Podcast, warum er die Regie braucht: „mir geht oft nicht in den Kopf rein, was da geschrieben wird“. Seine Idee: Schreiben viele „LUL“, spielt ihm eine Automatik „Sitcom-Lacher“ in den Kopfhörer
 - insgesamt 12 Erwähnungen
 
@@ -340,7 +342,7 @@ Stream-Aufzeichnungen laufen mit synchronem Chat.
 - 2017-06-18 · https://youtu.be/wJGwctgE_lU?t=3400 · während der Sendung ruft jemand an. Rangehen geht nicht: „mein Internet ist dann komplett weg.“ – „Nee, das können wir nicht riskieren.“
 - 2018-01-18/20 · https://youtu.be/Z-eX-SwT8Is?t=91 · Chat synchron auf der Aufzeichnung
 - 2018-04-26 · https://youtu.be/aNI0JC6-m9M?t=5675 · Datenverträge: Vodafone 42 GB, T-Mobile 12 GB
-- 2018-05-02 (Upload) · https://youtu.be/TaCnWAZNG8k?t=73 · Opera-Browser, Streaming-Box, OBS
+- 2018-04-26 · https://youtu.be/TaCnWAZNG8k?t=73 · Opera-Browser, Streaming-Box, OBS
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=2580 · „Das ändert sich wöchentlich“, manchmal laufen „statt vier LTE-Router nur noch drei“, Full HD bleibt trotzdem
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=9290 · vier Geräte im Rucksack: „Mit T-Mobile, T-Mobile, Vodafone und O2 diesmal.“ **[kein Gag: echte Marken]**
 - 2021-11-14 (Upload) · https://youtu.be/Yvqz_c9Wwtg?t=33 · 15 Modems, Cyber-DoS
@@ -353,7 +355,7 @@ Stream-Aufzeichnungen laufen mit synchronem Chat.
 Der Chat steuert Adams Weg. Auf der Live-Tour 2017 bestimmt er die Richtung („Fernsteuerung“). 2018 kommen Navi-Befehle per Durchsage, die wörtlich genommen werden („Kontrastprogramm“), dazu ein ferngesteuertes Car2Go. Am 30. Januar 2021 beginnt laut Episodenliste im Wiki die Reihe „Ihr steuert mein Navi“ („Das Experiment“, von Erlensee nach Dortmund), aus der auf Twitch „Tesla ferngesteuert“ wird: Zuschauer stellen das Navi-Ziel um. Am 6. Februar 2021 landet er so vor dem Studio von „Schlag den Star“ in Köln, am 20. Februar 2021 an der Ronneburg. Laut Wiki gibt es die Reihe immer wieder, zuletzt im November 2025.
 - 2017-01-21 · https://youtu.be/sczCF5oOubM?t=280 · Der Chat bestimmt die Richtung (Frühform des Navis)
 - 2017-01-21 · https://youtu.be/sczCF5oOubM?t=10536 · „Fernsteuerung“
-- 2018-05-02 (Upload) · https://youtu.be/TaCnWAZNG8k?t=233 · Car2Go fernsteuern
+- 2018-04-26 · https://youtu.be/TaCnWAZNG8k?t=233 · Car2Go fernsteuern
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=13716 · Rückblick auf Potsdam, als Julia das Auto fuhr: „hatten wir sowas wie links, rechts und so weiter. Da hat das noch funktioniert.“
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=2306 · Navi-Befehle werden wörtlich genommen („Kontrastprogramm“)
 - 2021-02-06 · https://youtu.be/rOg_4XE_da4?t=0 · Tesla ferngesteuert über Twitch-Navi
@@ -536,6 +538,7 @@ Ab 2023 kommen die „Umfragefrage des Tages“ und die Frage nach der Toiletten
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=2344 · Sparkassenfarben als Running Gag
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=977 · Busse, Ringtennis, „Ist das Licht dabei?“
 - 2017-09-21 · https://youtu.be/tsrvTDiWvLI?t=11163 · Tennisverein, Straßenbahn
+- 2018-11-08 · https://youtu.be/i4qDc0QIwm4?t=249 · Siegen, Frage aus dem Chat: „Werden die Einwohner von Siegen Sieger genannt?“
 - 2023-06-30 · https://youtu.be/zjr7m1sXgDo?t=245 · „Magst du gerne Äpfel?“ stammt aus der KiKA-Serie „Schloss Einstein“: „Das habe ich konsequent übernommen.“
 - insgesamt 14 Erwähnungen
 
@@ -574,6 +577,7 @@ Die Hymne besteht aus einer Zeile, in die Adam den Ort des Abends einsetzt („W
 ### „Der Boden ist Lava“
 Das Kinderspiel taucht ab 2017 immer wieder auf: Adam darf den Boden nicht berühren, 2022 gibt es sogar die Variante „Das Boot ist Lava“.
 - 2017-06-01 · https://youtu.be/Ki-YHZHriUw?t=847 · „Der Boden ist Lava“
+- 2017-06-01 · https://youtu.be/Ki-YHZHriUw?t=940 · „das bestimmt der Chat. Jetzt währenddessen ist der Floor Lava“
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=1937 · Lava
 - 2018-05-31 · https://youtu.be/SrPchdojOIc?t=92 · Lava
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=3510 · Koblenz, für beide zugleich: „Gilt für beide. Der Boden ist Lava und steigt über 30 cm.“ Der Countdown ist „auch schon längst vorbei“, bevor sie loslaufen
@@ -602,6 +606,7 @@ Schon zur YouTube-Zeit stimmen die Zuschauer ab, welche Rolle Adam bei versteckt
 - 2015-09-16 (Upload) · https://youtu.be/sm9oJbms3vQ?t=2976 · Rastermann oder Technomann
 - 2016-05-28 (Upload) · https://youtu.be/YZihvspMOrk?t=2424 · Frühstücker oder Zeitreisender
 - 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=4092 · Gewinner 2016: Frühstücker, Kistenträger, Technoparty-Typ
+- 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=3147 · in Bremen als Reiseleiter verkleidet: „damit ich Skyline TV finanzieren kann“
 
 ### Impro-Spiele und „Fakten“-Rubriken
 2017 spielt Adam Impro-Spiele nach einer 15-seitigen PDF bzw. einem Spielbuch, aus dem der Chat die Nummer wählt („Ja genau“, „Nur Fragen“). Dazu kommen Fakten-Rubriken: „Faktencheck“ (2014), eine Fakten-Challenge mit 15/15 und „20 Fakten“ über eine Stadt mit eigener Datenbank.
@@ -626,10 +631,12 @@ Ein Running Format seit 2022: Auf Messen kauft Adam die teuerste Surprise Bag od
 - 2022-08-25/26 · https://youtu.be/yx7f3nEqOGQ?t=977 · Adam verlangt für die Box einen „Bewirtungsbeleg“, und die Verkäuferin fragt tatsächlich nach: „Peinlich.“ … „War doch nur ein Scherz. Also kleine Quittung oder so, meine ich.“
 - 2022-10-16 · https://youtu.be/kGGewwvJBLs?t=1246 · Tüte für 150 Franken
 - 2022-11-06 · https://youtu.be/v5Zmh-mwekU?t=544 · Scam-Betrugstüten in Japan
+- 2023-02-05 · https://youtu.be/C3MIGmoTVtY?t=272 · er verschenkt seine Überraschungstüte weiter: „Danke fürs Mitmachen, ich bin froh, dass ich es los bin.“ – „Was?“ – „Gut, bis dann!“
 - 2023-08-25/27 · https://youtu.be/-3HImjquuss?t=1154 · 55-€-Box: „Scam-Skala von 0 bis 10: drei oder vier“
 - 2023-10-13/15 · https://youtu.be/x76mW1qgVns?t=266 · Running Format: die teuerste Box einer Messe; Regel „nichts über 500 Franken“ (2023-10-13/15 · https://youtu.be/x76mW1qgVns?t=306)
 - 2024-08-22/25 · https://youtu.be/SVFe344yKxM?t=1171 · Surprise-Bag für 29 €, „lustigste Tüte der Messe“
 - 2024-08-22/25 · https://youtu.be/dxQ0-CeHdpg?t=994 · Lucky Bag für 100 €: „40 % Aufpreis – es ist ein Erlebnis“
+- 2024-08-22/25 · https://youtu.be/dxQ0-CeHdpg?t=864 · auf der Suche nach der teuersten Tüte: „Richtig schön, aber kein Preis.“
 - 2026-02-07 · https://youtu.be/H8FS-SJu4rQ?t=15 · Retouren-Mystery-Tüten ab 20 € (2026)
 - insgesamt über 20 Erwähnungen (dazu 2022-11-08 · https://youtu.be/KnjQ5gSVLlI?t=373 Mini-Scam-Betrugsautomaten, 2024-02-12 · https://youtu.be/SCftwqZKT1U?t=90 „Scam-Betrugs-Automat“, 2024-01-20 · https://youtu.be/ci4FQHyDId4?t=7 „Scambus-Tour als große Institution unserer Liveshows“)
 
@@ -692,6 +699,9 @@ Ein Chat-Ritual seit Herbst 2022, das Wort benutzt Adam schon am 12. April 2022 
 - 2023-12-02 · https://youtu.be/Rk8wBt3yK2A?t=889 · 70 Lose für 140 € als Spende
 - 2024-04-07 · https://youtu.be/jKAoJwmRK3o?t=1552 · Dreht 20-mal und öfter, um „Orange“ für das Witzebuch zu treffen
 - 2024-06-14 · https://youtu.be/3H5WEmxqjsU?t=115 · „Halt mich weg von der Tombola“
+- 2024-08-22/25 · https://youtu.be/dxQ0-CeHdpg?t=1328 · Lose aus dem Windkanal, es werden zu viele: „Achtung, der Wind ist zu stark, da kommen noch andere hinterher.“
+- 2024-08-22/25 · https://youtu.be/dxQ0-CeHdpg?t=1385 · trotzdem nur ein Trostpreis: „Ich bin noch nicht mal in der Lage gewesen, richtig zu bescheißen.“
+- 2024-08-22/25 · https://youtu.be/dxQ0-CeHdpg?t=1710 · Rückblick auf das Rabatt-Glücksrad: „Wir haben für 5 Euro erst mal ein System gedreht, das ich bis heute nicht verstanden habe.“
 - 2024-09-08 · https://youtu.be/gK0q0L6rGmc?t=121 · Gratis-Spin, „exklusiv beim Stream mit tausenden Zuschauern“
 - 2024-10-12 · https://youtu.be/hhPOoKabqu0?t=610 · Tombola für die Weihnachtsfeier für Wohnungslose in Hannover
 - 2025-02-16 · https://youtu.be/NvhLmC7ekZk?t=994 · „Einer der besten Glücksradgewinne“ (Hundesnacks)
