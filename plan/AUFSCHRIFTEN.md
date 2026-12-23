@@ -423,7 +423,7 @@ Bemalte Bettlaken an den Brücken über die Autobahn.
 | Was ist schlimmer als verlieren? Siegen | So nannte sich jemand beim Spenden, damit Adam es vorliest: „Was ist schlimmer als verlieren?“ hat gespendet, für Siegen. | [Nürnberg (LEGO, U-Bahn und Kaiserburg) \| 1.2.18 \| komplette Aufzeichnung, 3:06:00](https://youtu.be/15dMc9rcCLo?t=11160)<br>[Wolfsburg \| 21.6.18 \| komplette Aufzeichnung, 7:13](https://youtu.be/6d8w-vcrk18?t=433) |
 | 20 Euro, wenn du länger hupst als ich | Wette mit einem Passanten, wer den Hula-Hoop-Reifen länger oben hält. Aus Adams Mund klang es nach hupen: „20 Euro, wenn du länger hupst als ich!“ | [LIVE \| Berlin \| 23.3.17 \| mit Lars Golenia, 1:54:50](https://youtu.be/LGfQ7_gUVdw?t=6890) |
 
-## Deppenapostroph (40)
+## Deppenapostroph (42)
 
 Was der Chat zu den falschen Apostrophen auf den Ladenschildern sagt. {wort} ist das, was auf dem Schild steht, {seite} rechts oder links. Aus [`src/data-apostroph.js`](../src/data-apostroph.js).
 
@@ -434,6 +434,7 @@ Was der Chat zu den falschen Apostrophen auf den Ladenschildern sagt. {wort} ist
 | Gibt es hier Schilder mit Rechtschreibfehlern? 🔎 | Gleich kommt das erste. | [LIVE-Aufzeichnung \| München \| 30.3.17 \| mit Chirley und Impro-Ramona, 1:17:28](https://youtu.be/jxYlIGuXPlo?t=4648) |
 | „Oh, finden wir wieder irgendwelche schönen Schreibfehler?“ 🔎 | Gleich kommt das erste. | [LIVE-Tour \| Fr. 3.2.17 \| Hamburg \| Tag 6, 1:26:00](https://youtu.be/AMnB8bdbpdM?t=5160) |
 | Ab jetzt achtet Adam „wirklich akribisch“ auf jeden Laden 🔎 | Gleich kommt das erste. | [LIVE-Tour \| Mo. 23.1.17 \| Coburg \| Tag 2, 2:52:25](https://youtu.be/9W-j7EIyuj4?t=10345) |
+| „Wenn ihr darauf steht, dann suche ich noch ein paar.“ 🔎 | Gleich kommt das erste. | [LIVE-Tour \| Di. 31.1.17 \| Saarbrücken \| Tag 5, 3:19:49](https://youtu.be/UOBSMzpMcIM?t=11989) |
 | DEPPENAPOSTROPH! 🚨 {Seite}: „{wort}“! | Jemand entdeckt eins. | [LIVE-Tour \| Mo. 23.1.17 \| Coburg \| Tag 2, 2:27:36](https://youtu.be/9W-j7EIyuj4?t=8856) |
 | {Seite}! {Seite}! „{wort}“! DEPPENAPOSTROPH! 😍 | Jemand entdeckt eins. | [LIVE-Tour \| Mo. 23.1.17 \| Coburg \| Tag 2, 2:27:36](https://youtu.be/9W-j7EIyuj4?t=8856) |
 | Ich wollte auf dieses Deppenapostroph hinweisen: {seite}, „{wort}“ ☝️ | Jemand entdeckt eins. | [LIVE-Tour \| Do. 26.1.17 \| Dortmund \| Tag 3, 29:06](https://youtu.be/ul7OBS7nqoM?t=1746) |
@@ -464,6 +465,7 @@ Was der Chat zu den falschen Apostrophen auf den Ladenschildern sagt. {wort} ist
 | DEPPENLEERZEICHEN! {Seite}: „{wort}“! 😂 | Jemand entdeckt „Steh Café“. | [Dreister McDonalds Betrug in Rom?! 🤔 \| Rom Folge 2, 2:18](https://youtu.be/kfP-NFIRhgo?t=138) |
 | {Seite}, „{wort}“: „Ist eigentlich ein Deppenleerzeichen. Grüße gehen raus.“ 👋 | Jemand entdeckt „Steh Café“. | [Dreister McDonalds Betrug in Rom?! 🤔 \| Rom Folge 2, 2:18](https://youtu.be/kfP-NFIRhgo?t=138) |
 | Kein versehentliches Leerzeichen, das ist bewusst gesetzt 😎 – „Steh“ ist nämlich Bremerisch für Kekse 🍪 – Verstehen Touristen auch häufig falsch 😂 | Zu „Steh Café“. | [SkylineTV - Folge 8 - Bremen, 22:49](https://youtu.be/ooln78a8Hw0?t=1369) |
+| „Trotzdem fehlt da ein Bindestrich.“ 🤓 – „So oder so ist das erwähnenswert.“ 😂 | Zu „Steh Café“. | [LIVE-Tour \| Di. 31.1.17 \| Saarbrücken \| Tag 5, 2:46:04](https://youtu.be/UOBSMzpMcIM?t=9964) |
 | {Seite}, ein Handyladen „immerhin“ ohne Plural-Apostroph! 😮 | Jemand entdeckt „Mega-Datenvolumen“. | [LIVE-Tour \| Di. 31.1.17 \| Saarbrücken \| Tag 5, 1:22:28](https://youtu.be/UOBSMzpMcIM?t=4948) |
 | Guck mal {seite}, ein Handyladen ganz ohne Apostroph! 😮 | Jemand entdeckt „Mega-Datenvolumen“. | [LIVE-Tour \| Mo. 23.1.17 \| Coburg \| Tag 2, 2:55:44](https://youtu.be/9W-j7EIyuj4?t=10544) |
 | „Ich gebe eine Zwei dafür. Na ja, Zwei minus, aber höchstens.“ 📝 | Zu „Mega-Datenvolumen“. | [LIVE-Tour \| Di. 31.1.17 \| Saarbrücken \| Tag 5, 1:22:28](https://youtu.be/UOBSMzpMcIM?t=4948) |
