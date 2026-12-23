@@ -39,15 +39,22 @@ function puffTexture() {
   return fx.tex;
 }
 
+const bausch = () => new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTexture(), transparent: true, depthWrite: false, opacity: 0, fog: false }));
+
+/**
+ * Ein Bausch zum Übersetzen beim Laden (main/aufwaermen.js): Sein Programm hat sonst nichts in der Welt, es entstand erst,
+ * wenn der Nebel aufquoll, und das Bild stockte mitten in der Folge (Code-Audit 11 R65-A7, 23.12.2026). Sein Material
+ * bleibt: Mit ihm gäbe three.js auch das Programm wieder frei. In ohneWurf aufrufen.
+ */
+export const nebelMuster = bausch;
+
 /** Die Wolke: ein Dutzend weicher Bäusche um die Mitte des Brunnens, fest verteilt (je Bausch Lage, Größe, Steigen). */
 function buildNebel() {
   const g = new THREE.Group();
-  const tex = puffTexture();
   let seed = 4711;
   const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
   for (let i = 0; i < 14; i++) {
-    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0, fog: false });
-    const s = new THREE.Sprite(mat);
+    const s = bausch();
     const a = (i / 14) * Math.PI * 2 + rnd() * 0.4;
     s.userData = { a, d: 0.25 + rnd() * 0.75, y: 0.3 + rnd() * 0.6, size: 1.1 + rnd() * 1.2, rise: 0.25 + rnd() * 0.5, ph: rnd() * 6.28 };
     s.renderOrder = 5;

@@ -8,10 +8,12 @@
 //  3. Die Maße des Vorbilds (Model 3, Baujahr 2021).
 //  4. Keine Löcher: Von außen trifft der Blick überall zuerst eine Vorderseite (Rückseiten zeichnet das Spiel nicht, dort
 //     sähe man hindurch), und neben jeder Kante im Lack liegt gleich etwas darunter (beim Bau blitzten rund um die Leuchten
-//     helle Punkte durch). Teile, die sich eine Ecke mit dem Blech teilen, verformen sich mit ihm: auch mit Dellen keine
-//     Ritze. Und hinter einer Scheibe steht kein zweites Glas, das zur Kamera zeigt: Es wäre über das vordere gemalt.
-//  5. Der Innenraum ragt nirgends durch Blech und Glas oder in die Radkästen, nichts steht vor dem Tagfahrlicht, und jede
-//     Fuge ist ein durchgehender Strich, an der Heckscheibe bis in die Ecken, an den Leuchten genau bis an ihren Rand.
+//     helle Punkte durch), auch flach über die Scheiben gesehen und im Rad. Teile, die sich eine Ecke mit dem Blech teilen,
+//     verformen sich mit ihm: auch mit Dellen keine Ritze. Und hinter einer Scheibe steht kein zweites Glas, das zur Kamera
+//     zeigt: Es wäre über das vordere gemalt.
+//  5. Der Innenraum ragt nirgends durch Blech und Glas oder in die Radkästen, und durch die Scheiben gesehen ist er rundum
+//     zu. Nichts steht vor dem Tagfahrlicht, und jede Fuge ist ein durchgehender Strich, an der Heckscheibe bis in die
+//     Ecken, an den Leuchten genau bis an ihren Rand.
 //  6. Leuchten: Bremse, Rückfahrlicht und Blinker schalten die richtige Seite im Takt der anderen Wagen.
 //  7. Was sich im Lack spiegelt (gerechnet mit dem Text des Shaders): am Rand Bäume und Häuser, oben Himmel, keine harte
 //     Kante in der Mitte des Wagens, keine einzelnen Baumkronen als braune Flecken auf der Haube, es zieht beim Fahren
@@ -30,7 +32,7 @@ Math.random = () => {
 };
 const { buildTesla, TESLA } = await import('../src/models/tesla.js');
 const { L, form, normale, uToZ } = await import('../src/models/teslaForm.js');
-const { raender, LAMPE_V, LAMPE_H, R_OBEN, R_LAMPE } = await import('../src/models/teslaAussen.js');
+const { raender, LAMPE_V, LAMPE_H, R_OBEN, R_LAMPE, R_ACHSE, EINLASS } = await import('../src/models/teslaAussen.js');
 const { BLINK_HZ, STOFF } = await import('../src/models/teslaStoff.js');
 const { LIGHTS } = await import('../src/models/vehicles.js');
 const { TeslaDamage } = await import('../src/models/damage-fx.js');
@@ -115,6 +117,10 @@ const dreiecke = (m, f) => {
   for (const [was, ist, soll] of [['Länge', b.max.z - b.min.z, 4.694], ['Breite ohne Spiegel', b.max.x - b.min.x, 1.849], ['Höhe', b.max.y, 1.443], ['Radstand', TESLA.rearAxleZ - TESLA.frontAxleZ, 2.875]]) {
     ok(Math.abs(ist - soll) < 0.025, `${was}: ${ist.toFixed(3)} m, das Vorbild hat ${soll} m`);
   }
+  // Der Lufteinlass endet schräg, nicht senkrecht abgeschnitten
+  const { pkt } = raender();
+  const [oben, unten] = [pkt[EINLASS][R_ACHSE + 1], pkt[EINLASS][R_ACHSE + 2]];
+  ok(oben.x - unten.x > 0.5 * (oben.y - unten.y), `Lufteinlass: Sein Ende ist nur um ${cm(oben.x - unten.x)} schräg`);
 }
 
 // --- Strahlen gegen die Netze -------------------------------------------------------------------------------------------
@@ -141,8 +147,8 @@ class Feld {
     return this;
   }
 
-  /** Weg von o in Richtung d bis zum ersten Dreieck, Infinity ab lang Metern. */
-  weg(o, d, lang) {
+  /** Weg von o in Richtung d bis zum ersten Dreieck (oder zur ersten Vorderseite), Infinity ab lang Metern. */
+  weg(o, d, lang, vorn = false) {
     const { ray, h, zellen } = this;
     ray.origin.copy(o);
     ray.direction.copy(d);
@@ -153,7 +159,7 @@ class Feld {
       const z = `${Math.floor(h.x / WUERFEL)},${Math.floor(h.y / WUERFEL)},${Math.floor(h.z / WUERFEL)}`;
       if (z === zuletzt) continue;
       zuletzt = z;
-      for (const v of zellen.get(z) || []) if (ray.intersectTriangle(v[0], v[1], v[2], false, h)) best = Math.min(best, h.distanceTo(o));
+      for (const v of zellen.get(z) || []) if (ray.intersectTriangle(v[0], v[1], v[2], vorn, h)) best = Math.min(best, h.distanceTo(o));
     }
     return best <= lang ? best : Infinity;
   }
@@ -184,13 +190,20 @@ const aus = (stoff, i) => {
   const F = teile.geometry.attributes.color.array;
   return stoff.slice(0, 3).every((x, k) => Math.abs(F[3 * i + k] - x) < 1e-6);
 };
+/** Die Netze des Innenraums, jede Ecke an ihrem Platz im Wagen. */
+const innen = [];
+root.getObjectByName('Innenraum').traverse((m) => {
+  if (!m.isMesh || !m.visible) return;
+  const g = m.geometry.clone().applyMatrix4(m.matrixWorld);
+  innen.push(new THREE.Mesh(g.index ? g : g.setIndex([...Array(g.attributes.position.count).keys()]), m.material));
+});
 
 // --- 4. Keine Löcher ----------------------------------------------------------------------------------------------------
 /**
  * Die Netze [Netz, zu] aus der Richtung d als Bild mit einem Punkt je raster Meter: vorn ist je Punkt der Weg bis zur
  * ersten Vorderseite (mit zu zählen auch Rückseiten), hinten der bis zur letzten, alles der bis zum ersten Dreieck
- * überhaupt. Mit suche(offen, tiefe) kommen die Stellen, an denen drei mal drei Punkte beieinander offen(n) sind: Am Umriss schaut an dünnen Leisten sonst
- * hier und da einer hervor.
+ * überhaupt (mit zu = null ohne Rückseiten). Mit suche(offen, tiefe) kommen die Stellen, an denen drei mal drei Punkte
+ * beieinander offen(n) sind: Am Umriss schaut an dünnen Leisten sonst hier und da einer hervor.
  */
 function bild(netze, d, raster) {
   const [B, H] = [Math.ceil(5.2 / raster), Math.ceil(3.2 / raster)];
@@ -215,6 +228,7 @@ function bild(netze, d, raster) {
       const F = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay);
       if (Math.abs(F) < 1e-9) continue;
       const deckt = F > 0 || zu;
+      if (!deckt && zu === null) continue;
       const [dv, dw] = [(cy - ay) / F, (ay - by) / F];
       const [tb, tc] = [q[b + 2] - q[a + 2], q[c + 2] - q[a + 2]];
       for (let j = Math.max(0, Math.ceil(Math.min(ay, by, cy))); j <= Math.min(H - 1, Math.max(ay, by, cy)); j++) {
@@ -336,6 +350,7 @@ function kanten() {
 }
 {
   const feld = [teile, licht, fenster, damageHooks.plateF, damageHooks.plateR, damageHooks.mirrors[0]].reduce((f, m) => f.dazu(m), new Feld().dazu(lack));
+  const glasFeld = new Feld().dazu(fenster);
   const P = lack.geometry.attributes.position;
   const [a, b, c, e, q, n, o, d, p] = Array.from({ length: 9 }, () => new V());
   const K = kanten();
@@ -362,6 +377,44 @@ function kanten() {
     }
   }
   ok(!wo.length, `Ritzen: Durch ${wo.length} von ${strahlen} Stellen neben einer Kante sieht man tief in den Wagen, etwa bei ${orte(wo)}`);
+
+  // Flach über eine Scheibe geschaut darf zwischen ihr und dem Blech nichts offen sein: Das Glas lag überall 4 mm tiefer, und
+  // unter den Leisten hindurch stand die helle Straße als Strich neben den A-Säulen, am Dach und an den Fenstern
+  const P2 = fenster.geometry.attributes.position;
+  const versenkt = new THREE.Mesh(fenster.geometry.clone());
+  for (let i = 0; i < P2.count; i++) {
+    p.fromBufferAttribute(P2, i);
+    if (fAn(p) > -0.002) p.addScaledVector(nAn(p, n), -0.004);
+    versenkt.geometry.attributes.position.setXYZ(i, p.x, p.y, p.z);
+  }
+  const mit = (scheibe) => [lack, teile, licht, damageHooks.mirrors[0], ...innen, scheibe].reduce((f, m) => f.dazu(m), new Feld());
+  const felder = [mit(fenster), mit(versenkt)];
+  const offen = [[], []];
+  const z = new V();
+  let flach = 0;
+  for (const [i, j, k] of K) {
+    a.fromBufferAttribute(P, i);
+    b.fromBufferAttribute(P, j);
+    c.fromBufferAttribute(P, k);
+    if (a.x < 0 || b.x < 0 || a.distanceTo(b) < 1e-5) continue;
+    e.subVectors(b, a).normalize();
+    for (const t of [0.05, 0.25, 0.5, 0.75, 0.95]) {
+      nAn(p.lerpVectors(a, b, t), n);
+      q.crossVectors(e, n).normalize();
+      if (q.dot(o.subVectors(c, p)) > 0) q.negate();
+      if (glasFeld.weg(o.copy(p).addScaledVector(q, 0.015).addScaledVector(n, 0.05), d.copy(n).negate(), 0.1) === Infinity) continue; // keine Scheibe daneben
+      for (const h of [0.0005, 0.001, 0.002, 0.003]) for (const w of [0.12, 0.25, 0.5]) for (const s of [-0.7, 0, 0.7]) {
+        // auf den Punkt z zu, h unter der Kante: im Winkel w flach über das Glas, um s schräg zur Kante
+        d.copy(q).multiplyScalar(-Math.cos(s)).addScaledVector(e, Math.sin(s)).multiplyScalar(Math.cos(w)).addScaledVector(n, -Math.sin(w));
+        o.copy(z.copy(p).addScaledVector(n, -h)).addScaledVector(d, -0.06);
+        if (fAn(o) < 0) continue;
+        flach++;
+        felder.forEach((f, m) => f.weg(o, d, 0.16, true) === Infinity && offen[m].push(p.clone()));
+      }
+    }
+  }
+  ok(flach > 10000 && offen[0].length < 20, `Scheiben: An ${offen[0].length} von ${flach} Stellen sieht man flach unter der Leiste hindurch, etwa bei ${orte(offen[0])}`);
+  ok(offen[1].length > 3000, `Scheiben: Die Gegenprobe mit 4 mm tieferem Glas findet nur ${offen[1].length} Stellen`);
 
   // Gemeinsame Ecken haben dieselbe Normale, und nach Rempler auf allen Seiten liegen sie noch immer aufeinander
   const schluessel = (A, i) => [A.getX(i), A.getY(i), A.getZ(i)].map((x) => Math.round(x * 2e5)).join();
@@ -393,31 +446,85 @@ function kanten() {
   ok(weit < 0.0002, `Schaden: Blech und Teil gehen bis zu ${cm(weit)} auseinander, etwa bei ${stelle && ort(stelle)}`);
   schaden.update(0, 0, zustand(0));
   ok(P.array.every((x, i) => x === vorher[i]), 'Schaden: Nach der Reparatur ist das Blech nicht wieder wie neu');
-  console.log(`   Ritzen: ${K.length} Kanten, ${strahlen} Strahlen; ${paare.length} gemeinsame Ecken, mit Schaden bis ${cm(bewegt)} bewegt und höchstens ${(weit * 1000).toFixed(2)} mm auseinander`);
+  console.log(`   Ritzen: ${K.length} Kanten, ${strahlen} Strahlen; flach über die Scheiben ${offen[0].length} von ${flach} offen; ${paare.length} gemeinsame Ecken, mit Schaden bis ${cm(bewegt)} bewegt und höchstens ${(weit * 1000).toFixed(2)} mm auseinander`);
+}
+
+{
+  // Das Rad für sich, von außen gesehen, gerade und schräg: Zwischen Felgenhorn und Bett (48 und 30 Ecken) und neben der Nabe
+  // blitzte die Straße durch. Und weil der Wagen keinen Schatten empfängt, standen die Flanken der Speichen im dunklen
+  // Radkasten weiß in der Sonne: Was im Rad nach oben oder zur Seite zeigt, ist dunkel, nur der schmale Rand der Bremsscheibe nicht.
+  const rad = tesla.wheels[1].children[0];
+  const { position: P, color: F } = rad.geometry.attributes;
+  const nabe = new THREE.Mesh(rad.geometry);
+  const [o, d, n, h] = [new V(), new V(), new V(), new V()];
+  const durch = (m) => {
+    const f = new Feld().dazu(m);
+    let zahl = 0;
+    for (let w = 0; w < 120; w++) for (let r = 0.06; r < 0.236; r += r > 0.084 && r < 0.214 ? 0.01 : 0.0005) for (const s of [-0.35, 0, 0.35]) {
+      const [c, q] = [Math.cos(((w + 0.31) * Math.PI) / 60), Math.sin(((w + 0.31) * Math.PI) / 60)]; // nie genau auf einer Kante
+      d.set(-Math.cos(s), Math.sin(s) * c, Math.sin(s) * q);
+      o.set(0.1, r * c, r * q).addScaledVector(d, -0.1); // 1,7 cm hinter der Außenseite des Reifens beim Halbmesser r
+      if (f.weg(o, d, 0.4, true) === Infinity) zahl++;
+    }
+    return zahl;
+  };
+  const ganz = durch(nabe);
+  ok(!ganz, `Rad: An ${ganz} Stellen sieht man hindurch`);
+  let [flaeche, hell] = [0, 0];
+  dreiecke(nabe, ([a, b, c], [i]) => {
+    n.subVectors(b, a).cross(h.subVectors(c, a));
+    if (Math.max(...[a, b, c].map((p) => Math.hypot(p.y, p.z))) > 0.262 || Math.abs(n.x) > n.length() / 2) return;
+    flaeche += n.length() / 2;
+    if (F.getX(i) > 0.03) hell += n.length() / 2;
+  });
+  ok(flaeche > 0.2 && hell < 0.1 * flaeche, `Rad: ${Math.round((100 * hell) / flaeche)} % der Flächen, die im Rad nach oben oder zur Seite zeigen, sind hell`);
+  // Gegenprobe: ohne das Bett der Felge
+  const bett = nur(nabe, (_, i) => Math.abs(F.getX(i) - STOFF.hohl[0]) > 1e-6);
+  ok(P.count > 1000 && durch(bett) > 500, 'Rad: Die Gegenprobe ohne das Bett der Felge fällt nicht auf');
 }
 
 // --- 5. Nichts steht davor ----------------------------------------------------------------------------------------------
 {
   // Aus 24 Richtungen: Vor Blech, Glas und Rädern sieht man nichts vom Innenraum (beim Bau ragte die Rückbank in die
   // hinteren Radkästen und lag als heller Fleck über dem Reifen)
-  const innen = [];
-  root.getObjectByName('Innenraum').traverse((m) => m.isMesh && m.visible && innen.push([m.geometry.index ? m : { geometry: m.geometry.clone().setIndex([...Array(m.geometry.attributes.position.count).keys()]), matrixWorld: m.matrixWorld }, false]));
   const frei = (aussen, k, hoch) => {
-    const [a, b] = [bild(aussen, blick(k, hoch), 0.005), bild(innen, blick(k, hoch), 0.005)];
+    const [a, b] = [bild(aussen, blick(k, hoch), 0.005), bild(innen.map((m) => [m, false]), blick(k, hoch), 0.005)];
     return a.suche((n) => b.vorn[n] < a.vorn[n] - 0.002, b.vorn);
   };
   const davor = [0.06, 0.45, 1.1].flatMap((hoch) => [0, 1, 2, 3, 4, 5, 6, 7].flatMap((k) => frei(netze(glas), k, hoch)));
   ok(!davor.length, `Innenraum: An ${davor.length} Bildpunkten steht er vor Blech, Glas oder Rad, etwa bei ${orte(davor)}`);
   ok(frei(netze(glas).filter(([m]) => m !== teile), 2, 0.06).length > 100, 'Innenraum: Die Gegenprobe ohne Radkästen fällt nicht auf');
+  // Neben den Reifen steht nichts davon im Radkasten (dort lag der Boden als heller Strich). Wände, die nur nach innen zeigen,
+  // sieht man von dort nicht
+  const imRad = [];
+  const [n1, n2] = [new V(), new V()];
+  for (const m of innen) dreiecke(m, (v) => {
+    n1.subVectors(v[1], v[0]).cross(n2.subVectors(v[2], v[0])).normalize();
+    if (n1.x * Math.sign(v[0].x) < -0.7) return;
+    const N = Math.ceil(Math.max(v[0].distanceTo(v[1]), v[1].distanceTo(v[2]), v[2].distanceTo(v[0])) / 0.02);
+    for (let s = 0; s <= N; s++) for (let r = 0; r <= N - s; r++) {
+      const q = v[0].clone().multiplyScalar(1 - (s + r) / N).addScaledVector(v[1], s / N).addScaledVector(v[2], r / N);
+      if (Math.abs(q.x) > 0.62 && [TESLA.frontAxleZ, TESLA.rearAxleZ].some((z) => Math.hypot(q.z - z, q.y - TESLA.wheelR) < 0.36)) imRad.push(q);
+    }
+  });
+  ok(!imRad.length, `Innenraum: ${imRad.length} Punkte stehen in einem Radkasten, etwa bei ${orte(imRad)}`);
+
+  // Und er ist rundum zu. Das Blech zeigt nur nach außen: Durch die Scheiben sah man an den Dachholmen, der C-Säule, der B-Säule
+  // gegenüber und neben der Rückbank durch den Wagen auf die Straße, als helle Flecken. Also ohne Glas, mit allem, was drin ist;
+  // von dem, was näher steht als das Blech, zählen Rückseiten nicht
+  const durch = (I) => [0.06, 0.2, 0.45, 0.8].flatMap((hoch) => [0, 1, 2, 3, 4, 5, 6, 7].flatMap((k) => loecher([[lack, false], ...[teile, licht, ...damageHooks.mirrors, ...tesla.wheels.map((w) => w.children[0]), ...I].map((m) => [m, m.material.side === THREE.DoubleSide || null])], blick(k, hoch), 0.005).wo));
+  const hell = durch(innen);
+  ok(!hell.length, `Innenraum: An ${hell.length} Bildpunkten sieht man durch die Scheiben und ein Blech wieder hinaus, etwa bei ${orte(hell)}`);
+  // Gegenprobe: ohne die Verkleidung von Dachholmen und Säulen
+  const nackt = innen.map((m) => Object.assign(nur(m, (v) => v.y < 1.02 || Math.abs(v.x) < 0.5), { material: m.material }));
+  ok(durch(nackt).length > 5000, 'Innenraum: Die Gegenprobe ohne Verkleidung fällt nicht auf');
 
   const haut = new Feld().dazu(lack).dazu(teile).dazu(licht).dazu(fenster);
   const [p, n, o] = [new V(), new V(), new V()];
   let geprueft = 0;
   const draussen = [];
-  root.getObjectByName('Innenraum').traverse((m) => {
-    if (!m.isMesh || !m.visible) return;
-    const g = m.geometry.index ? m : { geometry: m.geometry.clone().setIndex([...Array(m.geometry.attributes.position.count).keys()]), matrixWorld: m.matrixWorld };
-    dreiecke(g, ([a, b, c]) => {
+  for (const m of innen) {
+    dreiecke(m, ([a, b, c]) => {
       if (Math.max(fAn(a), fAn(b), fAn(c)) < -0.05) return;
       const N = Math.max(1, Math.min(20, Math.ceil(Math.max(a.distanceTo(b), b.distanceTo(c), c.distanceTo(a)) / 0.015)));
       for (let s = 0; s <= N; s++) for (let r = 0; r <= N - s; r++) {
@@ -429,7 +536,7 @@ function kanten() {
         if (w < Infinity && w > 0.0503) draussen.push([w - 0.05, p.clone()]);
       }
     });
-  });
+  }
   ok(geprueft > 5000, `Innenraum: nur ${geprueft} Punkte dicht unter der Haut geprüft`);
   draussen.sort((a, b) => b[0] - a[0]);
   ok(!draussen.length, `Innenraum: ${draussen.length} Punkte liegen vor Blech oder Glas, am weitesten ${draussen.length && `${cm(draussen[0][0])} bei ${ort(draussen[0][1])}`}`);

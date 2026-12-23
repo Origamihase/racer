@@ -18,6 +18,8 @@
 // - Ansagen stimmen: Wer im Chat, in einer Durchsage oder im Sprachstudio etwas über den Moment behauptet (Autobahn,
 //   Funkloch, Tempo, Regen, Ziel, Gebote), trägt dafür ein Stichwort (game.js FACTS) und kommt nur, wenn es gilt;
 //   Funklöcher kommen nie mitten in einer Szene, die linke Spur endet an der Ausfahrt.
+// - Neue im Chat: Wer neu ist, stellt sich selbst vor, das Sprachstudio begrüßt nur, wer sich so gemeldet hat, und ein
+//   anderer Zuschauer heißt ihn willkommen.
 // - Running Gags: mindestens 40 neue Chat-Zeilen aus den stärksten Memes des Streams, jede mit ihrem Anlass (Stichwort
 //   oder Ereignis), nichts aus der Sperrliste der Recherche.
 // - Handy hochkant: Wo der Mittelbildschirm rechts aus dem Bild ragt, steht seine Akku-Karte als kleine Kopie oben in
@@ -1204,6 +1206,47 @@ function folgenMitschreiben(game, log, seed, episodes) {
   ok(g.understeerSaid === -99 && g.reverseSaid === -99 && g.reverseChat === -99, 'Game.start: Sperrzeiten der Ansagen aus dem vorigen Stream bleiben');
   const S = g.studio;
   ok(S.voices === 0 && S.last === -99 && S.until === 0 && S.mark === 500 && !S.extra && S.due >= 26 && S.due <= 34 && S.greetIn >= 100 && S.greetIn <= 170 && !('studio' in g.T), 'Game.start: Das Sprachstudio behält den vorigen Stream');
+}
+
+// --- Neue im Chat ----------------------------------------------------------------------------------------------------
+// (Code-Audit 11 R66-A11, 23.12.2026, beim Mitlesen eines Streams an Heiligabend gefunden: „Willkommen! Dein Vater kennt
+// Adam bestimmt auch 😂“ schrieb der Neue selbst, und gleich danach sagte das Sprachstudio, gerade er sei neu im Chat)
+{
+  const { newViewer, willkommen } = DATA.CHAT;
+  // so klingt, wer einen anderen begrüßt: „Willkommen“, „Neu hier?“ – oder er zitiert Adam, den der Neue nicht kennt
+  const begruesst = (l) => /willkommen|„[^“]{25,}“|^neu(?: hier)?[^!.?]*\?|^erstes mal\?|neue partypeople/i.test(untag(l));
+  const fremd = newViewer.filter(begruesst);
+  ok(!fremd.length, `Neue im Chat: ${fremd.length} Zeilen begrüßen jemanden, statt sich vorzustellen: ${fremd.slice(0, 3).join(' · ')}`);
+  const anteil = willkommen.filter(begruesst).length / willkommen.length;
+  ok(anteil > 0.8, `Neue im Chat: Nur ${Math.round(anteil * 100)} % der Begrüßungen klingen wie eine, sieht die Prüfung sie noch?`);
+  ok(newViewer.length >= 20 && willkommen.length >= 40, `Neue im Chat: ${newViewer.length} Vorstellungen, ${willkommen.length} Begrüßungen`);
+  // (eine Vorlage als Muster: Der erste Platzhalter ist die Gruppe 1, Stadt oder Name)
+  const muster = (l) => new RegExp('^' + untag(l).replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{\w+\}/, '(.+)').replace(/\{\w+\}/g, '\\1') + '$');
+  const passt = (liste, text) => liste.map((m) => m.exec(text)).find(Boolean);
+  const [neu, zurueck, gruss] = [newViewer, willkommen, DATA.STUDIO.greet].map((x) => x.map(muster));
+  let vorgestellt = 0;
+  let begruesstVomStudio = 0;
+  for (const seed of [1, 2]) {
+    const S = makeStream({ seed, driver: DRIVERS.mittel });
+    S.step(30 * 60);
+    const { chat, say } = S.log;
+    const gemeldet = chat.filter((c) => passt(neu, c.text));
+    vorgestellt += gemeldet.length;
+    for (const c of gemeldet) {
+      if (c.t > S.game.t - 10) continue;
+      const a = chat.find((x) => x.t > c.t && x.t <= c.t + 8 && passt(zurueck, x.text));
+      ok(a && a.name !== c.name, `Saat ${seed}, ${c.t.toFixed(0)} s: „${c.text}“ (${c.name}), ${a ? `${a.name} antwortet: „${a.text}“` : 'niemand antwortet'}`);
+    }
+    for (const s of say) {
+      const m = s.voice === 'sprachstudio' && passt(gruss, s.text);
+      if (!m) continue;
+      begruesstVomStudio++;
+      // (gesprochen steht für „_“ im Namen eine Lücke, studio.js said)
+      ok(gemeldet.some((c) => c.name.replace(/_/g, ' ') === m[1] && c.t <= s.t && s.t - c.t <= 60), `Saat ${seed}, ${s.t.toFixed(0)} s: Das Sprachstudio begrüßt ${m[1]}, vorgestellt hat sich so niemand`);
+    }
+  }
+  ok(vorgestellt >= 10 && begruesstVomStudio >= 4, `Neue im Chat: ${vorgestellt} stellten sich vor, ${begruesstVomStudio} begrüßte das Sprachstudio – prüft der Abschnitt noch?`);
+  console.log(`  Neue im Chat: ${vorgestellt} in 60 Minuten stellen sich vor, einer antwortet jedem, ${begruesstVomStudio} begrüßt das Sprachstudio (${newViewer.length} Vorstellungen, ${willkommen.length} Begrüßungen)`);
 }
 
 // --- Schnittstelle des Sprachstudios ---------------------------------------------------------------------------------

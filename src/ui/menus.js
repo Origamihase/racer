@@ -7,7 +7,7 @@ import { SHOP, UPGRADE_LIMITS, ABSPANN_CREW, ABSPANN_REISE, CREW_LINES, SEIT_201
 import { fmtNum, fmtCent, fmtEuro, fmtSpan, fmtKonto, kontoMinus } from '../util.js';
 import { fmtOdo } from '../map/navroute.js';
 import { vorOrt } from '../ortsform.js';
-import { renderDriveSettings, driveSettings } from './drive-settings.js';
+import { renderDriveSettings, driveSettings, nenne } from './drive-settings.js';
 import { MapScreen, visitLine } from './mapscreen.js';
 import { renderAlbum } from './album.js';
 import { drawRouteMap } from './routemap.js';
@@ -1196,6 +1196,7 @@ export class Menus {
         // reicht das Guthaben nicht, steht da, wie viel noch fehlt; im Minus nur der Preis mit dem Schloss
         const label = ok ? 'Kaufen · ' + fmtEuro(price) : locked ? '🔒 Gesperrt · ' + fmtEuro(price) : fmtEuro(price) + ' · fehlt noch ' + fmtCent(price - d.wallet);
         const b = button(c, label, 'buy', ok ? 'buy' : 'buy poor');
+        nenne(b, it.name);
         b.dataset.id = it.id;
         if (!ok) b.disabled = true;
       } else el('div', 'maxed-tag', c, it.sammel ? SAMMLUNG_TEXT.owned : 'Ausgebaut ✔');
@@ -1261,6 +1262,7 @@ export class Menus {
       const b = button(r, on ? 'An' : 'Aus', 'toggle', on ? 'on' : 'off');
       b.dataset.key = key;
       b.dataset.on = on ? '1' : '0';
+      nenne(b, label);
     };
     toggle('sound', 'Geräusche', d.sound);
     toggle('speech', 'Sprachausgabe (OMI, Sprachstudio, Durchsagen)', d.speech);
@@ -1279,6 +1281,7 @@ export class Menus {
       // (der Schlüssel, wie am Regler der Lenkempfindlichkeit: refresh – nach M, C oder R – wählt ihn danach wieder;
       // ohne ihn war der Fokus nach dem Neuzeichnen fort, Audit 11 R9-I4)
       range.dataset.key = key;
+      nenne(range, label);
       range.addEventListener('input', () => this.h.setting(key, parseFloat(range.value)));
     };
     slider('volume', 'Lautstärke (gesamt)', d.volume);
@@ -1294,6 +1297,8 @@ export class Menus {
     for (const [v, label] of [['auto', 'Automatisch'], ['hoch', 'Hoch'], ['mittel', 'Mittel'], ['niedrig', 'Niedrig']]) {
       const b = button(qs, label, 'quality', d.quality === v ? 'on' : 'off');
       b.dataset.value = v;
+      b.setAttribute('aria-pressed', String(d.quality === v));
+      nenne(b, 'Grafik');
     }
     if (!d.speechSupported) el('p', 'note', card, 'Hinweis: Dieser Browser hat keine deutsche Sprachausgabe – OMI und das Sprachstudio sprechen dann nur per Untertitel.');
     // Lenkung, Fahrhilfen, Tempomat, Touch und Vibration (src/ui/drive-settings.js)

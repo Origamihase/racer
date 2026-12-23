@@ -264,6 +264,19 @@ function policeDecals() {
   return policeDecal;
 }
 
+/**
+ * Ein winziges Dreieck mit der Folie der Streifenwagen zum Übersetzen beim Laden (main/aufwaermen.js): Kein anderes
+ * Material der Welt ist durchscheinend, mit Bild und nur von vorn zu sehen, sein Programm entstand darum erst mit dem
+ * ersten Streifenwagen im Bild, und das Bild stockte (Code-Audit 11 R65-A6, 23.12.2026). In ohneWurf aufrufen.
+ */
+export function polizeiMuster() {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0.01, 0, 0, 0, 0, 0.01], 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 0, 0, 0, 0], 2));
+  return new THREE.Mesh(g, policeDecals().mat);
+}
+
 // ---------------------------------------------------------------------------
 // Sattelzug
 /**

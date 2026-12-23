@@ -360,7 +360,7 @@ function gruppen(b, pass) {
       const y = 0.9 + i * 0.26;
       F.box(x, 0.2, -0.63, 0.29, y - 0.2, 1.4, SAND);
       if (i % 3 === 1) figureAt(b, x, y, -0.22, -k * 0.31, 0.59);
-      if (!b.lod) F.ball(x, y + 0.04, -0.04, 0.053, CITY.leaf);
+      if (!b.lod) F.ball(x, y + 0.04, -0.04, 0.053, CITY.leaf, { laub: false }); // die Erbsen
     }
     sockel(b, 0, -0.65, 2.51, 0.41);
     figur(b, 'marktfrau', 0, 2.51, -0.65, 0, 1.22, 'stein');

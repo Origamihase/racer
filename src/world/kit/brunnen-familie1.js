@@ -3,6 +3,7 @@
 // Aus fountains.js gelöst; dieselben Regeln wie dort (Kopf von fountains.js).
 import { PAL, CITY, mix, rng } from './citycore.js';
 import { tub, moss, pigeon, duck, blossom, bench, BLOOM } from './parts.js';
+import { seerose } from './blumen.js';
 import { figur, kreis } from './brunnen-bauteile.js';
 import { placeFigure } from './brunnenfiguren.js';
 import { DRINK_V, POND_V, JETS_V, variantName } from './nebenbrunnen.js';
@@ -547,7 +548,7 @@ function pondFountain(b, v) {
     if (v.lilies) pads.push([-3.1, 0.6, 0.26, 1], [-2.9, -0.2, 0.22, 0], [3.4, 0.2, 0.25, 1], [3.6, -0.5, 0.2, 1], [-1.2, -1.95, 0.24, 1], [0.4, -2.05, 0.22, 0]);
     for (const [x, z, r, f] of pads) {
       F.disc(x, wy + 0.015, z, r, 0x4f9a52, { up: true, seg: 12 });
-      if (f) blossom(b, x + 0.05, wy + 0.07, z, 0.09, v.lilies ? [0xf4a6c0, 0xffffff, 0xf7d36a][Math.round(x * 3 + 9) % 3] : 0xf4a6c0);
+      if (f) seerose(b, x + 0.05, wy + 0.02, z, 0.13, v.lilies ? [0xf4a6c0, 0xffffff, 0xf7d36a][Math.round(x * 3 + 9) % 3] : 0xf4a6c0);
     }
     if (v.fauna === 'schwaene') {
       swan(b, 1.7, wy, 0.9, 2.4);

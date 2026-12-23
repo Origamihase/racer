@@ -1,5 +1,6 @@
 // Kleine Motive der in plan/BRUNNEN.md dokumentierten Ortsbrunnen. Blickrichtung +z.
 import { CITY, PAL } from './citycore.js';
+import { krone } from './blumen.js';
 
 const { gold, ink, wood, leaf } = CITY;
 const { steel, darkMetal, stone } = PAL;
@@ -128,15 +129,17 @@ export const MOTIVE = {
     for (let i = 0; i < 12; i++) b.xf([0, 2.1, 0.098], [0, 0, i * Math.PI / 6], 1, () => F.box(0, 0.34, 0, 0.024, 0.081, 0.023, ink));
     for (const x of [-0.21, 0.28]) F.rod([0, 2.1, 0.12], [x, 2.27, 0.12], 0.028, ink);
   }),
-  esche: motiv('Esche', 2.77, ({ F }) => {
-    F.cyl(0, 0, 0, 0.18, 0.09, 2.01, wood);
+  esche: motiv('Esche', 2.77, (b) => {
+    b.F.cyl(0, 0, 0, 0.18, 0.09, 2.01, wood);
+    const ballen = [];
     for (let i = 0; i < 7; i++) {
       const x = 0.65 * Math.cos(i * 2.4);
       const z = 0.53 * Math.sin(i * 2.4);
       const y = 1.42 + i * 0.144;
-      F.rod([0, y - 0.61, 0], [x, y, z], 0.08, wood);
-      F.ball(x, y, z, 0.52, leaf, { ws: 8, hs: 5 });
+      b.F.rod([0, y - 0.61, 0], [x, y, z], 0.08, wood);
+      ballen.push([x, y, z, 0.52]);
     }
+    krone(b, ballen);
   }),
   blatt: motiv('Blattschale', 0.23, ({ F }) => F.lathe(0, 0, 0, [[0, 0], [0.43, 0.06], [0.57, 0.23], [0.51, 0.23], [0.38, 0.12]], leaf, { sz: 1.45 })),
   heide: motiv('Heidekraut', 1.27, ({ F }) => {

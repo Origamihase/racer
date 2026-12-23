@@ -3,6 +3,7 @@
 // hinten, damit die Silhouette auch bei der schrägen Anfahrt lesbar bleibt.
 import { PAL as P } from './palette.js';
 import { arch, archWin, clock, dome, onion } from './haus-bau.js';
+import { spruce } from './parts.js';
 import { landmark } from './wahrzeichen-liste.js';
 
 export function teil(w, d, h, bau) {
@@ -215,17 +216,19 @@ export function baum(art, h) {
   const w = art === 'tanne' ? 5 : 7;
   return teil(w, 9, h, b => {
     const { F } = b;
-    F.cyl(0, 0, -4, 0.45, 0.22, h * 0.8, P.trunk);
     if (art === 'tanne') {
-      for (let j = 0; j < 3; j++) F.cyl(0, h * (0.18 + j * 0.19), -4, 2.7 - j * 0.55, 0.06, h * 0.44, P.conifer[j % 2], { bottom: true, seg: 8 });
-    } else if (art === 'palme') {
+      spruce(b, 0, 0, -4, 2.6, h);
+      return;
+    }
+    F.cyl(0, 0, -4, 0.45, 0.22, h * 0.8, P.trunk);
+    if (art === 'palme') {
       for (let i = 0; i < 8; i++) b.at(0, h * 0.79, -4, i * Math.PI / 4, () => {
         F.extrude([[0, -0.34], [2, 0.4], [3.8, -0.7], [2.4, 0.9], [1.5, 1.12], [0, 0.28]], -0.36, 0.36, P.crown[i % 4]);
       });
     } else {
       const col = art === 'kirsch' ? P.blossom[0] : art === 'obst' ? P.blossom[2] : P.crown[1];
-      F.ball(0, h * 0.68, -4, 3.25, col, { sy: h * 0.1, ws: 9, hs: 5 });
-      if (!b.lod) for (const x of [-1.6, 1.6]) F.ball(x, h * 0.58, -2.95, 1.85, col, { ws: 7, hs: 4 });
+      F.ball(0, h * 0.68, -4, 3.25, col, { sy: h * 0.1, ws: 9, hs: 5, laub: true });
+      if (!b.lod) for (const x of [-1.6, 1.6]) F.ball(x, h * 0.58, -2.95, 1.85, col, { ws: 7, hs: 4, laub: true });
     }
   });
 }

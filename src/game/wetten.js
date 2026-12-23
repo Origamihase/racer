@@ -21,15 +21,33 @@ import { scratchMarks } from './parts/ziel.js';
 export const WETTE = { first: [80, 140], gap: [150, 260], offer: 12, stamm: 0.35, retry: 15, early: 120 };
 
 /**
- * Die Wetten. ok(g): passt sie gerade; make(g, rnd): Ziel, Frist (Sekunden, Infinity: keine; mit uhr in Sekunden der
- * Uhr des Spiels, Wetten.now), Einsatz und die Zahlen für den Text; done/lost(g, w): gewonnen, verloren (sonst läuft sie
- * weiter, bis die Frist um ist); halt(g): ruht gerade (wie in einer Folge: Die Frist steht); show(g, w): Stand für die
- * Zeile in der Jobliste (0..1).
+ * Hat der Wagen noch so viele Meter freie Autobahn vor sich? Keine Baustelle (einspurig hinter allen anderen her), und der
+ * Weg des Navis fährt vorher nicht ab, auch nicht an einem Kreuz; ohne Ziel zählt nur das Ende der Autobahn. (Code-Audit
+ * 11 R66-A13, 23.12.2026: Jedes fünfte Angebot „2× haarscharf in 60 Sekunden“ und „In 40 Sekunden auf 200 km/h“ kam in
+ * den letzten 30 Sekunden vor der Ausfahrt. Danach gibt es niemanden zu überholen und ein Tempolimit: nicht zu gewinnen)
+ */
+function freieAutobahn(g, meter) {
+  const tr = g.world.trip();
+  if (tr.section.kind !== 'ab' || g.bau.active) return false;
+  const G = tr.guidance();
+  if (G.type === 'follow') return true;
+  if (G.type !== 'none') return G.dist > meter;
+  const x = tr.nextExit();
+  return !x || x.kind !== 'ende' || x.dist > meter;
+}
+
+/**
+ * Die Wetten. ok(g): passt sie gerade, auch zum Weg, der noch kommt; secs: ihre Frist, wo sie fest ist (oder zur Wahl
+ * steht); make(g, rnd): Ziel, Frist (Sekunden, Infinity: keine; mit uhr in Sekunden der Uhr des Spiels, Wetten.now),
+ * Einsatz und die Zahlen für den Text; done/lost(g, w): gewonnen, verloren (sonst läuft sie weiter, bis die Frist um
+ * ist); halt(g): ruht gerade (wie in einer Folge: Die Frist steht); show(g, w): Stand für die Zeile in der Jobliste
+ * (0..1).
  */
 export const WETTEN = {
   haarscharf: {
-    ok: (g) => g.world.trip().section.kind === 'ab' && g.player.kmh > 90,
-    make: (g, rnd) => ({ k: 2, secs: 60, stake: 5 + 5 * Math.floor(rnd() * 2), base: g.stats.nearMisses }),
+    ok: (g) => g.player.kmh > 90 && freieAutobahn(g, (g.player.kmh / 3.6) * (WETTE.offer + WETTEN.haarscharf.secs)),
+    secs: 60,
+    make: (g, rnd) => ({ k: 2, secs: WETTEN.haarscharf.secs, stake: 5 + 5 * Math.floor(rnd() * 2), base: g.stats.nearMisses }),
     count: (g, w) => g.stats.nearMisses - w.base,
     done: (g, w) => WETTEN.haarscharf.count(g, w) >= w.k,
     show: (g, w) => WETTEN.haarscharf.count(g, w) / w.k,
@@ -46,10 +64,15 @@ export const WETTEN = {
     show: (g, w) => (g.t - w.t0) / w.secs,
   },
   tempo: {
-    // nur ohne Tempolimit, und nur wenn bis zur Marke noch Luft ist
-    ok: (g) => g.world.trip().section.kind === 'ab' && g.player.limits.vmax === Infinity && WETTEN.tempo.mark(g) - g.player.kmh > 35,
+    // nur ohne Tempolimit, und nur wenn bis zur Marke noch Luft ist und die Autobahn dafür reicht
+    ok: (g) => {
+      const mark = WETTEN.tempo.mark(g);
+      const kmh = g.player.kmh;
+      return g.player.limits.vmax === Infinity && mark - kmh > 35 && freieAutobahn(g, (kmh * WETTE.offer + mark * WETTEN.tempo.secs[1]) / 3.6);
+    },
     mark: (g) => Math.min(220, Math.floor((g.player.vmax * 3.6 - 8) / 10) * 10),
-    make: (g, rnd) => ({ kmh: WETTEN.tempo.mark(g), secs: 30 + 10 * Math.floor(rnd() * 2), stake: 5 }),
+    secs: [30, 40],
+    make: (g, rnd) => ({ kmh: WETTEN.tempo.mark(g), secs: WETTEN.tempo.secs[Math.floor(rnd() * 2)], stake: 5 }),
     done: (g, w) => g.player.kmh >= w.kmh - 0.5,
     show: (g, w) => g.player.kmh / w.kmh,
   },
@@ -108,6 +131,7 @@ export class Wetten {
   reset(seed) {
     this.rnd = folge(seed >>> 0);
     this.offer = null; // { kind, name, text, stake, until, note }
+    this.zuletzt = null; // die Art des letzten Angebots
     this.bet = null; // die laufende Wette
     // (die zuletzt gezeigte Zeile: Sonst stand nach einem Neustart die Wette des alten Streams noch da – stream-leck-test)
     this.shown = null;
@@ -162,7 +186,10 @@ export class Wetten {
       this.next = g.t + WETTE.retry;
       return;
     }
-    const kind = this.pick(kinds);
+    // (passt noch eine andere, kommt nicht dieselbe Art wie zuletzt: Ohne Kratzer fahren kann er fast überall)
+    const andere = kinds.filter((k) => k !== this.zuletzt);
+    const kind = this.pick(andere.length ? andere : kinds);
+    this.zuletzt = kind;
     const w = WETTEN[kind].make(g, this.rnd);
     const here = g.stamm.here;
     const name = here.length && this.rnd() < WETTE.stamm ? this.pick(here).name : viewerNameAt(this.n++);

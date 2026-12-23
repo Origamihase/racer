@@ -47,7 +47,7 @@ import { SYNC_CODE, syncCode, syncAntwort } from './synccode.js';
 import { waehleJobs, FIVE_JOBS } from './fivejobs.js';
 import { StreamPart, LAGE_SHARE, QUOTE_DT, TROEDEL, untag } from './parts/stream.js';
 import { SpezialPart } from './parts/spezial.js';
-import { aussenTemp, regenKuehlt, tempAm, SOMMER_TEMP } from './zustand.js';
+import { aussenTemp, imRegen, tempAm, SOMMER_TEMP } from './zustand.js';
 import { reportError, rufe } from '../ui/errorbox.js';
 import { hinweisTaste } from '../ui/controls.js';
 // (Konstanten der Teile, wie bisher auch über game.js erreichbar)
@@ -305,6 +305,7 @@ export class Game {
     this.tvLastBesonderes = null;
     this.tvSeen = [];
     this.tvChatSeen = [];
+    this.megafonSeen = []; // die Wünsche fürs Megafon, die der Chat zuletzt gekauft hat (ereignisse.js liveAktion)
     // das Autoradio: Jede Fahrt beginnt mit ihm aus (main.js startRun), und wann der Chat zuletzt darauf reagiert hat
     // (onRadio, Spielzeit). (Audit 8, Befund S2, 16.12.2026: radioT überlebte Game.start, der Chat schwieg im nächsten
     // Stream so lange zu jedem Senderwechsel, wie der vorige gedauert hatte)
@@ -415,6 +416,7 @@ export class Game {
     this.voiceUntil = 0;
     this.dsHold = 0; // bis dahin hält eine Durchsage außer der Reihe die Lücke vor dem Sprachstudio frei (extraDurchsage)
     this.sammel = null;
+    this.sammelAlt = null; // die zuletzt gestartete Sammelaktion: Die nächste ist eine andere
     this.duel = null;
     this.fern = null; // das Fernziel dieses Streams, solange es angesteuert wird (ziel.js fernziel)
     // Zwischenstopp (zwischenstopp.js): die laufende Abstimmung, der gewählte Brunnen, und in welcher Etappe zuletzt
@@ -1693,13 +1695,13 @@ export class Game {
 
   /**
    * Die Außentemperatur, die das Cockpit zeigt (°C): die des Streams (zustand.js aussenTemp) dort, wo der Wagen gerade
-   * fährt (tempAm: im Süden ist auch der Winter mild), im Regen kühler (im Winter weniger).
+   * fährt (tempAm: im Süden ist auch der Winter mild), im Regen kühler (imRegen: im Winter weniger und nie unter null).
    */
   aussenHier() {
     const basis = this.aussen ?? SOMMER_TEMP;
     const ort = basis < SOMMER_TEMP ? this.world.trip().position?.() : null;
     const temp = ort ? tempAm(basis, ort.lat, ort.lon) : basis;
-    return Math.round(temp - regenKuehlt(temp, this.weather.level));
+    return Math.round(imRegen(temp, this.weather.level));
   }
 
   /** Mittelbildschirm und Pausenkarte folgen derselben Uhr und demselben Wetter. */

@@ -51,6 +51,10 @@ Nachbearbeitung, keine zusätzlichen Lichter.
   der Karosserie und hebt es gemeinsam ab; damit es in der Ferne nicht flimmert, rückt es der Vertex-Shader über das
   Attribut `lage` ein paar Tiefenstufen zum Auge. Derselbe Shader dreht die Räder. Wer ein Teil ergänzt, setzt es dort
   ein und nicht als eigenes Netz. `autobau-test`, `fernverkehr-test` und `nachtlicht-test` prüfen das.
+- Auch was im Ort steht, kommt aus diesem Bauplan: die geparkten Autos, die Lkw in den Wartespuren der Terminals und die
+  Autos auf dem Autozug (`parkNetze` und `parkLkwNetze` in `autobau.js`, `stehendesAuto` in `kit/street.js`), ohne Leute
+  und mit Lichtern aus. Tiefenstufen gibt es dort nicht, jede Lage liegt mindestens einen Millimeter vor der nächsten.
+  Leuchten, Griffe und Fugen (`n.klein` in `blech.js`) werfen keinen Schatten.
 - Am Rand der Straßen wachsen Grasbüschel und Wiesenblumen (`src/world/gras.js`): kleine dicht an der Kante des Asphalts,
   Horste am Rand des gemähten Streifens, lockerer in der Wiese dahinter und um die Füße der Bäume. Sie stehen in Flecken,
   nicht als Teppich, und jeder Fleck blüht in einer Farbe. Ein Halm nimmt am Fuß die Farbe der Wiese unter ihm und wird
@@ -59,6 +63,16 @@ Nachbearbeitung, keine zusätzlichen Lichter.
   wären sie nur ein paar Bildpunkte hoch und flimmerten. Gepflanzt wird nur rund um den Wagen, in Beeten von 12,5 m,
   höchstens eins je Bild (`src/world/xxl/saum.js`). Wer etwas Neues an den Rand stellt, hält den Platz frei wie für Bäume
   (`keepOut`, `blocked`), dann wächst dort auch kein Gras. `gras-test` prüft das.
+- Blumen und Büsche im Ort (`src/world/kit/blumen.js`): Eine Blüte hat fünf runde Blätter um eine Mitte in einer anderen
+  Farbe (`Part.bluete`) und sitzt auf einem Kissen aus Laub, nie frei in der Luft (`strauss`, `blossom`, `tub`,
+  `flowerBed`). Eine Kugel in einer Farbe des Laubs (`CITY.leaf`, `CITY.leafDark`, `PAL.crown`) ist von selbst ein Busch:
+  kleine Büschel statt einer glatten Fläche, oben heller als unten, mit der Struktur der Baumkronen. Obst bleibt rund. Ein
+  hoher Busch oder ein Baum an einem Brunnen steht zu nah an der Kamera für einen Ballen allein: Ihn baut `krone`, jeder
+  Ballen trägt dort kleinere Büschel. In Blumenkästen und auf Balkonen hängt Laub über den Rand (`bewuchs`); dort reicht je
+  Blüte ein gezackter Kranz aus zehn Dreiecken, denn davon stehen Hunderte im Bild. Was neben einem Brunnen steht, ohne zu
+  ihm zu gehören, steht in `b.beiwerk(…)`, sonst hält Herr Schönnbrun ihn für schief. `blumen-test` prüft das.
+- Blätter haben nur Pflanzen. `b.organisch(fn)` baut Standbilder und alles andere Runde, `b.organisch(fn, true)` Pflanzen,
+  mit `FIGUR` Menschen und Tiere (`src/curve.js`). Ohne diesen Unterschied bekam grüne Bronze die Struktur einer Hecke.
 - Die Hügel am Horizont haben Hänge statt eines Farbverlaufs (`src/world/hang.js`): Wald aus einzelnen Bäumen, Wiesen und
   Felder mit Hecken und Wegen, hier und da ein Hof, im Hochgebirge darüber Fels und Schnee. Das malt der Shader der drei
   Ketten ohne zusätzlichen Zeichenaufruf, mit einer kleinen Karte (256 KB) für die weichen Verläufe. Wie viel Wald ein Hang trägt und wo der Fels beginnt, sagen die

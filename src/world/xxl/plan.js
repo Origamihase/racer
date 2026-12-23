@@ -556,7 +556,7 @@ function capOver(sections, s, out) {
  * - Halt am Navi-Ziel: stop = {s} (Arrival.stop), dann fällt vmax bis dorthin auf 0 – wieder nur für lawful. Das
  *   Strompedal des Spielers kennt weder Tempolimit noch Halt: Er darf überall zu schnell fahren und hält selbst an.
  * - slack: die Grenzen wandern mit der Strecke (Verengung, Brunneninsel) und schieben den quer ruhenden Wagen nur mit
- *   (slackR: rechts so viel mehr, vor der Parklücke am Weihnachtsmarkt).
+ *   (slackR: rechts so viel mehr, neben der Parklücke am Weihnachtsmarkt).
  */
 export function limitsFor(trip, out, stop = null) {
   const P = trip.profile();
@@ -586,6 +586,10 @@ export function limitsFor(trip, out, stop = null) {
   if (P.kind === 'stadt') {
     out.left = squareXmin(squareOf(P.sec), s, out.left);
     // Nur der Fahrplan der Marktszene führt in die Lücke. Sie ist keine zusätzliche Fahrspur.
+    // Wer selbst nach rechts lenkt, bleibt in der Spur. An der offenen Seite der
+    // Bucht steht aber kein Bordstein, an dem er sich den Lack zerkratzen könnte.
+    const b = buchtOf(P.sec);
+    if (b && s >= b.s0 && s <= b.s1) out.slackR = Infinity;
   }
   out.closing = P.closing;
   return out;

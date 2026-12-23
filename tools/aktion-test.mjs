@@ -9,6 +9,7 @@ import { POST_ZONE, buchtOf, squareOf, limitsFor } from '../src/world/xxl/plan.j
 import { AUTOMAT, automatOf } from '../src/world/xxl/kaugummi.js';
 import { MARKT } from '../src/world/xxl/marktbucht.js';
 import { PROFILES } from '../src/game/trip.js';
+import { Player } from '../src/game/player.js';
 import { ACTIONS, PAD_BUTTONS } from '../src/input.js';
 import { hinweisTaste } from '../src/ui/controls.js';
 import { AKTIONEN, TOUCH_BUTTONS } from '../src/ui/touch.js';
@@ -42,6 +43,22 @@ for (const p of places) {
     for (trip.s = b.s0 - 20; trip.s <= b.s1 + 1; trip.s += 0.2) {
       limitsFor(trip, lim);
       assert(!lim.extraLane && lim.right === PROFILES.stadt.xmax, p.name);
+    }
+    // Nach rechts lenken hält den Wagen in der Spur. Nur am echten Bordstein
+    // vor und hinter der offenen Lücke darf es dabei eine Schramme geben.
+    for (const s of [b.s0 - 20, b.s0 + 1, b.s1 + 1]) {
+      const wagen = new Player();
+      Object.assign(wagen, { s, x: 9, speed: 20 / 3.6 });
+      let schramme = false;
+      for (let i = 0; i < 120; i++) {
+        trip.s = wagen.s;
+        trip.x = wagen.x;
+        wagen.setLimits(limitsFor(trip, lim));
+        wagen.update(1 / 60, { steer: 1, throttle: 0, brake: 0 }, { wet: 0, grade: 0, kappa: 0 });
+        assert(wagen.x <= PROFILES.stadt.xmax, p.name);
+        schramme ||= wagen.events.some((e) => e.type === 'rail');
+      }
+      assert.equal(schramme, s < b.s0 || s > b.s1, p.name + ' am Bordstein bei ' + (s - b.s0) + ' m');
     }
   }
   if (a) {
@@ -109,4 +126,5 @@ g.kaugummi.on = true;
 assert.equal(aktion(g), 'kaugummi');
 ausfuehren(g, { aktion: 'kaugummi', kaugummi: true });
 assert.deepEqual(log.splice(0), ['kaugummi']);
+g.kaugummi.on = false;
 console.log(`${places.length} Orte, ${maerkte} Weihnachtsmärkte, ${automaten} Automaten, keine doppelten Aktionen`);

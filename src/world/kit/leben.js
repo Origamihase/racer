@@ -27,6 +27,7 @@ export const LEBEN = {
   jedes: 18, // bis hier (m) bewegt sich auch die volle Form in jedem Bild
   neben: 0.42, // Kosinus zur Blickrichtung: darunter ist jemand neben dem Bild (65°, das Bild ist auch breit nicht weiter)
   traege: 6, // so oft je Sekunde bewegt sich, wer neben dem Bild steht
+  ruhig: 34, // ab hier (m) bewegt sich halb so oft, wer nur steht oder sitzt
   // ohne Rückspiegel zählt hinter dem Auge nur, wessen Schatten noch ins Bild fallen kann (m)
   schatten: 14,
   flecken: 120, // so weit voraus liegen Bodenflecken
@@ -46,7 +47,7 @@ export const NETZE = [
   { name: 'Menschen fern', lod: 3, bis: 120, bleibt: 1.04, takt: 10, ecken: 24, liste: 78, kacheln: 1200 },
   { name: 'Menschen ganz fern', lod: 3, bis: 300, bleibt: 1, takt: 6, ecken: 24, liste: 78, kacheln: 2000, ohneSchatten: true },
   { name: 'Menschen dahinter', lod: 1, bis: 34, bleibt: 1.06, takt: 15, ecken: 32, liste: 126, kacheln: 400, hinten: true },
-  { name: 'Menschen weit dahinter', lod: 3, bis: 110, bleibt: 1, takt: 10, ecken: 24, liste: 78, kacheln: 1000, hinten: true, ohneSchatten: true },
+  { name: 'Menschen weit dahinter', lod: 3, bis: 110, bleibt: 1, takt: 6, ecken: 24, liste: 78, kacheln: 1000, hinten: true, ohneSchatten: true },
 ];
 const VORN = NETZE.findIndex((T) => T.hinten);
 
@@ -98,7 +99,8 @@ export function darsteller(items, mehr, infoOf, { ort = '', fans = [], grad = 17
     schilder.set(w, it);
   }
   for (const f of fans) {
-    const w = { ...f, tut: TUT[f.pose] };
+    const { pose, ...w } = f;
+    w.tut = TUT[pose];
     leute.push(w);
     schilder.set(w, f);
   }
@@ -142,7 +144,7 @@ function gespraeche(ws) {
   const w0 = (p) => !!p.bahn;
   for (const [key, g] of gruppen) {
     if (g.length > 1) rede(g, hashKey(key));
-    else delete g[0].mit;
+    else g[0].mit = undefined;
   }
   const frei = ws.filter((w) => !w.mit && !w.schaut && !w.hoert && !w.bahn && !w.weg && (w.tut === 'steht' || w.tut === 'trinkt') && !/^(polizei|markt|adventwirt|gassi|musik|radler)$/.test(w.art));
   frei.sort((a, b) => a.u - b.u);
@@ -587,7 +589,7 @@ export function besetze(w, grad = 17, o = null, schrank = null) {
       if (look.unten !== 'shorts') look.unten = 'hose';
       for (const q of ['rockLang', 'eng']) delete look[q];
     }
-    fig = { look, K: koerper(look), farben: fachFarben(look.farben), netze: [] };
+    fig = { look, K: koerper(look), farben: fachFarben(look.farben), netze: [null, null, null, null] };
     schrank?.set(key, fig);
   }
   const { look, K } = fig;
@@ -658,6 +660,22 @@ function huellen(g) {
   return g;
 }
 
+/**
+ * Alle Felder eines Darstellers. Jeder hat sie alle, in dieser Reihenfolge: So findet der Browser sie beim Rechnen ohne Suche
+ * (mit 29 verschiedenen Sorten Darstellern in einem Ort dauerte jedes Bild ein Fünftel länger). undefined: hat nicht jeder.
+ */
+const DARSTELLER = {
+  // aus dem Plan (darsteller, stadtleben.js)
+  art: '', tut: '', x: 0.5, y: 0.5, u: 0.5, yaw: 0.5, kleid: undefined, seed: 0, bahn: undefined, s0: undefined, weg: undefined, mit: undefined,
+  hand: undefined, eile: undefined, fang: undefined, hoert: undefined, schaut: undefined, schirm: undefined, unter: undefined, halter: undefined,
+  // was fest ist (besetze, plane, planeBahn, haendchen)
+  fig: null, look: null, K: null, farben: null, gross: 0.5, quer: 0.5, laengs: 0.5, neugier: 0.5, winkt: false, winkArm: 1, laune: false,
+  ruhig: false, dach: null, halt: undefined, weite: 0.5, stride: undefined, a: 0.5, b: 0.5, pause: 0.5, spin: 1, off: 0.5, L: 0.5, v: undefined, zeit: 0.5, T: 0.5,
+  // wo er gerade ist und welches Netz (NETZE) ihn zeigt, −1 keins; kachel: sein Platz darin, takt: Zeit seiner Haltung, d: Abstand
+  // vom Auge, hinter und neben: Er steht hinter ihm oder neben dem Bild, soll: das Netz, in das er gehört
+  zeigt: -1, kachel: -1, takt: NaN, d: Infinity, hinter: false, neben: false, soll: -1, ox: 0.5, ou: 0.5, oyaw: 0.5, hx: 0.5, hz: 0.5,
+};
+
 /** Ein leeres Netz (NETZE) mit Platz für kacheln Kacheln. */
 function kachelnetz(core, art, kacheln) {
   const { name, ecken, liste, ohneSchatten } = art;
@@ -694,11 +712,24 @@ function platzFuer(T, g) {
   }
   return -1;
 }
-/** Neues in den Attributen anmelden, das nur einmal hochgeladen wird (Farben, Dreiecke). */
+/**
+ * Neues in einem Attribut anmelden, damit nur dieses Stück zur Karte geht. Sind es viele (nach einem Schnitt zieht jeder um, das
+ * wären Hunderte einzelne Aufrufe), geht eines, das sie alle umfasst.
+ */
 function melde(at, von, zahl) {
-  at.addUpdateRange(von * at.itemSize, zahl * at.itemSize);
+  let lo = von * at.itemSize;
+  let hi = lo + zahl * at.itemSize;
+  if (at.updateRanges.length >= STUECKE) {
+    for (const r of at.updateRanges) {
+      lo = Math.min(lo, r.start);
+      hi = Math.max(hi, r.start + r.count);
+    }
+    at.clearUpdateRanges();
+  }
+  at.addUpdateRange(lo, hi - lo);
   at.needsUpdate = true;
 }
+const STUECKE = 8;
 
 /** Weiche Bodenflecken (citycore.js FLECK) für n Menschen und Hunde: je Bild von vorn gefüllt. */
 function fleckNetz(core, n) {
@@ -733,17 +764,13 @@ export const baueLeben = (core, leute, o) => amStueck(lebenRaten(core, leute, o)
  * am Steuer).
  */
 export function* lebenRaten(core, leute, { grad = 17, pad = 14, carU = null } = {}) {
-  const ws = leute.map((w) => ({ ...w }));
+  const ws = leute.map((w) => Object.assign({ ...DARSTELLER }, w));
   gespraeche(ws);
   yield;
   const schrank = new Map();
   for (const [i, w] of ws.entries()) {
     besetze(w, grad, null, schrank);
-    w.zeigt = -1; // welches Netz (NETZE) ihn gerade zeigt, −1 keins
-    w.kachel = -1; // sein Platz darin
-    w.takt = NaN;
-    w.d = Infinity; // Abstand vom Auge
-    w.hinter = false; // ist er dahinter?
+    w.ruhig = !w.bahn && !w.weg && /^(steht|sitzt|trinkt|filmt|schild)$/.test(w.tut);
     w.ox = w.x; // wo er zuletzt stand
     w.ou = w.u;
     w.oyaw = w.yaw;
@@ -983,7 +1010,10 @@ export function* lebenRaten(core, leute, { grad = 17, pad = 14, carU = null } = 
       if (takt) {
         const teile = 60 / takt;
         const phase = Math.min(teile - 1, Math.floor((w.kachel * teile) / netze[w.zeigt].ende)) / teile;
-        q = (Math.floor(t * takt - phase) + phase) / takt;
+        let nr = Math.floor(t * takt - phase);
+        // (reihum: die einen in den geraden, die anderen in den ungeraden)
+        if (w.ruhig && w.d > LEBEN.ruhig) nr -= (nr + w.seed) & 1;
+        q = (nr + phase) / takt;
       }
       if (q !== w.takt) {
         w.takt = q;

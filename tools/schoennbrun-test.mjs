@@ -20,7 +20,7 @@ import { Game, FACTS, untag } from '../src/game/game.js';
 import { TV } from '../src/world/xxl/brunnentv.js';
 import { albumOf, suche } from '../src/game/album.js';
 import { readFileSync } from 'node:fs';
-import { zustandFor, ZUSTAND_CHANCE, ZUSTAND_TEXTE, isWinter, aussenTemp, tempAm, SOMMER_TEMP } from '../src/game/zustand.js';
+import { zustandFor, ZUSTAND_CHANCE, ZUSTAND_TEXTE, isWinter, aussenTemp, tempAm, SOMMER_TEMP, SCHAUER } from '../src/game/zustand.js';
 import { MARKT_ORTE } from '../src/data-weihnachtsmarkt.js';
 import { Towns } from '../src/world/xxl/towns.js';
 import { ERZAEHLUNG, FINALE_GRUSS, FINALE_OMI, FINALE_LACHEN, FINALE_CHAT, visT, isFinale, sucheZeile } from '../src/game/finale.js';
@@ -109,7 +109,15 @@ const loose = (base = {}) => new Proxy(base, { get: (t, k) => (k in t ? t[k] : n
   for (const key of milde) ok(inOrt(key, -4) > 5 && inOrt(key, SOMMER_TEMP) === SOMMER_TEMP, `${key}: im Winter ${inOrt(key, -4)} °C, im Sommer ${inOrt(key, SOMMER_TEMP)}`);
   // (wo die Gäste auf dem Weihnachtsmarkt ohne Mütze stehen, ist es mild; im Regen ist es wie immer kühler)
   for (const [key, m] of Object.entries(MARKT_ORTE)) ok(!m.warm || inOrt(key, -4) > 10, `Weihnachtsmarkt ${key}: ohne Mützen bei ${inOrt(key, -4)} °C`);
-  ok(inOrt('Berlin', -4, 1) === -6 && inOrt('Funchal', -4, 1) === SOMMER_TEMP - 6 && inOrt('Berlin', SOMMER_TEMP, 1) === SOMMER_TEMP - 6, 'Regen kühlt nicht');
+  ok(inOrt('Berlin', 5, 1) === 3 && inOrt('Funchal', -4, 1) === SOMMER_TEMP - 6 && inOrt('Berlin', SOMMER_TEMP, 1) === SOMMER_TEMP - 6, 'Regen kühlt nicht');
+  // Regen ist flüssig (Audit 11 R66-A10, 23.12.2026: In gut der Hälfte der Dezemberstreams regnete es bei Minusgraden, bis
+  // −6 °C): Ist der Schauer da, zeigt das Cockpit in keinem Winterstream Frost. Zieht er auf, geht die Anzeige bei Frost
+  // Grad für Grad hinauf, sonst hinunter
+  for (let aussen = -4; aussen <= 5; aussen++) {
+    for (const level of [SCHAUER, 0.8, 1]) ok(inOrt('Berlin', aussen, level) >= 0, `Regen bei ${inOrt('Berlin', aussen, level)} °C (trocken ${aussen}, Stärke ${level})`);
+    const zieht = Array.from({ length: 101 }, (_, i) => inOrt('Berlin', aussen, i / 100));
+    ok(zieht[0] === aussen && zieht.every((t, i) => !i || (aussen < 0 ? t >= zieht[i - 1] && t <= zieht[i - 1] + 1 : t <= zieht[i - 1] && t >= zieht[i - 1] - 1)), `Schauer zieht auf (trocken ${aussen} °C): ${[...new Set(zieht)]}`);
+  }
   // unterwegs wird es nach und nach wärmer (gerade Linie, je 15 bis 30 km), nie wieder kälter und nie um mehr als 2 Grad
   for (const [von, nach] of [['Bern', 'Barcelona'], ['Chicago', 'Miami']]) {
     const [a, b] = [ortVon(von), ortVon(nach)];
