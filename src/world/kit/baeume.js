@@ -470,7 +470,9 @@ export function polsterKrone(liste, col, { grob = false, seed = 1, nadel = false
     });
     const c = [cx / w, (y0 + y1) / 2, cz / w];
     const R = [rmax, Math.max(0.5, (y1 - y0) / 2), rmax];
-    const g = laub(fuseRoh(pads), { col: [tone(col, 1.12), tone(col, 1.52)], y0, y1, c, R, ...BLATT });
+    // Unten und oben so hell wie die Bäume der Landschaft (DECID_COL, CONIFER_COL). Mit dem 1,5-Fachen war Laub oben creme.
+    const [unten, oben] = nadel ? [1.2, 1.55] : [0.9, 1.12];
+    const g = laub(fuseRoh(pads), { col: [tone(col, unten), tone(col, oben)], y0, y1, c, R, ...BLATT });
     if (nadel) g.userData.form = NADEL; // (Part.geometrie schreibt damit cwForm)
     return g;
   });

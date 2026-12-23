@@ -1,7 +1,7 @@
 // Stadt-Baukasten, Teil Häuser: das Haus selbst (house) mit Läden, Fachwerk, Giebeln, Balkonen und Stufen, dazu die
 // Bauteile besonderer Häuser (Bögen, Uhr, Fahne, Wetterhahn, Zwiebel, Kuppel), die auch die Wahrzeichen benutzen. Aus
 // town.js gelöst; dort stehen die Häuser des Baukastens. Dieselben Regeln wie dort (Kopf von town.js).
-import { PAL, CITY, FENSTER, mix, atlasAspect } from './citycore.js';
+import { PAL, CITY, FENSTER, mix, atlasAspect, dachart } from './citycore.js';
 
 export const WHITE = 0xffffff;
 export const R = 0.14; // Eckradius der Hauswände
@@ -615,7 +615,7 @@ export function house(b, p) {
     // Mansarddach: steile Schürze zur Straße und nach hinten, oben flach
     const so = sideOver ?? 0.25;
     const RF = RT ? b.R : F;
-    b.at(0, 0, zc, Math.PI / 2, () => RF.extrude([[-dd / 2 - 0.3, H], [dd / 2 + 0.3, H], [dd / 2 - MANSARD, H + rh], [-dd / 2 + MANSARD, H + rh]], -w / 2 - so + 0.01, w / 2 + so - 0.01, rc, { g: [0.84, 1.04], crease: 2 })); // (seitlich 1 cm hinter dem Gesims, sonst flimmern sie)
+    b.dach(() => b.at(0, 0, zc, Math.PI / 2, () => RF.extrude([[-dd / 2 - 0.3, H], [dd / 2 + 0.3, H], [dd / 2 - MANSARD, H + rh], [-dd / 2 + MANSARD, H + rh]], -w / 2 - so + 0.01, w / 2 + so - 0.01, rc, { g: [0.84, 1.04], crease: 2 })), RT ? 0 : dachart(rc)); // (seitlich 1 cm hinter dem Gesims, sonst flimmern sie)
     F.box(0, H - 0.16, zc, w + 2 * so, 0.2, dd + 0.76, p.cornice ?? PAL.frame);
     RF.box(0, H + rh, zc, w + 2 * so, 0.1, dd - 2 * MANSARD + 0.3, mix(rc, CITY.ink, 0.3));
   } else {
@@ -896,7 +896,9 @@ export function house(b, p) {
     else b.chimney(cx * 0.6, H + rh * 0.5, zc - dd * 0.1, rh * 0.5 + 0.8, p.chimneyCol);
   }
   if (p.loggia && floors > 1) over = Math.max(over, 0.95);
-  return { w, d, h: Math.max(H + par + rh + (roof === 'flat' ? 0.26 : 0.9), top + 0.1), eaves: H, over, rh, ...(RT && roof !== 'flat' ? { roofCol } : {}) };
+  // Backstein ist die Wand, wenn der Ort sie so färbt (citycore.js geoRaten), hier immer, Holz und Beton nie
+  const backstein = { brick: true, siding: false, panel: false }[style];
+  return { w, d, h: Math.max(H + par + rh + (roof === 'flat' ? 0.26 : 0.9), top + 0.1), eaves: H, over, rh, ...(backstein !== undefined ? { backstein } : {}), ...(RT && roof !== 'flat' ? { roofCol } : {}) };
 }
 
 // --- Bauteile für besondere Häuser ---------------------------------------------------------------------------

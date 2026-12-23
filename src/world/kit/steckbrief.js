@@ -13,6 +13,8 @@
 //   Laternenfelder mit parkenden Autos (sonst nach der Bauweise), x: Zusätze ('tram' Straßenbahn auch unter 300 000
 //   Einwohnern, 'keinetram', 'blumen' mehr Blumenkübel, 'kueste' Ort direkt an der Meeresküste: Surfbrett auf manchem Dachträger, kit/street.js), t: was der Ort ist (eine Zeile nach Wikipedia, für Album und Prüfung) }.
 
+import { BACKSTEINE, REET } from './palette.js';
+
 // --- Wortschatz -----------------------------------------------------------------------------------------------------
 /** Bauweisen (Schlüssel der Hausvarianten name@look in town.js, 'default' = die Grundhäuser). */
 export const LOOK_KEYS = ['default', 'fachwerk', 'schiefer', 'kurort', 'gruenderzeit', 'sandstein', 'brick', 'alpine', 'barock', 'platte', 'nachkrieg', 'baeder', 'schwarzwald', 'dutch', 'med', 'nordic', 'british', 'american', 'japanese', 'haussmann', 'laube', 'levante', 'kolonial', 'altstadt'];
@@ -35,9 +37,9 @@ export const WALLS = {
   sandrot: [0xb4644f, 0xa9574a, 0xbc6f5a, 0x9d5143],
   sandgelb: [0xe6cf9e, 0xdcc08a, 0xead7aa, 0xd8b87e],
   blaustein: [0x9aa0a6, 0xe8e2d6, 0xa9aeb2, 0xf0ebe0],
-  backstein: [0xc0613f, 0xb65c42, 0xa95640, 0x9c4f3b],
-  klinker: [0x8a4636, 0x7d4436, 0x6f3c30, 0x94503e],
-  gelbklinker: [0xe2c98e, 0xd8bb7a, 0xead6a4, 0xcdb070],
+  backstein: BACKSTEINE.backstein,
+  klinker: BACKSTEINE.klinker,
+  gelbklinker: BACKSTEINE.gelbklinker,
   schiefer: [0x474c54, 0x51565f, 0x3f444b, 0x5a5f66],
   holz: [0x9a6a44, 0x8a5c3b, 0xa8774d, 0x7e5536],
   falun: [0xa8443a, 0x9c3e36, 0xb24c40],
@@ -66,7 +68,7 @@ export const ROOFS = {
   grau: 0x6f7f8f,
   kupfer: 0x86ac9e,
   holz: 0x6b5a4c,
-  reet: 0xb2915e,
+  reet: REET,
   moench: 0xc4673f, // Mönch und Nonne am Mittelmeer
 };
 /** Straßenbäume: Bausteine in street.js (leer = keine Bäume, die Lücke bleibt Pflaster). */

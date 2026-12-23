@@ -34,6 +34,17 @@ Nachbearbeitung, keine zusätzlichen Lichter.
   keinen weiteren Zugriff auf eine Textur, kein Programm und keinen Zeichenaufruf. Was eine Fläche trägt, sagt ihre
   Weichheit (`src/curve.js`): 1 Blätter, `NADEL` Zweige, `RINDE` Furchen, hart wie eine Wand. Einer Krone aus
   `Part.geometrie` gibt das `userData.form`. Eine Birke und der Stamm einer Palme sind glatt. `laub-test` prüft das.
+- Ziegeldächer tragen Ziegel mit runder Unterkante, Wände aus Backstein Steine mit hellen Fugen und Reetdächer Halme
+  (`STEINE` in `src/curve.js`, 23.12.2026). Ein Stein ist einen halben Meter breit, wie an einem Modellhaus, sonst sähe man
+  ihn nur aus nächster Nähe. Der Shader rechnet das Muster ohne Textur aus dem Ort auf der Fläche: jede Reihe um einen
+  halben Stein versetzt, jeder Stein ein wenig anders hell, im Mittel genau die Farbe des Hauses. Keine Kante ist schmaler
+  als ein Bildpunkt, und was kleiner wird als rund drei Bildpunkte je Stein, läuft aus. Niemand meldet etwas an, es
+  entscheidet die Farbe beim Verschmelzen (`dachart` und `geoRaten` in `kit/citycore.js`): Rot, Braun und Grau sind Ziegel
+  oder Schiefer, `REET` ist Reet, Kupfer, Schnee, heller Stein und Zeltstoff bleiben glatt. Eine Hauswand ist aus Backstein,
+  wenn sie einen Ton aus `BACKSTEINE` (`kit/palette.js`) hat. Ein graues oder rotes Dach aus Blei oder Stoff bekommt
+  `glatt: true`. `steine-test` prüft das.
+- Die Kronen der Bäume in den Orten sind unten und oben so hell wie die der Landschaft (`polsterKrone`). `baeume-test` misst
+  es.
 - Am Busch der Landschaft liegen fünf Blüten mit fünf Blättern und gelber Mitte flach auf dem Laub. An den Seitenwänden der
   Reihenhäuser wächst wilder Wein (`wein` in `haus-bau.js`): ein einziges Polster mit gezacktem Rand, unten schmal wie ein
   Stamm, oben breit.

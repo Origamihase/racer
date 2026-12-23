@@ -8,6 +8,8 @@
 //      Oberseiten; der Busch hat Blüten.
 //   3. Zeichnen in den Reihen: ein Material, höchstens ein Aufruf je Form und Stück; Blattatlas, Kartenzeichnung und
 //      der Prüfschalter des Prototyps (__MA.baeume, world/baumwechsel.js) sind fort (E3).
+//   4. Die Laubbäume der Orte (kit/street.js, polsterKrone) sind oben so kräftig grün wie die der Landschaft. Bis zum
+//      23.12.2026 waren sie auf das Anderthalbfache aufgehellt und standen in der Sonne cremeweiß da.
 import * as THREE from 'three';
 
 let fails = 0;
@@ -185,6 +187,39 @@ for (const [lod, name] of [[undefined, 'Hauptbild'], ['spiegel', 'Rückspiegel']
   const formen = n.map((c) => c.form);
   ok(n.length > 0 && n.every((c) => c.m === mat && c.form >= 0) && new Set(formen).size === formen.length && formen.join() === [...formen].sort().join(),
     `${name}: ${n.length} Aufrufe (Formen ${formen.join(', ')}), je Form höchstens einer, dasselbe Material, ${n.reduce((s, c) => s + c.n, 0)} Bäume`);
+}
+
+// --- 5. Die Bäume der Orte ------------------------------------------------------------------------------------
+console.log('4. Die Laubbäume der Orte');
+{
+  const { installDom } = await import('./lib/fakedom.mjs');
+  installDom();
+  const { W } = await import('../src/curve.js');
+  const { createStreetKit } = await import('../src/world/kit/street.js');
+  const kit = createStreetKit(W);
+  // Laub oben in der Krone (Normale nach oben) im Mittel: Helligkeit und Anteil von Blau an Grün. Je blasser, desto mehr Blau
+  const krone = (g, von = 0, zahl = Infinity) => {
+    const { normal: N, color: C, cwForm: F, position: P } = g.attributes;
+    const m = [0, 0, 0, 0];
+    for (let k = von; k < Math.min(von + zahl, g.index ? g.index.count : P.count); k++) {
+      const i = g.index ? g.index.getX(k) : k;
+      if (weichheit(F.getX(i)) !== 1 || N.getY(i) < 0.5 || P.getY(i) < 2.5) continue;
+      [C.getX(i), C.getY(i), C.getZ(i), 1].forEach((v, j) => (m[j] += v));
+    }
+    const [r, gr, b] = m.map((v) => v / m[3]);
+    return m[3] ? { hell: 0.2126 * r + 0.7152 * gr + 0.0722 * b, blass: b / gr } : null;
+  };
+  const w = neuePflanze('decid');
+  const wald = krone(w, w.userData.formen[0].start, w.userData.formen[0].count);
+  let n = 0;
+  for (const name of kit.list().filter((x) => /tree/i.test(x))) {
+    const { fixed } = kit.geo(name);
+    const o = fixed && krone(fixed);
+    if (!o) continue; // (Nadelbäume, Palme, Baumstumpf)
+    n++;
+    ok(o.hell < 1.45 * wald.hell && o.blass < 1.75 * wald.blass, `${name}: oben ${(o.hell / wald.hell).toFixed(2)}-mal so hell und ${(o.blass / wald.blass).toFixed(2)}-mal so blass wie der Laubbaum der Landschaft`);
+  }
+  ok(n >= 10, `${n} Arten Laubbäume in den Orten`);
 }
 
 console.log(fails ? `\n${fails} Fehler` : '\nAlles in Ordnung.');

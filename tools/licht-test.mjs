@@ -412,12 +412,12 @@ const same = (A, B) => Math.abs(A.sun - B.sun) < 1e-12 && Math.abs(A.hemi - B.he
     && curveSrc.includes('float cwS = saturate( cwD * 2.0 + 0.3 );') && curveSrc.includes('irradiance += ( uWeich.y * vCw.x * cwV * cwV * cwS ) * directLight.color * uWeichFarbe;')
     && curveSrc.includes('diffuseColor.rgb *= 1.0 - uWeich.z * cwF * cwF * vCw.z;') && curveSrc.includes('float cwF = 1.0 - smoothstep( 0.0, 1.0, cwFuss );'),
   'Shader und diese Rechnung stimmen überein (Übergang, Kantenlicht an der Sonne, Kontakt-AO)');
-  ok(curveSrc.includes('\tif ( vCw.x > 0.0 ) {') && curveSrc.includes('\t\tirradiance = saturate( cwD ) * directLight.color;') && curveSrc.includes('if ( cwFuss < 1.0 ) {')
+  ok(curveSrc.includes('\tif ( vCw.x > ${BACKSTEIN + 0.005} ) {') && curveSrc.includes('\t\tirradiance = saturate( cwD ) * directLight.color;') && curveSrc.includes('if ( cwFuss < 1.0 ) {')
     && curveSrc.includes('\t\tif ( cwS > 0.0 ) {') && hart === 0 && fuss(1, 0) === 1 && fuss(1, 1) === 1 && rand(-0.15, 0, 1) === 0,
-  'abgekürzt nur, wo die volle Rechnung dasselbe ergibt: Weichheit 0 = Lambert, abgewandt kein Kantenlicht, ab einer Bandbreite Faktor 1');
+  'abgekürzt nur, wo die volle Rechnung (fast) dasselbe ergibt: Weichheit 0 (Dach, Rinde und Backstein bis 0,03) = Lambert, abgewandt kein Kantenlicht, ab einer Bandbreite Faktor 1');
   // … und er liest cwForm wie formWert und weichheit (Weichheit aus den Tausendern, Höhe aus dem Rest)
   ok(curveSrc.includes('float cwN = floor( ( cwForm + 500.0 ) / 1000.0 );') && curveSrc.includes('cwWeich = max( cwN, 0.0 ) * 0.01;')
-    && curveSrc.includes('float cwHoch = cwForm - 1000.0 * cwN;') && curveSrc.includes('vCw = vec3( cwN < 0.0 ? -1.0 : cwWeich, cwHoch, 1.0 - max( objectNormal.y, 0.0 ) );'),
+    && curveSrc.includes('float cwHoch = cwForm - 1000.0 * cwN;') && curveSrc.includes('vCw = vec4( cwN < 0.0 ? -1.0 : cwWeich, cwHoch, 1.0 - max( objectNormal.y, 0.0 ), 0.0 );'),
   'Shader liest cwForm wie formWert (Weichheit, Lack, Höhe über dem Fuß, senkrechte Flächen)');
   let lack = 0;
   for (const h of [null, -3, -0.2, 0, 0.7, 12, 60, 1e6]) {
@@ -436,7 +436,7 @@ const same = (A, B) => Math.abs(A.sun - B.sun) < 1e-12 && Math.abs(A.hemi - B.he
   const a = probe(hartMat);
   const b = probe(weichMat);
   ok(b.vertexShader.includes('attribute float cwForm;') && b.fragmentShader.includes('#define RE_Direct RE_Direct_Weich') && b.uniforms.uWeich === weichUniforms.uWeich
-    && b.vertexShader.replace(/#define CW_WEICH[^]*?float cwWeich;\n/, '').replace(/float cwN = [^]*?vCw = vec3\([^\n]*\n/, '') === a.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n')
+    && b.vertexShader.replace(/#define CW_WEICH[^]*?float cwWeich;\n/, '').replace(/float cwN = [^]*?vCw\.w = [^\n]*\n/, '') === a.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n')
     && (b.vertexShader.match(/varying /g) || []).length === (a.vertexShader.match(/varying /g) || []).length + 1,
   'weich(): dasselbe Programm wie hart, dazu nur cwForm, Übergang, Kantenlicht und Kontakt-AO');
   ok(weichMat.customProgramCacheKey() === hartMat.customProgramCacheKey() + '|weich', 'eigener Schlüssel, nur ein Programm mehr Text, keine neue Variante je Weichheit');

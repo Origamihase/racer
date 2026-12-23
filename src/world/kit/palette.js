@@ -69,3 +69,15 @@ export const PAL = {
   skyHorizon: 0xcfe9f7,
   haze: 0xffe9c9,
 };
+
+/**
+ * Baustoffe, die man an ihrer Farbe erkennt (sRGB-Hex; citycore.js geoRaten): Eine Hauswand in einem Ton aus BACKSTEINE
+ * trägt Steine und Fugen, ein Dach in REET Halme.
+ */
+export const BACKSTEINE = {
+  backstein: [0xc0613f, 0xb65c42, 0xa95640, 0x9c4f3b],
+  klinker: [0x8a4636, 0x7d4436, 0x6f3c30, 0x94503e],
+  gelbklinker: [0xe2c98e, 0xd8bb7a, 0xead6a4, 0xcdb070],
+  gracht: [0x8a4636, 0x7d4436, 0x9a5240, 0x74402f, 0xa45a44],
+};
+export const REET = 0xb2915e;

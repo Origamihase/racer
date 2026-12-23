@@ -82,7 +82,8 @@ const punkt = (grad, n, { ton = LAUB_FARBE, ort = ORT, karte = [0.5, 0.5, 0.5, 0
   const orte = [];
   const steht = grad !== FIGUR; // (Menschen und Tiere haben keinen Ort, curve.js WEICH_BEGIN)
   const farbe = muster({
-    vCw: [grad === LACK ? -1 : weichheit(formWert(3, grad)), 3, 1],
+    vCw: [grad === LACK ? -1 : weichheit(formWert(3, grad)), 3, 1, 0],
+    cwSteine: (f) => f, // (Ziegel und Backsteine: steine-test)
     vCwOrt: steht ? ort : [0, 0, 0],
     dFdx: () => a.map((v) => (steht ? v * 1e-3 : 0)),
     dFdy: () => b.map((v) => (steht ? v * 1e-3 : 0)),

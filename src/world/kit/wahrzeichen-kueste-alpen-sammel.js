@@ -406,7 +406,7 @@ landmark('kirmes', {
     F.box(x, 0, z, 7.9, 2.6, 4, i % 2 ? 0xf4efe4 : 0xfff3d6);
     const n = near ? 8 : 4;
     for (let k = 0; k < n; k++) {
-      b.at(x - 4 + (k + 0.5) * (8 / n), 0, z, 0, () => b.gable(0, 2.6, 0, 8 / n, 4.6, 1.2, k % 2 ? 0xffffff : GONDOLA[i % GONDOLA.length], { axis: 'z', oe: 0, og: 0.3, ridge: false, t: 0.1 }));
+      b.at(x - 4 + (k + 0.5) * (8 / n), 0, z, 0, () => b.gable(0, 2.6, 0, 8 / n, 4.6, 1.2, k % 2 ? 0xffffff : GONDOLA[i % GONDOLA.length], { glatt: true, axis: 'z', oe: 0, og: 0.3, ridge: false, t: 0.1 }));
     }
     G.rect(x, 0.9, z + 2.02, 7, 1.0, 0x5e4a3c, { licht: true });
     for (let k = 0; k < 6; k++) birne(b, x - 3.5 + k * 1.4, 2.5, z + 2.3, 0.18);
