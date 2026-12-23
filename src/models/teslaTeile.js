@@ -141,7 +141,8 @@ function oeffnungen(R, T) {
   }
   // Diffusor: schwarzer Kunststoff mit senkrechten Finnen, ein Stück hinter dem Blech
   {
-    // oben und an der Seite genau die Ecken des Blechs
+    // oben und an der Seite genau die Ecken des Blechs. Unten tritt es dort weiter zurück als die Kante daneben: Aus ihren
+    // Nachbarn gerechnet schaute deren erste Ecke zur Seite nach oben, in der tiefen Sonne stand da ein heller Fleck
     const ks = bis(K_ENDE - DIFFUSOR, (i) => DIFFUSOR + i);
     const o = R_ACHSE - 1;
     T.flaeche([
@@ -149,7 +150,7 @@ function oeffnungen(R, T) {
       ks.map((k, i) => (i ? versetzt(form, R.bei(k, R.reihe(k, o) - 0.007), -0.014) : pkt[k][o])),
       ...[R_ACHSE, R_ACHSE + 1, R_ACHSE + 2, R_LIPPE].map((j) => ks.map((k, i) => (i ? versetzt(form, pkt[k][j], -0.016) : pkt[k][j]))),
       ks.map((k, i) => (i ? heckKante(R, k) : pkt[k][R_UNTEN])),
-    ], STOFF.kunststoff, 1, (i, j) => i === 0 || j === 0);
+    ], STOFF.kunststoff, 1, (i, j) => i === 0 || j === 0 || (i === 1 && j === 6));
     for (const x of [0.13, 0.36]) {
       const w = [0.38, 0.32, 0.26, 0.2, 0.175].map((y, i) => {
         const p = laengs(form, x, y, 1);

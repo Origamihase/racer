@@ -113,6 +113,33 @@ const dreiecke = (m, f) => {
     // nur links: die Fuge der Ladeklappe
     ok(allein.every((p) => name === 'Teile' && p.x < -0.8 && Math.abs(p.z - uToZ(4.2)) < 0.08), `${name}: links und rechts verschieden, etwa bei ${allein.slice(0, 2).map(ort).join(' und ')}`);
   }
+  // Schaut eine Fläche nach außen, dann auch jede ihrer Ecken: Die Normale einer Ecke der Heckschürze zeigte zur Seite nach oben,
+  // dort stand in der tiefen Sonne ein heller Fleck (gefunden am 23.12.2026). Ecken am Blech haben dessen Normale.
+  const stelle = (P, i) => [P.getX(i), P.getY(i), P.getZ(i)].map((q) => Math.round(q * 1e5)).join();
+  const blech = new Set(Array.from({ length: lack.geometry.attributes.position.count }, (_, i) => stelle(lack.geometry.attributes.position, i)));
+  const [p, f, e] = [new V(), new V(), new V()];
+  let geprueft = 0;
+  for (const [name, m] of Object.entries(alle)) {
+    if (name === 'Rad') continue;
+    const { position: P, normal: N } = m.geometry.attributes;
+    const mittel = Array.from({ length: P.count }, () => new V());
+    dreiecke(m, ([a, b, c], I) => {
+      f.crossVectors(p.subVectors(b, a), e.subVectors(c, a));
+      for (const i of I) mittel[i].add(f);
+    });
+    const schief = [];
+    mittel.forEach((g, i) => {
+      if (g.lengthSq() < 1e-14 || (m !== lack && blech.has(stelle(P, i)))) return;
+      p.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld);
+      normale(form, p.z + L / 2, Math.abs(p.x), p.y, e);
+      if (p.x < 0) e.x *= -1;
+      if (g.normalize().dot(e) < 0.3) return; // eine Wand im Inneren oder die Rückseite
+      geprueft++;
+      if (n.fromBufferAttribute(N, i).transformDirection(m.matrixWorld).dot(g) < 0.5) schief.push(p.clone());
+    });
+    ok(!schief.length, `${name}: ${schief.length} Ecken schauen mehr als 60° an ihrer Fläche vorbei, etwa bei ${schief.slice(0, 2).map(ort).join(' und ')}`);
+  }
+  ok(geprueft > 10000, `Normalen: nur ${geprueft} Ecken schauen nach außen`);
 }
 
 // --- 3. Maße ------------------------------------------------------------------------------------------------------------
