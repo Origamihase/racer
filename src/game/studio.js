@@ -411,21 +411,21 @@ export class Studio {
    * Ein Hinweis auf etwas gleich am Straßenrand, den man wirklich hören soll (der Besitzer, 23.12.2026: „Das Studio soll
    * den Weihnachtsmarkt ansprechen und sagen, dass da noch eine Parklücke ist.“ – game/marktkauf.js ansage). Anders als
    * ein Tipp (tipp) wartet er, bis die anderen ausgeredet haben, höchstens stale Sekunden, und kommt dann vor allem, was
-   * nicht eilt. gilt: Stimmt er noch, wenn er dran ist? Sonst entfällt er, noch vor seinem Gong. los: Er beginnt; weg: Er
-   * kommt nicht mehr oder nicht zu Ende. In einer Szene und im Funkloch schweigt das Studio. Gibt zurück, wie lange er
-   * dauert (s, geschätzt; 0: gar nicht, dann kommt weder los noch weg).
+   * nicht eilt. wortlaut: der Satz, wenn er dran ist, oder null: Er stimmt nicht mehr und entfällt, noch vor seinem Gong.
+   * los(Satz): Er beginnt; weg: Er kommt nicht mehr oder nicht zu Ende. In einer Szene und im Funkloch schweigt das
+   * Studio. Gibt zurück, wie lange er dauert (s, geschätzt; 0: gar nicht, dann kommt weder los noch weg).
    */
-  hinweis(text, { stale, gilt, los = null, weg = null }) {
+  hinweis(text, { stale, wortlaut, los = null, weg = null }) {
     const g = this.g;
     if (g.funkloch > 0 || g.tv || g.charging || g.automat) return 0;
     let line = null;
-    const onStart = (d) => {
+    const onStart = (d, satz) => {
       this.last = g.t;
       this.until = g.t + d + 0.8;
-      line = g.ui.studio(text, d + 0.8);
-      los?.();
+      line = g.ui.studio(satz, d + 0.8);
+      los?.(satz);
     };
-    return g.speech.say(text, this.voice(), { priority: true, stale, wortlaut: () => (gilt() ? text : null), gong: zweiklang(g.audio), onStart, onDrop: () => (line && (line.t = 0), weg?.()) });
+    return g.speech.say(text, this.voice(), { priority: true, stale, wortlaut, gong: zweiklang(g.audio), onStart, onDrop: () => (line && (line.t = 0), weg?.()) });
   }
 
   /**

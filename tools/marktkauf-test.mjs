@@ -998,6 +998,52 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
     ok(!A.log.studio.length && !A.g.markt.wartet && !A.g.markt.run, 'nach Tastendruck noch eine Ansage zur freien Lücke');
     speech.stopAll();
   });
+  // Nimmt der Spieler ein anderes Gerät, während der Satz noch auf jemanden wartet, nennt er die Taste von dann, und der
+  // Druck beendet ihn auch so (Fund von Codex zu #395)
+  const nimm = (g, geraet) => {
+    const { taste, device = 'keyboard', touchUI = false } = GERAETE[geraet];
+    setKeyLayout(taste ? new Map([['KeyE', taste]]) : null);
+    Object.assign(g, { device, touchUI });
+  };
+  for (const [von, zu] of [['Tastatur', 'Gamepad'], ['Gamepad', 'Tastatur'], ['Tastatur', 'Dvorak'], ['Gamepad', 'Handy']]) {
+    for (const was of ['rein', 'steht']) {
+      mitUhr(({ lauf }) => {
+        const { sec, plan } = plaene.get('Fulda');
+        const b = buchtOf(sec);
+        const speech = new Speech();
+        const A = spiel([sec], () => plan, { speech });
+        const wo = `${was}, von ${von} zu ${zu}`;
+        nimm(A.g, von);
+        A.g.markt.gesprochen.add(sec);
+        A.trip.s = was === 'steht' ? b.s0 + 4 : b.s0 - LOTSE.nah;
+        A.g.player.speed = was === 'steht' ? 0 : 0.5;
+        const weiter = (bis) => {
+          for (let k = 0; k < 300 && !bis(); k++) {
+            A.step(0.05, (g) => {
+              lauf(g.t);
+              A.trip.s += g.player.speed * 0.05;
+            });
+          }
+        };
+        // (jemand spricht, wenn das Studio dran wäre, und noch einen Augenblick länger, aber kürzer als LOTSE.warten)
+        if (was === 'steht') weiter(() => A.g.t - A.g.markt.seit > LOTSE.steht - 1);
+        speech.say('Wir reden hier gerade noch.', 'kassandra');
+        weiter(() => A.g.markt.wartet);
+        ok(A.g.markt.wartet && !A.log.studio.length, `${wo}: Kein Satz wartet`);
+        nimm(A.g, zu);
+        weiter(() => !A.g.markt.wartet);
+        const [satz] = A.log.studio;
+        const q = SAETZE.get(satz?.text);
+        ok(q?.geraet === zu && q.was === was && speech.pending(satz.text), `${wo}: „${satz?.text}“`);
+        A.g.player.speed = 0;
+        A.trip.s = b.s0 + 4;
+        A.step(0.05, (g) => lauf(g.t));
+        ok(druck(A) === 'einparken' && satz?.t === 0 && !speech.pending(satz.text), `${wo}: „${satz?.text}“ läuft beim Einparken weiter`);
+        speech.stopAll();
+      });
+    }
+  }
+  setKeyLayout(null);
   // Ein Druck kann auch einen bereits begonnenen Satz überholen. Im Rückwärtsgang
   // darf das Studio die Lücke nicht mehr als frei bezeichnen und nicht mehr sagen, was zu drücken ist.
   for (const welcher of [0, 1]) {

@@ -237,8 +237,8 @@ export class Marktkauf {
 
   /**
    * Das Studio sagt einen Satz für den Markt in sec (was: MARKT_STUDIO). Spricht noch jemand, wartet er höchstens warten
-   * Sekunden. Ist er dran, muss er noch stimmen (gilt). Keiner kommt wieder, der eben erst dran war (ANSAGE.sperre), dann
-   * lieber keiner.
+   * Sekunden. Ist er dran, muss er noch stimmen (gilt), und er nennt die Taste des Geräts, an dem der Spieler dann ist.
+   * Keiner kommt wieder, der eben erst dran war (ANSAGE.sperre), dann lieber keiner.
    */
   sprich(sec, was, warten, gilt) {
     const g = this.g;
@@ -247,17 +247,21 @@ export class Marktkauf {
     const frisch = liste.filter((l) => !(g.t - this.zuletzt.get(l) < ANSAGE.sperre));
     if (!vorn && !frisch.length) this.gelotst.add(sec);
     if (!frisch.length) return;
-    const satz = this.pick(frisch);
-    const druck = g.touchUI ? 'tipp auf Einparken' : 'drück ' + tasteGesprochen('einparken', g.device);
-    this.ansageText = fillTemplate(satz, { druck, Druck: druck[0].toUpperCase() + druck.slice(1) });
-    const weg = () => (this.wartet = false);
-    const los = () => {
-      weg();
-      (vorn ? this.gesprochen : this.gelotst).add(sec);
-      this.zuletzt.set(satz, g.t);
+    const vorlage = this.pick(frisch);
+    const satz = () => {
+      const druck = g.touchUI ? 'tipp auf Einparken' : 'drück ' + tasteGesprochen('einparken', g.device);
+      return fillTemplate(vorlage, { druck, Druck: druck[0].toUpperCase() + druck.slice(1) });
     };
+    const weg = () => (this.wartet = false);
+    const los = (text) => {
+      weg();
+      this.ansageText = text;
+      (vorn ? this.gesprochen : this.gelotst).add(sec);
+      this.zuletzt.set(vorlage, g.t);
+    };
+    this.ansageText = satz();
     this.wartet = true;
-    if (!g.studio.hinweis(this.ansageText, { stale: warten, gilt, los, weg })) weg();
+    if (!g.studio.hinweis(this.ansageText, { stale: warten, wortlaut: () => (gilt() ? satz() : null), los, weg })) weg();
   }
 
   /** Ein Druck beginnt die Szene. Der Kauf selbst wird erst am Tresen gebucht. */
