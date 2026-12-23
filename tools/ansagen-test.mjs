@@ -338,13 +338,15 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
     ok(!!r, `Glücksrad (Keim ${seed}): Das Rad beginnt nicht`);
     if (!r) continue;
     const spender = r.name;
+    // (der Chat heißt immer wieder gleich: Spendet zufällig der Bieter selbst fürs Rad, unterscheidet hier nichts die zwei)
+    if (spender === wer) continue;
     const vorher = ansagen().length;
     radLaeuftAus(game);
     m.updateRad();
     m.live = false;
     game.T.bid = 999;
     const ziel = nv.target;
-    ok(ziel === r.win && spender !== wer, `Glücksrad (Keim ${seed}): Das Rad setzte ${ziel && ziel.name} statt ${r.win.name} (Spender ${spender}, Bieter ${wer})`);
+    ok(ziel === r.win, `Glücksrad (Keim ${seed}): Das Rad setzte ${ziel && ziel.name} statt ${r.win.name} (Spender ${spender}, Bieter ${wer})`);
     // Navi-Zeile und Mittelbildschirm: der letzte echte Bieter mit seinem Betrag
     ok(nv.bidder === wer && nv.gebotText === betrag && nv.screen().bidder === wer && nv.screen().bid === betrag, `Glücksrad (Keim ${seed}): Navi nennt nach dem Rad „Gebot ${nv.gebotText} von ${nv.bidder}“ (Mittelbildschirm ${nv.screen().bidder}), zuletzt geboten hatte ${wer} ${betrag}`);
     sim.step(6);
@@ -763,6 +765,95 @@ function folgenMitschreiben(game, log, seed, episodes) {
     const [frei, stau] = [stehe(false), stehe(true)];
     ok(Math.min(frei.auf, stau.auf) > 70 && frei.steht === 1 && stau.steht + stau.langsam === 0, `Trödeladam: 80 Sekunden im Stand auf der Autobahn, allein ${frei.steht}×, hinter einem stehenden Auto ${stau.steht}× fürs Stehen und ${stau.langsam}× fürs Trödeln (${frei.auf.toFixed(0)} und ${stau.auf.toFixed(0)} s auf ihr)`);
   }
+  // … und auch das übrige Geplauder wirft ihm dann kein Trödeln vor. (Hinweis von Codex, 23.12.2026: Hinter einem stehenden
+  // Auto blieb der Zähler bei 0, aber „Trödeladam-Alarm!“, „Trödel-Adam 🐌“ und „Er trödelt“ standen trotzdem im Chat.) Ebenso
+  // nicht, wo er so schnell fährt, wie es erlaubt ist (Baustelle 80, Ort 50), und nicht mit 196 km/h (R69-A1 bis A3).
+  // Gefragt ist jede Zeile aus jedem Vorrat, die ihn so nennt oder ihn antreibt – und die Vorräte „Schneller!“ und „flott“
+  // im Ganzen
+  {
+    const treibt = /^schneller[,!]|^dieses tempo\?|bisschen beschleunigen/i;
+    const { game: g } = (() => {
+      const sim = makeStream({ driver: DRIVERS.mittel, seed: 7, endless: true });
+      // (gelobt wird erst nach den ersten zweieinhalb Minuten, Stichwort start)
+      for (let t = 0; t < 900 && (sim.game.fits('[start]') || sim.game.offAutobahn || sim.game.roadKind() !== 'ab' || sim.game.tv || sim.game.halt); t += 0.5) sim.step(0.5);
+      return sim;
+    })();
+    const zeilen = [];
+    const sammle = (v, weg) => {
+      if (typeof v === 'string') (/trödel/i.test(v) || (!weg.startsWith('CHAT.schneller') && treibt.test(untag(v)))) && zeilen.push({ v, weg });
+      else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) if (weg !== 'CHAT' || k !== 'troedel') sammle(x, `${weg}.${k}`);
+    };
+    sammle(DATA.CHAT, 'CHAT');
+    const vorwurf = zeilen.filter((z) => !z.weg.startsWith('CHAT.flott'));
+    const lob = zeilen.filter((z) => z.weg.startsWith('CHAT.flott'));
+    const echt = g.limitHier;
+    const p = g.player;
+    const lage = (kmh, limit = null, stau = false) => {
+      p.speed = kmh / 3.6;
+      g.stuck = stau;
+      g.limitHier = () => limit;
+      const griff = (wert) => {
+        g.zufrieden.value = wert;
+        return Array.from({ length: 120 }, () => g.zufriedenPool());
+      };
+      return {
+        ruft: vorwurf.filter((z) => g.fits(z.v)).map((z) => z.v),
+        draengelt: griff(10).filter((x) => x === DATA.CHAT.schneller).length,
+        lobt: griff(90).filter((x) => x === DATA.CHAT.flott).length,
+        grund: g.causeTrue('langsam'),
+      };
+    };
+    const zahm = { 'im Stau (0 km/h)': lage(0, null, true), 'im Stau (45 km/h)': lage(45, null, true), 'in der Baustelle (78 von 80)': lage(78, 80), 'im Ort (48 von 50)': lage(48, 50), 'bei 196 km/h': lage(196) };
+    for (const [wann, L] of Object.entries(zahm)) {
+      ok(!L.ruft.length, `${wann}: Der Chat nennt ihn Trödeladam oder treibt ihn an: ${L.ruft.join(' · ')}`);
+      ok(!L.draengelt && !L.grund, `${wann}: Der Chat ruft nach Tempo (${L.draengelt} von 120), das Sprachstudio nennt „langsam“: ${L.grund}`);
+      ok(wann.startsWith('im Stau') ? !L.lobt : L.lobt > 5, `${wann}: Ein zufriedener Chat lobt das Tempo ${L.lobt}-mal von 120`);
+    }
+    const frei = lage(60);
+    ok(vorwurf.length >= 8 && frei.ruft.length >= 8 && frei.draengelt > 5 && frei.grund, `Mit 60 km/h auf freier Autobahn: ${frei.ruft.length} von ${vorwurf.length} Zeilen, ${frei.draengelt}-mal „Schneller!“ – prüft der Abschnitt noch?`);
+    // „Kein Trödel-Adam heute“ nur, solange ihn der Chat heute auch nicht so genannt hat
+    const n = g.troedel.n;
+    const heute = [0, 1].map((k) => ((g.troedel.n = k), lob.filter((z) => g.fits(z.v)).length));
+    g.troedel.n = n;
+    ok(lob.length > 0 && heute[0] === lob.length && heute[1] === 0, `„Kein Trödel-Adam heute“: ohne Ruf ${heute[0]}, nach einem ${heute[1]} von ${lob.length}`);
+    // Am Ziel einer langsamen Runde steht der Wagen am Brunnen: Dort ruft niemand mehr nach Tempo (R69-A4)
+    lage(0);
+    g.limitHier = echt;
+    const tv = g.tv;
+    g.tv = { n: 1 };
+    const ruf = DATA.CHAT.schneller.filter((l) => /^(schneller|tempo|mehr tempo|gib gas|ein bisschen mehr tempo|weiter, weiter|abkürzung)/i.test(untag(l)));
+    const daneben = ruf.filter((l) => g.fits(l));
+    g.tv = tv;
+    ok(ruf.length >= 10 && !daneben.length, `Am Brunnen ruft der Chat nach Tempo: ${daneben.map(untag).join(' · ')} (${ruf.length} geprüft)`);
+  }
+  // Wer in der Baustelle die 80 hält, trödelt nicht: Es kostet keine gute Laune, und der Chat ruft ihn danach nicht so.
+  // (Code-Audit 11 R69-A1, 23.12.2026: Das Navi rechnet auf der Autobahn mit 137 km/h. Jede Baustelle halbierte die
+  // Stimmung, und wer davor und danach 110 fuhr, hieß an jeder Trödeladam.) Gegenprobe: Mit 50 darin kostet es
+  {
+    const durch = (seed, kmh) => {
+      const sim = makeStream({ driver: { ...DRIVERS.gemuetlich }, seed, endless: true });
+      const { game: g, log } = sim;
+      let langsam = 0;
+      const sway = g.eco.sway;
+      g.eco.sway = function (d, grund) {
+        if (grund === 'langsam') langsam += d;
+        return sway.call(this, d, grund);
+      };
+      for (let t = 0; t < 1500 && !(g.bau.zoneLimit(g.player.s) < Infinity); t += 0.5) sim.step(0.5);
+      const [t0, vorher] = [g.t, langsam];
+      if (kmh) sim.driver.cruise = kmh;
+      for (let t = 0; t < 120 && g.bau.zoneLimit(g.player.s) < Infinity; t += 0.5) sim.step(0.5);
+      const r = { sek: g.t - t0, kostet: vorher - langsam };
+      sim.driver.cruise = DRIVERS.gemuetlich.cruise;
+      sim.step(60);
+      return { ...r, rufe: log.chat.filter((c) => c.t > t0 && why.get(c.text) === 'langsam').length };
+    };
+    const brav = [1, 2, 4].map((seed) => durch(seed));
+    const lahm = durch(1, 50);
+    for (const b of brav) ok(b.sek > 30 && b.kostet < 0.08 && !b.rufe, `Baustelle mit den erlaubten 80 (${b.sek.toFixed(0)} s): kostet ${b.kostet.toFixed(2)} Stimmung als „langsam“, ${b.rufe}× Trödeladam`);
+    ok(lahm.sek > 45 && lahm.kostet > 0.1, `Baustelle mit 50 (${lahm.sek.toFixed(0)} s) kostet nur ${lahm.kostet.toFixed(2)} – prüft der Abschnitt noch?`);
+    console.log(`  Baustelle mit 80: kostet ${brav.map((b) => b.kostet.toFixed(3)).join(' / ')} Stimmung, mit 50: ${lahm.kostet.toFixed(2)}`);
+  }
   // „Trödel Mini Adam“ rechts (TROEDEL.rechts): Er rollt auf der Autobahn ganz rechts mit 80 km/h – nach gut
   // TROEDEL.rechts Sekunden ruft ihn der Chat so; in der Mitte bei 80 und rechts bei 130 nicht. Und der Abspann trägt
   // den Titel, sobald ihn der Chat TROEDEL.titel-mal beim Trödeln erwischt hat
@@ -782,12 +873,16 @@ function folgenMitschreiben(game, log, seed, episodes) {
         sim.step(1 / 30);
         if (!game.offAutobahn && game.roadKind() === 'ab') auf += 1 / 30;
       }
-      return { game, t0, auf, calls: log.chat.filter((c) => c.t > t0 && why.get(c.text) === 'rechts') };
+      const rufe = (k) => log.chat.filter((c) => c.t > t0 && why.get(c.text) === k);
+      return { game, t0, auf, calls: rufe('rechts'), langsam: rufe('langsam') };
     };
     const r = fahre(0, 80, 40);
     ok(r.auf > 39 && r.calls.length === 1 && r.calls[0].t - r.t0 >= TROEDEL.rechts - 0.5, `Trödel Mini Adam rechts mit 80 km/h: ${r.calls.length} Rufe (${r.auf.toFixed(0)} s auf der Autobahn)`);
     ok(fahre(1, 80, 40).calls.length === 0, 'Trödel Mini Adam rechts, obwohl er eine Spur weiter links fährt');
     ok(fahre(0, 130, 40).calls.length === 0, 'Trödel Mini Adam rechts, obwohl er 130 km/h fährt');
+    // (auf der mittleren Spur heißt er so, wenn er lange unter dem Tempo des Navis bleibt, TROEDEL.slowFor)
+    const lang = fahre(1, 80, 95);
+    ok(lang.langsam.length === 1 && lang.langsam[0].t - lang.t0 > TROEDEL.slowFor, `Trödeladam: anderthalb Minuten mit 80 km/h auf der mittleren Spur, und der Chat ruft ihn ${lang.langsam.length}×`);
     const abspann = (n) => {
       const g = makeStream({ driver: DRIVERS.mittel, seed: 7 }).game;
       g.troedel.n = n;
@@ -864,8 +959,8 @@ function folgenMitschreiben(game, log, seed, episodes) {
     'Woher man Adam kennt? „Ich bin der Notar, der nie im Bild ist.“ 😂',
     '[lange] „So langsam komme ich an meine Grenzen, aber für euch ziehe ich weiter durch“ 💪',
     '[steht ort] „Hier wird nicht grün …“ Und der Chat verliert langsam die Geduld 🚦',
-    'Schneller! Adam guckt eh alles in 1,5-fach. Danach reden ihm normale Menschen viel zu langsam ⏩',
-    'Mehr Tempo! Adam lief 2017 im Regen 100 m in rund 13,79 s, das geht doch 🏃',
+    '[faehrt] Schneller! Adam guckt eh alles in 1,5-fach. Danach reden ihm normale Menschen viel zu langsam ⏩',
+    '[faehrt] Mehr Tempo! Adam lief 2017 im Regen 100 m in rund 13,79 s, das geht doch 🏃',
     '[land] Nur Landstraße? Adam behauptete mal: „Es gibt gar keine Autobahn ins Saarland“ 😂',
     // (data-orte-durchsagen.js: der Brunnen heißt so)
     'Psst. Der Schneckenbrunnen in Dreieich ist schneller als die Schranke.',

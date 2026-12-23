@@ -130,7 +130,8 @@ function ok(cond, msg) {
 {
   const sim = makeStream({ driver: DRIVERS.mittel, seed: 7, endless: true });
   const g = sim.game;
-  sim.step(20);
+  // (auf freier Autobahn: Wo ein Tempolimit gilt, sind 80 nicht langsam, Game.haeltLimit)
+  for (let t = 0; t < 900 && (t < 20 || g.limitHier() || g.offAutobahn || g.roadKind() !== 'ab' || g.tv || g.halt || g.stuck); t += 0.5) sim.step(0.5);
   const kmh = (v) => (g.player.speed = v / 3.6);
   kmh(200);
   ok(!g.causeTrue('langsam') && !g.causeTrue('troedel'), 'Mit 200 km/h stimmt „langsam“');
@@ -167,6 +168,7 @@ function ok(cond, msg) {
     st.cheer = null;
     st.greet = null;
     st.extra = null;
+    st.liste = null; // (die fünf Jobs, die es unterwegs vorliest)
     st.whyT.clear();
     g.voiceUntil = 0;
     g.dsHold = 0;

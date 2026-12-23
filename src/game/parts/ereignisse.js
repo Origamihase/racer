@@ -242,13 +242,15 @@ export const FACTS = {
   // unserer Richtung; auf dem Ein- oder Ausfädelstreifen nicht) · troedelt: er rollt langsam (TROEDELT). Im Linksverkehr
   // rechnet die Simulation seitenverkehrt: Ihre rechte Spur ist die linke im Bild, und der Satz sagt dort „links“
   // (linksverkehr.js seiten) – das Stichwort gilt in beiden Ländern unverändert. (Der Eigentümer, 19.12.2026, siehe
-  // TROEDELT: „Verkehrsmeldung: Ein Mini Adam fährt rechts …“ kam auch, wenn er links fuhr.)
+  // TROEDELT: „Verkehrsmeldung: Ein Mini Adam fährt rechts …“ kam auch, wenn er links fuhr.) Hinter jemandem festgehangen
+  // trödelt er nicht (Hinweis von Codex, 23.12.2026: Im Stau rief ihn der Chat „Trödel-Adam 🐌“) · flink: In diesem Stream
+  // hat ihn der Chat noch nicht Trödeladam genannt
   rechts: (g) => Math.abs(g.player.x - rechteSpur(g.player)) <= SPUR_HALB,
   troedelt: (g) => {
     const v = g.player.kmh;
-    const lim = g.limitHier();
-    return v >= TROEDELT.min && v < TROEDELT.kmh && !(lim && v >= TROEDELT.anteil * lim);
+    return v >= TROEDELT.min && v < TROEDELT.kmh && !g.stuck && !g.haeltLimit();
   },
+  flink: (g) => !g.troedel?.n,
   geblitzt: (g) => g.ds.just('geblitzt'),
   rempler: (g) => g.ds.just('rempler'),
   folge: (g) => g.ds.just('folge'),
