@@ -354,14 +354,15 @@ export class StreamPart {
 
   /**
    * Reise: die Leute des Streams (data.js CREW) – die Raids von König Knolli und Scarbex (grosse.js: im Wechsel) und
-   * ihr Jubel danach, die Mods, die Discord-Erinnerung und das stille Herz. Ihre Uhren laufen nicht, solange der Stream
-   * im Funkloch hängt.
+   * ihr Jubel danach, die Raids der kleinen Streamer (kleine.js), die Mods, die Discord-Erinnerung und das stille Herz.
+   * Ihre Uhren laufen nicht, solange der Stream im Funkloch hängt.
    */
   updateCrew(dt) {
     const T = this.crewT;
     if (this.funkloch > 0) return;
     // die Discord-Fans (discordfans.js): ihre Antworten, wenn sie passen
     this.discord?.update(dt);
+    this.kleine.update(dt);
     const M = (r) => rand(r[0], r[1]) * 60;
     for (const k in T) T[k] -= dt;
     // (hat der Hausmeister von La Famila seinen Auftritt, wartet der Raid: Mittendrin ist der Chat knapp drei Sekunden weg)

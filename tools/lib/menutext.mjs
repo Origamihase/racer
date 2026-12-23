@@ -112,7 +112,8 @@ export const FORMATE = [[360, 640], [375, 553], [390, 844], [667, 375], [844, 39
  * „Heinzelmännchenbrunnen“ – eine Folge in Köln – aus seiner Kachel unter „Folgen dieses Streams“, und in 360 px ragte
  * das Geld eines Streams von 40 Minuten, „+27.496,45 €“, rechts aus seinem Kasten): je eine Folge an den Orten mit
  * den längsten Namen und den längsten Brunnen, das Geld mit fünf Stellen vor dem Komma, die längsten Namen des Chats
- * unter „Danke an“, Schäden und Ladestrom mit ihren Zahlen. Liefert { marks, over } für Menus.render_over.
+ * unter „Danke an“ (einer hat viermal geraidet und bekommt den Pokal), Schäden und Ladestrom mit ihren Zahlen.
+ * Liefert { marks, over } für Menus.render_over.
  */
 export async function abspannLang() {
   const { places } = await import('../../src/map/graph.js');
@@ -129,7 +130,7 @@ export async function abspannLang() {
   const nicks = new Set();
   for (let n = 0; n < 200_000; n += 7) nicks.add(nickZu(n));
   const namen = [...[...nicks].sort((a, b) => b.length - a.length).slice(0, 6), ...[...DISCORD_HERZEN].sort((a, b) => b.length - a.length).slice(0, 2)];
-  const fans = { donors: namen.map((name, i) => ({ name, sum: 9999.99 - i, n: 3 })), bidders: namen.map((name, i) => ({ name, sum: 9999.99 - i, n: 3 })), gifters: namen.map((name, i) => ({ name, count: 99 - i })), vips: namen, raids: [{ name: namen[0], sum: 9999, n: 2 }], verein: null };
+  const fans = { donors: namen.map((name, i) => ({ name, sum: 9999.99 - i, n: 3 })), bidders: namen.map((name, i) => ({ name, sum: 9999.99 - i, n: 3 })), gifters: namen.map((name, i) => ({ name, count: 99 - i })), vips: namen, raids: [{ name: namen[0], sum: 9999, n: 4 }], verein: null };
   const over = {
     money: 99999.99, wallet: 999999.99, distance: 999_999, best: 999_999, fans,
     breakdown: { Spenden: 49999.99, 'Navi-Gebote': 49999.99, Abos: 9999.99, 'VIP-Abos': 9999.99, Schäden: -9999.99, Ladestrom: -999.99 },

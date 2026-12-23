@@ -98,6 +98,12 @@ const jahr = (r) => 1955 + Math.floor(r() * 55); // 1955–2009
 const p = (r, arr) => arr[Math.floor(r() * arr.length)];
 const vorname = (r) => p(r, VORNAME);
 const klein = (s) => s.toLowerCase();
+/** Ein Spitzname, [Ding, Vorname], gern mit gleichem Anfang: „Krümel“ und „Karl“ */
+const spitzname = (r) => {
+  const v = vorname(r);
+  const gleich = DING.filter((d) => d[0] === v[0]);
+  return [gleich.length && r() < 0.7 ? p(r, gleich) : p(r, DING), v];
+};
 
 // die Muster mit ihrem Gewicht (wie oft sie im Chat vorkommen)
 const MUSTER = [
@@ -121,11 +127,9 @@ const MUSTER = [
     if (k === 4) return v + Math.floor(10 + r() * 990);
     return 'einfach_' + klein(v);
   }],
-  // Spitzname: Ding + Vorname, gern mit gleichem Anfang
+  // Spitzname: Ding + Vorname: „KrümelKarl“, „socken_susi“
   [12, (r) => {
-    const v = vorname(r);
-    const gleich = DING.filter((d) => d[0] === v[0]);
-    const d = gleich.length && r() < 0.7 ? p(r, gleich) : p(r, DING);
+    const [d, v] = spitzname(r);
     return r() < 0.25 ? klein(d) + '_' + klein(v) : d + v;
   }],
   // Titel vor einem Wort: „Herr_Rasthof“, „OnkelPommes“, „Baron_von_Ebbelwoi“
@@ -172,4 +176,26 @@ export function nickAus(r) {
 /** Der Name zu einer Zahl: immer derselbe (eigener Zufall aus der Zahl, zieht nichts aus Math.random). */
 export function nickZu(n) {
   return nickAus(mulberry32(((n >>> 0) * 2654435761 + 0x9e3779b9) >>> 0));
+}
+
+// die Kanäle kleiner Streamer (game/kleine.js): oft ein Spitzname, sonst ein Titel oder ein Tier, dahinter eine Endung
+const TIER_KANAL = TIER_MIT.filter((t) => !t.startsWith('_'));
+const KANAL = [
+  (r) => spitzname(r).join(''),
+  (r) => spitzname(r).join(''),
+  (r) => p(r, TITEL) + p(r, WORT),
+  (r) => p(r, TIER) + p(r, TIER_KANAL),
+];
+const KANAL_ENDE = ['TV', 'TV', 'TV', '_live', '_streamt'];
+
+/**
+ * Ein Kanal aus dem Zufall r: „KrümelKarlTV“, „OnkelPommes_live“, „OtterImPyjamaTV“. Vor der Endung stehen immer
+ * mindestens zwei Wörter, denn mit einem allein („PopcornTV“) heißt schon jemand so. Höchstens 22 Zeichen, wie bei nickAus.
+ */
+export function kanalAus(r) {
+  for (let versuch = 0; versuch < 8; versuch++) {
+    const n = p(r, KANAL)(r) + p(r, KANAL_ENDE);
+    if (n.length <= 22) return n;
+  }
+  return p(r, DING) + 'KarlTV';
 }

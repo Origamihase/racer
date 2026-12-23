@@ -432,8 +432,9 @@ export const CENT_MEHR = {
 
 /**
  * Der Pokal im Abspann (ProSieben-Liveshow, 26.04.2026, Twitch-Clips „Geschenk für Joko und Klaas“ und „Joko bekommt
- * seinen Pokal.“): Adam prämierte Gäste, die es live in seinen Stream geschafft haben. Im Spiel bekommt ihn, wer
- * geraidet hat (König Knolli und Scarbex), mit Adams Aufschrift; {name}: der Gast.
+ * seinen Pokal.“): Adam prämierte Gäste, die es live in seinen Stream geschafft haben. Im Spiel bekommen ihn die
+ * großen Streamer, die geraidet haben (König Knolli und Scarbex), und der kleine, der wiederkam, bis er 150 Leute
+ * mitbrachte (game/kleine.js), mit Adams Aufschrift; {name}: der Gast.
  */
 export const POKAL = {
   titel: 'Pokal',

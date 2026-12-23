@@ -5,7 +5,8 @@
 //   einmal, James meldet ihn mit Cent, die Navi-Durchsage kommt ein zweites Mal mit demselben Ziel und dem Betrag mit
 //   Cent, er ist bezahlt, die Gebote der Auktion bleiben Zehner, der Chat staunt, das Sprachstudio liest Adams Worte vor;
 //   Mini Adam schreibt nicht in den Chat. Ohne live (Prüfstände) kommt er nie.
-// - Der Pokal im Abspann (POKAL, ProSieben-Liveshow 26.04.2026) mit Adams Aufschrift, für jeden, der geraidet hat.
+// - Der Pokal im Abspann (POKAL, ProSieben-Liveshow 26.04.2026) mit Adams Aufschrift, für die großen Streamer, die
+//   geraidet haben, und den kleinen, der bis zum Schluss wiederkam (kleine.js).
 // - Die Bürstenfrau bleibt die Bürstenfrau (der „Bürstenmann“ der Clip-Auswertung ist dieselbe Händlerin), und nichts
 //   aus dem Gerichtssaal kommt ins Spiel.
 //   node tools/twitchfunde-test.mjs
@@ -161,13 +162,14 @@ for (const z of gebotsZeilen) {
 }
 for (const c of cents) console.log('  ' + c);
 
-// --- der Pokal im Abspann: für jeden, der geraidet hat (König Knolli, Scarbex), sonst für niemanden ---------------------
+// --- der Pokal im Abspann: für die großen, die geraidet haben, und den kleinen, der bis zum Schluss wiederkam ----------
 {
   const { renderAbspann, overAus } = await import('./lib/abspann.mjs');
   const mit = await overAus({ secs: 60 });
-  mit.fans.raids = [{ name: 'König Knolli', n: 1, sum: 412 }, { name: 'Scarbex', n: 1, sum: 280 }];
+  mit.fans.raids = [{ name: 'König Knolli', n: 1, sum: 412 }, { name: 'Scarbex', n: 1, sum: 280 }, { name: 'SockenSusiTV', n: 4, sum: 180 }, { name: 'OnkelPommesTV', n: 1, sum: 31 }];
   const text = renderAbspann(mit).text;
-  for (const { name } of mit.fans.raids) ok(text.includes(`${name}: für erfolgreichen und netten Auftritt beim Erfinder von IRL (Mini Adam, damit das nicht unklar ist)`), `Der Pokal für ${name} fehlt im Abspann`);
+  for (const { name } of mit.fans.raids.slice(0, 3)) ok(text.includes(`${name}: für erfolgreichen und netten Auftritt beim Erfinder von IRL (Mini Adam, damit das nicht unklar ist)`), `Der Pokal für ${name} fehlt im Abspann`);
+  ok(!text.includes('OnkelPommesTV: für'), 'Pokal für einen kleinen Streamer, der nur einmal da war');
   const ohne = await overAus({ secs: 60 });
   ohne.fans.raids = [];
   ok(!renderAbspann(ohne).text.includes('Erfinder von IRL'), 'Pokal im Abspann ohne Raid');
