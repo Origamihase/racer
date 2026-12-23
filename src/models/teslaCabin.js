@@ -99,8 +99,10 @@ export function buildTeslaCabin({ R, wheel }) {
   const [u0, u1] = [1.46, 3.98];
   const [z0, z1] = [uToZ(1.56), uToZ(3.94)];
   const WX = 0.69;
-  // (hinten passt der Boden zwischen die Radhäuser: Neben den Reifen stand er 7 cm hinein und lag dort als heller Strich)
-  for (const [x, a, b] of [[WX, z0, uToZ(3.34)], [0.61, uToZ(3.34), z1]]) add(skin([[v3(-x, 0.28, a), v3(x, 0.28, a)], [v3(-x, 0.28, b), v3(x, 0.28, b)]], { face: v3(0, 2, 0.5) }), C.carpet);
+  // (hinten passt der Boden zwischen die Radhäuser, und davor endet er vor ihrer Wand: Ragte er hinein, lag er neben oder vor
+  // dem Reifen als heller Strich)
+  const RADHAUS = uToZ(3.325);
+  for (const [x, a, b] of [[WX, z0, RADHAUS], [0.61, RADHAUS, z1]]) add(skin([[v3(-x, 0.28, a), v3(x, 0.28, a)], [v3(-x, 0.28, b), v3(x, 0.28, b)]], { face: v3(0, 2, 0.5) }), C.carpet);
   add(skin([[v3(-WX, 0.28, -0.72), v3(WX, 0.28, -0.72)], [v3(-WX, 0.74, -0.72), v3(WX, 0.74, -0.72)]], { face: v3(0, 0.5, 1) }), C.low);
   const us = Array.from({ length: 23 }, (_, i) => lerp(u0, u1, i / 22));
   // Türen und Säulen laufen vorn und hinten unter den Scheiben aus: überall ein Stück unter dem Glas bleiben
@@ -119,7 +121,7 @@ export function buildTeslaCabin({ R, wheel }) {
   // Verkleidung der Radhäuser neben der Rückbank und die Wand dahinter: Sonst sah man von oben ins Rad und von vorn neben der
   // Lehne durch den Kofferraum auf die Straße
   for (const s of [-1, 1]) {
-    const [a, b] = [uToZ(3.34), uToZ(3.9)];
+    const [a, b] = [RADHAUS, uToZ(3.9)];
     add(skin([[0.612, 0.28], [0.612, 0.705], [WX, 0.715]].map(([x, y]) => [v3(s * x, y, a), v3(s * x, y, b)]), { face: v3(0, 3, 0.5) }), C.low);
     add(skin([[v3(s * 0.612, 0.28, a), v3(s * WX, 0.28, a)], [v3(s * 0.612, 0.705, a), v3(s * WX, 0.715, a)]], { face: v3(0, 0.6, -1) }), C.low);
   }
