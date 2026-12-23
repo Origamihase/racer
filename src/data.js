@@ -1875,10 +1875,10 @@ export const JOB_TEMPLATES = [
   { id: 'rain8', text: '8 km im Regen fahren', sag: 'Fahr acht Kilometer im Regen.', goal: 8000, stat: 'rainDistance', wenn: 'du 8 km im Regen durchhältst' },
 ];
 
-// Reise: OMIs Akku-Warnungen nennen den nächsten Ladeplatz auf dem Weg mit Entfernung (trip.js nextRest: ein Ladepark
-// oder die Ladesäule eines Orts, „Ladesäule in …“); Taste L oder der Knopf „Ladestopp einplanen“ machen ihn zum
-// Zwischenziel. Dort parkt der Wagen an der freien Säule ein und lädt im Zeitraffer voll (Akku.start,
-// xxl/charge.js STOP). {pct} Prozent, {park} Name, {km} Weg.
+// Reise: OMIs Akku-Warnungen nennen einen Ladeplatz mit Entfernung (akku.js journeyBattery: ein Ladepark oder die
+// Ladesäule eines Orts, „Ladesäule in …“); Taste L oder der Knopf „Ladestopp einplanen“ machen ihn zum Zwischenziel.
+// Dort parkt der Wagen an der freien Säule ein und lädt im Zeitraffer voll (Akku.start, xxl/charge.js STOP). {pct}
+// Prozent, {park} Name, {km} Weg.
 /**
  * So schnell sinkt der Akku, gemessen am ursprünglichen Verbrauch (Player.update: Stream-Technik und Fahren; REISE_AKKU
  * perM rechnet damit): halb so schnell (Besitzer, 27.11.2026: „etwa 50 % langsamer sinken“).
@@ -1894,6 +1894,8 @@ export const REISE_AKKU = {
   past: 15,
   look: 8,
   reserve: 0.85, // so viel des Akkus gilt als sicher nutzbar
+  angebot: 20, // so viele Sekunden, nachdem OMI zu fragen begann („Einplanen?“), nimmt Taste L genau diesen Ladeplatz
+  satz: 8, // so viele Sekunden dauert OMIs Satz samt dem Griff zur Taste: Was bis dahin vorbei ist, nennt sie nicht
   // Prozent je Meter Straße, bis measure Meter davon seit dem Laden gemessen sind (Player.update vor AKKU_TEMPO: auf der
   // Autobahn bei 38 m/s rund 0,0052; echte Straße mischt Rampen und Zubringer um 0,006 mit Orten um 0,0086 – gemessen
   // 0,0053 bis 0,0061 samt dem Halt am Brunnen; mal AKKU_TEMPO)

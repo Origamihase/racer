@@ -38,6 +38,10 @@ export const AKKU_MOVING = 2;
 export const meterAkku = () => ({ next: 0, s: NaN, b: 0, open: { m: 0, pct: 0 }, real: { m: 0, pct: 0 }, park: null });
 /** Ein Weg, den kein Akku schafft (Akku.reachable): kein Ziel oder kein Park dahinter. */
 const NOWHERE = { m: Infinity, realM: 0 };
+/** So viele Sekunden braucht der Wagen auf der Autobahn noch hinüber in eine Ausfahrt, die er eben erst nehmen will. */
+const RUEBER = 3;
+/** Derselbe Ladeplatz (Park oder Ladesäule eines Orts)? */
+const gleich = (a, b) => a.park === b.park && a.post === b.post;
 
 /**
  * Was der Akku vom Spiel liest oder aufruft (und sonst nichts): der Wagen, die Welt mit der Reise, die Spielzeit, ob und
@@ -75,6 +79,9 @@ export class Akku {
     // letzten (journeyBattery: früh noch einmal bei einem neuen Ziel)
     this.named = new Set();
     this.earlyTarget = null;
+    // der Ladeplatz, nach dem OMI zuletzt gefragt hat („… Einplanen?“): { park, post, t }, t wann ihr Satz begann
+    // (journeyBattery); Taste L nimmt ihn an (planStop)
+    this.angebot = null;
     this.hadPlan = false;
     this.low = { lvl: 0, t: 0 };
     this.hint = false;
@@ -136,11 +143,12 @@ export class Akku {
   /**
    * Akku auf der Reise (REISE.md A5): Geladen wird in den Ladeparks an den Ausfahrten und an der Ladesäule jedes Orts auf
    * dem Weg. OMI warnt bei REISE_AKKU.warn (25 % und 10 %) und nennt den nächsten Ladeplatz in Reichweite mit
-   * Entfernung (trip.nextRest: auf dem Weg, sonst der nächste Park über Straßen, ein Abstecher). Schon früher, unter
-   * REISE_AKKU.early, warnt sie, sobald er der letzte in Reichweite ist (reachable): Der übernächste und das Ziel liegen
-   * weiter weg, wer an ihm vorbeifährt, kommt nicht mehr an. Ist ein Stopp geplant, sagt sie nur, wie weit es bis dorthin
-   * ist. warned: 1 früh, 2 bei 25 %, 3 bei 10 %; nach dem Laden wieder 0, ebenso, wenn ein geplanter Stopp entfällt
-   * (warns zählt alle Warnungen). Einmal je Sekunde misst sie dazu den Verbrauch je Meter Straße (meter, perM).
+   * Entfernung – denselben, den Taste L einplant (genannt). Schon früher, unter REISE_AKKU.early, warnt sie, sobald auf
+   * dem Weg nur noch einer in Reichweite liegt (reachable): Der übernächste und das Ziel liegen weiter weg, wer an ihm
+   * vorbeifährt, kommt nicht mehr an. Fragt sie, ob sie ihn einplanen soll, nimmt Taste L genau ihn (angebot, planStop).
+   * Ist ein Stopp geplant, sagt sie nur, wie weit es bis dorthin ist. warned: 1 früh, 2 bei 25 %, 3 bei 10 %; nach dem
+   * Laden wieder 0, ebenso, wenn ein geplanter Stopp entfällt (warns zählt alle Warnungen). Einmal je Sekunde misst sie
+   * dazu den Verbrauch je Meter Straße (meter, perM).
    */
   journeyBattery() {
     const p = this.g.player;
@@ -160,10 +168,10 @@ export class Akku {
     }
     a.s = p.s;
     a.b = p.battery;
-    // die Akku-Karte nennt denselben Ladepark wie OMI: den nächsten in Reichweite, sonst den Abstecher dorthin
+    // die Akku-Karte nennt denselben Ladeplatz wie OMI
     const fits = (q) => this.reachable(q);
     if (p.battery <= AKKU_CARD.at[0] + 1) {
-      const [q] = trip.restsAhead(1, fits);
+      const q = this.genannt();
       a.park = q ? { name: q.name, at: trip.km + q.km, planned: q.planned } : null;
     }
     if (p.battery > A.early + 5) {
@@ -234,15 +242,20 @@ export class Akku {
     const said = this.g.auction.said;
     const nochmal = !lvl && this.warned === 1 && !!ziel && ziel !== this.earlyTarget && said?.t === ziel && !!said.gesagt;
     if (!lvl && (p.battery > A.early || (this.warned && !nochmal))) return;
-    const rests = trip.restsAhead(lvl ? 2 : A.look, fits);
-    const r = rests[0];
+    // (Unter warn nennt sie den nächsten Ladeplatz, den Taste L einplant, auch abseits des Wegs; früh den letzten in
+    // Reichweite auf dem Weg. Bis 23.12.2026 nannte sie auch unter warn nur einen am Weg – „Nächster Ladestopp: Ladepark
+    // Riedstadt, in 26 Kilometern“ –, und L plante einen näheren abseits davon: Code-Audit 11 R70-A1)
+    const rests = lvl ? [] : trip.restsAhead(A.look, fits);
+    const r = lvl ? this.genannt() : (rests.find(fits) ?? rests[0]);
     // früh nur, wenn r der letzte Halt in Reichweite ist: Hinter ihm liegt keiner in Reichweite, der die Fahrt verlängert
     // (A.past km und mehr dahinter – die Ladesäulen der nächsten Orte zählen nicht), und auch das Ziel samt einem Park
     // von dort ist nicht zu schaffen. Liegt die volle Liste ganz in diesen A.past km, ist unbekannt, was danach kommt:
-    // dann nicht.
+    // dann nicht. Und nicht für einen Platz hinter einer Überfahrt (hop): Dorthin rollt der Wagen ohnehin, gewarnt wird
+    // drüben, mit den Kilometern von dort (Code-Audit 11 R70-A1: „Ladesäule in Kapstadt in 10809 Kilometern liegt noch in
+    // Reichweite. Ladestopp einplanen?“ kam auf der A3, 16 km vor dem Flughafen).
     const open = rests.length >= A.look && Math.max(...rests.map((q) => q.km)) < r.km + A.past;
     const beyond = () => open || rests.some((q) => q.km >= r.km + A.past && fits(q)) || fits(trip.pastTarget() ?? NOWHERE);
-    if (!lvl && (!r || r.planned || (fits(r) && beyond()))) return;
+    if (!lvl && (!r || r.planned || r.hop || (fits(r) && beyond()))) return;
     // (noch einmal nur für einen Platz in Reichweite, der noch nicht genannt war)
     const platz = r ? (r.post >= 0 ? 'post:' + r.post : 'park:' + r.park) : null;
     if (nochmal && (!fits(r) || this.named.has(platz))) return;
@@ -266,9 +279,10 @@ export class Akku {
     const schwelle = lvl === 3 ? A.warn[1] : lvl ? A.warn[0] : A.early;
     const wortlaut = () => {
       if (lvl ? p.battery >= schwelle : p.battery > schwelle) return null;
-      if (!r) return trip.restsAhead(1, fits).length ? null : satz(null);
-      const q = trip.restsAhead(lvl ? 2 : A.look, fits).find((x) => x.park === r.park && x.post === r.post);
-      return q && q.planned === r.planned ? satz(q) : null;
+      if (!r) return this.genannt() ? null : satz(null);
+      // („Nächster Ladestopp“ nur, solange er der nächste ist; der letzte in Reichweite, solange er voraus liegt)
+      const q = lvl ? this.genannt() : trip.restsAhead(A.look, fits).find((x) => gleich(x, r));
+      return q && gleich(q, r) && q.planned === r.planned ? satz(q) : null;
     };
     // das Angebot am Rand und der Chat kommen mit OMIs Satz, nicht schon, wenn er sich anstellt: Beginnt eine Folge
     // mitten in ihm, geht das Angebot mit ihm (onDrop) und kommt mit ihm nach der Folge wieder (speech.js cutForEpisode)
@@ -278,12 +292,16 @@ export class Akku {
     this.g.say(text, 'worried', {
       wortlaut,
       onStart: () => {
+        if (offer) this.angebot = { park: r.park, post: r.post, t: this.g.t };
         if (offer && !this.hint && !this.g.wayHint && !this.g.kaugummi?.hint && !this.g.markt?.nebenLuecke) this.g.ui.toast('🔌 Ladestopp einplanen: ' + (this.g.touchUI ? 'Knopf unten' : hinweisTaste('ladestopp', this.g.device)), 'info', 'ladestopp');
         if (!chatted) this.g.chat(chat);
         chatted = true;
       },
       onDrop: () => {
-        if (offer) this.g.ui.dropKey('ladestopp');
+        if (offer) {
+          this.angebot = null;
+          this.g.ui.dropKey('ladestopp');
+        }
         // nie gesprochen (verfallen, weil sie zu lange hinter einem langen Satz oder einer Folge BrunnenTV unterwegs
         // wartete): Die Warnung gilt als nicht gegeben, der nächste Durchlauf warnt neu, mit den Zahlen von dann – sonst
         // kam bis zur nächsten Stufe weder Satz noch Angebot noch Chat (Audit 10, Befund S2, 18.12.2026). Ein Satz, den
@@ -410,9 +428,35 @@ export class Akku {
   }
 
   /**
-   * Ladestopp einplanen (Reise; Taste L, Touch-Knopf „Ladestopp einplanen“): Der nächste Ladeplatz auf dem Weg wird
-   * Zwischenziel – ein Ladepark (das Navi führt hinein und danach weiter zum Ziel) oder die Ladesäule eines Orts, durch
-   * den der Weg führt (der Wagen hält dort). Ein zweiter Druck streicht den Stopp wieder.
+   * Die nächsten Ladeplätze, auch abseits des Wegs (trip.restsAhead mit alle), die der Wagen noch nimmt, wenn er vorher
+   * sek Sekunden weiterfährt wie jetzt: Vor der Säule am Weg kommt er dann noch sanft zum Stehen (BRAKE_PLAN; langsam in
+   * einem Ort zählt sie auch auf 60 m noch, nicht erst ab POST.near), an die Ausfahrt kommt er noch hinüber (RUEBER).
+   */
+  plaetze(sek = 0) {
+    const fits = (q) => this.reachable(q);
+    const v = Math.max(0, this.g.player.speed);
+    const halt = 40 + (v * v) / (2 * BRAKE_PLAN);
+    return this.g.world.trip().restsAhead(4, fits, Math.min(POST.near, halt) + v * sek, true, v * (sek + RUEBER));
+  }
+
+  /** Der nächste Ladeplatz, den der Akku schafft; schafft er keinen, der nächste überhaupt (null: keiner). */
+  naechste(rs = this.plaetze()) {
+    return rs.find((q) => this.reachable(q)) ?? rs[0] ?? null;
+  }
+
+  /**
+   * Der Ladeplatz, den OMI nennt: der nächste, der nach ihrem Satz noch zu nehmen ist (REISE_AKKU.satz). Schafft der Akku
+   * keinen davon, der nächste, den Taste L jetzt plant: Lieber eine Ausfahrt gleich voraus als ein Park außer Reichweite.
+   */
+  genannt() {
+    return this.plaetze(REISE_AKKU.satz).find((q) => this.reachable(q)) ?? this.naechste();
+  }
+
+  /**
+   * Ladestopp einplanen (Reise; Taste L, Touch-Knopf „Ladestopp einplanen“): Der Ladeplatz, nach dem OMI eben gefragt hat
+   * (angebot, REISE_AKKU.angebot Sekunden lang), sonst der nächste wird Zwischenziel – ein Ladepark (das Navi führt hinein
+   * und danach weiter zum Ziel) oder die Ladesäule eines Orts (der Wagen hält dort). Ein zweiter Druck streicht den Stopp
+   * wieder.
    */
   planStop() {
     if (!this.g.running || this.charging) return;
@@ -424,15 +468,16 @@ export class Akku {
       this.ohnePlan(A.cancel);
       return;
     }
-    // eine Säule am Weg zählt, solange der Wagen davor noch sanft zum Stehen kommt (BRAKE_PLAN): langsam in einem Ort
-    // ist die Säule voraus auch auf 60 m noch die nächste, nicht erst ab POST.near
-    const v = Math.max(0, this.g.player.speed);
-    const near = Math.min(POST.near, 40 + (v * v) / (2 * BRAKE_PLAN));
-    // der nächste Ladeplatz, den der Akku schafft – auch abseits des Wegs (restsAhead mit alle); schafft er keinen, der
-    // nächste überhaupt
-    const fits = (q) => this.reachable(q);
-    const rs = trip.restsAhead(4, fits, near, true);
-    const r = rs.find(fits) ?? rs[0] ?? null;
+    // Wer OMIs Frage mit L beantwortet, bekommt den Ladeplatz, nach dem sie gefragt hat – solange er voraus liegt und der
+    // Akku ihn schafft (oder keinen anderen). (Code-Audit 11 R70-A1, 23.12.2026: „Ladepark Alsfeld-Nord in 2,7 Kilometern
+    // liegt noch in Reichweite. Ladestopp einplanen?“, L plante die Ladesäule 100 m voraus; bei 19 von 48 Fragen kam ein
+    // anderer Platz)
+    const rs = this.plaetze();
+    // (plaetze(A.satz): Sie nannte ihn, weil eine Ausfahrt zu einem näheren für ihren Satz schon zu nah war)
+    const frage = this.angebot && this.g.t - this.angebot.t < A.angebot ? this.angebot : null;
+    const an = frage && [...rs, ...this.plaetze(A.satz)].find((q) => gleich(q, frage));
+    const r = an && (this.reachable(an) || !rs.some((q) => this.reachable(q))) ? an : this.naechste(rs);
+    this.angebot = null;
     if (!r) {
       this.ohnePlan(A.noPark);
       return;

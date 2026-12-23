@@ -91,7 +91,7 @@ const src = (f) => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8')
   ok(!!a.chargeSpot(trip, v, true), `Säule: Taste L bei 20 km/h ${25} m davor lädt nicht dort (Halt nach ${((v * v) / (2 * BRAKE_PLAN)).toFixed(1)} m)`);
   trip.s = POST.halt + POST_ZONE.ahead + 5;
   ok(!a.chargeSpot(trip, v, true), 'Säule: Taste L hinter der Zone lädt trotzdem dort');
-  ok(/restsAhead\(4, fits, near, true\)/.test(src('game/akku.js')), 'Taste L: plant nicht den wirklich nächsten Ladeplatz (alle)');
+  ok(/restsAhead\(4, fits, [^;]*, true, /.test(src('game/akku.js')), 'Taste L: plant nicht den wirklich nächsten Ladeplatz (alle)');
   ok(!/sceneSkip\(stopRun/.test(src('main.js')), 'Ladestopp lässt sich überspringen');
 }
 
