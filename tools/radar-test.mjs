@@ -67,8 +67,12 @@ function witness(who, log, now, base = {}) {
 
 /** Alles, was in einem Aufruf an Text steckt (auch in Objekten wie der Chat-Zeile), als eine Zeile. */
 const textOf = (e) => JSON.stringify(e.args) || '';
-// Wörter, an denen eine Vorwarnung zu erkennen wäre
-const WARNING = /blitz|radar|tempolimit/i;
+// „Blitzsauber!“ kam im Chat 73 m vor der Kamera (Rüttel 1). Eine Warnung im selben Satz zählt weiterhin.
+const WARNING = /blitz(?!sauber)|radar|tempolimit/i;
+ok(!WARNING.test('Blitzsauber!'), 'Ein Lob gilt als Blitzerwarnung');
+for (const wort of ['Blitz', 'Blitzer', 'geblitzt', 'Radar', 'Tempolimit']) {
+  ok(WARNING.test('Blitzsauber! Achtung, ' + wort), `Vorwarnung mit „${wort}“ nach einem Lob übersehen`);
+}
 // Keine Vorwarnung ist der Job des Abends „An einem Blitzer vorbei, ohne geblitzt zu werden“: Die Job-Liste nennt ihn, das
 // Sprachstudio liest ihn vor (seit 23.12.2026; Rüttel-Probe, Verschiebung 6), und wer dafür eine Spende versprochen hat,
 // schreibt es kurz nach dem Start in den Chat – wo auch immer ein Blitzer steht
