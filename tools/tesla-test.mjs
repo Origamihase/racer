@@ -4,7 +4,8 @@
 // Die Außenhaut entsteht aus einer Formel (models/teslaForm.js), Bleche, Scheiben, Leuchten und Fugen sind Ausschnitte
 // davon (teslaAussen.js, teslaTeile.js). Geprüft wird das gebaute Modell ohne Grafikkarte:
 //  1. Aufwand: nicht mehr Ecken, Dreiecke, Zeichenaufrufe und Schatten als vor dem Umbau.
-//  2. Die Netze sind heil: keine ungültige Zahl, links und rechts gleich, in der Mitte kein Spalt.
+//  2. Die Netze sind heil: keine ungültige Zahl, links und rechts gleich, in der Mitte kein Spalt, und keine schmale Wand an
+//     der Kante des Blechs ist blank (dort stünden einzelne helle Punkte).
 //  3. Die Maße des Vorbilds (Model 3, Baujahr 2021).
 //  4. Keine Löcher: Von außen trifft der Blick überall zuerst eine Vorderseite (Rückseiten zeichnet das Spiel nicht, dort
 //     sähe man hindurch), und neben jeder Kante im Lack liegt gleich etwas darunter (beim Bau blitzten rund um die Leuchten
@@ -144,6 +145,20 @@ const dreiecke = (m, f) => {
     ok(!schief.length, `${name}: ${schief.length} Ecken schauen mehr als 60° an ihrer Fläche vorbei, etwa bei ${schief.slice(0, 2).map(ort).join(' und ')}`);
   }
   ok(geprueft > 10000, `Normalen: nur ${geprueft} Ecken schauen nach außen`);
+  // Eine Wand, die am Blech beginnt, hat dort dessen Normale und dreht sie auf ein, zwei Zentimetern zu ihrer eigenen. Blank
+  // spiegelt so ein Streifen alles vom Boden bis zum Himmel: Rund um das hintere Kennzeichen standen einzelne helle Bildpunkte
+  // (gefunden am 23.12.2026)
+  const { position: P, normal: N, stoff: S } = teile.geometry.attributes;
+  const [waende, blank] = [[], []];
+  dreiecke(teile, ([a], I) => {
+    if (!I.some((i) => blech.has(stelle(P, i)))) return;
+    const [u, v, w] = I.map((i) => new V().fromBufferAttribute(N, i));
+    if (Math.min(u.dot(v), v.dot(w), w.dot(u)) > Math.SQRT1_2) return;
+    waende.push(a);
+    if (I.some((i) => S.getX(i) < 0.25)) blank.push(a.clone());
+  });
+  ok(!blank.length, `Teile: ${blank.length} schmale Wände an der Kante des Blechs sind blank, etwa bei ${blank.slice(0, 2).map(ort).join(' und ')}`);
+  ok(waende.length > 200, `Teile: nur ${waende.length} schmale Wände an der Kante des Blechs gefunden`);
 }
 
 // --- 3. Maße ------------------------------------------------------------------------------------------------------------
