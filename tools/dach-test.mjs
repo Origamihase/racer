@@ -24,7 +24,9 @@
 //     Ladedach und unter Brücken spiegelte er nur Himmel, und die Haube glänzte dort golden in der Sonne): Das nächste
 //     Dach hängt im Lack so hoch wie gebaut, und der Shader trifft es genau dort, wo ein Strahl den Kasten trifft, in
 //     Schiff, Halle und Röhre auch die Wände. Jede Leuchte unter einem Dach steht im Lack, wo sie in der Welt hängt, und keine
-//     sonst. Beim Fahren springt nichts um, und auf keinen Teil des Wagens scheint unter dem Dach die Sonne.
+//     sonst. An einer scharfen Kante, an der sich die Normale je Bildpunkt um viele Grad dreht, bleibt ihr Spiegelbild nah am
+//     Mittel über den Bildpunkt (sonst: eine Kette heller Punkte an der Haube), auf ebenem Lack ist es genau. Beim Fahren
+//     springt nichts um, und auf keinen Teil des Wagens scheint unter dem Dach die Sonne.
 //   node tools/dach-test.mjs
 import { readFileSync } from 'node:fs';
 import { installDom } from './lib/fakedom.mjs';
@@ -514,7 +516,28 @@ const zahl7 = { strahlen: 0, treffer: 0, daneben: 0, lichter: 0, sprung: 0 };
   }
   const werte = () => Object.fromEntries(NAMEN.map((k) => [k, u[k].value.toArray()]));
   const imLack = rechner(text.Lack, 'cwDach');
+  const EBEN = [0, 0, 0]; // (cwBreit auf ebenem Lack: der Strahl dreht sich über den Bildpunkt nicht)
   const einheit = (v) => v.map((x) => x / Math.hypot(...v));
+  /** Was der Klarlack mit der Normale n im Blick hin spiegelt (rot), wenn sich die Normale über den Bildpunkt um grad dreht. */
+  const imPunkt = (() => {
+    const abschnitt = /#include <lights_fragment_maps>\n\{([^]*?)\n\}/.exec(text.Lack)[1];
+    const f = rechner(`vec3 imPunkt( vec3 geometryViewDir, vec3 normal, vec3 radiance, vec3 clearcoatRadiance ) {${abschnitt}\nreturn clearcoatRadiance; }`, 'imPunkt');
+    const V = { viewMatrix: [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]], inverseTransformDirection: (r) => r, material: { roughness: 0.3, clearcoatRoughness: 0.03 }, dFdy: () => [0, 0, 0] };
+    V.cwNachts = () => [0, 0, 0]; // (am Tag)
+    for (const k of ['cwBreit', 'cwLage', 'cwReihe', 'cwUmfeld', 'cwDach', 'cwSpiegelbild']) {
+      const g = rechner(text.Lack, k);
+      V[k] = (...a) => g(V, ...a);
+    }
+    return (hier, hin, n, grad) => {
+      const blick = new THREE.Vector3().fromArray(hin);
+      V.dFdx = () => {
+        const quer = new THREE.Vector3().crossVectors(new THREE.Vector3().fromArray(n), new THREE.Vector3(0, 1, 0)).normalize();
+        const [a, b] = [0, grad].map((w) => blick.clone().reflect(new THREE.Vector3().fromArray(n).applyAxisAngle(quer, (w * Math.PI) / 180)));
+        return b.sub(a).toArray();
+      };
+      return f(Object.assign(V, hier), hin.map((x) => -x), n, [0.5, 0.5, 0.5], [0.5, 0.5, 0.5])[0];
+    };
+  })();
   /** Trifft der Strahl den Kasten d (ein Quader der Welt, der Wagen bei s) oder eine seiner Wände, vorn und hinten um rand größer? */
   const trifft = (d, s, p, r, rand) => {
     const quader = (x0, x1, y0, y1) => {
@@ -546,7 +569,7 @@ const zahl7 = { strahlen: 0, treffer: 0, daneben: 0, lichter: 0, sprung: 0 };
         const [innen, aussen] = [trifft(d, s, p, r, -0.05), trifft(d, s, p, r, 0.05)];
         if (innen !== aussen) continue;
         n++;
-        const an = f(U, p, r, 0)[3];
+        const an = f(U, p, r, EBEN, 0)[3];
         if (innen) treffer++;
         if (innen === 'Wand') [waende, dicht] = [waende + 1, dicht + an];
         if (innen ? an < 0.5 : an > 0.5) daneben++;
@@ -580,7 +603,7 @@ const zahl7 = { strahlen: 0, treffer: 0, daneben: 0, lichter: 0, sprung: 0 };
       const p = [x - 0.5, 1, z2 + 0.7];
       for (const [dx, dz, hell] of [[0, 0, true], [x1 - x + 0.3, 0, false], [x0 - x - 0.3, 0, false], [0, (z1 - z0) / 2 + 0.3, false], [0, (z0 - z1) / 2 - 0.3, false]]) {
         zahl7.lichter++;
-        const [rot, , , an] = imLack(U, p, einheit([x + dx - p[0], d.unten - p[1], z2 + dz - p[2]]), 0);
+        const [rot, , , an] = imLack(U, p, einheit([x + dx - p[0], d.unten - p[1], z2 + dz - p[2]]), EBEN, 0);
         ok(an > 0.9 && (hell ? rot > 2 : rot > 0.1 && rot < 0.4), `${g.where}: Bei x ${(x + dx).toFixed(2)}, ${(s - z2 - dz).toFixed(1)} m hängt ${hell ? 'eine' : 'keine'} Leuchte, im Lack steht ${rot.toFixed(2)}`);
       }
     }
@@ -606,8 +629,34 @@ const zahl7 = { strahlen: 0, treffer: 0, daneben: 0, lichter: 0, sprung: 0 };
     // Die Grundschicht des Lacks ist rau: Dort verläuft das Licht der Leuchten. Blieb es so hell, wurde die ganze Haube grau
     const p = [park[0].x, 0.95, 0];
     const zum = einheit([(alle[0][0] + alle[0][1]) / 2 - p[0], d.unten - p[1], (alle[0][2] + alle[0][3]) / 2 + s - p[2]]);
-    const [blank, rauh] = [0.05, 0.5].map((rau) => imLack(U, p, zum, rau)[0]);
+    const [blank, rauh] = [0.05, 0.5].map((rau) => imLack(U, p, zum, EBEN, rau)[0]);
     ok(blank > 2 && rauh < 0.3 * blank, `Ladepark: In der rauen Schicht des Lacks ist ein Lichtband ${rauh.toFixed(2)} hell, im Klarlack ${blank.toFixed(2)}`);
+    // An einer scharfen Kante dreht sich der gespiegelte Strahl von einem Bildpunkt zum nächsten um viele Grad (grad: um so viel
+    // dreht sich die Normale). Mit nur einer Stelle je Bildpunkt (zur Gegenprobe) war die Kante der Haube im Titel eine Kette
+    // heller Punkte. Gemessen: mittlerer Fehler gegen das Mittel aus 60 Stellen. Auf ebenem Lack genügt eine Stelle
+    const hin = einheit([p[0] - park[0].x - 1.2, p[1] - 1.6, p[2] - 5]);
+    const hier = { ...U, uUmOrt: [p[0], 0, 0], uUmWeg: 0, uUmHimmel: [1, 1, 1], vCwGerade: p };
+    const [V3, HOCH] = [(v) => new THREE.Vector3().fromArray(v), new THREE.Vector3(0, 1, 0)];
+    for (const grad of [0.2, 6, 12, 25]) {
+      const f = { einmal: 0, jetzt: 0, n: 0 };
+      for (const l of alle.slice(0, 12)) {
+        const halb = V3(einheit([(l[0] + l[1]) / 2 - p[0], d.unten - p[1], (l[2] + l[3]) / 2 + s - p[2]])).sub(V3(hin)).normalize();
+        if (halb.y < 0.3) continue; // (schräg von hinten: Die Kante läge unter dem Wagen)
+        const kante = new THREE.Vector3().crossVectors(halb, HOCH).normalize();
+        const n = (w) => halb.clone().applyAxisAngle(kante, (w * Math.PI) / 180).toArray();
+        for (let i = 0; i < 28; i++) {
+          const w = ((i + 0.5) / 28 - 0.5) * grad;
+          const soll = Array.from({ length: 60 }, (_, k) => imPunkt(hier, hin, n(w + ((k + 0.5) / 60 - 0.5) * grad), 0)).reduce((q, v) => q + v, 0) / 60;
+          const [einmal, jetzt] = [0, grad].map((g) => imPunkt(hier, hin, n(w), g));
+          f.einmal += (einmal - soll) ** 2;
+          f.jetzt += (jetzt - soll) ** 2;
+          f.n++;
+        }
+      }
+      const [einmal, jetzt] = [f.einmal, f.jetzt].map((q) => Math.sqrt(q / f.n));
+      if (grad < 1) ok(f.n > 50 && Math.max(einmal, jetzt) < 0.02, `Ladepark: Auf ebenem Lack ist das Spiegelbild der Leuchten um ${jetzt.toFixed(3)} falsch`);
+      else ok(einmal > 0.4 && jetzt < 0.6 * einmal, `Ladepark: Dreht sich die Normale je Bildpunkt um ${grad}°, ist das Spiegelbild der Leuchten um ${jetzt.toFixed(2)} falsch (mit nur einer Stelle je Bildpunkt um ${einmal.toFixed(2)}): An den Kanten des Tesla stehen helle Punkte`);
+    }
   }
 
   // Beim Fahren springt im Lack nichts um: Auf 20 cm ändert sich im Mittel über 60 Blicke nach oben nur wenig
@@ -624,7 +673,7 @@ const zahl7 = { strahlen: 0, treffer: 0, daneben: 0, lichter: 0, sprung: 0 };
       const e = D2.naechstes(s, x);
       stoffe.dach(u, e, s, 1);
       const W2 = werte();
-      const bild = blicke.map((r) => (e.k > 0 ? imLack(W2, [x, 1, 0], r, 0)[3] : 0));
+      const bild = blicke.map((r) => (e.k > 0 ? imLack(W2, [x, 1, 0], r, EBEN, 0)[3] : 0));
       const anders = bild.reduce((m, w, i) => m + Math.abs(w - vorher[i]) / bild.length, 0);
       if (anders > sprung) [sprung, wo] = [anders, s];
       if (e.k > 0.9) daecher.add(Math.round(e.s0));
@@ -652,17 +701,17 @@ const zahl7 = { strahlen: 0, treffer: 0, daneben: 0, lichter: 0, sprung: 0 };
   ok(br === d && !br.hell && !br.licht && !br.zu && br.k === 1, 'Nach dem Ladepark leuchtet im Lack auch die nächste Brücke');
   const hell = (dach, tag) => {
     stoffe.dach(u, dach, 1000, tag);
-    return imLack(werte(), [9, 1, 0], [0, 1, 0], 0)[0];
+    return imLack(werte(), [9, 1, 0], [0, 1, 0], EBEN, 0)[0];
   };
   ok(hell(br, 1) > 0.1 && hell(br, 1) < 0.35 && hell(br, 0.13) < 0.05, `Brücke im Lack: am Tag ${hell(br, 1).toFixed(2)}, nachts ${hell(br, 0.13).toFixed(2)} (dunkler als der Himmel, heller als nichts)`);
   const frei = new Daecher().naechstes(1000, 9);
   stoffe.dach(u, frei, 1000, 1);
-  ok(frei.k === 0 && imLack(werte(), [9, 1, 0], [0, 1, 0], 0).every((x) => x === 0), 'Ohne Dach steht trotzdem eines im Lack');
+  ok(frei.k === 0 && imLack(werte(), [9, 1, 0], [0, 1, 0], EBEN, 0)[3] === 0, 'Ohne Dach steht trotzdem eines im Lack');
   const hinten = +/Q\.lo = s - (\d+);/.exec(readFileSync(new URL('../src/main.js', import.meta.url), 'utf8'))[1];
   ok(DACH_BILD[1] < hinten, `Im Lack ist ein Dach noch ${DACH_BILD[1]} m hinter dem Wagen zu sehen, gesammelt wird nur ${hinten} m weit: Dort springt es weg`);
   ok(DACH_BILD[0] >= 14, `Im Lack verschwindet eine Brücke schon ${DACH_BILD[0]} m weiter: Bei tiefer Sonne liegt der Wagen dort noch in ihrem Schatten`);
   // Sonne: auf jedem Teil des Wagens zählt nur, was am Dach vorbeikommt, bevor das Licht gerechnet wird
-  const schatten = 'cwSunK *= 1.0 - cwDach(vCwGerade, inverseTransformDirection(directionalLights[0].direction, viewMatrix), 0.0).a;';
+  const schatten = 'if (uUmDecke.z > 0.0) cwSunK *= 1.0 - cwDach(vCwGerade, inverseTransformDirection(directionalLights[0].direction, viewMatrix), vec3(0.0), 0.0).a;';
   for (const [name, f] of Object.entries(text)) {
     const [anfang, dach, licht] = ['float cwSunK = cwSunAt();', schatten, 'directLight.color *= cwSunK;'].map((x) => f.indexOf(x));
     ok(anfang > 0 && dach > anfang && licht > dach, `${name}: Unter einem Dach scheint die Sonne darauf`);

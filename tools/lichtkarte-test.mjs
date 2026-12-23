@@ -15,7 +15,8 @@
 //    sich die Arbeit auf mehrere Bilder.
 // 6. Autos: vorn weiß, hinten rot, beim Bremsen heller; das Licht fährt mit und lässt keine Spur zurück. Der eigene
 //    Wagen wirft nur rotes (seine Scheinwerfer sind genauer: cwKegel).
-// 7. Spiegelbild: Schaut der gespiegelte Strahl zur Laterne, ist es hell, daneben nicht.
+// 7. Spiegelbild: Schaut der gespiegelte Strahl zur Laterne, ist es hell, daneben nicht. An einer scharfen Kante, an der er
+//    sich je Bildpunkt um viele Grad dreht, bleibt es nah am Mittel über den Bildpunkt (sonst: eine Kette heller Punkte).
 //   node tools/lichtkarte-test.mjs
 import { makeWorld, THREE, G } from './lib/xxlwelt.mjs';
 import { rechner, bildVon } from './lib/glsl.mjs';
@@ -51,13 +52,20 @@ const mat = WELT.phys({ clearcoat: 1 });
 const sh = { uniforms: {}, vertexShader: THREE.ShaderLib.physical.vertexShader, fragmentShader: THREE.ShaderLib.physical.fragmentShader };
 mat.onBeforeCompile(sh, {});
 const laternen = rechner(sh.fragmentShader, 'cwLaternen');
-const glanz = rechner(sh.fragmentShader, 'cwGlanz');
+const [glanz, leuchte, breit] = ['cwGlanz', 'cwLeuchte', 'cwBreit'].map((f) => rechner(sh.fragmentShader, f));
 const uni = {};
 for (const [k, u] of Object.entries(sh.uniforms)) if (u.value?.isDataTexture) uni[k] = bildVon(u.value);
 const UP = [0, 1, 0];
 /** Lampenlicht (rot, grün, blau) an der Stelle p der geraden Welt (x quer, y hoch, z = −Meter voraus), Normale n. */
 const licht = (p, n = UP) => laternen({ ...uni, uLampe: 1, uLichtRing: sunUniforms.uLichtRing.value, vCwGerade: p }, n);
-const spiegelbild = (p, r) => glanz({ ...uni, uLampe: 1, uLichtRing: sunUniforms.uLichtRing.value, vCwGerade: p }, r)[0];
+const imLack = rechner(`vec3 imLack( vec3 normal ) { vec3 outgoingLight = vec3( 0.0 ); ${/vec3 cwR = [^]*?cwGlanz\([^;]*;/.exec(sh.fragmentShader)[0]} return outgoingLight; }`, 'imLack');
+/** Wie hell sich eine Leuchte am Punkt p im Strahl r spiegelt, der sich über den Bildpunkt um dreht verändert (0: ebener Lack). */
+const spiegelbild = (p, r, dreht = [0, 0, 0]) => {
+  const U = { ...uni, uLampe: 1, uLichtRing: sunUniforms.uLichtRing.value, vCwGerade: p, vViewPosition: UP, viewMatrix: 0, cwG: 1 };
+  Object.assign(U, { inverseTransformDirection: () => r, dFdx: () => dreht, dFdy: () => [0, 0, 0] });
+  Object.assign(U, { cwBreit: (x) => breit(U, x), cwLeuchte: (x) => leuchte(U, x), cwGlanz: (x, b) => glanz(U, x, b) });
+  return imLack(U, UP)[0];
+};
 
 /** Leuchtende Dreiecke einer Geometrie, in Stücke unter zwei Metern geteilt: { c: Mitte, n: Normale, a: Fläche }; fenster: nur die mit FENSTER_U. */
 function flaechen(geo, fenster) {
@@ -312,6 +320,27 @@ for (const [name, vor, markt = ''] of [['Hanau', 120], ['Cochem', 140], ['Ladepa
     alle('Hanau: Im Lack spiegelt sich die Laterne', nah, (l) => spiegelbild(P, strahl(l.p.x, l.p.z)) > 0.5, (l) => `${z2(spiegelbild(P, strahl(l.p.x, l.p.z)))} ${wo(l.p)}`);
     alle('Hanau: Neben der Laterne spiegelt sich nichts', nah, (l) => spiegelbild(P, strahl(l.p.x, l.p.z + 6)) < 0.05, (l) => `${z2(spiegelbild(P, strahl(l.p.x, l.p.z + 6)))} ${wo(l.p)}`);
     ok(spiegelbild(P, [0.99, 0.05, 0]) === 0 && spiegelbild([0, 9, 0], [0, 1, 0]) === 0, 'Ein flacher Strahl oder eine Wand weit oben spiegelt eine Laterne');
+    // An einer scharfen Kante dreht sich der Strahl von einem Bildpunkt zum nächsten um viele Grad (grad: um so viel dreht sich
+    // die Normale). Eine Leuchte steht dort in jedem Bildpunkt so hell, wie sie über ihn verteilt ist. Mit nur einer Stelle je
+    // Bildpunkt (zur Gegenprobe) war die Kante eine Kette heller Punkte. Gemessen: mittlerer Fehler gegen das Mittel aus
+    // 80 Stellen. Die Kante liegt quer zur Leuchte, und jeder Bildpunkt trifft sie ein wenig höher oder tiefer
+    const hin = new THREE.Vector3(P[0] - W.p.x - 3, P[1] - 3.2, P[2] - 7).normalize(); // (Blick der Drohne)
+    const minus = (a, b) => a.map((x, i) => x - b[i]);
+    for (const grad of [6, 12, 25, 45]) {
+      const fehler = [0, 0];
+      for (const l of nah) {
+        const halb = new THREE.Vector3().fromArray(strahl(l.p.x, l.p.z)).sub(hin).normalize();
+        const kante = new THREE.Vector3().crossVectors(halb, new THREE.Vector3(0, 1, 0)).normalize();
+        const r = (w) => hin.clone().reflect(halb.clone().applyAxisAngle(kante, (w * Math.PI) / 180)).toArray();
+        for (let i = 0; i < 28; i++) {
+          const w = ((i + 0.5) / 28 - 0.5) * grad;
+          const soll = Array.from({ length: 80 }, (_, k) => spiegelbild(P, r(w + ((k + 0.5) / 80 - 0.5) * grad))).reduce((s, v) => s + v, 0) / 80;
+          [[0, 0, 0], minus(r(w + grad), r(w))].forEach((dreht, k) => { fehler[k] += (spiegelbild(P, r(w), dreht) - soll) ** 2 / (28 * nah.length); });
+        }
+      }
+      const [einmal, jetzt] = fehler.map(Math.sqrt);
+      ok(einmal > 0.1 && jetzt < 0.45 * einmal, `Hanau: Dreht sich die Normale je Bildpunkt um ${grad}°, ist das Spiegelbild einer Laterne um ${z2(jetzt)} falsch (mit nur einer Stelle je Bildpunkt um ${z2(einmal)}): An den Kanten des Tesla stehen helle Punkte`);
+    }
   }
 }
 W.xxl.towns.marktzeit = '';
