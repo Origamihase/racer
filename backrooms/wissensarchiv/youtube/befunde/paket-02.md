@@ -358,7 +358,7 @@ Kurzinhalt: Regentag in New York: Top of the Rock (Rockefeller Center) mit „Th
 - [Gag] 3:44 – Pikachu im weißen Glitzerkleid (Freiheitsstatue): „So stelle ich mir Fanfiction über Pikachu vor.“
 - [Gag] 4:01 – „Am Schweif erkennst du das Geschlecht bei Pikachu“ – „die denken auch, ich bin hier wieder so perverso“.
 - [Fakt] 4:51 – Bumerang auf einer Messe probiert, landete in einem Café.
-- [Fakt] 6:11 – Regenschirm im Spielzeugladen 20 $ + Steuern; vorher 3–4 Stunden ohne Schirm durch den Regen beim Ersatzkleidung-Kaufen (Koffer noch nicht da, 10:06).
+- [Fakt] 6:11 – Adam kauft den Regenschirm im Spielzeugladen, laut ihm für 35 $ (10:14). Vorher lief er beim Kauf von Ersatzkleidung drei bis vier Stunden ohne Schirm durch den Regen (Koffer noch nicht da, 10:06).
 - [Gag] 6:36 – Treuerabatt: „Bin ich 65 Jahre alt oder was?“
 - [Mechanik] 7:31 – LED-Wand am Times Square gebucht (größte Einblendung über die ganze Ecke, zweimal angezeigt); „gemeinsame Idee – ihr habt den Initialschuss gegeben“; „aufregender als Silvester“.
 - [Gag] 8:00 – Kurz vor dem Slot: „PC-Problem, restart – ich habe den Bluescreen!“ (Fake-Bluescreen als Einblendung).

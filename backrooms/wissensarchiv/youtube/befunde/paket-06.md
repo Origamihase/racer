@@ -350,8 +350,8 @@ Kurzinhalt: Zweiter Teil der Live-Casting-Ausschnitte mit den letzten 8 Finalist
 - [Person] 6:52 – Marcel/„Atropon“: Gedicht – „Adam nannte ihn den Hassler, wir nennen ihn den Sabbler“.
 - [Person] 8:11 – Kandidat streamte zwei Wochen täglich nach der Arbeit, jetzt mit Streamingplan; parodiert Arnold Schwarzenegger („Conan the Barbarian“).
 - [Person] 10:33 – Kandidat mit ~300 Jahre altem Buch (Gellert, „Fabeln und Erzählungen“), liest „Der gute Rat“; Adam: „War halt eine andere Zeit … wir distanzieren uns“.
-- [Fakt] 12:58 – Kandidat (Quizformate): Adam fragt, ob er in dessen Quizshow Kandidat sein darf; Adam: „Kreuzworträtsel sind eine der besten Erfindungen der Welt, es gibt keine Situation, wo ein Kreuzworträtsel nicht geht“.
-- [Fakt] 13:09 – Adam kennt sich nicht mit Fußball aus (Kandidat ebenfalls).
+- [Fakt] 12:58 – Kandidat (Quizformate): Adam fragt, ob er in dessen Quizshow Kandidat sein darf; Kandidat: „Kreuzworträtsel sind eine der besten Erfindungen der Welt, es gibt keine Situation, wo ein Kreuzworträtsel nicht geht“.
+- [Fakt] 13:09 – Der Kandidat kennt sich nicht mit Fußball aus: „Ich weiß es nicht.“
 - [Gag] 14:10 – Speed-Painting-Gag eines IRL-Streamers: „Kennst du NFTs? Da gibt's so was mit Affen“.
 - [Mechanik] 10:05 – Sponsorblock (Code ADAM5/ADAM) [kein Gag, Werbung]; 14:51 Standard-VIP-Outro.
 - [Idee] Sammelkarten-Mechanik „Adam-Karten“ (Hoya-Adam, Freefall-Adam, Mini Adam Full Art) als Sammelobjekte im Spiel; Durchsage „Ruf ungehört – wir sind in Italien“.

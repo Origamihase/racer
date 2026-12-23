@@ -379,7 +379,7 @@ Kurzinhalt: Adam besucht die Modellbaumesse „Modell Leben“ in Erfurt: Modell
 - [Person] 7:34 – Angetrunkene Fans („drei bis fünf Bier reingedrängt“) – Adam: „sich nebenbei abzuschießen ist natürlich noch mal besonderer Spaß“.
 - [Ort] 9:16 – Modell des Ostflügels des Hamburger Hauptbahnhofs (12 Jahre Arbeit, Eröffnung 1906, schon damals zu klein); Adam: Er habe erst nach 15 Jahren gemerkt, dass man am Hamburger Hbf draußen über eine Treppe direkt zur Querbrücke gehen kann (z. B. Richtung Saturn).
 - [Fakt] 11:37 – Erbauer erzählt von Zugfahrt München–Hamburg; Adam überlegt Kooperation („Kontakt, mal überlegen, ob man da was gemeinsam macht“).
-- [Gag] 12:47 – Miniatur-Konzert: Idee, „Besowski-Figuren, die einfach umfallen“ zu ergänzen.
+- [Gag] 12:47 – Miniatur-Konzert: Idee, „Besoffski-Figuren, die einfach umfallen irgendwann“ zu ergänzen.
 - [Fakt] 13:20 – Werbeblock Holy-„SkylineTV-Live“-Shaker (rund 9 €, Code ADAM). [kein Gag: Werbung]
 - [Ort] 13:59 – Breakdancer-Fahrgeschäft im Modell; Adam: „Zehn Jahre lang bin ich keinen Breakdancer gefahren, und dann haben wir einen Stream auf dem Dom umgesetzt – ich wusste schon, warum ich das privat nicht besuche.“
 - [Gag] 14:24 – Fliegende Frösche im Downtown-Modell „irren den ganzen Tag und finden den Weg nicht nach draußen – schreien zwischendurch, aber nur ganz leise“.

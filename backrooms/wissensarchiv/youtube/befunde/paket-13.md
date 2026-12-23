@@ -8,7 +8,7 @@ Kurzinhalt: Zusammenfassung des Donnerstagsstreams in Trier (Überlänge): Guide
 - [Fakt] Beschreibung – Stream LIVE jeden Donnerstagabend 18–22 Uhr, Ort per Abstimmung auf skylinetv.live; Wiki unter skylinetv.live/wiki; Mail für „exe-Dateien, Feedback und Co“.
 - [Gag] 0:56 – Adam muss den Guides immer nahe kommen, weil man sie sonst nicht hört – „denkt euch nichts dabei“.
 - [Gag] 1:06 – „Ein Elefant“-Durchsage; Erinnerung an die „Elefantenparade“: eine große Technoparade nur für Elefanten (Zuschauer-Insider, Bezug Luxemburg).
-- [Gag] 1:37 – Durchsage über einen Elefanten, der „aussieht wie Adam“.
+- [Gag] 1:37 – Durchsage über einen Elefanten, der „aussieht wie Adam“. Adam: „Hey, ich finde, wir sehen unterschiedlich aus, sonst würde ich diesen Elefant gar nicht so cool finden.“
 - [Fakt] 2:00 – Adam zeigt wie üblich sein Hotelzimmer.
 - [Ort] 2:08 – Porta Nigra in Trier als Highlight, Adam lässt sie „auf die Zuschauer wirken“.
 - [Mechanik] 2:33 – Strafe aus der Vorwoche vergessen: dafür 20 Kniebeugen, dabei mit dem Zeigefinger an die Nase fassen; Adam zählt mit („es ist unangenehm“).
@@ -22,34 +22,34 @@ Kurzinhalt: Zusammenfassung des Donnerstagsstreams in Trier (Überlänge): Guide
 - [Gag] 5:27 – Vergleich eines Kunstwerks mit einer „aufgeplatzten Qualle, die man im Ferienresort gegen die Wand geworfen hat“.
 - [Gag] 5:35 – Durchsage: „Adam verpestet die Umwelt.“
 - [Gag] 5:52 – Adam holt seine Visitenkarten raus.
-- [Gag] 6:19 – Adam über die Beliebtheit seines Guides: „ich kann diese Beliebtheit jetzt aber wirklich langsam nicht mehr nachvollziehen“.
+- [Gag] 6:19 – Adam über die Beliebtheit seines Guides: „Ich kann diese Beliebtheit jetzt aber wirklich langsam nicht mehr nachvollziehen. Ich meine, sie kennen sich auch kaum in Trier aus.“
 - [Ort] 6:47 – Platz/Statue in Trier mit Legende zu „gespreizten Beinen“ (Hörfehler, sinngemäß Sage).
 - [Gag] 7:05 – „Klaus-Dieter Wein, Erfinder des Weins“ (erfundene Figur).
-- [Gag] 7:05 – „Ich liebe Waschsalons, weil die haben immer eine Kamera“ – Adam zeigt Zuschauern, wie man im Waschsalon wartet.
+- [Gag] 7:05 – „Ich liebe Wäschereien, weil die haben immer eine Kamera. Dann können wir gucken, wie schnell es geht, dass sie uns ausfindig machen.“
 - [Mechanik] 7:18 – Telefonate: Adam ruft Verkäufer von Kleinanzeigen an (z. B. Gerät für 8–10 Euro VB), fragt nach Lieferung „bis zum Vogelsberg“, „Ali, ein Bekannter, macht Import/Export und repariert auch“; Google Maps sagt 22 … Ort Emskirchen erwähnt.
 - [Gag] 7:43 – Running-Gag-Figur „Ali, macht Import Export“.
 - [Gag] 9:38 – Suche nach dem Theater in Trier: „Das Theater wurde nie gefunden“ (11:02).
 - [Mechanik] 11:02 – Spiel: Adam fragt Einwohner, ob sie seiner Begleiterin etwas über Trier erzählen können (Begleiterin kennt sich nicht aus).
 - [Fakt] 11:24 – Pokémon-Go-Arena in der Nähe, Kampfanimation gezeigt.
-- [Ort] 11:59 – Römerbrücke, Mosel („geht zur Mosel, sagt sie selbstbewusst“).
+- [Ort] 11:59 – Römerbrücke, Mosel („Geht zur Mosel, sagt sie selbstbewusst, als wenn sie es wüsste“).
 - [Ort] 12:15 – Wahl zwischen Bar „KuKo“ und „Rockbar“ (mit Motorrad drauf).
 - [Gag] 12:38 – Chat möchte den Bauchnabel sehen.
-- [Ort] 13:14 – Mosel, Weintrauben.
+- [Ort] 13:14 – „Das ist die Mosel.“ – „Nein, das sind ja wohl eindeutig Trauben.“
 - [Fakt] 13:31 – Adam: „ich habe Lust bekommen, die nächste Brennnessel zu essen, die ich sehe, die sind so lecker und gesund“ – er isst eine Brennnessel, Mund/Rachen brennt (14:02).
 - [Gag] 13:47 – Chat (Imperialer Zyniker) will Adams behaarte Beine sehen; Adam zeigt sie: „ich bin auch nur an den Beinen so behaart“.
 - [Mechanik] 14:21 – „Meister Proper“ spendet 1000 Euro, die höchste Einzelspende in der Geschichte von SkylineTV (Stand 2018); Adam: „oh Gott oh Gott oh Gott“.
 - [Ort] 15:08 – Marktplatz (1644 eingeweiht), Legende: Händler stritten um einen Meter Platz, daher Grenzmarkierungen.
 - [Gag] 15:24 – „Ich werde das Gefühl nicht los, dass meine kulturelle Erzählung nicht auf positive Resonanz stößt.“
 - [Brunnen] 15:46 – „Adam liefert endlich den Running Gag BrunnenTV, für den er in einer eigenartigen Stimme einen Brunnen vorstellt“ – ein Brunnen in Trier; „ist auch ein toller Brunnen, ein bisschen schöner Brunnen“; „aus welcher Fontäne sprichst du?“
-- [Brunnen] 16:27 – Zuschauer haben den Brunnen bei YouTube unter „Trier“ angegeben.
-- [Fakt] 16:53 – Jemand hat die Sendung in die englische Wikipedia (Artikel zu einem Song) eingetragen, weil ständig eine bestimmte Spam-Nachricht durchkam.
+- [Brunnen] 16:27 – Adam beim Brunnen zu den Zuschauern: „Ich weiß ganz genau, ihr habt jetzt bei YouTube ‚Trier‘ angegeben.“ Und dann: „Was machen wir überhaupt hier?“
+- [Fakt] 16:53 – Ein Zuschauer hat in den englischen Wikipedia-Artikel zu einem Lied geschrieben, dass daraus im Stream ständig eine Spam-Nachricht kommt. Adam: „Die Sendung ist damit in einer englischen Wikipedia, und zwar anscheinend dauerhaft.“
 - [Gag] 17:01 – Durchsage: „Freunde sind wie Hühner …“ (Spam-Spruch).
 - [Ort] 17:09 – Letzter Stopp: Shot-Bar mit 200 verschiedenen Shots; Frage, bei wem zuerst der Alkohol wirkt.
 - [Mechanik] 17:49 – Angebot: Mann im schwarzen Hemd soll sich für zehn Euro den Bart abrasieren lassen.
 - [Person] 18:06 – Zuschauer im „Burger-Pullover“ trifft Adam (von Matthes empfohlen).
 - [Gag] 19:04 – Adam ruft beim Trinken: „Ich bin Alkoholiker!“ (Ironie); „ich bin der Trinkfeste“.
 - [Fakt] 20:43 – Adam trinkt zu Hause manchmal alleine viel Malibu „und programmiert dann so Sachen für den Stream“.
-- [Mechanik] 21:08 – Zuschauer will, dass Adam auf einem Bein steht, um zu prüfen, ob er noch laufen kann.
+- [Mechanik] 21:08 – Durchsage mit der Unterschrift „MfG Frau L.“: Adam und seine Begleitung sollen auf einem Bein stehen, „um zu prüfen, ob ihr noch laufen könnt“.
 - [Fakt] 22:01 – „Genau das ist der Grund, warum ich zwei Katzen habe: die beschäftigen sich miteinander“ (sinngemäß, Bezug Katzen).
 - [Fakt] 22:34 – „Einmal im Stream trinken wir“ – Feier der 1000 Euro als Ausnahme.
 - [Gag] 24:28 – Adam zur Begleiterin: „du bleibst immer meine Nummer eins, aber es gibt auch Auswechselspieler“.
@@ -143,7 +143,7 @@ Kurzinhalt: Stream vom Oktoberfest (Wiesn) in München mit Malte: Lebkuchenherz 
 - [Fakt] 16:01 – Preise: 0,3-Liter-Getränk, Maß um 11 bis 12 Euro (Transkript unklar).
 - [Ort] 18:25 – Adam: das Gerät (Kartenleser/Automat) „ist glaube ich ein bisschen verflucht“.
 - [Fakt] 18:45 – Adam traut sich an eine ganze Maß.
-- [Mechanik] 19:38 – Tombola: Malte verbietet Adam, zur Tombola zu gehen (Glücksspiel-Witz).
+- [Mechanik] 19:38 – „Entschuldigung, das ist ein YouTube-Format, und Malte verbietet mir, dass ich zu dieser Tombola gehe.“
 - [Fakt] 20:09 – Erstes Fest in Adams „Oktoberfest-Karriere“, bei dem in einem Zelt noch Plätze frei waren.
 - [Gag] 20:25 – Wiesn-Devise: „natürliche Selektion“.
 - [Mechanik] 21:39 – Schaukel-Challenge: Adam schafft es nicht, so hoch zu schaukeln wie die „Profi-Schülerin“ (22:09).
@@ -248,14 +248,14 @@ Kurzinhalt: Kurzer Stream in Köln mit Julian vor der Lanxess Arena (Stefan-Raab
 - [Fakt] 0:05 – Adam streamt kurz ab 18 Uhr, „damit ich meinen Rekord weiterhin ausbauen kann, dass ich wirklich jede Woche ab 18 Uhr live dabei bin“; ab ca. 19:12 Uhr werden alte Clips gezeigt, Adam geht zur Veranstaltung.
 - [Person] 0:36 – Begleiter Julian.
 - [Ort] 0:53 – Lanxess Arena Köln, Rheinbrücke, Dom-Skyline mit Regenwolken (8:48).
-- [Fakt] 1:23 – Adam zu einer Spanierin über das Wetter („für deutsche Verhältnisse“).
+- [Fakt] 1:23 – „Das ist natürlich auch ein bisschen unangemessen, einer Spanierin zu sagen, dass sie gutes Wetter erwischt, aber für deutsche Verhältnisse …“
 - [Person] 2:31 – Fans aus München und Bremen (Karten ca. 400 Euro), Spekulation über Raabs Comeback/Überraschungsgast [echte Person].
 - [Gag] 4:21 – „Mögen Sie Äpfel?“ (Adams Frage beim Interviewen).
 - [Fakt] 4:36 – Ein junger Mann erzählt, er habe eine Schreinerlehre abgebrochen und wollte „was mit Medien“ machen.
-- [Fakt] 5:02 – Beobachtung eines Ticket-Wiederverkäufers mit Sporttasche voller Karten.
+- [Fakt] 5:02 – Adam über einen Mann, der vor der Arena aus einer Sporttasche Karten verkauft: „Ich glaube, er ist kein guter Händler.“ Am liebsten würde er hingehen und helfen.
 - [Fakt] 7:12 – Adam regt sich über Spotify auf (Tastensperre/Datensammeln) [kein Gag: Marke].
 - [Fakt] 8:03 – Erinnerung an den „legendären Stream aus München damals mit dem Typen“; Adam hat eine Compilation geschnitten.
-- [Fakt] 9:16 – Adam kann einen „Frosch“ bzw. eine Stimme gut imitieren; Chat soll jemanden informieren, über den vier Stunden lang gesprochen wurde.
+- [Fakt] 9:16 – Streich-Idee zum Schluss: Wer eine bestimmte Person kennt, soll ihr schreiben, dass Adam heute vier Stunden lang über sie gesprochen hat. „Da muss sie diese Stelle innerhalb von vier Stunden Material suchen.“
 - [Gag] 9:53 – Outro: „Abonniere, um keinen von Adams mühevoll aufbereiteten Highlight-Clips zu verpassen.“
 - [Fakt] Beschreibung – Wiki-Link verweist (vermutlich irrtümlich) auf „25.10.2018 Wien“.
 
@@ -273,7 +273,7 @@ Kurzinhalt: Satire-Mockumentary aus Pisa: Adam „entdeckt“ eine „Sekte“ v
 - [Gag] 6:25 – Sketch beim „Psychologen“: „Haben Sie schon mal versucht, nicht so zu tun, als würden Sie eine eigene Show haben?“ – „Alles Gute, Herr Wolke.“
 - [Gag] 7:35 – Experten-Sketch „Hooksiel-TV“ mit „Alex“ und einem weiteren Team-Mitglied: Winkel zwischen Kopf und Hand gemessen (90–105 Grad), Theorien: Illuminaten-Hauptquartier in Pisa („Pisa-Studie“), Energielinien, Tai-Chi, Chemtrails, „BRD GmbH“ (alles parodistisch); „einmal bin ich von der Brücke gefallen“ (10:10).
 - [Ort] 12:56 – Berlin: Adam versucht die Geste zu etablieren, Passanten machen gegen Geld mit – „die Leute sind käuflich“ (14:37).
-- [Gag] 15:37 – Pointe: die „echte Sehenswürdigkeit von Pisa“ ist ein leicht schief stehender, eingedrückter Mülleimer „A733, italienisches Exklusiv-Müllmodell“.
+- [Gag] 15:37 – Pointe: die „echte Sehenswürdigkeit von Pisa“ ist ein leicht schief stehender, eingedrückter Mülleimer „A733, italienisches Exklusiv-Müllmodell“. Adam: „Da muss man ein bisschen aufpassen, aber ansonsten sehr, sehr schönes Modell.“
 - [Fakt] Beschreibung – Direktnachricht vorlesen lassen über skylinetv.live; Chat-Regeln; „Unterstütze meinen Kampf gegen die Datenvolumenkosten“; Spenden für Ort bestimmen, wo Adam nächsten Donnerstag in Full HD streamt; GPS-Position auf der Webseite.
 - [Fakt] Titel – Clickbait-Parodie mit Politikbezug [kein Gag: Politik].
 - [Idee] Weltobjekt: schiefer Mülleimer „A733“ als Pisa-Sehenswürdigkeit; Passanten-NPCs mit Turm-Stütz-Geste.
@@ -436,7 +436,7 @@ Kurzinhalt: Dortmund-Stream (15.11.18) mit Zuschauer, YouTuber und Musiker „Go
 - [Person] 0:22 – Guide „Goreminister“ (auch „Gor Minister“): Zuschauer, YouTuber, Musiker; kündigt an, Adam abzufüllen, wird aber selbst betrunken.
 - [Gag] 0:42 – Goreminister: „die Leute werden total enttäuscht, wenn ich hier bei dem Stream auftauche ohne Bier“.
 - [Ort] 1:09 – Eingangsbereich des DFB-Museums Dortmund.
-- [Gag] 1:35 – Running Gag „die falsche Bude“: in einem früheren Stream wurden sie ein, zwei Stunden lang zu einer bestimmten Imbissbude geschickt, bestellten große Pommes, und dann sagte der Chat „sorry, das ist gar nicht die richtige“; Adam entschuldigt sich jetzt bei der Bude (2:31).
+- [Gag] 1:35 – Running Gag „die falsche Bude“: in einem früheren Stream wurden sie ein, zwei Stunden lang zu einer bestimmten Imbissbude geschickt, bestellten große Pommes, und dann sagte der Chat „sorry, das ist gar nicht die richtige“; Jetzt geht Adam noch einmal hin: „Ich wollte mich entschuldigen für die Situation von damals.“ Am Stand ist aber nur der Kollege (2:31).
 - [Ort] 3:05 – Union-Brauerei-Gelände, „U“ (Dortmunder U) als Wahrzeichen; früher illegale Partys, dann Partymeile; Unique-Hotel (9:26).
 - [Ort] 3:37 – Unter Dortmund kilometerlange Stollen, Gänge und Luftschutzbunker; „größter ziviler Luftschutzbunker Europas“ (Korrektur 9:03); Proberaum-Bunker (20:51).
 - [Ort] 4:56 – Plattenladen „Black Plastic“: Vinyl-Renaissance, Plattenwaschanlage, Reinhören mit Kopfhörern, Konzerte im Laden, KISS-Diskussion.
@@ -457,7 +457,7 @@ Kurzinhalt: Dortmund-Stream (15.11.18) mit Zuschauer, YouTuber und Musiker „Go
 - [Fakt] 17:47 – Chatfrage zu Adams Ghostbusters-Pin an der Kette.
 - [Person] 19:18 – Zwei Frauen, die Partys/Events veranstalten.
 - [Ort] 21:00 – Kneipe „Subrosa“ (alteingesessen), manche Gäste wollen nicht gefilmt werden.
-- [Gag] 22:53 – Goreminister hält ein normales Auto für ein Taxi; Taxi-Bestellung läuft nicht rund; eine Frau aus der Bar integriert sich „wie selbstverständlich“.
+- [Gag] 22:53 – Off-Sprecher über Goreminister: „Dass er ein normales Auto für ein Taxi hält, zeigt: Die Taxi-Bestellung läuft noch nicht rund.“ Dann: eine Frau aus der Bar integriert sich „wie selbstverständlich“.
 - [Gag] 23:32 – „Eskalation auch heute ohne Pappkartons.“
 - [Ort] 25:15 – „Der Tempel“ (Signal-Iduna-Park/Westfalenstadion), Walk of Fame vom Stadion durch Dortmund.
 - [Gag] 26:11 – Outro: „Abonniere, um live dabei zu sein, wenn sich Begleiter von Adam abschießen, während sie ihre Stadt zeigen.“
@@ -506,7 +506,7 @@ Kurzinhalt: Winter-Stream am Timmendorfer Strand mit Guide Svenja: Mikado-Garten
 - [Fakt] 14:36 – Adam entscheidet, den Gast mitzunehmen („hat eine weitere Chance verdient“), stößt bei Livezuschauern nicht auf Gegenliebe; später integriert er sich ohne Eskapaden.
 - [Mechanik] 15:23 – Losbude: Adam kauft Lose, verschenkt Gewinn an die Losbudenfrau; gewonnene gelbe Tüte – Chat: „Mach die verdammte Tüte auf!“ (17:15), Spannung wird hinausgezögert.
 - [Fakt] 18:44 – Spaziergang am dunklen Ufer, Adam und Nick machen „wie Brüder Fitness zusammen“.
-- [Ort] 18:56 – Timmendorfer Teehaus am Strand geschlossen; Laden mit „Wir haben geöffnet“-Schild ist zu.
+- [Ort] 18:56 – Timmendorfer Teehaus am Strand geschlossen; vorne hing noch ein Schild „Wir haben geöffnet“. Adam: „Der Laden, der vorne noch behauptet hat, dass er geöffnet ist, komischerweise ist er ja zu.“
 - [Fakt] 20:12 – Zuschauerkommentar: „Ich habe selten so gelacht wie bei dem Stream heute.“
 - [Idee] Weltobjekt „54. Breitengrad“-Markierung an der Promenade; Event „ungeplanter Gast hält Referat“ (Zeitverlust).
 
@@ -525,9 +525,9 @@ Kurzinhalt: Zur Weihnachtszeit gewünschter Lego-Stream bei Zuschauer Tim („Ti
 - [Fakt] 8:46 – Tim ist großer Doctor-Who-Fan (Lego-TARDIS).
 - [Mechanik] 9:02 – Adam und Tim bauen Lego-Sets auf, die Adam in den letzten zwei Jahren von Zuschauern für einen Lego-Stream geschenkt bekam; Zuschauer können per Discord anrufen, jeder Anrufer hat genau vier Minuten.
 - [Fakt] 11:25 – Doppelte Modelle, 4000-Teile-Bau, Saturn V, Technik-Modelle, Star-Wars-Sammlung (Executor ca. 900 Euro, Millennium Falcon 7541 Teile, 800 Euro).
-- [Gag] 13:27 – Adam stößt beinahe ein Modell um („es tut mir leid, es tut mir leid“).
+- [Gag] 13:27 – Adam macht beim Ansehen offenbar ein Modell kaputt („es tut mir leid, es tut mir leid“).
 - [Mechanik] 14:12 – Challenge Parallelbau: gleiches Modell, wer schneller ist; Unentschieden, dann Entscheidungsspiel: zehn Sekunden auf Teile schauen und Anzahl schätzen (Mambo 45, Adam 42) – Mambo gewinnt den Abend.
-- [Gag] 16:55 – „Muss man barfuß über die Lego-Steine laufen dafür, dass man meine Falten kaputt gemacht hat“ (Strafe/Lego-Barfußlauf, auch Intro).
+- [Gag] 16:55 – Strafe für Adam: barfuß über Lego-Steine laufen, weil er „meinen Falken kaputt gemacht“ hat. Gemeint ist offenbar das Modell des Millennium Falken (auch im Intro).
 - [Fakt] 18:07 – Adam bekam schon einmal eine exklusive Führung durch das Miniatur Wunderland.
 - [Idee] Mini-Spiel „Turmbau zu Lego mit Nerf-Beschuss“; Strafe „barfuß über Lego laufen“.
 

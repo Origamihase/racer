@@ -144,9 +144,12 @@ Johannes spricht 2017–2018 die Zusammenfassungen und Highlight-Clips. Am Ende 
 - 2017-03-30 · https://youtu.be/3NLWznkppoM?t=770 · Name am Ende, „nächste Woche Donnerstag geht es weiter, ab 18 Uhr“
 - 2017-04-20 · https://youtu.be/Sjnbu_zuts4?t=348 · Team: Regie CF, Kamera Tom, Schnitt Wasted Time Factory, Sprecher Johannes Lemon
 - 2017-04-20 · https://youtu.be/-6Vceruwfqc?t=685 · Dank „den Guides Mama und dem Weihnachtsmann“, „mein Name ist Johannes Lemon“
+- 2017-04-27 · https://youtu.be/WXSHYSEPMj8?t=620 · Versprecher im Abspann, der drinbleibt: „das war Skyline TV live aus … steht ja gar nicht. Es steht nirgendwo …“
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=6323 · Johannes schneidet am Wochenende und hat ein neues Studio
 - 2017-11-23 · https://youtu.be/iuLY_5R3ZRc?t=342 · „Der Sprecher der Highlights“ kommt persönlich: „was für ein sympathischer Kerl“
 - 2018-05-24 · https://youtu.be/i18ttNga9wE?t=149 · Dank an Julia fürs Rendern der Intro-Buchstaben und an Johannes als Sprecher
+- 2018-08-16 · https://youtu.be/coOu_iPZ6xQ?t=65 · Sülze, nach dem Weg durch den Wald: „Adam erreicht die Zivilisation.“
+- 2018-08-23 · https://youtu.be/7VBnmUqrSF8?t=1348 · nach dem pünktlichen Ende: Adam und seine Begleiterin „genießen ihre Freiheit vor dem Hotel“
 
 ### Polarstorm und der Highlight-Schnitt
 Polarstorm aus der Community, auch „Wasted Time Factory“ genannt, stellte 2017 die Logo-Entwürfe zusammen und schnitt die Highlights („sehr eigener Stil“). Später übernimmt Jana den Schnitt, und Julia rendert die Intro-Buchstaben.
@@ -198,6 +201,7 @@ SkylineTV kommt aus dem Umfeld von Massengeschmack TV. Dort arbeitete Adam „ab
 - 2018-03-29 · https://youtu.be/QuPqjF-hmGY?t=15 · „der Lebemann Holger K.“; scherzhaft gilt ein Passant, der sich dazugestellt hat, als sein mitgebrachter Gast („Lupo“ ist vermutlich ein Hörfehler)
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=1740 · Durchsage „Der Hausmeister des Miniaturwunderlandes hat mich endlich rausgelassen“ (Rückbezug)
 - 2019-04-11 · https://youtu.be/227lNZ6fpMk?t=7 · Hamburger Dom, der Sprecher stellt ihn vor: „Er ist Zuschauer von Adams Kanal und Medienkritiker.“
+- 2019-04-11 · https://youtu.be/227lNZ6fpMk?t=323 · auf dem Hamburger Dom: Adam trifft öfter als Holger, „es bleibt aber ein Trauerspiel und reicht für beide nur für einen Trostpreis“
 - insgesamt rund 12 Erwähnungen (dazu ein anderer Holger in der Flughafen-Reihe 2023)
 
 ---
@@ -399,11 +403,13 @@ Knossi ist ab 2021 der wichtigste Kollege. Zuerst ist er Clipquelle, ab 2022 Beg
 - 2022-04-12 · https://youtu.be/tuHA0o8rMTY?t=1070 · Freiburg 2022, Regie aus der Ferne, wenn etwas auf einem Tisch verschenkt wird: „denken alle, wo ist der Hut, wo kann ich was reinwerfen?“
 - 2022-04-12 · https://youtu.be/tuHA0o8rMTY?t=1148 · Freiburg 2022, offenbar Knossi über Adams Gratiswaren: „Das sieht aus wie ein Müllberg. Das kannst du den Leuten nicht anbieten.“
 - 2022-07-15/18 · https://youtu.be/UjbooTZ-VTk?t=1411 · Knossi: „Adam, I love you, dein Gästezimmer ist bei mir zu Hause immer bereit“
+- 2022-07-15/18 · https://youtu.be/UjbooTZ-VTk?t=1064 · so stellt Adam ihn vor: „Er ist Knossi, er ist ein sogenannter Prominenter.“
 - 2022-08-25/26 · https://youtu.be/yx7f3nEqOGQ?t=574 · Gamescom 2022, bei „7 vs. Wild“ ist Adam nicht dabei: „Nein, nein, Knossi fährt.“ … „Aber ich war halt der moralische Beistand bei Knossi, als wir das gespielt haben.“
 - 2023-07-30 · https://youtu.be/lmAkhQf6urA?t=91 · Knossi als Veranstalter, Scherz-Geschäftsverhandlung „20k ist okay, 25k auch“
 - 2023-09-30 · https://youtu.be/Bzil1ecri0A?t=1174 · Ritual-Ruf „Adam, Jens, Max!“
 - 2024-05-06 · https://youtu.be/p7tEgGT_PJ0?t=31 · 9:16 Awards 2024, Knossi schreibt keine Reden auf: „Das mach ich nicht. Ich muss spontan hoch, muss sagen, zack, boom, ihr seid die Quintessenz.“
 - 2024-05-06 · https://youtu.be/p7tEgGT_PJ0?t=248 · 9:16 Awards 2024, Lia über ihn: „der ist doch immer so aufgeregt vor jedem Auftritt. Überall, das weißt du doch.“
+- 2024-05-30 (Upload) · https://youtu.be/TDqd2fxMuJs?t=55 · Adam als Tierfilmer, kurz vor dem Stream: „Und das ist der private Jens, ruhig und fokussiert, in seiner natürlichen Wildbahn.“
 - 2024-06-30 · https://youtu.be/rtDAI7r3cHI?t=1006 · Knossi nennt Adam „einen meiner besten Freunde und Livestream-Kollegen“
 - 2024-06-30 · https://youtu.be/rtDAI7r3cHI?t=1223 · Kinopremiere 2024, Popcorn und Nachos, „natürlich immer die größten Größen“
 - 2024-09-25 (Upload) · https://youtu.be/N4d7yfX75P8 · Adam als Technik/Produzent im Hintergrund bei Knossi und MontanaBlack
@@ -534,6 +540,7 @@ Im März 2025 bewerben sich viele kleine Streamer bei Adam, die Videos dazu ersc
 - 2025-03-20/26 · https://youtu.be/ACqVdhEDOm4?t=18 · erste Runde Bewerber (Couchkonzert, „der Schuster“, Doggy Cam u. a.)
 - 2025-03-20/26 · https://youtu.be/4qq7M2erKg0?t=172 · zweite Runde (Mecky, „Typisch Adi“, Olli auf Gipfeltour u. a.)
 - 2025-04-12 (Upload) · https://youtu.be/AwuLCNC75Bk?t=58 · Gedichte, Barden-Lieder, Konzept „Twitch Total“
+- 2025-04-12 (Upload) · https://youtu.be/AwuLCNC75Bk?t=880 · eine Kandidatin arbeitet in der Grundschule: „Schreibt deine Community manchmal in deinen Chat auch so wie Drittklässler?“ – „Ja, auf jeden Fall.“
 - 2025-04-18 (Upload) · https://youtu.be/w5qF78JDmc0?t=19 · Lou Dinosaurs Pokémon-Pack mit Karten „Hoya-Adam“ (Fähigkeit: „Can I get a Hoya?“), „Freefall-Adam“, „Mini Adam“
 
 ---
@@ -550,6 +557,8 @@ MC Adam ist Adams Rap-Alter-Ego (angekündigt im Juni 2015 in der London-Folge, 
 
 ### Kassandra und Veronika – die Sprachassistentinnen
 2018 baut Adam Text-zu-Sprache-Stimmen ein, die Zuschauerzahlen und Infos ansagen. „Fräulein Kassandra“ ist „meine automatische Assistentin“ („ich habe ja keinen freien Willen“) und spricht auch Off-Texte. „Veronika Voss“ hat Adam selbst programmiert, sie erzählt Unsinn. Eine Zuschauerin heißt ebenfalls Cassandra. Die Befunde vermerken das nur als Hinweis.
+- 2015-02-08 (Upload) · https://youtu.be/-SP8k8BW9YI?t=355 · die angebliche KI im Straßentest: „Ein Geschenk für mich?“ – „Nein, für seine Eltern.“
+- 2015-02-08 (Upload) · https://youtu.be/-SP8k8BW9YI?t=235 · sie findet Schuhgröße 44 „eine große Schuhgröße“. – „Ja, mag sein. Ich finde sie normal, aber gut.“
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=10965 · erste „Fräulein Kassandra“-Figur am Wohnmobil (Kontext unklar)
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=12164 · Ankündigung: nächste Woche statt Kassandra „der Typ“, „so ein Macho“
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=688 · Assistentin „Veronika“ für Zuschauerzahlen: „Hallo Adam, bin ich Veronika?“
@@ -662,6 +671,7 @@ Im Sommer 2017 lässt Adam sich von zugezogenen Familien und Touristen jeden Tag
 ### Cosplayer auf Messen
 Ab 2022 sind Messen ein Hauptformat, und die meisten Gesprächspartner dort sind Cosplayer: die 80-jährige Ladybug, Squid-Game-Wächter, Riesen-Kostüme. Adam stellt Fragen zu Bauzeit und Kosten und macht Wortwitze. Typisch sind auch Gespräche über fehlende Wertschätzung.
 - 2022-08-25/26 · https://youtu.be/yx7f3nEqOGQ?t=667 · Gamescom 2022: „Ihr seid im Partnerlook oder ist das Zufall?“ … „Wir sind auch aus der gleichen Serie, gleicher Film, alles.“ – „Wirklich oder verarschen?“ – „Nein, das ist verarschen.“
+- 2022-09-17 · https://youtu.be/WXz9liC7OtA?t=518 · zu einer Frau mit Flügeln: „Können Sie Ihre Federn zum Dings erheben?“
 - 2022-10-21 · https://youtu.be/wRWwTjtKUaw?t=837 · ein Besucher spricht Adam im Spaß als SkylineTV-Cosplayer an, und offenbar spielt Adam mit: „Ich musste einiges abrasieren, damit ich so aussehe wie Adam.“ (die Abschrift nennt keine Sprecher)
 - 2023-02-05 · https://youtu.be/TRqT3vSdwxg?t=388 · ehemaliger „Beauty & the Nerd“-Kandidat, Cosplayer; 2024 wieder getroffen (7Gos6aPOktI 8:41)
 - 2023-08-25/27 · https://youtu.be/0ddoDm6SZcE?t=102 · Gamescom 2023: „Bist du jemand, der hingestellt wurde von Tekken 8 oder bist du ein Cosplayer?“ Er ist beides
