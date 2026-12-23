@@ -12,7 +12,7 @@
 // Und keine Funktion, die als kein Würfel markiert ist (src/util.js keinWuerfel: die eigene Folge von ohneWurf, der
 // Zähler in citycore.js stumm, der nur an den bisherigen Würfel weiterreicht). Bis 13.12.2026 verschob die Probe auch
 // den Zähler: Er zählte K Würfe mehr, als der Bau zog, und stadttiefe-test fiel in jeder Verschiebung durch.
-const K = Math.max(0, Math.floor(Number(process.env.RUETTEL) || 0));
+let K = Math.max(0, Math.floor(Number(process.env.RUETTEL) || 0));
 const KEIN_WUERFEL = Symbol.for('racer.keinWuerfel');
 // Die eigenen Folgen des Streams (src/zufall.js folge: Verkehr, Gegenverkehr, Fahrzeugbau, Optik, Chat, Gags, Memes,
 // Stammgäste, Wetten, Lava, Kaugummi, Baustelle, Muster) weist niemand Math.random zu. Sie werfen vor ihrem ersten
@@ -20,6 +20,12 @@ const KEIN_WUERFEL = Symbol.for('racer.keinWuerfel');
 // Prüfstand, der nur mit Glück seines Chat- oder Verkehrskeims grün ist, fiel nachts nicht auf).
 if (K) globalThis.__RUETTEL = K;
 const verschoben = new WeakSet();
+
+/** Ab jetzt um k Würfe verschieben: jeden Würfel, der danach zugewiesen wird (lib/abschnitte.mjs, je Wiederholung). */
+export function verschiebeUm(k) {
+  K = k;
+  globalThis.__RUETTEL = k;
+}
 
 let cur = Math.random;
 Object.defineProperty(Math, 'random', {
@@ -32,11 +38,12 @@ Object.defineProperty(Math, 'random', {
       cur = f;
       return;
     }
+    const k = K;
     let frisch = true;
     cur = () => {
       if (frisch) {
         frisch = false;
-        for (let i = 0; i < K; i++) f();
+        for (let i = 0; i < k; i++) f();
       }
       return f();
     };
