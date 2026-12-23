@@ -166,9 +166,9 @@ ${WUERFEL}`;
   const nochmal = mitZeit(60, '--geaendert', 'HEAD^1');
   ok(nochmal.status === 0 && /karte, Zeile 10 bis 13: nur in der Wiederholung rot, im ganzen Prüfstand mit 5 und 6 grün, zählt nicht/.test(nochmal.stdout) && /Zeile 10 4×/.test(abschnitt(nochmal)),
     `ein Abschnitt, der kein zweites Mal verträgt: Exit ${nochmal.status}, ${abschnitt(nochmal)}`);
-  // was ein Abschnitt ist: eine Schleife, eine Klammer und jede Klammer in einer Klammer, die sonst nichts prüft; auch, wenn
-  // eine Funktion prüft, die ok ruft. Nicht: was außerhalb steht, und eine Klammer ohne Prüfung. Ein Kind, das der
-  // Prüfstand selbst startet, läuft ganz gewöhnlich
+  // was ein Abschnitt ist: eine Schleife, eine Klammer und jede Klammer in einer Klammer, die sonst nichts tut (stellt sie
+  // etwas ein, gehört alles darin zusammen); auch, wenn eine Funktion prüft, die ok ruft. Nicht: was außerhalb steht, und
+  // eine Klammer ohne Prüfung. Ein Kind, das der Prüfstand selbst startet, läuft ganz gewöhnlich
   klein(`const { spawnSync } = await import('node:child_process');
 const pruefe = (x) => ok(x >= 0, 'x');
 for (const x of [1, 2]) pruefe(x);
@@ -185,6 +185,15 @@ for (const x of [1, 2]) pruefe(x);
 {
   globalThis.nichts = 1;
 }
+{
+  globalThis.uhr = 0;
+  {
+    ok(++globalThis.uhr === 1, 'die Uhr');
+  }
+  {
+    ok(++globalThis.uhr === 2, 'die Uhr');
+  }
+}
 ok(true, 'außerhalb');
 let kinder = 0;
 if (process.argv[2] !== 'kind' && kinder++ < 2) {
@@ -193,7 +202,7 @@ if (process.argv[2] !== 'kind' && kinder++ < 2) {
 }
 `);
   const teile = mitZeit(60, '--geaendert', 'HEAD^1');
-  ok(teile.status === 0 && [...abschnitt(teile).matchAll(/Zeile (\d+) (\d+)×/g)].map((m) => m[1]).join() === '11,14,17,27' && /Zeile 11 5×.*, im Ganzen 5×$/.test(abschnitt(teile)), `die Abschnitte: Exit ${teile.status}, ${abschnitt(teile)}`);
+  ok(teile.status === 0 && [...abschnitt(teile).matchAll(/Zeile (\d+) (\d+)×/g)].map((m) => m[1]).join() === '11,14,17,25,36' && /Zeile 11 5×.*, im Ganzen 5×$/.test(abschnitt(teile)), `die Abschnitte: Exit ${teile.status}, ${abschnitt(teile)}`);
   // Rot ist, was der Prüfstand selbst als Fehler zählt, auch wenn er dabei nichts schreibt: in einer Liste, die am Ende
   // process.exit oder assert liest (stadttiefe, fassaden). Oder was außerhalb der Abschnitte durchfällt. Und wer keine
   // Abschnitte hat oder dort kaum etwas tut, läuft ganz (citykit-orte1)
@@ -203,6 +212,9 @@ if (process.argv[2] !== 'kind' && kinder++ < 2) {
     ['still, assert am Ende', 7, `for (const x of [1]) {\n  wuerfel();\n  if (Math.random() === 7) fehler.push('Riss' + x);\n}\n`, `import assert from 'node:assert/strict';\n${LISTE}`, 'assert.equal(fehler.length, 0);\n', /karte, Zeile 7 bis 10, Verschiebung 7: Riss1/],
     ['Ausnahme', 7, `{\n  wuerfel();\n  assert.ok(Math.random() !== 7, 'geworfen');\n}\n`, `import assert from 'node:assert/strict';\n${WUERFEL}`, '', /karte, Zeile 6 bis 9, Verschiebung 7: .*geworfen/],
     ['außerhalb der Abschnitte', 4, `{\n  for (let bis = performance.now() + 100; performance.now() < bis; );\n  ok(true, 'drin');\n}\nwuerfel();\nok(Math.random() !== 4, 'draußen');\n`, KOPF, FUSS, /karte, im Ganzen, Verschiebung 4: außerhalb der Abschnitte/],
+    // (er kommt gar nicht bis zum Ende: eine Ausnahme neben den Abschnitten, ein process.exit mitten in einem)
+    ['Ausnahme neben den Abschnitten', 4, `{\n  assert.ok(true, 'drin');\n}\nwuerfel();\nassert.notEqual(Math.random(), 4, 'draußen');\n`, `import assert from 'node:assert/strict';\n${WUERFEL}`, '', /karte, im Ganzen, Verschiebung 4: bricht ab \(Exit 1\)/],
+    ['Abbruch mitten im Abschnitt', 7, `{\n  wuerfel();\n  ok(true, 'drin');\n  if (Math.random() === 7) process.exit(3);\n}\n`, KOPF, FUSS, /karte, Zeile 9 bis 13, Verschiebung 7: bricht ab \(Exit 3\)/],
     ['kein Abschnitt', 11, `wuerfel();\nok(Math.random() !== 11, 'draußen');\n`, KOPF, FUSS, /^· karte: im Ganzen 3×, rot im Ganzen mit 11$/m],
     ['kaum etwas in Abschnitten', 11, `{\n  ok(true, 'drin');\n}\nfor (let bis = performance.now() + 100; performance.now() < bis; );\nwuerfel();\nok(Math.random() !== 11, 'draußen');\n`, KOPF, FUSS, /^· karte: Zeile 9 5×, im Ganzen 3×, rot im Ganzen mit 11$/m],
   ];
@@ -241,15 +253,23 @@ warte(150);
     let t = 0;
     const rot = [];
     let fails = 0;
-    const w = wiederholer(4, (r) => rot.push(r), { uhr: () => t, zaehler: () => [() => fails] });
+    const wo = [];
+    const w = wiederholer(4, (r) => rot.push(r), { uhr: () => t, zaehler: () => [() => fails], jetzt: (r) => wo.push(`${r.von}/${r.k}`) });
     const gesehen = [];
     await w.abschnitt(1, 2, () => { t += 1000; });
     await w.abschnitt(3, 4, () => { t += 10_000; gesehen.push(globalThis.__RUETTEL); });
     await w.abschnitt(5, 6, () => { t += 100; fails++; console.log('✗ immer'); });
+    ok(wo.join(' ') === '1/4 0/4 3/4 0/4 5/4 0/4', `wo er gerade ist: ${wo.join(' ')}`);
     const vor = t;
     const alle = await w.wiederholen(60);
     ok(t - vor <= 60_000 && t - vor > 50_000 && alle[0].laeufe >= 20 && alle[1].laeufe >= 3, `60 s für 1 s und 10 s: ${alle.map((a) => a.laeufe).join(' und ')} Läufe in ${(t - vor) / 1000} s`);
     ok(gesehen.join() === gesehen.map((_, i) => 4 + i).join(), `jeder Lauf mit seiner eigenen Verschiebung: ${gesehen}`);
+    // (nur ein Abschnitt, nach einem Umbau etwa: RUETTEL_ZEILE)
+    const liefen = [];
+    const allein = wiederholer(4, () => {}, { uhr: () => t, nur: 3 });
+    for (const von of [1, 3, 5]) await allein.abschnitt(von, von + 1, () => { t += 1000; liefen.push(von); });
+    const [einer, ...andere] = await allein.wiederholen(5);
+    ok(liefen.join() === '3,3,3,3,3,3' && einer.von === 3 && !andere.length, `nur der Abschnitt ab Zeile 3: ${liefen}`);
     ok(alle[2].laeufe === GENUG && rot.map((r) => r.k).join() === '4,5,6' && rot[0].was === '✗ immer', `immer rot: ${JSON.stringify(rot)}`);
   }
   // … auf die Prüfstände verteilt: gleich viel für jeden, nie mehr als übrig ist; wird es knapp, fallen die langen weg

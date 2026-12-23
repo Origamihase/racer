@@ -528,6 +528,15 @@ passt:
   eine gebaute Zahl braucht Abstand zu allem, was der Stream dazutut: `minus` stellte die Kasse beim Laden auf −1.000
   €, ein Bieterduell hob sie ins Plus, und James schrieb zu Recht einen anderen Satz (102, 23.12.2026). Jetzt sind es
   −100.000 €.
+- **Wer auf eine Lage wartet, wartet manchmal Stunden, und dann bleibt sie nicht lange.** `wiederholung` fuhr bis zu einer
+  Viertelstunde, bis die Auktion offen stand, und ließ dann zwei Bieter um Siegen streiten. Meist war es nach einer halben
+  Minute so weit, mit jeder zwanzigsten Verschiebung aber erst nach Stunden, weil gleich ein Fernziel den Zuschlag bekam
+  (369, 23.12.2026). Oder es war so spät in der Runde, dass der Zuschlag mitten im Duell fiel (398 und 447). Ist die Lage
+  nicht bald da, und mit genug Zeit danach, nimmt er jetzt einen anderen Stream.
+- **Eine Zeit, einmal gemessen, sagt etwas über den Rechner.** `raten` verlangt, dass kein Teil allein die Hälfte der Bauzeit
+  eines Flusses braucht, und auf seiner Fahrt liegen nur zwei Flüsse. Auf einem vollen Rechner las er 52 und 54 % statt 16
+  (23.12.2026). Jetzt zählt für jeden Teil die kürzeste Zeit aus drei Fahrten. Wer misst, nimmt den schnellsten von mehreren
+  Durchgängen und lieber die Rechenzeit (`process.cpuUsage`, wie `steer`) als die Wanduhr.
 - **Vielleicht wartet noch jemand anderes darauf.** Die Hupe gilt dem, der sie gerade am nötigsten braucht: Ein Brunnen am
   Rand, der Übertragungswagen oder der Hausmeister von La Famila gehen einer Wette vor. `spielspass` bot eine Wette an,
   hupte und erwartete, dass sie gilt. Mit der Verschiebung 28 kam gerade der Hausmeister vorbei (23.12.2026). `fivejobs`,
@@ -643,7 +652,11 @@ Zeit auf Hunderte Läufe. Wer in jedem zwanzigsten Lauf Pech hat, fällt mit dre
 Request auf, mit fünfzig in zwölf von dreizehn. Rot ist ein Abschnitt, wenn der Prüfstand danach mehr Fehler zählt als davor
 (`fails`, `fehler`, was eben am Ende über `process.exit` entscheidet). Der Lauf prüft es mit dem ganzen Prüfstand nach, denn
 mancher Abschnitt verträgt kein zweites Mal (er zählt etwa in einer Liste weiter). Nur was auch dort rot ist, zählt. Die
-Meldung nennt Zeile und Verschiebung. Was außerhalb der Abschnitte steht, kommt nur in ganzen Läufen dran, und davon passen
+Meldung nennt Zeile und Verschiebung. Dasselbe gilt, wenn ein Prüfstand gar nicht bis zum Ende kommt: eine Ausnahme neben
+den Abschnitten, eine Schleife, die nie aufhört. Nach einem Umbau genügt der eine Abschnitt, hier der ab Zeile 323, eine
+Minute lang mit den Verschiebungen ab 4 (die übrigen laufen dabei gar nicht):
+`RUETTEL=4 RUETTEL_ABSCHNITTE=60 RUETTEL_ZEILE=323 NODE_OPTIONS=--import=./tools/lib/abschnitte.mjs node tools/wiederholung-test.mjs`.
+Was außerhalb der Abschnitte steht, kommt nur in ganzen Läufen dran, und davon passen
 wenige in die Zeit. Am besten baut deshalb jeder Abschnitt selbst, was er prüft, und hängt an nichts, das ein anderer
 verändert.
 Die CI macht das seit 22.12.2026 in jedem Pull Request (Job „Rüttel-Probe der geänderten Prüfstände“), die Abschnitte seit

@@ -77,15 +77,19 @@ function einzeln(name, sekunden) {
   return new Promise((fertig) => {
     const env = { ...process.env, RUETTEL: String(BIS_HIER), RUETTEL_ABSCHNITTE: String(sekunden), NODE_OPTIONS: vorspann('abschnitte.mjs') };
     const p = spawn(process.execPath, [join(hier, `${name}-test.mjs`)], { env, stdio: ['ignore', 'pipe', 'ignore'] });
-    // (bleibt einer hängen, gilt, was er bis dahin gefunden hat)
+    // (bleibt einer hängen, gilt, was er bis dahin gefunden hat, und dass er hängen blieb)
     const uhr = setTimeout(() => p.kill('SIGKILL'), (3 * (dauer.get(name) ?? 0) + sekunden + 60) * 1000);
     let aus = '';
     p.stdout.on('data', (d) => (aus += d));
-    p.on('close', () => {
+    p.on('close', (code) => {
       clearTimeout(uhr);
-      const rot = [...aus.matchAll(/^rot (\{.*\})$/gm)].map((m) => JSON.parse(m[1]));
-      const laeufe = JSON.parse(aus.match(/^fertig (.*)$/m)?.[1] ?? '[]');
-      fertig({ rot, laeufe });
+      const zeilen = (art) => [...aus.matchAll(new RegExp(`^${art} (.*)$`, 'gm'))].map((m) => JSON.parse(m[1]));
+      const rot = zeilen('rot');
+      const [laeufe] = zeilen('fertig');
+      // Kam er nicht bis zum Ende, ist auch das ein Fund: eine Ausnahme neben den Abschnitten, ein process.exit mitten in
+      // einem oder eine Schleife, die nie aufhört. Wo er war und mit welcher Verschiebung, sagt seine letzte Zeile „jetzt“
+      if (!laeufe) rot.unshift({ ...(zeilen('jetzt').at(-1) ?? { k: BIS_HIER, von: 0, bis: 0 }), was: code === null ? 'kommt nicht zum Ende' : `bricht ab (Exit ${code})` });
+      fertig({ rot, laeufe: laeufe ?? [] });
     });
   });
 }
