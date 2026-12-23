@@ -233,8 +233,11 @@ if (process.argv[2] !== 'kind' && kinder++ < 2) {
     ['Ausnahme neben den Abschnitten', 4, `{\n  assert.ok(true, 'drin');\n}\nwuerfel();\nassert.notEqual(Math.random(), 4, 'draußen');\n`, `import assert from 'node:assert/strict';\n${WUERFEL}`, '', /karte, im Ganzen, Verschiebung 4: bricht ab \(Exit 1\)/],
     ['Abbruch mitten im Abschnitt', 7, `{\n  wuerfel();\n  ok(true, 'drin');\n  if (Math.random() === 7) process.exit(3);\n}\n`, KOPF, FUSS, /karte, Zeile 9 bis 13, Verschiebung 7: bricht ab \(Exit 3\)/],
     ['kein Abschnitt', 11, `wuerfel();\nok(Math.random() !== 11, 'draußen');\n`, KOPF, FUSS, /^· karte: im Ganzen 3×, rot im Ganzen mit 11$/m],
+    // (er holt nur einen anderen, und der beendet den Lauf: Das ist kein Fund, Verschiebung 4 war grün)
+    ['nur ein Teil eines anderen', 10, "await import('./karte-teile.mjs');\n", '', '', /^· karte: im Ganzen 2×, rot im Ganzen mit 10$/m],
     ['kaum etwas in Abschnitten', 11, `{\n  ok(true, 'drin');\n}\nfor (let bis = performance.now() + 100; performance.now() < bis; );\nwuerfel();\nok(Math.random() !== 11, 'draußen');\n`, KOPF, FUSS, /^· karte: Zeile 9 5×\*, im Ganzen 3×, rot im Ganzen mit 11$/m],
   ];
+  writeFileSync(join(tief2, 'tools/karte-teile.mjs'), "process.exit(process.env.RUETTEL === '10' ? 1 : 0);\n");
   for (const [name, k, text, kopf, fuss, meldung] of FAELLE) {
     klein(text, kopf, fuss);
     const r = mitZeit(60, '--geaendert', 'HEAD^1');
