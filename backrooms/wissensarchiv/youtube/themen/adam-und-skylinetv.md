@@ -1474,6 +1474,29 @@ Das Equipment steckt im Rucksack. 2017 wiegt er 12 kg, später mit „10.000 Pow
 - 2023-08-20 (Upload) · https://youtu.be/szUfE6uucqg?t=96 · ein einzelnes Modem kostet laut Adam 2000 € (Whisper hört 1000 €), sieben davon stecken im nass gewordenen Gerät
 - 2025-05-24 · https://youtu.be/scseaZ5VoeQ?t=124 · McBerns Rucksack, ein Unikat von „Rheinkind“
 
+### Powerbanks, leere Akkus und vergessene Kabel
+Stundenlang live zu sein frisst Strom. Am Anfang lässt Adam sich ein Akkukabel für 20 Euro anfertigen, 2018 trägt er fünf Powerbanks durch London, und jede bekommt ein Etikett mit Kaufdatum und Ladezyklen. Trotzdem fehlt im entscheidenden Moment gern das Kabel. Auf einer Messe in Leipzig sucht er 2023 mitten im Stream eine Powerbank und findet den Stand mit den besten erst danach.
+- 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=5950 · Coburg: „dann habe ich bei einem Dienstleister in Hamburg extra ein Kabel machen lassen für 20 Euro, damit der Akku zu diesem Streaming-Gerät führen kann“
+- 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=7215 · Augsburg, im Café: „Ich muss mir mal eine Powerbank kaufen, aber ich kann es mir nicht leisten. Nee, Spaß.“
+- 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=7541 · Augsburg, das Handy hängt am Laptop: „Ich bin nämlich bei 17%. Und wir haben noch so viel Stream vor uns.“
+- 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=9768 · Hannover, die neue Powerbank aus Spenden hat noch 70 Prozent: „da könnte ich jetzt mein Handy aufladen, wenn ich das Kabel nicht“ vergessen hätte. „Weil ich einfach nur losrennen wollte“
+- 2017-07-27 · https://youtu.be/pybrIitrUk8?t=10136 · Stuttgart: „mein Mobiltelefon wird in 30 Sekunden runtergefahren“ … „ich glaube, ich schaffe das nicht“ … „Ich habe es geschafft“, trotz Wackelkontakt
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=15163 · Augsburg, Stromversorgung im Pub: „Kann man irgendein Foto von dieser Kabeleskalation machen?“
+- 2018-01-20 · https://youtu.be/UpscqyLN138?t=14132 · Kapstadt: „ich glaube, dass ich gar kein Ladekabel mit habe“ … „Jetzt ist mein Handy aus. Ist aber witzig, weil wir eh sowieso jetzt ein bisschen am Ende sind.“
+- 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=16843 · Bielefeld: „ich habe vor Kapstadt Powerbanks gekauft. Das alleine hat 200 Euro gekostet, damit wir wirklich stundenlang auf der Sendung bleiben können“
+- 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=17186 · Bielefeld: „Dank Powerbänken. Auch von euren Gebühren. Gebühren sage ich schon.“
+- 2018-03-08 · https://youtu.be/u8sHNWmPoNY?t=13100 · London: „ich habe insgesamt in meinem Rucksack fünf Powerbanks“
+- 2018-03-29 · https://youtu.be/s-PawEX72hw?t=1844 · Hamburg: Die Powerbank blieb im Gepäck bei CF liegen, und der bringt sie mitten im Stream vorbei. „Wenn das mal kein großes CF-Loben ist, dann weiß ich auch nicht mehr.“
+- 2018-03-29 · https://youtu.be/s-PawEX72hw?t=1863 · Hamburg, eine zweite zur Sicherheit lehnt er ab: „Risiko, ich bin mir genauso sicher wie vorhin, als ich zu dir sagte: Ja, ja, ich hab alles mit.“
+- 2018-03-29 · https://youtu.be/s-PawEX72hw?t=1914 · Hamburg, Buchführung mit Etiketten: „ich mache mir immer einen kleinen Punkt bei, wenn ich einen Ladezyklus erreicht habe“
+- 2018-06-07 · https://youtu.be/XuR-yL3Ily0?t=11872 · Malta, der Lüfter im Rucksack hilft allen: „Diese Powerbank wird ja auch gekühlt.“
+- 2018-09-27 · https://youtu.be/EKN2RsHfVj0?t=589 · Perth: An der Flughafenkontrolle braucht seine Technik fünf Schalen. „Allein die zwei Powerbänke sind so groß, dass sie eine Hälfte einer Schale benutzen“. Eine Schale blieb liegen, gefilmt wird deshalb mit Ersatzgeräten.
+- 2021-08-21 · https://youtu.be/uVCZlG6ZH1w?t=251 · Festival in Rüdersdorf: „Ich brauche immer sehr viel Strom. Das heißt, ich kann mich an euch wenden, wenn irgendwas leer ist.“
+- 2023-02-12 · https://youtu.be/11-kviu62hQ?t=1106 · Messe Leipzig: „Hallo, haben Sie eine Powerbank? Ich zahle gut.“ … „Haben Sie eine Powerbank oder Dieselaggregate zufällig?“
+- 2023-02-12 · https://youtu.be/11-kviu62hQ?t=1155 · Messe Leipzig, er darf an einem Transporter laden, allerdings mit Auflage: „in der Zeit, in der ich lade, soll ich in dieses Prospekt gucken“
+- 2023-02-12 · https://youtu.be/11-kviu62hQ?t=1283 · Messe Leipzig, die Prognose: „ein paar Meter weiter finde ich den Stand mit den besten Powerbanks“, und zwar gleich nach dem Stream
+- 2023-08-11 · https://youtu.be/01MnQ0igURQ?t=326 · Vancouver, ein Trafokasten am Strommast: „wie sie einfach hier so eine Powerbank aufgehangen haben. Genau so, aber nur im Maßstab, vielleicht ein Zehntel davon, sieht es bei mir im Rucksack aus.“
+
 ### Bildqualität: von 720p zu 4K
 Die Bildqualität entwickelt sich stark. 2017 streamt Adam in 720p oder 25 fps, ab 2018 wirbt er mit „Full HD selbst aus der Pampa“. Bei schwachem Netz passt sich der Stream an, und es entstehen „violette Quadrate im Gesicht“. Im November 2018 folgt der erste mobile 4K-Stream. Er streamte schon 2017 in 360 Grad, und am 15.11.2018 lief der Stream flüssig aus einem ICE.
 - 2015-09-16 (Upload) · https://youtu.be/sm9oJbms3vQ?t=2960 · Adam schneidet in Ultra HD, hat aber selbst keinen Fernseher dafür: „ihr habt dann halt den Spaß mit irgendwelchen Fakten oder irgendwelchen Details, die ich nicht gesehen habe“

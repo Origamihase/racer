@@ -224,6 +224,62 @@ Stream am 24.8.17 mit Floßfahrt auf der Oker und Konfetti. Der Begleiter erzäh
 - 2024-11-23 · https://youtu.be/hTPANuVQmSE?t=8 · 2024: Staatstheater Braunschweig mit Riesen-Weltkugel
 - insgesamt 10 Erwähnungen
 
+### Bremen
+Folge 8 der Studiosendung (24.1.2017) dreht sich ganz um Bremen: Rundgang mit Fabian als Guide, dazu Slogan, Logo und Werbespot für die Stadt. Von 2019 bis 2025 folgen sieben LIVE-Streams, darunter der, mit dem jedes Bundesland mindestens einmal besucht war. Zweimal geht es um das Bremer Loch, einen Spendenschacht am Markt, in den man Münzen wirft.
+- 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=308 · Berliner Passanten durften einen Werbespot für Bremen erfinden. Adam: „das Ergebnis habe ich mir jetzt dann auch anders vorgestellt, aber wir haben es umgesetzt“
+- 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=1005 · Stadtgeschichte mit Fabian: „das ist das erste Panzerglas Deutschlands, das haben die 1635 gebaut“. Die Panzer seien danach benannt.
+- 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=1262 · Kleiner Einkauf am Schnoorviertel: Die Banane ist angeblich „Bremer Zucht“, eine Weserwasserbanane.
+- 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=1369 · Ein Stehcafé schreibt sich in zwei Wörtern: „kein versehentliches Leerzeichen, das ist bewusst gesetzt“
+- 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=1445 · „das Bremer Zauberschwein, das hat magische Kräfte“
+- 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=1489 · Der Weg zu Radio Bremen: „ein bisschen Weser aufwärts, 50 m“
+- 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=2366 · Umfrage zu neuen Logos für Bremen: Freelancer aus Indien haben sie „für 10 $ pro Stück“ angefertigt.
+- 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=2455 · „Wir haben nämlich das Problem, dass wir keine Bremer finden.“ – „Ich bin aber auch erst seit einem Jahr Bremerin.“
+- 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=2647 · der Slogan auf dem fertigen Entwurf: „You're welcome to Bremen oder was weiß ich“
+- 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=2995 · Was mag so ein Logo an Arbeit gekostet haben? „10 Minuten Arbeit wahrscheinlich“ – „noch nicht mal“
+- 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=3155 · Adam stellt sich Fremden einfach vor: „ich bin der Tourismusführer hier“. Bestellt hatten sie keinen.
+- 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=3285 · als falscher Fremdenführer über ein Schiff: „Kreuzfahrtschiff für 1200 Mitarbeiter von der ARD, das wird auch einmal im Jahr für Dreharbeiten benutzt“
+- 2019-04-25 · https://skylinetv.live/wiki/index.php?title=25.04.2019_Bremen · Stream mit Kaddi Wunder, danach ist jedes Bundesland mindestens einmal besucht. Adam wirft 1 € ins Bremer Loch, bekommt keine Gegenleistung und will sein Geld zurück. Spenden verlängern den Stream um zwei Stunden, in denen Kaddi ihm den Bart abnimmt.
+- 2019-05-30 · https://skylinetv.live/wiki/index.php?title=30.05.2019_Bierfest_in_Bremen · Stream vom Hillmannplatz
+- 2019-09-28 · https://skylinetv.live/wiki/index.php?title=28.09.2019_Bremen · Bonus-Stream mit Kaddi Wunder: Adam wird zum ersten Mal unter freiem Himmel rasiert.
+- 2019-12-21 · https://skylinetv.live/wiki/index.php?title=21.12.2019_Bremer_Loch_wohlt%C3%A4tig_mitten_in_der_Nacht_stopfen · Bonus-Stream mitten in der Nacht: Das Bremer Loch bekommt reichlich Münzen, für den guten Zweck.
+- 2021-11-25 · https://skylinetv.live/wiki/index.php?title=25.11.2021_Zu_Besuch_in_Pummelfees_Kneipe · Zu Gast bei Lars (Pummelfee), das Ordnungsamt schaut auch vorbei
+- 2025-08-17 · https://skylinetv.live/wiki/index.php?title=17.08.2025_Zauber-Stream_mit_GGMagic_in_Bremen · Zaubern auf der Straße mit Madou und Daniel Hank
+- 2025-10-17 · https://skylinetv.live/wiki/index.php?title=17.10.2025_Bremer_Freimarkt_2025 · Rundgang über den Freimarkt, Kamera führt Adam selbst
+
+### Buxtehude (Niedersachsen)
+Stream am Donnerstag, dem 15.6.2017, per Gebot gewählt: Großeinkauf im Spielwarenladen, ein langes Gespräch mit einem 81-Jährigen und ein Gewitter, danach der Abend mit Vivi Joy am Fleth. Hier entsteht Fletball, siehe das Thema auf der Seite „Running Gags“.
+- 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=7362 · „Buxtehude ist noch so die Stadt, wo die Kinder mit ganz großen Augen aus dem Auto rausgucken, wenn hier eine kleine Kamera ist.“
+- 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=7376 · „Donnerstagabend in Buxtehude, das muss man mal erlebt haben.“
+- 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=7392 · Jemand von hier soll gesagt haben, er wisse nicht, „was man hier jetzt vier Stunden lang machen soll“. – „Ja, aber die Hälfte haben wir schon rum, passt.“
+- 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=7528 · Der Chat fragt, ob es hier Tradition ist, donnerstags mit einem Kescher herumzulaufen. Aber ja, der Kescher sei hier erfunden worden, „deswegen trägt man die jeden Donnerstagabend durch den Park“.
+- 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=7562 · „Die haben hier noch Telefonzellen. Wir sind hier am richtigen Ort.“
+- 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=10772 · „Vivi ist so eine Art Pendel. Sobald sie anfängt zu niesen, wird es auch bald hier regnen.“
+- 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=10957 · „Das machen wir immer so hier in Buxtehude.“
+- 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=11028 · Bilanz nach dem Spiel am Fleth: „90 Prozent des Spieles haben wir damit verbracht, den Ball rauszufischen“
+- 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=11928 · „da wird Pizza gekocht noch im Topf. Das ist die sogenannte Buxtehuder Pizza.“ Sie sei „das Gegenteil von Steinofen“.
+- 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=14058 · Fazit am späten Abend: „dass ich mir Buxtehude echt nicht so schön vorgestellt habe“
+- 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=14637 · Zurück am Bahnhof: „Hauptbahnhof, wie ich immer Hauptbahnhof sage“
+- 2017-06-15 · https://youtu.be/1uBMOboKq7c?t=13 · mit Vivi, Hase und Igel, Fleetball
+- 2017-06-15 · https://youtu.be/1uBMOboKq7c?t=554 · „das Märchen vom Hasen und dem Igel, das in Buxtehude spielt“
+
+### Coburg (Bayern)
+Tag 2 der LIVE-Tour am 23.1.2017 mit Steffen Kolb als Guide, dem ersten Guide überhaupt. Er hat Coburg mit 50 € ersteigert. Bei rund zehn Grad unter null geht es zu Fuß durch die Stadt und in einen Dönerladen.
+- 2017-01-23 · https://youtu.be/9W-j7EIyuj4 · LIVE-Tour Tag 2
+- 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=167 · Schließfächer am Bahnhof: „Also es gab hier hinten mal welche“
+- 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=1162 · Rabattschild im Schaufenster: „Bis zu 60 Prozent. Man weiß zwar nicht auf was.“ – „Außer Tiernahrung.“
+- 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=1561 · Vor einem leeren Laden: Den wollte er eigentlich kaufen, „und dann habe ich halt gesehen, dass es in Coburg ist, und dann habe ich den Deal wieder abgebrochen“
+- 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=1653 · „Warum kommt hier ein Auto?“
+- 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=4281 · Zuschauer sehen die beiden auf einer Webcam der Stadt, aber wo hängt sie? „Die Webcam hängt ziemlich hoch. Blöd nur, dass hier überall Häuser sind.“
+- 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=4664 · „also Coburg produziert sehr viel Müll“ – „Ja, auch im Livestream.“
+- 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=4792 · Steffen wirbt für die Stadt: „Man muss es sich nur tagsüber angucken und nicht bei minus fucking 10 Grad.“
+- 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=6622 · „Also ich sage mal so, für Coburg angemessen.“
+- 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=6625 · Woher der Name kommt: „gab es mal eine Burg namens Co?“
+- 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=7485 · Wo isst man in Coburg am besten? „das beste Restaurant ist Kebab-Haus“
+- 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=8896 · „Gibt es eine Kriminalitätsrate in Coburg und wie hoch ist sie circa?“ – „Ja, definitiv.“
+- 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=9860 · „Gibt es Coburg eigentlich wirklich?“ … „Wir haben jetzt alles aufgebaut.“
+- 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=10525 · Viele Läden hängen „Coburg“ an ihren Namen: „Sushi-Bar Coburg. Hier haben wir wieder dieses Namensphänomen“
+- 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=13084 · Ein Mann kommt bei dieser Kälte in kurzer Hose vorbei: „im Sommer läuft er bestimmt in langen Feldhosen rum“
+
 ### Dortmund (NRW)
 Tag 3 der LIVE-Tour am 26.1.17. Am 15.11.18 folgte ein Stream mit DFB-Museum, Dortmunder U, Plattenläden und Metal-Kneipen. Zuschauer riefen dort in den Bars an und nervten die Bedienung. Ab 2023 kommt Dortmund über die German Comic Con vor.
 - 2017-01-26 · https://youtu.be/ul7OBS7nqoM · LIVE-Tour Tag 3, 26.1.17
@@ -404,6 +460,23 @@ Stream am 20.7.17: Viele Fahrgeschäfte sind geschlossen, danach mietet Adam die
 - 2023-08-20 (Upload) · https://youtu.be/szUfE6uucqg?t=0 · 2023: Freefall Tower, Katapult-Achterbahn
 - insgesamt 16 Erwähnungen
 
+### Ingolstadt (Bayern)
+Stream am 15.3.2018 mit Malte als Guide, der hier gar nicht wohnt, und IceDragon an der Kamera. In der Autostadt raten die beiden bei jedem Passanten: zugezogen oder einheimisch? Dazu kommt eine Universal-Fernbedienung für die Fernseher in den Schaufenstern, zunächst ohne Batterien.
+- 2018-03-15 · https://youtu.be/bdOKRYb-va4?t=93 · Das Klohäuschen ist gratis, nimmt aber Münzen und gibt kein Wechselgeld: „man muss die 0 Euro exakt bezahlen“
+- 2018-03-15 · https://youtu.be/bdOKRYb-va4?t=267 · Donau, Saturn Arena, Audi Forum
+- 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=2352 · „wenn sie seit 30 Jahren hier wohnen, das ist doch nicht zugezogen, oder?“ – „Ja, doch.“ … „dann bin ich ja schon 80 Mal zugezogen“
+- 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=3222 · „Man könnte es schon Rathausplatz hier nennen, weil so viele Rathäuser hier stehen.“
+- 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=3497 · an vielen Ampeln ist der Bordstein nicht abgesenkt: „Das ist halt typisch Autostadt.“
+- 2018-03-15 · https://youtu.be/bdOKRYb-va4?t=489 · Eine Absperrkette: „Die sinnloseste Absperrung in Ingolstadt“. Es gebe sie nur, „weil in dieser Kette 33 verschiedene Krötenarten wohnen“.
+- 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=4316 · Adam steht auf der Kette: „Leute sollen noch mal was in Ingolstadt sehen hier.“ … „Das wird eine Touristenattraktion.“
+- 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=4417 · „Wir haben eine Donau.“
+- 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=6621 · „ich habe vor allem nur bei Audi Döner gegessen“ – „Der sogenannte Audi-Döner?“
+- 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=8185 · „Lass uns nicht erzählen, dass wir schon seit zwei Stunden das Ganze machen.“
+- 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=8606 · „Die Zugezogenen arbeiten immer für Audi.“
+- 2018-03-15 · https://youtu.be/bdOKRYb-va4?t=1220 · „Eigentlich ist das eine schöne Aussicht hier, wenn es irgendwas zu gucken gäbe.“
+- 2018-03-15 · https://youtu.be/bdOKRYb-va4?t=1247 · Kunstobjekt im dunklen Park, Adam liest die feierliche Tafel vor: „Genieße mein Schweben und meine Schönheit.“ … „Rechtschreibfehler.“
+- 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=13979 · „Ist Audi groß?“ – „Also Audi macht Autos.“
+
 ### Kiel (Schleswig-Holstein)
 Kieler Woche 2022 mit Feuerwerk, Lasershow und Drohnenshow zugleich. 2024 kam die Aufstiegsfeier von Holstein Kiel, 2025 erneut die Kieler Woche mit Schaustellern hinter den Kulissen, außerdem ein Weihnachtsmarkt.
 - 2022-06-26 · https://youtu.be/K77rctUePKQ?t=21 · 2022: Kieler Woche, um 23 Uhr Feuerwerk, Laser und Drohnen gleichzeitig
@@ -470,6 +543,28 @@ Stream am 13.7.17 zum Tribünenfest vor der Landshuter Hochzeit. Adam nennt St. 
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=7484 · Clubs „Flux“ und „Trixi“
 - 2017-07-13 · https://youtu.be/zpNCJGnCemE?t=28 · Landshuter Hochzeit, nur alle vier Jahre
 - insgesamt 19 Erwähnungen
+
+### Leipzig (Sachsen)
+20 Streams von 2018 bis 2026, mehr gab es nur in Frankfurt, Köln, Hamburg und Berlin. 2018 läuft hier der erste Stream in 4K, drei Wochen später die erste Folge Winter-Kampf. Seit 2023 sind es vor allem Messen: Haus-Garten-Freizeit, Buchmesse und Caggtus (siehe „Fach- und Publikumsmessen“).
+- 2018-11-01 · https://skylinetv.live/wiki/index.php?title=01.11.2018_Leipzig · Der erste Stream in 4K, mit geliehener Technik und bis zu 15 SIM-Karten. Weil der Hauptkanal gerade gesperrt ist, läuft er auf dem Test-Zweitkanal.
+- 2018-11-22 · https://skylinetv.live/wiki/index.php?title=22.11.2018_Winter-Kampf_Folge_1 · Die erste Folge Winter-Kampf: Adam gegen Julian Schlichting, Adam gewinnt.
+- 2021-11-18 · https://skylinetv.live/wiki/index.php?title=18.11.2021_Wir_machen_ein_Selfie · Ein ganzer Stream im Selfie-Museum
+- 2022-12-22 · https://skylinetv.live/wiki/index.php?title=22.12.2022_Weihnachtsmarkt_Leipzig · Weihnachtsmarkt mit anschließender Zugfahrt
+- 2023-02-12 · https://youtu.be/11-kviu62hQ?t=16 · Messen (Haus-Garten-Freizeit, Buchmesse, Caggtus), mehrmals 2023–2026
+- 2023-02-12 · https://youtu.be/11-kviu62hQ?t=87 · Haus-Garten-Freizeit-Messe: „Ich habe sie gefunden, die Gartentoilette, die ich schon seit so lang gesucht habe.“ Der Bausatz kostet 2.500 €. (Whisper)
+- 2023-02-12 · https://youtu.be/11-kviu62hQ?t=433 · Auf derselben Messe verschenkt Adam „Bierdeckel“: „Ah, das sind Kronkorken.“ – „Und was machen die Kronkorken?“ – „Die bedecken das Bier, oder?“ – „Wie ein Bierdeckel.“ (Whisper)
+- 2023-02-12 · https://youtu.be/11-kviu62hQ?t=563 · Kronkorken, die er nur wegen der Spenden gekauft hat, bietet er gleich weiter an: „Das macht dann 3 Euro das Stück.“ (Whisper)
+- 2023-04-15 · https://youtu.be/qh-Zzls5w5k?t=20 · Caggtus 2023, mit Farbenfuchs in der Rikscha durch die Messehalle: „Ich bin auch gespannt auf die erste Verkehrskontrolle.“ (Whisper)
+- 2023-04-15 · https://youtu.be/qh-Zzls5w5k?t=135 · Caggtus 2023, Durchsage per Megafon: „Meine Damen und Herren, bitte würfeln Sie auf Humor.“
+- 2023-05-29 · https://skylinetv.live/wiki/index.php?title=29.05.2023_Wave-Gotik-Treffen · Stream vom Wave-Gotik-Treffen, mit fest stehender Kamera
+- 2024-03-24 · https://youtu.be/m6b4QakM_kM?t=1010 · Buchmesse 2024: Ein Besucher trägt ein riesiges ZDF-Lesezeichen auf der Brust, „um Werbung zu machen“. Adam bekommt sofort ein Angebot: „Hast du auch ein Lesezeichen? Dann mache ich für dich auch gerne Werbung.“ (Whisper)
+- 2024-03-24 · https://youtu.be/m6b4QakM_kM?t=1220 · Buchmesse 2024, ein Los mit Radierstift: „Ich habe den männlichsten genommen, den ich finden konnte.“ – „der passt auch zu mir, weil der kann auch wieder wegradieren“
+- 2024-04-07 · https://youtu.be/jKAoJwmRK3o?t=135 · Caggtus 2024, eine Kundin am eigenen Stand für Scambetrugstüten: „Ich wollte mich schon immer von Adam über den Tisch ziehen lassen“
+- 2024-04-07 · https://youtu.be/jKAoJwmRK3o?t=380 · Caggtus 2024: Eine Käuferin verrät, dass sich die Tüten lohnen. „Bitte erzähl nicht weiter, dass sich das lohnt.“
+- 2024-06-04 · https://skylinetv.live/wiki/index.php?title=04.06.2024_Adam_beim_Esports-Team_der_Deutschen_Bahn · Zu Gast beim Esports-Team der Bahn
+- 2025-02-16 · https://youtu.be/NvhLmC7ekZk?t=198 · Messe 2025, eine Hand im Whirlpool für 8.000 €: „Das ist das kälteste Wasser, was ich jemals in der Messe in einem Pool erlebt habe. Hey, warum ist das kalt?“
+- 2026-02-07 · https://youtu.be/H8FS-SJu4rQ?t=60 · Messe 2026, ein Verkäufer: „Gestern waren die vom Film hier.“ – „Film, richtiger Film?“ – „Ja, vom Tesafilm.“
+- 2026-02-07 · https://youtu.be/H8FS-SJu4rQ?t=1031 · Messe 2026, eine Türschwelle am Stand für Haustüren: „Hindernis in 500 m.“
 
 ### Lübeck (Schleswig-Holstein)
 Stream am 17.5.18 mit Kai: Holstentor, Puppenbrücke mit dem „blanken Po“ des Merkur, Lübecker Gänge, Marienkirche mit der Teufelchen-Sage.
@@ -550,6 +645,23 @@ Stream am 30.3.17 mit Chirley und Impro-Ramona (Marienplatz, Englischer Garten, 
 - 2025-10-01 (Upload) · https://youtu.be/XB04RgY7yvU · 2025: Oktoberfest verlangt Geld von Streamern
 - insgesamt 34 Erwähnungen
 
+### Münster (NRW)
+Stream am 20.9.2018 mit Simon als Guide: Fahrräder, ein Besuch im Tattoostudio, ein Treffen mit der Boxerin Dilara und die lange Suche nach einer Steckdose für die Zuckerwattemaschine.
+- 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=27 · „Fahrradhauptstadt“, Tattoostudio, Täuferkörbe
+- 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=112 · „Wirklich Wahnsinn, wie viele Fahrräder.“ – „Ja, das ist jetzt nicht viel hier.“
+- 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=146 · Laden mit Lebensmitteln aus Indien und Afrika: „Haben Sie auch noch eine Kaufempfehlung für mich?“
+- 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=263 · Geschichte aus dem Tattoostudio, ein Mann trug „drei durchgestrichene Frauennamen auf dem Oberarm“ … „und ganz unten stand dann Bob“
+- 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=399 · „wenn ich mir ein fesches Tattoo installieren lasse“
+- 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=615 · „Bist du dir sicher, dass wir nach wie vor auf dem Weg sind zum Rewe?“ – „Ja, das ist eine Abkürzung.“
+- 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=642 · Aus Alex wird Schmalex, nur beim Guide Simon hakt es: „Schmimon klingt komisch.“
+- 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=726 · Vorstellung wie im Boxring: „In the middle the heavyweight champion Adam Wolke“ – „Ah, das passt gut, ja.“
+- 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=1103 · „Hier ist abgeschlossen, um ein weiteres Schloss zu haben.“
+- 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=1111 · „ich habe nie gedacht, dass die Suche nach einer Steckdose so spannend sein kann“
+- 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=1122 · „Drehen und Strom.“ – „Einfach, einfach nicht fragen.“
+- 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=1250 · Mitten in der Suche fragt ein Zuschauer, „ob es nicht in meinem Hotel ein Zimmer mit Strom gibt“. – „Stimmt! Wir sind aber auch doof.“
+- 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=1267 · „Wir machen so ein Format, das nennt sich Zuckerwatten-TV.“
+- 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=1357 · Das Ergebnis überzeugt nicht jeden: „würde ich den Verkäufer verklagen“ – „Wir sind ja noch nicht fertig.“
+
 ### Nürnberg (Bayern)
 Stream am 1.2.18 (LEGO, U-Bahn, Kaiserburg) mit dem „Schönen Brunnen“ am Hauptmarkt, der BrunnenTV „den Rest gibt“. Am 5.4.18 folgten Reichsparteitagsgelände und Volksfest. Ab 2025 kommt die Spielwarenmesse dazu. **Widerspruch:** Auf dem Christkindlesmarkt 2025 sagt Adam „Ich war noch nie hier“, obwohl es mehrere Nürnberg-Streams 2018 gab.
 - 2018-02-01 · https://youtu.be/yrzbjK958EI?t=171 · Schöner Brunnen, Adam liest die Tafel vor und verhaspelt sich
@@ -561,6 +673,19 @@ Stream am 1.2.18 (LEGO, U-Bahn, Kaiserburg) mit dem „Schönen Brunnen“ am Ha
 - 2025-01-31/02-01 · https://youtu.be/G0QXAtFdkSM?t=0 · 2025: Spielwarenmesse, „da wir aber auch vom Fach sind“
 - 2025-12-14 · https://youtu.be/Ku4PjFMt8CM?t=0 · 2025: „Endlich bin ich in Nürnberg. Ich war noch nie hier.“
 - insgesamt rund 24 Erwähnungen
+
+### Potsdam (Brandenburg)
+Stream am 22.3.2018 als Ersatz für Hamburg, weil der gewünschte Gast keine Zeit hatte. Tom Knoll steckt in der Bahn fest, also filmt Guide Svenja selbst. Die Zuschauer müssen erraten, in welcher Stadt sie sind.
+- 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=340 · Stadtraten zum Auftakt: „Berlin schließen wir einfach jetzt schon aus.“ … „Außerdem habe ich gesagt, schöne Stadt.“
+- 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=848 · „Wann schließen hier die Läden ungefähr?“ … „Da habe ich mir ja was Schönes rausgesucht.“
+- 2018-03-22 · https://youtu.be/00_TUR7pJ64?t=61 · Babelsberg, Hohle Birne
+- 2018-03-22 · https://youtu.be/00_TUR7pJ64?t=128 · Buchladen mit großem Namen: „Das internationale Buch heißt diese Buchhandlung. Klingt so, als hätten sie nur ein Buch.“
+- 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=1756 · Was mit den Spenden geschieht: „Das finanziert diesen Regen hier in Potsdam, die wir extra eingekauft haben, damit das Ganze noch schöner ist.“
+- 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=2263 · „da hinten ist das Brandenburger Tor und die Miniatur-Weltuhr“
+- 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=2876 · „Potsdam, da hat man echt Erfolg mit Drehanfragen“
+- 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=5609 · Brandenburger Tor, Jägertor und Nauener Tor: „die drei letzten Stadttore, die noch erhalten sind“
+- 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=7420 · Aufregung „mitten auf der Kreuzung“ – „das ist ja Fußgängerzone“ – „Ich Dümmerchen.“
+- 2018-03-22 · https://youtu.be/00_TUR7pJ64?t=867 · „Am Telefon war eine Hohle Birne. Und damit meine ich den Laden.“
 
 ### Ravensburg und Weingarten (Baden-Württemberg)
 Stream am 25.5.17 zum Blutritt. Adam sagt „Basilikum basilica“, besteigt die Veitsburg („Hat sich gelohnt, Adam!“) und findet statt des Marienplatzbrunnens nur einen „ganz subtilen“ Wasserlauf.
@@ -616,6 +741,30 @@ Tag 5 der LIVE-Tour am 31.1.17, ein langer Stream mit vielen kleinen Stationen: 
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=1001 · über 600 € Spenden für Saarbrücken
 - insgesamt 29 Erwähnungen
 
+### Siegen (NRW)
+Stream am 8.11.2018 ohne festen Guide. Höhepunkt ist das kleinste Beatles-Museum der Welt in den Privaträumen eines Sammlers. Am Ende bindet Adam einem unangekündigten Besucher den Schuh zu, weil die Ein-Guide-Regel gebrochen war (Wiki).
+- 2018-11-08 · https://youtu.be/i4qDc0QIwm4?t=25 · Adam schaut in einen Container voller Pappkartons. Ein Passant will wissen, was das soll, der Off-Sprecher nennt es eine „kulturelle Container-Besichtigung“.
+- 2018-11-08 · https://youtu.be/i4qDc0QIwm4?t=50 · „jahrelang Baustellen“, höchste Pro-Kopf-Verschuldung in NRW
+- 2018-11-08 · https://youtu.be/i4qDc0QIwm4?t=249 · Eine Zuschauerfrage: ob die Einwohner „von Siegen Sieger genannt“ werden
+- 2018-11-08 · https://youtu.be/i4qDc0QIwm4?t=321 · Das Beatles-Museum: Wie viele Besucher waren schon hier? „vielleicht 2000“
+- 2018-11-08 · https://youtu.be/i4qDc0QIwm4?t=970 · das Krönchen auf der Nikolaikirche
+- 2018-11-08 · https://youtu.be/i4qDc0QIwm4?t=998 · Adam fragt, was er hier noch besichtigen kann: „hallo ich suche in Full HD“
+- 2018-11-08 · https://youtu.be/i4qDc0QIwm4?t=1068 · die Falschmeldung eines Satireportals, offenbar im Bus als Neuigkeit gehört: „Die wollen den Bahnhof auf 50 Gleise ausbauen.“
+- 2018-11-08 · https://skylinetv.live/wiki/index.php?title=08.11.2018_Siegen · Am Ende stehen doch mehrere Begleiter da: Die Ein-Guide-Regel ist gebrochen, zur Strafe bindet Adam einem Besucher den Schuh zu.
+
+### Stade (Niedersachsen)
+Stream am 5.7.2018, gewünscht „wenn möglich mit Chirley“: Nudelschmiede statt Bahnhof als Start, bezahlte Stadtführung zum Hafen, Bubble Tea, Weinfest und Badminton.
+- 2018-07-05 · https://youtu.be/RGbLlH2SLKc?t=21 · Nudelschmiede, Ratskeller
+- 2018-07-05 · https://youtu.be/RGbLlH2SLKc?t=33 · Nudelschmiede mit Schokoladennudeln; ein Gastronom aus Bayern hat 25 Kilo Biernudeln bestellt
+- 2018-07-05 · https://youtu.be/RGbLlH2SLKc?t=155 · „Ich wollte nur sagen, dass Sie äußerst adrett gekleidet sind.“
+- 2018-07-05 · https://youtu.be/RGbLlH2SLKc?t=215 · „Adam möchte nur Ihre Brieftasche.“ … „Ich habe keine dabei.“ – „Ah, nicht mehr. Nein, Spaß.“
+- 2018-07-05 · https://youtu.be/RGbLlH2SLKc?t=424 · Dank an jemanden, der viel erklärt hat: „ich habe selten in den ganzen Streams so viel gelernt wie heute“
+- 2018-07-05 · https://youtu.be/RGbLlH2SLKc?t=433 · „ich habe hier einen dicken Lautsprecher, damit ich einen auf Dicken machen kann“
+- 2018-07-05 · https://youtu.be/RGbLlH2SLKc?t=461 · Am Wurststand: „Ist das so eine offiziell polnische Bratwurst?“ Nein, vom Wildschwein. „Selbst geschossen?“
+- 2018-07-05 · https://youtu.be/RGbLlH2SLKc?t=511 · Er entdeckt einen Aufdruck mit seinem Vornamen: „Moment, hier steht Adam Hall. Das ist jetzt so würdig, dass wir das komplett ins Bild holen“
+- 2018-07-05 · https://youtu.be/RGbLlH2SLKc?t=668 · Chips: „Vegan. Aus glücklichen Kartoffeln. In Frankfurt haben sie immer traurige. Das sieht man denen an.“
+- 2018-07-05 · https://youtu.be/RGbLlH2SLKc?t=707 · „könnt ihr uns sagen, wo es zum Park geht“ … „und weg sind sie“
+
 ### Stuttgart (Baden-Württemberg)
 Stream am 27.7.17: Turmforum von Stuttgart 21 mit Blick auf die Baustelle, Mercedes-Stern, Farbkanone und ein „Karaokebistro“, dessen Chef Adam mit Cocktails versorgt. Am Schlossplatz gibt es BrunnenTV „mit dreckigen Stimmen“.
 - 2017-07-27 · https://youtu.be/z7IzBZJT8Yg?t=5 · Turmforum, die Gleise sollen unterirdisch und gedreht verlaufen
@@ -648,6 +797,19 @@ Stream am 13.9.18: Porta Nigra, Karl-Marx-Statue, Römerbrücke, Shot-Bar. Zusch
 - 2024-08-22/25 · https://youtu.be/3tvfJlWPcZs?t=899 · 2024: „hässlich, auch die Porta Nigra“ (scherzhaft)
 - insgesamt 11 Erwähnungen
 
+### Uelzen (Niedersachsen)
+Stream am 24.1.2019: Der angekündigte Besuch bei der Feuerwehr platzt, dafür kommt ein zweiter Guide mit, und das gegen die Ein-Guide-Regel. Gezeigt werden bemalte Findlinge und der Bahnhof von Hundertwasser.
+- 2019-01-24 · https://youtu.be/l0wdWS7X-gU?t=88 · Ein Stream aus der Freiwilligen Feuerwehr? „Das ist definitiv machbar. Es hat ja nie jemand dafür gespendet für Uelzen.“
+- 2019-01-24 · https://youtu.be/l0wdWS7X-gU?t=174 · Zwei Guides statt einem: „Ich zeige euch jetzt wunderbar heute Abend, warum ich diesen Scheißartikel schon vor einem Jahr angelegt habe.“ Gemeint ist die Ein-Guide-Regel im Wiki.
+- 2019-01-24 · https://youtu.be/l0wdWS7X-gU?t=182 · Hundertwasser-Bahnhof, Platz 4 in Europa
+- 2019-01-24 · https://youtu.be/l0wdWS7X-gU?t=210 · Der Off-Sprecher zu einem bemalten Stein: „Ob sich wohl die Zuschauer, die sich auf die Feuerwehr gefreut haben, durch das angekündigte Highlight entschädigt fühlen werden?“
+- 2019-01-24 · https://youtu.be/l0wdWS7X-gU?t=377 · Sonderangebot auf der Preistafel: „die 4,50 durchgestrichen, um nochmal 4,50 drüber zu schreiben“
+- 2019-01-24 · https://youtu.be/l0wdWS7X-gU?t=479 · „Ich wurde genixt.“
+- 2019-01-24 · https://youtu.be/l0wdWS7X-gU?t=687 · „ich mache gerade Masse, so drei Jahre noch. Und dann definiere ich so.“ – „Helfen die Eistees dann auch dafür?“
+- 2019-01-24 · https://youtu.be/l0wdWS7X-gU?t=740 · „ist das wirklich jetzt Kunst oder hat das jemand mit einer Malkreide draufgemalt?“ – „Das ist wirklich Kunst.“
+- 2019-01-24 · https://youtu.be/l0wdWS7X-gU?t=794 · „Wir müssen uns entschuldigen, dass wir zu zweit gekommen sind. Das machen wir nie wieder.“ – „Fürs Wiki.“
+- 2019-01-24 · https://youtu.be/l0wdWS7X-gU?t=809 · Schlusswort des Off-Sprechers: „Begleite Adam live durch dunkle Orte ohne Feuerwehr.“
+
 ### Wacken (Schleswig-Holstein)
 2024 „mein erstes Mal Wacken“, 2025 noch einmal. Adam sammelt Camps, Dorfstände, Merch und Souvenirs.
 - 2024-08-03 · https://youtu.be/DEDUCnEXSjw?t=355 · Camp „Lütjen Bornholt“ (Schreibweise nach Gehör) mit drei Generationen und eigenem Duschsystem
@@ -657,6 +819,19 @@ Stream am 13.9.18: Porta Nigra, Karl-Marx-Statue, Römerbrücke, Shot-Bar. Zusch
 - 2025-08-02 · https://youtu.be/iEuybtca6M8?t=1833 · Rendsburger Fans: „Die fährt nie, scheiß Schwebefähre“
 - 2025-10-12 · https://youtu.be/qprz8VpPekI?t=1241 · Original-Wacken-Pflaster als Souvenir
 - insgesamt 11 Erwähnungen
+
+### Weeze (NRW)
+Auf dem Gelände des Flughafens am Niederrhein liegen die Festivals Parookaville (2022 und 2023) und San Hejmo (2023). Im Oktober 2023 kehrt Adam zurück und begleitet einen Nachmittag lang den Flughafen selbst.
+- 2022-07-22 · https://skylinetv.live/wiki/index.php?title=22.07.2022_Kurzes_Hallo_vom_Parookaville-Festival · Ein Gruß vom Festival, nur für VIPs
+- 2023-07-21/23 · https://youtu.be/EoRhfCkj6-E?t=573 · Parookaville 2023, das vorderste Zelt am Eingang: „näher kann man nicht zelten“
+- 2023-07-21/23 · https://youtu.be/l64exJ41IIU?t=575 · Parookaville 2023, Tattoo auf dem Festival: „dann unterschreiben die Leute, dass sie es wirklich wollen und dass sie es nicht bereuen und so“ (Whisper)
+- 2023-07-21/23 · https://youtu.be/l64exJ41IIU?t=1272 · vom Riesenrad sieht man die Landebahn
+- 2023-08-19 · https://youtu.be/elqhzjupvdU?t=1199 · San Hejmo 2023: „dieses Zeichen bedeutet, ich bin berühmt, scannen Sie gerne“
+- 2023-10-25 · https://youtu.be/1uHHNU0EECM?t=1 · Flughafen und Festivalgelände (Parookaville, San Hejmo)
+- 2023-10-25 · https://youtu.be/1uHHNU0EECM?t=230 · Der Pilot begrüßt Adam bei Regenwetter: „wir müssen heute nach einer schönen Insel fliegen oder so. Mit diesem Regen, das geht eigentlich nicht.“
+- 2023-10-25 · https://youtu.be/1uHHNU0EECM?t=969 · „so sieht im Endeffekt Kerosin aus“
+- 2023-10-25 · https://youtu.be/ms02yf1GnKk?t=806 · In der Gepäckhalle: „wie ein Zaubertrick, der gerade aufgelöst wird“
+- 2023-10-25 · https://skylinetv.live/wiki/index.php?title=25.10.2023_Backstage_beim_Airport_Weeze · Vier Stunden live vom Flughafen, daraus werden drei Folgen
 
 ### Wilhelmshaven / Jadebusen (Niedersachsen)
 Stream am 7.9.17 mit Marco von ehrlichesessen. Gezeigt werden der Käsepalast, der Gezeiten-Brunnen, der nie funktionierte, und der Jadebusen. Hier taucht der Achsel-Gag beim Brunnen auf.
@@ -696,15 +871,9 @@ Orte mit wenigen Belegen, alphabetisch:
 - 2017-10-26 · https://youtu.be/jn-wmgW15JA?t=1693 · Berchtesgaden: im Schaufenster steht, der Spielzeugladen sei gegenüber: „Jetzt bin ich gegenüber. Nur leider ist hier gar nichts.“
 - 2017-10-26 · https://youtu.be/jn-wmgW15JA?t=7905 · Berchtesgaden: im verlassenen Hotel: „Ausgang zum Markt, wie süß.“ Dahinter ist alles zugewachsen: „Stattdessen sind jetzt Sträucher.“
 - 2017-10-26 · https://youtu.be/jn-wmgW15JA?t=9299 · Berchtesgaden: Nachtrag zum verlassenen Hotel: Auch John F. Kennedy soll dort gewesen sein, „habe ich eben noch gelesen, war auch drin“
-- 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=2455 · Bremen: „Wir haben nämlich das Problem, dass wir keine Bremer finden.“ – „Ich bin aber auch erst seit einem Jahr Bremerin.“
-- 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=2647 · Bremen: der Slogan auf dem fertigen Entwurf: „You're welcome to Bremen oder was weiß ich“
 - 2026-04-26 · https://youtu.be/ilYym2LFz14?t=498 · Bröllin (Vorpommern): Show-Dreh mit Joko, der die Zuschauer spontan einlädt: „wenn ihr Bock habt, noch rumzukommen, man kann hier heute 100.000 Euro gewinnen.“ (der Ortsname ist verhört: „Brolin“)
-- 2017-06-15 · https://youtu.be/1uBMOboKq7c?t=13 · Buxtehude: mit Vivi, Hase und Igel, Fleetball
 - 2025-08-14 · https://youtu.be/nLK-0cZH8kM?t=71 · Chemnitz: Pinguine, die Chemnitz und die Antarktis verbinden
 - 2018-07-19 · https://youtu.be/__8IG2GAO64?t=81 · Chiemsee: Bootsfahrt, Frauen- und Herreninsel
-- 2017-01-23 · https://youtu.be/9W-j7EIyuj4 · Coburg: LIVE-Tour Tag 2
-- 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=167 · Coburg: Schließfächer am Bahnhof: „Also es gab hier hinten mal welche“
-- 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=4792 · Coburg: Steffen wirbt für die Stadt: „Man muss es sich nur tagsüber angucken und nicht bei minus fucking 10 Grad.“
 - 2020-01-02 · https://youtu.be/ZV_U3jVrPsA?t=8 · Cuxhaven: Kugelbake, Müllsammeln mit ehrlichesessen
 - 2024-03-26 · https://youtu.be/4Fkmi5RofwM · Dassow: Outpost One
 - 2021-10-14 · https://youtu.be/yRfbcfxJWC4?t=264 · Dautphetal: Ort des Mystery-Automaten
@@ -719,24 +888,17 @@ Orte mit wenigen Belegen, alphabetisch:
 - 2025-03-09 · https://youtu.be/t0DozIeITSU?t=42 · Hameln: Stand eines Instrumentenbauers (offenbar Handpans), Adam hat den Dreh sofort raus: „Du hast es in weniger als ein Minute.“
 - 2025-03-01 · https://youtu.be/5WrMvEulhHk?t=122 · Hanau: Fasching
 - 2025-03-02 (Upload) · https://youtu.be/1icj1i8DIMk?t=588 · Husum: Krokusblüte, Adam war schon dort
-- 2018-03-15 · https://youtu.be/bdOKRYb-va4?t=267 · Ingolstadt: Donau, Saturn Arena, Audi Forum
-- 2018-03-15 · https://youtu.be/bdOKRYb-va4?t=1247 · Ingolstadt: Kunstobjekt im dunklen Park, Adam liest die feierliche Tafel vor: „Genieße mein Schweben und meine Schönheit.“ … „Rechtschreibfehler.“
-- 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=3497 · Ingolstadt: an vielen Ampeln ist der Bordstein nicht abgesenkt: „Das ist halt typisch Autostadt.“
 - 2024-08-07 (Upload) · https://youtu.be/Q80jzouIKCY?t=27 · Kelkheim im Taunus: Praktikum bei einer Sanierungsfirma, „Party People, es ist wieder Praktikumszeit.“
 - 2022-08-21 · https://clips.twitch.tv/MuddyBillowingYakKreygasm-kGn4lUtuJeV-bvCk · Kleve und Kranenburg: Draisinenfahrt mit dem Lied vom Schrankenmann
 - 2024-11-03 · https://youtu.be/Y9PHiBktB7o?t=18 · Königsbrunn: Supermarkt mit 18 m langem Leergutautomaten
 - 2025-09-25 · https://clips.twitch.tv/FineCourageousBarracudaTwitchRaid-_2lWbER-anRJ8QmV · Lampertheim, Maislabyrinth: „Hallo, mein Name ist Spinne. Ich laufe hier rum und möchte jetzt das Maislabyrinth anschauen.“
-- 2023-02-12 · https://youtu.be/11-kviu62hQ?t=16 · Leipzig: Messen (Haus-Garten-Freizeit, Buchmesse, Caggtus), mehrmals 2023–2026
 - 2023-04-09 · https://youtu.be/wetqt_V8Um8?t=0 · Lügde: brennende Osterräder, „mit GD geschrieben“
 - 2024-09-10 · https://youtu.be/WCrGngpaXGk?t=7 · Mittweida: Wasserkraftwerk
-- 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=27 · Münster: „Fahrradhauptstadt“, Tattoostudio, Täuferkörbe
-- 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=146 · Münster: Laden mit Lebensmitteln aus Indien und Afrika: „Haben Sie auch noch eine Kaufempfehlung für mich?“
 - 2023-01-28 · https://youtu.be/uy5tdNgHiFw?t=16 · Neuwied: Currywurstfestival
 - 2019-01-17 · https://youtu.be/IBSfCCOd8pU?t=21 · Norderstedt/Ochsenzoll: Friseur-Stream
 - 2023-01-08 · https://youtu.be/c75Xdy4OaVI?t=50 · Oberkleen: Gasthaus Schütz, „25 Minuten Bus“
 - 2022-05-26 · https://youtu.be/it7nHO_a7oI?t=97 · Offenbach: 8-Meter-Selfiestick
 - 2026-09-12 · https://youtu.be/xDxgyfPCCAw · Pfronten (Allgäu)
-- 2018-03-22 · https://youtu.be/00_TUR7pJ64?t=61 · Potsdam: Babelsberg, Hohle Birne
 - 2019-04-04 · https://youtu.be/Y5QNyLM1Gxg?t=117 · Regensburg: Dom, „Fröhliche Türkenstraße“
 - 2021-02-20 · https://youtu.be/Gm4Esnbc5Uo?t=0 · Ronneburg: Burg 30 km von Frankfurt
 - 2021-02-20 · https://youtu.be/Gm4Esnbc5Uo?t=647 · Ronneburg: auf dem Burggelände laufen offenbar Pfauen herum, der Wirt: „machen auch schöne Schweinerei, die gehören dem Burgmuseum“
@@ -744,22 +906,16 @@ Orte mit wenigen Belegen, alphabetisch:
 - 2025-11-22 · https://youtu.be/ECO7ILiDVKM?t=12 · Scharbeutz: Ostsee-Therme
 - 2025-07-13 · https://youtu.be/3B4N3bsBl7s?t=642 · Schierstein (Wiesbaden): Hafenfest, Dyckerhoff-Brücke
 - 2023-03-05 · https://youtu.be/Vayg1c8GCdo?t=140 · Schriesheim: Mathaisemarkt
-- 2018-11-08 · https://youtu.be/i4qDc0QIwm4?t=50 · Siegen: „jahrelang Baustellen“, höchste Pro-Kopf-Verschuldung in NRW
-- 2018-11-08 · https://youtu.be/i4qDc0QIwm4?t=1068 · Siegen: die Falschmeldung eines Satireportals, offenbar im Bus als Neuigkeit gehört: „Die wollen den Bahnhof auf 50 Gleise ausbauen.“
 - 2025-01-05 · https://youtu.be/5UPO34y5bkY?t=40 · Speyer: Kaiserdom, spätester Weihnachtsmarkt
 - 2025-01-05 · https://youtu.be/5UPO34y5bkY?t=176 · Speyer: Figur eines Jakobspilgers: „Früher waren die Leute halt ein bisschen größer.“
-- 2018-07-05 · https://youtu.be/RGbLlH2SLKc?t=21 · Stade: Nudelschmiede, Ratskeller
-- 2018-07-05 · https://youtu.be/RGbLlH2SLKc?t=33 · Stade: Nudelschmiede mit Schokoladennudeln; ein Gastronom aus Bayern hat 25 Kilo Biernudeln bestellt
 - 2018-08-16 · https://youtu.be/coOu_iPZ6xQ?t=203 · Sülze: „kein Dorf, ein Wohnplatz“
 - 2018-08-16 · https://youtu.be/coOu_iPZ6xQ?t=285 · Sülze: eine Dose Sülze ist „die höchste Auszeichnung, die es gibt in diesem Stream“
 - 2024-08-27 · https://youtu.be/rAtP2r3faq8 · Sylt: VR-Test, „Fiebertraum Sylt“
 - 2024-08-27 · https://clips.twitch.tv/BenevolentEasyCheeseBCouch-4hv09qnDX4uWTksa · Sylt: Adam will am Wasser Socken und Schuhe sauber wieder anziehen, „jetzt kurz den Schuh hier“ einklemmen, fällt hinein, und danach fehlt eine violette Socke
 - 2018-12-20 · https://youtu.be/wgC-bHSNANk?t=19 · Timmendorfer Strand: der „seltsamste Zuschauer-Gast“
-- 2019-01-24 · https://youtu.be/l0wdWS7X-gU?t=182 · Uelzen: Hundertwasser-Bahnhof, Platz 4 in Europa
 - 2023-09-09 · https://youtu.be/vjdKsrctiBo?t=0 · Warstein: Montgolfiade
 - 2023-09-09 · https://youtu.be/vjdKsrctiBo?t=1685 · Warstein: Ballonglühen am Abschlussabend der 30. Montgolfiade
 - 2018-12-06 · https://youtu.be/bk4vl75JaAY?t=39 · Wattenscheid: mit Wölfi von „Die Kassierer“
-- 2023-10-25 · https://youtu.be/1uHHNU0EECM?t=1 · Weeze: Flughafen und Festivalgelände (Parookaville, San Hejmo)
 
 ## 2.2 Armenien
 

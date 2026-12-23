@@ -425,7 +425,7 @@ Kurzinhalt: Derselbe Graz-Stream wie in Paket 48 (8L9Rw61VUUk), hier aber Adams 
 - [Ort] 3:45:59 – Georg: In Graz gibt es eine Abfüllung eines bekannten Kräuterlikörs (eine in Deutschland, eine in Graz) [Marke nur als Fakt].
 - [Gag] 3:46:21 – Chat nennt Georg „Taxifahrer“: „Der Taxifahrer soll was machen. Also bitte, Taxifahrer.“ – „So etwas Freches.“ / „First Class“-Fahrt.
 - [Gag] 3:47:10 – Fan-Gesang „Busfahrer, Busfahrer, hoch auf unsere Busfahrerin Christin“ (Chat-Lied) – Adams Busfahrerin der Linie 16 „damals hieß auch so … aber die hat damit nichts zu tun“; „Ein Hoch auf den SkylineTV-Busfahrer“ (3:48:09).
-- [Gag] 3:47:35 – „Adam spricht Englisch mit Wiener Dialekt.“
+- [Gag] 3:47:35 – Der Chat wünscht sich offenbar, dass Adam Englisch mit Wiener Dialekt spricht: „Das ist ein bisschen schwierig.“ (Whisper)
 - [Mechanik] 3:48:50 – „Aus moralischen Gründen habe ich mich selbst dazu verpflichtet, jede Spende vorzulesen.“ (Chris, 20 €)
 - [Fakt] 3:49:08 – Aufzeichnungen: drei werden „fast zeitgleich geschnitten in einer anderen Methodik“ mit Hilfe; Wochenend-Rubrik kommt „spätestens im Oktober“ wieder, dann „wieder just in time“.
 - [Gag] 3:49:20 – Shakegirls Stream reißt im Auto wieder ab, offenbar Adam schlägt Alarm: „dein Stream ist abgebogen. Alarm, Alarm!“ (So verstehen es beide Abschriften, gemeint ist vermutlich abgebrochen.)
