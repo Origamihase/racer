@@ -138,6 +138,12 @@ vec3 ckWand( vec2 p, float t, float px, vec3 farbe ) {
   float faden = ( 0.5 + 0.5 * cos( ( fract( b ) - 0.5 ) * 6.2832 ) ) * hell * hell;
   return farbe * vec3( 0.55, 0.85, 0.9 ) + vec3( 0.5, 0.52, 0.5 ) * mix( 0.25, faden, 1.0 - smoothstep( 0.01, 0.045, px ) );
 }
+// Ring um die Auftreffstelle eines Strahls: weich über seine Breite (quer = −1 … 1), er verläuft sich ganz (leben = 0 … 1).
+// Aus der Ferne ist er schmaler als ein Bildpunkt, dessen Mitte liegt dann neben ihm und quer weit über 1 (Kantenglättung)
+vec4 ckRing( float quer, float leben, vec3 farbe ) {
+  float z = 1.0 - leben;
+  return vec4( mix( vec3( 0.95 ), farbe, 0.7 * leben ), 0.95 * z * z * max( 1.0 - quer * quer, 0.0 ) );
+}
 // Was sich spiegelt, in Richtung r: der Himmel (als Vielfaches der Farbe am Horizont, klar = 1 bei blauem Himmel) …
 vec3 ckHimmel( vec3 r, float klar, float wolke ) {
   float auf = abs( r.y );
@@ -196,10 +202,7 @@ if ( ckFlach ) {
   float ckS = sin(vWuv.y * 9.0 - uWater.x * vFlow.x * 9.0 + sin(vWuv.x * 6.2832) * 1.4 + vFlow.z);
   diffuseColor.rgb += vec3(0.2) * smoothstep(0.0, 0.9, ckS);
 } else if (vKind > 2.5) {
-  // Ring um die Auftreffstelle: weich über seine Breite (uv.y = −1 … 1), er verläuft sich ganz
-  float ckZ = 1.0 - vLife;
-  diffuseColor.rgb = mix(vec3(0.95), diffuseColor.rgb, 0.7 * vLife);
-  diffuseColor.a = 0.95 * ckZ * ckZ * (1.0 - vWuv.y * vWuv.y);
+  diffuseColor = ckRing( vWuv.y, vLife, diffuseColor.rgb );
 }
 `;
 const NORMALE = /* glsl */ `#include <normal_fragment_begin>

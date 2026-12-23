@@ -6,7 +6,8 @@
 //  1. Jede Wasserfläche aller Baukästen und jedes Hauptbrunnens ist von oben zu sehen, schaut nach oben und kennt den Abstand
 //     zu ihrem Rand (danach färbt sie der Shader).
 //  2. Der Shader, in Node gerechnet: überall eine Farbe, am Rand hell, in der Mitte tief, in der Ferne ruhig (sonst flimmert
-//     es), im Hafen kein Lichtnetz, ohne Strahlen ruhiger, Regen und Fensterlicht nur bei Regen und in der Nacht.
+//     es), im Hafen kein Lichtnetz, ohne Strahlen ruhiger, Regen und Fensterlicht nur bei Regen und in der Nacht, neben
+//     einem Ring um einen Strahl keine Deckkraft (sonst schwarze Punkte).
 //  3. Jeder Eingriff in den Shader von three.js sitzt.
 import { bildpunkt } from './lib/glsl.mjs';
 
@@ -266,6 +267,16 @@ ok(steil(feld(20, 1.8), 0) < 0.6 * steil(feld(20, 1.8), 1), 'Ohne Strahlen liegt
   const faden = (t, px) => l.map((p) => hell(G.ckWand(p, t, px, BLAU)));
   ok(streut(faden(3, 0.002)) > 0.05 && streut(faden(3, 0.06)) < 1e-6, 'Wasserwand: nah keine Fäden oder in der Ferne kein ruhiges Bild');
   ok(mittel(faden(3.3, 0.002).map((v, i) => Math.abs(v - faden(3, 0.002)[i]))) > 0.02, 'Wasserwand: Die Fäden laufen nicht');
+}
+
+// Die Ringe um die Strahlen: in der Mitte ihrer Breite zu sehen, an den Kanten und daneben nicht, am Ende ganz fort. Aus der
+// Ferne sind sie schmaler als ein Bildpunkt, und die Kantenglättung rechnet weit neben ihnen: Eine Deckkraft unter null macht
+// dort schwarze Punkte (so war es beim Bau, gefunden auf den Bildern der Szenen-Probe)
+{
+  const deck = (quer, leben) => { const k = G.ckRing(quer, leben, BLAU); return k.every((v) => v >= 0 && v <= 1) ? k[3] : NaN; };
+  const lebt = [0, 0.3, 0.7];
+  ok(lebt.every((l) => deck(0, l) > 0.05 && deck(0, l) > deck(0.8, l) && deck(0.8, l) > 0) && deck(0, 0) > 2 * deck(0, 0.5) && deck(0, 1) === 0, `Ein Ring um einen Strahl ist nicht zu sehen oder verläuft sich nicht (${lebt.map((l) => deck(0, l).toFixed(2)).join(', ')})`);
+  ok([-40, -3, -1, 1, 1.05, 3, 40].every((quer) => [...lebt, 1].every((l) => deck(quer, l) === 0)), 'Neben einem Ring um einen Strahl hat das Wasser eine Deckkraft: Aus der Ferne stehen dort schwarze oder helle Punkte');
 }
 
 // Was sich spiegelt. Richtung: Himmelsrichtung w, Höhe h (Tangens)

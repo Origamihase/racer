@@ -323,7 +323,7 @@ if (FACECAM) {
 
 const t0 = Date.now();
 if (BILDER) mkdirSync(BILDER, { recursive: true });
-const s = await oeffne({ keim: 3, docs: DOCS });
+const s = await oeffne({ keim: 3, docs: DOCS, punkte: false }); // (sucht kaputte Bildpunkte selbst, siehe ansichten)
 console.log(`Spiel geladen und gestartet (${sek(t0)})`);
 // Zahlen aus der Zufallsfolge des Spiels, gezählt beim Laden und nach jedem Halt (zufall.json neben den Bildern): Der
 // Bilderbogen sagt, ob sie auf main ebenso läuft (tools/PRUEFEN.md, „Zufall“)
