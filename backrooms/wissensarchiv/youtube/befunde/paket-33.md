@@ -487,7 +487,7 @@ Kurzinhalt: Vierstündiger Livestream vom Rand des Oktoberfests 2017 in München
 - [Mechanik] 25:02 – Challenge von Zuschauer „Foxi LP/Kukksi“: 5 € → Adam soll am Kiosk Rubbellose kaufen; juristischer Streit, ob eine Ortsspende zweckgebunden ist (30:04). Kein Lottoladen in der Nähe, erster Kiosk verkauft keine Lose → Adam kauft „indische Kekse aus Britannien“ (47:08); dann Bayern-Lose statt Rubbellose; Quittung verlangt („wegen Umsatzsteuer“, 45:02; BGB-Diskussion 53:32); Passant aus Pakistan rubbelt, alle Nieten bzw. „Zweite Chance“ (59:05–1:02:31).
 - [Gag] 44:36 – Adams Kostenrechnung: von 5 € Spende gehen PayPal, Bank, Steuer ab – „Adam zahlt drauf“.
 - [Mechanik] 30:28 – Vorfall: ein Spender wollte sein Geld zurück, „weil es einfach nicht vorgelesen wurde“; Adam: „Wir arbeiten mit großen technologischen Verfahren daran“ (Spenden-Vorlese-Funktion).
-- [Ort] 31:06 – Briefkastenanlage „steht vom 15.09. bis einschließlich 14.10. leider nicht zur Verfügung“ (Post während Wiesn).
+- [Ort] 31:06 – Briefkastenanlage „steht Ihnen im Zeitraum vom 15.9. bis einschließlich 4.10. leider nicht zur Verfügung“ (Post während der Wiesn, das Enddatum steht im Whisper-Text der Zusammenfassung).
 - [Gag] 32:30 – Idee, den Security-Mann am Eingang mit 50 € zu bestechen – „0 % Erfolgsaussicht“ laut Top-10-Liste.
 - [Ort] 33:01 – Dirndl-Laden „ab 29 Euro“.
 - [Fakt] 34:03 – Adam erzählt vom früheren Verbot der Stadt München für englische Pressefotografen (Oben-ohne-Fotos). [neutral]
@@ -530,17 +530,17 @@ Kurzinhalt: Vierstündiger Livestream vom Rand des Oktoberfests 2017 in München
 https://youtu.be/uo8agJSjyG4
 Kurzinhalt: 28-minütige Zusammenfassung des Oktoberfest-Streams (siehe tsrvTDiWvLI) mit Erzähler-Untertiteln: keine Drehgenehmigung, Chat stimmt für „draußen eskalieren“, Car-Sharing, Rubbellose, Quiz mit Chris87s Umschlägen, Lebkuchenherz „meine kleine Kröte“, Rucksack-Test.
 - [Person] Beschreibung – „Ice Dragon“ (Kamera) und „!CF“ als „Sprachstudio in meinem Kopfhörer“: fasst Adam aus der Ferne den Chat ins Ohr zusammen (4:11); aktivierte auch per eigenem Abo das Car-Sharing-Auto.
-- [Gag] 0:22 – „Falscher Stream, falscher Ort … grüß Gott, willkommen vom Oktoberfest 2017.“
+- [Gag] 0:22 – Begrüßung mit Anlauf: „Moin Moin! Ah ne, falscher Stream. Falscher Ort, meine ich. Grüß Gott, willkommen vom Oktoberfest 2017.“ (Whisper)
 - [Person] 0:31 – „Hier ist Malte, und Junior“ (Malte = Jurist).
 - [Mechanik] 2:26 – „Adam lässt live darüber abstimmen, ob er die am Telefon genannten Kosten bezahlen soll“ – Chat stimmt für „draußen eskalieren“ (2:41).
 - [Gag] 3:20 – Chat-User „Internet-Rambo“ mit absurden Vorschlägen.
-- [Gag] 3:38 – Taschentuch-Gag: „Er wird es nicht los, er kämpft, er kämpft“; „Adam hat Schnupfen und muss benutzte Taschentücher loswerden, der Chat zählt fleißig mit“ (11:33).
-- [Brunnen] 6:36 – Erwähnung „Brunnengalerie“ im Transkript (unklar, Hörfehler möglich).
+- [Gag] 3:38 – Taschentuch-Gag: Eins von Adams Taschentüchern bleibt offenbar an einem Passanten hängen. „Ah, jetzt hat er's gemerkt, schade. Mann, er wird es nicht los. Er kämpft, er kämpft.“ Später heißt es: „Adam hat Schnupfen und muss seine benutzten Taschentücher loswerden. Der Chat zählt fleißig mit und hat keine Ahnung, wo die alle herkommen.“ (11:39) (Whisper)
+- [Brunnen] 6:36 – Wiedersehen mit einer Passantin aus Landshut (13.7.2017), deren Kind dort nach dem Angelspiel die Angel behalten durfte: „Wir haben am Brunnen geangelt.“ – „Genau, richtig. Wie geil ist das denn? Das glaubt uns doch kein Schwein.“ … „Die im Chat glauben das nicht.“ (Whisper)
 - [Mechanik] 6:45 – Quiz: „Wer eine Frage richtig beantwortet, erhält 10 Euro, bei Unentschieden gibt es eine Schätzfrage.“
 - [Person] 7:53 – Besucherin Verena (Ausbildung zur Optikerin) erklärt ihre Tracht.
 - [Fakt] 10:41 – „Die Frage aller Fragen: Warum Oktoberfest im September?“ – früher im Oktober, vorverlegt wegen besseren Wetters.
-- [Gag] 27:03 – Rucksack-Fazit: „Rucksäcke sind strikt verboten, die Security achtet sehr stark darauf.“
-- [Gag] 27:45 – Abmoderation: „Das war SkylineTV LIVE, immer da, wo ihr Adam hinschickt – oder zumindest am Eingang. Abonniere zünftig … zur Gruppe der Live-Eskalation.“
+- [Gag] 27:03 – Für 10 Euro ist Adam mit dem Rucksack unbemerkt an der Security vorbei aufs Oktoberfest spaziert. Sein Fazit dort: „Ja, wir kommen zum Thema Sicherheit auf dem Oktoberfest. Wie wir sehen, klappt das wunderbar.“ … „Rucksäcke sind strikt verboten. Die Security achtet sehr stark darauf“. (Whisper)
+- [Gag] 27:45 – Abmoderation: „Das war SkylineTV LIVE. Immer da, wo ihr Adam hinschickt. Oder zumindest am Eingang davon. Abonniere zünftig diesen Kanal“, um „zur Gruppe der Live-Eskalatoren“ zu gehören. (Whisper)
 - [Idee] Figur „Sprachstudio im Kopfhörer“ als Copilot-Stimme im Spiel, die den Chat zusammenfasst; Durchsage „Immer da, wo ihr Adam hinschickt – oder zumindest am Eingang.“
 
 ## Gifhorn (Wasserturm, famila, Polizei) | 28.9.17 | Komplette Aufzeichnung (XsAC2aZgJEk, Stream 2017-09-28, hochgeladen 2017-11-07, video)

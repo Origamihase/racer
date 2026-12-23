@@ -13,6 +13,7 @@
 //   6. Lack: Jedes parkende Auto ist nah und fern überall dort lackiert, wo es seine Farbe trägt, sonst nichts in den Orten.
 import { readFileSync } from 'node:fs';
 import { THREE, makeWorld } from './lib/xxlwelt.mjs'; // (samt Zeichenflächen mit Bilddaten)
+import { rechner } from './lib/glsl.mjs';
 
 let checks = 0;
 let fails = 0;
@@ -81,8 +82,9 @@ welt.scene.traverse((o) => [o.material].flat().forEach((m) => m && materialien.a
 // --- 2. Struktur auf Laub und Wänden -------------------------------------------------------------------------------------
 {
   const q = fragment(weich(W.lambert({ vertexColors: true })));
-  // je Seite: zwei Achsen der Lage im Bild der Struktur, dazu die Achse, nach der sie gewichtet wird
-  const seiten = [...q.matchAll(/texture2D\( uCloudTex, vCwOrt\.([xyz]{2})[^)]*\)\.g \* cwA\.([xyz])/g)].map((m) => [m[1], m[2]]);
+  // je Seite: zwei Achsen der Lage im Bild der Struktur, dazu die Achse, nach der sie gewichtet wird (so auf Wänden; Laub und
+  // Rinde rechnet tools/laub-test.mjs)
+  const seiten = [...q.matchAll(/texture2D\( uCloudTex, (cw[UVW]) \) \* cwA\.([xyz])/g)].map((m) => [new RegExp(`vec2 ${m[1]} = cwOrt\\.([xyz]{2})`).exec(q)?.[1] ?? '', m[2]]);
   const hoch = 2 ** [...q.matchAll(/cwA \*= cwA;/g)].length;
   const richtig = seiten.length === 3 && ['x', 'y', 'z'].every((a) => seiten.some(([bild, achse]) => achse === a && !bild.includes(a) && bild[0] !== bild[1]));
   ok(richtig, `Struktur: ${seiten.length} Seiten (${seiten.map((s) => s.join('→')).join(', ')}): Jede Fläche braucht das Bild, das längs ihrer eigenen Achse aufliegt`);
@@ -110,10 +112,10 @@ welt.scene.traverse((o) => [o.material].flat().forEach((m) => m && materialien.a
 
 // --- 1b. Korn des Asphalts -------------------------------------------------------------------------------------------------
 {
-  const tex = sunUniforms.uCloudTex.value.image.data; // zwei Kanäle: Wolken, Struktur
+  const tex = sunUniforms.uCloudTex.value.image.data; // vier Kanäle: Wolken, Korn, Blätter, Zweige
   let mittel = 0;
-  for (let i = 1; i < tex.length; i += 2) mittel += tex[i] / 255;
-  mittel /= tex.length / 2;
+  for (let i = 1; i < tex.length; i += 4) mittel += tex[i] / 255;
+  mittel /= tex.length / 4;
   let n = 0;
   for (const m of materialien) {
     if (!m.isMeshStandardMaterial) continue;
@@ -135,24 +137,29 @@ welt.scene.traverse((o) => [o.material].flat().forEach((m) => m && materialien.a
 {
   const { riverWater } = await import('../src/world/kit/river.js');
   const q = fragment(riverWater(welt.xxl.towns.kit.core));
-  const zahlen = (t) => t.split(',').map(Number);
-  const wellen = [...q.matchAll(/dot\(ckP, vec2\((-?[\d.]+), (-?[\d.]+)\)\)/g)].map((m) => (2 * Math.PI) / Math.hypot(+m[1], +m[2]));
-  const m = q.match(/ckF = 1\.0 - smoothstep\(vec4\(([^)]+)\), vec4\(([^)]+)\)/);
-  ok(wellen.length === 4 && m, `Fluss: ${wellen.length} Wellen und ${m ? 'ihr' : 'kein'} Auslaufen im Shader gefunden (Muster anpassen)`);
-  if (m) {
-    const [von, bis] = [zahlen(m[1]), zahlen(m[2])];
-    // Ein Bildpunkt in Full HD ist auf dem Wasser d² / h · p lang (Kamera h Meter darüber, p der Winkel eines Punkts):
-    // die Drohne steht 3,3 m über der Straße, das Wasser liegt rund 2,5 m darunter
-    const h = 3.3 + 2.5;
-    const p = (2 * Math.tan((49 / 2) * (Math.PI / 180))) / 1080;
-    wellen.forEach((lang, i) => {
-      const zwei = Math.sqrt((lang * h) / (2 * p)); // hier ist die Welle zwei Bildpunkte lang
-      const halb = (von[i] + bis[i]) / 2;
-      ok(halb <= zwei, `Fluss: Die Welle von ${lang.toFixed(1)} m ist erst bei ${halb} m halb ausgelaufen, schon ab ${zwei.toFixed(0)} m aber kürzer als zwei Bildpunkte`);
-      if (i) ok(bis[i] <= bis[i - 1] === lang <= wellen[i - 1], 'Fluss: Die kürzere Welle muss früher auslaufen');
-    });
-    console.log(`3. Fluss: Wellen von ${wellen.map((l) => l.toFixed(1)).join(', ')} m, halb ausgelaufen bei ${von.map((v, i) => (v + bis[i]) / 2).join(', ')} m`);
-  }
+  const strom = rechner(q, 'ckStrom');
+  const wellen = [...q.matchAll(/dot\( q, vec2\( (-? ?[\d.]+), (-? ?[\d.]+) \) \)/g)].map((m) => [m[1], m[2]].map((v) => Number(v.replace(' ', ''))));
+  ok(wellen.length === 4, `Fluss: ${wellen.length} Wellen im Shader gefunden (Muster anpassen)`);
+  // So stark neigt die Welle [kx, ky] das Wasser, wenn ein Bildpunkt px Meter davon zeigt (aus der ganzen Neigung herausgerechnet)
+  const stark = ([kx, ky], px) => {
+    let [a, b] = [0, 0];
+    const N = 6000;
+    for (let i = 0; i < N; i++) {
+      const p = [(i * 137.508) % 911, (i * 79.312) % 877];
+      const w = strom({}, p, 0, px, 0, 1);
+      const neigung = (w[0] * kx + w[1] * ky) / Math.hypot(kx, ky);
+      a += neigung * Math.cos(kx * p[0] + ky * p[1]);
+      b += neigung * Math.sin(kx * p[0] + ky * p[1]);
+    }
+    return (2 * Math.hypot(a, b)) / N;
+  };
+  const lang = wellen.map((k) => (2 * Math.PI) / Math.hypot(...k));
+  wellen.forEach((k, i) => {
+    const [nah, zehn, zwei] = [0.001, lang[i] / 10, lang[i] / 2].map((px) => stark(k, px));
+    ok(zwei < nah * 0.1, `Fluss: Die Welle von ${lang[i].toFixed(1)} m ist nur noch zwei Bildpunkte lang und immer noch zu ${pct(zwei / nah)} da`);
+    ok(nah > 0.01 && zehn > nah * 0.9, `Fluss: Die Welle von ${lang[i].toFixed(1)} m fehlt, obwohl sie zehn Bildpunkte lang ist (${pct(zehn / nah)})`);
+  });
+  console.log(`3. Fluss: Wellen von ${lang.map((l) => l.toFixed(1)).join(', ')} m, jede ausgelaufen, bevor sie kürzer wird als zwei Bildpunkte`);
 }
 
 // --- 4. Bodenschatten ----------------------------------------------------------------------------------------------------------

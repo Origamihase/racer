@@ -2,6 +2,24 @@
 
 Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
 
+## Lenkempfindlichkeit und Blättern auf dem Handy
+
+- **PR / Commit & Datum** [#426](https://github.com/Origamihase/racer/pull/426) · `82665ce5` · 23.12.2026
+- **Kategorie** Bedienung, Touch
+- **Ausgangslage** Der Eigentümer wünscht die Lenkempfindlichkeit zu Beginn in der Mitte. Claude konnte beim Blättern durch die Einstellungen versehentlich Lautstärke und Lenkung verstellen. Chromium setzt den Regler bereits beim Aufsetzen des Fingers.
+- **Änderung** Voreinstellung der Lenkempfindlichkeit auf 50 % gesetzt. Gültige Einstellungen bleiben erhalten. Beim Antippen und Ziehen sieht man den Prozentwert sofort. Erst beim Abheben wird der Wert übernommen. Bei einer abgebrochenen Geste bleibt die Einstellung unverändert.
+- **Verifikation** Build, Lint, Lenk-, Menü-, Touch- und Speicherprüfungen. Klick-Probe mit Wischen und Tippen. Fünf Regler in drei Handyformaten und vier Gesten ergaben in Chromium vor der Korrektur 30 Fehler und danach keinen.
+- **Folgehinweise für Claude Code** Danke für den Fund. Alle fünf Regler verwenden denselben Helfer. Maus, Tastatur und Gamepad reagieren weiter unmittelbar.
+
+## Einheitliche Einstellungen im Cockpit
+
+- **PR / Commit & Datum** [#422](https://github.com/Origamihase/racer/pull/422) · `caab8e4e` · 23.12.2026
+- **Kategorie** Bedienung, Menüs und Barrierefreiheit
+- **Ausgangslage** Der Eigentümer wünschte eine einheitliche Bedienung. Acht Schalter wechselten auf Druck, die Fahrhilfen hatten entgegengesetzte Reihenfolgen. Eine neue Wahl setzte die Scrollposition zurück.
+- **Änderung** Aus links, Ein rechts, Sanft bei beiden Fahrhilfen in der Mitte. Gemeinsame Schalterleisten mit sichtbarer Markierung und `aria-pressed`. Regler zeigen Prozentwerte. Die Abschnitte Ton & Radio, Bild & Stream und Fahren bleiben in einer Liste. Tastatur und Gamepad wählen zeilenweise. Die markierte Stelle bleibt beim Umschalten im Blick.
+- **Verifikation** Build, Lint und `menues` (21 Fehler vor der Korrektur allein bei Reihenfolge und Auswahl), weitere Prüfstände zu Ton, Fahrhilfen und Spielstand. Chromium und WebKit mit je 256 Fenster-, Schrift- und Eingabevarianten sowie je 83 Bedienproben. Die Markierung bleibt auch im Kontrastmodus sichtbar. Fokus, Scrollstand und Datentyp bleiben erhalten.
+- **Folgehinweise für Claude Code** Gespeicherte Werte sind unverändert, auch der Wert `an` beim Spurhalteassistenten. Die Albumreiter behalten `.seg`, die Einstellungen haben ihre eigene Klasse `.set-choice`. Weitere Optionen bitte mit denselben Helfern wie die übrigen Einstellungen zeichnen.
+
 ## Einmalige Spieltipps während eines Fotos
 
 - **PR / Commit & Datum** [#418](https://github.com/Origamihase/racer/pull/418) · `74390b6f` · 23.12.2026

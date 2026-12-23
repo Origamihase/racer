@@ -375,12 +375,12 @@ myxxHMXZPEg|2017-09-07|12:37|Ort|Südzentrale (ehemaliges Kraftwerk, nur noch Ru
 0HELCCdt_1w|2017-09-14|7:44|Ort|Lokal „Propeller“: Georg und Shakegirl trinken Bier, Adam nimmt „den einzigen Cocktail, den das Lokal zu bieten hat“.
 0HELCCdt_1w|2017-09-14|11:34|Ort|Studenten-WG/Gemeinschaftsraum, „das Vertrauen der Studenten konnte gewonnen werden“.
 tsrvTDiWvLI|2017-09-21|12:28|Ort|Oktoberfest-Gelände, Grenze „wo das Banner hängt“; Ausgang mit Sperrschildern; Schwanthalerstraße (40:14); Ganghoferstraße 23 (Lottoannahmestelle, 42:23); Hauptbahnhof.
-tsrvTDiWvLI|2017-09-21|31:06|Ort|Briefkastenanlage „steht vom 15.09. bis einschließlich 14.10. leider nicht zur Verfügung“ (Post während Wiesn).
+tsrvTDiWvLI|2017-09-21|31:06|Ort|Briefkastenanlage „steht Ihnen im Zeitraum vom 15.9. bis einschließlich 4.10. leider nicht zur Verfügung“ (Post während der Wiesn, das Enddatum steht im Whisper-Text der Zusammenfassung).
 tsrvTDiWvLI|2017-09-21|33:01|Ort|Dirndl-Laden „ab 29 Euro“.
 tsrvTDiWvLI|2017-09-21|41:56|Brunnen|„Siehst du, jetzt gleich kommt eine richtige Fontäne aus dem Brunnen heraus und das Licht geht an – geht nicht an. Betrug, falsche Bude!“
 tsrvTDiWvLI|2017-09-21|1:07:25|Ort|Zivilpolizisten/Ordner in gelben Westen, Platzverweis-Angst; „rein rechtlich war ich schon auf dem Oktoberfest“ (1:08:44, Fuß über die Grenze).
 tsrvTDiWvLI|2017-09-21|1:40:31|Ort|„Wiesn-Cam“ (Webcam am Eingang) – Adam sucht sich im Webcam-Bild.
-uo8agJSjyG4|2017-09-21|6:36|Brunnen|Erwähnung „Brunnengalerie“ im Transkript (unklar, Hörfehler möglich).
+uo8agJSjyG4|2017-09-21|6:36|Brunnen|Wiedersehen mit einer Passantin aus Landshut (13.7.2017), deren Kind dort nach dem Angelspiel die Angel behalten durfte: „Wir haben am Brunnen geangelt.“ – „Genau, richtig. Wie geil ist das denn? Das glaubt uns doch kein Schwein.“ … „Die im Chat glauben das nicht.“ (Whisper)
 hsQVikM5sw8|2017-09-28|0:13|Ort|Gifhorn, Café im historischen Wasserturm (Café seit 2000, Mitarbeiterin seit 2004, zeigt Dutzende Fotos von Hochzeiten auf der Digitalkamera – „die Diashow nimmt kein Ende“, 1:20); Aufzug; Oberteil des Wassertanks wurde aus bautechnischen Gründen entfernt (2:49).
 hsQVikM5sw8|2017-09-28|3:04|Ort|Supermarkt-Fachmarktzentrum mit überdachtem Parkplatz, Schuh- und Modeläden.
 hsQVikM5sw8|2017-09-28|12:38|Ort|Eigentlicher Plan: Lost Place „altes Klinikum“ in Gifhorn (Schwesternwohnheim, Akten, Leichenhaus im Keller), gerade im Abriss.
@@ -736,7 +736,7 @@ NBVLj5IbtZ0|2018-05-10|24:52|Ort|Standort Hindenburgstraße als Zentrale; Neubau
 20GHZq0RCY8|2018-05-17|6:21|Ort|Aegidienkirche – kleinste Altstadtkirche, im Zweiten Weltkrieg nahezu unbeschädigt.
 20GHZq0RCY8|2018-05-17|6:44|Ort|Baustelle: jahrelang größte Ausgrabungsstätte Europas (mittelalterliches Lübeck), jetzt kleine Häuser.
 20GHZq0RCY8|2018-05-17|13:13|Ort|Lübecker Gänge: im Mittelalter Hinterhöfe bebaut, kleine Durchgänge durch die Häuser.
-20GHZq0RCY8|2018-05-17|13:50|Ort|Mülltonnen mit Code/Leerzeiten-Angaben.
+20GHZq0RCY8|2018-05-17|13:50|Ort|Mülltonnen mit Code und Leerzeiten: „in Lübeck wird eine Tonne, die diesen Code nicht drauf hat, nicht mehr geleert“. (Whisper)
 20GHZq0RCY8|2018-05-17|18:07|Ort|Getarnter Bunker aus dem Zweiten Weltkrieg, ins Stadtbild angepasst.
 20GHZq0RCY8|2018-05-17|22:47|Ort|Initiative "Nette Toilette" (Toilettenbenutzung ohne Einkauf).
 20GHZq0RCY8|2018-05-17|24:26|Ort|Marienkirche mit dem höchsten Backsteingewölbe der Welt (38 m); Lübecker Sage vom Teufelchen; Adam fragt, ob er dem Teufelchen die Boxershorts anziehen darf.

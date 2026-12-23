@@ -28,10 +28,11 @@ import { mainSource, gameSource } from './lib/main-source.mjs';
 import { readFileSync } from 'node:fs';
 import * as DATA from '../src/data.js';
 import { ORT_DURCHSAGEN } from '../src/data-orte-durchsagen.js';
+import { MEME_CHAT } from '../src/data-memes.js';
 import { ZUFRIEDEN } from '../src/game/satisfaction.js';
 import { SPORT } from '../src/game/rubriken.js';
 import { MOOD_START, Economy, CHEER } from '../src/game/economy.js';
-import { AUKTION, QUOTE_DT, TROEDEL, FACTS, REKORD_AIR, untag, fountainIn } from '../src/game/game.js';
+import { AUKTION, QUOTE_DT, STILL, TROEDEL, FACTS, REKORD_AIR, untag, fountainIn } from '../src/game/game.js';
 import { drawQuote } from '../src/ui/quotechart.js';
 import { Speech } from '../src/speech.js';
 import { UI } from '../src/ui/ui.js';
@@ -39,6 +40,7 @@ import { cockpitParts, HOMES } from '../src/ui/sicht.js';
 import { makeStream, DRIVERS, mulberry32 } from './stream-sim.mjs';
 import { STUDIO_HOST } from '../src/game/studio.js';
 import { checkHost } from './lib/host.mjs';
+import { RAIDER } from '../src/game/grosse.js';
 import { seitenTausch } from '../src/map/linksverkehr.js';
 import { fmtEuro } from '../src/util.js';
 
@@ -55,6 +57,8 @@ function ok(cond, msg) {
 }
 const root = new URL('../', import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), 'utf8');
+/** So nennt eine Zeile den Rekord vom 06.02.2021 (REKORD_AIR). */
+const REKORD_2021 = /\b14 Stunden 36\b|\bvierzehn Stunden (und )?sechsunddreißig\b/;
 
 // --- OMI --------------------------------------------------------------------------------------------------------
 {
@@ -817,7 +821,10 @@ function folgenMitschreiben(game, log, seed, episodes) {
     const eben = lage(80, null, false, 2);
     const nichtFlott = eben.ruft.filter((l) => /troedelt/.test(l));
     ok(!nichtFlott.length && lage(80).ruft.length > eben.ruft.length, `Eben vom Vordermann freigekommen (80 km/h): ${nichtFlott.join(' · ')}`);
-    // „Kein Trödel-Adam heute“ nur, solange ihn der Chat heute auch nicht so genannt hat, gleich aus welchem Anlass (R69-A11)
+    // „Kein Trödel-Adam heute“ nur, solange ihn der Chat heute auch nicht so genannt hat, gleich aus welchem Anlass
+    // (R69-A11), und nur, während er flott fährt (R70-A17)
+    ok(!lob.some((z) => g.fits(z.v)), '„Kein Trödel-Adam heute“ gilt auch mit 80 km/h auf freier Autobahn');
+    lage(196);
     const gerufen = g.troedel.gerufen;
     const heute = (text) => {
       g.troedel.gerufen = false;
@@ -964,6 +971,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
   const { CHAT, STUDIO, DURCHSAGEN } = DATA;
   // die Durchsicht (der Eigentümer: „Wir sind auf der Autobahn und streamen in Full HD“ im Ort, „Chatstimmung mau durch
   // Funkloch“ ohne Funkloch): Wer in den allgemeinen Vorräten so etwas sagt, braucht das Stichwort dazu
+  const GLEICH = /\b[Gg]leich\b[^.!?]*\b(Brunnen|BrunnenTV|Folge)\b/;
   const RULES = [
     [/Autobahn|Rechts fahren|Raststätte|Überhol/, 'ab'],
     [/Full HD|Bild (ist|und)|so scharf|kein Funkloch/, 'netz'],
@@ -971,12 +979,21 @@ function folgenMitschreiben(game, log, seed, episodes) {
     [/Regen(?!sburg)|regnet/, 'regen'],
     [/langsam|Schnecke|Traktor|Pommes werden kalt|mehr Strom|Laster haben/, 'langsam'],
     [/10 € mehr|Navi-Ziel ändert|stabilisiert/, 'offen'],
-    [/Wann sind wir da|bald da|noch an\?|kommt bestimmt ein Brunnen/, 'ziel'],
-    // (der Streckenrekord von 14 Stunden 36 Minuten Sendezeit liegt noch vor uns; Audit 9, Befund ZA1)
-    [/Rekord von (14|vierzehn) Stunden|vierzehn Stunden und sechsunddreißig/, 'rekord'],
+    [/Wann sind wir da|bald da|noch an\?/, 'ziel'],
+    // (gleich kommt eine Folge nur kurz vor dem Ziel: Seit dem 19.12.2026 liegen elf bis sechzehn Minuten zwischen zweien,
+    // „Gleich kommt bestimmt ein Brunnen“ stand auch zehn Minuten davor im Chat, R70-A15)
+    [GLEICH, 'nah'],
+    // (der Rekord von 2021, 14 Stunden 36 Minuten Sendezeit, liegt noch vor uns; Audit 9, Befund ZA1)
+    [REKORD_2021, 'rekord'],
     // (dunkel oder spät ist es erst abends: der Eigentümer, 19.12.2026, „Nur abends“ – „Auf der Landstraße ist es so
     // dunkel. Bitte jetzt keine Laternen-Superkraft!“ kam auf jeder Landstraße, auch um 18 Uhr Reiseuhr)
-    [/\b(so|ganz|alles|schon) dunkel\b|\bwird [^.!?]{0,20}dunkel\b|\b[Ee]s ist (schon )?spät\b/i, 'spaet'],
+    [/\b(so|ganz|alles|schon) dunkel\b|\b[Ee]s ist (schon )?spät\b/i, 'spaet'],
+    // (dunkel wird es nur in der Dämmerung, und die beste Sendezeit endet am Abend: „Es wird echt schnell dunkel, wir
+    // müssen uns beeilen“ und „Primetime!“ standen um halb vier Uhr nachts im Chat, R70-A7)
+    [/\bwird [^.!?]{0,20}dunkel\b/i, 'dunkelt'],
+    [/\bPrimetime\b/, 'primetime'],
+    // (wie lange dieser Stream schon läuft: lange gilt nach einer Stunde Sendezeit, stunden nach drei, R70-A8)
+    [/^Stundenlang\b|\bseit ((zwei|drei) )?Stunden\b|\bin den ersten beiden Stunden\b|\bvier Stunden an\?/, 'stunden'],
     // (was am Straßenrand steht, wie er fährt, was er isst, welcher Mond und welche Jahreszeit: Code-Audit 11 R67-A4,
     // 23.12.2026, beim Lesen aller Plauderzeilen – „Lass es dir schmecken“ stand auf der Autobahn im Chat, „Der Winter
     // nimmt kein Ende?“ im Juli, „Mond in Full HD“ im Regen)
@@ -988,12 +1005,22 @@ function folgenMitschreiben(game, log, seed, episodes) {
     [/^Mond in\b/, 'spaet'],
     [/^Mond in\b/, 'trocken'],
     [/^Navi will woandershin|\bumgeplant\?/, 'umgestellt'],
+    // (Laternen brennen nur nachts und stehen im Ort: „Wer knipst hier die Laternen aus?“ fragte der Chat mittags, auch auf
+    // der Autobahn, R70-A13)
+    [/^Wer knipst .*Laternen/, 'spaet'],
+    [/^Wer knipst .*Laternen/, 'ort'],
+    // (still ist es im Chat nur, wenn wirklich kaum jemand schreibt, R70-A12)
+    [/\bso still\b|\bschreibt kaum jemand\b|^Stille\b|^Chat (schweigt|schläft|wie leergefegt)\b|\bdespawnt\b/, 'still'],
     // (wie weit es noch ist, weiß keine feste Zeile)
     [/^Noch \d+ (km|Kilometer|Minuten)\b/, 'nie'],
     [/^Kreuzung voraus/, 'nie'],
+    // (wohin jemand im Urlaub mit dem Wohnmobil fährt: nicht von Osaka oder Kapstadt aus, R70-A5)
+    [/\balle an die (Nord|Ost)see\b|\bZiel: Gardasee\b/, 'europa'],
   ];
   // geprüft und für wahr befunden, obwohl ein Wort passt: Fragen und Witze, die nichts über den Moment behaupten
   const FREE = new Set([
+    // (data-memes.js: ob die Porta Nigra zu sehen ist, nicht wie gut die Leitung ist)
+    '[trier] Ich glaube erst an Trier, wenn die Porta Nigra im Bild ist',
     'Ist das Bild wirklich Full HD?', 'Die Stimmung im Chat steigt. Es regnet Herzen.', '[kassandra] Fräulein Kassandra, bitte langsamer lesen 😅',
     // (data-chat.js: Adam zitiert, oder etwas von früher – über den Moment sagen sie nichts)
     '„Komisch, dass sie das Argument mit Full HD nicht gelten lässt.“ 😅',
@@ -1009,8 +1036,14 @@ function folgenMitschreiben(game, log, seed, episodes) {
     'Psst. Der Schneckenbrunnen in Dreieich ist schneller als die Schranke.',
     // (data.js: „langsam sauer“ heißt allmählich; echte Durchsage, Malta 07.06.2018)
     'Hier spricht Meister Pünktlich. Halte endlich deine Zusage ein! Ich bin langsam sauer auf dich.',
+    // (ein Zwiegespräch von früher, und der Bus in Kiel: Wie lange dieser Stream läuft, sagen sie nicht)
+    '[lange] „Wie weit ist es zu diesem Laden, wo wir … schon seit zwei Stunden hingehen?“ – „Da.“ 😂',
+    'Fahrplanauskunft: Der Bus in Kiel kommt gleich. Diese Durchsage läuft seit drei Stunden.',
   ]);
-  const general = { ambient: CHAT.ambient, cheerful: CHAT.cheerful, restless: CHAT.restless, flott: CHAT.flott, schneller: CHAT.schneller, meme: CHAT.meme, levels: STUDIO.levels.flat(), short: STUDIO.short.flat() };
+  // … und keine nennt eine Zahl von Stunden, die dieser Stream schon laufe („Vier Stunden Stream verquatscht“ schrieb der
+  // Chat um elf Uhr vormittags, „27 Stunden am Stück. Und wir jammern nach einer“ nach zweiundzwanzig, R70-A8)
+  const DAUER = /^(Schon )?(\d+|Zwei|Drei|Vier|Fünf) Stunden Stream\b(?! von)|\bwir [^.!?„]*\bnach (einer|zwei|drei|vier)( Stunden?)?\b/;
+  const general = { ambient: CHAT.ambient, cheerful: CHAT.cheerful, restless: CHAT.restless, flott: CHAT.flott, schneller: CHAT.schneller, meme: CHAT.meme, memes: MEME_CHAT, levels: STUDIO.levels.flat(), short: STUDIO.short.flat(), kolonne: DATA.MUSTER_LINES.kolonne };
   const tags = (l) => (l.startsWith('[') ? l.slice(1, l.indexOf(']')).split(' ') : []);
   let audited = 0;
   for (const [name, pool] of Object.entries(general)) {
@@ -1019,8 +1052,19 @@ function folgenMitschreiben(game, log, seed, episodes) {
       const t = tags(line);
       ok(t.every((k) => k in FACTS), `${name}: unbekanntes Stichwort in „${line}“`);
       for (const [re, key] of RULES) if (re.test(untag(line)) && !FREE.has(line)) ok(t.includes(key), `${name}: „${line}“ behauptet etwas (${key}) ohne Stichwort`);
+      ok(!untag(line).split(/(?<=[.!?…]) /).some((satz) => DAUER.test(satz)), `${name}: „${line}“ behauptet, wie lange dieser Stream schon läuft`);
+      // (frei ist die Bahn nur, wenn niemand vor ihm herzuckelt: Darauf achtet der Vorrat flott, stream.js zufriedenPool)
+      if (name !== 'flott') ok(!/^Freie Bahn\b/.test(untag(line)), `${name}: „${line}“ kann auch im Stau kommen, sie gehört zu CHAT.flott`);
     }
   }
+  // Angekommen (CHAT.ortReached): Bieten kann da niemand mehr, der Zuschlag fiel fünf Kilometer davor, und es kann die
+  // erste Folge des Streams sein. (Code-Audit 11 R70-A11, 23.12.2026: „Schneller als der Chat bieten kann“ und „Gleich wieder
+  // die BrunnenTV-Stimme“ schrieb der Chat an jedem Ziel)
+  for (const line of CHAT.ortReached) ok(!/\bGebote?n?\b|\bbieten\b|\b([Gg]leich|[Ss]chon) wieder\b/.test(untag(line).replace(/„[^“]*“/g, '')), `ortReached: „${line}“ passt nicht zur Ankunft`);
+  // Das Navi will wenden (CHAT.ortWende): in welche Himmelsrichtung er gerade fuhr, weiß keine feste Zeile. Wer eine nennt,
+  // erzählt von früher und sagt das zuerst. (Code-Audit 11 R70-A8, 23.12.2026: „Stundenlang nach Norden, und jetzt zurück.
+  // Wie Ostern 2024 😂“ stand auch auf dem Weg nach Süden im Chat)
+  for (const line of CHAT.ortWende) if (/\b(Norden|Süden|Osten|Westen)\b/.test(line)) ok(/^[^.!?]*\b20\d\d:/.test(untag(line)), `ortWende: „${line}“ behauptet, in welche Richtung er gerade fuhr`);
   // Wer zum Sprachstudio oder zu einer Durchsage eine Stimme beim Namen nennt, meint die, die eben sprach: Die Zeile
   // braucht ihr Stichwort (Code-Audit 11 R67-A2, 23.12.2026: „Karla spricht!“ stand nach einer Durchsage von Brüll-William
   // im Chat, „Das war bestimmt Brüll-William“ nach einer von Fräulein Kassandra) – außer sie erzählt von früher oder ruft
@@ -1049,21 +1093,25 @@ function folgenMitschreiben(game, log, seed, episodes) {
       }
     }
   }
-  // Lob auf flotte Runden (CHAT.flott): Was vom Tempo dieses Augenblicks schwärmt, kommt nur in Fahrt, was Ziele zählt,
-  // erst ab dem zweiten (22.12.2026: „Wir kommen unterwegs nicht mehr zum Halten“ stand auch an der Ladesäule und am
-  // Brunnen im Chat, „Schon wieder ein Ziel geschafft?!“ in der ersten Runde).
+  // Lob auf flotte Runden (CHAT.flott): Was vom Tempo dieses Augenblicks schwärmt, kommt nur in flotter Fahrt (zuegig),
+  // was Ziele zählt, erst ab dem zweiten (22.12.2026: „Wir kommen unterwegs nicht mehr zum Halten“ stand auch an der
+  // Ladesäule und am Brunnen im Chat, „Schon wieder ein Ziel geschafft?!“ in der ersten Runde. Code-Audit 11 R70-A17,
+  // 23.12.2026: „Flott! Höchsttempo!“ auch bei 73 km/h auf der Autobahn).
   {
     const LOB = [
-      [/\b(zu|so) (flott|schnell)\b(?! wie)|^Flott!|\bläuft flott\b|\bfliegen\b|\bheben\b.*\bab\b|\bzum Halten\b|\bVollgas\b|\bkm\/h\b|\bGeschwindigkeit\b|\bExpresstempo\b|\bkommt kaum hinterher\b|\bweiter!/i, ['faehrt', 'ab']],
-      [/\bZiel um Ziel\b|\bwieder ein Ziel\b/, ['ziele']],
+      [/\b(zu|so) (flott|schnell)\b|^Flott!|\bläuft flott\b|\bfliegen\b|\bheben\b.*\bab\b|\bzum Halten\b|\bVollgas\b|\bkm\/h\b|\bGeschwindigkeit\b|tempo\b|\bkommt kaum hinterher\b|\bweiter!|^Freie Bahn!|\bzack zack\b|Trödel/i, 'zuegig'],
+      [/\bZiel um Ziel\b|\bwieder ein Ziel\b/, 'ziele'],
     ];
-    for (const line of CHAT.flott) for (const [re, keys] of LOB) if (re.test(untag(line))) ok(keys.some((k) => tags(line).includes(k)), `flott: „${line}“ behauptet etwas (${keys.join(' oder ')}) ohne Stichwort`);
-    // … und im Stream: keine davon am Brunnen oder an der Säule, kein Lob in den ersten 150 s
+    for (const line of CHAT.flott) for (const [re, key] of LOB) if (re.test(untag(line))) ok(tags(line).includes(key), `flott: „${line}“ behauptet etwas (${key}) ohne Stichwort`);
+    // … und im Stream: keine davon am Brunnen oder an der Säule, kein Lob in den ersten 150 s, und keins aufs Tempo, solange
+    // er langsam rollt (ab der zwölften Minute fährt er von neun Minuten je drei nur 75 km/h)
     const roh = new Map(CHAT.flott.map((l) => [untag(l), tags(l)]));
     let lobe = 0;
     let ohneZiel = 0;
+    let lahm = 0;
     for (const seed of [21, 23, 24]) {
-      const S = makeStream({ driver: DRIVERS.zuegig, seed, endless: true, live: true, charge: true });
+      const driver = { ...DRIVERS.zuegig };
+      const S = makeStream({ driver, seed, endless: true, live: true, charge: true });
       const { game } = S;
       const chat = S.game.ui.chat;
       game.ui.chat = (m) => {
@@ -1072,14 +1120,19 @@ function folgenMitschreiben(game, log, seed, episodes) {
           lobe++;
           if (game.stats.naviReached < 2) ohneZiel++;
           ok(game.t >= 150, `flott: „${m.text}“ nach ${game.t.toFixed(0)} s, da ist noch nichts gefahren`);
-          ok(!t.includes('faehrt') || (!game.tv && !game.charging && game.player.kmh >= 3), `flott: „${m.text}“, der Wagen steht (${game.tv ? 'am Brunnen' : game.charging ? 'an der Säule' : 'am Rand'})`);
+          if (game.rolltLangsam()) lahm++;
+          ok(!t.includes('zuegig') || (!game.tv && !game.charging && game.player.kmh >= 3), `flott: „${m.text}“, der Wagen steht (${game.tv ? 'am Brunnen' : game.charging ? 'an der Säule' : 'am Rand'})`);
+          ok(!LOB[0][0].test(m.text) || !game.rolltLangsam(), `flott: „${m.text}“ bei ${game.player.kmh.toFixed(0)} km/h (${S.trip.section.kind})`);
           ok(!t.includes('ziele') || game.stats.naviReached >= 2, `flott: „${m.text}“ nach ${game.stats.naviReached} Zielen`);
         }
         return chat.call(game.ui, m);
       };
-      for (let k = 0; k < 2700; k++) S.step(1);
+      for (let k = 0; k < 2700; k++) {
+        driver.cruise = k > 720 && (k - 720) % 540 < 180 ? 75 : DRIVERS.zuegig.cruise;
+        S.step(1);
+      }
     }
-    ok(lobe > 60 && ohneZiel > 5, `flott: nur ${lobe} Zeilen im Stream, ${ohneZiel} vor dem zweiten Ziel – prüft der Abschnitt noch?`);
+    ok(lobe > 60 && ohneZiel > 5 && lahm > 3, `flott: nur ${lobe} Zeilen im Stream, ${ohneZiel} vor dem zweiten Ziel, ${lahm}, während er langsam rollt – prüft der Abschnitt noch?`);
   }
   // (samt den eigenen Durchsagen der Orte, data-orte-durchsagen.js)
   for (const d of [...DURCHSAGEN, ...Object.values(ORT_DURCHSAGEN).flat()]) {
@@ -1137,11 +1190,12 @@ function folgenMitschreiben(game, log, seed, episodes) {
   // Alle Texte aus data.js samt Chat: Durchsagen mit when, Zeilen mit [Stichworten].
   {
     // (die linke Spur kostet nur dann etwas, wenn sie zu ist: Code-Audit 11 R68-A1, 23.12.2026, Kassandra sagte es, während
-    // sie noch zehn Sekunden frei war)
+    // sie noch zehn Sekunden frei war; R70-A18, der Chat schrieb „links kostet extra“, neun Sekunden nachdem jemand sie
+    // freigeschaltet hatte)
     const BEHAUPTET = [
       [/\bMini Adam fährt rechts\b|\bfährst (du )?rechts\b/, ['ab', 'rechts', 'troedelt']],
-      [/\blinke Spur kostet\b/, ['linkszu']],
-      [/\bRekord von (14|vierzehn) Stunden\b/, ['rekord']],
+      [/\blink(e Spur|s) kostet\b/, ['linkszu']],
+      [REKORD_2021, ['rekord']],
     ];
     const zeilen = [];
     const sammle = (v) => {
@@ -1165,6 +1219,11 @@ function folgenMitschreiben(game, log, seed, episodes) {
     // Der Rekord liegt bei 14 Stunden 36 Minuten (REKORD_AIR). „Bis zum Rekord von vierzehn Stunden ist noch Zeit“ kam auch,
     // als der Stream schon länger lief (R68-A2). Und nach dem Regen kann es Nacht sein: keine Sonne (R68-A3).
     for (const z of zeilen) if (/\bRekord von\b.*\bStunden\b/.test(z.text)) ok(/Stunden (und )?(36|sechsunddreißig)\b/.test(z.text), `„${z.text}“ nennt den Rekord ohne seine Minuten`);
+    // … und er ist von damals: Der XXL-Stream vom 03.07.2025 lief 24 Stunden 23 Minuten, auch das schreibt der Chat. In
+    // derselben Stunde stand „Heute knacken wir den Rekord von 14 Stunden 36“ darunter (R70-A3)
+    const damals = zeilen.filter((z) => REKORD_2021.test(z.text));
+    ok(damals.length >= 3 && zeilen.some((z) => /24 Stunden 23 Minuten/.test(z.text)), `Rekord von 2021: ${damals.length} Zeilen – prüft der Abschnitt noch?`);
+    for (const z of damals) ok(/\b2021\b|\bdamals\b/.test(z.text), `„${z.text}“ nennt einen Rekord, den der XXL-Stream von 2025 überboten hat, ohne Jahr`);
     for (const l of CHAT.rainEnd) ok(!/☀|🌞|\bSonne/.test(l), `„${l}“ kommt nach jedem Regen, auch nachts`);
     // … und die Stichworte am echten Wagen: rechts nur auf der rechtesten befahrbaren Spur (nicht auf dem
     // Einfädelstreifen), troedelt nur rollend unter TROEDELT.kmh und deutlich unter dem Limit, das hier gilt
@@ -1343,6 +1402,51 @@ function folgenMitschreiben(game, log, seed, episodes) {
   console.log(`  Stichworte der Straße: ${Object.entries(STRASSE).map(([k, a]) => k + ' = ' + a.join('/')).join(', ')} – im Modell auf allen ${arten.length} Abschnittsarten, im Stream ab Bacharach ${Math.round(i / 60)} min (${[...befahren].join(' ')}; Sekunden wahr ${Object.entries(wahr).map(([k, n]) => k + ' ' + n).join(', ')})`);
 }
 
+// --- Stichwort europa: an jedem Ort der Karte, der in Europa liegt (samt Kanaren und Madeira), und an keinem anderen ---
+// (Code-Audit 11 R70-A5, 23.12.2026: Über vier Wohnmobile schrieb der Chat auch in Japan und Südafrika „Die fahren
+// bestimmt alle an die Nordsee“)
+{
+  const { places } = await import('../src/map/graph.js');
+  const inEuropa = (p) => p.lat > 27 && p.lat < 72 && p.lon > -32 && p.lon < 33;
+  const falsch = places.filter((p) => FACTS.europa({ world: { trip: () => ({ country: p.cc }) } }) !== inEuropa(p));
+  ok(!falsch.length, `Stichwort europa stimmt nicht in ${falsch.map((p) => `${p.name} (${p.cc})`).slice(0, 6).join(', ')}`);
+  const fern = places.filter((p) => !inEuropa(p)).length;
+  ok(fern >= 30, `Stichwort europa: nur ${fern} Orte außerhalb – prüft der Abschnitt noch?`);
+  console.log(`  Stichwort europa: ${places.length - fern} Orte darin, ${fern} außerhalb`);
+}
+
+// --- Stichwort still: nur, wenn im Chat wirklich kaum jemand schreibt ------------------------------------------------
+// (Code-Audit 11 R70-A12, 23.12.2026, beim Mitlesen: „Im Chat ist es so still, dass man den Akku summen hört“ sagte das
+// Sprachstudio, als in zehn Sekunden zwanzig Zeilen durchliefen, und der Chat nannte sich dabei „wie leergefegt“)
+{
+  const { game: g } = makeStream({ driver: DRIVERS.mittel, seed: 5 });
+  const schreibt = (n, bot) => {
+    for (let i = 0; i < n; i++) g.chat(`Zeile ${i}`, bot ? 'James' : `Zuschauer${i}`, bot ? { bot } : {});
+  };
+  const still = () => g.fits('[still] Chat schweigt.');
+  // (was der miese Chat in dieser Lage über sich sagen könnte: 400 Züge aus dem Vorrat)
+  const sagt = () => [...new Set(Array.from({ length: 400 }, () => g.chatLine(DATA.CHAT.restless)))].filter((l) => /leergefegt|schweigt|despawnt|schläft/.test(l));
+  g.eco.level = 0;
+  g.t = 100;
+  schreibt(STILL.zeilen);
+  schreibt(20, 'james');
+  ok(still(), `Stichwort still: gilt nicht, obwohl die Zuschauer nur ${STILL.zeilen} Zeilen geschrieben haben`);
+  ok(sagt().length, 'Im stillen Chat nennt sich keiner mehr leergefegt – prüft der Abschnitt noch?');
+  schreibt(1);
+  ok(!still(), `Stichwort still: gilt trotz ${STILL.zeilen + 1} Zeilen in ${STILL.sekunden} Sekunden`);
+  ok(!sagt().length, `Der Chat nennt sich still, während er schreibt: ${sagt().join(' · ')}`);
+  g.t += STILL.sekunden + 0.1;
+  ok(still(), 'Stichwort still: gilt nicht wieder, wenn die letzten Zeilen lange her sind');
+  schreibt(9);
+  g.start(g.save);
+  ok(still(), 'Stichwort still: Ein neuer Stream fängt mit den Zeilen des alten an');
+  // Ansagen tragen es nie: Ihre Wahl hinge sonst an jeder Chatzeile (ereignisse.js FACTS)
+  const ansagen = [];
+  const sammle = (o) => (typeof o === 'string' ? ansagen.push(o) : o && typeof o === 'object' && Object.values(o).forEach(sammle));
+  sammle(DATA.STUDIO);
+  ok(ansagen.length > 100 && !ansagen.some((l) => /^\[[^\]]*\bstill\b/.test(l)) && !DATA.DURCHSAGEN.some((d) => /\bstill\b/.test(d.when || '')), 'Eine Ansage trägt das Stichwort still');
+}
+
 // --- Handy hochkant: die Akku-Karte als kleine Kopie am Rand ---------------------------------------------------------
 {
   const cut = (W, H) => cockpitParts(W, H).screen.right > W;
@@ -1460,6 +1564,50 @@ function folgenMitschreiben(game, log, seed, episodes) {
     }
   }
   ok(vorgestellt >= 10 && begruesstVomStudio >= 4, `Neue im Chat: ${vorgestellt} stellten sich vor, ${begruesstVomStudio} begrüßte das Sprachstudio – prüft der Abschnitt noch?`);
+  // … und wer sich vorstellt oder mit einem Raid dazukommt, war in diesem Stream noch nicht da: kein Wort im Chat (auch nicht
+  // in einem Gag, der am Spiel vorbei schreibt), keine Spende, kein Gebot, kein Abo. Umgekehrt verlängert er kein Abo, „schon
+  // 7 Monate dabei“ – auch kein Stammgast in seinem ersten Stream, der eben „Zum ersten Mal hier“ schrieb. (Code-Audit 11
+  // R70-A4, 23.12.2026, beim Mitlesen: „heimlich im buero ist zum ersten Mal dabei“, sechs Minuten nach seiner Spende)
+  {
+    const S = makeStream({ seed: 3, driver: DRIVERS.mittel, endless: true });
+    const { game: g, log } = S;
+    S.step(40 * 60);
+    const F = g.fans;
+    const da = () => new Set([...log.chat.map((c) => c.name), ...F.vips, ...F.abos, ...[F.donors, F.bids, F.gifts].flatMap((m) => Object.keys(m))]);
+    const vorher = da();
+    const dabei = (liste) => liste.filter((n) => vorher.has(n));
+    const neue = [];
+    for (let i = 0; i < 300; i++) {
+      Object.assign(g.studio, { greetIn: 0, greet: null });
+      const n = log.chat.length;
+      g.studio.update();
+      const c = log.chat.slice(n).find((x) => passt(neu, x.text));
+      if (c) neue.push(c.name);
+    }
+    ok(neue.length === 300 && new Set(neue).size === 300, `Neue im Chat: ${neue.length} von 300 stellten sich vor, ${new Set(neue).size} verschiedene`);
+    ok(vorher.size > 500 && !dabei(neue).length, `Neue im Chat: ${dabei(neue).length} von 300 waren nach 40 Minuten längst da (${dabei(neue).slice(0, 4).join(', ')})`);
+    // (die Raids: Ihre Leute kommen aus dem Chat eines anderen)
+    const leute = [...DATA.CREW_LINES.kleinLeute, ...RAIDER.flatMap((r) => r.leute)].map(muster);
+    const n = log.chat.length;
+    for (let i = 0; i < 40; i++) {
+      g.raid();
+      g.kleine.raid();
+    }
+    S.step(12);
+    const mit = log.chat.slice(n).filter((c) => !c.bot && passt(leute, c.text)).map((c) => c.name);
+    ok(mit.length > 150 && !dabei(mit).length, `Raid: ${dabei(mit).length} von ${mit.length} Leuten waren längst da (${dabei(mit).slice(0, 4).join(', ')})`);
+    // (Abos: 300 Verlängerungen, dazu die Stammgäste im ersten und im zweiten Stream)
+    const k = log.chat.length;
+    for (let i = 0; i < 300; i++) g.onStream({ type: 'sub', kind: 'resub', months: 7, tier: 1, amount: 4.99 });
+    const treu = log.chat.slice(k).filter((c) => c.bot === 'james').map((c) => /^(\S+) verlängert das Abo/.exec(c.text)?.[1]).filter(Boolean);
+    const beides = treu.filter((x) => neue.includes(x) || mit.includes(x));
+    ok(treu.length > 250 && !beides.length, `Abos: ${beides.length} von ${treu.length} Verlängerungen kommen von jemandem, der eben erst dazukam (${beides.slice(0, 4).join(', ')})`);
+    const zieht = () => Array.from({ length: 60 }, () => g.stamm.resub()).filter(Boolean).length;
+    const erst = zieht();
+    for (const s of g.stamm.here) g.stamm.entry(s.name).n = 2;
+    ok(erst === 0 && zieht() > 10, `Stammgäste: ${erst} von 60 Verlängerungen im ersten Stream`);
+    console.log(`  Neue im Chat: nach 40 Minuten waren ${vorher.size} da, keiner der 300 Neuen und der ${mit.length} Leute aus Raids ist darunter, und keiner von ihnen verlängert sein Abo (${treu.length} Verlängerungen)`);
+  }
   console.log(`  Neue im Chat: ${vorgestellt} in 60 Minuten stellen sich vor, einer antwortet jedem, ${begruesstVomStudio} begrüßt das Sprachstudio (${newViewer.length} Vorstellungen, ${willkommen.length} Begrüßungen)`);
 }
 

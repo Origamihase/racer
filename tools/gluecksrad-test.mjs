@@ -457,7 +457,9 @@ function zuschlagWacht(g, seed) {
       }
       // das Klacken: an jedem Stift, nie zwei in einem Augenblick
       ok(klack.every((t, i) => !i || t - klack[i - 1] >= 0.044), `${tag}: Zwei Stifte klacken fast zugleich`);
-      if (!stoer) ok(klack.length >= 12 && klack.length <= 4.6 * c.r.list.length, `${tag}: ${klack.length} Klacks bei ${c.r.list.length} Feldern`);
+      // (wie viele, zählt nur ein Rad, das bis zum Ziel drehte: Nach zwei Sekunden begann von selbst ein Funkloch, und es hielt
+      // nach elf Klacks an. Rüttel-Probe, 23.12.2026, Verschiebung 3)
+      if (c.r.ab === undefined) ok(klack.length >= 12 && klack.length <= 4.6 * c.r.list.length, `${tag}: ${klack.length} Klacks bei ${c.r.list.length} Feldern`);
       ok(spenden.length === c.spenden, `${tag}: Während des Rads kam eine zweite Spende dafür`);
       c = stoer = null;
     }

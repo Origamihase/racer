@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { Bau, compose, mix } from './citycore.js';
 import { STREET } from './layout.js';
+import { CLOUD } from '../../curve.js';
 
 // Farben: Kaimauer und Uferkante aus hellem Stein, Uferweg aus Platten mit einem Band aus Kopfsteinpflaster
 const STONE = 0xc7b9a6;
@@ -30,42 +31,144 @@ export const RIVER_KIT = {
   beam: [0.48, 0.2, -1.05], slab: -0.9, over: 1.0, rail: [0.92, 2.4], pier: [2.4, 50],
 };
 
-const RIVER_FRAG = /* glsl */ `#include <color_fragment>
-vec2 ckG = vec2(0.0);
-{
-  // vRiver: Meter längs (x) und quer (y) zum Fluss. Vier Wellenzüge von 11 bis 1,7 m Länge wandern flussab, von einer
-  // weichen Struktur verbogen, damit sich nichts wiederholt. Je kürzer eine Welle, desto früher läuft sie aus: In der
-  // Ferne ist ein Bildpunkt länger als sie, dort bliebe nur Flimmern.
-  float ckD = length(vViewPosition);
-  float ckT = uWater.x;
-  float ckN = texture2D(uCloudTex, vRiver.xy * 0.017 + vec2(0.0021, -0.0013) * ckT).g - 0.5;
-  vec2 ckP = vRiver.xy + ckN * vec2(7.0, 5.0);
-  vec4 ckW = vec4(dot(ckP, vec2(0.548, 0.160)) + ckT * 0.9, dot(ckP, vec2(0.618, -0.778)) + ckT * 1.2,
-    dot(ckP, vec2(1.824, -0.872)) + ckT * 1.9, dot(ckP, vec2(0.924, 3.585)) - ckT * 2.6);
-  vec4 ckF = 1.0 - smoothstep(vec4(100.0, 75.0, 50.0, 30.0), vec4(260.0, 180.0, 120.0, 85.0), vec4(ckD));
-  // Neigung des Wassers längs und quer: Sie dreht unten die Normale, und erst damit spiegelt sich der Himmel lebendig.
-  // Was vom Auge wegkippt, spiegelte den Boden statt des Himmels (in echt verdeckt es die Welle davor): fast flach
-  vec4 ckC = cos(ckW) * ckF * vec4(0.1, 0.11, 0.12, 0.12);
-  ckG = vec2(dot(ckC, vec4(0.96, 0.62, 0.90, 0.25)), dot(ckC, vec4(0.28, -0.78, -0.43, 0.97)));
-  vec3 ckV = vViewPosition * mat3(viewMatrix);
-  vec2 ckQ = ckV.xz / max(length(ckV.xz), 0.001);
-  ckG -= ckQ * max(dot(ckG, ckQ), 0.0) * 0.9;
-  // Tiefes Blaugrün in den Tälern, helles auf den Kämmen, darauf ein Schimmer
-  float ckK = dot(sin(ckW) * ckF, vec4(0.32, 0.28, 0.22, 0.18));
-  diffuseColor.rgb *= mix(vec3(0.26, 0.47, 0.47), vec3(0.79, 0.97, 0.80), smoothstep(-0.8, 0.9, ckK + ckN * 1.2));
-  diffuseColor.rgb += vec3(0.14, 0.17, 0.17) * smoothstep(0.42, 0.95, ckK);
-  // Unter Regenwolken ist auch der Fluss grau
-  diffuseColor.rgb = mix(diffuseColor.rgb, dot(diffuseColor.rgb, vec3(0.3, 0.5, 0.2)) * vec3(0.84, 1.0, 1.08), 0.6 * uWater.y);
+/**
+ * Das Ufer eines Wassers für den Shader (vec3 aUfer je Ecke): half = halbe Breite (das Wasser liegt um uv.y = 0), hoch =
+ * Höhe des Ufers über dem Wasser, hang = Steigung der Böschung (Meter je Meter; 0: senkrechte Kaimauer). Ohne Ufer
+ * (offenes Meer) uferlos.
+ */
+export const uferlos = [1e5, 0, 0];
+export function mitUfer(geo, [half, hoch, hang]) {
+  const n = geo.attributes.position.count;
+  const a = new Float32Array(3 * n);
+  for (let i = 0; i < n; i++) a.set([half, hoch, hang], 3 * i);
+  geo.setAttribute('aUfer', new THREE.BufferAttribute(a, 3));
+  return geo;
+}
+
+// Eine Funktion je Frage (tools/fluss-test.mjs rechnet sie in Node nach). p = Meter längs (x) und quer (y) zum Fluss, t =
+// Zeit, px = Länge eines Bildpunkts auf dem Wasser in Metern: Was kürzer ist als er, fehlt, sonst flimmert es.
+const HILFE = /* glsl */ `
+// Wellen: xy = Neigung längs und quer, z = Höhe (um 0), w = wie rau das Wasser ist (Neigung all dessen, was kleiner ist als
+// ein Bildpunkt). n = weiche Struktur (um 0), die die Wellenzüge verbiegt, boe = 0 (glatt) … 1 (vom Wind gekräuselt)
+vec4 ckStrom( vec2 p, float t, float px, float n, float boe ) {
+  vec2 q = p + n * vec2( 14.0, 10.0 );
+  vec4 ph = vec4( dot( q, vec2( 0.548, 0.160 ) ) + t * 0.9, dot( q, vec2( 0.618, - 0.778 ) ) + t * 1.2,
+    dot( q, vec2( 1.824, - 0.872 ) ) + t * 1.9, dot( q, vec2( 0.924, 3.585 ) ) - t * 2.6 );
+  vec4 da = 1.0 - smoothstep( vec4( 0.7 ), vec4( 2.2 ), px * vec4( 0.571, 0.994, 2.022, 3.702 ) );
+  vec4 stark = vec4( 0.018, 0.022, 0.03, 0.03 ) * mix( 0.35, 1.4, boe );
+  vec4 c = cos( ph ) * da * stark;
+  return vec4( dot( c, vec4( 0.96, 0.62, 0.90, 0.25 ) ), dot( c, vec4( 0.28, - 0.78, - 0.43, 0.97 ) ),
+    dot( sin( ph ) * da, vec4( 0.32, 0.28, 0.22, 0.18 ) ), 0.012 + 0.7 * length( ( 1.0 - da ) * stark ) );
+}
+// Farbe des Wassers selbst: in der Mitte tief, zum Ufer hin sieht man den Grund. d = Meter bis zum Ufer, hang wie in aUfer
+vec3 ckTiefe( vec3 farbe, float d, float n, float hang, float h ) {
+  float flach = 1.0 - smoothstep( 0.0, 7.0, d + 12.0 * n );
+  vec3 k = farbe * mix( vec3( 0.05, 0.24, 0.215 ), vec3( 0.75, 0.52, 0.22 ), hang > 0.0 ? flach : 0.0 );
+  return k * ( 1.0 + 0.25 * h );
+}
+// Was sich über dem Ufer spiegelt (als Vielfaches der Farbe am Horizont): ganz unten die Hügel am Horizont, darüber der Himmel.
+// auf = wie steil der Strahl steigt, klar = 1 bei blauem Himmel, wolke = Wolke dort oben
+vec3 ckLuft( float auf, float klar, float wolke ) {
+  vec3 h = mix( vec3( 0.40, 0.75, 1.10 ), vec3( 0.10, 0.36, 0.80 ), smoothstep( 0.08, 0.6, auf ) );
+  h = mix( vec3( 0.27, 0.54, 0.58 ), h, smoothstep( 0.03, 0.12, auf ) );
+  return mix( vec3( 0.8 ), mix( h, vec3( 1.2, 1.2, 1.15 ), 0.42 * smoothstep( 0.1, 0.75, wolke ) ), klar );
+}
+// Das Ufer im Spiegelbild: steil = Höhe, die der gespiegelte Strahl je Meter quer zum Fluss gewinnt, d = Meter bis zu dem
+// Ufer, auf das er zuläuft, hoch und hang wie in aUfer, rau = Unschärfe der Wellen. x = wie viel davon Ufer ist, y = wo er es
+// trifft (0 am Wasser … 1 oben)
+vec2 ckGegenueber( float steil, float d, float hoch, float hang, float rau ) {
+  float oben = hoch / ( d + ( hang > 0.0 ? hoch / hang : 0.0 ) + 0.1 );
+  return vec2( step( 0.001, hoch ) * ( 1.0 - smoothstep( oben * 0.85 - rau, oben * 1.15 + rau, steil ) ), clamp( steil / max( oben, 0.001 ), 0.0, 1.0 ) );
+}
+// Darüber stehen Bäume, hinter der Kaimauer Häuser: wie viel davon einer oder eines ist. n = ihre Höhe an dieser Stelle (0 … 1)
+float ckWald( float steil, float d, float hoch, float n, float rau ) {
+  float oben = ( hoch + 5.0 + 9.0 * n ) / ( d + 40.0 );
+  return step( 0.001, hoch ) * ( 1.0 - smoothstep( oben * 0.75 - rau, oben * 1.1 + rau, steil ) );
+}
+// Nachts ziehen die hellen Fenster dieser Häuser Streifen übers Wasser: x = Stelle am Ufer (Meter längs, die Straße bei 0; nur
+// an ihr stehen Häuser), n = Struktur entlang des Ufers
+float ckFenster( float x, float steil, float d, float n ) {
+  float hin = steil * ( d + 14.0 );
+  return smoothstep( 0.5, 0.68, n ) * ( 1.0 - smoothstep( 45.0, 95.0, abs( x ) ) ) * smoothstep( 1.0, 5.0, hin ) * exp( - 0.075 * hin );
 }
 `;
-const RIVER_NORMAL = /* glsl */ `#include <normal_fragment_begin>
-normal = normalize(normal - (viewMatrix * vec4(ckG.x, 0.0, ckG.y, 0.0)).xyz);
+const FARBE = /* glsl */ `#include <color_fragment>
+// (Ableitungen außerhalb der Verzweigungen, sonst stehen sie nicht je Bildpunkt fest)
+vec2 ckDx = dFdx( vRiver.xy );
+vec2 ckDy = dFdy( vRiver.xy );
+float ckPixel = max( length( ckDx ), length( ckDy ) );
+// wohin in der Welt uv.y wächst (quer über den Fluss) und, rechts davon, uv.x (längs)
+vec3 ckQuer = ( ( dFdx( vViewPosition ) * ckDy.x - dFdy( vViewPosition ) * ckDx.x ) * sign( ckDx.x * ckDy.y - ckDx.y * ckDy.x ) ) * mat3( viewMatrix );
+ckQuer.y = 0.0;
+ckQuer /= max( length( ckQuer ), 1e-9 );
+vec3 ckLaengs = vec3( - ckQuer.z, 0.0, ckQuer.x );
+vec3 ckUfer = vUfer;
+// (weich nachgeschlagen, in der Ferne noch weicher: Das Korn der Karte zerrisse sonst die Wellen)
+float ckStufe = log2( max( ckPixel, 0.001 ) * 512.0 );
+float ckN = textureLod( uCloudTex, vRiver.xy * 0.017 + vec2( 0.0021, - 0.0013 ) * uWater.x, max( 4.0, ckStufe - 5.9 ) ).g - 0.507;
+// Windstriche: Dort kräuselt sich das Wasser, dazwischen liegt es glatt
+float ckBoe = smoothstep( 0.4, 0.62, textureLod( uCloudTex, vRiver.xy * vec2( 0.0031, 0.0083 ) + vec2( 0.0016, 0.0005 ) * uWater.x, max( 4.0, ckStufe - 6.9 ) ).g );
+ckBoe = max( ckBoe, 0.8 * uWater.y );
+vec4 ckWelle = ckStrom( vRiver.xy, uWater.x, ckPixel, ckN, ckBoe );
+float ckRand = ckUfer.x - abs( vRiver.y );
+diffuseColor.rgb = ckTiefe( diffuseColor.rgb, ckRand, ckN, ckUfer.z, ckWelle.z );
+// am Rand ein schmaler heller Saum, an der Kaimauer ein Schatten
+float ckSaum = ( 1.0 - smoothstep( 0.0, 0.16 + ckPixel, ckRand - 0.12 - 0.1 * ckWelle.z ) ) * ( 1.0 - smoothstep( 0.15, 0.6, ckPixel ) );
+diffuseColor.rgb = ckUfer.z > 0.0 ? mix( diffuseColor.rgb, vec3( 0.72, 0.80, 0.74 ), 0.55 * ckSaum ) : diffuseColor.rgb * ( 0.6 + 0.4 * smoothstep( 0.0, 1.2, ckRand ) );
 `;
-// Das Umgebungsbild hellt flaches Wasser sonst so auf, dass seine Farbe verschwindet
-const RIVER_LICHT = /* glsl */ `#include <lights_fragment_end>
-reflectedLight.indirectSpecular *= 0.7;
-reflectedLight.indirectDiffuse *= 0.6 + 0.25 * uWater.y;
+const NORMALE = /* glsl */ `#include <normal_fragment_begin>
+normal = normalize( normal - ( viewMatrix * vec4( ckLaengs * ckWelle.x + ckQuer * ckWelle.y, 0.0 ) ).xyz );
 `;
+const SPIEGEL = /* glsl */ `
+#if defined( CW_SUN ) && defined( USE_FOG ) && NUM_DIR_LIGHTS > 0
+{
+  vec3 v = inverseTransformDirection( normalize( vViewPosition ), viewMatrix );
+  vec3 n = inverseTransformDirection( normal, viewMatrix );
+  vec3 r = reflect( - v, n );
+  float rau = ckWelle.w;
+  // (Was vom Auge wegkippt, spiegelte den Boden; in echt verdeckt es die Welle davor. So bleibt der Strahl über dem Wasser)
+  r.y = sqrt( r.y * r.y + 0.8 * rau * rau );
+  float c = dot( n, v );
+  float f = 1.0 - sqrt( min( c * c + 1.6 * rau * rau, 1.0 ) );
+  float f2 = f * f;
+  f = 0.03 + 0.92 * f2 * f2 * f;
+  vec3 licht = directionalLights[ 0 ].color * cwSunK;
+  float wolke = textureLod( uCloudTex, r.xz / ( r.y + 0.22 ) * 0.36 + vCwGerade.xz * 0.003, 4.5 ).r;
+  vec3 bild = fogColor * ckLuft( r.y, uCloud.z * KLAR, wolke );
+  float quer = dot( r, ckQuer );
+  float d = max( ckUfer.x - vRiver.y * sign( quer ), 0.0 );
+  float steil = r.y / max( abs( quer ), 0.02 );
+  vec2 u = ckGegenueber( steil, d, ckUfer.y, ckUfer.z, rau );
+  float wo = vRiver.x + dot( r, ckLaengs ) * ( d + 40.0 ) / max( abs( quer ), 0.02 );
+  float baum = textureLod( uCloudTex, vec2( wo * 0.0047, 0.3 + 0.2 * sign( quer ) ), 1.0 ).g;
+  float wald = ckWald( steil, d, ckUfer.y, baum, rau );
+  vec3 hell = fogColor * 0.5 + licht * 0.14;
+  if ( ckUfer.z > 0.0 ) {
+    // Böschung: unten Kies, darüber Gras, dahinter Bäume
+    bild = mix( bild, vec3( 0.055, 0.12, 0.06 ) * hell, 0.8 * wald );
+    bild = mix( bild, mix( vec3( 0.30, 0.27, 0.16 ), vec3( 0.13, 0.22, 0.045 ), smoothstep( 0.08, 0.3, u.y ) ) * hell, u.x );
+  } else {
+    // Kaimauer aus hellem Stein, dahinter Häuser
+    bild = mix( bild, vec3( 0.10, 0.28, 0.34 ) * hell, 0.55 * wald );
+    bild = mix( bild, vec3( 0.36, 0.42, 0.31 ) * ( 0.4 + 0.6 * u.y ) * hell, u.x );
+    if ( uLampe > 0.0 && ckUfer.y > 0.0 ) {
+      // (Die Wellen verschieben die Streifen seitlich weniger als den Himmel: Aus schmalen Lichtern würde sonst Gekritzel)
+      vec3 g = reflect( - v, vec3( 0.0, 1.0, 0.0 ) );
+      float x = mix( vRiver.x + dot( g, ckLaengs ) * ( d + 14.0 ) / max( abs( dot( g, ckQuer ) ), 0.02 ), wo, 0.3 );
+      bild += vec3( 1.0, 0.50, 0.17 ) * ( 1.5 * uLampe * ckFenster( x, steil, d, textureLod( uCloudTex, vec2( x * 0.024, 0.7 + 0.2 * sign( quer ) ), 2.0 ).g ) );
+    }
+  }
+  // die Sonne (nachts der Mond) glitzert auf den Wellen
+  vec3 hs = normalize( directionalLights[ 0 ].direction * mat3( viewMatrix ) + v );
+  float a2 = 0.0008 + rau * rau;
+  float q = 1.0 + ( a2 - 1.0 ) * pow( max( dot( n, hs ), 0.0 ), 2.0 );
+  vec3 glanz = licht * ( 0.004 * a2 / ( q * q ) );
+  outgoingLight = outgoingLight * ( 1.0 - f ) + bild * f + min( glanz, vec3( 1.5 ) );
+}
+#endif
+`;
+/** Alle Teile des Shaders, für Prüfstände. */
+export const FLUSS_GLSL = { HILFE, FARBE, NORMALE, SPIEGEL: SPIEGEL.replace('KLAR', (1 / CLOUD.strength).toFixed(3)) };
 
 /** Das Wasser der Flüsse: ein Material für alle (am Baukasten hängend), deckend, glatt, mit wandernden Wellen. */
 export function riverWater(core) {
@@ -74,18 +177,18 @@ export function riverWater(core) {
 }
 /**
  * Ein eigenes Material desselben Wassers (gleicher Shader, gleiche Wellen), z. B. für den Fangboden
- * (xxl/fangboden.js), der es noch weiter anpasst. vRiver: Meter längs und quer zum Fluss.
+ * (xxl/fangboden.js), der es noch weiter anpasst. vRiver: Meter längs und quer zum Fluss, vUfer: sein Ufer (mitUfer).
  */
 export function waterOf(core) {
-  const mat = core.F.std({ color: RIVER_WATER, roughness: 0.17, metalness: 0, envMapIntensity: 1 });
+  const mat = core.F.lambert({ color: RIVER_WATER });
   const curved = mat.onBeforeCompile;
   const key = mat.customProgramCacheKey;
   mat.onBeforeCompile = (shader, renderer) => {
     curved.call(mat, shader, renderer);
     shader.uniforms.uWater = core.uWater;
-    shader.vertexShader = 'varying vec2 vRiver;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvRiver = uv;');
-    shader.fragmentShader = 'uniform vec2 uWater;\nvarying vec2 vRiver;\n' + shader.fragmentShader.replace('#include <color_fragment>', RIVER_FRAG)
-      .replace('#include <normal_fragment_begin>', RIVER_NORMAL).replace('#include <lights_fragment_end>', RIVER_LICHT);
+    shader.vertexShader = 'attribute vec3 aUfer;\nvarying vec2 vRiver;\nvarying vec3 vUfer;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvRiver = uv;\nvUfer = aUfer;');
+    shader.fragmentShader = 'uniform vec2 uWater;\nvarying vec2 vRiver;\nvarying vec3 vUfer;\n' + shader.fragmentShader.replace('void main() {', FLUSS_GLSL.HILFE + 'void main() {')
+      .replace('#include <color_fragment>', FLUSS_GLSL.FARBE).replace('#include <normal_fragment_begin>', FLUSS_GLSL.NORMALE).replace('#include <opaque_fragment>', FLUSS_GLSL.SPIEGEL + '#include <opaque_fragment>');
   };
   mat.customProgramCacheKey = () => key.call(mat) + '|fluss';
   return mat;
@@ -280,6 +383,7 @@ export function buildRiver(core, rv, { aprons = [], open = [] } = {}) {
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   geo.setIndex(idx);
   geo.computeVertexNormals();
+  mitUfer(geo, [Dw, K.cope[2] - yW, 0]);
   geo.userData.merged = true;
   const water = new THREE.Mesh(geo, riverWater(core));
   water.name = 'Wasser ' + rv.name;

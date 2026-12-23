@@ -55,10 +55,14 @@ export class Netz {
     else this.idx.push(a, c, b);
   }
 
-  /** Gitter aus Reihen von Eck-Nummern; loch(i, j) lässt Felder weg. Geteilt wird jedes Feld auf der kürzeren Diagonale. */
+  /**
+   * Gitter aus Reihen von Eck-Nummern; loch(i, j) lässt Felder weg. Geteilt wird jedes Feld auf der kürzeren Diagonale, wo es sich
+   * wölbt eher längs der Kante: Quer dazu zählt der Unterschied der Normalen (0,05), sonst bekommt das Spiegelbild Zacken.
+   */
   gitter(R, loch = null, dreh = 0) {
-    const { pos } = this;
-    const d2 = (a, b) => (pos[3 * a] - pos[3 * b]) ** 2 + (pos[3 * a + 1] - pos[3 * b + 1]) ** 2 + (pos[3 * a + 2] - pos[3 * b + 2]) ** 2;
+    const { pos, nor } = this;
+    const weit = (l, a, b) => (l[3 * a] - l[3 * b]) ** 2 + (l[3 * a + 1] - l[3 * b + 1]) ** 2 + (l[3 * a + 2] - l[3 * b + 2]) ** 2;
+    const d2 = (a, b) => weit(pos, a, b) + 0.05 * weit(nor, a, b);
     for (let j = 0; j < R.length - 1; j++) {
       for (let i = 0; i < R[j].length - 1; i++) {
         if (loch && loch(i, j)) continue;
@@ -300,11 +304,15 @@ function spalten() {
   return S;
 }
 
-const HECK_REIHEN = [0.838, 0.8, 0.768, 0.742, 0.716, 0.665, 0.575];
+// Höhen der Reihen am Heck, jeweils an der Ecke und in der Mitte. Das Blech ist dort erst hohl, dann gewölbt: Die Reihen
+// liegen so, dass die Normalen dazwischen möglichst wenig von der Form abweichen (gerechnet), sonst wellt sich das Spiegelbild
+const HECK_REIHEN = [[0.9, 0.838], [0.8575, 0.8], [0.808, 0.768], [0.7425, 0.755], [0.73, 0.74], [0.6725, 0.62], [0.565, 0.56]];
+/** Neigung (Grad), bei der die obersten Reihen an der Abrisskante liegen: über dem Ende der Rückleuchte (drei Spalten), dazwischen. */
+const KANTE = [[50, 26, 16], [32, 16, 9], [32, 14, 6], [43, 26, 15, 5, 0]];
 /** Höhen der Reihen in einer Spalte. */
 function hoehen(c) {
   const vorn = 1 - stufe(1.3, 2.6, c.u);
-  const heck = stufe(4.09, 4.35, c.u);
+  const heck = stufe(4.09, 4.25, c.u);
   const k = kamm(c.u);
   const o = lerp(k - lerp(0.024, 0.006, stufe(1.2, 1.7, c.u)), 1.072, stufe(4.1, 4.6, c.u));
   const kante = c.lauf === undefined ? ACHSE_Y : ACHSE_Y + sqrt(max(0, LAUF_R ** 2 - (c.u - ACHSE[c.lauf]) ** 2));
@@ -314,14 +322,14 @@ function hoehen(c) {
   const l = max(lerp(lh, lv, vorn), kante + 0.03);
   const e = lerp(lerp(heckOben(min(1.24, max(0.4, c.sh))), o - 0.045, stufe(1.2, 1.7, c.sh)), lerp(o, l, 0.5), vorn);
   const y = [o, lerp(o, e, 0.3), lerp(o, e, 0.65), e, lerp(e, l, 1 / 3), lerp(e, l, 2 / 3), l];
-  // Die breiteste Stelle der Flanke trennt im Lack den Himmel vom Boden: Auf ihr läuft immer eine Reihe, auch wo die
+  // Die breiteste Stelle der Flanke trennt im Lack den Himmel vom Boden: Dicht darüber läuft immer eine Reihe, auch wo die
   // Unterkante der Rückleuchte sie verlässt
   const mitte = max(k - 0.205, kante + 0.06);
   const ab = c.u > 2.6 ? stufe(0, 0.09, l - mitte) : 0;
   const unten = c.u > 4 ? lerp(ACHSE_Y, 0.452 - 0.03 * (min(0.8, c.x) / 0.8) ** 3, heck) : 0;
   for (let j = 1; j <= R_ACHSE - R_LAMPE; j++) {
     const gleich = lerp(lerp(l, kante, j / (R_ACHSE - R_LAMPE)), j < 3 ? lerp(l, mitte, j / 3) : lerp(mitte, kante, (j - 3) / (R_ACHSE - R_LAMPE - 3)), ab);
-    const fest = j <= HECK_REIHEN.length ? HECK_REIHEN[j - 1] : j === 8 ? unten : ACHSE_Y;
+    const fest = j <= HECK_REIHEN.length ? lerp(...HECK_REIHEN[j - 1], stufe(4.2, 4.5, c.u)) : j === 8 ? unten : ACHSE_Y;
     y.push(heck > 0 ? lerp(gleich, fest, heck) : gleich);
   }
   const tasche = c.u < 0.47 ? stufe(0.3, 0.6, c.s) * (1 - stufe(1.0, 1.06, c.s)) : 0;
@@ -347,6 +355,22 @@ export function raender() {
     if (t < 1e-6) return hinaus(f, P(a.o.u, a.o.x, y), a.d, 0.75);
     return hinaus(f, P(lerp(a.o.u, b.o.u, t), lerp(a.o.x, b.o.x, t), y), P(lerp(a.d.u, b.d.u, t), lerp(a.d.x, b.d.x, t), 0), 0.75);
   };
+  // An der Abrisskante zwischen den Rückleuchten folgen die Reihen der Kante: Jede liegt, wo das Blech eine feste Neigung hat (Grad,
+  // gerechnet). Quer dazu wellte sich der Horizont im Lack von einer Reihe zur nächsten
+  const hang = (k, grad) => {
+    let [a, b] = [0.94, 1.1];
+    for (let i = 0; i < 14; i++) {
+      const p = bei(k, (a + b) / 2);
+      if (normale(form, p.u, p.x, p.y, N).y < sin((grad * PI) / 180)) a = p.y;
+      else b = p.y;
+    }
+    return a;
+  };
+  for (let k = LAMPE_H[1] - 2; k <= K_ENDE; k++) {
+    const y = Y[k];
+    (KANTE[k - LAMPE_H[1] + 2] ?? KANTE[3]).forEach((grad, j) => { y[j] = hang(k, grad); });
+    if (k > LAMPE_H[1]) y[5] = lerp(y[6], y[4], 0.75);
+  }
   /** Höhe der Reihe j in der (auch gebrochenen) Spalte k. */
   const reihe = (k, j) => {
     const i = min(S.length - 2, floor(k));

@@ -676,8 +676,13 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
       for (const [code, d] of [['ArrowDown', 1], ['KeyS', 1], ['ArrowRight', 1], ['KeyD', 1], ['ArrowUp', -1], ['KeyW', -1], ['ArrowLeft', -1], ['KeyA', -1]]) {
         m.gedrueckt.clear();
         const soll = 'Fokus ' + (i < 0 ? namen[d > 0 ? 0 : namen.length - 1] : namen[(i + d + namen.length) % namen.length]);
-        const ist = press('settings', key(code), { focus: fokus }).find((x) => x.startsWith('Fokus')) || 'nichts';
-        ok(ist === soll, `Menü, gewählt ${fokus ? fokus.name : 'nichts'}: ${code} ergibt ${ist}, erwartet ${soll}`);
+        for (const menue of ['pause', 'settings']) {
+          // In den Einstellungen bleibt man mit ← → auf einem Einzelknopf in seiner Zeile.
+          const quer = ['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD'].includes(code);
+          const ziel = menue === 'settings' && quer && fokus ? 'Fokus ' + fokus.name : soll;
+          const ist = press(menue, key(code), { focus: fokus }).find((x) => x.startsWith('Fokus')) || 'nichts';
+          ok(ist === ziel, `Menü ${menue}, gewählt ${fokus ? fokus.name : 'nichts'}: ${code} ergibt ${ist}, erwartet ${ziel}`);
+        }
       }
       for (const d of [1, -1]) {
         log.length = 0;
@@ -942,7 +947,18 @@ let credits;
       for (const n of teile) ok(!n.textContent || name(n).includes(n.textContent), `${wo}: Der Knopf „${n.textContent}“ heißt „${name(n)}“`);
     }
     // … und eine Auswahl sagt, was gewählt ist, nicht nur mit Farbe
-    const wahl = knoten.filter((n) => n.tag === 'button' && ['quality', 'choice'].includes(n.dataset.action));
+    const wahl = knoten.filter((n) => n.tag === 'button' && n.dataset.key);
+    // Jede Stufe ist direkt wählbar. Aus steht links, nach rechts nimmt die Hilfe oder Stärke zu.
+    const stufen = {
+      laneAssist: ['Aus', 'Sanft', 'Ein'], curveAssist: ['Aus', 'Sanft', 'Stark'],
+      regen: ['Niedrig', 'Standard'], quality: ['Niedrig', 'Mittel', 'Hoch', 'Auto'],
+    };
+    for (const k of ['sound', 'speech', 'chat', 'facecam', 'tipLane', 'cruise', 'vibration', 'tempoFeel']) stufen[k] = ['Aus', 'Ein'];
+    for (const [k, soll] of Object.entries(stufen)) {
+      const gruppe = wahl.filter((b) => b.dataset.key === k);
+      ok(gruppe.map((b) => b.textContent).join('|') === soll.join('|'), `Einstellungen ${k}: erwartet ${soll.join(' – ')}`);
+      ok(gruppe.filter((b) => b.attrs['aria-pressed'] === 'true').length === 1, `Einstellungen ${k}: nicht genau eine Auswahl`);
+    }
     ok(wahl.length >= 12 && wahl.every((n) => n.attrs['aria-pressed'] === String(n.className.split(' ').includes('on'))), `Einstellungen: Auswahl ohne „gedrückt“: ${wahl.filter((n) => n.attrs['aria-pressed'] !== String(n.className.split(' ').includes('on'))).map((n) => n.textContent).join(', ')} (${wahl.length} Knöpfe)`);
     // Kontrastdesigns von Windows nehmen jede Hintergrundfarbe weg: Wer nur aus ihr besteht (Balken des HUD, Stufen im
     // Shop) oder nur mit ihr etwas sagt (gewählt), steht im Block forced-colors (Audit 11 R65-A9: Der Akku-Balken war leer)
@@ -1259,6 +1275,7 @@ let credits;
   let klickHoerer = null;
   fd.Knoten.prototype.addEventListener = function (t, f) {
     if (t === 'click' && this.className === 'screens') klickHoerer = f;
+    if (t === 'input') this.eingabe = f;
   };
   fd.Knoten.prototype.focus = function () {
     globalThis.document.activeElement = this;
@@ -1279,7 +1296,11 @@ let credits;
     const tat = [];
     const daten = (n) => ({ shop: { wallet: 5000, upgrades: {} }, settings: { ...save.settings, speechSupported: true }, title: save, pause: g, over: g.over, album: { save, pics: {}, tab: 'folgen' } })[n] ?? null;
     const m = new Menus(body, {
-      action: (a) => tat.push(a), buy: (id) => (tat.push('buy ' + id), true), setting: (k) => tat.push('setting ' + k), resetSave: () => tat.push('reset'),
+      action: (a) => tat.push(a), buy: (id) => (tat.push('buy ' + id), true), resetSave: () => tat.push('reset'),
+      setting: (k, v) => {
+        save.settings[k] = v;
+        tat.push('setting ' + k);
+      },
       dataFor: daten, radioLabel: () => '📻 Radio',
     });
     // (die Karte braucht eine Zeichenfläche: Hier bleibt ihr Bildschirm leer)
@@ -1327,6 +1348,42 @@ let credits;
     globalThis.document.activeElement = schalter;
     m.pad(0, false, false, 0, true);
     ok(schalter && tat.length === 1 && tat[0].startsWith('setting ') && m.current === 'settings', `Titel → Einstellungen: Start auf einem Schalter wirkt ${tat.join(', ') || 'nichts'} statt wie A`);
+    // Aus/Ein sind feste Werte. Eine erneute Bestätigung schaltet den Ton nicht versehentlich wieder ein.
+    const fokus = () => globalThis.document.activeElement;
+    const karte = () => m.screens.settings.querySelector('.card');
+    const auswahl = (k, v) => fokus()?.dataset.key === k && fokus()?.dataset.value === String(v);
+    ok(save.settings.sound === false && auswahl('sound', false), 'Geräusche: Aus speichert keinen booleschen Wert oder verliert die Wahl');
+    m.pad(0, true, false);
+    ok(save.settings.sound === false && tat.length === 1, 'Ein zweites Mal Aus ändert die Einstellung');
+    karte().scrollTop = 137;
+    m.pad(0, false, false, 1);
+    ok(auswahl('sound', true) && save.settings.sound === false, 'Gamepad: → soll Ein nur auswählen');
+    m.pad(0, false, false, 1);
+    ok(auswahl('sound', true), 'Gamepad: → springt am rechten Rand zurück zu Aus');
+    m.pad(0, true, false);
+    ok(save.settings.sound === true && auswahl('sound', true) && karte().scrollTop === 137, 'Gamepad: A übernimmt Ein nicht oder die Liste springt');
+    const taste = (code) => m.onKey({ code, target: fokus(), preventDefault() {} });
+    taste('ArrowDown');
+    ok(auswahl('speech', true), '↓ wählt nicht die aktive Stufe der nächsten Zeile');
+    taste('KeyA');
+    ok(auswahl('speech', false), 'A bewegt sich nicht in der Zeile nach links');
+    m.pad(1, false, false);
+    ok(fokus()?.dataset.key === 'volume', 'Gamepad: ↓ bleibt in der Schalterleiste hängen');
+    for (const r of knoepfe('settings').filter((x) => x.type === 'range')) {
+      r.value = '0.35';
+      r.eingabe?.();
+      const zahl = r.parentNode.querySelector('.set-value');
+      ok(save.settings[r.dataset.key] === 0.35 && zahl?.textContent === '35 %' && r.attrs['aria-valuetext'] === '35 %', `${r.dataset.key}: Spielstand, Anzeige und Bildschirmleser müssen den Regler wiedergeben`);
+    }
+    // Links/rechts wechseln nur innerhalb einer Zeile, auch am Ende der Liste.
+    const zurueck = knoepfe('settings').find((b) => b.dataset.action === 'back');
+    zurueck.focus();
+    taste('ArrowLeft');
+    ok(fokus() === zurueck, '← springt von Zurück auf Spielstand zurücksetzen');
+    for (const [k, v] of [['laneAssist', 'an'], ['curveAssist', 'stark'], ['regen', 'niedrig'], ['quality', 'hoch']]) {
+      knoepfe('settings').find((b) => b.dataset.key === k && b.dataset.value === v)?.click();
+      ok(save.settings[k] === v && auswahl(k, v), `${k}: ${v} fehlt im Spielstand oder hat den Fokus verloren`);
+    }
     m.hide();
     m.show('title', save);
     tat.length = 0;

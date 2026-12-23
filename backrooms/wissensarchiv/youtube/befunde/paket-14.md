@@ -157,49 +157,49 @@ Kurzinhalt: Ausschnitt aus dem Gifhorn-Stream (10.05.2018): Adam und Zuschauer/E
 ## Lübeck | 17.5.18 | Zusammenfassung (20GHZq0RCY8, Stream 2018-05-17, hochgeladen 2018-06-04, video)
 https://youtu.be/20GHZq0RCY8
 Kurzinhalt: Stream aus Lübeck mit Guide Kai. Neuer Lautsprecher, Marzipan-Fachsimpelei, Puppenbrücke, Holstentor, Salzspeicher, Gesangsaktion "Live is Life", St. Petri, Dom, Gänge, Bierpong mit Jugendlichen, "Unterhose ist Lava", Marienkirche mit Teufelchen, Jakobikirche, Schiffergesellschaft.
-- [Person] 0:07 – Guide Kai ("unser Guide, Ehrenmann"); Adam überreicht ein kleines Willkommensgeschenk – macht er "immer so, um mehr Nähe zu den Guides" zu schaffen.
+- [Person] 0:07 – Guide Kai („Unser Guide, Ehrenmann“) empfängt Adam und den Kameramann mit einem kleinen Willkommensgeschenk. Adam zur herzlichen Begrüßung: „Best Friends for Life mache ich immer so, um Nähe zu den Guides zu suggerieren, obwohl wir uns erst seit einer halben Stunde gesehen haben.“ (Whisper)
 - [Mechanik] 0:52 – Adam packt seinen neuen Lautsprecher aus: Zuschauer können Texte in verschiedenen Stimmen vorlesen lassen, Adam kann ihm Fragen stellen; den alten mit Kratzer hat er problemlos zurückgeschickt.
 - [Fakt] 1:16 – „Ich liebe Marzipan“; Lübecker Marzipan: Mandeln, Zucker, Rosenwasser; Adam fragt seine Assistentin Veronika (Weronika), aus wie viel Prozent Marzipanrohmasse es besteht.
 - [Ort] 1:58 – Blick auf den Stadtgraben, Lübecker Puppenbrücke mit Merkur-Figur (Gedicht von Emanuel Geibel über den "blanken Po" des Gottes, der Fremden zugewandt ist).
 - [Ort] 2:36 – Holstentor; alte Salzspeicher (Salz aus Lüneburg).
-- [Gag] 2:44 – Adam: „Ich kann ja so tun, als hätte ich eigentlich Moderation vor.“
+- [Gag] 2:44 – Adam stellt die Lautsprecherbox ab („Ich platziere sie dort einfach nur.“) und wartet auf die Durchsagen des Chats: „Ich kann ja so tun, als hätte ich eigentlich eine Moderation vor. Jetzt bin ich mal gespannt“. (Whisper)
 - [Mechanik] 3:01 – Adam versucht sich per Bluetooth mit Boxen von Partypeople zu verbinden – klappt bei keiner.
-- [Mechanik] 3:10 – Aufgabe: Leute dazu bringen, ein Lied zu singen ("Live is Life"); Adam findet einen "Mittelsmann mit gelber Weste", Leute laufen weg – am Ende singen sie: „Dankeschön Lübeck, großes gutes Publikum“.
-- [Fakt] 4:29 – Thema Geocaching (Zuschauer bemerkten ein T-Shirt); Adam war auf einem entsprechenden Treffen.
+- [Mechanik] 3:10 – Aufgabe: Leute dazu bringen, ein Lied zu singen ("Live is Life"); Adam findet einen Mittelsmann „mit der gelben Weste“, Leute laufen weg – am Ende singen sie doch: „Dankeschön, Lübeck! Ihr wart ein großes, gutes Publikum. Mit euch kann man Spaß haben.“ (Whisper)
+- [Fakt] 4:29 – Kais T-Shirt bringt den Chat auf das Thema Geocaching. Offenbar war Kai selbst auf dem Treffen dazu, nicht Adam. (Whisper)
 - [Ort] 4:46 – Von den alten Stadttoren sind noch zwei erhalten.
 - [Ort] 5:17 – St.-Petri-Kirche: keine Gottesdienste mehr, Veranstaltungsort mit Aussichtsplattform (Lift), die Adam und Kai besichtigen.
 - [Ort] 6:21 – Aegidienkirche – kleinste Altstadtkirche, im Zweiten Weltkrieg nahezu unbeschädigt.
-- [Gag] 6:28 – „Kannst du die Tauben nicht einmal küssen?“ – Tauben stehen angeblich unter Naturschutz.
+- [Gag] 6:28 – Auf dem Turm der Petrikirche brütet eine Taube. „Kannst du die Taube nicht einmal küssen?“ – „Ich glaube, dass die Taube tatsächlich unter einem gewissen Naturschutz steht.“ (Whisper)
 - [Ort] 6:44 – Baustelle: jahrelang größte Ausgrabungsstätte Europas (mittelalterliches Lübeck), jetzt kleine Häuser.
-- [Mechanik] 7:32 – Bitte an Zuschauer bei Sprachnachrichten (Hörfehler "hostettler"); Zuschauer sollen Adam in eine Straße mit lustigem Namen schicken.
-- [Gag] 8:14 – Adam tut so, als moderiere er, und redet einen Blindtext "Lorem ipsum", während die Kamera den Fokus verliert.
-- [Mechanik] 8:30 – Spende für einen Ort namens "Wetter" – Adam fragt seine selbstprogrammierte Assistentin "Veronika Voss": „Wetter stopp stopp – wo ist der Ort Wetter?“, sie versteht es nicht („verdammte Scheiße“). Ort mit Namen Wetter (Ruhr).
-- [Person] 8:38 – Veronika Voss: Adams selbst programmierte Sprachassistentin (Vorbild für Stimme "Weronika").
-- [Gag] 9:25 – Dom: „Wo gibt's aus dem Fegefeuer noch hin?“ – „Da gibt es nämlich das Paradies“ (Paradies-Vorhalle am Dom); Vergleich mit dem Kölner Dom.
-- [Gag] 10:29 – Zuschauernachricht über die Box mit Ortsnamen/Straßen: "Engelbert Strauss, Scharbeutz, Niendorfer Straße" (Box-Durchsagen).
-- [Gag] 10:38 – Vor dem Dom: Ein Ehepaar, der Mann „scheint wohl zu ahnen, was auf ihn zukommt, und verschwindet“; Adam macht der Dame etwas am Sakko kaputt.
-- [Gag] 12:55 – Adam schaltet die Bluetooth-Box aus, weil peinliche Durchsagen kommen: „Stellt euch vor, das wäre abgespielt worden, während ich neben der Dame stehe – dann gute Nacht Deutschland.“
+- [Mechanik] 7:32 – Bitte an die Zuschauer: „Wenn ihr mir Sprachnachrichten schickt, dann bitte mit Horst Hüttler“, der habe nämlich „den stärksten Bass“. Gleich darauf warnt eine Durchsage vor Guide Kai: „Achtung Adam, der Typ hat vor, dich in eine Straße mit lustigem Namen zu schicken.“ (Whisper)
+- [Gag] 8:14 – Für einen albernen Zuschauerwunsch an die Kamera tut Adam so, als moderiere er, und redet „irgendeinen Blindtext mit dem Inhalt Lorem Ipsum“, während der Fokus längst woanders ist. (Whisper) [kein Gag]
+- [Mechanik] 8:30 – Für den Ort Wetter (Ruhr) wurde gespendet, und Adam fragt seine selbst programmierte Assistentin: „Veronika, wo ist Wetter?“ Sie erklärt ihm erst, was Wetter ist, fragt dann „An welchem Ort?“ und meldet schließlich: „Das Wetter in Wetter ist genauso kalt wie in Lübeck.“ (Whisper)
+- [Person] 8:38 – „Veronika“ (im Wiki Weronika) ist in Lübeck laut Sprecher „seine selbstprogrammierte Assistentin“. Einen Nachnamen hat sie nicht: „Veronika, wo ist“ stand in den YouTube-Untertiteln nur falsch als „Veronika Voss“. (Whisper)
+- [Gag] 9:25 – Die Straßen am Lübecker Dom heißen Fegefeuer und Hölle, danach kommt das Paradies (Vorhalle am Dom): „Wo geht es aus dem Fegefeuer noch hin?“ Es folgt ein Größenvergleich mit dem Kölner Dom. (Whisper) [kein Gag]
+- [Gag] 10:29 – Im Lübecker Dom taucht zwischen den alten Grabplatten ein Zettel auf: „Oh, hier ist ein Zettel.“ Darauf stehen eine Firma und eine Straße in Scharbeutz, vorgelesen wird beides. (Whisper) [kein Gag]
+- [Gag] 10:38 – Vor dem Dom: Ein Ehepaar, der Mann „scheint wohl zu ahnen, was auf ihn zukommt“, und verschwindet. Der Frau zeigt Adam, wie er seine Box umhängt: „Wir kriegen es halt mit dem Knoten nicht so hin, dass es hier hängt.“ Dabei reißt offenbar etwas: „Ich hab's kaputt gemacht, Kai.“ (Whisper)
+- [Gag] 12:55 – Nach unpassenden Durchsagen im Gespräch mit einer gläubigen Helferin des Doms schaltet Adam die Box aus: „Und wenn wir uns vorstellen, dass das auch noch alles abgespielt worden wäre, während ich neben der Dame stehe. Dann gute Nacht Deutschland.“ (Whisper) [kein Gag]
 - [Ort] 13:13 – Lübecker Gänge: im Mittelalter Hinterhöfe bebaut, kleine Durchgänge durch die Häuser.
-- [Ort] 13:50 – Mülltonnen mit Code/Leerzeiten-Angaben.
-- [Fakt] 14:14 – Adam hat in Krakau gewohnt und Süßigkeiten aus Krakau mitgebracht (abgelaufen im April/Mai, "kann man noch essen"); als Negativbeispiel "hammer eklig".
+- [Ort] 13:50 – Mülltonnen mit Code und Leerzeiten: „in Lübeck wird eine Tonne, die diesen Code nicht drauf hat, nicht mehr geleert“. (Whisper)
+- [Fakt] 14:14 – Adam hat in Krakau gewohnt und Süßigkeiten von dort mitgebracht, teils im April abgelaufen, teils im Mai: „das ist noch gut, das kann man noch essen“. Später heißt es über die Schokolade: „Oh, die sind hammereklig.“ (20:40) Sein „Negativbeispiel für Marzipan“ ist etwas anderes, eine Mischung mit Nougat. (Whisper)
 - [Fakt] 14:50 – Marzipan-Fachsimpelei: Lübecker Marzipan nach Königsberger Art; Königsberger Marzipan ist nur eine Zubereitungsform; Klumpen 15 € das Kilo.
 - [Fakt] 15:20 – Am Vortag Stromausfall in Lübeck (Ampeln, Handymasten).
-- [Fakt] 15:46 – Adam: „Ich habe schon mal 400 Gramm innerhalb von anderthalb, zwei Stunden geschafft“ (Marzipan).
+- [Fakt] 15:46 – Adam über Marzipan: „Ich habe schon mal fertig gekriegt, 400 Gramm innerhalb von anderthalb, zwei Stunden.“ (Whisper)
 - [Fakt] 15:54 – Anekdote: Adams damalige Lehrerin meckerte, als er zwei kleine Marzipanstücke in der Pause aß („die Zähne freuen sich“) – Adam erzählt öfter von dieser Lehrerin.
-- [Fakt] 16:58 – Adam hat die ersten beiden Harry-Potter-Bücher auf Plattdeutsch gelesen.
-- [Gag] 17:40 – „Ich frage mich immer bei Leuten mit Schirmmütze, ob sie darunter eine Glatze oder prächtiges Haar haben.“
+- [Fakt] 16:58 – „Ich habe schon die ersten beiden Harry Potter Bücher auf Platt gelesen.“ Das sagt offenbar Guide Kai, denn Adam kann kein Platt (Coburg, 9W-j7EIyuj4 2:35:23). Die Titel: „Harry Potter und der Wunderstein“ und „Harry Potter und die Grulichkammer“. (Whisper)
+- [Gag] 17:40 – Offenbar eine Durchsage: „Ich frage mich immer, ob Leute, die eine Schirmmütze tragen, wohl eine Glatze haben oder prächtiges Haar darunter ist. Wenn man nur jemanden fragen könnte, der gerade eine Mütze trägt.“ (Whisper)
 - [Ort] 18:07 – Getarnter Bunker aus dem Zweiten Weltkrieg, ins Stadtbild angepasst.
-- [Gag] 18:15 – Adam findet eine wassergeprüfte "Collection Box" aus Plastik.
-- [Gag] 19:43 – „Achtung, das ist ein Überfall!“ – Spruch beim Bierkauf.
+- [Gag] 18:15 – Adams Fund in der Altstadt: „Kai, weißt du, was ich gefunden habe?“ – „Nö.“ – „Das ist eine wassergeprüfte Connection Box.“ (Whisper)
+- [Gag] 19:43 – Beim Bierkauf ruft die Box dazwischen: „Achtung, das ist ein Überfall.“ Adam beruhigt den Verkäufer: „Nein, das ist kein Überfall. Das ist Unsinn.“ (Whisper)
 - [Gag] 20:00 – "Der Boden ist Lava" – Adam (Countdown 17, 16, 15 …); später Variante "Unterhose ist Lava".
 - [Mechanik] 20:22 – Lübecker Jugendliche schlagen Beer Pong vor; „letzter Treffer entscheidet“.
 - [Gag] 21:00 – Box-Witz: „Treffen sich zwei Unterhosen …“ (wiederkehrender Zuschauerwitz, auch im Gifhorn-Stream erwähnt).
-- [Gag] 22:32 – Countdown "2,5 – 2,4 – … 0,1 – verloren"; Adam verliert seine Schuhe: „Man kann doch nicht einfach die Schuhe verlieren!“
+- [Gag] 22:32 – Durchsage: „Achtung Adam, deine Schuhe sind in genau 10 Sekunden Lava.“ Ab 2,5 zählt der Countdown in Zehnteln weiter bis „verloren“. Adam: „Nicht verloren, ich habe doch gewonnen. Aber da habe ich die Schuhe verloren.“ … „Oh Mensch, das gibt es doch gar nicht.“ (Whisper)
 - [Ort] 22:47 – Initiative "Nette Toilette" (Toilettenbenutzung ohne Einkauf).
 - [Fakt] 23:30 – Lübeck als Stadt mit höchster Nobelpreisträgerdichte (Thomas Mann, Günter Grass, Willy Brandt [kein Gag, Politik]).
-- [Gag] 23:37 – "Unterhose ist Lava" – Adam muss etwas mit seiner Unterhose machen (Countdown 20, 19, 18 …; später 200, 199 …).
+- [Gag] 23:37 – „Achtung Adam, deine Unterhose ist Lava.“ – „Ich freue mich schon.“ Der Countdown von 20 ist ihm zu kurz: „Ich musste das halt irgendwie versuchen in der Schnelligkeit zu machen, aber ich habe es nicht geschafft.“ Beim zweiten Versuch zählt die Box deshalb ab 200. (Whisper)
 - [Ort] 24:26 – Marienkirche mit dem höchsten Backsteingewölbe der Welt (38 m); Lübecker Sage vom Teufelchen; Adam fragt, ob er dem Teufelchen die Boxershorts anziehen darf.
-- [Gag] 26:06 – „Ich bin ein kleines Teufelchen“; „Du kriegst eine Ersatzunterhose“.
+- [Gag] 26:06 – Nach der Unterhosen-Lava meldet sich Zuschauer „Komischer Kautz“ per Durchsage: „Adam, du kriegst eine DB-Ersatzunterhose. Gib mir gleich deine Zugnummer, ich informiere die Kollegen.“ – „Das ist nett.“ (Whisper)
 - [Ort] 26:24 – Sage vom Lübecker Kaufmann, der unsterblich werden wollte und an der Marienkirche versteinerte.
 - [Gag] 26:40 – Durchsage: „Information zum RE 8: Dieser Zug darf heute nur von Fahrgästen genutzt werden, die eine Unterhose tragen.“
 - [Ort] 26:49 – Possehl-Stiftung; Koberg; St.-Jakobi-Kirche (Kirche der Seefahrer, Pamir-Gedenkstätte); Schiffergesellschaft (Kapitänsrestaurant); Heiligen-Geist-Hospital (Altersheim bis in die 60er).

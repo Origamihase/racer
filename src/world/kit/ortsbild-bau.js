@@ -5,6 +5,7 @@ import { PAL as P } from './palette.js';
 import { arch, archWin, clock, dome, onion } from './haus-bau.js';
 import { spruce } from './parts.js';
 import { landmark } from './wahrzeichen-liste.js';
+import { NADEL, RINDE } from '../../curve.js';
 
 export function teil(w, d, h, bau) {
   return { w, d, h, bau };
@@ -220,10 +221,10 @@ export function baum(art, h) {
       spruce(b, 0, 0, -4, 2.6, h);
       return;
     }
-    F.cyl(0, 0, -4, 0.45, 0.22, h * 0.8, P.trunk);
+    b.organisch(() => F.cyl(0, 0, -4, 0.45, 0.22, h * 0.8, P.trunk), RINDE);
     if (art === 'palme') {
       for (let i = 0; i < 8; i++) b.at(0, h * 0.79, -4, i * Math.PI / 4, () => {
-        F.extrude([[0, -0.34], [2, 0.4], [3.8, -0.7], [2.4, 0.9], [1.5, 1.12], [0, 0.28]], -0.36, 0.36, P.crown[i % 4]);
+        b.organisch(() => F.extrude([[0, -0.34], [2, 0.4], [3.8, -0.7], [2.4, 0.9], [1.5, 1.12], [0, 0.28]], -0.36, 0.36, P.crown[i % 4]), NADEL);
       });
     } else {
       const col = art === 'kirsch' ? P.blossom[0] : art === 'obst' ? P.blossom[2] : P.crown[1];

@@ -9,11 +9,12 @@
 // An einem Bauwerk, für das der Ort bekannt ist, kommen dessen Zeilen (data-bauwerke-chat.js, bauwerkchat-test).
 //   node tools/ortschat-test.mjs
 import { makeStream, DRIVERS } from './stream-sim.mjs';
-import { CHAT } from '../src/data.js';
+import { CHAT, viewerName } from '../src/data.js';
 import { CHAT_MEHR } from '../src/data-chat.js';
 import { ORT_CHAT, LAND_CHAT } from '../src/data-orte-chat.js';
 import { MARKT_ORTE, MARKT_CHAT, MARKT_CHAT_ALLE } from '../src/data-weihnachtsmarkt.js';
 import { BAUWERK_CHAT } from '../src/data-bauwerke-chat.js';
+import { MEME_CHAT } from '../src/data-memes.js';
 import { places } from '../src/map/graph.js';
 import { FACTS, ORTSGEDAECHTNIS } from '../src/game/parts/ereignisse.js';
 import { untag } from '../src/game/parts/stream.js';
@@ -60,11 +61,20 @@ const summe = chatZeilen.length + ortZeilen.length + landZeilen.length;
   // Richtung Süden!“)
   const falschDa = (l) => {
     const t = untag(l).replace(/„[^“]*“/g, '');
-    if (!tags(l).includes('drin') && /(?<!\p{L})(?:hier|hierher|hergelotst|diese[ms]? (?:Dorf|Ort|Stadt|Insel)|dieser Ort)(?!\p{L})/iu.test(t)) return 'zeigt auf den Ort, kommt aber auch auf dem Weg dorthin';
+    if (!tags(l).includes('drin') && /(?<!\p{L})(?:hier|hierher|hergelotst|diese[rms]? (?:\p{Ll}+ )?(?:Dorf|Ort|Stadt|Insel))(?!\p{L})/iu.test(t)) return 'zeigt auf den Ort, kommt aber auch auf dem Weg dorthin';
     if (t.split(/[.!?]+ /).some((s) => /^(?:Ab|Von|Weiter|Jetzt|Gleich) (?:.* )?Richtung /.test(s) && !/ (?:ging|fuhr|kam|lief|startete)/.test(s))) return 'behauptet eine Fahrtrichtung';
     return '';
   };
   for (const z of orte) ok(!falschDa(z.l), `${z.key}: die Zeile ${falschDa(z.l)}: ${z.l}`);
+  // … und dasselbe gilt für die Memes zu einem Ort (data-memes.js; ihr Stichwort gilt, wenn er das Navi-Ziel ist oder der
+  // Wagen durch ihn fährt). Was sonst „hier“ sagt, meint die Straße, auf der er gerade ist: Ein Fischbrötchen kostet nur im
+  // Ort etwas. (Code-Audit 11 R70-A14, 23.12.2026: „Hier saß Adam früher im Studiopublikum“ stand auf der ganzen Fahrt nach
+  // Köln im Chat)
+  const ortsTag = (k) => /\bhier\(g, /.test(String(FACTS[k]));
+  const memes = MEME_CHAT.filter((l) => tags(l).some(ortsTag));
+  ok(memes.length > 30, `nur ${memes.length} Memes zu einem Ort – prüft der Abschnitt noch?`);
+  for (const l of memes) ok(!falschDa(l), `Meme: die Zeile ${falschDa(l)}: ${l}`);
+  ok(MEME_CHAT.some((l) => /Was kostet hier/.test(l)) && MEME_CHAT.every((l) => !/Was kostet hier/.test(l) || tags(l).includes('ort')), 'Nach dem Preis eines Fischbrötchens fragt der Chat auch auf der Autobahn');
   // „Gleich“ heißt gleich: Was die nächsten Augenblicke ankündigt, kommt nur im Ort oder in der letzten Minute davor
   // (nah). Für ein ganzes Land geht das nie, und nicht überall dort ist Grenznähe. (R61-I6: „Grenznähe Schweiz: gleich
   // springt das Handy wieder …“ kam in Bern und auf dem Weg in die Schweiz schon in Hamburg; es war in Konstanz)
@@ -81,9 +91,10 @@ const marktZeilen = [...Object.entries(MARKT_CHAT).flatMap(([key, ls]) => ls.map
 const bauwerkZeilen = Object.entries(BAUWERK_CHAT).flatMap(([key, ls]) => ls.map((l) => ({ art: 'bauwerk', key, l })));
 const wer = new Map([...ortZeilen, ...landZeilen, ...marktZeilen, ...bauwerkZeilen].map((z) => [untag(z.l), z]));
 const keyOf = (i) => (i >= 0 && places[i] ? places[i].key : '');
-function lauf(seed, mins, ort = -1, ausland = false) {
+function lauf(seed, mins, ort = -1, ausland = false, vorher = null) {
   const sim = makeStream({ driver: DRIVERS.mittel, seed, endless: true, ...(ort >= 0 ? { start: places[ort].node, place: ort } : {}) });
   const g = sim.game;
+  vorher?.(g);
   // ausland: Der Chat bietet nur auf Ziele außerhalb Deutschlands, solange es eins zur Wahl gibt (die Wahl selbst, der
   // Takt und die Fahrt bleiben die des Spiels)
   if (ausland) {
@@ -169,12 +180,16 @@ ok(land.hier >= 1 && land.weg >= 1, `Zeilen der Länder ab Bocholt: ${land.hier}
 
 // --- der Zufall des Chats: ohne Ortsgedächtnis verläuft der Stream sonst genauso -------------------------------------
 // (Am 22.12.2026 entschied ein Würfel des Chats auch darüber, ob jemand etwas zu einem Betrag sagt, nebenbei in game.js.
-// Drei Keime, weil bei einem allein die Zahl der Zeilen auch zufällig stimmen kann)
+// Drei Keime, weil bei einem allein die Zahl der Zeilen auch zufällig stimmen kann. Wen das Sprachstudio als neu begrüßt,
+// hängt aber davon ab, wer schon geschrieben hat – R70-A4, stream.js neuerName –, und ein anderer Name dauert auch anders
+// lang: Hier behält jeder den gewürfelten)
+const gewuerfelt = (g) => (g.neuerName = (name = viewerName()) => name);
 for (const keim of [5, 6, 7]) {
   const spur = (sim) => JSON.stringify([sim.log.speak.map((s) => [s.t.toFixed(2), s.who, s.text]), sim.log.tv.map((x) => [x.t.toFixed(2), x.name]), sim.game.money]);
-  const a = lauf(keim, 20);
+  const a = lauf(keim, 20, -1, false, gewuerfelt);
   const sb = makeStream({ driver: DRIVERS.mittel, seed: keim, endless: true });
   sb.game.ortChat = () => '';
+  gewuerfelt(sb.game);
   sb.step(20 * 60);
   ok(a.rec.length > 0, `Keim ${keim}: im Vergleichslauf kam keine Ortszeile`);
   ok(spur(a.sim) === spur(sb), `Keim ${keim}: das Ortsgedächtnis verschiebt den übrigen Stream (Ziele, Durchsagen, Folgen, Geld)`);

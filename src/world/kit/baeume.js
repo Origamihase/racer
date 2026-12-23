@@ -7,16 +7,18 @@
 //   Die Normale folgt dem Büschel, ein kleiner Anteil dem ganzen Baum. Astgabeln enden in den unteren Büscheln.
 // - Farben je Ecke: Verlauf der Palette von unten nach oben (PAL.crown, Farbton im Fenster 135 bis 142° des Stil-Tests),
 //   Oberseiten wärmer und heller, Unterseiten der Etagen und die Gabeln deutlich dunkler und kühler.
-// - Busch: fünf runde, gestufte Polster, ihr Rand im Boden, starkes Boden-AO, kleine weiße Blüten auf der Oberfläche.
+// - Busch: fünf runde, gestufte Polster, ihr Rand im Boden, starkes Boden-AO, fünf weiße Blüten auf der Oberfläche.
 // - Fichte: fünf Quirle aus fünf bis sieben hängenden, gezackten Lappen, unregelmäßig verdreht und geneigt.
 // - Drei Formen je Pflanze (nah, mittel, fern; kit/shapes.js formen). Weniger Ringe und Spitzen in der Ferne.
+// - Blätter, Nadeln und Furchen der Rinde kommen aus der Struktur (world/oberflaeche.js). Welche davon, sagt die Weichheit
+//   jeder Ecke (curve.js): 1 Laub, NADEL Fichte, RINDE Stamm.
 // Alles bleibt in der Hüllkugel der Pflanzen vor B4 (tools/baeume-test.mjs hält sie fest).
 import * as THREE from 'three';
 import { PAL } from './palette.js';
 import { rod, tube, fuse, formen, tone, paint } from './shapes.js';
 import { stil } from './stil.js';
 import { mulberry32, ohneWurf } from '../../util.js';
-import { formWert, istWeich, weichheit } from '../../curve.js';
+import { formWert, istWeich, weichheit, NADEL, RINDE } from '../../curve.js';
 
 const FOOT = 0.3;
 const _a = new THREE.Color();
@@ -43,8 +45,8 @@ function kugel(geo, c, R, k = 1) {
 function stamm(top, r0, r1, { seg = 6, steps = 4, schwung = [0.12, 0.08], anlauf = 1.6 } = {}) {
   const pts = [0, 0.35, 0.7, 1].map((t) => [schwung[0] * t * t, -FOOT + (top + FOOT) * t, schwung[1] * t * t]);
   return [
-    tube(pts, r0, { r1, seg, steps, col: TRUNK, ao: 0.1, y0: -FOOT, y1: top }),
-    rod(r0 * anlauf, r0, 0.5, { at: [0, -0.2, 0], seg, col: TRUNK[0], ao: 0.1 }),
+    tube(pts, r0, { r1, seg, steps, col: TRUNK, ao: 0.1, y0: -FOOT, y1: top, weich: RINDE }),
+    rod(r0 * anlauf, r0, 0.5, { at: [0, -0.2, 0], seg, col: TRUNK[0], ao: 0.1, weich: RINDE }),
   ];
 }
 
@@ -177,7 +179,7 @@ function laub(g, { col, y0, y1, c, R, kugelK = 0.6, kugelU = 0.45, hell = 1.1, d
 const gabel = (from, e, r) => {
   // Ende im Polster: 72 % des Wegs zur Mitte (innerhalb des tiefen Rings), über der Unterseite
   const to = [from[0] + (e.c[0] - from[0]) * 0.72, e.c[1] - e.u * 0.3, from[2] + (e.c[2] - from[2]) * 0.72];
-  return tube([from, to], r, { r1: r * 0.5, seg: 4, steps: 1, col: TRUNK, ao: 0 });
+  return tube([from, to], r, { r1: r * 0.5, seg: 4, steps: 1, col: TRUNK, ao: 0, weich: RINDE });
 };
 
 // --- Laubbaum -------------------------------------------------------------------------------------
@@ -343,7 +345,7 @@ function coniferKrone({ jitter, lappen = null, seed = 23, fern = false, spitze =
     const { g } = quirl(qq, i, { rnd, jitter, fern, spitze });
     // Verlauf je Quirl (unten dunkler), dazu über den ganzen Baum (untere Quirle dunkler)
     const k = 0.9 + 0.1 * (i / (QUIRLE.length - 1));
-    const p = paint(g, CONIFER_COL, { ao: 0.2, under: 0.24, y0: q[0] - 0.4, y1: q[0] + q[1], weich: lappen ? 0.94 : true });
+    const p = paint(g, CONIFER_COL, { ao: 0.2, under: 0.24, y0: q[0] - 0.4, y1: q[0] + q[1], weich: lappen ? 0.94 : NADEL });
     const c = p.attributes.color;
     for (let v = 0; v < c.count; v++) c.setXYZ(v, c.getX(v) * k, c.getY(v) * k, c.getZ(v) * k);
     return kugel(p, FM, FR, 0.35);
@@ -360,7 +362,7 @@ const coniferMitte = () => fuse(rod(0.3, 0.2, 2.5, { at: [0, -FOOT, 0], seg: 3, 
 // --- Busch ----------------------------------------------------------------------------------------
 // fünf runde Polster, deren Rand ganz knapp unter dem Boden liegt (ohne Unterseite; 3 × 1,8 m, 1,45 m hoch wie bisher):
 // ein hohes in der Mitte, vier niedrigere rundum, jedes am Fuß dunkler, damit es sich vom Nachbarn absetzt; kleine
-// weiße Blüten (flache Oktaeder) liegen auf der Oberfläche, leicht erhaben
+// weiße Blüten mit gelber Mitte liegen flach auf dem Laub
 const BUSH_COL = [tone(PAL.crown[2], 0.95), tone(PAL.crown[3], 1.12)];
 const BLUETE = 0xf2eee0;
 const POLSTER = [
@@ -392,23 +394,42 @@ function hoehe(g, x, z) {
   }
   return best;
 }
-// Blüten [Etage, Winkel, Anteil des Radius], dorthin gelegt, wo die Etage oben liegt (über ihren Nachbarn)
-const BLUETEN = [[0, 0.9, 0.5], [0, 3.9, 0.45], [1, 2.8, 0.5], [2, 0.2, 0.5], [3, 1.4, 0.35], [4, 1.9, 0.4]];
+// Blüten [Etage, Winkel, Anteil des Radius], dorthin gelegt, wo die Etage über ihren Nachbarn liegt und die Fläche groß
+// genug für eine Blüte ist (auf einer Kante schwebte die Hälfte von ihr)
+const BLUETEN = [[0, 1, 0.65], [0, 3.3, 0.35], [1, 2.6, 0.65], [2, 0.2, 0.6], [3, 1.6, 0.2]];
 function blueten(polster) {
+  const oben = (x, z) => Math.max(...polster.map((g) => hoehe(g, x, z)));
   return BLUETEN.map(([e, a, f]) => {
     const p = POLSTER[e];
     const x = p.c[0] + Math.cos(a) * p.r[0] * f;
     const z = p.c[2] + Math.sin(a) * p.r[1] * f;
-    const y = Math.max(...polster.map((g) => hoehe(g, x, z)));
-    // flache Kuppel aus sechs Ecken im Kreis (Rand knapp in der Oberfläche) und einer erhabenen Mitte: runder Umriss
-    // ohne Spitzen an der Außenkante (B5; das Oktaeder davor stand an vier Ecken spitz über), sieben geteilte Ecken
-    const pos = [x, y + 0.06, z];
-    for (let k = 0; k < 6; k++) pos.push(x + Math.cos((k * Math.PI) / 3 + a) * 0.1, y - 0.01, z + Math.sin((k * Math.PI) / 3 + a) * 0.1);
+    // fünf Blätter um eine gelbe Mitte, flach auf dem Laub: Waagerecht liegend sahen sie von der Seite aus wie Papierhüte
+    const n = new THREE.Vector3(oben(x - 0.08, z) - oben(x + 0.08, z), 0.16, oben(x, z - 0.08) - oben(x, z + 0.08)).normalize();
+    const u = new THREE.Vector3(1, 0, 0).cross(n).normalize();
+    const v = new THREE.Vector3().crossVectors(n, u);
+    const mitte = new THREE.Vector3(x, oben(x, z), z);
+    const pos = [];
+    const nrm = [];
+    const ecke = (r, w, h) => {
+      _v.copy(mitte).addScaledVector(u, r * Math.cos(w)).addScaledVector(v, r * Math.sin(w)).addScaledVector(n, h);
+      pos.push(_v.x, _v.y, _v.z);
+      nrm.push(n.x, n.y, n.z);
+    };
+    ecke(0, 0, 0.045);
+    for (let k = 0; k < 10; k++) ecke(k % 2 ? 0.085 : 0.122, a + (k * Math.PI) / 5, k % 2 ? 0.015 : 0.03);
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    g.setIndex([0, 2, 1, 0, 3, 2, 0, 4, 3, 0, 5, 4, 0, 6, 5, 0, 1, 6]);
-    g.computeVertexNormals();
-    return paint(g, BLUETE, { ao: 0, weich: true });
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
+    g.setIndex(Array.from({ length: 10 }, (_, k) => [0, 1 + k, 1 + ((k + 1) % 10)]).flat());
+    const q = paint(g, BLUETE, { ao: 0, weich: true });
+    const c = q.attributes.color;
+    const mal = (i, rr, gg, bb) => c.setXYZ(i, rr * c.getX(i), gg * c.getY(i), bb * c.getZ(i));
+    for (let k = 0; k < 10; k++) {
+      // (in jedem Dreieck liegt die erste Ecke in der Mitte; zwischen zwei Blättern ist es dunkler)
+      mal(3 * k, 1, 0.72, 0.12);
+      mal(3 * k + 1 + ((k + 1) % 2), 0.7, 0.62, 0.62);
+    }
+    return q;
   });
 }
 function bushNah() {
@@ -422,7 +443,7 @@ const bushMitte = () => fuse(laub(fuseRoh(buschPolster({ fern: true, schulter2: 
 // --- Bäume der Orte (Paket B5) ----------------------------------------------------------------------
 // Ortsbäume verwenden die gleichen Büschel wie der Wald. Jede Art behält ihre eigene Silhouette.
 // liste: [[x, y, z, Radius, Höhenfaktor], …]. Beim Wechsel zur Ferne entfällt der kleine Seitenwuchs.
-export function polsterKrone(liste, col, { grob = false, seed = 1 } = {}) {
+export function polsterKrone(liste, col, { grob = false, seed = 1, nadel = false } = {}) {
   return ohneWurf(() => {
     const pads = [];
     let y0 = Infinity;
@@ -449,7 +470,11 @@ export function polsterKrone(liste, col, { grob = false, seed = 1 } = {}) {
     });
     const c = [cx / w, (y0 + y1) / 2, cz / w];
     const R = [rmax, Math.max(0.5, (y1 - y0) / 2), rmax];
-    return laub(fuseRoh(pads), { col: [tone(col, 1.12), tone(col, 1.52)], y0, y1, c, R, ...BLATT });
+    // Unten und oben so hell wie die Bäume der Landschaft (DECID_COL, CONIFER_COL). Mit dem 1,5-Fachen war Laub oben creme.
+    const [unten, oben] = nadel ? [1.2, 1.55] : [0.9, 1.12];
+    const g = laub(fuseRoh(pads), { col: [tone(col, unten), tone(col, oben)], y0, y1, c, R, ...BLATT });
+    if (nadel) g.userData.form = NADEL; // (Part.geometrie schreibt damit cwForm)
+    return g;
   });
 }
 
@@ -469,6 +494,7 @@ export function fichteKrone(r, h, { grob = false } = {}) {
       _n.set(N.getX(i) / sx, N.getY(i) / sy, N.getZ(i) / sx).normalize();
       N.setXYZ(i, _n.x, _n.y, _n.z);
     }
+    g.userData.form = NADEL;
     return g;
   });
 }
@@ -499,8 +525,8 @@ const ANGLEICH = {
     fern: { s: 0.88, sy: 1.03, t: 0.089, zyl: 0.627, w: 0.262, k: [1.244, 1.141, 1.107] },
   },
   bush: {
-    mitte: { s: 1.075, t: 0.401, zyl: 0.2, w: 0.975, k: [1.229, 1.151, 1.322] },
-    fern: { s: 1.175, sy: 1.235, t: 0.01, zyl: -0.01, w: 0, k: [1.565, 1.43, 1.615] },
+    mitte: { s: 1.075, t: 0.401, zyl: 0.2, w: 0.975, k: [1.215, 1.133, 1.23] },
+    fern: { s: 1.175, sy: 1.235, t: 0.01, zyl: -0.01, w: 0, k: [1.535, 1.396, 1.478] },
   },
 };
 /** Geometrie g (an Ort und Stelle) nach a = { s, sy, t, k } angleichen; c: Kronenmitte. */

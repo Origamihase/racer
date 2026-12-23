@@ -30,14 +30,14 @@ const vec = (n) => (...teile) => {
 };
 const dot = (a, b) => (typeof a === 'number' ? a * b : a.reduce((s, x, i) => s + x * b[i], 0));
 const laenge = (a) => Math.sqrt(dot(a, a));
-/** Matrix (Feld von Spalten) mal Vektor oder Matrix. */
+/** Matrix (Feld von Spalten) mal Vektor oder Matrix. (Vektor mal Matrix: jede Spalte mit ihm.) */
 const matMal = (m, b) => (Array.isArray(b[0]) ? b.map((s) => matMal(m, s)) : m[0].map((_, j) => m.reduce((s, spalte, i) => s + spalte[j] * b[i], 0)));
 const mal = paar((a, b) => a * b);
 /** mat3(m) schneidet eine größere Matrix zu, mat3(a, b, c) nimmt Spalten. */
 const mat = (n) => (...teile) => (teile.length === 1 ? teile[0].slice(0, n).map((s) => s.slice(0, n)) : teile);
 export const GLSL = {
-  add: paar((a, b) => a + b), sub: paar((a, b) => a - b), mul: (a, b) => (Array.isArray(a) && Array.isArray(a[0]) ? matMal(a, b) : mal(a, b)), div: paar((a, b) => a / b),
-  neg: jede((a) => -a), abs: jede(Math.abs), floor: jede(Math.floor), fract: jede((a) => a - Math.floor(a)), exp: jede(Math.exp), exp2: jede((a) => 2 ** a),
+  add: paar((a, b) => a + b), sub: paar((a, b) => a - b), mul: (a, b) => (Array.isArray(a) && Array.isArray(a[0]) ? matMal(a, b) : Array.isArray(b) && Array.isArray(b[0]) ? b.map((s) => dot(a, s)) : mal(a, b)), div: paar((a, b) => a / b),
+  neg: jede((a) => -a), abs: jede(Math.abs), floor: jede(Math.floor), fract: jede((a) => a - Math.floor(a)), exp: jede(Math.exp), exp2: jede((a) => 2 ** a), log2: jede(Math.log2),
   sqrt: jede(Math.sqrt), inversesqrt: jede((a) => 1 / Math.sqrt(a)), sin: jede(Math.sin), cos: jede(Math.cos), sign: jede(Math.sign),
   atan: (y, x = 1) => Math.atan2(y, x),
   min: paar(Math.min), max: paar(Math.max), pow: paar(Math.pow), mod: paar((a, b) => a - b * Math.floor(a / b)), step: paar((k, x) => (x < k ? 0 : 1)),
@@ -47,7 +47,7 @@ export const GLSL = {
   reflect: (i, n) => { const d = 2 * dot(n, i); return i.map((x, k) => x - d * n[k]); },
   cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
   vec2: vec(2), vec3: vec(3), vec4: vec(4), mat3: mat(3), mat4: mat(4), float: Number, int: Math.trunc,
-  textureLod: (bild, uv, stufe) => bild(uv, stufe), texture2D: (bild, uv) => bild(uv),
+  textureLod: (bild, uv, stufe) => bild(uv, stufe), texture2D: (bild, uv, stufe = 0) => bild(uv, stufe),
   setze: (a, i, x) => a.map((alt, k) => (k === i ? x : alt)), // (p.y = …: ein neues Feld, denn vec3 a = b ist in GLSL eine Kopie)
 };
 const SWIZZLE = { x: 0, y: 1, z: 2, w: 3, r: 0, g: 1, b: 2, a: 3, s: 0, t: 1, p: 2, q: 3 };

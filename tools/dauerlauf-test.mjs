@@ -40,6 +40,7 @@ const DARF_WACHSEN = [
   [/^routelog\./, 'Logbuch der Route für die Karte des Abspanns (routelog.js dünnt selbst aus)'],
   [/^(supporters|thanks|donors|bidders|gifters|vips|raids)\b/, 'Namen für „Danke an“ im Abspann: je Zuschauer ein Eintrag'],
   [/^stamm\./, 'Stammzuschauer und ihr Gedächtnis: begrenzt durch die Zahl der Namen'],
+  [/^schrieb$/, 'wer in diesem Stream schon etwas geschrieben hat (stream.js neuerName, R70-A4): je Zuschauer ein Name, etwa 2500 je Stunde'],
   [/^(visited|trip\.visited)\b/, 'besuchte Orte dieses Streams'],
   [/^bill\b|^damageLog\b|^fines\b/, 'Posten der Abrechnung: je Schaden oder Bußgeld einer'],
   [/^album\b/, 'BrunnenTV-Album: je Folge ein Eintrag (ALBUM_MAX)'],

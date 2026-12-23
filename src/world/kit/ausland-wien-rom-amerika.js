@@ -7,6 +7,7 @@ import { bewalde, gelaende, linien, rausch } from './berge.js';
 import { arch } from './town.js';
 import { ballTree } from './parts.js';
 import { TAU, ss, querschnitt } from './wahrzeichen-formen.js';
+import { NADEL } from '../../curve.js';
 
 /** Meldet die Stücke dieses Teils an (T: Werkzeuge und Helfer), gibt die Helfer zurück, die spätere Teile brauchen. */
 export function registerWienRomAmerika(T) {
@@ -547,12 +548,12 @@ export function registerWienRomAmerika(T) {
       const n = near ? 8 : 5;
       for (let i = 0; i < n; i++) {
         const a = (i / n) * TAU + 0.3;
-        b.xf([lean, h, 0], [0, a, 0], 1, () => b.xf([0, 0, 0], [-0.35 - (i % 2) * 0.25, 0, 0], 1, () => {
+        b.xf([lean, h, 0], [0, a, 0], 1, () => b.xf([0, 0, 0], [-0.35 - (i % 2) * 0.25, 0, 0], 1, () => b.organisch(() => {
           F.quad([-0.05, 0, 0], [0.05, 0, 0], [0.55, -0.35, 2.0], [-0.55, -0.35, 2.0], 0x5f9a4a, { flat: false });
           F.quad([-0.55, -0.35, 2.0], [0.55, -0.35, 2.0], [0.05, 0, 0], [-0.05, 0, 0], 0x4f8a3e);
           F.quad([-0.55, -0.35, 2.0], [0.55, -0.35, 2.0], [0.12, -1.2, 3.4], [-0.12, -1.2, 3.4], 0x5f9a4a);
           F.quad([0.12, -1.2, 3.4], [0.55, -0.35, 2.0], [-0.55, -0.35, 2.0], [-0.12, -1.2, 3.4], 0x4f8a3e);
-        }));
+        }, NADEL)));
       }
       if (near) for (let i = 0; i < 3; i++) F.ball(lean + Math.cos(i * 2.1) * 0.3, h - 0.35, Math.sin(i * 2.1) * 0.3, 0.2, 0x7a5a3a, { ws: 6, hs: 3 });
     });

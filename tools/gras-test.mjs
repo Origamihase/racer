@@ -79,7 +79,7 @@ let sicht; // bis hierher (m) ist ein Büschel mehr als ein Strich am Boden
   const weg = /float grasWeg = distance\( \( modelMatrix \* instanceMatrix \* vec4\( 0\.0, 0\.0, 0\.0, 1\.0 \) \)\.xz, cameraPosition\.xz \);\s*transformed \*= ([^;]+);/.exec(V);
   ok(weg, 'Der Shader misst nicht mehr, wie weit ein Büschel vom Auge steht');
   const da = rechner(`float k( float grasWeg ) { return ${weg ? weg[1] : '1.0'}; }`, 'k');
-  const kurve = Array.from({ length: 120 }, (_, i) => da({}, i));
+  const kurve = Array.from({ length: 120 }, (_, i) => da({ uGrasWeg: shader.uniforms.uGrasWeg.value.toArray() }, i));
   ok(kurve.every((v, i) => (i <= NAH ? v === 1 : i >= FERN ? v === 0 : v <= kurve[i - 1])), `Büschel schrumpfen nicht glatt von ${NAH} bis ${FERN} m auf nichts (${kurve.filter((_, i) => i % 20 === 0).map((v) => v.toFixed(2)).join(' ')})`);
 
   sicht = kurve.findIndex((v) => v < 0.03);
