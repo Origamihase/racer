@@ -229,6 +229,11 @@ body { font-family: var(--font); color: var(--text); user-select: none; -webkit-
    sonst bricht schon OMIs Gruß dreizeilig um und reicht in die freie Sicht (Code-Audit 11, W3; R6-L2: in 481 × 854 mit
    Tastatur fünf Zeilen hoch) */
 @media (max-width: 480px), (max-width: 900px) and (orientation: portrait) { .bottom-strip { max-width: min(820px, calc(100vw - 2 * 28px)); } }
+/* Im schmalen Querformat ohne Facecam kann ein langer Untertitel nach links ausweichen. Sonst ragt
+   die fünfte Zeile bei 562 × 561 um 14 px in die freie Sicht. Rechts bleibt Platz für das Blitzerfoto. */
+@media (min-height: 561px) and (orientation: landscape) and (pointer: fine) {
+  .hud-narrow .bottom-strip:not(.tv):has(> .sub-bar.enger) { left: 28px; right: 208px; max-width: calc(100vw - 236px); }
+}
 @media (min-width: 1240px) and (min-height: 561px) {
   .hud:has(.rahmen:not(.corner-only) .strip-left, .stamp-frame) .bottom-strip { max-width: min(820px, calc(100vw - 2 * (min(22vw, 50vh, 440px) + 7.5vh + 38px))); }
 }
