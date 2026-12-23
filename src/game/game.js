@@ -304,6 +304,7 @@ export class Game {
     this.tvLastBesonderes = null;
     this.tvSeen = [];
     this.tvChatSeen = [];
+    this.megafonSeen = []; // die Wünsche fürs Megafon, die der Chat zuletzt gekauft hat (ereignisse.js liveAktion)
     // das Autoradio: Jede Fahrt beginnt mit ihm aus (main.js startRun), und wann der Chat zuletzt darauf reagiert hat
     // (onRadio, Spielzeit). (Audit 8, Befund S2, 16.12.2026: radioT überlebte Game.start, der Chat schwieg im nächsten
     // Stream so lange zu jedem Senderwechsel, wie der vorige gedauert hatte)

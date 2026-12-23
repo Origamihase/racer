@@ -1612,13 +1612,14 @@ export class ZielPart {
 
   /**
    * Ein Satz aus list, der zuletzt nicht kam (seen: die letzten zwölf Sätze, Standard tvSeen – Grüße und OMI-Sätze der
-   * Folgen; der Chat der Folgen hat tvChatSeen); kommt jeder schon vor, der am längsten nicht gesagte. R: der Zufall
-   * der Folge.
+   * Folgen; der Chat der Folgen hat tvChatSeen, das Megafon des Chats megafonSeen); kommt jeder schon vor, der am
+   * längsten nicht gesagte (gezählt ab seinem letzten Mal: Ein Satz steht öfter darin, und ab dem ersten Mal gezählt
+   * kam bei kleinen Vorräten immer derselbe, Code-Audit 11 R65-A5). R: der Zufall der Folge.
    */
   tvFresh(list, R, seen = (this.tvSeen ??= [])) {
     const fresh = list.filter((l) => !seen.includes(l));
     const from = fresh.length ? fresh : list;
-    const text = fresh.length ? from[Math.floor(R() * from.length)] : list.reduce((a, b) => (seen.indexOf(b) < seen.indexOf(a) ? b : a));
+    const text = fresh.length ? from[Math.floor(R() * from.length)] : list.reduce((a, b) => (seen.lastIndexOf(b) < seen.lastIndexOf(a) ? b : a));
     seen.push(text);
     if (seen.length > 12) seen.shift();
     return text;
