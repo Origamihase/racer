@@ -295,6 +295,9 @@ const zubringer = (t) => t.cur.sections.find((c) => c.kind === 'zub' && c.transi
     const nv = g.navi;
     nv.opening = false;
     nv.overbid(S.trip.s, 'Prüfstand', 10, nv.targets[name(nach)]);
+    // (kein Funkloch: Ist das Bild weg, dreht kein Rad, memes.js radFrei – auch nicht in den Gegenproben (2) und (6).
+    // Rüttel-Probe, 23.12.2026: Bremerhaven → Helgoland mit der Verschiebung 320 und 335, 2 von 56 Läufen)
+    g.T.funkloch = Infinity;
     const W = `${von} → ${nach}`;
     // bis auf den Zubringer zum Terminal (die Sperre steht fest, wohin das Ziel auch wechselte), das Ziel bleibt
     let k = 0;
