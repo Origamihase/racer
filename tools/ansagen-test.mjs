@@ -338,13 +338,15 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
     ok(!!r, `Glücksrad (Keim ${seed}): Das Rad beginnt nicht`);
     if (!r) continue;
     const spender = r.name;
+    // (der Chat heißt immer wieder gleich: Spendet zufällig der Bieter selbst fürs Rad, unterscheidet hier nichts die zwei)
+    if (spender === wer) continue;
     const vorher = ansagen().length;
     radLaeuftAus(game);
     m.updateRad();
     m.live = false;
     game.T.bid = 999;
     const ziel = nv.target;
-    ok(ziel === r.win && spender !== wer, `Glücksrad (Keim ${seed}): Das Rad setzte ${ziel && ziel.name} statt ${r.win.name} (Spender ${spender}, Bieter ${wer})`);
+    ok(ziel === r.win, `Glücksrad (Keim ${seed}): Das Rad setzte ${ziel && ziel.name} statt ${r.win.name} (Spender ${spender}, Bieter ${wer})`);
     // Navi-Zeile und Mittelbildschirm: der letzte echte Bieter mit seinem Betrag
     ok(nv.bidder === wer && nv.gebotText === betrag && nv.screen().bidder === wer && nv.screen().bid === betrag, `Glücksrad (Keim ${seed}): Navi nennt nach dem Rad „Gebot ${nv.gebotText} von ${nv.bidder}“ (Mittelbildschirm ${nv.screen().bidder}), zuletzt geboten hatte ${wer} ${betrag}`);
     sim.step(6);
