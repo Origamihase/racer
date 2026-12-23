@@ -624,7 +624,7 @@ function fakeGame(secs, { gate = true } = {}) {
     ok(g.gags.mitleid.n === 1 && g.toasts.length === 1, `Mitleidskauf, als wieder Geld da war: ${g.gags.mitleid.n}`);
   }
   // Der Weihnachtsmarkt (kit/weihnachtsmarkt-plan.js plan.markt): Steht der Wagen neben dem Platz, kauft er nichts nebenbei,
-  // auch wenn ein Laden nahe ist – dort steigt er in der Parkbucht aus und kauft in einer Szene ein (game/marktkauf.js,
+  // auch wenn ein Laden nahe ist – dort steigt er in der Parklücke aus und kauft in einer Szene ein (game/marktkauf.js,
   // tools/marktkauf-test.mjs). Davor und dahinter und außerhalb der Zeit (ohne plan.markt) kauft er wie immer beim Laden
   for (const [u, soll, wann = 'zur Marktzeit'] of [[191, null], [207, null], [239, null], [188, 'in der Bäckerei'], [242, 'in der Bäckerei'], [207, 'in der Bäckerei', 'im Sommer']]) {
     const { g, town } = mk();

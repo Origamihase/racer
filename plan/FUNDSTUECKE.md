@@ -122,7 +122,7 @@ Hat Mini Adam nach einer Folge BrunnenTV sein Paket aus der Packstation geholt, 
 
 ## Mitleidskäufe (67)
 
-Hält Mini Adam in einem Ort vor einem kleinen Laden, kauft er dort etwas. Danach sagt jemand etwas zu genau diesem Kauf. „An der Hütte“ heißt: auf dem Weihnachtsmarkt, vom 1. November bis zum 6. Januar. Dort hält der Wagen in der Parkbucht, und der Kauf ist eine kleine Szene. Was dabei gesprochen wird, steht am Ende der Geschichte; auch diese Sätze sind wirklich so gefallen (Fundstellen in `src/data-weihnachtsmarkt.js`). Gibt es etwas von Adams eigenem Besuch auf diesem Markt, kauft Mini Adam dort genau das, auf den anderen Märkten irgendetwas davon. Nur die Schneekugel in Nürnberg und die Rettich-Mandeln in Essen hat Adam bloß bewundert, und der Waffel-Crêpe aus Kiel ist der Titel des Streams von dort.
+Hält Mini Adam in einem Ort vor einem kleinen Laden, kauft er dort etwas. Danach sagt jemand etwas zu genau diesem Kauf. „An der Hütte“ heißt: auf dem Weihnachtsmarkt, vom 1. November bis zum 6. Januar. Dort hält der Wagen in der Parklücke, und der Kauf ist eine kleine Szene. Was dabei gesprochen wird, steht am Ende der Geschichte; auch diese Sätze sind wirklich so gefallen (Fundstellen in `src/data-weihnachtsmarkt.js`). Gibt es etwas von Adams eigenem Besuch auf diesem Markt, kauft Mini Adam dort genau das, auf den anderen Märkten irgendetwas davon. Nur die Schneekugel in Nürnberg und die Rettich-Mandeln in Essen hat Adam bloß bewundert, und der Waffel-Crêpe aus Kiel ist der Titel des Streams von dort.
 
 | Im Spiel | Im Chat dazu | Geschichte | Quelle |
 | --- | --- | --- | --- |
