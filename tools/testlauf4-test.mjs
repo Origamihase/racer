@@ -14,7 +14,7 @@
 //    nah wie fern; es leuchtet nur der fahrende Verkehr.
 // 6. „Finger beim Winken ausstrecken“: Die winkende Hand ist offen – Handteller, vier gespreizte Finger und der Daumen
 //    (Figur in Außenansicht und Facecam: adamSculpt.js armOpenL/R; Ich-Perspektive: hands.js openHandGeometry); sie
-//    ersetzt den Fäustling nur beim Winken, beim Jubeln, mit Megafon oder Flasche bleibt die Faust. Geprüft an den
+//    ersetzt den Fäustling nur beim Winken, für die Flasche gibt es einen eigenen Griff (prost-test). Geprüft an den
 //    Netzen (Finger mit Lücken dazwischen, wo der Fäustling keine hat) und an der Umschaltung (miniAdam.js, cockpit.js).
 // 5. Intro: „Wenn Mini Adam im Intro winkt, soll er ‚Partypeople‘ sagen (nicht ‚Hallo Partypeople‘)“ und (laden2, 21.11.
 //    18:45 UTC) „Es sollte zuerst ‚Wir sind live‘ und danach ‚Partypeople‘ kommen“: Das Sprachstudio meldet den Stream,
@@ -63,6 +63,8 @@ import { places } from '../src/map/graph.js';
 import { readFileSync } from 'node:fs';
 import { REPARATUR, CHAT, PARTYPEOPLE } from '../src/data.js';
 import { SCENE } from '../src/world/xxl/charge.js';
+import { node as domNode } from './lib/fakedom.mjs';
+import { buildMiniAdam } from '../src/models/miniAdam.js';
 import { buildAdamGeometry } from '../src/models/adamSculpt.js';
 import { openHandGeometry, mittenGeometry } from '../src/cockpit/hands.js';
 import { LAMPE_AUS, TEIL, paletteLesen, standMaterial } from '../src/models/fernform.js';
@@ -723,9 +725,20 @@ console.log('6. Finger beim Winken:');
     res.push(`Ich-Perspektive ${s < 0 ? 'links' : 'rechts'}: ${f.n} Finger (Fäustling ${m.n})`);
     ok(f.n === 4 && f.w > 0.06, `Ich-Perspektive ${s}: ${f.n} Finger auf ${f.w.toFixed(3)} m`);
   }
-  // umgeschaltet wird nur beim Winken: Jubeln (die Faust wippt), Megafon und Flasche behalten den Fäustling
-  const mini = readFileSync(new URL('../src/models/miniAdam.js', import.meta.url), 'utf8');
-  ok(/const open = waving && !mega && !gest\.bottle && gest\.wave > 0\.3 && gest\.cheer < 0\.15;\s*const geo = open \? \(side < 0 \? G\.armOpenL : G\.armOpenR\) : side < 0 \? G\.armL : G\.armR;\s*if \(arm\.userData\.skin\.geometry !== geo\) arm\.userData\.skin\.geometry = geo;/.test(mini), 'miniAdam.js: die Hand wird beim Winken nicht offen');
+  // Welche Hand zeigt die Figur wirklich? Im Stehen winkt sie mit der anderen Hand als am Steuer.
+  const doc = globalThis.document;
+  globalThis.document = { createElement: domNode };
+  const adam = buildMiniAdam();
+  globalThis.document = doc;
+  for (const [t, pose, hand, faust, offen] of [[1, 'drive', adam.armR, G.armR, G.armOpenR], [6, 'stand', adam.armL, G.armL, G.armOpenL]]) {
+    adam.setPose(pose);
+    adam.animate(t, {});
+    adam.gesture('wave');
+    adam.animate(t + 1, {});
+    ok(hand.userData.skin.geometry === offen, `${pose}: die Hand wird beim Winken nicht offen`);
+    adam.animate(t + 3, {});
+    ok(hand.userData.skin.geometry === faust, `${pose}: nach dem Winken bleibt die Hand offen`);
+  }
   const cock = readFileSync(new URL('../src/cockpit/cockpit.js', import.meta.url), 'utf8');
   ok(/const open = up > 0\.3 && kc < 0\.2 && !g\.bottle && !\(g\.megafon > 0\);/.test(cock) && /if \(G\.mitten && hand\.geometry !== G\.mitten\) hand\.geometry = G\.mitten;/.test(cock), 'cockpit.js: die Hand der Ich-Perspektive wird beim Winken nicht offen');
   console.log('  ' + res.join(' · '));

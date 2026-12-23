@@ -8,6 +8,8 @@
 //    Halbkugel (Dach, Frontscheibe, Seitenfenster).
 // 2. Auch die Hand selbst (der gehäutete Arm) bleibt darunter.
 // 3. Die Flasche steckt nicht im Kopf und nicht im Körper.
+// 4. Beim Zuprosten bleibt der Arm gebeugt, die Flasche sitzt aufrecht im Griff. Auf dem Weg zurück
+//    springt der Ellbogen nicht und die Hand erreicht wieder das Lenkrad.
 // Gegenprobe: Mit der alten Haltung (Faust bei CHEER_POS, Flasche senkrecht) und dem Dach 10 cm tiefer findet derselbe
 // Prüfstand Punkte über dem Dach – er würde den Fehler also sehen. (Bis zum Umbau der Außenhaut am 23.12.2026 stach sie
 // auch ohne das durch, seitdem hat Mini Adam mehr Platz über dem Kopf.)
@@ -15,8 +17,12 @@ import * as THREE from 'three';
 import { installDom } from './lib/fakedom.mjs';
 
 installDom();
+const { bananaLabel } = await import('../src/cockpit/cabinTextures.js');
+const { STOP_KEYS } = await import('../src/scenes/stop.js');
+const { STOP } = await import('../src/world/xxl/charge.js');
+const { EYE_C, EYE_R, HEAD_C } = await import('../src/models/adamSculpt.js');
 const { buildTesla } = await import('../src/models/tesla.js');
-const { BOTTLE_POS, BOTTLE_TILT } = await import('../src/models/miniAdam.js');
+const { BOTTLE_POS } = await import('../src/models/miniAdam.js');
 const { GESTURES } = await import('../src/models/adamMimic.js');
 
 const LUFT = 0.04; // Meter Abstand der Flasche zum Glas
@@ -70,6 +76,7 @@ adam.root.traverse((o) => {
   if (o.isMesh) teil[o.name] = o;
 });
 
+const faust = teil.armR.geometry;
 const rc = new THREE.Raycaster();
 const OBEN = new THREE.Vector3(0, 1, 0);
 // Richtungen der oberen Halbkugel (goldener Winkel)
@@ -153,8 +160,88 @@ for (const t0 of [10, 31.3, 77.7]) {
   console.log(`  Start ${t0}: ${r.bilder} Bilder` + (r.luft < 9 ? `, kleinster Abstand zum Glas ${(r.luft * 100).toFixed(1)} cm` : ''));
 }
 
+// Ellbogenwinkel aus den Gelenkpunkten, unabhängig von der Drehung des Stoffes.
+// Auch die Übergänge vor und nach dem sichtbaren Teil der Geste mit 30 Bildern/s abtasten.
+const arm = adam.armR;
+const { elbow, hand } = arm.userData;
+for (const t0 of [100, 131.3, 177.7]) {
+  adam.animate(t0, {});
+  tesla.root.updateMatrixWorld(true);
+  const amRad = hand.getWorldPosition(new THREE.Vector3());
+  adam.raiseBottle();
+  const b = flasche();
+  let oben = 0, gestreckt = 180, gekippt = 0, sprung = 0;
+  const vorher = arm.quaternion.clone();
+  for (let i = 0; i <= Math.ceil((GESTURES.cheer + 0.2) * 30); i++) {
+    adam.animate(t0 + i / 30, {});
+    tesla.root.updateMatrixWorld(true);
+    sprung = Math.max(sprung, THREE.MathUtils.radToDeg(arm.quaternion.angleTo(vorher)));
+    vorher.copy(arm.quaternion);
+    if (!b.visible || adam.gestures.cheer < 0.99) continue;
+    oben++;
+    const e = elbow.getWorldPosition(new THREE.Vector3());
+    const oberarm = arm.getWorldPosition(new THREE.Vector3()).sub(e);
+    const unterarm = hand.getWorldPosition(new THREE.Vector3()).sub(e);
+    gestreckt = Math.min(gestreckt, 180 - THREE.MathUtils.radToDeg(oberarm.angleTo(unterarm)));
+    gekippt = Math.max(gekippt, THREE.MathUtils.radToDeg(v.copy(OBEN).transformDirection(b.matrixWorld).angleTo(OBEN)));
+  }
+  ok(oben >= 20, `Start ${t0}: Nur ${oben} Bilder mit erhobener Flasche`);
+  ok(gestreckt > 45, `Start ${t0}: Der Ellbogen ist nur ${gestreckt.toFixed(1)}° gebeugt`);
+  ok(gekippt < 30, `Start ${t0}: Die Flasche kippt um ${gekippt.toFixed(1)}°`);
+  ok(sprung < 20, `Start ${t0}: Der Oberarm springt um ${sprung.toFixed(1)}° in einem Bild`);
+  ok(!b.visible && teil.armR.geometry === faust && hand.getWorldPosition(v).distanceTo(amRad) < 0.005, `Start ${t0}: Die Hand kehrt nicht leer ans Lenkrad zurück`);
+}
+
+// Blick durchs offene Fenster zu Beginn und am Ende der Nahaufnahme. Aus der alten Position
+// verdeckte der vordere Fensterrahmen ein Auge, obwohl die Flasche selbst Platz hatte.
+adam.animate(190, {});
+adam.raiseBottle();
+adam.animate(191, {});
+tesla.root.updateMatrixWorld(true);
+const rahmen = tesla.damageHooks.netze.slice(0, 2).map(beidseitig);
+const blick = STOP_KEYS.filter((k) => k.t >= STOP.juice - 0.2 && k.t < STOP.unplug);
+ok(blick.length >= 2 && flasche().visible, 'Keine Nahaufnahme mit erhobener Flasche');
+for (const { pos, t } of blick) {
+  const von = new THREE.Vector3(...pos);
+  for (const seite of [-1, 1]) {
+    const auge = new THREE.Vector3(seite * EYE_C[0], EYE_C[1], EYE_C[2] + EYE_R[2]).add(new THREE.Vector3(...HEAD_C));
+    teil.eyes.localToWorld(auge);
+    rc.set(von, v.subVectors(auge, von).normalize());
+    rc.far = auge.distanceTo(von);
+    ok(!rc.intersectObjects([...rahmen, flasche()]).length, `Bananensaft bei ${t} s: Fensterrahmen oder Flasche vor dem Auge (${seite})`);
+  }
+}
+
+// Punkte der wirklich gezeichneten Hand in Flaschenkoordinaten. Am Bauch (Radius 32 mm)
+// müssen auf einer Seite vier Finger anliegen und auf der Gegenseite der Daumen.
+const griff = teil.armR;
+const lokal = flasche().matrixWorld.clone().invert().multiply(griff.matrixWorld);
+const kontakt = [];
+let innen = 0;
+for (let i = 0; i < griff.geometry.attributes.position.count; i++) {
+  griff.getVertexPosition(i, v).applyMatrix4(lokal);
+  if (v.y < 0.012 || v.y > 0.1) continue;
+  const r = Math.hypot(v.x, v.z);
+  if (r < 0.028) innen++;
+  if (r <= 0.034 && Math.abs(v.x) > 0.029) kontakt.push(v.clone());
+}
+ok(!innen, `${innen} Punkte der Hand stecken tief in der Flasche`);
+ok(kontakt.some((p) => p.x < 0), 'Der Daumen fehlt auf der Gegenseite');
+for (const h of [0.017, 0.037, 0.059, 0.081]) {
+  ok(kontakt.some((p) => p.x > 0 && Math.abs(p.y - h) < 0.007), `Bei ${h * 1000} mm greift kein Finger um die Flasche`);
+}
+
+// Die Banane ist in der Mitte der Textur. Dort muss die Vorderseite des Etiketts liegen.
+const label = flasche().children.find((o) => o.material.map === bananaLabel());
+const vorne = flasche().localToWorld(new THREE.Vector3(0, 0.071, 0.2));
+rc.set(vorne, v.set(0, 0, -1).transformDirection(flasche().matrixWorld));
+rc.far = 0.2;
+const uv = label && rc.intersectObject(label)[0]?.uv;
+ok(uv && Math.abs(uv.x - 0.5) < 0.01 && Math.abs(uv.y - 0.5) < 0.01, 'Die Banane fehlt vorn auf der Flasche');
+
 // Gegenprobe: die alte Haltung (Faust wie beim Jubeln, Flasche senkrecht) sticht durch ein Dach, das 10 cm tiefer liegt
 const neu = BOTTLE_POS.clone();
+const drehung = flasche().rotation.clone();
 BOTTLE_POS.set(0.235, 0.84, 0.15);
 flasche().rotation.set(0, 0, Math.PI);
 for (const g of glas) g.matrixWorld.elements[13] -= 0.1;
@@ -163,7 +250,7 @@ ok(alt.ueber > 0, 'Gegenprobe: Mit der alten Haltung findet der Prüfstand keine
 console.log(`  Gegenprobe alte Haltung: ${alt.ueber} Punkte über dem Dach (erwartet > 0)`);
 BOTTLE_POS.copy(neu);
 for (const g of glas) g.matrixWorld.elements[13] += 0.1;
-flasche().rotation.set(0, 0, Math.PI + BOTTLE_TILT);
+flasche().rotation.copy(drehung);
 
 console.log(`${checks - fails}/${checks} Prüfungen bestanden`);
 if (fails) process.exit(1);

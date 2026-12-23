@@ -16,6 +16,8 @@ import { SYNC_CODE } from '../synccode.js';
 import { RAIDER } from '../grosse.js';
 import { PROFILES } from '../trip.js';
 
+const minuten = ([von, bis]) => rand(von, bis) * 60;
+
 // „5 Cent, wenn du …“: Nur bei einem Teil der Angebote (LAGE_SHARE) achtet der Chat auf die Lage, die übrigen kommen
 // aus dem großen Vorrat – sonst gäbe es fast nur Regen- und Brunnen-Angebote, denn eins von beiden ist fast immer.
 // Passt eins zur Lage, darf es kommen, sobald die Uhr weniger als so viele Sekunden zeigt: Ein Ziel, ein Brunnen
@@ -372,7 +374,7 @@ export class StreamPart {
   }
 
   /**
-   * Reise: die Leute des Streams (data.js CREW) – die Raids von König Knolli und Scarbex (grosse.js: im Wechsel) und
+   * Reise: die Leute des Streams (data.js CREW) – die Raids von König Knolli und Scarbex (grosse.js: je höchstens einmal) und
    * ihr Jubel danach, die Raids der kleinen Streamer (kleine.js), die Mods, die Discord-Erinnerung und das stille Herz.
    * Ihre Uhren laufen nicht, solange der Stream im Funkloch hängt.
    */
@@ -382,17 +384,12 @@ export class StreamPart {
     // die Discord-Fans (discordfans.js): ihre Antworten, wenn sie passen
     this.discord?.update(dt);
     this.kleine.update(dt);
-    const M = (r) => rand(r[0], r[1]) * 60;
     for (const k in T) T[k] -= dt;
     // (hat der Hausmeister von La Famila seinen Auftritt, wartet der Raid: Mittendrin ist der Chat knapp drei Sekunden weg)
-    if (T.raid <= 0 && !this.gags.famila.laeuft) {
-      T.raid = M(CREW.raid.every);
-      T[this.grosse.raider.id] = M(CREW.knolliEvery);
-      this.raid();
-    }
+    if (T.raid <= 0 && !this.gags.famila.laeuft) this.raid();
     for (const { id, name, zeichen, jubel: jubelt, danke } of RAIDER) {
       if (T[id] > 0) continue;
-      T[id] = M(CREW.knolliEvery);
+      T[id] = minuten(CREW.knolliEvery);
       if (chance(0.5)) {
         const v = randInt(CREW.cheer[0], CREW.cheer[1]);
         this.donate(name, v, '', { line: fillTemplate(CREW_LINES.cheer, { name, betrag: fmtCent(v), zeichen }) });
@@ -408,16 +405,16 @@ export class StreamPart {
       });
     }
     if (T.mod <= 0) {
-      T.mod = M(CREW.modEvery);
+      T.mod = minuten(CREW.modEvery);
       this.chat(this.chatLine(CREW_LINES.mod), pick(CREW.mods), { badge: 'MOD' });
     }
     if (T.discord <= 0) {
-      T.discord = M(CREW.discordEvery);
+      T.discord = minuten(CREW.discordEvery);
       const who = pick(CREW.discord);
       this.chat(this.chatLine(CREW_LINES.discord), who, this.crewBadge(who));
     }
     if (T.heart <= 0) {
-      T.heart = M(CREW.heartEvery);
+      T.heart = minuten(CREW.heartEvery);
       this.chat('❤', CREW.heart);
     } else if (!this.verenaHerz && this.t >= CREW.verenaAb && verenaLive()) {
       // das Live-Herz: Verena ist gerade selbst live (data.js CREW, src/verena.js) – ein Zuschauer merkt es, einmal je Stream
@@ -460,6 +457,10 @@ export class StreamPart {
   raid() {
     const R = CREW.raid;
     const wer = this.grosse.raidet();
+    // Nach dem letzten großen Raid braucht kein kleiner mehr auf den nächsten großen zu warten.
+    this.crewT.raid = this.grosse.raider ? minuten(R.every) : Infinity;
+    if (!wer) return;
+    this.crewT[wer.id] = minuten(CREW.knolliEvery);
     const n = Math.round(rand(R.n[0], R.n[1]) / 100) * 100;
     this.eco.raidIn(n, R.fade);
     this.viewers = this.eco.viewers;

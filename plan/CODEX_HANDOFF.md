@@ -2,6 +2,31 @@
 
 Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
 
+## Jeder Kanal höchstens einmal je Stream
+
+- **PR / Commit & Datum** [#436](https://github.com/Origamihase/racer/pull/436) · `2b90ca39` · 23.12.2026
+- **Kategorie** Raids, Wunschbrunnen und Abspann
+- **Ausgangslage** DoktorFunklochTV kam im selben Stream mit zehn und zwölf Gästen. Die kleinen Streamer hatten eine feste Folge aus vier Besuchen, die großen fingen nach dem zweiten wieder von vorn an.
+- **Änderung** Der Eigentümer wünscht je Kanal höchstens einen Raid pro Stream, unabhängig von der Größe. Die kleinen bekommen jedes Mal einen neuen Namen. Nach beiden großen endet deren Uhr, weitere kleine bleiben möglich. Der Wunschbrunnen berücksichtigt nur verfügbare Kanäle. Die kleinen halten auch vor vorgezogenen Raids den Abstand ein (Keim 41, Verschiebung 1, vorher nur 35 Sekunden). Der Pokal für kleine Kanäle hängt jetzt an den 150 Gästen eines einzigen Raids.
+- **Verifikation** Build, Lint, kleine und große Streamer, Ansagen, Pokal, Wunschbrunnen und Abspann. Keim 4525 reproduzierte genau die gemeldeten zwei Raids mit zusammen 22 Gästen. Geprüft sind auch ein einzelner Raid, das Zurücksetzen für den nächsten Stream und 240 simulierte Streams.
+- **Folgehinweise für Claude Code** Die Geschichte mit 10, 12, 8 und 150 Gästen ist entfallen. Bitte pro Stream je Kanal nur einen Raid vorsehen, auch bei künftigen Wünschen. Gebote, Jubel und Spenden sind davon unabhängig.
+## Vier grüne Herzen, Nils, 𝕹𝖔𝖈𝖙𝖍𝖔𝖗𝖎𝖘, Abos und Spielsätze
+
+- **PR / Commit & Datum** [#435](https://github.com/Origamihase/racer/pull/435) · `40106a3c` · 23.12.2026
+- **Kategorie** Chat, Moderation, Discord, Abos und VIPs
+- **Ausgangslage** Ein weiteres Bild des Eigentümers vom 23.12. zeigt vier grüne Herzen. Dazu die ausdrücklichen Freigaben „Wils kann nun Nils werden.“ und „Die ganzen hinzugefügten Fans dürfen auch subben oder ganze Sätze im Chat schreiben“.
+- **Änderung** Nils, XNickHH, freilaurer und Tigerlady1988 senden ein grünes Herz. 𝕹𝖔𝖈𝖙𝖍𝖔𝖗𝖎𝖘 kann nach einer Folge den Satz vom imaginären Hut aus der nächsten eingesandten Antwort schreiben. Auf Geräten ohne 🫂 erscheint 🤗. Bei 6 bis 12 Gästen unter 23 Namen schaut jeder wieder in knapp 39 % der Streams vorbei. Alle können abonnieren, VIP werden und Spielgeschehen kommentieren. Nils moderiert unter diesem Namen und trägt das MOD-Abzeichen.
+- **Verifikation** Build, Lint, Discord-Fans, Geld, Textregeln und angrenzende Prüfstände. In 300 simulierten Streams alle 23 Namen mit eigenen Abos, VIP-Status und vollständigen Sätzen. Geprüft sind auch Herzfarbe, Abzeichen, Meldungen, Reihenfolge und Abspann.
+- **Folgehinweise für Claude Code** Bitte Nils auch für künftige Spieltexte verwenden. Die Spielkommentare in DISCORD_CHAT sind von den belegten eigenen Antworten getrennt. Die Auswahl für Spenden und Geschenkabos bleibt wie zuvor. Bilder und Kontokennungen bleiben privat.
+## Mini Adams Ellbogen beim Winken und mit Bananensaft
+
+- **PR / Commit & Datum** [#434](https://github.com/Origamihase/racer/pull/434) · `02ea5e85` · 23.12.2026
+- **Kategorie** Figur, Ladestopp, Winken und Linkvorschau
+- **Ausgangslage** Dem Eigentümer fiel im großen Vorschaubild ein Knick am Ellbogen auf. Beim Hochnehmen verdrehten sich die beiden Knochen um bis zu 180 Grad gegeneinander. Dabei schrumpfte der Arm an der Verbindungsstelle. Am Ladestopp kippte die Flasche in der fast gestreckten Hand um bis zu 60 Grad.
+- **Änderung** Der Oberarm übernimmt die Drehung des Unterarms und beugt sich von dort aus zurück zur Schulter. Die Handfläche zeigt weiter zum Gegrüßten. Beim Zuprosten hält er die Flasche näher am Körper mit vier Fingern und Daumen. Die Banane auf dem Etikett bleibt zwischen den Fingern sichtbar. Die Kamera fährt dafür etwas weiter ans offene Fenster. Das Vorschaubild stammt wieder aus der echten Startszene.
+- **Verifikation** Build, Lint, Winken, Mimik, Prost und Auslieferung. 122 zusätzliche Messungen auf dem Weg nach oben und beim Winken mit Blick zur Kamera und zum Gehweg. Vorher 399 von 521 Prüfungen bestanden, danach alle 521. Vergleich der gerenderten Bewegung und der großen Linkvorschau. Beim Ladestopp bestehen alle 45 Prüfungen für Arm, Griff, Etikett, Flasche, Kamera und Platz zum Glas (7,9 cm).
+- **Folgehinweise für Claude Code** Nur die sichtbare Flasche verwendet die neue Handform mit denselben Knochen. Bei Änderungen am Wagen oder der Figur weiterhin die Vorschau aus dem Spiel mit `tools/vorschaubild.mjs` zeichnen.
+
 ## Discord-Fans im Chat und unter „Neue VIPs“
 
 - **PR / Commit & Datum** [#430](https://github.com/Origamihase/racer/pull/430) · `0937ba81` · 23.12.2026
@@ -9,6 +34,7 @@ Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
 - **Ausgangslage** Der Eigentümer wünscht alle 18 Anzeigenamen auf seinen drei Discord-Bildern als mögliche VIPs und im Chat. Drei fehlten. Ein weiterer konnte nur auf einen Beitrag antworten und kam bei den VIPs nie zum Zug.
 - **Änderung** Ein Platz je Anzeigename in der Auswahl. Die vier zusätzlichen VIP-Kandidaten erhalten keine Spenden oder Abos. Im Chat kommen die belegten Reaktionen dazu. Die Antwort auf einen anderen Beitrag behält ihren Anlass.
 - **Verifikation** Build, Lint, Discord-Fans und angrenzende Prüfstände. 300 simulierte Streams ergaben vorher 14 mögliche VIPs und 15 Chatnamen. Danach erschienen alle 18 in beiden Rollen. Der Prüfstand vergleicht auch die VIP-Meldungen mit dem Abspann. Im gemeinsamen Stand begrüßte das Sprachstudio beim Vergleich mit und ohne unbeantwortete Wetten nach 1125 Sekunden zwei verschieden lange Namen. Der eine Gruß ließ früher Platz für eine Ansage. Der Prüfstand hält jetzt wie bei `streamgags` in beiden Läufen die Namen der Neulinge und den belebten Chat gleich. Er prüft zusätzlich nach jeder halben Sekunde mit neuen Spenden den Zeitpunkt, die Anzahl und den Kontostand. Im Spiel bleibt die Namenswahl unverändert.
+- **Prüfung der Chattexte** Bei der Rüttel-Probe mit Verschiebung 1 stand 73 m vor einer Kamera „Blitzsauber!“ im Chat. Der Radar-Prüfstand wertete das Wort als Warnung. Er erkennt jetzt den Unterschied und prüft eigens, dass nach diesem Lob im selben Satz „Blitz“, „Blitzer“, „geblitzt“, „Radar“ und „Tempolimit“ weiter auffallen.
 - **Folgehinweise für Claude Code** Die neuen Namen sind auf Chat und VIPs beschränkt. Keine neuen Zitate unter ihren Namen. Die Quelle sind die Bilder des Eigentümers vom 23.12., die privat bleiben.
 
 ## Lenkempfindlichkeit und Blättern auf dem Handy

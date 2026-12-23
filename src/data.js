@@ -630,7 +630,7 @@ export const CHAT = {
     'Was ist eigentlich im Kofferraum?', 'Grüße an die Polizei Gifhorn 👮',
     '[ab] Autopilot an? Den lässt Adam doch oft fahren 😄',
     '[laden] Laden wie beim ersten Navi-Stream 2021 in Erlensee ⚡',
-    '[ort] Wils weiß bestimmt, wann wir das letzte Mal hier waren', '„Ich studiere gerade den Chat.“ Klassiker 🧐',
+    '[ort] Nils weiß bestimmt, wann wir das letzte Mal hier waren', '„Ich studiere gerade den Chat.“ Klassiker 🧐',
     'Die Plüsch-Hände am Lenkrad 😂', '[nah] Gleich kommt bestimmt ein Brunnen', 'Tesla-Taxi spielen wann?',
     '[ort] Falsche Bude? 😂', '[ziel] Wer hat das Navi so eingestellt', 'Adam, schreib mal eine Zahl in den Chat',
     'Was läuft da im Radio?', 'Live-Eskalationen immer woanders 🔥', 'Freunde der Sonne! 👋',
@@ -2087,20 +2087,20 @@ export const SPEICHER_ERKLAERUNG = {
 /**
  * Die Leute des Streams (nur auf der Reise; ausgedachte Namen, immer freundlich, keine Zitate echter Menschen, game.js
  * updateCrew). Minuten, wo nicht anders gesagt.
- * - König Knolli und Scarbex raiden im Wechsel (wer dran ist: game/grosse.js): zuerst nach raid.first, dann alle
- *   raid.every Minuten, mit raid.n (zufällig dazwischen) Leuten – König Knolli bringt mindestens das Zehnfache des Streams
+ * - König Knolli und Scarbex raiden je höchstens einmal (game/grosse.js): der erste nach raid.first, der zweite nach
+ *   raid.every weiteren Minuten, mit raid.n (zufällig dazwischen) Leuten – König Knolli bringt mindestens das Zehnfache des Streams
  *   mit (Besitzer, 17.12.2026), Scarbex ebenso (22.12.) –, die mit raid.fade Sekunden Zeitkonstante wieder gehen; Nora
  *   sagt es an, er grüßt, seine Leute schreiben. Danach jubelt er alle knolliEvery Minuten mit cheer Euro oder spendet
  *   gift Euro.
  * - Dazwischen raiden die kleinen Streamer (game/kleine.js): zuerst nach klein.first, dann alle klein.every Minuten, mit
- *   klein.n Leuten (meist wenigen: schief). Jeder zweite dieser Raids gehört einem, der wiederkommt (CREW_LINES.stamm),
- *   auf die übrigen antwortet der Chat in antwort der Fälle. Zu einem großen Raid halten sie abstand Sekunden Abstand,
+ *   klein.n Leuten (meist wenigen: schief). Jedes Mal kommt ein anderer Kanal. Der Chat antwortet in antwort der Fälle.
+ *   Zu einem großen Raid halten sie abstand Sekunden Abstand,
  *   davor wie danach; passt es gerade nicht, versuchen sie es alle warten Sekunden wieder.
  *   (Der Eigentümer, 23.12.2026: „Mach die Raids der großen Streamer seltener und die Raids der kleinen Streamer öfter“.
  *   Bis dahin raideten nur die beiden großen, alle 18 bis 28 Minuten. Gemessen mit 36 Streams zu einer Stunde: 1,0 statt
  *   2,8 große Raids und 8,3 kleine, die Einnahmen bleiben gleich)
  * - Die Mods (Abzeichen MOD) schreiben alle modEvery Minuten eine kurze freundliche Zeile.
- * - Wils oder DomZe erinnern alle discordEvery Minuten an den Discord.
+ * - Nils oder DomZe erinnern alle discordEvery Minuten an den Discord.
  * - Nach jedem Funkloch meldet einer von back nach backAfter Sekunden (nach Nora), dass der Stream wieder läuft.
  * - „❤“ schickt alle heart Minuten ein Herz, still – niemand antwortet.
  * - Das Münchner Herz (der Besitzer, 08.12.2026, Idee 18 aus dem Wissensarchiv): Steht München im Navi, schreibt „❤“
@@ -2117,9 +2117,9 @@ export const CREW = {
   raid: { first: [12, 25], every: [45, 70], n: [20000, 50000], fade: 480 },
   klein: { first: [2.5, 6], every: [5, 9], n: [8, 150], schief: 2.6, abstand: 60, warten: 8, antwort: 0.6, zeichen: '🎥' },
   knolliEvery: [6, 11], cheer: [1, 5], gift: [2, 10],
-  mods: ['Wils', 'Walte', 'AchPünktchen', 'Delta34st', 'Eismann077', 'Cptbalu1991', 'Kieskauer', 'Muyinnchen'],
+  mods: ['Nils', 'Walte', 'AchPünktchen', 'Delta34st', 'Eismann077', 'Cptbalu1991', 'Kieskauer', 'Muyinnchen'],
   modEvery: [2.5, 5],
-  discord: ['Wils', 'DomZe'], discordEvery: [9, 15],
+  discord: ['Nils', 'DomZe'], discordEvery: [9, 15],
   back: ['IceBonbon', 'Muyinnchen'], backAfter: 1.6,
   heart: '❤', heartEvery: [7, 14],
   herzMuenchen: 'Hotellobby? ❤', herzAfter: 7,
@@ -2168,21 +2168,6 @@ export const CREW_LINES = {
     'Adam schickte mal 6.500 Zuschauer zu einem kleinen Streamer: von 15 auf 3.200 Follower 🚀',
     'Adam hat mal einer kleinen Streamerin einen ganzen Profi-Stream spendiert 🎬❤', 'Auch hier fing es klein an: „Oh, wir sind 164 Partypeople.“ Buxtehude 2017 ❤',
     'TwitchCon Paris: „Wie viele Zuschauer hast du?“ – „Ein Zuschauer.“ Ihr seid schon {n}! 🎉', '„Einfach probieren und Spaß daran haben.“ Weiter so, {name}! 💪'],
-  // Wer wiederkommt: vier Raids, die zusammen ein Gespräch von der Gamescom LAN erzählen (Video vom 02.03.2025,
-  // https://youtu.be/1icj1i8DIMk?t=1039): „Ab und zu mal, aber halt 10 Viewer maximal.“ – „Aber irgendwann werden 12
-  // draus.“ – „Irgendwann.“ – „Dann wird es aber wieder nur 8.“ – „Alles ist möglich.“ Das Ende stammt von der TwitchCon in
-  // Paris (08.07.2023, https://youtu.be/QhYdlDH7rKw?t=1023), von jemandem, bei dem gerade ein Raid ankam: „Ich hab gerade
-  // 150 Viewer gehabt, einfach aus dem Nichts.“ n: so viele kommen, hallo: der Streamer, chat: ein Zuschauer von hier
-  stamm: [
-    { n: 10, hallo: ['Hallo Mini Adam! Ich hab 10 Viewer, maximal. Und alle sind mitgekommen 😄', 'Mehr als 10 Viewer hab ich nie. Aber die sind alle hier 😄'],
-      chat: ['„Aber irgendwann werden 12 draus.“ 😄'] },
-    { n: 12, hallo: ['Da bin ich wieder! Irgendwann ist heute: Wir sind 12 🎉', 'Zwei mehr als vorhin! Wir sind jetzt 12 🎉'],
-      chat: ['„Dann wird es aber wieder nur 8.“ 😂'] },
-    { n: 8, hallo: ['Ich schon wieder. Diesmal sind es nur 8 😅', 'Vier sind unterwegs falsch abgebogen. Wir sind noch 8 😅'],
-      chat: ['„Alles ist möglich.“ Dranbleiben, {name}! 💪'] },
-    { n: 150, hallo: ['Wir sind 150! Einfach aus dem Nichts! 😱', '150 Viewer! Ich weiß auch nicht, wo die alle herkommen 😱'],
-      chat: ['Erst 10, dann 12, dann 8 und jetzt 150! Ich freu mich so für {name} ❤'] },
-  ],
   cheer: '{name} jubelt mit {betrag}! {zeichen}',
   mod: ['Bitte nett bleiben im Chat ❤', 'Willkommen an alle Neuen! 👋', 'Schön, dass ihr da seid!',
     'Wer neu ist: Navi-Gebote gibt es ab 10 €', 'Alle Links findet ihr im Panel unter dem Stream',
@@ -2221,9 +2206,9 @@ export const ABSPANN_CREW = [
 export const ABSPANN_REISE = [
   ['Musik', 'Elti und IceBonbon'],
   ['Geek im Hintergrund', 'Arno Nühm'],
-  ['Discord', 'Wils und DomZe'],
+  ['Discord', 'Nils und DomZe'],
   ['Raid-Kommando', 'König Knolli und Scarbex'],
-  ['Moderation', 'Wils, Walte, AchPünktchen, Delta34st, Eismann077, Cptbalu1991, Kieskauer und Muyinnchen', 'wide'],
+  ['Moderation', 'Nils, Walte, AchPünktchen, Delta34st, Eismann077, Cptbalu1991, Kieskauer und Muyinnchen', 'wide'],
   // aus Podcast und Presse (data-memes.js): der Titel seiner Biografie und der Sieg im Container 2024
   ['Biografie', '»13 SIM-Karten waren nicht genug«', 'wide'],
   ['Auszeichnung', 'Gewinner von »Großer Bruder«, König-Knolli-Edition', 'wide'],

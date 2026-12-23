@@ -369,9 +369,16 @@ const radAuswahl = (g) => {
     const ziel = g.navi.target;
     let zu = false;
     for (let i = 0; i < 30 * 8; i++) {
+      // Darf es vorher nicht mehr drehen (memes.js radFrei: Funkloch, Szene, Überfahrt, Auktion zu), hält es an, und die
+      // bezahlte Drehung steht noch aus. Dann kommt der nächste Keim. (Rüttel 2, Keim 1, 23.12.2026: eine Sekunde nach der
+      // Spende begann ein Funkloch)
+      if (!zu && g.memes.rad !== r) {
+        ok(!g.memes.radFrei() && g.memes.radOffen, `Glücksrad (Keim ${seed}): ${(g.t - r.t0).toFixed(1)} s nach der Spende dreht es nicht mehr, obwohl es dürfte, oder die bezahlte Drehung ist vergessen`);
+        break;
+      }
       const jetzt = !zu && g.t >= r.t0 + nach && g.auction.phase === 'offen';
       if (jetzt) {
-        ok(g.memes.rad === r && !posted.some((q) => q.text.startsWith('🎡')), `Glücksrad (Keim ${seed}): ${nach} s nach der Spende dreht es nicht mehr oder steht als Hinweis im Streifen oben`);
+        ok(!posted.some((q) => q.text.startsWith('🎡')), `Glücksrad (Keim ${seed}): ${nach} s nach der Spende steht es als Hinweis im Streifen oben`);
         g.zuschlag(true);
         zu = true;
       }

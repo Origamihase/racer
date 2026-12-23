@@ -5,7 +5,7 @@
 //    zu Stream – ohne einen Wurf aus Math.random.
 // 2. Die Texte: Jeder hat alle seine Zeilen, niemand schreibt von sich selbst in der dritten Person, und keine Zeile des
 //    einen nennt den anderen oder trägt sein Zeichen.
-// 3. Im Stream, mit beiden Anfängen: je vier Raids und vier ganze Großgebote. Ansage, Rand, Gruß und Partypeople gehören
+// 3. Im Stream, mit beiden Anfängen: je zwei Raids und vier ganze Großgebote. Ansage, Rand, Gruß und Partypeople gehören
 //    zu dem, der dran ist, sein Jubel und der Dank danach auch (nie von ihm selbst), die Stichworte knolli und scarbex
 //    gelten nur bei seinem Raid, die Memes dazu kommen nur dann. Ein Auftritt, den der Zuschlag vor dem ersten Gebot
 //    beendet, nimmt niemandem den Platz. Der Abspann nennt beide mit ihren Gästen und Geboten.
@@ -53,10 +53,10 @@ const namen = (list) => list.map((w) => w.name).join(', ');
     const g = new Grosse();
     g.reset(n);
     const vier = [0, 1, 2, 3];
-    return [vier.map(() => g.raidet()), vier.map(() => g.bieter(true))].map(namen).join(' / ');
+    return [RAIDER.map(() => g.raidet()), vier.map(() => g.bieter(true))].map(namen).join(' / ');
   };
-  const gerade = `${KNOLLI}, ${SCARBEX}, ${KNOLLI}, ${SCARBEX} / ${SCARBEX}, ${BONTANABACK}, ${SCARBEX}, ${BONTANABACK}`;
-  const ungerade = `${SCARBEX}, ${KNOLLI}, ${SCARBEX}, ${KNOLLI} / ${BONTANABACK}, ${SCARBEX}, ${BONTANABACK}, ${SCARBEX}`;
+  const gerade = `${KNOLLI}, ${SCARBEX} / ${SCARBEX}, ${BONTANABACK}, ${SCARBEX}, ${BONTANABACK}`;
+  const ungerade = `${SCARBEX}, ${KNOLLI} / ${BONTANABACK}, ${SCARBEX}, ${BONTANABACK}, ${SCARBEX}`;
   for (const [n, soll] of [[0, gerade], [1, ungerade], [2, gerade], [7, ungerade], [1e6 + 1, ungerade], [undefined, gerade], [null, gerade], [NaN, gerade], [Infinity, gerade]]) {
     ok(reihe(n) === soll, `nach ${n} Streams: Raids / Großgebote ${reihe(n)} statt ${soll}`);
   }
@@ -65,6 +65,8 @@ const namen = (list) => list.map((w) => w.name).join(', ');
   const erster = g.raider;
   ok(g.raidVon === null && g.bietet === null && g.raider === erster, 'vor dem ersten Raid und dem ersten Gebot war schon jemand da, oder Nachsehen verschiebt den Nächsten');
   ok(g.raidet() === erster && g.raidVon === erster && g.raider !== erster, 'der angekündigte Raid kommt von jemand anderem, oder danach ist derselbe noch einmal dran');
+  const letzter = g.raidet();
+  ok(letzter && letzter !== erster && !g.raider && !g.raidet() && g.raidVon === letzter, 'Ein Großer raidet zweimal oder der letzte Absender geht verloren');
   const b = g.bieter(true);
   ok(g.bieter() === b && g.bieter(false) === b && g.bieter(true) !== b, 'der Großbieter wechselt mitten im Auftritt oder bleibt beim nächsten derselbe');
   g.reset(0);
@@ -127,10 +129,15 @@ const kennzeichen = (...toepfe) => aus(toepfe.flat().filter((l) => TOEPFE.filter
 const zeit = { raid: 0, gebot: 0 };
 
 for (const erster of [0, 1]) {
-  const sim = makeStream({ driver: DRIVERS.zuegig, seed: 21 + erster, endless: true });
+  const neuerStream = () => {
+    const s = makeStream({ driver: DRIVERS.zuegig, seed: 21 + erster, endless: true });
+    s.game.grosse.reset(erster);
+    s.game.crewT.raid = 1e6;
+    return s;
+  };
+  const sim = neuerStream();
   const { game: g, log } = sim;
   const nv = g.navi;
-  g.grosse.reset(erster);
   const W = `Stream ${erster + 1}`;
   ok(!FACTS.raid(g) && !RAIDER.some((w) => FACTS[w.id](g)), `${W}: Raid-Stichwort vor dem ersten Raid`);
   // (wer gerade raidet, zu jeder Zeile des Chats)
@@ -152,7 +159,7 @@ for (const erster of [0, 1]) {
   const gaeste = Object.fromEntries(RAIDER.map((w) => [w.name, { n: 0, sum: 0 }]));
 
   // die Raids
-  for (let k = 0; k < 4; k++) {
+  for (let k = 0; k < RAIDER.length; k++) {
     const wer = RAIDER[(erster + k) % 2];
     const andere = RAIDER.filter((w) => w !== wer);
     const V = `${W}, Raid ${k + 1} (${wer.name})`;
@@ -207,8 +214,8 @@ for (const erster of [0, 1]) {
       kam.jubel += zeilen.length - dank.length;
     }
     ok(Object.values(kam).every((x) => x > 0), `${V}: Jubel und Dank ${JSON.stringify(kam)}`);
-    // die Memes zum Raid: jede Zeile einmal je Stream, darum nur beim ersten Raid von jedem
-    if (k < 2) {
+    // die Memes zum Raid: jede Zeile einmal je Stream
+    {
       const pool = MEME_CHAT.filter((l) => l.startsWith(`[${wer.id}]`));
       const offen = () => pool.filter((l) => !g.memes.used.has(l));
       for (let j = 0; j < 60 && offen().length; j++) {
@@ -222,8 +229,20 @@ for (const erster of [0, 1]) {
     ok(FACTS.raid(g) && FACTS[wer.id](g), `${V}: Das Stichwort gilt keine 89 s`);
     g.raidT = g.t - 91;
     ok(!FACTS.raid(g) && !FACTS[wer.id](g), `${V}: Das Stichwort gilt nach anderthalb Minuten noch`);
-    g.crewT.raid = 1e6;
     zeit.raid++;
+  }
+  {
+    const vorher = g.raidT;
+    const letzter = g.grosse.raidVon;
+    const zuschauer = g.viewers;
+    const t0 = log.toast.length;
+    ok(g.crewT.raid === Infinity, `${W}: Der Timer läuft nach dem letzten großen Raid weiter`);
+    g.raid();
+    ok(g.viewers === zuschauer && g.raidT === vorher && g.grosse.raidVon === letzter, `${W}: Ein weiterer Aufruf ändert Zuschauerzahl oder Absender`);
+    g.crewT.raid = 0;
+    ok(!g.raidWish(), `${W}: Der Wunschbrunnen bietet einen zweiten Raid desselben Kanals an`);
+    ok(bis(sim, () => g.crewT.raid === Infinity, 60), `${W}: Der veraltete Timer bleibt aktiv`);
+    ok(!log.toast.slice(t0).some((m) => m.key === 'raid') && g.raidT === vorher && !angestossen.length, `${W}: Ein großer Kanal raidet erneut`);
   }
   // jedes Meme zu einem Raid kam, während der Richtige raidete
   for (const w of RAIDER) {
@@ -291,37 +310,13 @@ for (const erster of [0, 1]) {
   }
   for (const [name, worte] of Object.entries(ganz)) ok(worte.length >= 2 && worte[0] !== worte[1], `${W}: ${name} mit ${worte.length} ganzen Auftritten, Schlussworte ${worte.join(' | ')}`);
 
-  // --- 4. der Wunschbrunnen -----------------------------------------------------------------------------------------
-  for (const [k, passt] of [true, true, false].entries()) {
-    const naechster = g.grosse.raider;
-    const gast = passt ? naechster : RAIDER.find((w) => w !== naechster);
-    const V = `${W}, Wunsch ${k + 1} (${gast.name}${passt ? '' : `, dran ist ${naechster.name}`})`;
-    // (ein Raid auf Wunsch kommt nie vor dem frühesten ersten eines Streams, Game.raidWish)
-    ok(bis(sim, () => g.t >= CREW.raid.first[0] * 60 && !g.tv && !g.charging && !g.automat && !(g.funkloch > 0) && !g.wunschOffen, 900), `${V}: kein ruhiger Augenblick`);
-    g.raidT = -1e9;
-    g.crewT.raid = WUNSCH.raidSoon - 60;
-    const t0 = log.toast.length;
-    const c0 = log.chat.length;
-    g.wunschOffen = { kind: 'raid', gast, name: 'Testerin', ok: true, ort: 'Fulda', rng: mulberry32(7 + k), at: g.t };
-    sim.step(8);
-    const rand = log.toast.slice(t0).filter((m) => m.key === 'wunsch' || m.key === 'raid').map((m) => m.text);
-    const geld = log.chat.slice(c0).filter((m) => m.bot === 'james' && m.text.startsWith('Testerin') && m.text.includes('Wunschbrunnen')).length;
-    if (passt) {
-      ok(rand.length === 2 && rand[0] === `⛲ Wunsch erfüllt: ein Raid von ${gast.name}` && rand[1].startsWith(`${gast.zeichen} Raid von ${gast.name}: `) && !geld, `${V}: ${rand.join(' | ')}, Geldregen ${geld}×`);
-      const zeilen = WUENSCHE.raid.erfuellt.map((l) => l.replace('{ruf}', gast.kurz).replace('{zeichen}', gast.zeichen));
-      ok(log.chat.slice(c0).filter(aus(zeilen)).length === 1, `${V}: Der Chat jubelt nicht über ihn`);
-      const e = gaeste[gast.name];
-      e.n++;
-      e.sum += Number((/\+([\d.]+)/.exec(rand[1] || '') || [0, '0'])[1].replace('.', ''));
-    } else ok(rand.length === 1 && rand[0] === `⛲ Wunsch erfüllt: ${WUENSCHE.geld.kurz}` && geld === 1 && g.crewT.raid > 0, `${V}: ${rand.join(' | ')}, Geldregen ${geld}×`);
-  }
-
-  // --- 5. der Hausmeister von La Famila -------------------------------------------------------------------------------
+  // --- der Hausmeister von La Famila -------------------------------------------------------------------------------
   // (sein Auftritt ist hier gestellt: gags.famila.laeuft gilt bis redet; ob er selbst so lange dauert, prüft lafamila-test)
   // (und in der nächsten Dreiviertelminute kommt keine Folge und kein Funkloch: Darauf wartet im Spiel alles, was hier
   // gleich nach dem Auftritt kommen soll. Rüttel-Probe, 23.12.2026: Mit den Verschiebungen 403 und 415 fuhr der Wagen in
   // diesen 27 Sekunden am Brunnen vor, und der gewünschte Raid kam richtig erst nach der Folge)
-  const auftritt = (V, was, los, da) => {
+  const auftritt = (sim, V, was, los, da) => {
+    const g = sim.game;
     ok(bis(sim, () => !g.tv && !g.charging && !g.automat && !(g.funkloch > 0) && g.folgeIn() > 45, 600), `${V}: kein ruhiger Augenblick`);
     g.T.funkloch = Math.max(g.T.funkloch, 45);
     g.gags.famila.redet = g.t + 12;
@@ -331,28 +326,7 @@ for (const erster of [0, 1]) {
     g.gags.famila.redet = 0;
   };
   {
-    still();
     const V = `${W}, La Famila`;
-    // der Raid
-    let vorher = g.raidT;
-    const zaehlt = () => {
-      const e = gaeste[g.grosse.raidVon.name];
-      e.n++;
-      e.sum += Number((/\+([\d.]+)/.exec(log.toast.filter((m) => m.key === 'raid').pop()?.text || '') || [0, '0'])[1].replace('.', ''));
-    };
-    auftritt(V, 'der Raid', () => (g.crewT.raid = 0), () => g.raidT !== vorher);
-    zaehlt();
-    // der Raid vom Wunschbrunnen: Der Hinweis am Rand wartet mit
-    sim.step(8);
-    still();
-    vorher = g.raidT = -1e9;
-    const t0 = log.toast.length;
-    auftritt(V, 'der gewünschte Raid', () => {
-      g.crewT.raid = WUNSCH.raidSoon - 60;
-      g.wunschOffen = { kind: 'raid', gast: g.grosse.raider, name: 'Testerin', ok: true, ort: 'Fulda', rng: mulberry32(3), at: g.t };
-    }, () => log.toast.slice(t0).some((m) => m.key === 'wunsch' || m.key === 'raid'));
-    ok(bis(sim, () => g.raidT !== vorher, 2), `${V}: Auf den Wunsch folgt kein Raid`);
-    zaehlt();
     // das Großgebot, sein erstes und eins mittendrin (ohne eine Abstimmung über einen Zwischenstopp: Sie hielte es auf;
     // und ohne den Zuschlag an der Ausfahrt zum Ziel: Er beendet das Rennen richtig, und mit der Verschiebung 1712 nahm
     // der Wagen sie genau zwischen den beiden Geboten)
@@ -361,10 +335,10 @@ for (const erster of [0, 1]) {
     ok(stelle(true), `${V}: keine offene Runde`);
     still();
     const n = g.grosse.bietN;
-    auftritt(V, 'der Großbieter', () => (g.T.bid = 0), () => g.grosse.bietN !== n);
+    auftritt(sim, V, 'der Großbieter', () => (g.T.bid = 0), () => g.grosse.bietN !== n);
     ok(g.auction.phase === 'offen' && g.bidPlan.kind === 'bontana' && !g.bidPlan.first, `${V}: Sein Auftritt geht nicht weiter`);
     const bid = nv.bid;
-    auftritt(V, 'das Gegengebot', () => (g.T.bid = 0), () => nv.bid !== bid);
+    auftritt(sim, V, 'das Gegengebot', () => (g.T.bid = 0), () => nv.bid !== bid);
   }
 
   // der Abspann: beide mit ihren Raids und Gästen, der Pokal für beide, die Großbieter unter den Geboten
@@ -377,6 +351,62 @@ for (const erster of [0, 1]) {
   }
   ok(text.includes(`${KNOLLI} und ${SCARBEX}`), `${W}, Abspann: Raid-Kommando ohne die beiden`);
   for (const { name } of GROSSBIETER) ok(g.over.fans.bidders.some((x) => x.name === name && x.sum >= BONTANA.floor), `${W}, Abspann: ${name} fehlt unter den Bietenden`);
+
+  // --- der Wunschbrunnen -----------------------------------------------------------------------------------------
+  {
+    const sim = neuerStream();
+    const { game: g, log } = sim;
+    for (const [k, passt] of [true, false, true, false].entries()) {
+      const naechster = g.grosse.raider;
+      const gast = passt ? naechster : RAIDER.find((w) => w !== naechster);
+      const V = `${W}, Wunsch ${k + 1} (${gast.name}${passt ? '' : `, dran ist ${naechster?.name ?? 'niemand'}`})`;
+      // (ein Raid auf Wunsch kommt nie vor dem frühesten ersten eines Streams, Game.raidWish)
+      ok(bis(sim, () => g.t >= CREW.raid.first[0] * 60 && !g.tv && !g.charging && !g.automat && !(g.funkloch > 0) && !g.wunschOffen, 900), `${V}: kein ruhiger Augenblick`);
+      g.raidT = -1e9;
+      g.crewT.raid = WUNSCH.raidSoon - 60;
+      ok(g.raidWish() === !!naechster, `${V}: Angebot am Wunschbrunnen passt nicht zu den verbleibenden Kanälen`);
+      const t0 = log.toast.length;
+      const c0 = log.chat.length;
+      g.wunschOffen = { kind: 'raid', gast, name: 'Testerin', ok: true, ort: 'Fulda', rng: mulberry32(7 + k), at: g.t };
+      sim.step(8);
+      const rand = log.toast.slice(t0).filter((m) => m.key === 'wunsch' || m.key === 'raid').map((m) => m.text);
+      const geld = log.chat.slice(c0).filter((m) => m.bot === 'james' && m.text.startsWith('Testerin') && m.text.includes('Wunschbrunnen')).length;
+      if (passt) {
+        ok(rand.length === 2 && rand[0] === `⛲ Wunsch erfüllt: ein Raid von ${gast.name}` && rand[1].startsWith(`${gast.zeichen} Raid von ${gast.name}: `) && !geld, `${V}: ${rand.join(' | ')}, Geldregen ${geld}×`);
+        const zeilen = WUENSCHE.raid.erfuellt.map((l) => l.replace('{ruf}', gast.kurz).replace('{zeichen}', gast.zeichen));
+        ok(log.chat.slice(c0).filter(aus(zeilen)).length === 1, `${V}: Der Chat jubelt nicht über ihn`);
+        const e = g.fans.raids[gast.name];
+        const n = Number((/\+([\d.]+)/.exec(rand[1] || '') || [0, '0'])[1].replace('.', ''));
+        ok(e?.n === 1 && e.sum === n, `${V}: Raid beim Wunschbrunnen falsch gezählt`);
+      } else ok(rand.length === 1 && rand[0] === `⛲ Wunsch erfüllt: ${WUENSCHE.geld.kurz}` && geld === 1 && g.crewT.raid > 0, `${V}: ${rand.join(' | ')}, Geldregen ${geld}×`);
+    }
+  }
+
+  {
+    const sim = neuerStream();
+    const { game: g, log } = sim;
+    ok(bis(sim, () => g.t >= CREW.raid.first[0] * 60, 900, 1), `${W}: kein Zeitpunkt für einen Raid`);
+    const V = `${W}, La Famila`;
+    // der Raid
+    let vorher = g.raidT;
+    const zaehlt = () => {
+      const e = g.fans.raids[g.grosse.raidVon.name];
+      const n = Number((/\+([\d.]+)/.exec(log.toast.filter((m) => m.key === 'raid').pop()?.text || '') || [0, '0'])[1].replace('.', ''));
+      ok(e?.n === 1 && e.sum === n, `${V}: Raid nach dem Auftritt falsch gezählt`);
+    };
+    auftritt(sim, V, 'der Raid', () => (g.crewT.raid = 0), () => g.raidT !== vorher);
+    zaehlt();
+    // der Raid vom Wunschbrunnen: Der Hinweis am Rand wartet mit
+    sim.step(8);
+    vorher = g.raidT = -1e9;
+    const t0 = log.toast.length;
+    auftritt(sim, V, 'der gewünschte Raid', () => {
+      g.crewT.raid = WUNSCH.raidSoon - 60;
+      g.wunschOffen = { kind: 'raid', gast: g.grosse.raider, name: 'Testerin', ok: true, ort: 'Fulda', rng: mulberry32(3), at: g.t };
+    }, () => log.toast.slice(t0).some((m) => m.key === 'wunsch' || m.key === 'raid'));
+    ok(bis(sim, () => g.raidT !== vorher, 2), `${V}: Auf den Wunsch folgt kein Raid`);
+    zaehlt();
+  }
 }
 console.log(`  ${zeit.raid} Raids und ${zeit.gebot} ganze Großgebote in zwei Streams, jeder mit eigenem Gruß, Chat und Schlusswort; Wunschbrunnen und Abspann nennen den Richtigen`);
 

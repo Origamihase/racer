@@ -115,9 +115,9 @@ const REGELN = [
     muster: /\beBay\b|\bHoly\b|\bJana\b|Coca-?Cola|Pepsi|McDonald|Burger King|Red Bull|Haribo/i,
   },
   {
-    name: 'Nur echte Stimmen und Parodienamen',
-    warum: 'Prüfung 30.11.: erfundene Durchsage-Stimmen, echte Namen statt Wils und Zehäffchen (bis 07.12. „?CF“), Marken in den Brunnensprüchen',
-    muster: /Turbo-Tina|Flüster-Fritz|Amtsrat Förmlich|\bNils\b|!CF\b|\?CF\b|Ritter Sport|Mozartkugel|BahnCard|\bNemo\b|Rainer Zufall/,
+    name: 'Stimmen, Namen und Marken nach den Vorgaben des Eigentümers',
+    warum: 'Der Eigentümer hat am 23.12. Nils freigegeben. Zehäffchen, die Regeln für Durchsage-Stimmen und die Marken in den Brunnensprüchen bleiben.',
+    muster: /Turbo-Tina|Flüster-Fritz|Amtsrat Förmlich|\bWils\b|!CF\b|\?CF\b|Ritter Sport|Mozartkugel|BahnCard|\bNemo\b|Rainer Zufall/,
   },
   {
     name: 'Kein „Dagegen zahlen“ beim Streamabbruch',
