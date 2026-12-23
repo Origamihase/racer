@@ -5,6 +5,7 @@ import { PAL, CITY, mix, rng } from './citycore.js';
 import { tub, moss, pigeon, duck, blossom, bench, BLOOM } from './parts.js';
 import { seerose } from './blumen.js';
 import { figur, kreis } from './brunnen-bauteile.js';
+import { FROSCH, SCHWAN, koiFarben, tierStueck } from './tiere.js';
 import { placeFigure } from './brunnenfiguren.js';
 import { DRINK_V, POND_V, JETS_V, variantName } from './nebenbrunnen.js';
 import { FLOOR, GRANITE, IRON, JET, SAND, STONE, SURF, TAU, basin, bear, bowl, fountainJet, frog, mask, paving, plaque, plaqueRim, segs, spout, statueRecol, topFig, currentDeco } from './brunnen-formen.js';
@@ -432,20 +433,9 @@ defs.fountainDrink = { kind: 'fountain', far: true, fade: 1, low: 0.86, make: (b
 // --- 8. Fontäne im Teich: ein hoher Strahl, Seerosen, Schilf und zwei Enten ----------------------------------------
 // Spielarten (nebenbrunnen.js POND_V): in der Mitte ein Strahl, drei Strahlen, ein Kranz Bogenstrahlen, eine Insel
 // (mit Entenhaus) oder eine Bronzefigur auf einem Felsen; im Wasser Enten, Schwäne, Kois oder Frösche am Ufer.
-/** Schwan, Blick nach +z, schwimmt auf y. */
+/** Schwan (tiere.js), Blick nach +z, schwimmt auf y. */
 function swan(b, x, y, z, ry) {
-  if (b.lod > 0) return;
-  const { F } = b;
-  const w = 0xf6f4ee;
-  b.at(x, y, z, ry, () => {
-    F.ball(0, 0.12, 0, 0.24, w, { ws: 10, hs: 5, sz: 1.5, sy: 0.65 });
-    F.ball(0, 0.22, -0.28, 0.12, w, { ws: 7, hs: 4, sy: 0.9 });
-    F.rod([0, 0.18, 0.22], [0, 0.42, 0.24], 0.05, w, { seg: 6 });
-    F.rod([0, 0.42, 0.24], [0, 0.56, 0.3], 0.045, w, { seg: 6, caps: true });
-    F.ball(0, 0.58, 0.34, 0.07, w, { ws: 7, hs: 4, sz: 1.2 });
-    b.xf([0, 0.57, 0.42], [Math.PI / 2 + 0.25, 0, 0], 1, () => F.frust(0, 0, 0, 0.05, 0.025, 0.035, 0.012, 0.1, PAL.orange));
-    for (const k of [-1, 1]) F.ball(k * 0.045, 0.6, 0.36, 0.014, CITY.ink, { ws: 5, hs: 3 });
-  });
+  if (!b.lod) tierStueck(b, 'schwan', x, y, z, ry, SCHWAN);
 }
 function pondFountain(b, v) {
   const { F, W } = b;
@@ -555,19 +545,16 @@ function pondFountain(b, v) {
       swan(b, 2.5, wy, 0.35, 2.7);
       W.splash(1.7, wy + 0.012, 0.9, 0.25, 0.7, SURF, { T: 2.6, ph: 0.3 });
     } else if (v.fauna === 'koi') {
-      const KOI = [0xf08a3c, 0xf4f0e8, 0xe8553a, 0xf6b04a];
       for (let i = 0; i < 7; i++) {
         const a = i * 1.9 + 0.4;
         const r = 1.9 + (i % 3) * 0.6;
-        b.at(Math.sin(a) * r, wy + 0.008, Math.cos(a) * r * sz, a + 1.3, () => {
-          F.ball(0, 0, 0, 0.16, KOI[i % 4], { ws: 8, hs: 3, sz: 2.2, sy: 0.25, lat: [0, Math.PI / 2] });
-          F.ball(0, 0, -0.33, 0.07, KOI[(i + 1) % 4], { ws: 6, hs: 2, sz: 1.4, sy: 0.2, lat: [0, Math.PI / 2] });
-        });
+        tierStueck(b, 'koi', Math.sin(a) * r, wy - 0.004, Math.cos(a) * r * sz, a + 1.3, koiFarben(i));
       }
     } else if (v.fauna === 'froesche') {
       frog(b, Math.PI / 2, 4.6, 0.12, wy);
       frog(b, -Math.PI / 2, 4.6, 0.12, wy);
-      for (const [x, z] of [[-1.2, 1.7], [2.3, -1.1]]) b.xf([x, wy + 0.02, z], [0, x, 0], 0.55, () => F.ball(0, 0.12, 0, 0.2, 0x6fbf5a, { ws: 8, hs: 5, sy: 0.7 }));
+      // zwei sitzen auf Seerosenblättern
+      for (const [x, z, ry] of [[-1.7, 1.55, 0.5], [2.9, 0.9, -0.4]]) tierStueck(b, 'frosch', x, wy + 0.018, z, ry, FROSCH, 1.15);
     } else {
       duck(b, 1.5, wy, 0.9, 2.2);
       duck(b, 2.05, wy, 0.55, 2.5, { col: 0xb08a6a, head: 0xb08a6a });

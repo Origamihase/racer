@@ -616,9 +616,9 @@ const TEILE = {
 };
 /** Dieselbe Figur für weit weg (lod 3): ein Drittel der Dreiecke, ohne Gesicht und Finger. */
 const TEILE_WEIT = {
-  koerperWeit: { bau: koerperWeit, von: [...MASSE, 'oben', 'unten', 'aermel', 'handschuh', 'rockLang', 'eng', 'weit', 'schuerze'] },
+  koerperWeit: { bau: koerperWeit, von: [...MASSE, 'oben', 'unten', 'schuh', 'aermel', 'handschuh', 'rockLang', 'eng', 'weit', 'schuerze'] },
   kopfWeit: { bau: kopfWeit, von: ['s', 'haar', 'hut', 'bart'] },
-  dabeiWeit: { bau: dabeiWeit, von: [...MASSE, 'rucksack', 'tasche', 'schirm', 'ballon'] },
+  dabeiWeit: { bau: dabeiWeit, von: [...MASSE, 'schal', 'rucksack', 'tasche', 'schirm', 'ballon'] },
   hund: TEILE.hund,
 };
 // (höchstens MERKEN Teile: Eine lange Fahrt sieht Tausende Menschen. Wer steht, hält seine Teile selbst fest)
@@ -678,7 +678,7 @@ function beine(N, K, nah) {
   const rock = K.saum && !mantel;
   const kurz = look.unten === 'shorts';
   const wi = fein ? rund(10) : nah ? rund(6) : rund(4, TAU / 8);
-  const stiefel = nah && look.schuh === 'stiefel'; // (von weitem reicht die Hose bis zum Schuh)
+  const stiefel = nah && look.schuh === 'stiefel';
   // Becken: Hüfte und Bund, unten eine flache Spitze als Schritt (unter Rock und Kleid entfällt es). Vorn liegt es ein Stück
   // hinter den Beinen, hinten ist es voll. Unter dem Saum des Oberteils liegt ein weicher Schatten (k)
   if (!rock) {
@@ -690,6 +690,9 @@ function beine(N, K, nah) {
   for (const [sx, os, kn, us, fu] of [[1, J.osL, J.knL, J.usL, J.fuL], [-1, J.osR, J.knR, J.usR, J.fuR]]) {
     const dick = K.kind ? 1.05 : K.frau ? 0.96 : 1;
     const ob = [K.oberschenkel * dick, K.oberschenkel * 1.06 * dick];
+    // Von weitem ist der Schaft eines Stiefels das unterste Stück des Beins, ohne eigene Röhre
+    const schaft = !nah && look.schuh === 'stiefel' ? [{ b: us, y: -L1 + 0.128 * s, rx: K.knoechel * 1.2, rz: K.knoechel * 1.3 }, { b: us, y: -L1 - 0.01 * s, rx: K.knoechel * 1.08, rz: K.knoechel * 1.2, k: 0.94 }] : null;
+    const bein = (f) => (schaft ? (i) => (i < (f === F.bein ? 1 : 2) ? f : F.schuh) : f);
     // Knie: ein Ring am halben Gelenk. In der runden Form einer darüber und einer darunter: Gebeugt ist es außen rund, in der
     // Kniekehle legt sich der Stoff in eine Falte
     const knie = (rx, rz, q = {}) => (fein ? [{ b: os, y: -L1 + 0.45 * rx, rx, rz, ...q }, { b: us, y: -0.45 * rx, rx: rx * 0.98, rz: rz * 0.98, ...q }] : [{ b: kn, y: 0, rx, rz, ...q }]);
@@ -700,8 +703,8 @@ function beine(N, K, nah) {
         { b: os, y: -L1 + 0.135 * s, rx: K.knie * (nah ? 0.92 : 0.76), rz: K.knie * (nah ? 0.96 : 0.8) },
         ...(nah ? knie(K.knie * 0.86, K.knie * 0.94) : []),
         ...(nah ? [{ b: us, y: -L1 * 0.42, rx: K.knie * 0.84, rz: K.knie * 0.94, z: -0.008 * s }] : []),
-        { b: us, y: -L1 + (stiefel ? 0.03 : -0.012) * s, rx: K.knoechel * 0.86, rz: K.knoechel * 0.92 },
-      ], wi, F.bein);
+        ...(schaft ?? [{ b: us, y: -L1 + (stiefel ? 0.03 : -0.012) * s, rx: K.knoechel * 0.86, rz: K.knoechel * 0.92 }]),
+      ], wi, bein(F.bein));
       if (kurz) {
         N.rohr([
           { b: os, y: -0.01 * s, rx: ob[0] * 0.96, rz: ob[1] * 0.97 },
@@ -717,12 +720,12 @@ function beine(N, K, nah) {
         ? [{ b: us, y: -L1 + 0.07 * s, rx: K.knoechel * 1.02, rz: K.knoechel * 1.1, k: 0.86 }]
         : fein
           ? [{ b: us, y: -L1 + 0.1 * s, rx: prall, rz: prall * 1.06 }, { b: us, y: -L1 + 0.044 * s, rx: saum * 1.07, rz: saum * 1.14, k: 0.86 }, { b: us, y: -L1 + 0.01 * s, rx: saum * 1.08, rz: saum * 1.15, k: 0.93 }]
-          : [{ b: us, y: -L1 + 0.012 * s, rx: prall * 0.98, rz: prall * 1.05, k: 0.9 }];
+          : schaft ?? [{ b: us, y: -L1 + 0.012 * s, rx: prall * 0.98, rz: prall * 1.05, k: 0.9 }];
       N.rohr([
         { b: os, y: mantel ? -L1 * 0.3 : -0.01 * s, rx: ob[0] * (nah ? 0.95 : 0.9), rz: ob[1] * (nah ? 0.97 : 0.92) },
         ...knie(K.knie * 1.17, K.knie * 1.22, { z: 0.004 * s }),
         ...enden,
-      ], wi, F.hose, { laengs: seitlich, ...(stiefel ? {} : { ring: [fein ? 4 : 2] }) });
+      ], wi, bein(F.hose), { laengs: seitlich, ...(stiefel ? {} : { ring: [fein ? 4 : 2] }) });
     }
     schuh(N, K, fu, sx, nah);
     if (stiefel) {
@@ -768,9 +771,11 @@ function schuh(N, K, b, sx, nah) {
   const q = K.schuh / 0.079; // Maßstab: Schuh eines Erwachsenen
   const y0 = -K.ANK;
   if (!nah) {
-    // Ein stumpfer Keil: unten vier Ecken, oben der Spann und die Kappe
+    // Ein stumpfer Keil: unten vier Ecken, oben der Spann und die Kappe. Unten hat er die Farbe der hellen Sohle, sie verläuft
+    // nach oben in den Schuh
+    const hell = look.schuh !== 'schuh';
     const [e, t] = [[[-0.042, -0.05], [0.042, -0.05], [0.046, 0.108], [-0.046, 0.108]], [[-0.03, -0.035, 0.092], [0.03, -0.035, 0.092], [0.034, 0.078, 0.066], [-0.034, 0.078, 0.066]]]
-      .map((l) => l.map(([x, z, y = 0]) => N.ecke(b, x * q, y0 + y * q, z * q, x, y ? 0.08 : 0.01, z - 0.03, F.schuh, y ? 1 : 0.92)));
+      .map((l) => l.map(([x, z, y = 0]) => N.ecke(b, x * q, y0 + y * q, z * q, x, y ? 0.08 : 0.01, z - 0.03, y || !hell ? F.schuh : F.sohle, y ? 1 : hell ? 0.5 : 0.92)));
     e.forEach((v, i) => N.vier(v, e[(i + 1) % 4], t[(i + 1) % 4], t[i]));
     N.vier(...t);
     // (hebt sich die Ferse, sieht man von hinten die Sohle)
@@ -1371,6 +1376,8 @@ function gerollt(N, K, P, Q, { ab, bis, von, voll, wi }) {
   });
   for (let i = 0; i < von - 1; i++) N.vier(innen[0][i], innen[0][i + 1], innen[1][i + 1], innen[1][i]);
 }
+/** Eine Reihe des Haarkranzes, die vorn an der Schläfe auf der Haut ausläuft. */
+const anSchlaefe = (reihe) => (g) => (Math.abs(g) > 90 ? reihe(g) : [rp(reihe(g)[1], 2) - 0.01, reihe(g)[1]]);
 /** Haarkranz um den kahlen Kopf, vorn offen. */
 const kranz = (N, K, nah) => {
   const wi = teilung(nah).filter((a) => a > 58 * D && a < 302 * D);
@@ -1384,8 +1391,7 @@ const kranz = (N, K, nah) => {
     (g) => [rp(oben(g), nah) + (nah ? 0.055 : 0.07), oben(g)],
     ...(nah === 2 ? [(g) => [rp(oben(g) + 0.06, nah) - 0.01, oben(g) + 0.06]] : []),
   ];
-  // (an der Schläfe läuft er in der runden Form auf der Haut aus)
-  schale(N, K, wi, nah === 2 ? reihen.map((fn) => (g) => (Math.abs(g) > 90 ? fn(g) : [rp(fn(g)[1], 2) - 0.01, fn(g)[1]])) : reihen, F.haar, { offen: true, ks: nah === 2 ? [0.7, 0.82, 0.92, 0.94, 1, 1.03, 0.9] : [0.82, 0.88, 1, 1.02] });
+  schale(N, K, wi, nah === 2 ? reihen.map(anSchlaefe) : reihen, F.haar, { offen: true, ks: nah === 2 ? [0.7, 0.82, 0.92, 0.94, 1, 1.03, 0.9] : [0.82, 0.88, 1, 1.02] });
 };
 /** Pferdeschwanz mit Haargummi, am Hinterkopf in der Höhe hoch: unter einem Hut tiefer, sonst stäche er hindurch. */
 const zopf = (hoch, lang) => (N, K, nah) => {
@@ -1537,9 +1543,8 @@ const HUETE = {
   kappe(N, K, nah) {
     schale(N, K, teilung(nah), [
       () => [rk(0.34) + 0.105, 0.34],
-      () => [rk(0.62) + 0.13, 0.7],
-      ...(nah ? [() => [rk(0.86) + 0.1, 0.96]] : []),
-    ], nah ? (i, j) => (vorn(teilung(nah), j) ? F.hut2 : F.hut) : F.hut, { oben: [1.12], fOben: F.hut, ks: [0.92, 1, 1.03] });
+      ...(nah ? [() => [rk(0.62) + 0.13, 0.7], () => [rk(0.86) + 0.1, 0.96]] : [() => [rk(0.72) + 0.12, 0.84]]),
+    ], (i, j) => (vorn(teilung(nah), j) ? F.hut2 : F.hut), { oben: [1.12], fOben: F.hut, ks: [0.92, 1, 1.03] });
     if (nah === 2) N.kuppe(J.kopf, { p: [0, K.kopfY + 1.11 * K.hr, 0], w: [0, 1, 0] }, [K.hr * 0.09, K.hr * 0.09], K.hr * 0.05, F.hut);
     schirmchen(N, K, F.hut, { y: 0.42, lang: 0.6, tief: 0.21 });
   },
@@ -1570,7 +1575,7 @@ const HUETE = {
       () => [rk(0.3) + 0.17, 0.3, 0.03],
       () => [rk(0.6) + 0.22, 0.72, 0.03],
       ...(nah ? [() => [rk(0.86) + 0.16, 1.04, 0.03]] : []),
-    ], nah ? (i, j) => (i > 0 && j % 2 ? F.hut2 : F.hut) : F.hut, { oben: [1.24, 0.03], ks: nah ? [0.9, 1, 1.03] : [0.92, 1.02] });
+    ], (i, j) => (i > 0 && j % 2 ? F.hut2 : F.hut), { oben: [1.24, 0.03], ks: nah ? [0.9, 1, 1.03] : [0.92, 1.02] });
   },
   /** Dienstmütze der Polizei. */
   polizei(N, K, nah) {
@@ -1854,19 +1859,23 @@ function koerperWeit(N, K) {
   const o = look.oben;
   const mantel = o === 'mantel';
   const rock = K.saum && !mantel;
-  const nackt = rock || look.unten === 'shorts';
+  const kurzeHose = look.unten === 'shorts';
+  const nackt = rock || kurzeHose;
   const drei = rund(3);
+  const fRock = look.unten === 'rock' ? F.hose : F.oben;
+  const stiefel = look.schuh === 'stiefel';
+  const hell = look.schuh !== 'schuh'; // (die helle Sohle verläuft in den Schuh wie in der sparsamen Form)
   for (const [sx, os, kn, us, fu] of [[1, J.osL, J.knL, J.usL, J.fuL], [-1, J.osR, J.knR, J.usR, J.fuR]]) {
     const knie = K.knie * (nackt ? 1.02 : 1.24);
     const unten = K.knoechel * (nackt ? 0.98 : (look.weit ?? 1.12) * 1.28);
     N.rohr([
       { b: os, y: mantel ? -L1 * 0.3 : -0.01 * s, rx: K.oberschenkel, rz: K.oberschenkel * 1.06 },
-      { b: kn, y: 0, rx: knie, rz: knie * 1.06 },
-      { b: us, y: -L1, rx: unten, rz: unten * 1.1 },
-    ], drei, (i) => (nackt && (rock || i) ? F.bein : F.hose));
-    // Schuh: ein stumpfer Keil, von oben und von der Seite zu sehen
+      kurzeHose ? { b: os, y: -L1 + 0.05 * s, rx: knie * 1.12, rz: knie * 1.18 } : { b: kn, y: 0, rx: knie, rz: knie * 1.06 }, // (eine kurze Hose endet über dem Knie)
+      ...(stiefel ? [{ b: us, y: -L1 + 0.128 * s, rx: K.knoechel * 1.24, rz: K.knoechel * 1.34 }, { b: us, y: -L1, rx: K.knoechel * 1.1, rz: K.knoechel * 1.2 }] : [{ b: us, y: -L1, rx: unten, rz: unten * 1.1 }]),
+    ], drei, (i) => (i > 1 ? F.schuh : i ? (nackt ? F.bein : F.hose) : rock ? fRock : F.hose));
+    // Schuh: ein stumpfer Keil, von oben und von der Seite zu sehen (unten schauen die Normalen waagrecht: Die Sohle teilt sich die Ecken)
     const [h, b, l] = [K.ANK, K.knoechel * 1.1, 0.108 * s];
-    const e = [[0, 0.02 * s, -0.02 * s, 0, 1, 0], [-b, -h, -b, -1, 0.3, -0.4], [b, -h, -b, 1, 0.3, -0.4], [sx * 0.008 * s + b * 0.9, -h, l, 0.6, 0.6, 1], [sx * 0.008 * s - b * 0.9, -h, l, -0.6, 0.6, 1]].map(([x, y, z, ...n]) => N.ecke(fu, x, y, z, ...n, F.schuh));
+    const e = [[0, 0.02 * s, -0.02 * s, 0, 1, 0], [-b, -h, -b, -1, 0, -0.4], [b, -h, -b, 1, 0, -0.4], [sx * 0.008 * s + b * 0.9, -h, l, 0.6, 0, 1], [sx * 0.008 * s - b * 0.9, -h, l, -0.6, 0, 1]].map(([x, y, z, ...n], j) => N.ecke(fu, x, y, z, ...n, j && hell ? F.sohle : F.schuh, j && hell ? 0.5 : 1));
     for (let j = 1; j < 5; j++) N.drei(e[0], e[j], e[(j % 4) + 1]);
     N.i.push(e[1], e[2], e[3], e[1], e[3], e[4]); // (die Sohle, mit denselben Ecken)
   }
@@ -1874,14 +1883,19 @@ function koerperWeit(N, K) {
   const y = (v) => v - K.yTaille;
   const jacke = /^(jacke|mantel|weste)$/.test(o);
   const dick = jacke ? 1.05 : 1;
+  // (ein Rock beginnt an der Taille, wenn das Oberteil in ihm steckt)
+  const taille = look.unten === 'rock' && !ueberRock(look) ? { b: J.becken, y: K.yTaille - K.hipY, rx: R.taille[0] * 1.06, rz: R.taille[1] * 1.06 } : null;
   if (K.saum) {
     N.fuss[J.rock] = [0, K.hipY - K.saum.lang, 0];
-    const f = look.unten === 'rock' ? F.hose : F.oben;
-    N.rohr([{ b: J.rock, y: 0, rx: K.saum.rx, rz: K.saum.rz, k: 0.93 }, { b: J.becken, y: 0.06 * s, rx: K.saum.hx * 0.94, rz: K.saum.hz * 0.94 }], RUMPF_WEIT, (i, j) => (mantel && !j ? F.zweit : f));
-    saumZu(N, K, RUMPF_WEIT, f);
+    N.rohr([
+      { b: J.rock, y: 0, rx: K.saum.rx, rz: K.saum.rz, k: 0.93 },
+      ...(taille ? [{ b: J.becken, y: 0, rx: K.saum.hx, rz: K.saum.hz }, taille] : [{ b: J.becken, y: 0.06 * s, rx: K.saum.hx * 0.94, rz: K.saum.hz * 0.94 }]),
+    ], RUMPF_WEIT, (i, j) => (mantel && !j ? F.zweit : fRock));
+    saumZu(N, K, RUMPF_WEIT, fRock);
   } else N.fuss[J.rock] = [0, K.hipY - K.tief, 0];
   N.rohr([
-    K.saum ? { b: J.becken, y: 0, rx: R.huefte[0] * 0.98, rz: R.huefte[1] * 0.98, k: 0.95 } : { b: J.rock, y: 0, rx: R.huefte[0] * 1.08, rz: R.huefte[1] * 1.08, k: 0.95 },
+    taille ? { ...taille, y: taille.y - 0.02 * s, rx: R.taille[0], rz: R.taille[1] }
+      : K.saum ? { b: J.becken, y: 0, rx: R.huefte[0] * 0.98, rz: R.huefte[1] * 0.98, k: 0.95 } : { b: J.rock, y: 0, rx: R.huefte[0] * 1.08, rz: R.huefte[1] * 1.08, k: 0.95 },
     { b, y: y(K.yBrust), rx: R.brust[0] * dick, rz: R.brust[1] * dick },
     { b, y: y(K.yN), rx: R.kragen[0] * 1.2, rz: R.kragen[1] * 1.2, k: 1.02 },
   ], RUMPF_WEIT, (i, j) => (o === 'latz' && i === 0 ? F.hose : (jacke && j === 0) || (o === 'streifen' && i) ? F.zweit : F.oben), { oben: 0 });
@@ -1937,11 +1951,15 @@ function kopfWeit(N, K) {
   band(haut, reihe(stirn(0, kahl ? 0 : 0.07), F.haut));
   kappe(baertig ? kinn(F.haar, 0.95) : haut, -0.96, baertig ? F.haar : F.haut, 0.86);
   const rand = reihe(stirn(kahl ? 0 : 0.02 + fuelle * 0.3), fHaar, 0.94);
-  // (im Nacken reicht das Haar tiefer)
+  // (im Nacken reicht das Haar tiefer; der Kranz um eine Glatze reicht bis an die Schläfen)
   if (haar !== 'kahl') {
-    const n = [2, 3].map((q) => N.ecke(J.kopf, Math.sin(wi[q]) * 0.84 * h, K.kopfY - 0.62 * h, Math.cos(wi[q]) * 0.84 * h, Math.sin(wi[q]), -0.5, Math.cos(wi[q]), F.haar, 0.88));
-    const o = kahl ? [2, 3].map((q) => N.ecke(J.kopf, Math.sin(wi[q]) * 1.09 * h, K.kopfY + 0.2 * h, Math.cos(wi[q]) * 1.09 * h, Math.sin(wi[q]), 0, Math.cos(wi[q]), F.haar)) : [rand[2], rand[3]];
-    N.vier(n[0], n[1], o[1], o[0]);
+    const um = kahl ? [1, 2, 3, 4] : [2, 3];
+    const n = um.map((q) => {
+      const [r, y] = !kahl ? [0.84, -0.62] : q === 1 || q === 4 ? [1.07, -0.1] : [0.95, -0.62];
+      return N.ecke(J.kopf, Math.sin(wi[q]) * r * h, K.kopfY + y * h, Math.cos(wi[q]) * r * h, Math.sin(wi[q]), -0.5, Math.cos(wi[q]), F.haar, 0.88);
+    });
+    const o = um.map((q) => (kahl ? N.ecke(J.kopf, Math.sin(wi[q]) * 1.1 * h, K.kopfY + 0.2 * h, Math.cos(wi[q]) * 1.1 * h, Math.sin(wi[q]), 0, Math.cos(wi[q]), F.haar) : rand[q]));
+    for (let q = 1; q < um.length; q++) N.vier(n[q - 1], n[q], o[q], o[q - 1]);
   }
   if (LANG[haar]) {
     const { bis, weit, nach } = LANG[haar];
@@ -1957,16 +1975,23 @@ function kopfWeit(N, K) {
     return;
   }
   band(rand, reihe(() => [1.02, 0.4], fHaar), 1, 4);
-  // Hut: Rand, Krone, Deckel; der Strohhut hat eine Krempe
+  // Hut: Rand, Krone, Deckel; der Strohhut hat eine Krempe. Den hellen Umschlag einer Mütze, das helle Feld der Kappe und den
+  // dunklen Schirm der Dienstmütze sieht man auch von weitem
   const stroh = look.hut === 'stroh';
-  const reihen = (stroh ? [[1.65, 0.42], [0.98, 0.54], [0.86, 1.08]] : [[1.13, 0.3], [1.04, 0.74]]).map((q, i) => reihe(() => q, F.hut, i ? 1 : 0.95));
-  for (let i = 1; i < reihen.length; i++) band(reihen[i - 1], reihen[i]);
+  const umschlag = /^(muetze|zipfel|polizei)$/.test(look.hut);
+  const dienst = look.hut === 'polizei';
+  if (umschlag) band(reihe(() => [1.14, 0.3], F.hut2, 0.95), reihe(() => [1.16, 0.56], F.hut2), 0, dienst ? 5 : 6);
+  if (dienst) band(reihe(() => [1.2, 0.24], F.dunkel), reihe(() => [1.16, 0.56], F.dunkel), 5);
+  const reihen = (stroh ? [[1.65, 0.42], [0.98, 0.54], [0.86, 1.08]] : [umschlag ? [1.16, 0.56] : [1.13, 0.3], [1.04, 0.74]]).map((q, i) => reihe(() => q, F.hut, i ? 1 : 0.95));
+  for (let i = 1; i < reihen.length; i++) band(reihen[i - 1], reihen[i], 0, look.hut === 'kappe' ? 5 : 6);
+  if (look.hut === 'kappe') band(reihe(() => [1.13, 0.3], F.hut2, 0.95), reihe(() => [1.04, 0.74], F.hut2), 5);
   kappe(reihen.at(-1), stroh ? 1.18 : look.hut === 'zipfel' ? 1.6 : 1.24, F.hut, 1.03);
 }
 
 /** Was jemand weit weg dabeihat: nur, was man dort noch sieht. */
 function dabeiWeit(N, K) {
   const { look, s, R } = K;
+  if (look.schal) N.rohr([[-0.045, 1.5], [0.05, 1.22]].map(([h, r]) => ({ b: J.brust, y: K.yN - K.yTaille + h * s, rx: R.kragen[0] * r, rz: R.kragen[1] * r })), RUMPF_WEIT, F.schal);
   if (look.rucksack) N.kasten(J.brust, [0, K.yBrust - K.yTaille - 0.05 * s, -R.brust[1] - 0.06 * s], [0.27 * s, 0.34 * s, 0.17 * s], F.tasche, { ohne: 'v' });
   if (look.tasche === 'hand' || look.tasche === 'tuete') N.kasten(J.tasche, [0, -0.2 * s, 0], [0.11 * s, 0.22 * s, 0.24 * s], F.tasche, { spitz: 0.8, ohne: 'u' });
   if (look.ballon) N.kugel(J.ballon, [0.05, 1.12, 0], [0.16, 0.2, 0.16], F.ballon, { ws: 5, hs: 2 });

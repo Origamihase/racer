@@ -5,7 +5,7 @@
 // hinter dem Zielbrunnen und für alles, was ohne leben.js auskommt.
 // Oberteil im Eimer T (Instanzfarbe), alles andere in F, Schilder in G. Ursprung: Boden zwischen den Füßen (sitzend:
 // Boden unter der Hüfte, die Sitzfläche liegt in 0,475 m Höhe wie bei der Bank), Blick nach +z.
-import { CITY, PAL, mix, makeKit, Bau } from './citycore.js';
+import { CITY, PAL, makeKit, Bau } from './citycore.js';
 import { FIGUR } from '../../curve.js';
 import { bike } from './parts.js';
 import { masse } from './mensch.js';
@@ -14,6 +14,7 @@ import * as HA from './haltung.js';
 import { faecher } from './garderobe.js';
 import { besetze, stellung, stelleAuf, TUT } from './leben.js';
 import { DOG_AT, STREET } from './layout.js';
+import { taubenFarben, tierStueck } from './tiere.js';
 
 const CLOTH = CITY.cloth;
 const SKIN = CITY.skin;
@@ -221,26 +222,10 @@ defs.dog = {
     return { w: 0.4, d: 0.7, h: 0.6, at: DOG_AT, fleck: [0.6, 0.85] };
   },
 };
-/** Taube: rundlicher Körper, Köpfchen mit Schnabel, Schwanzfächer; pickt (o.peck) oder schaut geradeaus. */
-function pigeon(b, peck) {
-  b.organisch(() => taube(b, peck), FIGUR);
-}
-function taube(b, peck) {
-  const { F, G } = b;
-  const grey = 0x9aa3b5;
-  F.ball(0, 0.1, 0, 0.075, grey, { ws: 8, hs: 4, sz: 1.45, sy: 0.9 });
-  F.ball(0, 0.135, 0.05, 0.06, mix(grey, 0x6f8f9f, 0.4), { ws: 7, hs: 3, sz: 1.1 });
-  const hy = peck ? 0.1 : 0.2;
-  const hz = peck ? 0.16 : 0.1;
-  F.ball(0, hy, hz, 0.042, mix(grey, 0x5a6f8a, 0.3), { ws: 7, hs: 4 });
-  b.xf([0, hy - 0.005, hz + 0.035], [Math.PI / 2 + (peck ? 0.5 : 0), 0, 0], 1, () => F.cyl(0, 0, 0, 0.012, 0.002, 0.035, 0xe0a46a, { seg: 4, top: false }));
-  for (const sx of [-1, 1]) G.disc(sx * 0.03, hy + 0.012, hz + 0.022, 0.009, PAL.ink, { seg: 5 });
-  b.xf([0, 0.11, -0.1], [0.35, 0, 0], 1, () => F.extrude([[-0.035, 0], [0.035, 0], [0.05, -0.1], [-0.05, -0.1]], -0.006, 0.006, mix(grey, CITY.ink, 0.35), { crease: 0.4 }));
-  for (const sx of [-1, 1]) F.rod([sx * 0.025, 0.04, 0.01], [sx * 0.025, 0, 0.02], 0.006, 0xe08a7a, { seg: 3 });
-}
-
-defs.pigeon = { kind: 'animal', far: false, fade: 0.2, make: (b) => (pigeon(b, false), { w: 0.16, d: 0.3, h: 0.25 }) };
-defs.pigeonPeck = { kind: 'animal', far: false, fade: 0.2, make: (b) => (pigeon(b, true), { w: 0.16, d: 0.3, h: 0.2 }) };
+/** Tauben (tiere.js): Eine schaut geradeaus, eine pickt. */
+const TAUBE = taubenFarben(0x9aa3b5);
+defs.pigeon = { kind: 'animal', far: false, fade: 0.2, make: (b) => (tierStueck(b, 'taube', 0, 0, 0, 0, TAUBE), { w: 0.18, d: 0.32, h: 0.25 }) };
+defs.pigeonPeck = { kind: 'animal', far: false, fade: 0.2, make: (b) => (tierStueck(b, 'taubePickt', 0, 0, 0, 0, TAUBE), { w: 0.18, d: 0.34, h: 0.2 }) };
 defs.bikeLean = { kind: 'small', far: true, fade: 0.6, make: (b) => (bike(b, 0, 0, 0x4fae6a), { w: 0.6, d: 1.4, h: 1.05, at: [0.62, 0, 0.1] }) };
 /** Offener Gitarrenkoffer mit ein paar Münzen auf dem Boden vor der Figur. */
 function guitarCase(b) {

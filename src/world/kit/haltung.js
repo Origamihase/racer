@@ -818,8 +818,9 @@ export function schildhalten(h, K, t, seed = 1) {
   h[H.fL] = 0.03;
   h[H.fR] = -0.03;
   const [y, z] = schildOrt(K);
-  for (const sx of [1, -1]) hand(h, sx, 0.2 - (sx * h[H.px] * q) / K.arm, (y - K.yS - h[H.py] * q) / K.arm, z / K.arm, 1, -0.4, -0.2);
-  umsehen(h, t, seed, 0.6);
+  // (die Arme so weit außen und der Kopf nur so weit gedreht, dass kein Ellbogen vor dem Gesicht steht)
+  for (const sx of [1, -1]) hand(h, sx, 0.28 - (sx * h[H.px] * q) / K.arm, (y - K.yS - h[H.py] * q) / K.arm, z / K.arm, 1, -0.4, -0.2);
+  umsehen(h, t, seed, 0.35);
   return h;
 }
 

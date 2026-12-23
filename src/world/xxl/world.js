@@ -664,7 +664,8 @@ export class XxlWorld {
         const side = rnd() < 0.5 ? -1 : 1;
         const pick = rnd();
         const x = ctx.edge(s1, side) + side * 0.9;
-        if (pick < 0.4) addProp(out, PROP.deer, x + side * 0.6, s1, 1, 1, 1, side < 0 ? 0 : Math.PI, 0xffffff);
+        // (das Reh tritt aus der Hecke am Waldrand: Kopf, Hals und Vorderbeine stehen davor)
+        if (pick < 0.4) addProp(out, PROP.deer, x - side * 1.1, s1, 1, 1, 1, side < 0 ? 0 : Math.PI, 0xffffff);
         else if (pick < 0.7) addProp(out, PROP.hide, x + side * 2.2, s1, 1, 1, 1, side < 0 ? 0 : Math.PI, 0xffffff);
         else addProp(out, PROP.bench, x + side * 0.2, s1, 1, 1, 1, side < 0 ? -Math.PI / 2 : Math.PI / 2, 0xffffff);
       }

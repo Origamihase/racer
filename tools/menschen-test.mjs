@@ -53,7 +53,7 @@ const jede = function* (zahl, grade) {
 // --- 1. Was sie kosten ------------------------------------------------------------------------------------------------
 // je Form [Name, Dreiecke im Mittel, Dreiecke höchstens, Ecken im Mittel] (Mitte Dezember 2026 hatte jeder Mensch nah rund
 // 480 und fern 200 Dreiecke; dafür zeichnet das Spiel jetzt ab 60 m die einfache Form, LEBEN in leben.js)
-const KOSTEN = [['voll', 800, 1450, 610], ['sparsam', 330, 640, 270], ['rund', 2950, 5000, 1850], ['einfach', 165, 390, 140]];
+const KOSTEN = [['voll', 800, 1450, 610], ['sparsam', 330, 640, 270], ['rund', 2950, 5000, 1850], ['einfach', 170, 430, 150]];
 {
   const summe = KOSTEN.map(() => ({ d: [], e: [] }));
   for (const wer of jede(20, [2, 13, 25])) {
@@ -372,9 +372,9 @@ for (const name of ['Hanau', 'Fulda']) {
     const h = px / FEIN;
     const [B, H] = [Math.ceil(1.6 / px) * FEIN, Math.ceil(2.7 / px) * FEIN];
     const tief = new Float64Array(B * H).fill(-Infinity);
-    const wer = new Int16Array(B * H).fill(-1);
+    const licht = new Float64Array(B * H * 3);
     const [c, s] = [Math.cos(az), Math.sin(az)];
-    for (const { p, fach } of tris) {
+    for (const { p, ecken: e } of tris) {
       const [q0, q1, q2] = p.map(([x, y, z]) => [(x * c - z * s + 0.8) / h, (y + 0.1) / h, x * s + z * c]);
       const A = (q1[0] - q0[0]) * (q2[1] - q0[1]) - (q2[0] - q0[0]) * (q1[1] - q0[1]);
       if (A <= 1e-12) continue;
@@ -387,26 +387,28 @@ for (const name of ['Hanau', 'Fulda']) {
         const z = g * q0[2] + k * q1[2] + (1 - g - k) * q2[2];
         if (g < 0 || k < 0 || g + k > 1 || z <= tief[y * B + x]) continue;
         tief[y * B + x] = z;
-        wer[y * B + x] = fach;
+        // (die Farbe läuft wie auf der Grafikkarte von Ecke zu Ecke)
+        for (let a = 0; a < 3; a++) licht[(y * B + x) * 3 + a] = [g, k, 1 - g - k].reduce((v, w, i) => v + w * farben[e[i][0] * 3 + a] * e[i][1], 0);
       }
     }
     const out = new Float64Array((B / FEIN) * (H / FEIN) * 4);
-    for (let k = 0; k < wer.length; k++) {
-      if (wer[k] < 0) continue;
+    for (let k = 0; k < tief.length; k++) {
+      if (tief[k] === -Infinity) continue;
       const o = (Math.floor(k / B / FEIN) * (B / FEIN) + Math.floor((k % B) / FEIN)) * 4;
-      for (let a = 0; a < 3; a++) out[o + a] += Math.sqrt(farben[wer[k] * 3 + a]) / FEIN ** 2;
+      for (let a = 0; a < 3; a++) out[o + a] += Math.sqrt(licht[k * 3 + a]) / FEIN ** 2;
       out[o + 3] += 1 / FEIN ** 2;
     }
     return out;
   };
   // von Form zu Form: ein Bildpunkt (m) in dem Abstand, in dem sie wechseln (leben.js NETZE), so viel vom Umriss und so viele
-  // Farbstufen (von 255, im Mittel über die Figur vor hellem Grau) dürfen anders sein
-  const WECHSEL = [[2, 0, 0.012, 0.08, 11], [0, 1, 0.036, 0.17, 21], [1, 3, 0.064, 0.29, 28]];
-  const groesste = WECHSEL.map(() => [0, 0]);
+  // Farbstufen (von 255, im Mittel über die Figur vor hellem Grau) dürfen anders sein; zuletzt die Farbstufen in einem Streifen
+  // von 12 cm Höhe: Im Mittel über alles fällt ein Stiefel, der die Farbe der Hose annimmt, nicht auf
+  const WECHSEL = [[2, 0, 0.012, 0.08, 11, 24], [0, 1, 0.036, 0.17, 21, 44], [1, 3, 0.064, 0.29, 28, 63]];
+  const groesste = WECHSEL.map(() => [0, 0, 0]);
   for (const wer of jede(1, [3, 14, 24])) {
     const figur = stelle(wer.art, wer.tut, wer);
     const formen = [0, 1, 2, 3].map((lod) => flaechenVon(figur, lod));
-    WECHSEL.forEach(([a, b, px, umriss, farbe], nr) => {
+    WECHSEL.forEach(([a, b, px, umriss, farbe, streifen], nr) => {
       for (const az of [0.2, 3.3]) {
         const [P, Q] = [a, b].map((lod) => bild(formen[lod], az, px, figur.w.farben));
         let [voll, rand, bunt] = [0, 0, 0];
@@ -417,11 +419,24 @@ for (const name of ['Hanau', 'Fulda']) {
         }
         const g = groesste[nr];
         [g[0], g[1]] = [Math.max(g[0], rand / voll), Math.max(g[1], bunt / voll)];
+        const zeile = Math.ceil(1.6 / px) * 4;
+        const hoch = Math.max(1, Math.round(0.12 / px));
+        for (let y = 0; y * zeile < P.length; y += hoch) {
+          const [p, q] = [P, Q].map((bild_) => {
+            const s = [0, 0, 0, 0];
+            for (let o = y * zeile; o < Math.min(P.length, (y + hoch) * zeile); o++) s[o % 4] += bild_[o];
+            return s;
+          });
+          if (Math.min(p[3], q[3]) * px * px < 0.012) continue; // (kaum etwas da)
+          const d = ([0, 1, 2].reduce((v, k) => v + Math.abs(p[k] / p[3] - q[k] / q[3]), 0) * 255) / 3;
+          g[2] = Math.max(g[2], d);
+          ok(d < streifen, `${wer.art} (${wer.tut}; ${kleidung(figur.w)}): Von „${KOSTEN[a][0]}“ zu „${KOSTEN[b][0]}“ ändert sich die Farbe in ${(y * px - 0.1).toFixed(2)} m Höhe um ${d.toFixed(0)} Stufen`);
+        }
         ok(rand / voll < umriss && bunt / voll < farbe, `${wer.art} (${wer.tut}; ${kleidung(figur.w)}): Von „${KOSTEN[a][0]}“ zu „${KOSTEN[b][0]}“ springen ${((100 * rand) / voll).toFixed(0)} % des Umrisses und ${(bunt / voll).toFixed(0)} Farbstufen`);
       }
     });
   }
-  console.log(`Wechsel der Form: ${WECHSEL.map(([a, b], nr) => `${KOSTEN[a][0]} zu ${KOSTEN[b][0]} höchstens ${(groesste[nr][0] * 100).toFixed(0)} % des Umrisses und ${groesste[nr][1].toFixed(0)} Farbstufen`).join(', ')}`);
+  console.log(`Wechsel der Form: ${WECHSEL.map(([a, b], nr) => `${KOSTEN[a][0]} zu ${KOSTEN[b][0]} höchstens ${(groesste[nr][0] * 100).toFixed(0)} % des Umrisses, ${groesste[nr][1].toFixed(0)} Farbstufen im Mittel und ${groesste[nr][2].toFixed(0)} in einem Streifen`).join('; ')}`);
 }
 
 // --- 9. Der Stoff (pluesch.js) ----------------------------------------------------------------------------------------

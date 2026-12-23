@@ -24,7 +24,7 @@ const leinwand = new Proxy({}, {
   set: (t, k, v) => ((t[k] = v), true),
 });
 globalThis.document ??= { createElement: () => ({ width: 0, height: 0, getContext: () => leinwand, style: {} }) };
-const { W, STANDBILD, istWeich, weichheit } = await import('../src/curve.js');
+const { W, FIGUR, STANDBILD, formWert, istWeich, weichheit } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { Bau, CITY, PAL } = await import('../src/world/kit/citycore.js');
 const { buchs, krone, seerose, strauss, wiese } = await import('../src/world/kit/blumen.js');
@@ -415,12 +415,14 @@ let grashalme = 0;
     ok(!nackt.length, `Brunnen in ${p.name}: ${nackt.length} Ballen Laub von ${nackt.map((B) => (2 * B.r).toFixed(1)).join(', ')} m ohne Büschel, aus der Nähe ein Ball`);
     const falsch = kugeln.filter((B) => B.laub && (!laubFarben.has(B.farbe) || B.r < 0.06));
     ok(!falsch.length, `Brunnen in ${p.name}: ${falsch.length} Kugeln sind Büsche, aber aus Bronze oder so klein wie eine Erbse`);
+    // (Tiere sind FIGUR und haben nie Blätter: Am Hals einer Taube schimmert es grün wie Patina)
+    const tier = weichheit(formWert(null, FIGUR));
     let patina = 0;
     let blaetter = 0;
     for (const { attributes: { color: c, cwForm: f } } of [brunnen.fixed, brunnen.tint].filter(Boolean)) {
       for (let i = 0; i < f.count; i++) {
         // (Laub hat mindestens 1,7-mal so viel Grün wie Blau, die Patina 1,3-mal)
-        if (weichheit(f.array[i]) <= 0 || c.getY(i) < 1.02 * c.getX(i) || c.getY(i) < c.getZ(i) || c.getY(i) > 1.5 * c.getZ(i)) continue;
+        if (weichheit(f.array[i]) <= 0 || weichheit(f.array[i]) === tier || c.getY(i) < 1.02 * c.getX(i) || c.getY(i) < c.getZ(i) || c.getY(i) > 1.5 * c.getZ(i)) continue;
         patina++;
         if (weichheit(f.array[i]) !== STANDBILD) blaetter++;
       }

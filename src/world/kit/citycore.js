@@ -826,6 +826,13 @@ function soften(mat) {
   });
 }
 
+/**
+ * Der Stoff der Menschen und Tiere (pluesch.js). Alle Orte teilen sich core.pluesch; einen eigenen braucht nur, was in Instanzen
+ * dasteht (die Rehe, xxl/forest.js), sonst suchte three.js bei jedem Wechsel dessen Programm neu. ohneWurf: Das Material kommt
+ * zum Bisherigen dazu.
+ */
+export const plueschStoff = (F) => ohneWurf(() => pluesch(soften(Object.assign(F.lambert({ vertexColors: true }), { shadowSide: THREE.FrontSide }))));
+
 const cores = new WeakMap();
 /** Gemeinsame Materialien aller Stadt-Bausteine einer Material-Fabrik (ein Satz für alle Baukästen). */
 export function cityCore(F) {
@@ -843,8 +850,7 @@ export function cityCore(F) {
       // ein heller Streifen stehen (die Rückseite der dünnen Dachplatte liegt zu nah an der Wand darunter)
       // weich (curve.js): Kronen, Büsche und Figuren mit weichem Lichtübergang und Kantenlicht, Kontakt-AO am Fuß
       matte: weich(soften(Object.assign(F.lambert({ vertexColors: true }), { shadowSide: THREE.FrontSide })), { aussen: true }),
-      // der Stoff der Menschen und Hunde (leben.js); ohneWurf: Sein Material kommt zum Bisherigen dazu
-      pluesch: ohneWurf(() => pluesch(soften(Object.assign(F.lambert({ vertexColors: true }), { shadowSide: THREE.FrontSide })))),
+      pluesch: plueschStoff(F),
       glossy: scheiben(fensterlicht(soften(F.std({ vertexColors: true, map: atlasTexture(), roughness: 0.42, metalness: 0, envMapIntensity: 0.8, ...FRONT })))),
       water: waterMaterial(F, uWater, uShow),
       // Leuchtendes (Ampel, Lichterketten): ohne Licht und Schatten, damit es auch im Schatten leuchtet
