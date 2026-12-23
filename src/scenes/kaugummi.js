@@ -23,11 +23,13 @@ import { kgTon, play } from './kaugummi-ton.js';
  * look, fov (Grad hoch) und quer (so viele Grad mindestens breit, 86 wie beim Fahren: main/kameras.js setFov); x relativ
  * zur Kammer der Wette. Alle vom Gehweg oder Streifen aus, nie von der Fahrbahn: Mini Adam von der Seite, den Automaten
  * schräg von vorn. rede: Mini Adam von vorn, neben ihm die Kammer der Wette, kammer: dasselbe näher, wenn er auf sie zeigt.
+ * hoch: Hochkant schaut die Kamera so viel höher (m), das Bild rückt also nach unten – auf dem Handy liegt die Wette am Rand
+ * sonst über seinen Augen.
  */
 export const KG_SHOTS = {
   totale: { pos: [1.6, 1.3, 1.25], look: [0.1, 0.85, 0.05], fov: 48, quer: 86 },
-  rede: { pos: [0.75, 1.2, 1.45], look: [-0.14, 0.98, 0.2], fov: 42, quer: 40 },
-  kammer: { pos: [0.34, 1.22, 1.05], look: [-0.17, 1.08, 0.15], fov: 38, quer: 42 },
+  rede: { pos: [0.75, 1.2, 1.45], look: [-0.14, 0.98, 0.2], fov: 42, quer: 40, hoch: 0.16 },
+  kammer: { pos: [0.34, 1.22, 1.05], look: [-0.17, 1.08, 0.15], fov: 38, quer: 42, hoch: 0.07 },
   griff: { pos: [1.0, 1.08, 0.72], look: [-0.02, 0.86, 0.12], fov: 34, quer: 86 },
   klappe: { pos: [0.85, 0.96, 0.66], look: [0, 0.78, 0.12], fov: 32, quer: 86 },
   ende: { pos: [2.0, 1.25, 1.9], look: [-0.1, 0.85, 0.2], fov: 50, quer: 86 },
@@ -125,8 +127,9 @@ function toBody(p, out) {
  */
 function shot(s, dx = 0, k = 1) {
   const sg = kgRun.sg;
+  const hoch = window.innerWidth < window.innerHeight ? (s.hoch ?? 0) : 0;
   kam.pos.lerp(P.set(s.pos[0] * sg + dx, s.pos[1], s.pos[2]), k);
-  kam.look.lerp(L.set(s.look[0] * sg + dx, s.look[1], s.look[2]), k);
+  kam.look.lerp(L.set(s.look[0] * sg + dx, s.look[1] + hoch, s.look[2]), k);
   kam.fov += (s.fov - kam.fov) * k;
   kam.quer += (s.quer - kam.quer) * k;
 }

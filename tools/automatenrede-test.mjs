@@ -500,10 +500,16 @@ const { buildAutomat, TEIL } = await import('../src/models/kaugummiautomat.js');
   const buehne = (g, A) => setSceneContext({ game: g, camera, setFov, view: 'drone', drone: {}, fxState: {}, audio: null, UP_AXIS: new THREE.Vector3(0, 1, 0), get worldT() { return g.t; }, xxl: { signs: { automat: () => A } }, tesla: { adam: { root: imAuto } }, updateCarMatrix: nix, placeDrone: nix, placeInterior: nix, cockpit: {} });
   const fenster = (w, h) => (globalThis.window = { ...globalThis.window, innerWidth: w, innerHeight: h });
   const kopf = () => kgRun.adam.root.getObjectByName('headMesh').getWorldPosition(new THREE.Vector3());
+  /** Wo im Bild seine Augen beginnen (0: oberer Rand, 1: unterer). */
+  const augen = () => {
+    const box = new THREE.Box3().setFromObject(kgRun.adam.root.getObjectByName('eyes'));
+    return 0.5 - box.getCenter(new THREE.Vector3()).setY(box.max.y).project(camera).y / 2;
+  };
 
   // Jede Kammer jeder Bauart, um die gewettet wird, quer und hochkant: Beim Reden sieht man Mini Adam und das Fenster der
   // Kammer, beim Vorlesen auch, und nie steckt die Kamera in seinem Kopf (so war es beim Bau: der Kopf aufgeschnitten, die
-  // Kammer dahinter)
+  // Kammer dahinter). Auf dem Handy reicht die Wette am Rand hochkant bis auf 43 % der Höhe (gemessen bei 390 × 664 und
+  // 390 × 844), darunter schaut er heraus.
   const bauart = new Map();
   for (const p of automatenOrte()) {
     const tl = townLen(p.pop);
@@ -534,7 +540,7 @@ const { buildAutomat, TEIL } = await import('../src/models/kaugummiautomat.js');
       const q = p.project(camera);
       return { im: Math.max(Math.abs(q.x), Math.abs(q.y)) < 0.98 && q.z < 1, frei: !ray.intersectObjects(teile, false).length };
     }));
-    for (const [format, w, h] of [['quer', 1600, 900], ['hochkant', 390, 844]]) {
+    for (const [format, w, h] of [['quer', 1600, 900], ['hochkant', 390, 844], ['hochkant im Browser', 390, 664]]) {
       const wo = `${name}, ${format}`;
       fenster(w, h);
       const R = (g.automat = { a, col, w: { nr: 4 }, phase: 'aus', phaseT: g.t, z: { scam: 0 }, cur: null });
@@ -566,6 +572,7 @@ const { buildAutomat, TEIL } = await import('../src/models/kaugummiautomat.js');
         ok(E.every((e) => e.frei), `${wo}: ${wann} steht Mini Adam vor dem Fenster der Kammer`);
         const K = kopf().project(camera);
         ok(Math.abs(K.x) < 0.85 && Math.abs(K.y) < 0.85, `${wo}: ${wann} ist Mini Adams Kopf nicht im Bild (${f1(K.x)}, ${f1(K.y)})`);
+        if (h > w) ok(augen() > 0.45 && augen() < 0.6, `${wo}: ${wann} beginnen Mini Adams Augen auf ${f1(augen() * 100)} % der Höhe, darüber liegt die Wette`);
       }
       lauf(2, 'ziehen');
       lauf(3, 'fertig');
