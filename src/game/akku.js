@@ -90,8 +90,8 @@ export class Akku {
     this.amRand = false;
     // der Park, den OMI zuletzt als zu weit gestrichen hat (journeyBattery); nach dem Laden wieder keiner
     this.dropped = -1;
-    // wo auf dem Band der geplante Stopp lag, als er eingeplant wurde (planStop; NaN: noch nicht bekannt)
-    this.stoppS = NaN;
+    // wo auf dem Band der geplante Stopp lag, als er eingeplant wurde (planStop; −∞: unbekannt, jeder Weg gilt als neu)
+    this.stoppS = -Infinity;
     // wann OMI den geplanten Park wieder auf „zu weit“ prüft (Spielzeit) und welchen Plan sie behalten hat
     // (journeyBattery). (Audit 8, Befund S1, 16.12.2026: Beide überlebten Game.start; die Spielzeit beginnt aber in
     // jedem Stream bei 0, und im nächsten Stream derselben Seite war die Prüfung so lange gesperrt, wie der vorige
@@ -202,7 +202,7 @@ export class Akku {
       const r = trip.nextRest();
       // (… und nur einmal je Park: Plant der Spieler ihn danach wieder ein, bleibt er eingeplant – sonst strich und
       // nannte OMI ihn alle fünf Sekunden neu, Prüfstand zielwahl, Keim 533; dropped, nach dem Laden wieder keiner)
-      const neu = !!r && !(trip.s + r.m <= this.stoppS + WEG_GLEICH);
+      const neu = !!r && trip.s + r.m > this.stoppS + WEG_GLEICH;
       if (r && r.planned && !this.reachable(r, neu ? A.reserve : 1) && r.park !== this.dropped) {
         const pk = trip.stop;
         trip.setStop(-1);
@@ -495,7 +495,7 @@ export class Akku {
     if (r.post >= 0) trip.setPost(r.post, !!r.abstecher);
     else trip.setStop(r.park);
     const halt = trip.nextRest();
-    this.stoppS = halt && halt.planned ? trip.s + halt.m : NaN;
+    this.stoppS = halt && halt.planned ? trip.s + halt.m : -Infinity;
     this.g.ui.dropKey('ladestopp');
     this.g.stats.stopsPlanned++;
     // (lautet, wie es ist, wenn OMI spricht: die Kilometer von dann; ist der Stopp inzwischen erreicht, gestrichen oder
