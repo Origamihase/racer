@@ -257,6 +257,19 @@ check(browser.match(/const AM_STAND = '([^']+)';/)?.[1].length >= amStand.length
   check(lauf.length < src.length && layout > 0 && leser.length > 0 && leser.every((i) => i > layout), 'sicht-check.js: __sichtCheck liest die Lage des HUD (hud-narrow …), bevor es ui.layout() ruft');
 }
 
+// Die Bildrate (F8) steht im Rand über dem Info-Feld: Sie ist flacher als die 14 px, unter denen jedes Teil des HUD
+// beginnt, darum liegt sie auf keinem (Code-Audit 11 R72-A3, 24.12.2026: Unten in der Mitte lag sie in Auto und Drohne auf
+// jedem Untertitel). Im Browser misst sie sicht-check.js mit jeder Einblendung zusammen.
+console.log('Bildrate (F8)');
+{
+  const css = readFileSync(new URL('../docs/style.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const block = (sel) => css.match(new RegExp(`\\n${sel} \\{([^}]*)\\}`))?.[1] || '';
+  const f8 = block('#bildrate');
+  const hoch = +f8.match(/font: \d+ [\d.]+px\/([\d.]+)px/)?.[1];
+  check(/\btop: 0;/.test(f8) && /\bpadding: 0 /.test(f8) && !/bottom:|height:/.test(f8) && hoch > 0 && hoch < 14, `style.css: die Bildrate steht oben im Rand und ist ${hoch} px hoch`);
+  for (const sel of ['.hud-info', '.chat', '.top-strip']) check(+block(`\\${sel}`).match(/\btop: (?:var\(--top, )?(\d+)px/)?.[1] >= 14, `style.css: ${sel} beginnt nicht über 14 px`);
+}
+
 // style.css und sicht.js rechnen mit denselben Grenzen (Code-Audit 11, R6-L2): Die Regeln, die mit Tastatur in schmalen
 // Fenstern Untertitel, Blitzerfoto, Rahmen-Hinweis und Kürbis an die Plätze von Touch hochkant legen, gelten genau dort,
 // wo sicht.js die freie Sicht bis an die Ränder rechnet (W ≤ 480 oder portraitNarrow). Bis Runde 6 galten sie nur bis

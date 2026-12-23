@@ -31,7 +31,7 @@ Die Landschaft hat runde Laubkronen, körnigen Asphalt und eine strukturierte Wi
 wachsen Grasbüschel und Wiesenblumen, die sich im Wind bewegen. In den Orten
 kommen Pastellfassaden, Fensterläden mit Lamellen, Sonnenkacheln und farbige Schaufenster hinzu.
 Die Tasten <kbd>V</kbd> und <kbd>F</kbd> wechseln die Perspektive und schalten das Vollbild um.
-Mit <kbd>F8</kbd> erscheinen die gerenderten Bilder pro Sekunde und die interne Auflösung.
+Mit <kbd>F8</kbd> erscheinen oben links die gerenderten Bilder pro Sekunde und die interne Auflösung.
 Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerenderten Pixeln verwenden.
 „Auto“ kann die Auflösung je nach Last verringern.
 

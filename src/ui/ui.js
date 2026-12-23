@@ -90,7 +90,7 @@ export function splitWait(line) {
  * Streifen – Code-Audit 11 R33-D1, 20.12.2026: In 1366 × 768, 1280 × 720, 1024 × 600 und 667 × 375 stand „© Keine
  * Rechte“ unter ihnen, zu lesen war ein „R“ über dem Tacho.)
  */
-const RAHMEN_DECKT = '.hud .hud-info, .hud .navi-line, .hud .top-row > *, .hud .notice > *, .hud .chat, .hud .wertung, .hud .bottom-strip > *, .hud .hint-card, .hud .photo, .hud .facecam, .hud .drone-hud, .hud .gluecksrad, .touch button, .touch .tc-hint';
+const RAHMEN_DECKT = '.hud .hud-info, .hud .navi-line, .hud .top-row > *, .hud .notice > *, .hud .chat, .hud .wertung, .hud .bottom-strip > *, .hud .hint-card, .hud .photo, .hud .facecam, .hud .drone-hud, .hud .gluecksrad, .touch button, .touch .tc-hint, #bildrate';
 const RAHMEN_FREI_DT = 0.25;
 
 function fitStrip(strip) {

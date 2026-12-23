@@ -80,9 +80,18 @@
     const parts = drone ? { 'der eigene Wagen': S.droneCar(W, H) } : (({ mirror, screen }) => ({ Innenspiegel: mirror, Mittelbildschirm: screen }))(S.cockpitParts(W, H));
     const rows = [];
     let fehler = 0;
+    // Die Bildrate (F8, ui/bildrate.js) steht während der ganzen Prüfung da, so breit wie sie wird: Sie ist an, während
+    // jemand fährt und misst, also mit jeder Einblendung zusammen. (Code-Audit 11 R72-A3, 24.12.2026: Sie stand unten in
+    // der Mitte, in Auto und Drohne auf jedem Untertitel – in 960 × 540 fehlte die halbe zweite Zeile.)
+    const f8 = () => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'F8', key: 'F8' }));
+    const rate = () => $('#bildrate');
+    const rateWarAn = !!rate();
+    if (!rateWarAn) f8();
+    if (rate()) rate().textContent = '144 FPS · 3840 × 2160';
     // feste Teile, auf denen nichts liegen darf (die Facecam nur, wo sie stehen könnte)
     const fixed = () => {
       const f = { 'Info-Feld': box(ui.infoEl) };
+      if (shown(rate())) f['Bildrate (F8)'] = box(rate());
       if (shown(ui.chatEl)) f.Chat = box(ui.chatEl);
       // Tacho und Navi-Karte der Drohnenansicht (ui/drone-hud.js): auch darauf liegt nichts
       if (drone && shown(ui.droneHud.el)) f['Tacho und Karte'] = box(ui.droneHud.el);
@@ -147,7 +156,7 @@
     };
     g.viewers = 88888;
     zahlen();
-    measure('Felder', [['Info-Feld', 'Ecke oben links, nie breiter als seine Spalte', ui.infoEl], ['Chat', 'Ecke oben rechts', ui.chatEl, { optional: true }]]);
+    measure('Felder', [['Info-Feld', 'Ecke oben links, nie breiter als seine Spalte', ui.infoEl], ['Chat', 'Ecke oben rechts', ui.chatEl, { optional: true }], ['Bildrate (F8)', S.HOMES.bildrate, rate()]]);
     g.viewers = zuschauer;
     zahlen();
     clear();
@@ -473,6 +482,7 @@
       free = S.freeView(W, H, { touch, narrow });
     }
     if (hint) ui.hintEl.classList.remove('hidden');
+    if (!rateWarAn) f8();
     return { format: W + '×' + H + (touch ? ' Touch' : ''), view: drone ? 'Drohne' : 'Cockpit', narrow, free: fmt(free), rows, fehler };
   };
   return 'sicht-check bereit';
