@@ -164,7 +164,12 @@ Eigene Materialien behalten: der Tesla (Lack, Glas, Chrom), der Plüsch (`plush(
   - Verkehr: Fernform ab 200 m aus demselben Bauplan wie die Nahform (`FERN` in `src/models/vehicles.js`); Polizei,
     Begleitfahrzeug und Schwertransport bleiben nah.
   - Häuser: Fernform ab 260 m; Hinterhäuser der 2. und 3. Reihe in eigener schlichter Form (B9b).
-  - Menschen: ein Grundkörper im Maß 1 : 4,5 (B11); die Plüschform bleibt nur für Brunnen-Standbilder.
+  - Menschen: ein Grundkörper im Maß 1 : 4,5 (B11) mit Gelenken, Gesicht, Händen und eigener Kleidung (23.12.2026,
+    `src/world/kit/figur.js`), rund bis 11 m, voll bis 34 m, sparsam bis 60 m, einfach dahinter (`NETZE` in
+    `src/world/kit/leben.js`); die Plüschform bleibt nur für Brunnen-Standbilder.
+- Menschen bewegen sich immer (23.12.2026): Wer geht, dessen Fuß steht am Boden still. Wer steht, atmet, sieht sich um
+  oder redet. Kleidung passt zur Temperatur, Schirme gehen nur bei Regen auf, nachts sind wenige und keine Kinder
+  unterwegs. Niemand kommt dem Wagen in die Quere, und niemand verstellt einen Brunnen.
 - Spielzeugmaßstab: Proportionen von Häusern, Autos und Figuren bleiben spielzeughaft; geändert wurden Kanten,
   Gliederung und Schattierung.
 - Prototypen kommen hinter einen Schalter unter `?debug`, werden auf dem Laptop gemessen und im Ausroll-Pull-Request

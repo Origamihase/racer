@@ -198,8 +198,9 @@ function anDerHand(h, w, out, t) {
 // --- Bewegung --------------------------------------------------------------------------------------------------------
 /**
  * Zeitplan eines Gehenden: von a nach b (u längs der Straße), stehen, umdrehen, zurück, stehen, umdrehen. Er läuft an und
- * bleibt weich stehen; die Stelle im Schritt (p) hängt am Weg, nicht an der Zeit: So steht der Fuß am Boden immer still.
- * out: { u, yaw, p, geht (0 … 1), dreht (0 … 1: macht kleine Schritte auf der Stelle) }.
+ * bleibt weich stehen; die Stelle im Schritt hängt am Weg, nicht an der Zeit: So steht der Fuß am Boden immer still.
+ * out: { u, yaw, geht (0 … 1), dreht (0 … 1: macht kleine Schritte auf der Stelle), zurueck, c (so viele Doppelschritte ist er
+ * gegangen), ende (so viele geht er, dann steht er), p (Stelle im Doppelschritt) }.
  */
 export function gang(w, t, out) {
   const { L, v, T, zeit, stride } = w;
@@ -210,8 +211,10 @@ export function gang(w, t, out) {
   const yaw = zurueck ? 0 : Math.PI;
   let d = L;
   if (k < zeit) d = k < r ? (v * k * k) / (2 * r) : k < zeit - r ? v * (k - r / 2) : L - (v * (zeit - k) ** 2) / (2 * r);
+  out.zurueck = zurueck;
   out.u = zurueck ? w.b - d : w.a + d;
-  out.p = (0.25 + d / stride) % 1;
+  out.c = d / stride;
+  out.ende = L / stride;
   out.geht = k < zeit ? weich(Math.min(d, L - d) / (0.42 * stride)) : 0;
   out.dreht = 0;
   out.yaw = yaw;
@@ -219,10 +222,13 @@ export function gang(w, t, out) {
   if (q > 0) {
     out.yaw = yaw + w.spin * Math.PI * weich(q);
     out.dreht = Math.min(1, 4 * q * (1 - q) * 1.6);
-    out.p = 0.25 + q * 1.5;
+    out.c = q * WENDE;
+    out.ende = WENDE;
   }
+  out.p = (HA.MITTE + out.c) % 1;
   return out;
 }
+const WENDE = 1.5; // so viele Doppelschritte macht er beim Umdrehen
 /** Rechnet die festen Größen des Zeitplans aus (L Weg, stride Doppelschritt, v Tempo, T Umlauf). */
 function plane(w, K) {
   const { a, b, cadence, pause, spin, off } = w.weg;
@@ -235,35 +241,82 @@ function plane(w, K) {
   w.zeit = w.L / w.v + LEBEN.anlauf;
   w.T = 2 * (w.zeit + w.pause + LEBEN.wende);
 }
-/**
- * Unterwegs auf einer geschlossenen Bahn (stadtleben.js bahn), ohne stehen zu bleiben: x, u, yaw und p. Wer zu zweit geht, geht
- * nebeneinander (quer), wo es eng wird, hintereinander. Zur Bahn passt eine ganze Zahl von Schritten, so schließt sie sich.
- */
-export function aufBahn(w, t, out) {
-  const { P, W, L, n, v } = w.bahn;
+/** Wo der Körper von w nach s Metern auf seiner geschlossenen Bahn (stadtleben.js bahn) ist: x, u, yaw und eng. */
+function bei(w, s, out) {
+  const { P, W, L, n } = w.bahn;
   // (Kind an der Hand: Beide brauchen weniger Platz und kehren nebeneinander um)
   const E = w.hand ? w.bahn.H : w.bahn.E;
-  let s = w.s0 + w.laengs + v * t;
-  // (Fangen: mal holt einer auf, mal läuft er davon)
-  if (w.fang !== undefined) s += 0.62 * Math.sin(0.83 * t + w.fang * 2.4) + 0.3 * Math.sin(1.37 * t + w.fang * 1.1);
-  let q = ((((s / L) % 1) + 1) % 1) * n;
-  let i = Math.min(n - 1, Math.floor(q));
-  const e = E[i] + (E[i + 1] - E[i]) * (q - i);
-  if (e < 1 && w.quer) {
-    s += Math.sign(w.quer) * 0.4 * (1 - e);
-    q = ((((s / L) % 1) + 1) % 1) * n;
-    i = Math.min(n - 1, Math.floor(q));
-  }
+  const q = ((((s / L) % 1) + 1) % 1) * n;
+  const i = Math.min(n - 1, Math.floor(q));
   const f = q - i;
+  const e = E[i] + (E[i + 1] - E[i]) * f;
   const yaw = W[i] + (W[i + 1] - W[i]) * f;
   const quer = w.quer * e;
   out.x = P[i * 2] + (P[i * 2 + 2] - P[i * 2]) * f + Math.cos(yaw) * quer;
   out.u = P[i * 2 + 1] + (P[i * 2 + 3] - P[i * 2 + 1]) * f + Math.sin(yaw) * quer;
   out.yaw = yaw;
-  out.p = (((s / w.stride) % 1) + 1) % 1;
   out.eng = 1 - e;
   return out;
 }
+/**
+ * Unterwegs auf seiner Bahn, ohne stehen zu bleiben: x, u, yaw, eng, c und p. Wer zu zweit geht, geht nebeneinander (quer), wo es
+ * eng wird, hintereinander. Zur Bahn passt eine ganze Zahl von Schritten, so schließt sie sich.
+ */
+export function aufBahn(w, t, out) {
+  let s = w.s0 + w.laengs + w.bahn.v * t;
+  // (Fangen: mal holt einer auf, mal läuft er davon)
+  if (w.fang !== undefined) s += 0.62 * Math.sin(0.83 * t + w.fang * 2.4) + 0.3 * Math.sin(1.37 * t + w.fang * 1.1);
+  bei(w, s, out);
+  if (out.eng > 0 && w.quer) {
+    // (wer weiter innen geht, muss weniger ausweichen)
+    s += klemme(w.quer / 0.24, -1, 1) * 0.4 * out.eng;
+    bei(w, s, out);
+  }
+  const mitte = w.eile ? HA.LAUF_MITTE : HA.MITTE;
+  out.c = s / w.stride - mitte;
+  out.ende = Infinity;
+  out.p = (((s / w.stride) % 1) + 1) % 1;
+  return out;
+}
+
+const TRITT = { f: 0, u: 0, von: 0, bis: 0, ab: 1, auf: 1 };
+const DORT = { x: 0, u: 0, yaw: 0, eng: 0 };
+/**
+ * Setzt die Füße eines Gehenden (o: wo sein Körper ist und wie weit er gegangen ist) dorthin, wo sie am Boden stehen, statt sie
+ * mit dem Körper mitzunehmen: Ein Fuß steht neben der Stelle, an der der Körper in der Mitte seines Schritts ist, bis er sich
+ * hebt, dann schwingt er zur nächsten. So rutscht er nicht, auch nicht in Kurven, beim Anlaufen und beim Umdrehen.
+ */
+function treten(w, h, o) {
+  const { K, gross } = w;
+  const q = HA.beinMass(K);
+  const [stand, mitte] = w.eile ? [HA.LAUF, HA.LAUF_MITTE] : [HA.STAND, HA.MITTE];
+  const a = o.dreht > 0 ? KLEIN : w.weite;
+  const c = Math.cos(o.yaw);
+  const s = Math.sin(o.yaw);
+  for (let sx = 1; sx > -2; sx -= 2) {
+    const T = HA.tritt(TRITT, o.c, sx, o.ende, stand, mitte);
+    const weg = weich(T.u);
+    const n = T.von + (T.bis - T.von) * weg;
+    // wo der Körper dort ist, und ob er da nur steht (am Anfang und am Ende seines Wegs)
+    let still = 0;
+    if (w.bahn) bei(w, (n + mitte) * w.stride, DORT);
+    else {
+      DORT.x = w.x;
+      DORT.yaw = o.dreht > 0 ? (o.zurueck ? 0 : Math.PI) + w.spin * Math.PI * weich(n / o.ende) : o.yaw;
+      DORT.u = o.dreht > 0 ? o.u : o.zurueck ? w.b - n * w.stride : w.a + n * w.stride;
+      const an = T.von <= 0 || T.von >= o.ende ? 1 : 0;
+      still = an + ((T.bis >= o.ende ? 1 : 0) - an) * weg;
+    }
+    const dreh = kurz(DORT.yaw - o.yaw);
+    const lx = sx * (K.hipX + (HA.SPUR + (HA.STEHT[0] - HA.SPUR) * still) * q) * gross;
+    const dx = DORT.x - o.x;
+    const dz = o.u - DORT.u;
+    const x = ((dx * c - dz * s + lx * Math.cos(dreh)) / gross - sx * K.hipX) / q;
+    const z = (dx * s + dz * c - lx * Math.sin(dreh)) / (gross * q);
+    (w.eile ? HA.laufFuss : HA.fuss)(h, sx > 0 ? H.fL : H.fR, K, T, x, z, dreh + sx * (HA.AUSSEN + (HA.STEHT[1] - HA.AUSSEN) * still), a);
+  }
+}
+const KLEIN = 0.36; // Weite der Schritte beim Umdrehen
 function planeBahn(w, K) {
   const { L, v } = w.bahn;
   const voll = HA.DOPPELSCHRITT * HA.beinMass(K) * w.gross * (w.eile ? 1.5 : 1);
@@ -317,7 +370,7 @@ function reihum({ seed, k, zu }, t) {
 }
 
 /**
- * Haltung des Darstellers w zur Zeit t in h; out: Ort und Blick { x, u, yaw, p, geht, dreht, eng }. carU: Ort des Wagens (m ab
+ * Haltung des Darstellers w zur Zeit t in h; out: Ort und Blick { x, u, yaw, p, geht, dreht, eng … }. carU: Ort des Wagens (m ab
  * Ortsbeginn, null: keiner da), regen 0 … 1.
  */
 export function stellung(w, t, carU, regen, h, out) {
@@ -353,20 +406,23 @@ export function stellung(w, t, carU, regen, h, out) {
   // Grundhaltung
   if (w.tut === 'sitzt') HA.sitzen(h, w.K, 0.475 / w.gross, t, seed);
   else if (w.tut === 'schild') HA.schildhalten(h, w.K, t, seed);
-  else if (w.eile) HA.rennen(h, out.p, w.weite);
+  else if (w.eile) HA.rennen(h, out.p, w.weite, w.K);
   else if (out.geht === 1) {
     GEHT.a = w.weite;
+    GEHT.K = w.K;
     HA.gehen(h, out.p, GEHT);
     HA.umsehen(h, t, seed, 0.45);
   } else {
     HA.stehen(h, t, seed, STILL[w.tut] ?? (w.schaut || w.hoert ? ACHTET : OFFEN));
     if (out.geht > 0 || out.dreht > 0) {
-      GEHT.a = out.geht > 0 ? w.weite : 0.36;
+      GEHT.a = out.geht > 0 ? w.weite : KLEIN;
+      GEHT.K = w.K;
       HA.gehen(G, out.p, GEHT);
       HA.umsehen(G, t, seed, 0.45);
       HA.mische(h, G, out.geht > 0 ? out.geht : out.dreht);
     }
   }
+  if ((w.bahn || w.weg) && (out.geht > 0 || out.dreht > 0)) treten(w, h, out);
   const ruht = 1 - Math.max(out.geht, out.dreht);
   if (w.mit) {
     reihum(w.mit, t);
@@ -415,12 +471,13 @@ export function stellung(w, t, carU, regen, h, out) {
 
   // Der Wagen kommt: hinschauen, winken, jubeln
   if (wagen > 0 && !w.eile) {
-    // (wer ihn im Rücken hat, sieht ihm nicht nach)
-    const g = wagen * w.neugier * weich((2.5 - Math.abs(rel)) / 0.6) * (1 - 0.5 * out.geht) * (w.hoert ? 0.3 : 1);
+    // (wer ihn im Rücken hat, sieht ihm nicht nach, und wer geht, schaut dabei auch noch, wohin er geht)
+    const da = wagen * w.neugier * weich((2.5 - Math.abs(rel)) / 0.6) * (w.hoert ? 0.3 : 1);
+    const g = da * (1 - 0.5 * out.geht);
     h[H.ky] += (klemme(rel, -1.15, 1.15) - h[H.ky]) * g;
     h[H.kx] += (0.04 - h[H.kx]) * g * 0.6;
     if (w.tut !== 'sitzt' && w.tut !== 'schild') h[H.ry] += klemme(rel, -0.7, 0.7) * 0.3 * g;
-    if (w.winkt && g > 0.3) HA.winken(h, t, w.winkArm, weich((g - 0.3) / 0.4), seed);
+    if (w.winkt && da > 0.3) HA.winken(h, t, w.winkArm, weich((da - 0.3) / 0.4), seed);
   }
   if (w.tut === 'winkt') {
     const g = Math.max(weich((wechsel(t, 6.5, 0.6, seed + 91) - 0.55) * 6), wagen);
@@ -433,7 +490,7 @@ export function stellung(w, t, carU, regen, h, out) {
 }
 const G = HA.neueHaltung();
 const M = HA.neueHaltung();
-const GEHT = { a: 1 };
+const GEHT = { a: 1, K: null };
 const OFFEN = { neugier: 1 };
 const ACHTET = { neugier: 0.35 };
 const STILL = { spielt: { neugier: 0.3 }, filmt: { neugier: 0.15 } };
@@ -485,8 +542,8 @@ export function besetze(w, grad = 17, o = null, schrank = null) {
 // --- Netze -----------------------------------------------------------------------------------------------------------
 const B = HA.neueGelenke();
 const HALTUNG = HA.neueHaltung();
-const ORT = { x: 0, u: 0, yaw: 0, p: 0, geht: 0, dreht: 0, eng: 0 };
-const HUND = { p: 0, gang: 0, sitz: 0, t: 0, seed: 1, wedeln: 0.5 };
+const ORT = { x: 0, u: 0, yaw: 0, p: 0, geht: 0, dreht: 0, eng: 0, c: 0, ende: 0, zurueck: false };
+const HUND = { p: 0, weg: 1, gang: 0, sitz: 0, t: 0, seed: 1, wedeln: 0.5 };
 /** Gelenke um den Ursprung mit m skalieren und nach (x, y, z) schieben. */
 function setze(m, x, y, z) {
   for (let i = 0; i < GELENKE * 12; i += 12) {
@@ -914,18 +971,27 @@ export function stelleAuf(w, h, o, t, G0 = B) {
   if (!w.look.hund) return G0;
   const c = Math.cos(o.yaw);
   const s = Math.sin(o.yaw);
-  HUND.p = (o.p * 2) % 1;
+  HUND.p = o.p;
+  HUND.weg = (o.dreht > 0 ? KLEIN : 1) * (w.stride ?? 1) / w.gross;
   HUND.gang = Math.max(o.geht, o.dreht * 0.5);
   HUND.sitz = 1 - weich(HUND.gang * 2.5);
   HUND.t = t;
   HUND.seed = w.seed % 1000;
-  // im Gehen läuft er näher bei Fuß und etwas weiter vorn, an Engstellen vor seinem Menschen her
-  const g = w.bahn ? 1 : 0;
-  const hx = DOG_AT[0] - g * (0.2 + 0.32 * (o.eng ?? 0));
-  const hz = DOG_AT[2] + g * (0.12 + 0.35 * (o.eng ?? 0));
-  HUND_AT[0] = hx;
-  HUND_AT[1] = hz;
-  HA.hundGelenke(G0, w.look.hund, hx * c + hz * s, 0, hz * c - hx * s, o.yaw, HUND);
+  let x = DOG_AT[0] * c + DOG_AT[2] * s;
+  let z = DOG_AT[2] * c - DOG_AT[0] * s;
+  let { yaw } = o;
+  if (w.bahn) {
+    // im Gehen läuft er auf derselben Bahn ein Stück voraus und näher bei Fuß, an Engstellen vor seinem Menschen her: So biegt er
+    // vor ihm um die Ecke, statt mit ihm herumzuschwenken
+    bei(w, (o.c + HA.MITTE) * w.stride + (DOG_AT[2] + 0.12 + 0.35 * o.eng) * w.gross, DORT);
+    yaw = DORT.yaw;
+    const quer = DOG_AT[0] - 0.2 - 0.32 * o.eng;
+    x = (DORT.x - o.x) / w.gross + Math.cos(yaw) * quer;
+    z = (o.u - DORT.u) / w.gross - Math.sin(yaw) * quer;
+  }
+  HUND_AT[0] = x * c - z * s;
+  HUND_AT[1] = x * s + z * c;
+  HA.hundGelenke(G0, w.look.hund, x, 0, z, yaw, HUND);
   HA.leine(K, G0);
   return G0;
 }

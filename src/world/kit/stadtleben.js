@@ -205,8 +205,8 @@ export function bahn(punkte, v) {
   const weg = [0];
   for (let i = 0; i < m; i++) weg.push(weg[i] + Math.hypot(punkte[(i + 1) % m][0] - punkte[i][0], punkte[(i + 1) % m][1] - punkte[i][1]));
   const L = weg[m];
-  const n = Math.max(8, Math.round(L / 0.4));
-  const P = new Float32Array((n + 1) * 2);
+  const n = Math.max(16, Math.round(L / 0.2));
+  let P = new Float32Array((n + 1) * 2);
   const E = new Float32Array(n + 1);
   const H = new Float32Array(n + 1);
   for (let i = 0, k = 0; i <= n; i++) {
@@ -220,17 +220,44 @@ export function bahn(punkte, v) {
     E[i] = a[2] + (b[2] - a[2]) * f;
     H[i] = Math.min(1, 1.6 * ((a[3] ?? a[2]) + ((b[3] ?? b[2]) - (a[3] ?? a[2])) * f));
   }
+  sanft(E, n);
+  sanft(H, n);
+  // Ecken abrunden: So biegt jemand ab, statt zu knicken (in einer Kehre geht er dadurch auch etwas langsamer)
+  for (let mal = 0; mal < 2; mal++) {
+    P = P.map((p, i) => {
+      const j = i % (n * 2);
+      return (P[(j + n * 2 - 2) % (n * 2)] + 2 * P[j] + P[(j + 2) % (n * 2)]) / 4;
+    });
+  }
   // der Blick folgt der Bahn, in Kurven etwas voraus
   const W = new Float32Array(n + 1);
   let w = 0;
   for (let i = 0; i <= n; i++) {
     const a = (i - 1 + n) % n;
-    const b = (i + 2) % n;
+    const b = (i + 3) % n;
     const roh = Math.atan2(P[b * 2] - P[a * 2], -(P[b * 2 + 1] - P[a * 2 + 1]));
     w = i ? w + (roh - w) - TAU * Math.round((roh - w) / TAU) : roh;
     W[i] = w;
   }
   return { L, n, P, W, E, H, v };
+}
+
+/**
+ * Die Breite A einer Bahn (n Punkte, der letzte ist wieder der erste) ändert sich nur allmählich: Zwei nebeneinander gehen schon
+ * ein paar Schritte vor einer Engstelle hintereinander, statt dort zu springen. Breiter wird sie dadurch nirgends.
+ */
+function sanft(A, n) {
+  const R = 8; // Punkte (alle 0,2 m)
+  const an = (i) => (i + n) % n;
+  const eng = Float32Array.from({ length: n }, (_, i) => {
+    let m = 1;
+    for (let k = -R; k <= R; k++) m = Math.min(m, A[an(i + k)]);
+    return m;
+  });
+  for (let i = 0; i <= n; i++) {
+    A[i] = 0;
+    for (let k = -R; k <= R; k++) A[i] += eng[an(i + k)] / (2 * R + 1);
+  }
 }
 
 /** Schnittstellen langer Wege: alle 70 bis 130 m, aber nicht, wo der Wagen gern steht (halt: [u0, u1]). */
@@ -299,7 +326,10 @@ export function gehwegBahnen(G, side, r, halt = []) {
 const nimm = (r, liste) => liste[Math.floor(r() * liste.length)];
 const ERWACHSEN = ['mann', 'frau', 'frau2', 'mann', 'frau', 'fan', 'fan2'];
 const ADVENT = { mann: 'adventmann', frau: 'adventfrau', frau2: 'adventfrau', fan: 'adventmann', fan2: 'adventfrau', opa: 'adventmann', oma: 'adventfrau', kind: 'adventkind' };
-/** Eine Gruppe, die zusammen geht: [{ art, quer, laengs, hand }], quer und laengs in m, hand: führt ein Kind an der Hand. */
+/**
+ * Eine Gruppe, die zusammen geht: [{ art, quer, laengs, hand }], quer und laengs in m (wer links geht, quer > 0, geht auch etwas
+ * weiter vorn: So wechseln sie an Engstellen nicht die Reihenfolge, leben.js aufBahn), hand: führt ein Kind an der Hand.
+ */
 function gemeinsam(r, { spaet, gross }) {
   const q = r();
   const neben = (a, b, breit = 0.27) => [{ art: a, quer: breit, laengs: 0.12 }, { art: b, quer: -breit, laengs: -0.12 }];
@@ -310,8 +340,8 @@ function gemeinsam(r, { spaet, gross }) {
   if (q < 0.66) return neben('opa', 'oma');
   if (q < 0.84) {
     const links = r() < 0.5 ? 1 : -1;
-    const paar = [{ art: nimm(r, ['frau', 'mann', 'frau2', 'oma']), quer: 0.24 * links, laengs: 0.06, hand: 1 }, { art: 'kind', quer: -0.24 * links, laengs: -0.06, hand: 1 }];
-    return q < 0.8 ? paar : [...paar, { art: nimm(r, ['mann', 'frau2', 'opa']), quer: 0.02 * links, laengs: -0.85 }];
+    const paar = [{ art: nimm(r, ['frau', 'mann', 'frau2', 'oma']), quer: 0.24 * links, laengs: 0.06 * links, hand: 1 }, { art: 'kind', quer: -0.24 * links, laengs: -0.06 * links, hand: 1 }];
+    return q < 0.8 ? paar : [...paar, { art: nimm(r, ['mann', 'frau2', 'opa']), quer: 0.02 * links, laengs: -1.05 }];
   }
   if (q < 0.93) return neben(nimm(r, ['fan2', 'frau2', 'frau']), nimm(r, ['fan2', 'frau', 'frau2']));
   if (q < 0.97 || !gross) return neben(nimm(r, ['fan', 'mann']), nimm(r, ['fan', 'mann']));
@@ -697,8 +727,8 @@ function runde(m, R, halb, luft) {
 
 /** n Plätze auf der Bahn b, unregelmäßig, aber nie dicht hintereinander: [{ s }]. */
 function plaetzeAuf(b, n, r) {
-  n = Math.min(Math.max(n, 1), Math.floor(b.L / 3.6));
-  return Array.from({ length: n }, (_, k) => ({ s: (b.L * (k + 0.5 + (r() - 0.5) * 0.6)) / n }));
+  n = Math.min(Math.max(n, 1), Math.floor(b.L / 4.6));
+  return Array.from({ length: n }, (_, k) => ({ s: (b.L * (k + 0.5 + (r() - 0.5) * 0.5)) / n }));
 }
 function stelleAufBahn(b, s0, wer, dazu) {
   const gruppe = `bahn${b.u0 ?? b.L}|${s0}`;

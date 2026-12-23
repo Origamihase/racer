@@ -27,8 +27,14 @@ export function stelle(art, tut, { grad = 17, seed = 1, t = 1.3, regen = 0, ...m
   const h = HA.neueHaltung();
   const o = {};
   stellung(w, t, null, regen, h, o);
+  const B = stelleAuf(w, h, o, t, HA.neueGelenke());
+  // (sie schaut nach +z, wohin ihr Weg auch gerade führt)
+  const [c, s] = [Math.cos(o.yaw), Math.sin(o.yaw)];
+  for (let i = 0; i < B.length; i += 12) {
+    for (const [x, z] of [[0, 6], [1, 7], [2, 8], [9, 11]]) [B[i + x], B[i + z]] = [B[i + x] * c - B[i + z] * s, B[i + x] * s + B[i + z] * c];
+  }
   o.yaw = 0;
-  return { w, h, o, B: stelleAuf(w, h, o, t, HA.neueGelenke()) };
+  return { w, h, o, B };
 }
 
 /** Die Ecken einer Figur in der Form lod: je Teil { t (figurNetz), P (Orte), N (Normalen), gelenk (je Ecke) }. */

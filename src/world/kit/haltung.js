@@ -228,12 +228,14 @@ function saum(K, B, cy, sy) {
   let hinten = 0;
   for (const g of SCHENKEL) {
     const o = g * 12;
-    // Neigung des Oberschenkels (+ nach vorn); wer sitzt, hat ihn quer: Dann bleibt der Saum, wie er ist
+    // Neigung des Oberschenkels (+ nach vorn); wer sitzt, hat ihn quer: Dann bleibt der Saum, wie er ist (dazwischen, beim
+    // Rennen, ein allmählicher Übergang: Eine feste Grenze ließ ihn springen)
     const c = B[o + 4];
-    if (c < 0.6) continue;
+    const mit = weich((c - 0.35) / 0.25);
+    if (mit <= 0) continue;
     const m = ((sy * B[o + 1] + cy * B[o + 7]) / -c) * lang;
-    vorn = Math.max(vorn, m + dick / c);
-    hinten = Math.min(hinten, m - dick / c);
+    vorn = Math.max(vorn, (m + dick / c) * mit);
+    hinten = Math.min(hinten, (m - dick / c) * mit);
   }
   // (0,8: so tief ist das Vieleck des Rings über der Mitte eines Beins)
   const rz = K.R.huefte[1] * 1.03;
@@ -366,14 +368,17 @@ const HAND = [0, 0, 0];
 /** Punkt am Halsband, an dem die Leine greift: seitlich, zum Menschen hin (Hals-Gelenk; der Hund geht links von ihm). */
 export const GRIFF = [-0.07, 0.055, 0.005];
 /**
- * Gelenke des Hunds bei (x, y, z), Blick yaw. p Stelle im Doppelschritt (0 … 1, er trabt über Kreuz), gang wie sehr er
- * trabt, sitz wie weit er sitzt (0 … 1), t und seed für Rute und Kopf.
+ * Gelenke des Hunds bei (x, y, z), Blick yaw. p Stelle im Doppelschritt seines Menschen (0 … 1), weg dessen Länge (m): Der Hund
+ * trabt dazu drei- oder viermal über Kreuz, so weit, dass seine Pfoten am Boden nicht rutschen. gang wie sehr er trabt, sitz
+ * wie weit er sitzt (0 … 1), t und seed für Rute und Kopf.
  */
-export function hundGelenke(B, rasse, x, y, z, yaw, { p = 0, gang = 0, sitz = 0, t = 0, seed = 1, wedeln = 0.5 } = {}) {
+export function hundGelenke(B, rasse, x, y, z, yaw, { p = 0, weg = DOPPELSCHRITT, gang = 0, sitz = 0, t = 0, seed = 1, wedeln = 0.5 } = {}) {
   const S = STAENDE[rasse] ?? (STAENDE[rasse] = hundStand(rasse));
   const { H: M, rumpf } = S;
   const lang = S.beine[0][1];
-  const w = TAU * p;
+  const takt = lang < 0.12 ? 4 : 3;
+  const weit = Math.min(0.72, weg / (4 * takt * lang)) * gang; // so weit (Beinlängen) geht eine Pfote vor und zurück
+  const w = TAU * p * takt;
   // Sitzen: hinten am Boden, vorn auf gestreckten Beinen
   const hinten = 0.09 * M.d;
   const neig = Math.asin(Math.min(0.6, Math.max(0, (lang + 0.03 - hinten) / (0.38 * M.l)))) * sitz;
@@ -390,21 +395,27 @@ export function hundGelenke(B, rasse, x, y, z, yaw, { p = 0, gang = 0, sitz = 0,
   for (let i = 0; i < 4; i++) {
     const g = J.hb1 + i;
     rel(g, S.beine[i]);
-    const schritt = 0.5 * gang * Math.sin(w + (i === 0 || i === 3 ? 0 : Math.PI));
-    const vorn = i < 2;
+    // Die Pfote steht flach am Boden, während der Hund über sie hinweggeht (den halben Schritt), und schwingt wieder vor. Das
+    // Bein reicht von der Hüfte bis zu ihr
+    const f = (p * takt + (i === 0 || i === 3 ? 0 : 0.5)) % 1;
+    const u = Math.max(0, 2 * f - 1);
+    const vor = weit * (1 - 4 * f + 4 * weich(u));
     const b = g * 12;
-    dreh(B, b, schritt - (vorn ? 0 : 1.2 * sitz), yaw, 0);
-    // (die Hinterbeine liegen im Sitzen angewinkelt: kürzer; vorn reicht das Bein genau bis zum Boden)
-    const k = vorn ? (gang > 0 ? 1 : (B[b + 10] - y) / lang) : 1 - 0.45 * sitz;
-    B[b + 1] *= k;
-    B[b + 4] *= k;
-    B[b + 7] *= k;
+    dreh(B, b, 0, yaw, 0);
+    B[b + 1] = -Math.sin(yaw) * vor;
+    B[b + 4] = (B[b + 10] - y) / lang - 0.22 * gang * Math.sin(Math.PI * u);
+    B[b + 7] = -Math.cos(yaw) * vor;
+    if (i < 2 || sitz <= 0) continue;
+    // im Sitzen liegen die Hinterbeine angewinkelt
+    dreh(LIEGT, 0, -1.2, yaw, 0);
+    for (let k = 0; k < 9; k++) B[b + k] += (LIEGT[k] * (k % 3 === 1 ? 0.55 : 1) - B[b + k]) * sitz;
   }
   rel(J.schwanz, S.rute);
   dreh(B, J.schwanz * 12, 0.15 * Math.sin(t * 3 + seed), yaw + wedeln * Math.sin(t * 13 + seed), wedeln * 0.4 * Math.sin(t * 13 + seed));
   return B;
 }
 const STAENDE = {};
+const LIEGT = new Float64Array(12);
 /** Leine von der linken Hand zum Halsband (nach gelenke und hundGelenke). */
 export function leine(K, B) {
   an(B, J.hundKopf, J.leine, GRIFF[0], GRIFF[1], GRIFF[2]);
@@ -446,10 +457,10 @@ export function ruhe(h) {
   h[H.hR + 2] = 0.05;
   h[H.eR] = -0.3;
   h[H.eR + 2] = -1;
-  h[H.fL] = 0.012;
-  h[H.fL + 4] = 0.24;
-  h[H.fR] = -0.012;
-  h[H.fR + 4] = -0.24;
+  h[H.fL] = STEHT[0];
+  h[H.fL + 4] = STEHT[1];
+  h[H.fR] = -STEHT[0];
+  h[H.fR + 4] = -STEHT[1];
   h[H.py] = -0.004;
   h[H.stock] = 0.27;
   h[H.stock + 2] = 0.14;
@@ -469,9 +480,6 @@ export function stehen(h, t, seed = 1, o = {}) {
   h[H.rz] = -0.03 * last;
   h[H.rx] = 0.012 + 0.008 * atem;
   h[H.ry] = 0.07 * (wechsel(t, 5.3, 1.2, seed + 11) - 0.5) + 0.03 * last;
-  // das freie Bein steht etwas vor und nach außen
-  h[H.fL + 2] = 0.012 + 0.03 * Math.max(0, -last);
-  h[H.fR + 2] = 0.012 + 0.03 * Math.max(0, last);
   h[H.hL + 2] += 0.012 * atem + 0.03 * last;
   h[H.hR + 2] += 0.012 * atem - 0.03 * last;
   umsehen(h, t, seed, o.neugier ?? 1);
@@ -488,74 +496,105 @@ export function umsehen(h, t, seed, wie = 1) {
 }
 
 export const STAND = 0.6; // Anteil des Doppelschritts, den ein Fuß am Boden ist
+export const LAUF = 0.36; // … und beim Rennen
 export const DOPPELSCHRITT = 1.05; // Weg in einem Doppelschritt (m, Beine eines Erwachsenen)
-const VOR = 0.27; // so weit vor der Hüfte setzt die Ferse auf
-const BALLEN = 0.06; // Ballen vor dem Knöchel
-const FERSE = 0.05;
-const ANKEL = 0.064;
-const ZEHE = 0.062; // so weit reicht die Schuhspitze über den Ballen hinaus
-/**
- * So hoch steigt der Knöchel, wenn sich die Ferse um w hebt: erst über dem Ballen, dann über der Schuhspitze (sie biegt sich
- * nicht, über den Ballen allein steckte sie beim Abstoßen bis zu 5 cm im Pflaster).
- */
-const abrollen = (w) => Math.cos(w) * ANKEL + Math.sin(w) * BALLEN - ANKEL + Math.max(0, Math.sin(w) * ZEHE - 0.012);
+// So lange nach dem Aufsetzen (Anteil des Doppelschritts) ist der Körper genau über dem Fuß, im Gehen und im Rennen
+export const MITTE = 0.25;
+export const LAUF_MITTE = 0.16;
+const ABROLLEN = 0.82; // so weit hebt sich die Ferse, bevor der Fuß abhebt (rad)
+const AUFROLLEN = 0.34; // so steil steht er, wenn die Ferse aufsetzt
 
-/** Ein Fuß im Schritt: p = 0 Aufsetzen … STAND Abheben … 1. a: Weite des Schritts (1 = DOPPELSCHRITT). */
-function fuss(h, i, p, a) {
-  const S = DOPPELSCHRITT * a;
-  const vor = VOR * a;
-  if (p < STAND) {
-    const z = vor - S * p; // Knöchel, solange der Fuß flach steht
-    if (p < 0.1) {
-      // die Ferse steht, der Fuß klappt herunter
-      const w = -0.34 * a * (1 - p / 0.1);
-      const c = Math.cos(w);
-      const s = Math.sin(w);
-      h[i + 1] = c * ANKEL - s * FERSE - ANKEL;
-      h[i + 2] = z - FERSE + s * ANKEL + c * FERSE;
-      h[i + 3] = w;
+/**
+ * Wo ein Fuß im Gehen oder Rennen (stand, mitte: siehe oben) gerade ist, wenn jemand c Doppelschritte weit gegangen ist; sx: 1
+ * links, −1 rechts, ende: So viele macht er, davor und danach stehen beide Füße nebeneinander (Infinity: er geht schon immer und
+ * bleibt nie stehen). Setzt in T: von, bis (Er steht, wo der Körper nach von Doppelschritten ist, und schwingt nach bis), u (0:
+ * er steht, … 1: er setzt auf), f (Stelle im Doppelschritt: 0 aufgesetzt, stand abgehoben … 1), ab, auf (1: Er rollt ab, bevor
+ * er sich hebt, und setzt mit der Ferse auf; 0: Der erste Schritt beginnt flach, der letzte endet flach).
+ */
+export function tritt(T, c, sx, ende, stand = STAND, mitte = MITTE) {
+  const m = sx > 0 ? 0 : 0.5;
+  const k = Math.floor(c - m + mitte);
+  T.f = c - m + mitte - k;
+  T.von = k + m;
+  T.bis = T.von + 1;
+  T.ab = T.auf = 1;
+  let ab = T.von + stand - mitte;
+  let auf = T.bis - mitte;
+  if (ende < Infinity) {
+    if (T.f >= stand) {
+      if (T.von < 0) T.von = ab = T.ab = 0;
+      if (T.bis > ende) {
+        T.bis = auf = ende;
+        T.auf = 0;
+      }
     } else {
-      // der Ballen steht, die Ferse hebt sich ab der Mitte
-      const u = Math.max(0, (p - 0.32) / (STAND - 0.32));
-      const w = 0.82 * a * u * u;
-      const c = Math.cos(w);
-      const s = Math.sin(w);
-      h[i + 1] = abrollen(w);
-      h[i + 2] = z + BALLEN + s * ANKEL - c * BALLEN;
-      h[i + 3] = w;
+      if (T.von <= 0) T.auf = 0;
+      if (T.bis > ende + 0.5) T.ab = 0;
     }
-    return;
+    T.von = Math.min(T.von, ende);
   }
-  const u = (p - STAND) / (1 - STAND);
-  const w0 = 0.82 * a;
-  const w1 = -0.34 * a;
-  const y0 = abrollen(w0);
-  const z0 = vor - S * STAND + BALLEN + Math.sin(w0) * ANKEL - Math.cos(w0) * BALLEN;
-  const y1 = Math.cos(w1) * ANKEL - Math.sin(w1) * FERSE - ANKEL;
-  const z1 = vor - FERSE + Math.sin(w1) * ANKEL + Math.cos(w1) * FERSE;
-  const e = u * u * (3 - 2 * u) * 0.7 + u * 0.3;
-  h[i + 1] = y0 + (y1 - y0) * u + 0.075 * a * Math.sin(Math.PI * Math.min(1, u * 1.05)) * (1 - 0.45 * u);
-  h[i + 2] = z0 + (z1 - z0) * e;
-  h[i + 3] = w0 + (w1 - w0) * weich(u / 0.72);
+  T.u = T.f < stand ? 0 : Math.min(1, (c - ab) / Math.max(1e-6, auf - ab));
+  return T;
 }
 
 /**
+ * Setzt einen Fuß (Plätze ab i in h). x, z: wo der Knöchel stünde, wäre der Fuß flach am Boden (h: von der Hüfte aus), raus:
+ * so weit ist er nach außen gedreht. Neigt er sich um w, bleibt die Schuhspitze (oder, w < 0, die Ferse) genau dort, wo sie
+ * steht: Die Sohle ist flach und biegt sich nicht. luft: so hoch (m) ist sie über dem Boden.
+ */
+function sohle(h, i, K, x, z, raus, w, luft) {
+  const q = K ? beinMass(K) : 1;
+  const ankel = (K ? K.ANK : 0.064) / q;
+  const spitze = (K ? K.spitze : 0.127) / q;
+  const ferse = (K ? K.ferse : 0.059) / q;
+  const c = Math.cos(w);
+  const s = Math.sin(w);
+  const r = (s * (spitze + ferse)) / 2;
+  h[i + 1] = c * ankel + (s * (spitze - ferse)) / 2 + Math.sqrt(r * r + luft * luft * 0.09) - ankel + luft;
+  const vor = s * ankel + (1 - c) * (s > 0 ? spitze : -ferse);
+  h[i] = x + Math.sin(raus) * vor;
+  h[i + 2] = z + Math.cos(raus) * vor;
+  h[i + 3] = w;
+  h[i + 4] = raus;
+}
+
+/** Ein Fuß im Schritt T (tritt), x, z und raus wie bei sohle, a: Weite des Schritts (1 = DOPPELSCHRITT). */
+export function fuss(h, i, K, T, x, z, raus, a) {
+  const { f, u } = T;
+  const w0 = ABROLLEN * a * T.ab;
+  const w1 = -AUFROLLEN * a * T.auf;
+  if (f >= STAND) sohle(h, i, K, x, z, raus, w0 + (w1 - w0) * weich(u / 0.72), 0.045 * Math.min(1, a * 1.3) * (1 - Math.abs(2 * u - 1) ** 3));
+  // erst klappt der Fuß auf der Ferse herunter, dann steht er flach, dann hebt sich die Ferse
+  else if (f < 0.1) sohle(h, i, K, x, z, raus, w1 * (1 - f / 0.1), 0);
+  else sohle(h, i, K, x, z, raus, w0 * Math.max(0, (f - 0.3) / (STAND - 0.3)) ** 2, 0);
+}
+const TRITT = { f: 0, u: 0, von: 0, bis: 0, ab: 1, auf: 1 };
+/** Beide Füße auf gerader Strecke: p wie bei gehen und rennen, art: fuss oder laufFuss, spur und raus: wo und wie sie aufsetzen. */
+function geradeaus(h, p, a, K, art, stand, mitte, spur, raus) {
+  for (const sx of SEITEN) {
+    const c = p - mitte;
+    const T = tritt(TRITT, c, sx, Infinity, stand, mitte);
+    art(h, sx > 0 ? H.fL : H.fR, K, T, sx * spur, DOPPELSCHRITT * a * (T.von + weich(T.u) - c), sx * raus, a);
+  }
+}
+const SEITEN = [1, -1];
+
+// Im Gehen stehen die Füße enger als die Hüften (m) und weniger weit nach außen gedreht (rad) als im Stehen (ruhe)
+export const SPUR = -0.022;
+export const AUSSEN = 0.1;
+export const STEHT = [0.012, 0.24];
+/**
  * Gehen: p = Stelle im Doppelschritt (0 … 1, links setzt bei 0 auf). o: a Weite des Schritts, arme Schwung der Arme,
- * wipp Federn, vor Vorlage, spur Breite der Spur.
+ * wipp Federn, vor Vorlage, K Maße der Figur (ohne: ein Erwachsener). Die Füße gehen hier geradeaus: Wer auf einem Weg geht,
+ * dem setzt leben.js sie dorthin, wo sie stehen.
  */
 export function gehen(h, p, o = {}) {
   ruhe(h);
   const a = o.a ?? 1;
   const q = (p % 1 + 1) % 1;
-  fuss(h, H.fL, q, a);
-  fuss(h, H.fR, (q + 0.5) % 1, a);
+  geradeaus(h, q, a, o.K, fuss, STAND, MITTE, SPUR, AUSSEN);
   const w = TAU * q;
   const c = Math.cos(w);
-  const s = o.spur ?? -0.022;
-  h[H.fL] = s;
-  h[H.fR] = -s;
-  h[H.fL + 4] = 0.1;
-  h[H.fR + 4] = -0.1;
   h[H.px] = 0.02 * Math.cos(w - TAU * 0.3);
   h[H.py] = -0.03 * a - 0.017 * a * (o.wipp ?? 1) * Math.cos(2 * w - TAU * 0.1);
   h[H.by] = -0.11 * a * c;
@@ -596,39 +635,20 @@ function stockSchritt(h, q, a) {
   }
 }
 
-const LAUF = 0.36; // Anteil des Doppelschritts, den ein Fuß beim Rennen am Boden ist
-/** Ein Fuß beim Rennen: aufsetzen unter dem Körper, abstoßen, die Ferse schwingt hoch. */
-function laufFuss(h, i, p, a) {
-  const S = DOPPELSCHRITT * a;
-  const vor = 0.165 * a;
-  if (p < LAUF) {
-    const u = p / LAUF;
-    const w = 0.95 * Math.max(0, u - 0.3) ** 1.5; // die Ferse hebt sich
-    h[i + 1] = abrollen(w);
-    h[i + 2] = vor - S * p + BALLEN + Math.sin(w) * ANKEL - Math.cos(w) * BALLEN;
-    h[i + 3] = w;
-    return;
-  }
-  const u = (p - LAUF) / (1 - LAUF);
+/** Ein Fuß beim Rennen (wie fuss): aufsetzen unter dem Körper, abstoßen, die Ferse schwingt hoch. */
+export function laufFuss(h, i, K, T, x, z, raus, a) {
+  const { f, u } = T;
   const w0 = 0.95 * 0.7 ** 1.5;
-  const y0 = abrollen(w0);
-  const z0 = vor - S * LAUF + BALLEN + Math.sin(w0) * ANKEL - Math.cos(w0) * BALLEN;
-  h[i + 1] = y0 * (1 - u) + 0.3 * Math.sin(Math.PI * Math.min(1, u * 1.18)) ** 1.2 * (1 - 0.35 * u);
-  h[i + 2] = z0 + (vor + 0.03 - z0) * weich(u * 1.06) - 0.03 * weich((u - 0.85) / 0.15);
-  h[i + 3] = w0 + (1.05 - w0) * weich(u / 0.35) - 1.05 * weich((u - 0.3) / 0.6);
+  if (f < LAUF) sohle(h, i, K, x, z, raus, 0.95 * Math.max(0, f / LAUF - 0.3) ** 1.5, 0);
+  else sohle(h, i, K, x, z, raus, w0 + (1.05 - w0) * weich(u / 0.35) - 1.05 * weich((u - 0.3) / 0.6), (0.2 * Math.min(1.5, a) * Math.sin(Math.PI * Math.min(1, u * 1.12)) ** 1.2 * (1 - 0.35 * u)) / 1.5);
 }
-/** Rennen (Kinder): p = Stelle im Doppelschritt (links setzt bei 0 auf), a: Weite des Schritts (1 = DOPPELSCHRITT). */
-export function rennen(h, p, a = 1.5) {
+/** Rennen (Kinder): p = Stelle im Doppelschritt (links setzt bei 0 auf), a: Weite des Schritts (1 = DOPPELSCHRITT), K wie bei gehen. */
+export function rennen(h, p, a = 1.5, K = undefined) {
   ruhe(h);
   const q = (p % 1 + 1) % 1;
-  laufFuss(h, H.fL, q, a);
-  laufFuss(h, H.fR, (q + 0.5) % 1, a);
+  geradeaus(h, q, a, K, laufFuss, LAUF, LAUF_MITTE, SPUR, 0.04);
   const w = TAU * q;
   const c = Math.cos(w - 0.35);
-  h[H.fL] = -0.02;
-  h[H.fR] = 0.02;
-  h[H.fL + 4] = 0.04;
-  h[H.fR + 4] = -0.04;
   h[H.py] = -0.062 - 0.028 * Math.cos(2 * TAU * (q - LAUF / 2));
   h[H.by] = -0.16 * c;
   h[H.bx] = 0.1;
@@ -647,9 +667,11 @@ export function rennen(h, p, a = 1.5) {
 export function hand(h, sx, x, y, z, ex, ey, ez, w = 1) {
   const k = sx > 0 ? H.hL : H.hR;
   const e = sx > 0 ? H.eL : H.eR;
-  h[k] += (sx * x - h[k]) * w;
+  // (von unten nach oben im Bogen außen herum, nicht durch die Schulter: Dort sprang der Ellenbogen auf die andere Seite)
+  const bogen = 2 * w * (1 - w) * Math.max(0, -h[k + 1] * y);
+  h[k] += (sx * x - h[k]) * w + sx * bogen;
   h[k + 1] += (y - h[k + 1]) * w;
-  h[k + 2] += (z - h[k + 2]) * w;
+  h[k + 2] += (z - h[k + 2]) * w + 0.6 * bogen;
   h[e] += (sx * ex - h[e]) * w;
   h[e + 1] += (ey - h[e + 1]) * w;
   h[e + 2] += (ez - h[e + 2]) * w;

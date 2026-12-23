@@ -157,7 +157,7 @@ function figuren(p, plan, haeuser, aus) {
   }
   for (const b of new Set(leute.filter((w) => w.bahn).map((w) => w.bahn))) {
     runden++;
-    for (let i = 0; i < b.n; i += 2) {
+    for (let i = 0; i < b.n; i += 4) {
       const [x, u] = [b.P[i * 2], b.P[i * 2 + 1]];
       const h = steckt(amBoden(x, -u, 0.46, 0.46, 0, 0.12, FIG_TOP), haeuser);
       if (!h) continue;

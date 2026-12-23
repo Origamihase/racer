@@ -155,7 +155,8 @@ function pruefe(wo, plan, { leute, platz }, nachts) {
     const drauf = leute.filter((w) => w.bahn === b);
     const hund = drauf.some((w) => w.art === 'gassi');
     const name = `${wo}: Runde bei u ${b.P[1].toFixed(0)}`;
-    for (let i = 0; i < b.n; i++) {
+    // (alle 0,4 m)
+    for (let i = 0; i < b.n; i += 2) {
       const [x, u] = [b.P[i * 2], b.P[i * 2 + 1]];
       const h = hinter(x, u);
       // (auf dem Gehweg erst hinter dem Streifen mit Bäumen und Autos)
@@ -182,10 +183,10 @@ function pruefe(wo, plan, { leute, platz }, nachts) {
   // Hin und zurück auf dem Gehweg: Die Spuren liegen so weit auseinander, dass zwei aneinander vorbeikommen
   for (const b of bahnen.filter((q) => q.side)) {
     const m = Math.floor(b.n / 2);
-    for (let i = 4; i < m - 4; i += 3) {
+    for (let i = 8; i < m - 8; i += 6) {
       const [x, u] = [b.P[i * 2], b.P[i * 2 + 1]];
       let d = 9;
-      for (let j = m; j < b.n; j++) if (Math.abs(b.P[j * 2 + 1] - u) < 0.6) d = Math.min(d, Math.hypot(b.P[j * 2] - x, b.P[j * 2 + 1] - u));
+      for (let j = m; j < b.n; j += 2) if (Math.abs(b.P[j * 2 + 1] - u) < 0.6) d = Math.min(d, Math.hypot(b.P[j * 2] - x, b.P[j * 2 + 1] - u));
       if (d < 9 && u > b.u0 + 2 && u < b.u1 - 2) {
         eng.spur = Math.min(eng.spur, d);
         ok(d > 0.5, `${wo}: bei u ${u.toFixed(1)} liegen die Spuren nur ${d.toFixed(2)} m auseinander`);

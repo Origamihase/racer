@@ -447,6 +447,9 @@ export function koerper(look) {
     yBrust: M.hipY + span * 0.74,
     yKragen: M.yN,
     schulterX: (frau ? 0.158 : kind ? 0.152 : 0.174) * w,
+    // so weit reicht der Schuh vor und hinter den Knöchel (schuh)
+    spitze: 1.585 * M.schuh,
+    ferse: 0.735 * M.schuh,
     R: { huefte, taille: ring('taille', 0.16, 0.42), brust: ring('brust', 0.05, 0.12), schulter: ring('schulter'), kragen: ring('kragen') },
     kopfY: M.hals + M.hr * 0.94, // Kopfmitte über dem Halsansatz
   };
