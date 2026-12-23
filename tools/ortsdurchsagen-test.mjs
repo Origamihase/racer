@@ -290,7 +290,9 @@ const gleich = (ort, a, b) => gleicheGeschichte(kern(a, ort), kern(b, ort));
       ok(fits(durch) === (!da && g.player.kmh >= 3), `${places[ort].name} (${da ? 'Ziel' : 'Durchfahrt'}, ${Math.round(g.player.kmh)} km/h): „Mini Adam fährt durch“ passt ${fits(durch) ? 'doch' : 'nicht'}`);
     }
     if (folge && !g.tv) {
-      ok(fits(wann) === (g.t - folge.t > 300), `${Math.round(g.t - folge.t)} s nach der Folge: „${wann.text}“ passt ${fits(wann) ? 'schon' : 'nicht'}`);
+      // (auf eine Sekunde genau: Die Folge endet zwischen zwei Schritten dieses Abschnitts)
+      const her = g.t - folge.t;
+      if (Math.abs(her - 300) > 1) ok(fits(wann) === (her > 300), `${Math.round(her)} s nach der Folge: „${wann.text}“ passt ${fits(wann) ? 'schon' : 'nicht'}`);
       if (fits(wann)) frei++;
     }
   }
