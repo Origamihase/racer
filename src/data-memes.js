@@ -162,14 +162,14 @@ export const ALTER_FRAGE = {
 /**
  * Frau Eber, Adams ehemalige Lehrerin (Besitzer, 08.12.2026: „Bau bitte Frau Eber ein. Beschimpfungen dürfen sein
  * (aber lieber clever und nicht zu derb)“). Eine echte Privatperson: im Spiel nur unter diesem Parodienamen, nie ein
- * Bild von ihr. Die Frage stellte der Chat in Malta wirklich, und Adam antwortete „Nja, Frau Leber war das Schlimmste.“;
+ * Bild von ihr. Die Frage stellte der Chat in Malta wirklich, und Adam antwortete „Nja, Frau L. war das Schlimmste.“;
  * im Spiel zitiert ihn ein Zuschauer (Mini Adam schreibt nicht in den Chat)
  * (07.06.2018, 4:10:19, https://youtu.be/XuR-yL3Ily0?t=15019). Was der Chat danach schreibt, hat jedes Mal eine
  * Geschichte von ihm zum Grund: das Buch auf den Tisch geknallt, „So ein Unfug“ und raus zum Telefonat, danach „Jetzt
  * hoffe ich, dass da mehr Qualität drin ist“, „die dumme Nuss“ (alles Malta, 2:46:47–2:49:14); der Tadel für „Schule
  * darf keinen Spaß machen“ und „unsozial auch während der Pausen“ (Hamburg 29.03.2018, 0:45:43); „In den ersten zehn
  * Minuten ist sie zu jedem nett“ (Magdeburg 03.05.2018, https://youtu.be/CcC1Kzms8r4?t=9060). Seine derben Wörter
- * bleiben draußen, und das Wortspiel mit der Krankheit (Malta 1:39:11) auch: keine Gags über Krankheiten.
+ * bleiben draußen, Witze mit Krankheiten auch.
  */
 export const FRAU_EBER = {
   frage: [
@@ -198,7 +198,7 @@ export const FRAU_EBER = {
  * genau diese Durchsage gesagt; beide Abschriften (YouTube und Whisper) sind verglichen.
  */
 export const DURCHSAGE_ANTWORT = {
-  // Meister Pünktlich hat Frau Eber getroffen (Magdeburg 03.05.2018, 2:30:53: „Übrigens, ich habe vorhin Frau Leber
+  // Meister Pünktlich hat Frau Eber getroffen (Magdeburg 03.05.2018, 2:30:53: „Übrigens, ich habe vorhin Frau L.
   // getroffen.“ – „Eine nette Frau.“ – „Nein, nein, … ohne Scheiß. In den ersten zehn Minuten ist sie zu jedem nett. Aber
   // dann …“)
   eber: ['In den ersten zehn Minuten ist sie zu jedem nett. Aber dann … 😬', 'Nett? Die ersten zehn Minuten vielleicht. Aber dann … 😬'],
@@ -230,6 +230,60 @@ export const DURCHSAGE_ANTWORT = {
   // Mainz 19.04.2018 (https://youtu.be/RaxZ46YXOaU?t=4935) und (https://youtu.be/RaxZ46YXOaU?t=1799)
   schnabeltier: ['Adam über diese Nachricht: „Ich fand sie auch nicht schlecht.“ 😂', 'Die mit dem Schnabeltier? „Ich fand sie auch nicht schlecht“, sagte Adam 😂'],
   heinz: ['Adam dazu: „Das ist wirklich lustig.“ 😂', 'Der war gut. Adam damals: „Das ist wirklich lustig.“ 😂'],
+  // Der Unterhosen-Witz lief in fast jeder Folge: Malta 07.06.2018 (https://youtu.be/XuR-yL3Ily0?t=4899), Potsdam
+  // 22.03.2018 (https://youtu.be/f1jqNVUH5Co?t=11268), Magdeburg 03.05.2018 (https://youtu.be/CcC1Kzms8r4?t=2496)
+  unterhose: [
+    'Adam auf Malta: „Ganz herzlichen Dank für doch diesen sehr subtilen Humor.“ 😂',
+    'Adam in Potsdam: „Ja, das Projekt lebt von diesem Unterhosenwitz, kann man sagen.“ 🩲',
+    'Adam in Magdeburg: „Das ist natürlich ein witziger Witz.“ 😌',
+  ],
+  // Gifhorn 10.05.2018 (https://youtu.be/hwIbo9D8WAI?t=2282), Mainz 19.04.2018 (https://youtu.be/RaxZ46YXOaU?t=13334)
+  dachs: ['Adam in Gifhorn: „Dachs grüßt Efeu, und ich weiß immer noch nicht, was es heißt.“ 🦡', 'Adam in Mainz: „Vielen lieben Dank für diese Sprachnachricht … und Grüße zurück.“ 🦡'],
+  // Mainz 19.04.2018 (https://youtu.be/RaxZ46YXOaU?t=4631)
+  verlaufen: ['Adam: „Kann ich machen. Aber wenn ich mich da auch verlaufe, was machen wir dann?“ 😂', '„Aber wenn ich mich da auch verlaufe, was machen wir dann?“, fragte Adam in Mainz 🧭'],
+  // Malta 07.06.2018 (https://youtu.be/XuR-yL3Ily0?t=7552): „Hältst du endlich deine Zusage ein …?“
+  zusage: ['Adam: „Dann ist das ein Missverständnis.“ Er fuhr ja immer hin, wo abgestimmt wurde 😂', '„… immer hingefahren, wo für abgestimmt wird. Und ich dachte, dass du da bist.“ 😂'],
+  // Hamburg 29.03.2018 (https://youtu.be/s-PawEX72hw?t=3519)
+  suchen: ['Adam in Hamburg: „Ich weiß nicht, ob es so viel Sinn macht, ihn zu suchen.“ 😂', '„Wir gucken gleich mal nach hinten und nach vorne.“ Adam hat ihn trotzdem gesucht 👀'],
+  // Potsdam 22.03.2018 (https://youtu.be/f1jqNVUH5Co?t=4640)
+  saftladen: ['Adam in Potsdam: „Das ist eine schlechte Bewertung auf jeden Fall.“ 😂', 'Saftladen? An der Ladesäule? „Das ist eine schlechte Bewertung auf jeden Fall.“ ⚡'],
+  // Hamburg 29.03.2018 (https://youtu.be/s-PawEX72hw?t=818)
+  kopf: ['Adam in Hamburg: „Das Angebot nimmt keiner an.“ 😂', 'Fünf Euro für einmal Kopf anfassen? „Das Angebot nimmt keiner an“, sagte Adam 😅'],
+  // Gifhorn 10.05.2018 (https://youtu.be/hwIbo9D8WAI?t=5326): „… wie wird das Wetter heute in Gifhorn?“
+  wetter: ['Adam 2018: „Das Wetter wird in den nächsten zwölf Stunden immer besser.“ ☀️', 'So klang Adam als Wetterbericht: „Das Hoch zieht in den Osten.“ Dann kam der Versprecher 😂'],
+  // Magdeburg 03.05.2018 (https://youtu.be/CcC1Kzms8r4?t=7379)
+  rezension: ['Adam in Magdeburg: „Cool, danke schön für diese Produktwerbung.“ 😂', 'Wer den Lautsprecher will: „ab nächste Woche bei mir käuflich erwerben“, sagte Adam 😂'],
+  // Potsdam 22.03.2018 (https://youtu.be/f1jqNVUH5Co?t=8020)
+  botschaft: ['Adam in Potsdam: „Ja, okay. Ich habe die Botschaft verstanden.“ 😅', '„Ich habe die Botschaft verstanden.“ Eskalation bitte, Mini Adam! 🎉'],
+  // Ingolstadt 15.03.2018 (https://youtu.be/iFPh4Q1aXaY?t=15189): Das Taxi hatte keine Batterien für die Fernbedienung
+  taxi: ['Adam in Ingolstadt: „Ja, der kriegt eigentlich eine recht gute Bewertung.“ ⭐', '„Er hatte halt nur keine Batterien, aber das ist in Ordnung“, sagte Adam übers Taxi 🔋'],
+  // Wolfsburg 21.06.2018 (https://youtu.be/6d8w-vcrk18?t=460) und (https://youtu.be/6d8w-vcrk18?t=3741)
+  fraeulein: ['Adam in Wolfsburg: „Okay, also hallo, Fräulein Kassandra.“ 😊', '„Ich habe das Fräulein vergessen. Jetzt wird sie mir auch gar nicht mehr antworten.“ 😅'],
+  // Potsdam 22.03.2018 (https://youtu.be/f1jqNVUH5Co?t=11816): „Ich heiße übrigens nur Ehrenkameramann, weil er mich
+  // nicht dafür bezahlt.“
+  ehrenkamera: ['Ehrenkameramann = filmt ohne Bezahlung. „Das offizielle Vokabular“, sagte Adam 😂', '„Ja, das ist tatsächlich das offizielle Vokabular bei SkylineTV.“ Ehre statt Euro 🎥'],
+  // Magdeburg 03.05.2018 (https://youtu.be/CcC1Kzms8r4?t=12256) und (https://youtu.be/CcC1Kzms8r4?t=12377): „Das heißt hier
+  // Tempo, kann man nicht mal in Ruhe essen?“
+  tempo: ['Adam in Magdeburg: „Das sehe ich aber auch so, lieber Chat.“ 😂', 'Tempo? „… kann man nicht mal in Ruhe essen?“ – „Nein.“ So lief das schon 2018 🌶️'],
+  // Potsdam 22.03.2018 (https://youtu.be/f1jqNVUH5Co?t=6131)
+  gurgelstrom: ['Adam in Potsdam: „Keiner hat irgendeine Ahnung, was du damit ausdrücken wolltest …“ 😂', 'Gurgelstrom?! „… aber vielen Dank dafür“, sagte Adam. Höflich bleibt er immer 😌'],
+  // Ingolstadt 15.03.2018 (https://youtu.be/iFPh4Q1aXaY?t=15320)
+  millionen: ['Adam in Ingolstadt: „Ich habe schon so viel da reinbezahlt.“ 💸', 'Acht Millionen? „Ja, nein, nein, bestimmt habe ich das getan“, sagte Adam 2018 😂'],
+  // Malta 07.06.2018 (https://youtu.be/XuR-yL3Ily0?t=6964)
+  rucksack: ['Adam auf Malta: „… ich habe zwei oder drei Rucksäcke links.“ 🎒', 'Linksseitig überladen? „Und die sind alle links, da habt ihr recht“, sagte Adam 🎒'],
+  // Gifhorn 10.05.2018 (https://youtu.be/hwIbo9D8WAI?t=12439; dort weiter: „Diese Ausgabe hätten wir nicht anerkannt, so
+  // wie du das Eis vernachlässigst.“) und (https://youtu.be/hwIbo9D8WAI?t=3681)
+  beleg: ['Adam in Gifhorn, nur ein Wort: „Stimmt.“ 🍦', 'Das Finanzamt gegen ein Eis. Adam gab es zu: „Stimmt.“ 😂'],
+  braunschweig: ['Adam in Gifhorn: „Komm gerne, also komm her, ja.“ 🥰', 'Ihn abholen? „Da müsste ich erst mal eine Verkehrsmöglichkeit suchen“, sagte Adam 😂'],
+  // Hamburg 29.03.2018 (https://youtu.be/s-PawEX72hw?t=3782), gerade gab er den Karton zurück
+  pappboot: ['Adam in Hamburg: „Ja, dann würden wir es verschmutzen.“ 😂', 'Adam erklärte: „Das ist ein Lautsprecher, der redet immer komisch zusammen.“ 😂'],
+  // Ingolstadt 15.03.2018 (https://youtu.be/iFPh4Q1aXaY?t=5477)
+  pommes: ['Adam in Ingolstadt: „Vielen lieben Dank, das war ein lustiger Scherz.“ 🍟', 'Palim, palim! „Dafür hat jetzt jemand gespendet, dass das durchkommt.“ 😂'],
+  // Magdeburg 03.05.2018 (https://youtu.be/CcC1Kzms8r4?t=3858). (Wer von den beiden vor der Kamera das sagte, ist nicht
+  // sicher: ohne Adams Namen)
+  loewen: ['Antwort 2018: „Schnapp dir einfach einen Löwen und reite auf ihm hierher.“ 🦁', 'Abholen? „Bis wir da sind, ist der Stream rum“, hieß es 2018 in Magdeburg 🦁'],
+  // Potsdam 22.03.2018 (https://youtu.be/f1jqNVUH5Co?t=4899)
+  sos: ['Adam in Potsdam: „Nein, das stimmt nicht. Das können die Leute schicken.“ 😂', 'Entwarnung von Adam: „Nein, das stimmt nicht.“ Im Lautsprecher sitzt niemand 😅'],
 };
 
 /** Pi auf 250 Stellen (Podcast): Bei der Zahlen-Aktion schreibt einer Pi, der Rest zählt die Dreien. */
@@ -264,8 +318,9 @@ export const FLEETBALL = {
  * Die Glücksradspende (Community-Wiki, Seite „Glücksrad“; Regeln, Ablauf und Belege: game/gluecksrad.js): Wer mindestens
  * die Hälfte des führenden Gebots gibt, lässt ein Rad mit Orten drehen, auf die schon einmal geboten wurde. Wo es stehen
  * bleibt, ist das neue Ziel – die Navi-Durchsage bleibt dieselbe wie bei jedem Gebot. Der Chat zitiert Adam vor einem
- * Glücksrad am 04.09.2026 (https://youtu.be/wULHsTAhAIo?t=34): „Ich liebe Glücksräder!“, „Gutes Glücksrad. Jeder Dreh
- * ein Gewinn.“ siegen: nur, wenn Siegen auf dem Rad steht. wer, wahl: die Einblendung am Rand (ui/gluecksrad.js).
+ * Glücksrad auf der Gamescom im August 2026 (https://youtu.be/wULHsTAhAIo?t=34): „Ich liebe Glücksräder!“, „Gutes
+ * Glücksrad. Jeder Dreh ein Gewinn.“ siegen: nur, wenn Siegen auf dem Rad steht. wer, wahl: die Einblendung am Rand
+ * (ui/gluecksrad.js).
  */
 export const GLUECKSRAD = {
   james: '🎡 Glücksradspende von {name}: {betrag}! Das Rad wählt aus allen Orten, auf die je geboten wurde.',

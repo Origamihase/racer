@@ -7,7 +7,7 @@ Diese Seite wird aus [`src/data-aufschriften.js`](../src/data-aufschriften.js) e
 `node tools/aufschriften-liste.mjs`. `tools/aufschriften-test.mjs` prüft, dass beide zusammenpassen und jede Quelle im
 Archiv steht.
 
-## Planen der Sattelzüge (39)
+## Planen der Sattelzüge (44)
 
 Firma und Spruch auf beiden Seiten der Plane, die Firma klein am Heck.
 
@@ -51,9 +51,14 @@ Firma und Spruch auf beiden Seiten der Plane, die Firma klein am Heck.
 | So besonders wie Sie – sind auch unsere Gummibärchen | eigene Sorten Gummibärchen gibt es auf der Messe ab 300 Kilo: „Dann würde ich so eine Aufschrift machen als Firma, wie: So besonders wie Sie sind auch unsere Gummibärchen.“ | [Dieses Mal haben wir wirklich übertrieben! 😂 ALLES LOOTEN auf der Leitmesse für Werbeartikel 😱, 9:11](https://youtu.be/yuyxIz-n-ik?t=551) |
 | Das ist die Felge – Weiter kann ich nicht lesen, da sind Felgen davor | an einem Stand auf der Motorshow: „Das ist die Felge, und weiter kann ich den Slogan nicht lesen, weil da Felgen davor sind. Vielleicht liegt es an meiner Körpergröße.“ | [Adam im PS-RAUSCH auf der ESSENER MOTORSHOW 2024😂 Ein FEST für SATTER HUGO?! 🤣, 1:09](https://youtu.be/g8GhTv369OU?t=69) |
 | Der ganze Messestand – Spedition bestellt, dann ist der Stress vorbei | Auf der Messe entschied der Chat, was Adam kauft. Vor einem vollen Whirlpool kam der Vorschlag: „Kauf den ganzen Stand und bestell eine Spedition dazu, die das Ganze abholt, dann ist der Stress vorbei.“ – „Abgemacht.“ | [Ich nehme einmal alles! 😅 Der Chat entscheidet was ich kaufe 😵‍💫, 8:58](https://youtu.be/11-kviu62hQ?t=538) |
+| Umzüge – Auch ins zweite Erdgeschoss | Potsdam, der Stream beginnt im Treppenhaus: „ich bin im ersten Erdgeschoss“. Gleich darauf der Vorschlag: „Geh doch mal ins zweite Erdgeschoss.“ | [Potsdam \| 22.3.18 \| komplette Aufzeichnung, 2:52](https://youtu.be/f1jqNVUH5Co?t=172)<br>[Potsdam \| 22.3.18 \| komplette Aufzeichnung, 3:36](https://youtu.be/f1jqNVUH5Co?t=216) |
+| Achtung, das ist eine Wand – Der beste Text, den es auf einer Wand zu bestaunen gibt | New York, auf dem Weg zu einer Markthalle: „Ich glaube, ich habe den besten Text gerade gelesen, den es auf einer Wand zu bestaunen gibt. Und zwar hier: Achtung, das ist eine Wand.“ | [Ich wurde noch NIE SO GESCAMMED?! 😂 New York Tag 3 \| USA Tour, 11:30](https://youtu.be/Ww0mdnYFp9E?t=690) |
+| Kleinvieh – macht auch Mett | So nannte sich 2018 jemand beim Spenden, damit Adam es vorliest: „Danke, Kleinvieh macht auch Mett, für die 2,95 Euro. Wohl kalkuliert, vielen Dank.“ | [Magdeburg \| 3.5.18 \| komplette Aufzeichnung, 4:23:27](https://youtu.be/CcC1Kzms8r4?t=15807) |
+| Standby genügt nicht – Schalten Sie Ihr Fernsehgerät ein | Potsdam, vor einem Schaufenster voller Fernseher. Adam hat eine Universalfernbedienung dabei und liest die Anleitung vor: „Schalten Sie Ihr Fernsehgerät ein. … Standby genügt nicht. Wieso nicht?“ | [Potsdam \| 22.3.18 \| komplette Aufzeichnung, 2:17:45](https://youtu.be/f1jqNVUH5Co?t=8265) |
+| Neuer Taxibetrieb – Fährt schon mit anderthalb Wagen | Dortmund, der Mitstreiter vor der Kamera erfindet Neues aus der Stadt: „Es gibt jetzt einen neuen Taxibetrieb … der fährt schon mit anderthalb Wagen, aber nur unter der Woche.“ | [LIVE-Tour \| Do. 26.1.17 \| Dortmund \| Tag 3, 1:06:42](https://youtu.be/ul7OBS7nqoM?t=4002) |
 | La Famila – Krass, oder? Überdachter Parkplatz. | Im ersten Stream aus Gifhorn wollte der Chat unbedingt in den Supermarkt, und Adam staunte davor: „Krass, oder? Überdachter Parkplatz.“ Im Spiel steht der Markt am Brunnenplatz von Gifhorn (world/kit/lafamila.js), sein Lkw fährt überall | [Gifhorn (Wasserturm, famila, Polizei) \| 28.9.17 \| Komplette Aufzeichnung, 47:50](https://youtu.be/XsAC2aZgJEk?t=2870) |
 
-## Heckportale der Sattelzüge (29)
+## Heckportale der Sattelzüge (32)
 
 Das Schild, das liest, wer hinter dem Lkw fährt.
 
@@ -88,6 +93,9 @@ Das Schild, das liest, wer hinter dem Lkw fährt.
 | Geboren wurde ich als dreiachsiger Allrad-Lkw | Schild an einem Umbau auf der Motorshow, von Adam vorgelesen: „Geboren wurde ich als dreiachsiger Allrad-Lkw. Mein neuer Besitzer fand das aber viel zu langweilig.“ | [Adam im PS-RAUSCH auf der ESSENER MOTORSHOW 2024😂 Ein FEST für SATTER HUGO?! 🤣, 12:20](https://youtu.be/g8GhTv369OU?t=740) |
 | Ich muss hier wenden, ich habe mich verquatscht | am Abzweig vorbeigefahren: „Ich muss hier wenden, Leute. Ich habe mich mit euch verquatscht.“ | [Gelbensande (Schlossmuseum, Wasserski, Blair Witch Project) \| 10.8.17 \| komplette Aufzeichnung, 1:26:19](https://youtu.be/dlHhuuqDtjI?t=5179) |
 | Die Handbremse zu vergessen ist sehr beliebt | im Auto durch Jordanien, es war gerade wieder passiert: „Die Handbremse zu vergessen ist schon sehr beliebt geworden.“ | [Alte Grabstätten, Kamele & ganz viele Touristen..! 😅 Wüstentour in Jordanien 😍 #SkylineTVClassics, 11:53](https://youtu.be/JLiJ4u_J_-0?t=713) |
+| Ich folge halt meistens irgendwelchen Leuten | im Linksverkehr auf Malta, mitten im Kreisverkehr: „Ehrlich gesagt weiß ich nicht, was ich hier gerade tue. Ich folge halt meistens irgendwelchen Leuten.“ | [Malta \| 7.6.18 \| komplette Aufzeichnung, 1:39:00](https://youtu.be/XuR-yL3Ily0?t=5940) |
+| Rumcruisen wie junge Rumcruiser | Potsdam, für später steht ein Auto bereit: „Dann können wir rumcruisen wie junge Rumcruiser.“ | [Potsdam \| 22.3.18 \| komplette Aufzeichnung, 15:43](https://youtu.be/f1jqNVUH5Co?t=943) |
+| Wie viele Personen waren denn im Auto? | Der Chat hat getippt, wie viele Leute Adam auf dem Rückweg trifft, da fährt ein Auto vorbei: „Wie viele Personen waren denn im Auto? Verdammt.“ | [Jadebusen (mit Marco von ehrlichesessen) \| 7.9.17 \| komplette Aufzeichnung, 3:34:09](https://youtu.be/AFPJAWJTuzs?t=12849) |
 
 ## Transporter (21)
 

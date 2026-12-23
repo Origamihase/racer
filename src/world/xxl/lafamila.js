@@ -3,7 +3,9 @@
 // Brunnenplatz, und genau dort sitzen im Cockpit der Innenspiegel und das Tablet. Vom Fahrersitz ausgemessen (1280 × 720):
 // Den Pylon am Anfang des Platzes liest man von 60 bis 25 m Entfernung über dem Tablet. Der Hausmeister steht dicht am
 // Bordstein: 0,7 m weiter hinten deckten ihn von 35 bis 20 m die Laternen zu, danach der Innenspiegel; hier sieht man ihn
-// von 45 bis 13 m ganz, auch wenn der Wagen am Zielbrunnen hält.
+// von 45 bis 13 m ganz, auch wenn der Wagen am Zielbrunnen hält. Zur Zeit der Weihnachtsmärkte liegt dort die Parkbucht
+// (marktbucht.js). Dann steht er hinter ihrem Bordstein, rechts neben dem Parkschild: Von 40 bis 19 m und vom Zielbrunnen
+// aus sieht man ihn ganz, einen halben Meter weiter vorn deckte ihn dort der Pfosten des Schilds zu.
 //
 // Der Hausmeister ist seit dem 01.08.2019 ein Insider: „Ja, sofort die Kamera aus und sofort alles löschen! Sie löschen
 // jetzt alle Frequenzen!“ (Podcast Henke’s Corner 72, youtu.be/ptA5QyqOMfQ, 2:07:28). Eine freundliche Parodie: Danach
@@ -18,30 +20,33 @@ import { LAFAMILA_ORT, leuchtet } from '../kit/lafamila.js';
 import { FARBEN, nameszug, parkplatzZeile } from '../../models/lafamila.js';
 import { SCHRIFTEN, setze } from '../../schriftsatz.js';
 import { ohneWurf } from '../../util.js';
-import { squareOf, startPlatz } from './plan.js';
+import { squareOf, startPlatz, buchtOf } from './plan.js';
+import { BUCHT_RAND } from './marktbucht.js';
 
 /**
  * Lagen in Metern: hinter bzw. vor der Mitte des Brunnenplatzes, x quer zur Straße. mann: der Hausmeister auf dem
- * Streifen dicht am Bordstein, zwei Laternen neben ihm, ein paar Meter vor dem Wagen, der am Brunnen hält · schild: sein
- * Verbotsschild daneben · pylon: am Anfang des Platzes neben dem Gehweg.
+ * Streifen dicht am Bordstein, zwei Laternen neben ihm, ein paar Meter vor dem Wagen, der am Brunnen hält; bucht: so weit
+ * hinter dem Bordstein der Parkbucht, wenn dort eine ist · schild: sein Verbotsschild daneben · pylon: am Anfang des Platzes
+ * neben dem Gehweg.
  */
 export const LAFAMILA = {
-  mann: { nach: 12, x: STREET.curbR + 0.8 },
+  mann: { nach: 12, x: STREET.curbR + 0.8, bucht: 1.15 },
   schild: { nach: 13.4, x: STREET.curbR + 3.1 },
   pylon: { vor: 23, x: 17.3 },
 };
 
 /**
- * Wo der Hausmeister in der Ortsdurchfahrt sec steht, oder null: { u (Meter ab Ortsbeginn), s (Meter der Fahrt), mitte
- * (u der Mitte des Platzes) }.
+ * Wo der Hausmeister in der Ortsdurchfahrt sec steht, oder null: { x (quer zur Straße), u (Meter ab Ortsbeginn), s (Meter
+ * der Fahrt), mitte (u der Mitte des Platzes) }. In der Parkbucht am Weihnachtsmarkt stünde er mitten in der Einfahrt.
  */
 export function laFamilaOf(sec) {
   if (!sec || sec.kind !== 'stadt' || places[sec.place]?.key !== LAFAMILA_ORT) return null;
   const sq = sec.start ? null : squareOf(sec);
   if (!sec.start && !sq) return null;
   const mitte = sq ? sq.s - sec.s0 : startPlatz(sec.place) - sec.s0;
-  const u = mitte + LAFAMILA.mann.nach;
-  return { u, s: sec.s0 + u, mitte };
+  const { nach, x, bucht } = LAFAMILA.mann;
+  const u = mitte + nach;
+  return { x: buchtOf(sec) ? BUCHT_RAND + bucht : x, u, s: sec.s0 + u, mitte };
 }
 
 // --- Pylon und Verbotsschild -----------------------------------------------------------------------------------------
@@ -228,7 +233,7 @@ function vorLaFamila(kit, lage) {
     parkplatzZeile(ctx, [w * 0.015, h * 0.05, w * 0.97, h * 0.9], 'Überdachter Parkplatz');
   });
   const mann = hausmeister(kit);
-  mann.group.position.set(L.mann.x, top, -lage.u);
+  mann.group.position.set(lage.x, top, -lage.u);
   group.add(mann.group);
   return {
     group, lage,
@@ -236,7 +241,7 @@ function vorLaFamila(kit, lage) {
     get haltung() {
       return mann.name;
     },
-    update: (t, u) => mann.update(t, STREET.lane - L.mann.x, lage.u - u),
+    update: (t, u) => mann.update(t, STREET.lane - lage.x, lage.u - u),
     /**
      * Fürs Selfie (main/selfie.js): Solange fn() zeichnet, steht er bei [x, nach (m hinter der Mitte des Platzes)] und winkt
      * in die Kamera (kamera: ebenso); danach steht er wieder, wo und wie er stand.

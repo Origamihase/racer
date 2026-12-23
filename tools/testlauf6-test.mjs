@@ -212,6 +212,12 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
     if (/Blitz/.test(d.text)) ok(keys.includes('geblitzt'), `Blitzer ohne Anlass: „${d.text}“`);
     ok(!/Blitzer (voraus|vorne|kommt)|gleich .*[Bb]litz|Fuß vom Gas/.test(d.text), `Durchsage warnt vor einem Blitzer: „${d.text}“`);
   }
+  // Jede Durchsage kann auch gesprochen werden: In einer Szene – an der Säule, in einer Folge – spricht keine
+  // (ereignisse.js dsQuiet); mit einem Stichwort, das nur dort gilt, wartete sie ewig. (Runde 4 aus dem Wissensarchiv,
+  // 22.12.2026: Der Scambetrug am Pizzaautomaten hing an „laden“ und war nie zu hören; nach dem Laden heißt es „geladen“.)
+  const SZENE = ['laden', 'tv', 'amziel', 'folge2'];
+  ok(SZENE.every((k) => typeof FACTS[k] === 'function'), `ein Stichwort für Szenen heißt anders: ${SZENE.filter((k) => !FACTS[k]).join(', ')}`);
+  for (const d of STAPEL) ok(!(d.when || '').split(' ').some((k) => SZENE.includes(k)), `nie zu hören, weil in einer Szene keine Durchsage spricht: „${d.text}“ (${d.when})`);
   const lage = ALL.filter((d) => d.when).length;
   const tags = new Set(ALL.flatMap((d) => (d.when ? d.when.split(' ') : [])));
   const want = ['ab', 'ort', 'land', 'spaet', 'regen', 'geblitzt', 'rempler', 'folge', 'akku', 'geladen', 'party', 'mau', 'spende', 'ziel', 'nah', 'weit', 'links', 'gleich'];

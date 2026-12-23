@@ -2,6 +2,15 @@
 
 Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
 
+## Abstand der NPC-Autos am Stauende
+
+- **PR / Commit & Datum** [#371](https://github.com/Origamihase/racer/pull/371) · `075bfe8` · 22.12.2026
+- **Kategorie** Verkehrs-KI auf der Autobahn
+- **Ausgangslage** Bei einer Vollbremsung konnte das Spiel einen Wagen in seinen bereits geprüften Hintermann schieben. Auch der Auffahrschutz hinter Mini Adam versetzte den ersten Wagen erst nach der Abstandsprüfung. Im nachgestellten Extremfall überlappten sich zwei Autos um bis zu 94 cm.
+- **Änderung** Bei einem engen Paar prüft der Verkehr die Wagen auf einer Kopie von vorn nach hinten. Nach einem Eingriff des Auffahrschutzes prüft er die Abstände erneut. Die Reihenfolge für die Fahrentscheidungen und die Regeln für Rempler bleiben erhalten.
+- **Verifikation** In `verkehrski-test` prüfen neun Fälle beide Fahrbahnen, verschiedene Einsetzreihenfolgen und den Halt hinter Mini Adam. Auf `e92d48e` schlugen fünf davon an. Eine separate Belastungsprobe mit zwei bis vier nachfolgenden Wagen und 30 oder 60 Schritten pro Sekunde unterschritt die 50 cm zwischen NPCs vor der Korrektur in 781 von 6.720 Fällen, danach nie.
+- **Folgehinweise für Claude Code** Die Probe misst absichtlich sehr enge Kolonnen. Die normalen Wunschabstände bleiben unverändert. Unabhängig davon sind der [Hausmeister in Gifhorn](https://github.com/Origamihase/racer/issues/305#issuecomment-7970508638) und eine [Zeitmarke im Archiv](https://github.com/Origamihase/racer/issues/305#issuecomment-7970450702) am Brett gemeldet.
+
 ## Burg Maienfels in Wüstenrot
 
 - **PR / Commit & Datum** [#366](https://github.com/Origamihase/racer/pull/366) · `2465e47`, `324f490` · 22.12.2026

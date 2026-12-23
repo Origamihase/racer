@@ -37,6 +37,10 @@
 // 9. Kaputte Bildpunkte: In jeder Ansicht jedes Halts ist jeder Bildpunkt des Weltbilds eine Zahl
 //    (tools/lib/bildpunkte.mjs). Und ein kaputter bleibt ein Punkt: Hinter der nassen Scheibe wird einer in die Welt
 //    gesetzt, das Bild darf davon nicht großflächig schwarz werden (Code-Audit 11, R62-L16, 22.12.2026).
+// 10. Rechenarbeit je Bild: Steht der Wagen, sucht three.js kein Shader-Programm neu (src/world/sparsam.js), und die
+//    Lagen der Szene rechnet ein Bild nur einmal (main/bild.js renderFrame). Beides sieht man keinem Bild an: Bis zum
+//    22.12.2026 suchte jedes Bild 11 bis 18 Programme neu und rechnete die Lagen in jedem Durchgang, und das kostete auf
+//    dem Laptop des Eigentümers gut 0,8 ms je Bild.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { oeffne, alsPng, nebeneinander } from './lib/spielseite.mjs';
@@ -357,11 +361,45 @@ async function ansichten(wo, mitLast) {
         const r = __MA.renderer.info;
         r.autoReset = false;
         r.reset();
-        __MA.redraw();
-        const out = { dreiecke: r.render.triangles, aufrufe: r.render.calls };
+        // Beim Suchen eines Programms fragt three.js das Material jedes Mal nach seinem Schlüssel (world/sparsam.js)
+        const R = __MA.renderer;
+        const direkt = R.renderBufferDirect;
+        const gefragt = new Map();
+        const suche = [];
+        R.renderBufferDirect = (cam, scene, geo, mat, o, group) => {
+          if (!gefragt.has(mat)) {
+            gefragt.set(mat, Object.getOwnPropertyDescriptor(mat, 'customProgramCacheKey'));
+            const key = mat.customProgramCacheKey;
+            mat.customProgramCacheKey = function () {
+              suche.push(`${mat.type} an ${o.name || o.parent?.name || 'einem Netz ohne Namen'}`);
+              return key.call(this);
+            };
+          }
+          direkt(cam, scene, geo, mat, o, group);
+        };
+        // und die Lage jedes Teils der Szene rechnet ein Bild nur einmal (main/bild.js renderFrame)
+        const lage = __MA.scene.updateMatrixWorld;
+        let lagen = 0;
+        __MA.scene.updateMatrixWorld = function (...a) {
+          lagen++;
+          return lage.apply(this, a);
+        };
+        try {
+          __MA.redraw();
+        } finally {
+          delete __MA.scene.updateMatrixWorld;
+          R.renderBufferDirect = direkt;
+          for (const [mat, eigen] of gefragt) {
+            if (eigen) Object.defineProperty(mat, 'customProgramCacheKey', eigen);
+            else delete mat.customProgramCacheKey;
+          }
+        }
+        const out = { dreiecke: r.render.triangles, aufrufe: r.render.calls, suche, lagen };
         r.autoReset = true;
         return out;
       });
+      ok(!L.suche.length, `${wo}, Ansicht ${name}: Ein stehendes Bild sucht ${L.suche.length} Shader-Programme neu (world/sparsam.js) – ${[...new Set(L.suche)].slice(0, 6).join(', ')}`);
+      ok(L.lagen === 1, `${wo}, Ansicht ${name}: Ein Bild rechnet die Lagen der Szene ${L.lagen}-mal statt einmal`);
       const art = name === 'cockpit' ? 'cockpit' : 'aussen';
       last[art].dreiecke = Math.max(last[art].dreiecke, L.dreiecke);
       last[art].aufrufe = Math.max(last[art].aufrufe, L.aufrufe);
@@ -522,6 +560,22 @@ if (!NUR_BILDER) {
   } catch (e) {
     ok(false, `Kantenglättung: ${e.message}`);
   }
+}
+// --- 10. Rechenarbeit je Bild: Durchsichtiges mit zwei Seiten --------------------------------------------------------
+// three.js zeichnet es zweimal, erst die Rück-, dann die Vorderseiten, und sucht dafür in jedem Bild zwei Programme neu,
+// solange sein Material nicht forceSinglePass trägt. An den Halten fällt das nur auf, wenn es gerade zu sehen ist (so
+// der Koriander auf der Autobahn, 22.12.2026), die Schadensspuren des Wagens zum Beispiel nie. Darum hier jedes Material.
+if (!NUR_BILDER) {
+  const doppelt = await s.ev(() => {
+    const aus = new Set();
+    for (const szene of [__MA.scene, __MA.cockpit.scene, __MA.facecam.scene]) {
+      szene.traverse((o) => {
+        for (const mat of [o.material].flat()) if (mat?.transparent && mat.side === __MA.THREE.DoubleSide && !mat.forceSinglePass) aus.add(`${mat.type} an ${o.name || o.parent?.name || 'einem Netz ohne Namen'}`);
+      });
+    }
+    return [...aus];
+  });
+  ok(!doppelt.length, `Durchsichtiges mit zwei Seiten ohne forceSinglePass: three.js zeichnet es in jedem Bild zweimal und sucht dafür zwei Programme neu – ${doppelt.join(', ')}`);
 }
 ok(!s.fehler.length, `Die Seite meldet Fehler:\n    ${s.fehler.slice(0, 8).join('\n    ')}`);
 await s.zu();

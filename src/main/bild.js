@@ -146,11 +146,14 @@ export function redraw(cockpitOn, mitFacecam = false) {
   }
 }
 
+/** Die Scheibenwischer des Wagens, von außen gesehen (Drohne, Titel, Fotos), so wie sie im Cockpit gerade stehen. */
+const stelleWischer = () => m.tesla.setWipers(m.windshield.angles[0], m.windshield.angles[1]);
+
 function renderWorld(cam, { cockpitOn, drops }) {
   const { renderer, tesla, U } = m;
   tesla.root.visible = !cockpitOn;
-  // Ist der Wagen von außen zu sehen (Drohne, Titel, Blitzerfoto), stehen seine Wischer wie im Cockpit
-  if (!cockpitOn) tesla.setWipers(m.windshield.angles[0], m.windshield.angles[1]);
+  // (auch auf Fotos aus dem Cockpit heraus)
+  if (!cockpitOn) stelleWischer();
   renderer.setRenderTarget(m.worldRT);
   renderer.render(m.scene, cam);
   renderer.setRenderTarget(null);
@@ -246,7 +249,7 @@ function spiegelnDerStrasse(cockpitOn) {
 }
 
 export function renderFrame(cockpitOn) {
-  const { renderer, scene, tesla, cockpit, camera, facecam, simT } = m;
+  const { renderer, scene, camera } = m;
   frameNo++;
   // neue Bilder von Mittelbildschirm und OMI auf die Grafikkarte, bevor der erste Durchgang beginnt
   flushLiveCanvases(renderer);
@@ -256,6 +259,22 @@ export function renderFrame(cockpitOn) {
   m.gegen.formen(camera.position.x, camera.position.z, zoom);
   lichterDerAutos();
   spiegelnDerStrasse(cockpitOn);
+  // Ist der Wagen von außen zu sehen, stehen seine Wischer wie im Cockpit
+  if (!cockpitOn) stelleWischer();
+  // Wo jedes Teil der Szene steht, rechnet ein Bild nur einmal: Zwischen seinen Durchgängen (weite Schattenkarte,
+  // Spiegel, Hauptbild, Seitenfenster) bewegt sich nichts, und three.js rechnete es sonst vor jedem neu
+  scene.updateMatrixWorld();
+  scene.matrixWorldAutoUpdate = false;
+  try {
+    durchgaenge(cockpitOn);
+  } finally {
+    scene.matrixWorldAutoUpdate = true;
+  }
+}
+
+/** Die Durchgänge eines Bilds (renderFrame hat alles gestellt). */
+function durchgaenge(cockpitOn) {
+  const { renderer, scene, tesla, cockpit, camera, facecam, simT } = m;
   // die weite Schattenkarte (Schatten der Landschaft) gilt für alle Durchgänge dieses Bilds
   m.sky.far.render(renderer, scene, tesla.root);
   // Die erste Kamera dieses Bilds zeichnet die feine Karte. Three setzt needsUpdate danach
@@ -278,10 +297,14 @@ export function renderFrame(cockpitOn) {
     cockpit.rear.render(renderer, scene, localToWorld, simT, m.settings.quality, redrawAll);
   }
   if (photoRequest) {
+    // Fotos stellen Figuren und Blitzlicht um: Sie rechnen die Lagen selbst, und danach gilt wieder die Fahrt
+    scene.matrixWorldAutoUpdate = true;
     if (photoRequest.schild) takeBeweis(photoRequest.schild);
     else if (photoRequest.selfie) takeSelfie(photoRequest);
     else takePhoto(photoRequest);
     photoRequest = null;
+    scene.updateMatrixWorld();
+    scene.matrixWorldAutoUpdate = false;
     // Beim Blitzerfoto wirft der eigene Wagen Schatten, im Cockpit ist er ausgeblendet.
     if (cockpitOn) renderer.shadowMap.needsUpdate = m.quality.shadows;
   }

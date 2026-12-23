@@ -388,10 +388,17 @@ const radAuswahl = (g) => {
     if (!zu) continue;
     gebaut++;
     const z = posted.find((q) => q.text.startsWith('🔨 Zuschlag'));
-    const stand = z && z.shown !== null ? (z.gone ?? g.t) - z.shown : 0;
-    ok(z && stand >= 1, `Glücksrad (Keim ${seed}): Zuschlag ${nach} s nach der Spende stand ${stand.toFixed(2)} s am Rand`);
     ok(g.navi.target === ziel && !g.memes.rad, `Glücksrad (Keim ${seed}): Nach dem Zuschlag zog das Rad noch einen Ort`);
     ok(g.memes.radOffen && g.memes.radOffen.name === r.name && g.memes.radOffen.amount === r.amount, `Glücksrad (Keim ${seed}): Die bezahlte Drehung von ${r.name} ist nach dem Zuschlag vergessen`);
+    // Vor dem Zuschlag können noch andere Hinweise dran sein: weiter, bis er wieder weg ist, höchstens zehn Sekunden.
+    // (22.12.2026, Keim 4: Kurz vorher standen „Sammelaktion geschafft“ und das Hupkonzert an, zusammen 4,8 s. Gemessen
+    // wurde nur acht Sekunden lang, da stand er erst 0,7 s; im Spiel waren es 2,4 s.)
+    for (let i = 0; i < 30 * 10 && z && z.gone === null; i++) {
+      sim.step(1 / 30);
+      tick(1 / 30);
+    }
+    const stand = z && z.shown !== null ? (z.gone ?? g.t) - z.shown : 0;
+    ok(z && stand >= 1, `Glücksrad (Keim ${seed}): Zuschlag ${nach} s nach der Spende stand ${stand.toFixed(2)} s am Rand`);
   }
   ok(gebaut === NACH.length, `Glücksrad: Zuschlag im drehenden Rad nur ${gebaut}× statt ${NACH.length}× gebaut (Keime bis 16)`);
 }
