@@ -22,18 +22,17 @@ export const WETTE = { first: [80, 140], gap: [150, 260], offer: 12, stamm: 0.35
 
 /**
  * Hat der Wagen noch so viele Meter freie Autobahn vor sich? Keine Baustelle (einspurig hinter allen anderen her), und der
- * Weg des Navis fährt vorher nicht ab, auch nicht an einem Kreuz; ohne Ziel zählt nur das Ende der Autobahn. (Code-Audit
- * 11 R66-A13, 23.12.2026: Jedes fünfte Angebot „2× haarscharf in 60 Sekunden“ und „In 40 Sekunden auf 200 km/h“ kam in
- * den letzten 30 Sekunden vor der Ausfahrt. Danach gibt es niemanden zu überholen und ein Tempolimit: nicht zu gewinnen)
+ * Weg des Navis fährt vorher nicht ab, auch nicht an einem Kreuz; ohne Ziel zählt nur das Ende der Autobahn, auch hinter
+ * der nächsten Ausfahrt. (Code-Audit 11 R66-A13, 23.12.2026: Jedes fünfte Angebot „2× haarscharf in 60 Sekunden“ und „In
+ * 40 Sekunden auf 200 km/h“ kam in den letzten 30 Sekunden vor der Ausfahrt. Danach gibt es niemanden zu überholen und
+ * ein Tempolimit: nicht zu gewinnen. R67-C1, gefunden von Codex: Ohne Ziel sah die Wette nur bis zur ersten Ausfahrt)
  */
 function freieAutobahn(g, meter) {
   const tr = g.world.trip();
   if (tr.section.kind !== 'ab' || g.bau.active) return false;
   const G = tr.guidance();
   if (G.type === 'follow') return true;
-  if (G.type !== 'none') return G.dist > meter;
-  const x = tr.nextExit();
-  return !x || x.kind !== 'ende' || x.dist > meter;
+  return (G.type === 'none' ? tr.geradeaus(meter) : G.dist) >= meter;
 }
 
 /**

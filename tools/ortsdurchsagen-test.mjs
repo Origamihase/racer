@@ -67,6 +67,11 @@ const EIGENE = STAPEL.slice(ALL.length);
   // auf der Straße: Ob der Brunnen läuft, aus oder leer ist, würfelt jede Durchfahrt (game/zustand.js), und die
   // Passanten gehen immer. (R61-I4: „Störungsmeldung aus Solingen: Der Brunnen ist ausgelaufen.“, und eine Minute später
   // lief er)
+  // Eine Runde von „Ihr steuert mein Navi“ mit ihrer Zahl steht nie ohne „damals“ (im Chat: ohne das Jahr oder den Namen
+  // der Reihe) da, denn das Spiel zählt selbst Runden. (Audit 11 R67-A1, 23.12.2026: Mini Adam fuhr in seiner ersten
+  // Runde nach Friedrichsdorf, und Fräulein Kassandra sagte: „Zwischenstand: Friedrichsdorf war das Ziel der dritten Runde.“)
+  const RUNDE = /\b(?:erste|zweite|dritte|vierte|fünfte)[nr]? (?:Navi-)?Runde\b|\bRunde (?:eins|zwei|drei|vier|fünf|\d)\b/i;
+  const NAVISTREAM = /\b20\d\d\b|„Ihr steuert mein Navi“|\bNavi ferngesteuert\b/;
   const DAMALS = /\b(?:damals|war|waren|mal)\b/i;
   const behauptet = (d) => {
     const t = d.text;
@@ -77,10 +82,13 @@ const EIGENE = STAPEL.slice(ALL.length);
     if (/\b(?:Heute ist|heute ist) \S+tag\b|(?:Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag), live\b/.test(t) && !w.includes('donnerstag')) return 'den Wochentag';
     if (/\b(?:Brunnen|Loch) (?:läuft|(?:ist|sind)(?: (?:auch|heute|gerade|leider|noch))* (?:aus|leer|kaputt|trocken|ausgelaufen|zugefroren|abgestellt|außer Betrieb))[.,!]/.test(t)) return 'den Zustand des Brunnens';
     if (/\b[Aa]ber aus!/.test(t) && !DAMALS.test(t)) return 'den Zustand des Brunnens';
+    if (RUNDE.test(t) && !/\bdamals\b/i.test(t)) return 'die Runde';
     return '';
   };
   for (const d of EIGENE) ok(!behauptet(d), `${d.ort}: die Durchsage behauptet ${behauptet(d)}, das kann in diesem Stream falsch sein: „${d.text}“`);
-  for (const [text, was, when] of [['Kurze Durchsage: Dublin wird verlassen. Der Chat möchte nach Reihen bei Sinsheim.', 'den Weg'], ['Zwischenstand: Ab Bruchsal geht es nach Hause.', 'den Weg'],
+  for (const [ort, zeilen] of Object.entries(ORT_CHAT)) for (const t of zeilen) ok(!RUNDE.test(t) || NAVISTREAM.test(t), `${ort}: die Chatzeile nennt eine Runde ohne Jahr, das Spiel zählt selbst Runden: „${t}“`);
+  for (const [text, was, when] of [['Zwischenstand: Friedrichsdorf war das Ziel der dritten Runde. Aussteigen gilt nicht.', 'die Runde'], ['Zur Erinnerung: Beverungen war damals die Endstation von Navi-Runde fünf.', ''],
+    ['Kurze Durchsage: Dublin wird verlassen. Der Chat möchte nach Reihen bei Sinsheim.', 'den Weg'], ['Zwischenstand: Ab Bruchsal geht es nach Hause.', 'den Weg'],
     ['Elmshorn! Sturm! Holt die Preisschilder rein! Sofort!', 'das Wetter'], ['Entschuldigung, Dortmund. Wo kann man um diese Zeit noch Margarine kaufen?', 'die Uhrzeit'],
     ['Hallo Walldorf! Park am Flughafen, Donnerstag, live.', 'den Wochentag'], ['Bekanntmachung: Heute ist Donnerstag.', '', 'donnerstag'],
     ['Störungsmeldung aus Solingen: Der Brunnen ist ausgelaufen. Das Loch ist auch ausgelaufen.', 'den Zustand des Brunnens'], ['Schöner Brunnen! Aber aus! Aus! Aus! Grüße nach Wilhelmshaven!', 'den Zustand des Brunnens'],

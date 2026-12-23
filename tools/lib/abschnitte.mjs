@@ -19,6 +19,8 @@
 import { writeSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { pathToFileURL } from 'node:url';
+import { getHeapStatistics, setFlagsFromString } from 'node:v8';
+import { runInNewContext } from 'node:vm';
 import * as espree from 'espree';
 import { verschiebeUm } from './ruettel.mjs';
 
@@ -32,6 +34,21 @@ const GEAENDERT = 10;
 const MINDESTENS = 10;
 /** Die echte Uhr: Viele Prüfstände stellen performance.now. */
 const echteUhr = performance.now.bind(performance);
+/**
+ * Wird der Speicher knapp, auch nachdem aufgeräumt ist? Mancher Prüfstand hält fest, was er bei jedem Lauf baut (sparsam:
+ * nach 500 Wiederholungen zwei Gigabyte). Er räumte danach nur noch auf, kam nicht zum Ende, und sein Ergebnis fehlte.
+ * (heap_size_limit zählt den Platz für junge Objekte mit, je nach Node 48 bis 192 MB: Die Grenze gilt ab etwa 600 MB.)
+ */
+function speicherVoll() {
+  const voll = () => {
+    const h = getHeapStatistics();
+    return h.used_heap_size > 0.7 * h.heap_size_limit;
+  };
+  if (!voll()) return false;
+  setFlagsFromString('--expose-gc');
+  runInNewContext('gc')();
+  return voll();
+}
 
 const ABSCHNITT = /^(?:BlockStatement|For\w*Statement|WhileStatement|DoWhileStatement|IfStatement|LabeledStatement|TryStatement)$/;
 
@@ -176,13 +193,14 @@ export function wiederholer(k0, melde, { uhr = echteUhr, zaehler = () => [], jet
     async wiederholen(sekunden) {
       const ende = uhr() + sekunden * 1000;
       const zeit = (a) => (a.geaendert ? a.ms / GEAENDERT : a.ms);
-      for (;;) {
+      while (!speicherVoll()) {
         const rest = ende - uhr();
         // (nur, was noch ganz hineinpasst, gerechnet mit dem, was er bisher im Mittel brauchte)
         const [a] = alle.filter((x) => x.laeufe < HOECHSTENS && x.rot < GENUG && x.ms / x.laeufe <= rest).sort((x, y) => zeit(x) - zeit(y));
-        if (!a) return alle;
+        if (!a) break;
         await einmal(a);
       }
+      return alle;
     },
   };
 }

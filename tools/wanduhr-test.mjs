@@ -40,7 +40,10 @@ const WANDUHR = {
     [/title \? aussenTemp\(Date\.now\(\), 0\) : game\.aussen;/, 'Kalender: wie warm die Leute im Titel angezogen sind (ein Stream hat noch nicht begonnen)'],
   ],
   'game/game.js': [[/this\.streamT = this\.uhr \? this\.uhr\(\) : Date\.now\(\);/, 'Datum des Streams: Kalender (Winter, Album, Donnerstag)']],
-  'game/parts/ereignisse.js': [[/new Date\(g\.streamT \?\? Date\.now\(\)\)\.getDay\(\)/, 'Wochentag (Donnerstag)']],
+  'game/parts/ereignisse.js': [
+    [/new Date\(g\.streamT \?\? Date\.now\(\)\)\.getDay\(\)/, 'Wochentag (Donnerstag, Samstag)'],
+    [/isWinter\(g\.streamT \?\? Date\.now\(\)\)/, 'Kalender: ob im Stream Winter ist (Audit 11, Runde 67)'],
+  ],
 };
 // (der Notbehelf, wo es performance nicht gibt – im Browser und in Node gibt es sie immer)
 const NOTBEHELF = /typeof performance !== 'undefined' \? performance\.now\(\) : Date\.now\(\)/;

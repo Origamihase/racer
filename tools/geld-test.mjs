@@ -317,29 +317,34 @@ console.log('BontanaBack und Scarbex (Reise):');
     }
   }
   ok(complete >= 3, `Spiel: nur ${complete} vollständige Eskalationen geprüft`);
-  // der Wochentag: Was der Chat über den heutigen Tag sagt, stimmt (Stichworte donnerstag/keindonnerstag, FACTS). Code-Audit
-  // 11 R40-C3, 20.12.2026: „Und das ist nicht mal Donnerstag 😂“ (CHAT.bontanaEnde) kam auch donnerstags. Jede Zeile des
-  // Chats mit „Donnerstag“ trägt ein Stichwort zum Wochentag – außer denen, die nicht sagen, welcher Tag heute ist.
+  // der Wochentag: Was der Chat über den heutigen Tag sagt, stimmt (Stichworte donnerstag, keindonnerstag, keinsamstag;
+  // FACTS). Code-Audit 11 R40-C3, 20.12.2026: „Und das ist nicht mal Donnerstag 😂“ (CHAT.bontanaEnde) kam auch
+  // donnerstags; R67-A3, 23.12.2026: „Der Schlaf-Stream ist doch samstags 💤“ stand auch samstags im Chat. Jede Zeile des
+  // Chats mit einem Wochentag trägt ein Stichwort dazu – außer denen, die nicht sagen, welcher Tag heute ist.
   {
-    const OHNE_TAG = ['[nah] Gleich BrunnenTV, wie früher am Donnerstag ⛲', '[start] Pünktlich? Adam sagte selbst: „immer donnerstags mit einer Stunde Verspätung“ 😅', 'Donnerstags 18 Uhr, pünktlich wie immer. Also so ungefähr 😂'];
+    const OHNE_TAG = ['[nah] Gleich BrunnenTV, wie früher am Donnerstag ⛲', '[start] Pünktlich? Adam sagte selbst: „immer donnerstags mit einer Stunde Verspätung“ 😅', 'Donnerstags 18 Uhr, pünktlich wie immer. Also so ungefähr 😂',
+      '[spaet] Ich sollte schlafen. Gibt es nicht samstags den Schlaf-Stream? 😴', 'Chat 2018: „Am Montag gibt es eine dicke, fette Anzeige wegen dieser Langweiligkeit.“ 👮',
+      'Versalzen? „Montagspommes“ 🍟😂', 'Wie Adam an Rosenmontag: „Es ist ja 11:11 Uhr, und man sieht, es ist keine Stimmung.“ 🎭😂'];
     const zeilen = new Set();
     const sammle = (o) => (Array.isArray(o) ? o.forEach(sammle) : o && typeof o === 'object' ? Object.values(o).forEach(sammle) : typeof o === 'string' && zeilen.add(o));
     sammle(CHAT);
     const tag = (l) => (l[0] === '[' ? l.slice(1, l.indexOf(']')).split(' ') : []);
-    const ohne = [...zeilen].filter((l) => /donnerstag/i.test(l) && !OHNE_TAG.includes(l) && !tag(l).some((k) => k === 'donnerstag' || k === 'keindonnerstag'));
-    ok(!ohne.length, `Wochentag: ${ohne.length} Zeilen mit „Donnerstag“ ohne Stichwort, etwa „${ohne[0]}“`);
-    // … und gezogen wie im Spiel (chatLine): am Samstag der Prüfuhr kommt die Zeile vor, an einem Donnerstag nie
+    const ohne = [...zeilen].filter((l) => /(?:mon|diens|donners|frei|sams|sonn)tag|mittwoch|sonnabend/i.test(l) && !OHNE_TAG.includes(l) && !tag(l).some((k) => ['donnerstag', 'keindonnerstag', 'keinsamstag'].includes(k)));
+    ok(!ohne.length, `Wochentag: ${ohne.length} Zeilen mit einem Wochentag ohne Stichwort: „${ohne.join('“, „')}“`);
+    // … und gezogen wie im Spiel (chatLine): Am Samstag der Prüfuhr und an einem Donnerstag kommt nur die Zeile, die da stimmt
     const g = journey(DRIVERS[0], 0.05, 77).game;
-    const nichtMal = CHAT.bontanaEnde.filter((l) => /nicht mal Donnerstag/.test(l)).map((l) => (l[0] === '[' ? l.slice(l.indexOf(']') + 2) : l));
-    const zieh = (t) => {
-      g.streamT = t;
-      let n = 0;
-      for (let k = 0; k < 400; k++) if (nichtMal.includes(g.chatLine(CHAT.bontanaEnde))) n++;
-      return n;
-    };
-    const sa = zieh(PRUEF_UHR());
-    const don = zieh(Date.UTC(2026, 10, 19, 18, 0, 0));
-    ok(nichtMal.length === 1 && sa > 0 && don === 0, `Wochentag: „Und das ist nicht mal Donnerstag“ am Samstag ${sa}×, am Donnerstag ${don}× von 400`);
+    for (const [topf, re, samstags] of [['bontanaEnde', /nicht mal Donnerstag/, true], ['restless', /Schlaf-Stream ist doch samstags/, false]]) {
+      const satz = CHAT[topf].filter((l) => re.test(l)).map((l) => (l[0] === '[' ? l.slice(l.indexOf(']') + 2) : l));
+      const zieh = (t) => {
+        g.streamT = t;
+        let n = 0;
+        for (let k = 0; k < 400; k++) if (satz.includes(g.chatLine(CHAT[topf]))) n++;
+        return n;
+      };
+      const sa = zieh(PRUEF_UHR());
+      const don = zieh(Date.UTC(2026, 10, 19, 18, 0, 0));
+      ok(satz.length === 1 && (samstags ? sa > 0 && don === 0 : sa === 0 && don > 0), `Wochentag: „${satz[0]}“ am Samstag ${sa}×, am Donnerstag ${don}× von 400`);
+    }
   }
   console.log(`  im Spiel: ${count} Auftritte (${Object.entries(auftritte).map(([name, k]) => `${name} ${k}`).join(', ')}) in ${streams.length + long} Streams (die von oben und ${long} × 90 min zügig), ${complete} vollständig, ${shown} mit Rand, Chat und James · Endstand ${tops.join(', ')} €`);
 }

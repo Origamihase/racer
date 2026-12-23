@@ -795,9 +795,9 @@ console.log('Lichter und Werte: Rück- und Bremslicht, Scheiben, Tiefenversatz')
   const leuchtet = (brems) => Object.keys(TEIL).filter((n) => T(n, brems).licht > 0).join();
   check(leuchtet(false) === 'licht,lichtGlas' && leuchtet(true) === 'licht,lichtGlas,bremse' && [false, true].every((b) => T('licht', b).licht === 1 && T('lichtGlas', b).licht > 0.3 && T('lichtGlas', b).licht < 0.6) && T('bremse', true).licht === 1,
     `… rot leuchten die Bänder des Rücklichts und schwächer das Glas darum (${f2(T('lichtGlas').licht)}), beim Bremsen dazu die Bremslichter, sonst nichts`);
-  setVehicleLights(1, true);
+  setVehicleLights(1);
   const trueb = [ruck.emissiveIntensity, lkw.fernMats[0].emissiveIntensity, stopp.emissiveIntensity];
-  setVehicleLights(0, false);
+  setVehicleLights(0);
   check(trueb[0] === LIGHTS.tail[1] && trueb[1] === trueb[0] && trueb[2] === LIGHTS.brake && ruck.emissiveIntensity === LIGHTS.tail[0],
     `… bei trübem Wetter leuchten die Rücklichter kräftiger (${trueb[0]} statt ${LIGHTS.tail[0]}), das Bremslicht bleibt`);
   // Im Bild von hinten und von vorn (1 cm je Bildpunkt): So viel Licht geben Rück- und Bremslicht und die Scheinwerfer

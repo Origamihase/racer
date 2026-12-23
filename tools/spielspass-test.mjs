@@ -21,6 +21,9 @@ import { WETTE, WETTEN } from '../src/game/wetten.js';
 import { BAU, BAU_LEN, bauGasse, bauShift, bauLaneClosed, bakenBetween, GELB, gelbRand, gelbLeit, gelbPhase, gelbDecke, bauStil, bauStilName, bauGeraet, bauSchildArt } from '../src/world/baustelle-plan.js';
 import { tempoArt, tempoZahl } from '../src/world/tempo-land.js';
 import { ROAD } from '../src/textures.js';
+import { Trip, J } from '../src/game/trip.js';
+import { nodes } from '../src/map/graph.js';
+import { mulberry32 } from '../src/util.js';
 
 let fails = 0;
 let checks = 0;
@@ -190,9 +193,10 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     let watched = 0;
     // (mit Hupe zwanzig Minuten und weiter, bis drei Wetten kamen und eine gewonnen ist: Von vierzig Streams hatten vier
     // genau drei und einer nur eine gewonnene. Rüttel-Probe, 22.12.2026. Und nicht mitten in einem Angebot aufhören: In
-    // seinen ersten drei Sekunden hat noch niemand gehupt, dann fehlt in jedem achtzigsten Lauf eine Annahme. 23.12.2026)
+    // seinen ersten drei Sekunden hat noch niemand gehupt, dann fehlt in jedem achtzigsten Lauf eine Annahme. 23.12.2026.
+    // Gewonnen heißt: bezahlt, gut eine Sekunde danach)
     const st = g.wetten.stats;
-    const zuWenig = () => honk && (st.offered < 3 || st.won < 1 || !!g.wetten.offer);
+    const zuWenig = () => honk && (st.offered < 3 || !g.breakdown.Wetten || !!g.wetten.offer);
     for (let t = 0; (t < 1200 || (t < 2400 && zuWenig())) && !g.over; t += 0.5) {
       S.step(0.5);
       if (honk && g.wetten.offer && g.t > g.wetten.offer.until - 9) g.honk();
@@ -208,7 +212,11 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
   const yes = run(true);
   const w = yes.g.wetten.stats;
   ok(w.offered >= 3 && w.taken === w.offered && w.won >= 1, `Wetten mit Annahme: ${JSON.stringify(w)}`);
-  ok((yes.g.breakdown.Wetten || 0) > 0 && yes.S.log.chat.some((c) => c.name === 'James' && /Wette/.test(c.text)), `Einsatz als Spende: ${yes.g.breakdown.Wetten}`);
+  // (James meldet jeden verlorenen Einsatz mit Name und Betrag. Am Wort „Wette“ war das nicht zu erkennen: „Wettschulden sind
+  // Ehrenschulden: …“, Verschiebung 330, 23.12.2026. Das Geld kommt gut eine Sekunde nach dem Gewinn)
+  const zahler = yes.S.log.toast.filter((x) => x.t < yes.g.t - 5).map((x) => /Wette gewonnen! (.+) zahlt (.+)$/.exec(x.text)).filter(Boolean);
+  const stumm = zahler.filter(([, wer, betrag]) => !yes.S.log.chat.some((c) => c.name === 'James' && c.text.includes(wer) && c.text.includes(betrag) && c.text.includes('»')));
+  ok((yes.g.breakdown.Wetten || 0) > 0 && !stumm.length, `Einsatz als Spende: ${yes.g.breakdown.Wetten}, ohne Meldung von James: ${stumm.map((x) => x[0]).join(' | ')}`);
   const offers = yes.S.log.toast.filter((x) => x.key === 'wette' && /wettet/.test(x.text));
   ok(offers.length && offers.every((x) => !x.at.tv && !x.at.charging && /Hupen/.test(x.text)), 'Angebot während einer Folge oder ohne Hupen-Hinweis');
   ok(yes.rows.some((r) => r && r.progress >= 0 && /🎲/.test(r.text)) && yes.rows.at(-1) === null || yes.g.wetten.bet, 'Zeile der laufenden Wette unter den Jobs');
@@ -355,6 +363,34 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
   // (Gegenprobe: Er fährt oft genug mit Tempo ab, und es bleibt genug Autobahn, auf der die Wetten passen)
   ok(zuSpaet >= 4 && passend >= 200, `Wetten und Ausfahrten: ${zuSpaet} Ausfahrten mit Tempo, ${passend} Momente, in denen eine passt – prüft der Abschnitt noch?`);
   console.log(`   Wetten und Weg: ${passend} Momente passen, ${zuSpaet} Ausfahrten mit Tempo, keine mitten in einer Wette`);
+  // … und ohne Ziel bis zum Ende der Autobahn, auch wenn davor noch Ausfahrten liegen. (R67-C1, gefunden von Codex: Die
+  // Wette sah nur bis zur ersten Ausfahrt. Kreuz Hilden, Keim 42: Erkelenz in 240 m, das Ende der Autobahn in 1.640 m, bei
+  // Tempo 120 nach 49 s, und beide Wetten passten.) Von jedem Startort geradeaus: Vor dem Ende passt keine, für die es
+  // nicht reicht, und jede, für die es auch mit der längsten Frist reicht (200 km/h in 40 Sekunden).
+  const reichlich = { ...braucht, tempo: (g) => (g.player.kmh * WETTE.offer + WETTEN.tempo.mark(g) * 40) / 3.6 };
+  let enden = 0;
+  let momente = 0;
+  const daneben = [];
+  for (let start = 0; start < nodes.length; start++) {
+    const tr = new Trip({ start, rng: mulberry32(42) });
+    const g = { player: { kmh: 120, vmax: 60, limits: { vmax: Infinity } }, world: { trip: () => tr }, bau: { active: false } };
+    const los = [];
+    let ende = 0;
+    for (let s = 0; s < 40000 && !ende; s += 10) {
+      if (tr.section.kind === 'ab') for (const k of Object.keys(braucht)) los.push({ k, s: tr.s, passt: WETTEN[k].ok(g) });
+      else if (los.length) ende = tr.section.s0;
+      tr.update(s, J.laneEdge - 1.875); // auf der rechten Spur, nicht auf dem Ausfädelstreifen
+    }
+    if (!ende) continue; // (ein Ring, oder die Autobahn ist länger)
+    enden++;
+    momente += los.length;
+    for (const x of los) {
+      const rest = ende - x.s;
+      if (x.passt ? rest < braucht[x.k](g) : rest > reichlich[x.k](g)) daneben.push(`${x.k} ab ${nodes[start].id}, noch ${rest.toFixed(0)} m Autobahn: passt ${x.passt ? 'doch' : 'nicht'}`);
+    }
+  }
+  ok(!daneben.length, `Wetten ohne Ziel: ${daneben.length} von ${momente} Momenten falsch: ${daneben.slice(0, 4).join(' · ')}`);
+  ok(enden >= 80, `Wetten ohne Ziel: nur ${enden} Autobahnen bis zum Ende gefahren – prüft der Abschnitt noch?`);
 }
 
 // --- 5. Baustelle ----------------------------------------------------------------------------------------------------------

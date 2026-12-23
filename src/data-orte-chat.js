@@ -383,7 +383,7 @@ export const ORT_CHAT = {
   ],
   Beverungen: [
     '[drin] Beverungen! Navi-Runde fünf, 2021: Der Chat hat Adam bis hierher gesteuert 🧭',
-    'Beverungen, Endstation von Navi-Runde fünf: ein Parkplatz am Skywalk. Danke, Chat 🧭',
+    'Beverungen, 2021 Endstation von Navi-Runde fünf: ein Parkplatz am Skywalk. Danke, Chat 🧭',
     'Siebeneinhalb Stunden steuerte der Chat 2021 das Navi, dann war Beverungen dran 🧭😅',
   ],
   Bielefeld: [
@@ -1063,7 +1063,7 @@ export const ORT_CHAT = {
   Friedrichsdorf: [
     'Friedrichsdorf! Ziel der dritten Runde von „Ihr steuert mein Navi“ 🧭',
     'Neun Stunden Navi ferngesteuert, und Friedrichsdorf war das Ziel. Danke, Chat 🧭',
-    'Dritte Navi-Runde bis Friedrichsdorf, mit Drohne von oben. Sogar die Drohne wollte heim 🚁😄',
+    'Dritte Navi-Runde 2021 bis Friedrichsdorf, mit Drohne von oben. Sogar die Drohne wollte heim 🚁😄',
   ],
   Friedrichshafen: [
     'Friedrichshafen! Grillen am Bodensee, 2021 im Tesla-Stream 🔥',
@@ -1362,7 +1362,7 @@ export const ORT_CHAT = {
   Hammersbach: [
     'Hammersbach! Da startete 2021 die dritte Runde „Ihr steuert mein Navi“ 🧭',
     'Ab Hammersbach hatte der Chat 2021 über neun Stunden das Navi in der Hand 🕹️',
-    'Navi-Runde drei begann in Hammersbach und endete auf einem Rastplatz. Danke, Chat 🧭',
+    'Navi-Runde drei begann 2021 in Hammersbach und endete auf einem Rastplatz. Danke, Chat 🧭',
     'Der Brunnen bei Hammersbach steht hinter einem Zaun. Herr Schönnbrun winkt trotzdem ⛲',
     'Burg bei Hammersbach 2021, am Tor „Geschlossen“. Adam: „Ich hab\'s am Anfang auch nicht gesehen.“ 🏰😂',
   ],

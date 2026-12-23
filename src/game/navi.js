@@ -251,6 +251,7 @@ export class WorldNavi {
     this.missed = false; // am Brunnen des letzten Ziels vorbeigerollt, noch kein neues Gebot
     this.window = 0; // Sekunden, die das Bieterfenster nach einer Folge noch offen ist (Game.openWindow), sonst 0
     this.changes = 0;
+    this.umgestellt = false; // das letzte Gebot löste ein anderes Ziel ab (FACTS umgestellt)
     this.wende = false;
     this.visits = new Map(); // Ortsindex → Gewichtsfaktor aus den Durchfahrten dieses Streams
     this.been = new Set(); // Orte, an deren Brunnen der Wagen in diesem Stream stand, und der Startort
@@ -340,7 +341,7 @@ export class WorldNavi {
       }
       if (!(d.etappe > 0 || d.kurz > 0 || d.fern > 0 || d.flug > 0)) {
         // (wie weit außerhalb des Takts, für den Fall, dass kein Ort in ihm liegt – siehe TAKT rand)
-        if (to.flights === f0 && isFinite(secs)) outside.push({ t, own, off: secs < fenster.lo ? fenster.lo - secs : secs - fenster.hi });
+        if (isFinite(secs)) outside.push({ t, own, flights: to.flights, off: secs < fenster.lo ? fenster.lo - secs : secs - fenster.hi });
         continue;
       }
       for (const k in sum) sum[k] += d[k] * own;
@@ -348,10 +349,13 @@ export class WorldNavi {
     }
     // Kaum ein Ort im Takt (eine Insel, ein ferner Startort wie Anaheim: dort liegen nur Los Angeles und seine
     // Nachbarn nah, alles andere weit über 20 Minuten): dazu die Orte, die ihm am nächsten liegen, bis TAKT.rand außer
-    // dem aktuellen Ziel zur Wahl stehen (liegt auch das Ziel außerhalb, füllt es keinen dieser Plätze)
+    // dem aktuellen Ziel zur Wahl stehen (liegt auch das Ziel außerhalb, füllt es keinen dieser Plätze). Erst die, die so
+    // wenige Flüge brauchen wie möglich: Kurz vor Kapstadt ist ohne Flug nur das Ziel selbst zu erreichen, und passte kein
+    // Heimflug mehr in den Takt, blieb kein Ort zur Wahl. Dann bot der Chat immer auf Aachen, den ersten Ort der Karte
+    // (pickBidTarget; Rüttel-Probe, 23.12.2026)
     const andere = rows.filter((x) => x.t !== this.target).length;
     if (!near && andere < 2) {
-      const rand = outside.filter((o) => o.t !== this.target).sort((a, b) => a.off - b.off);
+      const rand = outside.filter((o) => o.t !== this.target).sort((a, b) => a.flights - b.flights || a.off - b.off);
       for (const o of rand.slice(0, TAKT.rand - andere)) rows.push({ t: o.t, own: o.own, d: null });
     }
     let share = 0;
@@ -498,6 +502,7 @@ export class WorldNavi {
     this.bid = Math.round((this.bid + increment) * 100) / 100;
     this.cent = 0;
     this.changes++;
+    this.umgestellt = !!this.target;
     this.target = target;
     this.bidder = bidder;
     this.arrived = false;
