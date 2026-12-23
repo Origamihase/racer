@@ -20,8 +20,9 @@
 // (kaugummi.js KG), und nur, wenn man die Stimmen hört: bis die Wette vorgelesen ist, bei einer einzigen Ziehung bis man
 // die Frage kennt, und bis der Ausgang zu hören ist. Hupe und K kürzen ab. Was erklärt ist, erklärt das Studio im selben
 // Stream nicht noch einmal.
-import { SCHOENNBRUN, fillTemplate } from '../data.js';
+import { SCHOENNBRUN, VOICES, fillTemplate } from '../data.js';
 import { fmtEuro, fmtCent } from '../util.js';
+import { estimateSpeech } from '../speech.js';
 import { hinweisTaste } from '../ui/controls.js';
 import { KAMMER } from '../world/xxl/kaugummi.js';
 
@@ -114,12 +115,12 @@ export class AutomatenRede {
   /** Neuer Stream: nichts gesagt, nichts erklärt. */
   reset() {
     this.R = null; // die Runde (Kaugummi.run), zu der gesprochen wird
-    // was noch dran kommt, der Reihe nach: { wer, id, text(), ab?, bis?, prompt?, dann?(dur) }
+    // was noch dran kommt, der Reihe nach: { wer, id, text(), ab?, bis?, passt?(), prompt?, dann?(dur) }
     this.warten = [];
     this.satz = null; // der laufende Satz: { wer, id, text, von, dur, ende, weg, line }
     this.frei = -Infinity; // wann der letzte Satz zu Ende war
     this.runden = 0;
-    this.gesagt = new Set(); // was es in dieser Runde nur einmal gibt (der Gong, die Ansagen im Geschicklichkeitsspiel)
+    this.gesagt = new Set(); // was in dieser Runde schon dran war (id der Sätze; 'gong')
     this.erklaert = new Set(); // … und im ganzen Stream
   }
 
@@ -159,7 +160,7 @@ export class AutomatenRede {
     // (Automaten-TV wartet, bis es dran ist: Der Chat antwortet darauf)
     if (tv) this.warten.push({ wer: 'schoennbrun', id: 'tv', ab, text: () => tv.text, dann: tv.dann });
     else this.warten.push({ wer: 'adam', id: 'ankunft', ab, bis: ab + REDE.auftakt, text: () => (nr ? T.nochmal[Math.min(nr, T.nochmal.length) - 1] : T.ankunft) });
-    this.warten.push({ wer: 'studio', id: 'wette', text: () => this.wetteText() });
+    this.warten.push({ wer: 'studio', id: 'wette', ab, text: () => this.wetteText() });
   }
 
   /** Die Wette steht am Rand: Beim ersten Mal sagt das Studio auch, wie man sie annimmt. */
@@ -179,19 +180,28 @@ export class AutomatenRede {
     const adam = (id, text) => this.warten.push({ wer: 'adam', id, text: () => text });
     // (bei einer einzigen Ziehung bleibt für Erklärungen keine Zeit)
     const neu = R.w.n > 1 ? ERKLAERT.filter((e) => !this.erklaert.has(e.id)) : [];
+    // (geht die Wette um einen Scambetrug, sagt das Studio als Erstes, was das ist: Er kann schon in der ersten Ziehung stecken)
+    const worum = !R.w.mash && neu.find((e) => e.id === 'scambetrug' && e.wenn(R));
     if (R.w.mash) adam('los', T.los);
-    else if (!R.accepted || (R.w.n > 1 && !neu.some((e) => e.wenn(R)))) adam('muenze', fillTemplate(T.muenze, { cent: Math.round(KAMMER[R.w.kammer].preis * 100) }));
+    else if (!worum && (!R.accepted || (R.w.n > 1 && !neu.some((e) => e.wenn(R))))) adam('muenze', fillTemplate(T.muenze, { cent: Math.round(KAMMER[R.w.kammer].preis * 100) }));
     if (R.accepted) adam('gefuehl', T.gefuehl);
+    if (worum) this.erklaere(worum);
     for (const e of neu) this.erklaere(e);
     if (R.w.n > 1 && !R.w.mash) this.warten.push({ wer: 'adam', id: 'dreht', ab: g.t + REDE.dreht, text: () => (R.z.scam || R.w.n - R.z.n < 4 ? null : T.dreht) });
   }
 
-  /** Das Studio erklärt e (ERKLAERT), sobald es dran ist – im Geschicklichkeitsspiel erst, wenn klar ist, wer K drückt. */
+  /**
+   * Das Studio erklärt e (ERKLAERT), sobald es dran ist. Im Geschicklichkeitsspiel gehen Hilfe und Countdown vor (anzaehlen):
+   * Dort erklärt es erst, wenn klar ist, wer K drückt, und nur, was vor „Noch zehn Sekunden!“ zu Ende ist – oder danach.
+   */
   erklaere(e) {
+    const g = this.g;
     const R = this.R;
     if (this.erklaert.has(e.id) || this.warten.some((z) => z.id === e.id)) return;
-    const ab = R.w.mash ? this.g.t + REDE.hilfe : undefined;
-    this.warten.push({ wer: 'studio', id: e.id, ab, text: () => (R.z.n < R.w.n / 2 && e.wenn(R) ? this.taste(e.text(R), e.touch) : null) });
+    const text = () => (R.z.n < R.w.n / 2 && e.wenn(R) ? this.taste(e.text(R), e.touch) : null);
+    const vorher = () => R.first + R.w.secs - REDE.letzte - g.t;
+    const mash = { ab: g.t + REDE.hilfe + 0.5, passt: () => vorher() <= 0 || estimateSpeech(text() || '', VOICES.sprachstudio.rate) + REDE.pause <= vorher() };
+    this.warten.push({ wer: 'studio', id: e.id, text, ...(R.w.mash ? mash : {}) });
   }
 
   /** Die Ziehung c ist fertig: ein Scambetrug, eine leere Säule oder zwei auf einmal sind einen Satz wert. */
@@ -228,7 +238,8 @@ export class AutomatenRede {
     for (const z of this.warten) z.bis = Math.min(z.bis ?? Infinity, g.t + REDE.schluss);
     const vorlage = R.accepted ? (r === 'ja' ? T.gewonnen : T.verloren) : r === 'ja' ? T.ja : T.nein;
     const text = fillTemplate(vorlage, { bilanz: bilanz(R.w, R.z, ding), name: R.name, betrag: fmtEuro(R.stake) });
-    this.warten.push({ wer: 'studio', id: 'ausgang', text: () => text });
+    // (kam die Wette nicht mehr dran – zweimal K, und die einzige Ziehung ist durch –, steht die Frage vor der Antwort)
+    this.warten.push({ wer: 'studio', id: 'ausgang', text: () => (this.gesagt.has('wette') ? text : `${R.w.sag} ${text}`) });
   }
 
   /** Die Runde ist vorbei: Wer gerade spricht, redet aus; was noch wartet, entfällt. */
@@ -280,10 +291,9 @@ export class AutomatenRede {
     // (was nicht mehr passt, entfällt, und der nächste ist gleich dran)
     while (!this.satz) {
       this.warten = this.warten.filter((z) => !(g.t > z.bis));
-      const z = this.warten[0];
-      if (!z || g.t < z.ab) return;
-      this.warten.shift();
-      this.sag(z);
+      const i = this.warten.findIndex((z) => !(g.t < z.ab) && (!z.passt || z.passt()));
+      if (i < 0) return;
+      this.sag(this.warten.splice(i, 1)[0]);
     }
   }
 
@@ -325,6 +335,7 @@ export class AutomatenRede {
       wortlaut: wort,
       onStart: (dur, text) => {
         Object.assign(S, { von: g.t, dur, text });
+        this.gesagt.add(z.id);
         if (z.wer === 'studio') this.erklaert.add(z.id);
         S.line = this.untertitel(z.wer, zeile, dur + 0.8);
         z.dann?.(dur);

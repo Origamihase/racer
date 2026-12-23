@@ -27,7 +27,7 @@ import { kgTon, play } from './kaugummi-ton.js';
 export const KG_SHOTS = {
   totale: { pos: [1.6, 1.3, 1.25], look: [0.1, 0.85, 0.05], fov: 48, quer: 86 },
   rede: { pos: [0.75, 1.2, 1.45], look: [-0.14, 0.98, 0.2], fov: 42, quer: 40 },
-  kammer: { pos: [0.34, 1.22, 1.05], look: [-0.12, 1.08, 0.15], fov: 38, quer: 36 },
+  kammer: { pos: [0.34, 1.22, 1.05], look: [-0.17, 1.08, 0.15], fov: 38, quer: 42 },
   griff: { pos: [1.0, 1.08, 0.72], look: [-0.02, 0.86, 0.12], fov: 34, quer: 86 },
   klappe: { pos: [0.85, 0.96, 0.66], look: [0, 0.78, 0.12], fov: 32, quer: 86 },
   ende: { pos: [2.0, 1.25, 1.9], look: [-0.1, 0.85, 0.2], fov: 50, quer: 86 },

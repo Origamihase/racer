@@ -9,7 +9,8 @@ const STIMMEN = ['Anna', 'Petra', 'Markus', 'Yannick', 'Conrad'].map((name) => (
  * f({ spricht, takt }) mit hörbaren Stimmen. tempo: so viel länger als geschätzt dauert jeder Satz · stumm: das Gerät hat
  * keine deutsche Stimme (die Sätze laufen mit geschätzter Dauer still durch).
  * spricht(g): das Spiel g (oder ein kleiner Gastgeber mit t) bekommt eine Sprachausgabe auf seiner Uhr; Ergebnis: was
- * gesprochen wurde, der Reihe nach: [{ text, voice, von, bis, ganz }] (bis null: spricht noch; ganz: zu Ende gesprochen).
+ * gesprochen wurde, der Reihe nach: [{ text, voice, szene, von, bis, ganz }] (szene: der Satz gehört zu einer Szene; bis
+ * null: spricht noch; ganz: zu Ende gesprochen).
  * takt(): nach jedem Schritt des Spiels – was auf dieser Uhr fällig ist.
  */
 export function mitStimme(f, { tempo = 1, stumm = false } = {}) {
@@ -49,7 +50,7 @@ export function mitStimme(f, { tempo = 1, stumm = false } = {}) {
     const gesagt = [];
     const beginne = sp.beginne.bind(sp);
     sp.beginne = (item) => {
-      const satz = { text: item.text, voice: item.voiceKey, von: g.t, bis: null, ganz: false };
+      const satz = { text: item.text, voice: item.voiceKey, szene: !!item.opts.scene, von: g.t, bis: null, ganz: false };
       gesagt.push(satz);
       const { onEnd, onDrop } = item.opts;
       let weg = false;

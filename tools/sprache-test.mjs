@@ -557,12 +557,13 @@ function ok(cond, msg) {
       const aufruf = code.slice(m.index, j + 1);
       if (!/,\s*'schoennbrun'/.test(aufruf)) continue;
       seine++;
-      // (die Zeile in onStart selbst oder in der Funktion, die onStart ruft und die gleich davor steht: kaugummi.js sagt)
+      // (die Zeile in onStart selbst oder in der Funktion, die onStart ruft und die gleich davor steht)
       const davor = code.slice(Math.max(0, m.index - 600), m.index);
       ok(/onStart:/.test(aufruf) && (/onStart:[^]*ui\.(adam|megafon)\(/.test(aufruf) || /ui\.(adam|megafon)\(/.test(davor)), `src/${f}:${code.slice(0, m.index).split('\n').length}: Herr Schönnbrun spricht ohne Zeile am Rand (onStart)`);
     }
   }
-  ok(seine >= 2, `Herr Schönnbrun: nur ${seine} Sätze mit seiner Stimme gefunden`);
+  // (am Kaugummiautomaten spricht er in der Reihe der Sätze dort: automatenrede-test prüft zu jedem die Zeile)
+  ok(seine >= 1, 'Herr Schönnbrun: keinen Satz mit seiner Stimme gefunden');
 }
 {
   const { SCHOENNBRUN } = await import('../src/data.js');
