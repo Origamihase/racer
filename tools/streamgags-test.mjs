@@ -8,7 +8,7 @@ import { gameSource } from './lib/main-source.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fmtNum, fmtCent } from '../src/util.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
-import { SCHOENNBRUN, ABSPANN_REISE, GAGS, SHOP, shopPrice } from '../src/data.js';
+import { SCHOENNBRUN, ABSPANN_REISE, GAGS, SHOP, shopPrice, fillTemplate } from '../src/data.js';
 import { TV } from '../src/world/xxl/brunnentv.js';
 import { SPORT } from '../src/game/rubriken.js';
 import { drawSchoennbrunLogo } from '../src/ui/schoennbrun.js';
@@ -452,8 +452,11 @@ function fakeGame(secs, { gate = true } = {}) {
   const P = GAGS.paket;
   const texts = JSON.stringify(GAGS);
   ok(!/\b(DHL|Hermes|DPD|GLS|UPS|FedEx|Amazon|Deutsche Post|Packstation 24)\b/i.test(texts) && /Schneckenpost/.test(P.schritte[0]), 'Paketsuche: ein echter Zusteller');
-  const pattern = (l) => new RegExp('^' + l.replace(/^\[[^\]]*\] /, '').replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace('{stadt}', '(.+)') + '$');
-  const steps = P.schritte.map(pattern);
+  // jede Zeile, wie sie in jedem Ort der Karte heißt: „in Köln“, aber „auf Sylt“ und „in der Vatikanstadt“ (src/ortsform.js).
+  // (Bis zum 23.12.2026 stand hier das Muster „in (.+)“: Mit Rüttel 21 kam das Paket nach Sylt, und die richtige Zeile
+  // galt als fremde.)
+  const zeilen = new Map();
+  P.schritte.forEach((l, k) => places.forEach((p) => zeilen.set(fillTemplate(l.replace(/^\[[^\]]*\] /, ''), { stadt: p.name }), { k, stadt: p.name })));
   let chains = 0;
   for (const seed of [2, 5]) {
     const sim = makeStream({ driver: DRIVERS.zuegig, seed, endless: true });
@@ -473,16 +476,15 @@ function fakeGame(secs, { gate = true } = {}) {
         next = 0;
         continue;
       }
-      const k = steps.findIndex((re) => re.test(x.text));
+      const { k = -1, stadt } = zeilen.get(x.text) ?? {};
       // nach der Packstation geht es von vorn los, wenn Mini Adam das Paket abgeholt hat (James meldet es)
-      const picked = sim.log.chat.filter((m) => m.bot === 'james' && /^📦 Paket aus der Packstation in .+ abgeholt!/.test(m.text) && m.t < x.t && m.t > (said.filter((y) => y.t < x.t && steps[4].test(y.text)).pop()?.t ?? Infinity));
+      const picked = sim.log.chat.filter((m) => m.bot === 'james' && /^📦 Paket aus der Packstation .+ abgeholt!/.test(m.text) && m.t < x.t && m.t > (said.filter((y) => y.t < x.t && zeilen.get(y.text)?.k === 4).pop()?.t ?? Infinity));
       if (next === 5 && picked.length === 1) next = 0;
       ok(k === next, `Seed ${seed}: „${x.text}“ als Schritt ${k}, erwartet ${next}`);
-      const m = steps[k]?.exec(x.text);
-      if (k === 1) ok(places.some((p) => p.name === m[1] && p.pop >= 100000), `Seed ${seed}: Paketzentrum in ${m[1]}`);
-      if (k === 2 || k === 4) ok(places.some((p) => p.name === m[1]) && m[1] !== x.here, `Seed ${seed}: „${x.text}“ – und der Wagen ist in ${x.here}`);
+      if (k === 1) ok(places.some((p) => p.name === stadt && p.pop >= 100000), `Seed ${seed}: Paketzentrum in ${stadt}`);
+      if (k === 2 || k === 4) ok(stadt !== x.here, `Seed ${seed}: „${x.text}“ – und der Wagen ist in ${x.here}`);
       if (k === 3) ok(x.kmh >= 3, `Seed ${seed}: Zustellversuch, während der Wagen steht`);
-      if (k === 4 && x.target) ok(m[1] === x.target, `Seed ${seed}: Packstation in ${m[1]}, Navi-Ziel ${x.target}`);
+      if (k === 4 && x.target) ok(stadt === x.target, `Seed ${seed}: Packstation in ${stadt}, Navi-Ziel ${x.target}`);
       ok(!x.scene, `Seed ${seed}: Paketsuche mitten in einer Szene`);
       next = k + 1;
       if (k === 0) chains++;
