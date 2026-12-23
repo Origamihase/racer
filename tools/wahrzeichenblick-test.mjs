@@ -119,16 +119,18 @@ for (const p of places) {
     ok(l.view !== null, `${p.name}, ${l.name}: ohne Sichtlücke in der Häuserzeile`);
     if (l.view === null) continue;
     const it = plan.items.find((i) => i.name === l.name);
+    const { w: breite, mitte } = city.info(l.name);
+    const [von, bis] = [l.view - 80, l.u + breite / 2 + 40];
+    ok(bis > von, `${p.name}, ${l.name}: Nach vorn ist die Suche nach Häusern offen (Breite ${breite})`);
     const [vorn, hinten, baeume] = [[], [], []];
     for (const i of plan.items) {
-      if (i === it || i.x > STREET.curbL || -i.z < l.view - 80 || -i.z > l.u + l.w / 2 + 40) continue;
+      if (i === it || i.x > STREET.curbL || -i.z < von || -i.z > bis) continue;
       const { kind } = city.info(i.name);
       if (i.tiefe && kind === 'tree') baeume.push(i);
       else if (i.tiefe && HAUS.has(kind)) hinten.push(i);
       else if (i.name.startsWith('glassTower')) hinten.push(i);
       else if (HAUS.has(kind)) vorn.push(i);
     }
-    const { mitte } = city.info(l.name);
     const haupt = mitte === undefined ? null : (x, z) => Math.abs(x) < 24 && Math.abs(z + mitte) < 14;
     let [beste, ohne, laub, mit, stueck] = [0, 0, 0, 0, haupt ? 0 : 1];
     for (let u = l.view - 48; u <= l.view + 12; u += 12) {

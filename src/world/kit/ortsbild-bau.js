@@ -16,7 +16,7 @@ export function platz(key, title, ...teile) {
   const w = teile.reduce((sum, t) => sum + t.w, 0);
   const d = Math.max(...teile.map(t => t.d));
   const h = Math.round(Math.max(...teile.map(t => t.h)) * 100) / 100;
-  landmark('platz-' + key, { places: [key], slot: 'square', title, frei: teile.at(-1).bekannt }, b => {
+  landmark('platz-' + key, { places: [key], slot: 'square', title, frei: teile.at(-1).bekannt, strahler: 0 }, b => {
     let x = -w / 2;
     // Jedes zweite Teil 4 cm weiter hinten: Dachstirnen und Wände von Nachbarn lägen sonst in einer Ebene und flimmerten
     for (const [i, t] of teile.entries()) {

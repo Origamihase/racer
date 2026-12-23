@@ -484,6 +484,17 @@ console.log('Maßstab der Kasse:');
   const [a240, a1000, a4000] = [240, 1000, 4000].map((v) => act(v));
   ok(Math.abs(a1000 - 1) < 1e-9 && a240 < a1000 && a1000 < a4000 && act(1000, 0.7) > 1 && act(1000, 0.3) < 1, `Aktivität bei neutraler Stimmung: ${fmt(a240, 2)} / ${fmt(a1000, 2)} / ${fmt(a4000, 2)} bei 240 / 1.000 / 4.000 Zuschauern (1 bei 1.000, mit Laune 0,7 / 0,3: ${fmt(act(1000, 0.7), 2)} / ${fmt(act(1000, 0.3), 2)})`);
   ok(Math.abs(eco.tempo(1) - 1) < 1e-9 && eco.tempo(0.5) < 1 && eco.tempo(2) > 1, `Uhren der Kasse: ×${fmt(eco.tempo(0.5), 2)} / ×${fmt(eco.tempo(1), 2)} / ×${fmt(eco.tempo(2), 2)} bei Aktivität 0,5 / 1 / 2 (1 bei 1)`);
+  // „sauberes Fahren“ zählt nur, wer fährt: jede volle Minute Fahrt ohne Kratzer einmal, der Stand dazwischen nicht
+  // (Code-Audit 11 R69-A6, 23.12.2026: In einem Wagen, der eine halbe Stunde stand, buchte James siebenmal „… € für
+  // »sauberes Fahren« gespendet!“, und der Chat schrieb „So fährt ein Profi“)
+  const sauber = (abschnitte) => {
+    const e = new Economy({ seed: 3 });
+    let n = 0;
+    for (const [secs, kmh] of abschnitte) for (let i = 0; i < secs * 10; i++) n += e.update(0.1, { kmh, limit: false, stuck: false, leftOpen: false, inLeft: false, funkloch: false }).filter((x) => x.type === 'clean').length;
+    return n;
+  };
+  const zaehlt = [sauber([[1800, 0]]), sauber([[301, 130]]), sauber([[40, 130], [600, 0], [15, 130]]), sauber([[40, 130], [600, 0], [21, 130]])];
+  ok(zaehlt.join() === '0,5,0,1', `Lob für sauberes Fahren: ${zaehlt[0]}× in 30 Minuten Stand, ${zaehlt[1]}× in fünf Minuten Fahrt, mit einer Pause nach 55 s Fahrt ${zaehlt[2]}×, nach 61 s ${zaehlt[3]}×`);
   console.log(`  Aktivität bei neutraler Stimmung: 240 Zuschauer ${fmt(a240, 2)}, 1.000 ${fmt(a1000, 2)}, 4.000 ${fmt(a4000, 2)} · Uhren der Kasse bei Aktivität 1: ×${fmt(eco.tempo(1), 2)}`);
 }
 

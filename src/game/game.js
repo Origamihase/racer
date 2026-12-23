@@ -73,6 +73,8 @@ export const MANOEUVRE = { window: 25, serie: 3, rumble: [0.45, 110], second: 0.
  * gesagt ist, dann noch pause Sekunden bis zum Abspann; höchstens max Sekunden länger als geplant.
  */
 export const ENDE_NACH = { poll: 0.2, pause: 1.2, max: 30 };
+/** So viele Sekunden darf OMIs Satz zu einer zu schnellen Kurve warten: Dann ist der Wagen hindurch („Bremsen hilft!“). */
+const KURVE_STALE = 5;
 /** So viele Sekunden nach dem Start erinnert das Sprachstudio an frühere Streams (nach Gruß und ersten Geboten). */
 const MEMORY_AT = 40;
 /**
@@ -501,9 +503,10 @@ export class Game {
     // wie dort maxHits), schalten es ab
     this.verhaftbar = true;
     this.shoulderWarned = false;
-    // Trödeladam (TROEDEL): Sekunden im Stand, unter dem Tempo des Navis und rechts trödelnd, wann der Chat ihn zuletzt so
-    // nannte und wie oft (n, für den Titel im Abspann)
-    this.troedel = { standT: 0, slowT: 0, rechtsT: 0, lastT: -99, n: 0 };
+    // Trödeladam (TROEDEL): Sekunden im Stand, unter dem Tempo des Navis und rechts trödelnd, seit wann er überhaupt so
+    // langsam rollt (Stichwort troedelt), wann der Chat ihn zuletzt so nannte und wie oft (n, für den Titel im Abspann);
+    // gerufen: Heute hieß er im Chat schon irgendwann so (chat, Stichwort flink)
+    this.troedel = { standT: 0, slowT: 0, rechtsT: 0, seit: 0, lastT: -99, n: 0, gerufen: false };
     this.lastHugo = 0;
 
     this.scenery.reset();
@@ -719,6 +722,9 @@ export class Game {
 
   chat(text, name = viewerName(), opts = {}) {
     if (!text) return; // (kein Satz des Vorrats passte gerade: chatLine)
+    // (auch beim Plaudern, nicht nur aus dem Anlass in stream.js troedeln: Code-Audit 11 R69-A11, 23.12.2026: „Kein
+    // Trödel-Adam heute 😎“ stand sechs Minuten nach „Trödel-Adam 🐌“ im Chat)
+    if (/trödel/i.test(text) && !/^kein /i.test(text)) this.troedel.gerufen = true;
     // Mitglieder des 1. FC Brunnen-Fanclubs tragen ihr Abzeichen (parts/spezial.js)
     if (!opts.badge && !opts.bot) {
       const badge = this.fanclubBadge(name);
@@ -952,12 +958,13 @@ export class Game {
 
   /**
    * OMI sagt einen Satz, der oft käme, höchstens alle ANSAGE.sperre Sekunden (studio.js ANSAGE: „so oft soll keine
-   * Ansage wiederholt werden“). Gibt zurück, ob sie ihn sagt; sonst sagt der Aufrufer es leiser (Gong, Rand).
+   * Ansage wiederholt werden“). kern: woran sie ihn wiedererkennt, wenn Zahlen darin wechseln (die Vorlage). Gibt
+   * zurück, ob sie ihn sagt; sonst sagt der Aufrufer es leiser (Gong, Rand).
    */
-  sayFrisch(text, mood, opts) {
-    const t = this.omiGesagt.get(text);
+  sayFrisch(text, mood, opts, kern = text) {
+    const t = this.omiGesagt.get(kern);
     if (t !== undefined && this.t - t < ANSAGE.sperre) return false;
-    this.omiGesagt.set(text, this.t);
+    this.omiGesagt.set(kern, this.t);
     this.say(text, mood, opts);
     return true;
   }
@@ -997,7 +1004,7 @@ export class Game {
     if (gear !== 'R') return;
     if (this.t > (this.reverseSaid ?? -99) + 20) {
       this.reverseSaid = this.t;
-      this.later(0.3, () => this.say(BOARD.reverse, 'talk', { priority: false }));
+      this.later(0.3, () => this.say(BOARD.reverse, 'talk', { priority: false, wortlaut: () => (this.player.gear === 'R' ? BOARD.reverse : null) }));
     }
     if (!this.offAutobahn && this.t > (this.reverseChat ?? -99) + 30) {
       this.reverseChat = this.t;
@@ -1178,9 +1185,9 @@ export class Game {
         // zu schnell für die Kurve: OMI sagt es freundlich (höchstens alle 25 s)
         this.understeerSaid = this.t;
         const satz = this.schadenSatz('understeer', null, true);
-        if (satz) this.say(satz, 'worried', { priority: false });
+        if (satz) this.say(satz, 'worried', { priority: false, stale: KURVE_STALE });
       } else if (e.type === 'gear') this.onGear(e.gear);
-      else if (e.type === 'reverseEnd') this.say(BOARD.reverseEnd, 'think', { priority: false });
+      else if (e.type === 'reverseEnd') this.say(BOARD.reverseEnd, 'think', { priority: false, wortlaut: () => (p.gear === 'R' ? BOARD.reverseEnd : null) });
     }
     // Uhr und Strecken zählen Reisezeit und Reisemeter (travelStep): rückwärts und auf schon gefahrener Straße nichts
     const go = this.travelStep(dt);
@@ -1698,6 +1705,12 @@ export class Game {
   haeltLimit() {
     const limit = this.limitHier();
     return !!limit && Math.abs(this.player.kmh) >= TROEDELT.anteil * limit;
+  }
+
+  /** Rollt er gerade so langsam, dass es Trödeln wäre (TROEDELT) – weder im Stau noch mit dem Tempo, das hier gilt? */
+  rolltLangsam() {
+    const v = this.player.kmh;
+    return v >= TROEDELT.min && v < TROEDELT.kmh && !this.stuck && !this.haeltLimit();
   }
 
   /**

@@ -1261,6 +1261,25 @@ console.log(`Bausteine: ${blocks} Fassungen, Geometrie im Rahmen von info (Urspr
     spun = `${spinner} mit ${builtParts.length} drehenden Teilen`;
     ok(builtParts.length > 0 && parts.every((p) => !town.landmarks.built(p)), `Wahrzeichen: drehende Teile von ${spinner} bleiben im Cache`);
   }
+  // … und alles, was an ihnen gebaut ist, wird auch gezeichnet: Mattes, Glas und Lampen (nah wie fern). Bis zum 23.12.2026
+  // fehlte jedes zweite Netz: die Fenster der Waggons am Riesenrad und die Jalousien der Mühlenflügel
+  const ecken = (g) => (g.index ? g.index.count : g.attributes.position.count);
+  let gedreht = 0;
+  for (const name of town.landmarks.list('landmark')) {
+    const teile = [name, ...town.landmarks.list('part').filter((p) => p.startsWith(name + ':spin'))];
+    if (teile.length < 2) continue;
+    gedreht++;
+    for (const far of [false, true]) {
+      const gebaut = teile.flatMap((t) => Object.values(town.landmarks.geo(t, far))).filter((g) => g?.isBufferGeometry);
+      const da = town.landmarks.build(name, { far });
+      const gezeichnet = [];
+      da.traverse((m) => m.isMesh && gezeichnet.push(m.geometry));
+      ok(gezeichnet.length === gebaut.length && gebaut.every((g) => gezeichnet.some((h) => ecken(h) === ecken(g))),
+        `Wahrzeichen: ${name} ${far ? 'fern' : 'nah'} zeichnet ${gezeichnet.length} von ${gebaut.length} gebauten Netzen`);
+      town.release(da);
+    }
+  }
+  ok(gedreht > 4, `Wahrzeichen: nur ${gedreht} mit drehenden Teilen geprüft`);
   console.log(`Wahrzeichen: ${names.length} mit Maßen ohne Bauen; Frankfurt in Raten (${marks.join(', ')}): nah erst bei der Anfahrt; abgeräumt aus dem Cache, auch ${spun}`);
 }
 

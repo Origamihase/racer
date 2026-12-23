@@ -76,7 +76,7 @@ export function registerHeimat(T) {
     F.box(x, y + 19.9, z, 0.14, 1.6, 0.14, c.gold);
   }
 
-  landmark('augsburgerRathaus', { places: ['Augsburg'], slot: 'square', title: 'Rathaus und Perlachturm' }, (b) => {
+  landmark('augsburgerRathaus', { places: ['Augsburg'], slot: 'square', title: 'Rathaus und Perlachturm', strahler: 0 }, (b) => {
     const { F, G } = b;
     const near = !b.lod;
     const C = AUG;
@@ -224,7 +224,7 @@ export function registerHeimat(T) {
     });
   }
 
-  landmark('wasserturmMannheim', { places: ['Mannheim'], slot: 'square', title: 'Wasserturm' }, (b) => {
+  landmark('wasserturmMannheim', { places: ['Mannheim'], slot: 'square', title: 'Wasserturm', strahler: 0 }, (b) => {
     const { F, G, W } = b;
     const near = !b.lod;
     const C = MA;
@@ -322,7 +322,7 @@ export function registerHeimat(T) {
     }
   }
 
-  landmark('holstentor', { places: ['Lübeck'], slot: 'square', title: 'Holstentor' }, (b) => {
+  landmark('holstentor', { places: ['Lübeck'], slot: 'square', title: 'Holstentor', strahler: 0 }, (b) => {
     const { F, G } = b;
     const near = !b.lod;
     const C = HT;
@@ -446,7 +446,7 @@ export function registerHeimat(T) {
     F.rod([x, y1, z], [x, y1 + 2.6, z], 0.25, col, { seg: 4 });
   }
 
-  landmark('freiburgerMuenster', { places: ['Freiburg im Breisgau'], slot: 'skyline', title: 'Münster' }, (b) => {
+  landmark('freiburgerMuenster', { places: ['Freiburg im Breisgau'], slot: 'skyline', title: 'Münster', strahler: 0 }, (b) => {
     const { F, G } = b;
     const near = !b.lod;
     const C = FR;
@@ -552,7 +552,7 @@ export function registerHeimat(T) {
   // Westfront mit Portal und großem Fenster, dahinter das lange Langhaus und der Chor mit Umgang.
   const MD = { stone: 0xc8bc9f, light: 0xdcd2bb, dark: 0x9f9478, slate: 0x5a5f66, pane: 0x3f4752, gate: 0x3b322c };
 
-  landmark('magdeburgerDom', { places: ['Magdeburg'], slot: 'skyline', title: 'Dom' }, (b) => {
+  landmark('magdeburgerDom', { places: ['Magdeburg'], slot: 'skyline', title: 'Dom', strahler: 0 }, (b) => {
     const { F, G } = b;
     const near = !b.lod;
     const C = MD;
@@ -693,7 +693,7 @@ export function registerHeimat(T) {
     });
   }
 
-  landmark('grimmDenkmal', { places: ['Hanau'], slot: 'square', title: 'Brüder-Grimm-Denkmal' }, (b) => {
+  landmark('grimmDenkmal', { places: ['Hanau'], slot: 'square', title: 'Brüder-Grimm-Denkmal', strahler: 0 }, (b) => {
     const { F, G } = b;
     const near = !b.lod;
     const C = HU;
@@ -793,7 +793,7 @@ export function registerHeimat(T) {
     }
   }
 
-  landmark('alsfelderRathaus', { places: ['Alsfeld'], slot: 'square', title: 'Rathaus' }, (b) => {
+  landmark('alsfelderRathaus', { places: ['Alsfeld'], slot: 'square', title: 'Rathaus', strahler: 0 }, (b) => {
     const { F, G } = b;
     const near = !b.lod;
     const C = AL;
@@ -894,7 +894,7 @@ export function registerHeimat(T) {
     b.F.extrude([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], z - t, z, col, { holes, g: [0.84, 1.03] });
   }
 
-  landmark('stiftsruine', { places: ['Bad Hersfeld'], slot: 'skyline', title: 'Stiftsruine' }, (b) => {
+  landmark('stiftsruine', { places: ['Bad Hersfeld'], slot: 'skyline', title: 'Stiftsruine', strahler: 0 }, (b) => {
     const { F } = b;
     const near = !b.lod;
     const C = HF;
@@ -1144,7 +1144,7 @@ export function registerHeimat(T) {
   // ===========================================================================================================
   // Hinter dem Ort die Silhouette des Chemiestandorts: schlanke Kolonnen, Kugelbehälter, Rohrbrücken, ein hoher
   // Schornstein mit rot-weißem Kopf und die Fackel mit kleiner Flamme. Ohne Firmennamen.
-  const LE = { steel: 0xc9ccd0, steelDark: 0x8e9398, white: 0xeef0f1, red: 0xc9473b, pipe: 0x9aa3ab, yellow: 0xd9b54a, hall: 0xb9b4a8, roof: 0x7d8288, flame: 0xffb347, ground: 0xa9a596 };
+  const LE = { steel: 0xc9ccd0, steelDark: 0x8e9398, white: 0xeef0f1, red: 0xc9473b, pipe: 0x9aa3ab, yellow: 0xd9b54a, pane: 0x5e6c86, hall: 0xb9b4a8, roof: 0x7d8288, flame: 0xffb347, ground: 0xa9a596 };
 
   landmark('chemiepark', { places: ['Leuna'], slot: 'skyline', far: true, title: 'Chemiepark' }, (b) => {
     const { F, L } = b;
@@ -1156,12 +1156,14 @@ export function registerHeimat(T) {
     for (const [x, w, h, d] of [[-60, 30, 10, 20], [-22, 22, 13, 18], [40, 36, 9, 22], [72, 18, 12, 16]]) {
       F.box(x, 0, -14, w, h, d, C.hall, { g: [0.86, 1.02] });
       F.box(x, h, -14, w + 0.4, 0.5, d + 0.4, C.roof);
+      b.at(x, 0, -14 + d / 2, 0, () => b.glasband(0, h * 0.5, 0.05, w - 4, 1.8, C.pane, Math.round(w / 4)));
     }
-    // Kolonnen: verschieden hohe Zylinder mit Bühnen und Kopf
+    // Kolonnen: verschieden hohe Zylinder mit Bühnen und Kopf, auf jeder zweiten Bühne Lampen
     for (const [x, z, r, h] of [[-38, -48, 2.8, 58], [-31, -50, 2.1, 44], [-24, -46, 3.2, 66], [8, -52, 2.4, 50], [15, -55, 3.0, 61], [22, -50, 1.9, 38]]) {
       F.cyl(x, 0, z, r, r, h, C.steel, { seg, g: [0.86, 1.05] });
       F.lathe(x, h, z, dome(r, r * 0.6, 3), C.steel, { seg });
       for (let y = 10; y < h - 2; y += near ? 9 : 18) F.cyl(x, y, z, r + 0.7, r + 0.7, 0.3, C.steelDark, { seg, bottom: true });
+      for (let y = 11; y < h - 1; y += 18) for (const a of [-0.9, 0.3, 1.5]) L.ball(x + Math.sin(a) * (r + 0.5), y, z + Math.cos(a) * (r + 0.5), 0.36, 0xfff1d0, { ws: 4, hs: 2, flat: true });
     }
     // Kugelbehälter
     for (const [x, z, r] of [[48, -50, 7], [64, -52, 6], [56, -66, 6.5]]) {
@@ -1182,6 +1184,11 @@ export function registerHeimat(T) {
     const sz = -64;
     F.cyl(sx, 0, sz, 4.2, 2.6, 110, C.white, { seg, g: [0.88, 1.04] });
     for (const y of [86, 96, 106]) F.cyl(sx, y, sz, 4.2 - 1.6 * (y / 110) + 0.05, 4.2 - 1.6 * ((y + 4) / 110) + 0.05, 4, C.red, { seg, top: false });
+    for (const y of [58, 109]) for (let k = 0; k < 3; k++) {
+      const a = 0.4 + (k / 3) * TAU;
+      const r = 4.2 - (1.6 * y) / 110 + 0.3;
+      L.ball(sx + Math.sin(a) * r, y, sz + Math.cos(a) * r, 0.45, 0xff5a4a, { ws: 4, hs: 2, flat: true });
+    }
     // Fackel mit Flamme
     const fx = 82;
     const fz = -72;
@@ -1202,7 +1209,7 @@ export function registerHeimat(T) {
   // Wald, dahinter die Gipfel.
   const NS = { wall: 0xeee9df, shade: 0xd9d2c4, slate: 0x56627a, slateDark: 0x46506a, brick: 0xc89470, pane: 0x4a5464, rock: 0x9a958b, rockDark: 0x7d786f, forest: 0x4f7f4a, forest2: 0x5f8f50, mount: 0x8e98a6, snow: 0xf4f6f8, gold: 0xe2b84e };
 
-  landmark('neuschwanstein', { places: ['Schwangau'], slot: 'skyline', far: true, title: 'Neuschwanstein' }, (b) => {
+  landmark('neuschwanstein', { places: ['Schwangau'], slot: 'skyline', far: true, title: 'Neuschwanstein', strahler: 26 }, (b) => {
     const { F, G } = b;
     const near = !b.lod;
     const C = NS;
@@ -1321,7 +1328,7 @@ export function registerHeimat(T) {
   // goldenen Zwiebeln und das Ausstellungsgebäude. Jugendstil.
   const DA = { brick: 0xa0563f, brickDark: 0x83452f, copper: 0x5f8e7c, stone: 0xe6dcc8, pane: 0x40495a, gold: 0xe2b84e, white: 0xf1ece2, chapel: 0xece6da, roof: 0x5c8f7a, lawn: 0x8fbf6a, ink: 0x2b2522 };
 
-  landmark('hochzeitsturm', { places: ['Darmstadt'], slot: 'skyline', title: 'Hochzeitsturm' }, (b) => {
+  landmark('hochzeitsturm', { places: ['Darmstadt'], slot: 'skyline', title: 'Hochzeitsturm', strahler: 0 }, (b) => {
     const { F, G } = b;
     const near = !b.lod;
     const C = DA;

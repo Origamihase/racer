@@ -103,8 +103,8 @@ export class Verkehrsmuster {
     if (kind === 'schwer') {
       const pair = T.schwertransport?.(p.s);
       if (!Array.isArray(pair)) return false;
-      this.schwer = { car: pair[0], greeted: false };
-      g.say(MUSTER_LINES.omiSchwer, 'think', { priority: false });
+      const S = (this.schwer = { car: pair[0], greeted: false });
+      g.say(MUSTER_LINES.omiSchwer, 'think', { priority: false, wortlaut: () => (this.schwer === S && S.car.s > p.s ? MUSTER_LINES.omiSchwer : null) });
       g.later(3, () => g.burst(MUSTER_LINES.schwer, 3, 3));
       return true;
     }
@@ -125,7 +125,7 @@ export class Verkehrsmuster {
       d.close = true;
       d.closeT = g.t;
       g.burst(MUSTER_LINES.draengler, 2, 2);
-      g.say(MUSTER_LINES.omiDraengler, 'worried', { priority: false });
+      g.say(MUSTER_LINES.omiDraengler, 'worried', { priority: false, wortlaut: () => (this.drg === d && !d.free ? MUSTER_LINES.omiDraengler : null) });
     }
     if (d.close && c.free && !d.free) {
       d.free = true;

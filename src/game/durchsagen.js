@@ -87,8 +87,12 @@ const kernVon = (i) => {
   if (!KERNE.has(i)) KERNE.set(i, kern(STAPEL[i].text, STAPEL[i].ort));
   return KERNE.get(i);
 };
-/** Ein Name, der seinen Artikel schon mitbringt. */
-export const ARTIKEL = /^(der|die|das|den|dem|des) /i;
+/**
+ * Ein Brunnenname, vor den „den“ und „Der“ passen: ein zusammengesetzter „…brunnen“, auch mit einem Zusatz dahinter
+ * („Marktbrunnen“, „Brunnen am Havelplatz“). Die übrigen Namen bringen einen Artikel mit („Der Ursprung“), ein Beiwort
+ * („Schöner Brunnen am Weinmarkt“) oder sind keine Brunnen, sondern eine „Große Fontäne“ oder „Fontana di Piazza Pio X“.
+ */
+const DEN_BRUNNEN = /^\S*brunnen(?=\s|$)/i;
 
 export class Durchsagen {
   /** g: das Spiel (Game: t, world, gags, navi). */
@@ -236,10 +240,11 @@ export class Durchsagen {
     const t = g.navi.target;
     if (t) {
       v.ziel = t.name;
-      // (ein Name mit eigenem Artikel – „Der Ursprung“, „Der Schöne Brunnen“ – passt nicht hinter den der Durchsage: „auf
-      // den Der Ursprung“, Audit 11 R4-Q3; dort heißt er „Brunnen“ wie in brunnentexte.js fuelle ohne Namen)
+      // (die Durchsagen setzen „den“ oder „Der“ davor. Passt das nicht zum Namen, heißt er „Brunnen“ wie in
+      // brunnentexte.js fuelle ohne Namen: „auf den Der Ursprung“, Audit 11 R4-Q3, und „Grüße an den Große Fontäne
+      // Herrenhausen in Hannover!“, R69-A10)
       const b = String(t.goal || t.name).split(',')[0];
-      v.brunnen = ARTIKEL.test(b) ? 'Brunnen' : b;
+      v.brunnen = DEN_BRUNNEN.test(b) ? b : 'Brunnen';
     }
     if (this.spender) v.spender = this.spender;
     return v;

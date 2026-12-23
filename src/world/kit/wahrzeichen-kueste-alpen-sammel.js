@@ -43,10 +43,10 @@ landmark('konstanzHafen', {
   F.box(-52, 0.9, -26, 22, 11, 36, C.wall, { g: [0.86, 1.03] });
   b.hip(-52, 11.9, -26, 22, 36, 13, C.roof, { oe: 0.5 });
   b.at(-41, 0, -26, Math.PI / 2, () => {
-    for (let i = 0; i < 6; i++) for (const y of [3, 7]) G.rect(-14 + i * 5.6, y, 0.03, 1.4, 2.2, C.pane);
+    for (let i = 0; i < 6; i++) for (const y of [3, 7]) G.rect(-14 + i * 5.6, y, 0.03, 1.4, 2.2, C.pane, { licht: b.brennt(i, y) });
   });
   b.at(-52, 0, -8, 0, () => {
-    for (let i = 0; i < 4; i++) for (const y of [3, 7]) G.rect(-7.5 + i * 5, y, 0.03, 1.4, 2.2, C.pane);
+    for (let i = 0; i < 4; i++) for (const y of [3, 7]) G.rect(-7.5 + i * 5, y, 0.03, 1.4, 2.2, C.pane, { licht: b.brennt(i, y) });
     G.extrude(arch(0, 2.6, 0.9, 3.6, near ? 8 : 5), 0.02, 0.03, 0x5a4a3c, { caps: 'f', sides: false });
   });
   if (near) for (let i = 0; i < 3; i++) {
@@ -319,9 +319,15 @@ landmark('alpenGipfel', { places: ['Schwangau'], slot: 'skyline', far: true, tit
 const FAIR = { steel: 0xe9e4da, steelDark: 0x9aa1a8, red: 0xe5483a, yellow: 0xf2c94a, blue: 0x5a9bd8, mint: 0x7cc9b4, pink: 0xf29ab4, wood: 0xb98a5a, ground: 0xd9c9a6, lamp: 0xfff1b8 };
 const GONDOLA = [FAIR.red, FAIR.yellow, FAIR.blue, FAIR.mint, FAIR.pink, 0xf08a2c];
 
-/** Riesenrad (dreht sich um z): zwei Kränze, Speichen, n Gondeln als Trommeln längs der Achse (sehen in jeder Lage gleich aus). */
+/** Lampe auf dem Rummel: ein kleiner Oktaeder, nah und fern gleich groß, damit beim Heranfahren nichts springt. */
+const birne = (b, x, y, z, r, col = FAIR.lamp) => b.L.ball(x, y, z, r, col, { ws: 4, hs: 2, flat: true });
+
+/**
+ * Riesenrad (dreht sich um z): zwei Kränze, Speichen, n Gondeln als Trommeln längs der Achse (sehen in jeder Lage gleich
+ * aus), auf Kranz und Speichen vorn bunte Lämpchen.
+ */
 export function wheelRotor(b, R, n, o = {}) {
-  const { F, L } = b;
+  const { F } = b;
   const near = !b.lod;
   const col = o.col ?? FAIR.steel;
   const hw = o.hw ?? 1.3;
@@ -340,8 +346,10 @@ export function wheelRotor(b, R, n, o = {}) {
     const y = Math.sin(a) * (R + 1.1);
     b.xf([x, y, -hw + 0.1], [Math.PI / 2, 0, 0], 1, () => F.cyl(0, 0, 0, 1.25, 1.25, 2 * hw - 0.2, GONDOLA[i % GONDOLA.length], { seg: near ? 12 : 8 }));
     if (near) b.G.disc(x, y, hw - 0.08, 0.75, 0x6f8fa8, { seg: 10 });
-    if (L && i % 2 === 0) L.ball(Math.cos(a) * R, Math.sin(a) * R, hw + 0.4, near ? 0.28 : 0.4, FAIR.lamp, { ws: 6, hs: 4 });
+    const c = (i / n) * TAU;
+    for (let k = 1; k < 5; k++) birne(b, (Math.cos(c) * R * k) / 5, (Math.sin(c) * R * k) / 5, hw + 0.35, 0.36, GONDOLA[(k + i) % GONDOLA.length]);
   }
+  for (let i = 0; i < 3 * n; i++) birne(b, Math.cos((i / (3 * n)) * TAU) * R, Math.sin((i / (3 * n)) * TAU) * R, hw + 0.5, 0.4);
 }
 
 /** Gestell des Riesenrads: zwei A-Böcke bis zur Nabe in Höhe hy, Kasse unten. */
@@ -360,7 +368,7 @@ landmark('kirmes', {
     { at: [16, 0, -22], axis: 'y', speed: TAU / 14, make: (b) => carousel(b) },
   ],
 }, (b) => {
-  const { F, G, L } = b;
+  const { F, G } = b;
   const near = !b.lod;
   // Platz aus festem Sand, Riesenrad-Gestell, Achterbahn hinten rechts, Buden vorn
   F.box(0, 0, -36, 120, 0.1, 72, FAIR.ground, { skip: 'b' });
@@ -368,14 +376,12 @@ landmark('kirmes', {
   F.box(-30, 0, -32, 6, 2.6, 3, FAIR.red);
   b.gable(-30, 2.6, -32, 6, 3, 1.2, FAIR.yellow, { axis: 'x', oe: 0.3, og: 0.3, ridge: false, giebel: FAIR.red });
   // Achterbahn: ein Rundkurs mit zwei Hügeln, Schienen als Rohre, Stützen
-  const path = [];
   const N = near ? 40 : 20;
-  for (let i = 0; i < N; i++) {
-    const t = (i / N) * TAU;
-    const x = 34 + Math.cos(t) * 20;
-    const z = -48 + Math.sin(t) * 12;
-    const y = 3 + 13 * Math.max(0, Math.sin(t * 2 + 0.6)) ** 1.5 + 5 * Math.max(0, -Math.cos(t));
-    path.push([x, y, z]);
+  const bahn = (t) => [34 + Math.cos(t) * 20, 3 + 13 * Math.max(0, Math.sin(t * 2 + 0.6)) ** 1.5 + 5 * Math.max(0, -Math.cos(t)), -48 + Math.sin(t) * 12];
+  const path = Array.from({ length: N }, (_, i) => bahn((i / N) * TAU));
+  for (let i = 0; i < 40; i++) {
+    const [x, y, z] = bahn((i / 40) * TAU);
+    birne(b, x, y + 0.55, z, 0.3, GONDOLA[i % GONDOLA.length]);
   }
   for (let i = 0; i < N; i++) {
     const p = path[i];
@@ -402,15 +408,15 @@ landmark('kirmes', {
     for (let k = 0; k < n; k++) {
       b.at(x - 4 + (k + 0.5) * (8 / n), 0, z, 0, () => b.gable(0, 2.6, 0, 8 / n, 4.6, 1.2, k % 2 ? 0xffffff : GONDOLA[i % GONDOLA.length], { axis: 'z', oe: 0, og: 0.3, ridge: false, t: 0.1 }));
     }
-    G.rect(x, 0.9, z + 2.02, 7, 1.0, 0x5e4a3c);
-    if (L && near) for (let k = 0; k < 6; k++) L.ball(x - 3.5 + k * 1.4, 2.5, z + 2.3, 0.14, FAIR.lamp, { ws: 5, hs: 3 });
+    G.rect(x, 0.9, z + 2.02, 7, 1.0, 0x5e4a3c, { licht: true });
+    for (let k = 0; k < 6; k++) birne(b, x - 3.5 + k * 1.4, 2.5, z + 2.3, 0.18);
   }
   return { w: 120, d: 72, h: 46 };
 });
 
 /** Karussell (dreht um y): Plattform, Mittelsäule, gestreiftes Zeltdach, Pferdchen an Stangen. */
 function carousel(b) {
-  const { F, L } = b;
+  const { F } = b;
   const near = !b.lod;
   const R = 8;
   F.cyl(0, 0, 0, R, R, 0.6, 0xf4efe4, { seg: near ? 24 : 12 });
@@ -436,8 +442,8 @@ function carousel(b) {
       F.ball(0, 0, 0, 0.5, GONDOLA[i % GONDOLA.length], { ws: 6, hs: 4, sx: 0.6, sz: 1.5 });
       F.ball(0, 0.45, 0.65, 0.28, GONDOLA[i % GONDOLA.length], { ws: 6, hs: 3 });
     });
-    if (L && i % 2 === 0) L.ball(Math.cos(a) * (R + 0.6), 5.2, Math.sin(a) * (R + 0.6), 0.2, FAIR.lamp, { ws: 5, hs: 3 });
   }
+  for (let i = 0; i < 16; i++) birne(b, Math.cos((i / 16) * TAU) * (R + 0.7), 5.1, Math.sin((i / 16) * TAU) * (R + 0.7), 0.22);
 }
 
 // --- Zeche: Doppelbock-Förderturm (rot), Maschinenhalle aus Backstein mit Stahlfachwerk, Schornstein, Kühlturm
@@ -455,10 +461,10 @@ function sheave(b, r) {
 }
 
 landmark('zeche', {
-  places: ['Essen', 'Gelsenkirchen', 'Bottrop', 'Bochum', 'Herne', 'Duisburg', 'Recklinghausen', 'Gladbeck', 'Oberhausen'], slot: 'skyline', far: true, title: 'Zeche',
+  places: ['Essen', 'Gelsenkirchen', 'Bottrop', 'Bochum', 'Herne', 'Duisburg', 'Recklinghausen', 'Gladbeck', 'Oberhausen'], slot: 'skyline', far: true, title: 'Zeche', strahler: 0,
   spins: [
-    { at: [-4, 52, -26], axis: 'x', speed: 0.5, make: (b) => sheave(b, 3.4) },
-    { at: [4, 52, -26], axis: 'x', speed: -0.5, make: (b) => sheave(b, 3.4) },
+    { at: [-4, 52, -26], axis: 'x', speed: 0.5, make: (b) => ((b.licht = -52), sheave(b, 3.4)) },
+    { at: [4, 52, -26], axis: 'x', speed: -0.5, make: (b) => ((b.licht = -52), sheave(b, 3.4)) },
   ],
 }, (b) => {
   const { F, G } = b;
@@ -539,7 +545,11 @@ landmark('flughafen', { places: ['Weeze', 'Hahn', 'Memmingen', 'Lahr'], slot: 's
   if (near) for (let i = 0; i < 6; i++) G.rect(-60 + i * 24, 0.11, -62, 0.4, 0.01, C.mark);
   // Terminal: Glasfront, weißes geschwungenes Dach (Wellenprofil quer)
   const tz = -14;
-  F.box(-20, 0, tz, 90, 11, 20, C.glass, { g: [0.88, 1.06] });
+  F.box(-20, 0, tz, 90, 11, 20, C.glass, { g: [0.88, 1.06], skip: 'f' });
+  b.at(-20, 0, tz + 10, 0, () => {
+    // (nachts brennt in manchen Feldern der Halle Licht)
+    for (const [y, h] of [[0, 5.5], [5.5, 5.5]]) b.glasband(0, y, 0, 90, h, C.glass, 18);
+  });
   b.at(-20, 0, tz + 10.02, 0, () => {
     for (let i = 0; i <= 18; i++) G.rect(-45 + i * 5, 0, 0.02, 0.3, 11, C.roof);
     G.rect(0, 5.4, 0.03, 90, 0.4, C.roof);
@@ -550,7 +560,7 @@ landmark('flughafen', { places: ['Weeze', 'Hahn', 'Memmingen', 'Lahr'], slot: 's
   // Tower: Schaft, Kanzel aus Glas, Dach mit Antenne
   F.cyl(45, 0, -22, 2.6, 2.3, 30, C.concrete, { seg: near ? 12 : 8, g: [0.86, 1.04] });
   F.lathe(45, 30, -22, [[2.4, 0], [5.2, 1.6], [5.2, 2.2]], C.concrete, { seg: 10, top: false });
-  F.lathe(45, 32.2, -22, [[5.2, 0], [5.6, 3.2]], C.glassDark, { seg: 10, top: false });
+  b.G.lathe(45, 32.2, -22, [[5.2, 0], [5.6, 3.2]], C.glassDark, { seg: 10, top: false, licht: true });
   F.lathe(45, 35.4, -22, [[6.0, 0], [5.6, 0.6], [1.0, 1.2]], C.white, { seg: 10, bottom: true });
   F.cyl(45, 36.6, -22, 0.12, 0.08, 6, C.prop, { seg: 4 });
   // Flugzeug auf dem Vorfeld
@@ -570,7 +580,7 @@ export function roundTower(b, x, y, z, r, h, wall, roof) {
   F.lathe(x, y + h, z, [[r + 0.5, 0], [0.15, r * 1.9]], roof, { seg: b.lod ? 8 : 12, bottom: true });
 }
 
-landmark('burgBerg', { places: ['Cochem', 'Nürburg', 'Eltz', 'Burghausen'], slot: 'skyline', far: true, title: 'Burg' }, function* (b) {
+landmark('burgBerg', { places: ['Cochem', 'Nürburg', 'Eltz', 'Burghausen'], slot: 'skyline', far: true, title: 'Burg', strahler: 45.5 }, function* (b) {
   const { F, G } = b;
   const near = !b.lod;
   const C = BU;

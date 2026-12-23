@@ -510,14 +510,19 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
    (Code-Audit 11, R6-L3) */
 .hud.hud-narrow:has(> .hint-card:not(.hidden)) > .drone-hud { visibility: hidden; }
 
-/* Blitzerfoto: unten rechts in der Ecke, unter dem Mittelbildschirm des Cockpits. Die Unterzeile richtet ihre
-   Schriftgröße nach der Breite des Fotos selbst (cqw), damit sie bei jeder Fensterbreite ganz auf dem Rand steht */
+/* Blitzerfoto: unten rechts in der Ecke, unter dem Mittelbildschirm des Cockpits. */
 .photo { position: absolute; right: 22px; bottom: 8px; width: clamp(176px, 13vw, 240px); background: #fbfaf5; color: #222; padding: 8px 8px 9px; border-radius: 4px;
   transform: rotate(-3deg); box-shadow: 0 10px 30px rgba(0,0,0,0.45); animation: photoin 0.5s cubic-bezier(.2,1.4,.4,1); z-index: 4; container-type: inline-size; }
 /* 4:3 wie die Aufnahme – so steht die Höhe schon fest, bevor das Bild geladen ist */
 .photo img { width: 100%; display: block; border-radius: 2px; background: #111; aspect-ratio: 4 / 3; object-fit: cover; }
 .photo-cap { font-weight: 800; margin-top: 6px; font-size: clamp(12.5px, 0.95vw, 14px); line-height: 1.25; white-space: nowrap; }
 .photo-sub { font-size: clamp(9.5px, 6cqw, 12px); line-height: 1.25; color: #555; white-space: nowrap; }
+/* Wo beide Zeilen jeweils am Stück auf den Rand passen müssen, zählt die Innenbreite des Fotos.
+   Bei 176 px ragte mit DejaVu Sans die Uhrzeit 14 px und die Unterzeile 8 px über den Satzspiegel. */
+@media (min-height: 561px) and (pointer: fine) {
+  .hud:not(.hud-narrow) .photo-cap { font-size: clamp(11px, 7cqw, 14px); }
+  .hud:not(.hud-narrow) .photo-sub { font-size: clamp(9px, 5.5cqw, 12px); }
+}
 @keyframes photoin { from { transform: translateX(120%) rotate(12deg); } }
 /* schmale Fenster (W ≤ 480, sicht.js isCompact) und hochkant bis 900 px (portraitNarrow) auch mit Tastatur: unten
    rechts lag es in der freien Sicht (360 × 740: bis 300 px nach links und 557 px hinauf). Dort steht es wie auf Touch
@@ -893,14 +898,14 @@ body.szene-halt .touch > :not(.t-pause) { display: none; }
   .title-card .menu { display: grid; grid-template-columns: 1fr 1fr; }
   .title-card .menu .btn:not(.primary) { padding-inline: 10px; }
 }
-/* schmale Handys hochkant: „Mini Adam“ reicht bis unter den Knopf „Vollbild“ in der Ecke. Das Schild LIVE steht dort auf einer
-   Höhe mit ihm, und die Überschrift beginnt darunter (Code-Audit 11 R68-A4, 23.12.2026: Der Knopf schnitt „Adam“ oben an).
+/* schmale Fenster: „Mini Adam“ reicht bis unter den Knopf „Vollbild“ in der Ecke. Das Schild LIVE steht dort auf einer Höhe
+   mit ihm, und die Überschrift beginnt darunter (Code-Audit 11 R68-A4, 23.12.2026: Der Knopf schnitt „Adam“ oben an).
    Ein iPhone hat den Knopf nicht und behält den engen Satz */
-@media (orientation: portrait) and (max-width: 480px) {
+@media (max-width: 520px) {
   .screen-title:has(> .fs-corner) .title-logo { box-sizing: border-box; min-height: 46px; margin-bottom: 0; padding-bottom: 12px; }
   .screen-title:has(> .fs-corner) .title-card h1 { margin-top: 2px; }
 }
-@media (orientation: portrait) and (max-width: 480px) and (max-height: 760px) {
+@media (max-width: 520px) and (max-height: 760px) {
   .screen-title:has(> .fs-corner) .title-card h1 { margin-top: -5px; }
 }
 .menu { display: flex; flex-direction: column; gap: 9px; align-items: stretch; max-width: 330px; }
@@ -937,9 +942,9 @@ body.szene-halt .touch > :not(.t-pause) { display: none; }
 .btn.fs-corner { background: rgba(14, 15, 19, 0.86); border: 2px solid rgba(255, 255, 255, 0.85); font-weight: 700; padding: 9px 16px;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
 .btn.fs-corner:hover:not([disabled]), .btn.fs-corner:focus-visible { background: rgba(14, 15, 19, 0.95); border-color: #fff; }
-/* (schmale Handys hochkant: etwas höher und kleiner gesetzt, damit unter ihm auch mit anderen Schriften Luft bis „Mini Adam“
-   bleibt; 44 px hoch) */
-@media (orientation: portrait) and (max-width: 480px) {
+/* (schmale Fenster: etwas höher und kleiner gesetzt, damit unter ihm auch mit anderen Schriften Luft bis „Mini Adam“ bleibt;
+   44 px hoch) */
+@media (max-width: 520px) {
   .btn.fs-corner { top: max(8px, env(safe-area-inset-top)); padding: 11px 14px; font-size: 15px; }
 }
 /* „Beta“ unten rechts im Titel (menus.js render_title): dunkel und deckend wie der Vollbild-Knopf, der Boden dort ist hell;
@@ -948,15 +953,30 @@ body.szene-halt .touch > :not(.t-pause) { display: none; }
   padding: 4px 12px; border-radius: 6px; background: rgba(14, 15, 19, 0.86); border: 2px solid rgba(255, 255, 255, 0.85);
   color: #fff; font-size: 14px; font-weight: 800; letter-spacing: 0.04em;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); pointer-events: none; user-select: none; }
-/* (in 320 px, einem kleinen iPhone mit vergrößerter Anzeige, rollt der Titel: Unten rechts stünde es auf „Feedback“, also
-   steht es dort oben neben „Navi ferngesteuert“. Code-Audit 11 R68-A5, 23.12.2026) */
+/* (hochkant steht es unter der Karte und rückt in die Ecke, solange dort Platz ist. Wie hoch die Karte wird, hängt an der
+   Schrift, am Startort und daran, ob „Voriger Stream …“ oder „Ohne Leisten spielen“ in ihr steht: Fest in der Ecke lag das
+   Schild auf vielen Handys auf ihrer letzten Zeile. Code-Audit 11 R69-H5, 23.12.2026) */
+@media (orientation: portrait) {
+  .screen-title { flex-direction: column; }
+  .title-card { margin-bottom: 8px; }
+  .title-beta { position: static; flex: none;
+    margin: auto calc(max(14px, env(safe-area-inset-right)) - var(--scr-pad)) calc(max(14px, env(safe-area-inset-bottom)) - var(--scr-pad)) auto; }
+}
+/* (in 320 px, einem kleinen iPhone mit vergrößerter Anzeige, rollt der Titel: Unten stünde es außerhalb des Bilds, also steht
+   es dort oben neben „Navi ferngesteuert“. Code-Audit 11 R68-A5, 23.12.2026) */
 @media (orientation: portrait) and (max-width: 359px) {
-  .title-beta { top: 98px; bottom: auto; }
+  .title-beta { position: absolute; top: 98px; bottom: auto; margin: 0; }
 }
 /* (über 760 px Höhe ist „Mini Adam“ größer, und „Navi ferngesteuert“ beginnt tiefer: 344 × 882, ein Klapphandy von außen, und
    320 × 769. Dort stand „Beta“ in „Adam“; Code-Audit 11 R69-H2, 23.12.2026, gefunden von Codex) */
 @media (orientation: portrait) and (max-width: 359px) and (min-height: 761px) {
   .title-beta { top: 119px; }
+}
+/* (ebenso in niedrigen kleinen Fenstern, etwa dem iPhone SE in Safari, 375 × 553: Die Karte füllt sie ganz. Unten rechts lag
+   das Schild auf den Zahlen, auf „Über das Spiel“ oder auf „Ohne Leisten spielen“. Code-Audit 11 R69-H4, 23.12.2026, zum Teil
+   gefunden von Codex) */
+@media (max-width: 640px) and (max-height: 575px) {
+  .title-beta { position: absolute; top: 98px; bottom: auto; margin: 0; }
 }
 .pause-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 6px; }
 .pause-head h2 { margin: 0; }
@@ -1382,6 +1402,10 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
    Handy: Auf dem iPhone SE in Safari (375 × 553) lagen „BrunnenTV-Folgen“ und „Über das Spiel“ rechts außerhalb des Bilds */
 @media (orientation: landscape) and (max-height: 640px) {
   .title-card .menu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 560px; max-width: 100%; }
+}
+/* (ein Fenster, das breiter als hoch und trotzdem schmal ist – das Handy mit geteiltem Bildschirm –, hat Platz für zwei) */
+@media (orientation: landscape) and (max-width: 480px) {
+  .title-card .menu { grid-template-columns: 1fr 1fr; }
 }
 /* --- HUD auf kleinen Formaten (Handy quer und hochkant): beide Streifen kompakt ------------------------------- */
 @media (max-height: 560px), (max-width: 480px) {

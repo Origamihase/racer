@@ -960,8 +960,11 @@ export class ZielPart {
     } else if (e.type === 'fork') {
       // anders gefahren als angesagt: Die Fahrt plant von dort neu, und OMI sagt es (am geplanten Ladestopp vorbei:
       // der Stopp ist weg, die nächste Warnung bietet den nächsten Park an)
-      if (e.wrong) this.say(e.stop ? REISE_AKKU.missed : 'Route wird neu berechnet.', 'think', { priority: false });
-      if (e.wrong && e.stop) this.akku.warned = 0;
+      // (gleich als Nächstes: Zehn Sekunden später steht der neue Weg längst im Navi)
+      if (e.wrong && e.stop) {
+        this.akku.ohnePlan(REISE_AKKU.missed, 15);
+        this.akku.warned = 0;
+      } else if (e.wrong) this.say('Route wird neu berechnet.', 'think', { priority: false, vorn: true, stale: 8 });
       // ein Umweg mit Ziel: Der Chat stöhnt, und die Zeit des Umwegs zählt (satisfaction.js)
       if (e.wrong && this.navi.target) this.zufrieden.detour();
       if (e.wrong && e.planned === 'exit') {

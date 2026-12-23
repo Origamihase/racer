@@ -264,6 +264,19 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
       }
     }
     ok(n > 10000 && !falsch.size, `Durchsagen mit Zielen der Karte: ${[...falsch].slice(0, 4).join(' · ')}`);
+    // … und hinter „den“ und „Der“ steht ein …brunnen (Code-Audit 11 R69-A10, 23.12.2026: „Grüße an den Große Fontäne
+    // Herrenhausen in Hannover!“; 246 von 427 Namen passen nicht hinter einen Artikel: „Schöner Brunnen am Weinmarkt“,
+    // „Jet d’eau“, „Pumpe Dürboslar“). Wo er passt, nennt die Durchsage den Brunnen beim Namen
+    const mitArtikel = ALL.filter((d) => /\b(der|den|dem|des|die|das|zum|vom|am|beim|einen|einem) \{brunnen\}/i.test(d.text));
+    const daneben = new Set();
+    const beimNamen = new Set();
+    for (const p of places) {
+      g.navi.target = { name: p.name, goal: goalName(p) };
+      const w = D.vars();
+      if (w.brunnen !== 'Brunnen') beimNamen.add(w.brunnen);
+      if (!/^[^ ]*brunnen$/i.test(w.brunnen.split(' ')[0])) for (const d of mitArtikel) daneben.add(fillTemplate(d.text, w));
+    }
+    ok(mitArtikel.length >= 3 && !daneben.size && beimNamen.size > 150, `Artikel vor dem Namen des Brunnens (${mitArtikel.length} Durchsagen, ${beimNamen.size} Brunnen beim Namen): ${daneben.size} falsch, etwa ${[...daneben].slice(0, 3).join(' · ')}`);
     // eine Durchsage, die einen Ort als Gebot ins Spiel bringt („Da kann noch jemand Siegen bieten“), kommt nie, während
     // genau dieser Ort das Navi-Ziel ist: Ihre Stichworte gelten dann nicht (Code-Audit 11 R53-T1, 20.12.2026: „Bis
     // Siegen ist es noch weit. Da kann noch jemand Siegen bieten.“ mit Siegen im Navi, Simulator Keim 9 ab Amsterdam)

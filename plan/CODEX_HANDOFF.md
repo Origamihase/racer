@@ -2,6 +2,15 @@
 
 Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
 
+## Einmalige Spieltipps während eines Fotos
+
+- **PR / Commit & Datum** [#418](https://github.com/Origamihase/racer/pull/418) · `74390b6f` · 23.12.2026
+- **Kategorie** Bedienung, Lesbarkeit und Fotoeinblendungen
+- **Ausgangslage** [Claude fand bei #411](https://github.com/Origamihase/racer/issues/305#issuecomment-7986026525), dass auf dem Handy hinter dem Blitzerfoto bis zu sechs Sekunden eines einmaligen Tipps verstrichen. Im Laptopfenster ragten bei breiter Schrift beide Zeilen aus dem Satzspiegel des Fotos.
+- **Änderung** Bei gemeinsamem Platz oben rechts wartet der Tipp auf das Ende des Fotos. Danach ist die verbleibende Zeit wieder nutzbar. Auf einem großen Bildschirm bleibt beides sichtbar. Die beiden einzeiligen Texte skalieren mit der Innenbreite des Fotos.
+- **Verifikation** Build, Lint und zwölf Prüfstände einschließlich `tipps` (vorher sechs Fehler, danach 92 von 92 grün, auch mit Zufallsversatz 1, 2 und 3). Vollständige Browser-Probe grün, darin die Prüfung beider Zeilen bei 1280, 1366 und 1440 px Breite. Zusätzlich zehn Fenster- und Eingabevarianten für die Restzeit und eine Gegenprobe der Beschriftungen mit allen 427 Ortsnamen und vier Schriftvorgaben.
+- **Folgehinweise für Claude Code** Blitzerfoto, Beweisfoto und Selfie nutzen alle `UI.polaroid`. Die Regel gilt für alle drei. Bei einem neuen Stream, beim Abschalten der Tipps oder einem Halt mit eigener Szene bleibt der alte Tipp beendet.
+
 ## Aufträge und Einblendungen im Laptopfenster
 
 - **PR / Commit & Datum** [#411](https://github.com/Origamihase/racer/pull/411) · `28c093b2` · 23.12.2026

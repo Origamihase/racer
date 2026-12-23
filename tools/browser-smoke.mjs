@@ -994,6 +994,21 @@ try {
         }, jobs);
         pruefe(ok, `${w} × ${h}: fünf Jobs und Wette bei Tipp oder Folge nicht vollständig sichtbar`);
       }
+      // Bei breiter Schrift ragten Uhrzeit und Unterzeile rechts aus dem Blitzerfoto.
+      for (const w of [1280, 1366, 1440]) {
+        await pH.setViewportSize({ width: w, height: 640 });
+        const passt = await pH.evaluate(() => {
+          const { ui } = __MA;
+          ui.layout();
+          ui.photo(null, 137, '14:32');
+          ui.photoEl.style.fontFamily = '"DejaVu Sans", sans-serif';
+          return ['.photo-cap', '.photo-sub'].every((name) => {
+            const el = ui.photoEl.querySelector(name);
+            return el.offsetWidth && el.scrollWidth <= el.clientWidth + 1;
+          });
+        });
+        pruefe(passt, `${w} × 640: Beschriftung des Blitzerfotos fehlt oder ragt über den Rand`);
+      }
     }
     // Die höhere Zeile entspricht etwa Noto Sans. Bei 712 × 325 überdeckte „So steuerst du“ die Hupe um 4 px,
     // bei 667 × 320 sogar mit der Schrift der CI um 14 px. Auf derselben Karte stehen danach die ersten Tipps.

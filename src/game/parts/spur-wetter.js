@@ -208,8 +208,10 @@ export class SpurWetterPart {
       this.stats.twitches++;
       if (this.running) {
         if (chance(0.5)) this.later(1, () => this.chat(this.chatLine(CHAT.wiperPhantom)));
+        // (höchstens alle zwölf Minuten, wie jede Ansage, die oft käme: „so oft soll keine Ansage wiederholt werden“, der
+        // Eigentümer, 19.12.2026. Code-Audit 11 R69-A14, 23.12.2026: Sie kam bis zu achtmal in 45 Minuten)
         // eslint-disable-next-line no-dupe-else-if -- zweiter Wurf: halb Chat, sonst in der Hälfte der Fälle OMI
-        else if (chance(0.5)) this.say(BOARD.wiperPhantom, 'think', { priority: false });
+        else if (chance(0.5)) this.sayFrisch(BOARD.wiperPhantom, 'think', { priority: false, wortlaut: () => (this.weather.active || wet ? null : BOARD.wiperPhantom) });
       }
     } else if (type === 'stand' || type === 'stuck') {
       A.wiperStutter(3);
@@ -218,7 +220,10 @@ export class SpurWetterPart {
       // die Uhr läuft mit den anderen in this.T)
       if (type === 'stand' && wet && !(this.T.wiperSorry > 0) && chance(0.6)) {
         this.T.wiperSorry = rand(70, 110);
-        this.later(rand(5, 8), () => this.say(pick(BOARD.wiperSorry), 'worried', { priority: false }));
+        this.later(rand(5, 8), () => {
+          const satz = pick(BOARD.wiperSorry);
+          this.say(satz, 'worried', { priority: false, wortlaut: () => (this.weather.level > 0.2 ? satz : null) });
+        });
       }
     } else if (type === 'jerk') {
       A.wiperTwitch();
