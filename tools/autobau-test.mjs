@@ -24,6 +24,9 @@
 //   6. In keiner Form liegen zwei Flächen verschiedener Farbe in derselben Ebene (sie flimmern: Beim Bau am 23.12.2026
 //      waren es Kinn und Jacke der Leute, Tank und Rahmen des Sattelzugs in der Ferne, Ladefläche und Holme des
 //      Schwertransports). Gegenprobe: ein Türgriff in der Ebene der Tür.
+//   7. Was auf dem Blech liegt (Scheiben, Leuchten, Grill, Leisten), hat keine Risse: An einem Knick der Karosserie hob
+//      sich jedes Stück in seine eigene Richtung, und dazwischen blitzte ein heller Strich durch, am SUV quer durch den
+//      Grill (23.12.2026, 705 Stellen an allen Wagen). An den Radlaufleisten schaut kein Blech in Wagenfarbe hervor.
 import * as THREE from 'three';
 
 let fails = 0;
@@ -450,8 +453,8 @@ for (const kind of [...Object.keys(CAR_TYPES), 'lkw', 'polizei', 'begleit', 'sch
 // --- 4. Geparkte Autos ----------------------------------------------------------------------------------------
 console.log('4. Geparkte Autos');
 // Budget: zusammen nicht mehr Dreiecke als vor dem 23.12.2026 (1.748 + 1.712 + 1.748; in einem Ort stehen bis zu 185),
-// fern gut die Hälfte
-const GEPARKT = { klein: [1748, 560], kompakt: [1712, 560], suv: [1770, 560] };
+// fern gut die Hälfte. Der SUV hat ein paar mehr, die Radlaufleisten, dafür die beiden anderen weniger.
+const GEPARKT = { klein: [1748, 560], kompakt: [1712, 560], suv: [1850, 560] };
 let geparkt = 0;
 const LAMPEN = { tail: 0x5a1414, head: 0x9a9a9a };
 for (const k of Object.keys(GEPARKT)) for (const grob of [false, true]) {
@@ -643,6 +646,78 @@ console.log('6. Zwei Farben in einer Ebene');
     const feld2 = feld.map((t) => ({ ...t, p: [...t.p].reverse() }));
     const r = inEiner(v, [...farbig(v, [v.koerper]), ...feld, ...feld2]);
     ok(r.flimmert > 40, `… Gegenprobe: Ein Feld von 12 × 5 cm in der Ebene der Tür fällt auf (${r.flimmert.toFixed(0)} Bildpunkte bei ${r.wo})`);
+  }
+}
+
+console.log('7. Auflagen ohne Risse');
+{
+  const { karosse, pkwBau } = await import('../src/models/karosserie.js');
+  const parkend = Object.keys(GEPARKT).map((k) => ({ k, name: `${k} geparkt`, g: ohneWurf(() => pkwBau(CAR_TYPES[k], 1, { geparkt: true }).geo) }));
+  const auflagen = [...formen, ...parkend];
+  // Ein Riss: Zwei Ränder derselben Farbe und Lage liegen sich auf voller Länge (ab 1 cm) bis auf 0,2 bis 8 mm
+  // gegenüber, und die Fläche liegt auf den Außenseiten. (Bei einem schmalen Streifen, einer Fuge, liegt sie dazwischen.)
+  const ortsName = (q) => q.map((v) => Math.round(v * 1e4)).join();
+  const weit = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  const mitteVon = (a, b) => a.map((v, i) => (v + b[i]) / 2);
+  const zugewandt = (m, a, b) => a.reduce((s, v, i) => s + (v - m[i]) * (b[i] - m[i]), 0) > 0;
+  const risse = (g) => {
+    const { position: P, lage: LA } = g.attributes;
+    const I = g.index?.array ?? [...Array(P.count).keys()];
+    const raender = new Map();
+    for (let t = 0; t < I.length; t += 3) {
+      if (!(LA.getX(I[t]) > 0) || LA.getW(I[t]) > 0) continue; // (die Hülle und die Räder)
+      const E = [0, 1, 2].map((q) => [P.getX(I[t + q]), P.getY(I[t + q]), P.getZ(I[t + q])]);
+      const wer = `${teil(g, I[t])} Lage ${LA.getX(I[t])}`;
+      if (!raender.has(wer)) raender.set(wer, new Map());
+      const R = raender.get(wer);
+      // was zwei Dreiecke teilen, ist kein Rand
+      E.forEach((a, q) => {
+        const [b, c] = [E[(q + 1) % 3], E[(q + 2) % 3]];
+        if (!R.delete(`${ortsName(b)}>${ortsName(a)}`) && weit(a, b) >= 0.01) R.set(`${ortsName(a)}>${ortsName(b)}`, [a, b, c]);
+      });
+    }
+    const funde = [];
+    for (const [wer, R] of raender) {
+      const K = [...R.values()];
+      K.forEach(([a, b, c], i) => {
+        for (const [d, e, f] of K.slice(i + 1)) {
+          const spalt = Math.max(weit(a, e), weit(b, d));
+          const [m, n] = [mitteVon(a, b), mitteVon(d, e)];
+          if (spalt < 0.008 && spalt > 0.0002 && !zugewandt(m, n, c) && !zugewandt(n, m, f)) funde.push(`${wer}, ${(spalt * 1000).toFixed(1)} mm bei ${m.map((v) => v.toFixed(2)).join(' / ')}`);
+        }
+      });
+    }
+    return funde;
+  };
+  const alle = auflagen.map(({ name, g }) => ({ name, funde: risse(g) })).filter((q) => q.funde.length);
+  ok(alle.length === 0, `${auflagen.length} Formen: nichts, was auf dem Blech liegt, hat einen Riss (${alle.map((q) => `${q.name}: ${q.funde.length}, ${q.funde[0]}`).join('; ') || 'keiner'})`);
+  // Gegenprobe: Vom Grill des SUV rückt ein Dreieck an einer Kante, die es mit einem anderen teilt, um einen Millimeter ab
+  const g = netze.find((q) => q.k === 'suv').formen[0].toNonIndexed();
+  const P = g.attributes.position;
+  const E = Array.from({ length: P.count }, (_, i) => [P.getX(i), P.getY(i), P.getZ(i)]);
+  const grill = Array.from({ length: P.count / 3 }, (_, t) => t * 3).filter((t) => teil(g, t) === 'einlass');
+  const kante = grill.flatMap((t) => [0, 1, 2].map((q) => ({ t, a: E[t + q], b: E[t + ((q + 1) % 3)], c: E[t + ((q + 2) % 3)] })))
+    .find(({ t, a, b }) => weit(a, b) > 0.05 && grill.some((u) => u !== t && [a, b].every((q) => [0, 1, 2].some((j) => ortsName(E[u + j]) === ortsName(q)))));
+  const laengs = new THREE.Vector3(...kante.b).sub(new THREE.Vector3(...kante.a)).normalize();
+  const ab = new THREE.Vector3(...kante.c).sub(new THREE.Vector3(...kante.a));
+  ab.addScaledVector(laengs, -ab.dot(laengs)).setLength(0.001);
+  for (let q = 0; q < 3; q++) P.setXYZ(kante.t + q, ...new THREE.Vector3(...E[kante.t + q]).add(ab).toArray());
+  ok(risse(g).length > 0, `… Gegenprobe: Einen Riss von 1 mm im Grill findet sie (${risse(g)[0] ?? 'nichts'})`);
+
+  // Radlaufleisten: Aus fünf Richtungen, von schräg vorn bis schräg hinten, trifft man an ihrem inneren Rand und auf ihr
+  // nirgends zuerst das Blech (vorher blitzte es dort bis zu 2 cm breit in Wagenfarbe durch das dunkle Radhaus)
+  for (const { k, g: netz, name } of [...formen.filter((q) => q.stufe < 2), ...parkend]) {
+    if (!CAR_TYPES[k]?.verkleidung) continue;
+    const K = karosse(CAR_TYPES[k]);
+    let [zahl, blech] = [0, 0];
+    for (const a of K.axles) for (const quer of [-60, -35, 0, 35, 60]) for (let w = 15; w < 180; w += 15) for (const d of [-0.02, -0.012, -0.003, 0.004, 0.012, 0.03]) {
+      const [r, s, q] = [K.rA + d, (w * Math.PI) / 180, (quer * Math.PI) / 180];
+      const [x, y, z] = K.haut.ecke(K.G.seite(a - r * Math.cos(s)), K.wr + r * Math.sin(s), 0.003);
+      const zur = [Math.cos(q), 0.12, Math.sin(q)];
+      zahl++;
+      if (['lack', 'lackTief'].includes(strahl(netz, [x + zur[0] * 3, y + zur[1] * 3, z + zur[2] * 3], zur.map((v) => -v))[0]?.teil)) blech++;
+    }
+    ok(zahl > 0 && blech === 0, `${name}: An den Radlaufleisten schaut kein Blech hervor (${blech} von ${zahl} Strahlen)`);
   }
 }
 

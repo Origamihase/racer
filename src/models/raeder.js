@@ -53,7 +53,7 @@ function sattel(n, { x, r, z, felge }) {
   // (hinter den Speichen, zum Heck hin)
   const p = (rr, w) => [x - 0.05, r - rr * cos(w), z + rr * sin(w)];
   n.klein(() => {
-    for (const w of [1.15, 1.55]) n.quad(p(rF * 0.5, w), p(rF * 0.5, w + 0.42), p(rF * 0.86, w + 0.4), p(rF * 0.86, w + 0.02), 'sattel', [1, 0, 0], 2);
+    for (const w of [1.15, 1.55]) n.quad(p(rF * 0.5, w), p(rF * 0.5, w + 0.4), p(rF * 0.86, w + 0.4), p(rF * 0.86, w), 'sattel', [1, 0, 0], 2);
   });
 }
 

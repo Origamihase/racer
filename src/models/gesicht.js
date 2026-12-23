@@ -41,11 +41,11 @@ const augenDreh = (K, S, u) => {
   const w = S.dreh ?? 0;
   return u.map(([x, y]) => [a + (x - a) * cos(w) - (y - b) * sin(w), b + (x - a) * sin(w) + (y - b) * cos(w)]);
 };
-/** Ring im runden Scheinwerfer: außen k, so breit wie breit (Anteile des Radius). */
-const augenRing = (K, S, k, breit) => {
+/** Ring im runden Scheinwerfer: außen k, so breit wie breit (Anteile des Radius), aus m Stücken. */
+const augenRing = (K, S, k, breit, m) => {
   const [a, b] = ort(K, S.oval);
   const [ra, rb] = S.r;
-  return ring(a, b, ra * k, rb * k, min(ra, rb) * breit, 16).map((u) => augenDreh(K, S, u));
+  return ring(a, b, ra * k, rb * k, min(ra, rb) * breit, m).map((u) => augenDreh(K, S, u));
 };
 
 /** Runder Scheinwerfer: unter klarem Glas ein Ring aus Tagfahrlicht um die Linse. dazu: siehe scheinwerfer. */
@@ -53,7 +53,8 @@ function augen(n, K, S, dazu) {
   const { haut } = K.auf;
   const [a, b] = ort(K, S.oval);
   const [ra, rb] = S.r;
-  const o = (k, spalte, l, m = 16) => haut.auflegen(n, augenDreh(K, S, oval(a, b, ra * k, rb * k, m)), spalte, { ueber: 0.004 + 0.0015 * l, lage: 1 + l, glatt: K.glasig });
+  const rund = K.rund > 1 ? 16 : 12;
+  const o = (k, spalte, l, m = rund) => haut.auflegen(n, augenDreh(K, S, oval(a, b, ra * k, rb * k, m)), spalte, { ueber: 0.004 + 0.0015 * l, lage: 1 + l, glatt: K.glasig });
   if (!K.fein) {
     const d = min(ra, rb) * 0.15;
     if (K.stufe === 1) {
@@ -71,7 +72,7 @@ function augen(n, K, S, dazu) {
   }
   o(1.1, 'chrom', 0);
   o(1, 'glas', 1);
-  for (const u of augenRing(K, S, 0.86, 0.15)) haut.auflegen(n, u, 'tagfahr', { ueber: 0.007, lage: 3, glatt: K.glasig });
+  for (const u of augenRing(K, S, 0.86, 0.15, rund)) haut.auflegen(n, u, 'tagfahr', { ueber: 0.007, lage: 3, glatt: K.glasig });
   o(0.56, 'chrom', 2);
   o(0.44, 'linse', 3);
 }
@@ -215,14 +216,18 @@ export function tafelOrt(K, g) {
   return { vorn: [yv, tief(0, yv, min) - 0.014], hinten: [yh, (uh ? K.z(uh) : tief(K.G.lang, yh, max)) + 0.014] };
 }
 
-/** Fernform: die Kennzeichen als Felder der Palette (nah sind sie ein eigenes Netz mit der Schrift), links das blaue. */
-export function tafeln(n, { vorn: [yv, zv], hinten: [yh, zh] }) {
+/**
+ * Fernform und geparkte Wagen: die Kennzeichen als Felder der Palette (nah sind sie ein eigenes Netz mit der Schrift),
+ * links das blaue. rueck: mit einer Rückseite, denn an einem gewölbten Stoßfänger steht die Tafel an den Enden vor.
+ */
+export function tafeln(n, { vorn: [yv, zv], hinten: [yh, zh] }, rueck = false) {
   const x = 0.26 - 0.52 * SCHILD_FELD_ANTEIL;
   const feld = (x0, x1, y, z, d, teil) => n.quad([x0, y - 0.056, z], [x1, y - 0.056, z], [x1, y + 0.056, z], [x0, y + 0.056, z], teil, [0, 0, d], 2);
   n.beide(() => {
     for (const [y, z, d] of [[yh, zh, 1], [yv, zv, -1]]) {
       feld(-0.26 * d, -x * d, y, z, d, 'schildFeld');
       feld(-x * d, 0.26 * d, y, z, d, 'schild');
+      if (rueck) feld(-0.26, 0.26, y, z, -d, 'rahmen');
     }
   });
 }
@@ -276,7 +281,7 @@ export function blinkerWeit(n, K, S, heck, stufe) {
 export function blinkerVorn(n, K, S) {
   const { haut } = K.auf;
   const o = { ueber: 0.012, lage: 0, glatt: K.glasig };
-  if (S.oval) for (const u of augenRing(K, S, 0.9, 0.24)) haut.auflegen(n, u, 'blinker', o);
+  if (S.oval) for (const u of augenRing(K, S, 0.9, 0.24, 16)) haut.auflegen(n, u, 'blinker', o);
   else {
     const e = S.ecken.map((q) => ort(K, q));
     haut.alle(n, band((S.tag ?? TAG).map((q) => imFeld(e, q)), (S.tagBreit ?? 0.016) * 1.5), 'blinker', o);
@@ -302,9 +307,10 @@ function fugen(n, K, g) {
   haut([an(T.vorn, oben(T.vorn)), ...(fein ? [an(T.vorn, lerp(y0, rand(T.vorn), 0.6)), an(T.vorn + 0.025, lerp(y0, rand(T.vorn), 0.22))] : []), an(T.vorn + 0.06, y0), ...(fein ? [an(T.hinten ? min(ende, K.axles[1] - rA - 0.07) : T.b, y0)] : []), ...(T.hinten || !fein ? [] : [an(T.b, oben(T.b))])]);
   if (T.hinten || !fein) haut([an(T.b, oben(T.b)), an(T.b, y0)]);
   if (T.hinten) {
-    // die hintere Tür läuft um den Radlauf herum
+    // die hintere Tür läuft um den Radlauf herum (geparkt in einem Stück, das den Bogen abkürzt: weiter außen, sonst
+    // liefe es unter der Radlaufleiste hindurch)
     const a = K.axles[1];
-    const r = rA + 0.075;
+    const r = rA + (fein ? 0.075 : 0.105);
     const w0 = acos(min(1, max(-1, (a - T.hinten) / r)));
     const m = fein ? 4 : 1;
     const bogen = Array.from({ length: m + 1 }, (_, i) => {
@@ -487,7 +493,9 @@ function insassen(n, K, leer = false) {
   const V = glas(front, langV);
   const H = glas(heck, langH);
   // Sitz, Kleidung, Haare, Gesicht (vor der Kleidung: Am Kinn liegen sie übereinander)
-  const lagen = [{ ueber: 0.006, lage: 3 }, { ueber: 0.0068, lage: fern ? 3 : 4 }, { ueber: 0.0084, lage: 5 }, { ueber: 0.0076, lage: fern ? 3 : 4 }];
+  // (Geparkte Wagen haben keine Lagen in der Tiefe, sie gehen im Ort auf: Die Sitze stehen dort weiter vor dem Glas.)
+  const vor = leer ? 0.002 : 0;
+  const lagen = [{ ueber: 0.006 + vor, lage: 3 }, { ueber: 0.0068 + vor, lage: fern ? 3 : 4 }, { ueber: 0.0084, lage: 5 }, { ueber: 0.0076, lage: fern ? 3 : 4 }];
   const kasten = (x, y0, b0, b1, h, r) => rundeck([[x - b0, y0], [x + b0, y0], [x + b1, y0 + h], [x - b1, y0 + h]], r * k, eckig ? 0 : 2);
   const kopf = (x, y, rx, ry) => (eckig ? kasten(x, y - ry * 0.88, rx * 0.88, rx * 0.88, ry * 1.76, 0) : oval(x, y, rx, ry, 12));
   // ein Sitz: Lehne und Kopfstütze
@@ -545,15 +553,24 @@ function radlaufleisten(n, K) {
   const V = K.p.verkleidung;
   if (!V || !K.bogen) return;
   const { haut, G, axles, rA, wr, cl, bogen: m } = K; // (so viele Felder wie der Radlauf darunter: kein Spalt)
+  // Die Leiste steht außen so weit vor dem Blech und innen so weit; um so viel ragt sie innen über seine Kante. (Mittel
+  // weiter: Dessen Felder sind dort größer und stünden sonst vor ihr.)
+  const [aussen, innen, ragt] = K.stufe ? [0.013, 0.006, 0.012] : [0.007, 0.002, 0.006];
   for (const a of axles) {
-    // (mittel weiter vor dem Blech: Dessen Felder sind dort größer und stehen an ihrem Rand sonst vor der Leiste)
-    const vor = K.stufe ? 0.016 : 0.007;
-    const reihe = (r) => [
-      haut.ecke(G.seite(a - r), cl + 0.03, vor),
-      ...Array.from({ length: m + 1 }, (_, i) => haut.ecke(G.seite(a - r * cos((i / m) * PI)), wr + r * sin((i / m) * PI), vor)),
-      haut.ecke(G.seite(a + r), cl + 0.03, vor),
+    const reihe = (r, ueber) => [
+      haut.ecke(G.seite(a - r), cl + 0.03, ueber),
+      ...Array.from({ length: m + 1 }, (_, i) => haut.ecke(G.seite(a - r * cos((i / m) * PI)), wr + r * sin((i / m) * PI), ueber)),
+      haut.ecke(G.seite(a + r), cl + 0.03, ueber),
     ];
-    n.gitter([reihe(rA - 0.006), reihe(rA + V)], 'lippe', 1);
+    // (innen dicht am Blech, sonst schaut es von schräg als Strich in Wagenfarbe dahinter hervor)
+    const rand = reihe(rA + V, aussen);
+    n.gitter([reihe(rA - ragt, innen), rand], 'lippe', 1);
+    // ihr äußerer Rand, bis ins Blech
+    const fuss = reihe(rA + V, -aussen / 2);
+    for (let i = 1; i < rand.length; i++) {
+      const E = [rand[i - 1], rand[i], fuss[i], fuss[i - 1]].map((q) => q.slice(0, 3));
+      n.quad(...E, 'lippe', [0, (E[0][1] + E[1][1]) / 2 - wr, (E[0][2] + E[1][2]) / 2 - K.z(a)], 1);
+    }
   }
 }
 

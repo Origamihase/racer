@@ -370,6 +370,27 @@ function auf(E, a, b) {
   return p.e.map((v, k) => v + s1 * (q.e[k] - v) + s2 * (r.e[k] - v));
 }
 
+/** Wie weit die Stelle (a, b) innerhalb des Stücks liegt (mal der Länge der Kante, die ihr am nächsten ist): 0 am Rand. */
+const tiefe = (E, a, b) => Math.min(...E.map((p, k) => {
+  const q = E[(k + 1) % E.length];
+  return (q.a - p.a) * (b - p.b) - (q.b - p.b) * (a - p.a);
+}));
+
+/**
+ * Wohin sich die Auflage t an der Stelle (a, b) hebt, je Meter Abstand; n: ihre Normale dort. An einem Knick zeigen die
+ * Normalen der Stücke (umher) auseinander: Dort gilt für alle dieselbe Richtung dazwischen, sonst klafft die Auflage an
+ * ihm auf, und das Blech blitzt als Strich durch den Grill.
+ */
+function hub(t, umher, a, b, n) {
+  if (tiefe(t.E, a, b) > 1e-7) return n;
+  const N = umher.filter(({ E, a0, a1, b0, b1 }) => a > a0 - 1e-6 && a < a1 + 1e-6 && b > b0 - 1e-6 && b < b1 + 1e-6 && tiefe(E, a, b) > -1e-7)
+    .map(({ E }) => norm(auf(E, a, b).slice(3)));
+  if (N.length < 2) return n;
+  const d = norm(N.reduce((s, m) => [s[0] + m[0], s[1] + m[1], s[2] + m[2]]));
+  const k = Math.max(0.7, Math.min(...N.map((m) => punkt3(m, d))));
+  return [d[0] / k, d[1] / k, d[2] / k];
+}
+
 /**
  * Ein Stück Oberfläche aus Feldern, die ihre Koordinaten (a, b) auf der Fläche kennen. auflegen schneidet einen Umriss
  * an ihren Kanten zu und hebt ihn um ein paar Millimeter an: So folgt die Auflage dem Netz darunter genau, in jeder
@@ -425,7 +446,8 @@ export class Grund {
     const [a0, a1, b0, b1] = [Math.min(...A), Math.max(...A), Math.min(...B), Math.max(...B)];
     const s = links ? -1 : 1;
     const stuecke = [];
-    for (const t of this.d) {
+    const umher = this.d.filter((t) => t.a1 > a0 - 1e-6 && t.a0 < a1 + 1e-6 && t.b1 > b0 - 1e-6 && t.b0 < b1 + 1e-6);
+    for (const t of umher) {
       if (t.a1 <= a0 || t.a0 >= a1 || t.b1 <= b0 || t.b0 >= b1) continue;
       const { E } = t;
       // an jeder Kante des Stücks wird gekappt, was außerhalb liegt
@@ -447,7 +469,8 @@ export class Grund {
       stuecke.push(V.map(([a, b]) => {
         const [x, y, z, nx, ny, nz] = auf(E, a, b);
         const m = glatt ? glatt.normale(a, b) : norm([nx, ny, nz]);
-        return [s * (x + m[0] * ueber), y + m[1] * ueber, z + m[2] * ueber, s * m[0], m[1], m[2], a, b];
+        const h = glatt ? m : hub(t, umher, a, b, m);
+        return [s * (x + h[0] * ueber), y + h[1] * ueber, z + h[2] * ueber, s * m[0], m[1], m[2], a, b];
       }));
     }
     return stuecke;

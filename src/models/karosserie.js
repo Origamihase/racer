@@ -603,7 +603,7 @@ export function pkwBau(typ, stufe, { polizei = false, geparkt = false } = {}) {
   if (polizei) balkenSockel(n, K, stufe);
   for (const a of p.axles) rad(n, { x: p.half + (stufe === 2 ? 0.026 : -0.02), r: p.wr, z: K.z(a), stufe, felge: p.felge, geparkt, bogen: K.rA + (p.verkleidung ?? 0) * 0.6 });
   const tafel = tafelOrt(K, p.gesicht ?? {});
-  if (stufe === 2 || geparkt) tafeln(n, tafel);
+  if (stufe === 2 || geparkt) tafeln(n, tafel, geparkt);
   n.spiegeln();
   const geo = n.fertig(bodenSchatten(K));
   return { K, geo, tafel, blinker: geparkt ? null : [blinker(K, -1, stufe), blinker(K, 1, stufe)] };

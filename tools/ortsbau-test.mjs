@@ -149,7 +149,9 @@ for (const k of ['street', 'rest', 'terminal', 'people']) for (const n of city[k
     const wer = `${n} (${fern ? 'Fernform' : 'Nahform'})`;
     // Bäume: Wo zwei Stücke des Stamms aneinanderstoßen, zählt die Suche eine Reihe Bildpunkte
     ok(b.flimmert <= (n.startsWith('tree') ? 100 : 20), `${wer}: ${Math.round(b.flimmert)} Bildpunkte flimmern, zwei Flächen in derselben Ebene bei ${b.wo}`);
-    if (n.startsWith('car') && !fern) ok(offen <= 0.1, `${wer}: ${offen.toFixed(2)} % der Fläche sind offen (man sieht durch das Blech)`);
+    // (Leuchten und Zierteile stehen seit dem 23.12.2026 fünf bis acht Millimeter vor dem Blech und ragen am Umriss darüber
+    // hinaus, das sind bis zu acht einzelne Bildpunkte, 0,15 %. Das Surfbrett ohne Unterseite kam auf 0,43 bis 1,17 %.)
+    if (n.startsWith('car') && !fern) ok(offen <= 0.2, `${wer}: ${offen.toFixed(2)} % der Fläche sind offen (man sieht durch das Blech)`);
   }
 }
 

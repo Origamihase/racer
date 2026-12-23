@@ -309,6 +309,10 @@ function koplanar(tris) {
     for (let i = 0; i < 3 && poly.length; i++) poly = clip(poly, B[i], B[(i + 1) % 3]);
     return poly.length >= 3 ? Math.abs(flaeche(poly)) : 0;
   };
+  // Wie weit ein Dreieck höchstens von einer Ebene entfernt ist. Am Ort gemessen und nicht am Ursprung (d): Hundert Meter
+  // von ihm liegen zwei Flächen, deren Normalen um ein Zehntausendstel abweichen, dort sonst zufällig gleich hoch (die
+  // Auflagen der geparkten Autos seit dem 23.12.2026, in Wahrheit drei bis neun Millimeter vor dem Blech).
+  const vonEbene = (t, e) => Math.max(...t.p.map((v) => Math.abs(e.n.dot(v) - e.d)));
   const huelle = (t) => {
     const mn = [Infinity, Infinity, Infinity];
     const mx = [-Infinity, -Infinity, -Infinity];
@@ -338,7 +342,7 @@ function koplanar(tris) {
         const a = list[i];
         const b = list[j];
         const farbe = Math.abs(a.col[0] - b.col[0]) + Math.abs(a.col[1] - b.col[1]) + Math.abs(a.col[2] - b.col[2]) > 0.02;
-        if ((a.src === b.src && !farbe) || Math.abs(a.e.d - b.e.d) > 0.001) continue;
+        if ((a.src === b.src && !farbe) || Math.min(vonEbene(a, b.e), vonEbene(b, a.e)) > 0.001) continue;
         const [an, ax] = a.h ?? (a.h = huelle(a));
         const [bn, bx] = b.h ?? (b.h = huelle(b));
         if (an[0] > bx[0] + 1e-4 || bn[0] > ax[0] + 1e-4 || an[1] > bx[1] + 1e-4 || bn[1] > ax[1] + 1e-4 || an[2] > bx[2] + 1e-4 || bn[2] > ax[2] + 1e-4) continue;
