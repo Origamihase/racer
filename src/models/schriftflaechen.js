@@ -64,7 +64,7 @@ export function tafelNetz(K, typ) {
 
 const ganz = (s, t) => [s, t];
 /** Aufkleber auf der Heckscheibe: Breite und Höhe entlang der Scheibe (m). */
-export const KLEBER_MASS = { b: 0.84, h: 0.236 };
+const KLEBER_MASS = { b: 0.84, h: 0.236 };
 /** Aufkleber auf der Heckscheibe eines Pkw, etwas über ihrer Mitte: Er folgt ihrer Wölbung. */
 export function aufkleberNetz(K) {
   const { b, h } = KLEBER_MASS;

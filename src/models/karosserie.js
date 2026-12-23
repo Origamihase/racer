@@ -610,7 +610,7 @@ export function pkwBau(typ, stufe, { polizei = false, geparkt = false } = {}) {
 }
 
 /** Nähe zum Boden: Unter dem Knick wird es zum Schweller hin dunkler, in den Radläufen verschwindet der Reifen im Schatten. */
-export const bodenSchatten = (K) => (x, y, z, nx, ny, nz, teil) => {
+const bodenSchatten = (K) => (x, y, z, nx, ny, nz, teil) => {
   if (teil === 'licht' || teil === 'linse' || teil === 'tagfahr') return 0;
   const { cl, wr } = K;
   if (teil === 'reifen' || teil === 'felge' || teil === 'felgeTief') return 0.35 * max(0, min(1, (y - wr) / (wr * 0.9)));

@@ -623,7 +623,7 @@ export function quader(netz, c, h, teil, lage = 0, lageHeck = lage, ohne = '') {
 }
 
 /** Konvexes Vieleck (gegen den Uhrzeigersinn oder umgekehrt) ringsum um r nach innen verschoben. */
-export function einwaerts(P, r) {
+function einwaerts(P, r) {
   const m = P.length;
   const f = P.reduce((s, q, i) => s + q[0] * P[(i + 1) % m][1] - P[(i + 1) % m][0] * q[1], 0) > 0 ? 1 : -1;
   const quer = (a, b) => {
