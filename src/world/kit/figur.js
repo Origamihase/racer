@@ -260,34 +260,36 @@ class Netz {
     return this;
   }
 
-  /** Fertige Listen, die Ecken nach Gelenken geordnet (leben.js rechnet je Gelenk einen Zug). */
+  /** Fertige Listen, die Ecken nach Gelenken geordnet (leben.js rechnet je Gelenk einen Zug: zuege, [Gelenk, von, bis]). */
   fertig() {
-    const n = this.b.length;
-    const reihe = Array.from({ length: n }, (_, i) => i).sort((a, b) => this.b[a] - this.b[b] || a - b);
-    const neu = new Int32Array(n);
-    reihe.forEach((alt, i) => (neu[alt] = i));
+    const { b, fuss } = this;
+    const n = b.length;
+    const ab = new Uint32Array(GELENKE + 1); // Platz der ersten Ecke jedes Gelenks
+    for (let e = 0; e < n; e++) ab[b[e] + 1]++;
+    for (let g = 0; g < GELENKE; g++) ab[g + 1] += ab[g];
+    const zuege = [];
+    for (let g = 0; g < GELENKE; g++) if (ab[g + 1] > ab[g]) zuege.push([g, ab[g], ab[g + 1]]);
+    const neu = new Uint16Array(n);
     const p = new Float32Array(n * 3);
     const nn = new Float32Array(n * 3);
     const f = new Uint8Array(n);
     const k = new Float32Array(n);
     const y = new Float32Array(n);
     const flach = new Uint8Array(n);
-    const zuege = [];
-    reihe.forEach((alt, i) => {
-      const b = this.b[alt];
+    for (let e = 0; e < n; e++) {
+      const i = (neu[e] = ab[b[e]]++);
       for (let a = 0; a < 3; a++) {
-        p[i * 3 + a] = this.p[alt * 3 + a];
-        nn[i * 3 + a] = this.n[alt * 3 + a];
+        p[i * 3 + a] = this.p[e * 3 + a];
+        nn[i * 3 + a] = this.n[e * 3 + a];
       }
-      f[i] = this.f[alt];
-      k[i] = this.k[alt];
-      flach[i] = this.flach[alt];
-      y[i] = this.fuss[b][1] + this.p[alt * 3 + 1];
-      const z = zuege.at(-1);
-      if (z && z[0] === b) z[2] = i + 1;
-      else zuege.push([b, i, i + 1]);
-    });
-    return { n, p, nn, f, k, y, flach, zuege, i: Uint16Array.from(this.i, (e) => neu[e]), fuss: this.fuss };
+      f[i] = this.f[e];
+      k[i] = this.k[e];
+      flach[i] = this.flach[e];
+      y[i] = fuss[b[e]][1] + this.p[e * 3 + 1];
+    }
+    const i = Uint16Array.from(this.i);
+    for (let e = 0; e < i.length; e++) i[e] = neu[i[e]];
+    return { n, p, nn, f, k, y, flach, zuege, zug: Uint16Array.from(zuege.flatMap(([g, , bis]) => [g * 12, bis])), i, fuss };
   }
 }
 
@@ -302,75 +304,91 @@ class Netz {
  */
 function rundung(t) {
   const { p, nn, i: alt, flach, zuege, fuss, n } = t;
-  const punkt = (a, b) => nn[a * 3] * nn[b * 3] + nn[a * 3 + 1] * nn[b * 3 + 1] + nn[a * 3 + 2] * nn[b * 3 + 2];
-  // Ecken am selben Ort (und Gelenk) haben eine Nummer
+  const m = alt.length;
+  const folgt = (e) => (e % 3 === 2 ? e - 2 : e + 1); // die nächste Ecke im selben Dreieck
+  // Ecken am selben Ort (und Gelenk): ort ist die erste von ihnen
   const ort = new Uint16Array(n);
   const lage = new Float32Array(n * 3); // im geraden Stand
-  const orte = new Map();
+  const fein = Int32Array.from(p, (v) => Math.round(v * 1e5));
   for (const [g, von, bis] of zuege) {
     for (let e = von; e < bis; e++) {
-      const key = [g, ...[0, 1, 2].map((a) => Math.round(p[e * 3 + a] * 1e5))].join();
-      if (!orte.has(key)) orte.set(key, orte.size);
-      ort[e] = orte.get(key);
-      for (let a = 0; a < 3; a++) lage[e * 3 + a] = p[e * 3 + a] + fuss[g][a];
+      const k = e * 3;
+      let o = von;
+      while (o < e && (fein[o * 3] !== fein[k] || fein[o * 3 + 1] !== fein[k + 1] || fein[o * 3 + 2] !== fein[k + 2])) o++;
+      ort[e] = o;
+      for (let a = 0; a < 3; a++) lage[k + a] = p[k + a] + fuss[g][a];
     }
   }
-  const paar = (a, b) => (a < b ? a * 65536 + b : b * 65536 + a);
-  const kante = (a, b) => paar(ort[a], ort[b]);
-  const drei = [];
-  for (let e = 0; e < alt.length; e += 3) {
-    const [a, b, c] = [alt[e], alt[e + 1], alt[e + 2]];
-    const eben = flach[a] || Math.min(punkt(a, b), punkt(b, c), punkt(a, c)) > 0.9998;
-    drei.push({ a, b, c, ks: [kante(a, b), kante(b, c), kante(c, a)], teilen: !eben });
-  }
-  // (was an ein geteiltes Dreieck grenzt, teilt sich mit)
-  const geteilt = new Set();
-  for (let mehr = true; mehr; ) {
+  /** Nummer der Strecke zwischen a und b in liste, in der Reihenfolge, in der sie kommen. */
+  const nummer = (liste, a, b) => {
+    const key = a < b ? a * n + b : b * n + a;
+    let nr = liste.get(key);
+    if (nr === undefined) liste.set(key, (nr = liste.size));
+    return nr;
+  };
+  // Welche Dreiecke geteilt werden: die gewölbten, und was an ein geteiltes grenzt, teilt sich mit. kante: je Ecke eines
+  // Dreiecks die Nummer der Kante, die dort beginnt
+  const kanten = new Map();
+  const kante = new Uint16Array(m);
+  for (let e = 0; e < m; e++) kante[e] = nummer(kanten, ort[alt[e]], ort[alt[folgt(e)]]);
+  const punkt = (a, b) => nn[a * 3] * nn[b * 3] + nn[a * 3 + 1] * nn[b * 3 + 1] + nn[a * 3 + 2] * nn[b * 3 + 2];
+  const gewoelbt = (a, b, c) => !flach[a] && Math.min(punkt(a, b), punkt(b, c), punkt(a, c)) <= 0.9998;
+  const geteilt = new Uint8Array(m); // je Kante
+  const teilt = new Uint8Array(m / 3); // je Dreieck
+  for (let mehr = true, erst = true; mehr; erst = false) {
     mehr = false;
-    for (const d of drei) {
-      if (d.fertig || !(d.teilen || d.ks.some((k) => geteilt.has(k)))) continue;
-      for (const k of d.ks) geteilt.add(k);
-      d.fertig = mehr = true;
+    for (let d = 0, e = 0; e < m; d++, e += 3) {
+      if (teilt[d] || !(geteilt[kante[e]] || geteilt[kante[e + 1]] || geteilt[kante[e + 2]] || (erst && gewoelbt(alt[e], alt[e + 1], alt[e + 2])))) continue;
+      geteilt[kante[e]] = geteilt[kante[e + 1]] = geteilt[kante[e + 2]] = teilt[d] = 1;
+      mehr = true;
     }
   }
-  // Je Kante so viele neue Ecken, wie es dort Farben und Normalen gibt; den Ort gibt die vor, die am weitesten absteht
-  const neu = new Map();
-  const weit = new Map();
-  for (const { a, b, c, ks, fertig } of drei) {
-    if (!fertig) continue;
-    [[a, b], [b, c], [c, a]].forEach(([u, v], j) => {
-      if (neu.has(paar(u, v))) return;
-      const d = [0, 1, 2].map((q) => lage[v * 3 + q] - lage[u * 3 + q]);
-      const [au, av] = [u, v].map((e) => d[0] * nn[e * 3] + d[1] * nn[e * 3 + 1] + d[2] * nn[e * 3 + 2]);
-      const ab = Math.hypot(...[0, 1, 2].map((q) => av * nn[v * 3 + q] - au * nn[u * 3 + q]));
-      const e = { u, v, k: ks[j], ab };
-      neu.set(paar(u, v), e);
-      if (!(weit.get(ks[j])?.ab >= ab)) weit.set(ks[j], e);
-    });
+  // Je Kante so viele neue Ecken, wie es dort Farben und Normalen gibt; den Ort gibt die vor, die am weitesten absteht (weit)
+  const neu = [];
+  const strecken = new Map();
+  const mitte = new Uint16Array(m); // je Ecke eines Dreiecks die neue auf der Kante, die dort beginnt
+  const weit = [];
+  for (let e = 0; e < m; e++) {
+    if (!teilt[Math.floor(e / 3)]) continue;
+    const u = alt[e];
+    const v = alt[folgt(e)];
+    mitte[e] = nummer(strecken, u, v);
+    if (mitte[e] < neu.length) continue;
+    const [i, k] = [u * 3, v * 3];
+    const [dx, dy, dz] = [lage[k] - lage[i], lage[k + 1] - lage[i + 1], lage[k + 2] - lage[i + 2]];
+    const au = dx * nn[i] + dy * nn[i + 1] + dz * nn[i + 2];
+    const av = dx * nn[k] + dy * nn[k + 1] + dz * nn[k + 2];
+    const absteht = Math.hypot(av * nn[k] - au * nn[i], av * nn[k + 1] - au * nn[i + 1], av * nn[k + 2] - au * nn[i + 2]);
+    const q = { u, v, k: kante[e], absteht, nr: 0 };
+    neu.push(q);
+    if (!(weit[q.k]?.absteht >= absteht)) weit[q.k] = q;
   }
-  const reihe = [...neu.values()].sort((x, y) => (weit.get(y.k) === y) - (weit.get(x.k) === x));
-  reihe.forEach((e, j) => (e.nr = n + j));
-  const mitte = (a, b) => neu.get(paar(a, b)).nr;
+  // (zuerst die, die ihren Ort selbst ausrechnen)
+  let nr = n;
+  for (const selbst of [true, false]) for (const q of neu) if ((weit[q.k] === q) === selbst) q.nr = nr++;
   const i = [];
-  for (const { a, b, c, fertig } of drei) {
-    if (!fertig) i.push(a, b, c);
+  for (let d = 0, e = 0; e < m; d++, e += 3) {
+    const [a, b, c] = [alt[e], alt[e + 1], alt[e + 2]];
+    if (!teilt[d]) i.push(a, b, c);
     else {
-      const [ab, bc, ca] = [mitte(a, b), mitte(b, c), mitte(c, a)];
+      const [ab, bc, ca] = [neu[mitte[e]].nr, neu[mitte[e + 1]].nr, neu[mitte[e + 2]].nr];
       i.push(a, ab, ca, ab, b, bc, ca, bc, c, ab, bc, ca);
     }
   }
-  const mehr = (feld, wie) => {
-    const q = new feld.constructor(n + reihe.length);
+  const laenger = (feld) => {
+    const q = new feld.constructor(nr);
     q.set(feld);
-    reihe.forEach(({ u, v }, j) => (q[n + j] = wie(feld[u], feld[v])));
     return q;
   };
-  const mittel = (a, b) => (a + b) / 2;
-  return {
-    ...t, eigen: n, n: n + reihe.length, i: Uint16Array.from(i),
-    kanten: Uint16Array.from(reihe.flatMap((e) => [e.u, e.v, weit.get(e.k).nr])),
-    f: mehr(t.f, (a) => a), k: mehr(t.k, mittel), y: mehr(t.y, mittel), flach: mehr(flach, (a) => a),
-  };
+  const r = { ...t, eigen: n, n: nr, i: Uint16Array.from(i), kanten: new Uint16Array(neu.length * 3), f: laenger(t.f), k: laenger(t.k), y: laenger(t.y), flach: laenger(flach) };
+  for (const { u, v, k, nr: e } of neu) {
+    r.kanten.set([u, v, weit[k].nr], (e - n) * 3);
+    r.f[e] = t.f[u];
+    r.flach[e] = flach[u];
+    r.k[e] = (t.k[u] + t.k[v]) / 2;
+    r.y[e] = (t.y[u] + t.y[v]) / 2;
+  }
+  return r;
 }
 
 /** Drehmatrix (Zeilen) R = Ry · Rx · Rz nach B ab Platz o: erst kippen (z), dann nicken (x), dann drehen (y). */
@@ -525,14 +543,21 @@ export function* figurRaten(look, lod = 0) {
   for (const [name, { bau, von }] of Object.entries(lod === 3 ? TEILE_WEIT : TEILE)) {
     if (name === 'hund' && !look.hund) continue;
     const q = auszug(look, von);
-    const key = name + lod + JSON.stringify(q);
-    let t = FERTIG.get(key);
+    const steckbrief = JSON.stringify(q);
+    let t = FERTIG.get(name + lod + steckbrief);
     if (!t) {
-      const K = koerper(q);
-      const N = new Netz(stand(K));
-      bau(N, K, STUFE[lod]);
+      // (rund: Nur der Kopf ist dafür anders gebaut, alles Übrige ist das volle Teil mit geteilten Dreiecken)
+      if (lod === 2 && name !== 'kopf') t = FERTIG.get(`${name}0${steckbrief}`);
+      if (!t) {
+        const K = koerper(q);
+        const N = new Netz(stand(K));
+        bau(N, K, STUFE[lod]);
+        t = N.fertig();
+        if (lod === 2) yield;
+      }
+      if (lod === 2) t = rundung(t);
       if (FERTIG.size >= MERKEN) for (const alt of [...FERTIG.keys()].slice(0, MERKEN / 4)) FERTIG.delete(alt);
-      FERTIG.set(key, (t = lod === 2 ? rundung(N.fertig()) : N.fertig()));
+      FERTIG.set(name + lod + steckbrief, t);
       yield;
     }
     if (t.n) teile.push(t);
@@ -1599,13 +1624,13 @@ function dabeiWeit(N, K) {
  * (127 für Bytes, 1 für Kommazahlen).
  */
 export function gelenkig(teil, B, P, Q, o = 0, breit = 3, lang = 1) {
-  const { p, nn, zuege } = teil;
+  const { p, nn, zug } = teil;
   let e = 0;
   let a = o * 3;
   let q = o * breit;
-  for (let z = 0; z < zuege.length; z++) {
-    const m = zuege[z][0] * 12;
-    const bis = zuege[z][2] * 3;
+  for (let z = 0; z < zug.length; z += 2) {
+    const m = zug[z];
+    const bis = zug[z + 1] * 3;
     const B0 = B[m];
     const B1 = B[m + 1];
     const B2 = B[m + 2];

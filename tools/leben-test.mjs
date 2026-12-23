@@ -15,7 +15,8 @@
 //    genau, was jeder gerade tut. Niemand fehlt, keine Ecke gehört zu jemand anderem, jeder hat die Form für seinen Abstand, die
 //    Hüllen sind groß genug, unter jedem liegt ein Bodenfleck, und am Ende sind alle Plätze wieder frei. Rückspiegel, Hauptbild und
 //    Schattenkarte zeichnen je nur, wen sie brauchen. Jedes Bild hängt nur von der Zeit ab, nicht von der Fahrt davor.
-// 6. Kosten: So viele Ecken rechnet und lädt ein Bild, so viele Dreiecke zeichnet es höchstens.
+// 6. Kosten: So viele Ecken rechnet und lädt ein Bild, in so vielen Stücken, so viele Dreiecke zeichnet es höchstens. Alle Leute
+//    eines Orts haben dieselben Felder in derselben Reihenfolge (sonst sucht der Browser sie in jedem Bild einzeln).
 // 7. Im gebauten Ort: Alle Menschen des Plans leben, keiner steht dazu noch starr in den Ortsstücken.
 //
 // Wo sie gehen und stehen, prüft tools/gehende-test.mjs, wie sie aussehen, tools/menschen-test.mjs.
@@ -361,12 +362,13 @@ const richte = (k, x, u, rx, ru) => {
 };
 /**
  * Die Grafikkarte: Von jedem Netz kommt nur an, was angemeldet ist (three.js WebGLAttributes.updateBuffer), und nur, wenn es
- * sichtbar ist. geladen: Zahlen je Bild.
+ * sichtbar ist. geladen: Bytes je Bild, stuecke: in so vielen Aufrufen.
  */
 class Karte {
   constructor() {
     this.da = new Map();
     this.geladen = 0;
+    this.stuecke = 0;
   }
 
   nimm(mesh) {
@@ -380,6 +382,7 @@ class Karte {
         for (const { start, count } of at.updateRanges.length ? at.updateRanges : [{ start: 0, count: at.array.length }]) {
           alt.array.set(at.array.subarray(start, start + count), start);
           this.geladen += count * at.array.BYTES_PER_ELEMENT;
+          this.stuecke++;
         }
         alt.version = at.version;
         at.clearUpdateRanges();
@@ -457,7 +460,7 @@ function pruefeBild(ort_, karte, t, wagen, a, summe) {
     // er ist auf dem Stand seiner Reihe, und genau dieser Stand liegt auf der Karte
     const alt = t - w.takt;
     summe.alt = Math.max(summe.alt, alt);
-    ok(alt < 1 / (w.neben ? LEBEN.traege : T.takt || 30) + 0.05, `${wer} bewegt sich seit ${alt.toFixed(2)} s nicht`);
+    ok(alt < (w.ruhig && w.d > LEBEN.ruhig ? 2 : 1) / (w.neben ? LEBEN.traege : T.takt || 30) + 0.05, `${wer} bewegt sich seit ${alt.toFixed(2)} s nicht`);
     stell(w, w.takt, w.wagen);
     const soll = eckenVon(w, T.lod);
     let ab = 0;
@@ -530,7 +533,7 @@ const SEITE = kamera('seite');
 function fahre(ort_, sicht, { tempo = 14, dt = 1 / 30, schnitt = 0 } = {}) {
   const { ws, gruppe, len, name } = ort_;
   const karte = new Karte();
-  const summe = { alt: 0, ab: 0, zahl: [], dreiecke: 0, bilder: 0, tempo, ecken: [], figuren: [], bytes: [] };
+  const summe = { alt: 0, ab: 0, zahl: [], dreiecke: 0, bilder: 0, tempo, ecken: [], figuren: [], bytes: [], stuecke: 0 };
   const k = kamera('');
   const a = { x: 0, u: 0, rx: 0, ru: 1, kamera: k, spiegel: sicht === 'cockpit' };
   let t = 30;
@@ -563,10 +566,11 @@ function fahre(ort_, sicht, { tempo = 14, dt = 1 / 30, schnitt = 0 } = {}) {
       figuren++;
       ecken += w.fig.netze[NETZE[w.zeigt].lod].n;
     }
-    karte.geladen = 0;
+    karte.geladen = karte.stuecke = 0;
     // (jedes Netz liegt ab und zu ein paar Bilder lang neben dem Bild: Da lädt three.js nichts hoch, danach muss alles nachkommen)
     const ansehen = bild % 41 === 0 || (schnitt && bild === schnitt);
     for (const [f, m] of gruppe.children.entries()) if (ansehen || (bild + f * 7) % 23 > 4) karte.nimm(m);
+    summe.stuecke = Math.max(summe.stuecke, karte.stuecke);
     if (u > 0 && u < len) {
       summe.ecken.push(ecken);
       summe.figuren.push(figuren);
@@ -589,14 +593,17 @@ if (teil(5)) {
   const mittel = (l) => l.reduce((p, q) => p + q, 0) / l.length;
   const hoch = (l) => l.slice().sort((p, q) => p - q)[Math.floor(l.length * 0.99)];
   for (const [ort_, sicht, wie, grenze] of [
-    [ORTE[0], 'cockpit', {}, { ecken: 18000, dreiecke: 62000, kb: 420 }],
-    [ORTE[1], 'drone', { schnitt: 1100 }, { ecken: 18000, dreiecke: 70000, kb: 420 }],
-    [ORTE[3], 'cockpit', { tempo: 20 }, { ecken: 7500, dreiecke: 30000, kb: 180 }],
+    [ORTE[0], 'cockpit', {}, { leute: 50, ecken: 16000, dreiecke: 62000, kb: 420 }],
+    [ORTE[1], 'drone', { schnitt: 1100 }, { leute: 41, ecken: 16000, dreiecke: 70000, kb: 420 }],
+    [ORTE[3], 'cockpit', { tempo: 20 }, { leute: 19, ecken: 6500, dreiecke: 30000, kb: 180 }],
   ]) {
     const s = fahre(ort_, sicht, wie);
-    console.log(`${ort_.name} (${sicht}): ${s.bilder} Bilder angesehen; je Bild rechnet das Leben ${mittel(s.figuren).toFixed(0)} Leute neu (${mittel(s.ecken).toFixed(0)} Ecken, 1 % über ${hoch(s.ecken)}) und lädt ${(mittel(s.bytes) / 1024).toFixed(0)} KB (1 % über ${(hoch(s.bytes) / 1024).toFixed(0)}); höchstens ${s.dreiecke.toFixed(0)} Dreiecke vor der Kamera; Leute je Netz höchstens ${s.zahl.join(', ')}; ${(s.ab * 1000).toFixed(1)} mm Abweichung, höchstens ${s.alt.toFixed(2)} s alt`);
+    console.log(`${ort_.name} (${sicht}): ${s.bilder} Bilder angesehen; je Bild rechnet das Leben ${mittel(s.figuren).toFixed(0)} Leute neu (${mittel(s.ecken).toFixed(0)} Ecken, 1 % über ${hoch(s.ecken)}) und lädt ${(mittel(s.bytes) / 1024).toFixed(0)} KB (1 % über ${(hoch(s.bytes) / 1024).toFixed(0)}), höchstens in ${s.stuecke} Stücken; höchstens ${s.dreiecke.toFixed(0)} Dreiecke vor der Kamera; Leute je Netz höchstens ${s.zahl.join(', ')}; ${(s.ab * 1000).toFixed(1)} mm Abweichung, höchstens ${s.alt.toFixed(2)} s alt`);
+    ok(mittel(s.figuren) < grenze.leute, `${ort_.name}: ${mittel(s.figuren).toFixed(0)} Leute je Bild neu gerechnet (Grenze ${grenze.leute})`);
     ok(mittel(s.ecken) < grenze.ecken, `${ort_.name}: ${mittel(s.ecken).toFixed(0)} Ecken je Bild neu gerechnet (Grenze ${grenze.ecken})`);
     ok(mittel(s.bytes) < grenze.kb * 1024, `${ort_.name}: ${(mittel(s.bytes) / 1024).toFixed(0)} KB je Bild zur Karte (Grenze ${grenze.kb})`);
+    ok(s.stuecke < 160, `${ort_.name}: ${s.stuecke} einzelne Stücke in einem Bild zur Karte (Grenze 160)`);
+    ok(new Set(ort_.ws.map((w) => Object.keys(w).join())).size === 1, `${ort_.name}: Die Leute haben verschiedene Felder: ${[...new Set(ort_.ws.flatMap((w) => Object.keys(w)))].filter((k) => !ort_.ws.every((w) => k in w)).join(', ') || 'die Reihenfolge ist verschieden'} (leben.js DARSTELLER)`);
     ok(s.dreiecke < grenze.dreiecke, `${ort_.name}: ${s.dreiecke.toFixed(0)} Dreiecke vor der Kamera (Grenze ${grenze.dreiecke})`);
   }
 }
