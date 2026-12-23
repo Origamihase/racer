@@ -212,6 +212,33 @@ for (const p of places) {
     }
   }
   ok(wuensche >= 5, `Festtagswünsche: nur an ${wuensche} Brunnen gefunden`);
+  // … und was ein Zuschauer über den Brunnen weiß, stimmt am Tag des Streams (Code-Audit 11 R67-A8, 23.12.2026: „Auf dem
+  // Haarlemmerplein bleibt der Brunnen mittwochs aus.“ stand auch mittwochs im Chat, neben dem laufenden Brunnen). Im Spiel
+  // läuft jeder Brunnen, der an ist, jeden Tag: Nennt seine Zeile einen Ruhetag, fehlt sie genau an ihm (Game.tickBrunnenTV,
+  // eine Woche lang).
+  const TAGE = ['sonntag', 'montag', 'dienstag', 'mittwoch', 'donnerstag', 'freitag', 'samstag'];
+  const jubel = (p, T, t) => {
+    const zeilen = [];
+    const g = Object.create(ZielPart.prototype);
+    Object.assign(g, { t: TV.chat, streamT: t, T: { bid: 0 }, ui: { brunnenTV() {} }, audio: { schoennbrunHymne() {} }, gags: { tvGreet() {} }, brunnenMegafon() {}, tvLabel: () => '', burst() {}, spezialChat: () => false, later: (_, fn) => fn(), chat: (l) => zeilen.push(l) });
+    g.tv = { t0: 0, said: 0, n: 2, place: places.indexOf(p), name: p.name, texte: T, zustand: 'an', rng: mulberry32(7919) };
+    g.tickBrunnenTV();
+    return zeilen;
+  };
+  let ruhetage = 0;
+  for (const p of places) {
+    const T = folgeTexte(p);
+    const fakt = T.fakt && (T.fakt.t ?? T.fakt);
+    const frei = TAGE.findIndex((d) => new RegExp(`\\b${d}s\\b`, 'i').test(fakt || ''));
+    if (frei < 0) continue;
+    ruhetage++;
+    for (let d = 20; d < 27; d++) {
+      const t = new Date(2026, 11, d, 18);
+      const da = jubel(p, T, t.getTime()).some((l) => l.includes(fakt));
+      ok(da === (t.getDay() !== frei), `${p.name}, ${TAGE[t.getDay()]}: „${fakt}“ ${da ? 'steht' : 'fehlt'} im Chat`);
+    }
+  }
+  ok(ruhetage >= 1, 'Kein Brunnen mit Ruhetag gefunden – sucht der Prüfstand noch?');
   // (eine Sprachdurchsage kommt das ganze Jahr: Sie wünscht kein Fest – über eines reden darf sie)
   for (const [ort, list] of Object.entries(ORT_DURCHSAGEN)) for (const d of list) ok(!/(?:froh|fröhlich)\w* (?:ostern|advent|weihnachten)[.!,]/i.test(d.text), `Durchsage aus ${ort} wünscht ein Fest: „${d.text}“`);
 }

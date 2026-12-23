@@ -123,14 +123,17 @@ export class StreamPart {
 
   /**
    * Trödeladam (TROEDEL): Steht der Wagen lange ohne Grund – keine Folge, kein Ladestopp, kein Halt am Brunnen, kein
-   * Funkloch – oder bleibt er lange unter dem Tempo des Navis (d.pace, nur solange ein Ziel zählt), ruft ihn der Chat so.
+   * Funkloch, kein Auto vor ihm – oder bleibt er lange unter dem Tempo des Navis (d.pace, nur solange ein Ziel zählt),
+   * ruft ihn der Chat so.
    */
   updateTroedel(dt, d) {
     const Tr = this.troedel;
     const scene = !!(this.tv || this.charging || this.automat || this.halt || this.navi.stopping || this.world.stopping() || this.funkloch > 0);
-    Tr.standT = !scene && this.player.kmh < 3 ? Tr.standT + dt : 0;
-    Tr.slowT = !scene && Number.isFinite(d.pace) && d.pace < TROEDEL.slowPace ? Tr.slowT + dt : 0;
-    // (rechts trödeln: nicht hinter einem Langsamen festgehangen – das ist Stau, dazu hat der Chat eigene Sätze)
+    // Hinter einem Langsamen festgehangen trödelt er nicht: Das ist Stau, dazu hat der Chat eigene Sätze (CHAT.stuck).
+    // (Code-Audit 11 R67-A10, 23.12.2026: Das galt nur für rechts. Stand auf der Autobahn ein Auto vor ihm, rief der
+    // Chat nach 14 Sekunden „Trödeladam parkt wie ein Profi“)
+    Tr.standT = !scene && !this.stuck && this.player.kmh < 3 ? Tr.standT + dt : 0;
+    Tr.slowT = !scene && Number.isFinite(d.pace) && d.pace < TROEDEL.slowPace ? Tr.slowT + (this.stuck ? 0 : dt) : 0;
     Tr.rechtsT = !scene && !this.offAutobahn && !this.stuck && this.fits(RECHTS_TROEDELT) ? Tr.rechtsT + dt : 0;
     if (Tr.standT > TROEDEL.stand) this.troedeln('steht');
     else if (Tr.rechtsT > TROEDEL.rechts) this.troedeln('rechts');

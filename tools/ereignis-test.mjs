@@ -83,6 +83,9 @@ const NENNT = {
 }
 
 // --- 3. andere Ereignisse -----------------------------------------------------------------------------------------
+// was nur ohne jeden Rempler und Kratzer stimmt, und was nur, wenn das Gebot ein anderes Ziel ablöste
+const HEIL = /wie neu|unfallfrei|\bheute\b|hält wort|wort gehalten/i;
+const ABGELOEST = /überboten|schon wieder|getauscht|umgeplant|woandershin|grätscht rein|ziel weg|gewöhnt man sich/i;
 // Je Topf: was das Ereignis nicht hergibt – oder nur unter einer Bedingung (nur: das Stichwort, das dann davor stehen muss)
 const ZU_VIEL = [
   // haarscharf überholt: niemand hat gebremst, Radler gibt es im Verkehr nicht, und eine Kreuzung ist da auch keine
@@ -103,9 +106,33 @@ const ZU_VIEL = [
   // klebt auf ihr
   { topf: 'stuck', re: /linke spur/i, nur: 'ab linkszu' },
   { topf: 'stuck', re: /linke spur freischalten/i },
+  { topf: 'restless', re: /linke spur freischalten/i, nur: 'ab linkszu' },
+  // sie ist frei, und er bleibt rechts: Um die Freigabe bittet da keiner mehr (Code-Audit 11 R67-A5, 23.12.2026)
+  { topf: 'leftLaneTease', re: /spendet|schaltet|freischalt/i },
+  // im Duell bieten zwei, und jedes Gebot legt mindestens zehn Euro drauf (R67-A6); geboten wird auch auf Inseln
+  { topf: 'bidDuel', re: /^bieterduell (um cents|im cent)/i },
+  { topf: 'bidDuelEnd', re: /^einer gegen alle/i },
+  { topf: 'zehnerChaos', re: /^keine inseln/i },
+  // eine volle Minute ohne Kratzer: Davor kann es gekracht haben (R67-A7)
+  { topf: 'clean', re: HEIL, nur: 'unfallfrei' },
+  // ein Gebot: Das erste einer Runde löst kein Ziel ab (R67-A9)
+  { topf: 'ortChanged', re: ABGELOEST, nur: 'umgestellt' },
+  // eine Sammelaktion endet mit dem Stream
+  { topf: 'sammel', re: /ziel darf auch über mehrere/i },
+  // am Brunnen vorbeigerollt ist Mini Adam, nicht der Chat
+  { topf: 'brunnenVorbei', re: /chat hat sich/i },
+  // der Stream endet auch am Vormittag
+  { topf: 'streamEnde', re: /\bpennen\b|gute nacht|\bschlafen\b/i, nur: 'spaet' },
+  // ohne Ziel kommt er nirgends an
+  { topf: 'schneller', re: /wollen ankommen|sind wir da/i, nur: 'ziel' },
+  // nach dem hundertsten Zucken zählt der Chat weiter
+  { topf: 'wiperCount', re: /\bbei 100\b/i },
+  // eine Runde ohne Rechnung: Davor kann es heute gekracht haben (R67-A7), und er steht vielleicht zum ersten Mal
+  { topf: 'heil', re: /\bheute\b|felgen sind heil/i, nur: 'unfallfrei' },
+  { topf: 'troedel.steht', re: /schon wieder/i },
 ];
 for (const { topf, re, nur } of ZU_VIEL) {
-  const l = CHAT[topf].filter((x) => re.test(x.replace(/^\[[^\]]*\] /, '')) && !(nur && new RegExp(`^\\[[^\\]]*\\b${nur}\\b`).test(x)));
+  const l = topf.split('.').reduce((o, k) => o[k], CHAT).filter((x) => re.test(x.replace(/^\[[^\]]*\] /, '')) && !(nur && new RegExp(`^\\[[^\\]]*\\b${nur}\\b`).test(x)));
   ok(!l.length, `${topf}: „${l[0]}“ behauptet mehr, als das Ereignis hergibt${nur ? ` (Stichwort [${nur}] fehlt)` : ''}`);
 }
 {
@@ -130,6 +157,56 @@ for (const { topf, re, nur } of ZU_VIEL) {
     }
   } finally {
     g.roadKind = kind;
+  }
+}
+{
+  // … und „Lack wie neu“ nur, solange der Wagen ganz heil ist: nicht mit Beule, nicht mit Kratzer, nicht mit Pflaster
+  const lobt = (g) => Array.from({ length: 200 }, () => g.chatLine(CHAT.clean)).filter((l) => HEIL.test(l)).length;
+  const neu = () => makeStream({ seed: 5, endless: true, driver: DRIVERS.mittel }).game;
+  const a = neu();
+  const b = neu();
+  const heil = lobt(a);
+  a.player.damage.hit('front');
+  const beule = lobt(a);
+  const punkte = a.player.repair(1);
+  const pflaster = lobt(a);
+  b.player.damage.scrape('left');
+  const kratzer = lobt(b);
+  ok(heil > 20 && punkte === 1 && !beule && !pflaster && !kratzer, `Lob auf den heilen Wagen (von 200 Zeilen): heil ${heil}, mit Beule ${beule}, mit Pflaster ${pflaster}, mit Kratzer ${kratzer}`);
+}
+{
+  // … und „Überboten!“ nur, wenn das Gebot ein anderes Ziel ablöst: im Stream, was in den Sekunden nach jedem Gebot kommt
+  const topf = new Set(CHAT.ortChanged.map((l) => l.replace(/^\[[^\]]*\] /, '')));
+  const n = { erste: 0, wechsel: 0, zeilen: 0 };
+  const falsch = [];
+  for (const seed of [21, 24]) {
+    const S = makeStream({ seed, endless: true, driver: DRIVERS.zuegig, live: true, charge: true });
+    const g = S.game;
+    const gebote = [];
+    const biete = g.changeNavi;
+    g.changeNavi = (siegen) => {
+      gebote.push({ t: g.t, vorher: g.navi.target });
+      biete.call(g, siegen);
+    };
+    S.step(1800);
+    for (const [k, b] of gebote.entries()) {
+      n[b.vorher ? 'wechsel' : 'erste']++;
+      if (b.vorher) continue;
+      for (const l of S.log.chat) {
+        if (l.bot || l.t < b.t || l.t > Math.min(b.t + 3.5, gebote[k + 1]?.t ?? Infinity) || !topf.has(l.text)) continue;
+        n.zeilen++;
+        if (ABGELOEST.test(l.text)) falsch.push(`Keim ${seed}, ${Math.round(l.t)} s: „${l.text}“`);
+      }
+    }
+  }
+  ok(!falsch.length, `das erste Gebot einer Runde löst kein Ziel ab, aber: ${falsch.join(' · ')}`);
+  ok(n.erste >= 4 && n.wechsel >= 10 && n.zeilen >= 4, `Gebote im Stream: ${n.erste} erste, ${n.wechsel} Wechsel, ${n.zeilen} Zeilen nach den ersten – prüft der Abschnitt noch?`);
+  // … und beide Lagen am Stichwort selbst
+  const g = makeStream({ seed: 5, endless: true, driver: DRIVERS.mittel }).game;
+  for (const da of [false, true]) {
+    g.navi.umgestellt = da;
+    const l = Array.from({ length: 200 }, () => g.chatLine(CHAT.ortChanged)).filter((x) => ABGELOEST.test(x));
+    ok(da ? l.length > 20 : !l.length, `${da ? 'Das Gebot löst ein Ziel ab' : 'Das erste Gebot einer Runde'}: ${l.length} von 200 Zeilen reden vom Wechsel`);
   }
 }
 

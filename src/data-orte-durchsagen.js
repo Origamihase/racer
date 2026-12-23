@@ -11,7 +11,8 @@
 // Stichwort muss der Satz in beiden Fällen stimmen: Er sagt nicht „hier“ und behauptet nichts über Wetter, Tempo oder
 // Uhrzeit, nichts über den Weg, den das Navi gerade fährt, und nicht, dass der Brunnen des Orts läuft, aus oder leer
 // ist (das würfelt jede Durchfahrt neu, game/zustand.js) – was damals so war, steht in der Vergangenheit („Ab Bruchsal
-// ging es damals nach Hause“). Er wünscht auch kein Fest, denn gefahren wird das ganze Jahr. Es sprechen Zuschauer, also
+// ging es damals nach Hause“). Nennt er eine Runde von „Ihr steuert mein Navi“ mit ihrer Zahl, sagt er „damals“ dazu:
+// Das Spiel zählt selbst Runden. Er wünscht auch kein Fest, denn gefahren wird das ganze Jahr. Es sprechen Zuschauer, also
 // grüßen sie und reden über Adam, nie als Adam.
 export const ORT_DURCHSAGEN = {
   Aachen: [
@@ -215,7 +216,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'kevin', text: 'Hero Fest in Bern! Wo sind die Superhelden? Ach, die stehen alle am Brunnen!' },
   ],
   Beverungen: [
-    { voice: 'kassandra', text: 'Zur Erinnerung: Beverungen war die Endstation von Runde fünf. Der Chat steuert weiter.' },
+    { voice: 'kassandra', text: 'Zur Erinnerung: Beverungen war damals die Endstation von Navi-Runde fünf. Der Chat steuert weiter.' },
     { voice: 'karla', text: 'Grüße nach Beverungen! Der Chat hat euch damals ausgesucht. Er steht bis heute dazu.' },
   ],
   'Béziers': [
@@ -640,7 +641,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'karla', text: 'Das Festival in Freising war erst am nächsten Tag. Adam war schon mal da.' },
   ],
   Friedrichsdorf: [
-    { voice: 'kassandra', text: 'Zwischenstand: Friedrichsdorf war das Ziel der dritten Runde. Aussteigen gilt nicht.' },
+    { voice: 'kassandra', text: 'Zur Erinnerung: Friedrichsdorf war damals das Ziel der dritten Navi-Runde. Aussteigen gilt nicht.' },
     { voice: 'karla', text: 'Grüße nach Friedrichsdorf! Neun Stunden Navi, nur um euch zu sehen.' },
   ],
   Friedrichshafen: [
@@ -664,7 +665,7 @@ export const ORT_DURCHSAGEN = {
   ],
   Fuldabrück: [
     { voice: 'karla', text: 'Vor dem Rathaus von Fuldabrück steht eine Gruppe am Brunnen. Die warten sicher auf BrunnenTV.' },
-    { voice: 'kassandra', text: 'Zwischenstand: Fuldabrück war das Ziel in Navi-Runde vier. Runde fünf darf es besser machen.' },
+    { voice: 'kassandra', text: 'Zwischenstand: Fuldabrück war damals Ziel von Navi-Runde vier. Runde fünf durfte es besser machen.' },
   ],
   Funchal: [
     { voice: 'kassandra', text: 'Der Wetterbericht: In Funchal fährt der Schlitten ohne Schnee. Der Winterdienst hat frei.' },

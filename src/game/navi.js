@@ -251,6 +251,7 @@ export class WorldNavi {
     this.missed = false; // am Brunnen des letzten Ziels vorbeigerollt, noch kein neues Gebot
     this.window = 0; // Sekunden, die das Bieterfenster nach einer Folge noch offen ist (Game.openWindow), sonst 0
     this.changes = 0;
+    this.umgestellt = false; // das letzte Gebot löste ein anderes Ziel ab (FACTS umgestellt)
     this.wende = false;
     this.visits = new Map(); // Ortsindex → Gewichtsfaktor aus den Durchfahrten dieses Streams
     this.been = new Set(); // Orte, an deren Brunnen der Wagen in diesem Stream stand, und der Startort
@@ -501,6 +502,7 @@ export class WorldNavi {
     this.bid = Math.round((this.bid + increment) * 100) / 100;
     this.cent = 0;
     this.changes++;
+    this.umgestellt = !!this.target;
     this.target = target;
     this.bidder = bidder;
     this.arrived = false;
