@@ -80,6 +80,15 @@ Nachbearbeitung, keine zusätzlichen Lichter.
   Rücken, Fels und Schnee; im Rückspiegel bleiben die Flächen. Hohe Berge werden zum Höchstmaß hin gestaucht, nicht
   abgeschnitten, und haben Spitzen und Scharten. Der Dunst liegt unten. Nachts brennt in Dörfern und Höfen Licht.
   `huegel-test` prüft das.
+- Die Berge und Burghügel hinter den Orten (`src/world/kit/berge.js`) sind Netze mit Graten und Rinnen. `gelaende` trennt
+  Wiese, Wald, Fels und Schnee mit einer glatten Linie, Fels zeigt Kanten, alles andere ist weich. Der Wald besteht aus
+  Bäumen (`bewalde`): Ihre Größe folgt dem Abstand, die Kronen berühren sich. Man sieht einen Berg fast immer in der
+  Fernform (die Nahform beginnt 260 m vor ihm), deshalb hat sie dasselbe Gelände und dieselben Bäume, zusammen höchstens
+  16.000 Dreiecke. Gebaut wird in Schritten (`yield`), denn ein Berg kostet beim ersten Mal mehr als ein Bild. `berge-test`
+  prüft das.
+- Ein Wahrzeichen in zweiter Reihe braucht freie Sicht: In der Lücke der Häuserzeile und in dem Blickfeld dahinter steht
+  nichts Hohes, auch kein Hinterhaus und kein Glasturm (`imBlick` in `src/world/kit/layout.js`). Liegt sein Hauptstück
+  nicht in der Mitte seiner Tiefe, sagt `mitte`, wie weit hinten es steht. `wahrzeichenblick-test` prüft das.
 - `diorama-test` prüft Kachelränder, Wolkenkanäle, Atlasbelegung und Bildratenanzeige. F8 zählt
   gezeichnete Hauptbilder in Intervallen von mindestens einer Sekunde. Kartenansicht und Tabwechsel
   starten das Messintervall neu. Die Anzeige liest die Pixelmaße aus dem Renderziel der Welt.
@@ -130,7 +139,9 @@ Eigene Materialien behalten: der Tesla (`src/models/teslaStoff.js`), der Plüsch
 (P9, 13.12., vom Besitzer ohne Änderung geschlossen).
 
 Der Tesla (Umbau vom 23.12.2026) ist ein schwarzes Model 3 mit schwarzen statt verchromten Leisten, ohne Markenzeichen.
-Schwarz heißt: Der Lack zeigt, was ringsum steht (Himmel, eine Reihe aus Bäumen und Häusern, den Boden), nicht nur Himmel.
+Schwarz heißt: Der Lack zeigt, was ringsum steht (Himmel, eine Reihe aus Bäumen und Häusern, den Boden, nachts die Laternen,
+unter einem Dach das Dach mit seinen Leuchten), nicht nur Himmel. Ein neues Dach über der Straße kommt deshalb in
+`src/world/dach.js`: Dann regnet es darunter nicht, die Sonne scheint dort nicht auf den Wagen, und im Lack steht es auch.
 Alles Unlackierte teilt sich ein Netz und ein Material (Farbe, Rauheit und Metall je Ecke), alle Leuchten ein zweites. Ein
 neues Teil kommt dort dazu, nicht als eigenes Netz.
 

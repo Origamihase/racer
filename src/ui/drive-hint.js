@@ -25,10 +25,10 @@ export function hintRows(device, ds) {
     ];
   }
   if (device === 'touch') {
-    const pedal = ds.cruise ? 'Rechts: Bremse und Strom + · der Tempomat hält ab 30 km/h, was du mit Strom erreichst; Bremsen schaltet ihn aus' : 'Rechts: Bremse und Strom';
+    const pedal = ds.cruise ? 'Rechts Strom + und Bremse. Ab 30 km/h hält der Tempomat dein Tempo, bis du bremst.' : 'Rechts Strom und Bremse';
     if (ds.touchMode === 'tasten') return [[['◀', '▶'], 'Links: lenken', lenk], [[], pedal]];
     return [
-      [[], '👍 Links aufsetzen und zur Seite ziehen: lenken', 'kurz wischen: Spur wechseln'],
+      [[], 'Zum Lenken im linken Feld ziehen', 'Kurz wischen wechselt die Spur'],
       [[], pedal],
     ];
   }

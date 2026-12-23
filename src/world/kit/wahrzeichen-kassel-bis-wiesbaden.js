@@ -3,15 +3,16 @@
 // Aus landmarks.js gelöst; dieselben Regeln wie dort (Kopf von landmarks.js), angemeldet mit landmark()
 // (wahrzeichen-liste.js) in der Reihenfolge, in der landmarks.js die Teile lädt.
 import { CITY, mix } from './citycore.js';
+import { bewalde, gelaende, linien, rausch, reben, verkleinert } from './berge.js';
 import { arch } from './town.js';
-import { TAU, chamfer, ngon, halfDisc, grow, loft, prism, spire, gridLines, terrain, mottle } from './wahrzeichen-formen.js';
+import { TAU, chamfer, ngon, halfDisc, grow, loft, prism, spire } from './wahrzeichen-formen.js';
 import { landmark } from './wahrzeichen-liste.js';
 import { OCT, flatArch } from './wahrzeichen-berlin-bis-hannover.js';
 
 // =============================================================================================================
 // Kassel: Herkules auf dem Oktogon mit Pyramide, die Kaskaden den Berg hinab (Bergpark Wilhelmshöhe)
 // =============================================================================================================
-const HERK = { tuff: 0x9e9584, tuffDark: 0x7f776a, copper: 0x7fae96, lawn: 0x8fbf6a, forest: 0x4f7f4a, forest2: 0x5f8f50, cascade: 0xb4ab98, water: 0x8cc8e0, foam: 0xf2f6f8 };
+const HERK = { tuff: 0x9e9584, tuffDark: 0x7f776a, copper: 0x7fae96, lawn: 0x8fbf6a, forest: 0x47763f, cascade: 0xb4ab98, water: 0x8cc8e0, foam: 0xf2f6f8 };
 
 /** Spielzeugfigur nach Art des Farnesischen Herkules: steht, stützt sich links auf die Keule (h = Gesamthöhe). */
 function heraclesFigure(b, x, y, z, h, col) {
@@ -33,23 +34,25 @@ function heraclesFigure(b, x, y, z, h, col) {
   });
 }
 
-landmark('herkules', { places: ['Kassel'], slot: 'skyline', far: true, title: 'Herkules' }, (b) => {
+landmark('herkules', { places: ['Kassel'], slot: 'skyline', far: true, title: 'Herkules' }, function* (b) {
   const { F, G, W } = b;
   const near = !b.lod;
   const K = HERK;
+  // Berg: steigt von vorn (Neptunbecken) 200 m nach hinten um 60 m, oben das Plateau, dahinter und seitlich fällt er
+  // sanft ab; Mischwald, Rasenschneise entlang der Kaskaden
+  const top = 60;
+  const ss = (a, b2, v) => {
+    const t = Math.min(1, Math.max(0, (v - a) / (b2 - a)));
+    return t * t * (3 - 2 * t);
+  };
+  const hf = (x, z) => 0.05 + top * (0.15 * ss(15, 215, -z) + 0.85 * ss(15, 215, -z) ** 1.3) * (1 - ss(305, 345, -z)) * (1 - ss(70, 125, Math.abs(x)));
+  const cf = (x, z) => (Math.abs(x) < 14 && -z < 222 ? K.lawn : K.forest);
+  const netz = yield* verkleinert(b, 0.55, gelaende(b, linien([-125, -14, 14], [-14, 14, 7], [14, 125, 14]), linien([0, -222, 14], [-222, -345, 20]), hf, cf, (x, z) => 0.95 + 0.14 * rausch(x / 30, z / 30)));
+  yield;
+  // (um das Bauwerk bleibt Platz, und niedriger Wald davor lässt die Arkaden frei)
+  yield* verkleinert(b, 0.55, bewalde(b, netz, [-122, 122, -308, -1], 11.5, K.forest, { platz: (x, z) => Math.abs(x) < 20 || Math.hypot(x, z + 262) < 58 }));
+  yield;
   b.xf([0, 0, 0], [0, 0, 0], 0.55, () => {
-    // Berg: steigt von vorn (Neptunbecken) 200 m nach hinten um 60 m, oben das Plateau, dahinter und seitlich fällt er
-    // sanft ab; Wald mit weichen Flecken, Rasenschneise entlang der Kaskaden
-    const top = 60;
-    const ss = (a, b2, v) => {
-      const t = Math.min(1, Math.max(0, (v - a) / (b2 - a)));
-      return t * t * (3 - 2 * t);
-    };
-    const hf = (x, z) => 0.05 + top * (0.15 * ss(15, 215, -z) + 0.85 * ss(15, 215, -z) ** 1.3) * (1 - ss(305, 345, -z)) * (1 - ss(70, 125, Math.abs(x)));
-    const cf = (x, z) => (Math.abs(x) < 14 && -z < 222 ? K.lawn : K.forest);
-    const xs = gridLines(-125, 125, near ? 20 : 10, [-14, 14, -8, 8]);
-    const zs = gridLines(0, -345, near ? 30 : 15, [-222]);
-    terrain(b, xs, zs, hf, cf, mottle);
     // Kaskaden: Becken um Becken den Hang hinauf, das Wasser fällt über jede Stufe; unten das Neptunbecken
     const steps = near ? 22 : 11;
     let prev = 0.35;
@@ -522,25 +525,26 @@ landmark('erfurterDomberg', { places: ['Erfurt'], slot: 'skyline', title: 'Dom u
 // =============================================================================================================
 // Würzburg: Festung Marienberg über dem Main, Weinberge am Hang
 // =============================================================================================================
-const WUE = { wall: 0xeee2c8, stone: 0xc9bb9e, roof: 0xb4553b, vine: 0x6f9a48, vine2: 0x8a7a4e, forest: 0x5a874c, copper: 0x7da48e, pane: 0x4f5866 };
+const WUE = { wall: 0xeee2c8, stone: 0xc9bb9e, roof: 0xb4553b, vine: 0x7aa54c, soil: 0x9a9560, forest: 0x47763f, copper: 0x7da48e, pane: 0x4f5866 };
 
-landmark('festungMarienberg', { places: ['Würzburg'], slot: 'skyline', far: true, title: 'Festung Marienberg' }, (b) => {
+landmark('festungMarienberg', { places: ['Würzburg'], slot: 'skyline', far: true, title: 'Festung Marienberg' }, function* (b) {
   const { F, G } = b;
   const near = !b.lod;
   const C = WUE;
+  // Berg mit Weinbergen (Zeilen quer zum Hang), Wald an den Seiten und hinter der Festung, wo er wieder abfällt
+  const top = 62;
+  const ss = (a, b2, v) => {
+    const t = Math.min(1, Math.max(0, (v - a) / (b2 - a)));
+    return t * t * (3 - 2 * t);
+  };
+  const hf = (x, z) => 0.05 + top * ss(6, 126, -z) * (1 - ss(232, 290, -z)) * (1 - ss(95, 150, Math.abs(x)));
+  const cf = (x, z) => (Math.abs(x) > 80 + 8 * Math.sin(z / 17) || -z > 124 ? C.forest : C.soil);
+  const netz = yield* verkleinert(b, 0.62, gelaende(b, linien([-150, -88, 12], [-88, 88, 16], [88, 150, 12]), linien([0, -126, 10.5], [-126, -290, 16]), hf, cf, (x, z) => 0.95 + 0.14 * rausch(x / 26, z / 26)));
+  yield;
+  yield* verkleinert(b, 0.62, bewalde(b, netz, [-147, 147, -258, -1], 11, C.forest, { platz: (x, z) => Math.abs(x) < 74 && z < -112 && z > -238 }));
+  yield;
   b.xf([0, 0, 0], [0, 0, 0], 0.62, () => {
-    // Berg mit Weinbergen (Streifen quer zum Hang), Wald an den Seiten und hinter der Festung, wo er wieder abfällt
-    const top = 62;
-    const ss = (a, b2, v) => {
-      const t = Math.min(1, Math.max(0, (v - a) / (b2 - a)));
-      return t * t * (3 - 2 * t);
-    };
-    const hf = (x, z) => 0.05 + top * ss(6, 126, -z) * (1 - ss(232, 290, -z)) * (1 - ss(95, 150, Math.abs(x)));
-    const sw = near ? 6 : 12.6;
-    const cf = (x, z) => (Math.abs(x) > 88 || -z > 126 ? C.forest : Math.floor(-z / sw) % 2 ? C.vine : C.vine2);
-    const xs = gridLines(-150, 150, near ? 20 : 10, [-88, 88]);
-    const zs = [...gridLines(0, -126, Math.round(126 / sw)), ...gridLines(-126, -290, near ? 12 : 6)].filter((v, i, a) => a.indexOf(v) === i);
-    terrain(b, xs, zs, hf, cf, (x, z) => (Math.abs(x) > 88 || -z > 126 ? mottle(x, z) : 1));
+    reben(b, netz, -72, 72, -12, -112, near ? 6.2 : 9.3, C.vine);
     const y0 = top - 0.5;
     const zc = -175;
     // Äußerer Ring: Bastionen und Mauern
@@ -572,7 +576,7 @@ landmark('festungMarienberg', { places: ['Würzburg'], slot: 'skyline', far: tru
 // =============================================================================================================
 // Heidelberg: Schlossruine aus rotem Sandstein am Waldhang über der Altstadt
 // =============================================================================================================
-const HDB = { red: 0xb9644e, redDark: 0x94503f, redLight: 0xcd7c62, roof: 0x55545a, forest: 0x557f48, forest2: 0x648d50, lawn: 0x8ab565, hole: 0x5a3a33, pane: 0x4c5462 };
+const HDB = { red: 0xb9644e, redDark: 0x94503f, redLight: 0xcd7c62, roof: 0x55545a, forest: 0x47763f, lawn: 0x8ab565, hole: 0x5a3a33, pane: 0x4c5462 };
 
 /** Turmruine: runder Turm ohne Dach (Mauerring mit Innenseite) von y bis y + h, Radius r, Wand t. */
 function ruinTower(b, x, y, z, r, h, t, col, a0 = 0, a1 = TAU) {
@@ -591,23 +595,25 @@ function ruinTower(b, x, y, z, r, h, t, col, a0 = 0, a1 = TAU) {
   }
 }
 
-landmark('heidelbergerSchloss', { places: ['Heidelberg'], slot: 'skyline', far: true, title: 'Schloss' }, (b) => {
+landmark('heidelbergerSchloss', { places: ['Heidelberg'], slot: 'skyline', far: true, title: 'Schloss' }, function* (b) {
   const { F, G } = b;
   const near = !b.lod;
   const C = HDB;
+  // Waldhang (Königstuhl): steigt zur Schlossterrasse (44 m), hinter dem Schloss weiter zum Kamm und fällt dahinter ab
+  const ss = (a, b2, v) => {
+    const t = Math.min(1, Math.max(0, (v - a) / (b2 - a)));
+    return t * t * (3 - 2 * t);
+  };
+  const seite = (von, x) => 1 - ss(von, 160, Math.abs(x));
+  // eben auf 44 m zwischen 40 und 132 m Tiefe (die Terrasse), dahinter weiter hinauf zur runden Kuppe bei 108 m
+  const hf = (x, z) => 0.05 + (44 * ss(4, 40, -z) * seite(110, x) + 64 * ss(128, 236, -z) * seite(8, x) * (0.9 + 0.2 * rausch(x / 45, z / 45))) * (1 - ss(262, 320, -z));
+  const cf = (x, z) => (Math.abs(x) < 88 && -z > 38 && -z < 132 ? C.lawn : C.forest);
+  const netz = yield* verkleinert(b, 0.62, gelaende(b, linien([-160, -88, 12], [-88, 88, 22], [88, 160, 12]), linien([0, -38, 7.6], [-38, -132, 24], [-132, -262, 13], [-262, -320, 20]), hf, cf, (x, z) => 0.95 + 0.14 * rausch(x / 26, z / 26)));
+  yield;
+  // (am oberen Rand der Böschung bleiben die Kronen weg, sonst stünden sie vor den Fassaden)
+  yield* verkleinert(b, 0.62, bewalde(b, netz, [-158, 158, -270, -1], 11.5, C.forest, { platz: (x, z) => (Math.abs(x) < 94 && z < -28 && z > -140) }));
+  yield;
   b.xf([0, 0, 0], [0, 0, 0], 0.62, () => {
-    // Waldhang (Königstuhl): steigt zur Schlossterrasse (44 m), hinter dem Schloss weiter zum Kamm und fällt dahinter ab
-    const ss = (a, b2, v) => {
-      const t = Math.min(1, Math.max(0, (v - a) / (b2 - a)));
-      return t * t * (3 - 2 * t);
-    };
-    const side = (x) => 1 - ss(110, 160, Math.abs(x));
-    // eben auf 44 m zwischen 40 und 132 m Tiefe (die Terrasse), dahinter weiter hinauf zum Kamm bei 108 m
-    const hf = (x, z) => 0.05 + (44 * ss(4, 40, -z) + 64 * ss(132, 230, -z)) * (1 - ss(262, 320, -z)) * side(x);
-    const cf = (x, z, y) => (Math.abs(x) < 88 && -z > 38 && -z < 132 ? C.lawn : C.forest);
-    const xs = gridLines(-160, 160, near ? 22 : 11, [-88, 88]);
-    const zs = gridLines(0, -320, near ? 26 : 13, [-38, -132]);
-    terrain(b, xs, zs, hf, cf, (x, z) => (Math.abs(x) < 88 && -z > 38 && -z < 132 ? 1 : mottle(x, z)));
     const y0 = 44;
     // Mauer der Terrasse
     F.box(0, y0 - 18, -44, 150, 18, 2.4, C.redDark, { g: [0.8, 1] });
@@ -641,7 +647,7 @@ landmark('heidelbergerSchloss', { places: ['Heidelberg'], slot: 'skyline', far: 
       F.extrude([[-9, y0], [9, y0], [9, y0 + 17], [-9, y0 + 17]], -1.2, 0, C.red, { holes, g: [0.86, 1.04] });
     });
   });
-  return { w: 198, d: 198, h: 66 };
+  return { w: 198, d: 198, h: 78, mitte: 40 };
 });
 
 // =============================================================================================================

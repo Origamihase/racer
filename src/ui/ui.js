@@ -8,7 +8,7 @@ import { DamageBadge, CruiseBadge } from './drive-hud.js';
 import { emojisJetzt } from './emoji.js';
 import { drawTurnIcon } from '../map/symbols.js';
 import { fmtOdo, fmtKm } from '../map/navroute.js';
-import { NARROW_MID, infoWidth, overlap, cockpitParts, portraitNarrow, droneHud, freeView, facecamWidth, FC_MIN_W, chatWidth, chatBottom, radFlaechen, radPlatz, wertungPlatz } from './sicht.js';
+import { NARROW_MID, infoWidth, overlap, cockpitParts, portraitNarrow, droneHud, freeView, touchTop, facecamWidth, FC_MIN_W, chatWidth, chatBottom, radFlaechen, radPlatz, wertungPlatz } from './sicht.js';
 import { DroneHud } from './drone-hud.js';
 import { Gluecksrad } from './gluecksrad.js';
 import { schoennbrunBadge } from './schoennbrun.js';
@@ -393,6 +393,8 @@ export class UI {
       const unter = oben && this.hud.classList.contains('hud-narrow');
       stufen(hint, () => {
         if (!hint.offsetHeight) return false;
+        // Auf dem Handy quer stehen die kleinen Knöpfe unter der Karte, auch wenn die Navi-Zeile darunter passt.
+        if (COARSE.matches && W > H && hint.offsetTop + hint.offsetHeight > H - touchTop(W, H)) return true;
         if (unter) return hint.offsetTop + hint.offsetHeight + 10 + this.naviEl.offsetHeight + 4 > frei().top;
         if (oben) return false;
         const info = this.infoEl.getBoundingClientRect();

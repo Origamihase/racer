@@ -3,13 +3,15 @@
 // Aus abroad.js gelöst; dieselben Regeln wie dort. abroad.js ruft die Teile der Reihe nach auf und reicht die Werkzeuge
 // von landmarks.js (T) und die Helfer der Teile davor herein.
 import { PAL, CITY, mix, textPanel, fitFont } from './citycore.js';
+import { ALP, bewalde, gelaende, linien, rausch } from './berge.js';
 import { arch } from './town.js';
 import { ballTree } from './parts.js';
+import { frei } from './stil.js';
 import { TAU, ss, around } from './wahrzeichen-formen.js';
 
 /** Meldet die Stücke dieses Teils an (T: Werkzeuge und Helfer), gibt die Helfer zurück, die spätere Teile brauchen. */
 export function registerNordenOsten(T) {
-  const { landmark, loft, spire, chamfer, ngon, terrain, gridLines, mottle, dial, gothicSpire, pinnacle, lancet, palm, houseRow, waterFront, darkArch } = T;
+  const { landmark, loft, spire, chamfer, ngon, dial, gothicSpire, pinnacle, lancet, palm, houseRow, waterFront, darkArch } = T;
   // Kopenhagen: bunte Hafenhäuser am Kanal mit alten Holzschiffen
   // ===========================================================================================================
   const NYH = { water: 0x6fa9c2, bed: 0x4f8aa8, quay: 0xc2b8a8, wood: 0x9a7350, deck: 0xc49a6c, mast: 0xb08a5c, sail: 0xf2ece0, trim: 0xf4efe4, hulls: [0x3f6fa8, 0xb5443a, 0x3f7a5a, 0x4c5058] };
@@ -454,14 +456,19 @@ export function registerNordenOsten(T) {
     return { w: 70, d: 40, h: 65 };
   });
 
-  const PRG = { wall: 0xf1ead8, wallDark: 0xdcd2bc, roofG: 0x6fa58c, roofR: 0xb5503c, stone: 0x9e978c, stoneDark: 0x857e74, spire: 0x5f6a66, forest: 0x5e8f4e, forest2: 0x6f9f58, gold: 0xe6c25a, pane: 0x5a6068, dark: 0x4f4a46 };
-  landmark('pragerBurg', { places: ['Prag'], slot: 'skyline', far: true, title: 'Burg über der Moldau' }, (b) => {
+  const PRG = { wall: 0xf1ead8, wallDark: 0xdcd2bc, roofG: 0x6fa58c, roofR: 0xb5503c, stone: 0x9e978c, stoneDark: 0x857e74, spire: 0x5f6a66, forest: 0x47763f, lawn: 0x8fbf63, gold: 0xe6c25a, pane: 0x5a6068, dark: 0x4f4a46 };
+  landmark('pragerBurg', { places: ['Prag'], slot: 'skyline', far: true, title: 'Burg über der Moldau' }, function* (b) {
     const { F, G } = b;
     const near = !b.lod;
     const C = PRG;
     // Burgberg mit Wald, oben die lange Schlossfront, dahinter der Dom mit Hauptturm und zwei Westspitzen
-    const hf = (x, z) => 0.05 + 32 * ss(-12, -56, z) * (1 - ss(95, 125, Math.abs(x)));
-    terrain(b, gridLines(-125, 125, near ? 26 : 12), gridLines(0, -130, near ? 14 : 7, [-56]), hf, (x, z, y) => (y > 31 ? C.wallDark : Math.sin(x * 0.11 + z * 0.07) > 0 ? C.forest : C.forest2), mottle);
+    const hf = (x, z) => 0.05 + 32 * ss(-12, -56, z) * (1 - ss(95, 125, Math.abs(x))) * (1 + 0.12 * (rausch(x / 17, z / 17) - 0.5) * ss(-14, -30, z) * (1 - ss(-46, -56, z)));
+    const cf = (x, z, y) => (y > 31 && z < -50 ? C.wallDark : y > 1.5 + 3 * rausch(x / 20, z / 20) ? C.forest : C.lawn);
+    const netz = yield* gelaende(b, linien([-125, -95, 7.5], [-95, 95, 10], [95, 125, 7.5]), linien([0, -12, 12], [-12, -56, 6.3], [-56, -130, 18]), hf, cf, (x, z) => 0.95 + 0.14 * rausch(x / 18, z / 18 + 4));
+    yield;
+    // (direkt unter der Mauer steht nichts, sonst verdeckte es die unteren Fenster)
+    yield* bewalde(b, netz, [-124, 124, -129, -4], 6.4, C.forest, { platz: (x, z) => z < -47 && Math.abs(x) < 94 });
+    yield;
     const y0 = 32;
     const front = (x0, x1, h, rc) => {
       const w = x1 - x0;
@@ -551,25 +558,39 @@ export function registerNordenOsten(T) {
   // ===========================================================================================================
   // Amman/Petra (Säulen auf dem Burgberg), Jerewan und Teneriffa (Vulkane), Kapstadt (Tafelberg)
   // ===========================================================================================================
-  const AMM = { lime: 0xe8dcc0, limeDark: 0xcfc0a0, rock: 0xd6b88e, rock2: 0xc9a77a, olive: 0x8c9a5a, dome: 0xd9cdb6, white: 0xf3efe6, pane: 0x6a6258, tank: 0xe6e8ea };
-  landmark('zitadelle', { places: ['Amman'], slot: 'skyline', far: true, title: 'Säulen auf dem Burgberg' }, (b) => {
+  const AMM = { lime: 0xe8dcc0, limeDark: 0xcfc0a0, rock: 0xd6b88e, rock2: 0xbf9c70, scrub: 0xa0a566, olive: 0x8c9a5a, dome: 0xd9cdb6, white: 0xf3efe6, pane: 0x6a6258, tank: 0xe6e8ea };
+  landmark('zitadelle', { places: ['Amman'], slot: 'skyline', far: true, title: 'Säulen auf dem Burgberg' }, function* (b) {
     const { F, G } = b;
     const near = !b.lod;
     const C = AMM;
-    const hf = (x, z) => 0.05 + 28 * ss(-14, -58, z) * (1 - ss(48, 100, Math.abs(x))) * (1 - 0.25 * ss(-118, -140, z));
-    terrain(b, gridLines(-110, 110, near ? 26 : 12), gridLines(0, -140, near ? 16 : 8, [-58]), hf, (x, z, y) => (Math.sin(x * 0.09 + z * 0.13) > 0.4 && y < 26 ? C.rock2 : C.rock), mottle);
+    // Kalksteinhügel mit Stufen und Büschen; oben eben für den Tempel
+    const hf = (x, z) => 0.05 + 28 * ss(-14, -58, z) * (1 - ss(48, 100, Math.abs(x) + 9 * (rausch(z / 22, 4) - 0.5) * ss(-10, -30, z))) * (1 - 0.25 * ss(-118, -140, z));
+    const cf = (x, z, y, steil) => {
+      const n = rausch(x / 21 + 2, z / 15) * 0.7 + rausch(x / 8, z / 8 + 5) * 0.3;
+      if (y > 26.5) return C.rock;
+      return steil > 0.5 && Math.sin(y * 1.15 + 5 * n) > 0.45 ? C.rock2 : n > 0.5 ? C.scrub : C.rock;
+    };
+    const netz = yield* gelaende(b, linien([-110, 110, 7.6]), linien([0, -58, 5.8], [-58, -140, 13.7]), hf, cf, (x, z) => 0.95 + 0.12 * rausch(x / 15, z / 15 + 4), { kantig: new Set([C.rock2]) });
+    yield;
     // weiße Würfelhäuser am Hang (mit Wassertanks auf dem Dach)
-    for (let i = 0; i < (near ? 46 : 22); i++) {
+    const lots = [];
+    for (let i = 0; i < 46; i++) {
       const x = -96 + ((i * 53) % 192);
       const z = -6 - ((i * 29) % 46);
       if (Math.abs(x) < 34 && z < -30) continue;
       const w = 5 + (i % 3);
       const h = 4 + (i % 4) * 1.4;
-      const y = Math.min(hf(x - w / 2, z - w / 2), hf(x + w / 2, z + w / 2), hf(x, z)) - 0.3;
+      const y = Math.min(netz.hoehe(x - w / 2, z - w / 2), netz.hoehe(x + w / 2, z + w / 2), netz.hoehe(x, z)) - 0.3;
+      lots.push([x, z, w]);
       F.box(x, y, z, w, h + 0.3, w, i % 4 ? C.white : C.lime, { g: [0.86, 1.04], skip: 'b' });
-      b.at(x, 0, z + w / 2, 0, () => G.rect(0, y + h * 0.45, 0.03, 1.0, 1.2, C.pane));
+      // Fenster vorn und links: Von dort kommt man
+      for (const ry of [0, -Math.PI / 2]) b.at(ry ? x - w / 2 : x, 0, ry ? z : z + w / 2, ry, () => {
+        for (const s of [-1, 1]) G.rect(s * w * 0.22, y + h * 0.5, 0.03, 0.9, 1.3, C.pane, { licht: b.brennt(x + s, z + ry) });
+      });
       if (near && i % 3 === 0) F.cyl(x + 1, y + h + 0.3, z - 1, 0.5, 0.5, 0.9, C.tank, { seg: 6 });
     }
+    yield;
+    yield* bewalde(b, netz, [-106, 106, -112, -0.5], 5.2, C.scrub, { nadel: 0, platz: (x, z) => z < -50 || lots.some(([a, c, w]) => Math.abs(a - x) < w / 2 + 3.4 && Math.abs(c - z) < w / 2 + 3.4) });
     // Tempelpodium mit drei hohen Säulen und Gebälk, zwei Stümpfe, liegende Trommeln
     const y0 = 28;
     F.box(0, y0 - 0.5, -76, 30, 2.1, 26, C.limeDark, { g: [0.9, 1.04], skip: 'b' });
@@ -586,47 +607,59 @@ export function registerNordenOsten(T) {
     F.box(-34, y0, -96, 12, 9, 12, C.lime, { g: [0.88, 1.04], skip: 'b' });
     F.ball(-34, y0 + 9, -96, 5.8, C.dome, { ws: near ? 14 : 8, hs: near ? 7 : 4, lat: [0, Math.PI / 2] });
     b.at(-34, 0, -90, 0, () => darkArch(b, 0, y0, 3, 5, C.pane));
-    if (near) for (const [x, z] of [[20, -88], [26, -96], [-20, -64], [-46, -84]]) ballTree(b, x, hf(x, z), z, 2.0, 5.2, C.olive);
+    if (near) for (const [x, z] of [[20, -88], [26, -96], [-20, -64], [-46, -84]]) ballTree(b, x, netz.hoehe(x, z), z, 2.0, 5.2, C.olive);
     return { w: 220, d: 140, h: 48 };
   });
 
-  /** Gelände mit Vulkankegeln: peaks = [[x, z, Höhe, Radius], …]; cf färbt nach Höhe; o.town: Häuserzeile vorn. */
-  function volcanoes(b, peaks, cf, w, d) {
+  /**
+   * Vulkankegel: peaks = [[x, z, Höhe, Radius], …]. Rinnen laufen vom Gipfel herab und werden nach unten breiter.
+   * cf(x, z, y, steil, n, rinne) färbt, n = Flecken um 0, rinne = 1 am Grund einer Rinne; kantig = Farben des Gesteins.
+   */
+  function* volcanoes(b, peaks, cf, w, d, kantig) {
+    const rinne = (x, z, px, pz) => 1 - Math.abs(Math.sin(4.5 * Math.atan2((z - pz) * 1.1, x - px) + 2.4 * rausch(x / 48 + 3, z / 48)));
     const hf = (x, z) => {
-      let y = 0.05;
+      let y = 0;
       for (const [px, pz, h, r] of peaks) {
         const t = Math.hypot(x - px, (z - pz) * 1.1) / r;
-        if (t < 1) y = Math.max(y, h * (1 - t) ** 1.25 * (1 + 0.04 * Math.sin(x * 0.2 + z * 0.13)));
+        if (t < 1) y = Math.max(y, h * (1 - t) ** 1.25 * (1 - 0.2 * rinne(x, z, px, pz) * ss(0.02, 0.4, t)));
       }
-      return y * (1 - ss(w / 2 - 40, w / 2, Math.abs(x)));
+      return 0.05 + y * (1 - ss(w / 2 - 40, w / 2, Math.abs(x)));
     };
-    // die Gipfel liegen auf Gitterlinien: nah und fern treffen die Spitze genau (sonst wäre der ferne Gipfel bis 10 m niedriger)
-    terrain(b, gridLines(-w / 2, w / 2, b.lod ? 16 : 36, peaks.map((p) => p[0])), gridLines(-30, -d, b.lod ? 12 : 26, peaks.map((p) => p[1])), hf, cf, mottle);
-    return hf;
+    const farbe = (x, z, y, steil) => cf(x, z, y, steil, rausch(x / 30, z / 30) * 0.6 + rausch(x / 12 + 3, z / 12) * 0.4 - 0.5, rinne(x, z, peaks[0][0], peaks[0][1]));
+    // (die Gipfel liegen auf Gitterlinien, sonst träfe das Netz die Spitze nicht)
+    const [px, pz] = peaks[0];
+    const netz = yield* gelaende(b, linien([-w / 2, px, 9.5], [px, w / 2, 9.5]), linien([-30, pz, 9.5], [pz, -d, 20]), hf, farbe, (x, z, y) => (0.95 + 0.13 * rausch(x / 24, z / 24 + 4)) * (1 + 0.16 * ss(86, 112, y)), { kantig: new Set(kantig) });
+    yield;
+    return netz;
   }
-  const VUL = { steppe: 0xb9b07a, steppe2: 0xa8a46a, rock: 0x8f8579, rock2: 0x7d746a, snow: 0xf3f6f8, tuff: 0xe3a58f, tuff2: 0xd99a85, tuff3: 0xeab8a0, lava: 0x9a6a50, ash: 0xb08a6a, pine: 0x5f8a50, white: 0xf6f2ea, lawn: 0x9cc46c, ground: 0xd8ccb2 };
-  landmark('ararat', { places: ['Jerewan'], slot: 'skyline', far: true, title: 'Doppelgipfel' }, (b) => {
+  const VUL = { steppe: 0xb9b07a, steppe2: 0x9fa463, rock: 0x978b80, rock2: 0x7d7470, snow: ALP.schnee, tuff: 0xe3a58f, tuff2: 0xd99a85, tuff3: 0xeab8a0, lava: 0x9a6a50, ash: 0xb08a6a, pine: 0x5f8a50, white: 0xf6f2ea, lawn: 0x9cc46c, ground: 0xd8ccb2 };
+  landmark('ararat', { places: ['Jerewan'], slot: 'skyline', far: true, title: 'Doppelgipfel' }, function* (b) {
     const { F } = b;
     const near = !b.lod;
     const C = VUL;
     F.box(0, 0, -15, 360, 0.08, 30, C.ground, { skip: 'b' });
-    volcanoes(b, [[-30, -250, 150, 175], [115, -225, 92, 95]], (x, z, y) => {
-      const v = y + 6 * Math.sin(x * 0.09 + z * 0.05);
-      return v > 100 ? C.snow : v > 58 ? (Math.sin(x * 0.05) > 0 ? C.rock : C.rock2) : Math.sin(x * 0.07 + z * 0.04) > 0 ? C.steppe : C.steppe2;
-    }, 360, 330);
+    // (von Jerewan aus steht der Kleine Ararat links vom Großen: Er liegt südöstlich von ihm, und man schaut nach Süden)
+    yield* volcanoes(b, [[34, -250, 146, 180], [-108, -225, 92, 95]], (x, z, y, steil, n) => {
+      if (y > 92 + 56 * n) return C.snow;
+      if (y > 50 + 60 * n || steil > 1.35) return Math.sin((y + 0.2 * x + 12 * n) / 6) > 0.25 ? C.rock2 : C.rock;
+      return n > 0.05 ? C.steppe2 : C.steppe;
+    }, 360, 330, [C.rock, C.rock2]);
     // Stadt aus rosa Tuffstein vorn
     houseRow(b, -63, -12, [[8, 10, C.tuff, 'flat'], [7, 13, C.tuff3, 'flat'], [9, 11.5, C.tuff2, 'flat'], [8, 14, C.tuff, 'flat'], [7, 10.5, C.tuff3, 'flat'], [9, 12.5, C.tuff2, 'flat'], [8, 11, C.tuff, 'flat'], [7, 13.5, C.tuff3, 'flat'], [8, 10, C.tuff2, 'flat'], [8, 12, C.tuff, 'flat'], [8, 11, C.tuff3, 'flat'], [7, 13, C.tuff2, 'flat'], [8, 10.5, C.tuff, 'flat'], [7, 12, C.tuff3, 'flat'], [8, 11.5, C.tuff2, 'flat'], [7, 10, C.tuff, 'flat']], { d: 12, trim: 0xf3e3d6 });
     if (near) for (let i = 0; i < 8; i++) ballTree(b, -80 + i * 22 + (i % 2) * 6, 0.08, -4, 1.8, 4.4, i % 3 ? PAL.crown[0] : 0x9cb85a);
     return { w: 360, d: 330, h: 146 };
   });
-  landmark('teide', { places: ['Adeje', 'Arona'], slot: 'skyline', far: true, title: 'Vulkan' }, (b) => {
+  landmark('teide', { places: ['Adeje', 'Arona'], slot: 'skyline', far: true, title: 'Vulkan' }, function* (b) {
     const C = VUL;
     const near = !b.lod;
     b.F.box(0, 0, -15, 360, 0.08, 30, C.ground, { skip: 'b' });
-    volcanoes(b, [[0, -230, 70, 210], [-10, -235, 140, 72]], (x, z, y) => {
-      const v = y + 5 * Math.sin(x * 0.11 + z * 0.06);
-      return v > 128 ? C.white : v > 70 ? (Math.sin(x * 0.07 - z * 0.03) > 0 ? C.lava : C.ash) : v > 26 ? C.ash : C.pine;
-    }, 360, 330);
+    // oben Lavaströme und Asche, um den Fuß ein Gürtel aus Kiefern
+    const netz = yield* volcanoes(b, [[-10, -235, 135, 128], [0, -230, 62, 210]], (x, z, y, steil, n, rinne) => {
+      if (y > 122 + 26 * n) return C.snow;
+      if (y > 34 + 34 * n) return rinne > 0.62 - n ? C.lava : C.ash;
+      return n > 0.16 ? C.ash : C.pine;
+    }, 360, 330, [C.lava, C.ash]);
+    yield* bewalde(b, netz, [-179, 179, -240, -27], 9.5, C.pine, { nadel: 0.9 });
     // weiße Häuser mit Palmen vorn
     houseRow(b, -56, -12, [[8, 7, C.white, 'flat'], [7, 9.5, 0xf6e7c8, 'flat'], [9, 8, C.white, 'flat'], [8, 10, 0xf2d6c8, 'flat'], [7, 7.5, C.white, 'flat'], [9, 9, 0xf6e7c8, 'flat'], [8, 8, C.white, 'flat'], [7, 10.5, 0xdfeaf0, 'flat'], [9, 7, C.white, 'flat'], [8, 9, 0xf6e7c8, 'flat'], [8, 8.5, C.white, 'flat'], [8, 10, 0xf2d6c8, 'flat'], [8, 7.5, C.white, 'flat'], [8, 9.5, 0xdfeaf0, 'flat']], { d: 11 });
     for (let i = 0; i < 7; i++) palm(b, -66 + i * 22, 0.08, -5, 8 + (i % 3), 0.5, i);
@@ -634,8 +667,8 @@ export function registerNordenOsten(T) {
     return { w: 360, d: 330, h: 135 };
   });
 
-  const KAP = { rock: 0x9a9184, rock2: 0xaaa092, fynbos: 0x7f9a5a, fynbos2: 0x8fa866, top: 0xa8a493, cloud: 0xf7f9fb, ground: 0xd8ccb2, cols: [0xf28fb0, 0xc6e05a, 0x5ec8c0, 0xf6d04a, 0xa98ad8, 0xf6a04a, 0x6aa8f0, 0xf06a5a] };
-  landmark('tafelberg', { places: ['Kapstadt'], slot: 'skyline', far: true, title: 'Tafelberg' }, (b) => {
+  const KAP = { rock: 0x928a80, rock2: 0xb0a696, fynbos: 0x6f8f52, fynbos2: 0x8fa866, top: 0xa8a493, cloud: frei(0xf4f8ff), ground: 0xd8ccb2, cols: [0xf28fb0, 0xc6e05a, 0x5ec8c0, 0xf6d04a, 0xa98ad8, 0xf6a04a, 0x6aa8f0, 0xf06a5a] };
+  landmark('tafelberg', { places: ['Kapstadt'], slot: 'skyline', far: true, title: 'Tafelberg' }, function* (b) {
     const { F } = b;
     const near = !b.lod;
     const C = KAP;
@@ -643,19 +676,31 @@ export function registerNordenOsten(T) {
     // Tafelberg mit steilen Wänden und flacher Kuppe, links Devil's Peak, rechts der Löwenkopf
     const cone = (x, z, px, pz, h, r) => h * Math.max(0, 1 - Math.hypot(x - px, z - pz) / r) ** 1.2;
     const hf = (x, z) => {
-      const d = (Math.abs(x + 10) / 115) ** 6 + (Math.abs(z + 210) / 55) ** 6;
-      const table = 128 * (1 - ss(0.75, 1.6, d ** (1 / 6))) + 34 * Math.max(0, 1 - Math.hypot(x / 170, (z + 190) / 120));
+      // Pfeiler und Rinnen in der Wand: Sie steht mal weiter vorn, mal weiter hinten
+      const wand = (v) => 13 * Math.sqrt(Math.abs(Math.sin(v * 0.085 + 2.2 * rausch(v / 42, 7))));
+      const d = ((Math.abs(x + 10) + wand(z)) / 124) ** 6 + ((Math.abs(z + 210) + wand(x)) / 64) ** 6;
+      const table = 128 * (1 - ss(0.75, 1.5, d ** (1 / 6))) + 34 * Math.max(0, 1 - Math.hypot(x / 170, (z + 190) / 120));
       const y = Math.max(table, cone(x, z, -160, -205, 108, 70), cone(x, z, 165, -175, 86, 58), 0.05);
-      return y * (1 - ss(150, 190, Math.abs(x)));
+      return 0.05 + (y - 0.05) * (1 - ss(150, 190, Math.abs(x)));
     };
-    const cf = (x, z, y) => (y > 124 ? C.top : y > 52 ? (Math.sin(x * 0.12 + y * 0.2) > 0.2 ? C.rock2 : C.rock) : Math.sin(x * 0.08 + z * 0.06) > 0 ? C.fynbos : C.fynbos2);
-    terrain(b, gridLines(-190, 190, near ? 40 : 18), gridLines(-32, -300, near ? 26 : 12, [-150, -265]), hf, cf, mottle);
-    // Tischtuch: flache Wolkenballen auf der Kuppe, vorn etwas über die Kante hängend
-    for (let i = 0; i < 13; i++) {
-      const x = -112 + i * 17.5;
-      F.ball(x, 130 + (i % 2) * 2, -196 - (i % 3) * 8, 13 + (i % 3) * 2, C.cloud, { ws: near ? 10 : 6, hs: near ? 6 : 4, sy: 0.38 });
-      if (near && i % 2 === 0) F.ball(x + 6, 124, -159, 8, C.cloud, { ws: 8, hs: 4, sy: 0.5 });
-    }
+    const cf = (x, z, y, steil) => {
+      const n = rausch(x / 26, z / 26) * 0.6 + rausch(x / 10 + 3, z / 10) * 0.4 - 0.5;
+      if (y > 122 && steil < 1) return C.top;
+      if (y > 50 + 30 * n || steil > 2.2) return Math.sin((y + 5 * n) / 3.4) > 0.1 ? C.rock2 : C.rock;
+      return n > 0.02 ? C.fynbos : C.fynbos2;
+    };
+    const netz = yield* gelaende(b, linien([-190, 190, 9.5]), linien([-32, -120, 9.8], [-120, -170, 6.2], [-170, -265, 24], [-265, -300, 17]), hf, cf, (x, z) => 0.95 + 0.13 * rausch(x / 20, z / 20 + 4), { kantig: new Set([C.rock, C.rock2]) });
+    yield;
+    yield* bewalde(b, netz, [-188, 188, -170, -30], 9.5, C.fynbos, { nadel: 0.06 });
+    yield;
+    // Tischtuch: Wolken, die auf der Kante der Kuppe liegen und über sie hängen, vorn und links (von dort kommt man)
+    const rand = [];
+    for (let i = 0; i < 6; i++) rand.push([-105, -240 + i * 14]);
+    for (let i = 0; i < 12; i++) rand.push([-98 + i * 16.5, -163 + 3 * (i % 2)]);
+    rand.forEach(([x, z], i) => {
+      F.ball(x, 128 + 2 * Math.sin(i * 1.7), z, 16 + 3 * Math.sin(i * 2.9), C.cloud, { ws: 12, hs: 8, sy: 0.58, k: 1.12 });
+      if (i % 2) F.ball(x + (i < 6 ? -7 : 5), 119 - 3 * Math.sin(i * 1.3), z + (i < 6 ? 3 : 7), 10.5 + 1.5 * Math.sin(i), C.cloud, { ws: 10, hs: 7, sy: 0.7, k: 1.12 });
+    });
     // bunte Häuser vorn (zwei Reihen)
     const row = (x0, z, n, seed) => houseRow(b, x0, z, Array.from({ length: n }, (_, i) => [6 + ((i + seed) % 3), 6 + ((i * 3 + seed) % 4) * 0.8, C.cols[(i * 3 + seed) % C.cols.length], 'flat']), { d: 9, fh: 3.0 });
     row(-70, -12, 20, 1);

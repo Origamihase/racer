@@ -3016,6 +3016,14 @@ export function makeKit(F, defs) {
   const core = cityCore(F);
   const cache = new Map();
   const schuld = new Map(); // stumm gebaute Fassung → Zahl der Würfe, die ihr Bau aus der Zufallsfolge gezogen hätte
+  const halb = new Map(); // Fassung → { b, info }, in Teilen gebaut und noch nicht abgeholt (vorbauen)
+  /** Einen Baustein bauen; ist make ein Generator (kit/berge.js), in Teilen. */
+  function* bauen(def, lod) {
+    // (Schilder ohne Kontakt-AO: sie bleiben, wie sie sind)
+    const b = new Bau({ lod, fade: def.fade ?? 2.4, low: def.low ?? 0.8, fuss: def.fuss ?? (def.kind === 'sign' ? 0 : undefined), zu: (def.zu ?? def.kind === 'fountain') && !lod });
+    const info = def.make(b, lod) || {};
+    return { b, info: typeof info.next === 'function' ? yield* info : info };
+  }
   const refs = new Map(); // Wahrzeichen → Zahl der gebauten, noch nicht freigegebenen Stücke (build / release)
   const kit = {
     core,
@@ -3036,9 +3044,8 @@ export function makeKit(F, defs) {
       let g = cache.get(key);
       if (!g) {
         const bau = () => {
-          // (Schilder ohne Kontakt-AO: sie bleiben, wie sie sind)
-          const b = new Bau({ lod, fade: def.fade ?? 2.4, low: def.low ?? 0.8, fuss: def.fuss ?? (def.kind === 'sign' ? 0 : undefined), zu: (def.zu ?? def.kind === 'fountain') && !lod });
-          const info = def.make(b, lod) || {};
+          const { b, info } = halb.get(key) ?? amStueck(bauen(def, lod));
+          halb.delete(key);
           return b.done({ name, kind: def.kind, tints: def.tints ?? [0xffffff], weight: def.weight ?? 1, far: !!def.far, ...info });
         };
         if (STUMM) {
@@ -3069,6 +3076,16 @@ export function makeKit(F, defs) {
       // bekannte Maße (Wahrzeichen, landmark-dims.js): dieselben Angaben wie nach dem Bau, ohne zu bauen
       if (def.dims) return { name, kind: def.kind, tints: def.tints ?? [0xffffff], weight: def.weight ?? 1, far: !!def.far, ...def.dims };
       return kit.geo(name).info;
+    },
+    /**
+     * geo vorbereiten, in Teilen: Ein großer Berg kostet beim ersten Mal 40 ms, ein Bild hat 16. Zwischen den Teilen darf
+     * das Bild weiterlaufen (xxl/raten.js), geo holt den fertigen Baustein dann ab. Ein make in Teilen würfelt nicht.
+     */
+    *vorbauen(name, far = false) {
+      const def = defs[name];
+      const lod = far && def.far ? 1 : 0;
+      const key = name + '|' + lod;
+      if (def.make && !cache.has(key) && !halb.has(key)) halb.set(key, yield* bauen(def, lod));
     },
     /** Ist die Fassung schon gebaut (im Cache)? */
     built(name, far = false) {
@@ -3111,7 +3128,7 @@ export function makeKit(F, defs) {
         return;
       }
       refs.delete(name);
-      for (const key of [...cache.keys()]) if (key.startsWith(name + '|') || key.startsWith(name + ':spin')) cache.delete(key);
+      for (const m of [cache, halb]) for (const key of [...m.keys()]) if (key.startsWith(name + '|') || key.startsWith(name + ':spin')) m.delete(key);
     },
     /** Ein Stück eines Bausteins mehr in der Welt, das unref wieder freigibt (Ortsbrunnen: je Ort ein eigener). */
     hold(name) {

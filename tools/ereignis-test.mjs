@@ -175,32 +175,31 @@ for (const { topf, re, nur } of ZU_VIEL) {
   ok(heil > 20 && punkte === 1 && !beule && !pflaster && !kratzer, `Lob auf den heilen Wagen (von 200 Zeilen): heil ${heil}, mit Beule ${beule}, mit Pflaster ${pflaster}, mit Kratzer ${kratzer}`);
 }
 {
-  // … und „Überboten!“ nur, wenn das Gebot ein anderes Ziel ablöst: im Stream, was in den Sekunden nach jedem Gebot kommt
+  // … und „Überboten!“ nur, wenn das Gebot ein anderes Ziel ablöst: abwechselnd das erste Gebot einer Runde (das Navi hat
+  // kein Ziel) und eins, das ein Ziel ablöst, und was der Chat in den Sekunden danach schreibt. (Gestellt: In einer Stunde
+  // Stream kamen nach den ersten Geboten null bis vier Zeilen, die Verschiebungen 2 und 3 waren rot, 23.12.2026)
   const topf = new Set(CHAT.ortChanged.map((l) => l.replace(/^\[[^\]]*\] /, '')));
-  const n = { erste: 0, wechsel: 0, zeilen: 0 };
-  const falsch = [];
-  for (const seed of [21, 24]) {
-    const S = makeStream({ seed, endless: true, driver: DRIVERS.zuegig, live: true, charge: true });
-    const g = S.game;
-    const gebote = [];
-    const biete = g.changeNavi;
-    g.changeNavi = (siegen) => {
-      gebote.push({ t: g.t, vorher: g.navi.target });
-      biete.call(g, siegen);
-    };
-    S.step(1800);
-    for (const [k, b] of gebote.entries()) {
-      n[b.vorher ? 'wechsel' : 'erste']++;
-      if (b.vorher) continue;
-      for (const l of S.log.chat) {
-        if (l.bot || l.t < b.t || l.t > Math.min(b.t + 3.5, gebote[k + 1]?.t ?? Infinity) || !topf.has(l.text)) continue;
-        n.zeilen++;
-        if (ABGELOEST.test(l.text)) falsch.push(`Keim ${seed}, ${Math.round(l.t)} s: „${l.text}“`);
-      }
+  const S = makeStream({ seed: 21, endless: true, driver: DRIVERS.zuegig, live: true, charge: true });
+  S.step(60);
+  const lagen = [true, false].map((erstes) => ({ erstes, zeilen: 0, wechsel: [] }));
+  for (let i = 0; i < 60; i++) {
+    const lage = lagen[i % 2];
+    const { game: G, log } = S;
+    if (lage.erstes) G.navi.target = null;
+    G.bidPlan = { ...G.bidPlan, kind: 'step', increment: 10, first: false };
+    G.changeNavi();
+    G.T.bid = Infinity; // (bis der Chat fertig ist, bietet niemand sonst)
+    const ab = log.chat.length;
+    S.step(3.2);
+    for (const l of log.chat.slice(ab)) {
+      if (l.bot || !topf.has(l.text)) continue;
+      lage.zeilen++;
+      if (ABGELOEST.test(l.text)) lage.wechsel.push(l.text);
     }
   }
-  ok(!falsch.length, `das erste Gebot einer Runde löst kein Ziel ab, aber: ${falsch.join(' · ')}`);
-  ok(n.erste >= 4 && n.wechsel >= 10 && n.zeilen >= 4, `Gebote im Stream: ${n.erste} erste, ${n.wechsel} Wechsel, ${n.zeilen} Zeilen nach den ersten – prüft der Abschnitt noch?`);
+  const [erste, spaeter] = lagen;
+  ok(!erste.wechsel.length, `das erste Gebot einer Runde löst kein Ziel ab, aber: ${erste.wechsel.map((l) => `„${l}“`).join(' · ')}`);
+  ok(erste.zeilen >= 20 && spaeter.zeilen >= 20 && spaeter.wechsel.length >= 3, `je 30 Gebote: ${erste.zeilen} Zeilen nach ersten, ${spaeter.zeilen} nach späteren, ${spaeter.wechsel.length} davon vom Wechsel – prüft der Abschnitt noch?`);
   // … und beide Lagen am Stichwort selbst
   const g = makeStream({ seed: 5, endless: true, driver: DRIVERS.mittel }).game;
   for (const da of [false, true]) {

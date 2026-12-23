@@ -31,6 +31,11 @@ export function tageslicht(minuten, out = {}) {
 // filmen denselben Innenraum und rechnen deshalb mit denselben Zahlen.
 export const KABINE_NACHT = { himmel: 0.85, kabine: 0.63, streulicht: 0.76 };
 
+// Draußen bleibt nachts so viel von dem, was sich in Lack, Glas und Metall spiegelt (world/sky.js). Straße und Häuser
+// bleiben gut doppelt so hell (uTag). Ein schwarzer Wagen besteht fast nur aus Spiegelung und gleicht das selbst aus
+// (models/teslaStoff.js nachthimmel).
+export const SPIEGELUNG_NACHT = 0.06;
+
 export function dunklesDisplay(minuten) {
   const m = minuten % 1440;
   return m < MORGEN + 60 || m >= ABEND - 60;

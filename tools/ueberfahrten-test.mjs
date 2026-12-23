@@ -585,7 +585,37 @@ const zubringer = (t) => t.cur.sections.find((c) => c.kind === 'zub' && c.transi
     const a = anteile(ort, 3);
     ok(a[1] > 0.25 && a[1] < 0.55 && a[0] > 0.45, `${ort}, Etappe 3: ${(100 * a[1]).toFixed(1)} % heim, ${(100 * a[0]).toFixed(1)} % dort`);
   }
-  console.log('5. Heimflüge: geprüft');
+  // auf dem Weg dorthin, wo ohne Flug fast nur noch das Ziel selbst zu erreichen ist: Auch wenn der Runde nur noch wenig
+  // Zeit bleibt, stehen zwei andere Orte zur Wahl, höchstens einen Flug entfernt. (Kurz vor Osaka war es keiner, und der
+  // Chat bot auf Aachen, den ersten Ort der Karte: Rüttel-Probe, 23.12.2026)
+  let lagen = 0;
+  for (const ort of ['Kapstadt', 'Funchal', 'Osaka', 'Petra', 'Adeje']) {
+    const trip = tripAb('Erlensee');
+    trip.setTarget(name(ort), false);
+    const nv = new WorldNavi({ trip: () => trip });
+    nv.opening = false;
+    nv.etappe = 4;
+    nv.target = nv.targets[name(ort)];
+    const zuwenig = [];
+    const zuweit = new Set();
+    let s = -Infinity;
+    const da = fahre(trip, (t) => {
+      if (t.s - s < 400 || t.transitLocked()) return false;
+      s = t.s;
+      const D = t.distances();
+      for (const rest of [270, 400, 700]) {
+        nv.budget = rest;
+        const wahl = nv.candidates().filter((x) => x !== nv.target);
+        lagen++;
+        if (wahl.length < 2) zuwenig.push(`${t.section.kind}, noch ${rest} s: ${wahl.map((x) => x.name).join(', ') || 'keiner'}`);
+        for (const x of wahl) if (D.toPlace(x.place).flights > 1) zuweit.add(x.name);
+      }
+      return t.section.kind === 'stadt' && t.section.place === nv.target.place;
+    });
+    ok(da && !zuwenig.length, `Auf dem Weg nach ${ort} stehen in ${zuwenig.length} Lagen keine zwei anderen Orte zur Wahl (${zuwenig[0] ?? 'nie angekommen'})`);
+    ok(!zuweit.size, `Auf dem Weg nach ${ort} stehen Orte zur Wahl, die zwei Flüge entfernt sind: ${[...zuweit].join(', ')}`);
+  }
+  console.log(`5. Heimflüge: geprüft, dazu die Wahl in ${lagen} Lagen auf dem Weg nach Übersee`);
 }
 
 // --- 6. Fahrzeit über die Überfahrt -------------------------------------------------------------------------------------

@@ -3,6 +3,7 @@
 // Licht sie gehört, geschaltet wird über vier Stärken.
 import * as THREE from 'three';
 import { W, LICHTKARTE } from '../curve.js';
+import { SPIEGELUNG_NACHT } from '../game/tageszeit.js';
 
 /** Stoffe: Farbe (linear), Rauheit, Metall, Anteil der Spiegelung (in Höhlungen kommt wenig Himmel an). */
 export const STOFF = {
@@ -62,12 +63,31 @@ const nach = (s, zeile, dazu) => {
 // boden: Straße und Pflaster sind heller als der Boden im Umgebungsbild (sky.js ENV_GROUND), schatten: dicht am Wagen.
 // flach (0 bis 1, cwFlach): Haube, Dach und Deckel liegen fast waagrecht und zeigen den Himmel. Ragte dort eine einzelne
 // Baumkrone hinein, stand sie als brauner Fleck mitten im Lack: Für sie ist die Reihe nur so hoch wie eine Hecke.
+// cwDach: das nächste Dach (world/dach.js): Farbe seiner Unterseite, w wie sehr der Strahl r vom Punkt p der Welt es trifft
+// (an der Unterkante oder vorn an der Kante). In einem Schiff, einer Halle und einer Röhre endet er sonst an der Wand links oder
+// rechts (uUmWand), nur vorn und hinten sieht er hinaus. Darunter hängen Leuchten im Raster (uUmReihe: die erste und der Abstand zur
+// nächsten, uUmLeuchte: wie viele noch folgen und ihre halbe Größe): Beim Ausparken am Ladepark, auf der Fähre und im Tunnel
+// ziehen sie als helle Streifen über den Lack. weit ist, wie weit eine raue Fläche (rau) sie dort oben verwischt, flach gesehen
+// mehr: Sie werden breiter und um so viel dunkler, sonst flimmerten die fernen.
 const UMFELD = { abstand: 9, hoehe: 4.4, hecke: 0.9, hell: 0.3, boden: 1.5, schatten: 0.5, runde: 120, nachts: 0.8 };
 const K = LICHTKARTE;
 const z = (v) => v.toFixed(2);
+const vec = (v) => `vec3(${v.map(z).join(', ')})`;
+// Unterseite eines Dachs: am Ladedach und an der Abfertigung leuchtet sie auch nachts (kit/rest.js soffit, kit/terminal.js), an
+// Brücken und Hallen ist sie so hell wie Beton im Schatten. Die helle ist hier dunkler und kühler als in der Welt: In ihrer
+// Farbe sah die schwarze Haube braun aus. Die Leuchten sind heller als Weiß auf dem Bildschirm, sonst bliebe davon im
+// schwarzen Lack nichts übrig.
+const DACH = { leuchtet: [0.22, 0.225, 0.24], beton: [0.2, 0.2, 0.21], band: [3.2, 2.95, 2.5] };
 const UMFELD_GLSL = /* glsl */ `
 uniform float uUmWeg;
 uniform vec3 uUmOrt;
+uniform vec3 uUmHimmel;
+uniform vec4 uUmDach;
+uniform vec4 uUmDecke;
+uniform vec3 uUmUnten;
+uniform vec4 uUmReihe;
+uniform vec4 uUmLeuchte;
+uniform vec2 uUmWand;
 float cwReihe(vec3 p, vec3 r) {
   return (${z(UMFELD.abstand)} - p.x * r.x / (abs(r.x) + 0.12)) / max(abs(r.x), 0.08);
 }
@@ -90,25 +110,83 @@ vec3 cwNachts(vec3 p, vec3 r, float t) {
   vec4 k = textureLod(uLichtTex, vec2(q.x, q.y + uLichtRing), 0.0);
   return k.rgb * k.rgb * (uLampe * ${z(UMFELD.nachts)} * (1.0 - smoothstep(0.25, 1.0, o.y / max(k.a * ${z(K.hoch)}, 0.1))));
 }
+vec4 cwDach(vec3 p, vec3 r, float rau) {
+  if (uUmDecke.z <= 0.0 || r.y <= -0.07) return vec4(0.0);
+  float hinauf = max(r.y, 0.02);
+  float t = min((uUmDecke.x - p.y) / hinauf, (r.x > 0.0 ? uUmWand.y - p.x : p.x - uUmWand.x) / max(abs(r.x), 0.001));
+  vec2 a = p.xz + r.xz * t;
+  vec2 b = a + r.xz * (uUmDecke.y / hinauf);
+  float weich = 0.03 + (0.012 + rau * rau) * t;
+  vec4 rand = vec4(max(a, b) - uUmDach.xy, uUmDach.zw - min(a, b));
+  float da = smoothstep(-weich, weich, min(min(rand.x, rand.y), min(rand.z, rand.w))) * smoothstep(-0.07, 0.05, r.y);
+  a -= uUmReihe.xy;
+  a = abs(a - uUmReihe.zw * clamp(floor(a / uUmReihe.zw + 0.5), vec2(0.0), uUmLeuchte.xy)) - uUmLeuchte.zw;
+  vec2 weit = weich * (1.0 + abs(r.xz) / hinauf);
+  vec2 an = (1.0 - smoothstep(-weit, weit, a)) * min(vec2(1.0), uUmLeuchte.zw / weit);
+  return vec4(mix(uUmUnten, ${vec(DACH.band)}, uUmDecke.w * an.x * an.y), da * uUmDecke.z);
+}
 vec3 cwSpiegelbild(vec3 himmel, vec2 u, vec3 nachts) {
-  return u.x * mix(himmel, dot(himmel, vec3(0.3, 0.5, 0.2)) * vec3(1.05, 1.0, 0.9), u.y) + nachts;
+  return u.x * uUmHimmel * mix(himmel, dot(himmel, vec3(0.3, 0.5, 0.2)) * vec3(1.05, 1.0, 0.9), u.y) + nachts;
 }
 `;
-/** Werte dafür, gemeinsam für alle Materialien eines Wagens: ort ist sein Platz in der Welt, uUmWeg setzt fahre(). */
-export const umfeld = (ort) => ({ uUmWeg: { value: 0 }, uUmOrt: { value: ort } });
+/** So weit weg (m) ist eine Wand, wo keine steht. */
+const WEIT = 1e4;
+/**
+ * Werte dafür, gemeinsam für alle Materialien eines Wagens: ort ist sein Platz in der Welt, uUmWeg setzt fahre(), uUmHimmel
+ * nachthimmel(), uUmDach (Ecken x, z), uUmDecke (Unterkante, Dicke, Anteil, ob Leuchten daran hängen), uUmUnten (Farbe),
+ * uUmReihe, uUmLeuchte und uUmWand (links, rechts) setzt dach().
+ */
+export const umfeld = (ort) => ({
+  uUmWeg: { value: 0 }, uUmOrt: { value: ort }, uUmHimmel: { value: new THREE.Vector3(1, 1, 1) },
+  uUmDach: { value: new THREE.Vector4() }, uUmDecke: { value: new THREE.Vector4() }, uUmUnten: { value: new THREE.Vector3() },
+  uUmReihe: { value: new THREE.Vector4(0, 0, 1, 1) }, uUmLeuchte: { value: new THREE.Vector4() },
+  uUmWand: { value: new THREE.Vector2(-WEIT, WEIT) },
+});
 /** Gefahrener Weg s (m): Die Bäume und Häuser im Lack ziehen vorbei. */
 export function fahre(u, s) {
   u.uUmWeg.value = s % UMFELD.runde;
 }
+/**
+ * Nachthimmel im Lack: nacht 0 am Tag … 1 (game/tageszeit.js). Nachts verliert das Umgebungsbild viel mehr als das Licht auf
+ * der Straße (SPIEGELUNG_NACHT). Ohne Laternen war der schwarze Wagen dort nur ein Fleck ohne Form. MOND: Um Mitternacht
+ * spiegelt er so viel mehr vom Himmel (rot, grün, blau). Dahin wird es gleichmäßig dunkler, in der Dämmerung nie heller.
+ */
+const MOND = new THREE.Vector3(2.4, 3.1, 3.9);
+export function nachthimmel(u, nacht) {
+  const rest = SPIEGELUNG_NACHT * nacht;
+  u.uUmHimmel.value.setScalar(1).lerp(MOND, rest / (1 - nacht + rest));
+}
+/** Das Dach d (world/dach.js naechstes) im Lack. s: Meter der Fahrt am Nullpunkt der Welt, tag: so hell ist der Tag (0 … 1). */
+export function dach(u, d, s, tag) {
+  const l = d.licht;
+  u.uUmDecke.value.set(d.unten, d.dick, d.k, l ? 1 : 0);
+  u.uUmDach.value.set(d.zu ? -WEIT : d.x0, s - d.s1, d.zu ? WEIT : d.x1, s - d.s0);
+  u.uUmWand.value.set(d.zu ? d.x0 : -WEIT, d.zu ? d.x1 : WEIT);
+  if (l) {
+    // längs so viele, wie unter das ganze Dach passen (auch unter das zweite Ladedach und durch beide Hälften des Schiffs)
+    const erste = d.ab + l.u;
+    const von = d.s0 < d.ab ? Math.ceil((d.s0 + l.hu - erste) / l.du) : 0;
+    const bis = Math.floor((Math.min(d.s1, d.ab + (l.bis ?? Infinity)) - l.hu - erste) / l.du);
+    u.uUmReihe.value.set(d.x0 + l.x, s - erste - von * l.du, l.dx, -l.du);
+    u.uUmLeuchte.value.set(l.nx - 1, bis - von, l.hx, l.hu);
+  }
+  if (d.hell) u.uUmUnten.value.fromArray(DACH.leuchtet);
+  else u.uUmUnten.value.fromArray(DACH.beton).multiplyScalar(tag);
+}
 const vorMain = (f, dazu) => f.replace('void main() {', `${dazu}void main() {`);
-const spiegelt = (f) => vorMain(nach(f, '#include <lights_fragment_maps>', `{
+// Unter dem Dach scheint keine Sonne auf den Wagen: cwSunK ist ihr Anteil (curve.js SUN_BEGIN)
+const SONNE = 'float cwSunK = cwSunAt();';
+const beschattet = (f) => nach(f, SONNE, 'cwSunK *= 1.0 - cwDach(vCwGerade, inverseTransformDirection(directionalLights[0].direction, viewMatrix), 0.0).a;');
+const spiegelt = (f) => vorMain(nach(beschattet(f), '#include <lights_fragment_maps>', `{
   vec3 umR = inverseTransformDirection(reflect(-geometryViewDir, normal), viewMatrix);
   float umT = cwReihe(vCwGerade - uUmOrt, umR);
   vec2 um = cwUmfeld(vCwGerade - uUmOrt, umR, umT, cwFlach(dot(normal, viewMatrix[1].xyz)));
   vec3 umN = cwNachts(vCwGerade, umR, umT);
-  radiance = cwSpiegelbild(radiance, um, umN);
+  vec4 umD = cwDach(vCwGerade, umR, material.roughness);
+  radiance = mix(cwSpiegelbild(radiance, um, umN), umD.rgb, umD.a);
   #ifdef USE_CLEARCOAT
-    clearcoatRadiance = cwSpiegelbild(clearcoatRadiance, um, umN);
+    umD = cwDach(vCwGerade, umR, material.clearcoatRoughness);
+    clearcoatRadiance = mix(cwSpiegelbild(clearcoatRadiance, um, umN), umD.rgb, umD.a);
   #endif
 }`), UMFELD_GLSL);
 

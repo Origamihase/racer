@@ -252,9 +252,16 @@ export class Studio {
       const lv = g.eco.level;
       const dir = lv > 2 ? 'up' : lv < 2 ? 'down' : this.trend;
       const frisch = (k) => !(g.t - (this.whyT.get(dir + k) ?? -Infinity) < ANSAGE.grund);
-      const why = dir && chance(0.75) ? g.eco.why(dir, this.why, (k) => g.causeTrue(k) && frisch(k)) : null;
+      let why = dir && chance(0.75) ? g.eco.why(dir, this.why, (k) => g.causeTrue(k) && frisch(k)) : null;
       if (lv === 2 && this.trend) text = this.fresh(STUDIO.turn[this.trend], 'turn' + this.trend);
       else text = why ? this.fresh(STUDIO.short[lv], 'short' + lv) : this.fresh(STUDIO.levels[lv], 'level' + lv);
+      // (war jeder Satz davon eben erst dran, nimmt es einen anderen zur selben Stufe, dann ohne Anlass dahinter. Bis
+      // 23.12.2026 schwieg es stattdessen: Nach zwölf Minuten bester Laune waren alle elf langen Sätze dran gewesen, die
+      // neun kurzen nicht. Rüttel-Probe, Verschiebung 301)
+      if (text === null) {
+        why = null;
+        text = this.fresh(STUDIO.levels[lv], 'level' + lv) ?? this.fresh(STUDIO.short[lv], 'short' + lv);
+      }
       this.trend = null;
       this.moodT = g.t;
       this.due = rand(52, 72);

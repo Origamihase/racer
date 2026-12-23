@@ -28,7 +28,7 @@ import { naviLayout } from './world/xxl/towns.js';
 import { PopStand, POP_STAND } from './world/xxl/popstand.js';
 import { BUCHT } from './world/xxl/charge.js';
 import { Traffic } from './world/traffic.js';
-import { prewarmVehicles } from './models/vehicles.js';
+import { prewarmVehicles, setVehicleGround } from './models/vehicles.js';
 import { buildTesla } from './models/tesla.js';
 import { Cockpit } from './cockpit/cockpit.js';
 import { Facecam } from './cockpit/facecam.js';
@@ -1588,7 +1588,13 @@ function step(dt, { render = true, t } = {}) {
     // (am Weihnachtsmarkt leuchtet sie Mini Adam an, scenes/marktkauf.js)
     tesla.cabinLight.intensity = cockpitOn ? 0 : mkRun.on ? MK_LICHT.nacht * phase.nacht : (showcase ? 3.2 : 0.9) * (1 - 0.75 * phase.nacht);
     sky.cloudShade = showcase ? 0 : 1;
-    tesla.setGroundShade(w);
+    // Der weiche Schatten unter den Autos ist kräftiger, wo die Sonne keinen wirft: unter Wolken, bei Regen, nachts und auf der
+    // niedrigen Grafikstufe (nachts und dort schwebten sie)
+    const schattenlos = quality.shadows ? Math.max(cloud, phase.nacht) : 1;
+    tesla.setGroundShade(schattenlos);
+    setVehicleGround(schattenlos);
+    tesla.setNacht(phase.nacht, !!game.weather && game.darkDisplay);
+    tesla.setDach(daecher.naechstes(s - tesla.root.position.z, tesla.root.position.x), s, sunUniforms.uTag.value);
     // (die Kamera des Cockpits: der Film liegt auf dessen Scheibe, auch im Linksverkehr – Audit 9, Befund RD5; main/bild.js)
     windshield.update(dt, { speed: p.speed, camera: cockpitCam, carMatrix });
     // Tacho und Navi-Karte der Drohnenansicht (ui/drone-hud.js): der Mittelbildschirm zeichnet dafür weiter, und jedes
