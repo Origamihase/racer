@@ -5,6 +5,7 @@ import { CHAT, REISE_AKKU, fillTemplate, ladeKosten } from '../data.js';
 import { clamp, pick, fmtCent, fmtKwh } from '../util.js';
 import { stopPlan, STOP } from '../world/xxl/charge.js';
 import { ladePreis } from '../map/ladepreis.js';
+import { FRIST } from './frist.js';
 import { WAY } from './parts/ziel.js';
 import { RUEBER } from './trip.js';
 import { POST } from '../map/parks.js';
@@ -116,7 +117,7 @@ export class Akku {
       this.hintT = g.t;
       this.amRand = true;
       g.ui.dropKey('ladestopp');
-      g.ui.toast(g.touchUI ? '🔌 Ladesäule: Knopf „Jetzt laden“' : '🔌 Ladesäule: Jetzt laden mit ' + hinweisTaste('ladestopp', g.device), 'info', 'ladenHier');
+      g.ui.toast(g.touchUI ? '🔌 Ladesäule: Knopf „Jetzt laden“' : '🔌 Ladesäule: Jetzt laden mit ' + hinweisTaste('ladestopp', g.device), 'info', 'ladenHier', null, FRIST.jetzt);
     } else if (!o && this.amRand) {
       this.amRand = false;
       g.ui.dropKey('ladenHier');
@@ -302,7 +303,7 @@ export class Akku {
       wortlaut,
       onStart: () => {
         if (offer) this.angebot = { park: r.park, post: r.post, t: this.g.t };
-        if (offer && !this.hint && !this.g.wayHint && !this.g.kaugummi?.hint && !this.g.markt?.nebenLuecke) this.g.ui.toast('🔌 Ladestopp einplanen: ' + (this.g.touchUI ? 'Knopf unten' : hinweisTaste('ladestopp', this.g.device)), 'info', 'ladestopp');
+        if (offer && !this.hint && !this.g.wayHint && !this.g.kaugummi?.hint && !this.g.markt?.nebenLuecke) this.g.ui.toast('🔌 Ladestopp einplanen: ' + (this.g.touchUI ? 'Knopf unten' : hinweisTaste('ladestopp', this.g.device)), 'info', 'ladestopp', null, FRIST.jetzt);
         if (!chatted) this.g.chat(chat);
         chatted = true;
       },
@@ -432,7 +433,7 @@ export class Akku {
     const e = this.g.world.charge(this.g.player.speed);
     this.amRand = !e;
     if (e) this.start(e);
-    else this.g.ui.toast('🔌 Hier laden: neben der Säule anhalten', 'info', 'ladenHier');
+    else this.g.ui.toast('🔌 Hier laden: neben der Säule anhalten', 'info', 'ladenHier', null, FRIST.antwort);
     return true;
   }
 

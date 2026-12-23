@@ -353,8 +353,8 @@ const radAuswahl = (g) => {
     if (!r) continue;
     const hud = new UI(document.createElement('div'));
     const posted = [];
-    g.ui.toast = (text, kind, key, parts) => {
-      const n = hud.toast(text, kind, key, parts);
+    g.ui.toast = (text, kind, key, parts, gilt) => {
+      const n = hud.toast(text, kind, key, parts, gilt);
       posted.push({ n, text, key, shown: null, gone: null });
       return n;
     };

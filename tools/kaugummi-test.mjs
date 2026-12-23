@@ -784,8 +784,8 @@ function anfahrt({ name = 'Borken (Hessen)', d0 = 260, v = 13.9, wallet = 0, dev
       const H = runde(w.nr, { wallet, money });
       const hud = new UI(document.createElement('div'));
       const posted = [];
-      H.g.ui.toast = (text, kind, key) => {
-        const n = hud.toast(text, kind, key);
+      H.g.ui.toast = (text, kind, key, parts, gilt) => {
+        const n = hud.toast(text, kind, key, parts, gilt);
         posted.push({ n, text, key, at: H.g.t, shown: null, gone: null, nach: null });
         return n;
       };
@@ -814,6 +814,37 @@ function anfahrt({ name = 'Borken (Hessen)', d0 = 260, v = 13.9, wallet = 0, dev
         ok(stand >= 1 - 1e-6 || abgeloest || angebot, `Wette ${w.nr}${hupe ? ' mit Hupe' : ''}, Konto ${wallet + money}: „${p.text.slice(0, 60)}“ stand ${stand.toFixed(2)} s am Rand`);
       }
       if (wallet + money < Kaugummi.kosten(w)) ok(posted.some((p) => p.text.startsWith('🍬 Kein Kleingeld')), `Wette ${w.nr}, Konto ${wallet + money}: „Kein Kleingeld“ gesagt`);
+    }
+  }
+}
+// Bietet der Chat gerade, wenn das Angebot beginnt, steht die Wette trotzdem am Rand, bis gezogen wird. (Code-Audit 11
+// R72-A1, 23.12.2026, gefunden vom Grafik-Thread an einer roten Klick-Probe und von Codex genauso nachgestellt: Kamen ein
+// Gebot und ein Bieter-Chaos kurz davor, war sie bei allen sechs Wetten in keinem Bild des Angebots zu sehen.) Ohne Stimmen
+// dauert es am kürzesten: KG.angebot Sekunden.
+{
+  const { UI } = await import('../src/ui/ui.js');
+  for (const w of KG_WETTEN) {
+    for (const touchUI of [false, true]) {
+      const H = runde(w.nr, { money: 50 });
+      H.g.touchUI = touchUI;
+      const hud = new UI(document.createElement('div'));
+      H.g.ui.toast = (...a) => hud.toast(...a);
+      H.g.ui.dropKey = (key) => hud.dropKey(key);
+      H.kg.press();
+      let [angebot, zuSehen, danach] = [0, 0, 0];
+      for (let i = 1; H.kg.run && H.kg.run.phase !== 'ziehen' && i < 30 * 30; i++) {
+        if (i === 34) {
+          hud.toast('🔨 kröte_mampft bietet 10 € → Fulda', 'info', 'auktion');
+          hud.toast('🤑 Bieter-Chaos im Chat: Jeder legt einen Zehner drauf!', 'info');
+        }
+        H.step(1 / 30);
+        hud.tickNotices(1 / 30);
+        if (H.kg.run?.phase !== 'angebot') continue;
+        angebot++;
+        if (hud.notice?.text.startsWith('🎲 ')) zuSehen++;
+        else if (zuSehen) danach++;
+      }
+      ok(angebot >= KG.angebot * 30 - 2 && zuSehen >= (KG.angebot - 1.4) * 30 && !danach, `Wette ${w.nr}${touchUI ? ', Handy' : ''}: Der Chat bietet, sie steht in ${zuSehen} von ${angebot} Bildern des Angebots am Rand (danach ${danach} Bilder weg)`);
     }
   }
 }

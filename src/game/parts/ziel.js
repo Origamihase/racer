@@ -3,6 +3,7 @@
 // Die Methoden stehen hier, gehören aber zu Game – game.js hängt sie an (attachParts); this ist das Spiel.
 import { CHAT, CREW, BOARD, HYMNE, VOICES, REISE_AKKU, damageCost, damageCount, fmtBetrag, ladeKosten, viewerName, viewerNameAt, fillTemplate, BRUNNEN_MEGAFON, BRUNNEN_NOMI, BRUNNEN_DEBATTE, SCHOENER_BRUNNEN, SCHOENNBRUN, STUDIO } from '../../data.js';
 import { rand, chance, pick, mulberry32, fmtCent, fmtEuro, fmtNum, fmtKwh, fmtKonto, kontoMinus, fmtClock } from '../../util.js';
+import { FRIST } from '../frist.js';
 import { ZUFRIEDEN } from '../satisfaction.js';
 import { TV, SCHNITT } from '../../world/xxl/brunnentv.js';
 import { addEpisode, albumOf, suche } from '../album.js';
@@ -546,7 +547,7 @@ export class ZielPart {
     // (Rand und OMI nennen die Ankunft auf der Reiseuhr wie das Kärtchen des Navis: Entscheidung des Eigentümers
     // 20.12.2026, siehe FERN_DURCHSAGE)
     const an = fernAnkunft(this.clock, nv.clockSecs());
-    this.ui.toast(`🌍 Fernziel! ${bidder} bietet ${fmtEuro(nv.bid)} für ${t.name} · Ankunft ${fmtClock(an)}`, 'good', 'fern');
+    this.ui.toast(`🌍 Fernziel! ${bidder} bietet ${fmtEuro(nv.bid)} für ${t.name} · Ankunft ${fmtClock(an)}`, 'good', 'fern', null, FRIST.neu);
     this.bot('james', `🌍 FERNZIEL! ${bidder} bietet ${fmtEuro(nv.bid)} für ${t.name}. Das ist kein Gebot, das ist eine Reise!`);
     this.audio.naviAlert();
     this.burst(FERN_CHAT, 4, 4);
@@ -656,7 +657,7 @@ export class ZielPart {
     // (kein Navi-Gebot: stats.naviChanges zählt die Gebote – Abspann „Navi-Gebote · höchstes“, Pause „Navi-Gebote“,
     // Job „25 Navi-Gebote überstehen“ – wie „Danke an · Navi-Gebote · N Gebote“ darunter. Code-Audit 11 R26-Z1,
     // 19.12.2026: Das Rad zählte mit, und der Abspann nannte nach jedem Rad ein Gebot mehr als die Liste der Bieter)
-    this.ui.toast(`🎡 Glücksrad: ${t.name}`, 'good', 'auktion');
+    this.ui.toast(`🎡 Glücksrad: ${t.name}`, 'good', 'auktion', null, FRIST.neu);
     this.audio.naviAlert();
     this.announceTarget(t, false, name);
     this.onMood('curious', 1);
@@ -812,7 +813,7 @@ export class ZielPart {
     const who = nv.bidder;
     const zu = nv.gebotText;
     // (beim Fernziel steht der große Hinweis schon am Rand: fernziel)
-    if (!fern) this.ui.toast(`🔨 Zuschlag: ${who} · ${zu} · ${t.name}`, 'good', 'auktion');
+    if (!fern) this.ui.toast(`🔨 Zuschlag: ${who} · ${zu} · ${t.name}`, 'good', 'auktion', null, FRIST.neu);
     // (nach dem Gedankenstrich geht der Satz klein weiter: „Die Ausfahrt ist genommen – das Ziel steht fest“; Code-Audit
     // 11 R25-M2, 19.12.2026: dort stand „– Das Ziel“)
     const strich = abfahrt || fern;
@@ -1028,7 +1029,7 @@ export class ZielPart {
     if (t && zum.d < 0 && -zum.d <= H.tip && this.zielTipp !== t) {
       this.zielTipp = t;
       this.zielHint = true;
-      this.ui.toast(fillTemplate(ZIEL_TEXT.vorn, { m: Math.max(10, Math.round(-zum.d / 10) * 10) }), 'info', 'zielHalt');
+      this.ui.toast(fillTemplate(ZIEL_TEXT.vorn, { m: Math.max(10, Math.round(-zum.d / 10) * 10) }), 'info', 'zielHalt', null, FRIST.weg);
     }
     this.zielStand = Math.abs(this.player.speed) < 0.15 ? (this.zielStand || 0) + dt : 0;
     const daneben = Math.abs(zum.d) <= H.near && (zum.d !== 0 || !zum.lane);
@@ -1037,7 +1038,7 @@ export class ZielPart {
     this.zielNoteT = this.t;
     this.zielHint = true;
     const m = Math.max(1, Math.round(Math.abs(zum.d)));
-    this.ui.toast(zum.d < 0 ? fillTemplate(ZIEL_TEXT.noch, { m }) : zum.d > 0 ? fillTemplate(ZIEL_TEXT.weit, { m }) : ZIEL_TEXT.spur, 'info', 'zielHalt');
+    this.ui.toast(zum.d < 0 ? fillTemplate(ZIEL_TEXT.noch, { m }) : zum.d > 0 ? fillTemplate(ZIEL_TEXT.weit, { m }) : ZIEL_TEXT.spur, 'info', 'zielHalt', null, FRIST.weg);
   }
 
   /** Der Wagen steht am Brunnen des Navi-Ziels: Ankunft feiern, dann BrunnenTV. */
@@ -2010,7 +2011,7 @@ export class ZielPart {
         if (!frei()) return void nachher();
         this.voiceUntil = Math.max(this.voiceUntil, this.t + d + DS.quiet);
         line = this.ui.adam(text, d + 0.8);
-        this.ui.toast('🗳️ Zwischenstopp? ' + V.opt.map((o, i) => `${i + 1} ${o.t.name}`).join(' · '), 'info', 'zwischen');
+        this.ui.toast('🗳️ Zwischenstopp? ' + V.opt.map((o, i) => `${i + 1} ${o.t.name}`).join(' · '), 'info', 'zwischen', null, FRIST.jetzt);
         this.zwischenStimmen(V, d);
       },
       onDrop: () => {
@@ -2085,7 +2086,7 @@ export class ZielPart {
     const umweg = aus ? 0 : zwischenUmweg(nv, V.haupt, o.t).secs;
     if (!aus && umweg > Math.min(ZWISCHEN.umweg, this.zwischenRest()) && (V.szene || umweg > o.umweg + 1)) aus = 'zeit';
     if (aus) {
-      this.ui.toast('🛑 ' + fillTemplate(ZWISCHEN_TEXT.aus, { grund: ZWISCHEN_TEXT.grund[aus] }), 'info', 'zwischen');
+      this.ui.toast('🛑 ' + fillTemplate(ZWISCHEN_TEXT.aus, { grund: ZWISCHEN_TEXT.grund[aus] }), 'info', 'zwischen', null, FRIST.neu);
       return;
     }
     if (this.auction.phase === 'offen') this.zuschlag();
@@ -2100,7 +2101,7 @@ export class ZielPart {
     this.zwischen = { t: o.t, haupt: V.haupt, folge: false, t0: this.t, umweg };
     this.stats.zwischen = (this.stats.zwischen || 0) + 1;
     nv.zwischenZiel(o.t);
-    this.ui.toast('🛑 ' + fillTemplate(knapp ? ZWISCHEN_TEXT.knapp : ZWISCHEN_TEXT.ergebnis, { ort: o.t.name, n: max }), 'good', 'zwischen');
+    this.ui.toast('🛑 ' + fillTemplate(knapp ? ZWISCHEN_TEXT.knapp : ZWISCHEN_TEXT.ergebnis, { ort: o.t.name, n: max }), 'good', 'zwischen', null, FRIST.neu);
     // (gilt, solange dieser Zwischenstopp vor dem Wagen liegt – R29-Antwort-13)
     const zw = this.zwischen;
     const omi = fillTemplate(ZWISCHEN_TEXT.omi, { ort: o.t.name, ziel: V.haupt.name });
