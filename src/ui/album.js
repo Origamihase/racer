@@ -14,7 +14,8 @@ import { addBadges, countryName } from '../map/mapview.js';
 import { places } from '../map/graph.js';
 import { heftOf, heftCounts, dingName } from '../game/kaugummi.js';
 import { KAMMER, FARBE, BALL, ECHT } from '../world/xxl/kaugummi.js';
-import { keysOf } from './controls.js';
+import { hinweisTaste } from './controls.js';
+import { AKTIONEN } from './touch.js';
 import { fmtOdo } from '../map/navroute.js';
 import { vorOrt } from '../ortsform.js';
 
@@ -226,7 +227,7 @@ export function kaugummiHeft(card, save) {
   chip('🎲', c.w === 1 ? '1 Wette gewonnen' : `${fmtNum(c.w)} Wetten gewonnen`);
   chip('🏪', `${fmtNum(c.benutzt)} von ${fmtNum(c.automaten)} Automaten`);
   chip('🎨', `${fmtNum(c.sorten)} von ${fmtNum(c.alle)} Sorten`);
-  if (!c.z) el('p', 'album-empty', box, `Noch leer. In jedem dritten deutschen Ort steht ein Kaugummiautomat rechts am Straßenrand, im Navi und auf der Karte mit 🍬 markiert. Kurz vorher gibt der Chat einen Tipp: daneben anhalten, dann ${keysOf('kaugummi')[0]} drücken (auf dem Handy der Knopf „Kaugummi ziehen“).`);
+  if (!c.z) el('p', 'album-empty', box, `Noch leer. In jedem dritten deutschen Ort steht ein Kaugummiautomat rechts am Straßenrand, im Navi und auf der Karte mit 🍬 markiert. Kurz vorher gibt der Chat einen Tipp. Daneben anhalten und ${hinweisTaste('kaugummi', 'keyboard')} oder am Gamepad ${hinweisTaste('kaugummi', 'gamepad')} drücken. Auf dem Handy „${AKTIONEN.kaugummi.label}“ antippen.`);
   // je Kammer: was schon gezogen wurde
   const grid = el('div', 'kg-sorten', box);
   for (const [k, K] of Object.entries(KAMMER)) {

@@ -153,7 +153,7 @@ export class Marktkauf {
     const genug = o && this.angebot(o.sec).length > 0;
     const bereit = !!hier && !!genug;
     // Beim letzten Stück Bremsweg darf ein zu früher Druck keinen Ladestopp bestellen.
-    const neben = !!genug && (bereit || (o.d <= 0 && g.player.s <= o.b.s1));
+    const neben = !!hier || !!(o && o.d <= 0 && g.player.s <= o.b.s1);
     if (neben && !this.nebenLuecke) g.ui.dropKey('ladestopp');
     this.nebenLuecke = neben;
     if (bereit && (!this.bereit || g.t - this.hintT >= PARK.remind)) {
@@ -163,6 +163,11 @@ export class Marktkauf {
       g.ui.toast('🅿️ Weihnachtsmarkt · ' + taste, 'info', 'marktkauf');
     } else if (!bereit && this.bereit) g.ui.dropKey('marktkauf');
     this.bereit = bereit;
+    // Ohne Angebot gibt es keinen Knopf. Den Grund schon beim Anhalten nennen.
+    if (hier && !genug && !this.arm.has(hier.sec)) {
+      this.arm.add(hier.sec);
+      g.ui.toast(shopLocked(kontoStand(g.save?.wallet, g.money)) ? KAUF_TEXT.minus : KAUF_TEXT.kleingeld, 'bad', 'marktkauf');
+    }
     if (hier || !genug || this.tipped.has(o.sec)) return;
     if (o.d >= PARK.nah || Math.abs(g.player.speed) < PARK.langsam) {
       this.tipped.add(o.sec);
@@ -210,12 +215,7 @@ export class Marktkauf {
   start({ sec, b }) {
     const g = this.g;
     const dinge = this.angebot(sec);
-    if (!dinge.length) {
-      if (this.arm.has(sec)) return null;
-      this.arm.add(sec);
-      g.ui.toast(shopLocked(kontoStand(g.save?.wallet, g.money)) ? KAUF_TEXT.minus : KAUF_TEXT.kleingeld, 'bad', 'marktkauf');
-      return null;
-    }
+    if (!dinge.length) return null;
     this.done.add(sec);
     const what = g.gags.fund.laden[MARKT]((e) => dinge.includes(e));
     const szene = MARKT_SZENE[what.t];

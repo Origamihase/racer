@@ -206,6 +206,7 @@ for (const key of orte) {
       let spiegel = Infinity;
       let links = Infinity;
       const gang = new Set();
+      const lenkrad = { hinein: [0, 0], hinaus: [0, 0] };
       let steht = false;
       T.step(50, (g) => {
         const r = g.markt.run;
@@ -216,6 +217,9 @@ for (const key of orte) {
         }
         gang.add(p.gear);
         const richtung = r.phase === 'einparken' ? 'hinein' : 'hinaus';
+        const rad = lenkrad[richtung];
+        rad[0] = Math.min(rad[0], p.wheel);
+        rad[1] = Math.max(rad[1], p.wheel);
         enge[richtung] = Math.min(enge[richtung], abstand(autos, p.s, p.x, p.yaw));
         for (const [qx, qs, aussen] of umriss(p.s, p.x, p.yaw)) {
           const rand = STREET.curbR + buchtTiefe(b, qs) - qx;
@@ -225,6 +229,7 @@ for (const key of orte) {
         }
       });
       ok(steht && gang.has('D') && gang.has('R') && !T.g.markt.run && Math.abs(p.x - 9) < 1e-6 && p.gear === 'D' && p.speed === 0, `${wo}: falscher Halt oder falsche Übergabe`);
+      ok(Object.values(lenkrad).every(([l, r]) => l < -0.5 && r > 0.5) && Math.abs(p.wheel) < 0.01, `${wo}: Lenkrad beim Rangieren ${JSON.stringify(lenkrad)}`);
       ok(links >= (STREET.lane + STREET.other) / 2 && bord > 0.1 && spiegel > 0.05 && enge.hinein > 0.2 && enge.hinaus > 0.2, `${wo}: links ${links}, Bordstein ${bord}, Spiegel ${spiegel}, parkende Wagen ${JSON.stringify(enge)}`);
     }
     // Wo auch immer er am rechten Rand der Straße entlangfährt, bleibt neben den parkenden Autos Platz
@@ -315,6 +320,11 @@ console.log(`Parklücke in ${orte.length} Orten geprüft, zwischen den Autos ble
   Z.trip.s = sec.spotS + ZIEL_FENSTER.after;
   Z.step(30);
   ok(!Z.log.toast.length, `am Navi-Ziel vor der Folge: ${Z.log.toast.map((x) => x.text)}`);
+  const vorFolge = Z.trip.s;
+  Z.trip.s = (b.s0 + b.s1) / 2;
+  Z.step(1);
+  ok(!druck(Z) && !Z.g.markt.run && !Z.log.toast.length, 'an der Lücke am Navi-Ziel vor der Folge schon Einparken angeboten');
+  Z.trip.s = vorFolge;
   sec.spotDone = true;
   Z.step(40);
   ok(Z.log.toast.length === 1 && Z.log.toast[0].text === KAUF_TEXT.hier, `am Navi-Ziel nach der Folge: ${Z.log.toast.map((x) => x.text)}`);
@@ -334,15 +344,16 @@ console.log(`Parklücke in ${orte.length} Orten geprüft, zwischen den Autos ble
   B.g.player.speed = 0;
   B.step(0.1);
   ok(druck(B) === 'einparken' && !B.g.markt.free(), 'im Stand neben der Lücke kein Einparken oder eine zweite Aktion möglich');
-  // ohne Geld kündigt der Rand nichts an, was es nicht gibt; in einer anderen Szene auch nicht
+  // Ohne Geld erklärt der Rand erst beim Halt, warum es keinen Einkauf gibt.
   for (const [name, o, vorher] of [['ohne Geld', { money: 0 }], ['im Minus', { money: 20, wallet: -60 }], ['im Funkloch', {}, (g) => (g.funkloch = 5)], ['beim Laden', {}, (g) => (g.charging = {})], ['am Automaten', {}, (g) => (g.kaugummi.run = {})], ['in einer Folge', {}, (g) => (g.tv = {})]]) {
     const A = spiel([sec], () => plan, o);
     vorher?.(A.g);
     A.trip.s = b.s0 - 100;
     A.step(5);
+    ok(!A.log.toast.length, name + ': vor der Lücke schon einen Hinweis gegeben');
     A.trip.s = (b.s0 + b.s1) / 2;
     A.step(5);
-    ok(!druck(A) && !A.log.toast.length && !A.g.markt.run, `${name}: ${A.log.toast.map((x) => x.text)}${A.g.markt.run ? ', Szene' : ''}`);
+    ok(!druck(A) && A.log.toast.length === (vorher ? 0 : 1) && !A.g.markt.run, `${name}: ${A.log.toast.map((x) => x.text)}${A.g.markt.run ? ', Szene' : ''}`);
   }
 }
 
@@ -476,10 +487,9 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
   };
   for (const [name, o, text] of [['im Minus', { money: 5, wallet: -40 }, KAUF_TEXT.minus], ['ohne Kasse', { money: 0.5, wallet: 80 }, KAUF_TEXT.kleingeld]]) {
     const S = geparkt(o);
+    S.g.akku.stopOffer = () => true;
     S.step(30);
-    ok(!druck(S), `${name}: kein Angebot ohne Geld`);
-    S.g.markt.press();
-    S.g.markt.press();
+    ok(!aktion(S.g), name + ': neben der Lücke keine Ersatzaktion anbieten');
     ok(!S.g.markt.run && S.g.money === o.money && S.log.toast.length === 1 && S.log.toast[0].text === text, `${name}: ${S.log.toast.map((x) => x.text)}${S.g.markt.run ? ', Szene' : ''}`);
     // kommt Geld, steigt er doch noch aus
     S.g.money = 90;
@@ -503,6 +513,29 @@ console.log(`Szene: ${laengen[0][0].toFixed(1)} s („${laengen[0][1]}“) bis $
 {
   const { sec, plan } = plaene.get('Berlin');
   const b = buchtOf(sec);
+  // Mitten im Rückwärtsbogen abbrechen. Die Szene steuert den Wagen allein,
+  // auch wenn der Fahrer Strom gibt. Beim Abspann steht er gerade in der Spur.
+  {
+    const S = makeStream({ seed: 3 });
+    const g = S.game;
+    S.step(20);
+    g.world.town = () => ({ plan });
+    g.world.hold = () => {};
+    g.money = 60;
+    const p = g.player;
+    Object.assign(p, { x: 9, s: (b.s0 + b.s1) / 2, speed: 0 });
+    const run = g.markt.start({ sec, b });
+    let physik = 0;
+    const update = p.update.bind(p);
+    p.update = (...args) => { physik++; update(...args); };
+    for (let i = 0; i < run.fahrt.ein / S.DT; i++) {
+      S.step(S.DT);
+      if (p.gear === 'R' && Math.abs(p.yaw) > 0.3) break;
+    }
+    ok(!physik && p.gear === 'R' && Math.abs(p.yaw) > 0.3, `Parkfahrt mit ${physik} normalen Fahrschritten, Gang: ${p.gear}`);
+    g.end('quit');
+    ok(!g.markt.run && p.x === 9 && p.gear === 'D' && !p.speed && !p.yaw && !p.yaw1 && !p.wheel && !g.breakdown['Mitleidskäufe'], 'Abbruch beim Einparken: Wagen steht quer oder Einkauf gebucht');
+  }
   for (const [wann, bis] of [['vor dem Bezahlen', 'rede'], ['nach dem Bezahlen', 'zeigen'], ['ganz', null]]) {
     const S = makeStream({ seed: 3 });
     const g = S.game;
