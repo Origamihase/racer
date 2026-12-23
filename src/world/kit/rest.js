@@ -6,6 +6,9 @@
 // Mitte ihrer Grundfläche im Ursprung (centre). Alles hält eine Nahaufnahme aus 2–4 m in 1,2 m Höhe aus.
 import * as THREE from 'three';
 import { PAL, CITY, mix, makeKit, textPanel, textMaterial, fitFont, FONT, Bau, compose } from './citycore.js';
+import { LAMP_OFF } from './street.js';
+import { parkLkwNetze } from '../../models/autobau.js';
+import { ohneWurf } from '../../util.js';
 
 const TAU = Math.PI * 2;
 const C = {
@@ -13,7 +16,7 @@ const C = {
   cream: 0xe8e4da, under: 0xcfc8b8, column: 0xaab3bb, terracotta: 0xe39a72, wall: 0xf0e0c4, glass: PAL.glass,
   fascia: 0xb8b2a6, yard: 0x9a968c, teal: 0x5fbfa0, screen: 0x3d4a55, body: 0xcfd4d6, cable: 0x4a4543,
   cabinet: 0xa9b3a8, cap: 0x7f9b86, mustard: 0xe8b13a, ev: 0x9ccf8f, timber: 0xb98e5e, timberDark: 0x8f6a46,
-  lawn: PAL.grass[2], warm: 0xfff1c9, cab: 0xeef0ee, tyre: 0x4a4f57, frame: PAL.frame, door: 0x7d93a6, red: 0xd9604a,
+  lawn: PAL.grass[2], warm: 0xfff1c9, tyre: 0x4a4f57, frame: PAL.frame, door: 0x7d93a6, red: 0xd9604a,
   // Unterseiten der Dächer leuchten (wie echte Tank- und Ladedächer): unbeleuchtet lägen sie im schwachen Bodenlicht
   // des Himmels (bei Wolken olivgrün) und sähen schmutzig aus
   soffit: 0xc9c2b2, soffitShade: 0xb3ab9a, plug: 0x5a5552,
@@ -21,6 +24,7 @@ const C = {
   pump: 0xf4efe6, pv: 0x2c4a73, pvFrame: 0xc3c8cc, membrane: 0xc9c6bd, juice: 0xf3cf3f, glassRim: 0xe4eef0, straw: 0xe5483a,
 };
 C.postCap = mix(C.body, C.screen, 0.25);
+C.runge = mix(C.white, C.steel, 0.4);
 const defs = {};
 // Grundfläche einer ganzen Rastanlage (layout.js REST: 86 × 180 m)
 const REST_W = 86;
@@ -329,39 +333,58 @@ defs.preis_pylon = {
 };
 
 // =================================================================================================================
-// 3. Parkender Lkw: Fahrerhaus 2,5 m, Auflieger 13 m; Farbe nur am Auflieger (meist weiß, selten blau, senf, koralle)
+// 3. Wartender Lkw: der Sattelzug des Verkehrs (models/sattelzug.js) ohne Leute und mit ausgeschalteten Lichtern.
+// Fahrerhaus, Bug der Plane und ein Streifen darauf in der Instanzfarbe, der Rest der Plane weiß (ohne Schrift).
 // =================================================================================================================
+/** Plane: halbe Breite, Unter- und Oberkante, Stirnwand und Heck (z), wie im Verkehr (models/vehicles.js truckGeometry). */
+const PLANE = { x: 1.275, y0: 1.275, y1: 4.025, vorn: -5.35, hinten: 8.25 };
+/**
+ * Die Plane im Rahmen des Lkw (Front nach −z). Jede Seite ist eine Reihe von Feldern nebeneinander in einer Ebene:
+ * Nichts liegt übereinander, also flimmert auch aus der Ferne nichts. Grenzen der Felder als [z unten, z oben], vom Bug
+ * zum Heck; nah dazu die Rungen, über denen sich die Plane spannt, und am Heck die beiden Türen mit ihren Stangen.
+ */
+function plane(b) {
+  const { T, F } = b;
+  const near = !b.lod;
+  const { x, y0, y1, vorn, hinten } = PLANE;
+  const schraeg = (z) => [z, z - 1.1];
+  const felder = [[T, 0xffffff, schraeg(-1.9)], [F, C.white, schraeg(-1.45)], [T, 0xffffff, schraeg(-0.85)]];
+  if (near) for (const z of [1.5, 3.75, 6]) felder.push([F, C.white, [z, z]], [F, C.runge, [z + 0.05, z + 0.05]]);
+  felder.push([F, C.white, [hinten, hinten]]);
+  b.mirror(() => {
+    let [u0, o0] = [vorn, vorn];
+    for (const [eimer, farbe, [u1, o1]] of felder) {
+      eimer.quad([x, y0, u1], [x, y0, u0], [x, y1, o0], [x, y1, o1], farbe);
+      [u0, o0] = [u1, o1];
+    }
+  });
+  F.quad([-x, y1, hinten], [x, y1, hinten], [x, y1, vorn], [-x, y1, vorn], C.white);
+  F.quad([x, y0, vorn], [-x, y0, vorn], [-x, y1, vorn], [x, y1, vorn], C.white);
+  // Heck: unten ein Band in der Instanzfarbe
+  const band = 0.5;
+  T.rect(0, y0, hinten, 2 * x, band, 0xffffff);
+  F.rect(0, y0 + band, hinten, 2 * x, y1 - y0 - band, C.white);
+  if (!near) return;
+  F.box(0, y0 + 0.03, hinten + 0.01, 0.03, y1 - y0 - 0.09, 0.02, C.tyre, { skip: 'kb' });
+  for (const s of [-1, 1]) for (const d of [0.3, 0.92]) {
+    F.rod([s * d, y0 + 0.02, hinten + 0.035], [s * d, y1 - 0.08, hinten + 0.035], 0.02, C.steelLight, { seg: 4 });
+    F.box(s * (d - 0.1), 1.9, hinten + 0.03, 0.2, 0.05, 0.03, C.tyre, { skip: 'k' });
+  }
+}
+const lkwNetze = new Map();
 defs.lkw_stehend = {
   kind: 'rest', far: true,
-  tints: [0xf1ece2, 0xf1ece2, 0xf1ece2, 0xf1ece2, 0xf1ece2, 0xf1ece2, 0x3f6fa8, 0xe8b13a, 0xd9604a],
+  tints: [PAL.awning[1], PAL.red, PAL.frame, PAL.awning[3], PAL.awning[2], PAL.door[2]],
   make(b) {
-    const { T, F, G } = b;
-    const near = !b.lod;
-    const seg = near ? 2 : 1;
-    // Fahrerhaus vorn (+z), Auflieger dahinter, Fahrgestell, sechs Räder
-    F.rbox(0, 0.7, 6.95, 2.5, 2.9, 2.4, 0.35, C.cab, { seg });
-    F.rbox(0, 3.6, 6.75, 2.3, 0.34, 1.9, 0.3, C.cab, { seg });
-    F.box(0, 0.45, -1.0, 1.4, 0.72, 14.0, C.tyre); // bis in den Boden des Aufliegers
-    F.box(0, 0.5, -8.0, 2.3, 0.16, 0.12, C.tyre);
-    T.rbox(0, 1.15, -1.45, 2.55, 2.85, 13.3, 0.18, 0xffffff, { seg });
-    if (near) {
-      G.rect(0, 2.15, 8.16, 2.1, 1.1, PAL.glassDark, { g: [1.1, 0.8] });
-      G.rect(0, 1.3, 8.16, 1.5, 0.66, mix(C.cab, CITY.ink, 0.3));
-      G.rect(0, 0.95, 8.16, 2.3, 0.3, C.tyre);
-      for (const s of [-1, 1]) {
-        G.rect(s * 0.95, 1.3, 8.165, 0.34, 0.18, 0xfff4d6);
-        b.at(s * 1.26, 0, 7.2, s * Math.PI / 2, () => G.rect(0, 2.2, 0, 1.0, 0.9, PAL.glassDark, { g: [1.1, 0.8] }));
-        F.rod([s * 1.2, 2.75, 7.95], [s * 1.5, 2.75, 7.95], 0.03, C.tyre, { seg: 4 });
-        F.rbox(s * 1.52, 2.15, 7.95, 0.1, 0.62, 0.2, 0.04, C.tyre, { seg: 1, bottom: true });
-      }
-      b.at(0, 0, -8.11, Math.PI, () => {
-        for (const s of [-1, 1]) G.rect(s * 0.95, 1.3, 0, 0.34, 0.16, C.red);
-        G.rect(0, 1.3, 0, 0.5, 0.3, mix(C.white, CITY.ink, 0.1));
-      });
-    }
-    // Räder: die flache Unterkante des Vielecks liegt auf dem Boden (Mitte in Höhe r · cos(π / seg))
-    const ws = near ? 10 : 6;
-    for (const z of [7.0, -5.0, -6.4]) for (const s of [-1, 1]) b.xf([s * 1.12, 0.52 * Math.cos(Math.PI / ws), z], [0, 0, Math.PI / 2], 1, () => F.cyl(0, -0.15, 0, 0.52, 0.52, 0.3, C.tyre, { seg: ws, bottom: true }));
+    const grob = b.lod > 0;
+    if (!lkwNetze.has(grob)) lkwNetze.set(grob, ohneWurf(() => parkLkwNetze(LAMP_OFF, grob)));
+    const netz = lkwNetze.get(grob);
+    b.xf([0, 0, 0], [0, Math.PI, 0], 1, () => {
+      b.T.geometrie(netz.lack, false);
+      b.G.geometrie(netz.glas, false);
+      b.F.geometrie(netz.rest, false);
+      plane(b);
+    });
     return { w: 2.6, d: 16.5, h: 4.0, centre: true };
   },
 };

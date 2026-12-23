@@ -51,6 +51,10 @@ Nachbearbeitung, keine zusätzlichen Lichter.
   der Karosserie und hebt es gemeinsam ab; damit es in der Ferne nicht flimmert, rückt es der Vertex-Shader über das
   Attribut `lage` ein paar Tiefenstufen zum Auge. Derselbe Shader dreht die Räder. Wer ein Teil ergänzt, setzt es dort
   ein und nicht als eigenes Netz. `autobau-test`, `fernverkehr-test` und `nachtlicht-test` prüfen das.
+- Auch was im Ort steht, kommt aus diesem Bauplan: die geparkten Autos, die Lkw in den Wartespuren der Terminals und die
+  Autos auf dem Autozug (`parkNetze` und `parkLkwNetze` in `autobau.js`, `stehendesAuto` in `kit/street.js`), ohne Leute
+  und mit Lichtern aus. Tiefenstufen gibt es dort nicht, jede Lage liegt mindestens einen Millimeter vor der nächsten.
+  Leuchten, Griffe und Fugen (`n.klein` in `blech.js`) werfen keinen Schatten.
 - Am Rand der Straßen wachsen Grasbüschel und Wiesenblumen (`src/world/gras.js`): kleine dicht an der Kante des Asphalts,
   Horste am Rand des gemähten Streifens, lockerer in der Wiese dahinter und um die Füße der Bäume. Sie stehen in Flecken,
   nicht als Teppich, und jeder Fleck blüht in einer Farbe. Ein Halm nimmt am Fuß die Farbe der Wiese unter ihm und wird

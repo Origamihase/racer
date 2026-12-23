@@ -136,7 +136,7 @@ export function vorn(n, K, g) {
     }
     if (G.rahmen) haut.auflegen(n, rundeck(mitRand(r), (G.rund ?? 0.03) + r, K.rund), G.rahmen);
     haut.auflegen(n, ecken(K, e, G.rund ?? 0.03), 'einlass', G.rahmen ? { ueber: 0.006, lage: 2 } : undefined);
-    if (K.stufe && K.fein) continue;
+    if (K.stufe && K.fein && !K.streben) continue;
     const [q, hoehe] = [G.streben ?? 3, G.dick ?? 0.009];
     for (let k = 1; k <= q; k++) {
       const t = k / (q + 1);
@@ -198,7 +198,7 @@ export function leuchteHinten(n, K, R) {
 function hinten(n, K, g) {
   const { haut } = K.auf;
   const nah = K.fein;
-  for (const [a, b, rund, spalte, l = 1] of g.mitte ?? []) if (nah || (spalte !== 'fuge' && spalte !== 'chrom')) haut.auflegen(n, ecken(K, mittig(K, 'h', a, b), rund), spalte, { ueber: 0.002 + 0.002 * l, lage: l });
+  for (const [a, b, rund, spalte, l = 1] of g.mitte ?? []) if (nah || (spalte !== 'fuge' && spalte !== 'chrom')) haut.auflegen(n, ecken(K, mittig(K, 'h', a, b), rund), spalte, { ueber: 0.002 + 0.003 * l, lage: l });
   for (const [orte, rund, spalte] of g.hinten ?? []) if (nah || spalte === 'lippe') haut.auflegen(n, ecken(K, orte.map((o) => ort(K, o)), rund), spalte, { ueber: 0.006, lage: 2 });
   if (!nah) return;
   for (const [x, y, b, h] of g.auspuff ?? []) {
@@ -375,7 +375,7 @@ function spiegel(n, K, stufe) {
       n.quad(H[i], H[j], V[j], V[i], farbe, [0, 1, 2].map((a) => (a === 2 ? -0.03 : (H[i][a] + H[j][a]) / 2 - m[a])));
     }
     n.quad(...V, farbe, [0, 0, -1]);
-    n.quad(...H, 'rahmen', [0, 0, 1]);
+    n.quad(...H, 'glasHell', [0, 0, 1]);
     return;
   }
   if (stufe > 0) {
@@ -474,12 +474,12 @@ function wischer(n, K, g) {
 }
 
 /**
- * Hinter den Scheiben: Sitze mit Kopfstützen, am Steuer (links) ein Mensch (leer: geparkt, nur die Sitze von der Seite;
- * in der mittleren Form ist alles eckig, ein Kopf ist dort fünf Bildpunkte hoch, und fern bleiben Jacke und Gesicht).
+ * Hinter den Scheiben: Sitze mit Kopfstützen, am Steuer (links) ein Mensch (K.leer: nur die Sitze von der Seite; in der
+ * mittleren Form ist alles eckig, ein Kopf ist dort fünf Bildpunkte hoch, und fern bleiben Jacke und Gesicht).
  * Gezeichnet auf dem Glas, dort, wo man sie aus einiger Entfernung in Augenhöhe durch die Scheibe sähe.
  */
-function insassen(n, K, leer = false) {
-  const { auf, front, heck, saeule, rand, p, kante, langV, langH } = K;
+function insassen(n, K) {
+  const { auf, front, heck, saeule, rand, p, kante, langV, langH, leer } = K;
   const eckig = !K.rund;
   const fern = K.stufe === 2;
   const sitz = 0.37; // Mitte eines Sitzes quer
@@ -494,8 +494,7 @@ function insassen(n, K, leer = false) {
   const H = glas(heck, langH);
   // Sitz, Kleidung, Haare, Gesicht (vor der Kleidung: Am Kinn liegen sie übereinander)
   // (Geparkte Wagen haben keine Lagen in der Tiefe, sie gehen im Ort auf: Die Sitze stehen dort weiter vor dem Glas.)
-  const vor = leer ? 0.002 : 0;
-  const lagen = [{ ueber: 0.006 + vor, lage: 3 }, { ueber: 0.0068 + vor, lage: fern ? 3 : 4 }, { ueber: 0.0084, lage: 5 }, { ueber: 0.0076, lage: fern ? 3 : 4 }];
+  const lagen = [{ ueber: leer ? 0.008 : 0.006, lage: 3 }, { ueber: 0.0068, lage: fern ? 3 : 4 }, { ueber: 0.0084, lage: 5 }, { ueber: 0.0076, lage: fern ? 3 : 4 }];
   const kasten = (x, y0, b0, b1, h, r) => rundeck([[x - b0, y0], [x + b0, y0], [x + b1, y0 + h], [x - b1, y0 + h]], r * k, eckig ? 0 : 2);
   const kopf = (x, y, rx, ry) => (eckig ? kasten(x, y - ry * 0.88, rx * 0.88, rx * 0.88, ry * 1.76, 0) : oval(x, y, rx, ry, 12));
   // ein Sitz: Lehne und Kopfstütze
@@ -610,7 +609,7 @@ export function einzelheiten(n, K, stufe) {
     vorn(n, K, g);
     leuchteHinten(n, K, g.rueckleuchten);
     hinten(n, K, g);
-    insassen(n, K, K.fein && stufe > 0);
+    insassen(n, K);
     if (!K.fein) return;
     if (g.zeichen?.[0]) zeichen(n, K, 0, g.zeichen[0], g.zeichen[2]);
     if (g.zeichen?.[1]) zeichen(n, K, K.G.lang, g.zeichen[1]);

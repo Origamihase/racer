@@ -1418,26 +1418,36 @@ prop('signPosts', 'sign', (b) => {
 export const LAMP_OFF = frei({ tail: 0x6a2420, head: 0x8f8c82 });
 
 /**
- * Geparktes Auto im Bauplan des Verkehrs (models/autobau.js), auf die Maße des Stellplatzes gestreckt (L Länge, Wd
- * Breite), Front nach +z. Lichter aus (LAMP_OFF). Die Fernfassung (lod 1) ist die grobe Fernform des Verkehrs. Die Netze
- * entstehen ohne Wurf (ohneWurf): der Baukasten zieht dieselben Zufallszahlen wie vor Paket B7.
+ * Stehendes Auto im Bauplan des Verkehrs (models/autobau.js), auf die Länge L und die Breite Wd gestreckt, Front nach
+ * +z, Lichter aus (LAMP_OFF). farbe: fester Lack, sonst färbt ihn die Instanzfarbe. grob: die Fernform des Verkehrs, so
+ * sieht man es ab 260 m (Fassung lod 1). schatten false: Er wirft keinen (kit/terminal.js, Autozug). Die Netze entstehen
+ * ohne Wurf (ohneWurf): der Baukasten zieht dieselben Zufallszahlen wie vor Paket B7.
  */
 const parkCache = new Map();
-function parkAuto(b, typ, L, Wd, extra) {
+export function stehendesAuto(b, typ, L, Wd, { farbe = null, grob = b.lod > 0, schatten = true } = {}) {
   const p = CAR_TYPES[typ];
-  const grob = b.lod > 0;
-  const key = typ + '|' + (grob ? 1 : 0);
-  if (!parkCache.has(key)) parkCache.set(key, ohneWurf(() => parkNetze(p, LAMP_OFF, grob)));
-  const netz = parkCache.get(key);
-  const sx = Wd / (2 * p.half + 0.06);
-  const sz = L / p.L;
-  b.xf([0, 0, 0], [0, Math.PI, 0], 1, () => b.xf([0, 0, 0], [0, 0, 0], [sx, 1, sz], () => {
-    b.T.geometrie(netz.lack, false);
+  const einmal = (key, bau) => {
+    if (!parkCache.has(key)) parkCache.set(key, ohneWurf(bau));
+    return parkCache.get(key);
+  };
+  const netz = einmal(`${typ}|${grob}`, () => parkNetze(p, LAMP_OFF, grob));
+  const lack = farbe === null ? netz.lack : einmal(`${typ}|${grob}|${farbe}`, () => {
+    const g = netz.lack.clone();
+    const [c, f] = [g.attributes.color, new THREE.Color(farbe)];
+    for (let i = 0; i < c.count; i++) c.setXYZ(i, c.getX(i) * f.r, c.getY(i) * f.g, c.getZ(i) * f.b);
+    return g;
+  });
+  b.xf([0, 0, 0], [0, Math.PI, 0], 1, () => b.xf([0, 0, 0], [0, 0, 0], [Wd / (2 * p.half + 0.06), 1, L / p.L], () => {
+    (farbe === null ? b.T : b.F).geometrie(lack, false, schatten);
     b.G.geometrie(netz.glas, false);
-    b.F.geometrie(netz.rest, false);
+    b.F.geometrie(netz.rest, false, schatten);
   }));
-  if (extra && !grob) extra(b, L, Wd, p.H);
-  return { w: Wd + 0.06, d: L + 0.12, h: p.H };
+}
+function parkAuto(b, typ, L, Wd, extra) {
+  stehendesAuto(b, typ, L, Wd);
+  const top = CAR_TYPES[typ].H;
+  if (extra && !b.lod) extra(b, L, Wd, top);
+  return { w: Wd + 0.06, d: L + 0.12, h: top };
 }
 const CAR_TINTS = [0xe5483a, 0x3f8fd0, 0xf2b632, 0x4fae6a, 0xf4a6c0, 0xfdfbf5, 0x6b7fa8, 0xb07cc6];
 prop('carSmall', 'car', (b) => parkAuto(b, 'klein', 3.2, 1.62), { tints: CAR_TINTS });

@@ -554,9 +554,9 @@ function baueScheiben(n, K, stufe) {
 
 /**
  * Der ganze Pkw in einer Form (stufe 0 nah, 1 mittel, 2 fern): Netz, Mitte im Ursprung, Bug bei −z. polizei: blaues Band
- * über die Flanken, darüber der Neonstreifen. geparkt: die mittlere Form mit mehr Einzelheiten, ohne Leute (die Wagen am
- * Straßenrand sieht man aus der Nähe, und es sind viele). Liefert { K (die Flächen, für alles, was noch darauf sitzt), geo, tafel
- * (Ort der Kennzeichen), blinker [links, rechts] }.
+ * über die Flanken, darüber der Neonstreifen. geparkt: ohne Leute, die mittlere Form mit mehr Einzelheiten (die Wagen am
+ * Straßenrand sieht man aus der Nähe, und es sind viele). Liefert { K (die Flächen, für alles, was noch darauf sitzt), geo,
+ * tafel (Ort der Kennzeichen), blinker [links, rechts] }.
  */
 export function pkwBau(typ, stufe, { polizei = false, geparkt = false } = {}) {
   // (Wohnmobil: Die Karosserie ist nur Fahrerhaus und Fahrgestell, der Aufbau kommt aus kastenwagen.js)
@@ -564,9 +564,11 @@ export function pkwBau(typ, stufe, { polizei = false, geparkt = false } = {}) {
   const K = karosse(p);
   const n = new Netz();
   // (Feinheiten des Gesichts und wie rund ihre Ecken sind: models/gesicht.js)
+  const feiner = geparkt && stufe === 1;
   K.stufe = stufe;
-  K.fein = stufe === 0 || geparkt;
-  K.rund = stufe === 0 ? 3 : geparkt ? 1 : 0;
+  K.fein = stufe === 0 || feiner;
+  K.rund = stufe === 0 ? 3 : feiner ? 1 : 0;
+  K.leer = geparkt;
   if (polizei) K.fuge = 'rahmen'; // (auf Blau wäre der dunkle Lack der Fugen heller als das Band)
   // (unten: dunkler Kunststoff bis an die Türen, sonst nur die Kante des Schwellers)
   const dunkelBis = p.unten ? 3 : 2;
@@ -604,7 +606,7 @@ export function pkwBau(typ, stufe, { polizei = false, geparkt = false } = {}) {
   if (polizei) balkenSockel(n, K, stufe);
   for (const a of p.axles) rad(n, { x: p.half + (stufe === 2 ? 0.026 : -0.02), r: p.wr, z: K.z(a), stufe, felge: p.felge, geparkt, bogen: K.rA + (p.verkleidung ?? 0) * 0.6 });
   const tafel = tafelOrt(K, p.gesicht ?? {});
-  if (stufe === 2 || geparkt) tafeln(n, tafel, geparkt);
+  if (stufe === 2 || geparkt) tafeln(n, tafel, feiner);
   n.spiegeln();
   const geo = n.fertig(bodenSchatten(K));
   return { K, geo, tafel, blinker: geparkt ? null : [blinker(K, -1, stufe), blinker(K, 1, stufe)] };
