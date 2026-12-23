@@ -337,13 +337,13 @@ export function registerTuermeLondonAmsterdam(T) {
   // ===========================================================================================================
   const AMS = { water: 0x6fa9c2, quay: 0x8e8478, cobble: 0xb7a996, street: 0xa29a90, bridge: 0x9b5b47, white: 0xf5f1e8, pane: 0x47525e, boat: 0x3f6b55, boatTop: 0xe9e2d2 };
   const GRACHT = [
-    { w: 6.0, h: 16, col: 0x7c3d2f, gable: 'bell' },
+    { w: 6.0, h: 16, col: 0x7c3d2f, gable: 'bell', backstein: true },
     { w: 5.2, h: 18, col: 0x3b3937, gable: 'step' },
     { w: 6.6, h: 15, col: 0xece6da, gable: 'neck' },
-    { w: 5.4, h: 17.5, col: 0xa4462f, gable: 'step' },
+    { w: 5.4, h: 17.5, col: 0xa4462f, gable: 'step', backstein: true },
     { w: 6.2, h: 16.5, col: 0x2f4b40, gable: 'bell' },
     { w: 5.6, h: 15.5, col: 0x6e7f8f, gable: 'spout' },
-    { w: 6.4, h: 17, col: 0x8a4a36, gable: 'neck' },
+    { w: 6.4, h: 17, col: 0x8a4a36, gable: 'neck', backstein: true },
   ];
   /** Giebelumriss (Breite w, Fuß y0, Höhe gh) nach Art: Glocke, Treppe, Hals, Tüte. */
   function gableOutline(kind, w, y0, gh) {
@@ -426,7 +426,7 @@ export function registerTuermeLondonAmsterdam(T) {
       if (near) F.box(0, h + gh * 0.62, 0.45, 0.22, 0.22, 0.9, 0x4a3a30);
     });
   }
-  landmark('grachten', { places: ['Amsterdam'], slot: 'square', title: 'Grachten' }, (b) => {
+  landmark('grachten', { places: ['Amsterdam'], slot: 'square', title: 'Grachten', backstein: [AMS.bridge, ...GRACHT.filter((h) => h.backstein).map((h) => h.col)] }, (b) => {
     const { F, G, W } = b;
     const near = !b.lod;
     const C = AMS;

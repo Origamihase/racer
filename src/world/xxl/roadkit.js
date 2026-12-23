@@ -435,21 +435,30 @@ const MARK_GLSL = /* glsl */ `
   float mk;
   {
     float hw = vMark.z;
-    float d;
-    if (vMark.w < 0.5) {
-      float q = mod(vMark.x, vMark2.y);
-      float a1 = max(vMark2.x - hw, hw);
-      float dx = vMark2.x >= vMark2.y ? 0.0 : min(max(max(hw - q, q - a1), 0.0), max(vMark2.y + hw - q, 0.0));
-      d = length(vec2(dx, vMark.y)) - hw;
-    } else {
-      // Schraffur: Streifen unter 45° (Abstand vMark2.x längs gemessen, Breite vMark2.y)
-      float f = (vMark.x + vMark.y) / vMark2.x;
-      d = abs(fract(f) - 0.5) * vMark2.x * 0.7071 - vMark2.y * 0.5;
-    }
-    float aa = max(fwidth(d), 1e-4);
-    mk = clamp(0.5 - d / aa, 0.0, 1.0);
+    float q = mod(vMark.x, vMark2.y);
+    float a1 = max(vMark2.x - hw, hw);
+    float dx = vMark2.x >= vMark2.y ? 0.0 : min(max(max(hw - q, q - a1), 0.0), max(vMark2.y + hw - q, 0.0));
+    float d = length(vec2(dx, vMark.y)) - hw;
+    mk = clamp(0.5 - d / max(fwidth(d), 1e-4), 0.0, 1.0);
+    // (vor der Verzweigung: darin ist fwidth nicht verlässlich)
+    float f = (vMark.x + vMark.y) / vMark2.x;
+    float w = fwidth(f);
+    if (vMark.w > 0.5) mk = mkSchraffur(f, w, vMark2.y / (vMark2.x * 0.7071));
   }
   diffuseColor.a *= mk;
+`;
+// Schraffur einer Sperrfläche: Streifen unter 45° (Abstand vMark2.x längs gemessen, Breite vMark2.y). f zählt die
+// Streifen, w ist die Breite des Bildpunkts in Streifen, weiss der weiße Anteil der Fläche. Gerechnet wird, wie viel vom
+// Bildpunkt weiß ist: Das gibt vorn glatte Kanten. Wo ein Bildpunkt so breit wird wie ein Streifen, bleibt der mittlere
+// Ton stehen, sonst ergeben Bildpunkte und Streifen zusammen große Bögen, die beim Fahren flimmern.
+const SCHRAFFUR_GLSL = /* glsl */ `
+float mkSchraffur(float f, float w, float weiss) {
+  float b = max(w, 1e-4);
+  float bis = f + 0.5 * b;
+  float von = f - 0.5 * b;
+  float anteil = (floor(bis) - floor(von)) * weiss + min(fract(bis), weiss) - min(fract(von), weiss);
+  return mix(clamp(anteil / b, 0.0, 1.0), weiss, smoothstep(0.35, 0.7, w));
+}
 `;
 export function markMaterial(layer) {
   const m = W.std({ color: 0xf2f0e8, roughness: 0.62, transparent: true, depthWrite: false, ...layer });
@@ -458,7 +467,7 @@ export function markMaterial(layer) {
     base(sh);
     sh.vertexShader = 'attribute vec4 aMark;\nattribute vec2 aMark2;\nvarying vec4 vMark;\nvarying vec2 vMark2;\n'
       + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vMark = aMark;\n  vMark2 = aMark2;');
-    sh.fragmentShader = 'varying vec4 vMark;\nvarying vec2 vMark2;\n'
+    sh.fragmentShader = 'varying vec4 vMark;\nvarying vec2 vMark2;\n' + SCHRAFFUR_GLSL
       + sh.fragmentShader.replace('#include <alphatest_fragment>', MARK_GLSL + '#include <alphatest_fragment>');
   };
   m.customProgramCacheKey = () => 'curved-world-xxl-mark';

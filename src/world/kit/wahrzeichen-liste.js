@@ -26,7 +26,7 @@ let building = null;
 /**
  * Wahrzeichen anmelden: make(b, lod) baut und gibt die Maße zurück; meta = { places, slot, far, title, spins, extras }; extras(kit) liefert Texttafeln (eigene Meshes).
  * strahler: nachts leuchten es Strahler von unten an, die so hoch über dem Boden stehen (0, bei einer Burg der Fuß ihrer
- * Mauer; was darunter liegt, bekommt noch einen Schimmer).
+ * Mauer; was darunter liegt, bekommt noch einen Schimmer). backstein: die Farben, in denen seine Wände aus Backstein sind.
  * spins: Teile, die sich drehen (Mühlenflügel, Riesenrad): [{ at: [x, y, z], ry, speed, axis, make(b, lod) }] – make
  * baut um die eigene Nabe (Drehachse axis, sonst z mit Blick nach +z), at und ry setzen die Nabe ins Stück, speed in
  * rad/s. Dann liefert build eine Gruppe mit userData.update(t), die der Ort jedes Bild aufruft.
@@ -54,6 +54,7 @@ export function landmark(name, meta, make) {
         }
       };
       if (meta.strahler !== undefined) b.licht = meta.strahler;
+      if (meta.backstein) b.backstein = new Set(meta.backstein);
       const mit = (info) => ({ ...info, ...dazu });
       const r = benannt(() => make(b, lod));
       // (ein Berg entsteht in Teilen, kit/berge.js)

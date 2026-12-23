@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { PAL, CITY, mix, makeKit, textMaterial, textPanel, fitFont, FONT, compose, Bau, atlasUV } from './citycore.js';
 import { bench, tub, ballTree, polster, aufKrone, spruce, lantern, flowerBed, bike, baumStamm, astZiele } from './parts.js';
-import { strauss } from './blumen.js';
+import { strauss, rasen } from './blumen.js';
 import { PAVES } from './steckbrief.js';
 import { frei } from './stil.js';
 import { weihnachtsmarkt } from './weihnachtsmarkt.js';
@@ -336,17 +336,21 @@ for (const [key, P] of Object.entries(PAVES)) {
   };
 }
 
-/** Rasenstück 8 × 8 m (Ursprung in der Mitte), zwei Grüntöne im Wechsel: für Grünstreifen und kleine Parks. */
-const LAWN = [mix(PAL.grass[0], PAL.grass[1], 0.35), mix(PAL.grass[1], PAL.grass[2], 0.2)];
-defs.lawn = {
-  kind: 'ground', far: true, fade: 0.2, low: 1,
-  make(b) {
-    const n = b.lod === 0 ? 2 : 1;
-    const q = 8 / n;
-    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) flat(b.F, -4 + i * q, -4 + j * q, -4 + (i + 1) * q, -4 + (j + 1) * q, GROUND_Y, LAWN[(i + j) % 2]);
-    return { w: 8, d: 8, h: GROUND_Y, r: 4, centre: true };
-  },
-};
+/**
+ * Rasenstück 8 × 8 m (Ursprung in der Mitte) für Grünstreifen, Höfe und kleine Parks (blumen.js rasen). lawn:1 … lawn:3
+ * blühen, jedes an anderen Stellen; lawn:r … lawn:r3 liegen mit der Seite −x am Gehweg.
+ */
+const LAWN = mix(mix(PAL.grass[0], PAL.grass[1], 0.35), mix(PAL.grass[1], PAL.grass[2], 0.2), 0.5);
+for (const kante of [false, true]) for (const bluete of [0, 1, 2, 3]) {
+  const name = 'lawn' + (kante || bluete ? ':' : '') + (kante ? 'r' : '') + (bluete || '');
+  defs[name] = {
+    kind: 'ground', far: true, fade: 0.2, low: 1, statt: name === 'lawn' ? null : 'lawn',
+    make(b) {
+      rasen(b, GROUND_Y, LAWN, { bluete, kante });
+      return { w: 8, d: 8, h: GROUND_Y, r: 4, centre: true };
+    },
+  };
+}
 
 /**
  * Stadttiefe (B9b, layout.js planTiefe): Gasse eines Querstraßen-Stummels, 8 m lang (längs z, von der Straße weg) und

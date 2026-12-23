@@ -8,6 +8,7 @@
 // nicht mehr Dreiecke als mit seinen Kugeln. Laub ist organisch (curve.js WEICH: weiches Licht und die Blattstruktur der
 // Baumkronen). Streuung kommt aus dem Ort (wurfAn), nie aus der Zufallsfolge des Spiels.
 import { CITY, mix, wurfAn, einheit } from './citycore.js';
+import { RINDE, WIESE } from '../../curve.js';
 
 const TAU = Math.PI * 2;
 const GOLD = 2.39996; // goldener Winkel: verteilt Blüten ohne Reihen und Speichen
@@ -162,4 +163,80 @@ export function wiese(b, a, c, y, col, frei, seed) {
     }
   }
   if (K.length) b.F.mesh(P, N, idx, col, { flat: true, umlauf: true }, null, K);
+}
+
+// Rasenstück der Orte: halbe Kantenlänge, Breite eines Mähstreifens, sein weicher Rand (nach beiden Seiten) und wie viel heller
+// oder dunkler er ist als der Rasen im Mittel
+export const RASEN = { halb: 4, streifen: 2, rand: 0.35, hell: 0.1 };
+const BLUEMCHEN = [[0xfdfbf2, 0xf6c033], [0xfdfbf2, 0xf6c033], [0xf6cf45, 0xd99a2a]]; // Gänseblümchen, Löwenzahn: Blätter, Mitte
+
+/**
+ * Rasenstück 8 × 8 m (Mitte im Ursprung, Höhe y, Farbe col), gemäht in Streifen längs z. Bei x = ±4 ist es genau zwischen
+ * hell und dunkel: Zwei Stücke nebeneinander gehen ineinander über. bluete: 0 oder die Nummer eines Musters aus Flecken von
+ * Gänseblümchen und Löwenzahn. kante: Bei x = −4 liegt der Gehweg, dort steht das Gras länger; auf dieser Hälfte liegen
+ * die Beete, dort blüht nichts. Halme und Blümchen gibt es nur nah, und sie werfen keinen Schatten.
+ */
+export function rasen(b, y, col, { bluete = 0, kante = false } = {}) {
+  const { halb, streifen, rand, hell } = RASEN;
+  const nah = b.lod === 0;
+  const xs = [[-halb, 0]];
+  if (nah) for (let x = -halb, s = 1; x < halb; x += streifen, s = -s) xs.push([x + rand, s], [x + streifen - rand, s]);
+  xs.push([halb, 0]);
+  const P = [];
+  const K = [];
+  const idx = [];
+  xs.forEach(([x, s], i) => {
+    P.push(x, y, -halb, x, y, halb);
+    K.push(1 + hell * s, 1 + hell * s);
+    if (i) idx.push(2 * i - 2, 2 * i - 1, 2 * i + 1, 2 * i - 2, 2 * i + 1, 2 * i);
+  });
+  b.organisch(() => b.F.mesh(P, null, idx, col, { flat: true }, null, K), RINDE);
+  if (!nah) return;
+  b.F.ohneSchatten(() => {
+    const TUPFEN = 1.3; // Radius eines Flecks
+    const x0 = (kante ? 0 : -halb) + TUPFEN;
+    const z0 = halb - TUPFEN;
+    for (let f = 0; f < (bluete && 2 + (bluete % 2)); f++) {
+      const w = (j) => wurfAn(3.1 * bluete, 1.7 * f, j);
+      const [mx, mz] = [x0 + (halb - TUPFEN - x0) * w(1), z0 * (2 * w(2) - 1)];
+      const [blatt, mitte] = BLUEMCHEN[(f + bluete) % 3];
+      const n = 9 + Math.floor(6 * w(3));
+      for (let i = 0; i < n; i++) {
+        const v = (j) => wurfAn(5.3 * bluete + f, 0.83 * i, j);
+        const [a, r] = [v(4) * TAU, Math.sqrt(v(5)) * TUPFEN];
+        const [x, z] = [mx + Math.sin(a) * r, mz + Math.cos(a) * r];
+        const achse = einheit(0.7 * (v(6) - 0.5), 1, 0.7 * (v(7) - 0.5));
+        const rb = 0.07 + 0.025 * v(8);
+        b.F.bluete([x, y + 0.05, z], achse, rb, blatt, a, 0, WIESE);
+        b.F.bluete([x + 0.012 * achse[0], y + 0.05 + 0.012 * achse[1], z + 0.012 * achse[2]], achse, 0.42 * rb, mitte, a, 0, WIESE);
+      }
+    }
+    if (kante) grasrand(b, y, col);
+  });
+}
+
+/** Längeres Gras am Rand eines Rasenstücks, bei x = −4: Büschel aus drei Halmen, beleuchtet wie der Boden, zur Spitze heller. */
+function grasrand(b, y, col) {
+  const P = [];
+  const N = [];
+  const K = [];
+  const idx = [];
+  const n = 32;
+  for (let i = 0; i < n; i++) {
+    const w = (j) => wurfAn(0.77 * i, 3.3, j);
+    const z = RASEN.halb * ((2 * (i + 0.15 + 0.7 * w(1))) / n - 1);
+    const x = -RASEN.halb + 0.05 + 0.1 * w(2);
+    for (let k = 0; k < 3; k++) {
+      const ri = (w(3) + k / 3) * TAU + w(4 + k);
+      const [s, c] = [Math.sin(ri), Math.cos(ri)];
+      const h = (0.13 + 0.12 * w(7)) * (0.75 + 0.45 * w(8 + k));
+      const [fx, fz] = [x + 0.03 * s, z + 0.03 * c];
+      const j = K.length;
+      P.push(fx + 0.022 * c, y, fz - 0.022 * s, fx - 0.022 * c, y, fz + 0.022 * s, fx + 0.4 * h * s, y + h, fz + 0.4 * h * c);
+      N.push(0, 1, 0, 0, 1, 0, 0, 1, 0);
+      K.push(0.82, 0.82, 1.3);
+      idx.push(j, j + 1, j + 2, j, j + 2, j + 1); // von beiden Seiten zu sehen
+    }
+  }
+  b.organisch(() => b.F.mesh(P, N, idx, col, { flat: true, umlauf: true }, null, K), WIESE);
 }

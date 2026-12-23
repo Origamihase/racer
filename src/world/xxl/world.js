@@ -29,7 +29,7 @@ import { PropSet, PROP, addProp, forestSide, openSide, fieldSide, houseSide, ham
 import { Saum } from './saum.js';
 import { sectionCover, coverKindAt } from './landcover.js';
 import { fieldsOf, inField } from './fieldplan.js';
-import { Junctions, closeLine } from './junction.js';
+import { Junctions, SPERRE, closeLine } from './junction.js';
 import { Anschluesse } from './anschluss.js';
 import { Raten } from './raten.js';
 import { onAnschluss } from './anschlussplan.js';
@@ -54,7 +54,7 @@ export const ROAD_OPTS = {
   behind: XXL_BEHIND,
   verge: VERGE,
   vergeLayer: LAYER.verge,
-  zone: { railGap: RAIL_U, gore: J.gore, lane: J.decel, cap: J.cap, kappa: J.kappa, wedgeSum: AB_EDGE + VIS.rampe.aL },
+  zone: { railGap: RAIL_U, gore: J.gore, lane: J.decel, cap: J.cap, kappa: J.kappa, wedgeSum: AB_EDGE + VIS.rampe.aL, sperre: SPERRE },
 };
 
 export class XxlWorld {

@@ -2,7 +2,7 @@
 import { PAL as P } from './palette.js';
 import { archWin, clock } from './haus-bau.js';
 import { chamfer, prism } from './wahrzeichen-formen.js';
-import { teil, boegen } from './ortsbild-bau.js';
+import { teil, boegen, klinker } from './ortsbild-bau.js';
 import { cargoPlane, wheelRotor, wheelStand } from './wahrzeichen-kueste-alpen-sammel.js';
 
 const TAU = Math.PI * 2;
@@ -478,7 +478,7 @@ export const pappe = teil(28, 12, 24, b => {
 });
 
 // Sechs hohe, durchbrochene Schaugiebel über dem Laubengang in Stralsund.
-export const rathausStralsund = teil(33, 11, 25, b => {
+export const rathausStralsund = klinker(teil(33, 11, 25, b => {
   const { F, G } = b;
   // (so tief wie das Obergeschoss, das sonst hinten 5 m in der Luft hing)
   boegen(6, 33, 6, P.rust, teil(33, 10.5, 0, () => {})).bau(b);
@@ -503,7 +503,7 @@ export const rathausStralsund = teil(33, 11, 25, b => {
   }
   // (5 cm hinter der Vorderkante der Pfeiler, sonst flimmern beide)
   for (const y of [6, 11, 15]) F.box(0, y, -0.2, 33.5, 0.25, 0.48, P.wall[0]);
-});
+}), P.brick, P.rust);
 
 // Fünf Portale, helle Strebepfeiler und Fialen auf der ansteigenden Marmorfront.
 export const duomo = teil(35, 18, 38, b => {

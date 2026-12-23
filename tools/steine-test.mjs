@@ -13,12 +13,14 @@
 //     sich die Fläche rundet (Hausecke, Rohr auf dem First), bleibt sie glatt.
 //  5. Dach und Wand tragen, was zu ihrer Farbe passt: Ziegel auf Rot, Braun und Grau, Halme auf Reet, Steine auf Backsteintönen.
 //     Kupfer, Blei, Schnee, Zelte, Putz, Holz und Beton bleiben glatt. Nah und fern gilt dasselbe.
+//  6. Kirchen, Tore und Türme aus Backstein tragen dieselben Steine (Bau.backstein, Teil 19), auch rund um einen Turm: so
+//     breit wie auf einer geraden Mauer und ohne Stelle, an der der Verband nicht aufgeht.
 import * as THREE from 'three';
 import { installDom } from './lib/fakedom.mjs';
 import { rechner } from './lib/glsl.mjs';
 
 installDom();
-const { W, weich, weichheit, DACH, BACKSTEIN, RINDE, STEINE } = await import('../src/curve.js');
+const { W, weich, weichheit, formWert, rundmauer, DACH, BACKSTEIN, RINDE, STEINE } = await import('../src/curve.js');
 const { Bau, composeGeo, dachart, PAL, CITY } = await import('../src/world/kit/citycore.js');
 const { WALLS, ROOFS } = await import('../src/world/kit/steckbrief.js');
 const { createTownKit } = await import('../src/world/kit/town.js');
@@ -153,7 +155,7 @@ for (const a of ARTEN) {
 // --- 4. Auf den Häusern -----------------------------------------------------------------------------------------------------
 const vs = shader.vertexShader;
 const von = vs.indexOf('float cwN = floor(');
-const bis = vs.indexOf(';', vs.indexOf('vCw.w =')) + 1;
+const bis = vs.indexOf(';', vs.lastIndexOf('vCw.w =')) + 1;
 const ecke = rechner(`varying vec4 vCw;\nvarying vec3 vCwOrt;\nvec4 k( vec3 position, vec3 objectNormal, float cwForm ) { float cwWeich; ${vs.slice(von, bis)} return vCw; }`, 'k');
 const KORN = Number(/position \* ([\d.]+)/.exec(vs.slice(von, bis))[1]);
 const platz = rechner(`vec2 k( vec4 vCw, vec3 vCwOrt ) { ${/vec2 cwPlatz = [^\n]*/.exec(shader.fragmentShader)[0]} return cwPlatz; }`, 'k');
@@ -317,6 +319,88 @@ const NAMEN = { 0: 'nichts', [DACH]: 'Ziegel', [RINDE]: 'Halme', [BACKSTEIN]: 'S
   const [ziegel, blei, kupfer] = [dach(PAL.roof[0]), dach(PAL.roof[0], { glatt: true }), dach(CITY.copper)];
   ok(ziegel.arten === String(DACH) && blei.arten === '0' && kupfer.arten === '0', `Satteldach und Walmdach: Ziegel ${ziegel.arten}, glatt ${blei.arten}, Kupfer ${kupfer.arten}`);
   ok(kupfer.n === ziegel.n + 12 && blei.n === kupfer.n, `Unter den Ziegeln liegen noch Bänder (${ziegel.n} Dreiecke, glatt ${kupfer.n})`);
+}
+
+// --- 6. Bauwerke aus Backstein ------------------------------------------------------------------------------------------------
+{
+  const STEIN = STEINE.wand.breit;
+  const quer = (d) => d.p.map((p, k) => ecke({ vCw: null, vCwOrt: null }, p, d.n[k], d.f[k])[3]);
+  // Ein runder Turm, einmal ringsum: Am Winkel gemessen läuft der Ort so weit wie der Bogen. Er kehrt nur vorn und hinten
+  // um, genau in der Mitte zwischen zwei Steinen oder an einer Fuge, dort geht der Verband also auf.
+  for (const r of [0.4, 1.7, 4.2, 6.8, 13.9]) {
+    const wert = formWert(2, rundmauer(r));
+    const an = (w) => ecke({ vCw: null, vCwOrt: null }, [r * Math.sin(w), 1, r * Math.cos(w)], [Math.sin(w), 0, Math.cos(w)], wert)[3];
+    let [breite, kehrt] = [0, 0];
+    for (let g = 0; g < 360; g += 2) {
+      const [a, b] = [g, g + 2].map((x) => an((x * Math.PI) / 180));
+      const weg = Math.abs(b - a) / ((2 * Math.PI) / 180) / r;
+      if (weg < 1e-6) kehrt++;
+      breite = Math.max(breite, Math.abs(weg - 1));
+    }
+    const viertel = (an(0) - an(Math.PI / 2)) / STEIN;
+    ok(!kehrt && breite <= 0.5 * STEIN / ((Math.PI / 2) * r) + 0.02, `Turm mit ${r} m Halbmesser: Die Steine sind bis zu ${pct(breite)} breiter oder schmaler als auf einer Mauer`);
+    ok(Math.abs(viertel - Math.round(viertel)) < 1e-3 && viertel > 0.9, `Turm mit ${r} m Halbmesser: Ein Viertel hat ${viertel.toFixed(3)} Steine, der Verband geht nicht auf`);
+    ok(weichheit(wert) === BACKSTEIN && weichheit(formWert(2, rundmauer(r), true)) === BACKSTEIN, `Turm mit ${r} m Halbmesser: Seine Wand zählt nicht als Backstein`);
+  }
+  // So steil muss eine Wand stehen, damit der Shader Steine auf sie legt (vCw.z)
+  const legt = (z) => Array.from({ length: 40 }, (_, i) => punkt({ ...ARTEN[1], z }, [i / 40, i / 7], [0.01, 0.01])).some((f) => f[0] !== ARTEN[1].farbe[0]);
+  const STEIL = Array.from({ length: 101 }, (_, i) => i / 100).find(legt);
+  const kit = createLandmarkKit(W);
+  const summe = { mit: 0, eben: 0, rund: 0 };
+  const [bunt, anders, schief, umkehr, liegt, leer] = [[], [], [], [], [], []];
+  const messen = (name, fern) => {
+    let [mauer, falsch, querAb, still, flach, ohne] = [0, 0, 0, 0, 0, 0];
+    for (const d of dreiecke(kit.geo(name, fern)?.fixed)) {
+      if (d.art !== BACKSTEIN) continue;
+      mauer += d.fl;
+      if (Math.abs(d.N[1]) > 0.11) flach += d.fl;
+      if (d.n.some((n) => 1 - Math.max(n[1], 0) < STEIL)) ohne += d.fl;
+      const [r, g, b] = [0, 1, 2].map((j) => d.c[0][j] + d.c[1][j] + d.c[2][j]);
+      if (r < 1.4 * g || g < 1.1 * b) falsch += d.fl;
+      const w = quer(d);
+      // (runde Wände haben ihr eigenes Kennzeichen, rundmauer: so viele Steine auf ein Viertel)
+      const viertel = (Math.floor((d.f[0] + 500) / 1000) % 200) - 105;
+      const rund = viertel > 0;
+      for (const [i, j] of [[0, 1], [1, 2], [2, 0]]) {
+        // Weg entlang der Wand (lehnt sie sich zurück, rückt eine Ecke auch nach innen), um einen Turm herum der Bogen
+        const [h, k] = [d.n[i], d.n[j]].map((n) => [n[0] / Math.hypot(n[0], n[2]), n[2] / Math.hypot(n[0], n[2])]);
+        const m = Math.hypot(h[0] + k[0], h[1] + k[1]);
+        const sehne = Math.abs((d.p[i][0] - d.p[j][0]) * (h[1] + k[1]) - (d.p[i][2] - d.p[j][2]) * (h[0] + k[0])) / m;
+        const winkel = Math.acos(Math.min(1, h[0] * k[0] + h[1] * k[1]));
+        const weg = winkel < 1e-3 ? sehne : (sehne * winkel) / 2 / Math.sin(winkel / 2);
+        const ab = Math.abs(Math.abs(w[i] - w[j]) - weg);
+        summe[rund ? 'rund' : 'eben']++;
+        // (rund: Gerundet wird auf ganze Steine je Viertel, und ein Turm darf sich neigen wie die am Holstentor)
+        if (ab > (rund ? (0.5 / viertel + 0.02) * weg + 0.03 + 0.015 * Math.abs(d.p[i][1] - d.p[j][1]) : 0.02)) querAb = Math.max(querAb, ab);
+        if (winkel > 0.01 && weg > 0.3 && Math.abs(w[i] - w[j]) < 0.2 * weg) still += d.fl;
+      }
+    }
+    const wie = `${name}${fern ? ' (fern)' : ''}`;
+    if (falsch) bunt.push(wie);
+    if (querAb) schief.push(`${wie} ${querAb.toFixed(2)} m`);
+    if (still) umkehr.push(wie);
+    if (flach) liegt.push(wie);
+    if (ohne > 0.05 * mauer) leer.push(`${wie} ${pct(ohne / mauer)}`);
+    return mauer;
+  };
+  for (const name of kit.list()) {
+    const { info } = kit.geo(name);
+    const [nah, fern] = [messen(name, false), messen(name, true)];
+    if (nah > 1) summe.mit++;
+    const { w = 10, d = 10, title = '' } = info;
+    if (Math.abs(nah - fern) > Math.max(0.35 * Math.max(nah, fern), 0.02 * w * d)) anders.push(`${name} (${nah.toFixed(0)} und ${fern.toFixed(0)} m²)`);
+    // Was der Name eines Platzes verspricht, sieht man
+    if (/backstein|klinker|ziegel/i.test(title)) ok(nah > 100 && fern > 100, `${name} heißt „${title}“, trägt aber nur auf ${nah.toFixed(0)} m² Steine (fern ${fern.toFixed(0)} m²)`);
+    if (/sandstein|kalkstein|marmor|beton|feldstein|aus holz|holzkirche/i.test(title)) ok(nah + fern === 0, `${name} heißt „${title}“, trägt aber Steine aus Backstein`);
+  }
+  console.log(`6. ${summe.mit} Bauwerke haben Wände aus Backstein, ${summe.eben} Kanten an ebenen und ${summe.rund} an runden Wänden gemessen`);
+  ok(summe.mit > 50 && summe.rund > 200, `Nur ${summe.mit} Bauwerke tragen Backstein, ${summe.rund} Kanten an runden Wänden`);
+  ok(!bunt.length, `Steine auf Wänden, die nicht rot, orange oder braun sind: ${bunt.slice(0, 8).join(', ')}`);
+  ok(!anders.length, `Nah und fern verschieden viel Backstein: ${anders.slice(0, 8).join(', ')}`);
+  ok(!schief.length, `Steine breiter oder schmaler als auf einer Mauer: ${schief.slice(0, 8).join(', ')}`);
+  ok(!umkehr.length, `Zwischen zwei Ecken kehrt der Ort um, dort fehlen die senkrechten Fugen (vorn und hinten muss eine Ecke liegen, die Zahl der Seiten also gerade sein): ${umkehr.slice(0, 8).join(', ')}`);
+  ok(!liegt.length, `Steine auf Flächen, die nicht stehen: ${liegt.slice(0, 8).join(', ')}`);
+  ok(!leer.length, `Diese Wände sind aus Backstein, zeigen aber keine Steine, weil ihre geglätteten Normalen nach oben schauen: ${leer.slice(0, 8).join(', ')}`);
 }
 
 console.log(fails ? `\n${fails} von ${checks} Prüfungen fehlgeschlagen` : `\nAlle ${checks} Prüfungen bestanden`);

@@ -516,7 +516,7 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
     ferropolis: 'Licht nur bei Konzerten', eisernerSteg: 'kein Beleg für eine Beleuchtung',
   };
   const { META } = await import('../src/world/kit/wahrzeichen-liste.js');
-  const { istAngestrahlt, weichheit, STRAHLER } = await import('../src/curve.js');
+  const { istAngestrahlt, istWeich, STRAHLER } = await import('../src/curve.js');
   // (so hell ist die Wand h Bandbreiten über den Strahlern, wie im Shader, ohne die Lichtkegel)
   const schein = (h) => (h > 0 ? STRAHLER.oben + (1 - STRAHLER.oben) * 2 ** (-h / STRAHLER.halb) : 2 ** (h / STRAHLER.unten));
   const licht = (name, fern) => {
@@ -536,7 +536,7 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
           if (!istAngestrahlt(v)) return;
           r.strahl += A;
           const n = kreuz(minus(t.q[1], t.q[0]), minus(t.q[2], t.q[0]));
-          if (A < 1e-6 || Math.abs(n[1]) > 0.4 * A || weichheit(v) > 0 || Math.min(...t.q.map((p) => p[1])) < fuss - 1) return;
+          if (A < 1e-6 || Math.abs(n[1]) > 0.4 * A || istWeich(v) || Math.min(...t.q.map((p) => p[1])) < fuss - 1) return;
           r.mauer += A;
           r.mauerlicht += A * schein(v - 1000 * Math.floor((v + 500) / 1000));
         });
