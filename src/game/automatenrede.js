@@ -23,7 +23,7 @@
 import { SCHOENNBRUN, VOICES, fillTemplate } from '../data.js';
 import { fmtEuro, fmtCent } from '../util.js';
 import { estimateSpeech } from '../speech.js';
-import { hinweisTaste } from '../ui/controls.js';
+import { tasteGesprochen } from '../ui/controls.js';
 import { KAMMER } from '../world/xxl/kaugummi.js';
 
 /**
@@ -68,12 +68,6 @@ export const KG_REDE = {
   ja: '{bilanz}: Ja gewinnt!',
   nein: '{bilanz}: Nein gewinnt.',
 };
-
-/**
- * So nennt eine Stimme ein Satzzeichen, das auf der Taste steht (Belegung des Systems, etwa Dvorak): „Drück Punkt“ –
- * „Drück .“ spräche sie als Pause.
- */
-const GESPROCHEN = { '.': 'Punkt', ',': 'Komma', ';': 'Semikolon', "'": 'Apostroph', '-': 'Bindestrich' };
 
 /** An welchem echten Automaten Mini Adam steht (den aus Alsfeld erklärt das Studio, sobald aus ihm nichts kommt: saeule). */
 const ECHT_SATZ = {
@@ -387,7 +381,6 @@ export class AutomatenRede {
   taste(text, touch) {
     const g = this.g;
     if (g.touchUI && touch) return touch;
-    const k = hinweisTaste('kaugummi', g.device, true);
-    return fillTemplate(text, { k: GESPROCHEN[k] ?? k });
+    return fillTemplate(text, { k: tasteGesprochen('kaugummi', g.device) });
   }
 }

@@ -81,6 +81,17 @@ export function hinweisTaste(action, device, kappe = false) {
 }
 
 /**
+ * So nennt eine Stimme ein Satzzeichen, das auf der Taste steht (Belegung des Systems, etwa Dvorak): „Drück Punkt“ –
+ * „Drück .“ spräche sie als Pause.
+ */
+const GESPROCHEN = { '.': 'Punkt', ',': 'Komma', ';': 'Semikolon', "'": 'Apostroph', '-': 'Bindestrich' };
+/** Die Taste einer Aktion, wie eine Stimme sie nennt: „E“, am Gamepad „RB“. */
+export function tasteGesprochen(action, device) {
+  const k = hinweisTaste(action, device, true);
+  return GESPROCHEN[k] ?? k;
+}
+
+/**
  * Die Zeilen der Übersicht: { id, text, keys, pad, touch, note } – keys/pad/touch sind Listen gleichwertiger
  * Belegungen (leer: auf diesem Gerät nicht belegt), note eine kurze Erklärung darunter. id ist die Aktion aus den
  * Tabellen (lenken: left/right, die übrigen Zeilen ohne eigene Aktion heißen nach dem, was sie tun).

@@ -7,31 +7,32 @@ import { ORT_CHAT } from './data-orte-chat.js';
 
 /**
  * Schlüssel: places[].key (map/data.js). schild: Baustein der Leuchtschrift (world/kit/weihnachtsmarkt.js, sonst
- * „WEIHNACHTSMARKT“), huetten: höchstens so viele, warm: nie Schnee, Gäste ohne Mütze, extra: was dort noch liegt.
+ * „WEIHNACHTSMARKT“), huetten: höchstens so viele, warm: nie Schnee, Gäste ohne Mütze, extra: was dort noch liegt, ruhig:
+ * siehe MARKT_STUDIO.
  */
 export const MARKT_ORTE = {
   Bochum: { q: '23.11.2017, „erster Weihnachtsmarkt in der Geschichte von SkylineTV LIVE“ (Wiki, iuLY_5R3ZRc)' },
   Krakau: { q: '27.11. und 14.12.2017, der erste im Ausland (Wiki, p99TA1oYoVY)' },
   // (dort gründete er den „kleinsten Weihnachtsmarkt Deutschlands“: ein Stand auf einer Hundewiese)
   Gifhorn: { schild: 'xmasSchildGifhorn', huetten: 1, q: '29.11.2018, „kleinster Weihnachtsmarkt Deutschlands“ (Wiki, QFg1HIviH9Q 0:11)' },
-  Magdeburg: { q: '13.12.2018 und 26.12.2019 (Wiki, f5Xm8FcgHcM)' },
+  Magdeburg: { ruhig: true, q: '13.12.2018 und 26.12.2019 (Wiki, f5Xm8FcgHcM)' },
   // (dort stand ein Pappkarton zum Reinspringen)
   'Timmendorfer Strand': { extra: ['papphaufen'], q: '20.12.2018 (Wiki, wgC-bHSNANk)' },
   Hannover: { q: '28.11.2019 und 30.11.2023 (Wiki)' },
   Kiel: { q: '05.12.2019, 30.11.2024 und 21.11.2025 (Wiki, H9mvKSN7APk)' },
   Innsbruck: { q: '12.12.2019, Livestream 150 (Wiki)' },
   Salzburg: { q: '13.12.2019 (Wiki)' },
-  Mannheim: { q: '19.12.2019 (Wiki)' },
+  Mannheim: { ruhig: true, q: '19.12.2019 (Wiki)' },
   Bremen: { q: '21.12.2019 (Wiki)' },
   Cuxhaven: { q: '02.01.2020 (Wiki)' },
   Fulda: { q: '02.12. und 16.12.2021, 23.12.2023 (Wiki, QmZOviWJh8k, YarNwfndf4Y)' },
   'Bad Hersfeld': { q: '09.12.2021 (Wiki)' },
-  Berlin: { q: '19.11.2022 (Wiki, rJJsTw6PGz8)' },
+  Berlin: { ruhig: true, q: '19.11.2022 (Wiki, rJJsTw6PGz8)' },
   Bludenz: { q: '28.11.2022 (Wiki, ynuKJTaPL-g)' },
   Feldkirch: { q: '28.11.2022 (Wiki, ynuKJTaPL-g)' },
   'Rüdesheim': { q: '01.12.2022 (Wiki, KFcfbK3_UnU)' },
   Lissabon: { warm: true, q: '21.12.2022 (Wiki)' },
-  Leipzig: { q: '22.12.2022 (Wiki)' },
+  Leipzig: { ruhig: true, q: '22.12.2022 (Wiki)' },
   'Köln': { q: '23.12.2022 (Wiki)' },
   Weimar: { q: '05.01.2023 (Wiki)' },
   'Frankfurt am Main': { q: '12.11.2023 und 16.11.2024 (Wiki)' },
@@ -290,18 +291,36 @@ export const MARKT_SZENE = {
 };
 
 /**
- * Was das Sprachstudio auf dem Weg zum Markt sagt (game/marktkauf.js ansage; der Besitzer am 23.12.2026: „Das Studio soll
- * den Weihnachtsmarkt ansprechen und sagen, dass da noch eine Parklücke ist.“). Zwei Sätze beginnen mit Adams Worten von
- * dort, die anderen sagen, was man sieht: Die Hütten stehen rechts am Brunnen, die Lücke mit dem weißen P kommt gleich
- * dahinter. Wie man einparkt, sagt hier keiner.
+ * Was das Sprachstudio am Markt sagt (game/marktkauf.js ansage; der Besitzer am 23.12.2026: „Das Studio soll den
+ * Weihnachtsmarkt ansprechen und sagen, dass da noch eine Parklücke ist.“ Und: „Lenk in die Lücke oder sowas könnte nicht
+ * schaden“). vorn: auf dem Weg dorthin. Zwei Sätze beginnen mit Adams Worten von dort, die anderen sagen, was man sieht:
+ * Die Hütten stehen rechts am Brunnen, die Lücke mit dem weißen P kommt gleich dahinter. rein: kurz davor, wenn der Wagen
+ * langsam wird, steht: wenn er schon daneben wartet. {druck} ist „drück“ mit der Aktionstaste des Geräts, auf dem Handy
+ * „tipp auf Einparken“, {Druck} dasselbe am Satzanfang. Vom P sagt rein nichts: Zuerst sieht man das auf dem Parkschild,
+ * und das steht noch vor der Lücke. ruhig: rein und steht für die Orte mit diesem Zeichen in MARKT_ORTE, dort sagt das
+ * Studio nur, wo man anhält.
  */
-export const MARKT_STUDIO = [
-  'Weihnachtsmarkt! Rechts hinter dem Brunnen ist noch eine Parklücke frei.',
-  'Rechts am Brunnen ist Weihnachtsmarkt. Da ist noch eine Parklücke frei.',
-  'Zeit für einen Mitleidskauf! Am Weihnachtsmarkt rechts ist noch eine Parklücke frei.',
-  'Weihnachtsmarkt-Marathon! Rechts hinter dem Brunnen ist noch eine Parklücke frei.', // hTPANuVQmSE 0:00
-  'Da können wir uns einen urigen Weihnachtsmarkt angucken. Rechts ist noch eine Parklücke frei.', // ynuKJTaPL-g 0:32
-];
+export const MARKT_STUDIO = {
+  vorn: [
+    'Weihnachtsmarkt! Rechts hinter dem Brunnen ist noch eine Parklücke frei.',
+    'Rechts am Brunnen ist Weihnachtsmarkt. Da ist noch eine Parklücke frei.',
+    'Zeit für einen Mitleidskauf! Am Weihnachtsmarkt rechts ist noch eine Parklücke frei.',
+    'Weihnachtsmarkt-Marathon! Rechts hinter dem Brunnen ist noch eine Parklücke frei.', // hTPANuVQmSE 0:00
+    'Da können wir uns einen urigen Weihnachtsmarkt angucken. Rechts ist noch eine Parklücke frei.', // ynuKJTaPL-g 0:32
+  ],
+  // XuR-yL3Ily0 (Malta, 07.06.2018), beim Rangieren: 57:09 „da ist eine Lücke, da kannst du reinfahren“, 57:29 „ab in die
+  // Lücke“, 57:35 „Mut zur Lücke“
+  rein: [
+    'Mut zur Lücke! Halt daneben an und {druck}.',
+    'Da ist die Lücke, da kannst du rein. Halt daneben an und {druck}.',
+    'Ab in die Lücke! Halt daneben an und {druck}.',
+  ],
+  steht: ['Mut zur Lücke! {Druck}, den Rest macht der Wagen allein.', '{Druck}, dann parkt der Wagen von allein ein.'],
+  ruhig: {
+    rein: ['Die freie Lücke ist gleich rechts. Halt daneben an und {druck}.', 'Rechts ist noch Platz. Halt neben der Lücke an und {druck}.'],
+    steht: ['Hier ist die freie Lücke. {Druck}.'],
+  },
+};
 
 const AM_MARKT = /Weihnachtsm[aä]rkt|Weihnachtsbaum|Drehbaum/;
 /** Die Zeilen des Orts key für den Chat am Markt: die eigenen und die des Ortsgedächtnisses, die davon erzählen. */
