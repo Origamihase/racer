@@ -28,7 +28,7 @@ export const HOMES = {
   funkloch: 'im Chat-Feld (ohne Chat: als Hinweis im Streifen oben)',
   gluecksrad: 'linker Rand zwischen Info-Feld und Facecam; ist dort kein Platz, im Chat-Feld, und der Chat ist so lange weg',
   steuerung: 'Ecke unten links, wo sonst die Facecam steht (Touch und hochkant: auf dem Chat-Feld, der Streifen oben rückt darunter)',
-  foto: 'Ecke unten rechts unter dem Mittelbildschirm (Touch, schmale Fenster bis 480 px und hochkant bis 900 px: auf dem Chat-Feld)',
+  foto: 'Unten rechts unter dem Mittelbildschirm. Auf Touch und in niedrigen oder schmalen Fenstern im Chat-Feld.',
   rahmen: 'Rand unten rechts: wer den Rahmen gekauft hat',
   tacho: 'nur Drohnenansicht, rechte Spalte unter dem Chat (hochkant: über dem Chat): Tacho des Mittelbildschirms',
   karte: 'nur Drohnenansicht, neben oder unter dem Tacho: Navi-Karte des Mittelbildschirms (Route, Ausfahrt, Ziel)',
