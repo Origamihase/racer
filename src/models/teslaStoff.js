@@ -61,14 +61,20 @@ const nach = (s, zeile, dazu) => {
 // und Häuser sind (grau statt himmelblau). cwNachts: was dort die Laternen und Fenster beleuchten (curve.js LICHTKARTE),
 // unten Straße und Gehsteig, darüber Hauswand und Kronen. p ist dafür der Punkt in der Welt.
 // boden: Straße und Pflaster sind heller als der Boden im Umgebungsbild (sky.js ENV_GROUND), schatten: dicht am Wagen.
-// flach (0 bis 1, cwFlach): Haube, Dach und Deckel liegen fast waagrecht und zeigen den Himmel. Ragte dort eine einzelne
-// Baumkrone hinein, stand sie als brauner Fleck mitten im Lack: Für sie ist die Reihe nur so hoch wie eine Hecke.
+// lage (cwLage, je 0 bis 1): x, wie flach die Fläche liegt. Haube, Dach und Deckel zeigen den Himmel. Ragte dort eine einzelne
+// Baumkrone hinein, stand sie als brauner Fleck mitten im Lack: Für sie ist die Reihe nur so hoch wie eine Hecke. y, wie sehr sie
+// nach vorn oder hinten zeigt. An den runden Ecken von Bug und Heck drängt sich auf ein paar Zentimetern Blech die halbe Straße:
+// Die Kronen standen dort als gezackter Rand im Lack, wie zerrissenes Papier. Darum ist die Reihe dort überall gleich hoch und
+// ihr Rand weich.
 // cwDach: das nächste Dach (world/dach.js): Farbe seiner Unterseite, w wie sehr der Strahl r vom Punkt p der Welt es trifft
 // (an der Unterkante oder vorn an der Kante). In einem Schiff, einer Halle und einer Röhre endet er sonst an der Wand links oder
 // rechts (uUmWand), nur vorn und hinten sieht er hinaus. Darunter hängen Leuchten im Raster (uUmReihe: die erste und der Abstand zur
 // nächsten, uUmLeuchte: wie viele noch folgen und ihre halbe Größe): Beim Ausparken am Ladepark, auf der Fähre und im Tunnel
 // ziehen sie als helle Streifen über den Lack. weit ist, wie weit eine raue Fläche (rau) sie dort oben verwischt, flach gesehen
-// mehr: Sie werden breiter und um so viel dunkler, sonst flimmerten die fernen.
+// mehr: Sie werden breiter und um so viel dunkler, sonst flimmerten die fernen. breit (cwBreit in curve.js) ist, wie weit sich r
+// über den Bildpunkt dreht. An einer scharfen Kante streicht er dabei mehrere Meter weit über das Dach (quer): Dachrand und
+// Leuchten verlaufen dort so weich, wie es das Mittel über diese Strecke wäre (0.42 passt smoothstep daran an), sonst war die
+// Kante der Haube eine Kette heller Punkte.
 const UMFELD = { abstand: 9, hoehe: 4.4, hecke: 0.9, hell: 0.3, boden: 1.5, schatten: 0.5, runde: 120, nachts: 0.8 };
 const K = LICHTKARTE;
 const z = (v) => v.toFixed(2);
@@ -91,15 +97,16 @@ uniform vec2 uUmWand;
 float cwReihe(vec3 p, vec3 r) {
   return (${z(UMFELD.abstand)} - p.x * r.x / (abs(r.x) + 0.12)) / max(abs(r.x), 0.08);
 }
-float cwFlach(float hinauf) {
-  return smoothstep(0.8, 0.94, hinauf);
+vec2 cwLage(vec2 n) {
+  return smoothstep(vec2(0.8, 0.1), vec2(0.94, 0.5), vec2(n.x, abs(n.y)));
 }
-vec2 cwUmfeld(vec3 p, vec3 r, float t, float flach) {
+vec2 cwUmfeld(vec3 p, vec3 r, float t, vec2 lage) {
   float unten = mix(${z(UMFELD.schatten)}, 1.0, smoothstep(0.05, 1.7, p.y / max(-r.y, 0.02) * length(r.xz)));
   float a = (p.z + r.z * t - uUmWeg) * ${((2 * Math.PI) / UMFELD.runde).toFixed(6)};
-  float h = ${z(UMFELD.hoehe)} + (1.5 * sin(3.0 * a + 1.0) + 1.1 * sin(7.0 * a) + 0.7 * sin(13.0 * a + 2.0)) / (1.0 + t * t * 0.002);
-  h = mix(h, ${z(UMFELD.hecke)}, flach);
-  float frei = smoothstep(h - 0.7, h + 0.7, p.y + r.y * t);
+  float h = ${z(UMFELD.hoehe)} + (1.0 - lage.y) * (1.5 * sin(3.0 * a + 1.0) + 1.1 * sin(7.0 * a) + 0.7 * sin(13.0 * a + 2.0)) / (1.0 + t * t * 0.002);
+  h = mix(h, ${z(UMFELD.hecke)}, lage.x);
+  float weich = 0.7 + lage.y;
+  float frei = smoothstep(h - weich, h + weich, p.y + r.y * t);
   float hoch = smoothstep(-0.07, 0.05, r.y);
   return vec2(mix(unten * ${z(UMFELD.boden)}, mix(${z(UMFELD.hell)}, 1.0, frei), hoch), hoch * (1.0 - frei));
 }
@@ -110,19 +117,22 @@ vec3 cwNachts(vec3 p, vec3 r, float t) {
   vec4 k = textureLod(uLichtTex, vec2(q.x, q.y + uLichtRing), 0.0);
   return k.rgb * k.rgb * (uLampe * ${z(UMFELD.nachts)} * (1.0 - smoothstep(0.25, 1.0, o.y / max(k.a * ${z(K.hoch)}, 0.1))));
 }
-vec4 cwDach(vec3 p, vec3 r, float rau) {
-  if (uUmDecke.z <= 0.0 || r.y <= -0.07) return vec4(0.0);
+vec4 cwDach(vec3 p, vec3 r, vec3 breit, float rau) {
+  if (r.y <= -0.07) return vec4(0.0);
   float hinauf = max(r.y, 0.02);
   float t = min((uUmDecke.x - p.y) / hinauf, (r.x > 0.0 ? uUmWand.y - p.x : p.x - uUmWand.x) / max(abs(r.x), 0.001));
   vec2 a = p.xz + r.xz * t;
   vec2 b = a + r.xz * (uUmDecke.y / hinauf);
+  vec2 quer = t * (breit.xz - r.xz * (breit.y / hinauf));
+  quer *= 0.42 * quer;
   float weich = 0.03 + (0.012 + rau * rau) * t;
-  vec4 rand = vec4(max(a, b) - uUmDach.xy, uUmDach.zw - min(a, b));
-  float da = smoothstep(-weich, weich, min(min(rand.x, rand.y), min(rand.z, rand.w))) * smoothstep(-0.07, 0.05, r.y);
+  vec2 rand = min(max(a, b) - uUmDach.xy, uUmDach.zw - min(a, b)) / sqrt(weich * weich + quer);
+  float da = smoothstep(-1.0, 1.0, min(rand.x, rand.y)) * smoothstep(-0.07, 0.05, r.y);
   a -= uUmReihe.xy;
   a = abs(a - uUmReihe.zw * clamp(floor(a / uUmReihe.zw + 0.5), vec2(0.0), uUmLeuchte.xy)) - uUmLeuchte.zw;
   vec2 weit = weich * (1.0 + abs(r.xz) / hinauf);
-  vec2 an = (1.0 - smoothstep(-weit, weit, a)) * min(vec2(1.0), uUmLeuchte.zw / weit);
+  vec2 w = sqrt(weit * weit + quer);
+  vec2 an = min(vec2(1.0), uUmLeuchte.zw / weit) * (smoothstep(-w, w, a + 2.0 * max(uUmLeuchte.zw, weit)) - smoothstep(-w, w, a));
   return vec4(mix(uUmUnten, ${vec(DACH.band)}, uUmDecke.w * an.x * an.y), da * uUmDecke.z);
 }
 vec3 cwSpiegelbild(vec3 himmel, vec2 u, vec3 nachts) {
@@ -176,18 +186,25 @@ export function dach(u, d, s, tag) {
 const vorMain = (f, dazu) => f.replace('void main() {', `${dazu}void main() {`);
 // Unter dem Dach scheint keine Sonne auf den Wagen: cwSunK ist ihr Anteil (curve.js SUN_BEGIN)
 const SONNE = 'float cwSunK = cwSunAt();';
-const beschattet = (f) => nach(f, SONNE, 'cwSunK *= 1.0 - cwDach(vCwGerade, inverseTransformDirection(directionalLights[0].direction, viewMatrix), 0.0).a;');
+const beschattet = (f) => nach(f, SONNE, 'if (uUmDecke.z > 0.0) cwSunK *= 1.0 - cwDach(vCwGerade, inverseTransformDirection(directionalLights[0].direction, viewMatrix), vec3(0.0), 0.0).a;');
 const spiegelt = (f) => vorMain(nach(beschattet(f), '#include <lights_fragment_maps>', `{
   vec3 umR = inverseTransformDirection(reflect(-geometryViewDir, normal), viewMatrix);
   float umT = cwReihe(vCwGerade - uUmOrt, umR);
-  vec2 um = cwUmfeld(vCwGerade - uUmOrt, umR, umT, cwFlach(dot(normal, viewMatrix[1].xyz)));
+  vec2 um = cwUmfeld(vCwGerade - uUmOrt, umR, umT, cwLage(vec2(dot(normal, viewMatrix[1].xyz), dot(normal, viewMatrix[2].xyz))));
   vec3 umN = cwNachts(vCwGerade, umR, umT);
-  vec4 umD = cwDach(vCwGerade, umR, material.roughness);
-  radiance = mix(cwSpiegelbild(radiance, um, umN), umD.rgb, umD.a);
+  radiance = cwSpiegelbild(radiance, um, umN);
   #ifdef USE_CLEARCOAT
-    umD = cwDach(vCwGerade, umR, material.clearcoatRoughness);
-    clearcoatRadiance = mix(cwSpiegelbild(clearcoatRadiance, um, umN), umD.rgb, umD.a);
+    clearcoatRadiance = cwSpiegelbild(clearcoatRadiance, um, umN);
   #endif
+  if (uUmDecke.z > 0.0) {
+    vec3 umB = cwBreit(umR);
+    vec4 umD = cwDach(vCwGerade, umR, umB, material.roughness);
+    radiance = mix(radiance, umD.rgb, umD.a);
+    #ifdef USE_CLEARCOAT
+      umD = cwDach(vCwGerade, umR, umB, material.clearcoatRoughness);
+      clearcoatRadiance = mix(clearcoatRadiance, umD.rgb, umD.a);
+    #endif
+  }
 }`), UMFELD_GLSL);
 
 /** Lack und Glas des Wagens: Umgebungsbild mit Bäumen und Häusern am Straßenrand (cwUmfeld). */

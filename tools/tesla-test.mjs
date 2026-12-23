@@ -17,8 +17,9 @@
 //  6. Leuchten: Bremse, Rückfahrlicht und Blinker schalten die richtige Seite im Takt der anderen Wagen. Der Bildschirm im
 //     Wagen ist auch von außen nachts dunkel wie im Cockpit.
 //  7. Was sich im Lack spiegelt (gerechnet mit dem Text des Shaders): am Rand Bäume und Häuser, oben Himmel, keine harte
-//     Kante in der Mitte des Wagens, keine einzelnen Baumkronen als braune Flecken auf der Haube, es zieht beim Fahren
-//     vorbei, nachts leuchten die Lampen darin, und es bleibt genug Himmel, dass man auch ohne Lampen seine Form sieht.
+//     Kante in der Mitte des Wagens, keine einzelnen Baumkronen als braune Flecken auf der Haube und als gezackter Rand an
+//     den Ecken von Bug und Heck, an den Türen zieht es beim Fahren vorbei, nachts leuchten die Lampen darin, und es bleibt
+//     genug Himmel, dass man auch ohne Lampen seine Form sieht.
 //  8. Der Umbau verschiebt keine Zahl aus der Zufallsfolge des Spiels.
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
@@ -733,13 +734,13 @@ function kanten() {
   ok(uUmOrt?.value === root.position, 'Spiegelung: Bäume und Häuser stehen nicht rund um den Wagen, sondern fest in der Welt');
   const umgebung = { uUmWeg: 0, uLampe: 0, uLichtRing: 0, uLichtTex: () => [0.6, 0.5, 0.35, 1] };
   const baue = (t) => {
-    const [reihe, flach, umfeld, nachts] = ['cwReihe', 'cwFlach', 'cwUmfeld', 'cwNachts'].map((n) => rechner(t, n));
-    // hinauf: wie weit die Fläche nach oben zeigt (y ihrer Normale), eine Tür 0, das Dach 1
-    return (p, r, U = umgebung, hinauf = 0) => {
+    const [reihe, lage, umfeld, nachts] = ['cwReihe', 'cwLage', 'cwUmfeld', 'cwNachts'].map((n) => rechner(t, n));
+    // n: wie weit die Fläche nach oben und nach hinten zeigt (y und z ihrer Normale), eine Tür 0 und 0, das Dach 1 und 0
+    return (p, r, U = umgebung, n = [0, 0]) => {
       const l = Math.hypot(...r);
       const d = r.map((x) => x / l);
       const w = reihe(U, p, d);
-      return { u: umfeld(U, p, d, w, flach(U, hinauf)), nachts: nachts(U, p, d, w) };
+      return { u: umfeld(U, p, d, w, lage(U, n)), nachts: nachts(U, p, d, w) };
     };
   };
   const bild = baue(text);
@@ -768,29 +769,42 @@ function kanten() {
   let zieht = 0;
   for (let s = 0; s < 120; s += 4) zieht = Math.max(zieht, Math.abs(bild(tuer, [1, 0.35, 0.2], { ...umgebung, uUmWeg: s }).u[0] - grau));
   ok(zieht > 0.2, 'Spiegelung: Bäume und Häuser ziehen beim Fahren nicht vorbei');
-  // Haube und Deckel, aus Augenhöhe gesehen: Dort spiegelt sich der Himmel. (Ragte eine Baumkrone hinein, stand sie als brauner
-  // Fleck mitten auf der Haube und huschte beim Fahren darüber)
-  const flecken = (f) => {
+  // An jeder Ecke des Blechs, aus Augenhöhe gesehen: das Dunkelste und das Hellste, was sich dort auf 120 m Fahrt spiegelt
+  const amBlech = (f, wo) => {
     const { position: Q, normal: M } = lack.geometry.attributes;
     const [q, n, r, c] = [new V(), new V(), new V(), new V()];
-    let [punkte, dunkel] = [0, 0];
+    const liste = [];
     for (const auge of [[-2.9, 1.35, -4.7], [2.2, 1.6, -4.2], [-2.9, 1.5, 4.9], [1.5, 1.35, 3.9]]) for (let i = 0; i < Q.count; i++) {
       q.fromBufferAttribute(Q, i);
       n.fromBufferAttribute(M, i);
       r.copy(q).sub(c.set(...auge)).normalize();
-      if (n.y < 0.94 || r.dot(n) > -0.02 || q.z * auge[2] < 0) continue;
+      if (!wo(n) || r.dot(n) > -0.02 || q.z * auge[2] < 0) continue;
       if (r.reflect(n).y < 0.05) continue; // fast waagrecht: Dort steht die Hecke
-      punkte++;
-      let am = 1;
-      for (let s = 0; s < 120; s += 8) am = Math.min(am, f(q.toArray(), r.toArray(), { ...umgebung, uUmWeg: s }, n.y).u[0]);
-      if (am < 0.9) dunkel++;
+      const u = Array.from({ length: 15 }, (_, s) => f(q.toArray(), r.toArray(), { ...umgebung, uUmWeg: 8 * s }, [n.y, n.z]).u[0]);
+      liste.push([Math.min(...u), Math.max(...u)]);
     }
-    return { punkte, dunkel };
+    return liste;
+  };
+  // Auf Haube und Deckel spiegelt sich der Himmel. (Ragte eine Baumkrone hinein, stand sie als brauner Fleck mitten auf der Haube
+  // und huschte beim Fahren darüber)
+  const flecken = (f) => {
+    const l = amBlech(f, (n) => n.y > 0.94);
+    return { punkte: l.length, dunkel: l.filter(([a]) => a < 0.9).length };
   };
   const haube = flecken(bild);
   ok(haube.punkte > 500 && !haube.dunkel, `Spiegelung: An ${haube.dunkel} von ${haube.punkte} Stellen auf Haube und Deckel spiegeln sich Bäume`);
-  const kronen = text.replace(/h = mix\(h, [\d.]+, flach\);/, '');
+  const kronen = text.replace(/h = mix\(h, [\d.]+, lage\.x\);/, '');
   ok(kronen !== text && flecken(baue(kronen)).dunkel > 100, 'Spiegelung: Die Gegenprobe mit Bäumen auf der Haube fällt nicht auf');
+  // Die runden Ecken von Bug und Heck: Dort drängt sich auf ein paar Zentimetern Blech die halbe Straße. Einzelne Kronen standen
+  // darin als gezackter Rand, der beim Fahren um die Ecke lief. Glatt ist er, wenn sich dort beim Fahren nichts ändert
+  const zacken = (f) => {
+    const l = amBlech(f, (n) => Math.abs(n.z) > 0.5 && n.y < 0.8);
+    return { punkte: l.length, unruhig: l.filter(([a, b]) => b - a > 0.02).length };
+  };
+  const rund = zacken(bild);
+  ok(rund.punkte > 500 && !rund.unruhig, `Spiegelung: An ${rund.unruhig} von ${rund.punkte} Stellen an Bug und Heck läuft der Rand der Bäume in Zacken über den Lack`);
+  const gezackt = text.replace('(1.0 - lage.y) * ', '');
+  ok(gezackt !== text && zacken(baue(gezackt)).unruhig > 200, 'Spiegelung: Die Gegenprobe mit einzelnen Kronen an Bug und Heck fällt nicht auf');
   const s0 = uUmWeg.value;
   tesla.update(0.5, 30, 0, 0);
   const weiter = (uUmWeg.value - s0 + 120) % 120; // nach 120 m fängt die Reihe von vorn an
@@ -812,7 +826,7 @@ function kanten() {
   ok(Math.min(...mitternacht) > 0.13 && Math.max(...mitternacht) < 0.26, `Nachthimmel: Um Mitternacht bleiben ${mitternacht.map((x) => (100 * x).toFixed(0)).join(', ')} % vom Himmel im Lack`);
   tesla.setNacht(0);
   ok(shader.uniforms.uUmHimmel.value.toArray().every((x) => x === 1), 'Nachthimmel: Am Morgen bleibt etwas davon im Lack');
-  console.log(`7. Spiegelung: größter Sprung über die Mitte ${jetzt.toFixed(3)}; Haube und Deckel: ${haube.punkte} Stellen, davon ${haube.dunkel} mit Bäumen; vom Himmel bleiben nachts ${mitternacht.map((x) => (100 * x).toFixed(0)).join(', ')} %`);
+  console.log(`7. Spiegelung: größter Sprung über die Mitte ${jetzt.toFixed(3)}; Haube und Deckel: ${haube.punkte} Stellen, davon ${haube.dunkel} mit Bäumen; Bug und Heck: ${rund.punkte} Stellen, davon ${rund.unruhig} mit Zacken; vom Himmel bleiben nachts ${mitternacht.map((x) => (100 * x).toFixed(0)).join(', ')} %`);
 }
 
 // --- 8. Zufall ----------------------------------------------------------------------------------------------------------
