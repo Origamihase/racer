@@ -1149,7 +1149,7 @@ export const ORT_CHAT = {
     'Fulda 2021 fliegt Adam vom Weihnachtsmarkt. Sein Fazit: „wirklich der schönste“ 🎄',
     'Fulda 2023: Fans laufen in SkylineTV-Schuhen rum. So läuft der Stream von allein 👟',
     'Karneval in Fulda 2024: „Wenn du möchtest, können wir auch deine Securities sein.“ 💪😂',
-    'Adam verschenkt in Fulda ein Entchen: „Wie komme ich zu dem Vergnügen?“ 🦆😂',
+    'Karneval in Fulda 2024, ein Geschenk „für unterwegs“: „Wie komme ich zu dem Vergnügen?“ 🎁😂',
   ],
   'Fuldabrück': [
     '[unterwegs] Fuldabrück als Navi-Ziel? Hat der Chat 2021 schon mal geschafft 😏',
