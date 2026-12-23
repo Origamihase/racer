@@ -409,12 +409,12 @@ function naht(A, B) {
  * von der Mitte zur Ecke – dort hört der Deckel auf, Ecke an Ecke mit ihr. Liefe er darunter weiter, schiene auf 300 m
  * einmal der helle Lack, einmal der dunkle Rand der Scheibe durch (die Tiefe des Bilds trennt sie dort nicht mehr); läge
  * eine seiner Ecken zwischen zweien der Scheibe, blitzte dort hin und wieder ein Bildpunkt vom Himmel durch.
+ * hin: wohin es von der Kante zur Scheibe geht, 1 nach hinten (Haube), -1 nach vorn (Kofferraum).
  */
-function baueDeckel(n, kante, seite, fl, mitte, grund, fuss = null) {
+function baueDeckel(n, hin, kante, seite, fl, mitte, grund, fuss = null) {
   const J = kante.length - 1;
   const eck = kante[J];
   const ecke = fuss?.[fuss.length - 1];
-  const hin = fuss ? Math.sign(fuss[0][2] - kante[0][2]) : 0;
   // Reihen gibt es bis zur Ecke der Scheibe. Was an der Flanke neben ihr liegt, gehört zum Rand, an den der Deckel stößt:
   // Eine Reihe von dort zur Mitte liefe um die Ecke herum zurück, das Blech läge doppelt und klaffte vier Millimeter.
   // (Fern liegt hinten oft schon der erste Punkt der Flanke dort: Dann reicht der Deckel von der Kante bis an den Fuß)
@@ -636,8 +636,8 @@ export function pkwBau(typ, stufe, { polizei = false, geparkt = false } = {}) {
   const abH = C.length - 1 - [...C].reverse().findIndex((c) => c.u <= ce - 0.15);
   const ohneDoppel = (liste) => liste.filter((c, i) => !i || c.t - liste[i - 1].t > 1e-6).map((c) => c.oben);
   const fuss = (fl, x, v = FUSS[stufe]) => (stufe > 0 ? QUER[stufe].map((k) => fl.f(k * x(v), v)) : null);
-  baueDeckel(n, ohneDoppel(C.slice(0, eckV + 1)), ohneDoppel(C.slice(eckV, bisV + 1)), K.haube, K.mitte, (K.auf.haube = new Grund()), fuss(K.front, K.xVorn));
-  baueDeckel(n, ohneDoppel(C.slice(eckH)).reverse(), ohneDoppel(C.slice(abH, eckH + 1)).reverse(), K.deckel, K.mitte, (K.auf.deckel = new Grund()), fuss(K.heck, K.xHeck, p.rear === 'box' ? 0 : FUSS[stufe]));
+  baueDeckel(n, 1, ohneDoppel(C.slice(0, eckV + 1)), ohneDoppel(C.slice(eckV, bisV + 1)), K.haube, K.mitte, (K.auf.haube = new Grund()), fuss(K.front, K.xVorn));
+  baueDeckel(n, -1, ohneDoppel(C.slice(eckH)).reverse(), ohneDoppel(C.slice(abH, eckH + 1)).reverse(), K.deckel, K.mitte, (K.auf.deckel = new Grund()), fuss(K.heck, K.xHeck, p.rear === 'box' ? 0 : FUSS[stufe]));
   baueKabine(n, K, stufe, 'lack', p.dachFarbe ?? 'lack');
   n.klein(() => {
     baueSeitenscheiben(n, K, stufe);

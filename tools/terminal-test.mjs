@@ -512,11 +512,13 @@ for (const [art, label] of [['faehre', 'Fähre'], ['flug', 'Luftfracht'], ['zug'
 // e) Was dort steht und fährt: der Lkw in den Wartespuren und die Autos auf dem Autozug sind dieselben Fahrzeuge wie im
 // Verkehr (bis zum 23.12.2026 zwei Kästen mit Rädern und ein Quader mit Dach). Der Lkw ist rundum zu, und beide bleiben im
 // Budget. Von den Autos auf dem Zug wirft nur je ein Kern aus zwei Kästen einen Schatten: Er steckt ganz im Wagen.
+// (Seit den runden Reifen vom 23.12.2026 zeichnet der Lkw nah 3.214 statt 2.758 Dreiecke und 136 weniger in jeder der zwei
+// Schattenkarten, ein Waggon mit neun Autos 18.436 statt 16.204)
 {
   const { blick, flaechen } = await import('./lib/ebenen.mjs');
   const dreieckeVon = (g) => Object.values(g).reduce((n, q) => n + (q?.attributes ? q.attributes.position.count / 3 : 0), 0);
   const mitSchatten = (g) => ['tint', 'fixed', 'roof'].reduce((n, k) => n + (g[k] ? (g[k].userData.huelle ?? g[k].attributes.position.count) / 3 : 0), 0);
-  const BUDGET = { lkw_stehend: [city.rest, 3000, 1100, 2100], autozug_wagen: [city.terminal, 16500, 500, 800] };
+  const BUDGET = { lkw_stehend: [city.rest, 3300, 1100, 1900], autozug_wagen: [city.terminal, 18900, 500, 800] };
   for (const [name, [kit, nahMax, fernMax, schattenMax]] of Object.entries(BUDGET)) {
     const [nah, fern] = [false, true].map((f) => kit.geo(name, f));
     const [n, f, s] = [dreieckeVon(nah), dreieckeVon(fern), mitSchatten(nah)];
