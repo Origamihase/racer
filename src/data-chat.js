@@ -884,6 +884,17 @@ export const CHAT_MEHR = {
     '[ort] „Willst du noch etwas zeigen hier von der Stadt?“ – „Das ist der Höhepunkt.“ 🏙️😂',
     '[durchsage] „Adam, sorry für die Durchsage beim Opa. Es war zu verlockend.“ – „War zu verlockend?!“ 📢😂',
     '„Wie viele Zuschauer sind wir, liebe Regie?“ – „166.000 …“ 📺😂',
+    'Zuschauer 2017: „Ich müsste eigentlich mal meine Mathehausaufgaben machen, aber …“ Kenn ich 📐😂',
+    '[ort] „Eskalieren kann man hier ziemlich gut überall.“ 🎉',
+    '„Wie heißt der Moderator?“ – „Adam Wolke. Ich weiß nicht, ob ich die Frage selbst beantworten soll.“ 🎤😂',
+    '„Was ist denn 2k4? 2004?“ – „Das ist ein geheimer Code. 2004 gab es da mal Einwohner.“ 🔢😂',
+    '„… ich erkläre es den Zuschauern. Und ich tue dabei so, als ob ich es dir erkläre.“ 🎓😂',
+    '[lange] „Wie weit ist es zu diesem Laden, wo wir … schon seit zwei Stunden hingehen?“ – „Da.“ 😂',
+    '„Wie soll ich das heute Abend noch alles essen?“ – „Mit dem Mund.“ 😂',
+    '[laden] 2017 im Lokal, beim Warten 100 € eingenommen: „Hoffentlich brauchen sie noch länger.“ ⚡😂',
+    '„Warum ist an dem heißen Gefäß kein Griff dran?“ Der Chat stellt die wichtigen Fragen ☕😂',
+    '[durchsage] Hä? „… kannst du mal das auf Hochdeutsch sagen? Ich verstehe nur die Hälfte.“ 😂',
+    'Adams Vorsatz 2017: „… dass da nicht so viele Insider mit drin sind.“ Hat super geklappt 😂',
   ],
   restless: [
     '[steht] Steht schon wieder. „Das ist normal in Deutschland.“ 🙄',
@@ -1465,6 +1476,7 @@ export const CHAT_MEHR = {
     '„Ich biete …“ – „Ich auch. Ich mache es auch für weniger.“ 😂',
     '„Einfach nur, damit wir sagen können, wir haben geboten.“ 🙋😂',
     '„Den Stand sieht man jetzt nicht.“ – „Das ist völlig unrelevant. Jeder weiß, dass ich gewinne.“ 😎',
+    'Duell! „Ich ziehe dich ab. Ich sage es dir jetzt schon.“ ⚔️😂',
   ],
   bidDuelEnd: [
     'Goldene Regel: Der Letzte muss auch den Karton nehmen 📦',
@@ -1487,6 +1499,7 @@ export const CHAT_MEHR = {
     'Duell verloren? „Ich schäme mich so, dass ich so wenig Kreativität hatte!“ 😅',
     'Duell gewonnen! „Und dann habe ich jetzt mehr bezahlt, was ja auch sehr gut ist.“ 💸😂',
     'Duell entschieden! „Oh nein, warte mal, ich habe versehentlich gewonnen.“ 🏆😂',
+    'Verloren? „Ich denke mir immer halt, die armen User, die davor schon mehr geboten haben.“ 😅',
   ],
   blitzer: [
     'Geblitzt? „Ich bin mir keiner Schuld bewusst.“ 😇',
@@ -1514,6 +1527,7 @@ export const CHAT_MEHR = {
     'Geblitzt? „… hier ist doch 30 und die saßen zu zweit. Also für jeden 30, das passt doch.“ 📸',
     'Geblitzt? „97? Ah ja, das ist ja weit entfernt von 100.“ 📸😂',
     'Blitzerfoto! „Ich bin der Streamer mit den meisten Fotokorrekturen.“ 📸😂',
+    'Geblitzt! „Hier kommt keiner mit kurzen Hosen davon.“ 📸😂',
   ],
   bontana: [
     '„Es hat noch nie jemand bei diesem Format so viel Sadismus bewiesen wie du.“ 😂',
@@ -1743,6 +1757,7 @@ export const CHAT_MEHR = {
     'Rempler! „Moment, du machst jetzt noch mehr kaputt.“ 😅',
     'Rempler! „Das üben wir aber nochmal.“ – „Völlig berechtigte Kritik, ja.“ 😂',
     'Rempler! „Ärgerlich, 0 Punkte, Adam. …“ – „Man kann nicht alles können.“ 😂',
+    '„Das klingt nach Qualität. Haben wir es jetzt schon kaputt gemacht?“ 🔧😂',
   ],
   einblendung: [
     'Genau 4 €! „Vier Euro ist fair“ 😎',
@@ -1863,6 +1878,7 @@ export const CHAT_MEHR = {
     '[faehrt] Flott! „Jetzt nicht verkacken. … Beste Zeit bisher am ganzen Abend.“ 🏁',
     '[faehrt] Flott! „Go, go, go, das schafft ihr noch. Hier ist auch ne Banane.“ 🍌',
     '[faehrt] Flott! „Ich habe echt einen guten drauf, ne?“ … „Ich habe Angst.“ 😂',
+    '[faehrt] Flott! „Was kann der Roller denn?“ – „Fahren.“ – „Oh, das ist praktisch.“ 🛴😂',
   ],
   frog: [
     'Bild spinnt? Adams Tipp: „einfach alle mal den Monitor drehen“ 🔄',
@@ -1998,6 +2014,9 @@ export const CHAT_MEHR = {
     'Netz weg? Angelcamp-Regie 2021: „… dann schmeißt man dem einfach ein Handy zu.“ 📱📵',
     'Standbild? 2026 ging mal ein Fernseher aus und hat „so aus Kulanz den letzten Frame angezeigt“ 📺😂',
     'Kein Netz? „In jedes gute IRL-Streamer-Portemonnaie gehört ein SIM-Karten-Öffner.“ 📶😂',
+    'Netzausbau? „… ist super, nur irgendwie hat man trotzdem nie richtig Empfang, wenn man es braucht.“ 📡',
+    '„Balken werden angezeigt, Empfang ist trotzdem nicht da.“ 📶😂',
+    '[ort] Kein Netz? „Bestimmt hat das Schaufenster LTE.“ 🛍️📶',
   ],
   funklochBack: [
     'Bild wieder da, „mit 5 Sekunden Delay“ wie die Dinos in Mexiko 🦖',
@@ -2033,6 +2052,8 @@ export const CHAT_MEHR = {
     '✔️ „Adam hat zum fünften Mal den Fehler gefunden.“ – „Ja, genau.“ 🔧😂',
     '✔️ „Alles läuft. Extra eingeloggt, um festzustellen, dass alles läuft.“ 😂',
     '✔️ „Da wurde versehentlich von einer Putzfrau der Stecker gezogen.“ 🔌😂',
+    'Netz zurück? „Habe ich schon wieder zu früh gelesen. Ich falle jedes Mal drauf rein.“ 😂',
+    'Netz zurück! „Ja wie, das war\'s schon, oder was?“ – „Bestimmt zehn Sekunden.“ ⏱️😂',
   ],
   heil: [
     'Heil angekommen! Applaus für eine Leistung, die man „längst hätte erbringen müssen“ 👏',
@@ -2402,6 +2423,7 @@ export const CHAT_MEHR = {
     '[rechtsverkehr] Adam 2018: „Ich dachte, dann kommen … Anweisungen wie zum Beispiel: Adam, bieg links ab.“ 🧭',
     'Neues Ziel? Adam 2023: „Ich muss aber auch mal zurückgetrollt werden, das passt schon.“ 😂',
     'So schnell umgestellt? „Tja, ich habe das schon vor 2 Minuten eingegeben.“ 🧭😎',
+    '[weit] So weit weg? „Das ist natürlich dann ein sehr witziger Vogel, der das gemacht hat.“ 🐦😂',
   ],
   ortReached: [
     'Ziel! „Er landet, er landet, er landet …“ 🛬',
@@ -2751,6 +2773,7 @@ export const CHAT_MEHR = {
     'Rekord? Adam bleibt bescheiden: „Entschuldigung, das passiert mir sonst nicht.“ 📈',
     'Rekord! Nachzählen zwecklos: „Da habe ich mich eh verzählt, weil es zu viele sind.“',
     'Rekord! Bitte echt zählen. Beim Usertreffen hieß es „schon bei 40 Leuten“, es waren 16 😂',
+    'Rekord! Adams Rezept 2017: „Crêpes sind totale Knüller. … Das sind die Zuschauermagnete.“ 🥞📈',
   ],
   reparatur: [
     '„Im schlimmsten Fall zahle ich einfach Geld.“ 💸',
@@ -2843,6 +2866,7 @@ export const CHAT_MEHR = {
     'Saftpause! Hoffentlich keine „alte Dose, die fünf Wochen hier schon drin liegt“ 🥤',
     'Lass dir Zeit! Adams Antwort auf so was: „Da werde ich jetzt in Hektik essen.“ 😂',
     'Adam 2017 in Krakau: „Guck mal, wie viele Multisäfte. Okay, okay, ich bin schon weg.“ 🧃😂',
+    'Bananensaft in Saarbrücken? „Ich habe mich durchgefragt“, am Ende gab es nur Bio-Limo 🍌',
   ],
   sammel: [
     'Claudia sammelt? „Alle mit, alle mit!“ 🙌',
@@ -2877,6 +2901,7 @@ export const CHAT_MEHR = {
     'Sammeln! „… der Jackpot ist jetzt um 10 Euro gestiegen.“ 💰',
     'Sammeln! „Wenn genügend Leute spenden, dann geht das schon.“ 💪',
     'Sammeln! „… natürlich nur eine Demonstration des verantwortungsvollen Investierens.“ 🎟️😂',
+    'Sammeln! „Es wächst und gedeiht mit sehr überschaubarem Fortschritt.“ 🌱😂',
   ],
   sammelDone: [
     'Mindestmenge erreicht! 📦',
@@ -2967,6 +2992,7 @@ export const CHAT_MEHR = {
     'Standstreifen! „Das finde ich immer so geil, diese nicht abgesperrten Bereiche.“ 😂',
     'Standstreifen! „Wichtig ist an der Stelle, einfach nur professionell weiter zu moderieren“ 😎',
     '„Nee, das ist gar nicht die Straße. Ich muss zurück auf die Straße.“ 😱',
+    'Standstreifen? „Mit Kamera kann man alles machen.“ 🎥😂',
   ],
   streamEnde: [
     'Nicht überziehen, sonst verpasst noch einer den Zug 🚆',
@@ -3353,6 +3379,11 @@ export const CHAT_MEHR = {
     'Danke! „Ihr übertreibt!“ – „Nein, wir übertreiben nicht. Das ist einfach nur Innovation.“ 😎',
     'Danke! „Frohes Neues. … Alles Gute zum Geburtstag. … und frohe Ostern.“ 🎉😂',
     'Danke! „Was brauchst du noch? Ein Handy?“ – „Handy habe ich.“ … „Nur noch ein Pferd.“ 🐴😂',
+    'Danke! „… hier kriegen wir Geld dafür, dass wir Geld bekommen.“ 💶😂',
+    'Danke! „Krass. Man erlebt mich sprachlos.“ 😳',
+    'Danke! „Vielleicht kannst du noch mal 1 Euro schicken, um diese Aussage zu untermalen.“ 😂',
+    '„Sorry dafür.“ – „Dass du jetzt noch mehr Geld gegeben hast? Das verzeih ich dir gerne.“ 😂',
+    '2017 rief Adam extra an: „… hast du gerade Geld gespendet?“ – „Nein.“ – „Naja.“ 📞😂',
   ],
   trunk: [
     'Kofferraum-Blick „wie ein Zaubertrick, der gerade aufgelöst wird“ 🎩',
@@ -3562,6 +3593,8 @@ export const CHAT_MEHR = {
     '„So eine Eskalation habe ich noch nie gesehen.“ Das war 2017. Und jetzt? 😂',
     'Kommt jetzt wieder Wolfsburg, fährt er halt zur anderen Wolfsburg 😂',
     'Früher zählte ein Gebot nur mit „Stadt“ davor 🤓',
+    '„Mein Gott, hier überschlagen sich die Sachen.“ 💶😂',
+    '„Das geht ja wirklich jetzt hier Schlag auf Schlag.“ 💶💶',
   ],
   zehnerGross: [
     'Für das Gebot „muss eine alte Frau lange stricken“ 🧶',
@@ -3586,6 +3619,7 @@ export const CHAT_MEHR = {
     '„Der Chat rastet verständlicherweise aus.“ Zu Recht! 🤯',
     'Mannheim 2019: 1111,11 € als Einzelspende. Schöne Zahl, und lange Rekord 💸',
     '„Sie sehen mir so aus, als wenn Sie jetzt über 500 € spenden können.“ 👀💸',
+    'So ein Gebot! „Ich war leider so benebelt von dem Gebot.“ 😵',
   ],
   zuschlag: [
     '„Gewinne, Gewinne, Gewinne!“ Hier spricht der Losansager 🎟️',
@@ -3773,6 +3807,7 @@ export const CHAT_MEHR = {
     'Wie damals: „Er schmeißt so 500 Euro rein. Ich so, ja, danke. Und dann mache ich weiter“ 😂',
     '„Das ist mein Lifestyle. Ich kann mir alles leisten. Das ist so geil.“ 🤑😂',
     '„Wie viel hat … eben gespendet?“ – „Viel, sehr viel. … Das war ein Alter.“ 😎',
+    '„Ich bin verwirrt. Ich muss das mal realisieren.“ 🤯',
   ],
   schnapszahl: [
     '„Ich frage mich, was immer hinter diesen Schnapszahlen steckt“ 🤔',
