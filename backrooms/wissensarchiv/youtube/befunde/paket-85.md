@@ -330,7 +330,7 @@ https://youtu.be/3xxKHPAClqY
 - [Fakt] 26:49 – In Florida trifft Adam eine Gastfamilie, die offenbar seit 15 Jahren Austauschschüler aufnimmt. Das könnte er sich wohl auch vorstellen, „wenn ich ein bisschen älter bin“. (von Whisper übersetzt) (Whisper)
 - [Gag] 27:43 – Adam lebt in Florida nach deutscher Uhr und staunt am Abend: „ich wunder mich für die ganzen Kinder was die Kinder hier Mitternacht machen“. (Wortlaut aus den YouTube-Untertiteln, Whisper lässt die Stelle aus) (Whisper)
 
-## IRL 2.0 (Werbung) (6xkhYDLNkFk, hochgeladen 2024-02-16, short)
+## IRL 2.0 (Werbung) (6xkhYDLNkFk, Stream 2024-01-13, hochgeladen 2024-02-16, short)
 https://youtu.be/6xkhYDLNkFk
 - [Gag] 0:23 – Adam läuft durch seine selbst programmierte virtuelle Welt und ruft zurück in die Wirklichkeit: „Hallo Passant da hinten in der echten Welt.“ (Whisper)
 - [Fakt] 0:41 – Adam fragt die Zuschauer: „In welcher Stadt sollen wir die nächste Runde IRL 2.0 spielen?“ Laut Fan-Wiki lief der Stream „IRL 2.0“ am 13. Januar 2024 in Bad Salzschlirf. (Whisper)

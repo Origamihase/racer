@@ -41,6 +41,7 @@ select{font:inherit;padding:9px 8px;border:1px solid var(--line);border-radius:6
 .vhead{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-top:14px}
 .vhead h2{font:700 1.25rem/1.2 var(--display);margin:0 0 4px}
 .vhead .k{color:var(--muted);font-size:.92rem}
+.vhead .k button{font:inherit;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted;text-align:left}
 ol.list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
 .e{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:10px 12px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
 .e .tag{font:600 .72rem/1 var(--body);text-transform:uppercase;letter-spacing:.06em;padding:4px 7px;border-radius:4px;color:var(--paper);align-self:start;margin-top:3px}
@@ -58,7 +59,7 @@ mark{background:var(--accent-soft);color:inherit;border-radius:2px;padding:0 1px
 <div class="wrap">
 <header>
   <h1>SkylineTV-Wissensarchiv</h1>
-  <p>Gesammeltes SkylineTV-LIVE-Wissen aus dem YouTube-Kanal, dem BrunnenTV-Kanal, den Twitch-Clips, dem SkylineTV-Wiki, Presseberichten, dem Podcast und den Nachrufen: Gags, Fakten, Orte, Brunnen, Personen und Stream-Mechaniken, jeweils mit Quelle (bei Videos mit Zeitstempel). Bei Videos steht der Tag des Streams; wo er nicht bekannt ist, der Tag des Hochladens. Echte Namen stehen hier nur als Fakt; im Spiel gelten Parodienamen.</p>
+  <p>Gesammeltes SkylineTV-LIVE-Wissen aus dem YouTube-Kanal, dem BrunnenTV-Kanal, den Twitch-Clips, dem SkylineTV-Wiki, Presseberichten, dem Podcast und den Nachrufen: Gags, Fakten, Orte, Brunnen, Personen und Stream-Mechaniken, jeweils mit Quelle (bei Videos mit Zeitstempel). Bei Videos und Twitch-Clips steht der Tag des Streams; wo er nicht bekannt ist, der Tag des Hochladens. Der Ort dazu stammt aus der Streamliste des Wikis, und die Suche findet ihn auch, wenn er im Titel fehlt. Ein Klick auf den Tag zeigt alles, was es zu diesem Stream gibt. Echte Namen stehen hier nur als Fakt; im Spiel gelten Parodienamen.</p>
   <div class="stats" id="stats">Archiv wird geladen …</div>
 </header>
 <div class="bar">
@@ -79,11 +80,13 @@ const TAGCOL=['--t0','--t1','--t2','--t3','--t4','--t5','--t6'];
 const ARTNAME={video:'Video',live:'Live-Aufzeichnung',short:'Short',wiki:'Wiki-Seite',presse:'Presse',podcast:'Podcast',nachruf:'Nachruf',twitch:'Twitch',brunnentv:'BrunnenTV-Kanal'};
 const LINKNAME={video:'auf YouTube ansehen',live:'auf YouTube ansehen',short:'auf YouTube ansehen',wiki:'im Wiki öffnen',presse:'Artikel öffnen',podcast:'Folge öffnen',nachruf:'Quelle öffnen',twitch:'auf Twitch ansehen',brunnentv:'auf YouTube ansehen'};
 const TAGNAME={Gag:'Gag',Fakt:'Fakt',Mechanik:'Mechanik',Ort:'Ort',Person:'Person',Brunnen:'Brunnen',Idee:'Idee'};
-let D=null, sel=new Set(), vid=null, shown=150, res=[];
+let D=null, sel=new Set(), vid=null, tagf='', tage=[], shown=150, res=[];
 const $=id=>document.getElementById(id);
+const RANG=['wiki','video','live','short','brunnentv','twitch','podcast','presse','nachruf'];
 function secs(t){if(!t)return 0;return t.split(':').reduce((a,b)=>a*60+(+b||0),0)}
 function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function zeitText(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x}
 function zeitlink(t,u){
   if(!t)return '';
   const s=secs(t), q=u.includes('?')?'&':'?';
@@ -99,12 +102,29 @@ const tag=v=>v[5]||v[1]||'';
 function streamtag(v,t){if(v[6]&&t){const s=secs(t);let d='';v[6].forEach(([ab,x])=>{if(s>=ab)d=x});return d||v[5]}return v[5]||''}
 function datumText(v,t){const s=streamtag(v,t);
   return s?'Stream '+fmtStream(s):['video','live','short'].includes(v[2])&&v[1]?'hochgeladen '+fmtDate(v[1]):fmtDate(v[1])}
+// Ein Tag oder eine Spanne („2023-08-25/27“) als erster und letzter Tag
+function spanne(d){const [a,b]=d.split('/');return [a,!b?a:b.length===2?a.slice(0,8)+b:a.slice(0,5)+b]}
+function amTag(v,t){const s=streamtag(v,t)||(['video','live','short'].includes(v[2])?'':v[1]||'');if(s.length<10)return false;
+  const [a,b]=spanne(s),[c,d]=spanne(tagf);return a<=d&&b>=c}
+function quellen(){const n=new Set(res.map(e=>e[1])).size;return n?` aus ${n} ${n===1?'Quelle':'Quellen'}`:''}
+// der Streamtag davor und der danach
+function nachbarn(){const [a,b]=spanne(tagf),k=(d,x)=>d?` · <button type="button" data-t="${d}">${x[0]}${fmtDate(d)}${x[1]}</button>`:'';
+  return k(tage.filter(d=>d<a).pop(),['‹ ',''])+k(tage.find(d=>d>b),['',' ›'])}
+// Ort aus der Streamliste des Wikis: in der Trefferliste kurz und nur, wenn er nicht schon im Titel steht
+function ortKurz(v){if(!v[7])return '';const s=v[7].split(':')[0].replace(/ \(.*\)$/,'');
+  return norm(v[0]).includes(norm(s).split(/[ ,→(]+/).find(w=>w.length>3)||'')?'':s}
+// Der Tag eines Streams ist ein Knopf: Er zeigt alle Quellen dieses Tages (Videos, Clips, Wiki-Seite)
+function tagKnopf(v,t){const x=datumText(v,t),s=streamtag(v,t)||(v[2]==='wiki'?v[1]||'':'');
+  return !x||s.length<10||s===tagf?x:`<button type="button" data-t="${esc(s)}" title="Alles von diesem Tag zeigen">${x}</button>`}
 fetch('archiv.json').then(r=>r.json()).then(d=>{
-  D=d; d.e.forEach(e=>e.push(norm(e[3]+' '+(d.v[e[1]]?.[0]||''))));
+  // Clip-Überschriften: „Titel (twc-…, Tag, clip, Name)“ wird zu Titel und „Clip von Name“
+  Object.values(d.v).forEach(v=>{const m=v[2]==='twitch'&&/^(.*) \((twc?-[\w-]+), [\d-]+, (clip|vod), (.*)\)$/.exec(v[0]);if(m){v[0]=m[1];if(m[3]==='clip')v.von=m[4]}});
+  D=d; d.e.forEach(e=>{const v=d.v[e[1]]||[];e.push(norm(e[3]+' '+(v[0]||'')+' '+(v[7]||'')+' '+(v.von||'')))});
+  tage=[...new Set(Object.values(d.v).flatMap(v=>v[6]?v[6].map(x=>x[1]):[v[5]||(v[2]==='wiki'?v[1]:'')]).map(x=>(x||'').slice(0,10)).filter(x=>x.length===10))].sort();
   const years=[...new Set(Object.values(d.v).map(v=>tag(v).slice(0,4)).filter(Boolean))].sort().reverse();
   years.forEach(y=>{const o=document.createElement('option');o.value=y;o.textContent=y;$('jahr').appendChild(o)});
   const vals=Object.values(d.v), cnt=a=>vals.filter(v=>a.includes(v[2])).length;
-  $('stats').innerHTML=`<span>${d.e.length.toLocaleString('de-DE')} Einträge</span><span>${cnt(['video','live','short'])} Videos</span><span>${cnt(['wiki']).toLocaleString('de-DE')} Wiki-Seiten</span><span>${cnt(['presse'])} Presseberichte</span>${cnt(['podcast'])?`<span>${cnt(['podcast'])} Podcast</span>`:''}${cnt(['nachruf'])?`<span>${cnt(['nachruf'])} Nachrufe</span>`:''}${cnt(['brunnentv'])?`<span>${cnt(['brunnentv'])} BrunnenTV-Folgen</span>`:''}${cnt(['twitch'])?`<span>${cnt(['twitch'])} Twitch-Videos und Clips</span>`:''}${d.stand?`<span>Stand ${esc(d.stand)}</span>`:''}`;
+  $('stats').innerHTML=`<span>${d.e.length.toLocaleString('de-DE')} Einträge</span><span>${cnt(['video','live','short'])} Videos</span><span>${cnt(['wiki']).toLocaleString('de-DE')} Wiki-Seiten</span><span>${cnt(['presse'])} Presseberichte</span>${cnt(['podcast'])?`<span>${cnt(['podcast'])} Podcast</span>`:''}${cnt(['nachruf'])?`<span>${cnt(['nachruf'])} Nachrufe</span>`:''}${cnt(['brunnentv'])?`<span>${cnt(['brunnentv'])} BrunnenTV-Folgen</span>`:''}${cnt(['twitch'])?`<span>${cnt(['twitch']).toLocaleString('de-DE')} Twitch-Videos und Clips</span>`:''}${d.stand?`<span>Stand ${esc(d.stand)}</span>`:''}`;
   d.tags.forEach((t,i)=>{const b=document.createElement('button');b.className='chip';b.type='button';b.setAttribute('aria-pressed','false');b.dataset.i=i;
     const n=d.e.filter(e=>e[0]===i).length;
     b.innerHTML=`<span class="dot" style="background:var(${TAGCOL[i]})"></span>${TAGNAME[t]}<span class="n">${n.toLocaleString('de-DE')}</span>`;
@@ -119,11 +139,13 @@ function run(){
   const y=$('jahr').value, a=$('art').value;
   res=D.e.filter(e=>{const v=D.v[e[1]]||['','','',''];
     if(vid&&e[1]!==vid)return false;
+    if(tagf&&!vid&&!amTag(v,e[2]))return false;
     if(sel.size&&!sel.has(e[0]))return false;
     if(y&&!tag(v).startsWith(y))return false;
     if(a&&v[2]!==a)return false;
     return words.every(w=>e[5].includes(w));});
-  if(!vid) res.sort((p,q2)=>tag(D.v[q2[1]]||[]).localeCompare(tag(D.v[p[1]]||[]))||secs(p[2])-secs(q2[2]));
+  if(tagf&&!vid) res.sort((p,q2)=>{const a=D.v[p[1]],b=D.v[q2[1]];return RANG.indexOf(a[2])-RANG.indexOf(b[2])||(p[1]<q2[1]?-1:p[1]>q2[1]?1:secs(p[2])-secs(q2[2]))});
+  else if(!vid) res.sort((p,q2)=>tag(D.v[q2[1]]||[]).localeCompare(tag(D.v[p[1]]||[]))||secs(p[2])-secs(q2[2]));
   else res.sort((p,q2)=>secs(p[2])-secs(q2[2]));
   shown=150; render();
 }
@@ -131,18 +153,19 @@ function hl(s,words){let h=esc(s);words.forEach(w=>{if(w.length<2)return;const r
 function render(){
   const words=$('q').value.trim().split(/\s+/).filter(Boolean);
   const v=vid&&D.v[vid];
-  $('vhead').innerHTML=v?`<div class="vhead"><h2>${esc(v[0])}</h2><div class="k">${[datumText(v),v[5]&&v[1]&&v[5]!==v[1]?'hochgeladen '+fmtDate(v[1]):'',ARTNAME[v[2]]||v[2],v[4]?`<a href="${esc(v[4])}" target="_blank" rel="noopener">${LINKNAME[v[2]]||'Quelle öffnen'}</a>`:''].filter(Boolean).join(' · ')}</div>${v[3]?`<p>${esc(v[3])}</p>`:''}</div>`:'';
-  $('info').innerHTML=`${res.length.toLocaleString('de-DE')} Treffer`+(vid?` in einer Quelle · <button type="button" id="back">alle Quellen</button>`:'');
-  if(vid) $('back').onclick=()=>{vid=null;run()};
+  $('vhead').innerHTML=v?`<div class="vhead"><h2>${esc(v[0])}</h2><div class="k">${[tagKnopf(v),v[5]&&v[1]&&v[5]!==v[1]?(v[2]==='twitch'?'Clip vom ':'hochgeladen ')+fmtDate(v[1]):'',v.von?'Clip von '+esc(v.von):'',v[7]?'Ort: '+esc(v[7]):'',ARTNAME[v[2]]||v[2],v[4]?`<a href="${esc(v[4])}" target="_blank" rel="noopener">${LINKNAME[v[2]]||'Quelle öffnen'}</a>`:'',v[8]&&D.v[v[8][0]]?`dieselbe Stelle im Video <button type="button" data-v="${esc(v[8][0])}">${esc(D.v[v[8][0]][0])}</button> ${zeitlink(zeitText(v[8][1]),D.v[v[8][0]][4]||'https://youtu.be/'+v[8][0])}`:''].filter(Boolean).join(' · ')}</div>${v[3]?`<p>${esc(v[3])}</p>`:''}</div>`:'';
+  $('info').innerHTML=`${res.length.toLocaleString('de-DE')} Treffer`+(vid?` in einer Quelle · <button type="button" id="back">${tagf?'alles vom '+esc(fmtStream(tagf)):'alle Quellen'}</button>`:tagf?` vom ${esc(fmtStream(tagf))}${quellen()}${nachbarn()} · <button type="button" id="back">alle Tage</button>`:'');
+  if(vid) $('back').onclick=()=>{vid=null;run()}; else if(tagf) $('back').onclick=()=>{tagf='';run()};
   const L=$('list'); L.innerHTML='';
   if(!res.length){L.innerHTML='<li class="empty">Keine Einträge gefunden. Weniger Suchwörter oder andere Filter versuchen.</li>'}
   const frag=document.createDocumentFragment();
   res.slice(0,shown).forEach(e=>{const vv=D.v[e[1]]||['?','','','',''];const li=document.createElement('li');li.className='e';
     li.innerHTML=`<span class="tag" style="background:var(${TAGCOL[e[0]]})">${D.tags[e[0]]}</span><div class="txt">${hl(e[3],words)} ${e[4]?'<span class="kg">kein Gag</span>':''}</div>
-    <div class="meta">${zeitlink(e[2],vv[4]||'')}${vid?'':`<button type="button" data-v="${esc(e[1])}">${esc(vv[0])}</button>`}<span>${datumText(vv,e[2])}</span></div>`;
+    <div class="meta">${zeitlink(e[2],vv[4]||'')}${vid?'':`<button type="button" data-v="${esc(e[1])}">${esc(vv[0])}</button>`}<span>${[tagKnopf(vv,e[2]),vid?'':esc(ortKurz(vv))].filter(Boolean).join(' · ')}</span></div>`;
     frag.appendChild(li)});
   L.appendChild(frag);
-  L.querySelectorAll('button[data-v]').forEach(b=>b.onclick=()=>{vid=b.dataset.v;run();window.scrollTo(0,0)});
+  document.querySelectorAll('button[data-v]').forEach(b=>b.onclick=()=>{vid=b.dataset.v;run();window.scrollTo(0,0)});
+  document.querySelectorAll('button[data-t]').forEach(b=>b.onclick=()=>{tagf=b.dataset.t;vid=null;$('q').value='';$('jahr').value='';$('art').value='';run();window.scrollTo(0,0)});
   $('more').hidden=res.length<=shown;
 }
 </script>

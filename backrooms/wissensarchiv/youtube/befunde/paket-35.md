@@ -337,7 +337,7 @@ Kurzinhalt: Adam wird für 3 Tage ins Big-Brother-Haus (Knossi Edition, SAT.1) e
 - [Gag] 0:26 – „Selbst wenn man mir sagt, Knossis Container geht ein Jahr lang, dann unterschreibe ich.“
 - [Idee] Durchsage im Big-Brother-Stil („Adam, bitte ins Sprechzimmer“) als Stimme.
 
-## Adam schiebt Frau Avatar (wwnP_5puQPY, hochgeladen 2023-12-03, short)
+## Adam schiebt Frau Avatar (wwnP_5puQPY, Stream 2023-12-02, hochgeladen 2023-12-03, short)
 https://youtu.be/wwnP_5puQPY
 Kurzinhalt: Adam steigt in einen Karton und lässt sich schieben (Comic Con/Messe, mit einer Avatar-Cosplayerin).
 - [Gag] 0:12 – „Du musst Mikrofon halten und beschreiben, ob das eine Transportmöglichkeit der Zukunft ist.“
@@ -387,7 +387,7 @@ Kurzinhalt: Adam fährt auf dem Lullusfest (Bad Hersfeld) ein Freifall-Fahrgesch
 - [Ort] Lullusfest (Bad Hersfeld), Powertower.
 - [Fakt] Adam hat Höhenangst/Angst vor Fahrgeschäften (vgl. Free Fall Tower Movie Park).
 
-## IRL 2.0 (Werbung) (6xkhYDLNkFk, hochgeladen 2024-02-16, short)
+## IRL 2.0 (Werbung) (6xkhYDLNkFk, Stream 2024-01-13, hochgeladen 2024-02-16, short)
 https://youtu.be/6xkhYDLNkFk
 Kurzinhalt: Werbung für ein Gaming-Phone; Adam hat „IRL 2.0“ programmiert: AR-Schnitzeljagd mit virtuellen Münzen und projizierten Türen.
 - [Mechanik] 0:00 – IRL 2.0: in echter Welt herumlaufen, virtuelle Münzen sammeln, mit KI-generierten Wegweisern sprechen, durch projizierte Türen in virtuelle Welten („Diese Tür dürfen wir nicht verlieren“).
@@ -680,7 +680,7 @@ Kurzinhalt: Adam kritisiert intransparente, nachträglich eingeführte Drehgebü
 - [Fakt] 0:52 – Streamte aus Prinzip vor dem Oktoberfest, ohne reinzugehen; „bei Twitch gucken viel mehr Leute zu, als meine Follower widerspiegeln“.
 - [Ort] Oktoberfest München.
 
-## Bei Adams Event wird ein Becken voller Maiskörner getestet (4karUU6gOUI, hochgeladen 2025-10-02, short)
+## Bei Adams Event wird ein Becken voller Maiskörner getestet (4karUU6gOUI, Stream 2025-09-25, hochgeladen 2025-10-02, short)
 https://youtu.be/4karUU6gOUI
 Kurzinhalt: Beim Bauernladen Steinmetz springen Adam und Nici in ein Maiskörner-Becken.
 - [Gag] 0:00 – „Arschbombe!“; „diese 4 Sekunden Pause, bevor du gesagt hast, es geht, und dieses verkrampfte Gesicht – das irritiert mich leicht.“

@@ -1,8 +1,9 @@
 # SkylineTV LIVE – Personen und Figuren
 
-Themenübersicht aus den Befunden zu den ersten 583 Transkripten (Eingang: `_eingang/personen.txt`, 1.186 Zeilen), am 22.12.2026 ergänzt um 112 Belege aus der zweiten Lesung mit den Whisper-Abschriften (jetzt 623 Videos). Sortiert nach Bedeutung: Team und Mods zuerst, danach Stammzuschauer, Streamer-Kollegen, Adams eigene Figuren, wiederkehrende Passanten-Typen und Prominente. Am Ende stehen die Einzelstücke.
+Themenübersicht aus den Befunden zu den ersten 583 Transkripten (Eingang: `_eingang/personen.txt`, 1.186 Zeilen), am 22. und 23.12.2026 ergänzt um 154 Belege aus der zweiten Lesung mit den Whisper-Abschriften (jetzt 623 Videos), aus Twitch-Clips und aus dem Podcast Henke's Corner. Sortiert nach Bedeutung: Team und Mods zuerst, danach Stammzuschauer, Streamer-Kollegen, Adams eigene Figuren, wiederkehrende Passanten-Typen und Prominente. Am Ende stehen die Einzelstücke.
 
 Hinweise zur Lesart:
+- Belege kommen aus drei Quellen: aus den Videos des Kanals (`youtu.be` mit Sprungmarke), aus Twitch-Clips (`clips.twitch.tv`, ohne Sprungmarke; das Datum ist auch hier der Tag des Streams) und aus dem Podcast Henke's Corner #72 mit Adam. Er wurde am 21.02.2025 aufgenommen und erschien am 05.03.2025, seine Zeilen beginnen mit „Podcast“.
 - Namen sind so geschrieben, wie sie in den Befunden stehen. Viele Namen kommen aus automatischen Transkripten, deshalb gibt es oft mehrere Schreibweisen (z. B. Christine/Christina, Jakuno/yakuno/Kuno). Wo unklar ist, ob zwei Schreibweisen dieselbe Person meinen, steht das dabei.
 - Markierungen nach Auftrag: **[kein Gag]** steht bei Gesundheit/Behinderung, Tod, Politik, privaten Details Dritter, Spott über Privatpersonen und echten Marken.
 - Das Datum vor jedem Beleg ist der Tag des Streams; steht „(Upload)“ dahinter, ist nur bekannt, wann das Video hochgeladen wurde. Auch die Einleitungen nennen den Tag des Streams.
@@ -23,6 +24,7 @@ Malte war zuerst Zuschauer, wurde Guide, dann ehrenamtlicher Chat-Mod und ist di
 - 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=885 · Ingolstadt, 15.3.2018: nur noch eine Kontaktlinse, die Brille mag er nicht: „ich finde, das sieht doof aus.“
 - 2018-04-26 · https://youtu.be/aNI0JC6-m9M?t=100 · Guide in Greifswald: Jura ab 2012, Promotionsstudent, Heimatstadt Werne
 - 2018-05-24 · https://youtu.be/i18ttNga9wE?t=4450 · Streit um DSGVO am Marktstand: Der „Jurist“ zitiert § 23 KUG; danach der Running Gag „bitte nicht auf Facebook stellen“ **[kein Gag: Privatperson]**
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=7765 · Koblenz, offenbar Malte spendet einen großen Betrag für Malta: „Oh fuck, danke schön Malte.“ Adam ist nicht sicher, ob das so okay ist
 - 2022-01-20 · https://youtu.be/-tzWnhMyZVI · Wiki-Seite „Besieg Adam – Gegner: Malte“, verlinkt in der Beschreibung vom 24.5.2022, bestätigt Walte = Malte
 - 2022-01-20 · https://youtu.be/-tzWnhMyZVI?t=16 · 2022, Kampfname bei „Besieg Adam“: „Hey, ich bin der Eskalateur.“ gegen „Adam die Bestie“
 - 2025-02-02 · https://youtu.be/eeNhLNjw0gU · 2025: „Ehrenzuschauer und Twitch-Mod“, begleitet Adam auf der Messe
@@ -41,7 +43,9 @@ CF kommt aus Hamburg, macht bei Massengeschmack TV mit und hat einen eigenen Twi
 - 2017-09-21 · https://youtu.be/uo8agJSjyG4?t=251 · CF als „Sprachstudio in meinem Kopfhörer“, schaltet per eigenem Abo das Carsharing-Auto frei
 - 2017-10-19 · https://youtu.be/uBEI3SSfbCA?t=7457 · Talk-Stream, 19.10.2017: CFs Regieplatz zu Hause hat drei Bildschirme und drei Mikrofone, „mit denen ich mit dir spreche“
 - 2017-10-26 · https://youtu.be/jn-wmgW15JA?t=13436 · 26.10.2017: „Seht ihr, CF redet mir das vor, ich spreche das nur nach.“ Und: „Ich habe ihn vier Stunden jedes Mal im Ohr, ne? So läuft das immer“
+- 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=671 · Krakau, 27.11.2017: offenbar CF verlangt im Chat Nachhilfe: „das ist YouTube. Du musst erklären, wo Süd ist.“ Adam: „Scheiße, es ist alles über Süd.“
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=8647 · CF hat eine eigene Sendung, Adam streamt parallel
+- 2018-01-20 · https://youtu.be/UpscqyLN138?t=14288 · Kapstadt: Nach dem „Tschüss“ ruft er noch nach CF, „Aber nur falls du da bist, falls du das gehört hast. Meine Hoffnung ist aber nicht so groß.“
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=13804 · Mainz, 19.4.2018, Dank an CF in der Technik, „der auf alles aufgepasst hat“
 - 2018-05-24 · https://youtu.be/i18ttNga9wE?t=132 · Eselsbrücke: CF „erfasst“, wie „Fass!“ zum Hund
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=86 · Dank zum Start: „Er ist mein Check24, was die ganze Technik angeht“ und „der absolute Ehrenmann im Durchsagen von Chatnachrichten“
@@ -80,6 +84,8 @@ Ab Mitte 2017 wechselt die Kamera fast jede Folge. Oft sind es Zuschauer aus der
 - 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=99 · Chat fragt nach der „ersten Kamerafrau“; Adam: Julia war das schon in Hennigsdorf
 - 2018-01-25 · https://youtu.be/mfL9SKugyqo?t=80 · „ein ganz frischer Ehrenmann“; 3:02:26 besser als bezahlte Kameraleute
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=67 · „Applaus an den neuen Kamera-Ehrenmann“ yakuno
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=13456 · Koblenz, Dank an die Ehrenmänner: „Könnte alle aufzählen, aber das mache ich nicht aus Zeitgründen. Ja, ich glaube, das war schon fast alle.“
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=13474 · Koblenz, Stellenbeschreibung für einen Freiwilligen auf Malta: „mittwoch sieben Uhr morgens oder so was mit dem Flieger fliegen, zwei Tage später dann wieder zurück um die gleiche unhumane Zeit“
 - 2018-08-16 · https://youtu.be/coOu_iPZ6xQ?t=110 · Ehren-Kameramann Jurek bringt Dosen-Schweinekopf: „Ekel-TV“
 - insgesamt über 50 Erwähnungen von Kameraleuten
 
@@ -98,6 +104,7 @@ Chris kommt aus dem Massengeschmack-Umfeld und ist 2017–2018 der häufigste Ka
 ### Kameraleute der Twitch-Zeit (2022–2026)
 Ab 2022 sind die Kameraleute meist gebucht oder kommen aus dem Team. Genannt werden Domse, Jakuno/Kuno (häufigste Schreibweisen), Bauma, Flo, Nils, Carsten, Thomas Weberruß und Jonas. Ein Running Gag ist „wir haben den Kameramann verloren“. Adam wird einmal für den „Tontechniker von Monte“ gehalten und spielt mit. Flo sprang 2023 Bungee. 2025 erinnert ein 17-jähriger Zuschauer an ein Jobangebot von der Gamescom, Adam stellt ihn auf der Stelle ein und schickt Flo in die Pause.
 - 2022-07-15/18 · https://youtu.be/UjbooTZ-VTk · Kamera Thomas Weberruß, Schnitt shocki5
+- 2022-08-25/26 · https://youtu.be/yx7f3nEqOGQ?t=1480 · Gamescom 2022, der Dank am Ende: „Baumer und Yakuno. Zwei Kameramänner, damit dieses Gamescom-Spektakel dann professionell durchgezogen wird“ (gemeint ist Bauma)
 - 2023-02-16 · https://youtu.be/FgghJ5G11IA?t=0 · Kameramann Domse, „extra gebucht“
 - 2023-04-08 (Upload) · https://youtu.be/ilw0ITu5QWE?t=365 · Kameramann Carsten massierte Adam, bis er im Stehen einschlief
 - 2023-07-15 · https://youtu.be/gfpDB6KsCCs?t=245 · Airbeat One 2023: „ich bin Murat und ich bin der Mensch, der immer“ Adams „Boxen tragen muss“
@@ -128,7 +135,6 @@ Neben Malte und Christine moderieren 2017–2018 vor allem „Ice Dragon“/„E
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=12682 · Dank an die Mods Malte und Eisdragon und an CF
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=21 · Mods: Eceagon/Ecce Dragon, Malte, CF
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=736 · Wolfsburg, 21.6.2018: Eisdragon, „unser Kamera-Ehrenmann“, hat an seinem Geburtstag sicher Besseres zu tun, „als irgendeinem Typen im Internet zu schauen, wie er happy birthday singt“
-- 2022-08-25/26 · https://youtu.be/yx7f3nEqOGQ?t=302 · Chat „besser geworden, nicht mehr so viele Timeouts“, Mod „Ronny“ (Hörfehler möglich)
 - 2022-12-17 · https://youtu.be/y5eaT0EBdb0?t=283 · Delta: langjähriger Zuschauer, Teammitglied und Mod; neben ihm Elten, „der allererste Zuschauer“
 - 2023-08-27 · https://youtu.be/8kTwjWCnSZY?t=540 · Gamescom 2023, Autogrammstunde: „Ein Hoch für Moderatorin, Sonny. Ein Hoch, einmal Uh.“
 
@@ -180,6 +186,7 @@ Bei großen Formaten 2025 gibt es eine richtige Regie. Marlon ist Aufnahmeleiter
 
 ### Holger Kreymeier und Massengeschmack TV
 SkylineTV kommt aus dem Umfeld von Massengeschmack TV. Dort arbeitete Adam „ab und zu“, und von dort kommen viele frühe Zuschauer. Holger Kreymeier ist Medienkritiker und Massengeschmack-Chef. Im Chat ist er ein Running Gag („wenn Holger spendet, leuchtet die Spendenampel dauerhaft rot“, seine „legendäre Spendennacht“, Haarfarbe). 2017–2018 ist er Begleiter in Hamburg („der Lebemann Holger K.“), am 11. April 2019 geht er mit auf den Hamburger Dom (das Video erschien am 20. Mai 2020). In der Anfangszeit (2017) stellt Adam sich als „Adam Wolke, bekannt aus Massengeschmack TV“ vor.
+- 2014-12-11 (Upload) · https://youtu.be/YNwSxj95R34?t=1781 · schon in der ersten Folge von 2014: Er mache für Massengeschmack gerne Interviews, genauer gesagt „nicht für Massengeschmack direkt sondern für mein eigenes comedyformat“
 - 2017-01-21 · https://youtu.be/sczCF5oOubM?t=224 · Parallelsendung „MG Interaktiv“ (Massengeschmack, wo Adam „ab und zu arbeitet“) startet nicht
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=3994 · Spekulation, wann Holger für Hamburg bietet; „Spendenampel dauerhaft rot“
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=10753 · „fast so viel eingenommen wie Holgers legendäre Spendennacht“ (laut Adam 4.000–5.000 €)
@@ -205,10 +212,13 @@ SkylineTV kommt aus dem Umfeld von Massengeschmack TV. Dort arbeitete Adam „ab
 - 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=1945 · Absage wegen eines medizinischen Notfalls **[kein Gag]**; 2:10:09 Adam nennt ihn einen Running Gag
 - 2017-08-24 · https://youtu.be/k_t2WNsJzYc?t=72 · Adam gibt sich bei einer Passantin als „Meister Proper TV“ aus und schenkt ihr einen neuen Allzweckreiniger: „wir stellen sicher, dass die Leute die neue Produkteinführung kennen“
 - 2017-08-31 · https://youtu.be/CwcATwClfWg?t=4606 · spendet 5 €, damit Adam am Straßenrand Almosen sammelt; Frage, ob der „echte“ Meister Proper validiert werden muss
+- 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=2209 · Krakau, er habe das Prinzip verstanden: „der hat jetzt 10 Euro zum Nürnberg-Christkindlmarkt“
 - 2017-12-28 · https://youtu.be/yrzjiFv1ucU?t=3495 · Treffen scheiterte bisher an einer „tragischen Kette an Umständen“ (Torfhaus)
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=284 · „nach Jahren noch vorbeikommt – aber heute kommt er wirklich“
 - 2018-05-10 · https://youtu.be/VeQXhWuy-so?t=0 · „einer der Gründe, warum SkylineTV LIVE läuft“, unterstützt die Kosten massiv
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=9781 · Gifhorn, 10.5.2018, warum er der beste Troll ist: „Weil ich jedes Mal auch kurz davor war, dem Jungen wieder Glauben zu schenken.“
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=8152 · Koblenz, er gibt im Chat Rätsel auf: „ich kann nur so viel sagen, ich war bereits einmal an einem Stream von SkylineTV“. Adam: „weil dann hätte ich ihm die Füße küssen wollen“. – „Vielleicht will er das ja nicht.“
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=11320 · Koblenz, der Chat hält einen Passanten aus Kassel für ihn. Adam: „Ach, Quatsch.“ Er komme von ganz woanders her
 - 2019-08-01 · https://youtu.be/aVsY4G8am8Q?t=83 · Guide mit Decknamen „Meister Proper“, „unfassbar viel Unterstützung“ (vgl. Rekordspende Trier)
 - insgesamt 16 Erwähnungen
 
@@ -244,6 +254,8 @@ Florian ist Guide aus Nürnberg und technischer Modellbauer. Die Transkripte sch
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=7952 · Rückbezug auf die russischen Süßigkeiten
 - 2018-03-15 · https://youtu.be/bdOKRYb-va4?t=1104 · lockt Adam und Malte mit der Nachricht in den Park, er stehe dort mit rotem VW; ein Streich: „ich glaube, er hat uns verarscht“ (19:26), am Ende ein „offizielles Sorry“ (23:28)
 - 2018-04-05 · https://youtu.be/DpMPMoUFoVY?t=13 · zeigt seine Stadt Nürnberg
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=5340 · Koblenz, Auftrag an Adam: „Finde eine Omi und versuche, mit dem Interview über 25 Minuten zu führen.“
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=7049 · Koblenz, er warnt vor dem Spuckbrunnen, da werde nachts „häufig reingepinkelt“. Adam: „Außerdem YOLO, weißt du?“
 - 2018-06-07 · https://youtu.be/Kw387jcei5E?t=30 · erwartet Adam an der Anlegestelle, begleitet den ganzen Stream
 - 2018-09-06 · https://youtu.be/4hRfJtky5UQ?t=814 · schreibt „Ehrenmann“ im Chat
 
@@ -256,6 +268,8 @@ Florian ist Guide aus Nürnberg und technischer Modellbauer. Die Transkripte sch
 - 2017-04-20 · https://youtu.be/Sjnbu_zuts4?t=681 · Elten im Chat, jetzt werde „erstmal das Ostergeld“ rausgehauen
 - 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=7566 · Hannover, 22.6.2017, Elten hat vorgesorgt: „Du brauchst ja mal Batterien, ne? Hab ich natürlich auch für dich mit.“
 - 2017-09-28 · https://youtu.be/XsAC2aZgJEk?t=12088 · Gifhorn, 28.9.2017: Adam fasst den Abend für Chris zusammen, der immer erst später kommt, wie sonst auch für Kapandra; er „muss ja auch das ganze geld verdienen“
+- 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=3902 · Krakau, eine Berlinerin im Chat (offenbar Kietzi) fragt zum sechsten Mal dasselbe: „wir necken uns freundschaftlich. Sie ist eine der wenigen Menschen, die ich Fräulein nenne.“
+- 2018-01-20 · https://youtu.be/UpscqyLN138?t=7054 · Kapstadt: Bimbam bittet um eine Pause, er müsse auch mal warm essen. Nach einer Weile sagt Adam: „Das ist jetzt für Bim Bam, damit er was essen kann.“
 - 2018-01-20 · https://youtu.be/UpscqyLN138?t=11374 · Liste langjähriger Chatter (Alco, Anne, Party Bibi, Bimbam, Fredy Flunder u. a.)
 - 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=8462 · Ingolstadt, 15.3.2018, über Kapandra: „die hat auch Asienwissenschaften studiert. Oder irgendwie sowas in die Richtung.“
 - 2018-10-11 · https://youtu.be/IiaUppeq5as?t=993 · Kapandra kommt spontan dazu
@@ -268,6 +282,7 @@ Nussstulle ist Chatter seit 2017 („wenn Nussstulle das sagt …“). Er führt
 - 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=6811 · „denke, es reicht“ – „wenn Nussstulle das sagt …“
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=8447 · in der Spenderliste (Nusstulle)
 - 2017-11-23 · https://youtu.be/iuLY_5R3ZRc?t=4 · zeigt Bochum, Start am Rathaus
+- 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=517 · Lob vier Tage nach Bochum: „Nussi, nochmal Props vom letzten Stream. Ich fand, du hattest dich wirklich super vorbereitet.“
 - 2018-10-11 · https://youtu.be/IiaUppeq5as?t=8 · Guide „Nussi“, Geburtstag am Vortag
 
 ### Guides aus dem Chat – das Prinzip
@@ -283,7 +298,7 @@ In den Ortsfolgen 2017–2019 führen meist Zuschauer aus der Gegend herum. Sie 
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=1793 · Standardfrage „Und wie hast du den Stream gefunden?“
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=1844 · Gifhorn, 10.5.2018: „Gugu“, gebürtiger Gifhorner, fand SkylineTV, weil er seine kleine Stadt mal im Internet sehen wollte
 - 2018-05-17 · https://youtu.be/20GHZq0RCY8?t=7 · Willkommensgeschenk für Guide Kai, „macht er immer so“
-- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=142 · Patrick aus Koblenz; „konsequente Guide-Regelung“ mit dem Bruder
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=142 · Patrick aus Koblenz; „konsequente Ein-Guide-Regelung“, weil der Bruder krank ist
 - 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=36 · Münster, 20.9.2018, Guide Simon: „Tatsächlich nicht. Ich werde Erzieher.“ – „Ach cool, was erziehst du dann?“
 - insgesamt deutlich über 60 Guide-Erwähnungen
 
@@ -346,7 +361,7 @@ Einige Gäste tauchen in zwei oder mehr Folgen auf:
 
 ### Die Mutter, mit der Adam immer flirtet
 Ab 2025 gibt es einen Running Gag mit einer Fan-Familie: Die Tochter (Cosplayerin „Lurkgirly“, auch „Bumsebiene 01“) kommt auf Messen, und Adam ruft ihre Mutter an. Er nennt sie „die Mutter, mit der ich immer flirte bei jeder Veranstaltung“ und „Miss Skyline“. Die Mutter spielt mit („Lippenstift ist drauf. Ich bin bereit für meinen Partybär“).
-- 2025-08-22/24 · https://youtu.be/ku66H89XTEc?t=954 · Mutter am Telefon, „Date“ beim Holy Run; Tochter: „Die redet jeden Tag über dich“
+- 2025-08-20/24 · https://youtu.be/ku66H89XTEc?t=954 · Mutter am Telefon, „Date“ beim Holy Run; Tochter: „Die redet jeden Tag über dich“
 - 2025-09-13 · https://youtu.be/ZZD8PeUuVGM?t=775 · „die Mutter, die ich schon 15 mal angebaggert habe im Stream“
 - 2025-10-11/12 · https://youtu.be/0SByy30PVz0?t=935 · Tochter bringt Nervennahrung im Auftrag der Mutter, Adam ruft live an („Miss Skyline“)
 - 2026-08-28/30 · https://youtu.be/bRmQVkJgmsk?t=1677 · Cosplayerin „Lurkgirly“ ist auf der Gamescom 2026 wie versprochen wieder da
@@ -367,7 +382,7 @@ In der Messe- und Festivalzeit (ab 2023) gibt es viele Wiederbegegnungen: Fans, 
 - 2024-08-22/25 · https://youtu.be/dxQ0-CeHdpg?t=1556 · Fan fing wegen Adam mit Kreuzfahrten an, Reise-Tattoo
 - 2025-03-02 (Upload) · https://youtu.be/1icj1i8DIMk?t=1585 · Gamescom LAN 2025, Stormy: „sind wir immer seit Jahren aneinander vorbeigegangen“
 - 2025-07-13 · https://youtu.be/3B4N3bsBl7s?t=1956 · Hafenfest 2025, der Bruder einer Frau an den Münzschiebern ist Fan: „Er ruft mich eigentlich nie an.“ Ihr Urteil: „Ja, er muss echt gut sein.“
-- 2025-08-22/24 · https://youtu.be/ku66H89XTEc?t=1794 · Fan „Mini Adam“ mit Original-Cap aus dem früheren Onlineshop; „Tradition, dass wir uns jedes Jahr sehen“
+- 2025-08-20/24 · https://youtu.be/ku66H89XTEc?t=1794 · Fan „Mini Adam“ mit Original-Cap aus dem früheren Onlineshop; „Tradition, dass wir uns jedes Jahr sehen“
 - 2026-07-18 · https://youtu.be/CP-taJM775s?t=692 · Deichbrand 2026: „Mein Mann, der sitzt nämlich zu Hause und passt auf unsere Kinder auf. Und der hat mir gerade deinen Livestream geschickt und mir gesagt, dass du hier bist.“
 - 2026-08-28/30 · https://youtu.be/XL5q5dJOJY8?t=95 · Leon (Karneval) erinnert Adam an ein Versprechen: „du hast ja auch vor zwei Jahren gesagt, du wirst 50.000 Euro Kamelle spenden.“ – „Ja, da war ich noch abgehoben. Ich schreibe dir.“
 - 2026-08-28/30 · https://youtu.be/bRmQVkJgmsk?t=290 · „Ich bin dein persönlicher E-Sigi“ – „Du bist nicht schon wieder!“
@@ -380,8 +395,11 @@ In der Messe- und Festivalzeit (ab 2023) gibt es viele Wiederbegegnungen: Fans, 
 Knossi ist ab 2021 der wichtigste Kollege. Zuerst ist er Clipquelle, ab 2022 Begleiter, dann „einer meiner besten Freunde und Livestream-Kollegen“ (Knossi über Adam, 2024). Adam reist mit ihm (Monaco 2025: „unterwegs mit Jens aus Rastatt“), ist bei seinen Events (Battle of the Socials, Great Fight Night) und arbeitet im Hintergrund als Technik/Produzent. 2026 war Adam einer von Knossis Groomsmen. Lia ist Knossis Partnerin, später Verlobte bzw. Frau, und läuft mit beim Hotfoot Run. Im Spiel nur mit Parodienamen.
 - 2021-10-21 · https://youtu.be/geEgdt3HdWo · 2021: Clipquelle twitch.tv/therealknossi
 - 2022-03-17 · https://youtu.be/80jJ5wVKZ_c?t=772 · 2022: Knossis Stream läuft auf dem Fernseher im Schaufenster, offenbar schaut er selbst vorbei: „Hier bin ich doch.“ … „In was für einem Geschäft bin ich da gerade?“
-- 2022-04-12 · https://youtu.be/tuHA0o8rMTY · 2022: Knossi besucht den Stream
+- 2022-04-12 · https://youtu.be/tuHA0o8rMTY · Freiburg 2022: Knossi führt aus der Ferne Regie, „Den habe ich gerade im Ohr.“
+- 2022-04-12 · https://youtu.be/tuHA0o8rMTY?t=1070 · Freiburg 2022, Regie aus der Ferne, wenn etwas auf einem Tisch verschenkt wird: „denken alle, wo ist der Hut, wo kann ich was reinwerfen?“
+- 2022-04-12 · https://youtu.be/tuHA0o8rMTY?t=1148 · Freiburg 2022, offenbar Knossi über Adams Gratiswaren: „Das sieht aus wie ein Müllberg. Das kannst du den Leuten nicht anbieten.“
 - 2022-07-15/18 · https://youtu.be/UjbooTZ-VTk?t=1411 · Knossi: „Adam, I love you, dein Gästezimmer ist bei mir zu Hause immer bereit“
+- 2022-08-25/26 · https://youtu.be/yx7f3nEqOGQ?t=574 · Gamescom 2022, bei „7 vs. Wild“ ist Adam nicht dabei: „Nein, nein, Knossi fährt.“ … „Aber ich war halt der moralische Beistand bei Knossi, als wir das gespielt haben.“
 - 2023-07-30 · https://youtu.be/lmAkhQf6urA?t=91 · Knossi als Veranstalter, Scherz-Geschäftsverhandlung „20k ist okay, 25k auch“
 - 2023-09-30 · https://youtu.be/Bzil1ecri0A?t=1174 · Ritual-Ruf „Adam, Jens, Max!“
 - 2024-05-06 · https://youtu.be/p7tEgGT_PJ0?t=31 · 9:16 Awards 2024, Knossi schreibt keine Reden auf: „Das mach ich nicht. Ich muss spontan hoch, muss sagen, zack, boom, ihr seid die Quintessenz.“
@@ -395,13 +413,17 @@ Knossi ist ab 2021 der wichtigste Kollege. Zuerst ist er Clipquelle, ab 2022 Beg
 ### „Bist du der von Knossi?“ – Verwechslungen
 Ab 2022 erkennen Passanten Adam oft nur als „den von Knossi“, als seinen „Sidekick“ oder seinen Kameramann („Knossis Kater“). Ein Kind ruft „hallo Knossi“. Daraus wird ein wiederkehrendes Motiv.
 - 2022-06-26 · https://youtu.be/K77rctUePKQ?t=105 · Leute kennen Adam als „der von Knossi“; einer will ausrichten, er sei „sein verlorener Bruder“
+- 2022-08-25/26 · https://youtu.be/yx7f3nEqOGQ?t=462 · Gamescom 2022: „Ich wollte schon fragen, wo du deinen Chef gelassen hast.“ Adam: „Ich stehe vor dir.“
+- 2022-08-26 · https://clips.twitch.tv/AggressiveSleepyBottleJebaited-LtkxRSwTAVp13Mxm · Gamescom: „Aber wie heiße ich?“ – „Knossis Kollege.“ – „Schade. Nächstes Mal.“ Es ist das erste Foto, das er je abgelehnt hat
 - 2022-10-15 · https://youtu.be/7jWGNa7FQm0?t=0 · Kind: „Hallo, Knossi. Ich bin Zuschauer von dir. Mein Papa lacht dir fast jeden Tag.“
 - 2022-10-15 · https://youtu.be/7jWGNa7FQm0?t=1048 · „Sidekick von Knossi“
 - 2022-11-09 · https://youtu.be/qB0bojQho3Y?t=219 · Tokio 2022, kurz vor fünf Uhr morgens, ein deutscher Tourist kennt Adam „durch Knossi und Monte“: „Alter, ich muss mehr klarkommen, dass du in den Stream gekommen bist, als du klarkommen musst, dass ich im Stream bin.“
 - 2022-12-01 · https://youtu.be/KFcfbK3_UnU?t=441 · ältere „Knossi-Zuschauerin“ sagt „Hallo Adam“
 - 2023-02-20 · https://youtu.be/OuXA1ciZGTQ?t=1052 · „bist du der Typ von Knossi? aber nein, du bist Adam SkylineTV Live“
 - 2023-06-03 · https://youtu.be/o_pLSOYcsAE?t=1553 · „bist du Knossis Kater (Kameramann)?“
+- 2023-10-26 · https://clips.twitch.tv/AcceptableAcceptableMosquitoBabyRage-b9CV5SHcrWxTqDu- · Bühl, die umgekehrte Verwechslung: Jemand sucht Adam und findet Knossi, „Das ist nicht Adam! Das ist der andere!“ … „Jens, ich bin ein großer Fan von dir.“
 - 2024-02-12 · https://youtu.be/SCftwqZKT1U?t=965 · jemand hält ihn für „den vom Knossi“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=6957 · Podcast: Es gibt auch den „Sidekick von Monte“, „manchmal auch von Trymacs“. Der Spruch stört eher die Stammzuschauer, sie hören ihn „irgendwann tausendmal“
 
 ### MontanaBlack („Monte“)
 Monte ist ab 2022 ständig als Bezugspunkt da: Passanten erkennen Fans von ihm, Adam darf seinen Lambo fahren, Monte sitzt einmal in der Regie, schickt einen viralen Clip, und Adam ist bei seinen Events und Servern. Vieles ist ironisch („kämpft dafür, dass das Patriarchat erhalten bleibt“). 2025 sagt ein Fan: „Ziel war ein Foto mit Montana, Sidequest war Adam.“
@@ -411,8 +433,10 @@ Monte ist ab 2022 ständig als Bezugspunkt da: Passanten erkennen Fans von ihm, 
 - 2024-02-04 · https://youtu.be/7Gos6aPOktI?t=241 · ironisch: „kämpft immer dafür, dass das Patriarchat erhalten bleibt“
 - 2024-02-12 · https://youtu.be/SCftwqZKT1U?t=1390 · Monte gibt in der Regie Hinweise
 - 2024-03-02 · https://youtu.be/9PUvPoFZeWc?t=814 · Einblendung „Monte ist auf dem Times Square“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=6814 · Podcast, so fing es an: Monte schrieb ihm auf Instagram, „Jo Digga“, ob man auch „in den Genuss dieser Leistung kommen“ könne
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=7505 · Podcast über den Umweg nach Dänemark: Schlimmer fand er Montes „spätere öffentliche Forderung, diese Spende“ auf das nächste Projekt anzurechnen
 - 2025-04-13 · https://youtu.be/kAsOQGDuzSE?t=909 · Montana Black mit einer „Traube“ von Fans und Kindern
-- 2025-08-22/24 · https://youtu.be/ku66H89XTEc?t=9 · „Monte hat schon eine ganze Eigentumswohnung verzockt“
+- 2025-08-20/24 · https://youtu.be/ku66H89XTEc?t=9 · „Monte hat schon eine ganze Eigentumswohnung verzockt“
 - 2025-10-12 · https://youtu.be/qprz8VpPekI?t=891 · Fan: Ziel war ein Foto mit Montana, „Sidequest war Adam“
 - insgesamt 28 Erwähnungen
 
@@ -420,6 +444,7 @@ Monte ist ab 2022 ständig als Bezugspunkt da: Passanten erkennen Fans von ihm, 
 Max Schradin ist Streamer und bei Events, Awards und der Laufband-Radtour 2025 dabei. Er ist nicht Tanzverbot (eigener Eintrag unten), frühere Fassungen dieser Seite haben beide verwechselt. Im Dezember 2022 wundert sich offenbar Adam auf der DreamHack über Schradins „provisorisches Etwas“, ein selbst gebasteltes Streaming-Gerät.
 - 2022-12-17 · https://youtu.be/y5eaT0EBdb0?t=16 · Schradin zu Adam (offenbar): „Der Unterschied ist, du hast Millionen. Du kannst dir Streaming-Apparatur 25.000 Euro leisten.“ Er selbst habe nur „2-300 Euro. Ich muss mir das zusammenbasteln irgendwie.“
 - 2024-12-05 · https://youtu.be/DHseJozWKew?t=843 · „jedes Jahr nur für den gratis Alkohol hier“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=7286 · Podcast, ein erlaubter Seitenhieb: Adam reitet auf Schradin herum, „weil er halt fünf Minuten Werbung pro Stunde geschaltet hat“
 - 2025-04-06 · https://youtu.be/39ekFFBPZ04?t=939 · „ich bin privat hier“, Gespräch über Humor auf Kosten anderer
 - 2025-09-13 · https://youtu.be/ZZD8PeUuVGM?t=76 · Max Schradin und sein Bruder beim Hotfoot Run, der Chat rätselt: „Vater oder Bruder?“
 
@@ -444,12 +469,14 @@ Trymacs taucht ab 2023 bei Events auf. Bei seinem Turnier entsteht aus einem Sch
 
 ### Ronny Berger
 Ronny Berger ist Streamer-Kollege ab 2023. Ein Running Gag: Er bekam eine Gratis-Drohne gegen Werbung. Adam hält daraufhin eine improvisierte Präsentation, warum man „SkylineTV live fünf professionelle Drohnen mitgeben“ sollte („ich bin zwar kein Ronny“) **[Marke: nur als Fakt]**. Ronny wird gern „gedroppt“, weil er sich vorab entschuldigt.
+- 2022-08-25/26 · https://youtu.be/yx7f3nEqOGQ?t=326 · Gamescom 2022, Adam trifft zwei Moderatoren aus dem Chat von „Ronny“ (offenbar Ronny Berger): „wenn ihr mich zum Mod machen könntet bei Ronny, dann wäre es ganz cool, wenn wir gucken, wie er reagiert, wenn ich auf einmal Mod bin.“
 - 2023-07-09 · https://youtu.be/rlFmgzPZrJs?t=436 · Ronny Berger unter den Tätowierern
 - 2024-09-08 · https://youtu.be/gK0q0L6rGmc?t=736 · Gratis-Drohne gegen Follower, Adams Drohnen-Präsentation („Schenken macht Spaß“)
 - 2024-12-05 · https://youtu.be/DHseJozWKew?t=606 · Streamer Awards: blaue Brille, Anzug wiederverwendet
 - 2024-12-31 · https://youtu.be/ow8tRU17ptg?t=189 · Wichtel-Geschichten: Banane, dann vier Stunden gebastelt
 - 2025-03-02 (Upload) · https://youtu.be/1icj1i8DIMk?t=483 · Ronny und Thailand-Reise
 - 2025-04-06 · https://youtu.be/39ekFFBPZ04?t=1684 · „Ciao Ron“
+- 2026-08-01 · https://clips.twitch.tv/AffluentAntediluvianKittenOpieOP-4cs-6F5tjrMNgYum · Wacken: Ein heiserer Besucher klingt laut Chat genau wie Ronny Berger und wirbt gleich für ihn
 
 ### „Party“-Namen
 Adams Ruf „Party People“ färbt auf Kollegen und Fans ab. Viele heißen im Stream „Party …“: Party Moritz, Party Willy, Party Kanunchi Kitty, Party Fibi, in einem Gedicht „Adam ruft: Party People, los!“. Ein „Party Pippel“ aus früheren Fassungen dieser Seite war offenbar nur Adams „Party People“, verhört von den Untertiteln.
@@ -518,7 +545,8 @@ MC Adam ist Adams Rap-Alter-Ego (angekündigt im Juni 2015 in der London-Folge, 
 - 2016-05-28 (Upload) · https://youtu.be/YZihvspMOrk?t=603 · „Mein Homie MC Adam“, Rap über Verschwörungen, Adam distanziert sich
 - 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=1925 · MC Adam rappt über den neuen Bremer Roland
 - 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=3458 · „Bienchen Adam, der Bruder …, von dem ich mich ja distanziere“
-- 2018-01-20 · https://youtu.be/UpscqyLN138?t=10205 · Rollenliste: MC Adam, Bienchen Adam, Kanal-Charakter mit „1000 Abonnenten“, „Wo ist eigentlich Maximilian?“
+- 2018-01-20 · https://youtu.be/UpscqyLN138?t=10205 · Kapstadt, eine Rolle nach der anderen: MC Adam, Bienchen Adam (2:52:01) und die Frage „Wo ist eigentlich Maximilian?“ (2:53:13)
+- 2023-01-02 · https://clips.twitch.tv/HeadstrongOutstandingBearCharlietheUnicorn-vSJ_fr86xJDbRyGF · MC Adam in Marseille: „Überall. Ego Touris, die den Blick genießen.“
 
 ### Kassandra und Veronika – die Sprachassistentinnen
 2018 baut Adam Text-zu-Sprache-Stimmen ein, die Zuschauerzahlen und Infos ansagen. „Fräulein Kassandra“ ist „meine automatische Assistentin“ („ich habe ja keinen freien Willen“) und spricht auch Off-Texte. „Veronika Voss“ hat Adam selbst programmiert, sie erzählt Unsinn. Eine Zuschauerin heißt ebenfalls Cassandra. Die Befunde vermerken das nur als Hinweis.
@@ -527,9 +555,12 @@ MC Adam ist Adams Rap-Alter-Ego (angekündigt im Juni 2015 in der London-Folge, 
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=688 · Assistentin „Veronika“ für Zuschauerzahlen: „Hallo Adam, bin ich Veronika?“
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=7447 · „Kassandra, du bist meine Assistentin – wie hoch ist die Zuschauerzahl?“
 - 2018-05-17 · https://youtu.be/20GHZq0RCY8?t=518 · Veronika Voss: Adams selbst programmierte Sprachassistentin
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=7635 · Koblenz, sie stichelt bei der Zuschauerzahl: „268 Koblenzer feiern deine Aktionen auf YouTube. Willst du nicht den Leuten mal was bieten?“ – „Ja, okay, bin dabei.“
 - 2018-06-14 · https://youtu.be/8aEVevIBkFo?t=245 · „Kassandra übernimmt wieder“ als Off-Erzählerin
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=441 · „na klar, ich habe ja keinen freien Willen, somit bin ich immer willig“
 - 2018-08-16 · https://youtu.be/coOu_iPZ6xQ?t=29 · „der Wohnplatz ist leider zu klein, damit meine Intelligenz was Brauchbares filtern kann“
+- 2024-08-13 · https://clips.twitch.tv/SillyOilyLionKappaRoss-7dT9JErKhp1y11F3 · unterwegs in Hessen, ein Zuschauer befiehlt per Durchsage: „Hey Nomi, bitte Sitzheizung auf die höchste Stufe bis zum Ende des Tages“. Nomi: „Kein Problem.“ Geheizt wird zum Glück der Beifahrersitz, weil sie hört, woher der Schall kommt
+- 2024-11-12 · https://clips.twitch.tv/SpineyAstuteTurtleJebaited-JqHRXwa7NUZf-fiD · zu Hause, Adam zu einer KI-Stimme: „ich bezeichne dich ab sofort als Simulantin. Das ist doch fair, oder?“ – „Ich nehme den Titel gerne an.“
 - insgesamt 13 Erwähnungen
 
 ### Mini Adam – die Plüschfigur
@@ -538,7 +569,11 @@ Ab Ende 2024 hat Adam eine Plüschfigur von sich dabei („Standable“), mit de
 - 2024-12-31 · https://youtu.be/ow8tRU17ptg?t=39 · Mini Adam wärmt sich im Rucksack auf, „Silvester ist noch nichts für dich“
 - 2025-01-09 · https://youtu.be/yuyxIz-n-ik?t=218 · „Bist du der echte Mini Adam? Du bist doch zu Hause“
 - 2025-01-09 · https://youtu.be/yuyxIz-n-ik?t=1146 · Hersteller auf der Messe: Mini Adam hat dort eine „Fußfessel“, Figur hat ein Skelett
+- 2025-01-09 · https://clips.twitch.tv/YummyScrumptiousChamoisBleedPurple-dadkCchlWr9ChaO8 · Düsseldorf, Werbeartikel-Messe: „Hey Mini Adam, du kannst doch nicht auf dem Boden chillen.“ … „Ich kann dich hier nicht liegen lassen.“ Auch im Video: https://youtu.be/yuyxIz-n-ik?t=660
 - 2025-02-02 · https://youtu.be/eeNhLNjw0gU?t=1260 · „du bist gegen Nüsse allergisch“
+- 2025-02-16 · https://youtu.be/NvhLmC7ekZk?t=842 · Messe Leipzig, neue Freunde aus Peru: „Und was sagst du?“ – „Ernsthaft?“ – „Ja, die kosten nur 1,50. Deswegen.“ – „Deswegen stellst du sie mir vor.“
+- 2025-02-16 · https://youtu.be/NvhLmC7ekZk?t=864 · Messe Leipzig, die Doppelgänger-Figuren am Stand: „hier ein lizenzierter, wir nennen ihn mal Bombsbob“ **[kein Gag: echte Marke]**
+- 2025-02-16 · https://youtu.be/NvhLmC7ekZk?t=994 · Messe Leipzig, er dreht am Glücksrad: „Mensch, lass dir doch helfen.“ – „Ich schaff das.“ – „Okay, okay, er hat's raus“
 - 2025-03-09 · https://youtu.be/t0DozIeITSU?t=1020 · „ich bin der Idiot, der dir die Stimme in den Mund legt“
 - 2025-04-12 (Upload) · https://youtu.be/AwuLCNC75Bk?t=58 · Gedicht „Mit Mini Adam an der Seite …“
 - 2025-04-18 (Upload) · https://youtu.be/w5qF78JDmc0?t=19 · Fan-Karte „Mini Adam – ohne Angst, ohne Scham, ohne Schulden, aber mit viel Glitzer“
@@ -546,6 +581,7 @@ Ab Ende 2024 hat Adam eine Plüschfigur von sich dabei („Standable“), mit de
 
 ### „Adam Wolke“
 Adam stellt sich 2017 als „Adam Wolke, bekannt aus Massengeschmack TV und irgendeinem Trashformat“ vor, und Bittersweet nennt ihn „Wolke“. 2024 spricht ihn ein Gast wieder als „Adam Wolke“ an. 2025 heißt der Beklagte in der Gerichtsshow-Parodie „Adam Wolke“. Ob „Wolke“ der echte Nachname oder ein Bühnenname ist, sagen die Befunde nicht.
+- 2014-12-11 (Upload) · https://youtu.be/YNwSxj95R34?t=45 · so kündigt ihn der Sprecher der ersten Folge an: „Hier ist Ihr Gastgeber, so unbekannt, dass er froh ist, wenn durch Produktion bei Alsterfilm noch Publikum für ihn sitzen bleibt: Adam Wolke.“
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=42 · „Adam Wolke, bekannt aus Massengeschmack TV und irgendeinem Trashformat“
 - 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=24 · Bittersweet nennt Adam „Wolke“
 - 2024-05-06 · https://youtu.be/p7tEgGT_PJ0?t=581 · Danny nennt Adam „Adam Wolke“ **[kein Gag: Gesprächskontext Behinderung]**
@@ -556,6 +592,7 @@ Adam stellt sich 2017 als „Adam Wolke, bekannt aus Massengeschmack TV und irge
 - 2017-01-21 · https://youtu.be/sczCF5oOubM?t=6276 · Passant mit Kiste, Chat: „Kistenträger“ (vgl. spätere Versteckte-Kamera-Rolle)
 - 2017-01-21 · https://youtu.be/sczCF5oOubM?t=7079 · Erinnerung an die Rolle „der reiche Bettler“
 - 2017-04-20 · https://youtu.be/-6Vceruwfqc?t=165 · „El Topo, der stets in Blau gekleidete“, „Adams alter Arbeitgeber aus Syndikatstagen“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=558 · Podcast: In den Test-Streams spielte er „einen sehr krassen Ultra-Fan“ einer bekannten YouTuberin und lief so live durch Berlin. Was sie wohl dachte? „Wer ist der Creep, der mich verfolgt?“ **[nicht fürs Spiel: echte Person]**
 
 ### Der Vermittler
 „Der Vermittler“ ist ein wiederkehrender Insider: So heißt der Zuschauer, der bei „Battle of the Socials“ neben Fan Magda saß und den Kontakt zu Adam herstellte.
@@ -598,7 +635,8 @@ Adam spricht immer wieder mit Polizisten: mit pensionierten Beamten über das Ve
 
 ### Deutschsprechende im Ausland
 Auf Auslandsreisen sucht Adam gezielt Leute, die Deutsch sprechen („endlich jemand, der Deutsch spricht“). Die Geschichten dazu (Schule, Satellitenfernsehen, Auswanderung, Texas-Deutsch) sind ein festes Muster. Einmal hilft ein Passant ihm beim Suchen: „er macht genau meinen Job“.
-- 2014-12-11 (Upload) · https://youtu.be/YNwSxj95R34?t=605 · New York 2014: Passant hat Deutsch in der High School gelernt
+- 2014-12-11 (Upload) · https://youtu.be/YNwSxj95R34?t=605 · New York 2014: Passant hat Deutsch in der High School gelernt. Adam: „Endlich sprechen mal die Amis eine zweite Sprache“, und redet in seinem normalen Tempo los. Antwort: „Das war sehr... fast.“ (englisch für schnell)
+- 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=1010 · Krakau, der Urlauber Patrick fasst SkylineTV LIVE in vier Wörtern zusammen: „Zum Sightseeing at Home?“ – „Genau“
 - 2019-01-31 · https://youtu.be/DJvHJpLwkvs?t=406 · ein Mann hilft Adam, Deutschsprechende zu finden
 - 2019-03-14 · https://youtu.be/TPQiP8jZ2Xo?t=18 · Marion, Englischlehrerin in New York, korrigiert Adam als Erste
 - 2019-05-09 · https://youtu.be/N_3d-dwXgZA?t=365 · Bilbao, ein Passant über seine deutschen Freunde: „sie sind alte Leute in Nürnberg. Hans und Klaus.“ (übersetzt)
@@ -608,6 +646,9 @@ Auf Auslandsreisen sucht Adam gezielt Leute, die Deutsch sprechen („endlich je
 - 2023-04-27 · https://youtu.be/XRwjv__9TuI?t=1381 · Stockholm 2023, junge Passanten werben auf Englisch für Adam: „Nicht vergessen, dass ihr abonniert habt, es ist ein sehr gutes Kanal!“ (übersetzt)
 - 2023-04-27 · https://youtu.be/XRwjv__9TuI?t=1393 · ältere Stockholmerin spricht perfekt Deutsch
 - 2023-04-30 · https://youtu.be/XRwjv__9TuI?t=3681 · Trondheim 2023, kreischende Schulabgänger: „Es ist das beste Gefühl der Welt, die Schule zu Ende.“
+- 2024-01-27 · https://youtu.be/0yXq7OvClrE?t=1373 · Epcot, das Personal im Deutschland-Pavillon: „Alle, die du mit dem Outfit siehst, müssen aus Deutschland kommen.“ – „Genau, die Amis dürfen nicht mit dem Kostüm arbeiten.“
+- 2024-03-07 · https://youtu.be/VOi3ijYlXhE?t=1044 · Fredericksburg, die Wirtin der Rockbar stellt klar: „wir sind“ Luxemburg, „nicht Deutschland“. Adam: „Ja, ja, das beruht auf Gleichseitigkeit. Nein, Spaß.“
+- 2024-03-07 · https://youtu.be/VOi3ijYlXhE?t=1107 · Fredericksburg, die Luxemburger Wirtin über ihre deutschen Freunde in Texas: „mit denen rede ich auch.“ – „Ja, okay. Aber Sie hassen sich trotzdem?“ – „Die verstehen mich nicht.“
 - 2024-03-07 · https://youtu.be/VOi3ijYlXhE?t=1275 · Texas-Deutsch: Gürteltier heißt „Panzerschwein“
 - 2024-06-07 · https://youtu.be/qiWidVrKN8c?t=70 · Mexikaner singt Oper auf Deutsch
 - 2025-05-24 · https://youtu.be/scseaZ5VoeQ?t=369 · Marktfrau, früher 20 Jahre Lehrerin, spricht Deutsch
@@ -620,11 +661,13 @@ Im Sommer 2017 lässt Adam sich von zugezogenen Familien und Touristen jeden Tag
 
 ### Cosplayer auf Messen
 Ab 2022 sind Messen ein Hauptformat, und die meisten Gesprächspartner dort sind Cosplayer: die 80-jährige Ladybug, Squid-Game-Wächter, Riesen-Kostüme. Adam stellt Fragen zu Bauzeit und Kosten und macht Wortwitze. Typisch sind auch Gespräche über fehlende Wertschätzung.
+- 2022-08-25/26 · https://youtu.be/yx7f3nEqOGQ?t=667 · Gamescom 2022: „Ihr seid im Partnerlook oder ist das Zufall?“ … „Wir sind auch aus der gleichen Serie, gleicher Film, alles.“ – „Wirklich oder verarschen?“ – „Nein, das ist verarschen.“
 - 2022-10-21 · https://youtu.be/wRWwTjtKUaw?t=837 · ein Besucher spricht Adam im Spaß als SkylineTV-Cosplayer an, und offenbar spielt Adam mit: „Ich musste einiges abrasieren, damit ich so aussehe wie Adam.“ (die Abschrift nennt keine Sprecher)
 - 2023-02-05 · https://youtu.be/TRqT3vSdwxg?t=388 · ehemaliger „Beauty & the Nerd“-Kandidat, Cosplayer; 2024 wieder getroffen (7Gos6aPOktI 8:41)
 - 2023-08-25/27 · https://youtu.be/0ddoDm6SZcE?t=102 · Gamescom 2023: „Bist du jemand, der hingestellt wurde von Tekken 8 oder bist du ein Cosplayer?“ Er ist beides
 - 2023-08-27 · https://youtu.be/8kTwjWCnSZY?t=725 · Squid-Game-Cosplayer, 100–150 Stunden pro Kostüm
 - 2024-06-28 · https://youtu.be/j9L6xqmoIOM?t=1334 · DoKomi 2024, die Riesenwaffe hat der Industriemechaniker selbst gebaut: „Dreht sich auch, aber leider hat der Motor nachgegeben heute.“
+- 2024-06-29 · https://youtu.be/QtIUi7hYbXo?t=976 · TwitchCon Rotterdam, Kostüm mit Basketballkorb, aber ohne Ball: „Den hab ich im Hotel gelassen. Aber du bist heute schon der Zehnte, der mich drauf anspricht, wo der Ball ist.“
 - 2024-08-22/25 · https://youtu.be/3tvfJlWPcZs?t=522 · „die 80-jährige Ladybug“
 - 2025-06-07/08 · https://youtu.be/UTriIJ2nwDo?t=722 · Verkleidete loben offenbar Adam selbst als Cosplay („Sehr guter Adam.“), und er spielt mit: jedes Mal so viel Arbeit, mit blauen Kontaktlinsen und der Cap, „die ja sowieso nicht mehr existiert“
 - 2025-06-07/08 · https://youtu.be/UTriIJ2nwDo?t=845 · Warhammer-artiges Riesen-Kostüm, Adam schlägt eine 360°-Kamera vor
@@ -667,11 +710,11 @@ Adam verschenkt Spiele an Kinder, macht Werbung bei den Eltern und sagt Kindern,
 
 ### Die „Bürstenfrau“
 Eine Marktverkäuferin zählt in einer Minute etwa 100 Bürstensorten auf („Bürsten, Bürsten“). Der Clip lief so gut, dass Adam sie 2026 erneut besucht. Einen Bürstenhersteller fragt Adam, wie viele Leute nach ihr fragen: „Bis jetzt tatsächlich noch keiner.“
-- 2026-01-17/18 · https://youtu.be/im9BUIO-bAs?t=708 · Grüne Woche 2026: rund 100 Bürstensorten, „die Bürstenbürste, die Königin der Bürsten“
+- 2026-01-17/18 · https://youtu.be/im9BUIO-bAs?t=708 · Grüne Woche 2026: „Willkommen im Wunderland, wir haben alle Bürsten da.“ Es folgen rund 100 Bürstensorten und „die Bürstenbürste, die Königin der Bürsten“. Als Clip: https://clips.twitch.tv/CourageousAdventurousDaikonPipeHype-ilvAqPi-opcVSerw
 - 2026-01-17/18 · https://youtu.be/im9BUIO-bAs?t=847 · Grüne Woche 2026, sie bittet Adam um ein Foto von sich am Stand: „weil ich wollte mal so ein bisschen den Moment festhalten.“
 - 2026-01-31 · https://youtu.be/HZXryfBKSO8?t=556 · Spielwarenmesse 2026, Fans schenken Adam eine Bürste, der Bürstenhersteller sieht sie: „Warum ist die aus Plastik?“ – „Da stellen sich bei dir die Nackenhaare auf?“ – „Ja.“
 - 2026-01-31 · https://youtu.be/HZXryfBKSO8?t=623 · Adam fragt einen Bürstenhersteller, wie viele Leute nach der Bürstenfrau fragen: „Bis jetzt tatsächlich noch keiner.“
-- 2026-02-07 · https://youtu.be/H8FS-SJu4rQ?t=624 · neue Aufzählung, „es ist eine andere Reihenfolge“
+- 2026-02-07 · https://youtu.be/H8FS-SJu4rQ?t=624 · Leipzig 2026, neue Aufzählung, „es ist eine andere Reihenfolge“: „Die Bürsten kommen aus mir rausgebürstet und es kommt immer mal eine neue Bürste dazu.“ Als Clip: https://clips.twitch.tv/PiercingClearKittenDancingBaby-Hj00fLjGUQ8I0vtw
 
 ### Prominente bei Events
 Auf Events und Galas trifft Adam viele Prominente, meist in kurzen Interviews. Die Namen stehen als Fakt in den Befunden. Im Spiel kommen sie nur mit Parodienamen vor.
