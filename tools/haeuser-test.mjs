@@ -84,6 +84,21 @@ function gleich(items) {
   return { ecken };
 }
 
+/** Wie weit ein Fassadenteil (gloss: Fenster, Läden, Türen, Schilder), das nach vorn schaut, über die Hauskante w / 2 ragt. */
+function ueberDieKante(g, w) {
+  const P = g?.gloss?.attributes.position.array ?? [];
+  let weit = 0;
+  for (let i = 0; i < P.length; i += 9) {
+    const [ax, ay, bx, by] = [P[i + 3] - P[i], P[i + 4] - P[i + 1], P[i + 6] - P[i], P[i + 7] - P[i + 1]];
+    // (nach vorn: Die Dreiecke stehen in der Ebene der Front, z überall gleich, und laufen von vorn gesehen links herum)
+    if (Math.abs(P[i + 5] - P[i + 2]) > 1e-3 || Math.abs(P[i + 8] - P[i + 2]) > 1e-3 || ax * by - ay * bx < 1e-3) continue;
+    // (Schilder an Auslegern hängen weiter vorn, die Rückwand liegt tiefer)
+    if (P[i + 2] < -0.5 || P[i + 2] > 0.4) continue;
+    weit = Math.max(weit, Math.abs(P[i]) - w / 2, Math.abs(P[i + 3]) - w / 2, Math.abs(P[i + 6]) - w / 2);
+  }
+  return weit;
+}
+
 const city = createCityKit(W);
 // die schlanken Hinterhäuser der Stadttiefe (B9b, town.js addHinter, haus-bau.js hinterhaus): Vor B8 gab es sie nicht,
 // also zählen sie nicht ins Budget gegen VORHER (ihr eigenes prüft stadttiefe-test); kaputte Lagen und der Index werden
@@ -96,6 +111,9 @@ for (const name of city.town.list()) {
   const nah = city.town.geo(name, false);
   const fern = city.town.geo(name, true);
   ok(kaputt(nah) + kaputt(fern) === 0, `${name}: ungültige Lagen`);
+  const kante = Math.max(ueberDieKante(nah, city.info(name).w), ueberDieKante(fern, city.info(name).w));
+  // (am Wartehäuschen gehört der Mast mit dem Haltestellenschild daneben)
+  ok(kante < 0.02 || name === 'busShelter', `${name}: ein Fassadenteil (Fensterladen?) steht ${(kante * 100).toFixed(0)} cm über die Hauskante`);
   const p = nachB8(name.split('@')[0]) ? { n: 0, nah: 0, fern: 0, ohne: 0, mit: 0 } : (je[kind] ??= { n: 0, nah: 0, fern: 0, ohne: 0, mit: 0 });
   p.n++;
   p.nah += tris(nah);

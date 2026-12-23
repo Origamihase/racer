@@ -58,6 +58,8 @@
     durchsage: 'Treffen sich zwei Scheibenwischer. Fragt der eine: Na, wie läuft’s? Sagt der andere: Hin und her.',
     megafon: 'Achtung! Hier fährt ein Plüschmann. Bitte nicht streicheln!',
   };
+  // Mini Adams längster Satz am Weihnachtsmarkt (data-weihnachtsmarkt.js MARKT_SZENE; sicht-test vergleicht)
+  const AM_STAND = 'Hier hab ich zum Beispiel einen schönen Teekerzenhalter für zwei fünfzig.';
   const BREIT = 'Achtung, Achtung. Der automatische Scheibenwischer befindet sich weiterhin in der Beta-Phase.';
   // OMIs Gruß beim Losfahren (scenes/start.js CHARGE_LINES.greet), der in den ersten Sekunden neben „So steuerst du“ steht
   const GRUSS = 'Hallo Mini Adam! Akku voll, gute Fahrt!';
@@ -177,6 +179,42 @@
     rows.push({ szene: 'Reihenfolge', was: 'Warnung löst Tipp ab', platz: first + ' → ' + second, kasten: '', frei: true, andere: [], instrumente: [], ok: order });
     measure('Streifen oben, Warnung', [...navi, ['Spur-Balken', S.HOMES.spur, ui.leftLaneEl, { optional: compact }], ['Hinweis (Warnung)', S.HOMES.hinweis, $('.toast', ui.noticeEl)]]);
 
+    // 1b) die nächste Ausfahrt in der Navi-Ansage, mit den längsten Namen der Karte: allein, mit dem Balken der linken
+    // Spur und mit einem Hinweis (Code-Audit 11 R64-A3, 22.12.2026: Neben der Ansage blieb für ihren Namen kein Platz –
+    // in 1024 × 768 stand im blauen Schild nur „Nächste Ausfahrt · 350 m“, auf dem Handy ragte die Ansage bis 165 px aus
+    // dem Streifen, über den Chat und hochkant aus dem Bild). Gemessen wird der Kasten und wie viele Buchstaben des
+    // Namens zu lesen sind; ist mit Balken oder Hinweis gar kein Platz, fehlt das ganze Schild.
+    const lesbar = (e) => {
+      const st = getComputedStyle(e);
+      const c = document.createElement('canvas').getContext('2d');
+      c.font = `${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;
+      const breite = e.getBoundingClientRect().width + 1;
+      const t = e.textContent;
+      if (c.measureText(t).width <= breite) return t.length;
+      let n = t.length - 1;
+      while (n > 0 && c.measureText(t.slice(0, n) + '…').width > breite) n--;
+      return n;
+    };
+    for (const [head, say, next] of [
+      ['Ausfahrt Rüdersdorf bei Berlin', '713 km', { name: 'Kreuz Wolfsburg/Königslutter', no: 13, kind: 'kreuz', say: '102 km' }],
+      ['Autobahnende', '101 km', { name: 'Hamburg-Stillhorn', no: 4, kind: 'ausfahrt', say: '1950 m' }],
+    ]) {
+      for (const dazu of ['', ' und Spur-Balken', ' und Hinweis']) {
+        clear();
+        ui.setTurn({ turn: 'exit', dist: 9000, say, head, calm: true, next: { fork: {}, ...next } });
+        if (dazu.endsWith('Balken')) Object.assign(g.left, { open: true, timer: 8.4, dur: 60 });
+        if (dazu.endsWith('Hinweis')) ui.toast('🚓 Rechtsfahrgebot missachtet: 10 € Verwarngeld', 'bad');
+        ui.update(0.11, g);
+        const szene = `Nächste Ausfahrt${dazu}`;
+        measure(szene, [navi[0], navi[1], ['Spur-Balken', S.HOMES.spur, ui.leftLaneEl, { optional: true }], ['Hinweis', S.HOMES.hinweis, $('.toast', ui.noticeEl), { optional: true }]]);
+        if (!shown(ui.turnEl)) continue;
+        const n = shown(ui.turnNext) ? lesbar(ui.turnNextText) : null;
+        const ok = n === null ? !!dazu : n >= Math.min(6, next.name.length);
+        if (!ok) fehler++;
+        rows.push({ szene, was: 'Name der nächsten Ausfahrt', platz: n === null ? 'kein Platz' : `${n} von ${next.name.length} Buchstaben`, kasten: n === null ? '' : fmt(box(ui.turnNext)), frei: true, andere: ok ? [] : [`von „${next.name}“ sind ${n ?? 0} Buchstaben zu lesen`], instrumente: [], ok });
+      }
+    }
+
     // 2) der längste Hinweis des Spiels unter der Navi-Zeile
     clear();
     ui.toast('📡 Verbindung verloren – alle Handynetze werden neu gebündelt …', 'info');
@@ -191,11 +229,29 @@
       measure('Untertitel ' + who, [['Untertitel ' + who, S.HOMES.untertitel, ui.subEl]]);
     }
     clear();
-    // (die Folge läuft im Stand: Bauchbinde und Untertitel stehen dort übereinander und dürfen in die freie Sicht)
+    // (die Folge läuft im Stand: Bauchbinde und Untertitel stehen dort übereinander und dürfen in die freie Sicht. Facecam
+    // und Tacho der Drohnenansicht gibt es darin nicht – die Kamera zeigt den Brunnen –, und von den Touch-Knöpfen nur Pause
+    // und Hupe: main.js setzt body.folge, solange der Wagen am Brunnen steht)
+    const inFolge = { stand: true, on: ['Facecam', 'Tacho und Karte'] };
+    const folge = (an) => document.body.classList.toggle('folge', an);
+    folge(true);
     ui.brunnenTV(12, 'Rothenburg ob der Tauber');
-    measure('BrunnenTV', [['BrunnenTV', S.HOMES.brunnentv, ui.tvEl, { stand: true }]]);
+    measure('BrunnenTV', [['BrunnenTV', S.HOMES.brunnentv, ui.tvEl, inFolge]]);
     ui.nomi('Sie haben Ihr Ziel erreicht.', 4);
-    measure('BrunnenTV und OMI', [['BrunnenTV', S.HOMES.brunnentv, ui.tvEl, { optional: true, stand: true }], ['Untertitel nomi', S.HOMES.untertitel, ui.subEl, { stand: true }]]);
+    measure('BrunnenTV und OMI', [['BrunnenTV', S.HOMES.brunnentv, ui.tvEl, { ...inFolge, optional: true }], ['Untertitel nomi', S.HOMES.untertitel, ui.subEl, inFolge]]);
+    folge(false);
+    // (beim Laden und am Weihnachtsmarkt bleibt nur die Pause, hochkant steht der Untertitel neben ihr: R64-A15)
+    document.body.classList.add('szene-halt');
+    for (const [who, text] of [['adam', AM_STAND], ['nomi', LONG.nomi]]) {
+      clear();
+      ui[who](text, 6);
+      measure(`Untertitel ${who} im Stand`, [[`Untertitel ${who}`, S.HOMES.untertitel, ui.subEl, inFolge]]);
+      const da = [...document.querySelectorAll('.touch button, .touch .tc-hint')].filter(shown).map((b) => b.className).join(' ');
+      const nur = touch ? /^t-small t-pause$/.test(da) : !da;
+      if (!nur) fehler++;
+      rows.push({ szene: `Untertitel ${who} im Stand`, was: 'Touch-Knöpfe', platz: da || 'keine', kasten: '', frei: true, andere: [], instrumente: [], ok: nur });
+    }
+    document.body.classList.remove('szene-halt');
     clear();
     ui.cameraLabel(drone ? '🎥 Drohne' : '🎥 Cockpit');
     measure('Kamera', [['Kamera-Schildchen', S.HOMES.kamera, ui.cameraHint]]);
@@ -345,6 +401,25 @@
       const okW = !raus.length && !!box;
       if (!okW) fehler++;
       rows.push({ szene: 'Wertung', was: 'Herrn Schönnbruns Wertung: Schrift bleibt in der Karte', platz: 'rechter Rand', kasten, frei: true, andere: [...new Set(raus)], instrumente: [], ok: okW });
+      // 7b) die Folge, wenn alles auf einmal dasteht: Bauchbinde, Wertung mit den längsten Werten, OMIs längster Satz nach
+      // dem Ruf, Navi-Zeile und Hinweis, auf Handys dazu die Knöpfe – nichts liegt auf dem anderen. (Code-Audit 11 R64-A6,
+      // 22.12.2026: Auf Handys lagen Hupe, Scheibenwischer, Megafon, Bremse und „Strom“ auf der Karte, hochkant auch
+      // Bauchbinde und Untertitel – „Ein edler Brunnen“ stand unter der Bremse.)
+      zeilen[2].wert = 'rundum symmetrisch';
+      for (const satz of [null, LONG.nomi]) {
+        clear();
+        folge(true);
+        ui.brunnenTV(12, 'Rothenburg ob der Tauber', 'Interview am Brunnen');
+        ui.wertung({ zeilen, stufe: { key: 'gut' }, zustand: 'aus', gesamt: 10, titel: 'Außer Betrieb, aber trotzdem ein Brunnen', regenbogen: false }, 0);
+        ui.toast('🔍 Walte am Brunnen entdeckt? Dann hupen (📯)!', 'info');
+        if (satz) ui.nomi(satz, 6);
+        ui.update(0.11, g);
+        const da = [['BrunnenTV', S.HOMES.brunnentv, ui.tvEl, inFolge], ['Wertung', S.HOMES.wertung, ui.wertungEl, inFolge], ['Navi-Zeile', S.HOMES.navi, ui.naviEl], ['Hinweis', S.HOMES.hinweis, $('.toast', ui.noticeEl)]];
+        if (satz) da.push(['Untertitel nomi', S.HOMES.untertitel, ui.subEl, inFolge]);
+        measure('Folge mit Wertung' + (satz ? ' und OMI' : ''), da);
+      }
+      folge(false);
+      clear();
     }
     // 8) Das Glücksrad (ui/gluecksrad.js): während es dreht und wenn es steht, mit und ohne Chat, dazu, was gleichzeitig
     // da ist, wenn sein Ort das neue Ziel wird – Navi-Zeile, Hinweis, Untertitel. Es hat in jedem Fenster einen Platz neben
@@ -373,9 +448,9 @@
           // (ohne Chat steht der obere Streifen in manchem Fenster woanders, und mit ihm beginnt die freie Sicht anderswo)
           free = S.freeView(W, H, { touch, narrow: ui.hud.classList.contains('hud-narrow') });
           const dazu = steht ? [['Navi-Zeile (neues Ziel)', S.HOMES.navi, ui.naviEl], ['Hinweis', S.HOMES.hinweis, $('.toast', ui.noticeEl)], ['Untertitel nomi', S.HOMES.untertitel, ui.subEl]] : [];
-          // (nur im kleinsten Quadrat, 480 × 480 mit Tacho und Karte über dem Chat, ist in der Drohnenansicht keiner: Dort
-          // wartet das Rad, bis die Ansicht wechselt)
-          const optional = drone && narrow && H <= 500;
+          // (nur im kleinsten Quadrat, 480 × 480 mit Tacho und Karte über dem Chat, und auf kleinen Handys mit den Leisten
+          // des Browsers, 360 × 512, ist in der Drohnenansicht keiner: Dort wartet das Rad, bis die Ansicht wechselt)
+          const optional = drone && narrow && H <= 520;
           measure(szene, [['Glücksrad', S.HOMES.gluecksrad, R.el, { optional }], ...dazu]);
           measure(szene, [['Zeiger des Glücksrads', S.HOMES.gluecksrad, R.zeiger, { optional }]]);
           if (!steht || !R.platz) continue;

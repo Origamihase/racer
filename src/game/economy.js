@@ -65,6 +65,7 @@ export const CHEER = {
   rainStart: [0.025, 30, 'regen'], // es fängt an zu regnen
   wiperTwitch: [0.003, 3, 'regen'], // der Wischer zuckt
   record: [0.04, 0, 'rekord'], // Zuschauerrekord
+  kleinerRaid: [0.012, 0], // ein kleiner Streamer bringt seine Leute mit (game/kleine.js)
   challenge: [0.015, 20, 'job'], // Job erledigt
   megafon: [0.008, 10, 'spass'],
   mitleid: [0.04, 15, 'spass'], // Mitleidskauf in einem kleinen Laden (game/gags.js)
@@ -247,7 +248,7 @@ export class Economy {
     this.level = this.levelOf(MOOD_START);
     this.levelT = 0;
     this.hype = 0;
-    // Raid (Reise, König Knolli und Scarbex): Leute, die eine Weile bleiben und langsam wieder gehen (raidIn)
+    // Raids (Reise, große wie kleine): Leute, die eine Weile bleiben und langsam wieder gehen (raidIn)
     this.raid = 0;
     this.raidFade = 480;
     this.viewers = 240;
@@ -525,12 +526,15 @@ export class Economy {
     return this.pick(DURCHSAGE_PRICES);
   }
 
-  /** Ein Raid (Reise, König Knolli und Scarbex) bringt n Leute, die mit der Zeitkonstante fade (Sekunden) wieder gehen. */
-  raidIn(n, fade = this.raidFade) {
+  /**
+   * Ein Raid (Reise) bringt n Leute, die mit der Zeitkonstante fade (Sekunden) wieder gehen. freut: wie sehr er den Chat
+   * freut (CHEER) – ein großer wie ein Zuschauerrekord, ein kleiner ein bisschen.
+   */
+  raidIn(n, fade = this.raidFade, freut = 'record') {
     this.raid += n;
     this.raidFade = fade;
     this.viewers += n;
-    this.cheer('record');
+    this.cheer(freut);
   }
 
   // --- Navi-Gebote -----------------------------------------------------------------

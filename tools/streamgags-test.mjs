@@ -97,7 +97,8 @@ function episodes(sim, n, secs = 1800) {
   ok(/schoennbrunBadge\(document, 'brunnentv-badge', \d+\)/.test(ui), 'ui.js: die Bauchbinde zeigt das Logo nicht');
   ok(/'brunnentv-host', logo, SCHOENNBRUN\.host\)/.test(ui), 'ui.js: die Bauchbinde nennt Herrn Schönnbrun nicht');
   ok(SCHOENNBRUN.host === 'mit Herrn Schönnbrun' && SCHOENNBRUN.name === 'Herr Schönnbrun', 'data.js: Schreibweise von Herrn Schönnbrun');
-  ok((css.match(/\.brunnentv-badge\s*\{/g) || []).length === 2, 'style.css: das Logo hat nicht für beide Größen eine Regel');
+  // (groß und klein, dazu noch kleiner auf 360 px breiten Handys)
+  ok((css.match(/\.brunnentv-badge\s*\{/g) || []).length >= 2, 'style.css: das Logo hat nicht für beide Größen eine Regel');
   ok(/schoennbrunBadge\(document, 'album-badge', \d+\)/.test(album) && /SCHOENNBRUN\.host/.test(album), 'album.js: das Album nennt Herrn Schönnbrun nicht');
   ok(/schoennbrunHymne\(\)/.test(audio) && !/speak|lyrics|Text/.test(audio.slice(audio.indexOf('schoennbrunHymne()'), audio.indexOf('schoennbrunHymne()') + 1400)), 'audio.js: keine Hymne (oder eine mit Text)');
   const row = ABSPANN_REISE.find((r) => r[0] === 'BrunnenTV');

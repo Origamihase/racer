@@ -11,6 +11,8 @@
 // - D2: „Über das Spiel“ behauptete „ohne Bilder- oder Tondateien“, in docs/audio liegen drei MP3. Die ganze Art: Jede
 //   Datei in docs/ außer dem Code (index.html, style.css, game.js) steht in MEDIA (src/ui/nachweise.js) mit Herkunft,
 //   jede Mediendatei, die src/ lädt, auch; „Über das Spiel“ zeigt jeden Eintrag und sagt nicht „ohne Tondateien“.
+// - Vorschau (22.12.2026): Ein geteilter Link zeigte in Discord und WhatsApp nur Text. Der Kopf von index.html nennt jetzt
+//   ein Bild aus dem Spiel; geprüft wird, was diese Seiten davon verlangen, sonst zeigen sie es wortlos nicht.
 import { readFileSync, readdirSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -19,7 +21,7 @@ import { options, bauen } from '../build.mjs';
 import { node, all, installDom } from './lib/fakedom.mjs';
 import { LIBRARIES, MEDIA } from '../src/ui/nachweise.js';
 import { quellenFehler } from './lib/quellen.mjs';
-import { ADAMS_IDEE } from '../src/data.js';
+import { ADAMS_IDEE, GAME_NAME } from '../src/data.js';
 
 let fails = 0;
 let checks = 0;
@@ -104,10 +106,65 @@ for (const l of LIBRARIES) {
   if (l.pkg !== 'three') continue;
   ok(/@license[\s\S]{0,80}Copyright 2010-\d{4} Three\.js Authors[\s\S]{0,40}SPDX-License-Identifier: MIT/.test(bundle), 'game.js: der Vermerk „@license Copyright … Three.js Authors / SPDX-License-Identifier: MIT“ von three.js fehlt (build.mjs, legalComments)');
 }
+// ---------- Vorschau: was Discord, WhatsApp und andere zu einem Link zeigen ----------
+/** Breite und Höhe eines JPEG aus seinem Rahmenkopf (SOF), null, wenn es keines ist. */
+function jpegMasse(b) {
+  if (b.length < 4 || b.readUInt16BE(0) !== 0xffd8) return null;
+  for (let i = 2; i + 9 < b.length && b[i] === 0xff; i += 2 + b.readUInt16BE(i + 2)) {
+    const art = b[i + 1];
+    if (art >= 0xc0 && art <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(art)) return { b: b.readUInt16BE(i + 7), h: b.readUInt16BE(i + 5) };
+  }
+  return null;
+}
+/** Alles, woran die Vorschau scheitert: html ist der Kopf der Seite, lies(datei) der Inhalt einer Datei aus docs/. */
+function vorschauFehler(html, lies) {
+  const f = [];
+  const meta = (name) => html.match(new RegExp(`<meta (?:property|name)="${name}" content="([^"]*)">`))?.[1] ?? '';
+  const titel = html.match(/<title>([^<]*)<\/title>/)?.[1];
+  if (titel !== GAME_NAME) f.push(`<title> ist „${titel}“, das Spiel heißt „${GAME_NAME}“`);
+  if (meta('og:title') !== titel) f.push(`og:title „${meta('og:title')}“ ist nicht der Titel der Seite`);
+  if (!meta('description') || meta('og:description') !== meta('description')) f.push('og:description ist nicht die Beschreibung der Seite');
+  if (meta('twitter:card') !== 'summary_large_image') f.push('twitter:card fehlt: Das Bild erscheint sonst nur als kleines Quadrat');
+  // (eine Adresse ohne https://… verstehen nicht alle: Sie laden das Bild von ihrem eigenen Rechner)
+  const seite = meta('og:url');
+  const adresse = meta('og:image');
+  if (!/^https:\/\/[^/]+\/(?:[^?#]+\/)?$/.test(seite)) f.push(`og:url „${seite}“ ist keine volle Adresse eines Ordners`);
+  if (!seite || !adresse.startsWith(seite)) return [...f, `og:image „${adresse}“ liegt nicht unter ${seite || 'og:url'}`];
+  const datei = adresse.slice(seite.length);
+  const inhalt = lies(datei);
+  if (!inhalt) return [...f, `og:image nennt docs/${datei}, die Datei gibt es nicht`];
+  const m = jpegMasse(inhalt);
+  if (!m) return [...f, `docs/${datei} ist kein JPEG`];
+  if (m.b !== Number(meta('og:image:width')) || m.h !== Number(meta('og:image:height'))) f.push(`docs/${datei} ist ${m.b} × ${m.h}, der Kopf nennt ${meta('og:image:width')} × ${meta('og:image:height')}`);
+  // (1,91 : 1 zeigen alle ohne Beschnitt; über 300 KB lässt WhatsApp das Bild auf manchen Geräten weg)
+  if (Math.abs(m.b / m.h - 1.91) > 0.02 || m.b < 1200) f.push(`docs/${datei} ist ${m.b} × ${m.h}, gebraucht werden mindestens 1200 × 630 im Verhältnis 1,91 : 1`);
+  if (inhalt.length > 300_000) f.push(`docs/${datei} hat ${Math.round(inhalt.length / 1000)} KB, höchstens 300`);
+  if (!meta('og:image:alt')) f.push('og:image:alt fehlt: Wer das Bild nicht sieht, bekommt es nicht vorgelesen');
+  return f;
+}
+const SEITE = readFileSync(join(ROOT, 'docs', 'index.html'), 'utf8');
+const ausDocs = (datei) => (existsSync(join(ROOT, 'docs', datei)) ? readFileSync(join(ROOT, 'docs', datei)) : null);
+for (const f of vorschauFehler(SEITE, ausDocs)) ok(false, `Vorschau eines geteilten Links: ${f}`);
+// (Gegenproben: jede Zeile einmal verdorben, und der Kopf, wie er bis zum 22.12.2026 war)
+for (const [was, von, nach] of [
+  ['Adresse ohne https', /(og:image" content=")https:[^"]*\//, '$1'],
+  ['Datei, die es nicht gibt', 'vorschau.jpg', 'gibt-es-nicht.jpg'],
+  ['falsche Breite', 'width" content="1200"', 'width" content="600"'],
+  ['anderer Titel', 'og:title" content="Mini', 'og:title" content="Maxi'],
+  ['ohne Vorschau', /\n {2}<meta (?:property="og:|name="twitter:)[^\n]*/g, ''],
+]) {
+  const verdorben = SEITE.replace(von, nach);
+  ok(verdorben !== SEITE && vorschauFehler(verdorben, ausDocs).length > 0, `Gegenprobe der Vorschau: „${was}“ fällt nicht auf`);
+}
+ok(vorschauFehler(SEITE, (d) => Buffer.concat([ausDocs(d) ?? Buffer.alloc(0), Buffer.alloc(300_000)])).length > 0, 'Gegenprobe der Vorschau: ein zu großes Bild fällt nicht auf');
+// Das Bild ist eines aus dem Spiel, gezeichnet von tools/vorschaubild.mjs. Das Spiel selbst lädt es nie: „ohne Bilddateien“
+// in „Über das Spiel“ stimmt weiter, in MEDIA gehört es deshalb nicht
+const VORSCHAU = SEITE.match(/og:image" content="[^"]*\/([^"/]+)"/)?.[1];
+
 // ---------- D2: jede Ton- und Bilddatei mit Herkunft ----------
-// (der Code der Seite: index.html und style.css aus dem Repo, game.js aus build.mjs – alles andere in docs/ ist eine Datei,
-// die jemandem gehört)
-const CODE = ['index.html', 'style.css', 'game.js'];
+// (der Code der Seite: index.html und style.css aus dem Repo, game.js aus build.mjs, dazu ihr Vorschaubild – alles andere in
+// docs/ ist eine Datei, die jemandem gehört)
+const CODE = ['index.html', 'style.css', 'game.js', VORSCHAU];
 const dateien = readdirSync(join(ROOT, 'docs'), { recursive: true, withFileTypes: true })
   .filter((d) => d.isFile())
   .map((d) => join(d.parentPath ?? d.path, d.name).slice(join(ROOT, 'docs').length + 1).split('\\').join('/'))

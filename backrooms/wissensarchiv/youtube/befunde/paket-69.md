@@ -18,7 +18,7 @@ https://youtu.be/WfpILV84dy0
 https://youtu.be/pfyyqdbrRSM
 - [Gag] 13:00 – Weingummi blind schmecken und die Farbe raten: „Es schmeckt sauergrün.“ Es war Gelb. (Whisper)
 - [Gag] 14:10 – Streit, ob die Bahn eine U-Bahn oder eine Straßenbahn ist: „Dann müssen wir doch unterirdisch gehen. Dann haben wir doch keinen Empfang mehr.“ (Whisper)
-- [Gag] 16:00 – „Partypeople, wenn gleich die Verbindung weg ist, dann sind wir definitiv weg.“ (Whisper)
+- [Gag] 15:53 – „Partypeople, wenn gleich die Verbindung weg ist, dann sind wir definitiv weg.“ (Whisper)
 - [Fakt] 15:45 – Gebote für die nächste Stadt am Ende: Konstanz 20 und 30 Euro, Rostock 20 und 25 Euro (Whisper schreibt „Rost“). (Whisper)
 
 ## LIVE-Highlights | Berlin | 23.3.17 | mit Lars Golenia (_A-5RB2Xbgo, Stream 2017-03-23, hochgeladen 2017-03-25, video, 0:14:39)

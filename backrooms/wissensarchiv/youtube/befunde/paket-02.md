@@ -99,14 +99,14 @@ Kurzinhalt: Epcot (Disney World, Orlando): Test Track, Sinnes-Pavillon, „Livin
 - [Fakt] 7:12 – Eintritt ca. 200 $.
 - [Fakt] 7:37 – [kein Gag] Adam verwirft Idee eines „Bauernprotest-Simulators“, weil sich Leute verarscht fühlen könnten.
 - [Ort] 7:53 – „Living with the Land“-Bootsfahrt (Agrar-Attraktion); Fischzucht – Adam „unterstützt das nicht“, distanziert sich (Vegetarier).
-- [Person] 8:49 – Grüße an Matthias und Robert.
+- [Person] 8:49 – Die Fischbecken bei der Bootsfahrt sind Adam unangenehm. Er richtet offenbar vorsorglich ein paar Worte an einen Robert: „ich selbst unterstütze das nicht, ich gehe extra nicht“ ins Sea Life, „bis bald, tschüss“. Danach: „das ist ja echt eng gewesen gerade, ne Anzeige gegen Disney“.
 - [Ort] 10:28 – Coca-Cola-Probierstation (Club Cool): Beverly aus Italien „schmeckt wie Medizin“, Sorte aus China noch schlimmer, Sprite aus Russland schmeckt nach Gurke, Sorte aus Moldawien, Madagaskar gut.
-- [Gag] 13:32 – „Ich hab gerade 50 Aromen gleichzeitig getrunken.“
-- [Gag] 14:06 – Reisegruppe mit Shirts „Drinking around the World“.
+- [Gag] 13:32 – „Ich hab gerade 50 Emulgatoren gleichzeitig getrunken.“
+- [Gag] 14:06 – Eine Gruppe trägt selbst gebastelte Shirts „Drinking around the World“, und Adam stutzt: „da sind doch Kinder dabei in dieser Reisegruppe“. Auf die Frage, ob sie schon in Deutschland waren, kommt (auf Englisch, von Whisper übersetzt): „Nein, nicht noch. Wir gehen in unser erstes Land.“
 - [Gag] 15:17 – Kindergetränk als Vodka-Variante für 15 $.
 - [Ort] 15:41 – Mexiko-Pavillon mit Zuckerschädel-Wand („macht mir Angst“); Gran Fiesta Tour mit Donald Duck, Streamer sitzen vorne.
 - [Ort] 18:00 – Norwegen-Pavillon („Harry Potter – Entschuldigung, Norwegen“); Adam hat früher in Norwegen gestreamt; Wasserfall plus Lautsprecher.
-- [Ort] 19:49 – Kristallfigur für 7.000 $ plus Steuer plus Tip.
+- [Ort] 19:49 – Original-Gemälde für 7.000 $ plus Steuer plus Tip.
 - [Ort] 20:42 – Deutschland-Pavillon: Bier, Brezeln, Werther's-Karamell-Popcorn für 10 $, Gurken am Weihnachtsbaum (als „typisch deutsch“), Hofbräuhaus, „Volkskunst“-Hütte, Pullover „Guten Tag“ mit Micky Maus (55 $), deutsches Buffet, Modelleisenbahn mit DB-Zug und Löwenbräu-Waggon.
 - [Gag] 21:44 – „Gurken am Weihnachtsbaum – wer kennt das nicht: Familie besucht, üblicher Familienstreit.“
 - [Gag] 21:02 – Challenge-Idee: auf Deutsch bestellen und schauen, ob sie verdutzt gucken; Mitarbeiterin spricht tatsächlich Deutsch.
@@ -115,18 +115,18 @@ Kurzinhalt: Epcot (Disney World, Orlando): Test Track, Sinnes-Pavillon, „Livin
 - [Gag] 28:06 – Modelleisenbahn fährt nicht: „Das ist normal in Deutschland.“
 - [Ort] 28:39 – Italien-Pavillon: Limoncello-Cocktail 15 $ – „jeder Schluck ein Dollar“.
 - [Ort] 31:10 – American Adventure (Kapitol-ähnliches Gebäude); Japan-Pavillon mit „Fake“-Mario-Pilz (Lizenzverwirrung Universal/Nintendo); Fächer für 5 $; Sicherheitskontrolle krasser als am Flughafen.
-- [Ort] 33:18 – Marokko-Pavillon; Adam hat in Jordanien gestreamt; marokkanische Toilette mit dünnem Wasserstrahl (Situationskomik 34:27).
+- [Ort] 33:18 – Marokko-Pavillon; Adam hat in Jordanien gestreamt; auf der Toilette dort wartet aber nur eine „typisch amerikanische Kloschüssel“, extrem dünn ist der Wasserstrahl am Waschbecken (Situationskomik 34:27).
 - [Gag] 34:50 – Junggesellenabschied im Disney-Park: „Eine kleine Mickey Maus zieht sich mal die Hose aus?“
 - [Ort] 35:15 – Frankreich-Pavillon: Parfüm-„Referat“ über TV-Parfümwerbung (35:46).
 - [Gag] 38:44 – Marokkanisches Gebäck „Fliese“ essen: „Ich mal mir ein Blümchen auf die Wange, hab mein eigenes Tattoo erfunden.“
-- [Fakt] 39:37 – Mit einer bestimmten Kamera hat SkylineTV LIVE damals begonnen, sie ist nicht mehr funktionsfähig.
+- [Gag] 39:37 – Offenbar vor einer uralten Kamera in der Dekoration des Disney-Parks: „Guck mal Leute, mit der Kamera haben wir damals Skyline TV Live begonnen.“ Dann fragt Adam auf Englisch, ob sie noch geht: „Because I'm looking for a bigger camera than I have now.“
 - [Ort] 40:33 – UK-Pavillon („Harry Potter-Bereich – Entschuldigung, UK“), Telefonzellen mit Fake-Stimmen (Gag-Telefonat 42:01: „Nimm das zurück!“).
-- [Fakt] 41:44 – Reisegruppe „Drinking around the World“ trinkt in allen Ländern am gleichen Tag; Adam dachte naiv, sie fliegen wirklich.
+- [Fakt] 41:44 – Eine Hochzeitsgesellschaft mit Braut (Motto „Drink Around the World Tour“) trinkt in allen Ländern am gleichen Tag; Adam dachte naiv, sie fliegen wirklich.
 - [Fakt] 43:33 – Lieblingsbild in Disney-Galerie für 3.920 $, Adam sieht sich „mit Weinglas davor philosophieren“ in seinem Ankleidezimmer.
 - [Ort] 44:11 – Guardians of the Galaxy: Cosmic Rewind, 51 Minuten Wartezeit, viele Warteräume, App-Buchung; „Ich bin Universum“ (47:50); „Warum so dunkel? Mach Licht an!“ (48:08); Max 97 km/h; Cap musste abgesetzt werden.
 - [Gag] 46:02 – „Die haben es so gebaut, dass man immer das Gefühl hat, man ist fast da, aber man ist nie da.“
 - [Fakt] 50:11 – Als normaler Besucher würde Adam nicht 3 Stunden für 90 Sekunden Spaß warten; Genuss = einfach reingehen.
-- [Gag] 50:19 – „Normalerweise warte ich in meiner Beziehung 90 Sekunden und hab dann Stunden Spaß“ (Wortspiel, selbst als Spaß markiert).
+- [Gag] 50:19 – „Normalerweise warte ich in meinen Beziehungen 90 Sekunden und hab dann drei Stunden Spaß.“ (Wortspiel, selbst als Spaß markiert).
 - [Idee] Weltobjekt „Länder-Pavillons“-Strecke (Mini-Weltausstellung); Probierautomat mit gruseligen Limo-Sorten als Minispiel; Durchsage „Das ist normal in Deutschland“ bei stehendem Zug.
 - [Idee] Durchsage „Man ist fast da – aber man ist nie da“ bei langen Wartezeiten/Stau.
 
@@ -218,18 +218,18 @@ Kurzinhalt: [kein Gag – Werbevideo] Adam als Tagespraktikant bei einem Energie
 - [Ort] 0:00 – Halle an der Saale, Ausbildungszentrum (Werkstätten, E-Sport-Raum).
 - [Gag] 0:32 – Adam fragt, ob er im Azubi-Dress auch auf Dates gehen kann, „weil ich das hübscher finde als den Dress, den ich sonst bei Dates habe“ – „man soll es vorher waschen“.
 - [Mechanik] 1:41 – Sortieranlage mit Lichtsensor, Gewinde M4 schneiden, Bohren mit Kühlung; „hier ist wichtig, dass wir keine Faxen machen – das richtet sich vor allem an mich“ (3:23).
-- [Gag] 6:01 – „Man kann sagen, ich bohre gerade seriös.“
+- [Gag] 6:01 – Adam soll beim Bohren lange Späne vermeiden und lobt sich dafür selbst: „Also man kann sagen, ich bohre gerade seriös, weil ich nicht so lang... Oh, ich bin durch.“
 - [Gag] 7:04 – „Geile Ausbildungsstelle, wenn man mit solchen Bildern zu tun hat – ich möchte kurz genießen.“
 - [Fakt] 7:49 – Vom Möbelaufbau gelernt: erst alles dran, dann nachziehen; „am Ende hat trotzdem jemand anderes aufgebaut“.
 - [Fakt] 8:12 – SPS = speicherprogrammierbare Steuerung, „Gehirn“ der Anlage; Sensoren = „Augen“.
 - [Mechanik] 12:05 – 3D-Druck von Adams Logo zweifarbig (schwarz/weiß, PLA), bekommt es am Ende überreicht (23:02).
 - [Gag] 15:01 – „30-Sekunden-Bewerbung“: „Ich bin vielseitig einsetzbar“, Schwäche: „dass ich sehr viel rede“; ehrliche Selbstkritik: im Stress nicht wertschätzend, kurze Kommandos, Unpünktlichkeit, „Trödel-Adam“ (15:42).
 - [Fakt] 15:09 – Adam hat früher Produktion für andere große Streamer gemacht; schickt ein zweites Team nach Hamburg.
-- [Fakt] 16:08 – Adam hat selbst mal eine Fachinformatiker-Ausbildung (Anwendungsentwicklung) begonnen – „war zu interessant für mich in dem Alter“ (Ironie).
-- [Gag] 16:55 – Shell-Oberfläche sieht aus „wie im Film, wenn gehackt wird“; verliert Tic-Tac-Toe gegen Azubi.
-- [Gag] 17:18 – Chat fragt „Wann ist Release von GTA 6?“
+- [Fakt] 16:08 – Adam ist „vom Fach“, er hat eine Fachinformatiker-Ausbildung gemacht, und zwar Anwendungsentwicklung. Beim Thema Systemintegration verplappert er sich vor dem Ausbilder, der auch IHK-Prüfer ist: „Das war mir zu...“ – „Jetzt bin ich gespannt. Was war das zu?“ – „Das war zu interessant für mich in dem Alter.“
+- [Gag] 16:55 – Shell-Oberfläche sieht aus „wie im Film, wenn gehackt wird“; das Tic-Tac-Toe gegen den Azubi endet überraschend, offenbar sagt Adam: „Oh nein, warte mal, ich habe versehentlich gewonnen, ich habe es vergessen.“ (17:14)
+- [Gag] 17:18 – Nach der Partie Tic-Tac-Toe im selbst programmierten Spiel der Azubis will jemand im Chat wissen, „wann ist Release?“ Die Antwort lautet offenbar, das komme immer noch eher als GTA 6.
 - [Mechanik] 19:42 – Rennsimulator mit Wheelbase (25 Nm); Adam verliert gegen den CEO „um schlappe 10 Sekunden“ – „du solltest den enhanced Autopilot mitbestellen“ (21:50, Tesla-Bezug).
-- [Person] 20:44 – Social-Media-Mitarbeiterin hat Adam letztes Jahr auf einer Messe getroffen, bastelte Collage/„Altar“ für ihn; Adam hat das damalige Geschenk zu Hause aufgehängt.
+- [Person] 20:44 – Social-Media-Mitarbeiterin hat Adam letztes Jahr auf der Gaming-Messe Caggtus getroffen, bastelte Collage/„Altar“ für ihn; offenbar hat sie das Selfie von damals zu Hause aufgehängt, Adam erinnert sich nicht mehr daran.
 - [Gag] 21:33 – Montagsmaler/Gartic Phone: „Wellenbrecher Jürgen zieht durch“ – wie zeichnet man das?
 - [Fakt] 22:29 – Praktikums-Urkunde für Adam auf den Namen Adam Wolke.
 - [Idee] Spielmechanik „Tagespraktikum“: Station-Minispiel (Bohren mit Gefühl, Sortieranlage); Urkunde „Praktikum bestanden“ als Trophäe.
@@ -489,22 +489,22 @@ https://youtu.be/VOi3ijYlXhE
 Kurzinhalt: Texas-Roadtrip Tag 2: Lake Travis Zipline Adventure (mehrere Ziplines, die fünfte über 100 km/h), danach das „deutsche Dorf“ Fredericksburg mit Hauptstraße, Ratskeller, Luxemburgerinnen-Heavy-Metal-Bar und Begegnung mit einem Texas-Deutsch-Sprecher („Panzerschwein“).
 - [Ort] 0:03 – Lake Travis Zipline Adventure, Texas: „längste und schnellste Zipline“; fünfte Zipline über 100 km/h, eine heißt „Shotgun“; Zugang teils per Boot, medizinische Versorgung nur per Boot.
 - [Gag] 1:15 – Test-/Kinderstrecke: „Wenn man da auf den Boden fliegt, nicht so schlimm.“
-- [Gag] 2:07 – „Kurze Panik und leichtes In-Frage-Stellen meines Lebens“ – Adam dreht sich an der Zipline ständig verkehrt rum (2:51 „das war bestimmt Mutterglück“).
+- [Gag] 2:07 – „Kurze Panik und leichtes In-Frage-Stellen meines Lebens“ – Adam dreht sich an der Zipline ständig verkehrt rum (3:02: „Das war bestimmt auch schon im Mutterleib so.“).
 - [Gag] 3:28 – Gruppenfoto: alle still, man hört nur noch den Lüfter von Adams Equipment.
 - [Fakt] 3:05 – Nächste Zipline 550 m lang; „Macht das nicht zu Hause.“
-- [Fakt] 10:07 – In Amerika kann man Trinkgeld auch per Kreditkarte geben.
+- [Gag] 10:08 – Trinkgeld „Amerika-Style“ nach der letzten Zipline: In die Box könne man Scheine stecken „und du kannst auch deine Kreditkarte rein tun“. Adam glaubt den Scherz im ersten Moment, „weil ich wirklich dachte, sie hat ein Terminal oder so“. (Whisper)
 - [Gag] 10:28 – Mit Helm: „Ich sehe aus wie eine Schildkröte bei Mario Kart.“ „Katastrophenfoto“; versehentlich alle Fotos gelöscht (11:14).
 - [Ort] 12:04 – Fredericksburg (Texas), Hauptstraße „Main Street / Hauptstraße“ mit zweisprachigen Straßenschildern (16:25).
 - [Gag] 12:27 – Shirts „I don't give a Schnitzel“.
 - [Fakt] 12:50 – Erster Laden der Tour mit „No pictures“ – Laden voller Cowboystiefel/-hüte; Schilder „no public restroom, no pets, firearms welcome“ (13:17).
 - [Gag] 13:42 – „Eine Deutsche Bank wär hier noch cool gewesen“ (Sitzbank-Wortspiel).
 - [Ort] 13:50 – Altstadt-Brauerei Fredericksburg, Kaffeehaus, Ratskeller (Wiener Schnitzel, Jägerschnitzel, German Sausage).
-- [Person] 17:02 – Luxemburger Schwestern betreiben eine Heavy-Metal-Bar in Texas („Zum Teufel mit den Durstigen“); „Das kann man jetzt gar nicht mehr toppen“ (19:49).
+- [Person] 17:02 – Luxemburger Schwestern betreiben eine Heavy-Metal-Bar in Texas, dort hängt ein deutscher Zeitungsausschnitt („Zum Teufel mit den Durstigen“); „Das kann man jetzt gar nicht mehr toppen“ (19:49).
 - [Fakt] 19:09 – Kaum noch deutsche Wurzeln; viele Zugezogene aus Kalifornien.
 - [Ort] 20:04 – Restaurant „Der Lindenbaum“ mit Wappen aller Bundesländer.
-- [Fakt] 20:51 – „Ich bin kein Biertrinker“ – bestellt alkoholfreies Bier/Limo.
+- [Fakt] 20:51 – Adam im deutschen Restaurant: „das ist sehr, sehr untypisch deutsch, aber ich bin kein Biertrinker“. Er nimmt eine Limonade. (Whisper)
 - [Person] 21:15 – Älterer Texas-Deutsch-Sprecher erklärt: Gürteltier heißt auf Texas-Deutsch „Panzerschwein“.
-- [Fakt] 23:53 – Bekommt ungarische Wurst zum Probieren – „zum Thema Fleischessen, das kann ich jetzt nicht ablehnen“.
+- [Fakt] 23:53 – Bekommt ein ungarisches Gericht mit Fleisch zum Probieren – „zum Thema Fleischessen, das kann ich jetzt nicht ablehnen“.
 - [Idee] Texas-Deutsch-Wörterbuch als Durchsage-Rubrik („Panzerschwein!“); Weltobjekt „deutsches Dorf in Texas“ mit zweisprachigen Schildern; Zipline-Minispiel „dreht sich immer verkehrt rum“.
 
 ## Ich verkaufe MYSTERY BAGS!😂Eigener SCAMBETRUGS STAND auf der CAGGTUS 2024 😅😄 (jKAoJwmRK3o, Stream 2024-04-07, hochgeladen 2024-04-14, video)
