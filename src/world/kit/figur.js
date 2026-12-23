@@ -1889,14 +1889,15 @@ function zubehoer(N, K, nah) {
   if (look.schirm) schirm(N, K, nah);
 }
 
-/** Gitarre vor dem Bauch: zwei Bäuche, das Schallloch, der Hals nach links oben. */
+/** Wo eine Gitarre hängt, vor dem Bauch in den Koordinaten der Brust: ihre Mitte und die Richtung ihres Halses (nach links oben). */
+export const GITARRE = { x: -0.13, y: 0.05, z: 0.075, dx: 0.93, dy: 0.36 };
+/** Gitarre: zwei Bäuche, das Schallloch, der Hals. Die Hände finden an ihr ihren Griff (haltung.js spielen). */
 function gitarre(N, K, nah) {
   const { s, R } = K;
   const b = J.brust;
-  const z = R.taille[1] + 0.075 * s;
-  const y = 0.05 * s;
-  const d = [0.93, 0.36];
-  const an = (l, q = 0) => [-0.13 * s + (d[0] * l - d[1] * q) * s, y + (d[1] * l + d[0] * q) * s];
+  const { dx, dy } = GITARRE;
+  const z = R.taille[1] + GITARRE.z * s;
+  const an = (l, q = 0) => [(GITARRE.x + dx * l - dy * q) * s, (GITARRE.y + dy * l + dx * q) * s];
   N.kugel(b, [...an(0), z], [0.165 * s, 0.15 * s, 0.05 * s], F.holz, { ws: nah ? 9 : 6, hs: 4 });
   N.kugel(b, [...an(0.16), z], [0.125 * s, 0.115 * s, 0.048 * s], F.holz, { ws: nah ? 8 : 6, hs: 4 });
   N.stab(b, [...an(0.2), z + 0.03 * s], [...an(0.66), z + 0.02 * s], 0.024 * s, F.tasche, { n: 4, zu: true });

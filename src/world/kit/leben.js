@@ -518,7 +518,7 @@ export function stellung(w, t, carU, regen, h, out) {
   }
   // Was jemand in den Händen hat
   if (w.halt && w.bahn) anDerHand(h, w, out, t);
-  if (w.tut === 'spielt') HA.spielen(h, t, seed);
+  if (w.tut === 'spielt') HA.spielen(h, w.K, t, seed);
   if (look.tasche === 'becher') HA.trinken(h, t, seed);
   if (look.stock) HA.hand(h, 1, 0.12, -0.72, 0.26 + (out.geht > 0 ? 0.1 * out.geht * Math.cos(Math.PI * 2 * out.p) : 0), 0.5, -0.2, -1);
   if (look.hund) HA.hand(h, 1, 0.12, -0.8, 0.2, 0.4, -0.2, -1);

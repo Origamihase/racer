@@ -24,8 +24,8 @@
 //     einer Tasche bis zu ihr, die Gurte eines Rucksacks bis unter die Arme und nach hinten. Unter dem Schal schaut kein Kragen
 //     heraus, und Mantel und Kleid sind ein Stück: Wer sich dreht, dessen Knopfleiste hat an der Taille keine Stufe
 //     (23.12.2026: Im Winter war von manchem Gürtel nur noch die Schnalle zu sehen).
-// 12. Ärmel und Hände: Jeder Ärmel ist unten zu (neben der Hand sah man durch ihn hindurch), und wer sitzt, dessen Hände
-//     liegen vor der Jacke auf den Knien statt halb in ihrem Saum (24.12.2026).
+// 12. Ärmel und Hände: Jeder Ärmel ist unten zu (neben der Hand sah man durch ihn hindurch), wer sitzt, dessen Hände liegen vor
+//     der Jacke auf den Knien statt halb in ihrem Saum, und wer Gitarre spielt, greift um ihren Hals (24.12.2026).
 // Walte und den Hausmeister von La Famila zeichnet das Spiel für sich: einzelne-test.
 import { installDom } from './lib/fakedom.mjs';
 
@@ -33,7 +33,7 @@ installDom();
 
 const { W } = await import('../src/curve.js');
 const { masse, FORM } = await import('../src/world/kit/mensch.js');
-const { figurNetz, koerper, FACH, FRISUREN, GELENK } = await import('../src/world/kit/figur.js');
+const { figurNetz, koerper, FACH, FRISUREN, GELENK, GITARRE } = await import('../src/world/kit/figur.js');
 const HA = await import('../src/world/kit/haltung.js');
 const { HAUSMEISTER } = await import('../src/world/kit/people.js');
 const { teilung } = await import('../src/world/kit/citycore.js');
@@ -828,8 +828,24 @@ const punkteAuf = (f) => PROBE.map(([g, h]) => f.p[0].map((v, a) => v + (f.p[1][
       ok(drin <= 0.35 && luft < 0.06, `${figur.w.art} (sitzt; ${kleidung(figur.w)}): Eine Hand steckt zu ${(drin * 100).toFixed(0)} % im Stoff, ${(luft * 100).toFixed(0)} cm davor`);
     }
   }
+  // An der Gitarre schließt sich die linke Hand um den Hals, die rechte schlägt vor dem Holz über dem Schallloch. (Bis zum
+  // 24.12.2026 hing die linke 10 cm daneben in der Luft, und die rechte steckte im Bauch der Gitarre.)
+  let daneben = 0;
+  for (const grad of [2, 12, 24]) for (let seed = 1; seed <= 24; seed++) {
+    const figur = stelle('musik', 'spielt', { grad, seed, t: seed * 1.37 });
+    const K = koerper(figur.w.look);
+    const B = figur.B.subarray(GELENK.brust * 12, GELENK.brust * 12 + 12);
+    const [links, rechts] = [1, -1].map((sx) => {
+      const v = vek(HA.handOrt(K, figur.B, sx), B.subarray(9, 12));
+      const [x, y, z] = [0, 1, 2].map((a) => (v[0] * B[a] + v[1] * B[3 + a] + v[2] * B[6 + a] - (a === 2 ? K.R.taille[1] : 0)) / K.s - [GITARRE.x, GITARRE.y, GITARRE.z][a]);
+      return { l: x * GITARRE.dx + y * GITARRE.dy, q: y * GITARRE.dx - x * GITARRE.dy, vor: z };
+    });
+    daneben = Math.max(daneben, Math.hypot(links.q, links.vor - 0.025));
+    ok(Math.hypot(links.q, links.vor - 0.025) < 0.04 && links.l > 0.36 && links.l < 0.62, `musik (${kleidung(figur.w)}): Die linke Hand greift neben den Hals (${Object.values(links).map((v) => (v * 100).toFixed(0)).join(' / ')} cm)`);
+    ok(Math.abs(rechts.l - 0.08) < 0.1 && Math.abs(rechts.q) < 0.08 && rechts.vor > 0.075 && rechts.vor < 0.15, `musik (${kleidung(figur.w)}): Die rechte Hand schlägt nicht über dem Schallloch (${Object.values(rechts).map((v) => (v * 100).toFixed(0)).join(' / ')} cm)`);
+  }
   ok(haende > 200 && schnitte.size > 20, `nur ${haende} Hände, ${schnitte.size} Schnitte`);
-  console.log(`Ärmel: ${schnitte.size} Schnitte ohne offene Kante, ${haende} Hände im Sitzen höchstens zu ${(tief * 100).toFixed(0)} % im Stoff, höchstens ${(davor * 100).toFixed(1)} cm davor`);
+  console.log(`Ärmel: ${schnitte.size} Schnitte ohne offene Kante, ${haende} Hände im Sitzen höchstens zu ${(tief * 100).toFixed(0)} % im Stoff, höchstens ${(davor * 100).toFixed(1)} cm davor, an der Gitarre höchstens ${(daneben * 100).toFixed(1)} cm neben dem Hals`);
 }
 
 if (fails) {

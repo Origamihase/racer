@@ -7,7 +7,7 @@
 //
 // Längen der Beine und des Beckens in Metern eines Erwachsenen (ein Kind bekommt sie im Verhältnis seiner Beine), Ziele
 // der Hände in Armlängen ab der Schulter. Achsen: x nach links (von der Figur aus), y nach oben, z nach vorn.
-import { GELENK as J, GELENKE, SCHOSS, SCHIRM, dreh, hundStand } from './figur.js';
+import { GELENK as J, GELENKE, GITARRE, SCHOSS, SCHIRM, dreh, hundStand } from './figur.js';
 
 const TAU = Math.PI * 2;
 
@@ -844,11 +844,18 @@ export function trinken(h, t, seed = 1) {
   return h;
 }
 
-/** Gitarre spielen: rechts schlagen, links greifen, der Kopf geht mit. */
-export function spielen(h, t, seed = 1) {
+/** Hand sx an die Gitarre (figur.js GITARRE): l m zum Hals hin, q m quer zu den Saiten, vor m vor ihrer Mitte. ex, ey, ez: der Ellbogen. */
+function anGitarre(h, K, sx, l, q, vor, ex, ey, ez) {
+  const { x, y, z, dx, dy } = GITARRE;
+  const { s, arm } = K;
+  hand(h, sx, (sx * (x + dx * l - dy * q) * s - K.schulterX) / arm, ((y + dy * l + dx * q) * s - K.yS + K.yTaille) / arm, (K.R.taille[1] + (z + vor) * s) / arm, ex, ey, ez);
+}
+/** Gitarre spielen: rechts über dem Schallloch schlagen, links um den Hals greifen, der Kopf geht mit. */
+export function spielen(h, K, t, seed = 1) {
   const s = Math.sin(t * 7.2 + seed);
-  hand(h, -1, -0.1, -0.56 + 0.045 * s, 0.5, 0.9, -0.3, -0.5);
-  hand(h, 1, 0.3, -0.34 + 0.02 * Math.sin(t * 1.9), 0.5 + 0.04 * Math.sin(t * 1.3 + 1), 0.7, -0.8, -0.2);
+  anGitarre(h, K, -1, 0.05, 0.04 * s, 0.11, 0.9, 0.1, -0.3);
+  // (die linke rückt immer wieder ein paar Bünde weiter)
+  anGitarre(h, K, 1, 0.46 + 0.09 * wechsel(t, 2.4, 0.3, seed + 91), -0.01, 0.03, 0.7, -0.8, -0.2);
   h[H.kx] += 0.1 + 0.07 * Math.sin(t * 3.6 + seed);
   h[H.kz] += 0.05 * Math.sin(t * 1.8 + seed);
   h[H.px] += 0.012 * Math.sin(t * 1.8);
