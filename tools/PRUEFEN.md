@@ -569,6 +569,10 @@ passt:
   dabei stand vor ihr schon ihr eigenes „Nächste Ausfahrt“ an (11, 36 und 58). Jetzt zählt der Satz, der wirklich direkt
   vor ihr kommt. `hymne` fand nach der Fähre 60 s lang keine Lücke (59) und nimmt dann die nächste Fähre. Und `radar`
   hielt den vorgelesenen Job mit dem Blitzer für eine verbotene Vorwarnung (6).
+- **Der Stream davor spricht noch.** In `laden2` teilen sich drei Teile eines Abschnitts eine gestellte Uhr und ein Gerät,
+  das immer nur einen Satz spricht. Mit der Verschiebung 90 war am Ende des ersten Teils noch eine Durchsage dran. Ihr
+  Zeitgeber meldete sich im nächsten und brach dort den Satz ab, der höflich ausreden sollte (gefunden von Codex,
+  23.12.2026). Jetzt beginnt jeder Teil in der Stille: ohne Zeitgeber, ohne laufenden Satz, ohne alten Abbruch.
 - **Auch einen Fehler findet ein Prüfstand manchmal nur mit Glück.** Nach einer Szene drängte sich eine Sprachdurchsage vor,
   bevor das Sprachstudio die fünf Jobs weiterlas. `fivejobs` sah es nur, wenn gerade eine gekauft war und weder eine
   Stimmungsansage noch ein Lob anstand: mit 0 bis 5 nie, mit 6 und 7 schon (23.12.2026). Nach einem echten Fund gehört
