@@ -4,8 +4,9 @@
 // was es an den Hütten gibt, in data-funde.js (EINKAEUFE), was dabei gesprochen wird, in data-weihnachtsmarkt.js
 // (MARKT_SZENE). Hier läuft, was geschieht:
 //
-// 1. Der Rand sagt kurz vorher, dass rechts ein Markt kommt und wo man anhält – nur, wenn das Geld reicht (im Minus kauft
-//    Mini Adam nichts, Regel des Besitzers vom 25.11.), und im Ort des Navi-Ziels erst nach der Folge BrunnenTV.
+// 1. Das Sprachstudio und der Rand sagen vorher, dass rechts ein Markt mit einer freien Parklücke kommt – nur, wenn das Geld
+//    reicht (im Minus kauft Mini Adam nichts, Regel des Besitzers vom 25.11.), und im Ort des Navi-Ziels erst nach der Folge
+//    BrunnenTV.
 // 2. Steht der Wagen still in der Bucht, steigt Mini Adam aus, stellt seine Kiste vor die erste Hütte und redet mit den
 //    Leuten am Stand. Einparken muss der Spieler selbst, der Wagen bremst nie von allein.
 // 3. Er bezahlt aus der Kasse des Streams (gags.js kaufe: Abrechnung, Stimmung, Hinweis am Rand), hält das Mitbringsel in
@@ -17,14 +18,15 @@
 // tools/marktkauf-test.mjs), die Szene dazu baut scenes/marktkauf.js.
 import { places } from '../map/graph.js';
 import { fillTemplate, viewerNameAt, shopLocked, VOICES } from '../data.js';
-import { MARKT_KAUF, MARKT_SZENE } from '../data-weihnachtsmarkt.js';
-import { kontoStand } from '../util.js';
+import { MARKT_KAUF, MARKT_STUDIO, MARKT_SZENE } from '../data-weihnachtsmarkt.js';
+import { clamp, kontoStand } from '../util.js';
 import { folge } from '../zufall.js';
 import { estimateSpeech } from '../speech.js';
 import { buchtOf } from '../world/xxl/plan.js';
 import { BUCHT } from '../world/xxl/marktbucht.js';
 import { MITLEID, MARKT } from './gags.js';
 import { KG_TEXT } from './kaugummi.js';
+import { ANSAGE } from './studio.js';
 
 /**
  * Takt der Szene (Sekunden): aus – Mini Adam steigt aus (schnitt: so lange blendet das Bild ab), pause – zwischen zwei
@@ -41,6 +43,13 @@ export const KAUF = { aus: 1.3, schnitt: 0.42, pause: 0.3, stumm: 4, laenger: 2.
  * Markt, sagt der Rand frühestens remind Sekunden nach dem ersten Hinweis noch einmal, wo die Bucht ist.
  */
 export const PARK = { stand: 0.5, kmh: 1, rand: 4, x: BUCHT.x - 0.75, vor: 150, nah: 25, langsam: 4, neben: 2, remind: 12 };
+
+/**
+ * Die Ansage des Sprachstudios, je Durchfahrt eine: Sie kommt sek Sekunden vor der Bucht, mindestens ab und höchstens bis
+ * Meter vorher. Redet da noch jemand, wartet sie höchstens warten Sekunden, dann entscheidet ansage neu. Beginnt sie, muss
+ * die Bucht noch reicht Sekunden entfernt sein, oder der Wagen steht vor oder neben ihr.
+ */
+export const STIMME = { sek: 16, ab: 200, bis: 400, reicht: 6, warten: 10 };
 
 export const KAUF_TEXT = {
   vorn: '🅿️ Weihnachtsmarkt in {m} m rechts · in der Parklücke anhalten',
@@ -71,6 +80,9 @@ export class Marktkauf {
     this.tipped = new WeakSet(); // … deren Markt der Rand schon angesagt hat
     this.nochmal = new WeakSet(); // … an deren Bucht er ein zweites Mal erinnert hat (öfter nicht: Wer nicht will, will nicht)
     this.arm = new WeakSet(); // … in deren Bucht das Geld nicht reichte (einmal gesagt)
+    this.gesprochen = new WeakSet(); // … deren Markt das Studio schon angesagt hat
+    this.wartet = false; // Gerade wartet eine Ansage, bis die anderen ausgeredet haben
+    this.zuletzt = new Map(); // wann jeder Satz des Studios zuletzt dran war
     this.still = 0; // so lange steht der Wagen schon in der Bucht
     this.nebenan = 0; // … in der Spur neben dem Markt
     this.hintT = -99;
@@ -101,18 +113,18 @@ export class Marktkauf {
   }
 
   /**
-   * Die nächste Bucht vorn auf dem Weg ({ sec, b, d }: d Meter bis dorthin, wo er in ihr stehen kann) bis PARK.vor Meter.
+   * Die nächste Bucht vorn auf dem Weg ({ sec, b, d }: d Meter bis dorthin, wo er in ihr stehen kann) bis vor Meter.
    * Im Ort des Navi-Ziels zählt erst der Brunnen: Bis zur Folge dort gibt es sie noch nicht.
    */
-  ahead() {
+  ahead(vor = PARK.vor) {
     const trip = this.g.world.trip();
     for (const sec of trip?.cur?.sections ?? []) {
       if (sec.s1 < trip.s || sec.kind !== 'stadt') continue;
-      if (sec.s0 > trip.s + PARK.vor) break;
+      if (sec.s0 > trip.s + vor) break;
       if (this.done.has(sec) || (!sec.start && !sec.spotDone && sec.place === trip.target)) continue;
       const b = this.bucht(sec);
       const d = b ? b.s0 + PARK.rand - trip.s : NaN;
-      if (d <= PARK.vor && trip.s <= b.s1 - PARK.rand) return { sec, b, d };
+      if (d <= vor && trip.s <= b.s1 - PARK.rand) return { sec, b, d };
     }
     return null;
   }
@@ -139,6 +151,37 @@ export class Marktkauf {
       this.nochmal.add(o.sec);
       g.ui.toast(KAUF_TEXT.hier, 'info', 'marktkauf');
     }
+  }
+
+  /** Die Ortsdurchfahrt, deren Markt das Studio jetzt ansagen kann (STIMME), sonst null. */
+  anlass() {
+    const { player } = this.g;
+    const v = Math.abs(player.speed);
+    const o = this.free() && player.x < PARK.x ? this.ahead(clamp(v * STIMME.sek, STIMME.ab, STIMME.bis)) : null;
+    if (!o || this.gesprochen.has(o.sec) || !this.angebot(o.sec).length) return null;
+    return o.d >= v * STIMME.reicht || v * 3.6 < PARK.kmh ? o.sec : null;
+  }
+
+  /**
+   * Das Sprachstudio sagt den Markt mit seiner freien Lücke an (der Besitzer am 23.12.2026: „Das Studio soll den
+   * Weihnachtsmarkt ansprechen und sagen, dass da noch eine Parklücke ist.“). Spricht noch jemand, wartet die Ansage. Ist
+   * sie dran, muss sie noch stimmen (anlass). Kein Satz kommt wieder, der eben erst dran war (ANSAGE.sperre), dann lieber
+   * keiner.
+   */
+  ansage() {
+    const g = this.g;
+    const sec = this.wartet || !g.studio ? null : this.anlass();
+    const frisch = sec ? MARKT_STUDIO.filter((l) => !(g.t - this.zuletzt.get(l) < ANSAGE.sperre)) : [];
+    if (!frisch.length) return;
+    const text = this.pick(frisch);
+    const weg = () => (this.wartet = false);
+    const los = () => {
+      weg();
+      this.gesprochen.add(sec);
+      this.zuletzt.set(text, g.t);
+    };
+    this.wartet = true;
+    if (!g.studio.hinweis(text, { stale: STIMME.warten, gilt: () => this.anlass() === sec, los, weg })) weg();
   }
 
   /** Der Wagen steht in der Bucht: aussteigen und etwas aussuchen. */
@@ -213,6 +256,7 @@ export class Marktkauf {
     const R = this.run;
     if (!R) {
       this.hinweis(dt);
+      this.ansage();
       const o = this.offer();
       this.still = o ? this.still + dt : 0;
       if (this.still >= PARK.stand) this.start(o);
