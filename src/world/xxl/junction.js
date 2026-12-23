@@ -20,23 +20,26 @@ function goreGeometry(link, rampSec, prev, next, uMax) {
   const buf = new GeoBuf({ mark: true, uv: false });
   const X = {};
   const sOf = (u) => (link.type === 'exit' ? link.s + u : link.s - u);
+  // die Streifen reichen bis unter die Linien links (die Randlinie der Autobahn, bis 7,8) und rechts (die der Rampe)
+  const left = 7.77;
   const right = (u) => {
     crossSection(rampSec, prev, next, sOf(u), X);
-    return X.eL - X.ewL / 2 + rampR(u) - 0.12;
+    return X.eL - X.ewL / 2 + rampR(u) + 0.03;
   };
-  const left = 7.86;
   // Spitze: dort, wo zwischen den Linien Platz für die Schraffur ist
   let u0 = 0;
-  while (u0 < uMax && right(u0) - left < 0.35) u0 += 0.5;
+  while (u0 < uMax && right(u0) - left < 0.6) u0 += 0.5;
   let prevPair = null;
   for (let u = u0; u <= uMax + 1e-6; u += 1) {
     const s = sOf(u);
     const z = -(s - link.s);
     const xr = Math.max(left + 0.01, right(u));
     const a = buf.vert(left, 0, z, 0, 1, 0);
-    buf.markAttr(s, left, 0, 1, 2.4, 0.5);
+    // (längs ab der Gabelung: Mit den Metern der ganzen Fahrt rechnete der Shader nur auf Zentimeter genau, die Kanten
+    // der Streifen waren gezackt)
+    buf.markAttr(-z, left, 0, 1, 2.4, 0.5);
     const b = buf.vert(xr, 0, z, 0, 1, 0);
-    buf.markAttr(s, xr, 0, 1, 2.4, 0.5);
+    buf.markAttr(-z, xr, 0, 1, 2.4, 0.5);
     if (prevPair) {
       if (link.type === 'exit') buf.quad(prevPair[0], prevPair[1], b, a);
       else buf.quad(prevPair[0], a, b, prevPair[1]);
@@ -128,10 +131,13 @@ function beaconTexture(n) {
 // die Schranken am Beginn der Fahrbahn und hinter dem Einfädeln die Tafel „Autobahn“.
 const CLOSE_X = 6.45; // linke Kante der Sperrung am Ende der Verengung (das Auto bleibt mit xmin 7,6 rechts davon)
 const BAR_BACK = 0.7; // so weit vor dem Ende bzw. hinter dem Anfang der Fahrbahn stehen die Schranken
+const CLOSE_VOR = 20; // so weit vor der Gabelung ist die Verengung fertig
+/** Die Linie closeLine für den Shader der Fahrbahn (road.js): von x0 nach x1 auf lang Metern, fertig ab Meter vor dem Ende. */
+export const SPERRE = { x0: ROAD.left, x1: CLOSE_X, ab: J.endCap + CLOSE_VOR, lang: J.close };
 
 /** Linke Kante des offenen Teils der Fahrbahn bei s vor einer erzwungenen Ausfahrt bei fs (Rahmen der Autobahn). */
 export function closeLine(fs, s) {
-  const k = 1 - Math.min(Math.max((fs - s - 20) / J.close, 0), 1);
+  const k = 1 - Math.min(Math.max((fs - s - CLOSE_VOR) / J.close, 0), 1);
   return ROAD.left + (CLOSE_X - ROAD.left) * k;
 }
 
@@ -435,11 +441,12 @@ export class Junctions {
     const bars = new GeoBuf();
     const lamps = new GeoBuf({ color: true, uv: false });
     const marks = new GeoBuf({ mark: true, uv: false });
-    const sA = fs - J.close - 20;
+    const sA = fs - J.close - CLOSE_VOR;
     const sEnd = s1 - BAR_BACK - 0.4;
-    // Sperrfläche links der Linie (Schraffur und Randlinie, ab gut einem halben Meter Breite), Leitbaken auf der Linie
-    const left = ROAD.left + 0.35;
-    const sM = fs - 20 - J.close * (1 - (left + 0.6 - ROAD.left) / (CLOSE_X - ROAD.left));
+    // Sperrfläche links der Linie (Schraffur und Randlinie, ab gut einem halben Meter Breite), Leitbaken auf der Linie.
+    // Die Streifen reichen links bis unter die Randlinie der Autobahn (-7,8 bis -7,5) und rechts bis unter die Linie.
+    const left = ROAD.left + 0.65;
+    const sM = fs - CLOSE_VOR - J.close * (1 - (left + 0.6 - ROAD.left) / (CLOSE_X - ROAD.left));
     const n = Math.ceil((sEnd - sM) / 4);
     let prev = null;
     for (let i = 0; i <= n; i++) {
@@ -447,14 +454,14 @@ export class Junctions {
       const xc = closeLine(fs, s);
       const row = [
         marks.vert(left, 0, z(s), 0, 1, 0),
-        marks.vert(xc - 0.3, 0, z(s), 0, 1, 0),
+        marks.vert(xc - 0.24, 0, z(s), 0, 1, 0),
         marks.vert(xc - 0.3, 0, z(s), 0, 1, 0),
         marks.vert(xc, 0, z(s), 0, 1, 0),
       ];
-      marks.markAttr(s, left, 0, 1, 2.4, 0.5);
-      marks.markAttr(s, xc - 0.3, 0, 1, 2.4, 0.5);
-      marks.markAttr(s, -0.15, 0.12, 0, 10, 10);
-      marks.markAttr(s, 0.15, 0.12, 0, 10, 10);
+      marks.markAttr(s - s1, left, 0, 1, 2.4, 0.5);
+      marks.markAttr(s - s1, xc - 0.24, 0, 1, 2.4, 0.5);
+      marks.markAttr(s - s1, -0.15, 0.12, 0, 10, 10);
+      marks.markAttr(s - s1, 0.15, 0.12, 0, 10, 10);
       if (prev) {
         marks.quad(prev[0], prev[1], row[1], row[0]);
         marks.quad(prev[2], prev[3], row[3], row[2]);
