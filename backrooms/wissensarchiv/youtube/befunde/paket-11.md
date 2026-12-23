@@ -63,13 +63,13 @@ Kurzinhalt: Adam ist am zweiten Karnevalstag (Rosenmontag) in Mainz unterwegs, n
 
 ## Verdammt nochmal Hugo – Selbst in Kroatien halten sie mich für Knossis Cutter?! (NB2QUngc59o, Stream 2023-02-03/04, hochgeladen 2023-03-03, video)
 https://youtu.be/NB2QUngc59o
-Kurzinhalt: Adam ist auf der Gaming-Messe „Wondercon“ (Beschreibung: „Wandercon“) in Kroatien im VIP-Bereich, malt ein Simpsons-Ausmalbild, probiert Messestände und erzählt von der kroatischen Euro-Umstellung.
+Kurzinhalt: Adam ist auf der Gaming-Messe „Wondercon“ (Beschreibung: „Wandercon“) in Kroatien im VIP-Bereich, malt eine Figur aus „Stumble Guys“ aus, probiert Messestände und erzählt von der kroatischen Euro-Umstellung.
 - [Gag] 0:00 – Begrüßung „Party People, herzlich willkommen“.
 - [Ort] 0:00 – Wondercon, Kroatien, VIP-Bereich mit großen Influencern aus ganz Europa.
-- [Gag] 3:13 – Jemand ruft etwas (vermutlich „Knossi“ bzw. „Hugo“): „warum tust du mir so etwas an? ich bin viele hunderte Kilometer gefahren, damit mir das nicht passiert“.
+- [Gag] 3:13 – Eine Gruppe aus Deutschland ruft „Tschüss, Knossis Cutter“. Adam: „Warum? Ich bin hierher gefahren, damit mir das nicht passiert. Warum tust du mir so etwas an? Ich flehe dich an.“ … „Ich bin viele hunderte Kilometer gefahren, damit mir das nicht passiert.“
 - [Fakt] 3:34 – Turnier: 3000 für den ersten Platz; Adam schlägt vor, das Gegnerteam zu sabotieren.
 - [Gag] 4:22 – Graffiti-Stand: zufällig gegriffene Spraydose heißt „Montana Black“.
-- [Gag] 4:46 – Adam malt ein Simpsons-Haus/Feuerwehrmann aus, nimmt ständig falsche Stifte: „das rote Orange ist nicht mehr wie früher“, gelbes Glitzer, „heutzutage bedeutet Hautfarbe auch Gold“.
+- [Gag] 4:46 – Adam malt eine Figur aus „Stumble Guys“ aus und greift ständig zu falschen Stiften: „Okay, ich mache ein Simpsons draus.“ „Dann machen wir rot, weil er arbeitet bei der Feuerwehr. Ja, Leute, das Rot ist heute orange. Ist nicht mehr wie früher.“ „Heutzutage bedeutet Hautfarbe auch Gold mit Glanz.“
 - [Gag] 5:33 – Klospruch-Erinnerung: „Edding 3000 grüßt alle Putzfrauen“ – „ich bereue zutiefst“.
 - [Gag] 6:23 – „man kann hier fluchen, ohne dass die Kinder das verstehen, das ist super praktisch“; „du kleine Ausgeburt der Hölle“ (zum Stift).
 - [Fakt] 6:53 – Adam wird beim Ausmalen aggressiv statt entspannt; er sei zu hibbelig, habe keinen Bock auf Freizeit, programmiere lieber „geile Sachen für den Stream“; sitzt viel am Computer.

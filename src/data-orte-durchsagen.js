@@ -284,6 +284,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'kassandra', text: 'Fahrplanauskunft: Die Bahn in Bonn fährt erst unten und dann oben. Adam war konfus.' },
     { voice: 'kevin', text: 'Blaukraut bleibt Blaukraut! Und Bonn bleibt Bonn! Wer schafft das schneller?' },
     { voice: 'karla', text: 'Grüße nach Bonn! Wir schulden noch drei Eis. Eine leere Waffel zählt nicht.' },
+    { voice: 'kassandra', text: 'Kurze Durchsage aus Bonn: An einem Haus hängen acht Briefkästen. Keiner weiß, warum.' },
   ],
   'Borken (Hessen)': [
     { voice: 'kassandra', text: 'Verbrauchertipp: In Borken gewinnt immer der Automat. Kleingeld bitte bereithalten.' },
@@ -320,6 +321,7 @@ export const ORT_DURCHSAGEN = {
   Bröllin: [
     { voice: 'kassandra', text: 'Achtung, Achtung. In Bröllin sitzt jemand mit Kamera, der nicht dazugehört. Bitte winken.' },
     { voice: 'karla', text: 'Grüße nach Bröllin! Erst nur zuschauen und dann selbst auf Sendung. Das kann nur Adam.' },
+    { voice: 'kassandra', text: 'Störungsmeldung aus Bröllin: Ein Fernseher ist ausgegangen. Adam hat diesmal nichts damit zu tun.' },
   ],
   Bruchsal: [
     { voice: 'karla', text: 'Grüße nach Bruchsal! Ein ganzes Europa steckt dem Navi noch in den Knochen.' },
@@ -600,7 +602,7 @@ export const ORT_DURCHSAGEN = {
   'Fort Worth': [
     { voice: 'kassandra', text: 'Kurze Durchsage: Bauer Horst wird in Fort Worth ausgerufen. Er kommt aus Texas.' },
     { voice: 'william', text: 'Howdy Fort Worth! Ich reite den Bullen! Ich reite den Bullen! Aua!' },
-    { voice: 'karla', text: 'Howdy Fort Worth! Eine Limonade für Mini Adam, bitte. Der Bulle nimmt auch eine.' },
+    { voice: 'karla', text: 'Howdy Fort Worth! Einen Salat, bitte. Nein, Spaß! Nur ein Foto mit dem Bullen.' },
   ],
   'Frankenmuth Township': [
     { voice: 'kassandra', text: 'Amtliche Mitteilung: Frankenmuth verlangt ein Datenschutzpapier. Auf Bayrisch, bitte.' },
@@ -743,6 +745,7 @@ export const ORT_DURCHSAGEN = {
   Großpösna: [
     { voice: 'william', text: 'Party People in Großpösna! Das war die Ansage! Und jetzt nochmal in gut!' },
     { voice: 'karla', text: 'Das Wasserbecken in Großpösna ist sehr lang. Da passt ein ganzes Festival daneben.' },
+    { voice: 'karla', text: 'In Großpösna hat Adam ein Eis zu früh probiert. Es war nur die Spitze des Eisbergs.' },
   ],
   Gründau: [
     { voice: 'kassandra', text: 'Verbrauchertipp: Auf dem Flohmarkt in Gründau gilt die Kundenkarte nicht. Adam hat gefragt.' },
@@ -760,6 +763,7 @@ export const ORT_DURCHSAGEN = {
   Halhjem: [
     { voice: 'kassandra', text: 'Sicherheitshinweis: In Halhjem bitte vor dem Losfahren prüfen, ob die Fähre schon da ist.' },
     { voice: 'karla', text: 'Am Kai von Halhjem gibt es Wasser in großen Mengen. Und dahinter gleich noch viel mehr.' },
+    { voice: 'kevin', text: 'Ein Autoalarm auf der Fähre bei Halhjem! Wem gehört der denn? Oh nein, uns!' },
   ],
   'Halle an der Saale': [
     { voice: 'karla', text: 'Grüße aus Halle an der Saale! Paramsamsam. Mehr stand damals nicht in der Nachricht.' },
@@ -785,6 +789,7 @@ export const ORT_DURCHSAGEN = {
   Hammersbach: [
     { voice: 'kassandra', text: 'Der Verkehrsbericht: In Hammersbach hat der Chat das Navi übernommen. Über neun Stunden lang.' },
     { voice: 'karla', text: 'Der Brunnen bei Hammersbach hat einen Zaun. Das wird an den vielen Fans liegen.' },
+    { voice: 'kassandra', text: 'Hinweis für die Burg bei Hammersbach: Das Schild mit dem Wort Geschlossen meint geschlossen.' },
   ],
   Hanau: [
     { voice: 'kassandra', text: 'Sprachkurs: In Hanau heißt es Fasching. Wer Karneval sagt, bekommt Konfetti ins Hemd.' },
@@ -822,6 +827,7 @@ export const ORT_DURCHSAGEN = {
   Hellesylt: [
     { voice: 'kassandra', text: 'Bekanntmachung: Der Wasserhahn in Hellesylt ist nur für Gäste. BrunnenTV braucht ein Zelt.' },
     { voice: 'karla', text: 'Von Hellesylt nach Bergen hat Adam fast elf Stunden gebraucht. Bitte vorher aufs Klo.' },
+    { voice: 'william', text: 'Jetzt exklusiv: Der Reisebus! Achtzig renitente Rentner und ein Wasserfall bei Hellesylt!' },
   ],
   Helsinki: [
     { voice: 'karla', text: 'Die Brunnenfigur in Helsinki bekommt jeden Mai eine Studentenmütze. Ganz ohne Prüfung.' },
@@ -895,10 +901,12 @@ export const ORT_DURCHSAGEN = {
   Jakobsbad: [
     { voice: 'william', text: 'Jakobsbad! Sommerrodelbahn! Eine Hand am Hebel! Die andere filmt!' },
     { voice: 'karla', text: 'Der Jakobsbrunnen liegt auf über tausendfünfhundert Metern. Herr Schönnbrun ist noch unterwegs.' },
+    { voice: 'karla', text: 'An der Rodelbahn in Jakobsbad ist Rauchen verboten. Beim Rodeln ist dafür eh keine Zeit.' },
   ],
   'Jämsän seutukunta': [
     { voice: 'kassandra', text: 'Kurze Durchsage: Mini Adam möchte in der Skischule von Jämsä abgeholt werden.' },
     { voice: 'karla', text: 'In Jämsä hat Adam Skifahren gelernt. Am besten lief das Abholen.' },
+    { voice: 'kevin', text: 'Kann man in Jämsä mit dem Skilift auch wieder runterfahren? Ich frage für Adam!' },
   ],
   Jerewan: [
     { voice: 'william', text: 'Jerewan! Die Fontänen singen! Lauter als das ganze Sprachstudio!' },
@@ -914,8 +922,8 @@ export const ORT_DURCHSAGEN = {
     { voice: 'kassandra', text: 'Richtigstellung: Das große Loch bei Jüchen ist ein Tagebau und kein leerer Brunnen.' },
   ],
   'Kajaanin seutukunta': [
-    { voice: 'william', text: 'Bärenalarm! Bärenalarm! Ach nein! Das ist nur die Soundbox in Kajaani!' },
-    { voice: 'kassandra', text: 'Entwarnung: In Kajaani gab es Bärenalarm. Der Bär saß im Chat.' },
+    { voice: 'william', text: 'Bärenalarm! Bärenalarm! Ach nein! Das ist nur die Soundbox vom Chat!' },
+    { voice: 'kassandra', text: 'Entwarnung: In Finnland gab es Bärenalarm. Der Bär saß im Chat.' },
   ],
   Kappeln: [
     { voice: 'kassandra', text: 'Fahrplanauskunft: In Kappeln fährt die Dampfbahn. Kohle bitte schaufeln, nicht spenden.' },
@@ -1049,6 +1057,7 @@ export const ORT_DURCHSAGEN = {
   'Lake Buena Vista': [
     { voice: 'karla', text: 'Grüße nach Lake Buena Vista. Axel, der Plüsch-Axolotl, trägt jetzt Strandmode.' },
     { voice: 'kevin', text: 'In Lake Buena Vista brüllt beim Essen ein Dino! Ich brülle zurück!' },
+    { voice: 'kevin', text: 'Der Axolotl aus Lake Buena Vista hat zweihundertdreißig Namen! Und wie heißt er? Axel!' },
   ],
   Lampertheim: [
     { voice: 'kassandra', text: 'Fundbüro: Der Ring aus dem Maisbad in Lampertheim ist wieder da. Der Mais nicht.' },
@@ -1072,7 +1081,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'karla', text: 'In Langgöns bitte einmal kräftig pumpen. Sonst kommt aus dem Brunnen nichts.' },
   ],
   Lappland: [
-    { voice: 'kevin', text: 'Adam hat in Lappland den Weihnachtsmann getroffen! Und dem seine Hotelkarte geschenkt!' },
+    { voice: 'kevin', text: 'Adam hat den Weihnachtsmann getroffen! In Lappland! Und die Hotelkarte war aus echtem Holz!' },
     { voice: 'kassandra', text: 'Der Wetterbericht: In Lappland waren es beim Feuermachen minus zwanzig Grad. Bitte Socken an.' },
   ],
   Lauterbrunnen: [
@@ -1092,6 +1101,7 @@ export const ORT_DURCHSAGEN = {
   Lissabon: [
     { voice: 'kassandra', text: 'Kulturtipp: Die Brunnen in Lissabon stammen aus Frankreich. Bitte mit Bonjour grüßen.' },
     { voice: 'karla', text: 'Grüße nach Lissabon. Drei Weihnachtsmärkte in drei Tagen, und ihr wart der erste.' },
+    { voice: 'kassandra', text: 'Reisehinweis für Lissabon: Unter fünfundzwanzig Grad dürfen Sie im Hotelzimmer den Stream schauen.' },
   ],
   Liverpool: [
     { voice: 'william', text: 'Wir sind in Liverpool! Liverpool! Liverpool! Liverpool!', when: 'drin' },
@@ -1130,6 +1140,7 @@ export const ORT_DURCHSAGEN = {
   Lügde: [
     { voice: 'kassandra', text: 'Achtung, Achtung. Lügde. Das ist kein Dorffest. Bitte auf rollende Räder achten.' },
     { voice: 'karla', text: 'In Lügde dachte Adam, da ist ein Dorffest. Und woher kommen die ganzen Leute?' },
+    { voice: 'kassandra', text: 'Verwechslungsgefahr in Lügde: Ein gewisser Wadam Olke sieht Adam sehr ähnlich.' },
   ],
   Lüneburg: [
     { voice: 'kassandra', text: 'Liebe Rezeption in Lüneburg. Das war alles nur ein satirisches Stilmittel.' },
@@ -1167,10 +1178,13 @@ export const ORT_DURCHSAGEN = {
     { voice: 'karla', text: 'Am Bahnhof in Malente ist Platz für genau zwei Taxen. Bitte nicht drängeln.' },
     { voice: 'weronika', text: 'Psst, Malente. Da hat Kassandra mit Adam Schluss gemacht. Wir reden nicht darüber.' },
     { voice: 'kevin', text: 'Die Stockente ist ein Nachbarort von Malente! Hat der Chat gesagt! Also stimmt es!' },
+    { voice: 'karla', text: 'Malente hat zwei Bahnübergänge. Der zweite gilt als Höhepunkt des Abends.' },
+    { voice: 'kevin', text: 'Adam sucht einen Brunnen in Malente! Es gibt eine Brunnenstraße! Das zählt!' },
   ],
   Malmö: [
     { voice: 'karla', text: 'Hallo Malmö! Adam war für nächsten Donnerstag eingeladen. Es hat dann fünf Jahre gedauert.' },
     { voice: 'kassandra', text: 'Inventur in Malmö: Fünf Fontänen und eine Kugel. Bitte zählen Sie nach.' },
+    { voice: 'karla', text: 'Grüße an das Schild auf dem Weg nach Malmö. Geht es dir wieder gut? Mach dir keinen Kopf.' },
   ],
   Mannheim: [
     { voice: 'william', text: 'Mannheim! Brunnen über Brunnen! Brunnen überall! Brunnen, Brunnen, Brunnen!' },
@@ -1207,6 +1221,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'kassandra', text: 'Sicherheitshinweis für Mellieha. Bitte lassen Sie Ihre Katzen nicht unbeaufsichtigt.' },
     { voice: 'karla', text: 'Hallo Mellieha! Falls ihr zwei Durchsagen hört: Die zweite ist nicht von Adam.' },
     { voice: 'kevin', text: 'In Mellieha fährt man auf der anderen Seite! Nein, Mini Adam, auf der anderen anderen!' },
+    { voice: 'william', text: 'Achtung, Fähre nach Mellieha! Die Tropfen in der Scheibe sind eingebaut! Bitte nicht wischen!' },
   ],
   Meschede: [
     { voice: 'kassandra', text: 'Wetterbericht für Meschede: Bitte den Schirm einpacken. Der Hennesee spricht aus Erfahrung.' },
@@ -1230,6 +1245,7 @@ export const ORT_DURCHSAGEN = {
   Molde: [
     { voice: 'kassandra', text: 'Entwarnung: Im Fjord bei Molde blubbert es. Es ist vermutlich kein Hai.' },
     { voice: 'karla', text: 'In Molde bitte die Jacke anziehen. Adam sagte damals: Nie wieder ohne.' },
+    { voice: 'kevin', text: 'Guck mal, bei Molde spawnen die Autos! Und zack, ist wieder eins weg!' },
   ],
   Monaco: [
     { voice: 'weronika', text: 'Monaco und die große Frage. Man rätselt schon manchmal, was ein Brunnen ist. Man rätselt.' },
@@ -1286,6 +1302,7 @@ export const ORT_DURCHSAGEN = {
   'Neustadt-Glewe': [
     { voice: 'karla', text: 'Stromgenerator, DJ-Pult, eigener Funkmast. In Neustadt-Glewe nennt man das Zelten.' },
     { voice: 'kassandra', text: 'Bestellung für Neustadt-Glewe: Einen Saft für Mini Adam, bitte. Ohne Kohlensäure.' },
+    { voice: 'karla', text: 'Der Preis für den schönsten Hut des Tages geht nach Neustadt-Glewe. Verliehen von Adam.' },
   ],
   Neuwied: [
     { voice: 'karla', text: 'Grüße nach Neuwied! Mini Adam ist Vegetarier. Und er reibt das auch jedem unter die Nase.' },
@@ -1355,6 +1372,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'kassandra', text: 'Rechtshinweis für Osijek: Wir haben diverse Rechte. Okay, wir haben doch keine Rechte.' },
     { voice: 'william', text: 'Blätter fangen in Osijek! Was für ein heftiger Endgegner! Der Wind!' },
     { voice: 'karla', text: 'Hallo Osijek! Nein, Adam ist nicht der Cutter. Bitte nicht noch einmal rufen.' },
+    { voice: 'weronika', text: 'Osijek sucht eine LAN-Party nur für Schere, Stein, Papier. Bitte eigenes Papier mitbringen.' },
   ],
   Oslo: [
     { voice: 'william', text: 'Sightseeing-Bus! Sightseeing-Bus! Oslo, da ist der Sightseeing-Bus!' },
@@ -1476,6 +1494,7 @@ export const ORT_DURCHSAGEN = {
     { voice: 'karla', text: 'Ein Festival ohne Bands in Riedlingen. Endlich versteht man die Durchsagen.' },
     { voice: 'kassandra', text: 'Meldung aus Riedlingen: Am Fundbüro wurde ein Treffpunkt verloren.' },
     { voice: 'william', text: 'Zugabe! Zugabe! Ach so, keine Band! Grüße nach Riedlingen!' },
+    { voice: 'kassandra', text: 'Gegendarstellung: Beim Festival ohne Bands in Riedlingen gab es eine Band. Sie kam unangemeldet.' },
   ],
   Riedstadt: [
     { voice: 'kassandra', text: 'Reisehinweis für Riedstadt: Beach ohne Meer. Bitte eigene Wellen mitbringen.' },
@@ -1490,6 +1509,7 @@ export const ORT_DURCHSAGEN = {
   Romanshorn: [
     { voice: 'kassandra', text: 'Kleinanzeige aus Romanshorn: Tausche Flachlandkuh gegen Bergkuh. Angebote an Mini Adam.' },
     { voice: 'karla', text: 'Grüezi Romanshorn! Adam verstand Schweizerdeutsch. Aber nur das C und das H.' },
+    { voice: 'kevin', text: 'Köln, Düsseldorf, Dresden! Dresden nicht? Dann eben Romanshorn!' },
   ],
   Roßhaupt: [
     { voice: 'kassandra', text: 'Erdkunde: Roßhaupt liegt in Tschechien. Der Chat ist trotzdem mitgekommen.' },
@@ -1507,6 +1527,7 @@ export const ORT_DURCHSAGEN = {
   Röttle: [
     { voice: 'kassandra', text: 'Fahrplanauskunft: Röttle in Schweden. Endstation der Etappe ab Göteborg.' },
     { voice: 'karla', text: 'Hej Röttle! Fast acht Stunden live, nur um bei euch zu landen. Gute Wahl.' },
+    { voice: 'kevin', text: 'Füße rein! Füße raus! Der See bei Röttle ist mehr als kalt!' },
   ],
   Rovaniemi: [
     { voice: 'kassandra', text: 'Achtung, Achtung. Rovaniemi. Bei Bär bitte hinlegen, ruhig bleiben, nicht bewegen.' },
@@ -1740,6 +1761,7 @@ export const ORT_DURCHSAGEN = {
   'The Colony': [
     { voice: 'kassandra', text: 'Hinweis für The Colony: Im Sportkaufhaus fährt ein Riesenrad. Bitte an der Kasse aussteigen.' },
     { voice: 'karla', text: 'Howdy The Colony! Euer Ballregal ist länger als Adams Supermarkt in Frankfurt.' },
+    { voice: 'kevin', text: 'In The Colony gibt es eine Kanone für Hundebälle! Kann man die nicht einfach werfen?' },
   ],
   Thun: [
     { voice: 'kassandra', text: 'Fahrplanauskunft: Fahrgäste nach Thun halten zuerst am Automatencenter. Das ist Tradition.' },
@@ -1817,7 +1839,7 @@ export const ORT_DURCHSAGEN = {
   ],
   Valletta: [
     { voice: 'kassandra', text: 'Zur Erinnerung: In Valletta war Silvester schon im Juni. Adam hat sich bedankt.' },
-    { voice: 'william', text: 'Hier spricht der Lebemann aus Hamburg! Was für eine wilde Fahrt nach Valletta!' },
+    { voice: 'william', text: 'Hier spricht der Lebemann aus Hamburg! Was für eine wilde Fahrt über Malta!' },
     { voice: 'karla', text: 'In Valletta steht ein wirklich schöner Brunnen. Und mittendrin lag eine Pfandflasche.' },
   ],
   Vancouver: [
@@ -1922,6 +1944,7 @@ export const ORT_DURCHSAGEN = {
   Wieda: [
     { voice: 'william', text: 'Ey Party People! Da sind wir Wieda!' },
     { voice: 'kassandra', text: 'Verkehrsmeldung aus Wieda: Auf dem Bienenpfad haben Bienen immer Vorfahrt.' },
+    { voice: 'karla', text: 'Hallo Wieda! Adam hat bei euch einen Löffel geschenkt bekommen. Jetzt fehlt nur die Suppe.' },
   ],
   Wien: [
     { voice: 'weronika', text: 'Rätsel für Wien: Wie heißen die Frankfurter in Frankfurt? Wiener.' },
@@ -1970,7 +1993,7 @@ export const ORT_DURCHSAGEN = {
   ],
   Würzburg: [
     { voice: 'kassandra', text: 'Verkehrsmeldung aus Würzburg: Am Steuer ist ein Pyjama erlaubt. Adam hat das geprüft.' },
-    { voice: 'karla', text: 'In Würzburg bekam Adam eine Bürste geschenkt. Eine sehr schöne Bürste.' },
+    { voice: 'karla', text: 'Adam bekam eine Tasche aus Würzburg geschenkt. Mit Bürste. Eine sehr schöne Bürste.' },
   ],
   Wurzen: [
     { voice: 'kassandra', text: 'Meldung aus Wurzen: Das Tierheim bekam einen eigenen Stream. Wuff. Ende der Durchsage.' },

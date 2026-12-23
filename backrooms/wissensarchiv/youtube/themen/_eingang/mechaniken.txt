@@ -680,27 +680,27 @@ lwxJ23KDycI|2018-03-01|22:34|Mechanik|Full-HD-Hymne: „Wir sind in Bad Malente-
 lwxJ23KDycI|2018-03-01|30:42|Mechanik|Adam hat sich eine Sprach-App programmiert: „Okay Google, wie viele Zuschauer sind wir gerade?“ – Antwort erst „Ich habe dich leider nicht verstanden“, dann „Bitte nenne mir die Zuschauerzahl“; „das ist mein Assistent, wir müssen uns ein bisschen warmspielen“.
 lwxJ23KDycI|2018-03-01|39:04|Mechanik|GPS-Position live auf der Homepage, damit Zuschauer vorbeikommen können.
 lwxJ23KDycI|2018-03-01|40:06|Mechanik|Premiere: Über ein Formular auf der Homepage können Zuschauer Nachrichten schicken, die eine Computerstimme vorliest. Name: „Die heißt inzwischen Frau Kassandra“ (40:39) – später „Fräulein Kassandra“. Erste Testnachricht ist derb [kein Gag].
-lwxJ23KDycI|2018-03-01|45:32|Mechanik|Erste vorgelesene Spende („vielen Dank Roland, Kassandra für die Nennung“). Adam hat „monatelang Stimmen verglichen“; die Sprachausgabe war bis 17:45 Uhr noch in Entwicklung (47:56).
+lwxJ23KDycI|2018-03-01|45:32|Mechanik|Die erste Spende, die Kassandra ansagt: „Neue Ortsspende. Wawambo spendete 10 Euro für London, Camden Town.“ Adam hat „monatelang Stimmen verglichen“ (46:46); die Sprachausgabe war bis 17:45 Uhr noch in Entwicklung (47:56).
 lwxJ23KDycI|2018-03-01|45:44|Mechanik|Spendenziel: Bei einem Minimum von 500 Euro geht es nächste Woche nach London.
 lwxJ23KDycI|2018-03-01|1:04:14|Mechanik|Zuschauer bieten Geld für Aufgaben: 20 Euro, wenn Adam Einwegrasierer kauft und sich rasiert; 21 Euro, wenn er sich dabei verletzt (2:06:52).
 lwxJ23KDycI|2018-03-01|1:20:19|Mechanik|Gewinnspiel „BahnCard 100“ im Supermarkt entdeckt.
 lwxJ23KDycI|2018-03-01|1:37:02|Mechanik|Abstimmung bis 21 Uhr; Meister Proper 50 Euro für London.
 lwxJ23KDycI|2018-03-01|1:37:57|Mechanik|Regel: Erreicht der Siegerort sein Minimum nicht, gewinnt der Zweite; sind beide Orte im Ausland und verfehlen das Minimum, gewinnt der Dritte (1:42:05).
 lwxJ23KDycI|2018-03-01|1:46:06|Mechanik|Fräulein Kassandra liest Nachrichten von der Homepage vor; Mindestspende 2 Euro als „Schutzgebühr“.
-lwxJ23KDycI|2018-03-01|2:04:17|Mechanik|Flederball (Transkript „Fred-Ball“): laut Adam in Buxtehude erfunden, er hat es schon mal live gespielt und „liebäugelt seitdem mit einer großen WM über einen Fluss“ (2:13:52). Punktestand im Block, Spiel bis 21.
-lwxJ23KDycI|2018-03-01|2:19:40|Mechanik|Adam gibt dem Gegner fünf Punkte Vorsprung – „den binden wir in der Zusammenfassung einfach aus“.
+lwxJ23KDycI|2018-03-01|2:04:17|Mechanik|Fletball: „Das haben wir in Buxtehude damals gekauft und wurde damals als Sportart offiziell eingeführt, normalerweise über Fleth. Deswegen heißt es Fletball.“ Adam „liebäugelt seitdem mit einer großen Fletball-WM“ über einen Fluss (2:13:52). Punktestand im Block, Spiel bis 21. (Die Untertitel hören „Fred-Ball“.)
+lwxJ23KDycI|2018-03-01|2:19:40|Mechanik|Adam gibt dem Gegner erst fünf, dann sechs („weil du so groß bist“) und am Ende sieben Punkte Vorsprung. „Und diesen Vorsprung, den blenden wir einfach in der Zusammenfassung aus. Dann sieht das so aus, als wenn er“ sieben zu null führt.
 lwxJ23KDycI|2018-03-01|2:20:41|Mechanik|Gebote mit Zweck: Spende für einen Ort, bei Sieg Besuch einer Modelleisenbahnanlage von Jens; „Tante“ 30 Euro für Leverkusen mit Julian (2:23:23).
 lwxJ23KDycI|2018-03-01|2:31:40|Mechanik|Spendenaktionen bitte vorher absprechen; normale Spenden per Streamtip; kurz vor Abstimmungsende gibt es fünf Minuten Zeitverlängerung, wenn noch ein Gebot eingeht.
 lwxJ23KDycI|2018-03-01|2:42:49|Mechanik|„Zeitverlängerer“ spendet 3 Euro „als Nachtisch für London“.
 lwxJ23KDycI|2018-03-01|2:47:44|Mechanik|Ergebnis: „Nächste Woche geht es nach London.“
-lwxJ23KDycI|2018-03-01|2:59:13|Mechanik|Wette: 100 Euro, wenn Adam von der gelben Linie mit dem Frisbee in den Eimer trifft (Adam will nur 1,50 Euro); er schafft es, Gewinn wird gedankt (3:01:28).
-lwxJ23KDycI|2018-03-01|3:08:04|Mechanik|Alice DSL bietet 10 Euro, wenn Adam sich in den Mülleimer setzt – Adam passt nicht hinein.
+lwxJ23KDycI|2018-03-01|2:59:13|Mechanik|Wette mit dem Guide: „Ich gebe dir 100 Euro, wenn du von der gelben Linie hier die Frisbee in den Eimer triffst. Wenn ich es treffe, möchte ich lediglich 1,50 Euro.“ Jeder hat zehn Versuche. Adam trifft (3:01:08) und bekommt seine 1,50 Euro, laut Zuschauer im neunten Versuch (3:06:22). Der Guide wirft bis zum zehnten (3:03:47).
+lwxJ23KDycI|2018-03-01|3:08:04|Mechanik|Ein Zuschauer bietet 10 Euro, wenn Adam sich in den Mülleimer setzt. Adam passt nicht hinein.
 29e_0NeISOI|2018-03-01|0:30|Mechanik|Mützen-Abstimmung: „die Zuschauer verlangen im Live-Chat, dass Adam die Panda-Mütze trägt“.
 29e_0NeISOI|2018-03-01|2:22|Mechanik|Full-HD-Hymne „Wir sind in Bad Malente-Gremsmühlen …“.
 29e_0NeISOI|2018-03-01|3:21|Mechanik|Erstes Gespräch mit der „selbst programmierten Sprachassistentin, die mich dann eines Tages ersetzen soll“: „Bitte nenne mir die Zuschauerzahl.“
 29e_0NeISOI|2018-03-01|4:36|Mechanik|Name der Stimme: „Die heißt inzwischen Frau Cassandra.“
-29e_0NeISOI|2018-03-01|9:40|Mechanik|Flederball mit fünf Punkten Vorsprung für den Gegner; Ballon „dient zusätzlicher Irritation“.
-29e_0NeISOI|2018-03-01|11:59|Mechanik|Frisbee-Wette: 100 Euro, wenn Adam von der gelben Linie in den Eimer trifft (er will nur 1,50 Euro), je zehn Versuche – Treffer („Tor, Tor, Tor“).
+29e_0NeISOI|2018-03-01|9:40|Mechanik|Fletball mit fünf Punkten Vorsprung für den Gegner; Ballon „dient zusätzlicher Irritation“.
+29e_0NeISOI|2018-03-01|11:59|Mechanik|Frisbee-Wette mit dem Guide: 100 Euro, wenn er von der gelben Linie in den Eimer trifft, Adam will für seinen Treffer nur 1,50 Euro; je zehn Versuche. „Tor, Tor, Tor.“
 29e_0NeISOI|2018-03-01|12:36|Mechanik|Ball so in den Mülleimer werfen, dass er obendrauf liegen bleibt – Preis 100 südafrikanische Rand.
 PWikA-k9R48|2018-03-08|2:45|Mechanik|Über Adams Lautsprecher können Zuschauer Botschaften vorlesen lassen; „auch englische Stimmen stehen zur Verfügung“.
 PWikA-k9R48|2018-03-08|11:25|Mechanik|Chat (Patrick): „Holt euch bitte die Oyster Card.“

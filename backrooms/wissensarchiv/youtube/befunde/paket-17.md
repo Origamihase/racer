@@ -136,7 +136,7 @@ Kurzinhalt: Vollständiger knapp vierstündiger Donnerstagsstream aus Ludwigsbur
 
 ## Malente | 1.3.18 | komplette Aufzeichnung (lwxJ23KDycI, Stream 2018-03-01, hochgeladen 2018-03-27, video)
 https://youtu.be/lwxJ23KDycI
-Kurzinhalt: Kompletter Donnerstagsstream vom 1.3.2018 aus Bad Malente-Gremsmühlen (Ostholstein) bei Minusgraden: Rundgang ab Bahnhof über Kurpark und 22 Bahnübergänge, Großeinkauf im Sky-Supermarkt, Fußmarsch zur Sporthalle und dort Spiele (Flederball/„Fred-Ball“, Frisbee, Luftballon). Premiere der Sprachausgabe „Fräulein Kassandra“, Ergebnis der Abstimmung: nächste Woche London.
+Kurzinhalt: Kompletter Donnerstagsstream vom 1.3.2018 aus Bad Malente-Gremsmühlen (Ostholstein) bei Minusgraden: Rundgang ab Bahnhof über Kurpark und zwei Bahnübergänge, Großeinkauf im Sky-Supermarkt, Fußmarsch zur Sporthalle und dort Spiele (Fletball, Frisbee, Luftballon). Premiere der Sprachausgabe „Fräulein Kassandra“, Ergebnis der Abstimmung: nächste Woche London.
 - [Gag] 0:26 – Begrüßung „Hey Partypeople, Minusgrade“: Vor ein paar Wochen war Adam noch in Kapstadt, „irgendwann hat uns das Konzept eingeholt“; „damit ich einen Dicken markiere, hab ich jetzt meine Mütze nicht an – und das ist ein elender Fehler“.
 - [Ort] 1:00 – Bad Malente-Gremsmühlen, Start direkt am Bahnhof nach Anreise mit der Regionalbahn („die kleine Lümmelbahn“).
 - [Person] 1:15 – Kameramann Chris, stundenlang mit der Bahn aus Hamburg angereist (viele Umstiege); Dank am Ende (3:31:22).
@@ -146,14 +146,14 @@ Kurzinhalt: Kompletter Donnerstagsstream vom 1.3.2018 aus Bad Malente-Gremsmühl
 - [Mechanik] 4:32 – Mützen-Abstimmung per Twitter/YouTube: Panda-Mütze gewinnt gegen die schwarze (7:47, „Panda mit 12 Stimmen“, Abstimmung von Malte erstellt).
 - [Gag] 5:00 – Mit Mütze: „Jetzt bin ich ein Brummifahrer.“
 - [Gag] 6:50 – Adams Rucksack sieht aus wie ein offizieller DB-Rucksack: „Mein Tipp für alle: Setzt euch mit diesem Rucksack einfach in die erste Klasse.“
-- [Gag] 8:56 – Kaputtes Boot mit Klebeband geflickt: „So mache ich das auch immer bei Paketen … um mich dann zu wundern, dass sie gar nicht ankommen.“
-- [Gag] 9:27 – Schild „Wasservögel nicht füttern“: Adam an Stockenten, Blässhühner und Möwen: „Das liegt nicht daran, dass ihr hier gefüttert werdet – ihr tickt einfach wie die Karnickel.“
+- [Gag] 8:56 – Bei den Ausflugsbooten hat eine Scheibe einen Schlag abbekommen und ist mit einem einzigen durchsichtigen Klebestreifen geflickt: „Bei Vandalismus an Scheiben einfach immer transparentes Klebeband.“ … „So mache ich das bei Paketen auch immer, um mich dann zu wundern, dass sie gar nicht ankommen.“
+- [Gag] 9:27 – Schild „Wasservögel nicht füttern“, weil sich Stockenten, Blässrallen und Möwen sonst zu stark vermehren. Adam an die Vögel: „Habt ihr euch mal gefragt, woran das liegt? Das liegt nicht daran, dass ihr euch hier fühlt wie im Schlaraffenland.“ Der Rest ist derb.
 - [Gag] 10:31 – Chat (Heiko): „Die Stockente ist ein Nachbarort von Malente.“
 - [Fakt] 11:33 – Kälterekord-Erinnerung: Damals in Coburg minus 12 Grad.
 - [Gag] 11:57 – Pulverschnee: „wie Weihnachtsschnee – drei Monate zu spät, Leute“.
 - [Fakt] 12:24 – Stream-Delay rund 10 Sekunden.
 - [Ort] 14:12 – Wassermühle, deren Rad sich nicht dreht.
-- [Ort] 16:42 – Highlight des Abends laut Adam: „Ihr kennt das, wenn euer Ort einen Bahnübergang hat – der hier hat 22!“; „das ist wirklich das Highlight des Abends, … weil sonst einfach nichts offen hat“ (20:11).
+- [Ort] 16:42 – Highlight des Abends laut Adam: „Ihr kennt das, wenn euer Ort einen Bahnübergang hat. Der hier hat zwei.“ Einer liegt an der Hauptstrecke, der andere an der stillgelegten Strecke nach Lütjenburg. „Das ist wirklich eigentlich das Highlight des Abends. Auf das habe ich mich am meisten gefreut. Weil hier sonst einfach nichts offen hat.“ (20:26) (Whisper; die Untertitel machen aus „zwei. Zwei Bahnübergänge“ die Zahl 22)
 - [Fakt] 17:23 – Adam ist unrasiert: Rasierer in Krakau vergessen, „da liegen schon drei Rasierer rum“ und er hat keine Lust, noch einen zu kaufen.
 - [Ort] 20:43 – Kurpark schon um 17:30 geschlossen: „Wie kann ein Park geschlossen haben?“ – jemand kommt extra und schließt ihn ab, „der Parkranger“.
 - [Fakt] 21:22 – Bahnstrecke am Ort: 17 km, derzeit Museumsverkehr; später Infos zu stillgelegten Strecken in Ostholstein (1:38:52).
@@ -164,60 +164,60 @@ Kurzinhalt: Kompletter Donnerstagsstream vom 1.3.2018 aus Bad Malente-Gremsmühl
 - [Gag] 28:01 – „Normalerweise kommen die Restaurants zu uns und bieten uns 250 Euro“ (Ironie, weil alles zu hat).
 - [Ort] 29:02 – Wegweiser zum Labyrinth (von der Kirche angelegt).
 - [Mechanik] 30:42 – Adam hat sich eine Sprach-App programmiert: „Okay Google, wie viele Zuschauer sind wir gerade?“ – Antwort erst „Ich habe dich leider nicht verstanden“, dann „Bitte nenne mir die Zuschauerzahl“; „das ist mein Assistent, wir müssen uns ein bisschen warmspielen“.
-- [Gag] 32:46 – Unrasiert: Er sehe aus wie 16 Jahre alt. „Eigentlich bin ich zwölf. Das glaubt mir doch keiner.“
+- [Gag] 32:46 – Unrasiert und mit Panda-Mütze: „Ich sehe zehn Jahre älter aus, als ich eigentlich bin.“ – „Er ist zwölf.“ – „Zwölf, das glaubt mir doch keiner.“
 - [Fakt] 33:29 – Döner in Malente 3,50 Euro; Sultan Döner Imbiss (38:04).
 - [Ort] 35:05 – Modellbahnladen „Landebahn“ o. Ä. – Adam hat viermal angerufen, schon zu.
 - [Ort] 38:28 – Rathaus mit leuchtenden Buchstaben – „ganz rechts sogar ein WLAN-Router, damit wir hier weiter in Full HD“ streamen.
 - [Mechanik] 39:04 – GPS-Position live auf der Homepage, damit Zuschauer vorbeikommen können.
 - [Mechanik] 40:06 – Premiere: Über ein Formular auf der Homepage können Zuschauer Nachrichten schicken, die eine Computerstimme vorliest. Name: „Die heißt inzwischen Frau Kassandra“ (40:39) – später „Fräulein Kassandra“. Erste Testnachricht ist derb [kein Gag].
-- [Mechanik] 45:32 – Erste vorgelesene Spende („vielen Dank Roland, Kassandra für die Nennung“). Adam hat „monatelang Stimmen verglichen“; die Sprachausgabe war bis 17:45 Uhr noch in Entwicklung (47:56).
+- [Mechanik] 45:32 – Die erste Spende, die Kassandra ansagt: „Neue Ortsspende. Wawambo spendete 10 Euro für London, Camden Town.“ Adam hat „monatelang Stimmen verglichen“ (46:46); die Sprachausgabe war bis 17:45 Uhr noch in Entwicklung (47:56).
 - [Mechanik] 45:44 – Spendenziel: Bei einem Minimum von 500 Euro geht es nächste Woche nach London.
 - [Fakt] 42:03 – Domain-Geschichte: Die Supermarktkette Sky hatte die Domain, dann kaufte der Pay-TV-Sender Sky sie für teures Geld.
 - [Fakt] 44:17 – Adam hat sich für Recherche in der Facebook-Gruppe „Malente News“ angemeldet – nach drei Tagen noch nicht freigeschaltet.
 - [Gag] 46:46 – „Fräulein Kassandra kann nicht so häufig arbeiten“ – nächste Woche kommt eine andere Stimme.
-- [Fakt] 48:45 – Handschuhe mit Eiskratzer für 1,99 Euro gekauft.
+- [Fakt] 48:45 – Im Sky-Markt gibt es nur Handschuhe mit Eiskratzer für 1,99 Euro. Adam kauft am Ende keine: „Handschuhe haben wir nicht gefunden, gibt’s halt hier nicht.“ (1:20:42)
 - [Fakt] 51:21 – „Ich glaube, meine Finger sind abgestorben.“ Fräulein Kassandra ist offline, weil Telekom komplett tot ist (51:45).
 - [Gag] 53:17 – Einkaufsliste: Block für den Punktestand, Hosenträger für die Rolle „Adam, der Vollerwerbslandwirt“.
-- [Fakt] 55:32 – Die Zusammenfassungen der Folgen schneidet laut Adam Jana (die Untertitel hören erst „jana“, dann „diana“).
+- [Fakt] 55:32 – Die Zusammenfassungen der Folgen schneidet Jana: „Jana, die immer die ganzen Folgen, die Zusammenfassung schneidet.“
 - [Gag] 55:58 – Proteinriegel: „Ich bin ja so ein kleiner Bodybuilder.“
 - [Fakt] 58:15 – Quittung fürs „Finanzamt Frankfurt“; Gag mit Tampons auf der Rechnung (1:24:03).
 - [Fakt] 59:04 – Erinnerung: Granini-Flaschen gab es früher am Frankfurter Hauptbahnhof für 99 Cent.
 - [Fakt] 1:01:56 – In Adams Unterkunft (Hütte/Pension) gibt es weder Duschgel noch Shampoo; er liest Duschgel-Werbetexte vor („24 Stunden frisch“, „Die Stadt gehört dir“).
 - [Mechanik] 1:04:14 – Zuschauer bieten Geld für Aufgaben: 20 Euro, wenn Adam Einwegrasierer kauft und sich rasiert; 21 Euro, wenn er sich dabei verletzt (2:06:52).
 - [Gag] 1:12:59 – Gefälschtes Überraschungsei („das ist eine Fälschung, Leute“) und Mädchen-Überraschungsei: „Ich dachte, Kinder wäre geschlechtsneutral“ – Test zeigt dieselbe Schokolade (2:07:41).
-- [Gag] 1:14:04 – Gurke in Folie: „Warum Gurken eingepackt werden müssen – die haben doch einen natürlichen Schutz.“ Später: es war doch keine Bio-Gurke (3:23:26).
+- [Gag] 1:14:04 – Gurke in Folie: „Ich frage mich sowieso, warum Gurken eingepackt werden müssen. Die haben doch eine natürliche Schutzschale.“ Es ist die teure Bio-Gurke, was Adam erst am Ende merkt (3:23:27).
 - [Mechanik] 1:20:19 – Gewinnspiel „BahnCard 100“ im Supermarkt entdeckt.
 - [Ort] 1:27:40 – Taxi nur auf Vorbestellung, es gibt nur ein einziges Taxiunternehmen – „warum macht er nicht noch einen zweiten Taxi-Dings auf?“
 - [Gag] 1:29:16 – 1,3 km zu Fuß zur Sporthalle: „Das wird jetzt die schlimmste Strecke in der Geschichte von SkylineTV live.“
 - [Gag] 1:31:30 – Adam zum Navi: „Kassandra ist die einzige für mich, du sagst uns nur den Weg.“
 - [Mechanik] 1:37:02 – Abstimmung bis 21 Uhr; Meister Proper 50 Euro für London.
 - [Mechanik] 1:37:57 – Regel: Erreicht der Siegerort sein Minimum nicht, gewinnt der Zweite; sind beide Orte im Ausland und verfehlen das Minimum, gewinnt der Dritte (1:42:05).
-- [Gag] 1:38:43 – „Warum ich mich mit einer Maschine unterhalte, wenn ich Geld dabei habe?“
-- [Fakt] 1:41:15 – Chatfrage London mit Zug durch den Eurotunnel inkl. Making-of; Adam nimmt „das Wirtschaftlichste“; nach Kapstadt ist er „richtig geflogen“. Er fährt oft Zug von Stettin nach Krakau.
+- [Gag] 1:38:43 – Der Chat fragt, „warum ich mich mit einer Maschine unterhalte, wenn ich einen Guide dabei habe“. Adam zum Guide: „Naja, weil du hast die Spenden nicht offen.“ … „Du bist für andere Sachen gut.“
+- [Fakt] 1:41:15 – Chatfrage: London mit dem Zug durch den Eurotunnel, inklusive Making-of? Adam nimmt „immer das Wirtschaftlichste“; nach Kapstadt ist er geflogen und konnte dabei viel zeigen. Dem Guide hat ein Bonus-Livestream aus dem Zug in Polen gefallen.
 - [Fakt] 1:42:50 – Es gab schon Streams mit mehr Live-Zuschauern als der Ort Einwohner hat (fast auch bei Malente).
 - [Gag] 1:44:19 – Sperrmüll mit BVB-Stickern: „Sperrmüll hat keine Persönlichkeitsrechte.“ Tradition „auf Sachen draufspringen“ fällt aus, weil es Plastikmüll ist.
 - [Mechanik] 1:46:06 – Fräulein Kassandra liest Nachrichten von der Homepage vor; Mindestspende 2 Euro als „Schutzgebühr“.
-- [Gag] 1:48:24 – Chat fragt, ob Kassandra eine Art Alexa ist: „im Prinzip auf demselben Niveau“.
-- [Gag] 1:47:44 – „Es ist übrigens Vollmond, sagt der Chef“ – Kassandra soll angeblich 10.000 Parameter wie den Vollmond einbeziehen (1:49:02).
+- [Gag] 1:48:24 – Der Chat fragt, ob Kassandra eine Art Alexa ist: „Ja, ist im Prinzip auch auf demselben Level, auf demselben Niveau. Nein, sie ist natürlich cooler als Alexa.“
+- [Gag] 1:47:44 – Kassandra: „Es ist übrigens Vollmond, sagt der Chat. Das bedeutet, ich werde heute Abend ein Mann.“ Der Chat fragt, wie die Maschine den Vollmond einbezieht. Adam: „Ja, zählt tausend Parameter.“ (1:49:06)
 - [Fakt] 1:53:26 – Wetter: minus 4 Grad, Wind 25 km/h; in der Sporthalle „sind wir illegal hier“.
 - [Fakt] 1:57:48 – Museumsbahn mit Dampf- und Diesellok von Mai bis September sonntags, Juli/August auch mittwochs und samstags; Verein mit rund 60 Mitgliedern.
 - [Fakt] 2:03:01 – Luftballon hochhalten hat Adam „in meiner Kindheit immer gespielt“.
-- [Mechanik] 2:04:17 – Flederball (Transkript „Fred-Ball“): laut Adam in Buxtehude erfunden, er hat es schon mal live gespielt und „liebäugelt seitdem mit einer großen WM über einen Fluss“ (2:13:52). Punktestand im Block, Spiel bis 21.
-- [Gag] 2:12:22 – „Adam tut unvernünftige Sachen, Part 45“: Turnen mit dem 1000-Euro-Mikrofon und einer Valensina in der Hand.
-- [Mechanik] 2:19:40 – Adam gibt dem Gegner fünf Punkte Vorsprung – „den binden wir in der Zusammenfassung einfach aus“.
+- [Mechanik] 2:04:17 – Fletball: „Das haben wir in Buxtehude damals gekauft und wurde damals als Sportart offiziell eingeführt, normalerweise über Fleth. Deswegen heißt es Fletball.“ Adam „liebäugelt seitdem mit einer großen Fletball-WM“ über einen Fluss (2:13:52). Punktestand im Block, Spiel bis 21. (Die Untertitel hören „Fred-Ball“.)
+- [Gag] 2:12:22 – „Und jetzt kommt: Adam tut unvernünftige Sachen, Part 45. Adam jongliert mit 1000-Euro-Mikrofon und Valensina.“ Er wartet, bis der Chat Nein sagt: „Das Mikrofon ist noch nicht mal richtig abbezahlt.“
+- [Mechanik] 2:19:40 – Adam gibt dem Gegner erst fünf, dann sechs („weil du so groß bist“) und am Ende sieben Punkte Vorsprung. „Und diesen Vorsprung, den blenden wir einfach in der Zusammenfassung aus. Dann sieht das so aus, als wenn er“ sieben zu null führt.
 - [Mechanik] 2:20:41 – Gebote mit Zweck: Spende für einen Ort, bei Sieg Besuch einer Modelleisenbahnanlage von Jens; „Tante“ 30 Euro für Leverkusen mit Julian (2:23:23).
 - [Idee] 2:26:05 – Adam liebäugelt mit einem 24-Stunden-Luftballon-Marathon.
 - [Mechanik] 2:31:40 – Spendenaktionen bitte vorher absprechen; normale Spenden per Streamtip; kurz vor Abstimmungsende gibt es fünf Minuten Zeitverlängerung, wenn noch ein Gebot eingeht.
-- [Fakt] 2:34:52 – Rambo stellt mit 500 Euro (für London) den Rekord der größten Einzelspende auf; Kassandra liest dazu eine derbe Nachricht [kein Gag]. Adam: „Hab ich was programmiert, was mich verarscht? Ist künstliche Intelligenz so groß geworden?“
+- [Fakt] 2:34:52 – Wawambo stellt mit 500 Euro (für London) den Rekord der größten Einzelspende auf; Kassandra liest dazu eine derbe Nachricht [kein Gag]. Adam: „Fräulein Kassandra, du verarschst mich doch jetzt, oder?“ – „Ja, immer, aber diesmal nicht.“ Adam: „Habe ich was programmiert, was mich verarscht? Ist künstliche Intelligenz so groß geworden?“
 - [Fakt] 2:36:45 – 100 Euro entsprechen etwa zwei Mobilfunkverträgen pro Monat.
 - [Mechanik] 2:42:49 – „Zeitverlängerer“ spendet 3 Euro „als Nachtisch für London“.
 - [Fakt] 2:47:01 – Kassandra läuft nur auf Adams Handy mit „uralter Android-Version“, später für normale Nutzer.
 - [Mechanik] 2:47:44 – Ergebnis: „Nächste Woche geht es nach London.“
 - [Fakt] 2:49:12 – Adams Formatbeschreibung für Neue: „Ich bin Adam, von 18 bis 22 Uhr in einer anderen Stadt, immer da, wo ihr mich hinschickt.“
 - [Gag] 2:55:24 – Curling-Kritik: Die Wischer seien eigentlich Putzfrauen – „Curling-Leute haben auch einen an der Waffel“.
-- [Mechanik] 2:59:13 – Wette: 100 Euro, wenn Adam von der gelben Linie mit dem Frisbee in den Eimer trifft (Adam will nur 1,50 Euro); er schafft es, Gewinn wird gedankt (3:01:28).
+- [Mechanik] 2:59:13 – Wette mit dem Guide: „Ich gebe dir 100 Euro, wenn du von der gelben Linie hier die Frisbee in den Eimer triffst. Wenn ich es treffe, möchte ich lediglich 1,50 Euro.“ Jeder hat zehn Versuche. Adam trifft (3:01:08) und bekommt seine 1,50 Euro, laut Zuschauer im neunten Versuch (3:06:22). Der Guide wirft bis zum zehnten (3:03:47).
 - [Gag] 3:04:01 – „Die Queen kommt unangemeldet in den Stream“; Preis: 100 südafrikanische Rand.
-- [Mechanik] 3:08:04 – Alice DSL bietet 10 Euro, wenn Adam sich in den Mülleimer setzt – Adam passt nicht hinein.
+- [Mechanik] 3:08:04 – Ein Zuschauer bietet 10 Euro, wenn Adam sich in den Mülleimer setzt. Adam passt nicht hinein.
 - [Fakt] 3:10:36 – Es gibt morgens einen Zug Kiel–Hamburg und einen zurück.
 - [Gag] 3:19:42 – Werbeparodie: „Mit Weight Watchers habe ich 25 Kilogramm abgenommen …“ (wegen zu enger Hose).
 - [Person] 3:22:44 – Vorankündigung: Nächste Woche ist statt Kassandra „der Typ“ da, „so ein Macho“, der „gar nicht aufhört zu labern“ (neue männliche Stimme).
@@ -225,7 +225,7 @@ Kurzinhalt: Kompletter Donnerstagsstream vom 1.3.2018 aus Bad Malente-Gremsmühl
 - [Person] 3:31:22 – Dank an Kamera-Chris (aus Hamburg angereist), Mods Malte und Eisdragon und CF (Sprachstudio, Technik).
 - [Fakt] 3:32:10 – Adam prüft, ob er mit dem Zug nach London fahren kann.
 - [Idee] Durchsage-Stimme „Fräulein Kassandra“ mit eigenem Charakter (eifersüchtig auf andere Stimmen, „Ich mach Schluss!“) und Navi-Konkurrenz: „Kassandra ist die einzige für mich.“
-- [Idee] Weltobjekt „Ort mit 22 Bahnübergängen“ als Hindernis-Level; Kurpark mit „Parkranger“, der schon um 17:30 zusperrt.
+- [Idee] Weltobjekt: ein Ort, der mit zwei Bahnübergängen als Highlight des Abends wirbt; Kurpark mit „Parkranger“, der schon um 17:30 zusperrt.
 - [Idee] Chatzeile „Adam tut unvernünftige Sachen, Part 45“ und Mützen-Abstimmung (Panda-Mütze) als Skin-Voting.
 - [Idee] Spielmechanik Spendenregel: Verfehlt der Sieger das Minimum, rückt der Zweite nach; Zeitverlängerung um fünf Minuten bei Last-Minute-Gebot.
 
@@ -282,8 +282,8 @@ https://youtu.be/29e_0NeISOI
 Kurzinhalt: 15-minütige Zusammenfassung des Malente-Streams (siehe komplette Aufzeichnung lwxJ23KDycI): Kälte, Panda-Mütze, Wasservögel-Schild, Bahnübergänge, Premiere von Fräulein Kassandra, Sky-Einkauf, Sporthalle mit Spielen, 500-Euro-Spende für London.
 - [Person] 0:13 – Begleiter ist ein langjähriger treuer Zuschauer, „zwei Meter zwei“ groß.
 - [Mechanik] 0:30 – Mützen-Abstimmung: „die Zuschauer verlangen im Live-Chat, dass Adam die Panda-Mütze trägt“.
-- [Gag] 1:09 – Wasservögel-Schild: „Ihr tickt einfach wie die Karnickel.“
-- [Ort] 1:49 – „Ihr kennt das, wenn euer Ort einen Bahnübergang hat …“; Museumsbahnstrecke 17 km.
+- [Gag] 1:09 – Wasservögel-Schild: „Das liegt nicht daran, dass ihr euch hier fühlt wie im Schlaraffenland.“ Der Rest ist derb.
+- [Ort] 1:49 – „Ihr kennt das, wenn euer Ort einen Bahnübergang hat. Der hier hat zwei.“; Museumsbahnstrecke 17 km.
 - [Mechanik] 2:22 – Full-HD-Hymne „Wir sind in Bad Malente-Gremsmühlen …“.
 - [Gag] 3:05 – „Normalerweise kommen die Restaurants zu uns und bieten uns 250 Euro, damit wir zu ihnen gehen.“
 - [Mechanik] 3:21 – Erstes Gespräch mit der „selbst programmierten Sprachassistentin, die mich dann eines Tages ersetzen soll“: „Bitte nenne mir die Zuschauerzahl.“
@@ -293,11 +293,11 @@ Kurzinhalt: 15-minütige Zusammenfassung des Malente-Streams (siehe komplette Au
 - [Gag] 7:37 – Sperrmüll; Plakat „Gute Idee: Strom“ – „eine gute Idee, auch mal Strom zu haben“.
 - [Fakt] 8:26 – Luftballon hochhalten „habe ich früher in meiner Kindheit immer gespielt“.
 - [Gag] 8:41 – Fake-Überraschungsei enthält Spülmaschinentabs-artigen Inhalt; Mädchen-Ü-Ei mit „Power Girls“-Figur und Gewinncode.
-- [Mechanik] 9:40 – Flederball mit fünf Punkten Vorsprung für den Gegner; Ballon „dient zusätzlicher Irritation“.
+- [Mechanik] 9:40 – Fletball mit fünf Punkten Vorsprung für den Gegner; Ballon „dient zusätzlicher Irritation“.
 - [Fakt] 10:20 – Rekord-Einzelspende: 500 Euro von Zuschauer Tim „Wawambo“ (Transkript „Tim Wu Hongbo“) ermöglichen den Stream in London, wo er eine Woche später der Guide ist.
 - [Gag] 10:54 – Weil Adam Tim nicht vor Ort umarmen kann, „stellt er sich den Ball als Tim vor“.
 - [Gag] 11:42 – Chat: „Warum steht im dunklen Bereich der Halle ein kleines Mädchen im weißen Kleid?“
-- [Mechanik] 11:59 – Frisbee-Wette: 100 Euro, wenn Adam von der gelben Linie in den Eimer trifft (er will nur 1,50 Euro), je zehn Versuche – Treffer („Tor, Tor, Tor“).
+- [Mechanik] 11:59 – Frisbee-Wette mit dem Guide: 100 Euro, wenn er von der gelben Linie in den Eimer trifft, Adam will für seinen Treffer nur 1,50 Euro; je zehn Versuche. „Tor, Tor, Tor.“
 - [Mechanik] 12:36 – Ball so in den Mülleimer werfen, dass er obendrauf liegen bleibt – Preis 100 südafrikanische Rand.
 - [Gag] 14:19 – Kassandras Abschied: „Adam, jetzt reicht's, ich mach Schluss … dann geh ich halt zu einem der 1000 Patricks.“
 - [Gag] 15:00 – Outro: „SkylineTV live jeden Donnerstagabend woanders – abonniere, um ihn wieder frieren und schwitzen zu sehen.“

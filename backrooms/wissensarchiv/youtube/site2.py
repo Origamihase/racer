@@ -91,6 +91,12 @@ parse_md(sorted(glob.glob(A+'/twitch/befunde/paket-*.md')),'twitch',lambda t,n:'
 parse_md(sorted(glob.glob(A+'/brunnentv/befunde*.md')),'brunnentv',lambda t,n:'b:%d'%n,lambda t:'',tdate)
 # leere Quellen (z. B. Spam-Überschriften ohne Einträge) entfernen
 used={e[1] for e in E}; V={k:v for k,v in V.items() if k in used or v[2] in ('video','live','short')}
+# Verweise der Clips auf fremd hochgeladene Videos: die stehen unter ihrem eigenen Schlüssel (t:187), nicht unter der Video-ID
+fremd={m[1]:k for k,v in V.items() if (m:=re.search(r'youtu\.be/([\w-]{11})',v[4]))}
+quer=[(k,v) for k,v in V.items() if len(v)>8]
+for k,v in quer: v[8][0]=v[8][0] if v[8][0] in V else fremd.get(v[8][0],v[8][0])
+leer=[(k,v[8][0]) for k,v in quer if v[8][0] not in V]
+print(len(quer),'Querverweise der Clips,',len(leer),'ohne Ziel',leer)
 json.dump({'stand':time.strftime('%d.%m.%Y'),'tags':tags,'v':V,'e':E},open(OUT,'w'),ensure_ascii=False,separators=(',',':'))
 from collections import Counter
 print(len(E),'Einträge',Counter(V[e[1]][2] for e in E if e[1] in V),os.path.getsize(OUT))
