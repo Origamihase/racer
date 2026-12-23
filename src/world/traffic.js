@@ -340,7 +340,7 @@ function neuerWagen(v, kind, truck, lane, s, speed, v0, f, behavior, careless, b
     speed, v0, vZiel: v0, acc: 0, accNeu: 0, len: v.length, w: v.width,
     change: null, decideIn: rand(0.5, 2.5), ruhe: 0, launeAb: 0, megafonBis: 0, pflicht: null, will: null, closed: false, steht: 0, zurueck: 0, vz: 0, platzFuer: null, rueckWunsch: 0,
     f, T: f.T, vor: null, warte: 0, frei: 0, laesst: 0, sturBis: 0,
-    brake: false, brakeT: 0, kurve: false, blink: 0, blinkAb: 0, warn: 0, ende: false, draengt: false,
+    brake: false, brakeT: 0, kurve: false, blink: 0, zeigte: 0, zeigteAb: 0, warn: 0, ende: false, draengt: false,
     passed: false, behavior, sirens: behavior === 'polizei', careless, born,
   };
 }
@@ -2242,7 +2242,7 @@ export class Traffic {
         // tools/verkehrski-test.mjs. Vor Baustelle und Autobahnende, wo eingeordnet wird, fahren alle schon ähnlich
         // schnell; dort fiel es nicht auf.)
         if (knapp) c.change.delay = 0.3;
-        else if (!c.careless) c.change.delay = c.blink === 1 ? clamp(1 - (this.t - c.blinkAb), 0.3, 1) : rand(0.9, 1.3);
+        else if (!c.careless) c.change.delay = c.zeigte === 1 ? clamp(1 - (this.t - c.zeigteAb), 0.3, 1) : rand(0.9, 1.3);
         c.change.fest = knapp;
       }
     }
@@ -2287,23 +2287,26 @@ export class Traffic {
    * Blinker eines Wagens in diesem Bild: beim Spurwechsel in dessen Richtung (wer zurückzieht, nimmt ihn heraus), beim
    * Einordnen rechts, beim Warten auf eine Lücke dorthin, der Drängler links, am Stauende, am Begleitfahrzeug und bei
    * dem, der zurücksetzen will und nicht kann (rueckWunsch), beide.
-   * Beim Letzten im Stau geht das Warnen vor (c.ende): Wohin er möchte, zeigt er erst, wenn er wirklich hinauszieht.
-   * Wer ihn hineinlässt, sieht seinen Wunsch auch so (will, pflicht: laengs).
+   * Beim Letzten im Stau geht das Warnen vor (c.ende): Wohin er möchte, zeigt er erst, wenn er wirklich hinauszieht;
+   * wohin er muss (pflicht), sobald er rollt. Wer ihn hineinlässt, sieht seinen Wunsch auch so (laengs), und er selbst
+   * ordnet sich ein, als hätte er ihn gezeigt (zeigte, seit zeigteAb): Das Warnen ändert am Fahren nichts.
    */
   blinker(c) {
     const ch = c.change;
     let b = 0;
     if (c.behavior === 'begleit') b = 2;
-    else if (ch && !ch.rueck) b = ch.to < ch.from ? -1 : 1;
-    else if (c.ende) b = 2;
-    else if (ch) b = 0;
+    else if (ch) b = ch.rueck ? 0 : ch.to < ch.from ? -1 : 1;
     else if (c.pflicht !== null) b = 1;
     else if (c.will !== null) b = c.will < c.lane ? -1 : 1;
     else if (c.draengt) b = -1;
     else if (this.t < c.warn || c.rueckWunsch > 0) b = 2;
+    if (b !== c.zeigte) {
+      c.zeigte = b;
+      c.zeigteAb = this.t;
+    }
+    if (c.ende && (ch ? ch.rueck : c.pflicht === null || c.speed < STAND_V)) b = 2;
     if (b === c.blink) return;
     c.blink = b;
-    c.blinkAb = this.t;
     c.v.setBlink(b);
   }
 
