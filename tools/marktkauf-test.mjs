@@ -129,29 +129,22 @@ function umriss(s, x, gier = 0) {
   const [c, d] = [Math.cos(gier), Math.sin(gier)];
   return pts.map(([q, u]) => [x + q * c + u * d, s + u * c - q * d]);
 }
-/** Kleinster Abstand (m) des Wagens zu den parkenden Autos ([x0, x1, s0, s1]), 0: Er berührt eines, Infinity: keines ist nah. */
+/** Kleinster Abstand (m) des Wagens zu den parkenden Autos ([x0, x1, s0, s1]), 0: Er berührt eines. */
 function abstand(autos, s, x, gier = 0) {
   let d = Infinity;
-  const nah = autos.filter(([, , s0, s1]) => s0 < s + 5 && s1 > s - 5);
-  if (nah.length) for (const [px, ps] of umriss(s, x, gier)) for (const [x0, x1, s0, s1] of nah) d = Math.min(d, Math.hypot(Math.max(x0 - px, 0, px - x1), Math.max(s0 - ps, 0, ps - s1)));
+  for (const [px, ps] of umriss(s, x, gier)) for (const [x0, x1, s0, s1] of autos) d = Math.min(d, Math.hypot(Math.max(x0 - px, 0, px - x1), Math.max(s0 - ps, 0, ps - s1)));
   return d;
 }
 /** Die am Bordstein rechts parkenden Autos des Orts, in Metern der Fahrt. */
 const parkend = (sec, plan) => plan.items.filter((it) => city.info(it.name).kind === 'car' && it.x > STREET.curbR).map((it) => aabb(it.fp)).map(([x0, x1, z0, z1]) => [x0, x1, sec.s0 - z1, sec.s0 - z0]);
-/**
- * Ein Mensch am Steuer: von s aus nach x = nach und bei ziel anhalten, mit den Grenzen der Straße (plan.js limitsFor).
- * wisch: Statt zu lenken, wischt er auf dem Handy, [[m ab dem Anfang der Lücke, Richtung, dazu kurz gelenkt], …], und
- * hält bis zum Bremsen sein Tempo. weg: wo der Wagen dabei war, alle 0,3 m [m ab dem Anfang der Lücke, x, Gier].
- */
-function fahre(sec, b, { s, x, v, ziel, nach, autos, wisch = null }) {
+/** Ein Mensch am Steuer: von s aus nach x = nach und bei ziel anhalten, mit den Grenzen der Straße (plan.js limitsFor). */
+function fahre(sec, b, { s, x, v, ziel, nach, autos }) {
   const p = new Player();
   Object.assign(p, { s, x, speed: v });
   let nah = Infinity;
-  const weg = [];
-  const wische = wisch ? [...wisch] : [];
   const trip = { s, x, section: sec, cur: { sections: [sec] }, profile: () => ({ ...PROFILES.stadt, kind: 'stadt', sec, closing: 0 }) };
   const lim = {};
-  const ctl = { steer: 0, throttle: 0, brake: 0, lane: 0, horn: false, wiper: false, megafon: false };
+  const ctl = { steer: 0, throttle: 0, brake: 0, horn: false, wiper: false, megafon: false };
   let schrammen = 0;
   for (let t = 0; t < 40; t += 1 / 60) {
     trip.s = p.s;
@@ -160,21 +153,16 @@ function fahre(sec, b, { s, x, v, ziel, nach, autos, wisch = null }) {
     const rest = ziel - p.s;
     // (hinein lenkt er erst kurz vor der Bucht, hinaus gleich)
     const lenkt = nach < b.s0 && (nach > x ? p.s > b.s0 - 4 : true);
-    const jetzt = wische.length && p.s >= b.s0 + wische[0][0] ? wische.shift() : [];
-    ctl.lane = jetzt[1] ?? 0;
-    if (wisch) ctl.steer = jetzt[2] ?? 0;
-    else ctl.steer = lenkt && p.speed > 0.3 ? Math.max(-1, Math.min(1, (nach - p.x - p.vx * 0.45) * 0.7)) : 0;
+    ctl.steer = lenkt && p.speed > 0.3 ? Math.max(-1, Math.min(1, (nach - p.x - p.vx * 0.45) * 0.7)) : 0;
     const bremst = p.speed ** 2 / 2 / 5 >= rest;
     ctl.brake = bremst ? 0.75 : 0;
-    ctl.throttle = !bremst && p.speed < (wisch ? v : rest > 40 ? 12 : 4.5) ? 0.5 : 0;
+    ctl.throttle = !bremst && p.speed < (rest > 40 ? 12 : 4.5) ? 0.5 : 0;
     p.update(1 / 60, ctl, { wet: 0, kappa: 0, grade: 0, reverse: false });
     schrammen += p.events.filter((e) => e.type === 'rail').length;
     nah = Math.min(nah, abstand(autos, p.s, p.x, p.yaw));
-    const m = p.s - b.s0;
-    if (!weg.length || m > weg[weg.length - 1][0] + 0.3) weg.push([m, p.x, p.yaw]);
     if (bremst && p.speed < 0.1) break;
   }
-  return { s: p.s, x: p.x, schrammen, nah, weg };
+  return { s: p.s, x: p.x, schrammen, nah };
 }
 /** Steht der Wagen bei s und x und fährt so weit zurück, wie er kann: { s, x, nah (Abstand zu den Autos), seit (seitlich verschoben) }. */
 function zurueck(sec, { s, x, autos }) {
@@ -197,31 +185,6 @@ function zurueck(sec, { s, x, autos }) {
   return { s: p.s, x: p.x, nah, seit: Math.abs(p.x - x), gerollt };
 }
 const orte = Object.keys(MARKT_ORTE);
-// Auf dem Handy genügt ein Wisch nach rechts, auch schon ein Stück vor der Lücke und noch in der Fahrt. Wer nicht wischt,
-// es sich anders überlegt oder zu schnell ist, um in ihr zu halten, bleibt in seiner Spur. (Die Grenzen der Straße sind an
-// jedem Markt dieselben, darum genügt ein Ort. Neben welchen Autos der Wagen dabei steht, prüft unten jeder.)
-const gewischt = [];
-{
-  const sec = abschnitt(places.find((q) => q.key === orte[0]), false);
-  const b = buchtOf(sec);
-  const mit = (kmh, wisch, ziel) => fahre(sec, b, { s: b.s0 - 60, x: 9, v: kmh / 3.6, ziel: b.s0 + ziel, nach: 9, autos: [], wisch });
-  for (const kmh of [8, 15, 30, 45]) {
-    for (const [bei, halt] of [[-16, 9], [-9, 12], [-3, 9], [0, 12], [3, 12]]) {
-      const F = mit(kmh, [[bei, 1]], halt);
-      gewischt.push(...F.weg.filter(([, x]) => x > 9.05));
-      const m = F.s - b.s0;
-      ok(!F.schrammen && F.x >= PARK.x && m > PARK.rand && F.s < b.s1, `mit ${kmh} km/h ${bei} m an der Lücke nach rechts gewischt: Der Wagen steht bei ${m.toFixed(1)} m, x = ${F.x.toFixed(2)}, ${F.schrammen} Schrammen`);
-    }
-    for (const [wie, wisch] of [['ohne Wisch', []], ['hin und zurück gewischt', [[-14, 1], [-7, -1]]], ['gewischt und dann selbst gelenkt', [[-14, 1], [-7, 0, -0.2]]], ['lange davor gewischt', [[-40, 1]]]]) {
-      const F = mit(kmh, wisch, 12);
-      ok(!F.schrammen && F.x < 9.2, `mit ${kmh} km/h ${wie}: Der Wagen steht bei x = ${F.x.toFixed(2)}, ${F.schrammen} Schrammen`);
-    }
-  }
-  for (const bei of [-6, 5]) {
-    const F = mit(50, [[bei, 1]], 60);
-    ok(!F.schrammen && F.weg.every(([, x]) => Math.abs(x - 9) < 0.1), `mit 50 km/h ${bei} m an der Lücke gewischt und vorbeigefahren: Der Wagen kam bis x = ${Math.max(...F.weg.map(([, x]) => x)).toFixed(2)}, ${F.schrammen} Schrammen`);
-  }
-}
 const plaene = new Map();
 const enge = { hinein: Infinity, hinaus: Infinity }; // so nah kommt er den parkenden Autos dabei höchstens
 for (const key of orte) {
@@ -274,9 +237,6 @@ for (const key of orte) {
       ok(F.nah > 0.2, `${wo}, ${woher}: ${F.nah.toFixed(2)} m neben einem parkenden Auto`);
       enge.hinein = Math.min(enge.hinein, F.nah);
     }
-    const wischNah = Math.min(...gewischt.map(([m, x, gier]) => abstand(autos, b.s0 + m, x, gier)));
-    ok(wischNah > 0.2, `${wo}, mit einem Wisch: ${wischNah.toFixed(2)} m neben einem parkenden Auto`);
-    enge.hinein = Math.min(enge.hinein, wischNah);
     const R = fahre(sec, b, { s: mitte, x: BUCHT.x, v: 0, ziel: b.s1 + 30, nach: 9, autos });
     ok(!R.schrammen && Math.abs(R.x - 9) < 0.6 && R.nah > 0.2, `${wo}, aus der Lücke hinaus: bei x = ${R.x.toFixed(2)}, ${R.schrammen} Schrammen, ${R.nah.toFixed(2)} m neben einem parkenden Auto`);
     enge.hinaus = Math.min(enge.hinaus, R.nah);

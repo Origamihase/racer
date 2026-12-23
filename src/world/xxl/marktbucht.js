@@ -49,9 +49,9 @@ export function buchtGrenzen(b, s, x, out) {
   // hinein schrammt niemand; wer am Ende noch nach rechts lenkt, trifft dort den Bordstein wie überall
   const hinein = s < b.s1 - BUCHT.raus - BUCHT.halb;
   if (hinein) out.slackR = 9;
-  // Die Spur in die Lücke beginnt, wo sein Heck am Auto davor vorbei ist: Von dort führen Wisch, Tipp und
-  // Spurhalteassistent hinein (player.js setLimits), und wer schon neben seiner Spur steht, wird nicht wieder hinausgezogen
-  if (hinein && s > b.s0 + BUCHT.halb) out.extraLane = BUCHT.x;
+  if (platz > BUCHT.tief - 0.01) out.extraLane = BUCHT.x;
+  // Steht er am Anfang der Lücke schon neben der Spur, bleibt er dort: Der Spurhalteassistent zöge ihn sonst wieder hinaus
+  else if (hinein && drin > 0.6) out.extraLane = Math.min(x, out.right - LUFT);
   // Rückwärts hält er vor dem Auto hinter ihm (dort läuft der Bordstein schräg und schöbe ihn seitlich aus der Lücke)
   if (drin > LUFT) out.back = Math.max(out.back, b.s0 + BUCHT.halb + Math.min(1, (drin + LUFT) / BUCHT.tief) * BUCHT.rein);
 }
