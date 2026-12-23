@@ -28,6 +28,7 @@ import { readFileSync } from 'node:fs';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { PLAUDER_RUHE } from '../src/game/parts/stream.js';
 import { STAMM_CFG, Stammgaeste } from '../src/game/stamm.js';
+import { TAKT } from '../src/game/navi.js';
 import { CHAT, STAMM_LINES } from '../src/data.js';
 import { FANCLUB } from '../src/game/spezialfolgen.js';
 import { FLEETBALL, GLUECKSRAD } from '../src/data-memes.js';
@@ -328,12 +329,18 @@ const ok = (cond, msg) => {
   const bilanz = [];
   for (const [special, satz] of Object.entries(STAUNT)) {
     for (const gewinnt of [true, false]) {
-      const S = makeStream({ seed: 4, endless: true, driver: DRIVERS.mittel });
-      const g = S.game;
+      // (es gibt ein anderes Ziel, das der andere Bieter hält, kein Rennen läuft, und bis zum Zuschlag nach dem Ziel-Takt
+      // sind es noch anderthalb Minuten: Das Duell und das Gebot danach dauern bis zu einer. Meist ist es nach einer halben
+      // Minute so weit. Bekam aber gleich ein Fernziel den Zuschlag, erst Stunden später: Dann ein anderer Stream)
+      let S;
+      let g;
+      const frei = () => g.auction.phase === 'offen' && !g.roundNew && !g.tv && !g.duel && !g.siegenGegen && g.bidPlan.kind === 'step' && !!g.navi.target && !g.navi.target.special && !g.navi.crossingLocked && g.taktRest() > TAKT.schluss + 90;
+      for (let seed = 4; seed < 14 && !(g && frei()); seed++) {
+        S = makeStream({ seed, endless: true, driver: DRIVERS.mittel });
+        g = S.game;
+        for (let i = 0; i < 240 && !frei(); i++) S.step(1);
+      }
       const ort = g.navi.targets.find((x) => x.special === special);
-      // (es gibt ein anderes Ziel, das der andere Bieter hält, und kein Rennen läuft)
-      const frei = () => g.auction.phase === 'offen' && !g.roundNew && !g.tv && !g.duel && !g.siegenGegen && g.bidPlan.kind === 'step' && !!g.navi.target && !g.navi.target.special && !g.navi.crossingLocked;
-      for (let i = 0; i < 900 && !frei(); i++) S.step(1);
       const gebote = [];
       const changeNavi = g.changeNavi.bind(g);
       g.changeNavi = (...a) => {

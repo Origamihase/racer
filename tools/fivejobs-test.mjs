@@ -513,6 +513,12 @@ console.log('10. Vorlesen:');
   /** Welcher Satz der Liste ist das: 0 der Kopf, 1 bis 5 die Jobs, 6 die Spende, sonst −1? */
   const welcher = (g, text) => (text === T.kopf ? 0 : text === T.lohn ? 6 : g.jobs.findIndex((j, i) => text.startsWith(`Job ${i + 1}: ${j.sag}`)) + 1 || -1);
 
+  /**
+   * Antwortet der Satz auf etwas, das gerade geschieht? OMI, eine Szene, ein „Alter!“ (auch „Alter. 100,00 € von …“), Mini
+   * Adam selbst (der Sync-Code nach einem Funkloch, ein gekaufter Ruf durchs Megafon), der Boden, der gleich Lava ist.
+   */
+  const antwort = (s) => ['board', 'adam', 'schoennbrun'].includes(s.voice) || s.szene || /\bAlter[!.]|Lava/.test(s.text);
+
   /** Die Liste ist einmal ganz zu hören, der Reihe nach. laenger: so viele Sekunden war dazwischen eine Szene. */
   const pruefe = (E, wo, laenger = 0) => {
     const { g, gesagt, rand, fertigAb } = E;
@@ -533,18 +539,17 @@ console.log('10. Vorlesen:');
     ok(ruf.length === 1 && ruf[0].bis <= L[0].von, `${wo}: Ausruf ${ruf.length}×, bis ${ruf[0]?.bis.toFixed(1)} s, die Liste ab ${L[0].von.toFixed(1)} s`);
     ok(los.length === 1 && los[0].von >= ganz[6].bis, `${wo}: Mini Adams Antwort ${los.length}×`);
     if (ruf.length !== 1 || los.length !== 1) return null;
-    // dazwischen spricht nur, wer auf etwas antwortet: OMI, eine Szene, ein „Alter!“, Mini Adam selbst (der Sync-Code nach einem
-    // Funkloch, ein gekaufter Ruf durchs Megafon), der Boden, der gleich Lava ist – keine Sprachdurchsage vom Stapel und kein
-    // anderer Satz des Studios
+    // dazwischen spricht nur, wer auf etwas antwortet – keine Sprachdurchsage vom Stapel und kein anderer Satz des Studios
     const drin = gesagt.filter((s) => s.von >= ruf[0].von && s.von <= los[0].von);
-    const fremd = drin.filter((s) => !L.includes(s) && s.text !== T.weiter && !['board', 'adam', 'schoennbrun'].includes(s.voice) && !s.szene && !/Alter!|Lava/.test(s.text));
+    const fremd = drin.filter((s) => !L.includes(s) && s.text !== T.weiter && !antwort(s));
     ok(!fremd.length, `${wo}: zwischen den Jobs spricht noch: ${fremd.map((s) => `${s.voice} „${s.text}“`).join(' | ')}`);
     // beide Stimmen des Studios, und jeder Satz steht am Rand, sobald er beginnt
     ok(new Set(ganz.map((s) => s.voice)).size === 2, `${wo}: nur eine Stimme`);
     ok(ganz.every((s) => rand.some((r) => r.text === s.text && Math.abs(r.t - s.von) < 0.06)), `${wo}: ein Job ohne Untertitel`);
-    // es geht zügig: nie länger als zwei Sekunden Stille, nach einer langen Pause mit „Weiter mit den fünf Jobs.“
-    const still = drin.slice(1).map((s, i) => s.von - (drin[i].bis ?? s.von)).filter((d) => d > 2.2);
-    ok(still.length <= (laenger ? 1 : 0) && still.every((d) => d < laenger + 2.2), `${wo}: ${still.map((d) => d.toFixed(1) + ' s').join(', ')} Stille`);
+    // es geht zügig: kaum Stille, nach einer langen Pause mit „Weiter mit den fünf Jobs.“ (in 1.080 Streams nach dem Studio
+    // höchstens 2,2 s, nach jemand anderem 3,1 s, 23.12.2026)
+    const still = drin.slice(1).map((s, i) => ({ d: s.von - (drin[i].bis ?? s.von), davor: drin[i] })).filter((x) => x.d > (studio(x.davor) ? 2.5 : 3.5));
+    ok(still.length <= (laenger ? 1 : 0) && still.every((x) => x.d < laenger + 3.5), `${wo}: ${still.map((x) => `${x.d.toFixed(1)} s Stille nach „${x.davor.text}“`).join(', ')}`);
     for (let i = 1; i < L.length; i++) {
       const weiter = drin.find((s) => s.text === T.weiter && s.von > L[i - 1].von && s.von < L[i].von);
       const pause = (weiter || L[i]).von - L[i - 1].bis;
@@ -561,13 +566,15 @@ console.log('10. Vorlesen:');
   pruefe(stream(7, { vorher: (g) => [1, 4].forEach((i) => (g.jobs[i].wert = () => g.jobs[i].goal)) }), 'zwei schon geschafft');
 
   // etwas kommt dazwischen, mitten im zweiten Job oder in der Pause nach dem dritten: Kaugummiautomat und Laden (sek Sekunden),
-  // ein Funkloch, eine Folge BrunnenTV (sie bricht den Satz ab), eine gekaufte Sprachdurchsage (sie wartet, bis die Liste durch ist)
+  // ein Funkloch, eine Folge BrunnenTV (sie bricht den Satz ab). Und jedes Mal hat gleich nach dem Ausruf jemand eine
+  // Sprachdurchsage gekauft: Sie wartet, bis die Liste durch ist, auch wenn es nach einer Szene lange genug für sie still war
+  // (Rüttel-Probe mit den Verschiebungen 6 und 7, 23.12.2026)
   const stoerung = {
     automat: [25, (g, sek) => szene(g, 'automat', sek)],
     laden: [25, (g, sek) => szene(g, 'charging', sek)],
     funkloch: [3, (g, sek) => (g.funkloch = sek)],
     folge: [25, (g, sek) => (g.speech.episode(true), g.later(sek, () => g.speech.episode(false)))],
-    durchsage: [0, (g) => (g.T.durchsage = 0)],
+    durchsage: [0, () => {}],
   };
   const szene = (g, name, sek) => {
     const proto = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(g), name).get;
@@ -583,10 +590,16 @@ console.log('10. Vorlesen:');
         bis: 170,
         jeBild: (g, gesagt) => {
           const s = gesagt.at(-1);
+          if (!gekauft && gesagt.some((x) => x.text === T.ruf)) {
+            g.T.durchsage = 0;
+            if (g.ds.pending) gekauft = g.t;
+          }
           if (an || !s || !dran(g, s)) return;
           an = true;
           gestoert++;
-          gekauft = g.t;
+          // (weder eine Stimmungsansage noch ein Lob fürs Manöver steht an: Auch ihnen ließe die Durchsage den Vortritt)
+          g.studio.due = sek + 30;
+          Object.defineProperty(g.studio, 'cheer', { get: () => null, set() {} });
           tu(g, sek);
         },
       });
@@ -594,7 +607,7 @@ console.log('10. Vorlesen:');
       pruefe(E, wo, sek);
       if (name !== 'durchsage') continue;
       const los = E.gesagt.find((s) => T.los.includes(s.text));
-      const D = E.gesagt.find((s) => s.von > gekauft && !studio(s) && !['board', 'adam', 'schoennbrun'].includes(s.voice));
+      const D = E.gesagt.find((s) => s.von > gekauft && !studio(s) && !antwort(s));
       ok(los && D && D.von > los.bis && D.von < los.bis + 40, `${wo}: gekauft bei ${gekauft.toFixed(0)} s, Mini Adams Antwort bis ${los?.bis.toFixed(0)} s, die Durchsage bei ${D?.von.toFixed(0)} s`);
     }
   }
