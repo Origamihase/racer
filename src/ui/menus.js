@@ -1348,6 +1348,14 @@ export class Menus {
     // Kartendaten: Quelle, Lizenz und was angepasst wurde (src/map/credits.js); die Hinweise der Höhenquellen stehen
     // im Wortlaut dahinter – aufgeklappt mit einem Knopf, damit die Karte kurz bleibt
     const credits = el('div', 'credits', card);
+    /** Der Wortlaut einer Lizenz hinter einem Knopf (l: name und licenseText). */
+    const wortlaut = (in_, l) => {
+      const lic = button(in_, `▸ Lizenztext von ${l.name}`, 'credits', 'credit-more');
+      lic.setAttribute('aria-expanded', 'false');
+      const text = el('div', 'credit-notices hidden', in_);
+      text.lang = 'en';
+      for (const t of l.licenseText) el('p', '', text, t);
+    };
     el('h3', '', credits, 'Kartendaten');
     for (const q of MAP_SOURCES) {
       const row = el('p', '', credits, q.what + ': ');
@@ -1359,6 +1367,7 @@ export class Menus {
         if (q.licenseUrl) ext(row, q.license, q.licenseUrl);
       }
       if (q.changed) row.append(' · ' + q.changed);
+      if (q.licenseText) wortlaut(credits, q);
     }
     const more = button(credits, '▸ Hinweise der Höhendaten', 'credits', 'credit-more');
     more.setAttribute('aria-expanded', 'false');
@@ -1376,11 +1385,7 @@ export class Menus {
       const row = el('p', '', libs);
       ext(row, l.name, l.url);
       row.append(` (${l.by}), ${l.license}`);
-      const lic = button(libs, `▸ Lizenztext von ${l.name}`, 'credits', 'credit-more');
-      lic.setAttribute('aria-expanded', 'false');
-      const text = el('div', 'credit-notices hidden', libs);
-      text.lang = 'en';
-      for (const t of l.licenseText) el('p', '', text, t);
+      wortlaut(libs, l);
     }
     const mem = el('div', 'tribute', card);
     el('span', 'heart', mem, '🖤');

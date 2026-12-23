@@ -9,6 +9,7 @@ import { PAL } from './kit/palette.js';
 import { VIEW_BEHIND } from './road.js';
 import { ringAt } from '../map/skyline.js';
 import { HANG_GLSL, HANG_KETTE, HANG_R, UMFANG, hangKarte } from './hang.js';
+import { MOND_RICHTUNG, NACHT_FRAG, NACHT_VERT, sternKarte } from './nachthimmel.js';
 import { worldLight } from './light.js';
 import { CLOUD, SHADOW_FADE, setCloudShadows, sunUniforms } from '../curve.js';
 import { setWind } from './wind.js';
@@ -210,10 +211,12 @@ vec4 skyProject(vec4 world) {
 const SKY_VERT = /* glsl */ `
 varying vec3 vDir;
 varying vec3 vAtlas;
+${NACHT_VERT}
 void main() {
   vAtlas = position;
   // Richtung in Weltlage: so darf die Kuppel mit dem ganzen Himmel gedreht werden, Verlauf und Sonne bleiben
   vDir = mat3(modelMatrix) * position;
+  nachtLage();
   vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   gl_Position = p.xyww;
 }`;
@@ -233,6 +236,7 @@ uniform vec3 uRainLow;
 varying vec3 vDir;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 ${SKY_BACK}
+${NACHT_FRAG}
 void main() {
   vec3 d = normalize(vDir);
   float h = d.y;
@@ -247,20 +251,8 @@ void main() {
   float gold = uTimeSky.y * (1.0 - uOvercast);
   float clear = (1.0 - uOvercast) * (1.0 - night);
   col = mix(col, mix(vec3(1.7, 0.41, 0.12), vec3(0.13, 0.17, 0.52), smoothstep(0.0, 0.4, t)), gold * 0.89);
-  if (night > 0.0) {
-    vec3 dark = mix(vec3(0.024, 0.063, 0.18), vec3(0.003, 0.008, 0.042), smoothstep(0.0, 0.46, t));
-    // Kartenfeste Himmelsrichtungen. Die Sterne sind Punkte auf der Kuppel, ohne eigene Geometrie.
-    vec3 a = normalize(vAtlas);
-    vec2 grid = a.xz * (96.0 / (1.0 + abs(a.y)));
-    vec2 cell = floor(grid);
-    vec2 offset = vec2(hash(cell), hash(cell + 16.7));
-    vec2 delta = fract(grid) - 0.2 - offset * 0.6;
-    float star = step(0.945, offset.x) * (1.0 - smoothstep(0.0, 0.005, dot(delta, delta)));
-    dark += vec3(0.67, 0.8, 1.0) * star * (0.25 + 0.85 * offset.y) * smoothstep(0.035, 0.19, t);
-    float moon = max(dot(a, normalize(vec3(0.32, 0.255, -1.0))), 0.0);
-    dark += vec3(0.54, 0.72, 1.0) * (0.19 * pow(moon, 164.0) + 2.5 * smoothstep(0.99973, 0.9998, moon));
-    col = mix(col, dark, night);
-  }
+  // Sterne und Mond stehen in kartenfesten Himmelsrichtungen (vAtlas), siehe nachthimmel.js
+  if (night > 0.0) col = mix(col, nachthimmel(d, normalize(vAtlas), t), night);
   // Sonne: weiter Schein, Hof, Scheibe
   col += vec3(1.0, 0.84, 0.58) * (pow(sd, 6.0) * 0.22 + pow(sd, 48.0) * 0.5) * clear;
   col += vec3(1.0, 0.92, 0.74) * pow(sd, 700.0) * 2.5 * clear;
@@ -338,6 +330,7 @@ void main() {
 
 const CLOUD_FRAG = /* glsl */ `
 uniform vec2 uTimeSky;
+uniform vec3 uMondDir;
 uniform sampler2D uFlocke;
 uniform mat4 projectionMatrix;
 uniform vec3 uSunDir;
@@ -367,6 +360,7 @@ void main() {
   // an der Kugel vorbei oder nur unter dem Boden durch sie hindurch
   float miss = 1e20;
   float tMiss = 0.0;
+  float tief = 0.0; // so tief läuft der Strahl durch die Ballen (Summe der Quadrate: ohne Knick am Rand eines Ballens)
   int iMiss = 0;
   for (int i = 0; i < ${CLOUD_BALLS}; i++) {
     if (i >= n) break;
@@ -384,6 +378,7 @@ void main() {
     float y0 = oc.y + t0 * dd.y;
     float yTop = max(y0, oc.y + (tc + hs) * dd.y);
     float m = max(length(oc + tc * dd) - 1.0, ybn - yTop);
+    tief += min(m, 0.0) * min(m, 0.0);
     if (m < miss) {
       miss = m;
       tMiss = tc;
@@ -459,6 +454,11 @@ void main() {
   // zum Horizont hin im Dunst
   col *= mix(vec3(1.0), vec3(1.0, 0.52, 0.34), uTimeSky.y * (1.0 - uOvercast));
   col *= mix(vec3(1.0), vec3(0.019, 0.037, 0.075), uTimeSky.x);
+  // Der Mond scheint durch die dünnen Ränder der Wolken vor ihm, und was ihm zugewandt ist, bekommt einen Schimmer
+  float vorMond = max(dot(v, uMondDir), 0.0);
+  float duenn = exp(-7.0 * sqrt(tief));
+  vec3 schein = vec3(0.95, 0.92, 0.8) * pow(vorMond, 400.0) + vec3(0.17, 0.23, 0.33) * pow(vorMond, 60.0);
+  col += uTimeSky.x * (1.0 - uOvercast) * (duenn * schein + vec3(0.02, 0.035, 0.06) * max(dot(nn, uMondDir), 0.0));
   col = mix(uFog, col, smoothstep(0.0, 0.16, v.y) * (1.0 - 0.25 * uOvercast));
   gl_FragColor = vec4(col, cover);
   // Tiefe des Wolkenpunkts (wie alles am Himmel auf SKY_SCALE herangeholt), immer hinter den Hügeln (die fernste Kette
@@ -642,6 +642,7 @@ export class Sky {
     this.sunDirMap = new THREE.Vector3(0.52, 0.6, 0.6).normalize();
     this.sunDir = this.sunDirMap.clone();
     this.psi = 0;
+    this.mondDir = new THREE.Vector3().fromArray(MOND_RICHTUNG); // … und der Mond, ebenso gedreht
     // Drehung der Umgebungsreflexion der Welt (in der Simulation)
     this.envRotation = new THREE.Euler();
     // … und Sonne und Umgebungsreflexion, wie das Bild sie zeigt: für Szenen, die nicht mitgespiegelt werden (das
@@ -662,6 +663,7 @@ export class Sky {
     // Umgebungsbild liegt im Kartenrahmen (Sonne sunDirMap) und wird über environmentRotation gedreht.
     this.uniforms = {
       uTimeSky: { value: new THREE.Vector2() },
+      uSterne: { value: sternKarte() },
       uSunDir: { value: this.sunDir },
       uOvercast: { value: 0 },
       uFog: { value: this.fogColor },
@@ -829,6 +831,7 @@ export class Sky {
     const mat = new THREE.ShaderMaterial({
       uniforms: {
         uSunDir: this.uniforms.uSunDir,
+        uMondDir: { value: this.mondDir },
         uOvercast: this.uniforms.uOvercast,
         uTimeSky: this.uniforms.uTimeSky,
         uFog: this.uniforms.uFog,
@@ -1453,6 +1456,9 @@ export class Sky {
     this.sunDir.copy(this.sunDirMap);
     if (this.mirror) this.sunDir.x = -this.sunDir.x;
     this.sunDir.applyAxisAngle(UP, -psi);
+    (this.mondDir ??= new THREE.Vector3()).fromArray(MOND_RICHTUNG);
+    if (this.mirror) this.mondDir.x = -this.mondDir.x;
+    this.mondDir.applyAxisAngle(UP, -psi);
     // Das Umgebungsbild ist im Kartenrahmen gebacken (Sonne sunDirMap). Außer der Sonne ist es um die Hochachse gleich,
     // darum genügt im Linksverkehr eine andere Drehung: Die gespiegelte Sonne der Simulation erreicht es mit −psi − 2·phi
     // (phi: Richtung von sunDirMap um die Hochachse); das Bild – und das Cockpit darin – dreht mit dem Kurs der Karte,

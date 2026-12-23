@@ -375,6 +375,9 @@ const { startMemory } = await import('../src/game/gedaechtnis.js');
   ok(MAP_SOURCES.some((q) => q.name === 'Natural Earth' && /naturalearthdata\.com/.test(q.url)) && MAP_SOURCES.some((q) => q.name === 'Terrain Tiles'), 'Natural Earth oder Terrain Tiles fehlen');
   ok(MAP_SOURCES.some((q) => q.name === 'OpenStreetMap' && /openstreetmap\.org\/copyright/.test(q.url) && /© OpenStreetMap-Mitwirkende/.test(q.by) && q.license === 'ODbL' && /opendatacommons\.org\/licenses\/odbl/.test(q.licenseUrl)), 'OpenStreetMap (Flüsse) ohne Nachweis, Link oder ODbL');
   ok(MAP_SOURCES.some((q) => /WorldCover/.test(q.name) && q.license === 'CC BY 4.0' && /creativecommons/.test(q.licenseUrl) && /Copernicus Sentinel/.test(q.by) && q.changed), 'ESA WorldCover ohne Nachweis, Lizenz oder Hinweis auf die Anpassung');
+  // BSD-Lizenz der Sterndaten (23.12.2026): Copyright, die drei Bedingungen und der Haftungsausschluss gehören im Wortlaut dazu
+  const sterne = MAP_SOURCES.find((q) => q.name === 'd3-celestial');
+  ok(sterne?.licenseText?.[0].startsWith(sterne.by) && ['Redistribution and use in source and binary forms', '1. Redistributions of source code', '2. Redistributions in binary form', '3. Neither the name', 'THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS'].every((a) => sterne.licenseText.some((z) => z.startsWith(a))), 'd3-celestial (Sterne am Nachthimmel) ohne Copyright, Bedingungen oder Haftungsausschluss der BSD-Lizenz');
   console.log(`Kartendaten: ${TERRAIN_NOTICES.length} Hinweise der Höhenquellen passen zur Karte (${cc.size} Länder, nördlichster Knoten ${north.toFixed(1)}°)`);
 }
 

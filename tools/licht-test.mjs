@@ -4,7 +4,7 @@
 // und bläulich. Und im Regen ist alles, wie es war: Ab Bewölkung FAIR_END gilt Wert für Wert das frühere Licht.
 import { LIGHT, FAIR_END, worldLight, linear } from '../src/world/light.js';
 import * as THREE from 'three';
-import { CLOUD, SHADOW_FADE, cloudField, cloudSunAt, setCloudShadows, sunUniforms, W, WEICH, LACK, FIGUR, STANDBILD, formWert, istWeich, weichheit, weich, weichUniforms } from '../src/curve.js';
+import { CLOUD, SHADOW_FADE, cloudField, cloudSunAt, setCloudShadows, sunUniforms, W, WEICH, LACK, FIGUR, STANDBILD, formWert, istAngestrahlt, istWeich, weichheit, weich, weichUniforms, STRAHLER } from '../src/curve.js';
 import { rechner } from './lib/glsl.mjs';
 import { FarShadow, FAR, FAR_LAYER } from '../src/world/farshadow.js';
 import { readFileSync } from 'node:fs';
@@ -410,14 +410,14 @@ const same = (A, B) => Math.abs(A.sun - B.sun) < 1e-12 && Math.abs(A.hemi - B.he
   // die günstigere Fassung (Korrektur nach B3) springt nur dort über die Rechnung, wo sie nichts ändert
   ok(curveSrc.includes('float dotNL = saturate( ( cwD + cwW ) / ( 1.0 + cwW ) );') && curveSrc.includes('float cwW = uWeich.x * vCw.x;')
     && curveSrc.includes('float cwS = saturate( cwD * 2.0 + 0.3 );') && curveSrc.includes('irradiance += ( uWeich.y * vCw.x * cwV * cwV * cwS ) * directLight.color * uWeichFarbe;')
-    && curveSrc.includes('diffuseColor.rgb *= 1.0 - uWeich.z * cwF * cwF * vCw.z;') && curveSrc.includes('float cwF = 1.0 - smoothstep( 0.0, 1.0, vCw.y );'),
+    && curveSrc.includes('diffuseColor.rgb *= 1.0 - uWeich.z * cwF * cwF * vCw.z;') && curveSrc.includes('float cwF = 1.0 - smoothstep( 0.0, 1.0, cwFuss );'),
   'Shader und diese Rechnung stimmen überein (Übergang, Kantenlicht an der Sonne, Kontakt-AO)');
-  ok(curveSrc.includes('\tif ( vCw.x > 0.0 ) {') && curveSrc.includes('\t\tirradiance = saturate( cwD ) * directLight.color;') && curveSrc.includes('if ( vCw.y < 1.0 ) {')
+  ok(curveSrc.includes('\tif ( vCw.x > 0.0 ) {') && curveSrc.includes('\t\tirradiance = saturate( cwD ) * directLight.color;') && curveSrc.includes('if ( cwFuss < 1.0 ) {')
     && curveSrc.includes('\t\tif ( cwS > 0.0 ) {') && hart === 0 && fuss(1, 0) === 1 && fuss(1, 1) === 1 && rand(-0.15, 0, 1) === 0,
   'abgekürzt nur, wo die volle Rechnung dasselbe ergibt: Weichheit 0 = Lambert, abgewandt kein Kantenlicht, ab einer Bandbreite Faktor 1');
   // … und er liest cwForm wie formWert und weichheit (Weichheit aus den Tausendern, Höhe aus dem Rest)
   ok(curveSrc.includes('float cwN = floor( ( cwForm + 500.0 ) / 1000.0 );') && curveSrc.includes('cwWeich = max( cwN, 0.0 ) * 0.01;')
-    && curveSrc.includes('vCw = vec3( cwN < 0.0 ? -1.0 : cwWeich, cwForm - 1000.0 * cwN, 1.0 - max( objectNormal.y, 0.0 ) );'),
+    && curveSrc.includes('float cwHoch = cwForm - 1000.0 * cwN;') && curveSrc.includes('vCw = vec3( cwN < 0.0 ? -1.0 : cwWeich, cwHoch, 1.0 - max( objectNormal.y, 0.0 ) );'),
   'Shader liest cwForm wie formWert (Weichheit, Lack, Höhe über dem Fuß, senkrechte Flächen)');
   let lack = 0;
   for (const h of [null, -3, -0.2, 0, 0.7, 12, 60, 1e6]) {
@@ -444,7 +444,7 @@ const same = (A, B) => Math.abs(A.sun - B.sun) < 1e-12 && Math.abs(A.hemi - B.he
   // kam 0/0 heraus, ein schwarzer Punkt, den die nasse Frontscheibe für ein Bild zu einem großen Fleck verwischte
   {
     const F = b.fragmentShader;
-    const von = F.indexOf('vec3 cwA = ');
+    const von = F.indexOf('vec3 cwFlaeche = ');
     const struktur = von > 0 && rechner(`float k() { ${F.slice(von, F.indexOf('float blatt', von))} return maserung; }`, 'k');
     const auf = (x, y, hell) => struktur({ vCwOrt: [3.2, 1.1, 7.4], uCloudTex: () => [0, hell, 0, 1], dFdx: () => x, dFdy: () => y });
     ok(struktur && [[[0.01, 0, 0], [0, 0.01, 0]], [[0, 0, -2], [0, 3, 0]], [[1e-4, 2e-4, 0], [0, 1e-4, 1e-4]]].every(([x, y]) => Math.abs(auf(x, y, 0.8) - 0.3) < 1e-6 && Math.abs(auf(x, y, 0.2) + 0.3) < 1e-6), 'die Struktur der Flächen kommt nicht aus ihrem Bild');
@@ -461,6 +461,72 @@ const same = (A, B) => Math.abs(A.sun - B.sun) < 1e-12 && Math.abs(A.hemi - B.he
     ok(blatt && [true, 0.94, 0.86, 0.5].every((w) => Math.abs(an(w, laub) - Number(w)) < 1e-6) && an(true, rinde) === 0, 'Laub hat keine Blätter, oder seine Rinde hat welche');
     ok(blatt && [laub, patina].every((c) => an(STANDBILD, c) === 0 && an(FIGUR, c, 0) === 0 && an(false, c) === 0), 'Standbilder aus Bronze und Leute in Grün sehen aus wie Büsche');
     ok(STANDBILD > 0.95 && formWert(null, STANDBILD) !== formWert(null, true) && weichheit(formWert(1, STANDBILD)) === STANDBILD, 'Ein Standbild ist nicht mehr weich, oder nicht von Laub zu unterscheiden');
+  }
+  // Strahler („Grafik weiter verbessern“, Teil 14): Burgen, Dome und Rathäuser waren nachts nur dunkle Umrisse. Eine Fläche
+  // mit dem Kennzeichen behält ihre Weichheit, ihre Höhe und ihr Kontakt-AO und bekommt nachts warmes Licht von unten:
+  // die Wand am Fuß am meisten, oben weniger, Dächer fast nichts, der Fels unter der Burg einen Schimmer. Gerechnet mit dem
+  // Text des Shaders
+  {
+    const V = b.vertexShader;
+    const lies = rechner(`vec3 k() { float cwWeich = 0.0; ${V.slice(V.indexOf('float cwN = '), V.indexOf('#ifdef CW_SUN', V.indexOf('float cwN = ')))} return vec3( cwN, cwHoch, cwWeich ); }`, 'k');
+    let daneben = 0;
+    for (const art of [LACK, 0, 0.01, 0.5, STANDBILD, true, FIGUR]) for (const an of [false, true]) for (const h of [null, -150, -3, 0, 0.7, 12, 390]) {
+      const v = Math.fround(formWert(h, art, an));
+      const [n, hoch] = lies({ cwForm: v });
+      const soll = art === LACK ? -1 : art === FIGUR ? 101 : Math.round(Number(art) * 100);
+      if (n !== soll || Math.abs(hoch - (h ?? 2) - (an ? 1000 : 0)) > 0.02 || istAngestrahlt(v) !== an || weichheit(v) !== soll / 100 || istWeich(v) !== soll > 0) daneben++;
+    }
+    ok(!daneben, `Strahler: ${daneben} Kennzeichen kommen im Shader anders an, als formWert sie schreibt`);
+    const F = b.fragmentShader;
+    const ao = rechner(`vec3 k( vec3 c ) { ${F.slice(F.indexOf('float cwFuss = '), F.indexOf('#include', F.indexOf('float cwFuss = '))).replaceAll('diffuseColor.rgb', 'c')} return c; }`, 'k');
+    const dunkel = (y) => ao({ vCw: [0, y, 1], uWeich: [WEICH.wrap, WEICH.rim, WEICH.fuss, 0] }, [1, 1, 1])[0];
+    ok([0, 0.2, 0.6, 1, 30].every((h) => Math.abs(dunkel(h) - fuss(h, 0)) < 1e-9 && Math.abs(dunkel(1000 + h) - fuss(h, 0)) < 1e-9), 'Strahler: Eine angestrahlte Mauer hat am Fuß ein anderes Kontakt-AO');
+    ok(dunkel(1000 - 20) === 1 && dunkel(-20) === fuss(0, 0), 'Strahler: Der Berg unter einer angestrahlten Burg ist auch am Tag dunkler');
+    const von = F.indexOf('if ( uLampe > 0.0 ) {');
+    const strahl = von > 0 && rechner(`vec3 k( vec3 outgoingLight ) { ${F.slice(von, F.indexOf('#endif', von))} return outgoingLight; }`, 'k');
+    // Eine Fläche h Bandbreiten über den Strahlern und s Meter längs der Wand, die im Modell nach n schaut; dreh: so weit ist
+    // der Bau in der Welt gedreht
+    const korn = Number(/position \* ([\d.]+)/.exec(V)[1]);
+    const um = ([x, y, z], w) => [x * Math.cos(w) - z * Math.sin(w), y, x * Math.sin(w) + z * Math.cos(w)];
+    const kreuz = (a, c) => [a[1] * c[2] - a[2] * c[1], a[2] * c[0] - a[0] * c[2], a[0] * c[1] - a[1] * c[0]];
+    const punkt = (h, n, { uLampe = 1, an = true, form = 0, c = 1, ort = [0, 0, 0], dreh = 0, flach = n } = {}) => {
+      const t = Math.abs(flach[1]) > 0.9 ? [1, 0, 0] : kreuz([0, 1, 0], flach);
+      const quer = kreuz(flach, t);
+      const [dFdx, dFdy] = [t, quer].map((v) => () => um(v, dreh).map((x) => -x)); // (vViewPosition zeigt zum Betrachter)
+      const cwFlaeche = kreuz(t, quer).map((x) => x * korn * korn);
+      return strahl({ uLampe, vCw: [form, an ? 1000 + h : h, 1], normal: um(n, dreh), viewMatrix: [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]], inverseTransformDirection: (x) => x, diffuseColor: [c, c, c], vCwOrt: ort.map((v) => v * korn), cwFlaeche, vViewPosition: [0, 0, 0], dFdx, dFdy }, [0, 0, 0]);
+    };
+    const [vorn, seite, dach] = [[1, 0, 0], [0, 0, 1], [0, 1, 0]];
+    // Die Wand im Mittel von Strahler zu Strahler
+    const reihe = (h, n, o = {}) => Array.from({ length: 16 }, (_, i) => punkt(h, n, { ...o, ort: [n[2] * i * STRAHLER.abstand / 16, 0, n[0] * i * STRAHLER.abstand / 16] }));
+    const licht = (h, n, o) => { const L = reihe(h, n, o); return [0, 1, 2].map((k) => L.reduce((a, v) => a + v[k] / L.length, 0)); };
+    ok(strahl && licht(0, vorn, { uLampe: 0 }).every((v) => v === 0) && licht(20, vorn, { an: false }).every((v) => v === 0), 'Strahler leuchten am Tag oder auf Flächen ohne Kennzeichen');
+    ok(strahl && licht(4, vorn)[0] > 0.3 && licht(4, vorn)[0] < 0.7 && licht(4, vorn)[0] > 1.8 * licht(4, vorn)[2], `Strahler: unten ${licht(4, vorn).map((v) => v.toFixed(2)).join(' ')}, gewollt ist helles, warmes Licht`);
+    ok(strahl && [20, 60, 150, 390].every((h, i, L) => !i || licht(h, vorn)[0] < licht(L[i - 1], vorn)[0]) && licht(390, vorn)[0] > 0.1, 'Strahler: nach oben wird es nicht dunkler, oder die Turmspitze steht im Dunkeln');
+    ok(strahl && licht(4, dach)[0] === 0 && licht(4, seite)[0] < 0.8 * licht(4, vorn)[0] && licht(4, seite)[0] > 0.3 * licht(4, vorn)[0], 'Strahler: Dach, Seite und Front sind gleich hell');
+    ok(strahl && Math.abs(licht(4, vorn, { uLampe: 0.5 })[0] - licht(4, vorn)[0] / 2) < 1e-9, 'Strahler springen in der Dämmerung an, statt mit den Laternen heller zu werden');
+    const stein = (c, form = 0) => licht(4, vorn, { form, c })[0];
+    ok(strahl && stein(0.16) > 0.45 * stein(0.62) && stein(0.16) < 0.8 * stein(0.62) && stein(0.16, STANDBILD) === stein(0.16), 'Strahler: Der dunkle Stein des Kölner Doms verschwindet neben einer hellen Burg');
+    ok(strahl && [1, 1.01].every((form) => stein(0.16, form) < 0.3 * stein(0.62, form)), 'Strahler: Das Laub am Burgberg leuchtet wie Stein');
+    ok(strahl && licht(-15, vorn)[0] < 0.6 * licht(-0.1, vorn)[0] && licht(-15, vorn)[0] > 0.2 * licht(-0.1, vorn)[0] && licht(-110, vorn)[0] < 0.01, 'Strahler: Der Schein auf dem Fels unter der Burg läuft nicht aus');
+    // Lichtkegel: Unten steht alle paar Meter ein heller Fleck, weiter oben laufen sie ineinander, nirgends brennt es aus
+    const spanne = (h, n = vorn, o = {}) => { const L = reihe(h, n, o).map((v) => v[0]); return [Math.min(...L), Math.max(...L)]; };
+    ok(strahl && [vorn, seite].every((n) => spanne(1, n)[1] > 3 * spanne(1, n)[0] && spanne(8, n)[1] > 1.5 * spanne(8, n)[0] && spanne(60, n)[1] < 1.1 * spanne(60, n)[0]), `Strahler: keine Lichtkegel am Fuß der Wand, oder sie laufen oben nicht zusammen (${[1, 8, 60].map((h) => spanne(h).map((v) => v.toFixed(2)).join(' bis ')).join(', ')})`);
+    ok(strahl && [0, 1, 3, 8, 15, 30].every((h) => spanne(h)[1] < 1), 'Strahler: Eine helle Wand brennt im Lichtkegel aus');
+    // … und sie stehen am Bau: Fährt man vorbei oder um die Kurve, dreht er sich in der Welt, das Muster bleibt
+    const muster = (dreh, n) => { const L = reihe(3, n, { dreh }).map((v) => v[0]); return L.map((v) => v / Math.max(...L)); };
+    ok(strahl && [vorn, seite, [-1, 0, 0]].every((n) => [0.4, 1.2, 2.5, -2].every((w) => muster(w, n).every((v, i) => Math.abs(v - muster(0, n)[i]) < 1e-6))), 'Strahler: Die Lichtkegel wandern über die Wand, wenn sich der Bau in der Welt dreht');
+    // … und auf einem runden Turm aus zwölf Seiten hat das Licht keine Kante
+    let [sprung, hellste] = [0, 0];
+    for (const dreh of [0, 0.9]) for (let i = 0, vor = null; i <= 720; i++) {
+      const w = (i * Math.PI) / 360;
+      const ecke = Math.floor((w + 1e-9) / (Math.PI / 6)) * (Math.PI / 6) + Math.PI / 12;
+      const v = punkt(6, [Math.cos(w), 0, Math.sin(w)], { dreh, flach: [Math.cos(ecke), 0, Math.sin(ecke)], ort: [17 + 5 * Math.cos(w), 0, -9 + 5 * Math.sin(w)] })[0];
+      if (vor !== null) sprung = Math.max(sprung, Math.abs(v - vor));
+      hellste = Math.max(hellste, v);
+      vor = v;
+    }
+    ok(strahl && hellste > 0.3 && sprung < 0.06 * hellste, `Strahler: Auf einem runden Turm springt das Licht um ${(100 * sprung / hellste).toFixed(0)} %`);
   }
   // Lack der parkenden Autos („Grafik weiter verbessern“, 22.12.2026: Sie sahen aus wie verputzt): kein Korn, dafür Himmel
   // und Straße als weiches Spiegelbild, je flacher der Blick, desto mehr. Gerechnet mit dem Text des Shaders selbst

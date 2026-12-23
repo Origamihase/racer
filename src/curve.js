@@ -748,18 +748,39 @@ export const FIGUR = 2;
  * dunkler Bronze sahen aus wie Büsche).
  */
 export const STANDBILD = 0.99;
+// Zuschlag auf die Tausender von cwForm: Diese Fläche wird nachts angestrahlt (STRAHLER)
+const ANGESTRAHLT = 200;
 /**
  * cwForm eines Eckpunkts: h = Höhe über dem Fuß in Bandbreiten (null: ohne Kontakt-AO); grad: Weichheit 0 … 1
- * (true: 1, organische Form; false: hart), in Hundertsteln, oder LACK oder FIGUR.
+ * (true: 1, organische Form; false: hart), in Hundertsteln, oder LACK oder FIGUR; strahler: nachts angestrahlt.
  */
-export function formWert(h, grad) {
+export function formWert(h, grad, strahler = false) {
   const n = grad === LACK ? -1 : grad === FIGUR ? 101 : Math.round(Math.min(Math.max(Number(grad) || 0, 0), 1) * 100);
-  return (h === null ? 2 : Math.min(Math.max(h, -499), 499)) + 1000 * n;
+  return (h === null ? 2 : Math.min(Math.max(h, -499), 499)) + 1000 * (strahler ? n + ANGESTRAHLT : n);
 }
+const tausender = (v) => Math.floor((v + 500) / 1000);
+/** Wird diese Fläche nachts angestrahlt? (v = ihr Wert cwForm) */
+export const istAngestrahlt = (v) => tausender(v) > ANGESTRAHLT - 50;
 /** Weichheit (0 … 1, bei FIGUR 1,01) eines Werts cwForm. */
-export const weichheit = (v) => Math.floor((v + 500) / 1000) / 100;
+export const weichheit = (v) => (istAngestrahlt(v) ? tausender(v) - ANGESTRAHLT : tausender(v)) / 100;
 /** Ist cwForm v eine organische (weiche) Form? */
-export const istWeich = (v) => v >= 500;
+export const istWeich = (v) => weichheit(v) > 0;
+/**
+ * Burgen, Dome, Rathäuser und Türme stehen nachts im Licht von Strahlern (landmark in world/kit/wahrzeichen-liste.js): warm
+ * (farbe), unten am hellsten (stark), nach je halb Bandbreiten Höhe um die Hälfte dunkler, aber nie unter oben, und was
+ * unter dem Fuß liegt (der Fels unter der Burg), bekommt einen Schimmer, der nach je unten Bandbreiten um die Hälfte abnimmt.
+ * Dächer bekommen fast nichts, die Wand zur Straße mehr als die Seiten (seite), so bleibt der Bau plastisch. Vor dunklem
+ * Stein (Kölner Dom) stehen stärkere Strahler als vor hellem: Gerechnet wird mit der Wurzel seiner Farbe.
+ * Alle abstand Meter steht einer am Fuß der Wand. Sein Lichtkegel ist dort lampe Meter breit und wächst je Bandbreite um
+ * kegel; dazwischen bleibt der Anteil zwischen, im Kegel kommt fuss dazu, nach je fussHalb Bandbreiten um die Hälfte
+ * weniger. Weiter oben laufen die Kegel ineinander.
+ * Keine Lichtquelle und kein Durchgang: ein Kennzeichen je Eckpunkt (formWert) und ein Stück im Shader, das nur nachts und
+ * nur auf diesen Bauten rechnet.
+ */
+export const STRAHLER = {
+  farbe: [1.0, 0.72, 0.4], stark: 0.5, halb: 45, oben: 0.24, unten: 14, seite: 0.55,
+  abstand: 8, lampe: 0.8, kegel: 0.09, zwischen: 0.36, fuss: 0.9, fussHalb: 18,
+};
 // x: wrap, y: Kantenlicht, z: Kontakt-AO (geteilt von allen weichen Materialien, der Prüfstand darf sie stellen)
 export const weichUniforms = {
   uWeich: { value: new THREE.Vector4(WEICH.wrap, WEICH.rim, WEICH.fuss, 0) },
@@ -784,17 +805,24 @@ uniform vec3 uWeichFarbe;
 varying vec3 vCw;
 `;
 const W_BEGIN = '#include <begin_vertex>';
+const KORN = 0.215; // Körnung der Struktur auf Laub, Stein und Putz: vCwOrt ist der Ort im Modell (m) mal diese Zahl
 // vCw.x: Weichheit 0 … 1, −1 für Lack; vCw.y: Höhe über dem Fuß (Bandbreiten); vCw.z: wie senkrecht die Fläche steht
 // (1 Wand … 0 Boden); cwWeich: dieselbe Weichheit für die Schattenabfrage im Vertex-Shader (world/sky.js)
+// (ab 1000: dieselbe Höhe einer Fläche, die nachts angestrahlt wird, formWert)
 const WEICH_BEGIN = `
 float cwN = floor( ( cwForm + 500.0 ) / 1000.0 );
+float cwHoch = cwForm - 1000.0 * cwN;
+if ( cwN > ${(ANGESTRAHLT - 50).toFixed(1)} ) {
+  cwN -= ${ANGESTRAHLT.toFixed(1)};
+  cwHoch += 1000.0;
+}
 cwWeich = max( cwN, 0.0 ) * 0.01;
 #ifdef CW_SUN
   // Ort der Struktur im Modellraum, vor Biegung und Wind: Das Muster haftet am Baum. Menschen und Tiere (FIGUR) haben
   // keinen, damit auch keine Richtung (cwS = 0) und keine Struktur.
-  vCwOrt = cwN > 100.0 ? vec3( 0.0 ) : position * 0.215;
+  vCwOrt = cwN > 100.0 ? vec3( 0.0 ) : position * ${KORN.toFixed(3)};
 #endif
-vCw = vec3( cwN < 0.0 ? -1.0 : cwWeich, cwForm - 1000.0 * cwN, 1.0 - max( objectNormal.y, 0.0 ) );
+vCw = vec3( cwN < 0.0 ? -1.0 : cwWeich, cwHoch, 1.0 - max( objectNormal.y, 0.0 ) );
 `;
 const W_PARS = '#include <lights_lambert_pars_fragment>';
 // Lambert wie three.js (RE_Direct_Lambert), mit weichem Übergang und Kantenlicht, wo vCw.x = 1 ist
@@ -829,7 +857,8 @@ const WEICH_FUSS = /* glsl */ `
 #ifdef CW_SUN
   // Die Struktur liegt von drei Seiten auf der Form, jede Fläche nimmt die Seite, zu der sie wirklich schaut (aus den
   // Ableitungen, nicht aus den weichen Normalen). Eine einzige schräge Projektion zog Streifen auf Flächen längs zu ihr.
-  vec3 cwA = abs( cross( dFdx( vCwOrt ), dFdy( vCwOrt ) ) );
+  vec3 cwFlaeche = cross( dFdx( vCwOrt ), dFdy( vCwOrt ) );
+  vec3 cwA = abs( cwFlaeche );
   cwA /= max( cwA.x + cwA.y + cwA.z, 1e-20 );
   cwA *= cwA;
   cwA *= cwA;
@@ -841,8 +870,11 @@ const WEICH_FUSS = /* glsl */ `
   diffuseColor.rgb *= 1.0 + step(0.0, vCw.x) * maserung * (0.28 + blatt * 1.02);
   diffuseColor.rgb *= vec3(1.0 + blatt * 0.40, 1.0 + blatt * 0.10, 1.0);
 #endif
-if ( vCw.y < 1.0 ) {
-	float cwF = 1.0 - smoothstep( 0.0, 1.0, vCw.y );
+float cwFuss = vCw.y > 500.0 ? vCw.y - 1000.0 : vCw.y;
+if ( cwFuss < 1.0 ) {
+	float cwF = 1.0 - smoothstep( 0.0, 1.0, cwFuss );
+	// (am Hang unter einer angestrahlten Burg läuft es aus, sonst wäre der ganze Berg dunkler)
+	if ( vCw.y > 500.0 ) cwF *= smoothstep( -9.0, -4.0, cwFuss );
 	diffuseColor.rgb *= 1.0 - uWeich.z * cwF * cwF * vCw.z;
 }
 `;
@@ -859,6 +891,43 @@ if ( vCw.x < 0.0 ) {
 	cwF *= cwF * cwF;
 	cwHimmel *= mix( cwTon, vec3( 1.0 ), cwF ) * min( 0.25 + cwHell, 1.0 );
 	outgoingLight = mix( outgoingLight, cwHimmel, ${LACK_GLANZ.steil.toFixed(2)} + ${LACK_GLANZ.flach.toFixed(2)} * cwF );
+}
+#endif
+`;
+// Strahler (STRAHLER): nachts, nur auf Flächen mit dem Kennzeichen (vCw.y ab 500, siehe WEICH_BEGIN)
+const f3 = (v) => v.toFixed(3);
+const STRAHLER_LICHT = /* glsl */ `
+#ifdef CW_SUN
+if ( uLampe > 0.0 ) {
+	// (die Ableitungen stehen vor der Abfrage je Bildpunkt: Darin wären sie an ihrem Rand nicht bestimmt)
+	vec3 cwBild = cross( dFdx( vViewPosition ), dFdy( vViewPosition ) );
+	if ( vCw.y > 500.0 ) {
+		vec3 cwNorm = inverseTransformDirection( normal, viewMatrix );
+		float cwUeber = vCw.y - 1000.0;
+		float cwAuf = exp2( cwUeber / ${f3(STRAHLER.unten)} );
+		if ( cwUeber > 0.0 ) {
+			// Die Strahler stehen am Bau und nicht in der Welt: Wohin die Wand im Modell schaut (cwG, Anteile längs x und z), sagt
+			// ihre weiche Normale, zurückgedreht um den Winkel (cwDreh) zwischen derselben Fläche hier und im Modell
+			vec2 cwW = vec2( dot( cwBild, viewMatrix[ 0 ].xyz ), dot( cwBild, viewMatrix[ 2 ].xyz ) );
+			vec2 cwDreh = vec2( dot( cwFlaeche.xz, cwW ), cwFlaeche.x * cwW.y - cwFlaeche.z * cwW.x );
+			cwDreh /= max( length( cwDreh ), 1e-20 );
+			vec2 cwG = vec2( dot( cwDreh, cwNorm.xz ), cwDreh.x * cwNorm.z - cwDreh.y * cwNorm.x );
+			cwG *= cwG;
+			cwG /= max( cwG.x + cwG.y, 1e-6 );
+			// (Abstand zum nächsten Strahler und zu dem daneben, auf einer Wand längs z und auf einer längs x)
+			vec2 cwNah = ${f3(STRAHLER.abstand)} * abs( fract( vCwOrt.zx * ${f3(1 / KORN / STRAHLER.abstand)} ) - 0.5 );
+			vec2 cwFern = ${f3(STRAHLER.abstand)} - cwNah;
+			float cwEng = ${f3(STRAHLER.lampe)} + ${f3(STRAHLER.kegel)} * cwUeber;
+			cwEng = -1.0 / ( cwEng * cwEng );
+			float cwImKegel = min( dot( exp2( cwNah * cwNah * cwEng ) + exp2( cwFern * cwFern * cwEng ), cwG ), 1.0 );
+			cwAuf = mix( ${f3(STRAHLER.oben)}, 1.0, exp2( cwUeber / -${f3(STRAHLER.halb)} ) )
+				* ( mix( ${f3(STRAHLER.zwischen)}, 1.0, cwImKegel ) + ${f3(STRAHLER.fuss)} * cwImKegel * exp2( cwUeber / -${f3(STRAHLER.fussHalb)} ) );
+		}
+		vec3 cwStein = max( diffuseColor.rgb, 0.0 );
+		if ( vCw.x < 0.995 ) cwStein = sqrt( cwStein );
+		outgoingLight += cwStein * vec3( ${STRAHLER.farbe.map(f3).join(', ')} ) * ( ${f3(STRAHLER.stark)} * uLampe * cwAuf
+			* ( 1.0 - max( cwNorm.y, 0.0 ) ) * mix( ${f3(STRAHLER.seite)}, 1.0, abs( cwNorm.x ) ) );
+	}
 }
 #endif
 `;
@@ -882,7 +951,7 @@ export function weich(material, { aussen = false } = {}) {
     Object.assign(shader.uniforms, weichUniforms);
     shader.vertexShader = WEICH_VERT + (aussen ? '#define CW_WEICH_AUSSEN\n' : '') + shader.vertexShader.replace(W_BEGIN, W_BEGIN + WEICH_BEGIN);
     shader.fragmentShader = WEICH_FRAG + shader.fragmentShader.replace(W_PARS, W_PARS + WEICH_DIRECT).replace(W_COLOR, W_COLOR + WEICH_FUSS)
-      .replace(W_ENDE, LACK_HIMMEL + W_ENDE);
+      .replace(W_ENDE, STRAHLER_LICHT + LACK_HIMMEL + W_ENDE);
   };
   // aussen im Schlüssel: zwei weiche Materialien gleicher Herkunft, eins davon aussen, teilen sonst ein Programm
   material.customProgramCacheKey = () => key.call(material) + (aussen ? '|weich-aussen' : '|weich');

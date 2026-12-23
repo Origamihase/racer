@@ -1163,7 +1163,7 @@ class Part {
         const NZ = q[2] * nx + q[5] * ny + q[8] * nz;
         const nl = laenge(NX, NY, NZ) || 1;
         let k = noShade ? k0 : k0 * B.shade(Y);
-        if (L.f) L.f[ecke] = formWert(noShade || !B.band ? null : Y / B.band, B.weich);
+        if (L.f) L.f[ecke] = formWert(noShade || !B.band ? null : (Y - (B.licht ?? 0)) / B.band, B.weich, B.licht !== null);
         // Flächen, die nach unten schauen, bekommen nur Bodenlicht (Himmelslicht von unten und das Licht vom
         // sonnigen Pflaster, siehe SOFT_GLSL): etwas aufhellen, damit Balkone, Markisen und Traufen nicht absaufen
         // (Laub nicht, o.laub: Unter einem Busch und in einer Krone soll es dunkel sein, wie bei den Bäumen, geometrie)
@@ -1245,7 +1245,7 @@ class Part {
         L.n[a + 1] = NY / nl;
         L.n[a + 2] = NZ / nl;
         for (let j = 0; j < 3; j++) L.c[a + j] = C[i + j] * sh;
-        if (L.f) L.f[ecke] = formWert(B.band ? Y / B.band : null, form);
+        if (L.f) L.f[ecke] = formWert(B.band ? (Y - (B.licht ?? 0)) / B.band : null, form, B.licht !== null);
         if (L.uv) {
           L.uv[ecke * 2] = WHITE_U;
           L.uv[ecke * 2 + 1] = g.userData.glas ? glasV(GLAS_GERADE) : WHITE_V;
@@ -2018,7 +2018,8 @@ const BAUTEN = new Set(['town', 'city', 'village', 'rest', 'landmark']);
  * fade/low: bis zur Höhe fade wird alles zum Boden hin auf low abgedunkelt (weicher Bodenschatten in den Farben).
  * fuss: Bandbreite (m) des schmalen, kräftigen Kontakt-AO darüber (curve.js WEICH), Vorgabe ein Zehntel von fade;
  * 0 (und Vorgabe bei low = 1, ohne Bodenschatten) heißt ohne. weich (Eigenschaft, beim Bauen umzuschalten):
- * organische Form (Kronen, Büsche, Figuren) mit weichem Lichtübergang und Kantenlicht.
+ * organische Form (Kronen, Büsche, Figuren) mit weichem Lichtübergang und Kantenlicht. licht (ebenso): Höhe der Strahler,
+ * die das Gebaute nachts von unten anleuchten (curve.js STRAHLER), null: keine.
  * zu: Stäbe, Zylinder, Kugelkappen und runde Kästen haben ohne weitere Angabe auch unten und an den Enden eine Fläche
  * (Brunnen aus der Nähe: Mini Adam und die Kameras der Folge schauen von unten zu ihnen hinauf).
  */
@@ -2029,6 +2030,7 @@ export class Bau {
     this.low = low;
     this.band = fuss ?? (low < 1 ? fade * 0.1 : 0);
     this.weich = false;
+    this.licht = null;
     this.m = new THREE.Matrix4();
     this.nm = new THREE.Matrix3();
     this.flip = false;

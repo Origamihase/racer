@@ -60,7 +60,7 @@ export function registerTuermeLondonAmsterdam(T) {
 
   // --- Paris: Eiffelturm (324 m) im Maßstab 0,8, Marsfeld davor ---------------------------------------------------
   const EIF = { iron: 0x93715a, rib: 0xb08d70, deck: 0x7d604c, glass: 0x9bb8c8, sand: 0xdccaa6, lawn: 0x92c066, path: 0xe9dcbe, gold: 0xe6c25a };
-  landmark('eiffelturm', { places: ['Paris'], slot: 'skyline', far: true, title: 'Eiffelturm' }, (b) => {
+  landmark('eiffelturm', { places: ['Paris'], slot: 'skyline', far: true, title: 'Eiffelturm', strahler: 0 }, (b) => {
     const { F, G, L } = b;
     const near = !b.lod;
     const C = EIF;
@@ -110,21 +110,17 @@ export function registerTuermeLondonAmsterdam(T) {
         F.box(0, 42.5, s * (f1 + in1) / 2, 2 * f1, 4.5, f1 - in1, C.deck, { g: [0.85, 1] });
         F.box(s * (f1 + in1) / 2, 42.5, 0, f1 - in1, 4.5, 2 * in1, C.deck, { g: [0.85, 1] });
       }
-      if (near) {
-        for (let k = 0; k < 4; k++) {
-          b.at(0, 0, 0, (k * Math.PI) / 2, () => {
-            F.box(0, 47, f1 - 0.2, 2 * f1 - 0.9, 1.0, 0.4, C.rib);
-            for (let i = 0; i < 4; i++) G.box(-15 + i * 10, 47, f1 - 6, 6, 2.6, 4, C.glass, { skip: 'b', licht: true });
-          });
-        }
+      for (let k = 0; k < 4; k++) {
+        b.at(0, 0, 0, (k * Math.PI) / 2, () => {
+          if (near) F.box(0, 47, f1 - 0.2, 2 * f1 - 0.9, 1.0, 0.4, C.rib);
+          for (let i = 0; i < 4; i++) G.box(-15 + i * 10, 47, f1 - 6, 6, 2.6, 4, C.glass, { skip: 'b', licht: true });
+        });
       }
       // Zweite Etage: geschlossene Plattform mit Brüstung und Pavillon
       F.box(0, 89.5, 0, 36, 3.6, 36, C.deck, { g: [0.85, 1] });
-      if (near) {
-        for (let k = 0; k < 4; k++) b.at(0, 0, 0, (k * Math.PI) / 2, () => F.box(0, 93.1, 17.8, 35.1, 0.9, 0.4, C.rib));
-        G.box(0, 93.1, 0, 14, 3.2, 14, C.glass, { licht: true });
-        F.box(0, 96.3, 0, 15, 0.5, 15, C.deck);
-      }
+      if (near) for (let k = 0; k < 4; k++) b.at(0, 0, 0, (k * Math.PI) / 2, () => F.box(0, 93.1, 17.8, 35.1, 0.9, 0.4, C.rib));
+      G.box(0, 93.1, 0, 14, 3.2, 14, C.glass, { licht: true });
+      F.box(0, 96.3, 0, 15, 0.5, 15, C.deck);
       // Dritte Etage mit Fensterband, darüber Laterne, Kuppel und Mast
       F.box(0, 218, 0, 14, 1.2, 14, C.deck);
       G.box(0, 219.2, 0, 11.6, 3.6, 11.6, C.glass, { licht: true });
@@ -188,7 +184,7 @@ export function registerTuermeLondonAmsterdam(T) {
       F.ball(0, y + 9.9, 0, 0.45, C.bronze, { ws: 6, hs: 4 });
     });
   }
-  landmark('tokioTurm', { places: ['Tokio'], slot: 'skyline', far: true, title: 'Tokio-Turm' }, (b) => {
+  landmark('tokioTurm', { places: ['Tokio'], slot: 'skyline', far: true, title: 'Tokio-Turm', strahler: 0 }, (b) => {
     const { F, G, L } = b;
     const near = !b.lod;
     const C = TOK;
@@ -268,7 +264,7 @@ export function registerTuermeLondonAmsterdam(T) {
       }
     });
   }
-  landmark('bigBen', { places: ['London'], slot: 'square', title: 'Uhrturm' }, (b) => {
+  landmark('bigBen', { places: ['London'], slot: 'square', title: 'Uhrturm', strahler: 0 }, (b) => {
     const { F, G } = b;
     const near = !b.lod;
     const C = LON;

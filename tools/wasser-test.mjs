@@ -439,14 +439,26 @@ const nach = (w, h) => { const l = Math.hypot(1, h); return [Math.sin(w) / l, h 
   ok(blau[2] > 3 * blau[0] && Math.max(...grau) - Math.min(...grau) < 1e-9 && hell(wolke) > 2 * hell(blau), 'Der gespiegelte Himmel: klar nicht blau, bedeckt nicht grau oder ohne helle Wolken');
   const rundum = Array.from({ length: 4000 }, (_, i) => nach(i * 0.0157, 0.02 + ((i * 0.618) % 1) * 0.45));
   const licht = [0.8, 0.8, 0.8];
-  const [tag, nacht] = [0, 1].map((lampe) => rundum.map((r) => G.ckHaeuser(r, 1, licht, lampe)));
+  const [tag, nacht] = [0, 1].map((lampe) => rundum.map((r) => G.ckHaeuser(r, 1, licht, lampe, 0.004)));
   const warm = (k) => k[0] > k[2] * 1.1;
   ok(!tag.some(warm), 'Am Tag brennt in den gespiegelten Fenstern Licht');
   const teil = mittel(nacht.map((k) => (warm(k) ? 1 : 0)));
   ok(teil > 0.02 && teil < 0.2, `In der Nacht leuchten ${(100 * teil).toFixed(1)} % der gespiegelten Häuser`);
   ok(tag.every((k) => [...k].every((v) => Number.isFinite(v) && v >= 0 && v <= 1)), 'Die gespiegelten Häuser haben keine brauchbare Farbe');
-  const dach = (ufer) => { let h = 0; while (h < 5 && G.ckHaeuser(nach(1, h), ufer, licht, 0)[3] > 0.45) h += 0.01; return h; };
-  ok(G.ckHaeuser([0, 1, 0], 1, licht, 0)[3] === 0 && dach(1) > 0.4 && dach(1) < 1 && dach(20) < 0.6 * dach(1), `Über den Dächern steht kein Himmel, oder vom Hafen aus sind die Häuser nicht kleiner (${dach(1).toFixed(2)}, ${dach(20).toFixed(2)})`);
+  // Aus der Ferne glättet keine Welle mehr das Bild: Dort läge ein Fenster zehn Grad breit im Wasser. Seine Lichter laufen zu
+  // schmalen Streifen auseinander, die auf das Auge zu lang werden; im Mittel ist es etwa gleich hell
+  const schein = (w, h, px, lampe = 1) => G.ckHaeuser(nach(w, h), 20, licht, lampe, px)[0] - G.ckHaeuser(nach(w, h), 20, licht, 0, px)[0];
+  const grad = Array.from({ length: 7200 }, (_, i) => (i * Math.PI) / 3600);
+  const breit = (px) => { let [max, lauf] = [0, 0]; for (const w of grad) { lauf = schein(w, 0.03, px) > 0.05 ? lauf + 1 : 0; max = Math.max(max, lauf); } return max / 20; };
+  const [bNah, bFern] = [0.004, 1.5].map(breit);
+  ok(bNah > 3 && bFern > 0.2 && bFern < 1.5, `Lichter im fernen Wasser sind ${bFern.toFixed(1)}° breit (nah ${bNah.toFixed(1)}°)`);
+  const hoch = [0.004, 1.5].map((px) => mittel(grad.flatMap((w) => [0.01, 0.04, 0.08, 0.12, 0.2].map((h) => schein(w, h, px)))));
+  ok(hoch[1] > 0.4 * hoch[0] && hoch[1] < 1.6 * hoch[0], `Das Licht im Wasser springt mit der Entfernung (nah ${hoch[0].toFixed(3)}, fern ${hoch[1].toFixed(3)})`);
+  const hellste = [...grad].sort((a, b) => schein(b, 0.01, 1.5) - schein(a, 0.01, 1.5)).slice(0, 120);
+  ok(mittel(hellste.map((w) => schein(w, 0.1, 1.5) / schein(w, 0.01, 1.5))) > 0.3, 'Die Lichtstreifen im fernen Wasser brechen gleich am Ufer ab');
+  ok(grad.every((w) => schein(w, 0.03, 1.5, 0) === 0), 'Am Tag liegen Lichtstreifen im Wasser');
+  const dach = (ufer) => { let h = 0; while (h < 5 && G.ckHaeuser(nach(1, h), ufer, licht, 0, 0.004)[3] > 0.45) h += 0.01; return h; };
+  ok(G.ckHaeuser([0, 1, 0], 1, licht, 0, 0.004)[3] === 0 && dach(1) > 0.4 && dach(1) < 1 && dach(20) < 0.6 * dach(1), `Über den Dächern steht kein Himmel, oder vom Hafen aus sind die Häuser nicht kleiner (${dach(1).toFixed(2)}, ${dach(20).toFixed(2)})`);
 }
 {
   // der Sockel (0,6 m Radius) steht 1,5 m entfernt in Richtung +z
