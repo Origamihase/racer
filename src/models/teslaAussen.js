@@ -376,6 +376,14 @@ export function raender() {
     const i = min(brust.length - 2, max(0, brust.findIndex((p) => p.u >= u) - 1));
     return misch(brust[i], brust[i + 1], (u - brust[i].u) / (brust[i + 1].u - brust[i].u));
   };
+  // Die Seitenscheiben stecken unten in dieser Falte. An der hinteren Spitze liegt das Blech in der Rundung zur Schulter ein
+  // wenig weiter außen als die Scheibe, dort kommt sie bis an seine Ecke heraus (0 bis 1)
+  const heraus = (u) => stufe(spitze.u - 0.24, spitze.u, u);
+  /** Punkt der Seitenscheibe an der Stelle u, um tief unter der Falte. */
+  const scheibe = (u, tief) => {
+    const p = sims(u);
+    return misch(seite(haus, u, p.y - tief), p, heraus(u));
+  };
 
   // Dachrahmen: Stationen entlang der Dachkante (dort treffen sich Seitenscheibe und Dach); unten außen die Oberkante der
   // Fenster, oben innen der Rand des Glasdachs, das zur C-Säule hin schmaler wird
@@ -435,7 +443,7 @@ export function raender() {
   // Station, an der die A-Säule aus der Haube kommt: Dort beginnt die Frontscheibe
   let saeule = 0;
   while (dachRand[saeule + 1].u < fussV(0.735)) saeule++;
-  return { S, Y, bei, reihe, auf, pkt, ober, NR, kF, kE, kD, kC, brust, spitze, sims, saeule, fenster, vorn, fensterVorn: fenster[vorn].u - 0.02, dachRand, glasRand, deckelRand, fussV, fussH };
+  return { S, Y, bei, reihe, auf, pkt, ober, NR, kF, kE, kD, kC, brust, spitze, sims, heraus, scheibe, saeule, fenster, vorn, fensterVorn: fenster[vorn].u - 0.02, dachRand, glasRand, deckelRand, fussV, fussH };
 }
 
 /** Fläche zwischen vier Rändern (Coons) in der Draufsicht: vorn A, hinten B (Mitte → Seite), Mitte C, Seite D. */
@@ -577,26 +585,13 @@ function scheiben(R, net) {
     }));
   }
   net.gitter(T);
-  // Seitenscheiben: Sie stecken unten in der Falte der Brüstung, oben enden sie am Dachrahmen. An der hinteren Spitze liegt
-  // das Blech in der Rundung zur Schulter ein wenig weiter außen als die Scheibe, dort kommt sie bis an seine Ecke heraus
+  // Seitenscheiben: unten stecken sie in der Falte der Brüstung, oben enden sie am Dachrahmen
   const O = R.fenster.slice(R.vorn);
   const nO = O.length - 1;
-  const heraus = (u) => stufe(R.spitze.u - 0.24, R.spitze.u, u);
-  /** Punkt der Scheibe an der Stelle u, um tief unter der Falte. */
-  const unten = (u, tief) => {
-    const p = R.sims(u);
-    return misch(seite(haus, u, p.y - tief), p, heraus(u));
-  };
-  const fuss = O.map((_, i) => unten(lerp(R.fensterVorn, R.spitze.u, i / nO), 0.012));
+  const fuss = O.map((_, i) => R.scheibe(lerp(R.fensterVorn, R.spitze.u, i / nO), 0.012));
   net.gitter([0, 1, 2, 3].map((j) => O.map((o, i) => {
     const p = misch(fuss[i], o, j / 3);
-    return setze(j === 3 ? o : misch(seite(haus, p.u, p.y), p, heraus(fuss[i].u)), lerp(KLAR, HINTEN, stufe(2.58, 2.66, p.u)), p.u < 2.64 ? 1 : 0);
+    return setze(j === 3 ? o : misch(seite(haus, p.u, p.y), p, R.heraus(fuss[i].u)), lerp(KLAR, HINTEN, stufe(2.58, 2.66, p.u)), p.u < 2.64 ? 1 : 0);
   })));
-  // Der Spalt zwischen Scheibe und Blech, von oben gesehen: Die Leiste (teslaTeile.js) deckt ihn nur von außen, steil von der
-  // anderen Seite sähe man sonst neben dem Fenster in die Tür. Oben hat er die Ecken des Blechs
-  net.gitter([
-    R.brust.map((p) => net.ecke(p, normale(form, p.u, p.x, p.y, N), [1, 1, 1, 1, 0])),
-    R.brust.map((p) => setze(unten(p.u, 0.02), 1)),
-  ], null, -1);
 }
 export { bleche, scheiben, LAMPE_V, LAMPE_H, NEBEL, NEBEL_R, MULDE, DIFFUSOR, EINLASS, BLECH_UNTEN, R_OBEN, R_LAMPE, R_ACHSE, R_LIPPE, R_UNTEN, K_BUG, K_TUER, K_HINTEN, K_HECK, K_ENDE };

@@ -9,12 +9,13 @@
 //  4. Keine Löcher: Von außen trifft der Blick überall zuerst eine Vorderseite (Rückseiten zeichnet das Spiel nicht, dort
 //     sähe man hindurch), und neben jeder Kante im Lack liegt gleich etwas darunter (beim Bau blitzten rund um die Leuchten
 //     helle Punkte durch). Teile, die sich eine Ecke mit dem Blech teilen, verformen sich mit ihm: auch mit Dellen keine
-//     Ritze.
+//     Ritze. Und hinter einer Scheibe steht kein zweites Glas, das zur Kamera zeigt: Es wäre über das vordere gemalt.
 //  5. Der Innenraum ragt nirgends durch Blech und Glas oder in die Radkästen, nichts steht vor dem Tagfahrlicht, und jede
 //     Fuge ist ein durchgehender Strich.
 //  6. Leuchten: Bremse, Rückfahrlicht und Blinker schalten die richtige Seite im Takt der anderen Wagen.
 //  7. Was sich im Lack spiegelt (gerechnet mit dem Text des Shaders): am Rand Bäume und Häuser, oben Himmel, keine harte
-//     Kante in der Mitte des Wagens, es zieht beim Fahren vorbei, und nachts leuchten die Lampen darin.
+//     Kante in der Mitte des Wagens, keine einzelnen Baumkronen als braune Flecken auf der Haube, es zieht beim Fahren
+//     vorbei, und nachts leuchten die Lampen darin.
 //  8. Der Umbau verschiebt keine Zahl aus der Zufallsfolge des Spiels.
 import * as THREE from 'three';
 import { installDom } from './lib/fakedom.mjs';
@@ -173,18 +174,24 @@ function nur(m, sieb, dreh = false) {
 }
 /** Durch das Glas der Leuchten sieht man hindurch, das der Fenster zählt als zu. */
 const fenster = nur(glas, (_, i) => glas.geometry.attributes.color.getW(i) > 0.5);
+/** Ist die Ecke i der unlackierten Teile aus diesem Stoff? */
+const aus = (stoff, i) => {
+  const F = teile.geometry.attributes.color.array;
+  return stoff.slice(0, 3).every((x, k) => Math.abs(F[3 * i + k] - x) < 1e-6);
+};
 
 // --- 4. Keine Löcher ----------------------------------------------------------------------------------------------------
 /**
  * Die Netze [Netz, zu] aus der Richtung d als Bild mit einem Punkt je raster Meter: vorn ist je Punkt der Weg bis zur
- * ersten Vorderseite (mit zu zählen auch Rückseiten), alles der bis zum ersten Dreieck überhaupt. Mit suche(offen, tiefe)
- * kommen die Stellen, an denen drei mal drei Punkte beieinander offen(n) sind: Am Umriss schaut an dünnen Leisten sonst
+ * ersten Vorderseite (mit zu zählen auch Rückseiten), hinten der bis zur letzten, alles der bis zum ersten Dreieck
+ * überhaupt. Mit suche(offen, tiefe) kommen die Stellen, an denen drei mal drei Punkte beieinander offen(n) sind: Am Umriss schaut an dünnen Leisten sonst
  * hier und da einer hervor.
  */
 function bild(netze, d, raster) {
   const [B, H] = [Math.ceil(5.2 / raster), Math.ceil(3.2 / raster)];
   const vorn = new Float32Array(B * H).fill(Infinity);
   const alles = new Float32Array(B * H).fill(Infinity);
+  const hinten = new Float32Array(B * H).fill(-Infinity);
   const x = new V(d.z, 0, -d.x).normalize();
   const y = new V().crossVectors(x, d);
   const mitte = new V(0, 0.72, 0);
@@ -221,6 +228,7 @@ function bild(netze, d, raster) {
           const n = j * B + i;
           if (t < alles[n]) alles[n] = t;
           if (deckt && t < vorn[n]) vorn[n] = t;
+          if (deckt && t > hinten[n]) hinten[n] = t;
         }
       }
     }
@@ -233,7 +241,7 @@ function bild(netze, d, raster) {
     }
     return wo;
   };
-  return { vorn, alles, suche };
+  return { vorn, hinten, alles, suche };
 }
 /** Wo steht vor der ersten Vorderseite, mehr als 5 cm näher, eine Rückseite? Dort fehlt im Spiel ein Stück Wagen. */
 function loecher(netze, d, raster) {
@@ -276,6 +284,22 @@ const netze = (glas) => [...[lack, teile, licht, glas, ...damageHooks.mirrors].m
   const ohne = loecher(netze(glas).map(([m, zu]) => [m === gehaeuse ? rahmenlos : m, zu]), blick(3, 0.06), 0.002).wo;
   ok(ohne.length > 50 && ohne.every((p) => p.y > 0.98 && Math.abs(p.x) > 0.8), `Lücken: Die Gegenprobe mit verkehrtem Spiegelrahmen findet ${ohne.length} Punkte`);
   console.log(`4. Löcher: ${grob.punkte} und ${fein.punkte} Bildpunkte aus 24 Richtungen, davon ${grob.wo.length} und ${fein.wo.length} offen`);
+
+  // Glas schreibt keine Tiefe: Zeigt in seinem Netz hinter einer Scheibe noch eine Fläche zur Kamera, malt sie sich darüber,
+  // sobald sie später an der Reihe ist. (Der Spalt unter den Seitenfenstern lag darin und stand als heller Strich quer über
+  // dem Glasdach. Er gehört ins Netz der Teile, die Gegenprobe legt ihn zurück.) Ein paar Punkte bleiben: An ihren Ecken
+  // wölbt sich die Heckscheibe selbst ein wenig nach innen, streifend gesehen liegt sie dort zweimal hintereinander.
+  const spalt = nur(teile, (v, i) => v.y > 0.93 && aus(STOFF.rand, i));
+  const darauf = [0, 0];
+  for (const hoch of [0.06, 0.45, 1.1]) for (let k = 0; k < 8; k++) {
+    const zu = bild(netze(glas).filter(([m]) => m !== glas), blick(k, hoch), 0.005).vorn;
+    [[[glas, false]], [[glas, false], [spalt, false]]].forEach((G, j) => {
+      const { vorn, hinten } = bild(G, blick(k, hoch), 0.005);
+      for (let n = 0; n < zu.length; n++) if (hinten[n] - vorn[n] > 0.05 && zu[n] > hinten[n] - 0.004) darauf[j]++;
+    });
+  }
+  ok(darauf[0] < 400, `Glas: An ${darauf[0]} Bildpunkten liegt hinter einer Scheibe noch Glas, das zur Kamera zeigt`);
+  ok(darauf[1] > 5000, `Glas: Die Gegenprobe mit dem Spalt unter den Fenstern findet nur ${darauf[1]} Punkte`);
 }
 /** Offene Kanten des Lacks auf der Außenhaut als [Anfang, Ende, dritte Ecke], ohne den Rand der Radläufe (dahinter ist es hohl). */
 function kanten() {
@@ -423,8 +447,6 @@ function kanten() {
 
   // Fugen sind durchgehende Striche: Ihre Enden dürfen unter einer Leiste liegen, dazwischen verdeckt sie nichts. (Die der
   // hinteren Tür tauchte unter dem Fenster an der Leiste unter und wieder auf, an der Ladesäule sah man dort einen losen Punkt)
-  const F = teile.geometry.attributes.color;
-  const aus = (stoff, i) => stoff.slice(0, 3).every((x, k) => Math.abs(F.array[3 * i + k] - x) < 1e-6);
   const striche = [];
   dreiecke(teile, (_, ids) => {
     if (!ids.every((i) => aus(STOFF.fuge, i))) return;
@@ -514,12 +536,13 @@ function kanten() {
   ok(uUmOrt?.value === root.position, 'Spiegelung: Bäume und Häuser stehen nicht rund um den Wagen, sondern fest in der Welt');
   const umgebung = { uUmWeg: 0, uLampe: 0, uLichtRing: 0, uLichtTex: () => [0.6, 0.5, 0.35, 1] };
   const baue = (t) => {
-    const [reihe, umfeld, nachts] = ['cwReihe', 'cwUmfeld', 'cwNachts'].map((n) => rechner(t, n));
-    return (p, r, U = umgebung) => {
+    const [reihe, flach, umfeld, nachts] = ['cwReihe', 'cwFlach', 'cwUmfeld', 'cwNachts'].map((n) => rechner(t, n));
+    // hinauf: wie weit die Fläche nach oben zeigt (y ihrer Normale), eine Tür 0, das Dach 1
+    return (p, r, U = umgebung, hinauf = 0) => {
       const l = Math.hypot(...r);
       const d = r.map((x) => x / l);
       const w = reihe(U, p, d);
-      return { u: umfeld(U, p, d, w), nachts: nachts(U, p, d, w) };
+      return { u: umfeld(U, p, d, w, flach(U, hinauf)), nachts: nachts(U, p, d, w) };
     };
   };
   const bild = baue(text);
@@ -548,13 +571,36 @@ function kanten() {
   let zieht = 0;
   for (let s = 0; s < 120; s += 4) zieht = Math.max(zieht, Math.abs(bild(tuer, [1, 0.35, 0.2], { ...umgebung, uUmWeg: s }).u[0] - grau));
   ok(zieht > 0.2, 'Spiegelung: Bäume und Häuser ziehen beim Fahren nicht vorbei');
+  // Haube und Deckel, aus Augenhöhe gesehen: Dort spiegelt sich der Himmel. (Ragte eine Baumkrone hinein, stand sie als brauner
+  // Fleck mitten auf der Haube und huschte beim Fahren darüber)
+  const flecken = (f) => {
+    const { position: Q, normal: M } = lack.geometry.attributes;
+    const [q, n, r, c] = [new V(), new V(), new V(), new V()];
+    let [punkte, dunkel] = [0, 0];
+    for (const auge of [[-2.9, 1.35, -4.7], [2.2, 1.6, -4.2], [-2.9, 1.5, 4.9], [1.5, 1.35, 3.9]]) for (let i = 0; i < Q.count; i++) {
+      q.fromBufferAttribute(Q, i);
+      n.fromBufferAttribute(M, i);
+      r.copy(q).sub(c.set(...auge)).normalize();
+      if (n.y < 0.94 || r.dot(n) > -0.02 || q.z * auge[2] < 0) continue;
+      if (r.reflect(n).y < 0.05) continue; // fast waagrecht: Dort steht die Hecke
+      punkte++;
+      let am = 1;
+      for (let s = 0; s < 120; s += 8) am = Math.min(am, f(q.toArray(), r.toArray(), { ...umgebung, uUmWeg: s }, n.y).u[0]);
+      if (am < 0.9) dunkel++;
+    }
+    return { punkte, dunkel };
+  };
+  const haube = flecken(bild);
+  ok(haube.punkte > 500 && !haube.dunkel, `Spiegelung: An ${haube.dunkel} von ${haube.punkte} Stellen auf Haube und Deckel spiegeln sich Bäume`);
+  const kronen = text.replace(/h = mix\(h, [\d.]+, flach\);/, '');
+  ok(kronen !== text && flecken(baue(kronen)).dunkel > 100, 'Spiegelung: Die Gegenprobe mit Bäumen auf der Haube fällt nicht auf');
   const s0 = uUmWeg.value;
   tesla.update(0.5, 30, 0, 0);
   ok(Math.abs(uUmWeg.value - s0 - 15) < 1e-6, `Spiegelung: nach 15 m Fahrt ist sie ${(uUmWeg.value - s0).toFixed(1)} m weiter`);
   ok(bild(tuer, [1, 0.05, 0]).nachts.every((x) => x === 0), 'Spiegelung: Am Tag leuchten Lampen im Lack');
   const nacht = bild(tuer, [1, 0.05, 0], { ...umgebung, uLampe: 1 }).nachts;
   ok(nacht[0] > 0.05 && nacht[0] < 1, `Spiegelung: Nachts sind die Lampen im Lack nicht zu sehen (${nacht[0].toFixed(2)})`);
-  console.log(`7. Spiegelung: größter Sprung über die Mitte ${jetzt.toFixed(3)}`);
+  console.log(`7. Spiegelung: größter Sprung über die Mitte ${jetzt.toFixed(3)}; Haube und Deckel: ${haube.punkte} Stellen, davon ${haube.dunkel} mit Bäumen`);
 }
 
 // --- 8. Zufall ----------------------------------------------------------------------------------------------------------

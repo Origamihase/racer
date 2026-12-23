@@ -59,7 +59,9 @@ const nach = (s, zeile, dazu) => {
 // und Häuser sind (grau statt himmelblau). cwNachts: was dort die Laternen und Fenster beleuchten (curve.js LICHTKARTE),
 // unten Straße und Gehsteig, darüber Hauswand und Kronen. p ist dafür der Punkt in der Welt.
 // boden: Straße und Pflaster sind heller als der Boden im Umgebungsbild (sky.js ENV_GROUND), schatten: dicht am Wagen.
-const UMFELD = { abstand: 9, hoehe: 4.4, hell: 0.3, boden: 1.5, schatten: 0.5, runde: 120, nachts: 0.8 };
+// flach (0 bis 1, cwFlach): Haube, Dach und Deckel liegen fast waagrecht und zeigen den Himmel. Ragte dort eine einzelne
+// Baumkrone hinein, stand sie als brauner Fleck mitten im Lack: Für sie ist die Reihe nur so hoch wie eine Hecke.
+const UMFELD = { abstand: 9, hoehe: 4.4, hecke: 0.9, hell: 0.3, boden: 1.5, schatten: 0.5, runde: 120, nachts: 0.8 };
 const K = LICHTKARTE;
 const z = (v) => v.toFixed(2);
 const UMFELD_GLSL = /* glsl */ `
@@ -68,10 +70,14 @@ uniform vec3 uUmOrt;
 float cwReihe(vec3 p, vec3 r) {
   return (${z(UMFELD.abstand)} - p.x * r.x / (abs(r.x) + 0.12)) / max(abs(r.x), 0.08);
 }
-vec2 cwUmfeld(vec3 p, vec3 r, float t) {
+float cwFlach(float hinauf) {
+  return smoothstep(0.8, 0.94, hinauf);
+}
+vec2 cwUmfeld(vec3 p, vec3 r, float t, float flach) {
   float unten = mix(${z(UMFELD.schatten)}, 1.0, smoothstep(0.05, 1.7, p.y / max(-r.y, 0.02) * length(r.xz)));
   float a = (p.z + r.z * t - uUmWeg) * ${((2 * Math.PI) / UMFELD.runde).toFixed(6)};
   float h = ${z(UMFELD.hoehe)} + (1.5 * sin(3.0 * a + 1.0) + 1.1 * sin(7.0 * a) + 0.7 * sin(13.0 * a + 2.0)) / (1.0 + t * t * 0.002);
+  h = mix(h, ${z(UMFELD.hecke)}, flach);
   float frei = smoothstep(h - 0.7, h + 0.7, p.y + r.y * t);
   float hoch = smoothstep(-0.07, 0.05, r.y);
   return vec2(mix(unten * ${z(UMFELD.boden)}, mix(${z(UMFELD.hell)}, 1.0, frei), hoch), hoch * (1.0 - frei));
@@ -97,7 +103,7 @@ const vorMain = (f, dazu) => f.replace('void main() {', `${dazu}void main() {`);
 const spiegelt = (f) => vorMain(nach(f, '#include <lights_fragment_maps>', `{
   vec3 umR = inverseTransformDirection(reflect(-geometryViewDir, normal), viewMatrix);
   float umT = cwReihe(vCwGerade - uUmOrt, umR);
-  vec2 um = cwUmfeld(vCwGerade - uUmOrt, umR, umT);
+  vec2 um = cwUmfeld(vCwGerade - uUmOrt, umR, umT, cwFlach(dot(normal, viewMatrix[1].xyz)));
   vec3 umN = cwNachts(vCwGerade, umR, umT);
   radiance = cwSpiegelbild(radiance, um, umN);
   #ifdef USE_CLEARCOAT

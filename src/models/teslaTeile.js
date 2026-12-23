@@ -205,6 +205,13 @@ function leisten(R, T) {
     const hoch = p.y + 0.015 * stufe(bugspitze, bugspitze + 0.045, u);
     return seite(form, u, u < R.fensterVorn ? hoch : min(hoch, fensterOben(R, u) + 0.002));
   }, 56, 2, (a, b) => [0.0008, 0.003, 0.002][2 * b], STOFF.leiste);
+  // Der Spalt darunter, zwischen Blech und Scheibe: Die Leiste deckt ihn nur von außen, durch das Glasdach sähe man sonst
+  // neben dem Fenster gegenüber nach draußen. Oben hat er die Ecken des Blechs. (Im Netz des Glases läge er auf dem Dach:
+  // Glas schreibt keine Tiefe, darin gewinnt, was später gezeichnet wird. Er stand dort als heller Strich)
+  T.gitter([
+    R.brust.map((p) => T.ecke(p, normale(form, p.u, p.x, p.y, N), STOFF.rand)),
+    R.brust.map((p) => T.ecke(R.scheibe(p.u, 0.02), normale(haus, p.u, p.x, p.y, N), STOFF.rand)),
+  ], null, -1);
   // Rahmen über den Fenstern
   const F = R.fenster;
   const feld = (u, x, y) => (u < 2.6 ? haus : form)(u, x, y);
