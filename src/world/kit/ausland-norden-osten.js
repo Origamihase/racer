@@ -7,6 +7,7 @@ import { ALP, bewalde, gelaende, linien, rausch } from './berge.js';
 import { arch } from './town.js';
 import { ballTree } from './parts.js';
 import { frei } from './stil.js';
+import { RENTIER, tierNetz } from './tiere.js';
 import { TAU, ss, around } from './wahrzeichen-formen.js';
 
 /** Meldet die Stücke dieses Teils an (T: Werkzeuge und Helfer), gibt die Helfer zurück, die spätere Teile brauchen. */
@@ -57,7 +58,7 @@ export function registerNordenOsten(T) {
       G.cyl(x + Math.sin(a) * r * 1.05, y + r * 0.5, z + Math.cos(a) * r * 1.05, r * 0.16, 0.02, r * 0.55, STO.gold, { seg: 4 });
     }
   }
-  landmark('stadshuset', { places: ['Stockholm'], slot: 'skyline', title: 'Rathaus mit drei Kronen', strahler: 0 }, (b) => {
+  landmark('stadshuset', { places: ['Stockholm'], slot: 'skyline', title: 'Rathaus mit drei Kronen', strahler: 0, backstein: [STO.brick] }, (b) => {
     const { F, G } = b;
     const near = !b.lod;
     const C = STO;
@@ -189,28 +190,7 @@ export function registerNordenOsten(T) {
     return { w: 80, d: 90, h: 57 };
   });
 
-  const ARC = { snow: 0xeef3f7, snowShade: 0xdfe7ee, line: 0x3f6fa8, log: 0xb5443a, logDark: 0x93382f, white: 0xf6f2ea, roof: 0x5a4a44, pine: 0x3f6f4f, pine2: 0x4f7f5a, fur: 0x8a6448, furLight: 0xd9c4a6, antler: 0xcab79a, nose: 0x5a4038, post: 0x8a6448, lamp: 0xffd98a, boards: [0xd2453a, 0xf2c94a, 0x3f7ab8, 0x3f8f5a] };
-  /** Rentier, schaut nach +x (Mitte unter dem Bauch bei x, z), Schulterhöhe etwa 1,2 m. */
-  function reindeer(b, x, z, ry) {
-    const { F } = b;
-    const near = !b.lod;
-    const C = ARC;
-    b.at(x, 0.15, z, ry, () => {
-      F.ball(0, 1.15, 0, 0.62, C.fur, { ws: near ? 10 : 6, hs: near ? 6 : 4, sx: 1.45, sz: 0.85, g: [0.85, 1.05] });
-      for (const [lx, lz] of [[0.55, 0.25], [0.55, -0.25], [-0.55, 0.25], [-0.55, -0.25]]) F.rod([lx, 0.95, lz], [lx, 0, lz], 0.1, C.fur, { seg: 5, r1: 0.08 });
-      F.rod([0.7, 1.35, 0], [1.05, 1.9, 0], 0.22, C.fur, { seg: 6, r1: 0.18 });
-      F.ball(1.15, 2.0, 0, 0.28, C.fur, { ws: 8, hs: 5, sx: 1.25 });
-      F.ball(1.0, 1.55, 0, 0.26, C.furLight, { ws: 6, hs: 4 });
-      F.ball(1.48, 1.96, 0, 0.09, C.nose, { ws: 5, hs: 3 });
-      F.ball(-0.95, 1.35, 0, 0.16, C.white, { ws: 5, hs: 3 });
-      if (near) for (const s of [-1, 1]) {
-        F.rod([1.05, 2.2, s * 0.12], [0.95, 2.75, s * 0.42], 0.05, C.antler, { seg: 4 });
-        F.rod([0.98, 2.5, s * 0.3], [1.25, 2.75, s * 0.36], 0.04, C.antler, { seg: 3 });
-        F.rod([0.95, 2.75, s * 0.42], [0.75, 3.0, s * 0.5], 0.04, C.antler, { seg: 3 });
-        F.ball(1.3, 2.12, s * 0.17, 0.05, C.nose, { ws: 4, hs: 2 });
-      }
-    });
-  }
+  const ARC = { snow: 0xeef3f7, snowShade: 0xdfe7ee, line: 0x3f6fa8, log: 0xb5443a, logDark: 0x93382f, white: 0xf6f2ea, roof: 0x5a4a44, pine: 0x3f6f4f, pine2: 0x4f7f5a, fur: 0x8a6448, post: 0x8a6448, lamp: 0xffd98a, boards: [0xd2453a, 0xf2c94a, 0x3f7ab8, 0x3f8f5a] };
   /** Fichte mit Schnee: drei Kegel, jeder mit weißer Kappe. */
   function snowSpruce(b, x, z, h) {
     const { F } = b;
@@ -239,7 +219,8 @@ export function registerNordenOsten(T) {
         ctx.fillText('66° 33′ N', cw / 2, ch * 0.74);
       });
       m.position.set(-9, 3.05, -5.9);
-      return [m];
+      // zwei Rentiere im Schnee neben der Hütte (tiere.js), ein Netz aus Plüsch
+      return [m, tierNetz(kit.core, [[-3.5, -14, 0.3], [-1, -19.5, 2.6]].map(([x, z, ry]) => ({ name: 'rentier', x, y: 0.15, z, ry: ry + Math.PI / 2, farben: RENTIER })))];
     },
   }, (b) => {
     const { F, G, L } = b;
@@ -274,8 +255,6 @@ export function registerNordenOsten(T) {
         for (const x of [-1.0, 1.0]) (L ?? F).ball(x, 2.4, 0.25, 0.14, C.lamp, { ws: 6, hs: 4 });
       }
     });
-    reindeer(b, -3.5, -14, 0.3);
-    reindeer(b, -1, -19.5, 2.6);
     for (const [x, z, h] of [[-17, -19, 7], [-14, -21.2, 8.5], [15, -21, 7.5], [17.5, -17, 6], [-18, -11, 5.5], [1.5, -21.8, 6.5]]) snowSpruce(b, x, z, h);
     // Wegweiser mit bunten Pfeilen (ohne Schrift)
     F.cyl(-15, 0.15, -6.5, 0.12, 0.1, 3.2, C.post, { seg: 6 });
@@ -342,17 +321,19 @@ export function registerNordenOsten(T) {
   });
 
   const DUB = { brick: 0xa85a44, white: 0xf4efe6, rail: 0x45494f, stone: 0xd6cdbd, step: 0xc9bfae, fan: 0xf3e6b8, pane: 0x4c5562, doors: [0xd2453a, 0xf2c94a, 0x3f7ab8, 0x3f8f5a, 0x8a5aa8, 0xf08a3a] };
-  landmark('georgianDoors', { places: ['Dublin'], slot: 'square', title: 'Bunte Haustüren' }, (b) => {
+  // sechs Reihenhäuser aus Ziegel, jedes etwas heller oder dunkler
+  const DUB_HAUS = [0, 1, 2, 3, 4, 5].map((i) => mix(DUB.brick, i % 2 ? 0xffffff : 0x000000, 0.06 + (i % 3) * 0.03));
+  landmark('georgianDoors', { places: ['Dublin'], slot: 'square', title: 'Bunte Haustüren', backstein: DUB_HAUS }, (b) => {
     const { F, G } = b;
     const near = !b.lod;
     const C = DUB;
     F.box(0, 0, -7, 46, 0.12, 14, C.stone, { skip: 'b' });
-    // sechs Reihenhäuser aus Ziegel, je mit anders gestrichener Tür unter einem Fächerfenster
+    // jedes Haus mit anders gestrichener Tür unter einem Fächerfenster
     const hw = 7.4;
     const fz = -3.2;
     for (let i = 0; i < 6; i++) {
       const x = -hw * 2.5 + i * hw;
-      const brick = mix(C.brick, i % 2 ? 0xffffff : 0x000000, 0.06 + (i % 3) * 0.03);
+      const brick = DUB_HAUS[i];
       F.box(x, 0, fz - 5, hw, 13.4, 10, brick, { g: [0.86, 1.04], skip: 'b' });
       F.box(x, 12.4, fz + 0.1, hw, 0.35, 0.3, C.white);
       if (i > 0) {
@@ -399,7 +380,7 @@ export function registerNordenOsten(T) {
   });
 
   const KRK = { brick: 0xb0563e, brickDark: 0x8f4532, brickLight: 0xc66e52, copper: 0x7fae98, gold: 0xe6c25a, attic: 0xf1e6cf, atticDark: 0xd9cbb0, roof: 0xb5503c, pane: 0x4c5562, plaza: 0xd9cdb6, dark: 0x4f3e36 };
-  landmark('marienkirche', { places: ['Krakau'], slot: 'square', title: 'Marienkirche und Tuchhallen', strahler: 0 }, (b) => {
+  landmark('marienkirche', { places: ['Krakau'], slot: 'square', title: 'Marienkirche und Tuchhallen', strahler: 0, backstein: [KRK.brick] }, (b) => {
     const { F, G } = b;
     const near = !b.lod;
     const C = KRK;

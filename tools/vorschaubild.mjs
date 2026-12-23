@@ -23,9 +23,9 @@ const HOEHE = 630;
 /** So viel größer wird gezeichnet und danach verkleinert: Schräge Kanten werden glatt. */
 const MAL = 2;
 /** So viele Sekunden, nachdem sein Gruß beginnt („Partypeople!“), hat Mini Adam die Hand oben. */
-const HAND_OBEN = 0.7;
+const HAND_OBEN = 0.64;
 /** Kamera von schräg vorn, im Maß des Wagens (Meter, −z ist vorn): Der Wagen steht rechts, links ist Platz für den Titel. */
-const KAMERA = { von: [-1.1, 1.35, -4.3], nach: [1.6, 0.69, 0], winkel: 35 };
+const KAMERA = { von: [-0.38, 1.35, -4.65], nach: [1.34, 0.69, 0], winkel: 35 };
 
 const STIL = `
   #hud, .hud, .screen, .toast, .tips { visibility: hidden !important; }
@@ -62,6 +62,7 @@ await s.kamera((camera, wagen, { von, nach, winkel }) => {
 const gegruesst = await s.ev((danach) => {
   const weiter = () => {
     window.__UHR.vor(1000 / 30);
+    // Nur das Zielbild zeichnen, die Bewegung davor in denselben Zeitschritten berechnen.
     __MA.step(1 / 30, 1 / 30, false);
   };
   const gruss = () => !!document.querySelector('.sub-bar.sub-adam');

@@ -6,7 +6,7 @@
 //   Cent, er ist bezahlt, die Gebote der Auktion bleiben Zehner, der Chat staunt, das Sprachstudio liest Adams Worte vor;
 //   Mini Adam schreibt nicht in den Chat. Ohne live (Prüfstände) kommt er nie.
 // - Der Pokal im Abspann (POKAL, ProSieben-Liveshow 26.04.2026) mit Adams Aufschrift, für die großen Streamer, die
-//   geraidet haben, und den kleinen, der bis zum Schluss wiederkam (kleine.js).
+//   geraidet haben, und kleine mit 150 Gästen (kleine.js).
 // - Die Bürstenfrau bleibt die Bürstenfrau (der „Bürstenmann“ der Clip-Auswertung ist dieselbe Händlerin), und nichts
 //   aus dem Gerichtssaal kommt ins Spiel.
 //   node tools/twitchfunde-test.mjs
@@ -162,14 +162,14 @@ for (const z of gebotsZeilen) {
 }
 for (const c of cents) console.log('  ' + c);
 
-// --- der Pokal im Abspann: für die großen, die geraidet haben, und den kleinen, der bis zum Schluss wiederkam ----------
+// --- der Pokal im Abspann: für die großen, die geraidet haben, und kleine mit 150 Gästen ----------
 {
   const { renderAbspann, overAus } = await import('./lib/abspann.mjs');
   const mit = await overAus({ secs: 60 });
-  mit.fans.raids = [{ name: 'König Knolli', n: 1, sum: 412 }, { name: 'Scarbex', n: 1, sum: 280 }, { name: 'SockenSusiTV', n: 4, sum: 180 }, { name: 'OnkelPommesTV', n: 1, sum: 31 }];
+  mit.fans.raids = [{ name: 'König Knolli', n: 1, sum: 412 }, { name: 'Scarbex', n: 1, sum: 280 }, { name: 'SockenSusiTV', n: 1, sum: 150 }, { name: 'OnkelPommesTV', n: 1, sum: 149 }];
   const text = renderAbspann(mit).text;
   for (const { name } of mit.fans.raids.slice(0, 3)) ok(text.includes(`${name}: für erfolgreichen und netten Auftritt beim Erfinder von IRL (Mini Adam, damit das nicht unklar ist)`), `Der Pokal für ${name} fehlt im Abspann`);
-  ok(!text.includes('OnkelPommesTV: für'), 'Pokal für einen kleinen Streamer, der nur einmal da war');
+  ok(!text.includes('OnkelPommesTV: für'), 'Pokal für einen kleinen Streamer mit weniger als 150 Gästen');
   const ohne = await overAus({ secs: 60 });
   ohne.fans.raids = [];
   ok(!renderAbspann(ohne).text.includes('Erfinder von IRL'), 'Pokal im Abspann ohne Raid');

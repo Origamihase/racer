@@ -41,6 +41,24 @@ Beim Bau lag nur das Foto aus Bispingen vor. Die anderen Modelle folgen den Besc
 | Wüstenrot | Burg Maienfels | Burg auf einem Bergvorsprung, Ringmauer mit Abwurferker über der Pforte zur Kirche, Eckturm mit Fachwerkaufsatz, in dem lange die Glocken der Kirche hingen ([Burg Maienfels](https://de.wikipedia.org/wiki/Burg_Maienfels)) | [Foto](https://commons.wikimedia.org/wiki/File:Burg_Maienfels_gesamt_20060916.jpg) | 18 m, links Flügel und Fachwerkhaus, rechts der kleine Turm mit schwarzen Kreuzen |
 | Zgorzelec | Dom Kultury | früher Oberlausitzer Gedenkhalle, 42 m, Kuppel mit Kaiserkrone ([MDK Zgorzelec](https://www.mdk.zgorzelec.eu/historia/budowa-i-architektura/)), vergoldet ([Görlitz-Tourismus](https://goerlitz-tourismus.de/2024/03/29/dom-kultury-zgorzelec/)), vier ionische Säulen und eine Viktoria aus Bronze ([Potestas](https://www.e-revistes.uji.es/index.php/potestas/article/download/4348/3885/18313)) | [Foto](https://commons.wikimedia.org/wiki/File:Miejski_Dom_Kultury,_Zgorzelec.jpg) | 24 m, vierseitige grüne Kuppel mit dunklen Glasfeldern zwischen den Rippen |
 
+## Backstein
+
+Steine mit Fugen tragen nur Wände, die in echt aus Backstein sind. Bei Häusern im Ort entscheidet das ihre Farbe, bei einem Bauwerk steht es am Modell: `backstein` in der Anmeldung eines Wahrzeichens, `klinker(…)` um ein Teil eines Brunnenplatzes ([STIL.md](STIL.md)). Meistens sagt es schon der Titel oder die Bildvorlage unten. Für diese Bauwerke haben wir es nachgelesen:
+
+| Ort | Bauwerk | Quelle |
+| --- | --- | --- |
+| Danzig | Krantor | [Krantor](https://de.wikipedia.org/wiki/Krantor_(Danzig)) |
+| Darmstadt | Hochzeitsturm | [Vielfalt der Moderne](https://vielfaltdermoderne.de/en/hochzeitsturm-2/) |
+| Flensburg | Nordertor | [Tafel am Tor](https://www.hmdb.org/m.asp?m=128412) |
+| Ingolstadt | Kreuztor | [Ingolstadt](https://phototravellers.de/ingolstadt-sehenswuerdigkeiten/) |
+| Kiel | Rathaus | [Kieler Rathaus](https://de.wikipedia.org/wiki/Kieler_Rathaus) |
+| München | Frauenkirche | [Frauenkirche](https://de.wikipedia.org/wiki/Frauenkirche_(M%C3%BCnchen)) |
+| Potsdam | Holländisches Viertel | [Holländisches Viertel](https://de.wikipedia.org/wiki/Holl%C3%A4ndisches_Viertel) |
+| Rostock | Kröpeliner Tor | [Kröpeliner Tor](https://www.mvp.de/rostock/entdecken/kroepeliner-tor-rostock/) |
+| Stralsund | Rathaus | [Rathaus Stralsund](https://www.stralsund.m-vp.de/entdecken/rathaus-stralsund/) |
+
+Glatt bleiben Bauwerke ohne Beleg und solche aus rotem Sandstein wie der Dom in Speyer.
+
 ## Bildvorlagen
 
 Diese Auswahl verlinkt Ansichten, die beim Entwurf zum Vergleich von Silhouetten, Dachformen und Farben dienten. Zu jedem Foto stehen Urheber und Lizenz auf der verlinkten Dateiseite. Die Modelle bestehen aus eigener Geometrie. Das Spiel liefert keine Fotos mit und lädt keine nach.

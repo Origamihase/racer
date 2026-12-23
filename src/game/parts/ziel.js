@@ -1169,6 +1169,7 @@ export class ZielPart {
     this.stats.brunnenTV++;
     // je Ortsdurchfahrt eine Folge: am Brunnen des Ziels gibt es danach keine zweite unterwegs (wayOffer)
     if (sec) this.wayDone.add(sec);
+    if (places[t.place]) this.folgenOrte.add(places[t.place].key);
     // ins Album (album.js): Die Folge zählt über alle Streams, und so heißt sie auch in Bauchbinde und Abspann-Route
     const town = this.world.town(sec);
     const kinds = town && town.plan && Array.isArray(town.plan.fountains) ? town.plan.fountains.map((f) => f.kind) : [];
@@ -1712,7 +1713,7 @@ export class ZielPart {
    */
   raidWish() {
     const T = this.crewT;
-    return !!T && T.raid <= WUNSCH.raidSoon && this.t >= CREW.raid.first[0] * 60 && this.t - this.raidT > WUNSCH.raidGap;
+    return !!T && !!this.grosse.raider && T.raid <= WUNSCH.raidSoon && this.t >= CREW.raid.first[0] * 60 && this.t - this.raidT > WUNSCH.raidGap;
   }
 
   /** Wunschbrunnen: Der Brunnen nimmt die Münze – es klingelt und plätschert, der Untertitel schreibt es. */

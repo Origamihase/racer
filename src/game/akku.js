@@ -6,6 +6,7 @@ import { clamp, pick, fmtCent, fmtKwh } from '../util.js';
 import { stopPlan, STOP } from '../world/xxl/charge.js';
 import { ladePreis } from '../map/ladepreis.js';
 import { WAY } from './parts/ziel.js';
+import { RUEBER } from './trip.js';
 import { POST } from '../map/parks.js';
 import { BRAKE_PLAN } from '../world/xxl/plan.js';
 import { hinweisTaste } from '../ui/controls.js';
@@ -38,8 +39,8 @@ export const AKKU_MOVING = 2;
 export const meterAkku = () => ({ next: 0, s: NaN, b: 0, open: { m: 0, pct: 0 }, real: { m: 0, pct: 0 }, park: null });
 /** Ein Weg, den kein Akku schafft (Akku.reachable): kein Ziel oder kein Park dahinter. */
 const NOWHERE = { m: Infinity, realM: 0 };
-/** So viele Sekunden braucht der Wagen auf der Autobahn noch hinüber in eine Ausfahrt, die er eben erst nehmen will. */
-const RUEBER = 3;
+/** Um höchstens so viele Meter darf der Weg zum geplanten Ladestopp schwanken und gilt noch als derselbe (stoppS). */
+const WEG_GLEICH = 100;
 /** Derselbe Ladeplatz (Park oder Ladesäule eines Orts)? */
 const gleich = (a, b) => a.park === b.park && a.post === b.post;
 
@@ -89,6 +90,8 @@ export class Akku {
     this.amRand = false;
     // der Park, den OMI zuletzt als zu weit gestrichen hat (journeyBattery); nach dem Laden wieder keiner
     this.dropped = -1;
+    // wo auf dem Band der geplante Stopp lag, als er eingeplant wurde (planStop; −∞: unbekannt, jeder Weg gilt als neu)
+    this.stoppS = -Infinity;
     // wann OMI den geplanten Park wieder auf „zu weit“ prüft (Spielzeit) und welchen Plan sie behalten hat
     // (journeyBattery). (Audit 8, Befund S1, 16.12.2026: Beide überlebten Game.start; die Spielzeit beginnt aber in
     // jedem Stream bei 0, und im nächsten Stream derselben Seite war die Prüfung so lange gesperrt, wie der vorige
@@ -188,20 +191,26 @@ export class Akku {
     // bleibt er, auch knapp: Sonst strich OMI ihn alle fünf Sekunden, nannte ihn gleich wieder, und der Wagen fuhr
     // an ihm vorbei leer (CI-Prüfung vom 08.12.2026, zielwahl unter verschobenem Zufall). Einmal geprüft, bleibt es bei
     // dieser Entscheidung, bis ein neues Ziel oder ein anderer Stopp den Weg ändert.
+    // Ist der Weg dorthin nicht länger geworden (stoppS), streicht sie ihn erst, wenn der Akku auch mit seiner Reserve
+    // nicht mehr reicht: Dafür ist sie da. (Code-Audit 11 R71-A5, 23.12.2026, Mitlesen eines Streams aus Leipzig:
+    // „Ladepark Braunschweig in 89 Kilometern liegt noch in Reichweite. Ladestopp einplanen?“, der Fahrer nahm an, und
+    // elf Sekunden später war der Stopp weg, „auf dem neuen Weg zu weit“ – es gab keinen neuen Weg, der Wagen hatte nur
+    // im Verkehr etwas mehr verbraucht) Und nicht, während der Wagen gerade abfährt (trip.nah).
     const key = trip.stop + ':' + trip.version;
-    if (trip.stop >= 0 && p.battery < A.early && this.g.t >= (this.recheck ?? 0) && key !== this.keep) {
+    if (trip.stop >= 0 && p.battery < A.early && this.g.t >= (this.recheck ?? 0) && key !== this.keep && !trip.nah()) {
       this.recheck = this.g.t + 5;
       const r = trip.nextRest();
       // (… und nur einmal je Park: Plant der Spieler ihn danach wieder ein, bleibt er eingeplant – sonst strich und
       // nannte OMI ihn alle fünf Sekunden neu, Prüfstand zielwahl, Keim 533; dropped, nach dem Laden wieder keiner)
-      if (r && r.planned && !this.reachable(r) && r.park !== this.dropped) {
+      const neu = !!r && trip.s + r.m > this.stoppS + WEG_GLEICH;
+      if (r && r.planned && !this.reachable(r, neu ? A.reserve : 1) && r.park !== this.dropped) {
         const pk = trip.stop;
         trip.setStop(-1);
         const alt = trip.nextRest(fits);
         // (derselbe Park ohne Plan, als Abstecher gerechnet, zählt nicht als etwas Besseres)
         if (alt && (alt.park !== pk || alt.post >= 0) && (fits(alt) || alt.km < r.km)) {
           this.dropped = r.park;
-          this.ohnePlan(fillTemplate(A.tooFar, { park: r.name }), 15);
+          this.ohnePlan(fillTemplate(neu ? A.tooFar : A.tooFarNow, { park: r.name }), 15);
           planned = false;
         } else {
           trip.setStop(pk);
@@ -361,11 +370,11 @@ export class Akku {
    * Erreicht der Wagen das Stück Weg r (m Meter Straße, davon realM auf echter Straße; ein Ladepark aus trip.restsAhead
    * oder trip.reach() bis zum Ziel) mit dem Akku, den er hat, und der Reserve? Der Akku leert sich je Sekunde, im
    * Zeitraffer der offenen Strecke trägt ein Prozent rund zwanzigmal so viele Reisekilometer wie auf echter Straße – je
-   * Meter Straße dagegen kostet die Fahrt fast überall gleich viel (perM).
+   * Meter Straße dagegen kostet die Fahrt fast überall gleich viel (perM). reserve: so viel des Akkus zählt.
    */
-  reachable(r) {
+  reachable(r, reserve = REISE_AKKU.reserve) {
     const need = (r.m - r.realM) * this.perM('open') + r.realM * this.perM('real');
-    return need <= this.g.player.battery * REISE_AKKU.reserve;
+    return need <= this.g.player.battery * reserve;
   }
 
   /**
@@ -485,6 +494,8 @@ export class Akku {
     // (liegt der Ort abseits des Wegs, ist er ein Abstecher: trip.restsAhead, wenn am Weg nichts in Reichweite ist)
     if (r.post >= 0) trip.setPost(r.post, !!r.abstecher);
     else trip.setStop(r.park);
+    const halt = trip.nextRest();
+    this.stoppS = halt && halt.planned ? trip.s + halt.m : -Infinity;
     this.g.ui.dropKey('ladestopp');
     this.g.stats.stopsPlanned++;
     // (lautet, wie es ist, wenn OMI spricht: die Kilometer von dann; ist der Stopp inzwischen erreicht, gestrichen oder

@@ -12,15 +12,16 @@
 //   bevorteilt werden …, sondern auch die Erwachsenen.“ (58:51)
 // - der Einkaufswagen, der wie ein Auto in einer Parkbucht steht: Der Chat verlangt „Stell den Wagen neben das Auto“,
 //   Adam: „Hab ich ja gerade gemacht.“ (58:40)
-// - die vollen Buchten: „Hier ist alles voller Autos, aber keine Leute.“ (59:03)
+// - die vollen Buchten: „Hier ist alles voller Autos, aber keine Leute.“ (59:03); einer davon ist der Wagen des
+//   Hausmeisters (data-aufschriften.js), der vorn an der Straße steht
 // - der Lautsprecher am Vordach: Adam ließ im Markt „lustige Namen so Bart-Simpson-mäßig ausrufen“ (Podcast Henke’s
 //   Corner 72, youtu.be/ptA5QyqOMfQ, 2:07:28); die Namen dazu kommen als Durchsagen (data.js)
 // Der Pylon an der Straße und der Hausmeister davor stehen in world/xxl/lafamila.js.
 import { PAL, CITY, mix, textPanel } from './citycore.js';
 import { STREET } from './layout.js';
-import { stehendesAuto } from './street.js';
 import { landmark } from './wahrzeichen-liste.js';
 import { FARBEN, nameszug, parkplatzZeile } from '../../models/lafamila.js';
+import { TRANSPORTER } from '../../data-aufschriften.js';
 import { css } from '../../models/piktogramme.js';
 import { SCHRIFTEN, setze } from '../../schriftsatz.js';
 import { sunUniforms } from '../../curve.js';
@@ -41,6 +42,19 @@ const M = {
   bucht: { x0: 4.3, w: 2.72, z: -8.8, l: 5.0, links: 7, rechts: 3 },
   tafel: { w: 13.6, h: 3.1, z: -2.1 },
 };
+
+/** Mitte der Bucht i neben dem Gang (m quer), s −1 links, 1 rechts. */
+const buchtMitte = (i, s) => M.tuer + s * (M.bucht.x0 + i * M.bucht.w);
+// Alles voller Autos, aber keine Leute: Bucht, Seite, Typ und Lack. Dieselben Wagen wie im Verkehr, gezeichnet mit allen
+// anderen des Orts (standwagen.js); wer in einer ungeraden Bucht steht, zeigt sein Heck
+const PARKT = [
+  [1, -1, 'kompakt', 0x4aa3d8], [3, -1, 'transporter', TRANSPORTER.find((t) => t.n === 'Der Hausmeister')], [4, -1, 'suv', 0xf2c230],
+  [5, -1, 'kompakt', 0xf2f3f0], [6, -1, 'klein', 0xf6b7c9], [1, 1, 'klein', 0xa8d672], [2, 1, 'kompakt', 0xc9372c],
+];
+const stehend = ([i, s, typ, lack]) => ({
+  typ, x: buchtMitte(i, s), y: STREET.top, z: M.bucht.z + 0.1, ry: i % 2 ? 0 : Math.PI,
+  ...(typ === 'transporter' ? { tafel: lack } : { farbe: lack }),
+});
 
 // hier stehen die Kiste und das Kinderauto an der Kante des Brunnenplatzes (m quer zur Mitte)
 const KISTE = -12.6;
@@ -136,8 +150,7 @@ function markt(b) {
   F.box(0, 0, M.markt.z / 2, M.w, top, -M.markt.z, PAL.asphaltTown, { skip: 'b' });
   const linie = (x, z, w, d) => F.box(x, top, z, w, 0.012, d, PAL.marking, { skip: 'b' });
   const B = M.bucht;
-  // Mitte der Bucht i neben dem Gang, s −1 links, 1 rechts
-  const mitte = (i, s) => M.tuer + s * (B.x0 + i * B.w);
+  const mitte = buchtMitte;
   if (near) {
     for (const [s, n] of [[-1, B.links], [1, B.rechts]]) for (let i = 0; i <= n; i++) linie(mitte(i - 0.5, s), B.z, 0.12, B.l);
     // Zebrastreifen auf dem Gang zur Tür
@@ -149,13 +162,7 @@ function markt(b) {
       G.disc(0, 0.32, 0.006, 0.3, PAL.marking, { seg: 14 });
     });
   }
-  // Alles voller Autos, aber keine Leute; in einer Bucht parkt ein Einkaufswagen
-  const wagen = [
-    [1, -1, 'kompakt', 3.9, 1.72, CITY.cloth[1]], [3, -1, 'klein', 3.2, 1.62, CITY.cloth[3]], [4, -1, 'suv', 4.5, 1.85, CITY.cloth[6]],
-    [5, -1, 'kompakt', 3.9, 1.72, PAL.frame], [6, -1, 'klein', 3.2, 1.62, CITY.cloth[2]],
-    [1, 1, 'klein', 3.2, 1.62, CITY.cloth[7]], [2, 1, 'kompakt', 3.9, 1.72, CITY.cloth[0]],
-  ];
-  for (const [i, s, typ, l, w, farbe] of wagen) b.at(mitte(i, s), top, B.z + 0.1, i % 2 ? Math.PI : 0, () => stehendesAuto(b, typ, l, w, { farbe }));
+  // Neben den Autos (PARKT) parkt in einer Bucht ein Einkaufswagen
   b.at(mitte(2, -1), top, B.z + 1.2, 0.12, () => b.xf([0, 0, 0], [0, 0, 0], 1.12, () => einkaufswagen(b)));
   // Sammelbox der Einkaufswagen neben dem Gang (rechte erste Bucht): sechs ineinander, darüber ein Bügel
   b.at(mitte(0, 1), top, B.z, 0, () => {
@@ -267,7 +274,7 @@ const rahmen = (ctx, w, h, grund, rand, dick) => {
 };
 
 landmark('laFamila', {
-  places: [LAFAMILA_ORT], slot: 'square', title: 'La Famila',
+  places: [LAFAMILA_ORT], slot: 'square', title: 'La Famila', wagen: PARKT.map(stehend),
   extras: (kit) => {
     const tafel = (key, w, h, px, x, y, z, ry, malen) => {
       const m = textPanel(kit.core, 'lafamila:' + key, w, h, px, malen);

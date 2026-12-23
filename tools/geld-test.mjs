@@ -333,7 +333,8 @@ console.log('BontanaBack und Scarbex (Reise):');
     const tag = (l) => (l[0] === '[' ? l.slice(1, l.indexOf(']')).split(' ') : []);
     const ohne = [...zeilen].filter((l) => /(?:mon|diens|donners|frei|sams|sonn)tag|mittwoch|sonnabend/i.test(l) && !OHNE_TAG.includes(l) && !tag(l).some((k) => ['donnerstag', 'keindonnerstag', 'keinsamstag'].includes(k)));
     ok(!ohne.length, `Wochentag: ${ohne.length} Zeilen mit einem Wochentag ohne Stichwort: „${ohne.join('“, „')}“`);
-    // … und gezogen wie im Spiel (chatLine): Am Samstag der Prüfuhr und an einem Donnerstag kommt nur die Zeile, die da stimmt
+    // … und gezogen wie im Spiel (chatLine): An einem Samstag und an einem Donnerstag kommt nur die Zeile, die da stimmt
+    // (18 Uhr am Ort des Rechners, denn dort fragt das Spiel nach dem Wochentag: Die Prüfuhr zeigt in Tokio schon Sonntag)
     const g = journey(DRIVERS[0], 0.05, 77).game;
     for (const [topf, re, samstags] of [['bontanaEnde', /nicht mal Donnerstag/, true], ['restless', /Schlaf-Stream ist doch samstags/, false]]) {
       const satz = CHAT[topf].filter((l) => re.test(l)).map((l) => (l[0] === '[' ? l.slice(l.indexOf(']') + 2) : l));
@@ -343,8 +344,8 @@ console.log('BontanaBack und Scarbex (Reise):');
         for (let k = 0; k < 400; k++) if (satz.includes(g.chatLine(CHAT[topf]))) n++;
         return n;
       };
-      const sa = zieh(PRUEF_UHR());
-      const don = zieh(Date.UTC(2026, 10, 19, 18, 0, 0));
+      const sa = zieh(new Date(2026, 10, 14, 18).getTime());
+      const don = zieh(new Date(2026, 10, 19, 18).getTime());
       ok(satz.length === 1 && (samstags ? sa > 0 && don === 0 : sa === 0 && don > 0), `Wochentag: „${satz[0]}“ am Samstag ${sa}×, am Donnerstag ${don}× von 400`);
     }
   }
@@ -677,8 +678,9 @@ console.log('Die Leute des Streams (Reise):');
     ok(gezogen >= 20 && !falsch.length, `Rekord: ${falsch.length} von ${gezogen} gezogenen Vergleichen stimmen nicht, etwa bei ${falsch[0]}`);
   }
   // der Abspann der Reise: die Leute mit ihren Berufen, und am Ende die Zeile des Gedenkens im Wortlaut
+  ok(CREW.mods.includes('Nils') && CREW.discord.includes('Nils'), 'Nils moderiert und erinnert an den Discord');
   const names = ABSPANN_REISE.map(([, v]) => v).join(' | ');
-  const want = ['Elti und IceBonbon', 'Arno Nühm', 'Wils, Walte, AchPünktchen, Delta34st, Eismann077, Cptbalu1991, Kieskauer und Muyinnchen', 'Wils und DomZe', 'König Knolli und Scarbex'];
+  const want = ['Elti und IceBonbon', 'Arno Nühm', 'Nils, Walte, AchPünktchen, Delta34st, Eismann077, Cptbalu1991, Kieskauer und Muyinnchen', 'Nils und DomZe', 'König Knolli und Scarbex'];
   ok(want.every((w) => ABSPANN_REISE.some(([, v]) => v === w)), `Abspann: ${names}`);
   // nicht im Abspann (Eigentümer, 23.11.2026): kein „Großbieter vom Dienst“ (BontanaBack steht bei den Navi-Geboten), keine Drohne
   ok(![...ABSPANN_CREW, ...ABSPANN_REISE].some(([k, v]) => /Großbieter|Drohne/.test(k) || v === 'BontanaBack' || v === 'die Drohne'), `Abspann mit Großbieter oder Drohne: ${names}`);

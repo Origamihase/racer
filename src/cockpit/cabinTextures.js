@@ -223,7 +223,7 @@ function rr(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-function banana(ctx, x, y, s, rot) {
+function banana(ctx, x, y, s, rot, detail = false) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(rot);
@@ -241,8 +241,40 @@ function banana(ctx, x, y, s, rot) {
   ctx.strokeStyle = '#8a5a12';
   ctx.stroke();
   ctx.fillStyle = '#6b4310';
-  ctx.fillRect(41, -29, 6, 6);
+  if (detail) {
+    ctx.fillRect(-45, -21, 5, 6);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-29, -13);
+    ctx.quadraticCurveTo(3, 5, 33, -15);
+    ctx.strokeStyle = '#fff49b';
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(42, -24);
+    ctx.lineTo(50, -26);
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = '#675021';
+    ctx.stroke();
+    ctx.strokeStyle = '#9db740';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  } else ctx.fillRect(41, -29, 6, 6);
   ctx.restore();
+}
+
+// Dasselbe Motiv wie im Becherhalter, hochkant in der Lücke zwischen Daumen und Fingern.
+// In Außenansicht, Facecam und Cockpit teilen sich alle Flaschen in der Hand diese Textur.
+let handLabel;
+export function bananaLabel() {
+  if (!handLabel) {
+    const c = canvas(512, 192);
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#faf6e8';
+    ctx.fillRect(0, 0, c.width, c.height);
+    banana(ctx, 245, 98, 1.32, -1.23, true);
+    handLabel = finish(c);
+  }
+  return handLabel;
 }
 
 function cloud(ctx, x, y, s, color) {

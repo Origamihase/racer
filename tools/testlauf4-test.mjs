@@ -14,7 +14,7 @@
 //    nah wie fern; es leuchtet nur der fahrende Verkehr.
 // 6. „Finger beim Winken ausstrecken“: Die winkende Hand ist offen – Handteller, vier gespreizte Finger und der Daumen
 //    (Figur in Außenansicht und Facecam: adamSculpt.js armOpenL/R; Ich-Perspektive: hands.js openHandGeometry); sie
-//    ersetzt den Fäustling nur beim Winken, beim Jubeln, mit Megafon oder Flasche bleibt die Faust. Geprüft an den
+//    ersetzt den Fäustling nur beim Winken, für die Flasche gibt es einen eigenen Griff (prost-test). Geprüft an den
 //    Netzen (Finger mit Lücken dazwischen, wo der Fäustling keine hat) und an der Umschaltung (miniAdam.js, cockpit.js).
 // 5. Intro: „Wenn Mini Adam im Intro winkt, soll er ‚Partypeople‘ sagen (nicht ‚Hallo Partypeople‘)“ und (laden2, 21.11.
 //    18:45 UTC) „Es sollte zuerst ‚Wir sind live‘ und danach ‚Partypeople‘ kommen“: Das Sprachstudio meldet den Stream,
@@ -63,16 +63,18 @@ import { places } from '../src/map/graph.js';
 import { readFileSync } from 'node:fs';
 import { REPARATUR, CHAT, PARTYPEOPLE } from '../src/data.js';
 import { SCENE } from '../src/world/xxl/charge.js';
+import { node as domNode } from './lib/fakedom.mjs';
+import { buildMiniAdam } from '../src/models/miniAdam.js';
 import { buildAdamGeometry } from '../src/models/adamSculpt.js';
 import { openHandGeometry, mittenGeometry } from '../src/cockpit/hands.js';
-import { LAMP_OFF } from '../src/world/kit/street.js';
+import { LAMPE_AUS, TEIL, paletteLesen, standMaterial } from '../src/models/fernform.js';
 import { PAL } from '../src/world/kit/palette.js';
 import { Gegenverkehr, GEGEN, twoWay, oncomingX } from '../src/world/xxl/gegenverkehr.js';
 import { APPEAR } from '../src/world/traffic.js';
 import { CAR_TYPES } from '../src/models/vehicles.js';
 import { autoTarget, squareOf } from '../src/world/xxl/plan.js';
 import { Group, Color } from 'three';
-import { parkNetze } from '../src/models/autobau.js';
+import { wagenFlaechen } from './lib/stehwagen.mjs';
 import { CHEER } from '../src/game/economy.js';
 import { ZUFRIEDEN } from '../src/game/satisfaction.js';
 import { Menus } from '../src/ui/menus.js';
@@ -723,9 +725,20 @@ console.log('6. Finger beim Winken:');
     res.push(`Ich-Perspektive ${s < 0 ? 'links' : 'rechts'}: ${f.n} Finger (Fäustling ${m.n})`);
     ok(f.n === 4 && f.w > 0.06, `Ich-Perspektive ${s}: ${f.n} Finger auf ${f.w.toFixed(3)} m`);
   }
-  // umgeschaltet wird nur beim Winken: Jubeln (die Faust wippt), Megafon und Flasche behalten den Fäustling
-  const mini = readFileSync(new URL('../src/models/miniAdam.js', import.meta.url), 'utf8');
-  ok(/const open = waving && !mega && !gest\.bottle && gest\.wave > 0\.3 && gest\.cheer < 0\.15;\s*const geo = open \? \(side < 0 \? G\.armOpenL : G\.armOpenR\) : side < 0 \? G\.armL : G\.armR;\s*if \(arm\.userData\.skin\.geometry !== geo\) arm\.userData\.skin\.geometry = geo;/.test(mini), 'miniAdam.js: die Hand wird beim Winken nicht offen');
+  // Welche Hand zeigt die Figur wirklich? Im Stehen winkt sie mit der anderen Hand als am Steuer.
+  const doc = globalThis.document;
+  globalThis.document = { createElement: domNode };
+  const adam = buildMiniAdam();
+  globalThis.document = doc;
+  for (const [t, pose, hand, faust, offen] of [[1, 'drive', adam.armR, G.armR, G.armOpenR], [6, 'stand', adam.armL, G.armL, G.armOpenL]]) {
+    adam.setPose(pose);
+    adam.animate(t, {});
+    adam.gesture('wave');
+    adam.animate(t + 1, {});
+    ok(hand.userData.skin.geometry === offen, `${pose}: die Hand wird beim Winken nicht offen`);
+    adam.animate(t + 3, {});
+    ok(hand.userData.skin.geometry === faust, `${pose}: nach dem Winken bleibt die Hand offen`);
+  }
   const cock = readFileSync(new URL('../src/cockpit/cockpit.js', import.meta.url), 'utf8');
   ok(/const open = up > 0\.3 && kc < 0\.2 && !g\.bottle && !\(g\.megafon > 0\);/.test(cock) && /if \(G\.mitten && hand\.geometry !== G\.mitten\) hand\.geometry = G\.mitten;/.test(cock), 'cockpit.js: die Hand der Ich-Perspektive wird beim Winken nicht offen');
   console.log('  ' + res.join(' · '));
@@ -736,32 +749,26 @@ console.log('7. Geparkte Autos leuchten nicht:');
 {
   // Helligkeit (sRGB-Werte, Rec. 709) und Sättigung der Lampenfarben
   const lum = (c) => (0.2126 * ((c >> 16) & 255) + 0.7152 * ((c >> 8) & 255) + 0.0722 * (c & 255)) / 255;
-  ok(lum(LAMP_OFF.tail) < 0.6 * lum(PAL.red) && ((LAMP_OFF.tail >> 16) & 255) > ((LAMP_OFF.tail >> 8) & 255), `Rücklicht aus ${LAMP_OFF.tail.toString(16)} (Helligkeit ${lum(LAMP_OFF.tail).toFixed(2)}, an ${lum(PAL.red).toFixed(2)})`);
-  ok(lum(LAMP_OFF.head) < 0.65, `Scheinwerfer aus ${LAMP_OFF.head.toString(16)} (Helligkeit ${lum(LAMP_OFF.head).toFixed(2)})`);
-  // die Netze der geparkten Autos selbst: Rückleuchten und Scheinwerfer tragen die Farben von LAMP_OFF, nichts darin
-  // ist so hell und rot wie ein Rücklicht im Betrieb (nah und fern, alle drei Typen der Straße)
-  const street = readFileSync(new URL('../src/world/kit/street.js', import.meta.url), 'utf8');
-  ok(/parkNetze\(p, LAMP_OFF, grob\b/.test(street), 'street.js: geparkte Autos bauen nicht mit LAMP_OFF');
-  const farbe = (h) => new Color(h).toArray().map((v) => v.toFixed(4)).join();
+  const { licht: rueck, linse: vorn } = LAMPE_AUS;
+  ok(lum(rueck) < 0.6 * lum(PAL.red) && ((rueck >> 16) & 255) > ((rueck >> 8) & 255), `Rücklicht aus ${rueck.toString(16)} (Helligkeit ${lum(rueck).toFixed(2)}, an ${lum(PAL.red).toFixed(2)})`);
+  ok(lum(vorn) < 0.65 && lum(LAMPE_AUS.tagfahr) < 0.65, `Scheinwerfer aus ${vorn.toString(16)} (Helligkeit ${lum(vorn).toFixed(2)})`);
+  // die Zeile stehender Wagen in der Palette: Kein Teil leuchtet, die Leuchten tragen die Farben von LAMPE_AUS, und keine
+  // ist so hell und rot wie ein Rücklicht im Betrieb. Jeder Wagen hat vorn und hinten welche, nah wie fern
   const an = new Color(PAL.red);
-  let netze = 0;
-  for (const typ of ['klein', 'kompakt', 'suv']) {
-    for (const grob of [false, true]) {
-      const n = parkNetze(CAR_TYPES[typ], LAMP_OFF, grob);
-      const da = new Set();
-      let hell = 0;
-      for (const g of [n.lack, n.glas, n.rest]) {
-        const c = g.attributes.color.array;
-        for (let i = 0; i < c.length; i += 3) {
-          da.add([c[i], c[i + 1], c[i + 2]].map((v) => v.toFixed(4)).join());
-          if (c[i] >= an.r * 0.9 && c[i] > 3 * c[i + 1] && c[i] > 0.2) hell++;
-        }
-      }
-      ok(da.has(farbe(LAMP_OFF.tail)) && da.has(farbe(LAMP_OFF.head)) && hell === 0, `geparktes Auto ${typ}${grob ? ' fern' : ''}: Lampen nicht aus (${hell} helle rote Ecken)`);
-      netze++;
-    }
+  for (const [name, spalte] of Object.entries(TEIL)) {
+    const { f, licht, vorn: weiss, nachts } = paletteLesen(0x3f8fd0, spalte, 'steht');
+    ok(licht === 0 && weiss === 0 && nachts === 0, `stehender Wagen: ${name} leuchtet (${licht}, ${weiss}, ${nachts})`);
+    if (LAMPE_AUS[name] !== undefined) ok(new Color(LAMPE_AUS[name]).toArray().every((v, i) => Math.abs(v - f[i]) < 0.01), `stehender Wagen: ${name} hat die Farbe ${f.map((v) => v.toFixed(2))} statt der von LAMPE_AUS`);
+    if (['licht', 'lichtGlas', 'bremse'].includes(name)) ok(f[0] < 0.5 * an.r, `stehender Wagen: ${name} ist so rot wie ein Rücklicht im Betrieb (${f.map((v) => v.toFixed(2))})`);
   }
-  console.log(`  geparkte Autos (${netze} Netze): Rücklicht ${LAMP_OFF.tail.toString(16)} (Helligkeit ${lum(LAMP_OFF.tail).toFixed(2)} statt ${lum(PAL.red).toFixed(2)}), Scheinwerfer ${LAMP_OFF.head.toString(16)} (${lum(LAMP_OFF.head).toFixed(2)} statt ${lum(0xfff4cc).toFixed(2)})`);
+  for (const m of [standMaterial(), standMaterial(0x3f8fd0)]) ok(m.emissiveIntensity === 0, `Das Material stehender Wagen leuchtet (${m.emissiveIntensity})`);
+  let formen = 0;
+  for (const typ of [...Object.keys(CAR_TYPES), 'lkw']) for (const form of ['nah', 'mitte', 'fern']) {
+    const da = new Set(wagenFlaechen(typ, form).map((t) => t.teil));
+    ok(da.has('licht') && da.has('linse'), `stehender Wagen ${typ} (${form}): Rücklichter oder Scheinwerfer fehlen`);
+    formen++;
+  }
+  console.log(`  stehende Wagen (${formen} Formen): Rücklicht ${rueck.toString(16)} (Helligkeit ${lum(rueck).toFixed(2)} statt ${lum(PAL.red).toFixed(2)}), Scheinwerfer ${vorn.toString(16)} (${lum(vorn).toFixed(2)} statt ${lum(0xfff4cc).toFixed(2)})`);
 }
 
 // --- 8. Gegenverkehr auf Orts- und Landstraßen --------------------------------------------------------------------

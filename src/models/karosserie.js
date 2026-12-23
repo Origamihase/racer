@@ -23,16 +23,10 @@ const { cos, hypot, max, min, PI, pow, sin } = Math;
  * Wagen ist dort rund 20 Pixel lang, die Räder sitzen als Scheiben vor dem Blech), Zeilen.
  */
 const STUFEN = [
-  { name: 'nah', winkel: 14, weit: 0.8, bogen: 11, zeilen: [0, 2, 3, 4, 5, 6, 7, 8] },
+  { name: 'nah', winkel: 14, weit: 0.8, bogen: 16, zeilen: [0, 2, 3, 4, 5, 6, 7, 8] },
   { name: 'mitte', winkel: 27, weit: 1.0, bogen: 6, zeilen: [0, 2, 3, 5, 8] },
   { name: 'fern', winkel: 42, weit: 2.2, bogen: 0, zeilen: [0, 2, 5, 8] },
 ];
-/**
- * Geparkt aus der Nähe (K.leer): die mittlere Form, aber mit runden Radläufen, denn man fährt dicht daran vorbei. halb:
- * Die Kante des Radlaufs knickt in jedem Feld noch einmal, rund wie aus doppelt so vielen Feldern, ohne dass die Zeilen
- * darüber mehr Spalten brauchen.
- */
-const GEPARKT = { ...STUFEN[1], name: 'geparkt', halb: true };
 /** Zeilen der Haut mit harter Kante: Unterkante der Türen, Knick an der Schulter. */
 const KNICKE = new Set([2, 5]);
 
@@ -286,9 +280,9 @@ function spalten(K, S) {
  * der Radhäuser, wo sie anders sind als beim Pkw (models/sattelzug.js).
  */
 export function baueHaut(n, K, stufe, farbe) {
-  const S = K.leer && stufe === 1 ? GEPARKT : STUFEN[stufe];
+  const S = STUFEN[stufe];
   const { haut, half, wr, axles, cl, z } = K;
-  K.bogen = S.bogen * (S.halb ? 2 : 1);
+  K.bogen = S.bogen;
   K.auf.haut = new Grund();
   const Z = K.zeilenListe ?? S.zeilen;
   const knicke = K.knicke ?? KNICKE;
@@ -299,13 +293,6 @@ export function baueHaut(n, K, stufe, farbe) {
     if (c.t === 0 || c.t === K.G.lang) m[0] = 0;
     return [...q, ...m];
   };
-  // (S.halb) die Ecke auf der Kante des Radlaufs mitten in seinem Feld zwischen den Spalten A und B
-  const bogenecke = (A, B) => {
-    const w = (A.w + B.w) / 2;
-    const [a, y] = [K.G.seite(A.a - K.rA * cos(w)), wr + K.rA * sin(w)];
-    return { a, b: y, e: [...haut.f(a, y), ...haut.normale(a, y + 0.024)] };
-  };
-  const imBogen = (A, B) => S.halb && A.a !== undefined && A.a === B.a;
   for (let b = 0; b < Z.length - 1; b++) {
     const [k0, k1] = [Z[b], Z[b + 1]];
     const d0 = knicke.has(k0) || b === 0 ? 1 : 0;
@@ -314,22 +301,8 @@ export function baueHaut(n, K, stufe, farbe) {
     for (let i = 0; i < C.length - 1; i++) {
       const [A, B] = [C[i], C[i + 1]];
       if (B.t - A.t < 1e-6) continue;
-      const teil = (k) => farbe(k, (A.u + B.u) / 2, (A.nx + B.nx) / 2);
       const [p, q, r, s] = [[A, 0, k0], [B, 0, k0], [B, 1, k1], [A, 1, k1]].map(([c, e, k]) => ({ a: c.t, b: c.y[k], e: c.e[e] }));
-      if (imBogen(A, B) && k0 <= 3) {
-        // das Feld über dem Bogen als Fächer um seine Ecke, an den Enden des Radlaufs von dessen Anfang an
-        if (k0 < 3) continue;
-        const m = bogenecke(A, B);
-        const fuss = (c) => ({ a: c.t, b: c.y[2], e: ecke(c, 2, 1) });
-        const rand = [fuss(A), p, s, r, q, fuss(B)];
-        for (let j = 0; j < rand.length - 1; j++) {
-          const [v, w] = [rand[j], rand[j + 1]];
-          n.tri(m.e, v.e, w.e, teil(j === 0 || j === rand.length - 2 ? 2 : 3));
-          K.auf.haut.stueck([m, v, w]);
-        }
-        continue;
-      }
-      n.quad(A.e[0], B.e[0], B.e[1], A.e[1], teil(k0));
+      n.quad(A.e[0], B.e[0], B.e[1], A.e[1], farbe(k0, (A.u + B.u) / 2, (A.nx + B.nx) / 2));
       K.auf.haut.quad(p, q, r, s);
     }
   }
@@ -365,8 +338,7 @@ export function baueHaut(n, K, stufe, farbe) {
     const B = C.filter((c) => c.a === a);
     const [w0, w1] = [C[C.indexOf(B[0]) - 1], C[C.indexOf(B[B.length - 1]) + 1]];
     // der Rand einmal herum: Wand hinunter bis zum Schweller, Bogen, Wand
-    const rund = B.flatMap((c, i) => (i && S.halb ? [bogenecke(B[i - 1], c).e.slice(0, 3), punkt(c, 2)] : [punkt(c, 2)]));
-    const R = [...[0, 2].map((k) => punkt(w0, k)), ...rund, ...[2, 0].map((k) => punkt(w1, k))];
+    const R = [...[0, 2].map((k) => punkt(w0, k)), ...B.map((c) => punkt(c, 2)), ...[2, 0].map((k) => punkt(w1, k))];
     if (stufe > 0) {
       n.schatten(0.55, () => n.faecher([xi, wr, z(a)], R, 'rad', 0, [1, 0, 0]));
       continue;
@@ -596,21 +568,18 @@ function baueScheiben(n, K, stufe) {
 
 /**
  * Der ganze Pkw in einer Form (stufe 0 nah, 1 mittel, 2 fern): Netz, Mitte im Ursprung, Bug bei −z. polizei: blaues Band
- * über die Flanken, darüber der Neonstreifen. geparkt: ohne Leute, die mittlere Form mit mehr Einzelheiten (die Wagen am
- * Straßenrand sieht man aus der Nähe, und es sind viele). Liefert { K (die Flächen, für alles, was noch darauf sitzt), geo,
- * tafel (Ort der Kennzeichen), blinker [links, rechts] }.
+ * über die Flanken, darüber der Neonstreifen. Liefert { K (die Flächen, für alles, was noch darauf sitzt), geo, tafel (Ort
+ * der Kennzeichen), blinker [links, rechts] }.
  */
-export function pkwBau(typ, stufe, { polizei = false, geparkt = false } = {}) {
+export function pkwBau(typ, stufe, { polizei = false } = {}) {
   // (Wohnmobil: Die Karosserie ist nur Fahrerhaus und Fahrgestell, der Aufbau kommt aus kastenwagen.js)
   const p = typ.kabine ? { ...typ, ...typ.kabine, gesamt: typ.L } : typ;
   const K = karosse(p);
   const n = new Netz();
   // (Feinheiten des Gesichts und wie rund ihre Ecken sind: models/gesicht.js)
-  const feiner = geparkt && stufe === 1;
   K.stufe = stufe;
-  K.fein = stufe === 0 || feiner;
-  K.rund = stufe === 0 ? 3 : feiner ? 1 : 0;
-  K.leer = geparkt;
+  K.fein = stufe === 0;
+  K.rund = K.fein ? 3 : 0;
   if (polizei) K.fuge = 'rahmen'; // (auf Blau wäre der dunkle Lack der Fugen heller als das Band)
   // (unten: dunkler Kunststoff bis an die Türen, sonst nur die Kante des Schwellers)
   const dunkelBis = p.unten ? 3 : 2;
@@ -646,12 +615,12 @@ export function pkwBau(typ, stufe, { polizei = false, geparkt = false } = {}) {
   if (p.rear === 'box') aufbau(n, K, stufe);
   einzelheiten(n, K, stufe);
   if (polizei) balkenSockel(n, K, stufe);
-  for (const a of p.axles) rad(n, { x: p.half + (stufe === 2 ? 0.026 : -0.02), r: p.wr, z: K.z(a), stufe, felge: p.felge, geparkt, bogen: K.rA + (p.verkleidung ?? 0) * 0.6 });
+  for (const a of p.axles) rad(n, { x: p.half + (stufe === 2 ? 0.026 : -0.02), r: p.wr, z: K.z(a), stufe, felge: p.felge, bogen: K.rA + (p.verkleidung ?? 0) * 0.6 });
   const tafel = tafelOrt(K, p.gesicht ?? {});
-  if (stufe === 2 || geparkt) tafeln(n, tafel, feiner);
+  if (stufe === 2) tafeln(n, tafel);
   n.spiegeln();
   const geo = n.fertig(bodenSchatten(K));
-  return { K, geo, tafel, blinker: geparkt ? null : [blinker(K, -1, stufe), blinker(K, 1, stufe)] };
+  return { K, geo, tafel, blinker: [blinker(K, -1, stufe), blinker(K, 1, stufe)] };
 }
 
 /** Nähe zum Boden: Unter dem Knick wird es zum Schweller hin dunkler, in den Radläufen verschwindet der Reifen im Schatten. */

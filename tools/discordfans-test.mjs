@@ -1,13 +1,16 @@
 // Prüft die Discord-Fans (src/data-discord.js, src/game/discordfans.js): node tools/discordfans-test.mjs
 // - Wer da ist: je Stream DISCORD_CFG.come von ihnen, nur Namen aus den Listen, je Saat dieselben, über viele Streams alle.
-// - Was sie sagen: ihr Herz (wer ein Herz gab) und ihre Antwort aus dem Discord, wörtlich, einmal je Stream und nur in
+// - Was sie sagen: ihre Reaktion (Herz oder Daumen hoch) und ihre Antwort aus dem Discord, wörtlich, einmal je Stream und nur in
 //   ihrem Moment (schnell erst nach DISCORD_CFG.fuer Sekunden über DISCORD_CFG.kmh; folge erst, wenn die Folge vorbei
-//   ist); moonshiner1949 antwortet auf Selinach1999_ wie im Discord, nie allein.
-// - Was sie geben (gibt): nur wer da ist, jeder von ihnen irgendwann, so stehen sie im Abspann.
+//   ist); die Antwort von moonshiner1949 folgt auf Selinach1999_. Auch freie Spielsätze sind möglich.
+// - Was sie geben (gibt): nur wer da ist, alle können VIP werden, so stehen sie im Abspann.
 // - Eigener Zufall: Nichts davon zieht aus Math.random; im Spiel nimmt eine Spende, ein Abo oder ein VIP den Namen erst
 //   nach dem gewürfelten (stream.js), so bleibt der übrige Stream gleich.
 import { readFileSync } from 'node:fs';
-import { DISCORD_HERZEN, DISCORD_ANTWORTEN, DISCORD_CFG } from '../src/data-discord.js';
+import { nameBreak } from '../src/data.js';
+import { thanksGroups } from '../src/ui/abspann.js';
+import { DISCORD_ANTWORTEN, DISCORD_CFG, DISCORD_CHAT, DISCORD_VIPS } from '../src/data-discord.js';
+import { StreamPart } from '../src/game/parts/stream.js';
 import { DiscordFans } from '../src/game/discordfans.js';
 
 let failed = 0;
@@ -20,26 +23,38 @@ const ok = (cond, msg) => {
   }
 };
 
-// ihre Worte, wie sie im Discord stehen (Bildschirmfotos des Eigentümers, 19.12.2026)
+// ihre Worte, wie sie im Discord stehen (Bildschirmfotos des Eigentümers, 19. und 23.12.2026)
+const HUT = '𝕹𝖔𝖈𝖙𝖍𝖔𝖗𝖎𝖘';
 const WOERTLICH = {
+  [HUT]: 'Ich ziehe meinen imaginären Hut vor deiner Leistung🫂🫂🫂',
   Der_miese_Friese: 'Über 120 km/h fahren und mal NICHT trödeln 😄',
   Jonny: 'ich liebe es 😄 so geil gemacht',
   'marionm-g': 'Wie genial! Richtig witzig 😄',
   Selinach1999_: 'des spiel istgut',
   moonshiner1949: 'und macht süchtig xd',
 };
-const alleAntworten = DISCORD_ANTWORTEN.flatMap((a) => (a.antwort ? [a, a.antwort] : [a]));
+const original = [...DISCORD_ANTWORTEN, ...DISCORD_VIPS.filter((a) => a.wann)];
+ok(nameBreak(HUT) === HUT && HUT.normalize('NFKC') === 'Nocthoris', 'Der Anzeigename im Chat ist nicht vollständig');
+const dank = thanksGroups({ vips: [HUT] });
+ok(dank.find((g) => g.id === 'vips')?.names[0].name === HUT, 'VIP-Name im Abspann verloren');
+const alleAntworten = original.flatMap((a) => (a.antwort ? [a, a.antwort] : [a]));
 for (const [name, text] of Object.entries(WOERTLICH)) {
   const a = alleAntworten.find((x) => x.name === name);
   ok(a && a.text.includes(text), `${name}: nicht wörtlich (${a && a.text})`);
 }
-ok(DISCORD_HERZEN.length === 11 && new Set(DISCORD_HERZEN).size === 11, `elf Herzen: ${DISCORD_HERZEN}`);
-const ALLE = new Set([...DISCORD_HERZEN, ...alleAntworten.map((a) => a.name)]);
+// Anzeigenamen nach den Bildschirmfotos vom 23.12.2026, unabhängig von der Auswahl im Spiel.
+const HERZEN = ['Sash', 'Beathlin', 'Kante', 'chi a na aaa', 'Humpalumb', 'Selinach1999_', 'AmyTess', 'The__Micha__', 'CoiNiki', 'Vivi81', 'Sven', 'kaffee_mit_milc'];
+const DAUMEN = ['OrigamiHase', 'Mainz'];
+const GRUEN = ['Nils', 'XNickHH', 'freilaurer', 'Tigerlady1988'];
+const REAKTIONEN = [['❤', HERZEN], ['👍', DAUMEN], ['💚', GRUEN]];
+const ALLE = new Set([...HERZEN, ...DAUMEN, ...GRUEN, ...Object.keys(WOERTLICH)]);
+const reaktion = (s) => REAKTIONEN.some(([zeichen]) => s.text === zeichen);
 
 function spiel() {
   const g = { t: 0, tv: null, charging: null, player: { kmh: 0 }, queue: [], said: [] };
   g.later = (at, fn) => g.queue.push({ at: g.t + at, fn });
-  g.chat = (text, name) => g.said.push({ t: g.t, text, name });
+  g.crewBadge = StreamPart.prototype.crewBadge;
+  g.chat = (text, name, opts) => g.said.push({ t: g.t, text, name, badge: opts?.badge });
   g.tick = (dt) => {
     g.t += dt;
     g.fans.update(dt);
@@ -57,7 +72,11 @@ Math.random = () => {
   throw new Error('Math.random');
 };
 const gesehen = new Set();
-const gegeben = new Set();
+const vips = new Set();
+const subs = new Set();
+const schreiber = new Set();
+const spielsatz = (s) => DISCORD_CHAT.folge.includes(s.text) || DISCORD_CHAT.zuschlag.includes(s.text);
+const imChat = new Set();
 let antworten = 0;
 const einmal = { sub: 0, vip: 0 };
 try {
@@ -66,18 +85,18 @@ try {
     g.fans.reset(seed);
     const here = g.fans.here.map((f) => f.name);
     ok(here.length >= DISCORD_CFG.come[0] && here.length <= DISCORD_CFG.come[1] && new Set(here).size === here.length, `Saat ${seed}: ${here}`);
-    ok(here.every((n) => ALLE.has(n) && n !== 'moonshiner1949'), `Saat ${seed}: unbekannter Name ${here}`);
+    ok(here.every((n) => ALLE.has(n) && g.fans.ist(n)), `Saat ${seed}: unbekannter Name ${here}`);
     here.forEach((n) => gesehen.add(n));
     const h2 = spiel();
     h2.fans.reset(seed);
     ok(h2.fans.here.map((f) => f.name).join() === here.join(), `Saat ${seed}: nicht dieselben`);
     // ein Stream: erst langsam, dann eine Folge, dann schnell, eine Durchsage, ein Zuschlag – jeder Moment zweimal
     for (let i = 0; i < 600; i++) g.tick(0.5);
-    ok(!g.said.some((s) => s.text !== '❤'), `Saat ${seed}: Antwort ohne ihren Moment: ${g.said.map((s) => s.text)}`);
+    ok(!g.said.some((s) => !reaktion(s)), `Saat ${seed}: Antwort ohne ihren Moment: ${g.said.map((s) => s.text)}`);
     g.player.kmh = 140;
     g.tv = {};
     for (let i = 0; i < 20; i++) g.tick(0.5);
-    ok(!g.said.some((s) => s.text !== '❤'), `Saat ${seed}: schnell in der Folge oder Folge noch nicht vorbei`);
+    ok(!g.said.some((s) => !reaktion(s)), `Saat ${seed}: schnell in der Folge oder Folge noch nicht vorbei`);
     g.tv = null;
     g.player.kmh = 100;
     for (let i = 0; i < 20; i++) g.tick(0.5);
@@ -92,11 +111,25 @@ try {
       for (let i = 0; i < 60; i++) g.tick(0.5);
     }
     for (let i = 0; i < 1000; i++) g.tick(1);
-    const herzen = g.said.filter((s) => s.text === '❤').map((s) => s.name);
-    const sollHerz = here.filter((n) => DISCORD_HERZEN.includes(n));
-    ok(herzen.length === sollHerz.length && sollHerz.every((n) => herzen.includes(n)), `Saat ${seed}: Herzen ${herzen} statt ${sollHerz}`);
-    const texte = g.said.filter((s) => s.text !== '❤');
-    for (const a of DISCORD_ANTWORTEN) {
+    for (const [zeichen, namen] of REAKTIONEN) {
+      const ist = g.said.filter((s) => s.text === zeichen).map((s) => s.name).sort();
+      const soll = here.filter((n) => namen.includes(n)).sort();
+      ok(ist.join() === soll.join(), `Saat ${seed}: ${zeichen} von ${ist} statt ${soll}`);
+    }
+    for (const s of g.said) {
+      imChat.add(s.name);
+      if (s.text === '💚') ok((s.badge === 'MOD') === (s.name === 'Nils'), `Saat ${seed}: falsches Mod-Abzeichen für ${s.name}`);
+    }
+    const saetze = g.said.filter(spielsatz);
+    ok(new Set(saetze.map((s) => s.text)).size === saetze.length, `Saat ${seed}: Satz wiederholt`);
+    ok(new Set(saetze.map((s) => s.name)).size === saetze.length, `Saat ${seed}: derselbe Fan zweimal am Wort`);
+    for (const s of saetze) {
+      schreiber.add(s.name);
+      ok(here.includes(s.name) && s.text.split(' ').length >= 4, `Saat ${seed}: ${s.name} mit „${s.text}“`);
+      ok((s.badge === 'MOD') === (s.name === 'Nils'), `Saat ${seed}: falsches Mod-Abzeichen für ${s.name}`);
+    }
+    const texte = g.said.filter((s) => !reaktion(s) && !spielsatz(s));
+    for (const a of original) {
       const n = texte.filter((s) => s.name === a.name).length;
       ok(n === (here.includes(a.name) ? 1 : 0), `Saat ${seed}: ${a.name} schrieb ${n}-mal`);
       if (a.antwort) {
@@ -121,7 +154,23 @@ try {
     einmal.vip += je.vip.length;
     ok(geber.every((n) => here.includes(n)), `Saat ${seed}: Fremde geben: ${geber}`);
     ok(here.every((n) => geber.includes(n)), `Saat ${seed}: nicht jeder gab etwas (${here} / ${[...new Set(geber)]})`);
-    geber.forEach((n) => gegeben.add(n));
+    for (const name of je.vip) vips.add(name);
+    for (const name of je.sub) subs.add(name);
+    for (const name of [...DAUMEN, ...GRUEN, HUT, 'Sash', 'moonshiner1949']) {
+      ok(!je.spende.includes(name) && !je.gift.includes(name), `Saat ${seed}: ${name} sollte weder spenden noch Abos verschenken`);
+    }
+  }
+  // Jeder Spielsatz hat seinen Anlass. Bei einem Funkloch, einer neuen Folge oder einem Ladestopp schweigt der Fan.
+  for (const wann of ['folge', 'zuschlag']) {
+    for (const pause of [{}, { funkloch: 1 }, { charging: true }, { tv: {} }]) {
+      const probe = spiel();
+      probe.fans.reset(99);
+      probe.fans.offen = [];
+      probe.fans.moment(wann);
+      Object.assign(probe, pause);
+      probe.tick(5);
+      ok(Object.keys(pause).length ? !probe.said.length : probe.said.length === 1 && DISCORD_CHAT[wann].includes(probe.said[0].text), `${wann}: unpassender Spielsatz in ${JSON.stringify(pause)}`);
+    }
   }
   // schnell zählt nur am Stück: kurz über, kurz unter, nie lang genug
   const g = spiel();
@@ -159,8 +208,13 @@ try {
 } finally {
   Math.random = echt;
 }
-ok([...ALLE].filter((n) => n !== 'moonshiner1949').every((n) => gesehen.has(n)), `in 300 Streams nie da: ${[...ALLE].filter((n) => !gesehen.has(n))}`);
-ok([...gesehen].every((n) => gegeben.has(n)), 'nicht jeder gab je etwas');
+for (const name of ALLE) {
+  ok(gesehen.has(name), `${name} war in 300 Streams nie da`);
+  ok(imChat.has(name), `${name} fehlte im Chat`);
+  ok(subs.has(name), `${name} hat nie abonniert`);
+  ok(schreiber.has(name), `${name} schrieb nie einen ganzen Spielsatz`);
+  ok(vips.has(name), `${name} wurde nie VIP`);
+}
 
 // im Spiel: der gewürfelte Name zuerst, dann erst die Fans (sonst verschiebt sich der Zufall des Streams)
 const stream = readFileSync(new URL('../src/game/parts/stream.js', import.meta.url), 'utf8');
@@ -179,6 +233,10 @@ for (const seed of [1, 2, 3]) {
   const namen = (re) => sim.log.chat.filter((c) => c.name === 'James' || c.bot).map((c) => re.exec(c.text)?.[1]).filter((n) => n && ALLE.has(n));
   const vip = namen(/^Neuer VIP im Live-Bereich: (.+?)(?: – | \()/);
   const sub = namen(/^(.+) hat ein Abo abgeschlossen/);
+  const gruppe = thanksGroups(sim.game.supporters()).find((e) => e.id === 'vips');
+  const abspann = (gruppe?.names ?? []).map((e) => e.name).filter((n) => ALLE.has(n));
+  ok(sub.every((n) => sim.game.fans.abos.includes(n)), `Stream ${seed}: Fan-Abo aus James’ Meldung fehlt im Spiel`);
+  ok(vip.join() === abspann.join(), `Stream ${seed}: James meldet ${vip}, der Abspann nennt ${abspann}`);
   imStream.vip += vip.length;
   imStream.sub += sub.length;
   for (const [art, l] of [['neu VIP', vip], ['Abo abgeschlossen', sub]]) {
@@ -189,7 +247,7 @@ for (const seed of [1, 2, 3]) {
 ok(imStream.vip >= 10 && imStream.sub >= 1, `im Stream zu wenig geprüft: ${imStream.vip} Fans neu VIP, ${imStream.sub} Abos von Fans`);
 console.log(`Ein Abo und VIP je Fan höchstens einmal je Stream: ${einmal.sub} Abos und ${einmal.vip} VIPs in 300 Streams, im simulierten Stream (3 × 30 min) ${imStream.vip} Fans neu VIP, ${imStream.sub} Abos von Fans`);
 
-console.log(`Discord-Fans: ${gesehen.size} von ${ALLE.size - 1} kamen (moonshiner1949 nur als Antwort), ${antworten} Antworten in 300 Streams, ${checks} Prüfungen`);
+console.log(`Discord-Fans: ${vips.size} von ${ALLE.size} als VIP, ${imChat.size} im Chat, ${schreiber.size} mit ganzen Sätzen, ${subs.size} mit eigenen Abos, ${antworten} Antworten in 300 Streams, ${checks} Prüfungen`);
 if (failed) {
   console.error(`${failed} von ${checks} Prüfungen fehlgeschlagen`);
   process.exit(1);

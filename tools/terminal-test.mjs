@@ -228,7 +228,10 @@ for (const art of ['faehre', 'zug', 'tunnel', 'flug']) ok(zahl.arten[art] > 0, `
 const { Towns, townVisible } = await import('../src/world/xxl/towns.js');
 const THREE = await import('three');
 
-/** Dreiecke (Weltlage) der nahen Fassung von root: {p: [Vector3 ×3], src, col}. */
+/**
+ * Dreiecke (Weltlage) der nahen Fassung von root: {p: [Vector3 ×3], src, col, wagen}. Nur, was ein Netz gerade zeichnet:
+ * Stehende Wagen stecken in mehreren (nah, mittel, fern, Schatten: kit/standwagen.js), jeder zeigt sich in einem.
+ */
 function dreiecke(root, src, out) {
   root.updateMatrixWorld(true);
   const fern = new Set();
@@ -236,17 +239,19 @@ function dreiecke(root, src, out) {
     if (o.isLOD) for (const lv of o.levels) if (lv.distance !== 0) lv.object.traverse((q) => fern.add(q));
   });
   root.traverse((o) => {
-    if (!o.isMesh || fern.has(o)) return;
+    if (!o.isMesh || fern.has(o) || !o.visible) return;
     const g = o.geometry;
+    const wagen = /^Stehende|^Kennzeichen/.test(o.name);
     const P = g.attributes.position;
     const C = g.attributes.color;
     const idx = g.index ? g.index.array : null;
-    const n = idx ? idx.length : P.count;
-    for (let i = 0; i < n; i += 3) {
+    const ab = g.drawRange.start;
+    const n = Math.min(idx ? idx.length : P.count, ab + g.drawRange.count);
+    for (let i = ab; i < n; i += 3) {
       const ii = [0, 1, 2].map((k) => (idx ? idx[i + k] : i + k));
       const p = ii.map((j) => new THREE.Vector3().fromBufferAttribute(P, j).applyMatrix4(o.matrixWorld));
       const col = C ? [0, 1, 2].map((c) => ii.reduce((a, j) => a + C.getComponent(j, c), 0) / 3) : [1, 1, 1];
-      out.push({ p, src: src + '/' + o.uuid, col, ground: o.parent && o.parent.name === 'Boden des Terminals', sea: o.name === 'Hafenbecken' });
+      out.push({ p, src: src + '/' + o.uuid, col, ground: o.parent && o.parent.name === 'Boden des Terminals', sea: o.name === 'Hafenbecken', wagen });
     }
   });
 }
@@ -263,7 +268,10 @@ function strasse(out, length) {
   q(STREET.curbL - STREET.pave, STREET.curbL, STREET.top, 'strasse/gehweg');
   q(STREET.curbR, STREET.curbR + STREET.pave, STREET.top, 'strasse/gehweg');
 }
-/** Paare gleich hoher (±1 mm), gleich gerichteter, sich überlappender Dreiecke aus verschiedenen Netzen oder Farben. */
+/**
+ * Paare gleich hoher (±1 mm), gleich gerichteter, sich überlappender Dreiecke aus verschiedenen Netzen oder Farben. (Nicht
+ * innerhalb eines Wagens: Was auf seinem Blech liegt, trennt der Shader in der Tiefe, tools/autobau-test.mjs.)
+ */
 function koplanar(tris) {
   const eben = (t) => {
     const n = new THREE.Vector3().subVectors(t.p[1], t.p[0]).cross(new THREE.Vector3().subVectors(t.p[2], t.p[0]));
@@ -342,7 +350,7 @@ function koplanar(tris) {
         const a = list[i];
         const b = list[j];
         const farbe = Math.abs(a.col[0] - b.col[0]) + Math.abs(a.col[1] - b.col[1]) + Math.abs(a.col[2] - b.col[2]) > 0.02;
-        if ((a.src === b.src && !farbe) || Math.min(vonEbene(a, b.e), vonEbene(b, a.e)) > 0.001) continue;
+        if ((a.wagen && b.wagen) || (a.src === b.src && !farbe) || Math.min(vonEbene(a, b.e), vonEbene(b, a.e)) > 0.001) continue;
         const [an, ax] = a.h ?? (a.h = huelle(a));
         const [bn, bx] = b.h ?? (b.h = huelle(b));
         if (an[0] > bx[0] + 1e-4 || bn[0] > ax[0] + 1e-4 || an[1] > bx[1] + 1e-4 || bn[1] > ax[1] + 1e-4 || an[2] > bx[2] + 1e-4 || bn[2] > ax[2] + 1e-4) continue;
@@ -510,60 +518,43 @@ for (const [art, label] of [['faehre', 'Fähre'], ['flug', 'Luftfracht'], ['zug'
   for (const h of halves) city.release(h.group);
 }
 // e) Was dort steht und fährt: der Lkw in den Wartespuren und die Autos auf dem Autozug sind dieselben Fahrzeuge wie im
-// Verkehr (bis zum 23.12.2026 zwei Kästen mit Rädern und ein Quader mit Dach). Der Lkw ist rundum zu, und beide bleiben im
-// Budget. Von den Autos auf dem Zug wirft nur je ein Kern aus zwei Kästen einen Schatten: Er steckt ganz im Wagen.
-// (Seit den runden Reifen vom 23.12.2026 zeichnet der Lkw nah 3.214 statt 2.758 Dreiecke und 136 weniger in jeder der zwei
-// Schattenkarten, ein Waggon mit neun Autos 18.436 statt 16.204)
+// Verkehr (bis zum 23.12.2026 zwei Kästen mit Rädern und ein Quader mit Dach; gezeichnet in kit/standwagen.js). Der Lkw ist
+// samt seiner Plane rundum zu. Auf dem Zug steht jedes Auto mit den Rädern auf seinem Deck, zwischen den Pfosten, unter
+// Zwischendeck oder Dach, und Stoßstange an Stoßstange bleibt Luft. Und beides bleibt im Budget.
 {
   const { blick, flaechen } = await import('./lib/ebenen.mjs');
-  const dreieckeVon = (g) => Object.values(g).reduce((n, q) => n + (q?.attributes ? q.attributes.position.count / 3 : 0), 0);
-  const mitSchatten = (g) => ['tint', 'fixed', 'roof'].reduce((n, k) => n + (g[k] ? (g[k].userData.huelle ?? g[k].attributes.position.count) / 3 : 0), 0);
-  const BUDGET = { lkw_stehend: [city.rest, 3300, 1100, 1900], autozug_wagen: [city.terminal, 18900, 500, 800] };
-  for (const [name, [kit, nahMax, fernMax, schattenMax]] of Object.entries(BUDGET)) {
-    const [nah, fern] = [false, true].map((f) => kit.geo(name, f));
-    const [n, f, s] = [dreieckeVon(nah), dreieckeVon(fern), mitSchatten(nah)];
-    ok(n <= nahMax && f <= fernMax && s <= schattenMax, `${name}: ${n} Dreiecke nah, ${f} fern, ${s} mit Schatten (Budget ${nahMax}, ${fernMax}, ${schattenMax})`);
-    ok(n > 5 * f || name === 'lkw_stehend' && n > 2 * f, `${name}: nah ${n} Dreiecke gegen ${f} fern – die nahe Form ist die grobe`);
+  const { dieWagen, massVon, wagenFlaechen } = await import('./lib/stehwagen.mjs');
+  // [Baustein nah, fern; seine Wagen in der mittleren Form, in der Fernform, ihre Hülle im Schatten]
+  const BUDGET = { lkw_stehend: [city.rest, [150, 40, 2600, 1100, 900]], autozug_wagen: [city.terminal, [600, 300, 14500, 4600, 2600]] };
+  for (const [name, [kit, max]] of Object.entries(BUDGET)) {
+    const i = kit.info(name);
+    const zahlen = [...[false, true].map((f) => flaechen(kit.geo(name, f)).length), ...['mitte', 'fern', 'huelle'].map((f) => dieWagen(i, f).length)];
+    ok(zahlen.every((n, k) => n <= max[k]), `${name}: ${zahlen.join(' / ')} Dreiecke (nah, fern, Wagen mittel, fern, im Schatten; Budget ${max.join(' / ')})`);
   }
-  for (const f of [false, true]) {
-    const T = flaechen(city.rest.geo('lkw_stehend', f));
+  for (const form of ['nah', 'mitte', 'fern']) {
+    const T = [...flaechen(city.rest.geo('lkw_stehend', form === 'fern')), ...dieWagen(city.rest.info('lkw_stehend'), form)];
     for (const grad of [20, 70, 110, 160, 200, 250, 290, 340]) {
       const w = (grad * Math.PI) / 180;
       const b = blick(T, [Math.sin(w) * 16, 2.4, Math.cos(w) * 16], [0, 1.8, 0], 70, 320);
       // (fern fehlt der Sonnenblende über der Frontscheibe die Rückseite: ein Bildpunkt)
-      ok(b.kern <= (f ? 40 : 0), `lkw_stehend ${f ? 'fern' : 'nah'}: aus ${grad}° sieht man durch das Blech (${b.kern.toFixed(0)} Bildpunkte bei ${b.wokern})`);
+      ok(b.kern <= (form === 'fern' ? 40 : 0), `lkw_stehend ${form}: aus ${grad}° sieht man durch das Blech (${b.kern.toFixed(0)} Bildpunkte bei ${b.wokern})`);
     }
   }
-  const zug = city.terminal.geo('autozug_wagen', false).fixed;
-  const { position: P } = zug.attributes;
-  const netz = (von, bis) => {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(P.array.slice(von * 3, bis * 3), 3));
-    return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
-  };
-  const autos = netz(zug.userData.huelle, P.count);
-  // die Ecken der Kerne: was in der Hülle zwischen den Pfosten steht (halbe Breite unter 80 cm), über dem unteren Deck
-  // (kit/terminal.js: Schienenkopf 0,47 + 0,85 + 0,35 m)
-  const DECK = 1.67;
-  const kerne = [];
-  const v = new THREE.Vector3();
-  for (let i = 0; i < zug.userData.huelle; i += 3) {
-    const E = [0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(P, i + k));
-    if (E.every((e) => Math.abs(e.x) < 0.8 && e.y > DECK && e.y < DECK + 5)) kerne.push(...E);
+  const kasten = (T) => [0, 1, 2].map((k) => T.reduce(([a, b], t) => [Math.min(a, ...t.p.map((q) => q[k])), Math.max(b, ...t.p.map((q) => q[k]))], [Infinity, -Infinity]));
+  const zug = flaechen(city.terminal.geo('autozug_wagen', false));
+  // Böden, auf denen etwas stehen kann, und Decken darüber: waagerechte Flächen über der Mitte des Wagens
+  const eben = (n) => [...new Set(zug.filter((t) => t.n[1] * n > 0.99 && Math.min(...t.p.map((q) => q[0])) < 0 && Math.max(...t.p.map((q) => q[0])) > 0).map((t) => +t.p[0][1].toFixed(3)))].sort((a, b) => a - b);
+  const [boeden, decken] = [eben(1), eben(-1)];
+  // Pfosten: zwischen ihnen hindurch
+  const innen = Math.min(...zug.filter((t) => Math.abs(t.n[0]) > 0.99 && t.p.every((q) => q[1] > boeden[0] - 0.01) && Math.max(...t.p.map((q) => q[1])) > boeden[0] + 1).map((t) => Math.abs(t.p[0][0])));
+  const autos = city.terminal.info('autozug_wagen').wagen;
+  ok(autos.length === 9 && new Set(autos.map((w) => w.typ)).size >= 5 && new Set(autos.map((w) => w.farbe)).size === 9, `Autozug: ${autos.length} Autos, ${new Set(autos.map((w) => w.typ)).size} Typen, ${new Set(autos.map((w) => w.farbe)).size} Farben`);
+  for (const w of autos) {
+    const [x, y, z] = kasten(wagenFlaechen(w.typ, 'nah'));
+    const decke = decken.find((d) => d > w.y + 0.5);
+    ok(boeden.some((h) => Math.abs(h - w.y - y[0]) < 0.005) && w.y + y[1] < decke - 0.3 && Math.max(-x[0], x[1]) < innen - 0.1 && Math.abs(w.z) + z[1] < 13, `Autozug: ${w.typ} bei ${w.z} steht nicht frei auf seinem Deck (Räder ${(w.y + y[0]).toFixed(3)}, Böden ${boeden.join(', ')}; Dach ${(w.y + y[1]).toFixed(2)} unter ${decke}; halbe Breite ${x[1].toFixed(2)} zwischen Pfosten ${innen.toFixed(2)})`);
+    for (const v of autos) if (v.y === w.y && v.z > w.z) ok(v.z - w.z > (massVon(v.typ).L + massVon(w.typ).L) / 2 + 0.3, `Autozug: ${w.typ} und ${v.typ} stehen ineinander (${(v.z - w.z).toFixed(2)} m)`);
   }
-  ok(kerne.length === 9 * 24 * 3, `Autozug: ${kerne.length / 3} Dreiecke in den Kernen der Schatten (neun Autos zu je 24)`);
-  // von jeder Ecke nach außen, nach oben und längs zum nächsten Ende steht das Blech des Autos davor
-  const frei = [];
-  const strahl = new THREE.Raycaster();
-  for (const e of kerne) {
-    const mitte = (e.y < DECK + 2 ? [-10.4, -5.2, 0, 5.2, 10.4] : [-7.8, -2.6, 2.6, 7.8]).reduce((a, z) => (Math.abs(z - e.z) < Math.abs(a - e.z) ? z : a), 99);
-    for (const [x, y, z, weit] of [[Math.sign(e.x), 0, 0, 0.5], [0, 1, 0, 1], [0, 0, Math.sign(e.z - mitte), 1.2]]) {
-      strahl.set(e, v.set(x, y, z));
-      const h = strahl.intersectObject(autos)[0];
-      if (!h || h.distance > weit) frei.push(`${e.toArray().map((q) => q.toFixed(2)).join(' / ')} nach ${[x, y, z].join(' ')} ${h ? h.distance.toFixed(2) : 'nichts'}`);
-    }
-  }
-  ok(!frei.length, `Autozug: Der Kern eines Autos schaut heraus (${frei.length} Strahlen, etwa ${frei.slice(0, 3).join('; ')})`);
 }
 // f) Sichtbarkeit: Terminals nur auf dem Weg des Wagens, Orte auch auf anderen Wegen
 {

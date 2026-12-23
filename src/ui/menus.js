@@ -3,7 +3,7 @@
 import { POKAL } from '../data-memes.js';
 import { SAMMLUNG_TEXT } from '../data-sammlung.js';
 import { drawSammel } from './sammlung-bild.js';
-import { SHOP, UPGRADE_LIMITS, ABSPANN_CREW, ABSPANN_REISE, CREW_LINES, SEIT_2013, GEDENKEN, GAME_TITLE, GAME_SUBTITLE, GAME_XXL, GAME_NAME, TAGLINE, ADAMS_IDEE, INCOME, FINES, damageCount, ladeCount, ladePreisText, MEGAFON_ERSTATTET, STREAM_GEBUCHT, SPIELSTAND_GESICHERT, GAGS, fmtBetrag, nameBreak, fillTemplate, shopPrice, shopLocked, canBuy, SHOP_LOCK, VERHAFTET, STADTPOLIZEI } from '../data.js';
+import { SHOP, UPGRADE_LIMITS, ABSPANN_CREW, ABSPANN_REISE, CREW, SEIT_2013, GEDENKEN, GAME_TITLE, GAME_SUBTITLE, GAME_XXL, GAME_NAME, TAGLINE, ADAMS_IDEE, INCOME, FINES, damageCount, ladeCount, ladePreisText, MEGAFON_ERSTATTET, STREAM_GEBUCHT, SPIELSTAND_GESICHERT, GAGS, fmtBetrag, nameBreak, fillTemplate, shopPrice, shopLocked, canBuy, SHOP_LOCK, VERHAFTET, STADTPOLIZEI } from '../data.js';
 import { fmtNum, fmtCent, fmtEuro, fmtSpan, fmtKonto, kontoMinus } from '../util.js';
 import { fmtOdo } from '../map/navroute.js';
 import { vorOrt } from '../ortsform.js';
@@ -992,9 +992,9 @@ export class Menus {
     // TROEDEL.titel), trägt er den Titel – wie Adam, den die Community Trödeladam nennt
     if (o.troedel?.titel) credit(crew, 'Titel des Tages', [`Trödel Mini Adam · ${fmtNum(o.troedel.n)}-mal vom Chat beim Trödeln erwischt 🐌`], true);
     // der Pokal (data-memes.js POKAL; Adam prämierte 2026 Gäste, die es live in seinen Stream geschafft hatten): für
-    // die großen Streamer, die geraidet haben, und den kleinen, der wiederkam, bis er 150 Leute mitbrachte (kleine.js).
+    // die großen Streamer, die geraidet haben, und kleine mit der vollen Gästezahl von 150 (kleine.js).
     // Jeder, der raidete, steht unter „Danke an“
-    const pokal = (gast) => RAIDER.some((w) => w.name === gast.name) || gast.n >= CREW_LINES.stamm.length;
+    const pokal = (gast) => RAIDER.some((w) => w.name === gast.name) || gast.sum >= CREW.klein.n[1];
     for (const gast of (o.fans?.raids || []).filter(pokal)) credit(crew, POKAL.titel, [fillTemplate(POKAL.text, { name: gast.name })], true);
     // eine stille Zeile (Stuttgarter Zeitung, 20.10.2026: mobile Streams seit 2013)
     el('p', 'seit2013', card, SEIT_2013);

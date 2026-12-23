@@ -516,7 +516,7 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
     ferropolis: 'Licht nur bei Konzerten', eisernerSteg: 'kein Beleg für eine Beleuchtung',
   };
   const { META } = await import('../src/world/kit/wahrzeichen-liste.js');
-  const { istAngestrahlt, weichheit, STRAHLER } = await import('../src/curve.js');
+  const { istAngestrahlt, istWeich, STRAHLER } = await import('../src/curve.js');
   // (so hell ist die Wand h Bandbreiten über den Strahlern, wie im Shader, ohne die Lichtkegel)
   const schein = (h) => (h > 0 ? STRAHLER.oben + (1 - STRAHLER.oben) * 2 ** (-h / STRAHLER.halb) : 2 ** (h / STRAHLER.unten));
   const licht = (name, fern) => {
@@ -536,7 +536,7 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
           if (!istAngestrahlt(v)) return;
           r.strahl += A;
           const n = kreuz(minus(t.q[1], t.q[0]), minus(t.q[2], t.q[0]));
-          if (A < 1e-6 || Math.abs(n[1]) > 0.4 * A || weichheit(v) > 0 || Math.min(...t.q.map((p) => p[1])) < fuss - 1) return;
+          if (A < 1e-6 || Math.abs(n[1]) > 0.4 * A || istWeich(v) || Math.min(...t.q.map((p) => p[1])) < fuss - 1) return;
           r.mauer += A;
           r.mauerlicht += A * schein(v - 1000 * Math.floor((v + 500) / 1000));
         });
@@ -686,8 +686,7 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
 {
   const { sunUniforms } = await import('../src/curve.js');
   const { CAR_TYPES, Vehicle } = await import('../src/models/vehicles.js');
-  const { TEIL, SPALTEN, paletteLesen } = await import('../src/models/fernform.js');
-  const { LAMP_OFF } = await import('../src/world/kit/street.js');
+  const { TEIL, SPALTEN, paletteLesen, standMaterial } = await import('../src/models/fernform.js');
   const FARBE = 0x3f8fd0;
   for (const [name, t] of Object.entries(TEIL)) {
     const [ruck, stopp] = [false, true].map((brems) => paletteLesen(FARBE, t, brems));
@@ -721,8 +720,14 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
       ok(an && an({ uLampe: 0, uNass: 0 }) === 0 && an({ uLampe: 1, uNass: 0 }) === 1 && an({ uLampe: 1, uNass: 1 }) === 1 && an({ uLampe: 0, uNass: 1 }) > 0.4, `${art} ${form}: Die Scheinwerfer leuchten nicht nachts und im Regen oder am trockenen Tag (${formel})`);
     }
   }
-  // geparkte Wagen bleiben dunkel (Farben ohne Leuchten)
-  ok(hell(new THREE.Color(LAMP_OFF.tail)) < 0.1 && Object.keys(LAMP_OFF).length === 2, 'Geparkte Wagen: Lichter aus');
+  // Stehende Wagen bleiben dunkel, obwohl sie dasselbe Material haben: Ihre Maske ist eine Zeile, in der nichts leuchtet
+  // (ein Netz für viele Wagen dehnt sie über die ganze Höhe, ein einzelner Wagen verschiebt sie)
+  for (const [wer, m] of [['im Netz', standMaterial()], ['einzeln', standMaterial(FARBE)]]) {
+    const { image: { data, width, height }, offset, repeat } = m.emissiveMap;
+    const zeile = Math.floor((offset.y + (0.5 / height) * repeat.y) * height);
+    ok(repeat.y === 0 || repeat.y === 1, `Stehende Wagen ${wer}: Die Maske ist ${repeat.y}fach gedehnt`);
+    ok(m.emissiveIntensity === 0 && !data.subarray(zeile * width * 4, (zeile + 1) * width * 4).some((v, i) => v && i % 4 < 3), `Stehende Wagen ${wer}: In Zeile ${zeile} der Palette leuchtet etwas`);
+  }
 }
 
 // --- 6. Glas: Wasser und Spiegel leuchten nicht ------------------------------------------------------------------------

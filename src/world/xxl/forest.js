@@ -12,10 +12,12 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { W } from '../../curve.js';
 import { colorize } from '../../models/loft.js';
 import { coniferGeo, decidGeo, bushGeo, hausMaterial } from '../scenery.js';
+import { plueschStoff } from '../kit/citycore.js';
 import { PAL } from '../kit/palette.js';
 import { formen } from '../kit/shapes.js';
+import { REH, tierGeometrie } from '../kit/tiere.js';
 import { GeoBuf, boxInto } from './roadkit.js';
-import { mulberry32 } from '../../util.js';
+import { mulberry32, ohneWurf } from '../../util.js';
 import { ROW, RowCull, cullByRows } from '../rowcull.js';
 
 export const TYPES = ['conifer', 'decid', 'bush', 'fern', 'house', 'roof', 'deer', 'hide', 'bench', 'win0', 'win1', 'win2', 'win3', 'gable'];
@@ -55,40 +57,22 @@ function fernGeo() {
   // zwei Bildpunkte groß; in einer Reihe mit größeren Pflanzen um deren Maßstab später) keiner
   return formen(g, g, null);
 }
+/** Ein Plüschreh (kit/tiere.js), rundlich und freundlich; es schaut zur Straße (Kopf nach +x). */
 function deerGeo() {
-  // ein Reh, rundlich und freundlich (schaut zur Straße: Kopf nach +x)
-  const fur = 0xa86a3c;
-  const light = 0xe9d2b0;
-  const dark = 0x3a2a20;
-  const parts = [];
-  const body = new THREE.SphereGeometry(0.42, 10, 8);
-  body.scale(1.45, 0.82, 0.8);
-  parts.push(part(body, fur, 0, 0.98, 0));
-  const tail = new THREE.SphereGeometry(0.11, 6, 5);
-  parts.push(part(tail, light, -0.6, 1.08, 0));
-  for (const [x, z] of [[0.38, 0.17], [0.38, -0.17], [-0.4, 0.17], [-0.4, -0.17]]) {
-    const leg = new THREE.CylinderGeometry(0.045, 0.035, 0.78, 6);
-    parts.push(part(leg, fur, x, 0.39, z));
-    const hoof = new THREE.CylinderGeometry(0.04, 0.045, 0.06, 6);
-    parts.push(part(hoof, dark, x, 0.03, z));
-  }
-  const neck = new THREE.CylinderGeometry(0.11, 0.15, 0.55, 8);
-  parts.push(part(neck, fur, 0.55, 1.32, 0, 0, 0, -0.45));
-  const head = new THREE.SphereGeometry(0.19, 10, 8);
-  head.scale(1.25, 0.95, 0.9);
-  parts.push(part(head, fur, 0.78, 1.6, 0));
-  const snout = new THREE.SphereGeometry(0.085, 8, 6);
-  parts.push(part(snout, dark, 0.99, 1.56, 0));
-  for (const z of [0.1, -0.1]) {
-    const ear = new THREE.ConeGeometry(0.07, 0.22, 6);
-    parts.push(part(ear, fur, 0.7, 1.8, z, z * 3, 0, 0.3));
-    const eye = new THREE.SphereGeometry(0.03, 6, 5);
-    parts.push(part(eye, dark, 0.9, 1.65, z * 0.95));
-  }
-  const fleck = new THREE.SphereGeometry(0.2, 8, 6);
-  fleck.scale(1, 0.5, 1.4);
-  parts.push(part(fleck, light, 0.02, 0.72, 0));
-  return mergeGeometries(parts);
+  // (Die Zufallsfolge des Spiels läuft weiter wie mit dem Reh aus Kugeln und Kegeln: So viele Zahlen zogen dessen 37 Formen)
+  for (let i = 0; i < 148; i++) Math.random();
+  return ohneWurf(() => tierGeometrie([{ name: 'reh', ry: Math.PI / 2, farben: REH }]));
+}
+let stoff = null;
+/** Der Stoff der Rehe: derselbe wie der der Menschen in den Orten, für Instanzen (kit/citycore.js plueschStoff). */
+const rehStoff = () => (stoff ??= plueschStoff(W));
+/** Ein winziges Reh aus der Geometrie geo zum Vorwärmen (main/aufwaermen.js): Ihr Programm entstand sonst am ersten Waldrand mit Reh. */
+export function rehMuster(geo) {
+  const m = new THREE.InstancedMesh(geo, rehStoff(), 1);
+  m.setMatrixAt(0, new THREE.Matrix4());
+  m.setColorAt(0, new THREE.Color(1, 1, 1));
+  m.receiveShadow = m.castShadow = true;
+  return m;
 }
 function hideGeo() {
   // Hochsitz: vier schräge Stämme, Leiter, Kanzel mit Dach (Holz in warmen Tönen)
@@ -342,7 +326,8 @@ function sharedGeo() {
   const plant = windMaterials();
   shared = {
     geo: [windGeo(coniferGeo()), windGeo(decidGeo()), windGeo(bushGeo()), windGeo(fernGeo(), { weich: true }), wallGeo(), townRoofGeo(), deerGeo(), hideGeo(), benchGeo(), ...HOUSES.map(windowsGeo), gableGeo()],
-    mat: TYPES.map((t) => (t === 'house' || t === 'gable' ? walls : t === 'roof' ? W.lambert({ vertexColors: true }) : PLANTS.has(t) ? plant.mat : t.startsWith('win') ? fenster : mat)),
+    // (das Reh aus dem Stoff der Menschen, kit/pluesch.js)
+    mat: TYPES.map((t) => (t === 'deer' ? rehStoff() : t === 'house' || t === 'gable' ? walls : t === 'roof' ? W.lambert({ vertexColors: true }) : PLANTS.has(t) ? plant.mat : t.startsWith('win') ? fenster : mat)),
     depth: TYPES.map((t) => (PLANTS.has(t) ? plant.depth : undefined)),
     shadow: TYPES.map((t) => t !== 'fern' && !t.startsWith('win')),
   };

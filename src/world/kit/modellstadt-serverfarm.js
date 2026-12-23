@@ -262,7 +262,7 @@ function acker(b) {
 }
 
 // --- Das Eichhörnchen --------------------------------------------------------------------------------------------------------
-/** Kabeltrommel als Tisch, darauf sitzt es. */
+/** Kabeltrommel als Tisch, darauf sitzt es (gezeichnet in tiere.js, gesetzt in modellstadt-leben.js). */
 function trommel(b) {
   const { F } = b;
   const seg = b.lod ? 10 : 20;
@@ -276,40 +276,6 @@ function trommel(b) {
     // das lose Ende mit Stecker
     if (!b.lod) schlauch(F, [[0.7, 0.4, 0.2], [0.98, 0.25, 0.5], [1.1, 0.07, 0.85], [1.45, 0.07, 1.0]], 0.05, PAL.signBlue, { seg: 6 });
   });
-}
-/** Das Eichhörnchen, sitzt auf y = 0 und schaut nach +z, rund einen Meter hoch. */
-function hoernchen(b) {
-  const { F } = b;
-  const fell = mix(PAL.roof[0], PAL.walnut, 0.25);
-  const hell = mix(CITY.sand, PAL.chalk, 0.5);
-  const kugel = (x, y, z, r, col, o = {}) => F.ball(x, y, z, r, col, { ws: 12, hs: 8, ...o });
-  b.organisch(() => {
-    kugel(0, 0.32, 0, 0.27, fell, { sy: 1.2, sz: 0.95 });
-    kugel(0, 0.3, 0.1, 0.2, hell, { sy: 1.25, sz: 0.9 });
-    kugel(0, 0.76, 0.07, 0.21, fell, { sz: 1.08 });
-    kugel(0, 0.69, 0.23, 0.095, hell, { sy: 0.8 });
-    for (const s of [-1, 1]) {
-      kugel(s * 0.17, 0.15, 0.1, 0.15, fell, { sz: 1.25, sy: 0.95 });
-      kugel(s * 0.14, 0.045, 0.24, 0.07, fell, { sy: 0.6, sz: 1.7, ws: 8, hs: 5 });
-      F.rod([s * 0.2, 0.5, 0.12], [s * 0.06, 0.43, 0.32], 0.05, fell, { seg: 6, caps: true });
-      // Pinselohren
-      F.lathe(s * 0.125, 0.92, 0.03, [[0.075, 0], [0.06, 0.1], [0.012, 0.25]], fell, { seg: 7, top: false });
-    }
-    // der Schweif: ein S aus immer dickeren Kugeln
-    for (let i = 0; i < 9; i++) {
-      const t = i / 8;
-      kugel(0, 0.14 + t * 0.92, -0.26 - Math.sin(t * Math.PI * 0.9) * 0.24 + t * t * t * -0.12, 0.1 + 0.13 * Math.sin(Math.min(1, t * 1.25) * Math.PI * 0.62), i > 6 ? mix(fell, hell, 0.25) : fell, { ws: 10, hs: 6 });
-    }
-  });
-  for (const s of [-1, 1]) {
-    kugel(s * 0.115, 0.8, 0.235, 0.034, PAL.ink, { ws: 7, hs: 5 });
-    kugel(s * 0.107, 0.812, 0.262, 0.011, PAL.chalk, { ws: 5, hs: 4 });
-  }
-  kugel(0, 0.715, 0.32, 0.028, PAL.ink, { ws: 6, hs: 4 });
-  // die Nuss
-  kugel(0, 0.4, 0.36, 0.085, PAL.wood, { ws: 9, hs: 6, sy: 1.15 });
-  F.lathe(0, 0.42, 0.36, [[0.096, 0], [0.085, 0.06], [0.02, 0.1]], CITY.woodDark, { seg: 9, bottom: true });
-  return { w: 0.8, d: 0.9, h: 1.2 };
 }
 
 // --- Die Scheune ----------------------------------------------------------------------------------------------------------------
@@ -824,6 +790,5 @@ export const SERVERFARM_BAU = {
   msServerfarm: ['region', {}, serverfarm],
   msSfLuefter: ['bahn', { fade: 0.2, low: 1 }, luefterFluegel],
   msSfLoeffel: ['bahn', { fade: 0.2, low: 1 }, kochloeffel],
-  msSfHoernchen: ['bahn', { fade: 0.2, low: 1 }, hoernchen],
   ...Object.fromEntries(FARM_LEBEN.takte.map((_, i) => ['msSfLicht' + i, ['bahn', { fade: 0.2, low: 1 }, lichtgruppe(i)]])),
 };

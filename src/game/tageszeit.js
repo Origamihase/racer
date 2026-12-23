@@ -19,6 +19,11 @@ export function wirdDunkel(minuten) {
   return rest > 0 && rest < DAEMMERUNG;
 }
 
+/** Draußen ist es hell: Tag, ohne die dunkle Hälfte der Dämmerung am Morgen und am Abend. */
+export function istHell(minuten) {
+  return tageslicht(minuten).nacht < 0.5;
+}
+
 export function istPrimetime(minuten) {
   const jetzt = minuten % 1440;
   return jetzt >= ABEND && jetzt < PRIMETIME_ENDE;
