@@ -190,9 +190,10 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     let watched = 0;
     // (mit Hupe zwanzig Minuten und weiter, bis drei Wetten kamen und eine gewonnen ist: Von vierzig Streams hatten vier
     // genau drei und einer nur eine gewonnene. Rüttel-Probe, 22.12.2026. Und nicht mitten in einem Angebot aufhören: In
-    // seinen ersten drei Sekunden hat noch niemand gehupt, dann fehlt in jedem achtzigsten Lauf eine Annahme. 23.12.2026)
+    // seinen ersten drei Sekunden hat noch niemand gehupt, dann fehlt in jedem achtzigsten Lauf eine Annahme. 23.12.2026.
+    // Gewonnen heißt: bezahlt, gut eine Sekunde danach)
     const st = g.wetten.stats;
-    const zuWenig = () => honk && (st.offered < 3 || st.won < 1 || !!g.wetten.offer);
+    const zuWenig = () => honk && (st.offered < 3 || !g.breakdown.Wetten || !!g.wetten.offer);
     for (let t = 0; (t < 1200 || (t < 2400 && zuWenig())) && !g.over; t += 0.5) {
       S.step(0.5);
       if (honk && g.wetten.offer && g.t > g.wetten.offer.until - 9) g.honk();
@@ -208,7 +209,11 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
   const yes = run(true);
   const w = yes.g.wetten.stats;
   ok(w.offered >= 3 && w.taken === w.offered && w.won >= 1, `Wetten mit Annahme: ${JSON.stringify(w)}`);
-  ok((yes.g.breakdown.Wetten || 0) > 0 && yes.S.log.chat.some((c) => c.name === 'James' && /Wette/.test(c.text)), `Einsatz als Spende: ${yes.g.breakdown.Wetten}`);
+  // (James meldet jeden verlorenen Einsatz mit Name und Betrag. Am Wort „Wette“ war das nicht zu erkennen: „Wettschulden sind
+  // Ehrenschulden: …“, Verschiebung 330, 23.12.2026. Das Geld kommt gut eine Sekunde nach dem Gewinn)
+  const zahler = yes.S.log.toast.filter((x) => x.t < yes.g.t - 5).map((x) => /Wette gewonnen! (.+) zahlt (.+)$/.exec(x.text)).filter(Boolean);
+  const stumm = zahler.filter(([, wer, betrag]) => !yes.S.log.chat.some((c) => c.name === 'James' && c.text.includes(wer) && c.text.includes(betrag) && c.text.includes('»')));
+  ok((yes.g.breakdown.Wetten || 0) > 0 && !stumm.length, `Einsatz als Spende: ${yes.g.breakdown.Wetten}, ohne Meldung von James: ${stumm.map((x) => x[0]).join(' | ')}`);
   const offers = yes.S.log.toast.filter((x) => x.key === 'wette' && /wettet/.test(x.text));
   ok(offers.length && offers.every((x) => !x.at.tv && !x.at.charging && /Hupen/.test(x.text)), 'Angebot während einer Folge oder ohne Hupen-Hinweis');
   ok(yes.rows.some((r) => r && r.progress >= 0 && /🎲/.test(r.text)) && yes.rows.at(-1) === null || yes.g.wetten.bet, 'Zeile der laufenden Wette unter den Jobs');
