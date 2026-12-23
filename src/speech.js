@@ -648,15 +648,41 @@ export class Speech {
         u.onend = done;
         u.onerror = done;
         // festhalten, bis er fertig ist: Sammelt Chrome den Satz vorher ein, kommt sein onend nie, und die Warteschlange
-        // stünde bis zum Sicherheitsnetz (geschätzte Dauer + 4 s) – der nächste Satz käme Sekunden zu spät
+        // stünde bis zum Sicherheitsnetz – der nächste Satz käme Sekunden zu spät
         item.u = u;
+        // speak() kann der Stimme um Sekunden voraus sein (Netzstimmen in Chrome). Erst ab dem
+        // tatsächlichen Start zählt die Sprechdauer. Bei Ziffern und Namen kann sie deutlich länger
+        // ausfallen. Solange neue Wörter kommen, bleiben wenigstens vier Sekunden bis zum Abbruch.
+        // Manche Stimmen melden weder Start noch Wörter. Auch dann bleibt die Wartezeit begrenzt.
+        const hakt = () => {
+          if (this.current === item) this.cancelCurrent();
+        };
+        let begonnen = false;
+        let zeichen = -1;
+        const fortschritt = (index) => {
+          if (this.current !== item || index <= zeichen) return;
+          zeichen = index;
+          const rest = this.paused ? item.left : (item.due - jetzt()) / 1000;
+          const zeit = begonnen ? 4 : 2 * item.dur + 4;
+          begonnen = true;
+          if (rest >= zeit) return;
+          if (this.paused) item.left = zeit;
+          else {
+            clearTimeout(item.timer);
+            this.arm(item, hakt, zeit);
+          }
+        };
+        u.onstart = () => fortschritt(0);
+        u.onboundary = (e) => {
+          if (Number.isInteger(e.charIndex) && e.charIndex < gesagt.length) fortschritt(e.charIndex);
+        };
+        // Schon vor speak scharfstellen. Manche Stimmen melden sich synchron. Ohne Rückmeldung
+        // bleibt der bisherige Schutz gegen eine festhängende Sprachausgabe erhalten.
+        this.arm(item, hakt, item.dur + 4);
         window.speechSynthesis.speak(u);
-        // Sicherheitsnetz, falls onend nie kommt: Dann hängt die Sprachausgabe (Netzstimmen wie „Google Deutsch“), der
-        // Satz steckt noch in ihr, und jeder weitere stellte sich stumm dahinter an, bis alle auf einmal kämen –
-        // also abbrechen, nicht nur weiterzählen
-        this.arm(item, () => this.current === item && this.cancelCurrent(), item.dur + 4);
         return;
       } catch (e) {
+        clearTimeout(item.timer);
         /* weiter ohne Ton */
       }
     }
