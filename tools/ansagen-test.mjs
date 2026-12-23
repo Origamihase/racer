@@ -39,6 +39,7 @@ import { cockpitParts, HOMES } from '../src/ui/sicht.js';
 import { makeStream, DRIVERS, mulberry32 } from './stream-sim.mjs';
 import { STUDIO_HOST } from '../src/game/studio.js';
 import { checkHost } from './lib/host.mjs';
+import { RAIDER } from '../src/game/grosse.js';
 import { seitenTausch } from '../src/map/linksverkehr.js';
 import { fmtEuro } from '../src/util.js';
 
@@ -55,6 +56,8 @@ function ok(cond, msg) {
 }
 const root = new URL('../', import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), 'utf8');
+/** So nennt eine Zeile den Rekord vom 06.02.2021 (REKORD_AIR). */
+const REKORD_2021 = /\b14 Stunden 36\b|\bvierzehn Stunden (und )?sechsunddreißig\b/;
 
 // --- OMI --------------------------------------------------------------------------------------------------------
 {
@@ -972,8 +975,8 @@ function folgenMitschreiben(game, log, seed, episodes) {
     [/langsam|Schnecke|Traktor|Pommes werden kalt|mehr Strom|Laster haben/, 'langsam'],
     [/10 € mehr|Navi-Ziel ändert|stabilisiert/, 'offen'],
     [/Wann sind wir da|bald da|noch an\?|kommt bestimmt ein Brunnen/, 'ziel'],
-    // (der Streckenrekord von 14 Stunden 36 Minuten Sendezeit liegt noch vor uns; Audit 9, Befund ZA1)
-    [/Rekord von (14|vierzehn) Stunden|vierzehn Stunden und sechsunddreißig/, 'rekord'],
+    // (der Rekord von 2021, 14 Stunden 36 Minuten Sendezeit, liegt noch vor uns; Audit 9, Befund ZA1)
+    [REKORD_2021, 'rekord'],
     // (dunkel oder spät ist es erst abends: der Eigentümer, 19.12.2026, „Nur abends“ – „Auf der Landstraße ist es so
     // dunkel. Bitte jetzt keine Laternen-Superkraft!“ kam auf jeder Landstraße, auch um 18 Uhr Reiseuhr)
     [/\b(so|ganz|alles|schon) dunkel\b|\bwird [^.!?]{0,20}dunkel\b|\b[Ee]s ist (schon )?spät\b/i, 'spaet'],
@@ -991,6 +994,8 @@ function folgenMitschreiben(game, log, seed, episodes) {
     // (wie weit es noch ist, weiß keine feste Zeile)
     [/^Noch \d+ (km|Kilometer|Minuten)\b/, 'nie'],
     [/^Kreuzung voraus/, 'nie'],
+    // (wohin jemand im Urlaub mit dem Wohnmobil fährt: nicht von Osaka oder Kapstadt aus, R70-A5)
+    [/\balle an die (Nord|Ost)see\b|\bZiel: Gardasee\b/, 'europa'],
   ];
   // geprüft und für wahr befunden, obwohl ein Wort passt: Fragen und Witze, die nichts über den Moment behaupten
   const FREE = new Set([
@@ -1010,7 +1015,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
     // (data.js: „langsam sauer“ heißt allmählich; echte Durchsage, Malta 07.06.2018)
     'Hier spricht Meister Pünktlich. Halte endlich deine Zusage ein! Ich bin langsam sauer auf dich.',
   ]);
-  const general = { ambient: CHAT.ambient, cheerful: CHAT.cheerful, restless: CHAT.restless, flott: CHAT.flott, schneller: CHAT.schneller, meme: CHAT.meme, levels: STUDIO.levels.flat(), short: STUDIO.short.flat() };
+  const general = { ambient: CHAT.ambient, cheerful: CHAT.cheerful, restless: CHAT.restless, flott: CHAT.flott, schneller: CHAT.schneller, meme: CHAT.meme, levels: STUDIO.levels.flat(), short: STUDIO.short.flat(), kolonne: DATA.MUSTER_LINES.kolonne };
   const tags = (l) => (l.startsWith('[') ? l.slice(1, l.indexOf(']')).split(' ') : []);
   let audited = 0;
   for (const [name, pool] of Object.entries(general)) {
@@ -1141,7 +1146,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
     const BEHAUPTET = [
       [/\bMini Adam fährt rechts\b|\bfährst (du )?rechts\b/, ['ab', 'rechts', 'troedelt']],
       [/\blinke Spur kostet\b/, ['linkszu']],
-      [/\bRekord von (14|vierzehn) Stunden\b/, ['rekord']],
+      [REKORD_2021, ['rekord']],
     ];
     const zeilen = [];
     const sammle = (v) => {
@@ -1165,6 +1170,11 @@ function folgenMitschreiben(game, log, seed, episodes) {
     // Der Rekord liegt bei 14 Stunden 36 Minuten (REKORD_AIR). „Bis zum Rekord von vierzehn Stunden ist noch Zeit“ kam auch,
     // als der Stream schon länger lief (R68-A2). Und nach dem Regen kann es Nacht sein: keine Sonne (R68-A3).
     for (const z of zeilen) if (/\bRekord von\b.*\bStunden\b/.test(z.text)) ok(/Stunden (und )?(36|sechsunddreißig)\b/.test(z.text), `„${z.text}“ nennt den Rekord ohne seine Minuten`);
+    // … und er ist von damals: Der XXL-Stream vom 03.07.2025 lief 24 Stunden 23 Minuten, auch das schreibt der Chat. In
+    // derselben Stunde stand „Heute knacken wir den Rekord von 14 Stunden 36“ darunter (R70-A3)
+    const damals = zeilen.filter((z) => REKORD_2021.test(z.text));
+    ok(damals.length >= 3 && zeilen.some((z) => /24 Stunden 23 Minuten/.test(z.text)), `Rekord von 2021: ${damals.length} Zeilen – prüft der Abschnitt noch?`);
+    for (const z of damals) ok(/\b2021\b|\bdamals\b/.test(z.text), `„${z.text}“ nennt einen Rekord, den der XXL-Stream von 2025 überboten hat, ohne Jahr`);
     for (const l of CHAT.rainEnd) ok(!/☀|🌞|\bSonne/.test(l), `„${l}“ kommt nach jedem Regen, auch nachts`);
     // … und die Stichworte am echten Wagen: rechts nur auf der rechtesten befahrbaren Spur (nicht auf dem
     // Einfädelstreifen), troedelt nur rollend unter TROEDELT.kmh und deutlich unter dem Limit, das hier gilt
@@ -1343,6 +1353,19 @@ function folgenMitschreiben(game, log, seed, episodes) {
   console.log(`  Stichworte der Straße: ${Object.entries(STRASSE).map(([k, a]) => k + ' = ' + a.join('/')).join(', ')} – im Modell auf allen ${arten.length} Abschnittsarten, im Stream ab Bacharach ${Math.round(i / 60)} min (${[...befahren].join(' ')}; Sekunden wahr ${Object.entries(wahr).map(([k, n]) => k + ' ' + n).join(', ')})`);
 }
 
+// --- Stichwort europa: an jedem Ort der Karte, der in Europa liegt (samt Kanaren und Madeira), und an keinem anderen ---
+// (Code-Audit 11 R70-A5, 23.12.2026: Über vier Wohnmobile schrieb der Chat auch in Japan und Südafrika „Die fahren
+// bestimmt alle an die Nordsee“)
+{
+  const { places } = await import('../src/map/graph.js');
+  const inEuropa = (p) => p.lat > 27 && p.lat < 72 && p.lon > -32 && p.lon < 33;
+  const falsch = places.filter((p) => FACTS.europa({ world: { trip: () => ({ country: p.cc }) } }) !== inEuropa(p));
+  ok(!falsch.length, `Stichwort europa stimmt nicht in ${falsch.map((p) => `${p.name} (${p.cc})`).slice(0, 6).join(', ')}`);
+  const fern = places.filter((p) => !inEuropa(p)).length;
+  ok(fern >= 30, `Stichwort europa: nur ${fern} Orte außerhalb – prüft der Abschnitt noch?`);
+  console.log(`  Stichwort europa: ${places.length - fern} Orte darin, ${fern} außerhalb`);
+}
+
 // --- Handy hochkant: die Akku-Karte als kleine Kopie am Rand ---------------------------------------------------------
 {
   const cut = (W, H) => cockpitParts(W, H).screen.right > W;
@@ -1460,6 +1483,50 @@ function folgenMitschreiben(game, log, seed, episodes) {
     }
   }
   ok(vorgestellt >= 10 && begruesstVomStudio >= 4, `Neue im Chat: ${vorgestellt} stellten sich vor, ${begruesstVomStudio} begrüßte das Sprachstudio – prüft der Abschnitt noch?`);
+  // … und wer sich vorstellt oder mit einem Raid dazukommt, war in diesem Stream noch nicht da: kein Wort im Chat (auch nicht
+  // in einem Gag, der am Spiel vorbei schreibt), keine Spende, kein Gebot, kein Abo. Umgekehrt verlängert er kein Abo, „schon
+  // 7 Monate dabei“ – auch kein Stammgast in seinem ersten Stream, der eben „Zum ersten Mal hier“ schrieb. (Code-Audit 11
+  // R70-A4, 23.12.2026, beim Mitlesen: „heimlich im buero ist zum ersten Mal dabei“, sechs Minuten nach seiner Spende)
+  {
+    const S = makeStream({ seed: 3, driver: DRIVERS.mittel, endless: true });
+    const { game: g, log } = S;
+    S.step(40 * 60);
+    const F = g.fans;
+    const da = () => new Set([...log.chat.map((c) => c.name), ...F.vips, ...F.abos, ...[F.donors, F.bids, F.gifts].flatMap((m) => Object.keys(m))]);
+    const vorher = da();
+    const dabei = (liste) => liste.filter((n) => vorher.has(n));
+    const neue = [];
+    for (let i = 0; i < 300; i++) {
+      Object.assign(g.studio, { greetIn: 0, greet: null });
+      const n = log.chat.length;
+      g.studio.update();
+      const c = log.chat.slice(n).find((x) => passt(neu, x.text));
+      if (c) neue.push(c.name);
+    }
+    ok(neue.length === 300 && new Set(neue).size === 300, `Neue im Chat: ${neue.length} von 300 stellten sich vor, ${new Set(neue).size} verschiedene`);
+    ok(vorher.size > 500 && !dabei(neue).length, `Neue im Chat: ${dabei(neue).length} von 300 waren nach 40 Minuten längst da (${dabei(neue).slice(0, 4).join(', ')})`);
+    // (die Raids: Ihre Leute kommen aus dem Chat eines anderen)
+    const leute = [...DATA.CREW_LINES.kleinLeute, ...RAIDER.flatMap((r) => r.leute)].map(muster);
+    const n = log.chat.length;
+    for (let i = 0; i < 40; i++) {
+      g.raid();
+      g.kleine.raid();
+    }
+    S.step(12);
+    const mit = log.chat.slice(n).filter((c) => !c.bot && passt(leute, c.text)).map((c) => c.name);
+    ok(mit.length > 150 && !dabei(mit).length, `Raid: ${dabei(mit).length} von ${mit.length} Leuten waren längst da (${dabei(mit).slice(0, 4).join(', ')})`);
+    // (Abos: 300 Verlängerungen, dazu die Stammgäste im ersten und im zweiten Stream)
+    const k = log.chat.length;
+    for (let i = 0; i < 300; i++) g.onStream({ type: 'sub', kind: 'resub', months: 7, tier: 1, amount: 4.99 });
+    const treu = log.chat.slice(k).filter((c) => c.bot === 'james').map((c) => /^(\S+) verlängert das Abo/.exec(c.text)?.[1]).filter(Boolean);
+    const beides = treu.filter((x) => neue.includes(x) || mit.includes(x));
+    ok(treu.length > 250 && !beides.length, `Abos: ${beides.length} von ${treu.length} Verlängerungen kommen von jemandem, der eben erst dazukam (${beides.slice(0, 4).join(', ')})`);
+    const zieht = () => Array.from({ length: 60 }, () => g.stamm.resub()).filter(Boolean).length;
+    const erst = zieht();
+    for (const s of g.stamm.here) g.stamm.entry(s.name).n = 2;
+    ok(erst === 0 && zieht() > 10, `Stammgäste: ${erst} von 60 Verlängerungen im ersten Stream`);
+    console.log(`  Neue im Chat: nach 40 Minuten waren ${vorher.size} da, keiner der 300 Neuen und der ${mit.length} Leute aus Raids ist darunter, und keiner von ihnen verlängert sein Abo (${treu.length} Verlängerungen)`);
+  }
   console.log(`  Neue im Chat: ${vorgestellt} in 60 Minuten stellen sich vor, einer antwortet jedem, ${begruesstVomStudio} begrüßt das Sprachstudio (${newViewer.length} Vorstellungen, ${willkommen.length} Begrüßungen)`);
 }
 

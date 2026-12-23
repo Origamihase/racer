@@ -1598,7 +1598,7 @@ export const CHAT_MEHR = {
     'Und danach bitte MülleimerTV! Modell A337 hatte „insgesamt schon drei Öffnungen“ 🗑️',
     'Gleich ist die Stimme wieder weg: „jaul ich morgen, dass ich meine Stimme nicht habe“ 🎙️',
     '„Einen gesegneten Tag!“ – Herr Schönnbrun, wie seit 2017 ⛲🙏',
-    'Bonusbrunnen! „Gleich noch ein Brunnen für euch“ ⛲🎉',
+    '[amweg] Bonusbrunnen! „Gleich noch ein Brunnen für euch“ ⛲🎉',
     'Schöööön! Seit Graz 2017 extra lang gedehnt, weil\'s jemandem so gut gefiel ⛲',
     'Live entdeckt, wie es sein soll: „dann ist die Überraschung besonders groß“ ⛲',
     'Fan-Video mit Herrn Schönnbrun! Adam 2017 baff: „Wo ist das ganze Material her?“ ⛲',
@@ -2505,7 +2505,7 @@ export const CHAT_MEHR = {
     'Wenden! „Ist das jetzt die Wiederholung von 18.05 Uhr?“ – „Ja, wir müssen nochmal hier rüber.“ 😂',
   ],
   ortsspende: [
-    'Gebot für New York? „Es geht nur darum, dass ich im Trailer damit werben kann“ 🗽',
+    'Ortsspende für New York? „Es geht nur darum, dass ich im Trailer damit werben kann“ 🗽',
     'Ortsspende! Dresdens Frauenkirche kam auch fast nur durch Spenden zustande ⛪',
     'Ortsspende! Und für den Ort gilt wie immer: „das ist auch Werbung für Sie“ 📣',
     'Adams Island steht bestimmt wieder auf der Liste 🏝️',

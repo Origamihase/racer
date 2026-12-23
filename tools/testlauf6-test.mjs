@@ -215,7 +215,7 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
   // Jede Durchsage kann auch gesprochen werden: In einer Szene – an der Säule, in einer Folge – spricht keine
   // (ereignisse.js dsQuiet); mit einem Stichwort, das nur dort gilt, wartete sie ewig. (Runde 4 aus dem Wissensarchiv,
   // 22.12.2026: Der Scambetrug am Pizzaautomaten hing an „laden“ und war nie zu hören; nach dem Laden heißt es „geladen“.)
-  const SZENE = ['laden', 'tv', 'amziel', 'folge2'];
+  const SZENE = ['laden', 'tv', 'amziel', 'amweg', 'folge2'];
   ok(SZENE.every((k) => typeof FACTS[k] === 'function'), `ein Stichwort für Szenen heißt anders: ${SZENE.filter((k) => !FACTS[k]).join(', ')}`);
   for (const d of STAPEL) ok(!(d.when || '').split(' ').some((k) => SZENE.includes(k)), `nie zu hören, weil in einer Szene keine Durchsage spricht: „${d.text}“ (${d.when})`);
   const lage = ALL.filter((d) => d.when).length;

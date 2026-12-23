@@ -232,7 +232,8 @@ export class StreamPart {
         // (ein eigenes Abo schließt jeder höchstens einmal je Stream ab oder verlängert es – auch ein gewürfelter Name:
         // einmalig. Code-Audit 11 R48-D1, 20.12.2026: Ein Stammgast verlängerte bis zu achtmal in 40 Minuten, „ElsaEdith
         // verlängert das Abo – schon 5 Monate dabei!“, und wer eben „ein Abo abgeschlossen“ hatte, verlängerte es später)
-        if (!gift) name = this.einmalig(name, this.fans.abos);
+        // (… und wer sich eben als neu vorgestellt hat, ist nicht schon Monate dabei: R70-A4)
+        if (!gift) name = this.einmalig(name, e.kind === 'resub' ? [...this.fans.abos, ...this.neue] : this.fans.abos);
         const tier = e.tier > 1 ? ` (Stufe ${e.tier})` : '';
         // (ein Stammgast im ersten Stream hat einen Monat: Audit 11 R4-Q1, „schon 1 Monate dabei“)
         const monate = e.months === 1 ? 'einen Monat' : `${e.months} Monate`;
@@ -435,6 +436,20 @@ export class StreamPart {
   }
 
   /**
+   * Ein Name für jemanden, der eben erst dazukommt (er stellt sich als neu vor, oder ein Raid bringt ihn mit): name, wenn
+   * er in diesem Stream noch nichts geschrieben, gespendet, geboten oder abonniert hat, sonst ein anderer (einmalig).
+   * (Code-Audit 11 R70-A4, 23.12.2026: Der Name war nur gewürfelt. Nach einer Stunde war es in jedem vierten Fall jemand,
+   * der längst schrieb – heimlich_im_buero spendete nach sechs Minuten, und nach zwölf hieß es: „heimlich im buero ist zum
+   * ersten Mal dabei. Willkommen im Tesla!“)
+   */
+  neuerName(name = viewerName()) {
+    const F = this.fans;
+    const neu = this.einmalig(name, [...this.schrieb, ...F.abos, ...F.vips, ...Object.keys({ ...F.donors, ...F.bids, ...F.gifts })]);
+    this.neue.push(neu);
+    return neu;
+  }
+
+  /**
    * König Knolli oder Scarbex raidet (Reise; wer dran ist: grosse.js): Nora sagt es an, die Zuschauerzahl springt
    * (CREW.raid, verblasst langsam), er grüßt, und seine Leute sagen Hallo.
    */
@@ -450,7 +465,7 @@ export class StreamPart {
     this.raidT = this.t;
     this.memes.raid(wer.id);
     this.later(1.3, () => this.chat(this.chatLine(wer.hallo), wer.name));
-    shuffle([...wer.leute]).slice(0, 4).forEach((line, i) => this.later(2.2 + i * rand(0.5, 1.1), () => this.chat(line)));
+    shuffle([...wer.leute]).slice(0, 4).forEach((line, i) => this.later(2.2 + i * rand(0.5, 1.1), () => this.chat(line, this.neuerName())));
   }
 
   updateChat(dt, kappa = 0) {

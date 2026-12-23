@@ -38,7 +38,7 @@ const ok = (cond, msg) => {
   shown.set(k, (shown.get(k) || 0) + 1);
   if (shown.get(k) <= 4) console.log('  FEHLER: ' + msg);
 };
-// der Streckenrekord des echten Streams (06.02.2021): 14 Stunden 36 Minuten Sendezeit
+// der Rekord von damals (06.02.2021, „Tesla-Navi ferngesteuert“): 14 Stunden 36 Minuten Sendezeit
 const REKORD = (14 * 60 + 36) * 60;
 const START = 10 * 60; // die Uhr der Reise beginnt jeden Stream um 10 Uhr
 const uhr = (min) => `${String(Math.floor(min / 60) % 24).padStart(2, '0')}:${String(Math.floor(min % 60)).padStart(2, '0')}`;
@@ -76,8 +76,8 @@ const tagOf = new Map();
   };
   for (const mod of [DATA, MEMES, ORTE]) walk(Object.values(mod));
 }
-// eine Zeile, die den Rekord noch vor uns sieht („Heute knacken wir den Rekord von 14 Stunden 36“)
-const REKORD_SATZ = /Rekord von (14|vierzehn) Stunden|vierzehn Stunden und sechsunddreißig/;
+// eine Zeile, die den Rekord noch vor uns sieht („Heute knacken wir den Rekord von 2021: 14 Stunden 36“)
+const REKORD_SATZ = /\b14 Stunden 36\b|\bvierzehn Stunden (und )?sechsunddreißig\b/;
 
 // --- Der Stream --------------------------------------------------------------------------------------------------------
 const S = makeStream({ driver: DRIVERS.zuegig, seed: 1, endless: true });
@@ -173,6 +173,8 @@ const said = { hugo: 0, rekord: 0, lange: 0 };
         said.rekord++;
         const rest = m[2] ? +m[2] : 1;
         ok(air(at) > 3600 && air(at) < REKORD && rest === Math.ceil((REKORD - air(at)) / 3600), `Hugo „${text}“ bei Sendezeit ${std(air(at))} (Uhr ${uhr(at.clock)}): bis zum Rekord fehlen ${std(REKORD - air(at))}`);
+        // (seit dem XXL-Stream von 2025, 24 Stunden 23 Minuten, ist es der Rekord von damals: Code-Audit 11 R70-A3)
+        ok(/Rekord von 2021\b/.test(text), `Hugo „${text}“ nennt den Rekord ohne sein Jahr`);
       }
       // (zu einer geraden Stunde ab 19 Uhr, nach einer Stunde Sendezeit und vor dem Rekord, nennt Hugo ihn)
       const h = stunde(at);

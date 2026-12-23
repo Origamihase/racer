@@ -93,19 +93,23 @@ for (const seed of [3, 11, 29]) {
     const zeilen = sim.log.chat.slice(chatVorher).filter((c) => heute.includes(c.name));
     zeilenGesamt += zeilen.length;
     ok(zeilen.every((c) => /^★\d+$/.test(c.badge || '')), `${was}: Stammgast ohne Abzeichen im Chat: ${JSON.stringify(zeilen.find((c) => !/^★\d+$/.test(c.badge || '')))}`);
-    // Abo-Verlängerung und Abzeichen eines Stammgasts
+    // Abo-Verlängerung und Abzeichen eines Stammgasts (er steht wieder da wie nach seinem ersten Stream, und in dem
+    // verlängert keiner; ab dem zweiten schon)
     let abo = null;
+    let erst = null;
     let zeichen = null;
     try {
       const rnd = g.stamm.rnd;
       g.stamm.rnd = () => 0;
+      erst = g.stamm.resub();
+      for (const n of heute) g.stamm.entry(n).n++;
       abo = g.stamm.resub();
       g.stamm.rnd = rnd;
       zeichen = heute.map((n) => g.stamm.badge(n).badge);
     } catch (e) {
       fehler = e;
     }
-    ok(!fehler && abo && heute.includes(abo.name) && abo.months >= 1, `${was}: Abo-Verlängerung eines Stammgasts: ${fehler ? fehler.message : JSON.stringify(abo)}`);
+    ok(!fehler && !erst && abo && heute.includes(abo.name) && abo.months >= 1, `${was}: Abo-Verlängerung eines Stammgasts: ${fehler ? fehler.message : JSON.stringify(abo)}`);
     ok(zeichen && zeichen.every((b) => /^★\d+$/.test(b)), `${was}: Abzeichen der Stammgäste: ${JSON.stringify(zeichen)}`);
     // (das Guthaben des neuen Stands bleibt: Gebucht wird der Stream erst am Ende, main.js)
     ok(save.wallet === (art === 'leer' ? 0 : 999), `${was}: Guthaben im ersetzten Spielstand ${save.wallet}`);

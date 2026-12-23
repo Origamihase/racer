@@ -173,8 +173,8 @@ export const RADIO_ANSAGE = {
 // gleich Platz · endlich erst nach einer Weile · schwer der reisende Brunnen (omiSchwer) · gruss angehupt · tschuess
 // vorbei
 export const MUSTER_LINES = {
-  kolonne: ['Urlaubszeit! 🚐🚐🚐', 'Wohnmobil-Konvoi 😄', 'Die fahren bestimmt alle an die Nordsee', 'Campingstühle on tour 🏕️',
-    'Vier Wohnmobile, ein Ziel: Gardasee. Da war die Navi-Tour Ostern 2024 auch', 'Kolonne! Schön vorbei, Mini Adam'],
+  kolonne: ['Urlaubszeit! 🚐🚐🚐', 'Wohnmobil-Konvoi 😄', '[europa] Die fahren bestimmt alle an die Nordsee', 'Campingstühle on tour 🏕️',
+    '[europa] Vier Wohnmobile, ein Ziel: Gardasee. Da war die Navi-Tour Ostern 2024 auch', 'Kolonne! Schön vorbei, Mini Adam'],
   draengler: ['Drängler! 😤', 'Der klebt ja an der Stoßstange 😬', 'Der hat wohl die linke Spur freigeschaltet 😤', 'Ruhig bleiben, Mini Adam 🧘',
     'Hat der es eilig 😅', 'Abstand! 📏'],
   omiDraengler: 'Hinter uns drängelt jemand. Ruhig bleiben, wenn rechts frei ist, lassen wir ihn vorbei.',
@@ -649,7 +649,7 @@ export const CHAT = {
   // Die heimliche Chat-Stimmung färbt das Geplauder: ausgelassen bei guter Laune …
   cheerful: ['Qualität heute 99 von 100. Das fehlende Prozent ist Plüsch 🧸😂',
     'Du liebst SkylineTV? Dann liebe ich dich auch! ❤', '[ab netz] Full HD, Autobahn, Bananensaft. Perfekt 🍌',
-    'Mini Adam fährt wie ein Meister 🧸', '[lange rekord] Heute knacken wir den Rekord von 14 Stunden 36 ⏱️',
+    'Mini Adam fährt wie ein Meister 🧸', '[lange rekord] Heute knacken wir den Rekord von 2021: 14 Stunden 36 ⏱️',
     'Eskalation, Eskalation, das muss auch sein 🔥', 'Hab Popcorn geholt 🍿',
     'Besser als Fernsehen. Eine Reisecomedy, wie Adam sagt 📺', 'Wer jetzt abschaltet: Tschüss, du Betrüger! 😂',
     'Hypetrain Level 11, jetzt muss getanzt werden! 🚂🕺', 'Ehrenmann, weil ehrenamtlich 🙏', 'LIVE-ESKALATION 🔥',
@@ -1280,7 +1280,7 @@ export const STUDIO = {
       'Der Chat ist völlig aus dem Häuschen. So laut war es hier lange nicht.',
       'Im Chat herrscht Ausnahmezustand. Der schönste, den es gibt.',
       'Der Chat schreibt nur noch in Großbuchstaben. Das ist ein sehr gutes Zeichen.',
-      '[rekord] Beste Stimmung! Der Chat will heute die vierzehn Stunden und sechsunddreißig Minuten knacken.',
+      '[rekord] Beste Stimmung! Der Chat will heute den Rekord von damals knacken: vierzehn Stunden und sechsunddreißig Minuten.',
       'Der Chat feiert dich gerade. Sogar James kommt mit dem Zählen kaum hinterher.',
       'So glücklich habe ich den Chat selten erlebt. Volle Fahrt voraus!',
       'Kurzer Stimmungsbericht: lauter Herzen, lauter Ausrufezeichen, keine einzige Beschwerde.',
@@ -1608,7 +1608,7 @@ export const DURCHSAGEN = [
   { voice: 'weronika', text: 'Auf der Landstraße ist es so dunkel. Bitte jetzt keine Laternen-Superkraft!', when: 'land spaet' },
   { voice: 'kevin', text: 'Mini Adam, du bist mitten in {ort}! Gibt es hier die richtige Currywurstbude?', when: 'ort' },
   { voice: 'kassandra', text: 'Die Gemeinde {ort} begrüßt Mini Adam herzlich. Bitte an den Parkschein denken.', when: 'ort' },
-  { voice: 'weronika', text: 'Es ist schon spät. Aber bis zum Rekord von vierzehn Stunden sechsunddreißig ist noch Zeit.', when: 'spaet rekord' },
+  { voice: 'weronika', text: 'Es ist spät. Bis zum Rekord von damals, vierzehn Stunden sechsunddreißig, ist noch Zeit.', when: 'spaet rekord' },
   { voice: 'kassandra', text: 'Achtung, Achtung. Es ist spät. Der Sendeschluss wurde wieder verschoben.', when: 'spaet' },
   // … zum Moment: geblitzt, Rempler, nach einer Folge, Akku, nach dem Laden (Popcorn!), Laune, große Spende …
   { voice: 'william', text: 'Das Blitzerfoto bitte in den Rosenrahmen! Bestes Foto des Abends!', when: 'geblitzt' },

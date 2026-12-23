@@ -81,8 +81,14 @@ function imLand(g, cc) {
   const tr = g.world.trip ? g.world.trip() : null;
   return !!tr && tr.country === cc;
 }
+/** Die Länder der Karte außerhalb Europas (FACTS europa). */
+export const UEBERSEE = new Set(['US', 'CA', 'MX', 'DO', 'CV', 'ZA', 'JO', 'AM', 'JP']);
 
-/** Der Streckenrekord des echten Streams: 14 Stunden 36 Minuten Sendezeit (06.02.2021), in Sekunden (Hugo, FACTS). */
+/**
+ * Der Rekord vom 06.02.2021, „Tesla-Navi ferngesteuert“: 14 Stunden 36 Minuten Sendezeit, in Sekunden (Hugo, FACTS). Wer ihn
+ * nennt, sagt dazu, dass er von damals ist: Der XXL-Stream vom 03.07.2025 lief 24 Stunden 23 Minuten, und auch das erzählt
+ * der Chat (data-chat.js; Code-Audit 11 R70-A3, 23.12.2026).
+ */
 export const REKORD_AIR = 14.6 * 3600;
 
 // (FREQUENZEN LÖSCHEN: der Hausmeister von La Famila in Gifhorn, data-lafamila.js)
@@ -146,14 +152,14 @@ export const FACTS = {
   stau: (g) => !!g.stuck,
   netz: (g) => g.funkloch <= 0 && g.t - g.funklochT > 60,
   // … und für die Running Gags (CHAT.meme): start die ersten 150 s · lange nach einer Stunde Sendezeit · rekord vor
-  // dem Streckenrekord · weit das Ziel mehr als zehn Minuten entfernt · nah weniger als eine · steht ohne Szene · laden
+  // dem Rekord von 2021 · weit das Ziel mehr als zehn Minuten entfernt · nah weniger als eine · steht ohne Szene · laden
   // an der Säule · tv in der Folge · folge2 ab der zweiten · wende das Navi will wenden · siegen/gifhorn das Ziel · akku
   // unter 25 % · party beste Laune · studio das Sprachstudio sprach eben · durchsage eine Durchsage lief eben
   // (kassandra, karla, weronika, william: ihre) · donnerstag Streamtag · winter Dezember bis Februar · trocken kein Regen ·
   // unfallfrei in diesem Stream kein Rempler und kein Kratzer · umgestellt das letzte Gebot löste ein anderes Ziel ab
   start: (g) => g.t < 150,
   // (Audit 9, Befund ZA1, 16.12.2026: lange zählte Spielsekunden; die Sendezeit, die Pause und Abspann nennen, ist die
-  // Reiseuhr – airtime –, auf der Autobahn rund sechsmal so schnell. rekord: der Streckenrekord von 14 Stunden 36
+  // Reiseuhr – airtime –, auf der Autobahn rund sechsmal so schnell. rekord: der Rekord von 2021, 14 Stunden 36
   // Minuten Sendezeit ist noch nicht erreicht – was „heute knacken wir ihn“ sagt, stimmt nur so lange.)
   lange: (g) => g.airtime > 3600,
   rekord: (g) => g.airtime < REKORD_AIR,
@@ -166,6 +172,9 @@ export const FACTS = {
   // (beide way: Die Runde läuft weiter, das Ziel steht noch im Navi). (Code-Audit 11 R38-D1, 20.12.2026: „Brunnen
   // gesichtet, Ziel erreicht, alles richtig gemacht“ kam in rund jeder fünften Folge unterwegs.)
   amziel: (g) => !!g.tv && !g.tv.way,
+  // amweg: das Gegenteil, eine Folge mehr als die am Ziel. („Bonusbrunnen! „Gleich noch ein Brunnen für euch““ kam auch am
+  // Brunnen des Ziels, Code-Audit 11 R70-A5, 23.12.2026)
+  amweg: (g) => !!g.tv && g.tv.way,
   folge2: (g) => !!g.tv && g.tv.n >= 2,
   // (wende: vom Stand jetzt, nicht vom Gebot – nach der Wende will das Navi nicht mehr wenden; Code-Audit 11 R55-X1)
   wende: (g) => g.navi.wendetNoch(),
@@ -285,6 +294,9 @@ export const FACTS = {
   hannover: (g) => hier(g, 'Hannover'),
   polen: (g) => imLand(g, 'PL'),
   frankreich: (g) => imLand(g, 'FR'),
+  // europa: der Wagen fährt in Europa. (Über vier Wohnmobile schrieb der Chat auch in Japan und Südafrika „Die fahren
+  // bestimmt alle an die Nordsee“, Code-Audit 11 R70-A5, 23.12.2026)
+  europa: (g) => !UEBERSEE.has(g.world.trip?.()?.country),
   raid: (g) => g.t - g.raidT < 90,
   knolli: (g) => FACTS.raid(g) && g.grosse?.raidVon?.id === 'knolli',
   scarbex: (g) => FACTS.raid(g) && g.grosse?.raidVon?.id === 'scarbex',
@@ -1060,9 +1072,9 @@ export class EreignissePart {
       this.lastHugo = hour;
       if (hour === 21) this.bot('hugo', '21 Uhr: Ortsspenden-Schluss! … Verlängerung um 5 Minuten 😉');
       else if (hour === 22) this.bot('hugo', 'Eigentlich wäre jetzt Sendeschluss. Wir fahren einfach weiter!');
-      // (nach einer Stunde Sendezeit: der Streckenrekord von 14 Stunden 36 Minuten, 06.02.2021)
+      // (nach einer Stunde Sendezeit: der Rekord von 2021, REKORD_AIR)
       else if (hour >= 19 && air > 3600 && air < REKORD_AIR && hour % 2 === 0) {
-        this.bot('hugo', `Es ist ${hour} Uhr. Bis zum Rekord von 14 Stunden 36 Minuten fehlen nur noch ${((h) => (h === 1 ? 'eine Stunde' : fmtNum(h) + ' Stunden'))(Math.ceil((REKORD_AIR - air) / 3600))} 🙂`);
+        this.bot('hugo', `Es ist ${hour} Uhr. Bis zum Rekord von 2021 (14 Stunden 36 Minuten) fehlen nur noch ${((h) => (h === 1 ? 'eine Stunde' : fmtNum(h) + ' Stunden'))(Math.ceil((REKORD_AIR - air) / 3600))} 🙂`);
       } else if (hour >= 19) this.bot('hugo', `Es ist ${hour} Uhr. Sendezeit läuft.`);
       else if (hour === 0) this.bot('hugo', 'Mitternacht! Der Stream läuft einfach weiter. 🌙');
       else if (hour < 6) this.bot('hugo', `Es ist ${hour} Uhr nachts. Sendezeit läuft immer noch.`);

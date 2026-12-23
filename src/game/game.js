@@ -149,6 +149,16 @@ export class Game {
    */
   constructor(ctx) {
     Object.assign(this, ctx);
+    // wer in diesem Stream schon etwas geschrieben hat (neuerName, parts/stream.js). Gags, Memes und Schilderjagd schreiben
+    // an chat und bot vorbei, durch ui.chat gehen alle Zeilen: Darum zählt es der Weg dorthin
+    this.schrieb = new Set();
+    const { ui } = this;
+    this.ui = Object.assign(Object.create(ui), {
+      chat: (m) => {
+        this.schrieb.add(m.name);
+        ui.chat?.(m);
+      },
+    });
     this.folgeInFn = () => this.folgeIn();
     this.player = new Player();
     this.navi = new WorldNavi(this.world);
@@ -430,6 +440,9 @@ export class Game {
     // viele Abos verschenkt hat, wer neu VIP geworden ist und wer mit wie vielen Leuten geraidet hat (abos: wer ein
     // eigenes Abo abgeschlossen oder verlängert hat – das tut jeder nur einmal je Stream, stream.js einmalig)
     this.fans = { gifts: {}, vips: [], abos: [], donors: {}, bids: {}, raids: {} };
+    // … und wer geschrieben und wer sich als neu vorgestellt hat (neuerName)
+    this.schrieb.clear();
+    this.neue = [];
     this.stats = {
       leftLaneTime: 0, naviReached: 0, nearMisses: 0, maxSpeedKmh: 0, bananas: 0, cleanDistance: 0, naviChanges: 0,
       maxViewers: 0, distance: 0, blitzerClean: 0, rainDistance: 0, crashes: 0, koriander: 0, fines: 0,

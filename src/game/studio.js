@@ -2,7 +2,7 @@
 // Weg, auf dem die heimliche Chat-Stimmung nach außen kommt), dankt für große Spenden, macht Kassensturz und begrüßt,
 // wer neu im Chat Hallo sagt. Eine eigene Klasse mit eigenem Zustand; vom Spiel (Game, game.js) liest sie nur, was
 // STUDIO_HOST nennt (die Prüfstände halten die Liste ehrlich: ansagen-test).
-import { CHAT, STUDIO, viewerName, viewerNameAt, fillTemplate } from '../data.js';
+import { CHAT, STUDIO, viewerNameAt, fillTemplate } from '../data.js';
 import { rand, chance, pick, fmtCent, fmtEuro } from '../util.js';
 import { untag } from './parts/stream.js';
 
@@ -14,7 +14,7 @@ import { untag } from './parts/stream.js';
  * die Lücke freihält), die Sprachausgabe, Töne und den Untertitel.
  */
 export const STUDIO_HOST = [
-  't', 'money', 'chat', 'chatLine', 'chatRnd', 'later', 'eco', 'causeTrue', 'fits', 'funkloch', 'tv', 'charging',
+  't', 'money', 'chat', 'chatLine', 'chatRnd', 'neuerName', 'later', 'eco', 'causeTrue', 'fits', 'funkloch', 'tv', 'charging',
   'voiceUntil', 'speech', 'audio', 'ui', 'automat', 'dsHold', 'halt', 'navi', 'folgeIn',
 ];
 
@@ -206,7 +206,7 @@ export class Studio {
       this.greetIn = rand(150, 240);
       // wer neu ist, meldet sich erst im Chat – und das Sprachstudio begrüßt genau ihn, sobald es Luft hat
       if (!this.greet) {
-        const name = viewerName();
+        const name = g.neuerName();
         this.greet = { name, until: g.t + 40 };
         g.chat(g.chatLine(CHAT.newViewer), name);
         // … ein anderer Zuschauer schreibt ihm nach ein paar Sekunden zurück
