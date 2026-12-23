@@ -462,7 +462,10 @@ function kanten() {
   ok(bild(tuer, [1, 0.05, 0]).u[1] > 0.9, 'Spiegelung: An der Tür spiegeln sich keine Bäume und Häuser');
   const himmel = bild([0, 1.4, 0], [0.1, 1, 0]).u;
   ok(himmel[0] > 0.98 && himmel[1] < 0.02, 'Spiegelung: Auf dem Dach spiegelt sich nicht der Himmel');
-  ok(bild([0.9, 0.3, 0], [0.3, -1, 0]).u[0] < 0.4, 'Spiegelung: Unten am Wagen spiegelt sich sein eigener Schatten nicht');
+  // schräg von oben gesehen (Titel, Drohne) zeigen Türen und Stoßfänger den Boden daneben, erst dicht am Wagen seinen Schatten
+  const boden = bild(tuer, [1, -0.35, 0.3]).u[0];
+  ok(boden > 1.2, `Spiegelung: In den Türen spiegelt sich der Boden neben dem Wagen kaum (${boden.toFixed(2)}), sie wirken wie schwarze Löcher`);
+  ok(bild([0.9, 0.3, 0], [0.3, -1, 0]).u[0] < 0.6 * boden, 'Spiegelung: Unten am Wagen spiegelt sich sein eigener Schatten nicht');
   const grau = bild(tuer, [1, 0.35, 0.2]).u[0];
   let zieht = 0;
   for (let s = 0; s < 120; s += 4) zieht = Math.max(zieht, Math.abs(bild(tuer, [1, 0.35, 0.2], { ...umgebung, uUmWeg: s }).u[0] - grau));
