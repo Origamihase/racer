@@ -177,6 +177,32 @@ for (const [k, n, [x, y, z], ziel, fov, fern = false] of HINEIN) {
   ok(flaeche > 1e4 && kern === 0, `${n}${fern ? ' fern' : ''} von ${[x, y, z].join(' / ')} aus: ${Math.round(kern)} von ${Math.round(flaeche)} Bildpunkten offen, zuletzt bei ${wokern}`);
 }
 
+// Der Dachträger unter dem Surfbrett (23.12.2026): Beide Stangen liegen über dem Dach und klemmen mit beiden Enden auf der
+// Reling. Die vordere hing vor dem Dach in der Luft, bis 23 cm über der Frontscheibe.
+if (!nur || 'carVanSurf'.includes(nur)) {
+  const art = (t) => t.p.flat().map((v) => v.toFixed(4)).join();
+  const wagen = flaechen(city.street.geo('carVan', false));
+  const blech = new Set(wagen.map(art));
+  const dunkel = flaechen(city.street.geo('carVanSurf', false)).filter((t) => !blech.has(art(t)) && t.c[0] + t.c[1] + t.c[2] < 0.3);
+  // was unter dem Punkt x, z liegt: { tief (Abstand nach unten), n (Normale) }
+  const unter = (x, y, z) => wagen.reduce((best, { p: [a, b, c], n }) => {
+    const d = (b[0] - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (b[2] - a[2]);
+    if (Math.abs(d) < 1e-9) return best;
+    const u = ((x - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (z - a[2])) / d;
+    const v = ((b[0] - a[0]) * (z - a[2]) - (x - a[0]) * (b[2] - a[2])) / d;
+    if (u < 0 || v < 0 || u + v > 1) return best;
+    const tief = y - (a[1] + u * (b[1] - a[1]) + v * (c[1] - a[1]));
+    return tief > -0.05 && tief < best.tief ? { tief, n } : best;
+  }, { tief: 9, n: [0, 0, 0] });
+  const ecken = dunkel.filter((t) => t.n[1] < -0.9).flatMap((t) => t.p);
+  const stangen = [...new Set(ecken.map((q) => Math.round(q[2] * 2)))];
+  ok(stangen.length === 2, `carVanSurf: ${stangen.length} Querträger statt zwei`);
+  for (const q of ecken) {
+    const u = unter(q[0] * 0.99, q[1], q[2]);
+    ok(u.tief < 0.12 && u.n[1] > 0.85, `carVanSurf: Der Dachträger hängt bei x ${q[0].toFixed(2)}, z ${q[2].toFixed(2)} ${(u.tief * 100).toFixed(0)} cm über dem Wagen, darunter liegt eine Fläche mit Neigung ${u.n[1].toFixed(2)}`);
+  }
+}
+
 // Nichts hängt in der Luft, auch an Häusern (jeder Baustil), Straßenmöbeln, Rastanlagen und Terminals. TEIL: steht oder hängt an
 // einem anderen Baustein (Schilder und Lichterketten des Weihnachtsmarkts an ihren Masten: weihnachtsmarkt-test).
 // FREI: Einkaufswagen ohne Gestell (der Markt steht in keinem Ort), Container zwischen den Riegeln des Hochregals
