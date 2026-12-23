@@ -63,12 +63,25 @@ for (const t of himmel) {
   const lage = [...v.matchAll(/gl_Position = ([^;]+);/g)].at(-1)?.[1] ?? '';
   ok(/skyProject\(\w+\)$|^\w+\.xyww$/.test(lage.trim()), `${name(t)}: liegt nicht auf der fernen Ebene (gl_Position = ${lage})`);
   if (/skyProject/.test(lage)) {
-    const p = rechner(v, 'skyProject')({ projectionMatrix: [[1.2, 0, 0, 0], [0, 2.1, 0, 0], [0, 0, -1.0001, -1], [0, 0, -0.1, 0]], viewMatrix: [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [3, -2, 0, 1]] }, [700, 90, -1650, 1]);
-    ok(p[2] === p[3] && Math.abs(p[3] - 1650) < 1e-9, `${name(t)}: skyProject ergibt z ${p[2]} bei w ${p[3]}`);
+    const U = { projectionMatrix: [[1.2, 0, 0, 0], [0, 2.1, 0, 0], [0, 0, -1.0001, -1], [0, 0, -0.1, 0]], viewMatrix: [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [3, -2, 0, 1]] };
+    let p = null;
+    try {
+      p = rechner(v, 'skyProject')(U, [700, 90, -1650, 1]);
+    } catch (e) {
+      ok(false, `${name(t)}: ${e.message}`);
+    }
+    if (p) ok(p[2] === p[3] && Math.abs(p[3] - 1650) < 1e-9, `${name(t)}: skyProject ergibt z ${p[2]} bei w ${p[3]}`);
   }
   // was am Zeichnen hängt, leert nichts
   const leert = [];
-  const zeichner = { getRenderTarget: () => ({ samples: 4 }), getContextAttributes: () => ({}), clear: () => leert.push('clear'), clearDepth: () => leert.push('clearDepth'), clearStencil: () => leert.push('clearStencil') };
+  const zeichner = {
+    getRenderTarget: () => ({ samples: 4 }),
+    getContextAttributes: () => ({}),
+    state: { buffers: { depth: { setMask() {} }, stencil: { setMask() {} } } },
+    clear: () => leert.push('clear'),
+    clearDepth: () => leert.push('clearDepth'),
+    clearStencil: () => leert.push('clearStencil'),
+  };
   t.o.onBeforeRender(zeichner, W.scene, new THREE.PerspectiveCamera(), t.o.geometry, t.m, null);
   t.o.onAfterRender(zeichner, W.scene, new THREE.PerspectiveCamera(), t.o.geometry, t.m, null);
   ok(!leert.length, `${name(t)}: leert mitten im Bild (${leert.join(', ')}), das ist auf Kachel-Grafikkarten teuer`);
