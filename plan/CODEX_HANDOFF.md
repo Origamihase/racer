@@ -2,6 +2,14 @@
 
 Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
 
+## OMI vor der Streambegrüßung und der eigenen Akku-Ansage
+
+- **PR / Commit & Datum** [#437](https://github.com/Origamihase/racer/pull/437) · `bf33203e` · 23.12.2026
+- **Kategorie** Sprachausgabe, Audit
+- **Ausgangslage** Bei einer spät startenden oder langsam sprechenden Browserstimme brach das Sicherheitsnetz laufende Sätze ab. Danach bekam der nächste Satz das Wort.
+- **Änderung** Start und neue Wortgrenzen geben der Stimme Zeit zum Ausreden. Fehlt jede Rückmeldung, löst sich die Warteschlange weiterhin von einer hängenden Stimme.
+- **Verifikation** Build, Lint und 20 Prüfstände. `sprache-test` spielt die Navi-Durchsage vor der Streambegrüßung und den gefrorenen Brunnen vor der Akku-Ansage mit simulierter Browserstimme nach. Beide brachen im bisherigen Stand ab.
+- **Folgehinweise für Claude Code** Gruß, Akku-Texte und Prioritäten bleiben unverändert. Die echte Stimme unter Windows auf ARM steht für eine Gegenprobe hier nicht zur Verfügung.
 ## Jeder Kanal höchstens einmal je Stream
 
 - **PR / Commit & Datum** [#436](https://github.com/Origamihase/racer/pull/436) · `2b90ca39` · 23.12.2026
