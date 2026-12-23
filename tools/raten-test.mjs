@@ -123,7 +123,7 @@ const echteUhr = performance.now.bind(performance);
  * km Kilometer zu den Zielen von keim fahren, mit gestellter Uhr: Jeder Teil dauert eine Millisekunde, sonst steht sie.
  * ms: so viele Teile dürfen je Bild sein. jeBild(W, arten, teile, amOrt) nach jedem Schritt; teile: die Bauten, an denen
  * dieses Bild gebaut hat, je Teil einmal, amOrt: so viele Teile dazu an Orten. Ergebnis: fertig, Schlüssel → { art, it,
- * teile, ganz und laengster (echte ms), abdruck }.
+ * teile, zeiten (echte ms je Teil), abdruck }.
  */
 function fahre(keim, km, ms, jeBild) {
   const { random } = Math;
@@ -140,16 +140,14 @@ function fahre(keim, km, ms, jeBild) {
   const teile = [];
   const neu = R.neu.bind(R);
   R.neu = (gen, sofort) => {
-    const zahl = { teile: 0, ganz: 0, laengster: 0 };
+    const zahl = { teile: 0, zeiten: [] };
     const mit = {
       next() {
         const t = echteUhr();
         const r = gen.next();
-        const dauer = echteUhr() - t;
+        zahl.zeiten.push(echteUhr() - t);
         uhr++;
         zahl.teile++;
-        zahl.ganz += dauer;
-        zahl.laengster = Math.max(zahl.laengster, dauer);
         teile.push(zahl);
         return r;
       },
@@ -233,10 +231,14 @@ const ohneZeit = fahre(KEIM, KM, 0, nie.jeBild);
 
 const zahl = {};
 const anteil = {};
-for (const f of raten.fertig.values()) {
+for (const [key, f] of raten.fertig) {
   (zahl[f.art] ??= []).push(f.teile);
-  // (der beste von allen Bauten: Einen einzelnen hält auch einmal der Rechner auf)
-  anteil[f.art] = Math.min(anteil[f.art] ?? 1, f.laengster / f.ganz);
+  // (Einen einzelnen Teil hält auch einmal der Rechner auf. Jeder entstand aber auf allen drei Fahrten, da gilt seine
+  // kürzeste Zeit, und von allen Bauten der beste. Uferflüsse sind es nur zwei: Aus einer Fahrt allein las der Prüfstand
+  // auf einem vollen Rechner auch einmal 54 % statt 16 %, 23.12.2026)
+  const zeiten = [sofort, raten, ohneZeit].map((x) => x.fertig.get(key)?.zeiten).filter((l) => l?.length === f.teile);
+  const kurz = f.zeiten.map((_, i) => Math.min(...zeiten.map((l) => l[i])));
+  anteil[f.art] = Math.min(anteil[f.art] ?? 1, Math.max(...kurz) / kurz.reduce((a, b) => a + b));
 }
 for (const art of Object.keys(raten.arten)) {
   ok(zahl[art]?.length >= 2, `${art}: nur ${zahl[art]?.length ?? 0} auf der Fahrt, zu wenig zum Prüfen (anderer Keim)`);

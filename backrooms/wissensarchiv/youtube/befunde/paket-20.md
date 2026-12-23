@@ -175,12 +175,12 @@ Kurzinhalt: Adam ist mit Chatter und Stammzuschauer NussStulle als Guide in Boch
 - [Gag] 1:00 – Von einem verspäteten Eröffnungsfeuerwerk überrascht – „Eskalation!“
 - [Mechanik] 1:22 – Zuschauer "Bittersweet" spendiert gebrannte Mandeln; weil der Spender die Spende versteuern muss, will Adam eine Quittung – „was ist denn das für eine geile Quittung hier“ (fünf Euro für Mandeln).
 - [Ort] 3:07 – Fliegender Weihnachtsmann kommt nach fast 15 Minuten Verspätung (Show über dem Weihnachtsmarkt).
-- [Gag] 3:15 – Fahrgeschäft/Hochgondel: die Hose ist voll, „denn ich bin 20 Meter über dem Erdboden. Das Ding wackelt.“; die Sparkasse Bochum hatte keine Lust, etwas Festes zu installieren.
+- [Gag] 3:15 – Offenbar leiht Adam dem fliegenden Weihnachtsmann am Seil seine Stimme: Er habe die Hose voll, „denn ich bin 20 Meter über dem Erdboden. Das Ding wackelt.“; die Sparkasse Bochum hatte keine Lust, etwas Festes zu installieren.
 - [Person] 4:01 – Zuschauerin Cassandra kommt hinzu und bringt ein Geschenk ihrer siebenjährigen Tochter (eine Zeichnung von Adam: „ich besser dargestellt als ich wirklich aussehe“). (Name passt zur Stimme "Fräulein Kassandra" – nur als Hinweis.)
 - [Ort] 4:54 – Mittelaltermarkt: Eierpunsch mit Schuss Amaretto.
 - [Mechanik] 5:15 – Spende inklusive Gebühren für Adams Geschenk.
-- [Person] 5:42 – "Der Sprecher der Highlights" (Johannes Lehmann) kommt persönlich vorbei – „was für ein sympathischer Kerl“; Adam: „ich stehe jetzt hier und bin gleichzeitig hinter der Kamera“.
-- [Gag] 6:07 – Ratschlag an Adam: „Geh mal zum Friseur, das sieht langsam richtig dämlich aus.“ – Antwort: „Halt die Fresse“-Funktion per Stream.
+- [Person] 5:42 – "Der Sprecher der Highlights" (Johannes Lehmann) kommt persönlich vorbei – „was für ein sympathischer Kerl“; Johannes hat dadurch „ein Riesenproblem“: Er steht jetzt vor der Kamera und spricht später den Text zu genau dieser Szene.
+- [Gag] 6:07 – Der Sprecher gibt sich selbst einen Ratschlag für den Schnitt: „Geh mal zum Friseur, das sieht hier langsam richtig dämlich aus.“ Offenbar antwortet er sich im fertigen Video: „Ja, halt die Fresse.“
 - [Mechanik] 6:24 – Chili-Probe: superscharfe Chilis mit Warnung („von Kindern fernhalten, mit Einmalhandschuhen arbeiten“); kleiner Finger reingesteckt; 2,2 Millionen Scoville.
 - [Gag] 7:09 – „Greift punktuell sehr stark meine Zunge an.“
 - [Gag] 7:17 – NussStulle hat seine Bankkarte verloren; Sperrnotruf geht nicht ran; „der Weihnachtsmann war sowieso Fake“.
@@ -483,8 +483,8 @@ Kurzinhalt: Zwischen den Kapstadt-Aufenthalten fliegt Adam extra nach Düsseldor
 - [Person] 5:52 – Kassandra (Zuschauerin) im Chat erwähnt.
 - [Mechanik] 6:00 – Gewinnspiel: Wer im Chat mitschreibt, ist automatisch in der Runde; ein Zufallsgenerator zieht einen Namen ("Mene mene ...").
 - [Gag] 6:41 – Japanisches Schriftzeichen – „das nennt man auch das WLAN-Zeichen, weil es guten Empfang signalisiert“.
-- [Fakt] 7:12 – Gespräch über Helikopter-Eltern und Kindheit: Holländers Eltern vergaßen seinen ersten Schultag und bastelten eine Woche später eine Notfall-Schultüte (Taschenlampe, Apfel).
-- [Gag] 7:28 – Holländers Lehrerin (im Video nur unter einem abgewandelten Namen) mochte ihn nicht: die Fußnoten-Bedeutung, die er nannte, ließ sie nicht gelten; später warf sie wütend ein Buch auf den Boden und ging raus.
+- [Fakt] 7:12 – [kein Gag] Gespräch über Helikopter-Eltern und Kindheit: Offenbar Adam erzählt, dass sein erster Schultag vergessen wurde und er später eine Notfall-Schultüte bekam (Taschenlampe, Apfel). In der ganzen Aufzeichnung mfL9SKugyqo ab 1:26:19.
+- [Gag] 7:28 – Adam erzählt dem Guide, der selbst Lehrer ist, von seiner Deutschlehrerin Frau L. (im Video nur unter einem abgewandelten Namen): Die Wortbedeutung, die er aus einer Fußnote ablas, ließ sie nicht gelten; ein andermal warf sie ein Buch auf den Boden und ging raus (10:55). Zum Guide: „es war vielleicht ’ne Kollegin“. In der ganzen Aufzeichnung mfL9SKugyqo ab 1:32:55.
 - [Ort] 8:40 – Großbaustelle hinter langer Reklamewand (Kö-Bogen II) – „paar Jahre später als angekündigt und paar Milliarden mehr“.
 - [Fakt] 9:37 – Klassenfahrten in Düsseldorf: Abschlussfahrt Klasse 9 meist Berlin, Oberstufe/Leistungskurs ins Ausland.
 - [Ort] 10:55 – Königsallee ("Kö"), prominente Einkaufsstraße.

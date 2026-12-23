@@ -27,11 +27,12 @@ const G = 9.81;
  */
 export const FLY = { n: 9, period: [1.0, 1.5], flight: [0.56, 0.68], spread: [0.05, 0.09], after: 0.12 };
 /**
- * Stelle im offenen Fahrerfenster, durch die die Körner fliegen (windowAim): inside Meter hinter dem Glas, mid: Höhe
- * als Anteil von der Unter- zur Oberkante der Öffnung, along: Anteil des Wegs von der B-Säule zur A-Säule (die Maschine
- * steht hinter dem Wagen: die Körner kommen von hinten oben und fliegen außen am Dach vorbei hinein).
+ * Stelle im offenen Fahrerfenster, durch die die Körner fliegen (windowAim): inside Meter hinter dem Glas (es neigt sich
+ * nach oben zum Dach hin, auch das höchste gestreute Korn soll dahinter ankommen), mid: Höhe als Anteil von der Unter-
+ * zur Oberkante der Öffnung, along: Anteil des Wegs von der B-Säule zur A-Säule (die Maschine steht hinter dem Wagen: die
+ * Körner kommen von hinten oben und fliegen außen am Dach vorbei hinein).
  */
-export const AIM = { inside: 0.03, mid: 0.5, along: 0.4 };
+export const AIM = { inside: 0.045, mid: 0.5, along: 0.4 };
 
 /** Höhe des Haufens bei (x, z) über der Platte. */
 function heapAt(x, z) {

@@ -266,7 +266,7 @@ BV_iYYq7ErE|2017-11-09|2:42|Person|Kioskbetreiber erzählt: Kunden wurden damals
 M3eXZ3FXdUs|2017-11-16|6:19|Person|Camille, den Adam am Vortag beim Teststream getroffen hat, kommt trotz Ohrenschmerzen dazu; Kumpel Peter testet das Klo-Spiel mit.
 iuLY_5R3ZRc|2017-11-23|0:04|Person|NussStulle (Zuschauer/Chatter, "Phantom der monatelangen Chat") zeigt Bochum; Start am Bochumer Rathaus.
 iuLY_5R3ZRc|2017-11-23|4:01|Person|Zuschauerin Cassandra kommt hinzu und bringt ein Geschenk ihrer siebenjährigen Tochter (eine Zeichnung von Adam: „ich besser dargestellt als ich wirklich aussehe“). (Name passt zur Stimme "Fräulein Kassandra" – nur als Hinweis.)
-iuLY_5R3ZRc|2017-11-23|5:42|Person|"Der Sprecher der Highlights" (Johannes Lehmann) kommt persönlich vorbei – „was für ein sympathischer Kerl“; Adam: „ich stehe jetzt hier und bin gleichzeitig hinter der Kamera“.
+iuLY_5R3ZRc|2017-11-23|5:42|Person|"Der Sprecher der Highlights" (Johannes Lehmann) kommt persönlich vorbei – „was für ein sympathischer Kerl“; Johannes hat dadurch „ein Riesenproblem“: Er steht jetzt vor der Kamera und spricht später den Text zu genau dieser Szene.
 p99TA1oYoVY|2017-11-27|2:06|Person|Adam stellt das Team vor und besetzt jeden Posten selbst: im Chat Adam, im Sprachstudio Adam, „Und moderieren tut das ganze Adam.“ Nur wer hinter der Kamera steht, wird geheim gehalten ("man weiß es nicht", nur vereinzelte Hinweise).
 p99TA1oYoVY|2017-11-27|16:23|Person|Passant/Tourist Patrick aus Berlin (lebt seit ca. 10 Jahren auf der Nordseeinsel Föhr, Gastronomie, Saison Februar–November) mit polnischer Freundin Alexandra (aus der Nähe von Breslau); sprachen Adam an, weil er Deutsch sprach und laut "Süd" sagte. Privatpersonen: nur als Fakt.
 WfpILV84dy0|2017-11-30|2:31|Person|Alex vom YouTube-Kanal "Team Buzz" (Team, spezialisiert auf Lost Places) als Guide; fand auf einem Lost Place eine Kassette "Instrumentalmusik".
@@ -302,6 +302,7 @@ fssRLdvwYOA|2018-01-11|3:37:10|Person|"Der Schmusekater" (Chat) fordert 16 Stund
 2jat3eDIIN8|2018-01-18|17:00|Person|Erwähnung von "Till" (gemeinsamer Bekannter aus früheren Streams) und einem Bekannten, der gerade in Thailand ist und im Hostel zuschaut.
 Z-eX-SwT8Is|2018-01-18/20|2:10|Person|Sitznachbar "Manfred" verwickelt Adam in Smalltalk: „Machen Sie auch Urlaub?“ – „Nein, ich mach was viel Geileres als Urlaub.“ / „Dann sind Sie ja Journalist, ge?“ – „Nein. Halt die Fresse.“ (Gespräch driftet in Politik ab: [kein Gag]; Spott über Mitreisende: [kein Gag])
 Z-eX-SwT8Is|2018-01-18/20|7:17|Person|Cynthia und Niklas begleiten den Hauptstream am Signal Hill.
+KgxbC_v_Z24|2018-01-18/20|0:45|Person|Begleiterin, die in Kapstadt wohnt (laut Beschreibung Cynthia) – "meine bezaubernde …"; 1:08 Niklas, Deutscher, schon länger in Kapstadt.
 Qz9DnFgWqE4|2018-01-20||Person|Titel/0:59 – Cynthia ("sind ja" im Transkript): Begleiterin, die die Kamera übernimmt, "große Beschützerin", wohnt dort; Chat lobt "Kamerafrau macht einen sehr guten Job".
 Qz9DnFgWqE4|2018-01-20|1:39|Person|Chat fragt nach "erster Kamerafrau"; Adam: nein, Julia war schon z. B. in Hennigsdorf Kamerafrau.
 Qz9DnFgWqE4|2018-01-20|6:54|Person|"Kameramann der Herzen" im Chat erwähnt, der in Süddeutschland ehrenamtlich die Kamera macht.
@@ -311,7 +312,6 @@ UpscqyLN138|2018-01-20|2:24:07|Person|CF hat eine eigene Sendung (kürzer, "komp
 UpscqyLN138|2018-01-20|2:50:05|Person|Rollen von Adam: "MC Adam" (Rapper, braucht eigentlich seine Kappe; Adam nennt ihn selbst frauenfeindlich und rassistisch, Reim [kein Gag]), "Bienchen Adam" (2:52:01, mit eigenem Kanal und „tausend Abonnenten“), Frage „Wo ist eigentlich Maximilian?“ (2:53:13) – „jetzt kommt eine Rolle hinter der anderen“.
 UpscqyLN138|2018-01-20|3:09:34|Person|Zuschauer seit dem Sinsheim-Stream dabei; Alco bald ein Jahr dabei; Anne vor einem Jahr in Berlin dazugekommen (3:12:00); "Cony" ist in Hamburg (3:13:12); Thomas, Party Bibi, Bimbam, Genie, Lucky, Fredy Flunder, Alfred, David, Jeff, Reiner, Rudi als Chatter.
 UpscqyLN138|2018-01-20|3:28:01|Person|Parallel streamen andere Streamer (Lars, eine interaktive Sendung): „Lars' Stream ist wesentlich spannender als ich hier“.
-KgxbC_v_Z24|2018-01-20|0:45|Person|Begleiterin, die in Kapstadt wohnt (laut Beschreibung Cynthia) – "meine bezaubernde …"; 1:08 Niklas, Deutscher, schon länger in Kapstadt.
 mfL9SKugyqo|2018-01-25|0:46|Person|CF/Sprachstudie (Mod) fasst ihm den Chat "im Ohr" zusammen und sagt Bescheid, wenn es Brunnen zu filmen gibt („ich habe einen Mann im Ohr“); ehrenamtliche Chat-Moderatoren Malte und Christine – „Ehrenamtsfrauen, Ehrenamtsmänner“.
 mfL9SKugyqo|2018-01-25|1:20|Person|Kameramann: "ein ganz frischer Ehrenmann", zum ersten Mal an der Kamera (im Transkript Jurik/Yorick; Student, Grüße von Kommilitonen Joel und Steffen 3:17:30); Adam lobt ihn 3:02:26 als besser als bezahlte Kameraleute (frühere Pannen: Kamera fast kaputt, Pinkelpause nach zehn Minuten).
 mfL9SKugyqo|2018-01-25|2:00|Person|Holländer: erstmals vor der Kamera statt im Chat ("aufregend und anders"); Eltern aus den Niederlanden, er in Leverkusen geboren, spricht beide Sprachen; Gymnasiallehrer (Chat rät Fächer: Mathe & Physik, 11:45); wohnt seit ca. zehn Jahren in Düsseldorf.
@@ -366,7 +366,7 @@ aYZgTYqSG70|2018-04-19|7:05|Person|Kein Mensch, sondern die Computerstimme „Ve
 aNI0JC6-m9M|2018-04-26|0:53|Person|Kamera: Chris aus Hamburg ("Christoph's Hamburg"/"Chris MG"), ehrenamtlich; Chatmoderation u. a. "Eisregen"; CF macht Regie/"Sprachstudio" ehrenamtlich ("Ehrenmann CF", 2:27:46).
 aNI0JC6-m9M|2018-04-26|1:40|Person|Guide Malte (im Chat auch "Walter", 1:50:10/2:08:00): hat die Abstimmung für Greifswald gepusht, 5 Jahre dort gelebt, ab 2012 Jura studiert, 2017 Abschluss, dann nach Augsburg gezogen; eingeschrieben als Promotionsstudent (24:05); trinkt keinen Alkohol mehr (1:28:23); Chat nennt ihn „bestenfalls zweitbester Guide der Welt“ (1:38:41). Heimatstadt Werne (NRW) mit eingleisiger Bahnstrecke, deren Damm seit über 100 Jahren für ein zweites Gleis breit genug ist (3:57:02).
 aNI0JC6-m9M|2018-04-26|1:14:22|Person|Jörg vom Freifunk Greifswald, alter Bekannter von Malte; ca. 100 Hotspots; Antenne auf dem Technischen Rathaus (ehem. Post, Kosten ca. 16 Mio., "Greifswalder BER", 1:21:43); Funkstörung mit Amateurfunkern am Dom (1:26:05).
-TaCnWAZNG8k|2018-05-02 (Upload)|0:08|Person|Vertretungen im Sprachstudio: einmal Julian/Michael (Hörfehler "julian michael setzen"), einmal Thomas (als der Erzähler selbst mit Adam vor der Kamera war).
+TaCnWAZNG8k|2018-04-26|0:08|Person|Vertretungen im Sprachstudio: einmal Julian/Michael (Hörfehler "julian michael setzen"), einmal Thomas (als der Erzähler selbst mit Adam vor der Kamera war).
 AO8nO76RtXI|2018-05-03|1:29|Person|Guide Tim ist "Beisitzender für Genussmittel – Whisky und Zigarre" (in einer Satirepartei; Titel wurden für Gleichberechtigung weiblich: "Beisitzende").
 AO8nO76RtXI|2018-05-03|16:10|Person|Zuschauer „Couch-Client“ fragt: „darf ich dazu stoßen?“ Ausgemacht war „ab 21 Uhr“, er darf trotzdem schon kommen ("Best friends for life").
 VeQXhWuy-so|2018-05-10|0:00|Person|"Meister Proper": Zuschauer-/Spender-Spitzname, "einer der Gründe, warum SkylineTV LIVE läuft", unterstützt die Kosten massiv; 100 € für den Neujahrsempfang u. Ä. (Name ist eine echte Marke – im Spiel nur parodiert verwenden).
@@ -439,7 +439,7 @@ QoFLi-yrFFI|2018-08-09|13:02|Person|Sabine (aus Wuppertal) und Nick steigen ein,
 QoFLi-yrFFI|2018-08-09|15:50|Person|Mitfahrer in der Jugendnationalmannschaft einer Randsportart.
 QoFLi-yrFFI|2018-08-09|17:15|Person|Am Hauptbahnhof steigen Sabine und Nick aus, eine Familie steigt ein (Vater schreibt Schulbücher zu E-Commerce, ca. 10 % netto pro Buch); Kinder fahren erstmals Limousine, nutzen das Dachfenster (19:16).
 coOu_iPZ6xQ|2018-08-16|0:29|Person|Kassandra: „der Wohnplatz ist leider zu klein, damit meine Intelligenz was Brauchbares an Informationen filtern kann“.
-coOu_iPZ6xQ|2018-08-16|1:50|Person|Ehren-Kameramann Jurek bringt Adam ein Präsent: Schweinekopf-Fleisch (Dose, 75 %); Adam vergaß seinen „String“ (Gabel?) – isst mit den Händen: „das ist genau das, wo ich nie hinwollte mit diesem Format – Ekel-TV“ (3:03).
+coOu_iPZ6xQ|2018-08-16|1:50|Person|Ehren-Kameramann Jurek bringt Adam ein Präsent: Schweinekopf-Fleisch (Dose, 75 %); Adam hat vergessen, etwas zu trinken einzupacken, und isst das Fleisch mit den Händen: „das ist genau das, wo ich nie hinwollte mit diesem Format – Ekel-TV“ (3:03).
 coOu_iPZ6xQ|2018-08-16|4:25|Person|Anwohnerin Jennifer wurde auf den Stream aufmerksam und bietet Getränke an.
 coOu_iPZ6xQ|2018-08-16|5:34|Person|Zuschauer Lukas kommt mit dem Rad vorbei und bringt Getränke; Stichwort „Buxtehude“; Adam gibt „ein Autogramm live in Full HD“ (5:49); „Fehler: vor dem Stream nichts trinken“.
 coOu_iPZ6xQ|2018-08-16|5:57|Person|Willi, Einwohner, gründete mit seiner Frau den Country Club „Montana“ (Räume für Partys, Jahreshauptversammlung); nahm mit Familie bei „Frauentausch“ teil und erzählt von der Tauschmutter und der Produktion (ca. 500 Euro für die Folge). [kein Gag: Privatpersonen]
@@ -657,7 +657,7 @@ jSAhkodse5Q|2023-07-30|3:49|Person|Marc Eggers, kurz vor seinem Interview mit Tr
 jSAhkodse5Q|2023-07-30|12:07|Person|Zauberer-Team (Daniel, offenbar von GG Magic); gemeinsames Video in Gifhorn im „Pizzabus“; Zaubertrick mit fünf Nachtschichten Vorbereitung.
 jSAhkodse5Q|2023-07-30|18:19|Person|Fotograf (Simon, laut Beschreibung): „jetzt kriegst du die Leute, wie sie natürlich sind“.
 jSAhkodse5Q|2023-07-30|24:04|Person|Fritz Meinecke zieht sich aus und wirft Klamotten/Schuhe in die Menge, trifft die Security.
-yjPIF2jN_ds|2023-08-06 (Upload)||Person|Kapitänin Lena, Team-Trainerin Ana Maria Marković (verwehrte Mitspielen), Event Battle of the Socials.
+yjPIF2jN_ds|2023-07-30||Person|Kapitänin Lena, Team-Trainerin Ana Maria Marković (verwehrte Mitspielen), Event Battle of the Socials.
 01MnQ0igURQ|2023-08-11|0:26|Person|Marie von Knossis Management als Begleitung.
 01MnQ0igURQ|2023-08-11|9:44|Person|Souvenir mit Bär für Lia „als Warnung“; Jens (16:43).
 elqhzjupvdU|2023-08-19|0:07|Person|Daniel (Veranstalter-Vertreter) erklärt: über 50 Künstler, vier Bühnen, Doppelbühne für kurze Umbauzeit; Line-up u. a. Apache 207, Sido, Tom Gregory, Sportfreunde Stiller, Money Boy.
@@ -667,6 +667,7 @@ UOjlylsAds0|2023-08-20|0:56|Person|Modellbauer (eigentlich Bankangestellter) mit
 UOjlylsAds0|2023-08-20|8:19|Person|R2-D2-Bauer-Club: seit 2019 im Bau, E-Scooter-Motoren in den Füßen, Holz, 3D-Druck, Arduino.
 _XBW3Q8vrkQ|2023-08-20|7:11|Person|Cosplayer als verrückter Hutmacher (Tim-Burton-Version).
 _XBW3Q8vrkQ|2023-08-20|8:05|Person|Team „Bastelbude“ (Twitch „Bastelbude live“, YouTube „Bastelbude unterstrich“): produziert bewusst mit 90er-Technik in PAL, auf Kassette, Flimmerbildschirm, Sony-Kamera Anfang 2000er, selbstgebaute Video-Funkstrecke; geplanter Videotext-Sender; Kamera gesponsert von Lokalsender H1 und Hochschule Hannover, andere für 70 € von Kleinanzeigen.
+NxsRqyPhFOo|2023-08-20||Person|MontanaBlack (Achterbahn-Stream).
 0ddoDm6SZcE|2023-08-25/27|3:36|Person|Fan, durch Adams Travel-Content (Weihnachtsmärkte) inspiriert, arbeitet jetzt auf einem Kreuzfahrtschiff (Uhrenverkauf, Karibik, Kanaren).
 0ddoDm6SZcE|2023-08-25/27|8:44|Person|Mod/Kameramann Nils diskutiert Lego-Maßstab (626.000 Steine, 875 kg); Adam liest offenbar eine Chatzeile vor: „Kann es sein, dass du dumm bist?“ und kontert: „Nee, kann es sein, dass du gleich gebannt bist?“ Er schaut nach und gibt Entwarnung: „Nee, kann nicht sein. Hast du Glück gehabt.“
 0ddoDm6SZcE|2023-08-25/27|22:06|Person|Ein Besucher richtet Grüße von „Suprafahrer“ (YouTube hört „Superfahrer“) an den Mod Kieskauer („bester Mod ever“) und an „Adlasson“ aus. Kieskauer ist in jedem Stream, denn er hat „16 Bildschirme und drei Computer“ – Regie sah aus wie ein TV-Sender, war aber „Kies' Chaos-Wohnzimmer“.
@@ -699,12 +700,11 @@ MxbZsz6V8Lo|2023-09-27|26:16|Person|Rapper Noah (26, Dresden); Adam: „die Wär
 Bzil1ecri0A|2023-09-30|1:51|Person|Max: ehemals Gastronomie („Gastro ist scheiße“, 2:43), Doku über drei Monate Ausbildung; Ritual-Ruf „Adam, Jens, Max!“ (19:34; auch in der Beschreibung).
 Bzil1ecri0A|2023-09-30|41:25|Person|„Niklas“ als Hillbilly-Bruder.
 vq8bvufaCe4|2023-09-30||Person|Jens (Knossis bürgerlicher Name) und Max.
+27wF7YYG0Zk|2023-09-30||Person|Knossi = Jens.
 sMfdUVkAhUk|2023-10-01 (Upload)||Person|Knossi, Trymacs; Happy-Slice-Bus-Tour.
 VxQD0s4hQmw|2023-10-07|5:59|Person|Zuschauerin, die für eine dänische Bäckerei arbeitet (Zimtschnecken); „kenne ich von Twitch“.
 VxQD0s4hQmw|2023-10-07|15:13|Person|Kameramann Jakuno probiert mit.
-27wF7YYG0Zk|2023-10-07 (Upload)||Person|Knossi = Jens.
-NxsRqyPhFOo|2023-10-11 (Upload)||Person|MontanaBlack (Achterbahn-Stream).
-bY1VZw0cdlE|2023-10-19 (Upload)|0:00|Person|Junger „Food-Kritiker“: „viel besser wegen dem Airfryer … nicht so fett“.
+bY1VZw0cdlE|2023-10-07|0:00|Person|Junger „Food-Kritiker“: „viel besser wegen dem Airfryer … nicht so fett“.
 er_-avMUSic|2023-10-21|4:35|Person|Erwähnung: Cornelia Funke kommt am Stand vorbei.
 GlUFEMIJ6Hs|2023-10-22|8:52|Person|Junior der Schaustellerfamilie, schaut Adam auf Twitch.
 GlUFEMIJ6Hs|2023-10-22|17:34|Person|Kind will seine Mutter grüßen; Adam fragt die Mutter (freundschaftlich) „Lust, mich kennenzulernen?“. [kein Gag – Privatperson]
@@ -992,7 +992,7 @@ t0DozIeITSU|2025-03-09|12:37|Person|Anderer Streamer mit Kameramann; Adam: „ic
 t0DozIeITSU|2025-03-09|17:00|Person|Mini Adam (Plüschfigur) und Plüschfigur „Tore“ eines Fans: Adam spricht Mini Adam: „Tore ist heute nicht gut drauf, der redet nicht“ – „du bist auch eine Stofffigur … ich bin der Idiot, der dir die Stimme in den Mund legt“.
 t0DozIeITSU|2025-03-09|20:57|Person|Streamerin mit großen selbstgebauten Flügeln (zwei Tage Arbeit); Adam: „ich kann doch jetzt nicht Elfe und Ritter gleichzeitig sein“.
 t0DozIeITSU|2025-03-09|27:09|Person|Waldläuferin, Namensvetterin von Adam, mit polnischen Wurzeln; Adam würde nicht im Mittelalter leben wollen – „kein Internet“; „in meinem kranken Gehirn überlege ich ab und zu, wie das wäre, zurückzureisen, aber dann mit Internet“.
-xU-4enZ-tls|2025-03-09 (Upload)||Person|MontanaBlack / SpontanaBlack.
+xU-4enZ-tls|2025-03-09||Person|MontanaBlack / SpontanaBlack.
 ACqVdhEDOm4|2025-03-20/26|0:18|Person|Bewerber: Couchkonzert (Live-Musik aus dem Wohnzimmer); „der Schuster“ (Feierabendstreamer, Parcours seit 18 Jahren, Fotostudio); Stoppenbock („mit dem kann man Pferde stehlen“); „Asiate mit Bart“; Alex aka Edno (Gaming, Trash-Humor); 35-jähriger Kinderpfleger-Azubi mit Kostümstreams (Oma-Kostüm); Spielesammler mit über 1000 Spielen; Kado (Horror jede Woche, Community nennt sie „chaotisch“); Streamer mit Hunden Rudi und Lou („Doggy Cam“) und Bankraub-Konzept mit Chat als Maulwurf; Rechteck ohne Ecken (Geige seit dem 4. Lebensjahr, absolutes Gehör, Chat steuert Licht/Kameras per Command); Bewerber mit Impro-Comedy (erfundene Stadtführung, Chat per Knopf im Ohr); Barden-Duo mit Song über Badezuber, in dem Adam zweimal vorkommt; Melka/Melanie (22, Twitch seit April 2024, Tierdoku-Parodie).
 4qq7M2erKg0|2025-03-20/26|0:08|Person|Julius: langjähriger Stream-Gast (Braunschweig-Stream 2017, Community-Treffen 2019, gamescom- und DreamHack-Stream 2022, viele Streams 2023, Splash-Stream), erwähnt „den unangenehmsten SkylineTV-LIVE-Moment aller Zeiten aus dem Torfhaus-Stream 2017“ (den „fast niemand gesehen“ hat); macht seit Januar Stand-up (Adam wünscht sich eine Nummer, „die anfängt mit Ich wurde geboren“, so wie Julius 2017 ohne Chat aus seinem Leben erzählte), wünscht sich eine Late-Night-Show; Slogan „Ich bin Julius, Twitch-User, und ich schlag den Raab“.
 4qq7M2erKg0|2025-03-20/26|2:52|Person|Wilki (Kinotechniker); Mecky („Meine Streams mega geil, mein Internet eher nicht so“, 1-Stunde-Song-Challenge); Musiker seit 2007 mit Song „Nerd“ (Album „Optimismus Prime“); Jannik/„Schmidis Chaos“ (Cutter, Zwillingspapa, Dorf mit „Bäcker, Bahnhof, Kreisverkehr und Windrad“); „Typisch Adi“ (Anruf-Format „wie bei Domian, nur halt Adrian“); Food-/Reise-Streamer („zehnmal in Polen, dementsprechend Dzień dobry, Adam“, Messe-Probierer); Feuerkopf Elena (vegetarische Koch-Streams, Food-Truck-Idee mit Kochchallenge gegen Adam); Daniel (33, Pflegebranche, Quiztaxi-Format aus dem Auto); ein alleinerziehender Vater (Simulatorspiele, Kostüme); „Louis the Dinosaur“ (Nintendo/Pokémon); Joel Wonderland (Motorradreisen, IRL; Adam traf ihn in Hameln); Streamingkeller-Show (Late Night); Marvin (Sommercamp-Idee mit allen Bewerbern); Paulina/„Racel“; Jpper (Chaos-Koch, Handwerk, „von ganz weit hinten könnte es ein Ei sein“); Jan Emel („dein freundlicher Streamer aus der Nachbarschaft“, 24 Stunden im Stehen gestreamt); Olli („Olli auf Gipfeltour“, höchster Berg jedes Bundeslands); Dennis AKi („Ich habe Streaming studiert“); Henning/Precock (Märchen-Bewerbung); Bam (37, „vom Twitch-Bordstein zur Skyline“); DJ/Lehramtsstudent (Polo-Tour Osnabrück–Wien); Tom („Motolust“ auf YouTube, „Motolustig“ auf Twitch, Dartturnier); Elena/Insane (gamescom-Bekannte).
@@ -1104,13 +1104,14 @@ ZZD8PeUuVGM|2025-09-13|6:23|Person|Regie-Team: Marlon (koordiniert, entscheidet 
 ZZD8PeUuVGM|2025-09-13|10:55|Person|Olaf (Schießbude, Twitch „olafbiebelix“): nur gegen Kostendeckung gekommen, Kirmes-Saison; wurde schon mit Marc Gebauer verwechselt („Gebauer für Arme“, Uhr-Gag „ist diese Uhr eine gute Wertanlage?“).
 ZZD8PeUuVGM|2025-09-13|12:37|Person|Lia: lief den Hotfoot Run mit, hatte Angst vor Wasser/Schwimmen, „aber es war so geil“.
 ZZD8PeUuVGM|2025-09-13|12:55|Person|Fan-Duo Mutter und Tochter; Adam: „die Mutter, die ich schon 15 mal angebaggert habe im Stream“; altes Rücken-an-Rücken-Foto in Köln vor dem Kino bei „Promi Big Brother“; auf Facebook oft gefragt, ob sie Adams Freundin sei – Adam: „Sag einfach ja.“
-dlShUM3BxvY|2025-09-15 (Upload)||Person|Bruder von Max Schradin (Shooter-Content).
+dlShUM3BxvY|2025-09-13||Person|Bruder von Max Schradin (Shooter-Content).
 XfaO0-Ur9kQ|2025-09-17 (Upload)||Person|Nici Stemmler, Lisa Küppers.
 0BlF0w639no|2025-09-19|0:53|Person|Rollen: Klägerin Karen West mit Anwalt Stenzel; Beklagter „Adam Wolke“ mit Rechtsanwalt Eversheim; Zeuginnen Jana Zahn und Valeria Ivanova; Zeuge Julian Schlichting (Würstchenverkäufer aus Düsseldorf).
 4karUU6gOUI|2025-09-25||Person|Nici (Stemmler).
 jrDdSK-KP8A|2025-10-03/04|14:31|Person|Fan-Gruppe kommt mit dem Wohnwagen von den LEC-Finals in Madrid: „Deutschlands schlechtester ADC“, „schlechtester Topliner“, einer „arbeitslos seit drei Tagen“; behauptet, er sei der Mann im Monte-Hoodie neben Faker gewesen.
 jrDdSK-KP8A|2025-10-03/04|17:07|Person|Indiana-Jones-Fan/Kostümträger erklärt, dass hinter den Filmen echte Archäologie steckt.
 jrDdSK-KP8A|2025-10-03/04|21:04|Person|Die Streamer Aditotoro („Adi“) und Aquaria, die „eigentlich gar keine Haare schneiden“ können, verpassen einem Besucher einen Avatar-Pfeil mit Reverse Fade, Adam darf mitschneiden. Danach kommt Adam selbst dran, bei Star-Friseur „Wizdomblends“ (Instagram) aus der Schweiz: Haarschnitt 80 Franken, mit Bart 95, mindestens 1 Stunde Service, ca. 3000 Twitch-Follower.
+nNeWuKJLz-4|2025-10-03/04||Person|Fantasy-Künstler Lord Gibson.
 0SByy30PVz0|2025-10-11/12|1:53|Person|Cosplay „König“ (Schachkönig) aus „The Amazing Digital Circus“: „Wie oft standst du heute schon im Schach?“
 0SByy30PVz0|2025-10-11/12|2:53|Person|Synchronsprecher Sandro: Son Gohan (Dragon Ball Z, damals mit 11, jetzt 34), Elliot in E.T., The Tribe, Preston in Desperate Housewives.
 0SByy30PVz0|2025-10-11/12|6:51|Person|Ein Besucher beschreibt offenbar den Raider Dracon: „Er ballert mit den Fakten“, in seinen Tiktoks zerlege er Leute komplett.
@@ -1125,7 +1126,6 @@ jrDdSK-KP8A|2025-10-03/04|21:04|Person|Die Streamer Aditotoro („Adi“) und Aq
 0SByy30PVz0|2025-10-11/12|34:01|Person|Künstlerin „Yraldis“ (buchstabiert ihren Namen selbst) mit Heißfolienprägung, 20–30 Stunden pro Bild.
 qprz8VpPekI|2025-10-12|14:51|Person|Fan: Ziel war Foto mit Montana (MontanaBlack), „Sidequest war Adam“.
 qprz8VpPekI|2025-10-12|15:56|Person|Fan erinnert an „Offline-Hype-Train“ vom Vorjahr.
-nNeWuKJLz-4|2025-10-15 (Upload)||Person|Fantasy-Künstler Lord Gibson.
 jJMREOaqysk|2025-10-18|0:06|Person|Nici Stemmler, „auch bekannt als Achterbahnfan“, Psychologin (9:50).
 jJMREOaqysk|2025-10-18|0:37|Person|Fan „Jackie“ (zuletzt getroffen beim Fasching in Hanau, die Wurstbuden-Jackie aus Video 5WrMvEulhHk); Spendenaktion: Chat spendete für den Schulranzen ihrer Tochter, ca. 150 €. Jackie hat sich den Fuß gebrochen [kein Gag – Gesundheit].
 jJMREOaqysk|2025-10-18|17:39|Person|Kreative Leiterin (Konzept/Storyline) der Mazes und des „Mördermuseums“.

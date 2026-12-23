@@ -351,12 +351,12 @@ https://youtu.be/Ma_ArBYCDu8
 Kurzinhalt: Ausschnitt aus dem Marburg-Stream: Adam versucht, mit Kamera in Kneipen/Bars zu kommen (Delirium, Eisladen, Havanna 8), wird abgewiesen; Erfolg in einem kleinen Laden, einem Kiosk und schließlich in der Shishabar „Keine Ahnung“, wo er seine erste Shisha probiert.
 - [Fakt] Beschreibung: „Der große Vergleich Alman-Almans vs. Migranten-Almans. Spoiler: Eine der Gruppen gewinnt zu 0.“
 - [Ort] 0:07 – Marburg, Kneipe „Delirium“ (Chat fordert seit einer Stunde „Blick ins Delirium“); Getränk „Ölteppich“.
-- [Gag] 1:57 – Einblendung: „harte Verhandlungen – ich habe 5000 Euro geboten, aber es war nicht genug“; man könne „in der dritten Stunde noch mal wiederkommen“.
+- [Gag] 1:57 – Adam nach dem Versuch in der Kneipe „Delirium“: „harte Verhandlungen – ich habe 5000 Euro geboten, aber es war nicht genug“; man könne „in der dritten Stunde noch mal wiederkommen“.
 - [Ort] 2:05 – Eisladen Neustadt 5: Diskussion, wer vom Personal sich traut, Adam ins Bild ein Eis zu verkaufen.
 - [Ort] 3:03 – „Havanna 8“: laut Homepage Auseinandersetzung mit kritischer Männlichkeit, Staatsanwälten, Polizisten bis Priestern Zutritt untersagt. [kein Gag: Politik]
-- [Gag] 4:07 – Einblendung: „Marburg, Stadt der Bars, in der alles abgesprochen werden muss“.
+- [Gag] 4:07 – Adam nach der nächsten Absage: „Marburg, Stadt der Bars, in der alles abgesprochen werden muss“.
 - [Ort] 4:24 – Erster Erfolg in einer „zwei Quadratmeter Bude“: Eistee; früher war dort ein Subway (Zuschauerhinweis); Fladenbrot-Frage eines Zuschauers.
-- [Ort] 6:14 – Kiosk in der Passage: „ich muss die Leute fragen, was sie haben wollen“ (Durchsagen/Wünsche).
+- [Ort] 6:14 – Im Kiosk in der Passage kauft Adam für den Chat ein und muss sich erst erkundigen: „Ich muss dann jetzt die Leute fragen, was sie haben wollen, und so. Das ist immer kompliziert.“
 - [Ort] 6:46 – Shishabar „Keine Ahnung“: Wortwitz, im Alltag schwer zu erklären („keine Ahnung heißt das“); Adam: „ich habe drei Bars ausprobiert, alle mussten mit dem Chef absprechen“.
 - [Fakt] 10:03 – Adam: „ich bin so ein richtig typischer Deutscher, der vom Shisha-Rauchen überhaupt keine Ahnung hat“; Sorten Apfel, Zitrone, Wassermelone.
 - [Fakt] 11:41 – Erste Shisha: „wäre die ideale Einstiegsdroge für mich“ – Sucht entwickle sich bei ihm aber nicht. [kein Gag: Gesundheit]
@@ -372,7 +372,7 @@ Kurzinhalt: Kurze Vorab-Ansage zum Stream in Sülze (Wohnplatz an der Sülz), wo
 - [Fakt] 0:30 – Durchschnittlich 0,27 Mbit/s – „das reicht für gar nichts, kein Skype“; das Zehnfache wäre nötig; hinter dem Ortsschild kein deutsches LTE-Netz.
 - [Gag] 1:04 – „es geht morgen ums Überleben“; Sicherheitshinweis: bei Netzausfall Ruhe bewahren und abwarten, auch 60 Minuten oder länger: „Das gehört so.“
 - [Gag] 1:19 – „Mama, es geht mir gut“: Proviant, Funkgerät, um Behörden im Notfall zu kontaktieren; „Meister Proper“ kommt vorbei; Adam hat 25 Mobilfunknetze (?) und fragt Anwohner nach WLAN.
-- [Gag] 1:36 – „auf dem Weg nach Sülze liegt zum Beispiel Köln, da hättet ihr mich auch einstecken können“; „ihr habt alle gedacht, Sülze klingt voll lustig“ (Hörtext „Schulze wird spitze“).
+- [Gag] 1:36 – „auf dem Weg nach Sülze liegt zum Beispiel Köln, da hättet ihr mich auch hinschicken können“; „ihr habt alle gedacht, Sülze klingt voll lustig“, und trotzdem: „Aber Sülze wird spitze.“
 - [Gag] 1:52 – „nur halt leider in der Live-Bildqualität eines Tamagotchis“.
 - [Idee] Sprachdurchsage „Bei Netzausfall: Ruhe bewahren und abwarten“; Funkloch-Zone im Spiel mit Tamagotchi-Grafik.
 
@@ -388,9 +388,9 @@ Kurzinhalt: Zweimal in Folge wurde „Wolfsburg“ abgestimmt – Adam fährt di
 - [Fakt] 3:31 – „sogar die Schildkröte, auf die ich immer raufspringe“ (Mario-Fan).
 - [Person] 4:59 – Chatter „Erik“ steuert die Hälfte für ein Comic-Buch bei.
 - [Ort] 8:15 – Weg zum Schloss: Collegium (Hörfehler „Kollegium Silizium“), Landgrafenschloss mit Burganlage; Parkplatz leer – „das ist Photoshop, er hat es nicht so mit Autos“ (8:49).
-- [Gag] 8:57 – Schild schreibt „Landgrafenschloss“ einmal zusammen, einmal getrennt im selben Absatz.
-- [Gag] 9:31 – Aussicht auf die Oberstadt: „am besten gefällt mir hier dieser Bahnhof … wie hässlich“; Bahnhof ca. 10 Min. mit Bus entfernt; „hier ist noch der Kölner Dom“ (Gag zur Elisabethkirche?).
-- [Fakt] 9:57 – Souvenirmünzen-Automat (1 Euro 5 Cent); Chat entscheidet „beide“; Adam sammelt Sondermünzen.
+- [Gag] 8:57 – Ein Schild schreibt „Landgrafenschloss“ im selben Absatz einmal zusammen und einmal getrennt, Adam fragt: „Haben an einem gleichen Absatz mehrere Autoren gearbeitet?“
+- [Gag] 9:31 – Aussicht auf die Oberstadt: „Am besten gefällt mir hier dieser Bahnhofs-Mülleimer. Wie hässlich!“ Der Bahnhof selbst ist etwa zehn Minuten mit dem Bus entfernt.
+- [Fakt] 9:57 – Souvenirmünzen-Automat (1 Euro und 5 Cent), offenbar sogar mit dem Kölner Dom als Motiv; Chat entscheidet „beide“; Adam sammelt Sondermünzen.
 - [Ort] 10:11 – Camera obscura (Fachbereich Physik): 360°-Spiegel auf Mattscheibe – „so eine Livekamera, nur ohne Technik“; nur April–Oktober samstags/feiertags je zwei Stunden geöffnet; Anfrage per Mail unbeantwortet.
 - [Gag] 10:52 – Schild listet, was die Camera obscura alles NICHT ist (Aufzug, Kassenhäuschen, Info-Stand, Kamin, Grillhütte, Sauna, Wetterstation, Schutzhütte, keine Toilette); Adam hat „aufgrund eines Missverständnisses“ ein eigenes DIN-A3-Gegenschild gebastelt (Geschenk für die Marburger): Aufzug zur Oberstadt 24 h („spart 120 Treppenstufen“), Tickets für die Kassenführung, Grillhütte „jeden Samstagabend vegetarischer Grill“, Sauna, Imbissbude (Pommes rot-weiß 2,50, Currywurst), Toilette 30 Cent „in Kooperation mit Sanifair“ (13:59); klebt es auf (Kleber und Schere im Rucksack).
 - [Gag] 14:46 – Tür sieht aus „wie aus der Sesamstraße“.
@@ -444,7 +444,7 @@ https://youtu.be/XR29m9NQlMQ
 Kurzinhalt: Erster „Blind Booking“-Stream: Zuschauer wussten nicht, wo Adam ist, und mussten die Stadt raten – Turin. Guide Marco zeigt die Stadt, verliert sein Handy, Abendessen in einem von Deutschen geführten Restaurant.
 - [Mechanik] 0:06 – Blind Booking: letzte Woche ausgesucht, Adam ist irgendwo und die Zuschauer müssen die Stadt (nicht nur das Land) raten; „Felix“ hat als Erster Turin gesagt.
 - [Person] 0:29 – Guide Marco (Italiener, hat sogar ein eigenes Mikrofon dabei).
-- [Gag] 1:00 – Einblendung: „Adams Verwandtschaft, die Wolken, haben den Himmel erobert“ (Wolke = Adams Nachname, Wortspiel).
+- [Gag] 1:00 – Off-Sprecher: „Adams Verwandtschaft, die Wolken, haben den Himmel erobert“ (Wolke = Adams Nachname, Wortspiel).
 - [Mechanik] 1:28 – Zuschauer wollen wissen, ob Marco lieber Pizza oder Pasta mag – „eine Pizza-Eskalation bahnt sich an“.
 - [Ort] 2:55 – Bar „Blabla“ mit Livemusik am Abend.
 - [Fakt] 4:14 – Turin hat eine fahrerlose U-Bahn, aber nur eine Linie.
@@ -452,7 +452,7 @@ Kurzinhalt: Erster „Blind Booking“-Stream: Zuschauer wussten nicht, wo Adam 
 - [Gag] 6:02 – Marco verliert sein Handy (steckte es in eine Hose ohne Taschen); Zuschauer helfen suchen, indem sie die letzten Stream-Minuten anschauen; Lokalisierung scheitert, weil Marco sein Passwort nicht weiß; Apple-Recovery-Chaos („was zum Teufel“); am Ende ruft Marco an: Handy wieder da (7:53).
 - [Fakt] 7:06 – Magnet-Laden bereits geschlossen (Adam sammelt Magnete).
 - [Fakt] 9:25 – Adam bestellt Aperol Spritz; ein Teammitglied macht Werbung für eine italienische Serie (Spin-off).
-- [Gag] 10:17 – Einblendung: „die ersten schlimmen Wörter werden beigebracht“ (Italienisch).
+- [Gag] 10:17 – Off-Sprecher: „die ersten schlimmen Wörter werden beigebracht“ (Italienisch).
 - [Mechanik] 13:18 – Bitte an Zuschauer: in die Kommentare schreiben, auch beim Ansehen der Aufzeichnung (Chat läuft auf der Webseite mit).
 - [Gag] 14:18 – „braucht jemand von euch ein Lätzchen?“ (Adam schwitzt).
 - [Ort] 14:25 – Restaurant in Turin, das von Deutschen geführt wird; Wasser kommt aus Deutschland; Solingen wird erwähnt.
@@ -530,9 +530,9 @@ Kurzinhalt: Stream im Funkloch-Wohnplatz Sülze (Kürten, Bergisches Land): Wald
 - [Gag] 0:47 – Durchsage „ich habe mich im Wald versteckt, du musst mich suchen“; „selbst die Bäume sind hier im rechten Winkel abgeknickt, so viel Mühe gibt man sich hier“.
 - [Gag] 1:10 – Adam fragt nach dem „Dorfältesten“.
 - [Fakt] 1:26 – Anwohner erzählt von Geflüchteten in den Dörfern („sehr freundliche Kerlchen“). [kein Gag]
-- [Person] 1:50 – Ehren-Kameramann Jurek bringt Adam ein Präsent: Schweinekopf-Fleisch (Dose, 75 %); Adam vergaß seinen „String“ (Gabel?) – isst mit den Händen: „das ist genau das, wo ich nie hinwollte mit diesem Format – Ekel-TV“ (3:03).
+- [Person] 1:50 – Ehren-Kameramann Jurek bringt Adam ein Präsent: Schweinekopf-Fleisch (Dose, 75 %); Adam hat vergessen, etwas zu trinken einzupacken, und isst das Fleisch mit den Händen: „das ist genau das, wo ich nie hinwollte mit diesem Format – Ekel-TV“ (3:03).
 - [Ort] 3:23 – Straßen heißen „Zur Buche“, „Zur Fichte“, „Zur Kiefer“ – Adam präsentiert jedes Straßenschild.
-- [Gag] 4:10 – Einblendung: „die Zuschauer können es kaum fassen, dass Adam eine giftige Tollkirsche probiert hat … neun von zehn Menschen sterben davon“ – „die sind nicht giftig, nur toxisch“. [kein Gag: Gesundheit]
+- [Gag] 4:10 – Off-Sprecher: „die Zuschauer können es kaum fassen, dass Adam eine giftige Tollkirsche probiert hat … neun von zehn Menschen sterben davon“ – „die sind nicht giftig, nur toxisch“. [kein Gag: Gesundheit]
 - [Person] 4:25 – Anwohnerin Jennifer wurde auf den Stream aufmerksam und bietet Getränke an.
 - [Gag] 5:15 – „mein absolutes Highlight: gucken, wo der Bus fährt“.
 - [Fakt] 5:07 – Adam hatte für Hamburg letztlich eine Limousine gemietet; hier keine Grillhütte zu mieten.
@@ -594,7 +594,7 @@ Kurzinhalt: Abgestimmt: Adam geht mit einer Begleiterin (Hörfehler „Nur Stüh
 - [Gag] 14:37 – Frage, ob jemand die Schanze (Hamburg) niedergebrannt sehen möchte. [kein Gag: Politik]
 - [Fakt] 15:00 – Furry-Motivation: „ein bisschen Farbe in den grauen Alltag bringen“.
 - [Gag] 16:02 – Scherz mit Security; Zuschauer-Challenge „eine Runde laufen“ – „verdammte Axt“, Adam entschuldigt sich (16:34).
-- [Fakt] 17:42 – Einblendung: Adam zahlte 60 Euro, um in drei erlaubten Bereichen zu streamen und Werbung für die Convention zu machen; musste nach vier Stunden (22 Uhr) pünktlich raus; mit Kameramann weitere 60 Euro, die er sich nicht leisten konnte – „SkylineTV Live erzielt bislang keinen Gewinn“.
+- [Fakt] 17:42 – Off-Sprecher: Adam zahlte 60 Euro, um in drei erlaubten Bereichen zu streamen und Werbung für die Convention zu machen; musste nach vier Stunden (22 Uhr) pünktlich raus; mit Kameramann weitere 60 Euro, die er sich nicht leisten konnte – „SkylineTV Live erzielt bislang keinen Gewinn“.
 - [Gag] 18:39 – „keine HD-Flauschigkeit / Flauschig-Nation“.
 - [Gag] 21:03 – Ein Furry schenkt Adam einen Käse („köstlicher Käse“); Halsband-Frage.
 - [Ort] 22:30 – Vor dem Hotel: Sonnenbrücke, Sonnenallee in Berlin; Estrel – „das größte Hotel Deutschlands“.

@@ -21,7 +21,6 @@
 import * as THREE from 'three';
 import { W, curve, sunUniforms } from '../curve.js';
 import { mulberry32 } from '../util.js';
-import { surfacePatch } from './loft.js';
 
 const smooth = (a, b, v) => {
   const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
@@ -338,61 +337,62 @@ function atlasTexture() {
 }
 
 // --- Was wo passiert ---------------------------------------------------------------------------------------------
-// Orte auf der Karosserie als [u, Y, s]: u längs (0 = Bug, 4,69 = Heck), Y Höhe im Querschnitt (−1 unten … 1 oben, die
-// Höhe hängt linear davon ab), s Seite (1 rechts, −1 links). Oben auf Haube und Klappe: [u, X, 'top'] mit X quer.
-// Auf der flachen Heckwand (die schaut direkt in die Drohne): [x, y, 'back'] in Metern (x rechts, y Höhe, Wand
-// 0,42–0,95 m hoch, ±0,77 m breit, Kennzeichen in der Mitte bei 0,62 m).
-// Dellen: [u, Y, s, Radius (m), Tiefe (m)]. Aufkleber: [u, Y, s, Breite, Höhe (m), Drehung, Feld]; Breite und Höhe
+// Orte auf der Karosserie: [u, Y, s] an der Flanke, u längs (0 = Bug, 4,69 = Heck), Y Höhe zwischen Unterkante (−1) und
+// Schulter (1), s Seite (1 rechts, −1 links). Oben auf Haube und Klappe: [u, x, 'top'] mit x quer in Metern. Vorn und
+// hinten: [x, y, 'vorn'] und [x, y, 'back'] in Metern (x rechts, y Höhe): hinten sitzen das Kennzeichen in der Mitte bei
+// 0,83 m und die Leuchten außen ab 0,87 m, frei sind die Stoßstange bis 0,69 m und die Klappe daneben.
+// Dellen: [Ort …, Radius (m), Tiefe (m)]. Aufkleber: [Ort …, Breite, Höhe (m), Drehung, Feld]; Breite und Höhe
 // gelten im Bild: auf den Seiten ist oben oben, auf Haube und Klappe zeigt oben nach vorn (so liest man es aus der
 // Drohne). Eine negative Breite spiegelt.
 const LOOK = {
   front: {
-    dents: [[[0.12, -0.3, 1, 0.12, 0.012]], [[0.14, -0.2, -1, 0.16, 0.022]], []],
+    dents: [[[0.46, 0.57, 'vorn', 0.12, 0.012]], [[-0.5, 0.555, 'vorn', 0.16, 0.022]], []],
     decals: [
-      [[0.12, -0.3, 1, 0.2, 0.2, 0, 'dent'], [0.17, -0.08, 1, 0.3, 0.3, 0.1, 'scuff']],
-      [[0.14, -0.2, -1, 0.3, 0.3, 0, 'dentBig'], [0.21, 0.02, -1, 0.36, 0.36, -0.1, 'scuffHeavy']],
-      [[0.21, 0.3, 1, 0.56, 0.12, 0, 'seam'], [0.33, 0, 'top', 0.98, 0.07, Math.PI, 'gap']],
+      [[0.46, 0.57, 'vorn', 0.2, 0.18, 0, 'dent'], [0.34, -0.42, 1, 0.3, 0.2, 0.1, 'scuff']],
+      [[-0.5, 0.555, 'vorn', 0.3, 0.24, 0, 'dentBig'], [0.36, -0.4, -1, 0.34, 0.22, -0.1, 'scuffHeavy']],
+      // Stoßfänger hängt rechts (Riss an der Fuge vor dem Radlauf), die Haube steht vorn einen Spalt offen
+      [[0.515, 0.42, 1, 0.24, 0.1, Math.PI / 2, 'seam'], [0, 0.658, 'vorn', 0.98, 0.07, 0, 'gap']],
     ],
   },
-  // hinten vor allem auf der Heckwand: die sieht die Drohne hinter dem Wagen von vorn (die Ecken nur von der Seite)
+  // hinten vor allem auf Stoßstange und Klappe: die sieht die Drohne hinter dem Wagen von vorn (die Ecken nur von der Seite)
   rear: {
-    dents: [[[4.63, -0.3, -1, 0.12, 0.012]], [[4.64, -0.26, 1, 0.16, 0.022]], []],
+    dents: [[[-0.47, 0.6, 'back', 0.12, 0.012]], [[0.42, 0.58, 'back', 0.16, 0.022]], []],
     decals: [
-      [[0.47, 0.765, 'back', 0.5, 0.3, -0.1, 'scuff'], [-0.46, 0.56, 'back', 0.28, 0.25, 0, 'dent']],
-      [[-0.44, 0.79, 'back', 0.32, 0.27, 0, 'dentBig'], [0.5, 0.545, 'back', 0.42, 0.24, 0.08, 'scuffHeavy']],
-      // Klappe klemmt: Spalt unter der Kante quer über die Wand; der Stoßfänger hängt links (Riss an der Ecke)
-      [[0, 0.9, 'back', 1.04, 0.1, 0, 'gap'], [-0.52, 0.5, 'back', 0.42, 0.09, 0.35, 'seam'], [4.47, 0.42, -1, 0.56, 0.12, 0, 'seam'], [4.6, 0, 'top', 0.9, 0.07, 0, 'gap']],
+      [[0.45, 0.61, 'back', 0.48, 0.24, -0.08, 'scuff'], [-0.47, 0.6, 'back', 0.27, 0.22, 0, 'dent']],
+      [[-0.2, 0.585, 'back', 0.32, 0.22, 0, 'dentBig'], [0.5, 0.53, 'back', 0.42, 0.2, 0.08, 'scuffHeavy']],
+      // Klappe klemmt: Spalt quer unter ihrer Unterkante; der Stoßfänger hängt links (Riss von der Leuchte zum Radlauf)
+      [[0, 0.7, 'back', 1.06, 0.1, 0, 'gap'], [4.19, 0.25, -1, 0.44, 0.11, 0.78, 'seam'], [4.57, 0, 'top', 0.9, 0.07, 0, 'gap']],
     ],
   },
   // Seiten: an der Tür (nah, Orbit) und an der hinteren Ecke dieser Seite – die schaut schräg nach hinten, also in die
   // Drohne (die Flanke selbst sieht sie nur streifend)
   left: {
-    dents: [[[2.3, -0.15, -1, 0.2, 0.014]], [[3.0, 0.0, -1, 0.26, 0.026]], []],
+    dents: [[[2.2, -0.15, -1, 0.2, 0.014]], [[3.02, 0.0, -1, 0.26, 0.026]], []],
     decals: [
-      [[2.3, -0.15, -1, 0.3, 0.3, 0, 'dent'], [2.05, -0.3, -1, 0.42, 0.42, 0.05, 'scuff'], [4.62, 0.02, -1, 0.5, 0.4, -0.1, 'scuffHeavy']],
-      [[3.0, 0.0, -1, 0.42, 0.42, 0, 'dentBig'], [2.72, -0.3, -1, 0.46, 0.4, -0.06, 'scuffHeavy'], [4.6, -0.36, -1, 0.42, 0.32, 0.1, 'scuffHeavy']],
+      [[2.2, -0.15, -1, 0.3, 0.3, 0, 'dent'], [1.85, -0.3, -1, 0.42, 0.42, 0.05, 'scuff'], [4.44, 0.04, -1, 0.44, 0.3, -0.1, 'scuffHeavy']],
+      [[3.02, 0.0, -1, 0.42, 0.42, 0, 'dentBig'], [2.55, -0.32, -1, 0.46, 0.4, -0.06, 'scuffHeavy'], [4.36, -0.26, -1, 0.4, 0.28, 0.1, 'scuffHeavy']],
       [],
     ],
   },
   right: {
-    dents: [[[2.3, -0.15, 1, 0.2, 0.014]], [[3.0, 0.0, 1, 0.26, 0.026]], []],
+    dents: [[[2.2, -0.15, 1, 0.2, 0.014]], [[3.02, 0.0, 1, 0.26, 0.026]], []],
     decals: [
-      [[2.3, -0.15, 1, 0.3, 0.3, 0, 'dent'], [2.05, -0.3, 1, 0.42, 0.42, -0.05, 'scuff'], [4.62, 0.02, 1, 0.5, 0.4, 0.1, 'scuffHeavy']],
-      [[3.0, 0.0, 1, 0.42, 0.42, 0, 'dentBig'], [2.72, -0.3, 1, 0.46, 0.4, 0.06, 'scuffHeavy'], [4.6, -0.36, 1, 0.42, 0.32, -0.1, 'scuffHeavy']],
+      [[2.2, -0.15, 1, 0.3, 0.3, 0, 'dent'], [1.85, -0.3, 1, 0.42, 0.42, -0.05, 'scuff'], [4.44, 0.04, 1, 0.44, 0.3, 0.1, 'scuffHeavy']],
+      [[3.02, 0.0, 1, 0.42, 0.42, 0, 'dentBig'], [2.55, -0.32, 1, 0.46, 0.4, 0.06, 'scuffHeavy'], [4.36, -0.26, 1, 0.4, 0.28, -0.1, 'scuffHeavy']],
       [],
     ],
   },
 };
-// Pflaster je Zone: Plätze für die 1., 2., 3. … Reparatur dort ([u, Y, s, Drehung])
+// Pflaster je Zone: Plätze für die 1., 2., 3. … Reparatur dort ([Ort …, Drehung])
 // (hinten und an den hinteren Ecken zuerst: dort schaut die Drohne hin)
 const PATCH_SPOTS = {
-  front: [[0.13, -0.22, 1, -0.45], [0.15, -0.2, -1, 0.35], [0.24, 0.05, -1, 0.15]],
-  rear: [[0.47, 0.74, 'back', 0.35], [-0.46, 0.66, 'back', -0.3], [0.44, 0.52, 'back', -0.15]],
-  left: [[4.645, -0.12, -1, 0.4], [2.3, -0.12, -1, -0.25], [3.0, 0.02, -1, 0.1]],
-  right: [[4.645, -0.12, 1, -0.4], [2.3, -0.12, 1, 0.25], [3.0, 0.02, 1, -0.1]],
+  front: [[0.44, 0.57, 'vorn', -0.45], [-0.47, 0.56, 'vorn', 0.35], [0.36, -0.42, -1, 0.15]],
+  rear: [[0.47, 0.6, 'back', 0.35], [-0.46, 0.59, 'back', -0.3], [0.16, 0.56, 'back', -0.15]],
+  left: [[4.42, 0.02, -1, 0.4], [2.2, -0.12, -1, -0.25], [3.02, 0.02, -1, 0.1]],
+  right: [[4.42, 0.02, 1, -0.4], [2.2, -0.12, 1, 0.25], [3.02, 0.02, 1, -0.1]],
 };
 // Leitplanken-Kratzer an der Seite (je Schramme ein Streifen mehr): [u, Y, Länge, Höhe]
-const RAIL_SPOTS = [[2.6, 0.05, 1.7, 0.13], [3.3, -0.14, 1.2, 0.11], [1.75, -0.02, 0.9, 0.1]];
+const RAIL_SPOTS = [[2.42, 0.07, 1.6, 0.13], [2.6, -0.16, 1.2, 0.11], [1.75, -0.04, 0.8, 0.1]];
 // Welche Leuchte flackert (Stufe 2) und welche ist aus (Stufe 3): [Art, Seite]
 const LAMPS = {
   front: { flicker: ['drl', 1], out: ['head', 1] },
@@ -418,8 +418,9 @@ function leereForm(uv = false) {
 }
 
 /**
- * @param {object} h Haken aus tesla.js (damageHooks): root, body, slots, seams (Fugen), sticker, plateF, plateR, mirrors (Gehäuse,
- *   Glas), mirrorZ, bodyPoint(u, φ, v), sidePhi(s, φ), L, n, lampUV { head(s), drl(s), tail(s) } (je (a, t) → [u, φ])
+ * @param {object} h Haken aus tesla.js (damageHooks): root, netze (Bleche, Teile, Leuchten, Aufkleber, Glas: was sich verformt),
+ *   plateF, plateR, mirrors (Gehäuse, Glas), mirrorZ, L, ort(a, b, s, p, n): Punkt und Normale zu einem Ort (LOOK),
+ *   aufprall(p, d, n): wo der Strahl p + t · d die Außenhaut trifft (p wird versetzt), lampe(art, s): Form über einer Leuchte
  */
 export class TeslaDamage {
   constructor(h) {
@@ -432,7 +433,7 @@ export class TeslaDamage {
       const g = m.geometry;
       return { m, g, pos0: g.attributes.position.array.slice(), nrm0: g.attributes.normal ? g.attributes.normal.array.slice() : null };
     };
-    this.deformables = [h.body, h.slots, h.seams, h.sticker].filter(Boolean).map(keep);
+    this.deformables = h.netze.map(keep);
     this.mirrors = (h.mirrors || []).map(keep);
     this.plates = [h.plateF, h.plateR].filter(Boolean).map((m) => ({ m, p0: m.position.clone(), r0: m.rotation.clone() }));
     const atlas = atlasTexture();
@@ -452,7 +453,7 @@ export class TeslaDamage {
     this.flickMesh = new THREE.Mesh(leereForm(), cover(0));
     this.outMesh.renderOrder = this.flickMesh.renderOrder = 1;
     this.outMesh.visible = this.flickMesh.visible = false;
-    this.steam = new SteamWisps({ count: 14, size: 0.55, origin: new THREE.Vector3(0, 0.72, this.zF + 0.32), spread: 0.45, rise: 0.9 });
+    this.steam = new SteamWisps({ count: 14, size: 0.55, origin: new THREE.Vector3(0, 0.76, this.zF + 0.32), spread: 0.45, rise: 0.9 });
     // Staubwölkchen mit gelben Funkeln an der Stelle jedes Remplers (auch aus der Drohne zu sehen, wo es geknufft hat)
     this.puff = new ImpactPuff();
     this.hitsSeen = 0;
@@ -461,42 +462,6 @@ export class TeslaDamage {
     this.version = -1;
     this.last = false;
     this.v = new THREE.Vector3();
-  }
-
-  /** φ (loft.js) aus einem Ort [u, Y, s] bzw. [u, X, 'top']. */
-  phiOf(a, s) {
-    const e = this.h.n / 2;
-    if (s === 'top') {
-      const X = Math.max(-1, Math.min(1, a));
-      return Math.acos(Math.sign(X) * Math.pow(Math.abs(X), e));
-    }
-    const Y = Math.max(-0.999, Math.min(0.999, a));
-    const ph = Math.sign(Y) * Math.asin(Math.pow(Math.abs(Y), e));
-    return this.h.sidePhi(s, ph);
-  }
-
-  /** Punkt (und auf Wunsch die Normale nach außen) zu einem Ort [u, Y, s] bzw. [u, X, 'top']. */
-  point(u, a, s, out = new THREE.Vector3(), nrm = null) {
-    this.h.bodyPoint(u, this.phiOf(a, s), out);
-    if (nrm) this.normalAt(u, a, s, out, nrm);
-    return out;
-  }
-
-  /** Ableitungen der Fläche nach u und nach a an einem Ort (in m je Einheit). */
-  tangents(u, a, s, p, Tu, Ta) {
-    const du = u > this.L - 0.01 ? -1e-3 : 1e-3;
-    const da = a > 0.9 ? -1e-3 : 1e-3;
-    this.point(u + du, a, s, Tu).sub(p).divideScalar(du);
-    this.point(u, a + da, s, Ta).sub(p).divideScalar(da);
-  }
-
-  normalAt(u, a, s, p, nrm) {
-    const A = this.va || (this.va = new THREE.Vector3());
-    const B = this.vb || (this.vb = new THREE.Vector3());
-    this.tangents(u, a, s, p, A, B);
-    nrm.crossVectors(A, B).normalize();
-    if (nrm.x * p.x + nrm.y * (p.y - 0.75) + nrm.z * p.z < 0) nrm.negate();
-    return nrm;
   }
 
   /** Verformung für einen Punkt p mit Normale n (beide werden verändert); dents: false lässt die Dellen weg. */
@@ -571,7 +536,8 @@ export class TeslaDamage {
       for (let k = 0; k < Math.min(lv, 2); k++) {
         for (const [u, Y, s, R, A] of look.dents[k]) {
           const n = new THREE.Vector3();
-          const c = this.point(u, Y, s, new THREE.Vector3(), n);
+          const c = new THREE.Vector3();
+          this.h.ort(u, Y, s, c, n);
           field.dents.push({ c, n, R, A: lv >= 2 && k === 0 ? A * 1.3 : A });
         }
       }
@@ -628,7 +594,8 @@ export class TeslaDamage {
         P.m.rotation.x += 0.2 * sgn;
         P.m.rotation.z += lv >= 3 ? 0.3 : 0.1;
         P.m.position.y -= lv >= 3 ? 0.035 : 0.006;
-        P.m.position.z += (lv >= 3 ? 0.02 : 0.008) * -sgn;
+        // hinten muss es dabei aus seiner Mulde heraus, sonst steckt die tiefe Ecke in der Klappe
+        P.m.position.z += (lv >= 3 ? (sgn < 0 ? 0.062 : 0.02) : 0.012) * -sgn;
       }
     };
     if (this.plates[0]) bend(this.plates[0], plateF, 1);
@@ -673,9 +640,9 @@ export class TeslaDamage {
         const cf = Math.cos(m.fold);
         const sf = Math.sin(m.fold);
         // Drehpunkt: das innere Ende des Spiegelfußes
-        const px = s * 0.83;
+        const px = s * 0.8;
         const py = 0.965;
-        const pz = this.h.mirrorZ - 0.045;
+        const pz = this.h.mirrorZ - 0.048;
         const rot = (v, isDir) => {
           let x = v.x - (isDir ? 0 : px);
           let y = v.y - (isDir ? 0 : py);
@@ -708,8 +675,8 @@ export class TeslaDamage {
   }
 
   /**
-   * Aufkleber als Flächenstücke auf der (verformten) Karosserie. Jedes Stück bekommt ein eigenes Bildkreuz (rechts,
-   * oben) aus den Tangenten der Fläche, so erscheint nichts gespiegelt oder auf dem Kopf.
+   * Aufkleber als Flächenstücke auf der (verformten) Karosserie: ein ebenes Bild (rechts, oben) an seinem Ort, dessen
+   * Punkte senkrecht auf die Außenhaut fallen. So schmiegt es sich auch um eine Ecke, und nichts erscheint gespiegelt.
    */
   buildDecals(list) {
     const pos = [];
@@ -717,69 +684,33 @@ export class TeslaDamage {
     const uv = [];
     const idx = [];
     const NS = 10;
-    const NT = 8;
+    const NT = 6;
+    const mitte = new THREE.Vector3();
     const p = new THREE.Vector3();
     const n = new THREE.Vector3();
     const n0 = new THREE.Vector3();
-    const Tu = new THREE.Vector3();
-    const Ta = new THREE.Vector3();
+    const hinein = new THREE.Vector3();
     const R = new THREE.Vector3();
     const U = new THREE.Vector3();
-    const dv = new THREE.Vector3();
-    for (const [u0, a0, s, w, h, rot, cellName] of list) {
+    for (const [a0, b0, s, w, h, rot, cellName] of list) {
       const cell = CELL[cellName];
       const cu = (cell % COLS) / COLS;
       const cv = 1 - (Math.floor(cell / COLS) + 1) / ROWS;
       const cs = Math.cos(rot);
       const sn = Math.sin(rot);
       const base = pos.length / 3;
-      if (s === 'back') {
-        // flache Heckwand: ein ebenes Stück knapp davor (rechts = +x, oben = +y, Normale nach hinten); der hängende
-        // Stoßfänger nimmt es mit (deform), Dellen der Seiten nicht
-        for (let j = 0; j <= NT; j++) {
-          for (let i = 0; i <= NS; i++) {
-            const x = (i / NS - 0.5) * w;
-            const y = (j / NT - 0.5) * h;
-            p.set(u0 + x * cs - y * sn, a0 + x * sn + y * cs, this.zR);
-            n.set(0, 0, 1);
-            this.deform(p, n, false);
-            p.z += 0.0065;
-            pos.push(p.x, p.y, p.z);
-            nrm.push(0, 0, 1);
-            uv.push(cu + (i / NS) / COLS, cv + (j / NT) / ROWS);
-          }
-        }
-        for (let j = 0; j < NT; j++) {
-          for (let i = 0; i < NS; i++) {
-            const q0 = base + j * (NS + 1) + i;
-            idx.push(q0, q0 + 1, q0 + NS + 1, q0 + 1, q0 + NS + 2, q0 + NS + 1);
-          }
-        }
-        continue;
-      }
-      this.point(u0, a0, s, p, n0);
-      this.tangents(u0, a0, s, p, Tu, Ta);
-      // oben im Bild: auf den Seiten die Höhe, auf Haube und Klappe nach vorn; rechts = oben × Normale
-      if (s === 'top') U.copy(Tu).negate();
-      else U.copy(Ta);
+      this.h.ort(a0, b0, s, mitte, n0);
+      // oben im Bild: die Höhe, auf Haube und Klappe nach vorn; rechts = oben × Normale
+      U.set(0, s === 'top' ? 0 : 1, s === 'top' ? -1 : 0);
       U.addScaledVector(n0, -U.dot(n0)).normalize();
       R.crossVectors(U, n0).normalize();
-      // Längen im Bild (m) → Schritte in (u, a): kleinste Quadrate mit den Tangenten am Mittelpunkt
-      const uu = Tu.dot(Tu);
-      const ua = Tu.dot(Ta);
-      const aa = Ta.dot(Ta);
-      const det = uu * aa - ua * ua;
+      hinein.copy(n0).negate();
       for (let j = 0; j <= NT; j++) {
         for (let i = 0; i <= NS; i++) {
           const x = (i / NS - 0.5) * w;
           const y = (j / NT - 0.5) * h;
-          dv.copy(R).multiplyScalar(x * cs - y * sn).addScaledVector(U, x * sn + y * cs);
-          const bu = Tu.dot(dv);
-          const ba = Ta.dot(dv);
-          const du = (aa * bu - ua * ba) / det;
-          const da = (uu * ba - ua * bu) / det;
-          const uq = Math.max(0.004, Math.min(this.L - 0.004, u0 + du));
-          this.point(uq, a0 + da, s, p, n);
+          p.copy(mitte).addScaledVector(R, x * cs - y * sn).addScaledVector(U, x * sn + y * cs).addScaledVector(n0, 0.12);
+          this.h.aufprall(p, hinein, n);
           this.deform(p, n);
           p.addScaledVector(n, 0.0045);
           pos.push(p.x, p.y, p.z);
@@ -827,11 +758,7 @@ export class TeslaDamage {
 
   /** Abdeckungen über Leuchten (aus oder flackernd). */
   buildLamps(mesh, list) {
-    const parts = [];
-    for (const [kind, s] of list) {
-      const uvFn = this.h.lampUV[kind](s);
-      parts.push(surfacePatch(this.h.bodyPoint, uvFn, { ns: kind === 'drl' ? 2 : 8, nt: 22, lift: 0.011 }));
-    }
+    const parts = list.map(([kind, s]) => this.h.lampe(kind, s));
     mesh.geometry.dispose();
     mesh.geometry = parts.length ? mergeSimple(parts) : leereForm();
     mesh.visible = parts.length > 0;

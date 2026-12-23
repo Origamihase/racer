@@ -382,7 +382,8 @@ export class Traffic {
     this.nass = 0;
     this.Tn = 1;
     // der Spieler, wie ihn die Fahrer sehen (spieler: Lage, Tempo und – geglättet – seine Beschleunigung)
-    this.P = { s: 0, x: 0, speed: 0, acc: 0, len: 0, w: 0, isPlayer: true };
+    // (und wie einer von ihnen im Stau: seine Spur, und blink 2, solange sein Tesla warnt – stauende, main.js)
+    this.P = { s: 0, x: 0, speed: 0, acc: 0, len: 0, w: 0, isPlayer: true, lane: 0, blink: 0, warn: 0, ende: false };
     this.pV = 0;
     this.pT = -Infinity;
     // die beiden Richtungen für den gemeinsamen Kern (fahre): cars, dir (+1 mit dem Spieler, −1 entgegen), ours
@@ -438,6 +439,7 @@ export class Traffic {
     this.difficulty = 0;
     this.leftOpen = false;
     this.work = null;
+    Object.assign(this.P, { blink: 0, warn: 0, ende: false });
   }
 
   /** Wunschtempo eines neuen Fahrzeugs der Art kind auf Spur lane (m/s): das der Spur, höchstens was es kann. */
@@ -615,11 +617,11 @@ export class Traffic {
   /**
    * Nah- oder Fernform jedes Fahrzeugs nach seinem Abstand zum Auge bei (ex, ez) wählen (models/vehicles.js FERN,
    * Vehicle.formNach); zoom: Faktor der Schwelle (fernZoom). Einmal je Bild vor dem Zeichnen (main/bild.js): Die Form
-   * gilt dann für alle Durchgänge dieses Bilds.
+   * gilt dann für alle Durchgänge dieses Bilds. Mit ihrer Stelle auf der Straße rollen auch ihre Räder.
    */
   formen(ex, ez, zoom) {
-    for (const c of this.cars) c.v.formNach(augenAbstand(c.v, ex, ez), zoom);
-    for (const o of this.oncoming) o.v.formNach(augenAbstand(o.v, ex, ez), zoom);
+    for (const c of this.cars) c.v.formNach(augenAbstand(c.v, ex, ez), zoom, c.s);
+    for (const o of this.oncoming) o.v.formNach(augenAbstand(o.v, ex, ez), zoom, o.s);
   }
 
   /** Lage und Tempo des Spielers für die Fahrer (ohne seine Beschleunigung: die schätzt spieler). */
@@ -883,15 +885,27 @@ export class Traffic {
    * bleibt dabei (c.ende), bis vor ihm alle wieder schneller rollen als AUS.kriech oder der Nächste angekommen ist: Der
    * steht hinter ihm, oder er kriecht heran und warnt selbst. So ist das Stauende nie dunkel, und mitten in der Schlange
    * schaltet niemand den Warnblinker ein, auch nicht im Stop and go. Wer hinauszieht, ist nicht mehr der Letzte.
+   * Mini Adam ist im Stau einer wie alle: Ist er der Letzte, warnt sein Tesla (P.blink, main.js).
    */
   stauende(R) {
     for (const c of R.cars) {
-      const stau = c.speed < WARN.fliesst && !(c.change && !c.change.rueck) && this.stauVor(R, c, c.ende ? AUS.kriech : STAND_V);
-      const h = stau ? this.reihe(R, c, -1) : null;
-      const angekommen = !!h && (h.speed < STAND_V || (h.speed < AUS.kriech && h.blink === 2));
-      c.ende = stau && (!h || (c.ende && !angekommen));
+      c.ende = this.letzter(R, c);
       if (c.ende) this.warnt(c, WARN.dauer);
     }
+    if (!R.ours) return;
+    const P = this.P;
+    P.lane = Math.round((P.x - ROAD.laneCenter(0)) / ROAD.laneWidth);
+    P.ende = R.P === P && this.letzter(R, P);
+    if (P.ende) this.warnt(P, WARN.dauer);
+    P.blink = this.t < P.warn ? 2 : 0;
+  }
+
+  /** Ist c gerade der Letzte eines Staus (stauende)? */
+  letzter(R, c) {
+    const stau = c.speed < WARN.fliesst && !(c.change && !c.change.rueck) && this.stauVor(R, c, c.ende ? AUS.kriech : STAND_V);
+    const h = stau ? this.reihe(R, c, -1) : null;
+    const angekommen = !!h && (h.speed < STAND_V || (h.speed < AUS.kriech && h.blink === 2));
+    return stau && (!h || (c.ende && !angekommen));
   }
 
   /** Ist in der Schlange vor c einer langsamer als v? */

@@ -496,7 +496,7 @@ for (const [name, skipAt] of [['none', null]]) {
   ok(!said.some((e) => e.text === BOARD.wiperPhantom) && said.filter((e) => !e.tv && e.text === 'Prüfsatz nach der Folge.').length === 1, `Folge: zurückgehalten ${said.map((e) => e.text).join(' | ')}`);
 }
 
-// --- BrunnenTV unterwegs: neben einem Brunnen auf dem Weg anhalten, Taste B ------------------------------------------
+// --- BrunnenTV unterwegs: neben einem Brunnen auf dem Weg anhalten, E (auch B) ------------------------------------------
 // Eine echte Fahrt: Das erste Gebot steht, an der ersten Ausfahrt fährt der Wagen trotzdem ab – in den Ort dort (nicht
 // das Ziel). Nur wo er still neben dessen Insel steht, bietet das Spiel die Folge an; sie ist dieselbe wie am Ziel, die
 // Runde läuft danach einfach weiter.
@@ -569,12 +569,12 @@ const way = { offers: 0, place: '', gifts: [], arrive: 0, wayMean: 0 };
     const o = stand(ds, dx, v);
     ok(!!o === want && (!o || (o.sec === sec && o.place === sec.place)), `unterwegs: Halt ${ds} m, quer ${dx} m, ${v} m/s – Angebot ${o ? 'ja' : 'nein'} statt ${want ? 'ja' : 'nein'}`);
   }
-  // still neben der Insel (1 m vor dem Haltepunkt): Der Rand sagt Taste B, einmal
+  // still neben der Insel (1 m vor dem Haltepunkt): Der Rand sagt Taste E, einmal
   stand(-1);
   for (let i = 0; i < 10; i++) game.update(DT, ctl, camera);
   const hint = log.filter((e) => e.k === 'toast' && e.key === 'brunnenHier');
   way.offers = hint.length;
-  ok(game.wayHint && hint.length === 1 && hint[0].text.includes('Taste B'), `unterwegs: Hinweis ${hint.length}× (${hint.map((e) => e.text).join(' | ')}), wayHint ${game.wayHint}`);
+  ok(game.wayHint && hint.length === 1 && hint[0].text.includes('Taste E'), `unterwegs: Hinweis ${hint.length}× (${hint.map((e) => e.text).join(' | ')}), wayHint ${game.wayHint}`);
   // Siegen wird geboten, und gleich darauf beginnt die Folge unterwegs (Taste B): Das Gegengebot, 2,2 s nach Siegen
   // geplant (ziel.js updateNavi), wartet, bis sie vorbei ist – in der Folge kommt auf keinem Weg ein Gebot (Audit 11
   // R12-B1, 19.12.2026: Das Gegengebot kam mitten in die Folge; jeder Aufruf von overbid während der Folge fällt auf)
@@ -750,7 +750,7 @@ console.log(`Kameras (${[...cams.shots].join(', ')}) an ${cams.places} Orten: mi
 // Schwenk und Gegenschwenk: an fast jedem Ort ein Bogen ohne Laterne und Pfosten vorn im Bild, an jedem ein Bogen
 ok((cams.frei[3] || 0) >= 0.95 * 2 * cams.places && (cams.frei[0] || 0) <= 0.02 * 2 * cams.places && !cams.frei[-1] && !cams.frei.ersatz, `Schwenk: Bögen ${JSON.stringify(cams.frei)}`);
 console.log(`Schwenk an ${cams.places} Orten (je zwei Richtungen): Zierden neben dem ganzen Brunnen ${cams.frei[3] || 0}, neben der Blickrichtung ${cams.frei[2] || 0}, Pfosten knapp daneben ${cams.frei[1] || 0}, nur Laternen frei ${cams.frei[0] || 0}, ohne Zierden ${cams.frei[-1] || 0}, ersetzt durch „Brunnen“ ${cams.frei.ersatz || 0}`);
-console.log(`Unterwegs: Folge in ${way.place} (nicht das Ziel), angeboten ${WAY.before} m vor bis ${WAY.after} m hinter dem Halt, ${way.offers}× Hinweis „Taste B“; Brunnenspenden ${way.gifts.join(' + ')} € (im Schnitt ${way.wayMean.toFixed(2)} € gegen ${way.arrive.toFixed(2)} € Ortsspenden am Ziel), Runde und Ziel unverändert`);
+console.log(`Unterwegs: Folge in ${way.place} (nicht das Ziel), angeboten ${WAY.before} m vor bis ${WAY.after} m hinter dem Halt, ${way.offers}× Hinweis „Taste E“; Brunnenspenden ${way.gifts.join(' + ')} € (im Schnitt ${way.wayMean.toFixed(2)} € gegen ${way.arrive.toFixed(2)} € Ortsspenden am Ziel), Runde und Ziel unverändert`);
 console.log(`Megafon: kein Shop-Artikel, Taste H ohne Upgrade (${mega.toasts.join(' / ')}), ein gekauftes einmal erstattet (${MEGAFON_PRICE} €, auf dem Titel bis zum ersten Besuch im Shop); Abspann der Reise mit „${ABSPANN_REISE.at(-1)[0]}: ${fillTemplate(ABSPANN_REISE.at(-1)[1], { folgen: '1 Folge' })}“`);
 console.log(fails ? `${fails} Fehler (${checks} Prüfungen)` : `brunnen-test: alles grün (${checks} Prüfungen)`);
 process.exit(fails ? 1 : 0);

@@ -455,7 +455,7 @@ Kurzinhalt: Adam auf einer Verbraucher- und Einkaufsmesse in Hannover: Windeleim
 https://youtu.be/dcHRftNgLNA
 Kurzinhalt: Halloween-Stream im Energiemuseum auf einem alten Steinkohle-Grubengelände (Anna II) in Alsdorf bei Aachen: mehrere Horror-Mazes (Zirkuszelt, Mine „Manfred“, Kinderzimmer, Krankenhaus, E-Werk), Gespräch mit Ex-Bergmann, Darstellern und Teamleiter.
 - [Ort] 0:16 – Alsdorf, Energieerlebnismuseum in alter Steinkohlegrube „Anna 2“ (24:42), unter Tage
-- [Mechanik] 0:30 – Adam bedankt sich für Subs mitten im Maze
+- [Gag] 0:30 – Mitten im Horror-Labyrinth: „Unsicher, ob das der richtige Zeitpunkt ist, möchte ich mich kurz für die Subs bedanken.“
 - [Gag] 0:43 – Darsteller, die „nur rumlaufen und Fresse ziehen – das kann ich auch“
 - [Gag] 1:15 – Horror-Vorstellung: „jemand, der in den Toilettenwagen reinruft: Händewaschen!“
 - [Gag] 1:30 – Darsteller mit Baseballschläger: „ich habe Angst, weil er weg ist, nicht weil er bei mir ist“; „so sehe ich auch immer aus, wenn ich Bock auf Süßigkeiten habe“

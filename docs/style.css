@@ -649,15 +649,14 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 .touch .t-brake { right: 128px; bottom: 26px; background: rgba(170,40,40,0.5); font-size: 16px; font-family: var(--font); font-weight: 700; }
 .touch .t-small { width: 54px; height: 54px; font-size: 22px; bottom: 140px; }
 .touch .t-horn { right: 18px; } .touch .t-wiper { right: 80px; } .touch .t-megafon { right: 142px; } .touch .t-camera { left: 18px; } .touch .t-pause { left: 80px; }
-/* Reise: „Ladestopp einplanen“ (Taste L), eine Pille in der Reihe der kleinen Knöpfe, nur wenn das Spiel sie anbietet */
-.touch .t-stop, .touch .t-way, .touch .t-kg { display: none; left: 142px; bottom: 140px; width: 118px; height: 54px; border-radius: 27px; padding: 0 8px;
-  background: rgba(20,82,168,0.62); font-family: var(--font); font-size: 12px; font-weight: 700; line-height: 1.15; }
-.touch .t-stop span, .touch .t-way span, .touch .t-kg span { font-family: var(--emoji); font-size: 16px; }
-.touch .t-stop.show, .touch .t-way.show, .touch .t-kg.show { display: block; }
-/* „BrunnenTV hier“ (Taste B) an derselben Stelle, solange der Wagen neben einem Brunnen auf dem Weg steht: Er geht vor */
-.touch .t-way { background: rgba(14,128,150,0.7); }
-.touch .t-kg { background: rgba(196,40,72,0.72); }
-.touch:has(.t-way.show) .t-stop, .touch:has(.t-kg.show) .t-stop, .touch:has(.t-way.show) .t-kg { display: none; }
+/* Gemeinsame Aktionstaste. Der Platz bleibt fest, die Aufschrift wechselt. */
+.touch .t-aktion { display: none; left: 142px; bottom: 140px; width: 118px; height: 54px; border-radius: 27px; padding: 0 8px;
+  background: rgba(20,82,168,0.89); font-family: var(--font); font-size: 12px; font-weight: 700; line-height: 1.15; }
+.touch .t-aktion span { font-family: var(--emoji); font-size: 16px; }
+.touch .t-aktion.show { display: block; }
+.touch .t-aktion[data-aktion="brunnen"] { background: rgba(8,97,119,0.88); }
+.touch .t-aktion[data-aktion="kaugummi"] { background: rgba(164,29,60,0.88); }
+.touch .t-aktion[data-aktion="einparken"] { background: rgba(14,79,161,0.9); }
 @media (pointer: coarse) { body.playing .touch { display: block; } }
 /* schmale Handys hochkant: Knöpfe kleiner, damit „Bremse“ nicht über dem Pfeil liegt */
 @media (max-width: 480px) {
@@ -671,13 +670,17 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
   .touch .t-camera { left: 12px; } .touch .t-pause { left: calc(18px + var(--ts)); }
   .touch .t-horn { right: 12px; } .touch .t-wiper { right: calc(18px + var(--ts)); } .touch .t-megafon { right: calc(24px + 2 * var(--ts)); }
   /* (die Pille füllt die Lücke zwischen den kleinen Knöpfen, 6 px Abstand auf beiden Seiten) */
-  .touch .t-stop, .touch .t-way, .touch .t-kg { left: calc(24px + 2 * var(--ts)); width: calc(100vw - 54px - 5 * var(--ts)); max-width: 118px; height: 48px; padding: 0 4px; bottom: calc(var(--tb) * 1.14 + 40px); font-size: 11px; }
+  .touch .t-aktion { left: calc(24px + 2 * var(--ts)); width: calc(100vw - 54px - 5 * var(--ts)); max-width: 118px; height: 48px; padding: 0 4px; bottom: calc(var(--tb) * 1.14 + 40px); font-size: 11px; }
 }
 /* 360 px breite Handys (die meisten mit Android) und schmalere: Die kleinen Knöpfe geben der Pille Platz. Vorher blieben
    ihr dort 60 px, in 320 px Breite 20 px: „Ladestopp einplanen“, „BrunnenTV hier“ und „Kaugummi ziehen“ standen rechts
    über ihrem Rand, zuletzt auf dem Megafon (Code-Audit 11 R64-A4) */
 @media (max-width: 374px) { .touch { --ts: 44px; } }
-@media (max-width: 339px) { .touch { --ts: 38px; } .touch .t-small { font-size: 18px; } }
+@media (max-width: 344px) { .touch { --ts: 38px; } .touch .t-small { font-size: 18px; } }
+@media (max-width: 319px), (max-width: 480px) and (orientation: landscape) {
+  .touch .t-aktion { padding: 0; font-size: 10px; }
+  .touch .t-aktion span { font-size: 13px; }
+}
 /* Handy quer: unten rechts liegt im Cockpit der Mittelbildschirm – Pfeile und Pedale kleiner und tiefer, rechts nur so
    viele kleine Knöpfe, wie neben den Bildschirm passen: das Megafon steht links, auf schmalen Handys auch der Scheibenwischer.
    --touch-top: Oberkante der kleinen Knöpfe (+ Abstand), darüber steht der Kürbis-Rahmen */
@@ -691,7 +694,7 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
   .touch .t-small { bottom: 108px; }
   .touch .t-horn { right: 14px; } .touch .t-wiper { right: 76px; }
   .touch .t-camera { left: 14px; } .touch .t-pause { left: 76px; } .touch .t-megafon { right: auto; left: 138px; }
-  .touch .t-stop, .touch .t-way, .touch .t-kg { left: 200px; bottom: 108px; }
+  .touch .t-aktion { left: 200px; bottom: 108px; }
 }
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (max-aspect-ratio: 2.08/1) {
   :root { --touch-top: 152px; }
@@ -699,7 +702,7 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
   .touch .t-brake { width: 76px; height: 76px; right: 104px; }
   .touch .t-small { width: 44px; height: 44px; font-size: 19px; bottom: 100px; }
   .touch .t-pause { left: 64px; } .touch .t-megafon { left: 114px; } .touch .t-wiper { right: auto; left: 164px; }
-  .touch .t-stop, .touch .t-way, .touch .t-kg { left: 214px; bottom: 100px; height: 44px; font-size: 11px; }
+  .touch .t-aktion { left: 214px; bottom: 100px; height: 44px; font-size: 11px; }
 }
 /* sehr niedrig quer, wie im Browser mit seiner Leiste (iPhones 325 bis 352 px, Android um 308 bis 356 px): Knöpfe und Pedale
    kleiner und näher am Rand. Kamera, Pause und Megafon lagen sonst auf den untersten Zeilen des Info-Felds, und in der
@@ -711,13 +714,13 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
   .touch .t-right { left: 90px; }
   .touch .t-small { width: 44px; height: 44px; font-size: 19px; bottom: 82px; }
   .touch .t-pause { left: 64px; } .touch .t-megafon { left: 114px; } .touch .t-wiper { right: 64px; }
-  .touch .t-stop, .touch .t-way, .touch .t-kg { left: 164px; bottom: 82px; height: 44px; font-size: 11px; }
+  .touch .t-aktion { left: 164px; bottom: 82px; height: 44px; font-size: 11px; }
 }
 /* (auf schmalen steht links auch der Scheibenwischer: über dem Anfang eines vierzeiligen Untertitels) */
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 359px) and (max-aspect-ratio: 2.08/1) {
   :root { --touch-top: 138px; }
   .touch .t-small { bottom: 86px; }
-  .touch .t-stop, .touch .t-way, .touch .t-kg { left: 214px; bottom: 86px; }
+  .touch .t-aktion { left: 214px; bottom: 86px; }
 }
 
 /* --- Touch-Lenkung (src/ui/touch.js) ------------------------------------------ */
@@ -779,7 +782,7 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
                   getippt hat, tippt weiter
    szene-halt     Ladestopp und Weihnachtsmarkt: die Pause, unten in der Ecke */
 body.folge .touch > :not(.t-pause, .t-horn),
-body.szene-automat .touch > :not(.t-pause, .t-horn, .t-kg),
+body.szene-automat .touch > :not(.t-pause, .t-horn, .t-aktion),
 body.szene-halt .touch > :not(.t-pause) { display: none; }
 :is(body.folge, body.szene-halt) .touch .t-small { bottom: 14px; }
 :is(body.folge, body.szene-halt) .touch .t-pause { left: 18px; }
@@ -1323,6 +1326,9 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
      Hinweis steht, weicht ihm der Balken (seine Warnung vor dem Ende kommt selbst als dringender Hinweis) */
   .top-row { flex-direction: column; align-items: center; gap: 0; }
   .top-strip:has(> .notice > .toast) .leftlane { display: none; }
+  /* am Kaugummiautomaten steht der Wagen: Navi-Zeile und Navi-Ansage machen der Wette Platz, sie lag sonst auf Mini Adams
+     Augen (375 × 553, 667 × 325) */
+  body.szene-automat .top-strip > :not(.notice) { display: none; }
   /* die Akku-Kopie (nur hochkant, 8 s lang) nimmt hier den Platz der Navi-Ansage: Der Hinweis dazu bleibt stehen */
   .top-row:has(.akku-mini.on) .navi-turn { display: none; }
   .leftlane { width: 230px; max-width: 100%; padding: 1px 10px 5px; font-size: 13px; line-height: 17px; }

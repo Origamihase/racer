@@ -14,9 +14,10 @@
 // Gegenproben: das Einrasten wie bis 13.12.2026 (nur auf das Rücken mit s), die weite Karte wie bis 16.12.2026 (dreht
 // sich mit dem Kurs), die Lage des Spielers ohne die Bezugslinie und das Neuausrichten alle 4° ohne Vorlauf.
 import * as THREE from 'three';
+import { neuerHimmel } from './lib/himmel.mjs';
 
-const { Sky, SH_DREH, SH_VOR, FAR_DREH } = await import('../src/world/sky.js');
-const { FarShadow, FAR } = await import('../src/world/farshadow.js');
+const { SH_DREH, SH_VOR, FAR_DREH } = await import('../src/world/sky.js');
+const { FAR } = await import('../src/world/farshadow.js');
 const { sunUniforms } = await import('../src/curve.js');
 
 let fails = 0;
@@ -28,40 +29,6 @@ const ok = (c, msg) => {
     if (fails <= 20) console.error('FEHLER: ' + msg);
   }
 };
-
-function neuerHimmel(size = 2048, mirror = false) {
-  const sky = Object.create(Sky.prototype);
-  sky.sunDirMap = new THREE.Vector3(0.52, 0.6, 0.6).normalize();
-  sky.sunDir = sky.sunDirMap.clone();
-  sky.psi = 0;
-  sky.mirror = mirror;
-  sky.root = new THREE.Group();
-  sky.envRotation = new THREE.Euler();
-  sky.scene = { environmentRotation: new THREE.Euler() };
-  sky.sun = new THREE.DirectionalLight(0xffffff, 1);
-  sky.sun.castShadow = true;
-  sky.sun.shadow.mapSize.set(size, size);
-  const c = sky.sun.shadow.camera;
-  c.up.set(0, 0, -1);
-  c.near = 10;
-  c.far = 400;
-  sky.eU = new THREE.Vector3();
-  sky.eV = new THREE.Vector3();
-  sky.turn(0);
-  sky.shadowAxes();
-  sky.shU = sky.eU.clone();
-  sky.shV = sky.eV.clone();
-  sky.farU = sky.eU.clone();
-  sky.farV = sky.eV.clone();
-  sky.farUp = new THREE.Vector3(0, 0, -1);
-  sky.farOff = { u: 0, v: 0 };
-  sky.shOdo = null;
-  sky.shadowK = 0;
-  sky.shadowBox();
-  sky.far = new FarShadow();
-  sky.far.setSize(size);
-  return sky;
-}
 
 /** Das Einrasten wie bis 13.12.2026 (nur das Rücken mit s), für die Gegenprobe. */
 function placeAlt(sky, camera, s) {

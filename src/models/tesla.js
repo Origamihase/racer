@@ -2,13 +2,16 @@
 // Wird für den Kameraschwenk beim Start, die Drohnenkamera und den Titelbildschirm gebraucht.
 import * as THREE from 'three';
 import { buildTeslaCabin } from './teslaCabin.js';
-import { L, ARCH_U, BODY, GLASS, uToZ, bodyPoint, glassPoint } from './teslaShape.js';
+import { L, ACHSE, ACHSE_Y, uToZ, kamm, form, haus, normale, treffer } from './teslaForm.js';
+import { Netz, lerp, raender, bleche, scheiben, seite, senkrecht, laengs, LAMPE_V, LAMPE_H, R_OBEN, R_LAMPE } from './teslaAussen.js';
+import { teile, SPIEGEL, PORT, portUmriss } from './teslaTeile.js';
+import { umfeld, fahre, stoffMaterial, lichtMaterial, lackMaterial, glasMaterial, fensterMaterial, BLINK_HZ } from './teslaStoff.js';
+import { bodyPoint } from './teslaShape.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { W } from '../curve.js';
-import { plateTexture, aeroWheelTexture, liveLogoTexture, contactShadowTexture } from '../textures.js';
+import { ohneWurf } from '../util.js';
+import { plateTexture, liveLogoTexture, contactShadowTexture } from '../textures.js';
 import { buildMiniAdam } from './miniAdam.js';
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { loft, loftPoint, surfacePatch, tireGeometry, discX, boxAt, mirrorShape, mirrorHousingGeometry } from './loft.js';
 import { WINDSHIELD, WIPERS } from '../cockpit/cockpit.js';
 import { buildCarWipers } from '../cockpit/wipers.js';
 
@@ -16,196 +19,15 @@ export const TESLA = {
   length: L,
   width: 1.85,
   height: 1.443,
-  wheelR: 0.335,
-  frontAxleZ: ARCH_U[0] - L / 2,
-  rearAxleZ: ARCH_U[1] - L / 2,
+  wheelR: ACHSE_Y,
+  frontAxleZ: uToZ(ACHSE[0]),
+  rearAxleZ: uToZ(ACHSE[1]),
   trackHalf: 0.79,
   plate: 'F-LV 333',
 };
 
-// Karosserie ohne Radlauf-Ausschnitt: Umriss für die Stirnwände in den Radläufen
-const BODY_UNCUT = { ...BODY, bx: null };
-
-/**
- * Stirnwand im Radlauf bei u (Seite s): von der Innenwand (x = 0,415) bis zur Außenhaut und vom
- * Unterboden bis knapp über die Radmitte. Folgt dem gerundeten Querschnitt, ragt also nirgends heraus.
- * yTop reicht bis über den Innenkotflügel (an der Stirnwand bei y ≈ 0,36): sonst blieb ein heller Schlitz.
- */
-function archEndWall(u, s, xi = 0.415, yTop = 0.38) {
-  const p = new THREE.Vector3();
-  const pts = [];
-  let prev = null;
-  for (let i = 0; i <= 96; i++) {
-    loftPoint(BODY_UNCUT, u, -Math.PI / 2 + (i / 96) * (Math.PI / 2), p);
-    // ein paar Millimeter nach innen, die Loft-Fläche zwischen den Querschnitten ist etwas flacher
-    const cur = [p.x - 0.005, p.y + 0.003];
-    if (prev) {
-      if (prev[0] < xi && cur[0] >= xi) {
-        const k = (xi - prev[0]) / (cur[0] - prev[0]);
-        pts.push([xi, prev[1] + k * (cur[1] - prev[1])]);
-      }
-      if (cur[1] >= yTop) {
-        const k = (yTop - prev[1]) / (cur[1] - prev[1]);
-        pts.push([prev[0] + k * (cur[0] - prev[0]), yTop]);
-        break;
-      }
-      if (cur[0] >= xi) pts.push(cur);
-    }
-    prev = cur;
-  }
-  pts.push([xi, yTop]);
-  const g = new THREE.ShapeGeometry(new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(s * x, y))));
-  g.translate(0, 0, uToZ(u));
-  return g;
-}
-const lerp = (a, b, t) => a + (b - a) * t;
-/** Ab diesem Winkel beginnt das schwarze Glasdach (darunter die Seitenscheiben). */
-const ROOF_PHI = 0.34;
-/** phi für die linke (s = -1) bzw. rechte (s = 1) Fahrzeugseite. */
-const sidePhi = (s, phi) => (s > 0 ? phi : Math.PI - phi);
-
-// Scheinwerfer-Umriss (rechte Seite) als Ober- und Unterkante im (u, phi)-Raum der Karosserie,
-// vom inneren Ende an der Front (t = 0) bis zur Spitze am Kotflügel (t = 1)
-// (Model 3: innen schmal, an der Ecke am höchsten, dann als Spitze den Kotflügel entlang nach hinten)
-const HEAD_UP = [[0.035, 1.3], [0.06, 1.05], [0.12, 0.85], [0.25, 0.72], [0.44, 0.62]];
-const HEAD_LO = [[0.012, 1.25], [0.012, 0.85], [0.03, 0.45], [0.12, 0.38], [0.44, 0.56]];
-function polyAt(pts, t) {
-  const f = Math.min(pts.length - 1.000001, Math.max(0, t * (pts.length - 1)));
-  const i = Math.floor(f);
-  const k = f - i;
-  const p0 = pts[Math.max(0, i - 1)];
-  const p1 = pts[i];
-  const p2 = pts[i + 1];
-  const p3 = pts[Math.min(pts.length - 1, i + 2)];
-  const cr = (j) => 0.5 * (2 * p1[j] + (-p0[j] + p2[j]) * k + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * k * k + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * k * k * k);
-  return [cr(0), cr(1)];
-}
-function headUV(a, t) {
-  const up = polyAt(HEAD_UP, t);
-  const lo = polyAt(HEAD_LO, t);
-  return [lerp(lo[0], up[0], a), lerp(lo[1], up[1], a)];
-}
-
-/** Höhe der Karosserie-Oberseite an Position (u, x) (für Dinge, die auf dem Blech liegen). */
-function bodyTopY(u, x) {
-  let lo = 0;
-  let hi = Math.PI / 2;
-  const p = new THREE.Vector3();
-  const ax = Math.abs(x);
-  for (let i = 0; i < 30; i++) {
-    const mid = (lo + hi) / 2;
-    bodyPoint(u, mid, p);
-    if (p.x > ax) lo = mid;
-    else hi = mid;
-  }
-  return bodyPoint(u, (lo + hi) / 2, p).y;
-}
-
-/**
- * Kabinenöffnung: Innerhalb der Glaskuppel ist das Blech oben offen – sonst läge auf Höhe der Gürtellinie ein
- * lackierter Deckel über dem Innenraum, und durchs Glas sähe man nur Mini Adams Kopf. Entfernt werden die
- * Dreiecke der Oberseite zwischen Frontscheibe und Rückbank bis |x| = x (die Ringpunkte der Karosserie liegen
- * dort bei 0,645 und 0,705: Die Kante läuft gerade, außen bleibt ein schmaler Türsims unter dem Glas).
- * Wanne, Boden, Türverkleidungen und Polster auf der Kante bringt teslaCabin.js mit.
- */
-const CABIN_OPEN = { u0: 1.62, u1: 3.88, x: 0.66 };
-function openCabin(geo) {
-  const pos = geo.attributes.position;
-  const idx = geo.index.array;
-  const inside = (i) => {
-    const u = pos.getZ(i) + L / 2;
-    return u >= CABIN_OPEN.u0 && u <= CABIN_OPEN.u1 && Math.abs(pos.getX(i)) <= CABIN_OPEN.x && pos.getY(i) > 0.8;
-  };
-  const keep = [];
-  for (let i = 0; i < idx.length; i += 3) {
-    if (!(inside(idx[i]) && inside(idx[i + 1]) && inside(idx[i + 2]))) keep.push(idx[i], idx[i + 1], idx[i + 2]);
-  }
-  geo.setIndex(keep);
-}
-
-/** Höhe des Glasdachs an Position (u, x) (für Dinge, die auf dem Dach stehen). */
-function roofY(u, x) {
-  let lo = ROOF_PHI;
-  let hi = Math.PI / 2;
-  const p = new THREE.Vector3();
-  const ax = Math.abs(x);
-  for (let i = 0; i < 30; i++) {
-    const mid = (lo + hi) / 2;
-    glassPoint(u, mid, p);
-    if (p.x > ax) lo = mid;
-    else hi = mid;
-  }
-  return glassPoint(u, (lo + hi) / 2, p).y;
-}
-
-/**
- * Fuge im Blech: ein schmaler Streifen (Breite in m) entlang eines Wegs path(t) → [u, phi] auf der Karosserie, um lift
- * über dem Lack. Quer zum Weg gemessen, also überall gleich breit (auch dort, wo die Fläche stark gewölbt ist).
- */
-function seamStrip(path, n, width = 0.005, lift = 0.0016) {
-  const pos = [];
-  const nor = [];
-  const idx = [];
-  const P = new THREE.Vector3();
-  const A = new THREE.Vector3();
-  const B = new THREE.Vector3();
-  const du = new THREE.Vector3();
-  const dp = new THREE.Vector3();
-  const N = new THREE.Vector3();
-  const T = new THREE.Vector3();
-  const S = new THREE.Vector3();
-  const h = 1e-3;
-  for (let i = 0; i <= n; i++) {
-    const t = i / n;
-    const [u, ph] = path(t);
-    bodyPoint(u, ph, P);
-    bodyPoint(u + h, ph, du).sub(P);
-    bodyPoint(u, ph + h, dp).sub(P);
-    N.crossVectors(du, dp).normalize();
-    if (N.x * P.x + N.y * (P.y - 0.5) < 0) N.negate();
-    const [ua, pa] = path(Math.max(0, t - 0.01));
-    const [ub, pb] = path(Math.min(1, t + 0.01));
-    T.subVectors(bodyPoint(ub, pb, B), bodyPoint(ua, pa, A)).normalize();
-    S.crossVectors(N, T).normalize().multiplyScalar(width / 2);
-    for (const k of [-1, 1]) {
-      pos.push(P.x + N.x * lift + S.x * k, P.y + N.y * lift + S.y * k, P.z + N.z * lift + S.z * k);
-      nor.push(N.x, N.y, N.z);
-    }
-    if (i < n) idx.push(2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 1, 2 * i + 3, 2 * i + 2);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-  g.setIndex(idx);
-  return g;
-}
-
-/**
- * Tönung des Glases als Alpha der Vertexfarben: Frontscheibe und vordere Seitenfenster 0,84, hintere (hinter der
- * B-Säule) 0,95, Glasdach und Heckscheibe 0,98 (gemischt wird in linearen Farben, im Bild wirkt das Glas
- * dadurch heller, als die Zahl verspricht: 0,9 deckt etwa wie 0,83). Die Übergänge liegen unter den Leisten (B-Säule, Dachkante, Steg am
- * Scheibenrahmen).
- */
-function glassTint(geo) {
-  const pos = geo.attributes.position;
-  const col = new Float32Array(pos.count * 4);
-  const p = new THREE.Vector3();
-  const sm = (a, b, x) => {
-    const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-    return t * t * (3 - 2 * t);
-  };
-  for (let i = 0; i < pos.count; i++) {
-    const u = pos.getZ(i) + L / 2;
-    const y = pos.getY(i);
-    const uc = Math.min(4.24, Math.max(1.48, u));
-    const yRoof = glassPoint(uc, ROOF_PHI + 0.02, p).y;
-    const roof = sm(yRoof - 0.012, yRoof + 0.012, y) * sm(2.33, 2.38, u);
-    const rear = sm(2.79, 2.85, u);
-    const a = lerp(lerp(0.84, 0.95, rear), 0.98, roof);
-    col.set([1, 1, 1, a], i * 4);
-  }
-  geo.setAttribute('color', new THREE.BufferAttribute(col, 4));
-}
+/** Höhe von Blech oder Glas an der Stelle (u, x), für Dinge, die darauf liegen oder stehen. */
+const obenY = (u, x) => senkrecht(form, u, Math.abs(x)).y;
 
 /**
  * Bodenschatten o unter der Karosserie: Sie nickt, wankt und hebt sich (setChassis), er bleibt flach 2 cm über der
@@ -219,195 +41,78 @@ export function bodenlage(o, pitch, roll, heave) {
 const FLACH = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
 const neigung = new THREE.Euler();
 
+/**
+ * Der Wagen entsteht, ohne aus der Zufallsfolge des Spiels zu ziehen (ohneWurf). Danach werden so viele Zahlen gezogen, wie
+ * der Aufbau bis zum Umbau der Außenhaut (Dezember 2026) für die Kennungen von three.js zog: So bleibt alles, was danach
+ * würfelt, Zahl für Zahl wie vorher, egal, aus wie vielen Netzen der Wagen besteht (tools/PRUEFEN.md „Zufall“).
+ */
+const WUERFE = 1808;
 export function buildTesla() {
+  const wagen = ohneWurf(baue);
+  for (let i = 0; i < WUERFE; i++) Math.random();
+  return wagen;
+}
+
+function baue() {
   const root = new THREE.Group();
   root.name = 'Tesla';
 
-  const paint = W.phys({
-    color: 0x060708,
-    metalness: 0.5,
-    roughness: 0.34,
-    clearcoat: 1,
-    clearcoatRoughness: 0.12,
-    envMapIntensity: 1.25,
-  });
+  const LACK = { color: 0x060708, metalness: 0, roughness: 0.5, specularIntensity: 0.35, clearcoat: 1, clearcoatRoughness: 0.05 };
+  const ringsum = umfeld(root.position); // was sich im Wagen spiegelt (teslaStoff.js)
+  const paint = lackMaterial(LACK, ringsum);
   // Tönung je Fläche über die Alpha-Werte der Vertexfarben (glassTint): Frontscheibe und vordere Seitenfenster klar
   // genug für Mini Adam, hinten dunkler, das Glasdach mit der Heckscheibe fast schwarz wie beim echten Wagen
   const GLASS_MAT = { color: 0x05080c, metalness: 0.25, roughness: 0.04, transparent: true, opacity: 1, vertexColors: true, envMapIntensity: 2.6, depthWrite: false };
-  const glass = W.phys(GLASS_MAT);
-  const dark = W.std({ color: 0x0b0b0c, roughness: 0.8, side: THREE.DoubleSide });
-  const plastic = W.std({ color: 0x141516, roughness: 0.55, side: THREE.DoubleSide });
-  const pianoBlack = W.phys({ color: 0x030304, metalness: 0.3, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.08, side: THREE.DoubleSide });
-  const headMat = W.std({ color: 0xc8d6e6, emissive: 0xeaf3ff, emissiveIntensity: 1.1, roughness: 0.15, metalness: 0.2, side: THREE.DoubleSide });
-  // Scheinwerfer wie beim Model 3: dunkel getöntes Glas über einem Chrom-Reflektor (nicht weiß-silbern)
-  const lampChrome = W.phys({ color: 0x5d6670, metalness: 1, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.03, side: THREE.DoubleSide });
-  const lampLens = W.phys({ color: 0x0c1016, metalness: 0.5, roughness: 0.1, clearcoat: 1, side: THREE.DoubleSide });
-  const tailMat = W.std({ color: 0x3a0505, emissive: 0xff0000, emissiveIntensity: 0.2, roughness: 0.25, side: THREE.DoubleSide });
+  const glass = glasMaterial(GLASS_MAT, ringsum);
+  const stoffMat = stoffMaterial(ringsum);
+  const lichtMat = lichtMaterial(ringsum);
+  const { licht, blink } = lichtMat.userData;
 
-  // --- Karosserie --------------------------------------------------------
-  // Bug und Heck mit gewölbter Schattierung (capDome), sonst wirkt das Heck wie ein schwarzes Loch
-  // Querschnitte genau an den Stirnwänden der Radläufe und knapp außen (wie bei den Autos im Verkehr): sonst lief
-  // der Ausschnitt zwischen zwei Querschnitten als schräge Fläche in Wagenfarbe vor die Stirnwand (heller Fleck)
-  const archUs = ARCH_U.flatMap((a) => [a - 0.405 - 0.002, a - 0.405 + 0.012, a + 0.405 - 0.012, a + 0.405 + 0.002]);
-  const bodyGeo = loft({ u0: 0, u1: L, ...BODY, segs: 150, ring: 44, H: 1.5, capDome: 0.8, extraUs: archUs });
-  openCabin(bodyGeo);
-  const body = new THREE.Mesh(bodyGeo, paint);
-  body.castShadow = true;
-  root.add(body);
-
-  const glassGeo = loft({ u0: 1.48, u1: 4.24, ...GLASS, segs: 70, ring: 32, H: 1.5 });
-  glassTint(glassGeo);
-  const glassMesh = new THREE.Mesh(glassGeo, glass);
+  // --- Außenhaut -----------------------------------------------------------
+  // Eine Hälfte rechnen, die andere spiegeln (teslaForm.js, teslaAussen.js, teslaTeile.js)
+  const R = raender();
+  const lack = new Netz();
+  bleche(R, lack);
+  const T = teile(R);
+  scheiben(R, T.G);
+  for (const n of [lack, T.T, T.H, T.G, T.M, T.S]) n.spiegeln();
+  T.T.dazu(T.K);
+  const netz = (n, material) => {
+    const m = new THREE.Mesh(n.geometrie(), material);
+    root.add(m);
+    return m;
+  };
+  const body = netz(lack, paint);
+  const teileMesh = netz(T.T, stoffMat);
+  const lichtMesh = netz(T.H, lichtMat);
+  const glassMesh = netz(T.G, glass);
   glassMesh.renderOrder = 2;
-  root.add(glassMesh);
+  const mirrorMesh = netz(T.M, paint);
+  // das Spiegelglas ist derselbe Lack in Silber (kein eigenes Programm)
+  const mirrorGlassMesh = netz(T.S, lackMaterial({ ...LACK, color: 0x9fb2c4, metalness: 1, roughness: 0.05 }, ringsum));
 
-  // Säulen, Fensterleisten und Glasdach liegen als flache Flächen direkt auf der Glaskuppel
-  // (keine Rohre mehr – so sieht es aus wie beim echten Model 3 und nicht wie ein Überrollbügel).
-  const trim = [];
-  const patchOnGlass = (uv, opts) => surfacePatch(glassPoint, uv, opts);
-  for (const s of [-1, 1]) {
-    // A-Säule: von der Spiegelecke schräg nach oben bis zur Dachkante
-    trim.push(patchOnGlass((a, t) => [lerp(lerp(1.5, 2.25, t), lerp(1.6, 2.36, t), a), sidePhi(s, lerp(-0.74, ROOF_PHI + 0.04, t))], { ns: 2, nt: 18, lift: 0.005 }));
-    // B-Säule
-    trim.push(patchOnGlass((a, t) => [lerp(2.76, 2.88, a), sidePhi(s, lerp(-0.74, ROOF_PHI + 0.04, t))], { ns: 2, nt: 14, lift: 0.005 }));
-    // C-Säule: breite Fläche hinter dem hinteren Seitenfenster (Fließheck)
-    trim.push(patchOnGlass((a, t) => [lerp(lerp(4.0, 3.62, t), 4.24, a), sidePhi(s, lerp(-0.74, ROOF_PHI + 0.04, t))], { ns: 8, nt: 14, lift: 0.005 }));
-    // Dachkante: schmale Leiste über den Seitenfenstern (deckt den Übergang zum dunklen Glasdach ab, so hat das Dach
-    // eine Kante wie beim echten Wagen und wirkt nicht wie eine Glaskuppel)
-    trim.push(patchOnGlass((a, t) => [lerp(2.3, 3.68, t), sidePhi(s, lerp(ROOF_PHI - 0.012, ROOF_PHI + 0.05, a))], { ns: 2, nt: 30, lift: 0.0045 }));
-    // Fensterleiste unten (deckt den Übergang Glas/Karosserie ab)
-    trim.push(patchOnGlass((a, t) => [lerp(1.52, 4.1, t), sidePhi(s, lerp(-0.86, -0.66, a))], { ns: 2, nt: 30, lift: 0.004 }));
-  }
-  // Glasdach mit Heckscheibe: getöntes Glas wie die Frontscheibe (von oben sieht man Mini Adam und den
-  // Innenraum dunkel durchschimmern), vorn am Scheibenrahmen und über den B-Säulen je ein schwarzer Steg
-  for (const [u0, u1] of [[2.3, 2.4], [2.76, 2.88]]) {
-    trim.push(patchOnGlass((a, t) => [lerp(u0, u1, t), lerp(ROOF_PHI, Math.PI - ROOF_PHI, a)], { ns: 18, nt: 2, lift: 0.004 }));
-  }
-  const trimMesh = new THREE.Mesh(mergeGeometries(trim), pianoBlack);
-  trimMesh.castShadow = true;
-  root.add(trimMesh);
-
-  // Radhäuser: dunkle Innenkotflügel über den Reifen (nur außen, wo die Radläufe ausgeschnitten sind)
-  // (bis weit nach innen und innen mit einer Wand verschlossen, damit man nicht in die Karosserie sieht)
-  // Radius knapp innerhalb des Radlauf-Ausschnitts (0,405): auf genau demselben Zylinder flimmerten
-  // Innenkotflügel und die Kante des Blechs ineinander (Streifen im Radlauf, Kammlinien auf dem Lack)
-  const LINER_R = 0.395;
-  const wellParts = [];
-  for (const u of ARCH_U) {
-    for (const s of [-1, 1]) {
-      const liner = new THREE.CylinderGeometry(LINER_R, LINER_R, 0.5, 22, 1, true, 0, Math.PI);
-      liner.rotateZ(Math.PI / 2);
-      liner.translate(s * 0.665, 0.335, uToZ(u));
-      const wall = new THREE.CircleGeometry(LINER_R, 22, 0, Math.PI);
-      wall.rotateY(Math.PI / 2);
-      wall.translate(s * 0.415, 0.335, uToZ(u));
-      wellParts.push(liner, wall);
-      // senkrechte Stirnwände vorne und hinten im Radlauf (unterhalb der Radmitte), sonst glänzt dort Lack;
-      // sie folgen dem Querschnitt der Karosserie, damit unten nichts wie ein Schmutzfänger heraussteht
-      for (const e of [-1, 1]) wellParts.push(archEndWall(u + e * (0.405 - 0.012), s));
-    }
-  }
-  root.add(new THREE.Mesh(mergeGeometries(wellParts.map((g) => (g.index ? g.toNonIndexed() : g))), dark));
-
-  // Lufteinlass vorne und Diffusor hinten: flache, abgerundete Schlitze auf Bug- und Heckfläche
-  // (keine Klötze, die unter der Nase hängen)
-  const slot = (w, h, r) => {
-    const sh = new THREE.Shape();
-    sh.moveTo(-w / 2 + r, -h / 2);
-    sh.lineTo(w / 2 - r, -h / 2);
-    sh.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r);
-    sh.lineTo(w / 2, h / 2 - r);
-    sh.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2);
-    sh.lineTo(-w / 2 + r, h / 2);
-    sh.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r);
-    sh.lineTo(-w / 2, -h / 2 + r);
-    sh.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
-    const g = new THREE.ShapeGeometry(sh, 6);
-    g.deleteAttribute('uv');
-    return g;
-  };
-  // Lufteinlass: breiter, flacher Schlitz unten im Stoßfänger, liegt auf der Rundung der Bugschürze (Enden abgerundet)
-  const intake = surfacePatch(bodyPoint, (a, t) => {
-    const w = 0.72 * Math.sqrt(Math.max(0, 1 - (2 * a - 1) ** 2)) ** 0.35;
-    return [lerp(0.012, 0.045, a), -Math.PI / 2 + lerp(-w, w, t)];
-  }, { ns: 4, nt: 40, lift: 0.003 });
-  intake.deleteAttribute('uv');
-  const diffuser = slot(1.08, 0.07, 0.03);
-  diffuser.translate(0, 0.475, uToZ(L) + 0.003);
-  const slots = new THREE.Mesh(mergeGeometries([intake, diffuser]), plastic);
-  root.add(slots);
-
-  // Fugen der Fronthaube (Frunk): vorn quer über die Nase zwischen den Scheinwerfern, dann an den Kotflügel-Kämmen
-  // entlang bis unter die Frontscheibe (dieselbe Linie wie der Deckel, der beim letzten Schaden aufspringt)
-  const FR = { u0: 0.058, u1: 1.4, half: 0.456 };
-  const seamParts = [];
-  for (const s of [-1, 1]) {
-    const ph = Math.PI / 2 - s * FR.half;
-    seamParts.push(seamStrip((t) => [lerp(FR.u0 + 0.03, FR.u1, t), ph], 40));
-    // gerundete Ecke vorn
-    seamParts.push(seamStrip((t) => {
-      const a = (t * Math.PI) / 2;
-      return [FR.u0 + 0.03 * (1 - Math.sin(a)), Math.PI / 2 - s * (FR.half - 0.06 * (1 - Math.cos(a)))];
-    }, 8));
-  }
-  seamParts.push(seamStrip((t) => [FR.u0, Math.PI / 2 + lerp(FR.half - 0.06, -(FR.half - 0.06), t)], 30));
-  // Kofferraumdeckel: vorn quer unter der Heckscheibe, seitlich innen an den Rückleuchten entlang nach hinten
-  const TR = { u0: 4.27, u1: 4.685, phi: 1.14 };
-  for (const s of [-1, 1]) seamParts.push(seamStrip((t) => [lerp(TR.u0, TR.u1, t), Math.PI / 2 - s * (Math.PI / 2 - TR.phi)], 20));
-  seamParts.push(seamStrip((t) => [TR.u0, lerp(TR.phi, Math.PI - TR.phi, t)], 30));
-  const seams = new THREE.Mesh(mergeGeometries(seamParts), W.std({ color: 0x010101, roughness: 0.85, side: THREE.DoubleSide }));
-  root.add(seams);
-
-  // Scheinwerfer (mandelförmig, um die Ecke gezogen) und Rückleuchten (um die Ecke) – liegen auf der Karosserie
-  const patchOnBody = (uv, opts) => surfacePatch(bodyPoint, uv, opts);
-  const housings = [];
-  const lenses = [];
-  const drls = [];
-  const tails = [];
-  // Leuchten im (u, phi)-Raum der Karosserie, je Seite s (auch für die Schadensanzeige, siehe damage-fx.js)
-  const lampUV = {
-    head: (s) => (a, t) => {
-      const [u, ph] = headUV(a, t);
-      return [u, sidePhi(s, ph)];
-    },
-    drl: (s) => (a, t) => lampUV.head(s)(lerp(0.8, 0.94, a), lerp(0.08, 0.95, t)),
-    // breiter und weiter ums Eck als früher: wie beim Model 3 von der Flanke bis an die Fuge des Kofferraumdeckels
-    tail: (s) => (a, t) => [lerp(4.34, 4.674, t), sidePhi(s, lerp(lerp(0.52, 0.38, t), lerp(0.74, 1.1, t), a))],
-  };
-  for (const s of [-1, 1]) {
-    const head = lampUV.head(s);
-    // Chrom-Reflektor unter klarem Glas, darin zwei dunkle Linsen, oben das LED-Tagfahrlicht
-    housings.push(patchOnBody(head, { ns: 8, nt: 24, lift: 0.004 }));
-    for (const [tc, ac, ra, rt] of [[0.36, 0.42, 0.3, 0.1], [0.6, 0.46, 0.22, 0.07]]) {
-      lenses.push(patchOnBody((r, ang) => head(ac + ra * r * Math.cos(ang * Math.PI * 2), tc + rt * r * Math.sin(ang * Math.PI * 2)), { ns: 3, nt: 18, lift: 0.006 }));
-    }
-    drls.push(patchOnBody(lampUV.drl(s), { ns: 2, nt: 22, lift: 0.007 }));
-    tails.push(patchOnBody(lampUV.tail(s), { ns: 6, nt: 14, lift: 0.006 }));
-  }
-  root.add(new THREE.Mesh(mergeGeometries(housings), lampChrome));
-  root.add(new THREE.Mesh(mergeGeometries(lenses), lampLens));
-  root.add(new THREE.Mesh(mergeGeometries(drls), headMat));
-  const tailMesh = new THREE.Mesh(mergeGeometries(tails), tailMat);
-  root.add(tailMesh);
-
-  // Kennzeichen vorne und hinten
+  // Kennzeichen: vorn auf einem Halter vor dem Stoßfänger, hinten in der Mulde des Kofferraumdeckels
   const plateMat = W.std({ map: plateTexture(TESLA.plate), roughness: 0.5 });
   const plateGeo = new THREE.PlaneGeometry(0.52, 0.112);
-  const plateF = new THREE.Mesh(plateGeo, plateMat);
-  plateF.position.set(0, 0.415, uToZ(0) - 0.012);
+  // vorn wie an echten Wagen leicht um den runden Bug gebogen
+  const plateGeoF = new THREE.PlaneGeometry(0.52, 0.112, 12, 1);
+  for (let i = 0; i < plateGeoF.attributes.position.count; i++) plateGeoF.attributes.position.setZ(i, -laengs(form, Math.abs(plateGeoF.attributes.position.getX(i)), 0.43, -1).u);
+  plateGeoF.computeVertexNormals();
+  const plateF = new THREE.Mesh(plateGeoF, plateMat);
+  plateF.position.set(0, 0.43, uToZ(-0.011));
   plateF.rotation.y = Math.PI;
   const plateR = new THREE.Mesh(plateGeo, plateMat);
-  plateR.position.set(0, 0.62, uToZ(L) + 0.004);
+  plateR.position.set(0, 0.832, uToZ(4.609));
   root.add(plateF, plateR);
 
   // LIVE-Aufkleber auf dem Kofferraumdeckel (Fan-Detail)
   // folgt der Wölbung des Deckels (nicht halb versunken, nicht schwebend); Bildoberkante zeigt nach vorne
-  const stickerGeo = new THREE.PlaneGeometry(0.34, 0.34, 8, 8);
+  const stickerGeo = new THREE.PlaneGeometry(0.32, 0.32, 8, 8);
   const sp = stickerGeo.attributes.position;
   for (let i = 0; i < sp.count; i++) {
     const x = sp.getX(i);
-    const u = 4.44 - sp.getY(i);
-    sp.setXYZ(i, x, bodyTopY(u, x) + 0.003, uToZ(u));
+    const u = 4.38 - sp.getY(i);
+    sp.setXYZ(i, x, obenY(u, x) + 0.002, uToZ(u));
   }
   stickerGeo.computeVertexNormals();
   const sticker = new THREE.Mesh(
@@ -419,33 +124,8 @@ export function buildTesla() {
   );
   root.add(sticker);
 
-  // Außenspiegel: Gehäuse in Wagenfarbe (nach vorne gewölbt), Spiegelglas hinten bündig, kurzer Fuß zur Tür
-  const mirrorParts = [];
-  const mirrorGlass = [];
-  const mz = uToZ(1.8);
-  for (const s of [-1, 1]) {
-    const cx = s * 1.0;
-    const cy = 1.0;
-    // Model-3-Form wie im Cockpit: Schale nach vorne, Glas mit schmalem Rand hinten
-    const h = mirrorHousingGeometry(s);
-    h.translate(cx, cy, mz);
-    mirrorParts.push(h);
-    // Fuß zur Tür – liegt ganz hinter der Glasfläche und steckt nicht durch das Glas
-    mirrorParts.push(boxAt(0.1, 0.032, 0.045, s * 0.86, 0.968, mz - 0.045, 0, 0, s * 0.22));
-    const g = new THREE.ShapeGeometry(mirrorShape(0.9, s), 10);
-    g.deleteAttribute('uv');
-    g.translate(cx, cy, mz + 0.002);
-    mirrorGlass.push(g);
-  }
-  const mirrorGeo = mergeGeometries(mirrorParts.map((g) => (g.index ? g.toNonIndexed() : g)));
-  const mirrorMesh = new THREE.Mesh(mirrorGeo, paint);
-  const mirrorGlassMesh = new THREE.Mesh(mergeGeometries(mirrorGlass), W.std({ color: 0x9fb2c4, metalness: 1, roughness: 0.06, glanz: true }));
-  root.add(mirrorMesh, mirrorGlassMesh);
-
-  // Räder: Reifen + Aero-Radkappen (drehen sich)
-  const tireGeo = tireGeometry(TESLA.wheelR, 0.235, 24);
-  const tireMat = W.std({ color: 0x111111, roughness: 0.9 });
-  const aeroMat = W.std({ map: aeroWheelTexture(), roughness: 0.45, metalness: 0.5, glanz: true });
+  // Räder: Reifen, Felge und Bremsscheibe in einem Netz (drehen sich)
+  const radGeo = T.W.geometrie();
   const wheels = [];
   for (const z of [TESLA.frontAxleZ, TESLA.rearAxleZ]) {
     for (const s of [-1, 1]) {
@@ -453,10 +133,9 @@ export function buildTesla() {
       // erst lenken (Hochachse), dann drehen – sonst taumelt das gelenkte Rad beim Rollen
       wheel.rotation.order = 'YXZ';
       wheel.position.set(s * TESLA.trackHalf, TESLA.wheelR, z);
-      const tire = new THREE.Mesh(tireGeo, tireMat);
-      tire.castShadow = true;
-      const cap = new THREE.Mesh(discX(TESLA.wheelR * 0.7, s * 0.119, 0, 0, s), aeroMat);
-      wheel.add(tire, cap);
+      const rad = new THREE.Mesh(radGeo, stoffMat);
+      if (s < 0) rad.rotation.y = Math.PI;
+      wheel.add(rad);
       root.add(wheel);
       wheels.push(wheel);
     }
@@ -472,7 +151,7 @@ export function buildTesla() {
   wheelRing.position.set(SEAT_X, 0.84, uToZ(2.4));
   wheelRing.rotation.x = -0.35;
   root.add(wheelRing);
-  const cabin = buildTeslaCabin({ uToZ, bodyY: bodyTopY, open: CABIN_OPEN, wheel: wheelRing });
+  const cabin = buildTeslaCabin({ R, wheel: wheelRing });
   root.add(cabin.group);
   // Mini Adam auf einem Kissen hinterm Steuer
   const adam = buildMiniAdam({ curved: true });
@@ -526,21 +205,15 @@ export function buildTesla() {
 
   // Antennenleiste hinten auf dem Glasdach: drei kurze Mobilfunkantennen (Telekom, Vodafone, O₂ gebündelt) auf
   // einer flachen Leiste mit zwei Gummifüßen. Die Stream-Kamera sitzt innen an der Frontscheibe (teslaCabin.js).
-  const rbox = (w, h, d, x, y, z, rx = 0, r = 0.03) => {
-    const g = new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2 - 0.001, h / 2 - 0.001, d / 2 - 0.001));
-    if (rx) g.rotateX(rx);
-    g.translate(x, y, z);
-    return g;
-  };
   const gear = [];
   const antU = 3.45;
   const antZ = uToZ(antU);
-  const barY = roofY(antU, 0) + 0.016;
-  gear.push(rbox(0.44, 0.016, 0.05, 0, barY, antZ, 0, 0.008));
+  const barY = obenY(antU, 0) + 0.016;
+  gear.push(new THREE.BoxGeometry(0.44, 0.016, 0.05).translate(0, barY, antZ));
   for (const x of [-0.17, 0.17]) {
-    const y0 = roofY(antU, x);
+    const y0 = obenY(antU, x);
     const h = barY - y0;
-    gear.push(new THREE.CylinderGeometry(0.02, 0.024, h, 14).translate(x, y0 + h / 2, antZ));
+    gear.push(new THREE.CylinderGeometry(0.02, 0.024, h, 12).translate(x, y0 + h / 2, antZ));
   }
   for (let i = 0; i < 3; i++) {
     const x = -0.14 + i * 0.14;
@@ -549,13 +222,13 @@ export function buildTesla() {
     rod.rotateX(0.25); // leicht nach hinten geneigt
     rod.translate(x, barY + 0.006, antZ);
     gear.push(rod);
-    const tip = new THREE.SphereGeometry(0.008, 8, 6);
+    const tip = new THREE.SphereGeometry(0.008, 8, 5);
     tip.translate(0, 0.1, 0);
     tip.rotateX(0.25);
     tip.translate(x, barY + 0.006, antZ);
     gear.push(tip);
   }
-  root.add(new THREE.Mesh(mergeGeometries(gear.map((g) => (g.index ? g.toNonIndexed() : g))), plastic));
+  root.add(new THREE.Mesh(mergeGeometries(gear), W.std({ color: 0x141516, roughness: 0.55 })));
   // rote REC-Lampe vorn an der Action-Cam (blinkt in update)
   const recLed = cabin.recLed;
 
@@ -568,77 +241,81 @@ export function buildTesla() {
   const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 0.16, 8), dishMat);
   mast.position.y = 0.08;
   starlink.add(dish, mast);
-  starlink.position.set(0, roofY(3.05, 0), uToZ(3.05));
+  starlink.position.set(0, obenY(3.05, 0), uToZ(3.05));
   starlink.visible = false;
   root.add(starlink);
 
+  // Schatten werfen die Außenhaut, die Räder und Mini Adam. Der Innenraum liegt ganz darin, sein Schatten wäre nicht zu sehen
+  // (die Scheiben füllt der Schattenkern).
   root.traverse((o) => {
     if (o.isMesh && o !== glassMesh && o !== ground) o.castShadow = true;
   });
+  cabin.group.traverse((o) => {
+    o.castShadow = false;
+  });
 
-  // Scheibenwischer außen auf der Glaskuppel, in derselben Stellung wie im Cockpit (setWipers). Sie werfen
-  // keinen eigenen Schatten: Der läge nur auf dem Glas darunter.
-  // Höhe der Kuppel über (x, z): Ihr Querschnitt ist über einen Winkel beschrieben, also wird der Winkel
-  // gesucht, dessen Punkt bei x liegt (Halbierung, 18 Schritte reichen für Bruchteile eines Millimeters).
-  const wiperGlassY = (x, z) => {
-    let lo = 0;
-    let hi = Math.PI / 2;
-    const p = new THREE.Vector3();
-    const ax = Math.abs(x);
-    for (let i = 0; i < 18; i++) {
-      const mid = (lo + hi) / 2;
-      glassPoint(z + L / 2, mid, p);
-      if (p.x > ax) lo = mid;
-      else hi = mid;
-    }
-    return glassPoint(z + L / 2, (lo + hi) / 2, p).y;
-  };
-  const wipers = buildCarWipers(WINDSHIELD, WIPERS, wiperGlassY, W.std({ vertexColors: true, roughness: 0.42, metalness: 0.25 }));
+  // Scheibenwischer außen auf der Frontscheibe, in derselben Stellung wie im Cockpit (setWipers). Sie werfen keinen
+  // eigenen Schatten: Der läge nur auf dem Glas darunter. Außen liegt die Scheibe flacher und weiter vorn als die
+  // Ebene des Cockpits, also sitzen dieselben Wischer hier auf einer eigenen Ebene.
+  const scheibe = (() => {
+    const base = new THREE.Vector3(0, senkrecht(haus, 1.16, 0).y, uToZ(1.16));
+    const top = new THREE.Vector3(0, senkrecht(haus, 2.12, 0).y, uToZ(2.12));
+    const U = top.clone().sub(base);
+    const length = U.length();
+    U.normalize();
+    return { ...WINDSHIELD, base, top, U, N: new THREE.Vector3().crossVectors(U, WINDSHIELD.X).normalize(), length };
+  })();
+  const wischer = WIPERS.map((w, i) => ({ ...w, pivot: scheibe.base.clone().addScaledVector(scheibe.U, i ? 0.04 : 0.105).setX(i ? -0.05 : -0.46) }));
+  const wipers = buildCarWipers(scheibe, wischer, (x, z) => senkrecht(haus, z + L / 2, Math.abs(x)).y - 0.004, W.std({ color: 0x5a5a5a, vertexColors: true, roughness: 0.55, metalness: 0.1 }));
   root.add(wipers.group);
+  // in Ruhe liegen sie außen tiefer, knapp über der Haube; am oberen Anschlag stehen sie wie im Cockpit
+  const ruhe = [-0.02, 0.17];
+  const armwinkel = (i, a) => ruhe[i] + ((a - WIPERS[i].park) * (WIPERS[i].max - ruhe[i])) / (WIPERS[i].max - WIPERS[i].park);
 
   // Ladeklappe links hinten (vor der Rückleuchte, wie beim Model 3): erst auf Anfrage gebaut (port(), Startszene und
   // Ladestopp). Darunter die Ladebuchse: dunkle Öffnung, runder
   // Einsatz und ein Leuchtring, der grün leuchtet, solange geladen wird. Die Klappe schwenkt um ihre hintere Kante auf.
   let port = null;
-  // Mitte (u, Winkel der linken Seite in 0,86 m Höhe), halbe Breite in u (m) und halbe Höhe im Winkel (rad, 0,385 m/rad)
-  const PORT = { u: 4.3, phi: sidePhi(-1, 0.27), hu: 0.064, hp: 0.125, mPerRad: 0.385, seam: 0.0045 };
+  /** Fläche f der linken Seite: gerechnet wird rechts, dann gespiegelt. */
+  function links(fn) {
+    const n = new Netz();
+    fn(n);
+    return n.kehren().geometrie();
+  }
   function buildPort() {
-    // Fleck im (u, phi)-Raum: ein Rechteck mit runden Ecken (Superellipse) mit halben Maßen hu (m) × hp (rad)
-    const squircle = (hu, hp, n = 6, cu = PORT.u) => (a, t) => {
-      const ang = t * Math.PI * 2;
-      const c = Math.cos(ang);
-      const sn = Math.sin(ang);
-      return [cu + a * hu * Math.sign(c) * Math.abs(c) ** (2 / n), PORT.phi + a * hp * Math.sign(sn) * Math.abs(sn) ** (2 / n)];
-    };
-    // Ring von Radius r0 bis r1 (m), rund auf der Karosserie
-    const ring = (r0, r1) => (a, t) => {
-      const ang = t * Math.PI * 2;
-      const r = r0 + (r1 - r0) * a;
-      return [PORT.u + Math.cos(ang) * r, PORT.phi + (Math.sin(ang) * r) / PORT.mPerRad];
-    };
+    // Rechteck mit runden Ecken, um d kleiner als die Öffnung; ring: von Radius r0 bis r1
+    const feld = (d, lift) => links((n) => n.fleck(form, (t, a) => portUmriss(t * Math.PI * 2, a, d), 40, 3, lift));
+    const ring = (r0, r1, lift) => links((n) => n.fleck(form, (t, a) => {
+      const w = t * Math.PI * 2;
+      const r = lerp(r0, r1, a);
+      return seite(form, PORT.u + Math.cos(w) * r, PORT.y + Math.sin(w) * r);
+    }, 32, 2, lift));
     const both = { side: THREE.DoubleSide };
     const g = new THREE.Group();
     // Mulde und Einsatz in grauem Kunststoff (auf dem schwarzen Lack wäre eine schwarze Öffnung nicht zu sehen); der
     // Leuchtring färbt die Mulde beim Laden leicht grün
     const socketMat = W.std({ color: 0x3a4047, emissive: 0x39d98a, emissiveIntensity: 0, roughness: 0.72, ...both });
-    const socket = new THREE.Mesh(patchOnBody(squircle(PORT.hu, PORT.hp), { ns: 2, nt: 40, lift: 0.0025 }), socketMat);
-    const inlet = new THREE.Mesh(patchOnBody(ring(0, 0.032), { ns: 2, nt: 28, lift: 0.0034 }), W.std({ color: 0x5b626b, roughness: 0.45, metalness: 0.3, ...both }));
+    const socket = new THREE.Mesh(feld(0, 0.0025), socketMat);
+    const inlet = new THREE.Mesh(ring(0.0002, 0.032, 0.0034), W.std({ color: 0x5b626b, roughness: 0.45, metalness: 0.3, ...both }));
     const ringMat = W.std({ color: 0x0d1a12, emissive: 0x39d98a, emissiveIntensity: 0, roughness: 0.3, toneMapped: false, ...both });
-    const led = new THREE.Mesh(patchOnBody(ring(0.034, 0.042), { ns: 1, nt: 32, lift: 0.0038 }), ringMat);
+    const led = new THREE.Mesh(ring(0.034, 0.042, 0.0038), ringMat);
     g.add(socket, inlet, led);
     // Klappe im Lack des Wagens, ringsum eine feine Fuge (etwas kleiner als die Öffnung); Drehachse: ihre hintere Kante
-    const flapGeo = patchOnBody(squircle(PORT.hu - PORT.seam, PORT.hp - PORT.seam / PORT.mPerRad), { ns: 3, nt: 40, lift: 0.0052 });
-    const ue = PORT.u + PORT.hu - PORT.seam;
-    const a = bodyPoint(ue, PORT.phi - PORT.hp, new THREE.Vector3());
-    const b = bodyPoint(ue, PORT.phi + PORT.hp, new THREE.Vector3());
+    const flapGeo = feld(PORT.fuge, 0.0052);
+    const ue = PORT.u + PORT.hu - PORT.fuge;
+    const punkt = (u, y) => {
+      const p = seite(form, u, y);
+      return new THREE.Vector3(-p.x, p.y, uToZ(p.u));
+    };
+    const a = punkt(ue, PORT.y - PORT.hy);
+    const b = punkt(ue, PORT.y + PORT.hy);
     const hinge = new THREE.Group();
     hinge.position.copy(a).add(b).multiplyScalar(0.5);
     flapGeo.translate(-hinge.position.x, -hinge.position.y, -hinge.position.z);
-    const flap = new THREE.Mesh(flapGeo, W.phys({ color: 0x060708, metalness: 0.5, roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.12, envMapIntensity: 1.25, ...both }));
+    const flap = new THREE.Mesh(flapGeo, lackMaterial({ ...LACK, ...both }, ringsum));
     flap.castShadow = true;
     // Innenseite der Klappe: hellgraue Verkleidung, 3 mm kleiner und 1,5 mm unter dem Lack (zu nur bei offener Klappe)
-    const lin = PORT.seam + 0.003;
-    const linerGeo = patchOnBody(squircle(PORT.hu - lin, PORT.hp - lin / PORT.mPerRad), { ns: 3, nt: 40, lift: 0.0037 });
+    const linerGeo = feld(PORT.fuge + 0.003, 0.0037);
     linerGeo.translate(-hinge.position.x, -hinge.position.y, -hinge.position.z);
     const liner = new THREE.Mesh(linerGeo, W.std({ color: 0x858b92, roughness: 0.62, ...both }));
     hinge.add(flap, liner);
@@ -646,17 +323,15 @@ export function buildTesla() {
     g.add(hinge);
     root.add(g);
     // Mitte der Buchse auf der Karosserie und ihre Normale nach außen (Wagenkoordinaten): dort steckt der Stecker
-    const pos = bodyPoint(PORT.u, PORT.phi, new THREE.Vector3());
-    const du = bodyPoint(PORT.u + 1e-3, PORT.phi, new THREE.Vector3()).sub(pos);
-    const dp = bodyPoint(PORT.u, PORT.phi + 1e-3, new THREE.Vector3()).sub(pos);
-    const normal = new THREE.Vector3().crossVectors(du, dp).normalize();
-    if (normal.x > 0) normal.negate();
+    const pos = punkt(PORT.u, PORT.y);
+    const normal = normale(form, PORT.u, -pos.x, PORT.y, new THREE.Vector3());
+    normal.x *= -1;
     const q = new THREE.Quaternion();
     return {
       group: g, pos, normal,
       /** open: 0 zu … 1 offen (Klappe um 100° nach hinten aufgeschwenkt), glow: Leuchtring 0 … 1. */
       set(open, glow) {
-        q.setFromAxisAngle(axis, -open * 1.75);
+        q.setFromAxisAngle(axis, open * 1.75);
         hinge.quaternion.copy(q);
         socket.visible = inlet.visible = led.visible = liner.visible = open > 0.002;
         ringMat.emissiveIntensity = 1.6 * glow;
@@ -665,53 +340,68 @@ export function buildTesla() {
     };
   }
 
-  // Rückfahrlicht: ein weißes Feld am inneren Ende jeder Rückleuchte (rundum bleibt Rot), 2,5 mm über ihr. Erst
-  // beim ersten Rückwärtsgang gebaut und nur im R sichtbar: Im D bleibt alles wie zuvor.
-  let reverseMesh = null;
-  function buildReverse() {
-    const parts = [-1, 1].map((s) => patchOnBody((a, t) => lampUV.tail(s)(lerp(0.55, 0.9, a), lerp(0.8, 0.97, t)), { ns: 3, nt: 6, lift: 0.0085 }));
-    const m = new THREE.Mesh(mergeGeometries(parts), W.std({ color: 0xf4f6f8, emissive: 0xf2f6ff, emissiveIntensity: 1.15, roughness: 0.2, side: THREE.DoubleSide }));
-    root.add(m);
-    return m;
-  }
-
-  // Fahrerfenster (BrunnenTV): Das Glas ist eine Kuppel aus einem Stück, also „fährt“ die Scheibe herunter, indem ein
-  // eigenes Material (erst bei der ersten Folge gebaut) ihren Teil oberhalb der Oberkante y verwirft – zwischen
-  // A-Säule (Mitte ihrer Leiste) und B-Säule, von der Fensterleiste bis zum Dach. Die Leisten liegen darüber.
+  // Fahrerfenster (BrunnenTV): Alles Glas ist ein Netz, also „fährt“ die Scheibe herunter, indem ein eigenes Material
+  // (erst bei der ersten Folge gebaut) ihren Teil oberhalb der Oberkante y verwirft. Welche Ecken zur Scheibe der
+  // Vordertür gehören, sagt das Attribut tuer (teslaAussen.js scheiben).
   let winMat = null;
+  const fenster = { value: new THREE.Vector2(0, -1) };
   let fensterSeite = 0;
   const WIN = (() => {
-    const p = new THREE.Vector3();
-    const a0 = glassPoint(1.55, sidePhi(-1, -0.74), p).clone();
-    const a1 = glassPoint(2.305, sidePhi(-1, ROOF_PHI + 0.04), p).clone();
-    const bottom = glassPoint(2.5, sidePhi(-1, -0.7), p).y;
-    const top = glassPoint(2.5, sidePhi(-1, ROOF_PHI), p).y;
-    // (u: A-Säule unten und oben, B-Säule; phi: Unter- und Oberkante – für windowOpening().at)
-    return { a0, a1, bottom, top, zB: uToZ(2.82), u: [1.55, 2.305, 2.82], phi: [-0.7, ROOF_PHI] };
-  })();
-  function windowGlass() {
-    const m = W.phys(GLASS_MAT);
-    const curved = m.onBeforeCompile;
-    // (uWinA.w: Seite des Fensters, −0,3 links = Fahrer, +0,3 rechts = Beifahrer – setWindow)
-    const u = { uWinA: { value: new THREE.Vector4(WIN.top, WIN.top, WIN.zB, -0.3) }, uWinB: { value: new THREE.Vector4(WIN.a0.y, WIN.a0.z, WIN.a1.y, WIN.a1.z) } };
-    m.userData.win = u;
-    m.onBeforeCompile = (shader) => {
-      curved(shader);
-      Object.assign(shader.uniforms, u);
-      shader.vertexShader = 'varying vec3 vWinP;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvWinP = position;');
-      shader.fragmentShader = 'uniform vec4 uWinA;\nuniform vec4 uWinB;\nvarying vec3 vWinP;\n' + shader.fragmentShader.replace(
-        'void main() {',
-        'void main() {\n  float winZ = mix(uWinB.y, uWinB.w, clamp((vWinP.y - uWinB.x) / (uWinB.z - uWinB.x), 0.0, 1.0));\n' +
-          '  if (vWinP.x * sign(uWinA.w) > abs(uWinA.w) && vWinP.y > uWinA.x && vWinP.y < uWinA.y && vWinP.z < uWinA.z && vWinP.z > winZ) discard;',
-      );
+    const punkt = (u, y, out = new THREE.Vector3()) => {
+      const p = seite(haus, u, y);
+      return out.set(-p.x, p.y, uToZ(p.u));
     };
-    m.customProgramCacheKey = () => 'curved-world-window';
-    return m;
-  }
+    // Oberkante der Öffnung an der A-Säule (vorn, schräg) und an der B-Säule
+    const F = R.fenster;
+    const oben = (u) => {
+      let i = 0;
+      while (i < F.length - 2 && F[i + 1].u < u) i++;
+      return lerp(F[i].y, F[i + 1].y, Math.min(1, Math.max(0, (u - F[i].u) / (F[i + 1].u - F[i].u))));
+    };
+    const [uA, uD, uB] = [1.63, 2.12, 2.585];
+    const bottom = kamm(uB) + 0.012;
+    const top = oben(uB) - 0.012;
+    return { a0: punkt(uA, kamm(uA) + 0.012), a1: punkt(uD, oben(uD) - 0.012), bottom, top, zB: uToZ(uB), punkt, u: [uA, uD, uB] };
+  })();
+  // Haken für den Schaden (src/models/damage-fx.js): was sich verformt, und wie man auf der Außenhaut Orte findet
+  const damageHooks = {
+    root, netze: [body, teileMesh, lichtMesh, sticker, glassMesh], plateF, plateR, mirrors: [mirrorMesh, mirrorGlassMesh], mirrorZ: uToZ(SPIEGEL.u), L,
+    /** Ort (damage-fx.js LOOK) → Punkt p und Normale n in Wagenkoordinaten. */
+    ort(a, b, s, p, n) {
+      let q;
+      if (s === 'top') q = senkrecht(form, a, Math.abs(b));
+      else if (s === 'vorn' || s === 'back') q = laengs(form, Math.abs(a), b, s === 'back' ? 1 : -1);
+      else q = seite(form, a, lerp(0.155, kamm(a), (b + 1) / 2));
+      const v = s === 'top' ? Math.sign(b) : typeof s === 'number' ? s : Math.sign(a);
+      normale(form, q.u, q.x, q.y, n);
+      n.x *= v || 1;
+      p.set(q.x * (v || 1), q.y, uToZ(q.u));
+    },
+    /** p auf der Außenhaut, wo der Strahl von p in Richtung d (hinein) sie trifft, n die Normale dort. */
+    aufprall(p, d, n) {
+      const t = treffer(form, p.z + L / 2, p.x, p.y, d.z, d.x, d.y, 0.5);
+      p.addScaledVector(d, t);
+      normale(form, p.z + L / 2, Math.abs(p.x), p.y, n);
+      if (p.x < 0) n.x *= -1;
+    },
+    /** Fläche dicht über einer Leuchte: head (Scheinwerfer), drl (Tagfahrlicht), tail (Rückleuchte), s = 1 rechts. */
+    lampe(art, s) {
+      const [k0, k1, r0, r1, v0, v1] = {
+        head: [LAMPE_V[0], LAMPE_V[1], 0, R_LAMPE, 0, 1], drl: [LAMPE_V[0] + 0.6, LAMPE_V[1] - 0.4, 0, R_LAMPE, 0.74, 0.94], tail: [LAMPE_H[0], LAMPE_H[1], R_OBEN, R_LAMPE, 0, 1],
+      }[art];
+      const n = new Netz();
+      n.fleck(form, (a, b) => R.auf(lerp(k0, k1, a), r0, r1, lerp(v0, v1, b)), 22, art === 'drl' ? 2 : 6, 0.004);
+      return (s < 0 ? n.kehren() : n).geometrie();
+    },
+    // Für die Haube, die man vom Fahrerplatz aus sieht (cockpit/damage-cabin.js): Sie hat ihre eigene Form
+    bodyPoint,
+  };
 
   let wheelAngle = 0;
+  let weg = 0;
   let brake = false;
   let reverse = false;
+  let blinkt = 0;
 
   return {
     root,
@@ -720,8 +410,7 @@ export function buildTesla() {
     wheels,
     cabinLight,
     recLed,
-    // Haken für den Schaden außen (src/models/damage-fx.js): verformbare Teile, Kennzeichen, Flächen-Abbildung
-    damageHooks: { root, body, slots, seams, sticker, plateF, plateR, mirrors: [mirrorMesh, mirrorGlassMesh], mirrorZ: mz, bodyPoint, sidePhi, L, n: BODY.n, lampUV },
+    damageHooks,
     setStarlink(v) {
       starlink.visible = !!v;
     },
@@ -737,20 +426,17 @@ export function buildTesla() {
     setVest(v) {
       adam.setVest(v);
     },
-    /** Fahrerfenster: 0 zu … 1 ganz offen (BrunnenTV; das Material dafür entsteht beim ersten Öffnen). */
     /**
-     * Seitenfenster herunter (k 0 zu … 1 ganz unten): seite 1 das des Fahrers (links), −1 das des Beifahrers (rechts;
+     * Seitenfenster herunter (k 0 zu … 1 ganz unten): welche 1 das des Fahrers (links), −1 das des Beifahrers (rechts;
      * BrunnenTV, wenn der Brunnen dort liegt – Besitzer 20.12.2026, scenes/tv.js). Das Glas ist symmetrisch, das
-     * Beifahrerfenster ist dieselbe Öffnung gespiegelt. Mit k = 0 sind beide zu.
+     * Beifahrerfenster ist dieselbe Öffnung gespiegelt. Mit k = 0 sind beide zu. Das Material dafür entsteht beim ersten
+     * Öffnen.
      */
-    setWindow(k, seite = 1) {
-      if (k > 0 && !winMat) winMat = windowGlass();
+    setWindow(k, welche = 1) {
+      if (k > 0 && !winMat) winMat = fensterMaterial(GLASS_MAT, ringsum, fenster);
       glassMesh.material = k > 0 ? winMat : glass;
-      if (winMat) {
-        winMat.userData.win.uWinA.value.x = lerp(WIN.top, WIN.bottom, Math.min(1, Math.max(0, k)));
-        winMat.userData.win.uWinA.value.w = seite < 0 ? 0.3 : -0.3;
-      }
-      fensterSeite = k > 0 ? (seite < 0 ? -1 : 1) : 0;
+      fenster.value.set(lerp(WIN.top + 0.05, WIN.bottom - 0.03, Math.min(1, Math.max(0, k))), welche < 0 ? 1 : -1);
+      fensterSeite = k > 0 ? (welche < 0 ? -1 : 1) : 0;
     },
     /** Welches Fenster gerade offen ist: 1 Fahrer, −1 Beifahrer, 0 keins (setWindow; Prüfstände). */
     get fensterSeite() {
@@ -764,8 +450,8 @@ export function buildTesla() {
      */
     windowOpening() {
       const at = (along, up, out) => {
-        const uA = WIN.u[0] + (WIN.u[1] - WIN.u[0]) * up;
-        return glassPoint(WIN.u[2] + (uA - WIN.u[2]) * along, sidePhi(-1, WIN.phi[0] + (WIN.phi[1] - WIN.phi[0]) * up), out);
+        const uA = lerp(WIN.u[0], WIN.u[1], up);
+        return WIN.punkt(lerp(WIN.u[2], uA, along), lerp(WIN.bottom, WIN.top, up), out);
       };
       return { a0: WIN.a0.clone(), a1: WIN.a1.clone(), zB: WIN.zB, bottom: WIN.bottom, top: WIN.top, at };
     },
@@ -775,7 +461,7 @@ export function buildTesla() {
     },
     /** Armwinkel der beiden Scheibenwischer (rad, wie windshield.angles). */
     setWipers(a0, a1) {
-      wipers.set(a0, a1);
+      wipers.set(armwinkel(0, a0), armwinkel(1, a1));
     },
     /**
      * Nicken (pitch, um x) und Wanken (roll, um z) der Karosserie, wie sie der Wurzel gegeben werden: Die Räder rücken
@@ -787,7 +473,7 @@ export function buildTesla() {
       bodenlage(ground, pitch, roll, heave);
     },
     setLicht(k) {
-      lampLens.emissive.setRGB(1.6 * k, 1.72 * k, 1.9 * k);
+      licht.y = k;
     },
     get bremst() {
       return brake;
@@ -796,17 +482,27 @@ export function buildTesla() {
       if (b === brake) return;
       brake = b;
       // Rücklicht dunkelrot, Bremslicht hell: sonst sieht beides im Tonemapping gleich aus
-      tailMat.emissiveIntensity = b ? 0.95 : 0.2;
+      licht.z = b ? 0.95 : 0.2;
     },
     /** Rückfahrlicht an, solange der Rückwärtsgang drin ist (rollend oder stehend). */
     setReverse(r) {
       if (r === reverse) return;
       reverse = r;
-      if (r && !reverseMesh) reverseMesh = buildReverse();
-      if (reverseMesh) reverseMesh.visible = r;
+      licht.w = r ? 1.15 : 0;
+    },
+    /** Blinker wie bei den Wagen im Verkehr (vehicles.js): −1 links, 1 rechts, 2 Warnblinker, 0 aus. Den Takt macht update. */
+    setBlink(richtung) {
+      blinkt = richtung;
+      if (!richtung) blink.set(0, 0);
     },
     update(dt, speed, steer, t) {
+      if (blinkt) {
+        const hell = Math.sin(t * BLINK_HZ * Math.PI * 2) > 0 ? 1 : -1;
+        blink.set(blinkt < 0 || blinkt === 2 ? hell : 0, blinkt > 0 ? hell : 0);
+      }
       wheelAngle -= (speed * dt) / TESLA.wheelR;
+      weg += speed * dt;
+      fahre(ringsum, weg);
       for (let i = 0; i < wheels.length; i++) {
         wheels[i].rotation.x = wheelAngle;
         if (i < 2) wheels[i].rotation.y = -steer * 0.35;

@@ -160,7 +160,7 @@ for (const art of ['pointerup', 'pointercancel', 'lostpointercapture', 'reset', 
 // In einer Szene bleiben nur die Knöpfe, die dort etwas tun. main.js nennt sie in jedem Bild: Losgelassen wird nur, wenn sie
 // beginnt oder endet, sonst käme am Kaugummiautomaten kein Finger durch.
 section('4. Szenen: Beginn und Ende lassen los, dazwischen bleibt gedrückt, was gedrückt ist');
-for (const [name, bleibt] of [['folge', ['pause', 'horn']], ['szene-automat', ['pause', 'horn', 'kaugummi']], ['szene-halt', ['pause']]]) {
+for (const [name, bleibt] of [['folge', ['pause', 'horn']], ['szene-automat', ['pause', 'horn', 'aktion']], ['szene-halt', ['pause']]]) {
   const { input, tc } = build();
   tc.configure({ touchMode: 'tasten' });
   const an = () => ['folge', 'szene-automat', 'szene-halt'].filter((k) => document.body.classList.contains(k)).join();

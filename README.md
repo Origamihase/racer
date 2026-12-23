@@ -53,7 +53,7 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
   Herr Schönnbrun bewertet unter anderem die Spritzhöhe, die Zahl der Strahlen und die Symmetrie des sichtbaren Brunnens.
 - **Losfahren am Supercharger:** Der Stecker springt aus der Buchse, die Klappe schließt, der Tesla rollt aus dem
   Ladepark des Startorts (der Titel nennt ihn), und die Kamera geht ins Cockpit. In den ersten Minuten erklären kurze Tipps am Bildrand,
-  was gerade dran ist (Ausfahrt nehmen, Spurpfeile im Navi, BrunnenTV mit <kbd>B</kbd>, Laden mit <kbd>L</kbd>,
+  was gerade dran ist (Ausfahrt nehmen, Spurpfeile im Navi, BrunnenTV und Laden mit <kbd>E</kbd>,
   Kamera, Megafon) – jeder einmal je Spieler,
   <kbd>Enter</kbd> oder ✕ schaltet sie ab.
 - **Geld gibt es nur vom Publikum** – wie im echten Stream: Spenden mit Alter-Skala, Ortsspenden, Abos,
@@ -61,13 +61,14 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
   schreiben, stand so in den echten Streams ([plan/SPENDENTEXTE.md](plan/SPENDENTEXTE.md)). Fürs Fahren selbst zahlt
   niemand. Aber wer flott, knapp und sauber fährt, hat einen gut gelaunten Chat, und der gibt gern.
 - **Fundstücke:** Zuschauer schenken Mini Adam Mysteryboxen, in der Packstation wartet ein Paket, und wer in einem Ort
-  vor einem kleinen Laden oder in der Parklücke am Weihnachtsmarkt hält, macht einen Mitleidskauf. Alles davon kam in
+  vor einem kleinen Laden hält oder am Weihnachtsmarkt einparkt, macht einen Mitleidskauf. Alles davon kam in
   Adams Streams wirklich vor ([plan/FUNDSTUECKE.md](plan/FUNDSTUECKE.md)).
 - **Weihnachtsmärkte:** Vom 1. November bis zum 6. Januar stehen auf 33 Brunnenplätzen Hütten, ein großer Baum und
   Lichterketten über der Straße – überall dort, wo Adam wirklich auf einem Weihnachtsmarkt war ([INSIDER.md](INSIDER.md)).
-  Rechts hinter dem Brunnen parken Autos, und eine Lücke mit einem weißen P ist immer frei, das Sprachstudio sagt es
-  rechtzeitig an. Wer dort anhält, schaut zu, wie Mini Adam auf seine Kiste steigt und an der ersten Hütte einen
-  Mitleidskauf macht, mit Sätzen, die in Adams Streams wirklich fielen.
+  Rechts hinter dem Brunnen parken Autos. Das Sprachstudio kündigt die freie Lücke mit dem weißen P an.
+  Halte auf deiner Spur daneben und drücke <kbd>E</kbd>, am Gamepad RB oder auf dem Handy „Einparken“.
+  Der Wagen setzt rückwärts in die Lücke. Erst dann steigt Mini Adam aus und macht an der ersten Hütte einen
+  Mitleidskauf mit Sätzen, die in Adams Streams wirklich fielen. Danach parkt der Wagen selbst aus und du kannst weiterfahren.
 - **OMI**, der Boardcomputer (schwarze Kugel mit zwei Augen auf dem Armaturenbrett), sagt
   **„Die linke Fahrspur ist freigeschaltet.“**, sobald ein Zuschauer dafür gespendet hat. Dann darfst du
   eine Minute lang ganz links fahren. Geld bringt das keins – aber wer die Spur nutzt, macht den Chat
@@ -102,15 +103,14 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
   „Gebt mir eine 3482.“ – mit dem Delay des Streams schreiben viele Zuschauer die Zahl zurück, ein paar Trolle eine
   andere. Damit ließ sich früher die Aufnahme mit dem Chat abgleichen.
 - **Regen für Könner:** Wer lange sauber fährt, bekommt Regen (höchstens fünf Schauer je Stunde). Der automatische Scheibenwischer will
-  anspringen, zuckt aber nur über die Scheibe (Beta!). Mit <kbd>E</kbd> darf man selbst wischen,
+  anspringen, zuckt aber nur über die Scheibe (Beta!). Mit <kbd>X</kbd> darf man selbst wischen,
   was auch nicht immer klappt. Der Chat liebt es trotzdem.
 - **Akku und Blech:** Die Stream-Technik im Kofferraum zieht Strom. Geladen wird in den Ladeparks an den
   Ausfahrten und Rasthöfen (auf langen Strecken, auch an Landstraßen) und an der Ladesäule jedes Orts (eine hohe
-  blaue Stele am rechten Rand zeigt sie von weitem): Steht
-  oder kriecht der Wagen daneben, bietet der Bildrand das Laden an, und <kbd>L</kbd> (am Gamepad LB, auf dem Handy
-  „Jetzt laden“) lädt gleich dort. Anderswo plant dieselbe Taste (der Knopf heißt dann „Ladestopp einplanen“) den
-  nächsten Stopp ein, das Navi führt hinein und danach weiter zum Ziel; nur an der geplanten Säule beginnt das Laden
-  von selbst. Der Strom kommt auf die Rechnung (Zeile „Ladestrom“): Jeder Ladepark und jede Säule eines Orts hat einen
+  blaue Stele am rechten Rand zeigt sie von weitem). Steht oder kriecht der Wagen daneben, drücke <kbd>E</kbd>,
+  am Gamepad RB oder auf dem Handy „Jetzt laden“. Bei niedrigem Akku bietet dieselbe Taste unterwegs „Ladestopp
+  einplanen“ an. Das Navi führt hinein und danach weiter zum Ziel. Mit <kbd>L</kbd> oder LB kannst du einen
+  Stopp auch bei vollem Akku planen oder die Planung wieder streichen. Der Strom kommt auf die Rechnung (Zeile „Ladestrom“): Jeder Ladepark und jede Säule eines Orts hat einen
   festen Preis, den die Bildschirme der Säulen zeigen – in Deutschland 0,46 bis 0,59 € je kWh, im Ausland mehr und in
   der Landeswährung (etwa 0,73 CHF/kWh; abgerechnet wird in Euro). Geladen wird aber immer, auch wenn das Guthaben im
   Minus steht. Bei 10 und bei 5 % warnt der Mittelbildschirm mit einer roten Karte; ist der Akku leer, rollt der Wagen aus,
@@ -148,11 +148,12 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
 | Bremsen | ↓ oder S | LT oder Steuerkreuz ↓ | Bremse |
 | Rückwärtsgang: im Stand die Bremse halten (½ s), zurück in D mit Strom | ↓ oder S | LT oder Steuerkreuz ↓ | Bremse |
 | Hupen (Brunnen und Elsa grüßen) | Leertaste | A | 📯 |
-| Scheibenwischer von Hand | E | X | 🌧️ |
+| Scheibenwischer von Hand | X | X | 🌧️ |
 | Megafon | H | Y | 📢 |
-| Laden: neben Säule oder Bucht gleich hier, sonst Ladestopp einplanen | L | LB | 🔌 Jetzt laden / Ladestopp einplanen |
-| BrunnenTV unterwegs (neben einem Brunnen anhalten) | B | RB | ⛲ BrunnenTV hier |
-| Kaugummiautomat | K | RB | 🍬 Kaugummi ziehen |
+| Aktion am Weihnachtsmarkt | E | RB | 🅿️ Einparken |
+| Laden und Ladestopp planen | E oder L | RB oder LB | 🔌 Jetzt laden / Ladestopp einplanen |
+| BrunnenTV unterwegs (neben einem Brunnen anhalten) | E oder B | RB | ⛲ BrunnenTV hier |
+| Kaugummiautomat | E oder K | RB | 🍬 Kaugummi ziehen |
 | Kamera (Cockpit / Drohne) | V | B | 🎥 |
 | Chat ein/aus | C | – | – |
 | Ton aus | M | – | – |

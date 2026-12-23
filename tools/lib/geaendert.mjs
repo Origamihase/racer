@@ -10,14 +10,26 @@ import { fileURLToPath } from 'node:url';
 
 const WURZEL = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
+const gitIn = (wurzel) => (...was) => execFileSync('git', was, { cwd: wurzel, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean);
+
 /**
  * Dateien, die der Stand im Arbeitsordner gegenüber `basis` ändert, auch solche, die git noch nicht kennt.
  * Verglichen wird mit dem Abzweig von `basis`: Was dort inzwischen dazukam, ist keine Änderung dieses Zweigs.
  */
 export function geaenderteDateien(basis, wurzel = WURZEL) {
-  const git = (...was) => execFileSync('git', was, { cwd: wurzel, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean);
+  const git = gitIn(wurzel);
   const [abzweig] = git('merge-base', basis, 'HEAD');
   return [...git('diff', '--name-only', abzweig), ...git('ls-files', '--others', '--exclude-standard')];
+}
+
+/** Welche Zeilen der Datei er ändert, als Bereiche [von, bis]. Wo nur etwas wegfällt, ist es die Zeile davor. */
+export function geaenderteZeilen(basis, datei, wurzel = WURZEL) {
+  const git = gitIn(wurzel);
+  const [abzweig] = git('merge-base', basis, 'HEAD');
+  return git('diff', '-U0', abzweig, '--', datei).flatMap((zeile) => {
+    const [, von, zahl = 1] = /^@@ -\S+ \+(\d+)(?:,(\d+))? @@/.exec(zeile) ?? [];
+    return von ? [[+von, +von + Math.max(+zahl, 1) - 1]] : [];
+  });
 }
 
 /** Namen der Prüfstände (ohne -test.mjs), die von einer der Dateien abhängen (Pfade ab der Wurzel des Repos). */

@@ -19,6 +19,7 @@ import { drawQuote } from './quotechart.js';
 import { MAP_SOURCES, TERRAIN_NOTICES } from '../map/credits.js';
 import { LIBRARIES, MEDIA } from './nachweise.js';
 import { canFullscreen, fullscreenLabel, toggleFullscreen, onFullscreenChange, homeScreenHint, escapeTaken, FULLSCREEN_KEY } from './fullscreen.js';
+import { AKTIONEN } from './touch.js';
 import { controlRows, keysOf, padOf, keyName } from './controls.js';
 import { thanksGroups } from './abspann.js';
 import { FIRST_START, startName } from '../game/starts.js';
@@ -1230,6 +1231,7 @@ export class Menus {
     }
     const tips = el('div', 'tips', card);
     el('h3', '', tips, 'Tipps');
+    const aktion = (knopf) => `„${keysOf('aktion')[0]}“ (am Gamepad ${padOf('aktion')[0]}, auf dem Handy „${AKTIONEN[knopf].label}“)`;
     for (const t of [
       'Geld gibt es nur vom Publikum: Spenden, Abos, Navi-Gebote. Fürs Fahren selbst zahlt niemand – aber wer flott, knapp und sauber fährt, hat einen gut gelaunten Chat, und der gibt gern.',
       'Wenn OMI sagt „Die linke Fahrspur ist freigeschaltet.“ (oder es am Rand steht), hat jemand dafür gespendet: Eine Minute lang darfst du ganz links fahren. Nutzt du sie, freut sich der Chat. Danach gilt wieder das Rechtsfahrgebot, sonst kommt die Polizei Gifhorn.',
@@ -1237,8 +1239,10 @@ export class Menus {
       'Die Ausfahrt kündigt das Navi an: Halte dich ab dem 1000-m-Schild rechts und nimm den Streifen, der abgeht. Wer vorbeifährt, bekommt einfach eine neue Route.',
       'Blitzer kündigt niemand an. Wer vorher gewarnt werden will, kauft im Shop den Radarwarner.',
       'Das Sprachstudio (🎧) sagt dir ab und zu ins Ohr, wie der Chat gerade drauf ist.',
-      `${keysOf('brunnen')[0]} = BrunnenTV: An jedem Brunnen, den das Navi zeigt, daneben anhalten und ${keysOf('brunnen')[0]} drücken (am Gamepad ${padOf('brunnen')[0]}, auf dem Handy „BrunnenTV hier“) – schon läuft eine Folge. Am Brunnen des Navi-Ziels beginnt sie von selbst.`,
-      `${keysOf('ladestopp')[0]} = Laden: Geladen wird an den Ladesäulen, in jedem Ort auf dem Weg und in den Ladeparks an den Ausfahrten. Neben einer Säule oder Bucht lädt ${keysOf('ladestopp')[0]} (am Gamepad ${padOf('ladestopp')[0]}, auf dem Handy „Jetzt laden“) gleich dort; unterwegs plant dieselbe Taste (auf dem Handy „Ladestopp einplanen“) die nächste Säule ein, das Navi führt hin und danach weiter zum Ziel. Koriander liegt trotzdem auf der Straße.`,
+      `Halte neben einem Brunnen auf dem Weg und drücke ${aktion('brunnen')}. Am Brunnen des Navi-Ziels beginnt die Folge von selbst.`,
+      `Neben einer Ladesäule oder Bucht startest du mit ${aktion('laden')} den Ladevorgang. Bei niedrigem Akku bietet dieselbe Taste unterwegs „${AKTIONEN.ladestopp.label}“ an. Mit „${keysOf('ladestopp')[0]}“ oder ${padOf('ladestopp')[0]} geht das auch bei vollem Akku. Koriander liegt trotzdem auf der Straße.`,
+      `Halte am Weihnachtsmarkt neben der freien Lücke. Drücke ${aktion('einparken')}. Nach dem Besuch parkt der Wagen selbst aus.`,
+      `Am Kaugummiautomaten startest du mit ${aktion('kaugummi')} die Runde und ziehst mit derselben Taste schneller.`,
       'Wer gut fährt, bekommt Regen – dann wird der Chat erst richtig wach. Der automatische Wischer ist allerdings noch in der Beta.',
       `In den ersten Minuten erklären kurze Tipps am Bildrand, was gerade dran ist – jeder kommt nur einmal. ${keysOf('confirm')[0]} (am Gamepad ${padOf('confirm')[0]}) oder ✕ schaltet sie ab.`,
     ]) el('p', '', tips, '• ' + t);

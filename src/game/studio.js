@@ -164,12 +164,13 @@ export class Studio {
   }
 
   /**
-   * Ist das Studio gleich dran (die Stimmungsansage in s Sekunden fällig, ein „Alter!“ oder ein Lob wartet)? Eine
-   * Sprachdurchsage lässt ihm dann den Vortritt (game/parts/ereignisse.js dsQuiet).
+   * Ist das Studio gleich dran (die Stimmungsansage in s Sekunden fällig, ein „Alter!“ oder ein Lob wartet, oder es liest
+   * eine Liste vor)? Eine Sprachdurchsage lässt ihm dann den Vortritt (game/parts/ereignisse.js dsQuiet).
    */
   soon(s) {
-    // (auch ein wartendes Lob: Sonst nähme eine Durchsage ihm die Lücke)
-    return this.due <= s || this.extra?.kind === 'alter' || !!this.cheer;
+    // (auch ein wartendes Lob: Sonst nähme eine Durchsage ihm die Lücke. Und die Liste: Nach einer Szene war es lange genug
+    // still für eine Durchsage, und sie kam vor „Weiter mit den fünf Jobs.“ Rüttel-Probe, 23.12.2026)
+    return this.due <= s || this.extra?.kind === 'alter' || !!this.cheer || !!this.liste;
   }
 
   /**
@@ -302,8 +303,7 @@ export class Studio {
    * wahr, sonst ist die Liste hinfällig · fertig(): wenn der letzte Satz verklungen ist.
    * Der nächste Satz stellt sich erst an, wenn niemand mehr spricht: OMI kommt also zwischen zwei Sätzen zu Wort. In einer
    * Szene und im Funkloch wartet die Liste, und ein Satz, den eine Folge abbricht, kommt danach noch einmal ganz. Bis sie
-   * durch ist, wartet das übrige Studio (nur ein „Alter!“ nicht); Sprachdurchsagen warten ohnehin auf eine längere Lücke
-   * (ereignisse.js dsQuiet).
+   * durch ist, warten das übrige Studio (nur ein „Alter!“ nicht) und die Sprachdurchsagen (soon).
    */
   lies({ saetze, weiter, gilt, fertig }) {
     this.liste = { saetze, weiter, gilt, fertig, i: 0, ende: 0 };
