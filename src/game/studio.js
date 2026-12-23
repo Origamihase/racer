@@ -167,8 +167,8 @@ export class Studio {
    * Sprachdurchsage lässt ihm dann den Vortritt (game/parts/ereignisse.js dsQuiet).
    */
   soon(s) {
-    // (auch ein wartendes Lob: Sonst nähme eine Durchsage ihm die Lücke; und zwischen zwei Jobs der Liste kommt keine)
-    return this.due <= s || this.extra?.kind === 'alter' || !!this.cheer || !!this.liste;
+    // (auch ein wartendes Lob: Sonst nähme eine Durchsage ihm die Lücke)
+    return this.due <= s || this.extra?.kind === 'alter' || !!this.cheer;
   }
 
   /**
@@ -301,7 +301,8 @@ export class Studio {
    * wahr, sonst ist die Liste hinfällig · fertig(): wenn der letzte Satz verklungen ist.
    * Der nächste Satz stellt sich erst an, wenn niemand mehr spricht: OMI kommt also zwischen zwei Sätzen zu Wort. In einer
    * Szene und im Funkloch wartet die Liste, und ein Satz, den eine Folge abbricht, kommt danach noch einmal ganz. Bis sie
-   * durch ist, warten das übrige Studio (nur ein „Alter!“ nicht) und die Sprachdurchsagen (soon).
+   * durch ist, wartet das übrige Studio (nur ein „Alter!“ nicht); Sprachdurchsagen warten ohnehin auf eine längere Lücke
+   * (ereignisse.js dsQuiet).
    */
   lies({ saetze, weiter, gilt, fertig }) {
     this.liste = { saetze, weiter, gilt, fertig, i: 0, ende: 0 };

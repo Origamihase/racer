@@ -239,7 +239,7 @@ stream({ seed: 6 }, ({ runde }) => {
       continue;
     }
     ok(w && E.muenzen.length === 1 && E.muenzen[0] > w.bis - REDE.frage - 0.1, `${wo}: die Münze fällt bei ${f1(E.muenzen[0])} s, die Frage endet bei ${f1(w?.bis)} s`);
-    ok(E.phase.fertig > w.bis - 0.05, `${wo}: der Ausgang steht bei ${f1(E.phase.fertig)} s fest, vor dem Ende der Frage (${f1(w.bis)} s)`);
+    ok(E.phase.fertig > w?.bis - 0.05, `${wo}: der Ausgang steht bei ${f1(E.phase.fertig)} s fest, vor dem Ende der Frage (${f1(w?.bis)} s)`);
     ok(E.muenzen[0] - E.phase.ziehen < KG.frageMax + 0.1, `${wo}: die Münze lässt ${f1(E.muenzen[0] - E.phase.ziehen)} s auf sich warten`);
   }
 });
