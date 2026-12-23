@@ -1666,10 +1666,8 @@ function folgenMitschreiben(game, log, seed, episodes) {
     // (die Raids: Ihre Leute kommen aus dem Chat eines anderen)
     const leute = [...DATA.CREW_LINES.kleinLeute, ...RAIDER.flatMap((r) => r.leute)].map(muster);
     const n = log.chat.length;
-    for (let i = 0; i < 40; i++) {
-      g.raid();
-      g.kleine.raid();
-    }
+    for (let i = 0; i < RAIDER.length; i++) g.raid();
+    for (let i = 0; i < 160; i++) g.kleine.raid();
     S.step(12);
     const mit = log.chat.slice(n).filter((c) => !c.bot && passt(leute, c.text)).map((c) => c.name);
     ok(mit.length > 150 && !dabei(mit).length, `Raid: ${dabei(mit).length} von ${mit.length} Leuten waren längst da (${dabei(mit).slice(0, 4).join(', ')})`);

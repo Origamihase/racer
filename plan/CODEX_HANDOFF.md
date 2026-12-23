@@ -2,6 +2,14 @@
 
 Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
 
+## Jeder Kanal höchstens einmal je Stream
+
+- **PR / Commit & Datum** [#436](https://github.com/Origamihase/racer/pull/436) · `2b90ca39` · 23.12.2026
+- **Kategorie** Raids, Wunschbrunnen und Abspann
+- **Ausgangslage** DoktorFunklochTV kam im selben Stream mit zehn und zwölf Gästen. Die kleinen Streamer hatten eine feste Folge aus vier Besuchen, die großen fingen nach dem zweiten wieder von vorn an.
+- **Änderung** Der Eigentümer wünscht je Kanal höchstens einen Raid pro Stream, unabhängig von der Größe. Die kleinen bekommen jedes Mal einen neuen Namen. Nach beiden großen endet deren Uhr, weitere kleine bleiben möglich. Der Wunschbrunnen berücksichtigt nur verfügbare Kanäle. Die kleinen halten auch vor vorgezogenen Raids den Abstand ein (Keim 41, Verschiebung 1, vorher nur 35 Sekunden). Der Pokal für kleine Kanäle hängt jetzt an den 150 Gästen eines einzigen Raids.
+- **Verifikation** Build, Lint, kleine und große Streamer, Ansagen, Pokal, Wunschbrunnen und Abspann. Keim 4525 reproduzierte genau die gemeldeten zwei Raids mit zusammen 22 Gästen. Geprüft sind auch ein einzelner Raid, das Zurücksetzen für den nächsten Stream und 240 simulierte Streams.
+- **Folgehinweise für Claude Code** Die Geschichte mit 10, 12, 8 und 150 Gästen ist entfallen. Bitte pro Stream je Kanal nur einen Raid vorsehen, auch bei künftigen Wünschen. Gebote, Jubel und Spenden sind davon unabhängig.
 ## Vier grüne Herzen, Nils, 𝕹𝖔𝖈𝖙𝖍𝖔𝖗𝖎𝖘, Abos und Spielsätze
 
 - **PR / Commit & Datum** [#435](https://github.com/Origamihase/racer/pull/435) · `40106a3c` · 23.12.2026

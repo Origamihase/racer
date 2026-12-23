@@ -2087,14 +2087,14 @@ export const SPEICHER_ERKLAERUNG = {
 /**
  * Die Leute des Streams (nur auf der Reise; ausgedachte Namen, immer freundlich, keine Zitate echter Menschen, game.js
  * updateCrew). Minuten, wo nicht anders gesagt.
- * - König Knolli und Scarbex raiden im Wechsel (wer dran ist: game/grosse.js): zuerst nach raid.first, dann alle
- *   raid.every Minuten, mit raid.n (zufällig dazwischen) Leuten – König Knolli bringt mindestens das Zehnfache des Streams
+ * - König Knolli und Scarbex raiden je höchstens einmal (game/grosse.js): der erste nach raid.first, der zweite nach
+ *   raid.every weiteren Minuten, mit raid.n (zufällig dazwischen) Leuten – König Knolli bringt mindestens das Zehnfache des Streams
  *   mit (Besitzer, 17.12.2026), Scarbex ebenso (22.12.) –, die mit raid.fade Sekunden Zeitkonstante wieder gehen; Nora
  *   sagt es an, er grüßt, seine Leute schreiben. Danach jubelt er alle knolliEvery Minuten mit cheer Euro oder spendet
  *   gift Euro.
  * - Dazwischen raiden die kleinen Streamer (game/kleine.js): zuerst nach klein.first, dann alle klein.every Minuten, mit
- *   klein.n Leuten (meist wenigen: schief). Jeder zweite dieser Raids gehört einem, der wiederkommt (CREW_LINES.stamm),
- *   auf die übrigen antwortet der Chat in antwort der Fälle. Zu einem großen Raid halten sie abstand Sekunden Abstand,
+ *   klein.n Leuten (meist wenigen: schief). Jedes Mal kommt ein anderer Kanal. Der Chat antwortet in antwort der Fälle.
+ *   Zu einem großen Raid halten sie abstand Sekunden Abstand,
  *   davor wie danach; passt es gerade nicht, versuchen sie es alle warten Sekunden wieder.
  *   (Der Eigentümer, 23.12.2026: „Mach die Raids der großen Streamer seltener und die Raids der kleinen Streamer öfter“.
  *   Bis dahin raideten nur die beiden großen, alle 18 bis 28 Minuten. Gemessen mit 36 Streams zu einer Stunde: 1,0 statt
@@ -2168,21 +2168,6 @@ export const CREW_LINES = {
     'Adam schickte mal 6.500 Zuschauer zu einem kleinen Streamer: von 15 auf 3.200 Follower 🚀',
     'Adam hat mal einer kleinen Streamerin einen ganzen Profi-Stream spendiert 🎬❤', 'Auch hier fing es klein an: „Oh, wir sind 164 Partypeople.“ Buxtehude 2017 ❤',
     'TwitchCon Paris: „Wie viele Zuschauer hast du?“ – „Ein Zuschauer.“ Ihr seid schon {n}! 🎉', '„Einfach probieren und Spaß daran haben.“ Weiter so, {name}! 💪'],
-  // Wer wiederkommt: vier Raids, die zusammen ein Gespräch von der Gamescom LAN erzählen (Video vom 02.03.2025,
-  // https://youtu.be/1icj1i8DIMk?t=1039): „Ab und zu mal, aber halt 10 Viewer maximal.“ – „Aber irgendwann werden 12
-  // draus.“ – „Irgendwann.“ – „Dann wird es aber wieder nur 8.“ – „Alles ist möglich.“ Das Ende stammt von der TwitchCon in
-  // Paris (08.07.2023, https://youtu.be/QhYdlDH7rKw?t=1023), von jemandem, bei dem gerade ein Raid ankam: „Ich hab gerade
-  // 150 Viewer gehabt, einfach aus dem Nichts.“ n: so viele kommen, hallo: der Streamer, chat: ein Zuschauer von hier
-  stamm: [
-    { n: 10, hallo: ['Hallo Mini Adam! Ich hab 10 Viewer, maximal. Und alle sind mitgekommen 😄', 'Mehr als 10 Viewer hab ich nie. Aber die sind alle hier 😄'],
-      chat: ['„Aber irgendwann werden 12 draus.“ 😄'] },
-    { n: 12, hallo: ['Da bin ich wieder! Irgendwann ist heute: Wir sind 12 🎉', 'Zwei mehr als vorhin! Wir sind jetzt 12 🎉'],
-      chat: ['„Dann wird es aber wieder nur 8.“ 😂'] },
-    { n: 8, hallo: ['Ich schon wieder. Diesmal sind es nur 8 😅', 'Vier sind unterwegs falsch abgebogen. Wir sind noch 8 😅'],
-      chat: ['„Alles ist möglich.“ Dranbleiben, {name}! 💪'] },
-    { n: 150, hallo: ['Wir sind 150! Einfach aus dem Nichts! 😱', '150 Viewer! Ich weiß auch nicht, wo die alle herkommen 😱'],
-      chat: ['Erst 10, dann 12, dann 8 und jetzt 150! Ich freu mich so für {name} ❤'] },
-  ],
   cheer: '{name} jubelt mit {betrag}! {zeichen}',
   mod: ['Bitte nett bleiben im Chat ❤', 'Willkommen an alle Neuen! 👋', 'Schön, dass ihr da seid!',
     'Wer neu ist: Navi-Gebote gibt es ab 10 €', 'Alle Links findet ihr im Panel unter dem Stream',

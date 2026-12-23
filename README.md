@@ -84,11 +84,10 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
   Die Ausnahme sind Fernziele: Ab 30 Brunnen-Orten im Album bietet ganz selten jemand 250 € und mehr für einen Ort 25
   bis 60 Minuten entfernt – mit sofortigem Zuschlag, großer Ansage und doppelten Ortsspenden bei der Ankunft.
   Am Brunnen gibt es Ortsspenden – danach beginnt die nächste Runde wieder bei 10 €.
-- **Große Streamer:** König Knolli und Scarbex raiden den Stream im Wechsel, etwa einmal je Stunde, und bringen
-  Zehntausende Partypeople mit, danach jubeln sie weiter und spenden ein paar Euro. BontanaBack und Scarbex wechseln
-  sich beim großen Bieten ab. Wer anfängt, ist von Stream zu Stream verschieden.
-- **Kleine Streamer:** Alle paar Minuten schaut einer vorbei und bringt 8 bis 150 Partypeople mit. Einer davon kommt
-  immer wieder, erst mit 10, dann mit 12, dann nur noch mit 8. Dranbleiben lohnt sich.
+- **Raids** – Jeder Kanal kann pro Stream höchstens einmal raiden. Alle paar Minuten schaut ein anderer kleiner
+  Streamer mit 8 bis 150 Partypeople vorbei. König Knolli und Scarbex bringen jeweils Zehntausende mit und
+  können danach weiter jubeln und spenden. Zwischen ihren beiden Raids liegt ungefähr eine Stunde.
+  BontanaBack und Scarbex wechseln sich beim großen Bieten ab. Wer anfängt, ist von Stream zu Stream verschieden.
 - **Zwischenstopp:** Ist das Ziel noch weit, ruft Mini Adam manchmal „Zwischenstopp! Eins in den Chat für …, zwei
   für …“. Der Chat stimmt mit Zahlen ab (bei Gleichstand entscheidet die letzte Nachricht), und das Navi fährt erst
   den gewählten Brunnen an: eine Folge BrunnenTV unterwegs, ein paar Ortsspenden, dann weiter zum Ziel der Runde.

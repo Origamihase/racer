@@ -1713,7 +1713,7 @@ export class ZielPart {
    */
   raidWish() {
     const T = this.crewT;
-    return !!T && T.raid <= WUNSCH.raidSoon && this.t >= CREW.raid.first[0] * 60 && this.t - this.raidT > WUNSCH.raidGap;
+    return !!T && !!this.grosse.raider && T.raid <= WUNSCH.raidSoon && this.t >= CREW.raid.first[0] * 60 && this.t - this.raidT > WUNSCH.raidGap;
   }
 
   /** Wunschbrunnen: Der Brunnen nimmt die Münze – es klingelt und plätschert, der Untertitel schreibt es. */
