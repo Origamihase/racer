@@ -487,24 +487,45 @@ for (const lib of [THREE.ShaderLib.depth, THREE.ShaderLib.distance]) {
   THREE.ShaderChunk.lights_fragment_maps = THREE.ShaderChunk.lights_fragment_maps.replace(ibl, ibl.replace(' || defined( LAMBERT ) || defined( PHONG )', ''));
 }
 
-// Vier bilineare Tiefenvergleiche für die 4 × 4 Nachbarn einer Schattenabfrage.
-// Je Achse bleibt die Mitte des Filters genau am Abfragepunkt, auch wenn dieser
-// zwischen zwei Texeln wandert. Breite und Steigung ändern sich am Übergang nicht.
-// Die beiden äußeren Gewichte sind (1-f)²/4 und f²/4, die Summe der beiden
-// rechten ist g. Je zwei Nachbarn fasst der lineare Texturfilter zusammen.
+// Schattenabfrage beider Karten (getShadow in world/sky.js, SUN_FAR unten).
+//
+// cwShadow: dx und dy sagen, wie weit die Abfrage bis zum Bildpunkt rechts und darüber rückt, zusammen also, welche
+// Fläche der Karte ein Bildpunkt zeigt. In der Ferne sieht man den Boden flach: 100 m voraus zeigt ein Bildpunkt gut 3 m
+// Wiese, das sind fast 40 Texel. Bis zur Testfahrt vom 23.12.2026 („jede Menge flimmernder Schatten“) galt auch dort die
+// eine Stelle in seiner Mitte: Jeder Bildpunkt lag ganz im Schatten oder ganz in der Sonne, und das fiel beim Fahren in
+// jedem Bild anders aus. Die flachen Schatten der Bäume und Büsche neben der Straße zerrissen in Striche und flimmerten.
+// Jetzt verteilen sich sechs einfache Abfragen über die Fläche, je zwei einander gegenüber (cwPaar). Längs dx und längs
+// dy liegt jede auf einer eigenen Höhe (±1, ±3 und ±5 Zwölftel): Eine Kante erfasst sie einzeln nacheinander.
+// Jede Seite der Fläche zählt mindestens vier Texel. So sind die Kanten nah am Wagen weich, und der Schatten eines
+// fahrenden Autos bleibt ruhig: Er rückt in jedem Bild gegen das Raster der Karte, und seine Kante springt dabei um bis
+// zu einen halben Texel (4 cm). Vorher war sie nur drei Texel breit und zuckte hinter dem eigenen Wagen sichtbar.
+// Das alles kostet auf dem Laptop nichts (gemessen am 23.12.2026, Adreno X1-85, 1920 × 1080, gegen die vier Abfragen
+// von vorher). Nah am Wagen nur vier zu nehmen, spart dort auch nichts; eine Schleife kostet 0,25 ms je Bild.
+//
+// cwTiefe: textureGrad mit festen Ableitungen statt texture. Für texture() rechnet Direct3D die Ableitungen selbst und
+// darf es darum nicht hinter ein if stellen, das für Nachbarpunkte verschieden ausgeht: Jeder Punkt zahlte beide Wege.
+//
+// cwRand: Gewicht einer Karte an der Stelle uv ihres Kastens. Sie läuft an den Seiten und auf der nahen Seite über
+// rand aus, auf der fernen über fern; blick (+1 … −1) sagt, welche das ist.
 const SHADOW_FILTER = /* glsl */ `
 #if defined( CW_SUN ) || ( defined( USE_SHADOWMAP ) && defined( SHADOWMAP_TYPE_PCF ) )
-float cwShadow( highp sampler2DShadow depthMap, vec3 coord, vec2 size ) {
-  vec2 p = coord.xy * size - 0.5;
-  vec2 f = fract( p );
-  vec2 base = floor( p ) + 0.5;
-  vec2 g = 0.25 + 0.5 * f;
-  vec2 h = 1.0 - f;
-  vec2 a = ( base - h * h / ( 3.0 - 2.0 * f ) ) / size;
-  vec2 b = ( base + 1.0 + f * f / ( 1.0 + 2.0 * f ) ) / size;
-  float lo = mix( texture( depthMap, vec3( a, coord.z ) ), texture( depthMap, vec3( b.x, a.y, coord.z ) ), g.x );
-  float hi = mix( texture( depthMap, vec3( a.x, b.y, coord.z ) ), texture( depthMap, vec3( b, coord.z ) ), g.x );
-  return mix( lo, hi, g.y );
+float cwTiefe( highp sampler2DShadow depthMap, vec3 coord ) {
+  return textureGrad( depthMap, coord, vec2( 0.0 ), vec2( 0.0 ) );
+}
+float cwPaar( highp sampler2DShadow depthMap, vec3 coord, vec3 v ) {
+  return cwTiefe( depthMap, coord + v ) + cwTiefe( depthMap, coord - v );
+}
+float cwShadow( highp sampler2DShadow depthMap, vec3 coord, vec2 size, vec3 dx, vec3 dy ) {
+  vec3 x = dx * max( 4.0 / max( length( dx.xy * size ), 0.0001 ), 1.0 );
+  vec3 y = dy * max( 4.0 / max( length( dy.xy * size ), 0.0001 ), 1.0 );
+  return ( cwPaar( depthMap, coord, ( x + 3.0 * y ) / 12.0 )
+    + cwPaar( depthMap, coord, ( 3.0 * x - 5.0 * y ) / 12.0 )
+    + cwPaar( depthMap, coord, ( 5.0 * x + y ) / 12.0 ) ) / 6.0;
+}
+float cwRand( vec2 uv, float rand, float fern, float blick ) {
+  return smoothstep( 0.0, rand, uv.x ) * smoothstep( 0.0, rand, 1.0 - uv.x )
+    * smoothstep( 0.0, mix( rand, fern, max( - blick, 0.0 ) ), uv.y )
+    * smoothstep( 0.0, mix( rand, fern, max( blick, 0.0 ) ), 1.0 - uv.y );
 }
 #endif
 `;
@@ -617,15 +638,19 @@ uniform sampler2D uVerkehrTex;
 ${LATERNEN_GLSL}`;
 // Weite Schattenkarte: cwFarLit ist ihr Anteil der Sonne (an ihren eigenen Rändern läuft sie aus). Mit der feinen
 // Karte gilt sie dort, wo diese ausläuft, linear überblendet (getShadow in world/sky.js, mit demselben Gewicht): Wo
-// beide Schatten sehen, bleibt es ein voller Schatten. Ohne feine Karte (Schatten aus) ist auch die weite aus; für
-// den Fall rechnet sie hier selbst in cwSunK. cwSunK selbst bleibt sonst der Anteil unter den Wolken.
+// beide Schatten sehen, bleibt es ein voller Schatten, und wo die feine allein gilt, wird die weite gar nicht erst
+// gefragt. Ohne feine Karte (Schatten aus) ist auch die weite aus; für den Fall rechnet sie hier selbst in cwSunK.
+// cwSunK selbst bleibt sonst der Anteil unter den Wolken.
 const SUN_FAR = /* glsl */ `
 {
-  float cwW = uFar.x * smoothstep( 0.0, ${FAR_EDGE}, vCwFar.x ) * smoothstep( 0.0, ${FAR_EDGE}, 1.0 - vCwFar.x )
-    * smoothstep( 0.0, mix( ${FAR_EDGE}, ${FAR_FAR}, max( - uFar.z, 0.0 ) ), vCwFar.y )
-    * smoothstep( 0.0, mix( ${FAR_EDGE}, ${FAR_FAR}, max( uFar.z, 0.0 ) ), 1.0 - vCwFar.y );
+  vec3 cwFarX = dFdx( vCwFar );
+  vec3 cwFarY = dFdy( vCwFar );
+  float cwW = uFar.x * cwRand( vCwFar.xy, ${FAR_EDGE}, ${FAR_FAR}, uFar.z );
+  #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
+    if ( cwRand( vDirectionalShadowCoord[ 0 ].xy, ${SHADOW_FADE.edge}, ${SHADOW_FADE.far}, uFar.z ) >= 1.0 ) cwW = 0.0;
+  #endif
   if ( cwW > 0.0 ) {
-    float cwLit = cwShadow( uFarMap, vec3( vCwFar.xy, vCwFar.z - uFar.y ), vec2( 1.0 / uFar.w ) );
+    float cwLit = cwShadow( uFarMap, vec3( vCwFar.xy, vCwFar.z - uFar.y ), vec2( 1.0 / uFar.w ), cwFarX, cwFarY );
     cwFarLit = mix( 1.0, cwLit, cwW );
   }
   #if ! ( defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0 )

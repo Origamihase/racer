@@ -1441,14 +1441,15 @@ prop('carSmall', 'car', (b) => parkAuto(b, 'klein', 3.2, 1.62), { tints: CAR_TIN
 prop('carCompact', 'car', (b) => parkAuto(b, 'kompakt', 3.9, 1.72), { tints: CAR_TINTS });
 prop('carVan', 'car', (b) => parkAuto(b, 'suv', 4.5, 1.85), { tints: CAR_TINTS });
 // Der Wagen mit Surfbrett parkt nur in Küstenorten (Steckbrief x 'kueste', kit/layout.js): der Eigentümer 12.12., ein
-// Surfbrett passt an die Küste (auch Miami), nicht nach Hanau. Dunkler Dachträger auf Füßen, Brett schmal und spitz.
+// Surfbrett passt an die Küste (auch Miami), nicht nach Hanau. Zwei Querträger klemmen auf der Dachreling des SUV
+// (models/gesicht.js), ganz auf dem Dach und nicht über der Frontscheibe, darauf liegt das Brett.
 prop('carVanSurf', 'car', (b) => parkAuto(b, 'suv', 4.5, 1.85, (bb, len, w, top) => {
-  const dach = top + 0.02;
-  for (const z of [-0.8, 0.5]) {
-    bb.F.box(0, dach + 0.05, z, w - 0.8, 0.035, 0.05, PAL.ink);
-    for (const s of [-1, 1]) bb.F.box(s * (w / 2 - 0.42), dach - 0.01, z, 0.05, 0.065, 0.06, PAL.ink);
+  const reling = top + 0.02; // Oberkante der Stäbe
+  for (const z of [0.05, -1.1]) {
+    bb.F.box(0, reling + 0.005, z, 1.2, 0.035, 0.05, PAL.ink);
+    for (const s of [-1, 1]) bb.F.box(s * 0.594, reling - 0.03, z, 0.05, 0.065, 0.07, PAL.ink);
   }
-  bb.F.rbox(0, dach + 0.085, -0.15, 0.46, 0.06, 2.3, 0.23, PAL.signYellow, { seg: 4, bottom: true }); // aus dem Wagen schaut man von unten darauf
+  bb.F.rbox(0, reling + 0.04, -0.5, 0.46, 0.06, 2.3, 0.23, PAL.signYellow, { seg: 4, bottom: true }); // aus dem Wagen schaut man von unten darauf
 }), { tints: CAR_TINTS });
 
 // --- Einzelstücke mit Text ------------------------------------------------------------------------------------------

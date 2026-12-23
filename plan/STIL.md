@@ -43,6 +43,14 @@ Nachbearbeitung, keine zusätzlichen Lichter.
   Scheiben der parkenden Autos steht nur Himmel. Wer ein Fenster baut, meldet nichts an: Glas ist, was eine Glasfarbe der
   Palette hat oder überwiegend aus ihr gemischt ist (`GLAS`); was dahinter hängt, bekommt mit `glas:` die Nummer seiner
   Scheibe. Ferne Wahrzeichen mit eigenen Farben bleiben matt, im Dunst sähe man es nicht. `scheiben-test` prüft das.
+- Die Wagen des Verkehrs und die geparkten Autos der Orte sind seit dem 23.12.2026 runde Spielzeugautos mit einem eigenen
+  Gesicht je Typ, keine echten Marken. `src/models/karosserie.js` zieht die Haut, `gesicht.js` setzt Leuchten, Grill,
+  Leisten, Fugen und Leute hinein, `raeder.js` baut Reifen und Felgen; Kastenwagen, Sattelzug und Tieflader haben eigene
+  Dateien, Maße und Eigenheiten je Typ stehen in `autotypen.js`. Ein Wagen bleibt ein Netz mit einem Material: Jede Farbe
+  ist eine Spalte der Palette in `fernform.js`, auch was leuchtet. Was auf dem Blech liegt, teilt `blech.js` an den Knicken
+  der Karosserie und hebt es gemeinsam ab; damit es in der Ferne nicht flimmert, rückt es der Vertex-Shader über das
+  Attribut `lage` ein paar Tiefenstufen zum Auge. Derselbe Shader dreht die Räder. Wer ein Teil ergänzt, setzt es dort
+  ein und nicht als eigenes Netz. `autobau-test`, `fernverkehr-test` und `nachtlicht-test` prüfen das.
 - Am Rand der Straßen wachsen Grasbüschel und Wiesenblumen (`src/world/gras.js`): kleine dicht an der Kante des Asphalts,
   Horste am Rand des gemähten Streifens, lockerer in der Wiese dahinter und um die Füße der Bäume. Sie stehen in Flecken,
   nicht als Teppich, und jeder Fleck blüht in einer Farbe. Ein Halm nimmt am Fuß die Farbe der Wiese unter ihm und wird
@@ -103,9 +111,14 @@ Spielerauto, dem Cockpit und kleinen Akzenten.
 | glas | Fenster, Schaufenster (deckend, mit Verlauf) | 0,2 bis 0,35 | 0 |
 | leuchtend | Lampen, Rücklichter, Displays (unbeleuchtet, kein Stilfilter) | – | – |
 
-Eigene Materialien behalten: der Tesla (Lack, Glas, Chrom), der Plüsch (`plush()` mit Sheen), das Cockpit
+Eigene Materialien behalten: der Tesla (`src/models/teslaStoff.js`), der Plüsch (`plush()` mit Sheen), das Cockpit
 (`src/cockpit/cockpit.js`). Die Körnung im Cockpit bleibt bei 0,35; halbiert war sie im Bild nicht zu sehen
 (P9, 13.12., vom Besitzer ohne Änderung geschlossen).
+
+Der Tesla (Umbau vom 23.12.2026) ist ein schwarzes Model 3 mit schwarzen statt verchromten Leisten, ohne Markenzeichen.
+Schwarz heißt: Der Lack zeigt, was ringsum steht (Himmel, eine Reihe aus Bäumen und Häusern, den Boden), nicht nur Himmel.
+Alles Unlackierte teilt sich ein Netz und ein Material (Farbe, Rauheit und Metall je Ecke), alle Leuchten ein zweites. Ein
+neues Teil kommt dort dazu, nicht als eigenes Netz.
 
 ## 4 Licht, Schatten, Nebel
 
@@ -161,8 +174,9 @@ Eigene Materialien behalten: der Tesla (Lack, Glas, Chrom), der Plüsch (`plush(
 - Ein Detailgrad je Entfernung, mit denselben Farben und derselben Silhouette:
   - Pflanzen: Mittelform ab 120 m, Fernform ab 300 m (E2; `FORMEN` in `src/world/rowcull.js`, im Rückspiegel und im
     Seitenfenster früher).
-  - Verkehr: Fernform ab 200 m aus demselben Bauplan wie die Nahform (`FERN` in `src/models/vehicles.js`); Polizei,
-    Begleitfahrzeug und Schwertransport bleiben nah.
+  - Verkehr: mittlere Form ab 40 m, Fernform ab 200 m, beide aus demselben Bauplan wie die Nahform (`MITTE` und `FERN` in
+    `src/models/vehicles.js`; zoomt die Kamera, entsprechend weiter weg); Polizei, Begleitfahrzeug und Schwertransport haben
+    keine Fernform. Geparkte Autos nehmen die mittlere Form mit feinerem Gesicht, ab 260 m die Fernform.
   - Häuser: Fernform ab 260 m; Hinterhäuser der 2. und 3. Reihe in eigener schlichter Form (B9b).
   - Menschen: ein Grundkörper im Maß 1 : 4,5 (B11) mit Gelenken, Gesicht, Händen und eigener Kleidung (23.12.2026,
     `src/world/kit/figur.js`), rund bis 11 m, voll bis 34 m, sparsam bis 60 m, einfach dahinter (`NETZE` in
@@ -172,6 +186,9 @@ Eigene Materialien behalten: der Tesla (Lack, Glas, Chrom), der Plüsch (`plush(
   unterwegs. Niemand kommt dem Wagen in die Quere, und niemand verstellt einen Brunnen.
 - Spielzeugmaßstab: Proportionen von Häusern, Autos und Figuren bleiben spielzeughaft; geändert wurden Kanten,
   Gliederung und Schattierung.
+- Der Tesla ist davon ausgenommen, er hat die Maße des Vorbilds. Seine ganze Haut ist eine Form (`form` in
+  `src/models/teslaForm.js`); Bleche, Scheiben, Leuchten und Fugen sind Ausschnitte daraus. Was an den Lack stößt, nimmt
+  genau dessen Ecken, sonst blitzen in der Bewegung helle Punkte durch die Kante (`tesla-test`).
 - Prototypen kommen hinter einen Schalter unter `?debug`, werden auf dem Laptop gemessen und im Ausroll-Pull-Request
   samt Schalter und altem Weg restlos entfernt (E3).
 

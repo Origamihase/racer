@@ -1013,6 +1013,9 @@ const LISTEN = { p: 3, n: 3, c: 3, f: 1, uv: 2, fl: 4, kd: 1 };
 const VORRAT = {};
 const VORRAT_ECKEN = 24000;
 
+// Ecken eines Achtflachs, zugleich ihre Normalen (Part.kugel)
+const ACHTFLACH = [1, 0, 0, -1, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 1, 0, 0, -1];
+
 /** Ein Eimer: sammelt Dreiecke (Ort, Normale, Farbe, bei G auch Atlas-Koordinaten, bei W die Angaben zur Bewegung). */
 class Part {
   constructor(bau, withUv, withFlow = false, gefiltert = false, matt = false) {
@@ -1715,13 +1718,16 @@ class Part {
     const P = [];
     const N = [];
     const UV = [];
+    const FL = [];
     const idx = [];
+    const tempo = o.speed ?? Math.max(0.6, Math.hypot(v0[0], v0[1], v0[2]) * 0.5);
     let len = 0;
     let px = p0[0];
     let py = p0[1];
     let pz = p0[2];
     for (let i = 0; i <= n; i++) {
-      const t = (T * i) / n;
+      // (bis zum Scheitel in gleichen Stücken des Wegs: Nach der Zeit lägen oben alle Ringe auf den letzten Zentimetern)
+      const t = o.apex ? T * (1 - Math.sqrt(1 - i / n)) : (T * i) / n;
       const cx = p0[0] + v0[0] * t;
       const cy = p0[1] + v0[1] * t - 0.5 * g * t * t;
       const cz = p0[2] + v0[2] * t;
@@ -1751,13 +1757,15 @@ class Part {
         P.push(cx + nx * rr, cy + ny * rr, cz + nz * rr);
         N.push(nx, ny, nz);
         UV.push(j / seg, len);
+        FL.push(tempo, r * (o.pulse ?? 0.28), o.ph ?? 0, o.apex ? len : -len);
         if (i < n && j < seg) {
           const q = i * (seg + 1) + j;
           idx.push(q, q + seg + 1, q + seg + 2, q, q + seg + 2, q + 1);
         }
       }
     }
-    this._tris(P, N, idx, col, { flat: true, kind: 1, k: o.k, flow: [o.speed ?? Math.max(0.6, Math.hypot(v0[0], v0[1], v0[2]) * 0.5), r * (o.pulse ?? 0.28), o.ph ?? 0, 0] }, null, UV);
+    for (let i = 3; i < FL.length; i += 4) FL[i] /= len; // Anteil des Wegs
+    this._tris(P, N, idx, col, { flat: true, kind: 1, k: o.k }, null, UV, FL);
     // für die Wertung von BrunnenTV (game/wertung.js): wie hoch das Wasser dieses Strahls über dem Boden steht (höchster
     // Punkt seiner Bahn, in den Maßen des fertigen Bausteins) – done() trägt Zahl und Höhe der Strahlen in die info
     const ta = Math.min(T, Math.max(0, v0[1] / g));
@@ -1766,35 +1774,38 @@ class Part {
     const ay = p0[1] + v0[1] * ta - 0.5 * g * ta * ta;
     const az = p0[2] + v0[2] * ta;
     this.bau.jets.push(e[1] * ax + e[5] * ay + e[9] * az + e[13]);
+    // Gischt, wo er auftrifft (Bau.done; von Weitem wäre sie kleiner als ein Bildpunkt)
+    if (!o.apex && this.bau.lod === 0) this.bau.gischt.push({ p: new THREE.Vector3(px, py, pz).applyMatrix4(this.bau.m), r: r1 * this.bau.m.getMaxScaleOnAxis(), col, o });
     return [px, py, pz, T];
+  }
+
+  /** Tropfen oder Gischt: ein Achtflach um (x, y, z), s breit und h hoch, gezeichnet als Kugel (brunnenwasser.js); u für uv.x */
+  kugel(x, y, z, s, h, col, o, u) {
+    const P = [];
+    for (let i = 0; i < 18; i += 3) P.push(x + ACHTFLACH[i] * s, y + ACHTFLACH[i + 1] * h, z + ACHTFLACH[i + 2] * s);
+    const oben = [0, 2, 4, 4, 2, 1, 1, 2, 5, 5, 2, 0];
+    // (von der Gischt nur die obere Hälfte: Die untere läge im Wasser)
+    return this._tris(P, ACHTFLACH, o.kind === 4 ? oben : [...oben, 4, 3, 0, 1, 3, 4, 5, 3, 1, 0, 3, 5], col, o, null, [u, 0, u, 0, u, 1, u, -1, u, 0, u, 0]);
   }
 
   /**
    * n Tropfen ab p0: Anfangsgeschwindigkeit v0, gestreut um o.spread (m/s), fliegen bis zur Höhe yEnd und beginnen
-   * dann von vorn. o.size = Radius eines Tropfens, rnd = Zufallsquelle.
+   * dann von vorn. o.size = Radius eines Tropfens, o.duese = [Höhe, Radius] der Düse unter ihnen, rnd = Zufallsquelle.
    */
   drops(p0, v0, yEnd, n, col, rnd, o = {}) {
     if (this.bau.lod > 0) return this;
     const g = 9.81;
     const sp = o.spread ?? 0.3;
     const size = o.size ?? 0.035;
-    const V = [[1, 0, 0], [-1, 0, 0], [0, 1.5, 0], [0, -1.5, 0], [0, 0, 1], [0, 0, -1]];
-    const idx = [0, 2, 4, 4, 2, 1, 1, 2, 5, 5, 2, 0, 4, 3, 0, 1, 3, 4, 5, 3, 1, 0, 3, 5];
     for (let k = 0; k < n; k++) {
       const vx = v0[0] + (rnd() - 0.5) * 2 * sp;
       const vy = v0[1] * (1 - rnd() * (o.spreadY ?? 0.18));
       const vz = v0[2] + (rnd() - 0.5) * 2 * sp;
-      const T = (vy + Math.sqrt(Math.max(0, vy * vy + 2 * g * (p0[1] - yEnd)))) / g;
-      const s = size * (0.7 + rnd() * 0.6);
-      const P = [];
-      const N = [];
-      const UV = [];
-      for (const v of V) {
-        P.push(p0[0] + v[0] * s, p0[1] + v[1] * s, p0[2] + v[2] * s);
-        N.push(v[0], v[1] / 1.5, v[2]);
-        UV.push(T, 0);
-      }
-      this._tris(P, N, idx, col, { flat: true, kind: 2, flow: [vx, vy, vz, rnd()] }, null, UV);
+      const dauer = (y) => (vy + Math.sqrt(Math.max(0, vy * vy + 2 * g * (p0[1] - y)))) / g;
+      // (was so nah herabfällt, dass dort die Düse steht, endet schon auf ihr: Sonst blitzen die Tropfen durch den Stein)
+      const T = dauer(o.duese && Math.hypot(vx, vz) * dauer(o.duese[0]) < o.duese[1] ? o.duese[0] : yEnd);
+      const s = size * 1.2 * (0.7 + rnd() * 0.6); // (gezeichnet wird die Kugel im Achtflach, brunnenwasser.js ckTropfen)
+      this.kugel(p0[0], p0[1], p0[2], s, s * 1.5, col, { flat: true, kind: 2, flow: [vx, vy, vz, rnd()] }, T);
     }
     return this;
   }
@@ -1878,6 +1889,7 @@ export class Bau {
     this.recol = null;
     this.zu = zu;
     this.jets = [];
+    this.gischt = [];
     this.T = new Part(this, false, false, false, true);
     this.F = new Part(this, false, false, true, true);
     this.G = new Part(this, true, false, true);
@@ -2310,6 +2322,8 @@ export class Bau {
 
   /** Geometrien und Maße des fertigen Bausteins; danach ist der Bau zu Ende (Part.gib). */
   done(info) {
+    // Gischt (Part.jet), als Letztes vom Wasser: Ihr weicher Rand schreibt in die Tiefe, danach fehlten dort die Ringe
+    for (const { p, r, col, o } of this.gischt) this.W.kugel(p.x, p.y, p.z, r * 4, r * 3, col, { flat: true, kind: 4, k: o.k, flow: [0, 0, 0, o.ph ?? 0] }, 0);
     const tint = this.T.geometry();
     const fixed = this.F.geometry();
     const gloss = this.G.geometry();

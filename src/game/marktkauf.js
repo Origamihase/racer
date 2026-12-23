@@ -4,17 +4,16 @@
 // was es an den Hütten gibt, in data-funde.js (EINKAEUFE), was dabei gesprochen wird, in data-weihnachtsmarkt.js
 // (MARKT_SZENE). Hier läuft, was geschieht:
 //
-// 1. Das Sprachstudio und der Rand sagen vorher, dass rechts ein Markt mit einer freien Parklücke kommt – nur, wenn das Geld
-//    reicht (im Minus kauft Mini Adam nichts, Regel des Besitzers vom 25.11.), und im Ort des Navi-Ziels erst nach der Folge
-//    BrunnenTV.
-// 2. Steht der Wagen still in der Bucht, steigt Mini Adam aus, stellt seine Kiste vor die erste Hütte und redet mit den
-//    Leuten am Stand. Einparken muss der Spieler selbst, der Wagen bremst nie von allein.
+// 1. Das Sprachstudio kündigt den Markt und die freie Lücke an, wenn das Geld reicht (im Minus kauft
+//    Mini Adam nichts, Regel des Besitzers vom 25.11.), und im Ort des Navi-Ziels erst nach der Folge BrunnenTV.
+// 2. Erst neben der freien Lücke anhalten und die Aktionstaste drücken. Der Wagen parkt wie an
+//    der Ladesäule rückwärts ein, dann steigt Mini Adam an der ersten Hütte aus.
 // 3. Er bezahlt aus der Kasse des Streams (gags.js kaufe: Abrechnung, Stimmung, Hinweis am Rand), hält das Mitbringsel in
 //    die Kamera und steigt wieder ein. Neun bis sechzehn Sekunden, je Durchfahrt einmal.
 //
 // Bis dahin kaufte er still ein, wenn der Wagen neben dem Markt stehen blieb. Diese Käufe sind jetzt die Szene.
 //
-// Eigener Zufall: Wer nie in der Bucht hält, hat denselben Stream wie ohne sie. Reine Logik ohne Grafik (läuft unter Node,
+// Eigener Zufall: Wer nie die Aktionstaste drückt, hat denselben Stream wie ohne sie. Reine Logik ohne Grafik (läuft unter Node,
 // tools/marktkauf-test.mjs), die Szene dazu baut scenes/marktkauf.js.
 import { places } from '../map/graph.js';
 import { fillTemplate, viewerNameAt, shopLocked, VOICES } from '../data.js';
@@ -23,7 +22,9 @@ import { clamp, kontoStand } from '../util.js';
 import { folge } from '../zufall.js';
 import { estimateSpeech } from '../speech.js';
 import { buchtOf } from '../world/xxl/plan.js';
-import { BUCHT } from '../world/xxl/marktbucht.js';
+import { parkfahrt } from '../world/xxl/parkfahrt.js';
+import { hinweisTaste } from '../ui/controls.js';
+import { DOCK, STOP } from '../world/xxl/charge.js';
 import { MITLEID, MARKT } from './gags.js';
 import { KG_TEXT } from './kaugummi.js';
 import { ANSAGE } from './studio.js';
@@ -37,12 +38,11 @@ import { ANSAGE } from './studio.js';
 export const KAUF = { aus: 1.3, schnitt: 0.42, pause: 0.3, stumm: 4, laenger: 2.5, gabe: 1.9, zahlt: 0.95, zeigen: 0.9, ein: 1.1 };
 
 /**
- * In der Bucht: Der Wagen steht stand Sekunden unter kmh, mindestens rand Meter hinter ihrem Anfang und vor ihrem Ende und
- * mit der Mitte hinter x (dort streift ihn in der Spur daneben niemand mehr). vor: So viele Meter vorher sagt es der Rand,
- * nah: näher nur noch, wenn der Wagen langsam (langsam, m/s) ist; neben: Steht er so viele Sekunden in der Spur neben dem
- * Markt, sagt der Rand frühestens remind Sekunden nach dem ersten Hinweis noch einmal, wo die Bucht ist.
+ * Nur im Stand neben der Lücke auf der eigenen Spur. Der Wagen muss mit dem Heck noch auf
+ * der Fahrbahn stehen können, wenn er vor dem Rückwärtsfahren gerade zieht (parkfahrt.js).
+ * Auch der linke Außenspiegel bleibt auf dieser Seite der Mittellinie.
  */
-export const PARK = { stand: 0.5, kmh: 1, rand: 4, x: BUCHT.x - 0.75, vor: 150, nah: 25, langsam: 4, neben: 2, remind: 12 };
+export const PARK = { kmh: 0.36, links: 8.45, rechts: 9.9, vor: 150, nah: 25, langsam: 4, remind: 12 };
 
 /**
  * Die Ansage des Sprachstudios, je Durchfahrt eine: Sie kommt sek Sekunden vor der Bucht, mindestens ab und höchstens bis
@@ -52,8 +52,8 @@ export const PARK = { stand: 0.5, kmh: 1, rand: 4, x: BUCHT.x - 0.75, vor: 150, 
 export const STIMME = { sek: 16, ab: 200, bis: 400, reicht: 6, warten: 10 };
 
 export const KAUF_TEXT = {
-  vorn: '🅿️ Weihnachtsmarkt in {m} m rechts · in der Parklücke anhalten',
-  hier: '🅿️ Weihnachtsmarkt: rechts in der Parklücke anhalten',
+  vorn: '🅿️ Weihnachtsmarkt in {m} m rechts · neben der Lücke anhalten',
+  hier: '🅿️ Weihnachtsmarkt · neben der freien Lücke anhalten',
   minus: '🎄 Kein Kleingeld: Im Minus gibt es keinen Mitleidskauf',
   kleingeld: '🎄 Kein Kleingeld für einen Mitleidskauf',
 };
@@ -64,6 +64,10 @@ const NAME = { adam: 'Mini Adam', stand: 'Am Stand' };
 /** Steht das Zitat einer Chatzeile schon unter den gesprochenen Sätzen (saetze)? Dann käme es zweimal. */
 const nur = (t) => t.toLowerCase().replace(/[^a-zäöüß0-9 ]/g, '').replace(/ +/g, ' ').trim();
 export const doppelt = (zeile, saetze) => [...zeile.matchAll(/„([^“]+)“/g)].some(([, z]) => saetze.some((s) => nur(s).includes(nur(z)) || nur(z).includes(nur(s))));
+
+// Bei 20 Bildern/s sind z. B. sechs Schritte genau die Pause von 0,3 s. Nach dem Rangieren
+// ergab die Differenz der Spielzeiten bisweilen 0,299999999999997 s und kostete je Satz ein Bild.
+const vorbei = (dauer, soll) => dauer + 1e-9 >= soll;
 
 export class Marktkauf {
   /** g: das Spiel (Game). */
@@ -78,13 +82,13 @@ export class Marktkauf {
     this.run = null;
     this.done = new WeakSet(); // Ortsdurchfahrten, in denen er schon eingekauft hat
     this.tipped = new WeakSet(); // … deren Markt der Rand schon angesagt hat
-    this.nochmal = new WeakSet(); // … an deren Bucht er ein zweites Mal erinnert hat (öfter nicht: Wer nicht will, will nicht)
     this.arm = new WeakSet(); // … in deren Bucht das Geld nicht reichte (einmal gesagt)
     this.gesprochen = new WeakSet(); // … deren Markt das Studio schon angesagt hat
+    this.ansageText = null;
     this.wartet = false; // Gerade wartet eine Ansage, bis die anderen ausgeredet haben
     this.zuletzt = new Map(); // wann jeder Satz des Studios zuletzt dran war
-    this.still = 0; // so lange steht der Wagen schon in der Bucht
-    this.nebenan = 0; // … in der Spur neben dem Markt
+    this.bereit = false;
+    this.nebenLuecke = false;
     this.hintT = -99;
     this.n = Math.floor(this.rnd() * 1000) + 200;
   }
@@ -101,15 +105,21 @@ export class Marktkauf {
     return b && this.g.world.town?.(sec)?.plan.markt?.huetten.length ? b : null;
   }
 
-  /** Die Bucht, in der der Wagen gerade steht ({ sec, b }), oder null. */
+  /** Nur die aktuelle Durchfahrt und am Ziel erst nach BrunnenTV. */
   offer() {
     const g = this.g;
-    if (!this.free() || Math.abs(g.player.kmh) >= PARK.kmh) return null;
+    const p = g.player;
+    if (!this.free() || Math.abs(p.kmh) >= PARK.kmh || p.x < PARK.links || p.x > PARK.rechts) return null;
     const trip = g.world.trip();
     const sec = trip?.section;
-    if (!sec || this.done.has(sec)) return null;
+    if (!sec || this.done.has(sec) || (!sec.start && !sec.spotDone && sec.place === trip.target)) return null;
     const b = this.bucht(sec);
-    return b && trip.s >= b.s0 + PARK.rand && trip.s <= b.s1 - PARK.rand && g.player.x >= PARK.x ? { sec, b } : null;
+    return b && p.s >= b.s0 && p.s <= b.s1 ? { sec, b } : null;
+  }
+
+  press() {
+    const o = this.offer();
+    return o && this.start(o);
   }
 
   /**
@@ -123,8 +133,8 @@ export class Marktkauf {
       if (sec.s0 > trip.s + vor) break;
       if (this.done.has(sec) || (!sec.start && !sec.spotDone && sec.place === trip.target)) continue;
       const b = this.bucht(sec);
-      const d = b ? b.s0 + PARK.rand - trip.s : NaN;
-      if (d <= vor && trip.s <= b.s1 - PARK.rand) return { sec, b, d };
+      const d = b ? b.s0 - trip.s : NaN;
+      if (d <= vor && trip.s <= b.s1) return { sec, b, d };
     }
     return null;
   }
@@ -135,29 +145,40 @@ export class Marktkauf {
     return gags.angebot(MARKT, sec.place).filter((e) => gags.kannZahlen(gags.preisHoechstens(MARKT, e)));
   }
 
-  /** Hinweise am Rand: einmal vorweg, und noch einmal, wo die Bucht ist, wenn der Wagen daneben in der Spur steht. */
-  hinweis(dt) {
+  /** Der Hinweis zur Taste gilt nur im Stand. Beim Weiterfahren verschwindet er wieder. */
+  hinweis() {
     const g = this.g;
-    const o = this.free() ? this.ahead() : null;
-    const steht = Math.abs(g.player.kmh) < PARK.kmh;
-    this.nebenan = o && steht && o.d < PARK.nah && g.player.x < PARK.x ? this.nebenan + dt : 0;
-    if (!o || !this.angebot(o.sec).length) return;
-    if (!this.tipped.has(o.sec) && (o.d >= PARK.nah || Math.abs(g.player.speed) < PARK.langsam)) {
-      this.tipped.add(o.sec);
+    const hier = this.offer();
+    const o = hier || (this.free() ? this.ahead() : null);
+    const genug = o && this.angebot(o.sec).length > 0;
+    const bereit = !!hier && !!genug;
+    // Beim letzten Stück Bremsweg darf ein zu früher Druck keinen Ladestopp bestellen.
+    const neben = !!genug && (bereit || (o.d <= 0 && g.player.s <= o.b.s1));
+    if (neben && !this.nebenLuecke) g.ui.dropKey('ladestopp');
+    this.nebenLuecke = neben;
+    if (bereit && (!this.bereit || g.t - this.hintT >= PARK.remind)) {
       this.hintT = g.t;
+      this.tipped.add(o.sec);
+      const taste = g.touchUI ? '„Einparken“ antippen' : hinweisTaste('einparken', g.device);
+      g.ui.toast('🅿️ Weihnachtsmarkt · ' + taste, 'info', 'marktkauf');
+    } else if (!bereit && this.bereit) g.ui.dropKey('marktkauf');
+    this.bereit = bereit;
+    if (hier || !genug || this.tipped.has(o.sec)) return;
+    if (o.d >= PARK.nah || Math.abs(g.player.speed) < PARK.langsam) {
+      this.tipped.add(o.sec);
       const m = Math.round(o.d / 10) * 10;
       g.ui.toast(m >= 20 ? fillTemplate(KAUF_TEXT.vorn, { m }) : KAUF_TEXT.hier, 'info', 'marktkauf');
-    } else if (this.nebenan >= PARK.neben && !this.nochmal.has(o.sec) && g.t - this.hintT >= PARK.remind) {
-      this.nochmal.add(o.sec);
-      g.ui.toast(KAUF_TEXT.hier, 'info', 'marktkauf');
     }
   }
 
   /** Die Ortsdurchfahrt, deren Markt das Studio jetzt ansagen kann (STIMME), sonst null. */
   anlass() {
+    // Wer gleich beim Aufleuchten der Taste drückt, soll nicht den Anfang eines
+    // verspäteten Satzes hören. Vorn auf der Strecke gilt weiter der volle Vorlauf.
+    if (this.bereit && this.g.t - this.hintT < 0.3) return null;
     const { player } = this.g;
     const v = Math.abs(player.speed);
-    const o = this.free() && player.x < PARK.x ? this.ahead(clamp(v * STIMME.sek, STIMME.ab, STIMME.bis)) : null;
+    const o = this.free() && player.x <= PARK.rechts ? this.ahead(clamp(v * STIMME.sek, STIMME.ab, STIMME.bis)) : null;
     if (!o || this.gesprochen.has(o.sec) || !this.angebot(o.sec).length) return null;
     return o.d >= v * STIMME.reicht || v * 3.6 < PARK.kmh ? o.sec : null;
   }
@@ -180,11 +201,12 @@ export class Marktkauf {
       this.gesprochen.add(sec);
       this.zuletzt.set(text, g.t);
     };
+    this.ansageText = text;
     this.wartet = true;
     if (!g.studio.hinweis(text, { stale: STIMME.warten, gilt: () => this.anlass() === sec, los, weg })) weg();
   }
 
-  /** Der Wagen steht in der Bucht: aussteigen und etwas aussuchen. */
+  /** Ein Druck beginnt die Szene. Der Kauf selbst wird erst am Tresen gebucht. */
   start({ sec, b }) {
     const g = this.g;
     const dinge = this.angebot(sec);
@@ -197,18 +219,24 @@ export class Marktkauf {
     this.done.add(sec);
     const what = g.gags.fund.laden[MARKT]((e) => dinge.includes(e));
     const szene = MARKT_SZENE[what.t];
-    this.run = { sec, b, what, szene, place: places[sec.place], huette: g.world.town(sec).plan.markt.huetten[0], t0: g.t, phase: 'aus', phaseT: g.t, i: 0, satz: null, geparkt: false, bezahlt: 0 };
+    this.run = { sec, b, what, szene, place: places[sec.place], huette: g.world.town(sec).plan.markt.huetten[0], t0: g.t, phase: 'einparken', fahrt: parkfahrt(b, g.player.s, g.player.x), pose: {}, phaseT: g.t, i: 0, satz: null, geparkt: false, bezahlt: 0 };
+    this.bereit = this.nebenLuecke = false;
+    this.tipped.add(sec);
+    const p = g.player;
+    p.ctrl?.reset();
+    p.cruiseSet = null;
+    p.u1 = p.u = p.vs = p.vi = p.vc = p.vx = p.speed = p.revHold = p.recoil = 0;
+    p.gasHold = p.brakeHold = p.throttle = p.pedalGas = p.pedalBrake = 0;
     g.ui.dropKey('marktkauf');
     g.ui.dropKey('brunnenHier');
+    g.ui.dropKey('ladestopp');
     g.world.hold(sec);
     // (ab jetzt beginnt in der Sprachausgabe nur, was zur Szene gehört: Game.szeneTon)
     g.szeneTon?.();
+    // Bei spätem Sprechbeginn kann der Satz über die freie Lücke noch laufen.
+    // Nur diesen Satz samt Untertitel zurücknehmen, alle anderen reden aus.
+    if (this.ansageText) g.speech?.withdraw?.(this.ansageText);
     g.onMood?.('happy', 0.4);
-    // einmal je Stream fällt dem Chat der Karton auf, am Kaugummiautomaten oder hier
-    if (g.kaugummi && !g.kaugummi.kartonSaid) {
-      g.kaugummi.kartonSaid = true;
-      g.later(2.2, () => this.say(this.pick(KG_TEXT.karton)));
-    }
     return this.run;
   }
 
@@ -241,7 +269,7 @@ export class Marktkauf {
     const g = this.g;
     const S = this.run.satz;
     if (S.von === null) {
-      if (g.t - S.at >= KAUF.stumm) {
+      if (vorbei(g.t - S.at, KAUF.stumm)) {
         S.los(estimateSpeech(S.text, VOICES[S.wer].rate));
         g.speech?.withdraw?.(S.text);
       }
@@ -251,38 +279,61 @@ export class Marktkauf {
     return rest <= -KAUF.laenger || (rest <= 0 && !g.speech?.pending?.(S.text));
   }
 
-  update(dt) {
+  /** Wie an der Säule folgen Tacho, Räder, Rückfahrlicht und Kamera dem Wagen der Szene. */
+  rangieren(R, t) {
+    const g = this.g;
+    const p = g.player;
+    const rein = R.phase === 'einparken';
+    const f = R.fahrt;
+    const q = rein ? f.rein(t, R.pose) : f.raus(t, R.pose);
+    const gear = rein && t >= f.vor && t < f.ein ? 'R' : 'D';
+    if (p.gear !== gear) g.audio.gear?.(gear);
+    p.gear = gear;
+    p.s = q.u;
+    p.x = q.x;
+    p.speed = Math.abs(q.v);
+    p.yaw = p.yaw1 = q.yaw;
+    p.wheel = q.steer / 0.35;
+    p.braking = (rein && t > f.vor - 0.5 && t < f.vor + STOP.shift) || t > (rein ? f.ein : f.aus) - DOCK.down ? 1 : 0;
+    if (rein && t >= f.ein) {
+      R.geparkt = true;
+      this.phase('aus');
+      // Einmal je Stream fällt dem Chat der Karton auf, am Kaugummiautomaten oder hier.
+      if (g.kaugummi && !g.kaugummi.kartonSaid) {
+        g.kaugummi.kartonSaid = true;
+        g.later(2.2, () => this.say(this.pick(KG_TEXT.karton)));
+      }
+    } else if (!rein && t >= f.aus) this.finish();
+  }
+
+  update() {
     const g = this.g;
     const R = this.run;
     if (!R) {
-      this.hinweis(dt);
+      this.hinweis();
       this.ansage();
-      const o = this.offer();
-      this.still = o ? this.still + dt : 0;
-      if (this.still >= PARK.stand) this.start(o);
       return;
     }
     const t = g.t - R.phaseT;
-    // im Dunkeln rückt der Wagen gerade in die Mitte der Bucht
-    if (!R.geparkt && t >= KAUF.schnitt) {
-      R.geparkt = true;
-      g.player.x = BUCHT.x;
-    }
-    if (R.phase === 'aus') {
-      if (t >= KAUF.aus) this.phase('rede');
+    if (R.phase === 'einparken' || R.phase === 'ausparken') this.rangieren(R, t);
+    else if (R.phase === 'aus') {
+      if (vorbei(t, KAUF.aus)) this.phase('rede');
     } else if (R.phase === 'rede') {
       if (!this.gesagt()) R.stille = g.t;
-      else if (g.t - R.stille >= KAUF.pause) {
+      else if (vorbei(g.t - R.stille, KAUF.pause)) {
         if (++R.i < R.szene.rede.length) this.sag(...R.szene.rede[R.i]);
         else this.phase('gabe');
       }
     } else if (R.phase === 'gabe') {
-      if (!R.bezahlt && t >= KAUF.zahlt) this.zahlen();
-      else if (t >= KAUF.gabe) this.phase('zeigen');
+      if (!R.bezahlt && vorbei(t, KAUF.zahlt)) this.zahlen();
+      else if (vorbei(t, KAUF.gabe)) this.phase('zeigen');
     } else if (R.phase === 'zeigen') {
       if (!this.gesagt()) R.stille = g.t;
-      else if (g.t - R.stille >= KAUF.zeigen) this.phase('ein');
-    } else if (t >= KAUF.ein) this.finish();
+      else if (vorbei(g.t - R.stille, KAUF.zeigen)) this.phase('ein');
+    } else if (vorbei(t, KAUF.ein)) {
+      R.geparkt = false;
+      this.phase('ausparken');
+    }
   }
 
   /** Das Geld ist auf dem Tresen: buchen, und der Chat sagt etwas zu genau diesem Kauf, dann vielleicht etwas zum Markt. */
@@ -305,7 +356,6 @@ export class Marktkauf {
   finish() {
     const g = this.g;
     this.run = null;
-    this.still = 0;
     g.world.release();
     g.szeneTon?.();
     // was OMI in der Szene sagen wollte, sagt sie jetzt
@@ -314,6 +364,13 @@ export class Marktkauf {
 
   /** Der Stream endet mitten im Einkauf: Bezahlt ist, was bezahlt ist. */
   cutShort() {
+    if (this.run) {
+      // Vor dem Abspann steht er wieder in der Fahrspur, ohne Sprung über den Bordstein.
+      const p = this.g.player;
+      p.x = 9;
+      p.speed = p.yaw = p.yaw1 = p.wheel = 0;
+      p.gear = 'D';
+    }
     this.run = null;
   }
 

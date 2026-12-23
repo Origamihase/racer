@@ -674,11 +674,11 @@ export function buildCabin(S, W) {
 
 // --- Motorhaube -------------------------------------------------------------------------------------
 // Durch den unteren Teil der Frontscheibe sieht man die schwarze Motorhaube bis zu ihrer Kuppe (vom Fahrerauge
-// gut 12° unter der Waagerechten), dahinter beginnt die Straße. Form genau wie beim Außenmodell (teslaShape.js: dieselbe
-// Seitenlinie, Breite und Mulde zwischen den Kotflügeln). Sie beginnt unter dem Scheibenfuß und liegt weiter weg als die
-// Wischer samt ihrer Leiste auf dem Glas.
+// gut 12° unter der Waagerechten), dahinter beginnt die Straße. Ihre Form steht in teslaShape.js (Seitenlinie, Breite und
+// Mulde zwischen den Kotflügeln). Sie beginnt unter dem Scheibenfuß und liegt weiter weg als die Wischer samt ihrer
+// Leiste auf dem Glas.
 // Unterkante 0,25 statt des echten Unterbodens (man sieht nur die Oberseite); der Rest ist dieselbe Loft-Beschreibung
-const HOOD = { ...BODY, b: () => 0.25, bx: null };
+const HOOD = { ...BODY, b: () => 0.25 };
 const _hp = new THREE.Vector3();
 
 function hoodPoint(z, phi) {

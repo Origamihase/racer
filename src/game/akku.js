@@ -48,7 +48,7 @@ const NOWHERE = { m: Infinity, realM: 0 };
  */
 export const AKKU_HOST = [
   'player', 'world', 't', 'running', 'over', 'tv', 'halt', 'offAutobahn', 'up', 'touchUI', 'device', 'ui', 'audio', 'eco', 'stats',
-  'say', 'sayHeld', 'szeneTon', 'chat', 'burst', 'thrill', 'routeMark', 'onCharge', 'payCharge', 'memes', 'automat', 'navi', 'auction',
+  'say', 'sayHeld', 'szeneTon', 'chat', 'burst', 'thrill', 'routeMark', 'onCharge', 'payCharge', 'memes', 'automat', 'kaugummi', 'markt', 'wayHint', 'navi', 'auction',
 ];
 
 export class Akku {
@@ -91,7 +91,7 @@ export class Akku {
 
   /**
    * Laden ohne Plan: steht (oder kriecht) der Wagen neben einer Ladesäule oder Bucht, bietet es der Rand oben an –
-   * Taste L, auf dem Handy der Knopf „Jetzt laden“ (Besitzer, 21.11.2026: „Es sollte ein manuelles Triggern des Ladens
+   * Aktionstaste, auf dem Handy der Knopf „Jetzt laden“ (Besitzer, 21.11.2026: „Es sollte ein manuelles Triggern des Ladens
    * (wie bei BrunnenTV mit B) möglich sein.“), wie bei BrunnenTV alle WAY.remind Sekunden wieder.
    */
   offerHint() {
@@ -99,6 +99,7 @@ export class Akku {
     const here = !!this.chargeOffer();
     if (here && (!this.hint || g.t - this.hintT >= WAY.remind)) {
       this.hintT = g.t;
+      g.ui.dropKey('ladestopp');
       g.ui.toast(g.touchUI ? '🔌 Ladesäule: Knopf „Jetzt laden“' : '🔌 Ladesäule: Jetzt laden mit ' + hinweisTaste('ladestopp', g.device), 'info', 'ladenHier');
     } else if (!here && this.hint) g.ui.dropKey('ladenHier');
     this.hint = here;
@@ -268,7 +269,7 @@ export class Akku {
     this.g.say(text, 'worried', {
       wortlaut,
       onStart: () => {
-        if (offer) this.g.ui.toast('🔌 Ladestopp einplanen: ' + (this.g.touchUI ? 'Knopf unten' : hinweisTaste('ladestopp', this.g.device)), 'info', 'ladestopp');
+        if (offer && !this.hint && !this.g.wayHint && !this.g.kaugummi?.hint && !this.g.markt?.nebenLuecke) this.g.ui.toast('🔌 Ladestopp einplanen: ' + (this.g.touchUI ? 'Knopf unten' : hinweisTaste('ladestopp', this.g.device)), 'info', 'ladestopp');
         if (!chatted) this.g.chat(chat);
         chatted = true;
       },

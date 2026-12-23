@@ -14,7 +14,7 @@
 //   node tools/automatenrede-test.mjs
 //   node tools/automatenrede-test.mjs --zeig [Ort] [hupt] [k] [Saat] [Tempo] [tv]   (nur ansehen: die Sätze jeder Wette mit Zeiten)
 import { readFileSync } from 'node:fs';
-import { makeStream, mulberry32 } from './stream-sim.mjs';
+import { makeStream, mulberry32, DRIVERS } from './stream-sim.mjs';
 import { mitStimme } from './lib/stimme.mjs';
 import { installDom } from './lib/fakedom.mjs';
 import { Trip } from '../src/game/trip.js';
@@ -73,7 +73,7 @@ function stream({ seed = 3, tv = false, device, touch = false, tempo = 1, stumm 
   AUTOMATEN_TV.chance = tv ? 1 : 0;
   try {
     return mitStimme(({ spricht, takt }) => {
-      const S = makeStream({ seed });
+      const S = makeStream({ seed, driver: { ...DRIVERS.mittel } });
       const g = S.game;
       const gesagt = spricht(g);
       const rand = [];
@@ -95,6 +95,10 @@ function stream({ seed = 3, tv = false, device, touch = false, tempo = 1, stumm 
         const { sec, a } = ORTE[ort];
         const kg = g.kaugummi;
         for (let i = 0; i < 400 && (g.speech.busy || g.speech.queue.length || g.tv || g.charging || g.halt); i++) lauf(0.25);
+        // (der Wagen steht, wie im Spiel: Sonst kam er mitten in der Runde am nächsten Brunnen an, und „Willkommen bei
+        // BrunnenTV!“ brach sie ab. Rüttel-Probe mit der Verschiebung 17, 23.12.2026)
+        const { cruise } = S.driver;
+        S.driver.cruise = S.p.speed = 0;
         g.money = 100;
         kg.wettenFor = () => KG_WETTEN.filter((w) => w.nr === nr);
         const von = { gesagt: gesagt.length, rand: rand.length };
@@ -117,6 +121,7 @@ function stream({ seed = 3, tv = false, device, touch = false, tempo = 1, stumm 
           if (R.pulls > muenzen.length) muenzen.push(g.t - t0);
         }
         const ende = g.t - t0;
+        S.driver.cruise = cruise;
         lauf(8);
         const saetze = gesagt.slice(von.gesagt).map((s) => ({ ...s, von: s.von - t0, bis: s.bis === null ? Infinity : s.bis - t0 }));
         return { R, phase, muenzen, ende, saetze, rand: rand.slice(von.rand).map((r) => ({ ...r, t: r.t - t0 })) };
@@ -138,8 +143,12 @@ function mit(o, k, w, f) {
     o[k] = alt;
   }
 }
-/** f(), und aus keiner Kammer kommt ein Scambetrug: Jede Runde dauert, bis sie nach Zahl oder Zeit entschieden ist. */
-const ohneScam = (f) => Object.values(KAMMER).reduce((g, k) => () => mit(k, 'scam', 0, g), f)();
+/**
+ * f(), und jede Ziehung bringt genau ein Stück. Kein Scambetrug: Jede Runde dauert, bis sie nach Zahl oder Zeit entschieden
+ * ist. Und nie zwei auf einmal: Dazu sagt das Studio einen Satz, und die Hilfe kam erst nach ihm, 4,7 statt 3,5 s nach der
+ * ersten Münze (Rüttel-Probe mit der Verschiebung 19, 23.12.2026).
+ */
+const jeEins = (f) => Object.values(KAMMER).reduce((g, k) => () => mit(k, 'scam', 0, g), () => mit(KG, 'doppelt', 0, f))();
 
 if (process.argv[2] === '--zeig') {
   const [ort = 'Borken (Hessen)', hupt = '', k = '', seed = '3', tempo = '1', tv = ''] = process.argv.slice(3);
@@ -255,7 +264,7 @@ stream({ seed: 6 }, ({ runde }) => {
   const touchText = (t) => /Knopf/.test(t);
   let alle = 0;
   for (const seed of [7, 8, 9]) {
-    ohneScam(() => stream({ seed }, ({ g, runde }) => {
+    jeEins(() => stream({ seed }, ({ g, runde }) => {
       const runden = [2, 5, 4, 1, 6, 3, 2].map((nr) => runde(nr));
       const gesagt = runden.flatMap((E, i) => E.saetze.filter((s) => s.szene).map((s) => ({ ...s, i })));
       const mal = (text) => gesagt.filter((s) => s.text === text);
@@ -287,7 +296,7 @@ stream({ seed: 6 }, ({ runde }) => {
   }
   ok(alle >= 3 * (ERKLAERT.length - 1), `Von je ${ERKLAERT.length} Erklärungen kamen in drei Streams mit sieben Runden nur ${alle} zu Wort`);
   // wer von selbst schnell K drückt, wird nicht ermahnt
-  ohneScam(() => stream({ seed: 4 }, ({ runde }) => {
+  jeEins(() => stream({ seed: 4 }, ({ runde }) => {
     const E = runde(5, { hupt: 5, k: 0.3 });
     ok(!E.saetze.some((s) => /so schnell du kannst/.test(s.text)), 'Geschicklichkeitsspiel: „so schnell du kannst“, obwohl K gedrückt wird');
     ok(E.saetze.some((s) => s.text === KG_REDE.los) && E.saetze.some((s) => s.text === KG_REDE.gefuehl), 'Geschicklichkeitsspiel mit Hupe: Mini Adam legt nicht los');
@@ -323,14 +332,15 @@ stream({ seed: 6 }, ({ runde }) => {
       const G = runde(2, { ort: 'Alsfeld' });
       pruefeRunde(G, `Saat ${seed}, Alsfeld, Wette 2`);
     });
-    stream({ seed }, ({ runde }) => {
+    // (kommt gleich zu Beginn ein Scambetrug, erklärt das Studio ihn, und für den Ort bleibt keine Zeit mehr: 62 und 64)
+    jeEins(() => stream({ seed }, ({ runde }) => {
       const T = [4, 3].flatMap((nr) => {
         const E = runde(nr, { ort: 'Gifhorn' });
         pruefeRunde(E, `Saat ${seed}, Gifhorn, Wette ${nr}`);
         return texte(E);
       });
       ok(T.includes('Ein Automat bei La Famila, wie im Februar 2022.'), `Saat ${seed}, Gifhorn: „La Famila“ fehlt (${T.join(' | ')})`);
-    });
+    }));
   }
 }
 
@@ -379,7 +389,8 @@ stream({ seed: 6 }, ({ runde }) => {
   }
   // spricht beim Beginn noch jemand, wartet die Runde hinter ihm; der erste Satz entfällt, wenn gleich die Wette dran ist
   stream({ seed: 5 }, ({ g, runde, lauf }) => {
-    while (g.speech.busy || g.speech.queue.length) lauf(0.25);
+    // (eine Sekunde ist es still, sonst stünde der Satz noch in der Pause nach dem letzten an, wenn die Runde beginnt: 62)
+    for (let still = 0; still < 1; still = g.speech.busy || g.speech.queue.length ? 0 : still + 0.25) lauf(0.25);
     const dazwischen = 'Treffen sich zwei Unterhosen. Fragt die eine: Warst du im Urlaub? Du bist so braun.';
     const kg = g.kaugummi;
     const start = kg.start.bind(kg);
@@ -418,7 +429,7 @@ stream({ seed: 6 }, ({ runde }) => {
   ok(woerter.length >= 4, `Tasten: nur ${woerter.join(', ')}`);
   for (const { wo, opt, layout, wort } of geraete) {
     setKeyLayout(layout);
-    ohneScam(() => stream({ seed: 3, ...opt }, ({ runde }) => {
+    jeEins(() => stream({ seed: 3, ...opt }, ({ runde }) => {
       const T = [5, 4].flatMap((nr) => satz(runde(nr), muster(woerter)));
       ok(T.length === 3, `${wo}: ${T.length} Sätze sagen, was zu drücken ist (${T.join(' | ')})`);
       ok(T.every((t) => woerter.every((w) => muster([w]).test(t) === (w === wort))), `${wo}: falsche Taste, erwartet ${wort}: ${T.join(' | ')}`);

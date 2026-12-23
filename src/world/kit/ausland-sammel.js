@@ -175,7 +175,7 @@ export function registerAuslandSammel(T) {
       for (const dx of [-10, 0, 10]) F.ball(s * 24 + dx, 1.3, -12, 1.2, C.hedge2, { ws: 8, hs: 5, sy: 1.1 });
     }
     pond(b, 0, -12, 8, 8, 0.1, C.water, C.white);
-    W.jet([0, 0.3, -12], [0, 7, 0], 0.32, 0.14, 0xe2f3ff, { apex: true, n: near ? 8 : 3, seg: near ? 7 : 4, r1: 0.08, ph: 1.3, pulse: 0.35 });
+    W.jet([0, 0.3, -12], [0, 7, 0], 0.32, 0.14, 0xe2f3ff, { apex: true, n: near ? 8 : 3, seg: near ? 7 : 4, r1: 0.17, ph: 1.3, pulse: 0.35 });
     // Mittelbau mit Säulenvorbau und Giebel, zwei lange Flügel, vortretende Eckpavillons
     const fz = -26;
     const secs = [[-15, 15, 18, 18, 0, C.wall, C.roof], [15, 49, 14, 14, 0, C.wall, C.roof], [-49, -15, 14, 14, 0, C.wall, C.roof], [49, 59, 16, 16, 0.6, C.wallLight, C.roofDark], [-59, -49, 16, 16, 0.6, C.wallLight, C.roofDark]];

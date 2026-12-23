@@ -1,9 +1,12 @@
 // Abschnitte rütteln: ein Prüfstand, in dem jeder Abschnitt für sich immer wieder läuft, jedes Mal mit einer anderen
 // Verschiebung (lib/ruettel.mjs). Vor dem Prüfstand geladen, tools/ruettel.mjs setzt es:
 //   RUETTEL=4 RUETTEL_ABSCHNITTE=60 NODE_OPTIONS=--import=./tools/lib/abschnitte.mjs node tools/fivejobs-test.mjs
+// (mit RUETTEL_ZEILE=139 dazu nur der Abschnitt, der dort beginnt: schnell, um einen Umbau nachzuprüfen)
 // Erst laufen alle Abschnitte einmal der Reihe nach mit der Verschiebung 4, danach 60 Sekunden lang immer der, der bisher
 // am wenigsten Zeit hatte, mit seiner nächsten. Ein Abschnitt ist eine Klammer oder Schleife der obersten Ebene, in der
-// etwas geprüft wird. Umfasst eine Klammer nur mehrere davon, zählt jeder darin für sich.
+// etwas geprüft wird. Umfasst eine Klammer nur mehrere davon und tut sonst nichts, zählt jeder darin für sich.
+// Welche Zeilen der Zweig geändert hat, sagt RUETTEL_GEAENDERT=[[139,180]]: Abschnitte darin bekommen zehnmal so viel Zeit.
+// In einem langen Prüfstand mit einem neuen Abschnitt, oder wenn viele zusammen laufen, käme er sonst kaum an die Reihe.
 // Warum: Ein ganzer Prüfstand braucht oft eine Minute, das meiste davon ein, zwei lange Abschnitte. Eine Lage, die in jedem
 // zwanzigsten Stream kippt, steckt aber meist in einem kurzen. In der Zeit, in der der Prüfstand einmal ganz läuft, läuft
 // ein kurzer Abschnitt hundertmal. Am 23.12.2026 fand das in 25 Minuten, was sechs Nächte nicht gefunden hatten: Der Dank
@@ -22,6 +25,8 @@ import { verschiebeUm } from './ruettel.mjs';
 export const HOECHSTENS = Number(process.env.RUETTEL_HOECHSTENS ?? 300);
 /** … und nach so vielen roten Verschiebungen ist er genug wiederholt. */
 export const GENUG = 3;
+/** So viel mehr Zeit als die anderen bekommt ein Abschnitt, den der Zweig ändert. */
+const GEAENDERT = 10;
 /** Weniger Sekunden zum Wiederholen lohnen den Start eines Prüfstands nicht. */
 const MINDESTENS = 10;
 /** Die echte Uhr: Viele Prüfstände stellen performance.now. */
@@ -72,8 +77,9 @@ export function zerlege(quelle) {
       if (erklaert(k)) continue;
       if (endet(k) && !prueft(k)) ersetze(k, `;${text(k).replace(/[^\n]/g, '')}`);
       else if (ABSCHNITT.test(k.type) && prueft(k)) {
-        const innen = k.type === 'BlockStatement' ? k.body.filter((x) => !erklaert(x) && prueft(x)) : [];
-        if (innen.length >= 2 && innen.every((x) => ABSCHNITT.test(x.type))) geh(k.body);
+        // (stellt die Klammer dazwischen etwas ein, etwa die Uhr, gehört alles darin zusammen)
+        const innen = k.type === 'BlockStatement' ? k.body.filter((x) => !erklaert(x) && !/^console\.log\(/.test(text(x))) : [];
+        if (innen.length >= 2 && innen.every((x) => ABSCHNITT.test(x.type) && prueft(x))) geh(k.body);
         else {
           zahl++;
           ersetze(k, `await globalThis.__abschnitt(${k.loc.start.line}, ${k.loc.end.line}, async () => { ${text(k)} });`);
@@ -105,9 +111,11 @@ export function verteile(rest, kerne, dauer) {
 /**
  * Lässt die Abschnitte laufen: jeden einmal an seinem Platz (abschnitt), danach `sekunden` lang immer den mit der
  * wenigsten Zeit (wiederholen), jeden Lauf mit der nächsten Verschiebung ab k0.
- * zaehler: liest, was die Fehler zählt, eine Zahl oder eine Liste (zerlege).
+ * zaehler: liest, was die Fehler zählt, eine Zahl oder eine Liste (zerlege). jetzt: erfährt vor jedem Lauf, welcher
+ * Abschnitt mit welcher Verschiebung beginnt, und danach, dass er vorbei ist (von: 0). nur: allein der Abschnitt, der in
+ * dieser Zeile beginnt. geaendert: die Bereiche [von, bis] der geänderten Zeilen.
  */
-export function wiederholer(k0, melde, { uhr = echteUhr, zaehler = () => [] } = {}) {
+export function wiederholer(k0, melde, { uhr = echteUhr, zaehler = () => [], jetzt = () => {}, nur = 0, geaendert = [] } = {}) {
   const alle = [];
   const gezaehlt = []; // je Zähler, was in den Abschnitten dazukam
   // (was der Prüfstand erst weiter unten erklärt, zählt noch nichts)
@@ -121,6 +129,7 @@ export function wiederholer(k0, melde, { uhr = echteUhr, zaehler = () => [] } = 
   const zahl = (x) => Number(x?.length ?? x) || 0;
   const einmal = async (a) => {
     const k = k0 + a.laeufe++;
+    jetzt({ k, von: a.von, bis: a.bis });
     verschiebeUm(k);
     const echt = { log: console.log, error: console.error, warn: console.warn };
     let was = null;
@@ -140,6 +149,7 @@ export function wiederholer(k0, melde, { uhr = echteUhr, zaehler = () => [] } = 
       Object.assign(console, echt);
     }
     a.ms += uhr() - beginn;
+    jetzt({ k: k0, von: 0, bis: 0 });
     const nachher = stand();
     const mehr = nachher.filter((x, i) => zahl(x) > vorher[i]);
     nachher.forEach((x, i) => (gezaehlt[i] = (gezaehlt[i] ?? 0) + zahl(x) - vorher[i]));
@@ -152,7 +162,8 @@ export function wiederholer(k0, melde, { uhr = echteUhr, zaehler = () => [] } = 
     /** Millisekunden in den Abschnitten bisher. */
     zeit: () => alle.reduce((s, a) => s + a.ms, 0),
     async abschnitt(von, bis, fn) {
-      const a = { von, bis, fn, laeufe: 0, ms: 0, rot: 0 };
+      if (nur && von !== nur) return;
+      const a = { von, bis, fn, laeufe: 0, ms: 0, rot: 0, geaendert: geaendert.some(([erste, letzte]) => erste <= bis && letzte >= von) };
       alle.push(a);
       await einmal(a);
     },
@@ -163,10 +174,11 @@ export function wiederholer(k0, melde, { uhr = echteUhr, zaehler = () => [] } = 
     },
     async wiederholen(sekunden) {
       const ende = uhr() + sekunden * 1000;
+      const zeit = (a) => (a.geaendert ? a.ms / GEAENDERT : a.ms);
       for (;;) {
         const rest = ende - uhr();
         // (nur, was noch ganz hineinpasst, gerechnet mit dem, was er bisher im Mittel brauchte)
-        const [a] = alle.filter((x) => x.laeufe < HOECHSTENS && x.rot < GENUG && x.ms / x.laeufe <= rest).sort((x, y) => x.ms - y.ms);
+        const [a] = alle.filter((x) => x.laeufe < HOECHSTENS && x.rot < GENUG && x.ms / x.laeufe <= rest).sort((x, y) => zeit(x) - zeit(y));
         if (!a) return alle;
         await einmal(a);
       }
@@ -189,11 +201,15 @@ if (process.env.RUETTEL_ABSCHNITTE && process.argv[1]) {
       return url === ziel ? { ...modul, source: zerlege(String(modul.source instanceof Uint8Array ? Buffer.from(modul.source) : modul.source)).text } : modul;
     },
   });
-  // (jede Meldung sofort: Bleibt ein Abschnitt hängen, beendet ihn tools/ruettel.mjs von außen, und was er davor fand, gilt)
+  // (jede Meldung sofort: Bleibt ein Abschnitt hängen, beendet ihn tools/ruettel.mjs von außen. Was er davor fand, gilt, und
+  // wo er hing, steht in der letzten Zeile „jetzt“)
   const schreib = process.stdout.write.bind(process.stdout);
   let zaehler = () => [];
   let beginn = 0;
-  const w = wiederholer(k0, (r) => schreib(`rot ${JSON.stringify(r)}\n`), { zaehler: () => zaehler() });
+  const w = wiederholer(k0, (r) => schreib(`rot ${JSON.stringify(r)}\n`), {
+    zaehler: () => zaehler(), jetzt: (r) => schreib(`jetzt ${JSON.stringify(r)}\n`), nur: Number(process.env.RUETTEL_ZEILE) || 0,
+    geaendert: JSON.parse(process.env.RUETTEL_GEAENDERT ?? '[]'),
+  });
   globalThis.__beginn = (z) => {
     zaehler = z;
     beginn = echteUhr();
@@ -203,7 +219,7 @@ if (process.env.RUETTEL_ABSCHNITTE && process.argv[1]) {
     w.ausserhalb();
     // (die Abschnitte bekommen den Teil der Zeit, den sie im ersten Durchgang brauchten; der Rest bleibt für ganze Läufe)
     const alle = await w.wiederholen(sekunden * w.zeit() / (echteUhr() - beginn));
-    schreib(`fertig ${JSON.stringify(alle.map((a) => [a.von, a.laeufe]))}\n`);
+    schreib(`fertig ${JSON.stringify(alle.map((a) => [a.von, a.laeufe, +a.geaendert]))}\n`);
     process.exit(0);
   };
 }

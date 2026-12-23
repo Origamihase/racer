@@ -63,6 +63,7 @@ Am ersten Live-Abend im Januar 2017 noch eine nüchterne Technikangabe, im Somme
 - 2018-05-31 · https://youtu.be/SrPchdojOIc?t=71 · die Stream-Hymne: „Wir sind in der Seilbahn und wir streamen Full HD.“
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=2914 · Wolfsburg, neue Strophe im Tunnel: „Andere haben keinen Radioempfang, aber wir streamen Full HD.“
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=8755 · Argument gegen das Filmverbot vor der Autostadt: Er streame in Full HD, „deswegen dachte ich halt, dass das irgendwie in Ordnung wäre“
+- 2018-08-16 · https://youtu.be/coOu_iPZ6xQ?t=53 · Sülze, im Ort gibt es kaum Netz: „Leute, wir sind im Wald und streamen in Full HD, guckt euch das mal an!“
 - 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=1032 · Münster, noch ein Filmverbot: „Auch nicht, wenn es Full HD ist oder so.“
 - 2018-10-25 · https://youtu.be/-h7CoEofYqk?t=1120 · Wien, stockdunkles Geisterschloss im Prater: „Hauptsache ist Dunkelheit in HD.“
 - 2019-01-03 · https://youtu.be/ja5iKCngI3M?t=126 · Chor „Full HD, Full HD, Full HD“
@@ -79,6 +80,7 @@ Kernwort der frühen Streams. Der Satz „Ich wusste, dass das eskaliert, ich wo
 - 2015-04-01 (Upload) · https://youtu.be/eddKqQnos9k?t=40 · früh: „ich eskaliere gleich“
 - 2017-01-05 (Upload) · https://youtu.be/PpqstKuvs2g?t=9 · Trailer: „In jeder Sendung gibt es die kompromisslose Eskalation. Direkt vor Ort mit den Menschen.“
 - 2017-01-21 · https://youtu.be/sczCF5oOubM?t=12436 · Schlusswort des ersten Live-Abends in Berlin: teilen soll, wer „schon den Hauch einer Eskalation gesehen“ hat
+- 2017-01-26 · https://youtu.be/04er2kAqm-0?t=110 · warum er von der Pommesbude flieht: Wenn „58 Leute zuschauen, dann ist es doch das Mindestmaß an Eskalation“
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=11616 · „Ich wusste es, ich wusste, dass das eskaliert“
 - 2017-03-23 · https://youtu.be/RvZyrBBn4tc?t=99 · „Ich wusste, dass das eskaliert! Ich wollte nie, dass es eskaliert!“ – „Das sagt Adam nach jedem Stream.“
 - 2017-04-20 · https://youtu.be/-6Vceruwfqc?t=28 · Erzähler: „unser Eskalationsspezialist“
@@ -141,6 +143,8 @@ Adam stellt sich gern als Promi vor und nimmt das sofort zurück: „ich bin ber
 - 2018-06-28 · https://youtu.be/FrbtZZxtuB4?t=1155 · „berühmt im Bahnhofsviertel“
 - 2022-05-08 · https://youtu.be/umCEly-B8Qg?t=1108 · Ballermann: „Ich bin ein rasender Reporter. Nenn mich Karla Kolumna.“
 - 2022-08-06 · https://youtu.be/_kStNUwezjY?t=681 · „ich bin ein sogenannter Moderator“
+- 2022-09-04 · https://youtu.be/a1zYg5zfzQ8?t=674 · Flohmarkt: „Hallo, kennt ihr mich? Okay, naja, man muss ja nicht jeden kennen.“
+- 2022-09-17 · https://youtu.be/WXz9liC7OtA?t=551 · zu einem Besucher im Kostüm: „Und du weißt, wer ich bin?“ – „Scheiße, nein, sorry.“
 - 2023-01-28 · https://youtu.be/uy5tdNgHiFw?t=113 · „Möchtegern-Reporter“
 - 2023-04-27 · https://youtu.be/XRwjv__9TuI?t=837 · „famous in Germany“
 - 2023-05-03 · https://youtu.be/XRwjv__9TuI?t=5362 · Bergen: Er fragt einen Mann mit Stativ, ob der auch so ein berühmter Livestreamer sei
@@ -148,6 +152,7 @@ Adam stellt sich gern als Promi vor und nimmt das sofort zurück: „ich bin ber
 - 2023-08-25/27 · https://youtu.be/0ddoDm6SZcE?t=369 · Entschuldigung an die Schlange, „weil ich berühmt bin“: „Ich bin abgehoben. Deswegen habe ich jetzt eine Security-Crew.“
 - 2023-09-09 · https://youtu.be/vjdKsrctiBo?t=1826 · Filmerlaubnis mit Bedingung: „Aber nur, wenn du im Hintergrund rufst, dass ich berühmt bin.“
 - 2024-02-12 · https://youtu.be/SCftwqZKT1U?t=319 · „rasender Reporter“
+- 2024-03-02 · https://youtu.be/9PUvPoFZeWc?t=830 · New York, nach seiner Einblendung am Times Square: „Hat mich keiner erkannt, oder was? Wo sind eure Augen gewesen?“
 - 2024-03-03 · https://clips.twitch.tv/SourAmazingTaroSeemsGood-x64Z7_2SDG00NVOU · New York: „Ich bin ein großer deutscher Streamer.“ – „Oh, okay.“ – „Ja.“ – „In Germany?“ – „Ja.“ – „Oh, okay.“
 - 2024-08-10 · https://clips.twitch.tv/RamshackleOilyOilRitzMitz-Nz7sf4tpHHpew5G4 · Bad Arolsen: „Hallo, ich bin berühmt. Okay, das ist wirklich so, das musste ich auch mal loswerden.“
 - 2024-11-23 · https://youtu.be/hTPANuVQmSE?t=961 · an der Fotowand: „Ich bin berühmt. Wollen Sie ein Foto machen von mir?“
@@ -233,6 +238,7 @@ Adam stellt eine Behauptung auf und nimmt sie sofort zurück. Die Formel zieht s
 - 2022-04-21 · https://youtu.be/Bo4WxVjRkkI?t=747 · Urteil nach dem ersten Gleitschirmflug: „Ja, ich habe es mir spektakulärer vorgestellt. Nein, Spaß.“
 - 2023-03-29/04-04 · https://youtu.be/0V_p1Y-0-hQ?t=754 · zu einer Kollegin am Bällebad: „Deswegen meine Frage, wie viel Eintritt möchtest du zahlen? Nein, Spaß.“
 - 2023-03-31 · https://clips.twitch.tv/EncouragingIronicCoffeeFUNgineer-Qx48iePLhXG_ScDM · Leuna, Eröffnung des Bällebads: Immer ein bisschen Steine von der Kulisse mitzunehmen, „ist immer eine gute Idee. Nein, Spaß.“
+- 2024-03-08 · https://youtu.be/oCXGwkaOkxw?t=303 · am Imbiss in Texas: „Ich frage sie, ob sie auch Salat haben. Nein, Spaß, um Gottes willen, was denkt ihr eigentlich? In Texas?“
 - 2024-03-16 · https://youtu.be/Prc_B7Q2AHw?t=23 · „Doppelspaß“
 - 2024-03-26 · https://youtu.be/4Fkmi5RofwM?t=129 · „78er Golem sagt, Frauen wollen nur große Männer.“ – „Ja, okay, dann sagt das mal meinen Frauen. Spaß, hallo, Spaß.“ … „Nein, Spaß, doppelt Spaß.“
 - 2025-03-09 · https://youtu.be/t0DozIeITSU?t=1789 · „Requisiten für sogenannten Vintage-Porn – nein Spaß“
@@ -350,6 +356,7 @@ Adams Ruf in große Menschenmengen: „Can I get a Hooya?“, die Menge soll „
 Ausruf, wenn ein Spiel, eine Challenge oder ein Fahrgerät aus dem Ruder läuft. Zum ersten Mal ist er im März 2018 in Ingolstadt zu hören, häufig wird er erst ab 2025.
 - 2018-03-15 · https://youtu.be/bdOKRYb-va4?t=231 · Ingolstadt, der früheste Beleg: „Ah, der Arschmuskel! Der Knochen! Aua! Spielstopp!“
 - 2023-10-12 · https://clips.twitch.tv/InnocentAwkwardBaguettePlanking-cYlPZu6LjS66X_et · Lauterbrunnen, an der Zipline ruft er es zehnmal hintereinander
+- 2024-03-03 · https://youtu.be/6o68Nw2ahjA?t=200 · New York, in einem Hochhaus sind zwei Etagen leer: „Warte mal ganz kurz, Spielstopp!“ … „Filmfehler!“
 - 2025-08-20/24 · https://youtu.be/ku66H89XTEc?t=1604 · „Spielstopp. Keiner benutzt irgendwelche Clips.“
 - 2025-08-29/30 · https://youtu.be/zWC9g-Ydcto?t=272 · „Katastrophe. Stopp. Spiel, stopp.“
 - 2025-09-13 · https://youtu.be/ZZD8PeUuVGM?t=1091 · Hotfoot Run: „Spielstopp! Spielstopp!“ … „Alle lachen, außer diejenige, bei dem sie da so reingefahren ist.“
@@ -364,6 +371,7 @@ Ausruf, wenn ein Spiel, eine Challenge oder ein Fahrgerät aus dem Ruder läuft.
 Ab 2018 lesen eine Text-to-Speech-Stimme bzw. Bluetooth-Box Zuschauernachrichten laut auf der Straße vor. Die Stimme heißt „Fräulein Kassandra“; der Name stammt von einer Fake-KI aus dem Jahr 2015. Dauerbrenner sind der Unterhosenwitz („Warst du im Urlaub? Du bist so braun“), den Adam „eigentlich mein einziges Ziel“ nennt, und „Der Boden ist Lava“, mit Countdown. Das Lava-Spiel ist älter als die Box: Schon im Juni 2017 in Buxtehude ist der Boden Lava, dort noch ohne Technik. Später imitiert Adam selbst Bahn- und Supermarktdurchsagen, eine Folge seines Bahn-Hintergrunds.
 - 2015-02-08 (Upload) · https://youtu.be/-SP8k8BW9YI?t=37 · Ursprung: Fake-KI „Hallo, ich heiße Kassandra“
 - 2017-06-01 · https://youtu.be/Ki-YHZHriUw?t=847 · Hamburg, auf dem Kiez, erst einmal nur als Drohung: „die nächste Stunde spielen wir die ganze Zeit der Boden Lava“
+- 2017-06-01 · https://youtu.be/Ki-YHZHriUw?t=940 · Hamburg, der Chat stimmt über das nächste Ziel ab: „Jetzt währenddessen ist der Floor Lava“
 - 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=8423 · Buxtehude, noch ohne Technik: „Und der Boden ist Lava. Drei, vier, fünf.“
 - 2017-06-15 · https://youtu.be/1uBMOboKq7c?t=997 · Buxtehude, die Zusammenfassung: „Auf jeden Fall kann man auch solche Sachen sagen, wie alle deine Kleider sind Lava.“ – „Bitte?“
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=10961 · Gelbensande, ein halbes Jahr vor der Box: „Fräulein Kassandra, ich ruf dich.“
@@ -399,6 +407,7 @@ Ab 2018 lesen eine Text-to-Speech-Stimme bzw. Bluetooth-Box Zuschauernachrichten
 
 ### Pappkarton-Sprung
 Adams Gewohnheit, in Pappkartonhaufen zu springen. Die Urszene ist Darmstadt im April 2017, als ein Ladenbesitzer schimpft; später sprechen die Erzähler von „einer Eskalation in Darmstadt“. Am 20. Dezember 2018 schenkt ihm ein Zuschauer am Timmendorfer Strand einen Karton zum Draufspringen, 2024 bedauert er noch einen „komplett vollen“ Stapel.
+- 2015-06-14 (Upload) · https://youtu.be/WrOy1hmGNl0?t=2323 · London 2015, der früheste Karton: „Guck mal, da ist ein Bananenkarton, auf der Straße. Sehr interessante Gegend, die du uns gezeigt hast.“
 - 2017-04-20 · https://youtu.be/Sjnbu_zuts4?t=5846 · Urszene Darmstadt, Ladenbesitzer: „machen Sie bitte ordentlich“
 - 2017-04-20 · https://youtu.be/-6Vceruwfqc?t=338 · der Chat will den Papphaufen anzünden: „aber ich verweise dann auf dich“; am Ende klettert er lieber hinauf
 - 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=10903 · „die Polizei ist noch nicht vorbeigekommen, weil ich schneller bin“
@@ -416,6 +425,7 @@ Adams Gewohnheit, in Pappkartonhaufen zu springen. Die Urszene ist Darmstadt im 
 - 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=1073 · Münster: „Voll stabil. Sehr gut.“ … „Ich komm gar nicht runter, so stabil ist das.“
 - 2018-11-15 · https://youtu.be/DIw13cxysSs?t=1412 · „Eskalation auch heute ohne Pappkartons“
 - 2018-12-20 · https://youtu.be/wgC-bHSNANk?t=575 · Timmendorfer Strand, ein Zuschauer schenkt ihm „ein pappkarton zum drauf springen“: „ach du scheiße vielen dank fürs mitbringen“
+- 2018-12-20 · https://youtu.be/wgC-bHSNANk?t=656 · Timmendorfer Strand, mit dem geschenkten Karton im Supermarkt: „Wissen Sie, wo ich diesen Karton loswerden kann?“
 - 2022-08-25/26 · https://youtu.be/yx7f3nEqOGQ?t=420 · Gamescom 2022, daher kennt ihn ein Besucher: „Ich habe mal ein Video gesehen, wie du einen Karton nimmst und dich da reinsteckst.“ – „Ich finde, das ist eine gute Referenz, um sich selbst anderen Leuten bekannt zu machen.“
 - 2024-08-27 · https://youtu.be/8NhQ1MFGqrM?t=0 · Sylt: „Also hier kann man nicht drauf springen, die sind noch prall gefüllt.“
 - insgesamt sind Pappkartons und Papphaufen in 29 Videos zu hören
@@ -435,6 +445,7 @@ Chat und Adam rufen „falsche Bude!“, wenn er beim falschen Imbiss bestellt o
 - 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=14172 · Malte hat beim Nachschauen aller Streams genau die Dortmunder Szene ausgelassen, „weil es einfach so ein Fremdschämen war.“
 - 2017-11-09 · https://youtu.be/JntdW7LG-h4?t=12832 · Anschleichen an ein Fenster: „Wenn er was sagt, dann sag ich falsche Bude. Ich lass dich mal vor.“
 - 2017-11-16 · https://youtu.be/dEbgyKT-xbo?t=13400 · Werbung für ein Reiseziel: „Denn Bochum hat falsche Buden und richtige Buden.“
+- 2017-11-23 · https://youtu.be/iuLY_5R3ZRc?t=920 · das seltene Gegenteil, ein Currywurststand in Bochum: „Richtige Bude!“ – „Ganz richtige Bude!“
 - 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=2846 · Krakau, Getränkeladen mit Filmverbot: „Falsche Bude. Falsche Bude.“ Dann filmt er doch noch schnell das Saftregal: „Okay, okay, ich bin schon weg.“
 - 2017-12-28 · https://youtu.be/yrzjiFv1ucU?t=1546 · Variante „falscher Bahnhof“
 - 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=5600 · Saarbrücken, zwei verschlossene Eingänge: „Geh da nicht rein. Falsche Bude.“
@@ -493,11 +504,13 @@ Frühes Fake-Format (ab 2015): Adam präsentiert Mülleimer wie Luxusprodukte, e
 - 2015-09-16 (Upload) · https://youtu.be/sm9oJbms3vQ?t=495 · BSR-Mülleimer als „Kunstobjekt“
 - 2016-05-28 (Upload) · https://youtu.be/YZihvspMOrk?t=2788 · Pisa: „A733, italienisches Exklusiv-Mülleimermodell“
 - 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=4663 · „Ja, also Coburg produziert sehr viel Müll.“ – „Ja, auch im Livestream.“
+- 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=3796 · Text einer handsignierten Postkarte für 50 €: „Berlin ist müllig, aber super“
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=4590 · „Ein Fall für Mülleimer TV“, Chat: „200 Folgen“
 - 2018-02-15 · https://youtu.be/Lj-wsEu6bNQ?t=220 · Bielefeld, der Mirabellenplatz: „Generell wird diese Mülltonne vor diesem Motiv sehr hoch gelobt.“
 - 2018-10-27 (Upload) · https://youtu.be/MQH_HsuUCsM?t=937 · Pisa 2018, der leicht schiefe A 733: „die echte sehenswürdigkeit von pisa“
 - 2022-11-06 · https://youtu.be/v5Zmh-mwekU?t=626 · Japan, ein glibberiger Snack: „Aber hier gibt es keine Mülleimer. Richtig gut, richtig japanisch, richtig lecker.“
 - 2022-11-28 · https://youtu.be/ynuKJTaPL-g?t=415 · Feldkirch, Mülleimer mit eingebautem Rohr: „eines der Erfindungen, die nicht unbedingt in die Welt verkauft wurden“
+- 2023-09-10 · https://youtu.be/MgUPK4Bo2OQ?t=185 · zum Fahrer eines Müllwagens: „Wie stelle ich meine Tonne so ab, dass es euch nicht abfuckt?“ – „Eigentlich ist es uns egal, wie sie steht.“
 - 2025-01-05 · https://youtu.be/5UPO34y5bkY?t=791 · „Boah, das ist ein richtig auch cool breiter Mülleimer. Ich liebe es.“ … „Warte hier, ich spende noch mehr.“
 - 2025-03-30 · https://clips.twitch.tv/BloodyFunAardvarkOSkomodo-w04E1wfDMHWpZGNL · Leipziger Buchmesse: „Ich habe hier tatsächlich einen Mülleimer, sogar mit Trennung.“ Angenommen werden nur Kunststoff, Papier und Abfall. „Okay, das heißt Kunststoff ist kein Abfall.“
 - 2025-08-14 · https://youtu.be/nLK-0cZH8kM?t=223 · 2025: „ist das der größte Mülleimer Deutschlands?“
@@ -505,6 +518,7 @@ Frühes Fake-Format (ab 2015): Adam präsentiert Mülleimer wie Luxusprodukte, e
 
 ### Scam, „Scambetrug“ und Betrugsautomaten
 Das Wort fällt schon am 14.3.2019 in New York („Scam-Hotline“), ab 2022 wittert Adam überall „Scam“: Glücks- und Greifautomaten, Verpackungen, eine Uhr für 1 € aus dem Automaten. Daraus werden „Scambetrug“ (zuerst am 1.1.2022 in San Francisco) und „Scam-Betrüger“, schließlich ein „Retourenautomat“-Stand, an dem ein Kunde sagt „Hallo, ich will gescammt werden“. Verwandt sind „Thomas der Betrüger“ (Japan) und „Betrug des Todes“.
+- 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=3147 · der früheste Vorläufer, Adam als Reiseleiter in Bremen: Er prüft, „ob das eine effektive Betrugsmethode ist oder ich wieder auf die traditionelle Art und Weise betrügen muss“
 - 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=4100 · Vorläufer in Krakau: Die Kutsche kostet 300 statt 30 Zloty, also „keine Abzocke“, nur „reguläre Touristenabzocke“
 - 2019-03-14 · https://youtu.be/CwlIG7rhTSs?t=190 · der bezahlte Bus kommt nicht: „Ich glaube, er ruft jetzt auch schon an bei der Scam-Hotline“
 - 2021-10-14 · https://youtu.be/yRfbcfxJWC4?t=230 · Mystery-Automat: „es ist eine geöffnete kapsel verarscht mich nicht“
@@ -530,6 +544,7 @@ Das Wort fällt schon am 14.3.2019 in New York („Scam-Hotline“), ab 2022 wit
 - 2024-04-07 · https://youtu.be/jKAoJwmRK3o?t=586 · „Also ich fühle mich nicht betrogen und nicht gescamt.“ – „Das ist schade.“
 - 2024-06-29 · https://youtu.be/QtIUi7hYbXo?t=532 · TwitchCon Rotterdam, Gewinnspiel am Stand: „Niete, Niete.“ … „Ich glaube Leute, wir haben einen Scambetrug aufgedeckt.“
 - 2024-06-29 · https://youtu.be/QtIUi7hYbXo?t=994 · TwitchCon Rotterdam, Wurf auf den Basketballkorb eines Verkleideten: „War drin gewesen. Das ist wie Scambetrug.“
+- 2024-08-22/25 · https://youtu.be/dxQ0-CeHdpg?t=1432 · am Glücksrad, an dem man für 5 € Rabatte erdreht: „Wer fällt denn darauf rein? Deswegen gehen wir jetzt rein.“
 - 2024-12-07 · https://clips.twitch.tv/DignifiedFunSquirrelKappaClaus-p-JiR69bU9I7x0K7 · Düsseldorf: Adam teilt seine Ente mit einem Passanten und wird misstrauisch, „Wolltest du einfach nur Gratisente eigentlich?“ … „Wer bin ich?“ – „Du bist der mit der Kappe.“ – „Oh, so eine Scheiße, Alter.“
 - 2024-12-08 · https://youtu.be/g8GhTv369OU?t=1155 · „Größter Scam der Messe“
 - 2025-01-05 · https://youtu.be/5UPO34y5bkY?t=605 · „offenbar bin ich der wahre Scam-Betrüger“
@@ -691,9 +706,13 @@ Adam analysiert Werbung, Flyer und Schilder: Apostroph-Fehler, Comic Sans, sinnl
 - 2018-05-03 · https://youtu.be/CcC1Kzms8r4?t=6877 · Magdeburg, ein QR-Code am Hydrantenschild: „Da bin ich jetzt mal gespannt, was ihr da so Schönes herausscannen werdet.“
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=9544 · Koblenz, Schilderkunde am Rhein: „der wahre Fußgängerweg fängt hier an“, auf dem anderen Weg gilt für Fußgänger, „die müssen so schnell sein wie ein Fahrrad“
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=9984 · Koblenz, Flyer einer Teletubbies-Show aus Schottland: „Der hat mich so heiß gemacht, da musste ich mir gleich noch einen Stapel von besorgen.“ **[kein Gag: echte Marke]**
+- 2018-06-28 · https://youtu.be/FrbtZZxtuB4?t=684 · Marburg, warum er ein eigenes Schild für die Camera obscura gebastelt hat: „Das Problem war, ich habe das falsch gelesen.“
+- 2019-08-23 · https://youtu.be/9JF8gojHPeY?t=275 · Gifhorn, im Spielzeugladen: „Hier bei diesem Auto steht vorne drauf: keine Selbstbedienung.“
+- 2022-09-04 · https://youtu.be/a1zYg5zfzQ8?t=667 · das bestellte Presseschild ist winzig: „Das ist vielleicht nicht in der Größe, wie wir dachten, aber es ist trotzdem okay, glaube ich.“
 - 2022-09-17 · https://youtu.be/WXz9liC7OtA?t=431 · Comic Con Freiburg, Brosche in Comic Sans: „ich habe die lustigste Brosche gefunden die ich jemals auf einer Messe gefunden habe“
 - 2022-10-16 · https://youtu.be/kGGewwvJBLs?t=1051 · „Mike's Mystery Box“ mit zu hohem Apostroph: „Ich weiß nicht, ob da jemand gesabbert hat“
 - 2024-01-27 · https://youtu.be/0yXq7OvClrE?t=612 · Epcot, nach der Bootsfahrt durch die Landwirtschaft: „überall sind Schilder, die keiner liest“
+- 2025-02-15 · https://youtu.be/iELgQN57kLc?t=540 · Internetadresse mit Tippfehler: „Da hat der kleine Sohn die Domain registriert.“
 - 2026-01-17/18 · https://youtu.be/im9BUIO-bAs?t=484 · über Leerzeichen, wo keine hingehören: „das ist ideal für Hausstaubmilben“
 - insgesamt fällt „QR-Code“ in 57 Videos
 
@@ -750,7 +769,8 @@ Seit 2017/18 behauptet der Chat, die Auslandsstreams seien vor dem Greenscreen g
 - 2024-02-04 · https://clips.twitch.tv/InterestingAntsyBillNerfRedBlaster-k3Mg-Tr9fFerkHZv · Erfurt: Erst will er mit der Straßenbahn fahren, dann sagt er „Ich würde niemals irgendwas faken.“ und läuft durch die Halle zurück
 
 ### Finanzamt Frankfurt
-Wiederkehrender Bezug auf „sein“ Finanzamt (Frankfurt IV), etwa als Rechtfertigung für Quittungen und Betriebsausgaben, seit Sommer 2017.
+Wiederkehrender Bezug auf „sein“ Finanzamt (Frankfurt IV), etwa als Rechtfertigung für Quittungen und Betriebsausgaben. In den Streams gibt es ihn seit Sommer 2017, von einer „Finanzamtabrechnung“ redet Adam schon in einem Video von Ende 2015.
+- 2015-12-21 (Upload) · https://youtu.be/peGnaMZoMy4?t=129 · der früheste Vorläufer: Als Import-Export-Geschäftsmann redet Adam von einer „Finanzamtabrechnung“
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=2412 · Spender „Ananas, aber mit zwei N geschrieben“: „erklärt das mal dem Finanzamt“
 - 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=12449 · Braunschweig, es geht um die Quittung: „Finanzamt Frankfurt 4.“ – „Also da sind da verschiedene Finanzämte?“
 - 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=15350 · Jadebusen, nach einer Rechnung mit 7 und 19 Prozent: „So, in your face Finanzamt Frankfurt 4.“
@@ -772,7 +792,7 @@ Wiederkehrender Bezug auf „sein“ Finanzamt (Frankfurt IV), etwa als Rechtfer
 - 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=7987 · „Habt ihr Bock, Capri-Sonne-Werbung zu drehen?“
 - 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=10428 · User „Capri-Sonne“ spendet 20 Euro
 - 2025-09-19 · https://youtu.be/0BlF0w639no?t=295 · im Prozess: „Holy Adam 100“
-- 2026-03-22 (Upload) · https://youtu.be/z554ZKWLxDQ?t=40 · „Nur mit Code Adam. Dies ist eine Produktplatzierung.“
+- 2026-03-21/22 · https://youtu.be/z554ZKWLxDQ?t=40 · „Nur mit Code Adam. Dies ist eine Produktplatzierung.“
 - 2026-05-28 · https://youtu.be/ioMFRR0NN_8?t=1285 · „ich mache immer Werbung für alles: Code Adam“
 - insgesamt 20 Erwähnungen Capri-Sonne (7 Videos), 9 Code/Holy
 
@@ -836,6 +856,7 @@ Mit den Kollaborationen ab 2022 bekommt Adam die Rolle des „Typen von Knossi�
 
 ### Süßigkeiten: „Ich kann jederzeit aufhören“
 Den Satz „Ich kann jederzeit aufhören“ sagt er zuerst 2022 in Japan, da noch am Spielautomaten. Ab Silvester 2024 schwört Adam den Süßigkeiten ab und bricht den Vorsatz sofort. Seine Ausreden: Feiertag, chinesisches Neujahr, „versehentlich zwei genommen“, „dann mach ich die zweite Packung auf, dann sieht es nicht so aus, als hätte ich eine komplett leer gefressen“.
+- 2017-11-09 · https://youtu.be/BV_iYYq7ErE?t=475 · im Kiosk: „nicht dass ihr jetzt sagt, irgendwie ich kaufe zu viel ein oder so. Ich brauche wirklich noch für die Rückfahrt“
 - 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=141 · Krakau, sogar das Chilipulver von neulich: „gleich am nächsten Tag, war alles weg, weil ich so eine kleine Naschkatze bin“
 - 2022-11-09 · https://youtu.be/qB0bojQho3Y?t=637 · Japan, am Automaten: „Ah ja, eine kleine Runde. Ich kann jederzeit aufhören, weißt du? Scheiße, ich hab kein Kleingeld.“
 - 2024-01-27 · https://youtu.be/0yXq7OvClrE?t=2281 · Epcot, vor dem Bestellen fragt er extra, ob der Erdbeer-Drink süß ist. Der erste Schluck: „Das ist total sauer. Das mag ich nicht.“
@@ -868,7 +889,7 @@ Hanau 2025: „Fünf goldene Regeln“, deren wichtigste lautet, nicht „Karnev
 ### „Wo Licht ist, ist auch ein Energiekonzern“
 Adams Konter auf Kunstphilosophie, zweimal verwendet.
 - 2025-10-03/04 · https://youtu.be/jrDdSK-KP8A?t=147 · Hero Fest, vor düsteren Bildern: „in der Düsternis ist Licht“ … „Wo Licht ist, ist auch ein Energiekonzern.“ – „Was?“
-- 2025-10-15 (Upload) · https://youtu.be/nNeWuKJLz-4?t=10 · auf „In der Düsternis ist Licht“
+- 2025-10-03/04 · https://youtu.be/nNeWuKJLz-4?t=10 · auf „In der Düsternis ist Licht“
 
 ### Toiletten mit Fenstern
 Adams wiederholte Geschäftsidee auf der FIBO 2026.
@@ -886,7 +907,7 @@ Messe-Running-Gag 2026 mit der „Bürstenfrau“: Abschiedsformeln wie „Fröh
 - 2026-02-07 · https://youtu.be/H8FS-SJu4rQ?t=787 · die Bürstenbürste: „Die kostet 6 Euro Bürsten.“
 - 2026-02-07 · https://youtu.be/H8FS-SJu4rQ?t=926 · „Auf Wiederbürsten. Fröhliches Bürsten.“
 - 2026-02-07 · https://clips.twitch.tv/PiercingClearKittenDancingBaby-Hj00fLjGUQ8I0vtw · Leipzig, der zweite Besuch: „Die Bürsten kommen aus mir rausgebürstet und es kommt immer mal eine neue Bürste dazu.“ Adam wollte mitsprechen, aber: „Es ist eine andere Reihenfolge.“ Auch im Video: https://youtu.be/H8FS-SJu4rQ?t=631
-- 2026-03-04 (Upload) · https://youtu.be/ImYVzqCZaTg?t=0 · „Elefantenzahnbürsten“
+- 2026-02-07 · https://youtu.be/ImYVzqCZaTg?t=0 · „Elefantenzahnbürsten“
 
 ### Pomelo und Pokémon
 Unbekannte Früchte und Wörter klingen für Adam nach Pokémon.
@@ -909,7 +930,7 @@ Bei einer Döner-Eröffnung im April 2025 wird Adam von einem Reporter der Bild-
 - 2025-09-19 · https://youtu.be/0BlF0w639no?t=2024 · die Klägerin: „Also ich habe jetzt gleich noch eine Träne Mitleid, wie Nero, als Rom gebrannt hat“
 - 2025-09-19 · https://youtu.be/0BlF0w639no?t=2734 · Schlusssatz: „Wer am lautesten brüllt, kriegt nicht am meisten recht.“
 - 2025-09-19 · https://clips.twitch.tv/ImportantDistinctKeyboardDatBoi-RjK0Gc-xQYk1iXb1 · Köln, mitten in der gespielten Verhandlung fragt eine Durchsage: „Wo habt ihr Malte gesehen?“ Adam: „Ich habe das ausgemacht eben.“ Ergebnis: 500 Euro Ordnungsgeld. Auch im Video: https://youtu.be/0BlF0w639no?t=1592
-- 2025-09-21 (Upload) · https://youtu.be/ENsK1QRbOTQ?t=0 · Clip „Wer am lautesten brüllt …“
+- 2025-09-19 · https://youtu.be/ENsK1QRbOTQ?t=0 · Clip „Wer am lautesten brüllt …“
 - 2025-10-11/12 · https://youtu.be/0SByy30PVz0?t=1983 · Fan-Insider „Abmahnung“
 
 ### Hosenpanne und kurze Hose bei 2 Grad
@@ -1002,7 +1023,7 @@ Adam geht mitten im Gespräch einfach weg („Adams Klassiker“) oder versteht 
 - 2022-12-17 · https://youtu.be/y5eaT0EBdb0?t=245 · „ich renne häufig vor Frauen weg“
 - 2023-10-21 · https://youtu.be/er_-avMUSic?t=39 · „Solange ich renne, fragt keiner nach Foto.“
 - 2024-12-05 · https://youtu.be/DHseJozWKew?t=1172 · nominierter Clip: läuft immer wieder aus dem Foto
-- 2025-03-30 (Upload) · https://youtu.be/0P5cAraQKQY?t=0 · „Du willst gar kein Foto? … nee, okay, tschüss.“
+- 2025-03-30 · https://youtu.be/0P5cAraQKQY?t=0 · „Du willst gar kein Foto? … nee, okay, tschüss.“
 - 2025-05-31 · https://youtu.be/-aQL1RtnzYk?t=1427 · „Adams Klassiker: mitten in Unterhaltungen einfach wegzugehen“
 
 ### Wiederkehrende Kleinigkeiten (2017–2025, je 2–3 Belege)
@@ -1117,7 +1138,9 @@ Wiederkehrende „Deine Mutter“-Konter zwischen Adam, Chat und Passanten, spä
 ### Der Chat lenkt („alles machen, was die anderen sagen“)
 Adam überlässt dem Chat Entscheidungen: was er trinkt, welches Gewicht, welcher Text aufs Schild kommt. Er führt seinen Erfolg darauf zurück.
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=13716 · Koblenz, so waren die Durchsagen eigentlich gedacht: „Ich dachte, dann kommen halt so Anweisungen wie zum Beispiel Adam, bieg links ab oder sowas.“
+- 2018-06-28 · https://youtu.be/Ma_ArBYCDu8?t=338 · Marburg, er gibt eine Zuschauerfrage weiter: „ich verstehe die Frage ehrlich gesagt selbst nicht“
 - 2022-09-10 · https://youtu.be/Sj7YzOXpNjc?t=715 · „das hat mich generell erfolgreich gemacht: alles zu machen, was die anderen sagen“
+- 2022-11-10 · https://youtu.be/1tZqXlMKwHE?t=324 · der Chat rät ihm, in Ruhe zu essen: „Da gefällt mir der Befehlston nicht. Da werde ich jetzt in Hektik essen.“
 - 2024-06-29 · https://youtu.be/QtIUi7hYbXo?t=628 · TwitchCon Rotterdam, der Chat wählt für ihn die Cap mit der 42: „kann das sein dass wir uns ein bisschen auseinander entwickelt haben“
 - 2025-03-01 · https://youtu.be/5WrMvEulhHk?t=954 · Chat stimmt den Text eines Kennzeichenschilds ab
 - 2026-04-19 · https://youtu.be/V0KkmYixWr0?t=41 · Chat erhöht das Trainingsgewicht: „Ihr lässt euch nicht lumpen.“ … „Aber wir gucken mal, was 40 mit mir macht.“
@@ -1195,6 +1218,10 @@ Gruß an die Mutter oder Verwandte in die Kamera, auch von Passanten.
 57. „13 SIM-Karten waren nicht genug.“ (Titel seiner Biografie, falls er eine schreibt) – 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=8142
 58. „Rekorde sind da, um sie gebrochen zu bekommen, ne?“ – 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=4345
 59. „Sie löschen jetzt alle Frequenzen!“ (der Hausmeister in Gifhorn 2019, wie Adam es im Podcast erzählt) – 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=7648
+60. „So, genau hier wollte ich parken.“ (am Rennspiel, nach einem unsanften Halt) – 2025-08-22/24 · https://youtu.be/pT_nBZpnquU?t=747
+61. „Ich fahre einen halben Looping, aber horizontal.“ (mit dem Modellflugzeug) – 2025-02-15 · https://youtu.be/iELgQN57kLc?t=1227
+62. „Ja, das Schlamassel, das höre ich mir jetzt mal an.“ (so stellt er sich Zuschauer beim Bergwandern vor) – 2025-04-14/17 · https://youtu.be/FrBEZYdThPc?t=308
+63. „Der Laptop sitzt neben mir.“ (im Flugzeug, offenbar auf die Frage nach seinem Sitznachbarn) – 2021-12-27 · https://youtu.be/CDrbG6bQLfc?t=65
 
 ---
 
@@ -1216,8 +1243,13 @@ Gruß an die Mutter oder Verwandte in die Kamera, auch von Passanten.
 - **„Das internationale Buch“**, eine Buchhandlung, die klingt, „als hätten sie nur ein Buch“ · 2018-03-22 · https://youtu.be/00_TUR7pJ64?t=128
 - **„Nach 58 Jahren Internet“** hat er noch nie jemanden durch Argumente umgestimmt gesehen · 2018-05-24 · https://youtu.be/i18ttNga9wE?t=4580
 - **Kürzestes Interview aller Livestreams**: Die Frau sagt offenbar nur, dann solle er mal machen, und geht weiter. Adam: „Ja, mache ich auch. Dankeschön.“ · 2018-05-31 · https://youtu.be/nHTChGOewT8?t=0
+- **Neues Projekt in Trier**: Die Begleitung kennt sich in der eigenen Stadt kaum aus, also heißt das Format jetzt: „Adam zeigt Einwohnern der Stadt ihre Stadt.“ · 2018-09-13 · https://youtu.be/K-63iuFbHcc?t=633
+- **Sieger**: Frage aus dem Chat an Passanten: „Werden die Einwohner von Siegen Sieger genannt?“ · 2018-11-08 · https://youtu.be/i4qDc0QIwm4?t=249
 - **Der erste Clip machte ihn „reich“**: insgesamt 0 Dollar · 2018-11-16 · https://youtu.be/PhPI5puqP5Q?t=33
+- **Zahlen mit Liebe**: Am eigenen Weihnachtsmarktstand in Gifhorn gibt es die Hälfte umsonst, denn „Es gibt Leute, die zahlen mit Liebe.“ · 2018-11-29 · https://youtu.be/QFg1HIviH9Q?t=678
+- **100 Marken einzeln**: Adam zum Briefmarkenautomaten in Baden-Baden: „Druckst du mir jetzt echt 100 Marken?“ · 2019-02-21 · https://youtu.be/ebEfzu1IA5U?t=720
 - **Negative Bewertungen am Flughafen in China** · 2019-08-01 · https://youtu.be/aVsY4G8am8Q?t=635
+- **Rückwärts gefeilscht**: 70 statt 68,50 Euro: „Und dann habe ich jetzt mehr bezahlt, was ja auch sehr gut ist.“ · 2019-08-23 · https://youtu.be/9JF8gojHPeY?t=808
 - **Wünsche-Kette**: „dass dein Kopfkissen immer eine kalte Seite hat …“ – Antwort „immer festen Stuhlgang“ · 2023-07-21/23 · https://youtu.be/l64exJ41IIU?t=604
 - **Videobotschaft ans zukünftige Kind**: „Es tut mir leid, dass ich dich erst mit 42 bekommen habe.“ · 2024-03-03 · https://youtu.be/6o68Nw2ahjA?t=688
 - **Heiratsantrag im Stream**, Geschenk ein Prozessor, „dass die Ehe reibungslos läuft, ohne Lags“ · 2023-05-06 · https://youtu.be/Ogd5pVtmQRU?t=730

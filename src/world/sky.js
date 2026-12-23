@@ -48,9 +48,7 @@ const FADE = /* glsl */ `
 		#else
 		float shFar = 1.0;
 		#endif
-		float shFade = smoothstep( 0.0, ${EDGE}, shadowCoord.x ) * smoothstep( 0.0, ${EDGE}, 1.0 - shadowCoord.x )
-			* smoothstep( 0.0, mix( ${EDGE}, ${FAR}, max( - shFar, 0.0 ) ), shadowCoord.y )
-			* smoothstep( 0.0, mix( ${EDGE}, ${FAR}, max( shFar, 0.0 ) ), 1.0 - shadowCoord.y );
+		float shFade = cwRand( shadowCoord.xy, ${EDGE}, ${FAR}, shFar );
 		#ifdef CW_SUN
 		// wo die feine Karte ausläuft, übernimmt die weite (cwFarLit, curve.js): ein Schatten, nicht zwei übereinander
 		return mix( cwFarLit, mix( 1.0, shadow, shadowIntensity ), shFade );
@@ -72,7 +70,8 @@ const FADE = /* glsl */ `
     throw new Error('sky.js: PCF-Block in getShadow hat sich geändert');
   }
   THREE.ShaderChunk.shadowmap_pars_fragment = chunk.slice(0, start)
-    + 'if ( frustumTest ) shadow = cwShadow( shadowMap, shadowCoord.xyz, shadowMapSize );\n'
+    + 'vec3 shX = dFdx( shadowCoord.xyz );\nvec3 shY = dFdy( shadowCoord.xyz );\n'
+    + 'if ( frustumTest ) shadow = cwShadow( shadowMap, shadowCoord.xyz, shadowMapSize, shX, shY );\n'
     + FADE + chunk.slice(ende + end.length);
 }
 // Versatz der Schattenabfrage längs der Normalen mal (1 − |cos|) des Lichteinfalls: Flächen, die die Sonne

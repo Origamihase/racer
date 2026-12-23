@@ -115,8 +115,9 @@ export function fountainJet(b, x, y, z, top, wy, rnd, o = {}) {
   const { W } = b;
   const v = Math.sqrt(2 * 9.81 * top);
   const r = o.r ?? 0.045;
-  W.jet([x, y, z], [0, v, 0], wy, r, JET, { apex: true, n: b.lod ? 3 : 8, seg: b.lod ? 4 : 7, r1: r * 0.55, ph: x * 5 + z * 3, pulse: 0.35 });
-  W.drops([x, y + top * 0.25, z], [0, v * 0.87, 0], wy, o.drops ?? Math.round(6 + top * 4), JET, rnd, { spread: o.spread ?? 0.14 + top * 0.07, size: o.size ?? 0.028 + top * 0.004, spreadY: 0.12 });
+  W.jet([x, y, z], [0, v, 0], wy, r, JET, { apex: true, n: b.lod ? 3 : 8, seg: b.lod ? 4 : 7, r1: r * 1.2, ph: x * 5 + z * 3, pulse: 0.35 });
+  const size = o.size ?? 0.028 + top * 0.004;
+  W.drops([x, y + top * 0.25, z], [0, v * 0.87, 0], wy, o.drops ?? Math.round(6 + top * 4), JET, rnd, { spread: o.spread ?? 0.14 + top * 0.07, size, spreadY: 0.12, duese: [y, r * 1.8 + size] });
 }
 
 /** Kleiner sitzender Bär (Brunnenfigur), Blick nach +z, Höhe etwa 0,9 · s. */

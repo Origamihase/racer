@@ -59,11 +59,11 @@ const src = (f) => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8')
   const ch = THREE.ShaderChunk.shadowmap_pars_fragment;
   const pcf = ch.slice(ch.indexOf('float getShadow( sampler2DShadow'), ch.indexOf('#elif defined( SHADOWMAP_TYPE_VSM )'));
   ok(pcf.length > 100 && !pcf.includes('interleavedGradientNoise( gl_FragCoord'), 'Schatten: Die PCF-Abfragen drehen sich noch mit Rauschen nach Bildpunkten');
-  // Der gemeinsame Filter von feiner und weiter Karte hängt nur an Schattenkoordinaten.
-  // Seine Gewichte und ihren Schwerpunkt prüft schattenbild-test über eine volle Texelbreite.
-  const filter = ch.match(/float cwShadow\([^{}]+\{([^{}]+)\}/)?.[1] ?? '';
-  ok(pcf.includes('shadow = cwShadow( shadowMap, shadowCoord.xyz, shadowMapSize )') && !pcf.includes('vogelDiskSample('), 'Schatten: PCF nutzt nicht den festen Texelfilter');
-  ok(filter.includes('floor( p )') && filter.includes('fract( p )') && !/gl_FragCoord|[Nn]oise/.test(filter), 'Schatten: Filter ist nicht am Texelraster verankert');
+  // Der gemeinsame Filter von feiner und weiter Karte (curve.js) hängt nur an der Lage in der Karte. Was er zeigt, prüft
+  // schattenflimmern-test.
+  const filter = ch.slice(ch.indexOf('float cwTiefe('), ch.indexOf('float cwRand('));
+  ok(pcf.includes('shadow = cwShadow( shadowMap, shadowCoord.xyz, shadowMapSize, shX, shY )') && !pcf.includes('vogelDiskSample('), 'Schatten: PCF nutzt nicht den festen Filter');
+  ok(filter.includes('float cwShadow(') && !/gl_FragCoord|[Nn]oise/.test(filter), 'Schatten: Der Filter rauscht nach Bildpunkten');
 }
 
 // --- 4. Frosch ohne Stroboskop ----------------------------------------------------------------------------------------

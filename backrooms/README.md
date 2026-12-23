@@ -4,10 +4,10 @@ Hier liegt, was nicht zum Spiel gehört, aber zu gut ist, um verloren zu gehen. 
 
 ## wissensarchiv/ – SkylineTV-Wissensarchiv
 
-Ziel: „soviel wie möglich an SkylineTV-Live-Wissen sammeln“. Der Stand vom 23.12.2026 umfasst sieben Quellen mit zusammen 41.788 Einträgen, jeder mit Quelle:
+Ziel: „soviel wie möglich an SkylineTV-Live-Wissen sammeln“. Der Stand vom 23.12.2026 umfasst sieben Quellen mit zusammen 42.117 Einträgen, jeder mit Quelle:
 
 - **YouTube:** Der Kanal @SkylineTV ist komplett erfasst, 623 Videos. Alle 623 sind vollständig gelesen: 583 über YouTube-Transkripte, 9 über Gemini-Transkripte von Michael und 31 lange Aufzeichnungen von 2017/18 über Whisper. Whisper tippt auf Michaels Laptop die Tonspur ab. Darin steckt unter anderem die Entstehung von BrunnenTV (Augsburg, 04.05.2017).
-  Am 22. und 23.12.2026 kam die zweite Lesung dazu: 330 Videos noch einmal von der ersten bis zur letzten Minute, 299 davon mit YouTube-Untertiteln und Whisper-Text nebeneinander. Das brachte 9.492 neue Einträge (`paket-70.md` bis `paket-130.md`) und 4.296 Berichtigungen. Die übrigen Videos folgen, sobald Whisper mit ihnen fertig ist.
+  Am 22. und 23.12.2026 kam die zweite Lesung dazu: 570 Videos noch einmal von der ersten bis zur letzten Minute, 299 davon mit YouTube-Untertiteln und Whisper-Text nebeneinander. Das brachte 9.821 neue Einträge (`paket-70.md` bis `paket-133.md`) und 4.374 Berichtigungen. Die übrigen 53 Videos folgen, sobald Whisper mit ihnen fertig ist.
 - **Twitch:** Alle 1.018 Clips und 7 VODs von skylinetvlive (2019 bis 2026), abgetippt mit Whisper, 2.374 Einträge (`twitch/befunde/paket-01.md` bis `paket-05.md`, nach Datum geordnet). Am 23.12.2026 ein zweites Mal gelesen: 707 Notizen berichtigt, alle Zitate mit den Abschriften verglichen. Bei 975 Clips steht jetzt der Stream, aus dem sie stammen, bei 304 dieselbe Stelle im YouTube-Video. Ein VOD (1134958247) ist nur für Abonnenten und fehlt.
 - **BrunnenTV-Kanal:** Alle 94 Videos des Kanals @BrunnenTV (2017 bis 2022), abgetippt mit Whisper, 365 Einträge (`brunnentv/befunde.md`), mit einer Auswertung des Formats am Ende.
 - **SkylineTV-Wiki:** Der Export vom 15.11.2026 ist vollständig gelesen, 1.863 Seiten mit Inhalt.
@@ -40,6 +40,6 @@ Rohtexte sind absichtlich nicht im Repository, weil das Repository öffentlich i
 
 Nachnamen, Adressen, Telefonnummern und PINs von Privatpersonen gehören nicht hierher, auch wenn sie im Stream zu hören waren. Wer doch auf eine Stelle stößt, kürzt sie („Frau L.“).
 
-Datum: Jeder Beleg aus einem Video trägt den Tag des Streams, nicht den des Hochladens. Bekannt ist er für 502 der 623 Videos, aus dem Titel, der Stream-Seite oder der Episodenliste im Wiki, in vier Fällen aus einem Twitch-Clip derselben Stelle (`stream` und `stream_quelle` in `videos.json`). Bei den übrigen 121 steht der Tag des Hochladens mit dem Zusatz „(Upload)“. Dazwischen liegen oft Wochen, manchmal Jahre. Beschreibungen unter den Videos sind erst beim Hochladen geschrieben.
+Datum: Jeder Beleg aus einem Video trägt den Tag des Streams, nicht den des Hochladens. Bekannt ist er für 535 der 623 Videos, aus dem Titel, der Stream-Seite oder der Episodenliste im Wiki, in 4 Fällen aus einem Twitch-Clip derselben Stelle, in 29 Fällen, weil derselbe Wortlaut in einem anderen Video steht, dessen Tag feststeht (`stream` und `stream_quelle` in `videos.json`). Bei den übrigen 88 steht der Tag des Hochladens mit dem Zusatz „(Upload)“. Dazwischen liegen oft Wochen, manchmal Jahre. Beschreibungen unter den Videos sind erst beim Hochladen geschrieben.
 
 Markierungen: Einträge mit „[kein Gag]“ bleiben als Wissen erhalten, kommen aber nie ins Spiel. Dazu gehören Adams Tod, „Zukunftsadam“, Politik, echte Marken, Gesundheit echter Menschen, Privates Dritter und Streit mit anderen Personen. Echte Personen erscheinen im Spiel nur unter Parodienamen.

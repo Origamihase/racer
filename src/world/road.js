@@ -320,28 +320,6 @@ function zonePatch(material, kind, uniforms, Z) {
   material.customProgramCacheKey = () => 'curved-world-xxl-' + kind;
 }
 
-/**
- * Schattenmaterial der Pfosten (XXL): dieselben Lücken und Enden wie zonePatch(…, 'rail'). Der Schattenpass zeichnet
- * sonst mit dem Standard-Tiefenmaterial, und unsichtbare Pfosten hinter dem Ende einer Autobahn oder in der Lücke der
- * Planke am Keil würden Schatten werfen.
- */
-function zoneDepth(uniforms, Z) {
-  const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
-  m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, uniforms);
-    sh.vertexShader = zoneVertex(sh.vertexShader);
-    sh.fragmentShader = zoneGlsl(Z) + sh.fragmentShader.replace('#include <clipping_planes_fragment>', /* glsl */ `
-      if (vXxlD < uXxlClip.x || vXxlD > uXxlClip.y) discard;
-      float xxlW0 = xxlW(uXxlJ.x, uXxlJ.y);
-      float xxlW1 = xxlW(uXxlJ.z, uXxlJ.w);
-      if (vXxlX > ${ROAD.right.toFixed(2)} && ((xxlW0 >= 0.0 && xxlW0 < ${Z.railGap.toFixed(2)}) || (xxlW1 >= 0.0 && xxlW1 < ${Z.railGap.toFixed(2)}))) discard;
-      if (vXxlX < ${OPP_EDGE_X.toFixed(2)} && xxlGapU() >= 0.0) discard;
-#include <clipping_planes_fragment>`);
-  };
-  m.customProgramCacheKey = () => 'xxl-depth-rail';
-  return m;
-}
-
 export class Road {
   /**
    * Bankette flach bei y = 0 (Breite opts.verge, Polygon-Offset opts.vergeLayer), kein ferner Boden (den liefert die
@@ -428,7 +406,10 @@ export class Road {
       }
     }
     this.posts.frustumCulled = false;
-    this.posts.castShadow = true;
+    // Kein Schatten, wie bei der Planke: Sonst huschte neben der Straße alle 2 m ein einzelner dunkler Strich vorbei,
+    // bei Tempo 100 vierzehn je Sekunde (Testfahrt 23.12.2026: „jede Menge flimmernder Schatten“). Gilt für alle
+    // Planken: xxl/roadkit.js, xxl/junction.js, xxl/anschluss.js.
+    this.posts.castShadow = false;
     this.group.add(this.posts);
 
     // Leitpfosten (alle 50 m): weiß mit schwarzem Band und Reflektor
@@ -467,7 +448,6 @@ export class Road {
     zonePatch(pfuetzen(asphaltKorn(this.roadMat, 14, 26)), 'road', this.zoneU, opts.zone);
     zonePatch(this.grassMat, 'verge', this.zoneU, opts.zone && { ...opts.zone, verge: opts.verge });
     for (const m of [this.railMat, postMat, whiteMat, blackMat, reflMat]) zonePatch(m, 'rail', this.zoneU, opts.zone);
-    this.posts.customDepthMaterial = zoneDepth(this.zoneU, opts.zone);
 
     // --- Leuchtende linke Spur ------------------------------------------
     this.laneUniforms = {

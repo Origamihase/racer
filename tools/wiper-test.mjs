@@ -117,7 +117,7 @@ for (const fw of [0, 1, 2, 3]) {
 }
 check(wipes[3] > wipes[1], `höhere Firmware wischt öfter (Stufe 1: ${wipes[1]}, Stufe 3: ${wipes[3]})`);
 
-// Taste E bei Firmware 0: nie ein ganzer Wisch, nur ein Zucken (oder nichts, solange der Wischer schon unterwegs ist)
+// Taste X bei Firmware 0: nie ein ganzer Wisch, nur ein Zucken (oder nichts, solange der Wischer schon unterwegs ist)
 {
   const ws = new Windshield();
   ws.debugSeed(7);
@@ -130,7 +130,7 @@ check(wipes[3] > wipes[1], `höhere Firmware wischt öfter (Stufe 1: ${wipes[1]}
     for (let k = 0; k < 90; k++) ws.update(DT, { speed: 30, camera, carMatrix });
   }
   check(!seen.has('wipe') && [...seen].every((v) => v === 'twitch' || v === null),
-    `Taste E bei Firmware 0: nur 'twitch' oder null (${[...seen].join(', ')})`);
+    `Taste X bei Firmware 0: nur 'twitch' oder null (${[...seen].join(', ')})`);
 }
 
 // trocken: nur seltene, kurze Fehlalarme (etwa einer je ein bis zwei Minuten)
