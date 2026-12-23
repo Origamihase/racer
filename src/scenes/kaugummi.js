@@ -127,7 +127,7 @@ function toBody(p, out) {
  */
 function shot(s, dx = 0, k = 1) {
   const sg = kgRun.sg;
-  const hoch = window.innerWidth < window.innerHeight ? (s.hoch ?? 0) : 0;
+  const hoch = window.innerHeight >= window.innerWidth ? (s.hoch ?? 0) : 0;
   kam.pos.lerp(P.set(s.pos[0] * sg + dx, s.pos[1], s.pos[2]), k);
   kam.look.lerp(L.set(s.look[0] * sg + dx, s.look[1] + hoch, s.look[2]), k);
   kam.fov += (s.fov - kam.fov) * k;
