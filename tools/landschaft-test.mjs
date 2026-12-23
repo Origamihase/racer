@@ -2,6 +2,8 @@
 // 1. Die Daten packen sich aus und stimmen mit der Erde überein: die Alpen hoch, die Norddeutsche Tiefebene flach, der
 //    Schwarzwald bewaldet, Frankfurt bebaut, die Magdeburger Börde Acker.
 // 2. Die Karte malt so viel Wald, wie WorldCover hat (FOREST_T in landpaint.js), und Siedlungsfläche nicht mehr als dort.
+//    Zwei Kacheln nebeneinander ergeben dasselbe Bild wie eine große, auch in einem Browser wie Firefox, der beim
+//    Hochziehen nur Bildpunkte aus dem Ausschnitt nimmt, den drawImage nennt.
 // 3. Die Welt neben der Straße (world/xxl/landcover.js, fieldplan.js) folgt der Karte: auf Fahrten durch Deutschland
 //    sind die Läufe lückenlos, lang genug und für denselben Abschnitt dieselben; Felder liegen nur an Landstraßen und
 //    Zubringern, nur in Ackerläufen, nie auf Brücken oder an den Enden des Abschnitts, und überlappen sich nicht. Ihre
@@ -11,7 +13,7 @@
 //    flach; Schnee nur, wo die Gipfel hoch genug sind.
 const G = await import('../src/map/graph.js');
 const { loadLandscape, heightAt, coverAt, landscapeReady } = await import('../src/map/landscape.js');
-const { coverMask } = await import('../src/map/landpaint.js');
+const { coverMask, paintLandscape } = await import('../src/map/landpaint.js');
 const { sectionCover, COVER, KINDS } = await import('../src/world/xxl/landcover.js');
 const { fieldsOf, CROPS, FIELD } = await import('../src/world/xxl/fieldplan.js');
 const { bridgesOf } = await import('../src/world/xxl/bridgeplan.js');
@@ -79,6 +81,101 @@ um /= n;
 ok(Math.abs(mask - raw) < 0.06, `Karte malt ${(mask * 100).toFixed(1)} % Wald, WorldCover hat ${(raw * 100).toFixed(1)} %`);
 ok(raw > 0.25 && raw < 0.45, `Waldanteil Deutschlands ${(raw * 100).toFixed(1)} % (erwartet rund ein Drittel)`);
 ok(um <= ur * 1.3 && um > ur * 0.4, `Karte malt ${(um * 100).toFixed(1)} % Siedlung, WorldCover hat ${(ur * 100).toFixed(1)} %`);
+
+// Kacheln ohne Naht (Audit 11, Runde 64, Befund A2, 22.12.2026): In Firefox zog sich an jeder Kachelgrenze der großen Karte
+// eine gerade Kante durch Wald und Relief. drawImage begann hinter dem Rand des gröberen Gitters und verließ sich
+// darauf, dass der Browser die Nachbarn trotzdem von dort holt. Nachgebaut ist hier ein Browser, der das nicht tut.
+class Gitter {
+  constructor(width, height) {
+    Object.assign(this, { width, height, bild: null });
+  }
+  getContext() {
+    return {
+      createImageData: (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }),
+      putImageData: (bild) => (this.bild = bild),
+    };
+  }
+}
+/** Leinwand mit zwei Schichten (Farbe, Relief): zieht hoch wie Firefox und zählt, was ein Browser außerhalb bräuchte. */
+function leinwand(w, h) {
+  const schichten = [];
+  let pfad = null;
+  let clip = [0, 0, w, h];
+  let fehlt = 0;
+  const ctx = {
+    save() {}, restore() {}, setTransform() {}, beginPath() {},
+    rect: (x, y, b, t) => (pfad = [x, y, x + b, y + t]),
+    clip: () => (clip = [Math.max(pfad[0], 0), Math.max(pfad[1], 0), Math.min(pfad[2], w), Math.min(pfad[3], h)]),
+    drawImage({ bild }, sx, sy, sw, sh, dx, dy, dw, dh) {
+      const out = new Float32Array(w * h * 4);
+      // Lage auf einer Achse: die beiden Nachbarn und ihr Gewicht, auf den Ausschnitt begrenzt; Chromium braucht vier
+      const lage = (p, s0, sl, d0, dl, ende) => {
+        const q = s0 + ((p + 0.5 - d0) * sl) / dl - 0.5;
+        const i = Math.floor(q);
+        const [von, bis] = [Math.ceil(s0), Math.min(Math.floor(s0 + sl), ende) - 1];
+        if (i - 1 < von || i + 2 > bis) fehlt++;
+        return [Math.min(Math.max(i, von), bis), Math.min(Math.max(i + 1, von), bis), q - i];
+      };
+      const X = [];
+      const [links, oben] = [Math.max(clip[0], dx), Math.max(clip[1], dy)];
+      const [rechts, unten] = [Math.min(clip[2], dx + dw), Math.min(clip[3], dy + dh)];
+      for (let x = links; x < rechts; x++) X[x] = lage(x, sx, sw, dx, dw, bild.width);
+      for (let y = oben; y < unten; y++) {
+        const [j0, j1, v] = lage(y, sy, sh, dy, dh, bild.height);
+        for (let x = links; x < rechts; x++) {
+          const [i0, i1, u] = X[x];
+          for (let c = 0; c < 4; c++) {
+            const an = (i, j) => bild.data[(j * bild.width + i) * 4 + c];
+            out[(y * w + x) * 4 + c] = (an(i0, j0) * (1 - u) + an(i1, j0) * u) * (1 - v) + (an(i0, j1) * (1 - u) + an(i1, j1) * u) * v;
+          }
+        }
+      }
+      schichten.push(out);
+    },
+  };
+  return { ctx, schichten, fehlt: () => fehlt };
+}
+const echtesGitter = globalThis.OffscreenCanvas;
+globalThis.OffscreenCanvas = Gitter;
+const KACHEL = 96;
+for (const [name, lat, lon, k, grob] of [['Thüringer Wald', 50.75, 10.8, 0.9, false], ['Erfurt', 50.95, 11.05, 3, false], ['Harz', 51.75, 10.7, 24, false], ['Garmisch im Navi', 47.45, 11.1, 9, true]]) {
+  const p = at(lat, lon);
+  const s = k * 71;
+  const x0 = p.x - KACHEL / s;
+  const y0 = p.y - KACHEL / s;
+  const ganz = leinwand(2 * KACHEL, 2 * KACHEL);
+  ok(paintLandscape(ganz.ctx, x0, y0, s, 2 * KACHEL, 2 * KACHEL, 0, 0, k, 'light', 71, grob), `${name}: keine Landschaft gemalt`);
+  let kante = 0; // größter Unterschied zum großen Bild, in Stufen von 255
+  let fehlt = ganz.fehlt();
+  let daneben = 0; // Farbe außerhalb der Kachel
+  let bunt = 0; // Unterschiede im Bild selbst: ohne Wald und Relief wäre jede Kachel nahtlos
+  for (let j = 0; j < 2; j++) {
+    for (let i = 0; i < 2; i++) {
+      const teil = leinwand(2 * KACHEL, 2 * KACHEL);
+      paintLandscape(teil.ctx, x0 + (i * KACHEL) / s, y0 + (j * KACHEL) / s, s, KACHEL, KACHEL, i * KACHEL, j * KACHEL, k, 'light', 71, grob);
+      fehlt += teil.fehlt();
+      teil.schichten.forEach((T, l) => {
+        const A = ganz.schichten[l];
+        for (let y = 0; y < 2 * KACHEL; y++) {
+          for (let x = 0; x < 2 * KACHEL; x++) {
+            const o4 = (y * 2 * KACHEL + x) * 4;
+            const drin = x >= i * KACHEL && x < (i + 1) * KACHEL && y >= j * KACHEL && y < (j + 1) * KACHEL;
+            for (let c = 0; c < 4; c++) {
+              if (drin) kante = Math.max(kante, Math.abs(A[o4 + c] - T[o4 + c]));
+              else if (T[o4 + c]) daneben++;
+              bunt = Math.max(bunt, Math.abs(A[o4 + c] - A[c]));
+            }
+          }
+        }
+      });
+    }
+  }
+  ok(ganz.schichten.length === 2 && bunt > 40, `${name}: zu wenig im Bild (${ganz.schichten.length} Schichten, Unterschiede bis ${bunt.toFixed(0)})`);
+  ok(daneben === 0, `${name}: Eine Kachel malt über ihren Rand hinaus (${daneben} Werte)`);
+  ok(kante <= 1.5, `${name}: Naht zwischen zwei Kacheln, bis zu ${kante.toFixed(0)} Stufen`);
+  ok(fehlt === 0, `${name}: ${fehlt} Zeilen und Spalten brauchen beim Hochziehen Proben, die drawImage nicht nennt`);
+}
+globalThis.OffscreenCanvas = echtesGitter;
 
 // --- 3. Welt neben der Straße ----------------------------------------------------------------------------------
 const byName = (name) => {

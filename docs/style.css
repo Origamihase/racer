@@ -15,7 +15,14 @@
 }
 
 * { box-sizing: border-box; }
+/* color-scheme: Was der Browser selbst zeichnet, Rollbalken und Schieberegler, passt damit zu den dunklen Karten. Unter
+   Windows stand sonst am rechten Rand jeder Karte, die rollt, ein weißer Streifen von oben bis unten. Und der erzwungene
+   Dunkelmodus auf Android färbt die Seite nicht noch einmal um.
+   text-size-adjust: Das iPhone vergrößert quer kleine Schrift in breiten Kästen von selbst, und die Texte passen nicht mehr. */
+html { color-scheme: dark; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0c0f; }
+/* (schmal und ohne eigene Schiene: Die runden Ecken der Karte bleiben ganz) */
+.screen, .card, .map-card, .map-chips { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.32) transparent; }
 body { font-family: var(--font); color: var(--text); user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 #app { position: fixed; inset: 0; }
 /* das Fahrbild nimmt beim Fahren jede Berührung neben den Touch-Knöpfen an: Zwei Finger darauf zoomen nicht die Seite
@@ -157,7 +164,7 @@ body { font-family: var(--font); color: var(--text); user-select: none; -webkit-
 /* zweite Reihe: Navi-Ansage der Ansichten ohne Mittelbildschirm und der Balken der linken Spur, nebeneinander – passen
    beide nicht in eine Zeile, rückt der Balken unter die Ansage (Code-Audit 11 R55-G1, 20.12.2026: In 722 bis 850 px
    Breite bekam die Ansage neben ihm 84 bis 132 px und stand als Säule aus Buchstaben bis in die Bildmitte) */
-.top-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 0 6px; }
+.top-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 0 6px; max-width: 100%; }
 .leftlane { position: relative; flex: 0 1 auto; width: 300px; min-width: 0; overflow: hidden; background: rgba(20, 50, 120, 0.86); border: 1px solid rgba(120,170,255,0.6);
   border-radius: 10px; padding: 3px 12px 7px; text-align: center; font-weight: 700; font-size: 14px; line-height: 19px; box-shadow: 0 0 18px rgba(60,120,255,0.4); animation: toastin 0.3s; }
 .leftlane.active { background: rgba(30, 90, 220, 0.92); animation: lanepulse 1s infinite; }
@@ -185,6 +192,9 @@ body { font-family: var(--font); color: var(--text); user-select: none; -webkit-
 .top-strip.enger .navi-turn-dist { font-size: 13.5px; }
 .top-strip.enger .toast { font-size: 12px; line-height: 15px; }
 .top-strip.enger:has(> .notice > .toast) .leftlane { display: none; }
+/* reicht auch das nicht (kleines Handy, lange Ansage, dazu der Balken der linken Spur): erst das Gebot, dann die nächste
+   Ausfahrt */
+.top-strip.ohne-gebot .navi-line.wrap > .navi-bid, .top-strip.ohne-next .navi-next { display: none; }
 
 /* ein Hinweis nach dem anderen (ui.js toast): eine kleine Reihe */
 .notice { display: flex; justify-content: center; }
@@ -292,12 +302,13 @@ body { font-family: var(--font); color: var(--text); user-select: none; -webkit-
 .brunnentv-rubrik { font-size: 12px; font-weight: 800; line-height: 1.3; color: var(--gold); white-space: nowrap; }
 .brunnentv-rubrik:empty { display: none; }
 /* Herr Schönnbruns Wertung (ui.js wertung, game/wertung.js): am rechten Rand unter dem Chat, nur solange die Folge
-   läuft (der Wagen steht) – die Bildmitte mit dem Brunnen bleibt frei. Zeile für Zeile, zuletzt Note und Stufe. */
-.wertung { position: absolute; right: 14px; top: calc(max(98px, 23vh) + 10px); width: min(272px, 34vw); z-index: 3; padding: 8px 10px 9px; border-radius: 14px;
+   läuft (der Wagen steht) – die Bildmitte mit dem Brunnen bleibt frei. Zeile für Zeile, zuletzt Note und Stufe.
+   (Sie steht im Streifen unten, fixed holt sie an ihren Rand; hochkant bleibt sie darin, .wertung-streifen) */
+.wertung { --luft: 2px; --satz: 56px; position: fixed; right: 14px; top: calc(max(98px, 23vh) + 10px); width: min(272px, 34vw); z-index: 3; padding: 8px 10px 9px; border-radius: 14px;
   background: linear-gradient(180deg, rgba(10, 40, 80, 0.9), rgba(6, 22, 46, 0.9)); border: 2px solid rgba(190, 236, 255, 0.8); box-shadow: 0 4px 18px rgba(0, 20, 60, 0.45);
   font-size: 13px; line-height: 1.25; color: #e8f6ff; animation: wertungin 0.45s cubic-bezier(.2,1.3,.4,1); }
-.wertung-head { font-weight: 900; font-size: 14px; letter-spacing: 0.01em; color: #fff; margin-bottom: 4px; text-shadow: 0 1px 0 rgba(0, 40, 80, 0.6); }
-.wertung-rows { display: grid; gap: 2px; }
+.wertung-head { font-weight: 900; font-size: 14px; letter-spacing: 0.01em; color: #fff; margin-bottom: calc(2 * var(--luft)); text-shadow: 0 1px 0 rgba(0, 40, 80, 0.6); }
+.wertung-rows { display: grid; gap: var(--luft); }
 .wertung-row { display: grid; grid-template-columns: 20px auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 6px; align-items: baseline; opacity: 0; animation: wertungin 0.35s ease-out forwards; }
 .wertung-icon { grid-row: 1 / span 2; text-align: center; }
 .wertung-name { font-weight: 700; color: #bfe3ff; white-space: nowrap; }
@@ -308,20 +319,46 @@ body { font-family: var(--font); color: var(--text); user-select: none; -webkit-
 .wertung-bar { grid-column: 2 / span 2; height: 4px; margin: 1px 0 2px; border-radius: 2px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
 .wertung-bar > i { display: block; height: 100%; background: linear-gradient(90deg, #5fc8ff, #9cf0ff); }
 .wertung-row.bogen .wertung-wert { background: linear-gradient(90deg, #ff5a5a, #ffb347, #ffe66a, #6fe08a, #5fb8ff, #a98bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.wertung-fazit { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(190, 236, 255, 0.35); display: flex; flex-direction: column; align-items: flex-start; opacity: 0; animation: wertungin 0.45s cubic-bezier(.2,1.4,.4,1) forwards; }
+.wertung-fazit { margin-top: calc(3 * var(--luft)); padding-top: calc(3 * var(--luft)); border-top: 1px solid rgba(190, 236, 255, 0.35); display: flex; flex-direction: column; align-items: flex-start; opacity: 0; animation: wertungin 0.45s cubic-bezier(.2,1.4,.4,1) forwards; }
 .wertung-note { font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
 .wertung-titel { font-size: 17px; font-weight: 900; color: #fff; text-wrap: balance; }
 .wertung-fazit.vip .wertung-titel { color: var(--gold); text-shadow: 0 0 12px rgba(255, 210, 90, 0.6); }
 @keyframes wertungin { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: none; } }
-@media (max-width: 480px), (max-height: 500px) { .wertung { width: min(220px, 44vw); font-size: 11.5px; padding: 6px 8px; } .wertung-head { font-size: 12px; white-space: normal; } .wertung-titel { font-size: 14px; } }
-/* hochkant (Handy) stehen unter dem Chat schon die Ansagen der Navi-Zeile: Die Karte rückt an den unteren rechten Rand
-   über die BrunnenTV-Bauchbinde, der Brunnen selbst bleibt in der Bildmitte frei */
-@media (max-width: 760px) and (orientation: portrait) { .wertung { top: auto; bottom: 78px; } }
+/* klein und dicht: auf dem Handy und überall, wo die Karte unten rechts in der Ecke steht */
+@media (max-width: 480px) { .wertung { --luft: 1px; --satz: 42px; font-size: 11.5px; padding: 6px 8px; } .wertung-head { font-size: 12px; } .wertung-titel { font-size: 14px; } }
+.hud.wertung-ecke .wertung { --luft: 1px; font-size: 11.5px; padding: 6px 8px; }
+.hud.wertung-ecke .wertung-head { font-size: 12px; }
+.hud.wertung-ecke .wertung-titel { font-size: 14px; }
 .bottom-strip:has(> .sub-bar:not(.hidden)) > .brunnentv { display: none; }
 /* in der Folge am Brunnen (ui.js: Streifen .tv) steht der Wagen, und fast immer spricht jemand – das Navi, Mini Adam
-   durchs Megafon, OMI: Dort wartet die Bauchbinde nicht, sie steht über dem Untertitel, in jedem Format am Rand */
+   durchs Megafon, OMI: Dort wartet die Bauchbinde nicht, sie steht über dem Untertitel, hochkant unter ihm (am Rand
+   unten, .wertung-streifen) */
 .bottom-strip.tv { flex-direction: column; align-items: center; }
 .bottom-strip.tv:has(> .sub-bar:not(.hidden)) > .brunnentv { display: flex; }
+/* Wo unter dem Chat kein Platz für die Karte ist, sagt sicht.js wertungPlatz (ui.js layout setzt die Klasse). Vorher lagen
+   dort Bauchbinde, Untertitel, Navi-Zeile und auf Handys die Knöpfe auf ihr, in 30 von 45 gemessenen Fenstergrößen
+   (Code-Audit 11 R64-A6, 22.12.2026).
+   Quer in niedrigen und schmalen Fenstern: Sie steht klein in der Ecke unten rechts, der Streifen links daneben – in der
+   Mitte des Fensters, solange er dort 400 px breit sein kann, sonst rückt er nach links (auf dem Handy bis an die Hupe,
+   --folge-links). Der Hinweis des Rahmens wartet, wie auf Handys. */
+.hud.wertung-ecke .wertung { top: auto; bottom: 10px; width: 220px; }
+.hud.wertung-ecke .bottom-strip.tv { left: max(var(--folge-links, 14px), min(242px, 100vw - 642px)); right: 242px; max-width: none; }
+.hud.wertung-ecke:has(.bottom-strip.tv) .rahmen-caption { visibility: hidden; }
+/* Hochkant: Sie bleibt im Streifen, breit und flach in zwei Spalten – von oben nach unten Karte, Untertitel, Bauchbinde.
+   So kann nichts auf dem anderen liegen, und der Brunnen darüber bleibt frei. Spricht gerade niemand, hält die Karte den
+   Platz für eine Zeile frei (--satz), statt bei jedem Satz zu springen. */
+.hud.wertung-streifen .bottom-strip.tv { left: 14px; right: 14px; width: auto; max-width: none; }
+.hud.wertung-streifen .bottom-strip.tv > .brunnentv { order: 1; }
+.hud.wertung-streifen .wertung { position: static; width: min(440px, 100%); }
+.hud.wertung-streifen .wertung-rows { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); column-gap: 10px; }
+.hud.wertung-streifen .wertung-row { column-gap: 4px; }
+.hud.wertung-streifen .wertung-fazit { flex-flow: row wrap; align-items: baseline; gap: 0 10px; }
+.hud.wertung-streifen .bottom-strip.tv:not(:has(> .sub-bar:not(.hidden))) > .wertung { margin-bottom: var(--satz); }
+/* (kurze Handys hochkant, iPhone SE: ohne die Balken unter den Werten, sonst reicht die Karte bis an den Hinweis oben) */
+@media (orientation: portrait) and (max-height: 600px) {
+  .hud.wertung-streifen .wertung { padding: 4px 8px; font-size: 11px; }
+  .hud.wertung-streifen .wertung-bar { display: none; }
+}
 /* Startszene der Reise (ui.show(false, true)): vom HUD nur der Untertitel */
 .hud.subs > :not(.bottom-strip), .hud.subs .bottom-strip > :not(.sub-bar) { display: none !important; }
 @media (min-width: 1240px) and (min-height: 561px) {
@@ -361,14 +398,15 @@ body { font-family: var(--font); color: var(--text); user-select: none; -webkit-
   /* die Karte liegt auf dem Chat: Ein kurzer Tipp deckt ihn nicht ganz, darum tritt er so lange zurück */
   .hud:has(> .hint-card:not(.hidden)) > .chat { visibility: hidden; }
 }
-/* hochkant auch mit Tastatur auf dem Chat-Feld (ui.js layout: hint-oben; Audit 11, Befund B7 – unten links wuchs die
-   schmale Karte über den Untertitel); der Streifen oben rückt so lange unter die Karte (ui.js placeStrip) */
-.hud.hint-oben > .hint-card { left: auto; bottom: auto; top: 14px; right: 14px; width: min(310px, 30vw); max-width: none; z-index: 6; background: rgb(18, 19, 23); }
-.hud.hint-oben:has(> .hint-card:not(.hidden)) > .chat { visibility: hidden; }
+/* hochkant und in schmalen Fenstern auch mit Tastatur auf dem Chat-Feld (ui.js hintOben; Audit 11, Befund B7 – unten
+   links wuchs die schmale Karte über den Untertitel; R64-A5: in 683 × 625 auf die Navi-Zeile); der Streifen oben rückt
+   so lange unter die Karte (ui.js placeStrip) */
+.hud.hud-narrow > .hint-card { left: auto; bottom: auto; top: 14px; right: 14px; width: min(310px, 30vw); max-width: none; z-index: 6; background: rgb(18, 19, 23); }
+.hud.hud-narrow:has(> .hint-card:not(.hidden)) > .chat { visibility: hidden; }
 /* (in der schmalen Karte rückt eine Tastengruppe, die in eine neue Zeile bricht, nicht um ihren Abstand ein: In 360 × 740
    stand „Hupe“ sonst 3 px rechts über dem Rand der Karte – Code-Audit 11 R38-R2; der Abstand zwischen zwei Gruppen in
    einer Zeile ist dann der der Zeile) */
-.hud.hint-oben > .hint-card .hint-more { margin-left: 0; }
+.hud.hud-narrow > .hint-card .hint-more { margin-left: 0; }
 @media (max-width: 480px), (max-height: 500px) {
   .hint-card { padding: 6px 11px 8px; }
   .hint-title { font-size: 14px; }
@@ -460,9 +498,9 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 @media (pointer: coarse) {
   .hud:has(> .hint-card:not(.hidden)) > .drone-hud { visibility: hidden; }
 }
-/* hochkant auch mit Tastatur (ui.js hint-oben): Die Karte „So steuerst du“ lag dort beim ersten Start auf dem Kärtchen
+/* hochkant auch mit Tastatur (ui.js hintOben): Die Karte „So steuerst du“ lag dort beim ersten Start auf dem Kärtchen
    (Code-Audit 11, R6-L3) */
-.hud.hint-oben:has(> .hint-card:not(.hidden)) > .drone-hud { visibility: hidden; }
+.hud.hud-narrow:has(> .hint-card:not(.hidden)) > .drone-hud { visibility: hidden; }
 
 /* Blitzerfoto: unten rechts in der Ecke, unter dem Mittelbildschirm des Cockpits. Die Unterzeile richtet ihre
    Schriftgröße nach der Breite des Fotos selbst (cqw), damit sie bei jeder Fensterbreite ganz auf dem Rand steht */
@@ -623,17 +661,23 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 @media (pointer: coarse) { body.playing .touch { display: block; } }
 /* schmale Handys hochkant: Knöpfe kleiner, damit „Bremse“ nicht über dem Pfeil liegt */
 @media (max-width: 480px) {
-  .touch { --tb: min(84px, 19vw); }
+  .touch { --tb: min(84px, 19vw); --ts: 48px; }
   .touch button { width: var(--tb); height: var(--tb); font-size: 22px; }
   .touch .t-left { left: 12px; }
   .touch .t-right { left: calc(22px + var(--tb)); }
   .touch .t-gas { right: 12px; width: calc(var(--tb) * 1.14); height: calc(var(--tb) * 1.14); font-size: 16px; }
   .touch .t-brake { right: calc(22px + var(--tb) * 1.14); font-size: 14px; }
-  .touch .t-small { width: 48px; height: 48px; font-size: 20px; bottom: calc(var(--tb) * 1.14 + 40px); }
-  .touch .t-camera { left: 12px; } .touch .t-pause { left: 66px; }
-  .touch .t-horn { right: 12px; } .touch .t-wiper { right: 66px; } .touch .t-megafon { right: 120px; }
-  .touch .t-stop, .touch .t-way, .touch .t-kg { left: 120px; width: calc(100vw - 300px); max-width: 118px; height: 48px; bottom: calc(var(--tb) * 1.14 + 40px); font-size: 11px; }
+  .touch .t-small { width: var(--ts); height: var(--ts); font-size: 20px; bottom: calc(var(--tb) * 1.14 + 64px - var(--ts) / 2); }
+  .touch .t-camera { left: 12px; } .touch .t-pause { left: calc(18px + var(--ts)); }
+  .touch .t-horn { right: 12px; } .touch .t-wiper { right: calc(18px + var(--ts)); } .touch .t-megafon { right: calc(24px + 2 * var(--ts)); }
+  /* (die Pille füllt die Lücke zwischen den kleinen Knöpfen, 6 px Abstand auf beiden Seiten) */
+  .touch .t-stop, .touch .t-way, .touch .t-kg { left: calc(24px + 2 * var(--ts)); width: calc(100vw - 54px - 5 * var(--ts)); max-width: 118px; height: 48px; padding: 0 4px; bottom: calc(var(--tb) * 1.14 + 40px); font-size: 11px; }
 }
+/* 360 px breite Handys (die meisten mit Android) und schmalere: Die kleinen Knöpfe geben der Pille Platz. Vorher blieben
+   ihr dort 60 px, in 320 px Breite 20 px: „Ladestopp einplanen“, „BrunnenTV hier“ und „Kaugummi ziehen“ standen rechts
+   über ihrem Rand, zuletzt auf dem Megafon (Code-Audit 11 R64-A4) */
+@media (max-width: 374px) { .touch { --ts: 44px; } }
+@media (max-width: 339px) { .touch { --ts: 38px; } .touch .t-small { font-size: 18px; } }
 /* Handy quer: unten rechts liegt im Cockpit der Mittelbildschirm – Pfeile und Pedale kleiner und tiefer, rechts nur so
    viele kleine Knöpfe, wie neben den Bildschirm passen: das Megafon steht links, auf schmalen Handys auch der Scheibenwischer.
    --touch-top: Oberkante der kleinen Knöpfe (+ Abstand), darüber steht der Kürbis-Rahmen */
@@ -656,6 +700,24 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
   .touch .t-small { width: 44px; height: 44px; font-size: 19px; bottom: 100px; }
   .touch .t-pause { left: 64px; } .touch .t-megafon { left: 114px; } .touch .t-wiper { right: auto; left: 164px; }
   .touch .t-stop, .touch .t-way, .touch .t-kg { left: 214px; bottom: 100px; height: 44px; font-size: 11px; }
+}
+/* sehr niedrig quer, wie im Browser mit seiner Leiste (iPhones 325 bis 352 px, Android um 308 bis 356 px): Knöpfe und Pedale
+   kleiner und näher am Rand. Kamera, Pause und Megafon lagen sonst auf den untersten Zeilen des Info-Felds, und in der
+   Drohnenansicht war für Tacho und Karte kein Platz. Das Info-Feld ist dort so klein wie in schmalen Fenstern. (sicht.js
+   NIEDRIG_H; Code-Audit 11 R64-A7) */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 359px) {
+  :root { --touch-top: 134px; }
+  .touch .t-left, .touch .t-right { width: 68px; height: 68px; bottom: 8px; }
+  .touch .t-right { left: 90px; }
+  .touch .t-small { width: 44px; height: 44px; font-size: 19px; bottom: 82px; }
+  .touch .t-pause { left: 64px; } .touch .t-megafon { left: 114px; } .touch .t-wiper { right: 64px; }
+  .touch .t-stop, .touch .t-way, .touch .t-kg { left: 164px; bottom: 82px; height: 44px; font-size: 11px; }
+}
+/* (auf schmalen steht links auch der Scheibenwischer: über dem Anfang eines vierzeiligen Untertitels) */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 359px) and (max-aspect-ratio: 2.08/1) {
+  :root { --touch-top: 138px; }
+  .touch .t-small { bottom: 86px; }
+  .touch .t-stop, .touch .t-way, .touch .t-kg { left: 214px; bottom: 86px; }
 }
 
 /* --- Touch-Lenkung (src/ui/touch.js) ------------------------------------------ */
@@ -700,6 +762,61 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
   .touch .t-brake.tc-pedal { right: 100px; width: 80px; height: 80px; font-size: 15px; }
   .touch .t-gas.tc-pedal { width: 76px; height: 76px; }
 }
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 359px) {
+  .tc-hint { bottom: 16px; width: 160px; height: 48px; }
+  .touch .t-brake.tc-pedal { right: 94px; width: 74px; height: 74px; bottom: 8px; font-size: 14px; }
+  .touch .t-gas.tc-pedal { width: 72px; height: 72px; bottom: 8px; font-size: 14px; }
+  .touch.tc-cruise .t-gas.tc-pedal { font-size: 13px; }
+}
+
+/* --- Szenen auf dem Handy ------------------------------------------------------ */
+/* In einer Szene steht der Wagen, und die meisten Touch-Knöpfe tun nichts. Sie lagen nur auf dem Bild: auf Herrn
+   Schönnbruns Wertung (Code-Audit 11 R64-A6), hochkant am Weihnachtsmarkt auf dem, was Mini Adam gekauft hat (R64-A15).
+   src/ui/touch.js szene setzt die Klasse am body, stehen bleiben:
+   folge          BrunnenTV: Pause und Hupe (wer Walte entdeckt, hupt), unten in den Ecken; hochkant steht die Bauchbinde
+                  zwischen ihnen, quer der Streifen daneben
+   szene-automat  Kaugummiautomat: Pause, Hupe (nimmt die Wette an) und sein Knopf, alle, wo sie waren: Wer dort eben
+                  getippt hat, tippt weiter
+   szene-halt     Ladestopp und Weihnachtsmarkt: die Pause, unten in der Ecke */
+body.folge .touch > :not(.t-pause, .t-horn),
+body.szene-automat .touch > :not(.t-pause, .t-horn, .t-kg),
+body.szene-halt .touch > :not(.t-pause) { display: none; }
+:is(body.folge, body.szene-halt) .touch .t-small { bottom: 14px; }
+:is(body.folge, body.szene-halt) .touch .t-pause { left: 18px; }
+@media (pointer: coarse) {
+  :is(body.folge, body.szene-halt) { --touch-top: 78px; }
+}
+@media (pointer: coarse) and (orientation: portrait) {
+  /* (der Untertitel steht neben der Pause: Darüber hält Mini Adam in kurzen Fenstern, was er gekauft hat) */
+  body.szene-halt .bottom-strip { bottom: 20px; max-width: calc(100vw - 2 * 80px); }
+  .hud.wertung-streifen .bottom-strip.tv { bottom: 14px; }
+  .hud.wertung-streifen .bottom-strip.tv > .brunnentv { max-width: calc(100vw - 2 * 80px); }
+}
+@media (pointer: coarse) and (orientation: portrait) and (max-width: 480px) {
+  :is(body.folge, body.szene-halt) { --touch-top: 68px; }
+  :is(body.folge, body.szene-halt) .touch .t-small { width: 44px; height: 44px; }
+  :is(body.folge, body.szene-halt) .touch .t-pause { left: 12px; }
+  body.szene-halt .bottom-strip { max-width: calc(100vw - 2 * 62px); }
+  .hud.wertung-streifen .bottom-strip.tv > .brunnentv { max-width: calc(100vw - 2 * 60px); min-height: 44px; }
+}
+/* (360 px breit: zwischen den Ecken eine Spur kleiner, damit „BrunnenTV mit Herrn Schönnbrun“ in einer Zeile bleibt) */
+@media (pointer: coarse) and (orientation: portrait) and (max-width: 374px) {
+  .hud.wertung-streifen .brunnentv { gap: 5px; padding: 3px 6px 3px 3px; }
+  .hud.wertung-streifen .brunnentv-badge { width: 26px; height: 26px; }
+  .hud.wertung-streifen .brunnentv-logo { font-size: 14.5px; }
+  .hud.wertung-streifen .brunnentv-host { font-size: 11px; }
+}
+/* (die Karte unten rechts in der Ecke: beide Knöpfe nebeneinander links, der Streifen fängt neben ihnen an) */
+@media (pointer: coarse) {
+  .hud.wertung-ecke { --folge-links: 138px; }
+  body.folge .hud.wertung-ecke ~ .touch .t-small { bottom: 10px; }
+  body.folge .hud.wertung-ecke ~ .touch .t-pause { left: 14px; }
+  body.folge .hud.wertung-ecke ~ .touch .t-horn { left: 76px; right: auto; }
+}
+@media (pointer: coarse) and (max-height: 500px) and (max-aspect-ratio: 2.08/1), (pointer: coarse) and (max-height: 359px) {
+  .hud.wertung-ecke { --folge-links: 116px; }
+  body.folge .hud.wertung-ecke ~ .touch .t-horn { left: 64px; }
+}
 
 /* --- Menüs ------------------------------------------------------------------- */
 .screens { position: fixed; inset: 0; z-index: 30; display: none; --scr-pad: 28px; }
@@ -707,7 +824,8 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 .screens.dim { background: rgba(5, 6, 9, 0.55); backdrop-filter: blur(5px); }
 .screen { position: absolute; inset: 0; display: flex; align-items: safe center; justify-content: center; padding: var(--scr-pad); overflow: auto; }
 .screen-title { justify-content: flex-start; padding-left: clamp(20px, 6vw, 110px); background: linear-gradient(90deg, rgba(6,7,10,0.78) 0%, rgba(6,7,10,0.45) 38%, rgba(6,7,10,0) 62%); }
-.title-card { max-width: 560px; animation: titlein 0.8s ease-out; }
+/* (min-width 0: In einem schmalen Fenster wird die Karte so schmal wie der Platz daneben, statt rechts hinauszuragen) */
+.title-card { min-width: 0; max-width: 560px; animation: titlein 0.8s ease-out; }
 @keyframes titlein { from { opacity: 0; transform: translateX(-30px); } }
 .title-logo { display: flex; gap: 10px; align-items: center; margin-bottom: 4px; }
 .title-live { background: var(--live); padding: 3px 10px; border-radius: 6px; font-weight: 800; letter-spacing: 0.08em; font-size: 14px; animation: livepulse 2s infinite; }
@@ -757,7 +875,7 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 /* Titel: Wo die Knöpfe in Spalten stehen, gehen der erste und der letzte über die ganze Breite (unter „Feedback“ steht noch eine Zeile) */
 .title-card .menu .btn.primary, .title-card .menu .btn.feedback { grid-column: 1 / -1; }
 /* (die Zahlen dürfen breiter werden als die Karte: In der Reise sind es vier, und sie bleiben in einer Zeile, wo Platz ist) */
-.title-stats { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 22px; color: #e1e4ea; font-size: 15px; font-weight: 600; width: max-content; max-width: min(760px, calc(100vw - 56px)); }
+.title-stats { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 22px; color: #e1e4ea; font-size: 15px; font-weight: 600; width: max-content; max-width: min(760px, calc(100vw - clamp(20px, 6vw, 110px) - 28px)); }
 /* Die Zeile reicht über das Dunkel links hinaus wie der Tastenhinweis darunter, auf dem Handy quer auch die dritte Spalte der
    Knöpfe: Hell auf dem hellen Ladeplatz war „Start Erlensee“ in 844 × 390 und 1280 × 720 kaum zu lesen (Code-Audit 11 R63-A1) */
 .title-stats, .title-hint { text-shadow: 0 1px 3px rgba(0,0,0,0.9), 0 0 4px rgba(0,0,0,0.7), 0 0 10px rgba(0,0,0,0.6); }
@@ -766,7 +884,8 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
    auf ihr („Start Erlensee“ in 844 × 390, „0 von 427 Orten“ in 667 × 375; Code-Audit 11 R26-B2): rechts Platz für das
    Schild lassen */
 @media (orientation: landscape) { .title-stats { max-width: min(760px, calc(100vw - clamp(20px, 6vw, 110px) - 100px)); } }
-.title-hint { position: absolute; bottom: 18px; left: clamp(20px, 6vw, 110px); color: var(--sub); font-size: 13px; }
+/* (rechts endet sie vor dem Schild „Beta“: In schmalen Fenstern bricht sie um, sonst lief sie darunter durch) */
+.title-hint { position: absolute; bottom: 18px; left: clamp(20px, 6vw, 110px); right: 92px; color: var(--sub); font-size: 13px; }
 /* steht im Titel ein Hinweis (Erstattung, gebuchter Stream), wird die Karte höher: Der Tastenhinweis macht Platz */
 .screen-title.has-note .title-hint { display: none; }
 @media (orientation: landscape) and (min-height: 561px) and (max-height: 930px) {
@@ -1003,8 +1122,9 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 /* --- Navi-Ansage ohne Mittelbildschirm (XXL: Drohnenansicht und schmale Formate), im Streifen oben unter der Navi-Zeile
    Ein Ortsname bleibt ganz: ist der Streifen schmal (Handy), bricht der Text um, statt hinten gekürzt zu werden – aus
    „Ausfahrt Frankfurt (Oder)“ würde sonst „Ausfahrt Frank…“. Der Radius ist die halbe Höhe der einzeiligen Ansage. */
-.navi-turn { display: none; flex: 0 1 auto; align-items: center; gap: 8px; min-width: 0; background: var(--panel-strong); border: 1px solid var(--line);
+.navi-turn { display: none; flex: 0 1 auto; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-width: 0; max-width: 100%; background: var(--panel-strong); border: 1px solid var(--line);
   border-radius: 17px; padding: 3px 14px 3px 3px; font-size: 15.5px; line-height: 21px; box-shadow: 0 4px 16px rgba(0,0,0,0.3); }
+.navi-turn-line { display: flex; flex: 0 1 auto; align-items: center; gap: 8px; min-width: 0; }
 body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 /* in breiten Fenstern passt sie groß in eine Zeile neben den Spur-Balken */
 @media (min-width: 1240px) and (min-height: 561px) {
@@ -1016,9 +1136,15 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 .navi-turn-dist { flex: none; font-size: 17px; white-space: nowrap; }
 .navi-turn-text { min-width: 0; overflow-wrap: anywhere; color: #e3e6ec; }
 /* die nächste Ausfahrt (ui.js setTurn): ein blaues Schild mit weißem Rand wie die Wegweiser am Straßenrand */
-.navi-next { display: none; flex: 0 1 auto; min-width: 0; align-items: baseline; gap: 6px; padding: 1px 9px; border-radius: 8px;
+.navi-next { display: none; flex: 0 1 auto; min-width: 0; max-width: 100%; align-items: baseline; gap: 6px; padding: 1px 9px; border-radius: 8px;
   background: #2a5bb8; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.9); color: #ffffff; }
 .navi-next.on { display: inline-flex; }
+/* passt sie nicht neben die Ansage, steht sie in einer Reihe darunter; reicht auch die nicht für ihren Namen, wird ihre
+   Schrift kleiner, und die Überschrift weicht (ui.js turnReihen) */
+.top-strip .navi-turn.zwei { flex-direction: column; flex-wrap: nowrap; padding-inline: 9px; padding-bottom: 3px; border-radius: 13px; }
+.navi-turn.zwei > * { max-width: 100%; }
+.navi-turn.knapp > .navi-next { font-size: 0.88em; }
+.navi-turn.knapp > .navi-next > i { display: none; }
 .navi-next i { flex: none; font-style: normal; font-size: 0.8em; opacity: 0.85; white-space: nowrap; }
 .navi-next b { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .navi-next-d { flex: none; font-weight: 700; white-space: nowrap; }
@@ -1118,9 +1244,12 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   .btn.mc-pick { margin-top: 6px; padding: 8px; font-size: 14px; }
 }
 
+/* schmale und sehr niedrige Fenster (sicht.js infoWidth, NIEDRIG_H) */
+@media (max-width: 760px), (max-height: 359px) {
+  .hud-info { transform: scale(0.85); transform-origin: top left; }
+}
 @media (max-width: 760px) {
   .over-cols { grid-template-columns: 1fr; }
-  .hud-info { transform: scale(0.85); transform-origin: top left; }
   .chat { font-size: 12px; }
   .chat-list { font-size: 12px; }
   /* schmal: die Aktion über die ganze Breite, darunter Tastatur, Gamepad und Touch nebeneinander mit ihrem Namen */
@@ -1134,7 +1263,7 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 @media (max-width: 760px) and (orientation: portrait) {
   .jobs-mini, .wette-mini.on { display: none; }
   .chat { width: 42vw; }
-  .hint-card, .hint-card.tip, .hud.hint-oben > .hint-card { width: 42vw; }
+  .hint-card, .hint-card.tip, .hud.hud-narrow > .hint-card { width: 42vw; }
   /* das Info-Feld endet vor dem Chat: Wird eine seiner Zeilen dafür zu lang (vierstellige Zuschauerzahl, Tempomat
      bei dreistelligem Tempo), bricht sie um, statt unter den Chat zu wachsen. Die Mindestbreite (210 px) schlägt die
      Höchstbreite: unter 360 px Fensterbreite gibt sie nach, bis das Feld 2 px vor dem Chat endet – sonst lag es dort auf
@@ -1151,7 +1280,8 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 @media (max-height: 560px) {
   .jobs-mini, .wette-mini.on { display: none; }
   /* Blitzerfoto oben rechts auf dem Chat-Feld, damit es unten nicht abgeschnitten wird */
-  .photo { top: 14px; bottom: auto; width: min(220px, 34vh); z-index: 6; }
+  /* (hochkant höchstens so breit wie der Chat: Auf dem iPhone SE, 375 × 553, lag es sonst auf dem Info-Feld und der Navi-Zeile) */
+  .photo { top: 14px; bottom: auto; width: min(220px, 34vh, 40vw); z-index: 6; }
   .photo-cap, .photo-sub { white-space: normal; }
   .title-hint { display: none; }
 }
@@ -1170,16 +1300,19 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   .summary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 8px 0; }
   .sum { padding: 5px 9px; }
 }
-/* Titel: Logo, Untertitel und alle Knöpfe passen ohne Scrollen – unter „Losfahren“ stehen die sechs kleinen Einträge in
-   drei Spalten (am Rechner bis 640 Zeilen: 1366 × 768 mit Lesezeichenleiste) */
+/* Titel: Logo, Untertitel und alle Knöpfe passen ohne Scrollen (am Rechner bis 640 Zeilen: 1366 × 768 mit Lesezeichenleiste) */
 @media (max-height: 560px), (orientation: landscape) and (max-height: 640px) {
   .title-card h1 { font-size: 44px; margin: 4px 0 2px; }
   .title-card h2 { font-size: 18px; }
   .title-card .tagline { margin: 4px 0 10px; font-size: 14px; }
   .title-card .title-stats { margin-top: 10px; font-size: 13px; }
-  .title-card .menu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 560px; max-width: 100%; }
   .title-card .menu .btn { padding-block: 8px; font-size: 15px; }
   .title-card .menu .btn:not(.primary) { padding-inline: 10px; }
+}
+/* … quer stehen die sechs kleinen Einträge unter „Losfahren“ in drei Spalten. Hochkant bleiben es zwei wie auf jedem kurzen
+   Handy: Auf dem iPhone SE in Safari (375 × 553) lagen „BrunnenTV-Folgen“ und „Über das Spiel“ rechts außerhalb des Bilds */
+@media (orientation: landscape) and (max-height: 640px) {
+  .title-card .menu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 560px; max-width: 100%; }
 }
 /* --- HUD auf kleinen Formaten (Handy quer und hochkant): beide Streifen kompakt ------------------------------- */
 @media (max-height: 560px), (max-width: 480px) {
@@ -1192,7 +1325,7 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   .top-strip:has(> .notice > .toast) .leftlane { display: none; }
   /* die Akku-Kopie (nur hochkant, 8 s lang) nimmt hier den Platz der Navi-Ansage: Der Hinweis dazu bleibt stehen */
   .top-row:has(.akku-mini.on) .navi-turn { display: none; }
-  .leftlane { width: 230px; padding: 1px 10px 5px; font-size: 13px; line-height: 17px; }
+  .leftlane { width: 230px; max-width: 100%; padding: 1px 10px 5px; font-size: 13px; line-height: 17px; }
   .navi-turn { padding: 1px 11px 1px 3px; font-size: 14px; line-height: 18px; }
   .navi-turn-icon { width: 22px; height: 22px; }
   .navi-turn-dist { font-size: 15px; }
@@ -1282,7 +1415,7 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 .ep-place { font-size: 17px; font-weight: 800; line-height: 1.22; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .ep-place.long { font-size: 15.5px; }
 .ep-kind { font-size: 13px; color: #cfd5e2; overflow-wrap: anywhere; }
-.ep-intl { margin-left: 6px; color: #9fe0ff; white-space: nowrap; }
+.ep-intl { color: #9fe0ff; white-space: nowrap; }
 .ep-chat { grid-column: 1 / -1; font-size: 13px; line-height: 1.38; color: #e3e8f0; background: rgba(95, 208, 255, 0.08);
   border-left: 3px solid rgba(95, 208, 255, 0.7); border-radius: 6px; padding: 5px 9px; }
 .ep-chat-k { font-weight: 700; color: #9fe0ff; margin-right: 6px; white-space: nowrap; }

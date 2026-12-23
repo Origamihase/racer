@@ -80,9 +80,11 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
   Die Ausnahme sind Fernziele: Ab 30 Brunnen-Orten im Album bietet ganz selten jemand 250 € und mehr für einen Ort 25
   bis 60 Minuten entfernt – mit sofortigem Zuschlag, großer Ansage und doppelten Ortsspenden bei der Ankunft.
   Am Brunnen gibt es Ortsspenden – danach beginnt die nächste Runde wieder bei 10 €.
-- **Große Streamer:** König Knolli und Scarbex raiden den Stream im Wechsel und bringen Zehntausende Partypeople mit,
-  danach jubeln sie weiter und spenden ein paar Euro. BontanaBack und Scarbex wechseln sich beim großen Bieten ab. Wer
-  anfängt, ist von Stream zu Stream verschieden.
+- **Große Streamer:** König Knolli und Scarbex raiden den Stream im Wechsel, etwa einmal je Stunde, und bringen
+  Zehntausende Partypeople mit, danach jubeln sie weiter und spenden ein paar Euro. BontanaBack und Scarbex wechseln
+  sich beim großen Bieten ab. Wer anfängt, ist von Stream zu Stream verschieden.
+- **Kleine Streamer:** Alle paar Minuten schaut einer vorbei und bringt 8 bis 150 Partypeople mit. Einer davon kommt
+  immer wieder, erst mit 10, dann mit 12, dann nur noch mit 8. Dranbleiben lohnt sich.
 - **Zwischenstopp:** Ist das Ziel noch weit, ruft Mini Adam manchmal „Zwischenstopp! Eins in den Chat für …, zwei
   für …“. Der Chat stimmt mit Zahlen ab (bei Gleichstand entscheidet die letzte Nachricht), und das Navi fährt erst
   den gewählten Brunnen an: eine Folge BrunnenTV unterwegs, ein paar Ortsspenden, dann weiter zum Ziel der Runde.
@@ -94,6 +96,8 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
 - **Das Sprachstudio** (🎧) sagt Mini Adam etwa einmal pro Minute ins Ohr, wie der Chat gerade drauf ist,
   und bei einer richtig großen Spende ruft es „Alter!“. Eine Anzeige für die Chat-Stimmung gibt es mit
   Absicht nicht – man muss hinhören und den Chat lesen.
+  Kurz nach dem Start liest es die fünf Jobs des Streams vor, und am Kaugummiautomaten erklärt es, worum gewettet
+  wird, wie man die Wette annimmt, was ein Scambetrug ist und wie es ausging.
 - **Sync-Code:** Gleich nach „Partypeople!“ und nach jedem Funkloch (höchstens drei je Stunde) sagt Mini Adam
   „Gebt mir eine 3482.“ – mit dem Delay des Streams schreiben viele Zuschauer die Zahl zurück, ein paar Trolle eine
   andere. Damit ließ sich früher die Aufnahme mit dem Chat abgleichen.

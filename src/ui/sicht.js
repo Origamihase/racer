@@ -22,7 +22,8 @@ export const HOMES = {
   akku: 'Streifen oben, zweite Reihe, nur wo der Mittelbildschirm aus dem Bild ragt: Akku-Karte als kleine Kopie (statt des Spur-Balkens, auf kleinen Formaten auch der Navi-Ansage)',
   hinweis: 'Streifen oben, letzte Reihe: ein Hinweis nach dem anderen',
   untertitel: 'Streifen unten: wer spricht (OMI, Sprachstudio, Sprachdurchsage, Megafon-Wunsch), einer nach dem anderen',
-  brunnentv: 'Streifen unten: Bauchbinde der Sendung, links neben dem Untertitel',
+  brunnentv: 'Streifen unten: Bauchbinde der Sendung, in der Folge über dem Untertitel (hochkant darunter)',
+  wertung: 'nur in der Folge: rechter Rand unter dem Chat; niedrige und schmale Fenster quer: Ecke unten rechts, der Streifen unten links daneben; hochkant: im Streifen unten über dem Untertitel',
   kamera: 'Streifen unten: Schildchen der Kamera, solange dort niemand spricht',
   funkloch: 'im Chat-Feld (ohne Chat: als Hinweis im Streifen oben)',
   gluecksrad: 'linker Rand zwischen Info-Feld und Facecam; ist dort kein Platz, im Chat-Feld, und der Chat ist so lange weg',
@@ -36,8 +37,15 @@ export const HOMES = {
 // Maße des HUD, wie style.css sie setzt (ändert sich dort eines, ändert es sich hier – die Browser-Prüfung merkt es)
 const PAD = 14;
 // Info-Feld: mit Jobliste höchstens 276 px breit, ohne (niedrige Fenster, schmale hochkant) 220 px; bis 760 px
-// Fensterbreite auf 85 % verkleinert
+// Fensterbreite und bis NIEDRIG_H Höhe auf 85 % verkleinert
 const INFO = { jobs: 276, plain: 220, small: 0.85 };
+/**
+ * Bis zu dieser Höhe ist ein Fenster sehr niedrig, wie auf Handys quer im Browser mit seiner Leiste (iPhones 325 bis 352 px,
+ * Android um 308 bis 356 px): Knöpfe, Pedale und Info-Feld sind dort kleiner (style.css, dieselbe Grenze; Code-Audit 11
+ * R64-A7).
+ */
+export const NIEDRIG_H = 359;
+const infoKlein = (W, H) => W <= 760 || H <= NIEDRIG_H;
 // Höhe des oberen Streifens mit allen Reihen (Navi-Zeile, Ansage und Spur-Balken, ein Hinweis) samt Abstand zum
 // Rand. wide: Zwischen den Feldern ist Platz für einzeilige Reihen (ab WIDE_MID); normal: Ansage und Hinweis brechen
 // dort in zwei Zeilen um; compact: Ansage und Spur-Balken stehen untereinander, und einem Hinweis weicht der Balken;
@@ -75,11 +83,11 @@ export const portraitNarrow = (W, H) => portrait(W, H) && W <= PORTRAIT_W;
 /** Breite des Info-Felds, wie es höchstens wird. */
 export function infoWidth(W, H) {
   const jobs = H > 560 && !portraitNarrow(W, H);
-  return (jobs ? INFO.jobs : INFO.plain) * (W <= 760 ? INFO.small : 1);
+  return (jobs ? INFO.jobs : INFO.plain) * (infoKlein(W, H) ? INFO.small : 1);
 }
 
 // Höhe des Info-Felds (im Browser gemessen): mit Jobliste 241 px (nur bis 760 px Breite unter die Felder gerückt, dort
-// verkleinert), ohne 179 px, bis 760 px Breite verkleinert 136 px
+// verkleinert), ohne 179 px, verkleinert 136 px
 const INFO_H = { jobs: 241, plain: 179, small: 136 };
 
 /**
@@ -89,7 +97,7 @@ const INFO_H = { jobs: 241, plain: 179, small: 136 };
  */
 export function infoBottom(W, H) {
   const jobs = H > 560 && !portraitNarrow(W, H);
-  return PAD + (jobs ? INFO_H.jobs : W <= 760 ? INFO_H.small : INFO_H.plain);
+  return PAD + (jobs ? INFO_H.jobs : infoKlein(W, H) ? INFO_H.small : INFO_H.plain);
 }
 
 /** Unter dieser Breite der Mitte rückt der Streifen unter die Felder. */
@@ -121,9 +129,28 @@ export const stripWidth = (W, H) => W - 4 * PAD - infoWidth(W, H) - chatWidth(W,
  */
 export const isNarrow = (W, H) => stripWidth(W, H) < NARROW_MID || portraitNarrow(W, H);
 
+/**
+ * Bis zu dieser Fensterhöhe reicht die Karte der Wertung unter dem Chat (gut 300 px hoch) bis an den Streifen unten. In
+ * schmalen Fenstern früher: Dort reicht er quer bis unter die Karte, und OMIs längster Satz braucht drei Zeilen.
+ */
+const wertungH = (W) => (W < 1068 ? 660 : 570);
+
+/**
+ * Wo Herrn Schönnbruns Wertung in der Folge BrunnenTV steht (ui.js layout, style.css .wertung): 'chat' am rechten Rand
+ * unter dem Chat, in großen Fenstern · 'ecke' unten rechts, der Streifen unten links daneben: quer, wo sie unter dem Chat
+ * bis an den Streifen reichte oder die Navi-Zeile dort unter den Feldern steht · 'streifen' hochkant: im Streifen unten über
+ * dem Untertitel, breit und flach.
+ */
+export function wertungPlatz(W, H, narrow = isNarrow(W, H)) {
+  if (portrait(W, H)) return narrow ? 'streifen' : 'chat';
+  return narrow || H <= wertungH(W) ? 'ecke' : 'chat';
+}
+
 /** Höhe der Touch-Knöpfe über dem unteren Rand samt Abstand (style.css --touch-top). */
 export function touchTop(W, H) {
-  if (W > H && H <= 500) return W / H <= 2.08 ? 152 : 170;
+  const breit = W / H > 2.08;
+  if (W > H && H <= NIEDRIG_H) return breit ? 134 : 138;
+  if (W > H && H <= 500) return breit ? 170 : 152;
   if (W <= 480) return Math.min(84, 0.19 * W) * 1.14 + 96;
   return 202;
 }
@@ -230,7 +257,7 @@ export function photoTop(W, H) {
  * höchstens hoch × Fensterhöhe und max; unter links Pixeln (kleiner trüge es keine Namen) weicht das Rad vom linken Rand
  * ins Chat-Feld aus, unter min wartet es. wer: Ein schmaleres Schild neben dem Rad nennt nur den Ort, nicht den Spender.
  */
-const RAD_MASS = { schild: 46, eins: 27, drauf: 12, flach: 130, luft: 8, neben: 110, zeiger: 0.07, hoch: 0.3, max: 420, links: 120, min: 48, wer: 130 };
+const RAD_MASS = { schild: 46, eins: 27, drauf: 12, flach: 130, luft: 8, neben: 110, zeiger: 0.07, hoch: 0.3, max: 420, links: 120, min: 38, wer: 130 };
 
 /**
  * Das Glücksrad in der Fläche f ({ left, top, right, bottom }), so groß es geht: { d (Durchmesser), seite (das Schild

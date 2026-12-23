@@ -4,9 +4,12 @@
 Quelle: https://youtu.be/ptA5QyqOMfQ
 Kurzinhalt: Zweieinhalbstündiges Gespräch (aufgenommen in Köln laut Transkript am Freitag, 21.02.2025, zwei Tage vor der Bundestagswahl) zwischen Henke und Adam über seine Kindheit bei den Zeugen Jehovas in Schleswig-Holstein, frühen Auszug, Programmierer-Vergangenheit und den Weg vom Rollen-Stream zum IRL-Produzenten für Knossi, Monte, Trymacs & Co. Ausführlich: Kosten und Technik (Bonding, SIM-Karten, eigenes Clip-/Einspieler-/KI-Stimmen-System), das Navi-Spendenformat, Gifhorn („Sie löschen jetzt alle Frequenzen!“) und das geplante Format „Dein Superstream“. Datum: Das Transkript nennt nur das Aufnahmedatum; Veröffentlichung laut Archiv 05.03.2025, laut Pressespiegel 22.05.2025 (Widerspruch; 05.03. wahrscheinlicher, da Mein-MMO-Porträt vom 06.03.2025 „nach Henke's Corner“ entstand).
 - [Fakt] 00:00 – Henke kündigt Adam an als „beliebten IRL-Stream-Papst Adam Wolke alias SkylineTV“; Themen: Kindheit, Ausstieg bei den Zeugen Jehovas, was zu seinen Streams gehört.
+- [Gag] 00:00 – Henke eröffnet die Folge mit „In dubio pro Adam.“
 - [Gag] 00:13 – Adam eröffnet auf Englisch / „Top of the morning here in Cologne, Germany.“ Aufnahmeort also Köln.
 - [Ort] 00:13 – Aufnahme in Köln (Cologne).
+- [Gag] 00:25 – Henke will dann doch nicht auf Englisch weitermachen. Adam: „Schade, ich wollte auf Englisch kontern heute.“
 - [Gag] 00:31 – Henke fragt nach Freestyle; Adam rappt holprig, Henke bewertet: Reim 1 und 3 reimen sich nicht. Adam: „Ich mache es immer mit Beat, dann klingt das auch noch mal ein bisschen schlechter.“
+- [Gag] 00:31 – Der Freestyle im Wortlaut: „Wenn du denkst, dass du auf Deutsch jetzt weitermachen kannst, dann pass auf, denn ich lenke das Gespräch jetzt auf Englisch weiter hier bei dir beim Podcast bei Henke.“
 - [Fakt] 01:05 – Corner-Rekord: früheste Aufnahme, die Henke's Corner je hatte (10 Uhr morgens). Für Adam eine „unchristliche Uhrzeit“.
 - [Person] 01:05 – Erste Absprache zum Podcast beim „Monte-Bootsevent“ (Event von Monte / MontanaBlack), off-cam kurzes Gespräch auf der Bootstour.
 - [Fakt] 01:34 – Adam hat am Vorabend bis ca. 2 Uhr noch Nachrichten geschrieben; Henke: „Soldatenschlaf machst du einfach!“
@@ -22,6 +25,7 @@ Kurzinhalt: Zweieinhalbstündiges Gespräch (aufgenommen in Köln laut Transkrip
 - [Fakt] 04:42 – Finanzierung auch über Werbepartner: Partner für konkrete Anlässe und Dauerpartner (keine Namen genannt). [kein Gag: echte Marken]
 - [Fakt] 05:00 – Für funk wurde seine „ikonische Cap“ mit dem eigenen Kanallogo mit einem funk-Aufkleber überklebt („Qualitätstest nicht bestanden“).
 - [Gag] 05:10 – Adam: jetzt denken die Leute, er komme von funk. Er droht, „Texte zu platzieren, die man rückwärts aber gelesen…“.
+- [Gag] 05:31 – Adam mit der funk-Kappe auf dem Kopf: Was passiert, wenn man damit dasitzt „und man positioniert sich zu seltsamen Themen in kurioser Art und Weise?“ Henke: „Wird diese Folge einfach nicht rauskommen?“
 - [Gag] 05:45 – Henke: „Chat, ist es komisch? Einmal eine 1 rein!“ (Chat-Ritual im Podcast ohne Chat).
 - [Mechanik] 05:52 – Draußen arbeitet Adam immer mit einer Regie, die ihm den Chat zusammenfasst (per Kopfhörer, den er „eh immer dran“ hat).
 - [Gag] 05:52 – „Mir geht oft nicht in den Kopf rein, was da geschrieben wird.“
@@ -49,6 +53,7 @@ Kurzinhalt: Zweieinhalbstündiges Gespräch (aufgenommen in Köln laut Transkrip
 - [Fakt] 14:51 – Statt zuzuhören lernte er Pi auswendig, bis 250 Nachkommastellen; heute würde er „so ab Ziffer 10“ Fehler machen; gelernt mit Zahlenpärchen als „kleine Wege“.
 - [Gag] 15:40 – Sagt auf: „3,1415926535 und dann schon…“
 - [Fakt] 15:40 – Besitzt ein Buch mit einer Million Nachkommastellen von Pi (nur vollgedruckte Seiten), zeigt die Stelle der 500.000. Nachkommastelle.
+- [Gag] 15:40 – Über das Pi-Buch: „Da hat sich der Autor natürlich nicht lumpen lassen und nicht Easter Eggs eingebaut. Es ist richtig, richtig praktisch.“
 - [Gag] 16:17 – Das Pi-Buch ist „meine Scheißhauslektüre“.
 - [Fakt] 16:48 – In der Schule trotzdem Klassenclown, „immer irgendwelche Jokes gerissen“.
 - [Fakt] 16:48 – Religionsbedingt keine Geburtstage gefeiert, nichts ausgeteilt; in der Grundschule nicht mit auf Klassenfahrt, stattdessen Aufgaben in einer „komischen Parallel-B-Klasse“.
@@ -96,6 +101,7 @@ Kurzinhalt: Zweieinhalbstündiges Gespräch (aufgenommen in Köln laut Transkrip
 - [Gag] 42:08 – Henke: Muss man in der Szene einen am Helm haben? Adam: „Ich denke, es kann nicht schaden!“
 - [Fakt] 42:17 – Selbstbild: „der geduldige Part“, „Man merkt es mir nicht an, aber ich bin gar nicht so aufbrausend“; Taktik: das Beste draus machen.
 - [Fakt] 42:17 – Sortiert gerade alte Kartons aus, die er bei jedem Umzug mitgeschleppt hat (Schulsachen, Zeugnisse, Briefe, Kindertagebuch mit Schloss).
+- [Gag] 42:17 – In den alten Kartons liegen auch Kindertagebücher „mit dem kleinen Schloss, das garantiert nicht knackbar ist“.
 - [Fakt] 42:17 – Erst Top-Schüler, auf dem Gymnasium dann nicht gecheckt, dass man lernen muss; Vokabeln nicht gelernt.
 - [Fakt] 44:09 – Tagebuch „auf weird Style“: Geschichten und Geschäftskonzepte.
 - [Gag] 44:09 – Mit ca. 12 eine 0190er-Mehrwertnummer angelegt (im Gedächtnis als „0900“ notiert; Transkript sagt 0190), 1,86 € bzw. 3,63 Mark pro Minute brutto; niemand rief an.
@@ -124,7 +130,7 @@ Kurzinhalt: Zweieinhalbstündiges Gespräch (aufgenommen in Köln laut Transkrip
 - [Fakt] 54:57 – Autodidakt; Informatikwissen meist selbst angeeignet; in der Ausbildung andere Dinge gemacht als später gebraucht.
 - [Gag] 54:57 – Während der Ausbildung betrieb er sein eigenes Business per Remote-Desktop: „Alles dazu ist ja inzwischen verjährt, deswegen ganz liebe Grüße.“ Dann: „Wo waren wir jetzt?“
 - [Fakt] 54:57 – Dienstleistung: Produktionen und Beratung für größere Firmen und Agenturen (Technik plus Konzept, weil die Twitch „noch nicht verstanden haben“); vieles läuft ohne seinen Namen, keine gepflegte Referenzliste.
-- [Fakt] 56:25 – VideoDays (Adam: „vorletztes, 2024“; Hörfehler oder Widerspruch, bei Aufnahme 2025 wäre „vorletztes Jahr“ 2023): Adam streamte mobil aus allen Sälen wie ein normaler IRL-Stream. Als die offizielle Show technisch nicht lief, schaltete er seinen Stream an, nachdem schon jemand per Discord eingespeist hatte: „Okay, scheiß drauf, jetzt mache ich auch an!“
+- [Fakt] 56:25 – VideoDays (Adam: „vorletztes, 2024“. Laut Wiki streamte er am 27.09.2023 von den VideoDays in Köln, „vorletztes“ Jahr stimmt also): Adam streamte mobil aus allen Sälen wie ein normaler IRL-Stream. Als die offizielle Show technisch nicht lief, schaltete er seinen Stream an, nachdem schon jemand per Discord eingespeist hatte: „Okay, scheiß drauf, jetzt mache ich auch an!“
 - [Person] 57:35 – Henke zur VideoDays-Panne: Kevin redete per Discord-Videocall aus dem Stream zu Hause, Rewinside hielt eine Laudatio; Moderatorin Aminata Belli wirkte aus dem Konzept. Adams spontaner Stream war einer der einzigen soliden Feeds.
 - [Fakt] 58:49 – Erklärung: Event = Stream-Übertragung plus Erlebnis vor Ort (Beschallung, Leinwand-Einspieler). Bei den VideoDays lief beides schief; es gibt auch Events, die vor Ort super sind, aber im Chat schlecht ankommen.
 - [Fakt] 1:00:00 – StreamAwards: Henke fand, im Saal habe man den Ton schlecht verstanden, alle schon in Aftershow-Laune. Adam war dort Moderator vor Ort; Leute kehrten nicht zu ihren Plätzen zurück, „keiner hat es mitbekommen“. Übertragung für zu Hause sei „top“ gewesen.
@@ -189,7 +195,7 @@ Kurzinhalt: Zweieinhalbstündiges Gespräch (aufgenommen in Köln laut Transkrip
 - [Gag] 1:34:24 – Adams „Sprichwort“: „Wohl dem, der jeden Monat ebenfalls hunderte Euro für Storage ausgibt“ (viele Terabyte Videomaterial im Rechenzentrum).
 - [Mechanik] 1:34:44 – Bonding-Technik: Signale über viele Mobilfunkverbindungen werden serverseitig zusammengefügt; „wenn du zwölfmal schlechtes Netz hast oder 14, 15 Mal schlechtes Netz, dann hast du trotzdem einen geilen Stream, weil du einfach die Summe nimmst“.
 - [Fakt] 1:34:44 – Er bekommt inzwischen (wie RTL) exklusive Bandbreite, wenn bei Festivals die Netze zusammenbrechen.
-- [Ort] 1:34:44 – Festivals: Parookaville, „San Hejmo“ (vermutlich Hörfehler für ein Festival, z. B. Sunshine o. Ä.; unklar). Dort früher mit Bollerwagen voller Großantennen.
+- [Ort] 1:34:44 – Festivals: Parookaville und San Hejmo, beide auf dem Flughafengelände in Weeze (Streams laut Wiki: Parookaville 2022 und 2023, San Hejmo am 19.08.2023). Dort früher mit Bollerwagen voller Großantennen.
 - [Gag] 1:34:44 – Bollerwagen mit Großantennen auf dem Festival; „Rucksack-Modem-Stuff“ stößt bei Überlastung an Grenzen.
 - [Mechanik] 1:34:44 – Server mit Videokarten verarbeitet und verteilt das Signal, z. B. bei einer Trymacs-Tour, wenn zehn Creator das Signal auf ihrem Kanal haben wollen; dazu Mobilfunkverträge und Lizenzen.
 - [Fakt] 1:36:03 – Monatliche Fixkosten: „vierstellig im niedrigen Bereich“, plus Versicherung; die Kosten entstehen v. a. beim Einsatz.
@@ -201,7 +207,7 @@ Kurzinhalt: Zweieinhalbstündiges Gespräch (aufgenommen in Köln laut Transkrip
 - [Gag] 1:38:53 – „Ja, ist auch ein bisschen eskaliert.“
 - [Fakt] 1:39:02 – Materialmenge: „viele, viele Tage“ am Stück; Messestreams gingen teils sieben Stunden.
 - [Mechanik] 1:39:30 – Zeitreise-Stream: Er stellt bald einen Stream nach, der vor drei Jahren selbst schon einen fünf Jahre älteren Stream nachstellte; immer dieselbe Strecke, um Veränderungen zu sehen. „Ich glaube, da machen wir Running Gag draus.“
-- [Ort] 1:39:30 – Das Dorf Reichen bei Sinsheim (Hörfehler möglich, gemeint vermutlich ein Ort bei Sinsheim, z. B. Reihen) als Zeitreise-Strecke.
+- [Ort] 1:39:30 – Die Zeitreise-Strecke ist Reihen bei Sinsheim (im Transkript „Reichen“). Laut Wiki streamte er dort zuerst am 27.04.2017 und stellte diesen Stream am 22.08.2019 nach.
 - [Fakt] 1:39:30 – Ab 2017 regelmäßig jede Woche in einem anderen Ort gestreamt; damals war es eine „Riesensensation“, erkannt zu werden.
 - [Gag] 1:40:40 – Henke malt aus: Adam später mit Rollator auf der Zeitreise-Strecke: „So, so, und damals war es so!“ und ein fliegendes Taxi fliegt vorbei.
 - [Idee] 1:40:40 – Zeitreise-Strecke als Spielmodus: dieselbe Route in mehreren Jahrgängen, Unterschiede erkennen; Rollator-Adam mit Flugtaxi.
@@ -221,11 +227,13 @@ Kurzinhalt: Zweieinhalbstündiges Gespräch (aufgenommen in Köln laut Transkrip
 - [Person] 1:46:49 – Guse: einer von mehreren, die Adams „crazy Stuff“ bemerkten, z. B. flüssiges Streamen aus dem ICE.
 - [Fakt] 1:47:05 – Schon damals erster Flugzeug-Stream und andere „waghalsige“ Streams.
 - [Mechanik] 1:47:05 – Trick im ICE: Delay auf 20–25 Sekunden erhöht, damit der Puffer Tunnel überbrückt, ohne dass Zuschauer es merken; „trotzdem war es halt Livestream“.
+- [Person] 1:47:05 – So entstand der Kontakt zu Guse: Adam hat ihn einmal geraidet, danach trafen sich beide in Berlin.
 - [Ort] 1:47:05 – Erstes Treffen mit Guse 2020 Anfang Corona in Berlin, weil Cafés zu waren, mit Maske in der Elektronikabteilung vor den Fernsehern (Elektronikmarkt).
 - [Gag] 1:47:05 – Strategiegespräch mit Maske vor der Fernsehwand im Elektronikmarkt.
 - [Fakt] 1:48:05 – Weitere Datierung: Henke: „wir sind jetzt im Februar 2025“, Corona fünf Jahre her.
 - [Fakt] 1:48:17 – Adam bedauert, wie viele Läden durch Corona schließen mussten; hört das auf Streams bis heute.
-- [Ort] 1:48:47 – Angelcamp 2: Guse fragte wegen einer Location ohne Netz; Adam fuhr 100 km in die Tschechische Republik zum See „Katlov“ (Schreibung laut Transkript). Tschechischer Mobilfunk „nicht so geil“; Häuschen mit einer Etage, Antenne oben.
+- [Ort] 1:48:47 – Angelcamp 2: Guse fragte wegen einer Location ohne Netz; Adam fuhr 100 km in die Tschechische Republik zum See „Katlov“, einem Angelsee. Laut Wiki war das Camp im September 2021, der Teststream mit Guse vom See am 09.09.2021. Tschechischer Mobilfunk „nicht so geil“; Häuschen mit einer Etage, Antenne oben.
+- [Gag] 1:48:47 – Den Namen des Sees verrät er ruhig: „also es ist ja eh dann irgendwann öffentlich gewesen so, deswegen ist es kein Leak“.
 - [Gag] 1:49:49 – Versprecher „Elon Trump“ statt Elon Musk („ich habe es gerade schon wieder so verwurstet“). [kein Gag: Politik, echte Person]
 - [Fakt] 1:50:01 – [kein Gag: Politik] Adam kritisiert Musks „Freedom of Speech“ (Beispiele: Applaus für entzogene Fernbedienung, Shadowban für „cis“). Henke beklagt Musk/Trump-Tweets in der Timeline.
 - [Mechanik] 1:51:01 – Lösung Angelcamp: Bonding aus Satellit („irre teuer“), Restmobilfunk aus dem Nachbarort per Antennen am Balkon (er wusste, wo welcher Mast steht) und weitere Bastelei, „bei denen ich mir bis heute nicht sicher bin, ob sie legal waren“.
@@ -278,10 +286,12 @@ Kurzinhalt: Zweieinhalbstündiges Gespräch (aufgenommen in Köln laut Transkrip
 - [Ort] 2:13:51 – Nächstes Reiseland: Polen wäre mal wieder cool (schon viele Länder mit Stream bereist).
 - [Fakt] 2:13:59 – Spricht Polnisch: in der Schule Polnisch statt Französisch gelernt, „was ich nicht lernen sollte … Kontraproduktiv.“
 - [Gag] 2:14:11 – Sprachvergleich „Playa“ / „Plaża“ (Strand), „sorry für die Aussprache im Polnischen“.
+- [Gag] 2:14:47 – Zum französischen Wort für Strand fällt Adam ein „ganz altes Lied“ von einer Brigitte ein: „Eine Geschichte am Strand.“
 - [Gag] 2:15:02 – Lieblingswitz, den keiner versteht? „die sind immer so flach, dass die eigentlich alle verstehen.“ Witze würden aufgebaut, aber nicht in Compilations reingeschnitten.
 - [Gag] 2:15:18 – Seine Witze müsste man „redaktionell noch mal ran“; bei seiner eigenen Delivery „würde ich wahrscheinlich manchmal selbst einschlafen“.
 - [Gag] 2:15:42 – Titel seiner Biografie: „13 SIM-Karten waren nicht genug.“
 - [Idee] 2:15:59 – Adams Vorschlag an Henke: „eine geile 1.-April-Folge: Du interviewst dich einfach mal selbst“ (Henke: gab es schon in Folge 50, moderiert von Olivia).
+- [Gag] 2:16:06 – Henke hatte sich in Folge 50 selbst interviewen lassen. Adam: „Hä, du warst in Folge 50 zu Gast?“
 - [Idee] 2:16:24 – Henkes Plan für Folge 100: „Corner-Elefantenrunde“ mit 6–7 Gästen, „so dumm lange“, dass Leute zwischendurch eine Stunde weg sind. Adam: „Das wär ein geiler Stream. Ich melde mich bei dir dann im Zweifel.“
 - [Fakt] 2:17:04 – Corner-Buch: Name „Adam Wolke“; Wolke ist laut Adam wirklich der Nachname („Yes“) – mit Augenzwinkern: Wäre es nicht sein echter Name, würde er es trotzdem behaupten.
 - [Fakt] 2:17:09 – Er hat einen zweiten Vornamen, verrät ihn aber nicht („kein Wunder, dass du den weglässt“); auf Nachfrage Andeutung „Trendname“; off-cam wollte er ihn Henke verraten.
@@ -302,4 +312,4 @@ Kurzinhalt: Zweieinhalbstündiges Gespräch (aufgenommen in Köln laut Transkrip
 - [Fakt] 2:24:07 – Adam trug laut eigenem Reim bunte Socken und Pulli.
 - [Fakt] 2:24:35 – Ende der Aufnahme gegen 12 Uhr (Start 10 Uhr). Henkes Verabschiedung „Euer Henkman. Tschüssikowski, ciao!“; Folge auch in der ZDF-Mediathek, Spotify, Apple, YouTube.
 
-FERTIG: 298 Einträge
+FERTIG: 308 Einträge

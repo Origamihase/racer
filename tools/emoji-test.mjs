@@ -9,7 +9,7 @@
 //    dem Gerät nichts, läuft kein Beobachter. main.js ruft es beim Start.
 // node tools/emoji-test.mjs
 import { readFileSync } from 'node:fs';
-import { ERSATZ, emojisErsetzen, fehlendeEmojis } from '../src/ui/emoji.js';
+import { emojisErsetzen, emojisJetzt, ERSATZ, fehlendeEmojis } from '../src/ui/emoji.js';
 import { alleTexte } from './lib/quelltexte.mjs';
 
 let fails = 0;
@@ -96,6 +96,12 @@ globalThis.MutationObserver = class {
     this.wurzel = wurzel;
     this.was = was;
   }
+
+  takeRecords() {
+    return this.wartet.splice(0);
+  }
+
+  wartet = [];
 };
 const text = (data) => ({ nodeType: 3, data, childNodes: [] });
 const element = (...kinder) => ({ nodeType: 1, childNodes: kinder });
@@ -126,6 +132,14 @@ const bleibt = {
 beobachter[0].melde([{ type: 'characterData', target: bleibt, addedNodes: [] }]);
 ok(geschrieben === 0, 'Ein Text ohne fehlendes Emoji wird neu geschrieben: Der Beobachter meldet sich dann selbst, ohne Ende');
 ok(/^emojisErsetzen\(\);$/m.test(quelle('src/main.js')), 'main.js ruft emojisErsetzen nicht beim Start');
+
+// Der Chat misst jede neue Nachricht sofort und schiebt sie ganz ins Bild. Ein Kästchen ist schmaler als sein Ersatz: Kam
+// der erst danach, brach „Die Wischer stehen stramm 👍“ um, und die zweite Zeile lag unter dem Rand (22.12.2026)
+const frisch = text('Die Wischer stehen stramm 🥹');
+beobachter[0].wartet.push({ type: 'childList', addedNodes: [element(frisch)] });
+emojisJetzt();
+ok(frisch.data === `Die Wischer stehen stramm ${ERSATZ['🥹']}`, `Sofort gemessen: „${frisch.data}“`);
+ok(/^ {2}trimChat\(\) \{\n {4}emojisJetzt\(\);$/m.test(quelle('src/ui/ui.js')), 'Der Chat misst eine neue Nachricht vor dem Ersatz');
 
 console.log(`emoji-test: ${checks - fails}/${checks} Prüfungen bestanden (${wo.size} neuere Emojis in den Texten, ${alle.length} mit Ersatz)`);
 if (fails) process.exit(1);

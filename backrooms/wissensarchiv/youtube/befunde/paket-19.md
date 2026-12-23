@@ -252,8 +252,8 @@ Kurzinhalt: Zusammenfassung der drei Kapstadt-Streams (Hauptstream am Donnerstag
 - [Fakt] 30:12 – Aufblasbares Nackenkissen für lange Flüge gekauft.
 - [Ort] 30:38 – Statuen der vier südafrikanischen Nobelpreisträger an der Waterfront, Selfie mit Nelson-Mandela-Statue.
 - [Ort] 31:03 – Großer gelber Bilderrahmen für Touristenfotos.
-- [Gag] 32:01 – Straßenkünstler/Verkäufer mit absurdem Fitness-Sprech („mein bester Freund hat alles geschluckt … du musst natürlich trainieren“).
-- [Gag] 32:56 – Adam fragt sich, wann sein Essen von den Vögeln gefressen wird.
+- [Gag] 32:01 – Adam spielt nach Stunden mit der Kamera in der Hand einen Muskelprotz: „Ich sage, man muss natürlich trainieren.“ In der ganzen Aufzeichnung UpscqyLN138 bei 2:48:33. [kein Gag: Der beste Freund hat Anabolika geschluckt]
+- [Gag] 32:56 – Der Hafen ist voller Vogelkleckse, und Adam fragt sich, wann es ihn trifft (ganze Aufzeichnung UpscqyLN138, 2:51:10: „wann wir zusammengeschissen werden und zwar nicht weil wir in full hd von hier streamen sondern von den vögeln“).
 - [Gag] 34:57 – Angeblicher Taschendieb – Adam ist sich nicht sicher.
 - [Ort] 35:07 – Century City: Freizeitpark (1999 eröffnet, wird zurückgebaut), moderne Wohnungen, zweitgrößtes Einkaufszentrum Südafrikas – nach Ladenschluss von außen gezeigt.
 - [Mechanik] 35:54 – Abspann: „abonnieren, um mit Adam live um die Welt zu reisen … Eskalation jeden Donnerstag 18–22 Uhr“.

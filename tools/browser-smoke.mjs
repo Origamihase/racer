@@ -793,7 +793,12 @@ try {
   // (mit Tastatur auch 390 × 844: Blitzerfoto und Kürbis-Rahmen lagen in schmalen Fenstern in der freien Sicht, R5-K2;
   // und hochkant über 480 px, 481 × 854 ohne und 768 × 1024 mit Platz für eine Facecam: Dort lagen Untertitel,
   // Blitzerfoto, Rahmen-Hinweis und Kürbis in der freien Sicht, der Rahmen-Hinweis als Säule aus Buchstaben – R6-L2)
-  for (const [touch, formate] of [[true, [[390, 844], [844, 390], [667, 375]]], [false, [[360, 740], [390, 844], [481, 854], [768, 1024], [1280, 720], [1024, 600], [667, 375]]]]) {
+  // (mit Touch auch 360 × 740, so breit sind die meisten Handys mit Android: Dort standen „Ladestopp einplanen“,
+  // „BrunnenTV hier“ und „Kaugummi ziehen“ über dem Rand ihrer Pille, R64-A4. Und quer im Browser mit seiner Leiste,
+  // 712 × 325 wie iPhone 12 mini und 873 × 337 wie viele mit Android: Dort lagen Knöpfe auf dem Info-Feld, R64-A7.
+  // Und hochkant das kleinste, 375 × 553, iPhone SE, 6, 7 und 8 in Safari: Dort lag das Blitzerfoto auf dem Info-Feld und
+  // der Navi-Zeile, Herrn Schönnbruns Wertung auf dem Hinweis, und in der Drohnenansicht fehlte das Glücksrad, R64-A14)
+  for (const [touch, formate] of [[true, [[390, 844], [360, 740], [375, 553], [844, 390], [667, 375], [712, 325], [873, 337]]], [false, [[360, 740], [390, 844], [481, 854], [768, 1024], [1280, 720], [1024, 600], [667, 375]]]]) {
     const ctxH = await browser.newContext({ viewport: { width: formate[0][0], height: formate[0][1] }, ...(touch ? { isMobile: true, hasTouch: true } : {}) });
     const pH = await ctxH.newPage();
     pH.on('pageerror', (e) => fehler.push(`Seitenfehler (So steuerst du): ${e.message}`));
@@ -811,6 +816,9 @@ try {
     await pH.addScriptTag({ content: sichtCheck });
     for (const [w, h] of formate) {
       await pH.setViewportSize({ width: w, height: h });
+      // (auf dem iPhone SE passt die Wertung mit den längsten Werten gerade so. DejaVu Sans, die Schrift der CI, ist gut ein
+      // Zehntel breiter als die des iPhones und bräche ihre Zeilen um: Hier stehen die Buchstaben so eng wie dort)
+      await pH.evaluate((eng) => (document.body.style.letterSpacing = eng ? '-0.06em' : ''), h > w && h < 600);
       // hochkant auch in der Drohnenansicht: Dort lag die Karte beim ersten Start auf Tacho und Karte (R6-L3)
       for (const view of h > w ? ['cockpit', 'drone'] : ['cockpit']) {
         const r = await pH.evaluate((v) => {
@@ -827,8 +835,10 @@ try {
           // (und mit Touch jede Aufschrift der Knöpfe: In 667 × 375 stieß „Bremse“ an den Rand des Kreises, „⛲ BrunnenTV
           // hier“ stand über der Pille; Code-Audit 11 R49-M1 – und die Schrift in Herrn Schönnbruns Wertung: hochkant stand
           // „spiegelgleich“ rechts neben der Karte über dem Bildrand; R49-M2)
+          // (und die ganze Folge BrunnenTV mit Wertung, Untertitel und Knöpfen: Auf Handys lagen Hupe und Bremse,
+          // hochkant auch Bauchbinde und Untertitel auf der Wertung; Code-Audit 11 R64-A6)
           // (und das Glücksrad, mit und ohne Chat: Auf dem Handy steht es im Feld des Chats)
-          return window.__sichtCheck().rows.filter((x) => x.szene === 'erster Start' || x.szene.startsWith('Glücksrad') || x.szene.startsWith('Untertitel') || x.szene.startsWith('Rahmen') || x.szene === 'Blitzerfoto' || x.szene === 'Tacho und Karte' || x.szene === 'BrunnenTV' || x.szene === 'Touch-Knöpfe' || x.szene === 'Wertung');
+          return window.__sichtCheck().rows.filter((x) => x.szene === 'erster Start' || x.szene === 'Felder' || x.szene.startsWith('Glücksrad') || x.szene.startsWith('Untertitel') || x.szene.startsWith('Rahmen') || x.szene === 'Blitzerfoto' || x.szene === 'Tacho und Karte' || x.szene.startsWith('BrunnenTV') || x.szene.startsWith('Folge mit Wertung') || x.szene === 'Touch-Knöpfe' || x.szene === 'Wertung' || x.szene.startsWith('Nächste Ausfahrt'));
         }, view);
         const wo = `${w} × ${h}${touch ? ' Touch' : ''}${view === 'drone' ? ' Drohne' : ''}`;
         pruefe(r.filter((x) => x.szene === 'erster Start').length >= 2, `${wo}: „erster Start“ nicht gemessen`);
@@ -839,7 +849,10 @@ try {
         pruefe(r.some((x) => x.szene === 'BrunnenTV' && x.kasten), `${wo}: Bauchbinde von BrunnenTV nicht gemessen`);
         pruefe(!touch || r.some((x) => x.szene === 'Touch-Knöpfe'), `${wo}: Aufschriften der Touch-Knöpfe nicht gemessen`);
         pruefe(r.some((x) => x.szene === 'Wertung' && x.kasten), `${wo}: Herrn Schönnbruns Wertung nicht gemessen`);
+        pruefe(r.filter((x) => x.szene.startsWith('Folge mit Wertung') && x.was === 'Wertung' && x.kasten).length === 2, `${wo}: Folge mit Wertung nicht gemessen`);
         pruefe(r.filter((x) => x.was === 'Glücksrad' && x.kasten).length === 4, `${wo}: Glücksrad nicht gemessen`);
+        // (hochkant steht die Navi-Ansage in beiden Ansichten da, quer nur in der Drohne, siehe unten)
+        pruefe(w > h || r.filter((x) => x.was === 'Name der nächsten Ausfahrt').length === 6, `${wo}: nächste Ausfahrt nicht gemessen`);
         for (const x of r.filter((y) => !y.ok)) karte.push(`${wo}: ${x.was} bei ${x.kasten}${x.frei === false ? ' in der freien Sicht' : ''}${x.andere.length ? ' über ' + x.andere.join(', ') : ''}`);
       }
       // quer auch die Schrift des Rahmens „© Keine Rechte“ in der Drohnenansicht: Dort liegen Tacho und Karte in der
@@ -849,14 +862,15 @@ try {
         const r = await pH.evaluate(() => {
           __MA.view = 'drone';
           __MA.step(1 / 30);
-          const rows = window.__sichtCheck().rows.filter((x) => x.szene === 'Rahmen keinerechte Schrift' || x.szene === 'Tacho und Karte' || x.szene.startsWith('Glücksrad'));
+          const rows = window.__sichtCheck().rows.filter((x) => x.szene === 'Rahmen keinerechte Schrift' || x.szene === 'Tacho und Karte' || x.szene.startsWith('Glücksrad') || x.szene.startsWith('Nächste Ausfahrt'));
           __MA.view = 'cockpit';
           return rows;
         });
         const wo = `${w} × ${h}${touch ? ' Touch' : ''} Drohne`;
         pruefe(r.some((x) => x.szene === 'Rahmen keinerechte Schrift') && r.some((x) => x.was === 'Tacho und Karte' && x.kasten), `${wo}: Schrift des Rahmens „keinerechte“ oder Tacho und Karte nicht gemessen`);
         pruefe(r.filter((x) => x.was === 'Glücksrad' && x.kasten).length === 4, `${wo}: Glücksrad nicht gemessen`);
-        for (const x of r.filter((y) => !y.ok && (y.szene === 'Rahmen keinerechte Schrift' || y.szene.startsWith('Glücksrad')))) karte.push(`${wo}: ${x.was} bei ${x.kasten}${x.frei === false ? ' in der freien Sicht' : ''} – ${x.andere.join(', ')}`);
+        pruefe(r.filter((x) => x.was === 'Name der nächsten Ausfahrt').length === 6, `${wo}: nächste Ausfahrt nicht gemessen`);
+        for (const x of r.filter((y) => !y.ok && y.szene !== 'Tacho und Karte')) karte.push(`${wo}: ${x.was} bei ${x.kasten}${x.frei === false ? ' in der freien Sicht' : ''} – ${x.andere.join(', ')}`);
       }
     }
     // die Navi-Ansage der Drohne zwischen Info-Feld und Chat, neben dem Balken der linken Spur, in jeder Breite zwischen
@@ -866,20 +880,27 @@ try {
     // Breiten: R55-G2 – in 700 bis 740 px ragte „mit Herrn Schönnbrun“ rechts aus ihr (R38-R1 galt nur kleinen Formaten)
     // Und die Untertitel in beiden Ansichten: In 722 bis 850 px Breite reichte die längste Sprachdurchsage 15 px in die
     // freie Sicht (R62-T5, 22.12.2026)
+    // Und die nächste Ausfahrt im blauen Schild der Navi-Ansage: Ihr Name war dort bis auf den letzten Buchstaben
+    // weggekürzt (R64-A3, 22.12.2026). Und „So steuerst du“, auch im halben Fenster eines kleinen Laptops (683 × 625):
+    // Unten links lag die Karte dort auf dem Anfang der Navi-Zeile (R64-A5). Und Herrn Schönnbruns Wertung in der Folge:
+    // Bis 760 px lag sie auf der Navi-Zeile und dem Hinweis (R64-A6)
     if (!touch) {
-      for (const w of [700, 722, 740, 760, 800, 850, 900, 1000, 1100, 1239]) {
-        await pH.setViewportSize({ width: w, height: 600 });
+      for (const [w, h] of [[683, 625], ...[700, 722, 740, 760, 800, 850, 900, 1000, 1100, 1239].map((b) => [b, 600])]) {
+        await pH.setViewportSize({ width: w, height: h });
         for (const view of ['cockpit', 'drone']) {
           const drohne = view === 'drone';
-          const wo = `${w} × 600${drohne ? ' Drohne' : ''}`;
+          const wo = `${w} × ${h}${drohne ? ' Drohne' : ''}`;
           const r = await pH.evaluate((v) => {
             __MA.view = v;
             __MA.step(1 / 30);
-            return window.__sichtCheck().rows.filter((x) => x.szene.startsWith('Untertitel') || (v === 'drone' && (x.was === 'Navi-Ansage' || x.was === 'BrunnenTV')));
+            return window.__sichtCheck().rows.filter((x) => x.szene === 'erster Start' || x.szene.startsWith('Untertitel') || x.szene.startsWith('Folge mit Wertung') || (v === 'drone' && (x.was === 'Navi-Ansage' || x.was === 'BrunnenTV' || x.szene.startsWith('Nächste Ausfahrt'))));
           }, view);
+          pruefe(r.filter((x) => x.szene === 'erster Start').length >= 2, `${wo}: „erster Start“ nicht gemessen`);
           pruefe(r.filter((x) => x.szene.startsWith('Untertitel')).length >= 5, `${wo}: Untertitel nicht gemessen`);
           pruefe(!drohne || r.filter((x) => x.was === 'Navi-Ansage').length >= 3, `${wo}: Navi-Ansage nicht gemessen`);
+          pruefe(!drohne || r.filter((x) => x.was === 'Name der nächsten Ausfahrt').length === 6, `${wo}: nächste Ausfahrt nicht gemessen`);
           pruefe(!drohne || r.some((x) => x.was === 'BrunnenTV' && x.kasten), `${wo}: Bauchbinde von BrunnenTV nicht gemessen`);
+          pruefe(r.filter((x) => x.szene.startsWith('Folge mit Wertung') && x.was === 'Wertung' && x.kasten).length === 2, `${wo}: Folge mit Wertung nicht gemessen`);
           for (const x of r.filter((y) => !y.ok)) karte.push(`${wo}: ${x.szene} · ${x.was} bei ${x.kasten}${x.frei === false ? ' in der freien Sicht' : ''}${x.andere.length ? ' über ' + x.andere.join(', ') : ''}`);
         }
       }

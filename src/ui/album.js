@@ -153,10 +153,13 @@ function episodeCard(grid, e, pic) {
   if (when) el('span', 'ep-when', top, when);
   el('div', name.length > 18 ? 'ep-place long' : 'ep-place', tx, name);
   const kind = el('div', 'ep-kind', tx, episodeTitle(e));
-  // im Ausland schreibt der Chat „BrunnenTV international“
-  if (p && p.cc !== 'DE') el('span', 'ep-intl', kind, '🌍 international');
-  // wie der Brunnen war (Herrn Schönnbruns Suche)
-  if (ZUSTAND_MARKE[e.z]) el('span', 'ep-intl', kind, ZUSTAND_MARKE[e.z]);
+  // im Ausland schreibt der Chat „BrunnenTV international“; dazu, wie der Brunnen war (Herrn Schönnbruns Suche). Davor
+  // steht ein Leerzeichen: Mit einem Außenabstand stand die Marke in einer neuen Zeile eingerückt.
+  for (const marke of [p && p.cc !== 'DE' && '🌍 international', ZUSTAND_MARKE[e.z]]) {
+    if (!marke) continue;
+    kind.append(' ');
+    el('span', 'ep-intl', kind, marke);
+  }
   // das Comeback in Valletta: Adams eigene Erklärung, was BrunnenTV ist
   if (e.v) {
     const box = el('div', 'ep-chat', art);

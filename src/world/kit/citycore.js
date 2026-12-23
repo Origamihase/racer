@@ -1957,8 +1957,8 @@ export class Bau {
 
   /**
    * Fenster: x = Mitte, y = Unterkante der Scheibe. o: frame (Farbe), cross (0 keine, 1 senkrechte, 2 Kreuz-Sprosse),
-   * sill (Fensterbank), shutter (Farbe der Läden), flowers (Farbe der Blüten im Kasten), arch (Rundbogen),
-   * flat (nur flacher Rahmen), pane (Scheibenfarbe).
+   * sill (Fensterbank), shutter (Farbe der Läden), shutterW (Breite eines Ladens, sonst die halbe Scheibe),
+   * flowers (Farbe der Blüten im Kasten), arch (Rundbogen), flat (nur flacher Rahmen), pane (Scheibenfarbe).
    */
   win(x, y, w, h, o = {}) {
     const G = this.G;
@@ -1994,7 +1994,7 @@ export class Bau {
     G.rect(x - w / 2 - fw / 2, y, 0.015, fw, h, fc);
     G.rect(x + w / 2 + fw / 2, y, 0.015, fw, h, fc);
     if (o.shutter) {
-      const sw = w / 2;
+      const sw = o.shutterW ?? w / 2;
       for (const s of [-1, 1]) G.rect(x + s * (w / 2 + fw + sw / 2 + 0.03), y - fw, 0.015, sw, h + 2 * fw, o.shutter);
     }
     return this;
@@ -2082,7 +2082,8 @@ export class Bau {
       G.rect(x, y - fwf, 0.02, w + 2 * fwf, fwf, fc);
       G.rect(x - w / 2 - fwf / 2, y, 0.02, fwf, h, fc);
       G.rect(x + w / 2 + fwf / 2, y, 0.02, fwf, h, fc);
-      if (o.shutter) for (const s of [-1, 1]) G.rect(x + s * (w / 2 + fwf + w / 4 + 0.03), y - fwf, 0.015, w / 2, h + 2 * fwf, o.shutter);
+      const swf = o.shutterW ?? w / 2;
+      if (o.shutter) for (const s of [-1, 1]) G.rect(x + s * (w / 2 + fwf + swf / 2 + 0.03), y - fwf, 0.015, swf, h + 2 * fwf, o.shutter);
       return this;
     }
     // Fasche: vier Leisten
@@ -2100,7 +2101,7 @@ export class Bau {
       G.quad([x - w / 2 - fw - 0.08, y - fw - 0.065, 0.22], [x - w / 2 - fw - 0.08, y - fw - 0.065, 0], [x + w / 2 + fw + 0.08, y - fw - 0.065, 0], [x + w / 2 + fw + 0.08, y - fw - 0.065, 0.22], mix(sc, LAIBUNG, 0.6));
     }
     if (o.shutter) {
-      const sw = w / 2;
+      const sw = o.shutterW ?? w / 2;
       for (const s of [-1, 1]) {
         const sx = x + s * (w / 2 + fw + sw / 2 + 0.03);
         G.box(sx, y - fw, 0.025, sw, h + 2 * fw, 0.05, o.shutter, { skip: s > 0 ? 'ktbl' : 'ktbr' });

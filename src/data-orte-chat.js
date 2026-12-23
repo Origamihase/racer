@@ -447,7 +447,7 @@ export const ORT_CHAT = {
     'Bitterfeld-Wolfen 2021: Mond am Himmel, Wischwasser auf der Scheibe. Romantik 🌙',
   ],
   Bludenz: [
-    'Bludenz 2022: ein Euro pro Keks, „der teuerste Mitleidskauf der letzten Tage“ 🍪',
+    'Bludenz 2022: ein Euro pro Keks, „der teuerste Mitleidskauf, den wir jetzt in den letzten Tagen hatten“ 🍪',
     'Bludenz! „Grüß Gott, ich bin die Jugend von heute.“ 😄',
     'Bludenz: „Ich gucke versehentlich in die Mitte, und da sind einfach Berge“ ⛰️',
     'Weihnachtsmarkt Bludenz 2022, alles im Dialekt. Das Wort „Keks“ ging trotzdem 🍪',
@@ -1029,7 +1029,7 @@ export const ORT_CHAT = {
   'Freiburg im Breisgau': [
     'Freiburg! Wo der Pizzaautomat Adams Pizza zweimal geschluckt hat 🍕',
     'Erstes Andenken der Alpentour: eine Kuckucksuhr aus dem Freiburger Automaten 🕰️',
-    '„Sie sind der millionste Kunde!“ Freiburg bekam Adams angebissenen Käsekuchen 😂',
+    '„Sie sind der einmillionste Kunde!“ Freiburg bekam Adams angebissenen Käsekuchen 😂',
     '[unterwegs] Auf nach Freiburg, wie 2023 zum Start der Schweiz-Tour 🇨🇭',
     'Automatencenter Freiburg: Adam hatte Hunger, der Pizzaautomat leider auch 🍕',
     'Freiburg: „Ich kaufe die teuerste Lootbox für 80 Euro.“ Drin war genau ein Ding 📦',
@@ -1658,7 +1658,7 @@ export const ORT_CHAT = {
   ],
   Koblenz: [
     '[drin] Koblenz! 2018 kam von hier der allererste Stream aus einer Seilbahn 🚡',
-    'Koblenzer Seilbahnkabine 2018: heiß wie „in der Sauna in Torfhaus“ 🥵',
+    'Koblenzer Seilbahnkabine 2018: „definitiv“ wärmer als die Sauna in Torfhaus 🥵',
     '„Das ist die Koblenz-Cam“: manchmal drei, vier Stunden ein Blatt vor der Linse 🍃',
     '[unterwegs] Kopenhagen oder Koblenz, egal: Hauptsache Brunnen, sagt Fräulein Kassandra ⛲',
     '[drin] Der Spuckbrunnen hier hat Adam 2018 erwischt, trotz aller Warnungen vom Chat 💦',
@@ -1845,7 +1845,7 @@ export const ORT_CHAT = {
   ],
   Lappland: [
     'Lappland! 2026 Feuer machen in der Kota-Hütte, bei −20 °C 🔥🥶',
-    'Lappland-Spaziergang 2025: „Da haben wir einen Bären! Oh nein, ich steig ein!“ 🐻',
+    'Lappland-Spaziergang 2025: „Da haben wir einen Bären!“ Der Bär war Adam 🐻😂',
     '„Hier ist ziemlich viel Kot im Land“ – Adams Lappland-Wortwitz von 2026 😂',
     'Weihnachtsmann getroffen, Hotelkarte verschenkt: „… die Karte wollte ich behalten“ 😅',
     'Lappland 2026: mit König Knolli auf World Tour 👑',
@@ -1885,7 +1885,7 @@ export const ORT_CHAT = {
     'Die Brunnen in Lissabon kommen aus Frankreich. Herr Schönnbrun kennt die noch vom Umzug ⛲',
   ],
   Liverpool: [
-    'Liverpool 2024: Ein Einheimischer fragt nach Adams Namen. Antwort: König Knolli 😂',
+    'Liverpool 2024: Ein Einheimischer will wissen, ob da ein deutscher Star vor ihm steht. Klar, sagt König Knolli 👑😂',
     '[drin] Wir sind in Liverpool! Liverpool! Liverpool! 📣',
     'Werbung an der Anfield Road, Adam danach: „hab ich eigentlich nichts verstanden“ 😂',
     'Liverpool-Heimspiel? Adam war drin. Stimmung top, Fußballfan wird er trotzdem nicht ⚽',
@@ -2484,7 +2484,7 @@ export const ORT_CHAT = {
   ],
   Rastatt: [
     'Rastatt 2022 mit König Knolli: anderthalb Stunden, fast 31.000 Partypeople im Stream 😮',
-    'USA 2024: Sein Freund aus Rastatt habe auch so ein Fahrzeug, erzählt Adam den Leuten 🚙',
+    'Florida 2024, vor einer Lok aus dem Kino: Sein Freund aus Rastatt habe auch so eine, sagt Adam, ganz günstig 🚂😂',
     'Fitnessmesse 2025, Durchsage: Vermisst wird König Knolli aus Rastatt 📢',
     'Rastatt 2022, Akku bei 1 %: Adam rennt zum Ersatz, daneben läuft der Live-Kommentar 🏃🎙️',
     'Das zähste Prozent der Stadt: Mit 1 % Akku streamt Adam 2022 in Rastatt einfach weiter 🔋😎',
@@ -2587,7 +2587,7 @@ export const ORT_CHAT = {
   ],
   Rovaniemi: [
     '[unterwegs] Rovaniemi im Navi? Da endete 2025 die Weihnachtstour durch Finnland 🎅',
-    'Lappland 2025, Regel bei Bärenalarm: hinlegen, ruhig bleiben. Adam steigt lieber ein 🐻🚗',
+    'Lappland 2025, Regel für wilde Tiere: ruhig bleiben. Auch wenn es nur Adam ist 🐻😂',
     'Rovaniemis Fontänen helfen beim Wasseraustausch. Der erste Brunnen mit richtigem Job ⛲💼',
   ],
   Rumia: [
@@ -3437,7 +3437,7 @@ export const LAND_CHAT = {
   ],
   DK: [
     'Dänemark heißt Storebælt-Brücke: 17 km lang, und innen kann man durchlaufen 🌉',
-    'Dänemark! Adam vergaß 2023, „dass ihr hier andere Münzen habt“. Euro half nix 🪙',
+    'Dänemark hat eigene Münzen. Hatte Adam 2023 glatt vergessen 🪙😂',
   ],
   ES: [
     'Spanien! Adam in Bilbao: „Mein Spanisch ist scheiße. Es tut mir leid.“ 🇪🇸😂',
@@ -3492,7 +3492,7 @@ export const LAND_CHAT = {
     'Norwegen! Da hatte ein Troll „meine Nase“, sagt Adam 😂',
     'Norwegen = Russ-Busse mit Musik. Adam ist 2023 einfach mal eingestiegen 🚌',
     'Vertrauenskasse in Norwegen. In Deutschland „nach einem Tag zerstört“ 😂',
-    '[drin] Norwegen! Einer erzählte Adam, er sei neu hier. Adams Antwort: „Ich auch.“ 😂',
+    'Norwegen! Adam lobte 2023 einen Norweger für sein gutes Deutsch. Der kam aus Lindau 😂',
     'Norwegen Ende April 2023: Schneeballschlacht, und die Kamera kriegt was ab ❄️',
   ],
   PL: [
@@ -3503,7 +3503,7 @@ export const LAND_CHAT = {
     'Günstig essen in Polen: Adams Mahlzeit für 72 Cent „hat echt gut gemundet“ 🥟',
     'Polen-Zug 2018: Holzvertäfelung, fast leer. „Ist ja auch Holzklasse.“ 🚂',
     'Polen: Karte kaufen, „hast du deine 50 GB“. Laut Adam viel einfacher als anderswo 📶',
-    'Polen! „Ich hab\'s natürlich gelernt, deswegen rede ich auch so schlechtes Polnisch.“',
+    'Polen! In Danzig wurde 2017 ein Weihnachtsfilm gedreht. Adam stellte sich dazu, als hätte er da zu tun 🎬😂',
   ],
   PT: [
     'Portugal! „Nice park, nice train, nice birds, nice stream“ 😂',

@@ -7,12 +7,15 @@
 //   npm run ruettel -- 2            – nur K = 2
 //   npm run ruettel -- 1 3 geld     – K = 1 und 3, nur Prüfstände mit „geld“ im Namen (wie npm test -- geld)
 //   npm run ruettel -- --geaendert origin/main  – nur, was dieser Zweig seit main ändert (tools/lib/geaendert.mjs):
-//                                     K = 1, 2 und 3, dazu so viele weitere, wie in eine Viertelstunde passen
+//                                     K = 1, 2 und 3, danach eine Viertelstunde lang jeder Abschnitt für sich mit
+//                                     immer neuen Verschiebungen (tools/lib/abschnitte.mjs)
 // Was tun, wenn einer durchfällt: siehe tools/PRUEFEN.md, „Zufall“.
 import { spawn } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { HOECHSTENS, verteile } from './lib/abschnitte.mjs';
 import { betroffenePruefstaende, geaenderteDateien } from './lib/geaendert.mjs';
 
 const hier = dirname(fileURLToPath(import.meta.url));
@@ -27,29 +30,32 @@ if (nurGeaendert >= 0) {
     console.error('--geaendert braucht einen Stand zum Vergleichen, etwa: npm run ruettel -- --geaendert origin/main');
     process.exit(1);
   }
-  const namen = betroffenePruefstaende(geaenderteDateien(basis));
-  console.log(namen.length ? `Seit ${basis} neu oder geändert: ${namen.join(', ')}` : `Seit ${basis} ist kein Prüfstand neu oder geändert, nichts zu rütteln`);
-  if (!namen.length) process.exit(0);
-  filter.push(...namen.map((n) => `=${n}`));
+  const geaendert = betroffenePruefstaende(geaenderteDateien(basis));
+  console.log(geaendert.length ? `Seit ${basis} neu oder geändert: ${geaendert.join(', ')}` : `Seit ${basis} ist kein Prüfstand neu oder geändert, nichts zu rütteln`);
+  if (!geaendert.length) process.exit(0);
+  filter.push(...geaendert.map((n) => `=${n}`));
 }
 // Bei wenigen geänderten Prüfständen ist nach 1, 2 und 3 noch Zeit, und die Nacht dreht bei jeder Änderung am Spiel neu:
 // Wer in jedem zwanzigsten Lauf Pech hat, fällt mit drei Verschiebungen nur in jedem siebten Pull Request auf, sonst in
-// irgendeiner Nacht danach. Mit --geaendert (ohne eigene K) kommen deshalb weitere dazu, solange noch eine ganze in diese
-// Minuten passt, gerechnet mit der längsten bisher; höchstens bis K = BIS_K. (Issue 236, 23.12.2026)
+// irgendeiner Nacht danach. Mit --geaendert (ohne eigene K) läuft deshalb für den Rest dieser Minuten jeder Abschnitt für
+// sich mit immer neuen Verschiebungen ab BIS_HIER, die kurzen hundertmal und öfter. (Issue 236, 23.12.2026)
 const MINUTEN = Number(process.env.RUETTEL_MINUTEN ?? 15);
-const BIS_K = 40;
-const preload = `--import=${pathToFileURL(join(hier, 'lib', 'ruettel.mjs')).href}`;
+const BIS_HIER = 4;
+const vorspann = (datei) => `${process.env.NODE_OPTIONS ?? ''} --import=${pathToFileURL(join(hier, 'lib', datei)).href}`.trim();
 
-function runde(k) {
+const dauer = new Map(); // wie lange ein ganzer Prüfstand zuletzt brauchte (Sekunden)
+function runde(k, welche = filter, laut = true) {
   return new Promise((fertig) => {
-    const env = { ...process.env, RUETTEL: String(k), NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} ${preload}`.trim() };
-    const p = spawn(process.execPath, [join(hier, 'pruefstaende.mjs'), ...filter], { env, stdio: ['ignore', 'pipe', 'inherit'] });
+    const env = { ...process.env, RUETTEL: String(k), NODE_OPTIONS: vorspann('ruettel.mjs') };
+    const p = spawn(process.execPath, [join(hier, 'pruefstaende.mjs'), ...welche], { env, stdio: ['ignore', 'pipe', 'inherit'] });
     let aus = '';
     p.stdout.on('data', (d) => {
       aus += d;
-      process.stdout.write(d);
+      if (laut) process.stdout.write(d);
     });
     p.on('close', (code) => {
+      if (!laut && code !== 0) process.stdout.write(aus);
+      for (const [, name, s] of aus.matchAll(/^[✓✗] ([\w-]+) \(([\d.]+) s/gm)) dauer.set(name, +s);
       const m = aus.match(/^Durchgefallen: (.*)$/m);
       fertig({ k, ok: code === 0, durch: m ? m[1].split(', ') : code === 0 ? [] : ['(Lauf abgebrochen)'] });
     });
@@ -58,17 +64,81 @@ function runde(k) {
 
 const ergebnis = [];
 const beginn = performance.now();
-let laengste = 0;
-async function ruettle(k) {
+async function ruettle(k, welche) {
   console.log(`\n=== Rüttel ${k}: jeder Würfel wirft vorher ${k}× weg ===`);
-  const t = performance.now();
-  ergebnis.push(await runde(k));
-  laengste = Math.max(laengste, performance.now() - t);
+  const r = await runde(k, welche);
+  ergebnis.push(r);
+  return r;
 }
 for (const k of K) await ruettle(k);
-if (nurGeaendert >= 0 && !ks.length) {
-  for (let k = Math.max(...K) + 1; k <= BIS_K && performance.now() - beginn + laengste <= MINUTEN * 60_000; k++) await ruettle(k);
+
+/** Ein Prüfstand, jeder Abschnitt für sich, `sekunden` lang (lib/abschnitte.mjs): was rot war und wie oft jeder lief. */
+function einzeln(name, sekunden) {
+  return new Promise((fertig) => {
+    const env = { ...process.env, RUETTEL: String(BIS_HIER), RUETTEL_ABSCHNITTE: String(sekunden), NODE_OPTIONS: vorspann('abschnitte.mjs') };
+    const p = spawn(process.execPath, [join(hier, `${name}-test.mjs`)], { env, stdio: ['ignore', 'pipe', 'ignore'] });
+    // (bleibt einer hängen, gilt, was er bis dahin gefunden hat)
+    const uhr = setTimeout(() => p.kill('SIGKILL'), (3 * (dauer.get(name) ?? 0) + sekunden + 60) * 1000);
+    let aus = '';
+    p.stdout.on('data', (d) => (aus += d));
+    p.on('close', () => {
+      clearTimeout(uhr);
+      const rot = [...aus.matchAll(/^rot (\{.*\})$/gm)].map((m) => JSON.parse(m[1]));
+      const laeufe = JSON.parse(aus.match(/^fertig (.*)$/m)?.[1] ?? '[]');
+      fertig({ rot, laeufe });
+    });
+  });
 }
+
+/** … und ganz, so oft er bis `ende` noch hineinpasst: So viel Zeit bleibt übrig, wie er außerhalb der Abschnitte braucht. */
+async function amStueck(name, ende) {
+  let k = BIS_HIER + HOECHSTENS; // (die Verschiebungen davor hatten schon die Abschnitte)
+  let gruen = true;
+  for (; gruen && k < BIS_HIER + 2 * HOECHSTENS && performance.now() + dauer.get(name) * 1000 <= ende; k++) gruen = (await runde(k, [`=${name}`], false)).ok;
+  return { rot: gruen ? [] : [{ k: k - 1, von: 0, bis: 0, was: 'im ganzen Prüfstand' }], mal: k - BIS_HIER - HOECHSTENS };
+}
+
+/** Alle geänderten Prüfstände, Abschnitt für Abschnitt. Was rot ist, muss es auch im ganzen Prüfstand sein, sonst zählt es nicht. */
+async function abschnitte(rest) {
+  const kerne = availableParallelism();
+  const { namen, sekunden } = verteile(rest, kerne, dauer);
+  if (!namen.length) return;
+  console.log(`\n=== Abschnitt für Abschnitt, Verschiebungen ab ${BIS_HIER}, je Prüfstand ${sekunden} s: ${namen.join(', ')} ===`);
+  const offen = [...namen].reverse(); // (der längste zuerst)
+  const fund = [];
+  let teile = 0;
+  let laeufe = 0;
+  await Promise.all(Array.from({ length: Math.min(kerne, namen.length) }, async () => {
+    while (offen.length) {
+      const name = offen.shift();
+      const ende = performance.now() + (dauer.get(name) + sekunden) * 1000;
+      const r = await einzeln(name, sekunden);
+      const ganz = await amStueck(name, ende);
+      if (ganz.mal) r.laeufe.push([0, ganz.mal]);
+      r.rot.push(...ganz.rot);
+      fund.push(...r.rot.map((x) => ({ ...x, name })));
+      teile += r.laeufe.length;
+      laeufe += r.laeufe.reduce((s, [, n]) => s + n, 0);
+      console.log(`${r.laeufe.length ? '·' : '!'} ${name}: ${r.laeufe.map(([z, n]) => `${z ? `Zeile ${z}` : 'im Ganzen'} ${n}×`).join(', ') || 'kein Ergebnis'}${r.rot.length ? `, rot ${r.rot.map((x) => `${x.von ? `Zeile ${x.von}` : 'im Ganzen'} mit ${x.k}`).join(', ')}` : ''}`);
+    }
+  }));
+  // je Abschnitt eine Verschiebung im ganzen Prüfstand nachprüfen; ist sie dort grün, noch eine
+  const wo = (x) => (x.von ? `Zeile ${x.von} bis ${x.bis}` : 'im Ganzen');
+  const bestaetigt = [];
+  for (const [, gleich] of Map.groupBy(fund, (x) => `${x.name} ${x.von}`)) {
+    const [a, b] = gleich;
+    const auchGanz = async (x) => x && !(await runde(x.k, [`=${x.name}`])).ok;
+    if (await auchGanz(a)) bestaetigt.push(a);
+    else if (await auchGanz(b)) bestaetigt.push(b);
+    else console.log(`${gleich[0].name}, ${wo(gleich[0])}: nur in der Wiederholung rot, im ganzen Prüfstand mit ${gleich.slice(0, 2).map((x) => x.k).join(' und ')} grün, zählt nicht (${gleich[0].was})`);
+  }
+  for (const x of bestaetigt) {
+    ergebnis.push({ k: x.k, ok: false, durch: [x.name] });
+    console.log(`${x.name}, ${wo(x)}, Verschiebung ${x.k}: ${x.was}`);
+  }
+  if (!bestaetigt.length) ergebnis.push({ k: `ab ${BIS_HIER}, ${teile} Abschnitte, ${laeufe} Läufe`, ok: true, durch: [] });
+}
+if (nurGeaendert >= 0 && !ks.length) await abschnitte(MINUTEN * 60 - (performance.now() - beginn) / 1000);
 
 const zeilen = ergebnis.map((r) => `| ${r.k} | ${r.ok ? 'alle grün' : r.durch.join(', ')} |`);
 const text = ['## Rüttel-Probe', '', '| Verschoben um | Durchgefallen |', '| --- | --- |', ...zeilen, ''].join('\n');
