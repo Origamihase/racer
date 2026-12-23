@@ -33,7 +33,7 @@ Math.random = () => {
   return wurf();
 };
 const { buildTesla, TESLA } = await import('../src/models/tesla.js');
-const { L, form, normale, uToZ } = await import('../src/models/teslaForm.js');
+const { L, ACHSE_Y, LAUF_R, form, normale, uToZ } = await import('../src/models/teslaForm.js');
 const { raender, LAMPE_V, LAMPE_H, R_OBEN, R_LAMPE, R_ACHSE, EINLASS } = await import('../src/models/teslaAussen.js');
 const { BLINK_HZ, STOFF } = await import('../src/models/teslaStoff.js');
 const { LIGHTS } = await import('../src/models/vehicles.js');
@@ -525,17 +525,20 @@ function kanten() {
   const davor = [0.06, 0.45, 1.1].flatMap((hoch) => [0, 1, 2, 3, 4, 5, 6, 7].flatMap((k) => frei(netze(glas), k, hoch)));
   ok(!davor.length, `Innenraum: An ${davor.length} Bildpunkten steht er vor Blech, Glas oder Rad, etwa bei ${orte(davor)}`);
   ok(frei(netze(glas).filter(([m]) => m !== teile), 2, 0.06).length > 100, 'Innenraum: Die Gegenprobe ohne Radkästen fällt nicht auf');
-  // Neben den Reifen steht nichts davon im Radkasten (dort lag der Boden als heller Strich). Wände, die nur nach innen zeigen,
-  // sieht man von dort nicht
+  // Nichts davon steht im Radkasten, wo man es durch den Radlauf sieht (neben und vor den Hinterrädern lag dort der Boden als
+  // heller Strich). Der Radkasten ist innen etwas weiter als der Radlauf (teslaTeile.js Radhäuser). Was dem Radlauf den Rücken
+  // zeigt wie die Verkleidung neben der Rückbank, sieht man von außen nicht
+  const imKasten = (q, z, innen) => Math.abs(q.x) > innen
+    && Math.hypot(q.z - z, Math.max(0, q.y - ACHSE_Y)) < LAUF_R * (1 + 0.045 * Math.min(1, (q.y - 0.155) / (ACHSE_Y - 0.155)));
+  const zumRadlauf = (q, n, z) => n.x * (Math.sign(q.x) * 0.9 - q.x) + n.y * (ACHSE_Y - q.y) + n.z * (z - q.z) + LAUF_R * Math.hypot(n.y, n.z) > 0;
   const imRad = [];
   const [n1, n2] = [new V(), new V()];
   for (const m of innen) dreiecke(m, (v) => {
     n1.subVectors(v[1], v[0]).cross(n2.subVectors(v[2], v[0])).normalize();
-    if (n1.x * Math.sign(v[0].x) < -0.7) return;
     const N = Math.ceil(Math.max(v[0].distanceTo(v[1]), v[1].distanceTo(v[2]), v[2].distanceTo(v[0])) / 0.02);
     for (let s = 0; s <= N; s++) for (let r = 0; r <= N - s; r++) {
       const q = v[0].clone().multiplyScalar(1 - (s + r) / N).addScaledVector(v[1], s / N).addScaledVector(v[2], r / N);
-      if (Math.abs(q.x) > 0.62 && [TESLA.frontAxleZ, TESLA.rearAxleZ].some((z) => Math.hypot(q.z - z, q.y - TESLA.wheelR) < 0.36)) imRad.push(q);
+      if ([[TESLA.frontAxleZ, 0.42], [TESLA.rearAxleZ, 0.62]].some(([z, innen]) => imKasten(q, z, innen) && zumRadlauf(q, n1, z))) imRad.push(q);
     }
   });
   ok(!imRad.length, `Innenraum: ${imRad.length} Punkte stehen in einem Radkasten, etwa bei ${orte(imRad)}`);
