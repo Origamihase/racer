@@ -1011,7 +1011,7 @@ export const ORT_DURCHSAGEN = {
   ],
   Konstanz: [
     { voice: 'kassandra', text: 'Zur Kenntnisnahme: Das Wort Sprachstudio stammt aus Konstanz. Ich trage es mit Würde.' },
-    { voice: 'kevin', text: 'Hallo Konstant! Ach nein, Konstanz! Ich bin noch im Lernprozess!' },
+    { voice: 'kevin', text: 'Hallo Konstanz! Spricht man das so aus? Ich bin noch im Lernprozess!' },
     { voice: 'william', text: 'Komm her, du Haufen! Ich liebe Haufen! Grüße nach Konstanz!' },
   ],
   Kopenhagen: [

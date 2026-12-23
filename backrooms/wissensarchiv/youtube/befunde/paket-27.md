@@ -214,8 +214,8 @@ Kurzinhalt: Ein Zusammenschnitt des Bad-Godesberg-Streams (siehe DzLLyDbcqIA) mi
 ## LIVE-Aufzeichnung | Konstanz | 18.5.17 (Kj4ybwL1-0Y, Stream 2017-05-18, hochgeladen 2017-05-20, komplette Aufzeichnung 3:49:39)
 https://youtu.be/Kj4ybwL1-0Y
 Kurzinhalt: Ein heißer Abendstream in Konstanz am Bodensee. Stationen sind ein Spieleladen, die Altstadt mit Kunstwerken von Peter Lenk, eine Schnitzeljagd, Jonglieren mit Kindern, der Hafen mit der Imperia, ein Straßenmusiker und ein Abstecher über die Grenze nach Kreuzlingen in die Schweiz („Hallo Deutschland, hallo Schweiz“). Danach folgen Frozen Yogurt mit jungen Leuten aus Ravensburg/Weingarten und der Pappkarton-Haufen. Den Städtewettkampf gewinnt Ravensburg. Den ganzen Abend trägt Adam ein langes Rohr vom Sperrmüll mit sich herum.
-- [Gag] 0:00 – Begrüßung „Partypeople, willkommen aus Konstanz“. Adam hat von Anwohnern erfahren, dass es eigentlich „Konstanz“ heißt, er sagt aber weiter „Konstant“: „ich lerne noch, ich bin im Lernprozess“. Das zieht sich durch den Stream (13:31: „die richtige Aussprache von Konstanz trainieren“).
-- [Idee] Ortsschild-Gag „Konstant(z)“ bzw. eine Navi-Durchsage, die den Ortsnamen falsch ausspricht.
+- [Gag] 0:00 – Begrüßung „Partypeople, willkommen aus Konstanz“. Von Anwohnern hat Adam erfahren, wie man den Namen hier ausspricht: „Das werde ich mir beibehalten und ich hoffe, ich habe es richtig ausgesprochen, ich lerne noch, ich bin im Lernprozess.“ Das zieht sich durch den Stream (13:31: „die richtige Aussprache von Konstanz trainieren“).
+- [Idee] Gag mit der örtlichen Aussprache von Konstanz, zum Beispiel eine Durchsage, die den Namen erst ausprobiert.
 - [Fakt] 0:18 – Es war ein heißer Tag (ca. 30 Grad), und Adam ist froh, dass es abends kühler wird.
 - [Fakt] 1:16 / 1:16:48 / 3:47:40 – Adam hat 11 bzw. 12 Kameramänner aus der Region angefragt, alle hatten keine Zeit oder antworteten nicht. Kameramann Tom kam deshalb spontan morgens mit dem Zug aus Berlin, „neun Stunden Fahrt“, und fährt nachts zehn Stunden mit dem Bus zurück.
 - [Person] 4:59 / 3:47:56 – An der Kamera ist Tom, in der Regie Julian (vertritt den sonstigen Regisseur „CF“). Julian war schon in der Dortmund-Folge dabei (1:13:53). Die Regie sitzt per Skype zu Hause, der Highlight-Schnitt kommt von Polarstorm.
@@ -231,72 +231,72 @@ Kurzinhalt: Ein heißer Abendstream in Konstanz am Bodensee. Stationen sind ein 
 - [Mechanik] 21:52–22:37 – Wer zum Gewinn einer Stadt beigetragen hat, bekommt eine Dankes-E-Mail mit der Frage nach einem Wunsch. Adam plant einen Bot, der automatisch Dank-Texte je nach Spendenhöhe generiert („Jeder Euro zählt“).
 - [Fakt] 22:45 – Der Kanal hat über 1.000 Abonnenten, YouTube rundet aber ab.
 - [Fakt] 23:34 / 1:59:14 – Gegen 17 Uhr gab Adam der Lokalzeitung ein Interview: „Der Artikel wird früher kommen als die Highlights.“
-- [Fakt] 24:00 – „Ich bin wahnsinnig großer Fan von Kulissen, die ein bisschen maroder werden“, gemeint ist ein Einkaufszentrum.
+- [Fakt] 24:00 – „Ich bin wahnsinnig großer Fan auch von solchen Kulissen, die ein bisschen maroder werden. Deswegen stream ich auch gerne von zu Hause.“ Gemeint ist ein Einkaufszentrum, offenbar das Seerhein-Center.
 - [Gag] 24:27–25:05 – Ein „komisches Rechteck“ rutscht ins Bild. Es ist der Sender, der in der Hose verrutscht („in die falsche Mulde gesteckt“). Adam musste heute eine neue Hose kaufen.
-- [Gag] 26:29–26:52 – Rückblick Bad Godesberg: Der kleine „Hater“ aus der letzten Folge hat einen Tag später unter einem beliebigen Video nur eine Beleidigung geschrieben. „So jung und schon so seinem Konzept treu.“
+- [Gag] 26:29–26:52 – Rückblick Bad Godesberg: Der kleine „Hater“ aus der letzten Folge hat einen Tag später unter einem beliebigen Video nur eine Beleidigung geschrieben. „So jung und schon so seinen Prinzipien treu.“
 - [Fakt] 29:27 – „Früher in meiner Aggro-Phase bin ich Fahrradfahrern offensiv reingelaufen“, wenn sie bei Rot fuhren.
 - [Gag] 29:32 – Das Handy wechselt ständig zwischen „Schweizer Netz, deutsches Netz, Schweizer Netz“, ein Grenzstadt-Problem.
 - [Ort] 29:39 – Ein Torbogen bzw. eine Sehenswürdigkeit in der Altstadt, von Raphael empfohlen.
 - [Ort] 30:01–31:21 – Ein provokantes Kunstwerk von Peter Lenk. Adam spricht ältere Konstanzerinnen an und gibt sich als „katholisches Fernsehen“ aus, das „über diesen Skandal“ berichte („eine Schande für Konstanz“). Die Damen: „Ich halte nicht viel vom Herrn Lenk.“ (Highlights 4:08–5:05)
-- [Brunnen] 32:19–33:22 – Die dritte BrunnenTV-Folge. Adam appelliert wieder: „Jedes Mal, Leute: den BrunnenTV-Kanal anlegen!“ Er macht „eine kleine Sequenz“, die jemand auf einen Kanal „BrunnenTV“ hochladen soll, „völlig aus dem Zusammenhang“. Ziel: „Wir sammeln die tragikomischsten Brunnen.“ Ansage: „3, 2, 1, willkommen zu BrunnenTV“. Danach eine kurze Brunnen-Moderation an der Kirche in der Altstadt.
-- [Brunnen] 34:37 – Ein Brunnen mit einer Pinguinfigur („Pinguin, Happy Feet“).
-- [Brunnen] 1:31:13–1:31:30 – Eine weitere BrunnenTV-Ansage am Hafen bzw. in der Stadt: „BrunnenTV Nummer … los geht’s“ und „sie hat den Kanal nicht angemeldet, Leute“. „Heute habe ich in Konstanz noch eine richtig geile Fontäne“.
+- [Brunnen] 32:19–33:22 – Die dritte BrunnenTV-Folge. Offenbar der Kameramann erinnert ihn: „Du forderst jedes Mal Leute auf, dass sie einen BrunnenTV-Kanal anlegen sollen.“ Adam: „Oh, BrunnenTV, den gibt es ja schon, ne? Irgendjemand hat den angelegt.“ Er macht „eine kleine Sequenz“, die jemand dort hochladen soll, „völlig aus dem Zusammenhang“. „Und wir sammeln fleißig. Ich glaube, wir sind jetzt schon beim dritten Brunnen.“ Ansage: „3, 2, 1, ja, willkommen bei BrunnenTV“. Danach eine kurze Brunnen-Moderation an der Kirche in der Altstadt.
+- [Brunnen] 34:37 – Am Brunnen in der Altstadt liest Adam einen Wunsch aus dem Chat vor: „Ich soll in den Brunnen pinkeln. Really, Partypeople?“
+- [Brunnen] 1:31:13–1:31:30 – Eine weitere BrunnenTV-Ansage am Hafen: „BrunnenTV, Take Nummer 4.“ Vorher will Adam noch wissen: „Wer hat den Kanal jetzt eigentlich angemeldet?“ Dann: „Heute habe ich nochmal in Konstanz eine richtig geile Fontäne aufgerissen.“
 - [Brunnen] 3:15:46 – Eine unabgesprochene PayPal-Spende von 5 Euro mit der Beschreibung „dafür, dass du jetzt aus dem Brunnen trinkst“, ein Beispiel für Chat-Wünsche rund um Brunnen.
-- [Idee] BrunnenTV-Sammelalbum: Folge 1 Augsburg, Folge 2 Bad Godesberg, Folge 3 Konstanz (Pinguin-Brunnen, Fontäne). Jingle „3, 2, 1, willkommen zu BrunnenTV“.
+- [Idee] BrunnenTV-Sammelalbum: Folge 1 Augsburg, Folge 2 Bad Godesberg, Folge 3 Konstanz (Brunnen in der Altstadt), Nummer 4 noch einmal Konstanz (Fontäne). Jingle „3, 2, 1, ja, willkommen bei BrunnenTV“.
 - [Mechanik] 34:10 – Für einen geplanten SkylineTV-Trailer überlegt Adam, Sprecher fragmentweise immer mit anderen Gästen zu sammeln.
 - [Mechanik] 35:09 / 57:49–1:07:06 – Schnitzeljagd: Junge Leute auf einer Schnitzeljagd hatten Adam um ein Foto gebeten. Er findet unter einer Bank einen Zettel „Teil einer Schnitzeljagd, bitte nicht entfernen“. Rätsel: „18.2 in H3 versteckt sich ein Mädchen mit Schmetterlingen, wie viele Farben haben sie, wie lautet die Quersumme?“ Eine Passantin weiß Bescheid („an der Wand bei der Apotheke“). Ergebnis: 7 Farben (orange, gelb, …, lila, rosa, blau, rot), Quersumme 7. „Bist du professionelle Schnitzeljagdmeisterin?“
 - [Gag] 36:09 – Ein Kommentar-Wunsch: Adam soll an einer Zigarette ziehen und sie „als Nichtraucher dankend ablehnen“.
-- [Mechanik] 39:04 – Zu den Standardfragen an Einheimische gehört jedes Mal: „Welche Farbe haben die Sparkassen hier?“ Das ist der Sparkassen-Farben-Running-Gag.
+- [Mechanik] 39:04 – Zu den Standardfragen an Einheimische gehört jedes Mal: „Welche Farbe hat die Sparkasse hier bei euch in Konstanz?“ – „Rot.“ Das ist der Sparkassen-Farben-Running-Gag.
 - [Fakt] 40:46 – Komplimente im Chat wie „erstklassiger Afro-Look“ blendet er aus.
 - [Gag] 43:12 – „Hallo Reihen bei Sinsheim“, ein Gruß an die Fans aus dem Dorf.
 - [Mechanik] 42:57–46:44 – Ein Gewinnspiel mit dem neuen Kugelspiel, bei dem man so nah wie möglich werfen muss. Ein Passant gewinnt, Preis sind Postkarte und Schokolade.
 - [Ort] 49:28 – Rheinbrücke, Imperia-Statue am Hafen.
-- [Gag] 50:15 – An einer Schranke: „Oh nein, eine Schranke … ach, sie geht gerade hoch, du darfst durchgehen.“
+- [Gag] 50:15 – Das lange Papprohr wird offenbar zur Schranke für Passanten: „Oh nein, eine Schranke … ach, sie geht gerade hoch, du darfst durchgehen.“ Adam: „Ja, cool, damit kann man noch viele coole Sachen.“
 - [Gag] 54:23–56:18 – Das Rohr (ca. 5 m, vom Sperrmüll): „In die Fußgängerzone gehen und den Leuten zeigen, wer der Boss ist“. Stabhochsprung-Versuche mit dem Rohr.
-- [Fakt] 1:04:49–1:05:04 – „Ich bin leidenschaftlicher Sperrmüllsucher.“ In Hamburg ist er einmal mit einem Stock ca. 400 Meter herumgelaufen.
+- [Fakt] 1:04:49–1:05:04 – „Ich bin leidenschaftlicher Sperrmüllsucher.“ In Hamburg ist er einmal mit einem Selfiestick herumgelaufen, „viereinhalb Meter lang oder so“.
 - [Fakt] 1:05:21–1:05:55 – Adam erklärt einer Passantin den Namen: „SkylineTV, wie das englische Wort Skyline, die Silhouette einer Stadt … jedes Mal eine andere Stadt, die Leute schicken mich dann immer irgendwo hin.“
 - [Mechanik] 56:44 – Ein Chat-Wunsch gegen Spende: ein Lied darüber singen, wie er Rohr verlegt. Adam nimmt einen „Joker“.
 - [Mechanik] 1:07:13 – „Ich krieg manchmal Vorschläge aufs Ohr geflüstert von jemandem, der zu Hause sitzt und nichts anderes zu tun hat, als vorzulesen, was die Leute sich wünschen“. Gemeint ist die Regie im Ohr. Ein Wunsch: das Rohr gegen einen Roller tauschen.
-- [Fakt] 1:07:30 – Adam liebt Murmeln. Er hat eine Murmelbahn „für Erwachsene“ gebaut, mit 162 Teilen, ca. 3 Meter, Bauzeit ca. zwei Wochen, seit drei Jahren stillgelegt. „Ich bin Erfinder und versuche immer ein bisschen was zu tüfteln.“
+- [Fakt] 1:07:30 – Adam liebt Murmeln. Zu Hause hat er eine „Murmelbahn für Erwachsene“ aus „irgendwie 162 Teilen“, Bauzeit ca. zwei Wochen, seit drei Jahren stillgelegt. Das Papprohr könnte er dazupacken: „wenn man es oben reinsteckt, dann rollt es doch erst mal drei Meter“. „Ich bin Erfinder und versuche immer ein bisschen was zu tüfteln.“
 - [Gag] 1:08:22 – Ein Super-Mario-Vergleich: Eine Barbie ins Rohr stecken wie in einen Gully, „und wenn sie wieder rauskommt, hat sie zwei neue Leben gesammelt“.
 - [Mechanik] 1:09:30–1:11:35 – Der Chat wünscht sich Jonglieren mit Kindern („Jongleur-Parade“). Ein Kind wird „Mikrofon-Beauftragte“. Adam: „Ich gebe dir eine Eins im Jonglieren und dir eine Eins in Spagat.“ Die Kinder bekommen Bälle geschenkt, „nächstes Mal, wenn ich wieder in Konstanz bin, jonglieren wir mit drei Bällen“.
 - [Mechanik] 1:13:00–1:14:47 – Städtewettkampf auf skylinetv.live. Kandidaten: Passau, Schlossgrabenfest Darmstadt, Solingen, „Saarbrücken mit Smash“ (ein Zuschauer bzw. Gast, der schon einmal dabei war), Kleve, Ravensburg und Reihen bei Sinsheim. Eine Gebotsphase läuft bis 21 Uhr, mit fünf Minuten Verlängerung bei jedem Gebot (exakt 300 Sekunden, 3:26:44).
 - [Mechanik] 1:15:48 – Frage, ob man mit Paysafecard spenden kann. Adam: Die nütze ihm nichts außer bei Wettanbietern.
 - [Gag] 1:19:38 – Adam behauptet, das „berühmte Konstanzer Käse-Eck“ sei ein Gouda, der dort seit zehn Jahren liegt.
-- [Gag] 1:23:01–1:23:31 – Adam bietet einer Musikerin mit großem Instrument an, beim Tragen zu helfen. Er stellt sich als „Dienstleister für große Instrumente in Konstanz“ vor.
-- [Mechanik] 1:28:19–1:29:03 – „Hallo 109 Party People“. Der Chat soll schätzen, wie tief eine abgesperrte Grube ist. Ergebnis 30 cm, „ganz viele Zäune ohne Ende“.
+- [Gag] 1:23:01–1:23:31 – Adam zu einer Musikerin mit großem Instrument: „Ich bin ja auch mit meinem Didgeridoo unterwegs. Und ich habe halt jetzt eine Geschäftsidee, dass wir einen Transportdienstleister für große Instrumente in Konstanz aufbauen.“ Ob sie einsteigt? „Ja, würde ich gerne machen, aber ich muss jetzt los.“
+- [Mechanik] 1:28:19–1:29:03 – „Hallo 109 Party People“. Der Chat soll schätzen, wie tief eine abgesperrte Grube ist, „da sind Zäune ohne Ende“. Gemessen sind es 35 cm (1:30:50).
 - [Gag] 1:29:31–1:29:57 – Ein Kunstwerk am Hafen, „Essen Sie den Nebel“. Adam erfindet eine absurde Hintergrundgeschichte („ein Mahnmal … dass Nebel-Esser hart bestraft werden“). Highlights 10:18: „auch dort gibt es Kunst und ein Wahrzeichen Konstanz zu besichtigen: Essen Sie den Nebel“.
 - [Idee] Weltobjekt „Essen-Sie-den-Nebel“-Mahnmal mit erfundener Infotafel als Sprachdurchsage.
 - [Ort] 1:32:36 – Die Imperia (Hafen Konstanz): „Vor ungefähr fünf Stunden stand ich hier drauf, es war eine affenbrüllende Hitze“. Er präsentiert sie ironisch wie eine Doku („präsentiert von … History Channel“).
 - [Fakt] 1:34:02 – Musikgeschmack: „richtig asozialer Deutschrap“, er nennt bekannte Deutschrapper.
 - [Ort] 1:38:50 – Anleger der Bodensee-Schiffsbetriebe.
 - [Mechanik] 1:39:52–1:41:33 – Ein Zahlenschloss: Der Chat schlägt Kombinationen vor (1337, 0815, 1234). Keine passt.
-- [Mechanik] 1:42:14–1:43:35 – Ein Straßenmusiker am Hafen. Der Chat darf einen Song auswählen bzw. beauftragen („dann würde ich ihm gleich das Geld reinwerfen“). Adam singt spontan einen Rocksong mit. Highlights 15:26: „Adam zeigt spontan, was er kann“, „nachdem Rolling Adam mal wieder allen gezeigt hat, was für ein cooler Rocker er doch ist“.
+- [Mechanik] 1:42:14–1:43:35 – Ein Straßenmusiker am Hafen. Der Chat darf einen Song auswählen bzw. beauftragen („dann würde ich ihm gleich das Geld reinwerfen“). Adam singt spontan mit, mit eigenen Zeilen über Konstanz auf die Melodie. Highlights 15:26: „Adam zeigt spontan, was er kann“, „nachdem Rolling Adam mal wieder allen gezeigt hat, was für ein cooler Rocker er doch ist“.
 - [Gag] Highlights 16:14 – „Ich soll das T-Shirt ausziehen? War es nicht eigentlich früher so, dass ich dafür noch Beträge bekommen habe?“
-- [Fakt] 1:44:28–1:46:43 – Der Musiker erzählt von Cannabis und Polizeikontrollen, das gezeigte Gerät „fährt zurück in die Schweiz“. [kein Gag: Drogen bzw. Privatperson]
-- [Gag] Highlights 14:16 – Der Musiker über das Zollbüro: Es habe „nur offen zwischen 1 und 1:30“, wegen Pausen, „in der Schweiz gibt’s das nicht“. Adam: „ein bisschen wie die Poststelle in Reihen bei Sinsheim“.
+- [Fakt] 1:44:28–1:46:43 – Ein Schweizer Passant erzählt beim Straßenmusiker von Cannabis und Polizeikontrollen. [kein Gag: Drogen bzw. Privatperson]
+- [Gag] Highlights 14:16 – Ein Schweizer Passant über das Zollbüro: Es habe nur am Nachmittag „um eins und um halb zwei“ offen, davor und danach sei Pause. Und nachts? „In der Schweiz gibt es das nicht.“ Adam: „ein bisschen wie die Poststelle in Reihen bei Sinsheim“.
 - [Fakt] 1:01:30–1:03:43 – Ein Gespräch über Schweizer Einkaufstouristen in Konstanz, Euro in der Schweiz und Grenzkontrollen („nur ein Päckchen Kaffee erlaubt“).
 - [Ort] 2:06:00–2:12:32 – Über die Grenze nach Kreuzlingen (Schweiz). „Bitte Vodafone nicht zu viel berechnen, ich bin noch nicht da“, dann „Willkommen zu SkylineTV LIVE aus der Schweiz“. Zu sehen sind eine Schweizer Tankstelle, ein Baustellenschild „bei Unfällen wird jede Haftpflicht abgelehnt“ und andere Autokennzeichen. Die Schweiz hatte er sich „ganz anders vorgestellt“, mehr so mit Bergen und Heidi. Das Schweizer Bildrecht verlangt, dass man Leute fragt.
 - [Gag] 2:14:42–2:15:28 – Adam springt über die Grenze hin und her: „Hallo Schweiz! Hallo Deutschland! Hallo aus der Schweiz! Hallo aus Deutschland! …“ „Humoristisch nicht das höchste Level, aber ich liebe das so“, bei 118 Zuschauern. Highlights 17:33–17:49: „warte mal, da lief doch jetzt was verkehrt … wieder in good old Germany“.
 - [Idee] Grenzübergang im Spiel: Mini-Adam hüpft über die Linie, und die Durchsage wechselt „Hallo Schweiz!“/„Hallo Deutschland!“. Das Handy meldet „Schweizer Netz!“ mit Roaming-Warnung.
 - [Ort] 2:18:53 – Am Bahnhof Konstanz stehen deutsche und Schweizer Züge nebeneinander.
 - [Gag] 2:22:12–2:23:43 – Ein Grundstück mit Schaukel direkt an der Grenze, „meine Schweiz-Residenz“. „Wenn ich Scheiße baue und die Schweizer Polizei kommt, springe ich schnell rüber … ich glaube, ich bin dann unsichtbar.“
-- [Ort] 2:23:59 – Eine Tafel zur Geschichte des Grenzzauns zwischen Baden und Thurgau (Weltkriege, Kontrollen).
+- [Ort] 2:23:59 – Eine Tafel zur Geschichte des Grenzzauns zwischen Baden und Thurgau (Erster Weltkrieg, Grenzsperren).
 - [Gag] 2:26:12 – Zurück in Deutschland: „Ich fühle mich wieder so frei in Deutschland, keine Angst, irgendwelche Sachen ordnungsgemäß zu entsorgen.“
 - [Fakt] 2:32:42 – Adam: „Ich bin im Dorf aufgewachsen, dann bin ich nach Frankfurt gezogen.“
 - [Mechanik] 2:33:07 – Adam schenkt jungen Leuten 20 Euro für Frozen Yogurt.
-- [Gag] Highlights 18:21 – Kameramann Tom: „Das ist Tom, aber er spielt eigentlich nie eine Rolle … er kennt so die Grundbefehle: Aus, Sitz und so weiter.“
+- [Gag] Highlights 18:21 – Der Kameramann wird vorgestellt: „Das ist Tom, aber er spielt eigentlich nie eine Rolle … er kennt so die Grundbefehle: Aus, Sitz und so weiter.“
 - [Gag] Highlights 19:01–19:25 – Ein Missverständnis um den Namen „Till“: Adam hielt das für einen Konstanzer Ausdruck für Rückgeld.
-- [Mechanik] 2:35:30 – „Diese Aktion machen wir jeden Donnerstag von 18 bis 21 Uhr, immer woanders“. Es gibt jeweils eine Aufzeichnung und eine Highlight-Fassung.
+- [Mechanik] 2:35:30 – „Weil diese Aktion hier, die wir abziehen, die machen wir jeden Donnerstag“, ab 18 Uhr, „immer woanders“. Es gibt jeweils einen Zusammenschnitt und eine Highlight-Fassung. Für die nächste Stadt kann man bis 21 Uhr stimmen.
 - [Fakt] 2:36:44 – Kritik aus dem Chat: Adam rede nicht mit „der Blonden“, sie fühle sich ausgegrenzt. Adam versucht nach eigener Aussage, alle einzubeziehen.
 - [Fakt] 2:37:47 – Er dachte, größere Städte seien im Vorteil, aber Berlin hat nie geboten.
-- [Mechanik] 2:39:52 – Man kann auch für Datenvolumen spenden, „weil ich unfassbar viel Datenvolumen raushaue“. 14 Euro entsprechen „zwei Sekunden Datenvolumen in der Schweiz“.
+- [Mechanik] 2:39:52 – Man kann auch für Datenvolumen spenden, „weil ich unfassbar viel an Datenvolumen raushaue“. 2,14 Euro sind „2 Sekunden Datenvolumen in der Schweiz“ (2:38:46).
 - [Fakt] 2:41:32–2:42:02 – Er macht das „nebenberuflich“ (Widerspruch zu Bad Godesberg: „Job an den Nagel gehängt“). Mikrofone werden per Kurier getauscht.
 - [Fakt] 2:44:18–2:44:39 – Altersraten mit den Gästen. Wer genau „ich bin jetzt 24 geworden“ sagt, ist im Transkript unklar. In Bad Godesberg sagte Adam „Ende der Zwanziger“.
 - [Mechanik] 2:44:49 – Ein User „Spendenhochtreiber“ schickt 50 Euro für Ravensburg.
-- [Fakt] 2:46:27 – Für Partys fährt er nachts mit der Bahn, zum Beispiel um 22 Uhr von Frankfurt nach Hamburg, Ankunft 4:30, um 4 Uhr wieder zurück. „Dann lernt man viel über die Menschen.“
-- [Fakt] 2:53:04 – Bei Nachtfahrten im Zug trinkt er Energy-Drinks.
-- [Mechanik] 2:54:07–2:54:33 – Man kann auch das Ausland bieten, mit Mindestsummen. Das günstigste benachbarte Ausland liegt bei ca. 300 Euro, Hawaii bei ca. 3.900 Euro. 3:18:03: Kapstadt würde 700–900 Euro Direktflug kosten.
+- [Fakt] 2:46:27 – Für Partys fährt er nachts mit der Bahn: einmal um 22 Uhr von Frankfurt nach Hamburg, Ankunft um 2:30 Uhr, um 4 Uhr wieder zurück, offenbar mit der BahnCard 100. „Dann lernt man viel über die Menschen.“
+- [Fakt] 2:53:04 – Was vom Essen übrig bleibt, nimmt Adam mit auf die Heimreise: „Ich esse es dann immer im Zug in der Nachtfahrt.“
+- [Mechanik] 2:54:07–2:54:33 – Man kann auch das Ausland bieten, mit Mindestsummen. Das günstigste benachbarte Ausland liegt bei ca. 300 Euro, Hawaii bei ca. 3.900 Euro. 3:18:03: Einen Flug nach Kapstadt schätzt eine der Gäste auf 700 bis 900 Euro.
 - [Idee] Gebots-Preisschilder für Auslandsziele im Spiel, zum Beispiel „Hawaii: 3.900 €“ als absurdes Fernziel.
 - [Mechanik] 2:55:42 – Bei ca. 150 Zuschauern gibt es Feuerwerk bzw. Silvesterkracher (Zuschauer-Meilenstein).
 - [Gag] 2:56:38 – „Eine ganz blöde Frage“, sagt Adam, „ich bin ein recht dummer Mensch“, und fragt, ob Ravensburg eine Burg ist. Antwort: Ravensburg ist die „Stadt der Türme“. Highlights 20:39: „ich hänge intellektuell manchmal etwas hinterher“.
@@ -306,13 +306,13 @@ Kurzinhalt: Ein heißer Abendstream in Konstanz am Bodensee. Stationen sind ein 
 - [Gag] 3:03:44 (Highlights 22:24) – „YouTuber klingt immer so, als wenn man jetzt Videos hochlädt: meine fünf schrecklichsten Ereignisse … das ist nicht so mein Stil.“
 - [Gag] 3:05:40–3:06:29 – Die „Brot-Story“ aus Reihen bei Sinsheim: Zuschauer hatten per PayPal ein Schnitzel mit Getränken spendiert, und während Adam sich länger mit dem Schnitzel beschäftigte, wurde ihm das Brot vom Tisch geräumt. „Die Story kennt die Leute doch.“ Ein Insider.
 - [Idee] Insider „Das Brot fehlt!“ als Chatzeile oder Raststätten-Gag.
-- [Fakt] 3:07:56 – Die Rückfahrt kostet ca. 65 Euro.
+- [Fakt] 3:07:56 – Die Fähre über den Bodensee nach Meersburg kostet 4 Euro, die Rückfahrt „ungefähr das Gleiche, vielleicht auch 5 Euro“.
 - [Fakt] 3:09:55–3:10:25 – Auf YouTube schaut er geklaute Dokus, spiegelverkehrt hochgeladen (Wortlaut in b2M-VPNCCEk 22:50). Er ist Verfechter des traditionellen Fernsehens und liebt Live-Sendungen, eine große Samstagabend-Spielshow hat ihm sehr gefallen.
 - [Fakt] 3:14:45 (Highlights 25:26) – „Ich habe mir extra Fachwörter angeeignet, um gebildet zu wirken; irgendwann stieß ich auf Menschen, die klüger waren und das entlarvt haben.“
 - [Fakt] 3:15:22–3:15:55 – Adam stimmt zu, dass Zuschauer auch aus „Voyeurismus“ zuschauen, „weil sie dich in unangenehmen Situationen sehen wollen“.
 - [Mechanik] 3:16:04 – Spendernamen sind kreativ (Pseudonyme wie „Holger Kreymeier“ u. ä.).
 - [Mechanik] 3:19:49–3:20:13 – Für das Live-GPS-Tracking auf der Homepage kann er die Dauer einstellen. Läuft es nach der Show weiter, kommen Nachrichten wie „Adam, dein Tracking läuft noch, man kann sehen, wo du bist“.
-- [Fakt] 3:25:55–3:26:17 – Eine Mitfahrgelegenheit von Frankfurt nach Hamburg. Adam ist „schon über 48 Stunden quasi permanent wach“.
+- [Fakt] 3:25:55–3:26:17 – Kameramann Tom überlegt, wie er nach Hause kommt, und erzählt von einer Mitfahrgelegenheit von Frankfurt nach Hamburg. Er ist „schon über 48 Stunden quasi permanent wach“, weil er alles, was donnerstags anliegt, in die Mittwochnacht gepackt hat. Adam bittet um Applaus für ihn. [kein Gag]
 - [Mechanik] 3:33:32 – Ergebnis: Ravensburg gewinnt mit ca. 155 Euro.
 - [Mechanik] 3:35:01 – Adam zeigt den Server-Quellcode, „ganz viel unsaubere Programmierung“, und einen Chat-Bot, der vor 21 Uhr „jetzt mitbieten“ meldet.
 - [Gag] 3:37:44 – Pappkarton-Haufen: „Ein Mann muss tun, was ein Mann tun muss.“ Highlights 26:13–26:22: „Wir brauchen einen größeren Papphaufen … ich sehe, wenn das mal kein Haufen ist … komm her, komm her, du Haufen, ich liebe Haufen!“
@@ -320,7 +320,7 @@ Kurzinhalt: Ein heißer Abendstream in Konstanz am Bodensee. Stationen sind ein 
 - [Gag] 3:41:50 – „Wenn jetzt jemand kommt, sage ich: wir drehen einen Dokumentarfilm über Ladeninhaber und das ist meine letzte Schicht.“ Die Kartons stammen von einem Wäscheladen, mit vielen Kassenzetteln dazwischen. [kein Gag: Marke]
 - [Gag] 3:43:38 – Im dunklen Laden: „Ich weiß nicht, ob das eine Frau ist oder eine Schaufensterpuppe“.
 - [Mechanik] 3:44:32 / 3:47:24 – Nächsten Donnerstag geht es nach Ravensburg. Auf der Homepage unter „Nächsten Ort bestimmen“ kann man schon heute Nacht die übernächste Stadt bestimmen.
-- [Gag] 3:49:03 – Anekdote: Beim Essen sind ihm Fliegen in die Nasenlöcher gekommen.
+- [Gag] 3:49:03 – Anekdote vom Essen in Konstanz: „Mücken fliegen in die Nasenlöcher und kommen da wieder raus.“
 - [Fakt] 3:49:18 – Verabschiedung: „Vielen Dank, liebe 133 Leute … wir bleiben in Kontakt, macht es gut, bis nächsten Donnerstag“.
 
 ## LIVE-Highlights | Konstanz | 18.5.17 (b2M-VPNCCEk, Stream 2017-05-18, hochgeladen 2017-05-20, Highlights-Video 27 min)
@@ -335,11 +335,11 @@ Kurzinhalt: Zusammenschnitt des Konstanz-Streams (siehe Kj4ybwL1-0Y) „inklusiv
 - [Gag] 6:15 – „Oh nein, eine Schranke! Oh nein … ach, sie geht gerade hoch, du darfst durchgehen.“
 - [Mechanik] 6:31 – „Der Chat bestimmt, dass an einer momentan stattfindenden Schnitzeljagd teilgenommen werden soll. Also dann, lasset die Spiele beginnen.“ Ergebnis 7 Farben (orange, gelb, …, lila, rosa, blau, rot).
 - [Gag] 7:06 – „Ach, jetzt habe ich den Hinweis gar nicht mitgenommen. Oh nein, ich Dümmerchen.“
-- [Fakt] 8:03 – Murmelbahn für Erwachsene mit 162 Teilen, „dann rollt das erstmal 3 m“.
+- [Fakt] 8:03 – Murmelbahn für Erwachsene mit 162 Teilen. Das Papprohr könnte dazu: „wenn man es oben reinsteckt, dann rollt das doch erstmal 3 m“.
 - [Gag] 9:43 – „Es klappt noch nicht so gut wegen den Schuhen, meine Schuhe können das nicht.“ „Eine Eins im Jonglieren und eine Eins in Spagat.“
 - [Ort] 10:18–10:53 – Hafen mit „Essen Sie den Nebel“ und der Imperia („affenbrüllende Hitze“).
 - [Mechanik] 11:12 – Beim Musiker darf der Chat sich einen Song aussuchen, „dann würde ich ihm gleich das Geld reinwerfen und diesen Song beauftragen“. Ein Chat-Umfrage-Ergebnis von 61 % wird genannt.
-- [Gag] 15:26–16:39 – „Das vom Chat gewünschte Lied: Adam zeigt spontan, was er kann.“ Erzähler: „Er kann tatsächlich sehr gut singen“ (ironisch), „nachdem Rolling Adam mal wieder allen gezeigt hat, was für ein cooler Rocker er doch ist“.
+- [Gag] 15:26–16:39 – „Das vom Chat gewünschte Lied: Adam zeigt spontan, was er kann.“ Im Stream fällt der Satz „Er kann tatsächlich sehr gut singen“ – „Äh, finde ich auch“. Der Erzähler danach: „nachdem Rolling Adam mal wieder allen gezeigt hat, was für ein cooler Rocker er doch ist“.
 - [Ort] 16:39–17:49 – Grenze zur Schweiz: „Bitte Vodafone nicht zu viel berechnen, ich bin noch nicht da … Willkommen zu SkylineTV live aus der Schweiz.“ Erzähler: „Da die Schweiz nun ja im Grenzgebiet eher nicht so viel zu bieten hat, geht es schnell wieder zurück.“
 - [Gag] 17:33–17:49 – „Hallo aus der Schweiz, hallo aus Deutschland, hallo aus der Schweiz …“, dann „warte mal, da lief doch jetzt was verkehrt“ und „wieder in good old Germany angekommen“.
 - [Gag] 18:21 – „Das ist Tom, aber er spielt eigentlich nie eine Rolle … er kennt so die Grundbefehle: Aus, Sitz und so weiter.“

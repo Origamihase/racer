@@ -330,6 +330,8 @@ Adam hält sein Privatleben weitgehend aus dem Stream. Er spricht von „ultra l
 ### Jeden Donnerstag 18–22 Uhr, „immer da, wo ihr mich hinschickt“
 Von 2017 an war das Kernformat ein vierstündiger Livestream jeden Donnerstag von 18 bis 22 Uhr. Er kam jedes Mal aus einer anderen Stadt, die per Spende auf skylinetv.live gewählt wurde. Adam erklärt das Format Passanten immer wieder mit fast denselben Worten. Er betont, er sei „immer ohne Ausnahme“ dorthin gefahren, wo abgestimmt wurde. Selbst über Neujahr gab es keine Pause („Das Konzept ist wirklich jeden fucking Donnerstag“). Später wird der Slogan zu „Überall LIVE, wo ihr mich hinschickt“.
 - 2017-01-21 · https://youtu.be/sczCF5oOubM · Tour-Mechanik: Höchstgebot bestimmt das Ziel, 18–22 Uhr
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=9950 · Konstanz, zur möglichen Begleiterin für die nächste Woche: „Weil wenn du jetzt sagst, da hast du Schwimmkurs oder so, dann haben wir ein Problem. Es sei denn, wir dürfen da drehen“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=9959 · Konstanz, im Mai 2017: „Ich hab sogar jetzt gecheckt, ob wir Heiligabend auch Donnerstag haben, weil ich will das wirklich durchziehen. Jeden Donnerstag will ich das halt machen.“
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=3515 · so bereitet er sich vor: „ich bin drei, vier Stunden bevor der Stream beginnt in der Stadt, laufe die ganzen Strecken ab, mache Tontests und so weiter“
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=7755 · warum er Guides mag: „Es ist wesentlich entspannender, als wenn ich irgendwo alleine herumrenne und da dann so gegen 20 Uhr mich frage, was ich da eigentlich mache.“
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=8670 · in Rostock kostet das Zimmer 159 Euro, weil Hanse Sail ist. Dass er nur donnerstags streamt, findet er da ganz gut, denn in Menschenmengen fürchtet er, „dass ich keinen Empfang habe“
@@ -427,6 +429,11 @@ Seit 2017 gilt Adams Regel: Wer vor die Kamera tritt und mit ihm spricht, gibt �
 - 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=3886 · Lehre aus der Currywurstbude: „Wenn du fragst und das in Ruhe erklärst, dann sagen die natürlich eher nein, als wenn du es einfach machst.“
 - 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=6864 · Julian staunt: „Du läufst doch einfach auf die Leute zu, ne?“ Adam: „Ja, muss man. Machen aber Reporter auch so.“ Wer nein sagt, ist bis dahin nur von hinten zu sehen
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=11541 · warum er größere Gruppen lieber nicht anspricht: „da sind zu viele Leute dann fürs Mikro. Da muss ich immer hin und her“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=7719 · Kreuzlingen, was darf man in der Schweiz filmen? Das soll der Chat klären: „Leute, ihr seid immer zuverlässig, was solche Anfragen angeht.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=7918 · Kreuzlingen, die Antwort: Es entscheidet allein der Abgebildete. „Jetzt wissen wir auch, welche Gesetze wir in der Schweiz ignorieren müssen.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=8298 · Kreuzlingen: „Es ist auch gut, dass hier keiner ist. Wir dürfen ja keinen filmen.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=8395 · Kreuzlingen, die Lösung: „Also im Prinzip müssen wir eigentlich jeden Schweizer, den wir interviewen wollen, einfach nur mit nach Deutschland nehmen und dann können wir ihn fragen“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=8633 · an der Grenze, so stellt er sich ein Interview vor: „Wenn der dann jetzt über die Grenze geht, dann kriegt er ein Emotikon aufs Gesicht für die Zensur und wenn er wieder zurückgeht, dann wieder nicht.“
 - 2017-06-01 · https://youtu.be/Ki-YHZHriUw?t=370 · so bittet er in einem Laden um Erlaubnis: „ist auch eine sehr überschaubare Zuschauerschaft. Ich würde aber auf jeden Fall was kaufen“
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=4211 · Dialoge von Betrunkenen vor dem Start sendet er bewusst nicht: „Das war fast schon Gold, aber das Problem ist natürlich, da einfach so etwas zu senden wäre eine Niveaustufe“, auf die er sich nicht begeben will
 - 2018-04-12 · https://youtu.be/GxoBgkmQ68M?t=4576 · „Ich will keine Leichen filmen, das steht im SkylineTV-LIVE-Ehrenkodex“
@@ -477,6 +484,7 @@ Einige Zuschauer prägten den Kanal mit großen Spenden. Bekannt sind „Meister
 Am Anfang war Adam oft allein unterwegs, mit Selfiestick („Safestick“). Später übernahmen „Ehrenmänner“ die Kamera, darunter Tom, Chris aus Hamburg, Yakuno, Bauma und Thomas. CF, ebenfalls aus Hamburg, saß im „Sprachstudio“, prüfte die Technik und fasste Adam den Chat ins Ohr zusammen (nicht mit Kamera-Chris verwechseln). Wie oft ein Kameramann dabei war, wird unterschiedlich angegeben: einmal 40 % der Streams mit Safestick, einmal 95 % mit Kameramann. Zusammenfassungen schnitten unter anderem Polarstorm, Jana, Julia, Lauri, shocki5 und Mathias Unrein. Ab 2023 arbeitet Adam mit einem eigenen Produktionsteam.
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=12608 · Arbeitsteilung beim Schnitt: Polarstorm macht die Highlights, „und ich mache dann immer die Aufzeichnung“
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y · 11–12 Kameramänner angefragt, Tom 9 Stunden Zug
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=4652 · Konstanz, nach elf Absagen kam Tom mit dem Zug aus Berlin: „Also, was ich damit sagen möchte, schön, dass es dich gibt, Tom.“
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=3332 · Zusammenfassungen schneidet Jana (die Untertitel hören „Diana“)
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=4505 · Kameraleute laufen stundenlang rückwärts, einer musste nach zwei Stunden aufgeben: „Auch das gab es schon. Da brauchten Leute eine große Pause.“
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=625 · etwa 40 % der Produktionen mit Safestick
@@ -581,13 +589,35 @@ Adam beschreibt seinen Humor als trocken und als „Mix aus Stromberg und Jerks�
 - 2025-08-29/30 · https://youtu.be/zWC9g-Ydcto?t=1590 · Knossi: „Er geht zum Lachen in den Keller“
 
 ### Telefonterror durch Zuschauer
-Ab November 2018 rufen Zuschauer massenhaft bei Läden an, die Adam besucht. Sie bestellen Pizza oder Bier oder blockieren die Leitung. Adam warnt deshalb vorher, Anrufe zu ignorieren, und bedankt sich bei Geschäften für ihre Geduld.
+Schon seit Juli 2017 rufen Zuschauer in Lokalen und Läden an, in denen Adam gerade sitzt. Zuerst lassen sie ihm Getränke an den Tisch bringen, er bezahlt sie und gibt in Augsburg zu, dass er es selbst lustig findet. Ab November 2018 wird es so viel, dass das Video aus Dortmund „Ärger wegen Telefon-Terror in Bars durch Zuschauer“ heißt. Adam bittet die Läden deshalb vorher, solche Anrufe zu ignorieren, und bedankt sich für ihre Geduld.
+- 2017-07-06 · https://youtu.be/qWFliS5_O54?t=212 · Emskirchen, der früheste Beleg: Am Tisch steht etwas, das Adam nie bestellt hat. „Am Telefon hast du das bestellt, oder nicht?“ – „Ne, ich bin ja gerade hier, ich kann am Telefon nichts bestellen. Hat gerade jemand angerufen?“
+- 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=4452 · Wilhelmshaven, am Tisch kommt niemand, da wird der Streich zum Plan: „wir müssen gleich mal im Laden anrufen und den Kaffee bestellen“ … „Das hat schon in anderen Streams geklappt.“
+- 2017-10-19 · https://youtu.be/uBEI3SSfbCA?t=2010 · Hamburg, Rückblick auf Emskirchen: „Haben Sie nicht gerade angerufen?“ … „Ich sitze doch hier gerade. Wie hätte ich denn gerade angerufen sollen?“
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=14242 · Augsburg, zwei Gläser mehr auf dem Tisch: „das ist immer so ein Running Gag, sorry für die Verwirrung“ … „das Problem ist, ich finde es selbst lustig“
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=14272 · Augsburg, eigentlich praktisch: „Du wartest immer ewig, wenn du ein bisschen abseits sitzt.“ … „Warum ist man noch nie auf die Idee gekommen?“
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=14357 · Augsburg, sein Kameramann will nichts trinken: „Okay, weil sonst ruft noch jemand einfach an und bestellt dir was.“
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=15543 · Augsburg, der Plan für den Aufbruch: austrinken, bezahlen, „und dann ruft noch irgendjemand an und bestellt neue Sachen“
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=16752 · Augsburg, eine Zeile aus dem Chat: „die Stühle und Tische könnt ihr auch mitnehmen. Hab angerufen.“ – „Dankeschön.“
+- 2017-11-16 · https://youtu.be/dEbgyKT-xbo?t=11422 · Danzig, wieder kommt keine Bedienung: „Kann nicht irgendjemand jetzt endlich in diesem Laden anrufen“ … „Nein, nein, das war ein Spaß, bitte nicht“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=3424 · Saarbrücken, das nächste Ziel bleibt geheim: „ich hoffe, jetzt ruft keiner beim Busfahrer an und sagt, dass wir zwei Bier haben wollen“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=6468 · Saarbrücken, an die Bedienung: „Aber wenn noch mal jemand anruft, dann einfach nicht mehr nehmen.“ An den Chat: „Immer wieder das Gleiche mit euch.“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=6575 · Saarbrücken, die nächste Bitte an den Chat: „dann bitte nicht bestellen“ – „Dann sag das doch jetzt nicht.“ – „Ja, ich Idiot, sorry.“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=14574 · Saarbrücken, ein Zuschauer will den drei Herren einen Gruß ausrichten lassen und merkt nicht, dass er schon mit einem von ihnen spricht: „Verstehen Sie mich?“ – „Ja, ein bisschen.“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=14640 · Saarbrücken, die Lehre daraus: „Da muss ich einfach das Team dann immer vorher briefen und sagen, hier nichts annehmen“
+- 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=13839 · Nürnberg, vorsorglich an einen Zuschauer, der für solche Anrufe bekannt ist: „ich möchte bitte kein Bier, kein Bier bestellen. Dankeschön.“
+- 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=4161 · Potsdam, diesmal ein freundlicher Anruf. Ein Mitarbeiter im Dönerladen erzählt, ein Bekannter habe sich gemeldet: „er sieht gerade unseren Laden auf YouTube“
+- 2018-05-03 · https://youtu.be/CcC1Kzms8r4?t=11473 · Magdeburg, im Imbiss klingelt das Telefon: „Wer ist Adam?“ – „Ich bin Adam. Ach Leute, jetzt hört auf, hier“ anzurufen … „Moin, na wie geht's?“ – „Ja, komm zum Punkt.“
 - 2018-11-15 · https://youtu.be/ko7PZuIGHMo?t=67 · „Ich danke dem Anrufer, dass er kein Bier bestellt hat“
 - 2018-11-15 · https://youtu.be/ko7PZuIGHMo?t=131 · Anrufer bestellen Pizza
 - 2018-11-15 · https://youtu.be/ko7PZuIGHMo?t=301 · „Ihr sollt nicht anrufen, ihr sollt einfach auch Dortmund erkunden“
+- 2018-11-15 · https://youtu.be/ko7PZuIGHMo?t=138 · Dortmund, der Guide geht im Plattenladen selbst ans Telefon: „Eigentlich sollte ich das nicht fördern, indem ich da jetzt noch extra rangehe“
 - 2018-12-20 · https://youtu.be/wgC-bHSNANk?t=109 · „Kann jetzt sein, dass Zuschauer anrufen – einfach ignorieren“
+- 2019-01-03 · https://youtu.be/ja5iKCngI3M?t=266 · Gifhorn, ein Zuschauer will telefonisch einen Ausruf im Supermarkt bestellen, um Adam suchen zu lassen. Die Mitarbeiterin: „Woher wollen Sie wissen, dass er hier ist?“
+- 2019-01-17 · https://youtu.be/IBSfCCOd8pU?t=99 · Norderstedt, auch beim Friseur klingelt es, die Friseure nehmen es mit Humor: „mach mal das Handy auch lautlos“
 - 2019-02-21 · https://youtu.be/ebEfzu1IA5U?t=545 · Asia-Bistro: ständige anonyme Anrufe, Adam dankt dem Besitzer
+- 2019-03-28 · https://youtu.be/QNVpx1TMaTo?t=102 · München, im Katzencafé: „Nicht so viel anrufen, Jungs. Auf einmal möchte jemand wirklich reservieren.“
 - 2019-08-01 · https://youtu.be/aVsY4G8am8Q?t=149 · Telefonterror durch „Witzbolde“ blockiert die Info
+- 2022-03-17 · https://skylinetv.live/wiki/index.php?title=17.03.2022_In_der_Fu%C3%9Fg%C3%A4ngerzone_Fernsehen_schauen · Bad Homburg, laut Fan-Wiki will Adam den Fernseher im Schaufenster eines Reisebüros kapern. Ein Zuschauer ruft dort an und verrät ihn, der Mitarbeiter steht schon vor der Tür
 
 ### Fernsehen und Promis
 Adam saß mit etwa 22 im Publikum von TV total und Schlag den Raab („das war die schönste Zeit“). Er war Komparse und versuchte, RTL-Beiträge zu crashen. Vor und neben SkylineTV LIVE moderierte er die Sendung „Netzprediger“ auf Massengeschmack [kein Gag]. Ein Dresden-Ausschnitt lief in der Tagesschau [kein Gag]. Er war bei Big Brother und bei einer großen TV-Quizshow. 2026 war er mit Holy-Cap bei TV total zu sehen [kein Gag: Marke].
@@ -595,6 +625,9 @@ Adam saß mit etwa 22 im Publikum von TV total und Schlag den Raab („das war d
 - 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=11392 · Joko und Klaas? Offenbar Adam: „Teils, teils.“ Aber „von denen, die auf ProSieben sind, sind die schon mal die Besten“
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=2431 · „Breaking Bad“ hat er nach „Folge 4 oder 5“ aufgegeben, „das war so ein bisschen träge“
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=9555 · „Ich bin nicht so für so Heldenfilme.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=1413 · Konstanz, die Lokalzeitung hat ihn am Nachmittag interviewt, jetzt lobt er sie als „wahnsinnig gute, informative Lokalzeitschrift“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=7155 · Konstanz, das zweite Lob des Abends: „Das ist eine super Zeitung. Das ist wie jede Zeitung, die sich mit mir in einem Interview auseinandersetzt“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=10126 · Konstanz, das dritte: „Echt schöne Zeitschrift, lese ich viel.“ – „Zeitschrift oder Zeitung?“ – „Zeitung.“
 - 2017-06-18 · https://youtu.be/wJGwctgE_lU?t=8182 · schaut gern Filme, „auch sehr romantische Filme“
 - 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=4993 · an „Schlag den Raab“ mag er vor allem die Live-Sendung: „Aber ich mag halt live“
 - 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=9360 · TV-Debatten vor der Bundestagswahl mit Karamellkäse „gelöffelt ohne Ende“: „Ich war extra im Chat vom ZDF, hab geschrieben Eskalation“
@@ -616,6 +649,61 @@ Adam saß mit etwa 22 im Publikum von TV total und Schlag den Raab („das war d
 - 2026-08-28/30 · https://youtu.be/XL5q5dJOJY8?t=37 · Kandidat bei einer großen TV-Quizshow
 - 2026-08-28/30 · https://youtu.be/XL5q5dJOJY8?t=95 · bei „Wer wird Millionär“ war schon der Stuhl das Ziel: „Also erstmal da auf den Stuhl zu kommen, das ist eigentlich die wahre Challenge.“
 - 2026-08-28/30 · https://youtu.be/XL5q5dJOJY8?t=636 · nach einem Gespräch mit einem Zivilbeamten: „Jetzt habe ich schon wieder Bock mir Dokus anzugucken über Zivilpolizei.“
+
+### „Schlag den Star“ gecrasht
+Den Plan fasst Adam am 9. November 2017 in Köln, live vor Publikum: Wenn bei „Schlag den Star“ oder „Schlag den Henssler“ für ein Außenspiel alle aus dem Studio kommen, will er mit laufendem Stream danebenstehen. Mit Guide Julian geht er die Strecke ab, und beide beschließen vor laufender Kamera, dass niemand davon erfahren darf. Am 6. Februar 2021 kommt es dann ohne jede Planung dazu: Beim Tesla, den die Zuschauer fernsteuern, stellt jemand ausgerechnet dieses Studio als Navi-Ziel ein. Adam ruft durch sein neues Megafon einen Impfaufruf an Moderator Elton hinein, und der Ruf ist in der Livesendung zu hören. Vier Jahre später darf er mit dem Handy ganz offiziell aufs Gelände.
+- 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=10223 · Dresden, kurz vor Ende der Abstimmung vergleicht er sich mit Elton, „wenn er bei Schlag den Star immer ankündigt, was“ es gerade zu gewinnen gibt: „Es gibt die nächste Stadt zu bestimmen“
+- 2017-11-09 · https://youtu.be/JntdW7LG-h4?t=7519 · Köln, der Plan: „Ich habe vor, irgendwann mal einen Livestream zu machen“ … „Ich will Schlag den Star oder Schlag den Henssler crashen, wenn die nach draußen gehen.“
+- 2017-11-09 · https://youtu.be/JntdW7LG-h4?t=7561 · Köln, einen Versuch aus dem Publikum gab es schon früher: „Als ich mal bei Schlag den Raab war, habe ich versucht, live zu wetten“ … „Und damals hatte ich noch nicht drei Netze gleichzeitig.“
+- 2017-11-09 · https://youtu.be/JntdW7LG-h4?t=8945 · Köln, der Weg der Kandidaten vom Studio nach draußen: „Und dann steht so ein Security-Typ, der das irgendwie auch zum ersten Mal macht.“
+- 2017-11-09 · https://youtu.be/JntdW7LG-h4?t=9049 · Köln, über die Häuser, die bei den Außenspielen im Hintergrund zu sehen sind: „ob ich mir nicht irgendwann eine Wohnung anmiete, um dann von dort aus zu streamen“
+- 2017-11-09 · https://youtu.be/JntdW7LG-h4?t=9065 · Köln, mitten in der Planung: „Wir reden schon wieder wie 15-Jährige“ … „Ja, aber das ist gut so.“
+- 2017-11-09 · https://youtu.be/JntdW7LG-h4?t=9084 · Köln, vom Parkplatz aus sieht man das ganze Gelände: „Wir stehen gerade quasi dort, wo man als Beteiligter von Schlag den Star überhaupt keine Ahnung hat, was heute für Außenspiele stattfinden.“ … „Also man darf einfach nicht nach rechts gucken.“
+- 2017-11-09 · https://youtu.be/JntdW7LG-h4?t=9315 · Köln, vor laufender Kamera: „Das dürfen wir niemandem sagen.“ … „Vielleicht noch so engen Freunden, aber niemandem, der irgendwie was mit dem Chat zu tun hat.“
+- 2017-11-09 · https://youtu.be/JntdW7LG-h4?t=9330 · Köln: „Ich werde es nicht vorher ankündigen, weil wir müssen auch erst mal T-Shirts drucken und so weiter. Es kann sein, dass das nächste Sendung ist, kann auch sein, dass es anderthalb Jahre ist.“
+- 2021-02-06 · https://youtu.be/rOg_4XE_da4?t=9 · Tesla ferngesteuert: „Und erstmals habe ich ein Megafon dabei“ … „weil das ein sehr wichtiges Werkzeug für Eskalationen in Livestreams ist“
+- 2021-02-06 · https://youtu.be/rOg_4XE_da4?t=63 · das neue Navi-Ziel wird durchgesagt: „Ich weiß, was es ist. Ja!“ … „Es ist das Studio, bei dem heute Schlag den Star produziert wird.“ … „Ihr habt echt nette Ideen.“
+- 2021-02-06 · https://youtu.be/rOg_4XE_da4?t=133 · die Sendung läuft schon, da wirft ihm der Chat vor, er würde unterwegs trödeln: „Ich versteh gar nicht, was die meinen“, er halte doch nur an Drive-ins
+- 2021-02-06 · https://youtu.be/rOg_4XE_da4?t=242 · Köln, direkt am Studiogelände: „Ich dachte, hier kann man parken.“ – „Ja, schon. Aber ist gerade hier für die Produktion.“
+- 2021-02-06 · https://youtu.be/rOg_4XE_da4?t=265 · Köln, sobald die Kandidaten herauskommen, wird die Straße gesperrt: „Aber wie wollen sie eine Straße absperren, in der wir schon stehen?“
+- 2021-02-06 · https://clips.twitch.tv/IronicStormySowKreygasm · Köln, nach dem Ruf durchs Megafon: „Und jetzt sagt mir bitte, dass man es gehört hat“. Auch im Video: https://youtu.be/rOg_4XE_da4?t=318
+- 2021-02-06 · https://youtu.be/rOg_4XE_da4?t=364 · Köln, er hört sich an, wie die Sendung auf ihn reagiert: „Ach, wie schön. Er redet über mich.“
+- 2021-02-06 · https://youtu.be/rOg_4XE_da4?t=396 · Köln, eine Chatzeile zum Beweis: „Ich habe es nur im TV gesehen, sofort hier reingeschaut, ob es Adam ist.“
+- 2024-03-01 · https://youtu.be/Ww0mdnYFp9E?t=942 · New York, auf einem Aussichtsturm glaubt Adam, einen Österreicher aus „Schlag den Star“ zu kennen, da gebe es doch immer diesen Notar: „Ich bin der Notar, der nie im Bild ist.“
+- 2025-03-15 · https://skylinetv.live/wiki/index.php?title=15.03.2025_Schlag_den_Star_PreStream · Köln, vor einer Sendung mit Handy und Selfie-Stick auf dem Studiogelände. Laut Fan-Wiki scherzt er mehrfach über das Gefühl, illegal zu streamen, „obwohl er sich in einem erlaubten Rahmen bewegte“
+- 2026-04-26 · https://youtu.be/ilYym2LFz14?t=30 · Bröllin, am Set der nächsten Fernsehsendung zählt er auf: „Wir hatten schon Schlag den Star mit dem Megafon von der Schanzenstraße aus. Ich war in der WDR-Lokalzeit.“ … „weil ich da besonders bescheuert aussah im Hintergrund“
+
+### Roter Teppich: Stream Awards, 9:16 Awards und andere Galas
+2024 und 2025 streamt Adam von mehreren Preisverleihungen: von den 9:16 Awards in Hamburg, der LupoLeo-Gala in Braunschweig und den Stream Awards in Köln. Er ist dort nicht nur Gast. Bei den 9:16 Awards 2024 macht sein Team die Übertragung, bei den Stream Awards 2024 moderiert er, wie er sagt, zum zweiten Mal, und er ist mit eigenen Clips nominiert.
+- 2024-05-06 · https://youtu.be/p7tEgGT_PJ0?t=194 · Hamburg, 9:16 Awards 2024, der Chat soll über den Anzug entscheiden: „soll ich die Knöpfe eigentlich offen haben oder zu?“
+- 2024-05-06 · https://youtu.be/p7tEgGT_PJ0?t=273 · Hamburg, er ruft ein Kompliment quer durchs Schauspielhaus: „Achso, hier ist ja Backstage. Moin, Entschuldigung, das war Comedy.“
+- 2024-05-06 · https://youtu.be/p7tEgGT_PJ0?t=386 · Hamburg, zum Fototermin geht es nach rechts: „Okay, super. Wir gehen direkt links, aber das hat nichts damit zu tun“
+- 2024-05-06 · https://youtu.be/p7tEgGT_PJ0?t=873 · Hamburg, Besuch beim eigenen Team in der Regie: „Und jetzt tun sie auch immer so, als wenn sie alle arbeiten. Dabei kriegen sie den Stream ganz genau mit.“
+- 2024-05-06 · https://youtu.be/p7tEgGT_PJ0?t=1061 · Hamburg, Twenty4Tim glänzt in echt viel mehr als im Handyvideo: „Ich werde mal über die Bandbreite bei TikTok mit Herrn TikTok reden“
+- 2024-05-06 · https://youtu.be/p7tEgGT_PJ0?t=1272 · Hamburg, zur Warteschlange: „Erstmal danke, dass ihr da seid und die ganze Zeit das mit anhört, was dieser junge Mann so sagt. Also ich meine, ihr müsst ja, ihr seid ja gezwungen.“
+- 2024-11-23 · https://youtu.be/hTPANuVQmSE?t=37 · Braunschweig, LupoLeo Awards 2024, die Frage nach dem Dresscode: „Mit Cap oder ohne bei mir?“ – „Bei dir natürlich gerne mit Cap.“
+- 2024-11-23 · https://youtu.be/hTPANuVQmSE?t=260 · Braunschweig, zum Catering: „Ich habe eine persönliche Frage. Und zwar steht das Essen auch noch später zur Verfügung.“ – „Für euch immer.“
+- 2024-11-23 · https://youtu.be/hTPANuVQmSE?t=568 · Braunschweig, der Moderator: „Du bist von einem feinen Herrn nicht zu unterscheiden.“ Adam: „Ich muss mal gucken, was meine Mutter mir herausgelegt hat. Das ziehe ich jetzt an.“
+- 2024-11-23 · https://youtu.be/hTPANuVQmSE?t=967 · Braunschweig, an der Fotowand: „Ich bin berühmt. Wollen Sie ein Foto machen von mir?“
+- 2024-11-23 · https://youtu.be/hTPANuVQmSE?t=998 · Braunschweig: „Was bedeutet das Thema Nachhaltigkeit für euch?“ Er fragt, um das Interview „auf eine pseudointelligente Komponente abzuholen“
+- 2024-11-23 · https://youtu.be/hTPANuVQmSE?t=1107 · Braunschweig: „Annika, da steht ein vierfacher Formel-1-Weltmeister.“
+- 2024-11-23 · https://youtu.be/hTPANuVQmSE?t=1213 · Braunschweig, hinterher: „Hat er zu Vettel Hobbysport gesagt?“ – „Ja, da habe ich mich ein bisschen versprochen.“
+- 2024-12-05 · https://youtu.be/DHseJozWKew?t=5 · Köln, Stream Awards 2024, Jacke zu oder offen? „Wir diskutieren einfach auch wieder über die gleichen Fragen wie letztes Jahr. Ich habe es vergessen.“
+- 2024-12-05 · https://youtu.be/DHseJozWKew?t=50 · Köln, sein Wort für schick angezogene Streamer, die „sich so unter Menschen trauen“: „Abiball-Flair“
+- 2024-12-05 · https://youtu.be/DHseJozWKew?t=99 · Köln, warum seine Krawatte so gut sitzt: „Es ist halt so, ich habe mir auch viel Tapeband besorgt und das dann dran geklebt.“
+- 2024-12-05 · https://youtu.be/DHseJozWKew?t=359 · Köln, sein nominierter Clip mit dem wasserdichten Rasierer: „Meine Idee ist halt jetzt, dass man es auch mit Butterbier benutzt, aber ist halt auch nur so eine Idee.“
+- 2024-12-05 · https://youtu.be/DHseJozWKew?t=409 · Köln: „Ich glaube, der eine oder andere hat auch dieses Jahr erst mit dem einen oder anderen Hinweis von anderen Leuten begriffen, dass er sich festlich anziehen soll.“
+- 2024-12-05 · https://youtu.be/DHseJozWKew?t=825 · Köln: „Und es wäre doch gelacht, wenn wir bei RTL nicht einmal im Hintergrund hereinlaufen können, oder?“
+- 2024-12-05 · https://youtu.be/DHseJozWKew?t=928 · Köln, zu einer sehr nervösen Kollegin: „Du willst später dann auch noch das Mikrofon haben und die Hauptshow bereichern. Ich wollte dich wirklich nicht daran erinnern“
+- 2024-12-05 · https://youtu.be/DHseJozWKew?t=1078 · Köln, ein Kollege hat ihm ungefragt etwas in den Mund gesteckt: Das sei „ein Format, das nicht mit vielen Werbekunden bei YouTube auskommt“
+- 2024-12-05 · https://youtu.be/DHseJozWKew?t=1509 · Köln: „Wächst der Druck, dass, wenn man den Preis gewinnt für den besten Versprecher, man auf der Bühne sich nicht versprechen soll?“
+- 2024-12-05 · https://youtu.be/DHseJozWKew?t=1599 · Köln, zu einem Kollegen mit frisch gekauftem Outfit: „Du wusstest auch erst kurzfristig, dass heute Stream Awards sind, oder?“ – „Natürlich, klar.“
+- 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=3637 · Podcast, über den Abend: „Als Moderator da vor Ort habe ich natürlich auch gemerkt, dass irgendwann auf einmal jeder irgendwas anderes gemacht hat“
+- 2025-05-05 · https://youtu.be/AiUypYYfA60?t=285 · Hamburg, 9:16 Awards 2025, zum Aufnahmeleiter: „Die Stühle sehen unbequem aus.“ – „Ja, ich glaube, das ist gerade das geringste Problem bei den Leuten.“
+- 2025-05-05 · https://youtu.be/AiUypYYfA60?t=1215 · Hamburg, was eine Zauberin auf der Karte lesen will? „Name, Geburtsdatum, Bankdaten.“ Er schreibt lieber „liebe Grüße, Adam“
+- 2025-08-20/24 · https://youtu.be/ku66H89XTEc?t=734 · Gamescom 2025, Fans erklären ihm eine Gewinnerin von 2024: „Man könnte fast meinen, ich war der Pre-Show-Moderator. Danke, dass ihr mich updatet.“
+- 2025-12-04 · https://skylinetv.live/wiki/index.php?title=04.12.2025_Stream_Awards_2025_-_Preshow_Stream · Köln, Stream Awards 2025: knapp drei Stunden vor der Show, in der Spitze 14.696 Zuschauer
+- 2026-04-19 · https://youtu.be/V0KkmYixWr0?t=805 · FIBO 2026, er schlägt mit dem Hammer auf einen Reifen: „Hier wird noch gearbeitet für die Clips bei den Stream Awards.“
 
 ### Sponsoren und Werbung [kein Gag]
 Bis etwa 2019 betont der Kanal, „komplett frei von bezahlter Werbung“ zu sein („Dies ist KEIN bezahlter Beitrag“). Ab etwa 2023 kommen Werbeblöcke, vor allem für die Getränkemarke Holy mit Code „ADAM“ und eigenem „SkylineTV-Live“-Shaker. Dazu kommen Hardware-, Handy-, Versicherungs- und Glücksspielwerbung. Manche Angebote lehnt Adam ab, etwa Kochbox, teures Flaschenwasser und Gutscheincodes.
@@ -742,13 +830,35 @@ Adam mag Aufzüge, nur vertragen sie sich nicht mit einem Livestream: Drinnen br
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=1302 · Berlin, in der vollen Aufzugschlange: „Meine Mutter hat mich immer belohnt für dumme Fragen.“
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=2992 · Bad Godesberg, am Burgberg: Muss man mit dem Aufzug hoch? „Nein! Stream ist dann weg!“
 - 2017-09-14 · https://youtu.be/Hy8dqfKvJkU?t=1687 · Graz, er nimmt lieber die Stufen: „Ich glaube, ich schaffe zehn“
+- 2017-09-14 · https://youtu.be/Hy8dqfKvJkU?t=7935 · Graz, ein Automat bringt die Ware mit dem Lift herunter: „Ach, wie cool. Mit Fahrstuhl!“
+- 2017-09-28 · https://youtu.be/XsAC2aZgJEk?t=1588 · Gifhorn, Wasserturm: ein Aufzug, der zum Stream passt. Er ist gläsern, „man hat ja guten Empfang und so weiter“
 - 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=7336 · Osthessen: Sogar seine Murmelbahn hat einen Aufzug. „Ich liebe Aufzüge“, nur fehlt die passende Batterie.
 - 2017-11-30 · https://youtu.be/Z273llf3ERk?t=3022 · Lahnstein: Der Chat stimmt über Aufzug oder Treppe ab. Der Aufzug hieße 20 Sekunden Unterbrechung, also geht es aus dem neunten Stock zu Fuß hinunter.
+- 2018-03-29 · https://youtu.be/s-PawEX72hw?t=4437 · Hamburg, auf dem Weg in die Elbphilharmonie, wieder geht es um den Aufzug: „Mit der Rolltreppe, dann haben wir vielleicht noch ein bisschen Empfang.“
 - 2022-01-30 · https://skylinetv.live/wiki/index.php?title=30.01.2022_Laboe · Laboe, Marine-Ehrenmal: Die Zuschauer stimmen gegen den Aufzug, 341 Stufen zu Fuß
 - 2024-02-29 · https://youtu.be/kXXd296H_pE?t=1043 · New York: Er springt heimlich, wenn der Aufzug losfährt, aber „nicht zu doll, weil ich Angst habe, dass der Aufzug stehen bleibt“
+- 2024-03-06 · https://youtu.be/72rvW29AtHM?t=256 · Texas, vor dem Spielzeugregal: „Wer kennt es nicht? Man ist an einem Aufzug-Fahrstuhl in einem Parkhaus, und dann kommt ein Monster und verschlingt alle Autos.“
+- 2024-08-22/25 · https://youtu.be/3tvfJlWPcZs?t=253 · Köln, ein Rätsel aus dem Publikum der Gamescom: unten der Friseur, in der Mitte der Arzt, oben das Jobcenter. „Welcher Knopf im Aufzug wird am meisten gedrückt?“ – „Gar keiner, weil kein Aufzug da ist.“ Es ist der Knopf für das Erdgeschoss: „Das finde ich jetzt aber auch wieder dumm eigentlich.“
+- 2024-11-23 · https://youtu.be/hTPANuVQmSE?t=1266 · Braunschweig: „Danke, dass wir zusammen fahren durften. Schöne Mitfahrgelegenheit. Und auch nachhaltig, wir haben nur eine Aufzugfahrt benutzt anstatt drei oder so.“
 - 2025-10-18 · https://youtu.be/jJMREOaqysk?t=1138 · Bottrop, im Gruselhotel des Freizeitparks: „Bing! Ich mach das Bing.“
 - 2025-11-02 · https://clips.twitch.tv/BumblingFurtiveIguanaJebaited-GXwmiiXyqWioCPUl · „Was so aggressiv!“ Die Aufzugstür schließt schneller, als Adam lieb ist.
 - insgesamt in 49 der 623 Videos zu hören („Aufzug“)
+
+### Rolltreppen und Laufbänder
+Ein Aufzug unterbricht den Stream, eine Rolltreppe nicht. Material liefert sie auch: In San Francisco denkt sich Adam den Einkauf einer runden Rolltreppe aus, und auf der Gamescom gehört seit 2023 die „legendäre Rolltreppe“ dazu, auf der einst Monte die Menge begrüßte.
+- 2017-02-03 · https://youtu.be/AMnB8bdbpdM?t=4244 · Hamburg, Rat für alle Besucher: „Und wenn ihr Rolltreppe fahrt, bitte immer rechts stehen bleiben. Rechts stehen, links gehen.“ – „Ja, aber das ist doch überall so.“
+- 2017-06-18 · https://youtu.be/wJGwctgE_lU?t=3733 · Hamburg, über das Sushi-Restaurant: „Dieses Laufband, das finde ich immer so geil.“ – „Wieso?“ – „Weil du damit so viel Scheiße bauen kannst.“ Zum Beispiel die Kamera darauf eine Runde drehen lassen
+- 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=854 · Wolfsburg, der Chat beklagt ein Laufband, das ohne Fahrgäste läuft: Einem „fortschrittlichen Konzern“ jetzt noch beizubringen, „diese Rollbänder zum Beispiel auf Bewegungsmeldungen hin einzurichten, das finde ich jetzt schon ein bisschen zu viel“
+- 2022-01-01 · https://youtu.be/DveQdqttqB8?t=221 · San Francisco, auf einer runden Rolltreppe: „Ich kann mir vorstellen, dass derjenige, der diese Rolltreppe bauen wollte, auch erstmal ein paar Firmen anrufen musste.“ … „Haben Sie runde Rolltreppen?“ … „Das führen wir nicht. Das wird sich auch nicht lohnen, muss ich Ihnen sagen.“
+- 2022-10-16 · https://youtu.be/kGGewwvJBLs?t=632 · Bern, nach dem Abschied haben alle denselben Weg: „Das ist jetzt eine ziemlich unangenehme Situation. Wir fahren die Rolltreppe runter und müssen die Zeit irgendwie schinden.“ … „Wir sind unten. Wir sind endlich unten.“
+- 2023-08-25/27 · https://youtu.be/0ddoDm6SZcE?t=61 · Köln, Gamescom 2023, auf den Spuren von Monte: „Hier ist die legendäre Rolltreppe.“ … „Hallo Gamescom! Ich bin der Monte-Ersatz.“ … „Ah, einer winkt! Zwei winken, hallo!“ … „Drei winken nicht mehr, keiner winkt mehr.“
+- 2024-01-27 · https://youtu.be/0yXq7OvClrE?t=368 · Florida: „Amerikaner können gut Schlangen bilden. Es gab einmal eine Warteschlange an der Rolltreppe.“ Bis er für eine Story das Handy gezückt hatte, „war die halt auch schon wieder abgebaut“
+- 2024-02-28 · https://youtu.be/kXc8jkQ2MP0?t=689 · New York, ein Süßigkeitenladen auf drei Stockwerken: „Ich hätte die Rolltreppe nur ein bisschen bunter gestaltet.“
+- 2024-03-16 · https://youtu.be/Prc_B7Q2AHw?t=206 · Köln, LAN-Party: „Und hier, Relaxbereich, ab hier leise sein. Das ist die Rolltreppe ins Dunkle, in die Schlafarea.“
+- 2024-03-16 · https://youtu.be/Prc_B7Q2AHw?t=1011 · Köln, LAN-Party, zu einem Mitspieler: „Hast du ein Laufband da? Bist du so einer, damit du noch so ein bisschen das IRL-Gefühl kriegst?“
+- 2024-08-22/25 · https://youtu.be/dxQ0-CeHdpg?t=32 · Köln, Gamescom 2024: „Hier ist wieder die legendäre Rolltreppe. Hallo Gamescom! Krass, was los. Einer winkt zurück, sehr gut.“
+- 2025-03-16 · https://youtu.be/yVze3D9XdtA?t=23 · Hamburg, Gastronomiemesse: „Also ich weiß nicht genau, ob es stimmt, aber man kann es einfach mal behaupten: Wir sind hier bei der kleinsten Rolltreppe Hamburgs.“
+- 2025-08-20/24 · https://youtu.be/ku66H89XTEc?t=381 · Köln, Gamescom 2025: „Es ist mein kleiner Monte-Moment. Ich fahre die Rolltreppe, und im Hintergrund ruft einer.“
 
 ### Höhe und Fahrgeschäfte – widersprüchlich
 Im November 2017 gibt Adam vor dem Danziger Riesenrad „ein bisschen“ Angst zu, im Januar 2018 in Kapstadt sagt er, er möge Höhe, und 2022 bei einem Flug: „keine Höhenangst“. Ab 2023 spricht er wieder von Höhenangst und Angst vor Fahrgeschäften, auf der Glasplatte über New York nennt er sich 2024 aber „sehr gut schwindelfrei“. Er nennt sich „Angsthase“, lehnt Bungee „für kein Geld der Welt“ ab und bekommt in Achterbahnen einen Muskelkrampf. Trotzdem machte er 2022 nach eigener Aussage den ersten Looping-Achterbahn-Stream Europas.
@@ -813,7 +923,7 @@ Ab 2018 kündigt Adam einen „irgendwann geplanten Lego-Stream“ an und bekomm
 
 ### Murmeln und Murmelbahnen
 Zu Hause wartet jahrelang eine angefangene Murmelbahn „für Erwachsene“ auf Adam. Beim Unwetter-Ersatzstream im Oktober 2017 baut er vor der Kamera an einem großen Bausatz mit rund 1.000 Teilen und eigenem Aufzug, fertig wird sie an dem Abend nicht. 2019 kommentiert er im Filzmuseum Soltau ein Rennen, bei dem jede Murmel ein Zuschauer ist.
-- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=4050 · Konstanz: Er liebt Murmeln. Seine Bahn hat 162 Teile, ist rund drei Meter hoch und liegt „seit drei Jahren ein bisschen still“.
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=4050 · Konstanz: Er liebt Murmeln. Seine „Murmelbahn für Erwachsene“ besteht aus „irgendwie 162 Teilen“ und ist „seit drei Jahren ein bisschen stillgelegt“. Das Papprohr könnte dazu: „dann rollt es doch erst mal drei Meter“.
 - 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=6463 · Osthessen: „was ihr gleich sehen werdet, ist von zwei Stunden Arbeit“. Die Idee dazu ist ein 14 Stunden langer Nachtstream nur mit der Murmelbahn und einer Computerstimme, die den Chat vorliest.
 - 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=11495 · Osthessen, die Bilanz: „wir haben die Murmelbahn komplett aufgebaut“, dazu die Brunnen „synchronisiert“. Tatsächlich steht sie seit einer Stunde unfertig zur Seite.
 - 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=7460 · Nürnberg: Er sitzt „bis heute dran“, denn „der Bauplan ist 10 DIN-A0-Seiten groß“
@@ -969,6 +1079,7 @@ Adam isst seit Jahren weitgehend kein Fleisch. Er beschreibt es als „schleiche
 
 ### Süßigkeiten: „mein Laster“
 Süßes ist Adams größte Schwäche. Er nennt sich „zuckersüchtig“, sagt „300 Kilogramm Gummibärchen ist eigentlich meine Tagesdosis“ und nimmt sich jedes Jahr vor, weniger Süßes zu essen. Seine Ausreden sind legendär: Die Waffel zählt „noch unter Frühstück“, und alle drei Tage gibt es eine „Verabschiedung“ von Süßigkeiten. 2017 hieß es dagegen, er sei „kein großer Schokoladenfan“.
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=3827 · Konstanz, aus der Schweiz darf man inzwischen genug Tafeln mitbringen: „Nee, das ist gut. Ich bin nämlich großer Schokoladenfreund.“
 - 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=2930 · nicht so der Schokofreund (2017)
 - 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=141 · sogar Chilipulver: „gleich am nächsten Tag, war alles weg, weil ich so eine kleine Naschkatze bin“
 - 2022-04-13 · https://youtu.be/O5l2BqdxN4k?t=490 · in Zürich: „Das ist, glaube ich, die teuerste Schokolade, die ich je gekauft habe.“ Er schätzt 7,50 bis 9 Franken
@@ -1056,6 +1167,8 @@ Lieblingsessen sind schwarzer Reis mit Süß-Sauer-Soße im Soul Kitchen in der 
 
 ### Unterwegs: Zug, Leihwagen, Tesla
 Lange hatte Adam kein Auto und fuhr Zug oder Carsharing. 2017 saß er zum ersten Mal seit sieben Jahren am Steuer. Ab 2021 ist der Tesla sein Streaming-Auto. Er schläft darin, lädt am Supercharger und lässt gern den Autopiloten fahren. 2024 sagt er trotzdem „Ich habe ja leider noch kein eigenes Auto“, und 2026: „weil ich fahre kein Auto“.
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=3668 · Konstanz: „Ich bin die ganze Nacht durchgefahren. Wer hätte gedacht, dass Deutschland so groß ist, ne? Aber wir sind ja schon am Ende von Deutschland.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=12285 · Konstanz, ein Zuschauer spendet die Sitzplatzreservierung für die Heimfahrt: „Nachts vor allem besonders nützlich, wenn so der halbe Zug leer ist.“
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=9752 · kein Auto, Carsharing, ein E-Auto in Braunschweig kaputt gemacht
 - 2017-06-18 · https://youtu.be/wJGwctgE_lU?t=15108 · offenbar Adam als Fahranfänger mit Leihwagen der Bahn: jeden Monat eine Versicherung, um „voll versichert“ zu sein. „Aber ich habe es nie gebraucht.“
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=5221 · Mietwagen, erstmals seit 7 Jahren am Steuer
@@ -1127,6 +1240,8 @@ Adam spricht „ein bisschen Polnisch“ und führt 2025 sogar ein ganzes Interv
 ### Geschäftsideen und Erfindungen
 Adam sieht sich als Erfinder. Er baute eine Murmelbahn mit 162 Teilen und will ein Besteck aus Gabel, Messer und Löffel in einem erfinden. Ständig hat er neue Geschäftsideen: Döner-Laden, Café, eine SkylineTV-Live-Eisdiele, einen Cola-Korn-Stand, Käsespätzle auf Festivals, Bällebad. Daraus ist ein Running Gag geworden.
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=4050 · Murmelbahn mit 162 Teilen, „Ich bin Erfinder“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=4981 · Konstanz, zu einer Musikerin mit großem Instrument: ein „Transportdienstleister für große Instrumente in Konstanz“. Ihre Antwort: „Ja, würde ich gerne machen, aber ich muss jetzt los.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=10285 · Konstanz, das Sendungskonzept: „Ja, danke, habe ich erfunden. In meinem Bastlerkeller.“
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=2728 · Besteck aus Gabel, Messer und Löffel in einem
 - 2018-03-22 · https://youtu.be/00_TUR7pJ64?t=157 · „immer viele Geschäftskonzepte“, Döner-Laden-Idee
 - 2023-02-12 · https://youtu.be/11-kviu62hQ?t=8 · mögliche Fläche für das Bällebad-Projekt
@@ -1528,6 +1643,8 @@ Die Ausstattung ändert sich über die Jahre: 2017 eine Kamera für 400 € und 
 ### Selbst programmiert: Server, Apps, Einblendungen
 Adam programmiert vieles selbst: den Chat-Replay, die Durchsage-App für Android, das Abstimmungssystem, Einblendungen und interaktive Elemente. Sie laufen auf einem Server in einem Frankfurter Rechenzentrum (2017 plant er dafür 80 € im Monat, bis dahin läuft die Seite auf dem Server eines Freundes). 60 % der Technik habe er selbst gebaut oder programmiert. Spendernamen und Summen verknüpft er bewusst nicht mit Durchsagen.
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=11208 · eigener Server geplant: „Kostet dann halt auch wieder 80 Euro im Monat“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=12893 · Konstanz, er zeigt den Zuschauern „den serverseitigen Quellcode, den man so normalerweise nicht zu Gesicht bekommt“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=12980 · Konstanz, womit der Städtewettkampf programmiert ist: „PHP war das. Ganz einfaches PHP-Skript.“
 - 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=8804 · Chat-Replay selbst programmiert
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=9869 · bewusst nicht programmiert: Spendernamen mit Durchsagen verknüpfen
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=2449 · Technik zu 60 % selbst gebaut oder programmiert
@@ -1580,6 +1697,8 @@ Die Spenden decken die Kosten oft nicht. Adam zahlt die Differenz selbst, legte 
 - 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=9127 · zwei Gebote über 50 und 34 Euro: „Damit hätte ich jetzt die Ticketkosten für die Hinfahrt drin und ich glaube für die Rückfahrt.“
 - 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=14193 · zahlt die Differenz selbst
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=8072 · Mai 2017: Erstmals, seit er regelmäßig donnerstags streamt, könnte ein Stream „sogar die Kosten wieder“ hereinholen
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=7207 · Konstanz, vor Ort fand sich niemand für die Kamera: „Boah, ihr glaubt gar nicht, was die Kameramänner hier verlangt haben.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=13015 · Konstanz, das Siegergebot von knapp 155 Euro reicht gerade für die Bahnfahrten des Kameramanns: „mit wieder zurück … sind wir bei 150“
 - 2017-07-20 · https://youtu.be/th6np8QXaNY?t=5539 · warum er sich eine ganze Spielhalle leisten konnte: „Das war im Budget noch drin, weißt du, weil so viel zusammen kamen letzte Woche.“
 - 2017-07-20 · https://youtu.be/th6np8QXaNY?t=10182 · wofür Spenden gut sind: dass man „sich einfach mal zum Beispiel so eine Spielhalle bucht und da drum rum brüllt“
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=1860 · in seiner Rechnung fehlt die Ausrüstung, dafür müsste er „eigentlich jetzt pauschal 4.500 Euro abziehen“

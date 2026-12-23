@@ -1743,7 +1743,7 @@ export const ORT_CHAT = {
   ],
   Konstanz: [
     '[drin] Konstanz! Hier schleppte Adam 2017 den ganzen Abend ein Rohr vom Sperrmüll mit 😂',
-    'Konstanz, oder wie Adam 2017 sagte: „Konstant“. „Ich bin im Lernprozess“ 😅',
+    'Konstanz, auf die Aussprache kommt es an. Adam 2017: „Ich lerne noch, ich bin im Lernprozess“ 😅',
     '[drin] Wie viele Seehasen findet ihr am Kaiserbrunnen? 🐇',
     '[drin] Am Hafen: „Essen Sie den Nebel“. Laut Adam ein Mahnmal gegen Nebel-Esser 🌫️',
     '[unterwegs] Konstanz 2017 im Gleichstand mit Rostock. Dass das geht, hatte Adam nie programmiert 😂',

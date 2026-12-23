@@ -8,10 +8,10 @@ Kurzinhalt: Adam (mit Kamerafrau/Begleitung) zeigt Hotelzimmer, Vorbereitung und
 - [Fakt] 0:31 – Adams Cap: Der Chat hatte zuvor abgestimmt, ob er die Cap aufsetzen soll; Ergebnis Ja, er trägt sie.
 - [Fakt] 0:49 – Adam bemerkt den „Abiball-Flair“: Streamer plötzlich schick angezogen und unter Menschen.
 - [Person] 1:20 – Interview mit einem 2,10 m großen Streamer, dessen Krawatte zu kurz ist; Lösung mit Tapeband.
-- [Fakt] 2:15 – Adam darf zum zweiten Mal bei den Stream Awards einen Teil moderieren („letztes Jahr durfte ich schon einmal“); er ist sehr nervös (15:31 „es ist so schlimm Leute ich bin so aufgeregt“), sein Part ist ca. 8 Minuten lang.
-- [Fakt] 2:32 – Geheimhaltung: In Kategorien, in denen Adam nominiert ist oder Bekannte, darf er die Gewinner nicht kennen; „dieses Mal war es wirklich top secret“.
+- [Fakt] 2:15 – Adam moderiert zum zweiten Mal bei den Stream Awards: „Für mich ist das ja so ein einzigartiges Erlebnis praktisch, hier mal zu moderieren. Letztes Jahr durfte ich schon einmal, jetzt nochmal.“ Vor der Kamera gibt er zu: „eine gewisse Grundspannung ist immer mit am Start“ (15:24).
+- [Fakt] 2:32 – Geheimhaltung bei den Stream Awards: Wer selbst nominiert ist oder jemanden aus der Kategorie kennt, darf auch als Moderator die Gewinner nicht wissen; „dieses Mal war es wirklich top secret“.
 - [Person] 3:01 – Ein Streamer (Clip „Bester Rage Moment“, Chat beleidigt, „dann verpiss dich doch Chabo“) gewinnt live während des Interviews den Preis und entschuldigt sich („Grüße gehen raus an Toni“). [kein Gag: Spott über Dritte vermeiden]
-- [Gag] 5:06 – Nominierter Clip: Jemand (vermutlich Adam selbst, „ich bin auch nicht stolz, dass ich mich mit einem Rasierer …“) hat in einem Harry-Potter-Café mit Butterbier auf der Lippe einen Rasierer ausgepackt und einer Amerikanerin erzählt, das sei „German Tradition“; Werbe-Witz: Rasierer „kann man auch mit Butterbier benutzen“ (5:55).
+- [Gag] 5:06 – Adams nominierter Clip: Im Harry-Potter-Café hat er mit Butterbier auf der Lippe einen Rasierer ausgepackt und einer Amerikanerin erzählt, das sei eine „German Tradition“. „Meine Idee ist halt jetzt, dass man es auch mit Butterbier benutzt, aber ist halt auch nur so eine Idee“ (5:59). Gewinnen will er damit nicht: „das ist der Albtraum, wenn ich gewinne“.
 - [Ort] 5:30 – Harry-Potter-Café (Ort des Rasierer-Clips).
 - [Gag] 6:34 – Streamer zeigt frisch gekaufte Schuhe mit rotem Streifen; viele männliche Streamer kaufen ihr Outfit erst kurz vorher (26:15).
 - [Fakt] 7:38 – Location weihnachtlich geschmückt, roter Teppich, Bändchen und Tischkärtchen.
@@ -21,15 +21,15 @@ Kurzinhalt: Adam (mit Kamerafrau/Begleitung) zeigt Hotelzimmer, Vorbereitung und
 - [Person] 10:30 – „Frau Sonja“ mit Glitzer-Outfit: „wenn ich mich schüttel, kommt kein Schweiß, sondern Glitzer“; nominiert für einen Kuscheltier-Clip.
 - [Person] 13:11 – Streamer im Ritterkostüm („für die Horde!“).
 - [Gag] 13:41 – RTL ist vor Ort; Adams Ziel: bei RTL „in den Hintergrund reinlaufen“.
-- [Person] 14:03 – Max (Schradin) „jedes Jahr nur für den gratis Alkohol hier“, Fliege sitzt nicht.
+- [Person] 14:03 – Ein Gast namens Max (wohl nicht Max Schradin, der wird erst um 20:50 begrüßt): „Ja, ich bin einfach nur jedes Jahr für den Gratis-Alkohol hier.“ Seine Fliege ist noch „die vom letzten Jahr“. [kein Gag]
 - [Person] 15:07 – „Frau Milchbaum“; Antwort auf „wie aufgeregt?“ – „ich habe Durchfall“ (Scherz).
-- [Gag] 17:14 – Jemand hat „noch ein bisschen Zwiebelmett in der Tasche“; Adam probiert blind etwas (Kürbissuppe) und „hat den Mund aufgemacht wie ein Säugling“ (17:44).
+- [Gag] 17:14 – Der Streamer Noah steckt Adam mitten im Gespräch offenbar etwas in den Mund und behauptet: „Ich hatte noch ein bisschen Zwiebelmett in der Tasche.“ In Wahrheit ist es Kürbiscreme vom Buffet: „jetzt hast du versehentlich auch die Suppe beleidigt“. Noah: „Ja, aber du hast doch einfach den Mund aufgemacht wie so ein Baby, wie so ein Säugling“ (17:45).
 - [Fakt] 18:08 – Umfrage: Würde Adam für 500.000 € steuerfrei aufhören zu streamen? Eher nein, Geld macht nur bis zu einem Rahmen glücklich, Streaming ist seine große Leidenschaft; bei 5 Millionen: „wir machen große Abschlussfeier offline“ (18:46).
 - [Person] 18:54 – Papaplatte / „Papaplatte-Awards“ letztes Jahr (viele Preise gestapelt auf dem Tisch), Kevin (27:30) wünscht sich den Award „Bestes Duo mit Basti“ und gewinnt ihn (28:13).
-- [Gag] 19:32 – Adams eigener nominierter Clip: Er geht immer wieder aus dem Foto, wenn eine Frau ein Foto machen will („Skyline TV jetzt blind, der falsche Moment“ 22:47); Adam erklärt, im Clip fehle, dass er sie minutenlang immer wieder getrollt habe (23:14). Er „hätte niemals gedacht“, dass der Clip gewinnt (20:41) – offenbar hat er gewonnen.
+- [Gag] 19:32 – Nominierter Clip von Reeze und Papaplatte, ein Missverständnis um ein Foto: „Das war mega unangenehm für die hier gerade.“ Adam würde gern die Dankesrede dazu hören, Reeze nicht: „Nein, das soll nicht gewinnen.“ Der Clip gewinnt doch, „unverdient“ (20:43). Adams eigener Foto-Clip kommt erst um 22:46.
 - [Gag] 21:05 – Adam frotzelt Max Schradin: Plätze für Rollatoren vor der Location; Max kontert, er komme aus dem Altersheim Frankfurt und warte auf Zarbex als Zimmernachbar.
-- [Gag] 22:09 – Faxgerät-Troll: Trimax hat Adam im Urlaub weisgemacht, er brauche für ein Quiz ein Faxgerät; Adam besorgte/baute tatsächlich eins auf („weil du so alt bist“), Clip nominiert („Faxgerät fürs Quiz“). Adam: „Dummheit ist nicht zwingend immer alt“ (23:46).
-- [Fakt] 23:38 – Adam: „ich bin immer der Mann für Live“.
+- [Gag] 22:09 – Faxgerät-Troll: Trymacs hat Max Schradin im Urlaub weisgemacht, für ein Quiz brauche man ein Faxgerät, und Schradin hat wirklich eins aufgebaut. „Du brauchst kein Faxgerät. Das war einfach nur ein Gag, weil du so alt bist.“ Der Clip „Faxgerät fürs Quiz“ ist als Troll-Moment nominiert. Schradin: „Dummheit ist nicht zwingend immer alt“ (23:47).
+- [Fakt] 23:38 – „Ich bin immer der Mann für live“, sagt offenbar Max Schradin, als er erfährt, dass Adams Stream gerade läuft.
 - [Person] 24:19 – Jemand im gleichen Anzug wie letztes Jahr, nominiert mit „Isa“ und für „Bester Versprecher“ („welcher Planet ist der Erde am nächsten – Anus“).
 - [Person] 25:18 – Emy, nominiert für Versprecher „so ein Teil von dir in mir“.
 - [Person] 26:23 – Streamer kommt direkt aus Gelsenkirchen von einem Dreh mit „Gamer Brother“.

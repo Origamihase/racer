@@ -58,6 +58,10 @@ Belege:
 - 2017-03-30 · https://youtu.be/jxYlIGuXPlo?t=5052 · Überbieten mit 1 Cent mehr
 - 2017-04-20 · https://youtu.be/Sjnbu_zuts4?t=3221 · Überbotenes Geld ist weg („sind ja Spenden“)
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=7253 · Gleichstand: Adam glaubt, das ältere Gebot gewinne, der Chat berichtigt ihn (2:02:12), es ist das jüngere: „ach so, da kennt jemand die Programmierung“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=6005 · Konstanz, eine Zuschauerin will nicht rechnen müssen: Man gibt vier Ziffern ein, am besten „ohne Komma, ohne Punkt, weil das wertet das System nicht“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=9906 · Konstanz, warum kleine Beträge reichen: „Du musst ja nicht absolut mehr bieten als 50 Euro“, ein Euro kann eine Stadt nach vorn bringen, die knapp dahinter liegt
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=11772 · Konstanz, warum jeder einen beliebigen Nicknamen eintragen darf: „damit die Spendenden geschützt werden“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=12176 · Konstanz, ob man dieselbe Stadt noch einmal ersteigern darf: „Aber es gibt auch Scherzkekse, die bieten auf das Gleiche nochmal.“
 - 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=2209 · auch Stadtteil oder Aufgabe darf man festlegen, Vorbild Meister Proper: „der hat das System verstanden, der hat jetzt 10 Euro zum Nürnberg-Christkindlmarkt“
 - 2018-01-25 · https://youtu.be/mfL9SKugyqo?t=104 · Neu: Zusätze „in Klammern“
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=5877 · Neu: Wird das Minimum verfehlt, gewinnt der Zweite oder Dritte
@@ -72,7 +76,7 @@ Ein deutscher Ort kostet nichts außer den Gebühren: ab 0 €, in der Praxis ab
 |---|---|
 | März 2017 | Polen ca. 400 €, New York 3000 € |
 | Ende März 2017 | ca. 500 € |
-| Mai 2017 | Nachbarländer ca. 300 €, Kapstadt 700–900 €, Hawaii ca. 3900 € |
+| Mai 2017 | Nachbarländer ca. 300 €, Hawaii ca. 3900 € |
 | Juli 2017 | polnische Grenze auf ca. 240 € gesenkt |
 | August 2017 | Österreich 500 €, Schweiz ähnlich; ISS 75.000 € und Nordkorea achtstellig als Witz |
 | Januar 2018 | Südafrika ca. 1000 €, nach Recherche gesenkt |
@@ -85,6 +89,9 @@ Belege:
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=3542 · Deutschland ab 0 €, andere Länder mit festen Mindestbeträgen
 - 2017-03-30 · https://youtu.be/jxYlIGuXPlo?t=4146 · Ausland ab ca. 500 € (Polen)
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=10447 · Nachbarländer ca. 300 €, Hawaii ca. 3900 €
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=10475 · Konstanz, für Hawaii hofft er auf einen reichen Zuschauer: „Aber ich warte auf irgendeinen komischen Scheich oder so, der sich dann denkt, okay, was soll’s, meine Frau war heute Schuhe kaufen, dann packe ich das da rein.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=13116 · Konstanz, ob er wirklich ins Ausland fährt? „Ja, na klar“, aber nur zu Zielen auf der Liste: „Also Pjöngjang geht nicht.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=13190 · Konstanz, zurückgezahlt wird nichts, wenn die Mindestsumme verfehlt ist: „da müsste ich bei PayPal ja jede einzelne Transaktion zurückbuchen“
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=7976 · jemand bietet „zwei Euro für Kapstadt“, offenbar der früheste Vorbote der späteren Kapstadt-Streams
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=646 · Polnische Grenze auf ca. 240 € gesenkt (FAQ)
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=8638 · San Francisco könnte er sich ab einer Gesamtspende von etwa 3.000 Euro vorstellen
@@ -178,14 +185,14 @@ Mobilfunk-Datenvolumen über mehrere Provider ist der größte laufende Kostenpu
 | 10 € | 40 Minuten |
 | 25 € | 4,5–5 GB |
 | 1 GB | 27 Minuten Full HD (5 Mbit) |
-| 14 € | 2 Sekunden in der Schweiz |
+| 2,14 € | 2 Sekunden in der Schweiz |
 | 50 € | eine halbe Stunde Licht |
 
 Anfang 2018 nennt er etwa 280 € pro Monat für vier Provider; die Verträge liegen bei 42 GB (Vodafone) und 12 GB (T-Mobile).
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=2343 · Spenden finanzieren das Datenvolumen (Vodafone/T-Mobile)
 - 2017-03-30 · https://youtu.be/jxYlIGuXPlo?t=5575 · 3 € = 35 Minuten Datenvolumen
 - 2017-03-30 · https://youtu.be/jxYlIGuXPlo?t=13394 · 1,23 € = 13 Sekunden
-- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=9592 · 14 € = 2 Sekunden in der Schweiz
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=9526 · 2,14 €: „Das ist 2 Sekunden Datenvolumen in der Schweiz.“
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=8819 · 25 € für 4,5–5 GB
 - 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=4828 · 10 € = 40 Minuten Stream **[nicht fürs Spiel: Stream aus Oświęcim]**
 - 2018-01-20 · https://youtu.be/Qz9DnFgWqE4?t=985 · Vier Provider, ca. 280 €
@@ -324,6 +331,8 @@ Seit dem 23. März 2017 trägt Adam einen Knopf im Ohr. Die Regie (anfangs CF, �
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=118 · Full HD und Regie im Ohr
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=10765 · Die Regie bannt einen Troll
 - 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=7162 · auf dem Rummel stellt er die Regie lauter: „Ich muss dich höher pegeln, sonst höre ich dich gar nicht mehr hier auf dem Rummel.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=309 · Konstanz, warum CF heute fehlt: „Der hat sich gedacht, komm, ist so schönes Wetter. Da sitze ich doch nicht vorm Bildschirm und gebe irgendwelche Chatkommentare wieder.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=10154 · Konstanz, die Stimme im Ohr redet ihm ins Tischgespräch: „Vor allen Dingen sind es voll die Beträge, die da reinkommen. Und ich würdige sie keines Blickes.“
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=186 · Wirre Anweisungen über den Knopf im Ohr
 - 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=6632 · „Sprachstudio“ = Sprachausgabe am PC
 - 2017-09-14 · https://youtu.be/8L9Rw61VUUk?t=9492 · „Sprachstudio hat mir gesagt, es gibt wieder“ einen „Alter-Moment“. Er verschiebt ihn: „Aber dafür muss ich, glaube ich, erst mal ins Helle gehen.“
@@ -377,6 +386,7 @@ Der Chat steuert Adams Weg. Auf der Live-Tour 2017 bestimmt er die Richtung („
 Ab Mai 2017 zeigt skylinetv.live Adams Live-Position per GPS (Glympse), damit Zuschauer vor Ort dazukommen können. Adam nennt das „Live-Stalking“, später gibt es eine „Stalking-Karte“.
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=5412 · GPS-Live-Position auf skylinetv.live
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=11989 · GPS-Tracking läuft weiter
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=11990 · Konstanz, wozu die Live-Karte gut ist: „Also für jeden, der dann versuchen möchte, mich, keine Ahnung, zu überrumpeln“
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=10791 · Glympse
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=10823 · nach einem „Blue Screen vom Anbieter“ läuft es wieder: „dann könnt ihr mich wieder GPS tracken“, sofort sind fünf Betrachter da
 - 2017-07-27 · https://youtu.be/pybrIitrUk8?t=7510 · „Live stalken“
@@ -486,7 +496,7 @@ Ab 2017 moderiert ein Bot den Chat (Nightbot und Streamtip-Bot mit Spamfilter; �
 |---|---|
 | Jan./Feb. 2017 | Live-Tour mit wechselnden Zielen |
 | ab 23.03.2017 | Fester Termin, zwei Tage vorher angekündigt: jeden Donnerstag 18–22 Uhr; Freitag 22 Uhr Aufzeichnung plus 10-Minuten-Best-of |
-| Mai 2017 | Zeitweise „18 bis 21 Uhr“ genannt |
+| Mai 2017 | „Die machen wir jeden Donnerstag“, ab 18 Uhr; über die nächste Stadt wird bis 21 Uhr abgestimmt |
 | 2017–2018 | Bonusstreams (z. B. Samstag 22:30, Social Eating) |
 | Mai 2018 | Vier Stunden auf Twitch und YouTube, 20-minütige Zusammenfassung |
 | Juli 2020 | Zusätzlich Schlaf-Streams samstags um 23 Uhr |
@@ -496,7 +506,7 @@ Ab 2017 moderiert ein Bot den Chat (Nightbot und Streamtip-Bot mit Spamfilter; �
 Belege:
 - 2017-03-21 (Upload) · https://youtu.be/iPUmC-Zl2oE?t=0 · Fester Termin Donnerstag 18–22 Uhr
 - 2017-03-21 (Upload) · https://youtu.be/iPUmC-Zl2oE?t=258 · Aufzeichnung plus 10-Minuten-Best-of am Freitag um 22 Uhr
-- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=9330 · „jeden Donnerstag 18 bis 21 Uhr“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=9330 · „die machen wir jeden Donnerstag“, ab 18 Uhr. Über die nächste Stadt kann man bis 21 Uhr abstimmen
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=12532 · Bonusstream am Samstag um 22:30
 - 2018-04-12 · https://youtu.be/SEtlRc4L1Oo?t=542 · Trailer: „seit über einem Jahr jeden Donnerstag“
 - 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=31 · Vier Stunden Twitch und YouTube, 20-minütige Zusammenfassung
@@ -609,6 +619,7 @@ In der Twitch-Ära nennt Adam 5000–6600 Live-Zuschauer („Zuschauerflex“).
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=9531 · Feuerwerk gezündet bei 105 Zuschauern
 - 2017-04-20 · https://youtu.be/Sjnbu_zuts4?t=2444 · 1000 Abonnenten erreicht
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=2290 · Bei 100 Zuschauern Wunderkerzen statt Raketen („Ohr abgeflogen“)
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=10545 · Konstanz, 150 Zuschauer: „Da zünde ich normalerweise mal Feuerwerk. Also ich habe auch schon Silvesterkracher gezündet und so. Aber die habe ich heute nicht mit.“
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=453 · Böller bei 100, dann 135/140 (2017-07-13 · https://youtu.be/XPobwL75B_Q?t=1770), 150 (2017-07-13 · https://youtu.be/XPobwL75B_Q?t=3119)
 - 2017-07-27 · https://youtu.be/z7IzBZJT8Yg?t=291 · Holi zu 2000 Abos
 - 2017-08-03 · https://youtu.be/M79r0QA5ZJU?t=13694 · Rekord mit 300 Zuschauern
@@ -630,6 +641,7 @@ Ab 2023 kommen die „Umfragefrage des Tages“ und die Frage nach der Toiletten
 - 2017-04-20 · https://youtu.be/Sjnbu_zuts4?t=7034 · 37 € für Siegen, die „Ringtennis-Welthauptstadt“
 - 2017-04-27 · https://youtu.be/DpMZB71JMDM?t=853 · Standardfragen an eine Bäckerin, Sparkassenfarbe
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=2344 · Sparkassenfarben als Running Gag
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=5851 · Konstanz, was der Chat immer wissen will: „wie alt seid ihr? … Oder welche Farbe die Busse haben und so weiter.“
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=977 · Busse, Ringtennis, „Ist das Licht dabei?“
 - 2017-09-21 · https://youtu.be/tsrvTDiWvLI?t=11163 · Tennisverein, Straßenbahn
 - 2018-11-08 · https://youtu.be/i4qDc0QIwm4?t=249 · Siegen, Frage aus dem Chat: „Werden die Einwohner von Siegen Sieger genannt?“
@@ -677,6 +689,7 @@ Das Kinderspiel taucht ab 2017 immer wieder auf: Adam darf den Boden nicht berü
 - 2018-04-19 · https://youtu.be/RaxZ46YXOaU?t=1937 · Lava
 - 2018-05-31 · https://youtu.be/SrPchdojOIc?t=92 · Lava
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=3510 · Koblenz, für beide zugleich: „Gilt für beide. Der Boden ist Lava und steigt über 30 cm.“ Der Countdown ist „auch schon längst vorbei“, bevor sie loslaufen
+- 2022-04-13 · https://youtu.be/O5l2BqdxN4k?t=607 · Zürich: „Das Riesenrad ist Lava!“ Der Countdown läuft von zehn herunter, dann merkt Adam: „Wenn irgendwas Lava ist, dann muss ich normalerweise irgendwie wegspringen.“
 - 2022-04-14 · https://youtu.be/WR8rOduG4tA?t=565 · „Das Boot ist Lava“
 
 ### Souvenirs: Magnet, Münzpresse, Stromkasten der Woche
@@ -824,6 +837,7 @@ In Twitch-Streams wettet der Chat mit Kanalpunkten auf Adams Erfolg, etwa beim G
 Der Chat entscheidet laufend mit: Umfragen in Prozent (z. B. 64 % Linksverkehr, 53 % Dinopark) und Abstimmungen per „1 in den Chat“ oder „eins für ja, zwei für nein“. So wird über Mützen, Getränke, Bubble Tea, Ziele und Bewerbungen bei „Dein Super Stream“ abgestimmt. Schon 2017 bestimmt der Chat Einkäufe (Birne, Pizza).
 - 2017-01-21 · https://youtu.be/sczCF5oOubM?t=1024 · Der Chat bestimmt einen Kauf (Birne, 2017)
 - 2017-02-03 · https://youtu.be/AMnB8bdbpdM?t=11973 · „Sollen wir hier stehen bleiben oder sollen wir noch ein bisschen Action draußen haben?“ Antwort: „Action, Holger soll mit“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=5620 · Konstanz, die Frage ist Schweiz oder Innenstadt: „Also alle jetzt eine Eins in den Chat schreiben oder …“
 - 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=4563 · in den Lego-Laden oder nicht? Eine Gegenstimme mit Bedingung: „einer hat Nein gesagt, nur wenn Adam da eskaliert“
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=272 · Mützen-Abstimmung „Panda“
 - 2018-06-07 · https://youtu.be/Kw387jcei5E?t=77 · Umfrage: 64 % Linksverkehr

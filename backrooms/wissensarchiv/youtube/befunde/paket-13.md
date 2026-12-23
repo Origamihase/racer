@@ -26,7 +26,7 @@ Kurzinhalt: Zusammenfassung des Donnerstagsstreams in Trier (Überlänge): Guide
 - [Ort] 6:47 – Platz/Statue in Trier mit Legende zu „gespreizten Beinen“ (Hörfehler, sinngemäß Sage).
 - [Gag] 7:05 – „Klaus-Dieter Wein, Erfinder des Weins“ (erfundene Figur).
 - [Gag] 7:05 – „Ich liebe Wäschereien, weil die haben immer eine Kamera. Dann können wir gucken, wie schnell es geht, dass sie uns ausfindig machen.“
-- [Mechanik] 7:18 – Telefonate: Adam ruft Verkäufer von Kleinanzeigen an (z. B. Gerät für 8–10 Euro VB), fragt nach Lieferung „bis zum Vogelsberg“, „Ali, ein Bekannter, macht Import/Export und repariert auch“; Google Maps sagt 22 … Ort Emskirchen erwähnt.
+- [Mechanik] 7:18 – Im Waschsalon ruft Adam wegen einer Kleinanzeige an. Hinter dem Preis steht „VB“ (Verhandlungsbasis), er liest es als Vogelsberg und will das Gerät dorthin geliefert haben: „Ich verstehe es nicht, warum Sie dann VB dahin geschrieben haben, wenn Sie nicht zum Vogelsberg liefern.“ Kaputt dürfe es ruhig sein, ein Bekannter „macht halt nicht nur Import-Export, sondern der repariert auch“.
 - [Gag] 7:43 – Running-Gag-Figur „Ali, macht Import Export“.
 - [Gag] 9:38 – Suche nach dem Theater in Trier: „Das Theater wurde nie gefunden“ (11:02).
 - [Mechanik] 11:02 – Spiel: Adam fragt Einwohner, ob sie seiner Begleiterin etwas über Trier erzählen können (Begleiterin kennt sich nicht aus).

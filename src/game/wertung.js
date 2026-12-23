@@ -147,7 +147,7 @@ export const WERTUNG_CHAT = {
   edelste: ['DER EDELSTE 🥂✨', 'Es ist der edelste Brunnen ✨', 'Edel, edel 🥂'],
   muss: ['So muss ein Brunnen aussehen 👏', 'Genau so muss er aussehen ⛲', 'Fast VIP! 👀'],
   vip: ['VIP-BRUNNEN 👑', 'WAHRHAFTIGER VIP-BRUNNEN 👑💦', 'Zehn von zehn! 👑', 'VIP! VIP! VIP! 👑'],
-  zustand: ['Trotzdem ein Brunnen ❤', 'Armer Brunnen 😢', 'Wir sammeln auch die traurigen Brunnen'],
+  zustand: ['Trotzdem ein Brunnen ❤', 'Armer Brunnen 😢', 'Wir sammeln fleißig, auch solche Brunnen 😅'],
   regenbogen: ['REGENBOGEN 🌈', 'Brunnen UND Regenbogen 🌈⛲', 'Seht ihr den Regenbogen?! 🌈'],
   regen: ['Dieser Regen ist auch ein schöner Brunnen 🌧️', 'Der Regen ist auch ein schöner Brunnen 💦'],
   fantasie: ['Nach Adams Maßband bestimmt {m} 😂', 'Adam schätzt wieder {m} 📏', '{m}?? Glaub ich sofort 😂'],

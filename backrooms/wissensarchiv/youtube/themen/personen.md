@@ -98,6 +98,9 @@ Tom kommt aus Berlin, war laut Adam lange bei RTL und war 2017 der feste Kameram
 - 2017-03-30 · https://youtu.be/jxYlIGuXPlo?t=15 · Dominik ersetzt Tom, der sonst „um den halben Erdball“ fahren müsste
 - 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=213 · Tom extra aus Berlin, muss um 22 Uhr den Zug nehmen
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=299 · Kamera Tom, Regie Julian (Vertretung für CF)
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=9497 · Konstanz, Adam zum Berliner Kameramann: „Das Kostengünstigste ist, wenn wir bei dir drehen.“ … „Dann müsstest du dich gar nicht bewegen.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=12470 · Konstanz, eine Begleiterin ist am nächsten Donnerstag auf einem Geburtstag, Tom weiß Rat: „An einem anderen Tag hat sie jetzt einfach mal Geburtstag.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=13740 · Konstanz, vor einem Restaurant mit „Knolle“ im Namen: „Ich dachte, der Laden heißt Tom Knoll, als ich das gesehen habe, wirklich.“
 - 2018-03-22 · https://youtu.be/00_TUR7pJ64?t=304 · Tom kommt verspätet, „wir spielen seit Jahren Verstecken“
 - insgesamt rund 20 Erwähnungen
 
@@ -330,6 +333,9 @@ Florian ist Guide aus Nürnberg und technischer Modellbauer. Die Transkripte sch
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=7887 · Bimbam („immer mit dabei“), stellt den ganzen Abend Saarbrücken-Fragen
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=881 · Kapandra verpasst den Anfang wegen des Schwimmunterrichts der Tochter; Adam macht eine Zusammenfassung
 - 2017-04-20 · https://youtu.be/Sjnbu_zuts4?t=681 · Elten im Chat, jetzt werde „erstmal das Ostergeld“ rausgehauen
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=8444 · Kreuzlingen, mit langem Rohr und Sendetechnik: „Bimbam sagt, ich sehe aus wie einer von den Ghostbusters.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=11130 · Konstanz, über Herbert G.: „Das ist ein sehr netter Mensch, einfach, kann man sagen.“ … „Aber ich habe ihn auch noch nie kennengelernt.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=13360 · Konstanz, die Wertung für den Sprung in den Papphaufen: eine 9,6, aber „übergetreten“, sagt Kapandra
 - 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=7566 · Hannover, 22.6.2017, Elten hat vorgesorgt: „Du brauchst ja mal Batterien, ne? Hab ich natürlich auch für dich mit.“
 - 2017-09-28 · https://youtu.be/XsAC2aZgJEk?t=12088 · Gifhorn, 28.9.2017: Adam fasst den Abend für Chris zusammen, der immer erst später kommt, wie sonst auch für Kapandra; er „muss ja auch das ganze geld verdienen“
 - 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=3902 · Krakau, eine Berlinerin im Chat (offenbar Kietzi) fragt zum sechsten Mal dasselbe: „wir necken uns freundschaftlich. Sie ist eine der wenigen Menschen, die ich Fräulein nenne.“
@@ -387,6 +393,8 @@ Smash kam aus dem Massengeschmack-Forum und führte mit Sissi (im Wiki „Pichuc
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=2939 · Saarbrücken, 31.1.2017, Stadtführung: „Na ja, wenn man drüber geht, ist es halt auch einfach nur eine Brücke.“
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=4204 · Saarbrücken, 31.1.2017: „da gibt es eine große, breite Uferpromenade. Die gibt es hier zwar auch, nur die ist weder groß noch breit.“
 - 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=5411 · Berlin, 23.3.2017, Smash im Chat: „wenn hier die Demo ist, wo ist dann die Vollversion?“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=8890 · Konstanz, 18.5.2017, beim Bieten führt „Saarbrücken mit Smash“: „Smash fragt, ob er für Saarbrücken ohne Smash bieten kann.“ – „Ja, in der Tat, das kannst du machen.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=9922 · Konstanz, 18.5.2017, soll Smash nach Ravensburg kommen? „Ja, aber wer zahlt die Reisekosten?“ – „Smash.“ – „Smash, ne? Das wollte ich hören.“
 - 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=11923 · Ravensburg, 25.5.2017, das Satz-Spiel im Chat: „Sissi und Smash versuchen die Tür eines geschlossenen Zuges zu öffnen.“
 - 2018-01-04 · https://skylinetv.live/wiki/index.php?title=04.01.2018_Saarbr%C3%BCcken_%28Neujahrsempfang%29 · Neujahrsempfang bei Smash und Sissi, danach das gewogene Wettessen am Buffet
 - 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=2820 · Neujahrsempfang, 4.1.2018, der Chat fragt: „wie kommen die bitte auf die Flagge von Nauru?“ – „Na, ich habe sie mir bestellt.“
@@ -418,6 +426,8 @@ Julian macht den Gesprächspodcast „Sprechplanet“ und ist bekennender Fan vo
 - 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=2756 · Dortmund, 26.1.2017, Adam mit der Panda-Mütze: „Eigentlich ist das süß, wie du inzwischen eins geworden bist mit dieser Mütze.“
 - 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=3531 · Dortmund, 26.1.2017, sie haben an der falschen Bude bestellt: „Jetzt weiß ich endlich, was man machen muss, wenn man sich vertan hat. Einfach weglaufen.“
 - 2017-05-11 · https://youtu.be/pfyyqdbrRSM?t=879 · Bad Godesberg, 11.5.2017, als Sprecher der Highlights: „Achja, abonnieren und so, ihr wisst schon.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=7810 · Kreuzlingen, 18.5.2017, die Verbindung ist weg, die Regie nur in der Aufzeichnung zu hören: „Fällt ihm auch nicht auf, dass ich plötzlich still bin?“ … „Endlich merkt er’s.“
+- 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y?t=13679 · Konstanz, 18.5.2017, Dank an die Regie: „Er ersetzte CF und das war auch gut so. Der CF hatte keine Zeit.“
 - 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=3374 · Hannover, 22.6.2017: „Julian, geht es eigentlich gut im Sprachstudio? Ach so, Julian ist ja gar nicht verbunden.“
 - 2018-11-22 · https://skylinetv.live/wiki/index.php?title=22.11.2018_Winter-Kampf_Folge_1 · Leipzig, 22.11.2018: verliert den ersten Winter-Kampf gegen Adam
 - 2023-11-25 · https://skylinetv.live/wiki/index.php?title=25.11.2023_VIP-Riesenradgondel_mit_Julian_Schlichting_und_Malte · Düsseldorf, 25.11.2023: VIP-Gondel im Riesenrad, mit Malte
@@ -583,7 +593,7 @@ Monte ist ab 2022 ständig als Bezugspunkt da: Passanten erkennen Fans von ihm, 
 ### Max Schradin
 Max Schradin ist Streamer und bei Events, Awards und der Laufband-Radtour 2025 dabei. Er ist nicht Tanzverbot (eigener Eintrag unten), frühere Fassungen dieser Seite haben beide verwechselt. Im Dezember 2022 wundert sich offenbar Adam auf der DreamHack über Schradins „provisorisches Etwas“, ein selbst gebasteltes Streaming-Gerät.
 - 2022-12-17 · https://youtu.be/y5eaT0EBdb0?t=16 · Schradin zu Adam (offenbar): „Der Unterschied ist, du hast Millionen. Du kannst dir Streaming-Apparatur 25.000 Euro leisten.“ Er selbst habe nur „2-300 Euro. Ich muss mir das zusammenbasteln irgendwie.“
-- 2024-12-05 · https://youtu.be/DHseJozWKew?t=843 · „jedes Jahr nur für den gratis Alkohol hier“
+- 2024-12-05 · https://youtu.be/DHseJozWKew?t=1325 · Köln, Stream Awards: nominiert mit dem Troll-Moment „Faxgerät fürs Quiz“. Trymacs hatte ihm weisgemacht, ohne Faxgerät gehe es nicht: „klar, kein Problem, dann organisiere ich das irgendwie“
 - 2025-02-21 · https://youtu.be/ptA5QyqOMfQ?t=7286 · Podcast, ein erlaubter Seitenhieb: Adam reitet auf Schradin herum, „weil er halt fünf Minuten Werbung pro Stunde geschaltet hat“
 - 2025-04-06 · https://youtu.be/39ekFFBPZ04?t=939 · „ich bin privat hier“, Gespräch über Humor auf Kosten anderer
 - 2025-09-13 · https://youtu.be/ZZD8PeUuVGM?t=76 · Max Schradin und sein Bruder beim Hotfoot Run, der Chat rätselt: „Vater oder Bruder?“
@@ -616,6 +626,7 @@ Ronny Berger ist Streamer-Kollege ab 2023. Ein Running Gag: Er bekam eine Gratis
 - 2024-09-08 · https://youtu.be/gK0q0L6rGmc?t=2567 · Berlin, der Chat stichelt am selben Tag weiter: „Rollertour mit Ronny und einer“ Drohne. Adam: „Halt doch einfach.“
 - 2024-09-08 · https://youtu.be/gK0q0L6rGmc?t=2589 · Berlin, in einer schalldichten Kabine erzählt jemand, so eine Box stehe bei ihm schon zu Hause: „die wurde mir gesponsert. Grüße von Ronny.“ – „Alter, also die anderen Creator versuchen mich niederzumachen. Ich muss raus.“
 - 2024-12-05 · https://youtu.be/DHseJozWKew?t=606 · Streamer Awards: blaue Brille, Anzug wiederverwendet
+- 2024-12-05 · https://youtu.be/DHseJozWKew?t=769 · Köln, Stream Awards 2024, Adam über den Anzug: „recycelt aus vielleicht einem Fünftklässler-Treffen, wo man sich dann auch nochmal richtig schick gemacht hat für den großen Ausflug in den Tierpark?“ – „Es ist Nachhaltigkeit.“
 - 2024-12-31 · https://youtu.be/ow8tRU17ptg?t=189 · Wichtel-Geschichten: Banane, dann vier Stunden gebastelt
 - 2025-03-02 (Upload) · https://youtu.be/1icj1i8DIMk?t=483 · Ronny und Thailand-Reise
 - 2025-04-06 · https://youtu.be/39ekFFBPZ04?t=1684 · „Ciao Ron“
@@ -977,6 +988,7 @@ Auf Events und Galas trifft Adam viele Prominente, meist in kurzen Interviews. D
 - 2024-04-13 · https://youtu.be/GXPLNB7VssQ?t=174 · Markus Rühl: Adam hat Angst vor seinem Händedruck
 - 2024-06-14 · https://youtu.be/3H5WEmxqjsU?t=174 · EM 2024, IamTabak hat sich doppelt abgesichert: „Selbst wenn Kroatien ausscheidet, habe ich halt Deutschland. Wenn Deutschland ausscheidet, habe ich auch Kroatien.“
 - 2024-07-27/29 · https://youtu.be/hA0KKxJvyhM?t=735 · Olympia 2024, Mountainbikerin Nina Benz nach ihrem Rennen: „Also ich bin gestern Abend noch auf den Eiffelturm hochgelaufen.“
+- 2024-11-23 · https://youtu.be/hTPANuVQmSE?t=1139 · LupoLeo Awards 2024, Sebastian Vettel hat eigentlich keine Zeit mehr, da schenkt der Moderator Adam die letzte Minute: „Ich opfer Sebastian Vettel für dich.“
 - 2026-08-28/30 · https://youtu.be/bRmQVkJgmsk?t=169 · Gamescom 2026, Chris Hülsbeck (Turrican-Musik) am Retro-Stand: „ich mache die Musik dafür. Oder habe die damals gemacht.“ Adam: „Du hast etwas geschaffen, was in Millionen Haushalten Einzug gefunden hat.“
 - insgesamt über 30 Promi-Begegnungen
 
