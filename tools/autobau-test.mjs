@@ -7,7 +7,9 @@
 //      links und rechts gleich, Spalten nur aus der Palette; mittlere und ferne Form im Umriss der nahen; die Polizei
 //      mit blauem Band und Neonstreifen, sonst keiner.
 //      Man sieht nirgends durch das Blech (Code-Audit 11, R62-L1: Der obere Teil der Radhäuser zeigte nach innen, über
-//      jedem Rad stand eine helle Sichel, unter der Frontscheibe und am Heck der Kästen ein heller Strich).
+//      jedem Rad stand eine helle Sichel, unter der Frontscheibe und am Heck der Kästen ein heller Strich), auch nicht aus
+//      der Höhe der Drohne (23.12.2026: am Stadtwagen klaffte neben dem Fuß der hinteren Säule ein Schlitz von zwei
+//      Zentimetern) und nicht an dem, was im Ort steht.
 //      Schatten wirft nur die Hülle; ihre Silhouette ist die des ganzen Wagens.
 //   2. Räder: stehen auf dem Boden, ragen nicht über die Flanke hinaus, stecken nicht im Blech. Es dreht sich, was zum
 //      Rad gehört, und nur das; nach einer Teilung sieht das Rad wieder aus wie vorher.
@@ -20,7 +22,9 @@
 //      in der Ferne nur die Fernform; Polizei, Begleitfahrzeug und Schwertransport bleiben bei der mittleren Form.
 //   4. Geparkte Autos und Lkw (Stadtbaukasten): dieselbe Karosserie ohne Index mit Ecken-Farben, Lack weiß für die
 //      Instanzfarbe, niemand am Steuer, Lichter aus, Sitze und Spiegel beim Glas (sie spiegeln wie die Scheibe), die
-//      Hülle zuerst (nur sie wirft einen Schatten), nichts näher als 1 mm vor einer anderen Farbe.
+//      Hülle zuerst (nur sie wirft einen Schatten), nichts näher als 1 mm vor einer anderen Farbe. Reifen und Radläufe
+//      rund (in Hanau zwei Meter neben dem Cockpit waren es Zwölfecke), und kein Blick durch das Rad: Unter dem
+//      Stoßfänger hindurch und schräg von oben sah man durch den Reifen auf das Pflaster (beides 23.12.2026).
 //   5. Aufgesetzte Flächen (Kennzeichen, Tafeln, Aufkleber, Schriften der Polizei, Blinker) liegen knapp vor dem Blech.
 //   6. In keiner Form liegen zwei Flächen verschiedener Farbe in derselben Ebene (sie flimmern: Beim Bau am 23.12.2026
 //      waren es Kinn und Jacke der Leute, Tank und Rahmen des Sattelzugs in der Ferne, Ladefläche und Holme des
@@ -181,12 +185,13 @@ for (const { k, g, stufe, name } of formen) {
   ok(Object.keys(schief).length === 0, `${name}: links und rechts gleich (Ecken ohne Gegenstück: ${JSON.stringify(schief)})`);
 }
 
-// Dicht: Aus sieben Richtungen von hinten bis vorn (links ist wie rechts, siehe oben) und drei Höhen liegt nirgends
+// Dicht: Aus sieben Richtungen von hinten bis vorn (links ist wie rechts, siehe oben) und bis zu vier Höhen liegt nirgends
 // eine Rückseite der Hülle vorn, hinter der man durch den Wagen auf die Straße sieht (Anteil an der Fläche des Wagens).
 // Was auf der Hülle liegt (Kleinteile und Flächen mit eigener Lage), zählt nur von vorn: Eine Scheibe steht ein paar
 // Millimeter vor dem Blech und ragt am Rand der Silhouette darüber hinaus. Der Sattelzug zählt mit seiner Plane, der
 // Schwertransport mit seiner Ladung.
-// - nah: Die Sicheln über den Rädern (bis zum Code-Audit 11) waren 0,3 bis 1,1 %.
+// - nah: Die Sicheln über den Rädern (bis zum Code-Audit 11) waren 0,3 bis 1,1 %. Aus 5 m Höhe sieht die Drohne die Wagen
+//   neben sich; von dort klafften am Stadtwagen Schlitze neben den hinteren Säulen (nah 0,09 %, mittel 0,21 %).
 // - mittel (ab 40 m): Es bleiben einzelne Bildpunkte dieser Prüfung an den Kanten der eckigen Reifen; die Lücken, die sie
 //   beim Bau am 23.12.2026 fand, waren 0,3 bis 11,7 % (Kofferraum des Sportwagens, Heck des Wohnmobils).
 // - fern: aus 200 m, näher sieht man diese Form nicht, auch von oben (Drohne). Ein Pkw ist dort neun mal sieben
@@ -213,12 +218,12 @@ const vonVorn = ({ n, p: [q] }, o) => n[0] * (o[0] - q[0]) + n[1] * (o[1] - q[1]
 const [lkw, schwer] = ['lkw', 'schwer'].map((k) => new Vehicle(k, { color: 0x3f8fd0, plate: 'FD-BR 1', company: 0 }));
 const DAZU = { lkw: [lkw.trailer.geometry, lkw.trailer.geometry, lkw.fern[1].geometry], schwer: [schwer.cargo.geometry, schwer.cargo.geometry] };
 const lang = (k) => k === 'lkw' || k === 'schwer';
-for (const { k, g, stufe, name } of formen) {
+for (const { k, g, stufe, name } of [...formen, ...stehend]) {
   const T = [...dreiecke(g), ...(DAZU[k] ? dreiecke(DAZU[k][stufe]) : [])];
   const fern = stufe === 2;
   const weit = fern ? FERN.ab : lang(k) ? 14 : 6;
   let offen = { anteil: 0 };
-  for (const y of fern ? [1.25, 9, 40] : [0.5, 1.25, 2.6]) for (let grad = 4; grad < 190; grad += 30) {
+  for (const y of fern ? [1.25, 9, 40] : [0.5, 1.25, 2.6, 5]) for (let grad = 4; grad < 190; grad += 30) {
     const w = (grad * Math.PI) / 180;
     const auge = [Math.sin(w) * weit + 0.013, y + 0.007, Math.cos(w) * weit + 0.017];
     const bild = blick(T.filter((t) => t.huelle || vonVorn(t, auge)), auge, [0.003, fern ? 1 : weit / 10, 0.007], fern ? (lang(k) ? 5 : 1.8) : 60, 240);
@@ -461,18 +466,20 @@ for (const kind of [...Object.keys(CAR_TYPES), 'lkw', 'polizei', 'begleit', 'sch
 
 // --- 4. Geparkte Autos und Lkw --------------------------------------------------------------------------------
 console.log('4. Geparkte Autos und Lkw');
-// Budget: die drei Autos zusammen nicht mehr Dreiecke als vor dem 23.12.2026 (1.748 + 1.712 + 1.748; in einem Ort stehen
-// bis zu 185), fern gut die Hälfte. Der SUV hat ein paar mehr, die Radlaufleisten, dafür die beiden anderen weniger. Der
-// Lkw (ohne Plane) steht nur in den Wartespuren der Terminals, höchstens sieben auf einmal.
-const GEPARKT = { klein: [1748, 520], kompakt: [1712, 520], suv: [1850, 560], lkw: [2900, 1050] };
+// Budget je Form; der SUV hat ein paar mehr, die Radlaufleisten. Der Lkw (ohne Plane) steht nur in den Wartespuren der
+// Terminals, höchstens sieben auf einmal.
+const GEPARKT = { klein: [1960, 520], kompakt: [1930, 520], suv: [2190, 560], lkw: [3200, 1050] };
 const LEUTE = ['jacke', 'gesicht', 'haare', 'jacke2', 'gesicht2', 'haare2'];
-let geparkt = 0;
+const geparkt = { bild: 0, huelle: 0 };
 const LAMPEN = { tail: 0x5a1414, head: 0x9a9a9a };
 for (const q of stehend) q.netze = q.k === 'lkw' ? parkLkwNetze(LAMPEN, q.stufe === 2) : parkNetze(CAR_TYPES[q.k], LAMPEN, q.stufe === 2);
 for (const { k, stufe, name, g, netze: t } of stehend) {
   const N = [t.lack, t.glas, t.rest];
   const n = N.reduce((a, q) => a + q.attributes.position.count / 3, 0);
-  if (stufe === 1 && k !== 'lkw') geparkt += n;
+  if (stufe === 1 && k !== 'lkw') {
+    geparkt.bild += n;
+    geparkt.huelle += g.userData.huelle / 3;
+  }
   const budget = GEPARKT[k][stufe - 1];
   ok(n <= budget && n === g.index.count / 3 && N.every((q) => !q.index && !!q.attributes.color), `${name}: ${n} Dreiecke ohne Index mit Ecken-Farben (Budget ${budget})`);
   const farben = (q) => Array.from({ length: q.attributes.color.count }, (_, i) => [0, 1, 2].map((j) => q.attributes.color.array[i * 3 + j]));
@@ -500,7 +507,87 @@ for (const { k, stufe, name, g, netze: t } of stehend) {
   const F = netze.find((q) => q.k === k).formen[stufe].boundingBox;
   ok(['x', 'y', 'z'].every((q) => Math.abs(box.max[q] - F.max[q]) < 0.03 && Math.abs(box.min[q] - F.min[q]) < 0.03), `${name}: so groß wie der fahrende (${(box.max.z - box.min.z).toFixed(2)} × ${(box.max.x - box.min.x).toFixed(2)} × ${box.max.y.toFixed(2)} m)`);
 }
-ok(geparkt <= 1748 + 1712 + 1748, `alle drei Autos zusammen ${geparkt} Dreiecke (vor dem 23.12.2026: ${1748 + 1712 + 1748})`);
+// In einem Ort stehen bis zu 185 geparkte Autos. Gezeichnet werden sie dreimal: im Bild ganz, in den beiden Schattenkarten
+// der Sonne nur ihre Hülle (kit/citycore.js); bis zum 23.12.2026 waren es dreimal alle 1.748 + 1.712 + 1.748 Dreiecke
+{
+  const [jetzt, vorher] = [geparkt.bild + 2 * geparkt.huelle, 3 * (1748 + 1712 + 1748)];
+  ok(jetzt <= 0.7 * vorher, `alle drei Autos im Bild und in beiden Schattenkarten: ${jetzt} Dreiecke, ${((100 * jetzt) / vorher).toFixed(0)} % von vor dem 23.12.2026 (${vorher})`);
+}
+// Rund: Zwischen zwei Ecken der Reifen liegen höchstens 20 Grad, an der Kante der Radläufe höchstens 16 (am SUV ist es der
+// Innenrand der Leiste). Mit 30 Grad standen sie als Zwölfecke am Straßenrand; so grob ist die mittlere Form des Verkehrs
+// (ab 40 m), an ihr zeigt sich, dass die Prüfung es merkt.
+{
+  /** Größter Winkel zwischen zwei Ecken auf dem Kreis um (z, y) mit Radius r, gemessen vom Boden aus zwischen w0 und w1 Grad. */
+  const knick = (g, [z, y], r, spiel, zaehlt, w0, w1) => {
+    const P = g.attributes.position;
+    const W = [w0, w1];
+    for (let i = 0; i < P.count; i++) {
+      const [a, b] = [P.getZ(i) - z, P.getY(i) - y];
+      if (!zaehlt(i, P.getX(i)) || Math.abs(Math.hypot(a, b) - r) > spiel) continue;
+      const w = ((Math.atan2(a, -b) * 180) / Math.PI + 360) % 360;
+      if (w > w0 && w < w1) W.push(w);
+    }
+    W.sort((a, b) => a - b);
+    return Math.max(...W.slice(1).map((w, i) => w - W[i]));
+  };
+  const messen = (k, g) => {
+    const typ = CAR_TYPES[k];
+    const achsen = typ ? typ.axles.map((u) => [u - typ.L / 2, typ.wr]) : RAEDER.map(([u, r]) => [u - TRUCK_L / 2, r]);
+    const reifen = Math.max(...achsen.map(([z, r]) => knick(g, [z, r], r, 0.002, (i, x) => x > 0.6 && teil(g, i) === 'reifen', 0, 360)));
+    // (am Sattelzug hat nur das Fahrerhaus einen Radlauf)
+    const rand = typ ? typ.wr + (typ.luft ?? 0.055) : RAEDER[0][1] + 0.08;
+    const lauf = Math.max(...achsen.slice(0, typ ? 2 : 1).map(([z, r]) => knick(g, [z, r], rand, 0.016, (i, x) => x > 0.6 && ['lack', 'lippe'].includes(teil(g, i)), 90, 270)));
+    return [reifen, lauf];
+  };
+  for (const { k, name, g } of stehend.filter((q) => q.stufe === 1)) {
+    const [reifen, lauf] = messen(k, g);
+    const [r0, l0] = messen(k, netze.find((q) => q.k === k).formen[1]);
+    ok(reifen <= 20.1 && lauf <= 16, `${name}: Reifen und Radläufe rund (höchstens ${reifen.toFixed(0)}° und ${lauf.toFixed(0)}° von Ecke zu Ecke)`);
+    ok(r0 > 25 && l0 > 25, `${name}, Gegenprobe an der mittleren Form des Verkehrs: ${r0.toFixed(0)}° und ${l0.toFixed(0)}°`);
+  }
+}
+// Kein Blick durch das Rad: von vorn und von hinten, aus der Höhe des Cockpits und der Drohne, trifft jeder Strahl auf ein
+// Rad zuerst eine Vorderseite (eine Rückseite zeichnet das Spiel nicht: Dort sähe man das Pflaster dahinter). Gegenprobe
+// ohne die Lauffläche über der Achse, so waren die Räder bis zum 23.12.2026.
+{
+  const durchs = (g, achsen, half) => {
+    const netz = new THREE.Mesh(g, beidseitig);
+    const [von, hin, d] = [0, 1, 2].map(() => new THREE.Vector3());
+    let zahl = 0;
+    for (const [z, r] of achsen) for (const seite of [1, -1]) for (const grad of [-24, -9, 9, 24, 156, 171, 189, 204]) for (const [weit, hoch] of [[9, 1.25], [7, 3.3], [6, 5]]) {
+      const w = (grad * Math.PI) / 180;
+      von.set(seite * half + Math.sin(w) * weit, hoch, z + Math.cos(w) * weit);
+      for (const x of [0.03, 0.09, 0.15, 0.21]) for (const y of [0.15, 0.45, 0.8, 1.2, 1.6]) for (const q of [-0.8, -0.4, 0, 0.4, 0.8]) {
+        hin.set(seite * (half - x), r * y, z + r * q);
+        if (Math.hypot(q, y - 1) > 0.97) continue;
+        werfer.set(von, d.copy(hin).sub(von).normalize());
+        const [erster] = werfer.intersectObject(netz);
+        if (erster && erster.face.normal.dot(d) > 0 && teil(g, erster.face.a) === 'reifen') zahl++;
+      }
+    }
+    return zahl;
+  };
+  const ohneDach = (g, achsen) => {
+    const P = g.attributes.position;
+    const bleibt = [];
+    for (let t = 0; t < g.index.count; t += 3) {
+      const e = [0, 1, 2].map((j) => g.index.array[t + j]);
+      const X = e.map((i) => P.getX(i));
+      const weg = teil(g, e[0]) === 'reifen' && Math.max(...X) - Math.min(...X) > 0.05 && achsen.some(([z, r]) => e.every((i) => P.getY(i) > r - 0.002 && Math.abs(P.getZ(i) - z) < r + 0.002));
+      if (!weg) bleibt.push(...e);
+    }
+    return g.clone().setIndex(bleibt);
+  };
+  for (const { k, name, g } of stehend.filter((q) => q.stufe === 1 && q.k !== 'lkw')) {
+    const typ = CAR_TYPES[k];
+    const achsen = typ.axles.map((u) => [u - typ.L / 2, typ.wr]);
+    const zahl = durchs(g, achsen, typ.half);
+    ok(zahl === 0, `${name}: kein Blick durch ein Rad (${zahl} Strahlen)`);
+    if (k !== 'klein') continue;
+    const alt = durchs(ohneDach(g, achsen), achsen, typ.half);
+    ok(alt > 0, `${name}, Gegenprobe ohne die Lauffläche über der Achse: ${alt} Strahlen gehen hindurch`);
+  }
+}
 
 // --- 5. Aufgesetzte Flächen -------------------------------------------------------------------------------------
 // (Audit 9, Befund RD3, 16.12.2026) Laufschrift der Polizei in der Heckscheibe, Kennzeichen, die Folie „POLIZEI“ auf
