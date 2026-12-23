@@ -10,7 +10,7 @@
 //     sähe man hindurch), und neben jeder Kante im Lack liegt gleich etwas darunter (beim Bau blitzten rund um die Leuchten
 //     helle Punkte durch). Teile, die sich eine Ecke mit dem Blech teilen, verformen sich mit ihm: auch mit Dellen keine
 //     Ritze.
-//  5. Der Innenraum ragt nirgends durch Blech und Glas, und in den Leuchten steht nichts vor dem Tagfahrlicht.
+//  5. Der Innenraum ragt nirgends durch Blech und Glas oder in die Radkästen, und nichts steht vor dem Tagfahrlicht.
 //  6. Leuchten: Bremse, Rückfahrlicht und Blinker schalten die richtige Seite im Takt der anderen Wagen.
 //  7. Was sich im Lack spiegelt (gerechnet mit dem Text des Shaders): am Rand Bäume und Häuser, oben Himmel, keine harte
 //     Kante in der Mitte des Wagens, es zieht beim Fahren vorbei, und nachts leuchten die Lampen darin.
@@ -175,11 +175,12 @@ const fenster = nur(glas, (_, i) => glas.geometry.attributes.color.getW(i) > 0.5
 
 // --- 4. Keine Löcher ----------------------------------------------------------------------------------------------------
 /**
- * Der Wagen aus der Richtung d als Bild mit einem Punkt je raster Meter: Wo steht vor der ersten Vorderseite, mehr als 5 cm
- * näher, eine Rückseite? Dort fehlt im Spiel ein Stück Wagen. Ein Loch sind drei mal drei solche Punkte beieinander: Am
- * Umriss schaut an dünnen Leisten sonst hier und da einer hervor. Gibt { punkte, wo } zurück.
+ * Die Netze [Netz, zu] aus der Richtung d als Bild mit einem Punkt je raster Meter: vorn ist je Punkt der Weg bis zur
+ * ersten Vorderseite (mit zu zählen auch Rückseiten), alles der bis zum ersten Dreieck überhaupt. Mit suche(offen, tiefe)
+ * kommen die Stellen, an denen drei mal drei Punkte beieinander offen(n) sind: Am Umriss schaut an dünnen Leisten sonst
+ * hier und da einer hervor.
  */
-function loecher(netze, d, raster) {
+function bild(netze, d, raster) {
   const [B, H] = [Math.ceil(5.2 / raster), Math.ceil(3.2 / raster)];
   const vorn = new Float32Array(B * H).fill(Infinity);
   const alles = new Float32Array(B * H).fill(Infinity);
@@ -223,23 +224,31 @@ function loecher(netze, d, raster) {
       }
     }
   }
-  const wo = [];
-  let punkte = 0;
-  const offen = (n) => vorn[n] - alles[n] > 0.05;
-  const ringsum = [0, -1, 1, -B, B, -B - 1, 1 - B, B - 1, B + 1];
-  for (let n = B + 1; n < B * (H - 1) - 1; n++) {
-    if (alles[n] === Infinity) continue;
-    punkte++;
-    if (ringsum.every((k) => offen(n + k))) wo.push(mitte.clone().addScaledVector(x, ((n % B) - B / 2) * raster).addScaledVector(y, (Math.floor(n / B) - H / 2) * raster).addScaledVector(d, alles[n]));
-  }
-  return { punkte, wo };
-}
-{
-  const netze = (glas) => [...[lack, teile, licht, glas, ...damageHooks.mirrors].map((m) => [m, false]), ...tesla.wheels.map((w) => [w.children[0], true])];
-  const blick = (k, hoch) => {
-    const w = ((k + 0.37) * Math.PI) / 4;
-    return new V(Math.sin(w) * Math.cos(hoch), -Math.sin(hoch), Math.cos(w) * Math.cos(hoch));
+  const ringsum = [-1, 1, -B, B, -B - 1, 1 - B, B - 1, B + 1];
+  const suche = (offen, tiefe) => {
+    const wo = [];
+    for (let n = B + 1; n < B * (H - 1) - 1; n++) {
+      if (offen(n) && ringsum.every((k) => offen(n + k))) wo.push(mitte.clone().addScaledVector(x, ((n % B) - B / 2) * raster).addScaledVector(y, (Math.floor(n / B) - H / 2) * raster).addScaledVector(d, tiefe[n]));
+    }
+    return wo;
   };
+  return { vorn, alles, suche };
+}
+/** Wo steht vor der ersten Vorderseite, mehr als 5 cm näher, eine Rückseite? Dort fehlt im Spiel ein Stück Wagen. */
+function loecher(netze, d, raster) {
+  const { vorn, alles, suche } = bild(netze, d, raster);
+  let punkte = 0;
+  for (const t of alles) if (t < Infinity) punkte++;
+  return { punkte, wo: suche((n) => vorn[n] - alles[n] > 0.05, alles) };
+}
+/** Der Blick aus Richtung k (0 … 7) rund um den Wagen, hoch im Bogenmaß von oben. */
+const blick = (k, hoch) => {
+  const w = ((k + 0.37) * Math.PI) / 4;
+  return new V(Math.sin(w) * Math.cos(hoch), -Math.sin(hoch), Math.cos(w) * Math.cos(hoch));
+};
+/** Die Außenhaut mit den Rädern für bild(); glas: das Glas, das als zu zählt. */
+const netze = (glas) => [...[lack, teile, licht, glas, ...damageHooks.mirrors].map((m) => [m, false]), ...tesla.wheels.map((w) => [w.children[0], true])];
+{
   /** Aus 24 Richtungen: gesehene Punkte und die Löcher; wo höchstens rest Punkte offen sind, zählt es nicht. */
   const rundum = (n, raster, rest = 0) => {
     const summe = { punkte: 0, wo: [] };
@@ -359,6 +368,18 @@ function kanten() {
 
 // --- 5. Nichts steht davor ----------------------------------------------------------------------------------------------
 {
+  // Aus 24 Richtungen: Vor Blech, Glas und Rädern sieht man nichts vom Innenraum (beim Bau ragte die Rückbank in die
+  // hinteren Radkästen und lag als heller Fleck über dem Reifen)
+  const innen = [];
+  root.getObjectByName('Innenraum').traverse((m) => m.isMesh && m.visible && innen.push([m.geometry.index ? m : { geometry: m.geometry.clone().setIndex([...Array(m.geometry.attributes.position.count).keys()]), matrixWorld: m.matrixWorld }, false]));
+  const frei = (aussen, k, hoch) => {
+    const [a, b] = [bild(aussen, blick(k, hoch), 0.005), bild(innen, blick(k, hoch), 0.005)];
+    return a.suche((n) => b.vorn[n] < a.vorn[n] - 0.002, b.vorn);
+  };
+  const davor = [0.06, 0.45, 1.1].flatMap((hoch) => [0, 1, 2, 3, 4, 5, 6, 7].flatMap((k) => frei(netze(glas), k, hoch)));
+  ok(!davor.length, `Innenraum: An ${davor.length} Bildpunkten steht er vor Blech, Glas oder Rad, etwa bei ${orte(davor)}`);
+  ok(frei(netze(glas).filter(([m]) => m !== teile), 2, 0.06).length > 100, 'Innenraum: Die Gegenprobe ohne Radkästen fällt nicht auf');
+
   const haut = new Feld().dazu(lack).dazu(teile).dazu(licht).dazu(fenster);
   const [p, n, o] = [new V(), new V(), new V()];
   let geprueft = 0;

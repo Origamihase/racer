@@ -182,7 +182,8 @@ export function buildTeslaCabin({ R, wheel }) {
     add(place(pillow(0.42, 0.64, 0.12, 0.05, [0, 0, 0.01], 3), x, 0.86, uToZ(3.0), 0.2), C.seat, (p) => 0.8 + 0.2 * Math.min(1, Math.max(0, (p.y - 0.6) / 0.4)));
     add(place(pillow(0.27, 0.17, 0.1, 0.045, 0, 2), x, 1.24, uToZ(3.1), 0.1), C.seat);
   }
-  add(place(pillow(1.36, 0.16, 0.5, 0.04, 0, 3), 0, 0.5, uToZ(3.55)), C.seat);
+  // (die Rückbank passt zwischen die Radhäuser)
+  add(place(pillow(1.2, 0.16, 0.5, 0.04, 0, 3), 0, 0.5, uToZ(3.55)), C.seat);
   add(place(pillow(1.12, 0.55, 0.12, 0.05, 0, 3), 0, 0.79, uToZ(3.8), 0.22), C.seat);
   add(place(pillow(0.22, 0.2, 0.8, 0.04, 0, 1), 0, 0.55, uToZ(2.6)), C.low);
   add(place(pillow(0.2, 0.05, 0.36, 0.02, 0, 1), 0, 0.665, uToZ(2.78)), C.leather);

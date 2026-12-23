@@ -312,9 +312,13 @@ function hoehen(c) {
   const l = max(lerp(lh, lv, vorn), kante + 0.03);
   const e = lerp(lerp(heckOben(min(1.24, max(0.4, c.sh))), o - 0.045, stufe(1.2, 1.7, c.sh)), lerp(o, l, 0.5), vorn);
   const y = [o, lerp(o, e, 0.3), lerp(o, e, 0.65), e, lerp(e, l, 1 / 3), lerp(e, l, 2 / 3), l];
+  // Die breiteste Stelle der Flanke trennt im Lack den Himmel vom Boden: Auf ihr läuft immer eine Reihe, auch wo die
+  // Unterkante der Rückleuchte sie verlässt
+  const mitte = max(k - 0.205, kante + 0.06);
+  const ab = c.u > 2.6 ? stufe(0, 0.09, l - mitte) : 0;
   const unten = c.u > 4 ? lerp(ACHSE_Y, 0.452 - 0.03 * (min(0.8, c.x) / 0.8) ** 3, heck) : 0;
   for (let j = 1; j <= R_ACHSE - R_LAMPE; j++) {
-    const gleich = lerp(l, kante, j / (R_ACHSE - R_LAMPE));
+    const gleich = lerp(lerp(l, kante, j / (R_ACHSE - R_LAMPE)), j < 3 ? lerp(l, mitte, j / 3) : lerp(mitte, kante, (j - 3) / (R_ACHSE - R_LAMPE - 3)), ab);
     const fest = j <= HECK_REIHEN.length ? HECK_REIHEN[j - 1] : j === 8 ? unten : ACHSE_Y;
     y.push(heck > 0 ? lerp(gleich, fest, heck) : gleich);
   }

@@ -88,7 +88,10 @@ const deckel = spline([[3.7, 1.052], [3.95, 1.075], [4.15, 1.086], [4.35, 1.089]
 function halbeBreite(u, y, k) {
   const t = y - k;
   let w = breite(u) - (t > -0.26 ? max(0, einzugOben(min(t, 0.1))) : 0);
-  if (y < 0.78) w -= einzugUnten(max(0.11, y));
+  // hinten steigt die breiteste Stelle mit der Schulter an: Stünde dort ein Stück Blech genau senkrecht, zerfiele der Horizont
+  // im Lack in Flecken
+  const h = y - rundMax(0, k - 0.985, 0.03) * stufe(0.5, 0.78, y);
+  if (h < 0.78) w -= einzugUnten(max(0.11, h));
   // Radläufe: Das Blech wölbt sich zur Kante hin ein wenig nach außen
   for (const a of ACHSE) {
     const r = sqrt((u - a) * (u - a) + (y - ACHSE_Y) * (y - ACHSE_Y)) - LAUF_R;
@@ -117,13 +120,12 @@ export function karosserie(u, x, y) {
   const w = halbeBreite(u, y, k);
   let q = pow(x / w, u < 2.3 ? FUELLE_V : FUELLE_H);
   let seite;
-  if (u < 1.1) {
-    const e = 1 - (u - bug(y)) / eckeV(y);
-    if (e > 0) q += pow(e, FUELLE_V);
+  // (die Ecken setzen weich an, sonst knickt dort das Spiegelbild)
+  if (u < 1.25) {
+    q += pow(rundMax(0, 1 - (u - bug(y)) / eckeV(y), 0.2), FUELLE_V);
     seite = w * (pow(q, 1 / FUELLE_V) - 1);
-  } else if (u > 3.8) {
-    const e = 1 - (heck(y) - u) / eckeH(y);
-    if (e > 0) q += pow(e, FUELLE_H);
+  } else if (u > 3.75) {
+    q += pow(rundMax(0, 1 - (heck(y) - u) / eckeH(y), 0.2), FUELLE_H);
     seite = w * (pow(q, 1 / FUELLE_H) - 1);
   } else seite = x - w;
   return rundMax(seite, y - oben(u, x, k), max(0.02, kanteOben(u)));

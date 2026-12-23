@@ -85,7 +85,8 @@ function leuchten(R, T, H, G) {
 }
 
 // --- Öffnungen unten, Radhäuser, Unterboden ------------------------------------------------------------------------
-const INNEN = 0.42; // so weit reicht ein Radhaus zur Mitte
+/** So weit reicht das Radhaus an Spalte k zur Mitte: Vorn lenken die Räder, hinten sitzt die Rückbank dazwischen. */
+const tiefRad = (k) => (k < K_HINTEN ? 0.42 : 0.62);
 /** Punkte der unteren Kante des Diffusors in Spalte k. */
 const heckKante = (R, k) => {
   const p = R.bei(k, 0.2);
@@ -161,13 +162,13 @@ function oeffnungen(R, T) {
     const weg = [...wand(von).toReversed(), ...pkt.slice(von + 1, nach).map((sp) => sp[R_ACHSE]), ...wand(nach)];
     // nach innen etwas weiter als der Radlauf, unten am Unterboden nicht
     const weiter = (p, x, k) => P(a + (p.u - a) * lerp(1, k, min(1, (p.y - 0.155) / (ACHSE_Y - 0.155))), x, p.y > ACHSE_Y ? ACHSE_Y + (p.y - ACHSE_Y) * k : p.y);
-    const G = [weg, weg.map((p) => P(p.u, p.x - 0.016, p.y)), weg.map((p) => weiter(p, p.x - 0.022, 1.045)), weg.map((p) => weiter(p, INNEN, 1.045))];
+    const G = [weg, weg.map((p) => P(p.u, p.x - 0.016, p.y)), weg.map((p) => weiter(p, p.x - 0.022, 1.045)), weg.map((p) => weiter(p, tiefRad(von), 1.045))];
     T.flaeche(G, STOFF.hohl, 1, anKante);
     T.platte(G[3], N.set(1, 0, 0), STOFF.hohl);
   }
   // Unterboden
-  const boden = pkt.map((sp, k) => (k > K_BUG && k < K_TUER) || (k > K_HINTEN && k < K_HECK) ? P(sp[R_ACHSE].u, INNEN, 0.155) : k > DIFFUSOR ? heckKante(R, k) : sp[R_UNTEN]);
-  const sprung = (k, r) => [K_BUG, K_HINTEN].includes(k) ? [r, P(r.u, INNEN, r.y)] : [K_TUER, K_HECK].includes(k) ? [P(r.u, INNEN, r.y), r] : [r];
+  const boden = pkt.map((sp, k) => (k > K_BUG && k < K_TUER) || (k > K_HINTEN && k < K_HECK) ? P(sp[R_ACHSE].u, tiefRad(k), 0.155) : k > DIFFUSOR ? heckKante(R, k) : sp[R_UNTEN]);
+  const sprung = (k, r) => [K_BUG, K_HINTEN].includes(k) ? [r, P(r.u, tiefRad(k), r.y)] : [K_TUER, K_HECK].includes(k) ? [P(r.u, tiefRad(k), r.y), r] : [r];
   const aussen = boden.flatMap((r, k) => sprung(k, r));
   T.gitter([aussen, aussen.map((r) => P(r.u, 0, r.y))].map((z) => z.map((p) => T.ecke(p, N.set(0, -1, 0), STOFF.hohl))));
 }
