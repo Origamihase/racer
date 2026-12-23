@@ -577,7 +577,8 @@ passt:
 - **Am Wortlaut erkannt.** `fivejobs` suchte die gekaufte Sprachdurchsage als ersten Satz, der auf nichts antwortet, und
   hielt „Alter!“ für so eine Antwort. Mit der Verschiebung 307 sagte die gekaufte „Da sagt sogar das Sprachstudio: Alter!“
   und wurde übersehen. Woran ein Satz zu erkennen ist, steht im Spiel (`opts.ds`, `opts.scene`); `tools/lib/stimme.mjs`
-  gibt es weiter.
+  gibt es weiter. Und `spielspass` suchte James' Meldung am Wort „Wette“, das in „Wettschulden sind Ehrenschulden“ nicht
+  vorkommt (330). Jetzt zählen Name und Betrag, für jede gewonnene Wette.
 - **Auch einen Fehler findet ein Prüfstand manchmal nur mit Glück.** Nach einer Szene drängte sich eine Sprachdurchsage vor,
   bevor das Sprachstudio die fünf Jobs weiterlas. `fivejobs` sah es nur, wenn gerade eine gekauft war und weder eine
   Stimmungsansage noch ein Lob anstand: mit 0 bis 5 nie, mit 6 und 7 schon (23.12.2026). Nach einem echten Fund gehört
