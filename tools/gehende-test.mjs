@@ -1,43 +1,33 @@
-// Prüft die Gehenden im Ort (kit/walkers.js, layout.js planWalkers, people.js walkFrames): node tools/gehende-test.mjs
-// Michael 01.12.2026: „manche Passanten wirken während des Gehens eingefroren“ – Figuren in der Haltung 'walk' standen
-// still mitten im Schritt. Seitdem gilt für jeden Ort der Karte:
-// - keine Figur in Schritthaltung steht still im Plan (plan.items): wer geht, steht in plan.walkers, sonst steht er;
-// - jeder Weg liegt auf dem Gehweg seiner Seite, im Ort, ist mindestens 4 m lang und frei: kein Hindernis des Plans
-//   (Bank, Mülleimer, Stehende, Haltestelle) auf seiner Spur, kein anderer Gehender auf demselben Stück;
-// - alle Bilder eines Schritts haben dieselben Ecken (sonst ließen sie sich nicht überblenden);
-// - die Gehenden bewegen sich wirklich: über die Zeit an verschiedenen Orten, nie außerhalb ihres Wegs, mal stehend,
-//   mal gehend, in beiden Richtungen; der Fuß am Boden steht still (Tempo passt zum Schritt);
-// - die gebaute Gruppe verändert ihre Ecken mit der Zeit und hält ihre Hülle.
-import { pathToFileURL } from 'node:url';
-import { resolve } from 'node:path';
+// Prüft, wer im Ort wohin geht und wo jemand steht und sitzt (kit/layout.js planWalkers, kit/stadtleben.js lebenPlanen):
+// node tools/gehende-test.mjs
+//
+// 1. Die Gehenden des Plans. Michael 01.12.2026: „manche Passanten wirken während des Gehens eingefroren“ – Figuren in der
+//    Haltung 'walk' standen still mitten im Schritt. Seitdem gilt für jeden Ort der Karte:
+//    - keine Figur in Schritthaltung steht still im Plan (plan.items): wer geht, steht in plan.walkers, sonst steht er;
+//    - jeder Weg liegt auf dem Gehweg seiner Seite, im Ort, ist mindestens 4 m lang und frei: kein Hindernis des Plans
+//      (Bank, Mülleimer, Stehende, Haltestelle) auf seiner Spur, kein anderer Gehender auf demselben Stück.
+// 2. Alle, die dazukommen. Michael 23.12.2026: „Ja, die Welt im Spiel soll auch in den Städten lebendig werden“. In jedem Ort,
+//    als Durchfahrt und als Startort, tagsüber und nachts, mit und ohne Weihnachtsmarkt:
+//    - niemand ist auf der Fahrbahn, in einem Auto, Baum, Mast oder Stand, und niemand steht im anderen;
+//    - auf dem Gehweg kommen zwei aneinander vorbei, und keine zwei Runden kreuzen sich;
+//    - frei bleibt es vor jedem Brunnen (BrunnenTV), am Kaugummiautomaten und Ladepark, in der Parklücke und vor der ersten
+//      Hütte des Weihnachtsmarkts (dort steigt Mini Adam aus) und wo die Fans stehen;
+//    - wer sitzt, sitzt auf etwas; nachts sind viel weniger unterwegs und keine Kinder;
+//    - es sind viel mehr Leute als vorher, und derselbe Ort hat immer dieselben (kein Wurf aus der Zufallsfolge des Spiels).
+// Dass niemand in Stufen, Kübeln und Auslagen der Häuser steht oder geht, prüft tools/vorbau-test.mjs, wie sie sich bewegen,
+// tools/leben-test.mjs.
+import { installDom } from './lib/fakedom.mjs';
 
-const ctx = new Proxy({}, {
-  get(t, k) {
-    if (k === 'measureText') return (s) => ({ width: String(s).length * 10 });
-    if (k === 'createLinearGradient' || k === 'createRadialGradient') return () => ({ addColorStop() {} });
-    if (k === 'getImageData') return (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) });
-    if (k in t) return t[k];
-    return () => {};
-  },
-  set(t, k, v) {
-    t[k] = v;
-    return true;
-  },
-});
-globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ctx, style: {} }) };
+installDom();
 
 const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
-const { STREET, aabb } = await import('../src/world/kit/layout.js');
-const P = await import('../src/world/kit/people.js');
-const { buildWalkers } = await import('../src/world/kit/walkers.js');
-const { FLECK } = await import('../src/world/kit/citycore.js');
-const dataPath = process.argv[2] ? pathToFileURL(resolve(process.argv[2])).href : new URL('../src/map/data.js', import.meta.url).href;
-const { PLACES } = await import(dataPath).catch((e) => {
-  if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e;
-  console.log(`Kartendaten fehlen (${dataPath}): node tools/gehende-test.mjs <Pfad zu data.js>`);
-  process.exit(1);
-});
+const { STREET, aabb, fanSpot, sightBlockers } = await import('../src/world/kit/layout.js');
+const { lebenPlanen, WEG } = await import('../src/world/kit/stadtleben.js');
+const { places, townLen } = await import('../src/map/graph.js');
+const { townPlan } = await import('../src/world/xxl/towns.js');
+const { BUCHT_RAND } = await import('../src/world/xxl/marktbucht.js');
+const { amStueck } = await import('../src/util.js');
 
 let fails = 0;
 const ok = (cond, msg) => {
@@ -47,28 +37,12 @@ const ok = (cond, msg) => {
   }
 };
 const city = createCityKit(W);
+const ground = /^(pavement|plaza|lawn)/;
+const MITTE = (STREET.curbL + STREET.curbR) / 2;
 
-// --- 1. Bilder eines Schritts ---------------------------------------------------------------------------------------
-for (const kind of P.WALK_KINDS) {
-  const f = P.walkFrames(kind, 0x8a5a3c);
-  const n = (g) => ['tint', 'fixed', 'gloss', 'water', 'light', 'roof'].map((k) => (g[k] ? g[k].attributes.position.count : 0)).join('/');
-  const ref = n(f.stand);
-  ok(f.walk.length === P.WALK_FRAMES, `${kind}: ${f.walk.length} Bilder statt ${P.WALK_FRAMES}`);
-  for (const [i, g] of f.walk.entries()) ok(n(g) === ref, `${kind}: Bild ${i} hat andere Ecken (${n(g)}) als der Stand (${ref})`);
-  // die Füße stehen auf dem Boden: tiefste Ecke um 0 (Sohle), in jedem Bild
-  for (const [i, g] of f.walk.entries()) {
-    const p = g.fixed.attributes.position.array;
-    let lo = Infinity;
-    for (let k = 1; k < p.length; k += 3) lo = Math.min(lo, p[k]);
-    ok(lo > -0.03 && lo < 0.03, `${kind}: Bild ${i} steht nicht auf dem Boden (tiefster Punkt ${lo.toFixed(3)} m)`);
-  }
-}
-
-// --- 2. Pläne aller Orte --------------------------------------------------------------------------------------------
-const places = PLACES.map((r) => ({ key: r[0], name: r[1], lat: r[2], lon: r[3], cc: r[4], n: r[5], pop: r[6] }));
+// --- 1. Die Gehenden des Plans ---------------------------------------------------------------------------------------
 let walkers = 0;
 let towns = 0;
-const ground = /^(pavement|plaza|lawn)/;
 for (const place of places) {
   for (const size of [undefined, 'dorf', 'gross']) {
     const plan = city.planTown(place, size ? { size } : {});
@@ -79,7 +53,7 @@ for (const place of places) {
     const solid = plan.items.filter((it) => !ground.test(it.name) && it.fp && it.fp.h > 0.1).map((it) => ({ it, b: aabb(it.fp.thin ?? it.fp) }));
     for (const w of plan.walkers) {
       walkers++;
-      const side = w.x > (STREET.curbL + STREET.curbR) / 2 ? 1 : -1;
+      const side = w.x > MITTE ? 1 : -1;
       const d = side > 0 ? w.x - STREET.curbR : STREET.curbL - w.x;
       ok(d > STREET.strip + 0.3 && d < STREET.pave - 0.3, `${where}: ${w.kind} geht nicht auf dem Gehweg (${d.toFixed(2)} m vom Bordstein)`);
       ok(w.a >= 8 && w.b <= plan.len - 8, `${where}: Weg ${w.a.toFixed(1)}…${w.b.toFixed(1)} reicht aus dem Ort (${plan.len} m)`);
@@ -101,112 +75,155 @@ for (const place of places) {
 }
 ok(walkers > towns, `nur ${walkers} Gehende in ${towns} Orten`);
 
-// --- 3. Bewegung über die Zeit ------------------------------------------------------------------------------------
-const plan = city.planTown(places.find((p) => p.name === 'Hanau') ?? places[0], { size: 'gross' });
-// Seit Paket B3 („Stylized 3D“) gehen weiche Bodenflecken mit; ihr Netz entsteht in ohneWurf (util.js). Der Bau der
-// Gehenden zieht darum so viele Zahlen aus Math.random wie vor B3 (WUERFE, gezählt mit main e86713e an derselben
-// Stelle dieses Prüfstands), sonst führe der Verkehr einer Fahrt mit festem Keim anders (PRUEFEN.md, „Zufall“).
-// Seit Paket B9b (breitere Einmündungen der Querstraßen mit Stummel) gehen in Hanau andere Gehende: 1208 Würfe, mit
-// main 8a1dc5a für genau diese Gehenden ebenso gezählt (vorher 1076 für die alten).
-const WUERFE = 1208;
-// (die Textur der Flecken legt im Spiel der Tesla beim Laden an, lange vor dem ersten Ort: hier vor dem Zählen)
-const { contactShadowTexture } = await import('../src/textures.js');
-contactShadowTexture();
-const random = Math.random;
-let drawn = 0;
-Math.random = () => (drawn++, random());
-// einmal vor dem Zählen gewürfelt: Die Rüttel-Probe (tools/lib/ruettel.mjs) lässt jeden neu zugewiesenen Würfel beim
-// ersten Wurf K Zahlen wegwerfen, die zählten sonst mit (der Würfel hier hat keine Saat, kein Wert hängt an ihm)
-Math.random();
-drawn = 0;
-const g = buildWalkers(city.core, plan.walkers);
-Math.random = random;
-console.log(`Gehende von Hanau: der Bau zieht ${drawn} Zahlen aus Math.random`);
-ok(drawn === WUERFE, `der Bau der Gehenden zieht ${drawn} Zahlen aus Math.random statt ${WUERFE} wie vor Paket B3`);
-ok(g && g.userData.walkers.length === plan.walkers.length, 'Gruppe der Gehenden fehlt');
-if (g) {
-  const ws = g.userData.walkers;
-  const pos = g.children[0].geometry.attributes.position;
-  const before = pos.array.slice();
-  // (Bodenflecken, Paket B3: ihr Netz schon vor dem Gehen, um zu sehen, ob ihre Lage neu hochgeladen wird)
-  const fl = g.children.find((c) => c.name === 'Bodenflecken');
-  const flStand = fl ? fl.geometry.attributes.position.version : 0;
-  g.userData.update(7.3);
-  let moved = 0;
-  for (let i = 0; i < before.length; i++) if (Math.abs(before[i] - pos.array[i]) > 1e-4) moved++;
-  ok(moved > before.length / 4, `nach 7,3 s bewegt sich kaum eine Ecke (${moved} von ${before.length})`);
-  ok(pos.updateRanges.length === 1, 'Lage der Ecken wird nicht neu hochgeladen');
-  // Bodenflecken (Paket B3): einer unter jedem Gehenden, einer unter seinem Hund, in einem Netz; sie gehen mit
-  ok(fl && fl.geometry.index.count === 6 * ws.reduce((n, w) => n + w.fn, 0) && ws.every((w) => w.fn === (w.F.dog ? 2 : 1)) && fl.renderOrder === -1
-    && fl.geometry.attributes.normal?.count === fl.geometry.attributes.position.count && fl.material === city.core.fleck,
-  'Bodenflecken der Gehenden fehlen, zählen falsch oder haben keine Normalen (eigenes Shader-Programm)');
-  if (fl) {
-    const fp = fl.geometry.attributes.position.array;
-    // Mitte des Flecks j (Ecken j * 4 … j * 4 + 3)
-    const mitte = (j) => [0, 2].map((a) => [0, 1, 2, 3].reduce((m, e) => m + fp[(j * 4 + e) * 3 + a] / 4, 0));
-    let off = 0;
-    let hunde = 0;
-    let hundWeg = 0;
-    ws.forEach((w, k) => {
-      const s = g.userData.stateAt(k, 7.3);
-      const [cx, cz] = mitte(w.fo);
-      if (Math.abs(cx - w.x) > 1e-4 || Math.abs(cz + s.u) > 1e-4 || Math.abs(fp[w.fo * 12 + 1] - (w.y + FLECK.y)) > 1e-5) off++;
-      if (!w.F.dog) return;
-      // der Fleck des Hundes liegt unter dem Hund: dessen Platz neben der Figur (Figur-Koordinaten), mit ihr gedreht
-      hunde++;
-      const [hx, , hz] = w.F.dog;
-      const c = Math.cos(s.ry);
-      const sn = Math.sin(s.ry);
-      const [dx, dz] = mitte(w.fo + 1);
-      if (Math.abs(dx - (w.x + hx * c + hz * sn)) > 1e-4 || Math.abs(dz - (-s.u - hx * sn + hz * c)) > 1e-4) hundWeg++;
-    });
-    ok(off === 0, `${off} von ${ws.length} Bodenflecken nach 7,3 s nicht unter ihrem Gehenden`);
-    ok(hunde > 0 && hundWeg === 0, `${hundWeg} von ${hunde} Flecken der Hunde nach 7,3 s nicht unter ihrem Hund`);
-    ok(fl.geometry.attributes.position.updateRanges.length === 1 && fl.geometry.attributes.position.version > flStand, 'Lage der Bodenflecken wird nicht neu hochgeladen');
+// --- 2. Wer dazukommt ------------------------------------------------------------------------------------------------
+const abschnitt = (p, start) => {
+  const len = townLen(p.pop);
+  return start ? { kind: 'stadt', place: p.i, s0: -300, s1: -300 + Math.max(len, 500), start: true, spotS: 0 } : { kind: 'stadt', place: p.i, s0: 1000, s1: 1000 + len, spotS: 1000 + Math.round(len * 0.6) };
+};
+// was über den Köpfen hängt oder nur auf dem Boden liegt
+const LUFT = /^(lampBanner|xmasBogen|pigeon|guitarCase|fahrbahn)/;
+/** Was in diesem Ort steht, als Hüllen [x0, x1, u0, u1, Name]: von Bäumen der Stamm, von Laternen der Mast. */
+const steht = (plan) => plan.items.filter((it) => !it.external && !ground.test(it.name) && it.fp && it.fp.h > 0.3 && !LUFT.test(it.name)).map((it) => {
+  const [x0, x1, z0, z1] = aabb(it.fp.thin ?? it.fp);
+  return [x0, x1, -z1, -z0, it.name];
+});
+/** Abstand der Stelle (x, u) zum nächsten davon: [Meter, Name], 0: darin. */
+function naechstes(fest, x, u) {
+  let best = [9, ''];
+  for (const [x0, x1, u0, u1, name] of fest) {
+    if (u0 > u + best[0] || u1 < u - best[0]) continue;
+    const d = Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(u0 - u, 0, u - u1));
+    if (d < best[0]) best = [d, name];
   }
-  const box = g.children[0].geometry.boundingBox;
-  for (let i = 0; i < pos.array.length; i += 3) {
-    if (pos.array[i] < box.min.x - 0.01 || pos.array[i] > box.max.x + 0.01 || pos.array[i + 2] < box.min.z - 0.01 || pos.array[i + 2] > box.max.z + 0.01) {
-      ok(false, `Ecke ${i / 3} außerhalb der Hülle der Gehenden`);
-      break;
+  return best;
+}
+const summe = { orte: 0, vorher: 0, tag: 0, nacht: 0 };
+const eng = { steht: 9, geht: 9, paar: 9, spur: 9 };
+const los = { dorf: [], klein: [], stadt: [], gross: [] };
+let gezogen = 0;
+/** Plant das Leben eines Orts wie city.js aufbau, zählt die Würfe aus Math.random. */
+function plane(plan, uhr) {
+  const spot = plan.fountains[0] && plan.squares[0] ? fanSpot(plan, city.fanExt()) : null;
+  const fans = city.fanExt();
+  const platz = spot ? [[spot.x + fans[0] - 0.3, spot.x + fans[1] + 0.3, spot.z + fans[2] - 0.3, spot.z + fans[3] + 0.3]] : [];
+  const wurf = Math.random;
+  Math.random = () => (gezogen++, wurf());
+  const leben = amStueck(lebenPlanen(plan, city.info, { uhr, platz }));
+  Math.random = wurf;
+  return { ...leben, platz };
+}
+function pruefe(wo, plan, { leute, platz }, nachts) {
+  const fest = steht(plan);
+  const kante = plan.gehweg?.kante ?? (() => STREET.curbL);
+  /** Meter hinter dem Bordstein (rechts wie links), negativ: auf der Fahrbahn. */
+  const hinter = (x, u) => (x > MITTE ? x - STREET.curbR : kante(u) - x);
+  const M = plan.markt;
+  const sperren = [...(plan.gehweg?.sperren ?? [])];
+  const frei = [...platz.map(([x0, x1, z0, z1]) => [x0, x1, -z1, -z0, 'bei den Fans'])];
+  if (M?.bucht) frei.push([STREET.curbR, BUCHT_RAND, M.bucht.u0, M.bucht.u1, 'in der Parklücke']);
+  const kauf = M?.huetten[0];
+  if (kauf && kauf.ry === 0) frei.push([kauf.x - 1.5, kauf.x + 1.5, -kauf.z - 4.5, -kauf.z - 1.2, 'vor der ersten Hütte']);
+  const belegt = (x, u) => frei.find((q) => x > q[0] && x < q[1] && u > q[2] && u < q[3])?.[4];
+  const stehende = leute.filter((w) => !w.bahn && !w.weg);
+  for (const w of stehende) {
+    const was = `${wo}: ${w.art} (${w.tut}) bei x ${w.x.toFixed(1)}, u ${w.u.toFixed(1)}`;
+    ok(hinter(w.x, w.u) > 0.3, `${was} steht auf der Fahrbahn oder am Bordstein (${hinter(w.x, w.u).toFixed(2)} m)`);
+    ok(!belegt(w.x, w.u), `${was} steht ${belegt(w.x, w.u)}`);
+    ok(!sperren.some((q) => q.side === (w.x > MITTE ? 1 : -1) && w.u > q.u0 && w.u < q.u1 && hinter(w.x, w.u) < STREET.pave), `${was} steht, wo der Gehweg frei bleiben soll`);
+    ok(plan.fountains.every((f) => f.island || !sightBlockers({ items: [{ fp: { cx: w.x, cz: -w.u, hw: 0.25, hd: 0.25, ang: 0, h: 1.8 } }] }, f).length), `${was} verdeckt einen Brunnen`);
+    if (w.tut === 'sitzt') {
+      const [d, name] = naechstes(fest.filter((b) => /^(bench|cafeSet|tramStop)/.test(b[4])), w.x, w.u);
+      ok(d < 0.2, `${was} sitzt in der Luft (${name || 'keine Bank'} ${d.toFixed(2)} m daneben)`);
+      continue;
+    }
+    // (wer verkauft, steht in seinem Stand, wer wartet, in der Haltestelle)
+    if (w.art === 'markt') continue;
+    const [d, name] = naechstes(fest.filter((b) => b[4] !== 'tramStop'), w.x, w.u);
+    eng.steht = Math.min(eng.steht, d);
+    ok(d > 0.24, `${was}: nur ${d.toFixed(2)} m bis ${name}`);
+  }
+  for (const [i, a] of stehende.entries()) {
+    for (const b of stehende.slice(i + 1)) {
+      const d = Math.hypot(a.x - b.x, a.u - b.u);
+      if (d < eng.paar) eng.paar = d;
+      ok(d > 0.5, `${wo}: ${a.art} und ${b.art} stehen ineinander (${d.toFixed(2)} m, u ${a.u.toFixed(1)})`);
     }
   }
-  for (const [k, w] of ws.entries()) {
-    let walk = 0;
-    let stand = 0;
-    let fwd = 0;
-    let back = 0;
-    let lo = Infinity;
-    let hi = -Infinity;
-    for (let t = 0; t < w.T * 1.5; t += 0.05) {
-      const s = g.userData.stateAt(k, t);
-      ok(s.u >= w.a - 1e-6 && s.u <= w.b + 1e-6, `Gehender ${k} (${w.kind}) verlässt seinen Weg: u ${s.u.toFixed(2)}`);
-      lo = Math.min(lo, s.u);
-      hi = Math.max(hi, s.u);
-      if (s.st === 0) walk++;
-      if (s.st === 1) stand++;
-      if (s.st === 0 && Math.abs(s.ry - Math.PI) < 1e-6) fwd++;
-      if (s.st === 0 && Math.abs(s.ry) < 1e-6) back++;
-      // Fuß am Boden: In der ersten Hälfte des Doppelschritts gleitet der rechte Fuß um stride/2 zurück, während die
-      // Figur ebenso weit vorangeht – gemessen an zwei nahen Zeitpunkten mitten im Gehen
-      if (s.st === 0 && s.g > 0.05 && s.g < 0.4) {
-        const s2 = g.userData.stateAt(k, t + 0.02);
-        if (s2.st === 0 && s2.g > s.g && s2.ry === s.ry) {
-          const body = Math.abs(s2.u - s.u);
-          const foot = ((s2.g - s.g) * w.stride);
-          ok(Math.abs(body - foot) < 1e-3, `Gehender ${k} (${w.kind}): Fuß rutscht (Körper ${body.toFixed(4)} m, Fuß ${foot.toFixed(4)} m)`);
-        }
+  // die Runden: Punkte [x, u] der Spuren
+  const bahnen = [...new Set(leute.filter((w) => w.bahn).map((w) => w.bahn))];
+  for (const b of bahnen) {
+    const drauf = leute.filter((w) => w.bahn === b);
+    const hund = drauf.some((w) => w.art === 'gassi');
+    const name = `${wo}: Runde bei u ${b.P[1].toFixed(0)}`;
+    for (let i = 0; i < b.n; i++) {
+      const [x, u] = [b.P[i * 2], b.P[i * 2 + 1]];
+      const h = hinter(x, u);
+      // (auf dem Gehweg erst hinter dem Streifen mit Bäumen und Autos)
+      ok(h > (b.side ? WEG.rand - 0.01 : 3), `${name}: geht ${h.toFixed(2)} m hinter dem Bordstein (u ${u.toFixed(1)})`);
+      const q = belegt(x, u);
+      ok(!q, `${name}: führt ${q} vorbei`);
+      const [d, was] = naechstes(fest, x, u);
+      eng.geht = Math.min(eng.geht, d);
+      ok(d > 0.2, `${name}: ${d.toFixed(2)} m an ${was} vorbei (u ${u.toFixed(1)})`);
+      if (b.side) {
+        ok(!sperren.some((s) => s.side === b.side && u > s.u0 && u < s.u1), `${name}: geht bei u ${u.toFixed(1)}, wo der Gehweg frei bleiben soll`);
+        ok(!plan.fountains.some((f) => !f.island && Math.sign(f.x - MITTE) === b.side && Math.abs(u - f.u) < f.r + 5.5), `${name}: geht bei u ${u.toFixed(1)} durch das Bild von BrunnenTV`);
       }
     }
-    ok(walk > 0 && stand > 0, `Gehender ${k} (${w.kind}) geht nie oder steht nie (${walk}/${stand})`);
-    ok(fwd > 0 && back > 0, `Gehender ${k} (${w.kind}) geht nur in eine Richtung`);
-    ok(hi - lo > (w.b - w.a) * 0.95, `Gehender ${k} (${w.kind}) geht seinen Weg nicht ab (${lo.toFixed(1)}…${hi.toFixed(1)} von ${w.a.toFixed(1)}…${w.b.toFixed(1)})`);
-    // (seit B11 mit dem Grundkörper 1 : 4,5 und längeren Schritten: Erwachsene gehen bis gut 1,3 m/s wie in echt)
-    ok(w.v > 0.45 && w.v < 1.35, `Gehender ${k} (${w.kind}): Tempo ${w.v.toFixed(2)} m/s`);
+    ok(b.L > 8 && b.v > 0.5 && b.v < 2.5, `${name}: ${b.L.toFixed(1)} m lang, ${b.v.toFixed(2)} m/s`);
+    ok(drauf.length > 0 && drauf.filter((w) => w.art === 'gassi').length <= 1, `${name}: ${drauf.length} Leute, Hund ${hund}`);
+    // wer hintereinander geht, tritt sich nicht auf die Füße: die Gruppen halten Abstand
+    const plaetze = [...new Set(drauf.filter((w) => !w.eile).map((w) => w.s0))].sort((a, q) => a - q);
+    for (const [k, s] of plaetze.entries()) {
+      const vor = k + 1 < plaetze.length ? plaetze[k + 1] : plaetze[0] + b.L;
+      ok(plaetze.length < 2 || vor - s > 1.3, `${name}: zwei Gruppen nur ${(vor - s).toFixed(2)} m hintereinander`);
+    }
+  }
+  // Hin und zurück auf dem Gehweg: Die Spuren liegen so weit auseinander, dass zwei aneinander vorbeikommen
+  for (const b of bahnen.filter((q) => q.side)) {
+    const m = Math.floor(b.n / 2);
+    for (let i = 4; i < m - 4; i += 3) {
+      const [x, u] = [b.P[i * 2], b.P[i * 2 + 1]];
+      let d = 9;
+      for (let j = m; j < b.n; j++) if (Math.abs(b.P[j * 2 + 1] - u) < 0.6) d = Math.min(d, Math.hypot(b.P[j * 2] - x, b.P[j * 2 + 1] - u));
+      if (d < 9 && u > b.u0 + 2 && u < b.u1 - 2) {
+        eng.spur = Math.min(eng.spur, d);
+        ok(d > 0.5, `${wo}: bei u ${u.toFixed(1)} liegen die Spuren nur ${d.toFixed(2)} m auseinander`);
+      }
+    }
+  }
+  if (nachts) ok(!leute.some((w) => /kind/.test(w.art)), `${wo}: ein Kind ist nachts unterwegs`);
+}
+for (const [i, place] of places.entries()) {
+  for (const start of i % 3 ? [false] : [false, true]) {
+    const sec = abschnitt(place, start);
+    for (const zeit of ['', 'winter']) {
+      const plan = townPlan(city, sec, zeit);
+      if (zeit && !plan.markt) continue;
+      const wo = `${place.name}${start ? ' (Startort)' : ''}${zeit ? ' (Weihnachtsmarkt)' : ''}`;
+      const tag = plane(plan, 840);
+      const nacht = plane(plan, 120);
+      pruefe(wo, plan, tag, false);
+      pruefe(wo + ' nachts', plan, nacht, true);
+      if (i % 9 === 0) ok(JSON.stringify(plane(plan, 840)) === JSON.stringify(tag), `${wo}: beim zweiten Mal sind andere Leute da`);
+      if (start || zeit) continue;
+      const vorher = plan.walkers.length + plan.items.filter((it) => city.info(it.name).kind === 'person').length;
+      const dazu = tag.leute.length;
+      summe.orte++;
+      summe.vorher += vorher;
+      summe.tag += dazu;
+      summe.nacht += nacht.leute.length;
+      if (plan.gehweg) los[plan.size].push(dazu / (plan.len / 100));
+      ok(!plan.gehweg || nacht.leute.length < 0.55 * dazu, `${wo}: nachts sind ${nacht.leute.length} Leute dazu unterwegs, tagsüber ${dazu}`);
+    }
   }
 }
+ok(gezogen === 0, `das Stadtleben zieht ${gezogen} Zahlen aus Math.random`);
+const schnitt = (l) => l.reduce((a, b) => a + b, 0) / Math.max(1, l.length);
+ok(summe.tag > 2.2 * summe.vorher, `nur ${summe.tag} Leute zu den ${summe.vorher} des Plans dazu`);
+for (const [size, soll] of [['dorf', 8], ['klein', 14], ['stadt', 20], ['gross', 22]]) ok(schnitt(los[size]) > soll, `${size}: nur ${schnitt(los[size]).toFixed(1)} Leute mehr je 100 m`);
 
-console.log(`${towns} Ortspläne, ${walkers} Gehende`);
+console.log(`${towns} Ortspläne, ${walkers} Gehende. Dazu in ${summe.orte} Orten tagsüber ${summe.tag}, nachts ${summe.nacht} Leute (vorher ${summe.vorher}); je 100 m ${Object.entries(los).map(([k, l]) => `${k} ${schnitt(l).toFixed(0)}`).join(', ')}. Am engsten: Stehende ${eng.steht.toFixed(2)} m an etwas, ${eng.paar.toFixed(2)} m beieinander, Gehende ${eng.geht.toFixed(2)} m an etwas vorbei, ${eng.spur.toFixed(2)} m aneinander`);
 if (fails) {
   console.log(`${fails} Fehler`);
   process.exit(1);

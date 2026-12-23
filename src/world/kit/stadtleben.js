@@ -7,11 +7,11 @@
 // Weihnachtsmarkt stehen mehr Gäste vor den Hütten, und Familien schlendern um den Baum.
 //
 // Regeln: Niemand betritt die Fahrbahn. Auf dem Gehweg vor einem Brunnen am Straßenrand geht keiner (dort steht die Kamera von
-// BrunnenTV), am Kaugummiautomaten, am Ladepark und vor der ersten Hütte des Weihnachtsmarkts auch nicht (dort steigt Mini
-// Adam aus). Niemand steht einem Brunnen im Weg (layout.js sightBlockers) oder in dem, was der Plan aufgestellt hat.
-// Alles hängt nur am Ort: derselbe Plan, dieselben Leute (tools/stadtleben-test.mjs).
+// BrunnenTV), am Kaugummiautomaten, am Ladepark, in der freien Parklücke am Weihnachtsmarkt und vor dessen erster Hütte auch
+// nicht (dort steigt Mini Adam aus). Niemand steht einem Brunnen im Weg (layout.js sightBlockers) oder in dem, was der Plan aufgestellt hat.
+// Alles hängt nur am Ort: derselbe Plan, dieselben Leute (tools/gehende-test.mjs).
 import { rng } from './citycore.js';
-import { STREET, aabb, hashKey, sightBlockers, vorTiefe } from './layout.js';
+import { STREET, aabb, hashKey, sightBlockers, vorTiefe, vorbauHaus } from './layout.js';
 import { shuffle } from '../../util.js';
 
 const TAU = Math.PI * 2;
@@ -37,7 +37,8 @@ export function tageszeit(uhr) {
 export const WEG = {
   takt: 0.5, // Raster längs
   halb: 0.28, // halbe Breite eines Menschen, der geht
-  vorbei: 0.56, // so nah kommen sich die Mitten zweier Leute, die aneinander vorbeigehen
+  vorbei: 0.6, // so nah kommen sich die Mitten zweier Leute, die aneinander vorbeigehen
+  davor: 0.55, // so weit vor einem Hindernis (längs) ist man ihm schon ausgewichen
   rand: 2.46, // näher am Bordstein geht keiner
   spur: [2.78, 3.95], // hier gehen sie, wo Platz ist: straßenseitig, hausseitig
   steil: 0.34, // höchstens so weit zur Seite je Raster
@@ -56,7 +57,8 @@ export function hindernisse(plan, infoOf) {
     if (it.external || !it.fp || it.fp.h <= 0.2 || BODEN.test(it.name) || OHNE.test(it.name)) continue;
     const info = it.tiefe ? NUR_FERN : infoOf(it.name);
     const fp = it.fp.thin ?? it.fp;
-    if (info.kind === 'tree') out.push([fp.cx - 0.17, fp.cx + 0.17, fp.cz - 0.17, fp.cz + 0.17]);
+    const stamm = it.fp.thin ? Math.max(0.17, fp.hw, fp.hd) : 0.17;
+    if (info.kind === 'tree') out.push([fp.cx - stamm, fp.cx + stamm, fp.cz - stamm, fp.cz + stamm]);
     else if (/^msWegweiser/.test(it.name)) out.push([fp.cx - 0.2, fp.cx + 0.2, fp.cz - 0.2, fp.cz + 0.2]);
     else if (info.sit) out.push(aabb({ ...fp, cx: it.x + Math.sin(it.ry) * 0.15, cz: it.z + Math.cos(it.ry) * 0.15, hd: 0.48 }));
     else out.push(aabb(fp));
@@ -70,10 +72,11 @@ const kante = (plan, side) => (side > 0 ? () => STREET.curbR : (plan.gehweg?.kan
 
 /**
  * Der freie Weg auf der Seite side (1 rechts, −1 links): je Raster WEG.takt die Lage beider Spuren (c straßenseitig, h
- * hausseitig, in d), wie breit dort zwei nebeneinander gehen können (bc, bh: 0 hintereinander … 1) und ob man durchkommt (ok).
+ * hausseitig, in d), wie breit dort zwei nebeneinander gehen können (bc, bh: 0 hintereinander … 1), ob man durchkommt (ok) und
+ * von wo bis wo (in d) nichts steht, wenn beide Spuren nebeneinander frei liegen (von, bis: Dort kann man umkehren).
  */
 export function gehweg(plan, infoOf, side, fest = hindernisse(plan, infoOf)) {
-  const { takt, halb, vorbei, rand, spur, steil } = WEG;
+  const { takt, halb, vorbei, davor, rand, spur, steil } = WEG;
   const N = Math.floor(plan.len / takt) + 1;
   const kerb = kante(plan, side);
   const insel = plan.squares.find((q) => q.kind === 'island');
@@ -81,16 +84,17 @@ export function gehweg(plan, infoOf, side, fest = hindernisse(plan, infoOf)) {
   const tief = (u) => (side < 0 && insel && u > insel.u0 && u < insel.u1 ? kerb(u) - STREET.curbL + insel.d1 : STREET.pave);
   const spalte = new Array(N);
   const zu = new Uint8Array(N);
-  const dazu = (u0, u1, d0, d1) => {
-    for (let i = Math.max(0, Math.ceil(u0 / takt)); i <= Math.min(N - 1, Math.floor(u1 / takt)); i++) (spalte[i] ??= []).push(d0, d1);
-  };
   const sperre = (u0, u1) => {
     for (let i = Math.max(0, Math.ceil(u0 / takt)); i <= Math.min(N - 1, Math.floor(u1 / takt)); i++) zu[i] = 1;
   };
   for (const [x0, x1, z0, z1] of fest) {
-    const k = kerb(-(z0 + z1) / 2);
-    const [d0, d1] = side > 0 ? [x0 - k, x1 - k] : [k - x1, k - x0];
-    if (d1 > 1.2 && d0 < 9) dazu(-z1 - 0.35, -z0 + 0.35, d0, d1);
+    if (side > 0 ? x1 < STREET.curbR : x0 > STREET.curbL) continue;
+    for (let i = Math.max(0, Math.ceil((-z1 - davor) / takt)); i <= Math.min(N - 1, Math.floor((-z0 + davor) / takt)); i++) {
+      // (an der Insel läuft der Bordstein im Bogen)
+      const k = kerb(i * takt);
+      const [d0, d1] = side > 0 ? [x0 - k, x1 - k] : [k - x1, k - x0];
+      if (d1 > 1.2 && d0 < 9) (spalte[i] ??= []).push(d0, d1);
+    }
   }
   // Stufen, Auslagen, Kübel und Erker der Häuser an der Flucht (citycore.js Bau.vorbau), bis in Kopfhöhe
   for (const it of plan.items) {
@@ -99,10 +103,10 @@ export function gehweg(plan, infoOf, side, fest = hindernisse(plan, infoOf)) {
     if (!vor || Math.sign(it.x - STREET.lane + 2) !== side) continue;
     const vorn = side > 0 ? it.x - STREET.curbR : 0;
     const s = Math.sin(it.ry);
-    for (let i = Math.max(0, Math.ceil((-it.z - w / 2) / takt)); i <= Math.min(N - 1, Math.floor((-it.z + w / 2) / takt)); i++) {
+    for (let i = Math.max(0, Math.ceil((-it.z - w / 2 - davor) / takt)); i <= Math.min(N - 1, Math.floor((-it.z + w / 2 + davor) / takt)); i++) {
       const u = i * takt;
       const x = (u + it.z) * s;
-      const t = vorTiefe(vor, x - 0.3, x + 0.3, 1.75);
+      const t = vorTiefe(vor, x - davor, x + davor, 1.75);
       const d = side > 0 ? vorn : kerb(u) - it.x;
       if (t > 0.02 && d < 12) (spalte[i] ??= []).push(d - t, 20);
     }
@@ -164,7 +168,10 @@ export function gehweg(plan, infoOf, side, fest = hindernisse(plan, infoOf)) {
     }
   };
   band(c, (i) => G[0][i], (i) => Math.min(G[1][i], G[3][i] - vorbei), spur[0]);
-  band(h, (i) => Math.max(G[2][i], c[i] + vorbei), (i) => G[3][i], spur[1]);
+  // (wo der Weg schräg läuft, liegen die Spuren quer zu ihm enger beieinander)
+  const ort = (i) => kerb(i * takt) + side * c[i];
+  const quer = c.map((_, i) => (ok[i - 1] && ok[i + 1] ? vorbei * Math.hypot(1, (ort(i + 1) - ort(i - 1)) / (2 * takt)) : vorbei));
+  band(h, (i) => Math.max(G[2][i], c[i] + quer[i]), (i) => G[3][i], spur[1]);
   for (let i = 1; i < N; i++) if (ok[i] && ok[i - 1] && (Math.abs(c[i] - c[i - 1]) > steil || Math.abs(h[i] - h[i - 1]) > steil)) ok[i] = 0;
   const eins = (x) => Math.min(1, Math.max(0, x));
   for (let i = 0; i < N; i++) {
@@ -182,7 +189,9 @@ export function gehweg(plan, infoOf, side, fest = hindernisse(plan, infoOf)) {
       b[i] = s / 7;
     }
   }
-  return { N, c, h, bc, bh, ok, kerb };
+  const [von, bis] = [G[0].slice(), G[1].slice()];
+  for (let i = 0; i < N; i++) if (!ok[i] || G[0][i] !== G[2][i]) [von[i], bis[i]] = [9, 0];
+  return { N, c, h, bc, bh, ok, von, bis, kerb };
 }
 
 // --- Bahnen -------------------------------------------------------------------------------------------------------------
@@ -241,14 +250,25 @@ function stuecke(a, b, r, halt) {
 export function gehwegBahnen(G, side, r, halt = []) {
   const { takt, kurz } = WEG;
   const out = [];
+  /** Ist beim Raster j Platz, um in Richtung dir umzukehren? (Der Halbkreis reicht um den halben Abstand der Spuren hinaus) */
+  const wendet = (j, dir) => {
+    const [m, R] = [(G.h[j] + G.c[j]) / 2, (G.h[j] - G.c[j]) / 2];
+    for (let q = 0; q <= Math.ceil(R / takt); q++) {
+      const w = Math.sqrt(Math.max(0, R * R - (Math.max(0, q - 0.6) * takt) ** 2)) - 0.02;
+      if (!(m - w >= G.von[j + dir * q] && m + w <= G.bis[j + dir * q])) return false;
+    }
+    return true;
+  };
   for (let i = 0; i < G.N; i++) {
     if (!G.ok[i]) continue;
     let e = i;
     while (e + 1 < G.N && G.ok[e + 1]) e++;
     const schnitt = stuecke(i * takt, e * takt, r, halt);
     for (let k = 0; k + 1 < schnitt.length; k++) {
-      const ia = Math.ceil((schnitt[k] + 0.9) / takt);
-      const ib = Math.floor((schnitt[k + 1] - 0.9) / takt);
+      let ia = Math.ceil((schnitt[k] + 0.9) / takt);
+      let ib = Math.floor((schnitt[k + 1] - 0.9) / takt);
+      while (ia < ib && !wendet(ia, -1)) ia++;
+      while (ib > ia && !wendet(ib, 1)) ib--;
       if ((ib - ia) * takt < kurz) continue;
       const ort = (j, haus) => {
         const u = j * takt;
@@ -320,6 +340,8 @@ export function* lebenPlanen(plan, infoOf, { uhr = 840, platz = [] } = {}) {
   };
   const fest = [...hindernisse(plan, infoOf), ...platz];
   const markt = plan.markt ?? null;
+  // die freie Parklücke am Weihnachtsmarkt gehört Mini Adam
+  if (markt?.bucht) fest.push([STREET.curbR, STREET.curbR + STREET.strip, -markt.bucht.u1, -markt.bucht.u0]);
   // Kleidung für den Weihnachtsmarkt (Mütze, Schal), wo es kalt genug ist
   const winter = !!markt && plan.items.some((it) => /^adventwirt/.test(it.name)) && !markt.huetten.some((q) => /Warm$/.test(q.name));
   yield;
@@ -381,9 +403,13 @@ export function* lebenPlanen(plan, infoOf, { uhr = 840, platz = [] } = {}) {
 
   // --- 2. Auf dem Brunnenplatz: erst, was seinen festen Platz hat, dann Runden um den Baum, zuletzt Gespräche ----------
   const kreise = plan.walte ? plan.walte.map(([x, , z]) => [x, -z, 0.45]) : []; // [x, u, Radius]: wo schon jemand steht oder geht
-  const sicht = (x, u) => plan.fountains.every((f) => f.island || !sightBlockers({ items: [{ fp: { cx: x, cz: -u, hw: 0.31, hd: 0.31, ang: 0, h: 1.8 } }] }, f).length);
-  /** Abstand der Stelle zum nächsten, was dort steht (höchstens bis; negativ: darin). */
-  const luft = (x, u, bis = 3) => {
+  /** Bleibt jeder Brunnen zu sehen, wenn bei (x, u) jemand steht (oder mehrere, bis R von dort)? */
+  const sicht = (x, u, R = 0.31) => plan.fountains.every((f) => f.island || !sightBlockers({ items: [{ fp: { cx: x, cz: -u, hw: R, hd: R, ang: 0, h: 1.8 } }] }, f).length);
+  // Stufen, Kübel und Auslagen vor den Häusern (unter Markise und Vordach darf man stehen)
+  const haeuser = plan.items.filter((it) => !it.tiefe && infoOf(it.name).vor);
+  const imVorbau = (x, u, q) => !!vorbauHaus(haeuser, infoOf, { x, y: top, z: -u, fp: { cx: x, cz: -u, hw: q, hd: q, ang: 0, h: 1.75 - top } });
+  /** Abstand der Stelle zum nächsten, was dort steht (höchstens bis; negativ: darin, oder im Umkreis R im Vorbau eines Hauses). */
+  const luft = (x, u, bis = 3, R = 0.28) => {
     let d = bis;
     for (const b of fest) {
       if (b[0] - d > x || b[1] + d < x || b[2] - d > -u || b[3] + d < -u) continue;
@@ -392,12 +418,14 @@ export function* lebenPlanen(plan, infoOf, { uhr = 840, platz = [] } = {}) {
       d = Math.min(d, Math.hypot(dx, dz) || -0.1);
     }
     for (const [a, b, q] of kreise) d = Math.min(d, Math.hypot(a - x, b - u) - q);
-    return d;
+    return d > 0 && imVorbau(x, u, R) ? -0.1 : d;
   };
-  /** n Leute im Kreis um (x, u), alle schauen zur Mitte; der Kreis ist an einer Seite offen, wenn einer Musik macht. */
+  /** So weit stehen n Leute, die miteinander reden, von ihrer Mitte weg. */
+  const weite = (n) => (n < 3 ? 0.44 : 0.34 + 0.13 * n);
+  /** n Leute im Kreis um (x, u), alle schauen zur Mitte. */
   let nummer = 0;
   const kreis = (x, u, n, arten, tut = 'steht') => {
-    const R = n < 3 ? 0.44 : 0.34 + 0.13 * n;
+    const R = weite(n);
     const a0 = r() * TAU;
     const gruppe = `kreis${nummer++}`;
     for (let k = 0; k < n; k++) {
@@ -452,7 +480,7 @@ export function* lebenPlanen(plan, infoOf, { uhr = 840, platz = [] } = {}) {
         const reihe = r() < 0.5;
         for (let k = 0; k < n; k++) {
           const [x, u] = reihe ? vorm(it, seite * (0.95 + k * 0.08), 2.0 + k * 0.72) : vorm(it, seite * (0.1 + k * 0.72), 2.05 + (k % 2) * 0.25);
-          if (innen(x, u) && luft(x, u) > 0.3) steh(r() < 0.2 ? kinder : nimm(r, lose), x, u, it.ry + Math.PI + (r() - 0.5) * 0.5, r() < 0.3 && !reihe ? 'trinkt' : 'steht');
+          if (innen(x, u) && luft(x, u) > 0.3) steh(r() < 0.2 && !spaet ? kinder : nimm(r, lose), x, u, it.ry + Math.PI + (r() - 0.5) * 0.5, r() < 0.3 && !reihe ? 'trinkt' : 'steht');
         }
       }
       yield;
@@ -484,10 +512,10 @@ export function* lebenPlanen(plan, infoOf, { uhr = 840, platz = [] } = {}) {
       let best = null;
       for (let k = 0; k < versuche; k++) {
         const [x, u] = [x0 + R + r() * (x1 - x0 - 2 * R), u0 + R + r() * (u1 - u0 - 2 * R)];
-        const d = luft(x, u, R + 0.8);
+        const d = luft(x, u, R + 0.8, R - 0.2);
         if (d < R) continue;
         const w = d + gut(x, u);
-        if ((!best || w > best.w) && sicht(x, u)) best = { x, u, w };
+        if ((!best || w > best.w) && sicht(x, u, R - 0.2)) best = { x, u, w };
       }
       return best;
     };
@@ -531,13 +559,13 @@ export function* lebenPlanen(plan, infoOf, { uhr = 840, platz = [] } = {}) {
     for (let k = 0; k < n; k++) {
       const u = ziel.u + (((k + 0.5) / n - 0.5) * 2 + (r() - 0.5) * 0.3) * (ziel.r + 5);
       const x = kerb(u) - 1.15 - r() * 0.5;
-      if (luft(x, u) < 0.45) continue;
+      if (luft(x, u) < 0.45 || !sicht(x, u)) continue;
       const yaw = Math.atan2(ziel.x - x, -(ziel.u - u));
       const zwei = r() < 0.45;
       const art = spaet ? nimm(r, ['mann', 'frau']) : nimm(r, ['frau', 'mann', 'opa', 'oma', 'frau2', 'fan']);
       steh(art, x, u, yaw, r() < 0.22 ? 'filmt' : 'steht');
       const [x2, u2] = [x - 0.05, u + 0.72];
-      if (zwei && luft(x2, u2) > 0.3) steh(spaet ? 'frau' : nimm(r, ['kind', 'kind', 'frau2', 'oma']), x2, u2, yaw + 0.1);
+      if (zwei && luft(x2, u2) > 0.3 && sicht(x2, u2)) steh(spaet ? 'frau' : nimm(r, ['kind', 'kind', 'frau2', 'oma']), x2, u2, yaw + 0.1);
     }
   }
   yield;
@@ -553,7 +581,7 @@ export function* lebenPlanen(plan, infoOf, { uhr = 840, platz = [] } = {}) {
       // die freie Stelle in der Nähe
       for (const du of [0, 1.5, -1.5, 3, -3, 4.5]) {
         const x = kerb(u + du) + side * 1.32;
-        if (luft(x, u + du, 2) < 0.72 || !sicht(x, u + du)) continue;
+        if (luft(x, u + du, 2) < weite(n) + 0.3 || !sicht(x, u + du, weite(n) + 0.3)) continue;
         if (r() < 0.22 && !spaet) {
           // jemand hat gerade sein Rad abgestellt
           const w = side > 0 ? 0 : Math.PI;
@@ -574,10 +602,10 @@ export function* lebenPlanen(plan, infoOf, { uhr = 840, platz = [] } = {}) {
       const s = Math.sin(it.ry);
       const vor = vorTiefe(info.vor, (u + it.z) * s - 0.5, (u + it.z) * s + 0.5, 1.75);
       const x = it.x - side * (vor + 0.5);
-      if (vor > 0.35 || side * (x - kerb(u)) < 4 || luft(x, u) < 0.3) continue;
+      if (vor > 0.35 || side * (x - kerb(u)) < 4 || luft(x, u) < 0.3 || !sicht(x, u)) continue;
       const yaw = side > 0 ? Math.PI / 2 : -Math.PI / 2;
       const gruppe = `fenster${it.z}`;
-      const zwei = r() < 0.5 && luft(x, u + 0.66) > 0.28;
+      const zwei = r() < 0.5 && luft(x, u + 0.66) > 0.28 && sicht(x, u + 0.66);
       steh(spaet ? 'fan' : nimm(r, ['frau', 'frau2', 'mann', 'opa', 'oma', 'fan2']), x, u, yaw + (r() - 0.5) * 0.3, 'steht', zwei ? { mit: { gruppe, laut: 0, blick: -side * 1.1 } } : { schaut: true });
       if (zwei) steh(spaet ? 'fan2' : nimm(r, ['kind', 'mann', 'frau', 'oma']), x, u + 0.66, yaw + (r() - 0.5) * 0.3, 'steht', { mit: { gruppe, laut: 1, blick: side * 1.1 } });
     }
@@ -607,12 +635,12 @@ export function* lebenPlanen(plan, infoOf, { uhr = 840, platz = [] } = {}) {
           if (!best || d < best.d) best = { b, q, d };
         }
       });
+      if (spaet && p.kind === 'kind') continue;
       if (!best || best.d > 45) {
-        uebrig.push({ p, side, bahnen });
+        uebrig.push({ p, bahnen });
         continue;
       }
       if (p.dogCol) best.b.hund = true;
-      if (spaet && p.kind === 'kind') continue;
       best.q.wer = [{ art: p.kind, quer: 0, laengs: 0 }];
     }
     bahnen.forEach((b, i) => {

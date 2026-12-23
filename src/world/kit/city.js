@@ -16,7 +16,7 @@ import { createModellstadtKit } from './modellstadt-bauten.js';
 import { modellstadtLeben } from './modellstadt-leben.js';
 import { planTerminal } from './terminalplan.js';
 import { darsteller, lebenRaten, lebt } from './leben.js';
-import { lebenPlanen } from './stadtleben.js';
+import { lebenPlanen, tageszeit } from './stadtleben.js';
 import { schildwahl } from './schilder.js';
 import { amStueck, inHuelle, ohneWurf } from '../../util.js';
 import { planOrt, planGoal, planRest, planPark, sizeOf, regionOf, goalKind, islandRadius, fanSpot, STREET, REST } from './layout.js';
@@ -397,7 +397,7 @@ export function createCityKit(F, { bend = null } = {}) {
       const platz = spot ? [[spot.x + FAN_BOX[0] - 0.3, spot.x + FAN_BOX[1] + 0.3, spot.z + FAN_BOX[2] - 0.3, spot.z + FAN_BOX[3] + 0.3]] : [];
       const dazu = plan.gehweg ? yield* lebenPlanen(plan, info, { uhr, platz }) : { leute: [], dinge: [] };
       yield;
-      const { leute, hunde, tafeln } = darsteller(menschen, dazu.leute, info, { ort: plan.place.key ?? plan.place.name, fans: gruppe, grad });
+      const { leute, hunde, tafeln } = darsteller(menschen, dazu.leute, info, { ort: plan.place.key ?? plan.place.name, fans: gruppe, grad, spaet: tageszeit(uhr) < 0.5 });
       yield;
       // (was sie mitbringen, zieht keine Zahl aus der Zufallsfolge des Spiels: citycore.js stumm)
       const mitgebracht = new Set(dazu.dinge);

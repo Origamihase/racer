@@ -68,13 +68,16 @@ export const lebt = (info) => info.kind === 'person' || info.kind === 'advent';
 // voneinander entfernt, und jede Figur entsteht nur einmal
 const VERSCHIEDEN = { mann: 16, frau: 16, frau2: 12, opa: 7, oma: 8, kind: 12, fan: 10, fan2: 10, gassi: 5, polizei: 2, markt: 3, musik: 2, radler: 4, adventmann: 14, adventfrau: 14, adventkind: 8, adventwirt: 5 };
 
+const NACHTS = { kind: 'fan', adventkind: 'adventmann' };
+
 /**
  * Darsteller aus den Bausteinen eines Plans: items (die Menschen und Hunde des Plans), mehr (wer dazukommt: stadtleben.js
  * lebenPlanen, oder nur plan.walkers als { art, weg }), fans (people.js FANS, mit halter: die Gruppe, mit der sie verschwinden).
- * infoOf: Angaben der Bausteine, grad: Temperatur im Ort. hunde: Hunde, zu denen niemand gehört; tafeln: Baustein → wo das
+ * infoOf: Angaben der Bausteine, grad: Temperatur im Ort, spaet: Es ist Nacht, da ist kein Kind mehr draußen (an seiner Stelle
+ * steht jemand Erwachsenes). hunde: Hunde, zu denen niemand gehört; tafeln: Baustein → wo das
  * Schild hängt, das er hochhält ({ x, y, z, ry }).
  */
-export function darsteller(items, mehr, infoOf, { ort = '', fans = [], grad = 17 } = {}) {
+export function darsteller(items, mehr, infoOf, { ort = '', fans = [], grad = 17, spaet = false } = {}) {
   const leute = [];
   const tafeln = new Map();
   const hunde = items.filter((it) => it.name === 'dog');
@@ -99,6 +102,7 @@ export function darsteller(items, mehr, infoOf, { ort = '', fans = [], grad = 17
     leute.push(w);
     schilder.set(w, f);
   }
+  if (spaet) for (const w of leute) w.art = NACHTS[w.art] ?? w.art;
   for (const p of mehr) leute.push({ ...p });
   // Kleidung reihum längs der Straße: So gleichen sich nie zwei, die nah beieinander sind
   const amWeg = (w) => (w.bahn ? w.bahn.P[Math.floor((w.s0 / w.bahn.L) * w.bahn.n) * 2 + 1] : w.weg ? w.weg.u0 : w.u);
