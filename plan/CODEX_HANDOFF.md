@@ -4,7 +4,7 @@ Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
 
 ## Eine Aktionstaste und die freie Lücke am Weihnachtsmarkt
 
-- **PR / Commit & Datum** [#386](https://github.com/Origamihase/racer/pull/386) · `00d8d9f6` · 23.12.2026
+- **PR / Commit & Datum** [#387](https://github.com/Origamihase/racer/pull/387) · `00d8d9f6` · 23.12.2026
 - **Kategorie** Steuerung und Parken
 - **Ausgangslage** Verschiedene Knöpfe für jeden Halt, ein zweites Angebot am Automaten in vier Orten und Bordsteinschäden beim Wischen an der Parklücke. Der Eigentümer möchte wie an der Ladesäule auf der eigenen Spur halten und den Wagen auf Tastendruck einparken lassen.
 - **Änderung** `aktion.js` ordnet E, RB und den gemeinsamen Touchknopf dem aktuellen Halt zu. X wischt. `parkfahrt.js` nutzt Vorrollen und Geschwindigkeitsverlauf der Ladesäule. Die Rückwärtsfahrt über zwei Kreisbögen endet parallel zum Bordstein. Erst dann beginnt der Besuch, anschließend parkt der Wagen automatisch aus. Die vier Automaten in Geiselwind, Gelbensande, Haunetal und Krausnick liegen außerhalb des Ladebereichs.
