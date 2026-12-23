@@ -134,8 +134,8 @@ function wohnmobil(n, K, stufe) {
   const nl = Math.hypot(q1[0] - q0[0], q1[1] - q0[1]);
   const nn = [0, -(q0[0] - q1[0]) / nl, -(q1[1] - q0[1]) / nl];
   const S = eben([[-1.2, 0], [1.2, 0], [1.2, 1], [-1.2, 1]].map(([x, v]) => [x, v, x, lerp(q0[1], q1[1], v), z(lerp(q0[0], q1[0], v)), ...nn]));
-  // Stoßfänger hinten, Schürze zwischen den Rädern
-  profilkasten(n, [[z(6.8), 0.42], [z(7.0), 0.46], [z(7.0), 0.7], [z(6.8), 0.74]], { bis: 1.1, r: 0.03, rund: 1, ohne: [3] }, 'lippe');
+  // Stoßfänger hinten (mittel und fern nur seine Rückseite und die Enden; fern aufgesetzt)
+  profilkasten(n, [[z(6.8), 0.42], [z(7.0), nah ? 0.46 : 0.42], [z(7.0), nah ? 0.7 : 0.74], [z(6.8), 0.74]], { bis: 1.1, r: 0.03, rund: 1, ohne: nah ? [3] : [0, 2, 3], lage: stufe === 2 ? 1 : 0 }, 'lippe');
   n.klein(() => {
     const scheibe = (grund, a0, a1, c0, c1, e = 0.03, rr = 0.07) => {
       grund.auflegen(n, feld(a0, a1, c0, c1, nah ? rr : 0, 3), 'rahmen', { ueber: 0.012, lage: 2 });

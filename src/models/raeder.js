@@ -29,18 +29,21 @@ function scheibenrad(n, { x, r, z, breit = 0.21, felge = {} }) {
     return [xx, r - rr * cos(w), z + rr * sin(w)];
   });
   const [A, B] = [kreis(r, x, 8), kreis(r, x - breit, 8)];
-  const scheibe = (R, teil, lage) => {
-    for (let i = 1; i < R.length - 1; i++) n.tri(R[0], R[i], R[i + 1], teil, [1, 0, 0], lage);
+  const scheibe = (R, teil, lage, richtung = [1, 0, 0]) => {
+    for (let i = 1; i < R.length - 1; i++) n.tri(R[0], R[i], R[i + 1], teil, richtung, lage);
   };
-  scheibe(A, 'reifen', 0);
+  // (aufgesetzt: Die Scheibe steht nur zwei, drei Zentimeter vor dem Blech)
+  scheibe(A, 'reifen', 1);
   n.schatten(0.45, () => {
+    // innen die untere Hälfte: Von der anderen Seite sieht man sie unter dem Wagen hindurch
+    scheibe([B[6], B[7], B[0], B[1], B[2]], 'reifen', 0, [-1, 0, 0]);
     for (let k = 0; k < 8; k++) {
       const m = (k + 1) % 8;
       if (lkw || k < 2 || k > 5) n.quad(A[k], A[m], B[m], B[k], 'reifen', [0, (A[k][1] + A[m][1]) / 2 - r, (A[k][2] + A[m][2]) / 2 - z]);
     }
   });
   // (kleiner als die Felge der Nahform: Zwischen deren Speichen ist es dunkel, eine volle Scheibe wirkte heller)
-  n.klein(() => scheibe(kreis(r * FELGE_FERN * (felge.rand ?? (lkw ? 0.6 : 0.71)), x + 0.002, 6), felge.farbe ?? 'felge', 1));
+  n.klein(() => scheibe(kreis(r * FELGE_FERN * (felge.rand ?? (lkw ? 0.6 : 0.71)), x + 0.002, 6), felge.farbe ?? 'felge', 2));
 }
 
 function sattel(n, { x, r, z, felge }) {

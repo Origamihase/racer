@@ -122,6 +122,8 @@ const TEILE = [
   ['jacke2', { f: (z) => (jemand(z) ? hinterGlas(kleidung(z, 6), 0.45) : hinterGlas(SITZ, 0.35)), ...GLANZ }],
   ['seitenlicht', { f: () => lin(0xe39a2e), r: 0.3, m: 0, nachts: true }],
   ['klarglas', { f: () => lin(0xb9c4cf), r: 0.14, m: 0.2 }],
+  // ein Grill mit hellen Streben oder einem Rahmen aus Chrom, als eine Fläche (fern sind sie schmaler als ein Bildpunkt)
+  ['grillFern', { f: () => misch([[EINLASS, 0.82], [lin(0xc9ced6), 0.18]]), ...KLEIN }],
   // helles Dach zum farbigen Wagen (Kleinwagen), Bremssattel (Sportwagen)
   ['dachHell', { f: () => lin(0xf2f3f0), ...LACK }],
   ['sattel', { f: () => lin(0xc9372c), r: 0.35, m: 0.1 }],
@@ -336,7 +338,8 @@ export function paletteLesen(farbe, teil, brems = false) {
   const at = (z) => ((z * SPALTEN + teil) * 4);
   const a = at(zeile + (brems ? 1 : 0));
   const f = [0, 1, 2].map((i) => linear(p.data[a + i] / 255));
-  return { f, r: linear(p.data[at(WERTE) + 1] / 255), m: linear(p.data[at(WERTE) + 2] / 255) * METALL_MAX, licht: p.data[at(MASKE)] / 255, vorn: p.data[at(MASKE) + 1] / 255, zeile, zeilen: p.zeilen.size };
+  const leucht = at(brems ? MASKE_BREMS : MASKE);
+  return { f, r: linear(p.data[at(WERTE) + 1] / 255), m: linear(p.data[at(WERTE) + 2] / 255) * METALL_MAX, licht: p.data[leucht] / 255, vorn: p.data[leucht + 1] / 255, zeile, zeilen: p.zeilen.size };
 }
 
 /**

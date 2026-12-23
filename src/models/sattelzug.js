@@ -59,7 +59,7 @@ function haus(wr, stufe) {
     const c = G.bei(t);
     return [c.nx, 0, c.nu];
   }, 0.02, 0.022);
-  return { auf: {}, p: {}, fein: stufe === 0, rund: stufe === 0 ? 3 : 0, L, half, z, G, rA: wr + 0.08, wr, axles: [RAEDER[0][0]], cl: 0.46, zeilen, haut, glasig: new Flaeche(haut.f, haut.aussen, 0.05, 0.09), innen: half - 0.42, knicke: new Set([2, 3, 5]), stellen: [] };
+  return { auf: {}, p: {}, stufe, fein: stufe === 0, rund: stufe === 0 ? 3 : 0, L, half, z, G, rA: wr + 0.08, wr, axles: [RAEDER[0][0]], cl: 0.46, zeilen, haut, glasig: new Flaeche(haut.f, haut.aussen, 0.05, 0.09), innen: half - 0.42, knicke: new Set([2, 3, 5]), stellen: [] };
 }
 
 /** Dach: ein flaches Kissen von der Oberkante der Haut (Spalten C) zur Mittellinie. */
@@ -87,7 +87,8 @@ function fahrerhaus(n, K, stufe) {
   const { G, haut } = K;
   const nah = stufe === 0;
   K.zeilenListe = ZEILEN[stufe];
-  const C = baueHaut(n, K, stufe, (k, u, nx) => (k < 2 || (k === 2 && nx > 0.85) ? 'lippe' : 'lack'));
+  // (unten an der Seite dunkler Kunststoff neben dem Radlauf; fern hat die Haut keinen, dort ist die Zeile halb dunkel)
+  const C = baueHaut(n, K, stufe, (k, u, nx) => (k < 2 ? 'lippe' : k === 2 && nx > 0.85 ? ['lippe', 'lippe', 'lackTief'][stufe] : 'lack'));
   baueDach(n, K, C, stufe);
   const auf = K.auf.haut;
   const s = (u) => G.seite(u);
@@ -109,6 +110,7 @@ function fahrerhaus(n, K, stufe) {
       if (y > 1) auf.auflegen(n, rundeck(e, 0.02, 2), 'rahmen', { ueber: 0.003 });
       auf.auflegen(n, [[s(0.44), y - 0.04], [s(0.68), y - 0.04], [s(0.68), y - 0.015], [s(0.44), y - 0.015]], 'felge', { ueber: 0.012, lage: 2 });
     }
+    leute(n, K, s);
     if (!nah) return;
     zeichen(n, K, 0, 1.95, 0.075);
     // Tür, Griff, Blinker an der Seite (Glas), Leiste unter der Scheibe
@@ -116,40 +118,54 @@ function fahrerhaus(n, K, stufe) {
     auf.alle(n, band([[s(0.47), 3.08], [s(0.47), 1.5], [s(0.62), 1.2], [s(1.88), 1.2], [s(1.88), 3.08], [s(0.47), 3.08]], 0.014), 'fuge', o);
     auf.auflegen(n, rundeck([[s(1.55), 1.72], [s(1.8), 1.72], [s(1.8), 1.79], [s(1.55), 1.79]], 0.02, 2), 'rahmen', { ueber: 0.02, lage: 2 });
     auf.auflegen(n, rundeck([[s(0.5), 1.36], [s(0.62), 1.36], [s(0.62), 1.41], [s(0.5), 1.41]], 0.015, 2), 'seitenlicht', { ueber: 0.012, lage: 2 });
-    leute(n, K, s);
     wischer(n, K);
   });
   // Sonnenblende über der Scheibe
   const [, y1, z1] = haut.f(0, 3.14);
   const blende = [[z1 - 0.2, y1 - 0.04], [z1 + 0.06, y1 + 0.16], [z1 + 0.06, y1 + 0.1], [z1 - 0.18, y1 - 0.1]];
-  profilkasten(n, blende, { bis: 0.98, r: 0.012 }, 'glas');
+  profilkasten(n, blende, { bis: 0.98, r: 0.012, lage: 1, ohne: stufe === 2 ? [1, 2] : [] }, 'glas');
   anbauten(n, stufe);
 }
 
-/** Hinter der Scheibe: zwei Sitze, das Armaturenbrett, am Steuer (links) ein Mensch, nebenan manchmal noch jemand. */
+/**
+ * Hinter der Scheibe: zwei Sitze, das Armaturenbrett, am Steuer (links) ein Mensch, nebenan manchmal noch jemand; in
+ * der mittleren Form alles eckig, in der fernen nur Jacke und Gesicht.
+ */
 function leute(n, K, s) {
   const { haut } = K.auf;
-  const l = [{ ueber: 0.008, lage: 3 }, { ueber: 0.009, lage: 4 }, { ueber: 0.01, lage: 5 }];
-  const kasten = (x, y0, b0, b1, h, r) => rundeck([[x - b0, y0], [x + b0, y0], [x + b1, y0 + h], [x - b1, y0 + h]], r, 2);
+  const fern = K.stufe === 2;
+  const l = [{ ueber: 0.008, lage: 3 }, { ueber: 0.009, lage: fern ? 3 : 4 }, { ueber: 0.01, lage: 5 }];
+  const rund = K.fein ? 2 : 0;
+  const kasten = (x, y0, b0, b1, h, r) => rundeck([[x - b0, y0], [x + b0, y0], [x + b1, y0 + h], [x - b1, y0 + h]], r, rund);
+  const kopf = (x, y, rx, ry) => (K.fein ? oval(x, y, rx, ry, 12) : kasten(x, y - ry * 0.88, rx * 0.88, rx * 0.88, ry * 1.76, 0));
   const x = 0.62;
   const beide = (u, farbe, o) => {
     n.beide(() => haut.auflegen(n, u, farbe[0], o));
     haut.auflegen(n, u, farbe[1], { ...o, links: true });
   };
   const y0 = 2.09;
-  for (const u of [kasten(x, y0, 0.24, 0.21, 0.5, 0.07), kasten(x, y0 + 0.53, 0.12, 0.1, 0.14, 0.04)]) beide(u, ['sitz', 'sitz'], l[0]);
+  const sitz = K.fein ? [kasten(x, y0, 0.24, 0.21, 0.5, 0.07), kasten(x, y0 + 0.53, 0.12, 0.1, 0.14, 0.04)] : [kasten(x, y0, 0.25, 0.15, 0.64, 0)];
+  for (const u of fern ? [] : sitz) beide(u, ['sitz', 'sitz'], l[0]);
   beide(kasten(x, y0, 0.23, 0.15, 0.3, 0.08), ['jacke2', 'jacke'], l[1]);
-  beide(oval(x, y0 + 0.44, 0.09, 0.12, 12), ['gesicht2', 'gesicht'], l[1]);
-  beide(kasten(x, y0 + 0.485, 0.098, 0.074, 0.1, 0.045), ['haare2', 'haare'], l[2]);
-  n.beide(() => haut.auflegen(n, rundeck([[0.08, y0 - 0.005], [1.0, y0 - 0.005], [0.96, y0 + 0.07], [0.08, y0 + 0.07]], 0.03, 2), 'sitz', l[0]));
-  haut.auflegen(n, rundeck([[0.0, y0 - 0.005], [1.0, y0 - 0.005], [0.96, y0 + 0.07], [0.0, y0 + 0.07]], 0.03, 2), 'sitz', { ...l[0], links: true });
-  // durch die Seitenscheibe
+  // (fern ohne Haare, die sind so dunkel wie das Glas: Das Gesicht reicht dann nur bis zu ihnen)
+  beide(fern ? kasten(x, y0 + 0.334, 0.08, 0.08, 0.151, 0) : kopf(x, y0 + 0.44, 0.09, 0.12), ['gesicht2', 'gesicht'], l[1]);
   const seite = (P) => P.map(([u, y]) => [s(u), y]);
-  haut.auflegen(n, rundeck(seite([[1.42, 2.09], [1.66, 2.09], [1.72, 2.62], [1.54, 2.62]]), 0.05, 2), 'sitz', l[0]);
+  if (fern) {
+    haut.auflegen(n, seite([[1.2, 2.09], [1.58, 2.09], [1.58, 2.36], [1.4, 2.4]]), 'jacke', { ...l[1], links: true });
+    haut.auflegen(n, seite([[1.36, 2.41], [1.5, 2.41], [1.46, 2.6], [1.36, 2.6]]), 'gesicht', { ...l[1], links: true });
+    return;
+  }
+  beide(kasten(x, y0 + 0.485, 0.098, 0.074, 0.1, 0.045), ['haare2', 'haare'], l[2]);
+  if (K.fein) {
+    n.beide(() => haut.auflegen(n, rundeck([[0.08, y0 - 0.005], [1.0, y0 - 0.005], [0.96, y0 + 0.07], [0.08, y0 + 0.07]], 0.03, 2), 'sitz', l[0]));
+    haut.auflegen(n, rundeck([[0.0, y0 - 0.005], [1.0, y0 - 0.005], [0.96, y0 + 0.07], [0.0, y0 + 0.07]], 0.03, 2), 'sitz', { ...l[0], links: true });
+  }
+  // durch die Seitenscheibe
+  haut.auflegen(n, rundeck(seite([[1.42, 2.09], [1.66, 2.09], [1.72, 2.62], [1.54, 2.62]]), 0.05, rund), 'sitz', l[0]);
   for (const [P, farbe, k] of [
-    [rundeck(seite([[1.2, 2.09], [1.58, 2.09], [1.58, 2.36], [1.4, 2.4]]), 0.06, 2), 'jacke', 1],
-    [oval(s(1.44), 2.52, 0.1, 0.12, 12), 'gesicht', 1],
-    [rundeck(seite([[1.45, 2.48], [1.57, 2.42], [1.56, 2.66], [1.38, 2.68], [1.36, 2.6]]), 0.04, 2), 'haare', 2],
+    [rundeck(seite([[1.2, 2.09], [1.58, 2.09], [1.58, 2.36], [1.4, 2.4]]), 0.06, rund), 'jacke', 1],
+    [kopf(s(1.44), 2.52, 0.1, 0.12), 'gesicht', 1],
+    [rundeck(seite([[1.45, 2.48], [1.57, 2.42], [1.56, 2.66], [1.38, 2.68], [1.36, 2.6]]), 0.04, rund), 'haare', 2],
   ]) haut.auflegen(n, P, farbe, { ...l[k], links: true });
 }
 
@@ -171,7 +187,8 @@ function anbauten(n, stufe) {
   const V = [[1.12, 0], [2.02, 0], [3.16, 0.05], [3.42, 0.14], [3.86, 0.155]];
   const flanke = (dx, s) => V.map(([y, d], i) => [2.2, i ? 2.76 : 2.68].map((u) => [HAUS.half - 0.012 - d - dx, y, z(u), s, 0, 0]));
   const [aussen, innen] = [flanke(0, 1), flanke(0.03, -1)];
-  n.gitter(aussen, 'lack', 0, [1, 0, 0]);
+  // (fern aufgesetzt: Die Stirnwand der Plane steht nur 13 cm dahinter)
+  n.gitter(aussen, 'lack', stufe === 2 ? 1 : 0, [1, 0, 0]);
   n.gitter(innen, 'lackTief', 0, [-1, 0, 0]);
   const rand = [...aussen.map((r) => r[1]), aussen[V.length - 1][0]];
   const randI = [...innen.map((r) => r[1]), innen[V.length - 1][0]];
@@ -294,7 +311,8 @@ function auflieger(n, K, stufe, plane) {
   const nah = stufe === 0;
   const L = TRUCK_L;
   n.beide(() => {
-    quader(n, [0, 1.12, z(9.7)], [1.2, 0.15, 6.8], 'lippe');
+    // (am Schwertransport schmaler: Aus der Ferne schiene er sonst durch den Holm der Ladefläche)
+    quader(n, [0, 1.12, z(9.7)], [plane ? 1.2 : 0.95, 0.15, 6.8], 'lippe');
     // Heckträger mit den Leuchten, darunter der Unterfahrschutz
     quader(n, [0, 1.06, z(16.48)], [1.24, 0.15, 0.035], 'rahmen');
     quader(n, [0, 0.6, z(16.45)], [1.2, 0.075, 0.06], 'felge');
@@ -306,18 +324,20 @@ function auflieger(n, K, stufe, plane) {
   n.klein(() => {
     leuchteHinten(n, K, LEUCHTE);
     if (stufe > 1) return;
-    // Seitenleuchten in Orange, am Unterfahrschutz rote Strahler
-    for (let k = 0; k < (nah ? 6 : 3); k++) {
+    // Seitenleuchten in Orange (am Schwertransport sitzt dort der Holm der Ladefläche), am Unterfahrschutz rote Strahler
+    for (let k = 0; plane && k < (nah ? 6 : 3); k++) {
       const u = 3.6 + k * (nah ? 2.4 : 4.8);
       n.quad(...[[-0.06, 1.09], [0.06, 1.09], [0.06, 1.15], [-0.06, 1.15]].map(([d, y]) => [1.262, y, z(u + d)]), 'seitenlicht', [1, 0, 0], 2);
     }
     n.quad(...[[1.02, 0.56], [1.17, 0.56], [1.17, 0.64], [1.02, 0.64]].map(([x, y]) => [x, y, z(16.515)]), 'lichtGlas', [0, 0, 1], 1);
   });
-  // Seitenschutz: zwei Leisten an Pfosten (mittel und fern eine Blende)
-  if (nah) {
-    for (const y of [0.72, 0.97]) rundkasten(n, [1.2, 1.24], [y - 0.07, y + 0.07], [z(5.72), z(12.6)], 0.012, 'felge');
-    for (const u of [5.9, 8.0, 11.0, 12.4]) quader(n, [1.18, 0.92, z(u)], [0.02, 0.24, 0.035], 'rahmen');
-  } else quader(n, [1.22, 0.85, z(9.16)], [0.025, 0.19, 3.44], 'felge', stufe === 2 ? 1 : 0);
+  // Seitenschutz: zwei Leisten an Pfosten (mittel ohne die Pfosten, fern eine Blende)
+  if (stufe < 2) for (const y of [0.72, 0.97]) {
+    if (nah) rundkasten(n, [1.2, 1.24], [y - 0.07, y + 0.07], [z(5.72), z(12.6)], 0.012, 'felge');
+    else quader(n, [1.22, y, z(9.16)], [0.02, 0.07, 3.44], 'felge', 1);
+  }
+  if (nah) for (const u of [5.9, 8.0, 11.0, 12.4]) quader(n, [1.18, 0.92, z(u)], [0.02, 0.24, 0.035], 'rahmen');
+  if (stufe === 2) quader(n, [1.22, 0.85, z(9.16)], [0.025, 0.19, 3.44], 'felge', 1);
   // Schmutzfänger hinter der letzten Achse
   if (stufe < 2) quader(n, [0.985, 0.58, z(16.41)], [0.245, 0.38, 0.008], 'lippe');
   // Kotflügel über den Achsen des Aufliegers

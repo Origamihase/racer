@@ -93,9 +93,33 @@ export class Flaeche {
   }
 }
 
-const _a = new THREE.Vector3();
-const _b = new THREE.Vector3();
-const _n = new THREE.Vector3();
+// Rechnen mit Zahlen statt mit Objekten: Ein Wagen hat 5.000 Dreiecke, alle entstehen beim Laden
+/** x, y, z ab der Stelle i in das Feld a schreiben. */
+function setze(a, i, x, y, z) {
+  a[i] = x;
+  a[i + 1] = y;
+  a[i + 2] = z;
+}
+/** Den Vektor ab der Stelle i im Feld a auf die Länge 1 bringen. */
+function einheit(a, i) {
+  const l = Math.sqrt(a[i] * a[i] + a[i + 1] * a[i + 1] + a[i + 2] * a[i + 2]) || 1;
+  setze(a, i, a[i] / l, a[i + 1] / l, a[i + 2] / l);
+}
+/** Zum Vektor n die drei Zahlen ab der Stelle i im Feld a zählen. */
+function dazu(n, a, i) {
+  n[0] += a[i];
+  n[1] += a[i + 1];
+  n[2] += a[i + 2];
+}
+/**
+ * Ein Ort auf 0,1 mm als eine Zahl (x bis ±3,2 m, y −3,2 bis 9,9 m, z bis ±13,1 m); Ecken eines Rads (achse) liegen für
+ * sich, auch wo sie eine andere berühren.
+ */
+function ortsZahl(q, achse) {
+  const [x, y, z] = [Math.round(q[0] * 1e4) + 32768, Math.round(q[1] * 1e4) + 32768, Math.round(q[2] * 1e4) + 131072];
+  if (x < 0 || x > 65535 || y < 0 || y > 131071 || z < 0 || z > 262143) throw new Error(`blech.js: Ecke außerhalb des Wagens (${q.slice(0, 3).map((v) => v.toFixed(2)).join(', ')})`);
+  return ((x * 131072 + y) * 262144 + z) * 2 + (achse ? 1 : 0);
+}
 
 /** Dreiecke mit Spalte, Lage und Hülle je Fläche; fertig() schweißt die Ecken und rechnet die fehlenden Normalen. */
 export class Netz {
@@ -117,12 +141,11 @@ export class Netz {
    * eigenen Normalen der Ecken nach außen.
    */
   tri(a, b, c, teil, aussen, lage = 0) {
-    _a.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
-    _b.set(c[0] - a[0], c[1] - a[1], c[2] - a[2]);
-    _n.crossVectors(_a, _b);
-    if (_n.length() < 1e-9) return;
+    const [ux, uy, uz, vx, vy, vz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2], c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    const [nx, ny, nz] = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
+    if (Math.sqrt(nx * nx + ny * ny + nz * nz) < 1e-9) return;
     const r = aussen ?? [a[3] + b[3] + c[3], a[4] + b[4] + c[4], a[5] + b[5] + c[5]];
-    if (_n.x * r[0] + _n.y * r[1] + _n.z * r[2] < 0) [b, c] = [c, b];
+    if (nx * r[0] + ny * r[1] + nz * r[2] < 0) [b, c] = [c, b];
     this.f.push({ p: [a, b, c], teil: TEIL[teil], lage, fest: this.fest, glatt: this.glatt, huelle: this.huelle, dunkel: this.dunkel, achse: this.achse });
   }
 
@@ -209,45 +232,62 @@ export class Netz {
    */
   fertig(schatten = () => 0) {
     const F = [...this.f.filter((f) => f.huelle), ...this.f.filter((f) => !f.huelle)];
-    const nrm = F.map(({ p }) => {
-      _a.set(p[1][0] - p[0][0], p[1][1] - p[0][1], p[1][2] - p[0][2]);
-      _b.set(p[2][0] - p[0][0], p[2][1] - p[0][1], p[2][2] - p[0][2]);
-      return new THREE.Vector3().crossVectors(_a, _b); // Länge = doppelte Fläche (gewichtet die Mittelung)
+    // Normale jeder Fläche: roh mit der doppelten Fläche als Länge (gewichtet die Mittelung), und als Einheitsvektor
+    const roh = new Float64Array(F.length * 3);
+    const einh = new Float64Array(F.length * 3);
+    F.forEach(({ p: [a, b, c] }, i) => {
+      const [ux, uy, uz, vx, vy, vz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2], c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+      setze(roh, i * 3, uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx);
+      setze(einh, i * 3, roh[i * 3], roh[i * 3 + 1], roh[i * 3 + 2]);
+      einheit(einh, i * 3);
     });
-    const einh = nrm.map((v) => v.clone().normalize());
-    const schl = (q, achse) => `${Math.round(q[0] * 1e4)},${Math.round(q[1] * 1e4)},${Math.round(q[2] * 1e4)}${achse ? 'r' : ''}`;
-    // je Ort: alle Ecken (Fläche, Platz); dort in Gruppen gleicher Normale
+    // je Ort (auf 0,1 mm) alle Ecken, die dort liegen, als Kette: erste, letzte, naechste (Ecke = Fläche · 3 + Platz)
     const orte = new Map();
-    F.forEach((fa, fi) => fa.p.forEach((q, k) => {
-      const s = schl(q, fa.achse);
-      if (!orte.has(s)) orte.set(s, []);
-      orte.get(s).push([fi, k]);
-    }));
-    const ecke = F.map(() => [0, 0, 0]);
+    const erste = [];
+    const letzte = [];
+    const naechste = new Int32Array(F.length * 3).fill(-1);
+    F.forEach((fa, fi) => {
+      for (let k = 0; k < 3; k++) {
+        const s = ortsZahl(fa.p[k], fa.achse);
+        const o = orte.get(s);
+        const e = fi * 3 + k;
+        if (o === undefined) {
+          orte.set(s, erste.length);
+          erste.push(e);
+          letzte.push(e);
+        } else {
+          naechste[letzte[o]] = e;
+          letzte[o] = e;
+        }
+      }
+    });
+    const index = new Array(F.length * 3);
     const P = [];
     const N = [];
     const UV = [];
     const L = [];
     const namen = Object.keys(TEIL);
-    for (const liste of orte.values()) {
+    for (const start of erste) {
       const gruppen = [];
       // Ecken mit eigener Normale: eine Gruppe je Normale (auf 1° genau)
-      const eigen = new Map();
-      for (const [fi, k] of liste) {
+      const eigen = [];
+      for (let e = start; e >= 0; e = naechste[e]) {
+        const fi = Math.floor(e / 3);
         const { lage, glatt, dunkel, p } = F[fi];
-        const q = p[k];
+        const q = p[e % 3];
         if (q.length > 3) {
-          const s = `${lage}|${dunkel}|${Math.round(q[3] * 60)},${Math.round(q[4] * 60)},${Math.round(q[5] * 60)}`;
-          if (!eigen.has(s)) eigen.set(s, { lage, dunkel, n: new THREE.Vector3(), glieder: [] });
-          const g = eigen.get(s);
-          g.n.add(_n.set(q[3], q[4], q[5]));
-          g.glieder.push([fi, k]);
+          const [rx, ry, rz] = [Math.round(q[3] * 60), Math.round(q[4] * 60), Math.round(q[5] * 60)];
+          let g = eigen.find((gr) => gr.rx === rx && gr.ry === ry && gr.rz === rz && gr.lage === lage && gr.dunkel === dunkel);
+          if (!g) eigen.push((g = { lage, dunkel, rx, ry, rz, n: [0, 0, 0], glieder: [] }));
+          dazu(g.n, q, 3);
+          g.glieder.push(e);
           continue;
         }
-        let g = gruppen.find((gr) => gr.lage === lage && gr.dunkel === dunkel && gr.glatt === glatt && einh[gr.erste].dot(einh[fi]) > COS_KANTE);
-        if (!g) gruppen.push((g = { lage, dunkel, glatt, erste: fi, n: new THREE.Vector3(), glieder: [] }));
-        g.n.add(nrm[fi]);
-        g.glieder.push([fi, k]);
+        const i = fi * 3;
+        let g = gruppen.find((gr) => gr.lage === lage && gr.dunkel === dunkel && gr.glatt === glatt && einh[gr.i] * einh[i] + einh[gr.i + 1] * einh[i + 1] + einh[gr.i + 2] * einh[i + 2] > COS_KANTE);
+        if (!g) gruppen.push((g = { lage, dunkel, glatt, i, n: [0, 0, 0], glieder: [] }));
+        dazu(g.n, roh, i);
+        g.glieder.push(e);
       }
       // Gruppen, deren gemittelte Normalen am Ende doch näher als KANTE beieinanderliegen, sind eine Fläche (die
       // Zuordnung gegen die erste Fläche einer Gruppe trennt sonst manche Ecke, die geteilt sein könnte)
@@ -255,32 +295,31 @@ export class Netz {
         for (let j = i + 1; j < gruppen.length; j++) {
           const a = gruppen[i];
           const c = gruppen[j];
-          const dot = a.n.clone().normalize().dot(c.n.clone().normalize());
+          const dot = punkt3(norm(a.n), norm(c.n));
           // über eine Gruppengrenze nur, wo die Normalen ohnehin gleich sind (dann wäre die Kante keine)
           if (a.lage !== c.lage || a.dunkel !== c.dunkel || dot <= (a.glatt === c.glatt ? COS_KANTE : 0.9999)) continue;
-          a.n.add(c.n);
+          dazu(a.n, c.n, 0);
           a.glieder.push(...c.glieder);
           gruppen.splice(j, 1);
           j = i;
         }
       }
-      for (const g of [...gruppen, ...eigen.values()]) {
-        g.n.normalize();
+      for (const g of [...gruppen, ...eigen]) {
+        const n = norm(g.n);
         // in der Gruppe je Spalte eine Ecke (gleiche Normale: der Farbwechsel knickt das Licht nicht)
-        const je = new Map();
-        for (const [fi, k] of g.glieder) {
-          const t = F[fi].teil;
-          if (!je.has(t)) {
-            je.set(t, P.length / 3);
-            const q = F[fi].p[k];
+        const je = [];
+        for (const e of g.glieder) {
+          const { teil, p, achse } = F[Math.floor(e / 3)];
+          if (je[teil] === undefined) {
+            je[teil] = P.length / 3;
+            const q = p[e % 3];
             P.push(q[0], q[1], q[2]);
-            N.push(g.n.x, g.n.y, g.n.z);
-            UV.push(...paletteUv(t));
+            N.push(n[0], n[1], n[2]);
+            UV.push(...paletteUv(teil));
             // (der Schatten im Radhaus bleibt oben, während sich das Rad dreht: den rechnet der Shader)
-            const [az, ay] = F[fi].achse ?? [0, 0];
-            L.push(g.lage, Math.min(1, Math.max(0, g.dunkel, ay ? 0 : schatten(q[0], q[1], q[2], g.n.x, g.n.y, g.n.z, namen[t]))), az, ay);
+            L.push(g.lage, Math.min(1, Math.max(0, g.dunkel, achse ? 0 : schatten(q[0], q[1], q[2], n[0], n[1], n[2], namen[teil]))), achse ? achse[0] : 0, achse ? achse[1] : 0);
           }
-          ecke[fi][k] = je.get(t);
+          index[e] = je[teil];
         }
       }
     }
@@ -289,7 +328,7 @@ export class Netz {
     geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
     geo.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2));
     geo.setAttribute('lage', new THREE.Float32BufferAttribute(L, 4));
-    geo.setIndex(ecke.flat());
+    geo.setIndex(index);
     geo.userData.huelle = 3 * F.filter((f) => f.huelle).length;
     geo.computeBoundingBox();
     geo.computeBoundingSphere();

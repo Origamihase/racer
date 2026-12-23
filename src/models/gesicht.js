@@ -7,7 +7,7 @@ import { lerp } from '../util.js';
 import { band, imFeld, Netz, oval, quader, ring, rundeck, stab, teilfeld } from './blech.js';
 import { SCHILD_FELD_ANTEIL } from './fernform.js';
 
-const { abs, acos, cos, max, min, PI, sin } = Math;
+const { abs, acos, cos, hypot, max, min, PI, sin } = Math;
 
 /** Ort auf der Haut: ['v', x, y] vorn quer, ['s', u, y] an der Seite längs, ['h', x, y] hinten quer → [Weg t, Höhe y]. */
 const ort = (K, [wo, a, y]) => [wo === 'v' ? K.G.vorn(a) : wo === 's' ? K.G.seite(a) : K.G.hinten(a), y];
@@ -26,6 +26,8 @@ const mittig = (K, wo, [x0, y0], [x1, y1]) => {
 
 /** Tagfahrlicht, wenn der Typ kein eigenes hat: ein Band am unteren Rand, außen nach oben (Anteile im Scheinwerfer). */
 const TAG = [[0.05, 0.15], [0.4, 0.15], [0.86, 0.19], [0.925, 0.45], [0.9, 0.78]];
+/** Linsen im Scheinwerfer, wenn der Typ keine eigenen hat: Felder [a0, a1, b0, b1] in Anteilen. */
+const LINSEN = [[0.12, 0.4, 0.34, 0.86], [0.47, 0.72, 0.36, 0.86]];
 
 /** Umriss u um den runden Scheinwerfer S drehen. */
 const augenDreh = (K, S, u) => {
@@ -47,8 +49,17 @@ function augen(n, K, S) {
   const [ra, rb] = S.r;
   const o = (k, spalte, l, m = 16) => haut.auflegen(n, augenDreh(K, S, oval(a, b, ra * k, rb * k, m)), spalte, { ueber: 0.004 + 0.0015 * l, lage: 1 + l, glatt: K.glasig });
   if (!K.fein) {
-    o(1, 'rahmen', 0, 10);
-    o(0.66, 'linse', 1, 8);
+    if (K.stufe === 1) {
+      o(1.1, 'chrom', 0, 10);
+      o(0.95, 'glas', 1, 8);
+      o(0.86, 'tagfahr', 2, 8);
+      o(0.66, 'glas', 3, 8);
+      o(0.5, 'linse', 4, 6);
+      return;
+    }
+    // (fern so hell wie Chromring, Tagfahrlicht und Linse zusammen)
+    o(1.1, 'glas', 0, 8);
+    o(0.86, 'linse', 1, 8);
     return;
   }
   o(1.1, 'chrom', 0);
@@ -65,14 +76,26 @@ export function scheinwerfer(n, K, S) {
   }
   const { haut } = K.auf;
   const e = S.ecken.map((o) => ort(K, o));
+  const am = (q) => imFeld(e, q);
   if (!K.fein) {
-    haut.auflegen(n, e, 'rahmen', { ueber: 0.005 });
-    haut.auflegen(n, teilfeld(e, 0.1, 0.74, 0.2, 0.84), 'linse', { ueber: 0.008, lage: 2 });
+    const l = S.linsen ?? LINSEN;
+    const breit = S.tagBreit ?? 0.016;
+    const tag = (S.tag ?? TAG).map(am);
+    haut.auflegen(n, e, 'glas', { ueber: 0.005 });
+    if (K.stufe === 1) {
+      for (const q of l) haut.auflegen(n, teilfeld(e, ...q), 'linse', { ueber: 0.008, lage: 2 });
+      haut.alle(n, band(tag, breit), 'tagfahr', { ueber: 0.009, lage: 3 });
+      return;
+    }
+    // fern ein helles Feld, so groß wie Linsen und Tagfahrlicht zusammen (bei Nacht leuchtet es ebenso)
+    const ganz = abs(e.reduce((s, q, i) => s + q[0] * e[(i + 1) % 4][1] - e[(i + 1) % 4][0] * q[1], 0)) / 2;
+    const hell = l.reduce((s, q) => s + (q[1] - q[0]) * (q[3] - q[2]), 0) + (tag.reduce((s, q, i) => s + (i ? hypot(q[0] - tag[i - 1][0], q[1] - tag[i - 1][1]) : 0), 0) * breit) / ganz;
+    const h = min(0.86, hell / 0.8) / 2;
+    haut.auflegen(n, teilfeld(e, 0.1, 0.9, 0.5 - h, 0.5 + h), 'linse', { ueber: 0.008, lage: 2 });
     return;
   }
-  const am = (q) => imFeld(e, q);
   haut.auflegen(n, ecken(K, e, S.rund ?? 0.03), 'glas', { glatt: K.glasig });
-  for (const q of S.linsen ?? [[0.12, 0.4, 0.34, 0.86], [0.47, 0.72, 0.36, 0.86]]) {
+  for (const q of S.linsen ?? LINSEN) {
     const f = teilfeld(e, ...q);
     haut.auflegen(n, ecken(K, f, 0.032), 'chrom', { ueber: 0.006, lage: 2, glatt: K.glasig });
     haut.auflegen(n, ecken(K, teilfeld(f, 0.13, 0.87, 0.16, 0.84), 0.024, true), 'linse', { ueber: 0.0075, lage: 3, glatt: K.glasig });
@@ -83,15 +106,19 @@ export function scheinwerfer(n, K, S) {
 /** Grill, Einlässe und Nebelleuchten (g: models/autotypen.js gesicht). */
 export function vorn(n, K, g) {
   const { haut } = K.auf;
-  const nah = K.fein;
   for (const G of g.grill ?? []) {
     const e = mittig(K, 'v', G.unten, G.oben);
-    if (G.rahmen && nah) {
-      const r = 0.016;
-      haut.auflegen(n, rundeck([[e[0][0] - r, e[0][1] - r], [e[1][0] + r, e[1][1] - r], [e[2][0] + r, e[2][1] + r], [e[3][0] - r, e[3][1] + r]], (G.rund ?? 0.03) + r, K.rund), G.rahmen);
+    const mitRand = (r) => [[e[0][0] - r, e[0][1] - r], [e[1][0] + r, e[1][1] - r], [e[2][0] + r, e[2][1] + r], [e[3][0] - r, e[3][1] + r]];
+    const r = 0.016;
+    if (K.stufe === 2) {
+      // (hell genug für grillFern: helle Streben, oder nur ein Rahmen aus Chrom um einen schmalen Schlitz)
+      const schlitz = G.rahmen === 'chrom' && !G.streben;
+      haut.auflegen(n, schlitz ? mitRand(r) : e, schlitz || G.strebe === 'chrom' || G.strebe === 'felge' ? 'grillFern' : 'einlass');
+      continue;
     }
-    haut.auflegen(n, ecken(K, e, G.rund ?? 0.03), 'einlass', G.rahmen && nah ? { ueber: 0.006, lage: 2 } : undefined);
-    if (K.rund < 2) continue;
+    if (G.rahmen) haut.auflegen(n, rundeck(mitRand(r), (G.rund ?? 0.03) + r, K.rund), G.rahmen);
+    haut.auflegen(n, ecken(K, e, G.rund ?? 0.03), 'einlass', G.rahmen ? { ueber: 0.006, lage: 2 } : undefined);
+    if (K.stufe && K.fein) continue;
     const [q, hoehe] = [G.streben ?? 3, G.dick ?? 0.009];
     for (let k = 1; k <= q; k++) {
       const t = k / (q + 1);
@@ -99,8 +126,8 @@ export function vorn(n, K, g) {
     }
   }
   for (const [orte, rund, spalte, l = 1] of g.vorn ?? []) haut.auflegen(n, ecken(K, orte.map((o) => ort(K, o)), rund), spalte ?? 'einlass', { ueber: 0.002 + 0.002 * l, lage: l });
-  if (!nah) return;
-  const m = K.rund > 1 ? 12 : 8;
+  if (K.stufe === 2) return;
+  const m = [4, 8, 12, 12][K.rund];
   for (const o of g.nebel ?? []) {
     const [a, b] = ort(K, o);
     if (K.rund > 1) haut.auflegen(n, oval(a, b, 0.036, 0.036, m), 'chrom', { ueber: 0.006, lage: 2 });
@@ -128,7 +155,7 @@ const leuchtenOrt = (K, R) => (R.auf ? [K.auf[R.auf], R.ecken, null] : [K.auf.ha
 /** Rückleuchte: rotes Glas, darin Rücklicht (band), Bremslicht und Rückfahrlicht. */
 export function leuchteHinten(n, K, R) {
   const [haut, e, glatt] = leuchtenOrt(K, R);
-  if (!K.fein) {
+  if (K.stufe === 2) {
     // (so hell wie die Nahform: oben das Rücklicht, darunter, was nur beim Bremsen leuchtet)
     haut.auflegen(n, e, 'lichtGlas', { ueber: 0.005 });
     haut.auflegen(n, teilfeld(e, 0.05, 0.92, 0.5, 0.88), 'licht', { ueber: 0.008, lage: 2 });
@@ -295,13 +322,16 @@ function spiegelMitte(K) {
   return m;
 }
 
-/** Außenspiegel: ein gerundetes Gehäuse auf kurzem Fuß, hinten das Spiegelglas. */
+/** Außenspiegel: ein gerundetes Gehäuse auf kurzem Fuß, hinten das Spiegelglas (fern zwei Felder, vorn und hinten). */
 function spiegel(n, K, stufe) {
   const { p } = K;
   const m = spiegelMitte(K);
   const [x, y, z] = m.fuss;
   const { farbe = 'lack', hoch = 1 } = p.spiegel ?? {};
-  if (stufe > 1) return;
+  if (stufe > 1) {
+    for (const d of [-1, 1]) n.quad(...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [m[0] + 0.095 * a, m[1] + 0.06 * hoch * b, m[2]]), farbe, [0, 0, d], 1);
+    return;
+  }
   if (stufe > 0 && K.fein) {
     // geparkt: ein Kasten, der sich nach vorn verjüngt
     const [H, V] = [[0.045, 1], [-0.06, 0.62]].map(([dz, k]) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [m[0] + 0.1 * a * (a < 0 ? 0.95 : k), m[1] + 0.066 * hoch * b * k, m[2] + dz]));
@@ -314,7 +344,7 @@ function spiegel(n, K, stufe) {
     return;
   }
   if (stufe > 0) {
-    quader(n, m, [0.095, 0.06 * hoch, 0.045], farbe);
+    quader(n, m, [0.088, 0.056 * hoch, 0.042], farbe);
     return;
   }
   // Querschnitt: ein Zehneck mit runden Ecken; Schichten von hinten (Glas) nach vorn (Kuppe)
@@ -401,11 +431,14 @@ function wischer(n, K, g) {
 }
 
 /**
- * Hinter den Scheiben: Sitze mit Kopfstützen, am Steuer (links) ein Mensch (leer: geparkt, nur die Sitze von der Seite). Gezeichnet auf dem
- * Glas, dort, wo man sie aus einiger Entfernung in Augenhöhe durch die Scheibe sähe.
+ * Hinter den Scheiben: Sitze mit Kopfstützen, am Steuer (links) ein Mensch (leer: geparkt, nur die Sitze von der Seite;
+ * in der mittleren Form ist alles eckig, ein Kopf ist dort fünf Bildpunkte hoch, und fern bleiben Jacke und Gesicht).
+ * Gezeichnet auf dem Glas, dort, wo man sie aus einiger Entfernung in Augenhöhe durch die Scheibe sähe.
  */
 function insassen(n, K, leer = false) {
   const { auf, front, heck, saeule, rand, p, kante, langV, langH } = K;
+  const eckig = !K.rund;
+  const fern = K.stufe === 2;
   const sitz = 0.37; // Mitte eines Sitzes quer
   const gurt = p.belt;
   const k = min(1, (kante(lerp(p.ws, p.re, 0.4)) - gurt) / 0.44); // niedrige Dächer: alles etwas kleiner
@@ -416,45 +449,55 @@ function insassen(n, K, leer = false) {
   };
   const V = glas(front, langV);
   const H = glas(heck, langH);
-  const lagen = [{ ueber: 0.006, lage: 3 }, { ueber: 0.007, lage: 4 }, { ueber: 0.008, lage: 5 }];
-  const kasten = (x, y0, b0, b1, h, r) => rundeck([[x - b0, y0], [x + b0, y0], [x + b1, y0 + h], [x - b1, y0 + h]], r * k, 2);
+  const lagen = [{ ueber: 0.006, lage: 3 }, { ueber: 0.007, lage: fern ? 3 : 4 }, { ueber: 0.008, lage: 5 }];
+  const kasten = (x, y0, b0, b1, h, r) => rundeck([[x - b0, y0], [x + b0, y0], [x + b1, y0 + h], [x - b1, y0 + h]], r * k, eckig ? 0 : 2);
+  const kopf = (x, y, rx, ry) => (eckig ? kasten(x, y - ry * 0.88, rx * 0.88, rx * 0.88, ry * 1.76, 0) : oval(x, y, rx, ry, 12));
   // ein Sitz: Lehne und Kopfstütze
-  const lehne = (y0) => [kasten(sitz, y0, 0.2 * k, 0.17 * k, 0.2 * k, 0.05), kasten(sitz, y0 + 0.22 * k, 0.1 * k, 0.09 * k, 0.11 * k, 0.035)];
+  const lehne = (y0) => (eckig ? [kasten(sitz, y0, 0.2 * k, 0.1 * k, 0.33 * k, 0)] : [kasten(sitz, y0, 0.2 * k, 0.17 * k, 0.2 * k, 0.05), kasten(sitz, y0 + 0.22 * k, 0.1 * k, 0.09 * k, 0.11 * k, 0.035)]);
   const yS = gurt + 0.05;
   const yK = gurt + 0.3 * k; // Mitte des Kopfs
   const rechts = (fn) => n.beide(fn);
   // durch die Frontscheibe
-  for (const u of leer ? [] : lehne(yS)) {
+  for (const u of leer || fern ? [] : lehne(yS)) {
     rechts(() => auf.front.auflegen(n, V(u), 'sitz', lagen[0]));
     auf.front.auflegen(n, V(u), 'sitz', { ...lagen[0], links: true });
   }
+  // (fern ohne Haare, die sind so dunkel wie das Glas: Das Gesicht reicht dann nur bis zu ihnen)
   const mensch = [
     [kasten(sitz, yS - 0.01, 0.2 * k, 0.13 * k, 0.17 * k, 0.06), 'jacke', 1],
-    [oval(sitz, yK, 0.075 * k, 0.1 * k, 12), 'gesicht', 1],
-    [kasten(sitz, yK + 0.03 * k, 0.083 * k, 0.062 * k, 0.085 * k, 0.04), 'haare', 2],
+    [fern ? kasten(sitz, yK - 0.088 * k, 0.066 * k, 0.066 * k, 0.118 * k, 0) : kopf(sitz, yK, 0.075 * k, 0.1 * k), 'gesicht', 1],
+    ...(fern ? [] : [[kasten(sitz, yK + 0.03 * k, 0.083 * k, 0.062 * k, 0.085 * k, 0.04), 'haare', 2]]),
   ];
   for (const [u, farbe, l] of leer ? [] : mensch) {
     auf.front.auflegen(n, V(u), farbe, { ...lagen[l], links: true });
     rechts(() => auf.front.auflegen(n, V(u), farbe + '2', lagen[l]));
   }
-  if (!leer) for (const u of ring(sitz, gurt + 0.02, 0.17, 0.13, 0.022, 7, 0.05, 0.45)) auf.front.auflegen(n, V(u), 'sitz', { ...lagen[2], links: true });
+  if (!leer && !eckig) for (const u of ring(sitz, gurt + 0.02, 0.17, 0.13, 0.022, 7, 0.05, 0.45)) auf.front.auflegen(n, V(u), 'sitz', { ...lagen[2], links: true });
   // durch die Heckscheibe: vorn die Kopfstütze und der Kopf am Steuer, davor die Rückbank
-  if (p.rear !== 'box' && !leer) {
+  if (p.rear !== 'box' && !leer && !fern) {
     rechts(() => auf.heck.auflegen(n, H(kasten(0.33, gurt + 0.23 * k, 0.085, 0.075, 0.11 * k, 0.03)), 'sitz', lagen[0]));
-    auf.heck.auflegen(n, H(oval(0.33, gurt + 0.3 * k, 0.07 * k, 0.09 * k, 12)), 'haare', { ...lagen[0], links: true });
+    auf.heck.auflegen(n, H(kopf(0.33, gurt + 0.3 * k, 0.07 * k, 0.09 * k)), 'haare', { ...lagen[0], links: true });
     if (p.rear !== 'coupe') auf.heck.auflegen(n, H(kasten(0.36, K.hinten + 0.05, 0.13, 0.11, 0.13 * k, 0.04)), 'sitz', lagen[1]);
   }
   // durch die vordere Seitenscheibe: Lehne und Kopfstütze, auf der linken Seite der Mensch am Steuer
   const uS = saeule.a(0) + (p.sitz ?? 0.98);
   const s = (liste) => liste.map(([u, t]) => [uS + u, lerp(rand(uS) + 0.04, kante(uS) - 0.03, t)]);
-  const stuhl = [ecken(K, s([[-0.01, 0], [0.17, 0], [0.24, 0.5], [0.1, 0.5]]), 0.04), ecken(K, s([[0.13, 0.56], [0.24, 0.56], [0.27, 0.84], [0.17, 0.84]]), 0.03)];
-  for (const u of stuhl) auf.seite.auflegen(n, u, 'sitz', lagen[0]);
+  const stuhl = eckig ? [s([[-0.01, 0], [0.17, 0], [0.27, 0.8], [0.14, 0.8]])]
+    : [ecken(K, s([[-0.01, 0], [0.17, 0], [0.24, 0.5], [0.1, 0.5]]), 0.04), ecken(K, s([[0.13, 0.56], [0.24, 0.56], [0.27, 0.84], [0.17, 0.84]]), 0.03)];
+  for (const u of fern ? [] : stuhl) auf.seite.auflegen(n, u, 'sitz', lagen[0]);
   if (leer) return;
   const [mitteK] = s([[0.05, 0.68]]);
+  if (fern) {
+    // (die Seitenscheibe liegt hier eine Lage tiefer: baueSeitenscheiben)
+    const o = { ueber: 0.006, lage: 2, links: true };
+    auf.seite.auflegen(n, s([[-0.17, 0], [0.12, 0], [0.16, 0.42], [-0.02, 0.44]]), 'jacke', o);
+    auf.seite.auflegen(n, s([[-0.03, 0.46], [0.09, 0.46], [0.07, 0.8], [-0.04, 0.8]]), 'gesicht', o);
+    return;
+  }
   for (const [u, farbe, l] of [
-    [rundeck(s([[-0.17, 0], [0.12, 0], [0.16, 0.42], [-0.02, 0.44]]), 0.05, 3), 'jacke', 1],
-    [oval(...mitteK, 0.09 * k, 0.105 * k, 12), 'gesicht', 1],
-    [rundeck(s([[0.05, 0.62], [0.16, 0.5], [0.15, 0.93], [-0.02, 0.95], [-0.03, 0.8]]), 0.04, 3), 'haare', 2],
+    [rundeck(s([[-0.17, 0], [0.12, 0], [0.16, 0.42], [-0.02, 0.44]]), 0.05, K.rund), 'jacke', 1],
+    [kopf(...mitteK, 0.09 * k, 0.105 * k), 'gesicht', 1],
+    [rundeck(s([[0.05, 0.62], [0.16, 0.5], [0.15, 0.93], ...(eckig ? [[-0.03, 0.9]] : [[-0.02, 0.95], [-0.03, 0.8]])]), 0.04, K.rund), 'haare', 2],
   ]) auf.seite.auflegen(n, u, farbe, { ...lagen[l], links: true });
 }
 
@@ -498,12 +541,12 @@ export function einzelheiten(n, K, stufe) {
     vorn(n, K, g);
     leuchteHinten(n, K, g.rueckleuchten);
     hinten(n, K, g);
+    insassen(n, K, K.fein && stufe > 0);
     if (!K.fein) return;
     if (g.zeichen?.[0]) zeichen(n, K, 0, g.zeichen[0], g.zeichen[2]);
     if (g.zeichen?.[1]) zeichen(n, K, K.G.lang, g.zeichen[1]);
     fugen(n, K, g);
     griffe(n, K, stufe);
-    insassen(n, K, stufe > 0);
     if (stufe === 0) wischer(n, K, g);
   });
   if (stufe === 0) antenne(n, K);
