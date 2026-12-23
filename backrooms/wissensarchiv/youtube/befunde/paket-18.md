@@ -567,7 +567,7 @@ Kurzinhalt: Adam auf der Fitnessmesse FIBO 2026 (Köln): Massagestuhl, Bankdrüc
 - [Gag] 28:49 – Laufband-Stand: „Herzlich willkommen zu meinem Zweitkanal Laufband TV“; Laufband mit Google-Maps-Strecke über eine Brücke; Laufband zu schnell, Stopptaste geht nicht: „Spielstopp! … Officer!“, „jetzt erstmal 10 Wochen kein Sport mehr“ (30:03).
 - [Fakt] 30:44 – Klimmzug-/Hängestange mit Kreide – Bodybuilder schaffen nur eine Minute; ein Stand-Mitarbeiter schafft 35 Sekunden („sehr schwache Leistung“, Adam lacht).
 - [Gag] 31:44 – Gorilla-Kostüm-Interview: „War noch auf meiner Bucketlist: einmal Gorilla interviewen“; „er macht Ei, er würde mich niemals fressen“.
-- [Person] 32:51 – Kameramann Jakuno hält die Kamera auf 2,10 Meter Höhe, „damit ihr was sehen könnt“, weil sie beim Kampfsport erst in der fünften Reihe stehen.
+- [Person] 32:51 – Kameramann Yakuno hält die Kamera auf 2,10 Meter Höhe, „damit ihr was sehen könnt“, weil sie beim Kampfsport erst in der fünften Reihe stehen.
 - [Gag] 33:19 – Streamer Max Schradin schafft den Lauf auf dem steilen Laufband bis oben ins Ziel. Adam vergleicht am Logo auf dem Band, wie schnell es jetzt und vorhin „unter Schradin“ lief: „Ich will nichts unterstellen. Aber kann es sein, dass es einen Seniorenmodus gibt?“
 - [Fakt] 33:41 – Klamotten-Stand schenkt Adam eine große Tüte Muskelshirts („in paar Wochen passt da richtig gut rein“); „ich bin Influencer“; zwei Jungs haben noch mehr gelootet (34:28) – „ich habe mich mit dieser Tüte cool gefühlt“.
 - [Fakt] Beschreibung – Messe 2026, Werbelink mit Rabattcode [Marke].

@@ -182,7 +182,7 @@ Kurzinhalt: Statt eines Ortes haben die Zuschauer einen Studio-Talk gewählt: �
 - [Gag] 2:42:55 – Wer Probleme hat, soll anrufen: „Ich habe nämlich eine Ausbildung.“ Der andere bremst: „Das darf man nicht, ne?“ Erlaubt sei nur „freier Berater für psychologische Probleme“, und zwar vom Fresenius-Institut, „weil es gibt für alles ein Fresenius-Institut. Auch für Endlich Donnerstag gibt es mittlerweile schon ein Fresenius-Institut.“
 - [Mechanik] 2:44:01 – Julius 2,02 € Goslar (Clip „Mega-Challenge auf YouTube: Wir sind einfach bei Rot gegangen“).
 - [Idee] 2:44:32 – Videoanrufe zulassen und auf dem Studio-Fernseher hinten einblenden (der ist ein älteres Modell).
-- [Fakt] 2:46:18 – Jakuno 2 € Göppingen – „ungefähr ein Sechzehntel des Datenvolumens, das wir heute verbraucht haben“; Adam hat einen Flyer aus Polen mitgebracht.
+- [Fakt] 2:46:18 – Yakuno 2 € Göppingen – „ungefähr ein Sechzehntel des Datenvolumens, das wir heute verbraucht haben“; Adam hat einen Flyer aus Polen mitgebracht.
 - [Gag] 2:46:50 – „Bounty Time“ – „falls ihr eine dritte Bounty Time wolltet, das ist jetzt nicht mehr drin.“
 
 ### Teil 6 (ca. 2:47:40 – 3:17:40)

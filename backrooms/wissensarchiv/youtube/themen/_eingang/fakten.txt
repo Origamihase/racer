@@ -52,7 +52,7 @@ WrOy1hmGNl0|2015-06-14 (Upload)|40:00|Fakt|Matthew fuhr in Deutschland erstmals 
 Qm9J9ZQqCto|2015-09-01 (Upload)|0:37|Fakt|Schärfe „Stufe 10“, mit Capsaicin-Kristallen und Habanero-Chilis (2:17).
 Qm9J9ZQqCto|2015-09-01 (Upload)||Fakt|Adam isst gern scharf? – Nein, eher: unvorbereitet überfordert; „sehr unseriöse Sendung aus Berlin“ (2:48).
 sm9oJbms3vQ|2015-09-16 (Upload)|11:24|Fakt|80 % der in Berlin getroffenen Leute waren Junggesellenabschiede.
-sm9oJbms3vQ|2015-09-16 (Upload)|19:14|Fakt|Adam wünscht sich Mädels mit richtig bayerischem Dialekt (Fürth); Lernwort „Budaka“ (Leute aus Baden-Württemberg).
+sm9oJbms3vQ|2015-09-16 (Upload)|19:14|Fakt|Adam wünscht sich Mädels mit richtig bayerischem Dialekt (Fürth). Lernwort „Budaken“: So nennt die Oma auf dem Dorf die Kartoffeln. Adam: „Ach so, ich dachte, Budaken ist so eine Beleidigung.“ Daraus wird gleich eine erfundene für Leute „aus Baden-Württemberg oder so“: „Letztens ist eine Budaka auch bei uns auf dem Dorf gezogen.“ (Whisper)
 sm9oJbms3vQ|2015-09-16 (Upload)|42:38|Fakt|Adam registrierte eine eigene Parodie-Domain fürs Restaurant (absichtlich nicht responsive, zeigt je Browser etwas anderes). [echte Firma – kein Gag fürs Spiel]
 sm9oJbms3vQ|2015-09-16 (Upload)|44:07|Fakt|Adam betont: „Ich will mich nicht über die Leute lustig machen.“ [Obdachlose nicht verspotten]
 sm9oJbms3vQ|2015-09-16 (Upload)|49:03|Fakt|Folge 5 in Amsterdam (Zuschauerabstimmung auf skylinetv.com), ab dann 60–70 % in Ultra HD, obwohl Adam keinen UHD-Fernseher hat.
@@ -1482,7 +1482,7 @@ hwIbo9D8WAI|2018-05-10|38:40|Fakt|Spende "test 1234" für Frankfurt (Oder): Adam
 hwIbo9D8WAI|2018-05-10|40:30|Fakt|Die Ortsabstimmung ist so spannend, dass Adam kurz davor ist, Magenkrämpfe vorzuschützen: „dann gehe ich ins Hotelzimmer zurück und gucke mir das dann von der sicheren Entfernung ab“. In der ersten halben Stunde sei immer am meisten los. Dass er kaum geschlafen hat, nennt er „Schlafentgiftung“, so wie Biotanten fasten.
 hwIbo9D8WAI|2018-05-10|42:36|Fakt|Adam hatte den Spielzeugladen gefragt, ob sie 18–18:30 Uhr für den Stream öffnen – Feiertag vergessen.
 hwIbo9D8WAI|2018-05-10|52:04|Fakt|Keine Jacke mitgenommen, „in Frankfurt war es sehr warm“.
-hwIbo9D8WAI|2018-05-10|54:16|Fakt|Kieselstein-Trick am Kaugummiautomaten lehnt Adam ab: „asozial, dann geht der Automat fürs nächste Kind nicht mehr“.
+hwIbo9D8WAI|2018-05-10|54:16|Fakt|Kieselstein-Trick am Kaugummiautomaten lehnt Adam ab: „außerdem ist das asozial, weil dann kommt das nächste Kind und vielleicht geht dann der Automat nicht mehr“.
 hwIbo9D8WAI|2018-05-10|57:44|Fakt|Zuschauerfrage: Wäre das „Eintreten einer Tür günstiger gewesen“ als ein Schlüsseldienst für 484 Euro? Adam: „Das ist eine gute Frage.“ (Wessen Rechnung das war, bleibt offen.)
 hwIbo9D8WAI|2018-05-10|58:49|Fakt|Adam schloss versehentlich über Werbung in einer Bildschirmsperr-App ein Abo ab (beim Treffen in Nürnberg) und wunderte sich über die SMS.
 hwIbo9D8WAI|2018-05-10|1:01:50|Fakt|„Es ist jedes Mal schlechtes Wetter“ in Gifhorn.
@@ -2196,7 +2196,7 @@ it7nHO_a7oI|2022-05-26|0:32|Fakt|Früher gab es ein Offline-Experiment mit einem
 it7nHO_a7oI|2022-05-26|1:28|Fakt|Am Ende wirken „auf einmal 15 kilogramm“.
 it7nHO_a7oI|2022-05-26|8:05|Fakt|„ich lasse mir immer so kranken scheiß einfallen“.
 it7nHO_a7oI|2022-05-26|11:11|Fakt|Terminplan: in den nächsten Wochen viel unterwegs in Baden-Württemberg.
-it7nHO_a7oI|2022-05-26|12:36|Fakt|Dank an Kameramann Jakuno und an Ice Dragon (offenbar; Whisper „IC“), der im Ohr war; Adam: „Ich schreie durch Offenbach, weil ich kein Mikro mehr dabei habe.“.
+it7nHO_a7oI|2022-05-26|12:36|Fakt|Dank an Kameramann Yakuno und an Ice Dragon (offenbar; Whisper „IC“), der im Ohr war; Adam: „Ich schreie durch Offenbach, weil ich kein Mikro mehr dabei habe.“.
 K77rctUePKQ|2022-06-26|0:54|Fakt|Adam wohnt in Hessen und sagt zu den Nachbarn „Moin“, die halten es für eine Abkürzung von „guten Morgen“ – „es macht mich aggressiv des todes“; „wir sind der norden“.
 K77rctUePKQ|2022-06-26|1:25|Fakt|Adam in „ultra langen“ Beziehungen; Alter (Juni 2022): Chat sagt 32; Passanten schätzen 36/28/„knapp 27“.
 K77rctUePKQ|2022-06-26|11:24|Fakt|Beim Offenen Kanal Kiel: „ich habe auf twitch 3600 zuschauer und würde gern werbung für kiel machen“.
@@ -2510,7 +2510,7 @@ XRwjv__9TuI|2023-05-04|2:00:57|Fakt|Russ-Busse mit Generator und Musik, fast 100
 XRwjv__9TuI|2023-05-04|2:15:26|Fakt|Nach der Tour geht es in weniger als 48 Stunden nach Berlin.
 Ogd5pVtmQRU|2023-05-06||Fakt|Beschreibung – Werbe-Video (Sponsoren aus der Hardware-Branche); Streamerin Snowfox als Begleitung.
 Ogd5pVtmQRU|2023-05-06|3:15|Fakt|The International: letztes Preisgeld ca. 11 Mio. für Platz 1; Major-Ticket ca. 300 €; Preisgeld über Ingame-Verkäufe.
-Ogd5pVtmQRU|2023-05-06|4:21|Fakt|„die Community kennt mich als schnellen Esser und schnellen Trinker“; Kameramann „Jakuno“ trinkt so schnell, „er ist ein Zauberer“.
+Ogd5pVtmQRU|2023-05-06|4:21|Fakt|„die Community kennt mich als schnellen Esser und schnellen Trinker“; Kameramann „Yakuno“ trinkt so schnell, „er ist ein Zauberer“.
 Ogd5pVtmQRU|2023-05-06|9:10|Fakt|Neuer großer Patch (Karte 40 % größer) kurz vor dem Major.
 Ogd5pVtmQRU|2023-05-06|15:01|Fakt|Adam: „ich habe ein sogenanntes gemischtes Publikum“, viele zocken nicht, verstehen aber die Stimmung.
 Ogd5pVtmQRU|2023-05-06|17:16|Fakt|„Radler ist kein Alkohol“-Diskussion; WLAN-Hotspots nach diesem Motto benannt (Witz).
@@ -2632,7 +2632,7 @@ elqhzjupvdU|2023-08-19|22:31|Fakt|Adam überlegt, die Augenbrauen zu trimmen (�
 elqhzjupvdU|2023-08-19|31:14|Fakt|Verabschiedung: „ich hoffe, ich konnte euch ein bisschen ablenken vom Alltag, von der Hitze, von was auch immer“.
 szUfE6uucqg|2023-08-20 (Upload)|0:08|Fakt|Adam prägt sich die Abläufe jeder Fahrt ein, um die besten Stellen zu zeigen (erst Aussicht, dann Schwenk aufs panische Gesicht).
 szUfE6uucqg|2023-08-20 (Upload)|0:30|Fakt|Er hat „vor knapp einem Jahrzehnt“ begonnen, draußen live zu streamen; machte „letztes Jahr den ersten Looping-Achterbahn-Stream Europas im Europa-Park“ (0:47).
-szUfE6uucqg|2023-08-20 (Upload)|0:55|Fakt|Signal über 7 Modems gebündelt; im Park nur ein Mobilfunkmast; am Boden Kameramann Jakuno und Regie, die zwischen Signalen umschaltet.
+szUfE6uucqg|2023-08-20 (Upload)|0:55|Fakt|Signal über 7 Modems gebündelt; im Park nur ein Mobilfunkmast; am Boden Kameramann Yakuno und Regie, die zwischen Signalen umschaltet.
 szUfE6uucqg|2023-08-20 (Upload)|1:36|Fakt|Ein einzelnes Modem kostet laut Adam 2000 € (Whisper hört 1000 €), sieben davon waren im nass gewordenen Gerät; Adam hat mit dem Stream evtl. Verlust gemacht („Berufsrisiko“).
 szUfE6uucqg|2023-08-20 (Upload)|2:08|Fakt|Keine 48 Stunden vorher aus Kanada gelandet (7 vs Wild für Knossi), direkt danach Stream aus München, dann zum Heide Park für Tests.
 szUfE6uucqg|2023-08-20 (Upload)|2:30|Fakt|Adam hat alle Freizeitparks in Deutschland angefragt; Europa-Park hat für Ende Oktober (Halloween) zugesagt.

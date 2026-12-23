@@ -4,13 +4,13 @@ Hier liegt, was nicht zum Spiel gehört, aber zu gut ist, um verloren zu gehen. 
 
 ## wissensarchiv/ – SkylineTV-Wissensarchiv
 
-Ziel: „soviel wie möglich an SkylineTV-Live-Wissen sammeln“. Der Stand vom 23.12.2026 umfasst sieben Quellen mit zusammen 42.570 Einträgen, jeder mit Quelle:
+Ziel: „soviel wie möglich an SkylineTV-Live-Wissen sammeln“. Der Stand vom 23.12.2026 umfasst sieben Quellen mit zusammen 43.114 Einträgen, jeder mit Quelle:
 
 - **YouTube:** Der Kanal @SkylineTV ist komplett erfasst, 623 Videos. Alle 623 sind vollständig gelesen: 583 über YouTube-Transkripte, 9 über Gemini-Transkripte von Michael und 31 lange Aufzeichnungen von 2017/18 über Whisper. Whisper tippt auf Michaels Laptop die Tonspur ab. Darin steckt unter anderem die Entstehung von BrunnenTV (Augsburg, 04.05.2017).
-  Am 22. und 23.12.2026 kam die zweite Lesung dazu: 573 Videos noch einmal von der ersten bis zur letzten Minute, 302 davon mit YouTube-Untertiteln und Whisper-Text nebeneinander. Das brachte 10.274 neue Einträge (`paket-70.md` bis `paket-135.md`) und 4.414 Berichtigungen. Die übrigen 50 Videos folgen, sobald Whisper mit ihnen fertig ist.
+  Am 22. und 23.12.2026 kam die zweite Lesung dazu: 574 Videos noch einmal von der ersten bis zur letzten Minute, 303 davon mit YouTube-Untertiteln und Whisper-Text nebeneinander. Das brachte 10.295 neue Einträge (`paket-70.md` bis `paket-136.md`) und 4.439 Berichtigungen. Die übrigen 49 Videos folgen, sobald Whisper mit ihnen fertig ist.
 - **Twitch:** Alle 1.018 Clips und 7 VODs von skylinetvlive (2019 bis 2026), abgetippt mit Whisper, 2.374 Einträge (`twitch/befunde/paket-01.md` bis `paket-05.md`, nach Datum geordnet). Am 23.12.2026 ein zweites Mal gelesen: 707 Notizen berichtigt, alle Zitate mit den Abschriften verglichen. Bei 975 Clips steht jetzt der Stream, aus dem sie stammen, bei 304 dieselbe Stelle im YouTube-Video. Ein VOD (1134958247) ist nur für Abonnenten und fehlt.
 - **BrunnenTV-Kanal:** Alle 94 Videos des Kanals @BrunnenTV (2017 bis 2022), abgetippt mit Whisper, 365 Einträge (`brunnentv/befunde.md`), mit einer Auswertung des Formats am Ende.
-- **SkylineTV-Wiki:** Der Export vom 15.11.2026 ist vollständig gelesen, 1.863 Seiten mit Inhalt.
+- **SkylineTV-Wiki:** Der Export vom 15.11.2026 ist vollständig gelesen, 1.863 Seiten mit Inhalt, zusammen 6.062 Einträge. Alle 1.111 Streams der Streamliste haben einen Eintrag, auch die, zu denen das Wiki nur Tag, Ort, Gäste und Zahlen kennt (`wiki/befunde/paket-09.md`). Die Auswertung der Liste steht als Kapitel „SkylineTV LIVE in Zahlen“ in `youtube/themen/adam-und-skylinetv.md`.
 - **Presse:** 41 selbst recherchierte Berichte (dazu der StreamRecorder-Profiltext) und 153 weitere aus Michaels Gemini-Pressespiegel. Bei jedem steht, ob der Link geprüft wurde.
 - **Podcast:** Henke's Corner #72 (funk), die einzige Podcastfolge mit Adam, vollständig ausgewertet und zweimal gelesen, 308 Einträge.
 - **Nachrufe:** Reaktionen anderer Streamer auf Adams Tod (Zusammenschnitt X24jN1hYF_U und vier Videos fremder Kanäle), der Jahresrückblick von Simplicissimus (7HxkY_QPg7U), Knossis Abschiedsstream, sein Erinnerungsvideo „Die besten Momente von Adam & Knossi“ (TpIb4HGHoDU) und Verenas Streams, zusammen 429 Einträge. Alles zu Tod und Trauer ist „[kein Gag]“. Verena erzählt dort freiwillig öffentlich, wie sie und Adam sich kennengelernt haben (TwitchCon Paris 2023, das „Date, das gar kein Date war“, der erste Kuss). Diese Geschichten dürfen laut Michael ins Spiel. Alle Beteiligten haben ihre Geschichten selbst öffentlich erzählt; auf Michaels Wunsch stehen sie hier im Archiv.
@@ -34,7 +34,7 @@ Lebensdaten laut Michael: 03.10.1988 bis 18.10.2026. Abweichende Angaben in einz
 | `youtube/seite/` | die durchsuchbare Archivseite (`index.html` + `archiv.json`, gebaut mit `youtube/site2.py` aus allen Quellen); ein Klick auf einen Tag zeigt alles, was es zu diesem Stream gibt |
 | `youtube/gemini/GEMINI-PROMPT.md` | Prompt, mit dem Michael fehlende Transkripte mit Gemini erstellt |
 | `LESEAUFTRAG.md`, `wiki/LESEAUFTRAG.md`, `youtube/themen/AUFTRAG.md` | Aufträge, nach denen gelesen und zusammengefasst wurde |
-| `youtube/*.py`, `wiki/*.py` | Werkzeuge: `ingest.py`, `gemini_ingest.py` und `whisper_ingest.py` (Transkripte → Archiv), `batch.py`/`mark.py` (Lesepakete), `sammeln.py`, `site2.py`, `wiki_ingest.py`, `wiki_pakete.py` |
+| `youtube/*.py`, `wiki/*.py` | Werkzeuge: `ingest.py`, `gemini_ingest.py` und `whisper_ingest.py` (Transkripte → Archiv), `batch.py`/`mark.py` (Lesepakete), `sammeln.py`, `site2.py`, `wiki_ingest.py`, `wiki_pakete.py`, `streamdaten.py` (schreibt `wiki/befunde/paket-09.md`) und `streamzahlen.py` (schreibt das Kapitel „SkylineTV LIVE in Zahlen“) |
 
 Rohtexte sind absichtlich nicht im Repository, weil das Repository öffentlich ist: YouTube-, Twitch-, Whisper- und Podcast-Transkripte, Wiki-Seiten im Volltext und das Pressespiegel-PDF. Sie liegen weiter in den Projektdateien (`youtube/roh/`, `wiki/roh/`, `podcast/roh/`, `whisper/`). Der Ordner hier ist eine Kopie, geändert wird in den Projektdateien.
 

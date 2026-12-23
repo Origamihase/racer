@@ -489,7 +489,7 @@ Stream: 2025-10-18 | Gruselstream im Movie Park | Bottrop
 Video: https://youtu.be/jJMREOaqysk?t=391
 Kurzinhalt: Movie Park: Adam fährt mit Nici die Achterbahn „Operation Enterprise“ (laut Titel), schreit und wird beglückwünscht.
 - [Ort] Movie Park Germany (laut Titel), Achterbahn „Operation Enterprise“.
-- [Person] Nici/Niki – Begleiterin.
+- [Person] Nici/Niki – Begleiter (Nici Stemmler).
 - [Gag] 00:51 – „Herzlichen Glückwunsch, Adam. Erstmal atmen.“
 
 ## keinscamautomat ist doch scam (twc-AbrasiveKindShrimpHoneyBadger-M6bj_qZmv7jT7R5E, 2025-10-23, clip, achPhinchen)

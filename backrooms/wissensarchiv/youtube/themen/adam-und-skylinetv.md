@@ -1,6 +1,6 @@
 # SkylineTV LIVE – Fakten über Adam und SkylineTV
 
-Themenübersicht aus den Befunden zu den ersten 583 Transkripten (Eingang: `_eingang/fakten.txt`, 3.745 Zeilen, Kategorie „Fakt“), am 22. und 23.12.2026 ergänzt um 389 Belege aus der zweiten Lesung mit den Whisper-Abschriften (jetzt 623 Videos), aus Twitch-Clips und aus dem Podcast Henke's Corner. Sie beginnt mit einer Zeitleiste nach Jahren. Darauf folgen Person und Lebenslauf, Kanal-Geschichte, Vorlieben und Abneigungen, Essen und Trinken, Gewohnheiten, Zahlen und Rekorde, Technik, Finanzierung und am Ende die Einzelstücke.
+Themenübersicht aus den Befunden zu den ersten 583 Transkripten (Eingang: `_eingang/fakten.txt`, 3.745 Zeilen, Kategorie „Fakt“), am 22. und 23.12.2026 ergänzt um 392 Belege aus der zweiten Lesung mit den Whisper-Abschriften (jetzt 623 Videos), aus Twitch-Clips und aus dem Podcast Henke's Corner. Sie beginnt mit einer Zeitleiste nach Jahren. Darauf folgen Person und Lebenslauf, Kanal-Geschichte, Vorlieben und Abneigungen, Essen und Trinken, Gewohnheiten, Zahlen und Rekorde, Technik, Finanzierung und am Ende die Einzelstücke.
 
 Hinweise zur Lesart:
 - Belege kommen aus vier Quellen: aus den Videos des Kanals (`youtu.be` mit Sprungmarke), aus Twitch-Clips (`clips.twitch.tv`, ohne Sprungmarke; das Datum ist auch hier der Tag des Streams) und aus dem Podcast Henke's Corner #72 mit Adam. Er wurde am 21.02.2025 aufgenommen und erschien am 05.03.2025, seine Zeilen beginnen mit „Podcast“. Einzelne Belege führen ins SkylineTV-Wiki (`skylinetv.live`), auch dort ist das Datum der Tag des Streams, soweit es einen gibt.
@@ -35,6 +35,7 @@ SkylineTV erscheint als geschnittene „Reisecomedy“ mit nummerierten Folgen. 
 - 2015-02-08 (Upload) · https://youtu.be/-SP8k8BW9YI · Kassandra, gesprochen von „der einzigartigen Jasmin“
 - 2015-05-03 (Upload) · https://youtu.be/bR_KNw2caaE?t=36 · April 2015: 163 Abonnenten
 - 2015-09-16 (Upload) · https://youtu.be/sm9oJbms3vQ?t=2943 · Folge 5 in Amsterdam, per Zuschauerabstimmung gewählt, 60–70 % in Ultra HD
+- 2015-09-16 (Upload) · https://youtu.be/sm9oJbms3vQ?t=2435 · „ich habe ja kein Netzwerk, das für mich wirbt, ich mache ja den ganzen Kram alleine“
 - 2015-12-19 (Upload) · https://youtu.be/Axxps5NeolI · Folge 6 „für 90 kleine Eurocent“
 - 2016-03-30 (Upload) · https://youtu.be/-OTqxaePerY?t=151 · Folge 7 komplett in 4K: eine Stunde über Pisa
 - 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=92 · 2016: „meine restlichen 7000 € für eine Plastikkarte der Deutschen Bahn“
@@ -473,7 +474,7 @@ Einige Zuschauer prägten den Kanal mit großen Spenden. Bekannt sind „Meister
 - insgesamt 14 Erwähnungen von Meister Proper
 
 ### Das Team: Kameramänner, Moderatoren, Helfer
-Am Anfang war Adam oft allein unterwegs, mit Selfiestick („Safestick“). Später übernahmen „Ehrenmänner“ die Kamera, darunter Tom, Chris aus Hamburg, Jakuno, Bauma und Thomas. CF, ebenfalls aus Hamburg, saß im „Sprachstudio“, prüfte die Technik und fasste Adam den Chat ins Ohr zusammen (nicht mit Kamera-Chris verwechseln). Wie oft ein Kameramann dabei war, wird unterschiedlich angegeben: einmal 40 % der Streams mit Safestick, einmal 95 % mit Kameramann. Zusammenfassungen schnitten unter anderem Polarstorm, Jana, Julia, Lauri, shocki5 und Mathias Unrein. Ab 2023 arbeitet Adam mit einem eigenen Produktionsteam.
+Am Anfang war Adam oft allein unterwegs, mit Selfiestick („Safestick“). Später übernahmen „Ehrenmänner“ die Kamera, darunter Tom, Chris aus Hamburg, Yakuno, Bauma und Thomas. CF, ebenfalls aus Hamburg, saß im „Sprachstudio“, prüfte die Technik und fasste Adam den Chat ins Ohr zusammen (nicht mit Kamera-Chris verwechseln). Wie oft ein Kameramann dabei war, wird unterschiedlich angegeben: einmal 40 % der Streams mit Safestick, einmal 95 % mit Kameramann. Zusammenfassungen schnitten unter anderem Polarstorm, Jana, Julia, Lauri, shocki5 und Mathias Unrein. Ab 2023 arbeitet Adam mit einem eigenen Produktionsteam.
 - 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=12608 · Arbeitsteilung beim Schnitt: Polarstorm macht die Highlights, „und ich mache dann immer die Aufzeichnung“
 - 2017-05-18 · https://youtu.be/Kj4ybwL1-0Y · 11–12 Kameramänner angefragt, Tom 9 Stunden Zug
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=3332 · Zusammenfassungen schneidet Jana (die Untertitel hören „Diana“)
@@ -1243,6 +1244,198 @@ Es gibt viele kleinere Rekorde und Zahlen: ein Kälterekord in Coburg mit −12 
 
 ---
 
+## SkylineTV LIVE in Zahlen
+Gezählt aus der Episodenliste und den Streamseiten des SkylineTV-Wikis, vom 21. Januar 2017 bis zum 19. September 2026. Das Wiki selbst führt solche Listen nur bis 2021 oder 2023.
+
+### 184 Donnerstage am Stück
+Vom 23. März 2017 bis zum 24. September 2020 steht an jedem Donnerstag mindestens ein regulärer Stream in der Liste: 184-mal hintereinander, dreieinhalb Jahre lang, ohne eine einzige Lücke. Adams „ohne Ausnahme jeden Donnerstag“ stimmt also. Auf die Serie folgt die längste Pause der Liste, 76 Tage (27.9.2020 bis 12.12.2020). Die nächstlängste Serie sind 26 Donnerstage (1.4.2021 bis 23.9.2021). An den meisten Tagen hintereinander war Adam auf der Reise in die USA live: 16 (27.12.2021 bis 11.1.2022).
+- 2017-03-23 · https://skylinetv.live/wiki/index.php?title=23.03.2017_Berlin · der erste Donnerstag der Serie: Berlin
+- 2018-05-24 · https://youtu.be/i18ttNga9wE?t=4688 · Bocholt: „über 60 Folgen“ ununterbrochen jeden Donnerstag, es ist der 62. Donnerstag
+- 2018-06-17 (Upload) · https://youtu.be/HOW1rdb3EsQ?t=0 · „seit Frühjahr 2017 ohne Ausnahme jeden Donnerstag woanders“
+- 2018-11-16 · https://youtu.be/PhPI5puqP5Q?t=1020 · seit zwei Jahren „ohne Pause, jeden Donnerstag an einem anderen Ort“
+- 2020-09-24 · https://skylinetv.live/wiki/index.php?title=24.09.2020_Am_Rasterelektronenmikroskop · der letzte Donnerstag der Serie: am Rasterelektronenmikroskop
+
+### 1.111 Streams in zehn Jahren
+So viele Einträge hat die Liste: 893 reguläre Streams, 113 Bonusstreams und 105 VIP-Streams, an 1.020 verschiedenen Tagen. Mehrtägige Touren stehen darin in Teilen. Aus dem Donnerstag wurde mit den Jahren das Wochenende.
+| Jahr | Streams | an Tagen | donnerstags | am Wochenende |
+|---|---|---|---|---|
+| 2017 | 61 | 59 | 45 | 4 |
+| 2018 | 63 | 62 | 52 | 5 |
+| 2019 | 100 | 97 | 53 | 26 |
+| 2020 | 108 | 101 | 46 | 25 |
+| 2021 | 123 | 107 | 42 | 51 |
+| 2022 | 153 | 137 | 35 | 58 |
+| 2023 | 149 | 144 | 21 | 59 |
+| 2024 | 123 | 115 | 15 | 56 |
+| 2025 | 140 | 121 | 12 | 66 |
+| 2026 | 91 | 77 | 14 | 44 |
+- 2018-08-02 · https://skylinetv.live/wiki/index.php?title=02.08.2018_M%C3%BClheim · Stream Nummer 100: „Mülheim“ (Mülheim an der Ruhr, Essen)
+- 2022-04-23 · https://skylinetv.live/wiki/index.php?title=23.04.2022_Bowling · Stream Nummer 500: „Bowling“ (Hessen)
+- 2025-12-16 · https://skylinetv.live/wiki/index.php?title=16.12.2025_Kleiner_Cozy_Stream_mit_Challenge · Stream Nummer 1.000: „Kleiner Cozy Stream mit Challenge“ (Zuhause)
+
+### Wer die Kamera hielt
+Am häufigsten Adam selbst: Anfangs steht dafür „Selfie-Stick“ in der Liste, ab 2019 meist einfach „Adam“. Fest montiert ist die Kamera vor allem zu Hause und im Auto. Von den 837 regulären Streams mit Angabe hatten 53 % jemanden an der Kamera. 2018 nannte Adam dafür innerhalb von drei Wochen zwei sehr verschiedene Zahlen. Die Liste sagt für die Zeit bis dahin: 84 % mit Kameramann.
+| Name | Streams | Zeitraum | die meisten |
+|---|---|---|---|
+| Adam selbst | 369 | 2017 bis 2026 | 2022: 72 |
+| fest montiert | 224 | 2017 bis 2026 | 2020: 52 |
+| Yakuno | 203 | 2018 bis 2026 | 2024: 45 |
+| Bauma | 82 | 2020 bis 2026 | 2026: 34 |
+| IceDragon | 38 | 2017 bis 2023 | 2019: 10 |
+| Flo | 37 | 2023 bis 2026 | 2026: 29 |
+| MG-Chris | 33 | 2017 bis 2019 | 2017: 14 |
+| DomCe | 30 | 2019 bis 2026 | 2020: 10 |
+| Tom Knoll | 29 | 2017 bis 2022 | 2017: 17 |
+| Florian | 21 | 2018 bis 2024 | 2023: 8 |
+| Moritz | 21 | 2024 bis 2026 | 2025: 12 |
+| Leon | 17 | 2025 | 2025: 17 |
+| Jana | 14 | 2020 bis 2021 | 2021: 11 |
+| Jurek | 12 | 2018 bis 2022 | 2019: 5 |
+- 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=625 · Adam: etwa 40 % der Produktionen mit Selfie-Stick
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=13398 · Adam: ca. 95 % mit Kameramann
+- https://skylinetv.live/wiki/index.php?title=Kameramensch · das Wiki schätzt „etwa 75%“ der regulären Streams
+
+### Wer im Sprachstudio saß
+Das Sprachstudio liest Adam den Chat ins Ohr und behält nebenbei die Technik im Blick. Zum ersten Mal am 23. März 2017 in Berlin, damals mit Jana. In 336 Streams steht in der Liste „ohne“.
+| Name | Streams | Zeitraum | die meisten |
+|---|---|---|---|
+| IceDragon | 433 | 2017 bis 2026 | 2022: 78 |
+| Nils | 118 | 2021 bis 2026 | 2022: 27 |
+| CF | 104 | 2017 bis 2020 | 2018: 39 |
+| Muyinna | 28 | 2025 bis 2026 | 2026: 26 |
+| Jana | 15 | 2017 bis 2021 | 2018: 7 |
+| Delta | 7 | 2025 | 2025: 7 |
+| Malte | 6 | 2018 bis 2022 | 2019: 2 |
+| MrMonsterjamer | 4 | 2019 | 2019: 4 |
+| Kaddi Wunder | 3 | 2019 | 2019: 3 |
+- https://skylinetv.live/wiki/index.php?title=Sprachstudio · die Seite des Wikis dazu, mit allen Aufgaben
+
+### Guides und Gäste: wer am häufigsten dabei war
+In 647 von 1.111 Streams nennt die Liste keinen Guide. Sonst stehen dort rund 290 verschiedene Namen, rund 190 davon genau einmal. Gezählt sind Tage, weil die Touren in Teilen in der Liste stehen.
+| Name | Tage | Zeitraum |
+|---|---|---|
+| Annika | 26 | 2023 bis 2026 |
+| Nici Stemmler | 22 | 2025 bis 2026 |
+| Malte | 20 | 2017 bis 2025 |
+| Paul Frege | 19 | 2025 bis 2026 |
+| Bauma | 16 | 2019 bis 2025 |
+| Ronny Berger | 16 | 2024 bis 2026 |
+| Jana | 14 | 2017 bis 2022 |
+| Knossi | 14 | 2022 bis 2026 |
+| Schradin | 14 | 2025 bis 2026 |
+| Trymacs | 14 | 2025 bis 2026 |
+| Zarbex | 14 | 2025 bis 2026 |
+| CF | 12 | 2017 bis 2021 |
+| Adi Totoro | 12 | 2025 |
+| Marc Eggers | 12 | 2025 |
+| Tim Wawambo | 9 | 2017 bis 2021 |
+| MeikD | 9 | 2023 |
+| Elten (Guide aus Hannover, im Wiki „Elton“) | 8 | 2017 bis 2024 |
+| GTime | 8 | 2026 |
+| Reeze | 8 | 2026 |
+| Julian Schlichting | 7 | 2017 bis 2025 |
+| Kaddi Wunder | 7 | 2019 bis 2020 |
+| McBern | 7 | 2020 bis 2025 |
+| Mathias | 7 | 2023 |
+| Jennyan | 7 | 2025 bis 2026 |
+| Holger Kreymeier | 6 | 2017 bis 2020 |
+| MrMonsterjamer | 6 | 2018 bis 2019 |
+| Delta | 6 | 2019 bis 2023 |
+| Toast Kawaii | 6 | 2019 bis 2022 |
+| Yakuno | 6 | 2023 bis 2024 |
+| Panikfee | 6 | 2023 bis 2026 |
+
+### 34 Länder und über 400 Orte
+874 der 1.111 Streams kamen aus Deutschland. Am häufigsten: Frankfurt am Main (136), Köln (65), Hamburg (59), Berlin (43), Leipzig (20), München (19), Düsseldorf (17), Hannover (14), Nürnberg (13), Fulda (13), Kassel (11), Gifhorn (11). Flüge und Streams von zu Hause zählen nicht mit.
+| Land | Streams | zum ersten Mal |
+|---|---|---|
+| Deutschland | 874 | 21.1.2017 Berlin |
+| USA | 45 | 7.2.2019 Las Vegas |
+| Schweiz | 21 | 18.5.2017 Kreuzlingen |
+| Frankreich | 21 | 9.3.2022 Nizza |
+| Spanien | 20 | 14.6.2018 Valencia |
+| Österreich | 19 | 14.9.2017 Graz |
+| Polen | 16 | 28.8.2017 Krakau |
+| Italien | 13 | 26.7.2018 Turin |
+| Finnland | 13 | 28.4.2023 Helsinki |
+| Niederlande | 12 | 24.5.2018 Dinxperlo |
+| Norwegen | 7 | 27.10.2021 Oslo |
+| Portugal | 6 | 8.9.2022 Funchal |
+| Japan | 6 | 6.11.2022 Tokio |
+| Großbritannien | 4 | 8.3.2018 London |
+| Tschechien | 4 | 31.7.2021 Roßhaupt |
+| Dänemark | 4 | 25.4.2023 Halsskov |
+| Schweden | 4 | 25.4.2023 Malmö |
+| Südafrika | 3 | 18.1.2018 Kapstadt |
+| Jordanien | 2 | 29.1.2020 Petra |
+| Belgien | 2 | 9.7.2020 Brüssel |
+| Monaco | 2 | 9.3.2022 Monaco |
+| Kroatien | 2 | 3.2.2023 Osijek |
+| Malta | 1 | 7.6.2018 Mellieha |
+| Litauen | 1 | 14.2.2019 Vilnius |
+| Irland | 1 | 15.8.2019 Dublin |
+| Luxemburg | 1 | 22.7.2021 Luxemburg |
+| Liechtenstein | 1 | 15.4.2022 Vaduz |
+| Vatikanstadt | 1 | 24.11.2022 Vatikanstadt |
+| Kanada | 1 | 11.8.2023 Vancouver |
+| Mexiko | 1 | 7.6.2024 Monterrey |
+| Kap Verde | 1 | 6.11.2024 São Vicente |
+| Armenien | 1 | 24.5.2025 Jerewan |
+| Panama | 1 | 6.4.2026 |
+| Dominikanische Republik | 1 | 8.4.2026 Santo Domingo Este |
+
+### Wie lange ein Stream dauert
+Bei 584 Streams steht die Dauer im Wiki, fast alle ab 2021. Zusammen sind das 3.015 Stunden, also 125 Tage rund um die Uhr. „In der Mitte“ heißt: Die eine Hälfte der Streams dauerte länger, die andere kürzer.
+| Jahr | Streams mit Angabe | zusammen | in der Mitte |
+|---|---|---|---|
+| 2021 | 38 | 129 Stunden | 2 Std. 59 Min. |
+| 2022 | 111 | 426 Stunden | 3 Std. 15 Min. |
+| 2023 | 135 | 615 Stunden | 4 Std. 20 Min. |
+| 2024 | 114 | 556 Stunden | 4 Std. 17 Min. |
+| 2025 | 101 | 739 Stunden | 4 Std. 41 Min. |
+| 2026 | 69 | 504 Stunden | 4 Std. 40 Min. |
+- 2026-05-03 · https://skylinetv.live/wiki/index.php?title=03.05.2026_Liegeradtour_2026_Tag_1 · 138 Stunden 52 Minuten: „Liegeradtour 2026“, die ganze Tour am Stück live
+- 2025-04-14 · https://skylinetv.live/wiki/index.php?title=14.04.2025_Laufbandrad-Tour_Tag_1 · 119 Stunden 56 Minuten: „Laufbandrad-Tour“, die ganze Tour am Stück live
+- 2025-12-06 · https://skylinetv.live/wiki/index.php?title=06.12.2025_Weihnachtsttour_2025 · 101 Stunden 40 Minuten: „Weihnachtstour 2025“, die ganze Tour am Stück live
+- 2025-07-03 · https://skylinetv.live/wiki/index.php?title=03.07.2025_Navi_Ferngesteuert_XXL · 24 Stunden 23 Minuten: „Navi Ferngesteuert XXL“
+- 2025-08-30 · https://skylinetv.live/wiki/index.php?title=30.08.2025_Barcelona_IRL_%26_Poker_mit_Knossi · 12 Stunden 27 Minuten: „Barcelona IRL & Poker mit Knossi“
+- 2025-12-24 · https://skylinetv.live/wiki/index.php?title=24.12.2025_Cozy_Heiligabend_2025 · 11 Stunden 50 Minuten: „Cozy Heiligabend 2025“
+- 2025-10-04 · https://skylinetv.live/wiki/index.php?title=04.10.2025_Herofest_2025_2/2 · 11 Stunden 16 Minuten: „Herofest 2025 2/2“
+- 2023-10-14 · https://skylinetv.live/wiki/index.php?title=14.10.2023_Herofest_%26_Switzerlan · 11 Stunden 16 Minuten: „Herofest & Switzerlan“
+
+### Die meisten Zuschauer auf Twitch
+Zu 529 Streams ab 2022 nennt das Wiki den Höchstwert und den Durchschnitt. Der höchste Durchschnitt gehört dem Stream „Mit Knossi durch Rastatt“ vom 5. Juli 2022: 23.619.
+| Jahr | Streams mit Angabe | Höchstwert in der Mitte | Durchschnitt in der Mitte |
+|---|---|---|---|
+| 2022 | 110 | 3.250 | 2.389 |
+| 2023 | 135 | 4.702 | 3.452 |
+| 2024 | 114 | 6.707 | 5.029 |
+| 2025 | 101 | 3.970 | 3.004 |
+| 2026 | 69 | 3.702 | 2.681 |
+- 2025-04-27 · https://skylinetv.live/wiki/index.php?title=27.04.2025_Dein_Super_Stream%3A_Pre-Show · 46.040 (im Schnitt 10.307): „Dein Super Stream: Pre-Show“
+- 2024-09-22 · https://skylinetv.live/wiki/index.php?title=22.09.2024_Den_Monte-Knossi-Camper_zur%C3%BCckbringen · 35.062 (im Schnitt 14.681): „Den Monte-Knossi-Camper zurückbringen“
+- 2022-07-05 · https://skylinetv.live/wiki/index.php?title=05.07.2022_Mit_Knossi_durch_Rastatt · 30.995 (im Schnitt 23.619): „Mit Knossi durch Rastatt“
+- 2023-08-26 · https://skylinetv.live/wiki/index.php?title=26.08.2023_Gamescom_2023_-_Der_Samstag · 20.085 (im Schnitt 14.254): „Gamescom 2023 - Der Samstag“
+- 2023-08-27 · https://skylinetv.live/wiki/index.php?title=27.08.2023_Gamescom_2023_-_Der_Sonntag · 18.777 (im Schnitt 14.866): „Gamescom 2023 - Der Sonntag“
+- 2024-12-31 · https://skylinetv.live/wiki/index.php?title=31.12.2024_Silvester_2024 · 17.493 (im Schnitt 12.282): „Silvester 2024“
+- 2023-07-30 · https://skylinetv.live/wiki/index.php?title=30.07.2023_Battle_of_the_Socials_-_Backstage-Stream · 17.454 (im Schnitt 13.482): „Battle of the Socials - Backstage-Stream“
+- 2024-06-14 · https://skylinetv.live/wiki/index.php?title=14.06.2024_Vor_dem_Er%C3%B6ffnugsspiel_der_Fussball_EM_2024 · 17.042 (im Schnitt 11.477): „Vor dem Eröffnungsspiel der Fussball EM 2024“
+- 2023-08-25 · https://skylinetv.live/wiki/index.php?title=25.08.2023_Gamescom_2023_-_Der_Freitag · 16.744 (im Schnitt 12.299): „Gamescom 2023 - Der Freitag“
+- 2024-12-05 · https://skylinetv.live/wiki/index.php?title=05.12.2024_Streamawards_Pre-Show · 16.303 (im Schnitt 8.784): „Streamawards Pre-Show“
+- 2022-08-26 · https://skylinetv.live/wiki/index.php?title=26.08.2022_Gamescom_-_Tag_2 · 16.174 (im Schnitt 11.157): „Gamescom - Tag 2“
+- 2024-10-12 · https://skylinetv.live/wiki/index.php?title=12.10.2024_infa_Einkaufsmesse_2024 · 15.298 (im Schnitt 6.016): „infa Einkaufsmesse 2024“
+- 2025-12-04 · https://skylinetv.live/wiki/index.php?title=04.12.2025_Stream_Awards_2025_-_Preshow_Stream · 14.696 (im Schnitt 9.271): „Stream Awards 2025 - Preshow Stream“
+- 2024-08-25 · https://skylinetv.live/wiki/index.php?title=25.08.2024_Gamescom_2024_Tag_4/4 · 14.502 (im Schnitt 9.860): „Gamescom 2024 Tag 4/4“
+- 2024-08-24 · https://skylinetv.live/wiki/index.php?title=24.08.2024_Gamescom_2024_Tag_3/4 · 13.903 (im Schnitt 9.884): „Gamescom 2024 Tag 3/4“
+
+### Adams eigene Zahlen, nachgezählt
+Adam nennt in den Streams gern Zahlen über seine Sendung. Mit der Streamliste lassen sie sich prüfen, und meistens stimmen sie.
+- 2017-08-31 · https://youtu.be/CwcATwClfWg?t=10170 · „12 von 16 Bundesländern“: Die Liste kommt bis zu diesem Tag auf 13, es fehlen nur Bremen, Sachsen-Anhalt und Schleswig-Holstein
+- 2018-02-08 · https://youtu.be/9LlhMHVoA3c?t=760 · „50 oder so“ Städte: Die Liste nennt bis dahin 51 verschiedene Orte
+- 2018-05-24 · https://youtu.be/i18ttNga9wE?t=12442 · über 55 Sendungen in Deutschland: Es sind 62 reguläre
+- 2018-05-31 · https://youtu.be/nHTChGOewT8 · „über 100“ Livestreams steht im Titel des Videos vom 23.6.2018: Die Liste zählt an dem Tag 94
+- 2018-06-21 · https://youtu.be/ynEnKRIm_c0?t=0 · „Folge 66“ aus Wolfsburg: Es ist genau der 66. Donnerstag der Serie
+
 ## 8. Technik
 
 ### Handys und SIM-Bündelung
@@ -1281,8 +1474,32 @@ Das Equipment steckt im Rucksack. 2017 wiegt er 12 kg, später mit „10.000 Pow
 - 2023-08-20 (Upload) · https://youtu.be/szUfE6uucqg?t=96 · ein einzelnes Modem kostet laut Adam 2000 € (Whisper hört 1000 €), sieben davon stecken im nass gewordenen Gerät
 - 2025-05-24 · https://youtu.be/scseaZ5VoeQ?t=124 · McBerns Rucksack, ein Unikat von „Rheinkind“
 
+### Powerbanks, leere Akkus und vergessene Kabel
+Stundenlang live zu sein frisst Strom. Am Anfang lässt Adam sich ein Akkukabel für 20 Euro anfertigen, 2018 trägt er fünf Powerbanks durch London, und jede bekommt ein Etikett mit Kaufdatum und Ladezyklen. Trotzdem fehlt im entscheidenden Moment gern das Kabel. Auf einer Messe in Leipzig sucht er 2023 mitten im Stream eine Powerbank und findet den Stand mit den besten erst danach.
+- 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=5950 · Coburg: „dann habe ich bei einem Dienstleister in Hamburg extra ein Kabel machen lassen für 20 Euro, damit der Akku zu diesem Streaming-Gerät führen kann“
+- 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=7215 · Augsburg, im Café: „Ich muss mir mal eine Powerbank kaufen, aber ich kann es mir nicht leisten. Nee, Spaß.“
+- 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=7541 · Augsburg, das Handy hängt am Laptop: „Ich bin nämlich bei 17%. Und wir haben noch so viel Stream vor uns.“
+- 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=9768 · Hannover, die neue Powerbank aus Spenden hat noch 70 Prozent: „da könnte ich jetzt mein Handy aufladen, wenn ich das Kabel nicht“ vergessen hätte. „Weil ich einfach nur losrennen wollte“
+- 2017-07-27 · https://youtu.be/pybrIitrUk8?t=10136 · Stuttgart: „mein Mobiltelefon wird in 30 Sekunden runtergefahren“ … „ich glaube, ich schaffe das nicht“ … „Ich habe es geschafft“, trotz Wackelkontakt
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=15163 · Augsburg, Stromversorgung im Pub: „Kann man irgendein Foto von dieser Kabeleskalation machen?“
+- 2018-01-20 · https://youtu.be/UpscqyLN138?t=14132 · Kapstadt: „ich glaube, dass ich gar kein Ladekabel mit habe“ … „Jetzt ist mein Handy aus. Ist aber witzig, weil wir eh sowieso jetzt ein bisschen am Ende sind.“
+- 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=16843 · Bielefeld: „ich habe vor Kapstadt Powerbanks gekauft. Das alleine hat 200 Euro gekostet, damit wir wirklich stundenlang auf der Sendung bleiben können“
+- 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=17186 · Bielefeld: „Dank Powerbänken. Auch von euren Gebühren. Gebühren sage ich schon.“
+- 2018-03-08 · https://youtu.be/u8sHNWmPoNY?t=13100 · London: „ich habe insgesamt in meinem Rucksack fünf Powerbanks“
+- 2018-03-29 · https://youtu.be/s-PawEX72hw?t=1844 · Hamburg: Die Powerbank blieb im Gepäck bei CF liegen, und der bringt sie mitten im Stream vorbei. „Wenn das mal kein großes CF-Loben ist, dann weiß ich auch nicht mehr.“
+- 2018-03-29 · https://youtu.be/s-PawEX72hw?t=1863 · Hamburg, eine zweite zur Sicherheit lehnt er ab: „Risiko, ich bin mir genauso sicher wie vorhin, als ich zu dir sagte: Ja, ja, ich hab alles mit.“
+- 2018-03-29 · https://youtu.be/s-PawEX72hw?t=1914 · Hamburg, Buchführung mit Etiketten: „ich mache mir immer einen kleinen Punkt bei, wenn ich einen Ladezyklus erreicht habe“
+- 2018-06-07 · https://youtu.be/XuR-yL3Ily0?t=11872 · Malta, der Lüfter im Rucksack hilft allen: „Diese Powerbank wird ja auch gekühlt.“
+- 2018-09-27 · https://youtu.be/EKN2RsHfVj0?t=589 · Perth: An der Flughafenkontrolle braucht seine Technik fünf Schalen. „Allein die zwei Powerbänke sind so groß, dass sie eine Hälfte einer Schale benutzen“. Eine Schale blieb liegen, gefilmt wird deshalb mit Ersatzgeräten.
+- 2021-08-21 · https://youtu.be/uVCZlG6ZH1w?t=251 · Festival in Rüdersdorf: „Ich brauche immer sehr viel Strom. Das heißt, ich kann mich an euch wenden, wenn irgendwas leer ist.“
+- 2023-02-12 · https://youtu.be/11-kviu62hQ?t=1106 · Messe Leipzig: „Hallo, haben Sie eine Powerbank? Ich zahle gut.“ … „Haben Sie eine Powerbank oder Dieselaggregate zufällig?“
+- 2023-02-12 · https://youtu.be/11-kviu62hQ?t=1155 · Messe Leipzig, er darf an einem Transporter laden, allerdings mit Auflage: „in der Zeit, in der ich lade, soll ich in dieses Prospekt gucken“
+- 2023-02-12 · https://youtu.be/11-kviu62hQ?t=1283 · Messe Leipzig, die Prognose: „ein paar Meter weiter finde ich den Stand mit den besten Powerbanks“, und zwar gleich nach dem Stream
+- 2023-08-11 · https://youtu.be/01MnQ0igURQ?t=326 · Vancouver, ein Trafokasten am Strommast: „wie sie einfach hier so eine Powerbank aufgehangen haben. Genau so, aber nur im Maßstab, vielleicht ein Zehntel davon, sieht es bei mir im Rucksack aus.“
+
 ### Bildqualität: von 720p zu 4K
 Die Bildqualität entwickelt sich stark. 2017 streamt Adam in 720p oder 25 fps, ab 2018 wirbt er mit „Full HD selbst aus der Pampa“. Bei schwachem Netz passt sich der Stream an, und es entstehen „violette Quadrate im Gesicht“. Im November 2018 folgt der erste mobile 4K-Stream. Er streamte schon 2017 in 360 Grad, und am 15.11.2018 lief der Stream flüssig aus einem ICE.
+- 2015-09-16 (Upload) · https://youtu.be/sm9oJbms3vQ?t=2960 · Adam schneidet in Ultra HD, hat aber selbst keinen Fernseher dafür: „ihr habt dann halt den Spaß mit irgendwelchen Fakten oder irgendwelchen Details, die ich nicht gesehen habe“
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=1459 · 25 fps
 - 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=284 · 720p
 - 2018-01-11 · https://youtu.be/fssRLdvwYOA?t=13156 · Stream passt sich an, Artefakte als „violette Quadrate“ **[nicht fürs Spiel: Stream aus Oświęcim]**
@@ -1355,6 +1572,7 @@ SkylineTV LIVE finanziert sich von Anfang an über Spenden: Streamtip, später P
 
 ### Kosten und Zuzahlen aus eigener Tasche
 Die Spenden decken die Kosten oft nicht. Adam zahlt die Differenz selbst, legte etwa in Kapstadt 100 € drauf und zeigt Kassenzettel als Nachweis. An manchen Tagen kommen nur 50–80 € zusammen. Zwei Handyverträge kosten 2017 fast dreistellig. Vor der Zeitumstellung 2018 erwägt er eine Pause, falls es zu wenig bringt.
+- 2015-09-16 (Upload) · https://youtu.be/sm9oJbms3vQ?t=2853 · Folge 4: „ich zahle ja trotzdem für jede Produktion von SkylineTV drauf“
 - 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=5180 · Coburg: „Wir sind noch nicht mal dabei, dass wir diese Schwelle erreichen“. Das stört ihn nicht, „weil das macht ja Bock“
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=5137 · Spenden decken die Gesamtkosten wieder nicht
 - 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=5554 · „Die Kohle ist knapp, aber ich musste mir auch das Ticket hierher holen.“

@@ -186,7 +186,7 @@ Kurzinhalt: Kurzes „Tagebuch“-Format (Adam schneidet selbst): Adam erzählt,
 - [Ort] 0:00 – Heide Park Soltau: Freefall Tower (dreht sich 720°), Katapult-Achterbahn 0 auf 100 in 2,4 Sekunden, Wildwasserbahn.
 - [Fakt] 0:08 – Adam prägt sich die Abläufe jeder Fahrt ein, um die besten Stellen zu zeigen (erst Aussicht, dann Schwenk aufs panische Gesicht).
 - [Fakt] 0:30 – Er hat „vor knapp einem Jahrzehnt“ begonnen, draußen live zu streamen; machte „letztes Jahr den ersten Looping-Achterbahn-Stream Europas im Europa-Park“ (0:47).
-- [Fakt] 0:55 – Signal über 7 Modems gebündelt; im Park nur ein Mobilfunkmast; am Boden Kameramann Jakuno und Regie, die zwischen Signalen umschaltet.
+- [Fakt] 0:55 – Signal über 7 Modems gebündelt; im Park nur ein Mobilfunkmast; am Boden Kameramann Yakuno und Regie, die zwischen Signalen umschaltet.
 - [Gag] 1:04 – Wildwasserbahn Runde 2: „Sintflut genau auf die Stelle des Equipments“, etwas Folie half nichts. Für zehn Minuten richtiges Umwickeln war keine Zeit, Monte drängte: „Adam, wo bleibst du? Wir warten auf dich.“
 - [Fakt] 1:36 – Ein einzelnes Modem kostet laut Adam 2000 € (Whisper hört 1000 €), sieben davon waren im nass gewordenen Gerät; Adam hat mit dem Stream evtl. Verlust gemacht („Berufsrisiko“).
 - [Fakt] 2:08 – Keine 48 Stunden vorher aus Kanada gelandet (7 vs Wild für Knossi), direkt danach Stream aus München, dann zum Heide Park für Tests.
@@ -210,7 +210,7 @@ Kurzinhalt: Adam besucht das San Hejmo Festival auf dem Flughafengelände Weeze 
 - [Gag] 9:39 – Gesprächspartner macht sonst Tiervideos: „nächste Woche die große Panda-Staffel“.
 - [Gag] 9:56 – „eine Fußmatte hat mich an deine Frisur erinnert“.
 - [Mechanik] 10:03 – Goldene Kugeln im Bällebad/Stroh suchen; Adam verliert das Mikrofon (11:12), eine andere findet die Kugel: „das war wie halbe Stunde Sport“.
-- [Person] 12:49 – Kameramann Flo springt Bungee, obwohl erstmals; Adam: „ich piss mich weg“ (14:45, oben auf der Plattform), „was für dicke Eier“ (15:58); Kameramann Kuno ebenfalls oben.
+- [Person] 12:49 – Kameramann Flo springt Bungee, obwohl erstmals; Adam: „ich piss mich weg“ (14:45, oben auf der Plattform), „was für dicke Eier“ (15:58); Kameramann Yakuno ebenfalls oben.
 - [Fakt] 16:53 – Adams Kindheit: Umzüge etwa alle dreiviertel Jahr zwischen Dithmarschen und Kiel.
 - [Person] 17:43 – Begegnung mit „Apache“ (verkleidet mit Sonnenbrille: „die Augen sind das Tor zu meiner Seele“) – evtl. Doppelgänger („ich habe meine Haare nur gefärbt“, „ich rauche eigentlich nicht, das mache ich nur für die Show“).
 - [Fakt] 18:53 – Geplant: USA-Tour November/Dezember mit Weihnachtsdeko; nächste Woche Gamescom.
@@ -558,7 +558,7 @@ Kurzinhalt: Adam „snackt“ sich auf der Lebensmittelmesse Anuga in Köln (Gam
 - [Fakt] 9:37 – Säfte: „BCE“ statt ACE, Maracuja; Adam hätte Bock auf Maracuja.
 - [Fakt] 12:49 – Süßer Dosen-Cocktail mit 13,5 % Alkohol: „da schmeckt man viel weniger den Alkohol“.
 - [Gag] 13:35 – „ich habe jetzt so viel getrunken, dass ich wieder Hunger habe“.
-- [Person] 15:13 – Kameramann Jakuno probiert mit.
+- [Person] 15:13 – Kameramann Yakuno probiert mit.
 - [Fakt] 15:40 – Adam hat „seit 15 Jahren kein Bacon mehr gegessen“; probiert viel Fleisch- und Fischersatz.
 - [Gag] 16:12 – „meint ihr, jemand hat schon mal mit so einer Fleischkeule jemandem eins übergezogen? – Obelix, stimmt“.
 - [Fakt] 16:44 – Bei Fast-Food-Plant-Based-Nuggets findet er die einer Kette besser als die andere [Marken, kein Gag].
