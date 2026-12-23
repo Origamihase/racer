@@ -23,7 +23,7 @@ findet. Am besten eine, die die ganze Art trifft und nicht nur die eine Stelle. 
 | Bilderbogen | dieselbe Rundfahrt mit dem Stand von `main`, Halt für Halt verglichen | läuft neben der Welt-Probe | Job „Welt-Probe“, nur in Pull Requests |
 | `npm run welt -- --facecam` | dieselbe Rundfahrt noch einmal, nur gezählt: Dreiecke und Zeichenaufrufe des Cockpit-Bilds mit Facecam und Seitenfenster, als Meldung ohne Grenze | lokal rund 2 Minuten | Job „Browser-Probe“ (seit 10.12.2026) |
 | `npm run ruettel` | alle Prüfstände noch einmal, der Zufall um 1, 2 und 3 Würfe verschoben, seit Code-Audit 9 auch die eigenen Folgen des Streams (siehe „Zufall“) | dreimal `npm test`, in der CI parallel | Workflow „Rüttel-Probe“, jede Nacht, kein Pflicht-Check |
-| `npm run ruettel -- --geaendert origin/main` | dasselbe nur mit den Prüfständen, die der Zweig ändert: selbst neu oder geändert, oder mit einem geänderten Helfer unter `tools/` (`tools/lib/geaendert.mjs`); nach 1, 2 und 3 weitere Verschiebungen, solange Zeit ist | eine gute Viertelstunde | Job „Rüttel-Probe der geänderten Prüfstände“, nur in Pull Requests, kein Pflicht-Check (seit 22.12.2026) |
+| `npm run ruettel -- --geaendert origin/main` | dasselbe nur mit den Prüfständen, die der Zweig ändert: selbst neu oder geändert, oder mit einem geänderten Helfer unter `tools/` (`tools/lib/geaendert.mjs`); nach 1, 2 und 3 jeder Abschnitt für sich mit immer neuen Verschiebungen (`tools/lib/abschnitte.mjs`) | eine gute Viertelstunde | Job „Rüttel-Probe der geänderten Prüfstände“, nur in Pull Requests, kein Pflicht-Check (seit 22.12.2026) |
 
 Nur wenn Prüfstände, Browser-Probe, Dauerfahrt (mit der Pedal-Probe), Klick-Probe, Welt-Probe und Szenen-Probe (mit der Flimmer-Probe) auf `main` grün sind, geht das Spiel live.
 Die Safari-Probe hält das nicht auf: Sie ist neu, und WebKit unter Linux ist nicht genau Safari. Bleibt sie eine Weile
@@ -527,6 +527,8 @@ passt:
   versprochen waren, kamen noch dazu (28, 23.12.2026). Wie viel aussteht, sagt `game.geldOffen`.
   Umgekehrt am Anfang: Wer ab jetzt nichts mehr erwartet, lässt zuerst auslaufen, was schon angestoßen ist. `streamgags`
   schaltete die Gags ab, und eine Zeile, die der Chat kurz davor angefangen hatte, galt als Verstoß (9, 23.12.2026).
+  `spielspass` verglich am Ende von zwanzig Minuten die Angebote mit den Annahmen, und in jedem achtzigsten Lauf stand gerade
+  noch eins offen. Jetzt hört er nicht mitten in einem Angebot auf (23.12.2026).
 - **Ein Stream kann von selbst enden.** Bietet nach einer Folge niemand mehr, ist er im Spiel vorbei, bei mittlerer Laune
   nach jeder neunten Folge. `streamgags` fuhr 2.300 s und verlangte dann ein Mitglied im Verein. Mit der Verschiebung 7
   war der Stream nach 504 s zu Ende (22.12.2026). Drei weitere Prüfstände hatten dieselbe Lücke, ohne je rot gewesen zu
@@ -536,11 +538,15 @@ passt:
   weiter, und dazwischen kommt vor, was in jedem Stream vorkommt. `fivejobs` ließ den letzten der fünf Jobs offen, und
   „Tausend Zuschauer“ war nach einer Minute von selbst geschafft. `spielspass` nahm eine Wette aufs Navi-Ziel an, und
   eine Baustelle auf dem Weg kostete mehr Zeit, als die Frist Luft hatte. `gluecksrad` ließ ein Rad ungestört drehen, und
-  eine halbe Sekunde vor dem Halt begann ein Funkloch (22.12.2026, Verschiebungen 6, 16, 18 und 19). Entweder hält der
-  Prüfstand die Lage bis dahin fest (der Job bleibt offen, die Wette bekommt eine Stunde mehr), oder er prüft den anderen
-  Ausgang mit (die bezahlte Drehung wird nachgeholt). Dasselbe gilt für alles, was es je Stream nur ein paar Mal gibt:
-  `heyomi` wollte zu einem bestimmten Zeitpunkt »Hey OMI« kaufen lassen, und der Chat hatte alle drei Bitten schon
-  verbraucht (Verschiebung 5). Jetzt bleibt eine frei.
+  eine halbe Sekunde vor dem Halt begann ein Funkloch (22.12.2026, Verschiebungen 6, 16, 18 und 19). `ueberfahrten` ließ
+  vor Helgoland ein Rad beginnen, und in zwei von 56 Läufen war das Bild gerade weg (320 und 335, 23.12.2026). Entweder
+  hält der Prüfstand die Lage bis dahin fest (der Job bleibt offen, die Wette bekommt eine Stunde mehr, kein Funkloch mit
+  `g.T.funkloch = Infinity`), oder er prüft den anderen Ausgang mit (die bezahlte Drehung wird nachgeholt). Dasselbe
+  gilt für alles, was es je Stream nur ein paar Mal gibt: `heyomi` wollte zu einem bestimmten Zeitpunkt »Hey OMI«
+  kaufen lassen, und der Chat hatte alle drei Bitten schon verbraucht (Verschiebung 5). Jetzt bleibt eine frei. Und
+  eine gebaute Zahl braucht Abstand zu allem, was der Stream dazutut: `minus` stellte die Kasse beim Laden auf −1.000
+  €, ein Bieterduell hob sie ins Plus, und James schrieb zu Recht einen anderen Satz (102, 23.12.2026). Jetzt sind es
+  −100.000 €.
 - **Vielleicht wartet noch jemand anderes darauf.** Die Hupe gilt dem, der sie gerade am nötigsten braucht: Ein Brunnen am
   Rand, der Übertragungswagen oder der Hausmeister von La Famila gehen einer Wette vor. `spielspass` bot eine Wette an,
   hupte und erwartete, dass sie gilt. Mit der Verschiebung 28 kam gerade der Hausmeister vorbei (23.12.2026). `fivejobs`,
@@ -571,7 +577,10 @@ passt:
 - **Ein Messfenster endet, wenn das Gemessene vorbei ist, nicht nach festen Sekunden.** `memeslive` sah acht Sekunden nach
   dem Zuschlag nach, wie lange er am Rand stand. Waren davor noch zwei andere Hinweise dran, war er gerade erst erschienen:
   gemessen 0,7 s, im Spiel 2,4 s (22.12.2026, Keim 4). Jetzt misst er, bis der Zuschlag wieder weg ist, höchstens zehn
-  Sekunden länger.
+  Sekunden länger. `fivejobs` sah 30 s nach dem letzten Job nach, ob Mini Adam für die Kanalpunkte dankt. Er wartet damit,
+  bis die anderen fertig gesprochen haben, 13 bis 32 s lang, und in jedem zwanzigsten Lauf fehlte der Satz noch.
+  `brunnen` fuhr vom Beginn der Folge an 40 s weit, und das Fenster für das nächste Gebot endet erst nach gut 42 (107 und
+  156, 23.12.2026).
 - **Zwischen Ankündigung und Ereignis ändert sich die Lage.** Zwischen dem Gong einer Navi-Durchsage und ihrem Satz liegen
   gut eine Sekunde, und in einem Rennen überbietet darin jemand das Ziel. Der Satz entfällt zu Recht, angesagt wird erst der
   Gewinner. `sprache` hielt die Durchsage für verloren (22.12.2026) und fragt jetzt, ob sie beim Gong noch galt.
@@ -645,11 +654,19 @@ auskommt, zeigen weitere Verschiebungen: Auf GitHub (Actions, „Rüttel-Probe�
 jedem Zweig, mit den Verschiebungen, die man dort einträgt, etwa `[4, 5, 6]`.
 
 Wer einen Prüfstand schreibt oder umbaut, rüttelt ihn vor dem Pull Request: `npm run ruettel -- --geaendert origin/main`
-nimmt alle, die der Zweig ändert, mit den Verschiebungen 1, 2 und 3 und so vielen weiteren, wie in eine Viertelstunde
-passen (`RUETTEL_MINUTEN`, höchstens bis 40; mit eigenen Zahlen genau diese). Die CI macht seit 22.12.2026 in jedem Pull
-Request dasselbe (Job „Rüttel-Probe der geänderten Prüfstände“), die weiteren Verschiebungen seit 23.12.2026: Wer in jedem
-zwanzigsten Lauf Pech hat, fällt mit dreien nur in jedem siebten Pull Request auf, mit fünfzehn in jedem zweiten. Vor dem
-22.12.2026 fiel ein Prüfstand, der nur mit Glück grün ist, erst in der Nacht nach dem Merge auf:
+nimmt alle, die der Zweig ändert, erst ganz mit den Verschiebungen 1, 2 und 3 (mit eigenen Zahlen genau diese). Danach
+läuft für den Rest der Viertelstunde (`RUETTEL_MINUTEN`) jeder Abschnitt für sich, jedes Mal mit einer neuen Verschiebung
+(`tools/lib/abschnitte.mjs`). Ein Abschnitt ist eine Klammer oder Schleife der obersten Ebene, in der etwas geprüft wird.
+Ein ganzer Prüfstand braucht oft eine Minute, ein kurzer Abschnitt darin eine Zehntelsekunde, und so kommt er in derselben
+Zeit auf Hunderte Läufe. Wer in jedem zwanzigsten Lauf Pech hat, fällt mit drei Verschiebungen nur in jedem siebten Pull
+Request auf, mit fünfzig in zwölf von dreizehn. Rot ist ein Abschnitt, wenn der Prüfstand danach mehr Fehler zählt als davor
+(`fails`, `fehler`, was eben am Ende über `process.exit` entscheidet). Der Lauf prüft es mit dem ganzen Prüfstand nach, denn
+mancher Abschnitt verträgt kein zweites Mal (er zählt etwa in einer Liste weiter). Nur was auch dort rot ist, zählt. Die
+Meldung nennt Zeile und Verschiebung. Was außerhalb der Abschnitte steht, kommt nur in ganzen Läufen dran, und davon passen
+wenige in die Zeit. Am besten baut deshalb jeder Abschnitt selbst, was er prüft, und hängt an nichts, das ein anderer
+verändert.
+Die CI macht das seit 22.12.2026 in jedem Pull Request (Job „Rüttel-Probe der geänderten Prüfstände“), die Abschnitte seit
+23.12.2026. Vorher fiel ein Prüfstand, der nur mit Glück grün ist, erst in der Nacht nach dem Merge auf:
 Vom 17. bis 22.12.2026 war die Rüttel-Probe jede Nacht rot (Issue 236), und 14 von 15 Ausfällen kamen von Prüfständen, die
 seit der Nacht davor neu oder geändert waren. Ist der Job rot, gilt dasselbe wie nach einer roten Nacht. Was eine Änderung
 am Spiel mit den übrigen Prüfständen macht, sieht weiter nur die Nacht.
