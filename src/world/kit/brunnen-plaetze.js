@@ -162,12 +162,14 @@ function vierpass(b, pass) {
   const prien = pass.extra === 'radkranz';
   const r = prien ? 1.1 : 1.29;
   const aussen = r + 0.23;
-  b.W.poolRect(0, wy, 0, r * 2, r * 2, SURF);
+  // (auch das Quadrat hat nur an seinen Ecken einen Rand)
+  const quadrat = [[0, 0, r * Math.SQRT2], [0, r, r], [r, r, 0], [r, 0, r], [r, -r, 0], [0, -r, r], [-r, -r, 0], [-r, 0, r], [-r, r, 0]];
+  b.W.poolNetz(0, wy, 0, quadrat, [1, 2, 3, 4, 5, 6, 7, 8].flatMap((i) => [0, i, (i % 8) + 1]), r, SURF);
   b.F.box(0, 0.09, 0, r * 2, 0.24, r * 2, STONE);
   kreis(4, r, (x, z, a) => {
     const halb = { a0: a - Math.PI / 2, a1: a + Math.PI / 2, seg: b.lod ? 10 : 24 };
     b.F.lathe(x, 0, z, [[aussen, 0.09], [aussen, 0.23], [r + 0.17, 0.28], [r + 0.17, 0.58], [aussen, 0.62], [aussen, 0.71], [r, 0.71], [r, 0.33]], STONE, halb);
-    b.W.pool(x, wy, z, r, SURF, halb);
+    b.W.pool(x, wy, z, r, SURF, { ...halb, c: [-x, -z] });
     b.F.cyl(x + z, 0.09, z - x, 0.24, 0.24, 0.64, STONE, { seg: 8 });
     spout(b, a, 0.49, 1.43, wy, { len: 0.54, v: 1.46 });
   });

@@ -14,6 +14,7 @@
 // 5. Missbilligung: je Rempler am Rand, höchstens alle FIVE_JOBS.missbilligung Sekunden, nach der zweiten meckert der
 //    Chat einmal, und Mini Adam antwortet; vor dem Ausruf und nach dem Stream keine.
 import { makeStream, DRIVERS } from './stream-sim.mjs';
+import { hupeFrei } from './lib/hupe.mjs';
 import { FIVE_JOBS, FIVE_JOBS_TEXT, AKTIV_JOBS, waehleJobs } from '../src/game/fivejobs.js';
 import { JOB_TEMPLATES } from '../src/data.js';
 import { SYNC_CODE } from '../src/game/synccode.js';
@@ -388,6 +389,7 @@ console.log('8. Ohne Berührung:');
   S.step(60);
   const W = g.wetten;
   W.offer = { kind: 'sauber', w: WETTEN.sauber.make(g, () => 0), name: 'Prüfer', text: 'Eine Minute ohne Kratzer', until: g.t + 12 };
+  hupeFrei(g);
   ok(W.horn(), 'Die Spontan-Wette „sauber“ ließ sich nicht annehmen');
   const collide = g.player.collide;
   g.player.collide = () => true;

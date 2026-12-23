@@ -1750,7 +1750,7 @@ export class ZielPart {
     const regnet = W.active || W.front > 0;
     // (kam seit dem Wunsch schon der letzte Schauer dieser Stunde, regenFrei, bleibt es trocken: Der Chat merkt es)
     if (!w.ok || (w.kind === 'regen' && !regnet && !this.regenFrei())) {
-      this.chat(pickR(WUNSCH.nicht).replace('{ort}', w.ort), w.name);
+      this.chat(fillTemplate(pickR(WUNSCH.nicht), { ort: w.ort }), w.name);
       this.stats.wuensche = { ...(this.stats.wuensche || {}), nicht: ((this.stats.wuensche || {}).nicht || 0) + 1 };
       return;
     }
@@ -1771,7 +1771,7 @@ export class ZielPart {
     this.stats.wuensche = { ...(this.stats.wuensche || {}), [kind]: ((this.stats.wuensche || {})[kind] || 0) + 1 };
     this.ui.toast(`⛲ Wunsch erfüllt: ${D.kurz}`, 'good', 'wunsch');
     this.later(kind === 'regen' ? 9 : 2.5, () => this.chat(pickR(D.erfuellt)));
-    this.later(kind === 'regen' ? 2 : 4, () => this.say(pickR(WUNSCH.omi).replace('{ort}', w.ort).replace('{wunsch}', D.kurz), 'happy', { priority: false }));
+    this.later(kind === 'regen' ? 2 : 4, () => this.say(fillTemplate(pickR(WUNSCH.omi), { ort: w.ort, wunsch: D.kurz }), 'happy', { priority: false }));
   }
 
   /** Ein Zuschauer weiß etwas über den Ort: der berühmte Brunnen oder die Zeile seines Steckbriefs. */

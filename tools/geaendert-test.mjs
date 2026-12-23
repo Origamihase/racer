@@ -110,7 +110,8 @@ try {
   ok(ohneEltern.status !== 0 && !/nichts zu rütteln/.test(ohneEltern.stdout), `Merge-Commit ohne seine Eltern: Exit ${ohneEltern.status}, ${ohneEltern.stdout.trim()}`);
 
   // --- ruettel.mjs selbst: genau diese Prüfstände, jeder mit jeder Verschiebung ---------------------------------------
-  const ruettel = (...was) => spawnSync(process.execPath, ['tools/ruettel.mjs', ...was], { cwd: tief2, env: UMGEBUNG, encoding: 'utf8' });
+  const mitZeit = (minuten, ...was) => spawnSync(process.execPath, ['tools/ruettel.mjs', ...was], { cwd: tief2, env: { ...UMGEBUNG, RUETTEL_MINUTEN: String(minuten) }, encoding: 'utf8' });
+  const ruettel = (...was) => mitZeit(0, ...was);
   const gruen = ruettel('--geaendert', 'HEAD^1');
   const gelaufen = [...gruen.stdout.matchAll(/^✓ ([\w-]+) \(/gm)].map((m) => m[1]);
   ok(gruen.status === 0 && gelaufen.length === 6 && gelaufen.every((n) => ['karte', 'umbenannt'].includes(n)),
@@ -118,6 +119,19 @@ try {
   writeFileSync(join(tief2, 'tools/karte-test.mjs'), "process.exit(process.env.RUETTEL === '3' ? 1 : 0);\n");
   const rot = ruettel('--geaendert', 'HEAD^1', '1', '3');
   ok(rot.status === 1 && /^\| 1 \| alle grün \|$/m.test(rot.stdout) && /^\| 3 \| karte \|$/m.test(rot.stdout), `ein Prüfstand, der nur mit Verschiebung 3 durchfällt: Exit ${rot.status}, ${rot.stdout.slice(-200)}`);
+  // weitere Verschiebungen, solange Zeit ist: Diese Prüfstände sind sofort fertig, also bis K = 40, und wer nur mit der
+  // siebten durchfällt, fällt auf. Mit eigenen K läuft genau, was verlangt ist
+  const runden = (r) => [...r.stdout.matchAll(/^\| (\d+) \| /gm)].map((m) => +m[1]);
+  writeFileSync(join(tief2, 'tools/karte-test.mjs'), "process.exit(process.env.RUETTEL === '7' ? 1 : 0);\n");
+  const lang = mitZeit(60, '--geaendert', 'HEAD^1');
+  ok(lang.status === 1 && runden(lang).join() === [...Array(40)].map((_, i) => i + 1).join() && /^\| 7 \| karte \|$/m.test(lang.stdout) && /^\| 40 \| alle grün \|$/m.test(lang.stdout),
+    `eine Stunde Zeit: Exit ${lang.status}, Verschiebungen [${runden(lang).join(' ')}]`);
+  const eigene = mitZeit(60, '--geaendert', 'HEAD^1', '2', '5');
+  ok(eigene.status === 0 && runden(eigene).join() === '2,5', `eigene K mit --geaendert: Exit ${eigene.status}, [${runden(eigene).join(' ')}]`);
+  // die Zeit gilt: Jede Verschiebung dauert hier mindestens eine Sekunde. Nach dreien passt in 3,9 s keine vierte mehr
+  writeFileSync(join(tief2, 'tools/karte-test.mjs'), 'setTimeout(() => {}, 1000);\n');
+  const knapp = mitZeit(0.065, '--geaendert', 'HEAD^1');
+  ok(knapp.status === 0 && runden(knapp).join() === '1,2,3', `3,9 s Zeit für Verschiebungen zu mindestens 1 s: [${runden(knapp).join(' ')}]`);
   const ohneBasis = ruettel('--geaendert');
   ok(ohneBasis.status === 1 && /braucht einen Stand zum Vergleichen/.test(ohneBasis.stderr), `--geaendert ohne Stand zum Vergleichen: Exit ${ohneBasis.status}`);
 

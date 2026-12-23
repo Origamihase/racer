@@ -387,9 +387,10 @@ function drinkFountain(b, v) {
     const st = v.stone;
     F.rbox(0, 0.06, -0.3, 0.34, 1.02, 0.24, 0.03, st, { seg: 2 });
     F.rbox(0, 1.08, -0.3, 0.42, 0.08, 0.32, 0.03, mix(st, 0xffffff, 0.12), { seg: 2 });
-    F.rbox(0, 0.06, 0.1, 0.66, 0.4, 0.4, 0.05, mix(st, CITY.ink, 0.06), { seg: 2 });
+    const trog = mix(st, CITY.ink, 0.06);
+    F.rbox(0, 0.06, 0.1, 0.66, 0.4, 0.4, 0.05, [trog, trog, trog, FLOOR], { prof: [[0, 0], [0, 0.38], [0.02, 0.4], [0.055, 0.4], [0.055, 0.2]], seg: 2 });
     wy = 0.42;
-    W.poolRect(0, wy, 0.1, 0.54, 0.28, SURF, { c: [0, 0.05] });
+    W.poolRect(0, wy, 0.1, 0.55, 0.29, SURF, { c: [0, 0.05] });
     if (v.mouth === 'loewe') mask(b, 0, 0.8, -0.17, 0.55, mix(CITY.gold, 0x8a5a1c, 0.25));
     else F.rod([0, 0.76, -0.2], [0, 0.74, -0.06], 0.02, CITY.gold, { seg: 8, caps: true });
     W.jet([0, 0.74, -0.05], [0, 0.1, 0.75], wy, 0.016, JET, { n: near ? 7 : 3, seg: 5, r1: 0.022, pulse: 0.2 });

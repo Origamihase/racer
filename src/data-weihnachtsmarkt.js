@@ -289,6 +289,20 @@ export const MARKT_SZENE = {
   'einen Waffel-Crêpe': { ding: 'crepe', rede: [['adam', GESCHAEFT]], dazu: SCHLIMMER },
 };
 
+/**
+ * Was das Sprachstudio auf dem Weg zum Markt sagt (game/marktkauf.js ansage; der Besitzer am 23.12.2026: „Das Studio soll
+ * den Weihnachtsmarkt ansprechen und sagen, dass da noch eine Parklücke ist.“). Zwei Sätze beginnen mit Adams Worten von
+ * dort, die anderen sagen, was man sieht: Die Hütten stehen rechts am Brunnen, die Lücke mit dem weißen P kommt gleich
+ * dahinter. Wie man einparkt, sagt hier keiner.
+ */
+export const MARKT_STUDIO = [
+  'Weihnachtsmarkt! Rechts hinter dem Brunnen ist noch eine Parklücke frei.',
+  'Rechts am Brunnen ist Weihnachtsmarkt. Da ist noch eine Parklücke frei.',
+  'Zeit für einen Mitleidskauf! Am Weihnachtsmarkt rechts ist noch eine Parklücke frei.',
+  'Weihnachtsmarkt-Marathon! Rechts hinter dem Brunnen ist noch eine Parklücke frei.', // hTPANuVQmSE 0:00
+  'Da können wir uns einen urigen Weihnachtsmarkt angucken. Rechts ist noch eine Parklücke frei.', // ynuKJTaPL-g 0:32
+];
+
 const AM_MARKT = /Weihnachtsm[aä]rkt|Weihnachtsbaum|Drehbaum/;
 /** Die Zeilen des Orts key für den Chat am Markt: die eigenen und die des Ortsgedächtnisses, die davon erzählen. */
 export function marktChat(key) {

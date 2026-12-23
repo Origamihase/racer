@@ -4,7 +4,8 @@
 // Fähre heißt sie „Wir sind auf offenem Meer und wir streamen in Full HD“.
 // node tools/hymne-test.mjs
 import { readFileSync } from 'node:fs';
-import { HYMNE, DURCHSAGEN } from '../src/data.js';
+import { HYMNE, DURCHSAGEN, fillTemplate } from '../src/data.js';
+import { places } from '../src/map/graph.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 
 let fails = 0;
@@ -35,7 +36,10 @@ const data = readFileSync(new URL('../src/data.js', import.meta.url), 'utf8');
 for (const u of ['https://youtu.be/15dMc9rcCLo?t=1208', 'https://youtu.be/XuR-yL3Ily0?t=1298']) ok(data.includes(u), `Quelle ${u} fehlt in data.js`);
 
 // --- Im simulierten Stream ------------------------------------------------------------------------------------------
-const HYMNEN = new Set(ort.map((d) => d.text.split('{ort}')[0]));
+// jede Hymne, wie sie in jedem Ort der Karte heißt: „Wir sind in Köln“, aber „auf Sylt“ und „in der Vatikanstadt“
+// (src/ortsform.js). (Bis zum 23.12.2026 schnitt der Prüfstand den Ort hinter „Wir sind in “ heraus: Auf Sylt hätte er die
+// Hymne übersehen, und in der Vatikanstadt wäre er rot geworden.)
+const HYMNEN = new Map(ort.flatMap((d) => places.map((p) => [fillTemplate(d.text, { ort: p.name }), p.name])));
 let sung = 0;
 let targets = 0;
 let streams = 0;
@@ -46,11 +50,12 @@ for (let seed = 1; seed <= 5 || (seed <= 20 && sung < 3); seed++) {
   const sim = makeStream({ driver: DRIVERS.mittel, seed, endless: true });
   for (let t = 0; t < 3000; t += 0.5) sim.step(0.5);
   targets += sim.game.stats.brunnenTV;
-  const h = sim.log.say.filter((x) => x.text.includes('und wir streamen in Full HD!') && [...HYMNEN].some((p) => x.text.startsWith(p)));
+  const h = sim.log.say.filter((x) => x.text.includes('und wir streamen in Full HD!') && x.text !== meer[0].text);
   const seen = new Set();
   for (const x of h) {
     sung++;
-    const name = x.text.split(' Wir sind in ').pop().split(' und wir streamen')[0].replace(/^.*Hymne: Wir sind in /, '');
+    const name = HYMNEN.get(x.text);
+    ok(!!name, `Saat ${seed}: „${x.text}“ nennt keinen Ort der Karte`);
     ok(x.at.kind === 'stadt', `Saat ${seed}: Hymne außerhalb eines Orts (${x.at.kind})`);
     ok(x.at.target === name, `Saat ${seed}: Hymne nennt ${name}, Ziel ist ${x.at.target}`);
     ok(!x.at.tv && !x.at.charging, `Saat ${seed}: Hymne in einer Szene`);
