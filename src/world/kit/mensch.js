@@ -131,6 +131,27 @@ export function tube(part, pts, rad, col, o = {}) {
 }
 
 /**
+ * Dieselbe Röhre (Punkte pts, Radien rad wie bei tube) ohne Knicke: zwischen je zwei Punkten teile Stücke auf einer Kurve
+ * durch alle Punkte (Catmull–Rom). Für Ellbogen und Zipfelmütze, wo die Kamera nah herangeht. Ergebnis: [pts, rad].
+ */
+export function glatt(pts, rad, teile = 3) {
+  const P = [];
+  const R = [];
+  const kurve = (a, b, c, d, t) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3);
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [a, b, c, d] = [pts[i - 1] ?? pts[i], pts[i], pts[i + 1], pts[i + 2] ?? pts[i + 1]];
+    for (let k = 0; k < teile; k++) {
+      const t = k / teile;
+      P.push(b.map((_, j) => kurve(a[j], b[j], c[j], d[j], t)));
+      R.push(rad[i] + (rad[i + 1] - rad[i]) * t);
+    }
+  }
+  P.push(pts.at(-1));
+  R.push(rad.at(-1));
+  return [P, R];
+}
+
+/**
  * Zwei Gelenke (Hüfte–Knie–Knöchel, Schulter–Ellbogen–Hand): Mittelgelenk zwischen a und Ziel t bei Längen l1, l2,
  * zur Seite pref hin gebeugt. Ist das Ziel zu weit weg, wird es auf die gestreckte Länge herangeholt.
  */
