@@ -2,6 +2,15 @@
 
 Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
 
+## Discord-Fans im Chat und unter „Neue VIPs“
+
+- **PR / Commit & Datum** [#430](https://github.com/Origamihase/racer/pull/430) · `0937ba81` · 23.12.2026
+- **Kategorie** Stream, Chat und Abspann
+- **Ausgangslage** Der Eigentümer wünscht alle 18 Anzeigenamen auf seinen drei Discord-Bildern als mögliche VIPs und im Chat. Drei fehlten. Ein weiterer konnte nur auf einen Beitrag antworten und kam bei den VIPs nie zum Zug.
+- **Änderung** Ein Platz je Anzeigename in der Auswahl. Die vier zusätzlichen VIP-Kandidaten erhalten keine Spenden oder Abos. Im Chat kommen die belegten Reaktionen dazu. Die Antwort auf einen anderen Beitrag behält ihren Anlass.
+- **Verifikation** Build, Lint, Discord-Fans und angrenzende Prüfstände. 300 simulierte Streams ergaben vorher 14 mögliche VIPs und 15 Chatnamen. Danach erschienen alle 18 in beiden Rollen. Der Prüfstand vergleicht auch die VIP-Meldungen mit dem Abspann.
+- **Folgehinweise für Claude Code** Die neuen Namen sind auf Chat und VIPs beschränkt. Keine neuen Zitate unter ihren Namen. Die Quelle sind die Bilder des Eigentümers vom 23.12., die privat bleiben.
+
 ## Lenkempfindlichkeit und Blättern auf dem Handy
 
 - **PR / Commit & Datum** [#426](https://github.com/Origamihase/racer/pull/426) · `82665ce5` · 23.12.2026
