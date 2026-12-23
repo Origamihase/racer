@@ -1,19 +1,46 @@
 // Die Discord-Fans (der Eigentümer, 19.12.2026: „Bau diese User in den Chat ein“). Echte Leute aus dem
 // SkylineTV-Discord, Kanal #gaming. Am 16.12.2026 bat der Eigentümer dort um Feedback zum Spiel. Die ersten
-// Bildschirmfotos zeigen elf Herzen und fünf Antworten, die neuen ein weiteres Herz und zwei Daumen hoch.
+// Bildschirmfotos zeigen elf Herzen und fünf Antworten, die neuen ein weiteres rotes Herz, zwei Daumen hoch und vier grüne Herzen.
+// Am 23.12. kam die Antwort von 𝕹𝖔𝖈𝖙𝖍𝖔𝖗𝖎𝖘 dazu.
 // Bewusste Ausnahme von „keine echten Zuschauernamen“: Sie stehen mit ihrem Anzeigenamen aus dem Discord im Chat und
-// senden nur ihre Antwort oder ihre Reaktion, wenn es zur Lage passt (game/discordfans.js).
+// senden ihre Antwort oder ihre Reaktion, wenn es zur Lage passt (game/discordfans.js).
 
 /** Die ein Herz gegeben haben (Reaktionen auf den Beitrag): Im Chat schicken sie ihr Herz. */
 export const DISCORD_HERZEN = ['Selinach1999_', 'Beathlin', 'Kante', 'chi a na aaa', 'Humpalumb', 'AmyTess', 'The__Micha__', 'CoiNiki',
   'Vivi81', 'Sven', 'kaffee_mit_milc'];
 
-// Weitere Reaktionen auf den Bildschirmfotos vom 23.12.2026. Nur Chat und VIP, keine Abos und Spenden.
+// Weitere Reaktionen und eine Antwort auf den Bildschirmfotos vom 23.12.2026. Chat, Abo und VIP.
 export const DISCORD_VIPS = [
   { name: 'Sash', reaktion: '❤' },
   { name: 'OrigamiHase', reaktion: '👍' },
   { name: 'Mainz', reaktion: '👍' },
+  { name: 'Nils', reaktion: '💚' },
+  { name: 'XNickHH', reaktion: '💚' },
+  { name: 'freilaurer', reaktion: '💚' },
+  { name: 'Tigerlady1988', reaktion: '💚' },
+  { name: '𝕹𝖔𝖈𝖙𝖍𝖔𝖗𝖎𝖘', wann: 'folge', text: 'Ich ziehe meinen imaginären Hut vor deiner Leistung🫂🫂🫂' },
 ];
+
+// Spieltexte für alle Fans, unabhängig von ihren eigenen Antworten im Discord.
+// Der Eigentümer, 23.12.2026: „Die ganzen hinzugefügten Fans dürfen auch subben oder ganze Sätze im Chat schreiben“.
+export const DISCORD_CHAT = {
+  zuschlag: [
+    'Wer kennt den Weg auch ohne Navi? 😄',
+    'Jetzt bin ich gespannt auf den Brunnen dort! ⛲',
+    'Wer von euch war da schon mal? 😄',
+    'Hat jemand von euch das Ziel richtig getippt?',
+    'Auf geht’s, Mini Adam! Das Ziel steht fest. 🗺️',
+    'Ich schaue gleich mal auf die Karte, wo das liegt.',
+  ],
+  folge: [
+    'Wie viele Punkte gebt ihr dem Brunnen? ⛲',
+    'Welcher Brunnen ist bisher euer Favorit?',
+    'Den Brunnen würde ich mir gern noch mal von oben ansehen.',
+    'Wer zählt eigentlich die Brunnen mit? 😄',
+    'Für welches Brunnenfoto würdet ihr euch entscheiden?',
+    'Ich bin gespannt, wie der nächste Brunnen aussieht!',
+  ],
+};
 
 /**
  * Die geantwortet haben, mit ihrer Antwort und wann sie passt:
@@ -39,5 +66,6 @@ export const DISCORD_ANTWORTEN = [
  */
 export const DISCORD_CFG = {
   gibt: { spende: 0.12, sub: 0.25, gift: 0.4, vip: 0.4 }, neu: 3,
-  come: [4, 7], herz: [25, 900], kmh: 125, fuer: 4, nach: [1.5, 3.5], antwort: [2.5, 4.5],
+  // Bei 23 Namen sehen wir jeden wieder in etwa 39 % der Streams (zuvor 4 bis 7 von 14).
+  come: [6, 12], herz: [25, 900], kmh: 125, fuer: 4, nach: [1.5, 3.5], antwort: [2.5, 4.5],
 };

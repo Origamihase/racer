@@ -2,6 +2,14 @@
 
 Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
 
+## Vier grüne Herzen, Nils, 𝕹𝖔𝖈𝖙𝖍𝖔𝖗𝖎𝖘, Abos und Spielsätze
+
+- **PR / Commit & Datum** [#435](https://github.com/Origamihase/racer/pull/435) · `40106a3c` · 23.12.2026
+- **Kategorie** Chat, Moderation, Discord, Abos und VIPs
+- **Ausgangslage** Ein weiteres Bild des Eigentümers vom 23.12. zeigt vier grüne Herzen. Dazu die ausdrücklichen Freigaben „Wils kann nun Nils werden.“ und „Die ganzen hinzugefügten Fans dürfen auch subben oder ganze Sätze im Chat schreiben“.
+- **Änderung** Nils, XNickHH, freilaurer und Tigerlady1988 senden ein grünes Herz. 𝕹𝖔𝖈𝖙𝖍𝖔𝖗𝖎𝖘 kann nach einer Folge den Satz vom imaginären Hut aus der nächsten eingesandten Antwort schreiben. Auf Geräten ohne 🫂 erscheint 🤗. Bei 6 bis 12 Gästen unter 23 Namen schaut jeder wieder in knapp 39 % der Streams vorbei. Alle können abonnieren, VIP werden und Spielgeschehen kommentieren. Nils moderiert unter diesem Namen und trägt das MOD-Abzeichen.
+- **Verifikation** Build, Lint, Discord-Fans, Geld, Textregeln und angrenzende Prüfstände. In 300 simulierten Streams alle 23 Namen mit eigenen Abos, VIP-Status und vollständigen Sätzen. Geprüft sind auch Herzfarbe, Abzeichen, Meldungen, Reihenfolge und Abspann.
+- **Folgehinweise für Claude Code** Bitte Nils auch für künftige Spieltexte verwenden. Die Spielkommentare in DISCORD_CHAT sind von den belegten eigenen Antworten getrennt. Die Auswahl für Spenden und Geschenkabos bleibt wie zuvor. Bilder und Kontokennungen bleiben privat.
 ## Mini Adams Ellbogen beim Winken und mit Bananensaft
 
 - **PR / Commit & Datum** [#434](https://github.com/Origamihase/racer/pull/434) · `02ea5e85` · 23.12.2026
