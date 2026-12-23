@@ -1577,6 +1577,8 @@ function step(dt, { render = true, t } = {}) {
     // (Rückfahrlicht und Rückfahrkamera vom Wagen der Szene nur, solange sie läuft, wie Tempo, Bremslicht und Gang –
     // Audit 9, Befund ZS2)
     tesla.setReverse(p.gear === 'R' || (stopRun.on && stopRun.rev));
+    // (als Letzter im Stau der Warnblinker, wie bei allen anderen: world/traffic.js stauende)
+    tesla.setBlink(state === 'drive' ? traffic.P.blink : 0);
     const adamOpts = adamFrame(dt, { steer: wheelV, wave: adamWave, look: adamLook, megafon: adamMegafon, megaSeite: adamMegaSeite });
     tesla.adam.animate(worldT, adamOpts);
     facecam.adam.animate(worldT, adamOpts);
