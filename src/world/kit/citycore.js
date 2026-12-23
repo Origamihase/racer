@@ -18,6 +18,7 @@ import { schriftTextur, sammleFelder } from '../../schrift.js';
 import { weich, formWert, STANDBILD, CLOUD, CURVE_KOERPER, CURVE_FUSS } from '../../curve.js';
 import { contactShadowTexture } from '../../textures.js';
 import { waterMaterial, flaechenFlow } from './brunnenwasser.js';
+import { pluesch } from './pluesch.js';
 import { amStueck, ohneWurf, keinWuerfel } from '../../util.js';
 
 export { PAL };
@@ -842,6 +843,8 @@ export function cityCore(F) {
       // ein heller Streifen stehen (die Rückseite der dünnen Dachplatte liegt zu nah an der Wand darunter)
       // weich (curve.js): Kronen, Büsche und Figuren mit weichem Lichtübergang und Kantenlicht, Kontakt-AO am Fuß
       matte: weich(soften(Object.assign(F.lambert({ vertexColors: true }), { shadowSide: THREE.FrontSide })), { aussen: true }),
+      // der Stoff der Menschen und Hunde (leben.js); ohneWurf: Sein Material kommt zum Bisherigen dazu
+      pluesch: ohneWurf(() => pluesch(soften(Object.assign(F.lambert({ vertexColors: true }), { shadowSide: THREE.FrontSide })))),
       glossy: scheiben(fensterlicht(soften(F.std({ vertexColors: true, map: atlasTexture(), roughness: 0.42, metalness: 0, envMapIntensity: 0.8, ...FRONT })))),
       water: waterMaterial(F, uWater, uShow),
       // Leuchtendes (Ampel, Lichterketten): ohne Licht und Schatten, damit es auch im Schatten leuchtet

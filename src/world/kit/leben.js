@@ -5,7 +5,7 @@
 // wenn Mini Adams Wagen kommt, drehen sie den Kopf.
 //
 // Körper und Kleidung kommen aus figur.js und garderobe.js, die Bewegungen aus haltung.js. Gezeichnet werden sie in fünf
-// Netzen aus dem matten Material des Baukastens: rund (die paar Leute gleich neben der Kamera), voll, sparsam und zweimal ganz
+// Netzen aus Plüsch (pluesch.js, ein eigenes Material): rund (die paar Leute gleich neben der Kamera), voll, sparsam und zweimal ganz
 // einfach (für die Ferne; nur die näheren werfen Schatten), dazu die weichen Bodenflecken. Wer hinter der Kamera ist, steht in
 // zwei eigenen Netzen für den Rückspiegel. Jeder Durchgang zeichnet nur, was er sehen kann: sechs Aufrufe, egal wie viele
 // unterwegs sind. Die Netze haben feste Größen und bestehen aus Kacheln: Wer näher kommt, bekommt im genaueren Netz ein paar
@@ -15,7 +15,6 @@
 import * as THREE from 'three';
 import { FLECK, fleckNormalen } from './citycore.js';
 import { amStueck, ohneWurf } from '../../util.js';
-import { formWert, FIGUR } from '../../curve.js';
 import { figurNetz, figurRaten, koerper, gelenkig, GELENKE } from './figur.js';
 import * as HA from './haltung.js';
 import { kleide, fachFarben } from './garderobe.js';
@@ -41,8 +40,8 @@ export const LEBEN = {
  * Dreiecksliste (ganze Dreiecke: durch 3 teilbar). Schatten wirft, wer im Kasten der Sonne sein kann (sky.js SHADOW).
  */
 export const NETZE = [
-  { name: 'Menschen ganz nah', lod: 2, bis: 11, bleibt: 1.12, hoechstens: 6, takt: 0, ecken: 128, liste: 624, kacheln: 128 },
-  { name: 'Menschen nah', lod: 0, bis: 34, bleibt: 1.06, hoechstens: 30, takt: 30, ecken: 64, liste: 246, kacheln: 400 },
+  { name: 'Menschen ganz nah', lod: 2, bis: 11, bleibt: 1.12, hoechstens: 6, takt: 0, ecken: 128, liste: 672, kacheln: 224 },
+  { name: 'Menschen nah', lod: 0, bis: 34, bleibt: 1.06, hoechstens: 30, takt: 30, ecken: 64, liste: 264, kacheln: 440 },
   { name: 'Menschen weiter weg', lod: 1, bis: 60, bleibt: 1.05, takt: 15, ecken: 32, liste: 126, kacheln: 800 },
   { name: 'Menschen fern', lod: 3, bis: 120, bleibt: 1.04, takt: 10, ecken: 24, liste: 78, kacheln: 1200 },
   { name: 'Menschen ganz fern', lod: 3, bis: 300, bleibt: 1, takt: 6, ecken: 24, liste: 78, kacheln: 2000, ohneSchatten: true },
@@ -191,7 +190,7 @@ function schirme(ws) {
       const v = ws.find((q) => q.bahn && q.bahn === w.bahn && q.s0 === w.s0 && Math.abs(q.quer - w.quer) > 0.3);
       // (links geht, wer ihn in der rechten Hand zwischen beiden trägt)
       if (w.weg || v?.quer > w.quer) zu(w);
-      else if (v) Object.assign(w.dach, { x: (v.quer - w.quer) / 2 / w.gross, y: w.dach.y + 0.03, z: ((v.laengs - w.laengs) / 2 + 0.12) / w.gross });
+      else if (v) Object.assign(w.dach, { x: (v.quer - w.quer) / 2 / w.gross, y: w.dach.y + 0.055, z: ((v.laengs - w.laengs) / 2 + 0.12) / w.gross });
       // (nur wer allein geht, hat vor sich Platz, ihn hinunterzuschwenken)
       w.dach.schwenkt = !!w.bahn && !ws.some((q) => q !== w && q.bahn === w.bahn && q.s0 === w.s0);
     }
@@ -627,9 +626,11 @@ const schatten = (y) => {
 };
 
 /** Farben, Schatten am Boden und Dreiecke des Darstellers w in der Form g (figurNetz) ab Ecke v und Platz i in die Listen. */
-function faerbe(w, g, { C, A, I }, v, i) {
+function faerbe(w, g, { C, S, Z, I }, v, i) {
   for (const t of g.teile) {
     const eigen = t.eigen ?? t.n;
+    S.set(t.stoff, v * 4);
+    Z.set(t.naht, v * 4);
     for (let e = 0; e < eigen; e++) {
       const q = t.f[e] * 3;
       const s = (t.flach[e] ? 1 : schatten(t.y[e])) * t.k[e];
@@ -637,14 +638,12 @@ function faerbe(w, g, { C, A, I }, v, i) {
       C[c] = w.farben[q] * s;
       C[c + 1] = w.farben[q + 1] * s;
       C[c + 2] = w.farben[q + 2] * s;
-      A[v + e] = formWert(t.flach[e] ? null : t.y[e] / 0.09, FIGUR);
     }
     // (runde Form: Die neuen Ecken liegen zwischen zwei anderen, ihre Farbe auch)
     for (let e = eigen, k = 0; e < t.n; e++, k += 3) {
       const a = v + t.kanten[k];
       const b = v + t.kanten[k + 1];
       for (let q = 0; q < 3; q++) C[(v + e) * 3 + q] = (C[a * 3 + q] + C[b * 3 + q]) / 2;
-      A[v + e] = (A[a] + A[b]) / 2;
     }
     for (let e = 0; e < t.i.length; e++) I[i + e] = t.i[e] + v;
     v += t.n;
@@ -683,21 +682,33 @@ function kachelnetz(core, art, kacheln) {
   const m = kacheln * liste;
   const T = {
     ...art, kacheln, voll: new Uint8Array(kacheln), ende: 0, zahl: 0,
-    P: new Float32Array(n * 3), N: new Int8Array(n * 4), C: new Float32Array(n * 3), A: new Float32Array(n), I: n > 65535 ? new Uint32Array(m) : new Uint16Array(m),
+    P: new Float32Array(n * 3), N: new Int8Array(n * 4), C: new Float32Array(n * 3), S: new Int16Array(n * 4), Z: new Int16Array(n * 4), I: n > 65535 ? new Uint32Array(m) : new Uint16Array(m),
   };
   return ohneWurf(() => {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(T.P, 3).setUsage(THREE.DynamicDrawUsage));
     g.setAttribute('normal', new THREE.BufferAttribute(T.N, 4, true).setUsage(THREE.DynamicDrawUsage));
     g.setAttribute('color', new THREE.BufferAttribute(T.C, 3));
-    g.setAttribute('cwForm', new THREE.BufferAttribute(T.A, 1));
+    g.setAttribute('cwStoff', new THREE.BufferAttribute(T.S, 4, true));
+    g.setAttribute('cwNaht', new THREE.BufferAttribute(T.Z, 4, true));
     g.setIndex(new THREE.BufferAttribute(T.I, 1));
-    const mesh = new THREE.Mesh(huellen(g), core.matte);
+    const mesh = new THREE.Mesh(huellen(g), core.pluesch);
     mesh.name = name;
     mesh.castShadow = !ohneSchatten;
     mesh.receiveShadow = true;
     return Object.assign(T, { mesh, g, at: g.attributes, lo: Infinity, hi: -1 });
   });
+}
+/** Ein winziges Stück Stoff weit unter dem Boden: Damit entsteht ihr Programm schon beim Laden (main/aufwaermen.js). */
+export function stoffMuster(core) {
+  const { mesh, P, N, I } = kachelnetz(core, { name: 'Stoffmuster', ecken: 3, liste: 3 }, 1);
+  P.set([0.01, 0, 0.01], 3);
+  P.set([0.01, 0, -0.01], 6);
+  for (let e = 0; e < 3; e++) N[e * 4 + 1] = 127;
+  I.set([0, 1, 2]);
+  mesh.frustumCulled = false;
+  mesh.position.y = -50;
+  return mesh;
 }
 /** Der erste freie Platz für die Figur g im Netz T (Nummer der Kachel) oder −1. */
 function platzFuer(T, g) {
@@ -859,7 +870,8 @@ export function* lebenRaten(core, leute, { grad = 17, pad = 14, carU = null } = 
     w.zeigt = f;
     faerbe(w, g, T, p * T.ecken, p * T.liste);
     melde(T.at.color, p * T.ecken, g.n);
-    melde(T.at.cwForm, p * T.ecken, g.n);
+    melde(T.at.cwStoff, p * T.ecken, g.n);
+    melde(T.at.cwNaht, p * T.ecken, g.n);
     melde(T.g.index, p * T.liste, g.ecken);
   };
 

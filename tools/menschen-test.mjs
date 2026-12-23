@@ -5,15 +5,19 @@
 //  1. Was sie kosten: Dreiecke und Ecken je Form (rund, voll, sparsam, einfach), im Mittel und höchstens, über alle, die ein
 //     Ort kennt, in Kleidung für Sommer, Übergang und Winter. Die Bausteine haben dieselben Attribute wie alle anderen (keine
 //     neue Textur, kein neues Programm);
-//  2. die Proportionen (Michael, Gate 4 am 13.12.2026): Kopf 1 : 4,5, Kinder kleiner und mit größerem Kopf, runde Schultern
-//     über dem Gelenk, die Arme hängen im Stand nah am Körper;
+//  2. die Proportionen (Michael, Gate 4 am 13.12.2026, seit „mehr nach Plüsch“ am 23.12.2026 Kopf 1 : 4 statt 1 : 4,5): Kinder
+//     kleiner und mit größerem Kopf, runde Schultern über dem Gelenk, die Arme hängen im Stand nah am Körper;
 //  3. niemand ist durchsichtig: Rundum, aus Augenhöhe, aus dem Wagen und aus der Drohne sieht man in keine offene Stelle
 //     (Strohhut, Schürze und Rock waren von unten und hinten offen, 23.12.2026);
 //  4. Haare stehen nicht durch Hut oder Mütze, reichen hinten bis in den Nacken und lassen keine Haut durchschauen, die Hose
 //     steht nicht durch den Saum;
 //  5. alle stehen, sitzen und gehen auf dem Boden, in jeder Haltung;
 //  6. die Bausteine (people.js) bauen in allen Haltungen und halten die Maße, mit denen ein Ortsplan rechnet;
-//  7. Vielfalt: In einem Ort sehen Leute, die nah beieinander sind, nie gleich aus.
+//  7. Vielfalt: In einem Ort sehen Leute, die nah beieinander sind, nie gleich aus;
+//  8. wer näher kommt, bleibt derselbe: Wechselt eine Figur die Form, ändern sich Umriss und Farben kaum (gestreifte Hemden
+//     hatten fern den Streifen am Bauch oder gar keinen, 23.12.2026);
+//  9. der Stoff (pluesch.js): Jede Ecke weiß, wie er liegt. Glattes (Augen, Brille, Telefon) hat keinen Flor, Stiche laufen nur
+//     neben einer Naht, und an jedem Saum gibt es welche.
 import { installDom } from './lib/fakedom.mjs';
 
 installDom();
@@ -23,6 +27,7 @@ const { masse, FORM } = await import('../src/world/kit/mensch.js');
 const { figurNetz, koerper, FACH, FRISUREN, GELENK } = await import('../src/world/kit/figur.js');
 const HA = await import('../src/world/kit/haltung.js');
 const { teilung } = await import('../src/world/kit/citycore.js');
+const { NAHT, WEITE } = await import('../src/world/kit/pluesch.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { places, townLen } = await import('../src/map/graph.js');
 const { flaechen, blick } = await import('./lib/ebenen.mjs');
@@ -48,7 +53,7 @@ const jede = function* (zahl, grade) {
 // --- 1. Was sie kosten ------------------------------------------------------------------------------------------------
 // je Form [Name, Dreiecke im Mittel, Dreiecke höchstens, Ecken im Mittel] (Mitte Dezember 2026 hatte jeder Mensch nah rund
 // 480 und fern 200 Dreiecke; dafür zeichnet das Spiel jetzt ab 60 m die einfache Form, LEBEN in leben.js)
-const KOSTEN = [['voll', 740, 1250, 580], ['sparsam', 290, 560, 240], ['rund', 2950, 5000, 1850], ['einfach', 135, 330, 130]];
+const KOSTEN = [['voll', 800, 1450, 610], ['sparsam', 330, 640, 270], ['rund', 2950, 5000, 1850], ['einfach', 165, 390, 140]];
 {
   const summe = KOSTEN.map(() => ({ d: [], e: [] }));
   for (const wer of jede(20, [2, 13, 25])) {
@@ -68,7 +73,7 @@ const KOSTEN = [['voll', 740, 1250, 580], ['sparsam', 290, 560, 240], ['rund', 2
 // --- 2. Proportionen --------------------------------------------------------------------------------------------------
 {
   const M = masse();
-  ok(Math.abs(M.H / M.Dh - FORM.kopf) < 1e-9 && FORM.kopf === 4.5, `Kopf ${M.H / M.Dh} statt 1 : 4,5`);
+  ok(Math.abs(M.H / M.Dh - FORM.kopf) < 1e-9 && FORM.kopf === 4, `Kopf ${M.H / M.Dh} statt 1 : 4`);
   const K = masse(0.7);
   ok(K.H < M.H * 0.75 && K.H / K.Dh < M.H / M.Dh, 'Kinder kleiner und mit größerem Kopf');
   ok(M.hipY > 0.3 * M.H && M.yS > M.hipY && M.yN > M.yS, 'Hüfte, Schulter, Hals in der Reihenfolge');
@@ -85,9 +90,9 @@ for (const [name, look] of Object.entries({ Mann: { art: 'm' }, Frau: { art: 'f'
   const hoch = Math.max(...kopf.map((p) => p[1]));
   const breit = Math.max(...kopf.map((p) => p[0])) * 2;
   ok(Math.abs(hoch / K.H - 1) < 0.03, `${name}: ${hoch.toFixed(2)} m hoch statt ${K.H.toFixed(2)}`);
-  ok(breit / K.H > 0.17 && breit / K.H < (K.kind ? 0.29 : 0.25), `${name}: Der Kopf ist ${(breit / K.H).toFixed(3)} der Größe breit`);
-  // Schultern: Der Ring des Rumpfs reicht bis ans Gelenk, darüber fällt er rund ab
-  ok(K.R.schulter[0] > K.schulterX * 0.88 && K.R.kragen[0] < K.R.schulter[0] * 0.7, `${name}: eckige Schulter (Ring ${K.R.schulter[0].toFixed(3)}, Gelenk ${K.schulterX.toFixed(3)}, Kragen ${K.R.kragen[0].toFixed(3)})`);
+  ok(breit / K.H > 0.24 && breit / K.H < (K.kind ? 0.35 : 0.3), `${name}: Der Kopf ist ${(breit / K.H).toFixed(3)} der Größe breit`);
+  // Schultern: Der Ring des Rumpfs reicht fast bis ans Gelenk (die Kuppe des Ärmels liegt darüber), darüber fällt er rund ab
+  ok(K.R.schulter[0] > K.schulterX * 0.84 && K.R.kragen[0] < K.R.schulter[0] * 0.7, `${name}: eckige Schulter (Ring ${K.R.schulter[0].toFixed(3)}, Gelenk ${K.schulterX.toFixed(3)}, Kragen ${K.R.kragen[0].toFixed(3)})`);
   // Arme im Stand: Die Hand hängt höchstens so weit neben der Hüfte
   for (const sx of [1, -1]) {
     const hand = HA.handOrt(K, G, sx);
@@ -202,15 +207,25 @@ const HUETE = ['muetze', 'kappe', 'stroh', 'schieber', 'polizei', 'helm', 'zipfe
     const schopf = faecher(tris.filter((t) => t.fach === FACH.haar));
     let durch = 0;
     let nacken = 90;
-    for (let az = -178; az < 180; az += 4) for (let la = -50; la <= 76; la += 3) {
-      const d = [Math.sin(az * D) * Math.cos(la * D), Math.sin(la * D), Math.cos(az * D) * Math.cos(la * D)];
-      const i = Math.floor((az + 180) / 10);
-      const h = weitAussen(schopf[i], mitte, d);
+    const [BREIT, HOCH] = [90, 43]; // Strahlen rundum und von unten nach oben
+    const haarBei = new Float64Array(BREIT * HOCH);
+    const strahl = (k) => {
+      const [az, la] = [-178 + (k % BREIT) * 4, -50 + Math.floor(k / BREIT) * 3];
+      return { az, la, i: Math.floor((az + 180) / 10), d: [Math.sin(az * D) * Math.cos(la * D), Math.sin(la * D), Math.cos(az * D) * Math.cos(la * D)] };
+    };
+    for (let k = 0; k < BREIT * HOCH; k++) {
+      const { az, la, i, d } = strahl(k);
+      haarBei[k] = weitAussen(schopf[i], mitte, d);
       strahlen++;
-      if (!h) continue;
-      if (Math.abs(az) > 160) nacken = Math.min(nacken, la);
-      // (langes Haar fällt neben dem Gesicht frei herab)
-      if (!LANGE.includes(haar)) durch = Math.max(durch, weitAussen(kopf[i], mitte, d) - h);
+      if (haarBei[k] && Math.abs(az) > 160) nacken = Math.min(nacken, la);
+    }
+    // (langes Haar fällt neben dem Gesicht frei herab; am Ansatz legt sich der Rand des Haars an die Haut: Es zählt, wo rundum
+    // Haar ist)
+    if (!LANGE.includes(haar)) for (let k = BREIT; k < BREIT * (HOCH - 1); k++) {
+      const reihe = Math.floor(k / BREIT) * BREIT;
+      if (!haarBei[k] || [k - BREIT, k + BREIT, reihe + ((k + 1) % BREIT), reihe + ((k + BREIT - 1) % BREIT)].some((q) => !haarBei[q])) continue;
+      const { i, d } = strahl(k);
+      durch = Math.max(durch, weitAussen(kopf[i], mitte, d) - haarBei[k]);
     }
     const wo = `Frisur „${haar}“${hut ? ` unter „${hut}“` : ''} (Form „${KOSTEN[lod][0]}“)`;
     ok(nacken <= -35, `${wo}: Von hinten endet das Haar ${nacken}° über der Kopfmitte, nicht im Nacken`);
@@ -326,7 +341,7 @@ for (const nm of ['walte', 'hausmeister']) {
     const a = (Math.PI * (k * 45 + 3)) / 180;
     // (dem Hausmeister setzt die Welt die Arme an, world/xxl/lafamila.js: dort ist er allein offen)
     const v = blick(tris, [Math.sin(a) * 1.9, 1.5, Math.cos(a) * 1.9], [0, 1.5, 0], 22, 200);
-    ok(v.kern / v.flaeche < 0.01, `${nm}: Kopf aus ${k * 45}° zu ${((100 * v.kern) / v.flaeche).toFixed(1)} % durchsichtig`);
+    ok(v.kern / v.flaeche < 0.01, `${nm}: Kopf aus ${k * 45}° zu ${((100 * v.kern) / v.flaeche).toFixed(1)} % durchsichtig bei ${v.wokern}`);
   }
 }
 
@@ -347,6 +362,103 @@ for (const name of ['Hanau', 'Fulda']) {
   for (const [i, a] of da.entries()) for (const b of da.slice(i + 1)) if (a.w.fig === b.w.fig && Math.abs(a.u - b.u) < 12 && Math.abs(a.x - b.x) < 12) gleich++;
   ok(gleich === 0, `${name}: ${gleich} Paare, die gleich aussehen, stehen keine 12 m auseinander`);
   console.log(`${name}: ${leute.length} Menschen, ${ort.leben.userData.info.figuren} verschiedene`);
+}
+
+// --- 8. Wer näher kommt, bleibt derselbe ------------------------------------------------------------------------------
+{
+  const FEIN = 3; // Punkte je Bildpunkt und Richtung
+  /** Bild der Figur aus der Richtung az (gerade Sicht, Bildpunkte px m groß): je Bildpunkt Farbe (0 … 1, wie auf dem Schirm) und Deckung. */
+  const bild = (tris, az, px, farben) => {
+    const h = px / FEIN;
+    const [B, H] = [Math.ceil(1.6 / px) * FEIN, Math.ceil(2.7 / px) * FEIN];
+    const tief = new Float64Array(B * H).fill(-Infinity);
+    const wer = new Int16Array(B * H).fill(-1);
+    const [c, s] = [Math.cos(az), Math.sin(az)];
+    for (const { p, fach } of tris) {
+      const [q0, q1, q2] = p.map(([x, y, z]) => [(x * c - z * s + 0.8) / h, (y + 0.1) / h, x * s + z * c]);
+      const A = (q1[0] - q0[0]) * (q2[1] - q0[1]) - (q2[0] - q0[0]) * (q1[1] - q0[1]);
+      if (A <= 1e-12) continue;
+      const von = (k) => Math.max(0, Math.floor(Math.min(q0[k], q1[k], q2[k])));
+      const bis = (k, n) => Math.min(n - 1, Math.ceil(Math.max(q0[k], q1[k], q2[k])));
+      for (let y = von(1); y <= bis(1, H); y++) for (let x = von(0); x <= bis(0, B); x++) {
+        const [X, Y] = [x + 0.5, y + 0.5];
+        const g = ((q1[0] - X) * (q2[1] - Y) - (q2[0] - X) * (q1[1] - Y)) / A;
+        const k = ((q2[0] - X) * (q0[1] - Y) - (q0[0] - X) * (q2[1] - Y)) / A;
+        const z = g * q0[2] + k * q1[2] + (1 - g - k) * q2[2];
+        if (g < 0 || k < 0 || g + k > 1 || z <= tief[y * B + x]) continue;
+        tief[y * B + x] = z;
+        wer[y * B + x] = fach;
+      }
+    }
+    const out = new Float64Array((B / FEIN) * (H / FEIN) * 4);
+    for (let k = 0; k < wer.length; k++) {
+      if (wer[k] < 0) continue;
+      const o = (Math.floor(k / B / FEIN) * (B / FEIN) + Math.floor((k % B) / FEIN)) * 4;
+      for (let a = 0; a < 3; a++) out[o + a] += Math.sqrt(farben[wer[k] * 3 + a]) / FEIN ** 2;
+      out[o + 3] += 1 / FEIN ** 2;
+    }
+    return out;
+  };
+  // von Form zu Form: ein Bildpunkt (m) in dem Abstand, in dem sie wechseln (leben.js NETZE), so viel vom Umriss und so viele
+  // Farbstufen (von 255, im Mittel über die Figur vor hellem Grau) dürfen anders sein
+  const WECHSEL = [[2, 0, 0.012, 0.08, 11], [0, 1, 0.036, 0.17, 21], [1, 3, 0.064, 0.29, 28]];
+  const groesste = WECHSEL.map(() => [0, 0]);
+  for (const wer of jede(1, [3, 14, 24])) {
+    const figur = stelle(wer.art, wer.tut, wer);
+    const formen = [0, 1, 2, 3].map((lod) => flaechenVon(figur, lod));
+    WECHSEL.forEach(([a, b, px, umriss, farbe], nr) => {
+      for (const az of [0.2, 3.3]) {
+        const [P, Q] = [a, b].map((lod) => bild(formen[lod], az, px, figur.w.farben));
+        let [voll, rand, bunt] = [0, 0, 0];
+        for (let o = 0; o < P.length; o += 4) {
+          voll += Math.max(P[o + 3], Q[o + 3]);
+          rand += Math.abs(P[o + 3] - Q[o + 3]);
+          for (let k = 0; k < 3; k++) bunt += (Math.abs(P[o + k] - Q[o + k] + (Q[o + 3] - P[o + 3]) * 0.62) * 255) / 3;
+        }
+        const g = groesste[nr];
+        [g[0], g[1]] = [Math.max(g[0], rand / voll), Math.max(g[1], bunt / voll)];
+        ok(rand / voll < umriss && bunt / voll < farbe, `${wer.art} (${wer.tut}; ${kleidung(figur.w)}): Von „${KOSTEN[a][0]}“ zu „${KOSTEN[b][0]}“ springen ${((100 * rand) / voll).toFixed(0)} % des Umrisses und ${(bunt / voll).toFixed(0)} Farbstufen`);
+      }
+    });
+  }
+  console.log(`Wechsel der Form: ${WECHSEL.map(([a, b], nr) => `${KOSTEN[a][0]} zu ${KOSTEN[b][0]} höchstens ${(groesste[nr][0] * 100).toFixed(0)} % des Umrisses und ${groesste[nr][1].toFixed(0)} Farbstufen`).join(', ')}`);
+}
+
+// --- 9. Der Stoff (pluesch.js) ----------------------------------------------------------------------------------------
+{
+  const GLATT = ['auge', 'glanz', 'nacht', 'metall', 'holz', 'gold', 'ballon'].map((k) => FACH[k]);
+  const NAME = Object.fromEntries(Object.entries(FACH).map(([k, v]) => [v, k]));
+  let kanten = 0;
+  for (const wer of jede(2, [3, 14, 24])) {
+    const { w } = stelle(wer.art, wer.tut, wer);
+    for (const lod of [0, 1, 2, 3]) {
+      const mitNaht = new Set();
+      for (const t of figurNetz(w.look, lod).teile) {
+        const ort = (e) => [0, 1, 2].map((a) => (t.stoff[e * 4 + a] / 32767) * WEITE);
+        const naht = (e, a) => (t.naht[e * 4 + a] / 32767) * NAHT.weite;
+        for (let e = 0; e < t.n; e++) {
+          const flor = t.stoff[e * 4 + 3];
+          if (GLATT.includes(t.f[e]) !== (flor === 0)) ok(false, `${wer.art}: Das Fach „${NAME[t.f[e]]}“ hat den Flor ${(flor / 32767).toFixed(2)}`);
+          if (naht(e, 1) < 0.004) mitNaht.add(t.f[e]);
+        }
+        // Stiche: der Lauf rundum ist überall so lang wie der Stoff darunter (am engen Kragen bis zum Doppelten), auch hinten, wo
+        // er von einem Ende zum anderen springen müsste
+        for (let q = 0; q < t.i.length; q++) {
+          const [a, b] = [t.i[q], t.i[q % 3 === 2 ? q - 2 : q + 1]];
+          if (Math.max(naht(a, 1), naht(b, 1)) > 0.1) continue;
+          kanten++;
+          const d = Math.hypot(...ort(a).map((v, k) => v - ort(b)[k]));
+          ok(Math.abs(naht(a, 0) - naht(b, 0)) < 2.6 * d + 0.01, `${wer.art} (${kleidung(w)}), Form „${KOSTEN[lod][0]}“, Fach „${NAME[t.f[a]]}“: ${Math.abs(naht(a, 0) - naht(b, 0)).toFixed(2)} m Stiche auf ${d.toFixed(2)} m Stoff`);
+        }
+      }
+      // (von weitem sieht man sie nicht mehr)
+      if (lod === 0 || lod === 2) {
+        ok(mitNaht.has(FACH.oben) || mitNaht.has(FACH.zweit), `${wer.art} (${kleidung(w)}): kein Stich am Oberteil`);
+        if (/^(hose|shorts)$/.test(w.look.unten) && !w.look.stiefel && w.look.schuh !== 'stiefel') ok(mitNaht.has(FACH.hose), `${wer.art} (${kleidung(w)}): kein Stich an der Hose`);
+      } else ok(lod === 1 || !mitNaht.size, `${wer.art}: Nähte in der Form „${KOSTEN[lod][0]}“`);
+    }
+  }
+  console.log(`${kanten} Kanten an Nähten`);
 }
 
 if (fails) {

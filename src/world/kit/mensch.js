@@ -1,11 +1,12 @@
 // Stadt-Baukasten, Teil Menschen: die Maße eines Körpers (masse) und die Röhre (tube) mit geteilten Ecken und ovalem
-// Querschnitt. Proportion Kopf zu Körpergröße 1 : 4,5 (Michael, Gate 4: natürlicher als die Plüschfigur mit 1 : 3,2);
-// die Statur macht schmal oder kräftig, Kinder sind kleiner und haben einen verhältnismäßig größeren Kopf. Den Körper
-// dazu baut figur.js, seine Haltungen stehen in haltung.js.
+// Querschnitt. Proportion Kopf zu Körpergröße 1 : 4 (23.12.2026, Michael: „mehr nach Plüsch“; davor 1 : 4,5, bei Gate 4 am
+// 13.12.2026 natürlicher als die alte Plüschfigur mit 1 : 3,2: So passen sie weiter zu Wagen und Türen); die Statur macht
+// schmal oder kräftig, Kinder sind kleiner und haben einen verhältnismäßig größeren Kopf. Den Körper dazu baut figur.js,
+// seine Haltungen stehen in haltung.js.
 const TAU = Math.PI * 2;
 
 /** Kopf zu Körpergröße und Größe eines Erwachsenen (m). */
-export const FORM = { kopf: 4.5, H: 1.68 };
+export const FORM = { kopf: 4.0, H: 1.68 };
 
 // --- kleine Vektorhelfer ---------------------------------------------------------------------------------------
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -123,7 +124,7 @@ export function tube(part, pts, rad, col, o = {}) {
 /**
  * Maße eines Körpers: Größe s (1 = Erwachsener), Statur st (1 schmal … 1,12 kräftig), Kind (etwas größerer Kopf).
  * Alle Höhen ab Sohle, Breiten von der Mitte. Die Zahlenpaare (a, b) gelten für Kopf 1 : 3,2 und 1 : 4,5; ein Kind
- * (Kopf 1 : 3,9) liegt dazwischen.
+ * (Kopf 1 : 3,4) liegt dazwischen wie die Erwachsenen.
  */
 export function masse(s = 1, st = 1) {
   const F = FORM;
@@ -135,7 +136,7 @@ export function masse(s = 1, st = 1) {
   const lerp = (a, b) => a + (b - a) * t;
   const Dh = H / k;
   const hr = Dh / 2 / 0.98;
-  const hals = H * lerp(0.008, 0.02);
+  const hals = H * -0.012; // der Kopf sitzt auf dem Kragen, ohne Hals (Plüsch)
   const yN = H - Dh - hals; // Halsansatz (oberer Rand des Rumpfs)
   const hipY = H * lerp(0.354, 0.445);
   const yS = yN - H * lerp(0.03, 0.045); // Schultergelenk
