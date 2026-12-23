@@ -10,7 +10,8 @@
 //     sähe man hindurch), und neben jeder Kante im Lack liegt gleich etwas darunter (beim Bau blitzten rund um die Leuchten
 //     helle Punkte durch). Teile, die sich eine Ecke mit dem Blech teilen, verformen sich mit ihm: auch mit Dellen keine
 //     Ritze.
-//  5. Der Innenraum ragt nirgends durch Blech und Glas oder in die Radkästen, und nichts steht vor dem Tagfahrlicht.
+//  5. Der Innenraum ragt nirgends durch Blech und Glas oder in die Radkästen, nichts steht vor dem Tagfahrlicht, und jede
+//     Fuge ist ein durchgehender Strich.
 //  6. Leuchten: Bremse, Rückfahrlicht und Blinker schalten die richtige Seite im Takt der anderen Wagen.
 //  7. Was sich im Lack spiegelt (gerechnet mit dem Text des Shaders): am Rand Bäume und Häuser, oben Himmel, keine harte
 //     Kante in der Mitte des Wagens, es zieht beim Fahren vorbei, und nachts leuchten die Lampen darin.
@@ -28,7 +29,7 @@ Math.random = () => {
 };
 const { buildTesla, TESLA } = await import('../src/models/tesla.js');
 const { L, form, normale, uToZ } = await import('../src/models/teslaForm.js');
-const { BLINK_HZ } = await import('../src/models/teslaStoff.js');
+const { BLINK_HZ, STOFF } = await import('../src/models/teslaStoff.js');
 const { LIGHTS } = await import('../src/models/vehicles.js');
 const { TeslaDamage } = await import('../src/models/damage-fx.js');
 
@@ -404,21 +405,55 @@ function kanten() {
   draussen.sort((a, b) => b[0] - a[0]);
   ok(!draussen.length, `Innenraum: ${draussen.length} Punkte liegen vor Blech oder Glas, am weitesten ${draussen.length && `${cm(draussen[0][0])} bei ${ort(draussen[0][1])}`}`);
 
-  // das Band des Tagfahrlichts: von vorn darauf geschaut steht nichts davor (beim Bau ragte ein Projektor hindurch)
+  /** Steht vor dem Punkt q der Außenhaut etwas aus f, von außen darauf geschaut? */
+  const verdeckt = (f, q) => f.weg(o.copy(q).addScaledVector(nAn(q, n), 0.05), n.negate(), 0.1) < 0.0495;
+  // das Band des Tagfahrlichts: nichts steht davor (beim Bau ragte ein Projektor hindurch)
   const W = licht.geometry.attributes.licht;
   const vorn = new Feld().dazu(lack).dazu(teile).dazu(licht);
-  let verdeckt = 0;
+  let zu = 0;
   let band = 0;
   dreiecke(licht, ([a, b, c], ids) => {
     if (!ids.every((i) => W.getX(i) === 1)) return;
     for (const [s, r] of [[1 / 3, 1 / 3], [0.6, 0.2], [0.2, 0.6], [0.2, 0.2], [0.5, 0.5], [0, 0.5], [0.5, 0]]) {
-      p.copy(a).multiplyScalar(1 - s - r).addScaledVector(b, s).addScaledVector(c, r);
       band++;
-      if (vorn.weg(o.copy(p).addScaledVector(nAn(p, n), 0.05), n.negate(), 0.1) < 0.0495) verdeckt++;
+      if (verdeckt(vorn, p.copy(a).multiplyScalar(1 - s - r).addScaledVector(b, s).addScaledVector(c, r))) zu++;
     }
   });
-  ok(band > 300 && !verdeckt, `Tagfahrlicht: ${verdeckt} von ${band} Punkten verdeckt etwas`);
-  console.log(`5. Innenraum: ${geprueft} Punkte dicht unter der Haut, keiner davor; Tagfahrlicht: ${band} Punkte frei`);
+  ok(band > 300 && !zu, `Tagfahrlicht: ${zu} von ${band} Punkten verdeckt etwas`);
+
+  // Fugen sind durchgehende Striche: Ihre Enden dürfen unter einer Leiste liegen, dazwischen verdeckt sie nichts. (Die der
+  // hinteren Tür tauchte unter dem Fenster an der Leiste unter und wieder auf, an der Ladesäule sah man dort einen losen Punkt)
+  const F = teile.geometry.attributes.color;
+  const aus = (stoff, i) => stoff.slice(0, 3).every((x, k) => Math.abs(F.array[3 * i + k] - x) < 1e-6);
+  const striche = [];
+  dreiecke(teile, (_, ids) => {
+    if (!ids.every((i) => aus(STOFF.fuge, i))) return;
+    const [von, bis] = [Math.min(...ids), Math.max(...ids)];
+    if (!striche.length || von > striche[striche.length - 1][1]) striche.push([von, bis]);
+    else striche[striche.length - 1][1] = Math.max(bis, striche[striche.length - 1][1]);
+  });
+  const darauf = new Feld().dazu(lack).dazu(nur(teile, (_, i) => !aus(STOFF.fuge, i)));
+  const T = teile.geometry.attributes.position;
+  const [a, b, h] = [new V(), new V(), new V()];
+  const mitte = (i, q) => q.fromBufferAttribute(T, i).add(h.fromBufferAttribute(T, i + 1)).multiplyScalar(0.5);
+  const lose = [];
+  for (const [von, bis] of striche) {
+    const wechsel = [];
+    for (let i = von; i + 3 <= bis; i += 2) {
+      mitte(i, a);
+      mitte(i + 2, b);
+      const m = Math.ceil(a.distanceTo(b) / 0.002);
+      for (let k = 0; k < m; k++) {
+        const z = verdeckt(darauf, p.lerpVectors(a, b, (k + 0.5) / m));
+        if (!wechsel.length || wechsel[wechsel.length - 1][0] !== z) wechsel.push([z, p.clone()]);
+      }
+    }
+    const sichtbar = wechsel.filter(([z]) => !z);
+    if (sichtbar.length !== 1) lose.push(sichtbar.length ? sichtbar[1][1] : wechsel[0][1]);
+  }
+  ok(striche.length > 15, `Fugen: nur ${striche.length} gefunden`);
+  ok(!lose.length, `Fugen: ${lose.length} von ${striche.length} sind unterbrochen oder ganz verdeckt, etwa bei ${orte(lose)}`);
+  console.log(`5. Innenraum: ${geprueft} Punkte dicht unter der Haut, keiner davor; Tagfahrlicht: ${band} Punkte frei; ${striche.length} Fugen, davon ${lose.length} unterbrochen`);
 }
 
 // --- 6. Leuchten --------------------------------------------------------------------------------------------------------

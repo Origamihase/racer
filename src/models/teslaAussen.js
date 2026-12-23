@@ -1,5 +1,5 @@
-// Netze der Außenhaut des Tesla: Bleche, Scheiben, Leisten, Leuchten, Radhäuser, Fugen. Jeder Punkt liegt auf der Form
-// aus teslaForm.js (oder ein festes Stück darüber oder darunter), hier steht nur, wo ein Teil anfängt und aufhört.
+// Außenhaut des Tesla: die Kanten, an denen sich alle Teile treffen (raender), Bleche und Scheiben. Was daran sitzt, steht in
+// teslaTeile.js. Jeder Punkt liegt auf der Form aus teslaForm.js, hier steht nur, wo ein Teil anfängt und aufhört.
 // Gebaut wird die rechte Hälfte, die linke ist ihr Spiegelbild (Netz.spiegeln). Maße in Metern.
 import * as THREE from 'three';
 import { L, ACHSE, ACHSE_Y, LAUF_R, uToZ, spline, kamm, form, karosserie, haus, treffer, normale, dach, seitenscheibe } from './teslaForm.js';
@@ -355,6 +355,28 @@ export function raender() {
   const pkt = Y.map((ys, k) => ys.map((y) => bei(k, y)));
   const ober = pkt.map((sp) => sp[0]);
 
+  // Brüstung: So weit reicht das Blech unter den Seitenfenstern nach innen, bis in die Falte, in der das Fensterhaus auf der
+  // Schulter steht. Hinten wird das Fensterhaus schmaler als der Wagen, dort liegt sie einige Zentimeter neben dem Gürtel
+  const kC = K_TUER + 5; // Ende der Haube
+  const kF = K_HINTEN + 9; // hintere Spitze der Seitenfenster
+  const falte = (u) => {
+    let [a, b] = [seitenscheibe(u, kamm(u)) - 0.08, 0.9];
+    for (let i = 0; i < 20; i++) {
+      const x = (a + b) / 2;
+      const { y } = senkrecht(form, u, x);
+      if (karosserie(u, x, y) > haus(u, x, y)) a = x;
+      else b = x;
+    }
+    return senkrecht(form, u, b);
+  };
+  const brust = ober.slice(kC, kF + 1).map((p) => falte(p.u));
+  const spitze = brust[kF - kC];
+  /** Falte an der Stelle u. */
+  const sims = (u) => {
+    const i = min(brust.length - 2, max(0, brust.findIndex((p) => p.u >= u) - 1));
+    return misch(brust[i], brust[i + 1], (u - brust[i].u) / (brust[i + 1].u - brust[i].u));
+  };
+
   // Dachrahmen: Stationen entlang der Dachkante (dort treffen sich Seitenscheibe und Dach); unten außen die Oberkante der
   // Fenster, oben innen der Rand des Glasdachs, das zur C-Säule hin schmaler wird
   const grat = (u) => {
@@ -363,18 +385,17 @@ export function raender() {
     return P(u, x, dach(u, x));
   };
   const NR = 38;
-  const kF = K_HINTEN + 9; // hintere Spitze der Seitenfenster
   const fenster = [];
   const dachRand = [];
   const breite = spline([[1.4, 0.05], [2.1, 0.05], [2.6, 0.052], [3.1, 0.066], [3.5, 0.1], [3.9, 0.15]]);
   for (let i = 0; i <= NR; i++) {
-    const u = lerp(1.4, ober[kF].u, i / NR);
+    const u = lerp(1.4, spitze.u, i / NR);
     const g = grat(u);
     const h = grat(u + 0.01);
     const [ls, ld] = [hypot(0.01, h.y - g.y), hypot(0.01, h.x - g.x)];
     let a = seite(haus, u + (0.032 * (h.y - g.y)) / ls, g.y - (0.032 * 0.01) / ls);
-    if (i === NR) a = ober[kF];
-    else if (i > NR - 5) a = misch(a, seite(form, a.u, ober[kF].y), stufe(NR - 5, NR + 1, i) * 0.6);
+    if (i === NR) a = spitze;
+    else if (i > NR - 5) a = seite(form, a.u, lerp(a.y, spitze.y, stufe(NR - 5, NR + 1, i) * 0.6));
     fenster.push(a);
     dachRand.push(senkrecht(haus, u + (breite(u) * (h.x - g.x)) / ld, g.x - (breite(u) * 0.01) / ld));
   }
@@ -414,7 +435,7 @@ export function raender() {
   // Station, an der die A-Säule aus der Haube kommt: Dort beginnt die Frontscheibe
   let saeule = 0;
   while (dachRand[saeule + 1].u < fussV(0.735)) saeule++;
-  return { S, Y, bei, reihe, auf, pkt, ober, NR, kF, kE, kD, kC: K_TUER + 5, saeule, fenster, vorn, fensterVorn: fenster[vorn].u - 0.02, dachRand, glasRand, deckelRand, fussV, fussH };
+  return { S, Y, bei, reihe, auf, pkt, ober, NR, kF, kE, kD, kC, brust, spitze, sims, saeule, fenster, vorn, fensterVorn: fenster[vorn].u - 0.02, dachRand, glasRand, deckelRand, fussV, fussH };
 }
 
 /** Fläche zwischen vier Rändern (Coons) in der Draufsicht: vorn A, hinten B (Mitte → Seite), Mitte C, Seite D. */
@@ -497,11 +518,17 @@ function bleche(R, net) {
   const holm = quer(feld, R.fenster, R.dachRand, 5);
   const rahmen = holm.map((z) => z.map((p) => setze(p, feld(p))));
   net.gitter(rahmen);
+  // Brüstung unter den Fenstern, hinten endet sie an der Spitze des Dachrahmens
+  const sims = quer(() => form, ober.slice(kC, kF + 1), R.brust, 2).map((z) => z.map((p) => setze(p)));
+  sims[0] = reihen[0].slice(kC, kF + 1);
+  sims[2][kF - kC] = rahmen[0][NR];
+  net.gitter(sims);
   // Schulter hinter den Fenstern bis zur Heckscheibe und zum Deckel (an der Abrisskante treffen sich beide Ränder)
   const oben = [...R.glasRand, ...R.deckelRand.slice(1, -1)];
-  const flanke = quer(() => form, ober.slice(kF, kD), oben, 5);
+  const flanke = quer(() => form, ober.slice(kF, kD), oben, 7);
   R.holme = [holm, flanke]; // für die Verkleidung innen (teslaCabin.js)
-  const schulter = flanke.map((z, j) => [...z.map((p, i) => (i === 0 ? rahmen[j][NR] : setze(p))), reihen[0][kD]]);
+  const anfang = [...sims.slice(0, 2), ...rahmen].map((z) => z[z.length - 1]);
+  const schulter = flanke.map((z, j) => [...z.map((p, i) => (i === 0 ? anfang[j] : setze(p))), reihen[0][kD]]);
   schulter[0] = reihen[0].slice(kF, kD + 1);
   net.gitter(schulter);
   // Kofferraumdeckel
@@ -510,7 +537,7 @@ function bleche(R, net) {
     const n = K_ENDE - kD;
     const A = Array.from({ length: n + 1 }, (_, i) => (i === n ? D[0] : P(R.fussH((D[0].x * i) / n) - 0.012, (D[0].x * i) / n, 0)));
     const B = A.map((_, i) => ober[K_ENDE - i]);
-    gewoelbt(A, B, mitte(A, B, D), D, schulter[5].slice(kE - kF), { hinten: B.map((_, i) => reihen[0][K_ENDE - i]) });
+    gewoelbt(A, B, mitte(A, B, D), D, schulter[7].slice(kE - kF), { hinten: B.map((_, i) => reihen[0][K_ENDE - i]) });
   }
 }
 /** Unter der Achse steht Blech nur vor, zwischen und hinter den Rädern. */
@@ -550,23 +577,26 @@ function scheiben(R, net) {
     }));
   }
   net.gitter(T);
-  // Seitenscheiben: unten die Brüstung, oben der Dachrahmen. An der hinteren Spitze läuft das Blech weiter außen als die
-  // Scheibe, dort kommt sie bis an dessen Ecke heraus
+  // Seitenscheiben: Sie stecken unten in der Falte der Brüstung, oben enden sie am Dachrahmen. An der hinteren Spitze liegt
+  // das Blech in der Rundung zur Schulter ein wenig weiter außen als die Scheibe, dort kommt sie bis an seine Ecke heraus
   const O = R.fenster.slice(R.vorn);
   const nO = O.length - 1;
-  const heraus = (i) => stufe(nO - 6, nO, i);
-  const blech = (u) => {
-    const k = R.ober.findIndex((p) => p.u >= u) - 1;
-    return misch(R.ober[k], R.ober[k + 1], (u - R.ober[k].u) / (R.ober[k + 1].u - R.ober[k].u));
+  const heraus = (u) => stufe(R.spitze.u - 0.24, R.spitze.u, u);
+  /** Punkt der Scheibe an der Stelle u, um tief unter der Falte. */
+  const unten = (u, tief) => {
+    const p = R.sims(u);
+    return misch(seite(haus, u, p.y - tief), p, heraus(u));
   };
-  const kante = O.map((_, i) => blech(lerp(R.fensterVorn, O[nO].u, i / nO)));
-  const fuss = kante.map((p, i) => misch(seite(haus, p.u, kamm(p.u) - 0.004), p, heraus(i)));
+  const fuss = O.map((_, i) => unten(lerp(R.fensterVorn, R.spitze.u, i / nO), 0.012));
   net.gitter([0, 1, 2, 3].map((j) => O.map((o, i) => {
     const p = misch(fuss[i], o, j / 3);
-    return setze(j === 3 ? o : misch(seite(haus, p.u, p.y), p, heraus(i)), lerp(KLAR, HINTEN, stufe(2.58, 2.66, p.u)), p.u < 2.64 ? 1 : 0);
+    return setze(j === 3 ? o : misch(seite(haus, p.u, p.y), p, heraus(fuss[i].u)), lerp(KLAR, HINTEN, stufe(2.58, 2.66, p.u)), p.u < 2.64 ? 1 : 0);
   })));
-  // Die Brüstung zwischen dem Fuß der Scheibe und der Kante des Blechs: Die Leiste darüber (teslaTeile.js) deckt sie nur von
-  // außen, steil von der anderen Seite sähe man sonst neben dem Fenster in die Tür
-  net.gitter([kante.map((p) => net.ecke(P(p.u, p.x + 0.002, p.y - 0.003), N.set(0, 1, 0), [1, 1, 1, 1, 0])), fuss.map((p) => setze(p, 1))]);
+  // Der Spalt zwischen Scheibe und Blech, von oben gesehen: Die Leiste (teslaTeile.js) deckt ihn nur von außen, steil von der
+  // anderen Seite sähe man sonst neben dem Fenster in die Tür. Oben hat er die Ecken des Blechs
+  net.gitter([
+    R.brust.map((p) => net.ecke(p, normale(form, p.u, p.x, p.y, N), [1, 1, 1, 1, 0])),
+    R.brust.map((p) => setze(unten(p.u, 0.02), 1)),
+  ], null, -1);
 }
 export { bleche, scheiben, LAMPE_V, LAMPE_H, NEBEL, NEBEL_R, MULDE, DIFFUSOR, EINLASS, BLECH_UNTEN, R_OBEN, R_LAMPE, R_ACHSE, R_LIPPE, R_UNTEN, K_BUG, K_TUER, K_HINTEN, K_HECK, K_ENDE };

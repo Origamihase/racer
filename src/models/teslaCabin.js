@@ -118,7 +118,7 @@ export function buildTeslaCabin({ R, wheel }) {
   add(ablage((q) => [q * D.x, R.fussV(q * D.x)], 1.63, 0.872, 0.012), C.pad, (p) => 0.55 + 0.35 * stufe(-1.2, -0.75, p.z));
   add(ablage((q) => [q * E.x * 0.975, R.fussH(q * E.x * 0.975)], 3.82, 1.04, 0.026), C.low);
   // Verkleidung der Säulen und Dachholme von innen: die Bleche darüber zeigen nur nach außen
-  for (const G of R.holme.map((netz) => [0, 2, 4, 5].map((j) => netz[j]))) {
+  for (const G of R.holme.map((netz) => [0, 0.4, 0.8, 1].map((t) => netz[Math.round(t * (netz.length - 1))]))) {
     const n = new Netz();
     const m = G.length - 1;
     n.flaeche(G.map((z, j) => z.map((p) => {

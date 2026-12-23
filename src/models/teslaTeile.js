@@ -183,31 +183,45 @@ function fensterOben(R, u) {
   return lerp(F[i].y, F[i + 1].y, min(1, max(0, (u - F[i].u) / (F[i + 1].u - F[i].u))));
 }
 
+/** Von p aus d Meter auf der Form quer zum Wagen nach außen. */
+function neben(p, d) {
+  for (let i = 0; i < 3; i++) {
+    normale(form, p.u, p.x, p.y, N);
+    const w = d / 3 / hypot(N.x, N.y);
+    const q = P(p.u, p.x + N.y * w, p.y - N.x * w);
+    p = versetzt(form, q, -form(q.u, q.x, q.y));
+  }
+  return p;
+}
+
 function leisten(R, T) {
-  const spitze = R.ober[R.kF].u;
   const bugspitze = R.dachRand[R.saeule].u + 0.045;
-  // Leiste unter den Fenstern: vorn kommt sie unter dem Fuß des Spiegels hervor, hinten schneidet der Rahmen darüber sie schräg ab
+  // Leiste unter den Fenstern: Sie liegt in der Falte zwischen Brüstung und Scheibe. Vorn kommt sie unter dem Fuß des Spiegels
+  // hervor, hinten schneidet der Rahmen darüber sie schräg ab
   T.fleck(form, (a, b) => {
-    const u = lerp(bugspitze, spitze + 0.012, a);
-    const y = kamm(u);
-    return seite(form, u, lerp(y - 0.009, u < R.fensterVorn ? y + 0.016 * stufe(bugspitze, bugspitze + 0.045, u) : max(y - 0.004, min(y + 0.016, fensterOben(R, u) + 0.002)), b));
-  }, 56, 2, 0.0025, STOFF.leiste);
+    const u = lerp(bugspitze, R.spitze.u, a);
+    const p = R.sims(u);
+    if (b < 1) return neben(p, (0.5 - b) * 0.018 * (1 - 0.8 * stufe(0.9, 1, a)));
+    const hoch = p.y + 0.015 * stufe(bugspitze, bugspitze + 0.045, u);
+    return seite(form, u, u < R.fensterVorn ? hoch : min(hoch, fensterOben(R, u) + 0.002));
+  }, 56, 2, (a, b) => [0.0008, 0.003, 0.002][2 * b], STOFF.leiste);
   // Rahmen über den Fenstern
   const F = R.fenster;
-  T.fleck(form, (a, b) => {
+  const feld = (u, x, y) => (u < 2.6 ? haus : form)(u, x, y);
+  T.fleck(feld, (a, b) => {
     const t = a * (F.length - 1);
     const i = min(F.length - 2, Math.floor(t));
     const p = misch(F[i], F[i + 1], t - i);
-    return seite(haus, p.u, p.y + lerp(0.004, -0.015, b) * (1 - 0.7 * stufe(0.92, 1, a)));
+    return seite(feld, p.u, p.y + lerp(0.004, -0.015, b) * (1 - 0.85 * stufe(0.92, 1, a)));
   }, 46, 1, 0.0022, STOFF.leiste);
   // Spalt zwischen Glas und Blech: rund um Frontscheibe, Glasdach und Heckscheibe
-  T.streifen(haus, [...R.dachRand, ...R.glasRand.slice(1)], 0.008, 0.0012, STOFF.fuge);
+  T.streifen(haus, [...R.dachRand, ...R.glasRand.slice(1)], 0.008, 0.0012, STOFF.rand);
   // Windlauf: schwarzer Kunststoff am Fuß der Frontscheibe, darin sitzen die Wischer; hinten eine Dichtung
   T.fleck(haus, (a, b) => {
     const x = (R.dachRand[R.saeule].x + 0.004) * a;
     return senkrecht(haus, R.fussV(x) + lerp(-0.012, lerp(0.052, 0.02, a * a), b), x);
   }, 17, 2, 0.002, STOFF.matt);
-  T.streifen(haus, bis(12, (i) => senkrecht(haus, R.fussH(0.0442 * i) - 0.003, 0.0442 * i)), 0.012, 0.0015, STOFF.fuge);
+  T.streifen(haus, bis(12, (i) => senkrecht(haus, R.fussH(0.0442 * i) - 0.003, 0.0442 * i)), 0.012, 0.0015, STOFF.rand);
   // B-Säule, Steg vor dem hinteren Dreiecksfenster, Dreieck am Spiegel
   const steg = (u0, u1, o0, o1) => T.fleck(haus, (a, b) => {
     const u = lerp(lerp(u0, u1, a), lerp(o0, o1, a), b);
@@ -235,11 +249,15 @@ const flanke = (w, n) => {
 
 function fugen(R, T) {
   const fuge = (w, hub = 0.002) => T.streifen(form, w, 0.0055, hub, STOFF.fuge);
-  // Vordertür, Mitte, Hintertür (um den Radlauf herum), Schweller
-  fuge(flanke([[1.62, 0.95], [1.56, 0.94], [1.495, 0.91], [1.45, 0.85], [1.427, 0.72], [1.435, 0.55], [1.465, 0.4], [1.5, 0.3], [1.545, 0.245]], 30));
+  // Vordertür, Mitte, Hintertür (um den Radlauf herum), Schweller; oben kreuzen sie die Brüstung bis an die Leiste
+  const sims = (von, u, y) => {
+    const [a, b] = [R.sims(von).x + 0.007, seite(form, u, y).x - 0.004];
+    return bis(4, (i) => senkrecht(form, lerp(von, u, i / 5), lerp(a, b, i / 4)));
+  };
+  fuge([...sims(1.628, 1.62, 0.95), ...flanke([[1.62, 0.95], [1.56, 0.94], [1.495, 0.91], [1.45, 0.85], [1.427, 0.72], [1.435, 0.55], [1.465, 0.4], [1.5, 0.3], [1.545, 0.245]], 30)]);
   fuge(flanke([[2.635, 0.982], [2.64, 0.8], [2.655, 0.5], [2.67, 0.24]], 16));
   const lauf = (w, r) => [ACHSE[1] - r * cos(w), ACHSE_Y + r * sin(w)];
-  fuge(flanke([[3.577, 1.035], [3.545, 0.93], [3.51, 0.85], lauf(1.02, 0.45), lauf(0.7, 0.43), lauf(0.4, 0.425), lauf(0.12, 0.425), [3.285, 0.285], [3.24, 0.24]], 40), 0.003);
+  fuge([...sims(3.586, 3.577, 1.035), ...flanke([[3.577, 1.035], [3.545, 0.93], [3.51, 0.85], lauf(1.02, 0.45), lauf(0.7, 0.43), lauf(0.4, 0.425), lauf(0.12, 0.425), [3.285, 0.285], [3.24, 0.24]], 40)], 0.003);
   fuge(flanke([[1.545, 0.24], [2.1, 0.238], [2.7, 0.237], [3.24, 0.238]], 24));
   // Stoßfänger vorn und hinten: von der Leuchte zum Radlauf
   fuge(bis(12, (i) => R.auf(21, R_LAMPE, R_ACHSE, lerp(0.02, 0.98, i / 12))));
@@ -251,8 +269,8 @@ function fugen(R, T) {
   // Kofferraumdeckel, ein Zug: neben der Heckscheibe, über die Schulter (Fächer um einen Punkt innen im Deckel), durch die
   // Leuchte gerade herunter und mit runder Ecke unter der Mulde quer
   const E = R.glasRand[R.glasRand.length - 1];
-  const X = spline([[E.u + 0.01, E.x + 0.012], [4.1, 0.566], [4.2, 0.584], [4.32, 0.597], [4.45, 0.602]]);
-  const w = bis(8, (i) => lerp(E.u + 0.01, 4.2, i / 8)).map((u) => senkrecht(form, u, X(u)));
+  const X = spline([[E.u - 0.002, E.x + 0.002], [4.1, 0.566], [4.2, 0.584], [4.32, 0.597], [4.45, 0.602]]);
+  const w = bis(8, (i) => lerp(E.u - 0.002, 4.2, i / 8)).map((u) => senkrecht(form, u, X(u)));
   for (let i = 1; i <= 26; i++) {
     const [s, c] = [sin((i / 26) * 1.72), cos((i / 26) * 1.72)];
     w.push(hinaus(form, P(4.2, X(c > 0.6 ? 4.2 + (0.25 * s) / c : 4.45), 0.82), P(s, 0, c), 0.6));
@@ -275,7 +293,7 @@ function plakette(T, u, y, lang, h0, h1, lift, stoff, neig = 0) {
 function anbau(R, T) {
   // bündige Türgriffe in einer feinen Fuge
   for (const [u, y] of [[2.435, 0.868], [3.355, 0.897]]) {
-    plakette(T, u, y, 0.226, 0.0125, 0.0165, 0.0006, STOFF.fuge, 0.03);
+    plakette(T, u, y, 0.226, 0.0125, 0.0165, 0.0006, STOFF.rand, 0.03);
     plakette(T, u, y, 0.216, 0.0085, 0.0125, 0.0028, STOFF.griff, 0.03);
   }
   // Kamera im Kotflügel
