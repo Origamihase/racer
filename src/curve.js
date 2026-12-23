@@ -112,7 +112,7 @@ export function cloudField(n = CLOUD.n) {
   return data;
 }
 const CLOUD_DATA = cloudField();
-const CLOUD_TEX = new THREE.DataTexture(mitStruktur(CLOUD_DATA, CLOUD.n), CLOUD.n, CLOUD.n, THREE.RGFormat, THREE.UnsignedByteType);
+const CLOUD_TEX = new THREE.DataTexture(mitStruktur(CLOUD_DATA, CLOUD.n), CLOUD.n, CLOUD.n, THREE.RGBAFormat, THREE.UnsignedByteType);
 CLOUD_TEX.wrapS = CLOUD_TEX.wrapT = THREE.RepeatWrapping;
 CLOUD_TEX.minFilter = THREE.LinearMipmapLinearFilter;
 CLOUD_TEX.magFilter = THREE.LinearFilter;
@@ -766,6 +766,10 @@ export const FIGUR = 2;
  * dunkler Bronze sahen aus wie Büsche).
  */
 export const STANDBILD = 0.99;
+/** Weichheit der Nadelbäume: An ihr erkennt der Shader, dass im Laub Zweige mit Nadeln hängen statt Blätter. */
+export const NADEL = 0.97;
+/** Weichheit der Rinde: so gut wie hart, aber der Shader zieht das Korn zu Furchen in die Höhe. */
+export const RINDE = 0.02;
 // Zuschlag auf die Tausender von cwForm: Diese Fläche wird nachts angestrahlt (STRAHLER)
 const ANGESTRAHLT = 200;
 /**
@@ -781,8 +785,8 @@ const tausender = (v) => Math.floor((v + 500) / 1000);
 export const istAngestrahlt = (v) => tausender(v) > ANGESTRAHLT - 50;
 /** Weichheit (0 … 1, bei FIGUR 1,01) eines Werts cwForm. */
 export const weichheit = (v) => (istAngestrahlt(v) ? tausender(v) - ANGESTRAHLT : tausender(v)) / 100;
-/** Ist cwForm v eine organische (weiche) Form? */
-export const istWeich = (v) => weichheit(v) > 0;
+/** Ist cwForm v eine organische (weiche) Form? (Rinde ist es nicht) */
+export const istWeich = (v) => weichheit(v) > RINDE;
 /**
  * Burgen, Dome, Rathäuser und Türme stehen nachts im Licht von Strahlern (landmark in world/kit/wahrzeichen-liste.js): warm
  * (farbe), unten am hellsten (stark), nach je halb Bandbreiten Höhe um die Hälfte dunkler, aber nie unter oben, und was
@@ -882,10 +886,26 @@ const WEICH_FUSS = /* glsl */ `
   cwA *= cwA;
   // (an einer Kante genau längs zum Blick ist die Summe 0; 0/0 gab dort schwarze Punkte)
   float cwS = cwA.x + cwA.y + cwA.z;
-  float maserung = cwS > 0.0 ? ( texture2D( uCloudTex, vCwOrt.zy ).g * cwA.x + texture2D( uCloudTex, vCwOrt.xz + 0.37 ).g * cwA.y
-    + texture2D( uCloudTex, vCwOrt.xy + 0.71 ).g * cwA.z ) / cwS - 0.5 : 0.0;
   float blatt = cwS > 0.0 ? max(vCw.x, 0.0) * step(0.005, abs(vCw.x - ${STANDBILD})) * step(1.02 * diffuseColor.r, diffuseColor.g) * step(diffuseColor.b, diffuseColor.g) : 0.0;
-  diffuseColor.rgb *= 1.0 + step(0.0, vCw.x) * maserung * (0.28 + blatt * 1.02);
+  // An Stämmen ist sie in die Höhe gezogen, das sind die Furchen der Rinde
+  bool cwRinde = abs( vCw.x - ${RINDE} ) < 0.005;
+  vec3 cwOrt = cwRinde ? vCwOrt * vec3( 1.4, 0.2, 1.4 ) : vCwOrt;
+  vec2 cwU = cwOrt.zy;
+  vec2 cwV = cwOrt.xz + 0.37;
+  vec2 cwW = cwOrt.xy + 0.71;
+  vec4 cwWas = vec4( 0.0, 1.0, 0.0, 0.0 );
+  if ( blatt > 0.0 ) {
+    // Laub trägt Blätter, Nadelbäume tragen Zweige (oberflaeche.js), auf jeder Fläche nur von einer Seite: Zwei solche Muster
+    // übereinander wären ein Fleck. Die Zweige hängen auch auf dem schrägen Dach einer Fichte nach unten. Umgeschaltet wird
+    // nicht genau bei 45 Grad: Dort stehen die Ecken von Hecken, und die Rundung entschiede für jeden Bildpunkt anders
+    bool cwNadel = abs( vCw.x - ${NADEL} ) < 0.005;
+    cwU = ( cwA.y > ( cwNadel ? 3.68 : 0.92 ) * max( cwA.x, cwA.z ) ? cwV : cwA.x > 1.15 * cwA.z ? cwU : cwW ) * ( cwNadel ? vec2( 1.5, 1.1 ) : vec2( 1.6 ) );
+    cwV = cwU;
+    cwW = cwU;
+    cwWas = cwNadel ? vec4( 0.0, 0.0, 0.0, 1.0 ) : vec4( 0.0, 0.0, 1.0, 0.0 );
+  }
+  float maserung = cwS > 0.0 ? dot( texture2D( uCloudTex, cwU ) * cwA.x + texture2D( uCloudTex, cwV ) * cwA.y + texture2D( uCloudTex, cwW ) * cwA.z, cwWas ) / cwS - 0.5 : 0.0;
+  diffuseColor.rgb *= 1.0 + step(0.0, vCw.x) * maserung * ( blatt > 0.0 ? blatt * vec3( 1.45, 1.3, 0.95 ) : vec3( cwRinde ? 1.1 : 0.28 ) );
   diffuseColor.rgb *= vec3(1.0 + blatt * 0.40, 1.0 + blatt * 0.10, 1.0);
 #endif
 float cwFuss = vCw.y > 500.0 ? vCw.y - 1000.0 : vCw.y;
@@ -942,7 +962,8 @@ if ( uLampe > 0.0 ) {
 				* ( mix( ${f3(STRAHLER.zwischen)}, 1.0, cwImKegel ) + ${f3(STRAHLER.fuss)} * cwImKegel * exp2( cwUeber / -${f3(STRAHLER.fussHalb)} ) );
 		}
 		vec3 cwStein = max( diffuseColor.rgb, 0.0 );
-		if ( vCw.x < 0.995 ) cwStein = sqrt( cwStein );
+		// (Pflanzen nicht: Laub hat die Weichheit 1, Nadelbäume NADEL)
+		if ( vCw.x < 0.995 && abs( vCw.x - ${NADEL} ) > 0.005 ) cwStein = sqrt( cwStein );
 		outgoingLight += cwStein * vec3( ${STRAHLER.farbe.map(f3).join(', ')} ) * ( ${f3(STRAHLER.stark)} * uLampe * cwAuf
 			* ( 1.0 - max( cwNorm.y, 0.0 ) ) * mix( ${f3(STRAHLER.seite)}, 1.0, abs( cwNorm.x ) ) );
 	}

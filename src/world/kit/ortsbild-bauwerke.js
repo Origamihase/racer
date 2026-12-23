@@ -8,6 +8,7 @@ import { PAL as P } from './palette.js';
 import { bauwerk } from './ortsbild-bau.js';
 import { tube } from './mensch.js';
 import { chamfer, loft, prism } from './wahrzeichen-formen.js';
+import { NADEL } from '../../curve.js';
 
 const TAU = Math.PI * 2;
 const SCHIEFER = 0x44464c; // fast schwarze Ziegel, im Schatten noch als Dach zu lesen
@@ -94,12 +95,12 @@ export const verruecktesHaus = bauwerk(20, 14, 14.1, b => {
         F.box(x, 0.4, 0, 0.12, 0.1, 1.5, P.timber);
       }
     });
-    b.xf([0, 2.9, d / 2 + 0.13], [Math.PI / 2, 0, 0], 1, () => F.torus(0, 0, 0, 0.36, 0.11, P.crown[2], { seg: 12, tube: 5 }));
+    b.organisch(() => b.xf([0, 2.9, d / 2 + 0.13], [Math.PI / 2, 0, 0], 1, () => F.torus(0, 0, 0, 0.36, 0.11, P.crown[2], { seg: 12, tube: 5 })), true);
     b.at(-6.3, 0.05, d / 2 + 0.6, 0, () => {
       F.cyl(0, 0, 0, 0.26, 0.36, 0.55, P.roof[0], { seg: 10 });
       F.cyl(0, 0.55, 0, 0.09, 0.07, 1.1, P.trunk, { seg: 6 });
       for (let i = 0; i < 7; i++) b.at(0, 1.6, 0, (i * TAU) / 7, () => {
-        F.extrude([[0, -0.05], [0.5, 0.22], [1.05, -0.35], [0.52, 0.38], [0, 0.1]], -0.07, 0.07, P.crown[i % 2]);
+        b.organisch(() => F.extrude([[0, -0.05], [0.5, 0.22], [1.05, -0.35], [0.52, 0.38], [0, 0.1]], -0.07, 0.07, P.crown[i % 2]), NADEL);
       });
     });
   });

@@ -456,6 +456,22 @@ function balcony(b, w, y, jet, o, frei = 0) {
   return bd + 0.15;
 }
 
+// Umriss des wilden Weins am Rankgitter gegen den Uhrzeigersinn: Abstand von der Mitte (m), Anteil der Höhe. Unten nur ein
+// Stamm, oben breit: Umgekehrt sieht er von weitem aus wie eine Tanne
+const WEIN = [[-0.15, 0], [0.18, 0], [0.5, 0.27], [0.86, 0.34], [0.78, 0.5], [1.22, 0.62], [0.95, 0.84], [0.46, 0.84], [0.2, 1], [-0.3, 0.85], [-0.84, 0.96], [-1.16, 0.72], [-0.76, 0.56], [-0.84, 0.36]];
+/** Wilder Wein vom Boden bis zur Höhe h: ein Polster aus Laub mit gezacktem Rand an der Wand, seite: ±1, nach dort neigt es sich. */
+function wein(b, x, h, seite) {
+  const P = [x, h * 0.64, 0.22];
+  const N = [0, 0, 1];
+  const idx = [];
+  WEIN.forEach(([qx, qy], i) => {
+    P.push(x + seite * qx, qy * h, 0);
+    N.push(seite * qx, (qy - 0.64) * h * 0.6, 0.6);
+    idx.push(0, 1 + i, 1 + ((i + 1) % WEIN.length));
+  });
+  b.organisch(() => b.F.mesh(P, N, idx, CITY.leaf), true);
+}
+
 /**
  * Das Haus. p: w, d, floors, gh/fh (Geschosshöhen), base (Sockel), roof ('side' First längs der Straße, 'front'
  * Giebel zur Straße, 'hip', 'flat'), rh (Firsthöhe), roofCol, style ('plaster', 'timber', 'brick', 'siding'),
@@ -556,7 +572,7 @@ export function house(b, p) {
       b.at(0, 0, jet, 0, () => F.box(fx, 0, 0.07, 0.08, H - 0.05, 0.08, mix(PAL.darkMetal, PAL.stone, 0.45), { skip: 'b', g: [0.9, 1.05] }));
     }
     // Giebelwand am Zeilen-Ende (Seitenwände eines Reihenhauses; in der Zeile verdeckt): Kaminzug bis in den Giebel,
-    // Rankgitter mit Blattflächen nahe dem Boden. Freistehende Häuser haben dort ohnehin Fenster.
+    // Rankgitter mit wildem Wein. Freistehende Häuser haben dort ohnehin Fenster.
     if (p.terrace && roof !== 'flat') {
       const oben = roof === 'side' ? H + rh * 0.62 : H - 0.05;
       b.sides(w, d, (len, side) => {
@@ -567,10 +583,9 @@ export function house(b, p) {
           G.sign(tx, 3.65, 0.045, 1.85, 'sonne');
         }
         const holz = CITY.woodDark;
-        for (let i = 0; i < 4; i++) G.rect(tx - 0.6 + i * 0.4, base + 0.6, 0.02, 0.04, 1.9, holz);
+        for (const q of [-0.6, 0.6]) G.rect(tx + q, base + 0.6, 0.02, 0.04, 1.9, holz);
         for (let j = 0; j < 4; j++) G.rect(tx, base + 0.75 + j * 0.5, 0.022, 1.3, 0.04, holz);
-        const gruen = [CITY.leaf, CITY.leafDark];
-        for (let j = 0; j < 5; j++) G.rect(tx - 0.45 + ((j * 37) % 5) * 0.22, base + 0.6 + ((j * 53) % 7) * 0.24, 0.03 + j * 0.001, 0.42, 0.36, gruen[j % 2], { k: 0.92 + 0.04 * (j % 3) });
+        wein(b, tx, base + 2.6, side === 'r' ? 1 : -1);
       }, 'rl');
     }
   }

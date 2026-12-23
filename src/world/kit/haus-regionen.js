@@ -335,7 +335,7 @@ function yard(b, w, sb, kind, doorX, luecke) {
       const x0 = sgn > 0 ? doorX + 0.75 : -w / 2 + 0.1;
       const x1 = sgn > 0 ? w / 2 - 0.1 : doorX - 0.75;
       if (x1 - x0 < 0.4) continue;
-      F.rbox((x0 + x1) / 2, 0.12, -0.45, x1 - x0, 0.75, 0.6, 0.2, PAL.crown[2], { g: [0.8, 1.05] });
+      b.organisch(() => F.rbox((x0 + x1) / 2, 0.12, -0.45, x1 - x0, 0.75, 0.6, 0.2, PAL.crown[2], { g: [0.8, 1.05] }), true);
     }
     if (near) F.ball(w / 2 - 1.2, 0.7, -sb + 1.0, 0.7, PAL.crown[1], { ws: 7, hs: 5 });
   } else {
