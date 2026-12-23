@@ -124,7 +124,7 @@ function baue() {
   );
   root.add(sticker);
 
-  // Räder: Reifen, Felge und Aero-Blende in einem Netz (drehen sich)
+  // Räder: Reifen, Felge und Bremsscheibe in einem Netz (drehen sich)
   const radGeo = T.W.geometrie();
   const wheels = [];
   for (const z of [TESLA.frontAxleZ, TESLA.rearAxleZ]) {
