@@ -945,6 +945,31 @@ try {
         }
       }
     }
+    // Die höhere Zeile entspricht etwa Noto Sans. Bei 712 × 325 überdeckte „So steuerst du“ die Hupe um 4 px,
+    // bei 667 × 320 sogar mit der Schrift der CI um 14 px. Auf derselben Karte stehen danach die ersten Tipps.
+    if (touch) {
+      for (const id of ['Starthilfe', 'ausfahrt', 'brunnen', 'laden']) {
+        for (const [w, h] of [[712, 325], [667, 320], [568, 320], [600, 300]]) {
+          await pH.setViewportSize({ width: w, height: h });
+          const px = await pH.evaluate((name) => {
+            const { ui, tips } = __MA;
+            const karte = ui.hintEl;
+            const hupe = document.querySelector('.touch .t-horn');
+            const tipp = name !== 'Starthilfe';
+            if (tipp) {
+              tips.off = false;
+              tips.update = () => ({ show: name });
+            }
+            karte.style.lineHeight = '1.4';
+            __MA.step(1 / 30, 1 / 30, false);
+            ui.fitStrips(true);
+            if (!hupe.offsetHeight || !karte.offsetHeight || karte.classList.contains('tip') !== tipp) return null;
+            return hupe.getBoundingClientRect().top - karte.offsetTop - karte.offsetHeight;
+          }, id);
+          pruefe(px > 0, `${w} × ${h} Touch: Abstand von ${id} zur Hupe ${px} px`);
+        }
+      }
+    }
     await pH.evaluate(() => (__MA.view = 'cockpit'));
     await ctxH.close();
   }
