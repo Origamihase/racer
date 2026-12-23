@@ -34,7 +34,7 @@ export const TIPS = {
     show: 9,
     action: 'aktion',
     rows: (device) => [[device === 'touch' ? [] : [deviceKey('aktion', device)], device === 'touch'
-      ? 'Neben dem Brunnen im Navi anhalten und auf „BrunnenTV hier“ tippen.'
+      ? 'Neben einem Brunnen anhalten und „BrunnenTV hier“ antippen.'
       : 'BrunnenTV an jedem Brunnen, den das Navi zeigt: daneben anhalten und drücken.']],
   },
   laden: {

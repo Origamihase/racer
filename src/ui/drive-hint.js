@@ -28,7 +28,7 @@ export function hintRows(device, ds) {
     const pedal = ds.cruise ? 'Rechts Strom + und Bremse. Ab 30 km/h hält der Tempomat dein Tempo, bis du bremst.' : 'Rechts Strom und Bremse';
     if (ds.touchMode === 'tasten') return [[['◀', '▶'], 'Links: lenken', lenk], [[], pedal]];
     return [
-      [[], 'Zum Lenken links ziehen', 'Kurz wischen wechselt die Spur'],
+      [[], 'Zum Lenken im linken Feld ziehen', 'Kurz wischen wechselt die Spur'],
       [[], pedal],
     ];
   }
