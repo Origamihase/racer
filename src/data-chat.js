@@ -902,6 +902,16 @@ export const CHAT_MEHR = {
     'Per SMS: „Hast du erste oder erste Klasse?“ – „Ich glaube, es war erste Klasse, oder?“ 📱😂',
     '„Lass mal treffen.“ – „Da werden hier schon Dates gemacht.“ Der Chat 2017 💌😂',
     '[ort] Theater? „Habt ihr eine Vorstellung darüber, ob da eine Vorstellung läuft?“ 🎭😂',
+    '[offen] „Wo willst du hin? Wo wollt ihr hin? Wo will der Chat hin?“ 🧭😂',
+    '[ziel] Navi anno 2017: „Und wo geht … dann hin überhaupt?“ – „Da lang.“ 🧭😂',
+    '[party] „Die Eskalation eskaliert eskalationsartig.“ 🎉🔥',
+    'Adam verhandelt 2017: „Ich gehe auch runter auf 5 Euro.“ Vorher kostete es 5 Euro 😂',
+    '[ort] 2017 war mal eine Ampel aus. „Heißt das, wir müssen stehen bleiben oder gehen?“ 🚦😂',
+    '„Ich weiß, das klingt für euch alles etwas surreal.“ Nö, ganz normaler Stream 😂',
+    '„Kameramann loben!“ Stand schon 2017 im Chat 🎥👏',
+    '[nah] Gleich da! „Wo müssen wir aussteigen?“ – „Jetzt hier.“ – „Los, los, los.“ 😂',
+    '[ort netz] Häuser links, Häuser rechts. „Ich hoffe, der Empfang ist jetzt hier … wieder gut genug.“ 📶',
+    'Beim Straßenverkauf 2017, für 5 Euro: „Kann ich mit Karte zahlen?“ 💳😂',
   ],
   restless: [
     '[steht] Steht schon wieder. „Das ist normal in Deutschland.“ 🙄',
@@ -1050,6 +1060,9 @@ export const CHAT_MEHR = {
     '„Also, ich habe jetzt nur nachgedacht.“ – „Du hast laut nachgedacht.“ 💭😂',
     '[weit] „Wie weit ist das noch? Mir ist langweilig.“ – „Noch sechs Minuten.“ 😂',
     '[langsam] „Starte mal das Auto neu, weil es zu langsam ist.“ 🔄🚗',
+    '[steht] „Okay, wir sind aus irgendeinem Grund stehen geblieben.“ – „Keine Ahnung.“ 🤷😂',
+    '[mau] Gerade nichts los? „… zur Not strecke ich immer.“ 😂',
+    '[mau] Adam im Französischunterricht: „um einfach nur Zeit zu schinden, Fragen gestellt“ 🇫🇷😂',
   ],
   rain: [
     'Unwetter? Gut, dass der Tesla „so schön schwer ist“ 🌪️',
@@ -1507,6 +1520,9 @@ export const CHAT_MEHR = {
     'Duell gewonnen! „Und dann habe ich jetzt mehr bezahlt, was ja auch sehr gut ist.“ 💸😂',
     'Duell entschieden! „Oh nein, warte mal, ich habe versehentlich gewonnen.“ 🏆😂',
     'Verloren? „Ich denke mir immer halt, die armen User, die davor schon mehr geboten haben.“ 😅',
+    'Buh, Schiebung! „Da haben wir uns echt beliebt gemacht, muss ich sagen.“ 😂',
+    'Duell vorbei. „Die Regie ist einverstanden.“ ✔️😂',
+    'Und das Duell ist durch. „Riesenapplaus im Hintergrund.“ 👏',
   ],
   blitzer: [
     'Geblitzt? „Ich bin mir keiner Schuld bewusst.“ 😇',
@@ -2915,6 +2931,7 @@ export const CHAT_MEHR = {
     'Sammeln! „Wenn genügend Leute spenden, dann geht das schon.“ 💪',
     'Sammeln! „… natürlich nur eine Demonstration des verantwortungsvollen Investierens.“ 🎟️😂',
     'Sammeln! „Es wächst und gedeiht mit sehr überschaubarem Fortschritt.“ 🌱😂',
+    'Sammeln! „Viel weniger geht leider nicht. … Aber wenn ihr zusammenlegt, jeder 2,50 Euro.“ 💶😂',
   ],
   sammelDone: [
     'Mindestmenge erreicht! 📦',
@@ -3397,6 +3414,7 @@ export const CHAT_MEHR = {
     'Danke! „Vielleicht kannst du noch mal 1 Euro schicken, um diese Aussage zu untermalen.“ 😂',
     '„Sorry dafür.“ – „Dass du jetzt noch mehr Geld gegeben hast? Das verzeih ich dir gerne.“ 😂',
     '2017 rief Adam extra an: „… hast du gerade Geld gespendet?“ – „Nein.“ – „Naja.“ 📞😂',
+    'Danke! 2017 wusste Adam gleich, wofür: „… ein neues Gerät zum Eskalieren kaufen.“ 🎉',
   ],
   trunk: [
     'Kofferraum-Blick „wie ein Zaubertrick, der gerade aufgelöst wird“ 🎩',
