@@ -181,7 +181,7 @@ export function makeStream({ driver = DRIVERS.mittel, seed = 1, upgrades = {}, t
       game.update(DT, ctl, camera);
       if (tvBefore && !game.tv && driver.dawdle) waitUntil = game.t + driver.dawdle;
       if (game.over) return false;
-      const evs = trip.update(p.s, p.x);
+      const evs = trip.update(p.s, p.x, p.speed);
       for (let k = 0; k < evs.length; k++) game.onTrip(evs[k]);
       const rest = arrival.update(trip, evs, p.speed);
       if (rest) game.onTrip(rest);
