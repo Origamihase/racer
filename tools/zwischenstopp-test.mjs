@@ -5,7 +5,7 @@
 //   node tools/zwischenstopp-test.mjs [Streams (8)] [Minuten je Stream (60)]
 // Geprüft wird (simulierte Streams, tools/stream-sim.mjs, vier Fahrertypen):
 // 1. Wie oft: im Schnitt einer bis drei Zwischenstopps je Stunde, kein Stream mit mehr als vier, jede Abstimmung endet
-//    mit einem Ergebnis (oder fällt ganz aus, bevor Mini Adam sie ausruft).
+//    mit einem Ergebnis (oder fällt ganz aus, bevor Mini Adam sie ausruft, oder ein Ladestopp geht vor, siehe 9.).
 // 2. Die Wahl: zwei oder drei Brunnen auf dem Weg (nicht besucht, nicht das Ziel, kein Rasthof), verschieden weit, mit
 //    höchstens ZWISCHEN.umweg Sekunden Umweg. Mini Adam ruft sie mit seiner Stimme aus und schreibt nie in den Chat.
 // 3. Die Stimmen: frühestens mit dem Delay des Streams (SYNC_CODE.delay) nach dem Ruf, jeder Zuschauer einmal, nur die
@@ -63,6 +63,8 @@ const ok = (c, msg) => {
 };
 const fmt = (x, d = 0) => (Number.isFinite(x) ? x.toFixed(d).replace('.', ',') : '–');
 const STIMME = /^([1-3])(!*| \1 \1)$/;
+// (was der Rand sagt, wenn für einen Ladestopp die ausgerufene Abstimmung ausfällt)
+const AUS_LADEN = '🛑 ' + fillTemplate(ZWISCHEN_TEXT.aus, { grund: ZWISCHEN_TEXT.grund.laden });
 
 /**
  * Ein Stream mit den Prüfungen der Abschnitte 2 bis 5. verpassen: Der Wagen rollt am Brunnen des Zwischenstopps vorbei.
@@ -75,7 +77,7 @@ function stream(driver, seed, { verpassen = false, gebaut = false, vorher: stell
   if (stelle) stelle(S);
   const g = S.game;
   const nv = g.navi;
-  const out = { stops: [], votes: 0, ohne: 0, runden: [], verpasst: 0, fahrer: driver.name };
+  const out = { stops: [], votes: 0, laden: new Set(), runden: [], verpasst: 0, fahrer: driver.name };
   let cur = null; // die laufende Abstimmung bzw. der Zwischenstopp bis zur Ankunft am Ziel
   let rundeT0 = g.t - g.eco.sinceArrival;
   let mitZw = false;
@@ -105,8 +107,11 @@ function stream(driver, seed, { verpassen = false, gebaut = false, vorher: stell
     if (!V) return;
     out.votes++;
     if (!g.zwischen) {
-      out.ohne++;
-      ok(false, `Keim ${seed}: Abstimmung ohne Ergebnis (${fmt(g.t)} s, Stimmen ${V.stimmen.join('/')})`);
+      // (ein Ladestopp, den der Fahrer während der Abstimmung einplant, geht vor, und der Rand sagt es: Abschnitt 9. Der
+      // Fahrer dieser Streams sagt zu jedem Angebot von OMI ja – Rüttel 2, Keim 702, 23.12.2026: Es kam 7 s nach dem Ruf)
+      const rand = S.log.toast.at(-1);
+      out.laden.add(V);
+      ok(laden() && rand && rand.text === AUS_LADEN, `Keim ${seed}: Abstimmung ohne Ergebnis (${fmt(g.t)} s, Stimmen ${V.stimmen.join('/')}, am Rand „${rand && rand.text}“)`);
       return;
     }
     const max = Math.max(...V.stimmen);
@@ -297,9 +302,9 @@ for (const r of runs) {
       ok(zahlen.size >= 2, `Keim ${r.seed}: „${c.text}“ bei ${fmt(c.t)} s, bis dahin nur Stimmen für ${[...zahlen].join(', ') || 'niemanden'}`);
     }
   }
-  // Abstimmungen ohne Ergebnis: nur, wenn sie ausfielen, bevor Mini Adam sie ausrief
+  // Abstimmungen ohne Ergebnis: nur, wenn sie ausfielen, bevor Mini Adam sie ausrief (oder für einen Ladestopp, oben geprüft)
   for (const [V] of r.rufe) {
-    if (r.stops.some((z) => z.V === V)) continue;
+    if (r.laden.has(V) || r.stops.some((z) => z.V === V)) continue;
     const namen = V.opt.map((o) => o.t.name);
     const ruf = fillTemplate(ZWISCHEN_TEXT.ruf[V.opt.length > 2 ? 1 : 0], { a: namen[0], b: namen[1], c: namen[2] });
     const said = r.log.say.find((x) => x.text === ruf && x.t >= V.t0 - 1);
@@ -322,7 +327,7 @@ ok(UNEINIG.length >= 1, 'keine Zeile „nicht einig“ in ZWISCHEN_TEXT.chat –
   for (const st of [[5, 0], [0, 4], [0, 0, 6], [0, 0]]) ok(!halbzeit(st), `Halbzeit bei ${st.join('/')} Stimmen: „${UNEINIG[0]}“`);
   ok(halbzeit([4, 2]) > 0 && halbzeit([1, 0, 3]) > 0, `Gegenprobe: bei 4/2 und 1/0/3 Stimmen nie „${UNEINIG[0]}“`);
 }
-console.log(`  ${stimmen} Stimmen, ${runs.reduce((s, r) => s + r.rufe.size, 0)} Abstimmungen begonnen, ${alle} mit Ergebnis; „nicht einig“ ${uneinig}× gegen die Stimmen davor geprüft`);
+console.log(`  ${stimmen} Stimmen, ${runs.reduce((s, r) => s + r.rufe.size, 0)} Abstimmungen begonnen, ${alle} mit Ergebnis, ${runs.reduce((s, r) => s + r.laden.size, 0)} für einen Ladestopp ausgefallen; „nicht einig“ ${uneinig}× gegen die Stimmen davor geprüft`);
 
 // --- 4. Die Runde ----------------------------------------------------------------------------------------------------
 console.log('4. Die Runde:');
