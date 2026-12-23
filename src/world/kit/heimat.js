@@ -235,16 +235,22 @@ export function registerHeimat(T) {
       F.rbox(0, 0, tz, 32, 2.2, 30, 1.5, C.terrace, { seg: 3 });
       F.box(0, 0, -11, 46, 0.5, 22, C.terrace);
       for (const sx of [-1, 1]) F.box(sx * 17.5, 0.5, -11, 11, 0.15, 20, C.lawn);
-      // Becken: Rand, Wasser, Stufen der Kaskade aus der Nische, Fontänen
-      F.box(0, 0.5, -10.5, 22.6, 0.75, 19.4, C.rim);
-      W.poolRect(0, 1.1, -10.5, 21, 18, C.water, { rings: 0.35, c: [0, -2] });
-      for (let i = 0; i < 4; i++) {
-        const y = 1.1 + i * 0.55;
-        F.box(0, 0.5, -21 - i * 1.1, 9 - i * 0.8, y - 0.4, 1.1, C.rim);
-        W.poolRect(0, y + 0.01, -21 - i * 1.1, 8.4 - i * 0.8, 1.0, C.water, { rings: 0.1 });
+      // Becken: Rand mit offener Mitte, Wasser bis an die Wand
+      F.rbox(0, 0.5, -10.3, 22.4, 0.75, 19, 0.2, C.rim, { prof: [[0, 0], [0, 0.7], [0.05, 0.75], [0.7, 0.75], [0.7, 0.3]], seg: 2 });
+      W.poolRect(0, 1.1, -10.3, 21, 17.6, C.water, { rings: 0.45, c: [0, -2] });
+      // Kaskade: aus der Nische über die Terrasse und vor ihr in zwei Stufen hinab ins Becken
+      const fall = (z, w, y, h) => b.xf([0, y, z], [Math.PI / 2, 0, 0], 1, () => W.poolRect(0, 0, 0, w, h, C.water, { c: [0, -h] }));
+      for (const [z0, z1, y, w] of [[-23.4, -19, 2.2, 6.4], [-19, -18, 1.75, 7.4], [-18, -17, 1.3, 8.4]]) {
+        if (y < 2) F.box(0, 0.8, (z0 + z1) / 2, w + 0.6, y - 0.8, z1 - z0, C.rim);
+        for (const sx of [-1, 1]) F.box(sx * (w / 2 + 0.15), y, (z0 + z1) / 2, 0.3, 0.3, z1 - z0, C.rim);
+        W.poolRect(0, y + 0.12, (z0 + z1) / 2, w, z1 - z0, C.water, { rings: 0.1 });
+        if (near) fall(z1 + 0.02, w, y - 0.1, 0.45);
       }
       if (near) {
-        for (const [x, z, v] of [[-6, -6, 7.5], [6, -6, 7.5], [-6, -14, 6], [6, -14, 6], [0, -10, 9]]) W.jet([x, 1.2, z], [0, v, 0], 1.15, 0.12, C.jet, { apex: true, n: 7, seg: 6, r1: 0.06, ph: x + z, pulse: 0.3 });
+        for (const [x, z, v] of [[-6, -6, 7.5], [6, -6, 7.5], [-6, -14, 6], [6, -14, 6], [0, -10, 9]]) {
+          W.jet([x, 1.2, z], [0, v, 0], 1.15, 0.12, C.jet, { apex: true, n: 7, seg: 6, r1: 0.06, ph: x + z, pulse: 0.3 });
+          for (const ph of [0, 0.5]) W.splash(x, 1.12, z, 0.15, 1.1, C.water, { T: 1.6, ph, w: 0.05 });
+        }
       }
       // Turm: Sockel, Schaft, Säulenkranz, Gesims, Kuppel, Laterne, Figur
       const y0 = 2.2;

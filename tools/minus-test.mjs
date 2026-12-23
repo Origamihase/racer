@@ -98,11 +98,12 @@ const NB = ' ';
   ok(near(g.breakdown.Bußgeld, -BUSSGELD.blitzer) && near(g.stats.fines, BUSSGELD.blitzer), `Blitzer bei 0 €: Abrechnung ${g.breakdown.Bußgeld}, Statistik ${g.stats.fines}`);
   ok(pops.some((x) => x.v === -BUSSGELD.blitzer && x.label === 'Bußgeld'), `Blitzer bei 0 €: Einblendung ${JSON.stringify(pops)}`);
   // tief im Minus: Verwarngeld (Standstreifen, echter Weg über update) und ein Blitzer, beide ganz
+  const ein0 = income();
   g.money = -300;
   const v0 = g.breakdown.Verwarngeld || 0;
   g.player.shoulderTime = 5;
   S.step(0.1);
-  ok(near(g.money, -300 - BUSSGELD.verwarn), `Verwarngeld bei −300 €: Kasse ${g.money} statt ${-300 - BUSSGELD.verwarn}`);
+  ok(near(g.money - (income() - ein0), -300 - BUSSGELD.verwarn), `Verwarngeld bei −300 €: Kasse ${g.money} statt ${-300 - BUSSGELD.verwarn}`);
   ok(near(g.breakdown.Verwarngeld, v0 - BUSSGELD.verwarn), `Verwarngeld bei −300 €: Abrechnung ${g.breakdown.Verwarngeld}`);
   ok(pops.some((x) => x.v === -BUSSGELD.verwarn && x.label === 'Verwarngeld'), 'Verwarngeld bei −300 €: keine Einblendung des ganzen Betrags');
   g.money = -1000;
@@ -379,7 +380,8 @@ let parkLine;
       if (out.c && out.t1 < 0 && skip >= 0 && g.t - out.t0 >= skip && g.charging) g.akku.skip();
       if (out.c && out.t1 < 0 && mid >= 0 && g.t - out.t0 >= mid) {
         out.battery = p.battery;
-        out.money = g.money;
+        // (mit dem Geld, das noch unterwegs ist: Das Ende bucht es, Game.laterGeld)
+        out.money = g.money + g.geldOffen;
         g.end('quit');
         break;
       }

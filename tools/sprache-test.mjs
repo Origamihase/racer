@@ -767,7 +767,9 @@ function ok(cond, msg) {
     }
     return rec;
   };
-  const km = (text) => Number((/in ([\d,]+) Kilometern?/.exec(text)?.[1] ?? 'NaN').replace(',', '.'));
+  // („in einem Kilometer“ ist eine Zahl wie jede andere: akku.js kmWords schreibt die Eins aus. Rüttel-Probe, 23.12.2026,
+  // Verschiebung 26: aus 5,7 wurde 1, und der Prüfstand las keine Zahl)
+  const km = (text) => Number((/in ([\d,]+|einem) Kilometern?/.exec(text)?.[1] ?? 'NaN').replace('einem', '1').replace(',', '.'));
   try {
     for (const seed of [4, 6]) {
       // 1. „Ladestopp eingeplant: … in X Kilometern.“ – nach der Folge mit den Kilometern von dann

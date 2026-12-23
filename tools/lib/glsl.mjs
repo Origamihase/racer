@@ -33,6 +33,7 @@ export const GLSL = {
   add: paar((a, b) => a + b), sub: paar((a, b) => a - b), mul: paar((a, b) => a * b), div: paar((a, b) => a / b),
   neg: jede((a) => -a), abs: jede(Math.abs), floor: jede(Math.floor), fract: jede((a) => a - Math.floor(a)), exp: jede(Math.exp),
   sqrt: jede(Math.sqrt), inversesqrt: jede((a) => 1 / Math.sqrt(a)), sin: jede(Math.sin), cos: jede(Math.cos), sign: jede(Math.sign),
+  atan: (y, x = 1) => Math.atan2(y, x),
   min: paar(Math.min), max: paar(Math.max), pow: paar(Math.pow), mod: paar((a, b) => a - b * Math.floor(a / b)), step: paar((k, x) => (x < k ? 0 : 1)),
   clamp: drei(klemme), saturate: jede((a) => klemme(a, 0, 1)), mix: drei((a, b, t) => a + (b - a) * t),
   smoothstep: drei((a, b, x) => { const t = klemme((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }),

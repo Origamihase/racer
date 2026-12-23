@@ -230,7 +230,8 @@ console.log('1. Frontal in den Gegenverkehr:');
     ok(chat.some((t) => CHAT.frontal.includes(t)), `Chat ohne Frontal-Sätze: ${chat.join(' | ')}`);
     const said = S.log.say.slice(before.say).map((m) => m.text);
     ok(said.some((t) => DAMAGE_LINES.frontal.some((l) => t.startsWith(l.split('{')[0]))), `OMI ohne Frontal-Satz: ${said.join(' | ')}`);
-    const mid = g.money;
+    // (mit dem Geld, das noch unterwegs ist: Das Ende bucht es, Game.laterGeld)
+    const mid = g.money + g.geldOffen;
     g.end('quit');
     const o = g.over;
     ok(Math.abs(mid - g.money - want) < 1e-9 && o.damage.front === 1 && o.damage.hits === 1, `Ende: ${mid} → ${g.money} €, ${JSON.stringify(o.damage)} (soll −${want} €)`);
