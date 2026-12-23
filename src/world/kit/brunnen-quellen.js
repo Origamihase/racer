@@ -23,12 +23,12 @@ function lauf(b, pass) {
     // Die Seiten des Granittrogs laufen an beiden Enden in Halbkreisen aus.
     const r = 0.71;
     F.box(0, 0.09, 0, 2.64, 0.33, r * 2, STONE);
-    b.W.poolRect(0, wy, 0, 2.64, 1.08, SURF);
+    b.W.poolRect(0, wy, 0, 2.64, 1.08, SURF, { offen: true });
     for (const k of [-1, 1]) {
       F.box(0, 0.42, k * 0.62, 2.64, 0.3, 0.18, STONE);
       const opts = { seg: 12, a0: k < 0 ? Math.PI : 0, a1: k < 0 ? 2 * Math.PI : Math.PI };
       F.lathe(k * 1.32, 0, 0, [[r, 0.09], [r, 0.72], [0.53, 0.72], [0.53, 0.41]], STONE, opts);
-      b.W.pool(k * 1.32, wy, 0, 0.54, SURF, opts);
+      b.W.pool(k * 1.32, wy, 0, 0.54, SURF, { ...opts, c: [-k * 1.32, 0] });
     }
     figureAt(b, -1.32, 0.33, 0, 0, 1.24);
     bogen(b, [-0.71, 1.01, 0], [1.73, 0.25, 0], wy);

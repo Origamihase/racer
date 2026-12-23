@@ -272,7 +272,12 @@ const BITTEN = HEY_OMI.map((v) => v.bitte);
   const geprueft = { nah: 0, ziel: 0, weit: 0 };
   // (ziel: knapp vor der Sperre am Ziel, aber noch mehr als HYMNE_VOR_FOLGE vor der Folge – selten, die Navi-Zeit bis zur
   // Folge kennt das Spiel meist erst auf dem letzten Stück; gezählt, nicht verlangt)
-  for (const seed of [11, 4242, 90001, 7, 5, 99]) {
+  // (sechs Streams, und weitere, bis genug Käufe geprüft sind: Mit 40 Verschiebungen waren es in sechsen immer sechs kurz
+  // vor einer Folge und drei bis sechs weit davor, 22.12.2026)
+  let streams = 0;
+  for (const seed of [11, 4242, 90001, 7, 5, 99, 12, 13, 14, 15]) {
+    if (streams >= 6 && geprueft.nah >= 4 && weit >= 3) break;
+    streams++;
     for (const lage of ['nah', 'ziel', 'weit']) {
       const K = { t: null, n0: 0, fi: 0, ds: 0 };
       const passt = (g) =>
@@ -285,7 +290,9 @@ const BITTEN = HEY_OMI.map((v) => v.bitte);
         if (K.t !== null || g.t < 60 || g.player.s < 2500 || g.tv || g.charging || g.automat || g.halt || g.navi.stopping || !g.navi.target) return false;
         if (!passt(g)) return false;
         K.t = g.t;
-        K.n0 = g.heyOmiN;
+        // (ein Stream hat drei Bitten, und der Chat kauft sie auch von selbst: Waren alle drei schon weg, gab es hier
+        // nichts mehr zu kaufen. Eine bleibt frei. Rüttel-Probe, 22.12.2026, Verschiebung 5)
+        K.n0 = g.heyOmiN = Math.min(g.heyOmiN, HEY_OMI.length - 1);
         K.fi = g.folgeIn();
         K.ds = g.navi.driveSecs();
         g.T.trunk = 0;

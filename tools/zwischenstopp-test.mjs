@@ -35,6 +35,7 @@ import { CENT_RULE } from '../src/game/memes.js';
 import { installHud } from './lib/fakedom.mjs';
 import { vielfahrer, radFaellig, omiFertig } from './lib/gluecksrad.mjs';
 import { zwischenlage, bereit } from './lib/zwischenlage.mjs';
+import { hupeFrei } from './lib/hupe.mjs';
 
 // (das echte HUD für die Navi-Zeile, Abschnitt 4: ui.js mit einer Attrappe des DOM)
 installHud();
@@ -532,9 +533,6 @@ inLagen(
 // du es in … nach …?“. Dort zählt das Navi keine Ankunft, und danach steht wieder das Ziel der Runde im Navi: Die Wette
 // platzte immer, auch wer rechtzeitig am Brunnen stand. Jetzt gewinnt der Halt am Brunnen sie, Vorbeirollen verliert.)
 console.log('6. Wette aufs Ziel am Zwischenstopp:');
-// (die Hupe gilt zuerst, wer gegrüßt werden will – ein Brunnen oder Elsa am Rand, der Brunnen auf Reisen, der
-// Übertragungswagen: wetten.js horn. Das Angebot kommt dann eine Sekunde später)
-const grussOffen = (g) => !!((g.landmark && g.landmark.seen && !g.landmark.greeted) || g.muster?.grussOffen?.(true) || g.memes?.wagenOffen?.(true));
 function wette(nr, verpassen) {
   const S = zwischenlage(nr);
   if (!S) return null;
@@ -564,7 +562,7 @@ function wette(nr, verpassen) {
     if (!S.step(1)) break;
     // die Lage: unterwegs zum Brunnen des Zwischenstopps, das Angebot passt (WETTEN.ziel.ok) – angeboten wie in
     // Wetten.update, angenommen mit der Hupe
-    if (gesetzt || grussOffen(g) || !g.zwischen || g.zwischen.folge || nv.target !== g.zwischen.t || !WETTEN.ziel.ok(g)) continue;
+    if (gesetzt || !g.zwischen || g.zwischen.folge || nv.target !== g.zwischen.t || !WETTEN.ziel.ok(g)) continue;
     if (g.wetten.bet) g.wetten.bet = null;
     const w = WETTEN.ziel.make(g, Math.random);
     // (die Frist dreifach: Geprüft wird, was am Brunnen entscheidet, nicht das Tempo des Fahrers. Mit der echten Frist
@@ -572,6 +570,8 @@ function wette(nr, verpassen) {
     // geschätzten 2010 s, die Frist war 2250 s; R25-Z1)
     w.secs *= 3;
     g.wetten.offer = { kind: 'ziel', w, name: 'Prüfstand', text: fillTemplate(WETTEN_LINES.text.ziel, w), until: g.t + 30 };
+    // (die Hupe gilt zuerst, wer gegrüßt werden will)
+    hupeFrei(g);
     if (!g.wetten.horn()) r.fehler.push(`Wette auf ${w.ort} nicht angenommen`);
     gesetzt = { ort: w.ort, t: g.t };
   }
@@ -870,8 +870,7 @@ function rundenwette(nr) {
     g.wetten.bet = null;
     const w = WETTEN.ziel.make(g, Math.random);
     g.wetten.offer = { kind: 'ziel', w, name: 'Prüfstand', text: fillTemplate(WETTEN_LINES.text.ziel, w), until: g.t + 30 };
-    // (will gerade ein Brunnen oder Elsa am Rand gegrüßt werden, gälte die Hupe ihnen: ein andermal, siehe grussOffen)
-    if (g.landmark) g.landmark.greeted = true;
+    hupeFrei(g);
     if (g.wetten.horn()) b = g.wetten.bet;
   });
   if (!V || !b || g.wetten.bet !== b) return null;
@@ -1011,11 +1010,14 @@ function centImVote(nr, wann) {
   const g = S.game;
   const nv = g.navi;
   const r = { gebaut: false, fehler: [] };
+  // (alle, die während der Abstimmung fällig werden: Einen kann der Stream schon selbst geplant haben, und der kam auch
+  // einmal vor dem Ruf, als die Lage einen danach verlangte. Rüttel-Probe, 23.12.2026)
+  const faellig = [];
   const cm = g.centMehr.bind(g);
   g.centMehr = (b, t) => {
     const v = g.zwVote;
     const ja = cm(b, t);
-    if (v && !r.faellig) r.faellig = { t: g.t, ausgerufen: v.ende !== Infinity };
+    if (v) faellig.push({ t: g.t, ausgerufen: v.ende !== Infinity });
     if (v && ja) r.fehler.push(`Cent mehr von ${b} → ${t.name} während der Abstimmung (${v.ende !== Infinity ? 'ausgerufen' : 'vor dem Ruf'})`);
     return ja;
   };
@@ -1057,7 +1059,8 @@ function centImVote(nr, wann) {
   }
   if (!r.geplant) return null;
   for (let s = 0; s < 200 && g.zwVote === V; s++) if (!S.step(0.5)) return null;
-  if (!r.faellig || (wann !== 'memes' && r.faellig.ausgerufen !== (wann === 'ausgerufen'))) return null;
+  r.faellig = faellig.find((x) => wann === 'memes' || x.ausgerufen === (wann === 'ausgerufen'));
+  if (!r.faellig) return null;
   r.gebaut = true;
   if (nv.changes !== r.changes) r.fehler.push(`das Navi zählt ${nv.changes - r.changes} Gebote während der Abstimmung`);
   if (nv.cent && nv.gebotText !== r.gebot0) r.fehler.push(`das Navi zeigt den Cent mehr (${nv.gebotText}, vor der Abstimmung ${r.gebot0})`);

@@ -455,8 +455,9 @@ console.log('3. Schäden werden abgezogen:');
     ok(b1.toast && new RegExp(`Schäden −${fmtNum(2 * R.bump + 5 * R.mark).replace('.', '\\.')}\\s€ \\(2 Rempler · 5 Kratzer\\)$`).test(b1.toast.text), `Runde 1 am Rand: ${b1.toast && b1.toast.text}`);
     ok(g.player.damage.scratches.left === 3, `gezeichnet ${g.player.damage.scratches.left} Kratzer links (höchstens drei)`);
   }
-  // Ende des Streams: Der Rempler der offenen Runde wird noch gebucht
-  const mid = g.money;
+  // Ende des Streams: Der Rempler der offenen Runde wird noch gebucht, und dazu kommt das Geld, das schon feststeht und nur
+  // noch auf seine Zeile wartet (Game.laterGeld. Rüttel-Probe, 23.12.2026, Verschiebung 28: 30 € waren gerade unterwegs)
+  const mid = g.money + g.geldOffen;
   const bd = g.breakdown.Schäden;
   const open = g.tally.hits;
   g.end('quit');

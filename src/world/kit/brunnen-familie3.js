@@ -28,24 +28,13 @@ function sheet(b, x, y, z, a, w, h, col, o = {}) {
 
 /** Wasserfläche als ebenes, sternförmiges Vieleck um (x0, z0): pts = [[x, z], …] (vom Mittelpunkt aus sichtbar). */
 function poolPoly(b, x0, y, z0, pts, col, o = {}) {
-  const P = [x0, y, z0];
-  const UV = [0, 0];
-  const K = [0.9];
-  const idx = [];
-  pts.forEach(([x, z], i) => {
-    P.push(x0 + x, y, z0 + z);
-    UV.push(x, z);
-    K.push(1.08);
-    idx.push(0, i + 1, ((i + 1) % pts.length) + 1);
-  });
+  const n = pts.length;
+  const kanten = pts.map((p, i) => [...p, ...pts[(i + 1) % n]]);
+  const breite = Math.min(...kanten.map(([x, z, u, w]) => Math.abs(x * w - u * z) / Math.hypot(u - x, w - z))); // bis zur nächsten Kante
   // gegen den Uhrzeigersinn von oben: gegebenenfalls umdrehen
-  let area = 0;
-  for (let i = 0; i < pts.length; i++) {
-    const q = pts[(i + 1) % pts.length];
-    area += pts[i][0] * q[1] - q[0] * pts[i][1];
-  }
-  if (area > 0) for (let i = 0; i < idx.length; i += 3) [idx[i + 1], idx[i + 2]] = [idx[i + 2], idx[i + 1]];
-  b.W._tris(P, null, idx, col, { flat: true, kind: 0, flow: [o.hit ?? 0, o.rings ?? 0.6, 0, 0] }, K, UV);
+  const um = kanten.reduce((a, [x, z, u, w]) => a + x * w - u * z, 0) > 0;
+  const idx = pts.flatMap((_, i) => (um ? [0, ((i + 1) % n) + 1, i + 1] : [0, i + 1, ((i + 1) % n) + 1]));
+  b.W.poolNetz(x0, y, z0, [[0, 0, breite], ...pts.map(([x, z]) => [x, z, 0])], idx, breite, col, o, [0.9, ...pts.map(() => 1.08)]);
 }
 
 /** Wasserfäden über den Rand einer runden Schale (Radius r, Höhe y) hinab auf yEnd, n Stück, nach außen v m/s. */
