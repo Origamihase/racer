@@ -403,6 +403,9 @@ const input = new Input();
 const ui = new UI(app);
 // jedes neue Bild des Mittelbildschirms auch ins Kärtchen der Drohnenansicht (solange es zu sehen ist)
 cockpit.screen.onDraw = (c, navi) => ui.droneHud.copy(c, navi);
+// Untertitel und OMIs Gesicht, bis die Stimme wirklich fertig ist (ui.js zuSatz)
+speech.zuSatz = (zeigen, spricht) => ui.zuSatz(zeigen, spricht);
+cockpit.nomi.spricht = () => speech.current?.voiceKey === 'board' && !speech.current.imGong;
 ui.setChat(settings.chat);
 ui.setFacecam(settings.facecam !== false);
 
