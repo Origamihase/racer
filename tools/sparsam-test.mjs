@@ -204,6 +204,20 @@ const stoff = () => new THREE.MeshLambertMaterial({ color: 0x88aa66 });
   ok(E.an.aufrufe === alle - 2 * inst.length, `Mit ${inst.length} leeren Netzen ${E.an.aufrufe} statt ${alle - 2 * inst.length} Aufrufe (Schatten und Bild)`);
   ok(danach === 1, 'Der Haken nach dem Zeichnen (rowcull.js zeichnet dort die Stücke) läuft bei leeren Netzen nicht');
 
+  // Ein Netz, dessen Zeichenbereich erst der Haken vor dem Zeichnen leert (kit/leben.js: Im Rückspiegel sind nur die
+  // Menschen hinter dem Wagen, im Bild nach vorn nur die anderen), kommt in diesem Durchgang nicht an, im nächsten wieder
+  for (const m of inst) m.count = 2;
+  const einfach = E.netze.find((m) => m.name === 'einfach');
+  const zeigt = { bild: true, schatten: true };
+  einfach.onBeforeRender = () => einfach.geometry.setDrawRange(0, zeigt.bild ? 3 : 0);
+  einfach.onBeforeShadow = () => einfach.geometry.setDrawRange(0, zeigt.schatten ? 3 : 0);
+  for (const [bild, schatten] of [[false, true], [true, false], [false, false], [true, true]]) {
+    Object.assign(zeigt, { bild, schatten });
+    E.an.aufrufe = 0;
+    E.bild();
+    ok(E.an.aufrufe === alle - !bild - !schatten, `Zeichenbereich im Bild ${bild ? 'voll' : 'leer'}, im Schatten ${schatten ? 'voll' : 'leer'}: ${E.an.aufrufe} statt ${alle - !bild - !schatten} Aufrufe`);
+  }
+
   // Steht ein Netz von Anfang an leer in der Szene, entsteht sein Programm trotzdem schon mit dem ersten Bild
   const F = aufbau(true, [stoff()]);
   for (const m of F.netze) if (m.isInstancedMesh) m.count = 0;

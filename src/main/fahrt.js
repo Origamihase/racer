@@ -15,6 +15,8 @@ import { mkRun, mkStop } from '../scenes/marktkauf.js';
 import { m } from '../scenes/context.js';
 import { gegenRempler } from '../game/game.js';
 import { marktzeit } from '../data-weihnachtsmarkt.js';
+import { aussenTemp } from '../game/zustand.js';
+import { START_MINUTEN } from '../game/tageszeit.js';
 
 export const xxlLimits = { left: 0, right: 0, shoulder: 0, lanes: null, extraLane: null, vmax: Infinity, decel: 0, posted: 0, slack: 0, slackR: 0, laneDrift: 0, closing: 0 };
 let xxlTrafficFrame = null;
@@ -32,6 +34,10 @@ export function xxlStart(title) {
   const p = game.player;
   // Weihnachtsmärkte auf den Brunnenplätzen: im Titel nach der Uhr, in der Fahrt nach dem Beginn des Streams
   xxl.towns.marktzeit = marktzeit(title ? Date.now() : game.streamT);
+  // und wie kalt es ist, davon hängt ab, was die Menschen in den Orten anhaben; nachts sind wenige unterwegs
+  xxl.towns.aussen = title ? aussenTemp(Date.now(), 0) : game.aussen;
+  xxl.towns.uhr = title ? START_MINUTEN : game.clock;
+  xxl.towns.kamera = m.camera;
   xxl.reset(startNode(m.startId), startPlace(m.startId));
   // am Navi-Ziel bleibt der Wagen am Brunnen stehen, bis das Spiel ihn weiterfahren lässt (BrunnenTV)
   xxl.arrival.hold = !title;
@@ -94,6 +100,8 @@ export function xxlStep(p, w, dt) {
   // die Welt. Audit 9, Befund ZT7, 16.12.2026: mit simT sprangen die Gehenden nach „Weiter“ an eine andere Stelle ihres
   // Wegs, und eine Pause an der Säule zählte als Stillstand zum Laden)
   const { xxl, traffic, pickups, game, worldT } = m;
+  xxl.towns.uhr = m.state === 'title' ? START_MINUTEN : game.clock;
+  xxl.towns.spiegel = m.shownInside; // (nur das Cockpit hat einen Rückspiegel)
   xxl.update(p.s, p.x, w, p.speed, worldT);
   xxlNav.update(dt);
   xxlHorizon();

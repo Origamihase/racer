@@ -178,7 +178,12 @@ neues Teil kommt dort dazu, nicht als eigenes Netz.
     `src/models/vehicles.js`; zoomt die Kamera, entsprechend weiter weg); Polizei, Begleitfahrzeug und Schwertransport haben
     keine Fernform. Geparkte Autos nehmen die mittlere Form mit feinerem Gesicht, ab 260 m die Fernform.
   - Häuser: Fernform ab 260 m; Hinterhäuser der 2. und 3. Reihe in eigener schlichter Form (B9b).
-  - Menschen: ein Grundkörper im Maß 1 : 4,5 (B11); die Plüschform bleibt nur für Brunnen-Standbilder.
+  - Menschen: ein Grundkörper im Maß 1 : 4,5 (B11) mit Gelenken, Gesicht, Händen und eigener Kleidung (23.12.2026,
+    `src/world/kit/figur.js`), rund bis 11 m, voll bis 34 m, sparsam bis 60 m, einfach dahinter (`NETZE` in
+    `src/world/kit/leben.js`); die Plüschform bleibt nur für Brunnen-Standbilder.
+- Menschen bewegen sich immer (23.12.2026): Wer geht, dessen Fuß steht am Boden still. Wer steht, atmet, sieht sich um
+  oder redet. Kleidung passt zur Temperatur, Schirme gehen nur bei Regen auf, nachts sind wenige und keine Kinder
+  unterwegs. Niemand kommt dem Wagen in die Quere, und niemand verstellt einen Brunnen.
 - Spielzeugmaßstab: Proportionen von Häusern, Autos und Figuren bleiben spielzeughaft; geändert wurden Kanten,
   Gliederung und Schattierung.
 - Der Tesla ist davon ausgenommen, er hat die Maße des Vorbilds. Seine ganze Haut ist eine Form (`form` in

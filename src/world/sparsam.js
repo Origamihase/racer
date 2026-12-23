@@ -9,6 +9,8 @@
 //    vierte Aufruf (138 von 563 in der Drohne, 201 von 752 im Cockpit). Sie fallen hier gleich weg. Nur beim ersten Mal
 //    nicht: So übersetzt die Grafikkarte das Programm einer Art schon beim Laden, wenn ihr Netz noch leer in der Szene
 //    steht, und nicht erst beim ersten Baum unterwegs (jedes ruckelt, tools/welt-probe.mjs).
+//    Ebenso Netze, die in einem Durchgang nichts zu zeigen haben (kit/leben.js: Im Rückspiegel sind nur die Menschen hinter
+//    dem Wagen, die Netze der anderen stellen ihren Zeichenbereich dort auf 0).
 //
 // 2. Ein Material an verschiedenen Arten von Netzen. three.js übersetzt für einfache Netze, Instanzen, Instanzen mit
 //    eigener Farbe, Netze mit Knochen und mit Morph-Zielen je ein eigenes Programm, merkt sich am Material aber nur das
@@ -78,7 +80,7 @@ export function installSparsam(renderer) {
   renderer.renderBufferDirect = (camera, scene, geometry, material, object, group) => {
     const a = art(object, geometry);
     const mat = fuer(material, a);
-    if (mat && object.isInstancedMesh && object.count === 0) return;
+    if (mat && (object.isInstancedMesh ? object.count : geometry.drawRange.count) === 0) return;
     // Die Schattenkarte reicht ihrem Tiefen-Material die Textur jedes Werfers weiter. Gebraucht wird sie nur, wo der
     // Alphatest etwas ausstanzt; sonst entschiede der erste Werfer jeder Art, ob alle eine Textur lesen.
     if (material.isMeshDepthMaterial && material.map && !(material.alphaTest > 0)) material.map = null;

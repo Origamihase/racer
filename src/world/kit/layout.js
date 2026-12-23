@@ -278,7 +278,7 @@ export function footprint(it, info) {
 }
 
 /**
- * Gehende (Abschnitt 5 von planTown markiert sie mit it.walker): Sie gehen wirklich (kit/walkers.js), auf ihrer Spur
+ * Gehende (Abschnitt 5 von planTown markiert sie mit it.walker): Sie gehen wirklich (kit/leben.js), auf ihrer Spur
  * des Gehwegs hin und her, so weit sie frei ist: bis zum nächsten Hindernis davor und dahinter (Bank, Mülleimer,
  * Stehende, Haltestelle, Brücke über den Fluss), höchstens im eigenen Stück der Gehwegreihe (it.walker.lo … hi), so
  * kreuzt keiner den Weg eines anderen. Wer weniger als WALK_MIN Meter frei hat, steht (Haltung 'stand' statt eines
@@ -1632,7 +1632,7 @@ export function* planOrt(place, opts = {}) {
           if (!onSquare(pu) && pu < len - 2) {
             const ry = walk ? (rnd() < 0.5 ? 0 : Math.PI) : toRoad(side);
             const it = add(nm, sx(side, STREET.strip + 0.8 + rnd() * 1.2), top, -pu, ry);
-            // wer hier geht, geht wirklich (planWalkers am Ende, kit/walkers.js); der Hund trabt an der Leine mit
+            // wer hier geht, geht wirklich (planWalkers am Ende, kit/leben.js); der Hund trabt an der Leine mit
             if (walk) it.walker = { side, lo: u + 6, hi: u + 30 };
             if (nm === 'gassi_walk') yield;
             if (nm === 'gassi_walk') it.dog = add('dog', sx(side, STREET.strip + 1.4), top, -pu + (ry === 0 ? -0.6 : 0.6), ry);
@@ -1799,6 +1799,12 @@ export function* planOrt(place, opts = {}) {
     }
   }
   yield* planWalkers(plan, infoRest, wet, hashKey('Gehende ' + (place.key ?? place.name ?? 'Ort')));
+  // was das Leben auf den Gehwegen noch wissen muss (stadtleben.js): die linke Bordsteinkante, wo keiner geht (Ladepark, Ufer,
+  // Szenen der SkylineTV-LIVE-Stadt), wo Masten und der Kaugummiautomat stehen, und die Mitte des Platzes
+  plan.gehweg = {
+    kante: isl ? isl.kerb : null, masten: opts.poles ?? [], mitte: { x: sx(1, md), u: uc },
+    sperren: [...keep, ...szenen.filter((q) => q.frei)].map(({ side, u0, u1 }) => ({ side, u0, u1 })),
+  };
   yield;
   plan.layout = townLayout(plan, infoRest);
   return plan;
