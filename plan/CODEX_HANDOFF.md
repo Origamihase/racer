@@ -2,6 +2,15 @@
 
 Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
 
+## Mini Adams Ellbogen beim Winken und mit Bananensaft
+
+- **PR / Commit & Datum** [#434](https://github.com/Origamihase/racer/pull/434) · `02ea5e85` · 23.12.2026
+- **Kategorie** Figur, Ladestopp, Winken und Linkvorschau
+- **Ausgangslage** Dem Eigentümer fiel im großen Vorschaubild ein Knick am Ellbogen auf. Beim Hochnehmen verdrehten sich die beiden Knochen um bis zu 180 Grad gegeneinander. Dabei schrumpfte der Arm an der Verbindungsstelle. Am Ladestopp kippte die Flasche in der fast gestreckten Hand um bis zu 60 Grad.
+- **Änderung** Der Oberarm übernimmt die Drehung des Unterarms und beugt sich von dort aus zurück zur Schulter. Die Handfläche zeigt weiter zum Gegrüßten. Beim Zuprosten hält er die Flasche näher am Körper mit vier Fingern und Daumen. Die Banane auf dem Etikett bleibt zwischen den Fingern sichtbar. Die Kamera fährt dafür etwas weiter ans offene Fenster. Das Vorschaubild stammt wieder aus der echten Startszene.
+- **Verifikation** Build, Lint, Winken, Mimik, Prost und Auslieferung. 122 zusätzliche Messungen auf dem Weg nach oben und beim Winken mit Blick zur Kamera und zum Gehweg. Vorher 399 von 521 Prüfungen bestanden, danach alle 521. Vergleich der gerenderten Bewegung und der großen Linkvorschau. Beim Ladestopp bestehen alle 45 Prüfungen für Arm, Griff, Etikett, Flasche, Kamera und Platz zum Glas (7,9 cm).
+- **Folgehinweise für Claude Code** Nur die sichtbare Flasche verwendet die neue Handform mit denselben Knochen. Bei Änderungen am Wagen oder der Figur weiterhin die Vorschau aus dem Spiel mit `tools/vorschaubild.mjs` zeichnen.
+
 ## Discord-Fans im Chat und unter „Neue VIPs“
 
 - **PR / Commit & Datum** [#430](https://github.com/Origamihase/racer/pull/430) · `0937ba81` · 23.12.2026
