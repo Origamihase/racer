@@ -13,6 +13,7 @@
 // Sattelzugs für die Ferne (planeFern). Geprüft in tools/fernverkehr-test.mjs und tools/autobau-test.mjs.
 import * as THREE from 'three';
 import { W, METALL_MAX, REGENLICHT_GLSL } from '../curve.js';
+import { PAL } from '../world/kit/palette.js';
 
 /** Spalten der Palette (eine je Teil); eine Textur-Koordinate u gehört zur Spalte u · SPALTEN − 0,5. */
 export const SPALTEN = 64;
@@ -40,6 +41,7 @@ const LIPPE_F = lin(0x1b1b1d);
 const LINSE = lin(0xe4ecf4);
 const EINLASS = lin(0x222326);
 const RAHMEN = lin(0x16181b);
+const CHROM = lin(0xc9ced6);
 // Kennzeichen (textures.js plateTexture: heller Grund, schwarzer Rand und Schrift, links das blaue Feld): zwei Flächen
 // in den Mitteln der Textur, das blaue Feld (die linken 29 von 256 Texeln, 5,9 cm) und der Rest. Im Browser über die
 // 16 Kennzeichen des Verkehrs gemessen, linear (am 11.12.2026 mit der Schrift des Prüfrechners; der Rest liegt je nach
@@ -60,19 +62,18 @@ const GLANZ = { r: 0.12, m: METALL_MAX };
 const hinterGlas = (f, k = 0.5) => misch([[GLAS, k], [lin(f), 1 - k]]);
 // Wer im Wagen sitzt, hängt an der Lackfarbe (Zeile der Palette): Kleidung, Haut und Haare am Steuer, und ob jemand
 // daneben sitzt. Ist der Platz leer, haben die drei Spalten die Farbe des Sitzes.
-const KLEIDUNG = [0x8a4a3a, 0x2f6f8f, 0xc9a13a, 0x5a7d4a, 0xd9d4c8, 0x7a4f86, 0xb8543f, 0x3d4a6b];
+const KLEIDUNG = [PAL.roof[4], PAL.door[0], PAL.gold, PAL.grass[2], PAL.wall[6], PAL.door[2], PAL.door[1], PAL.marine];
 const HAUT = [0xe8b898, 0xd9a583, 0xb97f5a, 0xefc6a6, 0x8a5a3e];
-const HAAR = [0x3a2417, 0x17120f, 0xb98d52, 0x8f8f92, 0x6e3b1f, 0x54402c];
+const HAAR = [PAL.walnut, PAL.ink, PAL.wood, PAL.granite, PAL.trunk, PAL.timber];
 const SITZ = 0x0d1016;
 /** Lackfarbe der Polizei (Silber). In ihrem Wagen sitzen zwei in Uniform. */
 export const POLIZEI_LACK = 0xd9dde2;
-const UNIFORM = 0x1c2c4c;
 /** Aus einer Liste nach der Lackfarbe wählen (n: der wievielte Griff). */
 const nachLack = (z, liste, n) => liste[(Math.imul((z.farbe ?? 0) ^ (n * 0x9e3779b9), 0x85ebca6b) >>> 11) % liste.length];
 const jemand = (z) => z.farbe === POLIZEI_LACK || nachLack(z, [true, false, true, false, false], 7);
 // (zur Uniform gehört eine dunkle Mütze: Sie sitzt, wo sonst die Haare sind)
-const haar = (z, n) => (z.farbe === POLIZEI_LACK ? 0x131c30 : nachLack(z, HAAR, n));
-const kleidung = (z, n) => (z.farbe === POLIZEI_LACK ? UNIFORM : nachLack(z, KLEIDUNG, n));
+const haar = (z, n) => (z.farbe === POLIZEI_LACK ? PAL.ink : nachLack(z, HAAR, n));
+const kleidung = (z, n) => (z.farbe === POLIZEI_LACK ? PAL.marine : nachLack(z, KLEIDUNG, n));
 // Radhaus und Unterboden: fast schwarz, zwischen der Farbe der Reifen und der eines Radhauses im Schatten
 const RING_RAD = { reifen: 0.7, haus: 0.3 };
 
@@ -99,7 +100,7 @@ const TEILE = [
   ['glasHell', { f: () => misch([[GLAS, 0.62], [lin(0x9fb6cc), 0.38]]), r: 0.12, m: METALL_MAX }],
   ['rahmen', { f: () => RAHMEN, r: 0.85, m: 0 }],
   // (Wischer: etwas bläulich, neutrales Schwarz sähe auf dem dunkelblauen Glas braun aus)
-  ['wischer', { f: () => lin(0x0f141c), r: 0.55, m: 0 }],
+  ['wischer', { f: () => lin(SITZ), r: 0.55, m: 0 }],
   ['blinker', { f: () => lin(0xd98a2b), r: 0.3, m: 0 }],
   // Polizei (Paket B7): blaues Band über die Flanken und der Neonstreifen darüber, wie die frühere Lackierung
   ['polizeiBlau', { f: () => lin(0x1b4ea3), ...LACK }],
@@ -108,13 +109,13 @@ const TEILE = [
   // Schwarz, sonst flimmern sie), Zierleisten und Auspuff, das rote Glas um die Leuchten, was nur beim Bremsen
   // leuchtet, Tagfahrlicht, die Mulde der Felge, und hinter den Scheiben: Sitze, Gesicht, Haare und Kleidung
   ['fuge', { f: (z) => z.lack.map((v) => v * 0.3 + 0.002), r: 0.6, m: 0 }],
-  ['chrom', { f: () => lin(0xc9ced6), r: 0.2, m: METALL_MAX }],
+  ['chrom', { f: () => CHROM, r: 0.2, m: METALL_MAX }],
   // (Das Glas glimmt mit: Die Bänder des Rücklichts sind zwei Zentimeter schmal. Ohne das Glas darum gäben sie nur ein
   // Viertel des Lichts, und auf 100 m sähe man sie nachts kaum)
   ['lichtGlas', { f: () => lin(0x6e1114), r: 0.14, m: 0.1, licht: [0.45, 0.5] }],
   ['bremse', { f: (z) => lin(z.brems ? 0x8a0a0a : 0x4a0d0f), r: 0.14, m: 0, licht: [0, 1] }],
   ['tagfahr', { f: () => lin(0xf6fafe), r: 0.3, m: 0, vorn: true }],
-  ['felgeTief', { f: () => lin(0x2a2d31), ...KLEIN }],
+  ['felgeTief', { f: () => lin(PAL.ink), ...KLEIN }],
   ['sitz', { f: () => hinterGlas(SITZ, 0.35), ...GLANZ }],
   ['gesicht', { f: (z) => hinterGlas(nachLack(z, HAUT, 1), 0.42), ...GLANZ }],
   ['haare', { f: (z) => hinterGlas(haar(z, 2), 0.35), ...GLANZ }],
@@ -122,16 +123,16 @@ const TEILE = [
   ['gesicht2', { f: (z) => (jemand(z) ? hinterGlas(nachLack(z, HAUT, 4), 0.42) : hinterGlas(SITZ, 0.35)), ...GLANZ }],
   ['haare2', { f: (z) => (jemand(z) ? hinterGlas(haar(z, 5), 0.35) : hinterGlas(SITZ, 0.35)), ...GLANZ }],
   ['jacke2', { f: (z) => (jemand(z) ? hinterGlas(kleidung(z, 6), 0.45) : hinterGlas(SITZ, 0.35)), ...GLANZ }],
-  ['seitenlicht', { f: () => lin(0xe39a2e), r: 0.3, m: 0, nachts: true }],
-  ['klarglas', { f: () => lin(0xb9c4cf), r: 0.14, m: 0.2 }],
+  ['seitenlicht', { f: () => lin(PAL.orange), r: 0.3, m: 0, nachts: true }],
+  ['klarglas', { f: () => lin(PAL.steel), r: 0.14, m: 0.2 }],
   // ein Grill mit hellen Streben oder einem Rahmen aus Chrom, als eine Fläche (fern sind sie schmaler als ein Bildpunkt)
-  ['grillFern', { f: () => misch([[EINLASS, 0.82], [lin(0xc9ced6), 0.18]]), ...KLEIN }],
+  ['grillFern', { f: () => misch([[EINLASS, 0.82], [CHROM, 0.18]]), ...KLEIN }],
   // helles Dach zum farbigen Wagen (Kleinwagen), Bremssattel (Sportwagen)
-  ['dachHell', { f: () => lin(0xf2f3f0), ...LACK }],
-  ['sattel', { f: () => lin(0xc9372c), r: 0.35, m: 0.1 }],
+  ['dachHell', { f: () => lin(PAL.frame), ...LACK }],
+  ['sattel', { f: () => lin(PAL.red), r: 0.35, m: 0.1 }],
   // Wohnmobil: die beiden Zierstreifen
-  ['zierA', { f: () => lin(0x3f8fa0), ...LACK }],
-  ['zierB', { f: () => lin(0xd9a35c), ...LACK }],
+  ['zierA', { f: () => lin(PAL.door[0]), ...LACK }],
+  ['zierB', { f: () => lin(PAL.roof[2]), ...LACK }],
 ];
 if (TEILE.length > SPALTEN) throw new Error('fernform.js: mehr Spalten, als die Palette hat');
 /** Nummer der Spalte je Teil. */

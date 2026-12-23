@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { boxAt, colorize } from './loft.js';
+import { PAL } from '../world/kit/palette.js';
 import { TRUCK_L } from './sattelzug.js';
 
 /** Breite des Tiefladers: ganz passt er nicht in eine Spur. */
@@ -14,7 +15,9 @@ const z = (u) => u - TRUCK_L / 2;
 const BODEN = 1.32;
 const MITTE = 9.6;
 const STEIN = { hell: 0xdcc9a4, mittel: 0xc9b48e, tief: 0xa8916b };
-const WASSER = 0x6fb8e8;
+const DUNKEL = 0x3b3d42;
+/** Warnfarben: Rot und Weiß im Wechsel. */
+const STREIFEN = [0xd0202a, PAL.marking];
 
 /** Viereck aus vier Ecken (gegen den Uhrzeigersinn von vorn). */
 function viereck(a, b, c, d, farbe) {
@@ -29,10 +32,9 @@ function viereck(a, b, c, d, farbe) {
  * fallen nach außen (s). Streifen und Rand liegen nebeneinander, nicht aufeinander (siehe holm).
  */
 function warntafel(x, y, zz, b, h, s) {
-  const RAND = 0x3b3d42;
   const [B, H] = [b + 0.02, h + 0.02];
-  const teile = [viereck([x + B, y - H, zz], [x - B, y - H, zz], [x - B, y + H, zz], [x + B, y + H, zz], RAND)];
-  const feld = (x0, x1, y0, y1) => teile.push(viereck([x0, y0, zz], [x1, y0, zz], [x1, y1, zz], [x0, y1, zz], RAND));
+  const teile = [viereck([x + B, y - H, zz], [x - B, y - H, zz], [x - B, y + H, zz], [x + B, y + H, zz], DUNKEL)];
+  const feld = (x0, x1, y0, y1) => teile.push(viereck([x0, y0, zz], [x1, y0, zz], [x1, y1, zz], [x0, y1, zz], DUNKEL));
   for (const v of [-1, 1]) {
     feld(x - B, x + B, v < 0 ? y - H : y + h, v < 0 ? y - h : y + H);
     feld(v < 0 ? x - B : x + b, v < 0 ? x - b : x + B, y - h, y + h);
@@ -46,7 +48,7 @@ function warntafel(x, y, zz, b, h, s) {
     for (let k = -6; k < 6; k++) {
       const [l, r] = s > 0 ? [k, k + 1] : [k + 1, k];
       const [u0, u1, o0, o1] = [grenze(l, y0), grenze(r, y0), grenze(l, y1), grenze(r, y1)];
-      if (u1 - u0 + (o1 - o0) > 1e-4) teile.push(viereck([u0, y0, zz], [u1, y0, zz], [o1, y1, zz], [o0, y1, zz], k % 2 ? 0xf4f4f1 : 0xd0202a));
+      if (u1 - u0 + (o1 - o0) > 1e-4) teile.push(viereck([u0, y0, zz], [u1, y0, zz], [o1, y1, zz], [o0, y1, zz], STREIFEN[Math.abs(k % 2)]));
     }
   }
   return teile;
@@ -76,7 +78,7 @@ function brunnen() {
     drehkoerper([[0.14, y + 1.94], [0.38, y + 1.98], [0.62, y + 2.1], [0.74, y + 2.22], [0.78, y + 2.3], [0.74, y + 2.33], [0.68, y + 2.3], [0.6, y + 2.2]], 18, STEIN.mittel),
     drehkoerper([[0.11, y + 2.2], [0.11, y + 2.34], [0.06, y + 2.38], [0.13, y + 2.45], [0.155, y + 2.53], [0.11, y + 2.64], [0, y + 2.7]], 10, STEIN.hell),
   ];
-  const scheibe = (r, yy, n, farbe = WASSER, unten = false) => {
+  const scheibe = (r, yy, n, farbe = PAL.water, unten = false) => {
     const g = new THREE.CircleGeometry(r, n, Math.PI / n);
     g.rotateX(unten ? Math.PI / 2 : -Math.PI / 2);
     g.translate(0, yy, z(MITTE));
@@ -108,21 +110,21 @@ function sicherung() {
     for (let i = 0; i < 3; i++) {
       const [a, b] = [P[i], P[i + 1]];
       const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      T.push(colorize(boxAt(l, 0.012, 0.09, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, zz, 0, 0, Math.atan2(b[1] - a[1], b[0] - a[0])), 0xe8661c));
+      T.push(colorize(boxAt(l, 0.012, 0.09, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, zz, 0, 0, Math.atan2(b[1] - a[1], b[0] - a[0])), PAL.orange));
     }
     for (const s of [-1, 1]) {
-      T.push(colorize(boxAt(0.18, 0.05, 0.2, s * 1.2, rand - 0.02, zz), 0x2f6fb0));
-      T.push(colorize(boxAt(0.07, 0.2, 0.12, s * 1.41, BODEN + 0.22, zz, 0, 0, s * 0.22), 0xc3c8ce));
+      T.push(colorize(boxAt(0.18, 0.05, 0.2, s * 1.2, rand - 0.02, zz), PAL.signBlue));
+      T.push(colorize(boxAt(0.07, 0.2, 0.12, s * 1.41, BODEN + 0.22, zz, 0, 0, s * 0.22), PAL.steel));
     }
   }
-  for (const du of [-1.0, 0, 1.0]) T.push(colorize(boxAt(2.5, 0.1, 0.2, 0, BODEN + 0.05, z(MITTE + du)), 0x8a5a2b));
+  for (const du of [-1.0, 0, 1.0]) T.push(colorize(boxAt(2.5, 0.1, 0.2, 0, BODEN + 0.05, z(MITTE + du)), PAL.trunk));
   for (const s of [-1, 1]) {
     for (const du of [-1.62, 1.62]) {
       const keil = new THREE.CylinderGeometry(0.16, 0.16, 0.3, 3);
       keil.rotateZ(Math.PI / 2);
       keil.rotateX(du > 0 ? -Math.PI / 6 : Math.PI / 6);
       keil.translate(s * 0.6, BODEN + 0.08, z(MITTE + du));
-      T.push(colorize(keil, 0xa8713a));
+      T.push(colorize(keil, PAL.wood));
     }
   }
   return T;
@@ -134,13 +136,13 @@ function sicherung() {
  * Tiefe des Bilds auf 300 m nicht mehr vom Gelb darunter, und einen Schwertransport sieht man so weit voraus.
  */
 function holm(s, u0, u1) {
-  const GELB = 0xf2c230;
+  const GELB = PAL.gold;
   const [xa, xi] = [(s * SCHWER_W) / 2, s * (SCHWER_W / 2 - 0.09)];
   const [y0, y1] = [BODEN - 0.29, BODEN + 0.03];
   // [von, bis, Farbe, halbe Höhe des Felds: darüber und darunter Gelb]
   const F = [];
-  for (const u of [u0 + 0.3, u1 - 0.35]) for (let k = 0; k < 4; k++) F.push([u + (k - 2) * 0.09, u + (k - 1) * 0.09, k % 2 ? 0xf4f4f1 : 0xd0202a, 0.16]);
-  for (let k = 0; k < 9; k++) F.push([u0 + 0.84 + k * 1.45, u0 + 0.96 + k * 1.45, k % 2 ? 0xd0202a : 0x2a2d31, 0.08]);
+  for (const u of [u0 + 0.3, u1 - 0.35]) for (let k = 0; k < 4; k++) F.push([u + (k - 2) * 0.09, u + (k - 1) * 0.09, STREIFEN[k % 2], 0.16]);
+  for (let k = 0; k < 9; k++) F.push([u0 + 0.84 + k * 1.45, u0 + 0.96 + k * 1.45, k % 2 ? STREIFEN[0] : PAL.ink, 0.08]);
   F.sort((a, b) => a[0] - b[0]);
   const T = [];
   // (außen von rechts gesehen: links liegt hinten)
@@ -174,7 +176,6 @@ function ladeflaeche() {
   // Der Boden zwischen den Holmen, an den Seiten offen: Dort stehen sie davor (vorn und hinten schließt er bündig mit
   // ihnen ab, seine Enden reichen darum nur bis an sie heran). Er endet ein Stück vor dem Heckträger (dicht dahinter
   // flimmerte er aus der Ferne durch), nur seine Decke reicht über ihm bis ans Ende der Bohlen.
-  const DUNKEL = 0x3b3d42;
   const w = SCHWER_W / 2 - 0.09;
   const [b, h, y0, y1] = [SCHWER_W / 2 - 0.05, u1 - 0.12, BODEN - 0.27, BODEN - 0.08];
   const hinten = (u, von, bis) => T.push(viereck([-w, von, z(u)], [w, von, z(u)], [w, bis, z(u)], [-w, bis, z(u)], DUNKEL));
@@ -189,7 +190,7 @@ function ladeflaeche() {
   const oben = (von, bis, farbe) => T.push(viereck([-w, BODEN, z(bis)], [w, BODEN, z(bis)], [w, BODEN, z(von)], [-w, BODEN, z(von)], farbe));
   for (let k = 0; k < n; k++) {
     const [von, bis] = [u0 + (k * lang) / n, u0 + ((k + 1) * lang) / n];
-    oben(von, bis - 0.03, [0x9a6b3c, 0x8a5e34, 0xa3743f][(k * 7) % 3]);
+    oben(von, bis - 0.03, [PAL.earth, PAL.trunk, PAL.wood][(k * 7) % 3]);
     oben(bis - 0.03, bis, DUNKEL);
   }
   for (const s of [-1, 1]) {
@@ -197,13 +198,13 @@ function ladeflaeche() {
     // hinten auf den Ecken eine Tafel und darüber ein gelbes Licht auf einem Stab
     const x = s * (SCHWER_W / 2 - 0.25);
     T.push(...warntafel(x, BODEN + 0.34, z(u1) + 0.02, 0.21, 0.28, s));
-    T.push(colorize(boxAt(0.03, 0.62, 0.03, x + s * 0.17, BODEN + 0.62, z(u1) - 0.03), 0x9aa0a6));
+    T.push(colorize(boxAt(0.03, 0.62, 0.03, x + s * 0.17, BODEN + 0.62, z(u1) - 0.03), PAL.steel));
     const licht = new THREE.CylinderGeometry(0.06, 0.075, 0.14, 10);
     licht.translate(x + s * 0.17, BODEN + 1.0, z(u1) - 0.03);
-    T.push(colorize(licht, 0xf2a31b));
+    T.push(colorize(licht, PAL.orange));
   }
-  T.push(colorize(boxAt(SCHWER_W - 0.2, 0.55, 0.06, 0, BODEN + 0.27, z(u0 + 0.06)), 0x9aa0a6));
-  for (const x of [-1.2, -0.6, 0, 0.6, 1.2]) T.push(colorize(boxAt(0.08, 0.55, 0.05, x, BODEN + 0.27, z(u0 + 0.11)), 0x7d848c));
+  T.push(colorize(boxAt(SCHWER_W - 0.2, 0.55, 0.06, 0, BODEN + 0.27, z(u0 + 0.06)), PAL.steel));
+  for (const x of [-1.2, -0.6, 0, 0.6, 1.2]) T.push(colorize(boxAt(0.08, 0.55, 0.05, x, BODEN + 0.27, z(u0 + 0.11)), PAL.roof[3]));
   return T;
 }
 
