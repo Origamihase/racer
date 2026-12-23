@@ -1049,6 +1049,64 @@ Beim Neujahrsempfang am 4. Januar 2018 bei Smash und Sissi in Saarbrücken stehe
 - 2025-08-02 · https://youtu.be/iEuybtca6M8?t=367 · Wacken, siebeneinhalb Jahre nach Saarbrücken hat eine Taverne Absinth mit Maggi auf der Karte: „Das wird ja immer schlimmer.“
 - https://skylinetv.live/wiki/index.php?title=Maggi · Die Wiki-Seite kennt auch die größte Maggi-Flasche der Welt auf einem Kreisverkehr in Lüdinghausen und den Turm der Burg Kronberg, der 2011 drei Monate lang als Flasche verkleidet war
 
+### „Es ist doch meine Freiheit, wie ich ein Eis esse“
+Ein Eis geht in den Videos selten einfach so über die Theke: Die Eisdiele hat vor einer Minute zugemacht, der Löffel klebt fest, der Keks stresst, oder der Chat schreibt vor, welche Farbe es sein soll. Am ausführlichsten ist das Eis von Gifhorn (10.5.2018) festgehalten. Adam isst es ohne Löffel, verteidigt sich vor dem Chat und klärt am Ende noch, ob man den Becher behalten darf.
+- 2015-05-12 (Upload) · https://youtu.be/5LuiPJK5fo4?t=826 · Montpellier, ein Eis in Rosenform, dazu soll ein Kompliment ausgerichtet werden: „Sag ihr mal, dass die Farbtöne der Eissachen hervorragend zu ihrer Tasche und dem Kleid passen.“
+- 2017-03-30 · https://youtu.be/jxYlIGuXPlo?t=446 · München, die Idee für eine eigene Eisdiele: eine Sorte namens „Urmel aus dem Eis“, in der eine Plastikfigur steckt
+- 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=6895 · Erfurt, ein Verbotsschild: „Hier ist kein anderes Schild, von wegen keine Pommes oder keine triefenden Döner, Kebab, sonst was. Aber nur ein Eis durchgestrichen.“
+- 2017-04-20 · https://youtu.be/Sjnbu_zuts4?t=1844 · Darmstadt, er sieht eine große Eiskugel und möchte sofort eine Waffel, die Begleitung nicht: „zu kalt“ – „das Eis oder draußen?“ – „beides“
+- 2017-05-11 · https://youtu.be/DzLLyDbcqIA?t=5894 · Bad Godesberg, eine Spende für Eis, und plötzlich wird gesiezt: „Sagen wir so, ich gebe Ihnen eine Kugel aus und Sie mir nicht. Dann zahle ich Ihnen von uns beiden eine Kugel.“ – „Wie? Ich habe es nicht verstanden.“ – „Ich selbst auch noch nicht so.“
+- 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=7932 · Buxtehude, das Eiscafé hat zu: „Ich habe nur gerade eben erst abgeschlossen vor einer Minute.“ – „Das ist natürlich bedauerlich. Aber theoretisch, wenn wir jetzt gute Kunden sind, verkaufst du dann was?“ – „Ne.“
+- 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=11983 · Buxtehude, die Küche hat schon zu: „Ich hab Pizza-Eis.“ – „Pizza-Eis?“ – „Das ist gemacht wie Eis, aber es ist aus Eis.“ … „Ja, Eis ist ja auch ein interessantes Abendessen.“
+- 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=12751 · Buxtehude, Vivi spielt ihm einen Beziehungsstreit vor, ihn beschäftigt etwas anderes: „Ja, was ist jetzt mit dem Pizza-Eis, Vivi?“
+- 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=14033 · Buxtehude, mit Werbestimme: „Mhh, leckeres Eis.“ … „Ich finde dieses Eis lecker. Ich werde nicht dafür bezahlt, zu sagen, dass dieses Eis lecker ist. Tschüss.“
+- 2017-06-15 · https://youtu.be/xiTq20NvYaM?t=14110 · Buxtehude, der Chat verbindet Eis und Wetterregel: „Also braucht er gar nicht weiter aufessen, weil es gleich eh schlechtes Wetter gibt. Logisch, oder?“ – „Stimmt eigentlich. Aber es ist einfach zu lecker.“
+- 2017-06-18 · https://youtu.be/wJGwctgE_lU?t=4143 · Hamburg, Wettessen nach Gewicht: „Wackelpudding ist der Retter. Eis und Wackelpudding werden das ganze Ding hier noch rausreißen.“
+- 2017-06-18 · https://youtu.be/wJGwctgE_lU?t=11103 · Hamburg, auf der Waage die Ernüchterung: „Eis ist irgendwie ganz schön leicht.“
+- 2017-06-18 · https://youtu.be/wJGwctgE_lU?t=11932 · Hamburg, die Schlagzeile zum Abend hat er auch schon: „du wirst nicht glauben, wie viel Eis er verdrückt hat“
+- 2018-01-20 · https://youtu.be/UpscqyLN138?t=9451 · Kapstadt, aus „laggt“ macht er „leckt“: „meiner leckt auf jeden Fall nicht. Wenn hier was geleckt wird, dann ist es Eis“
+- 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=10580 · Gifhorn, die Bestellung: „ich würde eine leckere Sorte nehmen und vielleicht haben Sie irgendwas voll Ekliges, also so Mayo-Eis oder so?“
+- 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=10730 · Gifhorn, vor dem ersten Bissen: „Eistücher ist das Komischste, was es gibt, oder? Saugt das auf oder was macht das?“
+- 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=10841 · Gifhorn: „Ich probier's jetzt mal ohne Löffel, weil sonst hab ich ein schlechtes Gewissen.“ … „Also was ich jetzt mache, das ist nicht das Standardverfahren dieser Eisdiele.“
+- 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=11076 · Gifhorn, der Chat findet, man könne sich auch benehmen. Adam: „Es ist doch meine Freiheit, wie ich ein Eis esse.“ … „Hätte ich das jetzt hier verteilt wie so ein Elfjähriger“ … „dann hätte ich es ja noch verstanden“
+- 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=11367 · Gifhorn, er möchte den Becher mitnehmen, im Chat gibt es Beschwerden: „Meinen Sie, ich darf den Becher nicht mitnehmen?“ – „Ich würde sagen eher nicht“
+- 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=11870 · Gifhorn, die Auflösung in der Eisdiele: „Ganz große Frage, das hier muss man nicht zurückgeben, oder?“ – „Nein, muss es nicht. Die sind aus Mais.“ … „Kann man das essen theoretisch?“ – „Nee, nicht mehr“
+- 2018-05-10 · https://youtu.be/hwIbo9D8WAI?t=12969 · Gifhorn, Durchsage aus der Box: „So langsam, wie du das Eis verspeist, hättest du es auch gleich als Milchshake bestellen können.“
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=4918 · Koblenz, in der Schlange vor der Eisdiele: „Die Box mache ich sehr leise, sonst kriegen wir hier kein Eis. Dann lohnt sich das Anstehen nicht.“
+- 2018-05-31 · https://youtu.be/SrPchdojOIc?t=378 · Koblenz, der Off-Sprecher: „Um nicht in eine prekäre Lage durch die Durchsagen bei der Eisbude zu geraten, kauft Patrick Marzipaneis, während Adam ein sauberes Plätzchen sucht.“
+- 2018-05-31 · https://youtu.be/SrPchdojOIc?t=387 · Koblenz, alles klebt zusammen: „Wenn ich versuche, den Löffel rauszumachen, hebe ich das Eis an.“
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=5489 · Koblenz, die Reihenfolge ist wichtig: „erstmal den Keks, weil der Keks stresst mich. Er stresst mich total.“
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=5779 · Koblenz, das Urteil aus dem Chat: „Adam schafft es niemals, richtig ein Eis zu essen“
+- 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=6647 · Wolfsburg, ein Werbeschild: „Valletta-Eis. Wir machen Appetit auf mehr, schreiben die. Aber sollen die nicht erst mal Appetit auf Eis machen?“
+- 2018-08-30 · https://youtu.be/yHwhxv_Gzxk?t=468 · Palma, der Chat will das blaue Eis: „Schmeckt es nach Schlumpf?“ – „Ich habe noch nie einen Schlumpf gegessen, deswegen weiß ich nicht, wie die schmecken.“ … „Ja, schmeckt nach Schlumpfine.“
+- 2018-08-30 · https://youtu.be/yHwhxv_Gzxk?t=509 · Palma, eine Spende für zwei Portionen, dabei ist der Guide auf Diät: „Na gut, für 5 Euro unterbreche ich die Diät. Ich bin käuflich.“
+- 2018-08-30 · https://youtu.be/yHwhxv_Gzxk?t=1369 · Palma, der Guide zeigt den Nachbarschaftsladen: „Und hier gibt es auch das Eis. Das ist also sehr wichtig.“ … „Er kennt mich leider.“
+- 2023-04-29 · https://youtu.be/XRwjv__9TuI?t=3204 · Norwegen, er fragt auf Englisch nach veganem Eis: „because I'm afraid of having the biggest, äh“ … Das fehlende Wort fällt ihm nur auf Deutsch ein: „Bauchschmerzen“
+- 2023-07-09 · https://youtu.be/rlFmgzPZrJs?t=96 · Paris, jemand trägt ein Hemd mit Eis darauf: „Geiles Shirt, voll Bock auf ein Eis jetzt.“
+- 2024-01-20 · https://youtu.be/ci4FQHyDId4?t=771 · Miami, eine Kugel für 8,50 Dollar, dazu das Trinkgeld am Bildschirm: „Ich habe den linken größten Button benutzt. Der größte Button war 25%.“ … „Ach, das kann ja nicht so viel sein.“ Am Ende sind es mehr als zehn Dollar
+- 2024-06-16 · https://youtu.be/fY5BlgRN4Mk?t=727 · Hannover, ein Kartentrick für eine Gruppe mit Eistüten in der Hand: „ihr habt zwar alle ein Eis, du hast kein Eis, aber vielleicht kannst du versuchen, so ein bisschen durchzumischen“
+- 2025-01-05 · https://youtu.be/5UPO34y5bkY?t=345 · Speyer im Januar, ein Besucher aus Pennsylvania zieht einen Glückskeks: ein Gutschein für eine Kugel Eis, einlösbar erst ab dem 1.7.2025. „So you won't be there anymore.“
+- 2025-08-15 · https://clips.twitch.tv/SilkyRealBubbleteaTheRinger-3-UDHXYB2f0Zl07k · Großpösna, eine Besucherin beißt ins Eis: „Ich esse immer mit den Zähnen Eis.“ … „Aber dann bist du ja nach zwei Minuten mit dem Eis fertig.“
+
+### „Ich soll Zuckerwatte kaufen“
+In Erfurt und Augsburg kauft Adam Zuckerwatte im Auftrag von Zuschauern, obwohl er mit Mikrofon und Technik ohnehin keine Hand frei hat. In Münster (20.9.2018) ist eine eigene Maschine dabei, und dem Taxifahrer wird erklärt, das Format heiße „Zuckerwatten-TV“. Die ganze Suche nach der Steckdose steht im Abschnitt „Münster (NRW)“ auf der Seite „Orte und Brunnen“.
+- 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=7094 · Erfurt, eine Zuschauerin schickt 2,50 Euro, „damit Adam sich eine Zuckerwatte holt“ … „Das ist nämlich super praktisch mit so einer klebrigen Zuckerwatte.“
+- 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=7117 · Erfurt, auf dem Rummel ist fast niemand: „Dann hat die Stadt das komplette Gebiet abgesperrt und alles, was wir jetzt hier noch sehen, sind die Komparsen, die ich mir leisten konnte.“
+- 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=14036 · Augsburg: „Ich soll Zuckerwatte kaufen. Und der Verkäuferin schenken.“ … „Aber es ist ein Verkäufer. Zählt das auch?“ … „Ich brauche dringend eine kleine Zuckerwatte.“
+- 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=14306 · Augsburg, die Zuckerwatte schrumpft: „das war doch eben 30 Zentimeter hoch. Was sind das jetzt?“ … „Ja klar, ich weiß, es ist Zuckerwatte.“
+- 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=1012 · Münster: „Wollen wir die Zuckerwattenmaschine rausholen?“ – „Ja.“ – „Dann mache ich so schnell Strom, dass ihr nicht gucken könnt.“
+- 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=1164 · Münster, an einer fremden Steckdose, Malte schickt den Paragrafen dazu: „Strafgesetzbuch, Entziehung, elektrische Energie“
+- 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=1270 · Münster, die Erklärung für den Taxifahrer: „Und wir besuchen jedes Mal eine andere Stadt und machen da dann mit der Zuckerwattemaschine immer eine Zuckerwatte.“
+- 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=1317 · Münster, ein Zuschauer fragt, ob er sich auf dem Oktoberfest „mit einem Profi-Zuckerwattenverkäufer duellieren“ wird: „Das wäre eine Idee.“
+- 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=1353 · Münster, die Kostprobe: „Hast du es schon mal probiert?“ – „Ja.“ – „Schmeckt nach Zucker.“
+- 2018-09-20 · https://youtu.be/v7vaRUgBeNw?t=1396 · Münster, der Abspann bittet um ein Abo, „um noch mehr Zuckerwatteproduktionen live zu erleben“
+- 2022-04-15 · https://youtu.be/3-VHUGBulVs?t=153 · Schweiz, er stellt sich am Stand förmlich vor: „Hallo.“ „Ich bin Deutscher.“ „Gibt es so eine kleine Zuckerwatte“ … vier Franken
+- 2023-04-09 · https://youtu.be/wetqt_V8Um8?t=764 · Lügde, in einer Sprachnachricht an die Mutter eines Fans ist er „der Zuckerwatte-Händler ihres Vertrauens“
+- 2023-08-25/27 · https://youtu.be/0ddoDm6SZcE?t=710 · Köln, Gamescom: „Jetzt klebt alles an mir. Innen und außen.“
+- 2023-08-25/27 · https://youtu.be/0ddoDm6SZcE?t=742 · Köln, Gamescom, er bittet um etwas zum Abwischen: „Ich habe eine Zuckerwatte in mich reingepfiffen.“ … „die Zuckerwatte ist bei mir ein eigenes Level“
+- 2025-03-16 · https://youtu.be/yVze3D9XdtA?t=515 · Hamburg: „Was hast du denn für geile Zuckerwatte?“ … „Das ist nur Luft.“ – „Mit viel Zucker.“
+- 2025-08-22/24 · https://youtu.be/pT_nBZpnquU?t=270 · Köln, Gamescom: „meine erste Glitzerzuckerwatte“
+
 ### Süßigkeiten: „Ich kann jederzeit aufhören“
 Den Satz „Ich kann jederzeit aufhören“ sagt er zuerst 2022 in Japan, da noch am Spielautomaten. Ab Silvester 2024 schwört Adam den Süßigkeiten ab und bricht den Vorsatz sofort. Seine Ausreden: Feiertag, chinesisches Neujahr, „versehentlich zwei genommen“, „dann mach ich die zweite Packung auf, dann sieht es nicht so aus, als hätte ich eine komplett leer gefressen“.
 - 2017-11-09 · https://youtu.be/BV_iYYq7ErE?t=475 · im Kiosk: „nicht dass ihr jetzt sagt, irgendwie ich kaufe zu viel ein oder so. Ich brauche wirklich noch für die Rückfahrt“
@@ -1064,6 +1122,25 @@ Den Satz „Ich kann jederzeit aufhören“ sagt er zuerst 2022 in Japan, da noc
 - 2025-03-02 (Upload) · https://youtu.be/1icj1i8DIMk?t=1550 · Vorschlag: eine Videoreihe über das jeweils letzte Mal; „Ja, und jedes Mal dann auch immer wieder die gleichen Videos.“
 - 2025-03-02 (Upload) · https://youtu.be/1icj1i8DIMk?t=1731 · „Ich esse ja keine Süßigkeiten mehr.“ – „Wann fährt der Bus mit den Leuten, die das interessiert?“ – „22.30 Abfahrt.“
 
+### „Nimm blaue Handschuhe, die gehen immer“
+In Coburg (23.1.2017) schickt der Chat Adam Handschuhe kaufen und legt auch gleich die Farbe fest. Drei Tage später bekommt sie Julian in Dortmund, und der Satz von der Kasse landet im Trailer der Live-Tour. Adam selbst trägt lieber keine, weil er damit weder das Handy mit dem Chat noch das Mikrofon bedienen kann.
+- 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=1322 · Coburg, der Chat: „Adam, geh mal Handschuhe einkaufen.“ – „Ich habe ja welche im Rucksack, aber dann kann ich hier die Sachen nicht so gut bedienen.“
+- 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=3846 · Coburg: „Nimm blaue Handschuhe, die gehen immer.“ – „Na also. Auch mal jemand, der uns im Chat nicht verarscht, sondern der einfach sagt so, blaue Handschuhe.“
+- 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=3923 · Coburg, an der Kasse: „Hallo, ich möchte diese blauen Handschuhe käuflich erwerben. Ich bin Handschuhvertreter und sehe eine Absatzmöglichkeit.“ … „Ich traf eben sieben Leute auf einmal, davon ein Kevin, und die waren alle interessiert.“
+- 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=3951 · Coburg, beim Bezahlen: „Meinen Sie damit, dass der Rest für Sie ist?“ – „Genau.“ – „Ach so, das sagt man hier in Bayern so?“
+- 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=4550 · Coburg, die erste Anprobe: „die sind viel zu klein“ … „die sind sowas von klein, und ich habe jetzt nicht so große Hände“
+- 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=8045 · Coburg, Zwischenbilanz der Live-Tour: „in Berlin habe ich eine Birne gekauft und jetzt habe ich blaue Handschuhe gekauft“
+- 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=9547 · Coburg, das Handy mit dem Chat streikt: „ich krieg den dank dieser schlechten Handschuhe nicht zum Laufen, ohne die auszuziehen“
+- 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=621 · Dortmund, Julian friert: „Die original Handschuhe?“ – „Die blauen Handschuhe, genau.“ … „Hier ist schon mal eins. Das ist eine Anzahlung.“
+- 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=6280 · Dortmund, im Chat: „Julian trägt die Sprechplanet-Handschuhe.“ – „Ja, gleicher Farbton. Hatte ich extra besorgt.“
+- 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=14056 · Dortmund, längst wieder drinnen: „So, warum hast du immer noch die Handschuhe an?“ – „Ich habe sie zwischendurch wieder angezogen, weil ich ja dachte, wir stehen jetzt auf und gehen.“
+- 2017-02-03 · https://youtu.be/AMnB8bdbpdM?t=6347 · Hamburg, auch Handschuhe zum Tippen lehnt er trotz Kälte ab: „Ich muss halt immer hin- und herwechseln wegen Mikro und so weiter.“
+- 2017-03-21 (Upload) · https://youtu.be/iPUmC-Zl2oE?t=126 · der Satz „ich möchte diese blauen Handschuhe käuflich erwerben“ landet im Trailer der Live-Tour
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=2577 · Malente, noch kälter als damals („Das ist viel, viel schlimmer als Coburg“), jemand leiht ihm einen Handschuh: „Eigentlich könnte ich meine beiden Hände reinstecken“ … „Ich kann den zweiten Handschuh nicht annehmen.“
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=2917 · Malente, im Laden: „Hier sind Handschuhe, Eiskratzer-Handschuhe. Ist doch egal, Handschuh ist Handschuh, ob jetzt ein Eiskratzer dran ist oder nicht“
+- 2018-03-29 · https://youtu.be/s-PawEX72hw?t=1146 · Hamburg, der Chat: „Warum trägt Holger Handschuhe und Adam nicht?“ – „ich hab ja hier Sachen zu halten“ … „Ich bin der Lebemann.“ – „Und du bist der Adam.“
+- 2018-03-29 · https://youtu.be/s-PawEX72hw?t=6777 · Hamburg, ein Fundstück: „Nee, der Handschuh ist nicht von mir. No, it's not mine. But I can take it.“
+
 ### Rucksack als Marianengraben
 Adams Rucksack (früher die Federtasche) ist ein unerforschter „Marianengraben“, in dem man noch nach Monaten Süßigkeiten findet. Dazu passt das wiederkehrende Rucksack-Ausräumen.
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=11261 · Landshut, beim Ausräumen des Rucksacks: „ach das ist der Briefkastenschlüssel“ … „ja habe ich voll lange gesucht“
@@ -1073,6 +1150,67 @@ Adams Rucksack (früher die Federtasche) ist ein unerforschter „Marianengraben
 - 2025-01-09 · https://youtu.be/yuyxIz-n-ik?t=408 · Federtasche „wie der Marianengraben“
 - 2025-02-02 · https://youtu.be/HCFXGOTeka4?t=1652 · „In meinem Rucksack sind ja auch noch 10.000 verschiedene Sachen.“
 - 2025-03-01 · https://youtu.be/5WrMvEulhHk?t=891 · Rucksack „eine Art Marianengraben“
+
+### „Ich bin Kuh“: Perücken, Kostüme und Karneval
+Wer verkleidet ist, wird angesprochen, und oft rät Adam daneben. Er selbst verkleidet sich selten: In Ludwigsburg (8.2.2018) wird er im Robbenkostüm zu „Amanda“, in Köln (24.2.2022) geht er zu Weiberfastnacht als „Twitch-Streamer“, in Finnland (8.12.2025) als Weihnachtself. Figuren aus Filmen, Spielen und Serien stehen im Abschnitt „Cosplayer auf Messen“ auf der Seite „Personen“.
+- 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=7535 · Hannover, Elten packt Partyperücken aus: „ich finde das immer super, wenn man gleich durch eine Perücke auch signalisiert, wie man so drauf ist“
+- 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=7871 · Hannover, auf der Verpackung stört etwas: „da steht einfach eine Perücke, Leerzeichen, Locken“
+- 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=8003 · Hannover, mit Perücken auf der Straße: „ja, wir sind aus Hannover. Wen findest du schöner?“ … „hat er nicht mehr gehört“
+- 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=8214 · Hannover, eine Idee mit Folgen: „zu dieser Perücke muss ich noch eine andere Stimme“ … „das kann eine eigene Rolle werden“
+- 2018-02-08 · https://youtu.be/9LlhMHVoA3c?t=790 · Ludwigsburg, Adam wird geschminkt und bekommt ein Kegelrobben-Kostüm: „auch für den internationalen Flauschigkeitstag ein geeignetes Kostüm“ … „Wir huldigen quasi in Gemeinschaft weltweit der Flauschigkeit.“
+- 2018-02-08 · https://youtu.be/9LlhMHVoA3c?t=817 · Ludwigsburg: „Ich habe das Gefühl, du willst mir eine Robbe aufbinden.“
+- 2018-02-08 · https://youtu.be/9LlhMHVoA3c?t=857 · Ludwigsburg, eine Frage zur Ausstattung: „ist das hier so eine Notleuchte, die man aktiviert, wenn man im Wasser treibt?“ – „Nee, das ist nur so ein Stein.“
+- 2018-02-08 · https://youtu.be/9LlhMHVoA3c?t=890 · Ludwigsburg, Heiko tauft im Chat die Robbe: „Adam hat eine neue Figur, Amanda.“ – „Ich bin Amanda.“
+- 2018-02-08 · https://youtu.be/9LlhMHVoA3c?t=1067 · Ludwigsburg, der Off-Sprecher: „Aufgrund Adams Verkleidung winkt im Flint ein Freigetränk.“ Adam stellt sich vor: „Ich bin Amanda. Das ist mein Damenbart.“
+- 2018-08-30 · https://youtu.be/yHwhxv_Gzxk?t=250 · Palma, im Chat wird diskutiert, „ob es sich um ein Koala- oder Panda-Kostüm handelt“, Adam sucht Körperkontakt: „Ich kriege ihn gar nicht aufs Bild. Guck mal, ich kriege nur Fell.“ … „Gute Transaktion, fünf Sterne.“
+- 2020-01-30 · https://youtu.be/OMe3tAuuczs?t=592 · Amman, ein blau geschminkter Mann auf dem Rad: „Was zum Henker stellt er eigentlich da? Das kommt mir vor wie ein Traum.“ … „Und warum stellt die Kamera nicht scharf? Daran erkenne ich, dass es ein Traum ist.“
+- 2020-02-20 · https://skylinetv.live/wiki/index.php?title=20.02.2020_Konstanz · Konstanz, eine Zuschauerin im Drachenkostüm wird spontan zum Guide. Vor einem Mann im Joker-Kostüm, der über Chemtrails redet, laufen beide um die nächste Ecke davon
+- 2022-02-24 · https://skylinetv.live/wiki/index.php?title=24.02.2022_Weiberfastnacht_in_K%C3%B6ln · Köln, Adam verkleidet sich als „Twitch-Streamer“ und bringt Dutzende Krawatten zum Abschneiden mit, ein Zähler läuft im Bild mit. Das häufigste Kostüm des Tages sind Warnwesten mit „Polizei“, „Swat“, „FBI“ oder „SEK“
+- 2022-09-04 · https://youtu.be/a1zYg5zfzQ8?t=1534 · Fränkisch-Crumbach: „nun laufen Sie immer so rum? Das freut mich sehr. Der Neptun, na klar, meine Allgemeinbildung hätte mir das schon sagen können“
+- 2023-02-19 · https://youtu.be/pCal9GzbbYg?t=481 · Köln, Karneval: „Pippi Langstrumpf, ich seh dich immer nur einzeln, aber wo sind Annika und der andere?“
+- 2023-02-19 · https://youtu.be/pCal9GzbbYg?t=641 · Köln, vor einem Ballonkostüm: „Was hältst du von der Tradition, die wir einführen könnten, dass Leute mit einer Nadel den Ballon zerstechen, so wie die Krawatten bei uns Männern abgeschnitten werden?“
+- 2023-02-19 · https://youtu.be/pCal9GzbbYg?t=915 · Köln: „Seid ihr Pommes?“ – „Das ist die Sonne. Wir sind Eisbären.“ – „Das sind sehr neuartige Sonnen.“
+- 2023-02-19 · https://youtu.be/pCal9GzbbYg?t=1027 · Köln: „Bist du flüchtig?“ – „Ich bin nicht flüchtig.“ – „Weil du siehst so aus, als wenn du gerade aus dem Knast ausgebrochen wirst.“
+- 2023-02-19 · https://youtu.be/pCal9GzbbYg?t=1258 · Köln, ein Kostüm aus Liedtexten: „Wie viele Leute gehen vor dir in die Hocke, um dann einen zu singen?“
+- 2023-02-19 · https://youtu.be/pCal9GzbbYg?t=1441 · Köln: „Habt ihr als Katzen schon was aufgerissen heute? So Mäuse oder so?“ … „Seid ihr friedliche Katzen?“ – „Nö, später nicht.“
+- 2023-02-19 · https://youtu.be/pCal9GzbbYg?t=1509 · Köln, eine Geschäftsidee, die keine halbe Minute hält: „Ich könnte draußen Garderobe“ … „Ach so, stimmt, der Job heißt einfach Garderobe.“
+- 2023-02-19 · https://youtu.be/pCal9GzbbYg?t=1514 · Köln: „Ich dachte, ihr seid so eine Zauberschule“ … „Superhelden.“ – „Welche Fähigkeiten habt ihr?“ – „Wir können machen, dass die Luft steht.“ – „Klassiker.“
+- 2023-02-19 · https://youtu.be/pCal9GzbbYg?t=1559 · Köln, zwei Einhörner sollen sich begrüßen: „Wir sind beides Einhörner, ne? Sollen wir die Einhörner sich begrüßen lassen?“ … „Kann jemand sagen, ob wir uns getroffen haben? Ich sehe nichts.“
+- 2023-07-21/23 · https://youtu.be/l64exJ41IIU?t=1102 · Weeze, ein Weihnachtsmann im Juli: „Wie viele Kinder zweifeln heute noch an den Weihnachtsmann?“ – „Einige, einige, einige. Die sind zu kritisch.“ … „Aktuell habe ich Urlaub. Deswegen bin ich zensiert unterwegs.“
+- 2024-02-12 · https://youtu.be/SCftwqZKT1U?t=793 · Fulda, Rosenmontag, zu einem Vermesser: „Ist es vermessen zu fragen, wenn du als Vermesser, gemessen an deinem Messer“ …
+- 2024-02-12 · https://youtu.be/SCftwqZKT1U?t=1180 · Fulda: „Ihr seid eine Krankschreibung?“ – „Ja.“ – „Bis wann wird krankgeschrieben?“ – „Mittwoch.“ … „Sehr gute Krankschreibung seid ihr.“
+- 2025-03-01 · https://youtu.be/5WrMvEulhHk?t=1074 · Hanau: „ich suche heute das schönste Kostüm. Als Waschbär bist du schon guter Anwärter darauf, ne?“ – „Ich bin Kuh.“
+- 2025-03-02 · https://youtu.be/vi9jLkqra8A?t=646 · Bad Godesberg, der Preis für das beste Kostüm geht an einen „Snackautomatenträger“, dessen Tüten leer sind: „Du hast es extra so gemacht, dass du dann wenigstens die Waren nicht tragen musst.“
+- 2025-03-02 · https://youtu.be/vi9jLkqra8A?t=737 · Bad Godesberg, vor einer Gruppe Verkehrskegel: „Ich liebe Pylonen und ich würde so gerne auch zu Hause ab und zu mal welche vor dem Haus aufstellen.“ … „Wie teuer seid ihr Pylonen wirklich?“
+- 2025-03-02 · https://youtu.be/vi9jLkqra8A?t=759 · Bad Godesberg, ein Paket mit Sendungsnummer und Strichcode: „Wann wird es endlich zugestellt?“ – „Ich hoffe, so bald wie möglich.“
+- 2025-03-02 · https://youtu.be/vi9jLkqra8A?t=1246 · Bad Godesberg, ein Polizist, der angeblich nur Englisch kann: „Welche Polizei bist du?“ – „Ich bin von der FBI.“ … „Hey, was geht, Jungs?“
+- 2025-08-02 · https://youtu.be/iEuybtca6M8?t=1666 · Wacken: „wie viel habt ihr jetzt dafür bezahlt, für diesen ultimativen Look?“ – „15 Euro.“ … „Alle zusammen.“
+- 2025-12-08 · https://youtu.be/fdNcPGvbTWA?t=24 · Kuopio, Adi und Adam als Elfen: „Wir sind heute die Weihnachtselfen und bringen euch durch den Tag.“ … „Ich habe mich tatsächlich für die extra-long Ohren entschieden.“
+- 2026-04-19 · https://youtu.be/V0KkmYixWr0?t=1899 · Köln, Interview mit einem Gorilla: „Du hast ein sehr konstantes Gesicht, das kenne ich von mir.“
+- 2026-07-18 · https://youtu.be/CP-taJM775s?t=189 · Wurster Nordseeküste, Dino-Reiter erzählen von der Ausbildung ihrer Tiere: „das sollen mal Therapiedinos werden“ … „Gerade Friedolin hier, der macht noch ein bisschen Sorge“
+- 2026-07-18 · https://youtu.be/CP-taJM775s?t=229 · Wurster Nordseeküste, nachgehakt: „Jetzt gab es natürlich schon kritische Diskussionen zum Thema Dinoschutz während der Nacht.“ … „Die können kaum schlafen. Wie regelt ihr das?“ – „Das kommt halt immer auf das einzelne Individuum an.“
+
+### „Das tausendste Maskottchen-Interview“
+Maskottchen dürfen meistens nicht sprechen, und Adam interviewt sie trotzdem. Er bietet ihnen Geld fürs Reden, lobt ihre Zurückhaltung und schlüpft auf der Funkausstellung selbst in ein Kostüm. Elsa, der Hering vom Kasseler Zisselfest, hat auf der Seite „Personen“ einen eigenen Abschnitt.
+- 2014-12-11 (Upload) · https://youtu.be/YNwSxj95R34?t=2138 · New York, ein Super-Mario-Maskottchen soll nach einem Trinkgeld größer werden, und weil die Verständigung schwierig ist, versucht er es mit Pilzen: „Mushrooms? Ja, Pilze.“
+- 2019-02-07 · https://youtu.be/BaHctx_JYZc?t=78 · Las Vegas, ein Foto soll 20 Dollar kosten: „ihr seid doch auch nur irgendwelche Kostümträger“
+- 2023-08-20 · https://youtu.be/_XBW3Q8vrkQ?t=865 · Hannover, ein Plüschmaskottchen mit Greifhänden: „Ob mein Bizeps da reinpasst, meint ihr?“ … „Du bist das coolste Maskottchen, was ich bisher sah in den letzten Tagen.“ … „Hat einfach nichts gesagt.“
+- 2023-08-25/27 · https://youtu.be/-3HImjquuss?t=577 · Köln, Gamescom, er will Sonic mit der Konkurrenz verkuppeln: „Super Mario hat mir geschrieben, er liebt dich. Gibt es keine Möglichkeit?“
+- 2024-02-28 · https://youtu.be/kXc8jkQ2MP0?t=70 · New York, am Times Square: „wir haben hier eine sehr große Inflationsrate der Elmos. Finde ich auch schön, wie Elmo endlich mal mit einem Privatrucksack unterwegs ist.“
+- 2024-06-14 · https://youtu.be/3H5WEmxqjsU?t=99 · München: „Das ist das tausendste Maskottchen-Interview, bei dem ich versuche, ein Maskottchen anzureden“ … „du bist auch eher ein Freund der stilleren Worte“ … „Du sagst auf alles ja, selbst wenn ich irgendwelche Vertragsverhandlungen vorschlage?“
+- 2024-08-22/25 · https://youtu.be/SVFe344yKxM?t=1068 · Köln, Gamescom, er erhöht das Angebot: „10 Euro, wenn ihr anfangt zu reden. Ich geb euch 20 Euro, wenn ihr anfangt zu reden. Ich spende 30 Euro“ … „Nein, du frisst die Cap. Die ist streng limitiert.“
+- 2024-08-22/25 · https://youtu.be/SVFe344yKxM?t=1094 · Köln, Gamescom, erst muss man dort eine Fahrkarte ausfüllen: „Die Art und Weise, euren Stand zu begehen, ist so komplex, dass es vielleicht gar nicht ausreicht, wenn man einfach nur Maskottchen stellt, die nicht reden.“
+- 2024-09-08 · https://youtu.be/gK0q0L6rGmc?t=1520 · Berlin, Funkausstellung, er steckt selbst im Kostüm: „so sind wir geschützt von allen Einflüssen aus der Welt. Ich wollte schon immer ein Maskottchen sein.“
+- 2024-09-08 · https://youtu.be/gK0q0L6rGmc?t=1567 · Berlin, Funkausstellung, der Ausflug zur Konkurrenz endet auf dem Rücken: „Meine Beine sind verdreht. Ich fühl mich wie eine Schildkröte.“
+- 2025-01-09 · https://youtu.be/yuyxIz-n-ik?t=634 · Düsseldorf, neben riesigen Stiften: „Als professionelles Maskottchen kannst du nicht reden, aber dafür sehr gute Werbung machen. Sehr, sehr gut.“
+- 2025-01-31/02-01 · https://youtu.be/G0QXAtFdkSM?t=812 · Nürnberg, ein Klemmbaustein darf antworten: „Wie sehr konnten Sie heute schon connecten? Konnten Sie schon andocken an einen anderen Stein?“ – „Nein, heute nicht. Vielleicht am Morgen wieder.“ … „Oh, sorry. Ich habe Sie angesabbert.“
+- 2025-02-02 · https://youtu.be/HCFXGOTeka4?t=946 · Köln, Süßwarenmesse, zu einer Tafel Schokolade: „Herr Lade, du bist Head of Gönnung und maximaler Geschmack. Das ist eine sehr wichtige Position.“ … „Ist das denn der sogenannte Ladebalken?“
+- 2025-02-02 · https://youtu.be/HCFXGOTeka4?t=1082 · Köln, Süßwarenmesse: „Darf ich lasziv posen?“ Am Foto gefällt ihm vor allem der wartende Herr daneben, „in seiner wundervollen, geduldigen Art und Weise, bis ich dann endlich damit fertig bin“
+- 2025-02-02 · https://youtu.be/eeNhLNjw0gU?t=1395 · Köln, Süßwarenmesse, der Koala krault zurück: „Endlich streichelt man auch mal das Maskottchen das Gegenüber und nicht andersrum, oder?“
+- 2025-02-22 · https://skylinetv.live/wiki/index.php?title=22.02.2025_Monheim_Burg_f%C3%BCr_uns · Monheim, vorgestellt wird auch „Ein Mini-Adam“, „der als Maskottchen dienen sollte“
+- 2025-05-24 · https://youtu.be/scseaZ5VoeQ?t=1268 · Jerewan, vor einer regungslosen Figur: „Aber der ist jetzt nicht echt“ … „Ne, ich glaube nicht.“ … „Aber schön, was ich heute alles Maskottchen nennen kann.“
+- 2025-10-11/12 · https://youtu.be/0SByy30PVz0?t=1259 · Hamburg, vor dem Maskottchen einer Rechen-App für Kinder: „Das ist natürlich krass, wenn Tinky Winky einfach auch in die Jahre gekommen ist“ … „Ja, aber das ist Mambi.“
+- 2026-01-17/18 · https://youtu.be/im9BUIO-bAs?t=238 · Berlin, Grüne Woche: „Ein Maskottchen, das ein bisschen zufällig zusammengepuzzelt wurde oder steckt mehr dahinter?“ – „Der Greifvogel natürlich von Vorpommern.“ – „Da muss ich mich als unkultivierter, ungebildeter Mensch einmal erneut entschuldigen.“
 
 ### Fasching ist nicht Karneval
 Hanau 2025: „Fünf goldene Regeln“, deren wichtigste lautet, nicht „Karneval“ zu sagen. Adam verspricht sich trotzdem sofort. Am Folgetag fragt er sich, „ob ich jetzt endlich weiß, was Karneval bedeutet“.
@@ -1419,6 +1557,29 @@ In Buxtehude erfindet Adam am 15. Juni 2017 mit Guide Vivi Joy eine Sportart: Ma
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=9210 · Malente: Den ersten Satz gewinnt Adam mit 21 zu 13
 - 2018-03-29 · https://youtu.be/s-PawEX72hw?t=18328 · Hamburg: Der Chat fordert eine Runde, aber der „Fletball-geeichte Ball“ ist nicht dabei
 
+### „Ein zweiter kann nie schaden“: Führerschein und Fahrschule
+Eine Fahrschule in Berlin, die mit 99 Euro wirbt, beschäftigt die Live-Tour noch fünf Tage später. Auf Malta (7.6.2018) fährt Adam einen Leihwagen im Linksverkehr und bekommt aus dem Chat dauernd gute Ratschläge, und in Gera (30.6.2022) fällt er durch eine nachgestellte Führerscheinprüfung. Von der echten erzählt er selbst: Beim ersten Versuch hat er ein Stoppschild übersehen.
+- 2015-03-03 (Upload) · https://youtu.be/ic6U-qDXBqg?t=142 · Straßentest mit einem grünen Punkt, den es gar nicht gibt, ein Passant wehrt sich: „Ich habe schon Führerscheintest gemacht, ich hatte null Fehler“ … „ich habe noch nicht gemacht, aber ich fange bald an“
+- 2017-01-21 · https://youtu.be/sczCF5oOubM?t=6086 · Berlin: „Fahrschule Moabit, 99 Euro. Das klingt seriös. 99 Euro für was denn jetzt?“
+- 2017-01-21 · https://youtu.be/sczCF5oOubM?t=6157 · Berlin, auf dem Schild ist etwas überklebt: „14 mal Theorieunterricht, und das haben sie überklebt. Ich klebe es wieder drüber, gar kein Problem. Dann ist es doch keine Sachbeschädigung, oder?“
+- 2017-01-21 · https://youtu.be/sczCF5oOubM?t=6622 · Berlin, ein Auto fährt mit quietschenden Reifen vorbei: „hätte am besten den Führerschein für 99 Euro gemacht“
+- 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=509 · Dortmund, im Chat meldet sich ein Anwohner: „Bei mir lag vorhin ein Flyer von dieser 99-Euro-Fahrschule auf der Treppe.“ – „Sehr seriöse Fahrschule, wo ich gerne nochmal einen Führerschein machen würde. Ich habe zwar schon einen, aber ein zweiter kann nie schaden, vor allen Dingen nicht für 99 Euro.“
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=21356 · Augsburg, Malte: „Ich habe gar keinen Führerschein.“ … „Das darf meine Oma nicht wissen, weil die hat mir damals 150 Euro geschenkt für den Führerschein.“ Gleich danach gibt er zu, dass das ein Witz war
+- 2018-04-26 · https://youtu.be/aNI0JC6-m9M?t=9979 · Greifswald, Durchsagen aus der Box: „bitte fahren Sie zurück zur Fahrschule, Sie sind durchgefallen“ … „Achtung, Scheibenwischwasser nachfüllen“
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=10477 · Koblenz, vor dem Schaufenster einer Fahrschule spricht er den Werbespot dazu: „da oben haben wir einen Monitor, damit dein Führerschein noch 100er mehr kostet“
+- 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=10661 · Koblenz, die Idee für die Tonspur, eine übertriebene amerikanische Stimme: „Ich war mit neun Jahren bei der Easy Fahrschule. Und ich wusste, hier werde ich meinen Führerschein machen.“
+- 2018-06-07 · https://youtu.be/XuR-yL3Ily0?t=2923 · Malta, der Leihwagen: „die Spiegel müssen noch ausgeklappt werden“ – „Das ist ein guter Hinweis, weil das hätte ich jetzt tatsächlich auch nicht gemacht.“ … „Felix sagt, das Lenkrad ist auf der falschen Seite.“ – „Ja, jetzt fangen nämlich die Probleme an.“
+- 2018-06-07 · https://youtu.be/XuR-yL3Ily0?t=13050 · Malta, wie gelernt: „zuerst Rückspiegel, Seitenspiegel, Schulterblick“ … „das habe ich jetzt, glaube ich, gut gemacht, weil ich bin dann die Liste komplett durchgegangen“
+- 2018-06-07 · https://youtu.be/XuR-yL3Ily0?t=13631 · Malta, Hilfe aus dem Chat: „bei Linksverkehr musst du rechts fahren, wenn das Navi links sagt. Das ist alles umgekehrt.“
+- 2018-06-07 · https://youtu.be/XuR-yL3Ily0?t=13956 · Malta, ein Verdacht im Chat: „Adam hat doch einen Führerschein aus Thailand.“
+- 2022-06-30 · https://skylinetv.live/wiki/index.php?title=30.06.2022_F%C3%BChrerscheinpr%C3%BCfung · Gera, mit zwei Leuten einer Fahrschule wird „unter realistischen Bedingungen einer Führerscheinprüfung“ gefahren, Adam macht mehrere Fehler und fällt durch
+- 2022-06-30 · https://clips.twitch.tv/FineMistyTofuStrawBeary-6DSLQHet8ue_rbCj · Gera, das Ergebnis: „Der Führerschein ist leider hiermit weg.“ … „Was sagt denn die Bundesrepublik dazu?“ – „Die gibt uns grundsätzlich recht. Die Prüfung war angemeldet.“
+- 2022-06-30 · https://clips.twitch.tv/UglyShinyHamsterAMPTropPunch-6vakevAgRQpB7f77 · Gera, der Rat vor dem Autokauf: „Dann fährst du mit dem Wohnmobil eine Fahrstunde und dann entscheiden wir, ob du das Auto überhaupt kaufst.“
+- 2023-08-25/27 · https://youtu.be/0ddoDm6SZcE?t=761 · Köln, Gamescom, über die echte Prüfung: „Ich bin bei der Praktischen durchgefallen.“ … „ich habe ein Stoppschild übersehen“ … „ich habe es ja irgendwann zufällig geschafft im zweiten Anlauf“
+- 2023-08-25/27 · https://youtu.be/0ddoDm6SZcE?t=876 · Köln, Gamescom, ein Angebot: „dafür bekommst du gratis einen Führerschein. Also das ist so ein tschechischer, der ist halt so halbgültig, aber der sieht gut aus.“
+- 2025-07-06/08 · https://youtu.be/lbItN-BYlKE?t=464 · Basel, ein geschenkter Duftbaum fürs Auto kommt mit Bedingungen: „wenn du jetzt den Führerschein dieses Jahr fertig machst“ – „Schlimmer wie meine Eltern. Die geben mir Hausverbot, wenn ich meinen Führerschein nicht habe.“
+- 2026-08-28/30 · https://youtu.be/XL5q5dJOJY8?t=1292 · Köln, Gamescom, im Bus-Simulator: „Oh, oh, das ist noch gelb. Das geht noch. Das ist auch alles im grünen Bereich.“
+
 ### „Taxi, Taxi!“
 Fast jede Taxifahrt wird zur eigenen Nummer: Die Fahrer wollen nicht ins Bild oder bekommen Durchsagen aus der Box, und am Ende braucht Adam eine Quittung für das Finanzamt Frankfurt. Wer ihn im eigenen Auto mitnimmt, heißt trotzdem Taxifahrer. Später dreht er den Spieß um und sucht mit dem Tesla selbst nach Fahrgästen.
 - 2014-12-11 (Upload) · https://youtu.be/YNwSxj95R34?t=1112 · Folge 1, über New York: „es sind viele Taxen da, aber man kriegt irgendwie nie ein freies Taxi“ … „Das ist wie auf einer schlechten Party. Es sind viele da, aber alle sind vergeben.“
@@ -1566,6 +1727,41 @@ Schon in Coburg will Adam im Januar 2017 eine Liste mit Friseurnamen führen, un
 - 2025-10-03/04 · https://youtu.be/jrDdSK-KP8A?t=1509 · Bern, vor dem Star-Friseur: „Jetzt wäre die Challenge, kriegen wir was noch langweiligeres hin?“
 - 2026-08-28/30 · https://youtu.be/bRmQVkJgmsk?t=1073 · Köln 2026: Die Friseure am Messestand machen Pause. „Die kommen in so 20 Stunden wieder.“
 
+### „Ich brauche ganz dringend eine Ente“: Enten, Tauben und Möwen
+In Erfurt soll Adam die Enten im Park interviewen, in Bamberg ruft er wegen einer Badeente eine Notfallnummer an, und danach wird „Ente, Ente, Ente“ sogar als nächstes Reiseziel vorgeschlagen. In Wiesbaden setzt er beim Entenrennen auf zehn Enten gleichzeitig. Mit Möwen und Tauben versucht er es ebenfalls. Der Spruch „Tauben sind Drohnen!“ steht im Abschnitt über Drohnen auf der Seite „Mechaniken“.
+- 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=3823 · Erfurt, der Chat will ein todernstes Interview mit den Enten, gespielt wird ums Mikrofon: „5 Euro, wenn du nicht in das Mikrofon sprichst. Ja, verloren.“ … „Ich dachte, die Tiere kapieren das wenigstens.“
+- 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=3881 · Erfurt, ein Besucher über die Enten: „sie sitzen doch da wie Plastiken.“ – „Ist das ein Vorwurf? Ich sag dem Bescheid, dass sie sich bewegen sollen.“
+- 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=5608 · Erfurt, das quietschende Schweinchen soll Enten anlocken, es kommen Menschen: „Ich wollte eigentlich die Enten anlocken, nicht euch.“
+- 2017-08-31 · https://youtu.be/Ug-_17YMpTw?t=305 · Bamberg, der Laden hat zu, an der Tür steht eine Nummer für Notfälle: „Ich würde hier so eine Bamberg-Kitsch-Ente kaufen und dann würde ich damit baden.“ … „Der Chat sagt auch, das ist ein Notfall. Ohne Ente geht's nicht weiter.“
+- 2017-08-31 · https://youtu.be/Ug-_17YMpTw?t=313 · Bamberg, der Anruf: „Ich brauche ganz dringend eine Ente.“ – „Eine Ente? Aber die kann ich Ihnen leider nicht geben, weil der Laden ist seit 19 Uhr geschlossen.“ … „Ach, dann bin ich eine halbe Stunde zu spät.“
+- 2017-08-31 · https://youtu.be/Ug-_17YMpTw?t=330 · Bamberg, die Verhandlung: „Okay, ich gebe Ihnen 20 Euro für eine Ente.“ … „Das geht nicht? 30?“ – „Nein, das geht nicht.“
+- 2017-09-07 · https://youtu.be/AFPJAWJTuzs?t=839 · Wilhelmshaven, der Chat rät, Käse für die Möwen mitzunehmen: „Ich bin sowieso ein großer Freund davon“ … „Möwen zu füttern, weil das ja garantiert keiner macht und dadurch ökologisch ein ganz anderes Problem entsteht“
+- 2017-10-26 · https://youtu.be/jn-wmgW15JA?t=11312 · Berchtesgaden, zwei Euro für zwölfmal „Ente“, und nach den Regeln gilt das als neuer Ort: „wenn ihr mich nach Ente, Ente, Ente“ … „schicken wollt“, müsste nur noch jemand nachlegen
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=771 · Augsburg, eine Woche später spendet jemand unter dem Namen „Malte war es nicht“ und nennt diesmal einen echten Ort: „für Ente, in Klammern Wipperfürth“
+- 2017-11-16 · https://youtu.be/dEbgyKT-xbo?t=13982 · Danzig, der Chat stimmt über die Füllung der Pirogi ab: „nur wegen so einem Insider, also ich meine, nur weil da fünfmal Ente steht“ … „das ist eine sichere Bank für Ente, oder?“
+- 2017-11-16 · https://youtu.be/dEbgyKT-xbo?t=14111 · Danzig: „Ist das die berühmte polnische Flugente?“ – „Oh, Chat, ihr seid ein Quatschkopf. Das gibt's auch gar nicht.“
+- 2017-11-16 · https://youtu.be/dEbgyKT-xbo?t=15163 · Danzig, ein Zuschauer nach dem Essen: „Pirogi mit Ente ist garantiert nicht Nationalspeise.“
+- 2018-02-15 · https://youtu.be/Lj-wsEu6bNQ?t=584 · Bielefeld, der Off-Sprecher zum Dohlenproblem: „Seitdem zwei Dohlen in den 60er Jahren aus der Bielefelder Universität ausgebüxt sind, verbreiten sich diese immer mehr.“ … „deswegen verdrängen sie die Tauben“
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=557 · Malente, ein Schild gegen das Füttern von Wasservögeln hat selbst einen Fehler: „Leider mussten wir mussten“
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=635 · Malente, Heiko im Chat: „die Stockente ist ein Nachbarort von Malente“ – „Wir wissen nicht, ob diese Information validiert ist“
+- 2018-05-17 · https://youtu.be/20GHZq0RCY8?t=374 · Lübeck, auf dem Kirchturm brütet eine Taube, der Chat möchte, dass er sie küsst: „Ich glaube, dass die Taube tatsächlich unter einem gewissen Naturschutz steht.“
+- 2018-11-29 · https://youtu.be/QFg1HIviH9Q?t=781 · Gifhorn, das Entenrennen auf der Aller: Für fünf Euro gibt es eine Ente mit Nummer, dann kommen Tausende gleichzeitig in den Fluss, und die erste im Ziel gewinnt
+- 2019-04-04 · https://youtu.be/Y5QNyLM1Gxg?t=231 · Regensburg, der Guide ist die Taubenlady: „ich bin im Taubenschutz tätig“
+- 2022-11-24 · https://youtu.be/b2Pq4dgkSMg?t=808 · Rom, bei BrunnenTV läuft er durch eine Reisegruppe: „Oh, hab ich versehentlich die Gruppe mitgenommen? Entschuldigung, hat sich so ein bisschen angefühlt wie Tauben.“
+- 2023-02-12 · https://youtu.be/11-kviu62hQ?t=646 · Leipzig, ein Hinweis an den Chat: „Bitte kein Geld schicken für irgendwelche Enten.“
+- 2023-04-29 · https://youtu.be/XRwjv__9TuI?t=2646 · Norwegen, das Interview mit einer Möwe läuft schlecht: „Und du bist auch aus Norwegen, ne?“ … „Leute, ich hab mich bei der Möwe ein bisschen falsch benommen.“
+- 2024-01-27 · https://youtu.be/0yXq7OvClrE?t=2588 · Disney World, eine Band spielt: „Oha, selbst die Ente wippt mit dem Kopf im Takt mit. Jetzt nicht mehr, Vorführeffekt.“
+- 2024-01-28 · https://youtu.be/dguJfcO6Ix0?t=252 · Orlando, der Greifautomat gibt erst einen Reifen her („jetzt ist der Automat heiß“), dann eine schwarze Ente: „Irgendwas geht hier nicht mit rechten Dingen zu.“
+- 2024-02-12 · https://youtu.be/SCftwqZKT1U?t=737 · Fulda, Rosenmontag, eine kleine Ente für unterwegs: „Wie komme ich zu dem Vergnügen?“ – „Vielleicht gehst du heute Abend baden und denkst an mich.“
+- 2024-03-24 · https://youtu.be/m6b4QakM_kM?t=306 · Leipzig, eine Cosplay-Köchin hat eine Ente im Arm: „Ja nun, die Annahme beruht darauf, dass du die Ente hochgehalten hast und gesagt hast, ich esse gerne Enten.“
+- 2024-06-28 · https://youtu.be/j9L6xqmoIOM?t=895 · Düsseldorf: „Magst du ein Entchen?“ – „Ja.“ – „Quack, quack.“
+- 2025-07-13 · https://youtu.be/3B4N3bsBl7s?t=10 · Wiesbaden, Entenrennen: „Wie viele Enten darf man gleichzeitig kaufen?“ – „So viel Sie möchten.“ – „Kann ich 25 kaufen?“ Bei fünf Euro je Ente werden es zehn: „Ich dachte zwei, da habe ich mich verlesen im Internet.“
+- 2025-07-13 · https://youtu.be/3B4N3bsBl7s?t=43 · Wiesbaden: „Ist die Manipulation der Enten ausgeschlossen?“ – „Jede Ente hat eine eigene Nummer, das wird überprüft.“ – „Ich meine, eine eigene Ente kann man nicht einreichen, oder? So eine kleine Ente mit Motorboot oder so.“
+- 2025-07-13 · https://youtu.be/3B4N3bsBl7s?t=401 · Wiesbaden, das Rennen: „so wie das Entenrennen gerade abläuft, gibt es auch eine DIN-Norm dafür“
+- 2025-07-13 · https://youtu.be/3B4N3bsBl7s?t=440 · Wiesbaden, ein Taucher mischt sich ein: „Also so eine Form der Schiebung habe ich auch selten gesehen.“ … „Weiß der Verein selbst, dass da ein Taucher in der Nähe ist?“
+- 2025-07-13 · https://youtu.be/3B4N3bsBl7s?t=481 · Wiesbaden, gezogen wird die 7707, er hat die 7077: „Bingo!“ … „Doch nicht.“ … „mein Gewinn ist, dass ich für einen guten Zweck etwas ausgegeben habe“
+- 2025-07-13 · https://youtu.be/3B4N3bsBl7s?t=616 · Wiesbaden, so hätte er es sich gewünscht: „die Hälfte der Enten geht irgendwo in einen anderen Fluss und findet man dann irgendwie nächste Woche in einem ganz anderen Gewässer wieder“
+
 ### Adam und die Roboter
 Auf Messen interviewt Adam Roboter wie Passanten und stellt immer dieselbe Frage: Steuert dich jemand fern? Im Mai 2023 geht er in Hamburg so dem Roboter auf den Grund, mit dem tags zuvor noch Knossi gesprochen hatte, denn durch ihn spricht offenbar ein Mensch. Er schließt Frieden mit ihnen, führt einen Roboterhund aus und gibt zu, dass er ihnen am liebsten beim Umfallen zusieht.
 - 2023-05-10 · https://youtu.be/M-_37PrxBAQ?t=137 · Hamburg: Wie kann der Roboter beweisen, dass ihn kein Mensch steuert? „Das kann ich dir nicht beweisen. Ich bin durchaus auch fernsteuerbar.“
@@ -1657,7 +1853,7 @@ Im Livestream sind Kennzeichen ein Problem, weil sie den Ort und die Leute verra
 
 ### Wiederkehrende Kleinigkeiten (2017–2025, je 2–3 Belege)
 - Rezeption / Hoteltester · 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=1761 · 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=4114 · 2017-08-31 · https://youtu.be/CwcATwClfWg?t=7155
-- Ente (Lüneburg) · 2017-08-31 · https://youtu.be/CwcATwClfWg?t=5296 · 2017-08-31 · https://youtu.be/Ug-_17YMpTw?t=294
+- Ente (Bamberg, mehr im Abschnitt über Enten, Tauben und Möwen) · 2017-08-31 · https://youtu.be/CwcATwClfWg?t=5296 · 2017-08-31 · https://youtu.be/Ug-_17YMpTw?t=294
 - Kiba-Bestellung · 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=1940 · 2017-07-13 · https://youtu.be/zpNCJGnCemE?t=171
 - „Ich ruf meine Mama“ · 2017-07-20 · https://youtu.be/7hCendUFLXc?t=1027 · 2017-07-20 · https://youtu.be/th6np8QXaNY?t=10407
 - wetter.com · 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=73 · 2017-07-20 · https://youtu.be/th6np8QXaNY?t=4056
