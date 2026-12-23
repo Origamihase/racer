@@ -537,12 +537,16 @@ function fakeGame(secs, { gate = true } = {}) {
   ok(lines.every((m) => m.gag && calls.some((t) => m.t - t >= SCHADE.delay[0] - 7.6 && m.t - t <= SCHADE.delay[1] + 7.6)), 'Schade Schokolade ohne Anlass');
   ok(gaps.every((d) => d >= SCHADE.gap - 7.6), `Schade Schokolade zu oft: ${Math.min(...gaps).toFixed(1)} s`);
   ok(lines.length > 60 && lines.length < 120, `Schade Schokolade ${lines.length}× auf 400 Pannen im Abstand von 7,5 s`);
+  // ausgeschaltet: Was schon angestoßen war, kommt noch („Code ADAM ist Pflicht“ galt hier mit Rüttel 9 als Schade Schokolade,
+  // 23.12.2026). Danach schweigt der Chat, auch nach zehn Pannen (eine allein tröstet er ohnehin nur mit SCHADE.chance)
   g.gags.on = false;
+  for (let i = 0; i < 60; i++) g.step(1);
   const before = g.chat.length;
-  g.step(60);
-  g.gags.fail('rempler');
-  g.step(5);
-  ok(g.chat.length === before, 'Schade Schokolade bei abgeschalteten Gags');
+  for (let i = 0; i < 10; i++) {
+    g.gags.fail('rempler');
+    g.step(SCHADE.gap + SCHADE.delay[1]);
+  }
+  ok(g.chat.length === before, `Bei abgeschalteten Gags schreibt der Chat trotzdem: ${g.chat.slice(before).map((m) => m.text).join(' | ')}`);
   // im simulierten Stream: nach leeren Bieterfenstern
   const sim = makeStream({ driver: DRIVERS.troedler, seed: 3, endless: true });
   const fails = [];
