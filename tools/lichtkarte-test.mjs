@@ -120,6 +120,8 @@ const stadt = createCityKit(WELT);
   const kits = Object.entries(stadt).filter(([, k]) => k && typeof k.list === 'function');
   for (const [, kit] of kits) for (const name of kit.list()) {
     const lampe = kit.info(name).kind === 'lamp';
+    // (Riesenrad und Windmühlenflügel drehen sich: Ihr Licht wandert und fehlt der festen Karte mit Absicht, siehe lampen)
+    if (name.includes(':spin')) continue;
     const geo = kit.geo(name);
     // (was nach oben schaut, beleuchtet nur den Himmel; was höher als bis sitzt, dessen Schein käme am Boden nicht an –
     // gezählt wird anderthalb Meter darunter und darüber, ein Fenster kann quer über der Grenze liegen)
@@ -177,6 +179,7 @@ const lampen = () => {
     for (const e of [...it.plan.items, ...(it.plan.modell?.bauten ?? [])]) {
       if (e.external || e.tiefe) continue;
       const { kind, flutlicht } = W.xxl.towns.kit.info(e.name);
+      if (e.name.includes(':spin')) ok(false, `${e.name} dreht sich und steht trotzdem in einem Ortsplan: Dann braucht die Karte sein Licht`);
       const lampe = kind === 'lamp' || flutlicht;
       const m = new THREE.Matrix4().makeRotationY(e.ry).setPosition(e.x, e.y, e.z).premultiply(it.group.matrixWorld);
       const hier = (netz.get(e.name) ?? netz.set(e.name, leuchtet(W.xxl.towns.kit.kitOf(e.name).geo?.(e.name))).get(e.name));

@@ -327,13 +327,18 @@ export class UI {
     this.fitStrips(true);
   }
 
+  /** Auf diesem Platz stehen auch Blitzerfoto, Beweisfoto und Selfie. */
+  hintPlatzOben() {
+    return COARSE.matches || this.hud.classList.contains('hud-narrow');
+  }
+
   /**
    * Liegt „So steuerst du“ (oder ein Tipp) gerade oben auf dem Chat-Feld? Mit Touch immer, mit Tastatur, wo der Streifen
    * unter den Feldern steht: Unten links ist dort kein Platz – hochkant wuchs die Karte über den Untertitel (Audit 11,
    * Befund B7), im halben Fenster eines kleinen Laptops (683 × 625) auf die Navi-Zeile (R64-A5).
    */
   hintOben() {
-    return !this.hintEl.classList.contains('hidden') && (COARSE.matches || this.hud.classList.contains('hud-narrow'));
+    return !this.hintEl.classList.contains('hidden') && this.hintPlatzOben();
   }
 
   /**

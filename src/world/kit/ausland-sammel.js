@@ -81,13 +81,14 @@ export function registerAuslandSammel(T) {
       const gr = netz.hoehe(x + w / 4, z + d / 2);
       b.at(x, 0, z + d / 2, 0, () => {
         if (gl < top - 3.0) {
-          G.rect(-w / 4, top - 2.6, 0.03, 1.0, 1.4, C.dark);
+          G.rect(-w / 4, top - 2.6, 0.03, 1.0, 1.4, C.dark, { licht: b.brennt(i, top) });
           if (near) for (const s of [-1, 1]) G.rect(-w / 4 + s * 0.8, top - 2.7, 0.04, 0.5, 1.6, sc);
         }
         if (gr + 2.6 < top - 0.4) G.rect(w / 4, gr + 0.02, 0.03, 1.1, 2.2, sc);
       });
     }
-    // Kirche mit Glockenturm auf der Terrasse
+    // Kirche mit Glockenturm auf der Terrasse, nachts angestrahlt
+    b.licht = P;
     F.box(0, P, -82, 10, 9, 16, C.white, { g: [0.86, 1.04], skip: 'tb' });
     F.extrude([[-5, P + 9], [5, P + 9], [0, P + 11.4]], -90, -74, C.white);
     b.gable(0, P + 9, -82, 10, 16, 2.4, C.roof, { axis: 'z', oe: 0.3, og: 0.3, ridge: near });
@@ -101,6 +102,7 @@ export function registerAuslandSammel(T) {
     around(b, tx, tz, 4.4, 4.4, () => darkArch(b, 0, P + 13, 1.8, 2.8, C.dark));
     F.box(tx, P + 17, tz, 5, 0.5, 5, C.cream);
     spire(F, chamfer(4.6, 4.6, 0, tx, tz), P + 17.5, P + 20.5, C.roof, { ax: tx, az: tz, bottom: true });
+    b.licht = null;
     // Zypressen und Ölbäume zwischen den Häusern, Palmen an der Straße
     const free = (x, z, r) => !lots.some((l) => Math.abs(l[0] - x) < l[2] / 2 + r && Math.abs(l[1] - z) < l[3] / 2 + r);
     for (const [x, z, h] of [[-30, -40, 9], [-24, -44, 11], [28, -30, 10], [34, -36, 8], [-14, -100, 10], [24, -98, 9], [-18, -62, 9], [40, -64, 10]]) if (free(x, z, 1.2)) cypress(b, x, netz.hoehe(x, z) - 0.2, z, h);
@@ -166,7 +168,7 @@ export function registerAuslandSammel(T) {
   function mansard(b, x, y, z, w, d, col) {
     loft(b.F, [[chamfer(w + 0.6, d + 0.6, 0, x, z), y], [chamfer(w - 2.4, d - 2.4, 0, x, z), y + 3.2], [chamfer(w - 6, d - 6, 0, x, z), y + 4.4]], [col, mix(col, 0x000000, 0.12)], { g: [0.9, 1.06], bottom: true });
   }
-  landmark('schloss', { places: ['Mannheim', 'Hanau', 'Darmstadt'], slot: 'skyline', far: true, title: 'Schloss mit Garten' }, (b) => {
+  landmark('schloss', { places: ['Mannheim', 'Hanau', 'Darmstadt'], slot: 'skyline', far: true, title: 'Schloss mit Garten', strahler: 0 }, (b) => {
     const { F, G, W } = b;
     const near = !b.lod;
     const C = SCH;
@@ -322,7 +324,7 @@ export function registerAuslandSammel(T) {
     b.xf([-34, 0.1 + 1.25 * 0.6, -10], [0, 0, Math.atan2(1.25, 10)], 1, () => toyCar(b, 0, 0, 0, 0x3f7ab8));
     F.box(30, 0.1, -3, 3.4, 2.8, 3.0, C.white, { g: [0.88, 1.04], skip: 'b' });
     F.box(30, 2.9, -3, 4.0, 0.3, 3.6, C.red);
-    b.at(30, 0, -1.5, 0, () => G.rect(0, 1.2, 0.03, 2.2, 1.0, C.pane));
+    b.at(30, 0, -1.5, 0, () => G.rect(0, 1.2, 0.03, 2.2, 1.0, C.pane, { licht: true }));
     F.cyl(26, 0.1, -2.5, 0.2, 0.2, 1.0, C.white, { seg: 6 });
     for (let i = 0; i < 6; i++) F.box(26 - 0.6 - i * 0.9, 0.95, -2.5, 0.9, 0.16, 0.16, i % 2 ? C.white : C.red);
     return { w: 80, d: 16, h: 6.6 };
@@ -358,7 +360,7 @@ export function registerAuslandSammel(T) {
     F.box(0, 4.7, -6, 20.2, 0.12, 10.2, C.roof);
     F.box(0, 5.65, -1.85, 4.4, 1.3, 0.3, C.white);
     F.box(0, 0.15, -6, 4, 3, 3.4, C.white, { g: [0.88, 1.04], skip: 'b' });
-    around(b, 0, -6, 4, 3.4, (w) => G.rect(0, 1.2, 0.03, w - 1.0, 1.3, C.glass, { g: [1.12, 0.78] }));
+    around(b, 0, -6, 4, 3.4, (w) => G.rect(0, 1.2, 0.03, w - 1.0, 1.3, C.glass, { g: [1.12, 0.78], licht: true }));
     F.cyl(3.4, 0.15, -1.2, 0.25, 0.25, 1.1, C.white, { seg: 8 });
     for (let i = 0; i < 7; i++) F.box(3.4 + 0.4 + i * 0.8, 1.0, -1.2, 0.8, 0.18, 0.16, i % 2 ? C.white : C.red);
     if (near) for (const x of [-6, 6]) {
@@ -404,7 +406,7 @@ export function registerAuslandSammel(T) {
     b.at(hx, 0, hz + 4.5, 0, () => {
       G.rect(0, 0.1, 0.03, 1.4, 2.4, C.woodDark);
       for (const [x, y] of [[-4, 1.0], [4, 1.0], [-3, 4.0], [0, 4.0], [3, 4.0]]) {
-        G.rect(x, y, 0.03, 1.1, 1.2, C.pane);
+        G.rect(x, y, 0.03, 1.1, 1.2, C.pane, { licht: b.brennt(x, y) });
         if (near) for (const s of [-1, 1]) {
           G.rect(x + s * 0.9, y - 0.05, 0.05, 0.55, 1.3, C.shutterR);
           G.rect(x + s * 0.9, y + 0.5, 0.06, 0.18, 0.18, C.white);

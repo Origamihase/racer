@@ -1095,20 +1095,6 @@ function adaptResolution(dt) {
   return auto.still;
 }
 
-/**
- * Ein Bild der Taktprobe: Die Welt bleibt ungezeichnet, das letzte Bild steht noch da. Ändert sich auf der Seite gar nichts,
- * halbiert Chrome aber nach vier Bildern selbst den Takt. Deshalb wechselt in der Ecke ein Punkt, den niemand sieht.
- */
-let taktPunkt = null;
-function ruheBild() {
-  if (!taktPunkt) {
-    taktPunkt = document.createElement('i');
-    taktPunkt.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;background:#000;pointer-events:none';
-    app.append(taktPunkt);
-  }
-  taktPunkt.style.opacity = taktPunkt.style.opacity === '0.02' ? '0.01' : '0.02';
-}
-
 // --- Rendern (main/bild.js) ---------------------------------------------------------------
 let shownInside = false; // das letzte Bild war eines mit Cockpit (für die Qualität „Auto“ und __MA.redraw)
 
@@ -1168,7 +1154,6 @@ function frame(now) {
   try {
     // („Auto“ sieht die Dauer des Bilds wie bisher höchstens als 1/20 s; während der Taktprobe auch die ungezeichneter Bilder)
     const still = (drawn || auto.still) && !mapOpen && adaptResolution(Math.min(real, 1 / 20));
-    if (still) ruheBild();
     // jeder Schritt fragt die Eingabe zu seiner eigenen Zeit ab: Eine Lenkkante wirkt in dem Schritt, in dem sie geschah
     // (Audit 9, Befund ZT2, 16.12.2026: Alle fragten mit derselben Zeit ab, der erste nahm alle Kanten des Bilds)
     stepTimes(input.lastPoll, performance.now(), steps, pollAt);

@@ -122,9 +122,6 @@ export function menuTextMessen() {
  */
 export const MENUS = ['title', 'karte', 'shop', 'about', 'settings', 'controls', 'album'];
 export const FORMATE = [[360, 640], [375, 553], [390, 844], [667, 375], [844, 390], [1024, 768], [1366, 768]];
-/** Dazu nur für den Titel: Handys mit Android hochkant im Browser, vom kleinsten bis zum größten (344 × 882: ein Klapphandy von
- * außen), und die Ränder in style.css. */
-export const HANDYS = [[320, 454], [320, 769], [344, 882], [360, 512], [360, 760], [360, 780], [412, 700], [412, 915], [480, 760], [480, 860], [500, 700]];
 
 /**
  * Was der Abspann im längsten Fall trägt (Code-Audit 11 R47-E1/E2, 20.12.2026: Mit der Schrift der CI ragte
@@ -193,25 +190,91 @@ export async function albumLang() {
   return { save, lang: laengste((p) => p.name, 1)[0] };
 }
 
-/** Der Titel im Vollbild: Der Knopf in der Ecke heißt dort „Vollbild beenden“ und ist breiter (src/ui/fullscreen.js fullscreenLabel). */
-async function titelImVollbild(page) {
-  const vorher = await page.evaluate(() => {
-    const b = document.querySelector('.screen-title .fs-corner');
-    if (!b) return null;
-    const text = b.textContent;
-    b.textContent = '⛶  Vollbild beenden';
-    return text;
+/**
+ * Der Titel in kleinen Fenstern mit Touch, jede Breite mit jeder Höhe: Handys hochkant und quer im Browser, mit geteiltem
+ * Bildschirm, ein Klapphandy von außen (344 px), dazu die Ränder in style.css. In fünf Lagen, die wechseln, was in ihm
+ * steht: Der Knopf in der Ecke heißt „Vollbild“ oder „Vollbild beenden“, auf dem iPhone fehlt er, und unter den Zahlen steht
+ * „Ohne Leisten spielen“. Die Zahlen sind kurz wie am Anfang oder so lang, wie sie werden, mit dem Startort des längsten
+ * Namens, dazu die Zeile „Voriger Stream …“.
+ * (Code-Audit 11 R69-H3 bis H5, 23.12.2026: Gemessen waren elf Handys in der ersten Lage. Codex fand „Vollbild beenden“ auf
+ * „Mini Adam“ in 500 × 550. Auf dem iPhone SE lag „Beta“ auf „Ohne Leisten spielen“, auf vielen anderen Handys auf „Voriger
+ * Stream …“.)
+ * Ergebnis: Liste der Befunde (leer = gut) und wie viele Lagen es waren.
+ */
+export const KLEIN = {
+  breit: [320, 344, 360, 375, 390, 412, 430, 480, 500, 520, 640, 667, 844],
+  hoch: [300, 331, 360, 390, 414, 454, 485, 512, 553, 576, 600, 640, 664, 700, 760, 761, 800, 860, 915],
+};
+export async function titelInFenstern(page) {
+  const { places } = await import('../../src/map/graph.js');
+  const { startList, startName } = await import('../../src/game/starts.js');
+  const lang = {
+    besucht: Object.fromEntries(places.map((p) => [p.key, 1])),
+    start: startList().sort((a, b) => startName(b).length - startName(a).length)[0],
+  };
+  const vorher = page.viewportSize();
+  // (gemessen wird nur die Oberfläche, wie in titelAmRechner; menuTextMessen steht für jedes Fenster bereit)
+  await page.evaluate(`window.__menuTextMessen = ${menuTextMessen}`);
+  await page.evaluate((lang) => {
+    const r = __MA.renderer;
+    const d = __MA.menus.data;
+    const zahlen = { ...d, wallet: -12345.67, best: { ...d.best, reise: 999_999_000 }, stats: { ...d.stats, reiseKm: 99_999.9 }, visits: lang.besucht, startNext: lang.start };
+    const gebucht = { ...zahlen, streamNote: { distance: 1_234_567, money: -12345.67 } };
+    const T = (window.__titelProbe = { zeichnen: r.render, daten: d, art: '', agent: navigator.userAgent });
+    T.lagen = [
+      ['', d],
+      ['vollbild', zahlen],
+      ['', gebucht],
+      ['iphone', d],
+      ['iphone', gebucht],
+    ];
+    r.render = () => {};
+    // (was src/ui/fullscreen.js den Browser fragt)
+    Object.defineProperty(document, 'fullscreenEnabled', { configurable: true, get: () => T.art !== 'iphone' });
+    Object.defineProperty(document, 'webkitFullscreenEnabled', { configurable: true, get: () => T.art !== 'iphone' });
+    Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => (T.art === 'vollbild' ? document.documentElement : null) });
+    Object.defineProperty(navigator, 'userAgent', { configurable: true, get: () => (T.art === 'iphone' ? 'iPhone' : T.agent) });
+  }, lang);
+  const befunde = [];
+  let n = 0;
+  for (const width of KLEIN.breit) {
+    for (const height of KLEIN.hoch) {
+      await page.setViewportSize({ width, height });
+      const p = await page.evaluate(() => {
+        const T = window.__titelProbe;
+        const out = [];
+        for (const [art, daten] of T.lagen) {
+          T.art = art;
+          __MA.menus.show('title', daten);
+          const s = document.querySelector('.screens.active .screen-title:not(.hidden)');
+          const lage = `${art === 'iphone' ? 'auf dem iPhone' : art ? 'im Vollbild' : 'im Browser'}${daten === T.daten ? '' : daten.streamNote ? ', lange Zahlen und „Voriger Stream“' : ', lange Zahlen'}`;
+          const knopf = s.querySelector('.fs-corner')?.textContent ?? '';
+          if ((art === 'iphone') !== !!s.querySelector('.fs-hint') || /beenden/.test(knopf) !== (art === 'vollbild') || !!knopf === (art === 'iphone')) out.push(`${lage}: Die Lage steht nicht (Knopf „${knopf}“)`);
+          out.push(...window.__menuTextMessen().map((x) => `${lage}: ${x}`));
+        }
+        return out;
+      });
+      n += 5;
+      for (const x of p) befunde.push(`${width} × ${height} ${x}`);
+    }
+  }
+  await page.evaluate(() => {
+    const T = window.__titelProbe;
+    for (const k of ['fullscreenEnabled', 'webkitFullscreenEnabled', 'fullscreenElement']) delete document[k];
+    delete navigator.userAgent;
+    __MA.menus.show('title', T.daten);
+    __MA.renderer.render = T.zeichnen;
+    delete window.__titelProbe;
+    delete window.__menuTextMessen;
   });
-  if (vorher === null) return ['title: der Knopf „Vollbild“ fehlt in der Ecke'];
-  const p = await page.evaluate(menuTextMessen);
-  await page.evaluate((text) => (document.querySelector('.screen-title .fs-corner').textContent = text), vorher);
-  return p;
+  if (vorher) await page.setViewportSize(vorher);
+  return { befunde, n };
 }
 
 /**
- * Browser-Probe: jedes Menü aus MENUS in jedem Format aus FORMATE (der Titel auch in HANDYS), mit Touch (die Steuerung zeigt dann die Spalte der
- * Touch-Knöpfe, der Titel steht wie auf dem Handy); Ergebnis: Liste der Befunde (leer = gut) und was gemessen wurde. Danach in allen Formaten
- * der Abspann eines Streams mit den längsten Texten (abspannLang).
+ * Browser-Probe: jedes Menü aus MENUS in jedem Format aus FORMATE, mit Touch (die Steuerung zeigt dann die Spalte der Touch-Knöpfe, der Titel
+ * steht wie auf dem Handy), der Titel dazu in vielen kleinen Fenstern (titelInFenstern); Ergebnis: Liste der Befunde (leer = gut) und was
+ * gemessen wurde. Danach in allen Formaten der Abspann eines Streams mit den längsten Texten (abspannLang).
  */
 export async function menuTextProbe(browser, seite, { NAV = { waitUntil: 'commit', timeout: 90_000 }, fehler = [] } = {}) {
   const befunde = [];
@@ -232,16 +295,18 @@ export async function menuTextProbe(browser, seite, { NAV = { waitUntil: 'commit
     for (const m of MENUS) {
       if (m !== 'title') await page.evaluate((m) => __MA.menus.action(m, null), m);
       await page.waitForFunction((m) => __MA.menus.current === m, m, { timeout: 30_000 });
-      for (const [w, h] of m === 'title' ? [...FORMATE, ...HANDYS] : FORMATE) {
+      for (const [w, h] of FORMATE) {
         await page.setViewportSize({ width: w, height: h });
         await page.waitForTimeout(300);
         const p = await page.evaluate(menuTextMessen);
         gemessen.push(`${m} ${w} × ${h}`);
         for (const x of p) befunde.push(`${w} × ${h} ${x}`);
-        // (im Vollbild heißt der Knopf in der Ecke länger)
-        if (m === 'title') for (const x of await titelImVollbild(page)) befunde.push(`${w} × ${h} im Vollbild: ${x}`);
       }
-      if (m !== 'title') await page.evaluate(() => __MA.menus.back());
+      if (m === 'title') {
+        const klein = await titelInFenstern(page);
+        befunde.push(...klein.befunde);
+        gemessen.push(`title in ${klein.n} Lagen kleiner Fenster`);
+      } else await page.evaluate(() => __MA.menus.back());
       await page.waitForFunction(() => __MA.menus.current === 'title', null, { timeout: 30_000 });
     }
     // das Album mit den längsten Texten in jedem Reiter, die Ortskarte des Orts mit dem längsten Namen (albumLang)

@@ -539,7 +539,7 @@ UjbooTZ-VTk|2022-07-15/18||Person|Knossi – Twitch-Streamer, "brüllt sehr viel
 UjbooTZ-VTk|2022-07-15/18||Person|Beschreibung – Kameramann Thomas Weberruß, Cutter shocki5.
 _kStNUwezjY|2022-08-06|5:30|Person|Adam grüßt „Pia“, „weil ihr das unglaublich unangenehm ist, wenn ich sie im stream erwähne“ (Running-Gruß).
 _kStNUwezjY|2022-08-06|15:11|Person|Singer-Songwriterin (Spotify) – Privatperson.
-_kStNUwezjY|2022-08-06|21:05|Person|Dank an Kameramann Domse, an Ice Dragon (offenbar; Whisper „IC“) für Sprachstudio und Technik in der Regie, an „anonym“ für die Weiterentwicklung und an die Mods.
+_kStNUwezjY|2022-08-06|21:05|Person|Dank an Kameramann DomCe, an Ice Dragon (offenbar; Whisper „IC“) für Sprachstudio und Technik in der Regie, an „anonym“ für die Weiterentwicklung und an die Mods.
 RGOHCQ-RCEI|2022-08-06|0:03|Person|Rike (Model, Erotik-Creatorin) und Lars (Partner/Begleiter) – Gäste; nur als Fakt. [kein Gag: Privatleben/Sexualität]
 RGOHCQ-RCEI|2022-08-06|16:22|Person|Passanten Chris und Noah („Schnur“). [Privatpersonen]
 yx7f3nEqOGQ|2022-08-25/26|5:02|Person|Zwei Moderatoren aus dem Chat von Ronny (offenbar Ronny Berger), einer streamt „auch immer mal wieder mit Ronny“. Der Chat sei „besser geworden in letzter Zeit“, man müsse nicht mehr so viele Leute sperren. (Whisper) [Bemerkung zu Behinderung: kein Gag]
@@ -550,7 +550,7 @@ WXz9liC7OtA|2022-09-17|1:52|Person|Knossi (Name im Transkript „Jens“) ist ku
 WXz9liC7OtA|2022-09-17|5:18|Person|Hobby-Sprecher (Erzählerstimme, Horror-Kurzgeschichten, Werbesprecher für Minecraft-Server); „wir geben ihm die rolle seines lebens“.
 7jWGNa7FQm0|2022-10-15|0:00|Person|Kind: „Hallo, Knossi. Ich bin Zuschauer von dir. Mein Papa lacht dir fast jeden Tag.“ – wieder Verwechslung/„Sidekick von Knossi“ (17:28).
 7jWGNa7FQm0|2022-10-15|16:44|Person|Dank an „Ehrenmann Björn“.
-7jWGNa7FQm0|2022-10-15|23:32|Person|Dank an Jakuno an der Kamera, an das Sprachstudio (offenbar Ice Dragon; Whisper hört „IC“, YouTube „Eisdielen“) und Mods; „bis dann, gute nacht, tschüss“.
+7jWGNa7FQm0|2022-10-15|23:32|Person|Dank an Yakuno an der Kamera, an das Sprachstudio (offenbar Ice Dragon; Whisper hört „IC“, YouTube „Eisdielen“) und Mods; „bis dann, gute nacht, tschüss“.
 wRWwTjtKUaw|2022-10-21|13:57|Person|Ein Besucher spricht Adam im Spaß als SkylineTV-Cosplayer an („Ich finde ihr Cosplay ganz gut.“), und offenbar spielt Adam selbst mit (die Abschrift nennt keine Sprecher): „Das größte Problem hatte ich mit dem Haaransatz. Ich musste einiges abrasieren, damit ich so aussehe wie Adam.“ Schwierig seien auch dessen Handys mit „so eine ganz komische App, wo keiner weiß, was es ist“. Das Gegenüber cosplayt nach eigenen Worten einen Statisten, also einen Neben-Neben-Neben-Charakter: „Du hast ein Neben vergessen.“
 Nil9BlQVTTI|2022-11-09|8:36|Person|„Der Blonde“ (Gregor) aus einer Gruppe deutscher Touristen, die im Kapselhotel wohnen, soll die beiden Damen klarmachen; Mädels wollen in Kontakt bleiben.
 rJJsTw6PGz8|2022-11-19|4:00|Person|Passanten rufen „Das ist der von Knossi“, Adam kontert: „Ihr seid die von Monte, ne?“ Danach: „Auf die gehe ich nicht zu, wenn sie sagen, du bist der von Knossi.“
@@ -584,7 +584,7 @@ NB2QUngc59o|2023-02-03/04|8:40|Person|Kroatischer Fan (38), lernte Deutsch als E
 TRqT3vSdwxg|2023-02-05|5:05|Person|Cosplayer hat zweieinhalb Jahre als Bestatter gearbeitet (im Durchschnitt zwei Bestattungen pro Woche). [kein Gag – Tod]
 TRqT3vSdwxg|2023-02-05|6:28|Person|Ehemaliger „Beauty & the Nerd“-Kandidat (ProSieben, gedreht 2020, 4 Wochen, 50.000 € Preis), Cosplayer; „Signature-Outfit“, das man immer wieder tragen soll, „Weil der typische ProSieben-Zuschauer, er vergisst einen anscheinend sehr schnell“; befreundet mit Kandidat Volker; „die Leute sind wirklich so dumm, ich gehöre dazu“.
 x7floPgx9qQ|2023-02-05|0:23|Person|Kandidat bewarb sich als Cosplayer; „Fernsehen halt“ – vieles gestellt; grüßt YouTube-Kollegen.
-FgghJ5G11IA|2023-02-16|0:00|Person|Kameramann heute: Domse, „extra gebucht“.
+FgghJ5G11IA|2023-02-16|0:00|Person|Kameramann heute: DomCe, „extra gebucht“.
 FgghJ5G11IA|2023-02-16|15:30|Person|Fisch und Tim (beide karierte Hemden) – Adam verwechselt sie; Podcast mit Sturmwaffel („2 Tomate“, Hörfehler möglich).
 FgghJ5G11IA|2023-02-16|16:28|Person|Chat-Mod „Malte“ meldet sich im Chat (Hörfehler „malte sagt“); Organisatorin Annika.
 pCal9GzbbYg|2023-02-19|0:49|Person|Adam fragt: „Ist das so eine Vereinskleidung, die du hast?“ – „Ne, ich arbeite hier vorne.“ – „Ah, die Kellner sind heute auch so angezogen?“ Der Kellner kommt eigentlich aus Kiel, ist also Norddeutscher wie Adam. Adams Wort dafür: „Integration“ (offenbar nach seinem Spruchmuster In Germany we say).
@@ -629,7 +629,7 @@ sBsZ82JRVfU|2023-06-18|0:24|Person|Madhu von GG Magic Show; macht Firmenfeiern, 
 zjr7m1sXgDo|2023-06-30|8:05|Person|Otto Waalkes: Adam fragt, wie es sich auf der Bühne anfühlt; Otto: „ich wollte mich eigentlich zur Ruhe begeben, aber plötzlich krieg ich einen Anruf: du, wir sind Nummer 1“; malt auf der Staffelei.
 zjr7m1sXgDo|2023-06-30|11:03|Person|Rettungssanitäter: „ihr seid die Helden“.
 zjr7m1sXgDo|2023-06-30|17:02|Person|Dennis aus Büchenbach (Franken).
-zjr7m1sXgDo|2023-06-30|21:00|Person|Kamera: Jakuno; Assistenz: Bauma.
+zjr7m1sXgDo|2023-06-30|21:00|Person|Kamera: Yakuno; Assistenz: Bauma.
 QhYdlDH7rKw|2023-07-08|5:19|Person|Fotograf (Simon, laut Beschreibung Thumbnail-Foto), beruflich Physiklehrer; Hochzeitsfotos bringen viel Geld.
 QhYdlDH7rKw|2023-07-08|10:35|Person|Mitarbeiter einer Boulevardzeitung filmt; Chat darf aussuchen, was er geschenkt bekommt; Adam: „und das aus dem Munde der Bild – da möchte ich in Zukunft nicht mehr so bezeichnet werden“ [Medienmarke, kein Werbegag].
 rlFmgzPZrJs|2023-07-09||Person|Beschreibung/7:16 – Streamer mystery__blue lässt sich von Tanzverbot, Ronny Berger und Knirpz für 420 € tätowieren; Adam: „Twitch Deutschland, was ist eigentlich mit euch los?“ (6:58) – wird Titel-Catchphrase.
@@ -661,7 +661,7 @@ yjPIF2jN_ds|2023-07-30||Person|Kapitänin Lena, Team-Trainerin Ana Maria Markovi
 01MnQ0igURQ|2023-08-11|0:26|Person|Marie von Knossis Management als Begleitung.
 01MnQ0igURQ|2023-08-11|9:44|Person|Souvenir mit Bär für Lia „als Warnung“; Jens (16:43).
 elqhzjupvdU|2023-08-19|0:07|Person|Daniel (Veranstalter-Vertreter) erklärt: über 50 Künstler, vier Bühnen, Doppelbühne für kurze Umbauzeit; Line-up u. a. Apache 207, Sido, Tom Gregory, Sportfreunde Stiller, Money Boy.
-elqhzjupvdU|2023-08-19|12:49|Person|Kameramann Flo springt Bungee, obwohl erstmals; Adam: „ich piss mich weg“ (14:45, oben auf der Plattform), „was für dicke Eier“ (15:58); Kameramann Kuno ebenfalls oben.
+elqhzjupvdU|2023-08-19|12:49|Person|Kameramann Flo springt Bungee, obwohl erstmals; Adam: „ich piss mich weg“ (14:45, oben auf der Plattform), „was für dicke Eier“ (15:58); Kameramann Yakuno ebenfalls oben.
 elqhzjupvdU|2023-08-19|17:43|Person|Begegnung mit „Apache“ (verkleidet mit Sonnenbrille: „die Augen sind das Tor zu meiner Seele“) – evtl. Doppelgänger („ich habe meine Haare nur gefärbt“, „ich rauche eigentlich nicht, das mache ich nur für die Show“).
 UOjlylsAds0|2023-08-20|0:56|Person|Modellbauer (eigentlich Bankangestellter) mit 2.500 Lichtleitern; Adam: „Ja, von dir würde ich einen Kredit nehmen.“ – „Ja, würdest du auch bekommen.“ Adam sehe glaubwürdig aus. – „Das ist aber an sich eine sehr sympathische Bank, wenn die Bonität der potenziellen Kunden einfach am Aussehen gemessen wird.“ (2:55).
 UOjlylsAds0|2023-08-20|8:19|Person|R2-D2-Bauer-Club: seit 2019 im Bau, E-Scooter-Motoren in den Füßen, Holz, 3D-Druck, Arduino.
@@ -703,7 +703,7 @@ vq8bvufaCe4|2023-09-30||Person|Jens (Knossis bürgerlicher Name) und Max.
 27wF7YYG0Zk|2023-09-30||Person|Knossi = Jens.
 sMfdUVkAhUk|2023-10-01 (Upload)||Person|Knossi, Trymacs; Happy-Slice-Bus-Tour.
 VxQD0s4hQmw|2023-10-07|5:59|Person|Zuschauerin, die für eine dänische Bäckerei arbeitet (Zimtschnecken); „kenne ich von Twitch“.
-VxQD0s4hQmw|2023-10-07|15:13|Person|Kameramann Jakuno probiert mit.
+VxQD0s4hQmw|2023-10-07|15:13|Person|Kameramann Yakuno probiert mit.
 bY1VZw0cdlE|2023-10-07|0:00|Person|Junger „Food-Kritiker“: „viel besser wegen dem Airfryer … nicht so fett“.
 er_-avMUSic|2023-10-21|4:35|Person|Erwähnung: Cornelia Funke kommt am Stand vorbei.
 GlUFEMIJ6Hs|2023-10-22|8:52|Person|Junior der Schaustellerfamilie, schaut Adam auf Twitch.
@@ -1126,7 +1126,7 @@ nNeWuKJLz-4|2025-10-03/04||Person|Fantasy-Künstler Lord Gibson.
 0SByy30PVz0|2025-10-11/12|34:01|Person|Künstlerin „Yraldis“ (buchstabiert ihren Namen selbst) mit Heißfolienprägung, 20–30 Stunden pro Bild.
 qprz8VpPekI|2025-10-12|14:51|Person|Fan: Ziel war Foto mit Montana (MontanaBlack), „Sidequest war Adam“.
 qprz8VpPekI|2025-10-12|15:56|Person|Fan erinnert an „Offline-Hype-Train“ vom Vorjahr.
-jJMREOaqysk|2025-10-18|0:06|Person|Nici Stemmler, „auch bekannt als Achterbahnfan“, Psychologin (9:50).
+jJMREOaqysk|2025-10-18|0:06|Person|Nici Stemmler, „auch bekannt als Achterbahnfan“, Streamer und Bruder von Trymacs. Ein Fan überlegt (5:16): „Wie heißt der Bruder von Trymacs? Warte, warte …“ Adam fragt ihn später „als Psychologen“, warum man sich erschreckt, obwohl alles harmlos ist (9:42).
 jJMREOaqysk|2025-10-18|0:37|Person|Fan „Jackie“ (zuletzt getroffen beim Fasching in Hanau, die Wurstbuden-Jackie aus Video 5WrMvEulhHk); Spendenaktion: Chat spendete für den Schulranzen ihrer Tochter, ca. 150 €. Jackie hat sich den Fuß gebrochen [kein Gag – Gesundheit].
 jJMREOaqysk|2025-10-18|17:39|Person|Kreative Leiterin (Konzept/Storyline) der Mazes und des „Mördermuseums“.
 nhZaoI9wXOE|2025-11-02|1:54|Person|Band „Original Mühlbachtaler“, „die Partyband für alle“.
@@ -1156,7 +1156,7 @@ _fgaPhabTgQ|2026-03-31 (Upload)||Person|Jonas Pressewelt (Wundertüte, vermutlic
 V0KkmYixWr0|2026-04-19|5:53|Person|Passant „Ich bin der Uwe und ich bin auch dabei“ (Adam: „Der Klassiker“, Meme-Zitat).
 V0KkmYixWr0|2026-04-19|21:42|Person|Tobi („der Veganist“, TikTok) diskutiert diplomatisch, Adam: „Es geht auch ohne Radau.“ Bei der „militanten Veganerin“ dauere es immer „so fünf Sekunden und dann kommt sie ins Bild“, und so ist es auch: Raffaela fragt nach dem Gespräch vom Vorjahr („Hast du irgendwas daraus gelernt?“). Adam hat seitdem „ein bisschen mehr auf Fleisch verzichtet“.
 V0KkmYixWr0|2026-04-19|24:15|Person|"Party Willy" (Streamerkollege), war bei Let's Dance, vorgestern rausgeflogen; Adam hatte noch zwei Folgen offen und wurde gespoilert (24:33–24:47); Juror "Llambi" habe ihn "hops genommen".
-V0KkmYixWr0|2026-04-19|32:51|Person|Kameramann Jakuno hält die Kamera auf 2,10 Meter Höhe, „damit ihr was sehen könnt“, weil sie beim Kampfsport erst in der fünften Reihe stehen.
+V0KkmYixWr0|2026-04-19|32:51|Person|Kameramann Yakuno hält die Kamera auf 2,10 Meter Höhe, „damit ihr was sehen könnt“, weil sie beim Kampfsport erst in der fünften Reihe stehen.
 320mLAHPJhc|2026-04-26||Person|Joko und Klaas; Knossi und Florida-Team als Helfer.
 ilYym2LFz14|2026-04-26|0:54|Person|Nicki, Aufnahmeleiterin; Klaas „ein Tick kleiner als ich“.
 ilYym2LFz14|2026-04-26|3:10|Person|Knossi (Jens), langjähriger Freund (auch onscreen); Adam ruft ihn per Telefon/FaceTime an; Knossi hat „alle Kontakte“ („Schmitti, ich habe alle im Handy“); „ehrenlos ausnutzen“ (5:58).
@@ -1170,7 +1170,7 @@ CP-taJM775s|2026-07-18|12:52|Person|Nachwuchsrapper "Phönix" (Ausbildung zur Pf
 CP-taJM775s|2026-07-18|16:25|Person|Ein Liedermacher aus Bremen stellt sich mit seinem Pressetext vor: „Der begibt sich beim Musizieren in einen Flow.“
 CP-taJM775s|2026-07-18|19:29|Person|Ex-Streamerin "Badewanne TV" (hat früher viel IRL auf Twitch gestreamt, "bevor überhaupt Leute IRL-Streams gemacht haben") – Adam: „Hier wird richtig Twitch-Geschichte geschrieben!“; „Nein, Erfinder war ich.“
 CP-taJM775s|2026-07-18|20:15|Person|Ehrenamtliche Sanitäterin, beruflich Dixi-Klo-Reinigung/Reparatur; Adam: „wie assig ist dieses Umschmeißen von Dixi-Klos“.
-CP-taJM775s|2026-07-18|14:36|Person|Kameramann Jakuno muss sich mit Adam wegdrehen, weil das Motiv eines Besuchers „vielleicht nicht ganz Twitch geeignet ist“.
+CP-taJM775s|2026-07-18|14:36|Person|Kameramann Yakuno muss sich mit Adam wegdrehen, weil das Motiv eines Besuchers „vielleicht nicht ganz Twitch geeignet ist“.
 uYOelLINoSQ|2026-07-27 (Upload)|1:16|Person|Knossi: Adam war einer seiner Groomsmen, „wie du geheult hast“; Adam: „Vielleicht ist genau das wahre Freundschaft.“
 a385DXrIq7c|2026-08-08|7:34|Person|Sauna-Aufguss-Team: Aufgüsse ab 20 Uhr in vier Saunen parallel; "Jodi ist Schwimmmeister" (Fachangestellter für Bäderbetriebe, Fortbildung zum Saunameister); „ein Saunaaufguss ist wie eine Art Theateraufführung“.
 a385DXrIq7c|2026-08-08|18:52|Person|Nationalmannschaft der Zimmerleute (auch Maurer, Fliesenleger): Berufswettbewerbe über drei bis vier Tage (ca. 22 Stunden), amtierende Welt- und Europameister; Mosaik-Wand (20 Stunden Planung) bleibt auf dem Gelände.

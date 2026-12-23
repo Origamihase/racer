@@ -32,7 +32,7 @@ https://youtu.be/_XBW3Q8vrkQ
 https://youtu.be/VxQD0s4hQmw
 - [Gag] 0:24 – Anuga, erste Minute: Adam fragt höflich, ob er schnorren darf, und meldet stolz: „Geil, erster Stand direkt geschnorrt.“ (Whisper)
 - [Gag] 1:36 – Ist es Brot oder schon Kuchen? Adam fragt auf Englisch nach, der Bäcker antwortet: „Poetry. This is poetry.“ Adam nach dem ersten Bissen: „It's so soft. I'm feeling like I'm eating in the sky.“ (Whisper)
-- [Gag] 1:52 – Adam zu Kameramann Jakuno, der mitprobieren soll: „Ich hoffe, du hast drei Tage nichts gegessen. Ich habe das nämlich so gemacht“. (Whisper)
+- [Gag] 1:52 – Adam zu Kameramann Yakuno, der mitprobieren soll: „Ich hoffe, du hast drei Tage nichts gegessen. Ich habe das nämlich so gemacht“. (Whisper)
 - [Gag] 2:21 – Zwischen Brot und Aufstrichen erschreckt Adam ausgerechnet dieser Stand: „Oh nein, die haben Nacho-Chips.“ Er flüchtet: „Wir machen mal erstmal so einen Bogen. Das kann sonst nämlich noch gefährlich werden hier für mich.“ (Whisper)
 - [Gag] 5:36 – Am Stand mit Früchtebrot und Pralinen wird Adam beschenkt, bis nichts mehr geht: „Der hat noch viel mehr hier reingepackt. Scheiße, Leute.“ Das Problem: „Ich habe nur den kleinen Koffer mit.“ (Whisper)
 - [Gag] 7:12 – Die vegane Kebab-Pizza gibt es nur bei Famila („meinem Lieblingssupermarkt“). Der Chat soll andere Läden mürbe machen: „wenn da so zehn Bekloppte an einem Tag nacheinander kommen, dann denkt sich irgendwann der Ladenbetreiber, ja, okay, komm, jetzt hol ich die, damit ich meine Ruhe habe.“ (Whisper)

@@ -76,7 +76,7 @@ eddKqQnos9k|2015-04-01 (Upload)|0:40|Gag|„Wie kann man das nicht mögen – ic
 2asxBlYvOmI|2015-04-29 (Upload)|1:15|Gag|„Endlich ein Format von mir, das es zum Massengeschmack geschafft hat – wenn dann nur so ein Müll.“
 bR_KNw2caaE|2015-05-03 (Upload)||Gag|Beschreibung – „nur um die 0,009 % von den Abonnenten, die Dagi Bee hat“; „Sommerresidenz in Schleswig-Holstein“ (wiederkehrender Gag, vgl. Folge 1).
 bR_KNw2caaE|2015-05-03 (Upload)|1:01|Gag|Nach vier Tagen Abwesenheit „manchmal sogar zwei Abonnenten mehr“.
-bR_KNw2caaE|2015-05-03 (Upload)|1:16|Gag|Platz 7.520.617 der meistabonnierten Kanäle weltweit, noch vor „Erika’s Testkanal“ (162 Abonnenten – „mit Apostroph geschrieben, völlig unprofessioneller Schachzug“).
+bR_KNw2caaE|2015-05-03 (Upload)|1:16|Gag|Platz 7.520.617 der meistabonnierten Kanäle weltweit, noch vor „Erika’s Testkanal“ (162 Abonnenten, einer weniger als im Vormonat). Adam vermutet, das hängt mit dem Apostroph zusammen: „das ist natürlich ein völlig unprofessioneller Schachzug“.
 bR_KNw2caaE|2015-05-03 (Upload)|1:47|Gag|Drama: Am 15. Januar 2015 deabonnierte User „GangsterRobbie98“ (Begründung: „unerträgliche monotone Sprechweise“, SkylineTV sei „alles fake“).
 bR_KNw2caaE|2015-05-03 (Upload)|1:54|Gag|Festnetzanruf in seiner „Wolkenkratzer-Wohnung in Frankfurt“: „Hier ist Adam.“ – „Hier ist auch Adam, dein Manager“ – „Das bin ich ja selbst“ (Adam macht alles selbst: Show, Kamera, Management).
 bR_KNw2caaE|2015-05-03 (Upload)|3:00|Gag|Fan-Statement soll „energischer“ wiederholt werden: „SkylineTV ist die beste Show der Welt, und ich schaue sie jeden Tag.“
@@ -125,7 +125,7 @@ sm9oJbms3vQ|2015-09-16 (Upload)|5:04|Gag|„Berlin – offen, neugierig, sexy, s
 sm9oJbms3vQ|2015-09-16 (Upload)|7:56|Gag|„Als ich aus dem Krankenhaus entlassen wurde und wieder Freigang hatte …“
 sm9oJbms3vQ|2015-09-16 (Upload)|8:15|Gag|BSR-Mülleimer als „eins der größten Kunstobjekte der Weltgeschichte“, „installiert vom Künstler Mohammed D., 500.000 €“ (MülleimerTV-Fortsetzung); Pfandflaschen auf dem Mülleimer.
 sm9oJbms3vQ|2015-09-16 (Upload)|8:45|Gag|Berliner Blitzer als „lange Säule, die ab und zu funkelt“ – „es gibt sehr, sehr viele davon“.
-sm9oJbms3vQ|2015-09-16 (Upload)|9:04|Gag|„Ein Taxi, das Werbung für U-Bahn macht – das macht Sinn.“
+sm9oJbms3vQ|2015-09-16 (Upload)|9:04|Gag|„Ah wie geil, ein Taxi, das Werbung für Uber macht? Ja, das macht Sinn.“ Ausgerechnet für die Konkurrenz (YouTube schreibt „U-Bah“). (Whisper) [kein Gag]
 sm9oJbms3vQ|2015-09-16 (Upload)|9:56|Gag|Fahrrad geklaut bis auf den Reifen: „bei uns klaut man halt Sattel“.
 sm9oJbms3vQ|2015-09-16 (Upload)|10:11|Gag|Hop-on-Hop-off-Stadtrundfahrt: „Du kannst einfach, wenn der Bus hält, wieder aussteigen – wow wow wow, ich piss mich weg.“
 sm9oJbms3vQ|2015-09-16 (Upload)|11:04|Gag|„Unsicheres Berlin“ – Adam trägt es in sein Skript ein, mit seinem „Federmäppchen“.
@@ -357,7 +357,7 @@ UOBSMzpMcIM|2017-01-31|3:10:40|Gag|Chat schwärmt vom „lasziven Blick des Hubs
 UOBSMzpMcIM|2017-01-31|3:11:50|Gag|Chat: „Adam, warum laberst du so viel Müll?“ – „weil wir keinen Tischkicker hier haben“.
 UOBSMzpMcIM|2017-01-31|3:12:42|Gag|Wie viel Alkohol hat der Latte? „mindestens 1000 Prozent“.
 UOBSMzpMcIM|2017-01-31|3:17:00|Gag|Chat: „Adam sollte generell einmal pro Monat einen Stream machen, bei dem Geld, was heute reingekommen ist“.
-UOBSMzpMcIM|2017-01-31|3:19:47|Gag|Bester Deppenapostroph laut Adam: ein Grill namens „Alex's Holzkohlengrill“.
+UOBSMzpMcIM|2017-01-31|3:19:47|Gag|Bester Deppenapostroph laut Adam: ein Holzkohlengrill, dessen Besitzer Alex heißt: auf dem Schild steht „Alex, dann ein s und dann Apostroph“, also Alexs' Holzkohlengrill.
 UOBSMzpMcIM|2017-01-31|3:30:36|Gag|Adams Liste der „neuen Kommunikationsmittel“: SMS, Faxnummer, ICQ, Usenet-Beitrag, MSN „mit erweitertem Emoticon-Set“, Yahoo Messenger, „Quick Messenger“; Chat: Rauchzeichen. Er hat angeblich eine fünfstellige ICQ-Nummer für 120 € bei eBay gekauft.
 UOBSMzpMcIM|2017-01-31|3:40:01|Gag|Gruß an „die beste Schwiegermutter“, die den Propeller aus Solidarität kaufen würde; laut 3:54:32 wollte Smashs Mutter ihn „aus Mitleid“.
 UOBSMzpMcIM|2017-01-31|3:40:34|Gag|„heute ist Flohmarkt bei Skyline TV“; „ich bettel nie bei Frauen“.
@@ -442,7 +442,7 @@ LGfQ7_gUVdw|2017-03-23|1:58:40|Gag|„Jetzt zieh ich mich so an, dass ich nie wi
 LGfQ7_gUVdw|2017-03-23|1:59:42|Gag|„Ich bin ein schlechter Verlierer“, will es „in der Zeitlupe vergleichen“.
 LGfQ7_gUVdw|2017-03-23|2:00:27|Gag|Klorollen markiert mit Edding: „den kenne ich aus der Schule, der grüßt alle Putzfrauen“.
 LGfQ7_gUVdw|2017-03-23|2:02:46|Gag|Passantin redet übers Kacken: Adam kauft jetzt Zehnerpacks Klopapier, „Fünferpack hat einfach nicht gereicht … ich lege halt Wert auf Hygiene“. Adam gewinnt 1:0.
-LGfQ7_gUVdw|2017-03-23|2:03:32|Gag|Trostpreis markierte Klorolle („die ersten drei Blätter aus hygienischen Gründen nicht nehmen“); Adam gibt sein „erstes Autogramm auf eine Klorolle“: eine gezeichnete Wolke, „weil mein Nachname Wolke ist“; Abschied: „Viel Spaß beim Kacken!“
+LGfQ7_gUVdw|2017-03-23|2:03:32|Gag|Trostpreis markierte Klorolle („ich würde so aus hygienischen Gründen jetzt vielleicht die ersten drei Blätter nicht nehmen, aber ab da geht’s bestimmt“); Adam gibt sein „erstes Autogramm auf eine Klorolle“: eine gezeichnete Wolke, „weil mein Nachname Wolke ist“; Abschied: „Viel Spaß beim Kacken!“
 LGfQ7_gUVdw|2017-03-23|2:05:05|Gag|Experiment: eine Klopapierrolle quer über den Alexanderplatz ausrollen, um die Länge zu messen („Zuschauer messen mit Geodreieck und Zirkel auf dem Bildschirm“); „Klopapier gegen Rassismus“; die Rolle ist viel kürzer als die erwarteten 50 m (2:09:52).
 LGfQ7_gUVdw|2017-03-23|2:11:51|Gag|Ein Chatter meldet zum Spaß „asynchron“; „Adam, bedenke immer die 30 Sekunden Verzögerung“.
 LGfQ7_gUVdw|2017-03-23|2:12:07|Gag|„Hey Julia, wollen wir eine Bank ausrauben?“ – „Nein.“
@@ -5600,7 +5600,7 @@ qprz8VpPekI|2025-10-12|20:54|Gag|Ein Kunde als „Messias“: „Ich hoffe, du h
 qprz8VpPekI|2025-10-12|22:49|Gag|Letzte kleine Tüte 20 € enthält zuerst nur einen Bonbon („Scambetrug muss Scambetrug sein“) – dann doch ein neues Nubia Neo 3 Gaming-Smartphone [Marke, kein Gag].
 qprz8VpPekI|2025-10-12|23:54|Gag|Kunde: „Wenn du noch mal sowas machst, komm ich vorbei und dann scam mich bitte richtig.“
 wq3WGVfjJrQ|2025-10-18|0:03|Gag|„Nicki, warum haben wir das gemacht?“; „Bitte lass uns nur noch geile Streams machen … Können wir bitte nur noch Werwolf-Streams machen?“
-jJMREOaqysk|2025-10-18|1:52|Gag|Verkehrte Welt: Jemand kennt Nici nicht und hält sie für „von iCrimax der Bruder“. Dahinter steckt ein sehr altes Meme, das gerade wieder hochgespült wurde: iCrimax könne keinen Stream mehr starten, ohne dass im Chat „Sag Walla“ steht. Adam: „So geht's mir immer, wenn ich mit Knossi unterwegs bin.“
+jJMREOaqysk|2025-10-18|1:52|Gag|Verkehrte Welt: Jemand hält Nici, den Bruder von Trymacs, für „von iCrimax der Bruder“, und Nici spielt mit: „Ich bin der Bruder von Yalla Fortnite.“ Dahinter steckt ein sehr altes Meme, das gerade wieder hochgespült wurde: iCrimax könne keinen Stream mehr starten, ohne dass im Chat „Sag Walla“ steht. Adam: „So geht's mir immer, wenn ich mit Knossi unterwegs bin.“
 jJMREOaqysk|2025-10-18|2:38|Gag|Adam bittet Nici, ihn zu beruhigen; ruft in der Achterbahn ständig „Achtung Kurve!“ – Nici: „…als wenn der Fahrer Bescheid bekommen muss.“
 jJMREOaqysk|2025-10-18|3:42|Gag|Achterbahn „Speedy Pass“-Missverständnis: „Mama, fahren wir Geschwindigkeitspass? Ja, mein Sohn, wenn du 1,50 m groß bist.“
 jJMREOaqysk|2025-10-18|4:26|Gag|Adam in der Bahn: „Red weiter über die Arbeit!“ (Kamera, Auflösung) zur Ablenkung.
@@ -5742,7 +5742,7 @@ mEQOJ4cIm6I|2026-02-14|0:13|Gag|„Ich bin seit 9 Uhr hier, habe schon drei Höh
 1id6oxNrd5k|2026-02-23|17:19|Gag|Adam macht eine Durchsage „wie TTS“: „Verehrte Kunden. Dieser Supermarkt schließt in 6 Minuten… 4 Minuten und 45 Sekunden… Das Rewe-Team… bedankt sich für Ihre Treue und empfiehlt Kasse 2.“
 1id6oxNrd5k|2026-02-23|18:15|Gag|Nach Ladenschluss fährt offenbar das Tor am Eingang herunter, Adam testet, ob es von allein anhält: „Oh, das bleibt gar nicht stehen. Du hast gesagt, das bleibt stehen.“ Dazu: „Ich habe den Schlüssel drin gelassen und ich habe gedacht, mir passiert das nicht mehr.“
 1id6oxNrd5k|2026-02-23|18:46|Gag|Durchsage: „Liebe Kundschaft, auch Kasse 2 hat nun geschlossen. Bedanken Sie sich nicht bei uns, bedanken Sie sich bei Bayern.“
-1id6oxNrd5k|2026-02-23|21:18|Gag|Vorbereitetes Picknick (wegen Streamtitel), das Adam nicht durchgeführt hat – „Jakuno an der Kamera und ich, wir schreddern gleich alles komplett. Also die Häppchen.“ (Kameramann Jakuno)
+1id6oxNrd5k|2026-02-23|21:18|Gag|Vorbereitetes Picknick (wegen Streamtitel), das Adam nicht durchgeführt hat – „Yakuno an der Kamera und ich, wir schreddern gleich alles komplett. Also die Häppchen.“ (Kameramann Yakuno)
 1id6oxNrd5k|2026-02-23|22:18|Gag|Adam klettert auf einen Klopapier-Stapel: „Party People, herzlich willkommen. Ich hab es geschafft, hier nach oben zu klettern… äußerst stabil.“ – „Das bleibt unter uns. Keiner macht irgendwelche Clips. Das ist jetzt unsere kleine Secret Story.“
 c2cC41GWnSg|2026-02-23|0:07|Gag|„Sind Sie vor 2008 geboren?“ – „Man kann es aber auch anders testen als mit Ausweis …“ (zweideutige Frage). [kein Gag: zweideutig]
 z554ZKWLxDQ|2026-03-21/22|0:00|Gag|„Ich rebelliere.“ – „Wogegen?“ – „Gegen die Zustände.“; „Stopp. Schon wieder vergessen.“
@@ -5808,7 +5808,7 @@ ioMFRR0NN_8|2026-05-28|17:32|Gag|Essen bewerten: „In Relation zum Preis von 1 
 ioMFRR0NN_8|2026-05-28|18:18|Gag|Fundbüro-Gag: Adam hat Niklas' Handy; Abholung "gegen eine Gebühr von 29,95 Euro – oder Handschlag"; Niklas steht beim Fundbüro direkt neben Adam und merkt es nicht: „Ich stand doch einen Meter vor dir!“ (wiederkehrend: Adam findet/übergibt Handys).
 ioMFRR0NN_8|2026-05-28|21:25|Gag|Adam: „Ich bin dieser eine Influencer, ich mache immer Werbung für alles: Code Adam. Hallo, ich bin Influencer, Content Creator, hallo!“ (Selbstironie)
 ioMFRR0NN_8|2026-05-28|22:38|Gag|„Siehst du, und dieser Kumpel war ich.“
-ioMFRR0NN_8|2026-05-28|22:42|Gag|„Cola für Jakuno Kameramann – ich spreche mich hiermit für eine Lohnerhöhung aus.“ (Kameramann-Gag)
+ioMFRR0NN_8|2026-05-28|22:42|Gag|„Cola für Yakuno Kameramann – ich spreche mich hiermit für eine Lohnerhöhung aus.“ (Kameramann-Gag)
 ioMFRR0NN_8|2026-05-28|23:09|Gag|Bobby-Car-Business: "Bobby Car Club", aufgemotzte Bobby-Cars, Leasing mit "zwei Tagen Mindestlaufzeit" – „ich mach die GbR noch fertig“; „Ich kann den Motor bestellen, weil ich habe Geld, aber ich habe nicht die Fähigkeit.“
 ioMFRR0NN_8|2026-05-28|27:23|Gag|Saufmaschine/Trichter "Volle Hüsen!"; Adam: „Während der gute Mann das ext, möchte ich euch nur sagen: Geht verantwortungsvoll mit eurem Alkohol um.“
 ioMFRR0NN_8|2026-05-28|27:50|Gag|Spruch der Gruppe: „Zeuge, der Vater macht den Stall“ – Bedeutung: „Du fährst saufen und am nächsten Tag ausschlafen – den Stall macht ja eh der Vater.“

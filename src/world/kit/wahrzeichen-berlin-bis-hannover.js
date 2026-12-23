@@ -24,7 +24,7 @@ export function antenna(b, y0, y1, r0, r1, n = 6, cols = [0xf0eee8, 0xd9573e]) {
   b.L.ball(0, y1 + 0.3, 0, Math.max(0.5, r1 * 1.4), 0xff5a4a, { ws: 6, hs: 3 });
 }
 
-landmark('fernsehturmBerlin', { places: ['Berlin'], slot: 'skyline', far: true, title: 'Fernsehturm' }, (b) => {
+landmark('fernsehturmBerlin', { places: ['Berlin'], slot: 'skyline', far: true, title: 'Fernsehturm', strahler: 0 }, (b) => {
   const { F, G } = b;
   const near = !b.lod;
   const seg = near ? 20 : 12;
@@ -53,7 +53,7 @@ landmark('fernsehturmBerlin', { places: ['Berlin'], slot: 'skyline', far: true, 
   return { w: 52, d: 60, h: 313 };
 });
 
-landmark('rheinturm', { places: ['Düsseldorf'], slot: 'skyline', far: true, title: 'Rheinturm' }, (b) => {
+landmark('rheinturm', { places: ['Düsseldorf'], slot: 'skyline', far: true, title: 'Rheinturm', strahler: 0 }, (b) => {
   const { F, G, L } = b;
   const near = !b.lod;
   const seg = near ? 18 : 10;
@@ -66,19 +66,17 @@ landmark('rheinturm', { places: ['Düsseldorf'], slot: 'skyline', far: true, tit
     F.lathe(0, 177, 0, [[13, 0], [12.6, 1.2], [6, 5]], 0xe7e3da, { seg: near ? 24 : 12, bottom: true });
     F.lathe(0, 182, 0, [[4.2, 0], [3.8, 14]], CONCRETE, { seg: 12 });
     antenna(b, 196, 240, 1.8, 0.6, 4, [0xf0eee8, 0xf0eee8, 0xf0eee8, 0xd9573e]);
-    // Lichtzeitpegel: senkrechte Reihe kleiner Lichter an der Schauseite des Schafts
-    if (near) {
-      for (let i = 0; i < 39; i++) {
-        const y = 42 + i * 3 + Math.floor(i / 13) * 4;
-        const r = 9.5 - (9.5 - 4.6) * (y / 160) - 0.05;
-        L.disc(0, y, r + 0.06, 0.45, i % 13 < 5 ? 0xffd98a : 0xfff4d6, { seg: 6 });
-      }
+    // Lichtzeitpegel: senkrechte Reihe kleiner Lichter an der Schauseite des Schafts, auch von weitem zu sehen
+    for (let i = 0; i < 39; i++) {
+      const y = 42 + i * 3 + Math.floor(i / 13) * 4;
+      const r = 9.5 - (9.5 - 4.6) * (y / 160) - 0.05;
+      L.disc(0, y, r + 0.06, 0.45, i % 13 < 5 ? 0xffd98a : 0xfff4d6, { seg: near ? 6 : 4 });
     }
   });
   return { w: 30, d: 34, h: 205 };
 });
 
-landmark('fernsehturmStuttgart', { places: ['Stuttgart'], slot: 'skyline', far: true, title: 'Fernsehturm' }, (b) => {
+landmark('fernsehturmStuttgart', { places: ['Stuttgart'], slot: 'skyline', far: true, title: 'Fernsehturm', strahler: 0 }, (b) => {
   const { F, G } = b;
   const near = !b.lod;
   b.xf([0, 0, -14], [0, 0, 0], 0.85, () => {
@@ -93,7 +91,7 @@ landmark('fernsehturmStuttgart', { places: ['Stuttgart'], slot: 'skyline', far: 
   return { w: 23, d: 25.5, h: 185 };
 });
 
-landmark('olympiaturm', { places: ['München'], slot: 'skyline', far: true, title: 'Olympiaturm' }, (b) => {
+landmark('olympiaturm', { places: ['München'], slot: 'skyline', far: true, title: 'Olympiaturm', strahler: 0 }, (b) => {
   const { F, G } = b;
   const near = !b.lod;
   const seg = near ? 16 : 10;
@@ -125,7 +123,7 @@ function horse(b, x, col) {
   b.xf([x, 0, 0], [0, -Math.PI / 2, 0], 1, () => b.F.extrude(prof.map(([z, y]) => [z, y]), -0.42, 0.42, col, { crease: 0.6 }));
 }
 
-landmark('brandenburgerTor', { places: ['Berlin'], slot: 'square', title: 'Brandenburger Tor' }, (b) => {
+landmark('brandenburgerTor', { places: ['Berlin'], slot: 'square', title: 'Brandenburger Tor', strahler: 0 }, (b) => {
   const { F } = b;
   const near = !b.lod;
   const stone = 0xe6dcc8;
@@ -176,7 +174,7 @@ landmark('brandenburgerTor', { places: ['Berlin'], slot: 'square', title: 'Brand
 // =============================================================================================================
 // München: Frauenkirche
 // =============================================================================================================
-landmark('frauenkirche', { places: ['München'], slot: 'skyline', title: 'Frauenkirche' }, (b) => {
+landmark('frauenkirche', { places: ['München'], slot: 'skyline', title: 'Frauenkirche', strahler: 0 }, (b) => {
   const { F } = b;
   const near = !b.lod;
   const brick = 0xd08b67;
@@ -252,7 +250,7 @@ landmark('frauenkirche', { places: ['München'], slot: 'skyline', title: 'Frauen
 // =============================================================================================================
 // Leipzig: Völkerschlachtdenkmal (als Bauwerk, ruhig und würdevoll)
 // =============================================================================================================
-landmark('voelkerschlachtdenkmal', { places: ['Leipzig'], slot: 'skyline', title: 'Völkerschlachtdenkmal' }, (b) => {
+landmark('voelkerschlachtdenkmal', { places: ['Leipzig'], slot: 'skyline', title: 'Völkerschlachtdenkmal', strahler: 0 }, (b) => {
   const { F, G, W } = b;
   const near = !b.lod;
   const stone = 0xb9a98f;
@@ -351,7 +349,7 @@ export function baroqueHelm(b, x, y, z, s, c) {
   F.box(x, y + 21.0 * s, z, 1.5 * s, 0.24 * s, 0.24 * s, c.gold);
 }
 
-landmark('fuldaerDom', { places: ['Fulda'], slot: 'square', title: 'Dom St. Salvator' }, (b) => {
+landmark('fuldaerDom', { places: ['Fulda'], slot: 'square', title: 'Dom St. Salvator', strahler: 0 }, (b) => {
   const { F, G } = b;
   const near = !b.lod;
   const D = FULDA;
@@ -531,7 +529,7 @@ export function galleryMill(b, x, z) {
   for (const a of [Math.PI / 4, -Math.PI / 4, (3 * Math.PI) / 4]) {
     onOctFace(b, x, z, a, 4.6, 4.2, 0, 4.4, () => {
       G.rect(0, 2.95, 0.03, 0.9, 1.2, M.frame);
-      G.rect(0, 3.05, 0.05, 0.7, 1.0, M.pane);
+      G.rect(0, 3.05, 0.05, 0.7, 1.0, M.pane, { licht: b.brennt(a, 3) });
     });
   }
   // 2) Galerie: Boden als Ring, Pfosten, Handlauf, Streben
@@ -555,7 +553,7 @@ export function galleryMill(b, x, z) {
     if (!near && y > 8) continue;
     onOctFace(b, x, z, a, 3.9, 2.7, 4.7, 14.2, () => {
       G.rect(0, y - 4.7 - 0.08, 0.03, 0.66, 0.86, M.frame);
-      G.rect(0, y - 4.7, 0.05, 0.5, 0.7, M.pane);
+      G.rect(0, y - 4.7, 0.05, 0.5, 0.7, M.pane, { licht: b.brennt(a, y) });
     });
   }
   // 4) Krühring und Kappe (halbes Ellipsoid), Windrose hinten
@@ -657,7 +655,7 @@ landmark('muehlenmuseum', {
 // =============================================================================================================
 const HAN = { stone: 0xdccfb6, shade: 0xc2b398, cornice: 0xeae0cc, copper: 0x7fae98, copperDark: 0x5f8f7b, pane: 0x4f5c6c, door: 0x4a3d34, gold: 0xe2b84e, water: 0x86bcd4 };
 
-landmark('neuesRathaus', { places: ['Hannover'], slot: 'skyline', far: true, title: 'Neues Rathaus' }, (b) => {
+landmark('neuesRathaus', { places: ['Hannover'], slot: 'skyline', far: true, title: 'Neues Rathaus', strahler: 0 }, (b) => {
   const { F, G, W } = b;
   const near = !b.lod;
   const H = HAN;

@@ -286,6 +286,8 @@ Der ganze Lauf (wiederholbar, ausgehend vom Netz ohne Rasthöfe):
 - Flüsse in Europa: OpenStreetMap (© OpenStreetMap-Mitwirkende, ODbL), über Overture Maps; `src/map/water-data.js`
   ist eine daraus abgeleitete Datenbank und steht damit unter der Open Database License
   (https://opendatacommons.org/licenses/odbl/). Seen und die Flüsse außerhalb Europas: Natural Earth (gemeinfrei)
+- Sterne am Nachthimmel: d3-celestial (Copyright (c) 2015, Olaf Frohn, BSD-3-Clause), der Wortlaut der Lizenz steht in
+  `src/map/credits.js` und im Spiel unter „Über das Spiel“
 
 ## Flüsse und Seen (`wasser.mjs` → `src/map/water-data.js`)
 
@@ -343,6 +345,22 @@ mit den Bergen der Gegend (`src/map/skyline.js`). COMMON.md §9: das Navi zeigt 
   base64, rund 490 KB), im Spiel einmal beim Start ausgepackt (`src/map/landscape.js`).
 - Die Schwellen der Karte (`src/map/landpaint.js` FOREST_T, URBAN_T) sind so gewählt, dass die gemalte Waldfläche
   dem Waldanteil von WorldCover entspricht; `tools/landschaft-test.mjs` prüft das.
+
+## Nachthimmel (`sterne.mjs` → `src/world/sterne-daten.js`)
+
+Die Sterne und der Mond über Erlensee an Heiligabend 2026 um 18:30 Uhr (17:30 UTC), fest für jede Nacht und jeden Ort des
+Spiels:
+
+    node tools/map/sterne.mjs <stars.6.json>
+
+- **Sterne**: `data/stars.6.json` aus dem npm-Paket [d3-celestial](https://github.com/ofrohn/d3-celestial) 0.7.35 (BSD),
+  zusammengestellt aus dem Katalog XHIP (Anderson und Francis 2012, VizieR V/137D). Das Paket wird nur als Daten gelesen
+  und steht nicht in `package.json`. Rund 2.400 Sterne bis Größe 6 stehen gerade über dem Horizont, jeder braucht sechs
+  Zeichen: Ort in der Himmelskarte, Helligkeit, Farbe. Den Yale Bright Star Catalogue haben wir verworfen: Er liegt zwar
+  überall frei herum, seine Autoren erlauben aber keine veränderten Kopien.
+- **Mond**: sein Ort am Himmel aus PyEphem 4.2.1, seine Drehung nach den Formeln der IAU (Archinal u. a. 2011), Lage und
+  Größe der Meere nach der [Liste des USGS](https://www.fourmilab.ch/earthview/lunarform/maria.html).
+- `tools/sternhimmel-test.mjs` vergleicht 21 bekannte Sterne und den Mond mit einer zweiten Rechnung (PyEphem).
 
 ## Küsten, Grenzen und Länder (`land.mjs` → `src/map/land.js`)
 

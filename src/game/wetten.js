@@ -60,6 +60,9 @@ export const WETTEN = {
     },
     done: (g, w) => g.t - w.t0 >= w.secs,
     lost: (g, w) => g.stats.crashes !== w.hits || scratchMarks(g.player.damage) !== w.marks,
+    // (im Stand ruht sie. Code-Audit 11 R69-A7, 23.12.2026: „3 Minuten ohne Kratzer und Rempler“ gewann auch, wer nach dem
+    // Hupen anhielt und wartete)
+    halt: (g) => g.player.kmh < 3,
     show: (g, w) => (g.t - w.t0) / w.secs,
   },
   tempo: {

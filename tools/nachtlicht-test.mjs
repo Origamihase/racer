@@ -507,6 +507,163 @@ const cockpitBild = (c, nacht = 0) => c.update({ dt: 1 / 60, t: 1, steer: 0, spe
     ok(dreiecke(marken.geo(name).gloss, 'gloss', true).some((t) => t.lampe && Math.max(...t.q.map((p) => p[1])) > 12), `${name}: Der Leuchtturm hat nachts kein Licht`);
   }
 
+  // Kein Wahrzeichen steht nachts als grauer Umriss da („Grafik weiter verbessern“, Teil 14): Der Kölner Dom, die Burg in
+  // Cochem und 119 andere hatten kein einziges Licht. Burgen, Dome und Türme stehen jetzt im Licht von Strahlern (landmark:
+  // strahler), die Wand und nicht nur ein Zipfel davon, alles andere hat helle Fenster oder Lampen, nah und fern dieselben:
+  // Beim Heranfahren geht nichts an. Dunkel bleibt nur, was hier steht.
+  const DUNKEL = {
+    alpenGipfel: 'ein Berg', langeAnna: 'ein Fels', skylineLetters: 'Buchstaben am Hang', containerStack: 'Container am Kai', zooEingang: 'abends geschlossen',
+    ferropolis: 'Licht nur bei Konzerten', eisernerSteg: 'kein Beleg für eine Beleuchtung',
+  };
+  const { META } = await import('../src/world/kit/wahrzeichen-liste.js');
+  const { istAngestrahlt, weichheit, STRAHLER } = await import('../src/curve.js');
+  // (so hell ist die Wand h Bandbreiten über den Strahlern, wie im Shader, ohne die Lichtkegel)
+  const schein = (h) => (h > 0 ? STRAHLER.oben + (1 - STRAHLER.oben) * 2 ** (-h / STRAHLER.halb) : 2 ** (h / STRAHLER.unten));
+  const licht = (name, fern) => {
+    const r = { scheiben: 0, lampen: [], wand: 0, strahl: 0, mauer: 0, mauerlicht: 0 };
+    const fuss = META[name]?.strahler ?? 0;
+    const teile = marken.list().filter((n) => n === name || n.startsWith(name + ':spin')).map((n) => marken.geo(n, fern));
+    teile.forEach((g, k) => {
+      for (const t of dreiecke(g.gloss, 'gloss', true)) if (t.lampe) r.scheiben += flaeche(t);
+      for (const t of dreiecke(g.light, 'light')) r.lampen.push([0, 1, 2].map((i) => (t.q[0][i] + t.q[1][i] + t.q[2][i]) / 3 + (i ? 0 : 1000 * k)));
+      for (const eimer of ['fixed', 'tint', 'roof']) {
+        const form = g[eimer]?.attributes.cwForm.array;
+        const I = g[eimer]?.index?.array;
+        dreiecke(g[eimer], eimer).forEach((t, i) => {
+          const v = form[I ? I[i * 3] : i * 3];
+          const A = flaeche(t);
+          r.wand += A;
+          if (!istAngestrahlt(v)) return;
+          r.strahl += A;
+          const n = kreuz(minus(t.q[1], t.q[0]), minus(t.q[2], t.q[0]));
+          if (A < 1e-6 || Math.abs(n[1]) > 0.4 * A || weichheit(v) > 0 || Math.min(...t.q.map((p) => p[1])) < fuss - 1) return;
+          r.mauer += A;
+          r.mauerlicht += A * schein(v - 1000 * Math.floor((v + 500) / 1000));
+        });
+      }
+    });
+    return r;
+  };
+  const nahe = (p, L) => L.some((q) => Math.hypot(...minus(p, q)) < 1.6);
+  // … und in einer Skyline jeder Turm: In Frankfurt standen 15 von 26 Türmen und Blöcken ganz dunkel zwischen den hellen, in
+  // Chicago der zweithöchste. Türme sind Haufen steiler Flächen im Grundriss (Felder von 6 m), in jeder Höhe für sich: Unten
+  // berührt ein hoher seine Nachbarn und erbte ihr Licht (One World Trade Center). Man fährt von links vorn heran und sieht,
+  // was dort steht (x < 0) oder in den ersten 110 m, dahinter nur noch, was höher als 35 m ist
+  const NATUR = { goldenGate: 'Hügel am Ufer', innsbruck: 'die Nordkette', teide: 'ein Vulkan', tafelberg: 'ein Berg', mittelmeerDorf: 'der Fels unter dem Dorf' };
+  const HOEHEN = [12, 45, 80, 120];
+  const dunkleTuerme = (name, fern) => {
+    const [g, stufen] = [marken.geo(name, fern), HOEHEN.map(() => new Map())];
+    for (const eimer of ['fixed', 'tint', 'gloss', 'light', 'roof']) {
+      const form = g[eimer]?.attributes.cwForm?.array;
+      const I = g[eimer]?.index?.array;
+      dreiecke(g[eimer], eimer, true).forEach((t, i) => {
+        const [u, v] = [minus(t.q[1], t.q[0]), minus(t.q[2], t.q[0])];
+        const n = kreuz(u, v);
+        const A = Math.hypot(...n) / 2;
+        const hell = t.lampe || (form && istAngestrahlt(form[I ? I[i * 3] : i * 3]));
+        if (A < 1e-6 || (!hell && (Math.abs(n[1]) > 0.6 * A || Math.max(...t.q.map((p) => p[1])) < 12))) return;
+        const k = Math.max(1, Math.ceil(Math.max(Math.hypot(u[0], u[2]), Math.hypot(v[0], v[2])) / 6), Math.ceil(Math.max(Math.abs(u[1]), Math.abs(v[1])) / 20));
+        for (let a = 0; a < k; a++) for (let c = 0; c < k - a; c++) {
+          const [s1, s2] = [(a + 1 / 3) / k, (c + 1 / 3) / k];
+          const [x, y, z] = [0, 1, 2].map((d) => t.q[0][d] + s1 * u[d] + s2 * v[d]);
+          const ort = [Math.floor(x / 6), Math.floor(z / 6)];
+          HOEHEN.forEach((ab, nr) => {
+            if (nr && y < ab) return;
+            const f = stufen[nr].get(ort.join()) ?? { ort, wand: 0, licht: 0, hoch: 0 };
+            stufen[nr].set(ort.join(), f);
+            f[hell ? 'licht' : 'wand'] += (2 * A) / (k * (k + 1));
+            f.hoch = Math.max(f.hoch, y);
+          });
+        }
+      });
+    }
+    const dunkel = [];
+    stufen.forEach((felder, nr) => {
+      const offen = new Map([...felder].filter(([, f]) => f.wand > 15 && f.hoch > 14));
+      for (const [key, start] of offen) {
+        if (!offen.delete(key)) continue;
+        const [rand, turm] = [[start], { x: 0, z: 0, n: 0, wand: 0, licht: 0, hoch: 0 }];
+        while (rand.length) {
+          const f = rand.pop();
+          turm.n++;
+          turm.x += f.ort[0] * 6;
+          turm.z += f.ort[1] * 6;
+          turm.wand += f.wand;
+          turm.licht += f.licht;
+          turm.hoch = Math.max(turm.hoch, f.hoch);
+          for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) {
+            const o = [f.ort[0] + i, f.ort[1] + j].join();
+            if (offen.has(o)) rand.push(offen.get(o));
+            else turm.licht += felder.get(o)?.licht ?? 0; // (das Fensterband des Europaturms steht weiter vor als seine Wand)
+            offen.delete(o);
+          }
+        }
+        if (turm.wand > 400 && turm.licht < 0.3 && (turm.hoch > 35 || turm.x < 0 || turm.z / turm.n > -110)) {
+          dunkel.push(`bei (${(turm.x / turm.n).toFixed(0)}, ${(turm.z / turm.n).toFixed(0)}), ${nr ? `ab ${HOEHEN[nr]} m, ` : ''}${turm.hoch.toFixed(0)} m hoch`);
+        }
+      }
+    });
+    return dunkel;
+  };
+  // Von diesen Stücken steht nur ein Bau im Flutlicht, der Rest hat Fenster und Lampen: [Name, kleinste Ecke, größte Ecke]
+  const TEILE = {
+    nycSkyline: [['der Freiheitsstatue', [-104, 2, -52], [-76, 60, -24]]],
+    goldenGate: [['dem rechten Pylon', [120, 45, -83], [130, 82, -57]], ['dem linken Pylon', [-130, 45, -83], [-120, 82, -57]]],
+    mittelmeerDorf: [['der Kirche', [-5.5, 0, -90.5], [10, 60, -73.5]]],
+    hohenzollernbruecke: [['den Bögen', [-123, 8, -46], [123, 30, -24]]],
+  };
+  for (const [name, teile] of Object.entries(TEILE)) for (const fern of [false, true]) for (const [was, von, bis] of teile) {
+    let [wand, hell] = [0, 0];
+    const g = marken.geo(name, fern).fixed;
+    const [form, I] = [g.attributes.cwForm.array, g.index?.array];
+    dreiecke(g, 'fixed').forEach((t, i) => {
+      if ([0, 1, 2].some((d) => t.q.some((p) => p[d] < von[d] || p[d] > bis[d]))) return;
+      const [n, A] = [kreuz(minus(t.q[1], t.q[0]), minus(t.q[2], t.q[0])), flaeche(t)];
+      if (Math.abs(n[1]) > 1.6 * A) return; // (Dächer und Böden; ein schräger Stab der Bögen zählt mit)
+      wand += A;
+      if (istAngestrahlt(form[I ? I[i * 3] : i * 3])) hell += A;
+    });
+    ok(wand > 100 && hell > 0.9 * wand, `${name}${fern ? ' (fern)' : ''}: kein Flutlicht auf ${was} (${hell.toFixed(0)} von ${wand.toFixed(0)} m² Wand)`);
+  }
+  let [strahler, umriss] = [0, 0];
+  for (const name of marken.list()) {
+    if (name.includes(':spin')) continue;
+    const [nah, weit] = [licht(name), licht(name, true)];
+    for (const [wo, l] of [['', nah], [' (fern)', weit]]) {
+      const hell = l.strahl > 0.1 * l.wand || l.scheiben > 0.5 || l.lampen.length > 0;
+      ok(hell || DUNKEL[name], `${name}${wo}: steht nachts als grauer Umriss da, ohne Strahler, Fenster und Lampe`);
+      ok(!hell || !DUNKEL[name], `${name}${wo}: hat Licht, steht aber in der Liste der dunklen (${DUNKEL[name]})`);
+      if (!hell) umriss++;
+    }
+    if (!DUNKEL[name]) for (const fern of [false, true]) {
+      const d = dunkleTuerme(name, fern);
+      ok(!d.length || NATUR[name], `${name}${fern ? ' (fern)' : ''}: ohne ein helles Fenster ${d.length === 1 ? 'steht ein Turm' : `stehen ${d.length} Türme`} ${d.slice(0, 4).join('; ')}`);
+    }
+    if (META[name]?.strahler !== undefined) {
+      strahler++;
+      ok(nah.strahl > 0.6 * nah.wand && weit.strahl > 0.6 * weit.wand, `${name}: Die Strahler treffen nur ${(100 * nah.strahl / nah.wand).toFixed(0)} % des Baus, fern ${(100 * weit.strahl / weit.wand).toFixed(0)} %`);
+      // (Burgen auf einem Berg: Die Strahler stehen am Fuß der Mauer, nicht unten im Tal)
+      const [m, w] = [nah.mauerlicht / nah.mauer, weit.mauerlicht / weit.mauer];
+      ok(!(META[name].strahler > 5) || (m > 0.65 && w > 0.65), `${name}: Auf der Mauer kommen nur ${(100 * m).toFixed(0)} % des Lichts an, fern ${(100 * w).toFixed(0)} %`);
+    }
+    if (!marken.info(name).far) continue;
+    const [mehr, weniger] = [Math.max(nah.scheiben, weit.scheiben), Math.min(nah.scheiben, weit.scheiben)];
+    ok(mehr < 2 || weniger > 0.5 * mehr, `${name}: Beim Heranfahren gehen Fenster an oder aus, nah sind ${nah.scheiben.toFixed(1)} m² hell, fern ${weit.scheiben.toFixed(1)} m²`);
+    const um = [nah.lampen.filter((q) => !nahe(q, weit.lampen)).length, weit.lampen.filter((q) => !nahe(q, nah.lampen)).length];
+    ok(!um[0] && !um[1], `${name}: Beim Wechsel zur Nahform gehen Lampen an oder aus (${um[0]} Dreiecke nur nah, ${um[1]} nur fern)`);
+  }
+  ok(strahler > 80, `Nur ${strahler} Wahrzeichen mit Strahlern gefunden`);
+  // Fugen und Zierstreifen (licht: false) bleiben dunkel, eine Glaskrone (licht: true) ist rundum hell, sonst brennt ein Teil
+  const { fensterband } = await import('../src/world/kit/wahrzeichen-formen.js');
+  const brennend = (licht) => {
+    const n = [0, 0];
+    const G = { mesh: (P, N, idx, col, o) => { n[o.licht ? 1 : 0] += idx.length; } };
+    for (let zeile = 0; zeile < 9; zeile++) fensterband({ G, lod: 0, brennt: (x, y) => (x + y) % 3 === 0 }, [[-20, -20], [-20, 20], [20, 20], [20, -20]], 0, 3, zeile, 0x334455, { licht });
+    return n[1] / (n[0] + n[1]);
+  };
+  ok(brennend(false) === 0 && brennend(true) === 1 && brennend() > 0.2 && brennend() < 0.8, `Fensterbänder: licht false, true und ohne Angabe sind zu ${[false, true, undefined].map((v) => (100 * brennend(v)).toFixed(0)).join(', ')} % hell`);
+  ok(umriss <= 2 * Object.keys(DUNKEL).length, `${umriss} Formen ohne Licht`);
+
   // Die Szenen der SkylineTV-LIVE-Stadt: Dort sitzen die Scheiben auch in Zügen und Kabinen mit runder Front, darum zählt
   // die helle Fläche. An Bauplatz und Anbau hatten die Rohbauten fern gar kein Fenster: Beim Heranfahren ging das Licht an.
   const stadt = kits.find(([n]) => n === 'modellstadt')[1];

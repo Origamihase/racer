@@ -1,10 +1,10 @@
 # SkylineTV LIVE – Personen und Figuren
 
-Themenübersicht aus den Befunden zu den ersten 583 Transkripten (Eingang: `_eingang/personen.txt`, 1.186 Zeilen), am 22. und 23.12.2026 ergänzt um 166 Belege aus der zweiten Lesung mit den Whisper-Abschriften (jetzt 623 Videos), aus Twitch-Clips und aus dem Podcast Henke's Corner. Sortiert nach Bedeutung: Team und Mods zuerst, danach Stammzuschauer, Streamer-Kollegen, Adams eigene Figuren, wiederkehrende Passanten-Typen und Prominente. Am Ende stehen die Einzelstücke.
+Themenübersicht aus den Befunden zu den ersten 583 Transkripten (Eingang: `_eingang/personen.txt`, 1.186 Zeilen), am 22. und 23.12.2026 ergänzt um 280 Belege aus der zweiten Lesung mit den Whisper-Abschriften (jetzt 623 Videos), aus Twitch-Clips und aus dem Podcast Henke's Corner. Sortiert nach Bedeutung: Team und Mods zuerst, danach Stammzuschauer, Streamer-Kollegen, Adams eigene Figuren, wiederkehrende Passanten-Typen und Prominente. Am Ende stehen die Einzelstücke.
 
 Hinweise zur Lesart:
 - Belege kommen aus vier Quellen: aus den Videos des Kanals (`youtu.be` mit Sprungmarke), aus Twitch-Clips (`clips.twitch.tv`, ohne Sprungmarke; das Datum ist auch hier der Tag des Streams) und aus dem Podcast Henke's Corner #72 mit Adam. Er wurde am 21.02.2025 aufgenommen und erschien am 05.03.2025, seine Zeilen beginnen mit „Podcast“. Einzelne Belege führen ins SkylineTV-Wiki (`skylinetv.live`), auch dort ist das Datum der Tag des Streams, soweit es einen gibt.
-- Namen sind so geschrieben, wie sie in den Befunden stehen. Viele Namen kommen aus automatischen Transkripten, deshalb gibt es oft mehrere Schreibweisen (z. B. Christine/Christina, Jakuno/yakuno/Kuno). Wo unklar ist, ob zwei Schreibweisen dieselbe Person meinen, steht das dabei.
+- Namen sind so geschrieben, wie sie in den Befunden stehen. Viele Namen kommen aus automatischen Transkripten, deshalb gibt es oft mehrere Schreibweisen (z. B. Christine/Christina). Yakuno und DomCe stehen in der Schreibweise des Wikis, die Untertitel hören „Jakuno“, „Kuno“ und „Domse“. Wo unklar ist, ob zwei Schreibweisen dieselbe Person meinen, steht das dabei.
 - Markierungen nach Auftrag: **[kein Gag]** steht bei Gesundheit/Behinderung, Tod, Politik, privaten Details Dritter, Spott über Privatpersonen und echten Marken.
 - Das Datum vor jedem Beleg ist der Tag des Streams; steht „(Upload)“ dahinter, ist nur bekannt, wann das Video hochgeladen wurde. Auch die Einleitungen nennen den Tag des Streams.
 - Zeitstempel sind in Sekunden umgerechnet. Belege ohne `?t=` stammen aus der Videobeschreibung, und die wurde erst beim Hochladen geschrieben.
@@ -52,17 +52,42 @@ CF kommt aus Hamburg, macht bei Massengeschmack TV mit und hat einen eigenen Twi
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=86 · Dank zum Start: „Er ist mein Check24, was die ganze Technik angeht“ und „der absolute Ehrenmann im Durchsagen von Chatnachrichten“
 - insgesamt rund 50 Erwähnungen
 
+### IceDragon („Eisdragon“, „Icy“) – vom Ehrenkameramann zur Stimme im Ohr
+Niemand aus dem Team war bei so vielen Streams dabei wie IceDragon: laut Streamliste des Wikis 433-mal im Sprachstudio (28.12.2017 bis 30.8.2026) und 38-mal an der Kamera. Im echten Leben heißt er Chris, deshalb unterscheidet Adam zeitweise zwischen MG-Chris, Ravensburg-Chris und Ice-Dragon-Chris. Angefangen hat er am 31.8.2017 in Bamberg als „Ehrenmann, weil du ein ehrenamtlicher Mann bist“. Von ihm stammt auch der Windschutz mit dem SkylineTV-Logo am Mikrofon, und laut Wiki war er der erste 4K-Kameramann. Die Abschriften hören „Eicy“, „IC“, „Eisi“ oder „Eisdrecken“.
+- 2017-08-31 · https://youtu.be/Ug-_17YMpTw?t=418 · Bamberg, 31.8.2017, der erste Einsatz: „Du bist ein Ehrenmann, weil du ein ehrenamtlicher Mann bist“
+- 2017-10-05 · https://youtu.be/9gUbPeF9DaI?t=3206 · Talk-Stream, 5.10.2017, der Lohn: „Ich werde ihm wieder eine völlig magere Aufmerksamkeit zu Entschädigung zukommen lassen.“
+- 2017-10-19 · https://youtu.be/uBEI3SSfbCA?t=14553 · Talk-Stream, 19.10.2017, er ruft selbst an: „Ich bin es ja gewohnt, dass ich eigentlich nur hinter der Kamera stehe und nichts zu sagen habe.“ – „Dann ist heute ein großer Tag.“
+- 2017-10-19 · https://youtu.be/uBEI3SSfbCA?t=15310 · Einblendungen sieht Adam unterwegs nicht. Sein Vorschlag: „Du müsstest ja im Prinzip nur dem Kameramann noch einen kleinen Monitor um den Hals hängen.“
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=1466 · Augsburg, 2.11.2017, er kommt von der Toilette zurück und ist offenbar durch einen Tisch ersetzt: „wir haben einfach die kamera lieblos abgestellt“
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=11690 · Augsburg, 2.11.2017, sechs Kilometer bis zum Uni-Brunnen: „Kameramann, ist es weiß?“ – „Äh, nee, blau.“
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=20777 · Augsburg, 2.11.2017: Malte grübelt über den Namen. Ein Eisdrache, da müsse das Herz ja ganz kalt sein: „Ich weiß nicht, ob das für mich was wäre.“
+- 2017-12-28 · https://skylinetv.live/wiki/index.php?title=28.12.2017_Elend · Elend im Harz: sein erster Einsatz im Sprachstudio
+- 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=161 · Nürnberg, 1.2.2018: überrascht Adam mit dem Mikrofon-Windschutz samt SkylineTV-Logo
+- 2018-02-01 · https://youtu.be/15dMc9rcCLo?t=7110 · Nürnberg, 1.2.2018: rennt mit dem Guide und der Kamera weg, während Adam nur seine Klemmbausteine in der Hand hat
+- 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=5023 · Ingolstadt, 15.3.2018, Adam bekommt ihm beim Filmen die Jacke nicht zu: „Soll ich mich selber anziehen?“ – „Aber wer hält dann die Kamera?“
+- 2018-03-15 · https://youtu.be/iFPh4Q1aXaY?t=8763 · Ingolstadt, 15.3.2018, die Beförderung: „Du bist Moderator geworden.“ – „Es ist ein Upgrade, also wahrscheinlich noch Praktikant, unbezahlt, wir wissen es nicht.“
+- 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=10910 · Potsdam, 22.3.2018, auf der Fahrt zum Filmpark spielt offenbar er das Kind auf dem Rücksitz: „wie weit ist das noch? Mir ist langweilig.“
+- https://skylinetv.live/wiki/index.php?title=IceDragon · Wiki-Seite: moderiert jeden Montag eine Sendung in seinem eigenen Webradio und „mag keine Kinderstimmen“
+
 ### Nachfolger im Sprachstudio: Nils, Eisi und die „Sprachbox“
-Ab 2022 heißt das Sprachstudio auch „Sprachbox“. Genannt werden offenbar Ice Dragon (die Untertitel hören „Assi“, Whisper hört „IC“) für Sprachstudio und Technik und „anonym“ für die Weiterentwicklung. Nils ist ab 2023 Mod, Kameramann und Sprachstudio in einer Person. 2025 verabschiedet sich Adam mit „Danke schön Eisi bei mir im Sprachstudio“.
+Ab 2022 heißt das Sprachstudio auch „Sprachbox“. Genannt werden offenbar Ice Dragon (die Untertitel hören „Assi“, Whisper hört „IC“) für Sprachstudio und Technik und „anonym“ für die Weiterentwicklung. Nils sitzt seit Februar 2021 im Sprachstudio und moderiert den Chat (siehe seinen eigenen Abschnitt). 2025 verabschiedet sich Adam mit „Danke schön Eisi bei mir im Sprachstudio“.
 - 2022-04-15 · https://youtu.be/3-VHUGBulVs?t=1274 · Frühjahr 2022: Icy, offenbar Eisdragon, spricht Adam ins Ohr und kommt sogar in seinem Schlagerlied vor: „Icy in meinem Ohr“
-- 2022-08-06 · https://youtu.be/_kStNUwezjY?t=1265 · Dank an Kameramann Domse, offenbar Ice Dragon (Sprachstudio und Technik), „anonym“ (Weiterentwicklung) und die Mods
-- 2022-10-15 · https://youtu.be/7jWGNa7FQm0?t=1412 · Dank an Jakuno (Kamera), das Sprachstudio (offenbar Ice Dragon) und die Mods
+- 2022-08-06 · https://youtu.be/_kStNUwezjY?t=1265 · Dank an Kameramann DomCe, offenbar Ice Dragon (Sprachstudio und Technik), „anonym“ (Weiterentwicklung) und die Mods
+- 2022-10-15 · https://youtu.be/7jWGNa7FQm0?t=1412 · Dank an Yakuno (Kamera), das Sprachstudio (offenbar Ice Dragon) und die Mods
 - 2023-07-30 · https://youtu.be/lmAkhQf6urA?t=1367 · Nils als Mod, der Bans live nachschaut
 - 2023-08-20 · https://youtu.be/UOjlylsAds0?t=305 · Maker Faire Hannover 2023: Beim Surfen im Internet von 2003 hilft offenbar Eisdragon. Wikipedia hat dort erst 25.000 Artikel: „Das ist ja süß.“
 - 2023-08-25/27 · https://youtu.be/0ddoDm6SZcE?t=524 · Adam liest offenbar eine Chatzeile vor: „Kann es sein, dass du dumm bist?“ und kontert: „Nee, kann es sein, dass du gleich gebannt bist?“
 - 2024-08-03 · https://youtu.be/DEDUCnEXSjw?t=1488 · laut Abspann imp und yakuno an der Kamera, in der Regie abwechselnd Nils und Eis (vermutlich Eisdragon)
 - 2024-10-06 · https://youtu.be/--P9hE3NgmM?t=1399 · Flo an der Kamera, Nils im Sprachstudio
 - 2025-06-07/08 · https://youtu.be/UTriIJ2nwDo?t=1406 · „Danke schön Eisi bei mir im Sprachstudio“
+
+### Nils – das „Superhirn“ im Sprachstudio
+Nils sitzt laut Streamliste des Wikis seit dem 6. Februar 2021 in 118 Streams im Sprachstudio und moderiert den Chat. Berühmt ist er für sein Gedächtnis: Er weiß zu fast jeder Situation, wann es sie bei SkylineTV schon einmal gab. Das Wiki nennt ihn „Superhirn von SkylineTV LIVE“ und führt ihn mit technischen Daten: Antrieb Hybrid, Rechenleistung „10-20 x Einsteins Gehirn“, Akku „2 Atomkraftwerke, muss quasi nie aufgeladen werden“, Baujahr unbekannt, „erschien plötzlich“.
+- 2022-09-10 · https://youtu.be/Sj7YzOXpNjc?t=1305 · Madeira, 10.9.2022, der Chat meldet, das Restaurant habe zu. Nils sieht nach, es öffnet in 20 Minuten: „Na also, was macht ihr denn da Panik?“
+- 2023-07-30 · https://youtu.be/lmAkhQf6urA?t=1356 · Mainz, 30.7.2023, ein Fan fragt, warum er gebannt ist: „Gucken wir live nach.“ Nils soll eine „Live-Analyse“ machen
+- 2024-05-11 · https://youtu.be/rLplHgzMCDk?t=73 · Hafengeburtstag Hamburg, 11.5.2024: Vor Adam steht eine seiner ersten zehn Zuschauerinnen, und er weiß es nur aus dem Kopfhörer: „hilft gerade auch Nils, unfassbar“
+- 2024-12-31 · https://clips.twitch.tv/HomelyVictoriousCormorantSMOrc-9CERCrwY_HgRBsyC · Köln, Silvester 2024, Lob mitten im Feuerwerk: „Nils, gute Arbeit.“
+- https://skylinetv.live/wiki/index.php?title=Nils · Wiki-Seite mit den technischen Daten
 
 ### Tom – erster Kameramann und „Co-Produzent“
 Tom kommt aus Berlin, war laut Adam lange bei RTL und war 2017 der feste Kameramann. Adam nennt ihn „Co-Produzent von SkylineTV“ („wir ist halt Tom und ich“). Weil er oft weit anreisen musste, sprangen andere ein. Das Equipment lieh er auch dann. 2018 kommt er noch gelegentlich.
@@ -104,13 +129,15 @@ Chris kommt aus dem Massengeschmack-Umfeld und ist 2017–2018 der häufigste Ka
 - 2018-06-21 · https://youtu.be/6d8w-vcrk18?t=86 · Chris aus Hamburg an der Kamera („mein Check24“ ist CF, Geburtstag hat Eisdragon)
 
 ### Kameraleute der Twitch-Zeit (2022–2026)
-Ab 2022 sind die Kameraleute meist gebucht oder kommen aus dem Team. Genannt werden Domse, Jakuno/Kuno (häufigste Schreibweisen), Bauma, Flo, Nils, Carsten, Thomas Weberruß und Jonas. Ein Running Gag ist „wir haben den Kameramann verloren“. Adam wird einmal für den „Tontechniker von Monte“ gehalten und spielt mit. Flo sprang 2023 Bungee. 2025 erinnert ein 17-jähriger Zuschauer an ein Jobangebot von der Gamescom, Adam stellt ihn auf der Stelle ein und schickt Flo in die Pause.
+Ab 2022 sind die Kameraleute meist gebucht oder kommen aus dem Team. Genannt werden DomCe, Yakuno, Bauma, Flo, Florian, Carsten, Thomas Weberruß und Jonas. Ein Running Gag ist „wir haben den Kameramann verloren“. Adam wird einmal für den „Tontechniker von Monte“ gehalten und spielt mit. Flo sprang 2023 Bungee. 2025 erinnert ein 17-jähriger Zuschauer an ein Jobangebot von der Gamescom, Adam stellt ihn auf der Stelle ein und schickt Flo in die Pause.
+- 2018-05-24 · https://skylinetv.live/wiki/index.php?title=24.05.2018_Bocholt · Bocholt, 24.5.2018: Florian ist zum ersten Mal an der Kamera, Adam stellt ihn als „Fabian“ vor
 - 2022-07-15/18 · https://youtu.be/UjbooTZ-VTk · Kamera Thomas Weberruß, Schnitt shocki5
 - 2022-08-25/26 · https://youtu.be/yx7f3nEqOGQ?t=1480 · Gamescom 2022, der Dank am Ende: „Baumer und Yakuno. Zwei Kameramänner, damit dieses Gamescom-Spektakel dann professionell durchgezogen wird“ (gemeint ist Bauma)
-- 2023-02-16 · https://youtu.be/FgghJ5G11IA?t=0 · Kameramann Domse, „extra gebucht“
+- 2023-02-16 · https://youtu.be/FgghJ5G11IA?t=0 · Kameramann DomCe, „extra gebucht“
 - 2023-04-08 (Upload) · https://youtu.be/ilw0ITu5QWE?t=365 · Kameramann Carsten massierte Adam, bis er im Stehen einschlief
 - 2023-07-15 · https://youtu.be/gfpDB6KsCCs?t=245 · Airbeat One 2023: „ich bin Murat und ich bin der Mensch, der immer“ Adams „Boxen tragen muss“
 - 2023-08-19 · https://youtu.be/elqhzjupvdU?t=769 · Kameramann Flo springt zum ersten Mal Bungee
+- 2023-08-19 · https://clips.twitch.tv/DullCovertJayNinjaGrumpy-Axm4s12O2rQfe0mT · Weeze, 19.8.2023, der Bungee-Sprung: „Flo! Aber mein Flo! Ich sehe ihn nicht mehr.“ Auch im Video: https://youtu.be/elqhzjupvdU?t=924
 - 2024-02-12 · https://youtu.be/SCftwqZKT1U?t=1364 · Bauma: „ein weiterer Fall von: wir haben den Kameramann verloren“
 - 2024-05-11 · https://youtu.be/rLplHgzMCDk?t=744 · Hafengeburtstag 2024: Ein Unbekannter schiebt Flo durch die Menge zum Schlepper-Ballett: „Irgendwie Robin Hood ein bisschen älter oder was?“
 - 2024-12-31 · https://youtu.be/ow8tRU17ptg?t=1343 · Silvester 2024 in Köln: „Cengiz, frohes Neues. Danke, dass du da bist heute.“
@@ -118,8 +145,38 @@ Ab 2022 sind die Kameraleute meist gebucht oder kommen aus dem Team. Genannt wer
 - 2025-01-05 · https://youtu.be/5UPO34y5bkY?t=1005 · 2025, ein Fan fragt nach Feuer, offenbar über Bauma: „Er hat immer 50.000 Werkzeuge bei sich.“
 - 2025-03-01 · https://youtu.be/5WrMvEulhHk?t=1889 · ein Passant fragt offenbar Adam: „Sind Sie dieser Tontechniker von Monte?“ – „Genau, ich mache immer die Lautsprecher, Lautstärkenanpassungen.“ (an der Kamera: Bauma)
 - 2025-03-02 · https://youtu.be/vi9jLkqra8A?t=710 · ein Zuschauer (17) erinnert an ein Jobangebot von der Gamescom und wird sofort eingestellt: „Flo, du hast Pause, du bist jetzt mit am Start. So einfach und so schnell seid ihr drin.“
-- 2026-04-19 · https://youtu.be/V0KkmYixWr0?t=1971 · Jakuno hält die Kamera auf 2,10 m Höhe
+- 2025-03-02 · https://youtu.be/vi9jLkqra8A?t=1494 · Bad Godesberg, 2.3.2025, beim Klettern auf den Wagen war Flo „graziöser hochgekommen als ich“
+- 2026-04-19 · https://youtu.be/V0KkmYixWr0?t=1971 · Yakuno hält die Kamera auf 2,10 m Höhe
+- https://skylinetv.live/wiki/index.php?title=DomCe · DomCe aus Kiel hat neben 30 Einsätzen an der Kamera auch den Bot für den Discord und die automatische Einblendung im Stream gebaut
 - insgesamt über 20 Erwähnungen
+
+### Yakuno – der häufigste Kameramann
+Yakuno kommt aus Mainz und war erst Spender im Chat. Am 8. Februar 2018 stand er in Ludwigsburg zum ersten Mal an der Kamera, heute führt er die Liste mit 203 Streams an, fast alle davon seit 2022. Als Zuschauer warb er für Göppingen. Dorthin kam SkylineTV LIVE laut Streamliste bis heute nie, dafür wurde er der häufigste Mann hinter der Kamera. Die Untertitel hören „Jakuno“, „Kuno“ oder „Ja, Kuhn“.
+- 2017-10-19 · https://youtu.be/uBEI3SSfbCA?t=9978 · Talk-Stream, 19.10.2017: 2 Euro für Göppingen. Das sei „ungefähr ein Sechzehntel des Datenvolumens, das wir heute verbraucht haben“
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=5680 · Augsburg, 2.11.2017, über Göppingen: „hatten wir bisher ungefähr in jedem Stream gefühlt, kam aber nie dran“
+- 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=67 · Ludwigsburg, 8.2.2018: „Applaus an den neuen Kamera-Ehrenmann“
+- 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=15660 · Bielefeld, 15.2.2018, der „Ehrenmann von letzter Woche“ spendet 2 Euro mit dem Text „Eine Stadt freut sich auf keine Spende“
+- 2018-06-07 · https://youtu.be/XuR-yL3Ily0?t=9876 · Malta, 7.6.2018: „unser Ehrenkameramann aus Ludwigsburg. Ne, Ludwigshafen war das, ne?“
+- 2022-10-15 · https://youtu.be/7jWGNa7FQm0?t=1412 · Bern, Hero Fest, 15.10.2022: Dank an Yakuno, das Sprachstudio und die Mods
+- 2023-02-03/04 · https://youtu.be/NB2QUngc59o?t=259 · Osijek, Februar 2023, Adam greift in der Graffiti-Ecke genau die Dose, die wie Monte heißt: „Yakuno, bitte bestätige hinter der Kamera, wo man dich nicht sehen kann, dass das Zufall ist.“
+- 2023-05-06 · https://youtu.be/Ogd5pVtmQRU?t=269 · Berlin, 6.5.2023, seine Flasche ist schon leer: „er ist ein Zauberer. Ich habe es nicht gesehen.“
+- 2024-07-27/29 · https://youtu.be/hA0KKxJvyhM?t=412 · Paris, Olympia 2024, Adam sucht Annika und Yakuno in der Menge: „Hallo, ich bin hier oben.“
+- 2024-11-23 · https://youtu.be/hTPANuVQmSE?t=621 · Braunschweig, 23.11.2024, beim Volleyball: „Yakuno hat offiziell keine Hände.“
+- 2026-02-23 · https://youtu.be/1id6oxNrd5k?t=1298 · Königsbrunn, 23.2.2026, im Supermarkt neben der Pfandflaschenpresse: „Yakuno an der Kamera und ich, wir schreddern gleich alles komplett. Also die Häppchen.“
+- 2026-05-28 · https://youtu.be/ioMFRR0NN_8?t=1362 · Riedlingen, 28.5.2026, es gibt Cola für den Kameramann: „ich spreche mich hiermit für eine Lohnerhöhung aus“
+- https://skylinetv.live/wiki/index.php?title=Yakuno · Wiki-Seite mit allen Einsätzen
+
+### Bauma – der „Messias“ der Straßenlaternen
+Bauma kommt aus dem Raum Frankfurt, war erst Guide (17 Streams seit dem Christopher Street Day in Frankfurt am 20.7.2019) und steht seit Januar 2020 in 82 Streams an der Kamera. Er hat immer alles dabei, ob Werkzeug, Spielzeug oder Akkus. Das Wiki schreibt ihm eine Superkraft zu: Mit einer Handbewegung bringt er Straßenlaternen zum Erlöschen. Der Clip dazu heißt „Der Messias“.
+- 2021-09-23 · https://skylinetv.live/wiki/index.php?title=23.09.2021_Bauma_ins_Bett_bringen_/_Kameraehrenmensch_Bauma_abholen · ein eigener VIP-Stream: „Bauma ins Bett bringen“
+- 2023-06-30 · https://youtu.be/zjr7m1sXgDo?t=748 · Splash-Festival, 30.6.2023, beim Warten auf freie Bahn: „Ich glaube, Bauma, ich habe mir das einfacher vorgestellt.“
+- 2023-07-21/23 · https://youtu.be/l64exJ41IIU?t=1336 · Parookaville, Juli 2023: „Da umarmt jemand Bauma. Was ist denn da los?“ … „Auf jeden Fall wurde ich gekuschelt. Ich weiß nur nicht warum.“
+- 2023-07-30 · https://youtu.be/jSAhkodse5Q?t=1267 · Mainz, 30.7.2023: Der Rucksack bleibt draußen, „weil das sieht man sonst im Stream und da sind Spielzeuge drin“
+- 2023-07-30 · https://youtu.be/jSAhkodse5Q?t=1274 · Mainz, 30.7.2023, ein Fußballspiel der Streamer: „Keine Kamera, Bauma! Magda kriegt doch keine Kamera, verdammte Axt!“
+- 2024-02-12 · https://youtu.be/SCftwqZKT1U?t=1760 · Fulda, Rosenmontag 2024, der Dank am Ende mit falschen Namen: „Monte war in der Regie, Knossi an der Kamera“ (es war Bauma)
+- 2025-03-01 · https://youtu.be/5WrMvEulhHk?t=1904 · Hanau, 1.3.2025: „Leck mich fett, Bauma. Ich dachte, du isst das jetzt.“ – „Ich hasse doch Tomaten.“
+- 2025-04-14/17 · https://youtu.be/FrBEZYdThPc?t=430 · Laufbandrad-Tour, April 2025, angeblich arbeitet er nicht: „Aber hallo, wer ist gerade ungefähr ein Kilometer ins Zimmer gesprintet und hat noch Akkus geholt?“
+- https://skylinetv.live/wiki/index.php?title=Bauma · die Superkraft: Straßenlaternen gehen „mittels einer simplen doch zugleich eleganten Handbewegung“ aus, erstmals am 20.7.2019
 
 ### Christine / Christina – Chat-Moderatorin mit dem „Bannhammer“
 Christine ist ab Juli 2017 ehrenamtliche Chat-Moderatorin und bis 2018 fast immer dabei. Adam dankt ihr für die „schöne angenehme Atmosphäre“. Sie „schwingt den Bannhammer“. In den Transkripten heißt sie auch Christina oder Christin.
@@ -131,7 +188,7 @@ Christine ist ab Juli 2017 ehrenamtliche Chat-Moderatorin und bis 2018 fast imme
 - 2018-01-25 · https://youtu.be/mfL9SKugyqo?t=46 · Malte und Christine: „Ehrenamtsfrauen, Ehrenamtsmänner“
 
 ### Weitere Mods: Eisdragon, Delta, Nils und andere
-Neben Malte und Christine moderieren 2017–2018 vor allem „Ice Dragon“/„Eisdragon“. Er stand auch einmal an der Kamera. Die Transkripte schreiben ihn auch Eceagon, Eisregen oder Eisbergen. 2023 wird Delta als „sehr langjähriger Zuschauer und Teammitglied und inzwischen auch Mod“ vorgestellt. Neben ihm steht Elten, laut Adam „der allererste Zuschauer“: „Ich bin seit Folge 1 mit dabei.“
+Neben Malte und Christine moderieren 2017–2018 vor allem „Ice Dragon“/„Eisdragon“. Er stand seit dem August 2017 auch 38-mal an der Kamera (siehe seinen eigenen Abschnitt). Die Transkripte schreiben ihn auch Eceagon, Eisregen oder Eisbergen. 2023 wird Delta als „sehr langjähriger Zuschauer und Teammitglied und inzwischen auch Mod“ vorgestellt. Neben ihm steht Elten, laut Adam „der allererste Zuschauer“: „Ich bin seit Folge 1 mit dabei.“
 - 2017-09-21 · https://youtu.be/uo8agJSjyG4 · „Ice Dragon“ an der Kamera
 - 2018-02-08 · https://youtu.be/lO2fVi53ztY?t=67 · Chat-Moderatoren Malte und Eisdragon („Ehrenmänner“)
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=12682 · Dank an die Mods Malte und Eisdragon und an CF
@@ -323,6 +380,71 @@ Julius war am 24. August 2017 in Braunschweig bei der Floßfahrt-Folge einer von
 - 2024-02-04 · https://youtu.be/7Gos6aPOktI?t=406 · „Du bist der Main-Protagonist deiner eigenen Hauptstory“
 - 2025-03-20/26 · https://youtu.be/4qq7M2erKg0?t=8 · Rückblick auf seine Stream-Geschichte; erwähnt „den unangenehmsten SkylineTV-LIVE-Moment aller Zeiten“ aus dem Torfhaus-Stream 2017
 
+### Smash und Sissi – die Guides aus Saarbrücken
+Smash kam aus dem Massengeschmack-Forum und führte mit Sissi (im Wiki „Pichucore“) am 31. Januar 2017 durch Saarbrücken, die fünfte Station der LIVE-Tour. Am 4. Januar 2018 luden beide zum Neujahrsempfang ein, im September 2018 zeigte Smash noch Trier. Laut Wiki war er seit der ersten Ausgabe der Show Zuschauer, und seine Benutzerseite war die allererste im ganzen Wiki. Sein Markenzeichen im Chat waren Kommentare, die Adam lieber nicht vorlas, und eine Vorliebe für Maggi in der 1-Liter-Flasche.
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=1042 · Saarbrücken, 31.1.2017, Smash soll Saarländisch für die Zuschauer sprechen: „Keine Ahnung, was soll ich denn da sagen?“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=2045 · Saarbrücken, 31.1.2017: „Kann ich dir ganz kurz das Mikro anvertrauen?“ – „Ja, ich renne langsam weg.“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=2939 · Saarbrücken, 31.1.2017, Stadtführung: „Na ja, wenn man drüber geht, ist es halt auch einfach nur eine Brücke.“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=4204 · Saarbrücken, 31.1.2017: „da gibt es eine große, breite Uferpromenade. Die gibt es hier zwar auch, nur die ist weder groß noch breit.“
+- 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=5411 · Berlin, 23.3.2017, Smash im Chat: „wenn hier die Demo ist, wo ist dann die Vollversion?“
+- 2017-05-25 · https://youtu.be/EDj1s8gKIN8?t=11923 · Ravensburg, 25.5.2017, das Satz-Spiel im Chat: „Sissi und Smash versuchen die Tür eines geschlossenen Zuges zu öffnen.“
+- 2018-01-04 · https://skylinetv.live/wiki/index.php?title=04.01.2018_Saarbr%C3%BCcken_%28Neujahrsempfang%29 · Neujahrsempfang bei Smash und Sissi, danach das gewogene Wettessen am Buffet
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=2820 · Neujahrsempfang, 4.1.2018, der Chat fragt: „wie kommen die bitte auf die Flagge von Nauru?“ – „Na, ich habe sie mir bestellt.“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=9999 · Neujahrsempfang, 4.1.2018, Sissi soll ihr Glas unter dem Tisch ausgekippt haben: „Siehst du, der Chat passt auf.“ – „Ich hasse euch.“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=10355 · Neujahrsempfang, 4.1.2018, an Sissi: „Wie ist denn das so Weihnachten, wenn den ganzen Tag im Fernsehen Sissi läuft?“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=14822 · Wettessen, 4.1.2018: „Er kann nicht einfach mein Essen klauen.“ – „Hier, das halten wir fest.“ – „In Full HD.“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=15137 · Wettessen, 4.1.2018, das Plädoyer: „Das, was auf meinem Teller war, wurde gegessen. Von wem hat keiner gesagt.“ Endstand laut Waage: Smash 1.711 Gramm, Adam 1.607, Sissi 726
+- 2018-09-13 · https://skylinetv.live/wiki/index.php?title=13.09.2018_Trier · Trier, 13.9.2018: Smash führt noch einmal, zusammen mit Nine
+- https://skylinetv.live/wiki/index.php?title=SMESH · Wiki-Seite: seine Benutzerseite war die erste im Wiki
+
+### Elten – Guide in Hannover, „seit Folge 1 mit dabei“
+Elten schreibt schon in den ersten Streams als „Elten Power“ im Chat. Zum Gesicht wurde er am 22. Juni 2017, als ein Sturm den Stream nach Hannover verschlug. Danach war er bis Dezember 2024 noch siebenmal Guide, meist in Hannover, dazu beim Kneipenfestival in Gifhorn und beim Weihnachtsbaumwerfen in Celle. Im Wiki steht er als „Elton“. Verwechslungen mit dem Fernsehmoderator gibt es seit dem ersten Tag. Laut Wiki ist er Fan von Dosenwerf-Weltmeisterschaften und trägt zu Weihnachten gern einen blinkenden Pullover.
+- 2017-05-04 · https://youtu.be/EX5z_mABKS4?t=1472 · Augsburg, 4.5.2017, im Chat: „Bin mal kurz weg, bitte mal eine halbe Stunde nichts Interessantes machen.“ Adam: „Das ist ein besonderer Service heute für dich extra. Es sei denn, die Sonne kommt raus.“
+- 2017-06-18 · https://youtu.be/wJGwctgE_lU?t=10860 · Hamburg, 18.6.2017: „Wenn ich eins noch heute machen möchte, dann den Brunnen für Elten.“
+- 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=6065 · Hannover, 22.6.2017: „Sucht den Elton“
+- 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=6434 · Hannover, 22.6.2017, er bringt Strom mit: „ich habe eine Powerbank, die ich jetzt nicht mehr brauche, weil ich kein Ladekabel für das Handy habe“
+- 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=7039 · Hannover, 22.6.2017, Elten steht jetzt neben Adam: „jetzt auch ohne Delay“
+- 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=8113 · Hannover, 22.6.2017: „Elten Power hat ein Gesicht, ja.“
+- 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=11427 · Hannover, 22.6.2017: „Ich sehe vielleicht ein bisschen aus wie Elton.“ – „Nee, nicht Elton.“
+- 2018-01-04 · https://youtu.be/uhSYD9Nwb7w?t=2065 · Saarbrücken, 4.1.2018, Auftrag aus dem Chat: „Sissi soll mal aus dem Regal neben ihr die fünfte CD aus der dritten Reihe zeigen.“
+- 2022-12-17 · https://youtu.be/y5eaT0EBdb0?t=283 · DreamHack Hannover, 17.12.2022: laut Adam „der allererste Zuschauer“
+- 2024-06-16 · https://youtu.be/fY5BlgRN4Mk?t=16 · Hannover, 16.6.2024: kommt im T-Shirt „Erfinder von Scambetrug“
+- https://skylinetv.live/wiki/index.php?title=Elton · Wiki-Seite: war bei jedem Stream aus Hannover dabei (Stand Februar 2022)
+
+### Julian Schlichting – Podcaster, Guide, Sprecher, Vertretung im Ohr
+Julian macht den Gesprächspodcast „Sprechplanet“ und ist bekennender Fan von Lindenstraße, Glücksrad und Löwenzahn. Bei SkylineTV LIVE hatte er fast jede Rolle: Guide in Dortmund (26.1.2017), obwohl er sich dort nicht auskennt, später in Solingen und zweimal in Köln, Vertretung für CF im Sprachstudio (Konstanz und Hannover 2017), Sprecher einer Zusammenfassung und Gegner im ersten Winter-Kampf (Leipzig, 22.11.2018).
+- 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=664 · Dortmund, 26.1.2017: „Wie gut kennst du dich denn aus?“ – „Gar nicht.“ … „Dann bist du als Guide genau richtig.“
+- 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=701 · Dortmund, 26.1.2017: „Ich habe schon gesagt, dass du gute Interviews machst. Nicht lustige, das lustige habe ich weggelassen“
+- 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=2756 · Dortmund, 26.1.2017, Adam mit der Panda-Mütze: „Eigentlich ist das süß, wie du inzwischen eins geworden bist mit dieser Mütze.“
+- 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=3531 · Dortmund, 26.1.2017, sie haben an der falschen Bude bestellt: „Jetzt weiß ich endlich, was man machen muss, wenn man sich vertan hat. Einfach weglaufen.“
+- 2017-05-11 · https://youtu.be/pfyyqdbrRSM?t=879 · Bad Godesberg, 11.5.2017, als Sprecher der Highlights: „Achja, abonnieren und so, ihr wisst schon.“
+- 2017-06-22 · https://youtu.be/Z_VXgDzcmUY?t=3374 · Hannover, 22.6.2017: „Julian, geht es eigentlich gut im Sprachstudio? Ach so, Julian ist ja gar nicht verbunden.“
+- 2018-11-22 · https://skylinetv.live/wiki/index.php?title=22.11.2018_Winter-Kampf_Folge_1 · Leipzig, 22.11.2018: verliert den ersten Winter-Kampf gegen Adam
+- 2023-11-25 · https://skylinetv.live/wiki/index.php?title=25.11.2023_VIP-Riesenradgondel_mit_Julian_Schlichting_und_Malte · Düsseldorf, 25.11.2023: VIP-Gondel im Riesenrad, mit Malte
+- https://skylinetv.live/wiki/index.php?title=Julian_Schlichting · Wiki-Seite mit seinen Podcasts
+
+### McBern – der „Hauspilot“
+McBern ist Linienpilot und schaut laut Wiki etwa seit der 50. Folge zu. Er nahm Adam mehrfach kostenlos auf seinen Flügen mit, zuerst nach Vilnius (14.2.2019, hin und zurück und mit einem Platz im Cockpit), später unter anderem nach Mailand, Dublin, London, Warschau, Amman, Nizza und Rom. Auf seinem Koffer klebt ein Aufkleber „Ich frag für einen Freund“, auf den ihn schon ein Sicherheitsbeamter ansprach.
+- 2019-02-14 · https://skylinetv.live/wiki/index.php?title=14.02.2019_Vilnius · Vilnius, 14.2.2019: der erste Flug, obwohl die Mindestsumme fürs Ausland nicht zusammengekommen war
+- 2020-01-29 · https://youtu.be/JLiJ4u_J_-0?t=1011 · Petra in Jordanien, 29.1.2020, offenbar eine Frage aus dem Chat: „Was macht denn Jörg Pilawa da neben Adam?“ – „Bitte? Jetzt bin ich beleidigt.“
+- 2020-04-30 · https://skylinetv.live/wiki/index.php?title=30.04.2020_Flughafenerkundung_FFM_mit_Mindestabstand · Frankfurt, 30.4.2020: will Adam beim Landeanflug mit den Lichtern grüßen
+- 2022-01-13 · https://skylinetv.live/wiki/index.php?title=13.01.2022_SimRacer · Frankfurt, 13.1.2022: überschlägt sich im Fahrsimulator, bis die Mitarbeiter den Notausschalter drücken
+- 2022-03-09 · https://skylinetv.live/wiki/index.php?title=09.03.2022_Monaco_und_Nizza · Monaco, 9.3.2022: Tagesausflug nach dem Mitflug, mit zwei Folgen BrunnenTV
+- 2022-11-24 · https://skylinetv.live/wiki/index.php?title=24.11.2022_Flugzeugstream_nach_Rom · Rom, 24.11.2022: ein Stream aus dem Flugzeug, McBern sitzt vorn
+- 2025-05-24 · https://youtu.be/scseaZ5VoeQ?t=1 · Jerewan, 24.5.2025: „unser Hauspilot“, er schickt Adam jeden Monat seinen Dienstplan
+- 2025-05-24 · https://youtu.be/scseaZ5VoeQ?t=128 · Jerewan, 24.5.2025: „Es ist ein Ein-Mann-Betrieb von meiner Frau.“
+- 2025-05-24 · https://youtu.be/scseaZ5VoeQ?t=1719 · Jerewan, 24.5.2025: „Das liegt an deinen kleinen Füßen.“
+- https://skylinetv.live/wiki/index.php?title=McBern · Wiki-Seite mit allen Flügen, die er möglich machte
+
+### Kaddi Wunder – Bremens Guide mit eigener BrunnenTV-Folge
+Kaddi war zwischen dem 25. April 2019 und Februar 2020 achtmal Gast, viermal davon in Bremen, und saß dreimal im Sprachstudio. Schon im ersten Stream bekam sie eine eigene BrunnenTV-Folge und rasierte Adam im Hotelzimmer den Bart ab, weil die Auktion „Bart ab“ vollständig war. Weihnachten 2019 stopften beide nachts das Bremer Loch, eine Spendendose im Boden, mit Münzen. Zwei Monate später war sie Gegnerin im dritten Winter-Kampf.
+- 2019-04-25 · https://skylinetv.live/wiki/index.php?title=25.04.2019_Bremen · Bremen, 25.4.2019: Bremer Loch, Stadtmusikanten und „Bart ab“
+- 2019-05-30 · https://skylinetv.live/wiki/index.php?title=30.05.2019_Bierfest_in_Bremen · Bremen, 30.5.2019: zweiter Stream am Hillmannplatz
+- 2019-09-28 · https://skylinetv.live/wiki/index.php?title=28.09.2019_Bremen · Bremen, 28.9.2019: Bonus-Stream
+- 2019-12-21 · https://skylinetv.live/wiki/index.php?title=21.12.2019_Bremer_Loch_wohlt%C3%A4tig_mitten_in_der_Nacht_stopfen · Bremen, 21.12.2019: fast drei Stunden lang wandern Münzen ins Bremer Loch
+- 2020-02-13 · https://skylinetv.live/wiki/index.php?title=13.02.2020_Winter-Kampf_Folge_3 · Hamburg, 13.2.2020: Winter-Kampf gegen Adam, 15 Spiele, Endstand 68:52 für ihn
+- https://skylinetv.live/wiki/index.php?title=Kaddi_Wunder · Wiki-Seite mit der BrunnenTV-Folge und dem Bart
+
 ### Tim „Wawambo“
 Tim „Wawambo“ (die Abschriften hören auch „Timambo“, „Wambo“, „Timberwambo“ und „Tim Wu Hongbo“) war Guide in mehreren Streams: am 24. August 2017 in Braunschweig, am 8. März 2018 in London und am 3. Mai 2018 in Magdeburg. Die London-Folge bezahlte er mit 500 €, bis zum 3. Mai 2018 die höchste Einzelspende. Seine Mutter heißt im Lego-Video „Mambo“. 2019 hat er beim Community-Treffen ein kleines Mitbringsel dabei. 2024 ist er offenbar als Obelix verkleidet und „bekannt aus Lego-Weihnachtsstream Nr. 1 und Nr. 2“.
 - 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=7016 · Braunschweig, 24.8.2017: Tim verteilt Visitenkarten für seine Kinoecke, „Film Reviews vom Normalo für den Normalo“ (1:57:42)
@@ -496,6 +618,24 @@ Ronny Berger ist Streamer-Kollege ab 2023. Ein Running Gag: Er bekam eine Gratis
 - 2025-04-06 · https://youtu.be/39ekFFBPZ04?t=1684 · „Ciao Ron“
 - 2026-08-01 · https://clips.twitch.tv/AffluentAntediluvianKittenOpieOP-4cs-6F5tjrMNgYum · Wacken: Ein heiserer Besucher klingt laut Chat genau wie Ronny Berger und wirbt gleich für ihn
 
+### Nici Stemmler – der Bruder von Trymacs
+Streamer und Bruder von Trymacs, laut Streamliste an 22 Tagen Gast (2025 und 2026): bei der Laufbandrad-Tour, der Weihnachtstour und der Liegeradtour. Er moderierte den Werwolf-Abend und fuhr mit Adam durch den Movie Park. Adam fragt ihn „als Psychologen“, warum man sich erschreckt, obwohl alles harmlos ist. In den Abschriften steht „Niki“ oder „Nicki“.
+- 2025-09-17 (Upload) · https://youtu.be/XfaO0-Ur9kQ?t=7 · September 2025: Der Werwolf-Abend ist auf einer Tour mit ihm entstanden: „Danach haben es dann irgendwelche TV-Leute nachgemacht“
+- 2025-09-25 · https://skylinetv.live/wiki/index.php?title=25.09.2025_Werwolf_Abend · Lampertheim, 25.9.2025: der Werwolf-Abend, sieben Stunden live
+- 2025-10-18 · https://youtu.be/jJMREOaqysk?t=112 · Movie Park, 18.10.2025, die Verwechslung: „Er sagt, du bist von iCrimax der Bruder.“ – „Ich bin der Bruder von Yalla Fortnite.“
+- 2025-10-18 · https://youtu.be/jJMREOaqysk?t=162 · Movie Park, 18.10.2025, Adam will in der Achterbahn beruhigt werden: „Die ist nur sehr wackelig die Achterbahn, die ist sehr instabil.“
+- 2025-10-18 · https://youtu.be/jJMREOaqysk?t=377 · Movie Park, 18.10.2025: „Für ihn war es nur 10 % Horror und 90 % Spaß.“
+- 2025-10-18 · https://youtu.be/jJMREOaqysk?t=610 · Movie Park, 18.10.2025, Freefall-Tower: „Können wir bitte nur noch Werwolf-Streams machen?“
+- 2025-10-18 · https://youtu.be/p1glF6yOXBY?t=4 · Movie Park, 18.10.2025, nach der Fahrt: „Herzlichen Glückwunsch, Adam. Atmen.“
+- https://skylinetv.live/wiki/index.php?title=Nici_Stemmler · Wiki-Seite mit allen Etappen
+
+### Aditotoro – „Mein Lehrer war Adi Torero“
+Der Schweizer Streamer heißt auf jeder Tour kurz „Adi“ und ist in den Texten von 2025 leicht mit Adam zu verwechseln. Laut Streamliste war er an zwölf Tagen dabei, auf der Laufbandrad-Tour (April 2025) und der Weihnachtstour durch Finnland (Dezember 2025), wo er als Skilehrer aushalf. Sein Name wird gern falsch ausgesprochen.
+- 2023-04-08 (Upload) · https://youtu.be/ilw0ITu5QWE?t=224 · Adam wollte ihn auf TikTok markieren und fand ihn nicht, weil er den Namen falsch schrieb: „das ist der klassiker“
+- 2023-04-11 · https://youtu.be/7egdG4gxRYs?t=616 · Frankfurt, 11.4.2023, Adam über seine eigene Nachfrage: „also du heißt wirklich nicht Adi Toro. Das sagt doch keiner.“
+- 2025-12-06 · https://skylinetv.live/wiki/index.php?title=06.12.2025_Weihnachtsttour_2025 · Helsinki, 6.12.2025: Start der Weihnachtstour
+- 2025-12-08 · https://youtu.be/fdNcPGvbTWA?t=213 · Finnland, 8.12.2025, auf der Skipiste: „Mein Lehrer war Adi Torero.“
+
 ### Zarbex
 Streamer und Dauergast der großen Produktionen, laut Wiki Guide in 28 Episoden (Stand September 2026), die meisten davon auf der Laufbandrad-Tour 2025 und der Liegeradtour 2026. Adam zieht ihn gern auf.
 - 2024-08-13 · https://clips.twitch.tv/VenomousSparklyGrouseDerp-zO8bWvMYjvEjR-rM · Adam über seinen Umgang: „Zarbex hängt mit Monte ab … Einen Tag später Zarbex mit Ronny Berger.“
@@ -504,6 +644,14 @@ Streamer und Dauergast der großen Produktionen, laut Wiki Guide in 28 Episoden 
 - 2025-04-14/17 · https://youtu.be/FrBEZYdThPc?t=48 · Laufbandrad-Tour: „Ich habe noch einen Ruf zu verlieren, aber Zarbex und Schradin und so weiter nicht mehr“
 - 2025-08-22/24 · https://youtu.be/pT_nBZpnquU?t=1243 · Köln, Gamescom 2025, ein Fan will Streamer treffen: „Zarbex, kannst du bitte ganz schnell in Halle …?“ – „Das war nur ein Spaß.“
 - https://skylinetv.live/wiki/index.php?title=Zarbex · Wiki-Seite mit allen Episoden und den Etappen beider Touren
+
+### Reved – die Nacht auf Madeira
+Am 10. September 2022 zieht Adam mit der Streamerin Reved durch die Nacht auf Madeira. Sie ist im Wiki als Guide eingetragen. Der größte Spaß ist die Frage, wer von beiden hier eigentlich berühmt ist.
+- 2022-09-10 · https://youtu.be/Sj7YzOXpNjc?t=29 · „She's famous! She's longer famous than me!“
+- 2022-09-10 · https://youtu.be/Sj7YzOXpNjc?t=255 · was die beiden da machen: „das ist eine streaming-kooperation“
+- 2022-09-10 · https://youtu.be/Sj7YzOXpNjc?t=451 · „So fühlt sich also das Leben als Adam an.“
+- 2022-09-10 · https://youtu.be/Sj7YzOXpNjc?t=483 · sie begutachtet Adams Technik: „Ah, ist das für LTE?“
+- 2022-09-10 · https://skylinetv.live/wiki/index.php?title=10.09.2022_Madeira_-_unterwegs_mit_Reved · Wiki-Seite des Streams
 
 ### „Party“-Namen
 Adams Ruf „Party People“ färbt auf Kollegen und Fans ab. Viele heißen im Stream „Party …“: Party Moritz, Party Willy, Party Kanunchi Kitty, Party Fibi, in einem Gedicht „Adam ruft: Party People, los!“. Ein „Party Pippel“ aus früheren Fassungen dieser Seite war offenbar nur Adams „Party People“, verhört von den Untertiteln.
@@ -553,7 +701,7 @@ Wiederkehrende Gesichter auf Events: das Zauberer-Team GG Magic (Madhu, Daniel, 
 - 2024-04-13 · https://youtu.be/GXPLNB7VssQ?t=1714 · Sascha Huber: „Adam die Legende“, gemeinsame Vergangenheit (Kanada, Hütte im Bärenpark); auch kAsOQGDuzSE
 - 2024-07-27/29 · https://youtu.be/hA0KKxJvyhM?t=530 · ein Fan von BastiGHG klebt auf seiner Radtour durch Europa (über fünf Wochen) Basti-Sticker, knapp 1.000 sind schon verteilt; wieder in SVFe344yKxM (19:00) und -aQL1RtnzYk (5:59, „Fahrradmensch“)
 - 2024-12-05 · https://youtu.be/DHseJozWKew?t=1134 · Papaplatte-Awards
-- 2025-10-18 · https://youtu.be/jJMREOaqysk?t=6 · Nici Stemmler, „Achterbahnfan“, Psychologin; 2025 mehrfach mit Aditotoro, Marc Eggers, Paul Frege (r30N7eNTViI)
+- 2025-10-18 · https://youtu.be/jJMREOaqysk?t=6 · Nici Stemmler, „Achterbahnfan“, Streamer und Bruder von Trymacs; 2025 mehrfach mit Aditotoro, Marc Eggers, Paul Frege (r30N7eNTViI)
 - 2025-12-08 · https://youtu.be/fdNcPGvbTWA?t=228 · Aditotoro ist offizieller Skilehrer
 
 ### Das Streamer-Casting 2025
@@ -570,6 +718,7 @@ Im März 2025 bewerben sich viele kleine Streamer bei Adam, die Videos dazu ersc
 
 ### MC Adam und Bienchen Adam
 MC Adam ist Adams Rap-Alter-Ego (angekündigt im Juni 2015 in der London-Folge, zu hören seit 2016), ein absichtlich schlechter Rapper, von dem Adam sich jedes Mal „distanziert“. 2017 kommt „Bienchen Adam“ dazu (laut Transkript „der Bruder, von dem ich mich ja distanziere“). 2018 zählt Adam weitere Rollen auf und nennt MC Adam selbst „frauenfeindlich und rassistisch“ **[kein Gag: Reim nicht zitieren]**. Keine Songtexte.
+- 2015-09-16 (Upload) · https://youtu.be/sm9oJbms3vQ?t=1208 · Folge 4, die bisher früheste Stelle: Mütze und Shirt aus dem Fanshop für 28 Euro, noch nicht ausgepackt, „weil wir sind ja ihre Bienchen, weißt du?“
 - 2016-05-28 (Upload) · https://youtu.be/YZihvspMOrk?t=603 · „Mein Homie MC Adam“, Rap über Verschwörungen, Adam distanziert sich
 - 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=1925 · MC Adam rappt über den neuen Bremer Roland
 - 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=3458 · „Bienchen Adam, der Bruder …, von dem ich mich ja distanziere“
@@ -722,6 +871,7 @@ Synchronsprecher sind auf Messen ein festes Muster. Adam fragt nach ihren Rollen
 
 ### Obdachlose, Pfandsammler, Ehrenamtliche
 Adam begleitet immer wieder Menschen am Rand der Gesellschaft, sachlich und ohne Spott. **[kein Gag: Privatpersonen]**
+- 2015-09-16 (Upload) · https://youtu.be/sm9oJbms3vQ?t=2840 · Folge 4: Der Rest der Münzen und zwei Scheine aus der S-Bahn-Aktion gehen an Obdachlose, „damit das irgendwie noch was Gutes für sich hat“ [kein Gag]
 - 2017-04-13 · https://youtu.be/raFqj8-ygZ0?t=1409 · Ehrenamtliche von „Street Store“ mit Schild
 - 2017-07-13 · https://youtu.be/XPobwL75B_Q?t=1010 · Martin, Pfandflaschensammler, begleitet die Gruppe lange
 - 2018-05-24 · https://youtu.be/i18ttNga9wE?t=3529 · junger Spendensammler einer Hilfsorganisation, „Badewannen-Parabel“

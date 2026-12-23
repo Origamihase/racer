@@ -204,17 +204,22 @@ vec3 ckHimmel( vec3 r, float klar, float wolke ) {
   return mix( vec3( 0.95 ), mix( h, vec3( 2.0, 1.75, 1.45 ), 0.8 * smoothstep( 0.05, 0.6, wolke ) ), klar );
 }
 // … die Häuser rund um den Platz (a = wie viel davon Haus ist; hell = Licht auf den Wänden, lampe = 1: Es ist Nacht, und in
-// jedem dritten Fenster brennt Licht) …
-vec4 ckHaeuser( vec3 r, float ufer, vec3 hell, float lampe ) {
+// jedem dritten Fenster brennt Licht). Aus der Ferne sind die Wellen kleiner als ein Bildpunkt (px): Die Fenster lägen dann
+// scharf und groß wie Häuser im Wasser. Dort laufen ihre Lichter zu langen Streifen auseinander, die aufs Auge zeigen …
+vec4 ckHaeuser( vec3 r, float ufer, vec3 hell, float lampe, float px ) {
   float y = ( 15.0 + ufer ) / max( length( r.xz ), 0.2 ) * abs( r.y );
-  float nr = ( atan( r.z, r.x ) * 0.15915 + 0.5 ) * 11.0;
+  float rund = atan( r.z, r.x ) * 0.15915 + 0.5;
+  float nr = rund * 11.0;
   vec2 z = ckZufall( vec2( floor( nr ), 3.0 ) );
   float traufe = 8.0 + 5.0 * z.x + 2.6 * ( 1.0 - abs( 2.0 * fract( nr ) - 1.0 ) );
   vec2 g = abs( fract( vec2( nr * 3.6, y / 3.1 ) ) - 0.5 );
   float fenster = ( 1.0 - smoothstep( 0.2, 0.3, g.x ) ) * ( 1.0 - smoothstep( 0.24, 0.34, g.y ) );
   float an = step( ckZufall( vec2( floor( nr * 3.6 ), floor( y / 3.1 ) ) ).x, 0.36 );
-  vec3 wand = mix( vec3( 0.22, 0.41, 0.38 ), vec3( 0.18, 0.43, 0.52 ), z.y ) * ( 1.0 - 0.45 * fenster );
-  return vec4( wand * hell + vec3( 1.0, 0.56, 0.22 ) * ( 0.78 * lampe * fenster * an ), 0.9 * ( 1.0 - smoothstep( traufe - 0.6, traufe + 0.6, y ) ) );
+  float weit = smoothstep( 0.12, 0.6, px );
+  vec2 s = ckZufall( vec2( floor( rund * 540.0 ), 7.0 ) );
+  float streifen = s.x * s.x * s.x * ( 1.0 - abs( 2.0 * fract( rund * 540.0 ) - 1.0 ) ) * exp2( - y * ( 0.12 + 0.6 * s.y ) );
+  vec3 wand = mix( vec3( 0.22, 0.41, 0.38 ), vec3( 0.18, 0.43, 0.52 ), z.y ) * ( 1.0 - 0.45 * mix( fenster, 0.29, weit ) );
+  return vec4( wand * hell + vec3( 1.0, 0.56, 0.22 ) * ( 0.78 * lampe * mix( fenster * an, streifen, weit ) ), 0.9 * ( 1.0 - smoothstep( traufe - 0.6, traufe + 0.6, y ) ) );
 }
 // … und der Sockel in der Mitte (m = von hier zu seiner Achse, R = sein Radius)
 float ckSockel( vec2 m, float R, vec3 r ) {
@@ -301,7 +306,7 @@ if ( ckFlach ) {
   vec3 licht = directionalLights[0].color * cwSunK;
   float wolke = textureLod( uCloudTex, r.xz / ( abs( r.y ) + 0.22 ) * 0.42 + vCwGerade.xz * 0.004, 2.0 ).r;
   vec3 bild = fogColor * ckHimmel( r, uCloud.z * ${(1 / CLOUD.strength).toFixed(3)}, wolke );
-  vec4 platz = ckHaeuser( r, ckOrt.x, fogColor * 0.5 + licht * 0.14, uLampe );
+  vec4 platz = ckHaeuser( r, ckOrt.x, fogColor * 0.5 + licht * 0.14, uLampe, ckPixel );
   bild = mix( bild, platz.rgb, platz.a );
   if ( vFlow.w > - 0.01 ) {
     float sockel = ckSockel( ckDrehe( - vWuv, ckDreh ), max( length( vWuv ) - vFlow.w, 0.05 ), r );

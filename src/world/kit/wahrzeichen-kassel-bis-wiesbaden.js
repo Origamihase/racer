@@ -34,7 +34,7 @@ function heraclesFigure(b, x, y, z, h, col) {
   });
 }
 
-landmark('herkules', { places: ['Kassel'], slot: 'skyline', far: true, title: 'Herkules' }, function* (b) {
+landmark('herkules', { places: ['Kassel'], slot: 'skyline', far: true, title: 'Herkules', strahler: 33 }, function* (b) {
   const { F, G, W } = b;
   const near = !b.lod;
   const K = HERK;
@@ -104,7 +104,7 @@ landmark('herkules', { places: ['Kassel'], slot: 'skyline', far: true, title: 'H
 // =============================================================================================================
 const FKD = { sand: 0xe0cfaf, light: 0xeee3cc, dark: 0x6f6556, mid: 0xa79a83, pane: 0x56606e, door: 0x5a4636, gold: 0xe4bb52 };
 
-landmark('frauenkircheDresden', { places: ['Dresden'], slot: 'square', title: 'Frauenkirche' }, (b) => {
+landmark('frauenkircheDresden', { places: ['Dresden'], slot: 'square', title: 'Frauenkirche', strahler: 0 }, (b) => {
   const { F, G } = b;
   const near = !b.lod;
   const D = FKD;
@@ -226,7 +226,7 @@ export function merlons(b, x0, x1, y, z, t, col) {
   for (let x = x0 + 0.8; x < x1 - 0.4; x += 2.2) b.F.box(x, y, z, 1.1, 1.1, t, col);
 }
 
-landmark('kaiserburg', { places: ['Nürnberg'], slot: 'skyline', far: true, title: 'Kaiserburg' }, (b) => {
+landmark('kaiserburg', { places: ['Nürnberg'], slot: 'skyline', far: true, title: 'Kaiserburg', strahler: 13.7 }, (b) => {
   const { F, G } = b;
   const near = !b.lod;
   const C = NBG;
@@ -324,7 +324,7 @@ function rolandFigure(b, x, y, z, h, col, shield) {
   });
 }
 
-landmark('bremerRathaus', { places: ['Bremen'], slot: 'square', title: 'Rathaus und Roland' }, (b) => {
+landmark('bremerRathaus', { places: ['Bremen'], slot: 'square', title: 'Rathaus und Roland', strahler: 0 }, (b) => {
   const { F, G } = b;
   const near = !b.lod;
   const C = BRE;
@@ -471,7 +471,7 @@ export function gothicSpire(b, x, z, s, y, h, col, o = {}) {
   F.ball(x, y + h + 0.3, z, 0.35, CITY.gold, { ws: 6, hs: 3 });
 }
 
-landmark('erfurterDomberg', { places: ['Erfurt'], slot: 'skyline', title: 'Dom und Severi' }, (b) => {
+landmark('erfurterDomberg', { places: ['Erfurt'], slot: 'skyline', title: 'Dom und Severi', strahler: 12.8 }, (b) => {
   const { F, G } = b;
   const near = !b.lod;
   const C = ERF;
@@ -527,7 +527,7 @@ landmark('erfurterDomberg', { places: ['Erfurt'], slot: 'skyline', title: 'Dom u
 // =============================================================================================================
 const WUE = { wall: 0xeee2c8, stone: 0xc9bb9e, roof: 0xb4553b, vine: 0x7aa54c, soil: 0x9a9560, forest: 0x47763f, copper: 0x7da48e, pane: 0x4f5866 };
 
-landmark('festungMarienberg', { places: ['Würzburg'], slot: 'skyline', far: true, title: 'Festung Marienberg' }, function* (b) {
+landmark('festungMarienberg', { places: ['Würzburg'], slot: 'skyline', far: true, title: 'Festung Marienberg', strahler: 35 }, function* (b) {
   const { F, G } = b;
   const near = !b.lod;
   const C = WUE;
@@ -595,7 +595,7 @@ function ruinTower(b, x, y, z, r, h, t, col, a0 = 0, a1 = TAU) {
   }
 }
 
-landmark('heidelbergerSchloss', { places: ['Heidelberg'], slot: 'skyline', far: true, title: 'Schloss' }, function* (b) {
+landmark('heidelbergerSchloss', { places: ['Heidelberg'], slot: 'skyline', far: true, title: 'Schloss', strahler: 25 }, function* (b) {
   const { F, G } = b;
   const near = !b.lod;
   const C = HDB;
@@ -664,7 +664,7 @@ function stairTower(b, x, z, r, y1, ch, col, roof) {
   F.lathe(x, y1 + 0.6, z, [[r + 0.25, 0], [0.12, ch]], roof, { seg });
 }
 
-landmark('mainzerDom', { places: ['Mainz'], slot: 'skyline', title: 'Dom St. Martin' }, (b) => {
+landmark('mainzerDom', { places: ['Mainz'], slot: 'skyline', title: 'Dom St. Martin', strahler: 0 }, (b) => {
   const { F } = b;
   const near = !b.lod;
   const C = MZ;
@@ -723,7 +723,7 @@ landmark('mainzerDom', { places: ['Mainz'], slot: 'skyline', title: 'Dom St. Mar
 // =============================================================================================================
 const WI = { stone: 0xeee5d2, shade: 0xd9cdb5, column: 0xf6f1e6, copper: 0x7aa892, pane: 0x4d5868, door: 0x5a4a3c, gold: 0xdcb354 };
 
-landmark('kurhaus', { places: ['Wiesbaden'], slot: 'square', title: 'Kurhaus' }, (b) => {
+landmark('kurhaus', { places: ['Wiesbaden'], slot: 'square', title: 'Kurhaus', strahler: 0 }, (b) => {
   const { F, G } = b;
   const near = !b.lod;
   const C = WI;

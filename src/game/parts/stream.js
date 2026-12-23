@@ -36,14 +36,14 @@ export const QUOTE_DT = 5;
  * eine Runde vertrödelt (Urteil am Ziel unter round), den nennt der Chat so – mit Abstand (cool Sekunden, mit jedem
  * Mal etwas mehr, höchstens das Dreifache), und es kostet die Stimmung ein wenig (mood).
  * „Trödel Mini Adam“ (der Eigentümer, 19.12.2026, „A + D“): Fährt er rechts rechts Sekunden lang auf der rechten Spur
- * der Autobahn und trödelt (RECHTS_TROEDELT, dieselben Stichworte wie die „Verkehrsmeldung: Ein Mini Adam fährt
- * rechts“), ruft der Chat ihn so; nennt der Chat ihn in einem Stream mindestens titel-mal so, trägt der Abspann den
+ * der Autobahn und trödelt (RECHTS_AB und Game.rolltLangsam, dieselbe Lage wie bei der „Verkehrsmeldung: Ein Mini Adam
+ * fährt rechts“), ruft der Chat ihn so; nennt der Chat ihn in einem Stream mindestens titel-mal so, trägt der Abspann den
  * Titel (Game.over.troedel, menus.js).
  */
 export const TROEDEL = { stand: 14, slowPace: 0.7, slowFor: 45, rechts: 20, round: 0.8, cool: 75, mood: 0.03, titel: 3 };
-// die Stichworte (ereignisse.js FACTS), unter denen er rechts trödelt: auf der Autobahn, auf der rechten Spur, langsam
+// die Stichworte (ereignisse.js FACTS) für „auf der Autobahn, auf der rechten Spur“; dazu fährt er langsam (Game.rolltLangsam)
 // (über Game.fits, nicht FACTS selbst: ereignisse.js holt sich untag von hier)
-const RECHTS_TROEDELT = '[ab rechts troedelt]';
+const RECHTS_AB = '[ab rechts]';
 // so oft greift der Chat zu einem Running Gag (CHAT.meme), wenn einer zum Moment passt
 const MEME_SHARE = 0.18;
 // beim Plaudern kommt ein Satz erst wieder, wenn der Chat so viele andere aus den Vorräten nahm (knapp eine halbe Stunde)
@@ -139,7 +139,10 @@ export class StreamPart {
     // Chat nach 14 Sekunden „Trödeladam parkt wie ein Profi“)
     Tr.standT = !scene && !this.stuck && this.player.kmh < 3 ? Tr.standT + dt : 0;
     Tr.slowT = !scene && Number.isFinite(d.pace) && d.pace < TROEDEL.slowPace ? Tr.slowT + (this.stuck ? 0 : dt) : 0;
-    Tr.rechtsT = !scene && !this.offAutobahn && !this.stuck && this.fits(RECHTS_TROEDELT) ? Tr.rechtsT + dt : 0;
+    // (seit: so lange schon ohne Pause, für das Stichwort troedelt)
+    const langsam = !scene && this.rolltLangsam();
+    Tr.seit = langsam ? Tr.seit + dt : 0;
+    Tr.rechtsT = langsam && !this.offAutobahn && this.fits(RECHTS_AB) ? Tr.rechtsT + dt : 0;
     if (Tr.standT > TROEDEL.stand) this.troedeln('steht');
     else if (Tr.rechtsT > TROEDEL.rechts) this.troedeln('rechts');
     else if (Tr.slowT > TROEDEL.slowFor) this.troedeln('langsam');
@@ -275,7 +278,7 @@ export class StreamPart {
         break;
       }
       case 'clean':
-        // eine volle Minute ohne Kratzer: Das fällt auch dem Chat auf
+        // eine volle Minute Fahrt ohne Kratzer: Das fällt auch dem Chat auf
         if (chance(0.5)) this.chat(this.chatLine(CHAT.clean));
         if (e.amount) this.laterGeld(rand(0.9, 2), e.amount, () => this.donate(viewerName(), e.amount, 'sauberes Fahren'));
         break;

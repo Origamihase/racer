@@ -150,8 +150,8 @@ Kurzinhalt: Adam moderierte im Dezember 2022 die Preshow der Benefiz-Veranstaltu
 
 ## Das war KEINE ABSICHT! GAME ATTACK Launch Event (FgghJ5G11IA, Stream 2023-02-16, hochgeladen 2023-03-16, video)
 https://youtu.be/FgghJ5G11IA
-Kurzinhalt: Adam ist mit Kameramann Domse auf einem Gaming-Launch-Event, spielt Reaktions-, Renn-, Tastatur- und Shooter-Challenges um eine LED-Werbefläche und tritt beim Podcaster „Fisch“ ins Fettnäpfchen.
-- [Person] 0:00 – Kameramann heute: Domse, „extra gebucht“.
+Kurzinhalt: Adam ist mit Kameramann DomCe auf einem Gaming-Launch-Event, spielt Reaktions-, Renn-, Tastatur- und Shooter-Challenges um eine LED-Werbefläche und tritt beim Podcaster „Fisch“ ins Fettnäpfchen.
+- [Person] 0:00 – Kameramann heute: DomCe, „extra gebucht“.
 - [Mechanik] 0:08 – Preis: LED-Leinwandfläche (über einer S-Bahn-Station); Adam überlegt, sie „mit Mixclips“ oder nicht-TOS-konformem Material zu füllen.
 - [Gag] 0:48 – Reaktionswand: Adam geht in die Hocke („der Einzige, bei dem das dämlich aussieht, aber auch der Einzige mit sechs Punkten“); „asoziales Spiel“.
 - [Gag] 1:53 – Renn-Simulator-Challenge (Porsche 911 GT3 RS, Nürburgring): Mindset „du musst richtig dringend auf Toilette, wenn du länger brauchst, versaust du die Ledersitze“.
@@ -361,7 +361,7 @@ Kurzinhalt: Gesponserter Besuch (Werbung) beim Dota 2 Major im Berliner Velodrom
 - [Mechanik] 2:32 – Adam darf Gewinner ziehen, die als Premium-Ticket-Inhaber mitfahren („Tata!“).
 - [Fakt] 3:15 – The International: letztes Preisgeld ca. 11 Mio. für Platz 1; Major-Ticket ca. 300 €; Preisgeld über Ingame-Verkäufe.
 - [Gag] 4:06 – Fan: „du bist der beste Streamer, ich liebe dich“.
-- [Fakt] 4:21 – „die Community kennt mich als schnellen Esser und schnellen Trinker“; Kameramann „Jakuno“ trinkt so schnell, „er ist ein Zauberer“.
+- [Fakt] 4:21 – „die Community kennt mich als schnellen Esser und schnellen Trinker“; Kameramann „Yakuno“ trinkt so schnell, „er ist ein Zauberer“.
 - [Gag] 6:21 – Adam: „wenn sich Unbeteiligte mit sinnlosen Kommentaren beteiligen können, dann sehe ich mich da ganz vorne“ (LoL vs. Dota).
 - [Gag] 6:46 – Adam als Zugbegleiter-Durchsage im Sprinter: „wir kommen unterwegs nicht mehr zum Halten … schauen Sie nächstes Mal in der DB-App auf den Fahrplan … im Bistro heute fruchtige Kartoffeln von unserem Bio-Spitzenkoch Johann … nächster Halt Velodrom“.
 - [Ort] 7:21 – Berlin, Velodrom.
@@ -561,7 +561,7 @@ Kurzinhalt: Tag 2 Splash: Adams Tagesfrage ist, was Leute mit ihren Handyaufnahm
 - [Person] 17:02 – Dennis aus Büchenbach (Franken).
 - [Gag] 17:46 – Gruppe ruft im Juli „Frohes Neues!“, „frohe Ostern“, „alles Gute zum Geburtstag“.
 - [Fakt] 19:31 – Adam lobt einen Gesprächspartner, der ihn nicht nervt: „Manche Leute kommen an und sagen, hier Knossis Sidekick und so. Die gehen mir da mal auf den Sack.“ Gleich danach ruft jemand „Knossi!“
-- [Person] 21:00 – Kamera: Jakuno; Assistenz: Bauma.
+- [Person] 21:00 – Kamera: Yakuno; Assistenz: Bauma.
 - [Gag] 20:52 – Abschluss: „liebe Leute, Schluss für heute, das war das Splash, zwei wilde Tage … ciao“.
 - [Idee] Anmachspruch-Durchsage „Magst du gerne Äpfel?“; Chatzeile „Frohes Neues!“ zu jeder Jahreszeit.
 

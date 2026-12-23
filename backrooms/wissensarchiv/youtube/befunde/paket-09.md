@@ -658,7 +658,7 @@ Kurzinhalt: Adam läuft mit einem selbst gebauten, ca. 8 m langen Selfie-Stick (
 - [Fakt] 11:11 – Terminplan: in den nächsten Wochen viel unterwegs in Baden-Württemberg.
 - [Person] 11:57 – Sebastian ist der Kumpel eines Passanten, der selbst Adam heißt: Er dachte, Sebastian schreibe ihm da im Chat („so einen Kollegen, der guckt so oft“).
 - [Gag] 12:12 – Adam steckt mit der Acht-Meter-Stange an einem Laden fest und fragt: „Haben Sie Gleitgel zufällig? Weil ich muss was ölen hier bei den Rohren.“ „ich komme nicht um die kurve“.
-- [Fakt] 12:36 – Dank an Kameramann Jakuno und an Ice Dragon (offenbar; Whisper „IC“), der im Ohr war; Adam: „Ich schreie durch Offenbach, weil ich kein Mikro mehr dabei habe.“.
+- [Fakt] 12:36 – Dank an Kameramann Yakuno und an Ice Dragon (offenbar; Whisper „IC“), der im Ohr war; Adam: „Ich schreie durch Offenbach, weil ich kein Mikro mehr dabei habe.“.
 - [Idee] Spielobjekt „8-Meter-Selfie-Stick“, der seitlich Passanten/Laternen streift (Hindernis- und Kamerazoom-Mechanik); Durchsage „Ich habe den Drehpunkt gefunden!“.
 
 ## Wilder Stream auf der Kieler Woche! Interviews, Feuerwerk, Drohnen & Lasershow (K77rctUePKQ, Stream 2022-06-26, hochgeladen 2022-06-30, video)
@@ -745,7 +745,7 @@ Kurzinhalt: Spontaner Stream vom CSD in Hamburg: Adam sammelt „Gratis-Umarmung
 - [Gag] 18:31 – Adam glaubt einem Fan erst nicht: „Ich dachte, du wolltest einfach nur so ein Interview erschleichen.“ Er habe ihn für einen „Schnacker“ gehalten, in Hamburg heiße das auch „Hafensänger“.
 - [Brunnen] 19:47–20:02 – Regenbogen am großen Brunnen (Hamburg, Binnenalster/Alsterfontäne, laut Kontext): „regenbogen bei unserem schöner großer brunnen – es ist lachhaft, dass wir den noch nie hatten, aber jetzt endlich – 25 meter über den erdboden richtung sonne, richtung himmel – schöner brunnen!“ – direkter BrunnenTV-/„Schöner Brunnen“-Bezug.
 - [Fakt] 20:09–21:05 – Ein Fan lief den ganzen Stream mit, Adam lobt: „Du hast es übrigens geschafft, mitzulaufen, ohne dabei erstens nervig zu sein und zweitens aufzufallen.“ Gespräch, dass man vor Ort „in der zweiten Reihe“ ist, zu Hause mehr sieht (Vergleich Schlag-den-Star-Aufzeichnung).
-- [Person] 21:05–21:14 – Dank an Kameramann Domse, an Ice Dragon (offenbar; Whisper „IC“) für Sprachstudio und Technik in der Regie, an „anonym“ für die Weiterentwicklung und an die Mods.
+- [Person] 21:05–21:14 – Dank an Kameramann DomCe, an Ice Dragon (offenbar; Whisper „IC“) für Sprachstudio und Technik in der Regie, an „anonym“ für die Weiterentwicklung und an die Mods.
 - [Idee] BrunnenTV-Rubrik „Regenbogenbrunnen“ (25 m Fontäne mit Regenbogen, „Schöner Brunnen!“); Mechanik „Gratis-Umarmungen sammeln“; Chatzeile „Du bist der Typ von Knossi!“ (mit Parodienamen).
 
 ## CSD Hamburg - Das Nacktexperiment! Wie reagieren die Leute auf splitternackte Dame? (RGOHCQ-RCEI, Stream 2022-08-06, hochgeladen 2022-08-12, video)
@@ -920,7 +920,7 @@ Kurzinhalt: Hero Fest 2022 in Bern (Schweiz): Cosplay, Gaming, LAN-Party mit Ein
 - [Gag] 20:34–21:57 – Bällebad (Titel): „ich weiß gar nicht, wie tief das ist“, Angst, dass ihm „ein kind von hinten auf den kopf springt“, „50 % ich darf hier gar nicht rein, 50 % das macht riesen spaß“, „Rette sich, wer kann.“ Auf der Flucht nach oben: „Scheiße, ich komm nicht hoch.“ und der Titelsatz: „Noch nie so viel Angst vor Kindern gehabt.“.
 - [Gag] 22:15–22:23 – „Schmeiß noch mal eine Lokalrunde. Haben die hier Bier?“ – „Nee.“ – „Dann kann ich leider keine schmeißen.“ Danach das Geständnis: „Ich wusste, dass es kein Bier gibt. Trick 17“, sich als barmherziger Samariter ausgeben.
 - [Ort] 23:00–23:23 – Umgebautes Auto mit eingebauter Spielkonsole, Leute zocken darin.
-- [Person] 23:32–23:40 – Dank an Jakuno an der Kamera, an das Sprachstudio (offenbar Ice Dragon; Whisper hört „IC“, YouTube „Eisdielen“) und Mods; „bis dann, gute nacht, tschüss“.
+- [Person] 23:32–23:40 – Dank an Yakuno an der Kamera, an das Sprachstudio (offenbar Ice Dragon; Whisper hört „IC“, YouTube „Eisdielen“) und Mods; „bis dann, gute nacht, tschüss“.
 - [Idee] Weltobjekt „Parkhaus-Bingo“ (zufällig kostenlose Ausfahrt mit Jingle); LAN-Halle-„Sieg!“-Echo als Chat-Mechanik; Bällebad als Level-Hindernis.
 
 FERTIG: 44 Videos gelesen

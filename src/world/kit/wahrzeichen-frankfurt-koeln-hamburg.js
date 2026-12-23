@@ -31,6 +31,7 @@ function messeturm(b) {
   F.cyl(0, 214, 0, 0.35, 0.1, 5, 0xd8d2cc, { seg: 4 });
   // Fensterschlitze als senkrechte Streifen
   const slot = 0x5b6880;
+  slots(b, rrect(54, 54, 0.1, 1), 8, 16, near ? 4 : 8, near ? 1.4 : 2.6, slot, { margin: 4 });
   slots(b, rrect(40, 40, 1.5, 2), 22, 61, near ? 4 : 8, near ? 1.4 : 2.6, slot, { margin: 4 });
   slots(b, mid, 64, 148, near ? 4 : 8, near ? 1.4 : 2.6, slot, { margin: 2.5, min: 9 });
   bands(b, cyl, 152, 182, near ? 4 : 8, near ? 1.6 : 3, slot, { smooth: 0.8 });
@@ -269,17 +270,10 @@ function eurotower(b) {
 /** FOUR T1: gedrehter Glasturm mit runden Ecken (jeder Ring ein wenig weiter gedreht). */
 function fourT1(b) {
   const near = !b.lod;
-  const rings = [];
   const n = near ? 9 : 5;
-  for (let i = 0; i <= n; i++) {
-    const t = i / n;
-    rings.push([move(rrect(28, 26, 8, near ? 3 : 2), 0, -14, t * 0.42), t * 196]);
-  }
-  loft(b.F, rings, 0x7fae9f, { smooth: 0.8, g: [0.84, 1.06] });
-  for (let i = 1; i < n; i += near ? 1 : 2) {
-    const t = i / n;
-    loft(b.G, [[grow(move(rrect(28, 26, 8, near ? 3 : 2), 0, -14, t * 0.42), 0.1), t * 196 - 1], [grow(move(rrect(28, 26, 8, near ? 3 : 2), 0, -14, t * 0.42), 0.1), t * 196 + 1]], 0xc9e0da, { smooth: 0.8, top: false });
-  }
+  const umriss = (y) => move(rrect(28, 26, 8, near ? 3 : 2), 0, -14, (y / 196) * 0.42);
+  loft(b.F, Array.from({ length: n + 1 }, (_, i) => [umriss((i / n) * 196), (i / n) * 196]), 0x7fae9f, { smooth: 0.8, g: [0.84, 1.06] });
+  bands(b, umriss, 4, 194, near ? 4 : 8, near ? 1.6 : 2.8, 0x4f7a70, { e: 0.12, smooth: 0.8 });
   return { w: 32, d: 30, h: 196 };
 }
 
@@ -339,7 +333,11 @@ const FFM = [
   ['gallileo', 206, -86, (b) => filler(b, 24, 22, 116, 0xbcc6cf, 0x66788c)],
 ];
 
-/** Innenstadt zwischen den Türmen: heller Boden und niedrige Blöcke mit Dachgärten, damit die Gruppe nicht auf der Wiese steht. */
+/**
+ * Innenstadt zwischen den Türmen: heller Boden und niedrige Blöcke mit Dachgärten, damit die Gruppe nicht auf der Wiese
+ * steht. Fenster (fern ein Band, wo nah zwei Geschosse sind) haben die Blöcke vorn und links, wo man auf sie zufährt:
+ * Sie verdecken die übrigen.
+ */
 function downtown(b, x0, x1, z0, z1, avoid, seed) {
   const { F } = b;
   // (beide Flächen schauen nach oben; vorher lagen sie mit der Rückseite nach oben und waren von oben unsichtbar)
@@ -354,6 +352,10 @@ function downtown(b, x0, x1, z0, z1, avoid, seed) {
       if (avoid.some(([ax, az, r]) => Math.abs(x - ax) < r + w / 2 && Math.abs(z - az) < r + d / 2)) continue;
       const h = 14 + ((k >> 8) % 4) * 6;
       F.box(x, 0, z, w, h, d, cols[k % cols.length], { g: [0.82, 1.02] });
+      const [stock, hoch] = b.lod ? [7.2, 3.2] : [3.6, 1.8];
+      if (z > -110 || x < 0) for (const [dx, dz, a, lang] of [[0, d / 2, 0, w], [w / 2, 0, Math.PI / 2, d], [-w / 2, 0, -Math.PI / 2, d]]) b.at(x + dx, 0, z + dz, a, () => {
+        for (let y = 2.6, n = 0; y + hoch < h - 0.6; y += stock, n++) b.glasband(0, y, 0.06, lang - 2.4, hoch, 0x6f8296, 5, { zeile: b.lod ? n : n >> 1 });
+      });
       // Dachgarten oder Kies: eine flache Fläche knapp über dem Dach
       const rw = w / 2 - 1.5;
       const rd = d / 2 - 1.5;
@@ -434,7 +436,7 @@ function roemerHouse(b, w, top, o = {}) {
   return { w, d, h: top };
 }
 
-landmark('roemer', { places: ['Frankfurt am Main'], slot: 'square', title: 'Römer' }, (b) => {
+landmark('roemer', { places: ['Frankfurt am Main'], slot: 'square', title: 'Römer', strahler: 0 }, (b) => {
   const { F, G } = b;
   const near = !b.lod;
   const R = ROEMER;
@@ -622,7 +624,7 @@ function domTower(b, side) {
   F.ball(cx, tip + 8.6, zc, 0.9, DOM.spire, { ws: 6, hs: 3 });
 }
 
-landmark('koelnerDom', { places: ['Köln'], slot: 'skyline', title: 'Kölner Dom' }, (b) => {
+landmark('koelnerDom', { places: ['Köln'], slot: 'skyline', title: 'Kölner Dom', strahler: 0 }, (b) => {
   const { F } = b;
   const near = !b.lod;
   // Die Domplatte reicht 15 m vor die Westfassade: alles um 12,75 m (15 m im Maßstab 0,85) zurück, damit ihre Vorderkante
@@ -701,6 +703,7 @@ landmark('hohenzollernbruecke', { places: ['Köln'], slot: 'river', title: 'Hohe
   const ramp = 24;
   river(b, half, len, y, xs[3] + 4 + ramp - half, 0xa39686);
   const deckY = y + 1.4;
+  b.licht = deckY; // die Bögen sind nachts angestrahlt, der Fluss und seine Ufer nicht
   const D = 29.5 * s; // Breite der drei Brückenzüge
   // Pfeiler und Fahrbahn
   for (const x of xs.slice(1, 3)) prism(F, rrect(9, D + 4, 4, 2, x, zc), 0, deckY, 0x756a62, { smooth: 0.7, g: [0.7, 1] });
@@ -794,7 +797,7 @@ export function dial(b, x, y, r, base = MICHEL.slate) {
   hand(Math.PI / 3, r * 0.85, r * 0.07);
 }
 
-landmark('michel', { places: ['Hamburg'], slot: 'skyline', title: 'Michel' }, (b) => {
+landmark('michel', { places: ['Hamburg'], slot: 'skyline', title: 'Michel', strahler: 0 }, (b) => {
   const { F, G } = b;
   const near = !b.lod;
   const M = MICHEL;
@@ -949,6 +952,8 @@ export function crane(b, raised = false) {
   F.rod([0, 65, -44], [0, 51.5, -2], 0.3, legs, { seg: 4 });
   const boom = () => {
     F.box(0, 0, -37, 3.2, 4.2, 74, steel, { g: [0.88, 1.04] });
+    // Scheinwerfer unter dem Ausleger: Am Kai wird auch nachts geladen
+    for (let z = -6; z > -74; z -= 11) for (const s of [-1, 1]) L.ball(s * 1.3, -0.3, z, 0.42, 0xfff1d0, { ws: 4, hs: 2, flat: true });
     if (near) for (let i = 0; i < 6; i++) F.rod([1.65, 0.3, -6 - i * 12], [1.65, 3.9, -12 - i * 12], 0.18, 0xe6eef4, { seg: 3 });
     // Katze mit Führerhaus, Spreader an Seilen
     if (!raised) {
@@ -982,7 +987,6 @@ landmark('containerStack', { places: [], slot: 'open', title: 'Containerstapel' 
 
 landmark('hamburgHafen', { places: ['Hamburg'], slot: 'river', far: true, title: 'Containerhafen' }, (b) => {
   const { F, W } = b;
-  const near = !b.lod;
   // Kai mit Kante, dahinter Wasser bis zum Ende der Ausleger und ein Schiff am Kai. Der Kai liegt q Meter über dem
   // Wasser und ist kd Meter tief: so hoch wie das Ufer der Elbe im Ort (map/rivers.js), an dem er steht
   const q = 3.2;
@@ -1011,7 +1015,7 @@ landmark('hamburgHafen', { places: ['Hamburg'], slot: 'river', far: true, title:
     F.box(-len / 2 + 10, deck, 0, 12, 14, 11, 0xf4f1ea, { g: [0.9, 1.02] });
     F.box(-len / 2 + 10, deck + 14, 0, 14, 1, 12, 0xf4f1ea);
     F.box(-len / 2 + 4, deck, 0, 3, 22, 3, 0x3f4a5c);
-    if (near) for (let i = 0; i < 6; i++) b.G.rect(-len / 2 + 5 + i * 2, deck + 11.5, 5.52, 1.4, 1.2, GLASS);
+    for (let i = 0; i < 6; i++) b.G.rect(-len / 2 + 5 + i * 2, deck + 11.5, 5.52, 1.4, 1.2, GLASS, { licht: true });
     b.at(10, deck, 0, 0, () => containers(b, 0, 0, 8, 4, 3, 4));
   });
   return { w: 200, d: 142, h: q + 122.5, quay: { d: kd, y: q } };

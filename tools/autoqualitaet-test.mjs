@@ -292,15 +292,22 @@ function waiting() {
  * Wechsel der Ansicht also noch in der Schärfe der alten. q: AutoViews oder, zum Vergleich, eine einzige AutoQuality
  * für alles (so war es zuerst gebaut). cost(inside, level, pr, t) in ms. Gibt die Schritte zurück (Änderungen am Stand
  * der gezeigten Ansicht, nicht den Wechsel zwischen den Ansichten) und je Ansicht die Zeit in Bildern über slowMs
- * (in/out: Sekunden gesamt und langsam). Während der Taktprobe (still) hat die Grafikkarte nichts zu zeichnen, nur zwei
- * Bilder von davor stecken noch in ihr; proben zählt sie: { t, bilder }. hz auch als Funktion der Zeit.
+ * (in/out: Sekunden gesamt und langsam). hz auch als Funktion der Zeit.
+ * Die Grafikkarte zeichnet die Bilder der Reihe nach; ein neues beginnt, sobald weniger als tief davon warten (1: Das
+ * letzte ist fertig, so misst man es in Chrome und Firefox; manche Browser geben ihr zwei oder drei im Voraus). In der
+ * Taktprobe (still) hat sie bei jedem zweiten nichts zu tun; proben zählt sie: { t, bilder: ungezeichnete }. luecke: die
+ * längste Zeit (s), die ein Bild stehen blieb, gemessen in Bildern (bilder) und Sekunden (s).
  */
 const SHOWN = new WeakMap(); // je Regel das zuletzt gezeigte Bild und die Schärfe, in der gezeichnet wird, auch über mehrere Läufe hinweg
 let unreported = 0; // Bilder, die in einer anderen Schärfe entstanden, als die Regel gerade nennt (tick hat sie nicht gemeldet)
-function runViews(q, { hz = 60, seconds, cost, view, maxPR = 1, slowMs = 20, t0 = 0 }) {
+function runViews(q, { hz = 60, seconds, cost, view, maxPR = 1, slowMs = 20, t0 = 0, tief = 1 }) {
   const steps = [];
   const proben = [];
-  let ruht = 0; // so viele Bilder schon ohne zu zeichnen
+  let inProbe = false;
+  let ruht = 0; // so viele Bilder am Stück ohne zu zeichnen
+  let gezeichnetAt = t0;
+  const luecke = { bilder: 1, s: 0 };
+  let karte = []; // wann (ms seit t0) die Grafikkarte mit den Bildern fertig ist, die sie noch hat
   const time = { in: 0, out: 0, slowIn: 0, slowOut: 0 };
   const shared = !(q instanceof AutoViews);
   let t = t0;
@@ -319,16 +326,27 @@ function runViews(q, { hz = 60, seconds, cost, view, maxPR = 1, slowMs = 20, t0 
     const still = !shared && q.still;
     // (ungezeichnet steht noch das Bild von davor da, auch wenn die Ansicht inzwischen gewechselt hat)
     const v = still ? { inside: last.inside, light: last.light } : view(t);
-    ruht = still ? ruht + 1 : 0;
-    if (ruht === 1) proben.push({ t, bilder: 0 });
+    if (still && !inProbe) proben.push({ t, bilder: 0 });
     if (still) proben[proben.length - 1].bilder++;
-    const ms = Math.max(1, Math.ceil((ruht > 2 ? 0 : cost(v.inside, q.level, drawnPR, t)) / tick - 1e-9)) * tick;
+    inProbe = !shared && !!q.schirm.probe;
+    ruht = still ? ruht + 1 : 0;
+    if (!still) {
+      luecke.s = Math.max(luecke.s, t - gezeichnetAt);
+      gezeichnetAt = t;
+    }
+    luecke.bilder = Math.max(luecke.bilder, ruht + 1);
+    const jetzt = (t - t0) * 1000;
+    karte = karte.filter((x) => x > jetzt + 1e-6);
+    if (!still) karte.push((karte.length ? karte[karte.length - 1] : jetzt) + cost(v.inside, q.level, drawnPR, t));
+    // (das nächste Bild kommt zum nächsten Takt, zu dem in der Grafikkarte wieder Platz ist)
+    const platz = karte.length >= tief ? karte[karte.length - tief] : jetzt;
+    const ms = Math.max(1, Math.ceil((platz - jetzt) / tick - 1e-6)) * tick;
     SHOWN.set(q, { dt: Math.min(ms / 1000, 1 / 20), inside: v.inside, light: !!v.light, pr: drawnPR, drawn: !still });
     time[v.inside ? 'in' : 'out'] += ms / 1000;
     if (ms > slowMs) time[v.inside ? 'slowIn' : 'slowOut'] += ms / 1000;
     t += ms / 1000;
   }
-  return { steps, time, t, proben };
+  return { steps, time, t, proben, luecke };
 }
 /** Neue Einstellung wie main.js applySettings: beide Stände von vorn, und das nächste Bild entsteht in dieser Schärfe. */
 function resetViews(q, pr) {
@@ -426,13 +444,14 @@ const OUTSIDE = { inside: false };
   // eine offene Probe im Cockpit übersteht den Wechsel: Sie bleibt offen, nichts an ihr läuft weiter, und nach der
   // Rückkehr entscheiden die Bilder des Cockpits über sie
   const a = new AutoViews(1);
-  // (ungezeichnete Bilder der Taktprobe dauern hier einen Takt von 60 Hz: Es liegt am Zeichnen)
+  // (beginnt eine Taktprobe, läuft sie gleich zu Ende; ihre ungezeichneten Bilder dauern hier einen Takt von 60 Hz: Es
+  // liegt am Zeichnen)
   const B = 1000 / 60;
   const feed = (inside, n, ms) => {
     let told = false;
     for (let i = 0; i < n; i++) {
       told = a.tick(ms / 1000, 1, inside) || told;
-      while (a.still) told = a.tick(B / 1000, 1, inside, false, false) || told;
+      while (a.schirm.probe) told = a.tick((a.still ? B : ms) / 1000, 1, inside, false, !a.still) || told;
     }
     return told;
   };
@@ -547,7 +566,7 @@ const OUTSIDE = { inside: false };
   ok(/if \(render\) renderFrame\(\(shownInside = cockpitOn\)\);/.test(main), 'main.js: shownInside ist das gezeichnete Bild');
   // erst die Regel (sie misst das Bild davor und legt bei neuer Schärfe die Zeichenfläche neu an, die dann leer ist),
   // dann zeichnen: umgekehrt bliebe der Schirm bei jedem Schritt der Schärfe ein Bild lang schwarz
-  ok(/const still = \(drawn \|\| auto\.still\) && !mapOpen && adaptResolution\(Math\.min\(real, 1 \/ 20\)\);\s*if \(still\) ruheBild\(\);\s*(?:\/\/[^\n]*\n\s*)*stepTimes\(input\.lastPoll, performance\.now\(\), steps, pollAt\);\s*for \(let i = 0; i < steps; i\+\+\) step\(dt, \{ render: !mapOpen && !still && i === steps - 1, t: pollAt\[i\] \}\);\s*drawn = !mapOpen && !still;\s*messeBild\(now, drawn\);\s*\}/.test(main) && (main.match(/adaptResolution\(/g) || []).length === 2, 'main.js: die Regel läuft vor dem Zeichnen und misst nur ein gezeichnetes Bild (nie die große Karte)');
+  ok(/const still = \(drawn \|\| auto\.still\) && !mapOpen && adaptResolution\(Math\.min\(real, 1 \/ 20\)\);\s*(?:\/\/[^\n]*\n\s*)*stepTimes\(input\.lastPoll, performance\.now\(\), steps, pollAt\);\s*for \(let i = 0; i < steps; i\+\+\) step\(dt, \{ render: !mapOpen && !still && i === steps - 1, t: pollAt\[i\] \}\);\s*drawn = !mapOpen && !still;\s*messeBild\(now, drawn\);\s*\}/.test(main) && (main.match(/adaptResolution\(/g) || []).length === 2, 'main.js: die Regel läuft vor dem Zeichnen und misst nur ein gezeichnetes Bild (nie die große Karte)');
   // Die beiden Funktionen wörtlich (ohne Kommentare): Was hier dazukäme – eine weitere Bedingung, eine andere Grenze
   // für dt, ein zweiter Ort für onResize –, änderte die Regel, ohne dass eine der Prüfungen oben es sähe
   const body = (name) => {
@@ -561,7 +580,7 @@ const OUTSIDE = { inside: false };
   );
   ok(
     body('frame') ===
-      "requestAnimationFrame(frame); let dt = (now - last) / 1000; last = now; if (DEBUG && window.__MA && window.__MA.frozen) return; if (!(dt > 0)) dt = 1 / 60; const real = Math.min(dt, 1 / 4); const steps = Math.max(1, Math.ceil(real * 20 - 1e-6)); dt = real / steps; const mapOpen = menus.current === 'karte'; try { const still = (drawn || auto.still) && !mapOpen && adaptResolution(Math.min(real, 1 / 20)); if (still) ruheBild(); stepTimes(input.lastPoll, performance.now(), steps, pollAt); for (let i = 0; i < steps; i++) step(dt, { render: !mapOpen && !still && i === steps - 1, t: pollAt[i] }); drawn = !mapOpen && !still; messeBild(now, drawn); } catch (e) { reportError(e, 'Bild'); }",
+      "requestAnimationFrame(frame); let dt = (now - last) / 1000; last = now; if (DEBUG && window.__MA && window.__MA.frozen) return; if (!(dt > 0)) dt = 1 / 60; const real = Math.min(dt, 1 / 4); const steps = Math.max(1, Math.ceil(real * 20 - 1e-6)); dt = real / steps; const mapOpen = menus.current === 'karte'; try { const still = (drawn || auto.still) && !mapOpen && adaptResolution(Math.min(real, 1 / 20)); stepTimes(input.lastPoll, performance.now(), steps, pollAt); for (let i = 0; i < steps; i++) step(dt, { render: !mapOpen && !still && i === steps - 1, t: pollAt[i] }); drawn = !mapOpen && !still; messeBild(now, drawn); } catch (e) { reportError(e, 'Bild'); }",
     'main.js: frame rechnet in Schritten von höchstens 1/20 s (keine Zeitlupe), zeichnet nur den letzten und ruft die Regel vor dem Zeichnen',
   );
   // eine neue Zeichenfläche ist leer: Die Taktprobe endet, das nächste Bild wird gezeichnet
@@ -889,7 +908,9 @@ const OUTSIDE = { inside: false };
   const titelDannCockpit = (t) => (t < 20 ? { inside: false } : INSIDE);
   const r = runViews(v, { hz: 30, seconds: 600, cost: () => 12, view: titelDannCockpit });
   ok(voll(v) && !r.steps.length, `30 Bilder je Sekunde, schnelle Grafikkarte: ${r.steps.length} Schritte, Cockpit ${v.inside.level}/${v.inside.pixelRatio.toFixed(2)}`);
-  ok(r.proben.length === TAKT.sure && r.proben.every((p) => p.bilder === TAKT.frames) && r.proben[1].t - r.proben[0].t >= TAKT.gap && dauer(r, 30) < 0.6, `die Taktprobe kommt ${r.proben.length}-mal (${r.proben.map((p) => `${p.t.toFixed(0)} s: ${p.bilder} Bilder`).join(', ')}), dann ist es sicher`);
+  ok(r.proben.length === TAKT.sure && r.proben.every((p) => p.bilder === TAKT.frames / 2) && r.proben[1].t - r.proben[0].t >= TAKT.gap && dauer(r, 30) < 0.3, `die Taktprobe kommt ${r.proben.length}-mal (${r.proben.map((p) => `${p.t.toFixed(0)} s: ${p.bilder} Bilder`).join(', ')}), dann ist es sicher`);
+  // … und kein Bild steht dabei länger als zwei Takte (Codex, 23.12.2026: Acht Bilder am Stück fehlten, 0,3 s, auch in der Fahrt)
+  ok(r.luecke.bilder === 2 && near(r.luecke.s, 2 / 30), `die längste Lücke zwischen zwei gezeichneten Bildern: ${r.luecke.bilder} Bilder, ${(1000 * r.luecke.s).toFixed(0)} ms`);
   // … ohne die Probe ginge es bis ganz hinab, für nichts
   const alt = new AutoQuality(1);
   run(alt, { hz: 30, seconds: 60, cost: () => 12 });
@@ -900,7 +921,7 @@ const OUTSIDE = { inside: false };
   ok(voll(w) && !akku.steps.length && w.schirm.takt === 0, `mittendrin 30, dann wieder 60: ${akku.steps.length} Schritte, danach Takt ${w.schirm.takt}`);
   // … und wird es danach wirklich zu langsam, spart es wieder wie immer
   const last = runViews(w, { hz: 60, seconds: 60, cost: () => 40, view: () => INSIDE, t0: akku.t });
-  ok(w.inside.level === 2 && near(w.inside.pixelRatio, AUTO.minPR) && last.proben.length === 1 && last.proben[0].bilder <= 4, `danach eine langsame Strecke: ${w.inside.level}/${w.inside.pixelRatio.toFixed(2)}, ${last.proben.map((p) => p.bilder).join(', ')} Bilder ungezeichnet`);
+  ok(w.inside.level === 2 && near(w.inside.pixelRatio, AUTO.minPR), `danach eine langsame Strecke: ${w.inside.level}/${w.inside.pixelRatio.toFixed(2)}, ${last.proben.length} Taktproben`);
   // Auch auf dem langsamen Bildschirm wird gespart, wenn es am Zeichnen liegt: 45 ms in voller Qualität, 30 mit Schärfe 0,76
   const s = new AutoViews(1);
   const lahm = runViews(s, { hz: 30, seconds: 120, cost: (inside, l, pr) => 45 * (0.2 + 0.8 * pr * pr) - 2 * l, view: () => INSIDE, slowMs: 34 });
@@ -915,12 +936,14 @@ const OUTSIDE = { inside: false };
   // sind verschieden lang
   const S = new Schirm();
   S.ask(0.04);
-  for (const ms of [30, 48, 26, 39, 24, 44, 31, 50]) S.measure(ms / 1000, false);
+  for (const ms of [32, 48, 31, 39, 34, 44, 31, 50]) S.measure(ms / 1000, !S.still);
   ok(!S.probe && S.takt === 0 && S.sure === 0, `ungleiche Bilder: Takt ${S.takt}`);
-  // Pause mitten in der Probe: Das gezeichnete Bild zählt nicht mit, sie beginnt von vorn. Und eine neue Zeichenfläche beendet sie
+  // Pause mitten in der Probe: Hätte das Bild davor ungezeichnet bleiben sollen, zählt es nicht mit, und sie beginnt von
+  // vorn. Und eine neue Zeichenfläche beendet sie
   const P = new AutoViews(1);
   P.schirm.ask(0.0333);
-  for (let i = 0; i < 5; i++) P.tick(1 / 30, 1, false, false, false);
+  for (let i = 0; i < 4; i++) P.tick(1 / 30, 1, false, false, !P.still);
+  ok(P.still && P.schirm.probe.length === 4, 'in der Taktprobe bleibt jedes zweite Bild ungezeichnet');
   P.tick(1 / 60, 1, false, false, true);
   ok(P.still && P.schirm.probe.length === 0, 'nach einer Pause beginnt die Taktprobe von vorn');
   P.stop();
@@ -928,8 +951,35 @@ const OUTSIDE = { inside: false };
   // Ganz unten und immer noch zu langsam: In einer halben Stunde bleiben nur wenige Bilder ungezeichnet
   const u = new AutoViews(1);
   const unten = runViews(u, { hz: 60, seconds: 1800, cost: () => 40, view: () => INSIDE });
-  ok(unten.proben.length >= 3 && unten.proben.length <= 9 && dauer(unten, 60) < 0.8, `ganz unten: ${unten.proben.length} Taktproben in 30 Minuten, zusammen ${dauer(unten, 60).toFixed(1)} s`);
-  console.log(`25. Taktprobe: Bei 30 Bildern je Sekunde bleibt die Qualität (${r.proben.length} Proben zu ${TAKT.frames} Bildern), eine langsame Grafikkarte erkennt sie nach ${last.proben[0]?.bilder} Bildern`);
+  ok(unten.proben.length <= 9 && dauer(unten, 60) < 0.8, `ganz unten: ${unten.proben.length} Taktproben in 30 Minuten, zusammen ${dauer(unten, 60).toFixed(1)} s`);
+  // Beides auf jedem Bildschirm und in jedem Browser: Eine langsame Grafikkarte (23 bis 90 ms je Bild) wird nie für einen
+  // langsamen Bildschirm gehalten, ein langsamer Bildschirm mit schneller Grafikkarte nie für eine langsame Grafikkarte
+  let laeufe = 0;
+  const verfehlt = [];
+  let fern = 0;
+  for (const tief of [1, 2, 3]) {
+    for (const hz of [60, 75, 90, 120, 144]) {
+      for (let ms = 23; ms <= 90; ms += 3.5) {
+        const a = new AutoViews(1);
+        const lauf = runViews(a, { hz, tief, seconds: 60, cost: () => ms, view: () => INSIDE });
+        laeufe++;
+        if (!(a.inside.level === 2 && near(a.inside.pixelRatio, AUTO.minPR))) verfehlt.push(`${hz} Hz, ${ms} ms, ${tief} im Voraus: spart nur bis ${a.inside.level}/${a.inside.pixelRatio.toFixed(2)}`);
+        if (lauf.luecke.bilder > 2) verfehlt.push(`${hz} Hz, ${ms} ms, ${tief} im Voraus: ${lauf.luecke.bilder - 1} Bilder am Stück ungezeichnet`);
+      }
+    }
+    for (const hz of [24, 25, 30, 36, 40]) {
+      for (const teil of [0.2, 0.5, 0.9]) {
+        const a = new AutoViews(1);
+        const lauf = runViews(a, { hz, tief, seconds: 90, cost: () => (teil * 1000) / hz, view: () => INSIDE });
+        laeufe++;
+        fern = Math.max(fern, lauf.luecke.s * (180 / 3.6));
+        if (lauf.steps.length || !near(a.schirm.takt, 1 / hz) || lauf.proben.length !== TAKT.sure) verfehlt.push(`${hz} Hz, Grafikkarte zu ${teil * 100} %: ${lauf.steps.length} Schritte, Takt ${(1000 * a.schirm.takt).toFixed(1)} ms, ${lauf.proben.length} Proben`);
+        if (lauf.luecke.bilder > 2) verfehlt.push(`${hz} Hz: ${lauf.luecke.bilder - 1} Bilder am Stück ungezeichnet`);
+      }
+    }
+  }
+  ok(!verfehlt.length, `${verfehlt.length} von ${laeufe} Geräten falsch erkannt: ${verfehlt.slice(0, 6).join('; ')}`);
+  console.log(`25. Taktprobe: Bei 30 Bildern je Sekunde bleibt die Qualität (${r.proben.length} Proben, je ${TAKT.frames / 2} von ${TAKT.frames} Bildern ungezeichnet); ${laeufe} Geräte richtig erkannt, bei 180 km/h steht das Bild höchstens ${fern.toFixed(1)} m weit`);
 }
 
 // Die Läufe über beide Ansichten haben jedes Bild in der Schärfe gezeichnet, die tick gemeldet hat – so erfährt auch

@@ -1,6 +1,6 @@
 # SkylineTV – Running Gags, Catchphrases, Insider und Zitate
 
-Quelle: alle Gag-, Begrüßungs- und Verabschiedungsbefunde aus 583 Transkripten (Eingang `_eingang/gags.txt`, rund 5.900 Zeilen, 2012–2026). Belege im Format Datum · Link mit Sprungmarke · Notiz. Das Datum ist der Tag des Streams; steht „(Upload)“ dahinter, ist nur bekannt, wann das Video hochgeladen wurde. „insgesamt N Erwähnungen“ zählt die Befundzeilen, in denen das Stichwort vorkommt, „insgesamt in N Videos“ die Videos, in deren Abschrift es steht (623 Videos, Stand 22.12.2026). Am 22. und 23.12.2026 kamen 672 Belege aus der zweiten Lesung aller Abschriften, aus Twitch-Clips, aus dem Podcast Henke's Corner und aus dem SkylineTV-Wiki dazu, darunter elf ganz neue Abschnitte (von den Kaugummiautomaten bis zu den Robotern). Belege kommen aus vier Quellen: aus den Videos des Kanals (`youtu.be` mit Sprungmarke), aus Twitch-Clips (`clips.twitch.tv`, ohne Sprungmarke; das Datum ist auch hier der Tag des Streams) und aus dem Podcast Henke's Corner #72 mit Adam. Er wurde am 21.02.2025 aufgenommen und erschien am 05.03.2025, seine Zeilen beginnen mit „Podcast“. Einzelne Belege führen ins SkylineTV-Wiki (`skylinetv.live`), auch dort ist das Datum der Tag des Streams, soweit es einen gibt. Zitate stehen, wo möglich, nach dem Vergleich beider Abschriften (YouTube und Whisper). Markierungen nach AUFTRAG: **[kein Gag]** = heikles Thema (Politik, echte Marke als Werbung, Gesundheit, Privatpersonen usw.), wird trotzdem dokumentiert.
+Quelle: alle Gag-, Begrüßungs- und Verabschiedungsbefunde aus 583 Transkripten (Eingang `_eingang/gags.txt`, rund 5.900 Zeilen, 2012–2026). Belege im Format Datum · Link mit Sprungmarke · Notiz. Das Datum ist der Tag des Streams; steht „(Upload)“ dahinter, ist nur bekannt, wann das Video hochgeladen wurde. „insgesamt N Erwähnungen“ zählt die Befundzeilen, in denen das Stichwort vorkommt, „insgesamt in N Videos“ die Videos, in deren Abschrift es steht (623 Videos, Stand 22.12.2026). Am 22. und 23.12.2026 kamen 676 Belege aus der zweiten Lesung aller Abschriften, aus Twitch-Clips, aus dem Podcast Henke's Corner und aus dem SkylineTV-Wiki dazu, darunter elf ganz neue Abschnitte (von den Kaugummiautomaten bis zu den Robotern). Belege kommen aus vier Quellen: aus den Videos des Kanals (`youtu.be` mit Sprungmarke), aus Twitch-Clips (`clips.twitch.tv`, ohne Sprungmarke; das Datum ist auch hier der Tag des Streams) und aus dem Podcast Henke's Corner #72 mit Adam. Er wurde am 21.02.2025 aufgenommen und erschien am 05.03.2025, seine Zeilen beginnen mit „Podcast“. Einzelne Belege führen ins SkylineTV-Wiki (`skylinetv.live`), auch dort ist das Datum der Tag des Streams, soweit es einen gibt. Zitate stehen, wo möglich, nach dem Vergleich beider Abschriften (YouTube und Whisper). Markierungen nach AUFTRAG: **[kein Gag]** = heikles Thema (Politik, echte Marke als Werbung, Gesundheit, Privatpersonen usw.), wird trotzdem dokumentiert.
 
 ---
 
@@ -656,6 +656,8 @@ Frühe Hochstapler-Gags (ab 2014): Adam spricht von seiner „Sommerresidenz in 
 Adam „übersetzt“ Gespräche falsch oder im doppelten Tempo, zuerst im Dezember 2014 in New York, dann 2015 in Berlin. Später verdreht er eher einzelne Wörter, Schilder und Dialekte.
 - 2014-12-11 (Upload) · https://youtu.be/YNwSxj95R34?t=1730 · New York 2014, die erste: „die jetzt überhaupt keinen Sinn macht“ … „und der Typ wartet bis ich endlich fertig bin“
 - 2015-09-16 (Upload) · https://youtu.be/sm9oJbms3vQ?t=792 · Berlin 2015: „Ja, meine Damen und Herren, jetzt geht's wieder los.“ … „Übersetzung doppelter Geschwindigkeit beginnt“
+- 2015-09-16 (Upload) · https://youtu.be/sm9oJbms3vQ?t=806 · Adam über sich selbst: „Der hat doch gar nicht so viel geredet, wie ich gerade spreche.“
+- 2015-09-16 (Upload) · https://youtu.be/sm9oJbms3vQ?t=881 · statt der Übersetzung eine eigene Frage, wie Deutsch für Leute aus Südkorea klingt: „Man weiß es einfach nicht.“
 - 2017-09-14 · https://youtu.be/Hy8dqfKvJkU?t=7815 · Graz: „Erdäpfelsalat. Also Kartoffelsalat zu Deutsch.“
 - 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=2990 · „Pappmaché, Französisch für ein pappiger Supermarkt.“
 - 2018-05-31 · https://youtu.be/GRBA3CXbrhk?t=4446 · Koblenz, englische Infotafel am Ufer: „Pathways. Fahrtwege. Flowing. Blumig.“ Bei „organism“ gibt er auf: „Das ist, glaube ich, auch kein Englisch.“
@@ -708,6 +710,8 @@ Die bekannte Verschwörung zieht sich von 2017 bis 2025. 2018 gibt es eine eigen
 ### QR-Codes, Schilder, Flyer und Comic Sans
 Adam analysiert Werbung, Flyer und Schilder: Apostroph-Fehler, Comic Sans, sinnlose QR-Codes, Rechtschreibung. 2015 geht „fast die Hälfte der Sendung um einen fucking Flyer“.
 - 2015-09-16 (Upload) · https://youtu.be/sm9oJbms3vQ?t=1967 · „Ich habe eine kleine Flyer Analyse erstellt“
+- 2015-09-16 (Upload) · https://youtu.be/sm9oJbms3vQ?t=1983 · „war ich froh, noch ein Exemplar zu ergattern, waren schließlich alle Angebote schon an dem Tag gar nicht mehr gültig“
+- 2015-09-16 (Upload) · https://youtu.be/sm9oJbms3vQ?t=2066 · Großbuchstaben ohne System: „SkylineTV ist es bisher noch nicht gelungen, ein Muster zu finden, doch wir forschen weiter.“
 - 2017-01-21 · https://youtu.be/sczCF5oOubM?t=4246 · Berlin: „Ich werde irgendwann mal eine Sendung machen über“ Apostrophe „beim Plural“ … „hier ist wirklich alles falsch, was man falsch machen kann.“
 - 2017-01-21 · https://youtu.be/sczCF5oOubM?t=8132 · Berlin 2017: „Ich will mal echt jemanden treffen“ … „der einen QR-Code schon mal gescannt hat.“
 - 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=10539 · Coburg, auf Fehlersuche: „man könnte in einem Handyladen eigentlich mit allem rechnen, mit jedem Apostroph“
@@ -1219,6 +1223,79 @@ Auf Messen interviewt Adam Roboter wie Passanten und stellt immer dieselbe Frage
 - 2025-08-20/24 · https://youtu.be/ku66H89XTEc?t=104 · Köln, vor dem Roboter-Küken Blinky: „Ich finde das immer was Süßes, wenn Roboter auf die Schnauze fallen.“
 - 2026-08-28/30 · https://youtu.be/XL5q5dJOJY8?t=784 · Köln 2026, Friedensangebot: „ich hab nichts gegen euch. Also wir können gern in Frieden leben.“ Und falls doch einer umfällt: „sag vorher Bescheid, ich fang dich.“
 - 2026-08-28/30 · https://youtu.be/bRmQVkJgmsk?t=4028 · Köln 2026, zu einem Roboter-Pferd: „Das letzte Mal, als ich mit einem Pferd zu tun hatte, hatte ich das Gefühl, es will mich treten. Wie ist es bei dir?“
+
+### Dialekte und „fließend Hochdeutsch“
+Adam kommt aus Schleswig-Holstein und hat sich nach eigenen Worten „Hochdeutsch angewöhnt“. Unterwegs will er trotzdem jeden Dialekt hören und nachsprechen: In Saarbrücken fragt er Passanten, ob Saarländisch bundesweit eingeführt werden soll, in Graz übt er Österreichisch und landet bei Schwäbisch. Der Chat und seine Guides stellen danach die Diagnose. In Österreich und in der Schweiz bittet er später regelmäßig um eine zweite Fassung auf Hochdeutsch.
+- 2015-09-16 (Upload) · https://youtu.be/sm9oJbms3vQ?t=1154 · Folge 4, Berlin: „Budaken“ statt Kartoffeln sage höchstens noch die Oma auf dem Dorf. Adam: „Ach so, ich dachte, Budaken ist so eine Beleidigung.“
+- 2017-01-21 · https://youtu.be/sczCF5oOubM?t=2459 · Berlin: Jemand, der erst seit zwei Jahren in der Stadt lebt, kann ein bisschen Schwäbisch. „In welchem Callcenter haben sie dir das denn beigebracht?“
+- 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=5966 · Coburg: Aus der Powerbank wird eine „Bauerbank. Das ist fränkisch.“ Lob vom Guide: „Genau, du passt dich dem Dialekt schon an. Genauso wie das rollende R.“
+- 2017-01-23 · https://youtu.be/9W-j7EIyuj4?t=9323 · Coburg: Kann Adam Plattdeutsch? „Leider nicht. Ich wünsche, ich könnte es. Ich habe damals zahlreiche Senioren gehört, die das auch geredet haben.“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=849 · Saarbrücken: Beim geringsten Dialekt will Adam seinen Guide „sehr fragend angucken“, und der soll dann übersetzen. Der Haken: „Ich bin selber nicht der perfekte Hochdeutschredner“.
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=4328 · Saarbrücken, Umfrage an der Bushaltestelle: „Finden Sie den saarländischen Dialekt so schön, dass Sie finden, er sollte bundesweit eingeführt werden?“ – „Nicht unbedingt.“
+- 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=2124 · Berlin: „Das war jetzt wahrscheinlich Hochdeutsch, was du jetzt gesagt bekommen hast. Du hast jetzt auf den Dialekt eingestellt.“ – „Ich muss es wieder umswitchen.“
+- 2017-03-23 · https://youtu.be/LGfQ7_gUVdw?t=2147 · Berlin: Der Begleiter kommt aus Sachsen und kann trotzdem keinen Dialekt. Ärger gebe es deswegen nicht, die Leute hätten „so ein Übersetzungsprogramm im Kopf, das automatisch Hochdeutsch ins Sächsisch übersetzt“.
+- 2017-07-06 · https://youtu.be/YKOWUZebxEw?t=4855 · Emskirchen, die Frage nach seinem eigenen Dialekt: „Ich bin universal. Ich habe so eine Diskette aufgespult, damit kann ich alles verstehen.“
+- 2017-07-06 · https://youtu.be/YKOWUZebxEw?t=4883 · Emskirchen, ein typisch fränkisches Wort: „Passt schon.“ – „Ja, wenn alles passt, sagt man Passt schon.“
+- 2017-09-14 · https://youtu.be/Hy8dqfKvJkU?t=4350 · Graz: „Hier ist ja wirklich jeder freundlich in Graz. Lag jetzt vielleicht daran, dass ich nicht angefangen habe, mit meinem Wiener Dialekt zu reden.“
+- 2017-09-14 · https://youtu.be/8L9Rw61VUUk?t=3874 · Graz, Adam übt auf Österreichisch, ein Auto wegzuschicken: „Das war jetzt mehr Schwäbisch.“ – „Ja, ich übe noch. Ich bin noch in Übung.“
+- 2017-09-14 · https://youtu.be/Hy8dqfKvJkU?t=13332 · Graz, Fazit am Ende des Abends: „Mir wurde diagnostiziert, dass ich Wienerisch rede, genau.“
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=10698 · Augsburg: „Hochdeutsch darfst du hier nicht reden.“ – „Wie soll ich dann hier reden?“ – „Schwäbisch.“
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=19301 · Augsburg, der Chat wünscht sich Kölsch und bekommt etwas anderes: „Das ist doch kein Kölsch, das ist doch norddeutsch.“ – „Ich habe gerade gesagt, dass ich da mal anfange.“
+- 2017-11-02 · https://youtu.be/H-UyQWIEqDo?t=890 · Augsburg, die Frage nach einem unbekannten Dialekt: „Das soll berlinerisch sein.“
+- 2017-11-27 · https://youtu.be/p99TA1oYoVY?t=1903 · Krakau, die Erinnerung an ein Fischrestaurant in Salzburg: „da haben wir Plattdeutsch gesprochen. Die haben uns auch nicht verstanden.“
+- 2018-04-26 · https://youtu.be/3Bz2WAeyeXI?t=1069 · Greifswald, ein Anruf in einem leer stehenden Amt landet bei einer Bandansage: „Ist sie Plattdeutsch oder was?“ … „Das ist Dänisch.“
+- 2018-05-17 · https://youtu.be/20GHZq0RCY8?t=1018 · Lübeck: Die ersten beiden Harry-Potter-Bände gab es auch „auf Plattdeutsch“, es folgt eine Kostprobe aus dem Gedächtnis
+- 2018-05-24 · https://youtu.be/dETFBlka8cc?t=1181 · Dinxperlo, warum an der Grenze jeder jeden versteht: „Weil Plattdeutsch ist das gleiche wie Plattholländisch.“
+- 2018-07-19 · https://youtu.be/__8IG2GAO64?t=301 · Chiemsee, auf der Insel trifft Adam Gäste aus Magdeburg: „Dann sprechen Sie ja Hochdeutsch, dann verstehe ich Sie ja.“
+- 2022-04-13 · https://youtu.be/O5l2BqdxN4k?t=914 · Zürich, niemand antwortet: „Die versteht mich nicht, weil ich Hochdeutsch rede, ne? Oder weil ich nicht zu denen gehöre.“
+- 2022-04-21 · https://youtu.be/Bo4WxVjRkkI?t=776 · Großarl: Eine Brille soll er „keuten“, er versteht „kaufen“. „Keuten heißt behalten.“ – „Ach so, ja perfekt. Ich lerne noch Österreichisch.“
+- 2022-08-25/26 · https://youtu.be/yx7f3nEqOGQ?t=536 · Gamescom 2022: „Darf ich an deinem Dialekt raten, wo du herkommst?“ Er liegt daneben: „ich spiele dieses Spiel nicht wieder“
+- 2022-10-16 · https://youtu.be/kGGewwvJBLs?t=693 · Bern: „Was bedeutet das in der Schweiz, wenn man sagt einfach bedienen?“ – „Ich schenke es dir.“
+- 2022-11-28 · https://youtu.be/ynuKJTaPL-g?t=796 · Vorarlberg: „Sag nochmal Hochdeutsch.“ … „Krass, du sprichst einfach wirklich dann fließend Hochdeutsch, wenn du switchst.“
+- 2025-03-02 (Upload) · https://youtu.be/1icj1i8DIMk?t=628 · Gamescom LAN: „Das nächste Mal wird Crêpe auf Plattdeutsch bestellt.“
+- 2025-07-06/08 · https://youtu.be/lbItN-BYlKE?t=88 · Basel: „Wir versuchen uns anzupassen, aber das Problem ist immer, dass ich sonst so klinge, als wenn ich euch nachmache“
+
+### „Ist das ein Kompliment?“
+Viele Komplimente im Stream muss man zweimal hören. Adam lobt eine Stadt dafür, dass sie nicht riecht, vergleicht Tattoos mit Clipart-CDs und dankt dem Chat für jede Beleidigung, die sich auch freundlich lesen lässt. Umgekehrt fragt er bei Passanten lieber nach, bevor er sich freut.
+- 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=6226 · Erfurt, jemand möchte kein gemeinsames Foto: „Nee, so hübsch bin ich auch nicht, ich weiß. Ich arbeite aber noch dran.“
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=5914 · Braunschweig, auf dem Floß: „Kennt ihr den Julien Bam?“ … „Ist das jetzt ein Kompliment oder nicht? Weil dementsprechend würde ich antworten.“
+- 2017-09-14 · https://youtu.be/8L9Rw61VUUk?t=14854 · Graz, aus dem Chat: „Adam benimmt sich wie ein Bauer heute.“ … „Aber das ist so ein Kompliment, oder?“ – „Weil du ein Schaf bist.“
+- 2017-10-19 · https://youtu.be/uBEI3SSfbCA?t=13310 · Talk-Stream bei Holger Kreymeier, Adam blättert in dessen Buch und hatte weniger erwartet: „irgendwie nur so kurz so hingeschissen, weißt du? Ist ein Kompliment.“
+- 2017-11-16 · https://youtu.be/dEbgyKT-xbo?t=5564 · Danzig, ein Lob für den Stream, frei aus dem Polnischen: „Das sieht professionell aus. Ich übersetze es einfach mal so.“
+- 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=5834 · Bielefeld, aus dem Chat vorgelesen: „deine Stimme finde ich manchmal schön“
+- 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=17374 · Bielefeld: Patrick lobt im Chat die Architektur der Haltestelle. Adam gibt zurück, er finde „auch die Architektur von Patrick sehr bemerkenswert“.
+- 2018-02-28 (Upload) · https://youtu.be/igKN8Pbw2cg?t=27 · Werbespot für Bad Malente: Die Gleise und Bahnübergänge „gehören der neuesten Generation an und wurden auch schon mal überprüft“.
+- 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=6224 · Potsdam: „Sehen die Männer in Potsdam immer so aus?“ – „Sie sind fast so hübsch wie du.“ – „Vielen Dank.“
+- 2022-04-13 · https://youtu.be/O5l2BqdxN4k?t=1105 · Zürich, eine verlorene Wette: „ich möchte Ihnen einfach nur sagen, dass Sie ein sehr hübscher Mensch sind. Auch sehr gut hergerichtet, aber auch so.“
+- 2022-11-28 · https://youtu.be/ynuKJTaPL-g?t=148 · Vorarlberg: „es ist halt aufgefallen, dass es hier im Gegensatz zu meiner Heimatstadt nirgendwo irgendwie nach Urin riecht. Wie machen das die Leute denn hier?“
+- 2023-07-09 · https://youtu.be/rlFmgzPZrJs?t=539 · TwitchCon Paris, über ein frisches Tattoo: „wenn ich sage, irgendwas sieht aus an einem Menschen wie auf einer Data-Becker-CD von früher, ist das immer ein Kompliment“
+- 2023-07-09 · https://youtu.be/rlFmgzPZrJs?t=749 · TwitchCon Paris: Er sehe seit 100 Jahren gleich aus, schreibt jemand. „Du hast jetzt gedacht, du beleidigst mich.“ … „Ich find das voll geil.“
+- 2023-07-30 · https://youtu.be/jSAhkodse5Q?t=81 · Mainz, neue helle Haarfarbe: „du hast jetzt ein bisschen so Schneewittchen-Look. Ja, Schneewittchen hat eigentlich schwarz, aber …“
+- 2023-09-30 · https://youtu.be/Bzil1ecri0A?t=276 · Rust, als zerlumpter Bauer geschminkt: Der Chat schreibt „Adam wie immer“, und er freut sich: „im Grunde ist jetzt jede Beleidigung auch ein schönes Kompliment“
+- 2023-12-02 · https://youtu.be/h1DHYb1xhMU?t=12 · German Comic Con Dortmund: „auf mich wirkst du wirklich von Kopf bis Fuß wie so eine komische Trulla“. Die Antwort: „danke“.
+- 2024-05-25 · https://youtu.be/t1fI5VnsV1s?t=131 · Hamburg, Schlagermove, zu einer Single-Frau, die gleich hinter dem Deich wohnt: „wenn es ein Mann verdient hat, dich zu bekommen, dann muss er alle Deiche absuchen“
+- 2024-12-31 · https://youtu.be/ow8tRU17ptg?t=903 · Köln, Silvester 2024, ein Gespräch über Schokolade: „Ich finde, du bist so schon ein süßer Mann, brauchst gar nichts Süßes.“ – „Danke dir so sehr.“
+- 2025-02-02 · https://youtu.be/HCFXGOTeka4?t=709 · Süßwarenmesse Köln, zum Schokoladenexperten: „wenn man dann ohnehin schon ein süßer Typ ist, dann passt alles zusammen. Dann haben Sie einen Lauf.“
+
+### Autokennzeichen: „D-O-O-F“ und das Kürzel „GF“
+Im Livestream sind Kennzeichen ein Problem, weil sie den Ort und die Leute verraten. In Augsburg darf die Kamera nicht hinsehen, in Potsdam hangelt sich Adam an einer Hauswand entlang, damit der Chat die Stadt nicht errät. Zugleich sind sie ein Suchspiel: In Dortmund zahlt ein Zuschauer für ein „D-O-O-F“, und in Gifhorn wird „GF“ zum „Geschäftsführer“.
+- 2015-09-16 (Upload) · https://youtu.be/sm9oJbms3vQ?t=1568 · Folge 4, Berlin, ein Plan: ein Auto mit Berliner Kennzeichen kaufen, über den Kudamm fahren „und dabei schreie Berlin, Berlin“
+- 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=1107 · Dortmund, aus dem Chat: „Wenn ihr ein Kennzeichen mit D-O-O-F findet, spende ich 2,50 Euro.“
+- 2017-01-26 · https://youtu.be/ul7OBS7nqoM?t=10531 · Dortmund, gut zweieinhalb Stunden später: „So, hier, lustiges Kennzeichen. Wir kriegen glaube ich 10 Euro, wenn was war?“ – „Doof, ne?“
+- 2017-01-31 · https://youtu.be/UOBSMzpMcIM?t=12704 · Saarbrücken, ein Zuschauer grüßt „aus der RD-Ecke“, also aus Rendsburg. Adam: „Sommerresidenz Schleswig-Holstein. Da ist es, die Ecke.“
+- 2017-04-06 · https://youtu.be/nDh92KoOLdU?t=6742 · Erfurt, Heiko erklärt ein rot markiertes „ER“ zum Kfz-Kennzeichen. Adam zweifelt: „Von Erfurt ist es doch EF.“
+- 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=4185 · Gelbensande: Adam hat seine Visitenkarten an polnische Autos verteilt. Der Chat rechnet mit Folgen: „Nächste Woche sind hier 20 Polen“
+- 2017-08-10 · https://youtu.be/dlHhuuqDtjI?t=10155 · Gelbensande, der Leihwagen hat ein Frankfurter Kennzeichen: „Jeder denkt, dass ich tatsächlich von zu Hause mit dem Auto gefahren bin.“
+- 2017-08-24 · https://youtu.be/puFlEtgZFv4?t=6005 · Braunschweig, unter Floßfahrern: „Wir fahren euch hinterher. Wir merken uns euer Nummernschild und dann folgen wir euch.“
+- 2017-09-28 · https://youtu.be/XsAC2aZgJEk?t=2637 · Gifhorn, die Erklärung für das Auto: „Ich bin halt Chef und dann verdiene ich mir einen Benz. Deswegen auch das Kürzel GF für Geschäftsführer.“
+- 2017-11-02 · https://youtu.be/hVvaesQ4uh0?t=5080 · Augsburg, Kommando an die Kamera: „Nicht das Kennzeichen zeigen. Nein, das ist illegal. Nicht das Kennzeichen zeigen.“
+- 2018-02-15 · https://youtu.be/R3Z_xuWR_9w?t=5775 · Bielefeld, der Beweis: „Die haben zwar Bielefelder Kennzeichen, aber die sind natürlich nicht echt.“ … „Die Technik der Autos ist aus dem Miniatur Wunderland.“
+- 2018-03-22 · https://youtu.be/f1jqNVUH5Co?t=225 · Potsdam, die Stadt ist noch geheim: „Wir müssen uns einfach hier ganz schlicht an dieser Wand entlang hangeln, damit ihr überhaupt nichts seht.“
+- 2018-05-24 · https://youtu.be/i18ttNga9wE?t=8669 · Dinxperlo, zum ersten Mal einfach so über die Grenze: „cool, so gelbe Autokennzeichen“
+- 2022-12-04 · https://youtu.be/kwp76Ua5Ajw?t=193 · Motorshow Essen: „ich finde es immer noch so krass, wenn Kennzeichen“ ein H am Ende haben. Darunter sind schon Wagen, die er aus seiner Kindheit kennt
+- 2024-01-21 · https://youtu.be/CEKhS2Jxkeg?t=555 · Miami: In Florida brauchen Autos vorn kein Kennzeichen. „das verwirrt mich übelst“
+- 2024-01-28 · https://youtu.be/dguJfcO6Ix0?t=2323 · Orlando: Ohne Schild an der Front findet er auf dem Parkplatz sein Uber nicht und muss um jedes Auto herumlaufen
+- 2025-03-01 · https://youtu.be/5WrMvEulhHk?t=959 · Hanau, alle Läden sind zu, nur der Schilderdienst nicht: „Wie lange dauert das? Zehn Minuten?“ … „Ich renne die ganze Zeit mit diesem Schild rum.“
 
 ### Wiederkehrende Kleinigkeiten (2017–2025, je 2–3 Belege)
 - Rezeption / Hoteltester · 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=1761 · 2017-08-17 · https://youtu.be/-o6f2Zr1xNM?t=4114 · 2017-08-31 · https://youtu.be/CwcATwClfWg?t=7155

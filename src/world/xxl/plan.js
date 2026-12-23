@@ -421,13 +421,11 @@ export class Arrival {
     const Z = POST_ZONE;
     const u = c ? trip.s - c.s0 : 0;
     const pa = c && c.postAt ? c.postAt : POST;
-    // im Ladepark ebenso, schon vor dem Haltepunkt (geladen wird an jedem Park, an dem der Wagen hält; an einem Rasthof
-    // der Landstraße nur mit Plan, wie in stop)
-    const park = !!c && c.kind === 'park' && c.spotS !== undefined && c.park >= 0 && (!c.inline || c.park === trip.stop);
-    const post = !!c && c.kind === 'stadt' && !c.start && c.postS !== undefined && c.place === trip.post;
+    const wo = vonSelbst(trip, c);
+    const park = wo === 'park';
     const mid = park ? PARK.u : pa.u;
     const halt = park ? PARK.halt : pa.halt;
-    if (t === undefined || this.held || (!park && !post) || c.charged || speed >= 0.15 || u < mid - Z.back || u > halt + Z.ahead || trip.x < Z.x) {
+    if (t === undefined || this.held || !wo || c.charged || speed >= 0.15 || u < mid - Z.back || u > halt + Z.ahead || trip.x < Z.x) {
       this.stillT = null;
       return null;
     }
@@ -439,8 +437,9 @@ export class Arrival {
   /**
    * Ladeplatz neben dem Wagen oder null: Er steht oder kriecht vorwärts (unter POST_ZONE.crawl) in der eigenen Spur in
    * der Zone der Ladesäule eines Orts (POST) oder der freien Heldenbucht eines Ladeparks (PARK, dieselbe Zone um Mitte
-   * und Halt), und dort wurde in dieser Durchfahrt noch nicht geladen. Ergebnis { sec, park, post, name }: derselbe
-   * Ladestopp wie geplant (Akku.chargeOffer bietet ihn am Rand an, Taste L startet ihn mit charge).
+   * und Halt), und dort wurde in dieser Durchfahrt noch nicht geladen. Ergebnis { sec, park, post, name, selbst }:
+   * derselbe Ladestopp wie geplant (Akku.offerHint bietet ihn am Rand an, Taste L startet ihn mit charge); selbst: Er
+   * beginnt ohne Taste, sobald der Wagen steht – hier ist er geplant (vonSelbst) oder mit L schon bestellt.
    */
   chargeSpot(trip, speed, press = false) {
     const c = trip.section;
@@ -460,7 +459,9 @@ export class Arrival {
     // (in Fahrt zählt, wo er nach dem sanften Bremsen steht, wie charge ihn hält)
     const stand = fast ? u + 0.3 + (speed * speed) / (2 * BRAKE_PLAN) : u;
     if (stand < mid - Z.back || stand > halt + Z.ahead) return null;
-    return park ? { sec: c, park: c.park, post: -1, name: PARKS[c.park].name } : { sec: c, park: -1, post: c.place, name: postName(c.place) };
+    const P = this.pending;
+    const selbst = !!vonSelbst(trip, c) || !!(P && (P.park >= 0 || P.post >= 0));
+    return park ? { sec: c, park: c.park, post: -1, name: PARKS[c.park].name, selbst } : { sec: c, park: -1, post: c.place, name: postName(c.place), selbst };
   }
 
   /**
@@ -488,6 +489,17 @@ export class Arrival {
     if (this.hold) this.held = { s: trip.s + 0.3, sec: c, place: -1, park: -1 };
     return { type: 'charge', park: o.park, post: o.post, name: o.name, sec: c };
   }
+}
+
+/**
+ * Wo im Abschnitt c der Wagen von selbst lädt, sobald er steht (Arrival.atPost): 'post' an der geplanten Säule des Orts,
+ * 'park' im Ladepark, schon vor dem Haltepunkt (geladen wird an jedem Park, an dem der Wagen hält; an einem Rasthof der
+ * Landstraße nur mit Plan, wie in Arrival.stop), sonst ''.
+ */
+function vonSelbst(trip, c) {
+  if (!c) return '';
+  if (c.kind === 'park') return c.spotS !== undefined && c.park >= 0 && (!c.inline || c.park === trip.stop) ? 'park' : '';
+  return c.kind === 'stadt' && !c.start && c.postS !== undefined && c.place === trip.post ? 'post' : '';
 }
 
 /**

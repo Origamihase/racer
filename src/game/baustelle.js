@@ -9,6 +9,7 @@ import { tempoArt, tempoZahl } from '../world/tempo-land.js';
 import { BAU_LEN, bauGasse, bauShift, bauShiftRate, gelbPhase, bauStilName, bauGeraet, bauSchildArt } from '../world/baustelle-plan.js';
 import { folge } from '../zufall.js';
 import { ROAD } from '../textures.js';
+import { fmtRoad } from '../map/navroute.js';
 
 /**
  * every: so viele Meter liegen zwischen zwei Baustellen (die erste nach first), ahead: so weit vor dem Wagen beginnt
@@ -17,10 +18,17 @@ import { ROAD } from '../textures.js';
  * des Debug-Autopiloten und der Prüffahrer darin (km/h, ab brake Metern vor dem Schild; der Tempomat des Spielers
  * kennt es nicht, er hält nur dessen Tempo), pad: Luft zwischen Wagen und Gasse, touch: so nah an
  * ihrer Grenze liegt der Wagen an den Baken an, tidy: so weit hinter ihrem Ende ist sie abgebaut (der Verkehr fährt wieder frei),
+ * nah: näher davor kündigt OMI sie nicht mehr an (dort stehen die Tempo-Schilder),
  * shift: so viel weiter versucht sie es, wenn die Szenerie eines ihrer Teile nicht aufstellen könnte (erst 400 m weiter,
  * wie sonst, fiele gut jede fünfte Baustelle aus: tools/baustellenschilder-test.mjs).
  */
-export const BAUSTELLE = { first: [5000, 8000], every: [10000, 16000], ahead: 1300, sign: 1000, limit: 200, room: 250, cool: 1.2, zone: 80, brake: 250, tidy: 300, pad: 0.04, touch: 0.01, look: 0.9, shift: 20 };
+export const BAUSTELLE = { first: [5000, 8000], every: [10000, 16000], ahead: 1300, sign: 1000, limit: 200, room: 250, cool: 1.2, zone: 80, brake: 250, tidy: 300, nah: 250, pad: 0.04, touch: 0.01, look: 0.9, shift: 20 };
+
+/** Eine Strecke, wie OMI sie sagt: auf 100 Meter genau, „in einem Kilometer“, „in 800 Metern“. */
+export function strecke(m) {
+  const h = Math.max(1, Math.round(m / 100));
+  return h === 10 ? 'einem Kilometer' : `${h * 100} Metern`;
+}
 
 /**
  * Liegt zwischen s0 und s1 eine Gabelung dieser Autobahn (Ausfahrt, Kreuz, Ende)? Dort darf keine Baustelle stehen:
@@ -168,8 +176,19 @@ export class Baustelle {
     S.blitzer = Math.max(S.blitzer, s0 + BAU_LEN + 200);
     S.landmark = Math.max(S.landmark, s0 + BAU_LEN + 250 - 1500);
     S.elefant = Math.max(S.elefant, s0 + BAU_LEN + 200);
-    // (OMI sagt es höchstens alle zwölf Minuten, studio.js ANSAGE; dazwischen warnt der Rand, und das Schild steht wie immer)
-    if (!g.sayFrisch(BAUSTELLE_LINES.omi, 'worried', { priority: false })) g.ui.toast('🚧 Baustelle in 1 km · linke Spuren gesperrt', 'warn', 'baustelle');
+    // (OMI sagt es höchstens alle zwölf Minuten, studio.js ANSAGE; dazwischen – oder wenn sie nicht rechtzeitig zu Wort
+    // kommt – warnt der Rand, und das Schild steht wie immer. Mit der Strecke von dem Augenblick, in dem sie spricht, wie
+    // bei der nächsten Ausfahrt: Code-Audit 11 R69-A12, 23.12.2026: „in einem Kilometer“ sagte sie zwischen 1.290 und
+    // 757 Metern davor)
+    const Z = this.zone;
+    const weg = () => (this.zone === Z ? s0 - g.player.s : 0);
+    const satz = () => (weg() > BAUSTELLE.nah ? fillTemplate(BAUSTELLE_LINES.omi, { d: strecke(weg()) }) : null);
+    let laut = false; // sie hat es gesagt
+    const rand = () => {
+      if (!laut && g.running && weg() > 0) g.ui.toast(`🚧 Baustelle in ${fmtRoad(weg())} · linke Spuren gesperrt`, 'warn', 'baustelle');
+    };
+    const gesagt = () => (laut = true);
+    if (!g.sayFrisch(satz(), 'worried', { priority: false, vorn: true, stale: 12, wortlaut: satz, onStart: gesagt, onDrop: rand }, BAUSTELLE_LINES.omi)) rand();
     g.later(2.5, () => g.burst(BAUSTELLE_LINES.chatSign, 2, 2.5));
   }
 

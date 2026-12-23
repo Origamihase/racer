@@ -188,13 +188,13 @@ export const MUSTER_LINES = {
   tschuess: ['Tschüss, reisender Brunnen 👋⛲', 'Gute Reise, Brunnen!', 'Der Brunnen kommt hoffentlich gut an 🙏'],
 };
 
-// Baustelle (game/baustelle.js): omi kündigt sie an (das Schild steht einen Kilometer davor) · chatSign danach ·
+// Baustelle (game/baustelle.js): omi kündigt sie an ({d}: „einem Kilometer“, dort steht das Schild) · chatSign danach ·
 // chatStart an den ersten Baken · touch eine Bake gestreift · clean sauber durch (cleanFast: mit Tempo) · messy mit
 // Berührungen ({n}: so viele)
 // Was in „…“ steht, fiel wirklich so in einem Stream (22.12.2026; die Fundstelle jeder Zeile steht im Wissensarchiv unter
 // pruefung/chat-5000/quellen.md, wie bei data-chat.js).
 export const BAUSTELLE_LINES = {
-  omi: 'Achtung, Baustelle in einem Kilometer. Die linken Spuren sind gesperrt, bitte rechts einordnen.',
+  omi: 'Achtung, Baustelle in {d}. Die linken Spuren sind gesperrt, bitte rechts einordnen.',
   chatSign: ['Baustelle 🚧', 'Oh nein, eine Baustelle 😩', 'Jetzt wird es eng 😬', 'Baken-Slalom! 🚧🚧🚧', 'Rechts rüber, Mini Adam!',
     'Baustelle! „Hey, Chat, wirklich! Ich liebe Pylonen.“ 🚧😍',
     'Baustelle? „Das ist ein Filmset. Ihr habt gedacht, hier sind Bauarbeiten, ne?“ 🎬',
@@ -1543,7 +1543,7 @@ export const DURCHSAGEN = [
   // gleich) · {ziel} der Zielort und {brunnen} sein Brunnen (when ziel) · {spender} wer eben groß gespendet hat (when
   // spende). Grüße aus Orten auf dem Weg …
   { voice: 'karla', text: 'Liebe Grüße nach {gleich}! Mini Adam ist gleich bei euch, bitte winken.', when: 'gleich' },
-  { voice: 'kevin', text: 'Hallo {ort}! Mini Adam fährt durch. Gibt es hier einen Brunnen für BrunnenTV?', when: 'ort' },
+  { voice: 'kevin', text: 'Hallo {ort}! Mini Adam fährt durch. Gibt es hier einen Brunnen für BrunnenTV?', when: 'ort faehrt' },
   { voice: 'weronika', text: 'Schöne Grüße nach {ziel}! Herr Schönnbrun putzt schon den Brunnen.', when: 'ziel' },
   { voice: 'kassandra', text: 'Die Stadt {ziel} bittet um pünktliches Erscheinen. Meister Pünktlich auch.', when: 'ziel' },
   { voice: 'weronika', text: 'Psst. In {ort} steht bestimmt ein schöner Brunnen. Nicht weitersagen.', when: 'ort' },
@@ -1633,7 +1633,7 @@ export const DURCHSAGEN = [
   { voice: 'kassandra', text: 'Das Navi meldet: Der {brunnen} ist ganz nah. Herr Schönnbrun bittet um Haltung.', when: 'nah' },
   { voice: 'weronika', text: 'Bis {ziel} ist es noch weit. Da kann noch jemand Siegen bieten.', when: 'weit nichtsiegen' },
   { voice: 'william', text: 'Die linke Spur ist frei! Aber bitte trotzdem schön vorsichtig, Mini Adam!', when: 'links' },
-  { voice: 'kevin', text: 'Linke Spur frei, Chat dabei, Mini Adam fährt wie ein Profi!', when: 'links ab' },
+  { voice: 'kevin', text: 'Linke Spur frei, Chat dabei, Mini Adam fährt wie ein Profi!', when: 'links ab faehrt' },
   // … und die Memes aus Wiki, Medien und Podcast (data-memes.js): Rollstuhl-Holger wartet in Hamburg (der Witz ist das
   // Warten, nie der Rollstuhl), Kanzler Adams erstes Gesetz und die Entschuldigungspflicht (Podcast, ohne Parteien),
   // lustige Namen über den Lautsprecher von La Famila in Gifhorn (Podcast; zwei weitere ruft der Markt selbst aus,
@@ -2179,7 +2179,7 @@ export const CREW_LINES = {
   cheer: '{name} jubelt mit {betrag}! {zeichen}',
   mod: ['Bitte nett bleiben im Chat ❤', 'Willkommen an alle Neuen! 👋', 'Schön, dass ihr da seid!',
     'Wer neu ist: Navi-Gebote gibt es ab 10 €', 'Alle Links findet ihr im Panel unter dem Stream',
-    'Gute Stimmung hier heute 😊', 'Grüße an alle Zuschauer!', 'Denkt an eine Pause und ein Glas Wasser 💧',
+    '[heiter] Gute Stimmung hier heute 😊', 'Grüße an alle Zuschauer!', 'Denkt an eine Pause und ein Glas Wasser 💧',
     'Wer sagt, Mini Adam hätte verloren? „… liebe Regie, sofort bannen.“ 🔨😂',
     'Haten? „… es muss so subtil sein, weil sonst wird der Bannhammer geschwungen“ 🔨😂',
     '„Dann schwinge ich gleich den Bannhammer.“ Nur Spaß, ihr seid lieb ❤',

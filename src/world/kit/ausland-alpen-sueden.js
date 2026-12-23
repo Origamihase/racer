@@ -145,7 +145,7 @@ export function registerAlpenSueden(T) {
       part.quad(lerp(a, d, t0), lerp(bq, c, t0), lerp(bq, c, t1), lerp(a, d, t1), cols[i % cols.length]);
     }
   }
-  landmark('goldenesDachl', { places: ['Innsbruck'], slot: 'square', title: 'Goldenes Dachl' }, (b) => {
+  landmark('goldenesDachl', { places: ['Innsbruck'], slot: 'square', title: 'Goldenes Dachl', strahler: 0 }, (b) => {
     const { F, G } = b;
     const near = !b.lod;
     const C = INN;
@@ -265,7 +265,7 @@ export function registerAlpenSueden(T) {
       }
     });
   }
-  landmark('zytglogge', { places: ['Bern'], slot: 'square', title: 'Zeitglockenturm' }, (b) => {
+  landmark('zytglogge', { places: ['Bern'], slot: 'square', title: 'Zeitglockenturm', strahler: 0 }, (b) => {
     const { F, G } = b;
     const near = !b.lod;
     const C = BERN;
@@ -359,14 +359,14 @@ export function registerAlpenSueden(T) {
     }
     return { w: 100, d: 90, h: o.helm === 'spire' ? 65 : 51 };
   }
-  landmark('grossmuenster', { places: ['Zürich'], slot: 'skyline', title: 'Münster mit Doppelturm' }, (b) => muenster(b, ZH, { helm: 'dome' }));
-  landmark('baslerMuenster', { places: ['Basel'], slot: 'skyline', title: 'Münster am Rhein' }, (b) => muenster(b, BS, { helm: 'spire', tiles: BS.tiles }));
+  landmark('grossmuenster', { places: ['Zürich'], slot: 'skyline', title: 'Münster mit Doppelturm', strahler: 0 }, (b) => muenster(b, ZH, { helm: 'dome' }));
+  landmark('baslerMuenster', { places: ['Basel'], slot: 'skyline', title: 'Münster am Rhein', strahler: 0 }, (b) => muenster(b, BS, { helm: 'spire', tiles: BS.tiles }));
 
   // ===========================================================================================================
   // Spanien und Portugal: Palma (Kathedrale am Meer), Barcelona (Basilika mit Turmspitzen), Lissabon/Funchal (Tram)
   // ===========================================================================================================
   const PALMA = { stone: 0xe3c896, stoneDark: 0xc9ab78, stoneLight: 0xf0dcb0, roof: 0xc7a777, water: 0x6fb6d0, bed: 0x4f97b3, wall: 0xd9bd8a, quay: 0xeadcc0, lawn: 0x9cc46c, dark: 0x6a5a48 };
-  landmark('laSeu', { places: ['Palma'], slot: 'skyline', far: true, title: 'Kathedrale am Meer' }, (b) => {
+  landmark('laSeu', { places: ['Palma'], slot: 'skyline', far: true, title: 'Kathedrale am Meer', strahler: 0 }, (b) => {
     const { F, G } = b;
     const near = !b.lod;
     const C = PALMA;
@@ -461,7 +461,7 @@ export function registerAlpenSueden(T) {
       F.box(len * 0.6, h * 0.55 - 0.6, 0, 0.6, 0.6, 0.6, SAG.red);
     });
   }
-  landmark('sagrada', { places: ['Barcelona'], slot: 'skyline', far: true, title: 'Basilika mit Turmspitzen' }, (b) => {
+  landmark('sagrada', { places: ['Barcelona'], slot: 'skyline', far: true, title: 'Basilika mit Turmspitzen', strahler: 0 }, (b) => {
     const { F } = b;
     const near = !b.lod;
     const C = SAG;

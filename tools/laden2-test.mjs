@@ -187,6 +187,9 @@ const b = run({ target: 'Hanau', at: 60, crawl: 1.4, key: 0.5, stopAfterKey: tru
 {
   ok(b.pressed && b.pressed.kmh > 3 && b.pressed.offer, `b: beim Druck nicht kriechend oder ohne Angebot ${JSON.stringify(b.pressed)}`);
   ok(b.charge && b.charge.kmh < 0.6 && b.charge.u - b.pressed.u < 1.5 && b.charge.t - b.pressed.t < 1.5 && b.charge.post === b.town, `b: Stopp ${JSON.stringify(b.charge)} nach L ${JSON.stringify(b.pressed)}`);
+  // (und er steht, bis der Wagen lädt)
+  const bWeg = b.dropped.filter((x) => x.key === 'ladenHier' && x.t > b.pressed.t + 1.5 * DT); // (im Bild des Drucks geht das Angebot)
+  ok(bWeg.length >= 1 && near(bWeg[0].t, b.charge.t, 0.05), `b: „anhalten“ geht ${bWeg[0] && (bWeg[0].t - b.pressed.t).toFixed(2)} s nach L weg, der Stopp beginnt nach ${(b.charge.t - b.pressed.t).toFixed(2)} s`);
   ok(b.toasts.some((x) => x.key === 'ladenHier' && /anhalten/.test(x.text) && x.t >= b.pressed.t), `b: nach L in Fahrt sagt der Rand nicht, dass er anhalten soll (${b.toasts.filter((x) => x.key === 'ladenHier').map((x) => x.text).join(' | ')})`);
   ok(b.battery === 100 && b.rest && b.rest.place === b.town, `b: danach Akku ${b.battery}, Brunnen ${JSON.stringify(b.rest)}`);
 }
@@ -203,6 +206,17 @@ const d = run({ target: 'Hanau', planPost: true, at: 60 });
 {
   ok(d.charge && d.stood && near(d.charge.t - d.stood.t, POST_ZONE.still, 0.1) && d.charge.post === d.town, `d: geplant ${JSON.stringify(d.charge)}, Halt ${JSON.stringify(d.stood)}`);
   ok(d.battery === 100 && d.rest && d.rest.place === d.town, `d: danach Akku ${d.battery}, Brunnen ${JSON.stringify(d.rest)}`);
+  // … und niemand bietet dort noch „Jetzt laden mit Taste E“ an, auch nicht auf den letzten Metern (Code-Audit 11
+  // R69-A13, 23.12.2026: Der Hinweis stand an jedem geplanten Stopp eine Sekunde lang am Rand, dann lud der Wagen)
+  ok(d.offer.length > 10 && !d.offer.some(Boolean) && !d.toasts.some((x) => x.key === 'ladenHier'), `d: an der geplanten Säule steht am Rand „${(d.toasts.find((x) => x.key === 'ladenHier') || {}).text}“ (${d.offer.filter(Boolean).length} von ${d.offer.length} Bildern)`);
+}
+// d2) dieselbe geplante Säule, aber er kriecht hinein und drückt L: Der Rand sagt, dass er anhalten soll, bis er steht
+const d2 = run({ target: 'Hanau', planPost: true, at: 60, crawl: 1.4, key: 0.5, stopAfterKey: true });
+{
+  const hint = d2.toasts.filter((x) => x.key === 'ladenHier');
+  const weg = d2.dropped.filter((x) => x.key === 'ladenHier' && d2.pressed && x.t > d2.pressed.t + 1.5 * DT);
+  ok(d2.pressed && !d2.pressed.offer && d2.charge && d2.charge.post === d2.town, `d2: geplant, kriechend L: ${JSON.stringify(d2.pressed)}, Stopp ${JSON.stringify(d2.charge)}`);
+  ok(hint.length === 1 && /anhalten/.test(hint[0].text) && weg.length >= 1 && near(weg[0].t, d2.charge.t, 0.05), `d2: Hinweise ${hint.map((x) => x.text).join(' | ')}, weg ${weg[0] && (weg[0].t - d2.pressed.t).toFixed(2)} s nach L (Stopp nach ${d2.charge && (d2.charge.t - d2.pressed.t).toFixed(2)} s)`);
 }
 // e) im Ladepark Aschaffenburg (eingeplant, die Route führt hinein): vor dem Halt neben der Bucht stehen, L
 const pk = PARKS.findIndex((q) => /Aschaffenburg/.test(q.name));
@@ -216,6 +230,7 @@ const e = pk >= 0 ? run({ target: 'Würzburg', park: pk, at: PARK.u - 8, key: 1.
     ok(e.charge && e.charge.park === pk && e.charge.post === -1 && e.charge.name === PARKS[pk].name && near(e.charge.t - e.stood.t, POST_ZONE.still, 0.1), `e: Ladestopp ${JSON.stringify(e.charge)}, Halt ${JSON.stringify(e.stood)}`);
     ok(e.plan && e.plan.creep && e.held && e.battery === 100 && e.charges === 1, `e: Szene ${!!(e.plan && e.plan.creep)}, gehalten ${e.held}, Akku ${e.battery}, ${e.charges} Stopps`);
     ok(e.trip.stop < 0, 'e: der geplante Park bleibt nach dem Laden eingeplant');
+    ok(e.offer.length > 10 && !e.offer.some(Boolean) && !e.toasts.some((x) => x.key === 'ladenHier'), `e: im geplanten Park steht am Rand „${(e.toasts.find((x) => x.key === 'ladenHier') || {}).text}“`);
   }
 }
 // f) die Texte: Touch-Knopf mit beiden Bedeutungen, die Steuerung nennt beide
