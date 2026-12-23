@@ -55,7 +55,7 @@ import { POST, postName } from '../src/map/parks.js';
 import { stopPlan, dockHalt, CREEP, chargeOf } from '../src/world/xxl/charge.js';
 import { mulberry32, makeStream, DRIVERS } from './stream-sim.mjs';
 import { Speech, estimateSpeech } from '../src/speech.js';
-import { UI } from '../src/ui/ui.js';
+import { untertitel } from './lib/untertitel.mjs';
 import { TV } from '../src/world/xxl/brunnentv.js';
 import { FINALE, visT } from '../src/game/finale.js';
 import { SCHOENER_BRUNNEN, VOICES } from '../src/data.js';
@@ -314,24 +314,12 @@ console.log('2. Schöner Brunnen in jeder Folge:');
       this.text = text;
     }
   };
-  // der Untertitel-Stapel von ui.js an einem Streifen ohne DOM (wie ui.update: Zeit abziehen, Abgelaufene weg, zeigen;
-  // einzupassen gibt es ohne DOM nichts: fitStrips tut nichts)
-  const cls = { toggle() {}, add() {}, remove() {} };
-  const sub = { lines: [], line: null, subEl: { classList: cls, className: '' }, subLabel: { textContent: '' }, subText: { textContent: '' }, fitStrips() {} };
-  for (const m of ['speak', 'showLine', 'megafon', 'nomi', 'studio', 'adam', 'durchsage']) sub[m] = UI.prototype[m];
-  const subTick = (dt) => {
-    for (const l of sub.lines) l.t -= dt;
-    sub.lines = sub.lines.filter((l) => l.t > 0);
-    sub.showLine();
-  };
-  const uiSrc = readFileSync(new URL('../src/ui/ui.js', import.meta.url), 'utf8');
-  ok(/for \(const l of this\.lines\) l\.t -= dt;\s*this\.lines = this\.lines\.filter\(\(l\) => l\.t > 0\);\s*this\.showLine\(\);/.test(uiSrc), 'ui.js update: der Untertitel-Stapel läuft anders als hier nachgebaut');
-
   const S = makeStream({ driver: DRIVERS.zuegig, seed: 3, endless: true });
   const g = S.game;
   const speech = new Speech();
   ok(speech.supported && speech.voices.length === 3, `Sprachausgabe nicht erkannt (${speech.voices.length} Stimmen)`);
   g.speech = speech;
+  const sub = untertitel(speech);
   for (const m of ['megafon', 'nomi', 'studio', 'durchsage', 'adam']) g.ui[m] = (...a) => sub[m](...a);
   const offset = clock.t - g.t;
   const episodes = [];
@@ -366,7 +354,7 @@ console.log('2. Schöner Brunnen in jeder Folge:');
     S.step(1 / 30);
     clock.t += 1 / 30;
     runTimers();
-    subTick(1 / 30);
+    sub.tick(1 / 30);
     if (g.tv && g.tv !== last) {
       last = g.tv;
       if (!last.way) ziele++;
