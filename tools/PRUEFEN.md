@@ -517,6 +517,12 @@ passt:
   Ausgang mit (die bezahlte Drehung wird nachgeholt). Dasselbe gilt für alles, was es je Stream nur ein paar Mal gibt:
   `heyomi` wollte zu einem bestimmten Zeitpunkt »Hey OMI« kaufen lassen, und der Chat hatte alle drei Bitten schon
   verbraucht (Verschiebung 5). Jetzt bleibt eine frei.
+- **Einen Satz vom Spiel füllen lassen, nicht selbst zusammensetzen.** Mit einem Ort lautet er nicht überall gleich: „in
+  Köln“, aber „auf Sylt“ und „in der Vatikanstadt“ (`src/ortsform.js`). `streamgags` suchte nach „Paket ist in …“ und
+  hielt die richtige Zeile für eine fremde, als das Paket auf Sylt lag (Verschiebung 21, 23.12.2026). `hymne` hatte
+  dieselbe Lücke. Beide füllen die Zeilen jetzt mit `fillTemplate` für jeden Ort der Karte und schlagen den Satz darin
+  nach. Gesucht wurden solche Stellen, indem alle Prüfstände, die Texte lesen, einmal mit einer Karte liefen, auf der
+  jeder Ort wie Sylt oder wie die Vatikanstadt heißt. Dabei fiel auch das Spiel auf: „Der Wunschbrunnen in Sylt“.
 - **Ein Bild kann das erste eines Wagens sein.** Er wächst aus dem Nichts, und im ersten Bild ist er null groß.
   `vorderseiten` fand an so einem Kennzeichen ringsum alles offen (22.12.2026, Verschiebungen 16 und 17). Was keine Größe
   hat, zählt seitdem nicht.
