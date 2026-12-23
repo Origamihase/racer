@@ -596,7 +596,8 @@ function kanten() {
   ok(kronen !== text && flecken(baue(kronen)).dunkel > 100, 'Spiegelung: Die Gegenprobe mit Bäumen auf der Haube fällt nicht auf');
   const s0 = uUmWeg.value;
   tesla.update(0.5, 30, 0, 0);
-  ok(Math.abs(uUmWeg.value - s0 - 15) < 1e-6, `Spiegelung: nach 15 m Fahrt ist sie ${(uUmWeg.value - s0).toFixed(1)} m weiter`);
+  const weiter = (uUmWeg.value - s0 + 120) % 120; // nach 120 m fängt die Reihe von vorn an
+  ok(Math.abs(weiter - 15) < 1e-6, `Spiegelung: nach 15 m Fahrt ist sie ${weiter.toFixed(1)} m weiter`);
   ok(bild(tuer, [1, 0.05, 0]).nachts.every((x) => x === 0), 'Spiegelung: Am Tag leuchten Lampen im Lack');
   const nacht = bild(tuer, [1, 0.05, 0], { ...umgebung, uLampe: 1 }).nachts;
   ok(nacht[0] > 0.05 && nacht[0] < 1, `Spiegelung: Nachts sind die Lampen im Lack nicht zu sehen (${nacht[0].toFixed(2)})`);
