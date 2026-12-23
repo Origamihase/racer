@@ -504,6 +504,10 @@ passt:
   zählen Ereignisse kurz vor dem Ende nicht mit, oder das Offene wird dazugerechnet. `geld` fiel dadurch am 22.12.2026
   zweimal durch: ein Raid vier Sekunden vor dem Ende (Verschiebung 2) und eine Ankunft drei Sekunden davor (4). Bei
   `streamgags` kam die letzte Mysterybox eine Zehntelsekunde vor dem Ende der Stunde (1) und eine Sekunde davor (3).
+  Auch Geld kann unterwegs sein: `testlauf4` verglich die Kasse vor und nach dem Streamende, und 30 €, die schon
+  versprochen waren, kamen noch dazu (28, 23.12.2026). Wie viel aussteht, sagt `game.geldOffen`.
+  Umgekehrt am Anfang: Wer ab jetzt nichts mehr erwartet, lässt zuerst auslaufen, was schon angestoßen ist. `streamgags`
+  schaltete die Gags ab, und eine Zeile, die der Chat kurz davor angefangen hatte, galt als Verstoß (9, 23.12.2026).
 - **Ein Stream kann von selbst enden.** Bietet nach einer Folge niemand mehr, ist er im Spiel vorbei, bei mittlerer Laune
   nach jeder neunten Folge. `streamgags` fuhr 2.300 s und verlangte dann ein Mitglied im Verein. Mit der Verschiebung 7
   war der Stream nach 504 s zu Ende (22.12.2026). Drei weitere Prüfstände hatten dieselbe Lücke, ohne je rot gewesen zu
@@ -518,12 +522,20 @@ passt:
   Ausgang mit (die bezahlte Drehung wird nachgeholt). Dasselbe gilt für alles, was es je Stream nur ein paar Mal gibt:
   `heyomi` wollte zu einem bestimmten Zeitpunkt »Hey OMI« kaufen lassen, und der Chat hatte alle drei Bitten schon
   verbraucht (Verschiebung 5). Jetzt bleibt eine frei.
+- **Vielleicht wartet noch jemand anderes darauf.** Die Hupe gilt dem, der sie gerade am nötigsten braucht: Ein Brunnen am
+  Rand, der Übertragungswagen oder der Hausmeister von La Famila gehen einer Wette vor. `spielspass` bot eine Wette an,
+  hupte und erwartete, dass sie gilt. Mit der Verschiebung 28 kam gerade der Hausmeister vorbei (23.12.2026). `fivejobs`,
+  `rubriken` und `zwischenstopp` hatten dieselbe Lücke. Alle vier rufen jetzt vorher `hupeFrei()` auf
+  (`tools/lib/hupe.mjs`), dann wartet sonst niemand. Ebenso kann der Stream das Gebaute schon selbst geplant haben:
+  `zwischenstopp` ließ mitten in der Abstimmung einen Cent mehr bieten, und kurz davor kam einer aus dem Stream.
 - **Einen Satz vom Spiel füllen lassen, nicht selbst zusammensetzen.** Mit einem Ort lautet er nicht überall gleich: „in
   Köln“, aber „auf Sylt“ und „in der Vatikanstadt“ (`src/ortsform.js`). `streamgags` suchte nach „Paket ist in …“ und
   hielt die richtige Zeile für eine fremde, als das Paket auf Sylt lag (Verschiebung 21, 23.12.2026). `hymne` hatte
   dieselbe Lücke. Beide füllen die Zeilen jetzt mit `fillTemplate` für jeden Ort der Karte und schlagen den Satz darin
   nach. Gesucht wurden solche Stellen, indem alle Prüfstände, die Texte lesen, einmal mit einer Karte liefen, auf der
   jeder Ort wie Sylt oder wie die Vatikanstadt heißt. Dabei fiel auch das Spiel auf: „Der Wunschbrunnen in Sylt“.
+  Wer eine Zahl aus einem Satz liest, rechnet auch mit dem Wort: `sprache` erkannte „in einem Kilometer“ nicht als 1
+  (Verschiebung 26, 23.12.2026).
 - **Ein Bild kann das erste eines Wagens sein.** Er wächst aus dem Nichts, und im ersten Bild ist er null groß.
   `vorderseiten` fand an so einem Kennzeichen ringsum alles offen (22.12.2026, Verschiebungen 16 und 17). Was keine Größe
   hat, zählt seitdem nicht.
