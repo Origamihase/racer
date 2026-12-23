@@ -764,14 +764,14 @@ function* vorab() {
 
 /**
  * Baut alle Geometrien vorab (verhindert Ruckler beim ersten Auftauchen). pause: so viele Millisekunden zwischen zwei
- * Teilen, in denen der Titel weiterläuft – am Stück stünde er auf einem Handy ein bis zwei Sekunden. Ohne Angabe
- * entsteht alles sofort. Wer schon vorher losfährt, wartet auf nichts: Ein Wagen baut, was ihm noch fehlt, selbst.
+ * Teilen, in denen der Titel weiterläuft – am Stück stünde er auf einem Handy ein bis zwei Sekunden. Mit 0 entsteht
+ * alles sofort. Wer schon vorher losfährt, wartet auf nichts: Ein Wagen baut, was ihm noch fehlt, selbst.
  */
-export function prewarmVehicles(pause) {
+export function prewarmVehicles(pause = 30) {
   const teile = vorab();
   const weiter = () => {
     if (!teile.next().done) setTimeout(weiter, pause);
   };
-  if (pause !== undefined) weiter();
+  if (pause) weiter();
   else while (!teile.next().done);
 }

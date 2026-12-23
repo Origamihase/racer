@@ -67,7 +67,7 @@ saat = 12345;
 wuerfe = 0;
 const gezogen = {};
 let vor = wuerfe;
-prewarmVehicles();
+prewarmVehicles(0);
 gezogen.prewarm = wuerfe - vor;
 for (const kind of [...TYPEN, 'polizei', 'begleit']) {
   gezogen[kind] = [];

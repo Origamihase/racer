@@ -880,7 +880,7 @@ console.log('9. Ladezeit:');
   // (das Vorab-Übersetzen steht in main/aufwaermen.js: an seiner Stelle in boot eingesetzt)
   const warm = main.slice(main.indexOf('export function warmPrograms()'));
   const boot = main.slice(main.indexOf('function boot()'), main.indexOf('// Debug-Schnittstelle')).replace('warmPrograms();', warm.slice(0, warm.indexOf('\n}\n')));
-  const order = ["mark('ma:init')", 'xxlStart(true)', "mark('ma:world')", 'renderer.setRenderTarget(worldRT);', 'renderer.compile(scene, camera)', 'renderer.setRenderTarget(facecam.rt);', 'renderer.compile(facecam.scene, facecam.camera)', 'renderer.setRenderTarget(null);', 'renderer.compile(cockpit.scene, camera)', 'renderer.compile(compScene, compCam)', "mark('ma:compiled')", "state = 'title'", "mark('ma:frame')", 'setTimeout(() => prewarmVehicles(30), 300)'];
+  const order = ["mark('ma:init')", 'xxlStart(true)', "mark('ma:world')", 'renderer.setRenderTarget(worldRT);', 'renderer.compile(scene, camera)', 'renderer.setRenderTarget(facecam.rt);', 'renderer.compile(facecam.scene, facecam.camera)', 'renderer.setRenderTarget(null);', 'renderer.compile(cockpit.scene, camera)', 'renderer.compile(compScene, compCam)', "mark('ma:compiled')", "state = 'title'", "mark('ma:frame')", 'setTimeout(prewarmVehicles, 300)'];
   let at = 0;
   const miss = order.filter((k) => {
     const i = boot.indexOf(k, at);
