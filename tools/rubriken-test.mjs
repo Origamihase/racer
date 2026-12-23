@@ -15,6 +15,7 @@ import { VOICES, SCHOENER_BRUNNEN, fillTemplate } from '../src/data.js';
 import { estimateSpeech } from '../src/speech.js';
 import { mulberry32 } from '../src/util.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
+import { hupeFrei } from './lib/hupe.mjs';
 
 let fails = 0;
 let checks = 0;
@@ -331,6 +332,7 @@ function episodes(sim, n, force = null, secs = 4800) {
     },
     'laufende Wette': (g) => {
       g.wetten.offer = { kind: 'haarscharf', w: WETTEN.haarscharf.make(g, () => 0), name: 'Testerin', text: 'haarscharf', until: g.t + 12 };
+      hupeFrei(g);
       g.wetten.horn();
     },
     'Regenschauer': (g) => Object.assign(g.weather, { level: 0.8, target: 0.8, active: true, dur: 120 }),
