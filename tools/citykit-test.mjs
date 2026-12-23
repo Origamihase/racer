@@ -647,7 +647,7 @@ for (const p of places) {
 // Verlaufs (fade) des Bausteins; ohne Band bleiben Bausteine ohne Bodenschatten (low = 1, etwa das Pflaster), Schilder
 // und Ungeschattetes (flat). Organisch (weich) sind Figuren, Tiere und Laub, nicht Bänke, Häuser, Laternen, Stämme.
 {
-  const { weichheit } = await import('../src/curve.js');
+  const { weichheit, STANDBILD } = await import('../src/curve.js');
   const { Bau } = await import('../src/world/kit/citycore.js');
   const lies = (g) => {
     const out = [];
@@ -676,31 +676,39 @@ for (const p of places) {
     const e = ecken(name);
     ok(e.length > 0 && e.every((v) => v.h === 2 && v.w === 0), `Kontakt-AO ${name}: ${e.filter((v) => v.h !== 2).length} von ${e.length} Ecken mit Band (gewollt keins: ohne Bodenschatten oder Schild)`);
   }
-  // organisch: Figuren und Tiere ganz (FIGUR, 1,01: ohne die Struktur der Rinde), Bäume in der Krone (oben weich, der Stamm am Fuß hart), Möbel und Häuser nie
+  // organisch: Figuren und Tiere ganz (FIGUR, 1,01: ohne die Struktur der Rinde), Bäume in der Krone und Kübel in den Blumen
+  // (oben weich, Stamm und Topf am Fuß hart), Möbel und Häuser nie
   for (const name of ['mann_stand', 'frau_walk', 'dog', 'pigeon']) {
     const e = ecken(name);
     ok(e.length > 0 && e.every((v) => near(v.w, 1.01, 1e-6)), `organisch ${name}: ${e.filter((v) => !near(v.w, 1.01, 1e-6)).length} von ${e.length} Ecken nicht weich wie eine Figur`);
   }
-  for (const name of ['bench', 'flowerTub', 'lampOld', 'townHouse1']) {
+  const leute = Object.values(city).find((k) => k?.list && k.list().includes('mann_stand'));
+  for (const name of leute.list()) for (const far of [false, true]) {
+    const g = leute.geo(name, far);
+    const e = g ? lies(g).filter((v) => v.w !== 0 && !near(v.w, 1.01, 1e-6)) : [];
+    ok(!e.length, `${name}${far ? ' (fern)' : ''}: ${e.length} Ecken eines Menschen oder Tiers gelten als Laub, Grün daran sähe aus wie ein Busch`);
+  }
+  for (const name of ['bench', 'lampOld', 'townHouse1']) {
     const e = ecken(name);
     ok(e.length > 0 && e.every((v) => v.w === 0), `organisch ${name}: ${e.filter((v) => v.w !== 0).length} von ${e.length} Ecken weich (gewollt hart)`);
   }
-  for (const name of ['treeLinde', 'parkTree', 'spruce']) {
+  for (const name of ['treeLinde', 'parkTree', 'spruce', 'flowerTub']) {
     const e = ecken(name);
     const lo = e.reduce((a, v) => (v.y < a.y ? v : a));
     const hi = e.reduce((a, v) => (v.y > a.y ? v : a));
-    ok(lo.w === 0 && hi.w === 1, `organisch ${name}: Krone oben ${hi.w ? 'weich' : 'hart'}, Stamm am Fuß ${lo.w ? 'weich' : 'hart'} (gewollt weich und hart)`);
+    ok(lo.w === 0 && hi.w === 1, `organisch ${name}: oben ${hi.w ? 'weich' : 'hart'}, am Fuß ${lo.w ? 'weich' : 'hart'} (gewollt weich und hart)`);
   }
   // Bau.organisch gilt nur für das, was darin gebaut wird; Ungeschattetes (flat) bekommt kein Band
   const b = new Bau({ fade: 1.2, low: 0.82 });
   b.organisch(() => b.F.box(0, 0, 0, 1, 1, 1, 0xffffff));
   b.F.box(2, 0, 0, 1, 1, 1, 0xffffff);
   b.F.box(4, 0, 0, 1, 1, 1, 0xffffff, { flat: true });
+  b.organisch(() => b.F.box(6, 0, 0, 1, 1, 1, 0xffffff), true);
   const e = lies(b.done({}));
   const teil = (k) => e.filter((v) => Math.round(v.x / 2) === k);
-  ok(teil(0).every((v) => v.w === 1 && Math.abs(v.h - v.y / 0.12) < 0.01) && teil(1).every((v) => v.w === 0 && Math.abs(v.h - v.y / 0.12) < 0.01)
-    && teil(2).every((v) => v.w === 0 && v.h === 2) && teil(0).length && teil(1).length && teil(2).length,
-  'Bau.organisch: nur das darin Gebaute weich, danach wieder hart; Band bei beiden, beim Ungeschatteten (flat) keins');
+  ok(teil(0).every((v) => v.w === STANDBILD && Math.abs(v.h - v.y / 0.12) < 0.01) && teil(1).every((v) => v.w === 0 && Math.abs(v.h - v.y / 0.12) < 0.01)
+    && teil(2).every((v) => v.w === 0 && v.h === 2) && teil(3).every((v) => v.w === 1) && teil(0).length && teil(1).length && teil(2).length && teil(3).length,
+  'Bau.organisch: nur das darin Gebaute weich (STANDBILD, eine Pflanze ganz), danach wieder hart; Band bei beiden, beim Ungeschatteten (flat) keins');
 }
 ok(xxl.posts === xxl.towns && xxl.posts > 400, `Ladesäulen: ${xxl.posts} in ${xxl.towns} Orten`);
 

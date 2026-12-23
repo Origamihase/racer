@@ -5,7 +5,8 @@
 // einer Texttafel je Text (Leinwand einmal gemalt, im Cache); alles andere ist Instanz-Geometrie.
 import * as THREE from 'three';
 import { PAL, CITY, mix, makeKit, textMaterial, textPanel, fitFont, FONT, compose, Bau, atlasUV } from './citycore.js';
-import { bench, tub, ballTree, polster, aufKrone, spruce, lantern, blossom, flowerBed, bike, baumStamm, astZiele } from './parts.js';
+import { bench, tub, ballTree, polster, aufKrone, spruce, lantern, flowerBed, bike, baumStamm, astZiele } from './parts.js';
+import { strauss } from './blumen.js';
 import { PAVES } from './steckbrief.js';
 import { frei } from './stil.js';
 import { weihnachtsmarkt } from './weihnachtsmarkt.js';
@@ -364,7 +365,7 @@ defs.gasse = {
 
 /** Stadttiefe (B9b): geschnittene Gartenhecke, 8 m lang längs x, 0,8 m tief, 1,2 m hoch, runde Kanten. */
 prop('gartenHecke', 'ground', (b) => {
-  b.F.rbox(0, 0, 0, 8, 1.2, 0.8, 0.25, 0x4f8f42, { seg: 2 });
+  b.organisch(() => b.F.rbox(0, 0, 0, 8, 1.2, 0.8, 0.25, 0x4f8f42, { seg: 2 }), true);
   return { w: 8, d: 0.8, h: 1.2, centre: true };
 }, { low: 1, fade: 0.4 });
 
@@ -878,8 +879,7 @@ prop('flowerTubSquare', 'green', (b) => {
   const { F } = b;
   F.rbox(0, 0, 0, 1.0, 0.55, 1.0, 0.1, CITY.wood, { seg: 2, prof: [[0, 0], [0, 0.5], [-0.03, 0.55]], ks: [0.8, 1, 1.05] });
   F.box(0, 0.5, 0, 0.9, 0.04, 0.9, CITY.leafDark);
-  if (b.lod === 0) for (let i = 0; i < 9; i++) blossom(b, -0.3 + (i % 3) * 0.3, 0.64 + (i % 2) * 0.05, -0.3 + Math.floor(i / 3) * 0.3, 0.15, i % 4 === 3 ? CITY.leaf : [PAL.red, PAL.signYellow, 0xf4a6c0][i % 3]);
-  else F.ball(0, 0.56, 0, 0.45, PAL.red, { ws: 6, hs: 3, sy: 0.5 });
+  strauss(b, 0, 0.53, 0, 0.45, 0.26, [PAL.red, PAL.signYellow, 0xf4a6c0], b.lod > 0 ? 5 : 12, 0.14, { eckig: true });
   return { w: 1.0, d: 1.0, h: 0.85, fleck: [1.4, 1.4] };
 });
 prop('flowerBed', 'green', (b) => {
@@ -1099,7 +1099,8 @@ const crates = (cols) => (b) => {
   for (let i = 0; i < 4; i++) {
     const x = -1.05 + i * 0.7;
     b.F.frust(x, 0.86, 0.32, 0.56, 0.42, 0.62, 0.48, 0.16, CITY.wood, { skip: 'b' });
-    for (let k = 0; k < 6; k++) blossom(b, x - 0.18 + (k % 3) * 0.18, 1.04, 0.22 + Math.floor(k / 3) * 0.2, 0.1, cols[i % cols.length]);
+    // Obst ist rund (keine Blüten, parts.js blossom), der Salat hat Blätter (citycore.js LAUB)
+    for (let k = 0; k < 6; k++) b.F.ball(x - 0.18 + (k % 3) * 0.18, 1.04, 0.22 + Math.floor(k / 3) * 0.2, 0.1, cols[i % cols.length], { ws: 8, hs: 4, sy: 0.82 });
   }
 };
 prop('stallFruit', 'market', (b) => {
@@ -1111,7 +1112,9 @@ prop('stallFlowers', 'market', (b) => {
     for (let i = 0; i < 5; i++) {
       const x = -1.15 + i * 0.58;
       bb.F.cyl(x, 0.86, 0.3, 0.16, 0.2, 0.3, [PAL.darkMetal, CITY.woodDark][i % 2], { seg: 8 });
-      for (let k = 0; k < 4; k++) blossom(bb, x + Math.sin(k * 1.7) * 0.1, 1.26 + (k % 2) * 0.08, 0.3 + Math.cos(k * 1.7) * 0.1, 0.11, [PAL.red, 0xf4a6c0, PAL.signYellow, 0xb07cc6, PAL.frame][(i + k) % 5]);
+      // in jedem Eimer ein Strauß in zwei Farben
+      const cols = [PAL.red, 0xf4a6c0, PAL.signYellow, 0xb07cc6, PAL.frame];
+      strauss(bb, x, 1.14, 0.3, 0.22, 0.16, [cols[i], cols[(i + 2) % 5]], 7, 0.08);
     }
   });
   return { w: 3.4, d: 2.5, h: 2.8 };

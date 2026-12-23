@@ -507,6 +507,6 @@ Bei diesen Orten gab es schon vor der ersten Recherche einen benannten Brunnen. 
 
 ## Nach Änderungen
 
-- `node tools/brunnen-messen.mjs` misst die fertigen Modelle erneut. Für die Abmessungen zählt die Anlage einschließlich der Zierden über dem Pflaster. Die Symmetrie wird einmal mit und einmal ohne Wasserstrahlen berechnet. Die frei erfundene Schätzung des Moderators bleibt ein Witz im Chat.
+- `node tools/brunnen-messen.mjs` misst die fertigen Modelle erneut. Für die Abmessungen zählt die Anlage einschließlich der Zierden über dem Pflaster. Die Symmetrie wird einmal mit und einmal ohne Wasserstrahlen berechnet. Beiwerk (Kübel, Bänke, Tauben, Moos, Blumen) zählt dabei nicht mit, nur zur Größe der Anlage: Wer etwas neben einen Brunnen stellt, das nicht zu ihm gehört, baut es in `b.beiwerk(…)`. Die frei erfundene Schätzung des Moderators bleibt ein Witz im Chat.
 - `node tools/citykit-test.mjs` prüft unter anderem die Namen und die Zuordnung von Figur und Bauform. `node tools/bausteine-test.mjs` vergleicht die Positionen der Bauteile aller Hauptbrunnen ohne Farben, Namenstafeln und Inselgärten.
 - `npm test -- brunnentexte brunnenzier brunnensicht wertung` prüft unter anderem Ansagen, Defekte, Düsen, Materialien und die Wertung. `npm run szenen -- --nur folge,winter` zeigt nach dem Build zwei Folgen im Browser.

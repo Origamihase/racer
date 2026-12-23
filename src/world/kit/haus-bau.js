@@ -451,8 +451,7 @@ function balcony(b, w, y, jet, o, frei = 0) {
   }
   if (o.flowers) {
     F.box(0, y + 0.95, jet + bd - 0.12, bw - 0.3, 0.2, 0.26, col);
-    const n = Math.max(2, Math.round((bw - 0.4) / (near ? 0.5 : 0.9)));
-    for (let i = 0; i < n; i++) F.ball(-bw / 2 + 0.35 + (i * (bw - 0.7)) / (n - 1), y + 1.18, jet + bd - 0.1, near ? 0.24 : 0.28, o.flowers[i % o.flowers.length], { ws: 5, hs: 3 });
+    b.bewuchs(F, 0.16 - bw / 2, bw / 2 - 0.16, y + 1.15, jet + bd - 0.12, 0.3, o.flowers, near ? { s: 0.36, rb: 0.17 } : { s: 0.37, rb: 0.24 });
   }
   return bd + 0.15;
 }

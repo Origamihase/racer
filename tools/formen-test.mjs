@@ -38,7 +38,7 @@ Math.random = () => (drawn++, random());
 const { neuePflanze } = await import('../src/world/kit/baeume.js');
 const { formen } = await import('../src/world/kit/shapes.js');
 const { windGeo, WIND, PFLANZE_FUSS } = await import('../src/world/wind.js');
-const { formWert, istWeich, weichheit } = await import('../src/curve.js');
+const { formWert, istWeich, weichheit, STANDBILD } = await import('../src/curve.js');
 const { ohneWurf } = await import('../src/util.js');
 // einmal vor dem Zählen gewürfelt: Die Rüttel-Probe (tools/lib/ruettel.mjs) lässt jeden neu zugewiesenen Würfel beim
 // ersten Wurf K Zahlen wegwerfen. Bis Paket B3 zogen schon die Importe oben; seit lib/formbild.mjs curve.js lädt, bevor
@@ -172,7 +172,7 @@ for (const name of Object.keys(GEO)) {
   const hart = org.map(([a]) => a === 0);
   const oben = rand.every(([v], n) => hart[n] || istWeich(cf.getX(v)));
   const unten = rand.every(([, v], n) => hart[n] || istWeich(cf.getX(v)) === !tree);
-  const gleich = grad.every((s, n) => s.size === (hart[n] ? 0 : 1)) && grad[0].has(1) && !hart[0];
+  const gleich = grad.every((s, n) => s.size === (hart[n] ? 0 : 1) && !s.has(STANDBILD)) && grad[0].has(1) && !hart[0]; // (als STANDBILD verlöre sie ihre Blätter)
   check(hoehe && oben && unten && gleich && (tree ? org.every(([a, b]) => a > 0 && a < b) : org.every(([a, b], n) => a === b || (n > 0 && a === 0))), `… Schattierung: cwForm jeder Ecke = Höhe / ${PFLANZE_FUSS} m (Kontakt-AO am Fuß); weich ${org.map(([a, b]) => `${a} von ${b}`).join(' / ')} Ecken (${tree ? 'Krone ja, Stamm nein' : 'ganz'}), Weichheit ${grad.map((s) => [...s].map(f2).join('+')).join(' / ')}`);
 }
 

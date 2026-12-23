@@ -8,6 +8,7 @@
 // Überfahrten, Linksverkehr und die SkylineTV-LIVE-Stadt:
 //  1. In jedem Netz kehren höchstens ein paar Splitter (ERLAUBT) ihren Normalen den Rücken. Laub zählt nicht: Seine
 //     Normalen sind mit Absicht verbogen, damit es weich beleuchtet ist (alles, was sich im Wind wiegt, wind.js cwWind).
+//     Und was von beiden Seiten im Netz steht, kann von keiner fehlen (die Halme auf dem Rasen am Brunnen, kit/blumen.js).
 //  2. Keine Instanz ist gespiegelt gesetzt: Bei ganzen Netzen dreht three.js die Vorderseite dann mit, bei Instanzen nicht.
 //  3. Jede Tafel hat einen Rücken (R62-L11): Ein Bild auf einem Rechteck ist nur von vorn zu sehen. Bis zum 22.12.2026
 //     stand hinter den Namen der Flüsse, den Tempo- und Baustellenschildern, den Kilometertafeln und der BrunnenTV-Tafel
@@ -54,6 +55,17 @@ const ok = (cond, msg) => {
 
 const [A, B, C, N] = [0, 1, 2, 3].map(() => new THREE.Vector3());
 const M = new THREE.Matrix4();
+/** Steht das Dreieck ab Ecke i des Netzes g daneben noch einmal, von der anderen Seite? */
+function doppelt({ index: I, attributes: { position: P } }, i) {
+  const ort = (k) => ((q) => [P.getX(q), P.getY(q), P.getZ(q)].join())(I ? I.getX(k) : k);
+  const [a, b, c] = [ort(i), ort(i + 1), ort(i + 2)];
+  return [i - 3, i + 3].some((j) => {
+    if (j < 0 || j + 2 >= (I ?? P).count) return false;
+    const q = [ort(j), ort(j + 1), ort(j + 2)];
+    const k = q.indexOf(a);
+    return k >= 0 && q[(k + 1) % 3] === c && q[(k + 2) % 3] === b;
+  });
+}
 /** Wie viel Fläche des Netzes o ihren Normalen den Rücken kehrt, in m²: { falsch, alle, wo }. */
 function gewendet(o) {
   const g = o.geometry;
@@ -77,7 +89,7 @@ function gewendet(o) {
       N.normalize();
       // (Mittel der drei Eckennormalen: −1 heißt genau verkehrt herum)
       const d = e.reduce((s, k) => s + B.fromBufferAttribute(NO, k).normalize().dot(N), 0) / 3;
-      if (d > -0.1) continue;
+      if (d > -0.1 || doppelt(g, i)) continue;
       if (!out.falsch) out.wo = A.toArray().map((v) => v.toFixed(1)).join(' / ');
       out.falsch += m2;
     }

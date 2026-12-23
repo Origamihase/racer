@@ -359,9 +359,7 @@ export const staatenDenkmal = bauwerk(11, 11, 20, b => {
     sternenbanner(b, 0.45, oben + 1.4, -0.5, 4.6, 2.5);
   });
   // Grünanlage: niedrige Büsche an den Ecken
-  b.organisch(() => {
-    for (const [x, z, r] of [[-4.6, -1.3, 0.75], [4.5, -1.5, 0.85], [-4.4, -9.4, 0.9], [4.6, -9.2, 0.8]]) F.ball(x, 0.3, z, r, P.crown[z < -5 ? 2 : 0], { sy: 0.8, ws: 8, hs: 5 });
-  });
+  for (const [x, z, r] of [[-4.6, -1.3, 0.75], [4.5, -1.5, 0.85], [-4.4, -9.4, 0.9], [4.6, -9.2, 0.8]]) F.ball(x, 0.3, z, r, P.crown[z < -5 ? 2 : 0], { sy: 0.8, ws: 8, hs: 5 });
 });
 
 // Schrift aus geraden Strichen: Buchstabe als Linienzüge in einem Feld der Höhe 1. Nur was hier gebraucht wird.

@@ -2,7 +2,8 @@
 // Löwenbrunnen, Wassertisch, Rundbecken mit Strahlen.
 // Aus fountains.js gelöst; dieselben Regeln wie dort (Kopf von fountains.js).
 import { PAL, CITY, mix, rng } from './citycore.js';
-import { tub, moss, pigeon, blossom, bench, BLOOM } from './parts.js';
+import { tub, moss, pigeon, bench, BLOOM } from './parts.js';
+import { seerose } from './blumen.js';
 import { FLOOR, GRANITE, IRON, JET, SAND, SURF, TAU, basin, bowl, currentDeco, fountainJet, frog, paving, segs, topFig } from './brunnen-formen.js';
 
 /** Die Arten dieser Familie, in der Reihenfolge der Anmeldung (fountains.js setzt die Familien zusammen). */
@@ -129,7 +130,7 @@ defs.fountainFrog = {
     if (near) {
       for (const [x, z, r, f] of [[-1.05, 0.55, 0.2, 1], [-0.8, 0.95, 0.15, 0], [1.1, -0.35, 0.18, 1], [0.55, -1.15, 0.16, 0]]) {
         F.disc(x, wy + 0.015, z, r, 0x4f9a52, { up: true, seg: 12 });
-        if (f) blossom(b, x + 0.04, wy + 0.06, z, 0.07, 0xf4a6c0);
+        if (f) seerose(b, x + 0.04, wy + 0.02, z, 0.1, 0xf4a6c0);
       }
       tub(b, -2.3, by, -0.9, 0.3, [PAL.signYellow, PAL.red]);
       pigeon(b, Math.sin(2.6) * (R + 0.35), by, Math.cos(2.6) * (R + 0.35), 2.4, 0xb8bec6);

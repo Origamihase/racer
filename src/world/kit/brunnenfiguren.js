@@ -1091,7 +1091,7 @@ FIG.nimes = standbild('Stadtgöttin von Nîmes', gewand, (b, P) => {
 FIG.poseidon = standbild('Poseidon', { hair: { style: 'curly', col: HAIR } }, (b, P) => {
   beard(b, P.head, P.hr, HAIR);
   inHand(b, P, 0, () => {
-    b.F.ball(0, 0.06, 0.12, 0.14, CITY.leaf, { sz: 2.5 });
+    b.F.ball(0, 0.06, 0.12, 0.14, CITY.leaf, { sz: 2.5, laub: false }); // der Fisch
     for (const k of [-1, 1]) b.F.rod([0, 0.06, -0.13], [0, 0.06 + 0.13 * k, -0.33], 0.048, CITY.leaf, { r1: 0.08 });
     eyes(b, [0, 0.06, 0.33], 0.103, [0, 0, 1], 0.75, 0.019);
   });

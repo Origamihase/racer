@@ -59,6 +59,16 @@ Nachbearbeitung, keine zusätzlichen Lichter.
   wären sie nur ein paar Bildpunkte hoch und flimmerten. Gepflanzt wird nur rund um den Wagen, in Beeten von 12,5 m,
   höchstens eins je Bild (`src/world/xxl/saum.js`). Wer etwas Neues an den Rand stellt, hält den Platz frei wie für Bäume
   (`keepOut`, `blocked`), dann wächst dort auch kein Gras. `gras-test` prüft das.
+- Blumen und Büsche im Ort (`src/world/kit/blumen.js`): Eine Blüte hat fünf runde Blätter um eine Mitte in einer anderen
+  Farbe (`Part.bluete`) und sitzt auf einem Kissen aus Laub, nie frei in der Luft (`strauss`, `blossom`, `tub`,
+  `flowerBed`). Eine Kugel in einer Farbe des Laubs (`CITY.leaf`, `CITY.leafDark`, `PAL.crown`) ist von selbst ein Busch:
+  kleine Büschel statt einer glatten Fläche, oben heller als unten, mit der Struktur der Baumkronen. Obst bleibt rund. Ein
+  hoher Busch oder ein Baum an einem Brunnen steht zu nah an der Kamera für einen Ballen allein: Ihn baut `krone`, jeder
+  Ballen trägt dort kleinere Büschel. In Blumenkästen und auf Balkonen hängt Laub über den Rand (`bewuchs`); dort reicht je
+  Blüte ein gezackter Kranz aus zehn Dreiecken, denn davon stehen Hunderte im Bild. Was neben einem Brunnen steht, ohne zu
+  ihm zu gehören, steht in `b.beiwerk(…)`, sonst hält Herr Schönnbrun ihn für schief. `blumen-test` prüft das.
+- Blätter haben nur Pflanzen. `b.organisch(fn)` baut Standbilder und alles andere Runde, `b.organisch(fn, true)` Pflanzen,
+  mit `FIGUR` Menschen und Tiere (`src/curve.js`). Ohne diesen Unterschied bekam grüne Bronze die Struktur einer Hecke.
 - Die Hügel am Horizont haben Hänge statt eines Farbverlaufs (`src/world/hang.js`): Wald aus einzelnen Bäumen, Wiesen und
   Felder mit Hecken und Wegen, hier und da ein Hof, im Hochgebirge darüber Fels und Schnee. Das malt der Shader der drei
   Ketten ohne zusätzlichen Zeichenaufruf, mit einer kleinen Karte (256 KB) für die weichen Verläufe. Wie viel Wald ein Hang trägt und wo der Fels beginnt, sagen die

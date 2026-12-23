@@ -743,6 +743,12 @@ export const LACK = -1;
  */
 export const FIGUR = 2;
 /**
+ * Weichheit von Standbildern und allem anderen, was rund, aber keine Pflanze ist: so weich wie Laub und mit dem Korn der
+ * Oberflächen, aber ohne Blätter. An diesem Wert erkennt der Shader, dass Grün hier Farbe oder Patina ist (Standbilder aus
+ * dunkler Bronze sahen aus wie Büsche).
+ */
+export const STANDBILD = 0.99;
+/**
  * cwForm eines Eckpunkts: h = Höhe über dem Fuß in Bandbreiten (null: ohne Kontakt-AO); grad: Weichheit 0 … 1
  * (true: 1, organische Form; false: hart), in Hundertsteln, oder LACK oder FIGUR.
  */
@@ -831,7 +837,7 @@ const WEICH_FUSS = /* glsl */ `
   float cwS = cwA.x + cwA.y + cwA.z;
   float maserung = cwS > 0.0 ? ( texture2D( uCloudTex, vCwOrt.zy ).g * cwA.x + texture2D( uCloudTex, vCwOrt.xz + 0.37 ).g * cwA.y
     + texture2D( uCloudTex, vCwOrt.xy + 0.71 ).g * cwA.z ) / cwS - 0.5 : 0.0;
-  float blatt = cwS > 0.0 ? max(vCw.x, 0.0) * step(1.02 * diffuseColor.r, diffuseColor.g) * step(diffuseColor.b, diffuseColor.g) : 0.0;
+  float blatt = cwS > 0.0 ? max(vCw.x, 0.0) * step(0.005, abs(vCw.x - ${STANDBILD})) * step(1.02 * diffuseColor.r, diffuseColor.g) * step(diffuseColor.b, diffuseColor.g) : 0.0;
   diffuseColor.rgb *= 1.0 + step(0.0, vCw.x) * maserung * (0.28 + blatt * 1.02);
   diffuseColor.rgb *= vec3(1.0 + blatt * 0.40, 1.0 + blatt * 0.10, 1.0);
 #endif
