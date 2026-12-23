@@ -20,7 +20,13 @@
 //     Regen ihre trockenen Werte, davor, dahinter und unter Brücken (Anschlussstellen) bleiben sie nass; der Shader
 //     bekommt die Kästen und die Werte, die road.js wetAsphalt bei Nässe 0 gibt; unter dem Dach spritzt hinter einem
 //     Auto keine Gischt, unter der Brücke schon.
+//  7. Im Lack des Tesla (Besitzer, 22.12.2026: „Der Tesla von Mini Adam sieht noch nicht optimal aus“; auch unter dem
+//     Ladedach und unter Brücken spiegelte er nur Himmel, und die Haube glänzte dort golden in der Sonne): Das nächste
+//     Dach hängt im Lack so hoch wie gebaut, und der Shader trifft es genau dort, wo ein Strahl den Kasten trifft, in
+//     Schiff, Halle und Röhre auch die Wände. Jede Leuchte unter einem Dach steht im Lack, wo sie in der Welt hängt, und keine
+//     sonst. Beim Fahren springt nichts um, und auf keinen Teil des Wagens scheint unter dem Dach die Sonne.
 //   node tools/dach-test.mjs
+import { readFileSync } from 'node:fs';
 import { installDom } from './lib/fakedom.mjs';
 
 installDom();
@@ -32,7 +38,7 @@ const { terminalDaecher, terminalArt } = await import('../src/world/kit/terminal
 const { J } = await import('../src/game/trip.js');
 const { edges, deKind, deRoad } = await import('../src/map/graph.js');
 const { Scenery, OVERPASS } = await import('../src/world/scenery.js');
-const { Daecher, terminalBoxes, ladeBoxes, anschlussBox, coverBox, DACH_RAND } = await import('../src/world/dach.js');
+const { Daecher, terminalBoxes, ladeBoxes, anschlussBox, overpassBox, coverBox, DACH_RAND, DACH_BILD } = await import('../src/world/dach.js');
 const { Windshield } = await import('../src/fx/windshield.js');
 
 let fails = 0;
@@ -63,12 +69,16 @@ function raster(root, skip = () => false) {
   root.traverse((o) => {
     if (!o.isMesh || fern.has(o) || skip(o)) return;
     const P = o.geometry.attributes.position;
+    const C = o.geometry.attributes.color;
     const idx = o.geometry.index ? o.geometry.index.array : null;
     const n = idx ? idx.length : P.count;
     for (let i = 0; i < n; i += 3) {
       for (let k = 0; k < 3; k++) v[k].fromBufferAttribute(P, idx ? idx[i + k] : i + k).applyMatrix4(o.matrixWorld);
       if (Math.max(v[0].y, v[1].y, v[2].y) < AUGE) continue;
       const t = v.map((p) => [p.x, p.y, p.z]);
+      // (warmweiß und ganz hell: eine Leuchte, kein Spursignal und nicht die helle Unterseite eines Dachs)
+      const [r, g, b] = C ? [C.getX(idx ? idx[i] : i), C.getY(idx ? idx[i] : i), C.getZ(idx ? idx[i] : i)] : [0, 0, 0];
+      t.leuchte = r > 0.99 && g > 0.85 * r && b < 0.75 * r;
       const x0 = Math.floor(Math.min(t[0][0], t[1][0], t[2][0]) / ZELLE);
       const x1 = Math.floor(Math.max(t[0][0], t[1][0], t[2][0]) / ZELLE);
       const z0 = Math.floor(Math.min(t[0][2], t[1][2], t[2][2]) / ZELLE);
@@ -133,6 +143,8 @@ function vergleiche(where, cells, list, u0, u1, xs, zahl) {
 }
 
 const city = createCityKit(W);
+// gebaute Dächer für 7.: { where, cells, b: Kasten wie im Spiel (Meter ab dem Bezug der Geometrie), x: dort fährt der Wagen }
+const gebaut = [];
 // Fahrbahn und Gehwege (x von der Außenkante des linken bis zu der des rechten Gehwegs)
 const XS = [];
 for (let x = STREET.curbL - STREET.pave + 0.4; x <= STREET.curbR + STREET.pave - 0.4; x += 1.5) XS.push(+x.toFixed(2));
@@ -145,13 +157,14 @@ for (const [art, label] of [['faehre', 'Fähre'], ['flug', 'Luftfracht'], ['zug'
     const where = `${label} (${arrival ? 'Ankunft' : 'Abfahrt'})`;
     const len = arrival ? J.termOut : J.term;
     const plan = city.planTerminal({ art, label, to: 'Prüfstadt', arrival, len, seed: 7 });
-    const list = terminalDaecher(art, arrival, len).map((d) => ({ s0: d.u0, s1: d.u1, x0: d.x0, x1: d.x1, y: d.y }));
+    const list = terminalDaecher(art, arrival, len).map((d) => ({ s0: d.u0, s1: d.u1, x0: d.x0, x1: d.x1, y: d.y, hell: d.hell, licht: d.licht, zu: d.zu }));
     ok(list.length === (arrival ? 1 : 2), `${where}: ${list.length} Dächer statt ${arrival ? 1 : 2}`);
     const cells = raster(city.buildTown(plan));
     const vor = zahl1.unter;
     vergleiche(where, cells, list, 0, len, XS, zahl1);
     // auch seitlich bis an die Wände: so weit reicht der Kasten, so weit darf der Regen fehlen
     for (const b of list) vergleiche(`${where} (seitlich)`, cells, list, b.s0, b.s1, [b.x0 + 1.5, b.x1 - 1.5], zahl1);
+    for (const b of list) gebaut.push({ where, cells, b, x: 9 });
     arten[where] = zahl1.unter - vor;
   }
 }
@@ -166,6 +179,7 @@ for (const [art, label] of [['faehre', 'Fähre'], ['flug', 'Luftfracht'], ['zug'
   // (nur auf dem Park und vor ihm: davor und dahinter stehen Bäume, unter deren Kronen es regnet)
   vergleiche('Ladepark', cells, list, 97, 123, xs, zahl1);
   arten.Ladepark = zahl1.unter - vor;
+  for (const b of list) gebaut.push({ where: 'Ladepark', cells, b, x: plan.charge.x + 3.3, park: true });
 }
 for (const [k, n] of Object.entries(arten)) ok(n > 8, `${k}: nur ${n} gedeckte Punkte geprüft`);
 
@@ -193,6 +207,7 @@ const zahl2 = { unter: 0, frei: 0, bruecken: 0 };
       const xs = [];
       for (let x = -30; x <= 20; x += 2.5) xs.push(x);
       vergleiche(`Überführung bei ${sb}`, cells, list, sb - 20, sb + 20, xs, zahl2);
+      if (zahl2.bruecken === 1) gebaut.push({ where: 'Überführung', cells, b: overpassBox(sb), x: 9 });
     }
     // overpasses meldet genau die gebauten
     sc.overpasses(s - 1000, s + 1000, out);
@@ -418,7 +433,225 @@ const zahl6 = { richtungen: 0 };
   ok(trockenAnteil(mats.trockenU.uTrocken.value, 0, 9) === 0, 'ohne Dächer trocken');
 }
 
-console.log(`dach-test: Terminals und Ladepark ${zahl1.unter} gedeckte und ${zahl1.frei} freie Punkte, ${zahl2.bruecken} Überführungen (${zahl2.unter}/${zahl2.frei}), ${zahl3.anlagen} Anschlussstellen, trocken unter Dächern ${zahl6.richtungen} Richtungen, in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+// --- 7. Im Lack des Tesla -------------------------------------------------------------------------------------------
+const zahl7 = { strahlen: 0, treffer: 0, daneben: 0, lichter: 0, sprung: 0 };
+{
+  const stoffe = await import('../src/models/teslaStoff.js');
+  const { Anschluesse } = await import('../src/world/xxl/anschluss.js');
+  const { Raten } = await import('../src/world/xxl/raten.js');
+  const { rechner } = await import('./lib/glsl.mjs');
+  // die Brücken der Anschlussstellen, wie die Welt sie baut (Bezug: ihre Mitte)
+  const eins = new THREE.MeshBasicMaterial();
+  const bau = new Anschluesse({ raten: new Raten(), mats: { asphalt: eins, asphaltUnder: eins, grass: eins, mark: eins, rail: eins } });
+  for (const a of anschlussPlaene) {
+    const g = bau.build(a).group;
+    g.position.z = 0;
+    const b = anschlussBox(a);
+    gebaut.push({ where: `Brücke ${a.key} (${a.bridge.type})`, cells: raster(g), b: { ...b, s0: b.s0 - a.sc, s1: b.s1 - a.sc }, x: 9, genau: 0.7 });
+  }
+  // Höhe: die Unterseite über der Straße, in der Mitte aller Punkte (Binder und Spursignale ragen tiefer). Die Brücken der
+  // Anschlussstellen sind je nach Bauart über der Fahrbahn 0,45 bis 1,65 m dick, im Lack sind sie alle gleich
+  for (const g of gebaut) {
+    g.D = new Daecher();
+    g.D.add(g.b);
+    const h = [];
+    for (let s = g.b.s0 + 1; s <= g.b.s1 - 1; s += 1) for (let x = g.x - 6; x <= g.x + 3; x += 1.5) h.push(ueber(g.cells, x, -s, 40));
+    h.sort((p, q) => p - q);
+    const soll = h[h.length >> 1];
+    const { unten } = g.D.box[0];
+    ok(Math.abs(unten - soll) < (g.genau ?? 0.1), `${g.where}: Im Lack hängt das Dach ${unten.toFixed(2)} m hoch, gebaut ist es bei ${soll.toFixed(2)} m`);
+  }
+
+  // Wände: Wo zu steht, sieht man aus dem Wagen links und rechts wirklich auf eine (2,5 m über der Straße)
+  const seitlich = (cells, z2, von, bis) => {
+    for (let x = Math.min(von, bis); x <= Math.max(von, bis); x += ZELLE) {
+      for (const [a, b, d] of cells.get(Math.floor(x / ZELLE) * 100000 + Math.floor(z2 / ZELLE)) ?? []) {
+        const det = (b[2] - d[2]) * (a[1] - d[1]) + (d[1] - b[1]) * (a[2] - d[2]);
+        if (Math.abs(det) < 1e-9) continue;
+        const l1 = ((b[2] - d[2]) * (2.5 - d[1]) + (d[1] - b[1]) * (z2 - d[2])) / det;
+        const l2 = ((d[2] - a[2]) * (2.5 - d[1]) + (a[1] - d[1]) * (z2 - d[2])) / det;
+        if (l1 >= 0 && l2 >= 0 && l1 + l2 <= 1) return true;
+      }
+    }
+    return false;
+  };
+  const zu = gebaut.filter((g) => g.b.zu);
+  ok(zu.length === 6, `${zu.length} Dächer mit Wänden statt Fähre, Frachthalle und Eurotunnel hin und zurück`);
+  for (const g of zu) {
+    for (const seite of [g.b.x0 - 0.5, g.b.x1 + 0.5]) {
+      // (drüben ragt das Dach der Fähre mit dem Bugvisier 6 m über ihre Wände hinaus)
+      const meter = Array.from({ length: Math.floor(Math.min(g.b.s1 - g.b.s0, 74)) - 4 }, (_, i) => g.b.s0 + 2 + i);
+      const frei = meter.filter((s) => !seitlich(g.cells, -s, g.x, seite));
+      ok(frei.length < 0.05 * meter.length, `${g.where}: Auf ${frei.length} von ${meter.length} m fehlt bei x ${seite.toFixed(1)} die Wand, die im Lack steht`);
+    }
+  }
+
+  // Der Shader: wo ein Strahl r vom Punkt p der Welt den Kasten trifft (gerechnet mit dem Text, den das Spiel übersetzt)
+  const NAMEN = ['uUmDach', 'uUmDecke', 'uUmUnten', 'uUmReihe', 'uUmLeuchte', 'uUmWand'];
+  const u = stoffe.umfeld(new THREE.Vector3());
+  const teile = {
+    Lack: stoffe.lackMaterial({}, u), Glas: stoffe.glasMaterial({}, u), Fenster: stoffe.fensterMaterial({}, u, { value: new THREE.Vector2() }),
+    Unlackiertes: stoffe.stoffMaterial(u), Leuchten: stoffe.lichtMaterial(u),
+  };
+  const text = {};
+  for (const [name, m] of Object.entries(teile)) {
+    const lib = m.isMeshPhysicalMaterial ? THREE.ShaderLib.physical : THREE.ShaderLib.standard;
+    const sh = { uniforms: {}, vertexShader: lib.vertexShader, fragmentShader: lib.fragmentShader };
+    m.onBeforeCompile(sh);
+    ok(NAMEN.every((k) => sh.uniforms[k] === u[k]), `${name}: Der Shader bekommt das Dach nicht`);
+    text[name] = sh.fragmentShader;
+  }
+  const werte = () => Object.fromEntries(NAMEN.map((k) => [k, u[k].value.toArray()]));
+  const imLack = rechner(text.Lack, 'cwDach');
+  const einheit = (v) => v.map((x) => x / Math.hypot(...v));
+  /** Trifft der Strahl den Kasten d (ein Quader der Welt, der Wagen bei s) oder eine seiner Wände, vorn und hinten um rand größer? */
+  const trifft = (d, s, p, r, rand) => {
+    const quader = (x0, x1, y0, y1) => {
+      let [t0, t1] = [0, Infinity];
+      for (const [k, von, bis] of [[0, x0, x1], [1, y0, y1], [2, s - d.s1 - rand, s - d.s0 + rand]]) {
+        const [a, b] = [(von - p[k]) / r[k], (bis - p[k]) / r[k]];
+        t0 = Math.max(t0, Math.min(a, b));
+        t1 = Math.min(t1, Math.max(a, b));
+      }
+      return t0 < t1;
+    };
+    if (quader(d.x0 - rand, d.x1 + rand, d.unten, d.unten + d.dick)) return 'Dach';
+    return d.zu && (quader(d.x0 - 1, d.x0, -1, d.unten) || quader(d.x1, d.x1 + 1, -1, d.unten)) ? 'Wand' : '';
+  };
+  /** Anteil der Strahlen, bei denen der Shader etwas anderes sieht als den Kasten (Halbkugel um die Fahrtrichtungen). */
+  const falsch = (f) => {
+    let [n, daneben, treffer, waende, dicht] = [0, 0, 0, 0, 0];
+    for (const g of gebaut) for (const ds of [-14, -4, 0, 3, 9]) {
+      const s = (ds < 0 ? g.b.s0 : ds > 0 ? g.b.s1 : (g.b.s0 + g.b.s1) / 2) + ds;
+      const d = g.D.naechstes(s, g.x);
+      stoffe.dach(u, d, s, 1);
+      const U = werte();
+      ok(d.k === 1, `${g.where}: ${Math.abs(ds)} m daneben ist das Dach im Lack schon zu ${(100 * (1 - d.k)).toFixed(0)} % weg`);
+      for (let i = 0; i < 160; i++) {
+        const y = 0.08 + (0.9 * (i + 0.5)) / 160;
+        const w = i * 2.39996;
+        const r = [Math.sqrt(1 - y * y) * Math.cos(w), y, Math.sqrt(1 - y * y) * Math.sin(w)];
+        const p = [g.x + 0.8 * Math.sin(i), 0.6 + (0.8 * (i % 7)) / 6, 2.2 * Math.cos(3 * i)];
+        const [innen, aussen] = [trifft(d, s, p, r, -0.05), trifft(d, s, p, r, 0.05)];
+        if (innen !== aussen) continue;
+        n++;
+        const an = f(U, p, r, 0)[3];
+        if (innen) treffer++;
+        if (innen === 'Wand') [waende, dicht] = [waende + 1, dicht + an];
+        if (innen ? an < 0.5 : an > 0.5) daneben++;
+      }
+    }
+    return { n, treffer, anteil: daneben / n, daneben, waende, dicht: dicht / waende };
+  };
+  const jetzt = falsch(imLack);
+  Object.assign(zahl7, { strahlen: jetzt.n, treffer: jetzt.treffer, daneben: jetzt.daneben });
+  // (an einer Ecke zählt der Shader einen Strahl mit, der knapp daran vorbeigeht: Er rechnet die Kante als Streifen)
+  ok(jetzt.treffer > 0.2 * jetzt.n && jetzt.treffer < 0.8 * jetzt.n && jetzt.anteil < 0.01, `Im Lack steht ${jetzt.daneben}-mal von ${jetzt.n} etwas anderes als das Dach (${jetzt.treffer} Strahlen treffen es)`);
+  ok(jetzt.waende > 200 && jetzt.dicht > 0.95, `Im Lack sind die Wände von Fähre, Frachthalle und Eurotunnel nur zu ${(100 * jetzt.dicht).toFixed(0)} % zu sehen (${jetzt.waende} Strahlen)`);
+  const alt = text.Lack.replace('max(a, b) - uUmDach.xy, uUmDach.zw - min(a, b)', 'max(a, b) - uUmDach.xy, uUmDach.zw - min(a, b) + uUmDach.xy');
+  ok(alt !== text.Lack && falsch(rechner(alt, 'cwDach')).anteil > 0.1, 'Im Lack: Die Gegenprobe mit verrutschtem Dach fällt nicht auf');
+
+  // Leuchten: Jede über der Straße steht im Lack, wo sie hängt, 30 cm neben ihrem Rand steht wieder die Unterseite des Dachs, und
+  // es sind so viele wie gebaut (die über dem Gleis des Autozugs fehlen). d: das Dach im Lack, der Wagen bei s
+  const leuchten = (g, d, s) => {
+    stoffe.dach(u, d, s, 1);
+    const U = werte();
+    const alle = new Map();
+    for (const c of g.cells.values()) for (const t of c) if (t.leuchte) {
+      const [x, y, z2] = [0, 1, 2].map((k) => [Math.min(...t.map((q) => q[k])), Math.max(...t.map((q) => q[k]))]);
+      if (y[1] - y[0] > 0.001 || y[0] < d.unten - 1 || y[0] > d.unten || Math.abs((x[0] + x[1]) / 2 - g.x) > 17 || -z2[1] < d.s0 || -z2[0] > d.s1) continue;
+      alle.set([...x, ...z2].map((q) => q.toFixed(2)).join(), [...x, ...z2]);
+    }
+    const imBild = (U.uUmLeuchte[0] + 1) * (U.uUmLeuchte[1] + 1) * U.uUmDecke[3];
+    ok(alle.size === imBild, `${g.where}: Unter dem Dach hängen ${alle.size} Leuchten, im Lack stehen ${imBild}`);
+    for (const [x0, x1, z0, z1] of alle.values()) {
+      const [x, z2] = [(x0 + x1) / 2, (z0 + z1) / 2 + s];
+      const p = [x - 0.5, 1, z2 + 0.7];
+      for (const [dx, dz, hell] of [[0, 0, true], [x1 - x + 0.3, 0, false], [x0 - x - 0.3, 0, false], [0, (z1 - z0) / 2 + 0.3, false], [0, (z0 - z1) / 2 - 0.3, false]]) {
+        zahl7.lichter++;
+        const [rot, , , an] = imLack(U, p, einheit([x + dx - p[0], d.unten - p[1], z2 + dz - p[2]]), 0);
+        ok(an > 0.9 && (hell ? rot > 2 : rot > 0.1 && rot < 0.4), `${g.where}: Bei x ${(x + dx).toFixed(2)}, ${(s - z2 - dz).toFixed(1)} m hängt ${hell ? 'eine' : 'keine'} Leuchte, im Lack steht ${rot.toFixed(2)}`);
+      }
+    }
+    return { U, alle: [...alle.values()] };
+  };
+  for (const g of gebaut) if (!g.park) for (const s of [g.b.s0 - 8, (g.b.s0 + g.b.s1) / 2]) leuchten(g, g.D.naechstes(s, g.x), s);
+  // am Ladepark sind die beiden Dächer im Lack eines, vom linken wie vom rechten aus gesehen
+  const park = gebaut.filter((g) => g.park);
+  const D = new Daecher();
+  for (const g of park) D.add(g.b);
+  const d = D.naechstes(park[0].b.s0 + 2, park[0].x);
+  for (const s of [park[0].b.s0 + 2, park[1].b.s1 - 2]) {
+    D.naechstes(s, park[0].x);
+    ok(Math.abs(d.s1 - d.s0 - (park[1].b.s1 - park[0].b.s0)) < 1e-9 && d.k === 1, `Ladepark: Im Lack sind die beiden Dächer ${(d.s1 - d.s0).toFixed(1)} m breit statt als eines`);
+    const { U, alle } = leuchten(park[0], d, s);
+    // Die Grundschicht des Lacks ist rau: Dort verläuft das Licht der Leuchten. Blieb es so hell, wurde die ganze Haube grau
+    const p = [park[0].x, 0.95, 0];
+    const zum = einheit([(alle[0][0] + alle[0][1]) / 2 - p[0], d.unten - p[1], (alle[0][2] + alle[0][3]) / 2 + s - p[2]]);
+    const [blank, rauh] = [0.05, 0.5].map((rau) => imLack(U, p, zum, rau)[0]);
+    ok(blank > 2 && rauh < 0.3 * blank, `Ladepark: In der rauen Schicht des Lacks ist ein Lichtband ${rauh.toFixed(2)} hell, im Klarlack ${blank.toFixed(2)}`);
+  }
+
+  // Beim Fahren springt im Lack nichts um: Auf 20 cm ändert sich im Mittel über 60 Blicke nach oben nur wenig
+  const blicke = Array.from({ length: 60 }, (_, i) => {
+    const y = 0.1 + (0.88 * (i + 0.5)) / 60;
+    return [Math.sqrt(1 - y * y) * Math.cos(i * 2.39996), y, Math.sqrt(1 - y * y) * Math.sin(i * 2.39996)];
+  });
+  const fahrt = (name, sammle, von, bis, x) => {
+    const D2 = new Daecher();
+    const daecher = new Set();
+    let [vorher, sprung, wo] = [blicke.map(() => 0), 0, 0];
+    for (let s = von; s <= bis; s += 0.2) {
+      sammle(D2, s);
+      const e = D2.naechstes(s, x);
+      stoffe.dach(u, e, s, 1);
+      const W2 = werte();
+      const bild = blicke.map((r) => (e.k > 0 ? imLack(W2, [x, 1, 0], r, 0)[3] : 0));
+      const anders = bild.reduce((m, w, i) => m + Math.abs(w - vorher[i]) / bild.length, 0);
+      if (anders > sprung) [sprung, wo] = [anders, s];
+      if (e.k > 0.9) daecher.add(Math.round(e.s0));
+      vorher = bild;
+    }
+    ok(sprung < 0.08, `${name}: Bei ${wo.toFixed(1)} m springt das Bild im Lack um (${(100 * sprung).toFixed(0)} % auf 20 cm)`);
+    zahl7.sprung = Math.max(zahl7.sprung, sprung);
+    return daecher.size;
+  };
+  const szene = { overpasses: (lo, hi, out) => { out.length = 0; for (const s of [1000, 1019, 1100]) if (s > lo && s < hi) out.push(s); return out; } };
+  ok(fahrt('Drei Überführungen', (D2, s) => D2.collect({ scenery: szene, lo: s - 30, hi: s + 70 }), 900, 1200, 9) >= 3, 'Drei Überführungen: Nicht jede kommt in den Lack');
+  const gefahren = new Set();
+  for (let de = 0; de < edges.length * 2; de++) {
+    const kind = deKind(de);
+    if ((kind !== 'faehre' && kind !== 'zug' && kind !== 'flug') || gefahren.has(terminalArt(kind, deRoad(de).label))) continue;
+    gefahren.add(terminalArt(kind, deRoad(de).label));
+    const ab = { kind: 'term', de, transit: kind, arrival: false, s0: 1000, s1: 1000 + J.term };
+    const an = { kind: 'term', de, transit: kind, arrival: true, s0: ab.s1, s1: ab.s1 + J.termOut };
+    ok(fahrt(`${deRoad(de).label} ${de}`, (D2, s) => D2.collect({ sections: [ab, an], lo: s - 30, hi: s + 70 }), 950, an.s1 + 50, 9) >= 2, `${deRoad(de).label} ${de}: Abfertigungsdach und Fahrzeug kommen nicht in den Lack`);
+  }
+  ok(gefahren.size === 4, `Nur an ${gefahren.size} von vier Arten der Terminals vorbeigefahren`);
+  // nach dem Ladepark (die Kästen werden wiederverwendet) leuchtet unter einer Brücke nichts, und bei Nacht ist sie dunkel
+  D.collect({ scenery: szene, lo: 970, hi: 1070 });
+  const br = D.naechstes(1000, 9);
+  ok(br === d && !br.hell && !br.licht && !br.zu && br.k === 1, 'Nach dem Ladepark leuchtet im Lack auch die nächste Brücke');
+  const hell = (dach, tag) => {
+    stoffe.dach(u, dach, 1000, tag);
+    return imLack(werte(), [9, 1, 0], [0, 1, 0], 0)[0];
+  };
+  ok(hell(br, 1) > 0.1 && hell(br, 1) < 0.35 && hell(br, 0.13) < 0.05, `Brücke im Lack: am Tag ${hell(br, 1).toFixed(2)}, nachts ${hell(br, 0.13).toFixed(2)} (dunkler als der Himmel, heller als nichts)`);
+  const frei = new Daecher().naechstes(1000, 9);
+  stoffe.dach(u, frei, 1000, 1);
+  ok(frei.k === 0 && imLack(werte(), [9, 1, 0], [0, 1, 0], 0).every((x) => x === 0), 'Ohne Dach steht trotzdem eines im Lack');
+  const hinten = +/Q\.lo = s - (\d+);/.exec(readFileSync(new URL('../src/main.js', import.meta.url), 'utf8'))[1];
+  ok(DACH_BILD[1] < hinten, `Im Lack ist ein Dach noch ${DACH_BILD[1]} m hinter dem Wagen zu sehen, gesammelt wird nur ${hinten} m weit: Dort springt es weg`);
+  ok(DACH_BILD[0] >= 14, `Im Lack verschwindet eine Brücke schon ${DACH_BILD[0]} m weiter: Bei tiefer Sonne liegt der Wagen dort noch in ihrem Schatten`);
+  // Sonne: auf jedem Teil des Wagens zählt nur, was am Dach vorbeikommt, bevor das Licht gerechnet wird
+  const schatten = 'cwSunK *= 1.0 - cwDach(vCwGerade, inverseTransformDirection(directionalLights[0].direction, viewMatrix), 0.0).a;';
+  for (const [name, f] of Object.entries(text)) {
+    const [anfang, dach, licht] = ['float cwSunK = cwSunAt();', schatten, 'directLight.color *= cwSunK;'].map((x) => f.indexOf(x));
+    ok(anfang > 0 && dach > anfang && licht > dach, `${name}: Unter einem Dach scheint die Sonne darauf`);
+  }
+}
+
+console.log(`dach-test: Terminals und Ladepark ${zahl1.unter} gedeckte und ${zahl1.frei} freie Punkte, ${zahl2.bruecken} Überführungen (${zahl2.unter}/${zahl2.frei}), ${zahl3.anlagen} Anschlussstellen, trocken unter Dächern ${zahl6.richtungen} Richtungen, im Lack ${zahl7.treffer} von ${zahl7.strahlen} Strahlen am Dach (${zahl7.daneben} falsch), größter Sprung ${(100 * zahl7.sprung).toFixed(1)} %, ${zahl7.lichter} Stellen an Leuchten, in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 if (fails) {
   console.error(`dach-test: ${fails} von ${checks} Prüfungen fehlgeschlagen`);
   process.exit(1);

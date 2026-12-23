@@ -1577,6 +1577,7 @@ function step(dt, { render = true, t } = {}) {
     tesla.setGroundShade(schattenlos);
     setVehicleGround(schattenlos);
     tesla.setNacht(phase.nacht, !!game.weather && game.darkDisplay);
+    tesla.setDach(daecher.naechstes(s - tesla.root.position.z, tesla.root.position.x), s, sunUniforms.uTag.value);
     // (die Kamera des Cockpits: der Film liegt auf dessen Scheibe, auch im Linksverkehr – Audit 9, Befund RD5; main/bild.js)
     windshield.update(dt, { speed: p.speed, camera: cockpitCam, carMatrix });
     // Tacho und Navi-Karte der Drohnenansicht (ui/drone-hud.js): der Mittelbildschirm zeichnet dafür weiter, und jedes

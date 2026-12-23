@@ -25,8 +25,8 @@ export const TIPS = {
     title: '↘️ Ausfahrt voraus',
     show: 10,
     rows: () => [
-      [[], 'Ab dem 1000-m-Schild rechts halten und den Streifen nehmen, der abgeht.'],
-      [[], 'Das Navi zeigt die Spur: Die hellen Pfeile in der Ansage führen hinaus.'],
+      [[], 'Ab dem 1000-m-Schild rechts halten.'],
+      [[], 'Das Navi zeigt die Spur zur Ausfahrt mit hellen Pfeilen.'],
     ],
   },
   brunnen: {
@@ -34,7 +34,7 @@ export const TIPS = {
     show: 9,
     action: 'aktion',
     rows: (device) => [[device === 'touch' ? [] : [deviceKey('aktion', device)], device === 'touch'
-      ? 'An jedem Brunnen, den das Navi zeigt: daneben anhalten, dann „BrunnenTV hier“ – eine Folge BrunnenTV.'
+      ? 'Neben einem Brunnen anhalten und „BrunnenTV hier“ antippen.'
       : 'BrunnenTV an jedem Brunnen, den das Navi zeigt: daneben anhalten und drücken.']],
   },
   laden: {
@@ -42,7 +42,7 @@ export const TIPS = {
     show: 10,
     action: 'aktion',
     rows: (device) => (device === 'touch'
-      ? [[[], 'An einer Ladesäule oder Bucht: „Jetzt laden“.'], [[], 'Unterwegs plant „Ladestopp einplanen“ die nächste Säule ein.']]
+      ? [[[], 'An der Säule oder Bucht „Jetzt laden“ antippen.'], [[], 'Unterwegs „Ladestopp einplanen“ wählen.']]
       : [[[deviceKey('aktion', device)], 'An einer Ladesäule oder Bucht: gleich hier laden.'], [[deviceKey('aktion', device)], 'Bei niedrigem Akku den nächsten Ladestopp einplanen.']]),
   },
   kamera: {

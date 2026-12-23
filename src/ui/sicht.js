@@ -131,9 +131,10 @@ export const isNarrow = (W, H) => stripWidth(W, H) < NARROW_MID || portraitNarro
 
 /**
  * Bis zu dieser Fensterhöhe reicht die Karte der Wertung unter dem Chat (gut 300 px hoch) bis an den Streifen unten. In
- * schmalen Fenstern früher: Dort reicht er quer bis unter die Karte, und OMIs längster Satz braucht drei Zeilen.
+ * schmalen Fenstern früher: Unter 400 px Streifenbreite (56vw − 56px) braucht die Bauchbinde mehr Zeilen.
+ * Seitlich frei bleibt die Karte erst ab 286 px Platz (22vw + 28px) für ihre 272 px und den Rand.
  */
-const wertungH = (W) => (W < 1068 ? 660 : 570);
+const wertungH = (W) => (W < 815 ? 750 : W < 1173 ? 660 : 570);
 
 /**
  * Wo Herrn Schönnbruns Wertung in der Folge BrunnenTV steht (ui.js layout, style.css .wertung): 'chat' am rechten Rand

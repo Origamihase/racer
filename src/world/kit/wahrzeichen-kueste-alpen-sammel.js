@@ -4,8 +4,9 @@
 // (wahrzeichen-liste.js) in der Reihenfolge, in der landmarks.js die Teile lädt.
 import { CITY, mix } from './citycore.js';
 import { arch } from './town.js';
-import { TAU, ngon, grow, scaleP, loft, gridLines, terrain, mottle } from './wahrzeichen-formen.js';
+import { TAU, ngon, grow, scaleP, loft } from './wahrzeichen-formen.js';
 import { landmark } from './wahrzeichen-liste.js';
+import { alpenberg, burghuegel, gelaende, linien, rausch } from './berge.js';
 import { NBG, castleHouse, merlons } from './wahrzeichen-kassel-bis-wiesbaden.js';
 
 // =============================================================================================================
@@ -155,7 +156,7 @@ export function strandkorb(b, x, z, ry, wick, lining) {
   });
 }
 
-landmark('syltLeuchtturm', { places: ['Sylt'], slot: 'skyline', title: 'Leuchtturm' }, (b) => {
+landmark('syltLeuchtturm', { places: ['Sylt'], slot: 'skyline', title: 'Leuchtturm' }, function* (b) {
   const { F, G, W } = b;
   const near = !b.lod;
   const C = SY;
@@ -165,13 +166,17 @@ landmark('syltLeuchtturm', { places: ['Sylt'], slot: 'skyline', title: 'Leuchttu
     return t * t * (3 - 2 * t);
   };
   const hf = (x, z) => 0.05 + (9 + 1.5 * Math.sin(x * 0.2)) * ss(0, 16, -z) * (1 - ss(30, 46, -z)) * (1 - ss(26, 44, Math.abs(x - 6)));
-  const cf = (x, z, y) => (y > 6.4 ? C.grass : y > 3.6 ? C.duneGrass : C.dune);
-  terrain(b, gridLines(-50, 50, near ? 20 : 10), gridLines(0, -56, near ? 14 : 7), hf, cf, mottle);
+  const cf = (x, z, y) => {
+    const h = y + 4 * (rausch(x / 7, z / 7) - 0.5);
+    return h > 6.6 ? C.grass : h > 3.6 ? C.duneGrass : C.dune;
+  };
+  const netz = yield* gelaende(b, linien([-50, 50, 4]), linien([0, -56, 4]), hf, cf, (x, z) => 0.95 + 0.12 * rausch(x / 8, z / 8 + 4));
+  yield;
   // Strandhafer: kleine Büschel auf der Düne
   if (near) for (let i = 0; i < 26; i++) {
     const x = -40 + ((i * 37) % 80) + Math.sin(i * 1.7) * 2;
     const z = -6 - ((i * 23) % 34);
-    const y = hf(x, z);
+    const y = netz.hoehe(x, z);
     if (y < 2.4 || Math.hypot(x - 8, z + 22) < 6 || Math.hypot(x + 6, z + 18) < 6) continue;
     F.cyl(x, y - 0.1, z, 0.55, 0.05, 1.0, i % 3 ? C.grass : C.duneGrass, { seg: 5 });
   }
@@ -180,7 +185,7 @@ landmark('syltLeuchtturm', { places: ['Sylt'], slot: 'skyline', title: 'Leuchttu
   // Leuchtturm: rot-weiße Ringe, Galerie, Laterne, dunkle Haube
   const lx = 8;
   const lz = -22;
-  const ly = hf(lx, lz) - 0.3;
+  const ly = netz.hoehe(lx, lz) - 0.3;
   const bands = 6;
   for (let i = 0; i < bands; i++) {
     const y0 = ly + (i * 26) / bands;
@@ -196,7 +201,7 @@ landmark('syltLeuchtturm', { places: ['Sylt'], slot: 'skyline', title: 'Leuchttu
   // Wärterhäuschen
   const hx = -6;
   const hz = -18;
-  const hy = hf(hx, hz) - 0.4;
+  const hy = netz.hoehe(hx, hz) - 0.4;
   F.box(hx, hy, hz, 7, 3.2, 6, C.white, { g: [0.9, 1.02] });
   b.gable(hx, hy + 3.2, hz, 7, 6, 3.2, C.red, { axis: 'x', oe: 0.3, og: 0.3, ridge: near });
   for (const s of [-1, 1]) b.at(hx + s * 3.5, 0, hz, (s * Math.PI) / 2, () => F.extrude([[-3, hy + 3.2], [3, hy + 3.2], [0, hy + 6.4]], -0.2, 0, C.white));
@@ -205,7 +210,8 @@ landmark('syltLeuchtturm', { places: ['Sylt'], slot: 'skyline', title: 'Leuchttu
     const x = -34 + i * (near ? 4.2 : 6.3);
     strandkorb(b, x, -62, Math.PI + (i % 3 - 1) * 0.05, WICKER[i % WICKER.length], LINING[i % LINING.length]);
   }
-  return { w: 120, d: 108, h: 43.4 };
+  // (der Turm steht vorn, dorthin zeigt die Sichtlücke)
+  return { w: 120, d: 108, h: 43.4, mitte: 22 };
 });
 
 // =============================================================================================================
@@ -305,29 +311,7 @@ landmark('langeAnna', { places: ['Helgoland'], slot: 'skyline', far: true, title
 // =============================================================================================================
 // Alpen: Gipfel mit Gipfelkreuz (Fels, Schnee, Almwiese; schlichtes Holzkreuz)
 // =============================================================================================================
-const ALP = { rock: 0x9a958d, rock2: 0xb1aba2, rockDark: 0x7b766f, snow: 0xf4f6f8, meadow: 0x8db86a, forest: 0x557e4c, cross: 0x7a5a3e };
-
-landmark('alpenGipfel', { places: ['Schwangau'], slot: 'skyline', far: true, title: 'Gipfelkreuz' }, (b) => {
-  const { F } = b;
-  const near = !b.lod;
-  const C = ALP;
-  // Berg als Gelände: Almwiese unten, Wald, Fels, Schnee; ein schiefer Hauptgipfel und ein Nebengipfel
-  const peak = (x, z, px, pz, h, r) => h * Math.exp(-((((x - px) / r) ** 2 + ((z - pz) / (r * 0.9)) ** 2) ** 0.75));
-  // vorn und hinten auf die Grundhöhe auslaufen lassen (sonst stünde am Rand eine offene, 33 m hohe Schnittkante)
-  const smooth = (a, c, v) => {
-    const t = Math.min(1, Math.max(0, (v - a) / (c - a)));
-    return t * t * (3 - 2 * t);
-  };
-  const edge = (z) => smooth(0, 110, -z) * smooth(0, 110, 340 + z);
-  const hf = (x, z) => 0.05 + Math.max(peak(x, z, 10, -170, 240, 120), peak(x, z, -110, -150, 150, 90), 0) * (1 - Math.min(1, Math.max(0, (Math.abs(x) - 190) / 30))) * edge(z);
-  const cf = (x, z, y) => (y > 190 ? C.snow : y > 120 ? (Math.sin(x * 0.05 + z * 0.03) > -0.3 ? C.rock : C.rock2) : y > 55 ? C.forest : C.meadow);
-  terrain(b, gridLines(-220, 220, near ? 28 : 14), gridLines(0, -340, near ? 24 : 12, [-170]), hf, cf, mottle);
-  // Gipfelkreuz: schlichtes Holzkreuz auf dem Hauptgipfel
-  const gy = hf(10, -170);
-  F.box(10, gy - 0.5, -170, 0.7, 9, 0.7, C.cross);
-  F.box(10, gy + 5.6, -170, 4.6, 0.6, 0.6, C.cross);
-  return { w: 440, d: 340, h: 250 };
-});
+landmark('alpenGipfel', { places: ['Schwangau'], slot: 'skyline', far: true, title: 'Gipfelkreuz' }, alpenberg);
 
 // =============================================================================================================
 // Sammelsätze: Kirmes (Riesenrad, Karussell, Achterbahn), Zeche, Flughafen, Burg auf dem Berg
@@ -577,7 +561,7 @@ landmark('flughafen', { places: ['Weeze', 'Hahn', 'Memmingen', 'Lahr'], slot: 's
 });
 
 // --- Burg auf dem Berg: bewaldeter Kegel, Ringmauer mit Rundtürmen, Bergfried, Palas (Cochem, Salzburg, Nürburg …)
-const BU = { wall: 0xe4d9c4, wallShade: 0xc9bca4, roof: 0x6a7480, roofRed: 0xb5503c, forest: 0x5e8f4e, forest2: 0x6f9f58, rock: 0xa89c88, meadow: 0x8fb466 };
+const BU = { wall: 0xe4d9c4, wallShade: 0xc9bca4, roof: 0x6a7480, roofRed: 0xb5503c };
 
 /** Rundturm mit Kegeldach: Mitte (x, z), Fuß y, Radius r, Höhe h. */
 export function roundTower(b, x, y, z, r, h, wall, roof) {
@@ -586,28 +570,13 @@ export function roundTower(b, x, y, z, r, h, wall, roof) {
   F.lathe(x, y + h, z, [[r + 0.5, 0], [0.15, r * 1.9]], roof, { seg: b.lod ? 8 : 12, bottom: true });
 }
 
-landmark('burgBerg', { places: ['Cochem', 'Nürburg', 'Eltz', 'Burghausen'], slot: 'skyline', far: true, title: 'Burg' }, (b) => {
+landmark('burgBerg', { places: ['Cochem', 'Nürburg', 'Eltz', 'Burghausen'], slot: 'skyline', far: true, title: 'Burg' }, function* (b) {
   const { F, G } = b;
   const near = !b.lod;
   const C = BU;
-  const ss = (a, c, v) => {
-    const t = Math.min(1, Math.max(0, (v - a) / (c - a)));
-    return t * t * (3 - 2 * t);
-  };
   const cz = -80;
-  const hf = (x, z) => 0.05 + 46 * (1 - ss(18, 86, Math.hypot(x, (z - cz) * 1.1)));
-  const cf = (x, z, y) => (y > 43 ? C.meadow : y > 6 ? C.forest : C.meadow);
-  terrain(b, gridLines(-100, 100, near ? 24 : 12), gridLines(0, -170, near ? 22 : 11, [cz]), hf, cf, mottle);
-  // Waldkuppen auf den Hängen
-  if (near) for (let i = 0; i < 34; i++) {
-    const a = i * 2.39996;
-    const r = 30 + ((i * 17) % 50);
-    const x = Math.cos(a) * r;
-    const z = cz + (Math.sin(a) * r) / 1.1;
-    const y = hf(x, z);
-    if (y < 7 || y > 42 || (Math.abs(x + 12) < 30 && z > cz && Math.abs(x - (z - cz) * 0.5) < 9)) continue;
-    F.ball(x, y + 2.2, z, 3.2 + (i % 3) * 0.6, i % 2 ? C.forest2 : mix(C.forest, 0x2f5f43, 0.2), { ws: 6, hs: 4, sy: 0.85 });
-  }
+  yield* burghuegel(b, { top: 46, cz });
+  yield;
   const y0 = 45.5;
   // Ringmauer mit Zinnen, Rundtürme an den Ecken
   const wx = 20;
@@ -634,14 +603,5 @@ landmark('burgBerg', { places: ['Cochem', 'Nürburg', 'Eltz', 'Burghausen'], slo
     F.lathe(12 + sx * 4.5, y0 + 31, cz + 2 + sz * 4.5, [[1.4, 0], [0.1, 3.4]], C.roof, { seg: 8 });
   }
   F.ball(12, y0 + 42.4, cz + 2, 0.4, CITY.gold, { ws: 6, hs: 3 });
-  // Weg in Kehren den Berg hinauf
-  if (near) {
-    const pts = [[-40, -6], [10, -20], [-24, -34], [16, -48], [-6, -60]];
-    for (let i = 0; i + 1 < pts.length; i++) {
-      const [ax, az] = pts[i];
-      const [bx, bz] = pts[i + 1];
-      F.rod([ax, hf(ax, az) + 0.2, az], [bx, hf(bx, bz) + 0.2, bz], 0.9, 0xd9ccb0, { seg: 3 });
-    }
-  }
   return { w: 200, d: 170, h: 88 };
 });

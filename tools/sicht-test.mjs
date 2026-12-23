@@ -126,7 +126,7 @@ console.log('Handy quer: Info-Feld, Knöpfe und Kerbe');
 console.log('BrunnenTV: Wo die Wertung steht');
 for (const [platz, formate] of Object.entries({
   chat: [[1280, 720], [1366, 657], [1920, 1080], [2560, 1080], [1024, 768], [1024, 1366]],
-  ecke: [[568, 320], [667, 375], [844, 390], [932, 430], [683, 625], [700, 600], [900, 600], [1024, 600], [1280, 480]],
+  ecke: [[568, 320], [667, 375], [844, 390], [932, 430], [683, 625], [700, 600], [701, 661], [761, 700], [900, 600], [1024, 600], [1068, 571], [1280, 480]],
   streifen: [[360, 740], [390, 844], [481, 854], [768, 1024], [800, 800], [900, 1200]],
 })) {
   const falsch = formate.filter(([W, H]) => wertungPlatz(W, H) !== platz).map(([W, H]) => `${W} × ${H}: ${wertungPlatz(W, H)}`);
