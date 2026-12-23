@@ -21,6 +21,9 @@ import { WETTE, WETTEN } from '../src/game/wetten.js';
 import { BAU, BAU_LEN, bauGasse, bauShift, bauLaneClosed, bakenBetween, GELB, gelbRand, gelbLeit, gelbPhase, gelbDecke, bauStil, bauStilName, bauGeraet, bauSchildArt } from '../src/world/baustelle-plan.js';
 import { tempoArt, tempoZahl } from '../src/world/tempo-land.js';
 import { ROAD } from '../src/textures.js';
+import { Trip, J } from '../src/game/trip.js';
+import { nodes } from '../src/map/graph.js';
+import { mulberry32 } from '../src/util.js';
 
 let fails = 0;
 let checks = 0;
@@ -355,6 +358,34 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
   // (Gegenprobe: Er fährt oft genug mit Tempo ab, und es bleibt genug Autobahn, auf der die Wetten passen)
   ok(zuSpaet >= 4 && passend >= 200, `Wetten und Ausfahrten: ${zuSpaet} Ausfahrten mit Tempo, ${passend} Momente, in denen eine passt – prüft der Abschnitt noch?`);
   console.log(`   Wetten und Weg: ${passend} Momente passen, ${zuSpaet} Ausfahrten mit Tempo, keine mitten in einer Wette`);
+  // … und ohne Ziel bis zum Ende der Autobahn, auch wenn davor noch Ausfahrten liegen. (R67-C1, gefunden von Codex: Die
+  // Wette sah nur bis zur ersten Ausfahrt. Kreuz Hilden, Keim 42: Erkelenz in 240 m, das Ende der Autobahn in 1.640 m, bei
+  // Tempo 120 nach 49 s, und beide Wetten passten.) Von jedem Startort geradeaus: Vor dem Ende passt keine, für die es
+  // nicht reicht, und jede, für die es auch mit der längsten Frist reicht (200 km/h in 40 Sekunden).
+  const reichlich = { ...braucht, tempo: (g) => (g.player.kmh * WETTE.offer + WETTEN.tempo.mark(g) * 40) / 3.6 };
+  let enden = 0;
+  let momente = 0;
+  const daneben = [];
+  for (let start = 0; start < nodes.length; start++) {
+    const tr = new Trip({ start, rng: mulberry32(42) });
+    const g = { player: { kmh: 120, vmax: 60, limits: { vmax: Infinity } }, world: { trip: () => tr }, bau: { active: false } };
+    const los = [];
+    let ende = 0;
+    for (let s = 0; s < 40000 && !ende; s += 10) {
+      if (tr.section.kind === 'ab') for (const k of Object.keys(braucht)) los.push({ k, s: tr.s, passt: WETTEN[k].ok(g) });
+      else if (los.length) ende = tr.section.s0;
+      tr.update(s, J.laneEdge - 1.875); // auf der rechten Spur, nicht auf dem Ausfädelstreifen
+    }
+    if (!ende) continue; // (ein Ring, oder die Autobahn ist länger)
+    enden++;
+    momente += los.length;
+    for (const x of los) {
+      const rest = ende - x.s;
+      if (x.passt ? rest < braucht[x.k](g) : rest > reichlich[x.k](g)) daneben.push(`${x.k} ab ${nodes[start].id}, noch ${rest.toFixed(0)} m Autobahn: passt ${x.passt ? 'doch' : 'nicht'}`);
+    }
+  }
+  ok(!daneben.length, `Wetten ohne Ziel: ${daneben.length} von ${momente} Momenten falsch: ${daneben.slice(0, 4).join(' · ')}`);
+  ok(enden >= 80, `Wetten ohne Ziel: nur ${enden} Autobahnen bis zum Ende gefahren – prüft der Abschnitt noch?`);
 }
 
 // --- 5. Baustelle ----------------------------------------------------------------------------------------------------------

@@ -1435,6 +1435,19 @@ export class Trip {
     }
     return null;
   }
+  /**
+   * So viele Meter Straße kommen noch bis zum Ende der eigenen Autobahn, wenn der Wagen nirgends abfährt (nextExit nennt
+   * nur die erste Gabelung). Hinter dem Angelegten zählt die Karte weiter, höchstens bis Meter: Ein Ring endet nie.
+   * Abseits der Autobahn 0.
+   */
+  geradeaus(bis) {
+    if (!this.section || this.section.kind !== 'ab') return 0;
+    // (hinter einer Gabelung ohne Abfahrt reicht der eigene Weg bis zum Horizont, an der erzwungenen endet er: extend)
+    const { fork } = this.cur.sections.filter((c) => c.kind === 'ab').at(-1);
+    let m = fork.s - this.s;
+    for (let de = fork.stay; de >= 0 && m < bis; de = straight(de)) m += edgeLen(deEdge(de));
+    return Math.min(m, bis);
+  }
   /** Restkilometer und Restzeit bis zum Ziel ab der Spielerposition (reach bis zum Zielpunkt). */
   stateAhead() {
     return this.reach();
