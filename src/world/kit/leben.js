@@ -1,19 +1,21 @@
 // Stadt-Baukasten, Teil Leben: alle Menschen eines Orts bewegen sich (23.12.2026, Michael: „Ja, die Welt im Spiel soll auch
-// in den Städten lebendig werden“). Bis dahin gingen nur die Passanten auf dem Gehweg (walkers.js), alle anderen standen
-// starr in den Ortsstücken. Jetzt kommen alle Menschen des Plans hierher: Sie gehen, stehen und sehen sich um, reden
-// miteinander, winken, trinken, spielen Gitarre, sitzen auf Bänken, und wenn Mini Adams Wagen kommt, drehen sie den Kopf.
+// in den Städten lebendig werden“). Bis dahin gingen nur die Passanten auf dem Gehweg, alle anderen standen starr in den
+// Ortsstücken. Jetzt kommen alle hierher, die Menschen des Plans (layout.js) und die vielen, die stadtleben.js dazu plant: Sie
+// gehen, stehen und sehen sich um, reden miteinander, winken, trinken, spielen Gitarre, sitzen auf Bänken, Kinder rennen, und
+// wenn Mini Adams Wagen kommt, drehen sie den Kopf.
 //
-// Körper und Kleidung kommen aus figur.js und garderobe.js, die Bewegungen aus haltung.js. Alle liegen in drei Netzen aus
-// dem matten Material des Baukastens: ganz nah (runde Form, die paar Leute neben dem Wagen), nah (jedes Bild neu) und fern
-// (sparsame Form, 20-mal je Sekunde), dazu die weichen Bodenflecken. Das sind vier Zeichenaufrufe für den ganzen Ort, egal
-// wie viele unterwegs sind. Gerechnet wird nur, wer in der Nähe des Wagens ist: Die Darsteller liegen längs der Straße
-// geordnet, gezeichnet und hochgeladen wird ein Stück am Stück. Alles hängt allein von der Zeit und vom Ort des Wagens ab
-// (kein Gedächtnis): Wer zur selben Zeit hinsieht, sieht dasselbe.
+// Körper und Kleidung kommen aus figur.js und garderobe.js, die Bewegungen aus haltung.js. Gezeichnet werden sie in vier
+// Netzen aus dem matten Material des Baukastens: rund (die paar Leute gleich neben der Kamera), voll und zweimal sparsam (für
+// die Ferne; nur die näheren werfen Schatten), dazu die weichen Bodenflecken. Das sind fünf Zeichenaufrufe, egal wie viele
+// unterwegs sind. Die Netze haben feste Größen und bestehen aus Kacheln: Wer näher kommt, bekommt im genaueren Netz ein paar
+// freie und gibt seine alten zurück. Neu gerechnet wird in jedem Bild nur, wer nah ist; die fernen sind reihum dran (LEBEN).
+// Die Bewegung hängt allein von der Zeit und vom Ort des Wagens ab (kein Gedächtnis): Wer zur selben Zeit hinsieht, sieht
+// dieselbe Haltung.
 import * as THREE from 'three';
 import { FLECK, fleckNormalen } from './citycore.js';
 import { amStueck, ohneWurf } from '../../util.js';
 import { formWert, FIGUR } from '../../curve.js';
-import { figurNetz, koerper, gelenkig, GELENKE } from './figur.js';
+import { figurNetz, figurRaten, koerper, gelenkig, GELENKE } from './figur.js';
 import * as HA from './haltung.js';
 import { kleide, fachFarben } from './garderobe.js';
 import { STREET, DOG_AT, hashKey } from './layout.js';
@@ -21,20 +23,27 @@ import { STREET, DOG_AT, hashKey } from './layout.js';
 const { H, wuerfel, wechsel } = HA;
 
 export const LEBEN = {
-  // so weit hinter und vor dem Wagen (m längs der Straße) zeigt ihn welche Form: rund, voll, sparsam (weiter weg: keine; der
-  // Ort bewegt sich erst ab 400 m, xxl/towns.js ALIVE)
-  ganzNah: [8, 14],
-  nah: [45, 80],
-  fern: [140, 380],
-  // mehr Menschen zeigen die ersten beiden nicht auf einmal: Dann rückt ihre Grenze heran
-  hoechstens: [10, 64],
-  flecken: 200, // so weit voraus liegen Bodenflecken
-  takt: 20, // so oft je Sekunde bewegen sich die fernen
-  halb: 40, // ab hier (m) rechnet auch das nahe Netz nur jedes zweite Sechzigstel
+  // bis zu diesem Abstand vom Auge (m) zeigt jemanden welche Form: rund, voll, sparsam mit Schatten (sky.js SHADOW), sparsam.
+  // Hinter dem Auge sieht ihn nur der Spiegel, dort zählt er als weiter weg, und nur bis hinten
+  bis: [11, 34, 120, 300],
+  hinten: 110,
+  // mehr Menschen zeigen die ersten beiden nicht auf einmal, die nächsten zuerst
+  hoechstens: [6, 30],
+  // so oft je Sekunde bewegen sie sich (0: in jedem Bild); wer neben dem Bild steht, so oft wie die ganz fernen
+  takt: [0, 30, 15, 6],
+  jedes: 18, // bis hier (m) bewegt sich auch die volle Form in jedem Bild
+  neben: 0.42, // Kosinus zur Blickrichtung: darunter ist jemand neben dem Bild (65°, das Bild ist auch breit nicht weiter)
+  flecken: 120, // so weit voraus liegen Bodenflecken
   anlauf: 0.7, // so lange (s) kommt jemand in Gang und bleibt stehen
   wende: 1.1, // so lange dreht er sich um
-  schatten: [45, 140], // so weit wirft jemand einen Schatten (sky.js SHADOW)
 };
+/** Die vier Netze: Form (figurNetz lod), Ecken und Einträge der Dreiecksliste je Kachel (ganze Dreiecke: durch 3 teilbar), Kacheln. */
+export const NETZE = [
+  { name: 'Menschen ganz nah', lod: 2, ecken: 128, liste: 624, kacheln: 128 },
+  { name: 'Menschen nah', lod: 0, ecken: 64, liste: 246, kacheln: 400 },
+  { name: 'Menschen fern', lod: 1, ecken: 32, liste: 126, kacheln: 1000 },
+  { name: 'Menschen weit weg', lod: 1, ecken: 32, liste: 126, kacheln: 1600, ohneSchatten: true },
+];
 
 const weich = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 const klemme = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -50,25 +59,25 @@ export const TUT = {
 /** Kommt dieser Baustein (info aus dem Baukasten) ins Leben? */
 export const lebt = (info) => info.kind === 'person' || info.kind === 'advent';
 
+// So viele verschiedene Leute einer Art gibt es in einem Ort; danach kommt wieder der erste. Wer sich gleicht, ist weit
+// voneinander entfernt, und jede Figur entsteht nur einmal
+const VERSCHIEDEN = { mann: 16, frau: 16, frau2: 12, opa: 7, oma: 8, kind: 12, fan: 10, fan2: 10, gassi: 5, polizei: 2, markt: 3, musik: 2, radler: 4, adventmann: 14, adventfrau: 14, adventkind: 8, adventwirt: 5 };
+
 /**
- * Darsteller aus den Bausteinen eines Plans: items (die Menschen und Hunde des Plans), walkers (plan.walkers), fans
- * (people.js FANS, mit halter: die Gruppe, mit der sie verschwinden). infoOf: Angaben der Bausteine, grad: Temperatur im
- * Ort. hunde: Hunde, zu denen niemand gehört; tafeln: Baustein → wo das Schild hängt, das er hochhält ({ x, y, z, ry }).
+ * Darsteller aus den Bausteinen eines Plans: items (die Menschen und Hunde des Plans), mehr (wer dazukommt: stadtleben.js
+ * lebenPlanen, oder nur plan.walkers als { art, weg }), fans (people.js FANS, mit halter: die Gruppe, mit der sie verschwinden).
+ * infoOf: Angaben der Bausteine, grad: Temperatur im Ort. hunde: Hunde, zu denen niemand gehört; tafeln: Baustein → wo das
+ * Schild hängt, das er hochhält ({ x, y, z, ry }).
  */
-export function darsteller(items, walkers, infoOf, { ort = '', fans = [], grad = 17 } = {}) {
+export function darsteller(items, mehr, infoOf, { ort = '', fans = [], grad = 17 } = {}) {
   const leute = [];
   const tafeln = new Map();
-  const keim = (art, x, u) => hashKey(`${ort}|${art}|${Math.round(x * 10)}|${Math.round(u * 10)}`);
   const hunde = items.filter((it) => it.name === 'dog');
-  const dazu = (w, it) => {
-    leute.push(w);
-    // Die Tafel steht fest, der Mensch darunter hält sie (haltung.js schildhalten): Wie hoch, hängt an seinen Armen
-    if (w.tut === 'schild') tafeln.set(it, tafelLage(besetze(w, grad)));
-  };
+  const schilder = new Map();
   for (const it of items) {
     if (it.name === 'dog') continue;
     const info = infoOf(it.name);
-    const w = { art: info.person, x: it.x, y: it.y, u: -it.z, yaw: it.ry ?? 0, tut: TUT[info.pose], seed: keim(info.person, it.x, -it.z) };
+    const w = { art: info.person, x: it.x, y: it.y, u: -it.z, yaw: it.ry ?? 0, tut: TUT[info.pose] };
     if (info.with === 'dog') {
       // der Hund sitzt als eigener Baustein daneben (layout.js, DOG_AT): Beide sind jetzt einer
       const c = Math.cos(w.yaw);
@@ -77,10 +86,26 @@ export function darsteller(items, walkers, infoOf, { ort = '', fans = [], grad =
       const i = hunde.findIndex((q) => Math.hypot(q.x - hx, q.z - hz) < 0.6);
       if (i >= 0) hunde.splice(i, 1);
     }
-    dazu(w, it);
+    leute.push(w);
+    schilder.set(w, it);
   }
-  for (const p of walkers) leute.push({ art: p.kind, x: p.x, y: p.y, u: p.u0, yaw: 0, tut: 'geht', weg: p, seed: keim(p.kind, p.x, p.u0 + p.a) });
-  for (const f of fans) dazu({ ...f, tut: TUT[f.pose], seed: keim(f.art, f.x, f.u) }, f);
+  for (const f of fans) {
+    const w = { ...f, tut: TUT[f.pose] };
+    leute.push(w);
+    schilder.set(w, f);
+  }
+  for (const p of mehr) leute.push({ ...p });
+  // Kleidung reihum längs der Straße: So gleichen sich nie zwei, die nah beieinander sind
+  const amWeg = (w) => (w.bahn ? w.bahn.P[Math.floor((w.s0 / w.bahn.L) * w.bahn.n) * 2 + 1] : w.weg ? w.weg.u0 : w.u);
+  const zahl = new Map();
+  for (const w of leute.map((q, i) => [amWeg(q), i, q]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((q) => q[2])) {
+    const n = zahl.get(w.art) ?? 0;
+    zahl.set(w.art, n + 1);
+    w.kleid = hashKey(`${ort}|${w.art}|${n % (VERSCHIEDEN[w.art] ?? 8)}`);
+    w.seed = hashKey(`${ort}|${w.art}|${n}|${w.tut}`);
+  }
+  // Die Tafel steht fest, der Mensch darunter hält sie (haltung.js schildhalten): Wie hoch, hängt an seinen Armen
+  for (const [w, it] of schilder) if (w.tut === 'schild') tafeln.set(it, tafelLage(besetze(w, grad)));
   return { leute, hunde, tafeln };
 }
 /** Ort der Tafel, die der Darsteller w hochhält: Unterkante zwei Zentimeter unter den Händen, drei davor. */
@@ -90,9 +115,27 @@ export function tafelLage(w) {
   return { x: w.x + Math.sin(w.yaw) * v, y: w.y + y * w.gross - 0.02, z: -w.u + Math.cos(w.yaw) * v, ry: w.yaw };
 }
 
-/** Wer nah beieinander steht, redet miteinander: paart Stehende (höchstens 1,9 m auseinander) und dreht sie zueinander. */
-function paare(ws) {
-  const frei = ws.filter((w) => (w.tut === 'steht' || w.tut === 'trinkt') && !/^(polizei|markt|adventwirt|gassi|musik)$/.test(w.art));
+/**
+ * Gespräche: Wer eine Gruppe hat (mit.gruppe, stadtleben.js), redet mit ihr; dazu Stehende des Plans, die höchstens 1,9 m
+ * auseinander stehen, und Nachbarn auf einer Bank. Danach hat jeder mit = { seed, k (der wievielte), zu: [Winkel zu jedem] }.
+ */
+function gespraeche(ws) {
+  const gruppen = new Map();
+  for (const w of ws) if (w.mit) gruppen.set(w.mit.gruppe, [...(gruppen.get(w.mit.gruppe) ?? []), w]);
+  const rede = (g, seed) => {
+    for (const p of g) {
+      const zu = g.map((q) => (q === p ? 0 : w0(p) ? p.mit.blick : kurz(Math.atan2(q.x - p.x, -(q.u - p.u)) - p.yaw)));
+      p.mit = { seed, k: g.indexOf(p), zu };
+      // (wer selbst redet, schaut den Nächsten an)
+      zu[p.mit.k] = zu[(p.mit.k + 1) % g.length];
+    }
+  };
+  const w0 = (p) => !!p.bahn;
+  for (const [key, g] of gruppen) {
+    if (g.length > 1) rede(g, hashKey(key));
+    else delete g[0].mit;
+  }
+  const frei = ws.filter((w) => !w.mit && !w.schaut && !w.hoert && !w.bahn && !w.weg && (w.tut === 'steht' || w.tut === 'trinkt') && !/^(polizei|markt|adventwirt|gassi|musik|radler)$/.test(w.art));
   frei.sort((a, b) => a.u - b.u);
   for (let i = 0; i < frei.length; i++) {
     const a = frei[i];
@@ -107,19 +150,31 @@ function paare(ws) {
       }
     }
     if (!best) continue;
-    for (const [p, q, laut] of [[a, best, 0], [best, a, 1]]) {
-      const ziel = Math.atan2(q.x - p.x, -(q.u - p.u));
+    for (const [p, q] of [[a, best], [best, a]]) {
       // (wer am Tisch oder an der Bude steht, dreht sich nur halb hin: Den Rest macht der Kopf)
-      const w = kurz(ziel - p.yaw);
+      const w = kurz(Math.atan2(q.x - p.x, -(q.u - p.u)) - p.yaw);
       p.yaw += p.tut === 'trinkt' ? klemme(w, -0.7, 0.7) : w * 0.85;
-      p.mit = { seed: a.seed, laut, blick: kurz(ziel - p.yaw) };
     }
+    rede([a, best], a.seed);
   }
-  // Nachbarn auf einer Bank
-  const sitzt = ws.filter((w) => w.tut === 'sitzt');
-  for (const a of sitzt) for (const b of sitzt) {
-    if (a === b || a.mit || b.mit || Math.hypot(a.x - b.x, a.u - b.u) > 1.2) continue;
-    for (const [p, q, laut] of [[a, b, 0], [b, a, 1]]) p.mit = { seed: a.seed, laut, blick: klemme(kurz(Math.atan2(q.x - p.x, -(q.u - p.u)) - p.yaw), -1, 1) };
+  const sitzt = ws.filter((w) => w.tut === 'sitzt' && !w.mit);
+  for (const a of sitzt) for (const b of sitzt) if (a !== b && !a.mit && !b.mit && Math.hypot(a.x - b.x, a.u - b.u) < 1.2) rede([a, b], a.seed);
+}
+/** Kinder an der Hand (hand: dieselbe Gruppe): wo sich beide Hände treffen, in den Armlängen eines jeden. */
+function haendchen(ws) {
+  const paare = new Map();
+  for (const w of ws) if (w.hand) paare.set(w.hand, [...(paare.get(w.hand) ?? []), w]);
+  for (const g of paare.values()) {
+    if (g.length !== 2) continue;
+    const [a, b] = g[0].gross > g[1].gross ? g : [g[1], g[0]];
+    const breit = Math.abs(a.quer - b.quer);
+    // (gemessen von der Mitte des Großen: etwas neben seiner Hüfte, so hoch, wie das Kind bequem reicht)
+    const bei = 0.62 * breit;
+    const hoch = Math.min(b.K.yS * b.gross - 0.1, a.K.yS * a.gross - 0.5);
+    for (const [w, d] of [[a, bei], [b, breit - bei]]) {
+      const { K, gross: m } = w;
+      w.halt = { sx: w === a ? Math.sign(b.quer - a.quer) : Math.sign(a.quer - b.quer), x: (d / m - K.schulterX) / K.arm, y: (hoch / m - K.yS) / K.arm };
+    }
   }
 }
 
@@ -163,6 +218,41 @@ function plane(w, K) {
   w.zeit = w.L / w.v + LEBEN.anlauf;
   w.T = 2 * (w.zeit + w.pause + LEBEN.wende);
 }
+/**
+ * Unterwegs auf einer geschlossenen Bahn (stadtleben.js bahn), ohne stehen zu bleiben: x, u, yaw und p. Wer zu zweit geht, geht
+ * nebeneinander (quer), wo es eng wird, hintereinander. Zur Bahn passt eine ganze Zahl von Schritten, so schließt sie sich.
+ */
+export function aufBahn(w, t, out) {
+  const { P, W, E, L, n, v } = w.bahn;
+  let s = w.s0 + w.laengs + v * t;
+  // (Fangen: mal holt einer auf, mal läuft er davon)
+  if (w.fang !== undefined) s += 0.62 * Math.sin(0.83 * t + w.fang * 2.4) + 0.3 * Math.sin(1.37 * t + w.fang * 1.1);
+  let q = ((((s / L) % 1) + 1) % 1) * n;
+  let i = Math.min(n - 1, Math.floor(q));
+  const e = E[i] + (E[i + 1] - E[i]) * (q - i);
+  if (e < 1 && w.quer) {
+    s += Math.sign(w.quer) * 0.4 * (1 - e);
+    q = ((((s / L) % 1) + 1) % 1) * n;
+    i = Math.min(n - 1, Math.floor(q));
+  }
+  const f = q - i;
+  const yaw = W[i] + (W[i + 1] - W[i]) * f;
+  const quer = w.quer * e;
+  out.x = P[i * 2] + (P[i * 2 + 2] - P[i * 2]) * f + Math.cos(yaw) * quer;
+  out.u = P[i * 2 + 1] + (P[i * 2 + 3] - P[i * 2 + 1]) * f + Math.sin(yaw) * quer;
+  out.yaw = yaw;
+  out.p = (((s / w.stride) % 1) + 1) % 1;
+  out.eng = 1 - e;
+  return out;
+}
+function planeBahn(w, K) {
+  const { L, v } = w.bahn;
+  const voll = HA.DOPPELSCHRITT * HA.beinMass(K) * w.gross * (w.eile ? 1.5 : 1);
+  // wer kurze Beine hat, macht mehr Schritte und etwas größere
+  const weite = klemme(Math.sqrt(v / ((w.eile ? 1.7 : 1.02) * voll)), 0.62, 1.12);
+  w.stride = L / Math.max(1, Math.round(L / (voll * weite)));
+  w.weite = (w.stride / voll) * (w.eile ? 1.5 : 1);
+}
 
 /** Kleine Gewohnheiten im Stehen: alle paar Sekunden etwas anderes. */
 function laune(h, w, t) {
@@ -194,9 +284,22 @@ function laune(h, w, t) {
   }
 }
 
+/** Wer in der Runde gerade redet: setzt REDE.laut (0 … 1: so sehr redet dieser) und REDE.blick (wohin er schaut). */
+const REDE = { laut: 0, blick: 0 };
+function reihum({ seed, k, zu }, t) {
+  const n = zu.length;
+  const x = t / 5.5 + wuerfel(5, seed);
+  const i = Math.floor(x);
+  const f = weich(((x - i) * 5.5) / 0.7);
+  const a = Math.floor(wuerfel(i - 1, seed + 71) * n);
+  const b = Math.floor(wuerfel(i, seed + 71) * n);
+  REDE.laut = (a === k ? 1 - f : 0) + (b === k ? f : 0);
+  REDE.blick = zu[a] * (1 - f) + zu[b] * f;
+}
+
 /**
- * Haltung des Darstellers w zur Zeit t in h; out: Ort und Blick { x, u, yaw, p, geht, dreht, hund }. carU: Ort des
- * Wagens (m ab Ortsbeginn, null: keiner da), regen 0 … 1.
+ * Haltung des Darstellers w zur Zeit t in h; out: Ort und Blick { x, u, yaw, p, geht, dreht, eng }. carU: Ort des Wagens (m ab
+ * Ortsbeginn, null: keiner da), regen 0 … 1.
  */
 export function stellung(w, t, carU, regen, h, out) {
   const { seed, look } = w;
@@ -206,13 +309,17 @@ export function stellung(w, t, carU, regen, h, out) {
   out.p = 0;
   out.geht = 0;
   out.dreht = 0;
-  // wie nah der Wagen ist und wo er steht (Winkel zum Blick der Figur)
-  if (w.weg) gang(w, t, out);
+  out.eng = 0;
+  if (w.bahn) {
+    aufBahn(w, t, out);
+    out.geht = 1;
+  } else if (w.weg) gang(w, t, out);
   else if (w.tut === 'geht') {
     // (als fester Baustein, people.js: mitten im Schritt)
     out.p = 0.03;
     out.geht = 1;
   }
+  // wie nah der Wagen ist und wo er steht (Winkel zum Blick der Figur)
   let wagen = 0;
   let rel = 0;
   if (carU !== null) {
@@ -227,33 +334,49 @@ export function stellung(w, t, carU, regen, h, out) {
   // Grundhaltung
   if (w.tut === 'sitzt') HA.sitzen(h, w.K, 0.475 / w.gross, t, seed);
   else if (w.tut === 'schild') HA.schildhalten(h, w.K, t, seed);
-  else HA.stehen(h, t, seed, STILL[w.tut] ?? OFFEN);
-  if (out.geht > 0 || out.dreht > 0) {
-    GEHT.a = out.geht > 0 ? w.weite : 0.36;
-    GEHT.arme = w.frei;
-    HA.gehen(G, out.p, GEHT);
-    HA.umsehen(G, t, seed, 0.45);
-    HA.mische(h, G, out.geht > 0 ? out.geht : out.dreht);
+  else if (w.eile) HA.rennen(h, out.p, w.weite);
+  else if (out.geht === 1) {
+    GEHT.a = w.weite;
+    HA.gehen(h, out.p, GEHT);
+    HA.umsehen(h, t, seed, 0.45);
+  } else {
+    HA.stehen(h, t, seed, STILL[w.tut] ?? (w.schaut || w.hoert ? ACHTET : OFFEN));
+    if (out.geht > 0 || out.dreht > 0) {
+      GEHT.a = out.geht > 0 ? w.weite : 0.36;
+      HA.gehen(G, out.p, GEHT);
+      HA.umsehen(G, t, seed, 0.45);
+      HA.mische(h, G, out.geht > 0 ? out.geht : out.dreht);
+    }
   }
   const ruht = 1 - Math.max(out.geht, out.dreht);
-  const mit = w.mit;
-  if (w.tut === 'steht' || w.tut === 'geht') {
-    if (mit) {
-      const x = weich((wechsel(t, 5.5, 0.6, mit.seed + 71) - 0.5) * 4 + 0.5);
-      HA.reden(h, t, mit.laut ? x : 1 - x, seed);
-      h[H.ky] += (mit.blick - h[H.ky]) * 0.75;
-    } else if (w.laune && ruht > 0) {
-      if (ruht < 1) M.set(h);
-      laune(h, w, t);
-      if (ruht < 1) for (let i = 0; i < h.length; i++) h[i] = M[i] + (h[i] - M[i]) * ruht;
+  if (w.mit) {
+    reihum(w.mit, t);
+    if (w.tut === 'sitzt') {
+      h[H.ky] += (klemme(REDE.blick, -1.1, 1.1) - h[H.ky]) * 0.8;
+      h[H.ry] += klemme(REDE.blick, -1, 1) * 0.2;
+      if (REDE.laut > 0) HA.hand(h, 1, 0.12, -0.42 + 0.08 * Math.sin(t * 3.1), 0.55, 0.7, -0.6, -0.4, REDE.laut * 0.8);
+    } else if (w.tut === 'steht') {
+      HA.reden(h, t, REDE.laut, seed);
+      h[H.ky] += (klemme(REDE.blick, -1.1, 1.1) - h[H.ky]) * 0.8;
+      h[H.ry] += klemme(REDE.blick, -0.8, 0.8) * 0.15;
+    } else if (w.tut === 'trinkt') h[H.ky] += (klemme(REDE.blick, -1.1, 1.1) - h[H.ky]) * 0.8;
+    else {
+      // im Gehen: ab und zu ein Blick zum anderen, wer redet, zeigt etwas mit der Hand
+      const g = weich((wechsel(t, 4.3, 0.6, w.mit.seed + w.mit.k) - 0.4) * 5);
+      h[H.ky] += (REDE.blick * 0.8 - h[H.ky]) * 0.8 * g;
+      if (REDE.laut > 0 && !w.halt) HA.reden(h, t, REDE.laut * 0.55 * g, seed);
     }
-  } else if (w.tut === 'sitzt' && mit) {
-    const x = weich((wechsel(t, 5.5, 0.6, mit.seed + 71) - 0.5) * 4 + 0.5);
-    h[H.ky] += (mit.blick - h[H.ky]) * 0.8;
-    h[H.ry] += mit.blick * 0.2;
-    if ((mit.laut ? x : 1 - x) > 0) HA.hand(h, 1, 0.12, -0.42 + 0.08 * Math.sin(t * 3.1), 0.55, 0.7, -0.6, -0.4, (mit.laut ? x : 1 - x) * 0.8);
+  } else if (w.hoert) {
+    // Zuhörer klatschen ab und zu
+    HA.klatschen(h, t, weich((wechsel(t, 7, 0.6, seed + 87) - 0.6) * 6), seed);
+    h[H.kx] += 0.05 * Math.sin(t * 3.6 + seed);
+  } else if (w.laune && ruht > 0 && (w.tut === 'steht' || w.tut === 'geht')) {
+    if (ruht < 1) M.set(h);
+    laune(h, w, t);
+    if (ruht < 1) for (let i = 0; i < h.length; i++) h[i] = M[i] + (h[i] - M[i]) * ruht;
   }
   // Was jemand in den Händen hat
+  if (w.halt) HA.hand(h, w.halt.sx, w.halt.x, w.halt.y, 0.02 + 0.09 * Math.sin((Math.PI * 2 * (w.bahn ? w.s0 + w.bahn.v * t : 0)) / 1.25), 0.5, -0.2, -1, 1 - out.eng * 0.9);
   if (w.tut === 'spielt') HA.spielen(h, t, seed);
   if (look.tasche === 'becher') HA.trinken(h, t, seed);
   if (look.stock) HA.hand(h, 1, 0.12, -0.72, 0.26 + (out.geht > 0 ? 0.1 * out.geht * Math.cos(Math.PI * 2 * out.p) : 0), 0.5, -0.2, -1);
@@ -273,9 +396,9 @@ export function stellung(w, t, carU, regen, h, out) {
   if (w.tut === 'filmt') HA.filmen(h, t, 1, seed);
 
   // Der Wagen kommt: hinschauen, winken, jubeln
-  if (wagen > 0) {
+  if (wagen > 0 && !w.eile) {
     // (wer ihn im Rücken hat, sieht ihm nicht nach)
-    const g = wagen * w.neugier * weich((2.5 - Math.abs(rel)) / 0.6) * (1 - 0.5 * out.geht);
+    const g = wagen * w.neugier * weich((2.5 - Math.abs(rel)) / 0.6) * (1 - 0.5 * out.geht) * (w.hoert ? 0.3 : 1);
     h[H.ky] += (klemme(rel, -1.15, 1.15) - h[H.ky]) * g;
     h[H.kx] += (0.04 - h[H.kx]) * g * 0.6;
     if (w.tut !== 'sitzt' && w.tut !== 'schild') h[H.ry] += klemme(rel, -0.7, 0.7) * 0.3 * g;
@@ -292,44 +415,54 @@ export function stellung(w, t, carU, regen, h, out) {
 }
 const G = HA.neueHaltung();
 const M = HA.neueHaltung();
-const GEHT = { a: 1, arme: 1 };
+const GEHT = { a: 1 };
 const OFFEN = { neugier: 1 };
+const ACHTET = { neugier: 0.35 };
 const STILL = { spielt: { neugier: 0.3 }, filmt: { neugier: 0.15 } };
 
 /**
  * Gibt dem Darsteller w alles, was fest ist: Aussehen (garderobe.js, passend zu grad °C), Maße, Farben, Gewohnheiten. o: was
- * er dabeihat ({ telefon, becher, schirm, ballon }, ohne: ausgewürfelt).
+ * er dabeihat ({ telefon, becher, schirm, ballon }, ohne: ausgewürfelt). schrank: Map, in der ein Ort seine Figuren sammelt:
+ * Wer gleich aussieht, teilt sich Maße, Farben und Netze.
  */
-export function besetze(w, grad = 17, o = null) {
+export function besetze(w, grad = 17, o = null, schrank = null) {
+  const kleid = w.kleid ?? w.seed;
+  const k = (i) => wuerfel(i, kleid);
   const r = (i) => wuerfel(i, w.seed);
   const erwachsen = !/^(kind|adventkind)$/.test(w.art);
   if (!o) {
-    o = { schirm: erwachsen && w.tut !== 'sitzt' && w.tut !== 'schild' && r(1) < 0.45, becher: w.tut === 'trinkt', telefon: w.tut === 'filmt' };
-    if (/^(steht|geht|sitzt)$/.test(w.tut) && /^(mann|frau|frau2|fan|fan2|gassi)$/.test(w.art) && !w.mit) o.telefon = r(2) < 0.24;
-    if (w.art === 'kind' && w.tut !== 'sitzt') o.ballon = r(3) < 0.22;
-    if (/^advent(mann|frau)$/.test(w.art) && w.tut === 'steht') o.becher = r(4) < 0.4;
+    o = { schirm: erwachsen && w.tut !== 'sitzt' && w.tut !== 'schild' && !w.hand && k(1) < 0.6, becher: w.tut === 'trinkt', telefon: w.tut === 'filmt' };
+    if (/^(steht|geht|sitzt)$/.test(w.tut) && /^(mann|frau|frau2|fan|fan2|gassi)$/.test(w.art) && !w.mit && !w.hand && !w.hoert) o.telefon = k(2) < 0.26;
+    if (w.art === 'kind' && w.tut !== 'sitzt' && !w.eile && !w.hand) o.ballon = k(3) < 0.22;
+    if (/^advent(mann|frau)$/.test(w.art) && w.tut === 'steht') o.becher = k(4) < 0.4;
   }
-  const look = kleide(w.art, w.seed, grad, o);
-  // (wer ein Schild hochhält, hat nichts in den Händen)
-  if (w.tut === 'schild') for (const k of ['tasche', 'stock', 'telefon', 'schirm', 'ballon', 'gitarre', 'umhaenge']) delete look[k];
-  w.look = look;
-  w.gross = look.gross;
-  w.K = koerper(look);
-  w.farben = fachFarben(look.farben);
+  // (wer ein Schild hochhält, ein Kind führt oder rennt, hat nichts in den Händen)
+  const leer = w.tut === 'schild' || w.eile ? 2 : w.hand || w.hoert ? 1 : 0;
+  const key = `${w.art}|${kleid}|${grad}|${leer}|${+!!o.schirm}${+!!o.becher}${+!!o.telefon}${+!!o.ballon}`;
+  let fig = schrank?.get(key);
+  if (!fig) {
+    const look = kleide(w.art, kleid, grad, o);
+    if (leer) for (const q of ['tasche', 'stock', 'telefon', 'ballon', 'schirm']) delete look[q];
+    if (leer > 1) for (const q of ['gitarre', 'umhaenge']) delete look[q];
+    fig = { look, K: koerper(look), farben: fachFarben(look.farben), netze: [] };
+    schrank?.set(key, fig);
+  }
+  const { look, K } = fig;
+  Object.assign(w, { fig, look, K, gross: look.gross, farben: fig.farben, quer: w.quer ?? 0, laengs: w.laengs ?? 0 });
   w.neugier = r(5) < 0.82 ? 1 : 0.25;
-  w.winkt = r(6) < (erwachsen ? 0.14 : 0.6) && !look.gitarre && w.tut !== 'schild';
+  w.winkt = r(6) < (erwachsen ? 0.12 : 0.55) && !look.gitarre && w.tut !== 'schild' && !w.hand;
   w.winkArm = look.tasche === 'becher' || look.telefon || look.schirm ? 1 : look.hund || look.stock || look.ballon || look.tasche || r(7) < 0.35 ? -1 : 1;
   w.laune = !look.gitarre && !look.tasche && !look.stock && !look.hund && !look.ballon && !look.schirm && !look.telefon && !look.schuerze;
-  w.frei = 1;
   w.weite = 1;
-  if (w.weg) plane(w, w.K);
+  if (w.bahn) planeBahn(w, K);
+  else if (w.weg) plane(w, K);
   return w;
 }
 
 // --- Netze -----------------------------------------------------------------------------------------------------------
 const B = HA.neueGelenke();
 const HALTUNG = HA.neueHaltung();
-const ORT = { x: 0, u: 0, yaw: 0, p: 0, geht: 0, dreht: 0 };
+const ORT = { x: 0, u: 0, yaw: 0, p: 0, geht: 0, dreht: 0, eng: 0 };
 const HUND = { p: 0, gang: 0, sitz: 0, t: 0, seed: 1, wedeln: 0.5 };
 /** Gelenke um den Ursprung mit m skalieren und nach (x, y, z) schieben. */
 function setze(m, x, y, z) {
@@ -372,23 +505,6 @@ function faerbe(w, g, { C, A, I }, v, i) {
   }
   return i;
 }
-/** Leeres Netz für n Ecken und m Plätze der Dreiecksliste. */
-function leeresNetz(core, name, n, m) {
-  const L = { P: new Float32Array(n * 3), N: new Int8Array(n * 4), C: new Float32Array(n * 3), A: new Float32Array(n), I: n > 65535 ? new Uint32Array(m) : new Uint16Array(m) };
-  return ohneWurf(() => {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(L.P, 3).setUsage(THREE.DynamicDrawUsage));
-    g.setAttribute('normal', new THREE.BufferAttribute(L.N, 4, true).setUsage(THREE.DynamicDrawUsage));
-    g.setAttribute('color', new THREE.BufferAttribute(L.C, 3));
-    g.setAttribute('cwForm', new THREE.BufferAttribute(L.A, 1));
-    g.setIndex(new THREE.BufferAttribute(L.I, 1));
-    const mesh = new THREE.Mesh(huellen(g), core.matte);
-    mesh.name = name;
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    return Object.assign(L, { mesh, g, at: g.attributes, lo: Infinity, hi: -1 });
-  });
-}
 /** Eigene Hüllen (update setzt sie), und die Geometrie gehört diesem Ort allein: release() (citycore.js) gibt sie mit ihm frei. */
 function huellen(g) {
   g.boundingBox = new THREE.Box3();
@@ -397,35 +513,49 @@ function huellen(g) {
   return g;
 }
 
-/** Ein Netz für alle Darsteller in der Form lod; jeder hat sein festes Stück Ecken [w.v0[lod], w.v1[lod]) und Dreiecke. */
-function* netzRaten(core, ws, lod) {
-  let n = 0;
-  let m = 0;
-  let k = 0;
-  for (const w of ws) {
-    const g = (w.netze[lod] = figurNetz(w.look, lod));
-    w.v0[lod] = n;
-    w.i0[lod] = m;
-    w.v1[lod] = n += g.n;
-    w.i1[lod] = m += g.ecken;
-    if (++k % 4 === 0) yield;
+/** Ein leeres Netz (NETZE) mit Platz für kacheln Kacheln. */
+function kachelnetz(core, { name, lod, ecken, liste, ohneSchatten }, kacheln) {
+  const n = kacheln * ecken;
+  const m = kacheln * liste;
+  const T = {
+    lod, ecken, liste, kacheln, voll: new Uint8Array(kacheln), ende: 0,
+    P: new Float32Array(n * 3), N: new Int8Array(n * 4), C: new Float32Array(n * 3), A: new Float32Array(n), I: n > 65535 ? new Uint32Array(m) : new Uint16Array(m),
+  };
+  return ohneWurf(() => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(T.P, 3).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute('normal', new THREE.BufferAttribute(T.N, 4, true).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute('color', new THREE.BufferAttribute(T.C, 3));
+    g.setAttribute('cwForm', new THREE.BufferAttribute(T.A, 1));
+    g.setIndex(new THREE.BufferAttribute(T.I, 1));
+    const mesh = new THREE.Mesh(huellen(g), core.matte);
+    mesh.name = name;
+    mesh.castShadow = !ohneSchatten;
+    mesh.receiveShadow = true;
+    return Object.assign(T, { mesh, g, at: g.attributes, lo: Infinity, hi: -1 });
+  });
+}
+/** Der erste freie Platz für die Figur g im Netz T (Nummer der Kachel) oder −1. */
+function platzFuer(T, g) {
+  const n = Math.max(Math.ceil(g.n / T.ecken), Math.ceil(g.ecken / T.liste));
+  for (let i = 0, k = 0; i < T.kacheln; i++) {
+    k = T.voll[i] ? 0 : k + 1;
+    if (k < n) continue;
+    const a = i - n + 1;
+    T.voll.fill(1, a, i + 1);
+    T.ende = Math.max(T.ende, i + 1);
+    return a;
   }
-  const T = leeresNetz(core, lod ? 'Menschen fern' : 'Menschen nah', n, m);
-  for (const w of ws) {
-    faerbe(w, w.netze[lod], T, w.v0[lod], w.i0[lod]);
-    if (++k % 16 === 0) yield;
-  }
-  return T;
+  return -1;
+}
+/** Neues in den Attributen anmelden, das nur einmal hochgeladen wird (Farben, Dreiecke). */
+function melde(at, von, zahl) {
+  at.addUpdateRange(von * at.itemSize, zahl * at.itemSize);
+  at.needsUpdate = true;
 }
 
-/** Weiche Bodenflecken (citycore.js FLECK): einer je Mensch, der steht oder geht, einer je Hund. */
-function fleckNetz(core, ws) {
-  let n = 0;
-  for (const w of ws) {
-    w.f0 = n;
-    if (w.tut !== 'sitzt') n += w.look.hund ? 2 : 1;
-    w.f1 = n;
-  }
+/** Weiche Bodenflecken (citycore.js FLECK) für n Menschen und Hunde: je Bild von vorn gefüllt. */
+function fleckNetz(core, n) {
   const P = new Float32Array(n * 12);
   const U = new Float32Array(n * 8);
   const I = new Uint16Array(n * 6);
@@ -443,7 +573,7 @@ function fleckNetz(core, ws) {
     const mesh = new THREE.Mesh(huellen(g), core.fleck);
     mesh.name = 'Bodenflecken';
     mesh.renderOrder = -1;
-    return { P, mesh, g, at: g.attributes, lo: Infinity, hi: -1 };
+    return { P, mesh, g, at: g.attributes };
   });
 }
 
@@ -452,57 +582,54 @@ export const baueLeben = (core, leute, o) => amStueck(lebenRaten(core, leute, o)
 /**
  * Alle Menschen eines Orts, in Teilen (xxl/raten.js). leute: darsteller(), grad: Temperatur im Ort (°C), pad: so viel
  * größer die Hüllen sind, weil der Shader die Welt biegt (city.js BEND_PAD), carU: Ort des Wagens am Anfang (−Infinity:
- * noch weit weg, null: keiner da, dann stehen alle in voller Form). Ergebnis: Gruppe mit userData.update(t, carU).
+ * noch weit weg, null: keiner da, dann stehen alle in voller Form). Ergebnis: Gruppe mit userData.update(t, carU, auge); auge:
+ * { x, u, rx, ru } Ort und Blickrichtung der Kamera im Ort (ohne: am Steuer).
  */
 export function* lebenRaten(core, leute, { grad = 17, pad = 14, carU = null } = {}) {
-  const ws = leute.map((w) => ({ ...w, netze: [], v0: [], v1: [], i0: [], i1: [] })).sort((a, b) => (a.weg ? a.weg.a : a.u) - (b.weg ? b.weg.a : b.u) || a.x - b.x);
-  paare(ws);
+  const ws = leute.map((w) => ({ ...w }));
+  gespraeche(ws);
+  yield;
+  const schrank = new Map();
   for (const [i, w] of ws.entries()) {
-    if (!w.look) besetze(w, grad);
-    w.von = w.weg ? w.weg.a : w.u;
-    w.bis = w.weg ? w.weg.b : w.u;
-    w.zeigt = -1; // welche Form ihn gerade zeigt (figurNetz lod): 2 ganz nah, 0 nah, 1 fern, −1 keine
+    besetze(w, grad, null, schrank);
+    w.zeigt = -1; // welches Netz (NETZE) ihn gerade zeigt, −1 keins
+    w.kachel = -1; // sein Platz darin
     w.takt = NaN;
-    w.platz = -1; // sein Platz im Netz der runden Form
-    if (i % 8 === 7) yield;
+    w.d = Infinity; // Abstand vom Auge
+    w.ox = w.x; // wo er zuletzt stand
+    w.ou = w.u;
+    w.oyaw = w.yaw;
+    if (i % 12 === 11) yield;
+  }
+  haendchen(ws);
+  let k = 0;
+  for (const f of schrank.values()) {
+    f.netze[0] = figurNetz(f.look, 0);
+    f.netze[1] = figurNetz(f.look, 1);
+    if (++k % 3 === 0) yield;
   }
   const n = ws.length;
   const group = ohneWurf(() => new THREE.Group());
   group.name = 'Leben';
-  const nah = yield* netzRaten(core, ws, 0);
-  const fern = yield* netzRaten(core, ws, 1);
-  yield;
-  // Die runde Form ist groß, und nur ein paar stehen je neben dem Wagen: Sie teilen sich wenige Plätze
-  const [FEIN, NAH] = LEBEN.hoechstens;
-  const rundum = leeresNetz(core, 'Menschen ganz nah', FEIN * PLATZ[0], FEIN * PLATZ[1]);
-  const plaetze = new Array(FEIN).fill(null);
-  const netze = [nah, fern, rundum];
-  const fl = fleckNetz(core, ws);
+  // (ohne Wagen zeigt die volle Form alle auf einmal)
+  const bedarf = (T) => ws.reduce((a, { fig }) => a + Math.max(Math.ceil(fig.netze[T.lod].n / T.ecken), Math.ceil(fig.netze[T.lod].ecken / T.liste)), 0);
+  const netze = [];
+  for (const [i, T] of NETZE.entries()) {
+    netze.push(kachelnetz(core, T, i === 0 ? T.kacheln : i === 1 && carU === null ? bedarf(T) : Math.min(T.kacheln, bedarf(T))));
+    yield;
+  }
+  const fl = fleckNetz(core, ws.reduce((a, w) => a + (w.tut === 'sitzt' ? 0 : w.look.hund ? 2 : 1), 0));
   group.add(...netze.map((T) => T.mesh), fl.mesh);
   // Was geschrieben ist, bleibt angemeldet, bis es auf der Karte liegt: Ein Netz hinter der Kamera lädt erst hoch, wenn es
   // wieder ins Bild kommt
-  for (const T of [...netze, fl]) T.at.position.onUpload(() => ((T.lo = Infinity), (T.hi = -1)));
-  const neu = (T, lo, hi) => {
-    if (lo < T.lo) T.lo = lo;
-    if (hi > T.hi) T.hi = hi;
-    T.neu = true;
-  };
-  const hoch = (T) => {
-    if (!T.neu) return;
-    T.neu = false;
-    for (const at of [T.at.position, T.N && T.at.normal]) {
-      if (!at) continue;
-      at.clearUpdateRanges();
-      at.addUpdateRange(T.lo * at.itemSize, (T.hi - T.lo) * at.itemSize);
-      at.needsUpdate = true;
-    }
-  };
+  for (const T of netze) T.at.position.onUpload(() => ((T.lo = Infinity), (T.hi = -1)));
 
-  const fleck = (j, ox, oz, fw, fd, x, y, z, c, s) => {
+  let flecken = 0;
+  const fleck = (ox, oz, fw, fd, x, y, z, c, s) => {
     const cx = x + ox * c + oz * s;
     const cz = z - ox * s + oz * c;
     const a = fl.P;
-    let o = j * 12;
+    let o = flecken++ * 12;
     for (let e = 0; e < 4; e++) {
       const lx = (e === 1 || e === 2 ? 0.5 : -0.5) * fw;
       const lz = (e > 1 ? 0.5 : -0.5) * fd;
@@ -512,191 +639,223 @@ export function* lebenRaten(core, leute, { grad = 17, pad = 14, carU = null } = 
       o += 3;
     }
   };
-  /** w in der Form lod zeigen, wie er zur Zeit t dasteht. */
-  const zeige = (w, lod, t, wagen, regen) => {
-    const { K, gross: m } = w;
+  /** w in seinem Netz zeigen, wie er zur Zeit t dasteht. */
+  const zeige = (w, t, wagen, regen) => {
     const h = HALTUNG;
     const o = stellung(w, t, wagen, regen, h, ORT);
-    const z = -o.u;
     stelleAuf(w, h, o, t);
-    setze(m, o.x, w.y, z);
-    const T = netze[lod];
-    const v0 = lod === 2 ? w.platz * PLATZ[0] : w.v0[lod];
+    setze(w.gross, o.x, w.y, -o.u);
+    const T = netze[w.zeigt];
+    const v0 = w.kachel * T.ecken;
     let v = v0;
-    for (const teil of w.netze[lod].teile) {
+    for (const teil of w.fig.netze[T.lod].teile) {
       gelenkig(teil, B, T.P, T.N, v, 4, 127);
       v += teil.n;
     }
-    neu(T, v0, v);
-    if (w.f1 > w.f0 && (w.weg || w.fleckT !== o.yaw)) {
-      const c = Math.cos(o.yaw);
-      const s = Math.sin(o.yaw);
-      const g = K.s * m;
-      fleck(w.f0, 0, 0, 0.8 * g, 0.7 * g, o.x, w.y, z, c, s);
-      if (w.f1 - w.f0 > 1) fleck(w.f0 + 1, DOG_AT[0] * m, (DOG_AT[2] - 0.05) * m, 0.55 * m, 0.8 * m, o.x, w.y, z, c, s);
-      neu(fl, w.f0 * 4, w.f1 * 4);
-      w.fleckT = o.yaw;
-    }
+    if (v0 < T.lo) T.lo = v0;
+    if (v > T.hi) T.hi = v;
+    T.neu = true;
+    w.ox = o.x;
+    w.ou = o.u;
+    w.oyaw = o.yaw;
+    w.hx = HUND_AT[0];
+    w.hz = HUND_AT[1];
   };
-  /** w aus der Form lod nehmen: alle seine Ecken auf einen Punkt. */
-  const leere = (w, lod) => {
-    const T = netze[lod];
-    const v0 = lod === 2 ? w.platz * PLATZ[0] : w.v0[lod];
-    const v1 = v0 + w.netze[lod].n;
-    T.P.fill(0, v0 * 3, v1 * 3);
-    neu(T, v0, v1);
-    if (lod !== 2) return;
-    plaetze[w.platz] = null;
-    w.platz = -1;
+  /** w aus seinem Netz nehmen: Seine Dreiecke fallen auf einen Punkt, die Kacheln sind wieder frei. */
+  const raus = (w) => {
+    const T = netze[w.zeigt];
+    const g = w.fig.netze[T.lod];
+    const m = Math.max(Math.ceil(g.n / T.ecken), Math.ceil(g.ecken / T.liste));
+    T.voll.fill(0, w.kachel, w.kachel + m);
+    while (T.ende > 0 && !T.voll[T.ende - 1]) T.ende--;
+    T.I.fill(0, w.kachel * T.liste, (w.kachel + m) * T.liste);
+    melde(T.g.index, w.kachel * T.liste, m * T.liste);
+    w.zeigt = -1;
+    w.takt = NaN;
   };
-  /** w bekommt einen Platz im Netz der runden Form: seine Farben und Dreiecke hinein, der Rest des Platzes bleibt leer. */
-  const nimmPlatz = (w) => {
-    const g = (w.netze[2] = figurNetz(w.look, 2));
-    const p = (w.platz = plaetze.indexOf(null));
-    plaetze[p] = w;
-    const i0 = p * PLATZ[1];
-    rundum.I.fill(0, faerbe(w, g, rundum, p * PLATZ[0], i0), i0 + PLATZ[1]);
-    for (const [at, a, len] of [[rundum.at.color, p * PLATZ[0], g.n], [rundum.at.cwForm, p * PLATZ[0], g.n], [rundum.g.index, i0, PLATZ[1]]]) {
-      at.addUpdateRange(a * at.itemSize, len * at.itemSize);
-      at.needsUpdate = true;
-    }
+  /** w bekommt Kacheln im Netz f: seine Farben und Dreiecke hinein. Ist keins mehr frei, bleibt er unsichtbar. */
+  const rein = (w, f) => {
+    const T = netze[f];
+    const g = (w.fig.netze[T.lod] ??= figurNetz(w.look, T.lod));
+    const p = platzFuer(T, g);
+    if (p < 0) return;
+    w.kachel = p;
+    w.zeigt = f;
+    faerbe(w, g, T, p * T.ecken, p * T.liste);
+    melde(T.at.color, p * T.ecken, g.n);
+    melde(T.at.cwForm, p * T.ecken, g.n);
+    melde(T.g.index, p * T.liste, g.ecken);
   };
 
-  // Hülle des Stücks von u0 bis u1 (für die Auswahl nach Sicht: Was hinter der Kamera liegt, zeichnet keiner)
-  let x0 = Infinity;
-  let x1 = -Infinity;
-  let y1 = -Infinity;
-  for (const w of ws) {
-    x0 = Math.min(x0, w.x - 1.3);
-    x1 = Math.max(x1, w.x + 1.3);
-    y1 = Math.max(y1, w.y + 2.8);
-  }
-  const huelle = (g, u0, u1) => {
-    g.boundingBox.min.set(x0, 0, -u1 - 1.3);
-    g.boundingBox.max.set(x1, y1, -u0 + 1.3);
+  // Hülle für die Auswahl nach Sicht: Was hinter der Kamera liegt, zeichnet keiner
+  const huelle = (g, b) => {
+    g.boundingBox.min.set(b.x0 - 1.4, 0, -b.u1 - 1.4);
+    g.boundingBox.max.set(b.x1 + 1.4, b.y1 + 2.8, -b.u0 + 1.4);
     g.boundingBox.getBoundingSphere(g.boundingSphere);
     g.boundingSphere.radius += pad;
   };
-  /** So viele stehen von a (m hinter) bis b (m vor dem Wagen); sind es mehr als hoechstens, rücken beide Grenzen heran. */
-  const fenster = ([a, b], wagen, hoechstens, out) => {
-    let k = 0;
-    for (const w of ws) if (w.bis > wagen - a && w.von < wagen + b && (!w.halter || w.halter.visible)) k++;
-    const q = k > hoechstens ? hoechstens / k : 1;
-    out[0] = wagen - a * q;
-    out[1] = wagen + b * q;
+  const Z = [...netze, fl].map(() => ({ x0: 0, x1: 0, y1: 0, u0: 0, u1: 0 }));
+  const weiter = (z, w) => {
+    if (w.ox < z.x0) z.x0 = w.ox;
+    if (w.ox > z.x1) z.x1 = w.ox;
+    if (w.y > z.y1) z.y1 = w.y;
+    if (w.ou < z.u0) z.u0 = w.ou;
+    if (w.ou > z.u1) z.u1 = w.ou;
   };
-  const F2 = [0, 0];
-  const F0 = [0, 0];
-  // je Form der erste und der letzte, den sie zeigt, und das Stück Straße dazwischen
-  const Z = netze.map(() => ({ a: 0, b: 0, u0: 0, u1: 0 }));
 
-  let lastT = NaN;
-  let lastU = NaN;
-  const update = (t, wagen = null) => {
-    if (t === lastT && Object.is(wagen, lastU)) return;
-    lastT = t;
-    lastU = wagen;
-    const regen = core.uWater ? core.uWater.value.y : 0;
-    if (wagen !== null) {
-      fenster(LEBEN.ganzNah, wagen, FEIN, F2);
-      fenster(LEBEN.nah, wagen, NAH, F0);
-    }
-    let ferne = 0;
-    let feine = 0;
+  // alle nach ihrem Abstand geordnet (die Reihe vom letzten Bild ist schon fast richtig)
+  const reihe = ws.slice();
+  const [FEIN, NAH] = LEBEN.hoechstens;
+  const [D0, D1, D2, D3] = LEBEN.bis;
+  const letzt = { t: NaN, u: NaN, x: NaN, a: NaN };
+  const STEUER = { x: STREET.eye, u: 0, rx: 0, ru: 1 };
+  let bild = 0;
+  let runder = null; // wessen runde Form gerade entsteht, und wie weit sie ist
+  /** Wie weit jeder vom Auge weg ist (alle: auch die, bei denen das nur alle paar Bilder nötig ist). */
+  const messen = (t, a, alle) => {
+    const lang = Math.hypot(a.rx, a.ru) || 1;
     for (let i = 0; i < n; i++) {
       const w = ws[i];
-      if (w.halter && !w.halter.visible) w.soll = -1;
-      else if (wagen === null) w.soll = 0;
-      else if (w.bis > F2[0] && w.von < F2[1] && feine < FEIN) {
-        w.soll = 2;
-        feine++;
-      } else if (w.bis > F0[0] && w.von < F0[1]) w.soll = 0;
-      else if (w.bis > wagen - LEBEN.fern[0] && w.von < wagen + LEBEN.fern[1]) {
-        w.soll = 1;
-        ferne++;
-      } else w.soll = -1;
-      if (w.zeigt === w.soll) continue;
-      if (w.zeigt >= 0) leere(w, w.zeigt);
-      if (w.soll < 0 && w.f1 > w.f0) {
-        fl.P.fill(0, w.f0 * 12, w.f1 * 12);
-        neu(fl, w.f0 * 4, w.f1 * 4);
-        w.fleckT = NaN;
+      if (!alle && w.d > 60 && (i + bild) % 4) continue;
+      if (w.halter && !w.halter.visible) {
+        w.d = Infinity;
+        continue;
       }
-      w.zeigt = -1;
-      w.takt = NaN;
+      if (w.bahn) aufBahn(w, t, ORT);
+      else if (w.weg) gang(w, t, ORT);
+      const dx = (w.bahn ? ORT.x : w.x) - a.x;
+      const du = (w.bahn || w.weg ? ORT.u : w.u) - a.u;
+      const d = Math.sqrt(dx * dx + du * du);
+      const vorn = (dx * a.rx + du * a.ru) / lang;
+      w.neben = d > 4 && vorn < d * LEBEN.neben;
+      w.d = vorn < -1.5 ? (d < LEBEN.hinten ? d * 1.5 + 9 : Infinity) : d;
     }
-    for (const q of Z) {
-      q.a = n;
-      q.b = -1;
-      q.u0 = Infinity;
-      q.u1 = -Infinity;
-    }
-    let j = 0;
-    let s0 = n; // wer von den fernen noch einen Schatten wirft
-    let s1 = -1;
-    for (let i = 0; i < n; i++) {
-      const w = ws[i];
-      if (w.soll < 0) continue;
-      if (w.zeigt !== w.soll) {
-        if (w.soll === 2) nimmPlatz(w);
-        w.zeigt = w.soll;
+    for (let i = 1; i < n; i++) {
+      const w = reihe[i];
+      let j = i - 1;
+      while (j >= 0 && reihe[j].d > w.d) {
+        reihe[j + 1] = reihe[j];
+        j--;
       }
-      let q = t;
-      if (w.soll === 1) {
-        // die fernen in drei Dritteln, eins je Bild (bei 60 Bildern je Sekunde)
-        const d = Math.floor((3 * j++) / ferne) / 3;
-        q = (Math.floor(t * LEBEN.takt - d) + d) / LEBEN.takt;
-        if (w.bis > wagen - LEBEN.schatten[0] && w.von < wagen + LEBEN.schatten[1]) {
-          if (i < s0) s0 = i;
-          s1 = i;
-        }
-      } else if (wagen !== null && (w.von > wagen + LEBEN.halb || w.bis < wagen - LEBEN.halb / 2)) q = Math.floor(t * 30 + (i & 1) / 2) / 30;
-      const z = Z[w.soll];
-      if (i < z.a) z.a = i;
-      z.b = i;
-      if (w.von < z.u0) z.u0 = w.von;
-      if (w.bis > z.u1) z.u1 = w.bis;
-      if (q === w.takt) continue;
-      w.takt = q;
-      zeige(w, w.soll, q, wagen, regen);
+      reihe[j + 1] = w;
     }
-    for (let f = 0; f < 3; f++) {
-      const T = netze[f];
-      const { a, b, u0, u1 } = Z[f];
-      T.mesh.visible = b >= a;
-      if (T.mesh.visible) {
-        // (die runde Form zeichnet alle Plätze: Leere haben keine Dreiecke)
-        if (f < 2) T.g.setDrawRange(ws[a].i0[f], ws[b].i1[f] - ws[a].i0[f]);
-        huelle(T.g, u0, u1);
-      }
-      hoch(T);
-    }
-    // (den Schatten der fernen zeichnet nur, wer noch im Schattenbild steht)
-    fern.stueck = [fern.g.drawRange.start, fern.g.drawRange.count];
-    fern.schatten = s1 >= s0 ? [ws[s0].i0[1], ws[s1].i1[1] - ws[s0].i0[1]] : [0, 0];
-    // Bodenflecken: alle vom ersten bis zum letzten, der gezeigt wird
-    const a = Math.min(Z[0].a, Z[1].a, Z[2].a);
-    let b = Math.max(Z[0].b, Z[1].b, Z[2].b);
-    if (wagen !== null) while (b > a && ws[b].von > wagen + LEBEN.flecken) b--;
-    fl.mesh.visible = b >= a && ws[b].f1 > ws[a].f0;
-    if (fl.mesh.visible) {
-      fl.g.setDrawRange(ws[a].f0 * 6, (ws[b].f1 - ws[a].f0) * 6);
-      huelle(fl.g, ws[a].von, Math.max(Z[0].u1, Z[1].u1, Z[2].u1));
-    }
-    hoch(fl);
   };
-  fern.mesh.onBeforeShadow = () => fern.g.setDrawRange(...fern.schatten);
-  fern.mesh.onAfterShadow = () => fern.g.setDrawRange(...fern.stueck);
+  /** Wer welche Form bekommt; an den Grenzen behält jeder die seine noch ein Stück. */
+  const verteilen = (alleVoll) => {
+    let fein = 0;
+    let nah = 0;
+    let warten = null;
+    for (let i = 0; i < n; i++) {
+      const w = reihe[i];
+      const z = w.zeigt;
+      const { d } = w;
+      let soll = -1;
+      if (alleVoll) soll = d < Infinity ? 1 : -1;
+      else if (d < (z === 0 ? D0 * 1.12 : D0) && fein < FEIN) soll = 0;
+      else if (d < (z === 1 ? D1 * 1.06 : D1) && nah < NAH) soll = 1;
+      else if (d < (z === 2 ? D2 * 1.04 : D2)) soll = 2;
+      else if (d < D3) soll = 3;
+      if (!w.fig.netze[2]) {
+        if (!warten && d < 40 && fein + nah < 24) warten = w.fig;
+        if (soll === 0) soll = 1;
+      }
+      if (soll === 0) fein++;
+      else if (soll === 1) nah++;
+      w.soll = soll;
+      if (z >= 0 && z !== soll) raus(w);
+    }
+    // Die runde Form ist die größte: Sie entsteht vorher, in jedem Bild ein Körperteil
+    if (!runder && warten) runder = { fig: warten, gen: figurRaten(warten.look, 2) };
+    if (runder) {
+      const r = runder.gen.next();
+      if (r.done) {
+        runder.fig.netze[2] = r.value;
+        runder = null;
+      }
+    }
+  };
+  const update = (t, wagen = null, auge = null) => {
+    if (t === letzt.t && Object.is(wagen, letzt.u)) return;
+    let a = auge;
+    if (!a) {
+      a = STEUER;
+      a.u = wagen ?? 0;
+    }
+    const regen = core.uWater ? core.uWater.value.y : 0;
+    bild++;
+    // (nach einem Schnitt oder Sprung stimmt nichts mehr von eben)
+    messen(t, a, !(Math.abs(t - letzt.t) < 0.3 && Math.abs(a.x - letzt.x) + Math.abs(a.u - letzt.a) < 4));
+    if (wagen === null) for (const w of ws) w.d = w.halter && !w.halter.visible ? Infinity : 20;
+    verteilen(wagen === null);
+    letzt.t = t;
+    letzt.u = wagen;
+    letzt.x = a.x;
+    letzt.a = a.u;
+    for (const z of Z) {
+      z.x0 = z.u0 = Infinity;
+      z.x1 = z.u1 = z.y1 = -Infinity;
+    }
+    flecken = 0;
+    for (let i = 0; i < n; i++) {
+      const w = reihe[i];
+      if (w.soll < 0) continue;
+      if (w.zeigt < 0) rein(w, w.soll);
+      if (w.zeigt < 0) continue;
+      // Die fernen bewegen sich seltener, in jedem Bild ein anderer Teil von ihnen: So viele, wie im Netz beieinander liegen,
+      // dann geht auch nur dieses Stück zur Karte
+      let q = t;
+      let takt = w.neben ? LEBEN.takt[3] : w.soll === 1 && w.d < LEBEN.jedes ? 0 : LEBEN.takt[w.soll];
+      if (wagen === null) takt = 0;
+      if (takt) {
+        const teile = 60 / takt;
+        const phase = Math.min(teile - 1, Math.floor((w.kachel * teile) / netze[w.zeigt].ende)) / teile;
+        q = (Math.floor(t * takt - phase) + phase) / takt;
+      }
+      if (q !== w.takt) {
+        w.takt = q;
+        zeige(w, q, wagen, regen);
+      }
+      weiter(Z[w.zeigt], w);
+      if (w.tut !== 'sitzt' && w.d < LEBEN.flecken) {
+        const c = Math.cos(w.oyaw);
+        const s = Math.sin(w.oyaw);
+        const m = w.gross;
+        fleck(0, 0, 0.8 * w.K.s * m, 0.7 * w.K.s * m, w.ox, w.y, -w.ou, c, s);
+        if (w.look.hund) fleck(w.hx * m, (w.hz - 0.05) * m, 0.55 * m, 0.8 * m, w.ox, w.y, -w.ou, c, s);
+        weiter(Z[4], w);
+      }
+    }
+    for (let f = 0; f < netze.length; f++) {
+      const T = netze[f];
+      T.mesh.visible = T.ende > 0 && Z[f].u1 >= Z[f].u0;
+      if (T.mesh.visible) {
+        T.g.setDrawRange(0, T.ende * T.liste);
+        huelle(T.g, Z[f]);
+      }
+      if (!T.neu) continue;
+      T.neu = false;
+      for (const at of [T.at.position, T.at.normal]) {
+        at.clearUpdateRanges();
+        melde(at, T.lo, T.hi - T.lo);
+      }
+    }
+    fl.mesh.visible = flecken > 0;
+    if (flecken) {
+      fl.g.setDrawRange(0, flecken * 6);
+      fl.at.position.clearUpdateRanges();
+      melde(fl.at.position, 0, flecken * 4);
+      huelle(fl.g, Z[4]);
+    }
+  };
+  yield;
   update(0, carU);
   group.userData.update = update;
   group.userData.leute = ws;
-  group.userData.info = { n, animated: true };
+  group.userData.info = { n, animated: true, figuren: schrank.size };
   return group;
 }
 
-/** Platz für eine Figur im Netz der runden Form: so viele Ecken und so viele Einträge der Dreiecksliste (leben-test prüft es). */
-export const PLATZ = [2600, 12000];
-
+const HUND_AT = [DOG_AT[0], DOG_AT[2]];
 /** Gelenke des Darstellers w für die Haltung h am Ort o, noch um den Ursprung und in seiner Grundgröße (setze). */
 export function stelleAuf(w, h, o, t, G0 = B) {
   const { K } = w;
@@ -710,7 +869,13 @@ export function stelleAuf(w, h, o, t, G0 = B) {
   HUND.sitz = 1 - weich(HUND.gang * 2.5);
   HUND.t = t;
   HUND.seed = w.seed % 1000;
-  HA.hundGelenke(G0, w.look.hund, DOG_AT[0] * c + DOG_AT[2] * s, 0, DOG_AT[2] * c - DOG_AT[0] * s, o.yaw, HUND);
+  // im Gehen läuft er näher bei Fuß und etwas weiter vorn, an Engstellen vor seinem Menschen her
+  const g = w.bahn ? 1 : 0;
+  const hx = DOG_AT[0] - g * (0.2 + 0.32 * (o.eng ?? 0));
+  const hz = DOG_AT[2] + g * (0.12 + 0.35 * (o.eng ?? 0));
+  HUND_AT[0] = hx;
+  HUND_AT[1] = hz;
+  HA.hundGelenke(G0, w.look.hund, hx * c + hz * s, 0, hz * c - hx * s, o.yaw, HUND);
   HA.leine(K, G0);
   return G0;
 }

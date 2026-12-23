@@ -497,6 +497,13 @@ const auszug = (look, von) => Object.fromEntries(von.filter((k) => look[k] !== u
  * welchem Fach steht, gehört nicht dazu (FACH).
  */
 export function figurNetz(look, lod = 0) {
+  const gen = figurRaten(look, lod);
+  let r = gen.next();
+  while (!r.done) r = gen.next();
+  return r.value;
+}
+/** figurNetz in Teilen: nach jedem Körperteil, das es noch nicht gab, darf das Bild weiterlaufen. */
+export function* figurRaten(look, lod = 0) {
   const teile = [];
   for (const [name, { bau, von }] of Object.entries(TEILE)) {
     if (name === 'hund' && !look.hund) continue;
@@ -509,6 +516,7 @@ export function figurNetz(look, lod = 0) {
       bau(N, K, STUFE[lod]);
       if (FERTIG.size >= MERKEN) for (const alt of [...FERTIG.keys()].slice(0, MERKEN / 4)) FERTIG.delete(alt);
       FERTIG.set(key, (t = lod === 2 ? rundung(N.fertig()) : N.fertig()));
+      yield;
     }
     if (t.n) teile.push(t);
   }

@@ -549,6 +549,53 @@ function stockSchritt(h, q, a) {
   }
 }
 
+const LAUF = 0.36; // Anteil des Doppelschritts, den ein Fuß beim Rennen am Boden ist
+/** Ein Fuß beim Rennen: aufsetzen unter dem Körper, abstoßen, die Ferse schwingt hoch. */
+function laufFuss(h, i, p, a) {
+  const S = DOPPELSCHRITT * a;
+  const vor = 0.165 * a;
+  if (p < LAUF) {
+    const u = p / LAUF;
+    const w = 0.95 * Math.max(0, u - 0.3) ** 1.5; // die Ferse hebt sich
+    h[i + 1] = Math.cos(w) * ANKEL + Math.sin(w) * BALLEN - ANKEL;
+    h[i + 2] = vor - S * p + BALLEN + Math.sin(w) * ANKEL - Math.cos(w) * BALLEN;
+    h[i + 3] = w;
+    return;
+  }
+  const u = (p - LAUF) / (1 - LAUF);
+  const w0 = 0.95 * 0.7 ** 1.5;
+  const y0 = Math.cos(w0) * ANKEL + Math.sin(w0) * BALLEN - ANKEL;
+  const z0 = vor - S * LAUF + BALLEN + Math.sin(w0) * ANKEL - Math.cos(w0) * BALLEN;
+  h[i + 1] = y0 * (1 - u) + 0.3 * Math.sin(Math.PI * Math.min(1, u * 1.18)) ** 1.2 * (1 - 0.35 * u);
+  h[i + 2] = z0 + (vor + 0.03 - z0) * weich(u * 1.06) - 0.03 * weich((u - 0.85) / 0.15);
+  h[i + 3] = w0 + (1.05 - w0) * weich(u / 0.35) - 1.05 * weich((u - 0.3) / 0.6);
+}
+/** Rennen (Kinder): p = Stelle im Doppelschritt (links setzt bei 0 auf), a: Weite des Schritts (1 = DOPPELSCHRITT). */
+export function rennen(h, p, a = 1.5) {
+  ruhe(h);
+  const q = (p % 1 + 1) % 1;
+  laufFuss(h, H.fL, q, a);
+  laufFuss(h, H.fR, (q + 0.5) % 1, a);
+  const w = TAU * q;
+  const c = Math.cos(w - 0.35);
+  h[H.fL] = -0.02;
+  h[H.fR] = 0.02;
+  h[H.fL + 4] = 0.04;
+  h[H.fR + 4] = -0.04;
+  h[H.py] = -0.062 - 0.028 * Math.cos(2 * TAU * (q - LAUF / 2));
+  h[H.by] = -0.16 * c;
+  h[H.bx] = 0.1;
+  h[H.rx] = 0.17;
+  h[H.ry] = 0.2 * c;
+  h[H.kx] = 0.02;
+  for (let i = 0; i < 2; i++) {
+    const sx = i ? -1 : 1;
+    const v = -sx * c; // gegen das Bein derselben Seite
+    hand(h, sx, 0.12 - 0.16 * Math.max(0, v), -0.5 + 0.2 * v, 0.2 + 0.4 * v, 0.55, -0.35, -1);
+  }
+  return h;
+}
+
 /** Setzt das Ziel einer Hand (sx = 1 links, −1 rechts) und wohin ihr Ellbogen zeigt, im Anteil w. */
 export function hand(h, sx, x, y, z, ex, ey, ez, w = 1) {
   const k = sx > 0 ? H.hL : H.hR;
@@ -580,6 +627,17 @@ export function jubeln(h, t, w, seed = 1) {
   hand(h, -1, 0.34 - 0.09 * s, 0.86 + 0.05 * c, 0.1, 1, -0.5, 0.1, w);
   h[H.py] -= (0.02 + 0.02 * c) * w;
   h[H.kx] -= 0.1 * w;
+  return h;
+}
+
+/** Klatschen vor der Brust. */
+export function klatschen(h, t, w, seed = 1) {
+  if (w <= 0) return h;
+  const auf = 0.5 + 0.5 * Math.sin(t * 13.5 + seed);
+  // (die Hände treffen sich in der Mitte: So weit innen liegt sie von der Schulter aus)
+  hand(h, 1, -0.34 + 0.2 * auf, -0.3 + 0.03 * auf, 0.52, 0.9, -0.6, -0.2, w);
+  hand(h, -1, -0.34 + 0.2 * auf, -0.36, 0.5, 0.9, -0.6, -0.2, w);
+  h[H.kx] += 0.03 * auf * w;
   return h;
 }
 

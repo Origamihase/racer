@@ -1788,6 +1788,12 @@ export function* planOrt(place, opts = {}) {
     }
   }
   yield* planWalkers(plan, infoRest, wet, hashKey('Gehende ' + (place.key ?? place.name ?? 'Ort')));
+  // was das Leben auf den Gehwegen noch wissen muss (stadtleben.js): die linke Bordsteinkante, wo keiner geht (Ladepark, Ufer,
+  // Szenen der SkylineTV-LIVE-Stadt), wo Masten und der Kaugummiautomat stehen, und die Mitte des Platzes
+  plan.gehweg = {
+    kante: isl ? isl.kerb : null, masten: opts.poles ?? [], mitte: { x: sx(1, md), u: uc },
+    sperren: [...keep, ...szenen.filter((q) => q.frei)].map(({ side, u0, u1 }) => ({ side, u0, u1 })),
+  };
   yield;
   plan.layout = townLayout(plan, infoRest);
   return plan;

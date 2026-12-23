@@ -16,6 +16,7 @@ import { createModellstadtKit } from './modellstadt-bauten.js';
 import { modellstadtLeben } from './modellstadt-leben.js';
 import { planTerminal } from './terminalplan.js';
 import { darsteller, lebenRaten, lebt } from './leben.js';
+import { lebenPlanen } from './stadtleben.js';
 import { schildwahl } from './schilder.js';
 import { amStueck, inHuelle, ohneWurf } from '../../util.js';
 import { planOrt, planGoal, planRest, planPark, sizeOf, regionOf, goalKind, islandRadius, fanSpot, STREET, REST } from './layout.js';
@@ -339,7 +340,8 @@ export function createCityKit(F, { bend = null } = {}) {
      * Geplanten Ort aufbauen. Ergebnis: Group in Ortskoordinaten (x seitlich wie im Straßenprofil, z = −u), vom
      * Straßenbau bei z = −s0 in die Strecke gehängt. Dazu group.fountains (Brunnenliste), fountainsInView,
      * watchFountains, resetFountains (siehe attachFountains), group.update(t, carU) für alles, was sich bewegt, group.leben
-     * (alle Menschen des Orts, leben.js; grad: Temperatur im Ort, danach kleiden sie sich) und
+     * (alle Menschen des Orts, leben.js; grad: Temperatur im Ort, danach kleiden sie sich; uhr: Uhrzeit in Minuten, nachts
+     * sind wenige unterwegs) und
      * group.layout, der Lageplan für das Navi (layout.js townLayout, im selben Rahmen); an einer Säule mit Ladestopp
      * group.popcornStand (LOD mit Maschine und Eimer, versteckt: rest.js POPCORN_STAND), group.walte (Walte hinter dem
      * Zielbrunnen, versteckt: nur in einer Folge mit ihm, scenes/tv.js); mit plan.river group.river
@@ -365,7 +367,7 @@ export function createCityKit(F, { bend = null } = {}) {
       }
     },
     /** Der Ort zu plan in root (buildTown), in Teilen. */
-    *aufbau(root, plan, { farAt = FAR_AT, fans = plan.goal != null, lazy = false, grad = 17 } = {}) {
+    *aufbau(root, plan, { farAt = FAR_AT, fans = plan.goal != null, lazy = false, grad = 17, uhr = 840 } = {}) {
       root.name = 'Ort ' + plan.place.name;
       // je Stück ein Auftrag; was in Teilen geht, gibt einen Generator zurück (root.stueck)
       const farJobs = [];
@@ -391,10 +393,17 @@ export function createCityKit(F, { bend = null } = {}) {
       // Die Menschen des Plans stehen nicht in den Ortsstücken: Sie leben (leben.js). Dort bleiben nur die Schilder, die
       // jemand hochhält, und wer ohne Herrchen da sitzt (Hunde)
       const menschen = plan.items.filter((it) => it.name === 'dog' || lebt(info(it.name)));
-      const { leute, hunde, tafeln } = darsteller(menschen, plan.walkers ?? [], info, { ort: plan.place.key ?? plan.place.name, fans: gruppe, grad });
+      // Dazu kommen die vielen, die nur unterwegs sind (stadtleben.js); wo die Fans stehen, geht keiner durch
+      const platz = spot ? [[spot.x + FAN_BOX[0] - 0.3, spot.x + FAN_BOX[1] + 0.3, spot.z + FAN_BOX[2] - 0.3, spot.z + FAN_BOX[3] + 0.3]] : [];
+      const dazu = plan.gehweg ? yield* lebenPlanen(plan, info, { uhr, platz }) : { leute: [], dinge: [] };
       yield;
+      const { leute, hunde, tafeln } = darsteller(menschen, dazu.leute, info, { ort: plan.place.key ?? plan.place.name, fans: gruppe, grad });
+      yield;
+      // (was sie mitbringen, zieht keine Zahl aus der Zufallsfolge des Spiels: citycore.js stumm)
+      const mitgebracht = new Set(dazu.dinge);
+      const form = (it, far) => (mitgebracht.has(it) ? stumm(() => kitOf(it.name).geo(it.name, far)) : kitOf(it.name).geo(it.name, far));
       const raus = new Set(menschen.filter((it) => !hunde.includes(it)));
-      for (const da of plan.items) {
+      for (const da of [...plan.items, ...dazu.dinge]) {
         const tafel = tafeln.get(da);
         if (raus.has(da) && !tafel) continue;
         const it = tafel ? { ...da, ...tafel, name: 'tafel_' + info(da.name).pose, tint: undefined } : da;
@@ -413,7 +422,7 @@ export function createCityKit(F, { bend = null } = {}) {
           marks.push(it);
           continue;
         }
-        if (!kitOf(it.name).geo(it.name)) {
+        if (!form(it)) {
           solo.push(it);
           continue;
         }
@@ -495,7 +504,7 @@ export function createCityKit(F, { bend = null } = {}) {
         }
         // nah mit den weichen Bodenflecken (citycore.js compose): ein Zeichenaufruf mehr je nahem Ortsstück
         const make = (far) => {
-          const items = vorn.map((it) => setz(it, kitOf(it.name).geo(it.name, far)));
+          const items = vorn.map((it) => setz(it, form(it, far)));
           return composeRaten(core, tief ? [...items, tief] : items, { flecken: !far, fleckItems: far ? null : [...items, ...tiefFleck] });
         };
         const lod = new THREE.LOD();
@@ -624,9 +633,10 @@ export function createCityKit(F, { bend = null } = {}) {
         root.fans.add(g);
       }
       yield;
-      // carU: Ort des Wagens längs der Straße (m ab Ortsbeginn), für die Gehenden (nur wer nah ist, bewegt sich)
-      root.update = (t, carU = null) => {
-        for (const g of anim) g.userData.update(t, carU);
+      // carU: Ort des Wagens längs der Straße (m ab Ortsbeginn), auge: wo die Kamera steht (leben.js lebenRaten): Die
+      // Menschen vor ihr sind am genauesten gezeichnet
+      root.update = (t, carU = null, auge = null) => {
+        for (const g of anim) g.userData.update(t, carU, auge);
       };
       attachFountains(root, plan.fountains);
       root.userData.plan = plan;

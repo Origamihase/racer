@@ -11,6 +11,7 @@ import { goalKind, FOUNTAIN_R, STREET } from '../kit/layout.js';
 import { passOf } from '../kit/brunnenpass.js';
 import { applyZustand } from '../kit/brunnen-zustand.js';
 import { SOMMER_TEMP, tempAm, zustandFor } from '../../game/zustand.js';
+import { START_MINUTEN } from '../../game/tageszeit.js';
 import { XXL_BEHIND, brunnenRadius, buchtOf, startPlatz, squareOf, squareWeight, secSeedKey } from './plan.js';
 import { BUCHT_RAND, MARKT } from './marktbucht.js';
 import { ISLAND_H } from './roadkit.js';
@@ -49,6 +50,22 @@ const BUILD_NEAR = 900;
 // Bis in diese Entfernung regt sich ein Ort (Fangruppe, Mühlenflügel, Riesenrad)
 const ALIVE = 400;
 const PT = [0, 0];
+const AUGE = { x: 0, u: 0, rx: 0, ru: 1 };
+/** Ort und Blick der Kamera im Rahmen des Orts g (u = m ab Ortsbeginn), für die Menschen vor ihr (kit/leben.js). */
+function augeIn(g, kamera) {
+  const e = g.matrix.elements;
+  const k = kamera.matrixWorld.elements;
+  // (die Matrix eines Orts hat die Determinante 1: siehe update)
+  const an = (x, z) => {
+    PT[0] = e[10] * x - e[8] * z;
+    PT[1] = e[2] * x - e[0] * z;
+  };
+  an(k[12] - e[12], k[14] - e[14]);
+  [AUGE.x, AUGE.u] = PT;
+  an(-k[8], -k[10]);
+  [AUGE.rx, AUGE.ru] = PT;
+  return AUGE;
+}
 
 /**
  * Insel des Zielbrunnens einer Ortsdurchfahrt für den Ortsplaner (kit/layout.js planTown, island), in Ortskoordinaten
@@ -223,8 +240,11 @@ export class Towns {
      */
     this.holes = [];
     this.marktzeit = '';
-    // Außentemperatur bei uns (°C, main/fahrt.js): Danach kleiden sich die Menschen (kit/garderobe.js)
+    // Außentemperatur bei uns (°C, main/fahrt.js): Danach kleiden sich die Menschen (kit/garderobe.js); die Uhrzeit in
+    // Minuten (nachts sind wenige unterwegs, kit/stadtleben.js) und die Kamera, die sie zeigt (ohne: am Steuer)
     this.aussen = SOMMER_TEMP;
+    this.uhr = START_MINUTEN;
+    this.kamera = null;
   }
 
   /** Temperatur (°C) im Ort p, nach der sich die Menschen kleiden. */
@@ -351,7 +371,7 @@ export class Towns {
     yield* this.brunnenVorab(it);
     const plan = yield* sec.kind === 'park' ? K.parkRaten(parkWunsch(sec)) : sec.kind === 'term' ? K.terminalRaten(termWunsch(sec)) : K.planOrt(places[sec.place], ortsWunsch(sec, this.marktzeit));
     yield;
-    const group = yield* K.ortsBau(plan, { lazy: true, grad: this.gradAn(places[sec.place]) });
+    const group = yield* K.ortsBau(plan, { lazy: true, grad: this.gradAn(places[sec.place]), uhr: this.uhr });
     // der Ort fährt starr im Rahmen seines Abschnitts mit (siehe update)
     group.matrixAutoUpdate = false;
     group.visible = false;
@@ -482,7 +502,7 @@ export class Towns {
       g.matrixWorldNeedsUpdate = true;
       if (g.pending && (now || g.pendingFar || d0 < BUILD_NEAR)) this.weiter(it, now);
       if (here && d0 < ALIVE) {
-        g.update(t, -d0);
+        g.update(t, -d0, this.kamera && augeIn(g, this.kamera));
         it.famila?.update(t, -d0);
       }
       if (g.river) {
