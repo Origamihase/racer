@@ -87,6 +87,7 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
 - **Raids** – Jeder Kanal kann pro Stream höchstens einmal raiden. Alle paar Minuten schaut ein anderer kleiner
   Streamer mit 8 bis 150 Partypeople vorbei. König Knolli und Scarbex bringen jeweils Zehntausende mit und
   können danach weiter jubeln und spenden. Zwischen ihren beiden Raids liegt ungefähr eine Stunde.
+  Im Abspann bekommen die beiden einen Pokal, dazu der kleine Streamer mit den meisten Partypeople, ab 100.
   BontanaBack und Scarbex wechseln sich beim großen Bieten ab. Wer anfängt, ist von Stream zu Stream verschieden.
 - **Zwischenstopp:** Ist das Ziel noch weit, ruft Mini Adam manchmal „Zwischenstopp! Eins in den Chat für …, zwei
   für …“. Der Chat stimmt mit Zahlen ab (bei Gleichstand entscheidet die letzte Nachricht), und das Navi fährt erst
