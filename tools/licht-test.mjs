@@ -4,7 +4,7 @@
 // und bläulich. Und im Regen ist alles, wie es war: Ab Bewölkung FAIR_END gilt Wert für Wert das frühere Licht.
 import { LIGHT, FAIR_END, worldLight, linear } from '../src/world/light.js';
 import * as THREE from 'three';
-import { CLOUD, SHADOW_FADE, cloudField, cloudSunAt, setCloudShadows, sunUniforms, W, WEICH, LACK, FIGUR, STANDBILD, NADEL, RINDE, formWert, istAngestrahlt, istWeich, weichheit, weich, weichUniforms, STRAHLER } from '../src/curve.js';
+import { CLOUD, SHADOW_FADE, cloudField, cloudSunAt, setCloudShadows, sunUniforms, W, WEICH, FIGUR, STANDBILD, NADEL, RINDE, BACKSTEIN, rundmauer, formWert, istAngestrahlt, istWeich, weichheit, weich, weichUniforms, STRAHLER } from '../src/curve.js';
 import { rechner } from './lib/glsl.mjs';
 import { FarShadow, FAR, FAR_LAYER } from '../src/world/farshadow.js';
 import { readFileSync } from 'node:fs';
@@ -416,16 +416,9 @@ const same = (A, B) => Math.abs(A.sun - B.sun) < 1e-12 && Math.abs(A.hemi - B.he
     && curveSrc.includes('\t\tif ( cwS > 0.0 ) {') && hart === 0 && fuss(1, 0) === 1 && fuss(1, 1) === 1 && rand(-0.15, 0, 1) === 0,
   'abgekürzt nur, wo die volle Rechnung (fast) dasselbe ergibt: Weichheit 0 (Dach, Rinde und Backstein bis 0,03) = Lambert, abgewandt kein Kantenlicht, ab einer Bandbreite Faktor 1');
   // … und er liest cwForm wie formWert und weichheit (Weichheit aus den Tausendern, Höhe aus dem Rest)
-  ok(curveSrc.includes('float cwN = floor( ( cwForm + 500.0 ) / 1000.0 );') && curveSrc.includes('cwWeich = max( cwN, 0.0 ) * 0.01;')
-    && curveSrc.includes('float cwHoch = cwForm - 1000.0 * cwN;') && curveSrc.includes('vCw = vec4( cwN < 0.0 ? -1.0 : cwWeich, cwHoch, 1.0 - max( objectNormal.y, 0.0 ), 0.0 );'),
-  'Shader liest cwForm wie formWert (Weichheit, Lack, Höhe über dem Fuß, senkrechte Flächen)');
-  let lack = 0;
-  for (const h of [null, -3, -0.2, 0, 0.7, 12, 60, 1e6]) {
-    const v = Math.fround(formWert(h, LACK));
-    const cwN = Math.floor((v + 500) / 1000);
-    if (cwN !== -1 || istWeich(v) || Math.abs(v - 1000 * cwN - (h === null ? 2 : Math.min(h, 499))) > 1e-3) lack++;
-  }
-  ok(!lack, `Lack hat sein eigenes Kennzeichen und behält die Höhe über dem Fuß (${lack} falsch)`);
+  ok(curveSrc.includes('float cwN = floor( ( cwForm + 500.0 ) / 1000.0 );') && curveSrc.includes('cwWeich = cwN * 0.01;')
+    && curveSrc.includes('float cwHoch = cwForm - 1000.0 * cwN;') && curveSrc.includes('vCw = vec4( cwWeich, cwHoch, 1.0 - max( objectNormal.y, 0.0 ), 0.0 );'),
+  'Shader liest cwForm wie formWert (Weichheit, Höhe über dem Fuß, senkrechte Flächen)');
   const probe = (m) => {
     const sh = { uniforms: THREE.UniformsUtils.clone(THREE.ShaderLib.lambert.uniforms), vertexShader: THREE.ShaderLib.lambert.vertexShader, fragmentShader: THREE.ShaderLib.lambert.fragmentShader };
     m.onBeforeCompile(sh, null);
@@ -436,7 +429,7 @@ const same = (A, B) => Math.abs(A.sun - B.sun) < 1e-12 && Math.abs(A.hemi - B.he
   const a = probe(hartMat);
   const b = probe(weichMat);
   ok(b.vertexShader.includes('attribute float cwForm;') && b.fragmentShader.includes('#define RE_Direct RE_Direct_Weich') && b.uniforms.uWeich === weichUniforms.uWeich
-    && b.vertexShader.replace(/#define CW_WEICH[^]*?float cwWeich;\n/, '').replace(/float cwN = [^]*?vCw\.w = [^\n]*\n/, '') === a.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n')
+    && b.vertexShader.replace(/#define CW_WEICH[^]*?float cwWeich;\n/, '').replace(/float cwN = [^]*transformed\.y -= [^\n]*\n/, '') === a.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n')
     && (b.vertexShader.match(/varying /g) || []).length === (a.vertexShader.match(/varying /g) || []).length + 1,
   'weich(): dasselbe Programm wie hart, dazu nur cwForm, Übergang, Kantenlicht und Kontakt-AO');
   ok(weichMat.customProgramCacheKey() === hartMat.customProgramCacheKey() + '|weich', 'eigener Schlüssel, nur ein Programm mehr Text, keine neue Variante je Weichheit');
@@ -471,11 +464,13 @@ const same = (A, B) => Math.abs(A.sun - B.sun) < 1e-12 && Math.abs(A.hemi - B.he
     const V = b.vertexShader;
     const lies = rechner(`vec3 k() { float cwWeich = 0.0; ${V.slice(V.indexOf('float cwN = '), V.indexOf('#ifdef CW_SUN', V.indexOf('float cwN = ')))} return vec3( cwN, cwHoch, cwWeich ); }`, 'k');
     let daneben = 0;
-    for (const art of [LACK, 0, 0.01, RINDE, 0.5, NADEL, STANDBILD, true, FIGUR]) for (const an of [false, true]) for (const h of [null, -150, -3, 0, 0.7, 12, 390]) {
+    // (eine runde Wand aus Backstein, rundmauer, ist im Licht eine Wand wie jede andere)
+    const rund = [0.1, 6.6, 40].map(rundmauer);
+    for (const art of [0, 0.01, RINDE, BACKSTEIN, ...rund, 0.5, NADEL, STANDBILD, true, FIGUR]) for (const an of [false, true]) for (const h of [null, -150, -3, 0, 0.7, 12, 390]) {
       const v = Math.fround(formWert(h, art, an));
       const [n, hoch] = lies({ cwForm: v });
-      const soll = art === LACK ? -1 : art === FIGUR ? 101 : Math.round(Number(art) * 100);
-      if (n !== soll || Math.abs(hoch - (h ?? 2) - (an ? 1000 : 0)) > 0.02 || istAngestrahlt(v) !== an || weichheit(v) !== soll / 100 || istWeich(v) !== soll > 100 * RINDE) daneben++;
+      const soll = art === FIGUR ? 101 : Math.round(Number(rund.includes(art) ? BACKSTEIN : art) * 100);
+      if (n !== soll || Math.abs(hoch - (h ?? 2) - (an ? 1000 : 0)) > 0.02 || istAngestrahlt(v) !== an || weichheit(v) !== soll / 100 || istWeich(v) !== soll > 100 * BACKSTEIN) daneben++;
     }
     ok(!daneben, `Strahler: ${daneben} Kennzeichen kommen im Shader anders an, als formWert sie schreibt`);
     const F = b.fragmentShader;
@@ -528,38 +523,6 @@ const same = (A, B) => Math.abs(A.sun - B.sun) < 1e-12 && Math.abs(A.hemi - B.he
       vor = v;
     }
     ok(strahl && hellste > 0.3 && sprung < 0.06 * hellste, `Strahler: Auf einem runden Turm springt das Licht um ${(100 * sprung / hellste).toFixed(0)} %`);
-  }
-  // Lack der parkenden Autos („Grafik weiter verbessern“, 22.12.2026: Sie sahen aus wie verputzt): kein Korn, dafür Himmel
-  // und Straße als weiches Spiegelbild, je flacher der Blick, desto mehr. Gerechnet mit dem Text des Shaders selbst
-  {
-    const F = b.fragmentShader;
-    const korn = /diffuseColor\.rgb \*= 1\.0 \+ (step\(0\.0, vCw\.x\)) \* maserung/.exec(F);
-    ok(korn && [-1, 0, 0.5, 1].map((x) => rechner(`float k() { return ${korn[1]}; }`, 'k')({ vCw: [x, 0, 0] })).join() === '0,1,1,1', 'Lack hat das Korn der verputzten Flächen');
-    const von = F.indexOf('if ( vCw.x < 0.0 ) {\n\tvec3 cwBlick');
-    ok(von > 0 && von > F.indexOf('vec3 outgoingLight'), 'Lack spiegelt nichts');
-    const bild = rechner(`vec3 lack( vec3 outgoingLight ) { ${F.slice(von, F.indexOf('#endif', von))} return outgoingLight; }`, 'lack');
-    const grund = [0.5, 0.1, 0.1];
-    const himmel = [0.6, 0.7, 0.8];
-    const winkel = (g) => [Math.sin((g * Math.PI) / 180), 0, Math.cos((g * Math.PI) / 180)];
-    const U = { viewMatrix: 0, inverseTransformDirection: (v) => v, fogColor: himmel, vViewPosition: [0, 0, 5], diffuseColor: grund };
-    // so viel vom Himmel steht im Lack (Unterschied zwischen hellem und schwarzem Himmel)
-    const anteil = (g, licht = 1) => { const [an, aus] = [1, 0].map((f) => bild({ ...U, fogColor: [f, f, f], normal: winkel(g), vCw: [-1, 0, 0] }, grund.map((v) => v * licht))[0]); return an - aus; };
-    ok([0, 0.5, 1].every((x) => bild({ ...U, normal: winkel(70), vCw: [x, 0, 0] }, grund).every((v, i) => v === grund[i])), 'auch Hauswände und Bäume spiegeln');
-    ok(anteil(80) > anteil(60) && anteil(60) > anteil(0) && anteil(0) > 0 && anteil(0) < 0.05 && anteil(85) < 0.5, `Lack spiegelt bei flachem Blick nicht stärker (${[0, 60, 80].map((g) => anteil(g).toFixed(3))})`);
-    // nach oben der Himmel, nach unten die dunklere Straße, zur Seite die Häuser gegenüber
-    const hoch = bild({ ...U, normal: [0, 0.9, 0.436], vCw: [-1, 0, 0] }, [0, 0, 0]);
-    const tief = bild({ ...U, normal: [0, -0.9, 0.436], vCw: [-1, 0, 0] }, [0, 0, 0]);
-    const quer = bild({ ...U, normal: [0.9, 0, 0.436], vCw: [-1, 0, 0] }, [0, 0, 0]);
-    ok(hoch[2] > 2 * tief[2], `unten am Wagen spiegelt sich der Himmel statt der Straße (${hoch[2].toFixed(3)} und ${tief[2].toFixed(3)})`);
-    ok(hoch[2] > 1.8 * quer[2] && quer[2] > tief[2], `an den Seiten spiegelt sich der helle Himmel statt der Häuser gegenüber (${hoch[2].toFixed(3)} und ${quer[2].toFixed(3)})`);
-    ok(anteil(60, 0.25) < 0.7 * anteil(60, 1) && anteil(60, 0.25) > 0, `im Schatten spiegelt der Lack so hell wie in der Sonne (${anteil(60, 0.25).toFixed(3)} und ${anteil(60, 1).toFixed(3)})`);
-    // auch im Schatten behält jeder Lack seine Farbe (im ersten Entwurf wurde ein gelbes Auto dort beige, ein blaues grau)
-    const satt = (c) => 1 - Math.min(...c) / Math.max(...c);
-    const FARBEN = [[0.6, 0.32, 0.02], [0.03, 0.12, 0.4], [0.62, 0.05, 0.03], [0.04, 0.3, 0.08], [0.3, 0.1, 0.45]];
-    const oben = (g) => { const [x, , z] = winkel(g); return [0, x, z]; };
-    const blass = FARBEN.flatMap((c) => [0.25, 1.2].flatMap((licht) => [0, 30, 45, 60].map((g) => [c, licht, g, satt(bild({ ...U, diffuseColor: c, normal: oben(g), vCw: [-1, 0, 0] }, c.map((v) => v * licht))) / satt(c)]))).filter((x) => x[3] < 0.92);
-    ok(!blass.length, `Das Spiegelbild wäscht den Lack aus: ${blass.slice(0, 3).map(([c, l, g, s]) => `${c} bei Licht ${l}, ${g}°: noch ${(100 * s).toFixed(0)} % der Sättigung`).join('; ')}`);
-    ok(/if \( vCw\.x < 0\.0 \) \{\s*float cwG = [^\n]*\n[^\n]*saturate\( 4\.0 \* cwD \)/.test(F), 'die Sonne glänzt auch auf der Schattenseite des Lacks');
   }
   const cSrc = readFileSync(new URL('../src/curve.js', import.meta.url), 'utf8');
   ok(!cSrc.includes('weichAn') && !cSrc.includes('weichAlt') && !cSrc.includes('setWeich'), 'Prüfschalter von Paket B3 (schattierung, weichAlt) sind wieder weg (Entscheidung E3)');

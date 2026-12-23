@@ -1,4 +1,5 @@
-// Netze der Fahrzeuge, einmal je Typ gebaut und von allen Wagen geteilt.
+// Netze der Fahrzeuge, einmal je Typ gebaut und von allen Wagen geteilt, den fahrenden (models/vehicles.js) wie den
+// stehenden im Ort (world/kit/standwagen.js).
 //
 // Ein Wagen ist ein einziges Netz, gezeichnet mit dem Material der Palette (models/fernform.js: eine Palette als Textur,
 // je Teil eine Spalte, je Wagenfarbe eine Zeile, beim Bremsen die nächste). Er kostet nah einen Zeichenaufruf (dazu
@@ -9,8 +10,6 @@
 // Fugen, Insassen), kastenwagen.js (Transporter, Wohnmobil), sattelzug.js (Lkw), raeder.js, autotypen.js (die Maße).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { LACK } from '../curve.js';
-import { SPALTEN, TEIL, teilFarbe } from './fernform.js';
 import { Netz } from './blech.js';
 import { pkwBau } from './karosserie.js';
 import { begleitung } from './kastenwagen.js';
@@ -78,59 +77,3 @@ export const begleitNetz = (p) => einmal('begleit', () => {
 
 /** Zahlen eines Netzes für Prüfstände und Berichte: Dreiecke und Ecken. */
 export const netzZahlen = (g) => ({ dreiecke: (g.index ? g.index.count : g.attributes.position.count) / 3, ecken: g.attributes.position.count });
-
-/**
- * Geparkte Fahrzeuge für den Stadtbaukasten: dieselbe Form wie im Verkehr, Farben als Ecken-Farben (Lack weiß, die
- * Instanzfarbe färbt ihn, Fugen als dunkler Lack), Lichter aus (Rückleuchten dunkelrot, Scheinwerfer und Tagfahrlicht
- * grau, LAMP_OFF), niemand darin. Liefert drei Netze ohne Index: lack (für den Eimer mit Instanzfarbe, in der Fläche als
- * Lack vermerkt), glas (glänzend, als Glas vermerkt) und rest; userData.huelle ist die Zahl der Ecken ihrer Hülle,
- * dahinter kommen die Kleinteile. grob = true liefert die Fernform (Fassung lod 1).
- * parkNetze: ein Auto (world/kit/street.js); parkLkwNetze: der Sattelzug ohne die Plane (world/kit/rest.js).
- */
-export const parkNetze = (p, lampen, grob = false) => inEimer(pkwBau(p, grob ? 2 : 1, { geparkt: true }).geo, lampen);
-export const parkLkwNetze = (lampen, grob = false) => inEimer(sattelzugBau(grob ? 2 : 1, { geparkt: true }).geo, lampen);
-
-/** Das Netz eines Fahrzeugs nach den Spalten der Palette in die drei Netze des Stadtbaukastens zerlegt. */
-function inEimer(geo, lampen) {
-  const { position: P, normal: N, uv, lage } = geo.attributes;
-  const namen = Object.fromEntries(Object.entries(TEIL).map(([k, v]) => [v, k]));
-  // (die Sitze gehören zum Glas: Sie liegen darauf und spiegeln wie die Scheibe, matt stünden sie schwarz davor)
-  const eimer = { lack: 'lack', lackTief: 'lack', fuge: 'lack', glas: 'glas', glasHell: 'glas', sitz: 'glas' };
-  const zu = { licht: lampen.tail, linse: lampen.head, tagfahr: lampen.head };
-  const farbe = new Map();
-  const farbeVon = (name) => {
-    if (!farbe.has(name)) farbe.set(name, zu[name] !== undefined ? new THREE.Color(zu[name]).toArray() : name === 'lack' ? [1, 1, 1] : name === 'fuge' ? [0.3, 0.3, 0.3] : teilFarbe(name));
-    return farbe.get(name);
-  };
-  const teile = { lack: [[], [], []], glas: [[], [], []], rest: [[], [], []] };
-  const I = geo.index.array;
-  // (zuerst die Hülle, dann die Kleinteile darauf, je Netz)
-  let huelle = null;
-  for (let t = 0; t < I.length; t += 3) {
-    if (t === geo.userData.huelle) huelle = Object.fromEntries(Object.entries(teile).map(([k, [pos]]) => [k, pos.length / 3]));
-    const name = namen[Math.round(uv.getX(I[t]) * SPALTEN - 0.5)];
-    const [pos, nrm, col] = teile[eimer[name] ?? 'rest'];
-    const c = farbeVon(name);
-    for (let k = 0; k < 3; k++) {
-      const i = I[t + k];
-      pos.push(P.getX(i), P.getY(i), P.getZ(i));
-      nrm.push(N.getX(i), N.getY(i), N.getZ(i));
-      const hell = 1 - lage.getY(i);
-      col.push(c[0] * hell, c[1] * hell, c[2] * hell);
-    }
-  }
-  const bau = (name) => {
-    const [pos, nrm, col] = teile[name];
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-    g.userData.huelle = huelle[name];
-    return g;
-  };
-  const lack = bau('lack');
-  lack.userData.form = LACK;
-  const glas = bau('glas');
-  glas.userData.glas = true;
-  return { lack, glas, rest: bau('rest') };
-}

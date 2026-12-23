@@ -15,7 +15,7 @@ import { PAL, BACKSTEINE, REET } from './palette.js';
 import { stil, frei, abgeleitet } from './stil.js';
 import { GRUNDFELDER, SCHILD_FELDER } from './schilder.js';
 import { schriftTextur, sammleFelder } from '../../schrift.js';
-import { weich, formWert, weichheit, STANDBILD, DACH, BACKSTEIN, RINDE, CLOUD, CURVE_KOERPER, CURVE_FUSS } from '../../curve.js';
+import { weich, formWert, weichheit, rundmauer, STANDBILD, DACH, BACKSTEIN, RINDE, CLOUD, CURVE_KOERPER, CURVE_FUSS } from '../../curve.js';
 import { contactShadowTexture } from '../../textures.js';
 import { waterMaterial, flaechenFlow } from './brunnenwasser.js';
 import { amStueck, ohneWurf, keinWuerfel } from '../../util.js';
@@ -60,6 +60,17 @@ export function dachart(hex) {
   const hell = Math.max(r, g, b);
   const ziegel = hell - Math.min(r, g, b) < 0.3 * hell ? hell < 180 && !(g > b && g > 1.1 * r) : r > g && g < 0.72 * r;
   return ziegel ? DACH : 0;
+}
+const RASENTON = new Map();
+/** Ist das ein Grasgrün, wie Rasen es hat (PAL.grass und seine Nachbarn, auch etwas trocken)? Laub ist dunkler oder kälter. */
+export function rasenton(hex) {
+  let ist = RASENTON.get(hex);
+  if (ist === undefined) {
+    const [r, g, b] = [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255];
+    const satt = g - b;
+    RASENTON.set(hex, (ist = g > 130 && g < 204 && satt > 0.3 * g && r - b > 0.13 * satt && r - b < 0.84 * satt));
+  }
+  return ist;
 }
 const BACKSTEINTON = new Set([PAL.brick, CITY.brickYellow, ...Object.values(BACKSTEINE).flat()]);
 /** Trägt die Wand eines Bausteins (info aus kit.geo) in dieser Farbe Steine (curve.js BACKSTEIN)? */
@@ -603,7 +614,6 @@ export const FENSTER_U = WHITE_U + 12 / ATLAS;
 // steht (scheiben): In einer Häuserzeile hängt keine genau wie die nächste.
 const GLAS_AB = 5;
 const GLAS_ARTEN = 8;
-const GLAS_GERADE = 4; // die, die am wenigsten kippt (SCHEIBE.kipp)
 /** Bildkoordinate V einer Glasfläche; art: beliebige ganze Zahl, gleiche Zahl = gleich gehängte Scheibe. */
 export const glasV = (art) => WHITE_V + (GLAS_AB + (((art % GLAS_ARTEN) + GLAS_ARTEN) % GLAS_ARTEN)) / ATLAS;
 function fensterlicht(mat) {
@@ -623,8 +633,8 @@ function fensterlicht(mat) {
  * (steil bis 1). Nichts davon wird gezeichnet: Der gespiegelte Strahl trifft gasse Meter vor der Fassade eine gedachte
  * Zeile, und aus dem Treffpunkt folgen Haus, Dach und Fenster. Er wandert mit dem Vorbeifahren wie ein echtes Spiegelbild.
  * Jede Scheibe hängt ein wenig anders im Rahmen (kipp). Ab nah Metern verschwimmen die Einzelheiten, ab fern bleibt nur
- * Himmel oben, Häuser unten: Dort sind die Scheiben wenige Bildpunkte groß und flimmerten sonst. Front- und Heckscheiben
- * von Autos liegen schräg und sind gewölbt: Darin steht nur Himmel, und die Wolken verlaufen.
+ * Himmel oben, Häuser unten: Dort sind die Scheiben wenige Bildpunkte groß und flimmerten sonst. Glaskuppeln und andere
+ * schräge Scheiben sind gewölbt: Darin steht nur Himmel, und die Wolken verlaufen.
  */
 export const SCHEIBE = { steil: 0.2, raum: 0.7, gasse: 17, haus: 11, kipp: [0.06, 0.045], nah: 60, fern: 140, rund: [0.003, 0.012] };
 const SCHEIBEN_VERT = /* glsl */ `#include <begin_vertex>
@@ -639,7 +649,7 @@ const SCHEIBEN_BILD = /* glsl */ `varying vec3 vScheibe;
 #if defined( CW_SUN ) && defined( USE_FOG )
 // Spiegelbild (rgb) und sein Anteil (a). n: Normale, v: zum Auge, s: zur Sonne; ort: wo auf der Scheibe; art: welche der
 // acht; licht: Sonne; sicht: 1 besonnt … 0 im Schatten; fern: 0 nah … 1 fern; rund: 1, wo sich das Glas so stark wölbt,
-// dass die ganze Häuserzeile auf wenige Bildpunkte schrumpft (Ecken der Autoscheiben): dort standen Streifen und Karos
+// dass die ganze Häuserzeile auf wenige Bildpunkte schrumpft (enge Rundungen): dort standen Streifen und Karos
 vec4 cwScheibe( vec3 n, vec3 v, vec3 s, vec3 ort, float art, vec3 licht, vec3 sicht, float klar, float fern, float rund ) {
   vec3 q = normalize( vec3( n.z + 1e-4, 0.0, - n.x ) );
   vec2 k = ( fract( art * vec2( 0.618, 0.382 ) + 0.1 ) - 0.5 ) * vec2( ${SCHEIBE.kipp.map((x) => x.toFixed(3)).join(', ')} );
@@ -1047,6 +1057,18 @@ export const einheit = (x, y, z) => {
   return [x / l, y / l, z / l];
 };
 
+/**
+ * Halbmesser (m) einer Wand, die sich von der Ecke a zur Ecke b um eine senkrechte Achse dreht: Abstand der Ecken geteilt
+ * durch den Unterschied ihrer Normalen, beides waagerecht. 0, wo sie eben ist, auch an einem Bogen oder einem First. P, N:
+ * Orte und Normalen, e, q: Lage und Drehung des Teils.
+ */
+function rundung(P, N, e, q, a, b) {
+  const [n, m] = [a, b].map((i) => einheit(...[0, 1, 2].map((k) => q[k] * N[i] + q[k + 3] * N[i + 1] + q[k + 6] * N[i + 2])));
+  if (Math.abs(n[0] * m[2] - n[2] * m[0]) < 1e-3) return 0;
+  const [x, y, z] = [0, 1, 2].map((k) => P[b + k] - P[a + k]);
+  return laenge(e[0] * x + e[4] * y + e[8] * z, 0, e[2] * x + e[6] * y + e[10] * z) / laenge(m[0] - n[0], 0, m[2] - n[2]);
+}
+
 /** Ein Eimer: sammelt Dreiecke (Ort, Normale, Farbe, bei G auch Atlas-Koordinaten, bei W die Angaben zur Bewegung). */
 class Part {
   constructor(bau, withUv, withFlow = false, gefiltert = false, matt = false) {
@@ -1055,7 +1077,7 @@ class Part {
     // Instanzfarbe; nicht bei W und L: Wasser und Lichter behalten ihre Farbe)
     this.stil = gefiltert;
     this.ecken = 0;
-    // Kleinteile (geometrie): von welcher bis vor welche Ecke
+    // Kleinteile (ohneSchatten): von welcher bis vor welche Ecke
     this.klein = [];
     // was das matte Material zeichnet (T, F, R), trägt cwForm (curve.js WEICH): Höhe über dem Fuß in Bandbreiten des
     // Kontakt-AO (Bau.band) und das Kennzeichen organischer Formen (Bau.weich)
@@ -1140,6 +1162,9 @@ class Part {
     // Glas (o.glas: welche Scheibe; false: keins; sonst sagt es die Farbe)
     const glas = L.uv && !L.fl && !UV && o?.glas !== false && (o?.glas !== undefined || GLAS.has(col)) ? glasV(o?.glas ?? Math.round((P[0] + e[12]) * 3.7) + Math.round((P[1] + e[13]) * 2.3)) : WHITE_V;
     const noShade = !!(o && o.flat);
+    const mauer = L.f && !B.weich && B.backstein?.has(c);
+    const rasen = L.f && !N && !B.weich && typeof c === 'number' && rasenton(c);
+    let r = 0;
     let ecke = this.ecken;
     for (let t = 0; t < idx.length; t += 3) {
       const ia = idx[t] * 3;
@@ -1165,6 +1190,15 @@ class Part {
         ib = ic;
         ic = sw;
       }
+      let art = B.weich;
+      // Backstein (Bau.backstein), wo die Wand steht. Ist sie rund, zählt für alle ihre Flächen derselbe Halbmesser
+      if (mauer && Math.abs(einheit(q[0] * fx + q[3] * fy + q[6] * fz, q[1] * fx + q[4] * fy + q[7] * fz, q[2] * fx + q[5] * fy + q[8] * fz)[1]) < 0.1) {
+        const rund = N ? rundung(P, N, e, q, ia, ib) || rundung(P, N, e, q, ia, ic) : 0;
+        r ||= rund;
+        art = rund ? rundmauer(r) : BACKSTEIN;
+      }
+      // Rasen: jede größere Fläche in Grasgrün, die nach oben schaut (Vorgarten, Park, Spielfeld), trägt Halme wie Reet
+      if (rasen && fl > 8 && einheit(q[0] * fx + q[3] * fy + q[6] * fz, q[1] * fx + q[4] * fy + q[7] * fz, q[2] * fx + q[5] * fy + q[8] * fz)[1] > 0.7) art = RINDE;
       for (let s = 0; s < 3; s++) {
         const i = s === 0 ? ia : (s === 1) !== flip ? ib : ic;
         const x = P[i];
@@ -1179,7 +1213,7 @@ class Part {
         const NZ = q[2] * nx + q[5] * ny + q[8] * nz;
         const nl = laenge(NX, NY, NZ) || 1;
         let k = noShade ? k0 : k0 * B.shade(Y);
-        if (L.f) L.f[ecke] = formWert(noShade || !B.band ? null : (Y - (B.licht ?? 0)) / B.band, B.weich, B.licht !== null);
+        if (L.f) L.f[ecke] = formWert(noShade || !B.band ? null : (Y - (B.licht ?? 0)) / B.band, art, B.licht !== null);
         // Flächen, die nach unten schauen, bekommen nur Bodenlicht (Himmelslicht von unten und das Licht vom
         // sonnigen Pflaster, siehe SOFT_GLSL): etwas aufhellen, damit Balkone, Markisen und Traufen nicht absaufen
         // (Laub nicht, o.laub: Unter einem Busch und in einer Krone soll es dunkel sein, wie bei den Bäumen, geometrie)
@@ -1225,13 +1259,11 @@ class Part {
    * Fichten der Orte (kit/baeume.js polsterKrone, fichteKrone). Lage und Normalen folgen der Lage des Bauteils, die
    * Farben bekommen den Bodenschatten wie alle; Stilfilter und Umfärben nicht (die Farben sind schon die der Palette),
    * auch nicht das Aufhellen nach unten (die dunklen Unterseiten der Polster sind gewollt). Organisch (weich); eine
-   * Geometrie kann in userData.form selbst mitbringen, was sie ist (Lack: models/autobau.js parkNetze), in
-   * userData.glas, dass sie Glas ist (scheiben), und in userData.huelle, wie viele Ecken einen Schatten werfen: Was
-   * danach kommt, sind Kleinteile darauf. schatten false: Sie wirft gar keinen.
+   * Geometrie kann in userData.form selbst mitbringen, was sie ist (Nadeln: kit/baeume.js).
    */
-  geometrie(g, organisch = true, schatten = true) {
+  geometrie(g) {
     const B = this.bau;
-    const form = g.userData.form ?? organisch;
+    const form = g.userData.form ?? true;
     const e = B.m.elements;
     const q = B.nm.elements;
     const P = g.attributes.position.array;
@@ -1264,7 +1296,7 @@ class Part {
         if (L.f) L.f[ecke] = formWert(B.band ? (Y - (B.licht ?? 0)) / B.band : null, form, B.licht !== null);
         if (L.uv) {
           L.uv[ecke * 2] = WHITE_U;
-          L.uv[ecke * 2 + 1] = g.userData.glas ? glasV(GLAS_GERADE) : WHITE_V;
+          L.uv[ecke * 2 + 1] = WHITE_V;
         }
         if (L.fl) {
           L.fl.fill(0, ecke * 4, ecke * 4 + 4);
@@ -1273,9 +1305,15 @@ class Part {
         ecke++;
       }
     }
-    const h = this.ecken + (schatten ? g.userData.huelle ?? n : 0);
-    if (h < ecke) this.klein.push([h, ecke]);
     this.ecken = ecke;
+    return this;
+  }
+
+  /** Was fn ablegt, wirft keinen Schatten: Kleinteile, deren Schatten man nicht sähe. */
+  ohneSchatten(fn) {
+    const von = this.ecken;
+    fn();
+    if (this.ecken > von) this.klein.push([von, this.ecken]);
     return this;
   }
 
@@ -1493,9 +1531,9 @@ class Part {
    * Blüte um p auf der Achse n (Einheitsvektor), Radius r: fünf Blätter um eine Mitte. stufe 2: runde Blätter, dazwischen
    * Kerben, eine erhabene Mitte in eigener Farbe (26 Dreiecke; am Brunnen, Bau.zu, 20 mehr für die Unterseite, sonst sähe
    * man von unten durch sie hindurch). 1: ein gezackter Kranz (10; Geranien am Fenster, davon stehen Hunderte im Bild).
-   * 0: ein Fünfeck (5, in der Ferne).
+   * 0: ein Fünfeck (5, in der Ferne). art: ihre Weichheit (curve.js), Vorgabe wie jede Pflanze.
    */
-  bluete(p, n, r, col, dreh = 0, stufe = this.bau.lod > 0 ? 0 : 2) {
+  bluete(p, n, r, col, dreh = 0, stufe = this.bau.lod > 0 ? 0 : 2, art = true) {
     const quer = Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
     const t = einheit(quer[1] * n[2] - quer[2] * n[1], quer[2] * n[0] - quer[0] * n[2], quer[0] * n[1] - quer[1] * n[0]);
     const u = [n[1] * t[2] - n[2] * t[1], n[2] * t[0] - n[0] * t[2], n[0] * t[1] - n[1] * t[0]];
@@ -1513,7 +1551,7 @@ class Part {
       }
       const idx = [];
       for (let i = 0; i < rand.length; i++) idx.push(0, 1 + i, 1 + ((i + 1) % rand.length));
-      this.bau.organisch(() => this.mesh(P, N, idx, farbe, null, null, K), true);
+      this.bau.organisch(() => this.mesh(P, N, idx, farbe, null, null, K), art);
     };
     const w = TAU / 5;
     const fuenf = [0, 1, 2, 3, 4].map((j) => dreh + j * w);
@@ -2035,7 +2073,9 @@ const BAUTEN = new Set(['town', 'city', 'village', 'rest', 'landmark']);
  * fuss: Bandbreite (m) des schmalen, kräftigen Kontakt-AO darüber (curve.js WEICH), Vorgabe ein Zehntel von fade;
  * 0 (und Vorgabe bei low = 1, ohne Bodenschatten) heißt ohne. weich (Eigenschaft, beim Bauen umzuschalten):
  * organische Form (Kronen, Büsche, Figuren) mit weichem Lichtübergang und Kantenlicht. licht (ebenso): Höhe der Strahler,
- * die das Gebaute nachts von unten anleuchten (curve.js STRAHLER), null: keine.
+ * die das Gebaute nachts von unten anleuchten (curve.js STRAHLER), null: keine. backstein (ebenso): die Farben, in denen
+ * stehende Wände aus Backstein sind (Set), null: keine. Nur für Wahrzeichen, die Häuser der Orte bekommen ihre Farbe erst
+ * beim Verschmelzen (geoRaten).
  * zu: Stäbe, Zylinder, Kugelkappen und runde Kästen haben ohne weitere Angabe auch unten und an den Enden eine Fläche
  * (Brunnen aus der Nähe: Mini Adam und die Kameras der Folge schauen von unten zu ihnen hinauf).
  */
@@ -2047,6 +2087,7 @@ export class Bau {
     this.band = fuss ?? (low < 1 ? fade * 0.1 : 0);
     this.weich = false;
     this.licht = null;
+    this.backstein = null;
     this.m = new THREE.Matrix4();
     this.nm = new THREE.Matrix3();
     this.flip = false;
@@ -2075,6 +2116,15 @@ export class Bau {
     this.weich = art;
     fn();
     this.weich = w;
+    return this;
+  }
+
+  /** fn baut Wände, die in diesen Farben aus Backstein sind. */
+  mauerwerk(farben, fn) {
+    const b = this.backstein;
+    this.backstein = new Set(farben);
+    fn();
+    this.backstein = b;
     return this;
   }
 
@@ -2706,7 +2756,7 @@ export function* teilungRaten(geo) {
 export const composeGeo = (items, opts) => amStueck(geoRaten(items, opts));
 /**
  * composeGeo in Teilen: ein Generator, der zwischendurch das Bild weiterlaufen lässt (xxl/raten.js) und dasselbe ergibt.
- * Kleinteile (Part.geometrie) stehen im Index alle am Ende, ab userData.huelle: Der Schatten lässt sie aus (composeRaten).
+ * Kleinteile (Part.ohneSchatten) stehen im Index alle am Ende, ab userData.huelle: Der Schatten lässt sie aus (composeRaten).
  */
 export function* geoRaten(items, { teilen = true } = {}) {
   const ecken = (g) => (g ? (teilen ? teilung(g).uniq.length : g.attributes.position.count) : 0);
@@ -2939,8 +2989,8 @@ export function fleckGeo(items) {
  */
 export const compose = (core, items, opts) => amStueck(composeRaten(core, items, opts));
 /**
- * Das Netz m wirft nur den Schatten seiner Hülle: Die Kleinteile, die in g hinter userData.huelle stehen (Leuchten,
- * Griffe und Scheiben geparkter Autos), überspringt es in beiden Schattenkarten der Sonne, ihren Schatten sähe man nicht.
+ * Das Netz m wirft nur den Schatten seiner Hülle: Die Kleinteile, die in g hinter userData.huelle stehen, überspringt es in
+ * beiden Schattenkarten der Sonne, ihren Schatten sähe man nicht.
  */
 function schattenDerHuelle(m, g) {
   const nurHuelle = () => g.setDrawRange(0, g.userData.huelle);
@@ -3049,7 +3099,8 @@ export function stumm(fn, nurStunden = false) {
 /**
  * Baukasten aus einer Tabelle von Bausteinen. defs[name] = { kind, tints, weight, far, fade, low, fuss, zu (siehe Bau;
  * Schilder, kind 'sign', ohne Fuß; Brunnen, kind 'fountain', immer zu), make(b, lod) → info, build(kit, opts) → Group (nur
- * für Einzelstücke mit Text oder beweglichen Teilen) }.
+ * für Einzelstücke mit Text oder beweglichen Teilen), statt: Es ist eine Spielart dieses Bausteins und zieht aus der
+ * Zufallsfolge des Spiels genau das, was er an seiner Stelle zöge }.
  */
 export function makeKit(F, defs) {
   const core = cityCore(F);
@@ -3080,6 +3131,7 @@ export function makeKit(F, defs) {
       if (!def.make) return null;
       const lod = far && def.far ? 1 : 0;
       const key = name + '|' + lod;
+      if (def.statt) kit.geo(def.statt, far);
       let g = cache.get(key);
       if (!g) {
         const bau = () => {
@@ -3099,8 +3151,8 @@ export function makeKit(F, defs) {
               Math.random = w;
             }
           });
-          if (n) schuld.set(key, n);
-        } else g = bau();
+          if (n && !def.statt) schuld.set(key, n);
+        } else g = def.statt ? ohneWurf(bau) : bau();
         cache.set(key, g);
       } else if (!STUMM && !STUNDUNG && schuld.has(key)) {
         for (let i = schuld.get(key); i > 0; i--) Math.random();

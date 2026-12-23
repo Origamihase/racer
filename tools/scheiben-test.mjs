@@ -3,7 +3,8 @@
 // Vorher waren die Fenster gemalte blaue Flächen, in jeder Straße gleich, egal von wo man schaut. Jetzt steht in ihnen der
 // Himmel mit seinen Wolken und darunter die Häuserzeile gegenüber (world/kit/citycore.js, scheiben). Geprüft ohne
 // Grafikkarte:
-//  1. Welche Flächen spiegeln: in jedem Haus und an jedem parkenden Auto, nah und fern, jede Scheibe und sonst nichts.
+//  1. Welche Flächen spiegeln: in jedem Haus, nah und fern, jede Scheibe und sonst nichts, und die Scheiben jedes
+//     stehenden Wagens (die spiegeln wie die im Verkehr).
 //  2. Eine Scheibe, ein Spiegelbild: Was hinter demselben Glas liegt (Gardine, Rollo, Auslage), gehört zu ihr, und sie hängt
 //     nah wie fern gleich im Rahmen.
 //  3. Das Bild in der Scheibe, gerechnet mit dem Text des Shaders selbst.
@@ -16,6 +17,9 @@ const THREE = await import('three');
 const { W, CLOUD, sunUniforms } = await import('../src/curve.js');
 const { Bau, FENSTER_U, PAL, SCHEIBE, cityCore, mix } = await import('../src/world/kit/citycore.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
+const { CAR_TYPES } = await import('../src/models/autotypen.js');
+const { TEIL, paletteLesen } = await import('../src/models/fernform.js');
+const { wagenFlaechen } = await import('./lib/stehwagen.mjs');
 
 let checks = 0;
 let fails = 0;
@@ -149,8 +153,14 @@ const innen = (e, m) => {
   ok(!gemischt.length, `Gardine, Rollo oder Auslage spiegeln anders als ihre Scheibe, an ${erste(gemischt)}`);
   ok(!vorbei.length, `neben Rollo oder Laibung scheint nachts Licht am Rahmen vorbei, an ${erste(vorbei)}`);
   ok(!weg.length, `nah und fern spiegelt verschieden viel, an ${erste(weg)}`);
-  for (const auto of ['carSmall', 'carCompact', 'carVan', 'carVanSurf']) {
-    for (const fern of [false, true]) ok(dreiecke(kits.street.geo(auto, fern).gloss).filter((d) => glas(...d.uv[0])).reduce((s, d) => s + d.a, 0) > 2, `${auto}${fern ? ' fern' : ''}: Die Scheiben des parkenden Autos spiegeln nicht`);
+  // Stehende Wagen haben die Scheiben des Verkehrs: in jeder Form gleich viel Glas, glatt und mit einem Rest Metall
+  for (const typ of [...Object.keys(CAR_TYPES), 'lkw']) {
+    const m2 = ['nah', 'mitte', 'fern'].map((form) => wagenFlaechen(typ, form).filter((t) => t.teil === 'glas' || t.teil === 'glasHell').reduce((s, { p: [a, b, c] }) => s + new THREE.Triangle(...[a, b, c].map((q) => new THREE.Vector3(...q))).getArea(), 0));
+    ok(Math.min(...m2) > 2.5 && Math.min(...m2) > 0.8 * m2[0], `${typ}: Der stehende Wagen hat ${m2.map((v) => v.toFixed(1)).join(', ')} m² Glas (nah, Mitte, fern)`);
+  }
+  for (const teil of ['glas', 'glasHell']) {
+    const { r, m } = paletteLesen(0xc9372c, TEIL[teil], 'steht');
+    ok(r < 0.15 && m > 0.25, `Die Scheiben stehender Wagen spiegeln nicht (${teil}: Rauheit ${r.toFixed(2)}, Metall ${m.toFixed(2)})`);
   }
 }
 {
@@ -310,8 +320,8 @@ const innen = (e, m) => {
   // Sonnenblitz: nur wer genau im Spiegelbild der Sonne steht, nur aus besonntem Glas, nie aus dem Spiegelbild eines Hauses
   const blitz = (y, sonneY, sicht = [1, 1, 1]) => { const v = dir([-1, 0.25, 0.4]); const r = [v[0], sonneY, -v[2]]; const n = [-1, 0, 0]; const w = (s) => bild({ uCloudTex: () => [0, 0, 0, 1], fogColor: DUNST }, n, dir([v[0], -sonneY, v[2]]), dir(r), [10, y, -20], 4, [0, 0, 0], s, 1, 0, 0).slice(0, 3); return hell(w(sicht)) - hell(w([0, 0, 0])); };
   ok(blitz(12, 0.9) > 5 && blitz(2, 0.02) < 0.01 && blitz(12, 0.9, [0, 0, 0]) === 0, `die Sonne blitzt falsch im Glas (${blitz(12, 0.9).toFixed(2)}, hinter Häusern ${blitz(2, 0.02).toFixed(2)})`);
-  // Front- und Heckscheiben: schräg, also Himmel statt Häuser. In ihrer Wölbung verlaufen die Wolken, harte Kanten darin
-  // sahen aus wie Scherben
+  // Schräge, gewölbte Scheiben (Glaskuppeln, bis zum 23.12.2026 auch die geparkten Autos): Himmel statt Häuser. In ihrer
+  // Wölbung verlaufen die Wolken, harte Kanten darin sahen aus wie Scherben
   let haeuser = 0;
   for (let hoch = 0.65; hoch < 1.2; hoch += 0.05) {
     const n = [0, Math.sin(hoch), Math.cos(hoch)];
@@ -332,9 +342,9 @@ const innen = (e, m) => {
       vor = h;
     }
   }
-  ok(!haeuser, `in Front- und Heckscheiben spiegeln sich Häuser statt Himmel (${haeuser} Blicke)`);
-  // An den Ecken der Autoscheiben dreht sich das Glas auf wenigen Bildpunkten von der Seite nach vorn: Die ganze
-  // Häuserzeile schrumpft dort zusammen, und ihre Fenster standen als Streifen und Karos darin
+  ok(!haeuser, `in schrägen Scheiben spiegeln sich Häuser statt Himmel (${haeuser} Blicke)`);
+  // In engen Rundungen dreht sich das Glas auf wenigen Bildpunkten von der Seite nach vorn: Die ganze Häuserzeile schrumpft
+  // dort zusammen, und ihre Fenster standen als Streifen und Karos darin
   const streifen = (rund) => {
     let hin = 0;
     for (let auto = 0; auto < 30; auto++) {
@@ -350,8 +360,8 @@ const innen = (e, m) => {
     }
     return hin;
   };
-  ok(!streifen(1), `in den Ecken der Autoscheiben stehen Streifen (${streifen(1)})`);
-  ok(kante < 0.2, `in der gewölbten Frontscheibe stehen harte Kanten (bis ${(100 * kante).toFixed(0)} % Unterschied auf 0,2 Grad)`);
+  ok(!streifen(1), `in engen Rundungen stehen Streifen (${streifen(1)})`);
+  ok(kante < 0.2, `in der gewölbten Scheibe stehen harte Kanten (bis ${(100 * kante).toFixed(0)} % Unterschied auf 0,2 Grad)`);
 }
 
 // --- 4. Nachts -----------------------------------------------------------------------------------------------------------

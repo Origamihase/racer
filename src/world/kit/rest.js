@@ -6,9 +6,7 @@
 // Mitte ihrer Grundfläche im Ursprung (centre). Alles hält eine Nahaufnahme aus 2–4 m in 1,2 m Höhe aus.
 import * as THREE from 'three';
 import { PAL, CITY, mix, makeKit, textPanel, textMaterial, fitFont, FONT, Bau, compose } from './citycore.js';
-import { LAMP_OFF } from './street.js';
-import { parkLkwNetze } from '../../models/autobau.js';
-import { ohneWurf } from '../../util.js';
+import { CAR_TYPES } from '../../models/autotypen.js';
 
 const TAU = Math.PI * 2;
 const C = {
@@ -371,21 +369,12 @@ function plane(b) {
     F.box(s * (d - 0.1), 1.9, hinten + 0.03, 0.2, 0.05, 0.03, C.tyre, { skip: 'k' });
   }
 }
-const lkwNetze = new Map();
 defs.lkw_stehend = {
   kind: 'rest', far: true,
   tints: [PAL.awning[1], PAL.red, PAL.frame, PAL.awning[3], PAL.awning[2], PAL.door[2]],
   make(b) {
-    const grob = b.lod > 0;
-    if (!lkwNetze.has(grob)) lkwNetze.set(grob, ohneWurf(() => parkLkwNetze(LAMP_OFF, grob)));
-    const netz = lkwNetze.get(grob);
-    b.xf([0, 0, 0], [0, Math.PI, 0], 1, () => {
-      b.T.geometrie(netz.lack, false);
-      b.G.geometrie(netz.glas, false);
-      b.F.geometrie(netz.rest, false);
-      plane(b);
-    });
-    return { w: 2.6, d: 16.5, h: 4.0, centre: true };
+    b.xf([0, 0, 0], [0, Math.PI, 0], 1, () => plane(b));
+    return { w: 2.6, d: 16.5, h: 4.0, centre: true, fleck: [3.2, 17.4], wagen: [{ typ: 'lkw', x: 0, y: 0, z: 0, ry: Math.PI }] };
   },
 };
 
@@ -1123,11 +1112,13 @@ const POSTS = [[-5.2, 'dc'], [0, 'dc'], [5.2, 'dc'], [-10.7, 'ac'], [10.7, 'ac']
 // die Reihe der Säulen: Tiefe z im Park, Hof y (darauf stehen sie)
 const ROW = { z: -5.3, y: 0.05 };
 // Geparkte Autos (Bucht, Baustein aus kit/street.js), wie kit/layout.js sie hinstellt: vorwärts eingeparkt, 0,2 m
-// tiefer als die Buchtmitte, ihr Kabel steckt schon an der nächsten Säule. L, W, wz: Länge, Breite und Vorderachse wie
-// toyCar in street.js; die Buchse sitzt in der Flanke zur Säule hinter dem vorderen Radkasten, hoch oben auf dem
-// geraden Stück der Flanke (y, unter der Rundung zur Gürtellinie), 0,55 m hinter der Achse.
-const PARKED = [[0, 'carCompact'], [6, 'carSmall'], [7, 'carCompact']];
-const PARKED_CAR = { carCompact: { L: 3.9, W: 1.72, wz: 1.21, y: 0.6 }, carSmall: { L: 3.2, W: 1.62, wz: 1.0, y: 0.56 } };
+// tiefer als die Buchtmitte, ihr Kabel steckt schon an der nächsten Säule. Die Buchse sitzt in der Flanke zur Säule hinter
+// dem vorderen Radkasten, 0,55 m hinter der Achse (wz: die liegt so weit vor der Mitte), auf dem geraden Stück der Flanke
+// (y). W: so breit ist der Wagen an dieser Stelle (gemessen am Blech der Nahform, tools/citykit-test.mjs). Hier laden nur
+// die beiden Typen ohne Auspuff.
+const PARKED = [[0, 'carVan'], [6, 'carSmall'], [7, 'carVan']];
+const parkedCar = (typ, W, y) => ({ L: CAR_TYPES[typ].L, W, wz: CAR_TYPES[typ].L / 2 - CAR_TYPES[typ].axles[0], y });
+const PARKED_CAR = { carVan: parkedCar('suv', 1.875, 0.65), carSmall: parkedCar('klein', 1.652, 0.56) };
 const PORT_BEHIND = 0.55;
 /** Buchsen der geparkten Autos an der Säule bei x (Rahmen der Säule): Seite → [x, y, z]. */
 export function parkedPorts(x) {

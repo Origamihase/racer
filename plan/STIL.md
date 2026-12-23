@@ -43,6 +43,20 @@ Nachbearbeitung, keine zusätzlichen Lichter.
   oder Schiefer, `REET` ist Reet, Kupfer, Schnee, heller Stein und Zeltstoff bleiben glatt. Eine Hauswand ist aus Backstein,
   wenn sie einen Ton aus `BACKSTEINE` (`kit/palette.js`) hat. Ein graues oder rotes Dach aus Blei oder Stoff bekommt
   `glatt: true`. `steine-test` prüft das.
+- Bauwerke haben feste Farben. Welche davon Backstein sind, sagt `backstein: [Farben]` in der Anmeldung (`landmark`) oder
+  `klinker(Teil, weitere Farben)` um ein Teil eines Brunnenplatzes (23.12.2026). Giebelhäuser, Speicher und Fabriken in
+  Backsteinrot (`P.brick`) sind von selbst gemauert. Steine trägt nur, was steht: Bögen von unten, Simse und Dächer nicht.
+  An einem runden Turm zählt der Winkel statt des Orts (`rundmauer` in `src/curve.js`), ein Viertel hat ganze Steine, so geht
+  der Verband auf. Dafür muss vorn und hinten eine Ecke liegen. Ein Achteck bekommt ebene Seiten (`facet`), und wo ein
+  schräger Fuß an eine Wand stößt, bleibt die Kante scharf (`crease: 2`), sonst sieht man dort keine Steine. Nur mit Beleg
+  ([ORTE.md](ORTE.md)). `steine-test`, Punkt 6, prüft das.
+- Rasen trägt Halme, dieselbe Struktur wie Reet (`RINDE`, 23.12.2026). Niemand meldet ihn an: Jede Fläche ab 4 m² je Dreieck,
+  die in Grasgrün (`rasenton` in `kit/citycore.js`) flach gebaut ist und nach oben schaut, bekommt sie, vom Vorgarten bis zum
+  Spielfeld. Berge mit ihren weichen Normalen bleiben, wie sie sind; eine Fläche mit eigenen Normalen sagt es selbst
+  (`organisch(…, RINDE)`). Der Rasen im Ort (`rasen` in `kit/blumen.js`) ist längs der Straße in Streifen von 2 m gemäht, 10 %
+  heller und dunkler, mit weichen Kanten. Auf gut der Hälfte der Stücke blühen Gänseblümchen und Löwenzahn in Flecken, am
+  Gehweg steht das Gras etwas länger. Blümchen und Halme (`WIESE`) versinken zwischen 45 und 80 m im Boden, sonst flimmerten
+  sie, und werfen keinen Schatten. `rasen-test` prüft das.
 - Die Kronen der Bäume in den Orten sind unten und oben so hell wie die der Landschaft (`polsterKrone`). `baeume-test` misst
   es.
 - Am Busch der Landschaft liegen fünf Blüten mit fünf Blättern und gelber Mitte flach auf dem Laub. An den Seitenwänden der
@@ -62,16 +76,11 @@ Nachbearbeitung, keine zusätzlichen Lichter.
   nimmt `uferMaterial` und sagt mit `mitUferrand`, wie weit jede Ecke vom Wasser weg ist.
 - Bodenschatten reichen rund 45 cm über jeden Wagen hinaus und liegen flach auf der Straße. Landstraßen und Zubringer
   haben alle 4 m eine Stützstelle, ihre Kurven sind rund.
-- Der Lack der parkenden Autos ist glatt statt verputzt (`LACK` in `curve.js`, ein Kennzeichen je Eckpunkt im matten
-  Material des Stadtbaukastens). Er spiegelt oben den Himmel, an den Seiten die dunkleren Häuser gegenüber und unten die
-  Straße, je flacher der Blick, desto mehr. Das Spiegelbild trägt die Farbe des Lacks mit und ist im Schatten dunkler:
-  Ein kräftiges Rot oder Gelb bleibt kräftig, auch im Schatten. Dafür gibt es kein Bild der Umgebung, die Farbe des Himmels
-  ist die des Dunstes am Horizont. `oberflaechen-test` und `licht-test` prüfen all das.
 - Fensterscheiben spiegeln am Tag (`scheiben` in `kit/citycore.js`): oben den Himmel mit seinen Wolken, darunter die
   Häuserzeile gegenüber, je flacher der Blick, desto mehr. Gezeichnet wird dafür nichts, auch kein Bild der Umgebung: Der
   gespiegelte Blick trifft 17 m vor der Fassade eine gedachte Zeile, und aus dem Treffpunkt folgen Haus, Dach und Fenster.
-  So zieht das Bild beim Vorbeifahren durch die Scheiben. Jede hängt ein wenig anders im Rahmen. In den schrägen, gewölbten
-  Scheiben der parkenden Autos steht nur Himmel. Wer ein Fenster baut, meldet nichts an: Glas ist, was eine Glasfarbe der
+  So zieht das Bild beim Vorbeifahren durch die Scheiben. Jede hängt ein wenig anders im Rahmen. In schrägen, gewölbten
+  Scheiben (Glaskuppeln) steht nur Himmel. Wer ein Fenster baut, meldet nichts an: Glas ist, was eine Glasfarbe der
   Palette hat oder überwiegend aus ihr gemischt ist (`GLAS`); was dahinter hängt, bekommt mit `glas:` die Nummer seiner
   Scheibe. Ferne Wahrzeichen mit eigenen Farben bleiben matt, im Dunst sähe man es nicht. `scheiben-test` prüft das.
 - Die Wagen des Verkehrs und die geparkten Autos der Orte sind seit dem 23.12.2026 runde Spielzeugautos mit einem eigenen
@@ -82,10 +91,16 @@ Nachbearbeitung, keine zusätzlichen Lichter.
   der Karosserie und hebt es gemeinsam ab; damit es in der Ferne nicht flimmert, rückt es der Vertex-Shader über das
   Attribut `lage` ein paar Tiefenstufen zum Auge. Derselbe Shader dreht die Räder. Wer ein Teil ergänzt, setzt es dort
   ein und nicht als eigenes Netz. `autobau-test`, `fernverkehr-test` und `nachtlicht-test` prüfen das.
-- Auch was im Ort steht, kommt aus diesem Bauplan: die geparkten Autos, die Lkw in den Wartespuren der Terminals und die
-  Autos auf dem Autozug (`parkNetze` und `parkLkwNetze` in `autobau.js`, `stehendesAuto` in `kit/street.js`), ohne Leute
-  und mit Lichtern aus. Tiefenstufen gibt es dort nicht, jede Lage liegt mindestens einen Millimeter vor der nächsten.
-  Leuchten, Griffe und Fugen (`n.klein` in `blech.js`) werfen keinen Schatten.
+- Was im Ort steht, sind seit dem 23.12.2026 genau diese Wagen („Parkende Wagen sollen bitte auch verschöndert werden.“):
+  am Straßenrand, an Ladesäulen und bei La Famila, die Lkw und Autos in den Wartespuren der Terminals und auf dem Autozug
+  (`src/world/kit/standwagen.js`). Netze, Maße, Lack, Scheiben, Kennzeichen und Aufkleber sind die des Verkehrs, nur sitzt
+  niemand darin, und kein Licht ist an (`LAMPE_AUS` in `fernform.js`). Ein Baustein sagt in `info.wagen`, welcher Wagen wo
+  steht, eigene Flächen zeichnet er dafür nicht. Schatten wirft von jedem Wagen nur die Hülle: Leuchten, Griffe und Fugen
+  (`n.klein` in `blech.js`) bleiben weg.
+- Am Straßenrand parken sieben Typen in ihren echten Längen (`src/world/kit/parkreihe.js`). Silber, Weiß und Grau sind
+  dort seltener als im Verkehr, vier von fünf haben eine kräftige Farbe, und keiner sieht einem der beiden Wagen vor ihm
+  ähnlich. Kaum einer steht genau in der Reihe. Lieferwagen parken nicht, wo man zwischen den Häusern auf ein Wahrzeichen
+  sieht. `standwagen-test` prüft das.
 - Am Rand der Straßen wachsen Grasbüschel und Wiesenblumen (`src/world/gras.js`): kleine dicht an der Kante des Asphalts,
   Horste am Rand des gemähten Streifens, lockerer in der Wiese dahinter und um die Füße der Bäume. Sie stehen in Flecken,
   nicht als Teppich, und jeder Fleck blüht in einer Farbe. Ein Halm nimmt am Fuß die Farbe der Wiese unter ihm und wird
@@ -252,7 +267,8 @@ neues Teil kommt dort dazu, nicht als eigenes Netz.
     Seitenfenster früher).
   - Verkehr: mittlere Form ab 40 m, Fernform ab 200 m, beide aus demselben Bauplan wie die Nahform (`MITTE` und `FERN` in
     `src/models/vehicles.js`; zoomt die Kamera, entsprechend weiter weg); Polizei, Begleitfahrzeug und Schwertransport haben
-    keine Fernform. Geparkte Autos nehmen die mittlere Form mit feinerem Gesicht, ab 260 m die Fernform.
+    keine Fernform. Geparkte Wagen wechseln früher: Die volle Form haben höchstens acht zugleich bis 28 m vor dem Auge,
+    die mittlere reicht bis 100 m, im Rückspiegel bis 40 m (`STAND` in `src/world/kit/standwagen.js`).
   - Häuser: Fernform ab 260 m; Hinterhäuser der 2. und 3. Reihe in eigener schlichter Form (B9b).
   - Menschen: ein Grundkörper im Maß 1 : 4,5 (B11) mit Gelenken, Gesicht, Händen und eigener Kleidung (23.12.2026,
     `src/world/kit/figur.js`), rund bis 11 m, voll bis 34 m, sparsam bis 60 m, einfach dahinter (`NETZE` in

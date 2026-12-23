@@ -1,8 +1,8 @@
 // Gesicht und Einzelheiten der Pkw (models/karosserie.js): Scheinwerfer, Grill, Stoßfänger, Rückleuchten, Fugen, Griffe,
 // Spiegel, Wischer und was man durch die Scheiben sieht. Fast alles liegt als Auflage auf dem Blech oder dem Glas
 // (models/blech.js Grund); wo es sitzt, steht je Typ in models/autotypen.js. Die mittlere Form (stufe 1) und die ferne (2)
-// haben nur, was man dort noch sieht: Leuchten, Grill, Stoßfänger, Spiegel. Geparkte Autos (K.fein in der mittleren Form)
-// liegen dazwischen: mit Fugen, Leuchten und Sitzen, aber mit einfacheren Rundungen und ohne Leute.
+// haben nur, was man dort noch sieht: Leuchten, Grill, Stoßfänger, Spiegel. (In stehenden Wagen fehlen die Leute:
+// world/kit/standwagen.js lässt sie aus dem Netz.)
 import { lerp } from '../util.js';
 import { band, imFeld, Netz, oval, quader, ring, rundeck, stab, teilfeld } from './blech.js';
 import { SCHILD_FELD_ANTEIL } from './fernform.js';
@@ -136,7 +136,6 @@ export function vorn(n, K, g) {
     }
     if (G.rahmen) haut.auflegen(n, rundeck(mitRand(r), (G.rund ?? 0.03) + r, K.rund), G.rahmen);
     haut.auflegen(n, ecken(K, e, G.rund ?? 0.03), 'einlass', G.rahmen ? { ueber: 0.006, lage: 2 } : undefined);
-    if (K.stufe && K.fein && !K.streben) continue;
     const [q, hoehe] = [G.streben ?? 3, G.dick ?? 0.009];
     for (let k = 1; k <= q; k++) {
       const t = k / (q + 1);
@@ -217,17 +216,15 @@ export function tafelOrt(K, g) {
 }
 
 /**
- * Fernform und geparkte Wagen: die Kennzeichen als Felder der Palette (nah sind sie ein eigenes Netz mit der Schrift),
- * links das blaue. rueck: mit einer Rückseite, denn an einem gewölbten Stoßfänger steht die Tafel an den Enden vor.
+ * Fernform: die Kennzeichen als Felder der Palette (nah sind sie ein eigenes Netz mit der Schrift), links das blaue.
  */
-export function tafeln(n, { vorn: [yv, zv], hinten: [yh, zh] }, rueck = false) {
+export function tafeln(n, { vorn: [yv, zv], hinten: [yh, zh] }) {
   const x = 0.26 - 0.52 * SCHILD_FELD_ANTEIL;
   const feld = (x0, x1, y, z, d, teil) => n.quad([x0, y - 0.056, z], [x1, y - 0.056, z], [x1, y + 0.056, z], [x0, y + 0.056, z], teil, [0, 0, d], 2);
   n.beide(() => {
     for (const [y, z, d] of [[yh, zh, 1], [yv, zv, -1]]) {
       feld(-0.26 * d, -x * d, y, z, d, 'schildFeld');
       feld(-x * d, 0.26 * d, y, z, d, 'schild');
-      if (rueck) feld(-0.26, 0.26, y, z, -d, 'rahmen');
     }
   });
 }
@@ -307,8 +304,7 @@ function fugen(n, K, g) {
   haut([an(T.vorn, oben(T.vorn)), ...(fein ? [an(T.vorn, lerp(y0, rand(T.vorn), 0.6)), an(T.vorn + 0.025, lerp(y0, rand(T.vorn), 0.22))] : []), an(T.vorn + 0.06, y0), ...(fein ? [an(T.hinten ? min(ende, K.axles[1] - rA - 0.07) : T.b, y0)] : []), ...(T.hinten || !fein ? [] : [an(T.b, oben(T.b))])]);
   if (T.hinten || !fein) haut([an(T.b, oben(T.b)), an(T.b, y0)]);
   if (T.hinten) {
-    // die hintere Tür läuft um den Radlauf herum (geparkt in einem Stück, das den Bogen abkürzt: weiter außen, sonst
-    // liefe es unter der Radlaufleiste hindurch)
+    // die hintere Tür läuft um den Radlauf herum
     const a = K.axles[1];
     const r = rA + (fein ? 0.075 : 0.105);
     const w0 = acos(min(1, max(-1, (a - T.hinten) / r)));
@@ -365,17 +361,6 @@ function spiegel(n, K, stufe) {
   const { farbe = 'lack', hoch = 1 } = p.spiegel ?? {};
   if (stufe > 1) {
     for (const d of [-1, 1]) n.quad(...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [m[0] + 0.095 * a, m[1] + 0.06 * hoch * b, m[2]]), d > 0 ? 'glasHell' : farbe, [0, 0, d], 1);
-    return;
-  }
-  if (stufe > 0 && K.fein) {
-    // geparkt: ein Kasten, der sich nach vorn verjüngt
-    const [H, V] = [[0.045, 1], [-0.06, 0.62]].map(([dz, k]) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [m[0] + 0.1 * a * (a < 0 ? 0.95 : k), m[1] + 0.066 * hoch * b * k, m[2] + dz]));
-    for (let i = 0; i < 4; i++) {
-      const j = (i + 1) % 4;
-      n.quad(H[i], H[j], V[j], V[i], farbe, [0, 1, 2].map((a) => (a === 2 ? -0.03 : (H[i][a] + H[j][a]) / 2 - m[a])));
-    }
-    n.quad(...V, farbe, [0, 0, -1]);
-    n.quad(...H, 'glasHell', [0, 0, 1]);
     return;
   }
   if (stufe > 0) {
@@ -474,12 +459,12 @@ function wischer(n, K, g) {
 }
 
 /**
- * Hinter den Scheiben: Sitze mit Kopfstützen, am Steuer (links) ein Mensch (K.leer: nur die Sitze von der Seite; in der
- * mittleren Form ist alles eckig, ein Kopf ist dort fünf Bildpunkte hoch, und fern bleiben Jacke und Gesicht).
+ * Hinter den Scheiben: Sitze mit Kopfstützen, am Steuer (links) ein Mensch (in der mittleren Form ist alles eckig, ein Kopf
+ * ist dort fünf Bildpunkte hoch, und fern bleiben Jacke und Gesicht).
  * Gezeichnet auf dem Glas, dort, wo man sie aus einiger Entfernung in Augenhöhe durch die Scheibe sähe.
  */
 function insassen(n, K) {
-  const { auf, front, heck, saeule, rand, p, kante, langV, langH, leer } = K;
+  const { auf, front, heck, saeule, rand, p, kante, langV, langH } = K;
   const eckig = !K.rund;
   const fern = K.stufe === 2;
   const sitz = 0.37; // Mitte eines Sitzes quer
@@ -493,8 +478,7 @@ function insassen(n, K) {
   const V = glas(front, langV);
   const H = glas(heck, langH);
   // Sitz, Kleidung, Haare, Gesicht (vor der Kleidung: Am Kinn liegen sie übereinander)
-  // (Geparkte Wagen haben keine Lagen in der Tiefe, sie gehen im Ort auf: Die Sitze stehen dort weiter vor dem Glas.)
-  const lagen = [{ ueber: leer ? 0.008 : 0.006, lage: 3 }, { ueber: 0.0068, lage: fern ? 3 : 4 }, { ueber: 0.0084, lage: 5 }, { ueber: 0.0076, lage: fern ? 3 : 4 }];
+  const lagen = [{ ueber: 0.006, lage: 3 }, { ueber: 0.0068, lage: fern ? 3 : 4 }, { ueber: 0.0084, lage: 5 }, { ueber: 0.0076, lage: fern ? 3 : 4 }];
   const kasten = (x, y0, b0, b1, h, r) => rundeck([[x - b0, y0], [x + b0, y0], [x + b1, y0 + h], [x - b1, y0 + h]], r * k, eckig ? 0 : 2);
   const kopf = (x, y, rx, ry) => (eckig ? kasten(x, y - ry * 0.88, rx * 0.88, rx * 0.88, ry * 1.76, 0) : oval(x, y, rx, ry, 12));
   // ein Sitz: Lehne und Kopfstütze
@@ -503,7 +487,7 @@ function insassen(n, K) {
   const yK = gurt + 0.3 * k; // Mitte des Kopfs
   const rechts = (fn) => n.beide(fn);
   // durch die Frontscheibe
-  for (const u of leer || fern ? [] : lehne(yS)) {
+  for (const u of fern ? [] : lehne(yS)) {
     rechts(() => auf.front.auflegen(n, V(u), 'sitz', lagen[0]));
     auf.front.auflegen(n, V(u), 'sitz', { ...lagen[0], links: true });
   }
@@ -514,13 +498,13 @@ function insassen(n, K) {
     [fern ? kasten(sitz, yK - 0.088 * k, 0.066 * k, 0.066 * k, 0.118 * k, 0) : kopf(sitz, yK, 0.075 * k, 0.1 * k), 'gesicht', 3],
     ...(fern ? [] : [[kasten(sitz, yK + 0.03 * k, 0.083 * k, 0.062 * k, 0.085 * k, 0.04), 'haare', 2]]),
   ];
-  for (const [u, farbe, l] of leer ? [] : mensch) {
+  for (const [u, farbe, l] of mensch) {
     auf.front.auflegen(n, V(u), farbe, { ...lagen[l], links: true });
     rechts(() => auf.front.auflegen(n, V(u), farbe + '2', lagen[l]));
   }
-  if (!leer && !eckig) for (const u of ring(sitz, gurt + 0.02, 0.17, 0.13, 0.022, 7, 0.05, 0.45)) auf.front.auflegen(n, V(u), 'sitz', { ...lagen[2], links: true });
+  if (!eckig) for (const u of ring(sitz, gurt + 0.02, 0.17, 0.13, 0.022, 7, 0.05, 0.45)) auf.front.auflegen(n, V(u), 'sitz', { ...lagen[2], links: true });
   // durch die Heckscheibe: vorn die Kopfstütze und der Kopf am Steuer, davor die Rückbank
-  if (p.rear !== 'box' && !leer && !fern) {
+  if (p.rear !== 'box' && !fern) {
     rechts(() => auf.heck.auflegen(n, H(kasten(0.33, gurt + 0.23 * k, 0.085, 0.075, 0.11 * k, 0.03)), 'sitz', lagen[0]));
     auf.heck.auflegen(n, H(kopf(0.33, gurt + 0.3 * k, 0.07 * k, 0.09 * k)), 'haare', { ...lagen[0], links: true });
     if (p.rear !== 'coupe') auf.heck.auflegen(n, H(kasten(0.36, K.hinten + 0.05, 0.13, 0.11, 0.13 * k, 0.04)), 'sitz', lagen[1]);
@@ -531,7 +515,6 @@ function insassen(n, K) {
   const stuhl = eckig ? [s([[-0.01, 0], [0.17, 0], [0.27, 0.8], [0.14, 0.8]])]
     : [ecken(K, s([[-0.01, 0], [0.17, 0], [0.24, 0.5], [0.1, 0.5]]), 0.04), ecken(K, s([[0.13, 0.56], [0.24, 0.56], [0.27, 0.84], [0.17, 0.84]]), 0.03)];
   for (const u of fern ? [] : stuhl) auf.seite.auflegen(n, u, 'sitz', lagen[0]);
-  if (leer) return;
   const [mitteK] = s([[0.05, 0.68]]);
   if (fern) {
     // (die Seitenscheibe liegt hier eine Lage tiefer: baueSeitenscheiben)

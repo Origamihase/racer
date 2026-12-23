@@ -263,7 +263,7 @@ export const LANDMARK_DIMS = {
   "platz-Jämsän seutukunta": {"w":26,"d":11,"h":15.26},
   "platz-Jüchen": {"w":29,"d":11,"h":21},
   "platz-Kajaanin seutukunta": {"w":31,"d":10,"h":14},
-  "platz-Kappeln": {"w":32,"d":11,"h":18.68},
+  "platz-Kappeln": {"w":32,"d":11,"h":18.88},
   "platz-Karlsruhe": {"w":34,"d":12,"h":16.9},
   "platz-Katowice": {"w":36,"d":24,"h":16},
   "platz-Kehrig": {"w":22,"d":11,"h":22},

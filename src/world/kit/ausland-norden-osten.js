@@ -57,7 +57,7 @@ export function registerNordenOsten(T) {
       G.cyl(x + Math.sin(a) * r * 1.05, y + r * 0.5, z + Math.cos(a) * r * 1.05, r * 0.16, 0.02, r * 0.55, STO.gold, { seg: 4 });
     }
   }
-  landmark('stadshuset', { places: ['Stockholm'], slot: 'skyline', title: 'Rathaus mit drei Kronen', strahler: 0 }, (b) => {
+  landmark('stadshuset', { places: ['Stockholm'], slot: 'skyline', title: 'Rathaus mit drei Kronen', strahler: 0, backstein: [STO.brick] }, (b) => {
     const { F, G } = b;
     const near = !b.lod;
     const C = STO;
@@ -342,17 +342,19 @@ export function registerNordenOsten(T) {
   });
 
   const DUB = { brick: 0xa85a44, white: 0xf4efe6, rail: 0x45494f, stone: 0xd6cdbd, step: 0xc9bfae, fan: 0xf3e6b8, pane: 0x4c5562, doors: [0xd2453a, 0xf2c94a, 0x3f7ab8, 0x3f8f5a, 0x8a5aa8, 0xf08a3a] };
-  landmark('georgianDoors', { places: ['Dublin'], slot: 'square', title: 'Bunte Haustüren' }, (b) => {
+  // sechs Reihenhäuser aus Ziegel, jedes etwas heller oder dunkler
+  const DUB_HAUS = [0, 1, 2, 3, 4, 5].map((i) => mix(DUB.brick, i % 2 ? 0xffffff : 0x000000, 0.06 + (i % 3) * 0.03));
+  landmark('georgianDoors', { places: ['Dublin'], slot: 'square', title: 'Bunte Haustüren', backstein: DUB_HAUS }, (b) => {
     const { F, G } = b;
     const near = !b.lod;
     const C = DUB;
     F.box(0, 0, -7, 46, 0.12, 14, C.stone, { skip: 'b' });
-    // sechs Reihenhäuser aus Ziegel, je mit anders gestrichener Tür unter einem Fächerfenster
+    // jedes Haus mit anders gestrichener Tür unter einem Fächerfenster
     const hw = 7.4;
     const fz = -3.2;
     for (let i = 0; i < 6; i++) {
       const x = -hw * 2.5 + i * hw;
-      const brick = mix(C.brick, i % 2 ? 0xffffff : 0x000000, 0.06 + (i % 3) * 0.03);
+      const brick = DUB_HAUS[i];
       F.box(x, 0, fz - 5, hw, 13.4, 10, brick, { g: [0.86, 1.04], skip: 'b' });
       F.box(x, 12.4, fz + 0.1, hw, 0.35, 0.3, C.white);
       if (i > 0) {
@@ -399,7 +401,7 @@ export function registerNordenOsten(T) {
   });
 
   const KRK = { brick: 0xb0563e, brickDark: 0x8f4532, brickLight: 0xc66e52, copper: 0x7fae98, gold: 0xe6c25a, attic: 0xf1e6cf, atticDark: 0xd9cbb0, roof: 0xb5503c, pane: 0x4c5562, plaza: 0xd9cdb6, dark: 0x4f3e36 };
-  landmark('marienkirche', { places: ['Krakau'], slot: 'square', title: 'Marienkirche und Tuchhallen', strahler: 0 }, (b) => {
+  landmark('marienkirche', { places: ['Krakau'], slot: 'square', title: 'Marienkirche und Tuchhallen', strahler: 0, backstein: [KRK.brick] }, (b) => {
     const { F, G } = b;
     const near = !b.lod;
     const C = KRK;

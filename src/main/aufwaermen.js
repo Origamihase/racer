@@ -6,6 +6,7 @@ import { W } from '../curve.js';
 import { ohneWurf } from '../util.js';
 import { fernMuster } from '../models/fernform.js';
 import { polizeiMuster } from '../models/vehicles.js';
+import { standMuster } from '../world/kit/standwagen.js';
 import { buildSchranke } from '../world/xxl/schranke.js';
 import { makeRegenbogen } from '../world/xxl/regenbogen.js';
 import { baueSpiegelungen, postScene } from './bild.js';
@@ -64,6 +65,10 @@ export function warmPrograms() {
   fern.frustumCulled = false;
   fern.position.set(0, -50, 0);
   warmGroup.add(fern);
+  // die stehenden Wagen der Orte
+  const steht = ohneWurf(standMuster);
+  steht.position.set(0, -50, 0);
+  warmGroup.add(steht);
   // die Aufschrift des Streifenwagens (Audit 11 R65-A6): durchscheinend und nur von vorn, so gibt es sonst nichts
   const streife = ohneWurf(polizeiMuster);
   streife.frustumCulled = false;
@@ -139,6 +144,7 @@ export function warmPrograms() {
   for (const o of unculled) o.frustumCulled = true;
   scene.remove(warmGroup);
   fern.geometry.dispose();
+  steht.geometry.dispose();
   streife.geometry.dispose();
   bogen.geometry.dispose();
   schatten.dispose();

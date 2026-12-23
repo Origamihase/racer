@@ -569,7 +569,8 @@ export function house(b, p) {
     const los = ((Math.round(e[12] * 3.1) * 73856093) ^ (Math.round(e[14] * 3.1) * 19349663)) >>> 0;
     if (roof !== 'flat' && los % 2 === 0) {
       const fx = (p.doorLeft ? 1 : -1) * (w / 2 - 0.12);
-      b.at(0, 0, jet, 0, () => F.box(fx, 0, 0.07, 0.08, H - 0.05, 0.08, mix(PAL.darkMetal, PAL.stone, 0.45), { skip: 'b', g: [0.9, 1.05] }));
+      // (sein Ende steckt im Dach, 8 cm unter der Dachhaut: Genau in ihrer Ebene schien es als Punkt durch)
+      b.at(0, 0, jet, 0, () => F.box(fx, 0, 0.07, 0.08, H - 0.12, 0.08, mix(PAL.darkMetal, PAL.stone, 0.45), { skip: 'b', g: [0.9, 1.05] }));
     }
     // Giebelwand am Zeilen-Ende (Seitenwände eines Reihenhauses; in der Zeile verdeckt): Kaminzug bis in den Giebel,
     // Rankgitter mit wildem Wein. Freistehende Häuser haben dort ohnehin Fenster.
@@ -841,7 +842,7 @@ export function house(b, p) {
       T.box(x, y0, zf - run / 2, dw, dh, run, wand, { skip: 'kb', k: 0.97 });
       b.gable(x, y0 + dh, zf - run / 2, dw, run, 0.5, rc, { axis: 'z', oe: 0.14, og: 0.14, t: 0.12, ridge: false, ...rp });
       T.extrude([[x - dw / 2, y0 + dh], [x + dw / 2, y0 + dh], [x, y0 + dh + 0.5]], zf - 0.02, zf, wand, { sides: false, caps: 'f' });
-      b.at(x, 0, zf, 0, () => b.win(0, y0 + 0.22, 0.75, 0.8, { frame, cross: 1, sill: false, fw: 0.07 }));
+      b.at(x, 0, zf, 0, () => b.win(0, y0 + 0.25, 0.75, 0.8, { frame, cross: 1, sill: false, fw: 0.07 }));
     }
   }
   // Erker neben der Tür (über bayFloors Geschosse), mit kleinem Walmdach
@@ -1041,7 +1042,9 @@ export function hinterhaus(b, p) {
   const dunkel = mix(PAL.stone, CITY.ink ?? 0x2a2a2a, 0.3);
   const brett = CITY.woodDark ?? PAL.timber;
   // Wände: vorn und an den Seiten (die Rückseite schaut nie zur Straße), Sockel als dunkles Band vorn
-  T.box(0, 0, -d / 2, w, H + par, d, WHITE, { skip: 'ktb', g: [0.86, 1] });
+  // (unter einem Satteldach enden sie 5 cm unter der Dachhaut: Genau in ihrer Ebene schien die Kante als Punktreihe durch)
+  const luft = roof === 'side' || roof === 'front' ? 0.05 : 0;
+  T.box(0, 0, -d / 2, w, H + par - luft, d, WHITE, { skip: 'ktb', g: [0.86, 1] });
   F.rect(0, 0, 0.012, w, base + 0.25, dunkel, { g: [0.85, 1] });
   // Fenster: Farbfelder nach einem festen Muster je Achse und Geschoss (gleiches Haus, gleiches Bild)
   const cols = p.cols ?? Math.max(1, Math.round(w / 2.6));
@@ -1106,8 +1109,8 @@ export function hinterhaus(b, p) {
     // (die Enden der Traufe am Giebel zu: Schräg von der Seite sah man in sie hinein)
     F.quad([X, ye - t, oe], [X, ye - t, 0], [X, H, 0], [X, ye, oe], brett);
     F.quad([-X, ye - t, 0], [-X, ye - t, oe], [-X, ye, oe], [-X, H, 0], brett);
-    T.tri([w / 2, H, 0], [w / 2, H, -d], [w / 2, yr, -d / 2], WHITE);
-    T.tri([-w / 2, H, -d], [-w / 2, H, 0], [-w / 2, yr, -d / 2], WHITE);
+    T.tri([w / 2, H - luft, 0], [w / 2, H - luft, -d], [w / 2, yr - luft, -d / 2], WHITE);
+    T.tri([-w / 2, H - luft, -d], [-w / 2, H - luft, 0], [-w / 2, yr - luft, -d / 2], WHITE);
     hTop = yr;
   } else if (roof === 'front') {
     // Giebel zur Straße: zwei Dachseiten, Giebeldreieck vorn mit Ortgangbrettern, Untersicht an beiden Traufen
@@ -1119,7 +1122,7 @@ export function hinterhaus(b, p) {
     // (Dachflächen beidseitig: Den Überstand über dem Giebel sieht man von der Straße aus von unten – Code-Audit 6)
     Rp.quad([-X, ye, -d], [-X, ye, og], [0, yr, og], [0, yr, -d], WHITE, { g: [0.84, 1.05], beide: true });
     Rp.quad([X, ye, og], [X, ye, -d], [0, yr, -d], [0, yr, og], WHITE, { g: [0.84, 1.05], beide: true });
-    T.tri([-w / 2, H, 0], [w / 2, H, 0], [0, yr, 0], WHITE);
+    T.tri([-w / 2, H - luft, 0], [w / 2, H - luft, 0], [0, yr - luft, 0], WHITE);
     F.quad([-X, ye - t, og], [0, yr - t, og], [0, yr, og], [-X, ye, og], brett);
     F.quad([0, yr - t, og], [X, ye - t, og], [X, ye, og], [0, yr, og], brett);
     // (Umlauf wie bei der Traufe längs der Straße: Die Vorderseite zeigt nach unten, sonst ist die Untersicht unsichtbar)

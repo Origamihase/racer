@@ -322,7 +322,7 @@ export function registerHeimat(T) {
     }
   }
 
-  landmark('holstentor', { places: ['Lübeck'], slot: 'square', title: 'Holstentor', strahler: 0 }, (b) => {
+  landmark('holstentor', { places: ['Lübeck'], slot: 'square', title: 'Holstentor', strahler: 0, backstein: [HT.brick, HT.brickDark] }, (b) => {
     const { F, G } = b;
     const near = !b.lod;
     const C = HT;
@@ -338,7 +338,7 @@ export function registerHeimat(T) {
         const x = sx * 10.8;
         // leicht nach außen geneigt (angedeutet): der Turm als Kegelstumpf, oben etwas versetzt
         b.xf([x, 0, tz], [0, 0, sx * -0.012], 1, () => {
-          F.lathe(0, 0, 0, [[R + 0.6, 0], [R + 0.4, 3.2], [R, 3.6], [R, H]], [C.brickDark, C.brickDark, C.brick], { seg, g: [0.84, 1.02] });
+          F.lathe(0, 0, 0, [[R + 0.6, 0], [R + 0.4, 3.2], [R, 3.6], [R, H]], [C.brickDark, C.brickDark, C.brick], { seg, crease: 2, g: [0.84, 1.02] });
           // Bänder: hell (Terrakotta), dunkel glasiert
           for (const [y, col, hh] of [[3.6, C.band, 0.5], [7.6, C.glaze, 0.7], [8.3, C.band, 0.6], [12.6, C.glaze, 0.7], [13.3, C.band, 0.6], [17.6, C.glaze, 0.7], [18.3, C.band, 0.6], [H - 0.6, C.band, 0.6]]) {
             F.lathe(0, y, 0, [[R + 0.06, 0], [R + 0.06, hh]], col, { seg, top: false });
@@ -380,7 +380,8 @@ export function registerHeimat(T) {
         }
       });
       const rY = H + 2.6;
-      b.gable(0, rY, tz + 1, WC, 16, 11, C.slate, { axis: 'z', oe: 0.3, og: 0.2, ridge: near });
+      // (5 cm höher als die Mauer: Sonst liegt die Oberkante des obersten Bands genau in der Dachfläche und scheint durch)
+      b.gable(0, rY + 0.05, tz + 1, WC, 16, 11, C.slate, { axis: 'z', oe: 0.3, og: 0.2, ridge: near });
       // Giebel vorn: Backstein-Dreieck mit Blendnischen; hinten der Treppengiebel der Stadtseite
       F.extrude([[-WC / 2, rY], [WC / 2, rY], [0, rY + 11]], tz + 8.6, tz + 9.1, C.brick, { crease: 2 });
       if (near) for (const x of [-3, 0, 3]) b.at(0, 0, tz + 9.12, 0, () => G.extrude(arch(x, 1.3, rY + 1, 6 - Math.abs(x) * 1.1, 6, true), 0.0, 0.02, C.brickDark, { caps: 'f', sides: false }));
@@ -821,8 +822,8 @@ export function registerHeimat(T) {
         }
         const top = 10.5;
         const k = 0.85;
-        // sehr steiles Satteldach, Giebel zur Seite; zwei Gauben
-        b.gable(0, top, z0 - RD / 2 + k / 2, RW + 2 * k, RD + k, 11, C.slate, { axis: 'x', oe: 0.4, og: 0.4, ridge: near });
+        // sehr steiles Satteldach, Giebel zur Seite; zwei Gauben (5 cm höher als die Wand: Sonst scheint ihr oberster Balken durch)
+        b.gable(0, top + 0.05, z0 - RD / 2 + k / 2, RW + 2 * k, RD + k, 11, C.slate, { axis: 'x', oe: 0.4, og: 0.4, ridge: near });
         for (const sx of [-1, 1]) b.at(sx * (RW / 2 + k), 0, z0 - RD / 2 + k / 2, (sx * Math.PI) / 2, () => {
           F.extrude([[-(RD + k) / 2, top], [(RD + k) / 2, top], [0, top + 11]], -0.2, 0, C.plaster, { crease: 2 });
           if (near) {
@@ -1328,7 +1329,7 @@ export function registerHeimat(T) {
   // goldenen Zwiebeln und das Ausstellungsgebäude. Jugendstil.
   const DA = { brick: 0xa0563f, brickDark: 0x83452f, copper: 0x5f8e7c, stone: 0xe6dcc8, pane: 0x40495a, gold: 0xe2b84e, white: 0xf1ece2, chapel: 0xece6da, roof: 0x5c8f7a, lawn: 0x8fbf6a, ink: 0x2b2522 };
 
-  landmark('hochzeitsturm', { places: ['Darmstadt'], slot: 'skyline', title: 'Hochzeitsturm', strahler: 0 }, (b) => {
+  landmark('hochzeitsturm', { places: ['Darmstadt'], slot: 'skyline', title: 'Hochzeitsturm', strahler: 0, backstein: [DA.brick] }, (b) => {
     const { F, G } = b;
     const near = !b.lod;
     const C = DA;
