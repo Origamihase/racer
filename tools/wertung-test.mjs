@@ -8,7 +8,7 @@ import { places } from '../src/map/graph.js';
 import { passOf } from '../src/world/kit/brunnenpass.js';
 import { ZielPart } from '../src/game/parts/ziel.js';
 import { MASSE } from '../src/game/brunnenmasse.js';
-import { STUFEN, ZUSTAND, WERTUNG_CHAT, wertungFor, lichtAus, spritzPunkte, stufeZu, meter } from '../src/game/wertung.js';
+import { STUFEN, ZUSTAND, WERTUNG_CHAT, wertungFor, lichtAus, spritzPunkte, stufeZu, symmetrie, meter } from '../src/game/wertung.js';
 import { EROEFFNUNG, FRAGE, ANTWORT_CHAT } from '../src/game/eroeffnung.js';
 import { TV } from '../src/world/xxl/brunnentv.js';
 import { VOICES } from '../src/data.js';
@@ -40,6 +40,14 @@ ok(places.every((p) => MASSE[p.key ?? p.name]), 'ein Ort ohne Brunnenmaße');
 // In Bergen steht eine Mittelfontäne im Kranz aus zwanzig Düsen. Ein Ziehbrunnen kommt ganz ohne aus.
 for (const [ort, n] of Object.entries({ Langen: 4, Céret: 9, Essen: 4, Warder: 1, Luxemburg: 3, Bergen: 21, Amsterdam: 42, Malmö: 5, Aschaffenburg: 0, Friedrichstadt: 0 })) {
   ok(MASSE[ort]?.[1] === n, `${ort}: die Vorlage hat ${n} Strahlen, gemessen wurden ${MASSE[ort]?.[1]}`);
+}
+
+// Kübel, Bänke und Tauben daneben machen einen Brunnen nicht schief (23.12.2026: Der Wallace-Brunnen in Paris mit seinen vier
+// Figuren rundum galt als „ganz eigen“, weil ein Blumenkübel neben ihm steht). Diese sieben haben ein rundes oder
+// spiegelgleiches Vorbild; mit Beiwerk gemessen hieß in keinem davon das Ergebnis so.
+for (const ort of ['Paris', 'Heidelberg', 'Görlitz', 'Stuttgart', 'Freiburg im Breisgau', 'Aachen', 'Wuppertal']) {
+  const wort = symmetrie(...MASSE[ort].slice(8, 10)).text;
+  ok(wort === 'rundum symmetrisch' || wort === 'spiegelgleich', `${ort}: Der Brunnen gilt als „${wort}“, gemessen wurde wohl das Beiwerk daneben mit`);
 }
 
 // 2. Sätze passen in die Folge: Eröffnung + zweiter Satz vor der Wertung (TV.gruss), Fazit vor dem Ruf am Schluss

@@ -5,7 +5,10 @@
 // Gemessen wird an der Geometrie, die das Spiel zeichnet (citycore.js Bau): die Strahlen (Part.jet: Zahl und der
 // höchste Punkt des Wassers über dem Boden), die Größe (Aufbauten über dem Pflaster) und die Symmetrie aller
 // Punkte von Stein, Figuren und Wasser – spiegelgleich (links/rechts um die Mitte) und drehgleich (um die Mitte,
-// 1/k Umdrehung für k = 3 … 8). Was die Wertung sagt, steht so wirklich im Bild (Regel des Besitzers, 01.12.2026).
+// 1/k Umdrehung für k = 3 … 8). Beiwerk (Kübel, Bänke, Tauben, Moos, Blumen: citycore.js Bau.beiwerk) zählt zur Größe der
+// Anlage, aber nicht zur Symmetrie: Ein Kübel am Rand machte sonst aus einem runden Brunnen einen schiefen, und er
+// verschob die Mitte, um die gemessen wird. Was die Wertung sagt, steht so wirklich im Bild (Regel des Besitzers,
+// 01.12.2026).
 import { writeFileSync, readFileSync } from 'node:fs';
 
 const canvas = new Proxy({}, { get: (t, k) => (k === 'measureText' ? (x) => ({ width: String(x).length * 10 }) : k === 'getImageData' ? (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }) : k.startsWith?.('create') ? () => ({ addColorStop() {} }) : k in t ? t[k] : () => {}), set: (t, k, v) => ((t[k] = v), true) });
@@ -23,22 +26,28 @@ const kit = city.fountains;
 // Teile, fein genug, dass eine Figur am Rand, ein Wappen vorn oder ein Schwengel auffallen
 const Q = 0.06;
 
-/** Die feste Anlage einschließlich der Zierden, ohne das bis zu 10 cm hohe Pflaster.
+/** Die feste Anlage einschließlich der Zierden, ohne das bis zu 10 cm hohe Pflaster (bau), ohne Beiwerk der Brunnen (kern).
  * Für die Symmetrie bei laufendem Betrieb kommen die Strahlen hinzu (keine zufälligen Tropfen). */
 function points(g) {
   const bau = [];
+  const kern = [];
   const strahlen = [];
   for (const k of ['tint', 'fixed', 'gloss', 'roof', 'water']) {
     const attr = g[k]?.attributes;
     if (!attr) continue;
     const a = attr.position.array;
+    const neben = (g.info.beiwerk ?? []).filter(([teil]) => teil === k);
     for (let i = 0; i < a.length; i += 3) {
+      const p = [a[i], a[i + 1], a[i + 2]];
       if (k === 'water') {
-        if (attr.aKind.array[i / 3] === 1) strahlen.push([a[i], a[i + 1], a[i + 2]]);
-      } else if (a[i + 1] > 0.101) bau.push([a[i], a[i + 1], a[i + 2]]);
+        if (attr.aKind.array[i / 3] === 1) strahlen.push(p);
+      } else if (p[1] > 0.101) {
+        bau.push(p);
+        if (!neben.some(([, von, bis]) => i / 3 >= von && i / 3 < bis)) kern.push(p);
+      }
     }
   }
-  return { bau, strahlen };
+  return { bau, kern, strahlen };
 }
 
 // Je Achse reichen 2048 Zellen von 6 cm für die Modelle samt Strahlen.
@@ -108,11 +117,12 @@ for (const p of places) {
   const def = group.userData.info.def ?? pass.kind;
   const g = kit.geo(def);
   const info = g.info;
-  const { bau, strahlen } = points(g);
-  if (!bau.length || !!strahlen.length !== !!info.jets) throw new Error(p.key + ': Aufbau oder Strahlen fehlen');
+  const { bau, kern, strahlen } = points(g);
+  if (!kern.length || !!strahlen.length !== !!info.jets) throw new Error(p.key + ': Aufbau oder Strahlen fehlen');
   const m = measure(bau);
-  const aus = symmetry(bau, m);
-  const an = strahlen.length ? symmetry(bau.concat(strahlen), m) : aus;
+  const mitte = measure(kern);
+  const aus = symmetry(kern, mitte);
+  const an = strahlen.length ? symmetry(kern.concat(strahlen), mitte) : aus;
   rows.push([p.key, [r2(info.jets?.top ?? 0), info.jets?.n ?? 0, r2(m.w), r2(m.d), r2(m.h), r2(an.spiegel), r2(an.rund), an.k, r2(aus.spiegel), r2(aus.rund)]]);
   kinds.add(pass.kind);
   group.userData.unref?.();

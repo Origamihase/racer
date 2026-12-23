@@ -6,6 +6,7 @@
 // Hier: die Häuser des Baukastens (Dorf, Kleinstadt, Großstadt, Hafen) und ihre regionalen Spielarten. Das Haus
 // selbst und die Bauteile stehen in haus-bau.js, die Gegenden in haus-regionen.js.
 import { PAL, CITY, mix, makeKit } from './citycore.js';
+import { strauss } from './blumen.js';
 import { DOORS, FLAG, R, WHITE, arch, archWin, clock, flag, hangIcon, hinterhaus, house, icon3d, onion, slab, weathercock } from './haus-bau.js';
 import { DRESS, MATERIAL, REGIONS, R_CREAM, hashName, regionalHouse, roleOf } from './haus-regionen.js';
 
@@ -316,8 +317,8 @@ shopHouse('shopFlowers', tints(3, 4, 0), { shop: 'flowers', w: 6.5, floors: 2, r
     const cols = [PAL.red, PAL.signYellow, 0xf4a6c0, PAL.blossom[1], PAL.orange];
     for (let i = 0; i < 4; i++) {
       const x = 0.4 + i * 0.62;
-      b.F.cyl(x, 0, 0.75, 0.2, 0.26, 0.42, i % 2 ? CITY.woodDark : PAL.darkMetal, { seg: 7 });
-      for (let k = 0; k < 4; k++) b.F.ball(x + Math.sin(k * 1.6) * 0.14, 0.52 + (k % 2) * 0.1, 0.75 + Math.cos(k * 1.6) * 0.14, 0.13, k === 3 ? CITY.leaf : cols[(i + k) % 5], { ws: 6, hs: 3 });
+      b.F.cyl(x, 0, 0.75, 0.2, 0.26, 0.42, i % 2 ? CITY.woodDark : PAL.darkMetal, { seg: 7, top: false });
+      strauss(b, x, 0.4, 0.75, 0.285, 0.18, [cols[i], cols[i + 1]], 4, 0.125, { klein: true });
     }
   }
 });

@@ -15,7 +15,7 @@ import { PAL } from './palette.js';
 import { stil, frei, abgeleitet } from './stil.js';
 import { GRUNDFELDER, SCHILD_FELDER } from './schilder.js';
 import { schriftTextur, sammleFelder } from '../../schrift.js';
-import { weich, formWert, CLOUD, CURVE_KOERPER, CURVE_FUSS } from '../../curve.js';
+import { weich, formWert, STANDBILD, CLOUD, CURVE_KOERPER, CURVE_FUSS } from '../../curve.js';
 import { contactShadowTexture } from '../../textures.js';
 import { waterMaterial, flaechenFlow } from './brunnenwasser.js';
 import { amStueck, ohneWurf, keinWuerfel } from '../../util.js';
@@ -1016,6 +1016,21 @@ const VORRAT_ECKEN = 24000;
 // Ecken eines Achtflachs, zugleich ihre Normalen (Part.kugel)
 const ACHTFLACH = [1, 0, 0, -1, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 1, 0, 0, -1];
 
+const KASTENLAUB = mix(CITY.leaf, CITY.leafDark, 0.55); // Laub der Geranien am Fenster
+// Farben des Laubs: Eine Kugel in einer davon (Part.ball) ist ein Busch oder eine Baumkrone, kein Stein
+const LAUB = new Set([CITY.leaf, CITY.leafDark, ...PAL.crown]);
+
+/** Eine Zahl 0 … 1 zu einem Ort und einer Nummer, immer dieselbe (Streuung ohne die Zufallsfolge des Spiels). */
+export const wurfAn = (x, z, i) => {
+  const s = Math.sin(x * 127.1 + z * 311.7 + i * 74.7) * 43758.5453;
+  return s - Math.floor(s);
+};
+/** Einheitsvektor in Richtung (x, y, z). */
+export const einheit = (x, y, z) => {
+  const l = laenge(x, y, z) || 1;
+  return [x / l, y / l, z / l];
+};
+
 /** Ein Eimer: sammelt Dreiecke (Ort, Normale, Farbe, bei G auch Atlas-Koordinaten, bei W die Angaben zur Bewegung). */
 class Part {
   constructor(bau, withUv, withFlow = false, gefiltert = false, matt = false) {
@@ -1149,7 +1164,8 @@ class Part {
         if (L.f) L.f[ecke] = formWert(noShade || !B.band ? null : Y / B.band, B.weich);
         // Flächen, die nach unten schauen, bekommen nur Bodenlicht (Himmelslicht von unten und das Licht vom
         // sonnigen Pflaster, siehe SOFT_GLSL): etwas aufhellen, damit Balkone, Markisen und Traufen nicht absaufen
-        if (NY < -0.5 * nl && !noShade) k *= 1 + 1.1 * (-NY / nl - 0.5);
+        // (Laub nicht, o.laub: Unter einem Busch und in einer Krone soll es dunkel sein, wie bei den Bäumen, geometrie)
+        if (NY < -0.5 * nl && !noShade && !o?.laub) k *= 1 + 1.1 * (-NY / nl - 0.5);
         if (K) k *= K[i / 3];
         if (yd) k *= g0 + (g1 - g0) * Math.min(1, Math.max(0, (y - ya) * yd));
         const a = ecke * 3;
@@ -1409,8 +1425,113 @@ class Part {
     return this.lathe(x, y, z, [[r0, 0], [r1, h]], col, this.bau.zu && o?.top !== false ? { bottom: true, ...o } : o);
   }
 
-  /** Kugel um (x, y, z); o.sy staucht, o.lat = [von, bis] (Breitengrade in rad) schneidet Kuppeln aus. */
+  /**
+   * Rundum geschlossenes Netz aus Ringen: f(k, j) → [x, y, z, Helligkeit] für Ecke k (0 … ws − 1) in Ring j (0 unten …
+   * hs oben), im Kreis nach rechts. Die Normalen folgen der Form, zum Anteil o.kugel denen der Kugel um o.mitte: So
+   * liest sich ein Haufen Laub als eine weiche Masse. Organisch.
+   */
+  netz(ws, hs, f, col, { mitte, kugel = 0.5, k = 1 }) {
+    const P = [];
+    const K = [];
+    for (let j = 0; j <= hs; j++) {
+      for (let i = 0; i < ws; i++) {
+        const [x, y, z, h] = f(i, j);
+        P.push(x, y, z);
+        K.push(h);
+      }
+    }
+    const N = new Array(P.length).fill(0);
+    const idx = [];
+    const drei = (a, b, c) => {
+      const u = [0, 1, 2].map((i) => P[b * 3 + i] - P[a * 3 + i]);
+      const v = [0, 1, 2].map((i) => P[c * 3 + i] - P[a * 3 + i]);
+      const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+      if (laenge(...n) < 1e-9) return; // am Pol
+      idx.push(a, b, c);
+      for (const e of [a, b, c]) for (let i = 0; i < 3; i++) N[e * 3 + i] += n[i];
+    };
+    for (let j = 0; j < hs; j++) {
+      for (let i = 0; i < ws; i++) {
+        const a = j * ws + i;
+        const b = j * ws + ((i + 1) % ws);
+        drei(a, b, b + ws);
+        drei(a, b + ws, a + ws);
+      }
+    }
+    for (let i = 0; i < P.length; i += 3) {
+      const n = laenge(N[i], N[i + 1], N[i + 2]) || 1;
+      const g = [0, 1, 2].map((s) => P[i + s] - mitte[s]);
+      const gl = laenge(...g) || 1;
+      for (let s = 0; s < 3; s++) N[i + s] = (N[i + s] / n) * (1 - kugel) + (g[s] / gl) * kugel;
+    }
+    this.bau.organisch(() => this._tris(P, N, idx, col, { umlauf: true, laub: true, k }, K), true);
+    return this;
+  }
+
+  /**
+   * Blüte um p auf der Achse n (Einheitsvektor), Radius r: fünf Blätter um eine Mitte. stufe 2: runde Blätter, dazwischen
+   * Kerben, eine erhabene Mitte in eigener Farbe (26 Dreiecke; am Brunnen, Bau.zu, 20 mehr für die Unterseite, sonst sähe
+   * man von unten durch sie hindurch). 1: ein gezackter Kranz (10; Geranien am Fenster, davon stehen Hunderte im Bild).
+   * 0: ein Fünfeck (5, in der Ferne).
+   */
+  bluete(p, n, r, col, dreh = 0, stufe = this.bau.lod > 0 ? 0 : 2) {
+    const quer = Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+    const t = einheit(quer[1] * n[2] - quer[2] * n[1], quer[2] * n[0] - quer[0] * n[2], quer[0] * n[1] - quer[1] * n[0]);
+    const u = [n[1] * t[2] - n[2] * t[1], n[2] * t[0] - n[0] * t[2], n[0] * t[1] - n[1] * t[0]];
+    // Fächer um eine Mitte auf der Achse. Ecken [Winkel, Abstand, Höhe (beides in Radien), wie weit die Normale nach
+    // außen kippt, Helligkeit, Winkel der Normalen]; seite −1: von unten gesehen
+    const faecher = (mitte, rand, farbe, seite = 1) => {
+      const P = [];
+      const N = [];
+      const K = [];
+      for (const [a, rr, h, neig, k, an = a] of [mitte, ...rand]) {
+        const [c, s, cn, sn] = [Math.cos(a), Math.sin(a), Math.cos(an), Math.sin(an)];
+        for (let i = 0; i < 3; i++) P.push(p[i] + (t[i] * c + u[i] * s) * rr * r + n[i] * h * r);
+        N.push(...einheit(...[0, 1, 2].map((i) => n[i] * seite + (t[i] * cn + u[i] * sn) * neig)));
+        K.push(k);
+      }
+      const idx = [];
+      for (let i = 0; i < rand.length; i++) idx.push(0, 1 + i, 1 + ((i + 1) % rand.length));
+      this.bau.organisch(() => this.mesh(P, N, idx, farbe, null, null, K), true);
+    };
+    const w = TAU / 5;
+    const fuenf = [0, 1, 2, 3, 4].map((j) => dreh + j * w);
+    if (stufe === 0) faecher([0, 0, 0.14, 0, 0.75], fuenf.map((a) => [a, 0.95, 0.05, 0.5, 1]), col);
+    if (stufe === 1) faecher([0, 0, 0.4, 0, 1.14], fuenf.flatMap((a) => [[a - w / 2, 0.72, 0.02, 0.8, 0.62], [a, 1.04, -0.06, 1.2, 1.02]]), col);
+    if (stufe < 2) return this;
+    const rand = fuenf.flatMap((a) => [[a - w / 2, 0.6, -0.02, 0.15, 0.6], [a - w * 0.3, 0.95, 0.1, 0.8, 1, a - 1.1], [a, 1.05, 0.06, 0.55, 1.08], [a + w * 0.3, 0.95, 0.1, 0.8, 1, a + 1.1]]);
+    faecher([0, 0, 0.14, 0, 0.7], rand, col);
+    if (this.bau.zu) faecher([0, 0, -0.14, 0, 0.5], rand.map(([a, rr, h, , k]) => [a, rr, h, 0.3, k * 0.72]), col, -1);
+    // die Mitte: gelb, in gelben und orangen Blüten braun
+    const [rot, gruen, blau] = [(col >> 16) & 255, (col >> 8) & 255, col & 255];
+    const mitte = rot > 200 && gruen > 110 && blau < 0.62 * gruen ? 0x7a4a22 : PAL.signYellow;
+    faecher([0, 0, 0.32, 0, 1.12], [0, 1, 2, 3, 4, 5].map((j) => [dreh + (j / 6) * TAU, 0.29, 0.14, 1.1, 0.8]), mitte);
+    return this;
+  }
+
+  /**
+   * Kugel um (x, y, z); o.sy staucht, o.lat = [von, bis] (Breitengrade in rad) schneidet Kuppeln aus. In einer Farbe des
+   * Laubs (LAUB, oder o.laub) ist sie ein Busch oder eine Baumkrone: aus kleinen Büscheln statt glatt wie ein Stein, oben
+   * heller als unten, mit der Blattstruktur der Bäume, nirgends größer als die Kugel und mit gleich vielen Dreiecken.
+   * An einem Standbild aus Bronze oder Stein (Bau.recol) bleibt sie glatt. o.mitte: der Ballen, zu dem ein Büschel
+   * gehört (kit/blumen.js krone), sein Licht läuft über beide.
+   */
   ball(x, y, z, r, col, o = {}) {
+    if (o.laub ?? LAUB.has(this.bau.recol?.(col) ?? col)) {
+      const { hs = 6, ws = 10, sx = 1, sy = 1, sz = 1 } = o;
+      const [l0, l1] = o.lat ?? [-Math.PI / 2, Math.PI / 2];
+      const dreh = wurfAn(x + y, z, 3) * TAU;
+      return this.netz(ws, hs, (k, j) => {
+        const lat = l0 + ((l1 - l0) * j) / hs;
+        const a = dreh + ((k + (j % 2) * 0.5) / ws) * TAU;
+        const pol = Math.abs(lat) > 1.57;
+        const v = pol ? 0.6 : wurfAn(x + k, z + y + j, 5);
+        const rr = r * (0.86 + 0.14 * v);
+        const cl = Math.cos(lat);
+        const sl = Math.sin(lat);
+        return [x + Math.sin(a) * cl * rr * sx, y + sl * rr * sy, z + Math.cos(a) * cl * rr * sz, (0.62 + 0.46 * (sl * 0.5 + 0.5)) * (0.82 + 0.34 * v)];
+      }, col, { mitte: o.mitte ?? [x, y, z], kugel: 0.45, k: o.k });
+    }
     const hs = o.hs ?? 6;
     const [l0, l1] = o.lat ?? [-Math.PI / 2, Math.PI / 2];
     const sy = o.sy ?? 1;
@@ -1890,6 +2011,7 @@ export class Bau {
     this.zu = zu;
     this.jets = [];
     this.gischt = [];
+    this.neben = [];
     this.T = new Part(this, false, false, false, true);
     this.F = new Part(this, false, false, true, true);
     this.G = new Part(this, true, false, true);
@@ -1900,12 +2022,27 @@ export class Bau {
     this.R = new Part(this, false, false, false, true);
   }
 
-  /** fn als organische Form bauen (weich, siehe oben; art FIGUR: Mensch oder Tier, curve.js); danach gilt wieder, was vorher galt. */
-  organisch(fn, art = true) {
+  /**
+   * fn als organische Form bauen (weich, siehe oben); danach gilt wieder, was vorher galt. art: true, eine Pflanze, ihr Grün
+   * bekommt die Struktur von Blättern; FIGUR, ein Mensch oder ein Tier; sonst ein Standbild und alles andere Runde (curve.js).
+   */
+  organisch(fn, art = STANDBILD) {
     const w = this.weich;
     this.weich = art;
     fn();
     this.weich = w;
+    return this;
+  }
+
+  /**
+   * fn baut Beiwerk: Kübel, Bank, Tauben, Moos, Blumen. Es steht an oder auf einem Brunnen, ist aber keiner – seine Wertung
+   * misst die Symmetrie ohne diese Ecken (info.beiwerk: [Teil, von, bis], tools/brunnen-messen.mjs).
+   */
+  beiwerk(fn) {
+    const teile = [['tint', this.T], ['fixed', this.F], ['gloss', this.G]];
+    const von = teile.map(([, e]) => e.ecken);
+    fn();
+    teile.forEach(([name, e], i) => e.ecken > von[i] && this.neben.push([name, von[i], e.ecken]));
     return this;
   }
 
@@ -2124,15 +2261,49 @@ export class Bau {
 
   /** Blumenkasten vor der Wand: Oberkante bei y, Blüten in der Farbe col. */
   flowerBox(x, y, w, col = PAL.red, seed = 7) {
-    const F = this.G;
-    const rnd = rng(Math.round((x + 31) * 97 + y * 13 + seed));
-    F.frust(x, y - 0.2, 0.2, w - 0.06, 0.16, w, 0.22, 0.2, PAL.earth, { skip: 'kt', g: [0.67, 1.2] });
-    F.box(x, y - 0.02, 0.2, w + 0.06, 0.13, 0.25, CITY.leafDark, { skip: 'bk', g: [0.52, 1.3] });
-    const n = Math.max(3, Math.round(w / 0.26));
+    this.G.frust(x, y - 0.2, 0.2, w - 0.06, 0.16, w, 0.22, 0.2, PAL.earth, { skip: 'kt', g: [0.67, 1.2] });
+    return this.bewuchs(this.G, x - w / 2 + 0.01, x + w / 2 - 0.01, y, 0.2, 0.25, [col, mix(col, PAL.blossom[2], 0.35)], { seed });
+  }
+
+  /**
+   * Was in einem Blumenkasten wächst, von x0 bis x1 (beides 1 cm vor seinen Enden, sonst sieht man dort von unten in das
+   * Laub hinein), Rand des Kastens bei y, seine Tiefe t um z (Eimer P): Laub, das in Zacken über den vorderen Rand hängt,
+   * darauf Blüten vom Radius rb im Abstand s, abwechselnd oben zum Himmel und unten zur Straße geneigt. Vorher waren es
+   * Rauten aus zehn Dreiecken auf einem grünen Balken.
+   */
+  bewuchs(P, x0, x1, y, z, t, cols, { s = 0.29, rb = 0.145, seed = 7 } = {}) {
+    const w = x1 - x0;
+    const n = Math.max(3, Math.round(w / s));
+    const [O, N, K, idx] = [[], [], [], []];
+    const ecke = (q, m, k) => {
+      O.push(...q);
+      N.push(...m);
+      return K.push(k) - 1;
+    };
+    // vorn eine Zacke je Blüte (unten, oben), hinten an der Wand genügt eine Ecke für vier; an beiden Enden läuft es flach aus
+    const hinten = Math.max(1, Math.round(n / 4));
+    const H = Array.from({ length: hinten + 1 }, (_, i) => ecke([x0 + (w * i) / hinten, y + (i % hinten ? 0.13 : -0.01), z - t * 0.5], [0, 1, 0], 0.7));
+    let [u0, o0, h0] = [0, 0, 0];
+    for (let i = 0; i <= n; i++) {
+      const x = x0 + (w * i) / n;
+      const v = wurfAn(x + seed, y + z, 1);
+      const u = i % 2;
+      const flach = i % n === 0;
+      const unten = ecke([x, flach ? y - 0.04 : y - 0.05 - 0.08 * u - 0.04 * v, z + t * (flach ? 0.45 : 0.62)], [0, 0.05, 1], 0.6 + 0.2 * u);
+      const oben = ecke(flach ? [x, y + 0.02, z + t * 0.2] : [x + (v - 0.5) * 0.05, y + 0.1 + 0.08 * v, z + t * (0.36 + 0.16 * u)], [(v - 0.5) * 0.8, 0.7, 0.7], 0.95 + 0.3 * v);
+      const h = Math.round((i / n) * hinten);
+      if (i) idx.push(u0, unten, oben, u0, oben, o0, o0, oben, H[h0]);
+      if (h > h0) idx.push(oben, H[h], H[h0]);
+      [u0, o0, h0] = [unten, oben, h];
+    }
+    this.organisch(() => P.mesh(O, N, idx, KASTENLAUB, null, null, K), true);
     for (let i = 0; i < n; i++) {
-      const fx = x - w / 2 + ((i + 0.5) / n) * w;
-      F.ball(fx, y + 0.1 + rnd() * 0.11, 0.23 + (rnd() - 0.5) * 0.12, 0.14,
-        i % 3 === 1 ? CITY.leaf : i % 3 === 2 ? mix(col, PAL.blossom[2], 0.35) : col, { ws: 5, hs: 2, g: [0.55, 1.32] });
+      const v = (j) => wurfAn(x0 + i * 0.7 + seed, y + z, 10 + j);
+      const x = x0 + 0.12 + ((i + 0.5 + (v(1) - 0.5) * 0.5) / n) * (w - 0.24); // (an den Enden ist das Laub flach)
+      const auf = i % 2 === 0;
+      // (man sieht sie von der Straße, also schräg von der Seite und oft von unten)
+      const quer = (Math.floor(i / 2) % 2 ? 1 : -1) * (0.35 + 0.4 * v(2));
+      P.bluete(auf ? [x, y + 0.14 + 0.05 * v(3), z + t * 0.25] : [x, y + 0.02 + 0.05 * v(3), z + t * 0.6], einheit(quer, auf ? 0.45 : 0.1, 0.9), rb * (0.86 + 0.28 * v(4)), cols[Math.floor(i / 2) % cols.length], v(5) * TAU, this.lod > 0 ? 0 : 1);
     }
     return this;
   }
@@ -2335,7 +2506,7 @@ export class Bau {
     const jets = this.jets.length ? { n: this.jets.length, top: Math.max(...this.jets) } : null;
     const vor = VOR_KINDS.has(info.kind) ? this.vorbau() : null;
     for (const eimer of [this.T, this.F, this.G, this.W, this.L, this.R]) eimer.gib();
-    return { tint, fixed, gloss, water, light, roof, info: { ...info, tris, ...(jets ? { jets } : {}), ...(vor ? { vor } : {}) } };
+    return { tint, fixed, gloss, water, light, roof, info: { ...info, tris, ...(jets ? { jets } : {}), ...(vor ? { vor } : {}), ...(this.neben.length ? { beiwerk: this.neben } : {}) } };
   }
 
   /**
@@ -2786,9 +2957,9 @@ export function stumm(fn, nurStunden = false) {
 }
 
 /**
- * Baukasten aus einer Tabelle von Bausteinen. defs[name] = { kind, tints, weight, far, fade, low, fuss (siehe Bau;
- * Schilder, kind 'sign', ohne), make(b, lod) → info, build(kit, opts) → Group (nur für Einzelstücke mit Text oder
- * beweglichen Teilen) }.
+ * Baukasten aus einer Tabelle von Bausteinen. defs[name] = { kind, tints, weight, far, fade, low, fuss, zu (siehe Bau;
+ * Schilder, kind 'sign', ohne Fuß; Brunnen, kind 'fountain', immer zu), make(b, lod) → info, build(kit, opts) → Group (nur
+ * für Einzelstücke mit Text oder beweglichen Teilen) }.
  */
 export function makeKit(F, defs) {
   const core = cityCore(F);
@@ -2815,7 +2986,7 @@ export function makeKit(F, defs) {
       if (!g) {
         const bau = () => {
           // (Schilder ohne Kontakt-AO: sie bleiben, wie sie sind)
-          const b = new Bau({ lod, fade: def.fade ?? 2.4, low: def.low ?? 0.8, fuss: def.fuss ?? (def.kind === 'sign' ? 0 : undefined), zu: def.kind === 'fountain' && !lod });
+          const b = new Bau({ lod, fade: def.fade ?? 2.4, low: def.low ?? 0.8, fuss: def.fuss ?? (def.kind === 'sign' ? 0 : undefined), zu: (def.zu ?? def.kind === 'fountain') && !lod });
           const info = def.make(b, lod) || {};
           return b.done({ name, kind: def.kind, tints: def.tints ?? [0xffffff], weight: def.weight ?? 1, far: !!def.far, ...info });
         };

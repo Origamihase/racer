@@ -4,6 +4,7 @@ import { STONE, IRON, spout, figureAt } from './brunnen-formen.js';
 import { becken, kreis, figur, sockel, bogen } from './brunnen-bauteile.js';
 import { trog } from './brunnen-quellen.js';
 import { tub } from './parts.js';
+import { krone } from './blumen.js';
 
 const { PI } = Math;
 const { leaf, wood, gold } = CITY;
@@ -36,7 +37,7 @@ function wand(b, { motiv: m }) {
     mauer(b, -0.49, 2.21, 1.77, 5, 3);
     for (const k of [-1, 1]) {
       b.at(k * 1.37, 0, -0.062, k * 0.85, () => mauer(b, 0, 1.38, 1.21, 4, 2));
-      F.ball(k * 1.54, 1.14, -0.71, 0.63, leaf);
+      krone(b, [[k * 1.54, 1.14, -0.71, 0.63]]);
     }
     if (frog) {
       b.xf([0, 1.07, -0.28], [-PI / 2, 0, 0], 1, () => F.torus(0, 0, 0, 0.61, 0.138, STONE, { a0: -PI / 2, a1: PI / 2 }));
