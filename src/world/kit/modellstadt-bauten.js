@@ -447,7 +447,7 @@ function berg(b, offen) {
       F.cyl(x, y, z, 0.24, 0.18, 1.2, PAL.trunk, { seg: 6, top: false });
       const n = nah ? 4 : 2;
       for (let i = 0; i < n; i++) F.lathe(x, y + 0.8 + (i / n) * h * 0.78, z, [[(1.9 - i * (1.3 / n)) * s, 0], [0.05, (h * 1.15) / n + 0.5]], c, { seg: nah ? 9 : 6, top: false, bottom: true, g: [0.82, 1.1] });
-    });
+    }, true);
   }
   // Seite zur Straße: Stützmauer mit dem Tunnelportal; b.at dreht die xy-Ebene des Umrisses auf die Ebene x = 0
   // (sie endet 2 cm hinter der Schnittfläche: Mit ihr in einer Ebene flimmerten Stein und Holz ineinander)

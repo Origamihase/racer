@@ -10,6 +10,7 @@
 // bis brunnen-familie3.js, ihre Werkzeuge in brunnen-formen.js.
 import { PAL, CITY, mix, rng, makeKit, compose, stumm, vorrechnen } from './citycore.js';
 import { pigeon, bench, flowerBed, BLOOM } from './parts.js';
+import { buchs, wiese } from './blumen.js';
 import { STILL_LOW } from './layout.js';
 import { shieldPts } from './brunnenfiguren.js';
 import { STONES } from './brunnenpass.js';
@@ -134,7 +135,7 @@ function islandGarden(b, ri, ro, cam, seed) {
   const a = ri + 0.06;
   const c = ro - 0.04;
   const edge = mix(PAL.stone, 0xffffff, 0.12);
-  const lawn = mix(CITY.leaf, CITY.leafDark, 0.35);
+  const lawn = mix(PAL.grass[1], PAL.grass[2], 0.6);
   F.lathe(0, 0, 0, [[c, 0], [c, 0.08], [c - 0.1, 0.08], [c - 0.1, 0.06], [a + 0.1, 0.06], [a + 0.1, 0.08], [a, 0.08], [a, 0]], [edge, edge, edge, lawn, edge, edge, edge], { seg: segs(c), top: false, ks: [0.8, 1, 1, 0.92, 0.92, 1, 1, 0.8] });
   const rm = (a + c) / 2;
   const rb = Math.min(0.85, (c - a) / 2 - 0.22);
@@ -145,6 +146,7 @@ function islandGarden(b, ri, ro, cam, seed) {
   if (cam) spots.push([cam.pos[0], cam.pos[2]]);
   const free = (x, z, r) => spots.every(([sx, sz]) => Math.hypot(x - sx, z - sz) > r + 0.45);
   const seats = c - a >= GARDEN.bench;
+  const besetzt = []; // Beete, Buchs, Bänke und Tauben: [x, z, Radius], dort wächst kein Gras
   for (let i = 0; i < n; i++) {
     const t = ((i + 0.5) / n) * TAU;
     const x = Math.sin(t) * rm;
@@ -153,17 +155,27 @@ function islandGarden(b, ri, ro, cam, seed) {
     if (seats && back && i % 2 === 0) {
       // Bank am äußeren Rand, Sitz zum Brunnen
       bench(b, Math.sin(t) * (c - 0.42), 0.06, Math.cos(t) * (c - 0.42), t + Math.PI, { w: 1.5 });
+      besetzt.push([Math.sin(t) * (c - 0.42), Math.cos(t) * (c - 0.42), 0.85]);
       continue;
     }
-    if (free(x, z, rb)) flowerBed(b, x, 0.05, z, rb, [BLOOM[i % 6], BLOOM[(i + 3) % 6], BLOOM[(i + 1) % 6]], i + seed);
+    if (free(x, z, rb)) {
+      flowerBed(b, x, 0.05, z, rb, [BLOOM[i % 6], BLOOM[(i + 3) % 6], BLOOM[(i + 1) % 6]], i + seed);
+      besetzt.push([x, z, rb]);
+    }
     // Buchskugel zwischen zwei Beeten
     const t2 = t + Math.PI / n;
     const bx = Math.sin(t2) * rm;
     const bz = Math.cos(t2) * rm;
-    if (free(bx, bz, 0.3)) F.ball(bx, 0.06 + 0.22, bz, 0.26 + rnd() * 0.05, mix(CITY.leafDark, 0x2f5f34, 0.3 + rnd() * 0.3), { ws: 12, hs: 8, sy: 0.92 });
+    if (free(bx, bz, 0.3)) {
+      buchs(b, bx, 0.06 + 0.22, bz, 0.26 + rnd() * 0.05, mix(CITY.leafDark, CITY.leaf, rnd() * 0.5));
+      besetzt.push([bx, bz, 0.12]);
+    }
   }
-  pigeon(b, Math.sin(2.1) * (a + 0.35), 0.06, Math.cos(2.1) * (a + 0.35), 0.8);
-  pigeon(b, Math.sin(-2.5) * (c - 0.3), 0.06, Math.cos(-2.5) * (c - 0.3), 2.6, 0xb8bec6);
+  for (const [w, r, ry, col] of [[2.1, a + 0.35, 0.8], [-2.5, c - 0.3, 2.6, 0xb8bec6]]) {
+    pigeon(b, Math.sin(w) * r, 0.06, Math.cos(w) * r, ry, col);
+    besetzt.push([Math.sin(w) * r, Math.cos(w) * r, 0.2]);
+  }
+  wiese(b, a + 0.1, c - 0.1, 0.06, lawn, (x, z, r) => besetzt.every(([bx, bz, br]) => Math.hypot(x - bx, z - bz) > br + r), seed);
 }
 
 /**
@@ -181,6 +193,7 @@ export function createFountainKit(F) {
     const def = 'Garten:' + ri + '|' + r.toFixed(2) + '|' + kind;
     defs[def] ??= {
       kind: 'garten',
+      zu: true, // die Kameras der Folge stehen mitten darin
       make(b) {
         islandGarden(b, ri, r, g.info.cam, Math.round(r * 100) + ri * 10);
         return { name: 'garden', kind: 'fountain' };

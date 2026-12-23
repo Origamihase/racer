@@ -35,8 +35,8 @@ const GESICHT = {
   nebel: [['v', 0.93, 0.52]], tafel: [0.8, 1.06],
 };
 
-/** Die Flächen des Fahrerhauses (wie models/karosserie.js karosse). */
-function haus(wr, stufe) {
+/** Die Flächen des Fahrerhauses (wie models/karosserie.js karosse; geparkt siehe sattelzugBau). */
+function haus(wr, stufe, geparkt) {
   const { L, half, bug, ende, VY, VD, SY, SD, HY, HD } = HAUS;
   const G = grundriss(L, half, bug, ende);
   const zeilen = (t) => {
@@ -62,7 +62,7 @@ function haus(wr, stufe) {
     const c = G.bei(t);
     return [c.nx, 0, c.nu];
   }, 0.02, 0.022);
-  return { auf: {}, p: {}, stufe, fein: stufe === 0, rund: stufe === 0 ? 3 : 0, L, half, z, G, rA: wr + 0.08, wr, axles: [RAEDER[0][0]], cl: 0.46, zeilen, haut, glasig: new Flaeche(haut.f, haut.aussen, 0.05, 0.09), innen: half - 0.42, knicke: new Set([2, 3, 5]), stellen: [] };
+  return { auf: {}, p: {}, stufe, fein: stufe === 0 || (geparkt && stufe === 1), rund: [3, geparkt ? 1 : 0, 0][stufe], leer: geparkt, streben: true, L, half, z, G, rA: wr + 0.08, wr, axles: [RAEDER[0][0]], cl: 0.46, zeilen, haut, glasig: new Flaeche(haut.f, haut.aussen, 0.05, 0.09), innen: half - 0.42, knicke: new Set([2, 3, 5]), stellen: [] };
 }
 
 /** Dach: ein flaches Kissen von der Oberkante der Haut (Spalten C) zur Mittellinie. */
@@ -114,7 +114,7 @@ function fahrerhaus(n, K, stufe) {
       auf.auflegen(n, [[s(0.44), y - 0.04], [s(0.68), y - 0.04], [s(0.68), y - 0.015], [s(0.44), y - 0.015]], 'felge', { ueber: 0.012, lage: 2 });
     }
     leute(n, K, s);
-    if (!nah) return;
+    if (!K.fein) return;
     zeichen(n, K, 0, 1.95, 0.075);
     // Tür, Griff, Blinker an der Seite (Glas), Leiste unter der Scheibe
     const o = { ueber: 0.002 };
@@ -137,8 +137,8 @@ function fahrerhaus(n, K, stufe) {
 function leute(n, K, s) {
   const { haut } = K.auf;
   const fern = K.stufe === 2;
-  // (Sitz, Kleidung, Haare, Gesicht wie models/gesicht.js insassen)
-  const l = [{ ueber: 0.008, lage: 3 }, { ueber: 0.0088, lage: fern ? 3 : 4 }, { ueber: 0.0104, lage: 5 }, { ueber: 0.0096, lage: fern ? 3 : 4 }];
+  // (Sitz, Kleidung, Haare, Gesicht wie models/gesicht.js insassen; geparkt ist er leer, der Sitz weiter vor dem Glas)
+  const l = [{ ueber: K.leer ? 0.01 : 0.008, lage: 3 }, { ueber: 0.0088, lage: fern ? 3 : 4 }, { ueber: 0.0104, lage: 5 }, { ueber: 0.0096, lage: fern ? 3 : 4 }];
   const rund = K.fein ? 2 : 0;
   const kasten = (x, y0, b0, b1, h, r) => rundeck([[x - b0, y0], [x + b0, y0], [x + b1, y0 + h], [x - b1, y0 + h]], r, rund);
   const kopf = (x, y, rx, ry) => (K.fein ? oval(x, y, rx, ry, 12) : kasten(x, y - ry * 0.88, rx * 0.88, rx * 0.88, ry * 1.76, 0));
@@ -150,10 +150,15 @@ function leute(n, K, s) {
   const y0 = 2.09;
   const sitz = K.fein ? [kasten(x, y0, 0.24, 0.21, 0.5, 0.07), kasten(x, y0 + 0.53, 0.12, 0.1, 0.14, 0.04)] : [kasten(x, y0, 0.25, 0.15, 0.64, 0)];
   for (const u of fern ? [] : sitz) beide(u, ['sitz', 'sitz'], l[0]);
+  const seite = (P) => P.map(([u, y]) => [s(u), y]);
+  const stuhl = () => haut.auflegen(n, rundeck(seite([[1.42, 2.09], [1.66, 2.09], [1.72, 2.62], [1.54, 2.62]]), 0.05, rund), 'sitz', l[0]);
+  if (K.leer) {
+    if (!fern) stuhl();
+    return;
+  }
   beide(kasten(x, y0, 0.23, 0.15, 0.3, 0.08), ['jacke2', 'jacke'], l[1]);
   // (fern ohne Haare, die sind so dunkel wie das Glas: Das Gesicht reicht dann nur bis zu ihnen)
   beide(fern ? kasten(x, y0 + 0.334, 0.08, 0.08, 0.151, 0) : kopf(x, y0 + 0.44, 0.09, 0.12), ['gesicht2', 'gesicht'], l[3]);
-  const seite = (P) => P.map(([u, y]) => [s(u), y]);
   if (fern) {
     haut.auflegen(n, seite([[1.2, 2.09], [1.58, 2.09], [1.58, 2.36], [1.4, 2.4]]), 'jacke', { ...l[1], links: true });
     haut.auflegen(n, seite([[1.36, 2.41], [1.5, 2.41], [1.46, 2.6], [1.36, 2.6]]), 'gesicht', { ...l[3], links: true });
@@ -165,7 +170,7 @@ function leute(n, K, s) {
     haut.auflegen(n, rundeck([[0.0, y0 - 0.005], [1.0, y0 - 0.005], [0.96, y0 + 0.07], [0.0, y0 + 0.07]], 0.03, 2), 'sitz', { ...l[0], links: true });
   }
   // durch die Seitenscheibe
-  haut.auflegen(n, rundeck(seite([[1.42, 2.09], [1.66, 2.09], [1.72, 2.62], [1.54, 2.62]]), 0.05, rund), 'sitz', l[0]);
+  stuhl();
   for (const [P, farbe, k] of [
     [rundeck(seite([[1.2, 2.09], [1.58, 2.09], [1.58, 2.36], [1.4, 2.4]]), 0.06, rund), 'jacke', 1],
     [kopf(s(1.44), 2.52, 0.1, 0.12), 'gesicht', 3],
@@ -395,9 +400,9 @@ const LEUCHTE = {
  * Der ganze Zug ohne Plane in einer Form (stufe 0 nah, 1 mittel, 2 fern): { K, geo, tafel (Ort der Kennzeichen), blinker
  * [links, rechts] }. schwer: mit Tieflader statt Aufbau.
  */
-export function sattelzugBau(stufe, { schwer = false } = {}) {
+export function sattelzugBau(stufe, { schwer = false, geparkt = false } = {}) {
   const n = new Netz();
-  const K = haus(RAEDER[0][1], stufe);
+  const K = haus(RAEDER[0][1], stufe, geparkt);
   fahrerhaus(n, K, stufe);
   zugmaschine(n, stufe);
   auflieger(n, K, stufe, !schwer);
@@ -406,10 +411,10 @@ export function sattelzugBau(stufe, { schwer = false } = {}) {
   RAEDER.forEach(([u, r, wdt], i) => rad(n, { x: stufe === 2 && !i ? HAUS.half + 0.015 : AUSSEN, r, z: z(u), stufe, breit: wdt, felge: { art: 'lkw', tief: i === 1 ? 0.17 : 0.05 } }));
   const [yv, yh] = GESICHT.tafel;
   const tafel = { vorn: [yv, K.haut.f(0, yv)[2] - 0.012], hinten: [yh, z(16.515) + 0.012] };
-  if (stufe === 2) tafeln(n, tafel);
+  if (stufe === 2 || geparkt) tafeln(n, tafel, geparkt && stufe === 1);
   n.spiegeln();
   const geo = n.fertig(schatten);
-  return { K, geo, tafel, blinker: [blinker(K, -1, stufe), blinker(K, 1, stufe)] };
+  return { K, geo, tafel, blinker: geparkt ? null : [blinker(K, -1, stufe), blinker(K, 1, stufe)] };
 }
 
 function blinker(K, s, stufe) {

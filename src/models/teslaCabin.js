@@ -9,7 +9,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { W } from '../curve.js';
 import { pillow, rbox, lathe, place, skin, v3 } from '../cockpit/parts.js';
 import { uToZ, kamm, form, haus, karosserie, seitenscheibe, dach } from './teslaForm.js';
-import { Netz, lerp, stufe, senkrecht, versetzt } from './teslaAussen.js';
+import { Netz, lerp, stufe, seite, senkrecht, versetzt } from './teslaAussen.js';
 
 const C = {
   pad: 0x34363b,
@@ -92,7 +92,8 @@ export function buildTeslaCabin({ R, wheel }) {
   const [u0, u1] = [1.46, 3.98];
   const [z0, z1] = [uToZ(1.56), uToZ(3.94)];
   const WX = 0.69;
-  add(skin([[v3(-WX, 0.28, z0), v3(WX, 0.28, z0)], [v3(-WX, 0.28, z1), v3(WX, 0.28, z1)]], { face: v3(0, 2, 0.5) }), C.carpet);
+  // (hinten passt der Boden zwischen die Radhäuser: Neben den Reifen stand er 7 cm hinein und lag dort als heller Strich)
+  for (const [x, a, b] of [[WX, z0, uToZ(3.34)], [0.61, uToZ(3.34), z1]]) add(skin([[v3(-x, 0.28, a), v3(x, 0.28, a)], [v3(-x, 0.28, b), v3(x, 0.28, b)]], { face: v3(0, 2, 0.5) }), C.carpet);
   add(skin([[v3(-WX, 0.28, -0.72), v3(WX, 0.28, -0.72)], [v3(-WX, 0.74, -0.72), v3(WX, 0.74, -0.72)]], { face: v3(0, 0.5, 1) }), C.low);
   const us = Array.from({ length: 23 }, (_, i) => lerp(u0, u1, i / 22));
   // Türen und Säulen laufen vorn und hinten unter den Scheiben aus: überall ein Stück unter dem Glas bleiben
@@ -103,27 +104,47 @@ export function buildTeslaCabin({ R, wheel }) {
     add(skin(us.map((u) => {
       const [y, z] = [kamm(u), uToZ(u)];
       const xf = seitenscheibe(u, y) - lerp(0.013, 0.005, stufe(1.66, 1.8, u));
-      return [[xf, 0], [lerp(xf, 0.67, 0.5), 0.006], [0.67, 0.005], [0.645, -0.004], [0.634, -0.022], [0.634, -0.07]].map(([x, d]) => v3(s * x, unterGlas(u, x, y + d), z));
+      // (außen taucht er unter den Fuß der Scheibe, von schräg oben lag dazwischen sonst ein heller Strich Straße. Innen steht er
+      // so hoch wie draußen die Leiste, von der man durch die Fenster gegenüber nur die fehlende Rückseite sähe)
+      return [[xf + 0.018, -0.022], [xf - 0.009, 0.014], [lerp(xf, 0.67, 0.5), 0.006], [0.67, 0.005], [0.645, -0.004], [0.634, -0.022], [0.634, -0.07]].map(([x, d]) => v3(s * x, unterGlas(u, x, y + d), z));
     }), { face: v3(0, 3, 0.3) }), C.pad);
   }
-  // Ablage vom Armaturenbrett bis unter die Frontscheibe und hinten bis unter die Heckscheibe
+  // Verkleidung der Radhäuser neben der Rückbank und die Wand dahinter: Sonst sah man von oben ins Rad und von vorn neben der
+  // Lehne durch den Kofferraum auf die Straße
+  for (const s of [-1, 1]) {
+    const [a, b] = [uToZ(3.34), uToZ(3.9)];
+    add(skin([[0.612, 0.28], [0.612, 0.705], [WX, 0.715]].map(([x, y]) => [v3(s * x, y, a), v3(s * x, y, b)]), { face: v3(0, 3, 0.5) }), C.low);
+    add(skin([[v3(s * 0.612, 0.28, a), v3(s * WX, 0.28, a)], [v3(s * 0.612, 0.705, a), v3(s * WX, 0.715, a)]], { face: v3(0, 0.6, -1) }), C.low);
+  }
+  add(skin([[0.612, 0.28], [0.612, 0.7], [WX, 0.71], [WX, 1.03]].map(([x, y]) => [v3(-x, y, uToZ(3.9)), v3(x, y, uToZ(3.9))]), { face: v3(0, 0.6, -1) }), C.low);
+  // Ablage vom Armaturenbrett bis unter die Frontscheibe und hinten bis unter die Heckscheibe. Sie stößt von unten an den Rand
+  // von Haube und Deckel, der ein Stück unter dem Glas liegt: Durch einen Spalt sähe man dort bis auf die Straße. Hinten geht
+  // sie an beiden Enden noch weiter bis an die Schulter (|q| über 1)
   const quer = Array.from({ length: 15 }, (_, i) => i / 7 - 1);
   const D = R.dachRand[R.saeule];
   const E = R.glasRand[R.glasRand.length - 1];
-  const ablage = (rand, u2, y2, tief) => skin([0, 0.3, 0.65, 1].map((t) => quer.map((q) => {
-    const [x, fuss] = rand(Math.abs(q));
-    const u = lerp(fuss, u2, t);
-    return v3(Math.sign(q) * x, unterGlas(u, x, lerp(senkrecht(karosserie, fuss, x).y - tief, y2, stufe(0, 1, t)), 0.02), uToZ(u));
+  const ablage = (qs, rand, u2, y2) => skin([0, 0.3, 0.65, 1].map((t) => qs.map((q) => {
+    const x = rand.x * Math.min(1, Math.abs(q));
+    const u = lerp(rand.fuss(x) + 0.008 * Math.sign(u2 - rand.fuss(x)), u2, t);
+    let y = lerp(senkrecht(karosserie, u, x).y - 0.001, y2, stufe(0, 1, t));
+    if (t) y = unterGlas(u, x, y, 0.02);
+    return v3(Math.sign(q) * (Math.abs(q) > 1 ? seite(form, u, y).x - 0.025 : x), y, uToZ(u));
   })), { face: v3(0, 3, 0) });
-  add(ablage((q) => [q * D.x, R.fussV(q * D.x)], 1.63, 0.872, 0.012), C.pad, (p) => 0.55 + 0.35 * stufe(-1.2, -0.75, p.z));
-  add(ablage((q) => [q * E.x * 0.975, R.fussH(q * E.x * 0.975)], 3.82, 1.04, 0.026), C.low);
-  // Verkleidung der Säulen und Dachholme von innen: die Bleche darüber zeigen nur nach außen
-  for (const G of R.holme.map((netz) => [0, 0.4, 0.8, 1].map((t) => netz[Math.round(t * (netz.length - 1))]))) {
+  add(ablage(quer, { x: D.x, fuss: R.fussV }, 1.63, 0.872), C.pad, (p) => 0.55 + 0.35 * stufe(-1.2, -0.75, p.z));
+  add(ablage([-2, ...quer, 2], { x: E.x * 0.975, fuss: R.fussH }, 3.82, 1.04), C.low);
+  // Verkleidung der Dachholme (Reihen 0, 2, 4, 5 des Blechs) und der C-Säulen dahinter (0, 2, 4, 6, 7) von innen: Die Bleche
+  // darüber zeigen nur nach außen. An ihren Rändern liegt sie dicht darunter, dazwischen tiefer, weil sie weniger Ecken hat
+  const [holm, flanke] = R.holme;
+  // (über den Fenstern reicht sie so weit hinab wie draußen die Leiste)
+  const oben = holm[0].map((p, i) => seite(p.u < 2.6 ? haus : form, p.u, p.y - 0.015 * (1 - stufe(0.9, 1, i / (holm[0].length - 1)))));
+  const hinten = [flanke[0], flanke[2], ...[2, 4, 5].map((j, k) => [holm[j][holm[j].length - 1], ...flanke[[4, 6, 7][k]].slice(1)])];
+  hinten[1] = [oben[oben.length - 1], ...hinten[1].slice(1)];
+  for (const [G, tiefe] of [[[oben, holm[2], holm[4], holm[5]], [0, 1, 1, 0]], [hinten, [0, 1, 1, 1, 0]]]) {
     const n = new Netz();
-    const m = G.length - 1;
-    n.flaeche(G.map((z, j) => z.map((p) => {
-      const q = versetzt(p.u < 2.6 ? haus : form, p, -0.014 - 0.01 * Math.sin((j / m) * Math.PI) - 0.02 * stufe(3.4, 3.62, p.u));
-      q.y = unterGlas(q.u, q.x, q.y, 0.03);
+    n.flaeche(G.map((z, j) => z.map((p, i) => {
+      const t = G === hinten && j === 1 ? stufe(0, 2, i) : tiefe[j];
+      const q = versetzt(p.u < 2.6 ? haus : form, p, (j === G.length - 1 ? -0.003 : -0.007) - t * (0.015 + 0.02 * stufe(3.4, 3.62, p.u)));
+      if (t) q.y = unterGlas(q.u, q.x, q.y, 0.028 * t);
       return q;
     })), null, 1);
     add(n.spiegeln().geometrie(), C.himmel);

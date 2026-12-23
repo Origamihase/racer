@@ -355,6 +355,10 @@ export function raender() {
   /** Punkt der Spalte k beim Anteil v zwischen den Reihen a und b. */
   const auf = (k, a, b, v) => bei(k, lerp(reihe(k, a), reihe(k, b), v));
   const pkt = Y.map((ys, k) => ys.map((y) => bei(k, y)));
+  // Der Lufteinlass läuft an den Enden schräg zu: Unten ist er schmaler als oben
+  for (const [k, w] of [[EINLASS - 2, 0.2], [EINLASS - 1, 0.55], [EINLASS, 1]]) {
+    for (const [j, v] of [[R_ACHSE + 1, 0.4], [R_ACHSE + 2, 0.95]]) pkt[k][j] = bei(k - w * v, Y[k][j]);
+  }
   const ober = pkt.map((sp) => sp[0]);
 
   // Brüstung: So weit reicht das Blech unter den Seitenfenstern nach innen, bis in die Falte, in der das Fensterhaus auf der
@@ -566,9 +570,11 @@ export const SCHEIBE_OBEN = 2.12;
 export const STEG = 2.74;
 
 function scheiben(R, net) {
-  // letzter Wert: gehört die Ecke zur Scheibe der Vordertür? (tesla.js setWindow)
-  const setze = (p, a, tuer = 0) => {
-    const q = versetzt(haus, p, -0.004);
+  // Das Glas liegt 4 mm tiefer als das Blech, nur am Rand reicht es genau bis an dessen Kante: Zwischen beiden sah man sonst
+  // unter den Leisten hindurch, als helle Striche neben den A-Säulen, am Dach und an den Fenstern.
+  // tuer: gehört die Ecke zur Scheibe der Vordertür? (tesla.js setWindow)
+  const setze = (p, a, rand, tuer = 0) => {
+    const q = versetzt(haus, p, rand ? 0 : -0.004);
     return net.ecke(q, N, [1, 1, 1, a, tuer]);
   };
   // Frontscheibe, Dach und Heckscheibe sind ein Stück
@@ -583,7 +589,7 @@ function scheiben(R, net) {
       const q = i === n ? D[j] : P(lerp(C[j].u, D[j].u, s * s), D[j].x * s, 0);
       const p = i === n ? D[j] : senkrecht(haus, q.u, q.x);
       const t = stufe(SCHEIBE_OBEN - 0.03, SCHEIBE_OBEN + 0.04, C[j].u);
-      return setze(p, i === n || j === m ? 1 : lerp(KLAR, DACH, t));
+      return setze(p, i === n || j === m ? 1 : lerp(KLAR, DACH, t), i === n);
     }));
   }
   net.gitter(T);
@@ -593,7 +599,7 @@ function scheiben(R, net) {
   const fuss = O.map((_, i) => R.scheibe(lerp(R.fensterVorn, R.spitze.u, i / nO), 0.012));
   net.gitter([0, 1, 2, 3].map((j) => O.map((o, i) => {
     const p = misch(fuss[i], o, j / 3);
-    return setze(j === 3 ? o : misch(seite(haus, p.u, p.y), p, R.heraus(fuss[i].u)), lerp(KLAR, HINTEN, stufe(2.58, 2.66, p.u)), p.u < 2.64 ? 1 : 0);
+    return setze(j === 3 ? o : misch(seite(haus, p.u, p.y), p, R.heraus(fuss[i].u)), lerp(KLAR, HINTEN, stufe(2.58, 2.66, p.u)), j % 3 === 0 || i % nO === 0, p.u < 2.64 ? 1 : 0);
   })));
 }
 export { bleche, scheiben, LAMPE_V, LAMPE_H, NEBEL, NEBEL_R, MULDE, DIFFUSOR, EINLASS, BLECH_UNTEN, R_OBEN, R_LAMPE, R_ACHSE, R_LIPPE, R_UNTEN, K_BUG, K_TUER, K_HINTEN, K_HECK, K_ENDE };

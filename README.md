@@ -65,8 +65,9 @@ Für den Full-HD-Vergleich die Grafikstufe „Mittel“ bei 1920 × 1080 gerende
   Adams Streams wirklich vor ([plan/FUNDSTUECKE.md](plan/FUNDSTUECKE.md)).
 - **Weihnachtsmärkte:** Vom 1. November bis zum 6. Januar stehen auf 33 Brunnenplätzen Hütten, ein großer Baum und
   Lichterketten über der Straße – überall dort, wo Adam wirklich auf einem Weihnachtsmarkt war ([INSIDER.md](INSIDER.md)).
-  Rechts hinter dem Brunnen parken Autos. Das Sprachstudio kündigt die freie Lücke mit dem weißen P an.
-  Halte auf deiner Spur daneben und drücke <kbd>E</kbd>, am Gamepad RB oder auf dem Handy „Einparken“.
+  Rechts hinter dem Brunnen parken Autos. Das Sprachstudio kündigt die freie Lücke mit dem weißen P an und sagt kurz
+  davor, was zu tun ist: Halte auf deiner Spur daneben und drücke <kbd>E</kbd>, am Gamepad RB oder auf dem Handy
+  „Einparken“.
   Der Wagen setzt rückwärts in die Lücke. Erst dann steigt Mini Adam aus und macht an der ersten Hütte einen
   Mitleidskauf mit Sätzen, die in Adams Streams wirklich fielen. Danach parkt der Wagen selbst aus und du kannst weiterfahren.
 - **OMI**, der Boardcomputer (schwarze Kugel mit zwei Augen auf dem Armaturenbrett), sagt

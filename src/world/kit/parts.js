@@ -3,14 +3,20 @@
 import * as THREE from 'three';
 import { PAL, CITY, mix } from './citycore.js';
 import { polsterKrone, fichteKrone } from './baeume.js';
+import { kissen, strauss } from './blumen.js';
 
 export const BLOOM = [PAL.red, PAL.signYellow, 0xf4a6c0, PAL.blossom[1], PAL.orange, 0xb07cc6];
 export const MOSS = mix(CITY.leafDark, PAL.stone, 0.25);
 const STEEL = mix(PAL.steel, 0xffffff, 0.15);
 const TAU = Math.PI * 2;
 
+/** Steht an oder auf einem Brunnen, ohne zu ihm zu gehören (citycore.js Bau.beiwerk). */
+const beiwerk = (fn) => (b, ...rest) => {
+  b.beiwerk(() => fn(b, ...rest));
+};
+
 /** Sitzbank: Holzlatten auf Steinwangen, Sitzrichtung +z. */
-export function bench(b, x, y, z, ry = 0, o = {}) {
+export const bench = beiwerk((b, x, y, z, ry = 0, o = {}) => {
   const { F } = b;
   const w = o.w ?? 1.9;
   const wood = o.col ?? CITY.wood;
@@ -22,47 +28,44 @@ export function bench(b, x, y, z, ry = 0, o = {}) {
     for (let i = 0; i < 3; i++) F.box(0, 0.42, -0.16 + i * 0.17, w, 0.055, 0.14, wood, { skip: 'b', k: 1 - i * 0.03 });
     for (let i = 0; i < 2; i++) b.xf([0, 0.6 + i * 0.18, -0.26 - i * 0.036], [-0.2, 0, 0], 1, () => F.box(0, 0, 0, w, 0.14, 0.045, wood));
   });
-}
+});
 
-/** Runde Blüte (gestauchte Kugel): nah fein geteilt, damit sie auch in der Nahaufnahme rund bleibt. */
-export function blossom(b, x, y, z, r, col) {
-  const lo = b.lod > 0;
-  b.F.ball(x, y, z, r, col, { ws: lo ? 5 : 8, hs: lo ? 3 : 4, sy: 0.82 });
-}
+/** Eine Blume um (x, y, z), etwa r groß: ein Büschel Laub mit einer Blüte in der Farbe col darauf, in CITY.leaf nur Laub. */
+export const blossom = beiwerk((b, x, y, z, r, col) => {
+  if (col === CITY.leaf) {
+    kissen(b, x, y - r * 0.6, z, r * 1.15, r * 1.35, col, { klein: true });
+    return;
+  }
+  kissen(b, x, y - r * 0.8, z, r * 1.05, r * 1.15, CITY.leaf, { klein: true });
+  const a = x * 5.3 + z * 9.1;
+  b.F.bluete([x, y + r * 0.42, z], [Math.sin(a) * 0.36, 0.86, Math.cos(a) * 0.36], r * 1.2, col, a);
+});
 
 /** Runder Blumenkübel mit Blüten in den Farben cols. */
-export function tub(b, x, y, z, r = 0.45, cols = BLOOM, o = {}) {
+export const tub = beiwerk((b, x, y, z, r = 0.45, cols = BLOOM, o = {}) => {
   const { F } = b;
   const h = o.h ?? r * 1.1;
   const seg = b.lod > 0 ? 10 : 16;
   F.lathe(x, y, z, [[r * 0.78, 0], [r, h * 0.82], [r * 1.07, h * 0.86], [r * 1.07, h], [r * 0.9, h], ...(b.zu ? [[r * 0.9, h - 0.04]] : [])], o.pot ?? PAL.stone, { seg, ks: [0.84, 1, 1, 1, 0.8, 0.7], top: false, bottom: b.zu });
   F.disc(x, y + h - 0.03, z, r * 0.92, CITY.leafDark, { up: true, seg });
-  if (b.lod > 0) {
-    F.ball(x, y + h, z, r * 0.8, cols[0], { ws: 6, hs: 3, sy: 0.6 });
-    return;
-  }
-  const n = o.n ?? 7;
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2 + r * 7;
-    const d = i === 0 ? 0 : r * 0.56;
-    const leaf = i % 3 === 2;
-    blossom(b, x + Math.sin(a) * d, y + h + r * 0.12 + (i % 2) * r * 0.1, z + Math.cos(a) * d, r * (leaf ? 0.3 : 0.33), leaf ? CITY.leaf : cols[i % cols.length]);
-  }
-}
+  strauss(b, x, y + h - 0.03, z, r * 1.02, r * 0.55, cols, b.lod > 0 ? 5 : o.n ? o.n + 3 : 11, r * 0.28);
+});
 
 /** Polster aus Moos oder niedrigem Grün: zwei, drei flache Kissen. */
-export function moss(b, x, y, z, r, col = MOSS) {
+export const moss = beiwerk((b, x, y, z, r, col = MOSS) => {
   const { F } = b;
   const lo = b.lod > 0;
   const o = { ws: lo ? 6 : 9, hs: lo ? 3 : 4, sy: 0.36, lat: [0.15, Math.PI / 2] };
-  F.ball(x, y - r * 0.06, z, r, col, o);
-  if (lo) return;
-  F.ball(x + r * 0.62, y - r * 0.05, z + r * 0.3, r * 0.62, mix(col, 0xffffff, 0.08), o);
-  F.ball(x - r * 0.5, y - r * 0.05, z - r * 0.42, r * 0.55, mix(col, CITY.leafDark, 0.3), o);
-}
+  b.organisch(() => {
+    F.ball(x, y - r * 0.06, z, r, col, o);
+    if (lo) return;
+    F.ball(x + r * 0.62, y - r * 0.05, z + r * 0.3, r * 0.62, mix(col, 0xffffff, 0.08), o);
+    F.ball(x - r * 0.5, y - r * 0.05, z - r * 0.42, r * 0.55, mix(col, CITY.leafDark, 0.3), o);
+  }, true);
+});
 
 /** Taube (Blick nach +z), sitzt auf y. */
-export function pigeon(b, x, y, z, ry = 0, col = 0x9aa3ad) {
+export const pigeon = beiwerk((b, x, y, z, ry = 0, col = 0x9aa3ad) => {
   if (b.lod > 0) return;
   const { F } = b;
   // Tiere sind organische Formen wie die Figuren (curve.js WEICH)
@@ -73,10 +76,10 @@ export function pigeon(b, x, y, z, ry = 0, col = 0x9aa3ad) {
     b.xf([0, 0.13, -0.13], [-1.2, 0, 0], 1, () => F.frust(0, 0, 0, 0.1, 0.03, 0.14, 0.02, 0.17, mix(col, 0x33363c, 0.4)));
     for (const s of [-1, 1]) F.cyl(s * 0.04, 0, 0, 0.012, 0.012, 0.06, PAL.orange, { seg: 4 });
   }));
-}
+});
 
 /** Ente (Blick nach +z): schwimmend (swim, Ursprung auf dem Wasserspiegel) oder sitzend. */
-export function duck(b, x, y, z, ry = 0, o = {}) {
+export const duck = beiwerk((b, x, y, z, ry = 0, o = {}) => {
   if (b.lod > 0) return;
   const { F } = b;
   const body = o.col ?? PAL.frame;
@@ -87,7 +90,7 @@ export function duck(b, x, y, z, ry = 0, o = {}) {
     F.ball(0, 0.32, 0.18, 0.085, o.head ?? 0x3f7d55, { ws: 7, hs: 4 });
     b.xf([0, 0.3, 0.25], [Math.PI / 2, 0, 0], 1, () => F.frust(0, 0, 0, 0.07, 0.03, 0.05, 0.015, 0.09, PAL.orange));
   }));
-}
+});
 
 /**
  * Weiche Laubkrone aus Ballen list = [[x, y, z, r, sy?], …]: jede Kugel fein geteilt, ihre Normalen zur Mitte des
@@ -178,7 +181,7 @@ export function puffs(b, list, col, o = {}) {
         if (!(hid[a] && hid[d] && hid[c])) idx.push(a, d, c);
       }
     }
-    b.organisch(() => part.mesh(P, N, idx, Array.isArray(col) ? col[i % col.length] : col, { k: o.k }, null, K));
+    b.organisch(() => part.mesh(P, N, idx, Array.isArray(col) ? col[i % col.length] : col, { k: o.k }, null, K), true);
   });
 }
 
@@ -317,19 +320,14 @@ export function lantern(b, x, y, z, s = 1) {
 }
 
 /** Niedriges Blumenbeet (Scheibe mit Blüten), Radius r. */
-export function flowerBed(b, x, y, z, r, cols = BLOOM, seed = 3) {
+export const flowerBed = beiwerk((b, x, y, z, r, cols = BLOOM, seed = 3) => {
   const { F } = b;
   const seg = Math.min(32, Math.max(14, Math.round(r * 10)));
   F.lathe(x, y, z, [[r, 0], [r, 0.1], [r - 0.08, 0.16]], PAL.stone, { seg, ks: [0.85, 1, 1], top: false });
   F.disc(x, y + 0.15, z, r - 0.07, CITY.leafDark, { up: true, seg });
   if (b.lod > 0) return;
-  const n = Math.max(5, Math.round(r * 7));
-  for (let i = 0; i < n; i++) {
-    const a = i * 2.4 + seed;
-    const d = (r - 0.25) * Math.sqrt((i + 0.5) / n);
-    blossom(b, x + Math.sin(a) * d, y + 0.2, z + Math.cos(a) * d, 0.13 + (i % 3) * 0.03, i % 4 === 3 ? CITY.leaf : cols[(i + seed) % cols.length]);
-  }
-}
+  strauss(b, x, y + 0.14, z, r - 0.1, 0.1 + r * 0.14, [0, 1, 2].map((i) => cols[(i + seed) % cols.length]), Math.round(9 + r * 13), 0.085 + r * 0.045);
+});
 
 /** Rad (Fahrrad, Auto): Ring in der Ebene x = konstant, Mitte (x, y, z), Radius r, Dicke t. */
 export function wheel(b, x, y, z, r, t, col = CITY.ink, hub = STEEL) {

@@ -4,7 +4,8 @@
 //   1. Haarscharf: Impuls, leiser heller Ton (kein Rauschen), Chat; eine Serie am Rand, HATTRICK, Lob vom Studio
 //   2. Stammgäste: wer kommt, was sie zählen und sich merken, Gruß und Wiedersehen, Spielstand
 //   3. Gedächtnis des Studios: Gruß mit Nummer des Streams, letzte Folge, Album, Rekorde, Wiedersehen, runde Folgen
-//   4. Spontan-Wetten: Angebot am Rand, mit der Hupe annehmen, Einsatz als Spende; ohne Annahme bleibt alles gleich
+//   4. Spontan-Wetten: Angebot am Rand, mit der Hupe annehmen, Einsatz als Spende; ohne Annahme bleibt alles gleich;
+//      eine Wette, die Autobahn braucht, kommt nicht kurz vor der Ausfahrt
 //   5. Baustelle: Gasse ohne Sprung, Baken, Spuren, Verkehr weicht aus; sauber durch wird gefeiert, Streifen zählt
 //   6. Verkehrsmuster: Wohnmobil-Kolonne, Drängler, Schwertransport mit Begleitfahrzeug, Gruß an den reisenden Brunnen
 import { readFileSync } from 'node:fs';
@@ -310,6 +311,50 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     // die Frist ruht zwischen Zielpunkt und Halt (die Jobliste zeigt dort dieselbe Restzeit)
     for (const [wie, r] of [['Halt', halt], ['vorbei', vorbei]]) ok(r.frist.length >= 5 && r.frist.every((x) => Math.abs(x - r.frist[0]) < 1e-6), `Saat ${seed} (${wie}): Restzeit zwischen Zielpunkt und Halt ${r.frist.map((x) => x.toFixed(1)).join(' ') || 'keine'}`);
   }
+}
+
+// --- 4c. Eine Wette passt zum Weg, der noch kommt --------------------------------------------------------------------
+// „2× haarscharf in 60 Sekunden“ und „In 40 Sekunden auf 200 km/h“ gehen nur auf der Autobahn. Sie werden darum nur
+// angeboten, solange der Wagen auf dem Weg des Navis lange genug auf ihr bleibt, für das Angebot und die ganze Frist.
+// (Code-Audit 11 R66-A13, 23.12.2026: Jedes fünfte dieser Angebote kam in den letzten 30 Sekunden vor der Ausfahrt)
+{
+  // so viele Meter braucht die Wette noch auf der Autobahn (aus dem, was sie verspricht, nicht aus wetten.js)
+  const braucht = {
+    haarscharf: (g) => (g.player.kmh / 3.6) * (WETTE.offer + 60),
+    tempo: (g) => (g.player.kmh * WETTE.offer + WETTEN.tempo.mark(g) * 30) / 3.6,
+  };
+  const falsch = [];
+  let zuSpaet = 0;
+  let passend = 0;
+  for (const [seed, driver] of [[1, DRIVERS.zuegig], [2, DRIVERS.mittel], [3, DRIVERS.gemuetlich]]) {
+    const S = makeStream({ driver, seed, endless: true });
+    const g = S.game;
+    let bis = {};
+    let ziel = null;
+    let flott = 0; // zuletzt schneller als 90 auf der Autobahn (s)
+    while (g.t < 40 * 60) {
+      S.step(0.5);
+      // (ein neues Ziel darf den Weg ändern, das Angebot stand dann schon)
+      if (g.navi.target !== ziel) [ziel, bis] = [g.navi.target, {}];
+      if (S.trip.section.kind === 'ab') {
+        if (g.player.kmh > 90) flott = g.t;
+        if (g.tv || g.charging || g.bau.active) continue;
+        for (const k of Object.keys(braucht)) {
+          if (!WETTEN[k].ok(g)) continue;
+          passend++;
+          bis[k] = Math.max(bis[k] || 0, S.p.s + braucht[k](g));
+        }
+      } else {
+        for (const [k, s] of Object.entries(bis)) if (S.p.s < s - 1) falsch.push(`${k}, Saat ${seed}, ${g.t.toFixed(0)} s: ${(s - S.p.s).toFixed(0)} m zu früh`);
+        if (g.t - flott < 1 && ziel) zuSpaet++;
+        [bis, flott] = [{}, 0];
+      }
+    }
+  }
+  ok(!falsch.length, `Wetten: ${falsch.length}-mal passte eine, und der Wagen fuhr vor ihrem Ende ab: ${falsch.slice(0, 4).join(' · ')}`);
+  // (Gegenprobe: Er fährt oft genug mit Tempo ab, und es bleibt genug Autobahn, auf der die Wetten passen)
+  ok(zuSpaet >= 4 && passend >= 200, `Wetten und Ausfahrten: ${zuSpaet} Ausfahrten mit Tempo, ${passend} Momente, in denen eine passt – prüft der Abschnitt noch?`);
+  console.log(`   Wetten und Weg: ${passend} Momente passen, ${zuSpaet} Ausfahrten mit Tempo, keine mitten in einer Wette`);
 }
 
 // --- 5. Baustelle ----------------------------------------------------------------------------------------------------------

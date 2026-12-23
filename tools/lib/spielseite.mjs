@@ -200,6 +200,17 @@ export async function oeffne(opt = {}) {
       return { w: png.width, h: png.height, data: png.data };
     },
     /**
+     * Shader-Programme, die erst nach dem Laden entstanden (je ein Stück des Schlüssels): Auf einer echten Grafikkarte
+     * stockt dafür das Bild. Ohne das der Proben selbst (lib/bildpunkte.mjs).
+     */
+    neueProgramme() {
+      return ev(() => {
+        const R = __MA.renderer;
+        const eigen = window.__PUNKTE && R.properties.get(window.__PUNKTE.mat).currentProgram;
+        return R.info.programs.filter((p) => p !== eigen && !window.__PROGRAMME.has(p.cacheKey)).map((p) => p.cacheKey.slice(-60));
+      });
+    },
+    /**
      * Die Kamera für alle folgenden Bilder versetzen: fn(camera, carMatrix, arg) läuft in der Seite nach der Kamera des
      * Spiels (__MA.camHook); null stellt das wieder ab. fn als Text einer Funktion.
      */
@@ -212,6 +223,7 @@ export async function oeffne(opt = {}) {
       await browser.close();
     },
   };
+  await ev(() => (window.__PROGRAMME = new Set(__MA.renderer.info.programs.map((p) => p.cacheKey))).size);
   if (fahrt) await s.losfahren();
   return s;
 }

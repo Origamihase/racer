@@ -3,6 +3,7 @@
 // Aus fountains.js gelöst; dieselben Regeln wie dort (Kopf von fountains.js).
 import { PAL, CITY, mix, rng } from './citycore.js';
 import { tub, moss, pigeon, blossom, bench, BLOOM } from './parts.js';
+import { buchs } from './blumen.js';
 import { FLOOR, GRANITE, IRON, JET, SAND, STONE, SURF, TAU, basin, bowl, fountainJet, mask, paving, segs, spout, topFig } from './brunnen-formen.js';
 import { BASALT, FIELD, PATINA } from './brunnen-familie2.js';
 
@@ -807,7 +808,7 @@ defs.fountainStar = {
       const z = Math.cos(a) * 2.4;
       F.lathe(x, y0, z, [[0.18, 0], [0.26, 0.36], [0.29, 0.4], [0.29, 0.44], [0.24, 0.44]], TERRA, { seg: near ? 14 : 8, ks: [0.8, 0.95, 1, 1.05, 0.7] });
       F.cyl(x, y0 + 0.42, z, 0.04, 0.035, 0.6, PAL.trunk, { seg: 6 });
-      F.ball(x, y0 + 1.24, z, 0.44, mix(CITY.leafDark, 0x2f5f34, 0.25), { ws: near ? 14 : 8, hs: near ? 9 : 5 });
+      buchs(b, x, y0 + 1.24, z, 0.44, CITY.leafDark);
       if (near) for (let i = 0; i < 9; i++) {
         const u = i * 2.4 + s;
         const v = 0.5 - (i % 3) * 0.45;
@@ -889,7 +890,7 @@ defs.fountainBamboo = {
     if (near) {
       // Trittsteine und Moospolster
       for (const [x, z, r] of [[0.6, 1.5, 0.24], [1.15, 1.2, 0.2], [-0.1, 1.85, 0.22]]) F.ball(x, 0.05, z, r, mix(stone, 0xffffff, 0.15), { ws: 10, hs: 3, sy: 0.25, lat: [0, Math.PI / 2] });
-      for (const [x, z, r] of [[-1.8, 0.2, 0.22], [1.8, 0.4, 0.2], [-0.9, -1.55, 0.18]]) F.ball(x, 0.07, z, r, mix(CITY.leafDark, 0x5a7f3a, 0.4), { ws: 8, hs: 4, sy: 0.55, lat: [0, Math.PI / 2] });
+      for (const [x, z, r] of [[-1.8, 0.2, 0.22], [1.8, 0.4, 0.2], [-0.9, -1.55, 0.18]]) moss(b, x, 0.07, z, r);
     }
     return { w: 5.2, d: 5.2, h: 1.65, r: 2.6, title: 'Bambusbrunnen', size: 'klein', water: wy, cam: { pos: [1.1, 1.2, 2.6], look: [0, 0.6, 0] } };
   },

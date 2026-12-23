@@ -51,6 +51,16 @@ const el = (tag, cls, parent, text) => {
 };
 
 /**
+ * Name eines Reglers oder Knopfs für Bildschirmleser und Sprachsteuerung: die Beschriftung seiner Zeile (ohne das Emoji
+ * davor), am Knopf dahinter sein eigener Text. (Code-Audit 11 R65-A8, 23.12.2026: Jeder Regler der Einstellungen hieß
+ * dort nur „Schieberegler“ und jeder Schalter „An“ oder „Aus“ – wovon, stand nur daneben.)
+ */
+export function nenne(e, zeile) {
+  const name = zeile.replace(/^[^A-Za-zÄÖÜäöüß]+/, '');
+  e.setAttribute('aria-label', e.textContent ? `${name}: ${e.textContent}` : name);
+}
+
+/**
  * Zeilen „Fahren“ für die Einstellungsseite. Knöpfe tragen data-action (toggle / choice) wie die übrigen Knöpfe der
  * Seite; die Seite leitet sie an setting(key, value) weiter. Jede Option erklärt sich in einem kurzen Satz.
  * @param {HTMLElement} list @param {object} ds driveSettings @param {(key:string, value:any)=>void} setting
@@ -71,6 +81,8 @@ export function renderDriveSettings(list, ds, setting, button) {
       const b = button(seg, l, 'choice', ds[key] === v ? 'on' : 'off');
       b.dataset.key = key;
       b.dataset.value = v;
+      b.setAttribute('aria-pressed', String(ds[key] === v));
+      nenne(b, label);
     }
     note(list, text);
   };
@@ -79,6 +91,7 @@ export function renderDriveSettings(list, ds, setting, button) {
     const b = button(r, ds[key] ? 'An' : 'Aus', 'toggle', ds[key] ? 'on' : 'off');
     b.dataset.key = key;
     b.dataset.on = ds[key] ? '1' : '0';
+    nenne(b, label);
     note(list, text);
   };
   // Lenkempfindlichkeit als Regler (wie die Lautstärke)
@@ -90,6 +103,7 @@ export function renderDriveSettings(list, ds, setting, button) {
   range.step = '0.05';
   range.value = String(ds.steerSens);
   range.dataset.key = 'steerSens';
+  nenne(range, 'Lenkempfindlichkeit');
   range.addEventListener('input', () => setting('steerSens', parseFloat(range.value)));
   note(list, 'Wie kräftig ein Tastendruck lenkt. Weiter links: deutlich ruhiger – ganz links nur halb so weit und gemächlicher zur Seite.');
   choice('laneAssist', 'Spurhalteassistent', [['an', 'An'], ['sanft', 'Sanft'], ['aus', 'Aus']],

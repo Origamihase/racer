@@ -35,8 +35,9 @@ const ZUERST = [
 const LANGSAM = 45_000;
 // Minuten, die der Job in der CI hat (timeout-minutes in ci.yml, ci-test vergleicht). Ab drei Vierteln davon sagt es der
 // Lauf, solange er noch grün ist: Am 22.12.2026 war einer zwei Sekunden vor der Grenze fertig (damals 30 Minuten), die
-// Rüttel-Probe lief am Tag davor hinein, und gemerkt hatte es niemand.
-const JOBZEIT = 45;
+// Rüttel-Probe lief am Tag davor hinein, und gemerkt hatte es niemand. Am 23.12.2026 hat er sich bei 35 und
+// 37 von 45 gemeldet.
+const JOBZEIT = 60;
 // Die Rüttel-Probe hat doppelt so viel (timeout-minutes in ruettel.yml, ci-test vergleicht auch sie): Auf sie wartet
 // niemand, und GitHubs Rechner sind bis zum Doppelten verschieden schnell. In der Nacht zum 22.12.2026 brauchten dieselben
 // Prüfstände auf dem einen 22, auf dem anderen 42 Minuten – noch drei mehr, und die Nacht wäre ohne Ergebnis geblieben.

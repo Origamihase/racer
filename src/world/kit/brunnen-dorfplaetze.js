@@ -3,6 +3,8 @@ import { CITY, PAL } from './citycore.js';
 import { STONE, IRON, SURF, figureAt } from './brunnen-formen.js';
 import { kreis, bogen, duese } from './brunnen-bauteile.js';
 import { trog } from './brunnen-quellen.js';
+import { spruce } from './parts.js';
+import { krone } from './blumen.js';
 
 const { PI, sin, cos } = Math;
 const { wood, leaf } = CITY;
@@ -147,10 +149,7 @@ function harzbach(b, { steg }) {
     for (let j = -6; j <= 6; j++) F.box(0.26 * j, 0.77, -1.17, 0.25, 0.113, 0.86, PAL.earth, { k: 1 + sin(j) * 0.12 });
     for (const k of seiten) for (let i = 0; i < 4; i++) F.box(k * 1.41, 0.76, -0.61 + i * 0.24, 0.68, 0.115, 0.23, PAL.earth);
   } else {
-    for (const x of [-1.51, 1.41]) {
-      F.cyl(x, 0.11, -1.29, 0.109, 0.072, 1.44, wood);
-      for (let j = 0; j < 3; j++) F.cyl(x, 0.72 + j * 0.43, -1.29, 0.58 - j * 0.09, 0, 1.17, PAL.conifer[1], { seg: 9, facet: true });
-    }
+    for (const x of [-1.51, 1.41]) spruce(b, x, 0.11, -1.29, 0.66, 2.64);
   }
   figureAt(b, 0, 0.14, -0.96, 0, 0.48);
   bogen(b, [0, 0.474, -0.73], [0, 0.1, 1.42], 0.26, 0.054);
@@ -165,12 +164,13 @@ function brink(b) {
     b.W.pool(0, 0.28, 0, 0.61, SURF);
   });
   F.cyl(-0.67, 0.08, -0.75, 0.298, 0.18, 2.26, wood);
+  const ballen = [[-0.45, 3.04, -0.72, 0.86, 0.81]];
   kreis(7, 0.73, (x, z, a, i) => {
     const h = 2.19 + 0.33 * cos(i * 3);
     F.rod([-0.67, 1.21, -0.75], [x - 0.56, h, z - 0.66], 0.154, wood, { r1: 0.073 });
-    F.ball(x - 0.56, h + 0.24, z - 0.66, 0.659, leaf, { ws: 9, hs: 6, k: 0.89 + 0.1 * i });
+    ballen.push([x - 0.56, h + 0.24, z - 0.66, 0.659]);
   });
-  F.ball(-0.45, 3.04, -0.72, 0.86, leaf, { sy: 0.81 });
+  krone(b, ballen);
   F.box(-1.12, 0.1, 0.48, 0.112, 1.08, 0.109, wood);
   F.rbox(-1.12, 0.89, 0.57, 0.69, 0.51, 0.081, 0.028, wood);
   F.box(-1.12, 0.93, 0.617, 0.59, 0.42, 0.021, PAL.birch);

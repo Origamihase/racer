@@ -642,12 +642,66 @@ for (const p of places) {
   console.log(`Bodenflecken: ${mitFleck.length} Flecken in einem Netz, der Bau zieht ${nMit} Zahlen aus Math.random (ohne Flecken ${nOhne})`);
 }
 
+// Schatten der Hülle (citycore.js composeRaten, 23.12.2026): Leuchten, Griffe, Räderspeichen und Fugen geparkter Autos
+// (Kleinteile, models/autobau.js) werfen keinen Schatten, denn man sähe ihn nicht. Im verschmolzenen Stück stehen sie am
+// Ende des Index, und beide Schattenkarten der Sonne zeichnen nur, was davor steht. Im Bild fehlt nichts.
+{
+  const { BufferGeometry, BufferAttribute, PerspectiveCamera } = await import('three');
+  const { FarShadow } = await import('../src/world/farshadow.js');
+  const names = ['bench', 'carSmall', 'lampOld', 'carVan', 'lkw_stehend', 'carCompact', 'autozug_wagen', 'spruce'];
+  const lage = (g, i) => ({ g, x: i * 9, y: 0.2, z: -i * 3, ry: i * 0.8, tint: 0x3f8fd0 });
+  const items = names.map((n, i) => lage(city.kitOf(n).geo(n), i));
+  const MATT = ['tint', 'fixed', 'roof'];
+  // dieselben Bausteine: nur ihre Hülle, und alles, aber ohne den Vermerk, was Kleinteil ist
+  const anders = (bis) => items.map((it) => {
+    const g = { ...it.g };
+    for (const k of Object.keys(g)) {
+      if (!g[k]?.attributes) continue;
+      const alt = g[k];
+      const n = bis && MATT.includes(k) ? alt.userData.huelle ?? alt.attributes.position.count : alt.attributes.position.count;
+      g[k] = new BufferGeometry();
+      for (const [name, a] of Object.entries(alt.attributes)) g[k].setAttribute(name, new BufferAttribute(a.array.slice(0, n * a.itemSize), a.itemSize));
+      g[k].userData = { ...alt.userData, huelle: undefined, teil: undefined };
+    }
+    return { ...it, g };
+  });
+  const baue = (list) => {
+    const group = city.compose(list, { flecken: false });
+    return { group, matt: group.children.find((m) => m.castShadow) };
+  };
+  const [ganz, nurHuelle, ungeteilt] = [items, anders(true), anders(false)].map(baue);
+  const dreiecke = ({ matt: { geometry: g } }, bis = g.index.count) => {
+    const [P, I] = [g.attributes.position.array, g.index.array];
+    return Array.from({ length: bis / 3 }, (_, t) => [0, 1, 2].map((k) => [0, 1, 2].map((a) => P[I[t * 3 + k] * 3 + a].toFixed(3)).join()).join('|'));
+  };
+  const g = ganz.matt.geometry;
+  const { huelle } = g.userData;
+  const klein = items.reduce((n, { g: q }) => n + MATT.reduce((m, k) => m + (q[k]?.userData.huelle === undefined ? 0 : q[k].attributes.position.count - q[k].userData.huelle), 0), 0);
+  ok(klein > 30000 && huelle === g.index.count - klein && ganz.group.children.filter((m) => m.castShadow).length === 1, `Schatten der Hülle: ${huelle / 3} von ${g.index.count / 3} Dreiecken davor, ${klein / 3} Kleinteile`);
+  ok(dreiecke(ganz, huelle).join() === dreiecke(nurHuelle).join() && nurHuelle.matt.geometry.userData.huelle === undefined, 'Schatten der Hülle: Vorn im Index steht nicht genau die Hülle der Bausteine');
+  ok(dreiecke(ganz).sort().join() === dreiecke(ungeteilt).sort().join() && ganz.group.userData.tris === ungeteilt.group.userData.tris, 'Schatten der Hülle: Im Bild fehlt ein Dreieck, oder eins steht doppelt da');
+  // Karte der Sonne (onBeforeShadow), weite Karte (die Szene mit der Kamera aus farshadow.js), jedes andere Bild
+  const bild = new PerspectiveCamera();
+  const weit = new FarShadow().camera;
+  const m = ganz.matt;
+  const bis = [];
+  for (const [vor, nach, kamera] of [['onBeforeShadow', 'onAfterShadow', bild], ['onBeforeRender', 'onAfterRender', weit], ['onBeforeRender', 'onAfterRender', bild]]) {
+    m[vor](null, vor === 'onBeforeShadow' ? m : null, kamera);
+    bis.push(Math.min(g.index.count, g.drawRange.count));
+    m[nach](null, null, kamera);
+    ok(g.drawRange.start === 0 && g.drawRange.count === Infinity, `Schatten der Hülle: Nach ${vor} bleibt ${g.drawRange.count} stehen, das nächste Bild zeichnet nicht alles`);
+  }
+  ok(bis.join() === [huelle, huelle, g.index.count].join(), `Schatten der Hülle: Karte der Sonne, weite Karte und Bild zeichnen bis ${bis.join(', ')} (gewollt ${huelle}, ${huelle}, ${g.index.count})`);
+  for (const q of [ganz, nurHuelle, ungeteilt]) city.release(q.group);
+  console.log(`Schatten der Hülle: ${huelle / 3} von ${g.index.count / 3} Dreiecken aus ${names.length} Bausteinen, im Bild alle`);
+}
+
 // Schattierung des Stadtbaukastens (Stylized 3D, Paket B3, curve.js WEICH): Jede Ecke des matten Materials trägt cwForm,
 // ihre Höhe über dem Fuß in Bandbreiten des Kontakt-AO und ihre Weichheit. Die Bandbreite ist ein Zehntel des breiten
 // Verlaufs (fade) des Bausteins; ohne Band bleiben Bausteine ohne Bodenschatten (low = 1, etwa das Pflaster), Schilder
 // und Ungeschattetes (flat). Organisch (weich) sind Figuren, Tiere und Laub, nicht Bänke, Häuser, Laternen, Stämme.
 {
-  const { weichheit } = await import('../src/curve.js');
+  const { weichheit, STANDBILD } = await import('../src/curve.js');
   const { Bau } = await import('../src/world/kit/citycore.js');
   const lies = (g) => {
     const out = [];
@@ -676,31 +730,39 @@ for (const p of places) {
     const e = ecken(name);
     ok(e.length > 0 && e.every((v) => v.h === 2 && v.w === 0), `Kontakt-AO ${name}: ${e.filter((v) => v.h !== 2).length} von ${e.length} Ecken mit Band (gewollt keins: ohne Bodenschatten oder Schild)`);
   }
-  // organisch: Figuren und Tiere ganz (FIGUR, 1,01: ohne die Struktur der Rinde), Bäume in der Krone (oben weich, der Stamm am Fuß hart), Möbel und Häuser nie
+  // organisch: Figuren und Tiere ganz (FIGUR, 1,01: ohne die Struktur der Rinde), Bäume in der Krone und Kübel in den Blumen
+  // (oben weich, Stamm und Topf am Fuß hart), Möbel und Häuser nie
   for (const name of ['mann_stand', 'frau_walk', 'dog', 'pigeon']) {
     const e = ecken(name);
     ok(e.length > 0 && e.every((v) => near(v.w, 1.01, 1e-6)), `organisch ${name}: ${e.filter((v) => !near(v.w, 1.01, 1e-6)).length} von ${e.length} Ecken nicht weich wie eine Figur`);
   }
-  for (const name of ['bench', 'flowerTub', 'lampOld', 'townHouse1']) {
+  const leute = Object.values(city).find((k) => k?.list && k.list().includes('mann_stand'));
+  for (const name of leute.list()) for (const far of [false, true]) {
+    const g = leute.geo(name, far);
+    const e = g ? lies(g).filter((v) => v.w !== 0 && !near(v.w, 1.01, 1e-6)) : [];
+    ok(!e.length, `${name}${far ? ' (fern)' : ''}: ${e.length} Ecken eines Menschen oder Tiers gelten als Laub, Grün daran sähe aus wie ein Busch`);
+  }
+  for (const name of ['bench', 'lampOld', 'townHouse1']) {
     const e = ecken(name);
     ok(e.length > 0 && e.every((v) => v.w === 0), `organisch ${name}: ${e.filter((v) => v.w !== 0).length} von ${e.length} Ecken weich (gewollt hart)`);
   }
-  for (const name of ['treeLinde', 'parkTree', 'spruce']) {
+  for (const name of ['treeLinde', 'parkTree', 'spruce', 'flowerTub']) {
     const e = ecken(name);
     const lo = e.reduce((a, v) => (v.y < a.y ? v : a));
     const hi = e.reduce((a, v) => (v.y > a.y ? v : a));
-    ok(lo.w === 0 && hi.w === 1, `organisch ${name}: Krone oben ${hi.w ? 'weich' : 'hart'}, Stamm am Fuß ${lo.w ? 'weich' : 'hart'} (gewollt weich und hart)`);
+    ok(lo.w === 0 && hi.w === 1, `organisch ${name}: oben ${hi.w ? 'weich' : 'hart'}, am Fuß ${lo.w ? 'weich' : 'hart'} (gewollt weich und hart)`);
   }
   // Bau.organisch gilt nur für das, was darin gebaut wird; Ungeschattetes (flat) bekommt kein Band
   const b = new Bau({ fade: 1.2, low: 0.82 });
   b.organisch(() => b.F.box(0, 0, 0, 1, 1, 1, 0xffffff));
   b.F.box(2, 0, 0, 1, 1, 1, 0xffffff);
   b.F.box(4, 0, 0, 1, 1, 1, 0xffffff, { flat: true });
+  b.organisch(() => b.F.box(6, 0, 0, 1, 1, 1, 0xffffff), true);
   const e = lies(b.done({}));
   const teil = (k) => e.filter((v) => Math.round(v.x / 2) === k);
-  ok(teil(0).every((v) => v.w === 1 && Math.abs(v.h - v.y / 0.12) < 0.01) && teil(1).every((v) => v.w === 0 && Math.abs(v.h - v.y / 0.12) < 0.01)
-    && teil(2).every((v) => v.w === 0 && v.h === 2) && teil(0).length && teil(1).length && teil(2).length,
-  'Bau.organisch: nur das darin Gebaute weich, danach wieder hart; Band bei beiden, beim Ungeschatteten (flat) keins');
+  ok(teil(0).every((v) => v.w === STANDBILD && Math.abs(v.h - v.y / 0.12) < 0.01) && teil(1).every((v) => v.w === 0 && Math.abs(v.h - v.y / 0.12) < 0.01)
+    && teil(2).every((v) => v.w === 0 && v.h === 2) && teil(3).every((v) => v.w === 1) && teil(0).length && teil(1).length && teil(2).length && teil(3).length,
+  'Bau.organisch: nur das darin Gebaute weich (STANDBILD, eine Pflanze ganz), danach wieder hart; Band bei beiden, beim Ungeschatteten (flat) keins');
 }
 ok(xxl.posts === xxl.towns && xxl.posts > 400, `Ladesäulen: ${xxl.posts} in ${xxl.towns} Orten`);
 

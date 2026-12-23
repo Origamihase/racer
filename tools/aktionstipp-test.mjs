@@ -4,11 +4,16 @@ import assert from 'node:assert/strict';
 import { all, installDom, node } from './lib/fakedom.mjs';
 import { setKeyLayout } from '../src/ui/controls.js';
 import { Menus } from '../src/ui/menus.js';
+import { kaugummiHeft } from '../src/ui/album.js';
 
 installDom();
 for (const taste of ['E', '.']) {
   setKeyLayout(new Map([['KeyE', taste.toLowerCase()]]));
   const seite = node('div');
+  const heft = node('div');
+  kaugummiHeft(heft, {});
+  const leer = all(heft).find((e) => e.className === 'album-empty').textContent;
+  assert(leer.includes('Taste ' + taste) && leer.includes('RB') && leer.includes('„Kaugummi ziehen“'), leer);
   Object.create(Menus.prototype).render_controls(seite);
   assert.doesNotMatch(seite.textContent, /undefined/);
   const tipps = all(seite).find((e) => e.className === 'tips');

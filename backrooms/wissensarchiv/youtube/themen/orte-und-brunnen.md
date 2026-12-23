@@ -147,11 +147,11 @@ Stream am 3.8.17 mit geliehenem Fahrrad, Bootstour auf der Nahe, Minigolf und Ku
 - insgesamt 16 Erwähnungen
 
 ### Bad Malente-Gremsmühlen (Schleswig-Holstein)
-Stream am 1.3.18. Adam verballhornt den Namen („Gremsdings“, „Gremsbumms“). Das „Highlight des Abends“ sind 22 Bahnübergänge, „weil sonst einfach nichts offen hat“. Der Kurpark wird um 17:30 abgeschlossen, und es gibt nur ein Taxiunternehmen.
+Stream am 1.3.18. Adam verballhornt den Namen („Gremsdings“, „Gremsbumms“). Das „Highlight des Abends“ sind zwei Bahnübergänge, „weil hier sonst einfach nichts offen hat“ (die Untertitel machten daraus 22). Der Kurpark wird um 17:30 abgeschlossen, und es gibt nur ein Taxiunternehmen.
 - 2018-02-28 (Upload) · https://youtu.be/igKN8Pbw2cg?t=15 · „Gremsdings“, „Gremsbumms“
 - 2018-02-28 (Upload) · https://youtu.be/igKN8Pbw2cg?t=116 · Plattenbauten am Dieksee als „Schöfferhofer-Park“
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=60 · Start am Bahnhof nach Anreise mit der „kleinen Lümmelbahn“
-- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=1002 · „der hier hat 22!“ Bahnübergänge, „das Highlight des Abends“
+- 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=1002 · „der hier hat zwei“ Bahnübergänge, „das Highlight des Abends“
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=1243 · Kurpark um 17:30 zu: „Wie kann ein Park geschlossen haben?“
 - 2018-03-01 · https://youtu.be/lwxJ23KDycI?t=5260 · nur ein Taxiunternehmen, nur auf Vorbestellung
 - 2018-03-01 · https://youtu.be/29e_0NeISOI?t=109 · Museumsbahnstrecke 17 km

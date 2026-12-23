@@ -23,13 +23,17 @@
 //      vorkommt, schöpft aus einem Vorrat der Datentabellen, nicht aus zwei, drei Sätzen im Code (22.12.2026).
 //   9. OMI nach Remplern und in zu schnellen Kurven, und das Pflaster am Ziel (R64-A9): keinen Satz, der jünger als
 //      ANSAGE.sperre ist, solange einer der drei älter ist; danach schweigt sie in der Kurve, zum Rempler kommt der älteste.
+//  10. Megafon-Wünsche des Chats (R65-A4): Kein Wunsch kommt wieder, bevor alle anderen dran waren, und jeder kommt vor.
+//      Und das Gedächtnis dahinter (Game.tvFresh, auch für Grüße und OMI-Sätze der Folgen): Sind alle Sätze eines kleinen
+//      Vorrats schon gefallen, kommt immer der, der am längsten her ist, nicht wieder der erste (R65-A5).
+//  11. Sammelaktionen (R66-A12): Es gibt vier, und nie ist die nächste dieselbe wie die letzte.
 //   node tools/wiederholung-test.mjs
 import { readFileSync } from 'node:fs';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { PLAUDER_RUHE } from '../src/game/parts/stream.js';
 import { STAMM_CFG, Stammgaeste } from '../src/game/stamm.js';
 import { TAKT } from '../src/game/navi.js';
-import { CHAT, STAMM_LINES } from '../src/data.js';
+import { AKTIONEN, CHAT, MEGAFON_WUENSCHE, SAMMELAKTIONEN, STAMM_LINES } from '../src/data.js';
 import { FANCLUB } from '../src/game/spezialfolgen.js';
 import { FLEETBALL, GLUECKSRAD } from '../src/data-memes.js';
 import { DAMAGE_LINES, ZONES, damageLine } from '../src/game/damage.js';
@@ -538,6 +542,73 @@ const ok = (cond, msg) => {
   // Gegenprobe: blind gezogen wie vorher fällt es auf
   ok(zuFrueh(stream(1, (kind, zone) => damageLine(kind, zone))).length > 5, 'OMI: Die Gegenprobe mit blind gezogenen Sätzen fällt nicht auf');
   console.log(`OMI nach Remplern und in Kurven: ${JSON.stringify(zahl)}`);
+}
+
+// --- 10. Megafon-Wünsche des Chats und das Gedächtnis der Folgen ---------------------------------------------------
+{
+  /** Wie viele andere Sätze zwischen zwei gleichen mindestens liegen (Infinity: keiner kam zweimal). */
+  const abstand = (saetze) => {
+    let min = Infinity;
+    saetze.forEach((s, i) => {
+      const vor = saetze.lastIndexOf(s, i - 1);
+      if (i && vor >= 0) min = Math.min(min, i - vor - 1);
+    });
+    return min;
+  };
+  const megafon = AKTIONEN.find((a) => a.id === 'megafon');
+  const n = MEGAFON_WUENSCHE.length;
+  for (const seed of [1, 2, 3]) {
+    const S = makeStream({ seed, endless: true, driver: DRIVERS.mittel });
+    const g = S.game;
+    const wuensche = [];
+    const say = g.speech.say.bind(g.speech);
+    g.speech.say = (text, voice, o) => {
+      if (MEGAFON_WUENSCHE.includes(text)) wuensche.push(text);
+      return say(text, voice, o);
+    };
+    for (let i = 0; i < 4 * n; i++) {
+      for (let k = 0; k < 60 && (g.tv || g.charging || g.automat); k++) S.step(1);
+      g.liveAktion(megafon, 'Brunnenfreund');
+      S.step(12);
+    }
+    ok(wuensche.length > 2.5 * n, `Megafon-Wünsche, Keim ${seed}: nur ${wuensche.length} von ${4 * n} waren zu hören, prüft der Abschnitt noch?`);
+    ok(new Set(wuensche).size === n, `Megafon-Wünsche, Keim ${seed}: ${new Set(wuensche).size} von ${n} Wünschen kamen vor`);
+    // (einer, den eine Szene verschluckt, zählt für das Gedächtnis mit: Darum darf einer der anderen fehlen)
+    ok(abstand(wuensche) >= n - 3, `Megafon-Wünsche, Keim ${seed}: derselbe Wunsch kam nach ${abstand(wuensche)} anderen wieder, es gibt ${n}`);
+  }
+  // das Gedächtnis selbst, mit kleinen Vorräten wie in den Folgen (OMI hat zu einem Brunnen, der aus ist, zwei Sätze)
+  const g = makeStream({ seed: 1, endless: true, driver: DRIVERS.mittel }).game;
+  const rnd = mulberry32(65);
+  for (const laenge of [2, 3, 4, 7, 11]) {
+    const vorrat = Array.from({ length: laenge }, (_, i) => `Satz ${i + 1}`);
+    const seen = [];
+    const saetze = Array.from({ length: 60 }, () => g.tvFresh(vorrat, rnd, seen));
+    ok(abstand(saetze) === laenge - 1, `Gedächtnis der Folgen: Mit ${laenge} Sätzen kam einer nach ${abstand(saetze)} anderen wieder (${saetze.slice(0, 8).join(', ')})`);
+  }
+  console.log(`Megafon-Wünsche: ${n} reihum`);
+}
+
+// --- 11. Sammelaktionen ---------------------------------------------------------------------------------------------
+// (Code-Audit 11 R66-A12, 23.12.2026, beim Mitlesen eines Streams an Heiligabend gefunden: »Ehrenrunde der Polizei Gifhorn«
+// um 4:13 und gleich wieder um 4:47, dasselbe noch einmal um 26:39 und 30:02)
+{
+  for (const seed of [1, 2, 3]) {
+    const S = makeStream({ seed, endless: true, driver: DRIVERS.mittel });
+    const g = S.game;
+    const ids = [];
+    for (let i = 0; i < 40; i++) {
+      // die nächste gleich, statt nach drei bis vier Minuten und erst, wenn der Chat die letzte voll hat
+      g.sammel = null;
+      g.T.sammel = 0;
+      for (let k = 0; k < 600 && !g.sammel; k++) S.step(0.2);
+      if (g.sammel) ids.push(g.sammel.id);
+    }
+    ok(ids.length === 40, `Sammelaktionen, Keim ${seed}: nur ${ids.length} von 40 begannen, prüft der Abschnitt noch?`);
+    const zweimal = ids.filter((id, i) => i && id === ids[i - 1]);
+    ok(!zweimal.length, `Sammelaktionen, Keim ${seed}: ${zweimal.length}-mal dieselbe gleich noch einmal (${zweimal.slice(0, 3).join(', ')})`);
+    ok(new Set(ids).size === SAMMELAKTIONEN.length, `Sammelaktionen, Keim ${seed}: ${new Set(ids).size} von ${SAMMELAKTIONEN.length} kamen vor`);
+  }
+  console.log(`Sammelaktionen: ${SAMMELAKTIONEN.length}, nie dieselbe zweimal hintereinander`);
 }
 
 console.log(`${checks} Prüfungen, ${fails} Fehler`);

@@ -305,7 +305,7 @@ Kurzinhalt: Zusammenschnitt der Skandinavien-Tour mit dem Tesla: Halsskov/Storeb
 - [Ort] 1:08 – Storebælt-Brücke: 254 m hoch, Durchfahrt ca. 70 m, 17 km, innen begehbar (Wartungstunnel).
 - [Mechanik] 2:06 – „Das 5-€-Spiel“: Adam will es in jedem Land spielen. Regel (17:34): „Wer mich versteht, bekommt 5 €“ – er ruft auf Deutsch in die Menge, wer reagiert und kommt, darf den Schein nehmen; „in den USA hat es eine halbe Minute gedauert“. In Stockholm, Helsinki, Bergen erfolglos; Oslo gewinnt Maria (in Deutschland geboren, 45:52); in Stavanger gewinnt eine Deutsche vom Kreuzfahrtschiff („easy win“, 1:58:11).
 - [Gag] 2:28 – Bootstour Kopenhagen: „man darf ja wirklich nicht aufstehen“; Adam will die Gruppendynamik kippen: „wollen wir ins Café?“; Erinnerung an Heide-Park-Schlechtwetterrabatt (3:36).
-- [Gag] 5:18 – Göteborg: Ein Verkehrsschild, das ständig gegen etwas stößt: „Schild, geht's dir nicht gut? Mensch, mach dir doch keinen Kopf“ – „muss sich an Kleinigkeiten erfreuen“.
+- [Gag] 5:18 – Kopenhagen, kurz vor der Weiterfahrt nach Schweden: Ein Verkehrsschild, das ständig gegen etwas stößt: „Schild, geht's dir nicht gut? Mensch, mach dir doch keinen Kopf“ – „muss sich an Kleinigkeiten erfreuen“.
 - [Gag] 6:07 – Adam rutscht als Erwachsener auf einem Spielplatz („zu schnell, zu schnell“).
 - [Fakt] 6:25 – Smalltalk über Mord-/Suizidraten in Schweden/Finnland („Küchenpsychologie“). [kein Gag]
 - [Gag] 6:49 – Schild „OBS“ (Parkplatz) als „Parkplatz für Leute aus der Streaming-Branche“ gedeutet; „no parking or pissing please“ (17:19).

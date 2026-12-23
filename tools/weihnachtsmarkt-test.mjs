@@ -392,7 +392,11 @@ ok(city.fanExt().every((v, i) => (i % 2 ? FAN_RAUM[i] >= v : FAN_RAUM[i] <= v)),
   for (const key of LEISE) for (const l of marktChat(key)) ok(!FAHREN.test(l), `Vom Fahren auf dem Weihnachtsmarkt in ${key}: ${l}`);
   const einkauf = [...EINKAEUFE.filter((e) => e.laden === 'weihnachtsmarkt').map((e) => e.c), ...Object.values(MARKT_SZENE).flatMap((s) => [...s.rede.map(([, satz]) => satz), s.dazu])];
   ok(einkauf.length > 60, `nur ${einkauf.length} Sätze zu den Einkäufen`);
-  for (const l of [...MARKT_CHAT_ALLE, ...MARKT_KAUF, ...MARKT_STUDIO, ...einkauf]) ok(!FAHREN.test(l), `Vom Fahren auf jedem Weihnachtsmarkt: ${l}`);
+  const ruhig = Object.values(MARKT_STUDIO.ruhig).flat();
+  for (const l of [...MARKT_CHAT_ALLE, ...MARKT_KAUF, ...MARKT_STUDIO.vorn, ...ruhig, ...einkauf]) ok(!FAHREN.test(l), `Vom Fahren auf jedem Weihnachtsmarkt: ${l}`);
+  // Auch „Ab in die Lücke!“ ruft das Sprachstudio dort nicht. Es sagt nur, wo man anhält
+  ok(orte.filter((key) => MARKT_ORTE[key].ruhig).sort().join() === [...LEISE].sort().join(), `ruhig ist es in ${orte.filter((key) => MARKT_ORTE[key].ruhig)}`);
+  for (const l of ruhig) ok(!/\b(lenk|rein|hinein|ab in|los|mut)\b|!/i.test(l), `zu laut für ${LEISE}: ${l}`);
   for (const key of orte) ok(marktChat(key).length > 0, `${key}: zum Weihnachtsmarkt fällt dem Chat nichts ein`);
   const andere = new Set([CHAT, ORT_CHAT, LAND_CHAT].flatMap((t) => Object.values(t).filter(Array.isArray).flat()).filter((l) => typeof l === 'string').map(untag));
   ok(new Set(eigen.map(untag)).size === eigen.length && !eigen.some((l) => andere.has(untag(l))), 'eine Zeile vom Weihnachtsmarkt steht zweimal im Chat');

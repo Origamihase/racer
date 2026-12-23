@@ -754,7 +754,9 @@ export class EreignissePart {
       this.later(0.9, () => this.audio.wololo());
       this.later(2.4, () => this.burst(CHAT.wololo, 3, 2.5));
     } else {
-      const text = pick(MEGAFON_WUENSCHE);
+      // (reihum, nicht blind gezogen: Mit sieben Wünschen rief Mini Adam sonst nach zwei Minuten Wort für Wort dasselbe,
+      // Code-Audit 11 R65-A4)
+      const text = this.tvFresh(MEGAFON_WUENSCHE, Math.random, (this.megafonSeen ??= []));
       this.voiceUntil = Math.max(this.voiceUntil, this.t + 3);
       // (nicht Stimme an Stimme mit einer Sprachdurchsage: Spricht eine, wartet der Wunsch, bis sie verklungen ist)
       this.later(Math.max(1, this.said.end + DS.quiet - this.t), () => {
@@ -889,7 +891,10 @@ export class EreignissePart {
     // Stream-Kasse, siehe onStream), und wenn es erreicht ist, passiert es
     if (T.sammel <= 0 && !this.sammel) {
       T.sammel = rand(170, 260);
-      this.sammel = pick(SAMMELAKTIONEN);
+      // (nicht dieselbe wie eben. Code-Audit 11 R66-A12, 23.12.2026: Es gibt vier, und in einem Stream von 40 Minuten kam
+      // zweimal dieselbe gleich hintereinander)
+      this.sammel = pick(SAMMELAKTIONEN.filter((a) => a !== this.sammelAlt));
+      this.sammelAlt = this.sammel;
       const goal = this.eco.startSammel();
       this.bot('claudia', `Sammelaktion gestartet: »${this.sammel.name}« – Ziel: ${fmtEuro(goal)}. Jeder Beitrag zählt!`);
       this.burst(CHAT.sammel, 2, 3);

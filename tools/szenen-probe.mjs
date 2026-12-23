@@ -113,6 +113,12 @@ function ablegen(name, bilder) {
   writeFileSync(join(BILDER, name + '.png'), alsPng({ w, h, data }));
 }
 
+/** Kein Shader-Programm entsteht erst in einer Szene: Beim ersten Mal stockte dafür das Bild (Code-Audit 11 R65-A6, A7). */
+async function programme(s, wo) {
+  const neu = await s.neueProgramme();
+  ok(!neu.length, `${wo}: ${neu.length} Shader-Programme entstanden erst in der Szene: ${neu.join(' · ')}`);
+}
+
 // --- in der Seite ---------------------------------------------------------------------------------------------
 /**
  * In der Seite: Das Navi-Ziel der Probe setzen. Das Spiel versteigert unterwegs selbst Ziele – fahreBis setzt es
@@ -510,6 +516,7 @@ async function winter() {
     ok(mehr >= GRENZE.folgeEis, `Winter: In der Folge am gefrorenen Brunnen ist kein Eis zu sehen (${pct(mehr)}, mindestens ${pct(GRENZE.folgeEis)})`);
     ablegen('winter', bilder);
     ok(!s.fehler.length, `Winter: Die Seite wirft Fehler:\n  ${s.fehler.slice(0, 5).join('\n  ')}`);
+    await programme(s, 'Winter');
     console.log(`✓ Winter (${new Date(datum).toISOString().slice(0, 10)}, ${w.aussen} °C): Folge am gefrorenen Brunnen zeigt Eis (${pct(mehr)} des Bilds) (${sek(t0)})`);
   } finally {
     await s.zu();
@@ -626,6 +633,7 @@ async function nacht() {
     ok(anders2 === 0, `Mittags ändert das Lampenlicht ${anders2} Bildpunkte`);
     ablegen('nacht', bilder);
     ok(!s.fehler.length, `Nacht: Die Seite wirft Fehler:\n  ${s.fehler.slice(0, 5).join('\n  ')}`);
+    await programme(s, 'Nacht');
     console.log(`✓ Nacht (Hanau, 23 Uhr): ${mehr.length} Laternen (${mehr.join(', ')} heller), ${pct(anteil)} des Bilds heller, ${lack} Bildpunkte Spiegelung, Autos ${autos.map((a) => a.join('/')).join(' ')}, mittags gleich (${sek(t0)})`);
   } finally {
     await s.zu();
@@ -686,6 +694,7 @@ async function markt() {
     }
     ablegen('markt', bilder);
     ok(!s.fehler.length, `Weihnachtsmarkt: Die Seite wirft Fehler:\n  ${s.fehler.slice(0, 5).join('\n  ')}`);
+    await programme(s, 'Weihnachtsmarkt');
     console.log(`✓ Weihnachtsmarkt (Frankfurt am Main, ${was}): ${Object.entries(gross).map(([ph, g]) => `${ph} ${pct(g)}`).join(', ')} (${sek(t0)})`);
   } finally {
     await s.zu();
@@ -701,6 +710,7 @@ if (teil('folge') || teil('buehne') || teil('laden') || teil('kaugummi')) {
     if (teil('laden')) await ladestopp(s);
     if (teil('kaugummi')) await kaugummi(s);
     ok(!s.fehler.length, `Die Seite wirft Fehler:\n  ${s.fehler.slice(0, 5).join('\n  ')}`);
+    await programme(s, 'Folge, Bühne, Laden, Kaugummiautomat');
   } finally {
     await s.zu();
   }

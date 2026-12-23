@@ -26,6 +26,7 @@ import { Vehicle } from '../models/vehicles.js';
 import { places } from '../map/graph.js';
 import { regenDecel } from '../game/player.js';
 import { makeRegenbogen } from '../world/xxl/regenbogen.js';
+import { nebelMuster } from '../scenes/spezial-fx.js';
 
 export function installPruefstand() {
   const { game, traffic, scenery, cockpit, windshield, tesla, ui, menus, input, renderer, camera, save, facecam, scene, sky, road, xxl, gegen, pickups, auto } = m;
@@ -41,6 +42,8 @@ export function installPruefstand() {
     scene, THREE, W, sky, road,
     // der Regenbogen einer Folge, mit eigenem Material wie dort (tools/browser-smoke.mjs, Schritt Shader vorgewärmt)
     regenbogen: makeRegenbogen,
+    // ein Bausch des Stickstoffnebels einer Spezialfolge (ebendort)
+    nebel: nebelMuster,
     // die Kameras des Cockpits und des Seitenfensters der Facecam (tools/browser-smoke.mjs, Schritt Linksverkehr)
     cockpitCam: m.cockpitCam, sideCam: m.sideCam,
     // der eine Stadtbaukasten des Spiels (die XXL-Welt baut ihre Orte daraus), auch für Prüfstände

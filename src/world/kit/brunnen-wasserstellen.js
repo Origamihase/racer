@@ -3,6 +3,7 @@ import { CITY, PAL } from './citycore.js';
 import { STONE, IRON, SURF, figureAt, spout } from './brunnen-formen.js';
 import { becken, kreis, bogen, duese, bogenduese, schale } from './brunnen-bauteile.js';
 import { trog } from './brunnen-quellen.js';
+import { krone } from './blumen.js';
 
 const { PI, cos } = Math;
 const paar = [-1, 1];
@@ -50,7 +51,8 @@ function parkquelle(b) {
   for (let j = -4; j <= 4; j++) {
     const x = j * 0.42;
     const z = -0.97 + 0.19 * cos(j);
-    F.ball(x, 0.39, z, 0.47, j % 3 ? STONE : CITY.leaf, { ws: 7, hs: 4, sy: 0.73 });
+    if (j % 3) F.ball(x, 0.39, z, 0.47, STONE, { ws: 7, hs: 4, sy: 0.73 });
+    else krone(b, [[x, 0.39, z, 0.47, 0.73]]);
     if (Math.abs(j) > 1) F.rod([x, 0.51, z], [x * 1.09, 1.29 + x * 0.14, z], 0.093, CITY.leaf, { r1: 0.014 });
   }
   bogen(b, [0, 0.67, 0.04], [0, 0.16, 1.21], 0.29, 0.054);

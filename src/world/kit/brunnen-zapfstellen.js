@@ -1,5 +1,5 @@
 // Kleine Zapfstellen. Wo nur der Ort belegt ist, erzählen die Details im Spiel von seiner Nutzung.
-import { CITY, PAL } from './citycore.js';
+import { CITY, PAL, einheit } from './citycore.js';
 import { STONE, IRON, SURF, figureAt, spout } from './brunnen-formen.js';
 import { becken, kreis, bogen } from './brunnen-bauteile.js';
 import { trog } from './brunnen-quellen.js';
@@ -219,11 +219,8 @@ function stockrose(b, x, z, h, farbe) {
     const v = h * (0.45 + j * 0.116);
     const r = 0.109 - 0.009 * j;
     const u = x + s * r;
-    F.ball(u, v, z + 0.04, r, farbe, { ws: 7, hs: 4 });
-    if (!b.lod) {
-      kreis(5, r * 0.84, (dx, dy) => F.ball(u + dx, v + dy, z + 0.088, r * 0.77, farbe, { ws: 5, hs: 4 }));
-      F.ball(u, v, z + 0.064 + r, r * 0.42, gold, { ws: 6, hs: 4 });
-    }
+    F.ball(u, v, z + 0.04, r, b.lod ? farbe : CITY.leaf, { ws: 7, hs: 4 });
+    if (!b.lod) F.bluete([u, v, z + 0.05 + r * 0.8], einheit(s * 0.35, 0.2, 1), r * 1.6, farbe, j);
   }
   F.ball(x, h, z, 0.051, farbe, { sy: 1.32 });
 }

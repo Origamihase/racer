@@ -133,11 +133,20 @@ export function tempAm(basis, lat, lon) {
   return Math.round(lerp(basis, sueden, anteil));
 }
 
+/** So stark regnet es im schwächsten Schauer, wenn er ganz da ist (parts/spur-wetter.js, der stärkste: 1). */
+export const SCHAUER = 0.6;
+
 /**
- * Um wie viel Grad es bei Regen (level 0 bis 1) kühler ist: bis 5 °C um 2, bei SOMMER_TEMP um 6, dazwischen gleitend.
- * (Bis zum 22.12.2026 waren es ab 11 °C gleich 6: Hinter Neapel wurde es im Regen um 3 Grad kälter, als die Luft wärmer wurde)
+ * Die Temperatur im Regen (level 0 bis 1), wenn es trocken temp Grad hat: bis 5 °C um 2 kühler, bei SOMMER_TEMP um 6,
+ * dazwischen gleitend. (Bis zum 22.12.2026 waren es ab 11 °C gleich 6: Hinter Neapel wurde es im Regen um 3 Grad kälter,
+ * als die Luft wärmer wurde.) Unter null fiele Schnee: Bei Frost steigt die Anzeige mit dem Schauer auf 0 °C, wie im
+ * Winter, wenn mit dem Regen mildere Luft kommt. (Audit 11 R66-A10, 23.12.2026: In gut der Hälfte der Dezemberstreams
+ * regnete es bei Minusgraden, bis −6 °C)
  */
-export const regenKuehlt = (temp, level) => level * lerp(2, 6, clamp((temp - 5) / (SOMMER_TEMP - 5), 0, 1));
+export function imRegen(temp, level) {
+  const kuehler = temp - level * lerp(2, 6, clamp((temp - 5) / (SOMMER_TEMP - 5), 0, 1));
+  return Math.max(kuehler, lerp(Math.min(temp, 0), 0, clamp(level / SCHAUER, 0, 1)));
+}
 
 /**
  * Was Mini Adam, der Chat und OMI in einer Folge an einem Brunnen in diesem Zustand sagen. mega: Gruß durchs Megafon
