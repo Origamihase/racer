@@ -98,7 +98,7 @@ const CHEER_POS = new THREE.Vector3(0.235, 0.84, 0.15);
 // Prost mit Bananensaft (raiseBottle): die Faust bleibt tiefer und weiter vorn als beim Jubeln, die Flasche ragt ja
 // noch rund 20 cm über die Fingerspitzen hinaus – bei CHEER_POS stachen Hals und Deckel oben durchs Glasdach
 // (Clippingfehler, Screenshot vom 17.12.2026); BOTTLE_TILT neigt sie in der Faust nach vorn zum Prost
-export const BOTTLE_POS = new THREE.Vector3(0.26, 0.66, 0.22);
+export const BOTTLE_POS = new THREE.Vector3(0.23, 0.66, 0.22);
 export const BOTTLE_TILT = -0.3;
 const WAVE_C1 = new THREE.Vector3(0.2, 0.55, 0.22);
 const WAVE_C2 = new THREE.Vector3(0.22, 0.69, 0.1);

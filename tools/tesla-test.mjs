@@ -1,0 +1,483 @@
+// Prüfstand für die Außenhaut des Tesla (Michael, 22.12.2026: „Der Tesla von Mini Adam sieht noch nicht optimal aus.“).
+//   node tools/tesla-test.mjs
+// Die Außenhaut entsteht aus einer Formel (models/teslaForm.js), Bleche, Scheiben, Leuchten und Fugen sind Ausschnitte
+// davon (teslaAussen.js, teslaTeile.js). Geprüft wird das gebaute Modell ohne Grafikkarte:
+//  1. Aufwand: nicht mehr Ecken, Dreiecke, Zeichenaufrufe und Schatten als vor dem Umbau.
+//  2. Die Netze sind heil: keine ungültige Zahl, links und rechts gleich.
+//  3. Die Maße des Vorbilds (Model 3, Baujahr 2021).
+//  4. Keine Löcher: Von außen trifft der Blick überall zuerst eine Vorderseite (Rückseiten zeichnet das Spiel nicht, dort
+//     sähe man hindurch), und neben jeder Kante im Lack liegt gleich etwas darunter (beim Bau blitzten rund um die Leuchten
+//     helle Punkte durch). Teile, die sich eine Ecke mit dem Blech teilen, verformen sich mit ihm: auch mit Dellen keine
+//     Ritze.
+//  5. Der Innenraum ragt nirgends durch Blech und Glas, und in den Leuchten steht nichts vor dem Tagfahrlicht.
+//  6. Leuchten: Bremse, Rückfahrlicht und Blinker schalten die richtige Seite im Takt der anderen Wagen.
+//  7. Was sich im Lack spiegelt (gerechnet mit dem Text des Shaders): am Rand Bäume und Häuser, oben Himmel, keine harte
+//     Kante in der Mitte des Wagens, es zieht beim Fahren vorbei, und nachts leuchten die Lampen darin.
+//  8. Der Umbau verschiebt keine Zahl aus der Zufallsfolge des Spiels.
+import * as THREE from 'three';
+import { installDom } from './lib/fakedom.mjs';
+import { rechner } from './lib/glsl.mjs';
+
+installDom();
+let wuerfe = 0;
+const wurf = Math.random;
+Math.random = () => {
+  wuerfe++;
+  return wurf();
+};
+const { buildTesla, TESLA } = await import('../src/models/tesla.js');
+const { L, form, normale, uToZ } = await import('../src/models/teslaForm.js');
+const { BLINK_HZ } = await import('../src/models/teslaStoff.js');
+const { LIGHTS } = await import('../src/models/vehicles.js');
+const { TeslaDamage } = await import('../src/models/damage-fx.js');
+
+let checks = 0;
+let fails = 0;
+const ok = (gut, msg) => {
+  checks++;
+  if (!gut) {
+    fails++;
+    if (fails <= 40) console.error('  FEHLER: ' + msg);
+  }
+  return gut;
+};
+const V = THREE.Vector3;
+const cm = (m) => (m * 100).toFixed(1) + ' cm';
+const ort = (p) => `(${p.x.toFixed(2)} | ${p.y.toFixed(2)} | ${(p.z + L / 2).toFixed(2)} m hinter dem Bug)`;
+
+wuerfe = 0;
+const tesla = buildTesla();
+const gezogen = wuerfe;
+const { root, damageHooks } = tesla;
+root.updateMatrixWorld(true);
+const [lack, teile, licht, , glas] = damageHooks.netze;
+
+// --- 1. Aufwand ---------------------------------------------------------------------------------------------------------
+{
+  // Der Wagen vor dem Umbau (22.12.2026): 89.697 Ecken, 94.127 Dreiecke, 51 Aufrufe, 83.787 Dreiecke im Schatten. Er steht
+  // in jedem Bild von außen, in jedem Titelbild und in der Schattenkarte. Wer mehr braucht, sagt im PR, wofür.
+  const GRENZE = { ecken: 62000, dreiecke: 94000, aufrufe: 42, schatten: 76000 };
+  const ist = { ecken: 0, dreiecke: 0, aufrufe: 0, schatten: 0 };
+  root.traverseVisible((o) => {
+    if (!o.isMesh) return;
+    const n = o.geometry.attributes.position.count;
+    const d = (o.geometry.index ? o.geometry.index.count : n) / 3;
+    ist.ecken += n;
+    ist.dreiecke += d;
+    ist.aufrufe++;
+    if (o.castShadow) ist.schatten += d;
+  });
+  for (const k of Object.keys(GRENZE)) ok(ist[k] <= GRENZE[k], `Aufwand: ${ist[k]} ${k}, erlaubt sind ${GRENZE[k]}`);
+  console.log(`1. Aufwand: ${ist.ecken} Ecken, ${ist.dreiecke} Dreiecke, ${ist.aufrufe} Zeichenaufrufe, ${ist.schatten} Dreiecke im Schatten`);
+}
+
+// --- 2. Heile Netze -----------------------------------------------------------------------------------------------------
+const dreiecke = (m, f) => {
+  const P = m.geometry.attributes.position;
+  const I = m.geometry.index;
+  const v = [new V(), new V(), new V()];
+  for (let k = 0; k < I.count; k += 3) {
+    const i = [I.getX(k), I.getX(k + 1), I.getX(k + 2)];
+    f(v.map((q, j) => q.fromBufferAttribute(P, i[j]).applyMatrix4(m.matrixWorld)), i);
+  }
+};
+{
+  const n = new V();
+  const alle = { Blech: lack, Teile: teile, Leuchten: licht, Glas: glas, Spiegel: damageHooks.mirrors[0], Spiegelglas: damageHooks.mirrors[1], Rad: tesla.wheels[1].children[0] };
+  for (const [name, m] of Object.entries(alle)) {
+    const { position: P, normal: N } = m.geometry.attributes;
+    for (const [w, A] of Object.entries(m.geometry.attributes)) ok(A.array.every(Number.isFinite), `${name}: ungültige Zahl in ${w}`);
+    let kurz = 0;
+    for (let i = 0; i < N.count; i++) if (Math.abs(n.fromBufferAttribute(N, i).length() - 1) > 0.01) kurz++;
+    ok(!kurz, `${name}: ${kurz} Normalen haben nicht die Länge 1`);
+    if (name === 'Rad') continue;
+    const da = new Set();
+    const s = (x, y, z) => `${Math.round(x * 1e5) || 0},${Math.round(y * 1e5)},${Math.round(z * 1e5)}`;
+    for (let i = 0; i < P.count; i++) da.add(s(P.getX(i), P.getY(i), P.getZ(i)));
+    const allein = [];
+    for (let i = 0; i < P.count; i++) if (!da.has(s(-P.getX(i), P.getY(i), P.getZ(i)))) allein.push(new V().fromBufferAttribute(P, i));
+    // nur links: die Fuge der Ladeklappe
+    ok(allein.every((p) => name === 'Teile' && p.x < -0.8 && Math.abs(p.z - uToZ(4.2)) < 0.08), `${name}: links und rechts verschieden, etwa bei ${allein.slice(0, 2).map(ort).join(' und ')}`);
+  }
+}
+
+// --- 3. Maße ------------------------------------------------------------------------------------------------------------
+{
+  const b = new THREE.Box3().setFromObject(lack).union(new THREE.Box3().setFromObject(glas));
+  for (const [was, ist, soll] of [['Länge', b.max.z - b.min.z, 4.694], ['Breite ohne Spiegel', b.max.x - b.min.x, 1.849], ['Höhe', b.max.y, 1.443], ['Radstand', TESLA.rearAxleZ - TESLA.frontAxleZ, 2.875]]) {
+    ok(Math.abs(ist - soll) < 0.025, `${was}: ${ist.toFixed(3)} m, das Vorbild hat ${soll} m`);
+  }
+}
+
+// --- Strahlen gegen die Netze -------------------------------------------------------------------------------------------
+/** Sucht den ersten Treffer eines Strahls: Die Dreiecke liegen in Würfeln von WUERFEL Metern. */
+const WUERFEL = 0.05;
+class Feld {
+  constructor() {
+    this.zellen = new Map();
+    this.ray = new THREE.Ray();
+    this.h = new V();
+  }
+
+  dazu(m) {
+    const f = (x) => Math.floor(x / WUERFEL);
+    dreiecke(m, (v) => {
+      const w = v.map((q) => q.clone());
+      const { min, max } = new THREE.Box3().setFromPoints(w);
+      for (let x = f(min.x); x <= f(max.x); x++) for (let y = f(min.y); y <= f(max.y); y++) for (let z = f(min.z); z <= f(max.z); z++) {
+        const s = `${x},${y},${z}`;
+        if (!this.zellen.has(s)) this.zellen.set(s, []);
+        this.zellen.get(s).push(w);
+      }
+    });
+    return this;
+  }
+
+  /** Weg von o in Richtung d bis zum ersten Dreieck, Infinity ab lang Metern. */
+  weg(o, d, lang) {
+    const { ray, h, zellen } = this;
+    ray.origin.copy(o);
+    ray.direction.copy(d);
+    let best = Infinity;
+    let zuletzt = '';
+    for (let s = 0; s <= lang + WUERFEL && best > s - 2 * WUERFEL; s += WUERFEL / 12) {
+      h.copy(o).addScaledVector(d, s);
+      const z = `${Math.floor(h.x / WUERFEL)},${Math.floor(h.y / WUERFEL)},${Math.floor(h.z / WUERFEL)}`;
+      if (z === zuletzt) continue;
+      zuletzt = z;
+      for (const v of zellen.get(z) || []) if (ray.intersectTriangle(v[0], v[1], v[2], false, h)) best = Math.min(best, h.distanceTo(o));
+    }
+    return best <= lang ? best : Infinity;
+  }
+}
+const nAn = (p, n) => {
+  normale(form, p.z + L / 2, Math.abs(p.x), p.y, n);
+  if (p.x < 0) n.x *= -1;
+  return n;
+};
+const fAn = (p) => form(p.z + L / 2, p.x, p.y);
+/** Ein paar der Stellen l, die mindestens 20 cm auseinanderliegen. */
+const orte = (l, n = 6) => l.reduce((a, p) => (a.length < n && a.every((e) => e.distanceTo(p) > 0.2) ? [...a, p] : a), []).map(ort).join(', ');
+/** Das Netz m nur mit den Dreiecken, für die sieb(Lage, Nummer der ersten Ecke) gilt, die anderen fehlen oder stehen verkehrt herum. */
+function nur(m, sieb, dreh = false) {
+  const I = m.geometry.index.array;
+  const v = new V();
+  const neu = [];
+  for (let k = 0; k < I.length; k += 3) {
+    if (sieb(v.fromBufferAttribute(m.geometry.attributes.position, I[k]), I[k])) neu.push(I[k], I[k + 1], I[k + 2]);
+    else if (dreh) neu.push(I[k], I[k + 2], I[k + 1]);
+  }
+  return new THREE.Mesh(m.geometry.clone().setIndex(neu));
+}
+/** Durch das Glas der Leuchten sieht man hindurch, das der Fenster zählt als zu. */
+const fenster = nur(glas, (_, i) => glas.geometry.attributes.color.getW(i) > 0.5);
+
+// --- 4. Keine Löcher ----------------------------------------------------------------------------------------------------
+/**
+ * Der Wagen aus der Richtung d als Bild mit einem Punkt je RASTER Meter: Wo steht vor der ersten Vorderseite, mehr als 5 cm
+ * näher, eine Rückseite? Dort fehlt im Spiel ein Stück Wagen. Ein Loch sind drei mal drei solche Punkte beieinander: Am
+ * Umriss schaut an dünnen Leisten sonst hier und da einer hervor. Gibt { punkte, wo } zurück.
+ */
+const RASTER = 0.005;
+function loecher(netze, d) {
+  const [B, H] = [1040, 640];
+  const vorn = new Float32Array(B * H).fill(Infinity);
+  const alles = new Float32Array(B * H).fill(Infinity);
+  const x = new V(d.z, 0, -d.x).normalize();
+  const y = new V().crossVectors(x, d);
+  const mitte = new V(0, 0.72, 0);
+  const p = new V();
+  for (const [m, zu] of netze) {
+    const P = m.geometry.attributes.position;
+    const q = new Float32Array(3 * P.count);
+    for (let i = 0; i < P.count; i++) {
+      p.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld).sub(mitte);
+      q.set([p.dot(x) / RASTER + B / 2, p.dot(y) / RASTER + H / 2, p.dot(d)], 3 * i);
+    }
+    const I = m.geometry.index.array;
+    for (let k = 0; k < I.length; k += 3) {
+      const [a, b, c] = [3 * I[k], 3 * I[k + 1], 3 * I[k + 2]];
+      const [ax, ay, bx, by, cx, cy] = [q[a], q[a + 1], q[b], q[b + 1], q[c], q[c + 1]];
+      const F = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay);
+      if (Math.abs(F) < 1e-9) continue;
+      for (let j = Math.max(0, Math.ceil(Math.min(ay, by, cy))); j <= Math.min(H - 1, Math.max(ay, by, cy)); j++) {
+        for (let i = Math.max(0, Math.ceil(Math.min(ax, bx, cx))); i <= Math.min(B - 1, Math.max(ax, bx, cx)); i++) {
+          const v = ((i - ax) * (cy - ay) - (cx - ax) * (j - ay)) / F;
+          const w = ((bx - ax) * (j - ay) - (i - ax) * (by - ay)) / F;
+          if (v < 0 || w < 0 || v + w > 1) continue;
+          const t = q[a + 2] * (1 - v - w) + q[b + 2] * v + q[c + 2] * w;
+          const n = j * B + i;
+          if (t < alles[n]) alles[n] = t;
+          if ((F > 0 || zu) && t < vorn[n]) vorn[n] = t;
+        }
+      }
+    }
+  }
+  const wo = [];
+  let punkte = 0;
+  const offen = (n) => vorn[n] - alles[n] > 0.05;
+  const ringsum = [0, -1, 1, -B, B, -B - 1, 1 - B, B - 1, B + 1];
+  for (let n = B + 1; n < B * (H - 1) - 1; n++) {
+    if (alles[n] === Infinity) continue;
+    punkte++;
+    if (ringsum.every((k) => offen(n + k))) wo.push(mitte.clone().addScaledVector(x, ((n % B) - B / 2) * RASTER).addScaledVector(y, (Math.floor(n / B) - H / 2) * RASTER).addScaledVector(d, alles[n]));
+  }
+  return { punkte, wo };
+}
+{
+  const netze = [...[lack, teile, licht, fenster, ...damageHooks.mirrors].map((m) => [m, false]), ...tesla.wheels.map((w) => [w.children[0], true])];
+  const rundum = (n) => {
+    const d = new V();
+    const summe = { punkte: 0, wo: [] };
+    for (const hoch of [0.06, 0.45, 1.1]) for (let k = 0; k < 8; k++) {
+      const w = ((k + 0.37) * Math.PI) / 4;
+      const e = loecher(n, d.set(Math.sin(w) * Math.cos(hoch), -Math.sin(hoch), Math.cos(w) * Math.cos(hoch)));
+      summe.punkte += e.punkte;
+      summe.wo.push(...e.wo);
+    }
+    return summe;
+  };
+  const { punkte, wo } = rundum(netze);
+  ok(punkte > 3e6, `Löcher: Der Wagen ist nur ${punkte} Bildpunkte groß`);
+  ok(!wo.length, `Löcher: An ${wo.length} von ${punkte} Bildpunkten fehlt ein Stück, etwa bei ${orte(wo)}`);
+  // Gegenprobe: die Gehäuse der Scheinwerfer verkehrt herum
+  const verkehrt = nur(teile, (v) => Math.abs(v.x) < 0.45 || v.y < 0.62 || v.y > 0.8 || v.z > uToZ(0.6), true);
+  ok(rundum(netze.map(([m, zu]) => [m === teile ? verkehrt : m, zu])).wo.length > 500, 'Löcher: Die Gegenprobe mit verkehrten Gehäusen fällt nicht auf');
+  console.log(`4. Löcher: ${punkte} Bildpunkte aus 24 Richtungen, davon ${wo.length} offen`);
+}
+/** Offene Kanten des Lacks auf der Außenhaut als [Anfang, Ende, dritte Ecke], ohne den Rand der Radläufe (dahinter ist es hohl). */
+function kanten() {
+  const P = lack.geometry.attributes.position;
+  const nr = new Map();
+  const id = [];
+  const v = new V();
+  for (let i = 0; i < P.count; i++) {
+    const s = [P.getX(i), P.getY(i), P.getZ(i)].map((q) => Math.round(q * 1e6)).join();
+    if (!nr.has(s)) nr.set(s, nr.size);
+    id.push(nr.get(s));
+  }
+  const K = new Map();
+  dreiecke(lack, (_, i) => {
+    for (let e = 0; e < 3; e++) {
+      const [a, b, c] = [i[e], i[(e + 1) % 3], i[(e + 2) % 3]];
+      const s = id[a] < id[b] ? `${id[a]},${id[b]}` : `${id[b]},${id[a]}`;
+      if (!K.has(s)) K.set(s, []);
+      K.get(s).push([a, b, c]);
+    }
+  });
+  const R = 0.372;
+  const radlauf = (i) => {
+    v.fromBufferAttribute(P, i);
+    return [TESLA.frontAxleZ, TESLA.rearAxleZ].some((z) => Math.abs((v.y > TESLA.wheelR ? Math.hypot(v.z - z, v.y - TESLA.wheelR) : Math.abs(v.z - z)) - R) < 0.004);
+  };
+  return [...K.values()].filter((l) => l.length === 1).map((l) => l[0])
+    .filter(([a, b]) => !(radlauf(a) && radlauf(b)) && [a, b].every((i) => Math.abs(fAn(v.fromBufferAttribute(P, i))) < 0.004));
+}
+{
+  const feld = [teile, licht, fenster, damageHooks.plateF, damageHooks.plateR, damageHooks.mirrors[0]].reduce((f, m) => f.dazu(m), new Feld().dazu(lack));
+  const P = lack.geometry.attributes.position;
+  const [a, b, c, e, q, n, o, d, p] = Array.from({ length: 9 }, () => new V());
+  const K = kanten();
+  ok(K.length > 200, `Ritzen: nur ${K.length} Kanten gefunden`);
+  let strahlen = 0;
+  const wo = [];
+  for (const [i, j, k] of K) {
+    a.fromBufferAttribute(P, i);
+    b.fromBufferAttribute(P, j);
+    c.fromBufferAttribute(P, k);
+    if (a.x < 0 || b.x < 0 || a.distanceTo(b) < 1e-5) continue;
+    e.subVectors(b, a).normalize();
+    for (const t of [0.1, 0.3, 0.5, 0.7, 0.9]) {
+      nAn(p.lerpVectors(a, b, t), n);
+      q.crossVectors(e, n).normalize(); // vom Blech weg in die Öffnung
+      if (q.dot(o.subVectors(c, p)) > 0) q.negate();
+      for (const ab of [0.00003, 0.0001, 0.0003]) for (const w of [-0.6, 0, 0.6]) {
+        d.copy(n).multiplyScalar(-Math.cos(w)).addScaledVector(q, Math.sin(w));
+        o.copy(p).addScaledVector(q, ab).addScaledVector(d, -0.03);
+        strahlen++;
+        if (feld.weg(o, d, 0.4) < 0.13) continue;
+        wo.push(p.clone());
+      }
+    }
+  }
+  ok(!wo.length, `Ritzen: Durch ${wo.length} von ${strahlen} Stellen neben einer Kante sieht man tief in den Wagen, etwa bei ${orte(wo)}`);
+
+  // Gemeinsame Ecken haben dieselbe Normale, und nach Rempler auf allen Seiten liegen sie noch immer aufeinander
+  const schluessel = (A, i) => [A.getX(i), A.getY(i), A.getZ(i)].map((x) => Math.round(x * 2e5)).join();
+  const blech = new Map();
+  for (let i = 0; i < P.count; i++) blech.set(schluessel(P, i), i);
+  const paare = [];
+  for (const m of [teile, licht, glas]) for (let i = 0; i < m.geometry.attributes.position.count; i++) {
+    const k = blech.get(schluessel(m.geometry.attributes.position, i));
+    if (k !== undefined) paare.push([m, i, k]);
+  }
+  ok(paare.length > 250, `Gemeinsame Ecken: nur ${paare.length} gefunden`);
+  const schaden = new TeslaDamage(damageHooks);
+  const zustand = (lv) => ({ zones: { front: lv, rear: lv, left: lv, right: lv }, scratches: { left: 0, right: 0 }, patches: [], hits: lv ? 12 : 0, left: lv ? 1 : 3, version: lv, log: [] });
+  schaden.update(0, 0, zustand(3));
+  let weit = 0;
+  let bewegt = 0;
+  let stelle = null;
+  const vorher = schaden.deformables[0].pos0;
+  for (const [m, i, k] of paare) {
+    a.fromBufferAttribute(m.geometry.attributes.position, i);
+    b.fromBufferAttribute(P, k);
+    if (a.distanceTo(b) > weit) {
+      weit = a.distanceTo(b);
+      stelle = b.clone();
+    }
+    bewegt = Math.max(bewegt, b.distanceTo(c.fromArray(vorher, 3 * k)));
+  }
+  ok(bewegt > 0.02, `Schaden: Die gemeinsamen Ecken bewegen sich nur um ${cm(bewegt)}`);
+  ok(weit < 0.0002, `Schaden: Blech und Teil gehen bis zu ${cm(weit)} auseinander, etwa bei ${stelle && ort(stelle)}`);
+  schaden.update(0, 0, zustand(0));
+  ok(P.array.every((x, i) => x === vorher[i]), 'Schaden: Nach der Reparatur ist das Blech nicht wieder wie neu');
+  console.log(`   Ritzen: ${K.length} Kanten, ${strahlen} Strahlen; ${paare.length} gemeinsame Ecken, mit Schaden bis ${cm(bewegt)} bewegt und höchstens ${(weit * 1000).toFixed(2)} mm auseinander`);
+}
+
+// --- 5. Nichts steht davor ----------------------------------------------------------------------------------------------
+{
+  const haut = new Feld().dazu(lack).dazu(teile).dazu(licht).dazu(fenster);
+  const [p, n, o] = [new V(), new V(), new V()];
+  let geprueft = 0;
+  const draussen = [];
+  root.getObjectByName('Innenraum').traverse((m) => {
+    if (!m.isMesh || !m.visible) return;
+    const g = m.geometry.index ? m : { geometry: m.geometry.clone().setIndex([...Array(m.geometry.attributes.position.count).keys()]), matrixWorld: m.matrixWorld };
+    dreiecke(g, ([a, b, c]) => {
+      if (Math.max(fAn(a), fAn(b), fAn(c)) < -0.05) return;
+      const N = Math.max(1, Math.min(20, Math.ceil(Math.max(a.distanceTo(b), b.distanceTo(c), c.distanceTo(a)) / 0.015)));
+      for (let s = 0; s <= N; s++) for (let r = 0; r <= N - s; r++) {
+        p.copy(a).multiplyScalar(1 - (s + r) / N).addScaledVector(b, s / N).addScaledVector(c, r / N);
+        if (fAn(p) < -0.03) continue;
+        geprueft++;
+        nAn(p, n);
+        const w = haut.weg(o.copy(p).addScaledVector(n, 0.05), n.negate(), 0.1);
+        if (w < Infinity && w > 0.0503) draussen.push([w - 0.05, p.clone()]);
+      }
+    });
+  });
+  ok(geprueft > 5000, `Innenraum: nur ${geprueft} Punkte dicht unter der Haut geprüft`);
+  draussen.sort((a, b) => b[0] - a[0]);
+  ok(!draussen.length, `Innenraum: ${draussen.length} Punkte liegen vor Blech oder Glas, am weitesten ${draussen.length && `${cm(draussen[0][0])} bei ${ort(draussen[0][1])}`}`);
+
+  // das Band des Tagfahrlichts: von vorn darauf geschaut steht nichts davor (beim Bau ragte ein Projektor hindurch)
+  const W = licht.geometry.attributes.licht;
+  const vorn = new Feld().dazu(lack).dazu(teile).dazu(licht);
+  let verdeckt = 0;
+  let band = 0;
+  dreiecke(licht, ([a, b, c], ids) => {
+    if (!ids.every((i) => W.getX(i) === 1)) return;
+    for (const [s, r] of [[1 / 3, 1 / 3], [0.6, 0.2], [0.2, 0.6], [0.2, 0.2], [0.5, 0.5], [0, 0.5], [0.5, 0]]) {
+      p.copy(a).multiplyScalar(1 - s - r).addScaledVector(b, s).addScaledVector(c, r);
+      band++;
+      if (vorn.weg(o.copy(p).addScaledVector(nAn(p, n), 0.05), n.negate(), 0.1) < 0.0495) verdeckt++;
+    }
+  });
+  ok(band > 300 && !verdeckt, `Tagfahrlicht: ${verdeckt} von ${band} Punkten verdeckt etwas`);
+  console.log(`5. Innenraum: ${geprueft} Punkte dicht unter der Haut, keiner davor; Tagfahrlicht: ${band} Punkte frei`);
+}
+
+// --- 6. Leuchten --------------------------------------------------------------------------------------------------------
+{
+  const { licht: an, blink } = licht.material.userData;
+  const W = licht.geometry.attributes.licht;
+  const P = licht.geometry.attributes.position;
+  // Blinken können: vorn das Band des Tagfahrlichts, am Kotflügel und hinten ein gelbes Feld, auf jeder Seite
+  for (const s of [-1, 1]) for (const [was, u0, u1, art] of [['vorn', 0, 1, 'x'], ['am Kotflügel', 1.1, 1.4, 'w'], ['hinten', 4, L, 'w']]) {
+    let n = 0;
+    for (let i = 0; i < W.count; i++) {
+      const u = P.getZ(i) + L / 2;
+      if (P.getX(i) * s > 0 && u > u0 && u < u1 && (art === 'x' ? W.getX(i) > 0.5 : W.getW(i) < -0.5)) n++;
+    }
+    ok(n >= 4, `Blinker: ${was} ${s < 0 ? 'links' : 'rechts'} blinkt nichts`);
+  }
+  ok(BLINK_HZ === LIGHTS.blinkHz, `Blinker: ${BLINK_HZ} Hz, die anderen Wagen blinken mit ${LIGHTS.blinkHz} Hz`);
+  const lauf = (r) => {
+    tesla.setBlink(r);
+    const zahl = [0, 0];
+    const alt = [0, 0];
+    for (let t = 0; t < 10; t += 1 / 60) {
+      tesla.update(1 / 60, 0, 0, t);
+      blink.toArray().forEach((v, k) => {
+        if (v > 0 && alt[k] <= 0) zahl[k]++;
+        alt[k] = v;
+      });
+    }
+    return zahl;
+  };
+  const soll = Math.round(10 * BLINK_HZ);
+  for (const [r, l, re] of [[-1, 1, 0], [1, 0, 1], [2, 1, 1]]) {
+    const z = lauf(r);
+    ok(Math.abs(z[0] - soll * l) <= 1 && Math.abs(z[1] - soll * re) <= 1, `Blinker ${r}: in 10 s links ${z[0]}-, rechts ${z[1]}-mal, erwartet ${soll * l} und ${soll * re}`);
+  }
+  tesla.setBlink(0);
+  tesla.update(1 / 60, 0, 0, 3);
+  ok(blink.x === 0 && blink.y === 0, 'Blinker: nach dem Ausschalten leuchtet noch einer');
+  const ruhe = an.clone();
+  tesla.setBrake(true);
+  ok(an.z > 3 * ruhe.z && an.x === ruhe.x && an.w === ruhe.w, 'Bremslicht: Es ist nicht deutlich heller als das Rücklicht, oder etwas anderes geht mit an');
+  tesla.setBrake(false);
+  tesla.setReverse(true);
+  ok(an.w > 0.5 && an.z === ruhe.z, 'Rückfahrlicht: geht nicht an');
+  tesla.setReverse(false);
+  tesla.setLicht(1);
+  ok(an.y === 1, 'Abblendlicht: geht nicht an');
+  tesla.setLicht(0);
+  ok(an.equals(ruhe), 'Leuchten: Nach dem Ausschalten ist nicht alles wie vorher');
+}
+
+// --- 7. Was sich im Lack spiegelt ---------------------------------------------------------------------------------------
+{
+  const shader = { uniforms: {}, vertexShader: THREE.ShaderLib.physical.vertexShader, fragmentShader: THREE.ShaderLib.physical.fragmentShader };
+  lack.material.onBeforeCompile(shader);
+  const text = shader.fragmentShader;
+  const { uUmOrt, uUmWeg } = shader.uniforms;
+  ok(uUmOrt?.value === root.position, 'Spiegelung: Bäume und Häuser stehen nicht rund um den Wagen, sondern fest in der Welt');
+  const umgebung = { uUmWeg: 0, uLampe: 0, uLichtRing: 0, uLichtTex: () => [0.6, 0.5, 0.35, 1] };
+  const baue = (t) => {
+    const [reihe, umfeld, nachts] = ['cwReihe', 'cwUmfeld', 'cwNachts'].map((n) => rechner(t, n));
+    return (p, r, U = umgebung) => {
+      const l = Math.hypot(...r);
+      const d = r.map((x) => x / l);
+      const w = reihe(U, p, d);
+      return { u: umfeld(U, p, d, w), nachts: nachts(U, p, d, w) };
+    };
+  };
+  const bild = baue(text);
+  // Größter Unterschied zwischen links und rechts, wo sich genau das spiegelt, was vor oder hinter dem Wagen liegt
+  const sprung = (f) => {
+    let max = 0;
+    for (const x of [-0.7, -0.3, 0, 0.5]) for (const [y, z] of [[0.88, -1.5], [1.4, 0.3], [1.1, 2]]) for (const rz of [-1, 1]) for (let ry = 0.01; ry < 0.6; ry += 0.005) {
+      const [a, b] = [-1e-4, 1e-4].map((rx) => f([x, y, z], [rx, ry, rz]).u);
+      max = Math.max(max, Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]));
+    }
+    return max;
+  };
+  const jetzt = sprung(bild);
+  ok(jetzt < 0.02, `Spiegelung: harte Kante längs in der Mitte des Wagens (Sprung ${jetzt.toFixed(2)})`);
+  const hart = text.replace('r.x / (abs(r.x) + 0.12)', 'sign(r.x)');
+  ok(hart !== text && sprung(baue(hart)) > 0.2, 'Spiegelung: Die Gegenprobe mit harter Kante fällt nicht auf');
+  const tuer = [0.9, 0.8, 0];
+  ok(bild(tuer, [1, 0.05, 0]).u[1] > 0.9, 'Spiegelung: An der Tür spiegeln sich keine Bäume und Häuser');
+  const himmel = bild([0, 1.4, 0], [0.1, 1, 0]).u;
+  ok(himmel[0] > 0.98 && himmel[1] < 0.02, 'Spiegelung: Auf dem Dach spiegelt sich nicht der Himmel');
+  ok(bild([0.9, 0.3, 0], [0.3, -1, 0]).u[0] < 0.4, 'Spiegelung: Unten am Wagen spiegelt sich sein eigener Schatten nicht');
+  const grau = bild(tuer, [1, 0.35, 0.2]).u[0];
+  let zieht = 0;
+  for (let s = 0; s < 120; s += 4) zieht = Math.max(zieht, Math.abs(bild(tuer, [1, 0.35, 0.2], { ...umgebung, uUmWeg: s }).u[0] - grau));
+  ok(zieht > 0.2, 'Spiegelung: Bäume und Häuser ziehen beim Fahren nicht vorbei');
+  const s0 = uUmWeg.value;
+  tesla.update(0.5, 30, 0, 0);
+  ok(Math.abs(uUmWeg.value - s0 - 15) < 1e-6, `Spiegelung: nach 15 m Fahrt ist sie ${(uUmWeg.value - s0).toFixed(1)} m weiter`);
+  ok(bild(tuer, [1, 0.05, 0]).nachts.every((x) => x === 0), 'Spiegelung: Am Tag leuchten Lampen im Lack');
+  const nacht = bild(tuer, [1, 0.05, 0], { ...umgebung, uLampe: 1 }).nachts;
+  ok(nacht[0] > 0.05 && nacht[0] < 1, `Spiegelung: Nachts sind die Lampen im Lack nicht zu sehen (${nacht[0].toFixed(2)})`);
+  console.log(`7. Spiegelung: größter Sprung über die Mitte ${jetzt.toFixed(3)}`);
+}
+
+// --- 8. Zufall ----------------------------------------------------------------------------------------------------------
+ok(gezogen === 1808, `Zufall: Der Aufbau zieht ${gezogen} Zahlen statt 1808. Alles, was danach würfelt, verschiebt sich (tesla.js WUERFE)`);
+
+console.log(`${checks - fails}/${checks} Prüfungen bestanden`);
+process.exit(fails ? 1 : 0);
