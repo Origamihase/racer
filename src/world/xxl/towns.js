@@ -109,11 +109,14 @@ function ortsWunsch(sec, markt) {
     ...(markt ? { markt: marktWunsch(sec, markt) } : {}),
   };
 }
-/** Der Weihnachtsmarkt des Orts von sec für den Ortsplaner (marktOf), dazu seine Parkbucht (plan.js buchtOf) in Ortskoordinaten. */
+/**
+ * Der Weihnachtsmarkt des Orts von sec für den Ortsplaner (marktOf), dazu seine Parklücke (plan.js buchtOf) in
+ * Ortskoordinaten. sicht: Vor ihr parkt kein Auto, es verdeckte den Hausmeister von La Famila.
+ */
 function marktWunsch(sec, zeit) {
   const markt = marktOf(places[sec.place], zeit);
   const b = buchtOf(sec, zeit);
-  if (markt && b) markt.bucht = { u0: b.s0 - sec.s0, u1: b.s1 - sec.s0, rand: BUCHT_RAND };
+  if (markt && b) markt.bucht = { u0: b.s0 - sec.s0, u1: b.s1 - sec.s0, rand: BUCHT_RAND, sicht: !!laFamilaOf(sec) };
   return markt;
 }
 
@@ -227,7 +230,7 @@ export class Towns {
 
   /**
    * Weihnachtsmarktzeit (data-weihnachtsmarkt.js marktzeit): main/fahrt.js stellt sie vor jeder Fahrt und im Titel. Sie
-   * gilt auch für die Parkbucht davor (marktbucht.js), nach der Straßenbau und Grenzen des Wagens fragen.
+   * gilt auch für die Parklücke davor (marktbucht.js), nach der Straßenbau und Grenzen des Wagens fragen.
    */
   get marktzeit() {
     return MARKT.zeit;
