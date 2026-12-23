@@ -18,7 +18,9 @@ import { RADAR } from '../src/game/parts/ereignisse.js';
 import { MEGAFON_STALE } from '../src/game/game.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { readdirSync, readFileSync } from 'node:fs';
-import { STUDIO, AKTIONEN, MEGAFON_WUENSCHE } from '../src/data.js';
+import { startMemory } from '../src/game/gedaechtnis.js';
+import { ZUSTAND_TEXTE } from '../src/game/zustand.js';
+import { REISE_AKKU, STUDIO, AKTIONEN, MEGAFON_WUENSCHE } from '../src/data.js';
 
 let fails = 0;
 let checks = 0;
@@ -157,6 +159,88 @@ function ok(cond, msg) {
       const an = log.filter((x) => x.startsWith(`${k} an`)).length;
       ok(!drin && (kommt ? gongs === 2 && an === 1 : gongs === 1 && !an && log.some((x) => x.startsWith(`${k} weg`))), `Folge im Gong (stale ${stale}): ${log.join(' | ')}`);
       sp.stopAll();
+    }
+    // Chrome kann eine Netzstimme erst Sekunden nach speak() starten. Bei der Fahrt nach Leuna brach OMI
+    // mitten im Navi-Ziel ab. Gleich darauf kam „Willkommen zu Stream Nummer …“ (startMemory nach 40 s).
+    const alt = { window: globalThis.window, utt: globalThis.SpeechSynthesisUtterance, rnd: Math.random };
+    try {
+      const saetze = [];
+      let abbruch = 0;
+      globalThis.window = { speechSynthesis: {
+        getVoices: () => [{ name: 'Google Deutsch', lang: 'de-DE' }],
+        speak: (u) => saetze.push(u),
+        cancel: () => abbruch++,
+      } };
+      globalThis.SpeechSynthesisUtterance = class {
+        constructor(text) { this.text = text; }
+      };
+      const { game: g } = makeStream({ seed: 3 });
+      g.speech = new Speech();
+      g.studio.reset(90, 90);
+      g.later = (s, fn) => setTimeout(fn, 1000 * s);
+      g.t = 38.7;
+      Object.assign(g.navi, { bidder: 'MöhrenTilo', bid: 70, target: g.navi.targets.find((t) => t.name === 'Leuna') });
+      g.announceTarget(g.navi.target);
+      bis(now + GONG.navi * 1000);
+      const navi = saetze[0];
+      const begruessung = startMemory({ stats: { runs: 2 } });
+      g.t = 40;
+      g.studio.remember(begruessung);
+      const weiter = (ms) => {
+        bis(now + ms);
+        g.t += ms / 1000;
+        g.studio.update();
+      };
+      ok(navi?.text.includes('Leuna'), 'OMIs Navi-Durchsage fehlt');
+      weiter(4800);
+      navi.onstart?.();
+      weiter(6600);
+      ok(!abbruch && saetze.length === 1 && g.speech.current?.u === navi, 'Das Studio darf die Navi-Durchsage einer spät gestarteten Stimme nicht unterbrechen');
+      navi.onend();
+      weiter(SATZ_PAUSE * 1000 - 1);
+      ok(saetze.length === 1, 'Das Studio beginnt ohne Satzpause');
+      weiter(2);
+      ok(saetze.length === 2 && saetze[1]?.text === begruessung, 'Streambegrüßung fehlt nach der Ansage');
+      saetze[1]?.onend();
+      weiter(300);
+      // Nach BrunnenTV wartet OMIs Akku-Hinweis auf ihren eigenen letzten Satz der Folge. Auch eine
+      // Stimme, die länger liest und zwischendurch Wortgrenzen meldet, darf ausreden.
+      g.tv = {};
+      g.speech.episode(true);
+      g.say(ZUSTAND_TEXTE.gefroren.omi[0], 'love', { priority: false, scene: true });
+      weiter(GONG.omi * 1000);
+      const eis = saetze[2];
+      eis.onstart?.();
+      g.say(REISE_AKKU.none.replace('{pct}', '25'));
+      g.tv = null;
+      g.speech.episode(false);
+      g.sayHeld();
+      for (const charIndex of [4, 17, 32, 45, 54]) {
+        weiter(2700);
+        eis.onboundary?.({ charIndex });
+      }
+      ok(!abbruch && saetze.length === 3 && g.speech.current?.u === eis, 'Akku-Hinweis schneidet OMIs letzten Satz von BrunnenTV ab');
+      eis.onend();
+      weiter((SATZ_PAUSE + GONG.omi) * 1000 + 1);
+      ok(saetze.length === 4 && saetze[3].text.startsWith('Akku 25 Prozent'), 'Nach dem zugefrorenen Brunnen fehlt die Akku-Ansage');
+      // Ein Start ohne Fortschritt darf die Schlange nicht dauerhaft blockieren. Späte Meldungen
+      // zum vorigen Satz und eine Pause dürfen weder abbrechen noch das Netz immer weiter schieben.
+      saetze[3]?.onstart?.();
+      g.speech.pause(true);
+      weiter(30000);
+      ok(!abbruch && g.speech.busy, 'Das Sicherheitsnetz lief in der Pause');
+      g.speech.pause(false);
+      for (let i = 0; i < 10; i++) {
+        eis.onboundary?.({ charIndex: 55 + i });
+        saetze[3]?.onboundary?.({ charIndex: 1 });
+        weiter(3000);
+      }
+      ok(abbruch === 1 && !g.speech.busy, 'Eine hängende Stimme hält die Warteschlange auf');
+      g.speech.stopAll();
+    } finally {
+      globalThis.window = alt.window;
+      globalThis.SpeechSynthesisUtterance = alt.utt;
+      Math.random = alt.rnd;
     }
   } finally {
     performance.now = saved.perf;
