@@ -2,6 +2,15 @@
 
 Wer an welchem Bereich arbeitet, steht in [AGENTS.md](../AGENTS.md).
 
+## Aufträge und Einblendungen im Laptopfenster
+
+- **PR / Commit & Datum** [#411](https://github.com/Origamihase/racer/pull/411) · `28c093b2` · 23.12.2026
+- **Kategorie** Bedienung, Info-Feld und freie Sicht
+- **Ausgangslage** Claude fand bei der Durchsicht von #404 fünf verschwundene Aufträge, wenn zur Wette ein Tipp oder eine Folge kam. In fast quadratischen Fenstern ragten Foto und Rahmen-Hinweis in die freie Sicht. Bei 562 × 561 fehlte am Glücksrad mit Noto Sans das Ende von „Krausnick (Tropical Islands)“.
+- **Änderung** Ab 1280 px Breite bleiben die Jobs neben der Wette sichtbar, ab 640 px Höhe wieder mit normalem Abstand. In schmalen Querformaten mit Maus weicht der Chat dem Foto, Tacho und Karte bleiben sichtbar. Käufer und Kürbis stehen am Rand. Bei langen Ortsnamen wird der Innenabstand des Schilds kleiner.
+- **Verifikation** Build, Lint, `tipps`, `menues`, `touch`, `sicht`, `aktion`, `aktionstipp`, `steer`, `drivehud`, `fivejobs`. Neue Browserprüfung für fünf Laptopgrößen und die schmalen Fenster in beiden Ansichten. Vorher fehlten alle fünf Jobs. In der Testkopie danach 520 Kombinationen mit fünf langen Aufträgen, Fortschrittsbalken, Wette und Starthilfe, Tipps oder Folge ohne Überschneidung.
+- **Folgehinweise für Claude Code** Der Vollbildknopf mit Noto Sans Symbols und die Lage des Beta-Schilds gehören zur vereinbarten Runde 69 ([Absprache](https://github.com/Origamihase/racer/issues/305#issuecomment-7985322753)). Die Regeln für den Titel bleiben hier unverändert.
+
 ## Starthilfe und freie Sicht im Querformat
 
 - **PR / Commit & Datum** [#404](https://github.com/Origamihase/racer/pull/404) · `7734a470` · 23.12.2026
