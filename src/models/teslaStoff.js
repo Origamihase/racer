@@ -165,7 +165,7 @@ export function dach(u, d, s, tag) {
   if (l) {
     // längs so viele, wie unter das ganze Dach passen (auch unter das zweite Ladedach und durch beide Hälften des Schiffs)
     const erste = d.ab + l.u;
-    const von = d.s0 < d.ab ? Math.ceil((d.s0 + l.hu - erste) / l.du) : 0;
+    const von = d.s0 < d.ab ? Math.ceil((Math.max(d.s0, d.ab - (l.vor ?? Infinity)) + l.hu - erste) / l.du) : 0;
     const bis = Math.floor((Math.min(d.s1, d.ab + (l.bis ?? Infinity)) - l.hu - erste) / l.du);
     u.uUmReihe.value.set(d.x0 + l.x, s - erste - von * l.du, l.dx, -l.du);
     u.uUmLeuchte.value.set(l.nx - 1, bis - von, l.hx, l.hu);

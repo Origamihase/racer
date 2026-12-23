@@ -344,19 +344,20 @@ console.log('7. Regen auf Wunsch:');
 // Nach zwölf Minuten bester Laune ohne neuen Anlass waren alle elf langen Sätze dazu dran gewesen, und das Studio schwieg
 // zweimal hintereinander – die neun kurzen, die es sonst mit einem Anlass sagt, hatte es noch gar nicht gebraucht. Im
 // Stream kommt das selten vor (gemessen einmal in rund 150 Stunden), hier steht jede Stufe zwei Stunden lang fest: einmal
-// ohne Anlass, einmal mit einem, sooft er erlaubt ist.
+// ohne Anlass, einmal mit einem, sooft er erlaubt ist, und einmal mit immer neuen. Dann sind die kurzen zuerst dran
+// gewesen, und der lange, der einspringt, steht allein: Er braucht keinen Anlass dahinter.
 console.log('8. Lange dieselbe Laune:');
 {
   const glatt = (l) => l.replace(/^\[[^\]]*\]\s*/, '').replace(/_/g, ' ');
   const gebraucht = [];
-  for (const anlass of [false, true])
+  for (const anlass of ['', 'einer', 'viele'])
     for (let lv = 0; lv < 5; lv++) {
-      const was = `Stufe ${lv}, ${anlass ? 'mit' : 'ohne'} Anlass`;
+      const was = `Stufe ${lv}, ${{ '': 'ohne Anlass', einer: 'mit einem Anlass', viele: 'mit vielen Anlässen' }[anlass]}`;
       const gesagt = [];
-      const kind = lv > 2 ? 'tempo' : 'langsam';
+      const kinds = anlass === 'viele' ? Object.keys(STUDIO.why[lv > 2 ? 'up' : 'down']) : anlass ? [lv > 2 ? 'tempo' : 'langsam'] : [];
       const g = {
         t: 0, money: 0, voiceUntil: 0, funkloch: 0, tv: null, charging: null, automat: null, halt: null, dsHold: 0, navi: { stopping: false }, folgeIn: () => Infinity,
-        eco: { level: lv, why: (dir, avoid, erlaubt) => (anlass && erlaubt(kind) ? kind : null) },
+        eco: { level: lv, why: (dir, avoid, erlaubt) => kinds.find((k) => (k !== avoid || !kinds[1]) && erlaubt(k)) ?? null },
         causeTrue: () => true,
         // (ein Satz mit Stichwort stimmt nur manchmal: Hier fehlt er, es muss ohne ihn reichen)
         fits: (l) => !l.startsWith('['),
@@ -387,7 +388,7 @@ console.log('8. Lange dieselbe Laune:');
         if (!lang && x.text === satz) n.blank++;
       }
       if (anlass && lv !== 2) ok(n.kurz - n.blank >= 5, `${was}: nur ${n.kurz - n.blank} Sätze mit Anlass (der Fall prüft nichts)`);
-      gebraucht.push(`${lv}${anlass ? ' mit' : ''}: ${n.lang} + ${n.kurz}`);
+      gebraucht.push(`${lv}${anlass && ' ' + anlass}: ${n.lang} + ${n.kurz}`);
     }
   console.log(`  lange + kurze Sätze je Stufe in zwei Stunden, längste Pause höchstens 74 s: ${gebraucht.join(' · ')}`);
 }

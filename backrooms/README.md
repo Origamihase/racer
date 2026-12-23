@@ -4,10 +4,10 @@ Hier liegt, was nicht zum Spiel gehört, aber zu gut ist, um verloren zu gehen. 
 
 ## wissensarchiv/ – SkylineTV-Wissensarchiv
 
-Ziel: „soviel wie möglich an SkylineTV-Live-Wissen sammeln“. Der Stand vom 23.12.2026 umfasst sieben Quellen mit zusammen 42.282 Einträgen, jeder mit Quelle:
+Ziel: „soviel wie möglich an SkylineTV-Live-Wissen sammeln“. Der Stand vom 23.12.2026 umfasst sieben Quellen mit zusammen 42.570 Einträgen, jeder mit Quelle:
 
 - **YouTube:** Der Kanal @SkylineTV ist komplett erfasst, 623 Videos. Alle 623 sind vollständig gelesen: 583 über YouTube-Transkripte, 9 über Gemini-Transkripte von Michael und 31 lange Aufzeichnungen von 2017/18 über Whisper. Whisper tippt auf Michaels Laptop die Tonspur ab. Darin steckt unter anderem die Entstehung von BrunnenTV (Augsburg, 04.05.2017).
-  Am 22. und 23.12.2026 kam die zweite Lesung dazu: 572 Videos noch einmal von der ersten bis zur letzten Minute, 301 davon mit YouTube-Untertiteln und Whisper-Text nebeneinander. Das brachte 9.986 neue Einträge (`paket-70.md` bis `paket-134.md`) und 4.402 Berichtigungen. Die übrigen 51 Videos folgen, sobald Whisper mit ihnen fertig ist.
+  Am 22. und 23.12.2026 kam die zweite Lesung dazu: 573 Videos noch einmal von der ersten bis zur letzten Minute, 302 davon mit YouTube-Untertiteln und Whisper-Text nebeneinander. Das brachte 10.274 neue Einträge (`paket-70.md` bis `paket-135.md`) und 4.414 Berichtigungen. Die übrigen 50 Videos folgen, sobald Whisper mit ihnen fertig ist.
 - **Twitch:** Alle 1.018 Clips und 7 VODs von skylinetvlive (2019 bis 2026), abgetippt mit Whisper, 2.374 Einträge (`twitch/befunde/paket-01.md` bis `paket-05.md`, nach Datum geordnet). Am 23.12.2026 ein zweites Mal gelesen: 707 Notizen berichtigt, alle Zitate mit den Abschriften verglichen. Bei 975 Clips steht jetzt der Stream, aus dem sie stammen, bei 304 dieselbe Stelle im YouTube-Video. Ein VOD (1134958247) ist nur für Abonnenten und fehlt.
 - **BrunnenTV-Kanal:** Alle 94 Videos des Kanals @BrunnenTV (2017 bis 2022), abgetippt mit Whisper, 365 Einträge (`brunnentv/befunde.md`), mit einer Auswertung des Formats am Ende.
 - **SkylineTV-Wiki:** Der Export vom 15.11.2026 ist vollständig gelesen, 1.863 Seiten mit Inhalt.
@@ -21,7 +21,7 @@ Lebensdaten laut Michael: 03.10.1988 bis 18.10.2026. Abweichende Angaben in einz
 |---|---|
 | `AUSWAHL.md` | 59 nummerierte Vorschläge fürs Spiel mit Status (neu / teilweise drin); Michael entscheidet |
 | `pruefung/erfunden-*.md` | Prüfung vom 29.11.2026: Inhalte im Spiel ohne SkylineTV-Bezug (umgesetzt in PR #115) |
-| `youtube/themen/*.md` | Themenübersichten: Running Gags, Personen, Mechaniken, Orte und Brunnen, Adam und SkylineTV, mit Belegen aus Videos, Twitch-Clips und dem Podcast |
+| `youtube/themen/*.md` | Themenübersichten: Running Gags, Personen, Mechaniken, Orte und Brunnen, Adam und SkylineTV, mit Belegen aus Videos, Twitch-Clips, dem Podcast und dem Wiki |
 | `youtube/themen/_eingang/*.txt` | die Einträge aus `paket-01.md` bis `paket-69.md` nach Art sortiert, Vorlage der Themenübersichten |
 | `youtube/befunde/paket-NN.md` | Befunde pro Video, Einträge `[Gag\|Ort\|Brunnen\|Person\|Mechanik\|Fakt\|Idee] mm:ss – …`; ab `paket-70.md` die zweite Lesung. „(Whisper)“ am Ende heißt: beim zweiten Lesen gefunden, der Wortlaut folgt dem Whisper-Text |
 | `youtube/eintraege.json`, `youtube/videos.json` | alle YouTube-Einträge maschinenlesbar und der Index aller 623 Videos (`datum` = hochgeladen, `stream` = Tag des Streams, `stream_quelle` = woher er bekannt ist) |

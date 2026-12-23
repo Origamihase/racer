@@ -408,7 +408,7 @@ export function sattelzugBau(stufe, { schwer = false, geparkt = false } = {}) {
   auflieger(n, K, stufe, !schwer);
   fahrgestell(n, stufe);
   // (fern hat die Haut keine Radläufe: Das Vorderrad sitzt davor)
-  RAEDER.forEach(([u, r, wdt], i) => rad(n, { x: stufe === 2 && !i ? HAUS.half + 0.015 : AUSSEN, r, z: z(u), stufe, breit: wdt, felge: { art: 'lkw', tief: i === 1 ? 0.17 : 0.05 } }));
+  RAEDER.forEach(([u, r, wdt], i) => rad(n, { x: stufe === 2 && !i ? HAUS.half + 0.015 : AUSSEN, r, z: z(u), stufe, breit: wdt, felge: { art: 'lkw', tief: i === 1 ? 0.17 : 0.05 }, geparkt, frei: true }));
   const [yv, yh] = GESICHT.tafel;
   const tafel = { vorn: [yv, K.haut.f(0, yv)[2] - 0.012], hinten: [yh, z(16.515) + 0.012] };
   if (stufe === 2 || geparkt) tafeln(n, tafel, geparkt && stufe === 1);

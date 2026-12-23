@@ -326,7 +326,7 @@ Kurzinhalt: Komplette 3:46-Std.-Aufzeichnung des zweiten Gifhorn-Streams (Vatert
 - [Fakt] 52:04 – Keine Jacke mitgenommen, „in Frankfurt war es sehr warm“.
 - [Gag] 52:23 – Der Euro, den Adam beim ersten Besuch liegen ließ, scheint noch dazuliegen: „Nee, ist nur ein Desperados-Deckel. Polizei Gifhorn, bin ich jetzt dazu verpflichtet, das aufzuheben?“ Er fürchtet: „Es ist Unterschlagung, glaub ich“.
 - [Gag] 52:50 – „Allen anderen 15 Leuten, die an dieser Produktion beteiligt sind, habe ich gesagt: Ich glaube, dieses Mal kommt er wirklich.“
-- [Fakt] 54:16 – Kieselstein-Trick am Kaugummiautomaten lehnt Adam ab: „asozial, dann geht der Automat fürs nächste Kind nicht mehr“.
+- [Fakt] 54:16 – Kieselstein-Trick am Kaugummiautomaten lehnt Adam ab: „außerdem ist das asozial, weil dann kommt das nächste Kind und vielleicht geht dann der Automat nicht mehr“.
 - [Gag] 54:01 – Box: „Achtung, Achtung, der Boden ist Lava! 10 …“ (Countdown-Ritual).
 - [Fakt] 57:44 – Zuschauerfrage: Wäre das „Eintreten einer Tür günstiger gewesen“ als ein Schlüsseldienst für 484 Euro? Adam: „Das ist eine gute Frage.“ (Wessen Rechnung das war, bleibt offen.)
 - [Gag] 58:40 – Box-Witz: „Treffen sich zwei Unterhosen. Sagt die eine, du bist schön weiß.“ (Variante des Unterhosen-Witzes von 36:05, die Pointe geht unter).

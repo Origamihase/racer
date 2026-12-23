@@ -45,18 +45,21 @@ export const TERM = {
   track: -24,
   wagon: 26.5,
 };
+const haelften = (beide, ab, an) => ({ ab: { ...beide, ...ab }, an: { ...beide, ...an } });
 /**
  * Leuchten an den Decken (terminal.js), wie sie sich im Tesla spiegeln (world/dach.js, models/teslaStoff.js): quer nx Stück
  * alle dx Meter, die erste x Meter von der Kante x0 des Dachs, längs alle du Meter, die erste u Meter hinter seinem Anfang.
- * Jede ist quer 2 hx und längs 2 hu Meter groß. bis: So weit hinter dem Anfang hängen welche (ohne: bis zum Ende).
+ * Jede ist quer 2 hx und längs 2 hu Meter groß. ab ist die Hälfte der Abfahrt, an die der Ankunft: Zusammen sind sie im Lack ein
+ * Dach, deshalb geht das Raster über den Übergang hinweg gleichmäßig weiter. vor, bis: So weit vor und hinter dem Anfang hängen
+ * welche (ohne: so weit wie das ganze Dach).
  */
 const LEUCHTEN = {
   dach: { x: 4.4, dx: 4, nx: 4, hx: 1.1, u: 2.5, du: 3.5, hu: 0.3 },
-  faehre: { x: 4.1, dx: 4.27, nx: 4, hx: 0.7, u: 2, du: 4, hu: 0.15, bis: TERM.ship.len },
-  tunnel: { x: 4.4, dx: 5, nx: 3, hx: 1.2, u: 3, du: 6, hu: 0.2 },
+  faehre: haelften({ x: 4.1, dx: 4.27, nx: 4, hx: 0.7, du: 4, hu: 0.15 }, { u: 4, bis: 2 * TERM.ship.len }, { u: 2, bis: TERM.ship.len }),
+  tunnel: haelften({ x: 4.4, dx: 5, nx: 3, hx: 1.2, du: 6, hu: 0.2 }, { u: 3 }, { u: 3 }),
   // (die Halle hat vorn und hinten verschieden viel Abstand bis zur ersten; am Autozug zählen die beiden über der Straße)
-  flug: { ab: { x: 7, dx: 10, nx: 4, hx: 1.6, u: 7, du: 6, hu: 0.15 }, an: { x: 7, dx: 10, nx: 4, hx: 1.6, u: 3, du: 6, hu: 0.15, bis: 42 } },
-  zug: { x: 25, dx: 8, nx: 2, hx: 1.6, u: 7, du: 11, hu: 0.2 },
+  flug: haelften({ x: 7, dx: 10, nx: 4, hx: 1.6, du: 6, hu: 0.15 }, { u: 7, bis: 2 * TERM.hall.len - 4 }, { u: 3, vor: TERM.hall.len - 4, bis: TERM.hall.len - 4 }),
+  zug: haelften({ x: 25, dx: 8, nx: 2, hx: 1.6, du: 11, hu: 0.2 }, { u: 7 }, { u: 5 }),
 };
 
 /** Art des Terminals: 'faehre', 'flug', 'zug' (Autozug) oder 'tunnel' (der Eurotunnel: so heißt seine Strecke der Karte). */
@@ -88,15 +91,16 @@ export function terminalDaecher(art, arrival, len) {
   }
   const u0 = arrival ? 0 : len - V;
   const u1 = arrival ? V : len;
+  const licht = LEUCHTEN[art][arrival ? 'an' : 'ab'];
   if (art === 'faehre') {
     // drüben ragt das hochgeklappte Bugvisier über den Kai: seine Unterkante an der Stirn (bot) steht so weit vor
     const V2 = TERM.ship.visor;
     const reach = arrival ? (TERM.ship.top - V2.bot) * Math.sin(V2.ang) : 0;
-    out.push({ u0, u1: u1 + reach, x0: cx - TERM.ship.beam, x1: cx + TERM.ship.beam, y: TERM.ship.deck, licht: LEUCHTEN.faehre, zu: true });
+    out.push({ u0, u1: u1 + reach, x0: cx - TERM.ship.beam, x1: cx + TERM.ship.beam, y: TERM.ship.deck, licht, zu: true });
   }
-  else if (art === 'flug') out.push({ u0, u1, x0: cx - TERM.hall.w / 2, x1: cx + TERM.hall.w / 2, y: TERM.hall.h, licht: LEUCHTEN.flug[arrival ? 'an' : 'ab'], zu: true });
-  else if (art === 'tunnel') out.push({ u0, u1, x0: cx - TERM.inner, x1: cx + TERM.inner, y: TERM.portal.road, licht: LEUCHTEN.tunnel, zu: true });
-  else out.push({ u0, u1, x0: cx + TERM.shed.x[0], x1: cx + TERM.shed.x[1], y: TERM.shed.y, hell: true, licht: LEUCHTEN.zug });
+  else if (art === 'flug') out.push({ u0, u1, x0: cx - TERM.hall.w / 2, x1: cx + TERM.hall.w / 2, y: TERM.hall.h, licht, zu: true });
+  else if (art === 'tunnel') out.push({ u0, u1, x0: cx - TERM.inner, x1: cx + TERM.inner, y: TERM.portal.road, licht, zu: true });
+  else out.push({ u0, u1, x0: cx + TERM.shed.x[0], x1: cx + TERM.shed.x[1], y: TERM.shed.y, hell: true, licht });
   return out;
 }
 

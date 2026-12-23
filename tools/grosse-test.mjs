@@ -234,9 +234,9 @@ for (const erster of [0, 1]) {
 
   // die Großgebote: Auftritt für Auftritt, bis jeder zwei ganze hatte (ein Auftritt endet auch am Zuschlag)
   const ganz = Object.fromEntries(GROSSBIETER.map((w) => [w.name, []]));
-  // (luft: Der Zuschlag soll noch eine Minute auf sich warten lassen)
+  // (luft: Der Zuschlag und die nächste Folge sollen noch eineinhalb Minuten auf sich warten lassen)
   const stelle = (luft = false) => {
-    const weit = () => !luft || (nv.km > 6 * AUKTION.lock && g.taktRest() > TAKT.schluss + 60);
+    const weit = () => !luft || (nv.km > 6 * AUKTION.lock && g.taktRest() > TAKT.schluss + 90 && g.folgeIn() > 90);
     const da = bis(sim, () => g.auction.phase === 'offen' && !g.roundNew && nv.target && !nv.stopping && !g.tv && !g.charging && !(g.funkloch > 0) && !nv.crossingLocked && weit(), 1800, 0.5);
     nv.opening = false;
     const B = g.eco.bids;
@@ -318,8 +318,12 @@ for (const erster of [0, 1]) {
 
   // --- 5. der Hausmeister von La Famila -------------------------------------------------------------------------------
   // (sein Auftritt ist hier gestellt: gags.famila.laeuft gilt bis redet; ob er selbst so lange dauert, prüft lafamila-test)
+  // (und in der nächsten Dreiviertelminute kommt keine Folge und kein Funkloch: Darauf wartet im Spiel alles, was hier
+  // gleich nach dem Auftritt kommen soll. Rüttel-Probe, 23.12.2026: Mit den Verschiebungen 403 und 415 fuhr der Wagen in
+  // diesen 27 Sekunden am Brunnen vor, und der gewünschte Raid kam richtig erst nach der Folge)
   const auftritt = (V, was, los, da) => {
-    ok(bis(sim, () => !g.tv && !g.charging && !g.automat && !(g.funkloch > 0), 600), `${V}: kein ruhiger Augenblick`);
+    ok(bis(sim, () => !g.tv && !g.charging && !g.automat && !(g.funkloch > 0) && g.folgeIn() > 45, 600), `${V}: kein ruhiger Augenblick`);
+    g.T.funkloch = Math.max(g.T.funkloch, 45);
     g.gags.famila.redet = g.t + 12;
     los();
     ok(!bis(sim, da, 11.8) && g.gags.famila.laeuft, `${V}: ${was} kommt mitten im Auftritt`);
@@ -349,8 +353,11 @@ for (const erster of [0, 1]) {
     }, () => log.toast.slice(t0).some((m) => m.key === 'wunsch' || m.key === 'raid'));
     ok(bis(sim, () => g.raidT !== vorher, 2), `${V}: Auf den Wunsch folgt kein Raid`);
     zaehlt();
-    // das Großgebot, sein erstes und eins mittendrin (ohne eine Abstimmung über einen Zwischenstopp: Sie hielte es auf)
+    // das Großgebot, sein erstes und eins mittendrin (ohne eine Abstimmung über einen Zwischenstopp: Sie hielte es auf;
+    // und ohne den Zuschlag an der Ausfahrt zum Ziel: Er beendet das Rennen richtig, und mit der Verschiebung 1712 nahm
+    // der Wagen sie genau zwischen den beiden Geboten)
     g.zwischenTick = () => {};
+    g.abfahrtGenommen = () => false;
     ok(stelle(true), `${V}: keine offene Runde`);
     still();
     const n = g.grosse.bietN;

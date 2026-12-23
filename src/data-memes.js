@@ -269,6 +269,9 @@ export const DURCHSAGE_ANTWORT = {
   gurgelstrom: ['Adam in Potsdam: „Keiner hat irgendeine Ahnung, was du damit ausdrücken wolltest …“ 😂', 'Gurgelstrom?! „… aber vielen Dank dafür“, sagte Adam. Höflich bleibt er immer 😌'],
   // Ingolstadt 15.03.2018 (https://youtu.be/iFPh4Q1aXaY?t=15320)
   millionen: ['Adam in Ingolstadt: „Ich habe schon so viel da reinbezahlt.“ 💸', 'Acht Millionen? „Ja, nein, nein, bestimmt habe ich das getan“, sagte Adam 2018 😂'],
+  // Saarbrücken 31.01.2017 (https://youtu.be/UOBSMzpMcIM?t=11293): Ein Zuschauer ruft an, dessen Ton beim letzten Mal
+  // schlecht war. Adam spielt den Testservice, der Anrufer sagt „frische Fische“ auf
+  tonprobe: ['Adam nach so einer Tonprobe: „… wir haben es noch verstanden, glaube ich.“ 😂', 'Adam 2017 als Testservice: „Sprich doch jetzt einfach nach dem Piepton eine Nachricht.“ 😂'],
   // Malta 07.06.2018 (https://youtu.be/XuR-yL3Ily0?t=6964)
   rucksack: ['Adam auf Malta: „… ich habe zwei oder drei Rucksäcke links.“ 🎒', 'Linksseitig überladen? „Und die sind alle links, da habt ihr recht“, sagte Adam 🎒'],
   // Gifhorn 10.05.2018 (https://youtu.be/hwIbo9D8WAI?t=12439; dort weiter: „Diese Ausgabe hätten wir nicht anerkannt, so

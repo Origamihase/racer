@@ -221,6 +221,10 @@ function ferry(b, bow) {
   // Ende am Kai (offen, mit Klappe) und die Richtung vom Schiff zum Kai
   const zQ = bow ? -Ln : 0;
   const dQ = bow ? -1 : 1;
+  // Unter der Decke alle 4 m ein Querträger, dazwischen Leuchten, über den Übergang hinweg gleichmäßig: Genau dort steht einer (er
+  // gehört zum Heck), und nach 2 m kommt in beiden Hälften die erste Leuchte (auch im Lack des Tesla, terminalplan.js LEUCHTEN)
+  const zBalken = zA + (bow ? 2 : 0);
+  const zLeuchte = zA + (bow ? 4 : 2);
   // --- Rumpf: Außenhaut in Farbbändern, Stirn der Wände am Kai, Gehsteg, Wände des Autodecks, Decke -------------
   const bands = near ? [[S.keel, -1.3, C.antifoul], [-1.3, 1.0, C.hull], [1.0, 1.45, C.stripe], [1.45, Tp, C.white]] : [[S.keel, 1.0, C.hull], [1.0, 1.45, C.stripe], [1.45, Tp, C.white]];
   for (const s of [-1, 1]) {
@@ -236,7 +240,7 @@ function ferry(b, bow) {
     wallX(F, s * IN, 0.95, D, zA, zB, -s, C.lining);
     if (near) {
       // (Spanten bis unter die Querträger der Decke, die bei denselben z liegen)
-      for (let z = zA + 2; z < zB - 1; z += 4) F.box(s * (IN - 0.12), 0.95, z, 0.24, D - 1.4, 0.3, C.rib, { skip: s > 0 ? 'tbr' : 'tbl' });
+      for (let z = zBalken; z < zB - 1; z += 4) F.box(s * (IN - 0.12), 0.95, z, 0.24, D - 1.4, 0.3, C.rib, { skip: s > 0 ? 'tbr' : 'tbl' });
       // Türen zu den Treppenhäusern, darüber das grüne Notausgangszeichen
       for (const z of [zA + 15, zA + 51]) {
         b.at(s * (IN - 0.01), 0, z, -s * Math.PI / 2, () => {
@@ -254,8 +258,8 @@ function ferry(b, bow) {
   // Decke des Autodecks mit Querträgern; dazwischen Leuchten
   flat(F, -IN, IN, zA, zB, D, C.ceiling, true);
   if (near) {
-    for (let z = zA + 2; z < zB - 1; z += 4) F.box(0, D - 0.45, z, 2 * IN, 0.45, 0.3, C.beam, { skip: 'tlr' });
-    for (let z = zA + 4; z < zB - 1; z += 4) for (const x of [-6.4, -2.2, 2.2, 6.4]) flat(L, x - 0.7, x + 0.7, z - 0.15, z + 0.15, D - 0.012, C.lamp, true);
+    for (let z = zBalken; z < zB - 1; z += 4) F.box(0, D - 0.45, z, 2 * IN, 0.45, 0.3, C.beam, { skip: 'tlr' });
+    for (let z = zLeuchte; z < zB - 1; z += 4) for (const x of [-6.4, -2.2, 2.2, 6.4]) flat(L, x - 0.7, x + 0.7, z - 0.15, z + 0.15, D - 0.012, C.lamp, true);
   }
   // Hauptdeck oben, Stirn über der Öffnung
   flat(F, -B, B, zA, zB, Tp, C.deck);
@@ -984,7 +988,8 @@ function shedBody(b, end) {
   }
   F.box(xm, y, -len / 2, w + 1.0, 0.6, len, C.canopy, { skip: end });
   L.box(xm, y - 0.004, -len / 2, w + 0.9, 0.004, len - 0.1, C.soffit, { skip: 'tlrfk' });
-  if (near) for (const z of [-7, -18, -29, -40]) for (const x of [TERM.track, -4, 4]) flat(L, x - 1.6, x + 1.6, z - 0.2, z + 0.2, y - 0.92, C.warm, true);
+  // (drüben zwei Meter eher: So liegen sie auch über den Übergang hinweg alle 11 m, terminalplan.js LEUCHTEN)
+  if (near) for (const z of end === 'k' ? [-7, -18, -29, -40] : [-5, -16, -27, -38]) for (const x of [TERM.track, -4, 4]) flat(L, x - 1.6, x + 1.6, z - 0.2, z + 0.2, y - 0.92, C.warm, true);
 }
 defs.verladehalle_ab = { kind: 'terminal', far: true, make: (b) => shed(b, 'k') };
 defs.verladehalle_an = { kind: 'terminal', far: true, make: (b) => shed(b, 'f') };

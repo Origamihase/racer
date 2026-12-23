@@ -9,7 +9,7 @@ import { mainSource } from './lib/main-source.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ACTIONS, PAD_BUTTONS, PAD_DRIVE, Input, menuPadState, GLOBAL_KEYS } from '../src/input.js';
+import { ACTIONS, PAD_BUTTONS, PAD_DRIVE, Input, menuPadState, padRoll, GLOBAL_KEYS } from '../src/input.js';
 import { AKTIONEN, TOUCH_BUTTONS, TOUCH_LABELS } from '../src/ui/touch.js';
 import { FULLSCREEN_KEY } from '../src/ui/fullscreen.js';
 import { controlRows, keyName, padName, touchOf, deviceKey } from '../src/ui/controls.js';
@@ -196,6 +196,20 @@ for (const device of ['keyboard', 'gamepad']) {
   pads[0].axes[3] = 0.3;
   pads[2].axes[3] = -0.8;
   ok(menuPadState(pads).ry === -0.8 && menuPadState([]).ry === 0, 'Menü-Gamepad: der rechte Stick des zweiten Pads scrollt nicht');
+  // Die Karte rollt in einer Sekunde gleich weit, ob der Schirm 30, 60, 144 oder 240 Bilder zeigt (Code-Audit 11 R69-F1) –
+  // auch bei leicht gekipptem Stick, wenn der Browser nur ganze Pixel nimmt
+  const { Menus } = await import('../src/ui/menus.js');
+  for (const ry of [0.3, -0.8, 1, 0.2]) {
+    const weit = [30, 60, 144, 240].map((hz) => {
+      let top = 5000;
+      const card = { get scrollTop() { return top; }, set scrollTop(v) { top = Math.round(v); } };
+      const menu = { current: 'over', screens: { over: { querySelector: () => card } }, rollRest: 0 };
+      for (let i = 0; i < hz; i++) Menus.prototype.scroll.call(menu, padRoll(ry, 1 / hz));
+      return top - 5000;
+    });
+    const soll = Math.abs(ry) > 0.25 ? Math.sign(ry) * (Math.abs(ry) - 0.25) * 1440 : 0;
+    ok(weit.every((w) => Math.abs(w - soll) <= 1), `Rechter Stick auf ${ry}: Die Karte rollt je Sekunde ${weit.join(' / ')} Pixel (30 / 60 / 144 / 240 Bilder)`);
+  }
   ok(!/function pollMenuPad[^]*?\n}\n/.exec(mainSource())?.[0].includes('for ('), 'main.js pollMenuPad: liest die Pads außerhalb von menuPadState');
   ok(mainSource().includes('const now = menuPadState(input.pads);') && !mainSource().includes('getGamepads'), 'Menü und Fahrt müssen dieselbe Gamepad-Abfrage verwenden');
 }

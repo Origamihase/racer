@@ -201,6 +201,7 @@ export class Menus {
     this.screens = {};
     this.current = null;
     this.stack = [];
+    this.rollRest = 0; // (scroll)
     for (const name of ['title', 'pause', 'over', 'shop', 'about', 'controls', 'settings', 'karte', 'album']) {
       const s = el('section', 'screen screen-' + name + ' hidden', this.root);
       this.screens[name] = s;
@@ -689,7 +690,12 @@ export class Menus {
   /** Gamepad: Der rechte Stick scrollt die offene Karte (lange Listen: Abspann mit „Danke an“, Shop, Steuerung). */
   scroll(dy) {
     const card = this.current && this.current !== 'karte' ? this.screens[this.current].querySelector('.card') : null;
-    if (card) card.scrollTop += dy;
+    // (scrollTop nimmt auf vielen Schirmen nur ganze Pixel: Der Bruchteil wartet auf das nächste Bild, sonst käme ein
+    // leicht gekippter Stick bei vielen Bildern je Sekunde nie vom Fleck)
+    const weg = dy ? this.rollRest + dy : 0;
+    const ganz = Math.trunc(weg);
+    this.rollRest = weg - ganz;
+    if (card && ganz) card.scrollTop += ganz;
   }
 
   // --- Bildschirme -------------------------------------------------------------

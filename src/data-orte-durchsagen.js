@@ -1559,6 +1559,9 @@ export const ORT_DURCHSAGEN = {
     { voice: 'karla', text: 'Saarbrücken, wir suchen Tomate eins. Tomate zwei haben wir schon gefunden.' },
     { voice: 'william', text: 'MC Adam live in Saarbrücken! Brücken! Krücken! Drücken! Danke, danke!' },
     { voice: 'kevin', text: 'Der Schwenker schwenkt am Schwenker! Schwenker, Schwenker! Das ist Saarländisch!' },
+    { voice: 'kevin', text: 'Achtung, Saarbrücken! Adam verkauft einen Propeller! Fünf Euro! Er macht Geräusche!' },
+    { voice: 'weronika', text: 'In Saarbrücken wächst ein Zwiebelbaum. Zwiebeln kaufen Sie dort nie wieder.' },
+    { voice: 'karla', text: 'In Saarbrücken heißt die Bahn Saarbahn. Für diesen Einfall bitte einmal klatschen.' },
   ],
   Salzburg: [
     { voice: 'kassandra', text: 'Berufsberatung in Salzburg: Adam wartete Schornsteine in Wolkenkratzern. Sagte er.' },

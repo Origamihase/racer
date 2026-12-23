@@ -309,6 +309,13 @@ warte(150);
     for (const von of [1, 3, 5]) await allein.abschnitt(von, von + 1, () => { t += 1000; liefen.push(von); });
     const [einer, ...andere] = await allein.wiederholen(5);
     ok(liefen.join() === '3,3,3,3,3,3' && einer.von === 3 && !andere.length, `nur der Abschnitt ab Zeile 3: ${liefen}`);
+    // … dann zählt nicht, was außerhalb durchfällt: Ihm fehlt, was die übrigen Abschnitte gebaut hätten
+    const draussen = (nur) => {
+      const gemeldet = [];
+      wiederholer(4, (r) => gemeldet.push(r.was), { uhr: () => t, nur, zaehler: () => [() => 1] }).ausserhalb();
+      return gemeldet.join();
+    };
+    ok(draussen(0) === 'außerhalb der Abschnitte' && draussen(3) === '', `außerhalb: alle „${draussen(0)}“, nur einer „${draussen(3)}“`);
     // (was der Zweig ändert, bekommt zehnmal so viel Zeit: In seinen Zeilen 13 bis 15 endet der zweite Abschnitt und beginnt
     // der dritte)
     const mehr = wiederholer(4, () => {}, { uhr: () => t, geaendert: [[2, 2], [13, 15]] });

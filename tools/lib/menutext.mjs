@@ -85,6 +85,12 @@ export function menuTextMessen() {
   };
   // schwebende Schilder über Text
   const schilder = [...scr.querySelectorAll('*')].filter((e) => shown(e) && ['absolute', 'fixed'].includes(getComputedStyle(e).position) && grund(getComputedStyle(e)));
+  // (ihre Höhe darf nicht an der Ersatzschrift hängen, aus der ein Zeichen wie ⛶ kommt: Mit Noto Sans Symbols war der Knopf
+  // „Vollbild“ 57 statt 42 px hoch und lag auf „Mini Adam“, mit der Schrift der CI nicht. Code-Audit 11 R69-H1, 23.12.2026)
+  for (const s of schilder) {
+    const sonder = [...s.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && /[^\s!-\u024f\u2010-\u2026\u20ac]/.test(n.textContent));
+    if (sonder && getComputedStyle(s).lineHeight === 'normal') probleme.push(`${menu}: Die Höhe von ${name(s)} hängt an der Schrift, aus der sein Zeichen kommt (line-height: normal)`);
+  }
   for (const s of schilder) {
     const b = s.getBoundingClientRect();
     for (const { e, r } of zeilen) {
@@ -116,8 +122,9 @@ export function menuTextMessen() {
  */
 export const MENUS = ['title', 'karte', 'shop', 'about', 'settings', 'controls', 'album'];
 export const FORMATE = [[360, 640], [375, 553], [390, 844], [667, 375], [844, 390], [1024, 768], [1366, 768]];
-/** Dazu nur für den Titel: Handys mit Android hochkant im Browser, vom kleinsten bis zum größten, und die Ränder in style.css. */
-export const HANDYS = [[320, 454], [360, 512], [360, 760], [360, 780], [412, 700], [412, 915], [480, 760], [480, 860], [500, 700]];
+/** Dazu nur für den Titel: Handys mit Android hochkant im Browser, vom kleinsten bis zum größten (344 × 882: ein Klapphandy von
+ * außen), und die Ränder in style.css. */
+export const HANDYS = [[320, 454], [320, 769], [344, 882], [360, 512], [360, 760], [360, 780], [412, 700], [412, 915], [480, 760], [480, 860], [500, 700]];
 
 /**
  * Was der Abspann im längsten Fall trägt (Code-Audit 11 R47-E1/E2, 20.12.2026: Mit der Schrift der CI ragte

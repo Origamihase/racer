@@ -229,9 +229,10 @@ body { font-family: var(--font); color: var(--text); user-select: none; -webkit-
    sonst bricht schon OMIs Gruß dreizeilig um und reicht in die freie Sicht (Code-Audit 11, W3; R6-L2: in 481 × 854 mit
    Tastatur fünf Zeilen hoch) */
 @media (max-width: 480px), (max-width: 900px) and (orientation: portrait) { .bottom-strip { max-width: min(820px, calc(100vw - 2 * 28px)); } }
-/* Im schmalen Querformat ohne Facecam kann ein langer Untertitel nach links ausweichen. Sonst ragt
-   die fünfte Zeile bei 562 × 561 um 14 px in die freie Sicht. Rechts bleibt Platz für das Blitzerfoto. */
+/* Im schmalen Querformat ohne Facecam kann der Untertitel nach links ausweichen. Sonst ragt die fünfte
+   Zeile bei 562 × 561 in die freie Sicht. Neben dem Rahmen-Hinweis braucht schon die erste Zeile Platz. */
 @media (min-height: 561px) and (orientation: landscape) and (pointer: fine) {
+  .hud-narrow:has(.rahmen) .bottom-strip:not(.tv),
   .hud-narrow .bottom-strip:not(.tv):has(> .sub-bar.enger) { left: 28px; right: 208px; max-width: calc(100vw - 236px); }
 }
 @media (min-width: 1240px) and (min-height: 561px) {
@@ -486,6 +487,8 @@ body { font-family: var(--font); color: var(--text); user-select: none; -webkit-
 .gluecksrad.seite .gr-wer { white-space: normal; max-height: 28px; overflow-wrap: anywhere; }
 .gluecksrad.seite .gr-ort { white-space: normal; line-height: 1.2; height: 41px; display: flex; align-items: center; }
 .gluecksrad.lang .gr-wer { display: none; }
+/* Im Chat-Feld bei 562 × 561 braucht „Krausnick (Tropical Islands)“ die ganze Breite. */
+.gluecksrad.lang .gr-schild { padding-inline: 5px; }
 .gluecksrad.lang .gr-ort { white-space: normal; overflow-wrap: anywhere; line-height: 1.05; }
 .gluecksrad.steht .gr-schild { border-color: rgba(255, 215, 106, 0.85); }
 .gluecksrad.steht .gr-ort { color: var(--gold); }
@@ -589,6 +592,18 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 .rahmen.corner-only .strip-top, .rahmen.corner-only .strip-left, .rahmen.corner-only .strip-right { display: none; }
 .rahmen.corner-only .strip-bottom { left: auto; width: 17vmin; height: 16vmin; font-size: 13vmin; right: 4vmin; bottom: 22vh; background: none; }
 .rahmen-kuerbis .strip-bottom span:not(:first-child) { display: none; }
+/* Fast quadratische Laptop-Fenster: Die freie Sicht reicht seitlich bis zum Rahmen. Unten bleiben
+   Käufer und Kürbis im Rand. Das Foto steht auf dem Chat-Feld, in der Drohne unter Tacho und Karte. */
+@media (min-height: 561px) and (orientation: landscape) and (pointer: fine) {
+  .hud-narrow .photo { top: 14px; right: 14px; bottom: auto; width: 144px; padding: 6px 6px 8px; z-index: 6; }
+  body.drone .hud-narrow .photo { top: var(--dh-chat-top); }
+  .hud-narrow:has(> .photo:not(.hidden)) > .chat { visibility: hidden; }
+  .hud-narrow .photo-cap { white-space: normal; }
+  .hud-narrow .photo-sub { display: none; }
+  .hud-narrow .rahmen-caption { bottom: 10px; right: 14px; max-width: 184px; }
+  .hud-narrow .rahmen.corner-only .strip-bottom { width: 40px; height: 40px; font-size: 32px; right: 14px; bottom: 12px; }
+  .hud-narrow .rahmen.corner-only .rahmen-caption { right: 58px; max-width: 144px; }
+}
 /* schmale Fenster (W ≤ 480) und hochkant bis 900 px auch mit Tastatur: 17vmin groß, 22 % der Höhe über dem Rand lag
    der Kürbis in der freien Sicht. Dort steht er wie auf Touch hochkant klein im Rand unten rechts (ohne Knöpfe:
    --touch-top 8 px), Untertitel und Rahmen-Hinweis links daneben (Code-Audit 11 R5-K2, R6-L2; die Touch-Regeln darunter
@@ -882,7 +897,7 @@ body.szene-halt .touch > :not(.t-pause) { display: none; }
    Höhe mit ihm, und die Überschrift beginnt darunter (Code-Audit 11 R68-A4, 23.12.2026: Der Knopf schnitt „Adam“ oben an).
    Ein iPhone hat den Knopf nicht und behält den engen Satz */
 @media (orientation: portrait) and (max-width: 480px) {
-  .screen-title:has(> .fs-corner) .title-logo { min-height: 46px; margin-bottom: 0; }
+  .screen-title:has(> .fs-corner) .title-logo { box-sizing: border-box; min-height: 46px; margin-bottom: 0; padding-bottom: 12px; }
   .screen-title:has(> .fs-corner) .title-card h1 { margin-top: 2px; }
 }
 @media (orientation: portrait) and (max-width: 480px) and (max-height: 760px) {
@@ -915,9 +930,18 @@ body.szene-halt .touch > :not(.t-pause) { display: none; }
   background: rgba(10, 11, 14, 0.55); backdrop-filter: blur(4px); }
 /* im Titel liegt der Knopf auf dem hellen Himmel: dunkel und deckend mit hellem Rand, sonst ist er fast weiß auf weiß
    (Eigentümer, 24.11.2026); .btn steht weiter unten und setzt sonst den durchscheinenden Grund */
+/* (die Zeilenhöhe steht fest: ⛶ kommt meist aus einer Ersatzschrift, und mit „normal“ wächst die Zeile mit ihr. Mit Noto Sans
+   Symbols war der Knopf 57 statt 42 px hoch und lag auf dem Handy auf „Mini Adam“; Code-Audit 11 R69-H1, 23.12.2026, gefunden
+   von Codex) */
+.btn.fs-btn { line-height: 1.2; }
 .btn.fs-corner { background: rgba(14, 15, 19, 0.86); border: 2px solid rgba(255, 255, 255, 0.85); font-weight: 700; padding: 9px 16px;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
 .btn.fs-corner:hover:not([disabled]), .btn.fs-corner:focus-visible { background: rgba(14, 15, 19, 0.95); border-color: #fff; }
+/* (schmale Handys hochkant: etwas höher und kleiner gesetzt, damit unter ihm auch mit anderen Schriften Luft bis „Mini Adam“
+   bleibt; 44 px hoch) */
+@media (orientation: portrait) and (max-width: 480px) {
+  .btn.fs-corner { top: max(8px, env(safe-area-inset-top)); padding: 11px 14px; font-size: 15px; }
+}
 /* „Beta“ unten rechts im Titel (menus.js render_title): dunkel und deckend wie der Vollbild-Knopf, der Boden dort ist hell;
    nur ein Schild, kein Knopf */
 .title-beta { position: absolute; bottom: max(14px, env(safe-area-inset-bottom)); right: max(14px, env(safe-area-inset-right));
@@ -928,6 +952,11 @@ body.szene-halt .touch > :not(.t-pause) { display: none; }
    steht es dort oben neben „Navi ferngesteuert“. Code-Audit 11 R68-A5, 23.12.2026) */
 @media (orientation: portrait) and (max-width: 359px) {
   .title-beta { top: 98px; bottom: auto; }
+}
+/* (über 760 px Höhe ist „Mini Adam“ größer, und „Navi ferngesteuert“ beginnt tiefer: 344 × 882, ein Klapphandy von außen, und
+   320 × 769. Dort stand „Beta“ in „Adam“; Code-Audit 11 R69-H2, 23.12.2026, gefunden von Codex) */
+@media (orientation: portrait) and (max-width: 359px) and (min-height: 761px) {
+  .title-beta { top: 119px; }
 }
 .pause-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 6px; }
 .pause-head h2 { margin: 0; }
@@ -1285,12 +1314,16 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 }
 /* Fünf lange Jobs schoben die Navi-Ansage in die freie Sicht (683 × 625) oder lagen auf der Starthilfe
    (761 × 561). In niedrigen Querformaten die Zeilenabstände begrenzen. Brauchen die Wertung oder eine
-   laufende Wette den Platz, bleiben die Jobs wie im Hochformat im Pausenmenü abrufbar. */
-@media (min-height: 561px) and (max-height: 700px) and (orientation: landscape) {
+   laufende Wette den Platz, bleiben die Jobs im Pausenmenü abrufbar. Ab 1280 px Breite passen sie
+   auch mit Wette und Tipp ins Bild, ab 640 px Höhe dort sogar mit normalen Abständen. */
+@media (min-height: 561px) and (max-height: 700px) and (max-width: 1279px) and (orientation: landscape),
+       (min-width: 1280px) and (min-height: 561px) and (max-height: 639px) {
   .hud-info { padding-block: 6px; line-height: 1.15; }
   .stat-rows { gap: 1px; }
   .jobs-mini { margin-top: 5px; padding-top: 4px; gap: 1px; }
   .jobs-mini .job { row-gap: 1px; }
+}
+@media (min-height: 561px) and (max-height: 700px) and (max-width: 1279px) and (orientation: landscape) {
   .hud-narrow:has(.bottom-strip.tv) .jobs-mini,
   .hud:is(.hud-narrow, :has(.bottom-strip.tv, > .hint-card:not(.hidden))) .jobs-mini:has(+ .wette-mini.on) { display: none; }
 }
