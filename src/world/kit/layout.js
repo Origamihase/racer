@@ -859,8 +859,10 @@ export function* planOrt(place, opts = {}) {
   yield;
   const greenU0 = sq.u0 - 14 - sight;
   busy.push({ side: 1, u0: greenU0, u1: sq.u1 });
-  add('flowerBed', sx(1, lineD + 2.2), top, -(sq.u0 - 7), 0);
-  add('bench', sx(1, lineD + 4.2), top, -(sq.u0 - 10.5), -Math.PI / 2);
+  // (die letzten 14 m vor dem Platz sind blanker Boden ohne Rasenstück: Beet und Bank stehen auf ihm, nicht auf der Höhe des
+  // Gehwegs – dort schwebten sie 14 cm über ihrem Schatten; Code-Audit 11, R65-A3, 23.12.2026)
+  add('flowerBed', sx(1, lineD + 2.2), 0, -(sq.u0 - 7), 0);
+  add('bench', sx(1, lineD + 4.2), 0, -(sq.u0 - 10.5), -Math.PI / 2);
   for (let u = greenU0 + 4; u + 4 <= sq.u0 - 14 + 0.01; u += 8) for (const d of [4, 12]) add('lawn', sx(1, lineD + d), 0, -u, 0);
   for (let u = greenU0 + 10; u < sq.u0 - 18; u += 16) add('flowerBed', sx(1, lineD + 2.4), top, -u, 0);
 
@@ -1184,6 +1186,8 @@ export function* planOrt(place, opts = {}) {
       if (!g.stummel || gesperrt(g.side, g.u, g.u + g.breit)) continue;
       const lane = aabbOf(g.side, lineD, lineD + QUER.lang, g.u, g.u + g.breit);
       if (hoch.some((q) => touches(q, lane)) || (river && riverHits(river, lane[0], lane[1], -lane[3], -lane[2], river.bank + 2))) continue;
+      // (nicht durch das Pflaster eines Brunnenplatzes: Gasse und Platz lägen auf einer Höhe und flimmerten)
+      if (plan.squares.some((q) => touches(aabbOf(q.side, q.d0, q.d1, q.u0, q.u1), lane))) continue;
       for (let d = lineD + 4; d < lineD + QUER.lang; d += 8) tiefe(add('gasse', sx(g.side, d), 0, -(g.u + g.breit / 2), toRoad(g.side)));
       stummel.push(lane);
       quer.push({ side: g.side, u: r1(g.u + g.breit / 2) });
@@ -1302,7 +1306,14 @@ export function* planOrt(place, opts = {}) {
         if (nah(b[0], b[2], 0).some((f) => [[b[0], b[2]], [b[1], b[2]], [b[1], b[3]], [b[0], b[3]]].every(([x, z]) => imGrundriss(f, x, z, 0.05)))) weg.add(it);
         yield;
       }
-      return weg.size ? items.filter((it) => !weg.has(it)) : items;
+      const bleibt = weg.size ? items.filter((it) => !weg.has(it)) : items;
+      // Ein Baum am Stummel und Baum und Hecke in der Lücke der Zeile stehen auf der Höhe von Rasen und Pflaster, auch wo
+      // keins von beiden liegt: Dort kommen sie auf den blanken Boden herunter, sonst schwebten sie 14 cm hoch (R65-A3)
+      const belag = bleibt.filter((it) => it.y === 0 && infoRest(it.name).kind === 'ground').map((it) => aabb(it.fp));
+      for (const it of bleibt) {
+        if (it.tiefe && it.y === top0 && !belag.some((b) => it.x > b[0] && it.x < b[1] && it.z > b[2] && it.z < b[3])) it.y = 0;
+      }
+      return bleibt;
     };
     plan.tiefe = { haeuser: neu.length, stummel: stummel.length, quer, maxD: lineD + T.maxD, sicht: views.map((v) => ({ side: v.side, u0: v.u0, u1: v.u1, tief: v.tief ?? null })) };
   }

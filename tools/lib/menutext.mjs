@@ -11,6 +11,9 @@
  *   mit eigenem Grund (bis zum ersten, der abschneidet oder rollt – was dort hinausragt, schneidet er ab oder rollt er).
  * - Schilder: Kein Text liegt unter einem Kasten, der frei über dem Menü schwebt (absolut oder fest gesetzt, mit eigenem
  *   Grund: „Beta“, Vollbild in der Ecke, Knöpfe der Karte).
+ * - Rollen: Kein Kasten rollt waagrecht, denn was rechts neben dem Bild liegt, findet niemand (R64-A13, 22.12.2026: Auf
+ *   dem iPhone SE lagen „BrunnenTV-Folgen“ und „Über das Spiel“ 220 px weiter rechts). Und wo einer rollt, ist sein
+ *   Balken schmal und dunkel (R64-A11: Unter Windows stand am Rand jedes Menüs ein weißer Streifen).
  * - Titel: Er steht auf dem Bild des Spiels, dunkler ist es nur links (hochkant oben). Text ohne eigene Fläche, die deckt,
  *   trägt dort einen Schatten (Code-Audit 11 R63-A1, 22.12.2026: „Start Erlensee“ stand quer hellgrau auf dem hellen
  *   Ladeplatz und war kaum zu lesen).
@@ -61,6 +64,13 @@ export function menuTextMessen() {
     const r = e.getBoundingClientRect();
     if (p && r.width > 1 && aussen(r, p.getBoundingClientRect())) probleme.push(`${menu}: ${name(e)} ${fmt(r)} ragt aus ${name(p)} ${fmt(p.getBoundingClientRect())}`);
   }
+  // Kästen, die rollen
+  for (const e of [scr, ...scr.querySelectorAll('*')]) {
+    const cs = getComputedStyle(e);
+    if (!shown(e) || ![cs.overflowX, cs.overflowY].some((o) => o === 'auto' || o === 'scroll')) continue;
+    if (e.scrollWidth > e.clientWidth + 1) probleme.push(`${menu}: ${name(e)} rollt ${e.scrollWidth - e.clientWidth} px nach rechts`);
+    if (cs.scrollbarColor === 'auto' || cs.scrollbarWidth === 'auto') probleme.push(`${menu}: ${name(e)} rollt mit dem hellen Balken des Browsers`);
+  }
   // schwebende Schilder über Text
   const schilder = [...scr.querySelectorAll('*')].filter((e) => shown(e) && ['absolute', 'fixed'].includes(getComputedStyle(e).position) && grund(getComputedStyle(e)));
   for (const s of schilder) {
@@ -90,16 +100,20 @@ export function menuTextMessen() {
   return [...new Set(probleme)];
 }
 
-/** Die Menüs, die menuTextProbe öffnet (aus dem Titel), und die Formate: Handys hoch und quer, Tablet quer, Desktop. */
+/**
+ * Die Menüs, die menuTextProbe öffnet (aus dem Titel), und die Formate: Handys hoch und quer, Tablet quer, Desktop.
+ * 375 × 553 ist das iPhone SE (auch 6, 7 und 8) in Safari: Dessen Leisten bleiben stehen, weil die Seite nicht rollt.
+ */
 export const MENUS = ['title', 'karte', 'shop', 'about', 'settings', 'controls', 'album'];
-export const FORMATE = [[360, 640], [390, 844], [667, 375], [844, 390], [1024, 768], [1366, 768]];
+export const FORMATE = [[360, 640], [375, 553], [390, 844], [667, 375], [844, 390], [1024, 768], [1366, 768]];
 
 /**
  * Was der Abspann im längsten Fall trägt (Code-Audit 11 R47-E1/E2, 20.12.2026: Mit der Schrift der CI ragte
  * „Heinzelmännchenbrunnen“ – eine Folge in Köln – aus seiner Kachel unter „Folgen dieses Streams“, und in 360 px ragte
  * das Geld eines Streams von 40 Minuten, „+27.496,45 €“, rechts aus seinem Kasten): je eine Folge an den Orten mit
  * den längsten Namen und den längsten Brunnen, das Geld mit fünf Stellen vor dem Komma, die längsten Namen des Chats
- * unter „Danke an“, Schäden und Ladestrom mit ihren Zahlen. Liefert { marks, over } für Menus.render_over.
+ * unter „Danke an“ (einer hat viermal geraidet und bekommt den Pokal), Schäden und Ladestrom mit ihren Zahlen.
+ * Liefert { marks, over } für Menus.render_over.
  */
 export async function abspannLang() {
   const { places } = await import('../../src/map/graph.js');
@@ -116,7 +130,7 @@ export async function abspannLang() {
   const nicks = new Set();
   for (let n = 0; n < 200_000; n += 7) nicks.add(nickZu(n));
   const namen = [...[...nicks].sort((a, b) => b.length - a.length).slice(0, 6), ...[...DISCORD_HERZEN].sort((a, b) => b.length - a.length).slice(0, 2)];
-  const fans = { donors: namen.map((name, i) => ({ name, sum: 9999.99 - i, n: 3 })), bidders: namen.map((name, i) => ({ name, sum: 9999.99 - i, n: 3 })), gifters: namen.map((name, i) => ({ name, count: 99 - i })), vips: namen, raids: [{ name: namen[0], sum: 9999, n: 2 }], verein: null };
+  const fans = { donors: namen.map((name, i) => ({ name, sum: 9999.99 - i, n: 3 })), bidders: namen.map((name, i) => ({ name, sum: 9999.99 - i, n: 3 })), gifters: namen.map((name, i) => ({ name, count: 99 - i })), vips: namen, raids: [{ name: namen[0], sum: 9999, n: 4 }], verein: null };
   const over = {
     money: 99999.99, wallet: 999999.99, distance: 999_999, best: 999_999, fans,
     breakdown: { Spenden: 49999.99, 'Navi-Gebote': 49999.99, Abos: 9999.99, 'VIP-Abos': 9999.99, Schäden: -9999.99, Ladestrom: -999.99 },
@@ -174,6 +188,13 @@ export async function menuTextProbe(browser, seite, { NAV = { waitUntil: 'commit
     page.on('pageerror', (e) => fehler.push(`Seitenfehler (Text der Menüs): ${e.message}`));
     await page.goto(seite, NAV);
     await page.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 240_000, polling: 500 });
+    // Was der Browser selbst zeichnet, bleibt dunkel (R64-A11), und quer vergrößert das iPhone keinen Text (R64-A12)
+    const seitenstil = await page.evaluate(() => {
+      const { colorScheme, textSizeAdjust } = getComputedStyle(document.documentElement);
+      return { colorScheme, textSizeAdjust };
+    });
+    if (seitenstil.colorScheme !== 'dark') befunde.push(`die Seite trägt color-scheme „${seitenstil.colorScheme}“ statt „dark“: Rollbalken und erzwungener Dunkelmodus`);
+    if (seitenstil.textSizeAdjust !== '100%') befunde.push(`die Seite trägt text-size-adjust „${seitenstil.textSizeAdjust}“ statt „100%“: Das iPhone vergrößert quer den Text`);
     for (const m of MENUS) {
       if (m !== 'title') await page.evaluate((m) => __MA.menus.action(m, null), m);
       await page.waitForFunction((m) => __MA.menus.current === m, m, { timeout: 30_000 });
@@ -242,9 +263,10 @@ export async function menuTextProbe(browser, seite, { NAV = { waitUntil: 'commit
 
 /**
  * Fenster am Rechner für den Titel: 1366 × 768 und 1536 × 864 (davon nimmt der Browser gut 130 Zeilen, mit der
- * Lesezeichenleiste mehr), 1280 × 720, die Ränder der Formate in style.css (561, 640, 930) und halbe Bildschirme.
+ * Lesezeichenleiste mehr), 1280 × 720, die Ränder der Formate in style.css (561, 640, 930) und halbe Bildschirme, dazu
+ * ein kleines Fenster (560 × 560: Dort rollte die Karte 46 px nach rechts, Code-Audit 11 R64-A13; nach unten darf sie).
  */
-export const RECHNER = [[1280, 561], [1366, 640], [1366, 641], [1366, 657], [1280, 720], [1536, 730], [1440, 789], [1600, 930], [1600, 931], [683, 625], [768, 730], [960, 947]];
+export const RECHNER = [[1280, 561], [1366, 640], [1366, 641], [1366, 657], [1280, 720], [1536, 730], [1440, 789], [1600, 930], [1600, 931], [683, 625], [768, 730], [960, 947], [560, 560]];
 
 /**
  * Titel am Rechner (Code-Audit 11 R63-A6, 22.12.2026): Er passt in jedes Fenster aus RECHNER, ohne zu rollen, und die Karte
@@ -277,6 +299,8 @@ export async function titelAmRechner(page) {
         const out = [];
         const hinweis = s.querySelector('.title-hint');
         const karte = s.querySelector('.title-card').getBoundingClientRect();
+        if (s.scrollWidth > s.clientWidth + 1) out.push(`${wie} rollt der Titel ${s.scrollWidth - s.clientWidth} px nach rechts`);
+        if (s.clientHeight <= 560) return out;
         if (zeile ? karte.bottom > s.clientHeight : s.scrollHeight > s.clientHeight + 1) out.push(`${wie} rollt der Titel: ${s.scrollHeight} px in ${s.clientHeight}, die Karte endet bei ${Math.round(karte.bottom)}`);
         if (hinweis.getClientRects().length && karte.bottom > hinweis.getBoundingClientRect().top) out.push(`${wie} liegt der Tastenhinweis auf der Karte: sie endet bei ${Math.round(karte.bottom)}, er beginnt bei ${Math.round(hinweis.getBoundingClientRect().top)}`);
         return out;

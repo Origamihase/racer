@@ -62,7 +62,7 @@ const REGELN = [
   {
     name: 'Kein berichtigter Hörfehler kommt zurück',
     warum: 'Zweites Lesen der Transkripte, 22.12.: So stand es in Archiv und Spiel, gesagt wurde in beiden Abschriften etwas anderes („weltweit der Flauschigkeit“, „Nee, Deutsche Autobahn“, „dass hier eskaliert wird“, „falsche Bude“ …), oder es sprach nicht Adam',
-    muster: /weltweit der Flüssigkeit|Autobahn ist ein Gott|aber 2\.?000 Autos|dass deeskaliert wird|Limousine Zwetschgen|Gummiband Country|Betrug, falscher Brunnen|Hallo hundert Leute|ich bin ein Unbekannter|Ein Kilo Gummibärchen|vernünftig auf Schienen|der tackert sich ein|Uhr auch einen Wecker|von dem Song Kiss“|Das ist Berg\.|wie ein Kinderclown|Adams erster Urlaub|Splash war Adam|Kinder schätzen Adam auf|Mate-Tee\? „ich liebe|Klopf, klopf und tschüss|Freistück sogar|„Hater-Schaf“|zwei Abos, vier Abos|Familienparkplatz|allein aus Cuxhaven|Adam mag grüne Äpfel|VIP für die Leute|Schirm-Qualität|wir fahren nach Amsterdam|Stufe 7 als Strafe|Folge sollte in Hannover/i,
+    muster: /weltweit der Flüssigkeit|Autobahn ist ein Gott|aber 2\.?000 Autos|dass deeskaliert wird|Limousine Zwetschgen|Gummiband Country|Betrug, falscher Brunnen|Hallo hundert Leute|ich bin ein Unbekannter|Ein Kilo Gummibärchen|vernünftig auf Schienen|der tackert sich ein|Uhr auch einen Wecker|von dem Song Kiss“|Das ist Berg\.|wie ein Kinderclown|Adams erster Urlaub|Splash war Adam|Kinder schätzen Adam auf|Mate-Tee\? „ich liebe|Klopf, klopf und tschüss|Freistück sogar|„Hater-Schaf“|zwei Abos, vier Abos|Familienparkplatz|allein aus Cuxhaven|Adam mag grüne Äpfel|VIP für die Leute|Schirm-Qualität|wir fahren nach Amsterdam|Stufe 7 als Strafe|Folge sollte in Hannover|50 Aromen gleichzeitig|Seilbahn niemals“|der millionste Kunde|Mitleidskauf der letzten Tage“/i,
   },
   {
     name: 'Kein Satz mit traurigem Doppelsinn',
@@ -179,6 +179,10 @@ const HOERFEHLER = [
   'Früher allein aus Cuxhaven nach Köln, nur für einen Abend Studiopublikum 🚆',
   'Was summt da? 2017 war’s ein Hotelkühlschrank, von Adam „Hater-Schaf“ getauft 🐑',
   'Falls jemand fragt: Adam mag grüne Äpfel, Granny Smith 🍏',
+  'Saftpause! Aber bitte nicht wieder 50 Aromen gleichzeitig 🥤',
+  '[langsam] Zu lahm? Auf 0,25-fach „bewegt sich die Seilbahn niemals“ 🚡',
+  '„Sie sind der millionste Kunde!“ Freiburg bekam Adams angebissenen Käsekuchen 😂',
+  'Bludenz 2022: ein Euro pro Keks, „der teuerste Mitleidskauf der letzten Tage“ 🍪',
 ];
 const DOPPELSINN = [
   'Der kleine Adam möchte im Spieleparadies von Bocholt abgeholt werden.',

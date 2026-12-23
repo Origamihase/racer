@@ -41,6 +41,7 @@ export class TouchControls {
     this.mode = 'wischen';
     this.drag = null; // { id, x0, y0, t0, x, y }
     this.drags = 0;
+    this.inSzene = '';
     // Lenkfläche links (unter den kleinen Knöpfen, damit die oben bleiben)
     this.zone = el('div', 'tc-zone');
     root.insertBefore(this.zone, root.firstChild);
@@ -86,6 +87,19 @@ export class TouchControls {
     this.root.classList.toggle('tc-tasten', this.mode === 'tasten');
     this.root.classList.toggle('tc-cruise', !!ds.cruise);
     this.gas.textContent = ds.cruise ? TOUCH_LABELS.gas + ' +' : TOUCH_LABELS.gas;
+    this.reset();
+  }
+
+  /**
+   * Szene, in der der Wagen steht, als Klasse am body ('' = er fährt): Dort bleiben nur die Knöpfe, die etwas tun, die
+   * anderen lägen auf dem Bild (style.css: folge, szene-automat, szene-halt). Was ein Finger gerade hielt, ist los, sonst
+   * führe der Wagen nach der Szene von selbst an.
+   */
+  szene(name) {
+    if (name === this.inSzene) return;
+    if (this.inSzene) document.body.classList.remove(this.inSzene);
+    if (name) document.body.classList.add(name);
+    this.inSzene = name;
     this.reset();
   }
 

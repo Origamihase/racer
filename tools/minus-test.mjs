@@ -98,11 +98,12 @@ const NB = ' ';
   ok(near(g.breakdown.Bußgeld, -BUSSGELD.blitzer) && near(g.stats.fines, BUSSGELD.blitzer), `Blitzer bei 0 €: Abrechnung ${g.breakdown.Bußgeld}, Statistik ${g.stats.fines}`);
   ok(pops.some((x) => x.v === -BUSSGELD.blitzer && x.label === 'Bußgeld'), `Blitzer bei 0 €: Einblendung ${JSON.stringify(pops)}`);
   // tief im Minus: Verwarngeld (Standstreifen, echter Weg über update) und ein Blitzer, beide ganz
+  const ein0 = income();
   g.money = -300;
   const v0 = g.breakdown.Verwarngeld || 0;
   g.player.shoulderTime = 5;
   S.step(0.1);
-  ok(near(g.money, -300 - BUSSGELD.verwarn), `Verwarngeld bei −300 €: Kasse ${g.money} statt ${-300 - BUSSGELD.verwarn}`);
+  ok(near(g.money - (income() - ein0), -300 - BUSSGELD.verwarn), `Verwarngeld bei −300 €: Kasse ${g.money} statt ${-300 - BUSSGELD.verwarn}`);
   ok(near(g.breakdown.Verwarngeld, v0 - BUSSGELD.verwarn), `Verwarngeld bei −300 €: Abrechnung ${g.breakdown.Verwarngeld}`);
   ok(pops.some((x) => x.v === -BUSSGELD.verwarn && x.label === 'Verwarngeld'), 'Verwarngeld bei −300 €: keine Einblendung des ganzen Betrags');
   g.money = -1000;
@@ -337,7 +338,9 @@ let parkLine;
   ok(ladeCount(1, 71.25) === `1 Ladestopp · 71,3${NB}kWh` && ladeCount(2, 142.5) === `2 Ladestopps · 142,5${NB}kWh`, `ladeCount: ${ladeCount(2, 142.5)}`);
   /**
    * Ein Stream mit Guthaben im Minus und echtem Akku: Nach der ersten Runde plant der Fahrer den nächsten Ladeplatz ein;
-   * ist der Wagen dort im Ort bzw. im Park, steht der Akku auf 5 % (bis der Stopp beginnt) und die Kasse bei −300 €.
+   * ist der Wagen dort im Ort bzw. im Park, steht der Akku auf 5 % (bis der Stopp beginnt) und die Kasse bei −100.000 €
+   * (so tief, dass sie während des Ladens nichts ins Plus hebt: Bei −1.000 € genügte ein Bieterduell, und dann schreibt
+   * James zu Recht „auf die Stream-Rechnung“. Rüttel-Probe, 23.12.2026, Verschiebung 102).
    * mid: so viele Sekunden nach Beginn des Ladens endet der Stream (Pause → Stream beenden); skip: so viele überspringt
    * der Spieler; after: so lange geht es nach dem Laden weiter (bis zur Rundenzeile am nächsten Ziel; die Fahrt
    * zum Ladeplatz hat bis zu 600 s, after kommt dazu); park: statt des nächsten Ladeplatzes der nächste Ladepark an der
@@ -369,7 +372,7 @@ let parkLine;
       const near = out.post >= 0 ? sec.kind === 'stadt' && sec.place === out.post : sec.kind === 'park';
       if (!out.c && near) {
         p.battery = 5;
-        g.money = -1000;
+        g.money = -100_000;
       }
       S.step(1 / 30);
       if (!out.c && g.charging) {
@@ -379,7 +382,8 @@ let parkLine;
       if (out.c && out.t1 < 0 && skip >= 0 && g.t - out.t0 >= skip && g.charging) g.akku.skip();
       if (out.c && out.t1 < 0 && mid >= 0 && g.t - out.t0 >= mid) {
         out.battery = p.battery;
-        out.money = g.money;
+        // (mit dem Geld, das noch unterwegs ist: Das Ende bucht es, Game.laterGeld)
+        out.money = g.money + g.geldOffen;
         g.end('quit');
         break;
       }
@@ -408,7 +412,7 @@ let parkLine;
   const voll = a.toasts.find((x) => x.key === 'ladestrom');
   ok(voll && voll.text === `🔋 Akku voll${NB}· 71,3${NB}kWh Ladestrom −${fmtCent(want.euro)}` && voll.kind === 'good' && voll.parts.at(-1)[1] === 'minus' && near(voll.t, a.t1, 0.05), `a: Rand ${JSON.stringify(voll)}`);
   const james = a.S.log.chat.find((m) => m.bot === 'james' && /^Ladestrom/.test(m.text));
-  // (die Kasse stand bei −1000 €, damit die Spenden während des Ladens sie nicht ins Plus heben)
+  // (die Kasse stand bei −100.000 €, damit die Spenden während des Ladens sie nicht ins Plus heben)
   ok(james && aPreis.cur === 'EUR' && james.text.startsWith(`Ladestrom (${a.c.name}): 71,3${NB}kWh × ${aPreis.label} = ${fmtCent(want.euro)} – die Stream-Kasse steht jetzt bei −`) && new RegExp(`−[\\d.]+,\\d\\d${NB}€\\.$`).test(james.text), `a: James ${james && james.text}`);
   // die Runde am nächsten Ziel nennt den Ladestrom in einer eigenen Zeile: diesen Stopp und jeden weiteren seit der
   // letzten Runde zusammen (je nach Zufall wird vor der nächsten Ankunft ein zweiter fällig, CI-Prüfung 08.12.2026;
@@ -432,7 +436,7 @@ let parkLine;
   menus.render_over(over, { ...g.over, route: null, quote: null, wallet: -500 + g.over.money, best: 0, newRecord: false, photos: [] });
   const row = all(over).find((n) => n.classList.contains('bd') && /^Ladestrom/.test(n.kids[0]?.textContent || ''));
   ok(row && row.classList.contains('minus') && row.kids[0].textContent === `Ladestrom (${ladeCount(g.over.laden.n, g.over.laden.kwh, ladePreisText(g.over.laden))})` && row.kids[1].textContent === '−' + fmtCent(g.over.laden.amount), `a: Abspann ${row && row.textContent}`);
-  laden = `Ladestopp bei ${a.c.from.toFixed(2)} %, Guthaben −500 €, Kasse −1000 €: ${fmtKwh(want.kwh)} für ${fmtCent(want.euro)} (${a.c.name}, ${(a.t1 - a.t0).toFixed(1)} s)`;
+  laden = `Ladestopp bei ${a.c.from.toFixed(2)} %, Guthaben −500 €, Kasse −100.000 €: ${fmtKwh(want.kwh)} für ${fmtCent(want.euro)} (${a.c.name}, ${(a.t1 - a.t0).toFixed(1)} s)`;
   // b) übersprungen nach 2 s: dieselbe Rechnung, voll geladen
   const b = charge({ seed: 3, skip: 2 });
   ok(b.c && b.battery === 100 && b.t1 - b.t0 < 3 && b.g.ladeBill.n === 1 && b.g.ladeBill.amount === ladeKosten(100 - b.c.from, 75, b.c.price.euro).euro, `b: übersprungen ${JSON.stringify(b.g.ladeBill)}, Akku ${b.battery}`);

@@ -20,7 +20,7 @@ YNwSxj95R34|2014-12-11 (Upload)|0:08|Fakt|Künstlername „Adam Wolke“; 19:29 
 YNwSxj95R34|2014-12-11 (Upload)|4:51|Fakt|Bühnendeko: Poster beim Posteranbieter bestellt, „anhand der Reflexion erkennt ihr, dass ich dieses Poster nach der Sendung wieder zurückschicken werde“ [Gag].
 YNwSxj95R34|2014-12-11 (Upload)|5:00|Fakt|Selbstdesignte virtuelle SkylineTV-Stadt (in 8 Wochen „zusammengeschustert“), mit ICE („ich bin sehr begeisterter Bahnfahrer“), Commerzbank Tower, Maintower (Plattform „nur zu empfehlen“), Empire State Building im Logo, freie Grundstücksflächen; Renderfehler: Antennen hängen in der Luft (5:38). Zuschauer sollen Ideen für die Stadt schicken.
 YNwSxj95R34|2014-12-11 (Upload)|5:07|Fakt|Adam wohnt in Frankfurt mit Ausblick auf die Skyline.
-YNwSxj95R34|2014-12-11 (Upload)|29:35|Fakt|Adam erwähnt Kollegen „der Boss“ (doppelte Passagen zu schnell).
+YNwSxj95R34|2014-12-11 (Upload)|29:35|Fakt|Beim Schnellsprechen vergleicht sich Adam mit einem Rapper: „ich red ein bisschen wie Kollegah der Boss“. Der sei gut, manchmal aber „ein bisschen zu schnell“. (YouTube-Untertitel)
 YNwSxj95R34|2014-12-11 (Upload)|40:15|Fakt|Adam versucht spätestens 23:30 im Bett zu sein und um 7 Uhr aufzustehen.
 YNwSxj95R34|2014-12-11 (Upload)|47:29|Fakt|Ankündigung: Folge 2 in Montpellier, Frankreich; „Folge 2 kommt irgendwann in paar Monaten“ (48:08).
 zFhv4s4RI6M|2014-12-12 (Upload)||Fakt|Beschreibung – „Ihr Lohn: $2“; Adam bittet scherzhaft um Strip, sie lehnt ab (0:45–1:05). [Passantin – nicht verspotten, kein Gag]
@@ -961,28 +961,28 @@ p99TA1oYoVY|2017-11-27|4:22|Fakt|Chatfrage zu Abtreibung beantwortet (Gewissense
 p99TA1oYoVY|2017-11-27|5:09|Fakt|In Polen wurde ihm noch nie etwas geklaut, obwohl er Sachen im Waggon lässt und in den Speisewagen geht; er wünscht sich insgeheim, dass mal was geklaut wird, damit er Neues kaufen kann.
 p99TA1oYoVY|2017-11-27|5:39|Fakt|Erzählung über Bettlergruppen in Frankfurt, die er dreimal beobachtet habe. [kein Gag]
 p99TA1oYoVY|2017-11-27|6:05|Fakt|Community: wenig Moderationseinsätze, "viel weniger als in so manch anderen Streams vergleichbarer Größe".
-p99TA1oYoVY|2017-11-27|7:15|Fakt|Leitungswasser in Krakau nicht trinkbar, aber Adam „liebe Leitungswasser“.
-p99TA1oYoVY|2017-11-27|7:46|Fakt|Chat fragt nach einem Lied (Musiktitel, nicht zitiert); er kennt es nicht.
-p99TA1oYoVY|2017-11-27|10:42|Fakt|In Krakau verkauft eine Dame Plastikspielzeug, das man in die Luft schießt; Adam hat nur noch ca. 56 Zloty Bargeld, sonst Kreditkarte.
-p99TA1oYoVY|2017-11-27|13:19|Fakt|Billigste/teuerste Mahlzeit: etwas für 72 Cent "hat echt gut gemundet"; Lebensmittel in Polen günstig (3–5 Euro, Milchbar vs. edles Restaurant), Elektronik nicht.
-p99TA1oYoVY|2017-11-27|13:49|Fakt|Offizieller Krakau-Stream: dort erklärt eher sein Guide oder "meine Gattin", je nachdem wer dabei ist.
-p99TA1oYoVY|2017-11-27|16:23|Fakt|Adam erklärt das Format: donnerstags 18–22 Uhr in einer anderen Stadt, normalerweise mit jemandem im Sprachstudio, der den Chat zusammenfasst.
+p99TA1oYoVY|2017-11-27|7:15|Fakt|Leitungswasser in Krakau nicht trinkbar, aber Adam trinkt es gern, mit Versprecher: „ich liebe Leitungswasser zu trinken in Krakau. Äh, in Deutschland. Sorry.“
+p99TA1oYoVY|2017-11-27|7:46|Fakt|Troll-Auftrag aus dem Chat: Adam soll Passanten nach einem Lied fragen (offenbar von einer rechtsextremen Band, Titel bewusst weggelassen). Der Angesprochene kennt es nicht. [kein Gag]
+p99TA1oYoVY|2017-11-27|10:42|Fakt|In Krakau verkauft eine Dame Plastikspielzeug, das man in die Luft schießt; Adam hat nur noch „so fünf, sechs“ Zloty Bargeld, sonst Kreditkarte.
+p99TA1oYoVY|2017-11-27|13:19|Fakt|Auf die Frage, ob in Polen schon 50 oder 70 Cent pro Mahlzeit teuer seien, sagt Adam: „die teuerste Mahlzeit, die ich neulich gegessen habe, für 72 Cent, hat echt gut gemundet“; Lebensmittel in Polen günstig (3–5 Euro, Milchbar vs. edles Restaurant), Elektronik nicht.
+p99TA1oYoVY|2017-11-27|13:49|Fakt|Offizieller Krakau-Stream: dafür hebt sich Adam den „Dolch unter der Überdachung“ auf, „weil ich dazu weniger sagen kann als mein Guide oder meine Guidin“.
+p99TA1oYoVY|2017-11-27|16:23|Fakt|Adam erklärt das Format: donnerstags 18–22 Uhr in einer anderen Stadt, normalerweise mit CF im Sprachstudio, der den Chat zusammenfasst.
 p99TA1oYoVY|2017-11-27|20:21|Fakt|Adam lernt Polnisch, hat in Polen (Krakau) zeitweise eine Wohnung; Zuschauer schicken ihn trotzdem meist nach Deutschland.
-p99TA1oYoVY|2017-11-27|20:50|Fakt|Bei "Polen"-Abstimmung schickten sie ihn nach Danzig ("das Nördlichste") statt Süden; Danzig bei 10 Grad.
+p99TA1oYoVY|2017-11-27|20:50|Fakt|Bei "Polen"-Abstimmung schickten sie ihn nach Danzig ("das Nördlichste") statt Süden; im Ausland war er außerdem schon in Graz (38:13).
 p99TA1oYoVY|2017-11-27|24:35|Fakt|Heute 114 Zuschauer, donnerstags meist das Doppelte; Adam bespricht eigene Probleme mit dem Chat ("mehr Manpower": Juristen, Postboten).
 p99TA1oYoVY|2017-11-27|29:16|Fakt|Unterkunft: 33 Euro pro Nacht für zwei, Apartment mit PIN-Zugang ohne Rezeption.
-p99TA1oYoVY|2017-11-27|30:05|Fakt|Adam fragt, ob er in Nahaufnahme rauchen darf ("schlechtes Bild fürs Publikum") – es ist seine Sendung, er ist ok damit.
-p99TA1oYoVY|2017-11-27|32:03|Fakt|Adam will im Ausland Regionales essen, nicht Döner/Chinesen/Italiener; Weihnachtsmarkt: Blutwurst mit Grieß, Haxe mit Sauerkraut; mitgebracht: Hirsch-Salami, Enten-Salami, Bierspezialitäten.
+p99TA1oYoVY|2017-11-27|30:05|Fakt|Patrick fragt Adam: „Darf ich in deiner Aufnahme rauchen oder ist das ein schlechtes Bild fürs Publikum?“ Adam hat nichts dagegen. Patricks Begründung: „ein Gastronom, der nicht raucht, ist kein Gastronom“.
+p99TA1oYoVY|2017-11-27|32:03|Fakt|Patrick will im Ausland Regionales essen, nicht Döner/Chinesen/Italiener; Weihnachtsmarkt: Blutwurst mit Grieß, Haxe mit Sauerkraut; in Patricks Rucksack stecken Hirschsalami, Entensalami und Bierspezialitäten. Ob er die mit nach Deutschland nimmt? „Unwahrscheinlich.“ … „Im Laufe des Trips wird das vernichtet.“
 p99TA1oYoVY|2017-11-27|36:29|Fakt|Leute bieten sich an, ihn als Guide herumzuführen.
-p99TA1oYoVY|2017-11-27|37:57|Fakt|War schon in Gemeinden mit nur 800 Einwohnern, in den meisten Landeshauptstädten, Stuttgart, Frankfurt, Hamburg (letzte Woche).
+p99TA1oYoVY|2017-11-27|37:57|Fakt|War schon in Gemeinden mit nur 800 Einwohnern, in den meisten Landeshauptstädten, Stuttgart, Frankfurt, Hamburg; letzte Woche war es Bochum, im Ausland zum Beispiel Graz.
 p99TA1oYoVY|2017-11-27|38:38|Fakt|Adam reist meist mit der Bahn, weil er unterwegs vorbereiten kann; Technik zusammenschrauben dauert ca. sechs Stunden; fährt gern Auto, aber nicht stundenlang.
 p99TA1oYoVY|2017-11-27|42:58|Fakt|Gemeinsames Problem Spontanität: nach 0 Uhr kann man auf Hotelportalen kein Zimmer mehr für die laufende Nacht buchen.
 p99TA1oYoVY|2017-11-27|45:33|Fakt|Adam hat endlich Visitenkarten drucken lassen, nachdem Zuschauer das über drei Monate gefordert hatten; gibt Patrick eine.
-p99TA1oYoVY|2017-11-27|48:10|Fakt|Größte deutsche Städte, wo Adam offiziell noch nicht war: z. B. Hannover; Köln vor zwei Wochen.
+p99TA1oYoVY|2017-11-27|48:10|Fakt|Laut Chat ist Düsseldorf „die größte Stadt, wo Adam noch nicht war“. Auch Hannover hat er noch nie offiziell besucht; Köln vor zwei Wochen.
 p99TA1oYoVY|2017-11-27|48:33|Fakt|YouTube/GEMA-Probleme: in jedem langen Video 20–120 Sekunden GEMA-Musik gefunden, er kann die vierstündigen Videos nicht einfach editieren, muss neu hochladen.
 p99TA1oYoVY|2017-11-27|48:56|Fakt|Trinken in der Öffentlichkeit ist in Polen verboten; Gespräch über Strafen, Papiertüten, Liste erlaubter Orte; Adam brauche für ein Bier "ewig lange".
 p99TA1oYoVY|2017-11-27|57:22|Fakt|Polnische Polizei schwer bewaffnet vs. deutsche ("eine Ein-Mann-Armee").
-p99TA1oYoVY|2017-11-27|1:12:45|Fakt|Adam zahlte mal 180 Euro für eine anderthalbstündige Flussfahrt (Paddeln) in Braunschweig, die Dame bekam mehr Trinkgeld.
+p99TA1oYoVY|2017-11-27|1:12:45|Fakt|Adam zahlte mal 180 Euro für eine anderthalbstündige Floßfahrt in Braunschweig, und die Dame bekam mehr Trinkgeld, als an dem Abend an regulären Städtespenden für Adam zusammenkam.
 p99TA1oYoVY|2017-11-27|1:13:19|Fakt|Aufzeichnung muss wegen Unterbrechung zusammengefügt und neu hochgeladen werden; Verabschiedung: „macht es gut, bis Donnerstag dann aus Lahnstein … mit Lost Place und Alex“.
 Z273llf3ERk|2017-11-30||Fakt|Beschreibung: Länge 4:07:17; Begleitung/Erwähnung "Alex von Team Buzz" (eigener YouTube-Kanal); Mailadresse: „jede Mail wird bearbeitet (wenn auch manchmal erst nach vielen Tagen)“. Die Beschreibung verzichtet hier erstmals auf "und Nudes!".
 WfpILV84dy0|2017-11-30|1:12|Fakt|Chat-Tipp: manche Leute waschen ihre Unterwäsche im Wasserkocher des Hotels. Adam: „Wie soll denn das funktionieren? Es ist doch überhaupt kein Platz.“
@@ -1167,7 +1167,7 @@ UpscqyLN138|2018-01-20|45:10|Fakt|Schilder "te huur" (zu vermieten) überall; Bu
 UpscqyLN138|2018-01-20|49:39|Fakt|Aufzeichnung des Hauptstreams schon online („#Respekt“); noch etwa drei Aufzeichnungen im Rückstand.
 UpscqyLN138|2018-01-20|50:54|Fakt|Niklas meinte, Day Zero werde eine Woche vorverlegt.
 UpscqyLN138|2018-01-20|51:36|Fakt|Adam aß ein Krokodilsteak („ganz okay, nicht ganz durch“).
-UpscqyLN138|2018-01-20|54:11|Fakt|Eine Zeitschrift nannte Afrikaans die hässlichste Sprache der Welt; Adam: „das ist nur eine lustige Sprache“.
+UpscqyLN138|2018-01-20|54:11|Fakt|Adam erzählt, eine Zeitschrift habe Afrikaans als hässlichste Sprache der Welt bezeichnet, worauf ihr die Regierung die Lizenz entzogen habe. Er selbst: „Ich meine, das ist eine voll lustige Sprache.“ Kurz vorher hatte er beschlossen: „Ach, ich glaube als nächstes lerne ich Afrikaans.“ (53:44) (Whisper)
 UpscqyLN138|2018-01-20|1:02:05|Fakt|Stream-Technik adaptiv (Bild wird bei schlechtem Netz schlechter); neue LTE-Sticks für ca. 90 Euro (1:03:17); Vodacom einziger Anbieter mit Empfang auf dem Signal Hill (1:05:40).
 UpscqyLN138|2018-01-20|1:05:00|Fakt|Adam mag Höhen.
 UpscqyLN138|2018-01-20|1:19:26|Fakt|Gebäude in Camps Bay nicht höher als drei Stockwerke.
@@ -1177,14 +1177,14 @@ UpscqyLN138|2018-01-20|1:49:44|Fakt|"just now" kommt laut Adam aus Südafrika un
 UpscqyLN138|2018-01-20|2:07:22|Fakt|Streams auf Englisch? Würde „die Hälfte von euch verlieren“, auf Deutsch gibt es andere Pointen; er hat in New York schon englische Interviews gedreht.
 UpscqyLN138|2018-01-20|2:09:20|Fakt|Seit morgens nichts gegessen; Samosa (2:10:11).
 UpscqyLN138|2018-01-20|2:29:13|Fakt|Massage 30 Minuten 280 Rand (ca. 19–20 Euro).
-UpscqyLN138|2018-01-20|2:34:10|Fakt|Hat sich ein aufblasbares Nackenkissen für lange Flüge gekauft.
+UpscqyLN138|2018-01-20|2:34:10|Fakt|Vor einem Laden mit Nackenkissen fällt Adam ein, dass er selbst ein aufblasbares für lange Flüge gekauft hat: „Und ich frage mich, habe ich das mitgenommen?“ Hinein geht er nicht, „weil sonst denken die Leute sonst was“. (Whisper)
 UpscqyLN138|2018-01-20|2:35:14|Fakt|Zuschauer schaute Adams altes Video, in dem er 163 Abonnenten feiert – „ist so eine Zeitgeschichte“.
 UpscqyLN138|2018-01-20|2:49:51|Fakt|Equipment im Wert von ca. 4000 Euro.
 UpscqyLN138|2018-01-20|2:58:44|Fakt|In Deutschland glauben Leute oft nicht, dass er live streamt, in Kapstadt kommen sie auf ihn zu.
 UpscqyLN138|2018-01-20|3:05:28|Fakt|„Manchmal schicken mich die Leute einfach in irgendein Dorf“; regulär nur donnerstags, heute Bonus.
 UpscqyLN138|2018-01-20|3:25:19|Fakt|Für Düsseldorf ca. 230 Euro zusammengekommen; Adam will nicht in die Kälte zurück.
 UpscqyLN138|2018-01-20|3:26:49|Fakt|Uber zur Mall 112 Rand; Fahrer Steven (4,7 Sterne – „vielleicht gibt's mit dem Probleme, normalerweise haben alle 5,0“); Chat-Fake „Steven Fox sagt, bin gleich da, Adam“ (3:31:57).
-UpscqyLN138|2018-01-20|3:32:05|Fakt|Verkehrsschild mit durchgestrichenem S = Halteverbot.
+UpscqyLN138|2018-01-20|3:32:05|Fakt|Rätsel um ein Verkehrsschild mit durchgestrichenem S. Chat: „In der Straße ist S verboten.“ Adam fragt den Fahrer (3:33:55), es heißt No stop, also Halteverbot: „ja das macht natürlich Sinn.“ (3:34:25) (Whisper)
 UpscqyLN138|2018-01-20|3:40:18|Fakt|LEGO: Chat erwähnt "Held der Steine"; Adam war im LEGO-Store im KaDeWe und filmte 2014 einen LEGO-Store in Leipzig.
 UpscqyLN138|2018-01-20|3:46:16|Fakt|Chat (Radio Rönken) will das Format für einen Webvideopreis nominieren: „das Innovativste, was diese Plattform lange gesehen hat“.
 UpscqyLN138|2018-01-20|3:54:17|Fakt|War in Las Vegas, Hongkong; in Dubai umgestiegen.
@@ -1460,10 +1460,10 @@ fiau61aDQOI|2018-05-10|4:59|Fakt|319 Leute schauen auf YouTube zu, „mit so ein
 RfkZOFol_3Q|2018-05-10|0:52|Fakt|Adam muss vier Stunden Programm machen, "die ganzen YouTube-Leute im Nacken", die Kommentare schreiben wie „Treffen sich zwei Unterhosen …“.
 RfkZOFol_3Q|2018-05-10|1:42|Fakt|Adam versucht Kinder aus dem Bild zu halten, wenn nicht klar ist, dass die Eltern nichts dagegen haben (Grund, warum er beim ersten Besuch 1 € in den Kinderheli warf).
 RfkZOFol_3Q|2018-05-10|10:56|Fakt|Beim ersten Gifhorn-Besuch Ende September 2017 rief eine Eskalation die Polizei auf den Plan; der Einsatz blieb ohne Folgen, „außer dass sie ständig auf der ganzen Welt erwähnt wird“ – "Polizei Gifhorn" wurde zum festen Begriff im SkylineTV-Sprachgebrauch.
-RfkZOFol_3Q|2018-05-10|13:52|Fakt|Beispiel des Pressesprechers: „Ich bin auf dem Famila-Parkplatz und filme etliche Leute“ – kleiner Vorfall, Dokumentation dauert.
+RfkZOFol_3Q|2018-05-10|13:52|Fakt|Adam fragt den Pressesprecher nach dem Schreibaufwand für seinen eigenen Fall („ich bin vor dem Famila-Parkplatz und filme irgendwelche Leute“): „Wie viel Zeit habe ich Ihnen geklaut im Prinzip?“ Antwort: Die Anfahrt dauere vermutlich länger als der Bericht.
 RfkZOFol_3Q|2018-05-10|16:01|Fakt|Streifenwagen der Polizei Gifhorn sind Hybridfahrzeuge mit Ladevorrichtung, fahren im Stadtverkehr nur elektrisch (Ladesäule in der Garage).
 RfkZOFol_3Q|2018-05-10|16:48|Fakt|Ergänzungsbau, nahezu 100 Kolleginnen und Kollegen.
-RfkZOFol_3Q|2018-05-10|17:05|Fakt|Adam: vor vier (bzw. mehreren) Monaten eskaliert, jetzt sehr netter Kontakt; Pressesprecher würde sich freuen, wenn es wieder klappt.
+RfkZOFol_3Q|2018-05-10|17:05|Fakt|Adam hatte „ein bisschen Angst, weil ich vor ein paar Monaten hier ein bisschen eskaliert habe“, jetzt sehr netter Kontakt; Pressesprecher würde sich freuen, wenn es wieder klappt.
 RfkZOFol_3Q|2018-05-10|18:41|Fakt|„Ich mag selbst keinen Kaffee.“
 hwIbo9D8WAI|2018-05-10|2:00|Fakt|Regen, „Scheißwetter“, Feiertag – „heute hat überhaupt nichts offen“, Adam hatte das selbst vergessen.
 hwIbo9D8WAI|2018-05-10|2:35|Fakt|Erster Gifhorn-Besuch September 2017: auf dem Famila-Parkplatz Leute gefilmt, eine Frau war unsicher, ob das rechtens ist – dann kam ein Streifenwagen; „Das Thema Polizei wird uns noch häufig verfolgen.“
@@ -1531,7 +1531,7 @@ NBVLj5IbtZ0|2018-05-10||Fakt|Beschreibung – Wiki-Artikel „10.05.2018_Gifhorn
 20GHZq0RCY8|2018-05-17|15:46|Fakt|Adam: „Ich habe schon mal 400 Gramm innerhalb von anderthalb, zwei Stunden geschafft“ (Marzipan).
 20GHZq0RCY8|2018-05-17|15:54|Fakt|Anekdote: Adams damalige Lehrerin meckerte, als er zwei kleine Marzipanstücke in der Pause aß („die Zähne freuen sich“) – Adam erzählt öfter von dieser Lehrerin.
 20GHZq0RCY8|2018-05-17|16:58|Fakt|Adam hat die ersten beiden Harry-Potter-Bücher auf Plattdeutsch gelesen.
-20GHZq0RCY8|2018-05-17|23:30|Fakt|Lübeck als Stadt mit höchster Nobelpreisträgerdichte (Thomas Mann, Willy Brandt [kein Gag, Politik], Günter Grass).
+20GHZq0RCY8|2018-05-17|23:30|Fakt|Lübeck als Stadt mit höchster Nobelpreisträgerdichte (Thomas Mann, Günter Grass, Willy Brandt [kein Gag, Politik]).
 20GHZq0RCY8|2018-05-17|27:56|Fakt|Kai schenkt Adam etwas für einen zukünftigen Lego-Stream.
 R2Rw4PjGuB8|2018-05-24||Fakt|Beschreibung – Titelzusatz: der "Wutbürger" hat "schwarzen Gürtel zu braunen Schuhen" [Passanten nicht verspotten – nur Fakt].
 R2Rw4PjGuB8|2018-05-24|0:38|Fakt|Passant beruft sich auf "Datenschutzgesetz" ab morgen; Adam: Wer in die Kamera tritt, gibt "konkludentes Einverständnis" (Adams Lieblings-Juristenwort, auch beim Kinderheli).
@@ -1588,8 +1588,8 @@ SrPchdojOIc|2018-05-31|3:12|Fakt|Troll-Durchsagen mit NS-Inhalten [kein Gag: Pol
 SrPchdojOIc|2018-05-31|4:19|Fakt|Adam erklärt aus der Seilbahn heraus offenbar das Pferd des Standbilds am Deutschen Eck zur Tierart: „Das ist eine ganz ganz seltene Pferderasse. Mosel-Rheinisch ist auch deswegen hier direkt platziert an der Mündung der Mosel und des Rheins.“
 SrPchdojOIc|2018-05-31|14:21|Fakt|Adam war vor ein paar Wochen in Schottland – „mein einziger privater Urlaub“, den er, glaubt er, „in den letzten 80 Jahren gemacht“ hat; bringt Teletubbies-Flyer mit.
 SrPchdojOIc|2018-05-31|16:26|Fakt|Adam trinkt nur Apfelsaft von „Rewe to go“ (Werbespruch-Parodie: „Das echte. Für 3,49 Euro.“ und „Nur vom Beste Wal. Die Wal, sie ist Beste.“).
-GRBA3CXbrhk|2018-05-31|0:45|Fakt|Wetter laut „Kachelmann-Wetter“; Regen „ein Zustand, der ist untragbar“.
-GRBA3CXbrhk|2018-05-31|0:59|Fakt|Heute kein Kameramann: „200 Euro für einen Kameramann in Koblenz gespart“ – Adam filmt mit Safestick (Selfiestick); „die Ehrenmänner sind alle in Deutschland verstreut“.
+GRBA3CXbrhk|2018-05-31|0:45|Fakt|Wetter laut „Kachelmann-Wetter“; Regen sei „ein Zustand, der ist untragbar für uns, aber wir haben uns trotzdem keine Jacke mitgenommen“.
+GRBA3CXbrhk|2018-05-31|0:59|Fakt|Heute kein Kameramann: „200 Euro für einen Kameramann in Koblenz gespart“ – Adam filmt selbst mit dem Selfiestick; „die Ehrenmänner sind alle in Deutschland verstreut“.
 GRBA3CXbrhk|2018-05-31|5:13|Fakt|Adam liebt die Bahnstrecke Frankfurt–Koblenz am Rhein entlang; fragt, was die Loreley eigentlich ist.
 GRBA3CXbrhk|2018-05-31|9:28|Fakt|In der Seilbahn freies WLAN.
 GRBA3CXbrhk|2018-05-31|12:28|Fakt|Seilbahn fährt 8–10 km/h, ist eine 3S-Bahn (gelesen im Internet).
@@ -1597,42 +1597,42 @@ GRBA3CXbrhk|2018-05-31|18:57|Fakt|Feiertag (Fronleichnam) in BW, Bayern, Thürin
 GRBA3CXbrhk|2018-05-31|19:52|Fakt|Twitter: Adam_Wolke_FFM, „von mir gibt es kein Spam“.
 GRBA3CXbrhk|2018-05-31||Fakt|27:20 / 33:40 / 37:12 – Viele Troll-Durchsagen mit Hitler-/NS-Inhalten, „187“ [kein Gag: Politik/Extremismus/Gewalt – nicht übernehmen].
 GRBA3CXbrhk|2018-05-31|36:10|Fakt|Vom Plateau sieht man das Stadion von Koblenz.
-GRBA3CXbrhk|2018-05-31|40:49|Fakt|Internetanbindung: Adam hat „am Ende alle Anbieter gekauft und packe sie alle zusammen“ (Bonding mehrerer SIM/LTE-Sticks); CF kontrolliert in Hamburg das Signal; Technik zu 60 % selbst zusammengebaut/programmiert (42:52).
-GRBA3CXbrhk|2018-05-31|51:27|Fakt|Adams erfundene Tierkunde beim Blick aus der Seilbahn auf das Standbild an der Moselmündung: „Mosel-Rheinisch“ sei eine „ganz ganz seltene Pferderasse“, „5000 Euro das Stück“ (Durchsage).
-GRBA3CXbrhk|2018-05-31|52:20|Fakt|44 € für ein Ausland ohne Minimum (Australien/Neuseeland o. ä.) – Fragezeichen.
+GRBA3CXbrhk|2018-05-31|40:49|Fakt|Internetanbindung: laut Adam „eine ganz komplizierte Geschichte“. Er habe bei einem Mobilfunker nach den anderen gefragt: „Ich dachte, die sind alle unter dem gleichen Haus.“ Und „am Ende habe ich mir alle Anbieter gekauft und die packe ich alle zusammen“ (Bonding mehrerer SIM/LTE-Sticks); CF kontrolliert in Hamburg das Signal; Technik zu 60 % selbst zusammengebaut/programmiert (42:52).
+GRBA3CXbrhk|2018-05-31|51:27|Fakt|Adams erfundene Tierkunde beim Blick aus der Seilbahn auf das Standbild an der Moselmündung: „Mosel-Rheinisch“ sei eine „ganz ganz seltene Pferderasse“, „Kosten ungefähr 5000 Euro das Stück“.
+GRBA3CXbrhk|2018-05-31|52:20|Fakt|44 Euro sind „für Adams Island“ gespendet worden, für Adam „so wahnsinnig viel Geld“. Was gemeint ist, bleibt ein großes Fragezeichen, die Insel gibt es offenbar wirklich, sie gehört zu Neuseeland: „Da ist nun Gebirge und sonst nichts.“ Der Spender soll sich melden.
 GRBA3CXbrhk|2018-05-31|56:30|Fakt|Zuschauer: 244 auf YouTube, ca. 75 auf Twitch.
-GRBA3CXbrhk|2018-05-31|57:01|Fakt|Döner in Koblenz 3,50 € und mehr, nicht Frankfurter Preise.
+GRBA3CXbrhk|2018-05-31|57:01|Fakt|Döner kostet in Koblenz, so schätzt offenbar Guide Patrick, „zwischen 3,50 und 4 Euro“ (58:05). Adam: „kein Frankfurter Preis, da sind die deutlich teurer“.
 GRBA3CXbrhk|2018-05-31|1:06:37|Fakt|Troll-Chat sucht „versteckte Hakenkreuze in Koblenz“ [kein Gag].
-GRBA3CXbrhk|2018-05-31|1:08:17|Fakt|„Hier war früher die Grenze zwischen Hessen und Rheinland-Pfalz“ (Adam vermutet).
+GRBA3CXbrhk|2018-05-31|1:08:17|Fakt|Adam glaubt, der Rhein sei „ganze Zeit noch die Grenze gewesen zwischen Hessen und Rheinland-Pfalz“, ist sich aber nicht sicher, wie weit das geht.
 GRBA3CXbrhk|2018-05-31|1:09:26|Fakt|WM 2018 steht an, Public-Viewing-Biergarten im Aufbau; Adam weiß nicht, wann Deutschland spielt.
 GRBA3CXbrhk|2018-05-31|1:10:08|Fakt|Kinderstimmen von anderem Zulieferer, sprechen manchmal gleichzeitig mit anderen (Bug).
-GRBA3CXbrhk|2018-05-31|1:12:03|Fakt|Spontane Bootstour am Rhein möglich; „ich frage einfach jeden Bootsverleih“.
-GRBA3CXbrhk|2018-05-31|1:23:03|Fakt|Adam hat vor sechs Jahren einer Mädelsgruppe im Zug per SMS (Nummer aus Durchsage) eine fiktive Verspätungsmeldung geschickt.
+GRBA3CXbrhk|2018-05-31|1:12:03|Fakt|Adam träumt am Rheinufer von einer spontanen Bootstour: „Ich frage einfach jedes Boot an.“ Eine halbe Minute später redet er sie sich selbst wieder aus: „Ich kann mir auch nicht vorstellen, dass so eine Bootstour relativ interessant sein kann.“
+GRBA3CXbrhk|2018-05-31|1:23:03|Fakt|Adams Streich im ICE, „schon vor sechs Jahren oder so“: Wenn Mitreisende laut ihre Handynummer durchgeben, schreibt er mit. Einer „Mädels-Truppe“ schickte er per SMS, „dass der Zug Verspätung hat“. Eine meinte, „das würde ja vielleicht mit WLAN zusammenhängen“. Adam: „Ich wollte noch hinterher schreiben, oh Mann, seid ihr blöd, aber die sind dann schon ausgestiegen.“
 GRBA3CXbrhk|2018-05-31|1:29:28|Fakt|Interview-Quote in Koblenz 0 % (0 von 2).
 GRBA3CXbrhk|2018-05-31|1:37:40|Fakt|Durchsage-Spam „187“ (Polizeicode für Mord, Rap-Insider) [kein Gag: Gewalt].
-GRBA3CXbrhk|2018-05-31|1:43:44|Fakt|Polnische Stimme liest deutsche Texte falsch aus, Adam hat sie trainiert.
+GRBA3CXbrhk|2018-05-31|1:43:44|Fakt|Die Stimme von Adams Durchsage-Mutter ist „eine richtig polnische Stimme“. Adam hat ihr über Buchstabenkombinationen „antrainiert“, dass sie deutsche Laute richtig spricht; eine normale polnische Computerstimme würde daraus „großer Unfug“ machen.
 GRBA3CXbrhk|2018-05-31|2:00:08|Fakt|Neues Mikrofon (2er-Set) diese Woche komplett abbezahlt.
 GRBA3CXbrhk|2018-05-31|2:10:12|Fakt|Fußball: TuS Koblenz.
 GRBA3CXbrhk|2018-05-31|2:15:44|Fakt|Hochzeitsgesellschaft zuletzt in Lüneburg interviewt.
 GRBA3CXbrhk|2018-05-31|2:31:50|Fakt|Spenden finanzieren einen Akku, damit keine Powerbanks an der Mini-Kamera hängen; SkylineTV-Wiki mit Episodenliste und Kostenaufstellung, viele Ehrenamtliche.
-GRBA3CXbrhk|2018-05-31|2:38:02|Fakt|Adam über Spendensammler-Taktik: „Weitergehen, wer stehen bleibt, hat schon verloren.“
-GRBA3CXbrhk|2018-05-31|2:46:08|Fakt|Schottland vor ein paar Wochen: „mein einziger privater Urlaub“, wieder in den letzten 80 Jahren.
+GRBA3CXbrhk|2018-05-31|2:38:02|Fakt|Adam gibt der Frau aus dem kürzesten Interview recht, sie sei einfach aus dem Bild gegangen. So halte er es in der Stadt selbst mit Promotion-Leuten: „einfach wirklich weitergehen, weil wenn man stehen bleibt, dann hat man eigentlich schon verloren“.
+GRBA3CXbrhk|2018-05-31|2:46:08|Fakt|Schottland vor ein paar Wochen: „mein einziger privater Urlaub, den ich, glaube ich, in den letzten 80 Jahren gemacht habe“.
 GRBA3CXbrhk|2018-05-31|2:49:01|Fakt|Adam staunt: Struktur- und Genehmigungsdirektion Nord sitzt in Koblenz; er dachte, Koblenz liege südlich von Frankfurt/Mainz (Geografie-Panne).
 GRBA3CXbrhk|2018-05-31|2:51:20|Fakt|Koblenz hat ca. 100.000+ Einwohner.
-GRBA3CXbrhk|2018-05-31|2:58:31|Fakt|Troll-Durchsage: „habe Bundespolizei gerufen, Bombe im Rucksack“ [kein Gag].
-GRBA3CXbrhk|2018-05-31|3:02:15|Fakt|Adam wurde schon zufällig erkannt (Saarland/Saarbrücken?); in Landshut erkannte ihn eine Mutter vom Oktoberfest (3:04:11).
+GRBA3CXbrhk|2018-05-31|2:58:31|Fakt|Troll-Nachricht im Chat (keine Durchsage): Jemand will der Bundespolizei den Standort und eine angebliche Bombe im Rucksack gemeldet haben. [kein Gag]
+GRBA3CXbrhk|2018-05-31|3:02:15|Fakt|Ob Adam schon mal erkannt wurde? Während des Streams zähle nicht, „weil die Leute suchen mich ja gezielt“. Nach einem Stream aber schon, zufällig, als er noch mit Tom unterwegs war, er glaubt in Saarbrücken. Und die Mutter einer Familie, die er in Landshut getroffen hatte, erkannte ihn auf dem Oktoberfest wieder (3:04:11).
 GRBA3CXbrhk|2018-05-31|3:06:16|Fakt|Adam sucht Helfer: Timecodes, Moderatoren für Sprachdurchsagen, Wiki-Einträge.
-GRBA3CXbrhk|2018-05-31|3:07:16|Fakt|Kassel-Tipp: „komischer Chinese im Bahnhof für 6 €“ – „der schwierigste, den ich je gesehen habe, aber nett“.
+GRBA3CXbrhk|2018-05-31|3:07:16|Fakt|Kassel-Tipp: „komischer Chinese im Bahnhof für 6 €“ – offenbar ein Buffet im Bahnhof Wilhelmshöhe. Adam lästert erst über den Betreiber und endet mit: „Aber trotzdem nett. Ist meine Empfehlung.“ [kein Gag]
 GRBA3CXbrhk|2018-05-31|3:07:40|Fakt|„Kühlschrank oder Gefrierschrank?“ – Adam: Kühlschrank.
 GRBA3CXbrhk|2018-05-31|3:08:22|Fakt|Patrick ist Anfang 20 und schlank; Adam muss mehr darauf achten, was er isst.
-GRBA3CXbrhk|2018-05-31|3:09:36|Fakt|Adam trinkt nur Apfelsaft von Rewe to go („das Echte“).
+GRBA3CXbrhk|2018-05-31|3:09:36|Fakt|Mit der ersten Flasche des Abends macht Adam sofort einen Werbespot: „Ich trinke nur Apfelsaft von Rewe to go. Das echte, für 3,49.“ [kein Gag]
 GRBA3CXbrhk|2018-05-31|3:28:07|Fakt|Telefonzelle anrufen geht nicht mehr (keine Nummer).
-GRBA3CXbrhk|2018-05-31|3:28:57|Fakt|Karte/Visitenkarte; ca. 3200 Leute sahen insgesamt zu (Chat).
+GRBA3CXbrhk|2018-05-31|3:28:57|Fakt|Die Wheelie-Fahrer fragen offenbar nach der Zahl der Abonnenten. Adam verfolgt das nicht, im Chat schreibt jemand 3200. Gerade schauen „so ungefähr 400 Leute oder so“ zu.
 GRBA3CXbrhk|2018-05-31|3:34:05|Fakt|Zusammenfassungen Lübeck und Bocholt kommen diese Woche; Sprecher braucht manchmal Tage.
 GRBA3CXbrhk|2018-05-31|3:37:29|Fakt|Über 60 Folgen SkylineTV live, verteilt auf fünf Festplatten.
 GRBA3CXbrhk|2018-05-31|3:42:21|Fakt|Malta: Casinos, Pokertisch wohl nicht filmbar.
 GRBA3CXbrhk|2018-05-31|3:43:18|Fakt|Beste Kamera nur mit Kameramann; Quote ca. 95 % der Streams mit Kameramann dank „Ehrenmännern“.
-GRBA3CXbrhk|2018-05-31|3:45:08|Fakt|In Kapstadt hatte Adam einen bezahlten Kameramann, weil es dort günstig war; Malta kostet ihn rund 500 € und drei Tage Arbeitsausfall.
+GRBA3CXbrhk|2018-05-31|3:45:08|Fakt|In Kapstadt hatte Adam einen bezahlten Kameramann, weil es dort günstig war; bezahlt hat er „irgendwie 150 Euro“. Für Kapstadt sei auch „wesentlich mehr“ zusammengekommen als jetzt für Malta: „bei 500 Euro habe ich drei Tage Arbeitsausfall“ (3:45:44).
 GRBA3CXbrhk|2018-05-31|3:50:22|Fakt|Adam muss heute Nacht noch arbeiten, hat drei Tage nicht gearbeitet (Schneiden, Clips).
 GRBA3CXbrhk|2018-05-31|3:52:56|Fakt|Weitere (englische, „teilweise richtig gruselige“) Stimmen kommen; „das mit den Kindern war nur ein Anfang“.
 Kw387jcei5E|2018-06-07||Fakt|Beschreibung: LIVE jeden Donnerstagabend 18–22 Uhr, „wohin ihr mich hinschickt“; skylinetv.live mit GPS-Position und Orts-Abstimmung für nächsten Donnerstag; Spenden für Ort oder Durchsage („Kampf gegen die Datenvolumenkosten“); Mail „für exe-Dateien, Feedback und Co“; Instagram „hungry_adam_ffm“, Twitter „Adam_Wolke_FFM“; Wiki-Artikel zu jedem Stream auf skylinetv.live/wiki.
@@ -1706,7 +1706,7 @@ HOW1rdb3EsQ|2018-06-17 (Upload)|1:22|Fakt|Immer donnerstags 18–22 Uhr; Glocke 
 6d8w-vcrk18|2018-06-21|3:47:33|Fakt|Fazit: nach drei Stunden leerer Innenstadt „mehr Leute auf einem Haufen als in der gesamten Innenstadt“; Adam „hat alles gegeben, aber es reichte nicht“; eingeklemmter Nerv.
 6d8w-vcrk18|2018-06-21|3:54:09|Fakt|Dank an Kameramann Chris aus Hamburg und an CF, der den Chat zusammenfasst: „Dafür müsste ich 5000 Stunden aufholen“. Dazu die Moderatoren Eisdragon und Malte (auch für „gesundheitliche“ Beratung), Julia für die Intro-Buchstaben und Jana für den Schnitt.
 6d8w-vcrk18|2018-06-21|3:55:58|Fakt|„Sorry Wolfsburg, aber die Autostadt GmbH hat mir einfach keine Drehgenehmigung gegeben.“
-wINjK2SQkEM|2018-06-21|6:54|Fakt|Spielhalle: Adam erzählt, er habe „100 Abonnenten verloren, nur weil ich eine Stunde Merkur auf zwei Euro gespielt habe an zwei Automaten gleichzeitig, während ich mir eine Pizza reingestellt habe“ (7:37). [kein Gag: Glücksspiel]
+wINjK2SQkEM|2018-06-21|6:54|Fakt|Spielhalle: Adam erzählt, er habe „100 Abonnenten verloren, nur weil ich eine Stunde Merkur auf zwei Euro gespielt habe an zwei Automaten gleichzeitig, während ich mir eine Pizza reingeschreddert habe“ (7:37), das war in Wüstenrot. [kein Gag: Glücksspiel]
 wINjK2SQkEM|2018-06-21|7:45|Fakt|Sucht Magnete, Wolfsburg-Souvenir.
 wINjK2SQkEM|2018-06-21|18:32|Fakt|Einblendung: „jeden Monat im Durchschnitt einen Ehrenmann“, letzten Monat war es in Gifhorn Meister Proper, jetzt Chris: unzählige Spenden, Spielideen mit Material bis hin zum Kostüm-Ausleihen.
 wINjK2SQkEM|2018-06-21|23:40|Fakt|Ergebnis: „erfolgreicher 5:2-Verlust“ von Adam, Gugu und Peter.
@@ -2149,9 +2149,9 @@ pdYIRI0_Klg|2022-01-18 (Upload)||Fakt|Beschreibung – Adam „frisch aus den US
 80jJ5wVKZ_c|2022-03-17|16:55|Fakt|Jemand vom Restaurant nebenan will Adam „wegen den Mädels“ auf dem Bildschirm loswerden (offenbar läuft gerade Amouranth, Adam: „Das ist Twitch-konform“): „Ich gebe dir noch eine Minute Zeit, dass du wegkommst.“ Adam nimmt das wörtlich: „ich habe ja noch eine Minute, kann ich doch kurz noch unterhalten oder nicht“, man habe sogar die Homepage des Lokals zeigen wollen. Seine „diplomatische Lösung“: Er geht, die anderen könnten sich ja selbst eine Universalfernbedienung kaufen und es ausmachen.
 80jJ5wVKZ_c|2022-03-17|18:15|Fakt|Verabschiedung „vielen lieben dank und bis die tage ... bis dann, macht's gut“.
 80jJ5wVKZ_c|2022-03-17||Fakt|Beschreibung – Schnitt: shocki5 (Instagram).
-tuHA0o8rMTY|2022-04-12|3:45|Fakt|Adam braucht dringend ein Deo, es gibt aber keinen Deo-Automaten.
-tuHA0o8rMTY|2022-04-12|7:05|Fakt|Sushi-/Maki-Box aus dem Automaten (vegan, 6,50 Euro); Adam nimmt viel Sojasauce: „je mehr desto besser“.
-tuHA0o8rMTY|2022-04-12|16:31|Fakt|Aussage im Stream: „ich mache das auch nur im stream ... privat trinke ich nie“ (Sprecher im Transkript nicht eindeutig).
+tuHA0o8rMTY|2022-04-12|3:45|Fakt|Offenbar eine Durchsage aus dem Stream, die Adam mitten im Automaten-Center blamiert: „Hallo, gibt es hier einen Deo-Automaten? Ich rieche leider nicht gut.“ Adam erklärt den Umstehenden, das sei nur ein Spaß der Zuschauer.
+tuHA0o8rMTY|2022-04-12|7:05|Fakt|Sushi-/Maki-Box aus dem Automaten (vegan, 6,50 Euro); Adam mag eigentlich keine Sojasauce und kippt sie genau deshalb drauf: „wenn ich jetzt keine Sojasoße mag, wie viel sollte ich dann drauf machen? Letztendlich ist doch je mehr, desto besser, oder?“ Der Chat ruft Stopp, zu spät: „Das ist nicht der Sushi, das ist die Sojasauce.“ (8:00)
+tuHA0o8rMTY|2022-04-12|16:31|Fakt|Der junge Mann, mit dem Adam den Käsekuchen-Likör teilt, würde sich so etwas privat nicht kaufen. Adam, ironisch: „Ja, so geht es mir genauso. Ich mache das auch nur im Stream.“ … „Ich nehme auch privat nie Drogen, nur im Stream.“ [kein Gag]
 tuHA0o8rMTY|2022-04-12|21:00|Fakt|„ich habe ein budget von den zuschauern zusammen gesammelt bekommen, das gebe ich aus“.
 tuHA0o8rMTY|2022-04-12|24:13|Fakt|Verabschiedung „danke fürs zuschauen, bis morgen, da sind wir dann richtig offiziell in den alpen“.
 O5l2BqdxN4k|2022-04-13|0:43|Fakt|In der Schweiz ist das Bildrecht sehr streng geregelt.
@@ -2231,12 +2231,10 @@ yx7f3nEqOGQ|2022-08-25/26|5:59|Fakt|Fotos mit Fans im Minutentakt, „langsam ar
 yx7f3nEqOGQ|2022-08-25/26|7:42|Fakt|Fans: „ich kenne dich schon länger als knossi“; „ich vergesse immer zu abonnieren“.
 yx7f3nEqOGQ|2022-08-25/26|10:05|Fakt|Cosplayerin trägt „vier paar strumpfhosen“ bei Hitze.
 yx7f3nEqOGQ|2022-08-25/26|10:22|Fakt|Grünes Bändchen „ab 12“, weil Ausweis vergessen; FSK-18-Bereich abgeschirmt „wie eine spielothek“.
-yx7f3nEqOGQ|2022-08-25/26|13:31|Fakt|„Adam-Security“ prüfte selbstgebastelte Cosplay-Waffen.
-yx7f3nEqOGQ|2022-08-25/26|17:38|Fakt|Fan kennt Adam aus Clip-Compilations; Rückblick: frühere Gamescom mit sieben Stunden Wartezeit an einem Stand.
-yx7f3nEqOGQ|2022-08-25/26|21:33|Fakt|Exotisches Getränk probiert: „schmeckt recht nah an einem lolli“; „hat der chat bezahlt“.
-yx7f3nEqOGQ|2022-08-25/26|22:16|Fakt|Mystery-Box/Statue für 650 Euro.
-yx7f3nEqOGQ|2022-08-25/26|23:12|Fakt|T-Shirt-Autogramm abgelehnt „aus lizenzrechtlichen gründen“ – Adam hat „bald eine t-shirt-kooperation“.
-yx7f3nEqOGQ|2022-08-25/26|24:33|Fakt|Zwei Kameramänner im Team; Dank an Mods und Technik; „bis morgen“.
+yx7f3nEqOGQ|2022-08-25/26|17:38|Fakt|Fan kennt Adam aus Clip-Compilations; Rückblick auf die Gamescom 2019: Vor dem Fortnite-Stand habe jemand sein Geschäft verrichtet. Adam: „Oh, war das aus Unzufriedenheit gegenüber Fortnite?“ – „Nein, weil die sieben Stunden Wartezeit hatten.“ (17:52) (Whisper) [kein Gag]
+yx7f3nEqOGQ|2022-08-25/26|21:33|Fakt|Adam probiert ein Getränk mit Lutscher-Geschmack: „das schmeckt schon echt nah an einem Lolli dran. Der hat so einen guten Abgang.“ (Whisper)
+yx7f3nEqOGQ|2022-08-25/26|22:16|Fakt|Keine Mystery-Box: Zwei Besucher haben 650 Euro für eine Statue aus dem damals noch nicht erschienenen „Diablo 4“ bezahlt. (Whisper)
+yx7f3nEqOGQ|2022-08-25/26|24:33|Fakt|Zwei Kameramänner im Team, Bauma und Yakuno; Dank an Mods und Technik; „Bis morgen!“ (Whisper)
 a1zYg5zfzQ8|2022-09-04|0:08|Fakt|Morgen geht es nach Baden-Württemberg.
 a1zYg5zfzQ8|2022-09-04|3:02|Fakt|Adam weiß nicht, wie Muscheln schmecken; Rechtfertigung: Muscheln „haben ja kein nervensystem“.
 a1zYg5zfzQ8|2022-09-04|6:02|Fakt|„ich bin vegetarier ... dieses jahr drei mal schon gesündigt“; Chat: „der schlechteste vegetarier aller zeiten“ (10:28) wegen Gummibärchen mit Gelatine (10:12).
@@ -2834,6 +2832,7 @@ aW3LTbZewEs|2023-12-31|5:31|Fakt|Adam über sich: „ich habe immer so einen Ges
 aW3LTbZewEs|2023-12-31|12:04|Fakt|Typisches Getränk Poncha (Maracuja, Tangerine), Bierbude „Madeira Bier“; Adam: auf deutschen Weihnachtsmärkten Schlangen am Glühwein, hier nicht – „die Deutschen, die nichts anderes können als saufen“.
 aW3LTbZewEs|2023-12-31|15:37|Fakt|Kreuzfahrtschiffe zu Silvester im Hafen; Feuerwerk vom Land besser als vom Schiff (Rauch).
 aW3LTbZewEs|2023-12-31|18:20|Fakt|Adam: bei Fahrgeschäften krampft immer ein Muskel „unterm Sack“ (wiederkehrend, auch Lullusfest).
+6xkhYDLNkFk|2024-01-13||Fakt|Adam programmiert eigene Stream-Anwendungen. [kein Gag: Werbung echter Marke]
 RVVr1epsBI4|2024-01-15|0:24|Fakt|Adam über sich: „ich bin vor allem introvertiert, wenn die Kamera aus ist … warum soll man dann ständig seine Fresse aufmachen“; mit Freunden will er nicht derjenige sein, der ständig redet.
 RVVr1epsBI4|2024-01-15|6:48|Fakt|Adam: „wenn ich irgendwann Fußball revolutionieren möchte, dann ist das Glücksrad das Allererste“.
 RVVr1epsBI4|2024-01-15|12:42|Fakt|TVN-Produktion: heute 6 Kameras, ab Montag 20; „Schiri-Cam“ mit Ton; Regisseur, Leiter der Sendung, EVS; Kommentator Robby Hunke (Radiosprecher-Vergangenheit).
@@ -2890,8 +2889,7 @@ CEKhS2Jxkeg|2024-01-21|28:18|Fakt|Abo-Aufruf: „viele Leute haben kein Abo dage
 0yXq7OvClrE|2024-01-27|7:12|Fakt|Eintritt ca. 200 $.
 0yXq7OvClrE|2024-01-27|7:37|Fakt|[kein Gag] Adam verwirft Idee eines „Bauernprotest-Simulators“, weil sich Leute verarscht fühlen könnten.
 0yXq7OvClrE|2024-01-27|27:00|Fakt|Bekommt Essen geschenkt, lehnt sonst als Influencer ab („ich möchte nicht als Influencer schnorren“), Jumbo-Brezel 12 $ trocken.
-0yXq7OvClrE|2024-01-27|39:37|Fakt|Mit einer bestimmten Kamera hat SkylineTV LIVE damals begonnen, sie ist nicht mehr funktionsfähig.
-0yXq7OvClrE|2024-01-27|41:44|Fakt|Reisegruppe „Drinking around the World“ trinkt in allen Ländern am gleichen Tag; Adam dachte naiv, sie fliegen wirklich.
+0yXq7OvClrE|2024-01-27|41:44|Fakt|Eine Hochzeitsgesellschaft mit Braut (Motto „Drink Around the World Tour“) trinkt in allen Ländern am gleichen Tag; Adam dachte naiv, sie fliegen wirklich.
 0yXq7OvClrE|2024-01-27|43:33|Fakt|Lieblingsbild in Disney-Galerie für 3.920 $, Adam sieht sich „mit Weinglas davor philosophieren“ in seinem Ankleidezimmer.
 0yXq7OvClrE|2024-01-27|50:11|Fakt|Als normaler Besucher würde Adam nicht 3 Stunden für 90 Sekunden Spaß warten; Genuss = einfach reingehen.
 dguJfcO6Ix0|2024-01-28|0:08|Fakt|Eintritt Universal Studios knapp 160 €; Scooby-Doo-Familie – „mehr Branding als gestern der Epcot-Park“.
@@ -2916,7 +2914,7 @@ dguJfcO6Ix0|2024-01-28|38:37|Fakt|In Florida keine vorderen Nummernschilder; Faz
 CpfthgEw4zY|2024-02-08|7:49|Fakt|Vom Möbelaufbau gelernt: erst alles dran, dann nachziehen; „am Ende hat trotzdem jemand anderes aufgebaut“.
 CpfthgEw4zY|2024-02-08|8:12|Fakt|SPS = speicherprogrammierbare Steuerung, „Gehirn“ der Anlage; Sensoren = „Augen“.
 CpfthgEw4zY|2024-02-08|15:09|Fakt|Adam hat früher Produktion für andere große Streamer gemacht; schickt ein zweites Team nach Hamburg.
-CpfthgEw4zY|2024-02-08|16:08|Fakt|Adam hat selbst mal eine Fachinformatiker-Ausbildung (Anwendungsentwicklung) begonnen – „war zu interessant für mich in dem Alter“ (Ironie).
+CpfthgEw4zY|2024-02-08|16:08|Fakt|Adam ist „vom Fach“, er hat eine Fachinformatiker-Ausbildung gemacht, und zwar Anwendungsentwicklung. Beim Thema Systemintegration verplappert er sich vor dem Ausbilder, der auch IHK-Prüfer ist: „Das war mir zu...“ – „Jetzt bin ich gespannt. Was war das zu?“ – „Das war zu interessant für mich in dem Alter.“
 CpfthgEw4zY|2024-02-08|22:29|Fakt|Praktikums-Urkunde für Adam auf den Namen Adam Wolke.
 SCftwqZKT1U|2024-02-12|0:00|Fakt|Clowns findet Adam „immer noch besorgniserregend“ (Horrorfilme).
 SCftwqZKT1U|2024-02-12|2:00|Fakt|„Ich bin 90er-Kind.“
@@ -2927,7 +2925,6 @@ SCftwqZKT1U|2024-02-12|17:27|Fakt|Botschaft eines Narren: wer wegen Stress/Aggre
 SCftwqZKT1U|2024-02-12|18:24|Fakt|Jubiläumsorden der FKG.
 SCftwqZKT1U|2024-02-12|21:05|Fakt|Ein Narr geht als „Feinkost Kolinski“ aus der Serie „Die Discounter“, für Adam ein „Mix aus Stromberg und Jerks“. Manche Jerks-Folge hat er nicht zu Ende geschaut, „weil mir das so unangenehm war“: „Bei Jerks ist Fremdscham nach Drehbuch, bei mir ist Fremdscham aus Versehen.“
 SCftwqZKT1U|2024-02-12|29:23|Fakt|Ausblick: USA-Tour Ende Februar.
-6xkhYDLNkFk|2024-02-16 (Upload)||Fakt|Adam programmiert eigene Stream-Anwendungen. [kein Gag: Werbung echter Marke]
 kXc8jkQ2MP0|2024-02-28|0:16|Fakt|Gepäck verloren: „Ich habe noch nicht mal meine SkylineTV-LIVE-Cap“; Notfall-Pullis für 5 $.
 kXc8jkQ2MP0|2024-02-28|0:33|Fakt|U-Bahn vom Flughafen: wie in Thrillern, dunkel, mystisch; Metrocard mit 20 $ geladen, noch 8 $ übrig (16:37, NYC Tag 2).
 kXc8jkQ2MP0|2024-02-28|1:39|Fakt|Adam lebt auf Reisen nach deutscher Zeit, steht gegen 4 Uhr morgens Ortszeit auf; will „beweisen, dass New York doch schlafen kann“; hält nichts von Jetlag-Anpassung.
@@ -2972,11 +2969,10 @@ d4tPwPF9q9k|2024-03-05|25:09|Fakt|„Dass sich diese Frau so freute, war das Sch
 72rvW29AtHM|2024-03-06|16:27|Fakt|Beim Klamottenkauf: „Wenn's ansatzweise passt, sag ich sofort ja.“
 72rvW29AtHM|2024-03-06|17:33|Fakt|Spendenaktion für den Hut, Adam verlässt den Laden ohne Kauf wegen Biberfell (Vegetarier/Tierliebe).
 VOi3ijYlXhE|2024-03-07|3:05|Fakt|Nächste Zipline 550 m lang; „Macht das nicht zu Hause.“
-VOi3ijYlXhE|2024-03-07|10:07|Fakt|In Amerika kann man Trinkgeld auch per Kreditkarte geben.
 VOi3ijYlXhE|2024-03-07|12:50|Fakt|Erster Laden der Tour mit „No pictures“ – Laden voller Cowboystiefel/-hüte; Schilder „no public restroom, no pets, firearms welcome“ (13:17).
 VOi3ijYlXhE|2024-03-07|19:09|Fakt|Kaum noch deutsche Wurzeln; viele Zugezogene aus Kalifornien.
-VOi3ijYlXhE|2024-03-07|20:51|Fakt|„Ich bin kein Biertrinker“ – bestellt alkoholfreies Bier/Limo.
-VOi3ijYlXhE|2024-03-07|23:53|Fakt|Bekommt ungarische Wurst zum Probieren – „zum Thema Fleischessen, das kann ich jetzt nicht ablehnen“.
+VOi3ijYlXhE|2024-03-07|20:51|Fakt|Adam im deutschen Restaurant: „das ist sehr, sehr untypisch deutsch, aber ich bin kein Biertrinker“. Er nimmt eine Limonade. (Whisper)
+VOi3ijYlXhE|2024-03-07|23:53|Fakt|Bekommt ein ungarisches Gericht mit Fleisch zum Probieren – „zum Thema Fleischessen, das kann ich jetzt nicht ablehnen“.
 oCXGwkaOkxw|2024-03-08|4:39|Fakt|[kein Gag] Fleisch-Shirts / „PETA“-Parodie-Shirt „People Eating Tasty Animals“; Adam muss es zuhalten (Vegetarier).
 oCXGwkaOkxw|2024-03-08|5:25|Fakt|Schilder über Waffen; „Du magst in die Hölle kommen, aber ich gehe nach Texas.“
 oCXGwkaOkxw|2024-03-08|14:47|Fakt|[kein Gag] Passant fragt nach Krieg mit Russland – Adam weicht aus: „Weltfrieden wäre das Allergeilste“; „womit habe ich das verdient, ich wollte doch nur harmlosen Content machen“ (15:43).
@@ -3087,7 +3083,7 @@ j9L6xqmoIOM|2024-06-28|16:32|Fakt|Toshio Maeda (Zeichner, Fakt) auf der Messe.
 j9L6xqmoIOM|2024-06-28|16:48|Fakt|Messepreise: 11 € für einen Burger, Pommes extra – „immerhin gibt's einen Tanz von Adam dafür“.
 QtIUi7hYbXo|2024-06-29|1:40|Fakt|Adam streamt aus dem Tesla mit mehreren Kameras und vielen SIM-Karten.
 QtIUi7hYbXo|2024-06-29|5:24|Fakt|Minimalistischster Stand: Preisliste ab 350 €.
-QtIUi7hYbXo|2024-06-29|8:12|Fakt|Eine Zuschauerin steckte Adam 5 € in die Socke, er wollte das Geld nicht, gibt es woanders aus.
+QtIUi7hYbXo|2024-06-29|8:12|Fakt|Am Abend davor hat eine Streamerin Adam 5 € zugesteckt, offenbar in die Socke, obwohl er das Geld nicht wollte. Er gibt es woanders aus: „Nicht, dass sie denken, die haben das jetzt von meinen Füßen. Aber das riecht gar nicht.“
 QtIUi7hYbXo|2024-06-29|9:37|Fakt|Adams Stream-Setup bis ca. 4000 € (5G-Modems).
 rtDAI7r3cHI|2024-06-30|8:16|Fakt|Adam ist Team süßes Popcorn; war „erbost“, als er in Amerika ungefragt salziges Popcorn bekam und Zucker dazu; Running-Frage „Popcorn süß oder salzig?“ an alle Interviewpartner (9:31, 10:11, 12:21, 16:05) – „die Jugend ist nicht verloren“.
 rtDAI7r3cHI|2024-06-30|14:07|Fakt|Mit Maltes Formular erklärt Adam allen, die ihn fragen, warum er vor Interviews keine Unterschrift einholt: „Ich finde es auch einfach schön, wenn ein Interview selbst eine Minute dauert und alles formelle, ungefähr drei.“ Sein Vorschlag an die Zuschauer: „Deshalb bringt einfach eure eigenen datenschutzrechtlichen Einwilligungserklärungen mit.“
@@ -3288,12 +3284,12 @@ iELgQN57kLc|2025-02-15|18:10|Fakt|Nitro-RC-Werkstatt, Tutorials auf TikTok.
 iELgQN57kLc|2025-02-15|19:07|Fakt|Adams Kindheit auf dem Dorf: „ultimatives Upgrade beim Busfahren“ war ein Gelenkbus mit „Ziehharmonika“ – „für mich schon eine Sensation“.
 iELgQN57kLc|2025-02-15|24:07|Fakt|Helium-Fisch-Ballons (Infrarot-Steuerung), Modellgleitschirme bis 5 m.
 iELgQN57kLc|2025-02-15|25:11|Fakt|Verabschiedung „Küsse gehen raus …, bis dann, gute Nacht“ (derber Zusatz).
-NvhLmC7ekZk|2025-02-16|1:05|Fakt|Sesam-Aussteller (Sumsum, Amsterdam/Österreich) kennt Adams Grüne-Woche-Video: „du bist auch nicht immer der Allernetteste“, dort bekam er Chili „von oben mit vier Chili“; Adam: „ich lass meistens eigentlich nur die Leute sich selbst vorführen“.
-NvhLmC7ekZk|2025-02-16|2:16|Fakt|Adam trinkt „mittlerweile alles“ an Tee, „weil ich durch Holy alles quer mische“. [kein Gag: Werbung]
-NvhLmC7ekZk|2025-02-16|3:23|Fakt|Eine Ausstellerin erkennt Adam von der Grünen Woche wieder.
+NvhLmC7ekZk|2025-02-16|1:05|Fakt|Der Halva-Aussteller (Sumsum, Herstellung in Amsterdam) kennt Adams Videos, auch das von der Grünen Woche: „Soll ich ihn ärgern? Ich gebe dir Chili.“ Die Begründung: „Du bist auch nicht immer der Allernetteste. Und jetzt probierst du mit Chili.“ Adam: „ich lass meistens eigentlich nur die Leute sich selbst vorführen“.
+NvhLmC7ekZk|2025-02-16|2:16|Fakt|Adam trinkt „mittlerweile alles“ an Tee, „weil ich durch Holy alles querbeet mische“. [kein Gag: Werbung]
+NvhLmC7ekZk|2025-02-16|3:23|Fakt|Am Stand mit dem Schuhreiniger erkennt Adam jemanden wieder: „Oh, ich glaube, ich habe Sie schon mal irgendwo mal gesehen.“ – „Ja, auf der Grünen Woche kann das sein.“ Dass man sich auch dort an ihn erinnert, überrascht ihn offenbar: „Ja, erinnern Sie sich sogar auch daran.“
 NvhLmC7ekZk|2025-02-16|7:06|Fakt|Adams Duschkabine: Abzieher hinterlässt Tropfen – „auf einmal schreit die Glasscheibe mich gefühlt an“.
 NvhLmC7ekZk|2025-02-16|8:24|Fakt|Döner zum Aufbacken (Backofen/Heißluftfritteuse, ca. 15 Minuten, gibt es in Supermärkten) – Adam lobt Kräuter und knuspriges Brot. [kein Gag: Marken]
-NvhLmC7ekZk|2025-02-16|13:30|Fakt|Besucherin kritisiert Kleinkäfighaltung (Esel, Hasen, Vögel) auf der Messe.
+NvhLmC7ekZk|2025-02-16|13:30|Fakt|Ein Besucher, nach eigenen Worten „kein militanter Veganer“, findet die Messe „auf jeden Fall sehr überteuert“ und kritisiert, dass dort Esel, Hasen und Vögel in kleinen Käfigen gehalten werden.
 NvhLmC7ekZk|2025-02-16|18:10|Fakt|Patentierte Tierhaar-Staubsaugerdüse (Erfinderin bewarb sich bei „Die Höhle der Löwen“) – Adam: „die überzeugendste Produktpräsentation heute“.
 NvhLmC7ekZk|2025-02-16|21:21|Fakt|Spritzfreier Duschkopf (eckige Austrittslöcher); Adam: „bei mir ist immer alles nass, wenn ich mit der Dusche fertig bin“.
 JKtuxcQRuME|2025-02-25|0:00|Fakt|Adam streamt „live von überall seit rund 10 Jahren“ und produziert Streams für Firmen und „die Großen der Twitch-Welt“ (Beschreibung: Technik wie beim „Monte-Weihnachtselement“).
@@ -3505,14 +3501,14 @@ iEuybtca6M8|2025-08-02|28:06|Fakt|Festivalgelände: Baguette 10 €, im Dorf Sch
 nLK-0cZH8kM|2025-08-14|2:04|Fakt|Weinfest: „Schade, dass ich nicht so ein Weintrinker bin.“
 nLK-0cZH8kM|2025-08-14|4:20|Fakt|Geschenk: Spülmittelflasche, deren Form dem Roten Turm nachempfunden ist; Adam: „hervorragende Einladung, mal auch endlich wieder selbst abzuwaschen“.
 nLK-0cZH8kM|2025-08-14|9:21|Fakt|IT-Snackautomat mit Kopfhörern/Mäusen; subventionierte Kantine.
-ku66H89XTEc|2025-08-22/24|1:44|Fakt|Digitalagentur mit KI-Hotel-Avatar; Roboter-Entenküken „Blinky“ (Xbox-Gamepad-gesteuert) – „Ich finde das immer was Süßes, wenn Roboter auf die Schnauze fallen.“
-ku66H89XTEc|2025-08-22/24|4:46|Fakt|Begleitende Streamerin hat zwei Securitys; Adam schickt Sprachnachricht an „Annika“, man habe die Lage unterschätzt, mehr Securitys für Samstag/Sonntag.
-ku66H89XTEc|2025-08-22/24|7:27|Fakt|Cosplayerin (Cyberpunk 2077) mit Henna-Tattoos; Adam: „Das ist der wahre Preis, den Cosplayer zahlen, nur um euch zu unterhalten.“
-ku66H89XTEc|2025-08-22/24|14:22|Fakt|Adam trinkt nichts mit Kohlensäure: „Ich bin dann ein sogenannter empfindlicher Mensch“; „Stilles Wasser ist wirklich das Beste … tut nicht so in der Lunge weh“; dann Knaben-Cola probiert: „Ist das jetzt dieser privilegierte Influencer-Reichtum?“
-ku66H89XTEc|2025-08-22/24|17:32|Fakt|Lurkgirly = Fake-Account-Figur, die Kommentare unter großem Influencer schreibt; Cosplayerin cosplayte auf der DoKomi einen Fanboy; Video „der langsamste Kassierer der Welt“; Vorbereitung bis 20 Stunden.
-ku66H89XTEc|2025-08-22/24|20:06|Fakt|Lego-Modell 57132 Steine, knapp 100 kg, über 210 Stunden Bauzeit; Super-Mario-Set 270 €.
-ku66H89XTEc|2025-08-22/24|24:12|Fakt|Fastpass per App; Resident-Evil-Wartezeit 5 Stunden.
-ku66H89XTEc|2025-08-22/24|30:57|Fakt|VR-E-Sports-Stand (Una, Köln West, Zombie-Modus).
+ku66H89XTEc|2025-08-20/24|1:44|Fakt|Digitalagentur mit KI-Hotel-Avatar; Roboter-Entenküken „Blinky“ (Xbox-Gamepad-gesteuert) – „Ich finde das immer was Süßes, wenn Roboter auf die Schnauze fallen.“
+ku66H89XTEc|2025-08-20/24|4:46|Fakt|Begleitende Streamerin hat zwei Securitys; Adam schickt Sprachnachricht an „Annika“, man habe die Lage unterschätzt, mehr Securitys für Samstag/Sonntag.
+ku66H89XTEc|2025-08-20/24|7:27|Fakt|Cosplayerin (Cyberpunk 2077) mit Henna-Tattoos; Adam: „Das ist der wahre Preis, den Cosplayer zahlen, nur um euch zu unterhalten.“
+ku66H89XTEc|2025-08-20/24|14:22|Fakt|Adam trinkt nichts mit Kohlensäure: „Ich bin dann ein sogenannter empfindlicher Mensch“; „Stilles Wasser ist wirklich das Beste … tut nicht so in der Lunge weh“; dann Knaben-Cola probiert: „Ist das jetzt dieser privilegierte Influencer-Reichtum?“
+ku66H89XTEc|2025-08-20/24|17:32|Fakt|Lurkgirly = Fake-Account-Figur, die Kommentare unter großem Influencer schreibt; Cosplayerin cosplayte auf der DoKomi einen Fanboy; Video „der langsamste Kassierer der Welt“; Vorbereitung bis 20 Stunden.
+ku66H89XTEc|2025-08-20/24|20:06|Fakt|Lego-Modell 57132 Steine, knapp 100 kg, über 210 Stunden Bauzeit; Super-Mario-Set 270 €.
+ku66H89XTEc|2025-08-20/24|24:12|Fakt|Fastpass per App; Resident-Evil-Wartezeit 5 Stunden.
+ku66H89XTEc|2025-08-20/24|30:57|Fakt|VR-E-Sports-Stand (Una, Köln West, Zombie-Modus).
 pT_nBZpnquU|2025-08-22/24|0:07|Fakt|Katzen-Übersetzer: „Jetzt mag ich halt noch viel mehr Katzen als vorher.“ (Adam mag Katzen)
 pT_nBZpnquU|2025-08-22/24|1:20|Fakt|Zeitschrift Retro Gamer: „Krass, dass es die noch gibt“ (jedes Jahr derselbe Satz).
 pT_nBZpnquU|2025-08-22/24|4:30|Fakt|Adams erste Glitzer-Zuckerwatte („Ich bin eine Elfe“).

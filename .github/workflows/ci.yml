@@ -282,8 +282,10 @@ jobs:
     name: Rüttel-Probe der geänderten Prüfstände
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
-    # meist wenige Minuten; ändert ein Pull Request einen Helfer wie tools/stream-sim.mjs, laufen dreimal 60 Prüfstände, je
-    # nach Rechner 25 bis 50 Minuten. Dieselbe Zahl steht als NACHTZEIT in tools/pruefstaende.mjs (ci-test vergleicht sie).
+    # meist eine gute Viertelstunde: erst ganz mit 1, 2 und 3, danach jeder Abschnitt für sich mit immer neuen Verschiebungen
+    # (tools/ruettel.mjs, tools/lib/abschnitte.mjs).
+    # Ändert ein Pull Request einen Helfer wie tools/stream-sim.mjs, laufen dreimal 60 Prüfstände, je nach Rechner 25 bis
+    # 50 Minuten. Dieselbe Zahl steht als NACHTZEIT in tools/pruefstaende.mjs (ci-test vergleicht sie).
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v6

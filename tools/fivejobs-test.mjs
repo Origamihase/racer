@@ -13,8 +13,14 @@
 //    Stream-Ende ändert daran nichts mehr.
 // 5. Missbilligung: je Rempler am Rand, höchstens alle FIVE_JOBS.missbilligung Sekunden, nach der zweiten meckert der
 //    Chat einmal, und Mini Adam antwortet; vor dem Ausruf und nach dem Stream keine.
+// (6 bis 9: siehe dort)
+// 10. Nach dem Ausruf liest das Sprachstudio Job 1 bis Job 5 dieses Streams vor, jeden einmal und ganz, auch wenn eine Szene,
+//     eine Folge oder ein Funkloch dazwischenkommt.
 import { makeStream, DRIVERS } from './stream-sim.mjs';
-import { FIVE_JOBS, FIVE_JOBS_TEXT, AKTIV_JOBS, waehleJobs } from '../src/game/fivejobs.js';
+import { hupeFrei } from './lib/hupe.mjs';
+import { mitStimme } from './lib/stimme.mjs';
+import { FIVE_JOBS, FIVE_JOBS_TEXT, AKTIV_JOBS, waehleJobs, jobSatz } from '../src/game/fivejobs.js';
+import { LISTE } from '../src/game/studio.js';
 import { JOB_TEMPLATES } from '../src/data.js';
 import { SYNC_CODE } from '../src/game/synccode.js';
 import { WETTEN } from '../src/game/wetten.js';
@@ -144,11 +150,13 @@ console.log('4. Alle fünf:');
   ok(S.log.chat.some((c) => c.bot === 'victoria'), 'Victoria jubelt nicht');
   ok(spenden.filter((x) => x.label === 'Challenges').length === 6, `${spenden.filter((x) => x.label === 'Challenges').length} Spenden (5 Jobs + alle fünf)`);
   ok(S.log.toast.some((x) => x.text === FIVE_JOBS_TEXT.jaGewinnt), 'Die Wette ging nicht an „Ja“');
-  ok(adam(S, FIVE_JOBS_TEXT.geschafft).length === 1, 'Mini Adam dankt nicht für die Kanalpunkte');
   ok(g.five.ja > 60, `Kanalpunkte nach fünf Jobs nur ${Math.round(g.five.ja)} % Ja`);
   const u = g.fiveStand();
   ok(u.wette && u.over && u.alle && uhr.length > 0, `Rand nach allen fünf: ${JSON.stringify(u)}`);
   S.step(600);
+  // (gezählt erst jetzt: Der Dank wartet, bis die anderen Stimmen fertig sind und Mini Adam „Das zählt!“ gesagt hat. Das
+  // dauert 13 bis 32 Sekunden, und nach 30 fehlte er in drei von sechzig Streams. 23.12.2026)
+  ok(adam(S, FIVE_JOBS_TEXT.geschafft).length === 1, `Mini Adam dankt ${adam(S, FIVE_JOBS_TEXT.geschafft).length}-mal für die Kanalpunkte statt einmal`);
   g.end('akku');
   ok(g.jobs.every((j) => j.done && !j.failed) && g.over.fiveJobs.alle, `Stream-Ende nach allen fünf: ${JSON.stringify(g.over.fiveJobs)}`);
 }
@@ -388,6 +396,7 @@ console.log('8. Ohne Berührung:');
   S.step(60);
   const W = g.wetten;
   W.offer = { kind: 'sauber', w: WETTEN.sauber.make(g, () => 0), name: 'Prüfer', text: 'Eine Minute ohne Kratzer', until: g.t + 12 };
+  hupeFrei(g);
   ok(W.horn(), 'Die Spontan-Wette „sauber“ ließ sich nicht annehmen');
   const collide = g.player.collide;
   g.player.collide = () => true;
@@ -457,6 +466,158 @@ console.log('9. Der letzte Job in einer Szene:');
     ok(!inSzene, `${szene}: Dank in der Szene`);
     console.log(`  ${szene}: letzter Job bei ${t0.toFixed(0)} s, Szene bis ${ende && ende.toFixed(0)} s, Dank ${dank.map((d) => d.t.toFixed(0) + ' s').join(', ') || '–'}`);
   }
+}
+
+// --- 10. Das Sprachstudio liest die fünf Jobs vor -----------------------------------------------------------------------
+// (der Eigentümer, 23.12.2026: „"You had 5 jobs" wird leider auch nicht wirklich per Sprache erklärt. Es wäre schön, wenn das
+// Sprachstudio die 5 Jobs der aktuellen Fahrt vorliest.“ Bis dahin standen sie nur in der Liste am Rand, die das Handy nicht
+// zeigt.) Das echte Spiel mit der echten Warteschlange und hörbaren Stimmen auf der Spielzeit (lib/stimme.mjs).
+console.log('10. Vorlesen:');
+{
+  const T = FIVE_JOBS_TEXT;
+  // jeder Job lässt sich vorlesen: ein kurzer Satz ohne Zeichen, über die eine Stimme stolpert (km/h, 3×, 1.000), und er
+  // verlangt dasselbe wie die Zeile in der Liste
+  const ZAHL = { 3: 'dreimal', 8: 'acht', '1.000': 'tausend' };
+  for (const j of [...AKTIV_JOBS, ...JOB_TEMPLATES]) {
+    ok(/^[A-ZÄÖÜ][\p{L}\d, -]+\.$/u.test(j.sag || '') && j.sag.length <= 62, `${j.id}: „${j.sag}“ lässt sich nicht gut vorlesen`);
+    ok((j.text.match(/[\p{L}-]{5,}|\d{3}/gu) || []).some((w) => (j.sag || '').includes(w)), `${j.id}: vorgelesen „${j.sag}“, in der Liste „${j.text}“`);
+    for (const n of j.text.match(/\d[\d.]*/g) || []) ok((j.sag || '').includes(ZAHL[n] || n), `${j.id}: „${j.sag}“ nennt die ${n} aus „${j.text}“ nicht`);
+  }
+
+  /**
+   * Ein Stream (Keim seed) bis zur Sekunde bis. vorher(g): vor dem ersten Bild · jeBild(g, gesagt): nach jedem Bild · stimme:
+   * Optionen von mitStimme. Ergebnis: { g, gesagt, rand (Untertitel des Studios [{ t, text }]), fertigAb (wann Job i geschafft war) }.
+   */
+  const stream = (seed, { bis = 130, vorher = null, jeBild = null, stimme = {} } = {}) => mitStimme(({ spricht, takt }) => {
+    const { S, g } = lauf(seed);
+    const gesagt = spricht(g);
+    const rand = [];
+    const { studio } = g.ui;
+    g.ui.studio = (text, ...rest) => (rand.push({ t: g.t, text }), studio(text, ...rest));
+    const fertigAb = g.jobs.map(() => Infinity);
+    vorher?.(g);
+    while (g.t < bis && !g.over) {
+      S.step(S.DT);
+      takt();
+      g.jobs.forEach((j, i) => j.done && fertigAb[i] === Infinity && (fertigAb[i] = g.t));
+      jeBild?.(g, gesagt);
+    }
+    // (der Stream ist vorbei: Kommt danach noch etwas?)
+    for (let i = 0; g.over && i < 200; i++) {
+      S.step(S.DT);
+      takt();
+    }
+    return { g, gesagt, rand, fertigAb };
+  }, stimme);
+  const studio = (s) => s.voice.startsWith('sprachstudio');
+  /** Welcher Satz der Liste ist das: 0 der Kopf, 1 bis 5 die Jobs, 6 die Spende, sonst −1? */
+  const welcher = (g, text) => (text === T.kopf ? 0 : text === T.lohn ? 6 : g.jobs.findIndex((j, i) => text.startsWith(`Job ${i + 1}: ${j.sag}`)) + 1 || -1);
+
+  /** Die Liste ist einmal ganz zu hören, der Reihe nach. laenger: so viele Sekunden war dazwischen eine Szene. */
+  const pruefe = (E, wo, laenger = 0) => {
+    const { g, gesagt, rand, fertigAb } = E;
+    const L = gesagt.filter((s) => studio(s) && welcher(g, s.text) >= 0);
+    const ganz = L.filter((s) => s.ganz);
+    ok(ganz.map((s) => welcher(g, s.text)).join('') === '0123456', `${wo}: ganz vorgelesen wurden ${ganz.map((s) => s.text).join(' | ') || 'keine Jobs'}`);
+    if (ganz.length < 7) return null;
+    // … und was abgebrochen wurde, gleich als Nächstes noch einmal
+    for (const s of L) if (!s.ganz) ok(welcher(g, L[L.indexOf(s) + 1]?.text || '') === welcher(g, s.text), `${wo}: „${s.text}“ wurde abgebrochen und kommt nicht wieder`);
+    // „Schon geschafft!“ sagt es genau bei denen, die es dann schon sind
+    for (const s of ganz.slice(1, 6)) {
+      const i = welcher(g, s.text) - 1;
+      ok(s.text === jobSatz({ ...g.jobs[i], done: fertigAb[i] < s.von }, i), `${wo}: „${s.text}“ bei ${s.von.toFixed(1)} s, geschafft ab ${fertigAb[i].toFixed(1)} s`);
+    }
+    // davor der Ausruf, danach Mini Adams Antwort, je einmal
+    const ruf = gesagt.filter((s) => s.voice === 'adam' && s.text === T.ruf && s.ganz);
+    const los = gesagt.filter((s) => s.voice === 'adam' && T.los.includes(s.text) && s.ganz);
+    ok(ruf.length === 1 && ruf[0].bis <= L[0].von, `${wo}: Ausruf ${ruf.length}×, bis ${ruf[0]?.bis.toFixed(1)} s, die Liste ab ${L[0].von.toFixed(1)} s`);
+    ok(los.length === 1 && los[0].von >= ganz[6].bis, `${wo}: Mini Adams Antwort ${los.length}×`);
+    if (ruf.length !== 1 || los.length !== 1) return null;
+    // dazwischen spricht nur, wer auf etwas antwortet: OMI, eine Szene, ein „Alter!“, Mini Adam selbst (der Sync-Code nach einem
+    // Funkloch, ein gekaufter Ruf durchs Megafon), der Boden, der gleich Lava ist – keine Sprachdurchsage vom Stapel und kein
+    // anderer Satz des Studios
+    const drin = gesagt.filter((s) => s.von >= ruf[0].von && s.von <= los[0].von);
+    const fremd = drin.filter((s) => !L.includes(s) && s.text !== T.weiter && !['board', 'adam', 'schoennbrun'].includes(s.voice) && !s.szene && !/Alter!|Lava/.test(s.text));
+    ok(!fremd.length, `${wo}: zwischen den Jobs spricht noch: ${fremd.map((s) => `${s.voice} „${s.text}“`).join(' | ')}`);
+    // beide Stimmen des Studios, und jeder Satz steht am Rand, sobald er beginnt
+    ok(new Set(ganz.map((s) => s.voice)).size === 2, `${wo}: nur eine Stimme`);
+    ok(ganz.every((s) => rand.some((r) => r.text === s.text && Math.abs(r.t - s.von) < 0.06)), `${wo}: ein Job ohne Untertitel`);
+    // es geht zügig: nie länger als zwei Sekunden Stille, nach einer langen Pause mit „Weiter mit den fünf Jobs.“
+    const still = drin.slice(1).map((s, i) => s.von - (drin[i].bis ?? s.von)).filter((d) => d > 2.2);
+    ok(still.length <= (laenger ? 1 : 0) && still.every((d) => d < laenger + 2.2), `${wo}: ${still.map((d) => d.toFixed(1) + ' s').join(', ')} Stille`);
+    for (let i = 1; i < L.length; i++) {
+      const weiter = drin.find((s) => s.text === T.weiter && s.von > L[i - 1].von && s.von < L[i].von);
+      const pause = (weiter || L[i]).von - L[i - 1].bis;
+      ok(weiter ? pause > LISTE.neu - 1 : pause < LISTE.neu + 1, `${wo}: ${pause.toFixed(1)} s nach „${L[i - 1].text}“ ${weiter ? 'schon' : 'nicht'} „${T.weiter}“`);
+    }
+    const dauer = los[0].bis - ruf[0].von;
+    ok(dauer < 75 + laenger, `${wo}: Ausruf bis Antwort ${dauer.toFixed(0)} s`);
+    return dauer;
+  };
+
+  const dauer = [];
+  for (const seed of [1, 2, 3, 4, 5, 6]) dauer.push(pruefe(stream(seed, seed === 1 ? { bis: 600 } : {}), `Keim ${seed}`));
+  // zwei sind schon geschafft, bevor die Liste kommt
+  pruefe(stream(7, { vorher: (g) => [1, 4].forEach((i) => (g.jobs[i].wert = () => g.jobs[i].goal)) }), 'zwei schon geschafft');
+
+  // etwas kommt dazwischen, mitten im zweiten Job oder in der Pause nach dem dritten: Kaugummiautomat und Laden (sek Sekunden),
+  // ein Funkloch, eine Folge BrunnenTV (sie bricht den Satz ab), eine gekaufte Sprachdurchsage (sie wartet, bis die Liste durch ist)
+  const stoerung = {
+    automat: [25, (g, sek) => szene(g, 'automat', sek)],
+    laden: [25, (g, sek) => szene(g, 'charging', sek)],
+    funkloch: [3, (g, sek) => (g.funkloch = sek)],
+    folge: [25, (g, sek) => (g.speech.episode(true), g.later(sek, () => g.speech.episode(false)))],
+    durchsage: [0, (g) => (g.T.durchsage = 0)],
+  };
+  const szene = (g, name, sek) => {
+    const proto = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(g), name).get;
+    const bis = g.t + sek;
+    Object.defineProperty(g, name, { get: () => g.t < bis || proto.call(g), configurable: true });
+  };
+  let gestoert = 0;
+  for (const [name, [sek, tu]] of Object.entries(stoerung)) {
+    for (const [wann, dran] of [['mitten in Job 2', (g, s) => s.bis === null && welcher(g, s.text) === 2 && g.t > s.von + 0.8], ['nach Job 3', (g, s) => s.bis !== null && welcher(g, s.text) === 3]]) {
+      let an = false;
+      let gekauft = 0;
+      const E = stream(8, {
+        bis: 170,
+        jeBild: (g, gesagt) => {
+          const s = gesagt.at(-1);
+          if (an || !s || !dran(g, s)) return;
+          an = true;
+          gestoert++;
+          gekauft = g.t;
+          tu(g, sek);
+        },
+      });
+      const wo = `${name} ${wann}`;
+      pruefe(E, wo, sek);
+      if (name !== 'durchsage') continue;
+      const los = E.gesagt.find((s) => T.los.includes(s.text));
+      const D = E.gesagt.find((s) => s.von > gekauft && !studio(s) && !['board', 'adam', 'schoennbrun'].includes(s.voice));
+      ok(los && D && D.von > los.bis && D.von < los.bis + 40, `${wo}: gekauft bei ${gekauft.toFixed(0)} s, Mini Adams Antwort bis ${los?.bis.toFixed(0)} s, die Durchsage bei ${D?.von.toFixed(0)} s`);
+    }
+  }
+  ok(gestoert === 10, `nur ${gestoert} von 10 Störungen gebaut`);
+
+  // hinfällig: Alle fünf sind geschafft, oder der Stream endet, während das Studio noch vorliest – dann hört es damit auf, und
+  // Mini Adam sagt nicht mehr, dass es losgeht
+  for (const [name, tu] of [['alle fünf geschafft', (g) => g.jobs.forEach((j) => (j.wert = () => j.goal))], ['Stream beendet', (g) => g.end('quit')]]) {
+    let ab = null;
+    const { g, gesagt } = stream(9, { jeBild: (g, gesagt) => ab === null && welcher(g, gesagt.at(-1)?.text || '') === 2 && ((ab = g.t), tu(g)) });
+    const danach = gesagt.filter((s) => ab !== null && s.von > ab + 1 && ((studio(s) && welcher(g, s.text) >= 0) || T.los.includes(s.text) || s.text === T.weiter));
+    ok(ab !== null && !danach.length, `${name}: danach noch ${danach.map((s) => `„${s.text}“`).join(' | ')}`);
+    ok(!g.studio.liste?.gilt(), `${name}: Das Studio will noch vorlesen`);
+  }
+
+  // ohne hörbare Stimme stehen dieselben Sätze der Reihe nach am Rand, so lange, wie man sie liest
+  for (const [wo, opts] of [['ohne deutsche Stimme', { stimme: { stumm: true } }], ['Sprachausgabe aus', { vorher: (g) => (g.speech.enabled = false) }]]) {
+    const { g, rand } = stream(2, opts);
+    const L = rand.filter((r) => welcher(g, r.text) >= 0);
+    ok(L.map((r) => welcher(g, r.text)).join('') === '0123456', `${wo}: am Rand ${L.map((r) => r.text).join(' | ') || 'keine Jobs'}`);
+    for (let i = 1; i < L.length; i++) ok(L[i].t - L[i - 1].t > 1.5, `${wo}: „${L[i - 1].text}“ steht nur ${(L[i].t - L[i - 1].t).toFixed(1)} s`);
+  }
+  console.log(`  Ausruf, fünf Jobs und Antwort in ${Math.min(...dauer).toFixed(0)} bis ${Math.max(...dauer).toFixed(0)} s; ${gestoert} Störungen, 2 Abbrüche, 2 Geräte ohne Stimme`);
 }
 
 console.log(fails ? `fivejobs-test: ${fails} von ${checks} Prüfungen FEHLGESCHLAGEN` : `fivejobs-test: alle ${checks} Prüfungen bestanden`);

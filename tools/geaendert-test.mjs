@@ -3,12 +3,15 @@
 // „Rüttel-Probe der geänderten Prüfstände“). Eine Auswahl, die etwas übersieht, wäre still: Der Job bliebe grün, und der
 // Prüfstand fiele erst in der Nacht nach dem Merge auf (Issue 236).
 // Das kleine Repo hat die echten Werkzeuge und die Namen aller echten Prüfstände, ihr Inhalt ist eine Zeile.
+// Dazu, was nach den ganzen Prüfständen kommt: jeder Abschnitt für sich mit immer neuen Verschiebungen (lib/abschnitte.mjs).
 // node tools/geaendert-test.mjs
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import * as espree from 'espree';
+import { GENUG, verteile, wiederholer, zerlege } from './lib/abschnitte.mjs';
 import { betroffenePruefstaende, geaenderteDateien } from './lib/geaendert.mjs';
 
 let fails = 0;
@@ -51,10 +54,11 @@ const auswahl = (basis, wo = REPO) => betroffenePruefstaende(geaenderteDateien(b
 try {
   mkdirSync(REPO);
   for (const f of readdirSync(TOOLS).filter((x) => x.endsWith('-test.mjs'))) schreibe(`tools/${f}`, '// still\n');
-  for (const f of ['ruettel.mjs', 'pruefstaende.mjs', 'lib/geaendert.mjs', 'lib/ruettel.mjs']) {
+  for (const f of ['ruettel.mjs', 'pruefstaende.mjs', 'lib/abschnitte.mjs', 'lib/geaendert.mjs', 'lib/ruettel.mjs']) {
     mkdirSync(join(REPO, 'tools', dirname(f)), { recursive: true });
     copyFileSync(join(TOOLS, f), join(REPO, 'tools', f));
   }
+  symlinkSync(join(TOOLS, '..', 'node_modules'), join(REPO, 'node_modules')); // (espree, für lib/abschnitte.mjs)
   schreibe('src/spiel.js', 'export const spiel = 1;\n');
   schreibe('tools/lib/helfer.mjs', 'export const helfer = 1;\n');
   schreibe('tools/lib/oben.mjs', "import './tief.mjs';\n");
@@ -110,7 +114,8 @@ try {
   ok(ohneEltern.status !== 0 && !/nichts zu rütteln/.test(ohneEltern.stdout), `Merge-Commit ohne seine Eltern: Exit ${ohneEltern.status}, ${ohneEltern.stdout.trim()}`);
 
   // --- ruettel.mjs selbst: genau diese Prüfstände, jeder mit jeder Verschiebung ---------------------------------------
-  const ruettel = (...was) => spawnSync(process.execPath, ['tools/ruettel.mjs', ...was], { cwd: tief2, env: UMGEBUNG, encoding: 'utf8' });
+  const mitZeit = (minuten, ...was) => spawnSync(process.execPath, ['tools/ruettel.mjs', ...was], { cwd: tief2, env: { ...UMGEBUNG, RUETTEL_MINUTEN: String(minuten) }, encoding: 'utf8' });
+  const ruettel = (...was) => mitZeit(0, ...was);
   const gruen = ruettel('--geaendert', 'HEAD^1');
   const gelaufen = [...gruen.stdout.matchAll(/^✓ ([\w-]+) \(/gm)].map((m) => m[1]);
   ok(gruen.status === 0 && gelaufen.length === 6 && gelaufen.every((n) => ['karte', 'umbenannt'].includes(n)),
@@ -118,6 +123,111 @@ try {
   writeFileSync(join(tief2, 'tools/karte-test.mjs'), "process.exit(process.env.RUETTEL === '3' ? 1 : 0);\n");
   const rot = ruettel('--geaendert', 'HEAD^1', '1', '3');
   ok(rot.status === 1 && /^\| 1 \| alle grün \|$/m.test(rot.stdout) && /^\| 3 \| karte \|$/m.test(rot.stdout), `ein Prüfstand, der nur mit Verschiebung 3 durchfällt: Exit ${rot.status}, ${rot.stdout.slice(-200)}`);
+  // eigene K: genau die, auch mit viel Zeit danach
+  const runden = (r) => [...r.stdout.matchAll(/^\| (\d+) \| /gm)].map((m) => +m[1]);
+  const eigene = mitZeit(60, '--geaendert', 'HEAD^1', '2', '5');
+  ok(eigene.status === 0 && runden(eigene).join() === '2,5' && !/Abschnitt für Abschnitt/.test(eigene.stdout), `eigene K mit --geaendert: Exit ${eigene.status}, [${runden(eigene).join(' ')}]`);
+
+  // --- danach jeder Abschnitt für sich --------------------------------------------------------------------------------
+  // Der Würfel des kleinen Prüfstands zählt nur: Sein erster Wurf ist die Verschiebung selbst. So hat ein Abschnitt genau
+  // dann Pech, wenn er soll
+  const WUERFEL = `const wuerfel = () => {
+  let i = 0;
+  Math.random = () => i++;
+};
+`;
+  const KOPF = `let fails = 0;
+const ok = (gut, was) => {
+  if (!gut) console.log('FEHLER: ' + was, ++fails);
+};
+${WUERFEL}`;
+  const FUSS = 'console.log(fails);\nprocess.exit(fails ? 1 : 0);\n';
+  const klein = (text, kopf = KOPF, fuss = FUSS) => writeFileSync(join(tief2, 'tools/karte-test.mjs'), kopf + text + fuss);
+  // (jeder Abschnitt läuft hier höchstens fünfmal statt 300-mal, mit 4 bis 8, danach der ganze Prüfstand mit 9 bis 13)
+  UMGEBUNG.RUETTEL_HOECHSTENS = '5';
+  const abschnitt = (r) => /^[·!] karte: (.*)$/m.exec(r.stdout)?.[1] ?? '(nichts)';
+  // rot nur mit der Verschiebung 7: Die drei ganzen Läufe sehen es nicht, die Wiederholung schon. Nachgeprüft wird mit
+  // dem ganzen Prüfstand, und seine Meldung steht im Protokoll
+  klein(`{
+  wuerfel();
+  ok(Math.random() !== 7, 'Pech');
+}
+`);
+  const pech = mitZeit(60, '--geaendert', 'HEAD^1');
+  ok(pech.status === 1 && runden(pech).join() === '1,2,3,7' && /^\| 7 \| karte \|$/m.test(pech.stdout) && /^✗ karte /m.test(pech.stdout) && /karte, Zeile 9 bis 12, Verschiebung 7: FEHLER: Pech/.test(pech.stdout),
+    `ein Abschnitt, der nur mit 7 durchfällt: Exit ${pech.status}, [${runden(pech).join(' ')}], ${abschnitt(pech)}`);
+  // ein Abschnitt, der kein zweites Mal verträgt: im ganzen Prüfstand mit derselben Verschiebung grün, zählt nicht
+  klein(`let mal = 0;
+{
+  mal++;
+  ok(mal === 1, 'zum zweiten Mal');
+}
+`);
+  const nochmal = mitZeit(60, '--geaendert', 'HEAD^1');
+  ok(nochmal.status === 0 && /karte, Zeile 10 bis 13: nur in der Wiederholung rot, im ganzen Prüfstand mit 5 und 6 grün, zählt nicht/.test(nochmal.stdout) && /Zeile 10 4×/.test(abschnitt(nochmal)),
+    `ein Abschnitt, der kein zweites Mal verträgt: Exit ${nochmal.status}, ${abschnitt(nochmal)}`);
+  // was ein Abschnitt ist: eine Schleife, eine Klammer und jede Klammer in einer Klammer, die sonst nichts prüft; auch, wenn
+  // eine Funktion prüft, die ok ruft. Nicht: was außerhalb steht, und eine Klammer ohne Prüfung. Ein Kind, das der
+  // Prüfstand selbst startet, läuft ganz gewöhnlich
+  klein(`const { spawnSync } = await import('node:child_process');
+const pruefe = (x) => ok(x >= 0, 'x');
+for (const x of [1, 2]) pruefe(x);
+{
+  const drin = 1;
+  {
+    ok(drin === 1, 'erste');
+  }
+  {
+    ok(drin === 1, 'zweite');
+    console.log('✗ nur eine Zeile, kein Fehler');
+  }
+}
+{
+  globalThis.nichts = 1;
+}
+ok(true, 'außerhalb');
+let kinder = 0;
+if (process.argv[2] !== 'kind' && kinder++ < 2) {
+  const kind = spawnSync(process.execPath, [process.argv[1], 'kind'], { encoding: 'utf8' });
+  ok(kind.stdout.endsWith('0\\n'), 'Kind: ' + kind.stdout + kind.stderr);
+}
+`);
+  const teile = mitZeit(60, '--geaendert', 'HEAD^1');
+  ok(teile.status === 0 && [...abschnitt(teile).matchAll(/Zeile (\d+) (\d+)×/g)].map((m) => m[1]).join() === '11,14,17,27' && /Zeile 11 5×.*, im Ganzen 5×$/.test(abschnitt(teile)), `die Abschnitte: Exit ${teile.status}, ${abschnitt(teile)}`);
+  // Rot ist, was der Prüfstand selbst als Fehler zählt, auch wenn er dabei nichts schreibt: in einer Liste, die am Ende
+  // process.exit oder assert liest (stadttiefe, fassaden). Oder was außerhalb der Abschnitte durchfällt. Und wer keine
+  // Abschnitte hat oder dort kaum etwas tut, läuft ganz (citykit-orte1)
+  const LISTE = `const fehler = [];\n${WUERFEL}`;
+  const FAELLE = [
+    ['still in einer Liste', 7, `for (const x of [1]) {\n  wuerfel();\n  if (Math.random() === 7) fehler.push('still' + x);\n}\n`, LISTE, 'if (fehler.length) process.exit(1);\n', /karte, Zeile 6 bis 9, Verschiebung 7: still1/],
+    ['still, assert am Ende', 7, `for (const x of [1]) {\n  wuerfel();\n  if (Math.random() === 7) fehler.push('Riss' + x);\n}\n`, `import assert from 'node:assert/strict';\n${LISTE}`, 'assert.equal(fehler.length, 0);\n', /karte, Zeile 7 bis 10, Verschiebung 7: Riss1/],
+    ['Ausnahme', 7, `{\n  wuerfel();\n  assert.ok(Math.random() !== 7, 'geworfen');\n}\n`, `import assert from 'node:assert/strict';\n${WUERFEL}`, '', /karte, Zeile 6 bis 9, Verschiebung 7: .*geworfen/],
+    ['außerhalb der Abschnitte', 4, `{\n  for (let bis = performance.now() + 100; performance.now() < bis; );\n  ok(true, 'drin');\n}\nwuerfel();\nok(Math.random() !== 4, 'draußen');\n`, KOPF, FUSS, /karte, im Ganzen, Verschiebung 4: außerhalb der Abschnitte/],
+    ['kein Abschnitt', 11, `wuerfel();\nok(Math.random() !== 11, 'draußen');\n`, KOPF, FUSS, /^· karte: im Ganzen 3×, rot im Ganzen mit 11$/m],
+    ['kaum etwas in Abschnitten', 11, `{\n  ok(true, 'drin');\n}\nfor (let bis = performance.now() + 100; performance.now() < bis; );\nwuerfel();\nok(Math.random() !== 11, 'draußen');\n`, KOPF, FUSS, /^· karte: Zeile 9 5×, im Ganzen 3×, rot im Ganzen mit 11$/m],
+  ];
+  for (const [name, k, text, kopf, fuss, meldung] of FAELLE) {
+    klein(text, kopf, fuss);
+    const r = mitZeit(60, '--geaendert', 'HEAD^1');
+    ok(r.status === 1 && runden(r).join() === `1,2,3,${k}` && meldung.test(r.stdout), `${name}: Exit ${r.status}, [${runden(r).join(' ')}], ${abschnitt(r)}, ${r.stdout.slice(-400)}`);
+  }
+  // die Zeit: Ein Viertel davon braucht der Abschnitt, also bekommt er ein Viertel zum Wiederholen (rund 5 Läufe zu 50 ms
+  // von einer Sekunde, nicht 20), der Rest bleibt für ganze Läufe. Auch wenn der Prüfstand die Uhr stellt
+  klein(`const warte = (ms) => { for (const bis = Date.now() + ms; Date.now() < bis; ); };
+performance.now = () => 5;
+warte(150);
+{
+  warte(50);
+  ok(true, 'drin');
+}
+`);
+  const viertel = spawnSync(process.execPath, ['tools/karte-test.mjs'], { cwd: tief2, encoding: 'utf8',
+    env: { ...UMGEBUNG, RUETTEL_HOECHSTENS: '300', RUETTEL: '4', RUETTEL_ABSCHNITTE: '1', NODE_OPTIONS: `--import=${pathToFileURL(join(tief2, 'tools/lib/abschnitte.mjs')).href}` } });
+  const oft = +(/^fertig \[\[12,(\d+)\]\]$/m.exec(viertel.stdout)?.[1] ?? 0);
+  ok(oft >= 3 && oft <= 10, `ein Viertel der Zeit für den Abschnitt: ${oft} Läufe, ${viertel.stdout}${viertel.stderr}`);
+  // und ohne Zeit bleibt es bei den ganzen Prüfständen
+  ok(runden(gruen).join() === '1,2,3' && !/Abschnitt für Abschnitt/.test(gruen.stdout), `keine Zeit für Abschnitte: [${runden(gruen).join(' ')}]`);
+
   const ohneBasis = ruettel('--geaendert');
   ok(ohneBasis.status === 1 && /braucht einen Stand zum Vergleichen/.test(ohneBasis.stderr), `--geaendert ohne Stand zum Vergleichen: Exit ${ohneBasis.status}`);
 
@@ -125,6 +235,49 @@ try {
   const mitSim = betroffenePruefstaende(['tools/stream-sim.mjs']);
   ok(mitSim.length >= 40 && ['ansagen', 'taktgeber', 'zielwahl'].every((n) => mitSim.includes(n)), `stream-sim.mjs geändert: nur ${mitSim.length} Prüfstände`);
   ok(betroffenePruefstaende(['src/game/game.js', 'README.md']).length === 0, 'eine Datei außerhalb von tools/ betrifft Prüfstände');
+  // Die Zeit, mit einer gestellten Uhr: Ein Abschnitt von 1 s und einer von 10 s haben am Ende gleich viel davon, und was
+  // nicht mehr hineinpasst, beginnt nicht mehr. Nach drei roten Läufen ist ein Abschnitt fertig
+  {
+    let t = 0;
+    const rot = [];
+    let fails = 0;
+    const w = wiederholer(4, (r) => rot.push(r), { uhr: () => t, zaehler: () => [() => fails] });
+    const gesehen = [];
+    await w.abschnitt(1, 2, () => { t += 1000; });
+    await w.abschnitt(3, 4, () => { t += 10_000; gesehen.push(globalThis.__RUETTEL); });
+    await w.abschnitt(5, 6, () => { t += 100; fails++; console.log('✗ immer'); });
+    const vor = t;
+    const alle = await w.wiederholen(60);
+    ok(t - vor <= 60_000 && t - vor > 50_000 && alle[0].laeufe >= 20 && alle[1].laeufe >= 3, `60 s für 1 s und 10 s: ${alle.map((a) => a.laeufe).join(' und ')} Läufe in ${(t - vor) / 1000} s`);
+    ok(gesehen.join() === gesehen.map((_, i) => 4 + i).join(), `jeder Lauf mit seiner eigenen Verschiebung: ${gesehen}`);
+    ok(alle[2].laeufe === GENUG && rot.map((r) => r.k).join() === '4,5,6' && rot[0].was === '✗ immer', `immer rot: ${JSON.stringify(rot)}`);
+  }
+  // … auf die Prüfstände verteilt: gleich viel für jeden, nie mehr als übrig ist; wird es knapp, fallen die langen weg
+  const zeit = (rest, ...sek) => { const v = verteile(rest, 4, new Map(sek.map((s, i) => ['abcdefgh'[i], s]))); return `${v.namen.join('')} ${v.sekunden}`; };
+  ok(zeit(600, 60) === 'a 540' && zeit(600, 10, 20, 30, 40) === 'abcd 560' && zeit(600, 60, 60, 60, 60, 60, 60, 60, 60) === 'abcdefgh 240'
+    && zeit(100, 300, 5, 80) === 'bc 20' && zeit(5, 1) === ' 0' && zeit(-3, 1) === ' 0', `verteilt: ${zeit(600, 60)} · ${zeit(600, 10, 20, 30, 40)} · ${zeit(600, 60, 60, 60, 60, 60, 60, 60, 60)} · ${zeit(100, 300, 5, 80)} · ${zeit(5, 1)} · ${zeit(-3, 1)}`);
+  // … was die Fehler zählt: was am Ende das Urteil fällt, aber nicht, was dort nur die Fälle zählt
+  const urteil = (ende) => zerlege(`let fails = 0;\nlet faelle = 0;\nconst fehler = [];\n${ende}\n`).zaehler.join();
+  ok(urteil('process.exit(fails ? 1 : 0);') === 'fails' && urteil('if (fehler.length || faelle < 50) process.exit(1);') === 'fehler' && urteil('process.exitCode = fails || fehler.length ? 1 : 0;') === 'fails,fehler'
+    && urteil('assert.equal(fehler.length, 0, fehler.join());') === 'fehler' && urteil('console.log(fails);') === '', `was die Fehler zählt: ${urteil('process.exit(fails ? 1 : 0);')} · ${urteil('if (fehler.length || faelle < 50) process.exit(1);')}`);
+  // … und jeder echte Prüfstand lässt sich zerlegen, ohne dass sich eine Zeile verschiebt. Sonst liefe er hier still nie
+  // (und jeder zählt seine Fehler so, dass die Suche es sieht; citykit-orte1 bis 4 laden nur citykit und laufen ganz)
+  let abschnitte = 0;
+  for (const f of readdirSync(TOOLS).filter((x) => x.endsWith('-test.mjs'))) {
+    const quelle = readFileSync(join(TOOLS, f), 'utf8');
+    try {
+      const { text, zahl, zaehler } = zerlege(quelle);
+      espree.parse(text, { ecmaVersion: 'latest', sourceType: 'module' });
+      abschnitte += zahl;
+      ok(zaehler.length || /\bassert[.(]/.test(quelle) || /^await import\('\.\/[\w-]+-test\.mjs'\);$/m.test(quelle),
+        `${f}: Womit zählt er seine Fehler? Die Suche nach Glück in seinen Abschnitten sähe sie nicht (process.exit(fails ? 1 : 0), lib/abschnitte.mjs)`);
+      const zeilen = quelle.split('\n').length;
+      ok(text.split('\n').length === zeilen + 2, `${f}: ${text.split('\n').length} Zeilen statt ${zeilen + 2}`);
+    } catch (e) {
+      ok(false, `${f} lässt sich nicht zerlegen: ${e.message}`);
+    }
+  }
+  ok(abschnitte > 1000, `nur ${abschnitte} Abschnitte in allen Prüfständen`);
 } finally {
   rmSync(ORT, { recursive: true, force: true });
 }

@@ -651,6 +651,11 @@ if (uLampe > 0.0) {
     if (cwG > 0.0) outgoingLight += cwG * cwGlanz(inverseTransformDirection(reflect(-normalize(vViewPosition), normal), viewMatrix));
   #endif
 }
+// Kein Licht unter null: An den Umrissen rechnet die Kantenglättung auch neben der Fläche. Eine steil abfallende Eckenfarbe
+// oder Deckkraft läuft dort unter null, und ein Viertel Bildpunkt davon zog den ganzen ins Schwarze. (Nicht mit max: Das
+// machte aus „keine Zahl“ eine Null, und die Proben fänden so einen Fehler nicht mehr.)
+outgoingLight = mix(outgoingLight, vec3(0.0), lessThan(outgoingLight, vec3(0.0)));
+diffuseColor.a = clamp(diffuseColor.a, 0.0, 1.0);
 #include <opaque_fragment>
 `;
 

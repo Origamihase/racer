@@ -10,6 +10,7 @@
 import { readFileSync } from 'node:fs';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { mainSource } from './lib/main-source.mjs';
+import { hupeFrei } from './lib/hupe.mjs';
 import { STUDIO, STAMM, STAMM_LINES, INCOME, WETTEN_LINES, BAUSTELLE_LINES, MUSTER_LINES, CHAT } from '../src/data.js';
 import { MANOEUVRE } from '../src/game/game.js';
 import { Stammgaeste, cleanStamm, STAMM_CFG } from '../src/game/stamm.js';
@@ -187,9 +188,10 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     let lag = 0;
     let watched = 0;
     // (mit Hupe zwanzig Minuten und weiter, bis drei Wetten kamen und eine gewonnen ist: Von vierzig Streams hatten vier
-    // genau drei und einer nur eine gewonnene. Rüttel-Probe, 22.12.2026)
+    // genau drei und einer nur eine gewonnene. Rüttel-Probe, 22.12.2026. Und nicht mitten in einem Angebot aufhören: In
+    // seinen ersten drei Sekunden hat noch niemand gehupt, dann fehlt in jedem achtzigsten Lauf eine Annahme. 23.12.2026)
     const st = g.wetten.stats;
-    const zuWenig = () => honk && (st.offered < 3 || st.won < 1);
+    const zuWenig = () => honk && (st.offered < 3 || st.won < 1 || !!g.wetten.offer);
     for (let t = 0; (t < 1200 || (t < 2400 && zuWenig())) && !g.over; t += 0.5) {
       S.step(0.5);
       if (honk && g.wetten.offer && g.t > g.wetten.offer.until - 9) g.honk();
@@ -556,6 +558,8 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     tr.reset();
     ok(g.muster.start('schwer'), 'Schwertransport (Hupe und Wette) kommt nicht');
     S.step(8);
+    // (die zweite Hupe gilt nur dann der Wette, wenn sonst niemand auf sie wartet)
+    hupeFrei(g, 'schwer');
     ok(!g.wetten.quiet(), 'Ein Wettangebot ist möglich, während der reisende Brunnen auf seinen Gruß wartet');
     g.muster.schwer.car.s = g.player.s + 60;
     g.wetten.offer = { kind: 'sauber', w: WETTEN.sauber.make(g, () => 0), name: 'Prüfer', text: 'Eine Minute ohne Kratzer', until: g.t + 12 };
@@ -575,6 +579,7 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     for (let i = 0; i < 400 && g.world.trip().section.kind !== 'ab'; i++) S.step(1);
     S.step(5);
     g.memes.wagen = { s: g.player.s + 80, id: null, seen: true, honked: false };
+    hupeFrei(g, 'wagen');
     ok(!g.wetten.quiet(), 'Ein Wettangebot ist möglich, während der Übertragungswagen auf die Hupe wartet');
     g.wetten.offer = { kind: 'sauber', w: WETTEN.sauber.make(g, () => 0), name: 'Prüfer', text: 'Eine Minute ohne Kratzer', until: g.t + 12 };
     g.honk();
@@ -591,6 +596,11 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     const horn = /\n  horn\(\) \{([\s\S]*?)\n  \}/.exec(src('game/wetten.js'))?.[1] || '';
     ok(honk && empf.length >= 2, `Game.honk: Empfänger der Hupe nach der Wette nicht gefunden (${empf})`);
     for (const k of empf) ok(new RegExp(`g\\.${k}\\??\\.`).test(horn), `Wetten.horn wägt den Empfänger der Hupe „${k}“ nicht ab (Game.honk fragt ihn nach der Wette)`);
+    // (… und hupeFrei kennt sie alle, auch die beiden Gags: Fehlt einer, hängt jede gebaute Wette wieder am Zufall)
+    const gags = /\n  honk\(\) \{([\s\S]*?)\n  \}/.exec(src('game/gags.js'))?.[1] || '';
+    const inGags = [...gags.matchAll(/this\.(\w+)\.honk\(\)/g)].map((m) => `gags.${m[1]}`);
+    ok(inGags.length >= 2, `StreamGags.honk: Empfänger der Hupe nicht gefunden (${inGags})`);
+    for (const k of [...empf, ...inGags]) ok(String(hupeFrei).includes(`g.${k}.`), `tools/lib/hupe.mjs: hupeFrei kennt den Empfänger der Hupe „${k}“ nicht`);
   }
 
   // … und ein Ladenschild mit Deppenapostroph, das der Chat eben gerufen hat (schilderjagd.js, 22.12.2026). Eins, das
@@ -607,6 +617,7 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     const wette = () => (g.wetten.offer = { kind: 'sauber', w: WETTEN.sauber.make(g, () => 0), name: 'Prüfer', text: 'Eine Minute ohne Kratzer', until: g.t + 12 });
     const st = schild(DEPPEN[0]);
     J.fahrt = { sec, alle: [st], gerufen: st };
+    hupeFrei(g, 'schild');
     ok(!g.wetten.quiet(), 'Ein Wettangebot ist möglich, während der Chat auf das gerufene Ladenschild wartet');
     wette();
     g.honk();

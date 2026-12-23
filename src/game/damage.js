@@ -143,10 +143,21 @@ export class Damage {
   }
 }
 
-/** Eine Zeile aus DAMAGE_LINES mit eingesetzter Zone. */
-export function damageLine(kind, zone, rnd = Math.random) {
-  const list = DAMAGE_LINES[kind] || DAMAGE_LINES.more;
+/**
+ * Eine Zeile aus DAMAGE_LINES mit eingesetzter Zone. Mit merk = { gesagt, t, sperre, schweigen } keine, die eben erst dran
+ * war: gesagt merkt sich je Zeile (noch mit {wo} und {teil}), wann sie zuletzt kam, gezogen wird aus denen, die mindestens
+ * sperre Sekunden her sind. Ist das keine, kommt die, die am längsten her ist – mit schweigen lieber gar keine (null).
+ */
+export function damageLine(kind, zone, rnd = Math.random, merk = null) {
+  let list = DAMAGE_LINES[kind] || DAMAGE_LINES.more;
+  if (merk) {
+    const her = (z) => merk.t - (merk.gesagt.get(z) ?? -Infinity);
+    const frisch = list.filter((z) => her(z) >= merk.sperre);
+    if (!frisch.length && merk.schweigen) return null;
+    list = frisch.length ? frisch : [list.reduce((a, b) => (her(b) > her(a) ? b : a))];
+  }
   const s = list[Math.floor(rnd() * list.length) % list.length];
+  merk?.gesagt.set(s, merk.t);
   const I = ZONE_INFO[zone] || ZONE_INFO.front;
   return s.replace('{wo}', I.wo).replace('{teil}', I.teil);
 }

@@ -268,11 +268,17 @@ const BITTEN = HEY_OMI.map((v) => v.bitte);
 // Weg (Aktion des Live-Bereichs, updateEvents) einmal kurz vor der Folge und einmal weit davor: Wer für »Hey OMI« dankt,
 // muss die Bitte danach hören.
 {
+  const MINUTEN = 12;
   let weit = 0;
   const geprueft = { nah: 0, ziel: 0, weit: 0 };
   // (ziel: knapp vor der Sperre am Ziel, aber noch mehr als HYMNE_VOR_FOLGE vor der Folge – selten, die Navi-Zeit bis zur
   // Folge kennt das Spiel meist erst auf dem letzten Stück; gezählt, nicht verlangt)
-  for (const seed of [11, 4242, 90001, 7, 5, 99]) {
+  // (sechs Streams, und weitere, bis genug Käufe geprüft sind: Mit 40 Verschiebungen waren es in sechsen immer sechs kurz
+  // vor einer Folge und drei bis sechs weit davor, 22.12.2026)
+  let streams = 0;
+  for (const seed of [11, 4242, 90001, 7, 5, 99, 12, 13, 14, 15]) {
+    if (streams >= 6 && geprueft.nah >= 4 && weit >= 3) break;
+    streams++;
     for (const lage of ['nah', 'ziel', 'weit']) {
       const K = { t: null, n0: 0, fi: 0, ds: 0 };
       const passt = (g) =>
@@ -281,17 +287,21 @@ const BITTEN = HEY_OMI.map((v) => v.bitte);
           : lage === 'ziel'
             ? g.folgeIn() >= HYMNE_VOR_FOLGE && g.navi.driveSecs() < DS.goal + 8
             : g.folgeIn() === Infinity && g.navi.driveSecs() > 120 && !g.ds.pending && !g.ds.extra && g.t - g.said.t > 30;
+      // (in der letzten Minute kauft niemand: Die Bitte wartet bis zu 40 s auf eine ruhige Lücke, extraDurchsage wait, und die
+      // Fahrt wäre vorher zu Ende. Probe-Merge von #376, #378, #379 und #380, 23.12.2026, Saat 5: gekauft nach 714 von 720 s)
       const hook = (g) => {
-        if (K.t !== null || g.t < 60 || g.player.s < 2500 || g.tv || g.charging || g.automat || g.halt || g.navi.stopping || !g.navi.target) return false;
+        if (K.t !== null || g.t < 60 || g.t > MINUTEN * 60 - 60 || g.player.s < 2500 || g.tv || g.charging || g.automat || g.halt || g.navi.stopping || !g.navi.target) return false;
         if (!passt(g)) return false;
         K.t = g.t;
-        K.n0 = g.heyOmiN;
+        // (ein Stream hat drei Bitten, und der Chat kauft sie auch von selbst: Waren alle drei schon weg, gab es hier
+        // nichts mehr zu kaufen. Eine bleibt frei. Rüttel-Probe, 22.12.2026, Verschiebung 5)
+        K.n0 = g.heyOmiN = Math.min(g.heyOmiN, HEY_OMI.length - 1);
         K.fi = g.folgeIn();
         K.ds = g.navi.driveSecs();
         g.T.trunk = 0;
         return true;
       };
-      const { chat, said, game } = drive(seed, 12, null, [], hook);
+      const { chat, said, game } = drive(seed, MINUTEN, null, [], hook);
       if (K.t === null) continue;
       geprueft[lage]++;
       const dank = chat.some((m) => m.name === 'James' && /»Hey OMI«/.test(m.text) && m.t >= K.t && m.t < K.t + 0.1);
