@@ -285,6 +285,9 @@ neues Teil kommt dort dazu, nicht als eigenes Netz.
     Filzohren, runde Ellbogen und Knie, Umschläge mit Stichen an den Säumen. Wen eine Szene stellt und nicht der Ort (Walte
     in BrunnenTV, der Hausmeister von La Famila), den zeichnet `einzelnerRaten` in denselben Formen. Die alte Form
     (`plueschfigur.js`) steht nur noch als Standbild auf Brunnen.
+  - Was jemand über der Kleidung trägt (Gürtel, Riemen, Bänder, Abzeichen, Kragen), misst sich an dem, was dort außen liegt
+    (`aussen` und `auflegen` in `figur.js`), nie am Körper darunter: Eine Winterjacke ist 2 bis 3 cm dicker als ein Hemd.
+    Mantel und Kleid sind vom Kragen bis zum Saum ein Stück, denn an der Taille dreht sich der Oberkörper.
   - Tiere (`src/world/kit/tiere.js`, die Hunde in `figur.js`): wenige gestopfte Teile (`wulst`), aufgenähter Filz (`filz`) und
     Knopfaugen (`auge`), in einer Form für jeden Abstand. Taube, Ente, Schwan, Koi und Frosch stecken im Netz ihres Ortsstücks
     und in dessen Material, aus ihrer Entfernung zählt die Form. Reh, Rentier, Giraffe, Elefant und Eichhörnchen sind aus dem
