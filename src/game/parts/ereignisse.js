@@ -39,6 +39,9 @@ export const FUNKLOCH = { first: [420, 900], gap: [1200, 1500], nach: 1 };
 /** Wer bei „Hey OMI“ die Bitte vorliest: die erwachsenen Stimmen der Sprachdurchsagen (VOICES). */
 const HEY_OMI_STIMMEN = ['kassandra', 'weronika', 'karla', 'william'];
 
+/** So viele Sekunden nach einer Folge BrunnenTV fragt niemand, wann „endlich“ die nächste kommt (FACTS folgelos). */
+const FOLGELOS = 300;
+
 /** Der Schlüssel des Orts i der Karte ('' ohne Ort). */
 const placeKey = (i) => (i >= 0 && places[i] ? places[i].key : '');
 /** Der Ort, durch den der Wagen gerade fährt (Index in places, −1 außerhalb). */
@@ -326,6 +329,22 @@ export const FACTS = {
   // an den der Chat sich erinnert · unterwegs der Ort ist erst das Navi-Ziel
   drin: (g) => !!g.ortCtx && g.ortCtx.drin,
   unterwegs: (g) => !!g.ortCtx && !g.ortCtx.drin,
+  // … und für alles, was auf einen Brunnen erst hofft: vorfolge – aus dem Ort, von dem die Rede ist (ortCtx, sonst der,
+  // durch den der Wagen fährt), kam in diesem Stream noch keine Folge, und der Startort ist es nicht (dort hält er nicht) ·
+  // durchfahrt – das gilt, und der Wagen fährt nur durch: Das Navi-Ziel ist ein anderer Ort, und er bremst auch nicht schon
+  // zum Halt am Brunnen (stopping) · folgelos – die letzte Folge ist mehr als FOLGELOS Sekunden her oder steht noch aus. (Code-Audit 11 R71-A16, 23.12.2026: Eine halbe Minute nach der Folge am Brunnen von
+  // Düsseldorf hieß es „Hallo Düsseldorf! Mini Adam fährt durch. Gibt es hier einen Brunnen für BrunnenTV?“, drei Minuten
+  // nach einer anderen „wann gibt es endlich eine neue Folge BrunnenTV?“)
+  vorfolge: (g) => {
+    const key = g.ortCtx ? g.ortCtx.key : placeKey(townHere(g));
+    const tr = g.world.trip ? g.world.trip() : null;
+    return !!key && !g.folgenOrte?.has(key) && !(tr && placeKey(tr.home) === key);
+  },
+  durchfahrt: (g) => {
+    const i = townHere(g);
+    return i >= 0 && FACTS.vorfolge(g) && !g.navi.stopping && !(g.navi.target && g.navi.target.place === i);
+  },
+  folgelos: (g) => !g.tv && g.t - (g.ds.moments.folge ?? -1e9) > FOLGELOS,
   // … und für Sätze, die ein gekauftes Teil aus dem Shop voraussetzen (Michael, 16.12.2026: „Die Ansage, dass die
   // Sattelitenschüssel hoffentlich dicht hält macht nur Sinn, wenn die Sattelitenschüssel schon gekauft wurde.“)
   starlink: (g) => !!g.up?.starlink,
@@ -417,7 +436,7 @@ export class EreignissePart {
       if (!zeilen) continue;
       const n = this.ortN.get(key) || 0;
       if (!drin && n >= Math.ceil(zeilen.length * O.zielAnteil)) continue;
-      this.ortCtx = { drin };
+      this.ortCtx = { drin, key };
       const bald = this.T.durchsage < O.echo;
       const frei = zeilen.filter((l) => !this.ortUsed.has(l) && this.fits(l) && !this.ds.erzaehlt(key, kern(untag(l), key), bald));
       this.ortCtx = null;
@@ -552,8 +571,8 @@ export class EreignissePart {
     const keys = d.when ? d.when.split(' ') : [];
     const stimmt = () => keys.every((k) => FACTS[k](this));
     if (!d.ort) return stimmt();
-    if (!hier(this, d.ort)) return this.dsHier() === d.ort && !keys.includes('drin') && !keys.includes('unterwegs') && stimmt();
-    this.ortCtx = { drin: placeKey(townHere(this)) === d.ort };
+    if (!hier(this, d.ort) && (this.dsHier() !== d.ort || keys.includes('drin') || keys.includes('unterwegs'))) return false;
+    this.ortCtx = { drin: placeKey(townHere(this)) === d.ort, key: d.ort };
     const ok = stimmt();
     this.ortCtx = null;
     return ok;

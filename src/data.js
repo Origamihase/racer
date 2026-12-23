@@ -1369,7 +1369,7 @@ export const STUDIO = {
       '{n} Manöver am Stück. Im Chat fliegen die Mützen.',
       'Das war Nummer {n} in Folge. Ich komme mit dem Vorlesen nicht mehr hinterher.',
       '{n} Mal knapp vorbei, und kein Kratzer. Der Chat ist begeistert.',
-      'Eine Serie von {n}. Das wird der Clip des Abends.',
+      'Eine Serie von {n}. Das wird der Clip des Streams.',
     ],
     tempo: [
       '{kmh} Sachen. Im Chat hält sich jemand an der Tischkante fest.',
@@ -1525,14 +1525,14 @@ export const DURCHSAGEN = [
   { voice: 'william', text: 'Mini Adam, bitte einmal hupen! Bimmel hurra!' },
   { voice: 'weronika', text: 'Hier spricht Meister Pünktlich. Ich bin in fünf Minuten da.' },
   { voice: 'karla', text: 'Grüße an das Sprachstudio und an alle Ehrenmenschen!' },
-  { voice: 'weronika', text: 'Mini Adam, wann gibt es endlich eine neue Folge BrunnenTV?' },
+  { voice: 'weronika', text: 'Mini Adam, wann gibt es endlich eine neue Folge BrunnenTV?', when: 'folgelos' },
   { voice: 'kassandra', text: 'Liebe Grüße an Elsa!' },
   { voice: 'karla', text: 'Gibt es in {city} eigentlich einen Ringtennis-Verein?' },
   { voice: 'weronika', text: 'Welche Farbe hat die Bank in {city}?' },
   { voice: 'william', text: 'Mini Adam, erzähl doch mal die Raab-Story!' },
   // (when: nur, wenn es gerade stimmt – game.js FACTS)
   { voice: 'karla', text: 'Autobahn und Full HD! Kanzler Adam hätte lieber Vier K.', when: 'ab netz' },
-  { voice: 'kassandra', text: 'Bitte rechts fahren. Mit freundlichen Grüßen, die Polizei Gifhorn.', when: 'ab' },
+  { voice: 'kassandra', text: 'Bitte rechts fahren. Mit freundlichen Grüßen, die Polizei Gifhorn.', when: 'ab linkszu' },
   { voice: 'weronika', text: 'Mini Adam, wer am meisten bietet, steuert dein Navi. So ist das Gesetz.' },
   { voice: 'karla', text: 'Hallo Mini Adam! Schreib mal eine Zahl in den Chat. Aber bitte ohne Drei.' },
   { voice: 'william', text: 'Kappandramäßige Zusammenfassung bitte! Ich bin gerade erst reingekommen.' },
@@ -1543,10 +1543,10 @@ export const DURCHSAGEN = [
   // gleich) · {ziel} der Zielort und {brunnen} sein Brunnen (when ziel) · {spender} wer eben groß gespendet hat (when
   // spende). Grüße aus Orten auf dem Weg …
   { voice: 'karla', text: 'Liebe Grüße nach {gleich}! Mini Adam ist gleich bei euch, bitte winken.', when: 'gleich' },
-  { voice: 'kevin', text: 'Hallo {ort}! Mini Adam fährt durch. Gibt es hier einen Brunnen für BrunnenTV?', when: 'ort faehrt' },
+  { voice: 'kevin', text: 'Hallo {ort}! Mini Adam fährt durch. Gibt es hier einen Brunnen für BrunnenTV?', when: 'ort faehrt durchfahrt' },
   { voice: 'weronika', text: 'Schöne Grüße nach {ziel}! Herr Schönnbrun putzt schon den Brunnen.', when: 'ziel' },
   { voice: 'kassandra', text: 'Die Stadt {ziel} bittet um pünktliches Erscheinen. Meister Pünktlich auch.', when: 'ziel' },
-  { voice: 'weronika', text: 'Psst. In {ort} steht bestimmt ein schöner Brunnen. Nicht weitersagen.', when: 'ort' },
+  { voice: 'weronika', text: 'Psst. In {ort} steht bestimmt ein schöner Brunnen. Nicht weitersagen.', when: 'ort vorfolge' },
   { voice: 'karla', text: 'Grüße aus {city}! Die Ortsspende liegt schon bereit.' },
   { voice: 'william', text: 'Viele Grüße aus {city}! Bimmel hurra und gute Fahrt!' },
   { voice: 'kevin', text: 'Grüße an König Knolli! Heute ist der Stream ganz königlich.' },
@@ -1602,7 +1602,7 @@ export const DURCHSAGEN = [
   { voice: 'weronika', text: 'Ich verrate dir ein Geheimnis. Der Efeu grüßt den Dachs zurück.' },
   { voice: 'kevin', text: 'Hallo hallo hallo! Ich wollte nur sagen: Du bist der Beste. Tschüss du Betrüger!' },
   // … und zur Lage: Autobahn, Ort, Landstraße, später Abend …
-  { voice: 'william', text: 'Mini Adam, auf der Autobahn schön rechts bleiben. Die Polizei Gifhorn schaut zu!', when: 'ab' },
+  { voice: 'william', text: 'Mini Adam, auf der Autobahn schön rechts bleiben. Die Polizei Gifhorn schaut zu!', when: 'ab linkszu' },
   { voice: 'karla', text: 'Da vorn steht vielleicht ein Ü-Wagen. Hupen, dann bist du im Fernsehen!', when: 'ab' },
   { voice: 'weronika', text: 'Mini Adam, auf der Landstraße bitte die SIM-Karten zählen. Fünfzehn sind Pflicht.', when: 'land' },
   // (Eigentümer, 19.12.2026, „Nur abends“: „Sie kommt auf der Landstraße erst ab 20 Uhr Reiseuhr“ – spaet gilt von
@@ -1613,9 +1613,9 @@ export const DURCHSAGEN = [
   { voice: 'weronika', text: 'Es ist spät. Bis zum Rekord von damals, vierzehn Stunden sechsunddreißig, ist noch Zeit.', when: 'spaet rekord' },
   { voice: 'kassandra', text: 'Achtung, Achtung. Es ist spät. Der Sendeschluss wurde wieder verschoben.', when: 'spaet' },
   // … zum Moment: geblitzt, Rempler, nach einer Folge, Akku, nach dem Laden (Popcorn!), Laune, große Spende …
-  { voice: 'william', text: 'Das Blitzerfoto bitte in den Rosenrahmen! Bestes Foto des Abends!', when: 'geblitzt' },
+  { voice: 'william', text: 'Das Blitzerfoto bitte in den Rosenrahmen! Bestes Foto des Streams!', when: 'geblitzt' },
   { voice: 'kassandra', text: 'Der Bescheid folgt per Post. Mit freundlichen Grüßen, die Polizei Gifhorn.', when: 'geblitzt' },
-    { voice: 'kassandra', text: 'Achtung, Achtung. Die Werkstatt lässt grüßen. James meldet gleich die Rechnung.', when: 'rempler' },
+  { voice: 'kassandra', text: 'Achtung, Achtung. Die Werkstatt lässt grüßen. James schreibt schon die Rechnung.', when: 'rempler' },
   { voice: 'karla', text: 'Was für eine Folge BrunnenTV! Ich habe Gänsehaut bis in die Socken.', when: 'folge' },
   { voice: 'william', text: 'Schöner Brunnen! Den nehme ich in meine Sammlung auf!', when: 'folge' },
   { voice: 'weronika', text: 'Mini Adam, dein Akku ist müde. An der Ladesäule wartet schon das Popcorn.', when: 'akku' },

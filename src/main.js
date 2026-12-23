@@ -955,7 +955,7 @@ setSceneContext({
   // Spiel, Spielstand (jeder Schreibvorgang über tabs.write), Welt, Wagen und Oberfläche
   game, save, tabs, xxl, traffic, gegen, pickups, scenery, popStand, tesla, cockpit, facecam, adams, audio, speech, input, ui, menus, aktionBtn, fxState,
   // Renderer, Szenen, Kameras und Render-Ziele (main/bild.js, main/aufwaermen.js)
-  renderer, scene, sky, camera, cockpitCam, rearCam, sideCam, photoCam, worldRT, mirrorRT, sideRT, compScene, compCam, U, windshield, auto, sideOn, DEBUG,
+  renderer, scene, sky, road, camera, cockpitCam, rearCam, sideCam, photoCam, worldRT, mirrorRT, sideRT, compScene, compCam, U, windshield, auto, sideOn, DEBUG,
   // aus main/kameras.js, main/bild.js und main/fahrt.js (für die Szenen)
   ALBUM_PIC, ONE, UP_AXIS, carEuler, carMatrix, carPos, carQuat, drone, tmpV, tmpV2, adamDo, lerpKeys, placeDrone, placeScene, setFov, updateCarMatrix, takeAlbumShot, xxlStart,
   // Abläufe von main.js

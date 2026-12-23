@@ -1075,10 +1075,10 @@ function folgenMitschreiben(game, log, seed, episodes) {
   // Welche Tageszeit gerade ist, weiß keine Zeile ohne ihr Stichwort: Feierabend und heute Abend gibt es sonst nur am Ende
   // des Streams und bei kleinen Streamern, die nach ihrem eigenen Stream vorbeikommen. (Code-Audit 11 R71-A3, 23.12.2026:
   // „Feierabend? Adam-Plan 2017 …“ stand um zehn Uhr vormittags im Chat, „das läuft heute Abend in der Lokalzeit“ kam
-  // auch nachts)
+  // auch nachts; R71-A14: „Bestes Foto des Abends!“ nach einem Blitzer am Vormittag)
   {
     const MEMES = await import('../src/data-memes.js');
-    const UHR = /\bheute (Abend|Nacht|früh|Morgen|Mittag|Vormittag|Nachmittag)\b|^Feierabend\b/i;
+    const UHR = /\bheute (Abend|Nacht|früh|Morgen|Mittag|Vormittag|Nachmittag)\b|^Feierabend\b|\bdes Abends\b/i;
     let mit = 0;
     const pruefe = (v, weg) => {
       if (typeof v === 'string') {
@@ -1239,10 +1239,16 @@ function folgenMitschreiben(game, log, seed, episodes) {
   {
     // (die linke Spur kostet nur dann etwas, wenn sie zu ist: Code-Audit 11 R68-A1, 23.12.2026, Kassandra sagte es, während
     // sie noch zehn Sekunden frei war; R70-A18, der Chat schrieb „links kostet extra“, neun Sekunden nachdem jemand sie
-    // freigeschaltet hatte)
+    // freigeschaltet hatte; R71-A12, Brüll-William schickte ihn nach rechts, zehn Sekunden nachdem der Chat ihm die linke
+    // Spur bezahlt hatte. Die Rechnung der Werkstatt kommt erst am Ziel: „James meldet gleich die Rechnung“ hieß es zehn
+    // Minuten vorher, R71-A13. Und nach 27 Stunden Sendezeit ist „27 Stunden am Stück. Und wir jammern jetzt schon“ so
+    // falsch wie nach 25 „24 Stunden 23 Minuten lief der XXL-Stream 2025. Da geht noch was“, R71-A15)
     const BEHAUPTET = [
       [/\bMini Adam fährt rechts\b|\bfährst (du )?rechts\b/, ['ab', 'rechts', 'troedelt']],
       [/\blink(e Spur|s) kostet\b/, ['linkszu']],
+      [/(?<!würde jetzt )\b(schön|bitte) rechts (bleiben|fahren)\b/i, ['ab', 'linkszu']],
+      [/\bgleich (die|eine) Rechnung\b/, ['nah']],
+      [/\b2\d Stunden\b.*\b(noch was|jetzt schon)\b/, ['rekord']],
       [REKORD_2021, ['rekord']],
     ];
     const zeilen = [];
