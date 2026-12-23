@@ -663,11 +663,11 @@ export const CHAT = {
     'Bin kurz Tee kochen. Bei Tee kann man nicht nein sagen 🍵',
     'Ist das schon die Aufzeichnung mit mitlaufendem Chat? 😴',
     '[faehrt] Zahlreiche Wegweiser weisen den Weg zum nächsten Wegweiser',
-    '[ab] Linke Spur freischalten, sonst passiert hier nix 🙈', 'gähn', 'Wann wird wieder gehupt?',
+    '[ab linkszu] Linke Spur freischalten, sonst passiert hier nix 🙈', 'gähn', 'Wann wird wieder gehupt?',
     '[langsam] Maximal 30 km pro Tim. Wie viele Tims sitzen da drin? 😂',
     '[offen] Kann mal jemand das Navi umstellen? Ich will den Sound hören 🔔',
     '[ziel weit] Kommen wir vor Ostern noch an? 😅', '„Gerade wollte ich meinen eigenen Stream verlassen“ 😴',
-    '[langsam] Trödel-Adam 🐌', 'Chat schläft. Der Schlaf-Stream ist doch samstags 💤',
+    '[langsam] Trödel-Adam 🐌', '[keinsamstag] Chat schläft. Der Schlaf-Stream ist doch samstags 💤',
     'Weckt mich, wenn ein Brunnen kommt', 'Hab nebenbei den Müll getrennt. Rechts Plastik, links Restmüll ♻️',
     'Ich wusste, dass das eskaliert … tut es aber nicht 😴', 'zzz',
     '[ziel sonstwo] Hauptsache ankommen. Notfalls in Siegen 😂',
@@ -789,7 +789,7 @@ export const CHAT = {
     'Hauptsache, Mini Adam ist gut angekommen ❤', 'Gut, dass der Chat zusammenlegt 😂',
     'Die Plüsch-Hände sind heil, das zählt 🧸',
     '„Ich vertusche seit drei Stunden, dass ich keine Ahnung von Autos habe“ 😂', 'Quittung? Betriebsausgabe! 🧾'],
-  heil: ['Keine Kratzer, keine Rechnung ✨', 'Sauber gefahren!', 'Die Werkstatt hat heute frei 😎',
+  heil: ['Keine Kratzer, keine Rechnung ✨', 'Sauber gefahren!', '[unfallfrei] Die Werkstatt hat heute frei 😎',
     'Ohne eine Schramme 👏', 'Diesmal ganz ohne „Ich hab nichts gemacht!“ 😇'],
   // Trödeladam (game.js TROEDEL): wenn er lange steht, lange langsam ist, rechts auf der Autobahn trödelt oder eine
   // Runde vertrödelt hat – freundlich geneckt, je Anlass eigene Sätze, dazu manchmal ein Echo aus dem Chat. Der
@@ -806,7 +806,7 @@ export const CHAT = {
       '[ab rechts troedelt] Die Community nennt ihn nicht umsonst Trödel Mini Adam 🐌', '[ab rechts troedelt] Trödel Mini Adam rechts, und alle ziehen vorbei 🐌',
       '[ab rechts troedelt] Trödel Mini Adam, das Fan-Lied schreibt sich gerade von selbst 🎵'],
     steht: ['Trödeladam! 🐌', 'Trödel Mini Adam! 🐌', 'Trödeladam, der Brunnen läuft nicht weg … wir aber auch nicht 😅', 'Steht der Wagen, oder ruckelt mein Stream? Ach so, Trödeladam 😅',
-      'Trödeladam macht Pause. Schon wieder 😂', 'Hallo? Trödeladam? Die Straße wartet!', 'Trödeladam parkt wie ein Profi 🅿️',
+      'Trödeladam macht Pause. War ja klar 😂', 'Hallo? Trödeladam? Die Straße wartet!', 'Trödeladam parkt wie ein Profi 🅿️',
       'Ich hol mir schnell Pommes, Trödeladam steht ja eh 🍟'],
     langsam: ['TRÖDELADAM 🐌', 'TRÖDEL MINI ADAM 🐌', 'Trödel Mini Adam, das Navi rechnet schon neu 😴', 'Trödeladam, das Navi schläft gleich ein 😴', 'Sogar die Schnecken überholen uns, Trödeladam 🐌',
       'Trödeladam auf Sightseeing-Tour 📸', 'Gas ist rechts, Trödeladam 😂', 'Gemütlich, Trödeladam, sehr gemütlich 🐢',
@@ -841,7 +841,7 @@ export const CHAT = {
   stuck: ['Wir kleben am Vordermann 😅', '[ab linkszu] Jetzt bräuchten wir die linke Spur 🙏', 'Schöne Rückleuchten, aber …',
     'Der vor uns hat es nicht eilig', 'Ich kenn sein Kennzeichen schon auswendig'],
   clean: ['Sauber gefahren 👌', 'Zu sauber für die Clip-Compilation 😂', 'Fahrschule Mini Adam', 'So fährt ein Profi',
-    'Lack wie neu ✨'],
+    '[unfallfrei] Lack wie neu ✨'],
   sammel: ['Ich geb was dazu!', 'Das schaffen wir 💪', 'Sammelaktion, los los!', 'Jeder Euro zählt', 'Bin dabei!'],
   sammelDone: ['Ziel erreicht, Aktion läuft! 🎉', 'Chat-Power 💪', 'Teamarbeit!', 'Das war es wert 😂', 'Zusammen schaffen wir alles',
     'Claudia kann abhaken ✔️'],
@@ -860,9 +860,9 @@ export const CHAT = {
     'Na gut, dann halt rechts', 'Die Minute hätte ich auch gern gehabt'],
   // Ziele sind echte Orte: Die Fahrt dorthin dauert Minuten, gewendet wird nur über eine Ausfahrt, und jede Ankunft
   // endet am Brunnen des Orts
-  ortChanged: ['Wer war das? 😂', 'Nicht schon wieder!', 'Überboten! 🤑', 'Navi ferngesteuert 🔥',
-    'Das Navi weiß auch nicht mehr weiter', 'Kaum gewöhnt man sich an ein Ziel …', 'Klassiker', 'Jetzt aber wirklich!',
-    'NEIN 😂', 'Und das Navi stellt schon wieder um 😂', 'Ziel weg, Geld auch weg. Ich liebe dieses Format',
+  ortChanged: ['Wer war das? 😂', '[umgestellt] Nicht schon wieder!', '[umgestellt] Überboten! 🤑', 'Navi ferngesteuert 🔥',
+    'Das Navi weiß auch nicht mehr weiter', '[umgestellt] Kaum gewöhnt man sich an ein Ziel …', 'Klassiker', 'Jetzt aber wirklich!',
+    'NEIN 😂', '[umgestellt] Und das Navi stellt schon wieder um 😂', '[umgestellt] Ziel weg, Geld auch weg. Ich liebe dieses Format',
     '„Ich muss kurz anhalten, um mich zu beruhigen“ 😂', 'Neuer Ort, neues Glück 🗺️'],
   ortWende: ['Wendemanöver incoming', 'Einmal umdrehen bitte 😂', 'Das liegt ja hinter uns!',
     'Nächste Ausfahrt raus und zurück', 'Stundenlang nach Norden, und jetzt zurück. Wie Ostern 2024 😂'],
@@ -871,10 +871,10 @@ export const CHAT = {
   // ein Gebot kam, als der Wagen schon durch den Zielort fuhr: kein BrunnenTV, der Chat neckt liebevoll
   brunnenWeg: ['Der Brunnen war schon in Sicht 😭⛲', 'Kein BrunnenTV. So knapp!', 'Winkt dem Brunnen im Vorbeifahren 👋⛲',
     'Der Chat war schneller als der Brunnen 😇', 'Nächstes Mal, Brunnen. Versprochen ❤', 'BrunnenTV fällt heute hier aus 😂',
-    'Einmal durch den Ort und weiter. Schön war es trotzdem'],
-  // das Ziel wechselte erst im letzten Moment zurück in den Ort: am Brunnen vorbeigerollt, keine Ankunft
+    'Einmal durch den Ort und weiter. Schön war es trotzdem', 'Der Chat hat sich mal wieder nicht entscheiden können 😇'],
+  // am Brunnen vorbeigerollt (nicht angehalten, oder das Ziel wechselte erst im letzten Moment zurück in den Ort): keine Ankunft
   brunnenVorbei: ['Vorbeigerollt! 😂⛲', 'Da war er doch, der Brunnen!', 'Zu schnell für BrunnenTV 😅', 'Der Brunnen winkt hinterher 👋',
-    'Knapp daneben ist auch vorbei', 'Der Chat hat sich mal wieder nicht entscheiden können 😇'],
+    'Knapp daneben ist auch vorbei'],
   brunnenTV: ['BRUNNENTV!!! ⛲', 'BrunnenTV! BrunnenTV!', 'Neue Folge BrunnenTV!', 'Herr Schönnbrun, übernehmen Sie!', '⛲⛲⛲',
     'Endlich wieder BrunnenTV ❤', 'Darauf hat der Chat gewartet', 'Was für ein Brunnen!', 'Die Folge speichere ich mir',
     '#BrunnenTV', '[amziel] Brunnen gesichtet, Ziel erreicht, alles richtig gemacht', '💦', '💦💦💦', 'Megafon-Folge! 📢⛲',
@@ -915,7 +915,7 @@ export const CHAT = {
     'Die Wischer stehen stramm 🫡', '[regen] Die winken dem Regen nur zu 👋'],
   // der Chat zählt mit: {n} = so oft hat der Wischer auf dieser Fahrt gezuckt, {w} = so oft wirklich gewischt
   wiperCount: ['Zucker Nr. {n} 😂', 'Das war Zucken Nummer {n}, ich führe Liste', '{n}× gezuckt, {w}× gewischt. Läuft.',
-    'Wischer-Zähler steht bei {n} 📈', 'Zucken Nr. {n}. Bei 100 gibt es einen Bananensaft 🍌'],
+    'Wischer-Zähler steht bei {n} 📈', 'Zucken Nr. {n}. Alle hundert gibt es einen Bananensaft 🍌'],
   wiperWipe: ['ER HAT GEWISCHT 🎉', 'Ein ganzer Wisch! Clip!', 'Habt ihr das gesehen? Er kann es doch!',
     'Der Wischer hat heute seinen großen Tag', 'Klare Sicht für drei Sekunden 🥹'],
   wiperPhantom: ['Es regnet doch gar nicht? 😂', 'Der Wischer hat was gehört', 'Phantomregen erkannt', 'Der Wischer träumt',

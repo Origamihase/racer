@@ -677,7 +677,7 @@ export class Traffic {
     this.nass = clamp(env.rain || 0, 0, 1);
     this.Tn = 1 + FAHRER.nass.abstand * this.nass;
     const rainy = env.rain > 0.3;
-    setVehicleLights(Math.max(env.rain, env.dim || 0), rainy);
+    setVehicleLights(Math.max(env.rain, env.dim || 0));
 
     const hin = this.hin;
     hin.cars = this.cars;

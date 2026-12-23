@@ -1406,9 +1406,9 @@ export class ZielPart {
         }
         // passt eine Streitfrage des Wikis (Trinkbrunnen, Kanal, Alsterfontäne), kommt sie nach dem Jubel
         if (tv.debate) this.later(3.2, () => this.chat(this.chatLine(BRUNNEN_DEBATTE[tv.debate])));
-        // … und ab und zu weiß ein Zuschauer etwas über den Ort (bei berühmten Brunnen immer)
-        // In Rex verrät erst OMI, wo der Brunnen sonst steht.
-        else if (T && T.fakt && !T.omiPointe && (T.echt || R() < FAKT.chance)) {
+        // … und ab und zu weiß ein Zuschauer etwas über den Ort (bei berühmten Brunnen immer, wenn es am Tag des Streams
+        // stimmt: festzeit.js). In Rex verrät erst OMI, wo der Brunnen sonst steht.
+        else if (T && T.fakt && !T.omiPointe && (T.echt || R() < FAKT.chance) && passtZumTag(T.fakt.t ?? T.fakt, this.streamT)) {
           const line = this.brunnenFakt(T, R);
           this.later(5.6, () => this.chat(line, viewerNameAt(Math.floor(R() * 9973))));
         }

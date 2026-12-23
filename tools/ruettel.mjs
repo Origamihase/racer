@@ -11,11 +11,11 @@
 //                                     immer neuen Verschiebungen (tools/lib/abschnitte.mjs)
 // Was tun, wenn einer durchfällt: siehe tools/PRUEFEN.md, „Zufall“.
 import { spawn } from 'node:child_process';
-import { appendFileSync } from 'node:fs';
+import { appendFileSync, readFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { HOECHSTENS, verteile } from './lib/abschnitte.mjs';
+import { HOECHSTENS, verteile, zerlege } from './lib/abschnitte.mjs';
 import { betroffenePruefstaende, geaenderteDateien, geaenderteZeilen } from './lib/geaendert.mjs';
 
 const hier = dirname(fileURLToPath(import.meta.url));
@@ -99,6 +99,15 @@ function einzeln(name, sekunden) {
   });
 }
 
+/** Hat er eigene Abschnitte? citykit-orte1 bis -orte4 holen nur citykit-test.mjs, und das beendet den Lauf selbst. */
+function hatAbschnitte(name) {
+  try {
+    return zerlege(readFileSync(join(hier, `${name}-test.mjs`), 'utf8')).zahl > 0;
+  } catch {
+    return true; // (lässt er sich nicht lesen, meldet es sein Lauf)
+  }
+}
+
 /** … und ganz, so oft er bis `ende` noch hineinpasst: So viel Zeit bleibt übrig, wie er außerhalb der Abschnitte braucht. */
 async function amStueck(name, ende) {
   let k = BIS_HIER + HOECHSTENS; // (die Verschiebungen davor hatten schon die Abschnitte)
@@ -126,7 +135,7 @@ async function abschnitte(rest) {
   // (der längste zuerst)
   await zugleich([...namen].reverse(), async (name) => {
     const ende = performance.now() + (dauer.get(name) + sekunden) * 1000;
-    const r = await einzeln(name, sekunden);
+    const r = hatAbschnitte(name) ? await einzeln(name, sekunden) : { rot: [], laeufe: [] };
     const ganz = await amStueck(name, ende);
     if (ganz.mal) r.laeufe.push([0, ganz.mal]);
     r.rot.push(...ganz.rot);

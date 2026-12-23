@@ -741,6 +741,28 @@ function folgenMitschreiben(game, log, seed, episodes) {
     ok(!!call && call.at.kmh < 3 && !call.at.tv && !call.at.stopping && call.t - t0 >= TROEDEL.stand, `Trödeladam: Der stehende Wagen hört ihn nicht (${call ? call.t - t0 : 'nie'})`);
     if (call) sum.steht++;
   }
+  // … und hinter einem stehenden Auto trödelt er nicht, das ist Stau (Code-Audit 11 R67-A10, 23.12.2026: Dort hieß es nach
+  // 14 Sekunden „Trödeladam parkt wie ein Profi 🅿️“): dieselbe Stelle auf der Autobahn, mit und ohne den Vordermann
+  {
+    const stehe = (vorn) => {
+      const sim = makeStream({ driver: DRIVERS.mittel, seed: 7, endless: true });
+      const { game, log } = sim;
+      for (let t = 0; t < 900 && (game.offAutobahn || game.roadKind() !== 'ab' || game.tv || game.halt); t += 0.5) sim.step(0.5);
+      const p = game.player;
+      const t0 = game.t;
+      let auf = 0;
+      for (let t = 0; t < 80; t += 1 / 30) {
+        p.speed = 0;
+        game.traffic.cars = vorn ? [{ s: p.s + 12, x: p.x, speed: 0, len: 4.6 }] : [];
+        sim.step(1 / 30);
+        if (!game.offAutobahn && game.roadKind() === 'ab') auf += 1 / 30;
+      }
+      const ruft = (pool) => log.chat.filter((c) => c.t > t0 && pool.includes(c.text)).length;
+      return { auf, steht: ruft(T.steht), langsam: ruft(T.langsam) };
+    };
+    const [frei, stau] = [stehe(false), stehe(true)];
+    ok(Math.min(frei.auf, stau.auf) > 70 && frei.steht === 1 && stau.steht + stau.langsam === 0, `Trödeladam: 80 Sekunden im Stand auf der Autobahn, allein ${frei.steht}×, hinter einem stehenden Auto ${stau.steht}× fürs Stehen und ${stau.langsam}× fürs Trödeln (${frei.auf.toFixed(0)} und ${stau.auf.toFixed(0)} s auf ihr)`);
+  }
   // „Trödel Mini Adam“ rechts (TROEDEL.rechts): Er rollt auf der Autobahn ganz rechts mit 80 km/h – nach gut
   // TROEDEL.rechts Sekunden ruft ihn der Chat so; in der Mitte bei 80 und rechts bei 130 nicht. Und der Abspann trägt
   // den Titel, sobald ihn der Chat TROEDEL.titel-mal beim Trödeln erwischt hat
@@ -817,6 +839,20 @@ function folgenMitschreiben(game, log, seed, episodes) {
     // (dunkel oder spät ist es erst abends: der Eigentümer, 19.12.2026, „Nur abends“ – „Auf der Landstraße ist es so
     // dunkel. Bitte jetzt keine Laternen-Superkraft!“ kam auf jeder Landstraße, auch um 18 Uhr Reiseuhr)
     [/\b(so|ganz|alles|schon) dunkel\b|\bwird [^.!?]{0,20}dunkel\b|\b[Ee]s ist (schon )?spät\b/i, 'spaet'],
+    // (was am Straßenrand steht, wie er fährt, was er isst, welcher Mond und welche Jahreszeit: Code-Audit 11 R67-A4,
+    // 23.12.2026, beim Lesen aller Plauderzeilen – „Lass es dir schmecken“ stand auf der Autobahn im Chat, „Der Winter
+    // nimmt kein Ende?“ im Juli, „Mond in Full HD“ im Regen)
+    [/^Leihrad|\bauf der Bank\?|^Alles zu\?/, 'ort'],
+    [/^Alles leer hier/, 'land'],
+    [/^Lass es dir schmecken/, 'laden'],
+    [/^(Er|Mini Adam) trödelt\b/, 'troedelt'],
+    [/\bder Winter\b.*\bkein Ende\b/i, 'winter'],
+    [/^Mond in\b/, 'spaet'],
+    [/^Mond in\b/, 'trocken'],
+    [/^Navi will woandershin|\bumgeplant\?/, 'umgestellt'],
+    // (wie weit es noch ist, weiß keine feste Zeile)
+    [/^Noch \d+ (km|Kilometer|Minuten)\b/, 'nie'],
+    [/^Kreuzung voraus/, 'nie'],
   ];
   // geprüft und für wahr befunden, obwohl ein Wort passt: Fragen und Witze, die nichts über den Moment behaupten
   const FREE = new Set([
@@ -845,6 +881,34 @@ function folgenMitschreiben(game, log, seed, episodes) {
       const t = tags(line);
       ok(t.every((k) => k in FACTS), `${name}: unbekanntes Stichwort in „${line}“`);
       for (const [re, key] of RULES) if (re.test(untag(line)) && !FREE.has(line)) ok(t.includes(key), `${name}: „${line}“ behauptet etwas (${key}) ohne Stichwort`);
+    }
+  }
+  // Wer zum Sprachstudio oder zu einer Durchsage eine Stimme beim Namen nennt, meint die, die eben sprach: Die Zeile
+  // braucht ihr Stichwort (Code-Audit 11 R67-A2, 23.12.2026: „Karla spricht!“ stand nach einer Durchsage von Brüll-William
+  // im Chat, „Das war bestimmt Brüll-William“ nach einer von Fräulein Kassandra) – außer sie erzählt von früher oder ruft
+  // nach ihr.
+  {
+    const STIMMEN = [[/\bkarla\b/i, 'karla'], [/\bweronika\b/i, 'weronika'], [/\bkassandra\b/i, 'kassandra'], [/\bwilliam\b/i, 'william'], [/\bkevin\b/i, 'kevin']];
+    const FREI = [/^441 Durchsagen hatte Fräulein Kassandra 2018/, /^„Kassandra, wie viele Zuschauer haben wir jetzt\?“/, /^Fräulein Kassandra, bitte den Unterhosen-Witz/];
+    const alle = Object.values(CHAT).flat(3).filter((l) => typeof l === 'string');
+    let genannt = 0;
+    for (const line of new Set(alle)) {
+      const t = tags(line);
+      const text = untag(line);
+      for (const [re, key] of STIMMEN) {
+        if (t.includes(key)) genannt++;
+        if (re.test(text) && t.some((k) => k === 'studio' || k === 'durchsage') && !FREI.some((f) => f.test(text))) ok(t.includes(key), `„${line}“ nennt eine Stimme, die vielleicht gar nicht sprach (Stichwort [${key}] fehlt)`);
+      }
+    }
+    ok(genannt >= 8, `nur ${genannt} Chatzeilen zu einer Stimme – sucht der Prüfstand noch?`);
+    // … und das Stichwort gilt 20 Sekunden lang, nur für sie
+    const g = makeStream({ driver: DRIVERS.mittel, seed: 1 }).game;
+    for (const [, sprach] of STIMMEN) {
+      for (const her of [5, 25]) {
+        g.said = { ...g.said, t: g.t - her, voice: sprach };
+        const an = STIMMEN.map(([, k]) => k).filter((k) => k in FACTS && FACTS[k](g));
+        ok(an.join() === (her < 20 && sprach in FACTS ? sprach : ''), `${her} s nach einer Durchsage von ${sprach} gilt „${an.join(', ')}“`);
+      }
     }
   }
   // Lob auf flotte Runden (CHAT.flott): Was vom Tempo dieses Augenblicks schwärmt, kommt nur in Fahrt, was Ziele zählt,
