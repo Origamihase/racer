@@ -340,7 +340,7 @@ function spiegel(n, K, stufe) {
   const [x, y, z] = m.fuss;
   const { farbe = 'lack', hoch = 1 } = p.spiegel ?? {};
   if (stufe > 1) {
-    for (const d of [-1, 1]) n.quad(...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [m[0] + 0.095 * a, m[1] + 0.06 * hoch * b, m[2]]), farbe, [0, 0, d], 1);
+    for (const d of [-1, 1]) n.quad(...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [m[0] + 0.095 * a, m[1] + 0.06 * hoch * b, m[2]]), d > 0 ? 'glasHell' : farbe, [0, 0, d], 1);
     return;
   }
   if (stufe > 0 && K.fein) {
@@ -355,7 +355,10 @@ function spiegel(n, K, stufe) {
     return;
   }
   if (stufe > 0) {
-    quader(n, m, [0.088, 0.056 * hoch, 0.042], farbe);
+    // (vor den Seitenscheiben, die selbst Lagen haben: Auf 200 m und mehr schiene deren Rand sonst durch)
+    const [w, h, t] = [0.088, 0.056 * hoch, 0.042];
+    quader(n, m, [w, h, t], farbe, 1, 1, 'z+');
+    n.quad(...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [m[0] + w * a, m[1] + h * b, m[2] + t]), 'glasHell', [0, 0, 1], 1);
     return;
   }
   // Querschnitt: ein Zehneck mit runden Ecken; Schichten von hinten (Glas) nach vorn (Kuppe)
@@ -465,7 +468,8 @@ function insassen(n, K, leer = false) {
   };
   const V = glas(front, langV);
   const H = glas(heck, langH);
-  const lagen = [{ ueber: 0.006, lage: 3 }, { ueber: 0.007, lage: fern ? 3 : 4 }, { ueber: 0.008, lage: 5 }];
+  // Sitz, Kleidung, Haare, Gesicht (vor der Kleidung: Am Kinn liegen sie übereinander)
+  const lagen = [{ ueber: 0.006, lage: 3 }, { ueber: 0.0068, lage: fern ? 3 : 4 }, { ueber: 0.0084, lage: 5 }, { ueber: 0.0076, lage: fern ? 3 : 4 }];
   const kasten = (x, y0, b0, b1, h, r) => rundeck([[x - b0, y0], [x + b0, y0], [x + b1, y0 + h], [x - b1, y0 + h]], r * k, eckig ? 0 : 2);
   const kopf = (x, y, rx, ry) => (eckig ? kasten(x, y - ry * 0.88, rx * 0.88, rx * 0.88, ry * 1.76, 0) : oval(x, y, rx, ry, 12));
   // ein Sitz: Lehne und Kopfstütze
@@ -478,10 +482,11 @@ function insassen(n, K, leer = false) {
     rechts(() => auf.front.auflegen(n, V(u), 'sitz', lagen[0]));
     auf.front.auflegen(n, V(u), 'sitz', { ...lagen[0], links: true });
   }
-  // (fern ohne Haare, die sind so dunkel wie das Glas: Das Gesicht reicht dann nur bis zu ihnen)
+  // (fern ohne Haare, die sind so dunkel wie das Glas: Das Gesicht reicht dann nur bis zu ihnen, die Kleidung nur bis
+  // zum Gesicht)
   const mensch = [
-    [kasten(sitz, yS - 0.01, 0.2 * k, 0.13 * k, 0.17 * k, 0.06), 'jacke', 1],
-    [fern ? kasten(sitz, yK - 0.088 * k, 0.066 * k, 0.066 * k, 0.118 * k, 0) : kopf(sitz, yK, 0.075 * k, 0.1 * k), 'gesicht', 1],
+    [kasten(sitz, yS - 0.01, 0.2 * k, 0.13 * k, fern ? min(0.17 * k, 0.21 * k - 0.04) : 0.17 * k, 0.06), 'jacke', 1],
+    [fern ? kasten(sitz, yK - 0.088 * k, 0.066 * k, 0.066 * k, 0.118 * k, 0) : kopf(sitz, yK, 0.075 * k, 0.1 * k), 'gesicht', 3],
     ...(fern ? [] : [[kasten(sitz, yK + 0.03 * k, 0.083 * k, 0.062 * k, 0.085 * k, 0.04), 'haare', 2]]),
   ];
   for (const [u, farbe, l] of leer ? [] : mensch) {
@@ -512,7 +517,7 @@ function insassen(n, K, leer = false) {
   }
   for (const [u, farbe, l] of [
     [rundeck(s([[-0.17, 0], [0.12, 0], [0.16, 0.42], [-0.02, 0.44]]), 0.05, K.rund), 'jacke', 1],
-    [kopf(...mitteK, 0.09 * k, 0.105 * k), 'gesicht', 1],
+    [kopf(...mitteK, 0.09 * k, 0.105 * k), 'gesicht', 3],
     [rundeck(s([[0.05, 0.62], [0.16, 0.5], [0.15, 0.93], ...(eckig ? [[-0.03, 0.9]] : [[-0.02, 0.95], [-0.03, 0.8]])]), 0.04, K.rund), 'haare', 2],
   ]) auf.seite.auflegen(n, u, farbe, { ...lagen[l], links: true });
 }
@@ -523,10 +528,12 @@ function radlaufleisten(n, K) {
   if (!V || !K.bogen) return;
   const { haut, G, axles, rA, wr, cl, bogen: m } = K; // (so viele Felder wie der Radlauf darunter: kein Spalt)
   for (const a of axles) {
+    // (mittel weiter vor dem Blech: Dessen Felder sind dort größer und stehen an ihrem Rand sonst vor der Leiste)
+    const vor = K.stufe ? 0.016 : 0.007;
     const reihe = (r) => [
-      haut.ecke(G.seite(a - r), cl + 0.03, 0.007),
-      ...Array.from({ length: m + 1 }, (_, i) => haut.ecke(G.seite(a - r * cos((i / m) * PI)), wr + r * sin((i / m) * PI), 0.007)),
-      haut.ecke(G.seite(a + r), cl + 0.03, 0.007),
+      haut.ecke(G.seite(a - r), cl + 0.03, vor),
+      ...Array.from({ length: m + 1 }, (_, i) => haut.ecke(G.seite(a - r * cos((i / m) * PI)), wr + r * sin((i / m) * PI), vor)),
+      haut.ecke(G.seite(a + r), cl + 0.03, vor),
     ];
     n.gitter([reihe(rA - 0.006), reihe(rA + V)], 'lippe', 1);
   }

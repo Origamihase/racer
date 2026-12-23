@@ -225,6 +225,16 @@ function spalten(K, S) {
     liste.push({ t: t1, ...schluss });
   };
   let t = 0;
+  // (K.schnitte: Wo längs eine Farbe aufhört, steht nah wie mittel eine Spalte, sonst verschöbe sich ihr Rand)
+  const mitSchnitt = (t0, t1, schluss) => {
+    let a = t0;
+    for (const s of (K.schnitte ?? []).map((u) => G.seite(u))) {
+      if (s <= a + 0.01 || s >= t1 - 0.01) continue;
+      fuelle(a, s, {});
+      a = s;
+    }
+    fuelle(a, t1, schluss);
+  };
   // (ohne Radläufe: je eine Spalte dort, wo unten die Scheiben beginnen, baueDeckel)
   if (!S.bogen) {
     for (const u of K.stellen) {
@@ -234,27 +244,32 @@ function spalten(K, S) {
     }
   } else for (const a of axles) {
     const [t0, t1] = [G.seite(a - rA), G.seite(a + rA)];
-    fuelle(t, t0, { amBogen: true });
+    mitSchnitt(t, t0, { amBogen: true });
     for (let i = 0; i <= S.bogen; i++) {
       const w = (i / S.bogen) * PI;
-      liste.push({ t: i === 0 ? t0 : i === S.bogen ? t1 : G.seite(a - rA * cos(w)), bogen: wr + rA * sin(w), a });
+      liste.push({ t: i === 0 ? t0 : i === S.bogen ? t1 : G.seite(a - rA * cos(w)), bogen: wr + rA * sin(w), a, amBogen: i === 0 || i === S.bogen });
     }
     liste.push({ t: t1, amBogen: true });
     t = t1;
   }
-  fuelle(t, G.lang, {});
+  if (S.bogen) mitSchnitt(t, G.lang, {});
+  else fuelle(t, G.lang, {});
   for (const c of liste) {
     const r = K.zeilen(c.t);
     c.u = r.u;
     c.nx = r.nx;
     c.y = [...r.y];
-    if (c.bogen !== undefined) {
-      for (let k = 0; k <= 3; k++) c.y[k] = c.bogen;
+    // (dort, wo der Radlauf anfängt und aufhört, stehen zwei Spalten: über ihm mit denselben Zeilen, sonst klafft eine
+    // Fuge; nie eine unter der davor, sonst faltet sich das Blech)
+    if (c.amBogen) c.y[3] = max(wr, c.y[2] + 0.02);
+    if (c.bogen === undefined) continue;
+    for (let k = 0; k <= (c.amBogen ? 2 : 3); k++) c.y[k] = c.bogen;
+    if (!c.amBogen) {
       c.y[5] = max(c.y[5], c.bogen + 0.024);
       c.y[4] = min(max(c.y[4], lerp(c.bogen, c.y[5], 0.5)), lerp(c.bogen, c.y[5], 0.7));
       c.y[6] = max(c.y[6], lerp(c.y[5], c.y[8], 0.4));
       c.y[7] = max(c.y[7], lerp(c.y[5], c.y[8], 0.8));
-    } else if (c.amBogen) c.y[3] = wr;
+    }
   }
   return liste;
 }
@@ -323,7 +338,7 @@ export function baueHaut(n, K, stufe, farbe) {
     const B = C.filter((c) => c.a === a);
     const [w0, w1] = [C[C.indexOf(B[0]) - 1], C[C.indexOf(B[B.length - 1]) + 1]];
     // der Rand einmal herum: Wand hinunter bis zum Schweller, Bogen, Wand
-    const R = [...[0, 2].map((k) => punkt(w0, k)), ...B.map((c) => punkt(c, 3)), ...[2, 0].map((k) => punkt(w1, k))];
+    const R = [...[0, 2].map((k) => punkt(w0, k)), ...B.map((c) => punkt(c, 2)), ...[2, 0].map((k) => punkt(w1, k))];
     if (stufe > 0) {
       n.schatten(0.55, () => n.faecher([xi, wr, z(a)], R, 'rad', 0, [1, 0, 0]));
       continue;
@@ -345,11 +360,26 @@ export function baueHaut(n, K, stufe, farbe) {
   return C;
 }
 
+/** Band zwischen zwei Linien A und B mit verschieden vielen Ecken (x steigt auf beiden): Dreiecke, keine Ecke bleibt übrig. */
+function naht(A, B) {
+  const [a1, b1] = [A, B].map((L) => L[L.length - 1][0]);
+  const out = [];
+  let [i, j] = [0, 0];
+  while (i < A.length - 1 || j < B.length - 1) {
+    const vor = j === B.length - 1 || (i < A.length - 1 && A[i + 1][0] / a1 <= B[j + 1][0] / b1);
+    out.push([A[i], B[j], vor ? A[i + 1] : B[j + 1]]);
+    if (vor) i++;
+    else j++;
+  }
+  return out;
+}
+
 /**
  * Deckel (Haube, Kofferraum): kante sind die Punkte der Haut von der Mitte nach außen, seite die von dort an der Flanke
  * entlang bis unter die Scheibe; fl die gewölbte Fläche dazwischen. fuss (mittel und fern): die Unterkante der Scheibe
- * von der Mitte zur Ecke – dort hört der Deckel auf. Liefe er darunter weiter, schiene auf 300 m einmal der helle Lack,
- * einmal der dunkle Rand der Scheibe durch (die Tiefe des Bilds trennt sie dort nicht mehr).
+ * von der Mitte zur Ecke – dort hört der Deckel auf, Ecke an Ecke mit ihr. Liefe er darunter weiter, schiene auf 300 m
+ * einmal der helle Lack, einmal der dunkle Rand der Scheibe durch (die Tiefe des Bilds trennt sie dort nicht mehr); läge
+ * eine seiner Ecken zwischen zweien der Scheibe, blitzte dort hin und wieder ein Bildpunkt vom Himmel durch.
  */
 function baueDeckel(n, kante, seite, fl, mitte, grund, fuss = null) {
   // (fern liegt hinten oft schon die Ecke unter der Scheibe: Dann reicht der Deckel von der Kante bis an ihren Fuß)
@@ -378,8 +408,15 @@ function baueDeckel(n, kante, seite, fl, mitte, grund, fuss = null) {
   const N = mitNormalen(P, [0, 1, 0]);
   // (mit Fuß liegen die Reihen zu verschieden dicht, um die Normalen aus den Nachbarn zu rechnen: Sie kommen aus der Fläche)
   if (fuss) for (let i = 1; i <= I; i++) for (let j = 0; j < J; j++) N[i][j].splice(3, 3, ...fl.normale(P[i][j][0], P[i][j][2] + mitte));
-  n.gitter(N, 'lack');
-  grund.gitter(N.map((r) => r.map((e) => ({ a: e[0], b: e[2] + mitte, e }))));
+  const ort = (e) => ({ a: e[0], b: e[2] + mitte, e });
+  const G = fuss ? N.slice(0, I) : N;
+  n.gitter(G, 'lack');
+  grund.gitter(G.map((r) => r.map(ort)));
+  if (!fuss) return;
+  for (const D of naht(N[I - 1], [...fuss.map((q) => [...q, ...fl.normale(q[0], q[2] + mitte)]), N[I][J]])) {
+    n.tri(...D, 'lack');
+    grund.stueck(D.map(ort));
+  }
 }
 
 /** Füllt die Heckscheibe die ganze Schräge zwischen Dach und Kofferraum aus? (Beim Sportwagen liegt sie nur oben darin.) */
@@ -387,6 +424,9 @@ const randImBlech = (p) => p.rear !== 'box' && !p.heckscheibe;
 
 /** Spalten der Front- und Heckscheibe je Form: Anteile der halben Breite. */
 const QUER = [[0, 0.36, 0.7, 1], [0, 0.6, 1], [0, 1]];
+
+/** Unterkante dieser Scheiben je Form (Anteil ihrer Länge; mittel dort, wo nah ihr schwarzer Rand anfängt). */
+const FUSS = [-1, 0.02, 0];
 
 /** Kabine (ohne die Scheiben) und Dach. farbe: Spalte der Säulen und des Dachs. */
 function baueKabine(n, K, stufe, farbe = 'lack', dachFarbe = farbe) {
@@ -401,10 +441,10 @@ function baueKabine(n, K, stufe, farbe = 'lack', dachFarbe = farbe) {
       const u = lerp(saeule.a(v), saeule.c(v), q);
       return seite.ecke(u, yBei(u, v));
     });
-    // (die Scheiben reichen ein Stück unter Haube und Kofferraum; fern stoßen beide aneinander, baueDeckel, nur die
-    // Rückwand eines Kastenwagens steht auch dort ein wenig vor der Kante: ihr Blech hat dieselbe Farbe)
-    const g = stufe === 2 ? max(0, v) : v;
-    const h = stufe === 2 && p.rear === 'box' ? max(-0.02, v) : g;
+    // (die Scheiben reichen ein Stück unter Haube und Kofferraum; mittel und fern stoßen beide aneinander, baueDeckel,
+    // nur die Rückwand eines Kastenwagens steht auch dort ein wenig vor der Kante: ihr Blech hat dieselbe Farbe)
+    const g = max(FUSS[stufe], v);
+    const h = stufe > 0 && p.rear === 'box' ? max(-0.02, v) : g;
     const F = X.map((x) => front.ecke(x * xVorn(g), g));
     const R = [...X].reverse().map((x) => heck.ecke(x * xHeck(h), h));
     for (const e of [F[0], R[R.length - 1]]) e[3] = 0;
@@ -534,9 +574,14 @@ export function pkwBau(typ, stufe, { polizei = false, geparkt = false } = {}) {
   // (eine Zeile liegt immer dort, wo der dunkle Kunststoff aufhört: am Unterteil des SUV, am Stoßfänger der Kastenwagen)
   if (p.stoss && stufe > 0) K.zeilenListe = stufe === 1 ? [0, 2, 3, p.stoss, 5, 8] : [0, 2, p.stoss, 8];
   else if (p.unten && stufe === 2) K.zeilenListe = [0, 3, 5, 8];
+  else if (polizei && stufe === 1) K.zeilenListe = [0, 2, 3, 5, 6, 8];
+  // (längs von u0 bis u1: die Bänder der Polizei; außerhalb davon, um die Ecken, der Stoßfänger der Kastenwagen)
+  const [u0, u1] = polizei ? [0.35, p.L - 0.26] : [0.21, p.L - 0.09];
+  if (polizei || p.stoss) K.schnitte = [u0, u1];
   const C = baueHaut(n, K, stufe, (k, u, nx) => {
-    if (k < dunkelBis || (p.stoss && nx < 0.8 && k < p.stoss)) return 'lippe';
-    if (polizei && nx > 0.9) return k === 3 || k === 4 ? 'polizeiBlau' : k === 5 ? 'polizeiGelb' : 'lack';
+    const seitlich = stufe === 2 ? nx > 0.8 : u > u0 && u < u1;
+    if (k < dunkelBis || (p.stoss && !seitlich && k < p.stoss)) return 'lippe';
+    if (polizei && seitlich) return k === 3 || k === 4 ? 'polizeiBlau' : k === 5 ? 'polizeiGelb' : 'lack';
     return 'lack';
   });
   // Deckel: die Haut vorn bis zur Ecke, dann die Flanke bis unter die Frontscheibe; hinten ebenso
@@ -545,9 +590,9 @@ export function pkwBau(typ, stufe, { polizei = false, geparkt = false } = {}) {
   const bisV = C.findIndex((c) => c.u >= hood + 0.19);
   const abH = C.length - 1 - [...C].reverse().findIndex((c) => c.u <= ce - 0.15);
   const ohneDoppel = (liste) => liste.filter((c, i) => !i || c.t - liste[i - 1].t > 1e-6).map((c) => c.oben);
-  const fuss = (fl, x) => (stufe > 0 ? QUER[stufe].map((k) => fl.f(k * x(0), 0)) : null);
+  const fuss = (fl, x, v = FUSS[stufe]) => (stufe > 0 ? QUER[stufe].map((k) => fl.f(k * x(v), v)) : null);
   baueDeckel(n, ohneDoppel(C.slice(0, eckV + 1)), ohneDoppel(C.slice(eckV, bisV + 1)), K.haube, K.mitte, (K.auf.haube = new Grund()), fuss(K.front, K.xVorn));
-  baueDeckel(n, ohneDoppel(C.slice(eckH)).reverse(), ohneDoppel(C.slice(abH, eckH + 1)).reverse(), K.deckel, K.mitte, (K.auf.deckel = new Grund()), fuss(K.heck, K.xHeck));
+  baueDeckel(n, ohneDoppel(C.slice(eckH)).reverse(), ohneDoppel(C.slice(abH, eckH + 1)).reverse(), K.deckel, K.mitte, (K.auf.deckel = new Grund()), fuss(K.heck, K.xHeck, p.rear === 'box' ? 0 : FUSS[stufe]));
   baueKabine(n, K, stufe, 'lack', p.dachFarbe ?? 'lack');
   n.klein(() => {
     baueSeitenscheiben(n, K, stufe);

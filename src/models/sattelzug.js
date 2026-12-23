@@ -138,7 +138,8 @@ function fahrerhaus(n, K, stufe) {
 function leute(n, K, s) {
   const { haut } = K.auf;
   const fern = K.stufe === 2;
-  const l = [{ ueber: 0.008, lage: 3 }, { ueber: 0.009, lage: fern ? 3 : 4 }, { ueber: 0.01, lage: 5 }];
+  // (Sitz, Kleidung, Haare, Gesicht wie models/gesicht.js insassen)
+  const l = [{ ueber: 0.008, lage: 3 }, { ueber: 0.0088, lage: fern ? 3 : 4 }, { ueber: 0.0104, lage: 5 }, { ueber: 0.0096, lage: fern ? 3 : 4 }];
   const rund = K.fein ? 2 : 0;
   const kasten = (x, y0, b0, b1, h, r) => rundeck([[x - b0, y0], [x + b0, y0], [x + b1, y0 + h], [x - b1, y0 + h]], r, rund);
   const kopf = (x, y, rx, ry) => (K.fein ? oval(x, y, rx, ry, 12) : kasten(x, y - ry * 0.88, rx * 0.88, rx * 0.88, ry * 1.76, 0));
@@ -152,11 +153,11 @@ function leute(n, K, s) {
   for (const u of fern ? [] : sitz) beide(u, ['sitz', 'sitz'], l[0]);
   beide(kasten(x, y0, 0.23, 0.15, 0.3, 0.08), ['jacke2', 'jacke'], l[1]);
   // (fern ohne Haare, die sind so dunkel wie das Glas: Das Gesicht reicht dann nur bis zu ihnen)
-  beide(fern ? kasten(x, y0 + 0.334, 0.08, 0.08, 0.151, 0) : kopf(x, y0 + 0.44, 0.09, 0.12), ['gesicht2', 'gesicht'], l[1]);
+  beide(fern ? kasten(x, y0 + 0.334, 0.08, 0.08, 0.151, 0) : kopf(x, y0 + 0.44, 0.09, 0.12), ['gesicht2', 'gesicht'], l[3]);
   const seite = (P) => P.map(([u, y]) => [s(u), y]);
   if (fern) {
     haut.auflegen(n, seite([[1.2, 2.09], [1.58, 2.09], [1.58, 2.36], [1.4, 2.4]]), 'jacke', { ...l[1], links: true });
-    haut.auflegen(n, seite([[1.36, 2.41], [1.5, 2.41], [1.46, 2.6], [1.36, 2.6]]), 'gesicht', { ...l[1], links: true });
+    haut.auflegen(n, seite([[1.36, 2.41], [1.5, 2.41], [1.46, 2.6], [1.36, 2.6]]), 'gesicht', { ...l[3], links: true });
     return;
   }
   beide(kasten(x, y0 + 0.485, 0.098, 0.074, 0.1, 0.045), ['haare2', 'haare'], l[2]);
@@ -168,7 +169,7 @@ function leute(n, K, s) {
   haut.auflegen(n, rundeck(seite([[1.42, 2.09], [1.66, 2.09], [1.72, 2.62], [1.54, 2.62]]), 0.05, rund), 'sitz', l[0]);
   for (const [P, farbe, k] of [
     [rundeck(seite([[1.2, 2.09], [1.58, 2.09], [1.58, 2.36], [1.4, 2.4]]), 0.06, rund), 'jacke', 1],
-    [kopf(s(1.44), 2.52, 0.1, 0.12), 'gesicht', 1],
+    [kopf(s(1.44), 2.52, 0.1, 0.12), 'gesicht', 3],
     [rundeck(seite([[1.45, 2.48], [1.57, 2.42], [1.56, 2.66], [1.38, 2.68], [1.36, 2.6]]), 0.04, rund), 'haare', 2],
   ]) haut.auflegen(n, P, farbe, { ...l[k], links: true });
 }
@@ -190,7 +191,7 @@ function anbauten(n, stufe) {
   // (sie beginnt in ihm, einen Zentimeter hinter dem Blech: ein schmaler Spalt an der runden Ecke. Fern beginnt sie
   // genau an der Ecke: Dort trennt die Tiefe des Bilds die beiden nicht mehr, wo sie sich überlappen)
   const V = [[1.12, 0], [2.02, 0], [3.16, 0.05], [3.42, 0.14], [3.86, 0.155]];
-  const flanke = (dx, s) => V.map(([y, d], i) => [stufe === 2 ? 2.283 : 2.25, i ? 2.76 : 2.68].map((u) => [HAUS.half - 0.012 - d - dx, y, z(u), s, 0, 0]));
+  const flanke = (dx, s) => V.map(([y, d], i) => [stufe === 2 ? 2.283 : 2.28, i ? 2.76 : 2.68].map((u) => [HAUS.half - 0.012 - d - dx, y, z(u), s, 0, 0]));
   const [aussen, innen] = [flanke(0, 1), flanke(0.03, -1)];
   // (fern aufgesetzt: Die Stirnwand der Plane steht nur 13 cm dahinter)
   n.gitter(aussen, 'lack', stufe === 2 ? 1 : 0, [1, 0, 0]);
@@ -301,7 +302,8 @@ function kotfluegel(n, u, r, [x0, x1], [w0, w1], m) {
 function zugmaschine(n, stufe) {
   n.beide(() => quader(n, [0, 0.78, z(3.25)], [0.5, 0.22, 2.7], 'lippe'));
   if (stufe === 2) {
-    quader(n, [0.89, 0.71, z(3.26)], [0.31, 0.27, 0.76], 'felge', 0, 0);
+    // (bis unter den Rahmen des Aufliegers, der außen bündig mit ihm liegt)
+    quader(n, [0.89, 0.705, z(3.26)], [0.31, 0.265, 0.76], 'felge');
     return;
   }
   // Tank mit Spannbändern und Deckel, dahinter der Kotflügel der Antriebsachse

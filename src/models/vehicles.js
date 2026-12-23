@@ -551,18 +551,19 @@ export class Vehicle {
     const weit = ({ ab, band }) => (neu ? d > ab * zoom : d > ab * zoom * (1 + band) ? true : d < ab * zoom * (1 - band) ? false : null);
     const mitte = weit(MITTE) ?? this.stufe > 0;
     if (mitte !== this.stufe > 0) this.setStufe(mitte ? 1 : 0);
-    if (weg !== null && !mitte) this.rolle(neu ? null : weg);
+    if (neu) this.weg = null;
+    if (weg !== null && !mitte) this.rolle(weg);
     if (!this.fern) return;
     if (this.kleber) this.kleber.visible = this.beklebt && d < KLEBER.weit * zoom;
     const fern = weit(FERN);
     if (fern !== null) this.setFern(fern);
   }
 
-  /** Die Räder bis zur Stelle weg (m auf der Straße) weiterrollen lassen; null: dort neu beginnen. */
+  /** Die Räder bis zur Stelle weg (m auf der Straße) weiterrollen lassen, nach dem Einsetzen dort neu beginnen. */
   rolle(weg) {
     const alt = this.weg;
     this.weg = weg;
-    if (alt === null || weg === null || !this.rad) return;
+    if (alt === null || !this.rad) return;
     const { r, teilung } = this.rad;
     this.radWinkel = (this.radWinkel + Math.min(Math.abs(weg - alt) / r, RAD_SCHRITT * teilung)) % teilung;
     // (fernform.js RAD_MASS: Der Winkel reist in der Breite des Netzes mit)

@@ -5,7 +5,7 @@
 // Die Schrift auf beiden kommt als eigenes Netz dazu (models/schriftflaechen.js TAFELN: Diese Felder bleiben frei).
 import { lerp } from '../util.js';
 import { balkenSockel } from './dachbalken.js';
-import { band, Grund, oval, profilkasten, rundeck, rundkasten, stab } from './blech.js';
+import { band, Grund, oval, profilkasten, quader, rundeck, rundkasten, stab } from './blech.js';
 
 /** Alles hinter dem Fahrerhaus. */
 export function aufbau(n, K, stufe) {
@@ -147,18 +147,24 @@ function wohnmobil(n, K, stufe) {
     for (const [a0, a1] of [[2.5, 3.35], [3.75, 5.1], [5.62, 6.12]]) scheibe(W, a0, a1, 2.3, 2.76);
     scheibe(W, 0.95, 1.6, 2.46, 2.8);
     n.beide(() => {
-      scheibe(S, -0.62, 0.62, 0.12, 0.9, 0.028, 0.05);
+      scheibe(S, -0.62, 0.62, ...(nah ? [0.12, 0.9] : [0.01, 0.68]), 0.028, 0.05);
       scheibe(K.auf.rueck, -0.62, 0.62, 2.05, 2.62);
     });
     // Zierstreifen: zwei Bänder, die hinten nach oben laufen
     const zier = (dy, breit, teil) => {
       const P = [[u0 + 0.1, 1.16 + dy], [4.6, 1.16 + dy], [5.6, 1.24 + dy], [6.3, 1.44 + dy], [u1 - 0.1, 1.68 + dy]];
-      W.alle(n, band(nah ? P : [P[0], P[1], P[2], P[4]], breit), teil, { ueber: 0.003, lage: 1 });
+      W.alle(n, band(stufe < 2 ? P : [P[0], P[1], P[2], P[4]], breit), teil, { ueber: 0.003, lage: 1 });
     };
     zier(0.1, 0.1, 'zierA');
     zier(0, 0.05, 'zierB');
     // dritte Bremsleuchte
     n.beide(() => K.auf.rueck.auflegen(n, feld(-0.2, 0.2, 2.84, 2.875, nah ? 0.012 : 0, 2), 'bremse', { ueber: 0.008, lage: 2 }));
+    // Markise rechts unter der Dachkante
+    n.beide(() => {
+      if (nah) rundkasten(n, [b - 0.02, b + 0.1], [2.83, 2.94], [z(2.5), z(5.45)], 0.035, 'felge');
+      else if (stufe === 1) quader(n, [b + 0.05, 2.885, z(3.975)], [0.05, 0.053, 1.475], 'felge', 0, 0, 'x-');
+      else W.auflegen(n, feld(2.5, 5.45, 2.83, 2.94, 0), 'felge', { ueber: 0.02, lage: 2 });
+    });
     if (!nah) return;
     const f = 0.012;
     const fuge = (P) => W.alle(n, band(P, f), 'fuge', { ueber: 0.004, lage: 2 });
@@ -169,8 +175,6 @@ function wohnmobil(n, K, stufe) {
       fuge([[t0, 0.93], [t1, 0.93], [t1, 2.82], [t0, 2.82], [t0, 0.93]]);
       W.auflegen(n, feld(t0 + 0.05, t0 + 0.19, 1.62, 1.68, 0.02, 2), 'lippe', { ueber: 0.02, lage: 3 });
       rundkasten(n, [b - 0.3, b + 0.1], [0.6, 0.64], [z(t0 + 0.05), z(t1 - 0.05)], 0.018, 'rahmen');
-      // Markise unter der Dachkante
-      rundkasten(n, [b - 0.02, b + 0.1], [2.83, 2.94], [z(2.5), z(5.45)], 0.035, 'felge');
     });
     // Gitter des Kühlschranks (links)
     for (const y of [1.36, 1.6]) {
@@ -184,7 +188,10 @@ function wohnmobil(n, K, stufe) {
   if (stufe > 1) return;
   // Dachhauben
   n.beide(() => {
-    for (const [u, x] of nah ? [[2.9, 0.1], [4.5, -0.25], [5.9, 0.2]] : [[4.5, -0.25]]) rundkasten(n, [x - 0.25, x + 0.25], [H - 0.02, H + 0.07], [z(u - 0.25), z(u + 0.25)], 0.03, 'klarglas', nah ? {} : { rund: 1 });
+    for (const [u, x] of [[2.9, 0.1], [4.5, -0.25], [5.9, 0.2]]) {
+      if (nah) rundkasten(n, [x - 0.25, x + 0.25], [H - 0.02, H + 0.07], [z(u - 0.25), z(u + 0.25)], 0.03, 'klarglas');
+      else quader(n, [x, H + 0.025, z(u)], [0.24, 0.042, 0.24], 'klarglas', 0, 0, 'y-');
+    }
     if (!nah) return;
     // Leiter an der Rückwand (links), oben über die Dachkante gebogen
     const x = -0.78;

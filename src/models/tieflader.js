@@ -171,20 +171,21 @@ function ladeflaeche() {
   const T = [];
   const [u0, u1] = [3.05, 16.5];
   const lang = u1 - u0;
-  // Der Boden zwischen den Holmen, an den Seiten offen: Dort stehen sie davor. Er endet ein Stück vor dem Heckträger
-  // (dicht dahinter flimmerte er aus der Ferne durch), nur seine Decke reicht über ihm bis ans Ende der Bohlen.
+  // Der Boden zwischen den Holmen, an den Seiten offen: Dort stehen sie davor (vorn und hinten schließt er bündig mit
+  // ihnen ab, seine Enden reichen darum nur bis an sie heran). Er endet ein Stück vor dem Heckträger (dicht dahinter
+  // flimmerte er aus der Ferne durch), nur seine Decke reicht über ihm bis ans Ende der Bohlen.
   const DUNKEL = 0x3b3d42;
+  const w = SCHWER_W / 2 - 0.09;
   const [b, h, y0, y1] = [SCHWER_W / 2 - 0.05, u1 - 0.12, BODEN - 0.27, BODEN - 0.08];
-  const hinten = (u, von, bis) => T.push(viereck([-b, von, z(u)], [b, von, z(u)], [b, bis, z(u)], [-b, bis, z(u)], DUNKEL));
+  const hinten = (u, von, bis) => T.push(viereck([-w, von, z(u)], [w, von, z(u)], [w, bis, z(u)], [-w, bis, z(u)], DUNKEL));
   const unten = (y, von, bis) => T.push(viereck([-b, y, z(von)], [b, y, z(von)], [b, y, z(bis)], [-b, y, z(bis)], DUNKEL));
-  T.push(viereck([b, y0, z(u0)], [-b, y0, z(u0)], [-b, BODEN, z(u0)], [b, BODEN, z(u0)], DUNKEL));
+  T.push(viereck([w, y0, z(u0)], [-w, y0, z(u0)], [-w, BODEN, z(u0)], [w, BODEN, z(u0)], DUNKEL));
   unten(y0, u0, h);
   hinten(h, y0, y1);
   unten(y1, h, u1);
   hinten(u1, y1, BODEN);
   // Bohlen, dazwischen dunkle Fugen in derselben Ebene
   const n = 26;
-  const w = SCHWER_W / 2 - 0.09;
   const oben = (von, bis, farbe) => T.push(viereck([-w, BODEN, z(bis)], [w, BODEN, z(bis)], [w, BODEN, z(von)], [-w, BODEN, z(von)], farbe));
   for (let k = 0; k < n; k++) {
     const [von, bis] = [u0 + (k * lang) / n, u0 + ((k + 1) * lang) / n];
